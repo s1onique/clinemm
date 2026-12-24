@@ -1,0 +1,12 @@
+REMOVED_GAPS 10
+  - PROOF_ROUTE_MISSING:tools/formal-verification/verification/sdt05.exact-content-search.dfy
+  - PROOF_ROUTE_MISSING:tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy
+  - PROOF_ROUTE_MISSING:tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy
+  - PROOF_ROUTE_MISSING:tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy
+  - PROOF_ROUTE_MISSING:tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy
+  - CQ_ENROLLMENT_MISSING:tools/formal-verification/verification/sdt05.exact-content-search.dfy
+  - CQ_ENROLLMENT_MISSING:tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy
+  - CQ_ENROLLMENT_MISSING:tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy
+  - CQ_ENROLLMENT_MISSING:tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy
+  - CQ_ENROLLMENT_MISSING:tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy
+ADDED_GAPS 0

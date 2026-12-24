@@ -1,0 +1,5 @@
+ACT-CLINEMM-CQ-06-C3-C2 focused controls
+- gates/focused-suites.log: 9 files, 166 tests, 0 fail (freshness-status, selective-requalify +espc +sdt05, proof-coverage, ci-qualification, sdt05 receipt, espc02 receipt, sdt05 campaign)
+- ci-qualification.test.ts COHORT-01..11 incl. SDT-05 member discriminators (missing accepted entry, source drift, policy refusals)
+- sdt05.composed.receipt.test.ts recorded-toolchain identity controls (solver_version/solver_kind/z3_path/nixpkgs_rev + absent-rev refusal)
+- selective-requalify.sdt05.test.ts W1-05..08 aligned to the committed ACCEPTED_INDEX_ENTRY CURRENT baseline via an in-memory not-indexed overlay

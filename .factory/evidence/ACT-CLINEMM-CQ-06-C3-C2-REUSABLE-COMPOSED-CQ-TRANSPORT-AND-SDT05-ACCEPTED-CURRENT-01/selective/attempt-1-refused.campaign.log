@@ -1,0 +1,811 @@
+{
+  "schema": "cq03-selective-requalification-v1",
+  "policyVersion": "cq03-selective-policy-v1",
+  "evaluatedCommit": "f1484b0e836e2a4055f95fee7dba2c8a71859c43",
+  "evaluatedTree": "c2d9d20b3f75f0ce11dbda1215c6dc66eb4f9e44",
+  "execute": true,
+  "limit": 1,
+  "selected": [
+    "sdt05.exact-content-search"
+  ],
+  "environment": {
+    "ok": true,
+    "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+    "reasons": []
+  },
+  "entries": [
+    {
+      "subjectId": "vtk-kernel.renewal-budget",
+      "applicability": "CURRENT",
+      "scope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.renewal-budget",
+        "selectorKind": "kernel",
+        "selectorValue": "renewal-budget",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "renewal-budget"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REUSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REUSE_CURRENT",
+          "detail": "vtk-kernel.renewal-budget"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.renewal-classification",
+      "applicability": "UNKNOWN",
+      "scope": "RENEWAL_CLASSIFICATION_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.renewal-classification",
+        "selectorKind": "kernel",
+        "selectorValue": "renewal-classification",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "renewal-classification"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-kernel.renewal-classification"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.renewal-decision",
+      "applicability": "UNKNOWN",
+      "scope": "RENEWAL_DECISION_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.renewal-decision",
+        "selectorKind": "kernel",
+        "selectorValue": "renewal-decision",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "renewal-decision"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-kernel.renewal-decision"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.editor-auto-approval",
+      "applicability": "UNKNOWN",
+      "scope": "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.editor-auto-approval",
+        "selectorKind": "kernel",
+        "selectorValue": "editor-auto-approval",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "editor-auto-approval"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-kernel.editor-auto-approval"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.multi-target-aggregation",
+      "applicability": "STALE",
+      "scope": "MULTI_TARGET_AGGREGATION_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.multi-target-aggregation",
+        "selectorKind": "kernel",
+        "selectorValue": "multi-target-aggregation",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "multi-target-aggregation"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [
+        "vtk-kernel.editor-auto-approval"
+      ],
+      "dependencyBlocker": "vtk-kernel.editor-auto-approval",
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-kernel.multi-target-aggregation"
+        },
+        {
+          "code": "BLOCKED_DEPENDENCY_NOT_CURRENT",
+          "detail": "vtk-kernel.editor-auto-approval"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.local-receipt-gate",
+      "applicability": "UNKNOWN",
+      "scope": "LOCAL_RECEIPT_GATE_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.local-receipt-gate",
+        "selectorKind": "kernel",
+        "selectorValue": "local-receipt-gate",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "local-receipt-gate"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-kernel.local-receipt-gate"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.local-observed-subject",
+      "applicability": "UNKNOWN",
+      "scope": "LOCAL_OBSERVED_SUBJECT_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.local-observed-subject",
+        "selectorKind": "kernel",
+        "selectorValue": "local-observed-subject",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "local-observed-subject"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-kernel.local-observed-subject"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.opd01-canonical-adversarial-gate",
+      "applicability": "NOT_QUALIFIED",
+      "scope": "opd01-canonical-adversarial-gate",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.opd01-canonical-adversarial-gate: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REPORT",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REPORT_NOT_QUALIFIED",
+          "detail": "vtk-target.opd01-canonical-adversarial-gate"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.vtk-rid-recovery-attribution",
+      "applicability": "STALE",
+      "scope": "vtk-rid-recovery-attribution",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-rid-recovery-attribution: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.vtk-rid-recovery-attribution"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.vtk-rid-recovery-attribution: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.vtk-toca-terminal-authority",
+      "applicability": "STALE",
+      "scope": "vtk-toca-terminal-authority",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-toca-terminal-authority: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.vtk-toca-terminal-authority"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.vtk-toca-terminal-authority: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.toca.committed-handoff-settlement",
+      "applicability": "STALE",
+      "scope": "toca.committed-handoff-settlement",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.toca.committed-handoff-settlement: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.toca.committed-handoff-settlement"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.toca.committed-handoff-settlement: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.vtk-08-completion-admission",
+      "applicability": "STALE",
+      "scope": "vtk-08-completion-admission",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-08-completion-admission: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.vtk-08-completion-admission"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.vtk-08-completion-admission: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.vtk-09-publication-fencing",
+      "applicability": "STALE",
+      "scope": "vtk-09-publication-fencing",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-09-publication-fencing: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.vtk-09-publication-fencing"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.vtk-09-publication-fencing: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.vtk-aa-01-auto-approval-authority",
+      "applicability": "STALE",
+      "scope": "vtk-aa-01-auto-approval-authority",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-aa-01-auto-approval-authority: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.vtk-aa-01-auto-approval-authority"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.vtk-aa-01-auto-approval-authority: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk10.elm-obligation-eligibility",
+      "applicability": "UNKNOWN",
+      "scope": "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk10.elm-obligation-eligibility",
+        "selectorKind": "canonical-artifact",
+        "selectorValue": "vtk10.elm-obligation-eligibility",
+        "entrypoint": "tools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts",
+        "argv": [
+          "--emit-descriptor"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk10.elm-obligation-eligibility"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "espc02.epistemic-progress-authority",
+      "applicability": "CURRENT",
+      "scope": "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign",
+      "supported": true,
+      "route": {
+        "subjectId": "espc02.epistemic-progress-authority",
+        "selectorKind": "composed-proof",
+        "selectorValue": "espc02.epistemic-progress-authority",
+        "entrypoint": "tools/formal-verification/verification/espc02.composed.campaign.ts",
+        "argv": [
+          "--ref",
+          "<resolved-qualifying-head>",
+          "--out-dir",
+          "<act-invocation-dir>"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REUSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REUSE_CURRENT",
+          "detail": "espc02.epistemic-progress-authority"
+        }
+      ]
+    },
+    {
+      "subjectId": "sdt05.exact-content-search",
+      "applicability": "UNKNOWN",
+      "scope": "SDT-05 exact content search — composed formal-proof qualification campaign",
+      "supported": true,
+      "route": {
+        "subjectId": "sdt05.exact-content-search",
+        "selectorKind": "composed-proof",
+        "selectorValue": "sdt05.exact-content-search",
+        "entrypoint": "tools/formal-verification/verification/sdt05.composed.campaign.ts",
+        "argv": [
+          "--ref",
+          "<resolved-qualifying-head>",
+          "--out-dir",
+          "<act-invocation-dir>"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": true,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "sdt05.exact-content-search"
+        },
+        {
+          "code": "SELECTION_RUN_SELECTED_UNKNOWN_UNDERSTOOD",
+          "detail": "sdt05.exact-content-search"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk05.background-delivery-authority",
+      "applicability": "NOT_QUALIFIED",
+      "scope": "NO_DECLARED_QUALIFICATION_SCOPE",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk05.background-delivery-authority: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "REPORT",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REPORT_NOT_QUALIFIED",
+          "detail": "vtk05.background-delivery-authority"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk01.feasibility-closure",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk01.feasibility-closure: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk01.feasibility-closure"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk01.feasibility-closure: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-family.cfp",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk-family.cfp: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-family.cfp"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk-family.cfp: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-family.ca-token-accounting",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk-family.ca-token-accounting: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-family.ca-token-accounting"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk-family.ca-token-accounting: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-family.bwa-structured-join",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk-family.bwa-structured-join: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-family.bwa-structured-join"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk-family.bwa-structured-join: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-family.vcc04a-reclamation-kernel",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk-family.vcc04a-reclamation-kernel: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-family.vcc04a-reclamation-kernel"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk-family.vcc04a-reclamation-kernel: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-family.vcc04b-completion-intent-lifecycle",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk-family.vcc04b-completion-intent-lifecycle: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-family.vcc04b-completion-intent-lifecycle"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk-family.vcc04b-completion-intent-lifecycle: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    }
+  ]
+}
+{
+  "schema": "cq03-selective-requalification-v1",
+  "evaluatedCommit": "f1484b0e836e2a4055f95fee7dba2c8a71859c43",
+  "evaluatedTree": "c2d9d20b3f75f0ce11dbda1215c6dc66eb4f9e44",
+  "startedAt": "2026-12-24T12:39:16.008Z",
+  "finishedAt": "2026-12-24T12:39:57.377Z",
+  "invocationCount": 1,
+  "outcomes": [
+    {
+      "subjectId": "sdt05.exact-content-search",
+      "invoked": true,
+      "invocation": {
+        "subjectId": "sdt05.exact-content-search",
+        "entrypoint": "tools/formal-verification/verification/sdt05.composed.campaign.ts",
+        "argv": [
+          "--ref",
+          "f1484b0e836e2a4055f95fee7dba2c8a71859c43",
+          "--out-dir",
+          ".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e"
+        ]
+      },
+      "run": {
+        "exitStatus": 0,
+        "signal": null,
+        "timedOut": false,
+        "stdout": "clinemm formal-verification shell\n  dafny: /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny (4.11.0)\n  z3   : /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3 (Z3 version 4.16.0 - 64 bit)\n  node : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node (v22.22.3)\n  npm  : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/npm (10.9.8)\nSDT05 composed campaign invocation=sdt05-composed-1798115962557-44993964a727\nqualifyingRef=f1484b0e836e2a4055f95fee7dba2c8a71859c43 head=f1484b0e836e2a4055f95fee7dba2c8a71859c43 tree=c2d9d20b3f75f0ce11dbda1215c6dc66eb4f9e44\nphases=MODEL_VERIFY_AUDIT:PASS ORACLE_GENERATION:PASS CORRESPONDENCE_WITNESS:PASS ADVERSE:PASS\nfinal=PASS\nverdict=COMPOSED_PASS reasons=0\nreceipt=.factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/campaign-receipt.json\n",
+        "stderr": "",
+        "receiptText": "{\n  \"schema\": \"SDT05_COMPOSED_PROOF_RECEIPT\",\n  \"schemaVersion\": \"1.0.0\",\n  \"act\": \"ACT-CLINEMM-CQ-06-C3-BOUNDED-FORMAL-PROOF-FAMILY-ENROLLMENT-01\",\n  \"campaignDefinitionAct\": \"ACT-CLINEMM-CQ-06-C3-BOUNDED-FORMAL-PROOF-FAMILY-ENROLLMENT-01\",\n  \"executionOwnerAct\": \"ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01\",\n  \"subject\": {\n    \"id\": \"sdt05.exact-content-search\",\n    \"scope\": \"SDT-05 exact content search — composed formal-proof qualification campaign\"\n  },\n  \"invocation\": {\n    \"id\": \"sdt05-composed-1798115962557-44993964a727\",\n    \"runner\": \"tools/formal-verification/verification/sdt05.composed.campaign.ts\",\n    \"argv\": [\n      \"--ref\",\n      \"f1484b0e836e2a4055f95fee7dba2c8a71859c43\",\n      \"--out-dir\",\n      \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e\"\n    ],\n    \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review\",\n    \"startedAt\": \"2026-12-24T12:39:22.557Z\",\n    \"finishedAt\": \"2026-12-24T12:39:53.392Z\",\n    \"durationMs\": 30835,\n    \"executionCount\": 23\n  },\n  \"qualifyingSubject\": {\n    \"requestedRef\": \"f1484b0e836e2a4055f95fee7dba2c8a71859c43\",\n    \"head\": \"f1484b0e836e2a4055f95fee7dba2c8a71859c43\",\n    \"tree\": \"c2d9d20b3f75f0ce11dbda1215c6dc66eb4f9e44\",\n    \"branch\": \"main\",\n    \"worktreeCleanBefore\": true,\n    \"worktreeCleanAfter\": true,\n    \"headAfter\": \"f1484b0e836e2a4055f95fee7dba2c8a71859c43\",\n    \"treeAfter\": \"c2d9d20b3f75f0ce11dbda1215c6dc66eb4f9e44\",\n    \"unexpectedEntries\": []\n  },\n  \"toolchain\": {\n    \"dafny\": {\n      \"name\": \"dafny\",\n      \"path\": \"/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny\",\n      \"realPath\": \"/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/Dafny\",\n      \"version\": \"4.11.0\"\n    },\n    \"z3\": {\n      \"name\": \"z3\",\n      \"path\": \"/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3\",\n      \"realPath\": \"/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3\",\n      \"version\": \"Z3 version 4.16.0 - 64 bit\"\n    },\n    \"node\": {\n      \"name\": \"node\",\n      \"path\": \"/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node\",\n      \"realPath\": \"/nix/store/kxh0486km1qyc5xs63y0ps8d30psp7pg-nodejs-slim-22.22.3/bin/node\",\n      \"version\": \"v22.22.3\"\n    },\n    \"bun\": {\n      \"name\": \"bun\",\n      \"path\": \"/Volumes/UserData/Users/chistyakov/.bun/bin/bun\",\n      \"realPath\": \"/Volumes/UserData/Users/chistyakov/.bun/bin/bun\",\n      \"version\": \"1.4.4\"\n    },\n    \"python3\": {\n      \"name\": \"python3\",\n      \"path\": \"/opt/homebrew/bin/python3\",\n      \"realPath\": \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/bin/python3.14\",\n      \"version\": \"Python 3.14.7\"\n    },\n    \"bunRuntimeVersion\": \"1.4.4\",\n    \"pinnedExpectations\": {\n      \"dafny\": \"4.11.0\",\n      \"z3\": \"4.16.0\",\n      \"node\": \"v22.22.3\",\n      \"bun\": \"1.4.4\",\n      \"python3\": \"Python 3\"\n    },\n    \"flakeLockSha256\": \"28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8\"\n  },\n  \"frozenCustody\": [\n    {\n      \"root\": \".factory/evidence/ACT-CLINEMM-SDT-05-DETERMINISTIC-EXACT-CONTENT-SEARCH-01\",\n      \"entries\": 10,\n      \"manifestSha256\": \"a23ad278c46958029a832e4c0d693f765b6d7eb7e3f6389952d55be93ed17eb2\",\n      \"failures\": []\n    },\n    {\n      \"root\": \".factory/evidence/ACT-CLINEMM-SDT-05-C1-AUTHORITY-PHYSICAL-READ-BUDGET-AND-EXACT-CONTENT-CLOSURE-01\",\n      \"entries\": 16,\n      \"manifestSha256\": \"87a749ae626572ad8d8e2708cf69f75ca3a8ab8a7d78de77fa21a3d929a24ff1\",\n      \"failures\": []\n    },\n    {\n      \"root\": \".factory/evidence/ACT-CLINEMM-SDT-05-C2-NATIVE-READ-ADMISSION-AND-FINAL-PUBLICATION-BOUNDARY-CLOSURE-01\",\n      \"entries\": 20,\n      \"manifestSha256\": \"46da98a2fe01c8ff522c3bd5fe5c4da3e029e3eed9309dd7a6b1f92700a6e52f\",\n      \"failures\": []\n    }\n  ],\n  \"sourceInputs\": {\n    \"before\": [\n      {\n        \"path\": \"tools/formal-verification/verification/sdt05.exact-content-search.dfy\",\n        \"role\": \"dafny-model:parent\",\n        \"sha256\": \"5f1233e1013b7e8d293b11f1b6768ea178be21a780e67517a22655a7cc6aba3a\"\n      },\n      {\n        \"path\": \"tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy\",\n        \"role\": \"dafny-model:c1\",\n        \"sha256\": \"e9acc91562b458639659dc95ba9ce2d3c66b57809f3bd328ae4597b03df8b679\"\n      },\n      {\n        \"path\": \"tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy\",\n        \"role\": \"correspondence-harness:c1\",\n        \"sha256\": \"3d3ad91d27a69ca296d884e1043c5ce762c281cef3c10224b337108810080e77\"\n      },\n      {\n        \"path\": \"tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy\",\n        \"role\": \"dafny-model:c2\",\n        \"sha256\": \"3f8f837b634e7e15c99afe98fee00c126f1ffeadaa4f3a240095ae1bbaa2b362\"\n      },\n      {\n        \"path\": \"tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy\",\n        \"role\": \"correspondence-harness:c2\",\n        \"sha256\": \"cdea82865410035a4326485e458168c2ca7d5579ecaecb416fa87620e606408d\"\n      },\n      {\n        \"path\": \"tools/formal-verification/verification/sdt05.composed.campaign.ts\",\n        \"role\": \"campaign-runner\",\n        \"sha256\": \"28db3050ba2a00e78bfb27c8a0a9791ab8ffb2417c1b9bf80183359a04e580d9\"\n      },\n      {\n        \"path\": \"tools/formal-verification/verification/sdt05.composed.campaign.test.ts\",\n        \"role\": \"campaign-test\",\n        \"sha256\": \"0d7e6236fa8fa77d0a3565aa2cf2008aa9c917b75ae52d1c1526a942349384f8\"\n      },\n      {\n        \"path\": \"tools/formal-verification/status/sdt05.composed.receipt.ts\",\n        \"role\": \"receipt-validator\",\n        \"sha256\": \"b51b0323f77d96be0c73f607e0fe83df8237823573d11379100a3af8787a5205\"\n      },\n      {\n        \"path\": \"tools/formal-verification/status/sdt05.composed.receipt.test.ts\",\n        \"role\": \"receipt-validator-test\",\n        \"sha256\": \"7081abf7e7bd0a029f13ff2590434c6362b99117d62a306e9ba6d63f05600bb1\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05.exact-content-search.correspondence.test.ts\",\n        \"role\": \"correspondence-test:parent\",\n        \"sha256\": \"8bc23737271b6a110c299d6397988df13fdb7d04f88a2531c08615ca71086d78\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05.exact-content-search.witness.test.ts\",\n        \"role\": \"witness-test:parent\",\n        \"sha256\": \"013b87a6a8d11c69aa02b5b5741b2eae368bf78b506e443df9be536bd25663d3\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c1.authority-read-budget-exact-content.correspondence.test.ts\",\n        \"role\": \"correspondence-test:c1\",\n        \"sha256\": \"4b347dfbea30e6ff43d3a4bc946f7e974e095f3c70436141cdd2faefd7981bc2\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts\",\n        \"role\": \"witness-test:c1\",\n        \"sha256\": \"705c75ae4c3c7fcbad80d32c2809668c87dc3401b1b1264783ff12f2a5966e2d\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c2.native-read-and-publication-boundary.correspondence.test.ts\",\n        \"role\": \"correspondence-test:c2\",\n        \"sha256\": \"8cacfb0b2629f5deeb63a7c79316572218cd1aa40d50a70a45b734b0aecee38e\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts\",\n        \"role\": \"witness-test:c2\",\n        \"sha256\": \"2e7ab1ac9918a32ab3cef816ed8483b93e5a89714ce1d8c3e6cda7c3677cac14\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c1.correspondence-harness.ts\",\n        \"role\": \"oracle-harness:c1\",\n        \"sha256\": \"54b6d5546de1cf1b9a1383a74f0ab7b5ee02dbc112ffc9ebcdab57bcc5e2a93a\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c2.correspondence-harness.ts\",\n        \"role\": \"oracle-harness:c2\",\n        \"sha256\": \"d892bd15b368899493d324c40fdcb978991cc9572ffc0261278f80915e388f0e\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05.nc1.exhausted-fabrication.mutation.ts\",\n        \"role\": \"adverse-runner:parent\",\n        \"sha256\": \"3684ecd198d6c10470409c3d911f5050866f2a59d36e1e651386ab0f13e7f771\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05.nc2.authority-loss.mutation.ts\",\n        \"role\": \"adverse-runner:parent\",\n        \"sha256\": \"45ed5408b0e67a02362af93936a9c3e0458bc999ad507de1d72428ca3dbb0dde\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05.nc3.utf8-bytes-finalizer.mutation.ts\",\n        \"role\": \"adverse-runner:parent\",\n        \"sha256\": \"f8c9b86f8427bb4b4a02bdf4d40f85411911df120f23462dda0ff987a119fa93\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05.nc4.literal-vs-regex.mutation.ts\",\n        \"role\": \"adverse-runner:parent\",\n        \"sha256\": \"8c320f2cd0371f46f9945a4a750ce5fb022dae63722780e1cd008f5958c5d9a6\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c1.nc1.publication-authority.mutation.ts\",\n        \"role\": \"adverse-runner:c1\",\n        \"sha256\": \"6923abeb5bd0ddcd2773df56de7fad525fc39e72634b496998e37fc2f84ba025\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c1.nc2.read-budget-admission.mutation.ts\",\n        \"role\": \"adverse-runner:c1\",\n        \"sha256\": \"0546d65f162fae5732d1e0b95fda89b0de925c4cf7d4b2f9701577bebf975570\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c1.nc3.single-bom.mutation.ts\",\n        \"role\": \"adverse-runner:c1\",\n        \"sha256\": \"e2d31803cafca621ec569de65a65d8ce0e2516507edba0b9a2e910724f2ab37f\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c2.ncA.read-admission.mutation.ts\",\n        \"role\": \"adverse-runner:c2\",\n        \"sha256\": \"9088092d6c2bf147e6ba357784ee47f759d77e5a84785ece80584ba252eaa73e\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c2.ncB.publication-gate.mutation.ts\",\n        \"role\": \"adverse-runner:c2\",\n        \"sha256\": \"f57758007120d54f7bc612796ee8e7606bb3700451d090871d063215fbf21843\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/__tests__/fixtures/sdt05.oracle-rows.txt\",\n        \"role\": \"oracle-fixture:parent\",\n        \"sha256\": \"2f89b94cd0c47cae9b14d297ba8bf97a3fa13f507b546034d43ef983d268e17c\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/__tests__/fixtures/sdt05c1.oracle-rows.txt\",\n        \"role\": \"oracle-fixture:c1\",\n        \"sha256\": \"31f5d567587c10ca8a22306d8474b75b1b5a8778de2ebe311b581637ddeff393\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/__tests__/fixtures/sdt05c2.oracle-rows.txt\",\n        \"role\": \"oracle-fixture:c2\",\n        \"sha256\": \"b61770fc563282c8182a5c2b1687dffffc33bda1f8cc8a4aa87676ec4d147f6e\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/exact-content-search.ts\",\n        \"role\": \"production-seam:exact-content-search\",\n        \"sha256\": \"5bccf2d69bfb6bfa527f315e036c48414808d168eba7fedf8931063cee593c72\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/exact-content-search-decision.ts\",\n        \"role\": \"production-seam:exact-content-search-decision\",\n        \"sha256\": \"e86286596e450f6f0301c3f0f07bf5f4d2d2c5b977476e892ff294cb67745332\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/glob-discovery-decision.ts\",\n        \"role\": \"production-seam:glob-discovery-decision\",\n        \"sha256\": \"76be25a30e1a17d23fb5388ccc42f595a8061c8a146c4c39523abab4e0ec4554\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/repository-inspection.ts\",\n        \"role\": \"production-seam:repository-inspection\",\n        \"sha256\": \"1f24ce8d0c12e824e8166f27e004bffee299075d24c7368a6f700e2787c9b59d\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/repository-inspection-tool.ts\",\n        \"role\": \"production-seam:repository-inspection-tool\",\n        \"sha256\": \"03227a69136c50aa5db564f4b47fe19073f0753ca4968bc4470b38993de518dc\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/git-history-inspection-decision.ts\",\n        \"role\": \"production-seam:git-history-inspection-decision\",\n        \"sha256\": \"8700fad7ef115983896f04aa2eb9fc29038715b94fe3a14bb1fb6452fcffb860\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/git-history-inspection.ts\",\n        \"role\": \"production-seam:git-history-inspection\",\n        \"sha256\": \"271b39eceea3f2f0cf2a2f9b1a146fcd9b0762c4a3a4d9a07ec29d1c19e76328\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agent.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"9cfef0da274f2adfcbf1d78964b7f5deef9f003304dcc61390441867cd09a55b\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agents/bounded-objective.fixture.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"911eeec4336326477e5bbd5837ebf48c00659b6dec9b6e395a16e320c8ea29ae\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agents/bounded-objective.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"b02adcefb1b385182b252849abf9eda24393fa5dd3481defece28b8341aeb55a\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agents/completion-reminder.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"0cefd4f9de37567a54f19ef7372a3bde504262b55abf950e99969b0149de1c8d\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agents/execution-stagnation-decision-history.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"fd6f7e4b21750478fed0c0f8fe5a71244303022236659a1a96895778c96c03d2\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agents/execution-stagnation-decision-snapshot.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"162b2b38b0c6f973c05549e0629a8b391fe13bd01573363f5bdbeb739ee9d705\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agents/execution-stagnation.fixture.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"b292db8dc947ed9d2f91f552fea8ccb9e670d0af701db89c222a9b3c121f7549\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agents/execution-stagnation.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"b5e8914fb9a742ccc2695f2b9f700249edf867c4e486668dfd801b350022572b\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agents/index.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"afa73ae9181aa50d903ec5cd03c9d9c4ed937e8696f28506465d6a6046204466\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agents/recovery/types.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"7fe7191c869a978b94480d84af75d3407b4ad806a7c30637446640e47968b57a\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agents/types.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"938759080b05a26a2c3ac859bfd3f9f5eeb6badf1a59592b53495116af06b3d7\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/connectors/events.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"33c6c341cd28e42fd9a885b226143ca6383027d9c55780a48f837d2c5f551e90\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/connectors/platforms.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"5043c7ce75b022be27a5ca523fcea73818192fe3ad972128454dea39e611d485\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/dispose.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"4b30980ed0d85fcf6543721c5800516c1c0b434ec54a8ecef694413ca7338c76\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/extensions/contribution-registry.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"df1f2ab6fb9fe4edbf10fe0721fad4fccd77c72c8dc35e8eb22375a13ec8d35a\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/extensions/extension-hook-admission.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"b6ddd0b34a57f57c3e5c2a49e74fafb1122a60478fe8875f6ac450fbe34a6dab\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/extensions/plugin.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"c286862905ed8320154e316679a3d52913e8fcfd1a1ea2efc9544584a9a37b56\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/feature-flags.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"d4cafdfdf3967dcbf461cb6d44a6777d36ce47665a618d0123dc08d9703730a1\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/hooks/events.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"06c1704cf06a82b009999e09bd459ecc2539fb3ecba33045937bcf6854010fad\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/hub.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"eaf8517a013a50e85981cd34ea9ec49d1cbff74870ffffe5b86401cf0478a596\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/index.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"431e7e5711a64a4ed8d8e19bed16a3e8f0d6298edefd84d563de9914c42dacf4\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/ai-sdk-format.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"709fd812c48809886380c0c8f276f6c1f086fb5464f72f0595782ba15f2c3cb0\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/cache-economics-accounting.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"815934685376b71aaf5d9d8169b90ed6adbc10b71e1ba33cb6df78bf3e3d4bb8\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/gateway.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"7fac11c41a07b0d12838ab421ee1b32904ea6650cb1c66c8c19ce84c171f1b7b\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/media.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"9e8fa46e0114bc58168f00030058cdde60660647e9f6ae33a32f08d0c8d3ba50\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/model-info.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"9f8e6dcde82c4a5eba1f54c013b7c165b88fa4a288648f093db239ad7088992a\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/model-options.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"dd5c5f9b5bbc3dd944589762220ebe4ca05eca6a9cf9773fca92446e79ec8c81\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/model-tools.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"8d28bd51082303d4e09fea063e739372f1bb16523035b4704fc1d7e3bd547078\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/reasoning-effort.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"416bab44422a6b3b6f6e9a644964577cc9d47f614e7eac7bd1015bedabd77e97\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/reasoning-options.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"9f17376a0228407a3b1088c64cffc71bbc61dbe1d221b871bf89117df4c8edde\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/reasoning-replay-eligibility.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"9ad6827b05cf76c82ac43e5fdd70dcce3e587079758ccc637dbfc6d209289101\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/request-budget.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"ed9e87ab82760bd2ed6f5cf355ec865856db425266abb81e17b16cfe7ac8b603\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/requests.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"ad2419e298a99d365551c1e9577011eff8cafbbc9e34d600912e6907954c1314\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/tokens.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"68f416d46cb4718709459b3812cf178e7ddea026fe46e34ae369354c6ca086e3\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/tools.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"8976a8c727e7610eeafcb09ecd351c97248a74c1fc095474a5f3b858c8b16f0c\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/logging/logger.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"2d906ff041bb77233b2d2d9e0adcba8efc1cbd8cd58a89fc6363892594250587\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/mcp.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"4c6daa2cdce41950d2ca212bd186fee7cb828fbf71d3dae5648a224e99f880f5\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/parse/error.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"5e5b9c32c1fb288fea7f0c68684fbfd06484d2c5d116ba54d86791986e1f884d\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/parse/headers/utils.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"1a1831af4cf8ea59bf207d5674a4c9777091e0ec0cc97610de324d56b4add97d\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/parse/json.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"b90f47b6a09f75b9dc89db0f71c365b5a41b35b9add33d2daa0373e579964bc6\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/parse/jwt.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"d3e4e6d21504b6a43b78bd8d2f37d7a35659cfd58e42f636c67e9d888dc6d7ee\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/parse/object.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"446412a0892ab0d99a205b57f9a02dd448048411d3d54118831079f3c584a854\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/parse/path.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"f4e6daa404b4e68fa7c29b85f0e47f89f91ed9a894373403361a7641324c36db\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/parse/shell.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"103b47b7d536d38c1c36bf0a903b78ddb6f90e78a367a305b4104e34eabbc31f\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/parse/string.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"249589d1c8e8372b5885ac14ae685a1c918aa5959c8853cd66fe58908c1a5eb6\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/parse/time.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"e67e16abff4b1219b12078ee4cb58b3428246679bdbcd167fcaa7fb445ede814\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/parse/zod.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"081a41a463ae8e9c3bd2e525c5ab638428ba8c39375aba0a3264ff148ad6b800\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/prompt/cline.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"97286fcbbd9dfcb0dca21f1b651a5dbf3018a8d88c8f9db63aa4075ceaa1ec42\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/prompt/experimental/scaffold-ablation.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"d3eb0346f10d38a9675145b80954cd9eec04645cf120db6544eaa71162f38e36\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/prompt/format.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"b3c42f8ce922be1a504bf52a6620488fbb735af311a49cc2874e6fc6fa601955\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/prompt/system/act.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"7c8ae889004d7fbb410f9e7bb1069f9bb762b0c753511147ed95e67216ec0b0a\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/prompt/system/index.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"a70aa4f1674c3347b8bee7832712c62dc6d76c9242ebee2fda6353db0f51f412\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/prompt/system/plan.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"71402f2bc121f979b7cfcc5b917843c1587f56d4d347392bb77b54718c0cb16a\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/prompt/system/yolo.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"56dd07bb412d5ad78303d1521e4d60861f7876d309039953c2e2c9d36d390d0c\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/provider-auth.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"f8b3a53cf9e35d8a5d42781188b5413720b7fc4434619d5f8d4083faa9784d95\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/providers/defaults.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"2047ed531a79e86d6c4c2f68657146e7c458624236d3f105930fd22f02381759\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/providers/utils.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"c3b5947f0acfd709fba86a8c8d5d08bfe49e015c1c60dd13f04e44195e142518\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/remote-config/artifact-store.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"5cdd1d73b793a1c5bf485de35e7ec9660ebe857fccc689171e97d61a836b8de0\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/remote-config/blob-storage.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"fb9dcaf680019a68525646dc3c51d2d49dd68e4db3e3e367f524e8e780b841cc\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/remote-config/bundle.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"5a43b376e04578290b3415cf2bc0f35fc863fdf498aaaeec398553e7473191cb\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/remote-config/constants.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"87c8b620ebed57aa7ca4495b9328b528541c156b13c893967d1fc6138c871ff0\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/remote-config/index.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"d9c2cab2f709f3ab4be35af538384bf389c5bbfdccee2703514d7d866daa3335\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/remote-config/materializer.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"15d658b693ca01d14c1b84fede6e8d85cdaa3fdff4dd9c10590b96c0680db9b8\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/remote-config/paths.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"d3c72edfe636f36d0f24552769691f1d0b851c4921994ba326e0f3bfda901f6e\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/remote-config/runtime.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"093840c32af4123f2fdf4875b19d4c22cefbe995df22dbdf85059bafdad15442\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/remote-config/schema.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"368107dfb14446e645318ce458254ea17516b95d04d3b29fddd21a6f06c14762\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/remote-config/telemetry.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"735910f96af6af045be0b8972301bbfb262ee8920fb5f270564197ba9494764a\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/rpc/index.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"c9090c0658ce28a2ec1e5a39b3a6135ba8d1dde2c2737422882d2496f92a824f\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/rpc/runtime.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"bbf91a68b412d0a2223e37223d315e602dedb04aa8891048a0451955b4f9a95e\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/rpc/team-progress.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"430b35d1328d6e805b3720636a7497f3ac0e62077c5de92e665da7e5dea2a0fe\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/build-env.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"b36a7023f95c96fc5f24f551ffe81c92c03cfb7ce3389bd71a2f0f9b5f5dbeb4\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/bun-embedded-path.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"92af60439366d7197c842aef71a932d748db91e975ebf0099f7eb5221d294bf7\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/cline-client-identity.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"16cdb01f513eefb76b915cabac186e69a4d7de80865d9487bd6caeb21e655bb3\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/cline-environment.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"c20bc98b5e29f91f87e04365571a7a684adfa252ea849904724ecb99c6a5744b\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/compaction-shadow.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"66adc14573bb5550b91ec8b166f1d9b5c1921da9e1422ca915c1c585b2af1f41\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/compaction-token-evidence.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"5e18e53a013c17743042c67cd6e32fdef7904ef0f9fad6d72bf8428e123b25ff\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/host-helper-socket.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"3d3b1ccbf85a17d9a8bdbc8c2bbd36aab0aca4d4a18cf3db6c6cb2dc5795c919\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/hub-daemon-env.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"a1dc1dbb0ac9320544181f9893a46e5f78af4f5eeb614c39d0e4f65b506150d1\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/instruction-provenance.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"58c72561f032ed40f7201968b0b163c835234fb57d6d4c390bc8072056115b49\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/loopback-proxy-bypass.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"283e45e898786d4796522edd167b8d1ca7400e05ce81196da45836f22d73d0a5\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/model-behavior-trace.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"d04b4a5f7d6e20c141b035767db83523f3c7074c4bd771ba2e423596f20cb6d4\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/model-wire-reasoning.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"a5791a860a84b324f9fb703ec50f7d3a5778e0fc62d64652e6f1b9af7a4648d5\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/myc-recall-provenance-metadata.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"7cfb4e8875fd963d240de6f9fab8fcc3014b07f3237f25c2e26b7e638dc4d998\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/predictive-context-pressure.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"44fc07048cb59f594eaeb5a1653bea11337ef63d70082f5ee230a3621afc247c\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/prefix-forensics-analyzer.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"3303c59ea51ee333ade0ace92b48f351251481fce9b69103fbeb32e9c9248940\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/prefix-forensics.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"f274c9aec5c96a4cde88ba3577a747581eecbd6bcd873dc9ec14498f55d9c9fe\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/windows-exe-path.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"5ece0d7395d706c023d2a55d39cfe22dfc7ddf8882dbd710672282d81aa3149b\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/services/telemetry-config.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"5d9e060e948396b3b8ae1332114d396012e85f5c066a2419cabe825aed7aa95c\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/services/telemetry-selfcheck.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"ac9779dabbe704c9c0696276fea3932e97d6f491e221157537223491fce71bbc\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/services/telemetry.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"715721d749975015fd3b44acd9af5612d95232507f6dd3206c06e62b47af6505\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/session/hook-context.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"e70c80978fb25b9ce2dabb66cd1f97a5c2a5b758e5d1f852c843aa01d0e1531e\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/session/index.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"303f2a2ddbd72bf43348aef9329e904a814798e53237d75aadde72f64ee360a0\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/session/records.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"78a2dd12139701a7002c6a74d4837da2ac24fca20a8af158e11637f394e9bdd5\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/session/runtime-config.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"35e1547063c8f2aa8965042208502ef07ff5d3b28ec5225d545b28763b4199c0\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/session/workspace.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"e40179c0cd090e3b141468ced5386deea4ce59377fb8424fd00e2700102c75ab\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/storage/chat-workspace-paths.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"03bb7bb9f5dc19ae61bc649c3b5fc194f89ee08e68dd7a7f5d8b241d247cbb1c\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/tasks.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"ec91f536eb3394b168b10d4e75545e95be5eeb6a19f37e4b1ab619a4555bf086\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/team/index.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"993dd8051948ba5bc3548661683e2d64a407ee5a0caee3b15a531191adc366ad\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/team/schema.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"9b803329d5f5659f9c7ec740cd82bd47e4d1a41a3555499a9df859843ee186d7\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/team/types.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"eab42cac795e9e5fc49af32bc7a7f9bdfe9ca0d6975916674060d3ad63882e20\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/tools/create.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"e20e9c05ab353f84618685a953b160f40a138f3815100be2154995f9791db9aa\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/types/auth.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"0e6bae499eced6488be56dd539f4e887ad6aa5fa56d0842d070983ff6e8187fb\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/types/index.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"54b29e9d5b02aa80df72e759e27c9f26a8807ec6d02bc13d1e7806037d34b400\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/types/vcr.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"9c29e9d397f0ad3331f2f8ede6af3fe6d0bbdbaa026bdde4558292e4a734fd0b\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/ux-verifier.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"cec13361aebdf82ff44317bc8cb47aba1e7f1dc8fca4e31f5fbc34662c7fe20b\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/vcr.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"e545088207991bc2c725ab6acff04fa59935a41aaa7442660af2d93359d42407\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/vscode-runtime-builder.ts\",\n        \"role\": \"production-config:runtime-builder\",\n        \"sha256\": \"0afbac93e61d899900b3af8a9882f9dcbe1ab4e74157abec6ed5ccdeced96cf7\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdk-tool-policies.ts\",\n        \"role\": \"production-config:tool-policies\",\n        \"sha256\": \"008a8245ec0a8835e9f42087e598da0d7edfa700848c2f9198f72de94392c393\"\n      },\n      {\n        \"path\": \"apps/vscode/vitest.config.ts\",\n        \"role\": \"test-config:vitest\",\n        \"sha256\": \"b22f8bec40bc64604dcc8090aed8466325bc66face42e2692b3efa78e393cba4\"\n      },\n      {\n        \"path\": \"apps/vscode/src/test/vitest-setup.ts\",\n        \"role\": \"test-config:vitest-setup\",\n        \"sha256\": \"41c2b7150386fd3e5caad7ca62dbe1096ddb4bd0895e51a8b943c386c98d9116\"\n      },\n      {\n        \"path\": \"apps/vscode/tsconfig.json\",\n        \"role\": \"test-config:extension-typescript\",\n        \"sha256\": \"04ed5b8b0010f271e6f5160c8e18845868e740d46f8e5f518db1da628a13f1ca\"\n      },\n      {\n        \"path\": \"apps/vscode/package.json\",\n        \"role\": \"test-config:extension-manifest\",\n        \"sha256\": \"013e24a3b0269374fbb3c2b2dba7a9a8db8510c08a058c3fb99a6025a4d52227\"\n      },\n      {\n        \"path\": \"tools/formal-verification/flake.lock\",\n        \"role\": \"toolchain-lock\",\n        \"sha256\": \"28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8\"\n      },\n      {\n        \"path\": \"tools/formal-verification/flake.nix\",\n        \"role\": \"toolchain-pin\",\n        \"sha256\": \"45dc9b93ea5c1a9abcadb8c9fe4a9ed8d1c6812c495e5329906d61955c65505b\"\n      },\n      {\n        \"path\": \"tools/formal-verification/package.json\",\n        \"role\": \"toolchain-manifest\",\n        \"sha256\": \"bc4941ed93b4556f8a255c25e9116ca00c9290b6888ce1a29fab1063c5776df6\"\n      },\n      {\n        \"path\": \"tools/formal-verification/package-lock.json\",\n        \"role\": \"toolchain-dependency-lock\",\n        \"sha256\": \"2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e\"\n      },\n      {\n        \"path\": \"bun.lock\",\n        \"role\": \"workspace-dependency-lock\",\n        \"sha256\": \"15d38d088d70a349d593cdc978d4d1fb90ffa809c4bb41388a7d7f8f53c99c86\"\n      },\n      {\n        \"path\": \"package.json\",\n        \"role\": \"workspace-manifest\",\n        \"sha256\": \"aa1497e501ca351a5d82f55a1ca44daf7a05bedd727e6c617a4b63f4e669ba06\"\n      }\n    ],\n    \"after\": [\n      {\n        \"path\": \"tools/formal-verification/verification/sdt05.exact-content-search.dfy\",\n        \"role\": \"dafny-model:parent\",\n        \"sha256\": \"5f1233e1013b7e8d293b11f1b6768ea178be21a780e67517a22655a7cc6aba3a\"\n      },\n      {\n        \"path\": \"tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy\",\n        \"role\": \"dafny-model:c1\",\n        \"sha256\": \"e9acc91562b458639659dc95ba9ce2d3c66b57809f3bd328ae4597b03df8b679\"\n      },\n      {\n        \"path\": \"tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy\",\n        \"role\": \"correspondence-harness:c1\",\n        \"sha256\": \"3d3ad91d27a69ca296d884e1043c5ce762c281cef3c10224b337108810080e77\"\n      },\n      {\n        \"path\": \"tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy\",\n        \"role\": \"dafny-model:c2\",\n        \"sha256\": \"3f8f837b634e7e15c99afe98fee00c126f1ffeadaa4f3a240095ae1bbaa2b362\"\n      },\n      {\n        \"path\": \"tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy\",\n        \"role\": \"correspondence-harness:c2\",\n        \"sha256\": \"cdea82865410035a4326485e458168c2ca7d5579ecaecb416fa87620e606408d\"\n      },\n      {\n        \"path\": \"tools/formal-verification/verification/sdt05.composed.campaign.ts\",\n        \"role\": \"campaign-runner\",\n        \"sha256\": \"28db3050ba2a00e78bfb27c8a0a9791ab8ffb2417c1b9bf80183359a04e580d9\"\n      },\n      {\n        \"path\": \"tools/formal-verification/verification/sdt05.composed.campaign.test.ts\",\n        \"role\": \"campaign-test\",\n        \"sha256\": \"0d7e6236fa8fa77d0a3565aa2cf2008aa9c917b75ae52d1c1526a942349384f8\"\n      },\n      {\n        \"path\": \"tools/formal-verification/status/sdt05.composed.receipt.ts\",\n        \"role\": \"receipt-validator\",\n        \"sha256\": \"b51b0323f77d96be0c73f607e0fe83df8237823573d11379100a3af8787a5205\"\n      },\n      {\n        \"path\": \"tools/formal-verification/status/sdt05.composed.receipt.test.ts\",\n        \"role\": \"receipt-validator-test\",\n        \"sha256\": \"7081abf7e7bd0a029f13ff2590434c6362b99117d62a306e9ba6d63f05600bb1\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05.exact-content-search.correspondence.test.ts\",\n        \"role\": \"correspondence-test:parent\",\n        \"sha256\": \"8bc23737271b6a110c299d6397988df13fdb7d04f88a2531c08615ca71086d78\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05.exact-content-search.witness.test.ts\",\n        \"role\": \"witness-test:parent\",\n        \"sha256\": \"013b87a6a8d11c69aa02b5b5741b2eae368bf78b506e443df9be536bd25663d3\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c1.authority-read-budget-exact-content.correspondence.test.ts\",\n        \"role\": \"correspondence-test:c1\",\n        \"sha256\": \"4b347dfbea30e6ff43d3a4bc946f7e974e095f3c70436141cdd2faefd7981bc2\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts\",\n        \"role\": \"witness-test:c1\",\n        \"sha256\": \"705c75ae4c3c7fcbad80d32c2809668c87dc3401b1b1264783ff12f2a5966e2d\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c2.native-read-and-publication-boundary.correspondence.test.ts\",\n        \"role\": \"correspondence-test:c2\",\n        \"sha256\": \"8cacfb0b2629f5deeb63a7c79316572218cd1aa40d50a70a45b734b0aecee38e\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts\",\n        \"role\": \"witness-test:c2\",\n        \"sha256\": \"2e7ab1ac9918a32ab3cef816ed8483b93e5a89714ce1d8c3e6cda7c3677cac14\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c1.correspondence-harness.ts\",\n        \"role\": \"oracle-harness:c1\",\n        \"sha256\": \"54b6d5546de1cf1b9a1383a74f0ab7b5ee02dbc112ffc9ebcdab57bcc5e2a93a\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c2.correspondence-harness.ts\",\n        \"role\": \"oracle-harness:c2\",\n        \"sha256\": \"d892bd15b368899493d324c40fdcb978991cc9572ffc0261278f80915e388f0e\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05.nc1.exhausted-fabrication.mutation.ts\",\n        \"role\": \"adverse-runner:parent\",\n        \"sha256\": \"3684ecd198d6c10470409c3d911f5050866f2a59d36e1e651386ab0f13e7f771\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05.nc2.authority-loss.mutation.ts\",\n        \"role\": \"adverse-runner:parent\",\n        \"sha256\": \"45ed5408b0e67a02362af93936a9c3e0458bc999ad507de1d72428ca3dbb0dde\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05.nc3.utf8-bytes-finalizer.mutation.ts\",\n        \"role\": \"adverse-runner:parent\",\n        \"sha256\": \"f8c9b86f8427bb4b4a02bdf4d40f85411911df120f23462dda0ff987a119fa93\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05.nc4.literal-vs-regex.mutation.ts\",\n        \"role\": \"adverse-runner:parent\",\n        \"sha256\": \"8c320f2cd0371f46f9945a4a750ce5fb022dae63722780e1cd008f5958c5d9a6\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c1.nc1.publication-authority.mutation.ts\",\n        \"role\": \"adverse-runner:c1\",\n        \"sha256\": \"6923abeb5bd0ddcd2773df56de7fad525fc39e72634b496998e37fc2f84ba025\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c1.nc2.read-budget-admission.mutation.ts\",\n        \"role\": \"adverse-runner:c1\",\n        \"sha256\": \"0546d65f162fae5732d1e0b95fda89b0de925c4cf7d4b2f9701577bebf975570\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c1.nc3.single-bom.mutation.ts\",\n        \"role\": \"adverse-runner:c1\",\n        \"sha256\": \"e2d31803cafca621ec569de65a65d8ce0e2516507edba0b9a2e910724f2ab37f\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c2.ncA.read-admission.mutation.ts\",\n        \"role\": \"adverse-runner:c2\",\n        \"sha256\": \"9088092d6c2bf147e6ba357784ee47f759d77e5a84785ece80584ba252eaa73e\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdt05c2.ncB.publication-gate.mutation.ts\",\n        \"role\": \"adverse-runner:c2\",\n        \"sha256\": \"f57758007120d54f7bc612796ee8e7606bb3700451d090871d063215fbf21843\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/__tests__/fixtures/sdt05.oracle-rows.txt\",\n        \"role\": \"oracle-fixture:parent\",\n        \"sha256\": \"2f89b94cd0c47cae9b14d297ba8bf97a3fa13f507b546034d43ef983d268e17c\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/__tests__/fixtures/sdt05c1.oracle-rows.txt\",\n        \"role\": \"oracle-fixture:c1\",\n        \"sha256\": \"31f5d567587c10ca8a22306d8474b75b1b5a8778de2ebe311b581637ddeff393\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/__tests__/fixtures/sdt05c2.oracle-rows.txt\",\n        \"role\": \"oracle-fixture:c2\",\n        \"sha256\": \"b61770fc563282c8182a5c2b1687dffffc33bda1f8cc8a4aa87676ec4d147f6e\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/exact-content-search.ts\",\n        \"role\": \"production-seam:exact-content-search\",\n        \"sha256\": \"5bccf2d69bfb6bfa527f315e036c48414808d168eba7fedf8931063cee593c72\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/exact-content-search-decision.ts\",\n        \"role\": \"production-seam:exact-content-search-decision\",\n        \"sha256\": \"e86286596e450f6f0301c3f0f07bf5f4d2d2c5b977476e892ff294cb67745332\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/glob-discovery-decision.ts\",\n        \"role\": \"production-seam:glob-discovery-decision\",\n        \"sha256\": \"76be25a30e1a17d23fb5388ccc42f595a8061c8a146c4c39523abab4e0ec4554\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/repository-inspection.ts\",\n        \"role\": \"production-seam:repository-inspection\",\n        \"sha256\": \"1f24ce8d0c12e824e8166f27e004bffee299075d24c7368a6f700e2787c9b59d\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/repository-inspection-tool.ts\",\n        \"role\": \"production-seam:repository-inspection-tool\",\n        \"sha256\": \"03227a69136c50aa5db564f4b47fe19073f0753ca4968bc4470b38993de518dc\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/git-history-inspection-decision.ts\",\n        \"role\": \"production-seam:git-history-inspection-decision\",\n        \"sha256\": \"8700fad7ef115983896f04aa2eb9fc29038715b94fe3a14bb1fb6452fcffb860\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/git-history-inspection.ts\",\n        \"role\": \"production-seam:git-history-inspection\",\n        \"sha256\": \"271b39eceea3f2f0cf2a2f9b1a146fcd9b0762c4a3a4d9a07ec29d1c19e76328\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agent.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"9cfef0da274f2adfcbf1d78964b7f5deef9f003304dcc61390441867cd09a55b\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agents/bounded-objective.fixture.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"911eeec4336326477e5bbd5837ebf48c00659b6dec9b6e395a16e320c8ea29ae\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agents/bounded-objective.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"b02adcefb1b385182b252849abf9eda24393fa5dd3481defece28b8341aeb55a\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agents/completion-reminder.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"0cefd4f9de37567a54f19ef7372a3bde504262b55abf950e99969b0149de1c8d\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agents/execution-stagnation-decision-history.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"fd6f7e4b21750478fed0c0f8fe5a71244303022236659a1a96895778c96c03d2\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agents/execution-stagnation-decision-snapshot.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"162b2b38b0c6f973c05549e0629a8b391fe13bd01573363f5bdbeb739ee9d705\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agents/execution-stagnation.fixture.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"b292db8dc947ed9d2f91f552fea8ccb9e670d0af701db89c222a9b3c121f7549\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agents/execution-stagnation.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"b5e8914fb9a742ccc2695f2b9f700249edf867c4e486668dfd801b350022572b\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agents/index.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"afa73ae9181aa50d903ec5cd03c9d9c4ed937e8696f28506465d6a6046204466\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agents/recovery/types.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"7fe7191c869a978b94480d84af75d3407b4ad806a7c30637446640e47968b57a\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/agents/types.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"938759080b05a26a2c3ac859bfd3f9f5eeb6badf1a59592b53495116af06b3d7\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/connectors/events.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"33c6c341cd28e42fd9a885b226143ca6383027d9c55780a48f837d2c5f551e90\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/connectors/platforms.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"5043c7ce75b022be27a5ca523fcea73818192fe3ad972128454dea39e611d485\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/dispose.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"4b30980ed0d85fcf6543721c5800516c1c0b434ec54a8ecef694413ca7338c76\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/extensions/contribution-registry.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"df1f2ab6fb9fe4edbf10fe0721fad4fccd77c72c8dc35e8eb22375a13ec8d35a\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/extensions/extension-hook-admission.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"b6ddd0b34a57f57c3e5c2a49e74fafb1122a60478fe8875f6ac450fbe34a6dab\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/extensions/plugin.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"c286862905ed8320154e316679a3d52913e8fcfd1a1ea2efc9544584a9a37b56\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/feature-flags.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"d4cafdfdf3967dcbf461cb6d44a6777d36ce47665a618d0123dc08d9703730a1\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/hooks/events.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"06c1704cf06a82b009999e09bd459ecc2539fb3ecba33045937bcf6854010fad\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/hub.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"eaf8517a013a50e85981cd34ea9ec49d1cbff74870ffffe5b86401cf0478a596\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/index.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"431e7e5711a64a4ed8d8e19bed16a3e8f0d6298edefd84d563de9914c42dacf4\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/ai-sdk-format.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"709fd812c48809886380c0c8f276f6c1f086fb5464f72f0595782ba15f2c3cb0\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/cache-economics-accounting.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"815934685376b71aaf5d9d8169b90ed6adbc10b71e1ba33cb6df78bf3e3d4bb8\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/gateway.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"7fac11c41a07b0d12838ab421ee1b32904ea6650cb1c66c8c19ce84c171f1b7b\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/media.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"9e8fa46e0114bc58168f00030058cdde60660647e9f6ae33a32f08d0c8d3ba50\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/model-info.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"9f8e6dcde82c4a5eba1f54c013b7c165b88fa4a288648f093db239ad7088992a\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/model-options.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"dd5c5f9b5bbc3dd944589762220ebe4ca05eca6a9cf9773fca92446e79ec8c81\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/model-tools.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"8d28bd51082303d4e09fea063e739372f1bb16523035b4704fc1d7e3bd547078\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/reasoning-effort.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"416bab44422a6b3b6f6e9a644964577cc9d47f614e7eac7bd1015bedabd77e97\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/reasoning-options.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"9f17376a0228407a3b1088c64cffc71bbc61dbe1d221b871bf89117df4c8edde\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/reasoning-replay-eligibility.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"9ad6827b05cf76c82ac43e5fdd70dcce3e587079758ccc637dbfc6d209289101\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/request-budget.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"ed9e87ab82760bd2ed6f5cf355ec865856db425266abb81e17b16cfe7ac8b603\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/requests.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"ad2419e298a99d365551c1e9577011eff8cafbbc9e34d600912e6907954c1314\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/tokens.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"68f416d46cb4718709459b3812cf178e7ddea026fe46e34ae369354c6ca086e3\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/llms/tools.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"8976a8c727e7610eeafcb09ecd351c97248a74c1fc095474a5f3b858c8b16f0c\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/logging/logger.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"2d906ff041bb77233b2d2d9e0adcba8efc1cbd8cd58a89fc6363892594250587\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/mcp.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"4c6daa2cdce41950d2ca212bd186fee7cb828fbf71d3dae5648a224e99f880f5\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/parse/error.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"5e5b9c32c1fb288fea7f0c68684fbfd06484d2c5d116ba54d86791986e1f884d\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/parse/headers/utils.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"1a1831af4cf8ea59bf207d5674a4c9777091e0ec0cc97610de324d56b4add97d\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/parse/json.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"b90f47b6a09f75b9dc89db0f71c365b5a41b35b9add33d2daa0373e579964bc6\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/parse/jwt.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"d3e4e6d21504b6a43b78bd8d2f37d7a35659cfd58e42f636c67e9d888dc6d7ee\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/parse/object.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"446412a0892ab0d99a205b57f9a02dd448048411d3d54118831079f3c584a854\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/parse/path.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"f4e6daa404b4e68fa7c29b85f0e47f89f91ed9a894373403361a7641324c36db\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/parse/shell.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"103b47b7d536d38c1c36bf0a903b78ddb6f90e78a367a305b4104e34eabbc31f\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/parse/string.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"249589d1c8e8372b5885ac14ae685a1c918aa5959c8853cd66fe58908c1a5eb6\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/parse/time.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"e67e16abff4b1219b12078ee4cb58b3428246679bdbcd167fcaa7fb445ede814\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/parse/zod.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"081a41a463ae8e9c3bd2e525c5ab638428ba8c39375aba0a3264ff148ad6b800\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/prompt/cline.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"97286fcbbd9dfcb0dca21f1b651a5dbf3018a8d88c8f9db63aa4075ceaa1ec42\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/prompt/experimental/scaffold-ablation.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"d3eb0346f10d38a9675145b80954cd9eec04645cf120db6544eaa71162f38e36\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/prompt/format.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"b3c42f8ce922be1a504bf52a6620488fbb735af311a49cc2874e6fc6fa601955\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/prompt/system/act.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"7c8ae889004d7fbb410f9e7bb1069f9bb762b0c753511147ed95e67216ec0b0a\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/prompt/system/index.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"a70aa4f1674c3347b8bee7832712c62dc6d76c9242ebee2fda6353db0f51f412\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/prompt/system/plan.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"71402f2bc121f979b7cfcc5b917843c1587f56d4d347392bb77b54718c0cb16a\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/prompt/system/yolo.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"56dd07bb412d5ad78303d1521e4d60861f7876d309039953c2e2c9d36d390d0c\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/provider-auth.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"f8b3a53cf9e35d8a5d42781188b5413720b7fc4434619d5f8d4083faa9784d95\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/providers/defaults.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"2047ed531a79e86d6c4c2f68657146e7c458624236d3f105930fd22f02381759\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/providers/utils.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"c3b5947f0acfd709fba86a8c8d5d08bfe49e015c1c60dd13f04e44195e142518\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/remote-config/artifact-store.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"5cdd1d73b793a1c5bf485de35e7ec9660ebe857fccc689171e97d61a836b8de0\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/remote-config/blob-storage.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"fb9dcaf680019a68525646dc3c51d2d49dd68e4db3e3e367f524e8e780b841cc\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/remote-config/bundle.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"5a43b376e04578290b3415cf2bc0f35fc863fdf498aaaeec398553e7473191cb\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/remote-config/constants.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"87c8b620ebed57aa7ca4495b9328b528541c156b13c893967d1fc6138c871ff0\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/remote-config/index.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"d9c2cab2f709f3ab4be35af538384bf389c5bbfdccee2703514d7d866daa3335\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/remote-config/materializer.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"15d658b693ca01d14c1b84fede6e8d85cdaa3fdff4dd9c10590b96c0680db9b8\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/remote-config/paths.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"d3c72edfe636f36d0f24552769691f1d0b851c4921994ba326e0f3bfda901f6e\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/remote-config/runtime.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"093840c32af4123f2fdf4875b19d4c22cefbe995df22dbdf85059bafdad15442\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/remote-config/schema.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"368107dfb14446e645318ce458254ea17516b95d04d3b29fddd21a6f06c14762\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/remote-config/telemetry.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"735910f96af6af045be0b8972301bbfb262ee8920fb5f270564197ba9494764a\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/rpc/index.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"c9090c0658ce28a2ec1e5a39b3a6135ba8d1dde2c2737422882d2496f92a824f\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/rpc/runtime.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"bbf91a68b412d0a2223e37223d315e602dedb04aa8891048a0451955b4f9a95e\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/rpc/team-progress.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"430b35d1328d6e805b3720636a7497f3ac0e62077c5de92e665da7e5dea2a0fe\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/build-env.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"b36a7023f95c96fc5f24f551ffe81c92c03cfb7ce3389bd71a2f0f9b5f5dbeb4\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/bun-embedded-path.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"92af60439366d7197c842aef71a932d748db91e975ebf0099f7eb5221d294bf7\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/cline-client-identity.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"16cdb01f513eefb76b915cabac186e69a4d7de80865d9487bd6caeb21e655bb3\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/cline-environment.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"c20bc98b5e29f91f87e04365571a7a684adfa252ea849904724ecb99c6a5744b\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/compaction-shadow.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"66adc14573bb5550b91ec8b166f1d9b5c1921da9e1422ca915c1c585b2af1f41\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/compaction-token-evidence.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"5e18e53a013c17743042c67cd6e32fdef7904ef0f9fad6d72bf8428e123b25ff\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/host-helper-socket.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"3d3b1ccbf85a17d9a8bdbc8c2bbd36aab0aca4d4a18cf3db6c6cb2dc5795c919\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/hub-daemon-env.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"a1dc1dbb0ac9320544181f9893a46e5f78af4f5eeb614c39d0e4f65b506150d1\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/instruction-provenance.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"58c72561f032ed40f7201968b0b163c835234fb57d6d4c390bc8072056115b49\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/loopback-proxy-bypass.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"283e45e898786d4796522edd167b8d1ca7400e05ce81196da45836f22d73d0a5\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/model-behavior-trace.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"d04b4a5f7d6e20c141b035767db83523f3c7074c4bd771ba2e423596f20cb6d4\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/model-wire-reasoning.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"a5791a860a84b324f9fb703ec50f7d3a5778e0fc62d64652e6f1b9af7a4648d5\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/myc-recall-provenance-metadata.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"7cfb4e8875fd963d240de6f9fab8fcc3014b07f3237f25c2e26b7e638dc4d998\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/predictive-context-pressure.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"44fc07048cb59f594eaeb5a1653bea11337ef63d70082f5ee230a3621afc247c\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/prefix-forensics-analyzer.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"3303c59ea51ee333ade0ace92b48f351251481fce9b69103fbeb32e9c9248940\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/prefix-forensics.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"f274c9aec5c96a4cde88ba3577a747581eecbd6bcd873dc9ec14498f55d9c9fe\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/runtime/windows-exe-path.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"5ece0d7395d706c023d2a55d39cfe22dfc7ddf8882dbd710672282d81aa3149b\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/services/telemetry-config.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"5d9e060e948396b3b8ae1332114d396012e85f5c066a2419cabe825aed7aa95c\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/services/telemetry-selfcheck.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"ac9779dabbe704c9c0696276fea3932e97d6f491e221157537223491fce71bbc\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/services/telemetry.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"715721d749975015fd3b44acd9af5612d95232507f6dd3206c06e62b47af6505\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/session/hook-context.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"e70c80978fb25b9ce2dabb66cd1f97a5c2a5b758e5d1f852c843aa01d0e1531e\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/session/index.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"303f2a2ddbd72bf43348aef9329e904a814798e53237d75aadde72f64ee360a0\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/session/records.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"78a2dd12139701a7002c6a74d4837da2ac24fca20a8af158e11637f394e9bdd5\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/session/runtime-config.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"35e1547063c8f2aa8965042208502ef07ff5d3b28ec5225d545b28763b4199c0\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/session/workspace.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"e40179c0cd090e3b141468ced5386deea4ce59377fb8424fd00e2700102c75ab\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/storage/chat-workspace-paths.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"03bb7bb9f5dc19ae61bc649c3b5fc194f89ee08e68dd7a7f5d8b241d247cbb1c\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/tasks.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"ec91f536eb3394b168b10d4e75545e95be5eeb6a19f37e4b1ab619a4555bf086\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/team/index.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"993dd8051948ba5bc3548661683e2d64a407ee5a0caee3b15a531191adc366ad\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/team/schema.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"9b803329d5f5659f9c7ec740cd82bd47e4d1a41a3555499a9df859843ee186d7\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/team/types.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"eab42cac795e9e5fc49af32bc7a7f9bdfe9ca0d6975916674060d3ad63882e20\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/tools/create.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"e20e9c05ab353f84618685a953b160f40a138f3815100be2154995f9791db9aa\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/types/auth.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"0e6bae499eced6488be56dd539f4e887ad6aa5fa56d0842d070983ff6e8187fb\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/types/index.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"54b29e9d5b02aa80df72e759e27c9f26a8807ec6d02bc13d1e7806037d34b400\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/types/vcr.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"9c29e9d397f0ad3331f2f8ede6af3fe6d0bbdbaa026bdde4558292e4a734fd0b\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/ux-verifier.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"cec13361aebdf82ff44317bc8cb47aba1e7f1dc8fca4e31f5fbc34662c7fe20b\"\n      },\n      {\n        \"path\": \"sdk/packages/shared/src/vcr.ts\",\n        \"role\": \"value-import:shared-sdk\",\n        \"sha256\": \"e545088207991bc2c725ab6acff04fa59935a41aaa7442660af2d93359d42407\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/vscode-runtime-builder.ts\",\n        \"role\": \"production-config:runtime-builder\",\n        \"sha256\": \"0afbac93e61d899900b3af8a9882f9dcbe1ab4e74157abec6ed5ccdeced96cf7\"\n      },\n      {\n        \"path\": \"apps/vscode/src/sdk/sdk-tool-policies.ts\",\n        \"role\": \"production-config:tool-policies\",\n        \"sha256\": \"008a8245ec0a8835e9f42087e598da0d7edfa700848c2f9198f72de94392c393\"\n      },\n      {\n        \"path\": \"apps/vscode/vitest.config.ts\",\n        \"role\": \"test-config:vitest\",\n        \"sha256\": \"b22f8bec40bc64604dcc8090aed8466325bc66face42e2692b3efa78e393cba4\"\n      },\n      {\n        \"path\": \"apps/vscode/src/test/vitest-setup.ts\",\n        \"role\": \"test-config:vitest-setup\",\n        \"sha256\": \"41c2b7150386fd3e5caad7ca62dbe1096ddb4bd0895e51a8b943c386c98d9116\"\n      },\n      {\n        \"path\": \"apps/vscode/tsconfig.json\",\n        \"role\": \"test-config:extension-typescript\",\n        \"sha256\": \"04ed5b8b0010f271e6f5160c8e18845868e740d46f8e5f518db1da628a13f1ca\"\n      },\n      {\n        \"path\": \"apps/vscode/package.json\",\n        \"role\": \"test-config:extension-manifest\",\n        \"sha256\": \"013e24a3b0269374fbb3c2b2dba7a9a8db8510c08a058c3fb99a6025a4d52227\"\n      },\n      {\n        \"path\": \"tools/formal-verification/flake.lock\",\n        \"role\": \"toolchain-lock\",\n        \"sha256\": \"28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8\"\n      },\n      {\n        \"path\": \"tools/formal-verification/flake.nix\",\n        \"role\": \"toolchain-pin\",\n        \"sha256\": \"45dc9b93ea5c1a9abcadb8c9fe4a9ed8d1c6812c495e5329906d61955c65505b\"\n      },\n      {\n        \"path\": \"tools/formal-verification/package.json\",\n        \"role\": \"toolchain-manifest\",\n        \"sha256\": \"bc4941ed93b4556f8a255c25e9116ca00c9290b6888ce1a29fab1063c5776df6\"\n      },\n      {\n        \"path\": \"tools/formal-verification/package-lock.json\",\n        \"role\": \"toolchain-dependency-lock\",\n        \"sha256\": \"2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e\"\n      },\n      {\n        \"path\": \"bun.lock\",\n        \"role\": \"workspace-dependency-lock\",\n        \"sha256\": \"15d38d088d70a349d593cdc978d4d1fb90ffa809c4bb41388a7d7f8f53c99c86\"\n      },\n      {\n        \"path\": \"package.json\",\n        \"role\": \"workspace-manifest\",\n        \"sha256\": \"aa1497e501ca351a5d82f55a1ca44daf7a05bedd727e6c617a4b63f4e669ba06\"\n      }\n    ],\n    \"drift\": [],\n    \"failures\": [],\n    \"closureFingerprintBefore\": \"414c104641b7acb90d7913e8414b641ebdfa9b616b03a6562a22770c1b486cec\",\n    \"closureFingerprintAfter\": \"414c104641b7acb90d7913e8414b641ebdfa9b616b03a6562a22770c1b486cec\",\n    \"closureRoster\": [\n      \"tools/formal-verification/verification/sdt05.exact-content-search.dfy\",\n      \"tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy\",\n      \"tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy\",\n      \"tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy\",\n      \"tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy\",\n      \"tools/formal-verification/verification/sdt05.composed.campaign.ts\",\n      \"tools/formal-verification/verification/sdt05.composed.campaign.test.ts\",\n      \"tools/formal-verification/status/sdt05.composed.receipt.ts\",\n      \"tools/formal-verification/status/sdt05.composed.receipt.test.ts\",\n      \"apps/vscode/src/sdk/sdt05.exact-content-search.correspondence.test.ts\",\n      \"apps/vscode/src/sdk/sdt05.exact-content-search.witness.test.ts\",\n      \"apps/vscode/src/sdk/sdt05c1.authority-read-budget-exact-content.correspondence.test.ts\",\n      \"apps/vscode/src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts\",\n      \"apps/vscode/src/sdk/sdt05c2.native-read-and-publication-boundary.correspondence.test.ts\",\n      \"apps/vscode/src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts\",\n      \"apps/vscode/src/sdk/sdt05c1.correspondence-harness.ts\",\n      \"apps/vscode/src/sdk/sdt05c2.correspondence-harness.ts\",\n      \"apps/vscode/src/sdk/sdt05.nc1.exhausted-fabrication.mutation.ts\",\n      \"apps/vscode/src/sdk/sdt05.nc2.authority-loss.mutation.ts\",\n      \"apps/vscode/src/sdk/sdt05.nc3.utf8-bytes-finalizer.mutation.ts\",\n      \"apps/vscode/src/sdk/sdt05.nc4.literal-vs-regex.mutation.ts\",\n      \"apps/vscode/src/sdk/sdt05c1.nc1.publication-authority.mutation.ts\",\n      \"apps/vscode/src/sdk/sdt05c1.nc2.read-budget-admission.mutation.ts\",\n      \"apps/vscode/src/sdk/sdt05c1.nc3.single-bom.mutation.ts\",\n      \"apps/vscode/src/sdk/sdt05c2.ncA.read-admission.mutation.ts\",\n      \"apps/vscode/src/sdk/sdt05c2.ncB.publication-gate.mutation.ts\",\n      \"apps/vscode/src/sdk/__tests__/fixtures/sdt05.oracle-rows.txt\",\n      \"apps/vscode/src/sdk/__tests__/fixtures/sdt05c1.oracle-rows.txt\",\n      \"apps/vscode/src/sdk/__tests__/fixtures/sdt05c2.oracle-rows.txt\",\n      \"apps/vscode/src/sdk/exact-content-search.ts\",\n      \"apps/vscode/src/sdk/exact-content-search-decision.ts\",\n      \"apps/vscode/src/sdk/glob-discovery-decision.ts\",\n      \"apps/vscode/src/sdk/repository-inspection.ts\",\n      \"apps/vscode/src/sdk/repository-inspection-tool.ts\",\n      \"apps/vscode/src/sdk/git-history-inspection-decision.ts\",\n      \"apps/vscode/src/sdk/git-history-inspection.ts\",\n      \"sdk/packages/shared/src/agent.ts\",\n      \"sdk/packages/shared/src/agents/bounded-objective.fixture.ts\",\n      \"sdk/packages/shared/src/agents/bounded-objective.ts\",\n      \"sdk/packages/shared/src/agents/completion-reminder.ts\",\n      \"sdk/packages/shared/src/agents/execution-stagnation-decision-history.ts\",\n      \"sdk/packages/shared/src/agents/execution-stagnation-decision-snapshot.ts\",\n      \"sdk/packages/shared/src/agents/execution-stagnation.fixture.ts\",\n      \"sdk/packages/shared/src/agents/execution-stagnation.ts\",\n      \"sdk/packages/shared/src/agents/index.ts\",\n      \"sdk/packages/shared/src/agents/recovery/types.ts\",\n      \"sdk/packages/shared/src/agents/types.ts\",\n      \"sdk/packages/shared/src/connectors/events.ts\",\n      \"sdk/packages/shared/src/connectors/platforms.ts\",\n      \"sdk/packages/shared/src/dispose.ts\",\n      \"sdk/packages/shared/src/extensions/contribution-registry.ts\",\n      \"sdk/packages/shared/src/extensions/extension-hook-admission.ts\",\n      \"sdk/packages/shared/src/extensions/plugin.ts\",\n      \"sdk/packages/shared/src/feature-flags.ts\",\n      \"sdk/packages/shared/src/hooks/events.ts\",\n      \"sdk/packages/shared/src/hub.ts\",\n      \"sdk/packages/shared/src/index.ts\",\n      \"sdk/packages/shared/src/llms/ai-sdk-format.ts\",\n      \"sdk/packages/shared/src/llms/cache-economics-accounting.ts\",\n      \"sdk/packages/shared/src/llms/gateway.ts\",\n      \"sdk/packages/shared/src/llms/media.ts\",\n      \"sdk/packages/shared/src/llms/model-info.ts\",\n      \"sdk/packages/shared/src/llms/model-options.ts\",\n      \"sdk/packages/shared/src/llms/model-tools.ts\",\n      \"sdk/packages/shared/src/llms/reasoning-effort.ts\",\n      \"sdk/packages/shared/src/llms/reasoning-options.ts\",\n      \"sdk/packages/shared/src/llms/reasoning-replay-eligibility.ts\",\n      \"sdk/packages/shared/src/llms/request-budget.ts\",\n      \"sdk/packages/shared/src/llms/requests.ts\",\n      \"sdk/packages/shared/src/llms/tokens.ts\",\n      \"sdk/packages/shared/src/llms/tools.ts\",\n      \"sdk/packages/shared/src/logging/logger.ts\",\n      \"sdk/packages/shared/src/mcp.ts\",\n      \"sdk/packages/shared/src/parse/error.ts\",\n      \"sdk/packages/shared/src/parse/headers/utils.ts\",\n      \"sdk/packages/shared/src/parse/json.ts\",\n      \"sdk/packages/shared/src/parse/jwt.ts\",\n      \"sdk/packages/shared/src/parse/object.ts\",\n      \"sdk/packages/shared/src/parse/path.ts\",\n      \"sdk/packages/shared/src/parse/shell.ts\",\n      \"sdk/packages/shared/src/parse/string.ts\",\n      \"sdk/packages/shared/src/parse/time.ts\",\n      \"sdk/packages/shared/src/parse/zod.ts\",\n      \"sdk/packages/shared/src/prompt/cline.ts\",\n      \"sdk/packages/shared/src/prompt/experimental/scaffold-ablation.ts\",\n      \"sdk/packages/shared/src/prompt/format.ts\",\n      \"sdk/packages/shared/src/prompt/system/act.ts\",\n      \"sdk/packages/shared/src/prompt/system/index.ts\",\n      \"sdk/packages/shared/src/prompt/system/plan.ts\",\n      \"sdk/packages/shared/src/prompt/system/yolo.ts\",\n      \"sdk/packages/shared/src/provider-auth.ts\",\n      \"sdk/packages/shared/src/providers/defaults.ts\",\n      \"sdk/packages/shared/src/providers/utils.ts\",\n      \"sdk/packages/shared/src/remote-config/artifact-store.ts\",\n      \"sdk/packages/shared/src/remote-config/blob-storage.ts\",\n      \"sdk/packages/shared/src/remote-config/bundle.ts\",\n      \"sdk/packages/shared/src/remote-config/constants.ts\",\n      \"sdk/packages/shared/src/remote-config/index.ts\",\n      \"sdk/packages/shared/src/remote-config/materializer.ts\",\n      \"sdk/packages/shared/src/remote-config/paths.ts\",\n      \"sdk/packages/shared/src/remote-config/runtime.ts\",\n      \"sdk/packages/shared/src/remote-config/schema.ts\",\n      \"sdk/packages/shared/src/remote-config/telemetry.ts\",\n      \"sdk/packages/shared/src/rpc/index.ts\",\n      \"sdk/packages/shared/src/rpc/runtime.ts\",\n      \"sdk/packages/shared/src/rpc/team-progress.ts\",\n      \"sdk/packages/shared/src/runtime/build-env.ts\",\n      \"sdk/packages/shared/src/runtime/bun-embedded-path.ts\",\n      \"sdk/packages/shared/src/runtime/cline-client-identity.ts\",\n      \"sdk/packages/shared/src/runtime/cline-environment.ts\",\n      \"sdk/packages/shared/src/runtime/compaction-shadow.ts\",\n      \"sdk/packages/shared/src/runtime/compaction-token-evidence.ts\",\n      \"sdk/packages/shared/src/runtime/host-helper-socket.ts\",\n      \"sdk/packages/shared/src/runtime/hub-daemon-env.ts\",\n      \"sdk/packages/shared/src/runtime/instruction-provenance.ts\",\n      \"sdk/packages/shared/src/runtime/loopback-proxy-bypass.ts\",\n      \"sdk/packages/shared/src/runtime/model-behavior-trace.ts\",\n      \"sdk/packages/shared/src/runtime/model-wire-reasoning.ts\",\n      \"sdk/packages/shared/src/runtime/myc-recall-provenance-metadata.ts\",\n      \"sdk/packages/shared/src/runtime/predictive-context-pressure.ts\",\n      \"sdk/packages/shared/src/runtime/prefix-forensics-analyzer.ts\",\n      \"sdk/packages/shared/src/runtime/prefix-forensics.ts\",\n      \"sdk/packages/shared/src/runtime/windows-exe-path.ts\",\n      \"sdk/packages/shared/src/services/telemetry-config.ts\",\n      \"sdk/packages/shared/src/services/telemetry-selfcheck.ts\",\n      \"sdk/packages/shared/src/services/telemetry.ts\",\n      \"sdk/packages/shared/src/session/hook-context.ts\",\n      \"sdk/packages/shared/src/session/index.ts\",\n      \"sdk/packages/shared/src/session/records.ts\",\n      \"sdk/packages/shared/src/session/runtime-config.ts\",\n      \"sdk/packages/shared/src/session/workspace.ts\",\n      \"sdk/packages/shared/src/storage/chat-workspace-paths.ts\",\n      \"sdk/packages/shared/src/tasks.ts\",\n      \"sdk/packages/shared/src/team/index.ts\",\n      \"sdk/packages/shared/src/team/schema.ts\",\n      \"sdk/packages/shared/src/team/types.ts\",\n      \"sdk/packages/shared/src/tools/create.ts\",\n      \"sdk/packages/shared/src/types/auth.ts\",\n      \"sdk/packages/shared/src/types/index.ts\",\n      \"sdk/packages/shared/src/types/vcr.ts\",\n      \"sdk/packages/shared/src/ux-verifier.ts\",\n      \"sdk/packages/shared/src/vcr.ts\",\n      \"apps/vscode/src/sdk/vscode-runtime-builder.ts\",\n      \"apps/vscode/src/sdk/sdk-tool-policies.ts\",\n      \"apps/vscode/vitest.config.ts\",\n      \"apps/vscode/src/test/vitest-setup.ts\",\n      \"apps/vscode/tsconfig.json\",\n      \"apps/vscode/package.json\",\n      \"tools/formal-verification/flake.lock\",\n      \"tools/formal-verification/flake.nix\",\n      \"tools/formal-verification/package.json\",\n      \"tools/formal-verification/package-lock.json\",\n      \"bun.lock\",\n      \"package.json\"\n    ]\n  },\n  \"phases\": [\n    {\n      \"phaseId\": \"MODEL_VERIFY_AUDIT\",\n      \"required\": true,\n      \"status\": \"PASS\",\n      \"commands\": [\n        {\n          \"argv\": [\n            \"/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny\",\n            \"verify\",\n            \"tools/formal-verification/verification/sdt05.exact-content-search.dfy\"\n          ],\n          \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review\",\n          \"exit\": 0,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:26.118Z\",\n          \"finishedAt\": \"2026-12-24T12:39:29.389Z\",\n          \"durationMs\": 3271,\n          \"stdoutSha256\": \"31a82095a39a2029fd55cb3f0acb44d6e7728e77e61a9b8f517996f21523508d\",\n          \"stderrSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n        },\n        {\n          \"argv\": [\n            \"/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny\",\n            \"audit\",\n            \"tools/formal-verification/verification/sdt05.exact-content-search.dfy\"\n          ],\n          \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review\",\n          \"exit\": 0,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:29.390Z\",\n          \"finishedAt\": \"2026-12-24T12:39:30.938Z\",\n          \"durationMs\": 1548,\n          \"stdoutSha256\": \"c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed\",\n          \"stderrSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n        },\n        {\n          \"argv\": [\n            \"/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny\",\n            \"verify\",\n            \"tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy\"\n          ],\n          \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review\",\n          \"exit\": 0,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:30.939Z\",\n          \"finishedAt\": \"2026-12-24T12:39:32.673Z\",\n          \"durationMs\": 1734,\n          \"stdoutSha256\": \"2c0b740bc99c935088dc9739afff3fbf28aeadc68bff0f152e1a736fba38c7e2\",\n          \"stderrSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n        },\n        {\n          \"argv\": [\n            \"/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny\",\n            \"audit\",\n            \"tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy\"\n          ],\n          \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review\",\n          \"exit\": 0,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:32.674Z\",\n          \"finishedAt\": \"2026-12-24T12:39:33.696Z\",\n          \"durationMs\": 1022,\n          \"stdoutSha256\": \"c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed\",\n          \"stderrSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n        },\n        {\n          \"argv\": [\n            \"/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny\",\n            \"verify\",\n            \"tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy\"\n          ],\n          \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review\",\n          \"exit\": 0,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:33.697Z\",\n          \"finishedAt\": \"2026-12-24T12:39:34.953Z\",\n          \"durationMs\": 1256,\n          \"stdoutSha256\": \"8b086c8efecfd215c39cce83107b6532fd7d96e000ac491f0efadea0d3203d9c\",\n          \"stderrSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n        },\n        {\n          \"argv\": [\n            \"/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny\",\n            \"audit\",\n            \"tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy\"\n          ],\n          \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review\",\n          \"exit\": 0,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:34.954Z\",\n          \"finishedAt\": \"2026-12-24T12:39:35.928Z\",\n          \"durationMs\": 974,\n          \"stdoutSha256\": \"c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed\",\n          \"stderrSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n        },\n        {\n          \"argv\": [\n            \"/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny\",\n            \"verify\",\n            \"tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy\"\n          ],\n          \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review\",\n          \"exit\": 0,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:35.928Z\",\n          \"finishedAt\": \"2026-12-24T12:39:38.117Z\",\n          \"durationMs\": 2189,\n          \"stdoutSha256\": \"940ca0be263317b71ca3937a6a8eab7dfe10883133e4b9aaa74c821d96abd0cd\",\n          \"stderrSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n        },\n        {\n          \"argv\": [\n            \"/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny\",\n            \"audit\",\n            \"tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy\"\n          ],\n          \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review\",\n          \"exit\": 0,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:38.118Z\",\n          \"finishedAt\": \"2026-12-24T12:39:39.119Z\",\n          \"durationMs\": 1001,\n          \"stdoutSha256\": \"c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed\",\n          \"stderrSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n        },\n        {\n          \"argv\": [\n            \"/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny\",\n            \"verify\",\n            \"tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy\"\n          ],\n          \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review\",\n          \"exit\": 0,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:39.120Z\",\n          \"finishedAt\": \"2026-12-24T12:39:40.458Z\",\n          \"durationMs\": 1338,\n          \"stdoutSha256\": \"6870efe142567699d97323d3a4f70bc9854da2530f4cc8774a455002f592b712\",\n          \"stderrSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n        },\n        {\n          \"argv\": [\n            \"/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny\",\n            \"audit\",\n            \"tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy\"\n          ],\n          \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review\",\n          \"exit\": 0,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:40.459Z\",\n          \"finishedAt\": \"2026-12-24T12:39:41.356Z\",\n          \"durationMs\": 897,\n          \"stdoutSha256\": \"c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed\",\n          \"stderrSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n        }\n      ],\n      \"executionCount\": 10,\n      \"expected\": {\n        \"models\": {\n          \"parent\": {\n            \"model\": \"tools/formal-verification/verification/sdt05.exact-content-search.dfy\",\n            \"sha256\": \"5f1233e1013b7e8d293b11f1b6768ea178be21a780e67517a22655a7cc6aba3a\",\n            \"verified\": 41,\n            \"errors\": 0\n          },\n          \"c1\": {\n            \"model\": \"tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy\",\n            \"sha256\": \"e9acc91562b458639659dc95ba9ce2d3c66b57809f3bd328ae4597b03df8b679\",\n            \"verified\": 51,\n            \"errors\": 0\n          },\n          \"c1-harness\": {\n            \"model\": \"tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy\",\n            \"sha256\": \"3d3ad91d27a69ca296d884e1043c5ce762c281cef3c10224b337108810080e77\",\n            \"verified\": 2,\n            \"errors\": 0\n          },\n          \"c2\": {\n            \"model\": \"tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy\",\n            \"sha256\": \"3f8f837b634e7e15c99afe98fee00c126f1ffeadaa4f3a240095ae1bbaa2b362\",\n            \"verified\": 25,\n            \"errors\": 0\n          },\n          \"c2-harness\": {\n            \"model\": \"tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy\",\n            \"sha256\": \"cdea82865410035a4326485e458168c2ca7d5579ecaecb416fa87620e606408d\",\n            \"verified\": 8,\n            \"errors\": 0\n          }\n        }\n      },\n      \"actual\": {\n        \"models\": {\n          \"parent\": {\n            \"model\": \"tools/formal-verification/verification/sdt05.exact-content-search.dfy\",\n            \"sha256\": \"5f1233e1013b7e8d293b11f1b6768ea178be21a780e67517a22655a7cc6aba3a\",\n            \"verified\": 41,\n            \"errors\": 0,\n            \"timeouts\": 0,\n            \"verifyExit\": 0,\n            \"auditExit\": 0,\n            \"auditFindings\": 0\n          },\n          \"c1\": {\n            \"model\": \"tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy\",\n            \"sha256\": \"e9acc91562b458639659dc95ba9ce2d3c66b57809f3bd328ae4597b03df8b679\",\n            \"verified\": 51,\n            \"errors\": 0,\n            \"timeouts\": 0,\n            \"verifyExit\": 0,\n            \"auditExit\": 0,\n            \"auditFindings\": 0\n          },\n          \"c1-harness\": {\n            \"model\": \"tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy\",\n            \"sha256\": \"3d3ad91d27a69ca296d884e1043c5ce762c281cef3c10224b337108810080e77\",\n            \"verified\": 2,\n            \"errors\": 0,\n            \"timeouts\": 0,\n            \"verifyExit\": 0,\n            \"auditExit\": 0,\n            \"auditFindings\": 0\n          },\n          \"c2\": {\n            \"model\": \"tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy\",\n            \"sha256\": \"3f8f837b634e7e15c99afe98fee00c126f1ffeadaa4f3a240095ae1bbaa2b362\",\n            \"verified\": 25,\n            \"errors\": 0,\n            \"timeouts\": 0,\n            \"verifyExit\": 0,\n            \"auditExit\": 0,\n            \"auditFindings\": 0\n          },\n          \"c2-harness\": {\n            \"model\": \"tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy\",\n            \"sha256\": \"cdea82865410035a4326485e458168c2ca7d5579ecaecb416fa87620e606408d\",\n            \"verified\": 8,\n            \"errors\": 0,\n            \"timeouts\": 0,\n            \"verifyExit\": 0,\n            \"auditExit\": 0,\n            \"auditFindings\": 0\n          }\n        }\n      },\n      \"artifacts\": [\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/MODEL_VERIFY_AUDIT/parent.verify.log\",\n          \"sha256\": \"31a82095a39a2029fd55cb3f0acb44d6e7728e77e61a9b8f517996f21523508d\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/MODEL_VERIFY_AUDIT/parent.audit.log\",\n          \"sha256\": \"c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/MODEL_VERIFY_AUDIT/c1.verify.log\",\n          \"sha256\": \"2c0b740bc99c935088dc9739afff3fbf28aeadc68bff0f152e1a736fba38c7e2\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/MODEL_VERIFY_AUDIT/c1.audit.log\",\n          \"sha256\": \"c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/MODEL_VERIFY_AUDIT/c1-harness.verify.log\",\n          \"sha256\": \"8b086c8efecfd215c39cce83107b6532fd7d96e000ac491f0efadea0d3203d9c\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/MODEL_VERIFY_AUDIT/c1-harness.audit.log\",\n          \"sha256\": \"c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/MODEL_VERIFY_AUDIT/c2.verify.log\",\n          \"sha256\": \"940ca0be263317b71ca3937a6a8eab7dfe10883133e4b9aaa74c821d96abd0cd\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/MODEL_VERIFY_AUDIT/c2.audit.log\",\n          \"sha256\": \"c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/MODEL_VERIFY_AUDIT/c2-harness.verify.log\",\n          \"sha256\": \"6870efe142567699d97323d3a4f70bc9854da2530f4cc8774a455002f592b712\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/MODEL_VERIFY_AUDIT/c2-harness.audit.log\",\n          \"sha256\": \"c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/MODEL_VERIFY_AUDIT/summary.json\",\n          \"sha256\": \"ef00a2e25350bb71f1915e7287606f344628f392bc060505ae8c2e1bbeda06e3\"\n        }\n      ],\n      \"failureReasons\": []\n    },\n    {\n      \"phaseId\": \"ORACLE_GENERATION\",\n      \"required\": true,\n      \"status\": \"PASS\",\n      \"commands\": [\n        {\n          \"argv\": [\n            \"/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny\",\n            \"run\",\n            \"--target:py\",\n            \"sdt05.exact-content-search.dfy\"\n          ],\n          \"cwd\": \"/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-iuYbbO/nix-shell.jLmTTS/sdt05-oracle-parent-6Tz0lK\",\n          \"exit\": 0,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:41.357Z\",\n          \"finishedAt\": \"2026-12-24T12:39:44.600Z\",\n          \"durationMs\": 3243,\n          \"stdoutSha256\": \"98a43e5f2544f3e3c4d31ae832893432047126990c33a37d9b4a0189df8ec153\",\n          \"stderrSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n        },\n        {\n          \"argv\": [\n            \"/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny\",\n            \"run\",\n            \"--target:py\",\n            \"sdt05c1.correspondence-harness.dfy\"\n          ],\n          \"cwd\": \"/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-iuYbbO/nix-shell.jLmTTS/sdt05-oracle-c1-OnbWFi\",\n          \"exit\": 0,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:44.603Z\",\n          \"finishedAt\": \"2026-12-24T12:39:46.004Z\",\n          \"durationMs\": 1401,\n          \"stdoutSha256\": \"6090b5185e7f3ba4aa0f740a33e956e924a0ce3c48865375d97968d106a509f5\",\n          \"stderrSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n        },\n        {\n          \"argv\": [\n            \"/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny\",\n            \"run\",\n            \"--target:py\",\n            \"sdt05c2.correspondence-harness.dfy\"\n          ],\n          \"cwd\": \"/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-iuYbbO/nix-shell.jLmTTS/sdt05-oracle-c2-eZ5gKA\",\n          \"exit\": 0,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:46.006Z\",\n          \"finishedAt\": \"2026-12-24T12:39:47.406Z\",\n          \"durationMs\": 1400,\n          \"stdoutSha256\": \"497976a702bbfa668639a1000204c7ffb2e820fc2f385d9fcbb34a45c4dabc62\",\n          \"stderrSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n        }\n      ],\n      \"executionCount\": 3,\n      \"expected\": {\n        \"groups\": {\n          \"parent\": {\n            \"main\": \"tools/formal-verification/verification/sdt05.exact-content-search.dfy\",\n            \"rowPrefix\": \"SDT05_ROW|\",\n            \"rowCount\": 22,\n            \"fixture\": \"apps/vscode/src/sdk/__tests__/fixtures/sdt05.oracle-rows.txt\",\n            \"fixtureSha256\": \"2f89b94cd0c47cae9b14d297ba8bf97a3fa13f507b546034d43ef983d268e17c\",\n            \"fixtureRows\": 22\n          },\n          \"c1\": {\n            \"main\": \"tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy\",\n            \"rowPrefix\": \"SDT05C1_ROW|\",\n            \"rowCount\": 16,\n            \"fixture\": \"apps/vscode/src/sdk/__tests__/fixtures/sdt05c1.oracle-rows.txt\",\n            \"fixtureSha256\": \"31f5d567587c10ca8a22306d8474b75b1b5a8778de2ebe311b581637ddeff393\",\n            \"fixtureRows\": 16\n          },\n          \"c2\": {\n            \"main\": \"tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy\",\n            \"rowPrefix\": \"SDT05C2_\",\n            \"rowCount\": 10,\n            \"fixture\": \"apps/vscode/src/sdk/__tests__/fixtures/sdt05c2.oracle-rows.txt\",\n            \"fixtureSha256\": \"b61770fc563282c8182a5c2b1687dffffc33bda1f8cc8a4aa87676ec4d147f6e\",\n            \"fixtureRows\": 10\n          }\n        }\n      },\n      \"actual\": {\n        \"groups\": {\n          \"parent\": {\n            \"rowPrefix\": \"SDT05_ROW|\",\n            \"rows\": 22,\n            \"rowsSha256\": \"e504d246cd7230ffda62e43b2b5fd5e9b15b55b4f009177dff6ab53b1dad8e7d\",\n            \"fixture\": \"apps/vscode/src/sdk/__tests__/fixtures/sdt05.oracle-rows.txt\",\n            \"fixtureSha256\": \"2f89b94cd0c47cae9b14d297ba8bf97a3fa13f507b546034d43ef983d268e17c\",\n            \"fixtureRows\": 22,\n            \"missing\": 0,\n            \"mismatches\": 0,\n            \"extra\": 0,\n            \"exit\": 0\n          },\n          \"c1\": {\n            \"rowPrefix\": \"SDT05C1_ROW|\",\n            \"rows\": 16,\n            \"rowsSha256\": \"f761bc0d18c9318a2fe0f04e33431af41f7955469e5261f31f88097d2dcec560\",\n            \"fixture\": \"apps/vscode/src/sdk/__tests__/fixtures/sdt05c1.oracle-rows.txt\",\n            \"fixtureSha256\": \"31f5d567587c10ca8a22306d8474b75b1b5a8778de2ebe311b581637ddeff393\",\n            \"fixtureRows\": 16,\n            \"missing\": 0,\n            \"mismatches\": 0,\n            \"extra\": 0,\n            \"exit\": 0\n          },\n          \"c2\": {\n            \"rowPrefix\": \"SDT05C2_\",\n            \"rows\": 10,\n            \"rowsSha256\": \"1d967a908cc58694d31701daf9ace200ff090842a60941f56ef4a02c749b5225\",\n            \"fixture\": \"apps/vscode/src/sdk/__tests__/fixtures/sdt05c2.oracle-rows.txt\",\n            \"fixtureSha256\": \"b61770fc563282c8182a5c2b1687dffffc33bda1f8cc8a4aa87676ec4d147f6e\",\n            \"fixtureRows\": 10,\n            \"missing\": 0,\n            \"mismatches\": 0,\n            \"extra\": 0,\n            \"exit\": 0\n          }\n        }\n      },\n      \"artifacts\": [\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/ORACLE_GENERATION/parent.log\",\n          \"sha256\": \"98a43e5f2544f3e3c4d31ae832893432047126990c33a37d9b4a0189df8ec153\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/ORACLE_GENERATION/parent.rows.txt\",\n          \"sha256\": \"2f89b94cd0c47cae9b14d297ba8bf97a3fa13f507b546034d43ef983d268e17c\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/ORACLE_GENERATION/c1.log\",\n          \"sha256\": \"6090b5185e7f3ba4aa0f740a33e956e924a0ce3c48865375d97968d106a509f5\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/ORACLE_GENERATION/c1.rows.txt\",\n          \"sha256\": \"31f5d567587c10ca8a22306d8474b75b1b5a8778de2ebe311b581637ddeff393\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/ORACLE_GENERATION/c2.log\",\n          \"sha256\": \"497976a702bbfa668639a1000204c7ffb2e820fc2f385d9fcbb34a45c4dabc62\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/ORACLE_GENERATION/c2.rows.txt\",\n          \"sha256\": \"b61770fc563282c8182a5c2b1687dffffc33bda1f8cc8a4aa87676ec4d147f6e\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/ORACLE_GENERATION/summary.json\",\n          \"sha256\": \"1a94602e8ddd89216b797416666c73f866bd79a02ab1e9a6b06f81b742bc0d8a\"\n        }\n      ],\n      \"failureReasons\": []\n    },\n    {\n      \"phaseId\": \"CORRESPONDENCE_WITNESS\",\n      \"required\": true,\n      \"status\": \"PASS\",\n      \"commands\": [\n        {\n          \"argv\": [\n            \"/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node\",\n            \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/node_modules/vitest/vitest.mjs\",\n            \"run\",\n            \"--config\",\n            \"vitest.config.ts\",\n            \"--reporter=json\",\n            \"--outputFile=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/CORRESPONDENCE_WITNESS/witness-report.json\",\n            \"src/sdk/sdt05.exact-content-search.correspondence.test.ts\",\n            \"src/sdk/sdt05.exact-content-search.witness.test.ts\",\n            \"src/sdk/sdt05c1.authority-read-budget-exact-content.correspondence.test.ts\",\n            \"src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts\",\n            \"src/sdk/sdt05c2.native-read-and-publication-boundary.correspondence.test.ts\",\n            \"src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts\"\n          ],\n          \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode\",\n          \"exit\": 0,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:47.408Z\",\n          \"finishedAt\": \"2026-12-24T12:39:52.865Z\",\n          \"durationMs\": 5457,\n          \"stdoutSha256\": \"49fbac289e6c950bccef0d61f879c8d2cc63639a66bd220595f7bb2eefe45ac5\",\n          \"stderrSha256\": \"b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e\"\n        }\n      ],\n      \"executionCount\": 1,\n      \"expected\": {\n        \"totalTests\": 123,\n        \"allPassed\": true,\n        \"freshReport\": true,\n        \"files\": [\n          {\n            \"file\": \"src/sdk/sdt05.exact-content-search.correspondence.test.ts\",\n            \"namedTests\": 29\n          },\n          {\n            \"file\": \"src/sdk/sdt05.exact-content-search.witness.test.ts\",\n            \"namedTests\": 27\n          },\n          {\n            \"file\": \"src/sdk/sdt05c1.authority-read-budget-exact-content.correspondence.test.ts\",\n            \"namedTests\": 23\n          },\n          {\n            \"file\": \"src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts\",\n            \"namedTests\": 20\n          },\n          {\n            \"file\": \"src/sdk/sdt05c2.native-read-and-publication-boundary.correspondence.test.ts\",\n            \"namedTests\": 17\n          },\n          {\n            \"file\": \"src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts\",\n            \"namedTests\": 7\n          }\n        ]\n      },\n      \"actual\": {\n        \"files\": [\n          {\n            \"file\": \"src/sdk/sdt05.exact-content-search.correspondence.test.ts\",\n            \"status\": \"passed\",\n            \"assertions\": 29,\n            \"passed\": 29,\n            \"missingTitles\": [],\n            \"unexpectedTitles\": []\n          },\n          {\n            \"file\": \"src/sdk/sdt05.exact-content-search.witness.test.ts\",\n            \"status\": \"passed\",\n            \"assertions\": 27,\n            \"passed\": 27,\n            \"missingTitles\": [],\n            \"unexpectedTitles\": []\n          },\n          {\n            \"file\": \"src/sdk/sdt05c1.authority-read-budget-exact-content.correspondence.test.ts\",\n            \"status\": \"passed\",\n            \"assertions\": 23,\n            \"passed\": 23,\n            \"missingTitles\": [],\n            \"unexpectedTitles\": []\n          },\n          {\n            \"file\": \"src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts\",\n            \"status\": \"passed\",\n            \"assertions\": 20,\n            \"passed\": 20,\n            \"missingTitles\": [],\n            \"unexpectedTitles\": []\n          },\n          {\n            \"file\": \"src/sdk/sdt05c2.native-read-and-publication-boundary.correspondence.test.ts\",\n            \"status\": \"passed\",\n            \"assertions\": 17,\n            \"passed\": 17,\n            \"missingTitles\": [],\n            \"unexpectedTitles\": []\n          },\n          {\n            \"file\": \"src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts\",\n            \"status\": \"passed\",\n            \"assertions\": 7,\n            \"passed\": 7,\n            \"missingTitles\": [],\n            \"unexpectedTitles\": []\n          }\n        ],\n        \"totalTests\": 123,\n        \"passedTests\": 123,\n        \"failedTests\": 0,\n        \"pendingTests\": 0,\n        \"startTime\": 1798115987855,\n        \"exit\": 0\n      },\n      \"artifacts\": [\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/CORRESPONDENCE_WITNESS/witness-report.json\",\n          \"sha256\": \"154cf6c36d9a1993fd82223d9ec4b0fe4c3d0b4dbdaf51b766513d7ef5a13e0e\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/CORRESPONDENCE_WITNESS/witness.log\",\n          \"sha256\": \"45deac99fdf50e019434841dcb5f2f3f360a2057ad1115a2f54928cc2199d34b\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/CORRESPONDENCE_WITNESS/summary.json\",\n          \"sha256\": \"8bf73e1fca29a0bd072a947956bdc3cee438bf6fcfbbe9704faa4d5b4f749dc9\"\n        }\n      ],\n      \"failureReasons\": []\n    },\n    {\n      \"phaseId\": \"ADVERSE\",\n      \"required\": true,\n      \"status\": \"PASS\",\n      \"commands\": [\n        {\n          \"argv\": [\n            \"/Volumes/UserData/Users/chistyakov/.bun/bin/bun\",\n            \"sdt05.nc1.exhausted-fabrication.mutation.ts\"\n          ],\n          \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk\",\n          \"exit\": 1,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:52.866Z\",\n          \"finishedAt\": \"2026-12-24T12:39:52.884Z\",\n          \"durationMs\": 18,\n          \"stdoutSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n          \"stderrSha256\": \"883e3a3bb1ce4d700e10269d00b0d5debe14098a285cc9f7aac9c57627600cd4\"\n        },\n        {\n          \"argv\": [\n            \"/Volumes/UserData/Users/chistyakov/.bun/bin/bun\",\n            \"sdt05.nc2.authority-loss.mutation.ts\"\n          ],\n          \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk\",\n          \"exit\": 1,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:52.884Z\",\n          \"finishedAt\": \"2026-12-24T12:39:52.896Z\",\n          \"durationMs\": 12,\n          \"stdoutSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n          \"stderrSha256\": \"5ddbc2b5e1d54a62872ba8030e452de129561599584d2e28333ab84cee8c8a4f\"\n        },\n        {\n          \"argv\": [\n            \"/Volumes/UserData/Users/chistyakov/.bun/bin/bun\",\n            \"sdt05.nc3.utf8-bytes-finalizer.mutation.ts\"\n          ],\n          \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk\",\n          \"exit\": 1,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:52.896Z\",\n          \"finishedAt\": \"2026-12-24T12:39:52.911Z\",\n          \"durationMs\": 15,\n          \"stdoutSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n          \"stderrSha256\": \"bbaa68a36e74da8a8c2ae2fe4e5bd8fed3261394cbf66fd940c483a1b363be62\"\n        },\n        {\n          \"argv\": [\n            \"/Volumes/UserData/Users/chistyakov/.bun/bin/bun\",\n            \"sdt05.nc4.literal-vs-regex.mutation.ts\"\n          ],\n          \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk\",\n          \"exit\": 1,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:52.911Z\",\n          \"finishedAt\": \"2026-12-24T12:39:52.925Z\",\n          \"durationMs\": 14,\n          \"stdoutSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n          \"stderrSha256\": \"1c27e2cf647228140db913a8af861c75eecb4dc77942f86becc9b76b153075d2\"\n        },\n        {\n          \"argv\": [\n            \"/Volumes/UserData/Users/chistyakov/.bun/bin/bun\",\n            \"sdt05c1.nc1.publication-authority.mutation.ts\"\n          ],\n          \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk\",\n          \"exit\": 1,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:52.925Z\",\n          \"finishedAt\": \"2026-12-24T12:39:52.992Z\",\n          \"durationMs\": 67,\n          \"stdoutSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n          \"stderrSha256\": \"90c61f00c2cde922b9bd8fd437c149aa13c4a4c1c4446197015f87b12d8992a7\"\n        },\n        {\n          \"argv\": [\n            \"/Volumes/UserData/Users/chistyakov/.bun/bin/bun\",\n            \"sdt05c1.nc2.read-budget-admission.mutation.ts\"\n          ],\n          \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk\",\n          \"exit\": 1,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:52.992Z\",\n          \"finishedAt\": \"2026-12-24T12:39:53.044Z\",\n          \"durationMs\": 52,\n          \"stdoutSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n          \"stderrSha256\": \"db0cb07226a44399a5aaa14800c749247e180827f480cb52bfbd8ead32f232a4\"\n        },\n        {\n          \"argv\": [\n            \"/Volumes/UserData/Users/chistyakov/.bun/bin/bun\",\n            \"sdt05c1.nc3.single-bom.mutation.ts\"\n          ],\n          \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk\",\n          \"exit\": 1,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:53.045Z\",\n          \"finishedAt\": \"2026-12-24T12:39:53.096Z\",\n          \"durationMs\": 51,\n          \"stdoutSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n          \"stderrSha256\": \"9a9431010e1ee1b4afdb8218b22cfe56aa59218a337b6fd74900b60e173f629c\"\n        },\n        {\n          \"argv\": [\n            \"/Volumes/UserData/Users/chistyakov/.bun/bin/bun\",\n            \"sdt05c2.ncA.read-admission.mutation.ts\"\n          ],\n          \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk\",\n          \"exit\": 1,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:53.097Z\",\n          \"finishedAt\": \"2026-12-24T12:39:53.150Z\",\n          \"durationMs\": 53,\n          \"stdoutSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n          \"stderrSha256\": \"42bf8438f3c14fb47777db4ac572ccf678ca0ca70e5b46fa5b6b775d5ba6ee08\"\n        },\n        {\n          \"argv\": [\n            \"/Volumes/UserData/Users/chistyakov/.bun/bin/bun\",\n            \"sdt05c2.ncB.publication-gate.mutation.ts\"\n          ],\n          \"cwd\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk\",\n          \"exit\": 1,\n          \"signal\": null,\n          \"timedOut\": false,\n          \"spawnFailed\": false,\n          \"startedAt\": \"2026-12-24T12:39:53.150Z\",\n          \"finishedAt\": \"2026-12-24T12:39:53.204Z\",\n          \"durationMs\": 54,\n          \"stdoutSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n          \"stderrSha256\": \"4016cfa12f57b20966ea649307e6c4240cf213988b51deacf6ef10756006bfc7\"\n        }\n      ],\n      \"executionCount\": 9,\n      \"expected\": {\n        \"controls\": [\n          {\n            \"id\": \"parent-nc1-exhausted-fabrication\",\n            \"tag\": \"NC1\",\n            \"expectedExit\": 1\n          },\n          {\n            \"id\": \"parent-nc2-authority-loss\",\n            \"tag\": \"NC2\",\n            \"expectedExit\": 1\n          },\n          {\n            \"id\": \"parent-nc3-utf8-bytes-finalizer\",\n            \"tag\": \"NC3\",\n            \"expectedExit\": 1\n          },\n          {\n            \"id\": \"parent-nc4-literal-vs-regex\",\n            \"tag\": \"NC4\",\n            \"expectedExit\": 1\n          },\n          {\n            \"id\": \"c1-nc1-publication-authority\",\n            \"tag\": \"NC-A\",\n            \"expectedExit\": 1\n          },\n          {\n            \"id\": \"c1-nc2-read-budget-admission\",\n            \"tag\": \"NC-B\",\n            \"expectedExit\": 1\n          },\n          {\n            \"id\": \"c1-nc3-single-bom\",\n            \"tag\": \"NC-C\",\n            \"expectedExit\": 1\n          },\n          {\n            \"id\": \"c2-ncA-read-admission\",\n            \"tag\": \"NC-A\",\n            \"expectedExit\": 1\n          },\n          {\n            \"id\": \"c2-ncB-publication-gate\",\n            \"tag\": \"NC-B\",\n            \"expectedExit\": 1\n          }\n        ]\n      },\n      \"actual\": {\n        \"controls\": [\n          {\n            \"id\": \"parent-nc1-exhausted-fabrication\",\n            \"script\": \"apps/vscode/src/sdk/sdt05.nc1.exhausted-fabrication.mutation.ts\",\n            \"scriptSha256\": \"3684ecd198d6c10470409c3d911f5050866f2a59d36e1e651386ab0f13e7f771\",\n            \"tag\": \"NC1\",\n            \"exit\": 1,\n            \"mismatchMarker\": true,\n            \"oracleMarker\": true,\n            \"mutantMarker\": true,\n            \"timedOut\": false\n          },\n          {\n            \"id\": \"parent-nc2-authority-loss\",\n            \"script\": \"apps/vscode/src/sdk/sdt05.nc2.authority-loss.mutation.ts\",\n            \"scriptSha256\": \"45ed5408b0e67a02362af93936a9c3e0458bc999ad507de1d72428ca3dbb0dde\",\n            \"tag\": \"NC2\",\n            \"exit\": 1,\n            \"mismatchMarker\": true,\n            \"oracleMarker\": true,\n            \"mutantMarker\": true,\n            \"timedOut\": false\n          },\n          {\n            \"id\": \"parent-nc3-utf8-bytes-finalizer\",\n            \"script\": \"apps/vscode/src/sdk/sdt05.nc3.utf8-bytes-finalizer.mutation.ts\",\n            \"scriptSha256\": \"f8c9b86f8427bb4b4a02bdf4d40f85411911df120f23462dda0ff987a119fa93\",\n            \"tag\": \"NC3\",\n            \"exit\": 1,\n            \"mismatchMarker\": true,\n            \"oracleMarker\": true,\n            \"mutantMarker\": true,\n            \"timedOut\": false\n          },\n          {\n            \"id\": \"parent-nc4-literal-vs-regex\",\n            \"script\": \"apps/vscode/src/sdk/sdt05.nc4.literal-vs-regex.mutation.ts\",\n            \"scriptSha256\": \"8c320f2cd0371f46f9945a4a750ce5fb022dae63722780e1cd008f5958c5d9a6\",\n            \"tag\": \"NC4\",\n            \"exit\": 1,\n            \"mismatchMarker\": true,\n            \"oracleMarker\": true,\n            \"mutantMarker\": true,\n            \"timedOut\": false\n          },\n          {\n            \"id\": \"c1-nc1-publication-authority\",\n            \"script\": \"apps/vscode/src/sdk/sdt05c1.nc1.publication-authority.mutation.ts\",\n            \"scriptSha256\": \"6923abeb5bd0ddcd2773df56de7fad525fc39e72634b496998e37fc2f84ba025\",\n            \"tag\": \"NC-A\",\n            \"exit\": 1,\n            \"mismatchMarker\": true,\n            \"oracleMarker\": true,\n            \"mutantMarker\": true,\n            \"timedOut\": false\n          },\n          {\n            \"id\": \"c1-nc2-read-budget-admission\",\n            \"script\": \"apps/vscode/src/sdk/sdt05c1.nc2.read-budget-admission.mutation.ts\",\n            \"scriptSha256\": \"0546d65f162fae5732d1e0b95fda89b0de925c4cf7d4b2f9701577bebf975570\",\n            \"tag\": \"NC-B\",\n            \"exit\": 1,\n            \"mismatchMarker\": true,\n            \"oracleMarker\": true,\n            \"mutantMarker\": true,\n            \"timedOut\": false\n          },\n          {\n            \"id\": \"c1-nc3-single-bom\",\n            \"script\": \"apps/vscode/src/sdk/sdt05c1.nc3.single-bom.mutation.ts\",\n            \"scriptSha256\": \"e2d31803cafca621ec569de65a65d8ce0e2516507edba0b9a2e910724f2ab37f\",\n            \"tag\": \"NC-C\",\n            \"exit\": 1,\n            \"mismatchMarker\": true,\n            \"oracleMarker\": true,\n            \"mutantMarker\": true,\n            \"timedOut\": false\n          },\n          {\n            \"id\": \"c2-ncA-read-admission\",\n            \"script\": \"apps/vscode/src/sdk/sdt05c2.ncA.read-admission.mutation.ts\",\n            \"scriptSha256\": \"9088092d6c2bf147e6ba357784ee47f759d77e5a84785ece80584ba252eaa73e\",\n            \"tag\": \"NC-A\",\n            \"exit\": 1,\n            \"mismatchMarker\": true,\n            \"oracleMarker\": true,\n            \"mutantMarker\": true,\n            \"timedOut\": false\n          },\n          {\n            \"id\": \"c2-ncB-publication-gate\",\n            \"script\": \"apps/vscode/src/sdk/sdt05c2.ncB.publication-gate.mutation.ts\",\n            \"scriptSha256\": \"f57758007120d54f7bc612796ee8e7606bb3700451d090871d063215fbf21843\",\n            \"tag\": \"NC-B\",\n            \"exit\": 1,\n            \"mismatchMarker\": true,\n            \"oracleMarker\": true,\n            \"mutantMarker\": true,\n            \"timedOut\": false\n          }\n        ]\n      },\n      \"artifacts\": [\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/ADVERSE/parent-nc1-exhausted-fabrication.log\",\n          \"sha256\": \"980822be8a0358779e294457b655dd9626d8d2c26d6a6dde6323d5ab59d5444d\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/ADVERSE/parent-nc2-authority-loss.log\",\n          \"sha256\": \"e6a32a75cdd85b59c8adc2de3b7cd106d6761e6071bb124a168c63d39f426269\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/ADVERSE/parent-nc3-utf8-bytes-finalizer.log\",\n          \"sha256\": \"38f4ff8a87bf7be1bdcd1c40dc1ae3e89b4c77d275cf74d5dc01ae5546deee44\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/ADVERSE/parent-nc4-literal-vs-regex.log\",\n          \"sha256\": \"65200385f4677de302966910b6e1c206ace8ee1fcc4f9733334260d115e146cd\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/ADVERSE/c1-nc1-publication-authority.log\",\n          \"sha256\": \"e2583e3c13486ce45bbe9a589e5922906dc176be93f0a96c49bfe0d9564fe9ba\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/ADVERSE/c1-nc2-read-budget-admission.log\",\n          \"sha256\": \"1039fdc1ec959396d7608131c077d83e97d2d22de99aae16c4460dae91cf7e2c\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/ADVERSE/c1-nc3-single-bom.log\",\n          \"sha256\": \"ce095ee3627a36b666c70ddf2d82f32fcf3c8d9442425035f3dfad4e9a2adab8\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/ADVERSE/c2-ncA-read-admission.log\",\n          \"sha256\": \"01c8d9e1491991b4006092c5e8d5fecc8ace56104d43a5db12e146c9390c12bf\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/ADVERSE/c2-ncB-publication-gate.log\",\n          \"sha256\": \"975d745557c9d5ef3cca0e93dfcdf4a502069e566de484ff80c3cd2f1cd997f3\"\n        },\n        {\n          \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01/invocation-f1484b0e836e/phases/ADVERSE/summary.json\",\n          \"sha256\": \"e03cabf01586a2e531fb8826ccc189e30bd2117268a3e796eb3b3d2de033279e\"\n        }\n      ],\n      \"failureReasons\": []\n    }\n  ],\n  \"finalComposedQualification\": {\n    \"phaseId\": \"FINAL_COMPOSED_QUALIFICATION\",\n    \"status\": \"PASS\",\n    \"suppliedByUser\": false,\n    \"derivedFrom\": [\n      \"MODEL_VERIFY_AUDIT\",\n      \"ORACLE_GENERATION\",\n      \"CORRESPONDENCE_WITNESS\",\n      \"ADVERSE\"\n    ],\n    \"requiredPhases\": [\n      \"MODEL_VERIFY_AUDIT\",\n      \"ORACLE_GENERATION\",\n      \"CORRESPONDENCE_WITNESS\",\n      \"ADVERSE\"\n    ],\n    \"includedPhases\": [\n      \"MODEL_VERIFY_AUDIT\",\n      \"ORACLE_GENERATION\",\n      \"CORRESPONDENCE_WITNESS\",\n      \"ADVERSE\"\n    ],\n    \"reasons\": []\n  },\n  \"preflightFailures\": [],\n  \"verdict\": \"COMPOSED_PASS\",\n  \"evidenceLabel\": \"SYNTHETIC_REAL\",\n  \"productionRuntimeDelta\": \"NONE\",\n  \"acceptedCurrentClaimed\": false\n}\n"
+      },
+      "acceptance": "REFUSED",
+      "acceptanceReasons": [
+        {
+          "code": "CANDIDATE_NOT_CURRENT",
+          "detail": "sdt05.exact-content-search:UNKNOWN:SDT-05 exact content search — composed formal-proof qualification campaign"
+        }
+      ],
+      "successor": null,
+      "candidateValidated": false,
+      "candidateFilesPrepared": false,
+      "published": false,
+      "acceptanceStage": "NONE",
+      "postRunConservation": {
+        "ok": true,
+        "reasons": []
+      }
+    }
+  ]
+}
+{
+  "stage": "FAILED",
+  "executed": true,
+  "subjectId": "sdt05.exact-content-search",
+  "invocations": 1,
+  "acceptance": "REFUSED",
+  "acceptanceStage": "NONE",
+  "reasons": [
+    {
+      "code": "CANDIDATE_NOT_CURRENT",
+      "detail": "sdt05.exact-content-search:UNKNOWN:SDT-05 exact content search — composed formal-proof qualification campaign"
+    }
+  ]
+}
+SELECTIVE_EXIT=1

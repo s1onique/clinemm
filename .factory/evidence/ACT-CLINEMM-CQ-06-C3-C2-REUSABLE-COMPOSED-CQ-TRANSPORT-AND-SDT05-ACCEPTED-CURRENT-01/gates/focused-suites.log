@@ -1,0 +1,191 @@
+[0m[1mbun test [0m[2mv1.3.14 (0d9b296a)[0m
+[0m
+tools/formal-verification/status/selective-requalify.sdt05.test.ts:
+[0m[32m✓[0m[0m[1m SDT05-W1-01 the shared composed roster admits precisely the SDT-05 subject and conserves ESPC/kernel routes[0m [0m[2m[2.67ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m SDT05-W1-02 the derived route authority projects the SDT-05 family from its imported closure[0m [0m[2m[0.81ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m SDT05-W1-03 the SDT-05 registration is a supported route with a closed typed binding[0m [0m[2m[0.26ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m SDT05-W1-04 wrong scope/schema/subject/owner and duplicate-or-omitted roster entries refuse the closure[0m [0m[2m[0.33ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m SDT05-W1-05 without an accepted index entry the baseline is UNKNOWN with the not-indexed + historical owner/root diagnostics[0m [0m[2m[0.07ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m SDT05-W1-06 the historical receipt still verifies under its HISTORICAL semantics but never under this ACT's identity[0m [0m[2m[[1m646.44ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m SDT05-W1-07 first-candidate admission is explicit and scope-local; a rejected index entry cannot bootstrap[0m [0m[2m[[1m470.43ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m SDT05-W1-08 a foreign-family candidate receipt is refused and never published[0m [0m[2m[1.25ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m SDT05-W1-09 the SDT-05 custody guard confines the invocation root to the owning ACT root only[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m SDT05-W1-10 the incumbent accepted index acceptances and their CURRENT are conserved[0m [0m[2m[0.04ms[0m[2m][0m
+[0m
+tools/formal-verification/status/sdt05.composed.receipt.test.ts:
+[0m[32m✓[0m [0mSDT-05 typed composed receipt validator — coherent synthetic positive[2m >[0m[1m accepts a coherent synthetic receipt derived from real roster bytes[0m [0m[2m[[1m38.02ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 typed composed receipt validator — recorded toolchain identity[2m >[0m[1m records the effective solver identity and derives the pinned-environment rev from the execution subject flake.lock[0m [0m[2m[[1m12.64ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 typed composed receipt validator — recorded toolchain identity[2m >[0m[1m refuses when the execution subject flake.lock resolves no nixpkgs rev[0m [0m[2m[[1m15.63ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 typed composed receipt validator — refusal discriminators[2m >[0m[1m refuses: wrong schema[0m [0m[2m[[1m14.57ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 typed composed receipt validator — refusal discriminators[2m >[0m[1m refuses: wrong declared scope[0m [0m[2m[[1m13.59ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 typed composed receipt validator — refusal discriminators[2m >[0m[1m refuses: wrong execution owner act[0m [0m[2m[[1m12.74ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 typed composed receipt validator — refusal discriminators[2m >[0m[1m refuses: caller-supplied final PASS on a missing phase[0m [0m[2m[[1m11.55ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 typed composed receipt validator — refusal discriminators[2m >[0m[1m refuses: duplicated phase[0m [0m[2m[[1m14.39ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 typed composed receipt validator — refusal discriminators[2m >[0m[1m refuses: absent qualifying git object[0m [0m[2m[[1m10.02ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 typed composed receipt validator — refusal discriminators[2m >[0m[1m refuses: artifact digest mismatch[0m [0m[2m[[1m17.97ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 typed composed receipt validator — refusal discriminators[2m >[0m[1m refuses: path escape in out-dir[0m [0m[2m[[1m13.62ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 typed composed receipt validator — refusal discriminators[2m >[0m[1m refuses: source input drift between before and after[0m [0m[2m[[1m15.42ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 typed composed receipt validator — refusal discriminators[2m >[0m[1m refuses: unlisted source path[0m [0m[2m[[1m16.02ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 typed composed receipt validator — refusal discriminators[2m >[0m[1m refuses: substituted oracle row[0m [0m[2m[[1m15.31ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 typed composed receipt validator — refusal discriminators[2m >[0m[1m refuses: skipped witness test[0m [0m[2m[[1m15.80ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 typed composed receipt validator — refusal discriminators[2m >[0m[1m refuses: audit finding present[0m [0m[2m[[1m14.60ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 typed composed receipt validator — refusal discriminators[2m >[0m[1m refuses: adverse control non-semantic exit[0m [0m[2m[[1m13.28ms[0m[2m][0m
+[0m
+tools/formal-verification/status/selective-requalify.test.ts:
+[0m[32m✓[0m[0m[1m CQ03-C04 CURRENT control is deterministic REUSE with zero invocations and no mutation[0m [0m[2m[1.05ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C05 registered STALE and ready runs exactly one supported invocation[0m [0m[2m[0.93ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C06 dry run / unsupported / not-ready route invokes nothing[0m [0m[2m[0.74ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C07 missing dependency or policy mismatch is an explained refusal[0m [0m[2m[1.89ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C08 runner failure / incomplete verdict produces no new acceptance[0m [0m[2m[0.32ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C09 input/environment/subject drift or cancellation yields a typed failure[0m [0m[2m[0.29ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C10 accepted successor publication is coherent, exact and conserves prior evidence[0m [0m[2m[0.73ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C11 repeated run after CURRENT is REUSE with no new run or duplicate entry[0m [0m[2m[0.54ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C12 unrelated committed input change does not invalidate freshness[0m [0m[2m[0.52ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q1 post-run subject/context mismatch refuses publication and conserves the raw run[0m [0m[2m[0.21ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q2 exact-subject conservation qualifies only with a complete receipt and input correspondence[0m [0m[2m[0.37ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q3 distinct successor generations get distinct identities/paths and conserve prior evidence[0m [0m[2m[0.69ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q4 destination/index conflict and publication failure refuse without claiming success[0m [0m[2m[1.07ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q5 real CLI blocked/unsupported request is a non-success exit with zero runs and writes[0m [0m[2m[[0m[33m18820.49ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q6 multi-selection or excessive limit is rejected before invocation; read-only roster plan is retained[0m [0m[2m[0.29ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q7 successful single-subject candidate path runs once and reports its exact stage[0m [0m[2m[0.47ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q8 CURRENT selection is REUSE with zero runner calls and no evidence or index change[0m [0m[2m[0.12ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ06-C2-C1-D1 only the exact ACT receipt root is admitted; sibling/outside/traversal stay refused[0m [0m[2m[0.10ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ06-C2-C1-D2 the exact renewal-budget unavailable-provenance UNKNOWN admits one fresh candidate[0m [0m[2m[0.27ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ06-C2-C1-D3 the fresh-candidate admission refuses an unexpected reason, wrong scope or another subject[0m [0m[2m[0.23ms[0m[2m][0m
+[0m
+tools/formal-verification/status/ci-qualification.test.ts:
+[0m[32m✓[0m[0m[1m CI01 renewal-only committed CURRENT is NOT a cohort PASS (BLOCKED, no false green); legacy prepare-candidate still REUSEs with zero invocations[0m [0m[2m[3.49ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI02 mandatory supported STALE -> required FAIL, one bounded candidate run, no committed-acceptance claim[0m [0m[2m[2.31ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI03 mandatory understood legacy UNKNOWN -> same bounded candidate behavior without mislabelling as STALE[0m [0m[2m[0.86ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI04 missing/ambiguous/scope-changed/unsupported mandatory policy fails closed[0m [0m[2m[0.07ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI04 missing Git provenance / environment / shallow history fail closed with zero invocations[0m [0m[2m[0.42ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI05 candidate prepared but not committed -> preparation success distinct from required FAIL; evidence preserved[0m [0m[2m[1.00ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI06 candidate timeout and nonzero exit -> FAILED, no accepted receipt, required check fails[0m [0m[2m[0.37ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI06 drift and custody conflict -> no accepted receipt, prior evidence conserved[0m [0m[2m[0.62ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI07 result bound to evaluated commit/tree; unrelated evidence-only revision still reuses[0m [0m[2m[0.23ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI08 candidate is run-owned, confined to staging, supersedes prior, preserves other entries[0m [0m[2m[0.84ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI08 candidate sink refuses escaping destinations and confines basenames[0m [0m[2m[0.99ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI09 mandatory scope exists in real registrations; no auto-enrollment; conservation control visible[0m [0m[2m[0.51ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI10 workflow contract: least privilege, trusted candidate context, bounded, no commit/push[0m [0m[2m[[1m13.48ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI11 committed successor is CURRENT with zero repeat invocations; candidate-only stays not CURRENT[0m [0m[2m[0.70ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-01 GREEN: exact members CURRENT + guard PASS -> aggregate PASS, exit 0, REUSE_CURRENT, 0 invocations/publications[0m [0m[2m[[0m[33m19347.19ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-02 RED discriminator: old single-renewal projection would PASS while the two-family cohort refuses (no single-subject green)[0m [0m[2m[[1m989.48ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-03 refusals: converse (ESPC CURRENT + renewal UNKNOWN) and both non-CURRENT are refused[0m [0m[2m[[1m653.53ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-04 policy refusals: missing/duplicate member registration, wrong scope, unsupported route -> BLOCKED non-zero[0m [0m[2m[[1m953.74ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-09 SDT-05 missing accepted-index entry refuses the mandatory 3-member cohort[0m [0m[2m[[1m3247.65ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-10 SDT-05 source drift refuses the mandatory cohort (member STALE, no reuse)[0m [0m[2m[[1m259.73ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-11 SDT-05 policy refusals: missing/duplicate registration, wrong scope, unsupported route -> BLOCKED[0m [0m[2m[[1m613.15ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-05 guard is load-bearing: an unobservable census fails closed even with CURRENT observations[0m [0m[2m[[1m435.42ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-06 shallow history fails closed (no aggregate PASS)[0m [0m[2m[[1m244.24ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-07 the required check never invokes a runner and writes nothing[0m [0m[2m[[1m234.99ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-08 the top-level verdict/exit reflect the aggregate cohort, not the renewal singleton[0m [0m[2m[[1m494.51ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m WORKFLOW-01 the required qualification-freshness job runs the no-selector aggregate check and propagates exit[0m [0m[2m[8.09ms[0m[2m][0m
+[0m
+tools/formal-verification/status/proof-coverage.test.ts:
+[0m[32m✓[0m[0m[1m W1-01 an empty proof population can never pass[0m [0m[2m[0.29ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W1-02 an unobservable listing is a refusal, never an empty population[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W1-03 RED: a newly added canonical proof with no supported route is refused[0m [0m[2m[0.20ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W1-04 GREEN: after a REAL gate-derived enrollment the same seam passes[0m [0m[2m[0.16ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W1-05 a tracked .dfy outside every known proof root is UNCLASSIFIED (fail closed)[0m [0m[2m[0.09ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W1-06 a designated negative fixture stays a control and is never positive coverage[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W1-07 unconsumed frozen historical evidence is conserved and never coverage[0m [0m[2m[0.07ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W1-09 CQ coverage is derived from the SUPPORTED registration authority only[0m [0m[2m[0.13ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CG-RED-01 GREEN: a doc mention and fabricated metadata never establish a route[0m [0m[2m[0.24ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CG-RED-02 GREEN: an unobservable whole census can never pass on a known-root fallback[0m [0m[2m[0.25ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CG-RED-03 GREEN: consumed archived support beats archive classification (active and adverse)[0m [0m[2m[0.14ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CG-RED-04 GREEN: family identity is the declared owner and scope ambiguity is refused[0m [0m[2m[0.14ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W4-01 bounded cohort coverage requires a supported exact-scope route with observed inputs[0m [0m[2m[0.21ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W4-02 a bounded cohort verdict never implies whole-population coverage[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m G-C2-05 GREEN: a fatal census condition refuses the cohort but pending families stay pending[0m [0m[2m[0.20ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m G-C2-06 GREEN: a required input with unreadable bytes can never qualify the cohort[0m [0m[2m[0.19ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m G-C2-07 GREEN: duplicate, ambiguous and malformed cohort populations are refused[0m [0m[2m[0.15ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m G-C2-08 GREEN: guard support is intersected with the real selective executable roster[0m [0m[2m[[1m456.08ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W1-10 real repository census is measured and the guard keeps a truthful conservation invariant[0m [0m[2m[[1m498.16ms[0m[2m][0m
+[0m
+tools/formal-verification/status/espc02.composed.receipt.test.ts:
+[0m[32m✓[0m [0mtyped ESPC composed receipt parser — good baseline (SYNTHETIC fixture)[2m >[0m[1m accepts a complete, self-consistent synthetic receipt[0m [0m[2m[1.70ms[0m[2m][0m
+[0m[32m✓[0m [0mtyped ESPC composed receipt parser — refusal discriminators (SYNTHETIC fixtures)[2m >[0m[1m refuses a missing required phase[0m [0m[2m[0.96ms[0m[2m][0m
+[0m[32m✓[0m [0mtyped ESPC composed receipt parser — refusal discriminators (SYNTHETIC fixtures)[2m >[0m[1m refuses a duplicated phase[0m [0m[2m[0.88ms[0m[2m][0m
+[0m[32m✓[0m [0mtyped ESPC composed receipt parser — refusal discriminators (SYNTHETIC fixtures)[2m >[0m[1m refuses a forged derived PASS (a FAIL phase under a claimed COMPOSED_PASS)[0m [0m[2m[0.83ms[0m[2m][0m
+[0m[32m✓[0m [0mtyped ESPC composed receipt parser — refusal discriminators (SYNTHETIC fixtures)[2m >[0m[1m refuses a user-supplied FINAL_COMPOSED_QUALIFICATION phase[0m [0m[2m[0.84ms[0m[2m][0m
+[0m[32m✓[0m [0mtyped ESPC composed receipt parser — refusal discriminators (SYNTHETIC fixtures)[2m >[0m[1m refuses an altered artifact digest and an absent artifact[0m [0m[2m[1.63ms[0m[2m][0m
+[0m[32m✓[0m [0mtyped ESPC composed receipt parser — refusal discriminators (SYNTHETIC fixtures)[2m >[0m[1m refuses wrong subject, scope, schema version and acceptedCurrentClaimed=true[0m [0m[2m[0.76ms[0m[2m][0m
+[0m[32m✓[0m [0mtyped ESPC composed receipt parser — refusal discriminators (SYNTHETIC fixtures)[2m >[0m[1m refuses a receipt without an execution-owner act (historical receipt is not promoted)[0m [0m[2m[0.80ms[0m[2m][0m
+[0m[32m✓[0m [0mtyped ESPC composed receipt parser — refusal discriminators (SYNTHETIC fixtures)[2m >[0m[1m refuses a missing changed source seam on EACH of the three direct production seams[0m [0m[2m[2.48ms[0m[2m][0m
+[0m[32m✓[0m [0mtyped ESPC composed receipt parser — refusal discriminators (SYNTHETIC fixtures)[2m >[0m[1m refuses source drift, before/after divergence and duplicate source paths[0m [0m[2m[2.26ms[0m[2m][0m
+[0m[32m✓[0m [0mtyped ESPC composed receipt parser — refusal discriminators (SYNTHETIC fixtures)[2m >[0m[1m refuses unavailable execution provenance and a wrong execution tree[0m [0m[2m[1.41ms[0m[2m][0m
+[0m[32m✓[0m [0mtyped ESPC composed receipt parser — refusal discriminators (SYNTHETIC fixtures)[2m >[0m[1m refuses a wrong solver / dafny / lock identity[0m [0m[2m[0.82ms[0m[2m][0m
+[0m[32m✓[0m [0mtyped ESPC composed receipt parser — refusal discriminators (SYNTHETIC fixtures)[2m >[0m[1m refuses wrong artifact SEMANTICS even when the digest matches[0m [0m[2m[0.80ms[0m[2m][0m
+[0m[32m✓[0m [0mhistorical predecessor receipt is a diagnostic shape only, never promoted[2m >[0m[1m the real predecessor receipt is refused under the expanded closure and new execution-owner identity[0m [0m[2m[0.60ms[0m[2m][0m
+[0m
+tools/formal-verification/status/selective-requalify.espc.test.ts:
+[0m[32m✓[0m[0m[1m W3b-01 the executable roster grows 8 -> 9 with the ESPC composed-proof selector (ACT-CQ-06-C3-C2: 9 -> 10 with the SDT-05 composed family)[0m [0m[2m[0.80ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W3b-02 the derived route authority conserves the executable roster exactly[0m [0m[2m[2.39ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W3b-03 the live baseline RED becomes a supported route (never a promoted pass)[0m [0m[2m[0.59ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W3b-04 explicit first fresh candidate is admitted for the exact subject only[0m [0m[2m[0.33ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W3b-05 an accepted index entry for the subject removes the first-candidate admission[0m [0m[2m[[1m2840.78ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W3b-06 the composed argv is fixed-shape, resolved and confined[0m [0m[2m[0.47ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W3b-07 a non-composed candidate receipt is refused and never published[0m [0m[2m[0.61ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W3b-08 an incomplete composed closure is refused as unsupported[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W3b-09 the committed accepted ESPC entry yields CURRENT and is reused[0m [0m[2m[0.26ms[0m[2m][0m
+[0m
+tools/formal-verification/status/freshness-status.test.ts:
+[0m[32m✓[0m[0m[1m Q01 unchanged complete binding is CURRENT (synthetic new-schema kernel)[0m [0m[2m[1.39ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q02 unrelated input change leaves every subject unaffected[0m [0m[2m[[1m229.59ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q03 a changed production source input invalidates applicability (STALE)[0m [0m[2m[[1m200.52ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q04 a changed proof/correspondence input invalidates applicability (STALE)[0m [0m[2m[[1m195.17ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q05 an observer/host tool version is NOT a source or toolchain change[0m [0m[2m[[1m183.53ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q06 a deleted/missing recorded input invalidates identity (CHANGED, not hidden)[0m [0m[2m[[1m205.69ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q07 invalid receipt verdict -> no STALE claim without a valid baseline (UNKNOWN)[0m [0m[2m[[1m206.27ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q08 an absent registered dependency -> UNKNOWN (never CURRENT)[0m [0m[2m[0.30ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q09 a dependency cycle -> UNKNOWN with explicit cycle diagnostic[0m [0m[2m[0.23ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q10 incomplete legacy binding (unrecorded required runners) is never CURRENT[0m [0m[2m[0.27ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C01 legacy accepted scope with incomplete runner/tool binding is never CURRENT[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C02 historical absolute tool path absent -> source preserved, no semantic change claim[0m [0m[2m[[1m202.98ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C03 a bound toolchain input change is surfaced despite unavailable executables[0m [0m[2m[[1m276.70ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C03L unavailable qualifying-subject provenance: changed input never yields STALE/CURRENT[0m [0m[2m[0.57ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C03L established qualifying-subject provenance: same change yields STALE, never CURRENT[0m [0m[2m[0.21ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C04 legacy manifest: hashes match but acceptance evidence missing / wrong scope is not CURRENT[0m [0m[2m[[1m659.69ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C05 legacy manifest: source matches but uncommitted compiled artifact not commit-bound -> no compiled CURRENT[0m [0m[2m[[1m2867.86ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C05L legacy manifest evaluated against LIVE HEAD: recorded input drift stays visible and never compiles CURRENT[0m [0m[2m[[1m453.60ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C06 source mismatch plus unrelated missing input preserves both typed reasons[0m [0m[2m[[1m205.60ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C07 malformed receipt and duplicate registration never yield CURRENT[0m [0m[2m[[1m212.03ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C08 changed object type and deletion/rename invalidate identity (no path alias)[0m [0m[2m[[1m462.63ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C09 new or removed roster subject is discovered and reconciled[0m [0m[2m[[1m489.16ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C10 a pinned snapshot is immune to later HEAD moves and dirty working bytes[0m [0m[2m[[1m221.72ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C11 a receipt-supplied command string is never executed; only registered metadata is reported[0m [0m[2m[[1m245.29ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C12 optional strict mode fails required non-CURRENT selection; read-only inventory remains useful[0m [0m[2m[[1m492.88ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT1 real gate-kernel receipt family: historical retained, legacy binding incomplete[0m [0m[2m[0.07ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT2 real VTK-09 richest-binding target receipt: STALE with changed + unrecorded required[0m [0m[2m[0.07ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT3 legacy manifest registration: real VTK-10-02 manifest + accepted qualification evidence[0m [0m[2m[[1m16.10ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT4 live inventory reconciles the 21-subject CQ-01 census (+OPD +ESPC +SDT05 discovery subjects)[0m [0m[2m[0.13ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m OPD-CQ-01 the canonical OPD target appears exactly once in discovery and is never CURRENT[0m [0m[2m[0.22ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m OPD-CQ-02 an absent/stale/incomplete receipt never yields CURRENT for the unbound OPD subject[0m [0m[2m[[1m235.46ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT5 deterministic result over one pinned snapshot[0m [0m[2m[[1m458.30ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-01 complete matching, independently validated toolchain and environment may be CURRENT[0m [0m[2m[0.62ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-02 missing, invalid or unestablished load-bearing identity is never CURRENT (precise cause)[0m [0m[2m[0.33ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-03 confirmed load-bearing identity change with another unknown observation conserves the change[0m [0m[2m[0.16ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-04 relocated historical tool path with agreeing effective identity is no semantic mismatch[0m [0m[2m[0.10ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-05 invalid, ambiguous, incomplete or mismatched receipt/evidence is never CURRENT[0m [0m[2m[[1m198.87ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-06 registration/policy snapshot mismatch declines applicability for the mixed subject[0m [0m[2m[[1m276.77ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-07 committed readiness prerequisites are REGISTERED, never confirmed execution readiness[0m [0m[2m[0.34ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-08 a new valid accepted receipt is selected deterministically without mutating history[0m [0m[2m[0.35ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-09 invalid, ambiguous or incomplete successor evidence yields no new CURRENT[0m [0m[2m[0.85ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-10 unrelated snapshot change reuses the accepted scope; a relevant change is detected[0m [0m[2m[0.22ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C01 exact registration-required scope set (W1.1) — RED before repair[0m [0m[2m[0.97ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C02 execution-subject provenance (W1.3) — resolved commit/tree + input binding[0m [0m[2m[0.59ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C03 requested/declared scope correspondence (W1.2) — scoped exclusion does not enlarge claims[0m [0m[2m[1.21ms[0m[2m][0m
+[0m
+tools/formal-verification/verification/sdt05.composed.campaign.test.ts:
+[0m[32m✓[0m [0mSDT-05 composed family descriptor — identity is distinct from ESPC[2m >[0m[1m has its own subject id, declared scope and receipt schema[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 composed family descriptor — identity is distinct from ESPC[2m >[0m[1m has its own fixed four-phase roster with a content-free derived final[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 composed family descriptor — whole-file source-input closure[2m >[0m[1m resolves every roster path to an existing regular file with no duplicates[0m [0m[2m[1.53ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 composed family descriptor — whole-file source-input closure[2m >[0m[1m covers the real value-import closure completely and refuses omissions/duplicates[0m [0m[2m[[1m76.40ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 composed family descriptor — whole-file source-input closure[2m >[0m[1m declares the five tracked SDT-05 proof/harness files by ownership role[0m [0m[2m[0.21ms[0m[2m][0m
+[0m[32m✓[0m [0mSDT-05 composed family descriptor — whole-file source-input closure[2m >[0m[1m includes named witnesses, adverse runners, oracle fixtures, seams and toolchain[0m [0m[2m[0.09ms[0m[2m][0m
+
+[0m[32m 166 pass[0m
+[0m[2m 0 fail[0m
+ 1494 expect() calls
+Ran 166 tests across 9 files. [0m[2m[[1m115.73s[0m[2m][0m
+FOCUSED_EXIT=0
