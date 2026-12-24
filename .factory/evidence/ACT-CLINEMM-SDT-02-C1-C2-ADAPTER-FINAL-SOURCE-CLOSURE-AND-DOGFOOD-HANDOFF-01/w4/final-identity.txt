@@ -1,0 +1,5 @@
+SUBJECT_HEAD=650569fb9576737c1d8a4d3468128f8991663b39
+SUBJECT_TREE=0deb623b7e164c471cb30ff523b62f9e2b394fea
+GATE_RECEIPTS_ON_COMMITTED_SUBJECT=w4/repository-hygiene-committed.log (exit 0, PASS), w4/extension-typecheck-committed.log (exit 0, no diagnostics)
+FOCUSED_SUITE_ON_COMMITTED_SUBJECT=41/41 passed (vitest, src/sdk/revision-conditional-editor-mutation.test.ts)
+FINAL_HEAD/TREE=take from `git rev-parse HEAD HEAD^{tree}` at the evidence-closure commit (a commit cannot embed its own object id)
