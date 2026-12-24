@@ -1,5 +1,5 @@
 /**
- * ACT-CLINEMM-CQ-06-C1 — CANONICAL PROOF-COVERAGE CENSUS GUARD.
+ * ACT-CLINEMM-CQ-06-C1 / C2 — CANONICAL PROOF-COVERAGE CENSUS GUARD.
  *
  * WHY IT EXISTS. The parent recon proved a disconnect: proof families added by
  * the recent ACT-local campaigns are verified ONLY by ACT-local scripts, are not
@@ -9,21 +9,31 @@
  * seam. It checks COMPLETENESS (accounting), never theorem validity, and has no
  * runtime coupling.
  *
- * ONE AUTHORITATIVE DERIVATION, NO SECOND REGISTRY. The roster is DERIVED, not
- * hand-copied: discovery enumerates the revision-tracked `.dfy` population from
- * the evaluated snapshot; the CQ enrollment edge is read from the incumbent
- * registration authority (`buildRegistrations()`); the gate edge is read from
- * the roster those registrations already enumerate.
+ * C2 CORRECTION (promotion-blocking false greens on the C1 seam):
+ *   CG-RED-01  a documentation mention + fabricated binding metadata no longer
+ *              satisfies the executable route edge. The edge is derived ONLY from
+ *              a SUPPORTED incumbent route (exact gate selector, required phase
+ *              roster, exact declared scope) — never from a text substring scan.
+ *   CG-RED-02  a whole-revision census that cannot be established is a typed
+ *              POPULATION_UNOBSERVABLE refusal. The known-root fallback is a
+ *              DIAGNOSTIC only and can never produce a passing verdict.
+ *   CG-RED-03  a tracked `.dfy` consumed by a supported route takes precedence
+ *              over archive-path classification, even under `.factory/evidence/`
+ *              or `.factory/acts/`; an archived mutant consumed by a required
+ *              campaign stays a designated NEGATIVE_CONTROL. Consumed inputs
+ *              contribute their exact bytes (sha256) to the consuming scope.
+ *   CG-RED-04  family identity comes from the DECLARED owner/scope/phase of the
+ *              consuming registration, never from a basename token. A path
+ *              consumed by two different declared scopes is ambiguous and
+ *              refused (`CONSUMING_SCOPE_AMBIGUOUS`).
  *
- * ROLES. Classification is structural and evidence-backed:
- *   NEGATIVE_CONTROL   `verification/mutants/**.dfy` — designated adverse
- *                      fixture, required in its own role and NEVER counted as
- *                      positive coverage.
- *   FROZEN_HISTORICAL  `.factory/evidence/**`, `.factory/acts/**` — sealed
- *                      evidence copies, conserved, never active coverage.
- *   ACTIVE_MODEL       root-level `verification/**.dfy` — must be covered.
- *   UNCLASSIFIED       anything else — fail closed.
+ * ONE AUTHORITATIVE DERIVATION, NO SECOND REGISTRY. Discovery enumerates the
+ * revision-tracked `.dfy` population from the evaluated snapshot; the route edge
+ * is derived from the incumbent registration authority (`buildRegistrations()`)
+ * intersected with the incumbent gate roster (`KERNELS` / `OVERLAYS`).
  */
+import { createHash } from "node:crypto";
+import { KERNELS, OVERLAYS } from "../gate/kernels.ts";
 import { buildRegistrations, type Registration } from "./registrations.ts";
 
 /** Canonical proof tree (revision-tracked). */
@@ -33,6 +43,7 @@ export const ARCHIVE_ROOTS = [".factory/evidence", ".factory/acts"] as const;
 
 export type ProofRole =
 	| "ACTIVE_MODEL"
+	| "ACTIVE_SUPPORT"
 	| "NEGATIVE_CONTROL"
 	| "FROZEN_HISTORICAL"
 	| "UNCLASSIFIED";
@@ -40,8 +51,17 @@ export type ProofRole =
 export interface ProofPathClassification {
 	readonly path: string;
 	readonly role: ProofRole;
-	/** Stable family identity (basename token before the first `.`); null when none. */
+	/**
+	 * Declared family of the CONSUMING registration (`VTK-02`, `ESPC-02`); null
+	 * when no supported route consumes the input. Never a basename token.
+	 */
 	readonly familyId: string | null;
+	/** Exact declared scope of the consuming route; null when unconsumed. */
+	readonly declaredScope: string | null;
+	/** Registered subject ids that consume the input through a supported route. */
+	readonly consumedBy: readonly string[];
+	/** Exact-bytes digest of a consumed input (never null when consumed). */
+	readonly inputDigest: string | null;
 	readonly reason: string;
 }
 
@@ -56,6 +76,28 @@ export interface ProofCoverageGap {
 	readonly detail: string;
 }
 
+/** A route that incumbent authority actually supports for execution. */
+export interface SupportedRoute {
+	readonly subjectId: string;
+	readonly family: string;
+	readonly declaredScope: string;
+	readonly selectorKind: "kernel" | "gate-target" | "canonical-artifact";
+	readonly selectorValue: string;
+	/** Required phase roster (non-empty by construction). */
+	readonly requiredPhases: readonly string[];
+	readonly proofInputs: readonly { readonly path: string; readonly role: string }[];
+}
+
+export interface RefusedRoute {
+	readonly subjectId: string;
+	readonly reason: string;
+}
+
+export interface RouteAuthority {
+	readonly supported: readonly SupportedRoute[];
+	readonly refused: readonly RefusedRoute[];
+}
+
 export interface ProofCoverageResult {
 	readonly ok: boolean;
 	readonly population: {
@@ -65,18 +107,25 @@ export interface ProofCoverageResult {
 	readonly classifications: readonly ProofPathClassification[];
 	/** Active paths whose role could not be established. */
 	readonly unclassified: readonly string[];
-	/** Active paths with no executable verification route (referrer). */
+	/**
+	 * Canonical-root paths with no SUPPORTED executable route (diagnostic of the
+	 * incumbent route authority — never a text-reference count).
+	 */
 	readonly unroutedActive: readonly string[];
-	/** Active paths with no incumbent CQ subject/scope edge. */
+	/** Active paths with no supported CQ subject/scope edge. */
 	readonly unenrolledActive: readonly string[];
-	readonly duplicateFamilyIds: readonly string[];
+	/** Consumed inputs by declared scope (the exact-bytes scope closure). */
+	readonly consumingScopes: Readonly<Record<string, readonly string[]>>;
+	/** Out-of-cohort diagnostics: unconsumed canonical paths, marked PENDING. */
+	readonly pendingOutOfCohort: readonly string[];
+	readonly routeAuthority: RouteAuthority;
 	readonly gaps: readonly ProofCoverageGap[];
 }
 
 /**
- * Stable family identity for an active proof: the basename token before the
- * first `.` (`aa0521c1.correspondence-harness.dfy` → `aa0521c1`). A family is an
- * accounting identity only; it never asserts theorem validity.
+ * Stable family token used ONLY as a display diagnostic for an UNCONSUMED path.
+ * It is never an authoritative family identity and never satisfies a coverage
+ * edge (see C2 CG-RED-04).
  */
 export function deriveFamilyId(path: string): string | null {
 	const base = path.split("/").pop() ?? path;
@@ -84,18 +133,239 @@ export function deriveFamilyId(path: string): string | null {
 	return token.length === 0 ? null : token;
 }
 
+function isDfy(path: string): boolean {
+	return path.endsWith(".dfy");
+}
+
+function sha256Hex(text: string): string {
+	return createHash("sha256").update(text, "utf8").digest("hex");
+}
+
+/** Roles that mark a designated adverse control rather than positive coverage. */
+function isAdverseRole(role: string): boolean {
+	return /mutant|adverse|negative/i.test(role);
+}
+
+interface ConsumptionEdge {
+	readonly subjectId: string;
+	readonly family: string;
+	readonly declaredScope: string;
+	readonly role: string;
+}
+
 /**
- * Structural role classification. Order matters: the designated mutant root is
- * checked BEFORE the canonical root so a mutant can never be reclassified as an
- * active model by a naming change inside the canonical tree.
+ * Derive the EXECUTABLE route authority from the incumbent registration
+ * authority intersected with the incumbent gate roster. A registration whose
+ * declared scope, selector, required phase roster or required-input closure is
+ * missing/mismatched is REFUSED (reported, never silently dropped).
  */
-export function classifyProofPath(path: string): ProofPathClassification {
-	if (!path.endsWith(".dfy")) {
+export function deriveRouteAuthority(
+	registrations: readonly Registration[] = buildRegistrations(),
+): RouteAuthority {
+	const supported: SupportedRoute[] = [];
+	const refused: RefusedRoute[] = [];
+
+	for (const reg of registrations) {
+		const binding = reg.binding;
+		if (binding === null) {
+			refused.push({ subjectId: reg.subjectId, reason: "no binding declared" });
+			continue;
+		}
+		if (binding.kind === "none") {
+			refused.push({ subjectId: reg.subjectId, reason: "unbound registration (binding: none)" });
+			continue;
+		}
+		if (binding.kind === "sha256-manifest") {
+			refused.push({
+				subjectId: reg.subjectId,
+				reason: "manifest-only registration never establishes an executable route",
+			});
+			continue;
+		}
+		if (reg.declaredScope === null || reg.declaredScope.trim() === "") {
+			refused.push({ subjectId: reg.subjectId, reason: "declared scope is missing" });
+			continue;
+		}
+
+		if (binding.kind === "gate-canonical-receipt-json") {
+			if (reg.kind !== "GATE_KERNEL") {
+				refused.push({ subjectId: reg.subjectId, reason: "canonical receipt binding on a non-kernel subject" });
+				continue;
+			}
+			const prefix = "vtk-kernel.";
+			if (!reg.subjectId.startsWith(prefix)) {
+				refused.push({ subjectId: reg.subjectId, reason: "kernel subject id has no vtk-kernel selector" });
+				continue;
+			}
+			const kernelId = reg.subjectId.slice(prefix.length);
+			const kernel = KERNELS.find((k) => k.kernelId === kernelId);
+			if (kernel === undefined) {
+				refused.push({ subjectId: reg.subjectId, reason: `no incumbent gate kernel selector '${kernelId}'` });
+				continue;
+			}
+			if (kernel.scope !== reg.declaredScope) {
+				refused.push({
+					subjectId: reg.subjectId,
+					reason: `declared scope ${reg.declaredScope} != gate kernel scope ${kernel.scope}`,
+				});
+				continue;
+			}
+			if (binding.kernelSymbol !== kernel.symbol || binding.overlayId !== kernel.overlay) {
+				refused.push({ subjectId: reg.subjectId, reason: "binding selector disagrees with the gate kernel roster" });
+				continue;
+			}
+			if (binding.requiredScopes.length === 0 || !binding.requiredScopes.includes(binding.primaryScope)) {
+				refused.push({
+					subjectId: reg.subjectId,
+					reason: "required phase roster is empty or excludes the primary scope",
+				});
+				continue;
+			}
+			const overlay = OVERLAYS.find((o) => o.id === kernel.overlay);
+			if (overlay === undefined) {
+				refused.push({ subjectId: reg.subjectId, reason: "gate kernel overlay is absent from the incumbent roster" });
+				continue;
+			}
+			const proofInputs = binding.requiredInputs
+				.map((i) => ({ path: i.path, role: i.role }))
+				.concat(isDfy(overlay.harness) ? [{ path: overlay.harness, role: "gate-harness" }] : []);
+			supported.push({
+				subjectId: reg.subjectId,
+				family: reg.family,
+				declaredScope: reg.declaredScope,
+				selectorKind: "kernel",
+				selectorValue: kernelId,
+				requiredPhases: [...binding.requiredScopes],
+				proofInputs,
+			});
+			continue;
+		}
+
+		if (binding.kind === "gate-target-receipt-text") {
+			if (reg.kind !== "GATE_TARGET") {
+				refused.push({ subjectId: reg.subjectId, reason: "target receipt binding on a non-target subject" });
+				continue;
+			}
+			if (binding.targetId !== reg.declaredScope) {
+				refused.push({ subjectId: reg.subjectId, reason: "declared scope disagrees with the bound gate target id" });
+				continue;
+			}
+			if (!isDfy(binding.requiredInputs[0]?.path ?? "")) {
+				refused.push({ subjectId: reg.subjectId, reason: "gate target required-input closure has no proof model" });
+				continue;
+			}
+			if (!(binding.expectedVerified > 0) || binding.passKey.trim() === "") {
+				refused.push({ subjectId: reg.subjectId, reason: "gate target declares no verified population or pass key" });
+				continue;
+			}
+			supported.push({
+				subjectId: reg.subjectId,
+				family: reg.family,
+				declaredScope: reg.declaredScope,
+				selectorKind: "gate-target",
+				selectorValue: binding.targetId,
+				requiredPhases: ["GATE_TARGET_CANONICAL"],
+				proofInputs: binding.requiredInputs.map((i) => ({ path: i.path, role: i.role })),
+			});
+			continue;
+		}
+
+		// canonical-compiled-artifact
+		if (binding.qualificationScope !== reg.declaredScope) {
+			refused.push({
+				subjectId: reg.subjectId,
+				reason: "canonical qualification scope disagrees with the declared scope",
+			});
+			continue;
+		}
+		if (binding.requiredScopes.length === 0) {
+			refused.push({ subjectId: reg.subjectId, reason: "canonical required phase roster is empty" });
+			continue;
+		}
+		if (binding.requiredInputs.length === 0) {
+			refused.push({ subjectId: reg.subjectId, reason: "canonical required-input closure is empty" });
+			continue;
+		}
+		supported.push({
+			subjectId: reg.subjectId,
+			family: reg.family,
+			declaredScope: reg.declaredScope,
+			selectorKind: "canonical-artifact",
+			selectorValue: reg.subjectId,
+			requiredPhases: [...binding.requiredScopes],
+			proofInputs: binding.requiredInputs.map((i) => ({ path: i.path, role: i.role })),
+		});
+	}
+
+	return { supported, refused };
+}
+
+function buildConsumptionIndex(authority: RouteAuthority): Map<string, ConsumptionEdge[]> {
+	const index = new Map<string, ConsumptionEdge[]>();
+	for (const route of authority.supported) {
+		for (const input of route.proofInputs) {
+			if (!isDfy(input.path)) continue;
+			const list = index.get(input.path) ?? [];
+			list.push({
+				subjectId: route.subjectId,
+				family: route.family,
+				declaredScope: route.declaredScope,
+				role: input.role,
+			});
+			index.set(input.path, list);
+		}
+	}
+	return index;
+}
+
+/**
+ * Structural role classification, WITH consumed-by-route precedence over the
+ * archive-path classification (C2 CG-RED-03).
+ *
+ * Order:
+ *  1. `consumedBy` (a SUPPORTED route consumes the input) — positive model
+ *     unless the consuming input role is a designated adverse role.
+ *  2. designated mutant root under the canonical tree — NEGATIVE_CONTROL.
+ *  3. archive roots — FROZEN_HISTORICAL (conserved, never coverage).
+ *  4. canonical root — ACTIVE_MODEL.
+ *  5. anything else — UNCLASSIFIED (fail closed).
+ */
+export function classifyProofPath(
+	path: string,
+	consumedBy: readonly ConsumptionEdge[] = [],
+	inputDigest: string | null = null,
+): ProofPathClassification {
+	if (!isDfy(path)) {
 		return {
 			path,
 			role: "UNCLASSIFIED",
 			familyId: null,
+			declaredScope: null,
+			consumedBy: [],
+			inputDigest: null,
 			reason: "not a .dfy proof input",
+		};
+	}
+	if (consumedBy.length > 0) {
+		const first = consumedBy[0] as ConsumptionEdge;
+		const facts = {
+			path,
+			familyId: first.family,
+			declaredScope: first.declaredScope,
+			consumedBy: [...new Set(consumedBy.map((c) => c.subjectId))],
+			inputDigest,
+		};
+		if (consumedBy.some((c) => isAdverseRole(c.role))) {
+			return {
+				...facts,
+				role: "NEGATIVE_CONTROL",
+				reason: "designated adverse control consumed by a supported route (never positive coverage)",
+			};
+		}
+		return {
+			...facts,
+			role: "ACTIVE_MODEL",
+			reason: `consumed by a supported route for scope ${first.declaredScope} (exact bytes bound)`,
 		};
 	}
 	if (path.startsWith(`${DESIGNATED_MUTANT_ROOT}/`)) {
@@ -103,6 +373,9 @@ export function classifyProofPath(path: string): ProofPathClassification {
 			path,
 			role: "NEGATIVE_CONTROL",
 			familyId: deriveFamilyId(path),
+			declaredScope: null,
+			consumedBy: [],
+			inputDigest: null,
 			reason:
 				"designated adverse fixture under the mutant root (required in its own role, never positive coverage)",
 		};
@@ -113,8 +386,11 @@ export function classifyProofPath(path: string): ProofPathClassification {
 				path,
 				role: "FROZEN_HISTORICAL",
 				familyId: deriveFamilyId(path),
+				declaredScope: null,
+				consumedBy: [],
+				inputDigest: null,
 				reason:
-					"sealed historical evidence copy (conserved, never active positive coverage)",
+					"sealed historical evidence copy NOT consumed by any supported route (conserved, never coverage)",
 			};
 		}
 	}
@@ -123,14 +399,20 @@ export function classifyProofPath(path: string): ProofPathClassification {
 			path,
 			role: "ACTIVE_MODEL",
 			familyId: deriveFamilyId(path),
+			declaredScope: null,
+			consumedBy: [],
+			inputDigest: null,
 			reason:
-				"revision-tracked canonical proof input outside the designated mutant root",
+				"revision-tracked canonical proof input outside the designated mutant root, with no supported route",
 		};
 	}
 	return {
 		path,
 		role: "UNCLASSIFIED",
 		familyId: deriveFamilyId(path),
+		declaredScope: null,
+		consumedBy: [],
+		inputDigest: null,
 		reason:
 			"revision-tracked .dfy outside every known proof root — it must be classified explicitly",
 	};
@@ -139,33 +421,42 @@ export function classifyProofPath(path: string): ProofPathClassification {
 /**
  * Enumerate the revision-tracked `.dfy` population from the evaluated snapshot.
  *
- * Discovery enumerates the WHOLE tracked tree first (`.` prefix), because a
- * proof added OUTSIDE the canonical root is exactly the omission this guard
- * exists to refuse — walking only the known roots would make a stray proof
- * invisible rather than UNCLASSIFIED. It falls back to the known roots only when
- * a whole-tree listing is unavailable. A null listing (history unavailable) is
- * NOT an empty population — it is a refusal (`POPULATION_UNOBSERVABLE`).
+ * C2 CG-RED-02 CORRECTION: discovery is a WHOLE-REVISION census. When the
+ * whole-tree listing is unavailable the census is UNOBSERVABLE (null) — the
+ * known-root fallback is no longer a substitute that can produce a verdict.
  */
 export function discoverTrackedProofPaths(
 	snapshot: ProofCoverageSnapshot,
 ): readonly string[] | null {
 	if (typeof snapshot.listBlobPaths !== "function") return null;
 	const whole = snapshot.listBlobPaths(".");
-	if (whole !== null) return whole.filter((p) => p.endsWith(".dfy")).sort();
+	if (whole === null) return null;
+	return whole.filter(isDfy).sort();
+}
+
+/**
+ * DIAGNOSTIC ONLY: a bounded known-root listing used to report partial
+ * visibility when the whole-revision census is unavailable. It never
+ * contributes to a passing verdict.
+ */
+export function diagnosticKnownRootListing(
+	snapshot: ProofCoverageSnapshot,
+): readonly string[] | null {
+	if (typeof snapshot.listBlobPaths !== "function") return null;
 	const prefixes = [CANONICAL_PROOF_ROOT, ...ARCHIVE_ROOTS];
 	const out = new Set<string>();
 	for (const prefix of prefixes) {
 		const listed = snapshot.listBlobPaths(prefix);
 		if (listed === null) return null;
-		for (const p of listed) if (p.endsWith(".dfy")) out.add(p);
+		for (const p of listed) if (isDfy(p)) out.add(p);
 	}
 	return [...out].sort();
 }
 
 /**
- * Index the tracked text population by the proof basenames it references. This
- * is the EXECUTABLE-ROUTE edge: a canonical proof with no referrer anywhere in
- * the tracked tree has no verification route and is a gap.
+ * DIAGNOSTIC ONLY. Index tracked text by the proof basenames it mentions. A
+ * text mention is NEVER executable-route authority (C2 CG-RED-01): it only
+ * reports which tracked files name a proof.
  */
 export function buildReferrerIndex(
 	snapshot: ProofCoverageSnapshot,
@@ -192,25 +483,22 @@ export function buildReferrerIndex(
 	return index;
 }
 
-/** CQ enrollment edge derived from the INCUMBENT registration authority. */
+/**
+ * CQ enrollment edge derived from the INCUMBENT registration authority, limited
+ * to routes the authority actually supports (a manifest-only or unbound
+ * registration never satisfies the edge).
+ */
 export function deriveCqCoverage(
 	registrations: readonly Registration[],
+	authority: RouteAuthority = deriveRouteAuthority(registrations),
 ): Map<string, Set<string>> {
 	const covered = new Map<string, Set<string>>();
-	for (const reg of registrations) {
-		if (reg.binding === null || reg.binding.kind === "none") continue;
-		if (reg.declaredScope === null) continue;
-		const inputs =
-			reg.binding.kind === "sha256-manifest"
-				? []
-				: "requiredInputs" in reg.binding
-					? reg.binding.requiredInputs.map((r) => r.path)
-					: [];
-		for (const p of inputs) {
-			if (!p.endsWith(".dfy")) continue;
-			const set = covered.get(p) ?? new Set<string>();
-			set.add(reg.subjectId);
-			covered.set(p, set);
+	for (const route of authority.supported) {
+		for (const input of route.proofInputs) {
+			if (!isDfy(input.path)) continue;
+			const set = covered.get(input.path) ?? new Set<string>();
+			set.add(route.subjectId);
+			covered.set(input.path, set);
 		}
 	}
 	return covered;
@@ -218,57 +506,94 @@ export function deriveCqCoverage(
 
 export interface EvaluateProofCoverageInput {
 	readonly snapshot: ProofCoverageSnapshot;
-	/** Tracked non-proof text paths scanned for executable-route references. */
-	readonly referencingPaths: readonly string[];
+	/**
+	 * DIAGNOSTIC ONLY: tracked non-proof text paths scanned for mentions. Never
+	 * establishes an executable route (C2 CG-RED-01).
+	 */
+	readonly referencingPaths?: readonly string[];
 	readonly registrations?: readonly Registration[];
 }
 
 const ZERO_ROLES: Readonly<Record<ProofRole, number>> = {
 	ACTIVE_MODEL: 0,
+	ACTIVE_SUPPORT: 0,
 	NEGATIVE_CONTROL: 0,
 	FROZEN_HISTORICAL: 0,
 	UNCLASSIFIED: 0,
 };
 
-function refusal(code: string, detail: string): ProofCoverageResult {
+function emptyResult(
+	gaps: readonly ProofCoverageGap[],
+	population: { trackedDfy: number; byRole: Readonly<Record<ProofRole, number>> } = {
+		trackedDfy: 0,
+		byRole: ZERO_ROLES,
+	},
+	authority: RouteAuthority = { supported: [], refused: [] },
+): ProofCoverageResult {
 	return {
 		ok: false,
-		population: { trackedDfy: 0, byRole: ZERO_ROLES },
+		population,
 		classifications: [],
 		unclassified: [],
 		unroutedActive: [],
 		unenrolledActive: [],
-		duplicateFamilyIds: [],
-		gaps: [{ code, detail }],
+		consumingScopes: {},
+		pendingOutOfCohort: [],
+		routeAuthority: authority,
+		gaps,
 	};
 }
 
 /**
- * Evaluate coverage. FAIL-CLOSED at every seam:
- *  - an unobservable listing is a refusal, never an empty population;
+ * Evaluate the FULL-ACTIVE-POPULATION census. FAIL-CLOSED at every seam:
+ *  - a whole-revision listing that is unavailable is POPULATION_UNOBSERVABLE —
+ *    a known-root fallback is reported diagnostically and never passes;
  *  - an empty population can never pass;
- *  - a tracked `.dfy` outside every known root is UNCLASSIFIED (a new canonical
- *    proof cannot enter the qualifying source unnoticed);
- *  - an active proof with no executable route (referrer) is PROOF_ROUTE_MISSING;
- *  - an active proof with no incumbent CQ subject/scope is CQ_ENROLLMENT_MISSING.
+ *  - a tracked `.dfy` outside every known root is UNCLASSIFIED;
+ *  - the route edge is the SUPPORTED incumbent route authority, never a text scan;
+ *  - a path consumed by two different declared scopes is ambiguous and refused;
+ *  - every canonical-root proof input must be consumed by a supported route with
+ *    an exact declared scope and a non-empty required phase roster.
  */
 export function evaluateProofCoverage(
 	input: EvaluateProofCoverageInput,
 ): ProofCoverageResult {
+	const authority = deriveRouteAuthority(input.registrations ?? buildRegistrations());
 	const tracked = discoverTrackedProofPaths(input.snapshot);
-	if (tracked === null)
-		return refusal(
-			"POPULATION_UNOBSERVABLE",
-			"the revision-tracked proof population could not be listed",
+	if (tracked === null) {
+		const partial = diagnosticKnownRootListing(input.snapshot);
+		return emptyResult(
+			[
+				{
+					code: "POPULATION_UNOBSERVABLE",
+					detail:
+						partial === null
+							? "the revision-tracked proof population could not be listed"
+							: `the whole-revision proof census could not be listed; a known-root partial listing of ${partial.length} paths is diagnostic only and can never pass`,
+				},
+			],
+			{ trackedDfy: partial?.length ?? 0, byRole: ZERO_ROLES },
+			authority,
 		);
-	if (tracked.length === 0)
-		return refusal(
-			"POPULATION_EMPTY",
-			"an empty proof population can never pass",
+	}
+	if (tracked.length === 0) {
+		return emptyResult(
+			[{ code: "POPULATION_EMPTY", detail: "an empty proof population can never pass" }],
+			undefined,
+			authority,
 		);
+	}
 
 	const gaps: ProofCoverageGap[] = [];
-	const classifications = tracked.map((p) => classifyProofPath(p));
+	const consumption = buildConsumptionIndex(authority);
+	const classifications: ProofPathClassification[] = [];
+	for (const path of tracked) {
+		const consumedBy = consumption.get(path) ?? [];
+		const text = consumedBy.length > 0 ? input.snapshot.readText(path) : null;
+		classifications.push(
+			classifyProofPath(path, consumedBy, text === null ? null : sha256Hex(text)),
+		);
+	}
 	const byRole: Record<ProofRole, number> = { ...ZERO_ROLES };
 	for (const c of classifications) byRole[c.role] += 1;
 
@@ -278,54 +603,153 @@ export function evaluateProofCoverage(
 			detail: "no active proof model exists to qualify",
 		});
 	}
-	const unclassified = classifications
-		.filter((c) => c.role === "UNCLASSIFIED")
-		.map((c) => c.path);
-	for (const p of unclassified)
-		gaps.push({ code: "PROOF_INPUT_UNCLASSIFIED", detail: p });
+	for (const c of classifications) {
+		if (c.role === "UNCLASSIFIED") {
+			gaps.push({ code: "PROOF_INPUT_UNCLASSIFIED", detail: c.path });
+		}
+	}
+
+	// Consuming-scope closure: exact declared scope -> exact byte-bound inputs.
+	const scopeInputs = new Map<string, Set<string>>();
+	for (const route of authority.supported) {
+		for (const p of route.proofInputs) {
+			if (!isDfy(p.path)) continue;
+			const set = scopeInputs.get(route.declaredScope) ?? new Set<string>();
+			set.add(p.path);
+			scopeInputs.set(route.declaredScope, set);
+		}
+	}
+	for (const [path, edges] of consumption) {
+		const scopes = new Set(edges.map((e) => e.declaredScope));
+		if (scopes.size > 1) {
+			gaps.push({
+				code: "CONSUMING_SCOPE_AMBIGUOUS",
+				detail: `${path}:${[...scopes].sort().join("|")}`,
+			});
+		}
+	}
+
+	const trackedSet = new Set(tracked);
+	for (const route of authority.supported) {
+		for (const p of route.proofInputs) {
+			if (!isDfy(p.path)) continue;
+			if (!trackedSet.has(p.path)) {
+				gaps.push({ code: "ROUTE_INPUT_ABSENT", detail: `${route.subjectId}:${p.path}` });
+			}
+		}
+	}
 
 	const activePaths = classifications
 		.filter((c) => c.role === "ACTIVE_MODEL")
 		.map((c) => c.path);
-	const referrers = buildReferrerIndex(
-		input.snapshot,
-		input.referencingPaths,
-		activePaths,
-	);
-	const unroutedActive = activePaths.filter(
-		(p) => (referrers.get(p)?.size ?? 0) === 0,
-	);
-	for (const p of unroutedActive)
+	const unroutedActive = activePaths.filter((p) => (consumption.get(p)?.length ?? 0) === 0);
+	for (const p of unroutedActive) {
 		gaps.push({ code: "PROOF_ROUTE_MISSING", detail: p });
-
-	const registrations = input.registrations ?? buildRegistrations();
-	const cqCoverage = deriveCqCoverage(registrations);
-	const unenrolledActive = activePaths.filter(
-		(p) => (cqCoverage.get(p)?.size ?? 0) === 0,
-	);
-	for (const p of unenrolledActive)
-		gaps.push({ code: "CQ_ENROLLMENT_MISSING", detail: p });
-
-	// Family identity uniqueness over the ACTIVE population: two paths sharing a
-	// family token are reported as aliases, never silently counted twice.
-	const familyCounts = new Map<string, number>();
-	for (const p of activePaths) {
-		const fam = deriveFamilyId(p);
-		if (fam === null) continue;
-		familyCounts.set(fam, (familyCounts.get(fam) ?? 0) + 1);
 	}
-	const duplicateFamilyIds = [...familyCounts.entries()]
-		.filter(([, n]) => n > 1)
-		.map(([f]) => f);
+	const unenrolledActive = classifications
+		.filter((c) => c.role === "ACTIVE_MODEL" && c.consumedBy.length === 0)
+		.map((c) => c.path);
+	for (const p of unenrolledActive) {
+		gaps.push({ code: "CQ_ENROLLMENT_MISSING", detail: p });
+	}
+	for (const r of authority.refused) {
+		gaps.push({ code: "ROUTE_UNSUPPORTED", detail: `${r.subjectId}:${r.reason}` });
+	}
+
+	const consumingScopes: Record<string, readonly string[]> = {};
+	for (const [scope, set] of [...scopeInputs.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+		consumingScopes[scope] = [...set].sort();
+	}
 
 	return {
 		ok: gaps.length === 0,
 		population: { trackedDfy: tracked.length, byRole },
 		classifications,
-		unclassified,
+		unclassified: classifications.filter((c) => c.role === "UNCLASSIFIED").map((c) => c.path),
 		unroutedActive,
 		unenrolledActive,
-		duplicateFamilyIds,
+		consumingScopes,
+		pendingOutOfCohort: unenrolledActive,
+		routeAuthority: authority,
 		gaps,
+	};
+}
+
+/** One required cohort member: exact declared subject + exact declared scope. */
+export interface CohortMember {
+	readonly subjectId: string;
+	readonly declaredScope: string;
+}
+
+export interface CohortCoverageResult {
+	readonly ok: boolean;
+	readonly members: readonly {
+		readonly subjectId: string;
+		readonly declaredScope: string;
+		readonly supported: boolean;
+		readonly requiredPhases: readonly string[];
+		readonly requiredInputs: readonly string[];
+		readonly missingInputs: readonly string[];
+	}[];
+	readonly gaps: readonly ProofCoverageGap[];
+	/**
+	 * The bounded cohort verdict NEVER implies whole-population coverage. The
+	 * full census is reported beside it and its `ok` is part of the record.
+	 */
+	readonly fullCensusOk: boolean;
+	readonly fullCensusGaps: readonly string[];
+}
+
+/**
+ * BOUNDED COHORT coverage (CQ-06-C2 W4). Succeeds ONLY when every required
+ * member resolves to a SUPPORTED route with the EXACT declared scope, a
+ * non-empty required phase roster and a required-input closure whose proof
+ * inputs are all observed in the whole-revision census. The full-population
+ * census is evaluated too and reported truthfully beside the bounded verdict.
+ */
+export function evaluateCohortCoverage(
+	input: EvaluateProofCoverageInput,
+	cohort: readonly CohortMember[],
+): CohortCoverageResult {
+	const full = evaluateProofCoverage(input);
+	const tracked = new Set(full.classifications.map((c) => c.path));
+	const gaps: ProofCoverageGap[] = [];
+	const members: CohortCoverageResult["members"] = [];
+
+	if (cohort.length === 0) {
+		gaps.push({ code: "COHORT_POLICY_EMPTY", detail: "an empty mandatory cohort can never pass" });
+	}
+	for (const member of cohort) {
+		const routes = full.routeAuthority.supported.filter((r) => r.subjectId === member.subjectId);
+		const route = routes.find((r) => r.declaredScope === member.declaredScope);
+		const requiredInputs = (route?.proofInputs ?? []).filter((i) => isDfy(i.path)).map((i) => i.path);
+		const missingInputs = requiredInputs.filter((p) => !tracked.has(p));
+		if (route === undefined) {
+			gaps.push({
+				code: "COHORT_MEMBER_UNSUPPORTED",
+				detail: `${member.subjectId}:${member.declaredScope}`,
+			});
+		} else if (route.requiredPhases.length === 0) {
+			gaps.push({ code: "COHORT_PHASE_ROSTER_EMPTY", detail: member.subjectId });
+		}
+		for (const p of missingInputs) {
+			gaps.push({ code: "COHORT_REQUIRED_INPUT_ABSENT", detail: `${member.subjectId}:${p}` });
+		}
+		members.push({
+			subjectId: member.subjectId,
+			declaredScope: member.declaredScope,
+			supported: route !== undefined,
+			requiredPhases: route?.requiredPhases ?? [],
+			requiredInputs,
+			missingInputs,
+		});
+	}
+
+	return {
+		ok: gaps.length === 0,
+		members,
+		gaps,
+		fullCensusOk: full.ok,
+		fullCensusGaps: [...new Set(full.gaps.map((g) => g.code))].sort(),
 	};
 }
