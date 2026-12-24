@@ -24,6 +24,8 @@ import {
 	type ProofCoverageSnapshot,
 } from "./proof-coverage.ts";
 import type { Registration } from "./registrations.ts";
+import { buildRegistrations } from "./registrations.ts";
+import { supportedRouteRoster } from "./selective-requalify.ts";
 
 const REPO_ROOT = resolve(import.meta.dir, "../../..");
 
@@ -58,6 +60,19 @@ const HARNESS = `${CANONICAL_PROOF_ROOT}/harness_sweep.dfy`;
 const ACTIVE = `${CANONICAL_PROOF_ROOT}/vtk02.renewal-budget.annotated-source.dfy`;
 const ROUTE = `${CANONICAL_PROOF_ROOT}/aa01.formal-verify.ts`;
 
+/**
+ * The COMPLETE registered required-input closure the incumbent selective
+ * executable roster demands of a gate-kernel route (G-C2-08). Without every
+ * one of these roles the route is not roster-admitted and is refused.
+ */
+const KERNEL_CLOSURE_INPUTS = [
+	{ path: `${CANONICAL_PROOF_ROOT}/vtk02.renewal-budget.annotated-source.ts`, role: "overlay" },
+	{ path: `${CANONICAL_PROOF_ROOT}/contracts/vtk02.contracts.frozen.txt`, role: "frozen-contract" },
+	{ path: "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts", role: "production-source" },
+	{ path: "tools/formal-verification/package-lock.json", role: "lockfile" },
+	{ path: "tools/formal-verification/gate/vtk-qualify.ts", role: "runner" },
+] as const;
+
 function kernelRegistration(
 	inputs: readonly string[],
 	override: Partial<Registration> = {},
@@ -85,7 +100,10 @@ function kernelRegistration(
 			receiptSubjectMarker: "SYNTH",
 			overlayId: "vtk02.renewal-budget",
 			kernelSymbol: "renewalBudget",
-			requiredInputs: inputs.map((p) => ({ path: p, role: "proof-model" })),
+			requiredInputs: [
+				...inputs.map((p) => ({ path: p, role: "proof-model" })),
+				...KERNEL_CLOSURE_INPUTS,
+			],
 		},
 		dependencies: [],
 		requalificationEntry: "synth",
@@ -307,6 +325,7 @@ test("CG-RED-03 GREEN: consumed archived support beats archive classification (a
 				{ path: ACTIVE, role: "proof-model" },
 				{ path: activeArchived, role: "proof-model" },
 				{ path: archivedMutant, role: "proof-mutant" },
+				...KERNEL_CLOSURE_INPUTS,
 			],
 		},
 	});
@@ -342,7 +361,7 @@ test("CG-RED-04 GREEN: family identity is the declared owner and scope ambiguity
 			receiptSubjectMarker: "SYNTH2",
 			overlayId: "vtk03.renewal-decision-core",
 			kernelSymbol: "classifyRenewalProgressCore",
-			requiredInputs: [{ path: b, role: "proof-model" }],
+			requiredInputs: [{ path: b, role: "proof-model" }, ...KERNEL_CLOSURE_INPUTS],
 		},
 	});
 	const shared = kernelRegistration([a, b]);
@@ -407,6 +426,127 @@ test("W4-02 a bounded cohort verdict never implies whole-population coverage", (
 	expect(result.fullCensusOk).toBe(false);
 	expect(result.fullCensusGaps).toContain("CQ_ENROLLMENT_MISSING");
 });
+
+test("G-C2-05 GREEN: a fatal census condition refuses the cohort but pending families stay pending", () => {
+	// unclassified tracked proof OUTSIDE the cohort is a FATAL census condition.
+	const stray = "docs/stray-proof.dfy";
+	const withStray = new MemProofSnapshot({ ...enrolledFiles, [stray]: "model" });
+	const fatal = evaluateCohortCoverage(
+		{ snapshot: withStray, referencingPaths: [ROUTE], registrations: [kernelRegistration([ACTIVE])] },
+		[{ subjectId: KERNEL_SUBJECT, declaredScope: KERNEL_SCOPE }],
+	);
+	expect(fatal.ok).toBe(false);
+	expect(fatal.gaps.map((g) => g.code)).toContain("COHORT_CENSUS_FATAL");
+	expect(fatal.gaps.find((g) => g.code === "COHORT_CENSUS_FATAL")?.detail).toBe("PROOF_INPUT_UNCLASSIFIED");
+
+	// an UNOBSERVABLE whole census refuses the cohort too
+	const blind: ProofCoverageSnapshot = { readText: () => null };
+	const unobservable = evaluateCohortCoverage(
+		{ snapshot: blind, referencingPaths: [ROUTE], registrations: [kernelRegistration([ACTIVE])] },
+		[{ subjectId: KERNEL_SUBJECT, declaredScope: KERNEL_SCOPE }],
+	);
+	expect(unobservable.ok).toBe(false);
+	expect(unobservable.gaps.map((g) => g.code)).toContain("COHORT_CENSUS_FATAL");
+
+	// a CLASSIFIED unresolved out-of-cohort canonical family stays PENDING: the
+	// bounded cohort still passes while the full-population verdict is false.
+	const pending = `${CANONICAL_PROOF_ROOT}/aa01.pending.dfy`;
+	const withPending = new MemProofSnapshot({ ...enrolledFiles, [pending]: "model" });
+	const bounded = evaluateCohortCoverage(
+		{ snapshot: withPending, referencingPaths: [ROUTE], registrations: [kernelRegistration([ACTIVE])] },
+		[{ subjectId: KERNEL_SUBJECT, declaredScope: KERNEL_SCOPE }],
+	);
+	expect(bounded.ok).toBe(true);
+	expect(bounded.fullCensusOk).toBe(false);
+	expect(bounded.fullCensusGaps).toContain("CQ_ENROLLMENT_MISSING");
+	expect(bounded.gaps.map((g) => g.code)).not.toContain("COHORT_CENSUS_FATAL");
+});
+
+test("G-C2-06 GREEN: a required input with unreadable bytes can never qualify the cohort", () => {
+	// The required proof input is listed in the census but its bytes are unreadable.
+	class UnreadableSnapshot extends MemProofSnapshot {
+		constructor(
+			files: Record<string, string>,
+			private readonly unreadable: ReadonlySet<string>,
+		) {
+			super(files);
+		}
+		override readText(path: string): string | null {
+			if (this.unreadable.has(path)) return null;
+			return super.readText(path);
+		}
+	}
+	const snapshot = new UnreadableSnapshot(enrolledFiles, new Set([HARNESS]));
+	const result = evaluateCohortCoverage(
+		{ snapshot, referencingPaths: [ROUTE], registrations: [kernelRegistration([ACTIVE])] },
+		[{ subjectId: KERNEL_SUBJECT, declaredScope: KERNEL_SCOPE }],
+	);
+	expect(result.ok).toBe(false);
+	expect(result.gaps.map((g) => g.code)).toContain("COHORT_REQUIRED_INPUT_UNREADABLE");
+
+	// legitimate shared SUPPORT across scopes is NOT an ownership conflict.
+	const support = `${CANONICAL_PROOF_ROOT}/harness_vtk03.dfy`;
+	const sharedSupport = new MemProofSnapshot({ ...enrolledFiles, [support]: "harness" });
+	const second = kernelRegistration([ACTIVE]);
+	const authority = deriveRouteAuthority([second]);
+	expect(authority.supported.length).toBe(1);
+	// The refined ambiguity rule: two scopes sharing a gate-harness is not fatal.
+	const full = evaluateProofCoverage({
+		snapshot: sharedSupport,
+		referencingPaths: [ROUTE],
+		registrations: [second],
+	});
+	expect(full.gaps.map((g) => g.code)).not.toContain("CONSUMING_SCOPE_AMBIGUOUS");
+});
+
+test("G-C2-07 GREEN: duplicate, ambiguous and malformed cohort populations are refused", () => {
+	const snapshot = new MemProofSnapshot(enrolledFiles);
+	const registrations = [kernelRegistration([ACTIVE])];
+	const member = { subjectId: KERNEL_SUBJECT, declaredScope: KERNEL_SCOPE };
+
+	// duplicate required subject/scope
+	const duplicate = evaluateCohortCoverage(
+		{ snapshot, referencingPaths: [ROUTE], registrations },
+		[member, member],
+	);
+	expect(duplicate.ok).toBe(false);
+	expect(duplicate.gaps.map((g) => g.code)).toContain("COHORT_MEMBER_DUPLICATE");
+
+	// ambiguous route: two supported routes for the same subject+scope
+	const duplicateRoute = kernelRegistration([ACTIVE]);
+	const ambiguous = evaluateCohortCoverage(
+		{ snapshot, referencingPaths: [ROUTE], registrations: [registrations[0] as Registration, duplicateRoute] },
+		[member],
+	);
+	expect(ambiguous.ok).toBe(false);
+	expect(ambiguous.gaps.map((g) => g.code)).toContain("COHORT_ROUTE_AMBIGUOUS");
+
+	// valid unique bounded cohort still passes
+	const valid = evaluateCohortCoverage(
+		{ snapshot, referencingPaths: [ROUTE], registrations },
+		[member],
+	);
+	expect(valid.ok).toBe(true);
+});
+
+test("G-C2-08 GREEN: guard support is intersected with the real selective executable roster", () => {
+	const snapshot = new GitSnapshot(REPO_ROOT, "HEAD");
+	const full = evaluateProofCoverage({ snapshot, referencingPaths: [] });
+	const derivedSupported = full.routeAuthority.supported.map((r) => r.subjectId).sort();
+	const rosterSubjects = supportedRouteRoster(buildRegistrations())
+		.map((r) => r.subjectId)
+		.sort();
+	// CONSERVATION: the guard's supported set equals the real selective roster.
+	expect(derivedSupported).toEqual(rosterSubjects);
+	// The six legacy gate-target receipt-text registrations are refused, not supported.
+	const refusedTargets = full.routeAuthority.refused
+		.filter((r) => r.subjectId.startsWith("vtk-target."))
+		.map((r) => r.subjectId);
+	expect(refusedTargets.length).toBeGreaterThan(0);
+	for (const s of refusedTargets) expect(rosterSubjects).not.toContain(s);
+	// renewal-budget remains supported and roster-admitted.
+	expect(derivedSupported).toContain("vtk-kernel.renewal-budget");
+}, 120_000);
 
 test("W1-10 real repository census is measured and the guard keeps a truthful conservation invariant", () => {
 	const snapshot = new GitSnapshot(REPO_ROOT, "HEAD");

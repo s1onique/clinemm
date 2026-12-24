@@ -35,6 +35,7 @@
 import { createHash } from "node:crypto";
 import { KERNELS, OVERLAYS } from "../gate/kernels.ts";
 import { buildRegistrations, type Registration } from "./registrations.ts";
+import { supportedRouteRoster } from "./selective-requalify.ts";
 
 /** Canonical proof tree (revision-tracked). */
 export const CANONICAL_PROOF_ROOT = "tools/formal-verification/verification";
@@ -146,6 +147,18 @@ function isAdverseRole(role: string): boolean {
 	return /mutant|adverse|negative/i.test(role);
 }
 
+/**
+ * G-C2-06 — roles that confer OWNERSHIP of a proof input (positive model or
+ * designated adverse control). Shared SUPPORT roles (`gate-harness`, `support`,
+ * `overlay`, `lockfile`, `runner`, `frozen-contract`, `production-source`,
+ * `binding-file`, `proof-spec`, `proof-census`) are legitimately shared across
+ * scopes and are never an alias or contradictory ownership.
+ */
+function isOwnershipRole(role: string): boolean {
+	if (/harness|support/i.test(role)) return false;
+	return /model|mutant|adverse|negative/i.test(role);
+}
+
 interface ConsumptionEdge {
 	readonly subjectId: string;
 	readonly family: string;
@@ -164,6 +177,17 @@ export function deriveRouteAuthority(
 ): RouteAuthority {
 	const supported: SupportedRoute[] = [];
 	const refused: RefusedRoute[] = [];
+	// ACT-CLINEMM-CQ-06-C2-C2-C1 G-C2-08: the derivation is INTERSECTED with the
+	// actual selective executable roster (`supportedRouteRoster`) so the guard
+	// can never support a subject the incumbent executable route authority does
+	// not admit. There is exactly ONE roster implementation; drift between the
+	// guard and the executable roster is refused here and conserved by test.
+	const roster = supportedRouteRoster(registrations);
+	const rosterKeys = new Set(
+		roster.map((r) => `${r.subjectId}::${r.selectorKind}::${r.selectorValue}`),
+	);
+	const inRoster = (subjectId: string, selectorKind: SupportedRoute["selectorKind"], selectorValue: string): boolean =>
+		rosterKeys.has(`${subjectId}::${selectorKind}::${selectorValue}`);
 
 	for (const reg of registrations) {
 		const binding = reg.binding;
@@ -229,6 +253,13 @@ export function deriveRouteAuthority(
 			const proofInputs = binding.requiredInputs
 				.map((i) => ({ path: i.path, role: i.role }))
 				.concat(isDfy(overlay.harness) ? [{ path: overlay.harness, role: "gate-harness" }] : []);
+			if (!inRoster(reg.subjectId, "kernel", kernelId)) {
+				refused.push({
+					subjectId: reg.subjectId,
+					reason: "kernel route is not in the supported selective executable roster (incomplete registered required-input closure)",
+				});
+				continue;
+			}
 			supported.push({
 				subjectId: reg.subjectId,
 				family: reg.family,
@@ -242,30 +273,14 @@ export function deriveRouteAuthority(
 		}
 
 		if (binding.kind === "gate-target-receipt-text") {
-			if (reg.kind !== "GATE_TARGET") {
-				refused.push({ subjectId: reg.subjectId, reason: "target receipt binding on a non-target subject" });
-				continue;
-			}
-			if (binding.targetId !== reg.declaredScope) {
-				refused.push({ subjectId: reg.subjectId, reason: "declared scope disagrees with the bound gate target id" });
-				continue;
-			}
-			if (!isDfy(binding.requiredInputs[0]?.path ?? "")) {
-				refused.push({ subjectId: reg.subjectId, reason: "gate target required-input closure has no proof model" });
-				continue;
-			}
-			if (!(binding.expectedVerified > 0) || binding.passKey.trim() === "") {
-				refused.push({ subjectId: reg.subjectId, reason: "gate target declares no verified population or pass key" });
-				continue;
-			}
-			supported.push({
+			// G-C2-08: a legacy gate-target receipt-text registration is NOT a
+			// supported complete CQ acceptance format solely because it references
+			// a Dafny proof path. It never appears in the selective executable
+			// roster, so it is refused (pending unsupported CQ route, not enrolled).
+			refused.push({
 				subjectId: reg.subjectId,
-				family: reg.family,
-				declaredScope: reg.declaredScope,
-				selectorKind: "gate-target",
-				selectorValue: binding.targetId,
-				requiredPhases: ["GATE_TARGET_CANONICAL"],
-				proofInputs: binding.requiredInputs.map((i) => ({ path: i.path, role: i.role })),
+				reason:
+					"legacy gate-target receipt-text is not a supported selective executable CQ route (target receipt text never records the load-bearing toolchain identity)",
 			});
 			continue;
 		}
@@ -284,6 +299,13 @@ export function deriveRouteAuthority(
 		}
 		if (binding.requiredInputs.length === 0) {
 			refused.push({ subjectId: reg.subjectId, reason: "canonical required-input closure is empty" });
+			continue;
+		}
+		if (!inRoster(reg.subjectId, "canonical-artifact", reg.subjectId)) {
+			refused.push({
+				subjectId: reg.subjectId,
+				reason: "canonical-artifact route is not in the supported selective executable roster",
+			});
 			continue;
 		}
 		supported.push({
@@ -620,7 +642,12 @@ export function evaluateProofCoverage(
 		}
 	}
 	for (const [path, edges] of consumption) {
-		const scopes = new Set(edges.map((e) => e.declaredScope));
+		// G-C2-06: legitimate shared SUPPORT across scopes (e.g. a single
+		// gate-harness consumed by two kernels) is NOT an alias or contradictory
+		// ownership. Only a POSITIVE/ADVERSE model owned by more than one declared
+		// scope is an ownership conflict.
+		const ownership = edges.filter((e) => isOwnershipRole(e.role));
+		const scopes = new Set(ownership.map((e) => e.declaredScope));
 		if (scopes.size > 1) {
 			gaps.push({
 				code: "CONSUMING_SCOPE_AMBIGUOUS",
@@ -701,40 +728,127 @@ export interface CohortCoverageResult {
 }
 
 /**
- * BOUNDED COHORT coverage (CQ-06-C2 W4). Succeeds ONLY when every required
- * member resolves to a SUPPORTED route with the EXACT declared scope, a
- * non-empty required phase roster and a required-input closure whose proof
- * inputs are all observed in the whole-revision census. The full-population
- * census is evaluated too and reported truthfully beside the bounded verdict.
+ * CENSUS conditions that are FATAL at the mandatory cohort boundary
+ * (G-C2-05). They mean the whole-revision census itself is untrustworthy, so a
+ * bounded cohort verdict cannot be issued. Explicitly NOT fatal: the classified
+ * but unresolved out-of-cohort canonical families (`CQ_ENROLLMENT_MISSING`,
+ * `PROOF_ROUTE_MISSING`, `ROUTE_UNSUPPORTED`, `ROUTE_INPUT_ABSENT` for other
+ * routes) — those stay pending for a later enrollment wave and are reported
+ * truthfully via `fullCensusOk=false`.
+ */
+const FATAL_CENSUS_CODES = [
+	"POPULATION_UNOBSERVABLE",
+	"POPULATION_EMPTY",
+	"NO_ACTIVE_PROOF_POPULATION",
+	"PROOF_INPUT_UNCLASSIFIED",
+	"CONSUMING_SCOPE_AMBIGUOUS",
+] as const;
+const FATAL_CENSUS_SET = new Set<string>(FATAL_CENSUS_CODES);
+
+/**
+ * BOUNDED COHORT coverage (CQ-06-C2 W4, corrected by CQ-06-C2-C2-C1).
+ *
+ * Succeeds ONLY when:
+ *  (G-C2-05) no FATAL whole-revision census condition holds (unclassified
+ *            tracked proof, unobservable/empty population, ownership ambiguity);
+ *  (G-C2-06) every required proof input is observed in the census AND its exact
+ *            bytes are readable/bound (a null `inputDigest` can never qualify a
+ *            required input);
+ *  (G-C2-07) the cohort population is exact, non-empty and UNIQUE, each member
+ *            resolves to exactly ONE supported route with a non-empty,
+ *            well-formed required phase roster (no arbitrary first-match);
+ *  plus every required member resolves to a SUPPORTED route with the EXACT
+ *  declared scope. The full-population census is evaluated and reported
+ *  truthfully beside the bounded verdict and its `ok` is part of the record.
  */
 export function evaluateCohortCoverage(
 	input: EvaluateProofCoverageInput,
 	cohort: readonly CohortMember[],
 ): CohortCoverageResult {
 	const full = evaluateProofCoverage(input);
-	const tracked = new Set(full.classifications.map((c) => c.path));
+	const classification = new Map(full.classifications.map((c) => [c.path, c] as const));
 	const gaps: ProofCoverageGap[] = [];
 	const members: CohortCoverageResult["members"] = [];
+
+	// G-C2-05 — a fatal whole-revision census condition refuses the cohort.
+	const fatalCensus = [...new Set(full.gaps.map((g) => g.code))]
+		.filter((c) => FATAL_CENSUS_SET.has(c))
+		.sort();
+	for (const code of fatalCensus) {
+		gaps.push({ code: "COHORT_CENSUS_FATAL", detail: code });
+	}
 
 	if (cohort.length === 0) {
 		gaps.push({ code: "COHORT_POLICY_EMPTY", detail: "an empty mandatory cohort can never pass" });
 	}
+
+	// G-C2-07 — exact, unique subject/scope population (no duplicates).
+	const seenKeys = new Map<string, number>();
 	for (const member of cohort) {
-		const routes = full.routeAuthority.supported.filter((r) => r.subjectId === member.subjectId);
-		const route = routes.find((r) => r.declaredScope === member.declaredScope);
+		const key = `${member.subjectId}::${member.declaredScope}`;
+		seenKeys.set(key, (seenKeys.get(key) ?? 0) + 1);
+	}
+	for (const [key, count] of [...seenKeys.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+		if (count > 1) {
+			gaps.push({ code: "COHORT_MEMBER_DUPLICATE", detail: `${key} x${count}` });
+		}
+	}
+
+	for (const member of cohort) {
+		const bySubject = full.routeAuthority.supported.filter((r) => r.subjectId === member.subjectId);
+		const exact = bySubject.filter((r) => r.declaredScope === member.declaredScope);
+		const route = exact.length === 1 ? exact[0] : undefined;
+
+		// G-C2-07 — no arbitrary first-match: an ambiguous subject/scope pair is
+		// refused rather than resolved by picking one route. A subject that maps
+		// to conflicting declared scopes is a conflicting owning contract.
+		const subjectScopes = new Set(bySubject.map((r) => r.declaredScope));
+		if (subjectScopes.size > 1) {
+			gaps.push({
+				code: "COHORT_SUBJECT_SCOPE_CONFLICT",
+				detail: `${member.subjectId}:${[...subjectScopes].sort().join("|")}`,
+			});
+		}
+		if (exact.length > 1) {
+			gaps.push({
+				code: "COHORT_ROUTE_AMBIGUOUS",
+				detail: `${member.subjectId}:${member.declaredScope} x${exact.length}`,
+			});
+		}
+
 		const requiredInputs = (route?.proofInputs ?? []).filter((i) => isDfy(i.path)).map((i) => i.path);
-		const missingInputs = requiredInputs.filter((p) => !tracked.has(p));
+		const missingInputs = requiredInputs.filter((p) => !classification.has(p));
 		if (route === undefined) {
 			gaps.push({
 				code: "COHORT_MEMBER_UNSUPPORTED",
 				detail: `${member.subjectId}:${member.declaredScope}`,
 			});
-		} else if (route.requiredPhases.length === 0) {
-			gaps.push({ code: "COHORT_PHASE_ROSTER_EMPTY", detail: member.subjectId });
+		} else {
+			// G-C2-07 — the required phase population must be non-empty and
+			// well-formed (no blank or duplicate phase entries).
+			if (route.requiredPhases.length === 0) {
+				gaps.push({ code: "COHORT_PHASE_ROSTER_EMPTY", detail: member.subjectId });
+			}
+			const phaseSet = new Set(route.requiredPhases);
+			const malformed =
+				phaseSet.size !== route.requiredPhases.length ||
+				route.requiredPhases.some((p) => p.trim() === "");
+			if (malformed) {
+				gaps.push({ code: "COHORT_PHASE_ROSTER_MALFORMED", detail: member.subjectId });
+			}
 		}
 		for (const p of missingInputs) {
 			gaps.push({ code: "COHORT_REQUIRED_INPUT_ABSENT", detail: `${member.subjectId}:${p}` });
 		}
+		// G-C2-06 — a required input whose exact bytes are not readable/bound
+		// (`inputDigest === null`) can never qualify the cohort.
+		for (const p of requiredInputs) {
+			const cls = classification.get(p);
+			if (cls !== undefined && cls.inputDigest === null) {
+				gaps.push({ code: "COHORT_REQUIRED_INPUT_UNREADABLE", detail: `${member.subjectId}:${p}` });
+			}
+		}
+
 		members.push({
 			subjectId: member.subjectId,
 			declaredScope: member.declaredScope,
