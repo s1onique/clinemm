@@ -1,0 +1,30 @@
+# Portable provenance observation (W0/W3)
+inspected_head=7864dd4f3abab2a6363e9370b160b3b095ce0516
+delivery_head=b1853a1490b8c6fb44bcb7d0ce4ae828bd868d36
+
+== qualifying_commit=7dde9a08a55813b111a83b2ffe1125ca8ff6bbfc
+type=commit
+tree=df357185c8c98459a1c93c4b283e39f5823c74aa
+is_ancestor_exit=1
+refs_containing=
+
+== qualifying_commit=fc57a85f61df3d42b9bda6775b36f0f6a1ba1427
+type=commit
+tree=d267d628acf69829dd6f21862d95fbbe4bbeb91f
+is_ancestor_exit=1
+refs_containing=
+
+remote_refs_sample:
+refs/remotes/origin/HEAD
+refs/remotes/origin/act/duplicate-start-conservation-repair01
+refs/remotes/origin/act/session-autonomy01-correction02
+refs/remotes/origin/act/settings-authority-parity01
+refs/remotes/origin/experiment/m31-no-skill
+refs/remotes/origin/gh-pages
+refs/remotes/origin/main
+refs/remotes/origin/protected-stash-c2-green
+refs/remotes/origin/protected-stash-ptll01-corr01-wip
+refs/remotes/origin/protected-stash-ptll01-corr01-wip-earlier
+refs/remotes/origin/protected-stash-seatbelt-wip
+refs/remotes/origin/protected-stash-tart-d46223b51
+refs/remotes/origin/recovery/protected-stash-20261117

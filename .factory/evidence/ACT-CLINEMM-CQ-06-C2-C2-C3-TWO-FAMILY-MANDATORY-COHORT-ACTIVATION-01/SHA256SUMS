@@ -1,0 +1,10 @@
+ea3e910a440c64385e69993cf24afe6c1b9bd5ce2ba6a38d89d13d59e03815c5  ./README.md
+d94af9a0fa85ec6c7d70b99378dc9fb6c1af3477214b8b7621c9ccedcfcea72e  ./accepted-index-custody.txt
+10fd294cc349c56311d6bfa695e3e39e88bdf2c9e697d6160976fdb86e0f894a  ./controls/negative-and-positive-controls.txt
+b168d12304e56e87b9cc80a25c1d51eab932f83f0d03444444279f05dfc33f0d  ./gates/ci-qualification-check.json
+17acafb1fb3fd86329ac256f608d8e61f9301ffa619ce4500b65c08937ff0ce8  ./gates/focused-suites.log
+43de941c86cab9a19cb22d58507862846c01ab0870a40246ad22827dcb385ec4  ./gates/freshness-status-strict.json
+359813954a6bdc8f154759389b1b1db8d2eeb69f1b696d9276c839278a791ea3  ./gates/hygiene.log
+738ae3dd4468cf336805e32e59ece1e631a9a51aea4361a9ac483a6c1b9147ab  ./gates/typecheck.log
+cd9a74610f338aa13dfccd4a7e60cff4dfe1f46bb7dc80d61bb2dbe05e95034e  ./member-receipt-identities.csv
+c27abaa579e143a8ef29edacd123a111bb6d4aac568e9fa1ae85d707275571c5  ./provenance/qualifying-commit-reachability.txt

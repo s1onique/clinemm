@@ -1,0 +1,30 @@
+##### ci-qualification
+ 23 pass
+ 0 fail
+ 276 expect() calls
+Ran 23 tests across 1 file. [17.30s]
+##### ci-unattended-qualification
+ 7 pass
+ 0 fail
+ 87 expect() calls
+Ran 7 tests across 1 file. [41.52s]
+##### proof-coverage
+ 19 pass
+ 0 fail
+ 274 expect() calls
+Ran 19 tests across 1 file. [651.00ms]
+##### freshness-status
+ 45 pass
+ 0 fail
+ 320 expect() calls
+Ran 45 tests across 1 file. [14.51s]
+##### selective-requalify
+ 20 pass
+ 0 fail
+ 213 expect() calls
+Ran 20 tests across 1 file. [11.36s]
+##### selective-requalify.espc
+ 9 pass
+ 0 fail
+ 51 expect() calls
+Ran 9 tests across 1 file. [11.63s]
