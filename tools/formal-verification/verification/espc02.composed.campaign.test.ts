@@ -502,7 +502,7 @@ describe("expanded source-input closure (W1)", () => {
 
 	it("distinguishes the campaign definition act from the new execution owner act", () => {
 		expect(ESPC02_EXECUTION_OWNER_ACT_ID).toBe(
-			"ACT-CLINEMM-CQ-06-C2-C2-C2-C2-ESPC-CQ-ADAPTER-AND-ACCEPTED-CURRENT-01",
+			"ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1-ESPC-SELECTIVE-ROUTE-AND-ACCEPTED-CURRENT-CLOSURE-01",
 		);
 		expect(ESPC02_EXECUTION_OWNER_ACT_ID).not.toBe(
 			"ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01",

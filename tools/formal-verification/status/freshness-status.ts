@@ -2252,7 +2252,7 @@ function canonicalExecutionObservationView(snapshot: Snapshot, selection: Receip
  * ESPC-02 typed evidence view: reads the committed artifact bytes from the
  * PUBLICATION/evaluated snapshot (never the local mutable filesystem).
  */
-function espcEvidenceView(snapshot: Snapshot): EspcComposedEvidenceView {
+export function espcEvidenceView(snapshot: Snapshot): EspcComposedEvidenceView {
 	return {
 		readText: (relPath: string) => snapshot.readText(relPath),
 		sha256: (relPath: string) => {
@@ -2267,7 +2267,7 @@ function espcEvidenceView(snapshot: Snapshot): EspcComposedEvidenceView {
  * Git objects. Never falls back to the evaluated HEAD: an unresolvable commit
  * or missing blob yields null so the typed parser refuses the receipt.
  */
-function espcProvenance(snapshot: Snapshot): EspcComposedProvenance {
+export function espcProvenance(snapshot: Snapshot): EspcComposedProvenance {
 	return {
 		resolveTree: (commit: string) => {
 			const p = snapshot.subjectProvenance ? snapshot.subjectProvenance(commit) : null;
@@ -2285,6 +2285,39 @@ function espcProvenance(snapshot: Snapshot): EspcComposedProvenance {
 			return sub.readText(path);
 		},
 	};
+}
+
+/**
+ * ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1 — ESPC-02 invocation-root CUSTODY.
+ *
+ * The typed W2 parser confines the recorded invocation root broadly to a
+ * `.factory/evidence` descendant. That is not enough: a receipt committed under
+ * ONE ACT-owned evidence root must not be able to bind artifacts published under
+ * a DIFFERENT ACT's evidence root (or directly at `.factory/evidence`). This
+ * helper derives the ACT-owned evidence root from the committed receipt path
+ * (`.factory/evidence/<ACT-ID>`) and requires the recorded invocation root to be
+ * strictly INSIDE that same ACT-owned root.
+ */
+export function espcInvocationRootReason(
+	receiptPath: string,
+	invocationRoot: string | null,
+): TypedReason | null {
+	const parts = receiptPath.split("/");
+	if (parts.length < 4 || parts[0] !== ".factory" || parts[1] !== "evidence") {
+		return { code: "ESPC_RECEIPT_NOT_IN_ACT_EVIDENCE_ROOT", detail: receiptPath };
+	}
+	const actRoot = `${parts[0]}/${parts[1]}/${parts[2]}`;
+	if (invocationRoot === null) return { code: "ESPC_INVOCATION_ROOT_UNCONFINED" };
+	if (invocationRoot === actRoot) {
+		return { code: "ESPC_INVOCATION_ROOT_NOT_UNDER_ACT_ROOT", detail: invocationRoot };
+	}
+	if (!invocationRoot.startsWith(`${actRoot}/`) || invocationRoot.split("/").includes("..")) {
+		return {
+			code: "ESPC_INVOCATION_ROOT_OUTSIDE_ACT_EVIDENCE_ROOT",
+			detail: `${invocationRoot} !< ${actRoot}`,
+		};
+	}
+	return null;
 }
 
 function parseBindingReceipt(

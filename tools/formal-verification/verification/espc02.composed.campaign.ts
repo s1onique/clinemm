@@ -47,7 +47,7 @@ export const ESPC02_COMPOSED_ACT_ID =
  * conserved verbatim; a new execution never forges it.
  */
 export const ESPC02_EXECUTION_OWNER_ACT_ID =
-	"ACT-CLINEMM-CQ-06-C2-C2-C2-C2-ESPC-CQ-ADAPTER-AND-ACCEPTED-CURRENT-01" as const;
+	"ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1-ESPC-SELECTIVE-ROUTE-AND-ACCEPTED-CURRENT-CLOSURE-01" as const;
 export const ESPC02_COMPOSED_RECEIPT_FILENAME = "campaign-receipt.json" as const;
 
 /**

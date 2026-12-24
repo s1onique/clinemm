@@ -26,6 +26,9 @@ import {
 	GitSnapshot,
 	SUPPRESSED_OBSERVER,
 	evaluateStatus,
+	espcEvidenceView,
+	espcInvocationRootReason,
+	espcProvenance,
 	parseCanonicalArtifactReceipt,
 	parseGateKernelReceipt,
 	sha256Hex,
@@ -37,6 +40,20 @@ import {
 	type SubjectObservation,
 	type TypedReason,
 } from "./freshness-status.ts";
+import {
+	ESPC02_COMPOSED_BINDING_KIND,
+	parseEspcComposedReceipt,
+	type EspcComposedParseResult,
+} from "./espc02.composed.receipt.ts";
+import {
+	ESPC02_COMPOSED_PHASE_ROSTER,
+	ESPC02_COMPOSED_RECEIPT_FILENAME,
+	ESPC02_COMPOSED_RECEIPT_SCHEMA,
+	ESPC02_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	ESPC02_COMPOSED_SCOPE,
+	ESPC02_COMPOSED_SUBJECT_ID,
+	ESPC02_FINAL_PHASE_ID,
+} from "../verification/espc02.composed.campaign.ts";
 import { KERNELS } from "../gate/kernels.ts";
 import { buildCanonicalObservation } from "./canonical-artifact-binding.ts";
 import {
@@ -48,6 +65,11 @@ import {
 import {
 	ACCEPTED_RECEIPT_INDEX_PATH,
 	ACCEPTED_RECEIPT_INDEX_SCHEMA,
+	ESPC02_CANONICAL_SCOPE,
+	ESPC02_COMPOSED_ENTRYPOINT,
+	ESPC02_COMPOSED_REQUIRED_INPUTS,
+	ESPC02_REQUIRED_PHASE_SCOPES,
+	ESPC02_SUBJECT_ID,
 	GATE_FLAKE_LOCK_PATH,
 	GATE_PINNED_DAFNY_VERSION,
 	GATE_PINNED_NODE_MAJOR,
@@ -57,6 +79,7 @@ import {
 	VTK10_CANONICAL_REPOSITORY_ENTRYPOINT,
 	buildRegistrations,
 	type CanonicalCompiledArtifactBinding,
+	type EspcComposedProofReceiptBinding,
 	type GateKernelBinding,
 	type Registration,
 } from "./registrations.ts";
@@ -97,11 +120,21 @@ export const SELECTIVE_CQ06_C2_C1_EVIDENCE_ROOT =
  * historical roots are never written; the canonical route writes only under the
  * CQ-05-C1 root, and the C6 campaign only under the C6 root.
  */
+/**
+ * ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1 — the ESPC selective-route ACT-owned
+ * evidence root. Admitted as a FIFTH exact confined destination so this ACT's
+ * genuine selective composed campaign + accepted-index publication writes into
+ * its OWN newly created ACT root. Sealed historical roots are never written.
+ */
+export const SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1-ESPC-SELECTIVE-ROUTE-AND-ACCEPTED-CURRENT-CLOSURE-01";
+
 export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_ACT_EVIDENCE_ROOT,
 	VTK10_CANONICAL_EVIDENCE_ROOT,
 	SELECTIVE_CQ05_C6_EVIDENCE_ROOT,
 	SELECTIVE_CQ06_C2_C1_EVIDENCE_ROOT,
+	SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT,
 ] as const;
 
 /**
@@ -136,10 +169,48 @@ export type SelectionAction = "REUSE" | "RUN_CANDIDATE" | "DIAGNOSE" | "REPORT";
 /** A fixed, repository-owned, allowlisted selector-to-entrypoint mapping. */
 export interface SupportedRoute {
 	readonly subjectId: string;
-	readonly selectorKind: "kernel" | "canonical-artifact";
+	readonly selectorKind: "kernel" | "canonical-artifact" | "composed-proof";
 	readonly selectorValue: string;
 	readonly entrypoint: string;
 	readonly argv: readonly string[];
+}
+
+/**
+ * ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1 — ESPC composed-proof argv.
+ *
+ * The argv is repository-owned and FIXED in shape: the only dynamic tokens are
+ * the RESOLVED 40-hex qualifying subject commit and the fresh ACT-owned
+ * invocation subdirectory, both computed by this module. Nothing from a receipt,
+ * manifest, status, CLI string or filename is ever interpolated into argv.
+ */
+export const ESPC02_COMPOSED_ARGV_HEAD_TOKEN = "<resolved-qualifying-head>";
+export const ESPC02_COMPOSED_ARGV_OUTDIR_TOKEN = "<act-invocation-dir>";
+
+/** Resolve the fixed composed-proof argv for a real qualifying subject. */
+export function resolveComposedProofArgv(
+	commit: string | null,
+	outDirRel: string | null,
+): readonly string[] | null {
+	if (commit === null || !/^[0-9a-f]{40}$/.test(commit)) return null;
+	const outDir = outDirRel === null ? null : normalizeRelativePath(outDirRel);
+	if (outDir === null) return null;
+	return ["--ref", commit, "--out-dir", outDir];
+}
+
+/**
+ * The fresh ACT-owned invocation subdirectory of a composed-proof run: strictly
+ * inside the confined ACT evidence root and derived from the resolved subject
+ * commit, so a new committed subject yields a new directory and an existing one
+ * is never reused.
+ */
+export function composedProofInvocationOutDir(
+	evidenceRoot: string,
+	commit: string | null,
+): string | null {
+	const root = normalizeRelativePath(evidenceRoot);
+	if (root === null) return null;
+	if (commit === null || !/^[0-9a-f]{40}$/.test(commit)) return null;
+	return `${root}/invocation-${commit.slice(0, 12)}`;
 }
 
 /**
@@ -187,7 +258,65 @@ export function supportedRouteRoster(
 			argv: ["--emit-descriptor"],
 		});
 	}
+	// ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1 — ONE allowlisted COMPOSED-PROOF route:
+	// the single ESPC-02 subject whose registration carries the typed incumbent
+	// binding, the EXACT subject/scope/schema, the complete nine-phase roster and
+	// the complete imported whole-file source-input closure. The entrypoint and
+	// the argv SHAPE are repository-owned; only the resolved qualifying commit and
+	// the fresh ACT-owned invocation subdir are dynamic.
+	for (const reg of registrations) {
+		const binding = reg.binding;
+		if (binding === null || binding.kind !== ESPC02_COMPOSED_BINDING_KIND) continue;
+		if (!hasCompleteEspcComposedClosure(reg, binding)) continue;
+		out.push({
+			subjectId: reg.subjectId,
+			selectorKind: "composed-proof",
+			selectorValue: reg.subjectId,
+			entrypoint: ESPC02_COMPOSED_ENTRYPOINT,
+			argv: [
+				"--ref",
+				ESPC02_COMPOSED_ARGV_HEAD_TOKEN,
+				"--out-dir",
+				ESPC02_COMPOSED_ARGV_OUTDIR_TOKEN,
+			],
+		});
+	}
 	return out;
+}
+
+function sameStringSet(a: readonly string[], b: readonly string[]): boolean {
+	if (a.length !== b.length) return false;
+	const set = new Set(a);
+	return b.every((v) => set.has(v)) && set.size === b.length;
+}
+
+/**
+ * The composed-proof closure must match the incumbently registered ESPC binding
+ * EXACTLY: exact subject, exact declared/qualification scope, exact schema and
+ * schema version, exact nine-phase roster + derived final, exact phase-scope set
+ * and the complete imported source-input closure. No partial closure, no second
+ * roster.
+ */
+function hasCompleteEspcComposedClosure(
+	reg: Registration,
+	binding: EspcComposedProofReceiptBinding,
+): boolean {
+	if (reg.kind !== "ACT_LOCAL_QUALIFICATION") return false;
+	if (reg.subjectId !== ESPC02_SUBJECT_ID) return false;
+	if (binding.subjectId !== ESPC02_SUBJECT_ID) return false;
+	if (reg.declaredScope !== ESPC02_CANONICAL_SCOPE) return false;
+	if (binding.qualificationScope !== ESPC02_CANONICAL_SCOPE) return false;
+	if (binding.schema !== ESPC02_COMPOSED_RECEIPT_SCHEMA) return false;
+	if (binding.schemaVersion !== ESPC02_COMPOSED_RECEIPT_SCHEMA_VERSION) return false;
+	if (!sameStringSet(binding.requiredPhases, ESPC02_COMPOSED_PHASE_ROSTER)) return false;
+	if (binding.finalPhaseId !== ESPC02_FINAL_PHASE_ID) return false;
+	if (!sameStringSet(binding.requiredScopes, ESPC02_REQUIRED_PHASE_SCOPES)) return false;
+	if (binding.requiredInputs.length !== ESPC02_COMPOSED_REQUIRED_INPUTS.length) return false;
+	const expected = new Map(ESPC02_COMPOSED_REQUIRED_INPUTS.map((i) => [i.path, i.role] as const));
+	for (const input of binding.requiredInputs) {
+		if (expected.get(input.path) !== input.role) return false;
+	}
+	return expected.size === binding.requiredInputs.length;
 }
 
 /** The closure must declare the lockfile, both runners and the proof subjects. */
@@ -228,6 +357,12 @@ export function unsupportedClassReason(reg: Registration): TypedReason | null {
 		const b = reg.binding;
 		if (b !== null && b.kind === "canonical-compiled-artifact") {
 			if (b.requiredInputs.length === 0 || b.qualificationScope !== reg.declaredScope) {
+				return { code: "UNSUPPORTED_REQUIRED_INPUT_CLOSURE_INCOMPLETE", detail: reg.subjectId };
+			}
+			return null;
+		}
+		if (b !== null && b.kind === ESPC02_COMPOSED_BINDING_KIND) {
+			if (!hasCompleteEspcComposedClosure(reg, b)) {
 				return { code: "UNSUPPORTED_REQUIRED_INPUT_CLOSURE_INCOMPLETE", detail: reg.subjectId };
 			}
 			return null;
@@ -365,6 +500,57 @@ function admitsUnavailableHistoricalSubject(
 	return true;
 }
 
+/**
+ * ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1 — SCOPE-LOCAL first-candidate admission for
+ * the ESPC composed-proof subject.
+ *
+ * The ESPC baseline is deliberately UNKNOWN: the historical predecessor receipt is
+ * refused by the typed W2 validator (absent execution-owner identity + a 29-entry
+ * historical roster) and the accepted index has ZERO ESPC entries. For THIS EXACT
+ * typed subject AND declared scope ONLY, that absent baseline is understood: the
+ * registered composed-proof route is about to acquire a FRESH accepted receipt for
+ * the ACTUAL committed subject.
+ *
+ * It is admitted ONLY while no accepted index entry exists for the subject: the
+ * baseline selection must be the not-indexed refusal and nothing else. A
+ * conflicting, malformed, ambiguous or already-accepted index entry NEVER reaches
+ * this admission (its refusal reasons are not in the allowed set), and no other
+ * subject, scope, registration class or binding kind ever receives it.
+ */
+const ESPC_COMPOSED_FRESH_CANDIDATE_ADMISSION = {
+	subjectId: ESPC02_SUBJECT_ID,
+	scope: ESPC02_CANONICAL_SCOPE,
+} as const;
+
+const ESPC_COMPOSED_FRESH_CANDIDATE_CODES = new Set([
+	"ESPC_BINDING_ACCEPTANCE_NOT_INDEXED",
+	"ESPC_EXECUTION_OWNER_ACT_MISSING",
+	"ESPC_SOURCE_ROSTER_ENTRY_MISSING",
+	"KNOWN_INPUT_MISMATCH_BASELINE_UNAVAILABLE",
+	"INPUT_CHANGED",
+	"LEGACY_UNRECORDED_REQUIRED_INPUTS",
+]);
+
+function admitsFirstEspcComposedCandidate(
+	observation: SubjectObservation,
+	reg: Registration | null,
+): boolean {
+	if (observation.subjectId !== ESPC_COMPOSED_FRESH_CANDIDATE_ADMISSION.subjectId) return false;
+	if (observation.applicability.scope !== ESPC_COMPOSED_FRESH_CANDIDATE_ADMISSION.scope) return false;
+	if (reg === null) return false;
+	if (reg.subjectId !== ESPC_COMPOSED_FRESH_CANDIDATE_ADMISSION.subjectId) return false;
+	if (reg.declaredScope !== ESPC_COMPOSED_FRESH_CANDIDATE_ADMISSION.scope) return false;
+	const binding = reg.binding;
+	if (binding === null || binding.kind !== ESPC02_COMPOSED_BINDING_KIND) return false;
+	if (!hasCompleteEspcComposedClosure(reg, binding)) return false;
+	// NO accepted index entry: the selection must be the bare "not indexed" refusal.
+	const selection = observation.baseline.selection;
+	if (selection.source !== "REFUSED") return false;
+	return (
+		selection.reasons.length === 1 && selection.reasons[0]?.code === "ESPC_BINDING_ACCEPTANCE_NOT_INDEXED"
+	);
+}
+
 function diagnosisUnderstood(observation: SubjectObservation, reg: Registration | null): boolean {
 	const reasons = observation.applicability.reasons;
 	if (reasons.length === 0) return false;
@@ -374,6 +560,9 @@ function diagnosisUnderstood(observation: SubjectObservation, reg: Registration 
 	}
 	if (admitsUnavailableHistoricalSubject(observation, reg)) {
 		for (const c of RENEWAL_BUDGET_FRESH_CANDIDATE_CODES) allowed.add(c);
+	}
+	if (admitsFirstEspcComposedCandidate(observation, reg)) {
+		for (const c of ESPC_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
 	}
 	return reasons.every((r) => allowed.has(r.code));
 }
@@ -768,7 +957,10 @@ interface CandidateInput {
 	readonly receiptPath: string;
 	/** F2 — evidence identity derived from the actual receipt/subject pairing. */
 	readonly evidenceToken: string;
-	readonly binding: GateKernelBinding | CanonicalCompiledArtifactBinding;
+	readonly binding:
+		| GateKernelBinding
+		| CanonicalCompiledArtifactBinding
+		| EspcComposedProofReceiptBinding;
 	readonly registration: Registration;
 	readonly snapshot: Snapshot;
 	readonly registrations: readonly Registration[];
@@ -800,7 +992,10 @@ interface CandidateResult {
 function validateCandidate(input: CandidateInput): CandidateResult {
 	const reasons: TypedReason[] = [];
 	const sha = sha256Hex(input.receiptText);
-	const binding: GateKernelBinding | CanonicalCompiledArtifactBinding = {
+	const binding:
+		| GateKernelBinding
+		| CanonicalCompiledArtifactBinding
+		| EspcComposedProofReceiptBinding = {
 		...input.binding,
 		receiptPath: input.receiptPath,
 	};
@@ -826,9 +1021,35 @@ function validateCandidate(input: CandidateInput): CandidateResult {
 					input.subjectId,
 					canonicalObservation,
 				)
-			: parseGateKernelReceipt(input.receiptText, binding as GateKernelBinding);
+			: input.binding.kind === ESPC02_COMPOSED_BINDING_KIND
+				? parseEspcComposedReceipt(input.receiptText, {
+						evidence: espcEvidenceView(evidenceObservedSnapshot),
+						provenance: espcProvenance(input.snapshot),
+						expectedExecutionOwnerAct: (binding as EspcComposedProofReceiptBinding)
+							.executionOwnerAct,
+						expectedExecutionSubject:
+							input.snapshot.commit === null || input.snapshot.tree === null
+								? null
+								: {
+										commit: input.snapshot.commit,
+										tree: input.snapshot.tree,
+									},
+					})
+				: parseGateKernelReceipt(input.receiptText, binding as GateKernelBinding);
 	if (!parsed.acceptanceValid) {
 		return { validated: false, reasons: parsed.acceptanceReasons, successor: null, indexText: null };
+	}
+	// ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1 — composed-proof invitation-root CUSTODY.
+	// The committed receipt is only accepted when its recorded invocation root is
+	// strictly INSIDE the ACT-owned evidence root that owns the receipt path.
+	if (input.binding.kind === ESPC02_COMPOSED_BINDING_KIND) {
+		const rootReason = espcInvocationRootReason(
+			input.receiptPath,
+			(parsed as EspcComposedParseResult).invocationRoot,
+		);
+		if (rootReason !== null) {
+			return { validated: false, reasons: [rootReason], successor: null, indexText: null };
+		}
 	}
 	const requiredPaths = input.binding.requiredInputs.map((r) => r.path);
 	const fingerprint = inputClosureFingerprint(parsed.recordedInputs, requiredPaths);
@@ -1068,10 +1289,19 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 	for (const entry of toRun) {
 		const route = entry.route;
 		const reg = regBySubject.get(entry.subjectId) ?? null;
-		const invocation: QualificationInvocation | null =
+		const resolvedArgv =
 			route === null
 				? null
-				: { subjectId: entry.subjectId, entrypoint: route.entrypoint, argv: route.argv };
+				: route.selectorKind === "composed-proof"
+					? resolveComposedProofArgv(
+							deps.snapshot.commit,
+							composedProofInvocationOutDir(deps.evidenceRoot, deps.snapshot.commit),
+						)
+					: route.argv;
+		const invocation: QualificationInvocation | null =
+			route === null || resolvedArgv === null
+				? null
+				: { subjectId: entry.subjectId, entrypoint: route.entrypoint, argv: resolvedArgv };
 
 		const drift = (deps.driftProbe ?? (() => OK_DRIFT))();
 		if (!drift.ok || invocation === null || reg === null || reg.binding === null) {
@@ -1125,7 +1355,8 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 
 		if (
 			reg.binding.kind !== "gate-canonical-receipt-json" &&
-			reg.binding.kind !== "canonical-compiled-artifact"
+			reg.binding.kind !== "canonical-compiled-artifact" &&
+			reg.binding.kind !== ESPC02_COMPOSED_BINDING_KIND
 		) {
 			outcomes.push(
 				refusedOutcome({
@@ -1168,11 +1399,21 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 						...(reg.binding as GateKernelBinding),
 						receiptPath: probeReceiptPath,
 					}).recordedInputs
-				: parseCanonicalArtifactReceipt(
-						run.receiptText,
-						{ ...(reg.binding as CanonicalCompiledArtifactBinding), receiptPath: probeReceiptPath },
-						entry.subjectId,
-					).recordedInputs;
+				: reg.binding.kind === ESPC02_COMPOSED_BINDING_KIND
+					? parseEspcComposedReceipt(run.receiptText, {
+							// The post-run conservation probe only needs the candidate's
+							// RECORDED inputs; the artifact/provenance verdict is the status
+							// authority's, evaluated below from committed bytes.
+							evidence: espcEvidenceView(deps.snapshot),
+							provenance: espcProvenance(deps.snapshot),
+							expectedExecutionOwnerAct: (reg.binding as EspcComposedProofReceiptBinding)
+								.executionOwnerAct,
+						}).recordedInputs
+					: parseCanonicalArtifactReceipt(
+							run.receiptText,
+							{ ...(reg.binding as CanonicalCompiledArtifactBinding), receiptPath: probeReceiptPath },
+							entry.subjectId,
+						).recordedInputs;
 		const requiredPaths = reg.binding.requiredInputs.map((r) => r.path);
 		const postRun = (deps.postRunContextProbe ?? (() => OK_DRIFT))(
 			probeRecordedInputs,
@@ -1238,6 +1479,24 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 					if (typeof raw?.path !== "string") continue;
 					const text = deps.readFileIfExists ? deps.readFileIfExists(raw.path) : null;
 					if (text !== null) evidenceTexts[raw.path] = text;
+				}
+			} catch {
+				// unparseable candidate receipt is refused by the status authority below
+			}
+		}
+		if (reg.binding.kind === ESPC02_COMPOSED_BINDING_KIND) {
+			try {
+				const parsedReceipt = JSON.parse(run.receiptText) as {
+					phases?: { artifacts?: { path?: unknown }[] }[];
+				};
+				for (const phase of parsedReceipt.phases ?? []) {
+					for (const artifact of phase?.artifacts ?? []) {
+						if (typeof artifact?.path !== "string") continue;
+						const path = normalizeRelativePath(artifact.path);
+						if (path === null) continue;
+						const text = deps.readFileIfExists ? deps.readFileIfExists(path) : null;
+						if (text !== null) evidenceTexts[path] = text;
+					}
 				}
 			} catch {
 				// unparseable candidate receipt is refused by the status authority below
@@ -1689,6 +1948,27 @@ export interface SpawnRunnerOptions {
 
 /** Reject anything that is not an allowlisted kernel/canonical invocation. */
 function assertAllowlistedInvocation(invocation: QualificationInvocation): void {
+	if (invocation.entrypoint === ESPC02_COMPOSED_ENTRYPOINT) {
+		// Fixed shape: --ref <40-hex> --out-dir <normalized ACT-owned subdir>.
+		if (
+			invocation.argv.length !== 4 ||
+			invocation.argv[0] !== "--ref" ||
+			invocation.argv[2] !== "--out-dir"
+		) {
+			throw new Error(`unlisted argv: ${JSON.stringify(invocation.argv)}`);
+		}
+		const ref = invocation.argv[1] as string;
+		if (!/^[0-9a-f]{40}$/.test(ref)) throw new Error(`unlisted composed-proof ref: ${ref}`);
+		const outDir = invocation.argv[3] as string;
+		const normalized = normalizeRelativePath(outDir);
+		if (normalized === null || normalized !== outDir) {
+			throw new Error(`unlisted composed-proof out-dir: ${outDir}`);
+		}
+		if (receiptDestinationReason(`${normalized}/receipt.json`, normalized.split("/").slice(0, 3).join("/")) === null) {
+			throw new Error(`composed-proof out-dir must be a descendant of the ACT evidence root: ${outDir}`);
+		}
+		return;
+	}
 	if (invocation.entrypoint === VTK10_CANONICAL_REPOSITORY_ENTRYPOINT) {
 		if (invocation.argv.length !== 1 || invocation.argv[0] !== "--emit-descriptor") {
 			throw new Error(`unlisted argv: ${JSON.stringify(invocation.argv)}`);
@@ -1716,8 +1996,11 @@ export function spawnQualificationRunner(options: SpawnRunnerOptions): Qualifica
 	const timeoutMs = options.timeoutMs ?? 1_800_000;
 	return (invocation: QualificationInvocation): QualificationRunResult => {
 		assertAllowlistedInvocation(invocation);
+		const composed = invocation.entrypoint === ESPC02_COMPOSED_ENTRYPOINT;
 		const receiptPath = join(tmpdir(), `cq03-qualify-${process.pid}-${Date.now()}.receipt.json`);
-		const childEnv = { ...process.env, ...(options.env ?? {}), RECEIPT_OUT: receiptPath };
+		const childEnv = composed
+			? { ...process.env, ...(options.env ?? {}) }
+			: { ...process.env, ...(options.env ?? {}), RECEIPT_OUT: receiptPath };
 		const canonical = invocation.entrypoint === VTK10_CANONICAL_REPOSITORY_ENTRYPOINT;
 		const r = canonical
 			? spawnSync("bun", [invocation.entrypoint, ...invocation.argv], {
@@ -1727,28 +2010,53 @@ export function spawnQualificationRunner(options: SpawnRunnerOptions): Qualifica
 					timeout: timeoutMs,
 					maxBuffer: 128 * 1024 * 1024,
 				})
-			: spawnSync(
-					"nix",
-					[
-						"develop",
-						"--offline",
-						"path:./tools/formal-verification",
-						"--command",
-						"bash",
-						invocation.entrypoint,
-						...invocation.argv,
-					],
-					{
-						cwd: options.repoRoot,
-						env: childEnv,
-						encoding: "utf8",
-						timeout: timeoutMs,
-						maxBuffer: 128 * 1024 * 1024,
-					},
-				);
+			: composed
+				? spawnSync(
+						"nix",
+						[
+							"develop",
+							"--offline",
+							"path:./tools/formal-verification",
+							"--command",
+							"bun",
+							invocation.entrypoint,
+							...invocation.argv,
+						],
+						{
+							cwd: options.repoRoot,
+							env: childEnv,
+							encoding: "utf8",
+							timeout: timeoutMs,
+							maxBuffer: 128 * 1024 * 1024,
+						},
+					)
+				: spawnSync(
+						"nix",
+						[
+							"develop",
+							"--offline",
+							"path:./tools/formal-verification",
+							"--command",
+							"bash",
+							invocation.entrypoint,
+							...invocation.argv,
+						],
+						{
+							cwd: options.repoRoot,
+							env: childEnv,
+							encoding: "utf8",
+							timeout: timeoutMs,
+							maxBuffer: 128 * 1024 * 1024,
+						},
+					);
+		// The composed-proof campaign writes its OWN receipt inside its recorded
+		// invocation root; the kernel/canonical routes keep the isolated temp file.
+		const receiptReadPath = composed
+			? resolve(options.repoRoot, invocation.argv[3] as string, ESPC02_COMPOSED_RECEIPT_FILENAME)
+			: receiptPath;
 		let receiptText: string | null = null;
 		try {
-			if (existsSync(receiptPath)) receiptText = readFileSync(receiptPath, "utf8");
+			if (existsSync(receiptReadPath)) receiptText = readFileSync(receiptReadPath, "utf8");
 		} catch {
 			receiptText = null;
 		}
@@ -1951,8 +2259,17 @@ export function runCli(argv: readonly string[], io: CliIo = {}): number {
 	// Repo-relative destination INSIDE the confined ACT-owned evidence root; a
 	// non-colliding filename derived from the actual evidence identity.
 	const receiptDirRel = relative(resolve(repoRoot), resolve(receiptDir)).split(sep).join("/");
+	const composedOutDir =
+		selectedRoute?.selectorKind === "composed-proof"
+			? composedProofInvocationOutDir(evidenceRoot, snapshot.commit)
+			: null;
 	const receiptPathFor = (subjectId: string, evidenceToken: string): string =>
-		`${receiptDirRel}/${subjectId}.${evidenceToken}.qualify-receipt.json`;
+		composedOutDir !== null
+			? // ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1 — the composed-proof campaign writes
+				// its OWN receipt inside its recorded ACT-owned invocation root; that exact
+				// committed file IS the accepted receipt (no duplicate receipt bytes).
+				`${composedOutDir}/${ESPC02_COMPOSED_RECEIPT_FILENAME}`
+			: `${receiptDirRel}/${subjectId}.${evidenceToken}.qualify-receipt.json`;
 	const driftProbe =
 		io.driftProbe ?? (() => gitDriftProbe(repoRoot, snapshot.commit as string, snapshot.tree ?? ""));
 	const postRunContextProbe =

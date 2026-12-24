@@ -34,7 +34,15 @@
  */
 import { createHash } from "node:crypto";
 import { KERNELS, OVERLAYS } from "../gate/kernels.ts";
-import { buildRegistrations, type Registration } from "./registrations.ts";
+import {
+	ESPC02_CANONICAL_SCOPE,
+	ESPC02_COMPOSED_REQUIRED_INPUTS,
+	ESPC02_REQUIRED_PHASE_SCOPES,
+	buildRegistrations,
+	type EspcComposedProofReceiptBinding,
+	type Registration,
+} from "./registrations.ts";
+import { ESPC02_COMPOSED_BINDING_KIND } from "./espc02.composed.receipt.ts";
 import { supportedRouteRoster } from "./selective-requalify.ts";
 
 /** Canonical proof tree (revision-tracked). */
@@ -82,7 +90,7 @@ export interface SupportedRoute {
 	readonly subjectId: string;
 	readonly family: string;
 	readonly declaredScope: string;
-	readonly selectorKind: "kernel" | "gate-target" | "canonical-artifact";
+	readonly selectorKind: "kernel" | "gate-target" | "canonical-artifact" | "composed-proof";
 	readonly selectorValue: string;
 	/** Required phase roster (non-empty by construction). */
 	readonly requiredPhases: readonly string[];
@@ -281,6 +289,63 @@ export function deriveRouteAuthority(
 				subjectId: reg.subjectId,
 				reason:
 					"legacy gate-target receipt-text is not a supported selective executable CQ route (target receipt text never records the load-bearing toolchain identity)",
+			});
+			continue;
+		}
+
+		// ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1 — composed-proof projection. The
+		// incumbent ESPC registration contributes its exact declared scope, the
+		// nine fixed stages + derived final and the complete whole-file input
+		// closure; it is supported ONLY when the executable roster admits it and
+		// the closure equals the imported campaign roster EXACTLY.
+		if (binding.kind === ESPC02_COMPOSED_BINDING_KIND) {
+			const espc = binding as EspcComposedProofReceiptBinding;
+			if (espc.qualificationScope !== reg.declaredScope) {
+				refused.push({
+					subjectId: reg.subjectId,
+					reason: "composed-proof qualification scope disagrees with the declared scope",
+				});
+				continue;
+			}
+			if (reg.declaredScope !== ESPC02_CANONICAL_SCOPE) {
+				refused.push({
+					subjectId: reg.subjectId,
+					reason: "composed-proof declared scope is not the incumbent ESPC declared scope",
+				});
+				continue;
+			}
+			if (
+				espc.requiredScopes.length !== ESPC02_REQUIRED_PHASE_SCOPES.length ||
+				!ESPC02_REQUIRED_PHASE_SCOPES.every((s) => espc.requiredScopes.includes(s))
+			) {
+				refused.push({
+					subjectId: reg.subjectId,
+					reason: "composed-proof required phase roster is not the exact nine-stage + derived-final set",
+				});
+				continue;
+			}
+			if (espc.requiredInputs.length !== ESPC02_COMPOSED_REQUIRED_INPUTS.length) {
+				refused.push({
+					subjectId: reg.subjectId,
+					reason: "composed-proof required-input closure is not the complete imported campaign roster",
+				});
+				continue;
+			}
+			if (!inRoster(reg.subjectId, "composed-proof", reg.subjectId)) {
+				refused.push({
+					subjectId: reg.subjectId,
+					reason: "composed-proof route is not in the supported selective executable roster",
+				});
+				continue;
+			}
+			supported.push({
+				subjectId: reg.subjectId,
+				family: reg.family,
+				declaredScope: reg.declaredScope,
+				selectorKind: "composed-proof",
+				selectorValue: reg.subjectId,
+				requiredPhases: [...espc.requiredScopes],
+				proofInputs: espc.requiredInputs.map((i) => ({ path: i.path, role: i.role })),
 			});
 			continue;
 		}
