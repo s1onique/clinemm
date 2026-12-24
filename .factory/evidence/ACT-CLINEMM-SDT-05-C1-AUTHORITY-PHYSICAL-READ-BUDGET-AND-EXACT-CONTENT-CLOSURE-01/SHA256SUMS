@@ -1,0 +1,16 @@
+0922107cde64495fe762af285832addc6f36e06335e11797a5be157fd7d53bf6  ./REPORT.md
+59bed43de2e2a8ed5d6d25fb701073bab9e7bdbc73517a8b26ee616d21e82f20  ./raw/01-w0-red.txt
+90c61f00c2cde922b9bd8fd437c149aa13c4a4c1c4446197015f87b12d8992a7  ./raw/05-nc-a-publication-authority.err.txt
+db0cb07226a44399a5aaa14800c749247e180827f480cb52bfbd8ead32f232a4  ./raw/06-nc-b-read-budget-admission.err.txt
+9a9431010e1ee1b4afdb8218b22cfe56aa59218a337b6fd74900b60e173f629c  ./raw/07-nc-c-single-bom.err.txt
+b60bec3f45557268ecca5ef6a417741adecfbfd2a6646fe9081deccaf671c1db  ./raw/08-repository-hygiene.log
+052cd461bcafd93fa0e8864df078004abc5fbc8b79a0c4f314327c4db6dd3a12  ./raw/09-check-types.log
+31f5d567587c10ca8a22306d8474b75b1b5a8778de2ebe311b581637ddeff393  ./raw/sdt05c1.oracle-rows.txt
+31a82095a39a2029fd55cb3f0acb44d6e7728e77e61a9b8f517996f21523508d  ./w3/01-dafny-verify-parent.log
+2c0b740bc99c935088dc9739afff3fbf28aeadc68bff0f152e1a736fba38c7e2  ./w3/02-dafny-verify-successor.log
+8b086c8efecfd215c39cce83107b6532fd7d96e000ac491f0efadea0d3203d9c  ./w3/03-dafny-verify-harness.log
+c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed  ./w3/04-dafny-audit-parent.log
+c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed  ./w3/05-dafny-audit-successor.log
+c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed  ./w3/06-dafny-audit-harness.log
+98a43e5f2544f3e3c4d31ae832893432047126990c33a37d9b4a0189df8ec153  ./w3/07-parent-oracle-run.log
+6090b5185e7f3ba4aa0f740a33e956e924a0ce3c48865375d97968d106a509f5  ./w3/08-successor-harness-run.log

@@ -1,0 +1,271 @@
+(node:54351) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ❯ src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts (20 tests | 14 failed) 24ms
+     ✓ positive control: a live bound authority discloses the single matching row 5ms
+     × RED: authority revoked during the awaited file read discloses NO row 4ms
+     × RED: path authority going unavailable during the awaited read discloses NO row 1ms
+     × RED: a NEWLY denied path at use is a fail-closed refusal, not a silent exclusion 1ms
+     × RED: an earlier accepted match is WITHHELD when authority is lost while a later file is read 1ms
+     × RED: authority loss while the scan is internally truncated still suppresses every row 1ms
+     × RED: authority loss dominates a simultaneous cancellation 1ms
+     × RED: a QUEUED directory is rechecked before it is opened 1ms
+     ✓ control: an initially protected path stays an intentional exclusion 1ms
+     × RED: aggregate remaining < per-file cap binds the ACTUAL native read request 1ms
+     × RED: a partial physical read from a failed chunk is charged, not zeroed 1ms
+     × RED: a cap exactly sufficient for the whole file narrows the request and completes 1ms
+     × RED: zero remaining allowance never reads a nonempty file and never claims exhaustion 1ms
+     ✓ control: a non-text file charges exactly the bytes it consumed 0ms
+     ✓ control: the per-file cap still reports file_size_budget when it is the binding ceiling 0ms
+     × RED: exactly ONE leading byte-order mark is removed; a second stays content 1ms
+     ✓ control: a single leading BOM is an encoding marker (column 1) 1ms
+     ✓ control: a non-leading U+FEFF is conserved verbatim 1ms
+     × RED: a lone CR at EOF is TEXT and is retained in the preview 1ms
+     × RED: a CRLF terminator is stripped while an interior lone CR is retained 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts > C1-F1 — authority consumed at use and publication boundary > RED: authority revoked during the awaited file read discloses NO row
+AssertionError: expected 'complete' to be 'refused' // Object.is equality
+
+Expected: "refused"
+Received: "complete"
+
+ ❯ src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts:236:20
+    234|   )
+    235|   const r = await runSearch({ input: { literal: "target" }, host: make…
+    236|   expect(r.status).toBe("refused")
+       |                    ^
+    237|   expect(r.reason).toBe("authority_unavailable")
+    238|   expect(r.matches).toEqual([])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts > C1-F1 — authority consumed at use and publication boundary > RED: path authority going unavailable during the awaited read discloses NO row
+AssertionError: expected 'complete' to be 'refused' // Object.is equality
+
+Expected: "refused"
+Received: "complete"
+
+ ❯ src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts:256:20
+    254|   )
+    255|   const r = await runSearch({ input: { literal: "target" }, host: make…
+    256|   expect(r.status).toBe("refused")
+       |                    ^
+    257|   expect(r.matches).toEqual([])
+    258|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts > C1-F1 — authority consumed at use and publication boundary > RED: a NEWLY denied path at use is a fail-closed refusal, not a silent exclusion
+AssertionError: expected 'complete' to be 'refused' // Object.is equality
+
+Expected: "refused"
+Received: "complete"
+
+ ❯ src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts:273:20
+    271|   )
+    272|   const r = await runSearch({ input: { literal: "target" }, host: make…
+    273|   expect(r.status).toBe("refused")
+       |                    ^
+    274|   expect(r.matches).toEqual([])
+    275|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts > C1-F1 — authority consumed at use and publication boundary > RED: an earlier accepted match is WITHHELD when authority is lost while a later file is read
+AssertionError: expected 'complete' to be 'refused' // Object.is equality
+
+Expected: "refused"
+Received: "complete"
+
+ ❯ src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts:296:20
+    294|   )
+    295|   const r = await runSearch({ input: { literal: "target" }, host: make…
+    296|   expect(r.status).toBe("refused")
+       |                    ^
+    297|   expect(r.matches).toEqual([])
+    298|   expect(r.matchCount).toBe(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts > C1-F1 — authority consumed at use and publication boundary > RED: authority loss while the scan is internally truncated still suppresses every row
+AssertionError: expected 'truncated' to be 'refused' // Object.is equality
+
+Expected: "refused"
+Received: "truncated"
+
+ ❯ src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts:313:20
+    311|   )
+    312|   const r = await runSearch({ input: { literal: "target", limit: 1 }, …
+    313|   expect(r.status).toBe("refused")
+       |                    ^
+    314|   expect(r.matches).toEqual([])
+    315|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts > C1-F1 — authority consumed at use and publication boundary > RED: authority loss dominates a simultaneous cancellation
+AssertionError: expected 'cancelled' to be 'refused' // Object.is equality
+
+Expected: "refused"
+Received: "cancelled"
+
+ ❯ src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts:335:20
+    333|    signal: controller.signal,
+    334|   })
+    335|   expect(r.status).toBe("refused")
+       |                    ^
+    336|   expect(r.matches).toEqual([])
+    337|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts > C1-F1 — authority consumed at use and publication boundary > RED: a QUEUED directory is rechecked before it is opened
+AssertionError: expected 'complete' to be 'refused' // Object.is equality
+
+Expected: "refused"
+Received: "complete"
+
+ ❯ src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts:361:20
+    359|   )
+    360|   const r = await runSearch({ input: { literal: "target" }, host: make…
+    361|   expect(r.status).toBe("refused")
+       |                    ^
+    362|   expect(r.matches).toEqual([])
+    363|   expect(stats.openedDirs).not.toContain("a")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts > C1-F2 — physical read admission and honest byte accounting > RED: aggregate remaining < per-file cap binds the ACTUAL native read request
+AssertionError: expected 1048576 to be less than or equal to 1
+ ❯ src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts:399:39
+    397|    limits: { maxTotalReadBytes: 1 },
+    398|   })
+    399|   expect(stats.fileReads[0].maxBytes).toBeLessThanOrEqual(1)
+       |                                       ^
+    400|   expect(stats.fileReads[0].returnedBytes).toBeLessThanOrEqual(1)
+    401|   expect(r.readByteCount).toBe(stats.fileReads[0].returnedBytes)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts > C1-F2 — physical read admission and honest byte accounting > RED: a partial physical read from a failed chunk is charged, not zeroed
+AssertionError: expected +0 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 0
+
+ ❯ src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts:414:27
+    412|   expect(r.status).toBe("truncated")
+    413|   expect(r.truncatedBy).toBe("read_error")
+    414|   expect(r.readByteCount).toBe(3)
+       |                           ^
+    415|  })
+    416|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts > C1-F2 — physical read admission and honest byte accounting > RED: a cap exactly sufficient for the whole file narrows the request and completes
+AssertionError: expected 1048576 to be 7 // Object.is equality
+
+- Expected
++ Received
+
+- 7
++ 1048576
+
+ ❯ src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts:428:39
+    426|    limits: { maxTotalReadBytes: 7 },
+    427|   })
+    428|   expect(stats.fileReads[0].maxBytes).toBe(7)
+       |                                       ^
+    429|   expect(r.status).toBe("complete")
+    430|   expect(r.matches.map((m) => m.line)).toEqual([1])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts > C1-F2 — physical read admission and honest byte accounting > RED: zero remaining allowance never reads a nonempty file and never claims exhaustion
+AssertionError: expected 1048576 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1048576
+
+ ❯ src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts:451:39
+    449|   })
+    450|   expect(stats.fileReads.length).toBe(2)
+    451|   expect(stats.fileReads[1].maxBytes).toBe(0)
+       |                                       ^
+    452|   expect(stats.fileReads[1].returnedBytes).toBe(0)
+    453|   expect(r.status).toBe("truncated")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts > C1-F3/F4 — exact single-BOM decoding, CRLF and lone CR conservation > RED: exactly ONE leading byte-order mark is removed; a second stays content
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts:495:31
+    493|   expect(r.status).toBe("complete")
+    494|   expect(r.matches.length).toBe(1)
+    495|   expect(r.matches[0].column).toBe(2)
+       |                               ^
+    496|   expect(r.matches[0].preview).toBe(`${BOM}target`)
+    497|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts > C1-F3/F4 — exact single-BOM decoding, CRLF and lone CR conservation > RED: a lone CR at EOF is TEXT and is retained in the preview
+AssertionError: expected 'target' to be 'target\r' // Object.is equality
+
+Expected: "target"
+Received: "target"
+
+ ❯ src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts:526:32
+    524|   const r = await runSearch({ input: { literal: "target" }, host: make…
+    525|   expect(r.matches.length).toBe(1)
+    526|   expect(r.matches[0].preview).toBe("target\r")
+       |                                ^
+    527|  })
+    528|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts > C1-F3/F4 — exact single-BOM decoding, CRLF and lone CR conservation > RED: a CRLF terminator is stripped while an interior lone CR is retained
+AssertionError: expected 'target' to be 'target\r' // Object.is equality
+
+Expected: "target"
+Received: "target"
+
+ ❯ src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts:538:32
+    536|   expect(r.matches[0].preview).toBe("a\rtarget")
+    537|   expect(r.matches[0].column).toBe(3)
+    538|   expect(r.matches[1].preview).toBe("target\r")
+       |                                ^
+    539|  })
+    540| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  14 failed | 6 passed (20)
+   Start at  11:12:27
+   Duration  4.02s (transform 2.75s, setup 3.88s, import 46ms, tests 24ms, environment 0ms)
+
+EXIT=1
