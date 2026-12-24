@@ -25,6 +25,8 @@ import {
 	SDT05_COMPOSED_SUBJECT_ID,
 	SDT05_EXECUTION_OWNER_ACT_ID,
 	SDT05_FINAL_PHASE_ID,
+	computeSdt05ValueImportClosure,
+	sdt05ClosureCompletenessFailures,
 	sdt05DescriptorSourceFailures,
 } from "./sdt05.composed.campaign";
 import {
@@ -48,12 +50,12 @@ describe("SDT-05 composed family descriptor — identity is distinct from ESPC",
 		// The DEFINITION act is conserved verbatim; the EXECUTION owner is the
 		// fresh C3-C1 act that runs the campaign and owns its confined root.
 		expect(SDT05_COMPOSED_EVIDENCE_ROOT).toBe(
-			".factory/evidence/ACT-CLINEMM-CQ-06-C3-C1-SDT05-EXECUTABLE-COMPOSED-CAMPAIGN-01",
+			".factory/evidence/ACT-CLINEMM-CQ-06-C3-C1-C1-SDT05-SOURCE-CLOSURE-AND-EXECUTABLE-QUALIFICATION-01",
 		);
 		expect(SDT05_COMPOSED_RECEIPT_FILENAME).toBe("campaign-receipt.json");
 		expect(SDT05_COMPOSED_ACT_ID).toBe("ACT-CLINEMM-CQ-06-C3-BOUNDED-FORMAL-PROOF-FAMILY-ENROLLMENT-01");
 		expect(SDT05_EXECUTION_OWNER_ACT_ID).toBe(
-			"ACT-CLINEMM-CQ-06-C3-C1-SDT05-EXECUTABLE-COMPOSED-CAMPAIGN-01",
+			"ACT-CLINEMM-CQ-06-C3-C1-C1-SDT05-SOURCE-CLOSURE-AND-EXECUTABLE-QUALIFICATION-01",
 		);
 		expect(SDT05_COMPOSED_ACT_ID).not.toBe(SDT05_EXECUTION_OWNER_ACT_ID);
 	});
@@ -77,6 +79,38 @@ describe("SDT-05 composed family descriptor — identity is distinct from ESPC",
 describe("SDT-05 composed family descriptor — whole-file source-input closure", () => {
 	it("resolves every roster path to an existing regular file with no duplicates", () => {
 		expect(sdt05DescriptorSourceFailures(REPO_ROOT)).toEqual([]);
+	});
+
+	// Load-bearing regression for the measured source-closure defect: the real
+	// repository value-import closure must be fully covered by the canonical
+	// roster, and the guard must actually REFUSE an incomplete or duplicated
+	// roster (a check that can never fail is not a check).
+	it("covers the real value-import closure completely and refuses omissions/duplicates", () => {
+		const closure = computeSdt05ValueImportClosure(REPO_ROOT);
+		// The closure is genuinely non-trivial, so the zero below is not vacuous.
+		expect(closure.length).toBeGreaterThan(0);
+		expect(sdt05DescriptorSourceFailures(REPO_ROOT)).toEqual([]);
+		expect(sdt05ClosureCompletenessFailures(REPO_ROOT)).toEqual([]);
+
+		// Canonical roster: unique paths, every closure member present.
+		const rosterPaths = SDT05_COMPOSED_SOURCE_INPUTS.map((spec) => spec.path);
+		expect(new Set(rosterPaths).size).toBe(rosterPaths.length);
+		for (const member of closure) expect(rosterPaths).toContain(member);
+
+		// OMISSION discriminator: dropping an actually-discovered material import
+		// from a controlled roster must be refused.
+		const victim = closure[0]!;
+		const omitted = SDT05_COMPOSED_SOURCE_INPUTS.filter((spec) => spec.path !== victim);
+		expect(sdt05ClosureCompletenessFailures(REPO_ROOT, omitted)).toContain(
+			`SDT05_CLOSURE_ROSTER_INCOMPLETE:${victim}`,
+		);
+
+		// DUPLICATE discriminator: a controlled roster repeating a real entry must
+		// be refused (no double-counted coverage).
+		const duplicated = [...SDT05_COMPOSED_SOURCE_INPUTS, SDT05_COMPOSED_SOURCE_INPUTS[0]!];
+		expect(sdt05DescriptorSourceFailures(REPO_ROOT, duplicated)).toContain(
+			`SDT05_SOURCE_INPUT_DUPLICATE:${SDT05_COMPOSED_SOURCE_INPUTS[0]!.path}`,
+		);
 	});
 
 	it("declares the five tracked SDT-05 proof/harness files by ownership role", () => {

@@ -1,6 +1,7 @@
 /**
  * ACT-CLINEMM-CQ-06-C3-BOUNDED-FORMAL-PROOF-FAMILY-ENROLLMENT-01 (definition act)
- * ACT-CLINEMM-CQ-06-C3-C1-SDT05-EXECUTABLE-COMPOSED-CAMPAIGN-01 (execution owner)
+ * ACT-CLINEMM-CQ-06-C3-C1-C1-SDT05-SOURCE-CLOSURE-AND-EXECUTABLE-QUALIFICATION-01
+ *   (execution owner)
  *
  * SDT-05 exact-content-search — EXECUTABLE composed qualification campaign.
  *
@@ -57,10 +58,10 @@ export const SDT05_COMPOSED_ACT_ID =
 	"ACT-CLINEMM-CQ-06-C3-BOUNDED-FORMAL-PROOF-FAMILY-ENROLLMENT-01" as const;
 /** Fresh EXECUTION owner act that runs this invocation and owns its evidence. */
 export const SDT05_EXECUTION_OWNER_ACT_ID =
-	"ACT-CLINEMM-CQ-06-C3-C1-SDT05-EXECUTABLE-COMPOSED-CAMPAIGN-01" as const;
+	"ACT-CLINEMM-CQ-06-C3-C1-C1-SDT05-SOURCE-CLOSURE-AND-EXECUTABLE-QUALIFICATION-01" as const;
 /** Confined evidence root owned by the execution act. */
 export const SDT05_COMPOSED_EVIDENCE_ROOT =
-	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C1-SDT05-EXECUTABLE-COMPOSED-CAMPAIGN-01" as const;
+	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C1-C1-SDT05-SOURCE-CLOSURE-AND-EXECUTABLE-QUALIFICATION-01" as const;
 export const SDT05_COMPOSED_RECEIPT_FILENAME = "campaign-receipt.json" as const;
 
 /** The FOUR required stages. Order is fixed; the final verdict is DERIVED. */
@@ -544,6 +545,134 @@ export const SDT05_COMPOSED_SOURCE_INPUTS: readonly Sdt05SourceInputSpec[] = [
 		path: "apps/vscode/src/sdk/repository-inspection-tool.ts",
 		role: "production-seam:repository-inspection-tool",
 	},
+	{
+		path: "apps/vscode/src/sdk/git-history-inspection-decision.ts",
+		role: "production-seam:git-history-inspection-decision",
+	},
+	{ path: "apps/vscode/src/sdk/git-history-inspection.ts", role: "production-seam:git-history-inspection" },
+	// Conservatively discovered value-import closure of the shared SDK barrels
+	// (@cline/shared|agents|llms|core). Closure membership only — these are
+	// NOT independent formal theorems and are not claimed to be directly
+	// exercised; they are the transitive value imports of the witness and
+	// adverse entry points and of the load-bearing production seams.
+	{ path: "sdk/packages/shared/src/agent.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/agents/bounded-objective.fixture.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/agents/bounded-objective.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/agents/completion-reminder.ts", role: "value-import:shared-sdk" },
+	{
+		path: "sdk/packages/shared/src/agents/execution-stagnation-decision-history.ts",
+		role: "value-import:shared-sdk",
+	},
+	{
+		path: "sdk/packages/shared/src/agents/execution-stagnation-decision-snapshot.ts",
+		role: "value-import:shared-sdk",
+	},
+	{ path: "sdk/packages/shared/src/agents/execution-stagnation.fixture.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/agents/execution-stagnation.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/agents/index.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/agents/recovery/types.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/agents/types.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/connectors/events.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/connectors/platforms.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/dispose.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/extensions/contribution-registry.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/extensions/extension-hook-admission.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/extensions/plugin.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/feature-flags.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/hooks/events.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/hub.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/index.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/llms/ai-sdk-format.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/llms/cache-economics-accounting.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/llms/gateway.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/llms/media.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/llms/model-info.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/llms/model-options.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/llms/model-tools.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/llms/reasoning-effort.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/llms/reasoning-options.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/llms/reasoning-replay-eligibility.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/llms/request-budget.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/llms/requests.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/llms/tokens.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/llms/tools.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/logging/logger.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/mcp.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/parse/error.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/parse/headers/utils.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/parse/json.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/parse/jwt.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/parse/object.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/parse/path.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/parse/shell.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/parse/string.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/parse/time.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/parse/zod.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/prompt/cline.ts", role: "value-import:shared-sdk" },
+	{
+		path: "sdk/packages/shared/src/prompt/experimental/scaffold-ablation.ts",
+		role: "value-import:shared-sdk",
+	},
+	{ path: "sdk/packages/shared/src/prompt/format.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/prompt/system/act.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/prompt/system/index.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/prompt/system/plan.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/prompt/system/yolo.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/provider-auth.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/providers/defaults.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/providers/utils.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/remote-config/artifact-store.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/remote-config/blob-storage.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/remote-config/bundle.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/remote-config/constants.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/remote-config/index.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/remote-config/materializer.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/remote-config/paths.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/remote-config/runtime.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/remote-config/schema.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/remote-config/telemetry.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/rpc/index.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/rpc/runtime.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/rpc/team-progress.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/runtime/build-env.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/runtime/bun-embedded-path.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/runtime/cline-client-identity.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/runtime/cline-environment.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/runtime/compaction-shadow.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/runtime/compaction-token-evidence.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/runtime/host-helper-socket.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/runtime/hub-daemon-env.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/runtime/instruction-provenance.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/runtime/loopback-proxy-bypass.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/runtime/model-behavior-trace.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/runtime/model-wire-reasoning.ts", role: "value-import:shared-sdk" },
+	{
+		path: "sdk/packages/shared/src/runtime/myc-recall-provenance-metadata.ts",
+		role: "value-import:shared-sdk",
+	},
+	{ path: "sdk/packages/shared/src/runtime/predictive-context-pressure.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/runtime/prefix-forensics-analyzer.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/runtime/prefix-forensics.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/runtime/windows-exe-path.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/services/telemetry-config.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/services/telemetry-selfcheck.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/services/telemetry.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/session/hook-context.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/session/index.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/session/records.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/session/runtime-config.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/session/workspace.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/storage/chat-workspace-paths.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/tasks.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/team/index.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/team/schema.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/team/types.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/tools/create.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/types/auth.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/types/index.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/types/vcr.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/ux-verifier.ts", role: "value-import:shared-sdk" },
+	{ path: "sdk/packages/shared/src/vcr.ts", role: "value-import:shared-sdk" },
 	// Production registration/policy config under incumbent aliases.
 	{ path: "apps/vscode/src/sdk/vscode-runtime-builder.ts", role: "production-config:runtime-builder" },
 	{ path: "apps/vscode/src/sdk/sdk-tool-policies.ts", role: "production-config:tool-policies" },
@@ -566,10 +695,13 @@ export const SDT05_COMPOSED_SOURCE_INPUTS: readonly Sdt05SourceInputSpec[] = [
  * regular file and be unique. This is the cheap structural guard; freshness is
  * established by the digest measurement + before/after drift check.
  */
-export function sdt05DescriptorSourceFailures(repoRoot: string): string[] {
+export function sdt05DescriptorSourceFailures(
+	repoRoot: string,
+	roster: readonly Sdt05SourceInputSpec[] = SDT05_COMPOSED_SOURCE_INPUTS,
+): string[] {
 	const failures: string[] = [];
 	const seen = new Set<string>();
-	for (const input of SDT05_COMPOSED_SOURCE_INPUTS) {
+	for (const input of roster) {
 		if (seen.has(input.path)) failures.push(`SDT05_SOURCE_INPUT_DUPLICATE:${input.path}`);
 		seen.add(input.path);
 		const abs = join(repoRoot, input.path);
@@ -755,9 +887,12 @@ export function computeSdt05ValueImportClosure(repoRoot: string): readonly strin
 }
 
 /** Refuse qualification when the canonical roster omits a closure member. */
-export function sdt05ClosureCompletenessFailures(repoRoot: string): string[] {
+export function sdt05ClosureCompletenessFailures(
+	repoRoot: string,
+	roster: readonly Sdt05SourceInputSpec[] = SDT05_COMPOSED_SOURCE_INPUTS,
+): string[] {
 	const failures: string[] = [];
-	const rosterPaths = new Set(SDT05_COMPOSED_SOURCE_INPUTS.map((spec) => spec.path));
+	const rosterPaths = new Set(roster.map((spec) => spec.path));
 	for (const rel of computeSdt05ValueImportClosure(repoRoot)) {
 		if (!rosterPaths.has(rel)) failures.push(`SDT05_CLOSURE_ROSTER_INCOMPLETE:${rel}`);
 	}
