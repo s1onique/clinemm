@@ -377,8 +377,20 @@ export const ESPC02_COMPOSED_SOURCE_INPUTS: readonly SourceInputSpec[] = [
 	{ path: "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy", role: "dafny-model:f02" },
 	{ path: "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy", role: "dafny-model:f08" },
 	{ path: "tools/formal-verification/verification/espc02c1.f02-correspondence.ts", role: "correspondence-harness:f02" },
+	{ path: "tools/formal-verification/verification/espc02.parent-correspondence.ts", role: "correspondence-harness:parent-extracted" },
+	{ path: "tools/formal-verification/verification/espc02.parent-mutants.ts", role: "adverse-runner:parent-extracted" },
 	{ path: "tools/formal-verification/verification/espc02c1.mutants.ts", role: "adverse-runner:child" },
+	{ path: "tools/formal-verification/verification/vtk_rid.mutation-classifier.ts", role: "verifier-diagnostic-classifier" },
 	{ path: "tools/formal-verification/verification/espc02.composed.campaign.ts", role: "campaign-runner" },
+	{
+		path: ".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w4-correspondence.ts",
+		role: "frozen-parent-correspondence-harness",
+	},
+	{
+		path: ".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w3-dafny-mutants.ts",
+		role: "frozen-parent-mutant-runner",
+	},
+
 	{ path: "sdk/packages/shared/src/agents/execution-stagnation.ts", role: "production-seam:execution-stagnation" },
 	{
 		path: "sdk/packages/shared/src/agents/execution-stagnation.sep01c01-novelty-bound.test.ts",
@@ -430,6 +442,10 @@ export const ESPC02_CONSERVED_DIGEST_ANCHORS: Readonly<Record<string, string>> =
 		"b5e8914fb9a742ccc2695f2b9f700249edf867c4e486668dfd801b350022572b",
 	"tools/formal-verification/flake.lock":
 		"28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8",
+	".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w4-correspondence.ts":
+		"9b5f1eb4fc44199b1c7a71405a3223fc5b5afd80ede0e2f9fe413a424ffbbaa5",
+	".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w3-dafny-mutants.ts":
+		"b818f4ceb15f422471ecd66ede0ddcacd39f25c15311b5345beb5ffefee67aab",
 };
 
 export interface MeasuredSourceInput {
@@ -853,7 +869,14 @@ export function checkGitSubject(
 type PhaseAdapter = (ctx: CampaignContext) => ComposedPhaseResult;
 
 const PHASE_ADAPTERS: Partial<Record<ComposedPhaseId, PhaseAdapter>> = {
+	PARENT_MODEL: (ctx) => runModelPhase(ctx, "PARENT_MODEL"),
+	F02_MODEL: (ctx) => runModelPhase(ctx, "F02_MODEL"),
+	F08_MODEL: (ctx) => runModelPhase(ctx, "F08_MODEL"),
+	PARENT_CORRESPONDENCE: runParentCorrespondence,
 	F02_CORRESPONDENCE: runF02Correspondence,
+	// SHARED_WITNESSES and F08_CORRESPONDENCE are wired in W3.
+	PARENT_ADVERSE: runParentAdverse,
+	CHILD_ADVERSE: runChildAdverse,
 };
 
 // ============================================================================
@@ -1055,6 +1078,450 @@ export function runCampaign(argv: readonly string[], options: { repoRoot?: strin
 		receipt,
 		stdout: `${summaryLines.join("\n")}\n`,
 		stderr: "",
+	};
+}
+
+// ============================================================================
+// W2 ADAPTERS — DAFNY MODELS
+// ============================================================================
+
+export interface DafnySummary {
+	readonly verified: number;
+	readonly errors: number;
+	readonly timeouts: number;
+}
+
+export function parseDafnyVerifySummary(output: string): DafnySummary | null {
+	const match = /Dafny program verifier finished with (\d+) verified, (\d+) errors?/.exec(output);
+	if (!match) return null;
+	const lineEnd = output.indexOf("\n", match.index + match[0].length);
+	const tail = output.slice(match.index + match[0].length, lineEnd < 0 ? output.length : lineEnd);
+	const timeouts = /,\s*(\d+)\s+time ?outs?/i.exec(tail);
+	return {
+		verified: Number(match[1]),
+		errors: Number(match[2]),
+		timeouts: timeouts ? Number(timeouts[1]) : 0,
+	};
+}
+
+const MODEL_PHASES: Readonly<Record<string, { modelRel: string; historicVerified: number }>> = {
+	PARENT_MODEL: {
+		modelRel: "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy",
+		historicVerified: 43,
+	},
+	F02_MODEL: {
+		modelRel: "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy",
+		historicVerified: 55,
+	},
+	F08_MODEL: {
+		modelRel: "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy",
+		historicVerified: 42,
+	},
+};
+
+function runModelPhase(ctx: CampaignContext, phaseId: ComposedPhaseId): ComposedPhaseResult {
+	const spec = MODEL_PHASES[phaseId];
+	if (spec === undefined) throw new Error(`no model spec for ${phaseId}`);
+	const modelAbspath = join(ctx.repoRoot, spec.modelRel);
+	const expectedDigest = sha256File(modelAbspath);
+	const argv = [ctx.toolchain.dafny.path ?? "dafny", "verify", spec.modelRel];
+	const run = runChild(argv, { cwd: ctx.repoRoot, timeoutMs: 1_800_000 });
+	const artifacts: ComposedArtifact[] = [writeArtifact(ctx, phaseId, `${phaseId}.log`, run.output)];
+	const failures: string[] = [];
+	if (run.spawnFailed) failures.push("DAFNY_SPAWN_FAILED");
+	if (run.timedOut) failures.push("DAFNY_TIMED_OUT");
+	if (run.exit !== 0) failures.push(`DAFNY_NONZERO_EXIT:${String(run.exit)}`);
+	const summary = parseDafnyVerifySummary(run.output);
+	if (summary === null) {
+		failures.push("DAFNY_SUMMARY_ABSENT");
+	} else {
+		if (summary.errors !== 0) failures.push(`MODEL_ERRORS:${summary.errors}`);
+		if (summary.timeouts !== 0) failures.push(`MODEL_TIMEOUTS:${summary.timeouts}`);
+		if (summary.verified <= 0) failures.push("MODEL_NO_VERIFIED_DECLARATIONS");
+		if (summary.verified !== spec.historicVerified) {
+			failures.push(
+				`MODEL_COUNT_DRIFT:${phaseId}:historic=${spec.historicVerified}:observed=${summary.verified}`,
+			);
+		}
+	}
+	return {
+		phaseId,
+		required: true,
+		status: failures.length === 0 ? "PASS" : "FAIL",
+		command: phaseCommand(run),
+		executionCount: 1,
+		expected: {
+			modelPath: spec.modelRel,
+			modelSha256: expectedDigest,
+			verified: spec.historicVerified,
+			errors: 0,
+			timeouts: 0,
+		},
+		actual: {
+			verified: summary?.verified ?? null,
+			errors: summary?.errors ?? null,
+			timeouts: summary?.timeouts ?? null,
+			exit: run.exit,
+			timedOut: run.timedOut,
+			modelSha256: expectedDigest,
+		},
+		artifacts,
+		failureReasons: failures,
+	};
+}
+
+// ============================================================================
+// W2 ADAPTER — PARENT CORRESPONDENCE (Q01–Q13, extracted tracked harness)
+// ============================================================================
+
+const PARENT_CORRESPONDENCE_HARNESS = "tools/formal-verification/verification/espc02.parent-correspondence.ts";
+const PARENT_MODEL_REL = "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy";
+const FROZEN_PARENT_HARNESS_REL =
+	".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w4-correspondence.ts";
+const PARENT_Q_ROWS = [
+	"Q01", "Q02", "Q03", "Q04", "Q05", "Q06", "Q07", "Q08", "Q09", "Q10", "Q11", "Q12", "Q13",
+] as const;
+
+function runParentCorrespondence(ctx: CampaignContext): ComposedPhaseResult {
+	const phaseId: ComposedPhaseId = "PARENT_CORRESPONDENCE";
+	const dir = phaseDir(ctx, phaseId);
+	const outPath = join(dir, "parent-correspondence.json");
+	const expected = {
+		modelSha256: sha256File(join(ctx.repoRoot, PARENT_MODEL_REL)),
+		productionSha256: sha256File(join(ctx.repoRoot, PRODUCTION_SEAM_PATH)),
+		harnessSha256: sha256File(join(ctx.repoRoot, PARENT_CORRESPONDENCE_HARNESS)),
+		originalHarnessSha256: sha256File(join(ctx.repoRoot, FROZEN_PARENT_HARNESS_REL)),
+	};
+	const argv = [ctx.toolchain.bun.path ?? "bun", PARENT_CORRESPONDENCE_HARNESS, outPath];
+	const run = runChild(argv, { cwd: ctx.repoRoot, timeoutMs: 300_000 });
+	const artifacts: ComposedArtifact[] = [
+		writeArtifact(ctx, phaseId, "parent-correspondence.log", run.output),
+	];
+	const failures: string[] = [];
+	if (run.spawnFailed) failures.push("PARENT_CORRESPONDENCE_SPAWN_FAILED");
+	if (run.timedOut) failures.push("PARENT_CORRESPONDENCE_TIMED_OUT");
+	if (run.exit !== 0) failures.push(`PARENT_CORRESPONDENCE_NONZERO_EXIT:${String(run.exit)}`);
+
+	let receipt: Record<string, unknown> | null = null;
+	if (!existsSync(outPath)) failures.push("PARENT_CORRESPONDENCE_RECEIPT_MISSING");
+	else {
+		artifacts.unshift({ path: toPosixRelative(ctx.repoRoot, outPath), sha256: sha256File(outPath) });
+		try {
+			receipt = JSON.parse(readFileSync(outPath, "utf8")) as Record<string, unknown>;
+		} catch {
+			failures.push("PARENT_CORRESPONDENCE_RECEIPT_MALFORMED");
+		}
+	}
+
+	const actualRows: Record<string, string> = {};
+	let denominator: unknown = null;
+	let okValue: unknown = null;
+	let modelDigest: unknown = null;
+	let productionDigest: unknown = null;
+	let harnessDigest: unknown = null;
+	let originalHarnessDigest: unknown = null;
+	if (receipt !== null) {
+		okValue = receipt.ok;
+		denominator = receipt.denominator ?? null;
+		const model = receipt.model as Record<string, unknown> | undefined;
+		const production = receipt.production as Record<string, unknown> | undefined;
+		const harness = receipt.harness as Record<string, unknown> | undefined;
+		const originalHarness = receipt.originalHarness as Record<string, unknown> | undefined;
+		modelDigest = model?.sha256 ?? null;
+		productionDigest = production?.sha256 ?? null;
+		harnessDigest = harness?.sha256 ?? null;
+		originalHarnessDigest = originalHarness?.sha256 ?? null;
+		const rows = receipt.rows;
+		if (!Array.isArray(rows)) failures.push("PARENT_CORRESPONDENCE_ROWS_NOT_ARRAY");
+		else {
+			const seen: string[] = [];
+			for (const raw of rows as Array<Record<string, unknown>>) {
+				const id = typeof raw.row === "string" ? raw.row : "(unlabelled)";
+				seen.push(id);
+				actualRows[id] = raw.result === "MATCH" ? "MATCH" : "MISMATCH";
+				if (actualRows[id] !== "MATCH") failures.push(`PARENT_CORRESPONDENCE_ROW_MISMATCH:${id}`);
+			}
+			if (JSON.stringify(seen) !== JSON.stringify([...PARENT_Q_ROWS])) {
+				failures.push(`PARENT_CORRESPONDENCE_ROW_POPULATION:observed=${seen.join(",")}`);
+			}
+		}
+		if (okValue !== true) failures.push("PARENT_CORRESPONDENCE_OK_NOT_TRUE");
+		if (productionDigest !== expected.productionSha256) failures.push("PARENT_CORRESPONDENCE_PRODUCTION_DIGEST_MISMATCH");
+		if (modelDigest !== expected.modelSha256) failures.push("PARENT_CORRESPONDENCE_MODEL_DIGEST_MISMATCH");
+		if (harnessDigest !== expected.harnessSha256) failures.push("PARENT_CORRESPONDENCE_HARNESS_DIGEST_MISMATCH");
+		if (originalHarnessDigest !== expected.originalHarnessSha256) {
+			failures.push("PARENT_CORRESPONDENCE_ORIGINAL_HARNESS_DIGEST_MISMATCH");
+		}
+	}
+	return {
+		phaseId,
+		required: true,
+		status: failures.length === 0 ? "PASS" : "FAIL",
+		command: phaseCommand(run),
+		executionCount: 1,
+		expected: {
+			rows: [...PARENT_Q_ROWS],
+			allMatch: true,
+			...expected,
+		},
+		actual: {
+			rows: actualRows,
+			ok: okValue,
+			denominator,
+			modelSha256: modelDigest,
+			productionSha256: productionDigest,
+			harnessSha256: harnessDigest,
+			originalHarnessSha256: originalHarnessDigest,
+			exit: run.exit,
+			timedOut: run.timedOut,
+		},
+		artifacts,
+		failureReasons: failures,
+	};
+}
+
+// ============================================================================
+// W2 ADAPTERS — ADVERSE CONTROLS (parent M1–M6, child F02/F08 mutants)
+// ============================================================================
+
+const PARENT_MUTANTS_RUNNER = "tools/formal-verification/verification/espc02.parent-mutants.ts";
+const FROZEN_PARENT_MUTANTS_REL =
+	".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w3-dafny-mutants.ts";
+const CHILD_MUTANTS_RUNNER = "tools/formal-verification/verification/espc02c1.mutants.ts";
+const F02_MODEL_REL = "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy";
+const F08_MODEL_REL = "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy";
+
+const PARENT_MUTANT_IDS = [
+	"M1-admit-unsupported-evidence",
+	"M2-duplicate-buys-credit",
+	"M3-unlimited-grace",
+	"M4-terminal-below-threshold-or-with-authority",
+	"M5-erase-admitted-evidence",
+	"M6-empty-history-guard-restored",
+] as const;
+
+interface ChildMutantExpectation {
+	readonly id: string;
+	readonly modelRel: string;
+	readonly markers: readonly string[];
+}
+
+const CHILD_MUTANT_EXPECTATIONS: readonly ChildMutantExpectation[] = [
+	{ id: "F02-M1-omit-eviction", modelRel: F02_MODEL_REL, markers: ["TruncateTail", "errors"] },
+	{
+		id: "F08-M-T1-bypass-continuation-guards",
+		modelRel: F08_MODEL_REL,
+		markers: ["Decide(o, p) == Continue", "errors"],
+	},
+	{
+		id: "F08-M-T2-dispatch-after-applied-terminal",
+		modelRel: F08_MODEL_REL,
+		markers: ["AutonomousDispatchAdmitted", "errors"],
+	},
+];
+
+/** The pinned Dafny 4.11.0 verification-error exit status. */
+const DAFNY_VERIFICATION_ERROR_EXIT = 4;
+
+function runParentAdverse(ctx: CampaignContext): ComposedPhaseResult {
+	const phaseId: ComposedPhaseId = "PARENT_ADVERSE";
+	const dir = phaseDir(ctx, phaseId);
+	const outPath = join(dir, "parent-mutants.json");
+	const expected = {
+		modelSha256: sha256File(join(ctx.repoRoot, PARENT_MODEL_REL)),
+		runnerSha256: sha256File(join(ctx.repoRoot, PARENT_MUTANTS_RUNNER)),
+		originalRunnerSha256: sha256File(join(ctx.repoRoot, FROZEN_PARENT_MUTANTS_REL)),
+		ids: [...PARENT_MUTANT_IDS],
+	};
+	const argv = [ctx.toolchain.bun.path ?? "bun", PARENT_MUTANTS_RUNNER, outPath];
+	const run = runChild(argv, {
+		cwd: ctx.repoRoot,
+		timeoutMs: 3_600_000,
+		env: { DAFNY_BIN: ctx.toolchain.dafny.path ?? "dafny" },
+	});
+	const artifacts: ComposedArtifact[] = [writeArtifact(ctx, phaseId, "parent-mutants.log", run.output)];
+	const failures: string[] = [];
+	if (run.spawnFailed) failures.push("PARENT_ADVERSE_SPAWN_FAILED");
+	if (run.timedOut) failures.push("PARENT_ADVERSE_TIMED_OUT");
+	if (run.exit !== 0) failures.push(`PARENT_ADVERSE_NONZERO_EXIT:${String(run.exit)}`);
+
+	let receipt: Record<string, unknown> | null = null;
+	if (!existsSync(outPath)) failures.push("PARENT_ADVERSE_RECEIPT_MISSING");
+	else {
+		artifacts.unshift({ path: toPosixRelative(ctx.repoRoot, outPath), sha256: sha256File(outPath) });
+		try {
+			receipt = JSON.parse(readFileSync(outPath, "utf8")) as Record<string, unknown>;
+		} catch {
+			failures.push("PARENT_ADVERSE_RECEIPT_MALFORMED");
+		}
+	}
+
+	const observed: Array<Record<string, unknown>> = [];
+	let allFailedValue: unknown = null;
+	if (receipt !== null) {
+		allFailedValue = receipt.allFailedAsIntended ?? null;
+		const model = receipt.model as Record<string, unknown> | undefined;
+		const runner = receipt.runner as Record<string, unknown> | undefined;
+		const originalRunner = receipt.originalRunner as Record<string, unknown> | undefined;
+		if (model?.sha256 !== expected.modelSha256) failures.push("PARENT_ADVERSE_MODEL_DIGEST_MISMATCH");
+		if (runner?.sha256 !== expected.runnerSha256) failures.push("PARENT_ADVERSE_RUNNER_DIGEST_MISMATCH");
+		if (originalRunner?.sha256 !== expected.originalRunnerSha256) {
+			failures.push("PARENT_ADVERSE_ORIGINAL_RUNNER_DIGEST_MISMATCH");
+		}
+		const mutants = receipt.mutants;
+		if (!Array.isArray(mutants)) failures.push("PARENT_ADVERSE_MUTANTS_NOT_ARRAY");
+		else {
+			const seen: string[] = [];
+			for (const raw of mutants as Array<Record<string, unknown>>) {
+				const id = typeof raw.id === "string" ? raw.id : "(unlabelled)";
+				seen.push(id);
+				const dafnyExit = raw.dafnyExit;
+				const failedAsIntended = raw.failedAsIntended;
+				const semanticFailures = raw.semanticFailures;
+				const originalSha = raw.originalSha256;
+				observed.push({
+					id,
+					dafnyExit,
+					failedAsIntended,
+					semanticFailures,
+					originalSha256: originalSha,
+					reason: raw.reason,
+					summary: raw.summary,
+				});
+				if (failedAsIntended !== true) failures.push(`PARENT_ADVERSE_MUTANT_NOT_REJECTED:${id}`);
+				if (dafnyExit !== DAFNY_VERIFICATION_ERROR_EXIT) {
+					failures.push(`PARENT_ADVERSE_MUTANT_NONSEMANTIC_EXIT:${id}:${String(dafnyExit)}`);
+				}
+				if (!Array.isArray(semanticFailures) || semanticFailures.length === 0) {
+					failures.push(`PARENT_ADVERSE_MUTANT_NO_SEMANTIC_FAILURE:${id}`);
+				}
+				if (originalSha !== expected.modelSha256) {
+					failures.push(`PARENT_ADVERSE_MUTANT_ORIGINAL_DIGEST:${id}`);
+				}
+			}
+			if (JSON.stringify(seen) !== JSON.stringify([...PARENT_MUTANT_IDS])) {
+				failures.push(`PARENT_ADVERSE_MUTANT_POPULATION:observed=${seen.join(",")}`);
+			}
+		}
+		if (allFailedValue !== true) failures.push("PARENT_ADVERSE_ALL_FAILED_NOT_TRUE");
+	}
+	return {
+		phaseId,
+		required: true,
+		status: failures.length === 0 ? "PASS" : "FAIL",
+		command: phaseCommand(run),
+		executionCount: 1,
+		expected: { ...expected, allFailedAsIntended: true, verificationErrorExit: DAFNY_VERIFICATION_ERROR_EXIT },
+		actual: { mutants: observed, allFailedAsIntended: allFailedValue, exit: run.exit, timedOut: run.timedOut },
+		artifacts,
+		failureReasons: failures,
+	};
+}
+
+function runChildAdverse(ctx: CampaignContext): ComposedPhaseResult {
+	const phaseId: ComposedPhaseId = "CHILD_ADVERSE";
+	const dir = phaseDir(ctx, phaseId);
+	const outPath = join(dir, "child-mutants.json");
+	const expectedDigests: Record<string, string> = {
+		[F02_MODEL_REL]: sha256File(join(ctx.repoRoot, F02_MODEL_REL)),
+		[F08_MODEL_REL]: sha256File(join(ctx.repoRoot, F08_MODEL_REL)),
+		runner: sha256File(join(ctx.repoRoot, CHILD_MUTANTS_RUNNER)),
+	};
+	const effectiveDafny = ctx.toolchain.dafny.path ?? "dafny";
+	const argv = [ctx.toolchain.bun.path ?? "bun", CHILD_MUTANTS_RUNNER, outPath];
+	const run = runChild(argv, {
+		cwd: ctx.repoRoot,
+		timeoutMs: 1_800_000,
+		env: { DAFNY: effectiveDafny },
+	});
+	const artifacts: ComposedArtifact[] = [writeArtifact(ctx, phaseId, "child-mutants.log", run.output)];
+	const failures: string[] = [];
+	if (run.spawnFailed) failures.push("CHILD_ADVERSE_SPAWN_FAILED");
+	if (run.timedOut) failures.push("CHILD_ADVERSE_TIMED_OUT");
+	if (run.exit !== 0) failures.push(`CHILD_ADVERSE_NONZERO_EXIT:${String(run.exit)}`);
+
+	let receipt: Record<string, unknown> | null = null;
+	if (!existsSync(outPath)) failures.push("CHILD_ADVERSE_RECEIPT_MISSING");
+	else {
+		artifacts.unshift({ path: toPosixRelative(ctx.repoRoot, outPath), sha256: sha256File(outPath) });
+		try {
+			receipt = JSON.parse(readFileSync(outPath, "utf8")) as Record<string, unknown>;
+		} catch {
+			failures.push("CHILD_ADVERSE_RECEIPT_MALFORMED");
+		}
+	}
+
+	const observed: Array<Record<string, unknown>> = [];
+	let allFailedValue: unknown = null;
+	if (receipt !== null) {
+		allFailedValue = receipt.allFailedAsIntended ?? null;
+		if (receipt.dafny !== effectiveDafny) failures.push("CHILD_ADVERSE_EFFECTIVE_SOLVER_MISMATCH");
+		if (receipt.version !== "4.11.0") failures.push(`CHILD_ADVERSE_DAFNY_VERSION:${String(receipt.version)}`);
+		const mutants = receipt.mutants;
+		if (!Array.isArray(mutants)) failures.push("CHILD_ADVERSE_MUTANTS_NOT_ARRAY");
+		else {
+			const seen: string[] = [];
+			for (const raw of mutants as Array<Record<string, unknown>>) {
+				const id = typeof raw.id === "string" ? raw.id : "(unlabelled)";
+				seen.push(id);
+				const spec = CHILD_MUTANT_EXPECTATIONS.find((entry) => entry.id === id);
+				const dafnyExit = raw.dafnyExit;
+				const failedAsIntended = raw.failedAsIntended;
+				const outputTail = typeof raw.outputTail === "string" ? raw.outputTail : "";
+				observed.push({
+					id,
+					dafnyExit,
+					failedAsIntended,
+					originalSha256: raw.originalSha256 ?? null,
+					mutatedSha256: raw.mutatedSha256 ?? null,
+				});
+				if (spec === undefined) {
+					failures.push(`CHILD_ADVERSE_UNEXPECTED_MUTANT:${id}`);
+					continue;
+				}
+				if (failedAsIntended !== true) failures.push(`CHILD_ADVERSE_MUTANT_NOT_REJECTED:${id}`);
+				if (dafnyExit !== DAFNY_VERIFICATION_ERROR_EXIT) {
+					failures.push(`CHILD_ADVERSE_MUTANT_NONSEMANTIC_EXIT:${id}:${String(dafnyExit)}`);
+				}
+				if (raw.originalSha256 !== expectedDigests[spec.modelRel]) {
+					failures.push(`CHILD_ADVERSE_MUTANT_ORIGINAL_DIGEST:${id}`);
+				}
+				if (/parse errors/i.test(outputTail) || /resolution\/type errors/i.test(outputTail)) {
+					failures.push(`CHILD_ADVERSE_MUTANT_NONSEMANTIC_DIAGNOSTIC:${id}`);
+				}
+				if (!/Dafny program verifier finished with \d+ verified, [1-9]\d* errors?/.test(outputTail)) {
+					failures.push(`CHILD_ADVERSE_MUTANT_NO_VERIFICATION_SUMMARY:${id}`);
+				}
+				for (const marker of spec.markers) {
+					if (!outputTail.includes(marker)) {
+						failures.push(`CHILD_ADVERSE_MUTANT_MISSING_DIAGNOSTIC_MARKER:${id}:${marker}`);
+					}
+				}
+			}
+			const expectedIds = CHILD_MUTANT_EXPECTATIONS.map((entry) => entry.id);
+			if (JSON.stringify(seen) !== JSON.stringify(expectedIds)) {
+				failures.push(`CHILD_ADVERSE_MUTANT_POPULATION:observed=${seen.join(",")}`);
+			}
+		}
+		if (allFailedValue !== true) failures.push("CHILD_ADVERSE_ALL_FAILED_NOT_TRUE");
+	}
+	return {
+		phaseId,
+		required: true,
+		status: failures.length === 0 ? "PASS" : "FAIL",
+		command: phaseCommand(run),
+		executionCount: 1,
+		expected: {
+			ids: CHILD_MUTANT_EXPECTATIONS.map((entry) => entry.id),
+			models: { [F02_MODEL_REL]: expectedDigests[F02_MODEL_REL], [F08_MODEL_REL]: expectedDigests[F08_MODEL_REL] },
+			runnerSha256: expectedDigests.runner,
+			effectiveDafny,
+			allFailedAsIntended: true,
+			verificationErrorExit: DAFNY_VERIFICATION_ERROR_EXIT,
+		},
+		actual: { mutants: observed, allFailedAsIntended: allFailedValue, exit: run.exit, timedOut: run.timedOut },
+		artifacts,
+		failureReasons: failures,
 	};
 }
 
