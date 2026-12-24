@@ -446,6 +446,13 @@ function buildGateKernelRegistrations(): Registration[] {
 			{ path: overlay.frozenContract, role: "frozen-contract" },
 			{ path: overlay.productionSource, role: "production-source" },
 			...(overlay.declarationSources ?? []).map((p) => ({ path: p, role: "declaration-source" })),
+			// ACT-CLINEMM-CQ-06-C4-C1-VTK03-DUAL-SCOPE-MANDATORY-CQ-ENROLLMENT-01 (W1b) —
+			// the overlay's EXECUTED harness + production differential driver are
+			// whole-file runner-bound inputs (the gate executes both). A guard
+			// reference alone did not freshness-bind a harness byte change. Both
+			// roles reuse the incumbent `runner` reader (runner_identities).
+			{ path: overlay.harness, role: "runner" },
+			{ path: overlay.differential, role: "runner" },
 			{ path: GATE_LOCKFILE_PATH, role: "lockfile" },
 			...GATE_RUNNER_PATHS.map((p) => ({ path: p, role: "runner" })),
 		]);

@@ -1012,7 +1012,7 @@ test("CQ03-C1-Q5 real CLI blocked/unsupported request is a non-success exit with
 	expect(outsideDir.stage()).toBe("INVALID_ARGUMENTS");
 	expect(outsideDir.writes.length).toBe(0);
 	expect(calls.length).toBe(0);
-}, 30_000);
+}, 120_000); // measured slowness: part (b) evaluates the REAL roster (~34s); bounded, not a retry
 
 test("CQ03-C1-Q6 multi-selection or excessive limit is rejected before invocation; read-only roster plan is retained", () => {
 	const fx = w3Stale();

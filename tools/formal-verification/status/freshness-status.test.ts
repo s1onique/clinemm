@@ -48,6 +48,7 @@ import {
 	buildRegistrations,
 	ESPC02_SUBJECT_ID,
 	SDT05_SUBJECT_ID,
+	SDT02_SUBJECT_ID,
 	OPD_TARGET_SUBJECT_ID,
 	GATE_FLAKE_LOCK_PATH,
 	GATE_KERNEL_RECEIPT,
@@ -980,11 +981,19 @@ const ESPC02_ADDED = ESPC02_SUBJECT_ID;
  * an exact set (no order sensitivity). Assertion strength is unchanged.
  */
 const SDT05_ADDED = SDT05_SUBJECT_ID;
-const EXPECTED_ADDED: readonly string[] = [OPD_ADDED, ESPC02_ADDED, SDT05_ADDED].sort();
+/**
+ * ACT-CLINEMM-CQ-06-C4-C1 — the SDT-02 composed subject was enrolled and
+ * accepted CURRENT by the parent cohort ACT, so the live inventory now reports
+ * the FOURTH discovery `added` entry (SDT-02) and counts moved 24→25 with
+ * PARTIAL 4→5. The 21-subject CQ-01 census stays frozen; the added list is
+ * asserted as an exact set (no order sensitivity). Assertion strength unchanged.
+ */
+const SDT02_ADDED = SDT02_SUBJECT_ID;
+const EXPECTED_ADDED: readonly string[] = [OPD_ADDED, ESPC02_ADDED, SDT05_ADDED, SDT02_ADDED].sort();
 
-test("IT4 live inventory reconciles the 21-subject CQ-01 census (+OPD +ESPC +SDT05 discovery subjects)", () => {
-	expect(baseReport.summary.subjectCount).toBe(24);
-	expect(baseReport.summary.historical).toEqual({ QUALIFIED: 14, PARTIAL: 4, NOT_QUALIFIED: 2, UNKNOWN: 4 });
+test("IT4 live inventory reconciles the 21-subject CQ-01 census (+OPD +ESPC +SDT05 +SDT02 discovery subjects)", () => {
+	expect(baseReport.summary.subjectCount).toBe(25);
+	expect(baseReport.summary.historical).toEqual({ QUALIFIED: 14, PARTIAL: 5, NOT_QUALIFIED: 2, UNKNOWN: 4 });
 	expect(baseReport.baselineReconciliation).not.toBeNull();
 	expect(baseReport.baselineReconciliation?.censusSubjectCount).toBe(21);
 	expect([...(baseReport.baselineReconciliation?.added ?? [])].sort()).toEqual([...EXPECTED_ADDED]);

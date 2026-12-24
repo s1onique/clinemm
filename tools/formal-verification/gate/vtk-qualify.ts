@@ -3192,6 +3192,18 @@ function baseReceipt(scope: string, verdict: "PASS" | "FAIL", extra: Record<stri
 	for (const p of ["tools/formal-verification/gate/vtk-qualify.ts", "tools/formal-verification/gate/kernels.ts"]) {
 		runnerIdentities[p] = existsSync(join(ROOT, p)) ? sha256(read(join(ROOT, p))) : "unavailable"
 	}
+	// ACT-CLINEMM-CQ-06-C4-C1-VTK03-DUAL-SCOPE-MANDATORY-CQ-ENROLLMENT-01 (W1b) —
+	// bind every overlay's EXECUTED harness + production differential driver as
+	// whole-file runner identities. `checkDifferential` copies the harness into
+	// the work dir and runs the differential, so these are consumed executable
+	// inputs: a guard reference alone does NOT freshness-bind a harness byte
+	// change. Reuses the incumbent `runner_identities` map + `runner` role
+	// reader; the two gate files above are conserved unchanged.
+	for (const o of OVERLAYS) {
+		for (const p of [o.harness, o.differential]) {
+			runnerIdentities[p] = existsSync(join(ROOT, p)) ? sha256(read(join(ROOT, p))) : "unavailable"
+		}
+	}
 	const declarationSources = [...new Set(OVERLAYS.flatMap((o) => o.declarationSources ?? []))].sort()
 	const declarationClosureIdentities: Record<string, string> = {}
 	for (const p of declarationSources) {
