@@ -76,9 +76,9 @@ export const SDT05_COMPOSED_RECEIPT_FILENAME = "campaign-receipt.json" as const;
  * historical receipt.
  */
 export const SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID =
-	"ACT-CLINEMM-CQ-06-C3-C2-C1-SDT05-POST-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01" as const;
+	"ACT-CLINEMM-CQ-06-C3-C2-C2-SDT05-POST-SDT06-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01" as const;
 export const SDT05_TRANSPORT_EVIDENCE_ROOT =
-	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C1-SDT05-POST-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01" as const;
+	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C2-SDT05-POST-SDT06-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01" as const;
 /** Env channel the incumbent selective transport uses to hand the fresh identity. */
 export const SDT05_TRANSPORT_EXECUTION_OWNER_ENV = "CLINEMM_SDT05_EXECUTION_OWNER_ACT" as const;
 export const SDT05_TRANSPORT_EVIDENCE_ROOT_ENV = "CLINEMM_SDT05_EVIDENCE_ROOT" as const;
@@ -111,6 +111,19 @@ export const SDT05_AUTHORIZED_HISTORICAL_READ_CONTEXTS: readonly Sdt05Authorized
 		qualifiedSubjectCommit: "4dbbded18877b9bec7736694914fa7491f24d2ae",
 		qualifiedSubjectTree: "7bfcfd181b509d7a868d6d36076a430d640ccdbc",
 	},
+	{
+		// ACT-CLINEMM-CQ-06-C3-C2-C2 — the incumbent C3-C2-C1 accepted baseline is
+		// now a historical READ context: its exact accepted tuple authorizes READING
+		// (validating) that incumbent receipt as a stale-on-drift baseline under its
+		// own committed bytes. It never authorizes a fresh write.
+		acceptanceId: "ACC-CQ03-SDT05-EXACT-CONTENT-SEARCH-ef133c87c4c1",
+		executionOwnerAct:
+			"ACT-CLINEMM-CQ-06-C3-C2-C1-SDT05-POST-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01",
+		evidenceRoot:
+			".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C1-SDT05-POST-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01",
+		qualifiedSubjectCommit: "9fd173b2510f746b57b3b80ca026e02c24dc6556",
+		qualifiedSubjectTree: "b3d12f3cfed8f82e88e6ace22a2b9bd3f0d9b581",
+	},
 ];
 
 /**
@@ -122,6 +135,7 @@ export const SDT05_AUTHORIZED_HISTORICAL_READ_CONTEXTS: readonly Sdt05Authorized
 export const SDT05_SEALED_EXECUTION_ROOTS = [
 	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C1-C1-SDT05-SOURCE-CLOSURE-AND-EXECUTABLE-QUALIFICATION-01",
 	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01",
+	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C1-SDT05-POST-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01",
 ] as const;
 
 export interface Sdt05CampaignExecutionIdentity {

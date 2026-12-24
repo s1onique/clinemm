@@ -627,3 +627,183 @@ test("SDT05-W1-14 a fresh SDT-05 write is refused inside every sealed historical
 		).ok,
 	).toBe(false);
 });
+
+// ============================================================================
+// ACT-CLINEMM-CQ-06-C3-C2-C2 — POST-SDT06 INTEGRATION REBINDING DISCRIMINATORS.
+// The prior renewal (C3-C2-C1) is now a HISTORICAL READ context and a SEALED
+// custody root; the fresh execution identity is rebound to THIS act.
+// ============================================================================
+
+/** The exact incumbent C3-C2-C1 tuple appended as the new historical read. */
+const INCUMBENT_READ = SDT05_AUTHORIZED_HISTORICAL_READ_CONTEXTS.find(
+	(ctx) => ctx.acceptanceId === "ACC-CQ03-SDT05-EXACT-CONTENT-SEARCH-ef133c87c4c1",
+)!;
+const PRIOR_RENEWAL_ROOT =
+	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C1-SDT05-POST-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01";
+
+test("SDT05-W1-15 the incumbent C3-C2-C1 tuple is the appended historical read context with exact bound values", () => {
+	expect(INCUMBENT_READ.executionOwnerAct).toBe(
+		"ACT-CLINEMM-CQ-06-C3-C2-C1-SDT05-POST-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01",
+	);
+	expect(INCUMBENT_READ.evidenceRoot).toBe(PRIOR_RENEWAL_ROOT);
+	expect(INCUMBENT_READ.qualifiedSubjectCommit).toBe("9fd173b2510f746b57b3b80ca026e02c24dc6556");
+	expect(INCUMBENT_READ.qualifiedSubjectTree).toBe("b3d12f3cfed8f82e88e6ace22a2b9bd3f0d9b581");
+	// The older historical 436e17d5ebc5 tuple is retained, untouched.
+	const older = SDT05_AUTHORIZED_HISTORICAL_READ_CONTEXTS.find(
+		(ctx) => ctx.acceptanceId === "ACC-CQ03-SDT05-EXACT-CONTENT-SEARCH-436e17d5ebc5",
+	);
+	expect(older?.qualifiedSubjectCommit).toBe("4dbbded18877b9bec7736694914fa7491f24d2ae");
+	// The prior renewal root is SEALED custody, never a fresh write destination.
+	expect((SDT05_SEALED_EXECUTION_ROOTS as readonly string[]).includes(PRIOR_RENEWAL_ROOT)).toBe(true);
+	// The fresh execution identity is rebound to THIS act only (no obsolete authority).
+	expect(SDT05_TRANSPORT_EVIDENCE_ROOT).not.toBe(PRIOR_RENEWAL_ROOT);
+	expect(SDT05_TRANSPORT_EVIDENCE_ROOT).toBe(SELECTIVE_SDT05_TRANSPORT_EVIDENCE_ROOT);
+	expect(SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID).toBe(
+		"ACT-CLINEMM-CQ-06-C3-C2-C2-SDT05-POST-SDT06-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01",
+	);
+});
+
+
+
+test("SDT05-W1-16 the incumbent C3-C2-C1 accepted receipt stays a VALID historical STALE baseline (not UNKNOWN) after the rebind", () => {
+	// The committed index selects the incumbent C3-C2-C1 acceptance (ef133c87c4c1)
+	// as the active SDT-05 row; read under ITS OWN exact tuple it is a valid
+	// historical baseline observed STALE on real input drift — never UNKNOWN due to
+	// the owner change and never an owner/root refusal.
+	const committed = report.subjects.find((s) => s.subjectId === SDT05_SUBJECT_ID);
+	expect(committed?.baseline.valid).toBe(true);
+	expect(committed?.baseline.selection.source).toBe("ACCEPTED_INDEX_ENTRY");
+	expect(committed?.baseline.selection.acceptanceId).toBe(INCUMBENT_READ.acceptanceId);
+	expect(committed?.applicability.status).toBe("STALE");
+	const codes = (committed?.applicability.reasons ?? []).map((r) => r.code);
+	expect(codes).toContain("INPUT_CHANGED");
+	expect(codes).not.toContain("SDT05_EXECUTION_OWNER_ACT_MISMATCH");
+	expect(codes).not.toContain("SDT05_INVOCATION_ROOT_UNCONFINED");
+	expect(codes).not.toContain("SDT05_ACCEPTED_READ_CONTEXT_UNRESOLVED");
+	// The stale plan for the incumbent subject is RUN_CANDIDATE, never DIAGNOSE/UNKNOWN.
+	const plan = buildSelectivePlan(report, {
+		selected: [SDT05_SUBJECT_ID],
+		execute: true,
+		limit: 1,
+		environment: ENV_OK,
+		registrations: buildRegistrations(),
+	});
+	const entry = plan.entries.find((e) => e.subjectId === SDT05_SUBJECT_ID);
+	expect(entry?.supported).toBe(true);
+	expect(entry?.selectionAction).toBe("RUN_CANDIDATE");
+	expect(plan.entries.filter((e) => e.willExecute).map((e) => e.subjectId)).toEqual([SDT05_SUBJECT_ID]);
+});
+
+test("SDT05-W1-17 the incumbent historical read tuple refuses on wrong root/commit/tree/acceptance and never falls back to the fresh identity", () => {
+	const adapter = composedProofFamilyFor(SDT05_COMPOSED_BINDING_KIND);
+	expect(adapter?.resolveAcceptedReadContext).toBeDefined();
+	const resolve = adapter!.resolveAcceptedReadContext!;
+	const receiptPath = `${INCUMBENT_READ.evidenceRoot}/invocation-9fd173b2510f/campaign-receipt.json`;
+	// Exact tuple resolves to the incumbent historical (owner, root).
+	const exact = resolve({
+		acceptanceId: INCUMBENT_READ.acceptanceId,
+		receiptPath,
+		qualifiedSubjectCommit: INCUMBENT_READ.qualifiedSubjectCommit,
+		qualifiedSubjectTree: INCUMBENT_READ.qualifiedSubjectTree,
+	});
+	expect(exact.ok).toBe(true);
+	if (exact.ok) {
+		expect(exact.context.executionOwnerAct).toBe(INCUMBENT_READ.executionOwnerAct);
+		expect(exact.context.confinedEvidenceRoot).toBe(INCUMBENT_READ.evidenceRoot);
+	}
+	// wrong commit / wrong tree refuse.
+	expect(
+		resolve({
+			acceptanceId: INCUMBENT_READ.acceptanceId,
+			receiptPath,
+			qualifiedSubjectCommit: HEADER,
+			qualifiedSubjectTree: INCUMBENT_READ.qualifiedSubjectTree,
+		}).ok,
+	).toBe(false);
+	expect(
+		resolve({
+			acceptanceId: INCUMBENT_READ.acceptanceId,
+			receiptPath,
+			qualifiedSubjectCommit: INCUMBENT_READ.qualifiedSubjectCommit,
+			qualifiedSubjectTree: "0".repeat(40),
+		}).ok,
+	).toBe(false);
+	// forged root refuses.
+	expect(
+		resolve({
+			acceptanceId: INCUMBENT_READ.acceptanceId,
+			receiptPath: `${INCUMBENT_READ.evidenceRoot}-forged/invocation-9fd173b2510f/campaign-receipt.json`,
+			qualifiedSubjectCommit: INCUMBENT_READ.qualifiedSubjectCommit,
+			qualifiedSubjectTree: INCUMBENT_READ.qualifiedSubjectTree,
+		}).ok,
+	).toBe(false);
+	// MIXED: incumbent acceptance id with a receipt under the fresh root never
+	// falls back to the fresh identity.
+	expect(
+		resolve({
+			acceptanceId: INCUMBENT_READ.acceptanceId,
+			receiptPath: `${SDT05_TRANSPORT_EVIDENCE_ROOT}/invocation-${HEADER.slice(0, 12)}/campaign-receipt.json`,
+			qualifiedSubjectCommit: INCUMBENT_READ.qualifiedSubjectCommit,
+			qualifiedSubjectTree: INCUMBENT_READ.qualifiedSubjectTree,
+		}).ok,
+	).toBe(false);
+	// A fresh acceptance id pointing into the sealed prior renewal root refuses.
+	expect(
+		resolve({
+			acceptanceId: "ACC-CQ03-SDT05-EXACT-CONTENT-SEARCH-freshsuccessor",
+			receiptPath,
+			qualifiedSubjectCommit: HEADER,
+			qualifiedSubjectTree: "0".repeat(40),
+		}).ok,
+	).toBe(false);
+});
+
+
+test("SDT05-W1-18 the rebound fresh owner/root pair is admitted, and old/mixed/foreign/sealed pairs are refused", () => {
+	// The exact NEW fresh pair passes.
+	const authorized = resolveSdt05CampaignIdentity({
+		[SDT05_TRANSPORT_EXECUTION_OWNER_ENV]: SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+		[SDT05_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT05_TRANSPORT_EVIDENCE_ROOT,
+	});
+	expect(authorized.ok).toBe(true);
+	const refused = (env: Record<string, string>): boolean => !resolveSdt05CampaignIdentity(env).ok;
+	// OLD (now historical) pair — the previous renewal's owner/root — is refused.
+	expect(
+		refused({
+			[SDT05_TRANSPORT_EXECUTION_OWNER_ENV]: INCUMBENT_READ.executionOwnerAct,
+			[SDT05_TRANSPORT_EVIDENCE_ROOT_ENV]: INCUMBENT_READ.evidenceRoot,
+		}),
+	).toBe(true);
+	// MIXED: new owner with the OLD root, and old owner with the NEW root.
+	expect(
+		refused({
+			[SDT05_TRANSPORT_EXECUTION_OWNER_ENV]: SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+			[SDT05_TRANSPORT_EVIDENCE_ROOT_ENV]: INCUMBENT_READ.evidenceRoot,
+		}),
+	).toBe(true);
+	expect(
+		refused({
+			[SDT05_TRANSPORT_EXECUTION_OWNER_ENV]: INCUMBENT_READ.executionOwnerAct,
+			[SDT05_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT05_TRANSPORT_EVIDENCE_ROOT,
+		}),
+	).toBe(true);
+	// FOREIGN owner with the authorized root.
+	expect(
+		refused({
+			[SDT05_TRANSPORT_EXECUTION_OWNER_ENV]: "ACT-CLINEMM-FOREIGN-01",
+			[SDT05_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT05_TRANSPORT_EVIDENCE_ROOT,
+		}),
+	).toBe(true);
+	// A fresh write inside the sealed prior renewal root refuses at the confined-dir guard.
+	const sealedWrite = resolveConfinedOutputDir(
+		REPO_ROOT,
+		`${PRIOR_RENEWAL_ROOT}/invocation-${HEADER.slice(0, 12)}`,
+		SDT05_TRANSPORT_EVIDENCE_ROOT,
+	);
+	expect(sealedWrite.ok).toBe(false);
+	if (!sealedWrite.ok) {
+		const joined = sealedWrite.reasons.join(",");
+		expect(/OUT_DIR_INSIDE_SEALED_ROOT|OUT_DIR_OUTSIDE_ACT_OWNED_ROOT/.test(joined)).toBe(true);
+	}
+});
+
