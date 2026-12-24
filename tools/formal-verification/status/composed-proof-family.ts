@@ -28,6 +28,7 @@ import {
 	ESPC02_COMPOSED_SCOPE,
 	ESPC02_COMPOSED_SOURCE_INPUTS,
 	ESPC02_COMPOSED_SUBJECT_ID,
+	ESPC02_EXECUTION_OWNER_ACT_ID,
 	ESPC02_FINAL_PHASE_ID,
 } from "../verification/espc02.composed.campaign.ts";
 import {
@@ -39,6 +40,8 @@ import {
 	SDT05_COMPOSED_SOURCE_INPUTS,
 	SDT05_COMPOSED_SUBJECT_ID,
 	SDT05_FINAL_PHASE_ID,
+	SDT05_TRANSPORT_EVIDENCE_ROOT,
+	SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 } from "../verification/sdt05.composed.campaign.ts";
 
 /** Evidence view shared by both composed families (identical shape). */
@@ -99,7 +102,8 @@ export interface ComposedProofBindingView {
 	readonly requiredScopes: readonly string[];
 	readonly requiredInputs: readonly { readonly path: string; readonly role: string }[];
 	readonly executionOwnerAct: string;
-	readonly confinedEvidenceRoot: string;
+	/** Present only on a family whose binding carries a confined ACT-owned root. */
+	readonly confinedEvidenceRoot?: string;
 }
 
 export interface ComposedProofRegistrationView {
@@ -124,6 +128,10 @@ export interface ComposedProofFamilyAdapter {
 	readonly notIndexedReasonCode: string;
 	/** Prefix of the invocation-root custody reason codes for this family. */
 	readonly custodyCodePrefix: string;
+	/** Exact execution-owner ACT the family's binding must declare. */
+	readonly executionOwnerAct: string;
+	/** Exact confined ACT-owned root the binding must declare (null: no field). */
+	readonly confinedEvidenceRoot: string | null;
 	parseReceipt(text: string, options: ComposedProofParseOptions): ComposedProofParseOutcome;
 }
 
@@ -141,6 +149,8 @@ const ESPC02_ADAPTER: ComposedProofFamilyAdapter = {
 	receiptFilename: ESPC02_COMPOSED_RECEIPT_FILENAME,
 	notIndexedReasonCode: "ESPC_BINDING_ACCEPTANCE_NOT_INDEXED",
 	custodyCodePrefix: "ESPC",
+	executionOwnerAct: ESPC02_EXECUTION_OWNER_ACT_ID,
+	confinedEvidenceRoot: null,
 	parseReceipt: (text, options) => {
 		const parsed = parseEspcComposedReceipt(text, {
 			evidence: options.evidence,
@@ -177,6 +187,8 @@ const SDT05_ADAPTER: ComposedProofFamilyAdapter = {
 	receiptFilename: SDT05_COMPOSED_RECEIPT_FILENAME,
 	notIndexedReasonCode: "SDT05_BINDING_ACCEPTANCE_NOT_INDEXED",
 	custodyCodePrefix: "SDT05",
+	executionOwnerAct: SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+	confinedEvidenceRoot: SDT05_TRANSPORT_EVIDENCE_ROOT,
 	parseReceipt: (text, options) => {
 		const parsed = parseSdt05ComposedReceipt(text, {
 			evidence: options.evidence,
@@ -250,6 +262,13 @@ export function composedProofClosureMatches(
 		if (binding.requiredPhases[i] !== adapter.phaseRoster[i]) return false;
 	}
 	if (binding.finalPhaseId !== adapter.finalPhaseId) return false;
+	// The binding must declare the family's EXACT fresh execution owner, and (for
+	// a family that carries one) the family's exact confined ACT-owned root. A
+	// historical owner or a foreign ACT's root never closes.
+	if (binding.executionOwnerAct !== adapter.executionOwnerAct) return false;
+	if (adapter.confinedEvidenceRoot !== null && binding.confinedEvidenceRoot !== adapter.confinedEvidenceRoot) {
+		return false;
+	}
 	if (!sameStringSet(binding.requiredScopes, adapter.requiredPhaseScopes)) return false;
 	if (binding.requiredInputs.length !== adapter.requiredInputs.length) return false;
 	const expected = new Map(adapter.requiredInputs.map((i) => [i.path, i.role] as const));
