@@ -385,6 +385,28 @@ export const VTK03_CLASSIFICATION_CANONICAL_SCOPE = VTK03_CLASSIFICATION_KERNEL.
 export const VTK03_DECISION_SUBJECT_ID = VTK03_DECISION_KERNEL.subjectId;
 export const VTK03_DECISION_CANONICAL_SCOPE = VTK03_DECISION_KERNEL.scope;
 
+/**
+ * ACT-CLINEMM-CQ-06-C4-C2 — incumbent-authoritative VTK-04 + VTK-06 enrollment
+ * identities, derived EXACTLY as the VTK-03 identities above from the LIVE
+ * incumbent `KERNELS` roster (`vtk-kernel.<kernelId>` + `kernel.scope`). No
+ * duplicated subject/scope table is introduced: the mandatory-cohort policy
+ * consumes these constants.
+ *
+ * VTK-04 is ONE scope (`editor-auto-approval`); VTK-06 is TWO distinct scopes
+ * over the same overlay/harness (`local-receipt-gate`, `local-observed-subject`).
+ */
+const VTK04_EDITOR_AUTO_APPROVAL_KERNEL = incumbentGateKernelIdentity("editor-auto-approval");
+const VTK06_LOCAL_RECEIPT_GATE_KERNEL = incumbentGateKernelIdentity("local-receipt-gate");
+const VTK06_LOCAL_OBSERVED_SUBJECT_KERNEL = incumbentGateKernelIdentity("local-observed-subject");
+
+export const VTK04_EDITOR_AUTO_APPROVAL_SUBJECT_ID = VTK04_EDITOR_AUTO_APPROVAL_KERNEL.subjectId;
+export const VTK04_EDITOR_AUTO_APPROVAL_CANONICAL_SCOPE = VTK04_EDITOR_AUTO_APPROVAL_KERNEL.scope;
+export const VTK06_LOCAL_RECEIPT_GATE_SUBJECT_ID = VTK06_LOCAL_RECEIPT_GATE_KERNEL.subjectId;
+export const VTK06_LOCAL_RECEIPT_GATE_CANONICAL_SCOPE = VTK06_LOCAL_RECEIPT_GATE_KERNEL.scope;
+export const VTK06_LOCAL_OBSERVED_SUBJECT_SUBJECT_ID = VTK06_LOCAL_OBSERVED_SUBJECT_KERNEL.subjectId;
+export const VTK06_LOCAL_OBSERVED_SUBJECT_CANONICAL_SCOPE =
+	VTK06_LOCAL_OBSERVED_SUBJECT_KERNEL.scope;
+
 function dedupeInputs(inputs: readonly RequiredInput[]): RequiredInput[] {
 	const seen = new Map<string, RequiredInput>();
 	for (const i of inputs) if (!seen.has(i.path)) seen.set(i.path, i);

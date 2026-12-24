@@ -47,6 +47,12 @@ import {
 	VTK03_CLASSIFICATION_SUBJECT_ID,
 	VTK03_DECISION_CANONICAL_SCOPE,
 	VTK03_DECISION_SUBJECT_ID,
+	VTK04_EDITOR_AUTO_APPROVAL_CANONICAL_SCOPE,
+	VTK04_EDITOR_AUTO_APPROVAL_SUBJECT_ID,
+	VTK06_LOCAL_OBSERVED_SUBJECT_CANONICAL_SCOPE,
+	VTK06_LOCAL_OBSERVED_SUBJECT_SUBJECT_ID,
+	VTK06_LOCAL_RECEIPT_GATE_CANONICAL_SCOPE,
+	VTK06_LOCAL_RECEIPT_GATE_SUBJECT_ID,
 	buildRegistrations,
 	type Registration,
 } from "./registrations.ts";
@@ -136,7 +142,7 @@ export interface CiMandatoryCohortMember {
 	readonly scope: string;
 }
 
-export const CI_MANDATORY_COHORT_POLICY_VERSION = "cq06-six-subject-mandatory-cohort-v1";
+export const CI_MANDATORY_COHORT_POLICY_VERSION = "cq06-nine-subject-mandatory-cohort-v1";
 
 export const CI_MANDATORY_COHORT_POLICY: readonly CiMandatoryCohortMember[] = [
 	{ subjectId: CI_MANDATORY_SUBJECT_ID, scope: CI_MANDATORY_QUALIFICATION_SCOPE },
@@ -151,6 +157,18 @@ export const CI_MANDATORY_COHORT_POLICY: readonly CiMandatoryCohortMember[] = [
 	// incumbent KERNELS-derived subject/scope pairs (no duplicated roster).
 	{ subjectId: VTK03_CLASSIFICATION_SUBJECT_ID, scope: VTK03_CLASSIFICATION_CANONICAL_SCOPE },
 	{ subjectId: VTK03_DECISION_SUBJECT_ID, scope: VTK03_DECISION_CANONICAL_SCOPE },
+	// ACT-CLINEMM-CQ-06-C4-C2 — the VTK-04 single scope and the TWO VTK-06
+	// scopes appended ONLY after each committed accepted CURRENT existed
+	// (ACC-CQ03-EDITOR-AUTO-APPROVAL-2f8a9225546a superseding
+	// ACC-CQ02C1-EDITOR-AUTO-APPROVAL-001, ACC-CQ03-LOCAL-RECEIPT-GATE-301b27e8fd26,
+	// ACC-CQ03-LOCAL-OBSERVED-SUBJECT-ed89bdf62958). VTK-06 is two DISTINCT scopes
+	// over the SAME overlay/harness (`harness_vtk06.dfy`), so the nine-subject
+	// denominator covers seven distinct proof families. Every identity is the
+	// incumbent KERNELS-derived subject/scope pair (no duplicated roster, no
+	// auto-enrollment from the accepted index).
+	{ subjectId: VTK04_EDITOR_AUTO_APPROVAL_SUBJECT_ID, scope: VTK04_EDITOR_AUTO_APPROVAL_CANONICAL_SCOPE },
+	{ subjectId: VTK06_LOCAL_RECEIPT_GATE_SUBJECT_ID, scope: VTK06_LOCAL_RECEIPT_GATE_CANONICAL_SCOPE },
+	{ subjectId: VTK06_LOCAL_OBSERVED_SUBJECT_SUBJECT_ID, scope: VTK06_LOCAL_OBSERVED_SUBJECT_CANONICAL_SCOPE },
 ];
 
 /** Conservation / read-only reuse control reported alongside (does not gate). */
@@ -659,12 +677,18 @@ export function buildReportOnlyRoster(
 	registrations: readonly Registration[],
 ): CiReportOnlyRow[] {
 	const supported = new Set(supportedRouteRoster(registrations).map((r) => r.subjectId));
+	const mandatory = new Set(CI_MANDATORY_COHORT_POLICY.map((m) => m.subjectId));
 	return report.subjects.map((s) => ({
 		subjectId: s.subjectId,
 		applicability: s.applicability.status,
 		scope: s.applicability.scope ?? null,
 		supported: supported.has(s.subjectId),
-		conservationControl: s.subjectId === CI_CONSERVATION_CONTROL_SUBJECT_ID,
+		// ACT-CLINEMM-CQ-06-C4-C2 — `vtk-kernel.editor-auto-approval` is now an
+		// EXPLICIT MANDATORY cohort member. Its historical non-gating
+		// conservation-control label is suppressed for a mandatory member so the
+		// report-only row can never read as an exemption from the required check:
+		// its absence/refusal fails the cohort exactly like every other member.
+		conservationControl: s.subjectId === CI_CONSERVATION_CONTROL_SUBJECT_ID && !mandatory.has(s.subjectId),
 	}));
 }
 

@@ -26,6 +26,12 @@ import {
 	VTK03_CLASSIFICATION_SUBJECT_ID,
 	VTK03_DECISION_CANONICAL_SCOPE,
 	VTK03_DECISION_SUBJECT_ID,
+	VTK04_EDITOR_AUTO_APPROVAL_CANONICAL_SCOPE,
+	VTK04_EDITOR_AUTO_APPROVAL_SUBJECT_ID,
+	VTK06_LOCAL_OBSERVED_SUBJECT_CANONICAL_SCOPE,
+	VTK06_LOCAL_OBSERVED_SUBJECT_SUBJECT_ID,
+	VTK06_LOCAL_RECEIPT_GATE_CANONICAL_SCOPE,
+	VTK06_LOCAL_RECEIPT_GATE_SUBJECT_ID,
 	GATE_FLAKE_LOCK_PATH,
 	GATE_LOCKFILE_PATH,
 	GATE_PACKAGE_JSON_PATH,
@@ -423,12 +429,13 @@ test("CI01 renewal-only committed CURRENT is NOT a cohort PASS (BLOCKED, no fals
 		expect(o.stage).toBe("BLOCKED");
 		expect(o.exit).toBe(SELECTIVE_EXIT_BLOCKED);
 		expect(o.committedAcceptance).toBe(false);
-		// CQ-06 C4-C1: the cohort aggregate is explicit: denominator 6
-		// (renewal, ESPC, SDT-05, SDT-02, VTK-03 classification + decision),
+		// CQ-06 C4-C2: the cohort aggregate is explicit: denominator 9
+		// (renewal, ESPC, SDT-05, SDT-02, VTK-03 classification + decision,
+		// VTK-04 editor-auto-approval, VTK-06 receipt-gate + observed-subject),
 		// renewal CURRENT, the rest registration missing. A single-subject
-		// registration never stands in for all six.
-		expect(o.cohort?.denominator).toBe(6);
-		expect(o.cohort?.members.length).toBe(6);
+		// registration never stands in for all nine.
+		expect(o.cohort?.denominator).toBe(9);
+		expect(o.cohort?.members.length).toBe(9);
 		expect(o.cohort?.members[0]?.subjectId).toBe(CI_MANDATORY_SUBJECT_ID);
 		expect(o.cohort?.members[0]?.status).toBe("CURRENT");
 		expect(o.cohort?.members[1]?.subjectId).toBe(ESPC02_SUBJECT_ID);
@@ -441,6 +448,12 @@ test("CI01 renewal-only committed CURRENT is NOT a cohort PASS (BLOCKED, no fals
 		expect(o.cohort?.members[4]?.status).toBeNull();
 		expect(o.cohort?.members[5]?.subjectId).toBe(VTK03_DECISION_SUBJECT_ID);
 		expect(o.cohort?.members[5]?.status).toBeNull();
+		expect(o.cohort?.members[6]?.subjectId).toBe(VTK04_EDITOR_AUTO_APPROVAL_SUBJECT_ID);
+		expect(o.cohort?.members[6]?.status).toBeNull();
+		expect(o.cohort?.members[7]?.subjectId).toBe(VTK06_LOCAL_RECEIPT_GATE_SUBJECT_ID);
+		expect(o.cohort?.members[7]?.status).toBeNull();
+		expect(o.cohort?.members[8]?.subjectId).toBe(VTK06_LOCAL_OBSERVED_SUBJECT_SUBJECT_ID);
+		expect(o.cohort?.members[8]?.status).toBeNull();
 		expect(o.reasonCodes).toContain("CI_COHORT_REGISTRATION_MISSING");
 		expect(h.calls.length).toBe(0);
 		// no artifact / receipt / index bytes were produced
@@ -870,8 +883,10 @@ test("CI09 mandatory scope exists in real registrations; no auto-enrollment; con
 	expect(withNew.ok).toBe(true);
 	expect(withNew.subjectId).toBe(CI_MANDATORY_SUBJECT_ID);
 
-	// report-only roster keeps the whole discovered roster visible and flags the
-	// conservation control; it never alters the mandatory verdict.
+	// report-only roster keeps the whole discovered roster visible; it never alters
+	// the mandatory verdict. CQ-06 C4-C2: `editor-auto-approval` is now an EXPLICIT
+	// MANDATORY member, so the stale historical non-gating conservation-control
+	// label is suppressed for it (it can never read as an exemption).
 	const fx = ciCurrent();
 	const regs = [
 		fx.registration,
@@ -881,7 +896,8 @@ test("CI09 mandatory scope exists in real registrations; no auto-enrollment; con
 	const report = evaluateStatus(snap, { observer: SUPPRESSED_OBSERVER, registrations: regs });
 	const roster = buildReportOnlyRoster(report, regs);
 	const control = roster.find((r) => r.subjectId === CI_CONSERVATION_CONTROL_SUBJECT_ID);
-	expect(control?.conservationControl).toBe(true);
+	expect(CI_CONSERVATION_CONTROL_SUBJECT_ID).toBe(VTK04_EDITOR_AUTO_APPROVAL_SUBJECT_ID);
+	expect(control?.conservationControl).toBe(false);
 	expect(roster.some((r) => r.subjectId === SUBJECT)).toBe(true);
 });
 
@@ -1062,7 +1078,7 @@ test("COHORT-01 GREEN: exact members CURRENT + guard PASS -> aggregate PASS, exi
 	expect(o.exit).toBe(SELECTIVE_EXIT_OK);
 	expect(o.freshness.verdict).toBe("PASS");
 	expect(o.cohort?.kind).toBe("REQUIRED_MANDATORY_COHORT");
-	expect(o.cohort?.denominator).toBe(6);
+	expect(o.cohort?.denominator).toBe(9);
 	expect(o.cohort?.members.length).toBe(CI_MANDATORY_COHORT_POLICY.length);
 	expect(o.cohort?.members.map((m) => m.subjectId)).toEqual([
 		CI_MANDATORY_SUBJECT_ID,
@@ -1071,6 +1087,9 @@ test("COHORT-01 GREEN: exact members CURRENT + guard PASS -> aggregate PASS, exi
 		SDT02_SUBJECT_ID,
 		VTK03_CLASSIFICATION_SUBJECT_ID,
 		VTK03_DECISION_SUBJECT_ID,
+		VTK04_EDITOR_AUTO_APPROVAL_SUBJECT_ID,
+		VTK06_LOCAL_RECEIPT_GATE_SUBJECT_ID,
+		VTK06_LOCAL_OBSERVED_SUBJECT_SUBJECT_ID,
 	]);
 	expect(o.cohort?.members.every((m) => m.status === "CURRENT" && m.resolved)).toBe(true);
 	expect(o.cohort?.members.every((m) => (m.acceptanceId ?? "").startsWith("ACC-CQ03-"))).toBe(true);
@@ -1129,11 +1148,15 @@ test("COHORT-03 refusals: converse (ESPC CURRENT + renewal UNKNOWN) and both non
 	});
 	const h2 = cohortCli(both);
 	expect(runCiCli(["--mode", "check"], h2.io)).toBe(SELECTIVE_EXIT_QUALIFICATION_FAILURE);
-	// CQ-06 C4-C1: renewal + ESPC UNKNOWN while the SDT-05, SDT-02 and both VTK-03
-	// members stay CURRENT — the 6-member cohort still refuses (no partial green).
+	// CQ-06 C4-C2: renewal + ESPC UNKNOWN while the SDT-05, SDT-02, both VTK-03 and
+	// the three newly enrolled VTK-04/VTK-06 members stay CURRENT — the 9-member
+	// cohort still refuses (no partial green).
 	expect(h2.outcome().cohort?.members.map((m) => m.status)).toEqual([
 		"UNKNOWN",
 		"UNKNOWN",
+		"CURRENT",
+		"CURRENT",
+		"CURRENT",
 		"CURRENT",
 		"CURRENT",
 		"CURRENT",
@@ -1188,7 +1211,7 @@ test("COHORT-09 SDT-05 missing accepted-index entry refuses the mandatory cohort
 	const o = h.outcome();
 	expect(code).not.toBe(SELECTIVE_EXIT_OK);
 	expect(o.freshness.verdict).toBe("FAIL");
-	expect(o.cohort?.denominator).toBe(6);
+	expect(o.cohort?.denominator).toBe(9);
 	expect(o.cohort?.members.map((m) => m.subjectId)).toEqual([
 		CI_MANDATORY_SUBJECT_ID,
 		ESPC02_SUBJECT_ID,
@@ -1196,11 +1219,17 @@ test("COHORT-09 SDT-05 missing accepted-index entry refuses the mandatory cohort
 		SDT02_SUBJECT_ID,
 		VTK03_CLASSIFICATION_SUBJECT_ID,
 		VTK03_DECISION_SUBJECT_ID,
+		VTK04_EDITOR_AUTO_APPROVAL_SUBJECT_ID,
+		VTK06_LOCAL_RECEIPT_GATE_SUBJECT_ID,
+		VTK06_LOCAL_OBSERVED_SUBJECT_SUBJECT_ID,
 	]);
 	expect(o.cohort?.members.map((m) => m.status)).toEqual([
 		"CURRENT",
 		"CURRENT",
 		"UNKNOWN",
+		"CURRENT",
+		"CURRENT",
+		"CURRENT",
 		"CURRENT",
 		"CURRENT",
 		"CURRENT",
@@ -1393,8 +1422,8 @@ test("WORKFLOW-01 the required qualification-freshness job runs the no-selector 
 // auto-enrolled. A selected subset never stands in for all four.
 // ============================================================================
 
-test("COHORT-12 the policy is exactly six subjects with the conserved prior four and the imported VTK-03 identities", () => {
-	expect(CI_MANDATORY_COHORT_POLICY.length).toBe(6);
+test("COHORT-12 the policy is exactly nine subjects with the conserved prior six and the imported VTK-04/VTK-06 identities", () => {
+	expect(CI_MANDATORY_COHORT_POLICY.length).toBe(9);
 	expect(CI_MANDATORY_COHORT_POLICY.map((m) => m.subjectId)).toEqual([
 		CI_MANDATORY_SUBJECT_ID,
 		ESPC02_SUBJECT_ID,
@@ -1402,6 +1431,9 @@ test("COHORT-12 the policy is exactly six subjects with the conserved prior four
 		SDT02_SUBJECT_ID,
 		VTK03_CLASSIFICATION_SUBJECT_ID,
 		VTK03_DECISION_SUBJECT_ID,
+		VTK04_EDITOR_AUTO_APPROVAL_SUBJECT_ID,
+		VTK06_LOCAL_RECEIPT_GATE_SUBJECT_ID,
+		VTK06_LOCAL_OBSERVED_SUBJECT_SUBJECT_ID,
 	]);
 	// The fourth scope is the incumbent registry identity, never a literal copy.
 	expect(CI_MANDATORY_COHORT_POLICY[3]?.scope).toBe(SDT02_CANONICAL_SCOPE);
@@ -1410,6 +1442,13 @@ test("COHORT-12 the policy is exactly six subjects with the conserved prior four
 	expect(CI_MANDATORY_COHORT_POLICY[4]?.scope).toBe(VTK03_CLASSIFICATION_CANONICAL_SCOPE);
 	expect(CI_MANDATORY_COHORT_POLICY[5]?.scope).toBe(VTK03_DECISION_CANONICAL_SCOPE);
 	expect(VTK03_CLASSIFICATION_CANONICAL_SCOPE).not.toBe(VTK03_DECISION_CANONICAL_SCOPE);
+	// CQ-06 C4-C2 — VTK-04 is ONE scope; VTK-06 is TWO distinct scopes over the
+	// SAME overlay/harness. Every identity is the incumbent KERNELS-derived pair.
+	expect(CI_MANDATORY_COHORT_POLICY[6]?.scope).toBe(VTK04_EDITOR_AUTO_APPROVAL_CANONICAL_SCOPE);
+	expect(CI_MANDATORY_COHORT_POLICY[7]?.scope).toBe(VTK06_LOCAL_RECEIPT_GATE_CANONICAL_SCOPE);
+	expect(CI_MANDATORY_COHORT_POLICY[8]?.scope).toBe(VTK06_LOCAL_OBSERVED_SUBJECT_CANONICAL_SCOPE);
+	expect(VTK06_LOCAL_RECEIPT_GATE_CANONICAL_SCOPE).not.toBe(VTK06_LOCAL_OBSERVED_SUBJECT_CANONICAL_SCOPE);
+	expect(VTK04_EDITOR_AUTO_APPROVAL_SUBJECT_ID).not.toBe(VTK06_LOCAL_RECEIPT_GATE_SUBJECT_ID);
 	// No duplicate / malformed member.
 	const ids = CI_MANDATORY_COHORT_POLICY.map((m) => m.subjectId);
 	expect(new Set(ids).size).toBe(ids.length);
@@ -1418,10 +1457,11 @@ test("COHORT-12 the policy is exactly six subjects with the conserved prior four
 	const h = cohortCli(cohortBase);
 	runCiCli(["--mode", "check"], h.io);
 	const o = h.outcome();
-	expect(o.cohort?.denominator).toBe(6);
-	expect(o.cohort?.members.length).toBe(6);
+	expect(o.cohort?.denominator).toBe(9);
+	expect(o.cohort?.members.length).toBe(9);
 	expect(o.cohort?.resolved).toBe(true);
 	expect(o.cohort?.policyVersion).toBe(CI_MANDATORY_COHORT_POLICY_VERSION);
+	expect(CI_MANDATORY_COHORT_POLICY_VERSION).toBe("cq06-nine-subject-mandatory-cohort-v1");
 }, 120_000);
 
 test("COHORT-13 the FOURTH member is load-bearing: missing / unsupported / STALE / non-CURRENT / unreadable refuses the cohort", () => {
@@ -1674,7 +1714,7 @@ test("COHORT-17 a single VTK-03 receipt never stands in for both scopes (the sha
 	expect(oDecOnly.cohort?.members[4]?.status).toBe("UNKNOWN");
 	expect(oDecOnly.cohort?.members[5]?.status).toBe("CURRENT");
 
-	// Both VTK-03 rows removed: both UNKNOWN, still a six-member denominator.
+	// Both VTK-03 rows removed: both UNKNOWN, still a nine-member denominator.
 	const bothMissing = cohortCli(
 		new FixtureSnapshot(cohortBase, {
 			[ACCEPTED_RECEIPT_INDEX_PATH]: cohortIndexWithout([
@@ -1685,7 +1725,7 @@ test("COHORT-17 a single VTK-03 receipt never stands in for both scopes (the sha
 	);
 	expect(runCiCli(["--mode", "check"], bothMissing.io)).not.toBe(SELECTIVE_EXIT_OK);
 	const oBoth = bothMissing.outcome();
-	expect(oBoth.cohort?.denominator).toBe(6);
+	expect(oBoth.cohort?.denominator).toBe(9);
 	expect(oBoth.cohort?.members[4]?.status).toBe("UNKNOWN");
 	expect(oBoth.cohort?.members[5]?.status).toBe("UNKNOWN");
 	// The shared support remains valid — the four prior members stay CURRENT.
@@ -1695,13 +1735,13 @@ test("COHORT-17 a single VTK-03 receipt never stands in for both scopes (the sha
 	expect(bothMissing.calls.length).toBe(0);
 }, 120_000);
 
-test("COHORT-18 the six-member required check stays check-only: 0 invocations, 0 publications, accepted-index bytes conserved", () => {
+test("COHORT-18 the nine-member required check stays check-only: 0 invocations, 0 publications, accepted-index bytes conserved", () => {
 	const indexBefore = cohortBase.readText(ACCEPTED_RECEIPT_INDEX_PATH);
 	const h = cohortCli(cohortBase);
 	const code = runCiCli(["--mode", "check", "--ref", "HEAD"], h.io);
 	expect(code).toBe(SELECTIVE_EXIT_OK);
 	const o = h.outcome();
-	expect(o.cohort?.denominator).toBe(6);
+	expect(o.cohort?.denominator).toBe(9);
 	expect(o.cohort?.proofInvocations).toBe(0);
 	expect(o.cohort?.publicationCount).toBe(0);
 	expect(h.calls.length).toBe(0);
@@ -1713,3 +1753,149 @@ test("COHORT-18 the six-member required check stays check-only: 0 invocations, 0
 	expect(o.cohort?.guard.fullCensusOk).toBe(false);
 	expect(o.cohort?.guard.pendingOutOfCohortTypes).toContain("CQ_ENROLLMENT_MISSING");
 }, 120_000);
+
+// ============================================================================
+// ACT-CLINEMM-CQ-06-C4-C2 — NINE-SUBJECT MANDATORY COHORT POLICY.
+// The three new members (VTK-04 editor-auto-approval, VTK-06 receipt-gate and
+// observed-subject) were appended ONLY after each committed accepted CURRENT
+// existed. Each is load-bearing: its absence/refusal fails the required check.
+// ============================================================================
+
+test("COHORT-19 each new member is load-bearing: missing accepted-index entry refuses the nine-member cohort", () => {
+	const cases: Array<{ subjectId: string; memberIndex: number }> = [
+		{ subjectId: VTK04_EDITOR_AUTO_APPROVAL_SUBJECT_ID, memberIndex: 6 },
+		{ subjectId: VTK06_LOCAL_RECEIPT_GATE_SUBJECT_ID, memberIndex: 7 },
+		{ subjectId: VTK06_LOCAL_OBSERVED_SUBJECT_SUBJECT_ID, memberIndex: 8 },
+	];
+	for (const c of cases) {
+		const h = cohortCli(
+			new FixtureSnapshot(cohortBase, {
+				[ACCEPTED_RECEIPT_INDEX_PATH]: cohortIndexWithout([c.subjectId]),
+			}),
+		);
+		const code = runCiCli(["--mode", "check"], h.io);
+		const o = h.outcome();
+		expect({ c: c.subjectId, ok: code !== SELECTIVE_EXIT_OK }).toEqual({ c: c.subjectId, ok: true });
+		expect(o.freshness.verdict).toBe("FAIL");
+		expect(o.cohort?.denominator).toBe(9);
+		expect(o.cohort?.members[c.memberIndex]?.subjectId).toBe(c.subjectId);
+		expect(o.cohort?.members[c.memberIndex]?.status).not.toBe("CURRENT");
+		expect(o.cohort?.members[c.memberIndex]?.reasons.map((r) => r.code)).toContain(
+			"CI_COHORT_NOT_CURRENT",
+		);
+		// every OTHER member is unaffected and stays CURRENT
+		expect(
+			o.cohort?.members
+				.filter((m) => m.subjectId !== c.subjectId)
+				.every((m) => m.status === "CURRENT"),
+		).toBe(true);
+		expect(h.calls.length).toBe(0);
+	}
+}, 120_000);
+
+
+test("COHORT-20 one VTK-06 receipt never covers both scopes (distinct members, shared harness support counted once)", () => {
+	// Remove ONLY the observed-subject row: receipt-gate stays CURRENT.
+	const gateOnly = cohortCli(
+		new FixtureSnapshot(cohortBase, {
+			[ACCEPTED_RECEIPT_INDEX_PATH]: cohortIndexWithout([VTK06_LOCAL_OBSERVED_SUBJECT_SUBJECT_ID]),
+		}),
+	);
+	expect(runCiCli(["--mode", "check"], gateOnly.io)).not.toBe(SELECTIVE_EXIT_OK);
+	const oGate = gateOnly.outcome();
+	expect(oGate.cohort?.members[7]?.status).toBe("CURRENT");
+	expect(oGate.cohort?.members[8]?.status).toBe("UNKNOWN");
+
+	// Remove ONLY the receipt-gate row: observed-subject stays CURRENT.
+	const observedOnly = cohortCli(
+		new FixtureSnapshot(cohortBase, {
+			[ACCEPTED_RECEIPT_INDEX_PATH]: cohortIndexWithout([VTK06_LOCAL_RECEIPT_GATE_SUBJECT_ID]),
+		}),
+	);
+	expect(runCiCli(["--mode", "check"], observedOnly.io)).not.toBe(SELECTIVE_EXIT_OK);
+	const oObs = observedOnly.outcome();
+	expect(oObs.cohort?.members[7]?.status).toBe("UNKNOWN");
+	expect(oObs.cohort?.members[8]?.status).toBe("CURRENT");
+
+	// The two members carry DISTINCT acceptance ids and DISTINCT declared scopes
+	// over the SAME shared overlay/harness support.
+	const h = cohortCli(cohortBase);
+	runCiCli(["--mode", "check"], h.io);
+	const o = h.outcome();
+	const gate = o.cohort?.members[7];
+	const observed = o.cohort?.members[8];
+	expect(gate?.scope).toBe(VTK06_LOCAL_RECEIPT_GATE_CANONICAL_SCOPE);
+	expect(observed?.scope).toBe(VTK06_LOCAL_OBSERVED_SUBJECT_CANONICAL_SCOPE);
+	expect(gate?.acceptanceId).not.toBe(observed?.acceptanceId);
+}, 120_000);
+
+
+test("COHORT-21 the legacy VTK-04 conservation control cannot exempt its mandatory scope", () => {
+	// The historical report-only conservation-control id IS the mandatory VTK-04
+	// member: its report-only row is not flagged as a non-gating control.
+	const h = cohortCli(cohortBase);
+	expect(runCiCli(["--mode", "check"], h.io)).toBe(SELECTIVE_EXIT_OK);
+	const o = h.outcome();
+	const vtk04Row = o.reportOnly.find((r) => r.subjectId === VTK04_EDITOR_AUTO_APPROVAL_SUBJECT_ID);
+	expect(vtk04Row?.applicability).toBe("CURRENT");
+	expect(vtk04Row?.supported).toBe(true);
+	expect(vtk04Row?.conservationControl).toBe(false);
+	expect(o.cohort?.members[6]?.subjectId).toBe(VTK04_EDITOR_AUTO_APPROVAL_SUBJECT_ID);
+	expect(o.cohort?.members[6]?.status).toBe("CURRENT");
+
+	// Removing the VTK-04 accepted row fails the required check even though the
+	// historical label called it a "conservation control".
+	const missing = cohortCli(
+		new FixtureSnapshot(cohortBase, {
+			[ACCEPTED_RECEIPT_INDEX_PATH]: cohortIndexWithout([VTK04_EDITOR_AUTO_APPROVAL_SUBJECT_ID]),
+		}),
+	);
+	expect(runCiCli(["--mode", "check"], missing.io)).not.toBe(SELECTIVE_EXIT_OK);
+	const oMissing = missing.outcome();
+	expect(oMissing.freshness.verdict).toBe("FAIL");
+	expect(oMissing.cohort?.members[6]?.status).not.toBe("CURRENT");
+	// the other eight stay CURRENT: the refusal is caused ONLY by the VTK-04 member
+	expect(
+		oMissing.cohort?.members
+			.filter((m) => m.subjectId !== VTK04_EDITOR_AUTO_APPROVAL_SUBJECT_ID)
+			.every((m) => m.status === "CURRENT"),
+	).toBe(true);
+}, 120_000);
+
+test("COHORT-22 exact scope mismatch / unsupported route / ambiguous registration for the new members refuses", () => {
+	const vtk04Reg = cohortRegs.find(
+		(r) => r.subjectId === VTK04_EDITOR_AUTO_APPROVAL_SUBJECT_ID,
+	) as Registration;
+	const cases: Array<{ label: string; regs: readonly Registration[] }> = [
+		{
+			label: "CI_COHORT_REGISTRATION_MISSING",
+			regs: cohortRegs.filter((r) => r.subjectId !== VTK06_LOCAL_OBSERVED_SUBJECT_SUBJECT_ID),
+		},
+		{ label: "CI_COHORT_REGISTRATION_AMBIGUOUS", regs: [...cohortRegs, vtk04Reg] },
+		{
+			label: "CI_COHORT_SCOPE_CHANGED",
+			regs: cohortRegs.map((r) =>
+				r.subjectId === VTK04_EDITOR_AUTO_APPROVAL_SUBJECT_ID
+					? { ...r, declaredScope: "WRONG_SCOPE" }
+					: r,
+			),
+		},
+		{
+			label: "CI_COHORT_ROUTE_UNSUPPORTED",
+			regs: cohortRegs.map((r) =>
+				r.subjectId === VTK06_LOCAL_RECEIPT_GATE_SUBJECT_ID ? { ...r, binding: null } : r,
+			),
+		},
+	];
+	for (const c of cases) {
+		const h = cohortCli(cohortBase, c.regs);
+		const code = runCiCli(["--mode", "check"], h.io);
+		const o = h.outcome();
+		expect({ label: c.label, code }).toEqual({ label: c.label, code: SELECTIVE_EXIT_BLOCKED });
+		expect(o.stage).toBe("BLOCKED");
+		expect(o.cohort?.resolved).toBe(false);
+		expect(o.reasonCodes).toContain(c.label);
+		expect(h.calls.length).toBe(0);
+	}
+}, 120_000);
+
