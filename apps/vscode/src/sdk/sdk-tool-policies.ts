@@ -92,6 +92,12 @@ export function buildToolPolicies(
 		// authorized root, live read authority, active owner identity, editor
 		// trust and the per-path disclosure boundary, fail-closed.
 		"glob_workspace_files",
+		// ACT-CLINEMM-SDT-05: bounded deterministic exact-text content search.
+		// Read-class ONLY for auto-approval governance — the class label confers
+		// no resource authority: every call still requires the host-established
+		// authorized root, live read authority, active owner identity, editor
+		// trust and the per-path disclosure boundary, fail-closed.
+		"search_workspace_text",
 	])
 	set(["editor", "replace_in_file", "write_to_file", "apply_patch", "delete_file"])
 	// ACT-CLINEMM-SDT-02-C2: the native single-document formatter is a
@@ -157,6 +163,10 @@ export function isReadTool(toolName: string): boolean {
 		// governed by the SAME incumbent readFiles consent gate as its read-class
 		// peers. The class label confers no resource authority.
 		"glob_workspace_files",
+		// ACT-CLINEMM-SDT-05: bounded deterministic exact-text content search is
+		// governed by the SAME incumbent readFiles consent gate as its read-class
+		// peers. The class label confers no resource authority.
+		"search_workspace_text",
 	].includes(toolName)
 }
 

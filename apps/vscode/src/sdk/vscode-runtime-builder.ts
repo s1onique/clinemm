@@ -19,7 +19,12 @@ import {
 import { createFormatDocumentTool } from "./format-document-tool"
 import { createVscodeNativeFormatterHost, type VscodeFormatterModule } from "./native-document-formatter-vscode-host"
 import type { RepositoryInspectionHost } from "./repository-inspection-tool"
-import { createGlobWorkspaceFilesTool, createInspectGitTool, createListRepositoryFilesTool } from "./repository-inspection-tool"
+import {
+	createGlobWorkspaceFilesTool,
+	createInspectGitTool,
+	createListRepositoryFilesTool,
+	createSearchWorkspaceTextTool,
+} from "./repository-inspection-tool"
 import { RevisionConditionalOperationRegistry } from "./revision-conditional-editor-mutation"
 import type { ScopedIntegrityHost } from "./scoped-integrity-tool"
 import { createScopedIntegrityTool } from "./scoped-integrity-tool"
@@ -644,8 +649,13 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExt
 		// the two inspection tools above. It adds no new feature bit and no new
 		// env var; enabling the flag stays REACHABILITY only.
 		tools.push(createGlobWorkspaceFilesTool({ host: options.repositoryInspectionHost }))
+		// ACT-CLINEMM-SDT-05: bounded, deterministic exact-text content search,
+		// registered through the SAME gate and the SAME host authority seam as the
+		// inspection and glob tools above. It adds no new feature bit and no new
+		// env var; enabling the flag stays REACHABILITY only.
+		tools.push(createSearchWorkspaceTextTool({ host: options.repositoryInspectionHost }))
 		Logger.log(
-			"[VscodeRuntimeTools] Added list_repository_files, inspect_git and glob_workspace_files tools (bounded read-only repository inspection)",
+			"[VscodeRuntimeTools] Added list_repository_files, inspect_git, glob_workspace_files and search_workspace_text tools (bounded read-only repository inspection)",
 		)
 	}
 

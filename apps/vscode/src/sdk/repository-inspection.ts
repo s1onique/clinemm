@@ -86,14 +86,18 @@ export interface RepositoryInspectionAuthority {
 	readonly resolvePathAuthority: (absolutePath: string) => boolean | "unavailable"
 }
 
-/** True when `child` is the root itself or strictly inside it (no escape). */
-function isInsideRoot(root: string, child: string): boolean {
+/**
+ * True when `child` is the root itself or strictly inside it (no escape).
+ * Exported (ACT-CLINEMM-SDT-05) so the exact-content search kernel reuses the
+ * SAME containment predicate instead of duplicating it.
+ */
+export function isInsideRoot(root: string, child: string): boolean {
 	const rel = path.relative(root, child)
 	if (rel === "") return true
 	return !rel.startsWith("..") && !path.isAbsolute(rel)
 }
 
-interface NormalizedDirectory {
+export interface NormalizedDirectory {
 	readonly abs: string
 	readonly rel: string
 }
@@ -103,7 +107,10 @@ interface NormalizedDirectory {
  * contained absolute path. Returns `undefined` when the path escapes the root
  * (absolute, `..` traversal, or symlink resolution outside the root).
  */
-function resolveContainedDirectory(authorizedRoot: string, directory: string | undefined): NormalizedDirectory | undefined {
+export function resolveContainedDirectory(
+	authorizedRoot: string,
+	directory: string | undefined,
+): NormalizedDirectory | undefined {
 	const requested = (directory ?? "").trim()
 	const candidate = requested === "" || requested === "." ? "." : requested
 	if (path.isAbsolute(candidate)) return undefined
@@ -862,7 +869,7 @@ const GLOB_UNSUPPORTED_CHARS = "[]{}\\\0"
  * Returns `undefined` for any pattern outside the grammar, which the caller
  * reports as `unsupported_input` BEFORE any traversal.
  */
-function parseWorkspaceGlob(pattern: string, maxChars: number): string[] | undefined {
+export function parseWorkspaceGlob(pattern: string, maxChars: number): string[] | undefined {
 	if (typeof pattern !== "string") return undefined
 	const trimmed = pattern.trim()
 	if (trimmed.length === 0 || trimmed.length > maxChars) return undefined
@@ -912,7 +919,7 @@ function globSegmentMatches(patternSegment: string, name: string): boolean {
  * Epsilon closure of the glob NFA: a `**` at index i may match ZERO segments,
  * so index i+1 is reachable without consuming input.
  */
-function globClosure(patternSegments: readonly string[], states: ReadonlySet<number>): Set<number> {
+export function globClosure(patternSegments: readonly string[], states: ReadonlySet<number>): Set<number> {
 	const out = new Set(states)
 	let changed = true
 	while (changed) {
@@ -928,7 +935,7 @@ function globClosure(patternSegments: readonly string[], states: ReadonlySet<num
 }
 
 /** Consume ONE path segment from the NFA state set. */
-function globStep(patternSegments: readonly string[], states: ReadonlySet<number>, name: string): Set<number> {
+export function globStep(patternSegments: readonly string[], states: ReadonlySet<number>, name: string): Set<number> {
 	const next = new Set<number>()
 	for (const i of states) {
 		if (i >= patternSegments.length) continue

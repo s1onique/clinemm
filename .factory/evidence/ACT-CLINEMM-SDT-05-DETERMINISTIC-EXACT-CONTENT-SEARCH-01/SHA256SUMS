@@ -1,0 +1,10 @@
+2fd0089d9f08f4707263158fc43f253d0fbe064a51e74eda94d9d1ee592d5860  ./REPORT.md
+f736f0f99ef34214fcd4c10da9431060bd50d1e8ac91c40261b3e8d3a4fc66fe  ./raw/01-repository-hygiene.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./raw/02-extension-typecheck.log
+31caf386d5f0f4c25957bd8a9a9b8d10ebf81834d61204b8070a7cd72b3f4035  ./raw/03-witness-vitest.log
+e28122d5bcd199e391e8e8bbc73ea976cd44090a2d5b90be496c0f08e629867d  ./raw/04-all-sdt05-plus-sdt01-regression.log
+b2451fc0ed415882afdbd87feda0a3e14a535b26883b0e31fcb60d0b3b413511  ./raw/05-predecessor-regressions.log
+31a82095a39a2029fd55cb3f0acb44d6e7728e77e61a9b8f517996f21523508d  ./w3/01-dafny-verify.log
+c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed  ./w3/02-dafny-audit.log
+98a43e5f2544f3e3c4d31ae832893432047126990c33a37d9b4a0189df8ec153  ./w3/03-dafny-oracle-run.log
+f4a6b4d619f98984f53bfa33076479b4a47db7ad903393f0e7f2e6601ea25dee  ./w3/04-correspondence-vitest.log

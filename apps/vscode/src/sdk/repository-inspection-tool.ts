@@ -35,6 +35,17 @@
 import { type AgentTool, type AgentToolContext, createTool } from "@cline/shared"
 import { z } from "zod"
 import {
+	DEFAULT_EXACT_CONTENT_SEARCH_LIMITS,
+	EXACT_CONTENT_SEARCH_MIN_MODEL_OUTPUT_BYTES,
+	type ExactContentSearchLimits,
+	type ExactContentSearchRequest,
+	type ExactContentSearchResult,
+	type ExactContentSearchRuntime,
+	finalizeExactContentSearchResult,
+	isValidExactSearchLiteral,
+	runExactContentSearch,
+} from "./exact-content-search"
+import {
 	DEFAULT_GLOB_WORKSPACE_FILES_LIMITS,
 	DEFAULT_LIST_REPOSITORY_FILES_LIMITS,
 	finalizeGlobModelResult,
@@ -62,6 +73,13 @@ export const INSPECT_GIT_TOOL_NAME = "inspect_git"
  * alias to `run_commands`).
  */
 export const GLOB_WORKSPACE_FILES_TOOL_NAME = "glob_workspace_files"
+/**
+ * ACT-CLINEMM-SDT-05 — the bounded, model-facing, workspace-relative EXACT-TEXT
+ * content search tool. A distinct name (no collision with the incumbent
+ * `search_codebase` regex tool, the legacy `search_files` alias, or
+ * `glob_workspace_files`).
+ */
+export const SEARCH_WORKSPACE_TEXT_TOOL_NAME = "search_workspace_text"
 
 /**
  * Authority facts the host resolves from the incumbent trusted production
@@ -95,6 +113,10 @@ export interface RepositoryInspectionToolOptions {
 	limits?: ListRepositoryFilesLimits
 	/** ACT-CLINEMM-SDT-01: optional host-owned bounds for `glob_workspace_files`. */
 	globLimits?: GlobWorkspaceFilesLimits
+	/** ACT-CLINEMM-SDT-05: optional host-owned bounds for `search_workspace_text`. */
+	searchLimits?: ExactContentSearchLimits
+	/** ACT-CLINEMM-SDT-05: optional test-injection seam (clock + iterator + reader). */
+	searchRuntime?: ExactContentSearchRuntime
 	/**
 	 * ACT-CLINEMM-SDT-01-C1: optional test-injection seam for the monotonic clock
 	 * and directory iterator used by `glob_workspace_files`. Production uses the
@@ -207,6 +229,34 @@ const GLOB_WORKSPACE_FILES_INPUT_JSON_SCHEMA = {
 	additionalProperties: false,
 } as const
 
+const SEARCH_WORKSPACE_TEXT_INPUT_JSON_SCHEMA = {
+	type: "object",
+	properties: {
+		operationId: { type: "string", description: "Caller occurrence identity for this search (bounded, never authority)." },
+		literal: {
+			type: "string",
+			description:
+				"Required nonempty single-line EXACT literal (case-sensitive substring; never a regex/glob/word-token; NUL, LF and CR are refused). Matched literally, so `.`, `*`, `$`, `[`, `\\` etc. match themselves.",
+		},
+		directory: {
+			type: "string",
+			description:
+				"Optional directory RELATIVE to the task-authorized repository root restricting the traversal subtree (default: the root). Absolute paths and '..' escapes are refused (out-of-scope).",
+		},
+		glob: {
+			type: "string",
+			description:
+				"Optional workspace-relative path PATTERN matched RELATIVE to the selected directory (`**` whole-segment recursive; `*`/`?` within a segment; `[]{}` and backslash, absolute paths, `~`, `.`/`..`, empty segments and a trailing `/` refused as `unsupported_input`). Restricts which files are searched; not a content filter.",
+		},
+		limit: {
+			type: "number",
+			description: "Maximum returned matching lines 1..200 (default 200); a host ceiling that the caller cannot raise.",
+		},
+	},
+	required: ["operationId", "literal"],
+	additionalProperties: false,
+} as const
+
 export const LIST_REPOSITORY_FILES_TOOL_DESCRIPTION =
 	"Bounded, READ-ONLY directory/file inventory of the task-authorized repository scope. " +
 	"Returns a stable-sorted, finite list of entries (name + root-relative path + file/directory type). " +
@@ -225,6 +275,17 @@ export const GLOB_WORKSPACE_FILES_TOOL_DESCRIPTION =
 	"Authorization (the authorized root and the per-path disclosure boundary) is established by the host, never by the caller; the operation never follows or discloses symbolic links and never mutates anything. " +
 	"Report the returned `status` honestly: `complete` is the full bounded match; `truncated` means a bound (`truncatedBy`: limit|scan_budget|time_budget|output_budget) cut the result and it is NOT exhaustive; `no_matches` is an empty match; " +
 	"`not_found` is a missing directory; `unsupported_input` is a malformed pattern or an out-of-range limit; `refused` covers unavailable authority or an out-of-scope target; `cancelled` means the caller cancelled."
+
+export const SEARCH_WORKSPACE_TEXT_TOOL_DESCRIPTION =
+	"Bounded, READ-ONLY, deterministic EXACT-TEXT content search of the task-authorized repository scope. " +
+	"Searches disk-backed UTF-8 text files for a case-sensitive LITERAL (never a regex/glob/word-token) and returns one row per matching physical line: ROOT-relative POSIX path, one-based line number, one-based UTF-16 column of the first literal occurrence, and a bounded preview. " +
+	"Use this instead of a shell `grep`/`rg` for exact identifier, symbol, theorem-name and feature-flag searches; it matches literally, so `.`, `*`, `$`, `[`, `\\` etc. match themselves. " +
+	"It differs from `glob_workspace_files` (path discovery, no content), from `search_codebase` (regex, case-insensitive) and from semantic/git tools. " +
+	"Arguments: operationId; required `literal` (nonempty single-line; NUL/LF/CR refused); optional relative `directory`; optional `glob` (restricts which FILES are searched, matched relative to the selected directory); optional `limit` (1..200, a host ceiling the caller cannot raise). " +
+	"DECLARED TEXT DOMAIN: ordinary regular UTF-8 files. Binary (NUL) and non-UTF-8 files are declared non-text exclusions (`skippedNonTextCount`), never silent empties. " +
+	"Authorization (the authorized root, live read authority, owner, trust and per-path disclosure boundary) is established by the host, never by the caller; it never follows or discloses symbolic links and never mutates anything. " +
+	"REPORT `status` HONESTLY: `complete` means every admitted eligible text file was fully searched and a match was found; `no_matches` means the SAME full exhaustion with ZERO matching lines — a scoped negative over the examined text corpus only, NEVER proof of absence from Git history, other roots, ignored files, unsaved buffers, generated or unsupported content; " +
+	"`truncated` (with `truncatedBy`) means an eligible file/directory was NOT fully processed, so an empty `matches` list is NOT an absence; `not_found` is a missing directory; `unsupported_input` is a malformed literal/glob or an out-of-range limit; `refused` covers unavailable authority or an out-of-scope target; `cancelled` means the caller cancelled."
 
 export const INSPECT_GIT_TOOL_DESCRIPTION =
 	"Finite, READ-ONLY repository-custody facts for the task-authorized repository. " +
@@ -514,6 +575,137 @@ export function createGlobWorkspaceFilesTool(options: RepositoryInspectionToolOp
 	tool.validateInput = (input: unknown) => {
 		const parsed = GlobWorkspaceFilesToolInputSchema.safeParse(input)
 		return parsed.success ? undefined : `Invalid input for tool ${GLOB_WORKSPACE_FILES_TOOL_NAME}: invalid arguments`
+	}
+	return tool
+}
+
+/**
+ * ACT-CLINEMM-SDT-05 — strict input contract for `search_workspace_text`.
+ *
+ * `literal` is the only required field beyond `operationId`. There is NO
+ * absolute path, NO root selector, NO authority field and NO limit-raiser: the
+ * host owns every bound and resolves the authorized root from its own
+ * boundaries.
+ */
+export const SearchWorkspaceTextToolInputSchema = z
+	.object({
+		operationId: z.string().min(1).max(DEFAULT_EXACT_CONTENT_SEARCH_LIMITS.maxOperationIdChars),
+		literal: z
+			.string()
+			.min(1)
+			.max(DEFAULT_EXACT_CONTENT_SEARCH_LIMITS.maxLiteralChars)
+			.refine((value) => isValidExactSearchLiteral(value, DEFAULT_EXACT_CONTENT_SEARCH_LIMITS.maxLiteralChars), {
+				message: "literal must be single-line (no NUL/LF/CR)",
+			}),
+		directory: z.string().optional(),
+		glob: z.string().min(1).max(DEFAULT_EXACT_CONTENT_SEARCH_LIMITS.maxGlobChars).optional(),
+		limit: z.number().int().min(1).max(DEFAULT_EXACT_CONTENT_SEARCH_LIMITS.maxMatches).optional(),
+	})
+	.strict()
+
+/** Error result helper for `search_workspace_text` refusals. */
+function refusedSearchWorkspaceText(
+	operationId: string,
+	reason: "request_invalid" | "authority_unbound",
+	literal: string,
+	directory: string,
+): ExactContentSearchResult {
+	return {
+		operationId,
+		status: "refused",
+		reason,
+		literal,
+		directory,
+		matches: [],
+		matchCount: 0,
+		matchedLineCount: 0,
+		truncated: false,
+		visitedDirectoryCount: 0,
+		consideredEntryCount: 0,
+		openedFileCount: 0,
+		completedFileCount: 0,
+		readByteCount: 0,
+		skippedNonTextCount: 0,
+		filteredProtectedCount: 0,
+		skippedLinkCount: 0,
+		authorityApplied: false,
+	}
+}
+
+/** The `search_workspace_text` tool entry point. */
+export async function runSearchWorkspaceTextToolRequest(
+	rawInput: unknown,
+	context: AgentToolContext,
+	host: RepositoryInspectionHost,
+	limits: ExactContentSearchLimits = DEFAULT_EXACT_CONTENT_SEARCH_LIMITS,
+	runtime?: ExactContentSearchRuntime,
+): Promise<ExactContentSearchResult> {
+	// THE SINGLE AUTHORITATIVE FINALIZATION BOUNDARY (ACT-CLINEMM-SDT-05). Every
+	// model-visible outcome — schema refusal, pre-abort cancellation, authority
+	// refusal and every kernel result — passes through exactly one
+	// `finalizeExactContentSearchResult`, so the host-owned output cap bounds the
+	// ACTUAL serialized bytes for ALL outcomes.
+	const finalize = (result: ExactContentSearchResult): ExactContentSearchResult =>
+		finalizeExactContentSearchResult(result, limits.maxOutputChars)
+
+	// Inadmissible host cap: refuse BEFORE any validation or traversal.
+	if (
+		!Number.isFinite(limits.maxOutputChars) ||
+		Math.floor(limits.maxOutputChars) < EXACT_CONTENT_SEARCH_MIN_MODEL_OUTPUT_BYTES
+	) {
+		return finalize(refusedSearchWorkspaceText("", "request_invalid", "", "."))
+	}
+
+	const parsed = SearchWorkspaceTextToolInputSchema.safeParse(rawInput)
+	if (!parsed.success) {
+		return finalize(refusedSearchWorkspaceText("", "request_invalid", "", "."))
+	}
+	const data = parsed.data
+	const literalLabel = data.literal
+	const dirLabel = data.directory?.trim() || "."
+	if (context.signal?.aborted) {
+		return finalize({
+			...refusedSearchWorkspaceText(data.operationId, "request_invalid", literalLabel, dirLabel),
+			status: "cancelled",
+			reason: "cancelled",
+			...(data.glob === undefined ? {} : { glob: data.glob }),
+		})
+	}
+	const resolved = resolveAuthorityOrRefuse(host)
+	if (!resolved.ok) {
+		return finalize({
+			...refusedSearchWorkspaceText(data.operationId, resolved.reason, literalLabel, dirLabel),
+			...(data.glob === undefined ? {} : { glob: data.glob }),
+		})
+	}
+	const request: ExactContentSearchRequest = {
+		operationId: data.operationId,
+		literal: data.literal,
+		...(data.directory === undefined ? {} : { directory: data.directory }),
+		...(data.glob === undefined ? {} : { glob: data.glob }),
+		...(data.limit === undefined ? {} : { limit: data.limit }),
+	}
+	return finalize(
+		await runExactContentSearch(request, resolved.authority, limits, () => context.signal?.aborted === true, runtime),
+	)
+}
+
+/** Build the model-visible `search_workspace_text` tool (ACT-CLINEMM-SDT-05). */
+export function createSearchWorkspaceTextTool(options: RepositoryInspectionToolOptions): AgentTool {
+	const searchLimits: ExactContentSearchLimits = options.searchLimits ?? DEFAULT_EXACT_CONTENT_SEARCH_LIMITS
+	const tool: AgentTool = createTool({
+		name: SEARCH_WORKSPACE_TEXT_TOOL_NAME,
+		description: SEARCH_WORKSPACE_TEXT_TOOL_DESCRIPTION,
+		inputSchema: SEARCH_WORKSPACE_TEXT_INPUT_JSON_SCHEMA,
+		retryable: false,
+		maxRetries: 0,
+		timeoutMs: 5_000,
+		execute: async (input: unknown, context: AgentToolContext) =>
+			runSearchWorkspaceTextToolRequest(input, context, options.host, searchLimits, options.searchRuntime),
+	})
+	tool.validateInput = (input: unknown) => {
+		const parsed = SearchWorkspaceTextToolInputSchema.safeParse(input)
+		return parsed.success ? undefined : `Invalid input for tool ${SEARCH_WORKSPACE_TEXT_TOOL_NAME}: invalid arguments`
 	}
 	return tool
 }
