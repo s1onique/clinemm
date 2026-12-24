@@ -540,6 +540,83 @@ function admitsUnavailableHistoricalSubject(
 }
 
 /**
+ * ACT-CLINEMM-CQ-06-C4-C1 — SCOPE-LOCAL supersession admission for the single
+ * mandatory CQ subject `vtk-kernel.renewal-budget` whose INCUMBENT accepted
+ * receipt is legitimately staled by the W1b gate-kernel binding repair.
+ *
+ * The W1b repair (1) added the real VTK-03 executable inputs (harness +
+ * differential) to the gate-kernel required-input closure and (2) edited the
+ * shared gate runner `tools/formal-verification/gate/vtk-qualify.ts`. That
+ * stales the established renewal-budget acceptance
+ * ACC-CQ03-RENEWAL-BUDGET-7be2bb5113f1: its recorded closure is now incomplete
+ * and the repaired shared gate runner has moved, so the status authority reports
+ * UNKNOWN with ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE,
+ * KNOWN_INPUT_MISMATCH_BASELINE_UNAVAILABLE, INPUT_CHANGED and
+ * LEGACY_UNRECORDED_REQUIRED_INPUTS.
+ *
+ * For THIS EXACT subject AND declared scope AND incumbent acceptance ONLY, that
+ * stale baseline is understood: the registered gate-kernel route is about to
+ * acquire a FRESH superseding accepted receipt for the ACTUAL committed subject,
+ * while the predecessor row/receipt bytes are preserved. Admission is confined:
+ *  - the incumbent accepted selection must be REFUSED with the SINGLE
+ *    ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE reason naming exactly the
+ *    incumbent acceptance id,
+ *  - the ONLY changed bound input must be the repaired shared gate runner,
+ *  - the unrecorded required inputs must be exactly the harness/differential
+ *    added by the repair.
+ * Any other subject, scope, registration class, binding kind, missing/absent
+ * incumbent row, ambiguous or conflicting index entry, or unrelated changed input
+ * is still a refusal (its reasons never enter the allowed set).
+ */
+const RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION = {
+	subjectId: "vtk-kernel.renewal-budget",
+	scope: "RENEWAL_BUDGET_PROOF_RECEIPT",
+	incumbentAcceptanceId: "ACC-CQ03-RENEWAL-BUDGET-7be2bb5113f1",
+	repairedGateRunner: "tools/formal-verification/gate/vtk-qualify.ts",
+	unrecordedRequiredInputs: [
+		"tools/formal-verification/verification/differential.ts",
+		"tools/formal-verification/verification/harness_sweep.dfy",
+	],
+} as const;
+
+const RENEWAL_BUDGET_BINDING_REPAIR_CODES = new Set([
+	"ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE",
+	"KNOWN_INPUT_MISMATCH_BASELINE_UNAVAILABLE",
+	"INPUT_CHANGED",
+	"LEGACY_UNRECORDED_REQUIRED_INPUTS",
+]);
+
+function admitsBindingRepairSupersession(
+	observation: SubjectObservation,
+	reg: Registration | null,
+): boolean {
+	if (observation.subjectId !== RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.subjectId) return false;
+	if (observation.applicability.scope !== RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.scope) {
+		return false;
+	}
+	if (reg === null) return false;
+	if (reg.subjectId !== RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.subjectId) return false;
+	if (reg.declaredScope !== RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.scope) return false;
+	if (reg.binding === null || reg.binding.kind !== "gate-canonical-receipt-json") return false;
+	const selection = observation.baseline.selection;
+	if (selection.source !== "REFUSED") return false;
+	if (selection.acceptanceId !== RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.incumbentAcceptanceId) {
+		return false;
+	}
+	if (selection.reasons.length !== 1) return false;
+	if (selection.reasons[0]?.code !== "ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE") return false;
+	const changed = observation.sourceFreshness.changed;
+	if (changed.length === 0) return false;
+	if (!changed.every((p) => p === RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.repairedGateRunner)) {
+		return false;
+	}
+	const unrecorded = [...observation.sourceFreshness.unrecordedRequired].sort();
+	const expected = [...RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.unrecordedRequiredInputs].sort();
+	if (unrecorded.length !== expected.length) return false;
+	return unrecorded.every((p, i) => p === expected[i]);
+}
+
+/**
  * ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1 — SCOPE-LOCAL first-candidate admission for
  * the ESPC composed-proof subject.
  *
@@ -687,6 +764,9 @@ function diagnosisUnderstood(observation: SubjectObservation, reg: Registration 
 	}
 	if (admitsUnavailableHistoricalSubject(observation, reg)) {
 		for (const c of RENEWAL_BUDGET_FRESH_CANDIDATE_CODES) allowed.add(c);
+	}
+	if (admitsBindingRepairSupersession(observation, reg)) {
+		for (const c of RENEWAL_BUDGET_BINDING_REPAIR_CODES) allowed.add(c);
 	}
 	if (admitsFirstComposedCandidate(observation, reg)) {
 		for (const c of ESPC_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
