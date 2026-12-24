@@ -86,6 +86,7 @@ import {
 } from "./hep-compaction-shadow"
 import { resolveLiveHelperOwnedPgidProvider } from "./host-helper-pgid-adapter"
 import { modelBehaviorTraceSink } from "./model-behavior-trace-runtime"
+import { createNativeFormatterApprovalProducer, NativeFormatterApprovalGrantStore } from "./native-formatter-approval-grants"
 // ACT-CLINEMM-ASYNC-OBSERVATION-LOOP-DETECTION-01 (AOL-01): the
 // production-owned host eligibility predicate (single source of truth).
 import { createAuthorizedBoundedObservationEligibility } from "./observation-eligibility"
@@ -147,8 +148,6 @@ import {
 	type ToolchainVerificationResult,
 } from "./toolchain-verification-producer"
 import { resolveToolchainConfigurationRevision, resolveToolchainVerificationContext } from "./vscode-run-commands-tool"
-import { NativeFormatterApprovalGrantStore } from "./native-formatter-approval-grants"
-import { FORMAT_DOCUMENT_TOOL_NAME } from "./native-document-formatter"
 import { createVscodeExtraTools } from "./vscode-runtime-builder"
 import { createVscodeSubmitExecutor } from "./vscode-submit-executor"
 import { getEffectiveTerminalExecutionMode } from "./vscode-terminal-execution-mode"
@@ -1449,31 +1448,15 @@ export class VscodeSessionHost implements SdkSessionHost {
 		const inner = await ClineCore.create({
 			backendMode: "local",
 			capabilities: {
-				requestToolApproval: (() => {
-					const rawApproval = options.requestToolApproval as
-						| ((request: ToolApprovalRequest) => Promise<ToolApprovalResult>)
-						| undefined
-					if (rawApproval === undefined) return undefined
-					// ACT-CLINEMM-SDT-02-C2-C1-C1 (R1): the incumbent approval
-					// PRODUCER wrapper. On an approved `format_document` decision
-					// it records a grant bound to the runtime `toolCallId` AND the
-					// exact requested path; a denied/malformed decision revokes any
-					// prior grant for that call. It adds NO auto-approval: the
-					// decision is exactly the incumbent callback's own result.
-					return async (request: ToolApprovalRequest): Promise<ToolApprovalResult> => {
-						const result = await rawApproval(request)
-						if (request.toolName === FORMAT_DOCUMENT_TOOL_NAME) {
-							const input = request.input as { path?: unknown } | undefined
-							const requestedPath = typeof input?.path === "string" ? input.path : undefined
-							if (result.approved === true && requestedPath !== undefined) {
-								formatterApprovalGrants.grant(request.toolCallId, requestedPath)
-							} else {
-								formatterApprovalGrants.revoke(request.toolCallId)
-							}
-						}
-						return result
-					}
-				})(),
+				// ACT-CLINEMM-SDT-02-FINAL-BOUNDED-QUALIFICATION-CLOSURE-01 (Q1): the
+				// incumbent PRODUCER wrapper is the production-consumed
+				// `createNativeFormatterApprovalProducer` (the same closure, extracted
+				// so the REAL wrapper is directly exercisable by the witness rather
+				// than re-minting a grant below it). No auto-approval is added.
+				requestToolApproval: createNativeFormatterApprovalProducer(
+					options.requestToolApproval as ((request: ToolApprovalRequest) => Promise<ToolApprovalResult>) | undefined,
+					formatterApprovalGrants,
+				),
 				toolExecutors: Object.keys(toolExecutors).length > 0 ? toolExecutors : undefined,
 			},
 			toolPolicies: options.toolPolicies,

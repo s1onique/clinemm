@@ -460,6 +460,20 @@ export class NativeFormatterInvocationRegistry {
 		record.result = result
 		record.inflight = undefined
 	}
+
+	/**
+	 * READ-ONLY lifecycle observation of one tracked invocation
+	 * (ACT-CLINEMM-SDT-02-FINAL-BOUNDED-QUALIFICATION-CLOSURE-01, Q2).
+	 *
+	 * It reports the ACTUAL registry state for the correspondence boundary and
+	 * mutates nothing — no capability, no authority, no diagnostic subsystem.
+	 * `absent` means the operation id was never reserved.
+	 */
+	observeState(operationId: string): "absent" | NativeFormatterInvocationState {
+		const record = this.records.get(operationId)
+		if (record === undefined) return "absent"
+		return record.state
+	}
 }
 
 /**
@@ -590,11 +604,7 @@ export async function executeNativeFormatter(
 	// NOT include the mutable document version: a version that moved because the
 	// ORIGINAL accepted effect committed is still the same logical request.
 	// A changed request/target/authority identity is a conflict.
-	const preBindingKey = [
-		invocation.request.path,
-		target.documentUri,
-		deps.bindingIdentity?.() ?? "",
-	].join("\u0000")
+	const preBindingKey = [invocation.request.path, target.documentUri, deps.bindingIdentity?.() ?? ""].join("\u0000")
 	if (registry !== undefined) {
 		const preReservation = registry.reserve(invocation.operationId, preBindingKey)
 		if (preReservation.kind === "duplicate_terminal") return preReservation.result

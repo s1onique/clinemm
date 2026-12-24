@@ -29,6 +29,7 @@ import {
 	findVisibleEditorForPath,
 	type VscodeFormatModule,
 } from "@/hosts/vscode/document-format-host"
+import { evaluateEditMutationScope } from "./editor-mutation-scope"
 import {
 	executeNativeFormatter,
 	NATIVE_FORMATTER_LIMITS,
@@ -325,8 +326,7 @@ export function createVscodeNativeFormatterHost(
 	}
 
 	// R2: the ONE bounded lifecycle owner allocated for this host instance.
-	const invocationLifecycle: InvocationLifecycleOwner =
-		options.invocationRegistry ?? new NativeFormatterInvocationRegistry()
+	const invocationLifecycle: InvocationLifecycleOwner = options.invocationRegistry ?? new NativeFormatterInvocationRegistry()
 
 	const depsFor = (
 		absolutePath: string,
@@ -462,6 +462,23 @@ export function createVscodeNativeFormatterHost(
 				operationId,
 				outcome: "subject_unavailable",
 				expectedVersion: -1,
+			}
+		}
+		// ACT-CLINEMM-SDT-02-FINAL-BOUNDED-QUALIFICATION-CLOSURE-01 (Q1 scope):
+		// CONSUME the INCUMBENT canonical repository-scope authority BEFORE any
+		// provider dispatch. A grant records the incumbent approval decision; it
+		// is NOT a grant of scope. This reuses the SAME evaluator the guarded
+		// effect validates with (evaluateEditMutationScope) — no second path
+		// policy — so a lexically-in-root but canonically-outside target (symlink
+		// escape / nested independent repo) never reaches the opaque provider.
+		if (workspaceRoot !== undefined) {
+			const scope = await evaluateEditMutationScope("editor", { path: absolutePath }, workspaceRoot)
+			if (!scope.admitted) {
+				return {
+					operationId,
+					outcome: "rejected_refused",
+					expectedVersion: -1,
+				}
 			}
 		}
 		// R5: the runtime-trusted call identity travels on the invocation binding
