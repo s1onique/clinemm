@@ -80,6 +80,8 @@ export interface ComposedPhaseResult {
 	readonly required: boolean;
 	readonly status: ComposedPhaseRunStatus;
 	readonly command: ComposedCommand | null;
+	/** Every child command actually executed for a multi-command stage. */
+	readonly commands?: readonly ComposedCommand[];
 	readonly executionCount: number;
 	readonly expected: Record<string, unknown>;
 	readonly actual: Record<string, unknown>;
@@ -143,6 +145,11 @@ export function aggregateComposedQualification(
 		if (phase.command === null) reasons.push(`MISSING_COMMAND_IDENTITY:${id}`);
 		else if (phase.command.exit !== 0) {
 			reasons.push(`PHASE_NONZERO_EXIT:${id}:${String(phase.command.exit)}`);
+		}
+		for (const [index, command] of (phase.commands ?? []).entries()) {
+			if (command.exit !== 0) {
+				reasons.push(`PHASE_COMMAND_NONZERO_EXIT:${id}:${index}:${String(command.exit)}`);
+			}
 		}
 		if (phase.failureReasons.length > 0) {
 			reasons.push(`PHASE_FAILURE_REASON:${id}:${phase.failureReasons[0]}`);
@@ -378,6 +385,7 @@ export const ESPC02_COMPOSED_SOURCE_INPUTS: readonly SourceInputSpec[] = [
 	{ path: "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy", role: "dafny-model:f08" },
 	{ path: "tools/formal-verification/verification/espc02c1.f02-correspondence.ts", role: "correspondence-harness:f02" },
 	{ path: "tools/formal-verification/verification/espc02.parent-correspondence.ts", role: "correspondence-harness:parent-extracted" },
+	{ path: "tools/formal-verification/verification/espc02c1.t-correspondence.current.ts", role: "correspondence-harness:f08-fresh" },
 	{ path: "tools/formal-verification/verification/espc02.parent-mutants.ts", role: "adverse-runner:parent-extracted" },
 	{ path: "tools/formal-verification/verification/espc02c1.mutants.ts", role: "adverse-runner:child" },
 	{ path: "tools/formal-verification/verification/vtk_rid.mutation-classifier.ts", role: "verifier-diagnostic-classifier" },
@@ -620,6 +628,7 @@ export interface CampaignContext {
 	readonly outDirRel: string;
 	readonly phasesDir: string;
 	readonly invocationId: string;
+	readonly invocationStartedAtMs: number;
 	readonly argv: readonly string[];
 	readonly qualifyingRef: string;
 	readonly head: string;
@@ -874,7 +883,8 @@ const PHASE_ADAPTERS: Partial<Record<ComposedPhaseId, PhaseAdapter>> = {
 	F08_MODEL: (ctx) => runModelPhase(ctx, "F08_MODEL"),
 	PARENT_CORRESPONDENCE: runParentCorrespondence,
 	F02_CORRESPONDENCE: runF02Correspondence,
-	// SHARED_WITNESSES and F08_CORRESPONDENCE are wired in W3.
+	SHARED_WITNESSES: runSharedWitnesses,
+	F08_CORRESPONDENCE: runF08Correspondence,
 	PARENT_ADVERSE: runParentAdverse,
 	CHILD_ADVERSE: runChildAdverse,
 };
@@ -947,6 +957,7 @@ export function runCampaign(argv: readonly string[], options: { repoRoot?: strin
 		outDirRel: confined.rel,
 		phasesDir,
 		invocationId,
+		invocationStartedAtMs: startedAtMs,
 		argv: [...argv],
 		qualifyingRef: parsed.ref,
 		head: gitBefore.head ?? "",
@@ -1520,6 +1531,423 @@ function runChildAdverse(ctx: CampaignContext): ComposedPhaseResult {
 			verificationErrorExit: DAFNY_VERIFICATION_ERROR_EXIT,
 		},
 		actual: { mutants: observed, allFailedAsIntended: allFailedValue, exit: run.exit, timedOut: run.timedOut },
+		artifacts,
+		failureReasons: failures,
+	};
+}
+
+// ============================================================================
+// W3 ADAPTERS — SHARED AND F08 NAMED RUNTIME WITNESSES
+// ============================================================================
+
+const VITEST_BIN_REL = "node_modules/vitest/vitest.mjs";
+const SHARED_PACKAGE_REL = "sdk/packages/shared";
+const AGENTS_PACKAGE_REL = "sdk/packages/agents";
+const CORE_PACKAGE_REL = "sdk/packages/core";
+const SHARED_NOVELTY_TEST = "src/agents/execution-stagnation.sep01c01-novelty-bound.test.ts";
+const SHARED_HISTORY_TEST = "src/agents/execution-stagnation.sep01c01-history-bound.test.ts";
+const ESR01_TEST_REL = "src/agent-runtime.execution-stagnation-progress-authority.esr01.test.ts";
+const HOST_TEST_REL = "src/runtime/orchestration/session-runtime-orchestrator.stop-resume-state-lifetime.esr01.test.ts";
+const F08_T_FRESH_HARNESS = "tools/formal-verification/verification/espc02c1.t-correspondence.current.ts";
+const ESR01_TEST_REPO_REL = `${AGENTS_PACKAGE_REL}/${ESR01_TEST_REL}`;
+const HOST_TEST_REPO_REL = `${CORE_PACKAGE_REL}/${HOST_TEST_REL}`;
+
+export const SHARED_NOVELTY_TITLES: readonly string[] = [
+	"a continually NOVEL but IRRELEVANT sequence ACTUALLY TERMINATES at the bounded terminal stop",
+	"the terminal predicate terminates a run whose recovery allowance is spent, with the canonical reason",
+	"the novelty allowance is FINITE and is NOT automatically renewed by the novelty event that consumes it",
+	"a novelty advance is a BOUNDED grace, not an unlimited exemption",
+	"the allowance is FINITE: the graces are exhausted and further novel rounds are charged to the streak",
+	"the run-scoped ceiling is never replenished by novelty",
+];
+
+export const SHARED_HISTORY_TITLES: readonly string[] = [
+	"the observation history has a REAL finite retention bound under a long novelty sequence",
+	"P1-02: the RETAINED UNION is ALSO explicitly bounded and saturates",
+	"P1-02: BOTH retained collections saturate under a single oversized BATCH",
+	"P1-02: the batch's COMPLETE evidence is preserved during the CURRENT decision",
+	"P1-02: eviction CANNOT replenish the novelty grace",
+	"the history does NOT accumulate duplicates",
+	"repeat detection is PRESERVED: a repeated observation is still recognised as a repetition",
+	"saturation or eviction cannot create unlimited novelty authority",
+	"the ownership boundary is explicit: a PRODUCTIVE round resets the STREAK and the comparison reference",
+	"the cumulative recovery accounting is preserved",
+];
+
+export const ESR01_TITLES: readonly string[] = [
+	"reproduces the recorded decision sequence: charge at 5 and 10, terminal at 15",
+	"qualified finite task-global composition ADMITS the recovery at run 4 (run 4→5)",
+	"legacy composition (unretired run-wide authority) REFUSES at run 4 and never charges 4→5",
+	"the shared admission predicate has one deterministic answer at every boundary",
+	"legacy reports both_exhausted while the migrated composition reports episode_allowance_exhausted",
+	"discharges the streak and the episode allowance, preserves the run counter",
+	"conserves one charge and one delivery per attempt and one terminal application",
+	"stops at the bounded terminal decision and dispatches nothing afterwards",
+	"publishes the canonical stop reason and authority on the observed channels",
+	"repeated identical trusted observations are charged to the streak like inspection",
+	"a NOVEL trusted observation identity is a BOUNDED grace, never accepted progress",
+	"the SAME envelope from an UNTRUSTED producer name grants no observation identity",
+];
+
+export const HOST_TITLES: readonly string[] = [
+	"W3.1 (ESR-W01/W02): an intra-epoch repetition stops at the INCUMBENT threshold of five",
+	"W3.2 (ESR-W03/W04, RETARGETED BY ESR-R01): NORMAL-completion continuation — Resume starts a FRESH repetition episode",
+	"W4.1 (ESR-W05/W06, RETARGETED BY ESR-R01): entry-point EQUIVALENCE — neither entry reterminates on a stale count",
+	"C02 (ESR-W10): a genuinely PRODUCTIVE post-Resume action continues normally",
+	"W1.1 (C1-W01..W04): a GENUINE intra-epoch hard escalation, then production continue() reterminates on the FIRST post-Resume call",
+	"C02b (C1-W08 CONTROL): after a GENUINE interruption, a DIFFERENT post-Resume observation does NOT trigger the retained heuristic",
+	"C01b (C1-W07 CONTROL): a FRESH execution still escalates on five genuinely consecutive identical calls",
+	"C03b (C1-W09 CONTROL, RETARGETED BY ESR-R01): REPEATED Resume — every epoch counts from a FRESH episode and grants NO allowance",
+	"R1: an interrupted epoch's repetition episode does not decide the resumed epoch",
+	"C04 (TASK-GLOBAL AUTHORITY): an exhausted task-global inference entitlement stays exhausted across Resume and is NOT replenished",
+	"C05 (INTERNAL CONTINUATION CONSERVATION): an auth-retried attempt keeps its repetition episode",
+];
+
+export interface VitestWitnessExpectation {
+	readonly phaseTag: string;
+	readonly packageRel: string;
+	readonly reportFileName: string;
+	readonly logFileName: string;
+	readonly expectedTotal: number;
+	readonly files: ReadonlyArray<{ readonly rel: string; readonly titles: readonly string[] }>;
+}
+
+interface VitestWitnessRun {
+	readonly run: ChildRunResult;
+	readonly reportAbs: string;
+	readonly logArtifact: ComposedArtifact;
+	readonly reportArtifact: ComposedArtifact | null;
+	readonly failures: readonly string[];
+	readonly actual: Record<string, unknown>;
+}
+
+/**
+ * Run the incumbent vitest runner for one witness file set with a STRUCTURED
+ * JSON report, then validate the report against the exact named-title roster.
+ * A missing, skipped, renamed, foreign or stale report refuses qualification.
+ */
+function runVitestWitness(
+	ctx: CampaignContext,
+	phaseId: ComposedPhaseId,
+	expectation: VitestWitnessExpectation,
+): VitestWitnessRun {
+	const dir = phaseDir(ctx, phaseId);
+	const reportAbs = join(dir, expectation.reportFileName);
+	const packageAbs = join(ctx.repoRoot, expectation.packageRel);
+	const vitestAbs = join(ctx.repoRoot, VITEST_BIN_REL);
+	const argv = [
+		ctx.toolchain.node.path ?? "node",
+		vitestAbs,
+		"run",
+		"--config",
+		"vitest.config.ts",
+		"--reporter=json",
+		`--outputFile=${reportAbs}`,
+		...expectation.files.map((file) => file.rel),
+	];
+	const run = runChild(argv, { cwd: packageAbs, timeoutMs: 900_000 });
+	const logArtifact = writeArtifact(ctx, phaseId, expectation.logFileName, run.output);
+	const failures: string[] = [];
+	if (run.spawnFailed) failures.push(`${expectation.phaseTag}_SPAWN_FAILED`);
+	if (run.timedOut) failures.push(`${expectation.phaseTag}_TIMED_OUT`);
+	if (run.exit !== 0) failures.push(`${expectation.phaseTag}_NONZERO_EXIT:${String(run.exit)}`);
+
+	let report: Record<string, unknown> | null = null;
+	let reportArtifact: ComposedArtifact | null = null;
+	if (!existsSync(reportAbs)) failures.push(`${expectation.phaseTag}_REPORT_MISSING`);
+	else {
+		reportArtifact = {
+			path: toPosixRelative(ctx.repoRoot, reportAbs),
+			sha256: sha256File(reportAbs),
+		};
+		try {
+			report = JSON.parse(readFileSync(reportAbs, "utf8")) as Record<string, unknown>;
+		} catch {
+			failures.push(`${expectation.phaseTag}_REPORT_MALFORMED`);
+		}
+	}
+	const actualFiles: Array<Record<string, unknown>> = [];
+	if (report !== null) {
+		validateVitestReport(ctx, expectation, report, actualFiles, failures);
+	}
+	return {
+		run,
+		reportAbs,
+		logArtifact,
+		reportArtifact,
+		failures,
+		actual: {
+			files: actualFiles,
+			totalTests: report?.numTotalTests ?? null,
+			passedTests: report?.numPassedTests ?? null,
+			failedTests: report?.numFailedTests ?? null,
+			pendingTests: report?.numPendingTests ?? null,
+			startTime: report?.startTime ?? null,
+			exit: run.exit,
+			timedOut: run.timedOut,
+		},
+	};
+}
+
+export function validateVitestReport(
+	ctx: CampaignContext,
+	expectation: VitestWitnessExpectation,
+	report: Record<string, unknown>,
+	actualFiles: Array<Record<string, unknown>>,
+	failures: string[],
+): void {
+	if (report.success !== true) failures.push(`${expectation.phaseTag}_SUCCESS_NOT_TRUE`);
+	if (report.numFailedTests !== 0) failures.push(`${expectation.phaseTag}_FAILED_TESTS:${String(report.numFailedTests)}`);
+	if (report.numPendingTests !== 0) failures.push(`${expectation.phaseTag}_PENDING_TESTS:${String(report.numPendingTests)}`);
+	if (report.numTodoTests !== 0) failures.push(`${expectation.phaseTag}_TODO_TESTS:${String(report.numTodoTests)}`);
+	if (report.numTotalTests !== expectation.expectedTotal) {
+		failures.push(`${expectation.phaseTag}_TOTAL_TESTS:${String(report.numTotalTests)}`);
+	}
+	if (report.numPassedTests !== expectation.expectedTotal) {
+		failures.push(`${expectation.phaseTag}_PASSED_TESTS:${String(report.numPassedTests)}`);
+	}
+	// Freshness: the report must belong to THIS invocation, never a stale file.
+	const startTime = report.startTime;
+	if (typeof startTime !== "number" || startTime < ctx.invocationStartedAtMs - 5_000) {
+		failures.push(`${expectation.phaseTag}_REPORT_NOT_FRESH:${String(startTime)}`);
+	}
+	const testResults = report.testResults;
+	if (!Array.isArray(testResults)) {
+		failures.push(`${expectation.phaseTag}_TEST_RESULTS_ABSENT`);
+		return;
+	}
+	const expectedBySuffix = new Map(expectation.files.map((file) => [file.rel, file] as const));
+	const matchedSuffixes = new Set<string>();
+	for (const entry of testResults as Array<Record<string, unknown>>) {
+		const name = typeof entry.name === "string" ? entry.name : "";
+		const suffix = [...expectedBySuffix.keys()].find((candidate) => name.endsWith(`/${candidate}`));
+		if (suffix === undefined) {
+			failures.push(`${expectation.phaseTag}_FOREIGN_REPORT_FILE:${name}`);
+			continue;
+		}
+		if (matchedSuffixes.has(suffix)) {
+			failures.push(`${expectation.phaseTag}_DUPLICATE_REPORT_FILE:${suffix}`);
+			continue;
+		}
+		matchedSuffixes.add(suffix);
+		const expectationForFile = expectedBySuffix.get(suffix)!;
+		const assertions = Array.isArray(entry.assertionResults)
+			? (entry.assertionResults as Array<Record<string, unknown>>)
+			: [];
+		const passedTitles: string[] = [];
+		const missingTitles: string[] = [];
+		const unexpectedTitles: string[] = [];
+		const notPassedTitles: string[] = [];
+		for (const assertion of assertions) {
+			const title = typeof assertion.title === "string" ? assertion.title : "";
+			const status = typeof assertion.status === "string" ? assertion.status : "unknown";
+			if (status !== "passed") notPassedTitles.push(`${title}:${status}`);
+		}
+		for (const title of expectationForFile.titles) {
+			const found = assertions.find((assertion) => assertion.title === title);
+			if (found === undefined) missingTitles.push(title);
+			else if (found.status === "passed") passedTitles.push(title);
+			else missingTitles.push(title);
+		}
+		for (const assertion of assertions) {
+			const title = typeof assertion.title === "string" ? assertion.title : "";
+			if (!expectationForFile.titles.includes(title)) unexpectedTitles.push(title);
+		}
+		if (entry.status !== "passed") failures.push(`${expectation.phaseTag}_FILE_NOT_PASSED:${suffix}`);
+		if (assertions.length !== expectationForFile.titles.length) {
+			failures.push(`${expectation.phaseTag}_ASSERTION_COUNT:${suffix}:${assertions.length}`);
+		}
+		for (const title of missingTitles) failures.push(`${expectation.phaseTag}_NAMED_TEST_MISSING:${title}`);
+		for (const title of unexpectedTitles) failures.push(`${expectation.phaseTag}_NAMED_TEST_UNEXPECTED:${title}`);
+		for (const entryLabel of notPassedTitles) {
+			failures.push(`${expectation.phaseTag}_NAMED_TEST_NOT_PASSED:${entryLabel}`);
+		}
+		actualFiles.push({
+			file: suffix,
+			status: entry.status ?? null,
+			assertions: assertions.length,
+			passedTitles: passedTitles.length,
+			missingTitles,
+			unexpectedTitles,
+		});
+	}
+	for (const suffix of expectedBySuffix.keys()) {
+		if (!matchedSuffixes.has(suffix)) failures.push(`${expectation.phaseTag}_EXPECTED_FILE_ABSENT:${suffix}`);
+	}
+}
+
+function runSharedWitnesses(ctx: CampaignContext): ComposedPhaseResult {
+	const phaseId: ComposedPhaseId = "SHARED_WITNESSES";
+	const expectation: VitestWitnessExpectation = {
+		phaseTag: "SHARED_WITNESSES",
+		packageRel: SHARED_PACKAGE_REL,
+		reportFileName: "shared-witnesses-report.json",
+		logFileName: "shared-witnesses.log",
+		expectedTotal: 16,
+		files: [
+			{ rel: SHARED_NOVELTY_TEST, titles: SHARED_NOVELTY_TITLES },
+			{ rel: SHARED_HISTORY_TEST, titles: SHARED_HISTORY_TITLES },
+		],
+	};
+	const witnessRun = runVitestWitness(ctx, phaseId, expectation);
+	const failures = [...witnessRun.failures];
+	const artifacts: ComposedArtifact[] = [witnessRun.logArtifact];
+	if (witnessRun.reportArtifact !== null) artifacts.unshift(witnessRun.reportArtifact);
+	return {
+		phaseId,
+		required: true,
+		status: failures.length === 0 ? "PASS" : "FAIL",
+		command: phaseCommand(witnessRun.run),
+		executionCount: 1,
+		expected: {
+			totalTests: 16,
+			allPassed: true,
+			freshReport: true,
+			files: expectation.files.map((file) => ({ file: file.rel, namedTests: file.titles.length })),
+		},
+		actual: witnessRun.actual,
+		artifacts,
+		failureReasons: failures,
+	};
+}
+
+function runF08Correspondence(ctx: CampaignContext): ComposedPhaseResult {
+	const phaseId: ComposedPhaseId = "F08_CORRESPONDENCE";
+	const esr = runVitestWitness(ctx, phaseId, {
+		phaseTag: "F08_ESR01",
+		packageRel: AGENTS_PACKAGE_REL,
+		reportFileName: "esr01-report.json",
+		logFileName: "esr01-vitest.log",
+		expectedTotal: 12,
+		files: [{ rel: ESR01_TEST_REL, titles: ESR01_TITLES }],
+	});
+	const host = runVitestWitness(ctx, phaseId, {
+		phaseTag: "F08_HOST",
+		packageRel: CORE_PACKAGE_REL,
+		reportFileName: "host-report.json",
+		logFileName: "host-vitest.log",
+		expectedTotal: 11,
+		files: [{ rel: HOST_TEST_REL, titles: HOST_TITLES }],
+	});
+	const failures = [...esr.failures, ...host.failures];
+	const artifacts: ComposedArtifact[] = [esr.logArtifact, host.logArtifact];
+	if (esr.reportArtifact !== null) artifacts.unshift(esr.reportArtifact);
+	if (host.reportArtifact !== null) artifacts.unshift(host.reportArtifact);
+	const commands: ComposedCommand[] = [phaseCommand(esr.run), phaseCommand(host.run)];
+
+	const dir = phaseDir(ctx, phaseId);
+	const tOut = join(dir, "t-correspondence.json");
+	let tRun: ChildRunResult | null = null;
+	let tReceipt: Record<string, unknown> | null = null;
+	const actualT = {
+		allMatch: null as unknown,
+		rows: {} as Record<string, string>,
+		modelSha256: null as unknown,
+		esrSha256: null as unknown,
+		hostSha256: null as unknown,
+		esrReportSha256: null as unknown,
+		hostReportSha256: null as unknown,
+		harnessSha256: null as unknown,
+		evidenceLabel: null as unknown,
+	};
+
+	if (failures.length === 0) {
+		const argv = [
+			ctx.toolchain.bun.path ?? "bun",
+			F08_T_FRESH_HARNESS,
+			"--esr-report",
+			esr.reportAbs,
+			"--host-report",
+			host.reportAbs,
+			"--out",
+			tOut,
+		];
+		tRun = runChild(argv, { cwd: ctx.repoRoot, timeoutMs: 300_000 });
+		commands.push(phaseCommand(tRun));
+		artifacts.push(writeArtifact(ctx, phaseId, "t-correspondence.log", tRun.output));
+		if (tRun.spawnFailed) failures.push("F08_T_SPAWN_FAILED");
+		if (tRun.timedOut) failures.push("F08_T_TIMED_OUT");
+		if (tRun.exit !== 0) failures.push(`F08_T_NONZERO_EXIT:${String(tRun.exit)}`);
+		if (!existsSync(tOut)) failures.push("F08_T_RECEIPT_MISSING");
+		else {
+			artifacts.push({ path: toPosixRelative(ctx.repoRoot, tOut), sha256: sha256File(tOut) });
+			try {
+				tReceipt = JSON.parse(readFileSync(tOut, "utf8")) as Record<string, unknown>;
+			} catch {
+				failures.push("F08_T_RECEIPT_MALFORMED");
+			}
+		}
+		if (tReceipt !== null) {
+			actualT.allMatch = tReceipt.allMatch;
+			actualT.evidenceLabel = tReceipt.evidenceLabel ?? null;
+			const rows = tReceipt.rows;
+			if (!Array.isArray(rows)) failures.push("F08_T_ROWS_NOT_ARRAY");
+			else {
+				const seen: string[] = [];
+				for (const raw of rows as Array<Record<string, unknown>>) {
+					const id = typeof raw.row === "string" ? raw.row : "(unlabelled)";
+					seen.push(id);
+					actualT.rows[id] = raw.status === "MATCH" ? "MATCH" : "MISMATCH";
+					if (raw.status !== "MATCH") failures.push(`F08_T_ROW_MISMATCH:${id}`);
+				}
+				if (JSON.stringify(seen) !== JSON.stringify(["T1", "T2", "T3", "T4"])) {
+					failures.push(`F08_T_ROW_POPULATION:observed=${seen.join(",")}`);
+				}
+			}
+			if (tReceipt.allMatch !== true) failures.push("F08_T_ALL_MATCH_NOT_TRUE");
+			const model = tReceipt.model as Record<string, unknown> | undefined;
+			const witnesses = tReceipt.witnesses as Record<string, Record<string, unknown>> | undefined;
+			const receipts = tReceipt.receipts as Record<string, Record<string, unknown>> | undefined;
+			const harness = tReceipt.harness as Record<string, unknown> | undefined;
+			actualT.modelSha256 = model?.sha256 ?? null;
+			actualT.esrSha256 = witnesses?.esr01?.sha256 ?? null;
+			actualT.hostSha256 = witnesses?.hostStopResume?.sha256 ?? null;
+			actualT.esrReportSha256 = receipts?.esr?.sha256 ?? null;
+			actualT.hostReportSha256 = receipts?.host?.sha256 ?? null;
+			actualT.harnessSha256 = harness?.sha256 ?? null;
+			if (actualT.modelSha256 !== sha256File(join(ctx.repoRoot, F08_MODEL_REL))) {
+				failures.push("F08_T_MODEL_DIGEST_MISMATCH");
+			}
+			if (actualT.esrSha256 !== sha256File(join(ctx.repoRoot, ESR01_TEST_REPO_REL))) {
+				failures.push("F08_T_ESR_WITNESS_DIGEST_MISMATCH");
+			}
+			if (actualT.hostSha256 !== sha256File(join(ctx.repoRoot, HOST_TEST_REPO_REL))) {
+				failures.push("F08_T_HOST_WITNESS_DIGEST_MISMATCH");
+			}
+			if (actualT.esrReportSha256 !== sha256File(esr.reportAbs)) {
+				failures.push("F08_T_ESR_REPORT_DIGEST_MISMATCH");
+			}
+			if (actualT.hostReportSha256 !== sha256File(host.reportAbs)) {
+				failures.push("F08_T_HOST_REPORT_DIGEST_MISMATCH");
+			}
+			if (actualT.harnessSha256 !== sha256File(join(ctx.repoRoot, F08_T_FRESH_HARNESS))) {
+				failures.push("F08_T_HARNESS_DIGEST_MISMATCH");
+			}
+			if (actualT.evidenceLabel !== "SYNTHETIC_REAL") failures.push("F08_T_EVIDENCE_LABEL_UNEXPECTED");
+		}
+	} else {
+		failures.push("F08_T_NOT_RUN:WITNESS_REPORTS_INVALID");
+	}
+
+	return {
+		phaseId,
+		required: true,
+		status: failures.length === 0 ? "PASS" : "FAIL",
+		command: tRun === null ? phaseCommand(host.run) : phaseCommand(tRun),
+		commands,
+		executionCount: commands.length,
+		expected: {
+			rows: ["T1", "T2", "T3", "T4"],
+			allMatch: true,
+			evidenceLabel: "SYNTHETIC_REAL",
+			esrTests: 12,
+			hostTests: 11,
+		},
+		actual: {
+			esr: esr.actual,
+			host: host.actual,
+			correspondence: actualT,
+		},
 		artifacts,
 		failureReasons: failures,
 	};

@@ -21,11 +21,17 @@ import {
 	ESPC02_FROZEN_CUSTODY_ROOTS,
 	aggregateComposedQualification,
 	checkGitSubject,
+	diffSourceMeasurements,
 	parseCampaignArgs,
+	parseDafnyVerifySummary,
 	resolveConfinedOutputDir,
+	validateVitestReport,
+	type CampaignContext,
 	type ComposedPhaseResult,
+	type VitestWitnessExpectation,
 	verifyFrozenCustodyRoot,
 } from "./espc02.composed.campaign";
+import { classifyVerifierRun, declarationStarts } from "./vtk_rid.mutation-classifier";
 
 const REPO_ROOT = join(import.meta.dir, "../../..");
 
@@ -121,5 +127,300 @@ describe("composed verdict aggregation is strict and fail-closed", () => {
 		expect(aggregation.status).toBe("FAIL");
 		expect(aggregation.reasons).toContain("UNKNOWN_PHASE:NOT_A_ROSTER_PHASE");
 		expect(aggregation.reasons).toContain("MALFORMED_PHASE_RESULT:missing-phase-id");
+	});
+
+	it("refuses a multi-command stage when any child command exited nonzero", () => {
+		const phases = syntheticAll().map((phase) =>
+			phase.phaseId === "F08_CORRESPONDENCE"
+				? {
+						...phase,
+						commands: [
+							{ argv: ["a"], cwd: REPO_ROOT, exit: 0, signal: null },
+							{ argv: ["b"], cwd: REPO_ROOT, exit: 1, signal: null },
+						],
+					}
+				: phase,
+		);
+		const aggregation = aggregateComposedQualification(phases);
+		expect(aggregation.status).toBe("FAIL");
+		expect(aggregation.reasons).toContain("PHASE_COMMAND_NONZERO_EXIT:F08_CORRESPONDENCE:1:1");
+	});
+});
+
+// A SYNTHETIC vitest report fixture in the pinned vitest 4.1.10 JSON shape.
+function syntheticReport(options: {
+	startTime: number;
+	titles: Array<{ title: string; status: string }>;
+	fileName?: string;
+}) {
+	return {
+		numTotalTestSuites: 1,
+		numPassedTestSuites: 1,
+		numFailedTestSuites: 0,
+		numPendingTestSuites: 0,
+		numTotalTests: options.titles.length,
+		numPassedTests: options.titles.filter((entry) => entry.status === "passed").length,
+		numFailedTests: options.titles.filter((entry) => entry.status === "failed").length,
+		numPendingTests: options.titles.filter((entry) => entry.status === "skipped").length,
+		numTodoTests: 0,
+		startTime: options.startTime,
+		success: options.titles.every((entry) => entry.status === "passed"),
+		testResults: [
+			{
+				name: options.fileName ?? "/synthetic/src/a.test.ts",
+				status: options.titles.every((entry) => entry.status === "passed") ? "passed" : "failed",
+				assertionResults: options.titles.map((entry) => ({ title: entry.title, status: entry.status })),
+			},
+		],
+	};
+}
+
+describe("named witness report validation refuses stale, foreign, missing and not-passed tests (SYNTHETIC fixtures)", () => {
+	const expectation: VitestWitnessExpectation = {
+		phaseTag: "WITNESS",
+		packageRel: "sdk/packages/shared",
+		reportFileName: "report.json",
+		logFileName: "log.txt",
+		expectedTotal: 2,
+		files: [{ rel: "src/a.test.ts", titles: ["t1", "t2"] }],
+	};
+	const ctx = { invocationStartedAtMs: 2_000_000 } as unknown as CampaignContext;
+
+	it("accepts a fresh, complete, all-passed report", () => {
+		const failures: string[] = [];
+		validateVitestReport(
+			ctx,
+			expectation,
+			syntheticReport({
+				startTime: 2_000_000,
+				titles: [
+					{ title: "t1", status: "passed" },
+					{ title: "t2", status: "passed" },
+				],
+			}),
+			[],
+			failures,
+		);
+		expect(failures).toEqual([]);
+	});
+
+	it("refuses a stale report that predates the invocation", () => {
+		const failures: string[] = [];
+		validateVitestReport(
+			ctx,
+			expectation,
+			syntheticReport({
+				startTime: 1_000,
+				titles: [
+					{ title: "t1", status: "passed" },
+					{ title: "t2", status: "passed" },
+				],
+			}),
+			[],
+			failures,
+		);
+		expect(failures).toContain("WITNESS_REPORT_NOT_FRESH:1000");
+	});
+
+	it("refuses a foreign report file", () => {
+		const failures: string[] = [];
+		validateVitestReport(
+			ctx,
+			expectation,
+			syntheticReport({
+				startTime: 2_000_000,
+				fileName: "/synthetic/src/other.test.ts",
+				titles: [
+					{ title: "t1", status: "passed" },
+					{ title: "t2", status: "passed" },
+				],
+			}),
+			[],
+			failures,
+		);
+		expect(failures.some((line) => line.startsWith("WITNESS_FOREIGN_REPORT_FILE"))).toBe(true);
+		expect(failures).toContain("WITNESS_EXPECTED_FILE_ABSENT:src/a.test.ts");
+	});
+
+	it("refuses a missing or renamed named test and an unexpected replacement", () => {
+		const failures: string[] = [];
+		validateVitestReport(
+			ctx,
+			expectation,
+			syntheticReport({
+				startTime: 2_000_000,
+				titles: [
+					{ title: "t1", status: "passed" },
+					{ title: "renamed-t2", status: "passed" },
+				],
+			}),
+			[],
+			failures,
+		);
+		expect(failures).toContain("WITNESS_NAMED_TEST_MISSING:t2");
+		expect(failures).toContain("WITNESS_NAMED_TEST_UNEXPECTED:renamed-t2");
+	});
+
+	it("refuses a skipped or failed named test", () => {
+		const failures: string[] = [];
+		validateVitestReport(
+			ctx,
+			expectation,
+			syntheticReport({
+				startTime: 2_000_000,
+				titles: [
+					{ title: "t1", status: "passed" },
+					{ title: "t2", status: "skipped" },
+				],
+			}),
+			[],
+			failures,
+		);
+		expect(failures).toContain("WITNESS_NAMED_TEST_NOT_PASSED:t2:skipped");
+		expect(failures).toContain("WITNESS_SUCCESS_NOT_TRUE");
+		expect(failures).toContain("WITNESS_PENDING_TESTS:1");
+	});
+});
+
+describe("model result and source-drift seams (SYNTHETIC inputs)", () => {
+	it("parses the pinned Dafny summary and refuses an absent one", () => {
+		expect(parseDafnyVerifySummary("Dafny program verifier finished with 43 verified, 0 errors")).toEqual({
+			verified: 43,
+			errors: 0,
+			timeouts: 0,
+		});
+		expect(parseDafnyVerifySummary("Dafny program verifier finished with 40 verified, 3 errors")).toEqual({
+			verified: 40,
+			errors: 3,
+			timeouts: 0,
+		});
+		expect(parseDafnyVerifySummary("Dafny program verifier finished with 41 verified, 1 error, 1 time out")).toEqual({
+			verified: 41,
+			errors: 1,
+			timeouts: 1,
+		});
+		expect(parseDafnyVerifySummary("error: something else")).toBeNull();
+	});
+
+	it("reports source drift when a required input digest changes between before and after", () => {
+		const before = [
+			{ path: "a.dfy", role: "model", sha256: "aaa" },
+			{ path: "b.ts", role: "harness", sha256: "bbb" },
+		];
+		const after = [
+			{ path: "a.dfy", role: "model", sha256: "ccc" },
+			{ path: "b.ts", role: "harness", sha256: "bbb" },
+		];
+		expect(diffSourceMeasurements(before, after)).toEqual(["SOURCE_INPUT_DRIFT:a.dfy"]);
+		expect(diffSourceMeasurements(before, before)).toEqual([]);
+	});
+
+	it("distinguishes a genuine semantic verification failure from a nonsemantic tool failure", () => {
+		const mutated = "lemma F01_AuthoritySafety() ensures false\nfunction Other(): int { 1 }";
+		const decls = declarationStarts(mutated);
+		const semantic = classifyVerifierRun(
+			{
+				status: 4,
+				signal: null,
+				spawnFailed: false,
+				timedOut: false,
+				out: [
+					"/tmp/mut.dfy(1,0): Error: a postcondition could not be proved on this return path",
+					"Dafny program verifier finished with 40 verified, 1 error",
+				].join("\n"),
+				mutatedFile: "/tmp/mut.dfy",
+			},
+			"F01_AuthoritySafety",
+			decls,
+		);
+		expect(semantic.verdict).toBe("EXPECTED_SEMANTIC_REJECTION");
+		const parseError = classifyVerifierRun(
+			{
+				status: 4,
+				signal: null,
+				spawnFailed: false,
+				timedOut: false,
+				out: [
+					"/tmp/mut.dfy(1,0): Error: a postcondition could not be proved on this return path",
+					"Dafny program verifier finished with 40 verified, 1 error",
+					"parse errors detected",
+				].join("\n"),
+				mutatedFile: "/tmp/mut.dfy",
+			},
+			"F01_AuthoritySafety",
+			decls,
+		);
+		expect(parseError.verdict).toBe("NOT_SEMANTIC_KILL");
+		const timeout = classifyVerifierRun(
+			{
+				status: 4,
+				signal: null,
+				spawnFailed: false,
+				timedOut: false,
+				out: [
+					"/tmp/mut.dfy(1,0): Error: Verification of 'F01_AuthoritySafety' timed out after 120 seconds",
+					"Dafny program verifier finished with 40 verified, 0 errors, 1 time out",
+				].join("\n"),
+				mutatedFile: "/tmp/mut.dfy",
+			},
+			"F01_AuthoritySafety",
+			decls,
+		);
+		expect(timeout.verdict).toBe("NOT_EXPECTED_REJECTION");
+	});
+});
+
+describe("output confinement refuses cross-root evidence overwrite", () => {
+	it("accepts an ACT-owned directory inside the repository", () => {
+		const result = resolveConfinedOutputDir(
+			REPO_ROOT,
+			".factory/evidence/ACT-CLINEMM-SYNTHETIC-CONTROL/campaign",
+		);
+		expect(result.ok).toBe(true);
+	});
+
+	it("refuses a path outside the repository", () => {
+		const result = resolveConfinedOutputDir(REPO_ROOT, "/tmp/not-confined-output");
+		expect(result.ok).toBe(false);
+		if (!result.ok) expect(result.reasons).toContain("OUT_DIR_OUTSIDE_REPOSITORY");
+	});
+
+	it("refuses every protected frozen evidence root", () => {
+		for (const root of ESPC02_FROZEN_CUSTODY_ROOTS) {
+			const result = resolveConfinedOutputDir(REPO_ROOT, `${root}/overwrite-attempt`);
+			expect(result.ok).toBe(false);
+			if (!result.ok) expect(result.reasons).toContain(`OUT_DIR_INSIDE_PROTECTED_ROOT:${root}`);
+		}
+	});
+
+	it("refuses an output directory that already holds a receipt (stale output)", () => {
+		const scratch = mkdtempSync(join(tmpdir(), "espc02-campaign-stale-"));
+		try {
+			const rel = `tools/${scratch.split("/").pop()}-stale-control`;
+			// Build the confined directory INSIDE the repo, then write a receipt into it.
+			const inside = join(REPO_ROOT, ".espc02-stale-control");
+			mkdirSync(inside, { recursive: true });
+			writeFileSync(join(inside, ESPC02_COMPOSED_RECEIPT_FILENAME), "{}");
+			const result = resolveConfinedOutputDir(REPO_ROOT, ".espc02-stale-control");
+			expect(result.ok).toBe(false);
+			if (!result.ok) expect(result.reasons).toContain("STALE_RECEIPT_PRESENT_IN_OUT_DIR");
+			rmSync(inside, { recursive: true, force: true });
+			void rel;
+		} finally {
+			rmSync(scratch, { recursive: true, force: true });
+		}
+	});
+});
+
+describe("invocation arguments are bounded and explicit", () => {
+	it("requires --ref (full commit sha) and --out-dir and rejects unknown arguments", () => {
+		expect(parseCampaignArgs([]).ok).toBe(false);
+		expect(parseCampaignArgs(["--ref", "abc"]).errors).toContain("CLI_REF_NOT_FULL_COMMIT_SHA");
+		const ok = parseCampaignArgs(["--ref", "a".repeat(40), "--out-dir", ".factory/x"]);
+		expect(ok.ok).toBe(true);
+		expect(ok.ref).toBe("a".repeat(40));
+		const unknown = parseCampaignArgs(["--ref", "a".repeat(40), "--out-dir", ".factory/x", "--exec", "rm -rf /"]);
+		expect(unknown.ok).toBe(false);
+		expect(unknown.errors).toContain("CLI_UNKNOWN_ARGUMENT:--exec");
 	});
 });
