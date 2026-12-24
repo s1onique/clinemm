@@ -463,6 +463,10 @@ const DEFAULT_EXACT_CONTENT_SEARCH_RUNTIME: ExactContentSearchRuntime = {
 			return { kind: "error", chargedBytes: 0 }
 		}
 		if (before.isSymbolicLink() || !before.isFile()) return { kind: "error", chargedBytes: 0 }
+		// C2-FA (receiving admission): re-consume the invocation-bound guard
+		// AFTER the awaited lstat and immediately before the native open. A
+		// revocation observed during the metadata await admits NO open at all.
+		if (!admit()) return { kind: "error", chargedBytes: 0 }
 
 		let handle: fs.promises.FileHandle
 		try {
@@ -472,6 +476,8 @@ const DEFAULT_EXACT_CONTENT_SEARCH_RUNTIME: ExactContentSearchRuntime = {
 			return { kind: "error", chargedBytes: 0 }
 		}
 		try {
+			// C2-FA: after open returns, before ANY further non-cleanup native work.
+			if (!admit()) return { kind: "error", chargedBytes: 0 }
 			let size: number
 			let dev: number
 			let ino: number
@@ -487,6 +493,9 @@ const DEFAULT_EXACT_CONTENT_SEARCH_RUNTIME: ExactContentSearchRuntime = {
 			} catch {
 				return { kind: "error", chargedBytes: 0 }
 			}
+			// C2-FA: after the descriptor stat returns and immediately before the
+			// FIRST content read — and before any oversize/empty promotion.
+			if (!admit()) return { kind: "error", chargedBytes: 0 }
 			// Metadata-only oversize determination: no content byte is consumed.
 			if (size > cap) return { kind: "too_large", chargedBytes: 0 }
 			if (size === 0) return { kind: "ok", bytes: Buffer.alloc(0), chargedBytes: 0 }
@@ -495,6 +504,10 @@ const DEFAULT_EXACT_CONTENT_SEARCH_RUNTIME: ExactContentSearchRuntime = {
 			let offset = 0
 			try {
 				while (offset < size) {
+					// C2-FA: re-consume the guard immediately before EACH chunk read
+					// (first and every subsequent). A read already in flight is not a
+					// violation; a NEW dispatch after a stop observation is.
+					if (!admit()) return { kind: "error", chargedBytes: offset }
 					const { bytesRead } = await handle.read(out, offset, size - offset, offset)
 					if (bytesRead <= 0) break
 					offset += bytesRead
@@ -503,6 +516,9 @@ const DEFAULT_EXACT_CONTENT_SEARCH_RUNTIME: ExactContentSearchRuntime = {
 				// Any bytes transferred before the failure are still charged.
 				return { kind: "error", chargedBytes: offset }
 			}
+			// C2-FA: after the returned content observation, do not promote to
+			// `ok` when a cooperative stop has been observed.
+			if (!admit()) return { kind: "error", chargedBytes: offset }
 			// A SHORT read (EOF before the observed size) is NOT complete coverage.
 			if (offset !== size) return { kind: "error", chargedBytes: offset }
 			// Re-observe descriptor identity after the read: drift is incomplete.
@@ -514,6 +530,8 @@ const DEFAULT_EXACT_CONTENT_SEARCH_RUNTIME: ExactContentSearchRuntime = {
 			} catch {
 				return { kind: "error", chargedBytes: offset }
 			}
+			// C2-FA: after the returned metadata observation, no promotion on stop.
+			if (!admit()) return { kind: "error", chargedBytes: offset }
 			return { kind: "ok", bytes: out.subarray(0, offset), chargedBytes: offset }
 		} finally {
 			try {
@@ -717,6 +735,47 @@ export async function runExactContentSearch(
 }
 
 /**
+ * ACT-CLINEMM-SDT-05-C2 (C2-FA/C2-FB): the canonical DISCLOSURE AUTHORITY
+ * perimeter, factored OUT of the kernel egress closure so the SAME policy can
+ * be re-consumed synchronously at the registered tool's final publication
+ * boundary (after the awaited kernel result, before finalization) without
+ * duplicating policy or widening scope.
+ *
+ * Subordinate to CURRENT authority: it re-asks the incumbent host seam about
+ * the SAME captured binding (`revalidateAuthority`) and re-asks the live
+ * per-path policy for the authorized root, the selected subtree and every
+ * retained row path. A throw or an `unavailable` answer is fail-closed.
+ */
+export function searchDisclosurePermitted(
+	authority: ExactContentSearchAuthority,
+	authorizedRoot: string,
+	subtreeAbs: string,
+	retainedRowPaths: readonly string[],
+): boolean {
+	const authorityIsCurrent = (): boolean => {
+		try {
+			return authority.revalidateAuthority() === true
+		} catch {
+			return false
+		}
+	}
+	const pathUsable = (abs: string): boolean => {
+		try {
+			return authority.resolvePathAuthority(abs) === true
+		} catch {
+			return false
+		}
+	}
+	if (!authorityIsCurrent()) return false
+	if (!pathUsable(authorizedRoot)) return false
+	if (!pathUsable(subtreeAbs)) return false
+	for (const relPath of retainedRowPaths) {
+		if (!pathUsable(path.join(authorizedRoot, ...relPath.split("/")))) return false
+	}
+	return true
+}
+
+/**
  * Yield one row per matching physical line, in ascending line order, LAZILY so
  * the caller can stop admitting rows the instant the decision relation becomes
  * terminal (a bounded scan never materialises an unbounded row list).
@@ -855,13 +914,12 @@ async function searchDirectoryBounded(
 	 */
 	const disclosurePermitted = (): boolean => {
 		if (authorityLostInFlight) return false
-		if (!authorityIsCurrent()) return false
-		if (!pathUsable(authorizedRoot)) return false
-		if (!pathUsable(startAbs)) return false
-		for (const match of matches) {
-			if (!pathUsable(path.join(authorizedRoot, ...match.path.split("/")))) return false
-		}
-		return true
+		return searchDisclosurePermitted(
+			authority,
+			authorizedRoot,
+			startAbs,
+			matches.map((match) => match.path),
+		)
 	}
 	const gate = (candidate: ExactContentSearchResult): ExactContentSearchResult =>
 		disclosurePermitted() ? candidate : refusedResult()
@@ -1155,7 +1213,18 @@ async function searchOneFile(
 	const aggregateBinding = remainingAggregate < limits.maxFileBytes
 	const allowance = Math.max(0, Math.min(limits.maxFileBytes, remainingAggregate))
 	// Re-consulted by the native reader before starting ANOTHER awaited chunk.
-	const guard = (): boolean => !(isCancelled?.() === true) && !deadlineExceeded() && authorityIsCurrent() && pathUsable(absPath)
+	// C2-FA: an authority loss OBSERVED by the guard is LATCHED through this
+	// invocation-local closure so it cannot be downgraded to an ordinary
+	// `read_error` by a transient recovery during cleanup. Authority loss keeps
+	// its incumbent precedence over cancellation/deadline (refused wins).
+	let guardObservedAuthorityLoss = false
+	const guard = (): boolean => {
+		const authorityOk = authorityIsCurrent() && pathUsable(absPath)
+		if (!authorityOk) guardObservedAuthorityLoss = true
+		const cancelled = isCancelled?.() === true
+		const timedOut = deadlineExceeded()
+		return authorityOk && !cancelled && !timedOut
+	}
 
 	let read: ExactSearchFileRead
 	try {
@@ -1185,7 +1254,9 @@ async function searchOneFile(
 
 	// C1-F1 — AFTER the awaited I/O and BEFORE accepting the value (or treating
 	// an EOF as complete): changed/revoked/unknown authority admits no row.
-	if (!authorityIsCurrent() || !pathUsable(absPath)) return loseAuthority()
+	// C2-FA: a guard-observed authority loss is conserved here even if authority
+	// transiently recovered during cleanup, and dominates a simultaneous cancel.
+	if (guardObservedAuthorityLoss || !authorityIsCurrent() || !pathUsable(absPath)) return loseAuthority()
 	if (isCancelled?.() === true) {
 		state = applyTracked({ kind: "cancelled" }).state
 		return stopOutcome()

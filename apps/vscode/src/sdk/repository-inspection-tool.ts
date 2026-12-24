@@ -32,6 +32,7 @@
  * less-protected route.
  */
 
+import * as fs from "node:fs"
 import { type AgentTool, type AgentToolContext, createTool } from "@cline/shared"
 import { z } from "zod"
 import {
@@ -45,6 +46,7 @@ import {
 	finalizeExactContentSearchResult,
 	isValidExactSearchLiteral,
 	runExactContentSearch,
+	searchDisclosurePermitted,
 } from "./exact-content-search"
 import {
 	DEFAULT_GLOB_WORKSPACE_FILES_LIMITS,
@@ -60,6 +62,7 @@ import {
 	type ListRepositoryFilesLimits,
 	type ListRepositoryFilesResult,
 	type RepositoryInspectionAuthority,
+	resolveContainedDirectory,
 	runGlobWorkspaceFiles,
 	runInspectGit,
 	runListRepositoryFiles,
@@ -353,6 +356,51 @@ function bindSearchAuthority(
 	}
 }
 
+/**
+ * ACT-CLINEMM-SDT-05-C2 (C2-FB): FINAL PUBLICATION AUTHORITY DECISION, run
+ * synchronously AFTER the awaited kernel result and BEFORE finalization/return.
+ *
+ * It re-asks the incumbent host seam about the SAME captured binding
+ * (`bound.revalidateAuthority()` — never a newer grant) and re-checks the C1
+ * canonical path perimeter: the authorized root, the resolved selected subtree
+ * and every retained row path. `false` (revocation, thrown check, unavailable
+ * answer, changed epoch, or a newly denied root/subtree/row path) is a
+ * fail-closed REFUSAL — it never silently drops a row to claim `no_matches`.
+ * It does no awaited work; the caller returns the finalized result immediately.
+ */
+function publicationAuthorized(
+	bound: ExactContentSearchAuthority,
+	request: ExactContentSearchRequest,
+	retainedRowPaths: readonly string[],
+): boolean {
+	// 1) The ORIGINAL binding (same task/owner/root/grant/decision epoch, live +
+	//    valid). Authority loss dominates cancellation, truncation and the
+	//    candidate status; it never recaptures a newer grant.
+	let bindingCurrent = false
+	try {
+		bindingCurrent = bound.revalidateAuthority() === true
+	} catch {
+		bindingCurrent = false
+	}
+	if (!bindingCurrent) return false
+	// 2) The C1 canonical path perimeter (authorized root + resolved subtree +
+	//    every retained row path).
+	let authorizedRoot: string
+	try {
+		authorizedRoot = fs.realpathSync(bound.authorizedRoot)
+	} catch {
+		return false
+	}
+	const normalized = resolveContainedDirectory(authorizedRoot, request.directory)
+	if (normalized === undefined) {
+		// The kernel refused this request BEFORE traversal (`out_of_scope`): no
+		// rows exist to disclose, so the scope refusal is conserved verbatim. If a
+		// row somehow exists without a resolvable perimeter, fail closed.
+		return retainedRowPaths.length === 0
+	}
+	return searchDisclosurePermitted(bound, authorizedRoot, normalized.abs, retainedRowPaths)
+}
+
 function resolveAuthorityOrRefuse(
 	host: RepositoryInspectionHost,
 ): { ok: true; authority: RepositoryInspectionAuthority } | { ok: false; reason: "authority_unbound" } {
@@ -641,7 +689,7 @@ export const SearchWorkspaceTextToolInputSchema = z
 /** Error result helper for `search_workspace_text` refusals. */
 function refusedSearchWorkspaceText(
 	operationId: string,
-	reason: "request_invalid" | "authority_unbound",
+	reason: "request_invalid" | "authority_unbound" | "authority_unavailable",
 	literal: string,
 	directory: string,
 ): ExactContentSearchResult {
@@ -720,15 +768,37 @@ export async function runSearchWorkspaceTextToolRequest(
 		...(data.glob === undefined ? {} : { glob: data.glob }),
 		...(data.limit === undefined ? {} : { limit: data.limit }),
 	}
-	return finalize(
-		await runExactContentSearch(
-			request,
-			bindSearchAuthority(host, resolved.authority),
-			limits,
-			() => context.signal?.aborted === true,
-			runtime,
-		),
+	// C2-FB: retain the SAME bound authority (never re-resolved) across the
+	// awaited kernel call so the final publication boundary re-asks about the
+	// original task/owner/root/grant/decision binding, not a newer grant.
+	const boundAuthority = bindSearchAuthority(host, resolved.authority)
+	const candidate = await runExactContentSearch(
+		request,
+		boundAuthority,
+		limits,
+		() => context.signal?.aborted === true,
+		runtime,
 	)
+	// C2-FB: FINAL SYNCHRONOUS PUBLICATION AUTHORITY DECISION. Revalidate the
+	// SAME binding and the C1 canonical path perimeter AFTER the awaited kernel
+	// result and BEFORE finalization/return (no awaited work between the
+	// decision and the returned finalized result). Authority revocation/thrown
+	// check/changed epoch or a newly denied root/subtree/retained-row path yields
+	// a typed fail-closed refusal with NO retained rows, previews, paths or
+	// counts — never a silently shortened `complete`/`no_matches`.
+	if (
+		!publicationAuthorized(
+			boundAuthority,
+			request,
+			candidate.matches.map((match) => match.path),
+		)
+	) {
+		return finalize({
+			...refusedSearchWorkspaceText(data.operationId, "authority_unavailable", literalLabel, dirLabel),
+			...(data.glob === undefined ? {} : { glob: data.glob }),
+		})
+	}
+	return finalize(candidate)
 }
 
 /** Build the model-visible `search_workspace_text` tool (ACT-CLINEMM-SDT-05). */
