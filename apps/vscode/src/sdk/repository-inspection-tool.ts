@@ -33,6 +33,7 @@
  */
 
 import * as fs from "node:fs"
+import * as path from "node:path"
 import { type AgentTool, type AgentToolContext, createTool } from "@cline/shared"
 import { z } from "zod"
 import {
@@ -48,6 +49,18 @@ import {
 	runExactContentSearch,
 	searchDisclosurePermitted,
 } from "./exact-content-search"
+import {
+	DEFAULT_GIT_HISTORY_LIMITS,
+	finalizeGitHistoryResult,
+	GIT_HISTORY_MIN_MODEL_OUTPUT_BYTES,
+	type GitHistoryInspectionAuthority,
+	type GitHistoryLimits,
+	type GitHistoryRequest,
+	type GitHistoryResult,
+	type GitHistoryRow,
+	type GitHistoryRuntime,
+	runGitHistoryInspection,
+} from "./git-history-inspection"
 import {
 	DEFAULT_GLOB_WORKSPACE_FILES_LIMITS,
 	DEFAULT_LIST_REPOSITORY_FILES_LIMITS,
@@ -84,6 +97,113 @@ export const GLOB_WORKSPACE_FILES_TOOL_NAME = "glob_workspace_files"
  * `glob_workspace_files`).
  */
 export const SEARCH_WORKSPACE_TEXT_TOOL_NAME = "search_workspace_text"
+/**
+ * ACT-CLINEMM-SDT-06 — the bounded, model-facing, read-only Git-HISTORY
+ * inspection tool. A distinct name: it does NOT collide with the incumbent
+ * `inspect_git` (custody-only, operationId-only, behaviour unchanged), nor with
+ * the SDT-01/05 path/content tools.
+ */
+export const INSPECT_GIT_HISTORY_TOOL_NAME = "inspect_git_history"
+
+const GIT_HISTORY_OPERATION_ID = z.string().min(1).max(DEFAULT_GIT_HISTORY_LIMITS.maxOperationIdChars)
+
+/**
+ * ACT-CLINEMM-SDT-06 — strict DISCRIMINATED input contract for
+ * `inspect_git_history`. There is deliberately NO arbitrary Git command, NO
+ * argument array, NO cwd/root selector, NO revision expression, NO branch/tag,
+ * NO range, NO pathspec/regex and NO limit-raiser: the host owns every bound
+ * and resolves the authorized root from its own boundaries.
+ */
+export const InspectGitHistoryToolInputSchema = z.discriminatedUnion("mode", [
+	z
+		.object({
+			operationId: GIT_HISTORY_OPERATION_ID,
+			mode: z.literal("commit"),
+			revision: z.string().optional(),
+		})
+		.strict(),
+	z
+		.object({
+			operationId: GIT_HISTORY_OPERATION_ID,
+			mode: z.literal("history"),
+			start: z.string().optional(),
+			limit: z.number().int().min(1).max(DEFAULT_GIT_HISTORY_LIMITS.maxHistoryRows).optional(),
+		})
+		.strict(),
+	z
+		.object({
+			operationId: GIT_HISTORY_OPERATION_ID,
+			mode: z.literal("ancestry"),
+			ancestor: z.string(),
+			descendant: z.string().optional(),
+		})
+		.strict(),
+	z
+		.object({
+			operationId: GIT_HISTORY_OPERATION_ID,
+			mode: z.literal("changes"),
+			from: z.string(),
+			to: z.string().optional(),
+			directory: z.string().max(DEFAULT_GIT_HISTORY_LIMITS.maxDirectoryChars).optional(),
+			limit: z.number().int().min(1).max(DEFAULT_GIT_HISTORY_LIMITS.maxChangedPathRows).optional(),
+		})
+		.strict(),
+])
+
+const INSPECT_GIT_HISTORY_INPUT_JSON_SCHEMA = {
+	type: "object",
+	properties: {
+		operationId: {
+			type: "string",
+			description: "Caller occurrence identity for this inspection (bounded; never authority).",
+		},
+		mode: {
+			type: "string",
+			enum: ["commit", "history", "ancestry", "changes"],
+			description:
+				"Closed operation discriminant: `commit` (immutable commit/tree/parent identity), `history` (first-parent chain from a pin), `ancestry` (true/false/unknown between two exact commits), `changes` (endpoint-tree changed paths).",
+		},
+		revision: {
+			type: "string",
+			description:
+				"commit mode: literal `HEAD` (or omitted = HEAD) or a FULL hexadecimal object id of this repository's object format. Abbreviations, ref names, expressions (`HEAD~1`, `^{}`, `@{…}`), ranges and leading dashes are refused.",
+		},
+		start: {
+			type: "string",
+			description:
+				"history mode: literal `HEAD` (or omitted = HEAD) or a FULL hexadecimal commit id already reachable from the captured HEAD.",
+		},
+		ancestor: {
+			type: "string",
+			description:
+				"ancestry mode: the candidate ancestor — literal `HEAD` or a FULL hexadecimal commit id reachable from the captured HEAD.",
+		},
+		descendant: {
+			type: "string",
+			description: "ancestry mode: the candidate descendant (omitted = captured HEAD).",
+		},
+		from: {
+			type: "string",
+			description:
+				"changes mode: the from endpoint — literal `HEAD` or a FULL hexadecimal commit id reachable from the captured HEAD.",
+		},
+		to: {
+			type: "string",
+			description: "changes mode: the to endpoint (omitted = captured HEAD).",
+		},
+		directory: {
+			type: "string",
+			description:
+				"changes mode: optional literal root-relative subtree path (segment-aware prefix, no absolute path, no `.`/`..`, no `.git`). Not a Git pathspec or regex.",
+		},
+		limit: {
+			type: "number",
+			description: "Optional row cap (history 1..50, changes 1..200); a host ceiling the caller cannot raise.",
+		},
+	},
+	required: ["operationId", "mode"],
+	additionalProperties: false,
+} as const
 
 /**
  * Authority facts the host resolves from the incumbent trusted production
@@ -121,6 +241,10 @@ export interface RepositoryInspectionToolOptions {
 	searchLimits?: ExactContentSearchLimits
 	/** ACT-CLINEMM-SDT-05: optional test-injection seam (clock + iterator + reader). */
 	searchRuntime?: ExactContentSearchRuntime
+	/** ACT-CLINEMM-SDT-06: optional host-owned bounds for `inspect_git_history`. */
+	gitHistoryLimits?: GitHistoryLimits
+	/** ACT-CLINEMM-SDT-06: optional bounded-transport injection seam (never authority). */
+	gitHistoryRuntime?: GitHistoryRuntime
 	/**
 	 * ACT-CLINEMM-SDT-01-C1: optional test-injection seam for the monotonic clock
 	 * and directory iterator used by `glob_workspace_files`. Production uses the
@@ -835,6 +959,238 @@ export function createInspectGitTool(options: RepositoryInspectionToolOptions): 
 	tool.validateInput = (input: unknown) => {
 		const parsed = InspectGitToolInputSchema.safeParse(input)
 		return parsed.success ? undefined : `Invalid input for tool ${INSPECT_GIT_TOOL_NAME}: invalid arguments`
+	}
+	return tool
+}
+
+export const INSPECT_GIT_HISTORY_TOOL_DESCRIPTION =
+	"Finite, READ-ONLY, native Git-HISTORY inspection of the task-authorized repository at ONE immutable captured HEAD pin. " +
+	"Four related metadata queries under one strict schema: `commit` (immutable commit/tree/ordered-parent identity), " +
+	"`history` (deterministic newest-first FIRST-PARENT chain from the pin, bounded rows), `ancestry` (three-valued true/false/unknown between two exact commits), " +
+	"`changes` (endpoint-tree changed paths with narrow A/M/D/T status — no patch, no content). " +
+	"Operands are ONLY the literal token `HEAD` or a FULL hexadecimal object id of the repository's actual object format; abbreviations, ref names, expressions (`HEAD~1`, `^{}`, `@{…}`), ranges, pathspecs, regexes, shell text and Git flags are refused. " +
+	"There is NO Git command, argument array, cwd/root selector, branch/tag, or limit-raiser: the host owns the executable, argv, environment and every bound. " +
+	"It never fetches, never refreshes the index, never runs hooks, and never discloses author/committer/email/message/notes/remote URL, branch or worktree names, raw object payload or historical file content. " +
+	"REPORT `status` HONESTLY: `complete` means the declared scope was OBSERVED exhausted; `no_changes` is the same full exhaustion of the requested authorized path domain with zero changed paths (protected exclusions are outside scope and never proof of absence); " +
+	"`truncated` (with `truncatedBy`) means a limit/output/byte/time/process/record cap, a malformed/missing object, or an incomplete (shallow/partial) graph cut the observation — an empty `rows` list is then NOT an absence; " +
+	"for `ancestry`, `unknown` is distinct from `false` (false requires a successful negative query over an established complete graph); " +
+	"`refused` covers unavailable authority or an out-of-scope/unadmitted object (coarse, no existence oracle); `not_found` is an unborn/missing HEAD; `unsupported_input` is a malformed operand."
+
+/** Error-result helper for `inspect_git_history` refusals. */
+function refusedGitHistory(
+	operationId: string,
+	reason: "request_invalid" | "authority_unbound" | "authority_unavailable",
+): GitHistoryResult {
+	return {
+		operationId,
+		status: "refused",
+		reason,
+		rows: [],
+		rowCount: 0,
+		examinedRecordCount: 0,
+		invocationCount: 0,
+		readByteCount: 0,
+		filteredProtectedCount: 0,
+		scopeComplete: false,
+		authorityApplied: false,
+	}
+}
+
+/**
+ * ACT-CLINEMM-SDT-06 — bind the INCUMBENT host authority seam to the ONE
+ * admitted history operation. `revalidateAuthority` re-asks the host about the
+ * SAME captured identity (root / task / owner / grant / decision epoch) and can
+ * answer `true` only while that binding is still live, valid and current. A
+ * model-supplied `operationId` is correlation only.
+ */
+function bindGitHistoryAuthority(
+	host: RepositoryInspectionHost,
+	authority: RepositoryInspectionAuthority,
+): GitHistoryInspectionAuthority {
+	return {
+		...authority,
+		revalidateAuthority: () => {
+			try {
+				const revision = host.resolveAuthorityRevision()
+				if (revision === undefined || revision !== authority.decisionEpoch) return false
+				const current = host.resolveAuthority(authority.decisionEpoch)
+				if (current === undefined) return false
+				if (current.valid !== true) return false
+				if (current.authorizedRoot !== authority.authorizedRoot) return false
+				if (current.taskId !== authority.taskId) return false
+				if (current.ownerId !== authority.ownerId) return false
+				if (current.grantEpoch !== authority.grantEpoch) return false
+				if (current.decisionEpoch !== authority.decisionEpoch) return false
+				return true
+			} catch {
+				return false
+			}
+		},
+	}
+}
+
+/**
+ * ACT-CLINEMM-SDT-06 (F5) — FINAL PUBLICATION AUTHORITY DECISION, run
+ * synchronously AFTER the awaited kernel result and BEFORE finalization/return.
+ *
+ * It re-asks the incumbent host seam about the SAME captured binding and
+ * re-checks the canonical path perimeter (authorized root, requested subtree
+ * and every retained row path). `false` (revocation, thrown check, unavailable
+ * answer, changed epoch, or a newly denied root/subtree/row path) is a
+ * fail-closed REFUSAL that suppresses ALL retained rows, identities and counts.
+ * It performs no awaited work.
+ */
+function gitHistoryPublicationAuthorized(
+	bound: GitHistoryInspectionAuthority,
+	directoryRel: string | undefined,
+	retainedRowPaths: readonly string[],
+): boolean {
+	let bindingCurrent = false
+	try {
+		bindingCurrent = bound.revalidateAuthority() === true
+	} catch {
+		bindingCurrent = false
+	}
+	if (!bindingCurrent) return false
+	let authorizedRoot: string
+	try {
+		authorizedRoot = fs.realpathSync(bound.authorizedRoot)
+	} catch {
+		return false
+	}
+	const usable = (abs: string): boolean => {
+		try {
+			return bound.resolvePathAuthority(abs) === true
+		} catch {
+			return false
+		}
+	}
+	if (!usable(authorizedRoot)) return false
+	if (directoryRel !== undefined && !usable(path.join(authorizedRoot, ...directoryRel.split("/")))) return false
+	for (const relPath of retainedRowPaths) {
+		if (!usable(path.join(authorizedRoot, ...relPath.split("/")))) return false
+	}
+	return true
+}
+
+/** Build the mode-specific kernel request from parsed tool input. */
+function buildGitHistoryRequest(data: z.infer<typeof InspectGitHistoryToolInputSchema>): GitHistoryRequest {
+	if (data.mode === "commit") {
+		return {
+			operationId: data.operationId,
+			mode: "commit",
+			...(data.revision === undefined ? {} : { revision: data.revision }),
+		}
+	}
+	if (data.mode === "history") {
+		return {
+			operationId: data.operationId,
+			mode: "history",
+			...(data.start === undefined ? {} : { start: data.start }),
+			...(data.limit === undefined ? {} : { limit: data.limit }),
+		}
+	}
+	if (data.mode === "ancestry") {
+		return {
+			operationId: data.operationId,
+			mode: "ancestry",
+			ancestor: data.ancestor,
+			...(data.descendant === undefined ? {} : { descendant: data.descendant }),
+		}
+	}
+	return {
+		operationId: data.operationId,
+		mode: "changes",
+		from: data.from,
+		...(data.to === undefined ? {} : { to: data.to }),
+		...(data.directory === undefined ? {} : { directory: data.directory }),
+		...(data.limit === undefined ? {} : { limit: data.limit }),
+	}
+}
+
+/** The `inspect_git_history` tool entry point (ACT-CLINEMM-SDT-06). */
+export async function runInspectGitHistoryToolRequest(
+	rawInput: unknown,
+	context: AgentToolContext,
+	host: RepositoryInspectionHost,
+	limits: GitHistoryLimits = DEFAULT_GIT_HISTORY_LIMITS,
+	runtime?: GitHistoryRuntime,
+): Promise<GitHistoryResult> {
+	// THE SINGLE AUTHORITATIVE FINALIZATION BOUNDARY. Every model-visible
+	// outcome — schema refusal, pre-abort cancellation, authority refusal, the
+	// kernel result and the post-await publication refusal — passes through
+	// exactly one `finalizeGitHistoryResult`, so the host-owned output cap
+	// bounds the ACTUAL serialized UTF-8 bytes for ALL outcomes.
+	const finalize = (result: GitHistoryResult): GitHistoryResult => finalizeGitHistoryResult(result, limits.maxOutputChars)
+
+	// Inadmissible host cap: refuse BEFORE any validation or native dispatch.
+	if (!Number.isFinite(limits.maxOutputChars) || Math.floor(limits.maxOutputChars) < GIT_HISTORY_MIN_MODEL_OUTPUT_BYTES) {
+		return finalize(refusedGitHistory("", "request_invalid"))
+	}
+	const parsed = InspectGitHistoryToolInputSchema.safeParse(rawInput)
+	if (!parsed.success) return finalize(refusedGitHistory("", "request_invalid"))
+	const data = parsed.data
+	if (context.signal?.aborted) {
+		return finalize({ ...refusedGitHistory(data.operationId, "request_invalid"), status: "cancelled", reason: "cancelled" })
+	}
+	const resolved = resolveAuthorityOrRefuse(host)
+	if (!resolved.ok) return finalize(refusedGitHistory(data.operationId, resolved.reason))
+
+	const request = buildGitHistoryRequest(data)
+	// Retain the SAME bound authority (never re-resolved) across the awaited
+	// kernel call so the final publication boundary re-asks about the original
+	// task/owner/root/grant/decision binding, not a newer grant.
+	const boundAuthority = bindGitHistoryAuthority(host, resolved.authority)
+	const candidate = await runGitHistoryInspection(
+		request,
+		boundAuthority,
+		limits,
+		() => context.signal?.aborted === true,
+		runtime,
+	)
+	// FINAL SYNCHRONOUS PUBLICATION AUTHORITY DECISION. Revalidate the SAME
+	// binding and the canonical path perimeter AFTER the awaited kernel result
+	// and BEFORE finalization/return (no awaited work between decision and
+	// returned result). Authority loss suppresses EVERY retained row, identity
+	// and count — never a silently shortened complete/no_changes.
+	const retainedPaths: string[] = candidate.rows
+		.filter((row): row is GitHistoryRow & { kind: "change" } => row.kind === "change")
+		.map((row) => row.path)
+	if (!gitHistoryPublicationAuthorized(boundAuthority, candidate.directory, retainedPaths)) {
+		return finalize({
+			operationId: data.operationId,
+			mode: candidate.mode,
+			status: "refused",
+			reason: "authority_unavailable",
+			rows: [],
+			rowCount: 0,
+			examinedRecordCount: 0,
+			invocationCount: 0,
+			readByteCount: 0,
+			filteredProtectedCount: 0,
+			scopeComplete: false,
+			authorityApplied: false,
+		})
+	}
+	return finalize(candidate)
+}
+
+/** Build the model-visible `inspect_git_history` tool (ACT-CLINEMM-SDT-06). */
+export function createInspectGitHistoryTool(options: RepositoryInspectionToolOptions): AgentTool {
+	const historyLimits: GitHistoryLimits = options.gitHistoryLimits ?? DEFAULT_GIT_HISTORY_LIMITS
+	const tool: AgentTool = createTool({
+		name: INSPECT_GIT_HISTORY_TOOL_NAME,
+		description: INSPECT_GIT_HISTORY_TOOL_DESCRIPTION,
+		inputSchema: INSPECT_GIT_HISTORY_INPUT_JSON_SCHEMA,
+		retryable: false,
+		maxRetries: 0,
+		timeoutMs: 6_000,
+		execute: async (input: unknown, context: AgentToolContext) =>
+			runInspectGitHistoryToolRequest(input, context, options.host, historyLimits, options.gitHistoryRuntime),
+	})
+	tool.validateInput = (input: unknown) => {
+		const parsed = InspectGitHistoryToolInputSchema.safeParse(input)
+		return parsed.success ? undefined : `Invalid input for tool ${INSPECT_GIT_HISTORY_TOOL_NAME}: invalid arguments`
 	}
 	return tool
 }
