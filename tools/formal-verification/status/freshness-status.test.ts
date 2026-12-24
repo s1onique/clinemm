@@ -416,6 +416,55 @@ function legacyReport(
 		registrations: [...buildRegistrations(), legacyVtk10ManifestRegistration()],
 	});
 }
+
+/**
+ * ACT-CLINEMM-CQ-06-C1 fixture isolation (documented, causal).
+ *
+ * C05 and IT3 assert the LEGACY class property: `source matches` + an
+ * UNCOMMITTED compiled consumer artifact that is NOT commit-bound ⇒ no compiled
+ * CURRENT (`INCOMPLETE` freshness + `UNKNOWN` applicability). Evaluated against
+ * LIVE HEAD that premise is false for a purely factual reason: the real
+ * VTK-10-02 MANIFEST.txt recorded the digests of the subject it qualified, and
+ * seven recorded production/ACT-local inputs have legitimately changed since
+ * (Elm `src/{Codec,Domain,Transition}.elm`; `vtk10.elm-eligibility.{adapter,
+ * adverse,l2-witness}.ts`; `vtk10.elm-witness.L2Witness.elm`). A proven change
+ * outranks INCOMPLETE by the documented saturation, so live HEAD yields
+ * `CHANGED` — correct policy, but it does not exercise the intended property.
+ *
+ * The isolating input is therefore the REAL recorded subject: the commit that
+ * last wrote the manifest. Nothing is synthesized or mutated; the same manifest
+ * bytes and the same acceptance evidence are evaluated against the immutable
+ * Git tree they actually recorded, where the recorded digests DO match and the
+ * uncommitted compiled artifact is the only gap. The live-HEAD verdict is
+ * pinned separately by C05L so the drift can never disappear silently.
+ */
+const VTK10_MANIFEST_RECORDED_SUBJECT = (() => {
+	const r = spawnSync("git", ["log", "-1", "--format=%H", "--", VTK10_MANIFEST_PATH], {
+		cwd: REPO_ROOT,
+		encoding: "utf8",
+	});
+	const sha = (r.stdout ?? "").trim();
+	return /^[0-9a-f]{40}$/.test(sha) ? sha : null;
+})();
+const legacyRecordedSubjectSnapshot =
+	VTK10_MANIFEST_RECORDED_SUBJECT !== null ? new GitSnapshot(REPO_ROOT, VTK10_MANIFEST_RECORDED_SUBJECT) : null;
+
+function legacyReportAtRecordedSubject(
+	overrides: Record<string, SnapshotOverride>,
+	options: {
+		readonly observer?: HostToolObservation;
+		readonly observeUncommittedArtifact?: (p: string) => string | null;
+	} = {},
+): StatusReport {
+	if (legacyRecordedSubjectSnapshot === null) {
+		throw new Error(`cannot resolve the recorded subject commit for ${VTK10_MANIFEST_PATH}`);
+	}
+	return evaluateStatus(new FixtureSnapshot(legacyRecordedSubjectSnapshot, overrides), {
+		observer: options.observer ?? SUPPRESSED_OBSERVER,
+		observeUncommittedArtifact: options.observeUncommittedArtifact,
+		registrations: [...buildRegistrations(), legacyVtk10ManifestRegistration()],
+	});
+}
 const aa01Matched = subject(baseReport, AA01).sourceFreshness.matched;
 const proofPath =
 	aa01Matched.find((p) => p.endsWith(".dfy")) ??
@@ -581,13 +630,53 @@ test("C02 historical absolute tool path absent -> source preserved, no semantic 
 	expect(reasonCodes(s)).not.toContain("TOOLCHAIN_INPUT_CHANGED");
 });
 
+/**
+ * ACT-CLINEMM-CQ-06-C1 fixture adjustment (documented, causal).
+ *
+ * C03 asserts that a bound toolchain input change is SURFACED (CHANGED +
+ * `changed` names the lockfile) and that, with a VALID accepted baseline, it
+ * invalidates applicability to STALE. It evaluated the LIVE committed index,
+ * whose accepted successor for `vtk-kernel.renewal-budget`
+ * (ACC-CQ03-RENEWAL-BUDGET-4c934ed61388) names execution subject b0108faa…,
+ * absent from this checkout. The status authority therefore refuses STALE and
+ * reports UNKNOWN with ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE plus
+ * KNOWN_INPUT_MISMATCH_BASELINE_UNAVAILABLE — the CHANGE is still surfaced, but
+ * the baseline gate withholds a STALE claim. That is intended fail-closed
+ * policy, not a precedence defect.
+ *
+ * The isolating input is the SAME documented LEGACY_INDEX_OVERRIDE that Q05,
+ * C01, C02 and C07 already use (the successor is removed from the EVALUATED
+ * index only; nothing is mutated, the real committed index is read). Assertion
+ * strength is UNCHANGED — and C03L below additionally pins the live-index
+ * behaviour so the typed reasons can never be silently dropped.
+ */
 test("C03 a bound toolchain input change is surfaced despite unavailable executables", () => {
-	const report = runOver({ [GATE_LOCKFILE_PATH]: { replaceText: "changed-lockfile\n" } });
+	const report = runOver({
+		[ACCEPTED_RECEIPT_INDEX_PATH]: LEGACY_INDEX_OVERRIDE,
+		[GATE_LOCKFILE_PATH]: { replaceText: "changed-lockfile\n" },
+	});
 	const s = subject(report, KERNEL);
 	expect(s.observerEnvironment.dafny).toBeNull();
 	expect(s.sourceFreshness.status).toBe("CHANGED");
 	expect(s.sourceFreshness.changed).toContain(GATE_LOCKFILE_PATH);
 	expect(s.applicability.status).toBe("STALE");
+});
+
+test("C03L live accepted successor without subject provenance: changed input never yields STALE/CURRENT", () => {
+	// Causal discriminator for C03: on the LIVE index the baseline is invalid, so
+	// the changed bound input is surfaced on the freshness axis while
+	// applicability declines to STALE — both typed reasons are preserved.
+	const report = runOver({ [GATE_LOCKFILE_PATH]: { replaceText: "changed-lockfile\n" } });
+	const s = subject(report, KERNEL);
+	expect(s.sourceFreshness.status).toBe("CHANGED");
+	expect(s.sourceFreshness.changed).toContain(GATE_LOCKFILE_PATH);
+	expect(s.baseline.valid).toBe(false);
+	expect(reasonCodes(s)).toContain("ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE");
+	expect(reasonCodes(s)).toContain("KNOWN_INPUT_MISMATCH_BASELINE_UNAVAILABLE");
+	expect(reasonCodes(s)).toContain("INPUT_CHANGED");
+	expect(s.applicability.status).toBe("UNKNOWN");
+	expect(s.applicability.status).not.toBe("STALE");
+	expect(s.applicability.status).not.toBe("CURRENT");
 });
 
 test("C04 legacy manifest: hashes match but acceptance evidence missing / wrong scope is not CURRENT", () => {
@@ -610,9 +699,10 @@ test("C04 legacy manifest: hashes match but acceptance evidence missing / wrong 
 });
 
 test("C05 legacy manifest: source matches but uncommitted compiled artifact not commit-bound -> no compiled CURRENT", () => {
-	const recordedSha = subject(legacyReport({}), VTK10_LEGACY_SUBJECT).artifactBinding[0]?.recordedSha256 ?? null;
+	const recordedSha =
+		subject(legacyReportAtRecordedSubject({}), VTK10_LEGACY_SUBJECT).artifactBinding[0]?.recordedSha256 ?? null;
 	expect(recordedSha).not.toBeNull();
-	const report = legacyReport(
+	const report = legacyReportAtRecordedSubject(
 		{},
 		{
 			observeUncommittedArtifact: (p) => (p === VTK10_UNCOMMITTED_ARTIFACT ? recordedSha : null),
@@ -624,6 +714,27 @@ test("C05 legacy manifest: source matches but uncommitted compiled artifact not 
 	expect(s.artifactBinding[0]?.commitBound).toBe(false);
 	expect(s.artifactBinding[0]?.workingTreeObservation).toBe("matches-recorded");
 	expect(s.applicability.status).toBe("UNKNOWN");
+	expect(s.applicability.status).not.toBe("CURRENT");
+});
+
+test("C05L legacy manifest evaluated against LIVE HEAD: recorded input drift stays visible and never compiles CURRENT", () => {
+	// Causal discriminator for C05/IT3: the recorded digests belong to the subject
+	// the manifest qualified, so on live HEAD the legitimately changed recorded
+	// inputs MUST surface as CHANGED (never silently reused), while the
+	// uncommitted compiled artifact is still unobservable and never commit-bound.
+	const recordedSha = subject(legacyReport({}), VTK10_LEGACY_SUBJECT).artifactBinding[0]?.recordedSha256 ?? null;
+	expect(recordedSha).not.toBeNull();
+	const report = legacyReport(
+		{},
+		{
+			observeUncommittedArtifact: (p) => (p === VTK10_UNCOMMITTED_ARTIFACT ? recordedSha : null),
+		},
+	);
+	const s = subject(report, VTK10_LEGACY_SUBJECT);
+	expect(s.sourceFreshness.status).toBe("CHANGED");
+	expect(s.sourceFreshness.changed.length).toBeGreaterThan(0);
+	expect(s.sourceFreshness.unobservable).toContain(VTK10_UNCOMMITTED_ARTIFACT);
+	expect(s.artifactBinding[0]?.commitBound).toBe(false);
 	expect(s.applicability.status).not.toBe("CURRENT");
 });
 
@@ -768,7 +879,10 @@ test("IT2 real VTK-09 richest-binding target receipt: STALE with changed + unrec
 });
 
 test("IT3 legacy manifest registration: real VTK-10-02 manifest + accepted qualification evidence", () => {
-	const s = subject(legacyReport({}), VTK10_LEGACY_SUBJECT);
+	// Isolated to the subject the manifest actually recorded (see the C05 fixture
+	// isolation note): there the recorded digests DO match, the acceptance
+	// evidence is intact, and the uncommitted compiled artifact is the only gap.
+	const s = subject(legacyReportAtRecordedSubject({}), VTK10_LEGACY_SUBJECT);
 	expect(s.historicalAssurance.disposition).toBe("QUALIFIED");
 	expect(s.baseline.valid).toBe(true);
 	expect(s.sourceFreshness.status).toBe("INCOMPLETE");
