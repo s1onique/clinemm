@@ -1,0 +1,119 @@
+(node:94209) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:94235) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts (7 tests | 5 failed) 20ms
+     ✓ positive control: valid bound authority reads exactly the test bytes once and closes the handle 6ms
+     × RED A1: authority revoked during the awaited lstat admits NO open and NO content read 5ms
+     × RED A2: authority revoked at the descriptor stat admits NO content read 2ms
+     × RED A3: cancellation during the descriptor stat admits NO content read 1ms
+     × RED A4: a short first chunk followed by authority loss charges the transferred bytes and dispatches NO next chunk 1ms
+     ✓ positive control: valid bound authority conserves candidate, preview and performs no extra file read 1ms
+     × RED B1: authority revoked between the kernel decision and the outer await continuation suppresses ALL rows 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts > C2-FA — receiving-side native read admission > RED A1: authority revoked during the awaited lstat admits NO open and NO content read
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts:251:30
+    249|   try {
+    250|    const r = await runTool({ input: { literal: "target" }, host: makeH…
+    251|    expect(obs.openAfterLoss).toBe(0)
+       |                              ^
+    252|    expect(obs.readAfterLoss).toBe(0)
+    253|    expect(obs.bytesAfterLoss).toBe(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts > C2-FA — receiving-side native read admission > RED A2: authority revoked at the descriptor stat admits NO content read
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts:277:30
+    275|   try {
+    276|    const r = await runTool({ input: { literal: "target" }, host: makeH…
+    277|    expect(obs.readAfterLoss).toBe(0)
+       |                              ^
+    278|    expect(obs.bytesAfterLoss).toBe(0)
+    279|    expect(obs.openCalls).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts > C2-FA — receiving-side native read admission > RED A3: cancellation during the descriptor stat admits NO content read
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts:307:30
+    305|     signal: controller.signal,
+    306|    })
+    307|    expect(obs.readAfterLoss).toBe(0)
+       |                              ^
+    308|    expect(obs.bytesAfterLoss).toBe(0)
+    309|    expect(obs.openCalls).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts > C2-FA — receiving-side native read admission > RED A4: a short first chunk followed by authority loss charges the transferred bytes and dispatches NO next chunk
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts:333:30
+    331|   try {
+    332|    const r = await runTool({ input: { literal: "target" }, host: makeH…
+    333|    expect(obs.readAfterLoss).toBe(0)
+       |                              ^
+    334|    expect(obs.bytesAfterLoss).toBe(0)
+    335|    expect(obs.readCalls).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts > C2-FB — final publication boundary > RED B1: authority revoked between the kernel decision and the outer await continuation suppresses ALL rows
+AssertionError: expected 'complete' to be 'refused' // Object.is equality
+
+Expected: "refused"
+Received: "complete"
+
+ ❯ src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts:412:20
+    410|   expect(firedAt()).toBe(true)
+    411|   expect(control.live).toBe(false)
+    412|   expect(r.status).toBe("refused")
+       |                    ^
+    413|   expect(r.matches).toEqual([])
+    414|   expect(r.matchCount).toBe(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 2 passed (7)
+   Start at  11:56:48
+   Duration  3.56s (transform 2.35s, setup 3.33s, import 48ms, tests 20ms, environment 0ms)
+

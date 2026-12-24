@@ -1,0 +1,34 @@
+$ bunx vitest run sdt05.exact-content-search.correspondence.test.ts
+(node:88357) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ✓ src/sdk/sdt05.exact-content-search.correspondence.test.ts (29 tests) 4ms
+
+ Test Files  1 passed (1)
+      Tests  29 passed (29)
+   Start at  12:16:12
+   Duration  2.39s (transform 1.64s, setup 2.30s, import 6ms, tests 4ms, environment 0ms)
+
+SDT05_CORR_EXIT=0
+$ bunx vitest run sdt05c1.authority-read-budget-exact-content.correspondence.test.ts
+(node:88573) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ✓ src/sdk/sdt05c1.authority-read-budget-exact-content.correspondence.test.ts (23 tests) 14ms
+
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+   Start at  12:16:15
+   Duration  2.57s (transform 1.78s, setup 2.47s, import 39ms, tests 14ms, environment 0ms)
+
+C1_CORR_EXIT=0

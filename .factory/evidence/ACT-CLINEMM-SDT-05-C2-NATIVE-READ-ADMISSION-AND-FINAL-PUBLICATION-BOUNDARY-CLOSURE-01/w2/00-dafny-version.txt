@@ -1,0 +1,2 @@
+/run/current-system/sw/bin/dafny --version
+4.11.0

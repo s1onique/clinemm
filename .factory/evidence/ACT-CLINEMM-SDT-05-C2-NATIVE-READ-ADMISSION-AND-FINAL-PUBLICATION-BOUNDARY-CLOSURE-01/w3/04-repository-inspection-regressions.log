@@ -1,0 +1,20 @@
+$ bunx vitest run repository-inspection regressions
+(node:91750) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:91773) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/aa0519c1.dhp-dogfood.repository-inspection.witness.test.ts (12 tests) 379ms
+ ✓ src/sdk/aa0521c1.repository-inspection.witness.test.ts (14 tests) 1469ms
+
+ Test Files  2 passed (2)
+      Tests  26 passed (26)
+   Start at  12:16:57
+   Duration  8.81s (transform 7.16s, setup 6.05s, import 4.31s, tests 1.85s, environment 0ms)
+
+REPO_INSPECTION_EXIT=0

@@ -1,0 +1,9 @@
+# C2 harness
+cdea82865410035a4326485e458168c2ca7d5579ecaecb416fa87620e606408d  tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy
+
+Dafny program verifier finished with 8 verified, 0 errors
+EXIT=0
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+AUDIT_EXIT=0

@@ -1,0 +1,7 @@
+SUBJECT_HEAD=7342ef54e9f065d76eda803fb9216fd859c608fa SUBJECT_TREE=5c7b872ef15d7b28574edad5b630c7f4ae36cd89
+$ bun run verify:repository-hygiene
+[0m[2m[35m$[0m [2m[1mbun factory/scripts/check-repository-hygiene.ts[0m
+repository-root hygiene gate PASS: 26534 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths (committed tree blobs=26533, tree entries=30394)
+HYGIENE_EXIT=0
+[dogfood-feature-conservation] OK — 10 runtime capability switch(es) inventoried; every one is enabled in the dogfood profile or carries an explicit, justified exclusion.
+DOGFOOD_CONSERVATION_EXIT=0

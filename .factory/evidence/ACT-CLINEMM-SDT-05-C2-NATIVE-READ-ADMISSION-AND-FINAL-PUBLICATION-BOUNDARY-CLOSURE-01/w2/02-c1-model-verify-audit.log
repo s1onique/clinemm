@@ -1,0 +1,9 @@
+# C1 model
+e9acc91562b458639659dc95ba9ce2d3c66b57809f3bd328ae4597b03df8b679  tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy
+
+Dafny program verifier finished with 51 verified, 0 errors
+EXIT=0
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+AUDIT_EXIT=0

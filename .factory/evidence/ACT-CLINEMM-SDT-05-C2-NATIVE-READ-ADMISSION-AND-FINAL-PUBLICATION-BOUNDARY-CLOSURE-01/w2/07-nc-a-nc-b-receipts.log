@@ -1,0 +1,6 @@
+$ bun run sdt05c2.ncA.read-admission.mutation.ts
+CORRESPONDENCE_MISMATCH_DETECTED NC-A oracle=SDT05C2_FA|fa-a4-short-chunk-then-loss|stop=authority|opens=1|reads=1|returned=3|charged=3|closed=1 mutant=SDT05C2_FA|fa-a4-short-chunk-then-loss|stop=authority|opens=1|reads=2|returned=7|charged=7|closed=1
+NC_A_EXIT=1
+$ bun run sdt05c2.ncB.publication-gate.mutation.ts
+CORRESPONDENCE_MISMATCH_DETECTED NC-B oracle=SDT05C2_FB|fb-revoked-post-kernel|status=refused|cause=none|disclosed=0|readBytes=0|column=0|previewUnits=0 mutant=SDT05C2_FB|fb-revoked-post-kernel|status=complete|cause=none|disclosed=1|readBytes=7|column=1|previewUnits=6
+NC_B_EXIT=1

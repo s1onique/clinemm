@@ -1,0 +1,11 @@
+# parent model sdt05
+5f1233e1013b7e8d293b11f1b6768ea178be21a780e67517a22655a7cc6aba3a  tools/formal-verification/verification/sdt05.exact-content-search.dfy
+$ dafny verify sdt05.exact-content-search.dfy
+
+Dafny program verifier finished with 41 verified, 0 errors
+EXIT=0
+$ dafny audit sdt05.exact-content-search.dfy
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+AUDIT_EXIT=0

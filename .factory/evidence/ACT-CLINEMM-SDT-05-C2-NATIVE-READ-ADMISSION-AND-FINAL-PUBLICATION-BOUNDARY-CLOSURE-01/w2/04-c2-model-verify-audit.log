@@ -1,0 +1,9 @@
+# C2 model
+3f8f837b634e7e15c99afe98fee00c126f1ffeadaa4f3a240095ae1bbaa2b362  tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy
+
+Dafny program verifier finished with 25 verified, 0 errors
+EXIT=0
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+AUDIT_EXIT=0
