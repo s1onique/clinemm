@@ -19,6 +19,7 @@ import {
 	ACCEPTED_RECEIPT_INDEX_PATH,
 	ACCEPTED_RECEIPT_INDEX_SCHEMA,
 	ESPC02_SUBJECT_ID,
+	SDT05_SUBJECT_ID,
 	GATE_FLAKE_LOCK_PATH,
 	GATE_LOCKFILE_PATH,
 	GATE_PACKAGE_JSON_PATH,
@@ -415,13 +416,16 @@ test("CI01 renewal-only committed CURRENT is NOT a cohort PASS (BLOCKED, no fals
 		expect(o.stage).toBe("BLOCKED");
 		expect(o.exit).toBe(SELECTIVE_EXIT_BLOCKED);
 		expect(o.committedAcceptance).toBe(false);
-		// the cohort aggregate is explicit: denominator 2, renewal CURRENT, ESPC missing
-		expect(o.cohort?.denominator).toBe(2);
-		expect(o.cohort?.members.length).toBe(2);
+		// CQ-06 C3-C2: the cohort aggregate is explicit: denominator 3 (renewal,
+		// ESPC, SDT-05), renewal CURRENT, ESPC+SDT-05 registration missing.
+		expect(o.cohort?.denominator).toBe(3);
+		expect(o.cohort?.members.length).toBe(3);
 		expect(o.cohort?.members[0]?.subjectId).toBe(CI_MANDATORY_SUBJECT_ID);
 		expect(o.cohort?.members[0]?.status).toBe("CURRENT");
 		expect(o.cohort?.members[1]?.subjectId).toBe(ESPC02_SUBJECT_ID);
 		expect(o.cohort?.members[1]?.status).toBeNull();
+		expect(o.cohort?.members[2]?.subjectId).toBe(SDT05_SUBJECT_ID);
+		expect(o.cohort?.members[2]?.status).toBeNull();
 		expect(o.reasonCodes).toContain("CI_COHORT_REGISTRATION_MISSING");
 		expect(h.calls.length).toBe(0);
 		// no artifact / receipt / index bytes were produced
@@ -1034,7 +1038,7 @@ function cohortCli(snapshot: Snapshot, registrations: readonly Registration[] = 
 	return ciCli({ snapshot, registrations, shallow: false });
 }
 
-test("COHORT-01 GREEN: both exact members CURRENT + guard PASS -> aggregate PASS, exit 0, REUSE_CURRENT, 0 invocations/publications", () => {
+test("COHORT-01 GREEN: exact members CURRENT + guard PASS -> aggregate PASS, exit 0, REUSE_CURRENT, 0 invocations/publications", () => {
 	const h = cohortCli(cohortBase);
 	const code = runCiCli(["--mode", "check", "--ref", "HEAD"], h.io);
 	const o = h.outcome();
@@ -1043,11 +1047,12 @@ test("COHORT-01 GREEN: both exact members CURRENT + guard PASS -> aggregate PASS
 	expect(o.exit).toBe(SELECTIVE_EXIT_OK);
 	expect(o.freshness.verdict).toBe("PASS");
 	expect(o.cohort?.kind).toBe("REQUIRED_MANDATORY_COHORT");
-	expect(o.cohort?.denominator).toBe(2);
+	expect(o.cohort?.denominator).toBe(3);
 	expect(o.cohort?.members.length).toBe(CI_MANDATORY_COHORT_POLICY.length);
 	expect(o.cohort?.members.map((m) => m.subjectId)).toEqual([
 		CI_MANDATORY_SUBJECT_ID,
 		ESPC02_SUBJECT_ID,
+		SDT05_SUBJECT_ID,
 	]);
 	expect(o.cohort?.members.every((m) => m.status === "CURRENT" && m.resolved)).toBe(true);
 	expect(o.cohort?.members.every((m) => (m.acceptanceId ?? "").startsWith("ACC-CQ03-"))).toBe(true);
@@ -1106,7 +1111,13 @@ test("COHORT-03 refusals: converse (ESPC CURRENT + renewal UNKNOWN) and both non
 	});
 	const h2 = cohortCli(both);
 	expect(runCiCli(["--mode", "check"], h2.io)).toBe(SELECTIVE_EXIT_QUALIFICATION_FAILURE);
-	expect(h2.outcome().cohort?.members.map((m) => m.status)).toEqual(["UNKNOWN", "UNKNOWN"]);
+	// CQ-06 C3-C2: renewal + ESPC UNKNOWN while the SDT-05 member stays CURRENT —
+	// the 3-member cohort still refuses (no partial green).
+	expect(h2.outcome().cohort?.members.map((m) => m.status)).toEqual([
+		"UNKNOWN",
+		"UNKNOWN",
+		"CURRENT",
+	]);
 }, 120_000);
 
 test("COHORT-04 policy refusals: missing/duplicate member registration, wrong scope, unsupported route -> BLOCKED non-zero", () => {
@@ -1141,6 +1152,81 @@ test("COHORT-04 policy refusals: missing/duplicate member registration, wrong sc
 }, 120_000);
 
 
+// ===========================================================================
+// CQ-06 C3-C2 — focused SDT-05 member discriminators for the 3-member cohort.
+// Synthetic in-memory controls layered on the REAL committed snapshot.
+// ===========================================================================
+
+test("COHORT-09 SDT-05 missing accepted-index entry refuses the mandatory 3-member cohort", () => {
+	// Remove ONLY the SDT-05 accepted-index entry: renewal + ESPC stay CURRENT.
+	const snap = new FixtureSnapshot(cohortBase, {
+		[ACCEPTED_RECEIPT_INDEX_PATH]: cohortIndexWithout([SDT05_SUBJECT_ID]),
+	});
+	const h = cohortCli(snap);
+	const code = runCiCli(["--mode", "check"], h.io);
+	const o = h.outcome();
+	expect(code).not.toBe(SELECTIVE_EXIT_OK);
+	expect(o.freshness.verdict).toBe("FAIL");
+	expect(o.cohort?.denominator).toBe(3);
+	expect(o.cohort?.members.map((m) => m.subjectId)).toEqual([
+		CI_MANDATORY_SUBJECT_ID,
+		ESPC02_SUBJECT_ID,
+		SDT05_SUBJECT_ID,
+	]);
+	expect(o.cohort?.members.map((m) => m.status)).toEqual(["CURRENT", "CURRENT", "UNKNOWN"]);
+	expect(o.cohort?.members[2]?.reasons.map((r) => r.code)).toContain("CI_COHORT_NOT_CURRENT");
+	expect(h.calls.length).toBe(0);
+}, 120_000);
+
+test("COHORT-10 SDT-05 source drift refuses the mandatory cohort (member STALE, no reuse)", () => {
+	// Change a recorded SDT-05 required input in memory only: drift -> STALE.
+	const snap = new FixtureSnapshot(cohortBase, {
+		"apps/vscode/src/sdk/exact-content-search.ts": {
+			transformText: (t) => `${t}\n// ACT-CLINEMM-CQ-06-C3-C2 synthetic drift control\n`,
+		},
+	});
+	const h = cohortCli(snap);
+	const code = runCiCli(["--mode", "check"], h.io);
+	const o = h.outcome();
+	expect(code).not.toBe(SELECTIVE_EXIT_OK);
+	expect(o.freshness.verdict).toBe("FAIL");
+	expect(o.cohort?.members[2]?.subjectId).toBe(SDT05_SUBJECT_ID);
+	expect(o.cohort?.members[2]?.status).toBe("STALE");
+	expect(h.calls.length).toBe(0);
+}, 120_000);
+
+test("COHORT-11 SDT-05 policy refusals: missing/duplicate registration, wrong scope, unsupported route -> BLOCKED", () => {
+	const sdtReg = cohortRegs.find((r) => r.subjectId === SDT05_SUBJECT_ID) as Registration;
+	const cases: Array<{ label: string; regs: readonly Registration[] }> = [
+		{
+			label: "CI_COHORT_REGISTRATION_MISSING",
+			regs: cohortRegs.filter((r) => r.subjectId !== SDT05_SUBJECT_ID),
+		},
+		{ label: "CI_COHORT_REGISTRATION_AMBIGUOUS", regs: [...cohortRegs, sdtReg] },
+		{
+			label: "CI_COHORT_SCOPE_CHANGED",
+			regs: cohortRegs.map((r) =>
+				r.subjectId === SDT05_SUBJECT_ID ? { ...r, declaredScope: "WRONG_SCOPE" } : r,
+			),
+		},
+		{
+			label: "CI_COHORT_ROUTE_UNSUPPORTED",
+			regs: cohortRegs.map((r) => (r.subjectId === SDT05_SUBJECT_ID ? { ...r, binding: null } : r)),
+		},
+	];
+	for (const c of cases) {
+		const h = cohortCli(cohortBase, c.regs);
+		const code = runCiCli(["--mode", "check"], h.io);
+		const o = h.outcome();
+		expect(code).toBe(SELECTIVE_EXIT_BLOCKED);
+		expect(o.stage).toBe("BLOCKED");
+		expect(o.cohort?.resolved).toBe(false);
+		expect(o.reasonCodes).toContain(c.label);
+		expect(h.calls.length).toBe(0);
+	}
+}, 120_000);
+
+
 test("COHORT-05 guard is load-bearing: an unobservable census fails closed even with CURRENT observations", () => {
 	// A snapshot that can read values but CANNOT list the tracked proof population.
 	class CensusBlindSnapshot implements Snapshot {
@@ -1156,9 +1242,14 @@ test("COHORT-05 guard is load-bearing: an unobservable census fails closed even 
 	// the observations are still CURRENT — the guard, not the observations, refuses
 	const report = evaluateStatus(blind, { observer: SUPPRESSED_OBSERVER, registrations: cohortRegs });
 	const memberStatuses = report.subjects
-		.filter((s) => s.subjectId === CI_MANDATORY_SUBJECT_ID || s.subjectId === ESPC02_SUBJECT_ID)
+		.filter(
+			(s) =>
+				s.subjectId === CI_MANDATORY_SUBJECT_ID ||
+				s.subjectId === ESPC02_SUBJECT_ID ||
+				s.subjectId === SDT05_SUBJECT_ID,
+		)
 		.map((s) => s.applicability.status);
-	expect(memberStatuses).toEqual(["CURRENT", "CURRENT"]);
+	expect(memberStatuses).toEqual(["CURRENT", "CURRENT", "CURRENT"]);
 
 	const h = cohortCli(blind);
 	const code = runCiCli(["--mode", "check"], h.io);

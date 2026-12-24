@@ -39,6 +39,8 @@ import {
 	ACCEPTED_RECEIPT_INDEX_PATH,
 	ESPC02_CANONICAL_SCOPE,
 	ESPC02_SUBJECT_ID,
+	SDT05_CANONICAL_SCOPE,
+	SDT05_SUBJECT_ID,
 	buildRegistrations,
 	type Registration,
 } from "./registrations.ts";
@@ -99,28 +101,34 @@ export const CI_MANDATORY_SUBJECT_ID = "vtk-kernel.renewal-budget";
 export const CI_MANDATORY_QUALIFICATION_SCOPE = "RENEWAL_BUDGET_PROOF_RECEIPT";
 
 /**
- * CQ-06 C2-C2-C3 — the FROZEN two-family MANDATORY COHORT policy.
+ * CQ-06 C2-C2-C3 + CQ-06 C3-C2 — the FROZEN MANDATORY COHORT policy.
  *
  * The single renewal-budget constants above remain the legacy bounded
  * CANDIDATE target (`prepare-candidate` / enrolled authorization) — they are no
  * longer the required-check verdict. The REQUIRED check (`--mode check` with no
- * `--subject`) enforces EXACTLY this immutable two-member cohort: an explicit
- * closed pair of subject/scope identities that is resolved UNIQUELY against the
- * incumbent registration authority. The renewal subject/scope are the incumbent
- * singleton identity constants; the ESPC-02 subject/scope are the incumbent
+ * `--subject`) enforces EXACTLY this immutable cohort: an explicit closed list
+ * of subject/scope identities that is resolved UNIQUELY against the incumbent
+ * registration authority. The renewal subject/scope are the incumbent singleton
+ * identity constants; the ESPC-02 and SDT-05 subject/scope are the incumbent
  * registry identity constants (never a duplicated roster, input list or phase
  * list). No subject is auto-enrolled here: membership is fixed and explicit.
+ *
+ * ACT-CLINEMM-CQ-06-C3-C2 appended exactly ONE member — SDT-05
+ * (`sdt05.exact-content-search`) — ONLY after its committed accepted CURRENT
+ * (ACC-CQ03-SDT05-EXACT-CONTENT-SEARCH-436e17d5ebc5) existed; the renewal and
+ * ESPC-02 memberships are conserved unchanged and the denominator is now 3.
  */
 export interface CiMandatoryCohortMember {
 	readonly subjectId: string;
 	readonly scope: string;
 }
 
-export const CI_MANDATORY_COHORT_POLICY_VERSION = "cq06-two-family-mandatory-cohort-v1";
+export const CI_MANDATORY_COHORT_POLICY_VERSION = "cq06-three-family-mandatory-cohort-v1";
 
 export const CI_MANDATORY_COHORT_POLICY: readonly CiMandatoryCohortMember[] = [
 	{ subjectId: CI_MANDATORY_SUBJECT_ID, scope: CI_MANDATORY_QUALIFICATION_SCOPE },
 	{ subjectId: ESPC02_SUBJECT_ID, scope: ESPC02_CANONICAL_SCOPE },
+	{ subjectId: SDT05_SUBJECT_ID, scope: SDT05_CANONICAL_SCOPE },
 ];
 
 /** Conservation / read-only reuse control reported alongside (does not gate). */
