@@ -62,6 +62,26 @@ const HEADER = base.commit as string;
 /** The single evaluated status report over the REAL committed snapshot. */
 const report = evaluateStatus(base, { observer: SUPPRESSED_OBSERVER });
 
+/**
+ * In-memory pre-acceptance baseline: the REAL committed snapshot with ONLY the
+ * SDT-05 accepted-index entry removed. Used to keep the first-candidate
+ * admission/not-indexed diagnostics without touching the committed acceptance.
+ */
+function snapshotWithoutSdt05Index(): FixtureSnapshot {
+	const text = base.readText(ACCEPTED_RECEIPT_INDEX_PATH);
+	if (text === null) throw new Error("accepted index absent at HEAD");
+	const parsed = JSON.parse(text) as { schema: string; entries: Array<{ subjectId?: unknown }> };
+	const kept = parsed.entries.filter((e) => String(e.subjectId) !== SDT05_SUBJECT_ID);
+	return new FixtureSnapshot(base, {
+		[ACCEPTED_RECEIPT_INDEX_PATH]: {
+			replaceText: `${JSON.stringify({ schema: parsed.schema, entries: kept }, null, 2)}\n`,
+		},
+	});
+}
+const notIndexedReport = evaluateStatus(snapshotWithoutSdt05Index(), {
+	observer: SUPPRESSED_OBSERVER,
+});
+
 const ENV_OK: EnvironmentPreflight = {
 	ok: true,
 	selectedEnvironment: `pinned-nix-flake:${GATE_FLAKE_LOCK_PATH}`,
@@ -177,8 +197,14 @@ test("SDT05-W1-04 wrong scope/schema/subject/owner and duplicate-or-omitted rost
 	expect(supportedRouteRoster([trimmed]).some((r) => r.subjectId === SDT05_SUBJECT_ID)).toBe(false);
 });
 
-test("SDT05-W1-05 the real committed baseline is UNKNOWN with the not-indexed + historical owner/root diagnostics", () => {
-	const sdt05 = report.subjects.find((s) => s.subjectId === SDT05_SUBJECT_ID);
+test("SDT05-W1-05 without an accepted index entry the baseline is UNKNOWN with the not-indexed + historical owner/root diagnostics", () => {
+	// The committed baseline is CURRENT only through the incumbent ACCEPTED INDEX
+	// entry (the W2 committed acceptance is conserved, never re-derived here).
+	const committed = report.subjects.find((s) => s.subjectId === SDT05_SUBJECT_ID);
+	expect(committed?.applicability.status).toBe("CURRENT");
+	expect(committed?.baseline.selection.source).toBe("ACCEPTED_INDEX_ENTRY");
+	// In-memory pre-acceptance baseline (ONLY the SDT-05 entry removed):
+	const sdt05 = notIndexedReport.subjects.find((s) => s.subjectId === SDT05_SUBJECT_ID);
 	expect(sdt05?.applicability.status).toBe("UNKNOWN");
 	expect(sdt05?.applicability.scope).toBe(SDT05_CANONICAL_SCOPE);
 	expect(sdt05?.baseline.selection.source).toBe("REFUSED");
@@ -219,14 +245,20 @@ test("SDT05-W1-06 the historical receipt still verifies under its HISTORICAL sem
 });
 
 test("SDT05-W1-07 first-candidate admission is explicit and scope-local; a rejected index entry cannot bootstrap", () => {
-	// A dry run never executes.
-	const dry = buildSelectivePlan(report, { registrations: buildRegistrations() });
+	// The committed baseline is CURRENT: the plan REUSEs it (never a new run).
+	const committedPlan = buildSelectivePlan(report, { registrations: buildRegistrations() });
+	const committedEntry = committedPlan.entries.find((e) => e.subjectId === SDT05_SUBJECT_ID);
+	expect(committedEntry?.supported).toBe(true);
+	expect(committedEntry?.selectionAction).toBe("REUSE");
+	expect(committedEntry?.willExecute).toBe(false);
+	// In-memory pre-acceptance baseline: a dry run never executes.
+	const dry = buildSelectivePlan(notIndexedReport, { registrations: buildRegistrations() });
 	const dryEntry = dry.entries.find((e) => e.subjectId === SDT05_SUBJECT_ID);
 	expect(dryEntry?.supported).toBe(true);
 	expect(dryEntry?.willExecute).toBe(false);
 	expect(dryEntry?.reasons.map((r) => r.code)).toContain("BLOCKED_DRY_RUN_ONLY");
 	// Explicit selection admits ONLY the exact subject/scope.
-	const plan = buildSelectivePlan(report, {
+	const plan = buildSelectivePlan(notIndexedReport, {
 		selected: [SDT05_SUBJECT_ID],
 		execute: true,
 		limit: 1,
@@ -276,7 +308,7 @@ test("SDT05-W1-07 first-candidate admission is explicit and scope-local; a rejec
 });
 
 test("SDT05-W1-08 a foreign-family candidate receipt is refused and never published", () => {
-	const plan = buildSelectivePlan(report, {
+	const plan = buildSelectivePlan(notIndexedReport, {
 		selected: [SDT05_SUBJECT_ID],
 		execute: true,
 		limit: 1,
