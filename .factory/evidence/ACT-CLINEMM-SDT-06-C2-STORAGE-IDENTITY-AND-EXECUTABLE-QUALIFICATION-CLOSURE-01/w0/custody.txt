@@ -1,0 +1,26 @@
+# W0 — custody, freeze and toolchain identity
+ACT: ACT-CLINEMM-SDT-06-C2-STORAGE-IDENTITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01
+repo_root=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+origin=git@github.com:s1onique/clinemm.git
+branch=main
+ENTRY_HEAD=1982950681640f4b29c1f2619c20c249df85bb90
+ENTRY_TREE=8ba48c62481468341acd46b6fe204eeebb04dbd4
+protected_stash=stash@{0}: On main: SEP01-baseline-vscode
+# tracked/staged state at entry: clean (no tracked or staged dirt)
+# toolchain (actual):
+git=git version 2.54.0
+bun=1.4.4 @ /Volumes/UserData/Users/chistyakov/.bun/bin/bun
+dafny=4.11.0 @ /run/current-system/sw/bin/dafny
+node=NOT_DETECTED_IN_CONTEXT (node reached indirectly by bun tooling)
+z3=NOT_DETECTED_IN_CONTEXT (solver embedded in dafny 4.11.0 distribution)
+# C1 predecessor custody:
+# - C1 evidence root present with 7 files; verified via shasum -c in this session
+# - frozen parent model sdt06.bounded-git-history.dfy SHA-256 a5b0f04e... matches (-> w2/00-proof-input-hashes.txt)
+# - historical note (not promoted): the admission brief C1 digest a33760a6dd2222a00ba10c61a6fcc99f11c8759d is absent in this clone; the C1 delivery commit here is 1982950681640f4b29c1f2619c20c249df85bb90
+# FROZEN accepted C1 boundaries preserved (regression-only in C2):
+# - F1 lossless UTF-8/filename identity: path decoding / identity in git-history-inspection.ts, witnessed by sdt06c1.git-boundary-integrity.witness.test.ts
+# - F3 complete NUL framing: strict frame exhaustion, witnessed by sdt06c1 witnesses
+# - F4 shallow parent completeness: shallow parent conservatism, witnessed by sdt06c1 witnesses
+# - parent model sdt06.bounded-git-history.dfy byte-exact (unmodified)
+# C2 production diff scope: git-history-inspection.ts (F2-A effective storage admission + F2-B storage identity binding/latch),
+#   git-history-inspection-decision.ts (authority_loss precedence), repository-inspection-tool.ts (outer publication re-consumption)

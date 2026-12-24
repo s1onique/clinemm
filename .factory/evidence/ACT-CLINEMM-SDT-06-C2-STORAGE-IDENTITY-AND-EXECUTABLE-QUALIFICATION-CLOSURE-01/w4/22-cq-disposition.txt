@@ -1,0 +1,17 @@
+# W4 — applicable formal/CQ disposition (bounded)
+# governing policy: policy=cq02c1-status-policy-v1 (CQ-02 freshness-status authority, DEV-ONLY READ-ONLY)
+# roster: enumerated from tools/formal-verification/gate/kernels.ts; subjects=23 at ENTRY_HEAD
+# observation: 24 rows -> no SDT-06 / sdt06 gate kernel, gate target or accepted-receipt entry is enrolled
+# determination: the CQ acceptance/enrollment stage is NOT APPLICABLE to SDT-06 under the governing roster policy;
+#   no SDT-06 subject exists in the incumbent roster (gate/kernels.ts, status/registrations.ts, status/accepted-receipts.index.json).
+#   No CURRENT is claimed, no receipt was forged or backdated, no roster/index was edited.
+# actual applicable formal gates executed here (all exit 0):
+#   dafny verify sdt06.bounded-git-history.dfy -> 43 verified, 0 errors (w2/06)
+#   dafny audit  sdt06.bounded-git-history.dfy -> no findings (w2/07)
+#   dafny verify sdt06c2.storage-identity.dfy + sdt06c2.correspondence-harness.dfy -> 57+67 verified, 0 errors (w2/02)
+#   dafny audit  successor + harness -> no findings (w2/03)
+#   dafny run --target:py harness -> 24 raw oracle rows, exit 0 (w2/04)
+# parallel owner boundary: general reusable composed transport and other-family enrollment are owned by EPIC-CQ
+#   (espc02 composed subject); this ACT does not preempt, duplicate or broaden that work.
+# outstanding under parallel CQ: nothing claimed here; SDT-06 enrollment, if ever required, is a CQ-roster decision.
+# reopen condition: a future governing policy that enrolls an SDT-06 subject id would require binding this model/harness set to that roster path.

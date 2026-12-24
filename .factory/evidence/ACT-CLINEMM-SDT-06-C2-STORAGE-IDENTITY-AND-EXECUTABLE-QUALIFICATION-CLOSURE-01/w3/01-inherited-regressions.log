@@ -1,0 +1,30 @@
+(node:10520) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ✓ src/sdk/sdt01c2.final-envelope-and-terminal.correspondence.test.ts (23 tests) 8ms
+ ✓ src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts (7 tests) 33ms
+ ✓ src/sdk/sdt05c2.native-read-and-publication-boundary.correspondence.test.ts (17 tests) 38ms
+ ✓ src/sdk/sdt01c1.bounded-discovery.witness.test.ts (12 tests) 59ms
+(node:10553) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/aa0519c1.dhp-dogfood.repository-inspection.witness.test.ts (12 tests) 430ms
+ ✓ src/sdk/sdt06c2.storage-identity.witness.test.ts (6 tests) 1127ms
+     ✓ F2-A: a NESTED object store (objects/pack) redirected outside the authorized root is refused BEFORE any native dispatch  315ms
+ ✓ src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts (13 tests) 1926ms
+     ✓ F1: an authentic invalid-UTF-8 Git pathname is NEVER disclosed as a substituted spelling and never becomes complete  341ms
+     ✓ F4: in a depth-1 shallow clone the display-rewritten %P never asserts a real root  332ms
+ ✓ src/sdk/sdt06c2.correspondence.test.ts (7 tests) 3231ms
+     ✓ produces independent production rows for ALL six families and matches the frozen oracle field-for-field  3227ms
+ ✓ src/sdk/aa0521c1.repository-inspection.witness.test.ts (14 tests) 1297ms
+
+ Test Files  9 passed (9)
+      Tests  111 passed (111)
+   Start at  15:52:50
+   Duration  11.34s (transform 27.60s, setup 40.04s, import 6.46s, tests 8.15s, environment 2ms)
+
+exit=0

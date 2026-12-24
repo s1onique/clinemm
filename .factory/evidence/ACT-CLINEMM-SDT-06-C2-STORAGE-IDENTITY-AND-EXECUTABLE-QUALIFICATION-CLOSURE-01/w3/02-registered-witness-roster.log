@@ -1,0 +1,25 @@
+(node:55785) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ✓ src/sdk/sdt06c2.storage-identity.witness.test.ts (6 tests) 1210ms
+ ✓ src/sdk/sdt06c2.registered-composition.witness.test.ts (5 tests) 1178ms
+     ✓ reports A/M/D, a rename as A+D and segment-aware directory scope  330ms
+     ✓ performs NO worktree, index or ref write and never puts model text into the host argv  314ms
+     ✓ answers ancestry three-valued and never claims `false` on a shallow boundary  491ms
+ ✓ src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts (13 tests) 1965ms
+     ✓ F1 POSITIVE CONTROL: an ordinary valid UTF-8 workspace repository still answers `complete` (no over-refusal)  312ms
+     ✓ F4: in a depth-1 shallow clone the display-rewritten %P never asserts a real root  314ms
+ ✓ src/sdk/sdt06c2.correspondence.test.ts (7 tests) 3140ms
+     ✓ produces independent production rows for ALL six families and matches the frozen oracle field-for-field  3136ms
+
+ Test Files  4 passed (4)
+      Tests  31 passed (31)
+   Start at  15:57:47
+   Duration  6.42s (transform 8.08s, setup 12.35s, import 282ms, tests 7.49s, environment 1ms)
+
+exit=0

@@ -1,0 +1,48 @@
+=== sdt06c2.nc1.membership-admission ===
+NC NC1 DISCRIMINATES
+  expected (oracle/contract) : SDT06C2_F2|nc1-unreachable-membership|status=refused|reason=out_of_scope|rows=0|head=no|complete=no|dispatch=no
+  mutant observed            : SDT06C2_F2|nc1-unreachable-membership|status=complete|reason=none|rows=1|head=yes|complete=yes|dispatch=yes
+CORRESPONDENCE_MISMATCH_DETECTED
+exit=1
+=== sdt06c2.nc2.shallow-parent-truth ===
+NC NC2 DISCRIMINATES
+  expected (oracle/contract) : SDT06C2_F2|f2-shallow-history-incomplete-graph|status=truncated|reason=none|rows=1|head=yes|complete=no|dispatch=yes
+  mutant observed            : SDT06C2_F2|f2-shallow-history-incomplete-graph|status=complete|reason=none|rows=1|head=yes|complete=yes|dispatch=yes
+CORRESPONDENCE_MISMATCH_DETECTED
+exit=1
+=== sdt06c2.nc3a.receiving-stop ===
+NC NC3a DISCRIMINATES
+  expected (oracle/contract) : SDT06C2_F5|f5-equal-path-substituted-storage|status=refused|reason=authority_unavailable|rows=0|head=no|complete=no|dispatch=no
+  mutant observed            : SDT06C2_F5|f5-equal-path-substituted-storage|status=complete|reason=none|rows=1|head=yes|complete=yes|dispatch=yes
+CORRESPONDENCE_MISMATCH_DETECTED
+exit=1
+=== sdt06c2.nc3b.outer-publication-gate ===
+NC NC3b DISCRIMINATES
+  expected (oracle/contract) : SDT06C2_F5|f5-publication-storage-swap|status=refused|reason=authority_unavailable|rows=0|head=no|complete=no|dispatch=no
+  mutant observed            : SDT06C2_F5|f5-publication-storage-swap|status=complete|reason=none|rows=1|head=yes|complete=yes|dispatch=yes
+CORRESPONDENCE_MISMATCH_DETECTED
+exit=1
+=== sdt06c2.nc4a.lossy-path-decoding ===
+NC NC4a DISCRIMINATES
+  expected (oracle/contract) : SDT06C2_F4|f4-invalid-utf8-pathname|status=truncated|reason=none|rows=0|head=yes|complete=no|dispatch=yes
+  mutant observed            : SDT06C2_F4|f4-invalid-utf8-pathname|status=complete|reason=none|rows=1|head=yes|complete=yes|dispatch=yes
+CORRESPONDENCE_MISMATCH_DETECTED
+exit=1
+=== sdt06c2.nc4b.terminal-framing ===
+NC NC4b DISCRIMINATES
+  expected (oracle/contract) : SDT06C2_F4|f4-missing-terminal-nul|status=truncated|reason=none|rows=0|head=yes|complete=no|dispatch=yes
+  mutant observed            : SDT06C2_F4|f4-missing-terminal-nul|status=complete|reason=none|rows=1|head=yes|complete=yes|dispatch=yes
+CORRESPONDENCE_MISMATCH_DETECTED
+exit=1
+=== sdt06c2.nc5a.effective-storage-admission ===
+NC NC5a DISCRIMINATES
+  expected (oracle/contract) : SDT06C2_F1|f1-unadmitted-nested-pack-store|status=refused|reason=out_of_scope|rows=0|head=no|complete=no|dispatch=no
+  mutant observed            : SDT06C2_F1|f1-unadmitted-nested-pack-store|status=complete|reason=none|rows=1|head=yes|complete=yes|dispatch=yes
+CORRESPONDENCE_MISMATCH_DETECTED
+exit=1
+=== sdt06c2.nc5b.storage-identity-continuity ===
+NC NC5b DISCRIMINATES
+  expected (oracle/contract) : SDT06C2_F5|f5-equal-path-substituted-storage|status=refused|reason=authority_unavailable|rows=0|head=no|complete=no|dispatch=no
+  mutant observed            : SDT06C2_F5|f5-equal-path-substituted-storage|status=complete|reason=none|rows=1|head=yes|complete=yes|dispatch=yes
+CORRESPONDENCE_MISMATCH_DETECTED
+exit=1

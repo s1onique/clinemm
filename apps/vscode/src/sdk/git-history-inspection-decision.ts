@@ -269,6 +269,16 @@ export function stepGitHistoryDiscovery(
 	event: GitHistoryDiscoveryEvent,
 	ceilings: GitHistoryDecisionCeilings,
 ): GitHistoryStepResult {
+	// ACT-CLINEMM-SDT-06-C2 (F5): an observed authority loss is the ONE event
+	// that is NEVER absorbed by an already-selected terminal outcome. A prior
+	// completion, truncation, exhaustion or cancellation is DOMINATED by a
+	// later observed authority/storage-identity loss, because a result produced
+	// under lost authority may never be published. It latches permanently: once
+	// `authorityLost` is true, no later event can revive or re-classify.
+	if (event.kind === "authority_loss") {
+		if (state.authorityLost) return { state, admitted: false }
+		return { state: { ...state, authorityLost: true }, admitted: false }
+	}
 	if (isGitHistoryTerminal(state)) return { state, admitted: false }
 	switch (event.kind) {
 		case "invocation_reserved": {
@@ -321,8 +331,6 @@ export function stepGitHistoryDiscovery(
 			return { state: { ...state, truncatedBy: "process_error" }, admitted: false, cause: "process_error" }
 		case "time_budget_cut":
 			return { state: { ...state, truncatedBy: "time_budget" }, admitted: false, cause: "time_budget" }
-		case "authority_loss":
-			return { state: { ...state, authorityLost: true }, admitted: false }
 		case "cancelled":
 			return { state: { ...state, cancelled: true }, admitted: false }
 		case "exhausted":

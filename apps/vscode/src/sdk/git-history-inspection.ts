@@ -30,6 +30,7 @@ import {
 	classifyRevisionOperand,
 	classifyRevisionOperandShape,
 	type GitHistoryAncestryVerdict,
+	type GitHistoryClassification,
 	type GitHistoryDecisionCeilings,
 	type GitHistoryDecisionState,
 	type GitHistoryDiscoveryEvent,
@@ -598,11 +599,74 @@ export function parseGitHistoryChain(
 // F2 — bounded metadata perimeter discovery (never an authority oracle)
 // ---------------------------------------------------------------------------
 
-/** The admitted repository storage perimeter: canonical and inside the root. */
+/** Filesystem identity of ONE admitted storage component (never model-visible). */
+export interface GitStorageComponentIdentity {
+	readonly dev: string
+	readonly ino: string
+	readonly kind: "dir" | "file"
+}
+
+/** One identity-bound storage component, addressed relative to the root. */
+export interface GitStorageComponent {
+	readonly relPath: string
+	readonly identity: GitStorageComponentIdentity
+}
+
+/**
+ * The admitted repository storage perimeter.
+ *
+ * ACT-CLINEMM-SDT-06-C2 (F2): the perimeter is the EFFECTIVE storage layout,
+ * not the enclosing object directory. Every component Git actually reads from
+ * (worktree root, `.git` entry, metadata dir, common dir, object store,
+ * `objects/info`, `objects/pack` and each loose fan-out directory) is admitted
+ * NON-FOLLOWING and bound to its ORIGINAL filesystem identity (`dev`/`ino` and
+ * type), so a replacement at an equal canonical pathname is detectable rather
+ * than equal.
+ */
 export interface GitStoragePerimeter {
 	readonly gitDir: string
 	readonly commonDir: string
 	readonly objects: string
+	readonly components: readonly GitStorageComponent[]
+}
+
+/** Bound on entries examined in ONE admitted storage directory. */
+const GIT_STORAGE_ENTRY_CAP = 1024
+
+type EntryProbe =
+	| { readonly kind: "present"; readonly identity: GitStorageComponentIdentity }
+	| { readonly kind: "absent" }
+	| { readonly kind: "unavailable" }
+
+/**
+ * Non-following `lstat` observation of ONE storage component. A symlink, socket,
+ * fifo or device is `unavailable` (never admitted); an error other than `ENOENT`
+ * is `unavailable` too (a failed mandatory observation is a denial).
+ */
+function probeStorageEntry(abs: string): EntryProbe {
+	try {
+		const stat = fs.lstatSync(abs, { bigint: true })
+		if (stat.isDirectory()) {
+			return { kind: "present", identity: { dev: stat.dev.toString(), ino: stat.ino.toString(), kind: "dir" } }
+		}
+		if (stat.isFile()) {
+			return { kind: "present", identity: { dev: stat.dev.toString(), ino: stat.ino.toString(), kind: "file" } }
+		}
+		return { kind: "unavailable" }
+	} catch (error) {
+		const code = (error as { code?: string } | undefined)?.code
+		return code === "ENOENT" ? { kind: "absent" } : { kind: "unavailable" }
+	}
+}
+
+/** Bounded directory listing: an over-cap or unreadable directory is a denial. */
+function readStorageDirectory(abs: string): string[] | undefined {
+	try {
+		const names = fs.readdirSync(abs)
+		return names.length > GIT_STORAGE_ENTRY_CAP ? undefined : names
+	} catch {
+		return undefined
+	}
 }
 
 /**
@@ -643,52 +707,167 @@ export function discoverGitStoragePerimeter(rootAbs: string, maxDirChars: number
 		}
 		return (text.split("\n")[0] ?? "").trim()
 	}
-	const dotGit = path.join(rootAbs, ".git")
-	let dotGitStat: fs.Stats
-	try {
-		dotGitStat = fs.lstatSync(dotGit)
-	} catch {
-		return undefined
+	const rootPrefix = rootAbs.endsWith(path.sep) ? rootAbs : `${rootAbs}${path.sep}`
+	const components: GitStorageComponent[] = []
+	const bound = new Set<string>()
+	/** Bind ONE admitted component to its observed filesystem identity. */
+	const bind = (abs: string, identity: GitStorageComponentIdentity): boolean => {
+		const relPath =
+			abs === rootAbs ? "" : abs.startsWith(rootPrefix) ? abs.slice(rootPrefix.length).split(path.sep).join("/") : undefined
+		if (relPath === undefined) return false
+		if (bound.has(relPath)) return true
+		bound.add(relPath)
+		components.push({ relPath, identity })
+		return true
 	}
-	if (dotGitStat.isSymbolicLink()) return undefined
+	/** Admit ONE component that MUST be a real (non-symlink) directory. */
+	const admitDirectory = (abs: string): GitStorageComponentIdentity | undefined => {
+		const probe = probeStorageEntry(abs)
+		return probe.kind === "present" && probe.identity.kind === "dir" ? probe.identity : undefined
+	}
+
+	// (1) The authorized root itself must be a real directory.
+	const rootIdentity = admitDirectory(rootAbs)
+	if (rootIdentity === undefined || !bind(rootAbs, rootIdentity)) return undefined
+
+	// (2) `<root>/.git`: a real directory OR a plain `gitdir:` marker file —
+	// NEVER a symlink and never an escaping redirection.
+	const dotGit = path.join(rootAbs, ".git")
+	const dotGitProbe = probeStorageEntry(dotGit)
+	if (dotGitProbe.kind !== "present") return undefined
 	let gitDirRaw = dotGit
-	if (dotGitStat.isFile()) {
+	if (dotGitProbe.identity.kind === "file") {
+		if (!bind(dotGit, dotGitProbe.identity)) return undefined
 		const marker = readMarker(dotGit)
 		if (marker === undefined || !marker.startsWith("gitdir:")) return undefined
 		const target = marker.slice("gitdir:".length).trim()
 		if (target.length === 0 || target.length > maxDirChars) return undefined
 		gitDirRaw = path.isAbsolute(target) ? target : path.resolve(rootAbs, target)
-	} else if (!dotGitStat.isDirectory()) {
-		return undefined
 	}
+
+	// (3) The Git metadata directory: real directory, canonically inside root.
+	const gitDirIdentity = admitDirectory(gitDirRaw)
+	if (gitDirIdentity === undefined) return undefined
 	const gitDir = canonical(gitDirRaw)
 	if (gitDir === undefined || !withinRoot(gitDir)) return undefined
+	if (!bind(gitDir, gitDirIdentity)) return undefined
+
+	// (4) `commondir` marker + the common metadata directory.
 	let commonDirRaw = gitDir
-	let commonMarkerStat: fs.Stats | undefined
-	try {
-		commonMarkerStat = fs.lstatSync(path.join(gitDir, "commondir"))
-	} catch {
-		commonMarkerStat = undefined
+	const commonMarkerAbs = path.join(gitDir, "commondir")
+	const commonMarkerProbe = probeStorageEntry(commonMarkerAbs)
+	if (commonMarkerProbe.kind === "unavailable") return undefined
+	if (commonMarkerProbe.kind === "present") {
+		if (commonMarkerProbe.identity.kind !== "file") return undefined
+		if (!bind(commonMarkerAbs, commonMarkerProbe.identity)) return undefined
+		const relMarker = readMarker(commonMarkerAbs)
+		if (relMarker === undefined || relMarker.length === 0 || relMarker.length > maxDirChars) return undefined
+		commonDirRaw = path.isAbsolute(relMarker) ? relMarker : path.resolve(gitDir, relMarker)
 	}
-	if (commonMarkerStat !== undefined) {
-		if (!commonMarkerStat.isFile()) return undefined
-		const rel = readMarker(path.join(gitDir, "commondir"))
-		if (rel === undefined || rel.length === 0 || rel.length > maxDirChars) return undefined
-		commonDirRaw = path.isAbsolute(rel) ? rel : path.resolve(gitDir, rel)
-	}
+	const commonDirIdentity = admitDirectory(commonDirRaw)
+	if (commonDirIdentity === undefined) return undefined
 	const commonDir = canonical(commonDirRaw)
 	if (commonDir === undefined || !withinRoot(commonDir)) return undefined
-	const objectsRaw = path.join(commonDir, "objects")
-	let objectsStat: fs.Stats
-	try {
-		objectsStat = fs.lstatSync(objectsRaw)
-	} catch {
-		return undefined
+	if (!bind(commonDir, commonDirIdentity)) return undefined
+
+	// (5) Unsafe metadata/redirection surfaces are refused HERE — before any
+	// native dispatch, so an unadmitted effective layout needs no Git round-trip.
+	for (const markerPath of [
+		path.join(commonDir, "objects", "info", "alternates"),
+		path.join(commonDir, "objects", "info", "http-alternates"),
+		path.join(commonDir, "info", "grafts"),
+	]) {
+		const markerProbe = probeStorageEntry(markerPath)
+		if (markerProbe.kind === "absent") continue
+		if (markerProbe.kind !== "present" || markerProbe.identity.kind !== "file") return undefined
+		let size: number
+		try {
+			size = fs.lstatSync(markerPath).size
+		} catch {
+			return undefined
+		}
+		if (size > 0) return undefined
 	}
-	if (objectsStat.isSymbolicLink() || !objectsStat.isDirectory()) return undefined
+
+	// (6) The object store and EVERY EFFECTIVE nested storage component. Git
+	// reads `objects/info`, `objects/pack` and each two-hex loose fan-out
+	// directory, so enclosing-directory equality is NOT authority over them.
+	const objectsRaw = path.join(commonDir, "objects")
+	const objectsIdentity = admitDirectory(objectsRaw)
+	if (objectsIdentity === undefined) return undefined
 	const objects = canonical(objectsRaw)
 	if (objects === undefined || !withinRoot(objects)) return undefined
-	return { gitDir, commonDir, objects }
+	if (!bind(objects, objectsIdentity)) return undefined
+
+	const objectsNames = readStorageDirectory(objects)
+	if (objectsNames === undefined) return undefined
+	for (const name of objectsNames) {
+		const child = path.join(objects, name)
+		const childProbe = probeStorageEntry(child)
+		if (childProbe.kind !== "present") return undefined
+		if (name === "pack") {
+			if (childProbe.identity.kind !== "dir") return undefined
+			if (!bind(child, childProbe.identity)) return undefined
+			const packNames = readStorageDirectory(child)
+			if (packNames === undefined) return undefined
+			for (const packName of packNames) {
+				const packEntry = path.join(child, packName)
+				const packEntryProbe = probeStorageEntry(packEntry)
+				if (packEntryProbe.kind !== "present" || packEntryProbe.identity.kind !== "file") return undefined
+				// A promisor pack would let Git reach the network on demand.
+				if (packName.endsWith(".promisor")) return undefined
+				if (!bind(packEntry, packEntryProbe.identity)) return undefined
+			}
+			continue
+		}
+		if (name === "info") {
+			if (childProbe.identity.kind !== "dir") return undefined
+			if (!bind(child, childProbe.identity)) return undefined
+			const infoNames = readStorageDirectory(child)
+			if (infoNames === undefined) return undefined
+			for (const infoName of infoNames) {
+				const infoEntry = path.join(child, infoName)
+				const infoEntryProbe = probeStorageEntry(infoEntry)
+				if (infoEntryProbe.kind !== "present") return undefined
+				if (!bind(infoEntry, infoEntryProbe.identity)) return undefined
+			}
+			continue
+		}
+		if (/^[0-9a-f]{2}$/.test(name)) {
+			// A loose-object fan-out directory is admitted storage too.
+			if (childProbe.identity.kind !== "dir") return undefined
+			if (!bind(child, childProbe.identity)) return undefined
+		}
+		// Any other entry is not read by Git as object storage; a symlink among
+		// them was already reported `unavailable` above and refused.
+	}
+
+	components.sort((left, right) => (left.relPath < right.relPath ? -1 : left.relPath > right.relPath ? 1 : 0))
+	return { gitDir, commonDir, objects, components }
+}
+
+/**
+ * True while `admitted` is still the SAME storage: the canonical paths still
+ * match AND every admitted component still has the ORIGINAL filesystem identity
+ * (`dev`/`ino`/type) observed at admission. Equal pathname text is NOT identity
+ * — a replacement at the same path changes the identity and is therefore
+ * reported as no longer intact.
+ */
+export function gitStoragePerimeterIntact(rootAbs: string, maxDirChars: number, admitted: GitStoragePerimeter): boolean {
+	const current = discoverGitStoragePerimeter(rootAbs, maxDirChars)
+	if (current === undefined) return false
+	if (current.gitDir !== admitted.gitDir || current.commonDir !== admitted.commonDir) return false
+	if (current.objects !== admitted.objects) return false
+	if (current.components.length !== admitted.components.length) return false
+	for (let index = 0; index < admitted.components.length; index += 1) {
+		const original = admitted.components[index]
+		const observed = current.components[index]
+		if (original.relPath !== observed.relPath) return false
+		if (original.identity.kind !== observed.identity.kind) return false
+		if (original.identity.dev !== observed.identity.dev) return false
+		if (original.identity.ino !== observed.identity.ino) return false
+	}
+	return true
 }
 
 // ---------------------------------------------------------------------------
@@ -704,6 +883,19 @@ export function discoverGitStoragePerimeter(rootAbs: string, maxDirChars: number
  */
 export interface GitHistoryInspectionAuthority extends RepositoryInspectionAuthority {
 	readonly revalidateAuthority: () => boolean
+}
+
+/**
+ * ACT-CLINEMM-SDT-06-C2 (F2-B) — operation-local observation of the ADMITTED
+ * storage perimeter. Handed to the registered tool's final publication gate so
+ * the SAME original storage identity is re-consumed immediately before the
+ * model-visible result is finalized. It is NEVER model-visible: no path, device
+ * or inode identity reaches the serialized result.
+ */
+export interface GitHistoryStorageObservation {
+	readonly rootAbs: string
+	readonly maxDirectoryChars: number
+	readonly perimeter: GitStoragePerimeter
 }
 
 function emptyHistoryResult(
@@ -752,6 +944,7 @@ export async function runGitHistoryInspection(
 	limits: GitHistoryLimits,
 	isCancelled: () => boolean = () => false,
 	runtime: GitHistoryRuntime = DEFAULT_GIT_HISTORY_RUNTIME,
+	onStorageAdmitted?: (observation: GitHistoryStorageObservation) => void,
 ): Promise<GitHistoryResult> {
 	const mode = request.mode
 	const ceilings: GitHistoryDecisionCeilings = {
@@ -806,17 +999,11 @@ export async function runGitHistoryInspection(
 	/** Consult every stop condition; latch the FIRST observable one. */
 	const consultStop = (): boolean => {
 		if (isGitHistoryTerminal(state)) return true
-		if (!revalidate()) {
-			step({ kind: "authority_loss" })
-			return true
-		}
-		// F2 (post-await re-consumption): the admitted metadata perimeter must
-		// still be the SAME canonical storage. Observed retargeting of the
-		// worktree gitfile / commondir / object store is an authority loss.
-		if (!perimeterIntact()) {
-			step({ kind: "authority_loss" })
-			return true
-		}
+		// F2 (pre-dispatch AND post-await re-consumption): the ORIGINAL host
+		// binding and the ORIGINAL admitted storage identity must still be
+		// current. Observed retargeting/replacement at an equal path is an
+		// authority loss, and a loss latches permanently.
+		if (settleAuthority()) return true
 		if (isCancelled()) {
 			step({ kind: "cancelled" })
 			return true
@@ -860,7 +1047,17 @@ export async function runGitHistoryInspection(
 
 	/** Build the finalized result from the accumulated decision state. */
 	const buildResult = (extra: Partial<GitHistoryResult>): GitHistoryResult => {
-		const cls = classifyGitHistory(state, mode)
+		// FINAL SETTLEMENT RECONSUMPTION (ACT-CLINEMM-SDT-06-C2 F2-B / F5):
+		// immediately BEFORE the result is classified — on EVERY outcome,
+		// including one already classified as complete, partial or cancelled —
+		// re-ask the ORIGINAL host binding and the ORIGINAL admitted storage
+		// identity. No await follows this check, and the registered tool's outer
+		// publication gate re-consumes the SAME observation once more. An
+		// observed loss DOMINATES every retained outcome.
+		settleAuthority()
+		const cls: GitHistoryClassification = state.authorityLost
+			? { status: "refused", reason: "authority_unavailable" }
+			: classifyGitHistory(state, mode)
 		const truncatedBy = state.truncatedBy ?? cls.truncatedBy
 		// F5: an authority loss (including observed storage retargeting)
 		// SUPPRESSES every retained identity, row and counter — never a
@@ -941,15 +1138,38 @@ export async function runGitHistoryInspection(
 			authorityApplied: true,
 		})
 	}
-	/** Re-consume the SAME admitted storage perimeter (never adopts a new one). */
-	const perimeterIntact = (): boolean => {
-		const current = discoverGitStoragePerimeter(rootAbs, limits.maxDirectoryChars)
-		if (current === undefined) return false
-		return (
-			current.gitDir === admittedPerimeter.gitDir &&
-			current.commonDir === admittedPerimeter.commonDir &&
-			current.objects === admittedPerimeter.objects
-		)
+	// The OUTER publication gate re-consumes this SAME observation after the
+	// awaited kernel result, so storage identity is checked at the real final
+	// boundary too — never only inside the kernel.
+	onStorageAdmitted?.({
+		rootAbs,
+		maxDirectoryChars: limits.maxDirectoryChars,
+		perimeter: admittedPerimeter,
+	})
+	/**
+	 * Re-consume the SAME admitted storage IDENTITY (never adopts a new one).
+	 * ACT-CLINEMM-SDT-06-C2 (F2-B): equal canonical pathname text is NOT
+	 * identity — the original `dev`/`ino`/type of every admitted storage
+	 * component must still be the SAME filesystem object.
+	 */
+	const perimeterIntact = (): boolean => gitStoragePerimeterIntact(rootAbs, limits.maxDirectoryChars, admittedPerimeter)
+	/**
+	 * ACT-CLINEMM-SDT-06-C2 (F2-B / F5) — re-ask the ORIGINAL host binding and
+	 * the ORIGINAL admitted storage identity. Observed loss LATCHES permanently
+	 * for this operation: a later apparently-healthy observation can never
+	 * revive authority, dispatch more Git work or recapture the HEAD pin.
+	 */
+	const settleAuthority = (): boolean => {
+		if (state.authorityLost) return true
+		let intact = false
+		try {
+			intact = revalidate() && perimeterIntact()
+		} catch {
+			intact = false
+		}
+		if (intact) return false
+		step({ kind: "authority_loss" })
+		return true
 	}
 
 	// -----------------------------------------------------------------------
@@ -1009,7 +1229,11 @@ export async function runGitHistoryInspection(
 	}
 	const graphComplete = shallowText !== "true"
 
-	// Unsafe object-store redirects / grafts are refused (no broad grant).
+	// Unsafe object-store redirects / grafts / promisor packs are ALREADY
+	// refused by the pre-dispatch effective-perimeter discovery above, so no
+	// native dispatch can reach an unadmitted layout. Here the OBSERVED
+	// metadata identity must still be exactly the admitted perimeter (worktree
+	// root equality alone is not authority over the object store).
 	const gitDirText = admissionLines[4]
 	const commonDirText = admissionLines[5]
 	const resolveMeta = (raw: string): string | undefined => {
@@ -1028,43 +1252,11 @@ export async function runGitHistoryInspection(
 			authorityApplied: true,
 		})
 	}
-	// F2: the OBSERVED metadata identity must be exactly the admitted perimeter
-	// (worktree-root equality alone is not authority over the object store).
 	if (gitDirAbs !== admittedPerimeter.gitDir || commonDirAbs !== admittedPerimeter.commonDir) {
 		return emptyHistoryResult(request.operationId, mode, "refused", {
 			reason: "out_of_scope",
 			authorityApplied: true,
 		})
-	}
-	for (const candidate of [
-		path.join(commonDirAbs, "objects", "info", "alternates"),
-		path.join(commonDirAbs, "objects", "info", "http-alternates"),
-		path.join(commonDirAbs, "info", "grafts"),
-	]) {
-		let present = false
-		try {
-			present = fs.existsSync(candidate)
-		} catch {
-			present = false
-		}
-		if (present && fs.statSync(candidate).size > 0) {
-			return emptyHistoryResult(request.operationId, mode, "refused", { reason: "out_of_scope", authorityApplied: true })
-		}
-	}
-	// A promisor (partial-clone) pack would let Git reach the network on demand.
-	try {
-		const packDir = path.join(commonDirAbs, "objects", "pack")
-		if (fs.existsSync(packDir)) {
-			const entries = fs.readdirSync(packDir)
-			if (entries.some((name) => name.endsWith(".promisor"))) {
-				return emptyHistoryResult(request.operationId, mode, "refused", {
-					reason: "out_of_scope",
-					authorityApplied: true,
-				})
-			}
-		}
-	} catch {
-		/* an unreadable pack directory is not by itself proof of a promisor */
 	}
 
 	// -----------------------------------------------------------------------

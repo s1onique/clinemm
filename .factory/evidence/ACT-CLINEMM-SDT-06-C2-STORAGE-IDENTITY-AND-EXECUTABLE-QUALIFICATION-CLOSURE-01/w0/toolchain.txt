@@ -1,0 +1,5 @@
+git version 2.54.0
+1.4.4
+zsh:1: command not found: node
+4.11.0
+zsh:1: command not found: z3

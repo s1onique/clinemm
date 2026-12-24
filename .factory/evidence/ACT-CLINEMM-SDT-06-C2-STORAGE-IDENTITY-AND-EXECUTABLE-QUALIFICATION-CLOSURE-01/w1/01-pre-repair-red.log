@@ -1,0 +1,89 @@
+(node:42041) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ❯ src/sdk/sdt06c2.storage-identity.witness.test.ts (6 tests | 4 failed) 865ms
+     × F2-A: a NESTED object store (objects/pack) redirected outside the authorized root is refused BEFORE any native dispatch 196ms
+     × F2-A: a symlinked LOOSE fan-out object directory escaping the root is refused 128ms
+     ✓ F2-A POSITIVE CONTROL: an ordinary AUTHORIZED loose repository is still admitted and complete 98ms
+     ✓ F2-A POSITIVE CONTROL: an ordinary AUTHORIZED packed repository is still admitted and complete 170ms
+     × F2-B: substituting the storage at the SAME canonical path between native invocations is terminal authority loss 140ms
+     × F2-B: substituting the OBJECT STORE at the same path is terminal authority loss 133ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/sdt06c2.storage-identity.witness.test.ts > SDT-06-C2 F2-A — effective nested object-storage admission > F2-A: a NESTED object store (objects/pack) redirected outside the authorized root is refused BEFORE any native dispatch
+AssertionError: expected 'complete' to be 'refused' // Object.is equality
+
+Expected: "refused"
+Received: "complete"
+
+ ❯ src/sdk/sdt06c2.storage-identity.witness.test.ts:140:25
+    138|    DEFAULT_GIT_HISTORY_LIMITS,
+    139|   )
+    140|   expect(result.status).toBe("refused")
+       |                         ^
+    141|   expect(result.reason).toBe("out_of_scope")
+    142|   expect(result.rows).toHaveLength(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/sdk/sdt06c2.storage-identity.witness.test.ts > SDT-06-C2 F2-A — effective nested object-storage admission > F2-A: a symlinked LOOSE fan-out object directory escaping the root is refused
+AssertionError: expected 'complete' to be 'refused' // Object.is equality
+
+Expected: "refused"
+Received: "complete"
+
+ ❯ src/sdk/sdt06c2.storage-identity.witness.test.ts:173:25
+    171|    DEFAULT_GIT_HISTORY_LIMITS,
+    172|   )
+    173|   expect(result.status).toBe("refused")
+       |                         ^
+    174|   expect(result.rows).toHaveLength(0)
+    175|   expect(result.invocationCount).toBe(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/sdk/sdt06c2.storage-identity.witness.test.ts > SDT-06-C2 F2-B — original storage identity is not canonical pathname equality > F2-B: substituting the storage at the SAME canonical path between native invocations is terminal authority loss
+AssertionError: expected 'complete' to be 'refused' // Object.is equality
+
+Expected: "refused"
+Received: "complete"
+
+ ❯ src/sdk/sdt06c2.storage-identity.witness.test.ts:255:25
+    253|   // The canonical pathname still compares EQUAL — only the filesystem
+    254|   // storage object identity changed. That must be terminal authority …
+    255|   expect(result.status).toBe("refused")
+       |                         ^
+    256|   expect(result.reason).toBe("authority_unavailable")
+    257|   expect(result.rows).toHaveLength(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/sdk/sdt06c2.storage-identity.witness.test.ts > SDT-06-C2 F2-B — original storage identity is not canonical pathname equality > F2-B: substituting the OBJECT STORE at the same path is terminal authority loss
+AssertionError: expected 'truncated' to be 'refused' // Object.is equality
+
+Expected: "refused"
+Received: "truncated"
+
+ ❯ src/sdk/sdt06c2.storage-identity.witness.test.ts:302:25
+    300|    runtime,
+    301|   )
+    302|   expect(result.status).toBe("refused")
+       |                         ^
+    303|   expect(result.reason).toBe("authority_unavailable")
+    304|   expect(result.rows).toHaveLength(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed (6)
+   Start at  15:43:51
+   Duration  3.39s (transform 1.72s, setup 2.44s, import 17ms, tests 865ms, environment 0ms)
+
+exit=1

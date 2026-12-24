@@ -1,0 +1,9 @@
+# Governing policy surface scanned for SDT-06 / sdt06 enrollment
+# files: tools/formal-verification/gate/kernels.ts, status/registrations.ts, status/accepted-receipts.index.json
+## tools/formal-verification/gate/kernels.ts
+(no match)
+## tools/formal-verification/status/registrations.ts
+(no match)
+## tools/formal-verification/status/accepted-receipts.index.json
+(no match)
+# result: no SDT-06 gate kernel, gate target or accepted-receipt entry is enrolled in the incumbent CQ roster

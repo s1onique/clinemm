@@ -1,0 +1,26 @@
+# W2 — exact proof/campaign input SHA-256 closure
+# frozen parent model
+a5b0f04eaf43dac588c25539890b6ffbf272d7938f917235f7272e777d2e5222  tools/formal-verification/verification/sdt06.bounded-git-history.dfy
+# successor delta model
+a761e646af871731ff67a53cc4fa4b8d4c205603f2ff96319a8e3fcb1503a39c  tools/formal-verification/verification/sdt06c2.storage-identity.dfy
+# executable correspondence harness
+dc1844e21a47eb38fa07410f328d4d1b6f3f972b6fd015ac73937e6e7f46ace7  tools/formal-verification/verification/sdt06c2.correspondence-harness.dfy
+# production seam
+064ccec06cafbc294f32cd0f3a974f9d53a2bb5bdc8e50fadd21b9ded634b9ec  apps/vscode/src/sdk/git-history-inspection.ts
+0e4ddd508e1e9f7e3ebe6e3b8d3c186eb791402bcf2cc67be26f408de6e8e4a4  apps/vscode/src/sdk/git-history-inspection-decision.ts
+877f1f14641ac5dd6b3c6988d8e24807ba4649be1d3e2139a035c58adba571a3  apps/vscode/src/sdk/repository-inspection-tool.ts
+# witnesses, correspondence, fixture, controls
+d7c7a21955ddc32e258e93dc2a4568e57a78c24cc168176748b665558c62a7cc  apps/vscode/src/sdk/sdt06c2.storage-identity.witness.test.ts
+065472e2a20f00c2bd8ec0c382aa50fdbb2a16bbf44f7bdfdf6cfb5abb556942  apps/vscode/src/sdk/sdt06c2.registered-composition.witness.test.ts
+10e69fc6cd3eea3344cd4985ea745d81d0e2c4328afc1f559771ab1fd77730aa  apps/vscode/src/sdk/sdt06c2.correspondence.test.ts
+86c91447d8a08a5b2cebc01a282416bd18048e1bae3b4b4809e4c85e3ef668d4  apps/vscode/src/sdk/__tests__/fixtures/sdt06c2.oracle-rows.txt
+3d1a574bc20243d83c922a2dc9148f408e046f8102963d7ab23c2d49ca2771ec  apps/vscode/src/sdk/sdt06c2.nc-harness.ts
+919c4039a21197f19af1618ab9a270592766428c66a7505a4e2ab1a9cb2ca8c7  apps/vscode/src/sdk/sdt06c2.nc1.membership-admission.mutation.ts
+67e3745860e110cffbeb3a964d6c2c36b430844391c793c3250339a6f682361c  apps/vscode/src/sdk/sdt06c2.nc2.shallow-parent-truth.mutation.ts
+7a2ef08772d156d6e1915e5c0ff5ad12c97c5c47a31c7274695784ff208cea68  apps/vscode/src/sdk/sdt06c2.nc3a.receiving-stop.mutation.ts
+29be387ccb7c251f7bd0bae80b6c4a93b6e03e5aadba0fd35f587bd287205f99  apps/vscode/src/sdk/sdt06c2.nc3b.outer-publication-gate.mutation.ts
+bdba7765016f4536956a018e8f193a06af37672b0e295f6df1275f2f9c6df629  apps/vscode/src/sdk/sdt06c2.nc4a.lossy-path-decoding.mutation.ts
+02f0b9966ba5908158558b55913c936c5bf4d5d218825b5471e6d148958403d6  apps/vscode/src/sdk/sdt06c2.nc4b.terminal-framing.mutation.ts
+10715cf8a5e246f6ff43c2169917826a3980e28643c3e621f147492928845628  apps/vscode/src/sdk/sdt06c2.nc5a.effective-storage-admission.mutation.ts
+a76ab28af78d361549da44dd74c277d08b62124c88276d58de4b64bcac75ced5  apps/vscode/src/sdk/sdt06c2.nc5b.storage-identity-continuity.mutation.ts
+b0fd5d4b08d09de6e3c6bcc97765c36f3d86e709d55b3812d39c9abac64cb0be  apps/vscode/src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts

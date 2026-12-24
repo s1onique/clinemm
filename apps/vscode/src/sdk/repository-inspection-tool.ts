@@ -59,6 +59,8 @@ import {
 	type GitHistoryResult,
 	type GitHistoryRow,
 	type GitHistoryRuntime,
+	type GitHistoryStorageObservation,
+	gitStoragePerimeterIntact,
 	runGitHistoryInspection,
 } from "./git-history-inspection"
 import {
@@ -1073,6 +1075,22 @@ function gitHistoryPublicationAuthorized(
 	return true
 }
 
+/**
+ * ACT-CLINEMM-SDT-06-C2 (F2-B) — the OUTER publication gate re-consumes the
+ * SAME admitted storage observation the kernel admitted, immediately before
+ * finalization/return (no awaited work). A storage identity that is no longer
+ * the ORIGINAL storage object at the same canonical pathname, or that is no
+ * longer an admitted effective layout, is an authority loss.
+ */
+function gitHistoryStorageObservationIntact(observation: GitHistoryStorageObservation | undefined): boolean {
+	if (observation === undefined) return true
+	try {
+		return gitStoragePerimeterIntact(observation.rootAbs, observation.maxDirectoryChars, observation.perimeter)
+	} catch {
+		return false
+	}
+}
+
 /** Build the mode-specific kernel request from parsed tool input. */
 function buildGitHistoryRequest(data: z.infer<typeof InspectGitHistoryToolInputSchema>): GitHistoryRequest {
 	if (data.mode === "commit") {
@@ -1141,12 +1159,16 @@ export async function runInspectGitHistoryToolRequest(
 	// kernel call so the final publication boundary re-asks about the original
 	// task/owner/root/grant/decision binding, not a newer grant.
 	const boundAuthority = bindGitHistoryAuthority(host, resolved.authority)
+	let admittedStorage: GitHistoryStorageObservation | undefined
 	const candidate = await runGitHistoryInspection(
 		request,
 		boundAuthority,
 		limits,
 		() => context.signal?.aborted === true,
 		runtime,
+		(observation) => {
+			admittedStorage = observation
+		},
 	)
 	// FINAL SYNCHRONOUS PUBLICATION AUTHORITY DECISION. Revalidate the SAME
 	// binding and the canonical path perimeter AFTER the awaited kernel result
@@ -1156,7 +1178,10 @@ export async function runInspectGitHistoryToolRequest(
 	const retainedPaths: string[] = candidate.rows
 		.filter((row): row is GitHistoryRow & { kind: "change" } => row.kind === "change")
 		.map((row) => row.path)
-	if (!gitHistoryPublicationAuthorized(boundAuthority, candidate.directory, retainedPaths)) {
+	if (
+		!gitHistoryPublicationAuthorized(boundAuthority, candidate.directory, retainedPaths) ||
+		!gitHistoryStorageObservationIntact(admittedStorage)
+	) {
 		return finalize({
 			operationId: data.operationId,
 			mode: candidate.mode,
