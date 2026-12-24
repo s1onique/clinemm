@@ -1,0 +1,4 @@
+NC NC9 DISCRIMINATES
+  expected (oracle/contract) : SDT06C2C1_F5|f5-loss-latched-despite-recovery|status=refused|reason=authority_unavailable|rows=0|head=no|complete=no|actual=1|reported=0
+  mutant observed            : SDT06C2C1_F5|f5-loss-latched-despite-recovery|status=complete|reason=none|rows=1|head=yes|complete=yes|actual=3|reported=3
+CORRESPONDENCE_MISMATCH_DETECTED

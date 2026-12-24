@@ -1,0 +1,4 @@
+NC NC7 DISCRIMINATES
+  expected (oracle/contract) : SDT06C2C1_F7|f7-bounded-one-over|status=refused|reason=out_of_scope|rows=0|head=no|complete=no|actual=0|reported=0
+  mutant observed            : SDT06C2C1_F7|f7-bounded-one-over|status=complete|reason=none|rows=1|head=yes|complete=yes|actual=3|reported=3
+CORRESPONDENCE_MISMATCH_DETECTED

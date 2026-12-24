@@ -1,0 +1,19 @@
+(node:93535) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ✓ src/sdk/sdt06c2.storage-identity.witness.test.ts (6 tests) 814ms
+ ✓ src/sdk/sdt06c2.registered-composition.witness.test.ts (5 tests) 799ms
+ ✓ src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts (13 tests) 1459ms
+ ✓ src/sdk/sdt06c2.correspondence.test.ts (7 tests) 2221ms
+     ✓ produces independent production rows for ALL six families and matches the frozen oracle field-for-field  2218ms
+
+ Test Files  4 passed (4)
+      Tests  31 passed (31)
+   Start at  16:30:29
+   Duration  4.50s (transform 5.96s, setup 8.54s, import 274ms, tests 5.29s, environment 0ms)
+

@@ -1,0 +1,18 @@
+(node:92237) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ✓ src/sdk/sdt06c2c1.bounded-storage.witness.test.ts (8 tests) 932ms
+ ✓ src/sdk/sdt06c2c1.registered-composition-gap.witness.test.ts (15 tests) 2164ms
+ ✓ src/sdk/sdt06c2c1.correspondence.test.ts (8 tests) 2839ms
+     ✓ separates ACTUAL dispatch from the REPORTED counter and matches the frozen oracle field-for-field  2836ms
+
+ Test Files  3 passed (3)
+      Tests  31 passed (31)
+   Start at  16:30:21
+   Duration  4.99s (transform 4.20s, setup 6.02s, import 241ms, tests 5.94s, environment 0ms)
+

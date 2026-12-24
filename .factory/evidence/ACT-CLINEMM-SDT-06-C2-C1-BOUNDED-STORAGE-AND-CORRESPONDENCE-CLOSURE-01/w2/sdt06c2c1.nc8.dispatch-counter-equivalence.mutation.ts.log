@@ -1,0 +1,4 @@
+NC NC8 DISCRIMINATES
+  expected (oracle/contract) : SDT06C2C1_F5|f5-equal-path-substituted-storage|status=refused|reason=authority_unavailable|rows=0|head=no|complete=no|actual=1|reported=0
+  mutant observed            : SDT06C2C1_F5|f5-equal-path-substituted-storage|status=refused|reason=authority_unavailable|rows=0|head=no|complete=no|actual=0|reported=0
+CORRESPONDENCE_MISMATCH_DETECTED

@@ -1,0 +1,15 @@
+a8cfc99963573dd94bd139ef4621949864eb0d947776a622e9660c8be50049c3  ./REPORT.md
+3d94900391e7757b4cf4565be85aed5c5278aa2b31b2f16476e9fbda1d021823  ./w1/sdt06c2c1.nc6.loose-object-completeness.mutation.ts.log
+4abbd90149d1177d43dbe6a6d7ac6bf4f4adf58c5949da7353f56a112abe65c7  ./w1/sdt06c2c1.nc7.bounded-observation.mutation.ts.log
+ff45afce8cbba713af10f401d877dbc652ad7f73ce9cc95eb05102733f5c6b16  ./w2/dafny-verify.log
+d6280565fc370bb4d86845e2461395af15e49bdfafb11987f0d05c3e3ed05a53  ./w2/sdt06c2c1.nc8.dispatch-counter-equivalence.mutation.ts.log
+b15585282d3f275efc18d14a7941d4d3d00f7b5cadf7dadd377de0967db9be11  ./w2/sdt06c2c1.nc9.post-loss-follow-on.mutation.ts.log
+8d077f98db928edc77e4a96371e3e9d4ec141be1846dfedb96e573238adf3b28  ./w2/sha256-inputs.txt
+9c72d7bccc627315ed19ac48326c2cb135ace01b933c801352c4611ed6a7797e  ./w3/conserved-c1c2.log
+1b5df95660fd4d0a1fd1a2a66533823a0b5124e25abf854713d8da62d0c1db24  ./w3/dogfood-feature-conservation.log
+db1f22578ad58fdeeeee23098db5ab7debaf35db87a94335b23b5a12661b490a  ./w3/extension-typecheck.log
+2ef5ce409955d959f7cfdbbde97f5cf344b32889486dc20f488c85f3330be6d5  ./w3/focused-c2c1.log
+ccbf74d28222b5e1a66af6c4f84f6b5972deef5cb0ff7812a893264c414e3063  ./w3/inherited-regressions.log
+b10b53b59bb86f9a8aecb8e16597d0841cd8f93ac8258988fed716e5a3112c33  ./w3/repository-hygiene.log
+b7f3cd426484e6cf35d3f00576ffd8d961409c6e2bb025e39a803d79dae0ad19  ./w4/ci-qualification.json.log
+71e03ff72cd17c6cf9e863972e56a43e30e5f5a643e0c9861ecddd0e96dd7f66  ./w4/freshness-status.log
