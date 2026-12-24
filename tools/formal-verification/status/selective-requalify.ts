@@ -29,10 +29,13 @@ import {
 	composedEvidenceView,
 	composedInvocationRootReason,
 	composedProvenance,
+	loadAcceptedReceiptIndex,
 	parseCanonicalArtifactReceipt,
 	parseGateKernelReceipt,
 	sha256Hex,
 	inputClosureFingerprint,
+	type AcceptedReceiptEntry,
+	type AcceptedReceiptIndex,
 	type ReceiptSelection,
 	type Snapshot,
 	type SnapshotOverride,
@@ -177,6 +180,18 @@ export const SELECTIVE_SDT02_TRANSPORT_EVIDENCE_ROOT =
 export const SELECTIVE_CQ06_C4_C1_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-CQ-06-C4-C1-VTK03-DUAL-SCOPE-MANDATORY-CQ-ENROLLMENT-01";
 
+/**
+ * ACT-CLINEMM-CQ-06-C4-C2 — the VTK-04 supersession + VTK-06 dual first-acceptance
+ * ACT-owned evidence root. Admitted as the SIXTH exact confined composed/gate-kernel
+ * destination so this act's genuine selective qualification + accepted-index
+ * publication writes into its OWN newly created ACT root (editor-auto-approval/,
+ * local-receipt-gate/, local-observed-subject/). Every sealed historical root is
+ * READ-ONLY custody: this act writes ONLY inside its own root, never inside an
+ * older one and never through a wildcard.
+ */
+export const SELECTIVE_CQ06_C4_C2_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-CQ-06-C4-C2-VTK04-VTK06-MANDATORY-CQ-ENROLLMENT-01";
+
 export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_ACT_EVIDENCE_ROOT,
 	VTK10_CANONICAL_EVIDENCE_ROOT,
@@ -186,6 +201,7 @@ export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_SDT05_TRANSPORT_EVIDENCE_ROOT,
 	SELECTIVE_SDT02_TRANSPORT_EVIDENCE_ROOT,
 	SELECTIVE_CQ06_C4_C1_EVIDENCE_ROOT,
+	SELECTIVE_CQ06_C4_C2_EVIDENCE_ROOT,
 ] as const;
 
 /**
@@ -438,6 +454,14 @@ export interface SelectivePlanOptions {
 	readonly environment?: EnvironmentPreflight;
 	/** Injectable roster (W3 controls); defaults to the incumbent registrations. */
 	readonly registrations?: readonly Registration[];
+	/**
+	 * ACT-CLINEMM-CQ-06-C4-C2 — the AUTHORITATIVE evaluated committed accepted-receipt
+	 * index (`loadAcceptedReceiptIndex(snapshot)` of the SAME evaluated snapshot).
+	 * Required context for the narrow VTK-04 fresh-supersession admission: when it is
+	 * absent that admission refuses (no fallback to receipt bytes, environment
+	 * overrides, caller JSON or the refusal's redacted tuple fields).
+	 */
+	readonly acceptedIndex?: AcceptedReceiptIndex;
 }
 
 export interface PlanEntry {
@@ -755,7 +779,142 @@ function admitsFirstComposedCandidate(
 	);
 }
 
-function diagnosisUnderstood(observation: SubjectObservation, reg: Registration | null): boolean {
+/**
+ * ACT-CLINEMM-CQ-06-C4-C2 — SCOPE-LOCAL fresh-supersession admission for the single
+ * candidate `vtk-kernel.editor-auto-approval`.
+ *
+ * The subject has ONE genuinely committed ACCEPTED index row
+ * (ACC-CQ02C1-EDITOR-AUTO-APPROVAL-001) whose recorded qualified subject commit
+ * `56ed9747…` is NO LONGER resolvable in the local Git object store. The status
+ * authority therefore REFUSES the incumbent acceptance with exactly
+ * ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE and redacts the tuple fields on
+ * the refusal — it can never become CURRENT. The legacy first-acceptance reason
+ * allowlist only admits the unrecorded-input / incomplete-toolchain reasons, so the
+ * refusal blocks the supported gate-kernel route from acquiring a FRESH accepted
+ * receipt for the ACTUAL committed subject.
+ *
+ * For THIS EXACT subject AND declared scope AND incumbent acceptance ONLY, while
+ * the incumbent row is still exactly the audited tuple below, that unavailable
+ * historical provenance is understood: the registered gate-kernel route is about
+ * to acquire a FRESH superseding accepted receipt for the ACTUAL committed
+ * subject, and the unprovable predecessor is never reused, promoted or edited.
+ *
+ * The incumbent identity is read ONLY from the AUTHORITATIVE evaluated committed
+ * accepted-receipt index. It is never taken from a receipt, from an environment
+ * override, from caller-supplied unchecked JSON or from the refusal's redacted
+ * (null) tuple fields. When that index context is absent the admission refuses.
+ *
+ * Everything else stays a refusal: any other reason code (missing/corrupt receipt,
+ * scope/provenance mismatch, identity mismatch, an unknown object substituted by
+ * HEAD, conflicting/duplicate/rejected/malformed index context, arbitrary absence)
+ * is not in the allowed set, and no other subject, scope, registration class or
+ * binding kind ever receives this admission.
+ */
+const EDITOR_AUTO_APPROVAL_SUPERSESSION_ADMISSION = {
+	subjectId: "vtk-kernel.editor-auto-approval",
+	scope: "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
+	/** The audited incumbent index tuple (verified against the evaluated index). */
+	incumbent: {
+		acceptanceId: "ACC-CQ02C1-EDITOR-AUTO-APPROVAL-001",
+		subjectId: "vtk-kernel.editor-auto-approval",
+		qualificationScope: "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
+		requestedScope: "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
+		acceptanceState: "ACCEPTED",
+		acceptedByAct: "ACT-CLINEMM-VTK-CQ-02-C1-FRESHNESS-AUTHORITY-INTEGRITY-CLOSURE",
+		receiptPath:
+			".factory/evidence/ACT-CLINEMM-VTK-CQ-02-C1-FRESHNESS-AUTHORITY-INTEGRITY-CLOSURE/w3/qualify-receipt.json",
+		receiptSha256: "b66afb3e1ee0a1d99701f0427df5bcacd8ba372c6bd15d0c60f8b8c7234d43ef",
+		inputFingerprint: "aad2360292ed390ba0aeba0a7b56f0af953b3547360f088b1af2cf092bfa30b0",
+		qualifiedSubjectCommit: "56ed97478cfc0a2a56cb1973c44075e720e795a1",
+		qualifiedSubjectTree: "6c4c3aa50894448f1a600b86eebb6704207cb3a5",
+		requiredScopes: [
+			"BASE_PROOF_QUALIFICATION",
+			"EXECUTABLE_QUALIFICATION",
+			"FINAL_COMPOSED_QUALIFICATION",
+		],
+	},
+	/** The exact legacy unrecorded required inputs observed for this subject. */
+	unrecordedRequiredInputs: [
+		"tools/formal-verification/gate/kernels.ts",
+		"tools/formal-verification/gate/vtk-qualify.ts",
+		"tools/formal-verification/verification/harness_editor_approval.dfy",
+		"tools/formal-verification/verification/vtk04.differential.ts",
+	],
+} as const;
+
+const EDITOR_AUTO_APPROVAL_SUPERSESSION_CODES = new Set([
+	"ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE",
+]);
+
+/** Scope-set equality (order-independent, duplicate-free). */
+function sameRequiredScopeSet(a: readonly string[], b: readonly string[]): boolean {
+	if (a.length !== b.length) return false;
+	const sa = new Set(a);
+	if (sa.size !== a.length) return false;
+	return b.every((s) => sa.has(s));
+}
+
+function admitsEditorAutoApprovalProvenanceSupersession(
+	observation: SubjectObservation,
+	reg: Registration | null,
+	acceptedIndex: AcceptedReceiptIndex | undefined,
+): boolean {
+	const admission = EDITOR_AUTO_APPROVAL_SUPERSESSION_ADMISSION;
+	if (observation.subjectId !== admission.subjectId) return false;
+	if (observation.applicability.scope !== admission.scope) return false;
+	if (reg === null) return false;
+	if (reg.subjectId !== admission.subjectId) return false;
+	if (reg.declaredScope !== admission.scope) return false;
+	if (reg.binding === null || reg.binding.kind !== "gate-canonical-receipt-json") return false;
+	if (!hasCompleteRequiredInputClosure(reg.binding)) return false;
+	// The AUTHORITATIVE evaluated committed index is REQUIRED context.
+	if (acceptedIndex === undefined) return false;
+	if (!acceptedIndex.present) return false;
+	if (acceptedIndex.reasons.length > 0) return false;
+	const rows: AcceptedReceiptEntry[] = acceptedIndex.entries.filter(
+		(e) => e.subjectId === admission.subjectId,
+	);
+	if (rows.length !== 1) return false;
+	const row = rows[0] as AcceptedReceiptEntry;
+	const inc = admission.incumbent;
+	if (row.acceptanceId !== inc.acceptanceId) return false;
+	if (row.subjectId !== inc.subjectId) return false;
+	if (row.acceptanceState !== inc.acceptanceState) return false;
+	if (row.qualificationScope !== inc.qualificationScope) return false;
+	if (row.requestedScope !== inc.requestedScope) return false;
+	if (row.acceptedByAct !== inc.acceptedByAct) return false;
+	if (row.receiptPath !== inc.receiptPath) return false;
+	if (row.receiptSha256 !== inc.receiptSha256) return false;
+	if (row.inputFingerprint !== inc.inputFingerprint) return false;
+	if (row.qualifiedSubjectCommit !== inc.qualifiedSubjectCommit) return false;
+	if (row.qualifiedSubjectTree !== inc.qualifiedSubjectTree) return false;
+	if (!sameRequiredScopeSet(row.requiredScopes, inc.requiredScopes)) return false;
+	// The status authority must still REFUSE this incumbent acceptance, and the
+	// ONLY refusal must be the absent historical qualifying object.
+	const selection = observation.baseline.selection;
+	if (selection.source !== "REFUSED") return false;
+	if (selection.reasons.length !== 1) return false;
+	const refusal = selection.reasons[0];
+	if (refusal?.code !== "ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE") return false;
+	if (refusal.detail !== inc.qualifiedSubjectCommit) return false;
+	// The legacy input closure must be the observed legacy partial state exactly:
+	// no changed/missing/unobservable required input and exactly the four
+	// legacy-unrecorded paths.
+	const freshness = observation.sourceFreshness;
+	if (freshness.changed.length !== 0) return false;
+	if (freshness.missing.length !== 0) return false;
+	if (freshness.unobservable.length !== 0) return false;
+	const unrecorded = [...freshness.unrecordedRequired].sort();
+	const expected = [...admission.unrecordedRequiredInputs].sort();
+	if (unrecorded.length !== expected.length) return false;
+	return unrecorded.every((p, i) => p === expected[i]);
+}
+
+function diagnosisUnderstood(
+	observation: SubjectObservation,
+	reg: Registration | null,
+	acceptedIndex?: AcceptedReceiptIndex,
+): boolean {
 	const reasons = observation.applicability.reasons;
 	if (reasons.length === 0) return false;
 	const allowed = new Set(UNDERSTOOD_UNKNOWN_CODES);
@@ -767,6 +926,9 @@ function diagnosisUnderstood(observation: SubjectObservation, reg: Registration 
 	}
 	if (admitsBindingRepairSupersession(observation, reg)) {
 		for (const c of RENEWAL_BUDGET_BINDING_REPAIR_CODES) allowed.add(c);
+	}
+	if (admitsEditorAutoApprovalProvenanceSupersession(observation, reg, acceptedIndex)) {
+		for (const c of EDITOR_AUTO_APPROVAL_SUPERSESSION_CODES) allowed.add(c);
 	}
 	if (admitsFirstComposedCandidate(observation, reg)) {
 		for (const c of ESPC_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
@@ -898,7 +1060,7 @@ export function buildSelectivePlan(
 						executionHold,
 					}),
 				);
-			} else if (!diagnosisUnderstood(observation, reg)) {
+			} else if (!diagnosisUnderstood(observation, reg, options.acceptedIndex)) {
 				reasons.push({ code: "SELECTION_UNKNOWN_BASELINE_NOT_UNDERSTOOD", detail: subjectId });
 			} else if (budget > 0) {
 				action = "RUN_CANDIDATE";
@@ -2481,6 +2643,10 @@ export function runCli(argv: readonly string[], io: CliIo = {}): number {
 		limit: parsed.limit,
 		environment,
 		registrations: io.registrations,
+		// ACT-CLINEMM-CQ-06-C4-C2 — the AUTHORITATIVE evaluated committed index of the
+		// SAME evaluated snapshot, as the only incumbent-identity context the narrow
+		// VTK-04 fresh-supersession admission accepts.
+		acceptedIndex: loadAcceptedReceiptIndex(snapshot),
 	});
 	const planJson = `${JSON.stringify(plan, null, 2)}\n`;
 	if (parsed.out !== null) writeFileSync(parsed.out, planJson, "utf8");
