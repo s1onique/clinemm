@@ -1,0 +1,55 @@
+{
+  "act": "ACT-CLINEMM-CQ-06-C3-C1-C1-SDT05-SOURCE-CLOSURE-AND-EXECUTABLE-QUALIFICATION-01",
+  "adapter": ".factory/evidence/ACT-CLINEMM-CQ-06-C3-C1-C1-SDT05-SOURCE-CLOSURE-AND-EXECUTABLE-QUALIFICATION-01/validation/validate-receipt.ts",
+  "receiptPath": ".factory/evidence/ACT-CLINEMM-CQ-06-C3-C1-C1-SDT05-SOURCE-CLOSURE-AND-EXECUTABLE-QUALIFICATION-01/campaign/campaign-receipt.json",
+  "receiptSha256": "afcd05932c05e75016d0a7ef85f9c5cf5c500649c2a68c9605f9e4b0cad828c0",
+  "qualifyingSubject": {
+    "commit": "c29bf29d3e94b2d1d7d72642f9a5399449e84950",
+    "tree": "3b0cad76149e2512be458cda4569eceaabe1dacf"
+  },
+  "validator": {
+    "parseError": null,
+    "acceptanceValid": true,
+    "acceptanceReasons": [],
+    "executionCommit": "c29bf29d3e94b2d1d7d72642f9a5399449e84950",
+    "executionTree": "3b0cad76149e2512be458cda4569eceaabe1dacf",
+    "invocationRoot": ".factory/evidence/ACT-CLINEMM-CQ-06-C3-C1-C1-SDT05-SOURCE-CLOSURE-AND-EXECUTABLE-QUALIFICATION-01/campaign",
+    "artifactCount": 31,
+    "executionOwnerAct": "ACT-CLINEMM-CQ-06-C3-C1-C1-SDT05-SOURCE-CLOSURE-AND-EXECUTABLE-QUALIFICATION-01",
+    "recordedTools": {
+      "dafny": "4.11.0",
+      "z3": "Z3 version 4.16.0 - 64 bit",
+      "node": "v22.22.3",
+      "bun": "1.4.4"
+    },
+    "recordedPinnedEnv": {
+      "flake_lock_sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+    },
+    "recordedInputCount": 154,
+    "independentInputFingerprint": "75fb256030d66d8c6ec1429131d6b2c32b8839a1764c2963efd7f0f65f49e279"
+  },
+  "provenanceControls": {
+    "absentCommitResolvesToNull": true,
+    "resolvedQualifyingTree": "3b0cad76149e2512be458cda4569eceaabe1dacf",
+    "blobShaMatchesCommittedFlakeLock": true
+  },
+  "tamperControls": [
+    {
+      "control": "TAMPER_BYTES_STALE_DIGEST",
+      "acceptanceValid": false,
+      "parseError": null,
+      "reasonCodes": [
+        "SDT05_ARTIFACT_DIGEST_MISMATCH",
+        "SDT05_ADVERSE_MISMATCH_MARKER_ABSENT"
+      ]
+    },
+    {
+      "control": "TAMPER_BYTES_SELF_CONSISTENT_DIGEST",
+      "acceptanceValid": false,
+      "parseError": null,
+      "reasonCodes": [
+        "SDT05_ADVERSE_MISMATCH_MARKER_ABSENT"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "phaseId": "MODEL_VERIFY_AUDIT",
+  "models": {
+    "parent": {
+      "model": "tools/formal-verification/verification/sdt05.exact-content-search.dfy",
+      "sha256": "5f1233e1013b7e8d293b11f1b6768ea178be21a780e67517a22655a7cc6aba3a",
+      "verified": 41,
+      "errors": 0,
+      "timeouts": 0,
+      "verifyExit": 0,
+      "auditExit": 0,
+      "auditFindings": 0
+    },
+    "c1": {
+      "model": "tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy",
+      "sha256": "e9acc91562b458639659dc95ba9ce2d3c66b57809f3bd328ae4597b03df8b679",
+      "verified": 51,
+      "errors": 0,
+      "timeouts": 0,
+      "verifyExit": 0,
+      "auditExit": 0,
+      "auditFindings": 0
+    },
+    "c1-harness": {
+      "model": "tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy",
+      "sha256": "3d3ad91d27a69ca296d884e1043c5ce762c281cef3c10224b337108810080e77",
+      "verified": 2,
+      "errors": 0,
+      "timeouts": 0,
+      "verifyExit": 0,
+      "auditExit": 0,
+      "auditFindings": 0
+    },
+    "c2": {
+      "model": "tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy",
+      "sha256": "3f8f837b634e7e15c99afe98fee00c126f1ffeadaa4f3a240095ae1bbaa2b362",
+      "verified": 25,
+      "errors": 0,
+      "timeouts": 0,
+      "verifyExit": 0,
+      "auditExit": 0,
+      "auditFindings": 0
+    },
+    "c2-harness": {
+      "model": "tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy",
+      "sha256": "cdea82865410035a4326485e458168c2ca7d5579ecaecb416fa87620e606408d",
+      "verified": 8,
+      "errors": 0,
+      "timeouts": 0,
+      "verifyExit": 0,
+      "auditExit": 0,
+      "auditFindings": 0
+    }
+  },
+  "expected": {
+    "parent": {
+      "model": "tools/formal-verification/verification/sdt05.exact-content-search.dfy",
+      "sha256": "5f1233e1013b7e8d293b11f1b6768ea178be21a780e67517a22655a7cc6aba3a",
+      "verified": 41,
+      "errors": 0
+    },
+    "c1": {
+      "model": "tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy",
+      "sha256": "e9acc91562b458639659dc95ba9ce2d3c66b57809f3bd328ae4597b03df8b679",
+      "verified": 51,
+      "errors": 0
+    },
+    "c1-harness": {
+      "model": "tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy",
+      "sha256": "3d3ad91d27a69ca296d884e1043c5ce762c281cef3c10224b337108810080e77",
+      "verified": 2,
+      "errors": 0
+    },
+    "c2": {
+      "model": "tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy",
+      "sha256": "3f8f837b634e7e15c99afe98fee00c126f1ffeadaa4f3a240095ae1bbaa2b362",
+      "verified": 25,
+      "errors": 0
+    },
+    "c2-harness": {
+      "model": "tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy",
+      "sha256": "cdea82865410035a4326485e458168c2ca7d5579ecaecb416fa87620e606408d",
+      "verified": 8,
+      "errors": 0
+    }
+  },
+  "failures": [],
+  "status": "PASS"
+}

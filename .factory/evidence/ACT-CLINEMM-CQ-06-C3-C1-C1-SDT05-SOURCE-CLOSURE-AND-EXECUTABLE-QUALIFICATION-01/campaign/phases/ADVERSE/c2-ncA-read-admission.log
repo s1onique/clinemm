@@ -1,0 +1,5 @@
+STDOUT:
+
+STDERR:
+CORRESPONDENCE_MISMATCH_DETECTED NC-A oracle=SDT05C2_FA|fa-a4-short-chunk-then-loss|stop=authority|opens=1|reads=1|returned=3|charged=3|closed=1 mutant=SDT05C2_FA|fa-a4-short-chunk-then-loss|stop=authority|opens=1|reads=2|returned=7|charged=7|closed=1
+

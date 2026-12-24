@@ -1,0 +1,60 @@
+{
+  "phaseId": "CORRESPONDENCE_WITNESS",
+  "files": [
+    {
+      "file": "src/sdk/sdt05.exact-content-search.correspondence.test.ts",
+      "status": "passed",
+      "assertions": 29,
+      "passed": 29,
+      "missingTitles": [],
+      "unexpectedTitles": []
+    },
+    {
+      "file": "src/sdk/sdt05.exact-content-search.witness.test.ts",
+      "status": "passed",
+      "assertions": 27,
+      "passed": 27,
+      "missingTitles": [],
+      "unexpectedTitles": []
+    },
+    {
+      "file": "src/sdk/sdt05c1.authority-read-budget-exact-content.correspondence.test.ts",
+      "status": "passed",
+      "assertions": 23,
+      "passed": 23,
+      "missingTitles": [],
+      "unexpectedTitles": []
+    },
+    {
+      "file": "src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts",
+      "status": "passed",
+      "assertions": 20,
+      "passed": 20,
+      "missingTitles": [],
+      "unexpectedTitles": []
+    },
+    {
+      "file": "src/sdk/sdt05c2.native-read-and-publication-boundary.correspondence.test.ts",
+      "status": "passed",
+      "assertions": 17,
+      "passed": 17,
+      "missingTitles": [],
+      "unexpectedTitles": []
+    },
+    {
+      "file": "src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts",
+      "status": "passed",
+      "assertions": 7,
+      "passed": 7,
+      "missingTitles": [],
+      "unexpectedTitles": []
+    }
+  ],
+  "totalTests": 123,
+  "passedTests": 123,
+  "failedTests": 0,
+  "pendingTests": 0,
+  "startTime": 1798113946060,
+  "failures": [],
+  "status": "PASS"
+}

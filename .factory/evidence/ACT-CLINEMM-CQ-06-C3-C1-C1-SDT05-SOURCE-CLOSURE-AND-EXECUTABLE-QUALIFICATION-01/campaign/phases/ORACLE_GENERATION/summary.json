@@ -1,0 +1,69 @@
+{
+  "phaseId": "ORACLE_GENERATION",
+  "groups": {
+    "parent": {
+      "rowPrefix": "SDT05_ROW|",
+      "rows": 22,
+      "rowsSha256": "e504d246cd7230ffda62e43b2b5fd5e9b15b55b4f009177dff6ab53b1dad8e7d",
+      "fixture": "apps/vscode/src/sdk/__tests__/fixtures/sdt05.oracle-rows.txt",
+      "fixtureSha256": "2f89b94cd0c47cae9b14d297ba8bf97a3fa13f507b546034d43ef983d268e17c",
+      "fixtureRows": 22,
+      "missing": 0,
+      "mismatches": 0,
+      "extra": 0,
+      "exit": 0
+    },
+    "c1": {
+      "rowPrefix": "SDT05C1_ROW|",
+      "rows": 16,
+      "rowsSha256": "f761bc0d18c9318a2fe0f04e33431af41f7955469e5261f31f88097d2dcec560",
+      "fixture": "apps/vscode/src/sdk/__tests__/fixtures/sdt05c1.oracle-rows.txt",
+      "fixtureSha256": "31f5d567587c10ca8a22306d8474b75b1b5a8778de2ebe311b581637ddeff393",
+      "fixtureRows": 16,
+      "missing": 0,
+      "mismatches": 0,
+      "extra": 0,
+      "exit": 0
+    },
+    "c2": {
+      "rowPrefix": "SDT05C2_",
+      "rows": 10,
+      "rowsSha256": "1d967a908cc58694d31701daf9ace200ff090842a60941f56ef4a02c749b5225",
+      "fixture": "apps/vscode/src/sdk/__tests__/fixtures/sdt05c2.oracle-rows.txt",
+      "fixtureSha256": "b61770fc563282c8182a5c2b1687dffffc33bda1f8cc8a4aa87676ec4d147f6e",
+      "fixtureRows": 10,
+      "missing": 0,
+      "mismatches": 0,
+      "extra": 0,
+      "exit": 0
+    }
+  },
+  "expected": {
+    "parent": {
+      "main": "tools/formal-verification/verification/sdt05.exact-content-search.dfy",
+      "rowPrefix": "SDT05_ROW|",
+      "rowCount": 22,
+      "fixture": "apps/vscode/src/sdk/__tests__/fixtures/sdt05.oracle-rows.txt",
+      "fixtureSha256": "2f89b94cd0c47cae9b14d297ba8bf97a3fa13f507b546034d43ef983d268e17c",
+      "fixtureRows": 22
+    },
+    "c1": {
+      "main": "tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy",
+      "rowPrefix": "SDT05C1_ROW|",
+      "rowCount": 16,
+      "fixture": "apps/vscode/src/sdk/__tests__/fixtures/sdt05c1.oracle-rows.txt",
+      "fixtureSha256": "31f5d567587c10ca8a22306d8474b75b1b5a8778de2ebe311b581637ddeff393",
+      "fixtureRows": 16
+    },
+    "c2": {
+      "main": "tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy",
+      "rowPrefix": "SDT05C2_",
+      "rowCount": 10,
+      "fixture": "apps/vscode/src/sdk/__tests__/fixtures/sdt05c2.oracle-rows.txt",
+      "fixtureSha256": "b61770fc563282c8182a5c2b1687dffffc33bda1f8cc8a4aa87676ec4d147f6e",
+      "fixtureRows": 10
+    }
+  },
+  "failures": [],
+  "status": "PASS"
+}
