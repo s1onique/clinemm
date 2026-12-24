@@ -16,6 +16,7 @@ import {
 	composedEvidenceView,
 	composedProvenance,
 	evaluateStatus,
+	type StatusReport,
 } from "./freshness-status.ts";
 import {
 	ACCEPTED_RECEIPT_INDEX_PATH,
@@ -33,7 +34,14 @@ import {
 	buildRegistrations,
 	type Registration,
 } from "./registrations.ts";
-import { CI_MANDATORY_COHORT_POLICY, CI_MANDATORY_SUBJECT_ID } from "./ci-qualification.ts";
+import {
+	CI_CONSERVATION_CONTROL_SUBJECT_ID,
+	CI_MANDATORY_COHORT_POLICY,
+	CI_MANDATORY_COHORT_POLICY_VERSION,
+	CI_MANDATORY_QUALIFICATION_SCOPE,
+	CI_MANDATORY_SUBJECT_ID,
+	resolveMandatoryCohortPolicy,
+} from "./ci-qualification.ts";
 import {
 	COMPOSED_PROOF_FAMILY_ADAPTERS,
 	composedProofClosureMatches,
@@ -70,6 +78,36 @@ const REPO_ROOT = resolve(import.meta.dir, "../../..");
 const base = new GitSnapshot(REPO_ROOT, "HEAD");
 /** The single evaluated status report over the REAL committed snapshot. */
 const report = evaluateStatus(base, { observer: SUPPRESSED_OBSERVER });
+
+const acceptedIndexText = base.readText(ACCEPTED_RECEIPT_INDEX_PATH) as string;
+const acceptedIndexParsed = JSON.parse(acceptedIndexText) as {
+	schema: string;
+	entries: Array<Record<string, unknown>>;
+};
+
+/** The real index with ONLY the named subject rows removed (all others kept). */
+function indexTextWithout(remove: readonly string[]): string {
+	const kept = acceptedIndexParsed.entries.filter((e) => !remove.includes(String(e.subjectId)));
+	return `${JSON.stringify({ schema: acceptedIndexParsed.schema, entries: kept }, null, 2)}\n`;
+}
+
+let _unindexedSdt02: StatusReport | null = null;
+/**
+ * The real committed snapshot with ONLY the SDT-02 acceptance row removed from
+ * the test-local index (every other row preserved). This restores the genuine
+ * first-candidate / diagnostic-only condition WITHOUT mutating the real index.
+ */
+function unindexedSdt02Report(): StatusReport {
+	if (_unindexedSdt02 === null) {
+		_unindexedSdt02 = evaluateStatus(
+			new FixtureSnapshot(base, {
+				[ACCEPTED_RECEIPT_INDEX_PATH]: { replaceText: indexTextWithout([SDT02_SUBJECT_ID]) },
+			}),
+			{ observer: SUPPRESSED_OBSERVER },
+		);
+	}
+	return _unindexedSdt02;
+}
 
 const ENV_OK: EnvironmentPreflight = {
 	ok: true,
@@ -151,8 +189,12 @@ test("SDT02-W1-03 the derived route authority projects the SDT-02 family from it
 	}
 });
 
-test("SDT02-W1-04 the sealed standalone receipt is diagnostic-only: it never validates as fresh and never awards CURRENT", () => {
-	const sdt02 = report.subjects.find((s) => s.subjectId === SDT02_SUBJECT_ID);
+test("SDT02-W1-04 the historical standalone receipt is diagnostic-only while unindexed; the accepted CURRENT is explicitly indexed", () => {
+	// Fixture: the real committed snapshot with ONLY the SDT-02 acceptance row
+	// removed (every other row preserved). While unindexed, the historical
+	// standalone receipt never validates as fresh and never awards CURRENT.
+	const unindexed = unindexedSdt02Report();
+	const sdt02 = unindexed.subjects.find((s) => s.subjectId === SDT02_SUBJECT_ID);
 	expect(sdt02?.applicability.status).not.toBe("CURRENT");
 	expect(sdt02?.baseline.selection.source).toBe("REFUSED");
 	expect(sdt02?.baseline.selection.reasons.map((r) => r.code)).toEqual([
@@ -164,11 +206,31 @@ test("SDT02-W1-04 the sealed standalone receipt is diagnostic-only: it never val
 	expect(codes).toContain("RECEIPT_EXECUTION_OWNER_ACT_MISMATCH");
 	expect(codes).toContain("RECEIPT_INVOCATION_ROOT_NOT_CONFINED");
 	expect(codes).toContain("RECEIPT_ROSTER_MISMATCH");
-	// The accepted index carries NO SDT-02 row.
-	const text = base.readText(ACCEPTED_RECEIPT_INDEX_PATH);
-	const parsed = JSON.parse(text as string) as { entries: Array<{ subjectId?: unknown }> };
-	expect(parsed.entries.some((e) => String(e.subjectId) === SDT02_SUBJECT_ID)).toBe(false);
-});
+
+	// Separately: against the ACTUAL committed index the SDT-02 row IS present,
+	// so the real observation is accepted-index CURRENT and a read-only plan
+	// REUSE with zero invocation.
+	const accepted = report.subjects.find((s) => s.subjectId === SDT02_SUBJECT_ID);
+	expect(accepted?.applicability.status).toBe("CURRENT");
+	expect(accepted?.baseline.selection.source).toBe("ACCEPTED_INDEX_ENTRY");
+	const sdt02Rows = acceptedIndexParsed.entries.filter(
+		(e) => String(e.subjectId) === SDT02_SUBJECT_ID,
+	);
+	// Exactly ONE accepted row for the SDT-02 subject (no duplicate enrollment).
+	expect(sdt02Rows.length).toBe(1);
+	expect(accepted?.baseline.selection.acceptanceId).toBe(String(sdt02Rows[0]?.acceptanceId));
+	expect(accepted?.baseline.selection.receiptPath).toBe(String(sdt02Rows[0]?.receiptPath));
+	const reusePlan = buildSelectivePlan(report, {
+		selected: [SDT02_SUBJECT_ID],
+		execute: true,
+		limit: 1,
+		environment: ENV_OK,
+		registrations: buildRegistrations(),
+	});
+	const reuseEntry = reusePlan.entries.find((e) => e.subjectId === SDT02_SUBJECT_ID);
+	expect(reuseEntry?.selectionAction).toBe("REUSE");
+	expect(reuseEntry?.willExecute).toBe(false);
+}, 120_000);
 
 
 test("SDT02-W1-05 the receipt tool mapping exposes the solver/lock identity in the incumbent shape from real validated bytes", () => {
@@ -202,19 +264,21 @@ test("SDT02-W1-05 the receipt tool mapping exposes the solver/lock identity in t
 	// canonical roster (fresh candidate must use the full closure).
 	expect(r.acceptanceValid).toBe(false);
 	expect(r.acceptanceReasons.map((x) => x.code)).toContain("RECEIPT_ROSTER_MISMATCH");
-});
+}, 120_000); // measured real-Git provenance parse ~12s; bounded, not a semantic retry
 
 test("SDT02-W1-06 first-candidate admission is explicit and scope-local; a rejected index entry cannot bootstrap", () => {
-	// Dry run never executes; the first unindexed subject is RUN_CANDIDATE when
-	// explicitly selected (supported route REGISTERED, not already CURRENT).
-	const dry = buildSelectivePlan(report, { registrations: buildRegistrations() });
+	// Fixture: the real snapshot with ONLY the SDT-02 row removed — the genuine
+	// understood-absence condition. The registration stays supported and an
+	// explicit selection is admitted as RUN_CANDIDATE; a dry run never executes.
+	const unindexed = unindexedSdt02Report();
+	const dry = buildSelectivePlan(unindexed, { registrations: buildRegistrations() });
 	const dryEntry = dry.entries.find((e) => e.subjectId === SDT02_SUBJECT_ID);
 	expect(dryEntry?.supported).toBe(true);
 	expect(dryEntry?.readiness).toBe("REGISTERED");
 	expect(dryEntry?.willExecute).toBe(false);
 	expect(dryEntry?.reasons.map((r) => r.code)).toContain("BLOCKED_DRY_RUN_ONLY");
 
-	const plan = buildSelectivePlan(report, {
+	const plan = buildSelectivePlan(unindexed, {
 		selected: [SDT02_SUBJECT_ID],
 		execute: true,
 		limit: 1,
@@ -225,16 +289,18 @@ test("SDT02-W1-06 first-candidate admission is explicit and scope-local; a rejec
 	expect(executable.map((e) => e.subjectId)).toEqual([SDT02_SUBJECT_ID]);
 	expect(executable[0]?.selectionAction).toBe("RUN_CANDIDATE");
 
-	// A present (conflicting/rejected) index entry removes the admission.
-	const indexText = base.readText(ACCEPTED_RECEIPT_INDEX_PATH) as string;
-	const parsed = JSON.parse(indexText) as { schema: string; entries: Array<Record<string, unknown>> };
+	// A present (conflicting/rejected) index entry removes the admission. The
+	// conflicting row is inserted against the unindexed fixture (SDT-02 row
+	// removed) so exactly one bogus SDT-02 row exists and no valid acceptance
+	// can bootstrap the admission.
+	const kept = acceptedIndexParsed.entries.filter((e) => String(e.subjectId) !== SDT02_SUBJECT_ID);
 	const conflicting = new FixtureSnapshot(base, {
 		[ACCEPTED_RECEIPT_INDEX_PATH]: {
 			replaceText: `${JSON.stringify(
 				{
-					schema: parsed.schema,
+					schema: acceptedIndexParsed.schema,
 					entries: [
-						...parsed.entries,
+						...kept,
 						{
 							acceptanceId: "ACC-CQ03-SDT02-CONFLICT",
 							subjectId: SDT02_SUBJECT_ID,
@@ -267,24 +333,80 @@ test("SDT02-W1-06 first-candidate admission is explicit and scope-local; a rejec
 	});
 	const rejectedEntry = rejectedPlan.entries.find((e) => e.subjectId === SDT02_SUBJECT_ID);
 	expect(rejectedEntry?.willExecute).toBe(false);
-});
+}, 120_000);
 
 
-test("SDT02-W1-07 mandatory membership stays the original three before acceptance; no auto-enrollment", () => {
-	expect(CI_MANDATORY_COHORT_POLICY.length).toBe(3);
+test("SDT02-W1-07 mandatory membership is the explicit frozen policy (four members); no auto-enrollment; duplicate/unknown/unaccepted members fail", () => {
+	// 1. The explicit, frozen authorized member set (an independent membership
+	// contract, never a list compared only with itself).
+	expect(CI_MANDATORY_COHORT_POLICY.length).toBe(4);
 	expect(CI_MANDATORY_COHORT_POLICY.map((m) => m.subjectId)).toEqual([
 		CI_MANDATORY_SUBJECT_ID,
 		ESPC02_SUBJECT_ID,
 		SDT05_SUBJECT_ID,
+		SDT02_SUBJECT_ID,
 	]);
-	expect(CI_MANDATORY_COHORT_POLICY.some((m) => m.subjectId === SDT02_SUBJECT_ID)).toBe(false);
-	// ESPC/SDT-05 scopes are conserved unchanged.
+	// Exact prior scopes retained; SDT-02 uses the imported registry identity.
+	expect(
+		CI_MANDATORY_COHORT_POLICY.find((m) => m.subjectId === CI_MANDATORY_SUBJECT_ID)?.scope,
+	).toBe(CI_MANDATORY_QUALIFICATION_SCOPE);
 	expect(CI_MANDATORY_COHORT_POLICY.find((m) => m.subjectId === ESPC02_SUBJECT_ID)?.scope).toBe(
 		ESPC02_CANONICAL_SCOPE,
 	);
 	expect(CI_MANDATORY_COHORT_POLICY.find((m) => m.subjectId === SDT05_SUBJECT_ID)?.scope).toBe(
 		SDT05_CANONICAL_SCOPE,
 	);
+	expect(CI_MANDATORY_COHORT_POLICY.find((m) => m.subjectId === SDT02_SUBJECT_ID)?.scope).toBe(
+		SDT02_CANONICAL_SCOPE,
+	);
+	// No duplicate member identity.
+	const ids = CI_MANDATORY_COHORT_POLICY.map((m) => m.subjectId);
+	expect(new Set(ids).size).toBe(ids.length);
+
+	// 2. No auto-enrollment: resolving the policy against the FULL incumbent
+	// roster (which contains other supported, accepted CURRENT subjects such as
+	// the conservation control) yields EXACTLY the frozen members — a discovered
+	// or CURRENT subject is never auto-enrolled into the mandatory cohort.
+	const regs = buildRegistrations();
+	const resolution = resolveMandatoryCohortPolicy(regs);
+	expect(resolution.ok).toBe(true);
+	expect(resolution.version).toBe(CI_MANDATORY_COHORT_POLICY_VERSION);
+	expect(resolution.members.map((m) => m.subjectId)).toEqual(
+		CI_MANDATORY_COHORT_POLICY.map((m) => m.subjectId),
+	);
+	expect(resolution.members.length).toBe(CI_MANDATORY_COHORT_POLICY.length);
+	// The conservation control is a supported subject in the roster yet is NOT a
+	// mandatory member — proof that resolution does not enroll discovered subjects.
+	expect(regs.some((r) => r.subjectId === CI_CONSERVATION_CONTROL_SUBJECT_ID)).toBe(true);
+	expect(resolution.members.some((m) => m.subjectId === CI_CONSERVATION_CONTROL_SUBJECT_ID)).toBe(
+		false,
+	);
+
+	// 3. Duplicate / unknown / unaccepted members fail closed.
+	const sdt02Reg = regs.find((r) => r.subjectId === SDT02_SUBJECT_ID) as Registration;
+	expect(sdt02Reg).toBeDefined();
+	// Unknown (missing) member registration.
+	expect(
+		resolveMandatoryCohortPolicy(regs.filter((r) => r.subjectId !== SDT02_SUBJECT_ID)).reasons.map(
+			(r) => r.code,
+		),
+	).toContain("CI_COHORT_REGISTRATION_MISSING");
+	// Duplicate (ambiguous) member registration.
+	expect(resolveMandatoryCohortPolicy([...regs, sdt02Reg]).reasons.map((r) => r.code)).toContain(
+		"CI_COHORT_REGISTRATION_AMBIGUOUS",
+	);
+	// Unaccepted scope (registration declares a wrong scope).
+	expect(
+		resolveMandatoryCohortPolicy(
+			regs.map((r) => (r.subjectId === SDT02_SUBJECT_ID ? { ...r, declaredScope: "WRONG_SCOPE" } : r)),
+		).reasons.map((r) => r.code),
+	).toContain("CI_COHORT_SCOPE_CHANGED");
+	// Unaccepted route (supported route unavailable).
+	expect(
+		resolveMandatoryCohortPolicy(
+			regs.map((r) => (r.subjectId === SDT02_SUBJECT_ID ? { ...r, binding: null } : r)),
+		).reasons.map((r) => r.code),
+	).toContain("CI_COHORT_ROUTE_UNSUPPORTED");
 });
 
 test("SDT02-W1-08 the fresh transport identity refuses missing/foreign/mixed/sealed/historical pairs", () => {
