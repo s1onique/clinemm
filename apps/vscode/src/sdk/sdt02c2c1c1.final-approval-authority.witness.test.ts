@@ -14,6 +14,7 @@
  * The grant is NEVER minted below the wrapper. Evidence class: SYNTHETIC_REAL.
  */
 import * as path from "node:path"
+import type { ToolApprovalRequest, ToolApprovalResult } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { applyDogfoodFeatureActivationProfile, resetDogfoodFeatureActivationProfile } from "./dogfood-feature-activation"
 import { FORMAT_DOCUMENT_TOOL_NAME } from "./native-document-formatter"
@@ -137,12 +138,9 @@ async function dispatch(tool: Awaited<ReturnType<typeof registerTool>>, relPath:
 }
 
 /** The REAL incumbent approval PRODUCER wrapper + a controlled decision fixture. */
-function producerFor(
-	grants: NativeFormatterApprovalGrantStore,
-	approve: (req: { toolCallId?: string; input?: { path?: unknown } }) => boolean,
-) {
+function producerFor(grants: NativeFormatterApprovalGrantStore, approve: (req: ToolApprovalRequest) => boolean) {
 	return createNativeFormatterApprovalProducer(
-		async (request: never) => ({ approved: approve(request as never) }) as never,
+		async (request: ToolApprovalRequest): Promise<ToolApprovalResult> => ({ approved: approve(request) }),
 		grants,
 	)
 }
