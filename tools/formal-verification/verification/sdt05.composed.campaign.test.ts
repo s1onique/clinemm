@@ -45,11 +45,17 @@ describe("SDT-05 composed family descriptor — identity is distinct from ESPC",
 		expect(SDT05_COMPOSED_RECEIPT_SCHEMA_VERSION).toBe("1.0.0");
 		// The schema is a SCHEMA name, never the declared qualification scope.
 		expect(SDT05_COMPOSED_RECEIPT_SCHEMA).not.toBe(SDT05_COMPOSED_SCOPE);
+		// The DEFINITION act is conserved verbatim; the EXECUTION owner is the
+		// fresh C3-C1 act that runs the campaign and owns its confined root.
 		expect(SDT05_COMPOSED_EVIDENCE_ROOT).toBe(
-			".factory/evidence/ACT-CLINEMM-CQ-06-C3-BOUNDED-FORMAL-PROOF-FAMILY-ENROLLMENT-01",
+			".factory/evidence/ACT-CLINEMM-CQ-06-C3-C1-SDT05-EXECUTABLE-COMPOSED-CAMPAIGN-01",
 		);
 		expect(SDT05_COMPOSED_RECEIPT_FILENAME).toBe("campaign-receipt.json");
-		expect(SDT05_COMPOSED_ACT_ID).toBe(SDT05_EXECUTION_OWNER_ACT_ID);
+		expect(SDT05_COMPOSED_ACT_ID).toBe("ACT-CLINEMM-CQ-06-C3-BOUNDED-FORMAL-PROOF-FAMILY-ENROLLMENT-01");
+		expect(SDT05_EXECUTION_OWNER_ACT_ID).toBe(
+			"ACT-CLINEMM-CQ-06-C3-C1-SDT05-EXECUTABLE-COMPOSED-CAMPAIGN-01",
+		);
+		expect(SDT05_COMPOSED_ACT_ID).not.toBe(SDT05_EXECUTION_OWNER_ACT_ID);
 	});
 
 	it("has its own fixed four-phase roster with a content-free derived final", () => {
