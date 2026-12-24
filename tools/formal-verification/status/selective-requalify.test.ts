@@ -23,11 +23,14 @@ import {
 import {
 	SELECTIVE_ACCEPTED_BY_ACT,
 	SELECTIVE_ACT_EVIDENCE_ROOT,
+	SELECTIVE_CQ06_C2_C1_EVIDENCE_ROOT,
 	SELECTIVE_EXIT_BLOCKED,
 	SELECTIVE_EXIT_INVALID_ARGUMENTS,
 	SELECTIVE_EXIT_OK,
 	SELECTIVE_EXIT_QUALIFICATION_FAILURE,
 	buildSelectivePlan,
+	evidenceDirectoryReason,
+	evidenceRootForDirectory,
 	executeSelectivePlan,
 	receiptDestinationReason,
 	runCli,
@@ -1105,6 +1108,204 @@ test("CQ03-C1-Q8 CURRENT selection is REUSE with zero runner calls and no eviden
 	expect(cli.stage()).toBe("REUSE_CURRENT");
 	expect(calls.length).toBe(0);
 	expect(cli.writes.length).toBe(0);
+});
+
+// ------------------------------------------- ACT-CLINEMM-CQ-06-C2-C1 admission
+// Two bounded admissions were required to settle the single mandatory CQ
+// subject. These tests pin the EXACT admitted case and the UNCHANGED refusals.
+
+const RENEWAL_BUDGET_SUBJECT = "vtk-kernel.renewal-budget";
+const RENEWAL_BUDGET_SCOPE = "RENEWAL_BUDGET_PROOF_RECEIPT";
+
+/**
+ * A synthetic fixture whose accepted-index entry for the exact subject points
+ * at a qualified subject commit that is NOT resolvable in the snapshot, so the
+ * status authority genuinely yields ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE.
+ */
+function cq06UnavailableProvenanceFixture(
+	opts: {
+		readonly subjectId?: string;
+		readonly declaredScope?: string;
+		readonly receiptShaOverride?: string;
+	} = {},
+) {
+	const subjectId = opts.subjectId ?? RENEWAL_BUDGET_SUBJECT;
+	const declaredScope = opts.declaredScope ?? RENEWAL_BUDGET_SCOPE;
+	const committed = w3BaseFiles();
+	const receiptPath = "synth/accepted/cq06-historical-receipt.json";
+	const receipt = w3ReceiptJson(committed, subjectId);
+	const files: Record<string, string> = {
+		...committed,
+		[receiptPath]: receipt,
+		// The registration's own baseline receipt is present, so the ONLY
+		// acceptance obstruction is the unresolvable historical subject provenance.
+		[RECEIPT_PATH]: receipt,
+	};
+	const requiredPaths = w3RequiredInputs().map((r) => r.path);
+	const recorded: Record<string, string> = {};
+	for (const p of requiredPaths) recorded[p] = sha256Hex(committed[p] as string);
+	const fingerprint = inputClosureFingerprint(recorded, requiredPaths);
+	const entry = {
+		acceptanceId: "ACC-CQ03-RENEWAL-BUDGET-UNAVAILABLE",
+		subjectId,
+		qualificationScope: declaredScope,
+		requestedScope: declaredScope,
+		receiptPath,
+		receiptSha256: opts.receiptShaOverride ?? sha256Hex(receipt),
+		requiredScopes: ["BASE_PROOF_QUALIFICATION"],
+		inputFingerprint: fingerprint,
+		acceptanceState: "ACCEPTED",
+		acceptedByAct: "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+		qualifiedSubjectCommit: OLD_COMMIT,
+		qualifiedSubjectTree: OLD_TREE,
+	};
+	files[ACCEPTED_RECEIPT_INDEX_PATH] = JSON.stringify({
+		schema: ACCEPTED_RECEIPT_INDEX_SCHEMA,
+		entries: [entry],
+	});
+	const baseReg = w3Registration(subjectId, RECEIPT_PATH);
+	const registration: Registration = {
+		...baseReg,
+		declaredScope,
+		historical: { ...baseReg.historical, scope: declaredScope },
+	};
+	// OLD_COMMIT is deliberately ABSENT: provenance for the historical acceptance
+	// cannot be resolved from this snapshot.
+	const snapshot = new W3Snapshot(files, {
+		subjects: { [COMMIT]: { tree: TREE, files: { ...files } } },
+	});
+	const report = evaluateStatus(snapshot, {
+		observer: SUPPRESSED_OBSERVER,
+		registrations: [registration],
+	});
+	return { registration, snapshot, report };
+}
+
+function cq06Plan(
+	report: ReturnType<typeof evaluateStatus>,
+	registrations: readonly Registration[],
+	selected: string,
+) {
+	return buildSelectivePlan(report, {
+		selected: [selected],
+		execute: true,
+		limit: 1,
+		environment: ENV_OK,
+		registrations,
+	});
+}
+
+test("CQ06-C2-C1-D1 only the exact ACT receipt root is admitted; sibling/outside/traversal stay refused", () => {
+	const root = SYNTH_REPO_ROOT;
+	const permitted = `${root}/${SELECTIVE_CQ06_C2_C1_EVIDENCE_ROOT}/renewal-budget`;
+	expect(evidenceDirectoryReason(root, permitted)).toBeNull();
+	expect(evidenceRootForDirectory(root, permitted)).toBe(SELECTIVE_CQ06_C2_C1_EVIDENCE_ROOT);
+
+	// A sibling ACT root (same prefix, different ACT) is NOT admitted.
+	const sibling = `${root}/.factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-SOME-OTHER-ACT/renewal-budget`;
+	expect(evidenceDirectoryReason(root, sibling)?.code).toBe(
+		"PUBLICATION_DESTINATION_OUTSIDE_EVIDENCE_ROOT",
+	);
+	expect(evidenceRootForDirectory(root, sibling)).toBeNull();
+
+	// The unconfined parent and a fully outside directory are refused.
+	expect(evidenceDirectoryReason(root, `${root}/.factory/evidence`)?.code).toBe(
+		"PUBLICATION_DESTINATION_OUTSIDE_EVIDENCE_ROOT",
+	);
+	expect(evidenceDirectoryReason(root, `${root}/tmp/elsewhere`)?.code).toBe(
+		"PUBLICATION_DESTINATION_OUTSIDE_EVIDENCE_ROOT",
+	);
+
+	// Traversal escaping the admitted root is refused.
+	const escape = `${root}/${SELECTIVE_CQ06_C2_C1_EVIDENCE_ROOT}/../../../tmp/elsewhere`;
+	expect(evidenceDirectoryReason(root, escape)?.code).toBe(
+		"PUBLICATION_DESTINATION_OUTSIDE_EVIDENCE_ROOT",
+	);
+
+	// The repo root itself is not a receipt directory.
+	expect(evidenceDirectoryReason(root, root)?.code).toBe("PUBLICATION_DESTINATION_INVALID");
+});
+
+test("CQ06-C2-C1-D2 the exact renewal-budget unavailable-provenance UNKNOWN admits one fresh candidate", () => {
+	const fx = cq06UnavailableProvenanceFixture();
+	const obs = w3Subject(fx.report, RENEWAL_BUDGET_SUBJECT);
+	// The status authority genuinely refuses the historical acceptance for absent provenance.
+	expect(obs.applicability.status).toBe("UNKNOWN");
+	expect(obs.applicability.reasons.map((r) => r.code)).toContain(
+		"ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE",
+	);
+	const entry = cq06Plan(fx.report, [fx.registration], RENEWAL_BUDGET_SUBJECT).entries.find(
+		(e) => e.subjectId === RENEWAL_BUDGET_SUBJECT,
+	);
+	expect(entry?.selectionAction).toBe("RUN_CANDIDATE");
+	expect(entry?.willExecute).toBe(true);
+	expect(entry?.reasons.map((r) => r.code)).toContain("SELECTION_RUN_SELECTED_UNKNOWN_UNDERSTOOD");
+
+	// NOT an explicit selection -> still blocked, no execution.
+	const unselected = buildSelectivePlan(fx.report, {
+		selected: [],
+		execute: true,
+		limit: 1,
+		environment: ENV_OK,
+		registrations: [fx.registration],
+	});
+	const unselectedEntry = unselected.entries.find((e) => e.subjectId === RENEWAL_BUDGET_SUBJECT);
+	expect(unselectedEntry?.willExecute).toBe(false);
+	expect(unselectedEntry?.reasons.map((r) => r.code)).toContain("BLOCKED_NOT_EXPLICITLY_SELECTED");
+
+	// A dry run is still a plan, never an execution.
+	const dryRun = buildSelectivePlan(fx.report, {
+		selected: [RENEWAL_BUDGET_SUBJECT],
+		execute: false,
+		limit: 1,
+		environment: ENV_OK,
+		registrations: [fx.registration],
+	});
+	const dryEntry = dryRun.entries.find((e) => e.subjectId === RENEWAL_BUDGET_SUBJECT);
+	expect(dryEntry?.willExecute).toBe(false);
+	expect(dryEntry?.reasons.map((r) => r.code)).toContain("BLOCKED_DRY_RUN_ONLY");
+});
+
+test("CQ06-C2-C1-D3 the fresh-candidate admission refuses an unexpected reason, wrong scope or another subject", () => {
+	// (a) an unexpected additional reason (receipt identity mismatch) must refuse.
+	const mismatch = cq06UnavailableProvenanceFixture({ receiptShaOverride: "0".repeat(64) });
+	const mismatchEntry = cq06Plan(
+		mismatch.report,
+		[mismatch.registration],
+		RENEWAL_BUDGET_SUBJECT,
+	).entries.find((e) => e.subjectId === RENEWAL_BUDGET_SUBJECT);
+	expect(mismatchEntry?.willExecute).toBe(false);
+	expect(mismatchEntry?.reasons.map((r) => r.code)).toContain(
+		"SELECTION_UNKNOWN_BASELINE_NOT_UNDERSTOOD",
+	);
+
+	// (b) a wrong declared scope for the same subject must refuse.
+	const wrongScope = cq06UnavailableProvenanceFixture({
+		declaredScope: "RENEWAL_CLASSIFICATION_PROOF_RECEIPT",
+	});
+	const wrongScopeEntry = cq06Plan(
+		wrongScope.report,
+		[wrongScope.registration],
+		RENEWAL_BUDGET_SUBJECT,
+	).entries.find((e) => e.subjectId === RENEWAL_BUDGET_SUBJECT);
+	expect(wrongScopeEntry?.willExecute).toBe(false);
+	expect(wrongScopeEntry?.reasons.map((r) => r.code)).toContain(
+		"SELECTION_UNKNOWN_BASELINE_NOT_UNDERSTOOD",
+	);
+
+	// (c) another subject with the same scope and reason must NOT receive the admission.
+	const otherSubject = cq06UnavailableProvenanceFixture({
+		subjectId: "vtk-kernel.renewal-classification",
+	});
+	const otherEntry = cq06Plan(
+		otherSubject.report,
+		[otherSubject.registration],
+		"vtk-kernel.renewal-classification",
+	).entries.find((e) => e.subjectId === "vtk-kernel.renewal-classification");
+	expect(otherEntry?.willExecute).toBe(false);
+	expect(otherEntry?.reasons.map((r) => r.code)).toContain(
+		"SELECTION_UNKNOWN_BASELINE_NOT_UNDERSTOOD",
+	);
 });
 
 

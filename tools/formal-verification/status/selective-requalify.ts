@@ -82,6 +82,16 @@ export const SELECTIVE_CQ05_C6_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-VTK-CQ-05-C6-SOURCE-DRIFT-REBINDING-AND-GENUINE-REQUALIFICATION";
 
 /**
+ * ACT-CLINEMM-CQ-06-C2-C1 — the CQ-06-C2-C1 ACT-owned evidence root, admitted as
+ * a fourth exact confined destination so the genuine renewal-budget candidate
+ * qualification writes its receipt into its OWN newly created ACT root. Sealed
+ * historical roots are never written: admitting this path authorizes writing
+ * ONLY inside this root and never inside an older one.
+ */
+export const SELECTIVE_CQ06_C2_C1_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-CQ-06-C2-C1-RENEWAL-BUDGET-ACCEPTED-CURRENT-CLOSURE-01";
+
+/**
  * ACT-CLINEMM-VTK-CQ-05-C1 — successor receipts may also be confined to the
  * canonical-artifact ACT evidence root. All roots are ACT-owned and sealed
  * historical roots are never written; the canonical route writes only under the
@@ -91,6 +101,7 @@ export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_ACT_EVIDENCE_ROOT,
 	VTK10_CANONICAL_EVIDENCE_ROOT,
 	SELECTIVE_CQ05_C6_EVIDENCE_ROOT,
+	SELECTIVE_CQ06_C2_C1_EVIDENCE_ROOT,
 ] as const;
 
 /**
@@ -313,12 +324,56 @@ const CANONICAL_UNDERSTOOD_UNKNOWN_CODES = new Set([
 	"INPUT_CHANGED",
 ]);
 
+/**
+ * ACT-CLINEMM-CQ-06-C2-C1 — SCOPE-LOCAL fresh-candidate admission.
+ *
+ * The single mandatory CQ subject `vtk-kernel.renewal-budget` has a genuinely
+ * accepted historical receipt whose qualified subject commit is no longer
+ * resolvable in the local Git object store, so the status authority cannot
+ * establish CURRENT from it. For THIS EXACT subject AND declared scope ONLY,
+ * that missing baseline is understood: the registered gate-kernel route is
+ * about to acquire a FRESH accepted receipt for the ACTUAL committed subject,
+ * and the unprovable predecessor is never reused or promoted.
+ *
+ * This is deliberately narrow. Everything else stays a refusal: any OTHER
+ * reason code (identity mismatch, conflicting/malformed index, missing receipt,
+ * input-not-bound, arbitrary unknown) is not added here and still refuses, and
+ * any other subject, scope, registration class or binding kind never receives
+ * this admission. The remaining admission gates are unchanged — the subject
+ * must be the exact registered supported selector, explicitly selected,
+ * REGISTERED-ready, environment-preflighted and explicitly executing.
+ */
+const RENEWAL_BUDGET_FRESH_CANDIDATE_ADMISSION = {
+	subjectId: "vtk-kernel.renewal-budget",
+	scope: "RENEWAL_BUDGET_PROOF_RECEIPT",
+} as const;
+
+const RENEWAL_BUDGET_FRESH_CANDIDATE_CODES = new Set([
+	"ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE",
+]);
+
+function admitsUnavailableHistoricalSubject(
+	observation: SubjectObservation,
+	reg: Registration | null,
+): boolean {
+	if (observation.subjectId !== RENEWAL_BUDGET_FRESH_CANDIDATE_ADMISSION.subjectId) return false;
+	if (observation.applicability.scope !== RENEWAL_BUDGET_FRESH_CANDIDATE_ADMISSION.scope) return false;
+	if (reg === null) return false;
+	if (reg.subjectId !== RENEWAL_BUDGET_FRESH_CANDIDATE_ADMISSION.subjectId) return false;
+	if (reg.declaredScope !== RENEWAL_BUDGET_FRESH_CANDIDATE_ADMISSION.scope) return false;
+	if (reg.binding === null || reg.binding.kind !== "gate-canonical-receipt-json") return false;
+	return true;
+}
+
 function diagnosisUnderstood(observation: SubjectObservation, reg: Registration | null): boolean {
 	const reasons = observation.applicability.reasons;
 	if (reasons.length === 0) return false;
 	const allowed = new Set(UNDERSTOOD_UNKNOWN_CODES);
 	if (reg?.binding?.kind === "canonical-compiled-artifact") {
 		for (const c of CANONICAL_UNDERSTOOD_UNKNOWN_CODES) allowed.add(c);
+	}
+	if (admitsUnavailableHistoricalSubject(observation, reg)) {
+		for (const c of RENEWAL_BUDGET_FRESH_CANDIDATE_CODES) allowed.add(c);
 	}
 	return reasons.every((r) => allowed.has(r.code));
 }
