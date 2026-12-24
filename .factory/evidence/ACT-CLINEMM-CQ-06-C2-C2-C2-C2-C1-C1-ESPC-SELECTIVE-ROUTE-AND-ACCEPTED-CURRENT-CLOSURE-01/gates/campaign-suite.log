@@ -1,0 +1,34 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/verification/espc02.composed.campaign.test.ts:
+[0m[32m✓[0m [0mcomposed verdict aggregation is strict and fail-closed[2m >[0m[1m accepts exactly the nine required stages, all executed and passing (SYNTHETIC fixture)[0m [0m[2m[0.27ms[0m[2m][0m
+[0m[32m✓[0m [0mcomposed verdict aggregation is strict and fail-closed[2m >[0m[1m refuses a missing required stage[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[32m✓[0m [0mcomposed verdict aggregation is strict and fail-closed[2m >[0m[1m refuses a duplicated stage[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mcomposed verdict aggregation is strict and fail-closed[2m >[0m[1m refuses a NOT_EXECUTED / skipped stage[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mcomposed verdict aggregation is strict and fail-closed[2m >[0m[1m refuses a stage that passed its own status but reported a failure reason or nonzero exit[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mcomposed verdict aggregation is strict and fail-closed[2m >[0m[1m refuses a caller-supplied FINAL_COMPOSED_QUALIFICATION[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[32m✓[0m [0mcomposed verdict aggregation is strict and fail-closed[2m >[0m[1m refuses an unknown stage and a malformed result[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mcomposed verdict aggregation is strict and fail-closed[2m >[0m[1m refuses a multi-command stage when any child command exited nonzero[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mnamed witness report validation refuses stale, foreign, missing and not-passed tests (SYNTHETIC fixtures)[2m >[0m[1m accepts a fresh, complete, all-passed report[0m [0m[2m[0.28ms[0m[2m][0m
+[0m[32m✓[0m [0mnamed witness report validation refuses stale, foreign, missing and not-passed tests (SYNTHETIC fixtures)[2m >[0m[1m refuses a stale report that predates the invocation[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mnamed witness report validation refuses stale, foreign, missing and not-passed tests (SYNTHETIC fixtures)[2m >[0m[1m refuses a foreign report file[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mnamed witness report validation refuses stale, foreign, missing and not-passed tests (SYNTHETIC fixtures)[2m >[0m[1m refuses a missing or renamed named test and an unexpected replacement[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mnamed witness report validation refuses stale, foreign, missing and not-passed tests (SYNTHETIC fixtures)[2m >[0m[1m refuses a skipped or failed named test[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mmodel result and source-drift seams (SYNTHETIC inputs)[2m >[0m[1m parses the pinned Dafny summary and refuses an absent one[0m [0m[2m[0.14ms[0m[2m][0m
+[0m[32m✓[0m [0mmodel result and source-drift seams (SYNTHETIC inputs)[2m >[0m[1m reports source drift when a required input digest changes between before and after[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mmodel result and source-drift seams (SYNTHETIC inputs)[2m >[0m[1m distinguishes a genuine semantic verification failure from a nonsemantic tool failure[0m [0m[2m[0.69ms[0m[2m][0m
+[0m[32m✓[0m [0moutput confinement refuses cross-root evidence overwrite[2m >[0m[1m accepts an ACT-owned directory inside the repository[0m [0m[2m[0.27ms[0m[2m][0m
+[0m[32m✓[0m [0moutput confinement refuses cross-root evidence overwrite[2m >[0m[1m refuses a path outside the repository[0m [0m[2m[0.71ms[0m[2m][0m
+[0m[32m✓[0m [0moutput confinement refuses cross-root evidence overwrite[2m >[0m[1m refuses every protected frozen evidence root[0m [0m[2m[0.45ms[0m[2m][0m
+[0m[32m✓[0m [0moutput confinement refuses cross-root evidence overwrite[2m >[0m[1m refuses an output directory that already holds a receipt (stale output)[0m [0m[2m[0.93ms[0m[2m][0m
+[0m[32m✓[0m [0moutput confinement refuses cross-root evidence overwrite[2m >[0m[1m refuses traversal, symlink escape, stale phases, non-fresh dirs and the predecessor root[0m [0m[2m[1.19ms[0m[2m][0m
+[0m[32m✓[0m [0minvocation arguments are bounded and explicit[2m >[0m[1m requires --ref (full commit sha) and --out-dir and rejects unknown arguments[0m [0m[2m[0.11ms[0m[2m][0m
+[0m[32m✓[0m [0mexpanded source-input closure (W1)[2m >[0m[1m records the three directly exercised production seams and the four witness tests with roles[0m [0m[2m[0.20ms[0m[2m][0m
+[0m[32m✓[0m [0mexpanded source-input closure (W1)[2m >[0m[1m the witness value-import closure is fully covered by the canonical roster (no silent omission)[0m [0m[2m[[1m91.03ms[0m[2m][0m
+[0m[32m✓[0m [0mexpanded source-input closure (W1)[2m >[0m[1m material drift on EACH directly exercised production seam is reported (old omission would have missed it)[0m [0m[2m[0.56ms[0m[2m][0m
+[0m[32m✓[0m [0mexpanded source-input closure (W1)[2m >[0m[1m distinguishes the campaign definition act from the new execution owner act[0m [0m[2m[0.02ms[0m[2m][0m
+
+[0m[32m 26 pass[0m
+[0m[2m 0 fail[0m
+ 324 expect() calls
+Ran 26 tests across 1 file. [0m[2m[[1m210.00ms[0m[2m][0m

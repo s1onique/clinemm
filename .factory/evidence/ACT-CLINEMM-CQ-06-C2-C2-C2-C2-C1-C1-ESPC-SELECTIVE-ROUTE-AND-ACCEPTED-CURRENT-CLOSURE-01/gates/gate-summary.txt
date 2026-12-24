@@ -1,0 +1,8 @@
+SUBJECT_SOURCE_COMMIT=2b6fce0f581dd437913aa953a01d1c7c972f3cc8
+SUBJECT_SOURCE_TREE=29445c7295603106e92225479f5a9e8b9a0cdcff
+FRESHNESS_STRICT_EXIT=0
+CI_CHECK_EXIT=0
+HYGIENE_EXIT=0
+TYPECHECK_EXIT=0
+FOCUSED_SUITES=121 pass 0 fail (freshness-status, proof-coverage, selective-requalify, selective-requalify.espc, ci-qualification, espc02.composed.receipt)
+CAMPAIGN_SUITE=26 pass 0 fail
