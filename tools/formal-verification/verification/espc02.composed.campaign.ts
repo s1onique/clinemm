@@ -22,7 +22,7 @@
  */
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { accessSync, constants, existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { accessSync, constants, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -40,6 +40,14 @@ export const ESPC02_COMPOSED_SCOPE =
 	"ESPC-02 epistemic progress authority — composed formal-proof qualification campaign" as const;
 export const ESPC02_COMPOSED_ACT_ID =
 	"ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01" as const;
+/**
+ * ACT-CLINEMM-CQ-06-C2-C2-C2-C2 — the campaign DEFINITION act (the historical
+ * receipt-authoring authority) is distinct from the act that EXECUTES a fresh
+ * invocation and publishes/accepts its result. The definition identity is
+ * conserved verbatim; a new execution never forges it.
+ */
+export const ESPC02_EXECUTION_OWNER_ACT_ID =
+	"ACT-CLINEMM-CQ-06-C2-C2-C2-C2-ESPC-CQ-ADAPTER-AND-ACCEPTED-CURRENT-01" as const;
 export const ESPC02_COMPOSED_RECEIPT_FILENAME = "campaign-receipt.json" as const;
 
 /**
@@ -309,10 +317,17 @@ function isInside(parent: string, child: string): boolean {
  * on their recorded path bases: an evidence-root-relative entry resolves under
  * the root, a repository-relative entry resolves against the repository root.
  */
+export const ESPC02_PREDECESSOR_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01" as const;
+
 export const ESPC02_FROZEN_CUSTODY_ROOTS = [
 	".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01",
 	".factory/evidence/ACT-CLINEMM-ESPC-02-C1-F02-F08-FORMAL-CORRESPONDENCE-CLOSURE-01",
 	".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C1-ESPC-ENROLLMENT-AND-GUARD-CLOSURE-01",
+	// ACT-CLINEMM-CQ-06-C2-C2-C2-C2: the predecessor executable-campaign evidence
+	// root is PRESERVED historical execution evidence. Its bytes are conserved and
+	// it is never a publication/overwrite destination.
+	ESPC02_PREDECESSOR_EVIDENCE_ROOT,
 ] as const;
 
 export interface FrozenCustodyReport {
@@ -428,6 +443,252 @@ export const ESPC02_COMPOSED_SOURCE_INPUTS: readonly SourceInputSpec[] = [
 	{ path: "sdk/packages/shared/package.json", role: "package-manifest:shared" },
 	{ path: "sdk/packages/agents/package.json", role: "package-manifest:agents" },
 	{ path: "sdk/packages/core/package.json", role: "package-manifest:core" },
+	// ACT-CLINEMM-CQ-06-C2-C2-C2-C2: load-bearing value-import closure of the four
+	// named runtime witness tests (including the three directly exercised
+	// production seams omitted by the historical 29-file roster). Determined by the
+	// incumbent vitest alias resolution (@cline/shared, @cline/agents, @cline/llms)
+	// and recorded here as the single canonical roster.
+	{ path: "sdk/packages/agents/src/agent-runtime.ts", role: "production-seam:agent-runtime" },
+	{ path: "sdk/packages/agents/src/index.ts", role: "witness-runtime-closure:agents" },
+	{ path: "sdk/packages/agents/src/resource-admission.ts", role: "production-seam:resource-admission" },
+	{ path: "sdk/packages/agents/src/runtime/recovery/failure-classifier.ts", role: "witness-runtime-closure:agents" },
+	{ path: "sdk/packages/agents/src/runtime/recovery/failure-code.ts", role: "witness-runtime-closure:agents" },
+	{ path: "sdk/packages/agents/src/runtime/recovery/fingerprint.ts", role: "witness-runtime-closure:agents" },
+	{ path: "sdk/packages/agents/src/runtime/recovery/index.ts", role: "witness-runtime-closure:agents" },
+	{ path: "sdk/packages/agents/src/runtime/recovery/policy.ts", role: "witness-runtime-closure:agents" },
+	{ path: "sdk/packages/agents/src/runtime/recovery/runtime-outcome-adapter.ts", role: "witness-runtime-closure:agents" },
+	{ path: "sdk/packages/agents/src/runtime/recovery/runtime-recovery-projection.ts", role: "witness-runtime-closure:agents" },
+	{ path: "sdk/packages/agents/src/runtime/recovery/tracker.ts", role: "witness-runtime-closure:agents" },
+	{ path: "sdk/packages/agents/src/runtime/state/execution-state.ts", role: "witness-runtime-closure:agents" },
+	{ path: "sdk/packages/agents/src/runtime/state/index.ts", role: "witness-runtime-closure:agents" },
+	{ path: "sdk/packages/agents/src/runtime/state/task-state/index.ts", role: "witness-runtime-closure:agents" },
+	{ path: "sdk/packages/agents/src/runtime/state/task-state/invariants.ts", role: "witness-runtime-closure:agents" },
+	{ path: "sdk/packages/agents/src/runtime/state/task-state/model.ts", role: "witness-runtime-closure:agents" },
+	{ path: "sdk/packages/agents/src/runtime/state/task-state/msg.ts", role: "witness-runtime-closure:agents" },
+	{ path: "sdk/packages/agents/src/runtime/state/task-state/selectors.ts", role: "witness-runtime-closure:agents" },
+	{ path: "sdk/packages/agents/src/runtime/state/task-state/shadow-adapter.ts", role: "witness-runtime-closure:agents" },
+	{ path: "sdk/packages/agents/src/runtime/state/task-state/update.ts", role: "witness-runtime-closure:agents" },
+	{ path: "sdk/packages/core/src/extensions/context/adjudication-continuity.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/extensions/context/evidence-continuity.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/extensions/context/section-delimiters.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/extensions/context/trusted-tool-labels.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/observability/context-economics-preparation-capture.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/observability/pck-cache-latency/context-economics-attribution.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/observability/pck-cache-latency/context-economics-bridge.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/runtime/config/agent-message-codec.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/runtime/config/agent-runtime-config-builder.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/runtime/config/connection-update.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts", role: "production-seam:session-runtime-orchestrator" },
+	{ path: "sdk/packages/core/src/runtime/orchestration/user-input-builder.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/runtime/safety/loop-detection.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/runtime/safety/mistake-tracker.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/runtime/turn-queue/host-runtime-control-brand.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/services/global-settings.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/services/llms/apihandler-agent-model-adapter.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/services/llms/handler-factory.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/services/telemetry/core-events.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/services/telemetry/run-health.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/services/telemetry/stall-signals.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/session/models/session-compaction.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/session/persisted-tool-result-content.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/session/services/message-builder.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/session/services/tool-result-cache.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/core/src/session/stores/conversation-store.ts", role: "witness-runtime-closure:core" },
+	{ path: "sdk/packages/llms/src/catalog/catalog-cline-recommended.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/catalog/catalog-live.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/catalog/catalog.generated-access.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/catalog/catalog.generated.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/catalog/cline-recommended.generated.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/catalog/model-filters.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/catalog/model-id-aliases.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/catalog/model-operation.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/catalog/vercel-transcription-models.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/index.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/models.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/ai-sdk.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/aimlapi/attribution.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/async.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/billing.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/builtins-runtime.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/builtins.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/cline-client-headers.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/compat.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/config.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/error-classification.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/errors.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/factory-registry.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/format.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/gateway.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/http.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/ids.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/middleware/retry-empty-response.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/middleware/split-tool-images.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/middleware/stream-part-classification.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/model-capabilities.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/model-facts.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/model-operations.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/model-registry.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/model-tools.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/openai-codex-models.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/prefix-forensics-capture.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/provider-ids.generated.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/provider-keys.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/provider-request-capture.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/providers.generated.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/published-routes.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/reasoning-origin-authority.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/recall-provenance-observation.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/registry.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/request-headers.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/resolved-transport.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/response-request-id.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/routing/anthropic-compatible.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/routing/bedrock-cache-point.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/routing/generic-compatible.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/routing/glm-thinking.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/routing/minimax-thinking.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/routing/portable-reasoning.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/routing/provider-option-rules.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/routing/provider-options-types.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/routing/provider-options.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/routing/reasoning-codecs.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/routing/reasoning-options.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/routing/utils.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/types.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/url.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/usage-observability-capture.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/utils.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/vendors/anthropic.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/vendors/bedrock.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/vendors/cline.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/vendors/community.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/vendors/google.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/vendors/minimax-thinking.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/vendors/mistral.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/vendors/ollama.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/vendors/openai-compatible.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/vendors/openai.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/providers/vendors/vertex.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/services/LangfuseAttributesSpanProcessor.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/services/langfuse-stream-telemetry.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/services/langfuse-telemetry.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/services/stream-error-telemetry.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/llms/src/transcription.ts", role: "witness-runtime-closure:llms" },
+	{ path: "sdk/packages/shared/src/agent.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/agents/bounded-objective.fixture.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/agents/bounded-objective.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/agents/completion-reminder.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/agents/execution-stagnation-decision-history.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/agents/execution-stagnation-decision-snapshot.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/agents/execution-stagnation.fixture.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/agents/index.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/agents/recovery/types.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/agents/types.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/connectors/events.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/connectors/platforms.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/dispose.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/extensions/contribution-registry.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/extensions/extension-hook-admission.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/extensions/plugin.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/feature-flags.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/hooks/events.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/hub.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/index.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/llms/ai-sdk-format.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/llms/cache-economics-accounting.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/llms/gateway.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/llms/media.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/llms/model-info.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/llms/model-options.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/llms/model-tools.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/llms/reasoning-effort.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/llms/reasoning-options.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/llms/reasoning-replay-eligibility.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/llms/request-budget.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/llms/requests.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/llms/tokens.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/llms/tools.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/logging/logger.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/mcp.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/parse/error.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/parse/headers/utils.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/parse/json.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/parse/jwt.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/parse/object.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/parse/path.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/parse/shell.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/parse/string.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/parse/time.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/parse/zod.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/prompt/cline.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/prompt/experimental/scaffold-ablation.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/prompt/format.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/prompt/system/act.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/prompt/system/index.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/prompt/system/plan.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/prompt/system/yolo.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/provider-auth.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/providers/defaults.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/providers/utils.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/remote-config/artifact-store.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/remote-config/blob-storage.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/remote-config/bundle.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/remote-config/constants.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/remote-config/index.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/remote-config/materializer.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/remote-config/paths.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/remote-config/runtime.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/remote-config/schema.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/remote-config/telemetry.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/rpc/index.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/rpc/runtime.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/rpc/team-progress.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/runtime/build-env.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/runtime/bun-embedded-path.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/runtime/cline-client-identity.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/runtime/cline-environment.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/runtime/compaction-shadow.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/runtime/compaction-token-evidence.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/runtime/host-helper-socket.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/runtime/hub-daemon-env.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/runtime/instruction-provenance.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/runtime/loopback-proxy-bypass.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/runtime/model-behavior-trace.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/runtime/model-wire-reasoning.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/runtime/myc-recall-provenance-metadata.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/runtime/predictive-context-pressure.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/runtime/prefix-forensics-analyzer.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/runtime/prefix-forensics.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/runtime/windows-exe-path.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/services/telemetry-config.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/services/telemetry-selfcheck.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/services/telemetry.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/session/hook-context.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/session/index.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/session/records.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/session/runtime-config.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/session/workspace.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/storage/chat-workspace-paths.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/storage/index.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/storage/path-resolution.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/storage/paths.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/tasks.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/team/index.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/team/schema.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/team/types.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/tools/create.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/types/auth.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/types/index.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/types/vcr.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/ux-verifier.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/packages/shared/src/vcr.ts", role: "witness-runtime-closure:shared" },
+	{ path: "sdk/tsconfig.json", role: "config-closure:workspace-typescript" },
+	{ path: "sdk/packages/shared/tsconfig.json", role: "config-closure:shared-typescript" },
+	{ path: "sdk/packages/agents/tsconfig.json", role: "config-closure:agents-typescript" },
+	{ path: "sdk/packages/core/tsconfig.json", role: "config-closure:core-typescript" },
+	{ path: "sdk/packages/llms/tsconfig.json", role: "config-closure:llms-typescript" },
 ];
 
 /**
@@ -509,6 +770,106 @@ export function diffSourceMeasurements(
 	return drifts;
 }
 
+/**
+ * ACT-CLINEMM-CQ-06-C2-C2-C2-C2 — deterministic value-import closure of the four
+ * named runtime witness tests under the incumbent vitest alias resolution.
+ *
+ * This is NOT a general dependency analyzer and NOT a second registry: it is a
+ * bounded completeness guard over the EXACT four witness entries already in the
+ * canonical roster, using the SAME workspace alias map the vitest configs use.
+ * Its only job is to refuse qualification when a future load-bearing local
+ * import is added that the canonical roster does not yet record (silent omission
+ * guard). The canonical roster itself stays the single authority
+ * (`ESPC02_COMPOSED_SOURCE_INPUTS`).
+ */
+const WITNESS_CLOSURE_ENTRIES = [
+	"sdk/packages/shared/src/agents/execution-stagnation.sep01c01-novelty-bound.test.ts",
+	"sdk/packages/shared/src/agents/execution-stagnation.sep01c01-history-bound.test.ts",
+	"sdk/packages/agents/src/agent-runtime.execution-stagnation-progress-authority.esr01.test.ts",
+	"sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.stop-resume-state-lifetime.esr01.test.ts",
+] as const;
+
+/** Vitest workspace alias map (@cline/shared|agents|llms|core) → source base. */
+const WITNESS_ALIAS_BASE: Readonly<Record<string, string>> = {
+	"@cline/shared": "sdk/packages/shared/src",
+	"@cline/agents": "sdk/packages/agents/src",
+	"@cline/llms": "sdk/packages/llms/src",
+	"@cline/core": "sdk/packages/core/src",
+};
+
+function resolveWitnessModule(repoRoot: string, fromRel: string, spec: string): string | null {
+	const tryCandidates = (absNoExt: string): string | null => {
+		for (const candidate of [absNoExt, `${absNoExt}.ts`, `${absNoExt}.tsx`, join(absNoExt, "index.ts"), join(absNoExt, "index.tsx")]) {
+			if (existsSync(candidate) && statSync(candidate).isFile() && /\.tsx?$/.test(candidate)) return candidate;
+		}
+		return null;
+	};
+	for (const [pkg, base] of Object.entries(WITNESS_ALIAS_BASE)) {
+		if (spec === pkg) return tryCandidates(join(repoRoot, base, "index"));
+		if (spec.startsWith(`${pkg}/`)) return tryCandidates(join(repoRoot, base, spec.slice(pkg.length + 1)));
+	}
+	if (spec.startsWith(".")) {
+		return tryCandidates(resolve(repoRoot, dirname(fromRel), spec));
+	}
+	return null;
+}
+
+function witnessValueSpecifiers(text: string): string[] {
+	const specs: string[] = [];
+	const fromRe = /\b(import|export)\s+(type\s+)?[^;]*?from\s*["']([^"']+)["']/gs;
+	let match: RegExpExecArray | null;
+	fromRe.lastIndex = 0;
+	while ((match = fromRe.exec(text))) {
+		if (match[2] === undefined) specs.push(match[3]!);
+	}
+	for (const re of [
+		/require\(\s*["']([^"']+)["']\s*\)/g,
+		/import\(\s*["']([^"']+)["']\s*\)/g,
+		/(?:^|\n)\s*import\s+["']([^"']+)["']/g,
+	]) {
+		re.lastIndex = 0;
+		while ((match = re.exec(text))) specs.push(match[1]!);
+	}
+	return specs;
+}
+
+/** Deterministic local .ts value-import closure of the four witness entries. */
+export function computeWitnessValueImportClosure(repoRoot: string): readonly string[] {
+	const seen = new Set<string>();
+	const queue: string[] = [...WITNESS_CLOSURE_ENTRIES];
+	while (queue.length > 0) {
+		const rel = queue.shift()!;
+		if (seen.has(rel)) continue;
+		if (!existsSync(join(repoRoot, rel))) continue;
+		seen.add(rel);
+		let text = "";
+		try {
+			text = readFileSync(join(repoRoot, rel), "utf8");
+		} catch {
+			continue;
+		}
+		for (const spec of witnessValueSpecifiers(text)) {
+			const target = resolveWitnessModule(repoRoot, rel, spec);
+			if (target === null) continue;
+			queue.push(toPosixRelative(repoRoot, target));
+		}
+	}
+	return [...seen].sort();
+}
+
+/**
+ * Refuse qualification when the canonical roster omits any member of the witness
+ * value-import closure (silent omission guard).
+ */
+export function witnessClosureCompletenessFailures(repoRoot: string): string[] {
+	const failures: string[] = [];
+	const rosterPaths = new Set(ESPC02_COMPOSED_SOURCE_INPUTS.map((spec) => spec.path));
+	for (const rel of computeWitnessValueImportClosure(repoRoot)) {
+		if (!rosterPaths.has(rel)) failures.push(`WITNESS_CLOSURE_ROSTER_INCOMPLETE:${rel}`);
+	}
+	return failures;
+}
+
 // ============================================================================
 // CLI + EXACT-SUBJECT CONTEXT
 // ============================================================================
@@ -549,22 +910,74 @@ export function parseCampaignArgs(argv: readonly string[]): ParsedCampaignCli {
 }
 
 /**
- * Confine the output directory: it must be inside the repository, must never
- * fall inside a protected frozen evidence root, and must not already hold a
- * campaign receipt (a stale cached output can never be trusted).
+ * Confine the output directory. Beyond lexical repo-relative validity it
+ * REFUSES:
+ *  - a path outside the repository or the repository root itself,
+ *  - an explicit `..` traversal segment in the raw argument,
+ *  - a SYMLINK / realpath escape (any already-existing ancestor whose realpath
+ *    leaves the realpath of the repository root),
+ *  - any protected frozen evidence root, including the predecessor campaign
+ *    evidence root,
+ *  - an EXISTING or STALE receipt / artifact directory (the invocation directory
+ *    must be fresh: no receipt, no phases directory, no pre-existing content).
  */
 export function resolveConfinedOutputDir(
 	repoRoot: string,
 	outDirRaw: string,
 ): { readonly ok: true; readonly abs: string; readonly rel: string } | { readonly ok: false; readonly reasons: readonly string[] } {
-	const abs = isAbsolute(outDirRaw) ? resolve(outDirRaw) : resolve(repoRoot, outDirRaw);
 	const reasons: string[] = [];
+	const normalizedRaw = outDirRaw.split(sep).join("/");
+	if (normalizedRaw.split("/").includes("..")) reasons.push("OUT_DIR_CONTAINS_TRAVERSAL");
+	const abs = isAbsolute(outDirRaw) ? resolve(outDirRaw) : resolve(repoRoot, outDirRaw);
 	if (!isInside(repoRoot, abs) || abs === repoRoot) reasons.push("OUT_DIR_OUTSIDE_REPOSITORY");
 	for (const root of ESPC02_FROZEN_CUSTODY_ROOTS) {
 		if (isInside(join(repoRoot, root), abs)) reasons.push(`OUT_DIR_INSIDE_PROTECTED_ROOT:${root}`);
 	}
+	// Realpath escape: walk up to the nearest existing ancestor and confirm its
+	// canonical path is inside the canonical repository root.
+	let realRoot: string | null = null;
+	try {
+		realRoot = realpathSync(repoRoot);
+	} catch {
+		realRoot = null;
+	}
+	if (realRoot === null) {
+		reasons.push("REPO_ROOT_UNRESOLVABLE");
+	} else {
+		let probe = abs;
+		while (!existsSync(probe)) {
+			const parent = dirname(probe);
+			if (parent === probe) break;
+			probe = parent;
+		}
+		try {
+			const realProbe = realpathSync(probe);
+			if (!isInside(realRoot, realProbe)) reasons.push("OUT_DIR_SYMLINK_ESCAPE");
+			for (const root of ESPC02_FROZEN_CUSTODY_ROOTS) {
+				if (isInside(join(realRoot, root), realProbe) || isInside(join(realRoot, root), abs)) {
+					if (!reasons.includes(`OUT_DIR_INSIDE_PROTECTED_ROOT:${root}`)) {
+						reasons.push(`OUT_DIR_INSIDE_PROTECTED_ROOT:${root}`);
+					}
+				}
+			}
+		} catch {
+			reasons.push("OUT_DIR_REALPATH_UNRESOLVABLE");
+		}
+	}
 	if (existsSync(join(abs, ESPC02_COMPOSED_RECEIPT_FILENAME))) {
 		reasons.push("STALE_RECEIPT_PRESENT_IN_OUT_DIR");
+	}
+	if (existsSync(join(abs, "phases"))) {
+		reasons.push("STALE_PHASE_ARTIFACTS_PRESENT_IN_OUT_DIR");
+	}
+	if (existsSync(abs)) {
+		let existing: string[] = [];
+		try {
+			existing = readdirSync(abs);
+		} catch {
+			reasons.push("OUT_DIR_UNREADABLE");
+		}
+		if (existing.length > 0) reasons.push("OUT_DIR_NOT_FRESH");
 	}
 	if (reasons.length > 0) return { ok: false, reasons };
 	return { ok: true, abs, rel: toPosixRelative(repoRoot, abs) };
@@ -945,11 +1358,13 @@ export function runCampaign(argv: readonly string[], options: { repoRoot?: strin
 	const sourceBefore = measureSourceInputs(repoRoot);
 	const gitBefore = checkGitSubject(repoRoot, parsed.ref, confined.rel);
 	const custodyBefore = ESPC02_FROZEN_CUSTODY_ROOTS.map((root) => verifyFrozenCustodyRoot(repoRoot, root));
+	const witnessClosureFailures = witnessClosureCompletenessFailures(repoRoot);
 	const preflightFailures = [
 		...gitBefore.failures,
 		...custodyBefore.flatMap((report) => report.failures),
 		...toolProbe.failures,
 		...sourceBefore.failures,
+		...witnessClosureFailures,
 	];
 	const ctx: CampaignContext = {
 		repoRoot,
@@ -1009,6 +1424,12 @@ export function runCampaign(argv: readonly string[], options: { repoRoot?: strin
 		schema: ESPC02_COMPOSED_RECEIPT_SCHEMA,
 		schemaVersion: ESPC02_COMPOSED_RECEIPT_SCHEMA_VERSION,
 		act: ESPC02_COMPOSED_ACT_ID,
+		// ACT-CLINEMM-CQ-06-C2-C2-C2-C2: additive, bounded typed identity separating
+		// the campaign DEFINITION act from the act that EXECUTES this fresh
+		// invocation and publishes/accepts its result. The historical schema
+		// token/version and `act` meaning are conserved verbatim.
+		campaignDefinitionAct: ESPC02_COMPOSED_ACT_ID,
+		executionOwnerAct: ESPC02_EXECUTION_OWNER_ACT_ID,
 		subject: { id: ESPC02_COMPOSED_SUBJECT_ID, scope: ESPC02_COMPOSED_SCOPE },
 		invocation: {
 			id: invocationId,

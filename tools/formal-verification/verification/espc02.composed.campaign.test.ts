@@ -17,15 +17,20 @@ import { spawnSync } from "node:child_process";
 import {
 	ESPC02_COMPOSED_PHASE_ROSTER,
 	ESPC02_COMPOSED_RECEIPT_FILENAME,
+	ESPC02_COMPOSED_SOURCE_INPUTS,
+	ESPC02_EXECUTION_OWNER_ACT_ID,
 	ESPC02_FINAL_PHASE_ID,
 	ESPC02_FROZEN_CUSTODY_ROOTS,
+	ESPC02_PREDECESSOR_EVIDENCE_ROOT,
 	aggregateComposedQualification,
 	checkGitSubject,
+	computeWitnessValueImportClosure,
 	diffSourceMeasurements,
 	parseCampaignArgs,
 	parseDafnyVerifySummary,
 	resolveConfinedOutputDir,
 	validateVitestReport,
+	witnessClosureCompletenessFailures,
 	type CampaignContext,
 	type ComposedPhaseResult,
 	type VitestWitnessExpectation,
@@ -394,20 +399,51 @@ describe("output confinement refuses cross-root evidence overwrite", () => {
 	});
 
 	it("refuses an output directory that already holds a receipt (stale output)", () => {
-		const scratch = mkdtempSync(join(tmpdir(), "espc02-campaign-stale-"));
+		// Isolated temp repo root so the control never writes into the real
+		// checkout (avoids sandbox EPERM on a fixture directory).
+		const fakeRepo = mkdtempSync(join(tmpdir(), "espc02-campaign-stale-"));
 		try {
-			const rel = `tools/${scratch.split("/").pop()}-stale-control`;
-			// Build the confined directory INSIDE the repo, then write a receipt into it.
-			const inside = join(REPO_ROOT, ".espc02-stale-control");
+			const inside = join(fakeRepo, ".espc02-stale-control");
 			mkdirSync(inside, { recursive: true });
 			writeFileSync(join(inside, ESPC02_COMPOSED_RECEIPT_FILENAME), "{}");
-			const result = resolveConfinedOutputDir(REPO_ROOT, ".espc02-stale-control");
+			const result = resolveConfinedOutputDir(fakeRepo, ".espc02-stale-control");
 			expect(result.ok).toBe(false);
 			if (!result.ok) expect(result.reasons).toContain("STALE_RECEIPT_PRESENT_IN_OUT_DIR");
-			rmSync(inside, { recursive: true, force: true });
-			void rel;
 		} finally {
-			rmSync(scratch, { recursive: true, force: true });
+			rmSync(fakeRepo, { recursive: true, force: true });
+		}
+	});
+
+	it("refuses traversal, symlink escape, stale phases, non-fresh dirs and the predecessor root", () => {
+		const fakeRepo = mkdtempSync(join(tmpdir(), "espc02-campaign-confine-"));
+		try {
+			const traversal = resolveConfinedOutputDir(fakeRepo, "a/../b");
+			expect(traversal.ok).toBe(false);
+			if (!traversal.ok) expect(traversal.reasons).toContain("OUT_DIR_CONTAINS_TRAVERSAL");
+
+			const withPhases = join(fakeRepo, "campaign");
+			mkdirSync(join(withPhases, "phases"), { recursive: true });
+			const stalePhases = resolveConfinedOutputDir(fakeRepo, "campaign");
+			expect(stalePhases.ok).toBe(false);
+			if (!stalePhases.ok) {
+				expect(stalePhases.reasons).toContain("STALE_PHASE_ARTIFACTS_PRESENT_IN_OUT_DIR");
+				expect(stalePhases.reasons).toContain("OUT_DIR_NOT_FRESH");
+			}
+
+			const withJunk = join(fakeRepo, "another");
+			mkdirSync(withJunk, { recursive: true });
+			writeFileSync(join(withJunk, "leftover.txt"), "x");
+			const notFresh = resolveConfinedOutputDir(fakeRepo, "another");
+			expect(notFresh.ok).toBe(false);
+			if (!notFresh.ok) expect(notFresh.reasons).toContain("OUT_DIR_NOT_FRESH");
+
+			const pred = resolveConfinedOutputDir(REPO_ROOT, `${ESPC02_PREDECESSOR_EVIDENCE_ROOT}/campaign`);
+			expect(pred.ok).toBe(false);
+			if (!pred.ok) {
+				expect(pred.reasons).toContain(`OUT_DIR_INSIDE_PROTECTED_ROOT:${ESPC02_PREDECESSOR_EVIDENCE_ROOT}`);
+			}
+		} finally {
+			rmSync(fakeRepo, { recursive: true, force: true });
 		}
 	});
 });
@@ -422,5 +458,54 @@ describe("invocation arguments are bounded and explicit", () => {
 		const unknown = parseCampaignArgs(["--ref", "a".repeat(40), "--out-dir", ".factory/x", "--exec", "rm -rf /"]);
 		expect(unknown.ok).toBe(false);
 		expect(unknown.errors).toContain("CLI_UNKNOWN_ARGUMENT:--exec");
+	});
+});
+
+describe("expanded source-input closure (W1)", () => {
+	it("records the three directly exercised production seams and the four witness tests with roles", () => {
+		const byPath = new Map(ESPC02_COMPOSED_SOURCE_INPUTS.map((s) => [s.path, s.role] as const));
+		expect(byPath.get("sdk/packages/agents/src/agent-runtime.ts")).toBe("production-seam:agent-runtime");
+		expect(byPath.get("sdk/packages/agents/src/resource-admission.ts")).toBe("production-seam:resource-admission");
+		expect(byPath.get("sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts")).toBe(
+			"production-seam:session-runtime-orchestrator",
+		);
+		expect(byPath.get("sdk/packages/shared/src/agents/execution-stagnation.ts")).toBe(
+			"production-seam:execution-stagnation",
+		);
+		expect(ESPC02_COMPOSED_SOURCE_INPUTS.length).toBeGreaterThanOrEqual(29);
+		expect(new Set(ESPC02_COMPOSED_SOURCE_INPUTS.map((s) => s.path)).size).toBe(
+			ESPC02_COMPOSED_SOURCE_INPUTS.length,
+		);
+	});
+
+	it("the witness value-import closure is fully covered by the canonical roster (no silent omission)", () => {
+		expect(witnessClosureCompletenessFailures(REPO_ROOT)).toEqual([]);
+		const closure = computeWitnessValueImportClosure(REPO_ROOT);
+		expect(closure).toContain("sdk/packages/agents/src/agent-runtime.ts");
+		expect(closure).toContain("sdk/packages/agents/src/resource-admission.ts");
+		expect(closure).toContain("sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts");
+		const roster = new Set(ESPC02_COMPOSED_SOURCE_INPUTS.map((s) => s.path));
+		for (const member of closure) expect(roster.has(member)).toBe(true);
+	});
+
+	it("material drift on EACH directly exercised production seam is reported (old omission would have missed it)", () => {
+		for (const seam of [
+			"sdk/packages/agents/src/agent-runtime.ts",
+			"sdk/packages/agents/src/resource-admission.ts",
+			"sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts",
+		]) {
+			const before = ESPC02_COMPOSED_SOURCE_INPUTS.map((s) => ({ path: s.path, role: s.role, sha256: "aaa" }));
+			const after = before.map((e) => (e.path === seam ? { ...e, sha256: "bbb" } : e));
+			expect(diffSourceMeasurements(before, after)).toEqual([`SOURCE_INPUT_DRIFT:${seam}`]);
+		}
+	});
+
+	it("distinguishes the campaign definition act from the new execution owner act", () => {
+		expect(ESPC02_EXECUTION_OWNER_ACT_ID).toBe(
+			"ACT-CLINEMM-CQ-06-C2-C2-C2-C2-ESPC-CQ-ADAPTER-AND-ACCEPTED-CURRENT-01",
+		);
+		expect(ESPC02_EXECUTION_OWNER_ACT_ID).not.toBe(
+			"ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01",
+		);
 	});
 });
