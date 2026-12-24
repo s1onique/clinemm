@@ -1,0 +1,22 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/status/ci-qualification.test.ts:
+[0m[32m✓[0m[0m[1m CI01 mandatory committed CURRENT -> freshness PASS, zero gate invocations, no receipt/index writes[0m [0m[2m[6.75ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI02 mandatory supported STALE -> required FAIL, one bounded candidate run, no committed-acceptance claim[0m [0m[2m[4.70ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI03 mandatory understood legacy UNKNOWN -> same bounded candidate behavior without mislabelling as STALE[0m [0m[2m[1.87ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI04 missing/ambiguous/scope-changed/unsupported mandatory policy fails closed[0m [0m[2m[0.29ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI04 missing Git provenance / environment / shallow history fail closed with zero invocations[0m [0m[2m[1.15ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI05 candidate prepared but not committed -> preparation success distinct from required FAIL; evidence preserved[0m [0m[2m[1.89ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI06 candidate timeout and nonzero exit -> FAILED, no accepted receipt, required check fails[0m [0m[2m[0.88ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI06 drift and custody conflict -> no accepted receipt, prior evidence conserved[0m [0m[2m[1.46ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI07 result bound to evaluated commit/tree; unrelated evidence-only revision still reuses[0m [0m[2m[0.32ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI08 candidate is run-owned, confined to staging, supersedes prior, preserves other entries[0m [0m[2m[1.87ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI08 candidate sink refuses escaping destinations and confines basenames[0m [0m[2m[0.78ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI09 mandatory scope exists in real registrations; no auto-enrollment; conservation control visible[0m [0m[2m[1.11ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI10 workflow contract: least privilege, trusted candidate context, bounded, no commit/push[0m [0m[2m[[1m23.29ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI11 committed successor is CURRENT with zero repeat invocations; candidate-only stays not CURRENT[0m [0m[2m[1.38ms[0m[2m][0m
+
+[0m[32m 14 pass[0m
+[0m[2m 0 fail[0m
+ 183 expect() calls
+Ran 14 tests across 1 file. [0m[2m[[1m264.00ms[0m[2m][0m

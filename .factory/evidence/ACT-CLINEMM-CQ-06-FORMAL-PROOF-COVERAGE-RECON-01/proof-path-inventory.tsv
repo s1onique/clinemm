@@ -1,0 +1,388 @@
+path	role	recent_window	recent_change	referenced_by
+.factory/acts/ACT-CLINEMM-VE-BRQ-02-C1/probe/brq02c1.red-harness.dfy	FROZEN_HISTORICAL	no	-	.factory/acts/ACT-CLINEMM-VE-BRQ-02-C1/probe/brq02c1.red.ts
+.factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m1-context-conflation.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m2-unsupported-certainty.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m3-fabricated-row.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m4-protection-loss.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m5-terminal-cardinality.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m6-omitted-setup.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m7-non-equivalent-output.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m8-fabricated-reduction.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C4-BOUNDED-DATA-INSPECTION-AUTHORITY-CONTRACT-AND-QUALIFICATION-01/w3/mutants/m1-metadata-as-authority.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C4-BOUNDED-DATA-INSPECTION-AUTHORITY-CONTRACT-AND-QUALIFICATION-01/w3/mutants/m2-invalid-scope.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C4-BOUNDED-DATA-INSPECTION-AUTHORITY-CONTRACT-AND-QUALIFICATION-01/w3/mutants/m3-missing-permission.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C4-BOUNDED-DATA-INSPECTION-AUTHORITY-CONTRACT-AND-QUALIFICATION-01/w3/mutants/m4-identity-replay.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C4-BOUNDED-DATA-INSPECTION-AUTHORITY-CONTRACT-AND-QUALIFICATION-01/w3/mutants/m5-output-depends-on-eligibility.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C4-BOUNDED-DATA-INSPECTION-AUTHORITY-CONTRACT-AND-QUALIFICATION-01/w3/mutants/m6-terminal-measurement-conflation.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C4-BOUNDED-DATA-INSPECTION-AUTHORITY-CONTRACT-AND-QUALIFICATION-01/w3/mutants/m7-fabricated-improvement.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C4-BOUNDED-DATA-INSPECTION-AUTHORITY-CONTRACT-AND-QUALIFICATION-01/w3/mutants/m8-protection-loss.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C4-BOUNDED-DATA-INSPECTION-AUTHORITY-CONTRACT-AND-QUALIFICATION-01/w3/mutants/m9-historical-promotion.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C6-FINAL-INTEGRATED-QUALIFICATION-AND-DOGFOOD-HANDOFF-01/w2/mutants/m1-metadata-as-authority.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C6-FINAL-INTEGRATED-QUALIFICATION-AND-DOGFOOD-HANDOFF-01/w2/mutants/m2-invalid-scope.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C6-FINAL-INTEGRATED-QUALIFICATION-AND-DOGFOOD-HANDOFF-01/w2/mutants/m3-missing-permission.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C6-FINAL-INTEGRATED-QUALIFICATION-AND-DOGFOOD-HANDOFF-01/w2/mutants/m4-identity-replay.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C6-FINAL-INTEGRATED-QUALIFICATION-AND-DOGFOOD-HANDOFF-01/w2/mutants/m5-output-depends-on-eligibility.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C6-FINAL-INTEGRATED-QUALIFICATION-AND-DOGFOOD-HANDOFF-01/w2/mutants/m6-terminal-measurement-conflation.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C6-FINAL-INTEGRATED-QUALIFICATION-AND-DOGFOOD-HANDOFF-01/w2/mutants/m7-fabricated-improvement.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C6-FINAL-INTEGRATED-QUALIFICATION-AND-DOGFOOD-HANDOFF-01/w2/mutants/m8-protection-loss.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-11-C6-FINAL-INTEGRATED-QUALIFICATION-AND-DOGFOOD-HANDOFF-01/w2/mutants/m9-historical-promotion.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-12-CCC-DOGFOOD-FIVE-OCCURRENCE-WORKLOAD-QUALIFICATION-01/w3/mutants/m1-readiness-grants-authority.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-12-CCC-DOGFOOD-FIVE-OCCURRENCE-WORKLOAD-QUALIFICATION-01/w3/mutants/m2-prior-approval-authorizes-next.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-12-CCC-DOGFOOD-FIVE-OCCURRENCE-WORKLOAD-QUALIFICATION-01/w3/mutants/m3-out-of-scope-allowed.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-12-CCC-DOGFOOD-FIVE-OCCURRENCE-WORKLOAD-QUALIFICATION-01/w3/mutants/m4-read-consent-auto-allows.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-12-CCC-DOGFOOD-FIVE-OCCURRENCE-WORKLOAD-QUALIFICATION-01/w3/mutants/m5-opaque-allowed-under-all.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-12-CCC-DOGFOOD-FIVE-OCCURRENCE-WORKLOAD-QUALIFICATION-01/w3/mutants/m6-missing-realpath-allowed.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-12-CCC-DOGFOOD-FIVE-OCCURRENCE-WORKLOAD-QUALIFICATION-01/w3/mutants/m7-publication-count-conflated.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-12-CCC-DOGFOOD-FIVE-OCCURRENCE-WORKLOAD-QUALIFICATION-01/w3/mutants/m8-unknown-waits-as-number.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-13-PRODUCTION-PARSER-AND-TOOLCHAIN-READINESS-QUALIFICATION-01/w3/mutants/m1-presence-grants-readiness.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-13-PRODUCTION-PARSER-AND-TOOLCHAIN-READINESS-QUALIFICATION-01/w3/mutants/m2-stale-identity-attaches.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-13-PRODUCTION-PARSER-AND-TOOLCHAIN-READINESS-QUALIFICATION-01/w3/mutants/m3-evidence-grants-authority.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-13-PRODUCTION-PARSER-AND-TOOLCHAIN-READINESS-QUALIFICATION-01/w3/mutants/m4-report-is-absence.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-13-PRODUCTION-PARSER-AND-TOOLCHAIN-READINESS-QUALIFICATION-01/w3/mutants/m5-prospective-upgrades-historical.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-13-PRODUCTION-PARSER-AND-TOOLCHAIN-READINESS-QUALIFICATION-01/w3/mutants/m6-diagnostic-admits-retry.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-13-PRODUCTION-PARSER-AND-TOOLCHAIN-READINESS-QUALIFICATION-01/w3/mutants/m7-decision-conflated-with-admission.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-13-PRODUCTION-PARSER-AND-TOOLCHAIN-READINESS-QUALIFICATION-01/w3/mutants/m8-disclosure-raw-text.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-14-C1-DECISION-CONTRACT-AND-SOURCE-QUALIFICATION-01/w2/mutants/m1-identity-loss.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-14-C1-DECISION-CONTRACT-AND-SOURCE-QUALIFICATION-01/w2/mutants/m2-omitted-evidence.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-14-C1-DECISION-CONTRACT-AND-SOURCE-QUALIFICATION-01/w2/mutants/m3-authority-promotion.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-14-C1-DECISION-CONTRACT-AND-SOURCE-QUALIFICATION-01/w2/mutants/m4-readiness-is-permission.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-14-C1-DECISION-CONTRACT-AND-SOURCE-QUALIFICATION-01/w2/mutants/m5-decision-conflated-with-admission.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-14-C1-DECISION-CONTRACT-AND-SOURCE-QUALIFICATION-01/w2/mutants/m6-roster-collapse.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-14-C1-DECISION-CONTRACT-AND-SOURCE-QUALIFICATION-01/w2/mutants/m7-fabricated-native-receipt.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-14-C1-DECISION-CONTRACT-AND-SOURCE-QUALIFICATION-01/w2/mutants/m8-fabricated-committed-wait.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-14-C1-DECISION-CONTRACT-AND-SOURCE-QUALIFICATION-01/w2/mutants/m9-fabricated-improvement.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-15-C1-CORPUS-AND-FORMAL-QUALIFICATION-CLOSURE-01/w2/mutants/m1-unauthorized-admission.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-15-C1-CORPUS-AND-FORMAL-QUALIFICATION-CLOSURE-01/w2/mutants/m2-lost-required-consent.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-15-C1-CORPUS-AND-FORMAL-QUALIFICATION-CLOSURE-01/w2/mutants/m3-stale-evidence.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-15-C1-CORPUS-AND-FORMAL-QUALIFICATION-CLOSURE-01/w2/mutants/m4-partial-as-complete.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-15-C1-CORPUS-AND-FORMAL-QUALIFICATION-CLOSURE-01/w2/mutants/m5-denominator-loss.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-15-C1-CORPUS-AND-FORMAL-QUALIFICATION-CLOSURE-01/w2/mutants/m6-fabricated-improvement.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-15-C1-CORPUS-AND-FORMAL-QUALIFICATION-CLOSURE-01/w2/mutants/m7-objective-partial-as-complete.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-15-C1-CORPUS-AND-FORMAL-QUALIFICATION-CLOSURE-01/w2/mutants/m8-unavailable-as-success.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-16-HAA04-DOGFOOD-INSPECTION-AND-TEST-WORKLOAD-01/w2/mutants/m1-occurrence-collapse.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-16-HAA04-DOGFOOD-INSPECTION-AND-TEST-WORKLOAD-01/w2/mutants/m2-unauthorized-admission.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-16-HAA04-DOGFOOD-INSPECTION-AND-TEST-WORKLOAD-01/w2/mutants/m3-fabricated-readiness.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-16-HAA04-DOGFOOD-INSPECTION-AND-TEST-WORKLOAD-01/w2/mutants/m4-false-completion.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-16-HAA04-DOGFOOD-INSPECTION-AND-TEST-WORKLOAD-01/w2/mutants/m5-hidden-consent.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-19-DHP-DOGFOOD-REPOSITORY-INSPECTION-01/w2/mutants/m1-occurrence-collapse.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-19-DHP-DOGFOOD-REPOSITORY-INSPECTION-01/w2/mutants/m2-unauthorized-admission.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-19-DHP-DOGFOOD-REPOSITORY-INSPECTION-01/w2/mutants/m3-task-all-becomes-allow.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-19-DHP-DOGFOOD-REPOSITORY-INSPECTION-01/w2/mutants/m4-truncated-as-complete.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-19-DHP-DOGFOOD-REPOSITORY-INSPECTION-01/w2/mutants/m5-absent-as-failure.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-AA-05-19-DHP-DOGFOOD-REPOSITORY-INSPECTION-01/w2/mutants/m6-completion-without-material.dfy	NEGATIVE_CONTROL_ACT_LOCAL	yes	A	
+.factory/evidence/ACT-CLINEMM-EAC-TOCA-C5-C3-C3-MODEL-REFINEMENT-AND-CANONICAL-QUALIFICATION-01/baseline/baseline_f01_f02_discriminators.dfy	FROZEN_HISTORICAL	no	-	
+.factory/evidence/ACT-CLINEMM-EAC-TOCA-C5-C3-C3-MODEL-REFINEMENT-AND-CANONICAL-QUALIFICATION-01/baseline/vtk_toca.committed-handoff-settlement.c2-frozen.dfy	FROZEN_HISTORICAL	no	-	
+.factory/evidence/ACT-CLINEMM-EAC-TOCA-C5-C3-C3-MODEL-REFINEMENT-AND-CANONICAL-QUALIFICATION-01/baseline/vtk_toca.committed-handoff-settlement.dfy	ACTIVE_SUPPORT_REFERENCED_FROM_EVIDENCE	no	-	apps/vscode/src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts;tools/formal-verification/gate/kernels.ts;tools/formal-verification/verification/vtk_toca.committed-handoff.formal-verify.ts
+.factory/evidence/ACT-CLINEMM-VTK-01-TYPESCRIPT-FORMAL-VERIFICATION-FEASIBILITY/proof/vtk01.renewal-budget.dfy	FROZEN_HISTORICAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-09-EPOCH-PUBLICATION-FENCING-01/M01_no_epoch_fence.dfy	NEGATIVE_CONTROL_ACT_LOCAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-09-EPOCH-PUBLICATION-FENCING-01/M02_nested_epoch_fence.dfy	NEGATIVE_CONTROL_ACT_LOCAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-09-EPOCH-PUBLICATION-FENCING-01/M04_reverse_ordering.dfy	NEGATIVE_CONTROL_ACT_LOCAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-09-EPOCH-PUBLICATION-FENCING-01/base.dfy	FROZEN_HISTORICAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-AA-01-C2/probes/base.dfy	FROZEN_HISTORICAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-AA-01-C2/probes/r01.dfy	FROZEN_HISTORICAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-AA-01-C2/probes/r02.dfy	FROZEN_HISTORICAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-AA-01-C2/probes/r03.dfy	FROZEN_HISTORICAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-AA-01-C2/probes/r04.dfy	FROZEN_HISTORICAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3/probes/base-c3.dfy	FROZEN_HISTORICAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3/probes/base.dfy	FROZEN_HISTORICAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3/probes/w0c01_controls.dfy	FROZEN_HISTORICAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3/probes/w0c02_controls_c3.dfy	FROZEN_HISTORICAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3/probes/w0g01_combined_path_green.dfy	FROZEN_HISTORICAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3/probes/w0g02_combined_temp_green.dfy	FROZEN_HISTORICAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3/probes/w0g03_combined_eligibility_green.dfy	FROZEN_HISTORICAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3/probes/w0r01_combined_path.dfy	FROZEN_HISTORICAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3/probes/w0r02_combined_temp.dfy	FROZEN_HISTORICAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3/probes/w0r03_combined_eligibility.dfy	FROZEN_HISTORICAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/mutants/baseline.dfy	ACTIVE_SUPPORT_REFERENCED_FROM_EVIDENCE	no	-	tools/formal-verification/verification/vtk08c6.model-mutants.ts;tools/formal-verification/verification/vtk08c7.model-mutants.ts;tools/formal-verification/verification/vtk09c1.model-mutants.ts
+.factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/mutants/c1_m1_sum_only.dfy	NEGATIVE_CONTROL_ACT_LOCAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/mutants/c1_m2_absent_invalid.dfy	NEGATIVE_CONTROL_ACT_LOCAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/mutants/c1_m3_overflow_exact.dfy	NEGATIVE_CONTROL_ACT_LOCAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-CA-01/mutants/baseline.dfy	ACTIVE_SUPPORT_REFERENCED_FROM_EVIDENCE	no	-	tools/formal-verification/verification/vtk08c6.model-mutants.ts;tools/formal-verification/verification/vtk08c7.model-mutants.ts;tools/formal-verification/verification/vtk09c1.model-mutants.ts
+.factory/evidence/ACT-CLINEMM-VTK-CA-01/mutants/m1_cached_only.dfy	NEGATIVE_CONTROL_ACT_LOCAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-CA-01/mutants/m2_inclusive_double_add.dfy	NEGATIVE_CONTROL_ACT_LOCAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-CA-01/mutants/m3_absent_to_zero.dfy	NEGATIVE_CONTROL_ACT_LOCAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-CA-01/mutants/m4_wrong_profile.dfy	NEGATIVE_CONTROL_ACT_LOCAL	no	-	
+.factory/evidence/ACT-CLINEMM-VTK-TOCA-01-C1/w0/w0.dfy	FROZEN_HISTORICAL	no	-	
+tools/formal-verification/verification/aa01.auto-approval-authority.dfy	ACTIVE_AUTHORITATIVE	no	-	apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c1.correspondence.test.ts;factory/inventories/harness-parity/capabilities.json;factory/inventories/harness-parity/dsh/semantic.dsh02c1.json;factory/inventories/harness-parity/dsh/semantic.dsh02c2.json
+tools/formal-verification/verification/aa02c2.authority-conservation.dfy	ACTIVE_AUTHORITATIVE	no	-	apps/vscode/src/sdk/__tests__/act-clinemm-aa-02-c2-c1.formal-correspondence.test.ts;tools/formal-verification/verification/aa02c2.formal-verify.ts;tools/formal-verification/verification/aa02c2c1.formal-correspondence.ts;tools/formal-verification/verification/aa02c3c1.formal-verify.ts
+tools/formal-verification/verification/aa02c2c1.correspondence-harness.dfy	ACTIVE_SUPPORT	no	-	apps/vscode/src/sdk/__tests__/act-clinemm-aa-02-c2-c1.formal-correspondence.test.ts;apps/vscode/src/sdk/__tests__/act-clinemm-aa-02-c2.authority-conservation.test.ts;tools/formal-verification/verification/aa02c2c1.formal-correspondence.ts
+tools/formal-verification/verification/aa02c3c1.composed-lifecycle.dfy	ACTIVE_AUTHORITATIVE	no	-	apps/vscode/src/sdk/__tests__/act-clinemm-aa-02-c3-c1.formal-correspondence.test.ts;tools/formal-verification/verification/aa02c3c1.formal-correspondence.ts;tools/formal-verification/verification/aa02c3c1.formal-verify.ts;tools/formal-verification/verification/aa02c3c2.formal-verify.ts
+tools/formal-verification/verification/aa02c3c1.correspondence-harness.dfy	ACTIVE_SUPPORT	no	-	apps/vscode/src/sdk/__tests__/act-clinemm-aa-02-c3-c1.formal-correspondence.test.ts;tools/formal-verification/verification/aa02c3c1.formal-correspondence.ts
+tools/formal-verification/verification/aa02c3c2.batch-authority.dfy	ACTIVE_AUTHORITATIVE	no	-	tools/formal-verification/verification/aa02c3c2.formal-correspondence.ts;tools/formal-verification/verification/aa02c3c2.formal-verify.ts;tools/formal-verification/verification/aa02c3c3c1.formal-verify.ts
+tools/formal-verification/verification/aa02c3c2.correspondence-harness.dfy	ACTIVE_SUPPORT	no	-	apps/vscode/src/sdk/__tests__/act-clinemm-aa-02-c3-c2.formal-correspondence.test.ts;tools/formal-verification/verification/aa02c3c2.formal-correspondence.ts
+tools/formal-verification/verification/aa02c3c3c1.correspondence-harness.dfy	ACTIVE_SUPPORT	no	-	apps/vscode/src/sdk/__tests__/act-clinemm-aa-02-c3-c3-c1.formal-correspondence.test.ts;tools/formal-verification/verification/aa02c3c3c1.formal-correspondence.ts
+tools/formal-verification/verification/aa02c3c3c1.literal-argument-authority.dfy	ACTIVE_AUTHORITATIVE	no	-	tools/formal-verification/verification/aa02c3c3c1.formal-correspondence.ts;tools/formal-verification/verification/aa02c3c3c1.formal-verify.ts
+tools/formal-verification/verification/aa02c3c4.correspondence-harness.dfy	ACTIVE_SUPPORT	no	-	apps/vscode/src/sdk/__tests__/act-clinemm-aa-02-c3-c4.formal-correspondence.test.ts
+tools/formal-verification/verification/aa02c3c4.residual-opaque-authority.dfy	ACTIVE_AUTHORITATIVE	no	-	tools/formal-verification/verification/aa02c3c4.formal-verify.ts;tools/formal-verification/verification/aa02c3c4c1.formal-verify.ts;tools/formal-verification/verification/aa02c5.formal-verify.ts;tools/formal-verification/verification/aa0505c1.formal-verify.ts
+tools/formal-verification/verification/aa02c3c4c1.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	apps/vscode/src/sdk/__tests__/act-clinemm-aa-02-c3-c4-c1.formal-correspondence.test.ts
+tools/formal-verification/verification/aa02c3c4c1.diagnostic-lifecycle.dfy	ACTIVE_AUTHORITATIVE	yes	A	tools/formal-verification/verification/aa02c3c4c1.formal-verify.ts;tools/formal-verification/verification/aa02c5.formal-verify.ts;tools/formal-verification/verification/aa0505c1.formal-verify.ts;tools/formal-verification/verification/aa0507.formal-verify.ts
+tools/formal-verification/verification/aa02c5.baseline-relative-conservation.dfy	ACTIVE_AUTHORITATIVE	yes	A	tools/formal-verification/verification/aa02c5.formal-verify.ts;tools/formal-verification/verification/aa0502.formal-verify.ts;tools/formal-verification/verification/aa0502c2.formal-verify.ts;tools/formal-verification/verification/aa0505c1.formal-verify.ts
+tools/formal-verification/verification/aa02c5.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	tools/formal-verification/verification/aa02c5.correspondence-check.ts
+tools/formal-verification/verification/aa03.correspondence-harness.dfy	ACTIVE_SUPPORT	no	-	apps/vscode/src/sdk/__tests__/act-clinemm-aa-03.formal-correspondence.test.ts;tools/formal-verification/verification/aa03.formal-correspondence.ts
+tools/formal-verification/verification/aa03.task-evidence-view.dfy	ACTIVE_AUTHORITATIVE	no	-	apps/vscode/src/sdk/__tests__/act-clinemm-aa-03.formal-correspondence.test.ts;tools/formal-verification/verification/aa03.formal-correspondence.ts
+tools/formal-verification/verification/aa03c1.correspondence-harness.dfy	ACTIVE_SUPPORT	no	-	apps/vscode/src/sdk/__tests__/act-clinemm-aa-03-c1.formal-correspondence.test.ts;tools/formal-verification/verification/aa03c1.formal-correspondence.ts
+tools/formal-verification/verification/aa03c1.grant-commit.dfy	ACTIVE_AUTHORITATIVE	no	-	apps/vscode/src/sdk/__tests__/act-clinemm-aa-03-c1.formal-correspondence.test.ts;tools/formal-verification/verification/aa03c1.formal-correspondence.ts
+tools/formal-verification/verification/aa0403.linux-containment-backend.dfy	ACTIVE_AUTHORITATIVE	yes	A	tools/formal-verification/verification/aa0403.formal-verify.ts
+tools/formal-verification/verification/aa0403.model-harness.dfy	ACTIVE_SUPPORT	yes	A	tools/formal-verification/verification/aa0403.correspondence-check.ts
+tools/formal-verification/verification/aa0403.mutant-containment-fallback.dfy	ACTIVE_AUTHORITATIVE	yes	A	tools/formal-verification/verification/aa0403.formal-verify.ts
+tools/formal-verification/verification/aa0502.scoped-integrity-authority.dfy	ACTIVE_AUTHORITATIVE	yes	A	tools/formal-verification/verification/aa0502.formal-verify.ts;tools/formal-verification/verification/aa0502c2.formal-verify.ts
+tools/formal-verification/verification/aa0502c2.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	tools/formal-verification/verification/aa0502c2.correspondence-check.ts
+tools/formal-verification/verification/aa0502c2.protection-binding.dfy	ACTIVE_AUTHORITATIVE	yes	A	tools/formal-verification/verification/aa0502c2.formal-verify.ts
+tools/formal-verification/verification/aa0505c1.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	sdk/packages/core/src/runtime/command-policy/command-parser-fidelity.correspondence.test.ts;tools/formal-verification/verification/aa0505c1.correspondence-check.ts
+tools/formal-verification/verification/aa0505c1.parser-fidelity-closure.dfy	ACTIVE_AUTHORITATIVE	yes	A	tools/formal-verification/verification/aa0505c1.formal-verify.ts
+tools/formal-verification/verification/aa0506.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	tools/formal-verification/verification/aa0506.correspondence-check.ts
+tools/formal-verification/verification/aa0506.inspection-toolchain-authority.dfy	ACTIVE_AUTHORITATIVE	yes	A	apps/vscode/src/sdk/aa0525.sdt02-recon-workload.witness.test.ts;tools/formal-verification/verification/aa0507.formal-verify.ts
+tools/formal-verification/verification/aa0507.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	tools/formal-verification/verification/aa0507.correspondence-check.ts
+tools/formal-verification/verification/aa0507.task-resource-toolchain-authority.dfy	ACTIVE_AUTHORITATIVE	yes	A	tools/formal-verification/verification/aa0507.formal-verify.ts
+tools/formal-verification/verification/aa0508.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	tools/formal-verification/verification/aa0508.correspondence-check.ts
+tools/formal-verification/verification/aa0508.toolchain-readiness-diagnostics.dfy	ACTIVE_AUTHORITATIVE	yes	A	
+tools/formal-verification/verification/aa0509.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	tools/formal-verification/verification/aa0509.correspondence-check.ts
+tools/formal-verification/verification/aa0509.operator-task-resource-review.dfy	ACTIVE_AUTHORITATIVE	yes	A	
+tools/formal-verification/verification/aa0510.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	tools/formal-verification/verification/aa0510.correspondence-check.ts
+tools/formal-verification/verification/aa0510.repository-inspection-workflow.dfy	ACTIVE_AUTHORITATIVE	yes	A	
+tools/formal-verification/verification/aa0511c1.context-correspondence.dfy	ACTIVE_AUTHORITATIVE	yes	A	
+tools/formal-verification/verification/aa0511c1.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	tools/formal-verification/verification/aa0511c1.correspondence-check.ts
+tools/formal-verification/verification/aa0511c4.bounded-transform-eligibility.dfy	ACTIVE_AUTHORITATIVE	yes	A	
+tools/formal-verification/verification/aa0511c4.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	tools/formal-verification/verification/aa0511c4.correspondence-check.ts
+tools/formal-verification/verification/aa0512.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	tools/formal-verification/verification/aa0512.correspondence-check.ts
+tools/formal-verification/verification/aa0512.five-occurrence-workload.dfy	ACTIVE_AUTHORITATIVE	yes	A	
+tools/formal-verification/verification/aa0513.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	tools/formal-verification/verification/aa0513.correspondence-check.ts
+tools/formal-verification/verification/aa0513.readiness-correlation.dfy	ACTIVE_AUTHORITATIVE	yes	A	
+tools/formal-verification/verification/aa0514c1.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	
+tools/formal-verification/verification/aa0514c1.decision-contract.dfy	ACTIVE_AUTHORITATIVE	yes	A	apps/vscode/src/sdk/aa0514c1.decision-contract.witness.test.ts
+tools/formal-verification/verification/aa0515c1.corpus-delivery-accounting.dfy	ACTIVE_AUTHORITATIVE	yes	A	
+tools/formal-verification/verification/aa0515c1.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	apps/vscode/src/sdk/aa0515c1.delivery-transition.correspondence.test.ts;tools/formal-verification/verification/aa0515c1.correspondence-check.ts
+tools/formal-verification/verification/aa0516c1.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	
+tools/formal-verification/verification/aa0516c1.dogfood-workload-ledger.dfy	ACTIVE_AUTHORITATIVE	yes	A	
+tools/formal-verification/verification/aa0519c1.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	
+tools/formal-verification/verification/aa0519c1.dhp-repository-inspection.dfy	ACTIVE_AUTHORITATIVE	yes	A	
+tools/formal-verification/verification/aa0521c1.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	
+tools/formal-verification/verification/aa0521c1.repository-inspection-qualification.dfy	ACTIVE_AUTHORITATIVE	yes	A	tools/formal-verification/verification/aa0521c3.mutants.ts;tools/formal-verification/verification/aa0524c2.mutants.ts
+tools/formal-verification/verification/aa0521c3.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	
+tools/formal-verification/verification/aa0521c3.integrated-readiness.dfy	ACTIVE_AUTHORITATIVE	yes	A	tools/formal-verification/verification/aa0521c3.mutants.ts
+tools/formal-verification/verification/aa0522.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	
+tools/formal-verification/verification/aa0522.editor-recon-workload.dfy	ACTIVE_AUTHORITATIVE	yes	A	tools/formal-verification/verification/aa0524c2.mutants.ts
+tools/formal-verification/verification/aa0522c1.bounded-filename-matching.dfy	ACTIVE_AUTHORITATIVE	yes	A	apps/vscode/src/sdk/aa0525.sdt02-recon-workload.witness.test.ts
+tools/formal-verification/verification/aa0522c1.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	
+tools/formal-verification/verification/aa0523.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	
+tools/formal-verification/verification/aa0523.sdt-dogfood-workload.dfy	ACTIVE_AUTHORITATIVE	yes	A	tools/formal-verification/verification/aa0524c2.mutants.ts
+tools/formal-verification/verification/aa0524.context-bound-toolchain-readiness.dfy	ACTIVE_AUTHORITATIVE	yes	A	tools/formal-verification/verification/aa0524c2.mutants.ts
+tools/formal-verification/verification/aa0524.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	
+tools/formal-verification/verification/aa0524c1.dogfood-readiness-provider.dfy	ACTIVE_AUTHORITATIVE	yes	A	tools/formal-verification/verification/aa0524c2.mutants.ts
+tools/formal-verification/verification/aa0524c2.actual-verification-producer.dfy	ACTIVE_AUTHORITATIVE	yes	A	tools/formal-verification/verification/aa0524c2.mutants.ts
+tools/formal-verification/verification/aa0524c2.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	tools/formal-verification/verification/aa0524c2.correspondence-check.ts
+tools/formal-verification/verification/aa0525.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	
+tools/formal-verification/verification/aa0525.sdt02-recon-workload.dfy	ACTIVE_AUTHORITATIVE	yes	A	
+tools/formal-verification/verification/brq02.baseline-relative-qualification.dfy	ACTIVE_AUTHORITATIVE	no	-	.factory/acts/ACT-CLINEMM-VE-BRQ-02-C1/probe/brq02c1.red.ts;.factory/acts/ACT-CLINEMM-VE-BRQ-04-B-C2/canonical/brq-target-receipt-final.txt;.factory/acts/ACT-CLINEMM-VE-BRQ-04-B-C2/canonical/brq-target-receipt-first.txt;.factory/acts/ACT-CLINEMM-VE-BRQ-04-B-C2/subject-identity.txt
+tools/formal-verification/verification/brq02.execution-harness.dfy	ACTIVE_SUPPORT	no	-	.factory/acts/ACT-CLINEMM-VE-BRQ-04-B-C2/canonical/brq-target-receipt-final.txt;.factory/acts/ACT-CLINEMM-VE-BRQ-04-B-C2/canonical/brq-target-receipt-first.txt;.factory/acts/ACT-CLINEMM-VE-BRQ-04-B-C2/subject-identity.txt;.factory/acts/ACT-CLINEMM-VE-BRQ-04-B-C3/predecessor-manifest-verification.txt
+tools/formal-verification/verification/bwa02.structured-join-authority.dfy	ACTIVE_AUTHORITATIVE	no	-	tools/formal-verification/gate/kernels.ts
+tools/formal-verification/verification/ccc01c1.execution-harness.dfy	ACTIVE_SUPPORT	yes	A	tools/formal-verification/verification/ccc01c1.correspondence.ts
+tools/formal-verification/verification/ccc01c1.resume-compaction-continuity.dfy	ACTIVE_AUTHORITATIVE	yes	A	tools/formal-verification/verification/ccc01c1.correspondence.ts
+tools/formal-verification/verification/ccc01c2.execution-harness.dfy	ACTIVE_SUPPORT	yes	A	tools/formal-verification/verification/ccc01c2.correspondence.ts
+tools/formal-verification/verification/ccc01c2.resume-compaction-continuity.dfy	ACTIVE_AUTHORITATIVE	yes	A	tools/formal-verification/verification/ccc01c2.correspondence.ts
+tools/formal-verification/verification/cfp02.compaction-fact-conservation.dfy	ACTIVE_AUTHORITATIVE	no	-	.factory/acts/ACT-CLINEMM-VTK-CFP-02/PROOF-RESULTS.json;.factory/acts/ACT-CLINEMM-VTK-CFP-02/cfp02-formal-verify-receipt.json;.factory/acts/ACT-CLINEMM-VTK-CFP-03/cfp02-formal-verify-receipt.json;.factory/acts/ACT-CLINEMM-VTK-CFP-04/FORMAL-REPLAY-CORRESPONDENCE.json
+tools/formal-verification/verification/cfp02.execution-harness.dfy	ACTIVE_SUPPORT	no	-	tools/formal-verification/verification/cfp02.formal-verify.ts
+tools/formal-verification/verification/cfp04.replay-harness.dfy	ACTIVE_SUPPORT	no	-	.factory/acts/ACT-CLINEMM-VTK-CFP-04/FORMAL-REPLAY-CORRESPONDENCE.json;.factory/acts/ACT-CLINEMM-VTK-CFP-04/cfp04-replay-correspondence-receipt.json;tools/formal-verification/verification/cfp04.replay-correspondence.ts
+tools/formal-verification/verification/cfp05.selection-harness.dfy	ACTIVE_SUPPORT	no	-	.factory/acts/ACT-CLINEMM-VTK-CFP-05/FORMAL-SELECTION-CORRESPONDENCE.json;.factory/acts/ACT-CLINEMM-VTK-CFP-05/cfp05-selection-correspondence-receipt.json;tools/formal-verification/verification/cfp05.selection-correspondence.ts
+tools/formal-verification/verification/dhp0302.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	M	sdk/packages/core/src/session/services/dhp0302.formal-correspondence.test.ts;tools/formal-verification/verification/dhp0302.formal-correspondence.ts
+tools/formal-verification/verification/dhp0302.durable-reference.model.dfy	ACTIVE_AUTHORITATIVE	yes	M	sdk/packages/core/src/session/services/dhp0302.formal-correspondence.test.ts;tools/formal-verification/verification/dhp0302.formal-correspondence.ts
+tools/formal-verification/verification/dhp0303.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	M	sdk/packages/core/src/extensions/context/dhp0303.formal-correspondence.test.ts;tools/formal-verification/verification/dhp0303.formal-correspondence.ts
+tools/formal-verification/verification/dhp0303.predictive-pressure.model.dfy	ACTIVE_AUTHORITATIVE	yes	M	tools/formal-verification/verification/dhp0303.formal-correspondence.ts
+tools/formal-verification/verification/dhp0304.admission-settlement.model.dfy	ACTIVE_AUTHORITATIVE	yes	A	
+tools/formal-verification/verification/dhp0304.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	apps/vscode/src/sdk/__tests__/dhp0304.oracle-correspondence.test.ts
+tools/formal-verification/verification/dhp0304c1.admission-settlement.model.dfy	ACTIVE_AUTHORITATIVE	yes	A	
+tools/formal-verification/verification/dhp0304c1.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	apps/vscode/src/sdk/__tests__/dhp0304c1.oracle-correspondence.test.ts
+tools/formal-verification/verification/dhp0304c2.classification-harness.dfy	ACTIVE_SUPPORT	yes	A	apps/vscode/src/sdk/__tests__/dhp0304c2.oracle-correspondence.test.ts
+tools/formal-verification/verification/dhp0304c2.classification-persistence.model.dfy	ACTIVE_AUTHORITATIVE	yes	A	
+tools/formal-verification/verification/dhp0304c3.atomic-commit-harness.dfy	ACTIVE_SUPPORT	yes	A	apps/vscode/src/sdk/__tests__/dhp0304c3.oracle-correspondence.test.ts
+tools/formal-verification/verification/dhp0304c3.atomic-commit.model.dfy	ACTIVE_AUTHORITATIVE	yes	A	
+tools/formal-verification/verification/dhp0305.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	sdk/packages/core/src/runtime/host/dhp0305.formal-correspondence.test.ts;tools/formal-verification/verification/dhp0305.formal-correspondence.ts
+tools/formal-verification/verification/dhp0305.session-artifact-version.model.dfy	ACTIVE_AUTHORITATIVE	yes	A	sdk/packages/core/src/runtime/host/dhp0305.formal-correspondence.test.ts;tools/formal-verification/verification/dhp0305.formal-correspondence.ts
+tools/formal-verification/verification/dhp0307.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	sdk/packages/core/src/session/dhp0307.formal-correspondence.test.ts;tools/formal-verification/verification/dhp0307.formal-correspondence.ts
+tools/formal-verification/verification/dhp0307.session-fork-cut.model.dfy	ACTIVE_AUTHORITATIVE	yes	A	sdk/packages/core/src/session/dhp0307.formal-correspondence.test.ts;tools/formal-verification/verification/dhp0307.formal-correspondence.ts
+tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy	ACTIVE_AUTHORITATIVE	yes	A	
+tools/formal-verification/verification/haa0208.admission-evidence-contract.dfy	ACTIVE_AUTHORITATIVE	no	-	apps/vscode/src/sdk/__tests__/fixtures/haa0209.passive-admission-evidence-representation.ts
+tools/formal-verification/verification/haa0208.admission-evidence-properties.dfy	ACTIVE_AUTHORITATIVE	no	-	
+tools/formal-verification/verification/haa0401.projection-harness.dfy	ACTIVE_SUPPORT	no	-	tools/formal-verification/verification/haa0401.projection-cross-check.ts
+tools/formal-verification/verification/haa0401.shape-invariant-tool-result-projection.dfy	ACTIVE_AUTHORITATIVE	no	-	.factory/acts/ACT-CLINEMM-HAA-04-02-C1/haa0402c1-mutant-c-wrong-omission-arithmetic.txt;tools/formal-verification/verification/haa0401.projection-cross-check.ts;tools/formal-verification/verification/haa0402c2.mutants.ts
+tools/formal-verification/verification/haa0402c1.composed-structured-projection.dfy	ACTIVE_AUTHORITATIVE	no	-	.factory/acts/ACT-CLINEMM-HAA-04-02-C1/haa0402c1-mutant-a-per-leaf-aggregate-escape.txt;.factory/acts/ACT-CLINEMM-HAA-04-02-C1/haa0402c1-mutant-b-equal-share-refusal.txt;.factory/acts/ACT-CLINEMM-HAA-04-02-C1/haa0402c1-mutant-d-protected-query-rewrite.txt;.factory/acts/ACT-CLINEMM-HAA-04-02-C1/haa0402c1-mutant-e-stale-revision.txt
+tools/formal-verification/verification/haa0402c1.structured-harness.dfy	ACTIVE_SUPPORT	no	-	tools/formal-verification/verification/haa0402c1.structured-cross-check.ts
+tools/formal-verification/verification/haa0402c2.composed-omission-conservation.dfy	ACTIVE_AUTHORITATIVE	no	-	.factory/acts/ACT-CLINEMM-HAA-04-02-C2/haa0402c2-dafny-audit.txt;.factory/acts/ACT-CLINEMM-HAA-04-02-C2/haa0402c2-mutant-i-infeasible-empty.txt;.factory/acts/ACT-CLINEMM-HAA-04-02-C2/haa0402c2-mutant-ii-marker-counted-as-origin.txt;.factory/acts/ACT-CLINEMM-HAA-04-02-C2/haa0402c2-mutant-ii-off-by-one-omitted.txt
+tools/formal-verification/verification/haa0402c2.late-harness.dfy	ACTIVE_SUPPORT	no	-	.factory/acts/ACT-CLINEMM-HAA-04-02-C2/haa0402c2-dafny-audit.txt;tools/formal-verification/verification/haa0402c2.late-cross-check.ts
+tools/formal-verification/verification/haa0403.context-economics-attribution.dfy	ACTIVE_AUTHORITATIVE	no	-	.factory/acts/ACT-CLINEMM-HAA-04-03/haa0403-mutant-a-dedup-by-usage-value.txt;.factory/acts/ACT-CLINEMM-HAA-04-03/haa0403-mutant-b-repeated-receipt-counted-twice.txt;.factory/acts/ACT-CLINEMM-HAA-04-03/haa0403-mutant-c-missing-component-zero.txt;.factory/acts/ACT-CLINEMM-HAA-04-03/haa0403-mutant-c-overlapping-counted-twice.txt
+tools/formal-verification/verification/haa0403.harness.dfy	ACTIVE_SUPPORT	no	-	tools/formal-verification/verification/haa0403.cross-check.ts
+tools/formal-verification/verification/haa0403c5.binding-qualification.dfy	ACTIVE_AUTHORITATIVE	no	-	.factory/acts/ACT-CLINEMM-HAA-04-03-C5/haa0403c5-mutant-a01-ignore-explicit-disable.txt;.factory/acts/ACT-CLINEMM-HAA-04-03-C5/haa0403c5-mutant-a01-ignore-profile-gate.txt;.factory/acts/ACT-CLINEMM-HAA-04-03-C5/haa0403c5-mutant-b1-ambiguous-joined.txt;.factory/acts/ACT-CLINEMM-HAA-04-03-C5/haa0403c5-mutant-b1-missing-identity-joined.txt
+tools/formal-verification/verification/haa0403c5.harness.dfy	ACTIVE_SUPPORT	no	-	apps/vscode/src/sdk/__tests__/haa0403c5-binding-oracle-correspondence.test.ts;tools/formal-verification/verification/haa0403c5.formal-correspondence.ts
+tools/formal-verification/verification/haa0403c6c1.harness.dfy	ACTIVE_SUPPORT	no	-	.factory/acts/ACT-CLINEMM-HAA-04-03-C6-C1/haa0403c6c1-source-admission-manifest-check.txt;.factory/acts/ACT-CLINEMM-HAA-04-03-C6-C1/haa0403c6c1-subject-diff.txt;apps/vscode/src/sdk/__tests__/haa0403c6c1-scope-comparability-oracle-correspondence.test.ts;tools/formal-verification/verification/haa0403c6c1.formal-correspondence.ts
+tools/formal-verification/verification/haa0403c6c1.scope-comparability.dfy	ACTIVE_AUTHORITATIVE	no	-	.factory/acts/ACT-CLINEMM-HAA-04-03-C6-C1/haa0403c6c1-mutant-a1-absent-both-skipped.txt;.factory/acts/ACT-CLINEMM-HAA-04-03-C6-C1/haa0403c6c1-mutant-b1-drop-required-dimension.txt;.factory/acts/ACT-CLINEMM-HAA-04-03-C6-C1/haa0403c6c1-mutant-c1-one-sided-missing-compatible.txt;.factory/acts/ACT-CLINEMM-HAA-04-03-C6-C1/haa0403c6c1-mutant-d1-ignore-known-mismatch.txt
+tools/formal-verification/verification/haa0403c7.harness.dfy	ACTIVE_SUPPORT	no	-	apps/vscode/src/sdk/__tests__/haa0403c7-submission-lineage-oracle-correspondence.test.ts;tools/formal-verification/verification/haa0403c7.formal-correspondence.ts
+tools/formal-verification/verification/haa0403c7.submission-lineage-authority.dfy	ACTIVE_AUTHORITATIVE	no	-	.factory/acts/ACT-CLINEMM-HAA-04-03-C7-C1/haa0403c7-mutant-s1-certify-completion.txt;.factory/acts/ACT-CLINEMM-HAA-04-03-C7-C1/haa0403c7-mutant-s1-certify-denied-before-admission.txt;.factory/acts/ACT-CLINEMM-HAA-04-03-C7-C1/haa0403c7-mutant-s1-certify-preparation.txt;.factory/acts/ACT-CLINEMM-HAA-04-03-C7-C1/haa0403c7-mutant-s1-certify-unadmitted-invocation.txt
+tools/formal-verification/verification/haa0403c7c1.exact-submission-scope.dfy	ACTIVE_AUTHORITATIVE	yes	A	.factory/acts/ACT-CLINEMM-HAA-04-03-C7-C1/haa0403c7c1-mutant-c1s2a-accept-absent-task.txt;.factory/acts/ACT-CLINEMM-HAA-04-03-C7-C1/haa0403c7c1-mutant-c1s2a-drop-task-comparison.txt;.factory/acts/ACT-CLINEMM-HAA-04-03-C7-C1/haa0403c7c1-mutant-c1s2b-compare-session-prep-only.txt;.factory/acts/ACT-CLINEMM-HAA-04-03-C7-C1/haa0403c7c1-mutant-c1s2b-mismatched-task-advances-predecessor.txt
+tools/formal-verification/verification/haa0403c7c1.harness.dfy	ACTIVE_SUPPORT	yes	A	apps/vscode/src/sdk/__tests__/haa0403c7c1-exact-submission-scope-oracle-correspondence.test.ts
+tools/formal-verification/verification/haa0403c7c2.archive-scope-qualification.dfy	ACTIVE_AUTHORITATIVE	yes	A	.factory/acts/ACT-CLINEMM-HAA-04-03-C7-C2-C1/haa0403c7c2-mutant-x1-accept-absent-identity.txt;.factory/acts/ACT-CLINEMM-HAA-04-03-C7-C2-C1/haa0403c7c2-mutant-x1-omit-task-equality.txt;.factory/acts/ACT-CLINEMM-HAA-04-03-C7-C2-C1/haa0403c7c2-mutant-x2-count-all-candidates.txt;.factory/acts/ACT-CLINEMM-HAA-04-03-C7-C2-C1/haa0403c7c2-mutant-x3-ambiguous-attaches-attempts.txt
+tools/formal-verification/verification/haa0403c7c2.harness.dfy	ACTIVE_SUPPORT	yes	A	apps/vscode/src/sdk/__tests__/haa0403c7c2-archive-scope-oracle-correspondence.test.ts;tools/formal-verification/verification/haa0403c7c2.formal-correspondence.ts
+tools/formal-verification/verification/haa0404.compaction-economics-composition.dfy	ACTIVE_AUTHORITATIVE	yes	A	.factory/acts/ACT-CLINEMM-HAA-04-04/haa0404-mutant-m1-accept-absent-identity.txt;.factory/acts/ACT-CLINEMM-HAA-04-04/haa0404-mutant-m2-clip-growth.txt;.factory/acts/ACT-CLINEMM-HAA-04-04/haa0404-mutant-m2-compare-incompatible-estimates.txt;.factory/acts/ACT-CLINEMM-HAA-04-04/haa0404-mutant-m3-eligibility-is-installation.txt
+tools/formal-verification/verification/haa0404.harness.dfy	ACTIVE_SUPPORT	yes	A	tools/formal-verification/verification/haa0404.cross-check.ts
+tools/formal-verification/verification/haa0502.myc-recall-provenance.dfy	ACTIVE_AUTHORITATIVE	yes	A	tools/formal-verification/verification/haa0502.correspondence.ts
+tools/formal-verification/verification/haa0503.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	tools/formal-verification/verification/haa0503.correspondence.ts
+tools/formal-verification/verification/haa0503.host-mediated-extension-hook-contract.dfy	ACTIVE_AUTHORITATIVE	yes	A	sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.extension-hook-granularity.haa0503c1.correspondence.test.ts;tools/formal-verification/verification/haa0503.correspondence.ts
+tools/formal-verification/verification/haa0503c1.contribution-granularity.dfy	ACTIVE_AUTHORITATIVE	yes	A	sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.extension-hook-granularity.haa0503c1.correspondence.test.ts
+tools/formal-verification/verification/haa0503c1.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.extension-hook-granularity.haa0503c1.correspondence.test.ts
+tools/formal-verification/verification/haa0504.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	M	tools/formal-verification/verification/haa0504.correspondence.ts
+tools/formal-verification/verification/haa0504.recall-final-request-provenance.dfy	ACTIVE_AUTHORITATIVE	yes	M	tools/formal-verification/verification/haa0504.correspondence.ts
+tools/formal-verification/verification/harness_bwa02_correspondence.dfy	ACTIVE_SUPPORT	no	-	tools/formal-verification/gate/kernels.ts
+tools/formal-verification/verification/harness_classify.dfy	ACTIVE_SUPPORT	no	-	
+tools/formal-verification/verification/harness_editor_approval.dfy	ACTIVE_SUPPORT	no	-	tools/formal-verification/gate/kernels.ts;tools/formal-verification/verification/vtk04.differential.ts
+tools/formal-verification/verification/harness_sweep.dfy	ACTIVE_SUPPORT	no	-	tools/formal-verification/gate/kernels.ts;tools/formal-verification/verification/differential.ts
+tools/formal-verification/verification/harness_vcc04a_correspondence.dfy	ACTIVE_SUPPORT	no	-	
+tools/formal-verification/verification/harness_vcc04b_correspondence.dfy	ACTIVE_SUPPORT	no	-	tools/formal-verification/verification/vcc04b.differential.ts
+tools/formal-verification/verification/harness_vtk03.dfy	ACTIVE_SUPPORT	no	-	tools/formal-verification/gate/kernels.ts;tools/formal-verification/verification/vtk03.differential.ts
+tools/formal-verification/verification/harness_vtk05_correspondence.dfy	ACTIVE_SUPPORT	no	-	apps/vscode/src/sdk/__tests__/containment-authority-integration.vtk05c4.test.ts;tools/formal-verification/gate/kernels.ts
+tools/formal-verification/verification/harness_vtk06.dfy	ACTIVE_SUPPORT	no	-	tools/formal-verification/gate/kernels.ts;tools/formal-verification/verification/vtk06.differential.ts
+tools/formal-verification/verification/harness_vtk07.dfy	ACTIVE_SUPPORT	no	-	tools/formal-verification/gate/kernels.ts;tools/formal-verification/verification/vtk07.differential.ts
+tools/formal-verification/verification/harness_vtk07_composition.dfy	ACTIVE_SUPPORT	no	-	tools/formal-verification/gate/vtk-qualify.ts;tools/formal-verification/verification/vtk07.composition.differential.ts
+tools/formal-verification/verification/mutants/aa0521c1_m1.alias_as_callable.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0521c1_m2.selection_as_admission.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0521c1_m3.revoked_permits.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0521c1_m4.truncation_as_complete.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0521c1_m5.unavailable_not_reported.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0521c1_m6.mutation_visible.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0521c1_m7.guidance_as_success.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0521c1_m8.missing_evidence_positive.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0521c1_m9.unqualified_default_truthful.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0522_m1.newkeys_three_claims_sixty_four.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0522_m2.truncation_as_completion.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0522_m3.case_insensitive_filter.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0522_m4.membership_overrides_scope.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0522_m5.path_string_is_readiness.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0522_m6.domain_cross_support.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0522_m7.explicit_disable_ignored.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0522_m8.source_candidate_admitted.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0522c1_m1.legacy_case_sensitive_broken.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0522c1_m2.case_insensitive_made_sensitive.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0522c1_m3.pattern_as_substring.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0522c1_m4.authority_revoked_ignored.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0522c1_m4_aa0522_revoked_ignored.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0522c1_m5.truncation_as_completion.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0522c1_m6.pattern_group_collapsed.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0522c1_m7.explicit_disable_ignored.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0522c1_m7_aa0522_explicit_disable_ignored.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0523_m1.newkeys_four_claims_sixty_nine.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0523_m2.truncation_as_exact_complete.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0523_m3.name_match_alone_completes_q02.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0523_m4.resource_grant_ignored.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0523_m5.terminal_alone_completes.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0523_m6.listing_is_readiness.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0523_m7.elapsed_label_is_measured_wait.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0524_m1.duplicate_key_instead_of_nine.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0524_m2.source_gate_removed.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0524_m3.configuration_revision_ignored.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0524_m4.exit_zero_is_evidence.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0524_m5.diagnostic_grants_authority.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0524_m6.no_tests_is_success.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0524_m7.path_label_disclosed.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0525_m1.eight_keys_claim_seventy_eight.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0525_m2.over_bound_reported_complete.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0525_m3.refusal_loses_to_completion.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0525_m4.repository_grant_permits_execution.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0525_m5.discovery_establishes_readiness.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0525_m6.one_component_completes_the_rest.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0525_m7.supported_host_facts_entail_digest.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/aa0525_m8.fixture_claims_measured_improvement.dfy	NEGATIVE_CONTROL	yes	A	
+tools/formal-verification/verification/mutants/bwa02_m01.implicit_yield.dfy	NEGATIVE_CONTROL	no	-	tools/formal-verification/gate/kernels.ts
+tools/formal-verification/verification/mutants/bwa02_m02.nonok_detach.dfy	NEGATIVE_CONTROL	no	-	tools/formal-verification/gate/kernels.ts
+tools/formal-verification/verification/mutants/bwa02_m03.premature_continuation.dfy	NEGATIVE_CONTROL	no	-	tools/formal-verification/gate/kernels.ts
+tools/formal-verification/verification/mutants/bwa02_m04.wrong_identity.dfy	NEGATIVE_CONTROL	no	-	tools/formal-verification/gate/kernels.ts
+tools/formal-verification/verification/mutants/bwa02_m05.deadline_renewal.dfy	NEGATIVE_CONTROL	no	-	tools/formal-verification/gate/kernels.ts
+tools/formal-verification/verification/mutants/bwa02_m06.cross_invocation_suppression.dfy	NEGATIVE_CONTROL	no	-	tools/formal-verification/gate/kernels.ts
+tools/formal-verification/verification/mutants/bwa02_m07.double_publication.dfy	NEGATIVE_CONTROL	no	-	tools/formal-verification/gate/kernels.ts
+tools/formal-verification/verification/mutants/dm01.settlement_erases_containment.dfy	NEGATIVE_CONTROL	no	-	tools/formal-verification/gate/kernels.ts
+tools/formal-verification/verification/mutants/dm02.stale_evidence_resolves.dfy	NEGATIVE_CONTROL	no	-	tools/formal-verification/gate/kernels.ts
+tools/formal-verification/verification/mutants/dm03.completion_ignores_containment.dfy	NEGATIVE_CONTROL	no	-	tools/formal-verification/gate/kernels.ts
+tools/formal-verification/verification/mutants/haa0208_m01.misattribution_unrelated.dfy	NEGATIVE_CONTROL	no	-	
+tools/formal-verification/verification/mutants/haa0208_m02.outcome_as_admission.dfy	NEGATIVE_CONTROL	no	-	
+tools/formal-verification/verification/mutants/haa0208_m03.absence_as_denial.dfy	NEGATIVE_CONTROL	no	-	
+tools/formal-verification/verification/mutants/haa0208_m04.arrival_order_conflict.dfy	NEGATIVE_CONTROL	no	-	
+tools/formal-verification/verification/mutants/haa0208_m05.authority_conferred.dfy	NEGATIVE_CONTROL	no	-	
+tools/formal-verification/verification/mutants/haa0208_m06.legacy_upgrade.dfy	NEGATIVE_CONTROL	no	-	
+tools/formal-verification/verification/mutants/haa0208_m07.readback_durability.dfy	NEGATIVE_CONTROL	no	-	
+tools/formal-verification/verification/mutants/opd01c1_m1.session_only_lookup.dfy	NEGATIVE_CONTROL	no	-	
+tools/formal-verification/verification/mutants/opd01c1_m2.weakened_applied_outcome.dfy	NEGATIVE_CONTROL	no	-	
+tools/formal-verification/verification/mutants/opd01c1_m3.always_unavailable.dfy	NEGATIVE_CONTROL	no	-	
+tools/formal-verification/verification/mutants/opd01c3c1_m1.session_only_lookup.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C1-FROZEN-SUBJECT-FORMAL-AND-COMPOSED-CLOSURE-01/evidence/dafny-mutants.txt
+tools/formal-verification/verification/mutants/opd01c3c1_m2.request_treated_as_applied.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C1-FROZEN-SUBJECT-FORMAL-AND-COMPOSED-CLOSURE-01/evidence/dafny-mutants.txt
+tools/formal-verification/verification/mutants/opd01c3c1_m3.false_detail_linkage.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C1-FROZEN-SUBJECT-FORMAL-AND-COMPOSED-CLOSURE-01/evidence/dafny-mutants.txt
+tools/formal-verification/verification/mutants/opd01c3c1_m4.skip_selection_coherence.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C1-FROZEN-SUBJECT-FORMAL-AND-COMPOSED-CLOSURE-01/evidence/dafny-mutants.txt
+tools/formal-verification/verification/mutants/opd01c3c1_m5.always_unavailable.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C1-FROZEN-SUBJECT-FORMAL-AND-COMPOSED-CLOSURE-01/evidence/dafny-mutants.txt
+tools/formal-verification/verification/mutants/opd01c3c1_m6.diagnostic_changes_lifecycle.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C1-FROZEN-SUBJECT-FORMAL-AND-COMPOSED-CLOSURE-01/evidence/dafny-mutants.txt
+tools/formal-verification/verification/mutants/opd01c3c2_m1.session_only_lookup.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C2-SEMANTIC-CORRESPONDENCE-AND-CANONICAL-QUALIFICATION-CLOSURE-01/evidence/dafny-mutants.txt
+tools/formal-verification/verification/mutants/opd01c3c2_m2.request_treated_as_applied.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C2-SEMANTIC-CORRESPONDENCE-AND-CANONICAL-QUALIFICATION-CLOSURE-01/evidence/dafny-mutants.txt
+tools/formal-verification/verification/mutants/opd01c3c2_m3.false_detail_linkage.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C2-SEMANTIC-CORRESPONDENCE-AND-CANONICAL-QUALIFICATION-CLOSURE-01/evidence/dafny-mutants.txt
+tools/formal-verification/verification/mutants/opd01c3c2_m4.skip_selection_coherence.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C2-SEMANTIC-CORRESPONDENCE-AND-CANONICAL-QUALIFICATION-CLOSURE-01/evidence/dafny-mutants.txt
+tools/formal-verification/verification/mutants/opd01c3c2_m5.always_unavailable.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C2-SEMANTIC-CORRESPONDENCE-AND-CANONICAL-QUALIFICATION-CLOSURE-01/evidence/dafny-mutants.txt
+tools/formal-verification/verification/mutants/opd01c3c2_m6.diagnostic_changes_lifecycle.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C2-SEMANTIC-CORRESPONDENCE-AND-CANONICAL-QUALIFICATION-CLOSURE-01/evidence/dafny-mutants.txt
+tools/formal-verification/verification/mutants/opd01c3c2_m7.consumed_run_rejection.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C2-SEMANTIC-CORRESPONDENCE-AND-CANONICAL-QUALIFICATION-CLOSURE-01/evidence/dafny-mutants.txt
+tools/formal-verification/verification/mutants/opd01c3c2_m8.stale_owner_acceptance.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C2-SEMANTIC-CORRESPONDENCE-AND-CANONICAL-QUALIFICATION-CLOSURE-01/evidence/dafny-mutants.txt
+tools/formal-verification/verification/mutants/opd01c3c3_m1.session_only_lookup.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C3-PRODUCTION-COMPOSITION-AND-CANONICAL-GATE-CLOSURE-01/evidence/dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C5-CONTROLLER-TO-UI-CORRESPONDENCE-AND-CANONICAL-GATE-CLOSURE-01/evidence/predecessor-c3c3-checksums.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C7-OWNER-ADOPTION-AND-TERMINAL-ADMISSION-CLOSURE-01/evidence/w3-dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C9-FROZEN-SUBJECT-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/evidence/c9-correspondence-harness.txt
+tools/formal-verification/verification/mutants/opd01c3c3_m10.invalid_scalar_discards_siblings.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C3-PRODUCTION-COMPOSITION-AND-CANONICAL-GATE-CLOSURE-01/evidence/dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C5-CONTROLLER-TO-UI-CORRESPONDENCE-AND-CANONICAL-GATE-CLOSURE-01/evidence/predecessor-c3c3-checksums.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C7-OWNER-ADOPTION-AND-TERMINAL-ADMISSION-CLOSURE-01/evidence/w3-dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C9-FROZEN-SUBJECT-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/evidence/c9-correspondence-harness.txt
+tools/formal-verification/verification/mutants/opd01c3c3_m2.request_treated_as_applied.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C3-PRODUCTION-COMPOSITION-AND-CANONICAL-GATE-CLOSURE-01/evidence/dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C5-CONTROLLER-TO-UI-CORRESPONDENCE-AND-CANONICAL-GATE-CLOSURE-01/evidence/predecessor-c3c3-checksums.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C7-OWNER-ADOPTION-AND-TERMINAL-ADMISSION-CLOSURE-01/evidence/w3-dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C9-FROZEN-SUBJECT-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/evidence/c9-correspondence-harness.txt
+tools/formal-verification/verification/mutants/opd01c3c3_m3.false_detail_linkage.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C3-PRODUCTION-COMPOSITION-AND-CANONICAL-GATE-CLOSURE-01/evidence/dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C5-CONTROLLER-TO-UI-CORRESPONDENCE-AND-CANONICAL-GATE-CLOSURE-01/evidence/predecessor-c3c3-checksums.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C7-OWNER-ADOPTION-AND-TERMINAL-ADMISSION-CLOSURE-01/evidence/w3-dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C9-FROZEN-SUBJECT-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/evidence/c9-correspondence-harness.txt
+tools/formal-verification/verification/mutants/opd01c3c3_m4.skip_selection_coherence.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C3-PRODUCTION-COMPOSITION-AND-CANONICAL-GATE-CLOSURE-01/evidence/dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C5-CONTROLLER-TO-UI-CORRESPONDENCE-AND-CANONICAL-GATE-CLOSURE-01/evidence/predecessor-c3c3-checksums.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C7-OWNER-ADOPTION-AND-TERMINAL-ADMISSION-CLOSURE-01/evidence/w3-dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C9-FROZEN-SUBJECT-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/evidence/c9-correspondence-harness.txt
+tools/formal-verification/verification/mutants/opd01c3c3_m5.always_unavailable.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C3-PRODUCTION-COMPOSITION-AND-CANONICAL-GATE-CLOSURE-01/evidence/dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C5-CONTROLLER-TO-UI-CORRESPONDENCE-AND-CANONICAL-GATE-CLOSURE-01/evidence/predecessor-c3c3-checksums.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C7-OWNER-ADOPTION-AND-TERMINAL-ADMISSION-CLOSURE-01/evidence/w3-dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C9-FROZEN-SUBJECT-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/evidence/c9-correspondence-harness.txt
+tools/formal-verification/verification/mutants/opd01c3c3_m6.diagnostic_changes_lifecycle.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C3-PRODUCTION-COMPOSITION-AND-CANONICAL-GATE-CLOSURE-01/evidence/dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C5-CONTROLLER-TO-UI-CORRESPONDENCE-AND-CANONICAL-GATE-CLOSURE-01/evidence/predecessor-c3c3-checksums.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C7-OWNER-ADOPTION-AND-TERMINAL-ADMISSION-CLOSURE-01/evidence/w3-dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C9-FROZEN-SUBJECT-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/evidence/c9-correspondence-harness.txt
+tools/formal-verification/verification/mutants/opd01c3c3_m7.consumed_run_rejection.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C3-PRODUCTION-COMPOSITION-AND-CANONICAL-GATE-CLOSURE-01/evidence/dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C5-CONTROLLER-TO-UI-CORRESPONDENCE-AND-CANONICAL-GATE-CLOSURE-01/evidence/predecessor-c3c3-checksums.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C7-OWNER-ADOPTION-AND-TERMINAL-ADMISSION-CLOSURE-01/evidence/w3-dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C9-FROZEN-SUBJECT-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/evidence/c9-correspondence-harness.txt
+tools/formal-verification/verification/mutants/opd01c3c3_m8.stale_owner_acceptance.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C3-PRODUCTION-COMPOSITION-AND-CANONICAL-GATE-CLOSURE-01/evidence/dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C5-CONTROLLER-TO-UI-CORRESPONDENCE-AND-CANONICAL-GATE-CLOSURE-01/evidence/predecessor-c3c3-checksums.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C7-OWNER-ADOPTION-AND-TERMINAL-ADMISSION-CLOSURE-01/evidence/w3-dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C9-FROZEN-SUBJECT-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/evidence/c9-correspondence-harness.txt
+tools/formal-verification/verification/mutants/opd01c3c3_m9.owner_expected_unbound.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C3-PRODUCTION-COMPOSITION-AND-CANONICAL-GATE-CLOSURE-01/evidence/dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C5-CONTROLLER-TO-UI-CORRESPONDENCE-AND-CANONICAL-GATE-CLOSURE-01/evidence/predecessor-c3c3-checksums.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C7-OWNER-ADOPTION-AND-TERMINAL-ADMISSION-CLOSURE-01/evidence/w3-dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C9-FROZEN-SUBJECT-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/evidence/c9-correspondence-harness.txt
+tools/formal-verification/verification/mutants/opd01c3c8_m1.late_filter_after_translation.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C8-TERMINAL-ADMISSION-ATOMICITY-AND-CORRESPONDENCE-CLOSURE-01/evidence/w3-dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C9-FROZEN-SUBJECT-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/evidence/c9-correspondence-harness.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C9-FROZEN-SUBJECT-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/evidence/c9-model-verify-audit-mutants.txt;tools/formal-verification/verification/opd01c3c8.formal-verify.ts
+tools/formal-verification/verification/mutants/opd01c3c8_m2.wrong_generation_marker.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C8-TERMINAL-ADMISSION-ATOMICITY-AND-CORRESPONDENCE-CLOSURE-01/evidence/w3-dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C9-FROZEN-SUBJECT-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/evidence/c9-correspondence-harness.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C9-FROZEN-SUBJECT-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/evidence/c9-model-verify-audit-mutants.txt;tools/formal-verification/verification/opd01c3c8.formal-verify.ts
+tools/formal-verification/verification/mutants/opd01c3c8_m3.single_predecessor_start_adoption.dfy	NEGATIVE_CONTROL	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C8-TERMINAL-ADMISSION-ATOMICITY-AND-CORRESPONDENCE-CLOSURE-01/evidence/w3-dafny-mutants.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C9-FROZEN-SUBJECT-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/evidence/c9-correspondence-harness.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C9-FROZEN-SUBJECT-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/evidence/c9-model-verify-audit-mutants.txt;tools/formal-verification/verification/opd01c3c8.formal-verify.ts
+tools/formal-verification/verification/mutants/opd01c5c5_m1.digest_ignored.dfy	NEGATIVE_CONTROL	yes	A	tools/formal-verification/verification/mutants/gen-c5c5-mutants.ts;tools/formal-verification/verification/opd01c5.source-admission.ts
+tools/formal-verification/verification/mutants/opd01c5c5_m10.empty_roster_passes.dfy	NEGATIVE_CONTROL	yes	A	tools/formal-verification/verification/mutants/gen-c5c5-mutants.ts;tools/formal-verification/verification/opd01c5.source-admission.ts
+tools/formal-verification/verification/mutants/opd01c5c5_m11.idle_predicate_generalized.dfy	NEGATIVE_CONTROL	yes	A	tools/formal-verification/verification/mutants/gen-c5c5-mutants.ts;tools/formal-verification/verification/opd01c5.source-admission.ts
+tools/formal-verification/verification/mutants/opd01c5c5_m12.diagnostic_side_effect.dfy	NEGATIVE_CONTROL	yes	A	tools/formal-verification/verification/mutants/gen-c5c5-mutants.ts;tools/formal-verification/verification/opd01c5.source-admission.ts
+tools/formal-verification/verification/mutants/opd01c5c5_m2.scope_ignored.dfy	NEGATIVE_CONTROL	yes	A	tools/formal-verification/verification/mutants/gen-c5c5-mutants.ts;tools/formal-verification/verification/opd01c5.source-admission.ts
+tools/formal-verification/verification/mutants/opd01c5c5_m3.partial_evidence_admits.dfy	NEGATIVE_CONTROL	yes	A	tools/formal-verification/verification/mutants/gen-c5c5-mutants.ts;tools/formal-verification/verification/opd01c5.source-admission.ts
+tools/formal-verification/verification/mutants/opd01c5c5_m4.authority_ignored.dfy	NEGATIVE_CONTROL	yes	A	tools/formal-verification/verification/mutants/gen-c5c5-mutants.ts;tools/formal-verification/verification/opd01c5.source-admission.ts
+tools/formal-verification/verification/mutants/opd01c5c5_m5.observation_changes_verdict.dfy	NEGATIVE_CONTROL	yes	A	tools/formal-verification/verification/mutants/gen-c5c5-mutants.ts;tools/formal-verification/verification/opd01c5.source-admission.ts
+tools/formal-verification/verification/mutants/opd01c5c5_m6.absent_reason_defaulted.dfy	NEGATIVE_CONTROL	yes	A	tools/formal-verification/verification/mutants/gen-c5c5-mutants.ts;tools/formal-verification/verification/opd01c5.source-admission.ts
+tools/formal-verification/verification/mutants/opd01c5c5_m7.freeform_not_redacted.dfy	NEGATIVE_CONTROL	yes	A	tools/formal-verification/verification/mutants/gen-c5c5-mutants.ts;tools/formal-verification/verification/opd01c5.source-admission.ts
+tools/formal-verification/verification/mutants/opd01c5c5_m8.ambiguous_matches_bind.dfy	NEGATIVE_CONTROL	yes	A	tools/formal-verification/verification/mutants/gen-c5c5-mutants.ts;tools/formal-verification/verification/opd01c5.source-admission.ts
+tools/formal-verification/verification/mutants/opd01c5c5_m9.partial_promoted_to_pass.dfy	NEGATIVE_CONTROL	yes	A	tools/formal-verification/verification/mutants/gen-c5c5-mutants.ts;tools/formal-verification/verification/opd01c5.source-admission.ts
+tools/formal-verification/verification/mutants/vcc04a_n01.history_only_selector.dfy	NEGATIVE_CONTROL	no	-	
+tools/formal-verification/verification/mutants/vcc04a_n02.protection_inverted.dfy	NEGATIVE_CONTROL	no	-	
+tools/formal-verification/verification/mutants/vcc04a_n03.stop_at_first_protected.dfy	NEGATIVE_CONTROL	no	-	
+tools/formal-verification/verification/mutants/vcc04a_n04.choose_last_eligible.dfy	NEGATIVE_CONTROL	no	-	
+tools/formal-verification/verification/opd01c1.pause-occurrence-authority.dfy	ACTIVE_AUTHORITATIVE	no	-	tools/formal-verification/verification/opd01c1.formal-verify.ts
+tools/formal-verification/verification/opd01c3c1.terminal-application-authority.dfy	ACTIVE_AUTHORITATIVE	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C1-FROZEN-SUBJECT-FORMAL-AND-COMPOSED-CLOSURE-01/evidence/correspondence.txt;tools/formal-verification/verification/opd01c3c1.formal-verify.ts;tools/formal-verification/verification/opd01c3c1.oracle.ts
+tools/formal-verification/verification/opd01c3c2.terminal-application-authority.dfy	ACTIVE_AUTHORITATIVE	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C2-SEMANTIC-CORRESPONDENCE-AND-CANONICAL-QUALIFICATION-CLOSURE-01/evidence/correspondence.txt;tools/formal-verification/verification/opd01c3c2.formal-verify.ts;tools/formal-verification/verification/opd01c3c2.oracle.ts
+tools/formal-verification/verification/opd01c3c3.terminal-application-authority.dfy	ACTIVE_AUTHORITATIVE	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C3-PRODUCTION-COMPOSITION-AND-CANONICAL-GATE-CLOSURE-01/evidence/correspondence.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C5-CONTROLLER-TO-UI-CORRESPONDENCE-AND-CANONICAL-GATE-CLOSURE-01/evidence/predecessor-c3c3-checksums.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C7-OWNER-ADOPTION-AND-TERMINAL-ADMISSION-CLOSURE-01/evidence/w3-correspondence-historical-manifest.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C8-TERMINAL-ADMISSION-ATOMICITY-AND-CORRESPONDENCE-CLOSURE-01/evidence/w3-source-hashes.txt
+tools/formal-verification/verification/opd01c3c8.terminal-admission-atomicity.dfy	ACTIVE_AUTHORITATIVE	no	-	docs/acts/ACT-CLINEMM-OPD-01-C3-C8-TERMINAL-ADMISSION-ATOMICITY-AND-CORRESPONDENCE-CLOSURE-01/evidence/w3-source-hashes.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C9-FROZEN-SUBJECT-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/evidence/c9-correspondence-harness.txt;docs/acts/ACT-CLINEMM-OPD-01-C3-C9-FROZEN-SUBJECT-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/evidence/c9-frozen-participants.txt;docs/acts/ACT-CLINEMM-OPD-01-C5-C1-NATIVE-GATE-RECEIPT-AUTHORITY-CONSERVATION-01/evidence/native-opd-receipt.txt
+tools/formal-verification/verification/opd01c5c5.source-admission-successor.dfy	ACTIVE_AUTHORITATIVE	yes	A	tools/formal-verification/gate/kernels.ts;tools/formal-verification/verification/mutants/gen-c5c5-mutants.ts;tools/formal-verification/verification/opd01c5.source-admission.ts;tools/formal-verification/verification/opd01c5c5.correspondence.ts
+tools/formal-verification/verification/sdt01c1.bounded-discovery.dfy	ACTIVE_AUTHORITATIVE	yes	A	apps/vscode/src/sdk/glob-discovery-decision.ts;apps/vscode/src/sdk/sdt01c1.bounded-discovery.correspondence.test.ts
+tools/formal-verification/verification/sdt01c2.final-envelope-and-terminal.dfy	ACTIVE_AUTHORITATIVE	yes	A	apps/vscode/src/sdk/sdt01c2.final-envelope-and-terminal.correspondence.test.ts
+tools/formal-verification/verification/sdt02c1.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	
+tools/formal-verification/verification/sdt02c1.revision-conditional-editor-mutation.dfy	ACTIVE_AUTHORITATIVE	yes	A	
+tools/formal-verification/verification/sdt02c1c1.correspondence-harness.dfy	ACTIVE_SUPPORT	yes	A	
+tools/formal-verification/verification/sdt02c1c1.revision-conditional-lifecycle.dfy	ACTIVE_AUTHORITATIVE	yes	A	apps/vscode/src/sdk/revision-conditional-editor-mutation.ts
+tools/formal-verification/verification/tdp01c1.projection-contract.dfy	ACTIVE_AUTHORITATIVE	no	-	tools/formal-verification/verification/tdp01c1.formal-verify.ts
+tools/formal-verification/verification/tdp02c1.evolution-timeline-contract.dfy	ACTIVE_AUTHORITATIVE	no	-	tools/formal-verification/verification/tdp02c1.formal-verify.ts
+tools/formal-verification/verification/tdp03.dispatch-attribution.dfy	ACTIVE_AUTHORITATIVE	no	-	apps/vscode/src/sdk/__tests__/tdp03c1.correspondence.test.ts;apps/vscode/src/sdk/__tests__/tdp03c5.attempt-correspondence.test.ts
+tools/formal-verification/verification/tdp04.decomposition-profiler.dfy	ACTIVE_AUTHORITATIVE	no	-	
+tools/formal-verification/verification/vcc04a.reclamation-kernel.dfy	ACTIVE_AUTHORITATIVE	no	-	apps/vscode/src/sdk/__tests__/resource-reclamation-kernel-vcc04a.correspondence.test.ts
+tools/formal-verification/verification/vcc04b.completion-intent-lifecycle.dfy	ACTIVE_AUTHORITATIVE	no	-	tools/formal-verification/verification/vcc04b.mutants.ts
+tools/formal-verification/verification/vtk05.background-delivery-authority.dfy	ACTIVE_AUTHORITATIVE	no	-	tools/formal-verification/gate/kernels.ts
+tools/formal-verification/verification/vtk07.composition-lemmas.dfy	ACTIVE_AUTHORITATIVE	no	-	tools/formal-verification/gate/kernels.ts
+tools/formal-verification/verification/vtk08c1.terminal-success-admission.dfy	ACTIVE_AUTHORITATIVE	no	-	
+tools/formal-verification/verification/vtk08c2.mandatory-work-authority.dfy	ACTIVE_AUTHORITATIVE	no	-	
+tools/formal-verification/verification/vtk08c3.cross-authority-composition.dfy	ACTIVE_AUTHORITATIVE	no	-	
+tools/formal-verification/verification/vtk08c5.completion-admission-qualification.dfy	ACTIVE_AUTHORITATIVE	no	-	tools/formal-verification/gate/kernels.ts;tools/formal-verification/gate/vtk-qualify.test.ts;tools/formal-verification/verification/vtk08c6.model-mutants.ts
+tools/formal-verification/verification/vtk09.publication-fence.dfy	ACTIVE_AUTHORITATIVE	no	-	tools/formal-verification/gate/kernels.ts;tools/formal-verification/verification/vtk09.differential.ts
+tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.dfy	ACTIVE_AUTHORITATIVE	no	-	tools/formal-verification/status/freshness-status.test.ts;tools/formal-verification/status/registrations.ts;tools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts;tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census-check.ts
+tools/formal-verification/verification/vtk10.elm-obligation-eligibility.model.dfy	ACTIVE_AUTHORITATIVE	no	-	tools/formal-verification/status/canonical-c6-candidate-rebinding.test.ts;tools/formal-verification/status/freshness-status.test.ts;tools/formal-verification/status/registrations.ts;tools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts
+tools/formal-verification/verification/vtk10.elm-obligation-eligibility.spec.dfy	ACTIVE_AUTHORITATIVE	no	-	tools/formal-verification/status/canonical-c6-candidate-rebinding.test.ts;tools/formal-verification/status/freshness-status.test.ts;tools/formal-verification/status/registrations.ts;tools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts
+tools/formal-verification/verification/vtk_ca.token-accounting.dfy	ACTIVE_AUTHORITATIVE	no	-	apps/vscode/src/shared/__tests__/getApiMetrics.test.ts
+tools/formal-verification/verification/vtk_rid.execution-harness.dfy	ACTIVE_SUPPORT	no	-	tools/formal-verification/gate/kernels.ts;tools/formal-verification/verification/vtk_rid.formal-verify.ts
+tools/formal-verification/verification/vtk_rid.recovery-attribution.dfy	ACTIVE_AUTHORITATIVE	no	-	tools/formal-verification/gate/kernels.ts;tools/formal-verification/verification/vtk_rid.correspondence.ts;tools/formal-verification/verification/vtk_rid.formal-verify.ts;tools/formal-verification/verification/vtk_rid.mutants.ts
+tools/formal-verification/verification/vtk_toca.committed-handoff-settlement.dfy	ACTIVE_AUTHORITATIVE	no	-	apps/vscode/src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts;tools/formal-verification/gate/kernels.ts;tools/formal-verification/verification/vtk_toca.committed-handoff.formal-verify.ts
+tools/formal-verification/verification/vtk_toca.execution-harness.dfy	ACTIVE_SUPPORT	no	-	tools/formal-verification/gate/kernels.ts;tools/formal-verification/verification/vtk_toca.formal-verify.ts;tools/formal-verification/verification/vtk_toca.mutants.ts
+tools/formal-verification/verification/vtk_toca.terminal-authority.dfy	ACTIVE_AUTHORITATIVE	no	-	apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts;apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c01.generation-fence.bridge.test.ts;apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts;apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c06.observation-pressure.bridge.test.ts

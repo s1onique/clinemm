@@ -1,0 +1,94 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/status/freshness-status.test.ts:
+[0m[32m✓[0m[0m[1m Q01 unchanged complete binding is CURRENT (synthetic new-schema kernel)[0m [0m[2m[1.53ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q02 unrelated input change leaves every subject unaffected[0m [0m[2m[[1m10.99ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q03 a changed production source input invalidates applicability (STALE)[0m [0m[2m[[1m10.71ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q04 a changed proof/correspondence input invalidates applicability (STALE)[0m [0m[2m[[1m10.67ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q05 an observer/host tool version is NOT a source or toolchain change[0m [0m[2m[[1m11.06ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q06 a deleted/missing recorded input invalidates identity (CHANGED, not hidden)[0m [0m[2m[[1m11.31ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q07 invalid receipt verdict -> no STALE claim without a valid baseline (UNKNOWN)[0m [0m[2m[[1m11.97ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q08 an absent registered dependency -> UNKNOWN (never CURRENT)[0m [0m[2m[0.41ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q09 a dependency cycle -> UNKNOWN with explicit cycle diagnostic[0m [0m[2m[0.23ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q10 incomplete legacy binding (unrecorded required runners) is never CURRENT[0m [0m[2m[0.11ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C01 legacy accepted scope with incomplete runner/tool binding is never CURRENT[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C02 historical absolute tool path absent -> source preserved, no semantic change claim[0m [0m[2m[[1m11.46ms[0m[2m][0m
+[0m[1m585 |[0m 	[0m[35mconst[0m report = runOver({ [GATE_LOCKFILE_PATH]: { replaceText: [0m[32m"changed-lockfile\n"[0m } })[0m[2m;[0m
+[0m[1m586 |[0m 	[0m[35mconst[0m s = subject(report, KERNEL)[0m[2m;[0m
+[0m[1m587 |[0m 	expect(s.observerEnvironment.dafny)[0m[3m[1m.toBeNull[0m()[0m[2m;[0m
+[0m[1m588 |[0m 	expect(s.sourceFreshness.status)[0m[3m[1m.toBe[0m([0m[32m"CHANGED"[0m)[0m[2m;[0m
+[0m[1m589 |[0m 	expect(s.sourceFreshness.changed)[0m[3m[1m.toContain[0m(GATE_LOCKFILE_PATH)[0m[2m;[0m
+[0m[1m590 |[0m 	expect(s.applicability.status)[0m[3m[1m.toBe[0m([0m[32m"STALE"[0m)[0m[2m;[0m
+                                      [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"[0m[32mSTALE[0m[32m"[0m
+Received: [0m[31m"[0m[31mUNKNOWN[0m[31m"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/[0m[36mtools/formal-verification/status/freshness-status.test.ts[0m[2m:[0m[33m590[0m[2m:[33m33[0m[2m)[0m
+[0m[31m✗[0m[0m[1m C03 a bound toolchain input change is surfaced despite unavailable executables[0m [0m[2m[[1m10.90ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C04 legacy manifest: hashes match but acceptance evidence missing / wrong scope is not CURRENT[0m [0m[2m[[1m244.71ms[0m[2m][0m
+[0m[1m617 |[0m 		{
+[0m[1m618 |[0m 			observeUncommittedArtifact: (p) => (p === VTK10_UNCOMMITTED_ARTIFACT ? recordedSha : [0m[33mnull[0m),
+[0m[1m619 |[0m 		},
+[0m[1m620 |[0m 	)[0m[2m;[0m
+[0m[1m621 |[0m 	[0m[35mconst[0m s = subject(report, VTK10_LEGACY_SUBJECT)[0m[2m;[0m
+[0m[1m622 |[0m 	expect(s.sourceFreshness.status)[0m[3m[1m.toBe[0m([0m[32m"INCOMPLETE"[0m)[0m[2m;[0m
+                                        [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"[0m[32mINCOMPLETE[0m[32m"[0m
+Received: [0m[31m"[0m[31mCHANGED[0m[31m"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/[0m[36mtools/formal-verification/status/freshness-status.test.ts[0m[2m:[0m[33m622[0m[2m:[33m35[0m[2m)[0m
+[0m[31m✗[0m[0m[1m C05 legacy manifest: source matches but uncommitted compiled artifact not commit-bound -> no compiled CURRENT[0m [0m[2m[[1m18.16ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C06 source mismatch plus unrelated missing input preserves both typed reasons[0m [0m[2m[[1m10.06ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C07 malformed receipt and duplicate registration never yield CURRENT[0m [0m[2m[8.67ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C08 changed object type and deletion/rename invalidate identity (no path alias)[0m [0m[2m[[1m17.93ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C09 new or removed roster subject is discovered and reconciled[0m [0m[2m[[1m25.56ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C10 a pinned snapshot is immune to later HEAD moves and dirty working bytes[0m [0m[2m[[1m132.49ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C11 a receipt-supplied command string is never executed; only registered metadata is reported[0m [0m[2m[9.45ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C12 optional strict mode fails required non-CURRENT selection; read-only inventory remains useful[0m [0m[2m[[1m15.04ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT1 real gate-kernel receipt family: historical retained, legacy binding incomplete[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT2 real VTK-09 richest-binding target receipt: STALE with changed + unrecorded required[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[1m769 |[0m 
+[0m[1m770 |[0m test([0m[32m"IT3 legacy manifest registration: real VTK-10-02 manifest + accepted qualification evidence"[0m, () => {
+[0m[1m771 |[0m 	[0m[35mconst[0m s = subject(legacyReport({}), VTK10_LEGACY_SUBJECT)[0m[2m;[0m
+[0m[1m772 |[0m 	expect(s.historicalAssurance.disposition)[0m[3m[1m.toBe[0m([0m[32m"QUALIFIED"[0m)[0m[2m;[0m
+[0m[1m773 |[0m 	expect(s.baseline.valid)[0m[3m[1m.toBe[0m([0m[33mtrue[0m)[0m[2m;[0m
+[0m[1m774 |[0m 	expect(s.sourceFreshness.status)[0m[3m[1m.toBe[0m([0m[32m"INCOMPLETE"[0m)[0m[2m;[0m
+                                        [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"[0m[32mINCOMPLETE[0m[32m"[0m
+Received: [0m[31m"[0m[31mCHANGED[0m[31m"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/[0m[36mtools/formal-verification/status/freshness-status.test.ts[0m[2m:[0m[33m774[0m[2m:[33m35[0m[2m)[0m
+[0m[31m✗[0m[0m[1m IT3 legacy manifest registration: real VTK-10-02 manifest + accepted qualification evidence[0m [0m[2m[8.19ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT4 live inventory reconciles the 21-subject CQ-01 census (+1 OPD discovery subject)[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m OPD-CQ-01 the canonical OPD target appears exactly once in discovery and is never CURRENT[0m [0m[2m[0.09ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m OPD-CQ-02 an absent/stale/incomplete receipt never yields CURRENT for the unbound OPD subject[0m [0m[2m[8.17ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT5 deterministic result over one pinned snapshot[0m [0m[2m[[1m16.39ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-01 complete matching, independently validated toolchain and environment may be CURRENT[0m [0m[2m[0.44ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-02 missing, invalid or unestablished load-bearing identity is never CURRENT (precise cause)[0m [0m[2m[0.18ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-03 confirmed load-bearing identity change with another unknown observation conserves the change[0m [0m[2m[0.09ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-04 relocated historical tool path with agreeing effective identity is no semantic mismatch[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-05 invalid, ambiguous, incomplete or mismatched receipt/evidence is never CURRENT[0m [0m[2m[7.82ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-06 registration/policy snapshot mismatch declines applicability for the mixed subject[0m [0m[2m[8.00ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-07 committed readiness prerequisites are REGISTERED, never confirmed execution readiness[0m [0m[2m[0.13ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-08 a new valid accepted receipt is selected deterministically without mutating history[0m [0m[2m[0.28ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-09 invalid, ambiguous or incomplete successor evidence yields no new CURRENT[0m [0m[2m[1.34ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-10 unrelated snapshot change reuses the accepted scope; a relevant change is detected[0m [0m[2m[0.15ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C01 exact registration-required scope set (W1.1) — RED before repair[0m [0m[2m[0.47ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C02 execution-subject provenance (W1.3) — resolved commit/tree + input binding[0m [0m[2m[0.22ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C03 requested/declared scope correspondence (W1.2) — scoped exclusion does not enlarge claims[0m [0m[2m[0.17ms[0m[2m][0m
+
+[0m[2m3 tests failed:[0m
+[0m[31m✗[0m[0m[1m C03 a bound toolchain input change is surfaced despite unavailable executables[0m [0m[2m[[1m10.90ms[0m[2m][0m
+[0m[31m✗[0m[0m[1m C05 legacy manifest: source matches but uncommitted compiled artifact not commit-bound -> no compiled CURRENT[0m [0m[2m[[1m18.16ms[0m[2m][0m
+[0m[31m✗[0m[0m[1m IT3 legacy manifest registration: real VTK-10-02 manifest + accepted qualification evidence[0m [0m[2m[8.19ms[0m[2m][0m
+
+[0m[32m 39 pass[0m
+[0m[31m 3 fail[0m
+ 287 expect() calls
+Ran 42 tests across 1 file. [0m[2m[[1m3.34s[0m[2m][0m

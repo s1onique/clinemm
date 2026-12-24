@@ -1,0 +1,42 @@
+{
+ "act_id": "ACT-CLINEMM-CQ-06-FORMAL-PROOF-COVERAGE-RECON-01",
+ "repository_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+ "origin": "git@github.com:s1onique/clinemm.git",
+ "branch": "main",
+ "entry_head": "f181581e154c5c39cfc193e78f22e23bf6129090",
+ "entry_tree": "a2780950a5595313b27f440996d6c896e39f22d4",
+ "utc_entry": "2026-12-23T23:47:36Z",
+ "sponsor_observed_head": "61fcbd07b356af5c4c35aec3c4d62d723c100bf9",
+ "entry_head_vs_sponsor": "ancestor_confirmed; 2 commits ahead (ACT-CLINEMM-SDT-02-C1-C1) - concurrent drift, not custody P0",
+ "status_porcelain_entries": 0,
+ "worktrees": 1,
+ "stashes": 0,
+ "active_merge_rebase_cherrypick_bisect": "none",
+ "tools": {
+  "bun_host": "1.4.4 at ~/.bun/bin/bun (not on PATH)",
+  "dafny": "4.11.0 (/run/current-system/sw/bin/dafny)",
+  "node": "not on PATH",
+  "nix": "present; pinned flake tools/formal-verification/flake.nix",
+  "gh": "invalid token; public read API usable; branch protection 401"
+ },
+ "recent_cutoff": "2026-12-22T00:00:00+01:00 (git log --since traversal, date-as-filter)",
+ "recent_commits": 196,
+ "recent_distinct_dfy": 226,
+ "tracked_dfy": 387,
+ "tracked_dfy_breakdown": {
+  "tools/formal-verification": 283,
+  ".factory/evidence": 103,
+  ".factory/acts": 1
+ },
+ "commands": [
+  "git ls-files '*.dfy'",
+  "git log --since='2026-12-22T00:00:00+01:00' --format= --name-only -- '*.dfy'",
+  "bun tools/formal-verification/status/freshness-status.ts --ref <ENTRY_HEAD> --out <tmp>",
+  "bun tools/formal-verification/status/freshness-status.ts --ref <ENTRY_HEAD> --strict --require vtk-kernel.renewal-budget",
+  "bun tools/formal-verification/status/ci-qualification.ts --mode check --ref <ENTRY_HEAD>",
+  "bun test tools/formal-verification/status/ci-qualification.test.ts",
+  "bun test tools/formal-verification/status/freshness-status.test.ts",
+  "gh api repos/s1onique/clinemm/rulesets[/21037630]"
+ ],
+ "evidence_kind": "STRUCTURAL + EXECUTED (read-only observations at ENTRY_HEAD); no proof reexecution"
+}
