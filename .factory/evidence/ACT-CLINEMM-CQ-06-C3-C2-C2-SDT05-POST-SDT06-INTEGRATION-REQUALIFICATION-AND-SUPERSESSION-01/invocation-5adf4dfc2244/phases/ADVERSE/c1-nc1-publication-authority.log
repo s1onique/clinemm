@@ -1,0 +1,5 @@
+STDOUT:
+
+STDERR:
+CORRESPONDENCE_MISMATCH_DETECTED NC-A oracle=SDT05C1_ROW|f1-revoked-during-read|status=refused|truncatedBy=none|disclosed=0|readBytes=0|requested=1048576|column=0|previewUnits=0 mutant=SDT05C1_ROW|f1-revoked-during-read|status=complete|truncatedBy=none|disclosed=1|readBytes=7|requested=1048576|column=1|previewUnits=6
+

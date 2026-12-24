@@ -1,0 +1,18 @@
+
+Dafny program verifier finished with 2 verified, 0 errors
+SDT05C1_ROW|f1-valid-control|status=complete|truncatedBy=none|disclosed=1|readBytes=7|requested=1048576|column=1|previewUnits=6
+SDT05C1_ROW|f1-revoked-during-read|status=refused|truncatedBy=none|disclosed=0|readBytes=0|requested=1048576|column=0|previewUnits=0
+SDT05C1_ROW|f1-queued-dir-denied|status=refused|truncatedBy=none|disclosed=0|readBytes=0|requested=1048576|column=0|previewUnits=0
+SDT05C1_ROW|f1-earlier-row-withheld|status=refused|truncatedBy=none|disclosed=0|readBytes=0|requested=1048576|column=0|previewUnits=0
+SDT05C1_ROW|f2-aggregate-binds|status=truncated|truncatedBy=read_byte_budget|disclosed=0|readBytes=0|requested=1|column=0|previewUnits=0
+SDT05C1_ROW|f2-exact-fit|status=complete|truncatedBy=none|disclosed=1|readBytes=7|requested=7|column=1|previewUnits=6
+SDT05C1_ROW|f2-zero-remaining|status=truncated|truncatedBy=read_byte_budget|disclosed=0|readBytes=5|requested=0|column=0|previewUnits=0
+SDT05C1_ROW|f2-partial-error-charge|status=truncated|truncatedBy=read_error|disclosed=0|readBytes=3|requested=1048576|column=0|previewUnits=0
+SDT05C1_ROW|f2-per-file-binds|status=truncated|truncatedBy=file_size_budget|disclosed=0|readBytes=0|requested=1048576|column=0|previewUnits=0
+SDT05C1_ROW|f3-double-bom|status=complete|truncatedBy=none|disclosed=1|readBytes=13|requested=1048576|column=2|previewUnits=7
+SDT05C1_ROW|f3-single-bom|status=complete|truncatedBy=none|disclosed=1|readBytes=10|requested=1048576|column=1|previewUnits=6
+SDT05C1_ROW|f3-lone-cr-eof|status=complete|truncatedBy=none|disclosed=1|readBytes=7|requested=1048576|column=1|previewUnits=7
+SDT05C1_ROW|f3-crlf-interior-cr|status=complete|truncatedBy=none|disclosed=2|readBytes=17|requested=1048576|column=3|previewUnits=8
+SDT05C1_ROW|f3-utf16-supplementary|status=complete|truncatedBy=none|disclosed=1|readBytes=11|requested=1048576|column=3|previewUnits=8
+SDT05C1_ROW|f4-no-matches-exhausted|status=no_matches|truncatedBy=none|disclosed=0|readBytes=13|requested=1048576|column=0|previewUnits=0
+SDT05C1_ROW|f4-cancel-mid-read|status=cancelled|truncatedBy=none|disclosed=0|readBytes=0|requested=1048576|column=0|previewUnits=0

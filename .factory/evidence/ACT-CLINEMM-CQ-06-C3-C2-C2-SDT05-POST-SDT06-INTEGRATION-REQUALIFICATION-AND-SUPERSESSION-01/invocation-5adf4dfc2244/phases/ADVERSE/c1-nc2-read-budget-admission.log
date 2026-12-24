@@ -1,0 +1,5 @@
+STDOUT:
+
+STDERR:
+CORRESPONDENCE_MISMATCH_DETECTED NC-B oracle=SDT05C1_ROW|f2-aggregate-binds|status=truncated|truncatedBy=read_byte_budget|disclosed=0|readBytes=0|requested=1|column=0|previewUnits=0 mutant=SDT05C1_ROW|f2-aggregate-binds|status=truncated|truncatedBy=read_byte_budget|disclosed=0|readBytes=0|requested=1048576|column=0|previewUnits=0
+
