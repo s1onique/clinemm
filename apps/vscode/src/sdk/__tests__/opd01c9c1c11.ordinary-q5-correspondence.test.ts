@@ -813,6 +813,113 @@ function observeC14F3Row(
 }
 
 // ============================================================================
+// ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-17 F5 -- STATEFUL EXECUTABLE
+// CORRESPONDENCE OBSERVATION (read-only; ADDITIVE to the conserved F5 witness).
+//
+// Captures ONE immutable real-seam row at each of the 15 declared stateful
+// boundaries of the single-controller A->B->C chain (plus the D positive
+// control). Every semantic field is read from the incumbent production
+// accessors at that exact boundary -- never reconstructed from an eventual
+// state and never hardcoded. The publication fold (`ctrl`/`settle`/`raw`/
+// `unclass`/`distinct`/`mult1..4`/`multOther`) is computed from the committed
+// effective-publication tracker via the conserved `p1Multiplicity` classifier,
+// with the trace bijection mapping occurrence identities to the harness key
+// space (A=1/B=2/C=3/D=4, registered independently of expected state).
+//
+// `stamp` is carried ONLY as a diagnostic (the shared production minter
+// sequence; never equated to the model `stamp`), exactly as the conserved
+// C14/C15 rows do.
+// ============================================================================
+// The conserved `translatorInterruption()` / `activeSessionRunning()` helpers
+// read the module-GLOBAL `controller`, whereas the F5 witness drives its OWN
+// fresh controller `c`. Reading those two fields from the global controller
+// observed an UNRELATED idle controller (trInterrupted=false) instead of the
+// F5 state. These readers scope them to the SAME controller `c` every other row
+// field is observed from (the conserved helpers are left untouched so the
+// existing F3 85/85 correspondence is unaffected).
+function c17TranslatorInterruption(c: Controller): { interrupted: boolean; occurrence: string | undefined } {
+	return {
+		interrupted: ciOf(c).messageTranslatorState.wasTurnInterrupted(),
+		occurrence: ciOf(c).messageTranslatorState.turnInterruptedOccurrence(),
+	}
+}
+function c17ActiveSessionRunning(c: Controller): boolean {
+	return ciOf(c).sessions.activeSession?.isRunning === true
+}
+
+function c17F5Row(
+	c: Controller,
+	bijection: F6RunIndexBijection,
+	eff: F6EffectivePublicationTracker,
+): Record<string, string> {
+	const base = observeF6Row(c, bijection, eff)
+	const tr = c17TranslatorInterruption(c)
+	const b = c8Boundary(c)
+	const pr = b.pauseReason as { cause?: string } | undefined
+	const mult = p1Multiplicity(eff.publications)
+	const byIdx: Record<string, number> = {}
+	let other = 0
+	for (const [k, v] of Object.entries(mult.settlementMultiplicityByOccurrence)) {
+		// map the raw sourceOccurrence through the shared trace bijection; an
+		// occurrence outside the declared A..D trace slots is counted in
+		// `multOther` (fail-closed) rather than dropped.
+		const idx = k === "<no-occurrence>" ? "0" : bijection.of(k)
+		const n = Number(idx)
+		if (n >= 1 && n <= 4) byIdx[idx] = v
+		else other += v
+	}
+	return {
+		phase: base.phase,
+		c8phase: base.c8phase,
+		ownerBound: base.ownerBound,
+		ownerRun: base.ownerRun,
+		pending: base.pending,
+		gen: base.gen,
+		displacedBound: base.displacedBound,
+		displacedRun: base.displacedRun,
+		markerBound: base.markerBound,
+		markerInterrupted: base.markerInterrupted,
+		markerGen: base.markerGen,
+		markerOcc: base.markerOcc,
+		eff: base.eff,
+		stamp: base.stamp,
+		trInterrupted: String(tr.interrupted),
+		trOcc: bijection.of(tr.occurrence),
+		cause: f6CauseTag(pr?.cause),
+		running: String(c17ActiveSessionRunning(c)),
+		ctrl: String(mult.controls),
+		settle: String(mult.settlements),
+		raw: String(mult.raw),
+		unclass: String(mult.unclassified),
+		distinct: String(mult.distinctSettlementOccurrences),
+		mult1: String(byIdx["1"] ?? 0),
+		mult2: String(byIdx["2"] ?? 0),
+		mult3: String(byIdx["3"] ?? 0),
+		mult4: String(byIdx["4"] ?? 0),
+		multOther: String(other),
+	}
+}
+
+/** The declared, ordered 15-row C17 F5 roster (frozen contract; prefix C17_F5_). */
+const F5_ROW_IDS = [
+	"C17_F5_00_INITIAL",
+	"C17_F5_01_A_ACTIVATE",
+	"C17_F5_02_A_BIND",
+	"C17_F5_03_B_ACTIVATE",
+	"C17_F5_04_B_BIND",
+	"C17_F5_05_C_ACTIVATE",
+	"C17_F5_06_C_BIND",
+	"C17_F5_07_C_SETTLE",
+	"C17_F5_08_C_DUPLICATE",
+	"C17_F5_09_REEVALUATE",
+	"C17_F5_10_A_STALE",
+	"C17_F5_11_B_STALE",
+	"C17_F5_12_D_ACTIVATE",
+	"C17_F5_13_D_BIND",
+	"C17_F5_14_D_SETTLE",
+] as const
+
+// ============================================================================
 // ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 -- REAL pre/post boundary capture.
 //
 // The corrected Release10 rows state `pre*`/`post*` pairs. Those pairs are
@@ -2767,6 +2874,19 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F5 -- stateful A->B->C chain 
 			const active = c8InstallActiveSession(c, SESSION_A)
 			;(active.sdkHost as Record<string, unknown>).hasRunningBackgroundJobForOwner = () => jobRunning
 
+			// ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-17 F5 -- ONE identity bijection
+			// across the whole trace (producer occurrences registered consistently
+			// A=1/B=2/C=3/D=4, independently of expected state). 15 immutable
+			// real-seam rows captured at their exact operation boundaries; every
+			// value is read from the incumbent accessors at that boundary, never
+			// reconstructed from an eventual state and never hardcoded.
+			const c17bijection = new F6RunIndexBijection()
+			const f5rows: Record<string, Record<string, string>> = {}
+			const captureF5 = (i: number): void => {
+				f5rows[F5_ROW_IDS[i]!] = c17F5Row(c, c17bijection, eff)
+			}
+			captureF5(0)
+
 			const chain: Array<{ label: string; runId: string; gen: string; phase: string }> = []
 			const producers = [
 				await produceStagnationStop(SESSION_A),
@@ -2778,7 +2898,9 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F5 -- stateful A->B->C chain 
 				const p = producers[i]!
 				const start = await iterationStartEventFromProducer(p)
 				await c8IngressPendingPrompt(c, SESSION_A, `f5-${labels[i]}`, `task ${labels[i]}`)
+				captureF5(1 + i * 2)
 				await c8IngressAgentEvent(c, SESSION_A, start)
+				captureF5(2 + i * 2)
 				expect(c8Authority(c).ownerRunId).toBe(p.runId)
 				chain.push({
 					label: labels[i]!,
@@ -2797,29 +2919,37 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F5 -- stateful A->B->C chain 
 
 			// C settles once: ONE effective publication for C's own occurrence
 			await c8IngressAgentEvent(c, SESSION_A, doneC)
+			captureF5(7)
 			const afterFirstSettlement = p1Multiplicity(eff.publications)
 
 			// duplicate CURRENT authentic terminal (same occurrence) -> no new publication
 			await c8IngressAgentEvent(c, SESSION_A, doneC)
+			captureF5(8)
 			const afterDuplicate = p1Multiplicity(eff.publications)
 
 			// repeated marker re-evaluation -> no new publication
 			ciOf(c).sessionEvents.reevaluateDeferredContinuation?.()
+			captureF5(9)
 			const afterReeval = p1Multiplicity(eff.publications)
 
 			// STALE old authentic terminals (A and B generations) -> no new publication
 			await c8IngressAgentEvent(c, SESSION_A, doneA)
+			captureF5(10)
 			await c8IngressAgentEvent(c, SESSION_A, doneB)
+			captureF5(11)
 			const afterStale = p1Multiplicity(eff.publications)
 
 			// POSITIVE CONTROL: a distinct occurrence (new activation + bind + settle)
 			const producerD = await produceStagnationStop(SESSION_A)
 			const startD = await iterationStartEventFromProducer(producerD)
 			await c8IngressPendingPrompt(c, SESSION_A, "f5-D", "task D")
+			captureF5(12)
 			await c8IngressAgentEvent(c, SESSION_A, startD)
+			captureF5(13)
 			expect(c8Authority(c).ownerRunId).toBe(producerD.runId)
 			const doneD = await doneEventFromProducer(producerD)
 			await c8IngressAgentEvent(c, SESSION_A, doneD)
+			captureF5(14)
 			const afterDistinct = p1Multiplicity(eff.publications)
 
 			console.log(
@@ -2834,6 +2964,11 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F5 -- stateful A->B->C chain 
 						raw: eff.publications.map((p) => [p.phase, p.writerId, p.authority, p.sourceOccurrence]),
 					}),
 			)
+
+			// ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-17 F5 -- the 15 real-seam
+			// stateful transition rows (raw JSON; the comparator parses this with
+			// a duplicate-aware tokenizer and never normalizes it first).
+			console.log("OPD01C9C1C17_F5_OBSERVED=" + JSON.stringify(f5rows))
 
 			expect(afterFirstSettlement.settlements).toBe(1)
 			expect(afterDuplicate.settlements).toBe(afterFirstSettlement.settlements)
