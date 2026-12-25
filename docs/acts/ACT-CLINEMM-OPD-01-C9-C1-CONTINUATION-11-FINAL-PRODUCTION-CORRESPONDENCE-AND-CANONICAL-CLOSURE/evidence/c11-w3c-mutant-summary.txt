@@ -2,9 +2,11 @@ c11-w3c-mutant-M4-NOT-INVOKED-survivor.log: finished with 58 verified, 0 errors
 c11-w3c-mutant-M4b-authority-generation-ignored.log: finished with 21 verified, 1 error
 c11-w3c-mutant-M5-scope-fence-ignored.log: finished with 19 verified, 3 errors
 c11-w3c-mutant-M6a-wrong-marker-derived-phase.log: finished with 57 verified, 1 error
+c11-w3c-mutant-M6b-conflation-EXECUTABLE-MISMATCH.log: 
 c11-w3c-mutant-M6b-guard-omitted.log: finished with 20 verified, 2 errors
 c11-w3c-mutant-M6b-wrong-marker-derived-phase.log: finished with 21 verified, 1 error
 c11-w3c-mutant-M6c-b-discard-despite-blocker.log: finished with 20 verified, 2 errors
 c11-w3c-mutant-M6c-invalid-scope-retain.log: finished with 19 verified, 3 errors
 c11-w3c-mutant-M6c-publish-on-discard.log: finished with 19 verified, 4 errors
 M4_marker-generation-ignored classification: SURVIVED-NOT-INVOKED (ReleaseEligible has a single occurrence, its own definition in C4; no lemma/harness/C10/C11 reference); the effective M4 requirement is killed by M4b_authority-generation-ignored.
+M6b_awaiting_followup-conflated-with-completed: SURVIVED at model verify (59 verified, 0 errors) but KILLED by executable mismatch on the compiled C11 harness: emitted c8phase=Completed where the corrected relation expects c8phase=Streaming.
