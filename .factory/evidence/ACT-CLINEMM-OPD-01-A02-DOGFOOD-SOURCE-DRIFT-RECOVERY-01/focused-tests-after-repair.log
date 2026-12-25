@@ -1,0 +1,117 @@
+bun test v1.4.4 (38afee6c8)
+
+tools/formal-verification/gate/opd01c5-gate-integration.test.ts:
+(pass) OPD C5 — exact witness-set validator (W2) > accepts the exact 33 expected witnesses with status passed [0.24ms]
+(pass) OPD C5 — exact witness-set validator (W2) > rejects a MISSING witness (count 32, same expectation otherwise) [0.09ms]
+(pass) OPD C5 — exact witness-set validator (W2) > rejects a DUPLICATE witness identity (count 34) [0.07ms]
+(pass) OPD C5 — exact witness-set validator (W2) > rejects an UNMAPPED/unknown extra witness (never silently counted) [0.05ms]
+(pass) OPD C5 — exact witness-set validator (W2) > rejects a SKIPPED/pending/todo witness (status not passed) [0.05ms]
+(pass) OPD C5 — exact witness-set validator (W2) > rejects a SUBSTITUTED witness with the same total count (missing + unexpected) [0.08ms]
+(pass) OPD C5 — exact witness-set validator (W2) > rejects a malformed observation and reports malformed JSON report schema [0.15ms]
+(pass) OPD C5 — A02 REAL source admission > accepts the canonical manifest (positive, all required subjects) [4.25ms]
+(pass) OPD C5 — A02 REAL source admission > rejects a TAMPERED expected hash (mismatch) — the real rejection path [2.24ms]
+(pass) OPD C5 — A02 REAL source admission > rejects a MISSING / EXTRA / MALFORMED / DUPLICATE subject [9.04ms]
+(pass) OPD C5 — native gate receipt acceptance + failure propagation > accepts the exact receipt and rejects corruption arms [25.59ms]
+(pass) OPD C5 — native gate receipt acceptance + failure propagation > propagates a child failure to a non-success native stage (never a silent pass) [1.00ms]
+(pass) OPD C5 — native gate receipt acceptance + failure propagation > selection: unscoped includes OPD, scoped excludes it [0.04ms]
+(pass) OPD C5 — real driver A02 rejection through a subprocess exit > the real driver exits non-zero and records FAILURE on a tampered manifest (not a relabelled pass) [462.13ms]
+(pass) OPD C5-C1 — R-AFV: subject/route/artifact authority through native admission > positive: a valid current-subject, current-route, current-artifact receipt is admissible [7.09ms]
+(pass) OPD C5-C1 — R-AFV: subject/route/artifact authority through native admission > R-AFV RED: a structurally valid but WRONG-subject receipt is rejected at the native admission boundary [2.73ms]
+(pass) OPD C5-C1 — R-AFV: subject/route/artifact authority through native admission > R-AFV: missing/null/malformed subject identities are rejected [9.07ms]
+(pass) OPD C5-C1 — R-AFV: subject/route/artifact authority through native admission > R-AFV: non-qualifying outcome / nonzero exit are rejected [5.16ms]
+(pass) OPD C5-C1 — R-AFV: subject/route/artifact authority through native admission > R-AFV: wrong route config, wrong specifiers or incomplete artifact identities are rejected [13.29ms]
+(pass) OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer > positive: the exact CORP 27 + SEAM 33 sets are accepted (order-insensitive set contract) [13.18ms]
+(pass) OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer > R-ROSTER RED: a same-count CORP substitution is rejected [6.64ms]
+(pass) OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer > R-ROSTER RED: a same-count SEAM substitution is rejected [5.79ms]
+(pass) OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer > R-ROSTER RED: a same-count duplicate replacing a different expected id is rejected [13.09ms]
+(pass) OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer > R-ROSTER: missing/absent/malformed id lists are rejected [20.80ms]
+(pass) OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer > R-ROSTER: native stage cannot qualify from an invalid receipt even if the child reports exit 0 [7.39ms]
+(pass) OPD C5-C1 — pre-import admission: no correspondence launch on invalid AFV > a wrong-subject AFV receipt prevents ANY correspondence child from launching [3.02ms]
+(pass) OPD C5-C1 — pre-import admission: no correspondence launch on invalid AFV > a valid current AFV receipt launches the correspondence gate exactly once (positive) [24.12ms]
+(pass) OPD C5-C2 — child A02 manifest/digest must equal the native canonical subject > positive: canonical digest + checked count is accepted [7.98ms]
+(pass) OPD C5-C2 — child A02 manifest/digest must equal the native canonical subject > RED: a child receipt with a DIFFERENT manifest digest is rejected (even with an exact roster) [6.47ms]
+(pass) OPD C5-C2 — child A02 manifest/digest must equal the native canonical subject > RED: an OTHERWISE VALID alternate manifest digest cannot compose the canonical result [10.51ms]
+(pass) OPD C5-C2 — child A02 manifest/digest must equal the native canonical subject > RED: a child receipt with a DIFFERENT checked subject count is rejected [9.68ms]
+(pass) OPD C5-C2 — child A02 manifest/digest must equal the native canonical subject > RED: an ABSENT A02 digest or checked count is rejected (never treated as zero/fine) [14.38ms]
+(pass) OPD C5-C3 — E1 incident manifest mismatch reproduces at the OPD route boundary > the incident key/expected/actual reproduces, and the route rejects it at OPD_A02_SOURCE_ADMISSION [7.04ms]
+(pass) OPD C5-C3 — E2 fail-fast: bad selected manifest rejected before any costly layer > scoped OPD route: stale manifest => OPD_A02_SOURCE_ADMISSION, zero costly calls [1.87ms]
+(pass) OPD C5-C3 — E2 fail-fast: bad selected manifest rejected before any costly layer > unscoped orchestration: stale manifest => fails fast before costly work [1.86ms]
+(pass) OPD C5-C3 — E2 fail-fast: bad selected manifest rejected before any costly layer > scoped OPD route: malformed manifest => OPD_A02_SOURCE_ADMISSION, zero costly calls [0.07ms]
+(pass) OPD C5-C3 — E2 fail-fast: bad selected manifest rejected before any costly layer > unscoped orchestration: malformed manifest => fails fast before costly work
+(pass) OPD C5-C3 — E2 fail-fast: bad selected manifest rejected before any costly layer > scoped OPD route: missing manifest => OPD_A02_SOURCE_ADMISSION, zero costly calls [0.04ms]
+(pass) OPD C5-C3 — E2 fail-fast: bad selected manifest rejected before any costly layer > unscoped orchestration: missing manifest => fails fast before costly work
+(pass) OPD C5-C3 — E3 valid canonical manifest admits; work proceeds; later identity mismatch blocks PASS > the canonical successor manifest admits all 56 required subjects [4.38ms]
+(pass) OPD C5-C3 — E3 valid canonical manifest admits; work proceeds; later identity mismatch blocks PASS > with a valid manifest the orchestration proceeds to the first costly layer (model verify) [15.59ms]
+(pass) OPD C5-C3 — E3 valid canonical manifest admits; work proceeds; later identity mismatch blocks PASS > a later source-identity mismatch still prevents terminal PASS (OPD_IDENTITY_DRIFT) [0.74ms]
+(pass) OPD C5-C3 — E4 excluded OPD scope never runs OPD admission or claims OPD > a scoped kernel selection that excludes OPD does not run admission even with a bad manifest [0.01ms]
+(pass) OPD C5-C4 — E5 canonical successor wiring (native/child select the same manifest) > the native registry selects the C5-C5 successor manifest; it admits 56 subjects [2.00ms]
+(pass) OPD C5-C4 — E6 successor conserves the OPD obligations (changed-digest ledger) > only the three intended subject digests changed vs C5-C3; model/oracle/mutant/roster bytes conserved [0.14ms]
+765 | 		const v = validateOpdSourceManifest(c3Text, OPD_C5_REPO_ROOT)
+766 | 		expect(v.ok).toBe(false)
+767 | 		// The preserved C5-C3 manifest still refuses the AA-05-09 drifted
+768 | 		// SdkController (plus this ACT's own successor binding-file edits).
+769 | 		expect(v.mismatched).toContain("production:SdkController")
+770 | 		expect(v.reasons.join("; ")).toContain(
+                                     ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "subject 'production:SdkController' hash mismatch: expected efff5b66f14deb30… actual d1ee6d61c286aa0b…"
+Received: "missing required subject keys: driver:c5c5, model:c5c5, mutant:c5c5_m1, mutant:c5c5_m10, mutant:c5c5_m11, mutant:c5c5_m12, mutant:c5c5_m2, mutant:c5c5_m3, mutant:c5c5_m4, mutant:c5c5_m5, mutant:c5c5_m6, mutant:c5c5_m7, mutant:c5c5_m8, mutant:c5c5_m9, oracle:c5c5, production:terminal-occurrence-attribution; subject 'admission:c5' hash mismatch: expected 534dc50bb67f6fdf… actual 2a39e3a8a0a85154…; subject 'driver:c5' hash mismatch: expected dc1bb1afae19506a… actual afb8a5105f16edc8…; subject 'driver:c5c5' carries a malformed/non-sha256 expectation; subject 'gate:kernels' hash mismatch: expected ae14e6f933c522f6… actual 66858b6ba8ffff1e…; subject 'gate:vtk-qualify' hash mismatch: expected 465821c7081b1296… actual 7c10217668306bb5…; subject 'model:c5c5' carries a malformed/non-sha256 expectation; subject 'mutant:c5c5_m1' carries a malformed/non-sha256 expectation; subject 'mutant:c5c5_m10' carries a malformed/non-sha256 expectation; subject 'mutant:c5c5_m11' carries a malformed/non-sha256 expectation; subject 'mutant:c5c5_m12' carries a malformed/non-sha256 expectation; subject 'mutant:c5c5_m2' carries a malformed/non-sha256 expectation; subject 'mutant:c5c5_m3' carries a malformed/non-sha256 expectation; subject 'mutant:c5c5_m4' carries a malformed/non-sha256 expectation; subject 'mutant:c5c5_m5' carries a malformed/non-sha256 expectation; subject 'mutant:c5c5_m6' carries a malformed/non-sha256 expectation; subject 'mutant:c5c5_m7' carries a malformed/non-sha256 expectation; subject 'mutant:c5c5_m8' carries a malformed/non-sha256 expectation; subject 'mutant:c5c5_m9' carries a malformed/non-sha256 expectation; subject 'oracle:c5c5' carries a malformed/non-sha256 expectation; subject 'production:SdkController' hash mismatch: expected efff5b66f14deb30… actual df80086f3a8907aa…; subject 'production:sdk-session-event-coordinator' hash mismatch: expected d2802b7c7476914c… actual d931e528689bfa25…; subject 'production:terminal-occurrence-attribution' carries a malformed/non-sha256 expectation"
+
+      at <anonymous> (/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification/gate/opd01c5-gate-integration.test.ts:770:32)
+(fail) OPD C5-C4 — E6 successor conserves the OPD obligations (changed-digest ledger) > the preserved C5-C3 manifest remains byte-exact and still rejects the AA-05-09 drifted subject [1.72ms]
+796 | 		const c5 = JSON.parse(readCanonical()).subjects as Record<string, string>
+797 | 		expect(Object.keys(c5).length).toBe(56)
+798 | 		// No predecessor subject key is dropped.
+799 | 		expect(Object.keys(c4).filter((k) => !(k in c5))).toEqual([])
+800 | 		const changed = Object.keys(c4).filter((k) => c5[k] !== c4[k]).sort()
+801 | 		expect(changed).toEqual([
+                        ^
+error: expect(received).toEqual(expected)
+
+  [
+    "admission:c5",
+    "driver:c5",
+    "gate:kernels",
++   "gate:vtk-qualify",
++   "production:SdkController",
+    "production:sdk-session-event-coordinator",
+  ]
+
+- Expected  - 0
++ Received  + 2
+
+      at <anonymous> (/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification/gate/opd01c5-gate-integration.test.ts:801:19)
+(fail) OPD C5-C5 — successor qualification of the genuine changed source (changed-digest ledger) > binds 56 subjects: 4 changed digests + 16 added successor bindings; no subject removed [0.16ms]
+(pass) OPD C5-C5 — successor qualification of the genuine changed source (changed-digest ledger) > the frozen predecessor models/digests are conserved byte-exact and the C5-C4 manifest still admits only its own subject [1.57ms]
+853 | 		const incident = JSON.parse(readCanonical())
+854 | 		incident.subjects["production:SdkController"] = "efff5b66f14deb302f4535f4a20d80e0df381aa113130ecaa9e7624a7b9c2d81"
+855 | 		const incidentText = JSON.stringify(incident, null, 2)
+856 | 		const v = validateOpdSourceManifest(incidentText, OPD_C5_REPO_ROOT)
+857 | 		expect(v.mismatched).toEqual(["production:SdkController"])
+858 | 		expect(v.reasons.join("; ")).toContain(
+                                     ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "subject 'production:SdkController' hash mismatch: expected efff5b66f14deb30… actual d1ee6d61c286aa0b…"
+Received: "subject 'production:SdkController' hash mismatch: expected efff5b66f14deb30… actual df80086f3a8907aa…"
+
+      at <anonymous> (/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification/gate/opd01c5-gate-integration.test.ts:858:32)
+(fail) OPD C5-C4 — F1 incident manifest mismatch reproduces at the OPD route boundary > the SdkController incident key/expected/actual reproduces, and the route rejects it at OPD_A02_SOURCE_ADMISSION [2.01ms]
+(pass) OPD C5-C4 — F2 fail-closed: stale/rejected/mismatched subjects halt before any costly layer > scoped OPD route: stale SdkController subject => OPD_A02_SOURCE_ADMISSION, zero costly calls [2.63ms]
+(pass) OPD C5-C4 — F2 fail-closed: stale/rejected/mismatched subjects halt before any costly layer > unscoped orchestration: stale SdkController subject => fails fast before costly work [2.74ms]
+(pass) OPD C5-C4 — F2 fail-closed: stale/rejected/mismatched subjects halt before any costly layer > scoped OPD route: malformed => OPD_A02_SOURCE_ADMISSION, zero costly calls [0.06ms]
+(pass) OPD C5-C4 — F2 fail-closed: stale/rejected/mismatched subjects halt before any costly layer > unscoped orchestration: malformed => fails fast before costly work
+(pass) OPD C5-C4 — F2 fail-closed: stale/rejected/mismatched subjects halt before any costly layer > scoped OPD route: missing => OPD_A02_SOURCE_ADMISSION, zero costly calls [0.04ms]
+(pass) OPD C5-C4 — F2 fail-closed: stale/rejected/mismatched subjects halt before any costly layer > unscoped orchestration: missing => fails fast before costly work
+(pass) OPD C5-C4 — F2 fail-closed: stale/rejected/mismatched subjects halt before any costly layer > admission never yields a false PASS: the canonical successor admits; a bad subject is refused [5.83ms]
+
+3 tests failed:
+(fail) OPD C5-C4 — E6 successor conserves the OPD obligations (changed-digest ledger) > the preserved C5-C3 manifest remains byte-exact and still rejects the AA-05-09 drifted subject [1.72ms]
+(fail) OPD C5-C5 — successor qualification of the genuine changed source (changed-digest ledger) > binds 56 subjects: 4 changed digests + 16 added successor bindings; no subject removed [0.16ms]
+(fail) OPD C5-C4 — F1 incident manifest mismatch reproduces at the OPD route boundary > the SdkController incident key/expected/actual reproduces, and the route rejects it at OPD_A02_SOURCE_ADMISSION [2.01ms]
+
+ 53 pass
+ 3 fail
+ 144 expect() calls
+Ran 56 tests across 1 file. [994.00ms]
