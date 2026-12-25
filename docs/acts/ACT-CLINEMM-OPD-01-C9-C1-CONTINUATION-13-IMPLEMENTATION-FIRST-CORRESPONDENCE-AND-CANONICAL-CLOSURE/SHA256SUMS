@@ -8,6 +8,10 @@ d250bd9758d6d33e7c4eb4cbdb8e71b77fb04e4a3c56ee105a57e8e122bc59c6  evidence/c13-m
 bd6886b491d5e912fc833c09ac07ff29d276e5f26578427a7c66843ac4d792d1  evidence/c13-m3-control-02-03-restored-GREEN.log
 793696e5e230016470829c0a5726c9fdea0e83cc8a797d294c0b49d3ebec2a0f  evidence/c13-m3-control-02-absent-receipt-REJECTED.log
 c9021256b3fd47912a26dbb4c6010bc6f15ae94c44b11851d33a0d544e2afbca  evidence/c13-m3-control-03-incomplete-receipt-REJECTED.log
+c120d2b1408a0d94e3abf38aca793a13f556a675f9af12538fa913e2876902c1  evidence/c13-m3-control-04-06-restored-GREEN.log
+9c9dee7f1d4a5bddd903e7e4acaae7dce9bfa3ab6c7359ffbe1ebf6f352658dc  evidence/c13-m3-control-04-stale-source-identity-REJECTED.log
+7dc7edc61a8f9f16bee1c1fc02b9e9b1eee2431b4ee3d581252a75a11547db2f  evidence/c13-m3-control-05-raw-parsed-divergence-REJECTED.log
+0ab0873e884caec2a168ea2cd80b59b07d4c36dc17caa349a34dba4d88365bb2  evidence/c13-m3-control-06-semantic-valid-identity-REJECTED.log
 9fe1f34551db2ca416a469b0009eb63ea4c1021c08885944f1825ce1d67ecec8  evidence/c13-m3-mutant-M1-omit-committed-streaming-leg-c10.log
 8616d71af5611c4c3ea878e53b748779bad4009a84dcd601e55105a2cf6194a3  evidence/c13-m3-mutant-M1-omit-committed-streaming-leg-c5.log
 df9f5421c02f768f3e6b19ab32953e82cfd438f5b6a29ec9183ed2b5c53ce8f9  evidence/c13-m3-mutant-M1-omit-committed-streaming-leg-harness.log
