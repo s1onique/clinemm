@@ -1,0 +1,25 @@
+SUBJECT_HEAD=b6562e5d309ac6b78b92938e16b5204853f57673
+SUBJECT_TREE=ada14ebebf0eb68e951655022aac49030993111b
+(node:52575) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+ ✓ src/sdk/aa0526.cq-dogfood-workload.witness.test.ts (4 tests) 500ms
+     ✓ observes REAL exit codes, signals, timeouts and output completeness  488ms
+ ✓ src/sdk/sdt06c2.registered-composition.witness.test.ts (5 tests) 872ms
+     ✓ answers ancestry three-valued and never claims `false` on a shallow boundary  356ms
+ ✓ src/sdk/aa0527.provenance-nix-workload.witness.test.ts (10 tests) 1169ms
+ ✓ src/sdk/aa0524c2.actual-verification-producer.witness.test.ts (17 tests) 1844ms
+     ✓ verifies a real fixture tool and delivers a POSITIVE context-bound readiness status  390ms
+     ✓ emits production-observed rows for the required comparator keys  527ms
+
+ Test Files  4 passed (4)
+      Tests  36 passed (36)
+   Start at  11:59:03
+   Duration  5.43s (transform 7.75s, setup 10.91s, import 1.03s, tests 4.38s, environment 0ms)
+
+VITEST_EXIT=0
