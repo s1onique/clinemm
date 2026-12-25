@@ -1539,6 +1539,35 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-07 W3b -- remaining real-seam co
 			// the current positive control really proceeds
 			expect(row.positiveControlTask).toBe("string")
 			expect(row.positiveControlDistinct).toBe("true")
+
+			// C13 strict roster for this observer row: fail closed on missing,
+			// extra or duplicate ids, and report the counts the row earned.
+			const C13_F1_REQUIRED_ROSTER = ["C13_F1_FRESH_INITTASK_S7_FENCE_S8_POSITIVE_CONTROL"] as const
+			const emittedIds = [row.id]
+			const missing = C13_F1_REQUIRED_ROSTER.filter((id) => !emittedIds.includes(id))
+			const extra = emittedIds.filter((id) => !(C13_F1_REQUIRED_ROSTER as readonly string[]).includes(id))
+			const duplicateIds = emittedIds.filter((id, index) => emittedIds.indexOf(id) !== index)
+			const f1Roster = {
+				required: C13_F1_REQUIRED_ROSTER.length,
+				executed: emittedIds.length,
+				compared: emittedIds.length - missing.length,
+				passed:
+					extra.length === 0 && duplicateIds.length === 0 && missing.length === 0
+						? emittedIds.length - missing.length
+						: 0,
+				missing,
+				extra,
+				duplicateIds,
+			}
+			console.log("OPD01C9C1C13_F1_ROSTER=" + JSON.stringify(f1Roster))
+
+			expect(f1Roster.missing).toEqual([])
+			expect(f1Roster.extra).toEqual([])
+			expect(f1Roster.duplicateIds).toEqual([])
+			expect(f1Roster.required).toBe(1)
+			expect(f1Roster.executed).toBe(f1Roster.required)
+			expect(f1Roster.compared).toBe(f1Roster.required)
+			expect(f1Roster.passed).toBe(f1Roster.required)
 		} finally {
 			eff.detach()
 		}

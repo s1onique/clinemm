@@ -670,6 +670,33 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F6 -- completed marker SURVIV
 		expect(row.commits).toBe("1")
 		expect(row.submissions).toBe("1")
 		expect(row.completedWriter).not.toBe("<none>")
+
+		// C13 strict roster for this observer row: fail closed on missing,
+		// extra or duplicate ids, and report the counts the row actually earned.
+		const C13_SURVIVED_REQUIRED_ROSTER = ["C13_F6_COMPLETED_MARKER_SURVIVED"] as const
+		const emittedIds = [row.id]
+		const missing = C13_SURVIVED_REQUIRED_ROSTER.filter((id) => !emittedIds.includes(id))
+		const extra = emittedIds.filter((id) => !(C13_SURVIVED_REQUIRED_ROSTER as readonly string[]).includes(id))
+		const duplicateIds = emittedIds.filter((id, index) => emittedIds.indexOf(id) !== index)
+		const survivedRoster = {
+			required: C13_SURVIVED_REQUIRED_ROSTER.length,
+			executed: emittedIds.length,
+			compared: emittedIds.length - missing.length,
+			passed:
+				extra.length === 0 && duplicateIds.length === 0 && missing.length === 0 ? emittedIds.length - missing.length : 0,
+			missing,
+			extra,
+			duplicateIds,
+		}
+		process.stdout.write(`OPD01C9C1C13_SURVIVED_ROSTER=${w3bcJson(survivedRoster)}\n`)
+
+		expect(survivedRoster.missing).toEqual([])
+		expect(survivedRoster.extra).toEqual([])
+		expect(survivedRoster.duplicateIds).toEqual([])
+		expect(survivedRoster.required).toBe(1)
+		expect(survivedRoster.executed).toBe(survivedRoster.required)
+		expect(survivedRoster.compared).toBe(survivedRoster.required)
+		expect(survivedRoster.passed).toBe(survivedRoster.required)
 	})
 })
 
