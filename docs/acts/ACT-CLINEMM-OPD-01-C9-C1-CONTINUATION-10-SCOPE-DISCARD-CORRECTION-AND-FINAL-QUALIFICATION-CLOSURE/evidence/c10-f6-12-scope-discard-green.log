@@ -1,0 +1,80 @@
+(node:8523) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c9c1c10.ts:11:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:8662) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8660) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8663) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8665) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts > ACT-CLINEMM-OPD-01-C3-C5 — W1 C1 positive terminal application through the REAL SdkController > C1: the REAL producer's applied stagnation stop reaches the published controller state with the exact valid detail
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts > ACT-CLINEMM-OPD-01-C3-C8 — A1 admission before current-owner mutation > A1a: stale identified aborted + ordinary + unidentified terminals leave a BOUND successor's translator/running/phase/seq/writer/publication untouched; duplicate delivery cannot alter that; genuine B completes with its own occurrence
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c9c1c10.scope-discard-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-09 W3b -- F6 real marker correspondence (REAL_PRODUCTION_SEAM, never LIVE) > F6-A2b/A2d: actual observed marker rows vs freshly compiled C8 oracle rows -- no skip, no filter
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts > ACT-CLINEMM-OPD-01-C3-C7 — O2 owner adoption: a displaced start cannot take back ownership > O2: A accepted, B supersedes into pending-start; delayed A start + A terminal cannot acquire B's authority; authentic B succeeds
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c9c1c9.f6-marker-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-09 W3b -- F6 real marker correspondence (REAL_PRODUCTION_SEAM, never LIVE) > F6-A2b/A2d: actual observed marker rows vs freshly compiled C8 oracle rows -- no skip, no filter
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/opd01c9c1c10.scope-discard-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-09 W3b -- F6 real marker correspondence (REAL_PRODUCTION_SEAM, never LIVE) > F6-A2b/A2d: actual observed marker rows vs freshly compiled C8 oracle rows -- no skip, no filter
+OPD01C9C1C9_IDENTITY_PROBLEMS=[]
+
+stdout | src/sdk/__tests__/opd01c9c1c9.f6-marker-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-09 W3b -- F6 real marker correspondence (REAL_PRODUCTION_SEAM, never LIVE) > F6-A2b/A2d: actual observed marker rows vs freshly compiled C8 oracle rows -- no skip, no filter
+OPD01C9C1C9_IDENTITY_PROBLEMS=[]
+
+stdout | src/sdk/__tests__/opd01c9c1c10.scope-discard-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-09 W3b -- F6 real marker correspondence (REAL_PRODUCTION_SEAM, never LIVE) > F6-A2b/A2d: actual observed marker rows vs freshly compiled C8 oracle rows -- no skip, no filter
+OPD01C9C1C9_A2B_PUBLICATIONS=[{"phase":"streaming","writerId":"session-event-pending-prompt-submitted","seq":2,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"},{"phase":"resumable","writerId":"session-event-turn-complete-interrupted-resumable","seq":5,"cause":"execution_stagnation_exhausted","sourceOccurrence":"run_6IObcO1O","authority":"TERMINAL_SETTLEMENT"}]
+OPD01C9C1C9_A2D_PUBLICATIONS=[{"phase":"streaming","writerId":"session-event-pending-prompt-submitted","seq":2,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"},{"phase":"streaming","writerId":"session-event-pending-prompt-submitted","seq":5,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"}]
+OPD01C9C1C9_OBSERVED_ROWS={"F6_0_FRESH":{"phase":"Idle","c8phase":"Idle","ownerBound":"false","ownerRun":"0","pending":"false","gen":"0","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"0","stamp":"1"},"F6_1_ACTIVATION":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"false","ownerRun":"0","pending":"true","gen":"1","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"0","stamp":"2"},"F6_2_BIND":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"0","stamp":"2"},"F6_3_DEPOSIT_INTERRUPTED":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"true","markerInterrupted":"true","markerGen":"2","markerOcc":"1","eff":"0","stamp":"2"},"F6_4_RETAIN_BLOCKER":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"true","markerInterrupted":"true","markerGen":"2","markerOcc":"1","eff":"0","stamp":"2"},"F6_5_RELEASE_INTERRUPTED_RESUMABLE":{"phase":"Resumable","c8phase":"Resumable","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"1","stamp":"5"},"F6_6_DUPLICATE_RELEASE_NOOP":{"phase":"Resumable","c8phase":"Resumable","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"1","stamp":"5"},"F6_9_DEPOSIT_BEFORE_SUPERSEDE":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"true","markerInterrupted":"true","markerGen":"2","markerOcc":"1","eff":"0","stamp":"2"},"F6_10_SUPERSEDE_GENERATION":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"false","ownerRun":"0","pending":"true","gen":"3","displacedBound":"true","displacedRun":"1","markerBound":"true","markerInterrupted":"true","markerGen":"2","markerOcc":"1","eff":"0","stamp":"5"},"F6_11_OBSOLETE_DISCARD_NO_PUBLICATION":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"false","ownerRun":"0","pending":"true","gen":"3","displacedBound":"true","displacedRun":"1","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"0","stamp":"5"}}
+OPD01C9C1C9_MISMATCHES=[]
+OPD01C9C1C9_COMPARED_ROWS=10
+
+stdout | src/sdk/__tests__/opd01c9c1c9.f6-marker-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-09 W3b -- F6 real marker correspondence (REAL_PRODUCTION_SEAM, never LIVE) > F6-A2b/A2d: actual observed marker rows vs freshly compiled C8 oracle rows -- no skip, no filter
+OPD01C9C1C9_A2B_PUBLICATIONS=[{"phase":"streaming","writerId":"session-event-pending-prompt-submitted","seq":2,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"},{"phase":"resumable","writerId":"session-event-turn-complete-interrupted-resumable","seq":5,"cause":"execution_stagnation_exhausted","sourceOccurrence":"run_0N0nKAmt","authority":"TERMINAL_SETTLEMENT"}]
+OPD01C9C1C9_A2D_PUBLICATIONS=[{"phase":"streaming","writerId":"session-event-pending-prompt-submitted","seq":2,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"},{"phase":"streaming","writerId":"session-event-pending-prompt-submitted","seq":5,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"}]
+OPD01C9C1C9_OBSERVED_ROWS={"F6_0_FRESH":{"phase":"Idle","c8phase":"Idle","ownerBound":"false","ownerRun":"0","pending":"false","gen":"0","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"0","stamp":"1"},"F6_1_ACTIVATION":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"false","ownerRun":"0","pending":"true","gen":"1","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"0","stamp":"2"},"F6_2_BIND":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"0","stamp":"2"},"F6_3_DEPOSIT_INTERRUPTED":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"true","markerInterrupted":"true","markerGen":"2","markerOcc":"1","eff":"0","stamp":"2"},"F6_4_RETAIN_BLOCKER":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"true","markerInterrupted":"true","markerGen":"2","markerOcc":"1","eff":"0","stamp":"2"},"F6_5_RELEASE_INTERRUPTED_RESUMABLE":{"phase":"Resumable","c8phase":"Resumable","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"1","stamp":"5"},"F6_6_DUPLICATE_RELEASE_NOOP":{"phase":"Resumable","c8phase":"Resumable","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"1","stamp":"5"},"F6_9_DEPOSIT_BEFORE_SUPERSEDE":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"true","markerInterrupted":"true","markerGen":"2","markerOcc":"1","eff":"0","stamp":"2"},"F6_10_SUPERSEDE_GENERATION":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"false","ownerRun":"0","pending":"true","gen":"3","displacedBound":"true","displacedRun":"1","markerBound":"true","markerInterrupted":"true","markerGen":"2","markerOcc":"1","eff":"0","stamp":"5"},"F6_11_OBSOLETE_DISCARD_NO_PUBLICATION":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"false","ownerRun":"0","pending":"true","gen":"3","displacedBound":"true","displacedRun":"1","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"0","stamp":"5"}}
+OPD01C9C1C9_MISMATCHES=[]
+OPD01C9C1C9_COMPARED_ROWS=10
+
+stdout | src/sdk/__tests__/opd01c9c1c10.scope-discard-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-10 W3b -- F6_12 corrected scope-discard (REAL_PRODUCTION_SEAM, never LIVE) > F6_12_SCOPE_INVALID_DISCARD: the SAME real witness is GREEN against the corrected compiled row
+OPD01C9C1C10_IDENTITY_PROBLEMS=[]
+
+stdout | src/sdk/__tests__/opd01c9c1c9.f6-marker-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-09 W3b -- F6_12 known model discrepancy (RED retained) > F6_12: production DISCARDS an out-of-scope Q5 marker with no publication; frozen model expected RETAIN -> retained RED
+OPD01C9C1C9_F6_12_PUBLICATIONS=[{"phase":"streaming","writerId":"session-event-pending-prompt-submitted","seq":2,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"}]
+OPD01C9C1C9_F6_12_OBSERVED={"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"0","stamp":"2"}
+OPD01C9C1C9_F6_12_MISMATCHES=[{"id":"F6_12_SCOPE_INVALID_RETAIN","field":"markerBound","expected":"true","observed":"false"},{"id":"F6_12_SCOPE_INVALID_RETAIN","field":"markerInterrupted","expected":"true","observed":"none"},{"id":"F6_12_SCOPE_INVALID_RETAIN","field":"markerGen","expected":"2","observed":"-1"},{"id":"F6_12_SCOPE_INVALID_RETAIN","field":"markerOcc","expected":"1","observed":"-1"}]
+
+stdout | src/sdk/__tests__/opd01c9c1c10.scope-discard-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-10 W3b -- F6_12 corrected scope-discard (REAL_PRODUCTION_SEAM, never LIVE) > F6_12_SCOPE_INVALID_DISCARD: the SAME real witness is GREEN against the corrected compiled row
+OPD01C9C1C10_F6_12_PUBLICATIONS=[{"phase":"streaming","writerId":"session-event-pending-prompt-submitted","seq":2,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"}]
+OPD01C9C1C10_F6_12_PRE_BOUNDARY={"phase":"streaming","seq":2,"writerId":"session-event-pending-prompt-submitted","cause":null}
+OPD01C9C1C10_F6_12_POST_BOUNDARY={"phase":"streaming","seq":2,"writerId":"session-event-pending-prompt-submitted","cause":null}
+OPD01C9C1C10_F6_12_OBSERVED={"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"0","stamp":"2"}
+OPD01C9C1C10_F6_12_MISMATCHES=[]
+
+ ✓ src/sdk/__tests__/opd01c9c1c9.f6-marker-correspondence.test.ts (2 tests) 437ms
+ ✓ src/sdk/__tests__/opd01c9c1c10.scope-discard-correspondence.test.ts (4 tests) 568ms
+ ✓ src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts (8 tests) 715ms
+ ✓ src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts (10 tests) 790ms
+ ✓ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts (12 tests) 908ms
+
+ Test Files  5 passed (5)
+      Tests  36 passed (36)
+   Start at  17:35:24
+   Duration  13.34s (transform 36.38s, setup 0ms, import 61.02s, tests 3.42s, environment 1ms)
+
