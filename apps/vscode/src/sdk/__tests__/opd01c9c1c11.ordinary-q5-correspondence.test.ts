@@ -779,6 +779,14 @@ interface F6BoundarySnapshot {
 	markerBound: string
 	effective: number
 	raw: number
+	// C13 F6: the OBSERVED inputs the production release-context predicate reads,
+	// sampled from the real coordinator/active-session state BEFORE the operation
+	// (never a free supplied boolean standing in for observed state)
+	markerSessionId: string | undefined
+	markerOwnerGeneration: number | undefined
+	acceptedOwnerGeneration: number
+	activeSessionId: string | undefined
+	committedPhaseKey: string
 }
 
 interface F6PrePostCapture {
@@ -789,6 +797,11 @@ interface F6PrePostCapture {
 function snapshotF6(c: Controller, eff: F6EffectivePublicationTracker): F6BoundarySnapshot {
 	const b = c8Boundary(c)
 	const pr = b.pauseReason as { cause?: string } | undefined
+	const marker = ciOf(c).sessionEvents as unknown as {
+		deferredContinuation?: { sessionId?: string; ownerGeneration?: number }
+	}
+	const internalMarker = marker.deferredContinuation
+	const activeSession = (ciOf(c).sessions as unknown as { activeSession?: { sessionId?: string } }).activeSession
 	return {
 		truthfulPhase: F6_PHASE_BIJECTION[b.phase] ?? b.phase,
 		seq: b.seq,
@@ -797,6 +810,32 @@ function snapshotF6(c: Controller, eff: F6EffectivePublicationTracker): F6Bounda
 		markerBound: String(c8DeferredMarker(c) !== undefined),
 		effective: eff.count(),
 		raw: eff.publications.length,
+		markerSessionId: internalMarker?.sessionId,
+		markerOwnerGeneration: internalMarker?.ownerGeneration,
+		acceptedOwnerGeneration: c8Authority(c).generation,
+		activeSessionId: activeSession?.sessionId,
+		committedPhaseKey: b.phase,
+	}
+}
+
+/**
+ * The SOURCE-ORDERED release-context projection (C10 `Release10`:
+ * scopeBound -> authorityBound -> authoritativePhase -> ownerStillRunning ->
+ * unattributableJob -> containmentFailed -> eligible). Only the inputs the REAL
+ * witnesses can sample are projected; the two jobs/containment predicates are
+ * reported as NOT OBSERVED here and are never replaced by a supplied value.
+ */
+function projectReleaseContext(s: F6BoundarySnapshot): {
+	scopeBound: boolean
+	authorityBound: boolean
+	authoritativePhase: boolean
+	unobserved: string[]
+} {
+	return {
+		scopeBound: s.markerSessionId !== undefined && s.markerSessionId === s.activeSessionId,
+		authorityBound: s.markerOwnerGeneration !== undefined && s.markerOwnerGeneration === s.acceptedOwnerGeneration,
+		authoritativePhase: ["resumable", "error", "completed"].includes(s.committedPhaseKey),
+		unobserved: ["unattributableJob", "containmentFailed"],
 	}
 }
 
@@ -2312,6 +2351,80 @@ function p1Multiplicity(pubs: readonly F6CommittedPublication[]): F6P1Multiplici
 		settlementWriters,
 	}
 }
+
+describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F6 -- source-ordered release branch from OBSERVED inputs", () => {
+	it("F6: the real retain and the real obsolete discard are each decided by the OBSERVED release-context inputs in source order (scope -> generation -> authority -> blocker), with no supplied boolean standing in for observed state", async () => {
+		const ordinary = await runOrdinaryQ5Scenario()
+		const a2d = await runA2dScenario()
+
+		const retainPre = ordinary.observed.F6_8C_RETAIN_ORDINARY_BLOCKER?.prePost?.pre
+		const retainPost = ordinary.observed.F6_8C_RETAIN_ORDINARY_BLOCKER?.prePost?.post
+		const discardPre = a2d.observed.F6_11_OBSOLETE_DISCARD_NO_PUBLICATION?.prePost?.pre
+		const discardPost = a2d.observed.F6_11_OBSOLETE_DISCARD_NO_PUBLICATION?.prePost?.post
+		expect(retainPre).toBeDefined()
+		expect(retainPost).toBeDefined()
+		expect(discardPre).toBeDefined()
+		expect(discardPost).toBeDefined()
+
+		const retainCtx = projectReleaseContext(retainPre as F6BoundarySnapshot)
+		const discardCtx = projectReleaseContext(discardPre as F6BoundarySnapshot)
+
+		// model branch order: scope -> authority(generation) -> authoritativePhase
+		// -> ownerStillRunning; branches 9/10 are NOT needed for either decision
+		const retainBranch = !retainCtx.scopeBound
+			? "scope-discard"
+			: !retainCtx.authorityBound
+				? "obsolete-discard"
+				: retainCtx.authoritativePhase
+					? "authoritative-discard"
+					: "retain (ownerStillRunning decided)"
+		const discardBranch = !discardCtx.scopeBound
+			? "scope-discard"
+			: !discardCtx.authorityBound
+				? "obsolete-discard"
+				: discardCtx.authoritativePhase
+					? "authoritative-discard"
+					: "retain (ownerStillRunning decided)"
+
+		console.log(
+			"OPD01C9C1C13_F6_BRANCH_ORDER=" +
+				JSON.stringify({
+					retainCtx,
+					retainBranch,
+					retainMarker: `${retainPre?.markerBound}->${retainPost?.markerBound}`,
+					retainRawDelta: (retainPost?.raw ?? 0) - (retainPre?.raw ?? 0),
+					discardCtx,
+					discardBranch,
+					discardMarker: `${discardPre?.markerBound}->${discardPost?.markerBound}`,
+					discardRawDelta: (discardPost?.raw ?? 0) - (discardPre?.raw ?? 0),
+				}),
+		)
+
+		// RETAIN: in-scope, same generation, non-authoritative phase -> retained,
+		// marker conserved, nothing written
+		expect(retainCtx.scopeBound).toBe(true)
+		expect(retainCtx.authorityBound).toBe(true)
+		expect(retainCtx.authoritativePhase).toBe(false)
+		expect(retainBranch).toBe("retain (ownerStillRunning decided)")
+		expect(retainPre?.markerBound).toBe("true")
+		expect(retainPost?.markerBound).toBe("true")
+		expect((retainPost?.raw ?? 0) - (retainPre?.raw ?? 0)).toBe(0)
+
+		// OBSOLETE DISCARD: the marker's generation no longer matches the accepted
+		// generation, so the discard is decided BEFORE any blocker branch
+		expect(discardCtx.scopeBound).toBe(true)
+		expect(discardCtx.authorityBound).toBe(false)
+		expect(discardBranch).toBe("obsolete-discard")
+		expect(discardPre?.markerBound).toBe("true")
+		expect(discardPost?.markerBound).toBe("false")
+		expect((discardPost?.raw ?? 0) - (discardPre?.raw ?? 0)).toBe(0)
+
+		// the two predicates this witness cannot sample are reported honestly as
+		// unobserved, never replaced by a supplied value
+		expect(retainCtx.unobserved).toEqual(["unattributableJob", "containmentFailed"])
+		expect(discardCtx.unobserved).toEqual(["unattributableJob", "containmentFailed"])
+	})
+})
 
 describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F1 -- pending-start activation without runtime launch", () => {
 	it("F1: activation enters pending-start and launches NO runtime (trusted activation observed before any dispatch), the genuine successor binds and settles with its OWN occurrence, and a non-owner start cannot bind", async () => {
