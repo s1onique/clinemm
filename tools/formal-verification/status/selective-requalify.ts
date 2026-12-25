@@ -157,7 +157,7 @@ export const SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT =
  * root, never inside an older one and never through a wildcard.
  */
 export const SELECTIVE_SDT05_TRANSPORT_EVIDENCE_ROOT =
-	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C3-SDT05-POST-SDT03-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01";
+	".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01";
 
 /**
  * ACT-CLINEMM-CQ-06-C3-C3-C2 — the SDT-02 composed-proof ACT-owned evidence root.
@@ -168,7 +168,7 @@ export const SELECTIVE_SDT05_TRANSPORT_EVIDENCE_ROOT =
  * through a wildcard.
  */
 export const SELECTIVE_SDT02_TRANSPORT_EVIDENCE_ROOT =
-	".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C1-PROVENANCE-RECOVERY-SDT02-RENEWAL-VTK10-AND-ELEVEN-SUBJECT-ACTIVATION-01";
+	".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01";
 
 /**
  * ACT-CLINEMM-CQ-06-C4-C1 — the VTK-03 dual-scope ACT-owned evidence root.
@@ -216,6 +216,17 @@ export const SELECTIVE_CQ06_C4_C3_EVIDENCE_ROOT =
 export const SELECTIVE_CQ06_C4_C3_C2_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C2-VTK10-CANONICAL-QUALIFICATION-AND-ELEVEN-SUBJECT-ACTIVATION-01";
 
+/**
+ * ACT-CLINEMM-CQ-06-C4-C3-C3 — the SDT-02 + SDT-05 integrated drift renewal and
+ * eleven-subject activation ACT-owned evidence root. Admitted as the NEXT exact
+ * confined destination so this act's genuine selective composed renewals for
+ * SDT-05 and SDT-02 write into their OWN newly created ACT root (sdt05/, sdt02/).
+ * Every sealed historical root is READ-ONLY custody: this act writes ONLY inside
+ * its own root, never inside an older one and never through a wildcard.
+ */
+export const SELECTIVE_CQ06_C4_C3_C3_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01";
+
 export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_ACT_EVIDENCE_ROOT,
 	VTK10_CANONICAL_EVIDENCE_ROOT,
@@ -228,6 +239,7 @@ export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_CQ06_C4_C2_EVIDENCE_ROOT,
 	SELECTIVE_CQ06_C4_C3_EVIDENCE_ROOT,
 	SELECTIVE_CQ06_C4_C3_C2_EVIDENCE_ROOT,
+	SELECTIVE_CQ06_C4_C3_C3_EVIDENCE_ROOT,
 ] as const;
 
 /**

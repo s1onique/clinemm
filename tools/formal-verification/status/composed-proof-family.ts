@@ -45,6 +45,7 @@ import {
 	SDT02_FINAL_PHASE_ID,
 	SDT02_TRANSPORT_EVIDENCE_ROOT,
 	SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+	resolveSdt02HistoricalRosterPaths,
 } from "../verification/sdt02.composed.campaign.ts";
 import {
 	SDT05_AUTHORIZED_HISTORICAL_READ_CONTEXTS,
@@ -409,11 +410,26 @@ const SDT02_ADAPTER: ComposedProofFamilyAdapter = {
 				};
 			}
 			const ctx = exact[0]!;
+			// ACT-CLINEMM-CQ-06-C4-C3-C3 — resolve the conserved SOURCE-OWNED
+			// historical closure roster the acceptance was executed over. An
+			// unknown roster identity refuses closed: a historical read is never
+			// admitted with an unverified or arbitrary roster.
+			const historicalPaths = resolveSdt02HistoricalRosterPaths(ctx);
+			if (historicalPaths === null) {
+				return {
+					ok: false,
+					reason: {
+						code: "SDT02_ACCEPTED_READ_CONTEXT_ROSTER_UNRESOLVED",
+						detail: `${acceptanceId}:${ctx.historicalClosureRosterId}`,
+					},
+				};
+			}
 			return {
 				ok: true,
 				context: {
 					executionOwnerAct: ctx.executionOwnerAct,
 					confinedEvidenceRoot: ctx.evidenceRoot,
+					historicalRequiredInputPaths: historicalPaths,
 				},
 			};
 		}
@@ -440,6 +456,7 @@ const SDT02_ADAPTER: ComposedProofFamilyAdapter = {
 			expectedExecutionOwnerAct: options.expectedExecutionOwnerAct,
 			expectedExecutionSubject: options.expectedExecutionSubject,
 			confinedEvidenceRoot: options.confinedEvidenceRoot,
+			historicalRequiredInputPaths: options.historicalRequiredInputPaths,
 		});
 		return {
 			parseError: parsed.parseError,

@@ -13,7 +13,7 @@ export interface Sdt02SourceInputSpec {
 	readonly role: string;
 }
 
-export const SDT02_COMPOSED_SOURCE_INPUTS: readonly Sdt02SourceInputSpec[] = [
+export const SDT02_HISTORICAL_SOURCE_INPUTS_772: readonly Sdt02SourceInputSpec[] = [
 	{ path: "tools/formal-verification/verification/sdt02c1.revision-conditional-editor-mutation.dfy", role: "dafny-model:c1" },
 	{ path: "tools/formal-verification/verification/sdt02c1.correspondence-harness.dfy", role: "correspondence-harness:c1" },
 	{ path: "tools/formal-verification/verification/sdt02c1c1.revision-conditional-lifecycle.dfy", role: "dafny-model:c1c1" },
@@ -788,7 +788,63 @@ export const SDT02_COMPOSED_SOURCE_INPUTS: readonly Sdt02SourceInputSpec[] = [
 	{ path: "sdk/packages/shared/src/vcr.ts", role: "value-import:shared-sdk" },
 ];
 
+/**
+ * ACT-CLINEMM-CQ-06-C4-C3-C3 — the FRESH CURRENT source-input roster.
+ *
+ * DERIVED from the conserved immutable 772-member historical roster above plus
+ * exactly ONE genuine transitive value-import closure addition discovered by the
+ * incumbent closure probe (772 recorded → 773). That addition is a real
+ * extension-SDK value-import closure member, not a new independent family and
+ * not a discretionary expansion. There is exactly ONE roster authority and no
+ * copied parallel list.
+ *
+ * Denominator: 772 conserved historical paths + 1 genuine closure path =
+ * 773 unique whole-file required inputs.
+ */
+export const SDT02_COMPOSED_SOURCE_INPUTS: readonly Sdt02SourceInputSpec[] = [
+	...SDT02_HISTORICAL_SOURCE_INPUTS_772,
+	{
+		path: "apps/vscode/src/sdk/repository-custody-publication.ts",
+		role: "value-import:extension-sdk",
+	},
+];
+
 export const SDT02_ROSTER_PATH_COUNT = SDT02_COMPOSED_SOURCE_INPUTS.length;
+
+/** The closed set of conserved historical source-closure roster identities. */
+export type Sdt02HistoricalClosureRosterId = "SDT02_HISTORICAL_SOURCE_INPUTS_772";
+
+/**
+ * Source-owned HISTORICAL required-input path resolution.
+ *
+ * Resolved at call time from the conserved canonical historical roster — never
+ * from a receipt field, caller argv/env or a merely-matching evidence root. An
+ * unknown roster identity returns null so the caller refuses closed.
+ */
+export function resolveSdt02HistoricalRequiredInputPaths(
+	rosterId: string,
+): readonly string[] | null {
+	if (rosterId === "SDT02_HISTORICAL_SOURCE_INPUTS_772") {
+		return SDT02_HISTORICAL_SOURCE_INPUTS_772.map((spec) => spec.path);
+	}
+	return null;
+}
+
+/**
+ * Source-owned HISTORICAL required-input path+role resolution.
+ *
+ * Resolved at call time from the conserved canonical historical roster — never
+ * from a receipt field, caller argv/env or a merely-matching evidence root. An
+ * unknown roster identity returns null so the caller refuses closed.
+ */
+export function resolveSdt02HistoricalRequiredInputSpecs(
+	rosterId: string,
+): readonly Sdt02SourceInputSpec[] | null {
+	if (rosterId === "SDT02_HISTORICAL_SOURCE_INPUTS_772") {
+		return SDT02_HISTORICAL_SOURCE_INPUTS_772;
+	}
+	return null;
+}
 
 /** The finite entry-point set of the deterministic value-import closure. */
 export const SDT02_CLOSURE_ENTRIES: readonly string[] = [

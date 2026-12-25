@@ -696,11 +696,18 @@ test("SDT05-W1-15 the incumbent C3-C2-C1 tuple is the appended historical read c
 	).toBe(true);
 	expect(SDT05_TRANSPORT_EVIDENCE_ROOT).not.toBe(PRIOR_RENEWAL_ROOT);
 	expect(SDT05_TRANSPORT_EVIDENCE_ROOT).toBe(SELECTIVE_SDT05_TRANSPORT_EVIDENCE_ROOT);
+	// ACT-CLINEMM-CQ-06-C4-C3-C3 — the C3-C2-C3 acceptance root is now ALSO sealed
+	// custody and the fresh execution identity is rebound to THIS act only.
+	expect(
+		(SDT05_SEALED_EXECUTION_ROOTS as readonly string[]).includes(
+			".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C3-SDT05-POST-SDT03-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01",
+		),
+	).toBe(true);
 	expect(SDT05_TRANSPORT_EVIDENCE_ROOT).toBe(
-		".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C3-SDT05-POST-SDT03-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01",
+		".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01",
 	);
 	expect(SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID).toBe(
-		"ACT-CLINEMM-CQ-06-C3-C2-C3-SDT05-POST-SDT03-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01",
+		"ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01",
 	);
 });
 
@@ -951,10 +958,43 @@ test("SDT05-W1-19 the current roster is the conserved 154-path historical prefix
 });
 
 test("SDT05-W1-20 the incumbent C3-C2-C2 baseline is a VALID historical qualification over its 154-path closure, observed STALE on the grown current roster", () => {
-	// Committed index selection; the honest current applicability axis runs over
-	// ALL 156 required inputs. It must be STALE with the real drift and the
-	// explicit newly-required-but-unrecorded paths — never UNKNOWN, never CURRENT.
-	const committed = report.subjects.find((s) => s.subjectId === SDT05_SUBJECT_ID);
+	// SYNTHETIC in-memory index: the committed index with ONLY the SDT-05 row
+	// replaced by the exact C3-C2-C2 acceptance tuple (now a historical read
+	// context over the conserved 154-path roster). Its receipt bytes and local
+	// Git execution object are REAL. The honest current applicability axis runs
+	// over ALL 156 current required inputs: it must be STALE with the real drift
+	// and the explicit newly-required-but-unrecorded paths — never UNKNOWN, never
+	// CURRENT.
+	const c2c2Entry = {
+		acceptanceId: C2C2_READ.acceptanceId,
+		subjectId: SDT05_SUBJECT_ID,
+		qualificationScope: SDT05_CANONICAL_SCOPE,
+		requestedScope: SDT05_CANONICAL_SCOPE,
+		receiptPath: C2C2_RECEIPT_PATH,
+		receiptSha256: "dbaafeb8cede0e5c8f4afad3bc0416cdb6a9f684cea2e7a0a1ceedce772b9040",
+		requiredScopes: [...SDT05_REQUIRED_PHASE_SCOPES],
+		inputFingerprint: "99dd61d2387eb8978f695893e3024e6188507aef8ac0f2f5343ca395ee02a63e",
+		acceptanceState: "ACCEPTED",
+		acceptedByAct: "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+		qualifiedSubjectCommit: C2C2_READ.qualifiedSubjectCommit,
+		qualifiedSubjectTree: C2C2_READ.qualifiedSubjectTree,
+		supersedesAcceptanceId: "ACC-CQ03-SDT05-EXACT-CONTENT-SEARCH-ef133c87c4c1",
+	};
+	const indexText = base.readText(ACCEPTED_RECEIPT_INDEX_PATH) as string;
+	const parsedIndex = JSON.parse(indexText) as { schema: string; entries: Record<string, unknown>[] };
+	const entries = [
+		...parsedIndex.entries.filter((e) => e.subjectId !== SDT05_SUBJECT_ID),
+		c2c2Entry as unknown as Record<string, unknown>,
+	];
+	const c2c2Report = evaluateStatus(
+		new FixtureSnapshot(base, {
+			[ACCEPTED_RECEIPT_INDEX_PATH]: {
+				replaceText: `${JSON.stringify({ schema: parsedIndex.schema, entries }, null, 2)}\n`,
+			},
+		}),
+		{ observer: SUPPRESSED_OBSERVER },
+	);
+	const committed = c2c2Report.subjects.find((s) => s.subjectId === SDT05_SUBJECT_ID);
 	expect(committed?.baseline.valid).toBe(true);
 	expect(committed?.baseline.selection.source).toBe("ACCEPTED_INDEX_ENTRY");
 	expect(committed?.baseline.selection.acceptanceId).toBe(C2C2_READ.acceptanceId);
@@ -976,7 +1016,7 @@ test("SDT05-W1-20 the incumbent C3-C2-C2 baseline is a VALID historical qualific
 	expect(codes).not.toContain("SDT05_EXECUTION_OWNER_ACT_MISMATCH");
 	expect(codes).not.toContain("SDT05_INVOCATION_ROOT_UNCONFINED");
 	// The STALE plan is an honest RUN_CANDIDATE on the registered composed route.
-	const plan = buildSelectivePlan(report, {
+	const plan = buildSelectivePlan(c2c2Report, {
 		selected: [SDT05_SUBJECT_ID],
 		execute: true,
 		limit: 1,

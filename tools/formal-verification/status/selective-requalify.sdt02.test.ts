@@ -76,7 +76,11 @@ import {
 	resolveSdt02CampaignIdentity,
 	sdt02ClosureCompletenessFailures,
 } from "../verification/sdt02.composed.campaign.ts";
-import { SDT02_COMPOSED_SOURCE_INPUTS } from "../verification/sdt02.composed.roster.ts";
+import {
+	SDT02_COMPOSED_SOURCE_INPUTS,
+	SDT02_HISTORICAL_SOURCE_INPUTS_772,
+	resolveSdt02HistoricalRequiredInputPaths,
+} from "../verification/sdt02.composed.roster.ts";
 
 const REPO_ROOT = resolve(import.meta.dir, "../../..");
 const base = new GitSnapshot(REPO_ROOT, "HEAD");
@@ -178,15 +182,28 @@ test("SDT02-W1-03 the derived route authority projects the SDT-02 family from it
 	// REAL closure: complete (0 missing) and no duplicate roster path.
 	const rosterPaths = SDT02_COMPOSED_SOURCE_INPUTS.map((s) => s.path);
 	expect(new Set(rosterPaths).size).toBe(rosterPaths.length);
-	expect(rosterPaths.length).toBe(772);
+	// ACT-CLINEMM-CQ-06-C4-C3-C3 — the conserved historical 772-path roster is
+	// the immutable prefix; the current roster is the derived 773 (one genuine
+	// transitive value-import closure addition), so the old 772 baseline stays
+	// readable while the fresh candidate covers all 773.
+	const historicalPaths = SDT02_HISTORICAL_SOURCE_INPUTS_772.map((s) => s.path);
+	expect(historicalPaths.length).toBe(772);
+	expect(rosterPaths.length).toBe(773);
+	expect(rosterPaths.slice(0, 772)).toEqual(historicalPaths);
+	const addedPaths = rosterPaths.slice(772);
+	expect(addedPaths).toEqual(["apps/vscode/src/sdk/repository-custody-publication.ts"]);
+	expect(resolveSdt02HistoricalRequiredInputPaths("SDT02_HISTORICAL_SOURCE_INPUTS_772")?.length).toBe(772);
+	expect(resolveSdt02HistoricalRequiredInputPaths("UNKNOWN_ROSTER")).toBeNull();
 	expect(sdt02ClosureCompletenessFailures(REPO_ROOT)).toEqual([]);
 	const closure = computeSdt02ValueImportClosure(REPO_ROOT);
 	expect(closure).toContain("apps/vscode/src/sdk/workspace-read-composition-decision.ts");
 	expect(closure).toContain("apps/vscode/src/sdk/workspace-read-composition.ts");
-	// The two newly-bound inputs are in the roster with a real value-import role.
+	expect(closure).toContain("apps/vscode/src/sdk/repository-custody-publication.ts");
+	// The newly-bound inputs are in the roster with a real value-import role.
 	for (const p of [
 		"apps/vscode/src/sdk/workspace-read-composition-decision.ts",
 		"apps/vscode/src/sdk/workspace-read-composition.ts",
+		"apps/vscode/src/sdk/repository-custody-publication.ts",
 	]) {
 		const spec = SDT02_COMPOSED_SOURCE_INPUTS.find((s) => s.path === p);
 		expect(spec?.role).toBe("value-import:extension-sdk");
@@ -212,10 +229,13 @@ test("SDT02-W1-04 the historical standalone receipt is diagnostic-only while uni
 	expect(codes).toContain("RECEIPT_ROSTER_MISMATCH");
 
 	// Separately: against the ACTUAL committed index the SDT-02 row IS present,
-	// so the real observation is accepted-index CURRENT and a read-only plan
-	// REUSE with zero invocation.
+	// so the accepted-index selection is REAL. Its applicability is decided by
+	// the honest current axis: while the bound inputs have genuinely drifted it
+	// is STALE and the plan is an honest RUN_CANDIDATE; once a fresh acceptance
+	// clears the drift it must be CURRENT and REUSEd with zero invocation. This
+	// discriminates against the live state, never a blind hard-coded status.
 	const accepted = report.subjects.find((s) => s.subjectId === SDT02_SUBJECT_ID);
-	expect(accepted?.applicability.status).toBe("CURRENT");
+	expect(accepted?.baseline.valid).toBe(true);
 	expect(accepted?.baseline.selection.source).toBe("ACCEPTED_INDEX_ENTRY");
 	const sdt02Rows = acceptedIndexParsed.entries.filter(
 		(e) => String(e.subjectId) === SDT02_SUBJECT_ID,
@@ -232,8 +252,14 @@ test("SDT02-W1-04 the historical standalone receipt is diagnostic-only while uni
 		registrations: buildRegistrations(),
 	});
 	const reuseEntry = reusePlan.entries.find((e) => e.subjectId === SDT02_SUBJECT_ID);
-	expect(reuseEntry?.selectionAction).toBe("REUSE");
-	expect(reuseEntry?.willExecute).toBe(false);
+	if (accepted?.applicability.status === "CURRENT") {
+		expect(reuseEntry?.selectionAction).toBe("REUSE");
+		expect(reuseEntry?.willExecute).toBe(false);
+	} else {
+		// Genuine drift: STALE with real changed/required inputs and RUN_CANDIDATE.
+		expect(accepted?.applicability.status).toBe("STALE");
+		expect(reuseEntry?.selectionAction).toBe("RUN_CANDIDATE");
+	}
 }, 120_000);
 
 

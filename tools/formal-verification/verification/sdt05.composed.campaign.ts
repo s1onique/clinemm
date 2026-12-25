@@ -76,9 +76,9 @@ export const SDT05_COMPOSED_RECEIPT_FILENAME = "campaign-receipt.json" as const;
  * historical receipt.
  */
 export const SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID =
-	"ACT-CLINEMM-CQ-06-C3-C2-C3-SDT05-POST-SDT03-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01" as const;
+	"ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01" as const;
 export const SDT05_TRANSPORT_EVIDENCE_ROOT =
-	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C3-SDT05-POST-SDT03-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01" as const;
+	".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01" as const;
 /** Env channel the incumbent selective transport uses to hand the fresh identity. */
 export const SDT05_TRANSPORT_EXECUTION_OWNER_ENV = "CLINEMM_SDT05_EXECUTION_OWNER_ACT" as const;
 export const SDT05_TRANSPORT_EVIDENCE_ROOT_ENV = "CLINEMM_SDT05_EVIDENCE_ROOT" as const;
@@ -111,7 +111,9 @@ export interface Sdt05AuthorizedHistoricalReadContext {
 }
 
 /** The closed set of conserved historical source-closure roster identities. */
-export type Sdt05HistoricalClosureRosterId = "SDT05_HISTORICAL_SOURCE_INPUTS_154";
+export type Sdt05HistoricalClosureRosterId =
+	| "SDT05_HISTORICAL_SOURCE_INPUTS_154"
+	| "SDT05_HISTORICAL_SOURCE_INPUTS_156";
 
 export const SDT05_AUTHORIZED_HISTORICAL_READ_CONTEXTS: readonly Sdt05AuthorizedHistoricalReadContext[] = [
 	{
@@ -154,6 +156,23 @@ export const SDT05_AUTHORIZED_HISTORICAL_READ_CONTEXTS: readonly Sdt05Authorized
 		qualifiedSubjectTree: "c18912e05d05b60ff57c4b6980870065584ea83c",
 		historicalClosureRosterId: "SDT05_HISTORICAL_SOURCE_INPUTS_154",
 	},
+	{
+		// ACT-CLINEMM-CQ-06-C4-C3-C3 — the incumbent C3-C2-C3 accepted baseline is
+		// now a historical READ context under its OWN exact tuple. It was executed
+		// and accepted over the derived 156-path roster (154 conserved historical
+		// members + 2 genuine value-import closure members), so its accepted
+		// fingerprint stays calculable over exactly that 156 set and its result
+		// stays a valid STALE baseline instead of degrading after this act rebinds
+		// the fresh write identity. It never authorizes a fresh write.
+		acceptanceId: "ACC-CQ03-SDT05-EXACT-CONTENT-SEARCH-b8e6920eda8e",
+		executionOwnerAct:
+			"ACT-CLINEMM-CQ-06-C3-C2-C3-SDT05-POST-SDT03-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01",
+		evidenceRoot:
+			".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C3-SDT05-POST-SDT03-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01",
+		qualifiedSubjectCommit: "29e92e0981f6fc8454f87f2ab1226da217f2da50",
+		qualifiedSubjectTree: "13cb233de8665836b9686dc8302ebb1be248bc0e",
+		historicalClosureRosterId: "SDT05_HISTORICAL_SOURCE_INPUTS_156",
+	},
 ];
 
 /**
@@ -167,6 +186,7 @@ export const SDT05_SEALED_EXECUTION_ROOTS = [
 	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01",
 	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C1-SDT05-POST-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01",
 	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C2-SDT05-POST-SDT06-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01",
+	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C3-SDT05-POST-SDT03-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01",
 ] as const;
 
 export interface Sdt05CampaignExecutionIdentity {
@@ -856,6 +876,22 @@ export const SDT05_COMPOSED_SOURCE_INPUTS: readonly Sdt05SourceInputSpec[] = [
 ];
 
 /**
+ * ACT-CLINEMM-CQ-06-C4-C3-C3 — STABLE HISTORICAL ROSTER IDENTITY for the derived
+ * 156-path roster.
+ *
+ * The C3-C2-C3 accepted baseline was executed and accepted over the derived
+ * 156-path set (154 conserved historical members + the 2 genuine value-import
+ * closure members). That set is designated here as a stable historical roster
+ * identity so its accepted fingerprint stays calculable after this act rebinds
+ * the fresh write identity. It is a PURE ALIAS of the same source-owned derived
+ * roster (`SDT05_COMPOSED_SOURCE_INPUTS`) — no copied list, so there remains
+ * exactly ONE roster authority. The current roster derives from the same
+ * conserved metadata. No 156→157 growth is justified at the observed HEAD.
+ */
+export const SDT05_HISTORICAL_SOURCE_INPUTS_156: readonly Sdt05SourceInputSpec[] =
+	SDT05_COMPOSED_SOURCE_INPUTS;
+
+/**
  * Source-owned HISTORICAL required-input path resolution.
  *
  * Resolved at call time from the conserved canonical historical roster — never
@@ -865,8 +901,13 @@ export const SDT05_COMPOSED_SOURCE_INPUTS: readonly Sdt05SourceInputSpec[] = [
 export function resolveSdt05HistoricalRequiredInputPaths(
 	rosterId: string,
 ): readonly string[] | null {
-	if (rosterId !== "SDT05_HISTORICAL_SOURCE_INPUTS_154") return null;
-	return SDT05_HISTORICAL_SOURCE_INPUTS_154.map((spec) => spec.path);
+	if (rosterId === "SDT05_HISTORICAL_SOURCE_INPUTS_154") {
+		return SDT05_HISTORICAL_SOURCE_INPUTS_154.map((spec) => spec.path);
+	}
+	if (rosterId === "SDT05_HISTORICAL_SOURCE_INPUTS_156") {
+		return SDT05_HISTORICAL_SOURCE_INPUTS_156.map((spec) => spec.path);
+	}
+	return null;
 }
 
 /** Resolve the conserved historical roster for an authorized read context. */

@@ -41,8 +41,12 @@ import { fileURLToPath } from "node:url";
 import {
 	SDT02_CLOSURE_ENTRIES,
 	SDT02_COMPOSED_SOURCE_INPUTS,
+	SDT02_HISTORICAL_SOURCE_INPUTS_772,
 	SDT02_WITNESS_FILE_TITLES,
 	SDT02_WITNESS_TITLE_TOTAL,
+	resolveSdt02HistoricalRequiredInputPaths,
+	resolveSdt02HistoricalRequiredInputSpecs,
+	type Sdt02HistoricalClosureRosterId,
 	type Sdt02SourceInputSpec,
 } from "./sdt02.composed.roster.ts";
 
@@ -92,9 +96,9 @@ export const SDT02_COMPOSED_RECEIPT_FILENAME = "campaign-receipt.json" as const;
  * into the historical receipt.
  */
 export const SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID =
-	"ACT-CLINEMM-CQ-06-C4-C3-C1-PROVENANCE-RECOVERY-SDT02-RENEWAL-VTK10-AND-ELEVEN-SUBJECT-ACTIVATION-01" as const;
+	"ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01" as const;
 export const SDT02_TRANSPORT_EVIDENCE_ROOT =
-	".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C1-PROVENANCE-RECOVERY-SDT02-RENEWAL-VTK10-AND-ELEVEN-SUBJECT-ACTIVATION-01" as const;
+	".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01" as const;
 /** Env channel the incumbent selective transport uses to hand the fresh identity. */
 export const SDT02_TRANSPORT_EXECUTION_OWNER_ENV = "CLINEMM_SDT02_EXECUTION_OWNER_ACT" as const;
 export const SDT02_TRANSPORT_EVIDENCE_ROOT_ENV = "CLINEMM_SDT02_EVIDENCE_ROOT" as const;
@@ -123,6 +127,15 @@ export interface Sdt02AuthorizedHistoricalReadContext {
 	readonly evidenceRoot: string;
 	readonly qualifiedSubjectCommit: string;
 	readonly qualifiedSubjectTree: string;
+	/**
+	 * ACT-CLINEMM-CQ-06-C4-C3-C3 — SOURCE-OWNED historical closure roster
+	 * identity this acceptance was EXECUTED and ACCEPTED over. It is a typed
+	 * tag declared here (never receipt-supplied, never caller argv/env) that the
+	 * historical read path resolves to the conserved canonical path set at call
+	 * time. Because it is a plain tag, the historical tuple declarations stay
+	 * free of any initialization-order dependency on the roster literals.
+	 */
+	readonly historicalClosureRosterId: Sdt02HistoricalClosureRosterId;
 }
 
 export const SDT02_AUTHORIZED_HISTORICAL_READ_CONTEXTS: readonly Sdt02AuthorizedHistoricalReadContext[] = [
@@ -132,7 +145,8 @@ export const SDT02_AUTHORIZED_HISTORICAL_READ_CONTEXTS: readonly Sdt02Authorized
 		// fresh write identity to this act must not invalidate the genuine STALE
 		// baseline: its receipt is still read under the owner/root that actually
 		// executed it, and its source drift stays a valid STALE. It never
-		// authorizes a fresh write.
+		// authorizes a fresh write. Its original qualification was executed over
+		// the conserved 772-path historical roster.
 		acceptanceId: "ACC-CQ03-SDT02-REVISION-SAFE-FORMATTER-07411289433e",
 		executionOwnerAct:
 			"ACT-CLINEMM-CQ-06-C3-C3-C2-SDT02-CQ-ENROLLMENT-AND-MANDATORY-ACTIVATION-01",
@@ -140,6 +154,24 @@ export const SDT02_AUTHORIZED_HISTORICAL_READ_CONTEXTS: readonly Sdt02Authorized
 			".factory/evidence/ACT-CLINEMM-CQ-06-C3-C3-C2-SDT02-CQ-ENROLLMENT-AND-MANDATORY-ACTIVATION-01",
 		qualifiedSubjectCommit: "b8db5d3668ded65e1179a8f5d66d306dc5946cd5",
 		qualifiedSubjectTree: "f085cf23e0efe5a1fdb1d0ddc8d9df7bc5318427",
+		historicalClosureRosterId: "SDT02_HISTORICAL_SOURCE_INPUTS_772",
+	},
+	{
+		// ACT-CLINEMM-CQ-06-C4-C3-C3 — the incumbent C4-C3-C1 accepted baseline is
+		// now a historical READ context under its OWN exact tuple. Rebinding the
+		// fresh write identity to THIS act must not invalidate that genuine STALE
+		// baseline: its receipt is still read under the owner/root that actually
+		// executed it, over the conserved 772-path historical roster (the current
+		// derived roster is 773 after one genuine closure addition). It never
+		// authorizes a fresh write.
+		acceptanceId: "ACC-CQ03-SDT02-REVISION-SAFE-FORMATTER-1214bf96a83e",
+		executionOwnerAct:
+			"ACT-CLINEMM-CQ-06-C4-C3-C1-PROVENANCE-RECOVERY-SDT02-RENEWAL-VTK10-AND-ELEVEN-SUBJECT-ACTIVATION-01",
+		evidenceRoot:
+			".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C1-PROVENANCE-RECOVERY-SDT02-RENEWAL-VTK10-AND-ELEVEN-SUBJECT-ACTIVATION-01",
+		qualifiedSubjectCommit: "b9e0351f24b5369034c5e74751f4908a6d1b99d1",
+		qualifiedSubjectTree: "6546070341622387cb7ffc8a931514178c59d240",
+		historicalClosureRosterId: "SDT02_HISTORICAL_SOURCE_INPUTS_772",
 	},
 ];
 
@@ -152,7 +184,33 @@ export const SDT02_AUTHORIZED_HISTORICAL_READ_CONTEXTS: readonly Sdt02Authorized
 export const SDT02_SEALED_EXECUTION_ROOTS = [
 	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C3-C1-C1-SDT02-EXECUTABLE-CAMPAIGN-RUNNER-AND-VALIDATOR-01",
 	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C3-C2-SDT02-CQ-ENROLLMENT-AND-MANDATORY-ACTIVATION-01",
+	".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C1-PROVENANCE-RECOVERY-SDT02-RENEWAL-VTK10-AND-ELEVEN-SUBJECT-ACTIVATION-01",
 ] as const;
+
+/**
+ * ACT-CLINEMM-CQ-06-C4-C3-C3 — Source-owned HISTORICAL required-input path
+ * resolution for an authorized historical read context.
+ *
+ * Resolved at call time from the conserved canonical historical roster — never
+ * from a receipt field, caller argv/env or a merely-matching evidence root. An
+ * unknown roster identity returns null so the caller refuses closed.
+ */
+export function resolveSdt02HistoricalRosterPaths(
+	context: Sdt02AuthorizedHistoricalReadContext,
+): readonly string[] | null {
+	return resolveSdt02HistoricalRequiredInputPaths(context.historicalClosureRosterId);
+}
+
+/**
+ * ACT-CLINEMM-CQ-06-C4-C3-C3 — Source-owned HISTORICAL required-input
+ * path+role resolution for an authorized historical read context. Unknown
+ * identity returns null so the caller refuses closed.
+ */
+export function resolveSdt02HistoricalRosterSpecs(
+	context: Sdt02AuthorizedHistoricalReadContext,
+): readonly Sdt02SourceInputSpec[] | null {
+	return resolveSdt02HistoricalRequiredInputSpecs(context.historicalClosureRosterId);
+}
 
 export type Sdt02CampaignIdentityResolution =
 	| { readonly ok: true; readonly executionOwnerAct: string; readonly evidenceRoot: string }

@@ -44,6 +44,7 @@ import {
 	type Sdt02ComposedPhaseId,
 	type Sdt02PhaseResult,
 } from "../verification/sdt02.composed.campaign.ts";
+import { SDT02_HISTORICAL_SOURCE_INPUTS_772 } from "../verification/sdt02.composed.roster.ts";
 
 export const SDT02_RECEIPT_BINDING_KIND = SDT02_COMPOSED_BINDING_KIND;
 
@@ -150,6 +151,18 @@ export interface Sdt02ReceiptValidationOptions {
 	readonly expectedExecutionSubject?: { readonly commit: string; readonly tree: string } | null;
 	/** ACT-owned evidence root the recorded invocation root is confined to. */
 	readonly confinedEvidenceRoot?: string;
+	/**
+	 * ACT-CLINEMM-CQ-06-C4-C3-C3 — the EXACT historical source-input roster an
+	 * already-accepted baseline was originally qualified over. Present ONLY on an
+	 * authorized historical committed READ of an already accepted baseline: the
+	 * prior receipt then stays a valid historical qualification under its own
+	 * exact prior closure instead of degrading into an incomplete-roster refusal
+	 * when the current roster grows. It is NEVER receipt-supplied, NEVER derived
+	 * from argv/env or a merely matching evidence root, and NEVER used for a
+	 * fresh candidate preparation or a fresh post-acceptance validation — those
+	 * always use the full CURRENT roster.
+	 */
+	readonly historicalRequiredInputPaths?: readonly string[];
 }
 
 function closureFingerprintOf(entries: readonly Json[]): string | null {
@@ -626,17 +639,35 @@ function finishSdt02ReceiptSource(
 	const refuse = (code: string, detail?: string) => reasons.push({ code, detail });
 
 	// ---- 5. source-input closure ---------------------------------------------
+	// ACT-CLINEMM-CQ-06-C4-C3-C3 — the historical READ roster channel. Present
+	// ONLY on an authorized historical committed READ of an already accepted
+	// baseline: the prior receipt is then validated against exactly the conserved
+	// SOURCE-OWNED historical roster (ordered paths + roles + count), and a
+	// supplied list that does not equal that conserved roster exactly refuses
+	// closed. Every fresh candidate preparation and fresh post-acceptance
+	// validation has NO historical list and uses the full CURRENT roster (773).
+	const historicalRoster = options.historicalRequiredInputPaths;
+	const historicalMode = historicalRoster !== undefined;
+	const activeSpecs: readonly { readonly path: string; readonly role: string }[] = historicalMode
+		? SDT02_HISTORICAL_SOURCE_INPUTS_772
+		: SDT02_COMPOSED_SOURCE_INPUTS;
+	const activePaths: readonly string[] = historicalMode
+		? SDT02_HISTORICAL_SOURCE_INPUTS_772.map((s) => s.path)
+		: SDT02_ROSTER_PATHS;
+	if (historicalMode && !sameStringArray([...(historicalRoster ?? [])], activePaths)) {
+		refuse("RECEIPT_HISTORICAL_ROSTER_UNTRUSTED");
+	}
 	const si = asObj(root.sourceInputs);
 	if (si === null) refuse("RECEIPT_SOURCE_INPUTS_ABSENT");
 	else {
 		const roster = Array.isArray(si.closureRoster) ? (si.closureRoster as unknown[]) : [];
-		if (!sameStringArray(roster, SDT02_ROSTER_PATHS)) refuse("RECEIPT_ROSTER_MISMATCH");
+		if (!sameStringArray(roster, activePaths)) refuse("RECEIPT_ROSTER_MISMATCH");
 		const before = Array.isArray(si.before) ? (si.before as Json[]) : null;
 		const after = Array.isArray(si.after) ? (si.after as Json[]) : null;
 		if (before === null || after === null) refuse("RECEIPT_SOURCE_INPUT_MEASUREMENT_ABSENT");
 		else {
-			if (before.length !== SDT02_COMPOSED_SOURCE_INPUTS.length) refuse("RECEIPT_SOURCE_INPUT_POPULATION");
-			const roleByPath = new Map(SDT02_COMPOSED_SOURCE_INPUTS.map((s) => [s.path, s.role] as const));
+			if (before.length !== activeSpecs.length) refuse("RECEIPT_SOURCE_INPUT_POPULATION");
+			const roleByPath = new Map(activeSpecs.map((s) => [s.path, s.role] as const));
 			const seen = new Set<string>();
 			for (const entry of before) {
 				const p = str(entry.path);
@@ -650,7 +681,7 @@ function finishSdt02ReceiptSource(
 				if (entry.role !== roleByPath.get(p)) refuse("RECEIPT_SOURCE_INPUT_ROLE_MISMATCH", p);
 				recordedInputs[p] = sha;
 			}
-			for (const p of SDT02_ROSTER_PATHS) {
+			for (const p of activePaths) {
 				if (!seen.has(p)) refuse("RECEIPT_SOURCE_INPUT_MISSING", p);
 			}
 			const afterMap = new Map<string, unknown>();

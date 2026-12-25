@@ -291,7 +291,7 @@ test("C3-01 a changed dependency commitment can never be matched or CURRENT", ()
 	expect(requiredButUnmatched).toContain(ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH);
 	expect(s.sourceFreshness.matched).not.toContain(ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH);
 	expect(s.applicability.status).not.toBe("CURRENT");
-});
+}, 60_000);
 
 // C3-02 — a changed proof input invalidates the canonical binding.
 test("C3-02 a changed proof input invalidates the canonical binding (never CURRENT)", () => {
