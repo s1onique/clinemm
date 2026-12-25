@@ -1,0 +1,22 @@
+# harness sha256: ab698ec0bafe6c67abaedacf105a3f49f16a96165bf42de7798bab0c4a75ac94
+# model sha256: 07e5256cf047647331d058dbc619d66072cc712f3009ded0d15d99f840575d28
+# build argv: dafny build --target:js tools/formal-verification/verification/opd01c9c1c4.harness.dfy -o /tmp/opd01c9c1c4-build/comp
+
+Dafny program verifier finished with 4 verified, 0 errors
+# compiled artifact sha256: 04dd0376c824c400d52f4d2085e8045f0acde88357e9bdf94135a80bddc65250
+# run argv: node /tmp/opd01c9c1c4-build/comp.js (NODE_PATH=bignumber.js)
+F4_APPLIED_RESUMABLE=Resumable|1
+F4_AWAITING_FOLLOWUP=AwaitingFollowup|1
+F4_COMMITTED_COMPLETED=Completed|1
+F4_HOLD_WITHHOLDS=Streaming|0
+F6_REQUESTED_ONLY=Streaming|0
+F5_DUPLICATE_EFFECTIVE=Resumable|1
+F1_ABANDONED_PENDING=false|1
+F1_ACTIVATION_GEN=2|true|Streaming
+F2_LEGAL_BIND_OWNER=true|false|3
+F2_RAW_OLDER_BIND=true|false|4
+F2_DISPLACED_NOOP=false|3
+F6_RELEASE_ELIGIBLE=Resumable|1
+F6_RELEASE_BLOCKED=Streaming|0|true
+F6_OBSOLETE_DISCARD=Streaming|0|true
+RUN_EXIT=0

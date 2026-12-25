@@ -1,0 +1,7 @@
+# dafny audit argv: dafny audit tools/formal-verification/verification/opd01c9c1c4.composed-owner-lifecycle.dfy
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+AUDIT_EXIT=0
+# no-bypass scan (assume|axiom|verify false|decreases *|extern):
+9://       accepted an externally chosen TerminalResult/Hold + independent

@@ -1,0 +1,6 @@
+# MODEL sha256
+07e5256cf047647331d058dbc619d66072cc712f3009ded0d15d99f840575d28  tools/formal-verification/verification/opd01c9c1c4.composed-owner-lifecycle.dfy
+# dafny verify argv: dafny verify tools/formal-verification/verification/opd01c9c1c4.composed-owner-lifecycle.dfy
+# dafny 4.11.0 z3 Z3 version 4.16.0 - 64 bit
+
+Dafny program verifier finished with 59 verified, 0 errors
