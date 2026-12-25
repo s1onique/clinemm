@@ -1,0 +1,3 @@
+actic-dir manifest verification (executed from repo root):
+argv: shasum -a 256 -c docs/acts/.../SHA256SUMS
+entries OK: 69
