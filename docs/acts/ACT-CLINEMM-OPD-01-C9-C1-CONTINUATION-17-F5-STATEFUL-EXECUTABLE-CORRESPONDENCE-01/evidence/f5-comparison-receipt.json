@@ -1,0 +1,111 @@
+{
+  "actId": "ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-17",
+  "comparator": "opd01c9c1c15.strict-correspondence.ts",
+  "required": 15,
+  "executed": 15,
+  "compared": 405,
+  "passed": 405,
+  "expectedCompared": 405,
+  "green": true,
+  "problems": [],
+  "mismatches": [],
+  "rowResults": {
+    "C17_F5_00_INITIAL": {
+      "compared": 27,
+      "passed": 27
+    },
+    "C17_F5_01_A_ACTIVATE": {
+      "compared": 27,
+      "passed": 27
+    },
+    "C17_F5_02_A_BIND": {
+      "compared": 27,
+      "passed": 27
+    },
+    "C17_F5_03_B_ACTIVATE": {
+      "compared": 27,
+      "passed": 27
+    },
+    "C17_F5_04_B_BIND": {
+      "compared": 27,
+      "passed": 27
+    },
+    "C17_F5_05_C_ACTIVATE": {
+      "compared": 27,
+      "passed": 27
+    },
+    "C17_F5_06_C_BIND": {
+      "compared": 27,
+      "passed": 27
+    },
+    "C17_F5_07_C_SETTLE": {
+      "compared": 27,
+      "passed": 27
+    },
+    "C17_F5_08_C_DUPLICATE": {
+      "compared": 27,
+      "passed": 27
+    },
+    "C17_F5_09_REEVALUATE": {
+      "compared": 27,
+      "passed": 27
+    },
+    "C17_F5_10_A_STALE": {
+      "compared": 27,
+      "passed": 27
+    },
+    "C17_F5_11_B_STALE": {
+      "compared": 27,
+      "passed": 27
+    },
+    "C17_F5_12_D_ACTIVATE": {
+      "compared": 27,
+      "passed": 27
+    },
+    "C17_F5_13_D_BIND": {
+      "compared": 27,
+      "passed": 27
+    },
+    "C17_F5_14_D_SETTLE": {
+      "compared": 27,
+      "passed": 27
+    }
+  },
+  "comparedFields": [
+    "phase",
+    "c8phase",
+    "ownerBound",
+    "ownerRun",
+    "pending",
+    "gen",
+    "displacedBound",
+    "displacedRun",
+    "markerBound",
+    "markerInterrupted",
+    "markerGen",
+    "markerOcc",
+    "eff",
+    "trInterrupted",
+    "trOcc",
+    "cause",
+    "running",
+    "ctrl",
+    "settle",
+    "raw",
+    "unclass",
+    "distinct",
+    "mult1",
+    "mult2",
+    "mult3",
+    "mult4",
+    "multOther"
+  ],
+  "diagnosticOnlyFields": [
+    "stamp"
+  ],
+  "identity": {
+    "modelRawSha256": "66c5b8370c0970c80fa31e952f172f2da264dfa58048c2feda3b946a72f2c4b6",
+    "observedRawSha256": "a4422d6f9b51b8ec1de4897e4fe03ff131a0971c054be84742d1ed85a0410271",
+    "execReceiptSha256": null
+  }
+}

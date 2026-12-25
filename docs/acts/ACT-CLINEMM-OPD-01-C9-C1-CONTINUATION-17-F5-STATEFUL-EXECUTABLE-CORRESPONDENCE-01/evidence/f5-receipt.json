@@ -1,0 +1,95 @@
+{
+  "actId": "ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-17",
+  "generatedAt": "2026-12-25T22:24:58.699Z",
+  "authority": "bounded ACT-owned runner (no global canonical admission)",
+  "subject": {
+    "head": "f40941d485fb8fe3983b7b9613d4b7ab55d46552",
+    "tree": "3403a3e8e28b800af43bcf8c5c9f8c49c1a36217",
+    "worktreeStatusShort": ""
+  },
+  "toolchain": {
+    "dafny": "4.11.0",
+    "z3": "Z3 version 4.16.0 - 64 bit",
+    "node": "v22.22.3",
+    "bun": "1.4.4"
+  },
+  "expectedOracle": {
+    "harness": "tools/formal-verification/verification/opd01c9c1c17.f5.harness.dfy",
+    "harnessSha256": "7876487734e2fa8ad6f2ed4023ff099f2bb24b5b00dc71b21f67635d28455368",
+    "includeClosure": [
+      {
+        "file": "opd01c9c1c17.f5.harness.dfy",
+        "sha256": "7876487734e2fa8ad6f2ed4023ff099f2bb24b5b00dc71b21f67635d28455368"
+      },
+      {
+        "file": "opd01c9c1c10.composed-owner-lifecycle.dfy",
+        "sha256": "090c498e09bf0ec175b692254f8d3b7c305086ad5274050bcc6cd4d53d8a263f"
+      },
+      {
+        "file": "opd01c9c1c7.composed-owner-lifecycle.dfy",
+        "sha256": "ac31f68ddd60acdaf3fb008d6c2d5e030674966c5c91f1305180a5bf879c7893"
+      },
+      {
+        "file": "opd01c9c1c6.composed-owner-lifecycle.dfy",
+        "sha256": "5b4995050f2433a5d048e7530a44af0ad3a6f4c137471c67e4d324b63d91219f"
+      },
+      {
+        "file": "opd01c9c1c5.composed-owner-lifecycle.dfy",
+        "sha256": "51743c593cb89d39358fdb349c5826a4549bcb681bfe6bc692e0cb06aacce287"
+      },
+      {
+        "file": "opd01c9c1c4.composed-owner-lifecycle.dfy",
+        "sha256": "07e5256cf047647331d058dbc619d66072cc712f3009ded0d15d99f840575d28"
+      },
+      {
+        "file": "opd01c9c1.accepted-owner-lifecycle.dfy",
+        "sha256": "476ea1dac4ea7a8e27a168429c1c259ced9851af7f5f5df3744369e2f308affe"
+      },
+      {
+        "file": "opd01c3c8.terminal-admission-atomicity.dfy",
+        "sha256": "f3eee91e0e6e3257877b444287dc6c32e2a7c3b6b569897c1274bd1e3cbf6905"
+      },
+      {
+        "file": "opd01c3c3.terminal-application-authority.dfy",
+        "sha256": "f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd"
+      }
+    ],
+    "buildExit": 0,
+    "nodeExit": 0,
+    "compiledJsPath": "/tmp/opd17-receipt-scratch/opd01c9c1c17.js",
+    "compiledJsSize": 179915,
+    "compiledJsSha256": "80290ed6e493c92eed8a8a753eef7e4e202994717d943435e22f9b2a39e39016",
+    "rawExpectedSha256": "66c5b8370c0970c80fa31e952f172f2da264dfa58048c2feda3b946a72f2c4b6",
+    "rawExpectedRows": 15
+  },
+  "observedOracle": {
+    "witness": "apps/vscode/src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts",
+    "witnessSha256": "9f4d3fbb83563f51dd04ae202e1ee8d4cd38fc3979612707f42737c890661711",
+    "vitestConfig": "apps/vscode/vitest.config.opd01c9c1c11.ts",
+    "vitestConfigSha256": "68507af147caca3780416aac3d6e2ea93e87cfe117f165f1f9defeca682d4406",
+    "rawObservedSha256": "a4422d6f9b51b8ec1de4897e4fe03ff131a0971c054be84742d1ed85a0410271"
+  },
+  "comparator": {
+    "file": "tools/formal-verification/verification/opd01c9c1c17.f5.strict-correspondence.ts",
+    "sha256": "3da6ae466cbf2efff1fb6b23c5fe9be6e71db586800020806cb6d567ba34fb8b",
+    "receiptSha256": "697bbe45f593f319cedd8b930f4c54cb3d22a43f6ab31cb3492b093c5bab06bb",
+    "exit": 0,
+    "green": true,
+    "required": 15,
+    "executed": 15,
+    "compared": 405,
+    "passed": 405,
+    "expectedCompared": 405,
+    "problemCount": 0,
+    "mismatchCount": 0
+  },
+  "controls": {
+    "file": "tools/formal-verification/verification/opd01c9c1c17.f5.comparator-controls.ts",
+    "sha256": "684ab94dd344204426ef07908f7e1569c0d43c0420bafd52f667019cd291b5c9",
+    "exit": 0,
+    "allOk": true,
+    "total": 17,
+    "passed": 17
+  },
+  "requiredComplete": true
+}

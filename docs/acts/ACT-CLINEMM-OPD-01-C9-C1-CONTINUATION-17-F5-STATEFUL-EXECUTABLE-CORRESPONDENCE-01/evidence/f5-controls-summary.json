@@ -1,0 +1,178 @@
+{
+  "actId": "ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-17",
+  "controlsTotal": 17,
+  "controlsPassed": 17,
+  "allOk": true,
+  "results": [
+    {
+      "name": "00-valid-baseline",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "expectedReason": "\"green\":true",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C17_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":405,\"passed\":405,\"expectedCompared\":405,\"green\":true,\"problems\":[],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "01-wrong-expected-value",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "\"field\":\"phase\"",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C17_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":405,\"passed\":404,\"expectedCompared\":405,\"green\":false,\"problems\":[],\"mismatches\":[{\"id\":\"C17_F5_07_C_SETTLE\",\"field\":\"phase\",\"expected\":\"Completed\",\"observed\":\"Resumable\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "02-wrong-observed-value",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "\"field\":\"phase\"",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C17_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":405,\"passed\":404,\"expectedCompared\":405,\"green\":false,\"problems\":[],\"mismatches\":[{\"id\":\"C17_F5_07_C_SETTLE\",\"field\":\"phase\",\"expected\":\"Resumable\",\"observed\":\"Completed\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "03-duplicate-model-field",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "duplicate model field",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C17_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":405,\"passed\":404,\"expectedCompared\":405,\"green\":false,\"problems\":[\"duplicate model field in C17_F5_07_C_SETTLE: phase\"],\"mismatches\":[{\"id\":\"C17_F5_07_C_SETTLE\",\"field\":\"phase\",\"expected\":\"Completed\",\"observed\":\"Resumable\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "04-duplicate-expected-row",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "duplicate model row id",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C17_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":405,\"passed\":405,\"expectedCompared\":405,\"green\":false,\"problems\":[\"duplicate model row id: C17_F5_07_C_SETTLE\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "05-duplicate-observed-row",
+      "expectedExit": 4,
+      "actualExit": 4,
+      "expectedReason": "duplicate-json-key",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "",
+      "stderrTail": "\u001b[0m\u001b[31mOPD01C9C1C17_STRICT_CORRESPONDENCE_REJECTED={\"reason\":\"duplicate-json-key\",\"key\":\"C17_F5_07_C_SETTLE\",\"path\":\"$\",\"message\":\"duplicate JSON key 'C17_F5_07_C_SETTLE' at $\"}\u001b[0m"
+    },
+    {
+      "name": "06-duplicate-observed-field",
+      "expectedExit": 4,
+      "actualExit": 4,
+      "expectedReason": "duplicate-json-key",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "",
+      "stderrTail": "\u001b[0m\u001b[31mOPD01C9C1C17_STRICT_CORRESPONDENCE_REJECTED={\"reason\":\"duplicate-json-key\",\"key\":\"phase\",\"path\":\"$.C17_F5_07_C_SETTLE\",\"message\":\"duplicate JSON key 'phase' at $.C17_F5_07_C_SETTLE\"}\u001b[0m"
+    },
+    {
+      "name": "07-missing-model-row",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "missing model row",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "tch at index 10: expected C17_F5_10_A_STALE, got C17_F5_11_B_STALE\",\"model row order mismatch at index 11: expected C17_F5_11_B_STALE, got C17_F5_12_D_ACTIVATE\",\"model row order mismatch at index 12: expected C17_F5_12_D_ACTIVATE, got C17_F5_13_D_BIND\",\"model row order mismatch at index 13: expected C17_F5_13_D_BIND, got C17_F5_14_D_SETTLE\",\"missing model row: C17_F5_07_C_SETTLE\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "08-extra-observed-row",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "extra observed rows",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C17_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":405,\"passed\":405,\"expectedCompared\":405,\"green\":false,\"problems\":[\"extra observed rows not in declared roster: C17_F5_UNEXPECTED\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "09-missing-model-field",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "lacks declared field phase",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C17_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":405,\"passed\":404,\"expectedCompared\":405,\"green\":false,\"problems\":[\"model row C17_F5_07_C_SETTLE lacks declared field phase\",\"model row C17_F5_07_C_SETTLE lacks field phase\"],\"mismatches\":[{\"id\":\"C17_F5_07_C_SETTLE\",\"field\":\"phase\",\"observed\":\"Resumable\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "10-extra-model-field",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "extra field not in declared schema",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C17_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":405,\"passed\":405,\"expectedCompared\":405,\"green\":false,\"problems\":[\"model row C17_F5_07_C_SETTLE has extra field not in declared schema: rogue\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "11-malformed-raw-json",
+      "expectedExit": 3,
+      "actualExit": 3,
+      "expectedReason": "malformed-json",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "",
+      "stderrTail": "\u001b[0m\u001b[31mOPD01C9C1C17_STRICT_CORRESPONDENCE_REJECTED={\"reason\":\"malformed-json\",\"message\":\"expected ',' or '}' in object at index 7298\"}\u001b[0m"
+    },
+    {
+      "name": "12-wrong-type",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "type-invalid",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C17_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":405,\"passed\":404,\"expectedCompared\":405,\"green\":false,\"problems\":[\"observed row C17_F5_07_C_SETTLE field phase is type-invalid (expected string, got number)\",\"observed row C17_F5_07_C_SETTLE lacks field phase\"],\"mismatches\":[{\"id\":\"C17_F5_07_C_SETTLE\",\"field\":\"phase\",\"expected\":\"Resumable\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "13-zero-rows",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "missing observed row",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "ing observed row: C17_F5_06_C_BIND\",\"missing observed row: C17_F5_07_C_SETTLE\",\"missing observed row: C17_F5_08_C_DUPLICATE\",\"missing observed row: C17_F5_09_REEVALUATE\",\"missing observed row: C17_F5_10_A_STALE\",\"missing observed row: C17_F5_11_B_STALE\",\"missing observed row: C17_F5_12_D_ACTIVATE\",\"missing observed row: C17_F5_13_D_BIND\",\"missing observed row: C17_F5_14_D_SETTLE\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "14-out-of-order-model-rows",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "model row order mismatch",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C17_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":405,\"passed\":405,\"expectedCompared\":405,\"green\":false,\"problems\":[\"model row order mismatch at index 0: expected C17_F5_00_INITIAL, got C17_F5_01_A_ACTIVATE\",\"model row order mismatch at index 1: expected C17_F5_01_A_ACTIVATE, got C17_F5_00_INITIAL\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "15-stale-source-identity",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "stale/wrong source identity",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": " source identity: declared modelRawSha256 0000000000000000000000000000000000000000000000000000000000000000 != actual 66c5b8370c0970c80fa31e952f172f2da264dfa58048c2feda3b946a72f2c4b6\",\"stale/wrong observed identity: declared observedRawSha256 0000000000000000000000000000000000000000000000000000000000000000 != actual a4422d6f9b51b8ec1de4897e4fe03ff131a0971c054be84742d1ed85a0410271\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "16-semantic-mutant-duplicate-adds-settlement",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "\"field\":\"eff\"",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C17_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":405,\"passed\":404,\"expectedCompared\":405,\"green\":false,\"problems\":[],\"mismatches\":[{\"id\":\"C17_F5_08_C_DUPLICATE\",\"field\":\"eff\",\"expected\":\"2\",\"observed\":\"1\"}]}",
+      "stderrTail": ""
+    }
+  ]
+}
