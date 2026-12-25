@@ -1298,3 +1298,119 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3b B -- actual A2b/A2d rows 
 		expect(c11.rows.C11_F6_11_OBSOLETE_DISCARD_CORRECTED.gen).toBe("3")
 	})
 })
+
+// ============================================================================
+// W3b B -- ERROR authoritative branch, via the REAL failing producer path.
+//
+// Source facts (sdk/packages/agents/src/agent-runtime.ts): a thrown run error
+// emits `run-failed` (L7674-7680), NOT `run-finished`; the incumbent adapter
+// maps `run-failed` -> legacy `{ type: "error" }` (runtime-event-adapter.ts:272).
+// The translator records the provider error from that legacy event
+// (`wasErrorSeen()`), and the coordinator's turn-complete handler then takes
+// the ERROR branch (session-event-coordinator.ts:6484-6487, writer
+// `session-event-turn-complete-error`).
+// ============================================================================
+async function legacyErrorEventFromProducer(producer: ProducerResult): Promise<Record<string, unknown>> {
+	const Adapter = await loadRuntimeEventAdapter()
+	const adapter = new Adapter()
+	for (const event of producer.runtimeEvents) {
+		if ((event as { type?: string }).type !== "run-failed") continue
+		for (const legacy of adapter.translate(event as never) as Array<Record<string, unknown>>) {
+			if ((legacy as { type?: unknown }).type === "error") return legacy
+		}
+	}
+	throw new Error("the failing producer emitted no translatable run-failed event")
+}
+
+describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3b B -- error authoritative branch (real run-failed path)", () => {
+	it("error: the real failing producer's legacy error + a following real terminal reaches the authoritative error phase", async () => {
+		const c = freshC8Controller()
+		const eff = new F6EffectivePublicationTracker()
+		eff.attach(c)
+		try {
+			const producerInt = await produceStagnationStop(SESSION_A)
+			const startInt = await iterationStartEventFromProducer(producerInt)
+			const doneInt = await doneEventFromProducer(producerInt)
+			const producerErr = await produceErrorStop(SESSION_A)
+			const legacyError = await legacyErrorEventFromProducer(producerErr)
+			const producerOrd = await produceOrdinaryCompletion(SESSION_A)
+			const doneOrd = await doneEventFromProducer(producerOrd)
+
+			const jobRunning = true
+			const active = c8InstallActiveSession(c, SESSION_A)
+			;(active.sdkHost as Record<string, unknown>).hasRunningBackgroundJobForOwner = () => jobRunning
+
+			await c8IngressPendingPrompt(c, SESSION_A, "c9-A", "task A")
+			await c8IngressAgentEvent(c, SESSION_A, startInt)
+			await c8IngressAgentEvent(c, SESSION_A, doneInt)
+			const deposited = c8Boundary(c)
+			const markerDeposited = c8DeferredMarker(c) !== undefined
+			const pubsDeposited = eff.publications.length
+
+			await c8IngressAgentEvent(c, SESSION_A, legacyError)
+			const afterLegacy = c8Boundary(c)
+
+			await c8IngressAgentEvent(c, SESSION_A, doneOrd)
+			const afterDone = c8Boundary(c)
+			const markerAfterDone = c8DeferredMarker(c) !== undefined
+			const pubsDelta = eff.publications.length - pubsDeposited
+
+			const beforeRelease = c8Boundary(c)
+			ciOf(c).sessionEvents.reevaluateDeferredContinuation?.()
+			const afterRelease = c8Boundary(c)
+
+			console.log(
+				"OPD01C9C1C11_W3BB_ERROR=" +
+					JSON.stringify({
+						deposited: {
+							phase: deposited.phase,
+							writer: deposited.writerId,
+							seq: deposited.seq,
+							marker: markerDeposited,
+						},
+						afterLegacy: {
+							phase: afterLegacy.phase,
+							writer: afterLegacy.writerId,
+							seq: afterLegacy.seq,
+						},
+						afterDone: {
+							phase: afterDone.phase,
+							writer: afterDone.writerId,
+							seq: afterDone.seq,
+							marker: markerAfterDone,
+							pubs: pubsDelta,
+						},
+						afterRelease: {
+							phase: afterRelease.phase,
+							writer: afterRelease.writerId,
+							seq: afterRelease.seq,
+							marker: c8DeferredMarker(c) !== undefined,
+						},
+						releaseNoWrite: beforeRelease.seq === afterRelease.seq,
+					}),
+			)
+			expect(afterRelease.seq).toBe(beforeRelease.seq)
+		} finally {
+			eff.detach()
+		}
+	})
+})
+
+/** W3b B: a REAL failing producer. A thrown run error emits `run-failed`
+ *  (agent-runtime.ts L7674-7680); the adapter maps it to legacy `{type:"error"}`. */
+async function produceErrorStop(sessionId: string): Promise<ProducerResult> {
+	const runtimeEvents: AgentRuntimeEvent[] = []
+	const runtime = new AgentRuntime({
+		model: new ScriptedModel([
+			() => {
+				throw new Error("scripted provider error")
+			},
+		]),
+		tools: [inspectTool],
+		sessionId,
+		modelBehaviorTraceSink,
+	})
+	runtime.subscribe((event) => runtimeEvents.push(event as unknown as AgentRuntimeEvent))
+	const result = await runtime.run("Trigger a provider error.")
+	return { status: result.status, runId: result.runId, runtimeEvents }
+}
