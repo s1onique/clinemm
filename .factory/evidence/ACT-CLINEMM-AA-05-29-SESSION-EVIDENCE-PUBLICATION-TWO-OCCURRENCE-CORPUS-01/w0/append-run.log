@@ -1,0 +1,5 @@
+WROTE .factory/evidence/ACT-CLINEMM-AA-05-29-SESSION-EVIDENCE-PUBLICATION-TWO-OCCURRENCE-CORPUS-01/w0/workload-ledger.json
+rows=90 predecessor_rows=88 appended=2 per_cohort={"I": 7, "J": 7, "K": 25, "L": 5, "M": 5, "N": 6, "O": 5, "P": 4, "Q": 5, "R": 9, "S": 7, "T": 3, "U": 2}
+predecessor_sha256=d25bb006d7d3b57dfcac7b5be433631a9ddf18a8002389ae1de81302608107ce
+successor_sha256=b925dc3e635f3f95fc93d8db8112ad1eaa1e74f942c79ec54a60d2e28bdc8e20
+u_supporting_observations=3

@@ -1,0 +1,24 @@
+{
+ "verdict": "CORRESPONDENCE_PASS",
+ "oracle_rows": 23,
+ "observed_rows": 12,
+ "matched_rows": 12,
+ "model_only_rows": 11,
+ "model_only_keys": [
+  "m-observation-not-write",
+  "m-prior-clean-not-current",
+  "m-refusal-not-new-destination",
+  "m-textual-equality-not-authority",
+  "m-sequential-not-atomic",
+  "m-no-producer-open",
+  "m-failed-write-not-published",
+  "m-path-exists-not-receipt",
+  "m-fixture-not-approval",
+  "m-fixture-not-readiness",
+  "m-support-excluded"
+ ],
+ "observed_only_keys": [],
+ "mismatches": [],
+ "oracle_sha256": "987aa1a1d93698b1ad2c89a754c1338bdbf4fd776c294437b21046145beec22b",
+ "observed_sha256": "2721fd46cfdb1a7469903a5e3d9d47982ecb8bc1f18f047bc210e3078a984da3"
+}

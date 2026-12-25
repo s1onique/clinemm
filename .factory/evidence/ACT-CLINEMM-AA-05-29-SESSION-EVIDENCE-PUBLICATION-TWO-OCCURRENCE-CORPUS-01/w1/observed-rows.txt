@@ -1,0 +1,12 @@
+AA0529_OBS|u1-corpus|rows=90|uniqueKeys=90|predecessorRows=88|appendedRows=2|cohortU=2|predecessorConserved=true
+AA0529_OBS|u3-observation|noticeSaysNotMutation=true|observationOnlyShape=true|mutationAdmittedByObservation=false
+AA0529_OBS|u2-clean|status=complete|dirty=false|staged=false|unstaged=false|untracked=false|establishesClean=true|hasPorcelainLineCount=false|hasRawPorcelainText=false
+AA0529_OBS|u2-dirty|status=complete|dirty=true|staged=true|unstaged=true|untracked=true|establishesDirty=true
+AA0529_OBS|u2-refused|status=refused|disclosesHead=false|disclosesTree=false|establishesClean=false
+AA0529_OBS|u2-detached|status=complete|branchAbsent=true|establishesClean=true
+AA0529_OBS|u4-grant|granted=true|rootsAuthorize=true|hasWriteMethod=false|hasOnlyObservationShape=true
+AA0529_OBS|u4-refuse|symlinkRefused=true|insideRepoRefused=true|sessionUnusableRefused=true
+AA0529_OBS|u4-lifecycle|disposedAuthorizesNothing=true|replacedAuthorizesNothing=true
+AA0529_OBS|u5-nopublisher|readViewRejectsPath=true|readViewRejectsWrite=true|readViewCannotWrite=true
+AA0529_OBS|u6-readonly|workspaceUnchanged=true|dirtyBefore=false|dirtyAfter=false
+AA0529_OBS|u7-compose|readToolReturnedFacts=true|mutatesWorkspace=false|refusalIsDistinctFromSuccess=true

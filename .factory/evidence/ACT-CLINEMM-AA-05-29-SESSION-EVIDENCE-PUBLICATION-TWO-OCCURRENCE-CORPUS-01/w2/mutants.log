@@ -1,0 +1,33 @@
+BASE_SHA256=aede4423a3f5af9068164050ff456ddc443ec27b1eac5b228aa01823910d5cf7
+BASELINE: Dafny program verifier finished with 69 verified, 0 errors
+m1-appended-count [U1] rejected=True parse_error=False timeout=False
+  intended obligation: U1 corpus conservation: 88 + 2 = 90 distinct rows is the conserved fact
+  first error: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-bO11wj/aa0529-mutants-bwl528az/m1-appended-count.dfy(162,2): Error: assertion might not hold
+m2-partial-implies-clean [U2] rejected=True parse_error=False timeout=False
+  intended obligation: U2 truthful custody: a partial observation must never imply clean
+  first error: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-bO11wj/aa0529-mutants-bwl528az/m2-partial-implies-clean.dfy(276,0): Error: a postcondition could not be proved on this return path
+m3-observation-implies-write [U3] rejected=True parse_error=False timeout=False
+  intended obligation: U3 independent authority: observation permission must never imply mutation admission
+  first error: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-bO11wj/aa0529-mutants-bwl528az/m3-observation-implies-write.dfy(353,0): Error: a postcondition could not be proved on this return path
+m4-foreign-grant [U4] rejected=True parse_error=False timeout=False
+  intended obligation: U4 identity/lifecycle: a foreign-session grant must fail closed
+  first error: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-bO11wj/aa0529-mutants-bwl528az/m4-foreign-grant.dfy(434,0): Error: a postcondition could not be proved on this return path
+m5-failed-write-as-published [U5] rejected=True parse_error=False timeout=False
+  intended obligation: U5 evidence result: a failed/refused/unknown publication must never mint a receipt
+  first error: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-bO11wj/aa0529-mutants-bwl528az/m5-failed-write-as-published.dfy(538,0): Error: a postcondition could not be proved on this return path
+m6-file-existence-as-receipt [U5] rejected=True parse_error=False timeout=False
+  intended obligation: U5 evidence result: mere file existence must never mint a verified receipt
+  first error: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-bO11wj/aa0529-mutants-bwl528az/m6-file-existence-as-receipt.dfy(539,0): Error: a postcondition could not be proved on this return path
+m7-prior-clean-as-current [U6] rejected=True parse_error=False timeout=False
+  intended obligation: U6 baseline/no-fallback: a prior clean observation cannot establish current clean
+  first error: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-bO11wj/aa0529-mutants-bwl528az/m7-prior-clean-as-current.dfy(634,0): Error: a postcondition could not be proved on this return path
+m8-denied-request-fallback-as-admitted [U6] rejected=True parse_error=False timeout=False
+  intended obligation: U6 baseline/no-fallback: a prior refusal is never authorization for an alternate destination
+  first error: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-bO11wj/aa0529-mutants-bwl528az/m8-denied-request-fallback-as-admitted.dfy(656,0): Error: a postcondition could not be proved on this return path
+m9-fixture-success-as-approval [U7] rejected=True parse_error=False timeout=False
+  intended obligation: U7 bounded composition: a source-fixture success cannot establish historical approval
+  first error: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-bO11wj/aa0529-mutants-bwl528az/m9-fixture-success-as-approval.dfy(767,0): Error: a postcondition could not be proved on this return path
+BASE_RESTORED_DIGEST=aede4423a3f5af9068164050ff456ddc443ec27b1eac5b228aa01823910d5cf7
+BASE_RESTORED_GREEN=True
+RESTORED_BASELINE: Dafny program verifier finished with 69 verified, 0 errors
+MUTANTS_TOTAL=9 MUTANTS_REJECTED=9 MUTANTS_FAILED=0

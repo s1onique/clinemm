@@ -1,0 +1,13 @@
+PASS baseline_ok
+PASS missing_row
+PASS extra_row
+PASS duplicate_row
+PASS malformed_row
+PASS mismatched_value
+PASS false_write_grant
+PASS wrong_owner_identity
+PASS false_publication
+PASS false_clean_after_write
+PASS model_only_promoted
+PASS fabricated_observation
+SELFTEST_ALL_REJECTED=True
