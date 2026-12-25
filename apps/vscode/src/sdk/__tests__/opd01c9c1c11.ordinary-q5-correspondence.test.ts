@@ -996,9 +996,9 @@ const C11_FIXTURE = resolveNodePath(
 	__dirname,
 	"../../../../../tools/formal-verification/verification/opd01c9c1c11.w3b.expected-rows.json",
 )
-const C11_FROZEN_HARNESS_SHA = "930db49bb731e8c1c32165530134e007cac81aba5850bb5b90c8482fddd61380"
-const C11_FROZEN_FIXTURE_SHA = "fddd5a96b02e91a715270fcbec1ad3bd9c7298b18cc424f1279fed26b29d73b4"
-const C11_FROZEN_COMPILED_JS_SHA = "c9441fadb4ed99e266d582a315568ce66cd15111373023ddcb3796324ef862ba"
+const C11_FROZEN_HARNESS_SHA = "92abb3a4bb273dd471990d55d9b3f2247f1fc5778a065f5edbd35439b420ef44"
+const C11_FROZEN_FIXTURE_SHA = "6bb0cdd6fa97c3826a20f57b4cb67e0a77b5c2c74dc0faadc4010c6765b2297c"
+const C11_FROZEN_COMPILED_JS_SHA = "237391d868f93d9dd29a1862235702ae261e6292a7d7cecce4d8934113454292"
 
 const ORDINARY_CORRECTED_MAP: ReadonlyArray<readonly [string, string]> = [
 	["F6_7_DEPOSIT_ORDINARY", "C11_F6_7_DEPOSIT_ORDINARY_CORRECTED"],
@@ -1243,5 +1243,58 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 P1 -- writer-based publicatio
 		// the old phase-only classifier wrongly counted the cancel as a settlement
 		const oldCount = authoritative.publications.filter((p) => p.authority === "TERMINAL_SETTLEMENT").length
 		expect(oldCount).toBe(1)
+	})
+})
+
+// ============================================================================
+// W3b B -- the ACTUAL A2b/A2d observed rows re-compared against the CORRECTED
+// relation (the C10 ten real comparisons still consume the OLD relation).
+// ============================================================================
+const INTERRUPTED_CORRECTED_MAP: ReadonlyArray<readonly [string, string]> = [
+	["F6_4_RETAIN_BLOCKER", "C11_F6_4_RETAIN_BLOCKER_CORRECTED"],
+	["F6_5_RELEASE_INTERRUPTED_RESUMABLE", "C11_F6_5_RELEASE_INTERRUPTED_RESUMABLE_CORRECTED"],
+	["F6_6_DUPLICATE_RELEASE_NOOP", "C11_F6_6_DUPLICATE_RELEASE_NOOP_CORRECTED"],
+	["F6_11_OBSOLETE_DISCARD_NO_PUBLICATION", "C11_F6_11_OBSOLETE_DISCARD_CORRECTED"],
+]
+
+describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3b B -- actual A2b/A2d rows vs CORRECTED relation", () => {
+	it("CORRECTED CONSERVATION: the actual A2b/A2d observations match the corrected Release10 rows field-for-field", async () => {
+		const problems = verifyC11Identity()
+		console.log("OPD01C9C1C11_CORR_IDENTITY_PROBLEMS=" + JSON.stringify(problems))
+		expect(problems).toEqual([])
+
+		const c11 = JSON.parse(readFileSync(C11_FIXTURE, "utf8")) as F6Fixture
+		const a2b = await runA2bScenario()
+		const a2d = await runA2dScenario()
+		const observed: Record<string, F6ObservedRow> = { ...a2b.observed, ...a2d.observed }
+
+		const mismatches: F6Mismatch[] = []
+		let compared = 0
+		for (const [observedId, correctedId] of INTERRUPTED_CORRECTED_MAP) {
+			const expected = c11.rows[correctedId]
+			expect(expected).toBeDefined()
+			mismatches.push(...compareF6Row(correctedId, expected, observed[observedId]))
+			compared += 1
+		}
+		console.log("OPD01C9C1C11_CORR_MISMATCHES=" + JSON.stringify(mismatches))
+		console.log("OPD01C9C1C11_CORR_COMPARED=" + String(compared))
+		expect(compared).toBe(INTERRUPTED_CORRECTED_MAP.length)
+		expect(mismatches).toEqual([])
+
+		// the corrected retain control keeps the marker and writes nothing
+		expect(c11.rows.C11_F6_4_RETAIN_BLOCKER_CORRECTED.postMarker).toBe("true")
+		expect(c11.rows.C11_F6_4_RETAIN_BLOCKER_CORRECTED.preStamp).toBe("0")
+		expect(c11.rows.C11_F6_4_RETAIN_BLOCKER_CORRECTED.postStamp).toBe("0")
+		// the corrected interrupted release is resumable with ONE publication
+		expect(c11.rows.C11_F6_5_RELEASE_INTERRUPTED_RESUMABLE_CORRECTED.postPhase).toBe("Resumable")
+		expect(c11.rows.C11_F6_5_RELEASE_INTERRUPTED_RESUMABLE_CORRECTED.eff).toBe("1")
+		// the duplicate release adds no second publication
+		expect(c11.rows.C11_F6_6_DUPLICATE_RELEASE_NOOP_CORRECTED.eff).toBe("1")
+		expect(c11.rows.C11_F6_6_DUPLICATE_RELEASE_NOOP_CORRECTED.preStamp).toBe("1")
+		expect(c11.rows.C11_F6_6_DUPLICATE_RELEASE_NOOP_CORRECTED.postStamp).toBe("1")
+		// the superseded-generation discard has no publication and clears the marker
+		expect(c11.rows.C11_F6_11_OBSOLETE_DISCARD_CORRECTED.postMarker).toBe("false")
+		expect(c11.rows.C11_F6_11_OBSOLETE_DISCARD_CORRECTED.eff).toBe("0")
+		expect(c11.rows.C11_F6_11_OBSOLETE_DISCARD_CORRECTED.gen).toBe("3")
 	})
 })

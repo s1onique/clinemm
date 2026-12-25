@@ -147,7 +147,43 @@ module Opd01C9C1C11Harness {
     EmitRowF6Release("C11_F6_8C_RETAIN_ORDINARY_BLOCKER_CORRECTED", d, e3);
   }
 
+  // INTERRUPTED deposited precondition (the A2b/A2d real scenario): marker
+  // interrupted=true, occurrence run 1, generation 2.
+  function InterruptedDeposited(): C4.Comp {
+    var t0 := C4.InitComp(C8.State(C8.NoRun, false, 0, C8.NoRun, C8.Translator(false, C8.NoRun), C8.Idle, 0, false, C8.NoMarker, C3.Unavailable, []));
+    var t1 := M7.ComposedStep7(t0, true, M7.I6(M.ITrustedActivation));
+    var t2 := M7.ComposedStep7(t1, true, M7.I6(M.IBind5(1, 1)));
+    M7.ComposedStep7(t2, true, M7.I6(M.IDeposit5(AppliedObs(1, true, true))))
+  }
+
+  // W3b B: the ACTUAL A2b/A2d rows re-expressed against the CORRECTED
+  // relation `Release10` (the C10 ten real comparisons still consume the OLD
+  // ComposedStep7 / IRelease5 relation).
+  method EmitInterruptedCorrected() {
+    var d := InterruptedDeposited();
+    EmitRowF6("C11_F6_3_DEPOSIT_INTERRUPTED_CORRECTED", d);
+
+    // RETAIN under the valid matching blocker (no write).
+    var r := M10.ComposedStep10(d, true, M10.IRelease10(M10.ValidBlockerRetain10(), C3.Unavailable));
+    EmitRowF6Release("C11_F6_4_RETAIN_BLOCKER_CORRECTED", d, r);
+
+    // ELIGIBLE interrupted release -> marker-derived `resumable`, ONE publication.
+    var g := M10.ComposedStep10(d, true, M10.IRelease10(M10.Eligible10(), C3.Unavailable));
+    EmitRowF6Release("C11_F6_5_RELEASE_INTERRUPTED_RESUMABLE_CORRECTED", d, g);
+
+    // DUPLICATE release -> no second effective publication.
+    var g2 := M10.ComposedStep10(g, true, M10.IRelease10(M10.Eligible10(), C3.Unavailable));
+    EmitRowF6Release("C11_F6_6_DUPLICATE_RELEASE_NOOP_CORRECTED", g, g2);
+
+    // SUPERSEDE the accepted generation (A2d), then discard the OBSOLETE marker.
+    var sup := M10.ComposedStep10(d, true, M10.I7(M7.I6(M.ITrustedActivation)));
+    EmitRowF6Release("C11_F6_10_SUPERSEDE_GENERATION_CORRECTED", d, sup);
+    var dis := M10.ComposedStep10(sup, true, M10.IRelease10(M10.ReleaseContext(true, false, false, false, false, false), C3.Unavailable));
+    EmitRowF6Release("C11_F6_11_OBSOLETE_DISCARD_CORRECTED", sup, dis);
+  }
+
   method Main() {
     EmitOrdinaryCorrected();
+    EmitInterruptedCorrected();
   }
 }
