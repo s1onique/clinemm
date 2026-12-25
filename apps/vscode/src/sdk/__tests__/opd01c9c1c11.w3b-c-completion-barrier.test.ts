@@ -705,10 +705,12 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 VCC-03I -- completion-barrier
 		expect(requested.row.requests).toBe("1")
 		expect(requested.row.settlements).toBe("0")
 		expect(requested.row.writer).toBe("<none>")
-		// the independently applied settlement publishes exactly ONE
+		// the independently applied settlement publishes exactly ONE, and its
+		// AUTHORITY is the observed writer identity registered by the shared
+		// writer-derived classifier (never the phase label)
 		expect(applied.row.requests).toBe("0")
 		expect(appliedAfterFirst).toBe("1")
-		expect(applied.row.writer).not.toBe("<none>")
+		expect(applied.row.writer).toBe("session-event-turn-complete-completed")
 		// the same-occurrence repeat adds NOTHING further
 		expect(repeat.row.settlements).toBe("0")
 		expect(repeat.row.writer).toBe(applied.row.writer)

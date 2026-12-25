@@ -1329,6 +1329,12 @@ const C11_RELEASE_SETTLEMENT_WRITERS: ReadonlySet<string> = new Set([
 	// adapter translates it to legacy `{type:"error"}`, and THIS writer commits the
 	// error phase from that translation. An error PHASE label alone never suffices.
 	"session-event-turn-complete-error",
+	// C13 evidence: the REAL independently-applied Completed writer, observed in
+	// the incumbent VCC-03I completion-barrier witness
+	// (C13_VCC03I_APPLIED {settlements:"1", requests:"0", writer:
+	// "session-event-turn-complete-completed"}). The completed settlement is
+	// recognised from its WRITER identity, never from the phase label.
+	"session-event-turn-complete-completed",
 ])
 const C11_ORDINARY_TERMINAL_WRITERS: ReadonlySet<string> = new Set([
 	"session-event-turn-complete-awaiting-followup",
