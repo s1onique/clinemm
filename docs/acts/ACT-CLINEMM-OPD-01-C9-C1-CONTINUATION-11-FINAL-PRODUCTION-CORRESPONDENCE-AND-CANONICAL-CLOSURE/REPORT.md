@@ -222,6 +222,7 @@ re-verify the included model's lemmas), or an actual EXECUTABLE mismatch.
 | M3 | `C8.Admits` always-true | SURVIVED C8 31v/0e, C10 22v/0e, C11 rows COMPARED=10 MISMATCHES=0 |
 | M2 | admit displaced start (C8 `BindStart`, C1 model) | KILLED 48v/1e |
 | M2 | differing owner rebind (C8 `BindStart`, C1 model) | KILLED 48v/1e |
+| M2 | transport scope exclusion weakened (C8 `TransportAdmits`, C1 model) | KILLED 47v/2e |
 
 Evidence: `evidence/c11-w3c-mutant-*.log`, `evidence/c11-w3c-mutant-summary.txt`.
 The `ReleaseEligible` mutation is honestly recorded as not-invoked: `ReleaseEligible` has a
