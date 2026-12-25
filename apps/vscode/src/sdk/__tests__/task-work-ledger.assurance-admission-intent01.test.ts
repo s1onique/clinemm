@@ -439,7 +439,13 @@ describe("W5.N/O/P — evidence intent, write-capable tasks and scheduling are u
 		expect(note).toContain("never grants permission to create or modify anything") // 1
 		expect(note).toContain("remain binding") // 2 task constraints stay binding
 		expect(note).toContain("does not confine where you may write") // 3 no write confinement
-		expect(note).toContain("put it in a permitted destination") // 4 permitted destination
+		// ACT-CLINEMM-AA-05-30 (W1): the old preference to write NEW evidence into
+		// the session-owned evidence directory is a confirmed unwanted recommendation
+		// and is gone from the model-facing notice. The permitted destination is now
+		// stated only as one the task independently authorizes.
+		expect(note).not.toContain("prefer the existing session-owned evidence directory")
+		expect(note).toContain("session evidence store is HOST-MANAGED")
+		expect(note).toContain("independently authorizes") // 4 permitted destination (task-authorized only)
 		expect(note).toContain("Existing evidence may suffice") // 5 existing evidence may suffice
 		// W4: the UNSUPPORTED assertion is gone. Nothing may claim that the
 		// execution tools enforce the task's constraints — no task-wide read-only

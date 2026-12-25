@@ -278,11 +278,20 @@ export const TWL_EVIDENCE_LOCATION_NOTICE =
 	"These are OBSERVATION roots: locations the host verifier can READ to decide a machine-checkable condition. " +
 	"Observation authority is not mutation authority: it never grants permission to create or modify anything, and it does not " +
 	"confine where you may write — observing a location says nothing about whether you are allowed to change it. " +
+	"ACT-CLINEMM-AA-05-30: the session evidence store is HOST-MANAGED. The host verifier observes it; the model does not " +
+	"administer it. Do not list or probe it as a routine evidence workflow, and do not create, modify, redirect output into, " +
+	"rename into or out of, or remove anything in it — nor ask for alternate write access to it — through ordinary tools. A path " +
+	"shown here is neither a request to inspect it nor permission to change it, and no approval, task scope, auto-approval, " +
+	"workspace trust, observation root or generic resource grant can turn it into a writable destination. " +
 	"Your task's own constraints (including any read-only or write restriction) remain binding, so check them yourself before " +
-	"producing anything. Existing evidence inside these roots may be cited directly. If NEW evidence is genuinely required, put it " +
-	"in a permitted destination — prefer the existing session-owned evidence directory when one is listed — and only where the " +
-	"task's actual mutation permission allows writing. " +
-	"Existing evidence may suffice: when legitimate existing observations already establish the obligation, cite them instead of producing new artifacts."
+	"producing anything. Existing evidence inside these roots may be cited directly. " +
+	"Prefer genuine retained terminal command references, host verification receipts, structured observations and legitimate " +
+	"existing artifacts over manufacturing intermediaries; no artifact is required merely to cite an already established result. " +
+	"If NEW evidence is genuinely required, produce it only in a destination the task independently authorizes (for example the " +
+	"task's designated project evidence location) and only where the task's actual mutation permission allows writing. " +
+	"Existing evidence may suffice: when legitimate existing observations already establish the obligation, cite them instead of " +
+	"producing new artifacts. If no admissible evidence is available, report the exact missing prerequisite rather than " +
+	"manufacturing a file."
 
 function boundedProjection(projection: TWLProjectionJson): Record<string, unknown> {
 	const objective = projection.activeObjective
