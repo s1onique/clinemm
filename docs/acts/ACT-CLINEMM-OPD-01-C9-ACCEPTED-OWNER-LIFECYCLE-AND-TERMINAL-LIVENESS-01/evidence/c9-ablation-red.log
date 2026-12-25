@@ -1,0 +1,60 @@
+(node:56201) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c9.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:56221) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/opd01c9.accepted-owner-lifecycle.test.ts > ACT-CLINEMM-OPD-01-C9 — L1 incident-shaped activation A→B on the reused controller (REAL_PRODUCTION_SEAM) > L1: a legitimately activated current occurrence B (real initTask) with an authentic delivered stagnation terminal publishes its own terminal disposition instead of staying stranded in streaming
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/opd01c9.accepted-owner-lifecycle.test.ts (3 tests | 2 failed) 430ms
+     × L1: a legitimately activated current occurrence B (real initTask) with an authentic delivered stagnation terminal publishes its own terminal disposition instead of staying stranded in streaming 209ms
+     ✓ L2: a same-run repeated iteration (mid-run) does not spuriously supersede/advance authority or rebind the accepted owner 78ms
+     × S3 (SYNTHETIC_REAL adversarial): after a legitimate B terminal, a delayed predecessor A start/terminal replay cannot revoke B's accepted owner or lifecycle 137ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/opd01c9.accepted-owner-lifecycle.test.ts > ACT-CLINEMM-OPD-01-C9 — L1 incident-shaped activation A→B on the reused controller (REAL_PRODUCTION_SEAM) > L1: a legitimately activated current occurrence B (real initTask) with an authentic delivered stagnation terminal publishes its own terminal disposition instead of staying stranded in streaming
+AssertionError: expected 'streaming' to be 'resumable' // Object.is equality
+
+Expected: "resumable"
+Received: "streaming"
+
+ ❯ src/sdk/__tests__/opd01c9.accepted-owner-lifecycle.test.ts:507:23
+    505|   // the lifecycle stays stranded in `streaming` (stale Working).
+    506|   const state = await turnStateOf(c)
+    507|   expect(state.phase).toBe("resumable")
+       |                       ^
+    508|   expect(state.cause).toBe("execution_stagnation_exhausted")
+    509|   expect(state.sourceOccurrence).toBe(producerB.runId)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/opd01c9.accepted-owner-lifecycle.test.ts > ACT-CLINEMM-OPD-01-C9 — L1 incident-shaped activation A→B on the reused controller (REAL_PRODUCTION_SEAM) > S3 (SYNTHETIC_REAL adversarial): after a legitimate B terminal, a delayed predecessor A start/terminal replay cannot revoke B's accepted owner or lifecycle
+AssertionError: expected 'run_tjcxZgon' to be 'run_FsrkijyE' // Object.is equality
+
+Expected: "run_FsrkijyE"
+Received: "run_tjcxZgon"
+
+ ❯ src/sdk/__tests__/opd01c9.accepted-owner-lifecycle.test.ts:553:35
+    551|   await ingressAgentEvent(c, startedB.sessionId, await iterationStartE…
+    552|   await ingressAgentEvent(c, startedB.sessionId, await doneEventFromPr…
+    553|   expect(authority(c).ownerRunId).toBe(producerB.runId)
+       |                                   ^
+    554|   const stateB = await turnStateOf(c)
+    555|   expect(stateB.phase).toBe("resumable")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  13:22:41
+   Duration  6.43s (transform 4.04s, setup 0ms, import 5.89s, tests 430ms, environment 0ms)
+
+EXIT=1

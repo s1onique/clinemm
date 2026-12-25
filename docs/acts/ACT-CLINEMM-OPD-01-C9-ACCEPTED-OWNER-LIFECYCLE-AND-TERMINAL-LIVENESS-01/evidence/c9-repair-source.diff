@@ -1,0 +1,149 @@
+commit cb96b70263afbd7be038b70f3da8da684ea9f089
+Author: Alex Chistyakov <alexclear@gmail.com>
+Date:   Fri Dec 25 13:24:09 2026 +0300
+
+    OPD-01-C9: supersede accepted owner at trusted task-start activation boundary
+    
+    Genuine new-task/resume activation (SdkTaskStartCoordinator.initTask /
+    reinitExistingTaskFromId) sets streaming and sends the first prompt via
+    fireAndForgetSend, never emitting pending_prompt_submitted (the only prior
+    supersedeAcceptedOwner site). On a reused SdkController/coordinator the
+    predecessor task's acceptedOwnerRunId survived, the successor's own
+    iteration_start could not bind, and its authentic terminal was rejected at
+    the admission fence leaving the task stranded in streaming (Working).
+    
+    Add coordinator.notifyTrustedTaskActivation() -> supersedeAcceptedOwner(),
+    invoke it via onTrustedTaskActivation immediately before both task-start
+    streaming writes (BEFORE the successor start can bind), and wire it in
+    SdkController. No safety rule relaxed: admission fence unchanged, owner not
+    cleared at terminal, pending-start/displaced-guard preserved.
+    
+    RED->GREEN on the real initTask route; incubation C3-C5/C7/C8/C9 conserved
+    (36 passed on compiled @cline/core); ablation re-fails after delivery.
+
+diff --git a/apps/vscode/src/sdk/SdkController.ts b/apps/vscode/src/sdk/SdkController.ts
+index 12ac0ba43..4281fdaaa 100644
+--- a/apps/vscode/src/sdk/SdkController.ts
++++ b/apps/vscode/src/sdk/SdkController.ts
+@@ -3771,6 +3771,14 @@ export class Controller {
+ 			// new-task or resume lifecycle.
+ 			setTurnPhase: (phase, anchorTs, writerId) =>
+ 				this.turnStateTracker.setWithWriter(phase, anchorTs, this.writerIdentity(writerId ?? "unknown-legacy-writer")),
++			// ACT-CLINEMM-OPD-01-C9 — TRUSTED ACTIVATION BOUNDARY: a genuine
++			// new-task or resume activation supersedes any predecessor
++			// accepted-owner authority in the session-event coordinator BEFORE
++			// the successor's own runtime start identity binds. Closes the
++			// reused-controller / fresh-task route (writers
++			// `task-start-init-task` / `task-start-reinit-existing-task`) that
++			// never emits `pending_prompt_submitted`.
++			onTrustedTaskActivation: () => this.sessionEvents?.notifyTrustedTaskActivation(),
+ 			captureProviderApiError: (event) => this.captureProviderFailure(event),
+ 			postStateToWebview: () => this.postStateToWebview(),
+ 		})
+diff --git a/apps/vscode/src/sdk/sdk-session-event-coordinator.ts b/apps/vscode/src/sdk/sdk-session-event-coordinator.ts
+index 4c2f4b958..695d9c60b 100644
+--- a/apps/vscode/src/sdk/sdk-session-event-coordinator.ts
++++ b/apps/vscode/src/sdk/sdk-session-event-coordinator.ts
+@@ -1281,6 +1281,34 @@ export class SdkSessionEventCoordinator {
+ 		this.acceptedOwnerGeneration += 1
+ 	}
+ 
++	/**
++	 * ACT-CLINEMM-OPD-01-C9 — TRUSTED NEW-TASK / RESUME ACTIVATION BOUNDARY.
++	 *
++	 * `SdkTaskStartCoordinator.initTask` (writer `task-start-init-task`) and
++	 * `reinitExistingTaskFromId` (writer `task-start-reinit-existing-task`) are
++	 * the genuine host-owned activation producers for a fresh task and a
++	 * resumed / regenerated task. Both assert `streaming` at the boundary and
++	 * dispatch the first prompt directly (`fireAndForgetSend`), so they NEVER
++	 * emit `pending_prompt_submitted` — previously the ONLY supersession site.
++	 * On a reused `SdkController`/coordinator the predecessor task's
++	 * `acceptedOwnerRunId` therefore survived into the successor; the successor's
++	 * own independent `iteration_start` could not rebind (a bound owner rejects a
++	 * differing run), and its authentic terminal was rejected at the admission
++	 * fence, stranding the lifecycle in `streaming` (the post-terminal Working
++	 * defect).
++	 *
++	 * A genuine activation supersedes the prior accepted owner BEFORE the
++	 * successor's own independently identified runtime start can bind — the
++	 * exact symmetric contract of the queued `pending_prompt_submitted`
++	 * supersession. The successor then binds from its OWN `iteration_start`. No
++	 * safety rule is relaxed: the admission fence is unchanged, and a stale /
++	 * foreign terminal from the displaced occurrence is still rejected (the
++	 * pending-start interval + single-slot displaced guard).
++	 */
++	notifyTrustedTaskActivation(): void {
++		this.supersedeAcceptedOwner()
++	}
++
+ 	/**
+ 	 * ACT-CLINEMM-OPD-01-C3-C6/C7 — bind the accepted owner to an independently
+ 	 * published occurrence identity and leave the pending-start interval.
+diff --git a/apps/vscode/src/sdk/sdk-task-start-coordinator.ts b/apps/vscode/src/sdk/sdk-task-start-coordinator.ts
+index 0de939ece..2f782b275 100644
+--- a/apps/vscode/src/sdk/sdk-task-start-coordinator.ts
++++ b/apps/vscode/src/sdk/sdk-task-start-coordinator.ts
+@@ -174,6 +174,21 @@ export interface SdkTaskStartCoordinatorOptions {
+ 	 * compiling; production always supplies it.
+ 	 */
+ 	beginTaskObservationLifecycle?: (taskId: string) => void
++	/**
++	 * ACT-CLINEMM-OPD-01-C9 — TRUSTED ACTIVATION BOUNDARY notification.
++	 *
++	 * Invoked (when supplied) at the EXACT activation boundary of a genuine new
++	 * task (`initTask`) or resumed / regenerated task
++	 * (`reinitExistingTaskFromId`), immediately BEFORE the `streaming` turn-phase
++	 * write and therefore BEFORE the successor's own runtime start identity can
++	 * bind. The host wires it to the session-event coordinator's
++	 * `notifyTrustedTaskActivation`, so a fresh task on a reused controller
++	 * supersedes any predecessor accepted-owner authority.
++	 *
++	 * Optional so existing hand-built coordinator harnesses keep compiling;
++	 * production always supplies it.
++	 */
++	onTrustedTaskActivation?: () => void
+ }
+ 
+ export class SdkTaskStartCoordinator {
+@@ -533,6 +548,12 @@ export class SdkTaskStartCoordinator {
+ 				//   5. A subsequent `postStateToWebview()` follows below so
+ 				//      the webview observes the streaming phase. The order
+ 				//      is asserted by CORRECTION03-1.
++				// ACT-CLINEMM-OPD-01-C9 — TRUSTED ACTIVATION BOUNDARY: a genuine
++				// new-task activation supersedes any predecessor accepted-owner
++				// authority BEFORE the successor's own independently identified
++				// runtime start can bind (the symmetric counterpart of the queued
++				// `pending_prompt_submitted` supersession).
++				this.options.onTrustedTaskActivation?.()
+ 				this.options.setTurnPhase("streaming", undefined, "task-start-init-task")
+ 
+ 				const newHistoryItem = this.options.createHistoryItemFromSession(
+@@ -677,6 +698,10 @@ export class SdkTaskStartCoordinator {
+ 			// phase to the webview (the resume path makes this ordering
+ 			// explicit; the new-task path's identical ordering is asserted
+ 			// by CORRECTION03-1).
++			// ACT-CLINEMM-OPD-01-C9 — TRUSTED ACTIVATION BOUNDARY: a genuine
++			// resume/regenerate activation supersedes any predecessor accepted-owner
++			// authority BEFORE the resumed occurrence's own runtime start can bind.
++			this.options.onTrustedTaskActivation?.()
+ 			this.options.setTurnPhase("streaming", undefined, "task-start-reinit-existing-task")
+ 			await this.options.postStateToWebview()
+ 
+diff --git a/apps/vscode/vitest.config.ts b/apps/vscode/vitest.config.ts
+index 7634d7e0a..08493f7cc 100644
+--- a/apps/vscode/vitest.config.ts
++++ b/apps/vscode/vitest.config.ts
+@@ -675,6 +675,13 @@ export default defineConfig({
+ 			// producer / sink / retention / resolver must share ONE module
+ 			// instance), the same posture as the OPD C3-C5 witness above.
+ 			"src/sdk/__tests__/opd01c5c4.aa0509-non-interference.test.ts",
++			// ACT-CLINEMM-OPD-01-C9: the accepted-owner lifecycle / terminal
++			// liveness witness runs ONLY under its OWN dedicated route config
++			// `vitest.config.opd01c9.ts` (compiled `@cline/core` dist alias —
++			// producer / sink / retention / resolver must share ONE module
++			// instance), the same posture as the OPD C3-C4/C3-C5/C5-C4 witnesses
++			// above.
++			"src/sdk/__tests__/opd01c9.accepted-owner-lifecycle.test.ts",
+ 		],
+ 		// Several suites lazily `await import()` their subject inside the first test
+ 		// (needed so vi.mock factories apply first). That import pulls in heavy

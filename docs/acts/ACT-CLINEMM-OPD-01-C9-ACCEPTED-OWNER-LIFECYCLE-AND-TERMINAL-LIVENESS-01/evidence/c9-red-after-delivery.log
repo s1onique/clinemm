@@ -1,0 +1,42 @@
+(node:48393) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c9.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:48421) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/opd01c9.accepted-owner-lifecycle.test.ts > ACT-CLINEMM-OPD-01-C9 — L1 incident-shaped activation A→B on the reused controller (REAL_PRODUCTION_SEAM) > L1: a legitimately activated current occurrence B (real initTask) with an authentic delivered stagnation terminal publishes its own terminal disposition instead of staying stranded in streaming
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/opd01c9.accepted-owner-lifecycle.test.ts (1 test | 1 failed) 251ms
+     × L1: a legitimately activated current occurrence B (real initTask) with an authentic delivered stagnation terminal publishes its own terminal disposition instead of staying stranded in streaming 245ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/opd01c9.accepted-owner-lifecycle.test.ts > ACT-CLINEMM-OPD-01-C9 — L1 incident-shaped activation A→B on the reused controller (REAL_PRODUCTION_SEAM) > L1: a legitimately activated current occurrence B (real initTask) with an authentic delivered stagnation terminal publishes its own terminal disposition instead of staying stranded in streaming
+AssertionError: expected 'streaming' to be 'resumable' // Object.is equality
+
+Expected: "resumable"
+Received: "streaming"
+
+ ❯ src/sdk/__tests__/opd01c9.accepted-owner-lifecycle.test.ts:505:23
+    503|   // the lifecycle stays stranded in `streaming` (stale Working).
+    504|   const state = await turnStateOf(c)
+    505|   expect(state.phase).toBe("resumable")
+       |                       ^
+    506|   expect(state.cause).toBe("execution_stagnation_exhausted")
+    507|   expect(state.sourceOccurrence).toBe(producerB.runId)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  13:20:53
+   Duration  7.35s (transform 4.56s, setup 0ms, import 6.99s, tests 251ms, environment 0ms)
+
+EXIT=1

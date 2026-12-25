@@ -1,0 +1,22 @@
+(node:57640) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c9.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:57655) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/opd01c9.accepted-owner-lifecycle.test.ts > ACT-CLINEMM-OPD-01-C9 — L1 incident-shaped activation A→B on the reused controller (REAL_PRODUCTION_SEAM) > L1: a legitimately activated current occurrence B (real initTask) with an authentic delivered stagnation terminal publishes its own terminal disposition instead of staying stranded in streaming
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/opd01c9.accepted-owner-lifecycle.test.ts (3 tests) 451ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  13:23:00
+   Duration  6.61s (transform 4.15s, setup 0ms, import 6.05s, tests 451ms, environment 0ms)
+
+EXIT=0

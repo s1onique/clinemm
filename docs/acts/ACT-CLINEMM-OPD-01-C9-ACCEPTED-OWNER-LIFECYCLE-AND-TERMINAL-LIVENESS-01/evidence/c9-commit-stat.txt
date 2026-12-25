@@ -1,0 +1,30 @@
+commit cb96b70263afbd7be038b70f3da8da684ea9f089
+Author: Alex Chistyakov <alexclear@gmail.com>
+Date:   Fri Dec 25 13:24:09 2026 +0300
+
+    OPD-01-C9: supersede accepted owner at trusted task-start activation boundary
+    
+    Genuine new-task/resume activation (SdkTaskStartCoordinator.initTask /
+    reinitExistingTaskFromId) sets streaming and sends the first prompt via
+    fireAndForgetSend, never emitting pending_prompt_submitted (the only prior
+    supersedeAcceptedOwner site). On a reused SdkController/coordinator the
+    predecessor task's acceptedOwnerRunId survived, the successor's own
+    iteration_start could not bind, and its authentic terminal was rejected at
+    the admission fence leaving the task stranded in streaming (Working).
+    
+    Add coordinator.notifyTrustedTaskActivation() -> supersedeAcceptedOwner(),
+    invoke it via onTrustedTaskActivation immediately before both task-start
+    streaming writes (BEFORE the successor start can bind), and wire it in
+    SdkController. No safety rule relaxed: admission fence unchanged, owner not
+    cleared at terminal, pending-start/displaced-guard preserved.
+    
+    RED->GREEN on the real initTask route; incubation C3-C5/C7/C8/C9 conserved
+    (36 passed on compiled @cline/core); ablation re-fails after delivery.
+
+ apps/vscode/src/sdk/SdkController.ts               |   8 +
+ .../opd01c9.accepted-owner-lifecycle.test.ts       | 568 +++++++++++++++++++++
+ .../src/sdk/sdk-session-event-coordinator.ts       |  28 +
+ apps/vscode/src/sdk/sdk-task-start-coordinator.ts  |  25 +
+ apps/vscode/vitest.config.opd01c9.ts               |  56 ++
+ apps/vscode/vitest.config.ts                       |   7 +
+ 6 files changed, 692 insertions(+)
