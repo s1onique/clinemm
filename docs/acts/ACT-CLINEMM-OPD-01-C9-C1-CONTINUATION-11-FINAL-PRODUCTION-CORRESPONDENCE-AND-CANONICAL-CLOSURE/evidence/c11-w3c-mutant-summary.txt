@@ -14,6 +14,7 @@ c11-w3c-mutant-M6a-wrong-marker-derived-phase.log: finished with 57 verified, 1 
 c11-w3c-mutant-M6b-conflation-EXECUTABLE-MISMATCH.log: EXECUTABLE-COMPARISON
 c11-w3c-mutant-M6b-guard-omitted.log: finished with 20 verified, 2 errors
 c11-w3c-mutant-M6b-request-only-substitutes-applied.log: finished with 67 verified, 3 errors
+c11-w3c-mutant-M6b-same-occurrence-second-publication.log: finished with 19 verified, 3 errors
 c11-w3c-mutant-M6b-wrong-marker-derived-phase.log: finished with 21 verified, 1 error
 c11-w3c-mutant-M6c-b-discard-despite-blocker.log: finished with 20 verified, 2 errors
 c11-w3c-mutant-M6c-force-completion-under-hold.log: finished with 20 verified, 2 errors
