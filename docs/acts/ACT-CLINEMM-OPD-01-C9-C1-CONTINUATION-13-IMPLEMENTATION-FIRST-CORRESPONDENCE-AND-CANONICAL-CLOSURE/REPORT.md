@@ -233,3 +233,85 @@ compiled-artifact and toolchain identity binding, the mutant/corruption controls
 with exact-byte restore, the canonical scoped VTK receipt, the affected bound-CQ
 renewal, and the two registered host gates last.
 
+
+## Addendum 2 — M3 (mandatory fresh Dafny verify/audit + compiled oracle) and M4 (canonical scoped OPD gate + CQ inventory)
+
+This addendum records the M3 and M4 increments that were delivered after Addendum 1.
+All subjects are committed on `main`; `PRODUCTION_DELTA=NONE`; no VSIX, no push.
+
+### M3 — fresh formal verification, audit, compiled correspondence, mutants
+
+Executed in the pinned Dafny 4.11.0 / Z3 4.16.0 / Node v22.22.3 environment, on
+fresh sources (not a cached artifact):
+
+- `dafny verify` c10 = 22 verified / 0 errors; C13 harness = 9 verified / 0 errors.
+- `dafny audit` — zero findings on both.
+- `dafny build --target:js` + `node` emitted the 10 expected rows (artifact
+  172818 B, sha256 `d250bd9758d6d33e7c4eb4cbdb8e71b77fb04e4a3c56ee105a57e8e122bc59c6`).
+  Commits `9910a811`, `f022ea4a`.
+- Mutant discipline: M1 killed (c5 41v/7e, c10 21v/1e), M2 killed (c6 40v/1e),
+  M3 vacuity survivor (31v/0e), M4 not-invoked (c4 58/0, c10 22/0) — all on
+  disposable `/tmp` scratch copies; survivor discharge documented
+  (`evidence/c13-m3-m3-m4-survivor-discharge.md`, `db1f8c92`).
+- Transitive include closure: 9 modules each individually verified and audited,
+  green, problems `[]` (`verification/opd01c9c1c13.closure-receipt.ts`,
+  `d6045c59`) — because `dafny verify <harness>` does not re-verify its includes.
+- Inherited evidence cited, not re-invented: 25 canonical rejects (c3c3 10 +
+  c5c5 12 + c8 3) and 24 prior self-authored kills
+  (`evidence/c13-m3-inherited-canonical-mutant-evidence.md`, `523ddca4`).
+- 14 comparator corruption controls; 2 genuine REDs (duplicate row, row-order)
+  preserved, then fixed in qualification-only code and re-verified at the
+  unfiltered 66/66 C11 route (also repairing an inherited P1 discriminator
+  regression previously hidden by the `-t CONTINUATION-13` filter).
+
+### M4 — canonical scoped OPD gate PASS (native scoped VTK receipt)
+
+- `gate/kernels.ts::OPD_TARGET` extended with the c10 (22) and c13 (9) models and
+  pinned SHAs (`c38d76ea`).
+- First scoped run failed at `OPD_A02_SOURCE_ADMISSION` on pre-existing source
+  drift → 56-subject drift table (OK 53, DRIFT 3, ABSENT 0); predecessor manifest
+  archived byte-exact (`evidence/c13-m4-predecessor-opd01c5c5.correspondence.manifest.json`);
+  3 hashes rebound to current bytes (`4e73c858` / TREE
+  `44c889ae245abb18bc841297ce636eaacc161d8d`). Root cause proved by git: manifest
+  last rebound at `e02c1a978` 05:22:07 while production files changed later at
+  `aad22b6ae` 13:29:25 — the gate could not have passed on the C12/C13 entry
+  subject (precedent: ACT-…-A02-DOGFOOD-SOURCE-DRIFT-RECOVERY-01).
+- Canonical scoped target re-run with `OPD_RUN_OUT=/tmp/c13-m4/receipt-run`
+  (explicit, invocation-owned destination; fail-closed when absent) and captured
+  the genuine native receipt into `evidence/c13-m4-native-receipt/`:
+  `OPD_QUALIFICATION_VERDICT=PASS`, `GATE_EXIT=0`; models c3c3 70 / c8 32 /
+  c5c5 61 / c10 22 / c13 9 all audit-clean; 25/25 mutants rejected; 56 A02
+  subjects admitted (manifest `ed11427becd55c2c…`); AFV `FRESH_AFTER_REBUILD`
+  subject `4e73c8581720…`; external correspondence gate executed fresh, exit 0,
+  receipt `6b67c17afeac7b0e`; correspondence receipt file sha256
+  `6b67c17afeac7b0e5c4642bda5e0ceb4a3ba6f539d839a89055ca0868a864665` (27/27
+  CORP rows PASS, 33/33 seam witnesses MATCHED, 21/21 C5C5 rows / 8/8 controls).
+  Commit `10f470056129`.
+
+### M4 — affected bound-CQ exact-source inventory (honest, incomplete renewal)
+
+The incumbent read-only status route (`status/freshness-status.ts`, policy
+`cq02c1-status-policy-v1`) reports 25 subjects on the current subject. **13**
+cite the C13-modified `gate/kernels.ts` in their non-CURRENT reasons (six pure
+`INPUT_CHANGED`; seven with additional pre-existing defects). **6** of those
+thirteen are members of the frozen 11-subject mandatory cohort. The OPD native
+subject `vtk-target.opd01-canonical-adversarial-gate` reports `NOT_QUALIFIED` /
+`NO_FRESHNESS_BINDING` — `status/registrations.ts` deliberately keeps it
+`binding: { kind: "none" }`, so it never yields CURRENT; reported **UNBOUND**
+honestly. Selective renewal (`status/ci-qualification.ts --subject <id>`) returns
+`TYPED_NON_SUCCESS` exit 3 (`CI_ENROLLED_SCOPE_NOT_ENROLLED`,
+`SELECTION_STALE_CANDIDATE`, `PINNED_ENVIRONMENT_NOT_RESOLVED`) for both a
+non-cohort and a cohort affected subject, so **no affected bound subject could be
+renewed to CURRENT**. Full record:
+`evidence/c13-m4-cq-inventory/AFFECTED-BOUND-CQ-INVENTORY.md`. Policy untouched,
+cohort untouched, no CURRENT invented.
+
+### Disposition (unchanged)
+
+Terminal disposition remains **D2 —
+`OPD01_C9_C1_CONTINUATION13_QUALIFICATION_PARTIAL_EXACT_REOPEN_REQUIRED`**, root
+**NOT** attested, no qualified handoff. Exact reopen now reduces to: renew the
+affected bound-CQ subjects (at minimum the six frozen-cohort members) through an
+admitting route on the final committed subject, then run the two registered host
+gates last on that exact subject.
+

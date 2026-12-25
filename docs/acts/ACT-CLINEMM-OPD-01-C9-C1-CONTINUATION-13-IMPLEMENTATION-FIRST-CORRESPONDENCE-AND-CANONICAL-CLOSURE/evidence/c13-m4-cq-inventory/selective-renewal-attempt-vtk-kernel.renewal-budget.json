@@ -1,0 +1,250 @@
+{
+  "schema": "cq04-ci-qualification-v1",
+  "policyVersion": "cq04-ci-policy-v1",
+  "mode": "check",
+  "ref": "HEAD",
+  "evaluatedCommit": "10f47005612963d257437afb0808e8495eec539f",
+  "evaluatedTree": "eae791bfe4b7b2d00decda57e77198b8229c26c9",
+  "shallow": false,
+  "mandatory": {
+    "subjectId": "vtk-kernel.renewal-budget",
+    "scope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+    "resolved": true,
+    "reasons": []
+  },
+  "freshness": {
+    "verdict": "FAIL",
+    "applicability": "STALE",
+    "observedScope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+    "reasons": [
+      {
+        "code": "CI_ENROLLED_SCOPE_NOT_ENROLLED",
+        "detail": "vtk-kernel.renewal-budget"
+      },
+      {
+        "code": "CI_ENROLLED_SCOPE_NOT_ENROLLED",
+        "detail": "vtk-kernel.renewal-budget"
+      },
+      {
+        "code": "SELECTION_STALE_CANDIDATE",
+        "detail": "vtk-kernel.renewal-budget"
+      },
+      {
+        "code": "PINNED_ENVIRONMENT_NOT_RESOLVED",
+        "detail": "1"
+      }
+    ]
+  },
+  "reportOnly": [
+    {
+      "subjectId": "vtk-kernel.renewal-budget",
+      "applicability": "STALE",
+      "scope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-kernel.renewal-classification",
+      "applicability": "STALE",
+      "scope": "RENEWAL_CLASSIFICATION_PROOF_RECEIPT",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-kernel.renewal-decision",
+      "applicability": "STALE",
+      "scope": "RENEWAL_DECISION_PROOF_RECEIPT",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-kernel.editor-auto-approval",
+      "applicability": "STALE",
+      "scope": "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-kernel.multi-target-aggregation",
+      "applicability": "UNKNOWN",
+      "scope": "MULTI_TARGET_AGGREGATION_PROOF_RECEIPT",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-kernel.local-receipt-gate",
+      "applicability": "STALE",
+      "scope": "LOCAL_RECEIPT_GATE_PROOF_RECEIPT",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-kernel.local-observed-subject",
+      "applicability": "STALE",
+      "scope": "LOCAL_OBSERVED_SUBJECT_PROOF_RECEIPT",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-target.opd01-canonical-adversarial-gate",
+      "applicability": "NOT_QUALIFIED",
+      "scope": "opd01-canonical-adversarial-gate",
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-target.vtk-rid-recovery-attribution",
+      "applicability": "STALE",
+      "scope": "vtk-rid-recovery-attribution",
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-target.vtk-toca-terminal-authority",
+      "applicability": "STALE",
+      "scope": "vtk-toca-terminal-authority",
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-target.toca.committed-handoff-settlement",
+      "applicability": "STALE",
+      "scope": "toca.committed-handoff-settlement",
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-target.vtk-08-completion-admission",
+      "applicability": "STALE",
+      "scope": "vtk-08-completion-admission",
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-target.vtk-09-publication-fencing",
+      "applicability": "STALE",
+      "scope": "vtk-09-publication-fencing",
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-target.vtk-aa-01-auto-approval-authority",
+      "applicability": "STALE",
+      "scope": "vtk-aa-01-auto-approval-authority",
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk10.elm-obligation-eligibility",
+      "applicability": "UNKNOWN",
+      "scope": "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "espc02.epistemic-progress-authority",
+      "applicability": "UNKNOWN",
+      "scope": "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "sdt05.exact-content-search",
+      "applicability": "UNKNOWN",
+      "scope": "SDT-05 exact content search — composed formal-proof qualification campaign",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "sdt02.revision-safe-formatter",
+      "applicability": "UNKNOWN",
+      "scope": "SDT-02 revision-safe formatter — composed formal-proof qualification campaign",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk05.background-delivery-authority",
+      "applicability": "NOT_QUALIFIED",
+      "scope": "NO_DECLARED_QUALIFICATION_SCOPE",
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk01.feasibility-closure",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-family.cfp",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-family.ca-token-accounting",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-family.bwa-structured-join",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-family.vcc04a-reclamation-kernel",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-family.vcc04b-completion-intent-lifecycle",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "conservationControl": false
+    }
+  ],
+  "candidate": null,
+  "stage": "BLOCKED",
+  "exit": 3,
+  "reasonCodes": [
+    "CI_ENROLLED_SCOPE_NOT_ENROLLED",
+    "SELECTION_STALE_CANDIDATE",
+    "PINNED_ENVIRONMENT_NOT_RESOLVED"
+  ],
+  "committedAcceptance": false,
+  "enrolled": {
+    "subjectId": "vtk-kernel.renewal-budget",
+    "qualificationScope": "",
+    "resolved": false,
+    "observedApplicability": "STALE",
+    "observedScope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+    "action": "TYPED_NON_SUCCESS",
+    "reasons": [
+      {
+        "code": "CI_ENROLLED_SCOPE_NOT_ENROLLED",
+        "detail": "vtk-kernel.renewal-budget"
+      },
+      {
+        "code": "SELECTION_STALE_CANDIDATE",
+        "detail": "vtk-kernel.renewal-budget"
+      },
+      {
+        "code": "PINNED_ENVIRONMENT_NOT_RESOLVED",
+        "detail": "1"
+      }
+    ],
+    "evidenceOnlyCommit": false,
+    "manifestPath": null,
+    "receiptPath": null,
+    "changeSetPaths": []
+  }
+}
