@@ -212,8 +212,47 @@ export interface StructuredInspectionResult {
 	 */
 	readonly unexpectedKeys?: readonly string[]
 	readonly unexpectedKeyCount?: number
-	/** `project`: elements that carried no usable key value for `keyField`. */
+	/**
+	 * `project`: elements that carried no usable STRING key value for `keyField`
+	 * (non-object element, missing own field, or a non-string key). Such a row can
+	 * never fabricate a match or a duplicate of a declared string key, but its
+	 * presence still prevents roster exactness.
+	 */
 	readonly unkeyedRowCount?: number
+	/**
+	 * `project`: authoritative scan-completion fact. `true` only when the request
+	 * located a valid array and EVERY element was actually visited under the
+	 * incumbent scan bound (`maxRecordScan`). A visited prefix is never a full scan.
+	 */
+	readonly scanComplete?: boolean
+	/**
+	 * `project`: authoritative roster-exactness fact. `true` only for a valid,
+	 * distinct, STRING-typed declared roster over a complete scan with exactly one
+	 * own STRING key match per declared key, zero unexpected keys and zero
+	 * unkeyed/invalid-key elements (no silent duplicate resolution). An empty
+	 * declared roster is exact only for an empty candidate array.
+	 */
+	readonly rosterExact?: boolean
+	/**
+	 * `project`: authoritative field-completeness fact. `true` only for a complete
+	 * scan with exactly one row per expected key and every requested literal field
+	 * resolved as PRESENT with its whole value emitted (no truncated display and no
+	 * budget-caused omission). Null / false / zero / empty string are PRESENT, never
+	 * missing. Extra or unkeyed rows may leave the requested fields complete yet
+	 * never make the aggregate exact. For an empty declared roster it is vacuously
+	 * true after a successful scan; roster exactness still governs the aggregate.
+	 * `status === "complete"` alone does NOT certify field completeness.
+	 */
+	readonly fieldsComplete?: boolean
+	/**
+	 * `project`: the aggregate exactness verdict. `true` iff `scanComplete`,
+	 * `rosterExact` and `fieldsComplete` are all true and the result is usable and
+	 * untruncated under the existing bounds. A refused / malformed / unsupported /
+	 * incomplete result never makes a positive exactness claim. `status ===
+	 * "complete"` alone does NOT certify roster exactness or field completeness —
+	 * read this verdict instead.
+	 */
+	readonly exactProjection?: boolean
 }
 
 /** One projected row of the `project` mode: a declared key and its exact fields. */
@@ -329,6 +368,20 @@ function buildShape(value: unknown, kind: StructuredInspectionKind): StructuredI
 	return { kind }
 }
 
+/**
+ * ACT-CLINEMM-AA-05-26-C2: the project-mode exactness assessment when NO
+ * positive exactness fact has been established. Each `false` means "this
+ * positive fact was not established" (NOT "proven absent"). It is emitted on
+ * every schema-admitted `project` request, including refusal / failure paths,
+ * so that a failure path can never be mistaken for a positive exactness claim.
+ */
+const PROJECT_NOT_ESTABLISHED = {
+	scanComplete: false,
+	rosterExact: false,
+	fieldsComplete: false,
+	exactProjection: false,
+} as const
+
 function refused(
 	operationId: string,
 	mode: StructuredInspectionMode,
@@ -342,6 +395,7 @@ function refused(
 		emittedChars: 0,
 		truncated: false,
 		dataScope: "caller_supplied_content_only",
+		...(mode === "project" ? PROJECT_NOT_ESTABLISHED : {}),
 	}
 }
 
@@ -361,6 +415,7 @@ function failure(
 		truncated: false,
 		dataScope: "caller_supplied_content_only",
 		...(shape === undefined ? {} : { shape }),
+		...(mode === "project" ? PROJECT_NOT_ESTABLISHED : {}),
 	}
 }
 
@@ -541,12 +596,20 @@ export function runStructuredDataInspection(
 				unkeyedRowCount += 1
 				continue
 			}
+			// ACT-CLINEMM-AA-05-26-C2 (W1b) — LITERAL TYPED KEY EQUALITY.
+			// The declared roster is STRING-typed, so only an OWN, STRING-valued
+			// keyField matches. Numbers / booleans / null / missing are NEVER
+			// coerced with String(...): they are unkeyed/invalid for this contract
+			// and are counted truthfully. Explicit string "1" and numeric 1, and
+			// string "true" and boolean true, are DISTINCT. A non-string row cannot
+			// fabricate a match or a duplicate of a declared string key. Empty
+			// string remains a legitimate literal string key.
 			const rawKey = record[keyField]
-			if (typeof rawKey !== "string" && typeof rawKey !== "number" && typeof rawKey !== "boolean") {
+			if (typeof rawKey !== "string") {
 				unkeyedRowCount += 1
 				continue
 			}
-			const keyText = String(rawKey)
+			const keyText = rawKey
 			const existing = byKey.get(keyText)
 			if (existing === undefined) {
 				byKey.set(keyText, [candidate])
@@ -567,6 +630,11 @@ export function runStructuredDataInspection(
 		let anyAbsent = false
 		let anyDuplicate = false
 		let anyTruncated = false
+		// ACT-CLINEMM-AA-05-26-C2 (W1a): track a requested FIELD that resolved
+		// absent on an otherwise-present expected row, separately from an absent
+		// EXPECTED ROW (`anyAbsent`). Null / false / zero / empty string are
+		// PRESENT, never absent.
+		let anyFieldAbsent = false
 		for (const keyText of expectedKeys) {
 			const rows = byKey.get(keyText)
 			if (rows === undefined) {
@@ -586,6 +654,7 @@ export function runStructuredDataInspection(
 			for (const field of requestedFields) {
 				const hit = resolveDotted(row, field, limits.maxLocationDepth)
 				if (!hit.found) {
+					anyFieldAbsent = true
 					projectedFields.push({ field, outcome: "absent" })
 					continue
 				}
@@ -601,21 +670,66 @@ export function runStructuredDataInspection(
 			}
 			projectedRows.push({ key: keyText, status: "present", matchCount: 1, fields: projectedFields })
 		}
-		if (emitted > limits.maxOutputChars) {
-			return failure(operationId, mode, "unsupported", "output_budget_exceeded")
+		// ACT-CLINEMM-AA-05-26-C2 (W1a) — INDEPENDENT, AUTHORITATIVE exactness
+		// assessment over a COMPLETE scan (reaching this point means the whole
+		// array was visited; a partial scan already returned above).
+		//   rosterExact — exactly one own STRING key match per declared key, no
+		//     unexpected keys and no unkeyed/invalid-key rows. Non-key facts are
+		//     independent of field display. An empty roster is exact only for an
+		//     empty array (any keyed or unkeyed element falsifies it).
+		//   fieldsComplete — exactly one row per expected key and every requested
+		//     literal field present with its WHOLE value emitted (no truncation,
+		//     no budget omission). Extra/unkeyed rows may leave it true while
+		//     rosterExact is false. Vacuously true for an empty roster after a
+		//     successful scan.
+		const scanComplete = true
+		const rosterExact = !anyAbsent && !anyDuplicate && unexpectedAll.length === 0 && unkeyedRowCount === 0
+		const budgetExceeded = emitted > limits.maxOutputChars
+		const fieldsComplete = !anyAbsent && !anyDuplicate && !anyFieldAbsent && !anyTruncated && !budgetExceeded
+		const exactProjection = scanComplete && rosterExact && fieldsComplete && !anyTruncated && !budgetExceeded
+		if (budgetExceeded) {
+			// The scan WAS performed completely; retain the observed scan/roster
+			// facts rather than misreporting an incomplete scan, with exactness
+			// false because the display was withheld.
+			return {
+				operationId,
+				mode,
+				status: "unsupported",
+				reason: "output_budget_exceeded",
+				emittedChars: 0,
+				truncated: false,
+				dataScope: "caller_supplied_content_only",
+				scanComplete,
+				rosterExact,
+				fieldsComplete: false,
+				exactProjection: false,
+			}
 		}
+		// Status/diagnostics are SEPARATE from the assessment: a missing requested
+		// field is surfaced with the incumbent `missing`/`field_not_found` outcome
+		// (as in `select`), while an extra/unkeyed row does NOT force a non-complete
+		// status — its effect is carried by the explicit false `rosterExact`.
 		const status: StructuredInspectionStatus = anyDuplicate
 			? "ambiguous"
 			: anyAbsent
 				? "missing"
-				: anyTruncated
-					? "truncated"
-					: "complete"
+				: anyFieldAbsent
+					? "missing"
+					: anyTruncated
+						? "truncated"
+						: "complete"
+		const reason: StructuredInspectionReason = anyDuplicate
+			? "record_ambiguous"
+			: anyAbsent
+				? "record_not_found"
+				: anyFieldAbsent
+					? "field_not_found"
+					: "none"
 		return {
 			operationId,
 			mode,
 			status,
-			reason: anyDuplicate ? "record_ambiguous" : anyAbsent ? "record_not_found" : "none",
+			reason,
 			emittedChars: emitted,
 			truncated: anyTruncated,
 			dataScope: "caller_supplied_content_only",
@@ -624,6 +738,10 @@ export function runStructuredDataInspection(
 			unexpectedKeys: unexpectedAll.slice(0, MAX_SHAPE_KEYS),
 			unexpectedKeyCount: unexpectedAll.length,
 			unkeyedRowCount,
+			scanComplete,
+			rosterExact,
+			fieldsComplete,
+			exactProjection,
 		}
 	}
 

@@ -1,0 +1,18 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/aa0526c1.generic-execution-and-structured-results.witness.test.ts"[0m
+(node:92822) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+ ✓ src/sdk/aa0526c1.generic-execution-and-structured-results.witness.test.ts (18 tests) 2140ms
+     ✓ A2: exit zero, nonzero FAIL report, signal, deadline and cancellation are distinct truthful terminal facts  1590ms
+     ✓ emits AA0526C1 production rows derived from real dispatch/observation and projection  325ms
+
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+   Start at  10:55:08
+   Duration  4.41s (transform 1.52s, setup 2.04s, import 180ms, tests 2.14s, environment 0ms)
+

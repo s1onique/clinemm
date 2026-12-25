@@ -104,12 +104,12 @@ const STRUCTURED_DATA_INSPECTION_INPUT_JSON_SCHEMA = {
 		keyField: {
 			type: "string",
 			description:
-				"mode=project: the exact own-field name (no dots, no expression) of each object element used as that row's KEY. Compared by exact string value.",
+				'mode=project: the exact own-field name (no dots, no expression) of each object element used as that row\'s KEY. Only an own STRING-valued key matches the string-typed roster by exact string equality (numeric 1 vs string "1" and boolean true vs string "true" are DISTINCT; no coercion). A row whose key is missing, null or non-string is counted unkeyed/invalid and never matches.',
 		},
 		expectedKeys: {
 			type: "array",
 			description:
-				"mode=project: the DECLARED expected key roster (distinct). Exactly one projected row per expected key; empty roster is a legitimate explicit empty expectation, never a wildcard. Keys present but not declared are surfaced, never dropped.",
+				"mode=project: the DECLARED expected key roster (distinct, string-typed). Exactly one projected row per expected key; empty roster is a legitimate explicit empty expectation, never a wildcard (exact only for an empty array). Keys present but not declared are surfaced, never dropped.",
 			items: { type: "string" },
 		},
 	},
@@ -123,6 +123,15 @@ export const STRUCTURED_DATA_INSPECTION_TOOL_DESCRIPTION =
 	"`project` — exact bounded multi-row key projection: supply `keyField`, a declared distinct `expectedKeys` roster and " +
 	"exact `fields`, and get exactly one projected row per expected key over a fully visited array (per-key status " +
 	"`present`/`absent`/`duplicate`, with any undeclared keys surfaced in `unexpectedKeys`, never dropped). " +
+	"`project` returns an AUTHORITATIVE exactness assessment to read INSTEAD of inferring exactness from `status` or a " +
+	"single counter: `scanComplete` (a valid array was fully visited under the scan bound — a prefix is not a full scan), " +
+	"`rosterExact` (valid distinct string roster, complete scan, exactly one own STRING key match per declared key, zero " +
+	"unexpected keys and zero unkeyed/non-string-key rows), `fieldsComplete` (complete scan, exactly one row per expected " +
+	"key and every requested field present with its whole value emitted — null/false/0/empty string are present, not " +
+	"missing), and `exactProjection` (all of the above, usable and untruncated). A `status` of `complete` by itself does " +
+	"NOT certify roster exactness or field completeness — read `exactProjection`. The roster is STRING-typed: only an own " +
+	'string key matches by exact string equality (numeric 1 vs string \\"1\\" and boolean true vs string \\"true\\" are ' +
+	"distinct; no coercion). " +
 	"Supply the JSON text itself in `content` — this operation opens no path, resolves no reference, runs no program, " +
 	"spawns no subprocess, touches no network and mutates nothing; it is an alternative to running an interpreter just to read " +
 	"a JSON file that was already read. Report the returned `status` honestly: `truncated` is a bounded display, not the whole " +

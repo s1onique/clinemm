@@ -1,0 +1,20 @@
+BASE_PASS
+PERTURB missing_key: REJECTED :: ROW_ORDER mismatch: got ['C.pos.reordered', 'C.extra.key', 'C.unkeyed.row', 'C.expected.mi
+PERTURB extra_key: REJECTED :: ROW_ORDER mismatch: got ['C.pos.nonempty', 'C.pos.reordered', 'C.extra.key', 'C.unkeyed.ro
+PERTURB duplicate_key: REJECTED :: parse error: duplicate row 'C.pos.nonempty'
+PERTURB missing_field: REJECTED :: C.pos.nonempty: FIELD_SET mismatch missing=['assessment.exactProjection'] extra=[]
+PERTURB extra_field: REJECTED :: C.pos.nonempty: FIELD_SET mismatch missing=[] extra=['unexpectedField']
+PERTURB wrong_type: REJECTED :: C.pos.nonempty.assessment.exactProjection: mismatch oracle='true' prod='1'
+PERTURB flip_exactProjection: REJECTED :: C.pos.nonempty.assessment.exactProjection: mismatch oracle='true' prod='false'
+PERTURB flip_rosterExact: REJECTED :: C.extra.key.assessment.rosterExact: mismatch oracle='false' prod='true'
+PERTURB flip_fieldsComplete: REJECTED :: C.pos.nonempty.assessment.fieldsComplete: mismatch oracle='true' prod='false'
+PERTURB flip_scanComplete: REJECTED :: C.pos.nonempty.assessment.scanComplete: mismatch oracle='true' prod='false'
+PERTURB false_typed_key_match: REJECTED :: C.numeric.only.1.status: mismatch oracle='absent' prod='present'
+PERTURB field_absent_to_present: REJECTED :: C.missing.field.A.value.outcome: mismatch oracle='absent' prod='present'
+PERTURB null_confusion: REJECTED :: C.present.falsy.N.v.outcome: mismatch oracle='present' prod='absent'
+PERTURB false_nontruncated: REJECTED :: C.display.truncated: FIELD_SET mismatch missing=['A.value.valueTruncated'] extra=[]
+PERTURB altered_unexpected_count: REJECTED :: C.extra.key.unexpectedKeyCount: mismatch oracle='1' prod='0'
+PERTURB altered_unkeyed_count: REJECTED :: C.unkeyed.row.unkeyedRowCount: mismatch oracle='1' prod='0'
+PERTURB row_order_swap: REJECTED :: ROW_ORDER mismatch: got ['C.pos.reordered', 'C.pos.nonempty', 'C.extra.key', 'C.unkeyed.ro
+PERTURB malformed_row: REJECTED :: parse error: malformed field (no '='): 'assessment.scanCompletetrue'
+PERTURBATION_CONTROLS=ALL_REJECTED
