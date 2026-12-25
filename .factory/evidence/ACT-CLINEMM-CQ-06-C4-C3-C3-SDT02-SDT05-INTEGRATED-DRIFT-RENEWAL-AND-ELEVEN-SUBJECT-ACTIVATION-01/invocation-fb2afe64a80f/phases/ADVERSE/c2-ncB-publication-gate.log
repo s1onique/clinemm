@@ -1,0 +1,5 @@
+STDOUT:
+
+STDERR:
+CORRESPONDENCE_MISMATCH_DETECTED NC-B oracle=SDT05C2_FB|fb-revoked-post-kernel|status=refused|cause=none|disclosed=0|readBytes=0|column=0|previewUnits=0 mutant=SDT05C2_FB|fb-revoked-post-kernel|status=complete|cause=none|disclosed=1|readBytes=7|column=1|previewUnits=6
+

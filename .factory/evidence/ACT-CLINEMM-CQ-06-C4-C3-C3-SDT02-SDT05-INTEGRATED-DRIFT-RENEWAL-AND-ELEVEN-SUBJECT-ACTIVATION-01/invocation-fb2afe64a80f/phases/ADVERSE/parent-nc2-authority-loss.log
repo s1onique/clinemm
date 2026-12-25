@@ -1,0 +1,5 @@
+STDOUT:
+
+STDERR:
+CORRESPONDENCE_MISMATCH_DETECTED NC2 oracle=status=refused|truncatedBy=none|emittedRows=0 mutant=status=complete|truncatedBy=none|emittedRows=1 production=status=refused|truncatedBy=none|emittedRows=0
+

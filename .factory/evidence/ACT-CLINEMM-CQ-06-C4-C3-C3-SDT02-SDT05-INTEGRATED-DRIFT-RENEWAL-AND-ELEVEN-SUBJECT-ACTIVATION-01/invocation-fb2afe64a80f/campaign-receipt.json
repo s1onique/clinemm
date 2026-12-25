@@ -1,0 +1,2817 @@
+{
+  "schema": "SDT05_COMPOSED_PROOF_RECEIPT",
+  "schemaVersion": "1.0.0",
+  "act": "ACT-CLINEMM-CQ-06-C3-BOUNDED-FORMAL-PROOF-FAMILY-ENROLLMENT-01",
+  "campaignDefinitionAct": "ACT-CLINEMM-CQ-06-C3-BOUNDED-FORMAL-PROOF-FAMILY-ENROLLMENT-01",
+  "executionOwnerAct": "ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01",
+  "subject": {
+    "id": "sdt05.exact-content-search",
+    "scope": "SDT-05 exact content search — composed formal-proof qualification campaign"
+  },
+  "invocation": {
+    "id": "sdt05-composed-1798211133870-6f8964d39f56",
+    "runner": "tools/formal-verification/verification/sdt05.composed.campaign.ts",
+    "argv": [
+      "--ref",
+      "fb2afe64a80fdf3f0b06d3b978f449708c2a4faa",
+      "--out-dir",
+      ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f"
+    ],
+    "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+    "startedAt": "2026-12-25T15:05:33.870Z",
+    "finishedAt": "2026-12-25T15:06:03.078Z",
+    "durationMs": 29208,
+    "executionCount": 23
+  },
+  "qualifyingSubject": {
+    "requestedRef": "fb2afe64a80fdf3f0b06d3b978f449708c2a4faa",
+    "head": "fb2afe64a80fdf3f0b06d3b978f449708c2a4faa",
+    "tree": "18e37580370fbc728ad1dce3f63ef43d721a23d2",
+    "branch": "main",
+    "worktreeCleanBefore": true,
+    "worktreeCleanAfter": true,
+    "headAfter": "fb2afe64a80fdf3f0b06d3b978f449708c2a4faa",
+    "treeAfter": "18e37580370fbc728ad1dce3f63ef43d721a23d2",
+    "unexpectedEntries": []
+  },
+  "toolchain": {
+    "dafny": {
+      "name": "dafny",
+      "path": "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+      "realPath": "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/Dafny",
+      "version": "4.11.0"
+    },
+    "z3": {
+      "name": "z3",
+      "path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+      "realPath": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+      "version": "Z3 version 4.16.0 - 64 bit"
+    },
+    "node": {
+      "name": "node",
+      "path": "/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node",
+      "realPath": "/nix/store/kxh0486km1qyc5xs63y0ps8d30psp7pg-nodejs-slim-22.22.3/bin/node",
+      "version": "v22.22.3"
+    },
+    "bun": {
+      "name": "bun",
+      "path": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "realPath": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "version": "1.4.4"
+    },
+    "python3": {
+      "name": "python3",
+      "path": "/run/current-system/sw/bin/python3",
+      "realPath": "/nix/store/rsv5yysx2j4s2yibb26z06nx9fhcb2bc-python3-3.12.14-env/bin/python3.12",
+      "version": "Python 3.12.14"
+    },
+    "bunRuntimeVersion": "1.4.4",
+    "pinnedExpectations": {
+      "dafny": "4.11.0",
+      "z3": "4.16.0",
+      "node": "v22.22.3",
+      "bun": "1.4.4",
+      "python3": "Python 3"
+    },
+    "flakeLockSha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+  },
+  "frozenCustody": [
+    {
+      "root": ".factory/evidence/ACT-CLINEMM-SDT-05-DETERMINISTIC-EXACT-CONTENT-SEARCH-01",
+      "entries": 10,
+      "manifestSha256": "a23ad278c46958029a832e4c0d693f765b6d7eb7e3f6389952d55be93ed17eb2",
+      "failures": []
+    },
+    {
+      "root": ".factory/evidence/ACT-CLINEMM-SDT-05-C1-AUTHORITY-PHYSICAL-READ-BUDGET-AND-EXACT-CONTENT-CLOSURE-01",
+      "entries": 16,
+      "manifestSha256": "87a749ae626572ad8d8e2708cf69f75ca3a8ab8a7d78de77fa21a3d929a24ff1",
+      "failures": []
+    },
+    {
+      "root": ".factory/evidence/ACT-CLINEMM-SDT-05-C2-NATIVE-READ-ADMISSION-AND-FINAL-PUBLICATION-BOUNDARY-CLOSURE-01",
+      "entries": 20,
+      "manifestSha256": "46da98a2fe01c8ff522c3bd5fe5c4da3e029e3eed9309dd7a6b1f92700a6e52f",
+      "failures": []
+    }
+  ],
+  "sourceInputs": {
+    "before": [
+      {
+        "path": "tools/formal-verification/verification/sdt05.exact-content-search.dfy",
+        "role": "dafny-model:parent",
+        "sha256": "5f1233e1013b7e8d293b11f1b6768ea178be21a780e67517a22655a7cc6aba3a"
+      },
+      {
+        "path": "tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy",
+        "role": "dafny-model:c1",
+        "sha256": "e9acc91562b458639659dc95ba9ce2d3c66b57809f3bd328ae4597b03df8b679"
+      },
+      {
+        "path": "tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy",
+        "role": "correspondence-harness:c1",
+        "sha256": "3d3ad91d27a69ca296d884e1043c5ce762c281cef3c10224b337108810080e77"
+      },
+      {
+        "path": "tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy",
+        "role": "dafny-model:c2",
+        "sha256": "3f8f837b634e7e15c99afe98fee00c126f1ffeadaa4f3a240095ae1bbaa2b362"
+      },
+      {
+        "path": "tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy",
+        "role": "correspondence-harness:c2",
+        "sha256": "cdea82865410035a4326485e458168c2ca7d5579ecaecb416fa87620e606408d"
+      },
+      {
+        "path": "tools/formal-verification/verification/sdt05.composed.campaign.ts",
+        "role": "campaign-runner",
+        "sha256": "558950fb8fb750d343209251d07c0c501fb258fa388ee30e9d49b1e9444bd6c3"
+      },
+      {
+        "path": "tools/formal-verification/verification/sdt05.composed.campaign.test.ts",
+        "role": "campaign-test",
+        "sha256": "0d7e6236fa8fa77d0a3565aa2cf2008aa9c917b75ae52d1c1526a942349384f8"
+      },
+      {
+        "path": "tools/formal-verification/status/sdt05.composed.receipt.ts",
+        "role": "receipt-validator",
+        "sha256": "2846db5cae9e7f94dd850946a5d7e9b9975ca81cfb485d8434c91575f09fa922"
+      },
+      {
+        "path": "tools/formal-verification/status/sdt05.composed.receipt.test.ts",
+        "role": "receipt-validator-test",
+        "sha256": "3dde2a69fd3e343a1dac4315674778adbb35b98ccb87788656dc333c386d8d89"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05.exact-content-search.correspondence.test.ts",
+        "role": "correspondence-test:parent",
+        "sha256": "8bc23737271b6a110c299d6397988df13fdb7d04f88a2531c08615ca71086d78"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05.exact-content-search.witness.test.ts",
+        "role": "witness-test:parent",
+        "sha256": "013b87a6a8d11c69aa02b5b5741b2eae368bf78b506e443df9be536bd25663d3"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c1.authority-read-budget-exact-content.correspondence.test.ts",
+        "role": "correspondence-test:c1",
+        "sha256": "4b347dfbea30e6ff43d3a4bc946f7e974e095f3c70436141cdd2faefd7981bc2"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts",
+        "role": "witness-test:c1",
+        "sha256": "705c75ae4c3c7fcbad80d32c2809668c87dc3401b1b1264783ff12f2a5966e2d"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c2.native-read-and-publication-boundary.correspondence.test.ts",
+        "role": "correspondence-test:c2",
+        "sha256": "8cacfb0b2629f5deeb63a7c79316572218cd1aa40d50a70a45b734b0aecee38e"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts",
+        "role": "witness-test:c2",
+        "sha256": "2e7ab1ac9918a32ab3cef816ed8483b93e5a89714ce1d8c3e6cda7c3677cac14"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c1.correspondence-harness.ts",
+        "role": "oracle-harness:c1",
+        "sha256": "54b6d5546de1cf1b9a1383a74f0ab7b5ee02dbc112ffc9ebcdab57bcc5e2a93a"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c2.correspondence-harness.ts",
+        "role": "oracle-harness:c2",
+        "sha256": "d892bd15b368899493d324c40fdcb978991cc9572ffc0261278f80915e388f0e"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05.nc1.exhausted-fabrication.mutation.ts",
+        "role": "adverse-runner:parent",
+        "sha256": "3684ecd198d6c10470409c3d911f5050866f2a59d36e1e651386ab0f13e7f771"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05.nc2.authority-loss.mutation.ts",
+        "role": "adverse-runner:parent",
+        "sha256": "45ed5408b0e67a02362af93936a9c3e0458bc999ad507de1d72428ca3dbb0dde"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05.nc3.utf8-bytes-finalizer.mutation.ts",
+        "role": "adverse-runner:parent",
+        "sha256": "f8c9b86f8427bb4b4a02bdf4d40f85411911df120f23462dda0ff987a119fa93"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05.nc4.literal-vs-regex.mutation.ts",
+        "role": "adverse-runner:parent",
+        "sha256": "8c320f2cd0371f46f9945a4a750ce5fb022dae63722780e1cd008f5958c5d9a6"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c1.nc1.publication-authority.mutation.ts",
+        "role": "adverse-runner:c1",
+        "sha256": "6923abeb5bd0ddcd2773df56de7fad525fc39e72634b496998e37fc2f84ba025"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c1.nc2.read-budget-admission.mutation.ts",
+        "role": "adverse-runner:c1",
+        "sha256": "0546d65f162fae5732d1e0b95fda89b0de925c4cf7d4b2f9701577bebf975570"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c1.nc3.single-bom.mutation.ts",
+        "role": "adverse-runner:c1",
+        "sha256": "e2d31803cafca621ec569de65a65d8ce0e2516507edba0b9a2e910724f2ab37f"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c2.ncA.read-admission.mutation.ts",
+        "role": "adverse-runner:c2",
+        "sha256": "9088092d6c2bf147e6ba357784ee47f759d77e5a84785ece80584ba252eaa73e"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c2.ncB.publication-gate.mutation.ts",
+        "role": "adverse-runner:c2",
+        "sha256": "f57758007120d54f7bc612796ee8e7606bb3700451d090871d063215fbf21843"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/fixtures/sdt05.oracle-rows.txt",
+        "role": "oracle-fixture:parent",
+        "sha256": "2f89b94cd0c47cae9b14d297ba8bf97a3fa13f507b546034d43ef983d268e17c"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/fixtures/sdt05c1.oracle-rows.txt",
+        "role": "oracle-fixture:c1",
+        "sha256": "31f5d567587c10ca8a22306d8474b75b1b5a8778de2ebe311b581637ddeff393"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/fixtures/sdt05c2.oracle-rows.txt",
+        "role": "oracle-fixture:c2",
+        "sha256": "b61770fc563282c8182a5c2b1687dffffc33bda1f8cc8a4aa87676ec4d147f6e"
+      },
+      {
+        "path": "apps/vscode/src/sdk/exact-content-search.ts",
+        "role": "production-seam:exact-content-search",
+        "sha256": "b10fce396a370fcb4c29b003ab2f4e1dfcb2f05c316db11489c3f5ff0312d62d"
+      },
+      {
+        "path": "apps/vscode/src/sdk/exact-content-search-decision.ts",
+        "role": "production-seam:exact-content-search-decision",
+        "sha256": "e86286596e450f6f0301c3f0f07bf5f4d2d2c5b977476e892ff294cb67745332"
+      },
+      {
+        "path": "apps/vscode/src/sdk/glob-discovery-decision.ts",
+        "role": "production-seam:glob-discovery-decision",
+        "sha256": "76be25a30e1a17d23fb5388ccc42f595a8061c8a146c4c39523abab4e0ec4554"
+      },
+      {
+        "path": "apps/vscode/src/sdk/repository-inspection.ts",
+        "role": "production-seam:repository-inspection",
+        "sha256": "1f24ce8d0c12e824e8166f27e004bffee299075d24c7368a6f700e2787c9b59d"
+      },
+      {
+        "path": "apps/vscode/src/sdk/repository-inspection-tool.ts",
+        "role": "production-seam:repository-inspection-tool",
+        "sha256": "1df6baa44912d0c2d46decef44f411db108f297958373f71a0abdc27b1142254"
+      },
+      {
+        "path": "apps/vscode/src/sdk/git-history-inspection-decision.ts",
+        "role": "production-seam:git-history-inspection-decision",
+        "sha256": "0e4ddd508e1e9f7e3ebe6e3b8d3c186eb791402bcf2cc67be26f408de6e8e4a4"
+      },
+      {
+        "path": "apps/vscode/src/sdk/git-history-inspection.ts",
+        "role": "production-seam:git-history-inspection",
+        "sha256": "eb4acbb765469a284f7da98cf51d6081b7a0bc33cbaee652111ecf88470e5d3e"
+      },
+      {
+        "path": "sdk/packages/shared/src/agent.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "9cfef0da274f2adfcbf1d78964b7f5deef9f003304dcc61390441867cd09a55b"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/bounded-objective.fixture.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "911eeec4336326477e5bbd5837ebf48c00659b6dec9b6e395a16e320c8ea29ae"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/bounded-objective.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "b02adcefb1b385182b252849abf9eda24393fa5dd3481defece28b8341aeb55a"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/completion-reminder.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "0cefd4f9de37567a54f19ef7372a3bde504262b55abf950e99969b0149de1c8d"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation-decision-history.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "fd6f7e4b21750478fed0c0f8fe5a71244303022236659a1a96895778c96c03d2"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation-decision-snapshot.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "162b2b38b0c6f973c05549e0629a8b391fe13bd01573363f5bdbeb739ee9d705"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation.fixture.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "b292db8dc947ed9d2f91f552fea8ccb9e670d0af701db89c222a9b3c121f7549"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "b5e8914fb9a742ccc2695f2b9f700249edf867c4e486668dfd801b350022572b"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/index.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "afa73ae9181aa50d903ec5cd03c9d9c4ed937e8696f28506465d6a6046204466"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/recovery/types.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "7fe7191c869a978b94480d84af75d3407b4ad806a7c30637446640e47968b57a"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/types.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "938759080b05a26a2c3ac859bfd3f9f5eeb6badf1a59592b53495116af06b3d7"
+      },
+      {
+        "path": "sdk/packages/shared/src/connectors/events.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "33c6c341cd28e42fd9a885b226143ca6383027d9c55780a48f837d2c5f551e90"
+      },
+      {
+        "path": "sdk/packages/shared/src/connectors/platforms.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "5043c7ce75b022be27a5ca523fcea73818192fe3ad972128454dea39e611d485"
+      },
+      {
+        "path": "sdk/packages/shared/src/dispose.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "4b30980ed0d85fcf6543721c5800516c1c0b434ec54a8ecef694413ca7338c76"
+      },
+      {
+        "path": "sdk/packages/shared/src/extensions/contribution-registry.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "df1f2ab6fb9fe4edbf10fe0721fad4fccd77c72c8dc35e8eb22375a13ec8d35a"
+      },
+      {
+        "path": "sdk/packages/shared/src/extensions/extension-hook-admission.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "b6ddd0b34a57f57c3e5c2a49e74fafb1122a60478fe8875f6ac450fbe34a6dab"
+      },
+      {
+        "path": "sdk/packages/shared/src/extensions/plugin.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "c286862905ed8320154e316679a3d52913e8fcfd1a1ea2efc9544584a9a37b56"
+      },
+      {
+        "path": "sdk/packages/shared/src/feature-flags.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "d4cafdfdf3967dcbf461cb6d44a6777d36ce47665a618d0123dc08d9703730a1"
+      },
+      {
+        "path": "sdk/packages/shared/src/hooks/events.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "06c1704cf06a82b009999e09bd459ecc2539fb3ecba33045937bcf6854010fad"
+      },
+      {
+        "path": "sdk/packages/shared/src/hub.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "eaf8517a013a50e85981cd34ea9ec49d1cbff74870ffffe5b86401cf0478a596"
+      },
+      {
+        "path": "sdk/packages/shared/src/index.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "431e7e5711a64a4ed8d8e19bed16a3e8f0d6298edefd84d563de9914c42dacf4"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/ai-sdk-format.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "709fd812c48809886380c0c8f276f6c1f086fb5464f72f0595782ba15f2c3cb0"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/cache-economics-accounting.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "815934685376b71aaf5d9d8169b90ed6adbc10b71e1ba33cb6df78bf3e3d4bb8"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/gateway.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "7fac11c41a07b0d12838ab421ee1b32904ea6650cb1c66c8c19ce84c171f1b7b"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/media.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "9e8fa46e0114bc58168f00030058cdde60660647e9f6ae33a32f08d0c8d3ba50"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/model-info.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "9f8e6dcde82c4a5eba1f54c013b7c165b88fa4a288648f093db239ad7088992a"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/model-options.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "dd5c5f9b5bbc3dd944589762220ebe4ca05eca6a9cf9773fca92446e79ec8c81"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/model-tools.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "8d28bd51082303d4e09fea063e739372f1bb16523035b4704fc1d7e3bd547078"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/reasoning-effort.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "416bab44422a6b3b6f6e9a644964577cc9d47f614e7eac7bd1015bedabd77e97"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/reasoning-options.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "9f17376a0228407a3b1088c64cffc71bbc61dbe1d221b871bf89117df4c8edde"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/reasoning-replay-eligibility.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "9ad6827b05cf76c82ac43e5fdd70dcce3e587079758ccc637dbfc6d209289101"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/request-budget.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "ed9e87ab82760bd2ed6f5cf355ec865856db425266abb81e17b16cfe7ac8b603"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/requests.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "ad2419e298a99d365551c1e9577011eff8cafbbc9e34d600912e6907954c1314"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/tokens.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "68f416d46cb4718709459b3812cf178e7ddea026fe46e34ae369354c6ca086e3"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/tools.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "8976a8c727e7610eeafcb09ecd351c97248a74c1fc095474a5f3b858c8b16f0c"
+      },
+      {
+        "path": "sdk/packages/shared/src/logging/logger.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "2d906ff041bb77233b2d2d9e0adcba8efc1cbd8cd58a89fc6363892594250587"
+      },
+      {
+        "path": "sdk/packages/shared/src/mcp.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "4c6daa2cdce41950d2ca212bd186fee7cb828fbf71d3dae5648a224e99f880f5"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/error.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "5e5b9c32c1fb288fea7f0c68684fbfd06484d2c5d116ba54d86791986e1f884d"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/headers/utils.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "1a1831af4cf8ea59bf207d5674a4c9777091e0ec0cc97610de324d56b4add97d"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/json.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "b90f47b6a09f75b9dc89db0f71c365b5a41b35b9add33d2daa0373e579964bc6"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/jwt.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "d3e4e6d21504b6a43b78bd8d2f37d7a35659cfd58e42f636c67e9d888dc6d7ee"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/object.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "446412a0892ab0d99a205b57f9a02dd448048411d3d54118831079f3c584a854"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/path.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "f4e6daa404b4e68fa7c29b85f0e47f89f91ed9a894373403361a7641324c36db"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/shell.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "103b47b7d536d38c1c36bf0a903b78ddb6f90e78a367a305b4104e34eabbc31f"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/string.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "249589d1c8e8372b5885ac14ae685a1c918aa5959c8853cd66fe58908c1a5eb6"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/time.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "e67e16abff4b1219b12078ee4cb58b3428246679bdbcd167fcaa7fb445ede814"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/zod.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "081a41a463ae8e9c3bd2e525c5ab638428ba8c39375aba0a3264ff148ad6b800"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/cline.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "97286fcbbd9dfcb0dca21f1b651a5dbf3018a8d88c8f9db63aa4075ceaa1ec42"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/experimental/scaffold-ablation.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "d3eb0346f10d38a9675145b80954cd9eec04645cf120db6544eaa71162f38e36"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/format.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "b3c42f8ce922be1a504bf52a6620488fbb735af311a49cc2874e6fc6fa601955"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/system/act.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "7c8ae889004d7fbb410f9e7bb1069f9bb762b0c753511147ed95e67216ec0b0a"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/system/index.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "a70aa4f1674c3347b8bee7832712c62dc6d76c9242ebee2fda6353db0f51f412"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/system/plan.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "71402f2bc121f979b7cfcc5b917843c1587f56d4d347392bb77b54718c0cb16a"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/system/yolo.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "56dd07bb412d5ad78303d1521e4d60861f7876d309039953c2e2c9d36d390d0c"
+      },
+      {
+        "path": "sdk/packages/shared/src/provider-auth.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "f8b3a53cf9e35d8a5d42781188b5413720b7fc4434619d5f8d4083faa9784d95"
+      },
+      {
+        "path": "sdk/packages/shared/src/providers/defaults.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "2047ed531a79e86d6c4c2f68657146e7c458624236d3f105930fd22f02381759"
+      },
+      {
+        "path": "sdk/packages/shared/src/providers/utils.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "c3b5947f0acfd709fba86a8c8d5d08bfe49e015c1c60dd13f04e44195e142518"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/artifact-store.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "5cdd1d73b793a1c5bf485de35e7ec9660ebe857fccc689171e97d61a836b8de0"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/blob-storage.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "fb9dcaf680019a68525646dc3c51d2d49dd68e4db3e3e367f524e8e780b841cc"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/bundle.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "5a43b376e04578290b3415cf2bc0f35fc863fdf498aaaeec398553e7473191cb"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/constants.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "87c8b620ebed57aa7ca4495b9328b528541c156b13c893967d1fc6138c871ff0"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/index.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "d9c2cab2f709f3ab4be35af538384bf389c5bbfdccee2703514d7d866daa3335"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/materializer.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "15d658b693ca01d14c1b84fede6e8d85cdaa3fdff4dd9c10590b96c0680db9b8"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/paths.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "d3c72edfe636f36d0f24552769691f1d0b851c4921994ba326e0f3bfda901f6e"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/runtime.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "093840c32af4123f2fdf4875b19d4c22cefbe995df22dbdf85059bafdad15442"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/schema.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "368107dfb14446e645318ce458254ea17516b95d04d3b29fddd21a6f06c14762"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/telemetry.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "735910f96af6af045be0b8972301bbfb262ee8920fb5f270564197ba9494764a"
+      },
+      {
+        "path": "sdk/packages/shared/src/rpc/index.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "c9090c0658ce28a2ec1e5a39b3a6135ba8d1dde2c2737422882d2496f92a824f"
+      },
+      {
+        "path": "sdk/packages/shared/src/rpc/runtime.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "bbf91a68b412d0a2223e37223d315e602dedb04aa8891048a0451955b4f9a95e"
+      },
+      {
+        "path": "sdk/packages/shared/src/rpc/team-progress.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "430b35d1328d6e805b3720636a7497f3ac0e62077c5de92e665da7e5dea2a0fe"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/build-env.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "b36a7023f95c96fc5f24f551ffe81c92c03cfb7ce3389bd71a2f0f9b5f5dbeb4"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/bun-embedded-path.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "92af60439366d7197c842aef71a932d748db91e975ebf0099f7eb5221d294bf7"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/cline-client-identity.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "16cdb01f513eefb76b915cabac186e69a4d7de80865d9487bd6caeb21e655bb3"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/cline-environment.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "c20bc98b5e29f91f87e04365571a7a684adfa252ea849904724ecb99c6a5744b"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/compaction-shadow.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "66adc14573bb5550b91ec8b166f1d9b5c1921da9e1422ca915c1c585b2af1f41"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/compaction-token-evidence.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "5e18e53a013c17743042c67cd6e32fdef7904ef0f9fad6d72bf8428e123b25ff"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/host-helper-socket.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "3d3b1ccbf85a17d9a8bdbc8c2bbd36aab0aca4d4a18cf3db6c6cb2dc5795c919"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/hub-daemon-env.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "a1dc1dbb0ac9320544181f9893a46e5f78af4f5eeb614c39d0e4f65b506150d1"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/instruction-provenance.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "58c72561f032ed40f7201968b0b163c835234fb57d6d4c390bc8072056115b49"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/loopback-proxy-bypass.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "283e45e898786d4796522edd167b8d1ca7400e05ce81196da45836f22d73d0a5"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/model-behavior-trace.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "d04b4a5f7d6e20c141b035767db83523f3c7074c4bd771ba2e423596f20cb6d4"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/model-wire-reasoning.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "a5791a860a84b324f9fb703ec50f7d3a5778e0fc62d64652e6f1b9af7a4648d5"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/myc-recall-provenance-metadata.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "7cfb4e8875fd963d240de6f9fab8fcc3014b07f3237f25c2e26b7e638dc4d998"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/predictive-context-pressure.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "44fc07048cb59f594eaeb5a1653bea11337ef63d70082f5ee230a3621afc247c"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/prefix-forensics-analyzer.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "3303c59ea51ee333ade0ace92b48f351251481fce9b69103fbeb32e9c9248940"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/prefix-forensics.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "f274c9aec5c96a4cde88ba3577a747581eecbd6bcd873dc9ec14498f55d9c9fe"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/windows-exe-path.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "5ece0d7395d706c023d2a55d39cfe22dfc7ddf8882dbd710672282d81aa3149b"
+      },
+      {
+        "path": "sdk/packages/shared/src/services/telemetry-config.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "5d9e060e948396b3b8ae1332114d396012e85f5c066a2419cabe825aed7aa95c"
+      },
+      {
+        "path": "sdk/packages/shared/src/services/telemetry-selfcheck.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "ac9779dabbe704c9c0696276fea3932e97d6f491e221157537223491fce71bbc"
+      },
+      {
+        "path": "sdk/packages/shared/src/services/telemetry.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "715721d749975015fd3b44acd9af5612d95232507f6dd3206c06e62b47af6505"
+      },
+      {
+        "path": "sdk/packages/shared/src/session/hook-context.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "e70c80978fb25b9ce2dabb66cd1f97a5c2a5b758e5d1f852c843aa01d0e1531e"
+      },
+      {
+        "path": "sdk/packages/shared/src/session/index.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "303f2a2ddbd72bf43348aef9329e904a814798e53237d75aadde72f64ee360a0"
+      },
+      {
+        "path": "sdk/packages/shared/src/session/records.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "78a2dd12139701a7002c6a74d4837da2ac24fca20a8af158e11637f394e9bdd5"
+      },
+      {
+        "path": "sdk/packages/shared/src/session/runtime-config.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "35e1547063c8f2aa8965042208502ef07ff5d3b28ec5225d545b28763b4199c0"
+      },
+      {
+        "path": "sdk/packages/shared/src/session/workspace.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "e40179c0cd090e3b141468ced5386deea4ce59377fb8424fd00e2700102c75ab"
+      },
+      {
+        "path": "sdk/packages/shared/src/storage/chat-workspace-paths.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "03bb7bb9f5dc19ae61bc649c3b5fc194f89ee08e68dd7a7f5d8b241d247cbb1c"
+      },
+      {
+        "path": "sdk/packages/shared/src/tasks.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "ec91f536eb3394b168b10d4e75545e95be5eeb6a19f37e4b1ab619a4555bf086"
+      },
+      {
+        "path": "sdk/packages/shared/src/team/index.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "993dd8051948ba5bc3548661683e2d64a407ee5a0caee3b15a531191adc366ad"
+      },
+      {
+        "path": "sdk/packages/shared/src/team/schema.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "9b803329d5f5659f9c7ec740cd82bd47e4d1a41a3555499a9df859843ee186d7"
+      },
+      {
+        "path": "sdk/packages/shared/src/team/types.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "eab42cac795e9e5fc49af32bc7a7f9bdfe9ca0d6975916674060d3ad63882e20"
+      },
+      {
+        "path": "sdk/packages/shared/src/tools/create.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "e20e9c05ab353f84618685a953b160f40a138f3815100be2154995f9791db9aa"
+      },
+      {
+        "path": "sdk/packages/shared/src/types/auth.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "0e6bae499eced6488be56dd539f4e887ad6aa5fa56d0842d070983ff6e8187fb"
+      },
+      {
+        "path": "sdk/packages/shared/src/types/index.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "54b29e9d5b02aa80df72e759e27c9f26a8807ec6d02bc13d1e7806037d34b400"
+      },
+      {
+        "path": "sdk/packages/shared/src/types/vcr.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "9c29e9d397f0ad3331f2f8ede6af3fe6d0bbdbaa026bdde4558292e4a734fd0b"
+      },
+      {
+        "path": "sdk/packages/shared/src/ux-verifier.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "cec13361aebdf82ff44317bc8cb47aba1e7f1dc8fca4e31f5fbc34662c7fe20b"
+      },
+      {
+        "path": "sdk/packages/shared/src/vcr.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "e545088207991bc2c725ab6acff04fa59935a41aaa7442660af2d93359d42407"
+      },
+      {
+        "path": "apps/vscode/src/sdk/vscode-runtime-builder.ts",
+        "role": "production-config:runtime-builder",
+        "sha256": "7724302faee4b50c5149520e31340973ec81a98a2a1e34a5253aa7252eaf7e86"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdk-tool-policies.ts",
+        "role": "production-config:tool-policies",
+        "sha256": "98d35ebc8696529c2af817d9f7c7c856b22ed24b92b963eb74b06b7572214fae"
+      },
+      {
+        "path": "apps/vscode/vitest.config.ts",
+        "role": "test-config:vitest",
+        "sha256": "5de057989c3773324e44fd524914d4ff21f118c0735499f4cc97e194f6b69ce1"
+      },
+      {
+        "path": "apps/vscode/src/test/vitest-setup.ts",
+        "role": "test-config:vitest-setup",
+        "sha256": "41c2b7150386fd3e5caad7ca62dbe1096ddb4bd0895e51a8b943c386c98d9116"
+      },
+      {
+        "path": "apps/vscode/tsconfig.json",
+        "role": "test-config:extension-typescript",
+        "sha256": "04ed5b8b0010f271e6f5160c8e18845868e740d46f8e5f518db1da628a13f1ca"
+      },
+      {
+        "path": "apps/vscode/package.json",
+        "role": "test-config:extension-manifest",
+        "sha256": "013e24a3b0269374fbb3c2b2dba7a9a8db8510c08a058c3fb99a6025a4d52227"
+      },
+      {
+        "path": "tools/formal-verification/flake.lock",
+        "role": "toolchain-lock",
+        "sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+      },
+      {
+        "path": "tools/formal-verification/flake.nix",
+        "role": "toolchain-pin",
+        "sha256": "45dc9b93ea5c1a9abcadb8c9fe4a9ed8d1c6812c495e5329906d61955c65505b"
+      },
+      {
+        "path": "tools/formal-verification/package.json",
+        "role": "toolchain-manifest",
+        "sha256": "bc4941ed93b4556f8a255c25e9116ca00c9290b6888ce1a29fab1063c5776df6"
+      },
+      {
+        "path": "tools/formal-verification/package-lock.json",
+        "role": "toolchain-dependency-lock",
+        "sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e"
+      },
+      {
+        "path": "bun.lock",
+        "role": "workspace-dependency-lock",
+        "sha256": "15d38d088d70a349d593cdc978d4d1fb90ffa809c4bb41388a7d7f8f53c99c86"
+      },
+      {
+        "path": "package.json",
+        "role": "workspace-manifest",
+        "sha256": "aa1497e501ca351a5d82f55a1ca44daf7a05bedd727e6c617a4b63f4e669ba06"
+      },
+      {
+        "path": "apps/vscode/src/sdk/workspace-read-composition-decision.ts",
+        "role": "value-import:extension-sdk",
+        "sha256": "0b3c0862a96a96f63f4d74253e517c2370d72cc4699815cbc2858f2f44d9f3b3"
+      },
+      {
+        "path": "apps/vscode/src/sdk/workspace-read-composition.ts",
+        "role": "value-import:extension-sdk",
+        "sha256": "55c921b72b741347dec1780c24bc52c5a415308efeff1f9d819f9357c6b3a59d"
+      }
+    ],
+    "after": [
+      {
+        "path": "tools/formal-verification/verification/sdt05.exact-content-search.dfy",
+        "role": "dafny-model:parent",
+        "sha256": "5f1233e1013b7e8d293b11f1b6768ea178be21a780e67517a22655a7cc6aba3a"
+      },
+      {
+        "path": "tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy",
+        "role": "dafny-model:c1",
+        "sha256": "e9acc91562b458639659dc95ba9ce2d3c66b57809f3bd328ae4597b03df8b679"
+      },
+      {
+        "path": "tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy",
+        "role": "correspondence-harness:c1",
+        "sha256": "3d3ad91d27a69ca296d884e1043c5ce762c281cef3c10224b337108810080e77"
+      },
+      {
+        "path": "tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy",
+        "role": "dafny-model:c2",
+        "sha256": "3f8f837b634e7e15c99afe98fee00c126f1ffeadaa4f3a240095ae1bbaa2b362"
+      },
+      {
+        "path": "tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy",
+        "role": "correspondence-harness:c2",
+        "sha256": "cdea82865410035a4326485e458168c2ca7d5579ecaecb416fa87620e606408d"
+      },
+      {
+        "path": "tools/formal-verification/verification/sdt05.composed.campaign.ts",
+        "role": "campaign-runner",
+        "sha256": "558950fb8fb750d343209251d07c0c501fb258fa388ee30e9d49b1e9444bd6c3"
+      },
+      {
+        "path": "tools/formal-verification/verification/sdt05.composed.campaign.test.ts",
+        "role": "campaign-test",
+        "sha256": "0d7e6236fa8fa77d0a3565aa2cf2008aa9c917b75ae52d1c1526a942349384f8"
+      },
+      {
+        "path": "tools/formal-verification/status/sdt05.composed.receipt.ts",
+        "role": "receipt-validator",
+        "sha256": "2846db5cae9e7f94dd850946a5d7e9b9975ca81cfb485d8434c91575f09fa922"
+      },
+      {
+        "path": "tools/formal-verification/status/sdt05.composed.receipt.test.ts",
+        "role": "receipt-validator-test",
+        "sha256": "3dde2a69fd3e343a1dac4315674778adbb35b98ccb87788656dc333c386d8d89"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05.exact-content-search.correspondence.test.ts",
+        "role": "correspondence-test:parent",
+        "sha256": "8bc23737271b6a110c299d6397988df13fdb7d04f88a2531c08615ca71086d78"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05.exact-content-search.witness.test.ts",
+        "role": "witness-test:parent",
+        "sha256": "013b87a6a8d11c69aa02b5b5741b2eae368bf78b506e443df9be536bd25663d3"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c1.authority-read-budget-exact-content.correspondence.test.ts",
+        "role": "correspondence-test:c1",
+        "sha256": "4b347dfbea30e6ff43d3a4bc946f7e974e095f3c70436141cdd2faefd7981bc2"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts",
+        "role": "witness-test:c1",
+        "sha256": "705c75ae4c3c7fcbad80d32c2809668c87dc3401b1b1264783ff12f2a5966e2d"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c2.native-read-and-publication-boundary.correspondence.test.ts",
+        "role": "correspondence-test:c2",
+        "sha256": "8cacfb0b2629f5deeb63a7c79316572218cd1aa40d50a70a45b734b0aecee38e"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts",
+        "role": "witness-test:c2",
+        "sha256": "2e7ab1ac9918a32ab3cef816ed8483b93e5a89714ce1d8c3e6cda7c3677cac14"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c1.correspondence-harness.ts",
+        "role": "oracle-harness:c1",
+        "sha256": "54b6d5546de1cf1b9a1383a74f0ab7b5ee02dbc112ffc9ebcdab57bcc5e2a93a"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c2.correspondence-harness.ts",
+        "role": "oracle-harness:c2",
+        "sha256": "d892bd15b368899493d324c40fdcb978991cc9572ffc0261278f80915e388f0e"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05.nc1.exhausted-fabrication.mutation.ts",
+        "role": "adverse-runner:parent",
+        "sha256": "3684ecd198d6c10470409c3d911f5050866f2a59d36e1e651386ab0f13e7f771"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05.nc2.authority-loss.mutation.ts",
+        "role": "adverse-runner:parent",
+        "sha256": "45ed5408b0e67a02362af93936a9c3e0458bc999ad507de1d72428ca3dbb0dde"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05.nc3.utf8-bytes-finalizer.mutation.ts",
+        "role": "adverse-runner:parent",
+        "sha256": "f8c9b86f8427bb4b4a02bdf4d40f85411911df120f23462dda0ff987a119fa93"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05.nc4.literal-vs-regex.mutation.ts",
+        "role": "adverse-runner:parent",
+        "sha256": "8c320f2cd0371f46f9945a4a750ce5fb022dae63722780e1cd008f5958c5d9a6"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c1.nc1.publication-authority.mutation.ts",
+        "role": "adverse-runner:c1",
+        "sha256": "6923abeb5bd0ddcd2773df56de7fad525fc39e72634b496998e37fc2f84ba025"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c1.nc2.read-budget-admission.mutation.ts",
+        "role": "adverse-runner:c1",
+        "sha256": "0546d65f162fae5732d1e0b95fda89b0de925c4cf7d4b2f9701577bebf975570"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c1.nc3.single-bom.mutation.ts",
+        "role": "adverse-runner:c1",
+        "sha256": "e2d31803cafca621ec569de65a65d8ce0e2516507edba0b9a2e910724f2ab37f"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c2.ncA.read-admission.mutation.ts",
+        "role": "adverse-runner:c2",
+        "sha256": "9088092d6c2bf147e6ba357784ee47f759d77e5a84785ece80584ba252eaa73e"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdt05c2.ncB.publication-gate.mutation.ts",
+        "role": "adverse-runner:c2",
+        "sha256": "f57758007120d54f7bc612796ee8e7606bb3700451d090871d063215fbf21843"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/fixtures/sdt05.oracle-rows.txt",
+        "role": "oracle-fixture:parent",
+        "sha256": "2f89b94cd0c47cae9b14d297ba8bf97a3fa13f507b546034d43ef983d268e17c"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/fixtures/sdt05c1.oracle-rows.txt",
+        "role": "oracle-fixture:c1",
+        "sha256": "31f5d567587c10ca8a22306d8474b75b1b5a8778de2ebe311b581637ddeff393"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/fixtures/sdt05c2.oracle-rows.txt",
+        "role": "oracle-fixture:c2",
+        "sha256": "b61770fc563282c8182a5c2b1687dffffc33bda1f8cc8a4aa87676ec4d147f6e"
+      },
+      {
+        "path": "apps/vscode/src/sdk/exact-content-search.ts",
+        "role": "production-seam:exact-content-search",
+        "sha256": "b10fce396a370fcb4c29b003ab2f4e1dfcb2f05c316db11489c3f5ff0312d62d"
+      },
+      {
+        "path": "apps/vscode/src/sdk/exact-content-search-decision.ts",
+        "role": "production-seam:exact-content-search-decision",
+        "sha256": "e86286596e450f6f0301c3f0f07bf5f4d2d2c5b977476e892ff294cb67745332"
+      },
+      {
+        "path": "apps/vscode/src/sdk/glob-discovery-decision.ts",
+        "role": "production-seam:glob-discovery-decision",
+        "sha256": "76be25a30e1a17d23fb5388ccc42f595a8061c8a146c4c39523abab4e0ec4554"
+      },
+      {
+        "path": "apps/vscode/src/sdk/repository-inspection.ts",
+        "role": "production-seam:repository-inspection",
+        "sha256": "1f24ce8d0c12e824e8166f27e004bffee299075d24c7368a6f700e2787c9b59d"
+      },
+      {
+        "path": "apps/vscode/src/sdk/repository-inspection-tool.ts",
+        "role": "production-seam:repository-inspection-tool",
+        "sha256": "1df6baa44912d0c2d46decef44f411db108f297958373f71a0abdc27b1142254"
+      },
+      {
+        "path": "apps/vscode/src/sdk/git-history-inspection-decision.ts",
+        "role": "production-seam:git-history-inspection-decision",
+        "sha256": "0e4ddd508e1e9f7e3ebe6e3b8d3c186eb791402bcf2cc67be26f408de6e8e4a4"
+      },
+      {
+        "path": "apps/vscode/src/sdk/git-history-inspection.ts",
+        "role": "production-seam:git-history-inspection",
+        "sha256": "eb4acbb765469a284f7da98cf51d6081b7a0bc33cbaee652111ecf88470e5d3e"
+      },
+      {
+        "path": "sdk/packages/shared/src/agent.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "9cfef0da274f2adfcbf1d78964b7f5deef9f003304dcc61390441867cd09a55b"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/bounded-objective.fixture.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "911eeec4336326477e5bbd5837ebf48c00659b6dec9b6e395a16e320c8ea29ae"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/bounded-objective.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "b02adcefb1b385182b252849abf9eda24393fa5dd3481defece28b8341aeb55a"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/completion-reminder.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "0cefd4f9de37567a54f19ef7372a3bde504262b55abf950e99969b0149de1c8d"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation-decision-history.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "fd6f7e4b21750478fed0c0f8fe5a71244303022236659a1a96895778c96c03d2"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation-decision-snapshot.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "162b2b38b0c6f973c05549e0629a8b391fe13bd01573363f5bdbeb739ee9d705"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation.fixture.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "b292db8dc947ed9d2f91f552fea8ccb9e670d0af701db89c222a9b3c121f7549"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "b5e8914fb9a742ccc2695f2b9f700249edf867c4e486668dfd801b350022572b"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/index.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "afa73ae9181aa50d903ec5cd03c9d9c4ed937e8696f28506465d6a6046204466"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/recovery/types.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "7fe7191c869a978b94480d84af75d3407b4ad806a7c30637446640e47968b57a"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/types.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "938759080b05a26a2c3ac859bfd3f9f5eeb6badf1a59592b53495116af06b3d7"
+      },
+      {
+        "path": "sdk/packages/shared/src/connectors/events.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "33c6c341cd28e42fd9a885b226143ca6383027d9c55780a48f837d2c5f551e90"
+      },
+      {
+        "path": "sdk/packages/shared/src/connectors/platforms.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "5043c7ce75b022be27a5ca523fcea73818192fe3ad972128454dea39e611d485"
+      },
+      {
+        "path": "sdk/packages/shared/src/dispose.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "4b30980ed0d85fcf6543721c5800516c1c0b434ec54a8ecef694413ca7338c76"
+      },
+      {
+        "path": "sdk/packages/shared/src/extensions/contribution-registry.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "df1f2ab6fb9fe4edbf10fe0721fad4fccd77c72c8dc35e8eb22375a13ec8d35a"
+      },
+      {
+        "path": "sdk/packages/shared/src/extensions/extension-hook-admission.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "b6ddd0b34a57f57c3e5c2a49e74fafb1122a60478fe8875f6ac450fbe34a6dab"
+      },
+      {
+        "path": "sdk/packages/shared/src/extensions/plugin.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "c286862905ed8320154e316679a3d52913e8fcfd1a1ea2efc9544584a9a37b56"
+      },
+      {
+        "path": "sdk/packages/shared/src/feature-flags.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "d4cafdfdf3967dcbf461cb6d44a6777d36ce47665a618d0123dc08d9703730a1"
+      },
+      {
+        "path": "sdk/packages/shared/src/hooks/events.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "06c1704cf06a82b009999e09bd459ecc2539fb3ecba33045937bcf6854010fad"
+      },
+      {
+        "path": "sdk/packages/shared/src/hub.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "eaf8517a013a50e85981cd34ea9ec49d1cbff74870ffffe5b86401cf0478a596"
+      },
+      {
+        "path": "sdk/packages/shared/src/index.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "431e7e5711a64a4ed8d8e19bed16a3e8f0d6298edefd84d563de9914c42dacf4"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/ai-sdk-format.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "709fd812c48809886380c0c8f276f6c1f086fb5464f72f0595782ba15f2c3cb0"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/cache-economics-accounting.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "815934685376b71aaf5d9d8169b90ed6adbc10b71e1ba33cb6df78bf3e3d4bb8"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/gateway.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "7fac11c41a07b0d12838ab421ee1b32904ea6650cb1c66c8c19ce84c171f1b7b"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/media.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "9e8fa46e0114bc58168f00030058cdde60660647e9f6ae33a32f08d0c8d3ba50"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/model-info.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "9f8e6dcde82c4a5eba1f54c013b7c165b88fa4a288648f093db239ad7088992a"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/model-options.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "dd5c5f9b5bbc3dd944589762220ebe4ca05eca6a9cf9773fca92446e79ec8c81"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/model-tools.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "8d28bd51082303d4e09fea063e739372f1bb16523035b4704fc1d7e3bd547078"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/reasoning-effort.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "416bab44422a6b3b6f6e9a644964577cc9d47f614e7eac7bd1015bedabd77e97"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/reasoning-options.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "9f17376a0228407a3b1088c64cffc71bbc61dbe1d221b871bf89117df4c8edde"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/reasoning-replay-eligibility.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "9ad6827b05cf76c82ac43e5fdd70dcce3e587079758ccc637dbfc6d209289101"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/request-budget.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "ed9e87ab82760bd2ed6f5cf355ec865856db425266abb81e17b16cfe7ac8b603"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/requests.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "ad2419e298a99d365551c1e9577011eff8cafbbc9e34d600912e6907954c1314"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/tokens.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "68f416d46cb4718709459b3812cf178e7ddea026fe46e34ae369354c6ca086e3"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/tools.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "8976a8c727e7610eeafcb09ecd351c97248a74c1fc095474a5f3b858c8b16f0c"
+      },
+      {
+        "path": "sdk/packages/shared/src/logging/logger.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "2d906ff041bb77233b2d2d9e0adcba8efc1cbd8cd58a89fc6363892594250587"
+      },
+      {
+        "path": "sdk/packages/shared/src/mcp.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "4c6daa2cdce41950d2ca212bd186fee7cb828fbf71d3dae5648a224e99f880f5"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/error.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "5e5b9c32c1fb288fea7f0c68684fbfd06484d2c5d116ba54d86791986e1f884d"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/headers/utils.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "1a1831af4cf8ea59bf207d5674a4c9777091e0ec0cc97610de324d56b4add97d"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/json.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "b90f47b6a09f75b9dc89db0f71c365b5a41b35b9add33d2daa0373e579964bc6"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/jwt.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "d3e4e6d21504b6a43b78bd8d2f37d7a35659cfd58e42f636c67e9d888dc6d7ee"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/object.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "446412a0892ab0d99a205b57f9a02dd448048411d3d54118831079f3c584a854"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/path.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "f4e6daa404b4e68fa7c29b85f0e47f89f91ed9a894373403361a7641324c36db"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/shell.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "103b47b7d536d38c1c36bf0a903b78ddb6f90e78a367a305b4104e34eabbc31f"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/string.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "249589d1c8e8372b5885ac14ae685a1c918aa5959c8853cd66fe58908c1a5eb6"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/time.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "e67e16abff4b1219b12078ee4cb58b3428246679bdbcd167fcaa7fb445ede814"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/zod.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "081a41a463ae8e9c3bd2e525c5ab638428ba8c39375aba0a3264ff148ad6b800"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/cline.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "97286fcbbd9dfcb0dca21f1b651a5dbf3018a8d88c8f9db63aa4075ceaa1ec42"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/experimental/scaffold-ablation.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "d3eb0346f10d38a9675145b80954cd9eec04645cf120db6544eaa71162f38e36"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/format.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "b3c42f8ce922be1a504bf52a6620488fbb735af311a49cc2874e6fc6fa601955"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/system/act.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "7c8ae889004d7fbb410f9e7bb1069f9bb762b0c753511147ed95e67216ec0b0a"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/system/index.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "a70aa4f1674c3347b8bee7832712c62dc6d76c9242ebee2fda6353db0f51f412"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/system/plan.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "71402f2bc121f979b7cfcc5b917843c1587f56d4d347392bb77b54718c0cb16a"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/system/yolo.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "56dd07bb412d5ad78303d1521e4d60861f7876d309039953c2e2c9d36d390d0c"
+      },
+      {
+        "path": "sdk/packages/shared/src/provider-auth.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "f8b3a53cf9e35d8a5d42781188b5413720b7fc4434619d5f8d4083faa9784d95"
+      },
+      {
+        "path": "sdk/packages/shared/src/providers/defaults.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "2047ed531a79e86d6c4c2f68657146e7c458624236d3f105930fd22f02381759"
+      },
+      {
+        "path": "sdk/packages/shared/src/providers/utils.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "c3b5947f0acfd709fba86a8c8d5d08bfe49e015c1c60dd13f04e44195e142518"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/artifact-store.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "5cdd1d73b793a1c5bf485de35e7ec9660ebe857fccc689171e97d61a836b8de0"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/blob-storage.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "fb9dcaf680019a68525646dc3c51d2d49dd68e4db3e3e367f524e8e780b841cc"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/bundle.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "5a43b376e04578290b3415cf2bc0f35fc863fdf498aaaeec398553e7473191cb"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/constants.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "87c8b620ebed57aa7ca4495b9328b528541c156b13c893967d1fc6138c871ff0"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/index.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "d9c2cab2f709f3ab4be35af538384bf389c5bbfdccee2703514d7d866daa3335"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/materializer.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "15d658b693ca01d14c1b84fede6e8d85cdaa3fdff4dd9c10590b96c0680db9b8"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/paths.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "d3c72edfe636f36d0f24552769691f1d0b851c4921994ba326e0f3bfda901f6e"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/runtime.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "093840c32af4123f2fdf4875b19d4c22cefbe995df22dbdf85059bafdad15442"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/schema.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "368107dfb14446e645318ce458254ea17516b95d04d3b29fddd21a6f06c14762"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/telemetry.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "735910f96af6af045be0b8972301bbfb262ee8920fb5f270564197ba9494764a"
+      },
+      {
+        "path": "sdk/packages/shared/src/rpc/index.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "c9090c0658ce28a2ec1e5a39b3a6135ba8d1dde2c2737422882d2496f92a824f"
+      },
+      {
+        "path": "sdk/packages/shared/src/rpc/runtime.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "bbf91a68b412d0a2223e37223d315e602dedb04aa8891048a0451955b4f9a95e"
+      },
+      {
+        "path": "sdk/packages/shared/src/rpc/team-progress.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "430b35d1328d6e805b3720636a7497f3ac0e62077c5de92e665da7e5dea2a0fe"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/build-env.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "b36a7023f95c96fc5f24f551ffe81c92c03cfb7ce3389bd71a2f0f9b5f5dbeb4"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/bun-embedded-path.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "92af60439366d7197c842aef71a932d748db91e975ebf0099f7eb5221d294bf7"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/cline-client-identity.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "16cdb01f513eefb76b915cabac186e69a4d7de80865d9487bd6caeb21e655bb3"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/cline-environment.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "c20bc98b5e29f91f87e04365571a7a684adfa252ea849904724ecb99c6a5744b"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/compaction-shadow.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "66adc14573bb5550b91ec8b166f1d9b5c1921da9e1422ca915c1c585b2af1f41"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/compaction-token-evidence.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "5e18e53a013c17743042c67cd6e32fdef7904ef0f9fad6d72bf8428e123b25ff"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/host-helper-socket.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "3d3b1ccbf85a17d9a8bdbc8c2bbd36aab0aca4d4a18cf3db6c6cb2dc5795c919"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/hub-daemon-env.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "a1dc1dbb0ac9320544181f9893a46e5f78af4f5eeb614c39d0e4f65b506150d1"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/instruction-provenance.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "58c72561f032ed40f7201968b0b163c835234fb57d6d4c390bc8072056115b49"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/loopback-proxy-bypass.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "283e45e898786d4796522edd167b8d1ca7400e05ce81196da45836f22d73d0a5"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/model-behavior-trace.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "d04b4a5f7d6e20c141b035767db83523f3c7074c4bd771ba2e423596f20cb6d4"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/model-wire-reasoning.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "a5791a860a84b324f9fb703ec50f7d3a5778e0fc62d64652e6f1b9af7a4648d5"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/myc-recall-provenance-metadata.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "7cfb4e8875fd963d240de6f9fab8fcc3014b07f3237f25c2e26b7e638dc4d998"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/predictive-context-pressure.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "44fc07048cb59f594eaeb5a1653bea11337ef63d70082f5ee230a3621afc247c"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/prefix-forensics-analyzer.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "3303c59ea51ee333ade0ace92b48f351251481fce9b69103fbeb32e9c9248940"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/prefix-forensics.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "f274c9aec5c96a4cde88ba3577a747581eecbd6bcd873dc9ec14498f55d9c9fe"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/windows-exe-path.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "5ece0d7395d706c023d2a55d39cfe22dfc7ddf8882dbd710672282d81aa3149b"
+      },
+      {
+        "path": "sdk/packages/shared/src/services/telemetry-config.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "5d9e060e948396b3b8ae1332114d396012e85f5c066a2419cabe825aed7aa95c"
+      },
+      {
+        "path": "sdk/packages/shared/src/services/telemetry-selfcheck.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "ac9779dabbe704c9c0696276fea3932e97d6f491e221157537223491fce71bbc"
+      },
+      {
+        "path": "sdk/packages/shared/src/services/telemetry.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "715721d749975015fd3b44acd9af5612d95232507f6dd3206c06e62b47af6505"
+      },
+      {
+        "path": "sdk/packages/shared/src/session/hook-context.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "e70c80978fb25b9ce2dabb66cd1f97a5c2a5b758e5d1f852c843aa01d0e1531e"
+      },
+      {
+        "path": "sdk/packages/shared/src/session/index.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "303f2a2ddbd72bf43348aef9329e904a814798e53237d75aadde72f64ee360a0"
+      },
+      {
+        "path": "sdk/packages/shared/src/session/records.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "78a2dd12139701a7002c6a74d4837da2ac24fca20a8af158e11637f394e9bdd5"
+      },
+      {
+        "path": "sdk/packages/shared/src/session/runtime-config.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "35e1547063c8f2aa8965042208502ef07ff5d3b28ec5225d545b28763b4199c0"
+      },
+      {
+        "path": "sdk/packages/shared/src/session/workspace.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "e40179c0cd090e3b141468ced5386deea4ce59377fb8424fd00e2700102c75ab"
+      },
+      {
+        "path": "sdk/packages/shared/src/storage/chat-workspace-paths.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "03bb7bb9f5dc19ae61bc649c3b5fc194f89ee08e68dd7a7f5d8b241d247cbb1c"
+      },
+      {
+        "path": "sdk/packages/shared/src/tasks.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "ec91f536eb3394b168b10d4e75545e95be5eeb6a19f37e4b1ab619a4555bf086"
+      },
+      {
+        "path": "sdk/packages/shared/src/team/index.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "993dd8051948ba5bc3548661683e2d64a407ee5a0caee3b15a531191adc366ad"
+      },
+      {
+        "path": "sdk/packages/shared/src/team/schema.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "9b803329d5f5659f9c7ec740cd82bd47e4d1a41a3555499a9df859843ee186d7"
+      },
+      {
+        "path": "sdk/packages/shared/src/team/types.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "eab42cac795e9e5fc49af32bc7a7f9bdfe9ca0d6975916674060d3ad63882e20"
+      },
+      {
+        "path": "sdk/packages/shared/src/tools/create.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "e20e9c05ab353f84618685a953b160f40a138f3815100be2154995f9791db9aa"
+      },
+      {
+        "path": "sdk/packages/shared/src/types/auth.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "0e6bae499eced6488be56dd539f4e887ad6aa5fa56d0842d070983ff6e8187fb"
+      },
+      {
+        "path": "sdk/packages/shared/src/types/index.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "54b29e9d5b02aa80df72e759e27c9f26a8807ec6d02bc13d1e7806037d34b400"
+      },
+      {
+        "path": "sdk/packages/shared/src/types/vcr.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "9c29e9d397f0ad3331f2f8ede6af3fe6d0bbdbaa026bdde4558292e4a734fd0b"
+      },
+      {
+        "path": "sdk/packages/shared/src/ux-verifier.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "cec13361aebdf82ff44317bc8cb47aba1e7f1dc8fca4e31f5fbc34662c7fe20b"
+      },
+      {
+        "path": "sdk/packages/shared/src/vcr.ts",
+        "role": "value-import:shared-sdk",
+        "sha256": "e545088207991bc2c725ab6acff04fa59935a41aaa7442660af2d93359d42407"
+      },
+      {
+        "path": "apps/vscode/src/sdk/vscode-runtime-builder.ts",
+        "role": "production-config:runtime-builder",
+        "sha256": "7724302faee4b50c5149520e31340973ec81a98a2a1e34a5253aa7252eaf7e86"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdk-tool-policies.ts",
+        "role": "production-config:tool-policies",
+        "sha256": "98d35ebc8696529c2af817d9f7c7c856b22ed24b92b963eb74b06b7572214fae"
+      },
+      {
+        "path": "apps/vscode/vitest.config.ts",
+        "role": "test-config:vitest",
+        "sha256": "5de057989c3773324e44fd524914d4ff21f118c0735499f4cc97e194f6b69ce1"
+      },
+      {
+        "path": "apps/vscode/src/test/vitest-setup.ts",
+        "role": "test-config:vitest-setup",
+        "sha256": "41c2b7150386fd3e5caad7ca62dbe1096ddb4bd0895e51a8b943c386c98d9116"
+      },
+      {
+        "path": "apps/vscode/tsconfig.json",
+        "role": "test-config:extension-typescript",
+        "sha256": "04ed5b8b0010f271e6f5160c8e18845868e740d46f8e5f518db1da628a13f1ca"
+      },
+      {
+        "path": "apps/vscode/package.json",
+        "role": "test-config:extension-manifest",
+        "sha256": "013e24a3b0269374fbb3c2b2dba7a9a8db8510c08a058c3fb99a6025a4d52227"
+      },
+      {
+        "path": "tools/formal-verification/flake.lock",
+        "role": "toolchain-lock",
+        "sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+      },
+      {
+        "path": "tools/formal-verification/flake.nix",
+        "role": "toolchain-pin",
+        "sha256": "45dc9b93ea5c1a9abcadb8c9fe4a9ed8d1c6812c495e5329906d61955c65505b"
+      },
+      {
+        "path": "tools/formal-verification/package.json",
+        "role": "toolchain-manifest",
+        "sha256": "bc4941ed93b4556f8a255c25e9116ca00c9290b6888ce1a29fab1063c5776df6"
+      },
+      {
+        "path": "tools/formal-verification/package-lock.json",
+        "role": "toolchain-dependency-lock",
+        "sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e"
+      },
+      {
+        "path": "bun.lock",
+        "role": "workspace-dependency-lock",
+        "sha256": "15d38d088d70a349d593cdc978d4d1fb90ffa809c4bb41388a7d7f8f53c99c86"
+      },
+      {
+        "path": "package.json",
+        "role": "workspace-manifest",
+        "sha256": "aa1497e501ca351a5d82f55a1ca44daf7a05bedd727e6c617a4b63f4e669ba06"
+      },
+      {
+        "path": "apps/vscode/src/sdk/workspace-read-composition-decision.ts",
+        "role": "value-import:extension-sdk",
+        "sha256": "0b3c0862a96a96f63f4d74253e517c2370d72cc4699815cbc2858f2f44d9f3b3"
+      },
+      {
+        "path": "apps/vscode/src/sdk/workspace-read-composition.ts",
+        "role": "value-import:extension-sdk",
+        "sha256": "55c921b72b741347dec1780c24bc52c5a415308efeff1f9d819f9357c6b3a59d"
+      }
+    ],
+    "drift": [],
+    "failures": [],
+    "closureFingerprintBefore": "f7654894989f5b596c4917bc1f7f684ed058a7b7aba66da3bbd9aea2b6fe312b",
+    "closureFingerprintAfter": "f7654894989f5b596c4917bc1f7f684ed058a7b7aba66da3bbd9aea2b6fe312b",
+    "closureRoster": [
+      "tools/formal-verification/verification/sdt05.exact-content-search.dfy",
+      "tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy",
+      "tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy",
+      "tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy",
+      "tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy",
+      "tools/formal-verification/verification/sdt05.composed.campaign.ts",
+      "tools/formal-verification/verification/sdt05.composed.campaign.test.ts",
+      "tools/formal-verification/status/sdt05.composed.receipt.ts",
+      "tools/formal-verification/status/sdt05.composed.receipt.test.ts",
+      "apps/vscode/src/sdk/sdt05.exact-content-search.correspondence.test.ts",
+      "apps/vscode/src/sdk/sdt05.exact-content-search.witness.test.ts",
+      "apps/vscode/src/sdk/sdt05c1.authority-read-budget-exact-content.correspondence.test.ts",
+      "apps/vscode/src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts",
+      "apps/vscode/src/sdk/sdt05c2.native-read-and-publication-boundary.correspondence.test.ts",
+      "apps/vscode/src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts",
+      "apps/vscode/src/sdk/sdt05c1.correspondence-harness.ts",
+      "apps/vscode/src/sdk/sdt05c2.correspondence-harness.ts",
+      "apps/vscode/src/sdk/sdt05.nc1.exhausted-fabrication.mutation.ts",
+      "apps/vscode/src/sdk/sdt05.nc2.authority-loss.mutation.ts",
+      "apps/vscode/src/sdk/sdt05.nc3.utf8-bytes-finalizer.mutation.ts",
+      "apps/vscode/src/sdk/sdt05.nc4.literal-vs-regex.mutation.ts",
+      "apps/vscode/src/sdk/sdt05c1.nc1.publication-authority.mutation.ts",
+      "apps/vscode/src/sdk/sdt05c1.nc2.read-budget-admission.mutation.ts",
+      "apps/vscode/src/sdk/sdt05c1.nc3.single-bom.mutation.ts",
+      "apps/vscode/src/sdk/sdt05c2.ncA.read-admission.mutation.ts",
+      "apps/vscode/src/sdk/sdt05c2.ncB.publication-gate.mutation.ts",
+      "apps/vscode/src/sdk/__tests__/fixtures/sdt05.oracle-rows.txt",
+      "apps/vscode/src/sdk/__tests__/fixtures/sdt05c1.oracle-rows.txt",
+      "apps/vscode/src/sdk/__tests__/fixtures/sdt05c2.oracle-rows.txt",
+      "apps/vscode/src/sdk/exact-content-search.ts",
+      "apps/vscode/src/sdk/exact-content-search-decision.ts",
+      "apps/vscode/src/sdk/glob-discovery-decision.ts",
+      "apps/vscode/src/sdk/repository-inspection.ts",
+      "apps/vscode/src/sdk/repository-inspection-tool.ts",
+      "apps/vscode/src/sdk/git-history-inspection-decision.ts",
+      "apps/vscode/src/sdk/git-history-inspection.ts",
+      "sdk/packages/shared/src/agent.ts",
+      "sdk/packages/shared/src/agents/bounded-objective.fixture.ts",
+      "sdk/packages/shared/src/agents/bounded-objective.ts",
+      "sdk/packages/shared/src/agents/completion-reminder.ts",
+      "sdk/packages/shared/src/agents/execution-stagnation-decision-history.ts",
+      "sdk/packages/shared/src/agents/execution-stagnation-decision-snapshot.ts",
+      "sdk/packages/shared/src/agents/execution-stagnation.fixture.ts",
+      "sdk/packages/shared/src/agents/execution-stagnation.ts",
+      "sdk/packages/shared/src/agents/index.ts",
+      "sdk/packages/shared/src/agents/recovery/types.ts",
+      "sdk/packages/shared/src/agents/types.ts",
+      "sdk/packages/shared/src/connectors/events.ts",
+      "sdk/packages/shared/src/connectors/platforms.ts",
+      "sdk/packages/shared/src/dispose.ts",
+      "sdk/packages/shared/src/extensions/contribution-registry.ts",
+      "sdk/packages/shared/src/extensions/extension-hook-admission.ts",
+      "sdk/packages/shared/src/extensions/plugin.ts",
+      "sdk/packages/shared/src/feature-flags.ts",
+      "sdk/packages/shared/src/hooks/events.ts",
+      "sdk/packages/shared/src/hub.ts",
+      "sdk/packages/shared/src/index.ts",
+      "sdk/packages/shared/src/llms/ai-sdk-format.ts",
+      "sdk/packages/shared/src/llms/cache-economics-accounting.ts",
+      "sdk/packages/shared/src/llms/gateway.ts",
+      "sdk/packages/shared/src/llms/media.ts",
+      "sdk/packages/shared/src/llms/model-info.ts",
+      "sdk/packages/shared/src/llms/model-options.ts",
+      "sdk/packages/shared/src/llms/model-tools.ts",
+      "sdk/packages/shared/src/llms/reasoning-effort.ts",
+      "sdk/packages/shared/src/llms/reasoning-options.ts",
+      "sdk/packages/shared/src/llms/reasoning-replay-eligibility.ts",
+      "sdk/packages/shared/src/llms/request-budget.ts",
+      "sdk/packages/shared/src/llms/requests.ts",
+      "sdk/packages/shared/src/llms/tokens.ts",
+      "sdk/packages/shared/src/llms/tools.ts",
+      "sdk/packages/shared/src/logging/logger.ts",
+      "sdk/packages/shared/src/mcp.ts",
+      "sdk/packages/shared/src/parse/error.ts",
+      "sdk/packages/shared/src/parse/headers/utils.ts",
+      "sdk/packages/shared/src/parse/json.ts",
+      "sdk/packages/shared/src/parse/jwt.ts",
+      "sdk/packages/shared/src/parse/object.ts",
+      "sdk/packages/shared/src/parse/path.ts",
+      "sdk/packages/shared/src/parse/shell.ts",
+      "sdk/packages/shared/src/parse/string.ts",
+      "sdk/packages/shared/src/parse/time.ts",
+      "sdk/packages/shared/src/parse/zod.ts",
+      "sdk/packages/shared/src/prompt/cline.ts",
+      "sdk/packages/shared/src/prompt/experimental/scaffold-ablation.ts",
+      "sdk/packages/shared/src/prompt/format.ts",
+      "sdk/packages/shared/src/prompt/system/act.ts",
+      "sdk/packages/shared/src/prompt/system/index.ts",
+      "sdk/packages/shared/src/prompt/system/plan.ts",
+      "sdk/packages/shared/src/prompt/system/yolo.ts",
+      "sdk/packages/shared/src/provider-auth.ts",
+      "sdk/packages/shared/src/providers/defaults.ts",
+      "sdk/packages/shared/src/providers/utils.ts",
+      "sdk/packages/shared/src/remote-config/artifact-store.ts",
+      "sdk/packages/shared/src/remote-config/blob-storage.ts",
+      "sdk/packages/shared/src/remote-config/bundle.ts",
+      "sdk/packages/shared/src/remote-config/constants.ts",
+      "sdk/packages/shared/src/remote-config/index.ts",
+      "sdk/packages/shared/src/remote-config/materializer.ts",
+      "sdk/packages/shared/src/remote-config/paths.ts",
+      "sdk/packages/shared/src/remote-config/runtime.ts",
+      "sdk/packages/shared/src/remote-config/schema.ts",
+      "sdk/packages/shared/src/remote-config/telemetry.ts",
+      "sdk/packages/shared/src/rpc/index.ts",
+      "sdk/packages/shared/src/rpc/runtime.ts",
+      "sdk/packages/shared/src/rpc/team-progress.ts",
+      "sdk/packages/shared/src/runtime/build-env.ts",
+      "sdk/packages/shared/src/runtime/bun-embedded-path.ts",
+      "sdk/packages/shared/src/runtime/cline-client-identity.ts",
+      "sdk/packages/shared/src/runtime/cline-environment.ts",
+      "sdk/packages/shared/src/runtime/compaction-shadow.ts",
+      "sdk/packages/shared/src/runtime/compaction-token-evidence.ts",
+      "sdk/packages/shared/src/runtime/host-helper-socket.ts",
+      "sdk/packages/shared/src/runtime/hub-daemon-env.ts",
+      "sdk/packages/shared/src/runtime/instruction-provenance.ts",
+      "sdk/packages/shared/src/runtime/loopback-proxy-bypass.ts",
+      "sdk/packages/shared/src/runtime/model-behavior-trace.ts",
+      "sdk/packages/shared/src/runtime/model-wire-reasoning.ts",
+      "sdk/packages/shared/src/runtime/myc-recall-provenance-metadata.ts",
+      "sdk/packages/shared/src/runtime/predictive-context-pressure.ts",
+      "sdk/packages/shared/src/runtime/prefix-forensics-analyzer.ts",
+      "sdk/packages/shared/src/runtime/prefix-forensics.ts",
+      "sdk/packages/shared/src/runtime/windows-exe-path.ts",
+      "sdk/packages/shared/src/services/telemetry-config.ts",
+      "sdk/packages/shared/src/services/telemetry-selfcheck.ts",
+      "sdk/packages/shared/src/services/telemetry.ts",
+      "sdk/packages/shared/src/session/hook-context.ts",
+      "sdk/packages/shared/src/session/index.ts",
+      "sdk/packages/shared/src/session/records.ts",
+      "sdk/packages/shared/src/session/runtime-config.ts",
+      "sdk/packages/shared/src/session/workspace.ts",
+      "sdk/packages/shared/src/storage/chat-workspace-paths.ts",
+      "sdk/packages/shared/src/tasks.ts",
+      "sdk/packages/shared/src/team/index.ts",
+      "sdk/packages/shared/src/team/schema.ts",
+      "sdk/packages/shared/src/team/types.ts",
+      "sdk/packages/shared/src/tools/create.ts",
+      "sdk/packages/shared/src/types/auth.ts",
+      "sdk/packages/shared/src/types/index.ts",
+      "sdk/packages/shared/src/types/vcr.ts",
+      "sdk/packages/shared/src/ux-verifier.ts",
+      "sdk/packages/shared/src/vcr.ts",
+      "apps/vscode/src/sdk/vscode-runtime-builder.ts",
+      "apps/vscode/src/sdk/sdk-tool-policies.ts",
+      "apps/vscode/vitest.config.ts",
+      "apps/vscode/src/test/vitest-setup.ts",
+      "apps/vscode/tsconfig.json",
+      "apps/vscode/package.json",
+      "tools/formal-verification/flake.lock",
+      "tools/formal-verification/flake.nix",
+      "tools/formal-verification/package.json",
+      "tools/formal-verification/package-lock.json",
+      "bun.lock",
+      "package.json",
+      "apps/vscode/src/sdk/workspace-read-composition-decision.ts",
+      "apps/vscode/src/sdk/workspace-read-composition.ts"
+    ]
+  },
+  "phases": [
+    {
+      "phaseId": "MODEL_VERIFY_AUDIT",
+      "required": true,
+      "status": "PASS",
+      "commands": [
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "verify",
+            "tools/formal-verification/verification/sdt05.exact-content-search.dfy"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:05:37.570Z",
+          "finishedAt": "2026-12-25T15:05:40.626Z",
+          "durationMs": 3056,
+          "stdoutSha256": "31a82095a39a2029fd55cb3f0acb44d6e7728e77e61a9b8f517996f21523508d",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "audit",
+            "tools/formal-verification/verification/sdt05.exact-content-search.dfy"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:05:40.626Z",
+          "finishedAt": "2026-12-25T15:05:41.692Z",
+          "durationMs": 1066,
+          "stdoutSha256": "c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "verify",
+            "tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:05:41.693Z",
+          "finishedAt": "2026-12-25T15:05:43.348Z",
+          "durationMs": 1655,
+          "stdoutSha256": "2c0b740bc99c935088dc9739afff3fbf28aeadc68bff0f152e1a736fba38c7e2",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "audit",
+            "tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:05:43.348Z",
+          "finishedAt": "2026-12-25T15:05:44.234Z",
+          "durationMs": 886,
+          "stdoutSha256": "c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "verify",
+            "tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:05:44.235Z",
+          "finishedAt": "2026-12-25T15:05:45.283Z",
+          "durationMs": 1048,
+          "stdoutSha256": "8b086c8efecfd215c39cce83107b6532fd7d96e000ac491f0efadea0d3203d9c",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "audit",
+            "tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:05:45.283Z",
+          "finishedAt": "2026-12-25T15:05:46.216Z",
+          "durationMs": 933,
+          "stdoutSha256": "c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "verify",
+            "tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:05:46.216Z",
+          "finishedAt": "2026-12-25T15:05:47.464Z",
+          "durationMs": 1248,
+          "stdoutSha256": "940ca0be263317b71ca3937a6a8eab7dfe10883133e4b9aaa74c821d96abd0cd",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "audit",
+            "tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:05:47.464Z",
+          "finishedAt": "2026-12-25T15:05:48.266Z",
+          "durationMs": 802,
+          "stdoutSha256": "c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "verify",
+            "tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:05:48.266Z",
+          "finishedAt": "2026-12-25T15:05:49.334Z",
+          "durationMs": 1068,
+          "stdoutSha256": "6870efe142567699d97323d3a4f70bc9854da2530f4cc8774a455002f592b712",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "audit",
+            "tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:05:49.334Z",
+          "finishedAt": "2026-12-25T15:05:50.108Z",
+          "durationMs": 774,
+          "stdoutSha256": "c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "executionCount": 10,
+      "expected": {
+        "models": {
+          "parent": {
+            "model": "tools/formal-verification/verification/sdt05.exact-content-search.dfy",
+            "sha256": "5f1233e1013b7e8d293b11f1b6768ea178be21a780e67517a22655a7cc6aba3a",
+            "verified": 41,
+            "errors": 0
+          },
+          "c1": {
+            "model": "tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy",
+            "sha256": "e9acc91562b458639659dc95ba9ce2d3c66b57809f3bd328ae4597b03df8b679",
+            "verified": 51,
+            "errors": 0
+          },
+          "c1-harness": {
+            "model": "tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy",
+            "sha256": "3d3ad91d27a69ca296d884e1043c5ce762c281cef3c10224b337108810080e77",
+            "verified": 2,
+            "errors": 0
+          },
+          "c2": {
+            "model": "tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy",
+            "sha256": "3f8f837b634e7e15c99afe98fee00c126f1ffeadaa4f3a240095ae1bbaa2b362",
+            "verified": 25,
+            "errors": 0
+          },
+          "c2-harness": {
+            "model": "tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy",
+            "sha256": "cdea82865410035a4326485e458168c2ca7d5579ecaecb416fa87620e606408d",
+            "verified": 8,
+            "errors": 0
+          }
+        }
+      },
+      "actual": {
+        "models": {
+          "parent": {
+            "model": "tools/formal-verification/verification/sdt05.exact-content-search.dfy",
+            "sha256": "5f1233e1013b7e8d293b11f1b6768ea178be21a780e67517a22655a7cc6aba3a",
+            "verified": 41,
+            "errors": 0,
+            "timeouts": 0,
+            "verifyExit": 0,
+            "auditExit": 0,
+            "auditFindings": 0
+          },
+          "c1": {
+            "model": "tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy",
+            "sha256": "e9acc91562b458639659dc95ba9ce2d3c66b57809f3bd328ae4597b03df8b679",
+            "verified": 51,
+            "errors": 0,
+            "timeouts": 0,
+            "verifyExit": 0,
+            "auditExit": 0,
+            "auditFindings": 0
+          },
+          "c1-harness": {
+            "model": "tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy",
+            "sha256": "3d3ad91d27a69ca296d884e1043c5ce762c281cef3c10224b337108810080e77",
+            "verified": 2,
+            "errors": 0,
+            "timeouts": 0,
+            "verifyExit": 0,
+            "auditExit": 0,
+            "auditFindings": 0
+          },
+          "c2": {
+            "model": "tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy",
+            "sha256": "3f8f837b634e7e15c99afe98fee00c126f1ffeadaa4f3a240095ae1bbaa2b362",
+            "verified": 25,
+            "errors": 0,
+            "timeouts": 0,
+            "verifyExit": 0,
+            "auditExit": 0,
+            "auditFindings": 0
+          },
+          "c2-harness": {
+            "model": "tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy",
+            "sha256": "cdea82865410035a4326485e458168c2ca7d5579ecaecb416fa87620e606408d",
+            "verified": 8,
+            "errors": 0,
+            "timeouts": 0,
+            "verifyExit": 0,
+            "auditExit": 0,
+            "auditFindings": 0
+          }
+        }
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/MODEL_VERIFY_AUDIT/parent.verify.log",
+          "sha256": "31a82095a39a2029fd55cb3f0acb44d6e7728e77e61a9b8f517996f21523508d"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/MODEL_VERIFY_AUDIT/parent.audit.log",
+          "sha256": "c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/MODEL_VERIFY_AUDIT/c1.verify.log",
+          "sha256": "2c0b740bc99c935088dc9739afff3fbf28aeadc68bff0f152e1a736fba38c7e2"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/MODEL_VERIFY_AUDIT/c1.audit.log",
+          "sha256": "c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/MODEL_VERIFY_AUDIT/c1-harness.verify.log",
+          "sha256": "8b086c8efecfd215c39cce83107b6532fd7d96e000ac491f0efadea0d3203d9c"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/MODEL_VERIFY_AUDIT/c1-harness.audit.log",
+          "sha256": "c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/MODEL_VERIFY_AUDIT/c2.verify.log",
+          "sha256": "940ca0be263317b71ca3937a6a8eab7dfe10883133e4b9aaa74c821d96abd0cd"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/MODEL_VERIFY_AUDIT/c2.audit.log",
+          "sha256": "c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/MODEL_VERIFY_AUDIT/c2-harness.verify.log",
+          "sha256": "6870efe142567699d97323d3a4f70bc9854da2530f4cc8774a455002f592b712"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/MODEL_VERIFY_AUDIT/c2-harness.audit.log",
+          "sha256": "c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/MODEL_VERIFY_AUDIT/summary.json",
+          "sha256": "ef00a2e25350bb71f1915e7287606f344628f392bc060505ae8c2e1bbeda06e3"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "ORACLE_GENERATION",
+      "required": true,
+      "status": "PASS",
+      "commands": [
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "run",
+            "--target:py",
+            "sdt05.exact-content-search.dfy"
+          ],
+          "cwd": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-Fjnt3L/nix-shell.jfI6fR/nix-shell.CWFVo4/sdt05-oracle-parent-TSJrui",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:05:50.109Z",
+          "finishedAt": "2026-12-25T15:05:52.982Z",
+          "durationMs": 2873,
+          "stdoutSha256": "98a43e5f2544f3e3c4d31ae832893432047126990c33a37d9b4a0189df8ec153",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "run",
+            "--target:py",
+            "sdt05c1.correspondence-harness.dfy"
+          ],
+          "cwd": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-Fjnt3L/nix-shell.jfI6fR/nix-shell.CWFVo4/sdt05-oracle-c1-GVvHJp",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:05:52.985Z",
+          "finishedAt": "2026-12-25T15:05:54.280Z",
+          "durationMs": 1295,
+          "stdoutSha256": "6090b5185e7f3ba4aa0f740a33e956e924a0ce3c48865375d97968d106a509f5",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "run",
+            "--target:py",
+            "sdt05c2.correspondence-harness.dfy"
+          ],
+          "cwd": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-Fjnt3L/nix-shell.jfI6fR/nix-shell.CWFVo4/sdt05-oracle-c2-ZIQXTH",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:05:54.282Z",
+          "finishedAt": "2026-12-25T15:05:55.765Z",
+          "durationMs": 1483,
+          "stdoutSha256": "497976a702bbfa668639a1000204c7ffb2e820fc2f385d9fcbb34a45c4dabc62",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "executionCount": 3,
+      "expected": {
+        "groups": {
+          "parent": {
+            "main": "tools/formal-verification/verification/sdt05.exact-content-search.dfy",
+            "rowPrefix": "SDT05_ROW|",
+            "rowCount": 22,
+            "fixture": "apps/vscode/src/sdk/__tests__/fixtures/sdt05.oracle-rows.txt",
+            "fixtureSha256": "2f89b94cd0c47cae9b14d297ba8bf97a3fa13f507b546034d43ef983d268e17c",
+            "fixtureRows": 22
+          },
+          "c1": {
+            "main": "tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy",
+            "rowPrefix": "SDT05C1_ROW|",
+            "rowCount": 16,
+            "fixture": "apps/vscode/src/sdk/__tests__/fixtures/sdt05c1.oracle-rows.txt",
+            "fixtureSha256": "31f5d567587c10ca8a22306d8474b75b1b5a8778de2ebe311b581637ddeff393",
+            "fixtureRows": 16
+          },
+          "c2": {
+            "main": "tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy",
+            "rowPrefix": "SDT05C2_",
+            "rowCount": 10,
+            "fixture": "apps/vscode/src/sdk/__tests__/fixtures/sdt05c2.oracle-rows.txt",
+            "fixtureSha256": "b61770fc563282c8182a5c2b1687dffffc33bda1f8cc8a4aa87676ec4d147f6e",
+            "fixtureRows": 10
+          }
+        }
+      },
+      "actual": {
+        "groups": {
+          "parent": {
+            "rowPrefix": "SDT05_ROW|",
+            "rows": 22,
+            "rowsSha256": "e504d246cd7230ffda62e43b2b5fd5e9b15b55b4f009177dff6ab53b1dad8e7d",
+            "fixture": "apps/vscode/src/sdk/__tests__/fixtures/sdt05.oracle-rows.txt",
+            "fixtureSha256": "2f89b94cd0c47cae9b14d297ba8bf97a3fa13f507b546034d43ef983d268e17c",
+            "fixtureRows": 22,
+            "missing": 0,
+            "mismatches": 0,
+            "extra": 0,
+            "exit": 0
+          },
+          "c1": {
+            "rowPrefix": "SDT05C1_ROW|",
+            "rows": 16,
+            "rowsSha256": "f761bc0d18c9318a2fe0f04e33431af41f7955469e5261f31f88097d2dcec560",
+            "fixture": "apps/vscode/src/sdk/__tests__/fixtures/sdt05c1.oracle-rows.txt",
+            "fixtureSha256": "31f5d567587c10ca8a22306d8474b75b1b5a8778de2ebe311b581637ddeff393",
+            "fixtureRows": 16,
+            "missing": 0,
+            "mismatches": 0,
+            "extra": 0,
+            "exit": 0
+          },
+          "c2": {
+            "rowPrefix": "SDT05C2_",
+            "rows": 10,
+            "rowsSha256": "1d967a908cc58694d31701daf9ace200ff090842a60941f56ef4a02c749b5225",
+            "fixture": "apps/vscode/src/sdk/__tests__/fixtures/sdt05c2.oracle-rows.txt",
+            "fixtureSha256": "b61770fc563282c8182a5c2b1687dffffc33bda1f8cc8a4aa87676ec4d147f6e",
+            "fixtureRows": 10,
+            "missing": 0,
+            "mismatches": 0,
+            "extra": 0,
+            "exit": 0
+          }
+        }
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/ORACLE_GENERATION/parent.log",
+          "sha256": "98a43e5f2544f3e3c4d31ae832893432047126990c33a37d9b4a0189df8ec153"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/ORACLE_GENERATION/parent.rows.txt",
+          "sha256": "2f89b94cd0c47cae9b14d297ba8bf97a3fa13f507b546034d43ef983d268e17c"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/ORACLE_GENERATION/c1.log",
+          "sha256": "6090b5185e7f3ba4aa0f740a33e956e924a0ce3c48865375d97968d106a509f5"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/ORACLE_GENERATION/c1.rows.txt",
+          "sha256": "31f5d567587c10ca8a22306d8474b75b1b5a8778de2ebe311b581637ddeff393"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/ORACLE_GENERATION/c2.log",
+          "sha256": "497976a702bbfa668639a1000204c7ffb2e820fc2f385d9fcbb34a45c4dabc62"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/ORACLE_GENERATION/c2.rows.txt",
+          "sha256": "b61770fc563282c8182a5c2b1687dffffc33bda1f8cc8a4aa87676ec4d147f6e"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/ORACLE_GENERATION/summary.json",
+          "sha256": "1a94602e8ddd89216b797416666c73f866bd79a02ab1e9a6b06f81b742bc0d8a"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "CORRESPONDENCE_WITNESS",
+      "required": true,
+      "status": "PASS",
+      "commands": [
+        {
+          "argv": [
+            "/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/node_modules/vitest/vitest.mjs",
+            "run",
+            "--config",
+            "vitest.config.ts",
+            "--reporter=json",
+            "--outputFile=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/CORRESPONDENCE_WITNESS/witness-report.json",
+            "src/sdk/sdt05.exact-content-search.correspondence.test.ts",
+            "src/sdk/sdt05.exact-content-search.witness.test.ts",
+            "src/sdk/sdt05c1.authority-read-budget-exact-content.correspondence.test.ts",
+            "src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts",
+            "src/sdk/sdt05c2.native-read-and-publication-boundary.correspondence.test.ts",
+            "src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:05:55.767Z",
+          "finishedAt": "2026-12-25T15:06:02.452Z",
+          "durationMs": 6685,
+          "stdoutSha256": "5201b121c23682ad7bef33719c0475db9f3c78ec8c5d8e39f575719925081112",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        }
+      ],
+      "executionCount": 1,
+      "expected": {
+        "totalTests": 123,
+        "allPassed": true,
+        "freshReport": true,
+        "files": [
+          {
+            "file": "src/sdk/sdt05.exact-content-search.correspondence.test.ts",
+            "namedTests": 29
+          },
+          {
+            "file": "src/sdk/sdt05.exact-content-search.witness.test.ts",
+            "namedTests": 27
+          },
+          {
+            "file": "src/sdk/sdt05c1.authority-read-budget-exact-content.correspondence.test.ts",
+            "namedTests": 23
+          },
+          {
+            "file": "src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts",
+            "namedTests": 20
+          },
+          {
+            "file": "src/sdk/sdt05c2.native-read-and-publication-boundary.correspondence.test.ts",
+            "namedTests": 17
+          },
+          {
+            "file": "src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts",
+            "namedTests": 7
+          }
+        ]
+      },
+      "actual": {
+        "files": [
+          {
+            "file": "src/sdk/sdt05.exact-content-search.correspondence.test.ts",
+            "status": "passed",
+            "assertions": 29,
+            "passed": 29,
+            "missingTitles": [],
+            "unexpectedTitles": []
+          },
+          {
+            "file": "src/sdk/sdt05.exact-content-search.witness.test.ts",
+            "status": "passed",
+            "assertions": 27,
+            "passed": 27,
+            "missingTitles": [],
+            "unexpectedTitles": []
+          },
+          {
+            "file": "src/sdk/sdt05c1.authority-read-budget-exact-content.correspondence.test.ts",
+            "status": "passed",
+            "assertions": 23,
+            "passed": 23,
+            "missingTitles": [],
+            "unexpectedTitles": []
+          },
+          {
+            "file": "src/sdk/sdt05c1.authority-read-budget-exact-content.witness.test.ts",
+            "status": "passed",
+            "assertions": 20,
+            "passed": 20,
+            "missingTitles": [],
+            "unexpectedTitles": []
+          },
+          {
+            "file": "src/sdk/sdt05c2.native-read-and-publication-boundary.correspondence.test.ts",
+            "status": "passed",
+            "assertions": 17,
+            "passed": 17,
+            "missingTitles": [],
+            "unexpectedTitles": []
+          },
+          {
+            "file": "src/sdk/sdt05c2.native-read-and-publication-boundary.witness.test.ts",
+            "status": "passed",
+            "assertions": 7,
+            "passed": 7,
+            "missingTitles": [],
+            "unexpectedTitles": []
+          }
+        ],
+        "totalTests": 123,
+        "passedTests": 123,
+        "failedTests": 0,
+        "pendingTests": 0,
+        "startTime": 1798211156310,
+        "exit": 0
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/CORRESPONDENCE_WITNESS/witness-report.json",
+          "sha256": "b80422f1d5a55faef983a2100975e13ff65cffad1b3b479f84f58e509fc9a71c"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/CORRESPONDENCE_WITNESS/witness.log",
+          "sha256": "f1849c18acc7513f0f1d1c30451c446e97d3c05d8db20942f25cbaeac1feab8e"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/CORRESPONDENCE_WITNESS/summary.json",
+          "sha256": "6b1d5fc5149f71a1b549b775c0478d4f2266a971d843a469045ee562a391d341"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "ADVERSE",
+      "required": true,
+      "status": "PASS",
+      "commands": [
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "sdt05.nc1.exhausted-fabrication.mutation.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk",
+          "exit": 1,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:06:02.454Z",
+          "finishedAt": "2026-12-25T15:06:02.474Z",
+          "durationMs": 20,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "883e3a3bb1ce4d700e10269d00b0d5debe14098a285cc9f7aac9c57627600cd4"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "sdt05.nc2.authority-loss.mutation.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk",
+          "exit": 1,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:06:02.474Z",
+          "finishedAt": "2026-12-25T15:06:02.489Z",
+          "durationMs": 15,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "5ddbc2b5e1d54a62872ba8030e452de129561599584d2e28333ab84cee8c8a4f"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "sdt05.nc3.utf8-bytes-finalizer.mutation.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk",
+          "exit": 1,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:06:02.489Z",
+          "finishedAt": "2026-12-25T15:06:02.508Z",
+          "durationMs": 19,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "bbaa68a36e74da8a8c2ae2fe4e5bd8fed3261394cbf66fd940c483a1b363be62"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "sdt05.nc4.literal-vs-regex.mutation.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk",
+          "exit": 1,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:06:02.508Z",
+          "finishedAt": "2026-12-25T15:06:02.525Z",
+          "durationMs": 17,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "1c27e2cf647228140db913a8af861c75eecb4dc77942f86becc9b76b153075d2"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "sdt05c1.nc1.publication-authority.mutation.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk",
+          "exit": 1,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:06:02.525Z",
+          "finishedAt": "2026-12-25T15:06:02.599Z",
+          "durationMs": 74,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "90c61f00c2cde922b9bd8fd437c149aa13c4a4c1c4446197015f87b12d8992a7"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "sdt05c1.nc2.read-budget-admission.mutation.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk",
+          "exit": 1,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:06:02.599Z",
+          "finishedAt": "2026-12-25T15:06:02.658Z",
+          "durationMs": 59,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "db0cb07226a44399a5aaa14800c749247e180827f480cb52bfbd8ead32f232a4"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "sdt05c1.nc3.single-bom.mutation.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk",
+          "exit": 1,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:06:02.658Z",
+          "finishedAt": "2026-12-25T15:06:02.718Z",
+          "durationMs": 60,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "9a9431010e1ee1b4afdb8218b22cfe56aa59218a337b6fd74900b60e173f629c"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "sdt05c2.ncA.read-admission.mutation.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk",
+          "exit": 1,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:06:02.718Z",
+          "finishedAt": "2026-12-25T15:06:02.778Z",
+          "durationMs": 60,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "42bf8438f3c14fb47777db4ac572ccf678ca0ca70e5b46fa5b6b775d5ba6ee08"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "sdt05c2.ncB.publication-gate.mutation.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk",
+          "exit": 1,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-25T15:06:02.779Z",
+          "finishedAt": "2026-12-25T15:06:02.849Z",
+          "durationMs": 70,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "4016cfa12f57b20966ea649307e6c4240cf213988b51deacf6ef10756006bfc7"
+        }
+      ],
+      "executionCount": 9,
+      "expected": {
+        "controls": [
+          {
+            "id": "parent-nc1-exhausted-fabrication",
+            "tag": "NC1",
+            "expectedExit": 1
+          },
+          {
+            "id": "parent-nc2-authority-loss",
+            "tag": "NC2",
+            "expectedExit": 1
+          },
+          {
+            "id": "parent-nc3-utf8-bytes-finalizer",
+            "tag": "NC3",
+            "expectedExit": 1
+          },
+          {
+            "id": "parent-nc4-literal-vs-regex",
+            "tag": "NC4",
+            "expectedExit": 1
+          },
+          {
+            "id": "c1-nc1-publication-authority",
+            "tag": "NC-A",
+            "expectedExit": 1
+          },
+          {
+            "id": "c1-nc2-read-budget-admission",
+            "tag": "NC-B",
+            "expectedExit": 1
+          },
+          {
+            "id": "c1-nc3-single-bom",
+            "tag": "NC-C",
+            "expectedExit": 1
+          },
+          {
+            "id": "c2-ncA-read-admission",
+            "tag": "NC-A",
+            "expectedExit": 1
+          },
+          {
+            "id": "c2-ncB-publication-gate",
+            "tag": "NC-B",
+            "expectedExit": 1
+          }
+        ]
+      },
+      "actual": {
+        "controls": [
+          {
+            "id": "parent-nc1-exhausted-fabrication",
+            "script": "apps/vscode/src/sdk/sdt05.nc1.exhausted-fabrication.mutation.ts",
+            "scriptSha256": "3684ecd198d6c10470409c3d911f5050866f2a59d36e1e651386ab0f13e7f771",
+            "tag": "NC1",
+            "exit": 1,
+            "mismatchMarker": true,
+            "oracleMarker": true,
+            "mutantMarker": true,
+            "timedOut": false
+          },
+          {
+            "id": "parent-nc2-authority-loss",
+            "script": "apps/vscode/src/sdk/sdt05.nc2.authority-loss.mutation.ts",
+            "scriptSha256": "45ed5408b0e67a02362af93936a9c3e0458bc999ad507de1d72428ca3dbb0dde",
+            "tag": "NC2",
+            "exit": 1,
+            "mismatchMarker": true,
+            "oracleMarker": true,
+            "mutantMarker": true,
+            "timedOut": false
+          },
+          {
+            "id": "parent-nc3-utf8-bytes-finalizer",
+            "script": "apps/vscode/src/sdk/sdt05.nc3.utf8-bytes-finalizer.mutation.ts",
+            "scriptSha256": "f8c9b86f8427bb4b4a02bdf4d40f85411911df120f23462dda0ff987a119fa93",
+            "tag": "NC3",
+            "exit": 1,
+            "mismatchMarker": true,
+            "oracleMarker": true,
+            "mutantMarker": true,
+            "timedOut": false
+          },
+          {
+            "id": "parent-nc4-literal-vs-regex",
+            "script": "apps/vscode/src/sdk/sdt05.nc4.literal-vs-regex.mutation.ts",
+            "scriptSha256": "8c320f2cd0371f46f9945a4a750ce5fb022dae63722780e1cd008f5958c5d9a6",
+            "tag": "NC4",
+            "exit": 1,
+            "mismatchMarker": true,
+            "oracleMarker": true,
+            "mutantMarker": true,
+            "timedOut": false
+          },
+          {
+            "id": "c1-nc1-publication-authority",
+            "script": "apps/vscode/src/sdk/sdt05c1.nc1.publication-authority.mutation.ts",
+            "scriptSha256": "6923abeb5bd0ddcd2773df56de7fad525fc39e72634b496998e37fc2f84ba025",
+            "tag": "NC-A",
+            "exit": 1,
+            "mismatchMarker": true,
+            "oracleMarker": true,
+            "mutantMarker": true,
+            "timedOut": false
+          },
+          {
+            "id": "c1-nc2-read-budget-admission",
+            "script": "apps/vscode/src/sdk/sdt05c1.nc2.read-budget-admission.mutation.ts",
+            "scriptSha256": "0546d65f162fae5732d1e0b95fda89b0de925c4cf7d4b2f9701577bebf975570",
+            "tag": "NC-B",
+            "exit": 1,
+            "mismatchMarker": true,
+            "oracleMarker": true,
+            "mutantMarker": true,
+            "timedOut": false
+          },
+          {
+            "id": "c1-nc3-single-bom",
+            "script": "apps/vscode/src/sdk/sdt05c1.nc3.single-bom.mutation.ts",
+            "scriptSha256": "e2d31803cafca621ec569de65a65d8ce0e2516507edba0b9a2e910724f2ab37f",
+            "tag": "NC-C",
+            "exit": 1,
+            "mismatchMarker": true,
+            "oracleMarker": true,
+            "mutantMarker": true,
+            "timedOut": false
+          },
+          {
+            "id": "c2-ncA-read-admission",
+            "script": "apps/vscode/src/sdk/sdt05c2.ncA.read-admission.mutation.ts",
+            "scriptSha256": "9088092d6c2bf147e6ba357784ee47f759d77e5a84785ece80584ba252eaa73e",
+            "tag": "NC-A",
+            "exit": 1,
+            "mismatchMarker": true,
+            "oracleMarker": true,
+            "mutantMarker": true,
+            "timedOut": false
+          },
+          {
+            "id": "c2-ncB-publication-gate",
+            "script": "apps/vscode/src/sdk/sdt05c2.ncB.publication-gate.mutation.ts",
+            "scriptSha256": "f57758007120d54f7bc612796ee8e7606bb3700451d090871d063215fbf21843",
+            "tag": "NC-B",
+            "exit": 1,
+            "mismatchMarker": true,
+            "oracleMarker": true,
+            "mutantMarker": true,
+            "timedOut": false
+          }
+        ]
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/ADVERSE/parent-nc1-exhausted-fabrication.log",
+          "sha256": "980822be8a0358779e294457b655dd9626d8d2c26d6a6dde6323d5ab59d5444d"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/ADVERSE/parent-nc2-authority-loss.log",
+          "sha256": "e6a32a75cdd85b59c8adc2de3b7cd106d6761e6071bb124a168c63d39f426269"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/ADVERSE/parent-nc3-utf8-bytes-finalizer.log",
+          "sha256": "38f4ff8a87bf7be1bdcd1c40dc1ae3e89b4c77d275cf74d5dc01ae5546deee44"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/ADVERSE/parent-nc4-literal-vs-regex.log",
+          "sha256": "65200385f4677de302966910b6e1c206ace8ee1fcc4f9733334260d115e146cd"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/ADVERSE/c1-nc1-publication-authority.log",
+          "sha256": "e2583e3c13486ce45bbe9a589e5922906dc176be93f0a96c49bfe0d9564fe9ba"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/ADVERSE/c1-nc2-read-budget-admission.log",
+          "sha256": "1039fdc1ec959396d7608131c077d83e97d2d22de99aae16c4460dae91cf7e2c"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/ADVERSE/c1-nc3-single-bom.log",
+          "sha256": "ce095ee3627a36b666c70ddf2d82f32fcf3c8d9442425035f3dfad4e9a2adab8"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/ADVERSE/c2-ncA-read-admission.log",
+          "sha256": "01c8d9e1491991b4006092c5e8d5fecc8ace56104d43a5db12e146c9390c12bf"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/ADVERSE/c2-ncB-publication-gate.log",
+          "sha256": "975d745557c9d5ef3cca0e93dfcdf4a502069e566de484ff80c3cd2f1cd997f3"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-fb2afe64a80f/phases/ADVERSE/summary.json",
+          "sha256": "e03cabf01586a2e531fb8826ccc189e30bd2117268a3e796eb3b3d2de033279e"
+        }
+      ],
+      "failureReasons": []
+    }
+  ],
+  "finalComposedQualification": {
+    "phaseId": "FINAL_COMPOSED_QUALIFICATION",
+    "status": "PASS",
+    "suppliedByUser": false,
+    "derivedFrom": [
+      "MODEL_VERIFY_AUDIT",
+      "ORACLE_GENERATION",
+      "CORRESPONDENCE_WITNESS",
+      "ADVERSE"
+    ],
+    "requiredPhases": [
+      "MODEL_VERIFY_AUDIT",
+      "ORACLE_GENERATION",
+      "CORRESPONDENCE_WITNESS",
+      "ADVERSE"
+    ],
+    "includedPhases": [
+      "MODEL_VERIFY_AUDIT",
+      "ORACLE_GENERATION",
+      "CORRESPONDENCE_WITNESS",
+      "ADVERSE"
+    ],
+    "reasons": []
+  },
+  "preflightFailures": [],
+  "verdict": "COMPOSED_PASS",
+  "evidenceLabel": "SYNTHETIC_REAL",
+  "productionRuntimeDelta": "NONE",
+  "acceptedCurrentClaimed": false
+}
