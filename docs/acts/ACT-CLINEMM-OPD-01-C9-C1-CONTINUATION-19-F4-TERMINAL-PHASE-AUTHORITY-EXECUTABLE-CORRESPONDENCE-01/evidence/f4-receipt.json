@@ -1,0 +1,172 @@
+{
+  "actId": "ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-19",
+  "generatedAt": "2026-12-25T23:12:19.737Z",
+  "authority": "bounded ACT-owned runner (no global canonical admission)",
+  "subject": {
+    "head": "33d1fc3d88030f445cac1830b3a0d22f6943acc7",
+    "tree": "4fcea8ea10ca9187fae233785afc58c835f634ee",
+    "worktreeStatusShort": ""
+  },
+  "toolchain": {
+    "dafny": "4.11.0",
+    "z3": "Z3 version 4.16.0 - 64 bit",
+    "node": "v22.22.3",
+    "bun": "1.4.4"
+  },
+  "expectedOracle": {
+    "harness": "tools/formal-verification/verification/opd01c9c1c19.f4.harness.dfy",
+    "harnessSha256": "10423c914182eed9884b22e2b594667b22d3137305ec28dfd948fbbb02d03a8e",
+    "includeClosure": [
+      {
+        "file": "opd01c9c1c19.f4.harness.dfy",
+        "sha256": "10423c914182eed9884b22e2b594667b22d3137305ec28dfd948fbbb02d03a8e"
+      },
+      {
+        "file": "opd01c9c1c19.f4.terminal-phase-authority.dfy",
+        "sha256": "56af460cd36ec68fe30fbf4c8b7b7f6f97d5448e23a59bd5a35ee103914dda19"
+      },
+      {
+        "file": "opd01c9c1c10.composed-owner-lifecycle.dfy",
+        "sha256": "090c498e09bf0ec175b692254f8d3b7c305086ad5274050bcc6cd4d53d8a263f"
+      },
+      {
+        "file": "opd01c9c1c7.composed-owner-lifecycle.dfy",
+        "sha256": "ac31f68ddd60acdaf3fb008d6c2d5e030674966c5c91f1305180a5bf879c7893"
+      },
+      {
+        "file": "opd01c9c1c6.composed-owner-lifecycle.dfy",
+        "sha256": "5b4995050f2433a5d048e7530a44af0ad3a6f4c137471c67e4d324b63d91219f"
+      },
+      {
+        "file": "opd01c9c1c5.composed-owner-lifecycle.dfy",
+        "sha256": "51743c593cb89d39358fdb349c5826a4549bcb681bfe6bc692e0cb06aacce287"
+      },
+      {
+        "file": "opd01c9c1c4.composed-owner-lifecycle.dfy",
+        "sha256": "07e5256cf047647331d058dbc619d66072cc712f3009ded0d15d99f840575d28"
+      },
+      {
+        "file": "opd01c9c1.accepted-owner-lifecycle.dfy",
+        "sha256": "476ea1dac4ea7a8e27a168429c1c259ced9851af7f5f5df3744369e2f308affe"
+      },
+      {
+        "file": "opd01c3c8.terminal-admission-atomicity.dfy",
+        "sha256": "f3eee91e0e6e3257877b444287dc6c32e2a7c3b6b569897c1274bd1e3cbf6905"
+      },
+      {
+        "file": "opd01c3c3.terminal-application-authority.dfy",
+        "sha256": "f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd"
+      }
+    ],
+    "buildExit": 0,
+    "nodeExit": 0,
+    "compiledJsPath": "/tmp/c19-scratch/receipt-scratch2/opd01c9c1c19.js",
+    "compiledJsSize": 199225,
+    "compiledJsSha256": "aede398940ccf755de0e3c5927abb1ee37253da31efb8b85610529e9d0cbd015",
+    "rawExpectedSha256": "bbf30cdbd20e1bb1178d7b33b951e0396ceee0846de95ff27b3fce9db05d9519",
+    "rawExpectedRows": 15
+  },
+  "observedOracle": {
+    "witness": "apps/vscode/src/sdk/__tests__/opd01c9c1c19.f4-terminal-authority.test.ts",
+    "witnessSha256": "221ea949fcc311bb8741fb6e4009b06afb7643bf2a92f43d79a7766e034ee976",
+    "vitestConfig": "apps/vscode/vitest.config.opd01c9c1c19.ts",
+    "vitestConfigSha256": "19306e10ba3bf168bf4548978c264d67ce43df70a17734f60327b1725833fbbf",
+    "observedDocuments": [
+      {
+        "file": "/tmp/c19-scratch/observed-1.json",
+        "sha256": "107fd7278bc246c7925372dd98e85bb3e4a6d6186f7757765f93fb83b27e5789"
+      },
+      {
+        "file": "/tmp/c19-scratch/observed-2.json",
+        "sha256": "c5653c0274d2a505c3571ef639a34a1d0649c7dcbc44446a399a887aa6e1988b"
+      }
+    ],
+    "rawObservedSha256": "be6efbc4668c8711f1f58be5edbdde90ce43327c869bff97942e53db96941da4"
+  },
+  "comparator": {
+    "file": "tools/formal-verification/verification/opd01c9c1c19.f4.strict-correspondence.ts",
+    "sha256": "1fb9a424fbbf79ff2ffe6c6ea0b5d34646d11f2fce852345771a83e7ce52ed60",
+    "receiptSha256": "e8c3a671e066209e6c907f992e7299143b70cd099e6afbf178cdf939c6a8b126",
+    "exit": 0,
+    "green": true,
+    "required": 15,
+    "executed": 15,
+    "compared": 285,
+    "passed": 285,
+    "expectedCompared": 285,
+    "problemCount": 0,
+    "mismatchCount": 0,
+    "rowResults": {
+      "C19_F4_A_00_ORDINARY_DEPOSIT": {
+        "compared": 19,
+        "passed": 19
+      },
+      "C19_F4_A_01_ORDINARY_HOLD": {
+        "compared": 19,
+        "passed": 19
+      },
+      "C19_F4_A_02_ORDINARY_RELEASE": {
+        "compared": 19,
+        "passed": 19
+      },
+      "C19_F4_R_00_INTERRUPTED_DEPOSIT": {
+        "compared": 19,
+        "passed": 19
+      },
+      "C19_F4_R_01_INTERRUPTED_HOLD": {
+        "compared": 19,
+        "passed": 19
+      },
+      "C19_F4_R_02_INTERRUPTED_RELEASE": {
+        "compared": 19,
+        "passed": 19
+      },
+      "C19_F4_C_00_NO_COMMITTED_RESPONSE": {
+        "compared": 19,
+        "passed": 19
+      },
+      "C19_F4_C_01_RESPONSE_SUBMISSION": {
+        "compared": 19,
+        "passed": 19
+      },
+      "C19_F4_C_02_COMPLETED_COMMIT": {
+        "compared": 19,
+        "passed": 19
+      },
+      "C19_F4_CP_00_PARTIAL_OR_REQUESTED": {
+        "compared": 19,
+        "passed": 19
+      },
+      "C19_F4_CP_01_NO_FALSE_COMPLETED": {
+        "compared": 19,
+        "passed": 19
+      },
+      "C19_F4_E_00_BEFORE_FAILURE": {
+        "compared": 19,
+        "passed": 19
+      },
+      "C19_F4_E_01_NONRECOVERABLE_ERROR": {
+        "compared": 19,
+        "passed": 19
+      },
+      "C19_F4_ER_00_BEFORE_RECOVERABLE": {
+        "compared": 19,
+        "passed": 19
+      },
+      "C19_F4_ER_01_RECOVERABLE_NO_TERMINAL": {
+        "compared": 19,
+        "passed": 19
+      }
+    }
+  },
+  "controls": {
+    "file": "tools/formal-verification/verification/opd01c9c1c19.f4.comparator-controls.ts",
+    "sha256": "13986c5e36733d175a7d606516d5802349f102d26b41c2f16835e9e92a262f29",
+    "exit": 0,
+    "allOk": true,
+    "total": 24,
+    "passed": 24,
+    "baselineRestoredGreen": true
+  },
+  "requiredComplete": true
+}

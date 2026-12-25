@@ -31,4 +31,3 @@ OPD01C9C1C19_F4_OBSERVED={"C19_F4_A_00_ORDINARY_DEPOSIT":{"phase":"Streaming","c
       Tests  2 passed (2)
    Start at  02:09:14
    Duration  5.81s (transform 4.23s, setup 0ms, import 8.09s, tests 415ms, environment 0ms)
-

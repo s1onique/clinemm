@@ -1,0 +1,249 @@
+{
+  "actId": "ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-19",
+  "controlsTotal": 24,
+  "controlsPassed": 24,
+  "allOk": true,
+  "baselineRestoredGreen": true,
+  "results": [
+    {
+      "name": "00-valid-baseline",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "expectedReason": "\"green\":true",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C19_F4_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":285,\"passed\":285,\"expectedCompared\":285,\"green\":true,\"problems\":[],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "01-wrong-expected-value",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "\"field\":\"phase\"",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C19_F4_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":285,\"passed\":284,\"expectedCompared\":285,\"green\":false,\"problems\":[],\"mismatches\":[{\"id\":\"C19_F4_R_02_INTERRUPTED_RELEASE\",\"field\":\"phase\",\"expected\":\"Completed\",\"observed\":\"Resumable\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "02-wrong-observed-value",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "\"field\":\"phase\"",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C19_F4_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":285,\"passed\":284,\"expectedCompared\":285,\"green\":false,\"problems\":[],\"mismatches\":[{\"id\":\"C19_F4_R_02_INTERRUPTED_RELEASE\",\"field\":\"phase\",\"expected\":\"Resumable\",\"observed\":\"Completed\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "03-duplicate-model-field",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "duplicate model field",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C19_F4_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":285,\"passed\":284,\"expectedCompared\":285,\"green\":false,\"problems\":[\"duplicate model field in C19_F4_R_02_INTERRUPTED_RELEASE: phase\"],\"mismatches\":[{\"id\":\"C19_F4_R_02_INTERRUPTED_RELEASE\",\"field\":\"phase\",\"expected\":\"Completed\",\"observed\":\"Resumable\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "04-duplicate-expected-row",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "duplicate model row id",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C19_F4_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":285,\"passed\":285,\"expectedCompared\":285,\"green\":false,\"problems\":[\"duplicate model row id: C19_F4_R_02_INTERRUPTED_RELEASE\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "05-duplicate-observed-row",
+      "expectedExit": 4,
+      "actualExit": 4,
+      "expectedReason": "duplicate-json-key",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "",
+      "stderrTail": "\u001b[0m\u001b[31mOPD01C9C1C19_F4_STRICT_CORRESPONDENCE_REJECTED={\"reason\":\"duplicate-json-key\",\"key\":\"C19_F4_R_02_INTERRUPTED_RELEASE\",\"path\":\"$\",\"message\":\"duplicate JSON key 'C19_F4_R_02_INTERRUPTED_RELEASE' at $\",\"document\":\"/tmp/c19-scratch/receipt-scratch2/controls/05-duplicate-observed-row/observed-1.json\"}\u001b[0m"
+    },
+    {
+      "name": "06-duplicate-observed-row-across-documents",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "duplicate observed row",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "tch/receipt-scratch2/controls/06-duplicate-observed-row-across-documents/observed-3.json)\",\"duplicate observed row C19_F4_CP_01_NO_FALSE_COMPLETED across payload documents (/tmp/c19-scratch/receipt-scratch2/controls/06-duplicate-observed-row-across-documents/observed-1.json and /tmp/c19-scratch/receipt-scratch2/controls/06-duplicate-observed-row-across-documents/observed-3.json)\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "07-duplicate-observed-field",
+      "expectedExit": 4,
+      "actualExit": 4,
+      "expectedReason": "duplicate-json-key",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "",
+      "stderrTail": "\u001b[0m\u001b[31mOPD01C9C1C19_F4_STRICT_CORRESPONDENCE_REJECTED={\"reason\":\"duplicate-json-key\",\"key\":\"phase\",\"path\":\"$.C19_F4_R_02_INTERRUPTED_RELEASE\",\"message\":\"duplicate JSON key 'phase' at $.C19_F4_R_02_INTERRUPTED_RELEASE\",\"document\":\"/tmp/c19-scratch/receipt-scratch2/controls/07-duplicate-observed-field/observed-1.json\"}\u001b[0m"
+    },
+    {
+      "name": "08-missing-model-row",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "missing model row",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "at index 11: expected C19_F4_E_00_BEFORE_FAILURE, got C19_F4_E_01_NONRECOVERABLE_ERROR\",\"model row order mismatch at index 12: expected C19_F4_E_01_NONRECOVERABLE_ERROR, got C19_F4_ER_00_BEFORE_RECOVERABLE\",\"model row order mismatch at index 13: expected C19_F4_ER_00_BEFORE_RECOVERABLE, got C19_F4_ER_01_RECOVERABLE_NO_TERMINAL\",\"missing model row: C19_F4_R_02_INTERRUPTED_RELEASE\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "09-extra-observed-row",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "extra observed rows",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C19_F4_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":285,\"passed\":285,\"expectedCompared\":285,\"green\":false,\"problems\":[\"extra observed rows not in declared roster: C19_F4_UNEXPECTED\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "10-missing-model-field",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "lacks declared field phase",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C19_F4_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":285,\"passed\":284,\"expectedCompared\":285,\"green\":false,\"problems\":[\"model row C19_F4_R_02_INTERRUPTED_RELEASE lacks declared field phase\",\"model row C19_F4_R_02_INTERRUPTED_RELEASE lacks field phase\"],\"mismatches\":[{\"id\":\"C19_F4_R_02_INTERRUPTED_RELEASE\",\"field\":\"phase\",\"observed\":\"Resumable\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "11-extra-model-field",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "extra field not in declared schema",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C19_F4_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":285,\"passed\":285,\"expectedCompared\":285,\"green\":false,\"problems\":[\"model row C19_F4_R_02_INTERRUPTED_RELEASE has extra field not in declared schema: rogue\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "12-malformed-raw-json",
+      "expectedExit": 3,
+      "actualExit": 3,
+      "expectedReason": "malformed-json",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "",
+      "stderrTail": "\u001b[0m\u001b[31mOPD01C9C1C19_F4_STRICT_CORRESPONDENCE_REJECTED={\"reason\":\"malformed-json\",\"message\":\"expected ',' or '}' in object at index 5998\",\"document\":\"/tmp/c19-scratch/receipt-scratch2/controls/12-malformed-raw-json/observed-1.json\"}\u001b[0m"
+    },
+    {
+      "name": "13-wrong-type",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "type-invalid",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "19_F4_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":285,\"passed\":284,\"expectedCompared\":285,\"green\":false,\"problems\":[\"observed row C19_F4_R_02_INTERRUPTED_RELEASE field phase is type-invalid (expected string, got number)\",\"observed row C19_F4_R_02_INTERRUPTED_RELEASE lacks field phase\"],\"mismatches\":[{\"id\":\"C19_F4_R_02_INTERRUPTED_RELEASE\",\"field\":\"phase\",\"expected\":\"Resumable\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "14-zero-rows",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "missing observed row",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "observed row: C19_F4_C_02_COMPLETED_COMMIT\",\"missing observed row: C19_F4_CP_00_PARTIAL_OR_REQUESTED\",\"missing observed row: C19_F4_CP_01_NO_FALSE_COMPLETED\",\"missing observed row: C19_F4_E_00_BEFORE_FAILURE\",\"missing observed row: C19_F4_E_01_NONRECOVERABLE_ERROR\",\"missing observed row: C19_F4_ER_00_BEFORE_RECOVERABLE\",\"missing observed row: C19_F4_ER_01_RECOVERABLE_NO_TERMINAL\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "15-out-of-order-model-rows",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "model row order mismatch",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C19_F4_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":285,\"passed\":285,\"expectedCompared\":285,\"green\":false,\"problems\":[\"model row order mismatch at index 0: expected C19_F4_A_00_ORDINARY_DEPOSIT, got C19_F4_A_01_ORDINARY_HOLD\",\"model row order mismatch at index 1: expected C19_F4_A_01_ORDINARY_HOLD, got C19_F4_A_00_ORDINARY_DEPOSIT\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "16-stale-source-identity",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "stale/wrong source identity",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": " source identity: declared modelRawSha256 0000000000000000000000000000000000000000000000000000000000000000 != actual bbf30cdbd20e1bb1178d7b33b951e0396ceee0846de95ff27b3fce9db05d9519\",\"stale/wrong observed identity: declared observedRawSha256 0000000000000000000000000000000000000000000000000000000000000000 != actual 5c0dceb8eb027ebba05cc7d0c9631b89d71dc1924733d8eb5dbaed4ff206e1c5\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "17-semantic-mutant-ordinary-phase-authority",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "\"field\":\"phase\"",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C19_F4_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":285,\"passed\":284,\"expectedCompared\":285,\"green\":false,\"problems\":[],\"mismatches\":[{\"id\":\"C19_F4_A_02_ORDINARY_RELEASE\",\"field\":\"phase\",\"expected\":\"Completed\",\"observed\":\"AwaitingFollowup\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "18-semantic-mutant-error-as-completed",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "\"field\":\"phase\"",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C19_F4_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":285,\"passed\":284,\"expectedCompared\":285,\"green\":false,\"problems\":[],\"mismatches\":[{\"id\":\"C19_F4_E_01_NONRECOVERABLE_ERROR\",\"field\":\"phase\",\"expected\":\"Completed\",\"observed\":\"Error\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "19-semantic-mutant-partial-as-completed",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "\"field\":\"phase\"",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C19_F4_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":285,\"passed\":284,\"expectedCompared\":285,\"green\":false,\"problems\":[],\"mismatches\":[{\"id\":\"C19_F4_CP_01_NO_FALSE_COMPLETED\",\"field\":\"phase\",\"expected\":\"Completed\",\"observed\":\"AwaitingFollowup\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "20-semantic-mutant-recoverable-terminal",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "\"field\":\"phase\"",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C19_F4_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":285,\"passed\":284,\"expectedCompared\":285,\"green\":false,\"problems\":[],\"mismatches\":[{\"id\":\"C19_F4_ER_01_RECOVERABLE_NO_TERMINAL\",\"field\":\"phase\",\"expected\":\"Error\",\"observed\":\"Streaming\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "21-semantic-mutant-wrong-writer",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "\"field\":\"writerTag\"",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C19_F4_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":285,\"passed\":284,\"expectedCompared\":285,\"green\":false,\"problems\":[],\"mismatches\":[{\"id\":\"C19_F4_R_02_INTERRUPTED_RELEASE\",\"field\":\"writerTag\",\"expected\":\"session-event-turn-complete-resumable-straggler-preserve\",\"observed\":\"session-event-turn-complete-interrupted-resumable\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "22-semantic-mutant-invented-error-occurrence",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "\"field\":\"srcOcc\"",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C19_F4_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":285,\"passed\":284,\"expectedCompared\":285,\"green\":false,\"problems\":[],\"mismatches\":[{\"id\":\"C19_F4_E_01_NONRECOVERABLE_ERROR\",\"field\":\"srcOcc\",\"expected\":\"1\",\"observed\":\"0\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "99-baseline-restored-green",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "expectedReason": "\"green\":true",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C19_F4_STRICT_CORRESPONDENCE={\"required\":15,\"executed\":15,\"compared\":285,\"passed\":285,\"expectedCompared\":285,\"green\":true,\"problems\":[],\"mismatches\":[]}",
+      "stderrTail": ""
+    }
+  ]
+}
