@@ -1,0 +1,21 @@
+BASELINE ok=true matchedCorrespondence=15
+CONTROL missing_direct_row rejected=true failures=missing_direct_row:positive-clean
+CONTROL extra_row rejected=true failures=unrecognized_direct_row:invented-case
+CONTROL duplicate_row rejected=true failures=duplicate_production_row:positive-clean,missing_field:positive-clean.headBound,missing_field:positive-clean.treeBound
+CONTROL malformed_row rejected=true failures=malformed_production_rows:1
+CONTROL value_mismatch_published rejected=true failures=published_mismatch:entry-green
+CONTROL false_grant_reason rejected=true failures=reason_mismatch:authority-wrong-principal:none!=publication_principal_mismatch
+CONTROL wrong_owner rejected=true failures=receipt_not_bound_to_current_session:receipt-semantics
+CONTROL wrong_subject rejected=true failures=receipt_not_bound_to_observed_subject:receipt-semantics
+CONTROL false_published_success_no_artifact rejected=true failures=missing_field:entry-ablation.refused,published_without_artifact:entry-ablation,published_without_receipt:entry-ablation
+CONTROL false_clean_or_current rejected=true failures=later_state_not_observed_dirty:receipt-historical-clean
+CONTROL false_authoritative_receipt rejected=true failures=receipt_not_marked_non_authoritative:receipt-semantics
+CONTROL collision_accepted rejected=true failures=published_mismatch:lifecycle-collision-regular
+CONTROL failed_publication_as_success rejected=true failures=published_mismatch:lifecycle-readback-mismatch
+CONTROL cancelled_publication_as_success rejected=true failures=published_mismatch:authority-cancelled
+CONTROL modelled_only_promoted_to_observation rejected=true failures=unrecognized_direct_row:model-invalid-subject
+CONTROL invented_source_coverage rejected=true failures=malformed_production_rows:1
+CONTROL oracle_reason_mismatch rejected=true failures=reason_mismatch:entry-ablation:publication_authority_unavailable!=none
+CONTROL oracle_malformed rejected=true failures=malformed_model_rows:1
+NEGATIVE_CONTROLS total=18 rejected=18 allRejected=true
+BASELINE_RESTORED_GREEN=true

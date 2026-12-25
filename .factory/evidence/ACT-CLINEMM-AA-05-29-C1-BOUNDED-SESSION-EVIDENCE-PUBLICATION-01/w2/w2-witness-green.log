@@ -1,0 +1,16 @@
+(node:4293) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+ ✓ src/sdk/aa0529c1.bounded-session-evidence-publication.witness.test.ts (26 tests) 4967ms
+     ✓ the per-incarnation publication budget refuses at the documented bound  2135ms
+
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Start at  13:32:09
+   Duration  8.44s (transform 2.38s, setup 3.27s, import 123ms, tests 4.97s, environment 0ms)
+

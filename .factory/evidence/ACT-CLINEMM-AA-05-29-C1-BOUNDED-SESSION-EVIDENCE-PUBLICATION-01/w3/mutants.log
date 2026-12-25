@@ -1,0 +1,16 @@
+BASE_VERIFY_GREEN digest=f22df2e53223f45af99c61c25c1d11dba79221916ee0ffbfa59f1b1adb67546c
+MUTANT M1-observation-only-grants-publish property=P1 killed=true parseError=false :: drop the SEPARATE publication-capability requirement
+MUTANT M2-wrong-task-or-session property=P2 killed=true parseError=false :: drop the same-principal requirement between the two capabilities
+MUTANT M3-stale-or-disposed-destination property=P2 killed=true parseError=false :: drop the live-destination-incarnation requirement
+MUTANT M4-request-data-selects-identity property=P2 killed=true parseError=false :: let request correlation data select the minted session identity
+MUTANT M5-partial-observation-upgraded property=P3 killed=true parseError=false :: drop the COMPLETE-observation requirement
+MUTANT M6-subject-identity-not-required property=P3 killed=true parseError=false :: accept an observation with no valid head identity as a subject
+MUTANT M7-failed-write-mints-success property=P4 killed=true parseError=false :: drop the failed-write refusal
+MUTANT M8-collision-accepted property=P4 killed=true parseError=false :: drop the collision refusal
+MUTANT M9-capacity-bound-dropped property=P4 killed=true parseError=false :: drop the bounded-publication refusal
+MUTANT M10-digest-treated-as-authority property=P5 killed=true parseError=false :: treat a durable digest as independent authority
+MUTANT M11-refusal-fallback-accepted property=P6 killed=true parseError=false :: permit a fallback destination after a denial
+MUTANT M12-model-only-counted-as-occurrence property=P7 killed=true parseError=false :: count a model-only witness as a positive occurrence
+MUTANT M13-readback-not-required property=P4 killed=true parseError=false :: publish without a matching readback
+MUTANTS total=13 killed=13 survived=0
+BASE_RESTORED_GREEN=true digest_before=f22df2e53223f45af99c61c25c1d11dba79221916ee0ffbfa59f1b1adb67546c digest_after=f22df2e53223f45af99c61c25c1d11dba79221916ee0ffbfa59f1b1adb67546c
