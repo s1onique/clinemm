@@ -1,0 +1,26 @@
+=== W0 custody 2026-12-25T20:13:43Z ===
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+main
+HEAD=bb7132e514aa905996e6892e11a2381587902653
+TREE=39045ccdc771598fd3b445215339598b8e9e6644
+origin	git@github.com:s1onique/clinemm.git (fetch)
+origin	git@github.com:s1onique/clinemm.git (push)
+--- porcelain ---
+?? docs/acts/ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-12-REMAINING-CORRESPONDENCE-AND-CANONICAL-QUALIFICATION-CLOSURE/
+--- stash ---
+stash@{0}: On main: SEP01-baseline-vscode
+--- baseline shasum ---
+93eb20952c1e2466f424973a2324d8accb8beaf76f13d328a441b48a1cc4a7d1  apps/vscode/src/sdk/SdkController.ts
+33b276c09f9af540b2f8f44151242ecd651e938adb5eab56f8e5b6a318945a17  apps/vscode/src/sdk/sdk-session-event-coordinator.ts
+8b051b1d7c1010acb089f77cec44db8d5ab415b49d21ee6db08693a343ae801a  apps/vscode/src/sdk/sdk-task-start-coordinator.ts
+e1ee786e7a5c257988ce6f61876051537f6cbb5937cc5d303f0a726ff83719c0  apps/vscode/src/sdk/__tests__/opd01c9c1c3.f2-transport-discriminator.test.ts
+c4f1bdf49e17fb633f8dc17dac4269945ad5b37beac97e3c5e80a2a0c8e5a4a7  apps/vscode/vitest.config.opd01c9c1c3.ts
+494e4981a41e52849130d33ee8aef0f4bcb830aecd28333546dea90a01420859  apps/vscode/src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts
+d7d4c4ee5cc03547af72257df7c1548571b40afb896cc382ff35b4c78fb8e7e7  apps/vscode/src/sdk/__tests__/opd01c9c1c11.w3b-c-completion-barrier.test.ts
+68507af147caca3780416aac3d6e2ea93e87cfe117f165f1f9defeca682d4406  apps/vscode/vitest.config.opd01c9c1c11.ts
+92abb3a4bb273dd471990d55d9b3f2247f1fc5778a065f5edbd35439b420ef44  tools/formal-verification/verification/opd01c9c1c11.harness.dfy
+6bb0cdd6fa97c3826a20f57b4cb67e0a77b5c2c74dc0faadc4010c6765b2297c  tools/formal-verification/verification/opd01c9c1c11.w3b.expected-rows.json
+090c498e09bf0ec175b692254f8d3b7c305086ad5274050bcc6cd4d53d8a263f  tools/formal-verification/verification/opd01c9c1c10.composed-owner-lifecycle.dfy
+892038891eb1ba8b3a77785b5889c8979d725529d9fd6cfa2c23f1dba2510b28  tools/formal-verification/verification/opd01c9c1c10.harness.dfy
+--- C11 evidence manifest ---
+81

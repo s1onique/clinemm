@@ -1,0 +1,14 @@
+=== dafny/tool versions ===
+4.11.0
+Z3 version 4.16.0 - 64 bit
+v22.22.3
+=== VERIFY C10 model opd01c9c1c10.composed-owner-lifecycle.dfy ===
+
+Dafny program verifier finished with 22 verified, 0 errors
+=== VERIFY C11 harness opd01c9c1c11.harness.dfy ===
+
+Dafny program verifier finished with 9 verified, 0 errors
+=== AUDIT C10 model ===
+Dafny auditor completed with 0 findings
+=== AUDIT C11 harness ===
+Dafny auditor completed with 0 findings
