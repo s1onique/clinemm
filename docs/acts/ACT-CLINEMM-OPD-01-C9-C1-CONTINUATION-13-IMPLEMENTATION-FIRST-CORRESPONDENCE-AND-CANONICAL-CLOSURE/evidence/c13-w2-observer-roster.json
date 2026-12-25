@@ -1,0 +1,777 @@
+{
+  "required": 19,
+  "executed": 19,
+  "compared": 19,
+  "passed": 19,
+  "problems": {
+    "missing": [],
+    "malformed": [],
+    "divergent": [],
+    "notEmpty": []
+  },
+  "rows": {
+    "OPD01C9C1C13_ROSTER": {
+      "required": 10,
+      "executed": 10,
+      "compared": 10,
+      "passed": 10,
+      "skipped": 0,
+      "duplicateIds": [],
+      "duplicateObservations": [],
+      "extraOracleIds": []
+    },
+    "OPD01C9C1C13_MISMATCHES": [],
+    "OPD01C9C1C13_PRE_POST": [
+      {
+        "id": "C11_F6_7_DEPOSIT_ORDINARY_CORRECTED",
+        "observedId": "F6_7_DEPOSIT_ORDINARY",
+        "scenario": "ordinary",
+        "kind": "retain",
+        "compared": true,
+        "passed": true
+      },
+      {
+        "id": "C11_F6_8_RELEASE_ORDINARY_AWAITING_FOLLOWUP_CORRECTED",
+        "observedId": "F6_8_RELEASE_ORDINARY_AWAITING_FOLLOWUP",
+        "scenario": "ordinary",
+        "kind": "release",
+        "compared": true,
+        "passed": true,
+        "evidence": {
+          "pre": {
+            "truthfulPhase": "Streaming",
+            "seq": 2,
+            "causeTag": "unavailable",
+            "writerId": "session-event-pending-prompt-submitted",
+            "markerBound": "true",
+            "effective": 0,
+            "raw": 1,
+            "markerSessionId": "1797838911001_opdc8A",
+            "markerOwnerGeneration": 2,
+            "acceptedOwnerGeneration": 2,
+            "activeSessionId": "1797838911001_opdc8A",
+            "committedPhaseKey": "streaming"
+          },
+          "post": {
+            "truthfulPhase": "AwaitingFollowup",
+            "seq": 5,
+            "causeTag": "unavailable",
+            "writerId": "session-event-turn-complete-resumable-straggler-preserve",
+            "markerBound": "false",
+            "effective": 1,
+            "raw": 2,
+            "acceptedOwnerGeneration": 2,
+            "activeSessionId": "1797838911001_opdc8A",
+            "committedPhaseKey": "awaiting_followup"
+          },
+          "modelStampChanged": true,
+          "terminalPublications": 1,
+          "controlPublications": 0,
+          "rawPublications": 1
+        }
+      },
+      {
+        "id": "C11_F6_8B_DUPLICATE_RELEASE_NOOP_CORRECTED",
+        "observedId": "F6_8B_DUPLICATE_RELEASE_NOOP",
+        "scenario": "ordinary",
+        "kind": "duplicate",
+        "compared": true,
+        "passed": true,
+        "evidence": {
+          "pre": {
+            "truthfulPhase": "AwaitingFollowup",
+            "seq": 5,
+            "causeTag": "unavailable",
+            "writerId": "session-event-turn-complete-resumable-straggler-preserve",
+            "markerBound": "false",
+            "effective": 1,
+            "raw": 2,
+            "acceptedOwnerGeneration": 2,
+            "activeSessionId": "1797838911001_opdc8A",
+            "committedPhaseKey": "awaiting_followup"
+          },
+          "post": {
+            "truthfulPhase": "AwaitingFollowup",
+            "seq": 5,
+            "causeTag": "unavailable",
+            "writerId": "session-event-turn-complete-resumable-straggler-preserve",
+            "markerBound": "false",
+            "effective": 1,
+            "raw": 2,
+            "acceptedOwnerGeneration": 2,
+            "activeSessionId": "1797838911001_opdc8A",
+            "committedPhaseKey": "awaiting_followup"
+          },
+          "modelStampChanged": false,
+          "terminalPublications": 0,
+          "controlPublications": 0,
+          "rawPublications": 0
+        }
+      },
+      {
+        "id": "C11_F6_8C_RETAIN_ORDINARY_BLOCKER_CORRECTED",
+        "observedId": "F6_8C_RETAIN_ORDINARY_BLOCKER",
+        "scenario": "ordinary",
+        "kind": "retain",
+        "compared": true,
+        "passed": true,
+        "evidence": {
+          "pre": {
+            "truthfulPhase": "Streaming",
+            "seq": 2,
+            "causeTag": "unavailable",
+            "writerId": "session-event-pending-prompt-submitted",
+            "markerBound": "true",
+            "effective": 0,
+            "raw": 1,
+            "markerSessionId": "1797838911001_opdc8A",
+            "markerOwnerGeneration": 2,
+            "acceptedOwnerGeneration": 2,
+            "activeSessionId": "1797838911001_opdc8A",
+            "committedPhaseKey": "streaming"
+          },
+          "post": {
+            "truthfulPhase": "Streaming",
+            "seq": 2,
+            "causeTag": "unavailable",
+            "writerId": "session-event-pending-prompt-submitted",
+            "markerBound": "true",
+            "effective": 0,
+            "raw": 1,
+            "markerSessionId": "1797838911001_opdc8A",
+            "markerOwnerGeneration": 2,
+            "acceptedOwnerGeneration": 2,
+            "activeSessionId": "1797838911001_opdc8A",
+            "committedPhaseKey": "streaming"
+          },
+          "modelStampChanged": false,
+          "terminalPublications": 0,
+          "controlPublications": 0,
+          "rawPublications": 0
+        }
+      },
+      {
+        "id": "C11_F6_3_DEPOSIT_INTERRUPTED_CORRECTED",
+        "observedId": "F6_3_DEPOSIT_INTERRUPTED",
+        "scenario": "a2b",
+        "kind": "retain",
+        "compared": true,
+        "passed": true
+      },
+      {
+        "id": "C11_F6_4_RETAIN_BLOCKER_CORRECTED",
+        "observedId": "F6_4_RETAIN_BLOCKER",
+        "scenario": "a2b",
+        "kind": "retain",
+        "compared": true,
+        "passed": true,
+        "evidence": {
+          "pre": {
+            "truthfulPhase": "Streaming",
+            "seq": 2,
+            "causeTag": "unavailable",
+            "writerId": "session-event-pending-prompt-submitted",
+            "markerBound": "true",
+            "effective": 0,
+            "raw": 1,
+            "markerSessionId": "1797838911001_opdc8A",
+            "markerOwnerGeneration": 2,
+            "acceptedOwnerGeneration": 2,
+            "activeSessionId": "1797838911001_opdc8A",
+            "committedPhaseKey": "streaming"
+          },
+          "post": {
+            "truthfulPhase": "Streaming",
+            "seq": 2,
+            "causeTag": "unavailable",
+            "writerId": "session-event-pending-prompt-submitted",
+            "markerBound": "true",
+            "effective": 0,
+            "raw": 1,
+            "markerSessionId": "1797838911001_opdc8A",
+            "markerOwnerGeneration": 2,
+            "acceptedOwnerGeneration": 2,
+            "activeSessionId": "1797838911001_opdc8A",
+            "committedPhaseKey": "streaming"
+          },
+          "modelStampChanged": false,
+          "terminalPublications": 0,
+          "controlPublications": 0,
+          "rawPublications": 0
+        }
+      },
+      {
+        "id": "C11_F6_5_RELEASE_INTERRUPTED_RESUMABLE_CORRECTED",
+        "observedId": "F6_5_RELEASE_INTERRUPTED_RESUMABLE",
+        "scenario": "a2b",
+        "kind": "release",
+        "compared": true,
+        "passed": true,
+        "evidence": {
+          "pre": {
+            "truthfulPhase": "Streaming",
+            "seq": 2,
+            "causeTag": "unavailable",
+            "writerId": "session-event-pending-prompt-submitted",
+            "markerBound": "true",
+            "effective": 0,
+            "raw": 1,
+            "markerSessionId": "1797838911001_opdc8A",
+            "markerOwnerGeneration": 2,
+            "acceptedOwnerGeneration": 2,
+            "activeSessionId": "1797838911001_opdc8A",
+            "committedPhaseKey": "streaming"
+          },
+          "post": {
+            "truthfulPhase": "Resumable",
+            "seq": 5,
+            "causeTag": "execution_stagnation_exhausted",
+            "writerId": "session-event-turn-complete-interrupted-resumable",
+            "markerBound": "false",
+            "effective": 1,
+            "raw": 2,
+            "acceptedOwnerGeneration": 2,
+            "activeSessionId": "1797838911001_opdc8A",
+            "committedPhaseKey": "resumable"
+          },
+          "modelStampChanged": true,
+          "terminalPublications": 1,
+          "controlPublications": 0,
+          "rawPublications": 1
+        }
+      },
+      {
+        "id": "C11_F6_6_DUPLICATE_RELEASE_NOOP_CORRECTED",
+        "observedId": "F6_6_DUPLICATE_RELEASE_NOOP",
+        "scenario": "a2b",
+        "kind": "duplicate",
+        "compared": true,
+        "passed": true,
+        "evidence": {
+          "pre": {
+            "truthfulPhase": "Resumable",
+            "seq": 5,
+            "causeTag": "execution_stagnation_exhausted",
+            "writerId": "session-event-turn-complete-interrupted-resumable",
+            "markerBound": "false",
+            "effective": 1,
+            "raw": 2,
+            "acceptedOwnerGeneration": 2,
+            "activeSessionId": "1797838911001_opdc8A",
+            "committedPhaseKey": "resumable"
+          },
+          "post": {
+            "truthfulPhase": "Resumable",
+            "seq": 5,
+            "causeTag": "execution_stagnation_exhausted",
+            "writerId": "session-event-turn-complete-interrupted-resumable",
+            "markerBound": "false",
+            "effective": 1,
+            "raw": 2,
+            "acceptedOwnerGeneration": 2,
+            "activeSessionId": "1797838911001_opdc8A",
+            "committedPhaseKey": "resumable"
+          },
+          "modelStampChanged": false,
+          "terminalPublications": 0,
+          "controlPublications": 0,
+          "rawPublications": 0
+        }
+      },
+      {
+        "id": "C11_F6_10_SUPERSEDE_GENERATION_CORRECTED",
+        "observedId": "F6_10_SUPERSEDE_GENERATION",
+        "scenario": "a2d",
+        "kind": "supersede",
+        "compared": true,
+        "passed": true,
+        "evidence": {
+          "pre": {
+            "truthfulPhase": "Streaming",
+            "seq": 2,
+            "causeTag": "unavailable",
+            "writerId": "session-event-pending-prompt-submitted",
+            "markerBound": "true",
+            "effective": 0,
+            "raw": 1,
+            "markerSessionId": "1797838911001_opdc8A",
+            "markerOwnerGeneration": 2,
+            "acceptedOwnerGeneration": 2,
+            "activeSessionId": "1797838911001_opdc8A",
+            "committedPhaseKey": "streaming"
+          },
+          "post": {
+            "truthfulPhase": "Streaming",
+            "seq": 5,
+            "causeTag": "unavailable",
+            "writerId": "session-event-pending-prompt-submitted",
+            "markerBound": "true",
+            "effective": 0,
+            "raw": 2,
+            "markerSessionId": "1797838911001_opdc8A",
+            "markerOwnerGeneration": 2,
+            "acceptedOwnerGeneration": 3,
+            "activeSessionId": "1797838911001_opdc8A",
+            "committedPhaseKey": "streaming"
+          },
+          "modelStampChanged": false,
+          "terminalPublications": 0,
+          "controlPublications": 1,
+          "rawPublications": 1
+        }
+      },
+      {
+        "id": "C11_F6_11_OBSOLETE_DISCARD_CORRECTED",
+        "observedId": "F6_11_OBSOLETE_DISCARD_NO_PUBLICATION",
+        "scenario": "a2d",
+        "kind": "discard",
+        "compared": true,
+        "passed": true,
+        "evidence": {
+          "pre": {
+            "truthfulPhase": "Streaming",
+            "seq": 5,
+            "causeTag": "unavailable",
+            "writerId": "session-event-pending-prompt-submitted",
+            "markerBound": "true",
+            "effective": 0,
+            "raw": 2,
+            "markerSessionId": "1797838911001_opdc8A",
+            "markerOwnerGeneration": 2,
+            "acceptedOwnerGeneration": 3,
+            "activeSessionId": "1797838911001_opdc8A",
+            "committedPhaseKey": "streaming"
+          },
+          "post": {
+            "truthfulPhase": "Streaming",
+            "seq": 5,
+            "causeTag": "unavailable",
+            "writerId": "session-event-pending-prompt-submitted",
+            "markerBound": "false",
+            "effective": 0,
+            "raw": 2,
+            "acceptedOwnerGeneration": 3,
+            "activeSessionId": "1797838911001_opdc8A",
+            "committedPhaseKey": "streaming"
+          },
+          "modelStampChanged": false,
+          "terminalPublications": 0,
+          "controlPublications": 0,
+          "rawPublications": 0
+        }
+      }
+    ],
+    "OPD01C9C1C13_ORACLE_IDENTITY": {
+      "receiptPath": "/tmp/c13-scratch/receipt.json",
+      "argv": [
+        "node",
+        "/tmp/c13-scratch/oracle1/opd01c9c1c13.js"
+      ],
+      "nodeExit": 0,
+      "compiledJsPath": "/tmp/c13-scratch/oracle1/opd01c9c1c13.js",
+      "compiledJsSize": 172818,
+      "compiledJsSha256": "d250bd9758d6d33e7c4eb4cbdb8e71b77fb04e4a3c56ee105a57e8e122bc59c6",
+      "rawStdoutSha256": "c1b3ddb2d1a6f8788e87e30e9286d9e1c80b30e473694f59dba5a0918578d08c",
+      "rowCount": 10
+    },
+    "OPD01C9C1C13_ORACLE_PROBLEMS": [],
+    "OPD01C9C1C13_CONSERVATION_PROBLEMS": [],
+    "OPD01C9C1C13_F1_ACTIVATION": {
+      "activation": {
+        "pending": true,
+        "owner": null,
+        "running": false,
+        "phase": "streaming",
+        "publications": [
+          [
+            "streaming",
+            "session-event-pending-prompt-submitted",
+            "CONTROL"
+          ]
+        ]
+      },
+      "ownerAfterSuccessor": true,
+      "multiplicity": {
+        "raw": 2,
+        "settlements": 1,
+        "controls": 1,
+        "unclassified": 0,
+        "settlementMultiplicityByOccurrence": {
+          "run_js13Cpe9": 1
+        },
+        "distinctSettlementOccurrences": 1,
+        "settlementWriters": [
+          "session-event-turn-complete-interrupted-resumable"
+        ]
+      },
+      "raw": [
+        [
+          "streaming",
+          "session-event-pending-prompt-submitted",
+          "CONTROL",
+          null
+        ],
+        [
+          "resumable",
+          "session-event-turn-complete-interrupted-resumable",
+          "TERMINAL_SETTLEMENT",
+          "run_js13Cpe9"
+        ]
+      ]
+    },
+    "OPD01C9C1C13_F1_STEER": {
+      "afterSteer": {
+        "emittedTypes": [
+          "pending_prompts",
+          "pending_prompts",
+          "pending_prompt_submitted"
+        ],
+        "pending": true,
+        "owner": null,
+        "generation": 1,
+        "publications": [
+          [
+            "streaming",
+            "session-event-pending-prompt-submitted",
+            "CONTROL"
+          ]
+        ]
+      },
+      "boundSuccessor": true,
+      "multiplicity": {
+        "raw": 2,
+        "settlements": 1,
+        "controls": 1,
+        "unclassified": 0,
+        "settlementMultiplicityByOccurrence": {
+          "run_m_WjQfmt": 1
+        },
+        "distinctSettlementOccurrences": 1,
+        "settlementWriters": [
+          "session-event-turn-complete-interrupted-resumable"
+        ]
+      }
+    },
+    "OPD01C9C1C13_F1_FRESH_INITTASK": {
+      "id": "C13_F1_FRESH_INITTASK_S7_FENCE_S8_POSITIVE_CONTROL",
+      "pendingStartSendCount": "1",
+      "pendingStartPublications": "4",
+      "abandonedResult": "undefined",
+      "fenceAuthorityEqual": "true",
+      "fenceBoundaryEqual": "true",
+      "fenceOccurrenceEqual": "true",
+      "fenceSendDelta": "0",
+      "positiveControlTask": "string",
+      "positiveControlDistinct": "true",
+      "distinctOccurrences": "2"
+    },
+    "OPD01C9C1C13_F1_ROSTER": {
+      "required": 1,
+      "executed": 1,
+      "compared": 1,
+      "passed": 1,
+      "missing": [],
+      "extra": [],
+      "duplicateIds": []
+    },
+    "OPD01C9C1C13_F3_REJECTION": {
+      "acceptedOwner": true,
+      "staleUnchanged": true,
+      "foreignUnchanged": true,
+      "missingUnchanged": true,
+      "genuineChanged": true,
+      "seamClassification": {
+        "stale": "REAL_PRODUCTION_SEAM (genuine other-generation producer event)",
+        "foreign": "SYNTHETIC re-addressing of a real event",
+        "missing": "SYNTHETIC modified replay",
+        "genuine": "REAL_PRODUCTION_SEAM"
+      }
+    },
+    "OPD01C9C1C13_F4_ROSTER": {
+      "awaitingFollowup": {
+        "phase": "awaiting_followup",
+        "writer": "session-event-turn-complete-resumable-straggler-preserve",
+        "occurrence": null
+      },
+      "resumable": {
+        "phase": "resumable",
+        "writer": "session-event-turn-complete-interrupted-resumable",
+        "occurrence": "run_NNcKTrV8"
+      },
+      "error": {
+        "phase": "error",
+        "writer": "session-event-turn-complete-error",
+        "seq": 6,
+        "settlements": 1
+      },
+      "errorRuntimeTypes": [
+        "run-started",
+        "message-added",
+        "turn-started",
+        "execution-state-changed",
+        "run-failed"
+      ]
+    },
+    "OPD01C9C1C13_F5_CHAIN": {
+      "chain": [
+        {
+          "label": "A",
+          "runId": "run_t1eQG1NJ",
+          "gen": "2",
+          "phase": "streaming"
+        },
+        {
+          "label": "B",
+          "runId": "run_6HmvEn_v",
+          "gen": "4",
+          "phase": "streaming"
+        },
+        {
+          "label": "C",
+          "runId": "run_JCMR_IDh",
+          "gen": "6",
+          "phase": "streaming"
+        }
+      ],
+      "afterFirstSettlement": {
+        "raw": 4,
+        "settlements": 1,
+        "controls": 3,
+        "unclassified": 0,
+        "settlementMultiplicityByOccurrence": {
+          "run_JCMR_IDh": 1
+        },
+        "distinctSettlementOccurrences": 1,
+        "settlementWriters": [
+          "session-event-turn-complete-interrupted-resumable"
+        ]
+      },
+      "afterDuplicate": {
+        "raw": 4,
+        "settlements": 1,
+        "controls": 3,
+        "unclassified": 0,
+        "settlementMultiplicityByOccurrence": {
+          "run_JCMR_IDh": 1
+        },
+        "distinctSettlementOccurrences": 1,
+        "settlementWriters": [
+          "session-event-turn-complete-interrupted-resumable"
+        ]
+      },
+      "afterReeval": {
+        "raw": 4,
+        "settlements": 1,
+        "controls": 3,
+        "unclassified": 0,
+        "settlementMultiplicityByOccurrence": {
+          "run_JCMR_IDh": 1
+        },
+        "distinctSettlementOccurrences": 1,
+        "settlementWriters": [
+          "session-event-turn-complete-interrupted-resumable"
+        ]
+      },
+      "afterStale": {
+        "raw": 4,
+        "settlements": 1,
+        "controls": 3,
+        "unclassified": 0,
+        "settlementMultiplicityByOccurrence": {
+          "run_JCMR_IDh": 1
+        },
+        "distinctSettlementOccurrences": 1,
+        "settlementWriters": [
+          "session-event-turn-complete-interrupted-resumable"
+        ]
+      },
+      "afterDistinct": {
+        "raw": 6,
+        "settlements": 2,
+        "controls": 4,
+        "unclassified": 0,
+        "settlementMultiplicityByOccurrence": {
+          "run_JCMR_IDh": 1,
+          "run_QL-6u0mg": 1
+        },
+        "distinctSettlementOccurrences": 2,
+        "settlementWriters": [
+          "session-event-turn-complete-interrupted-resumable",
+          "session-event-turn-complete-interrupted-resumable"
+        ]
+      },
+      "raw": [
+        [
+          "streaming",
+          "session-event-pending-prompt-submitted",
+          "CONTROL",
+          null
+        ],
+        [
+          "streaming",
+          "session-event-pending-prompt-submitted",
+          "CONTROL",
+          null
+        ],
+        [
+          "streaming",
+          "session-event-pending-prompt-submitted",
+          "CONTROL",
+          null
+        ],
+        [
+          "resumable",
+          "session-event-turn-complete-interrupted-resumable",
+          "TERMINAL_SETTLEMENT",
+          "run_JCMR_IDh"
+        ],
+        [
+          "streaming",
+          "session-event-pending-prompt-submitted",
+          "CONTROL",
+          null
+        ],
+        [
+          "resumable",
+          "session-event-turn-complete-interrupted-resumable",
+          "TERMINAL_SETTLEMENT",
+          "run_QL-6u0mg"
+        ]
+      ]
+    },
+    "OPD01C9C1C13_F6_BRANCH_ORDER": {
+      "retainCtx": {
+        "scopeBound": true,
+        "authorityBound": true,
+        "authoritativePhase": false,
+        "unobserved": [
+          "unattributableJob",
+          "containmentFailed"
+        ]
+      },
+      "retainBranch": "retain (ownerStillRunning decided)",
+      "retainMarker": "true->true",
+      "retainRawDelta": 0,
+      "discardCtx": {
+        "scopeBound": true,
+        "authorityBound": false,
+        "authoritativePhase": false,
+        "unobserved": [
+          "unattributableJob",
+          "containmentFailed"
+        ]
+      },
+      "discardBranch": "obsolete-discard",
+      "discardMarker": "true->false",
+      "discardRawDelta": 0
+    },
+    "OPD01C9C1C13_F6_COMPLETION_BARRIER": {
+      "before": {
+        "raw": 1,
+        "settlements": 0,
+        "controls": 1,
+        "unclassified": 0,
+        "settlementMultiplicityByOccurrence": {},
+        "distinctSettlementOccurrences": 0,
+        "settlementWriters": []
+      },
+      "after": {
+        "raw": 1,
+        "settlements": 0,
+        "controls": 1,
+        "unclassified": 0,
+        "settlementMultiplicityByOccurrence": {},
+        "distinctSettlementOccurrences": 0,
+        "settlementWriters": []
+      },
+      "barrierDistinctFromQ5Release": true
+    },
+    "OPD01C9C1C13_F6_SURVIVED": {
+      "id": "C13_F6_COMPLETED_MARKER_SURVIVED",
+      "markerBeforeCommit": "true",
+      "markerAfterCommit": "true",
+      "phaseBeforeCommit": "completed",
+      "phaseAfterCommit": "completed",
+      "completedWriter": "session-event-turn-complete-completed",
+      "commits": "1",
+      "submissions": "1"
+    },
+    "OPD01C9C1C13_SURVIVED_ROSTER": {
+      "required": 1,
+      "executed": 1,
+      "compared": 1,
+      "passed": 1,
+      "missing": [],
+      "extra": [],
+      "duplicateIds": []
+    },
+    "OPD01C9C1C13_W3BC_ROSTER": {
+      "C13_VCC03I_REQUESTED_ONLY": {
+        "id": "C13_VCC03I_REQUESTED_ONLY",
+        "settlements": "0",
+        "requests": "1",
+        "writer": "<none>",
+        "submissions": "1"
+      },
+      "C13_VCC03I_APPLIED": {
+        "id": "C13_VCC03I_APPLIED",
+        "settlements": "1",
+        "requests": "0",
+        "writer": "session-event-turn-complete-completed",
+        "submissions": "1"
+      },
+      "C13_VCC03I_SAME_OCCURRENCE_REPEAT": {
+        "id": "C13_VCC03I_SAME_OCCURRENCE_REPEAT",
+        "settlements": "0",
+        "requests": "0",
+        "writer": "session-event-turn-complete-completed",
+        "submissions": "1"
+      },
+      "C13_VCC03I_NO_REQUEST_CONTROL": {
+        "id": "C13_VCC03I_NO_REQUEST_CONTROL",
+        "settlements": "0",
+        "requests": "0",
+        "writer": "<none>",
+        "submissions": "0"
+      },
+      "requestedOutcome": "delivered"
+    },
+    "OPD01C9C1C13_P1_MULTIPLICITY": {
+      "ordinary": {
+        "raw": 2,
+        "settlements": 1,
+        "controls": 1,
+        "unclassified": 0,
+        "settlementMultiplicityByOccurrence": {
+          "<no-occurrence>": 1
+        },
+        "distinctSettlementOccurrences": 1,
+        "settlementWriters": [
+          "session-event-turn-complete-resumable-straggler-preserve"
+        ]
+      },
+      "a2b": {
+        "raw": 2,
+        "settlements": 1,
+        "controls": 1,
+        "unclassified": 0,
+        "settlementMultiplicityByOccurrence": {
+          "run_z4u2EgQq": 1
+        },
+        "distinctSettlementOccurrences": 1,
+        "settlementWriters": [
+          "session-event-turn-complete-interrupted-resumable"
+        ]
+      },
+      "a2d": {
+        "raw": 2,
+        "settlements": 0,
+        "controls": 2,
+        "unclassified": 0,
+        "settlementMultiplicityByOccurrence": {},
+        "distinctSettlementOccurrences": 0,
+        "settlementWriters": []
+      }
+    }
+  }
+}
