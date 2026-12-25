@@ -1170,3 +1170,78 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3b B -- authoritative-phase 
 		expect(afterCancel[0]?.writerId).toBe("controller-cancel-task")
 	})
 })
+
+// ============================================================================
+// P1 -- CORRECTED PUBLICATION CLASSIFIER (source-faithful writer identity).
+//
+// The inherited C7/C9/C10 capture classifies authority by the PHASE alone
+// (`isTerminalAuthorityPhase`), so an INDEPENDENT operator cancel that writes
+// `resumable` (writer `controller-cancel-task`) is wrongly counted as an
+// applied terminal settlement. This corrected observer classifies from the
+// ACTUAL committed writer identity instead.
+// ============================================================================
+type C11PublicationClass = "RELEASE_SETTLEMENT" | "ORDINARY_TERMINAL_HANDOFF" | "INDEPENDENT_CONTROL" | "UNCLASSIFIED"
+
+const C11_RELEASE_SETTLEMENT_WRITERS: ReadonlySet<string> = new Set(["session-event-turn-complete-resumable-straggler-preserve"])
+const C11_ORDINARY_TERMINAL_WRITERS: ReadonlySet<string> = new Set([
+	"session-event-turn-complete-awaiting-followup",
+	"session-event-turn-complete-awaiting-followup-liveness",
+])
+const C11_INDEPENDENT_CONTROL_WRITERS: ReadonlySet<string> = new Set([
+	"controller-cancel-task",
+	"controller-clear-task",
+	"controller-restore-checkpoint",
+	"controller-edit-message-and-regenerate",
+	"controller-epoch-transition-reseed",
+	"controller-on-send-error",
+	"session-event-pending-prompt-submitted",
+	"followup-auto-continue-starting",
+	"followup-on-follow-up-abandoned",
+	"unknown-legacy-writer",
+])
+
+function classifyC11Publication(writerId: string | null): C11PublicationClass {
+	if (writerId !== null && C11_RELEASE_SETTLEMENT_WRITERS.has(writerId)) return "RELEASE_SETTLEMENT"
+	if (writerId !== null && C11_ORDINARY_TERMINAL_WRITERS.has(writerId)) return "ORDINARY_TERMINAL_HANDOFF"
+	if (writerId !== null && C11_INDEPENDENT_CONTROL_WRITERS.has(writerId)) return "INDEPENDENT_CONTROL"
+	return "UNCLASSIFIED"
+}
+
+function countByClass(pubs: readonly F6CommittedPublication[]): Record<C11PublicationClass, number> {
+	const counts: Record<C11PublicationClass, number> = {
+		RELEASE_SETTLEMENT: 0,
+		ORDINARY_TERMINAL_HANDOFF: 0,
+		INDEPENDENT_CONTROL: 0,
+		UNCLASSIFIED: 0,
+	}
+	for (const p of pubs) counts[classifyC11Publication(p.writerId)] += 1
+	return counts
+}
+
+describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 P1 -- writer-based publication classifier", () => {
+	it("DISCRIMINATOR: an independent cancel (controller-cancel-task, resumable) is a CONTROL, not a terminal settlement; the deferred release IS a settlement", async () => {
+		const ordinary = await runOrdinaryQ5Scenario()
+		const ordinaryClasses = countByClass(ordinary.publications)
+		console.log("OPD01C9C1C11_P1_ORDINARY_CLASSES=" + JSON.stringify(ordinaryClasses))
+		console.log("OPD01C9C1C11_P1_ORDINARY_WRITERS=" + JSON.stringify(ordinary.publications.map((p) => [p.phase, p.writerId])))
+		// the deferred ordinary release is ONE applied settlement; the pending-prompt write is a control
+		expect(ordinaryClasses.RELEASE_SETTLEMENT).toBe(1)
+		expect(ordinaryClasses.INDEPENDENT_CONTROL).toBe(1)
+		expect(ordinaryClasses.UNCLASSIFIED).toBe(0)
+
+		const authoritative = await runAuthoritativePhaseDiscardScenario()
+		const authClasses = countByClass(authoritative.publications)
+		console.log("OPD01C9C1C11_P1_AUTH_CLASSES=" + JSON.stringify(authClasses))
+		console.log(
+			"OPD01C9C1C11_P1_AUTH_WRITERS=" + JSON.stringify(authoritative.publications.map((p) => [p.phase, p.writerId])),
+		)
+		// the cancel wrote `resumable` but is an INDEPENDENT CONTROL -- NOT a settlement
+		expect(authoritative.publications.some((p) => p.writerId === "controller-cancel-task")).toBe(true)
+		expect(authClasses.RELEASE_SETTLEMENT).toBe(0)
+		expect(authClasses.INDEPENDENT_CONTROL).toBe(2)
+		expect(authClasses.UNCLASSIFIED).toBe(0)
+		// the old phase-only classifier wrongly counted the cancel as a settlement
+		const oldCount = authoritative.publications.filter((p) => p.authority === "TERMINAL_SETTLEMENT").length
+		expect(oldCount).toBe(1)
+	})
+})
