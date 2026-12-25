@@ -39,7 +39,6 @@ import type {
 	ExecutionStagnationTerminalObservation,
 } from "@cline/shared"
 import { decideExecutionStagnationTermination } from "@cline/shared"
-import { PendingPromptsController } from "@cline-internal/core/runtime/turn-queue/pending-prompt-service"
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import type { URI } from "vscode-uri"
 
@@ -233,6 +232,35 @@ async function loadRuntimeEventAdapter(): Promise<new () => RuntimeEventAdapterL
 		runtimeEventAdapterCtor = module.RuntimeEventAdapter
 	}
 	return runtimeEventAdapterCtor
+}
+
+// Real production `pending_prompt_submitted` producer, loaded from source via the
+// SAME dynamic-import precedent used for `RuntimeEventAdapter` (no
+// `@cline-internal` module resolution needed in the type layer).
+const PENDING_PROMPT_SERVICE_SOURCE = resolveNodePath(
+	__dirname,
+	"../../../../../sdk/packages/core/src/runtime/turn-queue/pending-prompt-service.ts",
+)
+interface PendingPromptsControllerLike {
+	enqueue(sessionId: string, entry: Record<string, unknown>): void
+	consumeSteer(sessionId: string): unknown
+}
+interface PendingPromptsControllerCtor {
+	new (deps: {
+		getSession: (sessionId: string) => unknown
+		emit: (event: Record<string, unknown>) => void
+		send: (input: Record<string, unknown>) => Promise<unknown>
+	}): PendingPromptsControllerLike
+}
+let pendingPromptsControllerCtor: PendingPromptsControllerCtor | undefined
+async function loadPendingPromptsController(): Promise<PendingPromptsControllerCtor> {
+	if (pendingPromptsControllerCtor === undefined) {
+		const module = (await import(/* @vite-ignore */ PENDING_PROMPT_SERVICE_SOURCE)) as {
+			PendingPromptsController: PendingPromptsControllerCtor
+		}
+		pendingPromptsControllerCtor = module.PendingPromptsController
+	}
+	return pendingPromptsControllerCtor
 }
 
 const PRODUCTION_POLICY = {
@@ -429,7 +457,8 @@ async function settle(): Promise<void> {
  * (`PendingPromptsController`). Its `deps.emit` is the SAME registered-transport
  * fan-out, so the authentic payload reaches the production listener.
  */
-function driveRealPendingPromptProducer(sessionId: string, prompt: string): void {
+async function driveRealPendingPromptProducer(sessionId: string, prompt: string): Promise<void> {
+	const Ctor = await loadPendingPromptsController()
 	const session = {
 		sessionId,
 		pendingPrompts: [] as unknown[],
@@ -438,10 +467,10 @@ function driveRealPendingPromptProducer(sessionId: string, prompt: string): void
 		status: "running" as const,
 		agent: { canStartRun: () => false, notifyPendingUserMessage: () => {} },
 	}
-	const producer = new PendingPromptsController({
+	const producer = new Ctor({
 		getSession: (id: string) => (id === sessionId ? (session as never) : undefined),
-		emit: (event) => sessionHostDouble.deliver(event),
-		send: async () => ({}),
+		emit: (event: Record<string, unknown>) => sessionHostDouble.deliver(event),
+		send: async (): Promise<unknown> => ({}),
 	})
 	// Ordinary user follow-up: `runtimeControlKind` undefined (host control only).
 	producer.enqueue(sessionId, { prompt, delivery: "steer" })
@@ -565,7 +594,7 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-02 W1 — real-transport activat
 		// follow-up — the REAL pending_prompt_submitted producer drives supersession
 		// #2 through the REGISTERED transport.
 		const deliveredBefore = sessionHostDouble.state.delivered.length
-		driveRealPendingPromptProducer(resumedSession, "continue the resumed task")
+		await driveRealPendingPromptProducer(resumedSession, "continue the resumed task")
 		await waitFor(
 			() => sessionHostDouble.state.delivered.slice(deliveredBefore).some((d) => d.type === "pending_prompt_submitted"),
 			"authentic pending_prompt_submitted delivered",
@@ -632,7 +661,7 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-02 W1 — real-transport activat
 			authorityAtSend.push(authority(c))
 			boundaryAtSend.push(boundary(c))
 			await produceThroughRegisteredTransport(String(input.sessionId ?? ""))
-			return {}
+			return undefined
 		})
 
 		// Fresh task B via the genuine initTask activation producer.
@@ -690,7 +719,7 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-02 W1 — real-transport activat
 		// B's send boundary drives its real producer (so B's positive route binds).
 		sessionHostDouble.send.mockImplementationOnce(async (input: { sessionId?: string }) => {
 			await produceThroughRegisteredTransport(String(input.sessionId ?? ""))
-			return {}
+			return undefined
 		})
 
 		const abandonedPromise = c.initTask("task R3 superseded intent")
