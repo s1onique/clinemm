@@ -1,0 +1,31 @@
+(node:5950) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c9c1c9.ts:11:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:5982) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/opd01c9c1c9.f6-marker-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-09 W3b -- F6 real marker correspondence (REAL_PRODUCTION_SEAM, never LIVE) > F6-A2b/A2d: actual observed marker rows vs freshly compiled C8 oracle rows -- no skip, no filter
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/opd01c9c1c9.f6-marker-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-09 W3b -- F6 real marker correspondence (REAL_PRODUCTION_SEAM, never LIVE) > F6-A2b/A2d: actual observed marker rows vs freshly compiled C8 oracle rows -- no skip, no filter
+OPD01C9C1C9_IDENTITY_PROBLEMS=[]
+
+stdout | src/sdk/__tests__/opd01c9c1c9.f6-marker-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-09 W3b -- F6 real marker correspondence (REAL_PRODUCTION_SEAM, never LIVE) > F6-A2b/A2d: actual observed marker rows vs freshly compiled C8 oracle rows -- no skip, no filter
+OPD01C9C1C9_A2B_PUBLICATIONS=[{"phase":"streaming","writerId":"session-event-pending-prompt-submitted","seq":2,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"},{"phase":"resumable","writerId":"session-event-turn-complete-interrupted-resumable","seq":5,"cause":"execution_stagnation_exhausted","sourceOccurrence":"run_C-uUTbCo","authority":"TERMINAL_SETTLEMENT"}]
+OPD01C9C1C9_A2D_PUBLICATIONS=[{"phase":"streaming","writerId":"session-event-pending-prompt-submitted","seq":2,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"},{"phase":"streaming","writerId":"session-event-pending-prompt-submitted","seq":5,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"}]
+OPD01C9C1C9_OBSERVED_ROWS={"F6_0_FRESH":{"phase":"Idle","c8phase":"Idle","ownerBound":"false","ownerRun":"0","pending":"false","gen":"0","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"0","stamp":"1"},"F6_1_ACTIVATION":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"false","ownerRun":"0","pending":"true","gen":"1","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"0","stamp":"2"},"F6_2_BIND":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"0","stamp":"2"},"F6_3_DEPOSIT_INTERRUPTED":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"true","markerInterrupted":"true","markerGen":"2","markerOcc":"1","eff":"0","stamp":"2"},"F6_4_RETAIN_BLOCKER":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"true","markerInterrupted":"true","markerGen":"2","markerOcc":"1","eff":"0","stamp":"2"},"F6_5_RELEASE_INTERRUPTED_RESUMABLE":{"phase":"Resumable","c8phase":"Resumable","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"1","stamp":"5"},"F6_6_DUPLICATE_RELEASE_NOOP":{"phase":"Resumable","c8phase":"Resumable","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"1","stamp":"5"},"F6_9_DEPOSIT_BEFORE_SUPERSEDE":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"true","markerInterrupted":"true","markerGen":"2","markerOcc":"1","eff":"0","stamp":"2"},"F6_10_SUPERSEDE_GENERATION":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"false","ownerRun":"0","pending":"true","gen":"3","displacedBound":"true","displacedRun":"1","markerBound":"true","markerInterrupted":"true","markerGen":"2","markerOcc":"1","eff":"0","stamp":"5"},"F6_11_OBSOLETE_DISCARD_NO_PUBLICATION":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"false","ownerRun":"0","pending":"true","gen":"3","displacedBound":"true","displacedRun":"1","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"0","stamp":"5"}}
+OPD01C9C1C9_MISMATCHES=[]
+OPD01C9C1C9_COMPARED_ROWS=10
+
+ ✓ src/sdk/__tests__/opd01c9c1c9.f6-marker-correspondence.test.ts (1 test) 277ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:16:05
+   Duration  9.74s (transform 6.23s, setup 0ms, import 9.27s, tests 277ms, environment 0ms)
+

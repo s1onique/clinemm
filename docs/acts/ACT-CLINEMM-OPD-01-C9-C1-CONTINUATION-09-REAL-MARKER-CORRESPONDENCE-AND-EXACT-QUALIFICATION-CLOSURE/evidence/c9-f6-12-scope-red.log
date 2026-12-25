@@ -1,0 +1,26 @@
+(node:10593) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c9c1c9.ts:11:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:10621) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/opd01c9c1c9.f6-marker-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-09 W3b -- F6_12 known model discrepancy (RED retained) > F6_12: production DISCARDS an out-of-scope Q5 marker with no publication; frozen model expected RETAIN -> retained RED
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/opd01c9c1c9.f6-marker-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-09 W3b -- F6_12 known model discrepancy (RED retained) > F6_12: production DISCARDS an out-of-scope Q5 marker with no publication; frozen model expected RETAIN -> retained RED
+OPD01C9C1C9_F6_12_PUBLICATIONS=[{"phase":"streaming","writerId":"session-event-pending-prompt-submitted","seq":2,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"}]
+OPD01C9C1C9_F6_12_OBSERVED={"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"0","stamp":"2"}
+OPD01C9C1C9_F6_12_MISMATCHES=[{"id":"F6_12_SCOPE_INVALID_RETAIN","field":"markerBound","expected":"true","observed":"false"},{"id":"F6_12_SCOPE_INVALID_RETAIN","field":"markerInterrupted","expected":"true","observed":"none"},{"id":"F6_12_SCOPE_INVALID_RETAIN","field":"markerGen","expected":"2","observed":"-1"},{"id":"F6_12_SCOPE_INVALID_RETAIN","field":"markerOcc","expected":"1","observed":"-1"}]
+
+ ✓ src/sdk/__tests__/opd01c9c1c9.f6-marker-correspondence.test.ts (2 tests | 1 skipped) 249ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 1 skipped (2)
+   Start at  17:17:02
+   Duration  9.13s (transform 5.98s, setup 0ms, import 8.72s, tests 249ms, environment 0ms)
+
