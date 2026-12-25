@@ -23,7 +23,7 @@ import {
 	validateWitnessSet,
 	WitnessReportSchemaError,
 } from "../verification/opd01c5.witness.roster"
-import { OPD_C5_REPO_ROOT, sha256Hex, validateOpdSourceManifest } from "../verification/opd01c5.source-admission"
+import { OPD_C5_REPO_ROOT, OPD_SUBJECT_PATHS, sha256Hex, validateOpdSourceManifest } from "../verification/opd01c5.source-admission"
 import { OPD_C5C5_CONTROL_COUNT, OPD_C5C5_ROW_COUNT, OPD_TARGET } from "./kernels"
 
 // ACT-CLINEMM-OPD-01-A02-SOURCE-ADMISSION-SUCCESSOR-QUALIFICATION-01 — the
@@ -126,6 +126,11 @@ describe("OPD C5 — exact witness-set validator (W2)", () => {
 
 function readCanonical(): string {
 	return require("node:fs").readFileSync(join(OPD_C5_REPO_ROOT, OPD_TARGET.manifest), "utf8") as string
+}
+
+// Observe actual bytes independently of either the historical or the active manifest.
+function currentControllerDigestPrefix(): string {
+	return sha256Hex(readFileSync(join(OPD_C5_REPO_ROOT, OPD_SUBJECT_PATHS["production:SdkController"]!))).slice(0, 16)
 }
 
 // ACT-CLINEMM-OPD-01-C5-C2 — the canonical native A02 authority (digest + checked
@@ -759,16 +764,16 @@ describe("OPD C5-C4 — E6 successor conserves the OPD obligations (changed-dige
 		}
 	})
 
-	it("the preserved C5-C3 manifest remains byte-exact and still rejects the AA-05-09 drifted subject", () => {
+	it("the preserved C5-C3 manifest remains byte-exact and still rejects the current SdkController bytes", () => {
 		const c3Text = readC5c3Manifest()
 		expect(sha256Hex(c3Text)).toBe("5fa71063ef181d92c30e29423491aeddb381c591bc2c9990d79c65022bd0af1c")
 		const v = validateOpdSourceManifest(c3Text, OPD_C5_REPO_ROOT)
 		expect(v.ok).toBe(false)
-		// The preserved C5-C3 manifest still refuses the AA-05-09 drifted
-		// SdkController (plus this ACT's own successor binding-file edits).
+		// The preserved C5-C3 manifest must still refuse the current
+		// SdkController, regardless of later legitimate source changes.
 		expect(v.mismatched).toContain("production:SdkController")
 		expect(v.reasons.join("; ")).toContain(
-			"subject 'production:SdkController' hash mismatch: expected efff5b66f14deb30… actual d1ee6d61c286aa0b…",
+			`subject 'production:SdkController' hash mismatch: expected efff5b66f14deb30… actual ${currentControllerDigestPrefix()}…`,
 		)
 	})
 })
@@ -790,10 +795,21 @@ function readC5c4Manifest(): string {
 	)
 }
 
+// Preserve the original C5-C5 changed-digest ledger on the sealed predecessor,
+// and verify this deliberate current-source admission renewal separately.
+function readArchivedC5c5Manifest(): string {
+	return readFileSync(
+		join(OPD_C5_REPO_ROOT, ".factory/evidence/ACT-CLINEMM-OPD-01-A02-DOGFOOD-SOURCE-DRIFT-RECOVERY-01/predecessor-opd01c5c5.correspondence.manifest.json"),
+		"utf8",
+	)
+}
+
 describe("OPD C5-C5 — successor qualification of the genuine changed source (changed-digest ledger)", () => {
 	it("binds 56 subjects: 4 changed digests + 16 added successor bindings; no subject removed", () => {
 		const c4 = JSON.parse(readC5c4Manifest()).subjects as Record<string, string>
-		const c5 = JSON.parse(readCanonical()).subjects as Record<string, string>
+		const archived = readArchivedC5c5Manifest()
+		expect(sha256Hex(archived)).toBe("bc8b52c424c008b3b011854dc8b573845b9e0a61a708066eaa098d478967816f")
+		const c5 = JSON.parse(archived).subjects as Record<string, string>
 		expect(Object.keys(c5).length).toBe(56)
 		// No predecessor subject key is dropped.
 		expect(Object.keys(c4).filter((k) => !(k in c5))).toEqual([])
@@ -827,6 +843,24 @@ describe("OPD C5-C5 — successor qualification of the genuine changed source (c
 		])
 	})
 
+	it("dogfood source-admission renewal changes exactly the two authorized digests, preserving the original 56-subject roster", () => {
+		const prior = readArchivedC5c5Manifest()
+		const active = readCanonical()
+		const before = JSON.parse(prior).subjects as Record<string, string>
+		const after = JSON.parse(active).subjects as Record<string, string>
+		expect(Object.keys(after).sort()).toEqual(Object.keys(before).sort())
+		const changed = Object.keys(before).filter((key) => before[key] !== after[key]).sort()
+		expect(changed).toEqual(["gate:vtk-qualify", "production:SdkController"])
+		const oldVerdict = validateOpdSourceManifest(prior, OPD_C5_REPO_ROOT)
+		const newVerdict = validateOpdSourceManifest(active, OPD_C5_REPO_ROOT)
+		expect(oldVerdict.ok).toBe(false)
+		expect(oldVerdict.checked).toBe(56)
+		expect([...oldVerdict.mismatched].sort()).toEqual(changed)
+		expect(newVerdict.ok).toBe(true)
+		expect(newVerdict.checked).toBe(56)
+		expect(newVerdict.reasons).toEqual([])
+	})
+
 	it("the frozen predecessor models/digests are conserved byte-exact and the C5-C4 manifest still admits only its own subject", () => {
 		const c4 = JSON.parse(readC5c4Manifest()).subjects as Record<string, string>
 		const c5 = JSON.parse(readCanonical()).subjects as Record<string, string>
@@ -856,7 +890,7 @@ describe("OPD C5-C4 — F1 incident manifest mismatch reproduces at the OPD rout
 		const v = validateOpdSourceManifest(incidentText, OPD_C5_REPO_ROOT)
 		expect(v.mismatched).toEqual(["production:SdkController"])
 		expect(v.reasons.join("; ")).toContain(
-			"subject 'production:SdkController' hash mismatch: expected efff5b66f14deb30… actual d1ee6d61c286aa0b…",
+			`subject 'production:SdkController' hash mismatch: expected efff5b66f14deb30… actual ${currentControllerDigestPrefix()}…`,
 		)
 		const dir = mkdtempSync(join(tmpdir(), "opd-c5c4-f1-"))
 		let boundary = "NO_THROW"
@@ -870,7 +904,7 @@ describe("OPD C5-C4 — F1 incident manifest mismatch reproduces at the OPD rout
 		expect(boundary).toBe("OPD_A02_SOURCE_ADMISSION")
 		expect(detail).toContain("production:SdkController")
 		expect(detail).toContain("efff5b66f14deb30")
-		expect(detail).toContain("d1ee6d61c286aa0b")
+		expect(detail).toContain(currentControllerDigestPrefix())
 	})
 })
 
