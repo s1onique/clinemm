@@ -404,6 +404,9 @@ async function commitReserved(input: {
 	const readback = readExisting(target)
 	if (readback.kind === "refused") return refusedCommit(readback.cause)
 	if (readback.kind === "absent") return refusedCommit("readback_mismatch", "absent_after_commit")
+	// A readback candidate larger than the receipt budget is NOT the bytes this
+	// host wrote: refuse it without reading further.
+	if (readback.kind === "oversize") return refusedCommit("readback_mismatch", "oversize_after_commit")
 	const readbackSha256 = sha256Hex(readback.bytes)
 	if (readbackSha256 !== input.sha256 || readback.bytes.byteLength !== input.bytes.byteLength) {
 		return refusedCommit("readback_mismatch")
