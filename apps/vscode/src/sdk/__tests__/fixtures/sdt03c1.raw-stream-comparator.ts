@@ -207,9 +207,11 @@ export function compareRawStreams(args: {
 }
 
 /**
- * The frozen C1 continuation row schema (9 fields). Extended by Q2 in this SAME
- * single place so the positive gate and every negative control validate the
- * SAME frozen schema.
+ * The frozen C1 continuation row schema (14 fields). The baseline 7 fields keep
+ * their historical meaning; the 7 added fields carry the COMPOSED observations
+ * (caller order / actual returned extent + bounds / clip / continuity /
+ * post-publication disclosure). Extended in THIS single place so the positive
+ * gate and every negative control validate the SAME frozen schema.
  */
 export const SDT03C1_ROW_SCHEMA: RawRowSchema = {
 	prefix: "SDT03C1",
@@ -221,6 +223,13 @@ export const SDT03C1_ROW_SCHEMA: RawRowSchema = {
 		{ key: "matches", pattern: /^\d+$/ },
 		{ key: "ranges", pattern: /^\d+$/ },
 		{ key: "span", pattern: /^\d+$/ },
+		{ key: "caller", pattern: /^(\d+(,\d+)*|none)$/ },
+		{ key: "ret", pattern: /^\d+$/ },
+		{ key: "start", pattern: /^\d+$/ },
+		{ key: "end", pattern: /^\d+$/ },
+		{ key: "clip", pattern: /^(true|false)$/ },
+		{ key: "held", pattern: /^(yes|no|na)$/ },
+		{ key: "pubRows", pattern: /^\d+$/ },
 	],
 }
 

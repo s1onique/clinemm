@@ -54,6 +54,18 @@ function rowOf(raw: string, id: string): string {
 	return raw.split("\n").find((l) => l.startsWith(`SDT03C1|${id}|`)) as string
 }
 
+/** Replace ONE `key=value` segment of an existing raw row, preserving the rest. */
+function setField(row: string, key: string, value: string): string {
+	const segs = row.split("|")
+	for (let i = 0; i < segs.length; i += 1) {
+		if (segs[i].startsWith(`${key}=`)) {
+			segs[i] = `${key}=${value}`
+			break
+		}
+	}
+	return segs.join("|")
+}
+
 function dropRow(raw: string, id: string): string {
 	return raw
 		.split("\n")
@@ -88,11 +100,10 @@ describe("SDT-03 C1 continuation NC-A..NC-E negative controls (shared raw compar
 	})
 
 	it("NC-A: a contradicted/ineligible dependent range falsely admitted is rejected", () => {
-		const observed = replaceRow(
-			ORACLE_RAW,
-			"C-red",
-			"SDT03C1|C-red|status=complete|cause=none|dispatches=3|candidates=1|matches=1|ranges=1|span=1",
-		)
+		let mutated = setField(rowOf(ORACLE_RAW, "C-red"), "status", "complete")
+		mutated = setField(mutated, "ranges", "1")
+		mutated = setField(mutated, "span", "1")
+		const observed = replaceRow(ORACLE_RAW, "C-red", mutated)
 		const v = compare(ORACLE_RAW, observed)
 		expect(v.ok).toBe(false)
 		expect(v.discrepancies.mismatch).toBe(1)
@@ -102,11 +113,10 @@ describe("SDT-03 C1 continuation NC-A..NC-E negative controls (shared raw compar
 	})
 
 	it("NC-B: a refusal that nevertheless publishes a protected payload is rejected", () => {
-		const observed = replaceRow(
-			ORACLE_RAW,
-			"A-red",
-			"SDT03C1|A-red|status=complete|cause=none|dispatches=4|candidates=2|matches=2|ranges=2|span=3",
-		)
+		let mutated = setField(rowOf(ORACLE_RAW, "A-red"), "status", "complete")
+		mutated = setField(mutated, "ranges", "2")
+		mutated = setField(mutated, "pubRows", "2")
+		const observed = replaceRow(ORACLE_RAW, "A-red", mutated)
 		const v = compare(ORACLE_RAW, observed)
 		expect(v.ok).toBe(false)
 		expect(v.discrepancies.mismatch).toBe(1)
@@ -115,11 +125,11 @@ describe("SDT-03 C1 continuation NC-A..NC-E negative controls (shared raw compar
 	})
 
 	it("NC-C: a clipped/short range falsely reported complete is rejected (span unchanged)", () => {
-		const observed = replaceRow(
-			ORACLE_RAW,
-			"B-beyond-eof",
-			"SDT03C1|B-beyond-eof|status=complete|cause=none|dispatches=3|candidates=1|matches=1|ranges=1|span=5",
-		)
+		// B-beyond-eof: keep the requested span=5 unchanged, contradict the CLIP
+		// flag and the returned ENDPOINT.
+		let mutated = setField(rowOf(ORACLE_RAW, "B-beyond-eof"), "clip", "false")
+		mutated = setField(mutated, "end", "7")
+		const observed = replaceRow(ORACLE_RAW, "B-beyond-eof", mutated)
 		const v = compare(ORACLE_RAW, observed)
 		expect(v.ok).toBe(false)
 		expect(v.discrepancies.mismatch).toBe(1)
@@ -128,11 +138,12 @@ describe("SDT-03 C1 continuation NC-A..NC-E negative controls (shared raw compar
 	})
 
 	it("NC-C2: an aggregate budget RESET/overspend is rejected", () => {
-		const observed = replaceRow(
-			ORACLE_RAW,
-			"F4-c",
-			"SDT03C1|F4-c|status=complete|cause=none|dispatches=4|candidates=2|matches=2|ranges=2|span=3",
-		)
+		let mutated = setField(rowOf(ORACLE_RAW, "F4-c"), "status", "complete")
+		mutated = setField(mutated, "cause", "none")
+		mutated = setField(mutated, "dispatches", "4")
+		mutated = setField(mutated, "ranges", "2")
+		mutated = setField(mutated, "span", "3")
+		const observed = replaceRow(ORACLE_RAW, "F4-c", mutated)
 		const v = compare(ORACLE_RAW, observed)
 		expect(v.ok).toBe(false)
 		expect(v.discrepancies.mismatch).toBe(1)
@@ -141,11 +152,10 @@ describe("SDT-03 C1 continuation NC-A..NC-E negative controls (shared raw compar
 	})
 
 	it("NC-D: a post-terminal dispatch/publication and inconsistent reported counter is rejected", () => {
-		const observed = replaceRow(
-			ORACLE_RAW,
-			"F5-a",
-			"SDT03C1|F5-a|status=cancelled|cause=none|dispatches=1|candidates=2|matches=2|ranges=2|span=3",
-		)
+		let mutated = setField(rowOf(ORACLE_RAW, "F5-a"), "dispatches", "1")
+		mutated = setField(mutated, "ranges", "1")
+		mutated = setField(mutated, "pubRows", "1")
+		const observed = replaceRow(ORACLE_RAW, "F5-a", mutated)
 		const v = compare(ORACLE_RAW, observed)
 		expect(v.ok).toBe(false)
 		expect(v.discrepancies.mismatch).toBe(1)
@@ -155,7 +165,8 @@ describe("SDT-03 C1 continuation NC-A..NC-E negative controls (shared raw compar
 
 	it("NC-E: raw-stream structural controls are ALL diagnosed by the same comparator path", () => {
 		const f1a = rowOf(ORACLE_RAW, "F1-a")
-		const phantom = "SDT03C1|phantom-row|status=complete|cause=none|dispatches=0|candidates=0|matches=0|ranges=0|span=0"
+		const phantom =
+			"SDT03C1|phantom-row|status=complete|cause=none|dispatches=0|candidates=0|matches=0|ranges=0|span=0|caller=none|ret=0|start=0|end=0|clip=false|held=na|pubRows=0"
 
 		// (1) IDENTICAL duplicate raw ORACLE row — the independent-review witness 1.
 		const oracleDupIdentical = appendRow(ORACLE_RAW, f1a)

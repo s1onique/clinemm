@@ -94,8 +94,33 @@ afterEach(async () => {
 	fs.rmSync(c1Workspace, { recursive: true, force: true })
 })
 
-/** The frozen row schema. Public-view: refused/cancelled already report zeros. */
+/**
+ * The frozen 14-field row schema. The baseline 7 fields keep their historical
+ * public-view meaning (refused/cancelled already report zeros). The 7 added
+ * fields are the COMPOSED observations, computed from ACTUAL returned values:
+ *   caller  ordered admitted selection ordinals  (r.ranges[].matchOrdinal)
+ *   ret     total ACTUAL returned line extent     (sum r.ranges[].lines.length)
+ *   start/end ACTUAL returned first-range bounds  (r.ranges[0].startLine/endLine)
+ *   clip    a retained range was clipped/short    (any r.ranges[].clipped)
+ *   held    observable match continuity at the dependent read (stageNotes)
+ *   pubRows disclosed rows AFTER final publication (rangeCount; 0 on refusal)
+ */
 function observedRow(id: string, r: WorkspaceReadCompositionResult): string {
+	const caller = r.ranges.length === 0 ? "none" : r.ranges.map((x) => x.matchOrdinal).join(",")
+	const ret = r.ranges.reduce((acc, x) => acc + x.lines.length, 0)
+	const first = r.ranges[0]
+	const start = first === undefined ? 0 : first.startLine
+	const end = first === undefined ? 0 : first.endLine
+	const clip = r.ranges.some((x) => x.clipped)
+	const held =
+		r.status === "refused" || r.status === "cancelled"
+			? "na"
+			: r.stageNotes.includes("range:match_dependency_mismatch")
+				? "no"
+				: r.rangeCount > 0
+					? "yes"
+					: "na"
+	const pubRows = r.rangeCount
 	return [
 		"SDT03C1",
 		id,
@@ -106,6 +131,13 @@ function observedRow(id: string, r: WorkspaceReadCompositionResult): string {
 		`matches=${r.matchCount}`,
 		`ranges=${r.rangeCount}`,
 		`span=${r.spanLineCount}`,
+		`caller=${caller}`,
+		`ret=${ret}`,
+		`start=${start}`,
+		`end=${end}`,
+		`clip=${clip}`,
+		`held=${held}`,
+		`pubRows=${pubRows}`,
 	].join("|")
 }
 
@@ -462,15 +494,42 @@ function loadOracleRows(): Map<string, string> {
 
 describe("SDT-03 C1 continuation production ↔ verified-closure-model correspondence", () => {
 	const oracle = loadOracleRows()
-	let observed: Map<string, string> | undefined
+	// APPEND-ONLY observed raw sequence. The authoritative comparison path
+	// consumes THIS ordered sequence — no Map keyed by id masks duplicates or
+	// reorders rows before comparison.
+	let observedLines: string[] | undefined
 
-	const observedRows = async (): Promise<Map<string, string>> => {
-		if (observed !== undefined) return observed
-		const rows = new Map<string, string>()
-		for (const id of DYNAMIC_IDS) rows.set(id, await runDynamic(id))
-		observed = rows
-		return rows
+	const observedSequence = async (): Promise<string[]> => {
+		if (observedLines !== undefined) return observedLines
+		const lines: string[] = []
+		for (const id of DYNAMIC_IDS) lines.push(await runDynamic(id))
+		observedLines = lines
+		// Test-only opt-in: persist the EXACT observed raw stream consumed by the
+		// comparator to a caller-named path (evidence capture). No effect otherwise.
+		const dump = process.env.SDT03C1_DUMP_OBSERVED
+		if (dump !== undefined && dump.length > 0) fs.writeFileSync(dump, lines.join("\n"), "utf8")
+		return lines
 	}
+
+	const ZERO = {
+		duplicateId: 0,
+		duplicateRoster: 0,
+		malformed: 0,
+		unknownLine: 0,
+		missing: 0,
+		extra: 0,
+		mismatch: 0,
+		mismatchIds: [] as string[],
+	}
+
+	const compare = (oracleRaw: string, observedRaw: string, roster: readonly string[] = [...DYNAMIC_IDS]) =>
+		compareRawStreams({
+			schema: SDT03C1_ROW_SCHEMA,
+			framing: SDT03C1_ROW_FRAMING,
+			roster,
+			oracleRaw,
+			observedRaw,
+		})
 
 	it("frozen roster covers the committed case inventory (26 dynamic + 8 structural = 34 ids)", () => {
 		expect(oracle.size).toBe(DYNAMIC_IDS.length)
@@ -483,46 +542,112 @@ describe("SDT-03 C1 continuation production ↔ verified-closure-model correspon
 
 	for (const id of DYNAMIC_IDS) {
 		it(`production row equals the executed model oracle row: ${id}`, async () => {
-			const rows = await observedRows()
-			expect(rows.get(id)).toBe(oracle.get(id))
+			const lines = await observedSequence()
+			expect(lines[DYNAMIC_IDS.indexOf(id)]).toBe(oracle.get(id))
 		})
 	}
 
 	it("denominator (shared raw comparator): missing / duplicate / extra / malformed / unknown / mismatch are all zero", async () => {
-		const rows = await observedRows()
-		const observedRaw = [...DYNAMIC_IDS].map((id) => rows.get(id) ?? "").join("\n")
-		const verdict = compareRawStreams({
-			schema: SDT03C1_ROW_SCHEMA,
-			framing: SDT03C1_ROW_FRAMING,
-			roster: [...DYNAMIC_IDS],
-			oracleRaw: ORACLE_RAW_TEXT,
-			observedRaw,
-		})
+		const lines = await observedSequence()
+		const observedRaw = lines.join("\n")
+		const verdict = compare(ORACLE_RAW_TEXT, observedRaw)
 		expect(verdict.rosterCount).toBe(DYNAMIC_IDS.length)
 		expect(verdict.oracleRawCount).toBe(DYNAMIC_IDS.length)
 		expect(verdict.observedRawCount).toBe(DYNAMIC_IDS.length)
 		expect(verdict.oracleUniqueCount).toBe(DYNAMIC_IDS.length)
 		expect(verdict.observedUniqueCount).toBe(DYNAMIC_IDS.length)
-		expect(verdict.discrepancies).toEqual({
-			duplicateId: 0,
-			duplicateRoster: 0,
-			malformed: 0,
-			unknownLine: 0,
-			missing: 0,
-			extra: 0,
-			mismatch: 0,
-			mismatchIds: [],
-		})
+		expect(verdict.discrepancies).toEqual(ZERO)
 		expect(verdict.ok).toBe(true)
 	})
 
+	it("NC-A..NC-D on the ACTUAL captured observed raw stream: each semantic fault is rejected, then restored GREEN", async () => {
+		const lines = await observedSequence()
+		const observedRaw = lines.join("\n")
+		const replaceRow = (raw: string, id: string, next: string): string =>
+			raw
+				.split("\n")
+				.map((l) => (l.startsWith(`SDT03C1|${id}|`) ? next : l))
+				.join("\n")
+		const rowOf = (raw: string, id: string): string => raw.split("\n").find((l) => l.startsWith(`SDT03C1|${id}|`)) as string
+
+		// Baseline: the actual captured positive stream is zero-discrepancy.
+		expect(compare(ORACLE_RAW_TEXT, observedRaw).ok).toBe(true)
+
+		// NC-A: an INELIGIBLE dependent range falsely admitted (F2-b: ranges 0->1).
+		const ncA = replaceRow(observedRaw, "F2-b", rowOf(observedRaw, "F2-b").replace("ranges=0|span=0", "ranges=1|span=1"))
+		const vA = compare(ORACLE_RAW_TEXT, ncA)
+		expect(vA.ok).toBe(false)
+		expect(vA.discrepancies.mismatchIds).toEqual(["F2-b"])
+
+		// NC-B: a DENIED final publication represented as permitted with disclosed payload (A-red).
+		const ncB = replaceRow(
+			observedRaw,
+			"A-red",
+			rowOf(observedRaw, "A-red")
+				.replace(
+					"status=refused|cause=none|dispatches=0|candidates=0|matches=0|ranges=0|span=0",
+					"status=complete|cause=none|dispatches=4|candidates=2|matches=2|ranges=2|span=3",
+				)
+				.replace("pubRows=0", "pubRows=2"),
+		)
+		const vB = compare(ORACLE_RAW_TEXT, ncB)
+		expect(vB.ok).toBe(false)
+		expect(vB.discrepancies.mismatchIds).toEqual(["A-red"])
+
+		// NC-C: a CLIPPED/short range falsely reported unclipped with a contradictory
+		// endpoint (B-beyond-eof), aggregate span retained.
+		const ncC = replaceRow(
+			observedRaw,
+			"B-beyond-eof",
+			rowOf(observedRaw, "B-beyond-eof").replace("start=3|end=3|clip=true", "start=3|end=7|clip=false"),
+		)
+		const vC = compare(ORACLE_RAW_TEXT, ncC)
+		expect(vC.ok).toBe(false)
+		expect(vC.discrepancies.mismatchIds).toEqual(["B-beyond-eof"])
+
+		// NC-D: a post-terminal new receiving/publication event with inconsistent
+		// reported counters (F5-a).
+		const ncD = replaceRow(
+			observedRaw,
+			"F5-a",
+			rowOf(observedRaw, "F5-a").replace(
+				"dispatches=0|candidates=0|matches=0|ranges=0|span=0",
+				"dispatches=1|candidates=1|matches=1|ranges=1|span=1",
+			),
+		)
+		const vD = compare(ORACLE_RAW_TEXT, ncD)
+		expect(vD.ok).toBe(false)
+		expect(vD.discrepancies.mismatchIds).toEqual(["F5-a"])
+
+		// NC-E (structural, on the SAME actual captured stream): identical duplicate
+		// raw OBSERVED row, extra raw OBSERVED row, and duplicate raw ORACLE row.
+		const f1a = rowOf(observedRaw, "F1-a")
+		expect(compare(ORACLE_RAW_TEXT, `${observedRaw}\n${f1a}`).discrepancies.duplicateId).toBe(1)
+		const phantom =
+			"SDT03C1|phantom-row|status=complete|cause=none|dispatches=0|candidates=0|matches=0|ranges=0|span=0|caller=none|ret=0|start=0|end=0|clip=false|held=na|pubRows=0"
+		expect(compare(ORACLE_RAW_TEXT, `${observedRaw}\n${phantom}`).discrepancies.extra).toBe(1)
+		expect(compare(`${ORACLE_RAW_TEXT}\n${f1a}`, observedRaw).discrepancies.duplicateId).toBe(1)
+
+		// Restore the actual captured positive stream and re-run GREEN.
+		expect(compare(ORACLE_RAW_TEXT, observedRaw)).toEqual({
+			ok: true,
+			rosterCount: DYNAMIC_IDS.length,
+			oracleRawCount: DYNAMIC_IDS.length,
+			observedRawCount: DYNAMIC_IDS.length,
+			oracleUniqueCount: DYNAMIC_IDS.length,
+			observedUniqueCount: DYNAMIC_IDS.length,
+			discrepancies: ZERO,
+		})
+	})
+
 	it("comparator self-test: detects a MISMATCH field", async () => {
-		const rows = await observedRows()
+		const lines = await observedSequence()
 		const target = "A-red"
-		const mutated = new Map(rows)
-		mutated.set(target, `${rows.get(target)}|tampered`)
+		const idx = DYNAMIC_IDS.indexOf(target)
+		const mutated = [...lines]
+		mutated[idx] = `${lines[idx]}|tampered`
 		let mismatches = 0
-		for (const n of DYNAMIC_IDS) if (mutated.get(n) !== oracle.get(n)) mismatches += 1
+		for (const n of DYNAMIC_IDS) if (mutated[DYNAMIC_IDS.indexOf(n)] !== oracle.get(n)) mismatches += 1
 		expect(mismatches).toBe(1)
 	})
 
@@ -538,7 +663,7 @@ describe("SDT-03 C1 continuation production ↔ verified-closure-model correspon
 		const oraclePlus = new Map(oracle)
 		oraclePlus.set(
 			"phantom-row",
-			"SDT03C1|phantom-row|status=complete|cause=none|dispatches=0|candidates=0|matches=0|ranges=0|span=0",
+			"SDT03C1|phantom-row|status=complete|cause=none|dispatches=0|candidates=0|matches=0|ranges=0|span=0|caller=none|ret=0|start=0|end=0|clip=false|held=na|pubRows=0",
 		)
 		expect([...oraclePlus.keys()].filter((n) => !names.has(n)).length).toBe(1)
 	})
