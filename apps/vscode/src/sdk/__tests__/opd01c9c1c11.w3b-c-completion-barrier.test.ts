@@ -609,3 +609,112 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3b B (completed) probe F", (
 		expect(afterCommit.q5).toBe(true)
 	})
 })
+
+// ============================================================================
+// ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 -- VCC-03I completion-barrier rows
+// (C13 successor addition INSIDE the incumbent witness: the harness above is
+// reused in place, never copied into another file).
+//
+// The completion barrier is a DIFFERENT mechanism from the Q5
+// deferred-continuation release, so its rows are emitted SEPARATELY: a
+// requested continuation carries ZERO applied settlements, an independently
+// applied settlement carries exactly ONE, a same-occurrence repeat adds none,
+// and a no-request control settles nothing at all. Every row carries the
+// ACTUAL committed writer observed in the harness phase history.
+// ============================================================================
+interface C13BarrierRow {
+	id: string
+	settlements: string
+	requests: string
+	writer: string
+	submissions: string
+}
+
+function c13BarrierRow(
+	id: string,
+	h: Harness,
+	requests: number,
+	beforeSettlements: number,
+): { row: C13BarrierRow; afterSettlements: number } {
+	const completed = h.phaseHistory.filter((p) => p.phase === "completed")
+	const m = measure(h)
+	const row: C13BarrierRow = {
+		id,
+		settlements: String(completed.length - beforeSettlements),
+		requests: String(requests),
+		writer: completed[completed.length - 1]?.writer ?? "<none>",
+		submissions: String(m.COMPLETION_SUBMISSIONS),
+	}
+	return { row, afterSettlements: completed.length }
+}
+
+describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 VCC-03I -- completion-barrier roster (distinct from the Q5 deferred release)", () => {
+	it("C13-VCC03I: requested-only = 0 applied settlements, independently applied = 1, same-occurrence repeat adds none, no-request control = 0", async () => {
+		// ---- requested-only arm: a REQUEST is not an applied settlement ----
+		const hr = makeHarness({ sessionId: "sess-c13-vcc-ro", taskId: "task-c13-vcc-ro" })
+		hr.control.activeNotifyJobIds.add("cmd_c13_vcc_ro")
+		await submitCompletion(hr, "tc-c13-vcc-ro", W3BC_REPORT)
+		hr.control.pendingPromptCount = 1
+		await endTurn(hr, W3BC_REPORT)
+		hr.unconsumedTerminalJobIds.push("cmd_c13_vcc_ro")
+		const requestedOutcome = await hr.coordinator.enqueueCompletionContinuationIfHeld(
+			hr.sessionId,
+			hr.unconsumedTerminalJobIds.length,
+			hr.taskId,
+		)
+		const requestedBefore = hr.phaseHistory.filter((p) => p.phase === "completed").length
+		const requested = c13BarrierRow("C13_VCC03I_REQUESTED_ONLY", hr, hr.continuationRequests.length, requestedBefore)
+
+		// ---- independently applied arm: no request involved ----
+		const ha = makeHarness({ sessionId: "sess-c13-vcc-ap", taskId: "task-c13-vcc-ap" })
+		ha.control.activeNotifyJobIds.add("cmd_c13_vcc_ap")
+		await submitCompletion(ha, "tc-c13-vcc-ap", W3BC_REPORT)
+		ha.control.activeNotifyJobIds.delete("cmd_c13_vcc_ap")
+		ha.control.pendingPromptCount = 1
+		await endTurn(ha, W3BC_REPORT)
+		ha.control.pendingPromptCount = 0
+		await continuationTurn(ha, "Continuation: nothing further to do.")
+		await endTurn(ha, "Continuation: nothing further to do.")
+		await ha.coordinator.notifyAgentTurnDone(ha.sessionId)
+		const applied = c13BarrierRow("C13_VCC03I_APPLIED", ha, ha.continuationRequests.length, 0)
+		const appliedAfterFirst = applied.row.settlements
+
+		// ---- same-occurrence repeat through the SAME production entry point ----
+		await ha.coordinator.notifyAgentTurnDone(ha.sessionId)
+		const repeat = c13BarrierRow(
+			"C13_VCC03I_SAME_OCCURRENCE_REPEAT",
+			ha,
+			ha.continuationRequests.length,
+			applied.afterSettlements,
+		)
+
+		// ---- control: no completion request at all ----
+		const hc = makeHarness({ sessionId: "sess-c13-vcc-ctl", taskId: "task-c13-vcc-ctl" })
+		const control = c13BarrierRow("C13_VCC03I_NO_REQUEST_CONTROL", hc, hc.continuationRequests.length, 0)
+
+		const roster = {
+			C13_VCC03I_REQUESTED_ONLY: requested.row,
+			C13_VCC03I_APPLIED: applied.row,
+			C13_VCC03I_SAME_OCCURRENCE_REPEAT: repeat.row,
+			C13_VCC03I_NO_REQUEST_CONTROL: control.row,
+			requestedOutcome: requestedOutcome.kind,
+		}
+		process.stdout.write(`OPD01C9C1C13_W3BC_ROSTER=${w3bcJson(roster)}\n`)
+
+		// the REQUEST carries ZERO applied settlements
+		expect(requested.row.requests).toBe("1")
+		expect(requested.row.settlements).toBe("0")
+		expect(requested.row.writer).toBe("<none>")
+		// the independently applied settlement publishes exactly ONE
+		expect(applied.row.requests).toBe("0")
+		expect(appliedAfterFirst).toBe("1")
+		expect(applied.row.writer).not.toBe("<none>")
+		// the same-occurrence repeat adds NOTHING further
+		expect(repeat.row.settlements).toBe("0")
+		expect(repeat.row.writer).toBe(applied.row.writer)
+		// the no-request control settles nothing
+		expect(control.row.requests).toBe("0")
+		expect(control.row.settlements).toBe("0")
+		expect(control.row.writer).toBe("<none>")
+	})
+})
