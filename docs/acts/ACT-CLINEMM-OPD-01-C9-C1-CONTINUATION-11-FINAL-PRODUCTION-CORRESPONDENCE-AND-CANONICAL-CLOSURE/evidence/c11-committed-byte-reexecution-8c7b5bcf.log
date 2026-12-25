@@ -1,0 +1,9 @@
+== COMMITTED-BYTE RE-EXECUTION after the commit hook biome --write rewrote the test ==
+hook rewrite: recorded pre-commit 56e075550baa4a770f3e0e962794a3bad26035f8363bc32311f57eb9bd028581 -> committed blob 8c7b5bcfa5b1ed9bb4065d128d30cbe0829e972514aea3cc9798d0de3eb303b7
+8c7b5bcfa5b1ed9bb4065d128d30cbe0829e972514aea3cc9798d0de3eb303b7  apps/vscode/src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts
+OPD01C9C1C11_COMPARATOR_CONTROLS={"cleanCount":0,"detectedCount":1,"detected":[{"id":"corrupted","field":"phase","expected":"Resumable","observed":"Streaming"}]}
+OPD01C9C1C11_COMPARATOR_MISSING={"outcome":"threw"}
+OPD01C9C1C11_COMPARATOR_MALFORMED={"detectedCount":1,"detected":[{"id":"malformed","field":"phase","expected":7,"observed":"Streaming"}]}
+ Test Files  7 passed (7)
+      Tests  52 passed (52)
+typecheck on committed bytes: exit 0 (0 lines)
