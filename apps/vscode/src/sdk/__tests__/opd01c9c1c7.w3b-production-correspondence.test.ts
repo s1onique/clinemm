@@ -1438,4 +1438,109 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-07 W3b -- remaining real-seam co
 		expect(compared).toBe(fixture.comparedRowCount)
 		expect(mismatches).toEqual([])
 	})
+
+	// ========================================================================
+	// ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 -- F1/R1 fresh reused-controller
+	// `initTask` leg. Conserves the S7 abandoned-operation fence and the S8
+	// current positive control on a FRESH harness, and re-establishes them in
+	// this ACT's own subject. Reuses this witness's real harness; no testbed is
+	// copied and no production surface is touched.
+	// ========================================================================
+	it("C13-F1: fresh initTask leg -- the abandoned pending-start intent launches no committed streaming/dispatch and the current successor's positive control proceeds", async () => {
+		const c = new Controller(makeStubContext())
+		const bijection = new RunIndexBijection()
+		const eff = new EffectivePublicationTracker()
+		eff.attach(c)
+		try {
+			// genuine activation A on a FRESH controller
+			sessionHostDouble.send.mockImplementationOnce(async (input: { sessionId?: string }) => {
+				await produceWithStartHook(String(input.sessionId ?? ""), () => {})
+				return undefined
+			})
+			const taskA = (await c.initTask("task C13 F1 A")) as string
+			expect(typeof taskA).toBe("string")
+			await waitFor(() => authority(c).ownerRunId !== undefined, "C13 F1 A owner bind")
+			await waitFor(() => turnStateOfSync(c).phase === "resumable", "C13 F1 A terminal")
+
+			// the ABANDONED intent: a genuine pending-start that never completes
+			let resolveDeferred: (value: { sessionId: string }) => void = () => {}
+			const deferred = new Promise<{ sessionId: string }>((resolve) => {
+				resolveDeferred = resolve
+			})
+			let startReachedResolve: () => void = () => {}
+			const startReached = new Promise<void>((resolve) => {
+				startReachedResolve = resolve
+			})
+			const capturedStart: Array<{ sessionId: string }> = []
+			sessionHostDouble.start.mockImplementationOnce((input: { config?: { sessionId?: string } }) => {
+				const sid = input?.config?.sessionId?.trim() || "c13-f1-abandoned-session"
+				capturedStart.push({ sessionId: sid })
+				startReachedResolve()
+				return deferred
+			})
+			const abandonedPromise = c.initTask("task C13 F1 abandoned intent")
+			await startReached
+			// pending-start reached, BEFORE any committed streaming/dispatch
+			const sendCountAtPendingStart = sessionHostDouble.send.mock.calls.length
+			const publicationsAtPendingStart = eff.publications.length
+
+			// the CURRENT genuine successor supersedes the abandoned intent
+			sessionHostDouble.send.mockImplementationOnce(async (input: { sessionId?: string }) => {
+				await produceWithStartHook(String(input.sessionId ?? ""), () => {})
+				return undefined
+			})
+			const taskB = (await c.initTask("task C13 F1 B")) as string
+			expect(taskB).not.toBe(taskA)
+			await waitFor(() => authority(c).ownerRunId !== undefined, "C13 F1 B owner bind")
+			await waitFor(() => turnStateOfSync(c).phase === "resumable", "C13 F1 B terminal")
+
+			// S7 fence snapshot
+			const authorityAtFence = authority(c)
+			const boundaryAtFence = boundary(c)
+			const occurrenceAtFence = turnStateOfSync(c).sourceOccurrence
+			const sendCountAtFence = sessionHostDouble.send.mock.calls.length
+
+			resolveDeferred(capturedStart[0] ?? { sessionId: "c13-f1-abandoned-session" })
+			const abandonedResult = await abandonedPromise
+			await settle()
+
+			const fenceAuthorityEqual = JSON.stringify(authority(c)) === JSON.stringify(authorityAtFence)
+			const fenceBoundaryEqual =
+				boundary(c).phase === boundaryAtFence.phase &&
+				boundary(c).writerId === boundaryAtFence.writerId &&
+				boundary(c).seq === boundaryAtFence.seq
+			const fenceOccurrenceEqual = turnStateOfSync(c).sourceOccurrence === occurrenceAtFence
+			const fenceSendDelta = sessionHostDouble.send.mock.calls.length - sendCountAtFence
+
+			// S8 current positive control on the SAME controller
+			sessionHostDouble.send.mockImplementationOnce(async () => undefined)
+			const taskC = (await c.initTask("task C13 F1 positive control")) as string
+			const row = {
+				id: "C13_F1_FRESH_INITTASK_S7_FENCE_S8_POSITIVE_CONTROL",
+				pendingStartSendCount: String(sendCountAtPendingStart),
+				pendingStartPublications: String(publicationsAtPendingStart),
+				abandonedResult: String(abandonedResult),
+				fenceAuthorityEqual: String(fenceAuthorityEqual),
+				fenceBoundaryEqual: String(fenceBoundaryEqual),
+				fenceOccurrenceEqual: String(fenceOccurrenceEqual),
+				fenceSendDelta: String(fenceSendDelta),
+				positiveControlTask: typeof taskC === "string" ? "string" : typeof taskC,
+				positiveControlDistinct: String(taskC !== taskB && taskC !== taskA),
+				distinctOccurrences: String(eff.distinctOccurrenceCount()),
+			}
+			console.log("OPD01C9C1C13_F1_FRESH_INITTASK=" + JSON.stringify(row))
+
+			// the abandoned intent settles to nothing and the fence holds
+			expect(abandonedResult).toBeUndefined()
+			expect(fenceAuthorityEqual).toBe(true)
+			expect(fenceBoundaryEqual).toBe(true)
+			expect(fenceOccurrenceEqual).toBe(true)
+			expect(fenceSendDelta).toBe(0)
+			// the current positive control really proceeds
+			expect(row.positiveControlTask).toBe("string")
+			expect(row.positiveControlDistinct).toBe("true")
+		} finally {
+			eff.detach()
+		}
+	})
 })

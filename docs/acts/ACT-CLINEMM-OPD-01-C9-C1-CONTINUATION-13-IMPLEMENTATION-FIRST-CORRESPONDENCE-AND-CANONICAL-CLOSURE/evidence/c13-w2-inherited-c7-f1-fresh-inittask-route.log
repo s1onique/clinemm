@@ -1,0 +1,113 @@
+(node:94269) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c9c1c7.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:94288) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:94293) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:94289) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:94287) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:94286) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:94291) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:94283) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:94290) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:94284) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:94292) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:94285) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stdout | src/sdk/__tests__/opd01c9c1c6.w3b-production-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-06 W3b -- real-seam correspondence comparator (REAL_PRODUCTION_SEAM) > W3b-1: S0..S8 (S7 abandoned fence INCLUDED, skipped=0) -- observed vs executable-model expected rows
+OPD01C9C1C6_IDENTITY_PROBLEMS=[]
+
+stdout | src/sdk/__tests__/opd01c9c1c7.w3b-production-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-07 W3b -- remaining real-seam correspondence comparator (REAL_PRODUCTION_SEAM + ADVERSARIAL_SYNTHETIC F2 replay) > W3b-2: S0-S8 conserved + F2 production family -- observed vs executable-model expected rows (no skip)
+OPD01C9C1C7_IDENTITY_PROBLEMS=[]
+
+stderr | src/sdk/__tests__/opd01c9c1c7.w3b-production-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-07 W3b -- remaining real-seam correspondence comparator (REAL_PRODUCTION_SEAM + ADVERSARIAL_SYNTHETIC F2 replay) > W3b-2: S0-S8 conserved + F2 production family -- observed vs executable-model expected rows (no skip)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c9c1c6.w3b-production-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-06 W3b -- real-seam correspondence comparator (REAL_PRODUCTION_SEAM) > W3b-1: S0..S8 (S7 abandoned fence INCLUDED, skipped=0) -- observed vs executable-model expected rows
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c9c1c5.w3a-production-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-05 W3a — decisive production correspondence comparator (REAL_PRODUCTION_SEAM) > W3a-1: A activation/bind/terminal then B activation/bind/terminal — observed vs executable-model expected rows
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c9.accepted-owner-lifecycle.test.ts > ACT-CLINEMM-OPD-01-C9 — L1 incident-shaped activation A→B on the reused controller (REAL_PRODUCTION_SEAM) > L1: a legitimately activated current occurrence B (real initTask) with an authentic delivered stagnation terminal publishes its own terminal disposition instead of staying stranded in streaming
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c9c1c2.real-transport-activation.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-02 W1 — real-transport activation witnesses (REAL_PRODUCTION_SEAM) > T1a/R1a: reinit supersedes the predecessor accepted owner into pending-start BEFORE the resumed run's independent start, and reinit alone starts no runtime
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c9c1.reinit-activation-lifecycle.test.ts > ACT-CLINEMM-OPD-01-C9-C1 — R1 authentic reinitialization activation ordering (REAL_PRODUCTION_SEAM) > R1a: on a reused controller the genuine reinitExistingTaskFromId supersedes the predecessor accepted owner into pending-start BEFORE the resumed run's independent start, and reinit alone starts no runtime
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c9c1c3.f2-transport-discriminator.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-02 W1 — real-transport activation witnesses (REAL_PRODUCTION_SEAM) > T1a/R1a: reinit supersedes the predecessor accepted owner into pending-start BEFORE the resumed run's independent start, and reinit alone starts no runtime
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c3c9.frozen-subject-correspondence.test.ts > ACT-CLINEMM-OPD-01-C3-C9 — E1 A3 transport and activation premise (REAL_PRODUCTION_SEAM) > E1: a single real runtime driven A→B→C through the REAL subscribe→adapter→ingress path: activation (pending_prompt_submitted) supersedes BEFORE the authentic start binds, the accepted owner tracks the producer's live run identity, and the producer never emits an occurrence's start after it finished
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/opd01c9c1c5.w3a-production-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-05 W3a — decisive production correspondence comparator (REAL_PRODUCTION_SEAM) > W3a-1: A activation/bind/terminal then B activation/bind/terminal — observed vs executable-model expected rows
+OPD01C9C1C5_W3A_MISMATCHES=[]
+
+ ✓ src/sdk/__tests__/opd01c9c1c5.w3a-production-correspondence.test.ts (1 test) 264ms
+stderr | src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts > ACT-CLINEMM-OPD-01-C3-C5 — W1 C1 positive terminal application through the REAL SdkController > C1: the REAL producer's applied stagnation stop reaches the published controller state with the exact valid detail
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts > ACT-CLINEMM-OPD-01-C3-C7 — O2 owner adoption: a displaced start cannot take back ownership > O2: A accepted, B supersedes into pending-start; delayed A start + A terminal cannot acquire B's authority; authentic B succeeds
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts > ACT-CLINEMM-OPD-01-C3-C8 — A1 admission before current-owner mutation > A1a: stale identified aborted + ordinary + unidentified terminals leave a BOUND successor's translator/running/phase/seq/writer/publication untouched; duplicate delivery cannot alter that; genuine B completes with its own occurrence
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/opd01c9c1c6.w3b-production-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-06 W3b -- real-seam correspondence comparator (REAL_PRODUCTION_SEAM) > W3b-1: S0..S8 (S7 abandoned fence INCLUDED, skipped=0) -- observed vs executable-model expected rows
+OPD01C9C1C6_ROSTER_PROBLEMS=[]
+OPD01C9C1C6_W3B_MISMATCHES=[]
+OPD01C9C1C6_EFFECTIVE_PUBLICATIONS=[{"phase":"resumable","sourceOccurrence":"run_W3KA7RY1"},{"phase":"resumable","sourceOccurrence":"run_ypX_-n7e"}]
+OPD01C9C1C6_DISTINCT_OCCURRENCES=2
+
+ ✓ src/sdk/__tests__/opd01c9c1c6.w3b-production-correspondence.test.ts (1 test) 305ms
+stdout | src/sdk/__tests__/opd01c9c1c7.w3b-production-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-07 W3b -- remaining real-seam correspondence comparator (REAL_PRODUCTION_SEAM + ADVERSARIAL_SYNTHETIC F2 replay) > W3b-2: S0-S8 conserved + F2 production family -- observed vs executable-model expected rows (no skip)
+OPD01C9C1C7_S_PUBLICATIONS=[{"phase":"idle","writerId":"controller-epoch-transition-reseed","seq":2,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"},{"phase":"streaming","writerId":"task-start-init-task","seq":4,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"},{"phase":"resumable","writerId":"session-event-turn-complete-interrupted-resumable","seq":21,"cause":"execution_stagnation_exhausted","sourceOccurrence":"run_aRUdO_Mq","authority":"TERMINAL_SETTLEMENT"},{"phase":"idle","writerId":"controller-epoch-transition-reseed","seq":24,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"},{"phase":"idle","writerId":"controller-epoch-transition-reseed","seq":27,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"},{"phase":"streaming","writerId":"task-start-init-task","seq":30,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"},{"phase":"resumable","writerId":"session-event-turn-complete-interrupted-resumable","seq":49,"cause":"execution_stagnation_exhausted","sourceOccurrence":"run_CnSCyUew","authority":"TERMINAL_SETTLEMENT"},{"phase":"idle","writerId":"controller-epoch-transition-reseed","seq":52,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"},{"phase":"streaming","writerId":"task-start-init-task","seq":55,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"}]
+OPD01C9C1C7_S_DISTINCT_OCCURRENCES=2
+
+ ✓ src/sdk/__tests__/opd01c3c9.frozen-subject-correspondence.test.ts (3 tests) 298ms
+ ✓ src/sdk/__tests__/opd01c9.accepted-owner-lifecycle.test.ts (3 tests) 492ms
+stdout | src/sdk/__tests__/opd01c9c1c7.w3b-production-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-07 W3b -- remaining real-seam correspondence comparator (REAL_PRODUCTION_SEAM + ADVERSARIAL_SYNTHETIC F2 replay) > W3b-2: S0-S8 conserved + F2 production family -- observed vs executable-model expected rows (no skip)
+OPD01C9C1C7_F2_PUBLICATIONS=[{"phase":"idle","writerId":"controller-epoch-transition-reseed","seq":2,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"},{"phase":"streaming","writerId":"task-start-init-task","seq":4,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"},{"phase":"resumable","writerId":"session-event-turn-complete-interrupted-resumable","seq":21,"cause":"execution_stagnation_exhausted","sourceOccurrence":"run_5hxkwut-","authority":"TERMINAL_SETTLEMENT"},{"phase":"idle","writerId":"controller-epoch-transition-reseed","seq":24,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"},{"phase":"streaming","writerId":"task-start-reinit-existing-task","seq":27,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"},{"phase":"resumable","writerId":"session-event-turn-complete-interrupted-resumable","seq":61,"cause":"execution_stagnation_exhausted","sourceOccurrence":"run_Tzn6QXSN","authority":"TERMINAL_SETTLEMENT"},{"phase":"idle","writerId":"controller-epoch-transition-reseed","seq":64,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"},{"phase":"streaming","writerId":"task-start-reinit-existing-task","seq":66,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"},{"phase":"idle","writerId":"controller-epoch-transition-reseed","seq":72,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"},{"phase":"streaming","writerId":"task-start-reinit-existing-task","seq":74,"cause":null,"sourceOccurrence":null,"authority":"CONTROL"},{"phase":"resumable","writerId":"session-event-turn-complete-interrupted-resumable","seq":112,"cause":"execution_stagnation_exhausted","sourceOccurrence":"run_687TK_WW","authority":"TERMINAL_SETTLEMENT"}]
+OPD01C9C1C7_F2_DISTINCT_OCCURRENCES=3
+OPD01C9C1C7_ROSTER_PROBLEMS=[]
+OPD01C9C1C7_W3B_MISMATCHES=[]
+OPD01C9C1C7_COMPARED_ROWS=26
+
+ ✓ src/sdk/__tests__/opd01c9c1.reinit-activation-lifecycle.test.ts (4 tests) 669ms
+ ✓ src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts (8 tests) 659ms
+ ✓ src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts (10 tests) 742ms
+stdout | src/sdk/__tests__/opd01c9c1c7.w3b-production-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-07 W3b -- remaining real-seam correspondence comparator (REAL_PRODUCTION_SEAM + ADVERSARIAL_SYNTHETIC F2 replay) > C13-F1: fresh initTask leg -- the abandoned pending-start intent launches no committed streaming/dispatch and the current successor's positive control proceeds
+OPD01C9C1C13_F1_FRESH_INITTASK={"id":"C13_F1_FRESH_INITTASK_S7_FENCE_S8_POSITIVE_CONTROL","pendingStartSendCount":"1","pendingStartPublications":"4","abandonedResult":"undefined","fenceAuthorityEqual":"true","fenceBoundaryEqual":"true","fenceOccurrenceEqual":"true","fenceSendDelta":"0","positiveControlTask":"string","positiveControlDistinct":"true","distinctOccurrences":"2"}
+
+ ✓ src/sdk/__tests__/opd01c9c1c7.w3b-production-correspondence.test.ts (2 tests) 832ms
+     ✓ W3b-2: S0-S8 conserved + F2 production family -- observed vs executable-model expected rows (no skip)  644ms
+ ✓ src/sdk/__tests__/opd01c9c1c2.real-transport-activation.test.ts (5 tests) 839ms
+ ✓ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts (12 tests) 851ms
+ ✓ src/sdk/__tests__/opd01c9c1c3.f2-transport-discriminator.test.ts (6 tests) 1163ms
+     ✓ T1d/F2: at C pending (displaced B) the single displaced slot rejects only B; the older NON-displaced A is probed and its actual observed effect recorded (older-A replay is ADVERSARIAL SYNTHETIC — the real route serializes runs and unsubscribes A)  330ms
+
+ Test Files  11 passed (11)
+      Tests  55 passed (55)
+   Start at  23:38:37
+   Duration  7.80s (transform 36.02s, setup 0ms, import 72.45s, tests 7.11s, environment 1ms)
+
+EXIT=0
