@@ -1,0 +1,5 @@
+c11-w3c-mutant-M4b-authority-generation-ignored.log: finished with 21 verified, 1 error
+c11-w3c-mutant-M5-scope-fence-ignored.log: finished with 19 verified, 3 errors
+c11-w3c-mutant-M6b-guard-omitted.log: finished with 20 verified, 2 errors
+c11-w3c-mutant-M6c-b-discard-despite-blocker.log: finished with 20 verified, 2 errors
+c11-w3c-mutant-M6c-invalid-scope-retain.log: finished with 19 verified, 3 errors
