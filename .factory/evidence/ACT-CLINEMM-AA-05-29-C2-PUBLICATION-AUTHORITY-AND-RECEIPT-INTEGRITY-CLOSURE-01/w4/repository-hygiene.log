@@ -1,0 +1,2 @@
+[0m[2m[35m$[0m [2m[1mbun factory/scripts/check-repository-hygiene.ts[0m
+repository-root hygiene gate PASS: 27309 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths (committed tree blobs=27308, tree entries=31354)

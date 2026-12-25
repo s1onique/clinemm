@@ -1,0 +1,16 @@
+ENTRY    HEAD e63756ebc089ab62c930e0294ca3d0c558488e70  tree 02067f72b4bd65d9d4232501e2278ca5247d6740
+QUALIFYING HEAD 4fcd3a810740fce52637ce8a124ada617ece4263  tree 59889a24e36dcc6317ae1b35ff335d453acae865
+EVIDENCE  (this evidence-only successor commit; see final block below)
+
+Gates on the QUALIFYING committed subject (4fcd3a810740):
+- bun run verify:repository-hygiene      exit 0  (PASS: 27309 tracked paths)
+- bun -F @cline/vscode typecheck        exit 0
+- focused lint (bun run lint)           exit 0
+- named regressions (C1 + C2 witnesses) exit 0  (2 files, 59 tests)
+
+Gate logs: w4/repository-hygiene.log, w4/extension-typecheck.log,
+w4/focused-lint.log, w4/named-regressions.log.
+
+EVIDENCE-ONLY SUCCESSOR: the w4 gate logs, final-identity and SHA256SUMS are
+added after the qualifying commit; the QUALIFIED SOURCE is exactly
+4fcd3a810740fce52637ce8a124ada617ece4263 (no source file changed after it).
