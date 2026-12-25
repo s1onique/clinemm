@@ -1,0 +1,10 @@
+# W2 no-bypass / assumption audit (final model + harness + C10 predecessor)
+
+pattern: assume | {:axiom} | axiom  | extern | {:verify false} | bodyless | {:opaque} | {:termination false} | decreases *
+
+=== opd01c9c1c11.harness.dfy ===
+(no matches)
+=== opd01c9c1c10.composed-owner-lifecycle.dfy ===
+(no matches)
+=== opd01c9c1c10.harness.dfy ===
+(no matches)
