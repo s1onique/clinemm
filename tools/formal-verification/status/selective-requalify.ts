@@ -93,6 +93,8 @@ import {
 	SDT02_SUBJECT_ID,
 	VTK10_CANONICAL_EVIDENCE_ROOT,
 	VTK10_CANONICAL_REPOSITORY_ENTRYPOINT,
+	VTK10_CANONICAL_SCOPE,
+	VTK10_CANONICAL_SUBJECT_ID,
 	buildRegistrations,
 	type CanonicalCompiledArtifactBinding,
 	type EspcComposedProofReceiptBinding,
@@ -192,6 +194,17 @@ export const SELECTIVE_CQ06_C4_C1_EVIDENCE_ROOT =
 export const SELECTIVE_CQ06_C4_C2_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-CQ-06-C4-C2-VTK04-VTK06-MANDATORY-CQ-ENROLLMENT-01";
 
+/**
+ * ACT-CLINEMM-CQ-06-C4-C3 — the VTK-07 + VTK-10 remaining-supported-route
+ * ACT-owned evidence root. Admitted as the next exact confined destination so
+ * this act's genuine selective qualification + accepted-index publication writes
+ * into its OWN newly created ACT root (vtk07/, vtk10/). Every sealed historical
+ * root is READ-ONLY custody: this act writes ONLY inside its own root, never
+ * inside an older one and never through a wildcard.
+ */
+export const SELECTIVE_CQ06_C4_C3_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-VTK07-VTK10-REMAINING-SUPPORTED-ROUTE-MANDATORY-ENROLLMENT-01";
+
 export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_ACT_EVIDENCE_ROOT,
 	VTK10_CANONICAL_EVIDENCE_ROOT,
@@ -202,6 +215,7 @@ export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_SDT02_TRANSPORT_EVIDENCE_ROOT,
 	SELECTIVE_CQ06_C4_C1_EVIDENCE_ROOT,
 	SELECTIVE_CQ06_C4_C2_EVIDENCE_ROOT,
+	SELECTIVE_CQ06_C4_C3_EVIDENCE_ROOT,
 ] as const;
 
 /**
@@ -910,6 +924,122 @@ function admitsEditorAutoApprovalProvenanceSupersession(
 	return unrecorded.every((p, i) => p === expected[i]);
 }
 
+/**
+ * ACT-CLINEMM-CQ-06-C4-C3 — SCOPE-LOCAL fresh-supersession admission for the
+ * supported selective-route candidate `vtk10.elm-obligation-eligibility`
+ * (VTK-10 canonical compiled artifact).
+ *
+ * The subject has ONE genuinely committed ACCEPTED index row
+ * (ACC-CQ03-VTK10-ELM-OBLIGATION-ELIGIBILITY-17d47d868d6e) whose recorded
+ * qualified subject commit `430d17a9…` is NO LONGER resolvable in the local Git
+ * object store. The status authority therefore REFUSES that incumbent through
+ * selectAcceptedReceipt with ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE — it
+ * can never become CURRENT, and the unprovable predecessor is never reused,
+ * promoted or edited.
+ *
+ * Before the W1a repair the canonical not-indexed guard SUBSTITUTED the generic
+ * CANONICAL_BINDING_ACCEPTANCE_NOT_INDEXED reason, discarding that real refusal
+ * and making an existing refused acceptance indistinguishable from a missing row.
+ * With W1a the reasons are APPENDED: exactly [ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_
+ * UNAVAILABLE(commit), CANONICAL_BINDING_ACCEPTANCE_NOT_INDEXED(subjectId)].
+ *
+ * For THIS EXACT subject AND declared scope AND incumbent acceptance ONLY, while
+ * the incumbent row is still exactly the audited tuple below, that unavailable
+ * historical provenance is understood: the registered canonical route is about to
+ * acquire a FRESH superseding v2 acceptance for the ACTUAL committed subject.
+ *
+ * The incumbent identity is read ONLY from the AUTHORITATIVE evaluated committed
+ * accepted-receipt index. It is never taken from a receipt, an environment
+ * override, caller-supplied JSON or the refusal's redacted (null) tuple fields.
+ * When that index context is absent, the admission refuses.
+ *
+ * Everything else stays a refusal: any other reason code (missing/corrupt receipt,
+ * identity mismatch, scope/phase/tree mismatch, ambiguity, corruption), a
+ * zero-row bootstrap (that is the separate, existing CANONICAL understood path),
+ * an unknown object substituted by HEAD, or any other subject/scope/registration
+ * class/binding kind never receives this admission. A standalone descriptor is
+ * never CURRENT.
+ */
+const VTK10_SUPERSESSION_ADMISSION = {
+	subjectId: VTK10_CANONICAL_SUBJECT_ID,
+	scope: VTK10_CANONICAL_SCOPE,
+	/** The audited incumbent index tuple (verified against the evaluated index). */
+	incumbent: {
+		acceptanceId: "ACC-CQ03-VTK10-ELM-OBLIGATION-ELIGIBILITY-17d47d868d6e",
+		subjectId: VTK10_CANONICAL_SUBJECT_ID,
+		qualificationScope: VTK10_CANONICAL_SCOPE,
+		requestedScope: VTK10_CANONICAL_SCOPE,
+		acceptanceState: "ACCEPTED",
+		acceptedByAct: "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+		receiptPath:
+			".factory/evidence/ACT-CLINEMM-VTK-CQ-05-C6-SOURCE-DRIFT-REBINDING-AND-GENUINE-REQUALIFICATION/w2/vtk10.elm-obligation-eligibility.17d47d868d6e.qualify-receipt.json",
+		receiptSha256: "e52baf38a9272d37a18c97e9de91b0bf138ae0c595d2548f341cd58f60505826",
+		inputFingerprint: "a1090366577cd567de7e6e79af37ea566a9104826f24a8577e4076277b28bbbb",
+		qualifiedSubjectCommit: "430d17a9f309f5c182c79d3e216421954d0045d6",
+		qualifiedSubjectTree: "66e1bc1deeb627735255aa14deecccba0d896c64",
+		requiredScopes: [
+			"BUILD_REPRODUCIBILITY",
+			"PROOF_CONSUMER_CORRESPONDENCE",
+			"EXACT_ARTIFACT_CONSUMER_CORRESPONDENCE",
+		],
+	},
+} as const;
+
+const VTK10_SUPERSESSION_CODES = new Set(["ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE"]);
+
+function admitsVtk10ProvenanceSupersession(
+	observation: SubjectObservation,
+	reg: Registration | null,
+	acceptedIndex: AcceptedReceiptIndex | undefined,
+): boolean {
+	const admission = VTK10_SUPERSESSION_ADMISSION;
+	if (observation.subjectId !== admission.subjectId) return false;
+	if (observation.applicability.scope !== admission.scope) return false;
+	if (reg === null) return false;
+	if (reg.subjectId !== admission.subjectId) return false;
+	if (reg.declaredScope !== admission.scope) return false;
+	if (reg.binding === null || reg.binding.kind !== "canonical-compiled-artifact") return false;
+	if (reg.binding.requiredInputs.length === 0) return false;
+	// The AUTHORITATIVE evaluated committed index is REQUIRED context.
+	if (acceptedIndex === undefined) return false;
+	if (!acceptedIndex.present) return false;
+	if (acceptedIndex.reasons.length > 0) return false;
+	const rows: AcceptedReceiptEntry[] = acceptedIndex.entries.filter(
+		(e) => e.subjectId === admission.subjectId,
+	);
+	if (rows.length !== 1) return false;
+	const row = rows[0] as AcceptedReceiptEntry;
+	const inc = admission.incumbent;
+	if (row.acceptanceId !== inc.acceptanceId) return false;
+	if (row.subjectId !== inc.subjectId) return false;
+	if (row.acceptanceState !== inc.acceptanceState) return false;
+	if (row.qualificationScope !== inc.qualificationScope) return false;
+	if (row.requestedScope !== inc.requestedScope) return false;
+	if (row.acceptedByAct !== inc.acceptedByAct) return false;
+	if (row.receiptPath !== inc.receiptPath) return false;
+	if (row.receiptSha256 !== inc.receiptSha256) return false;
+	if (row.inputFingerprint !== inc.inputFingerprint) return false;
+	if (row.qualifiedSubjectCommit !== inc.qualifiedSubjectCommit) return false;
+	if (row.qualifiedSubjectTree !== inc.qualifiedSubjectTree) return false;
+	if (!sameRequiredScopeSet(row.requiredScopes, inc.requiredScopes)) return false;
+	// The status authority must still REFUSE this incumbent acceptance with the
+	// ORIGINAL typed provenance refusal (now preserved by W1a) AND the generic
+	// not-indexed reason — and NOTHING else.
+	const selection = observation.baseline.selection;
+	if (selection.source !== "REFUSED") return false;
+	if (selection.reasons.length !== 2) return false;
+	const provenance = selection.reasons.find(
+		(r) => r.code === "ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE",
+	);
+	const notIndexed = selection.reasons.find(
+		(r) => r.code === "CANONICAL_BINDING_ACCEPTANCE_NOT_INDEXED",
+	);
+	if (provenance === undefined || notIndexed === undefined) return false;
+	if (provenance.detail !== inc.qualifiedSubjectCommit) return false;
+	if (notIndexed.detail !== admission.subjectId) return false;
+	return true;
+}
+
 function diagnosisUnderstood(
 	observation: SubjectObservation,
 	reg: Registration | null,
@@ -929,6 +1059,9 @@ function diagnosisUnderstood(
 	}
 	if (admitsEditorAutoApprovalProvenanceSupersession(observation, reg, acceptedIndex)) {
 		for (const c of EDITOR_AUTO_APPROVAL_SUPERSESSION_CODES) allowed.add(c);
+	}
+	if (admitsVtk10ProvenanceSupersession(observation, reg, acceptedIndex)) {
+		for (const c of VTK10_SUPERSESSION_CODES) allowed.add(c);
 	}
 	if (admitsFirstComposedCandidate(observation, reg)) {
 		for (const c of ESPC_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);

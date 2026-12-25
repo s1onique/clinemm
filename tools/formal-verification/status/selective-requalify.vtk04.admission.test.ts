@@ -328,7 +328,7 @@ test("VTK04-ADM-07 exact destination: only the new ACT root is admitted for writ
 		expect(evidenceDirectoryReason(root, permitted)).toBeNull();
 		expect(evidenceRootForDirectory(root, permitted)).toBe(SELECTIVE_CQ06_C4_C2_EVIDENCE_ROOT);
 	}
-	const sibling = `${root}/.factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-VTK07-VTK10-REMAINING-SUPPORTED-ROUTE-MANDATORY-ENROLLMENT-01/x`;
+	const sibling = `${root}/.factory/evidence/ACT-CLINEMM-CQ-06-C4-C9-GENUINELY-UNLISTED-SIBLING-ACT/x`;
 	expect(evidenceDirectoryReason(root, sibling)?.code).toBe(
 		"PUBLICATION_DESTINATION_OUTSIDE_EVIDENCE_ROOT",
 	);

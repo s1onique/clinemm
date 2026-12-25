@@ -407,6 +407,26 @@ export const VTK06_LOCAL_OBSERVED_SUBJECT_SUBJECT_ID = VTK06_LOCAL_OBSERVED_SUBJ
 export const VTK06_LOCAL_OBSERVED_SUBJECT_CANONICAL_SCOPE =
 	VTK06_LOCAL_OBSERVED_SUBJECT_KERNEL.scope;
 
+/**
+ * ACT-CLINEMM-CQ-06-C4-C3 — incumbent-authoritative VTK-07 enrollment identity,
+ * derived EXACTLY as the VTK-03/VTK-04/VTK-06 identities above from the LIVE
+ * incumbent `KERNELS` roster (`vtk-kernel.<kernelId>` + `kernel.scope`). No
+ * duplicated subject/scope table is introduced: the mandatory-cohort policy
+ * consumes these constants.
+ *
+ * VTK-07 scope is the AGGREGATION KERNEL ONLY. Its normal scoped gate
+ * FINAL_COMPOSED_QUALIFICATION is NOT the full cross-kernel VTK-07 Q04–Q07
+ * compositional/adversarial campaign.
+ */
+const VTK07_MULTI_TARGET_AGGREGATION_KERNEL = incumbentGateKernelIdentity(
+	"multi-target-aggregation",
+);
+
+export const VTK07_MULTI_TARGET_AGGREGATION_SUBJECT_ID =
+	VTK07_MULTI_TARGET_AGGREGATION_KERNEL.subjectId;
+export const VTK07_MULTI_TARGET_AGGREGATION_CANONICAL_SCOPE =
+	VTK07_MULTI_TARGET_AGGREGATION_KERNEL.scope;
+
 function dedupeInputs(inputs: readonly RequiredInput[]): RequiredInput[] {
 	const seen = new Map<string, RequiredInput>();
 	for (const i of inputs) if (!seen.has(i.path)) seen.set(i.path, i);
@@ -753,6 +773,12 @@ export const VTK10_UNCOMMITTED_ARTIFACT = "apps/vscode/elm/task-work-ledger/vend
  * from it. It does NOT widen V3 and does NOT claim compiler correctness.
  */
 export const VTK10_CANONICAL_SCOPE = "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION";
+/**
+ * ACT-CLINEMM-CQ-06-C4-C3 — ONE canonical VTK-10 subject id, consumed by the
+ * act-local registration below AND the selective route/supersession admission.
+ * No second hand-copied literal.
+ */
+export const VTK10_CANONICAL_SUBJECT_ID = "vtk10.elm-obligation-eligibility";
 /** Historical v1 descriptor schema (preserved read-only, never emitted again). */
 export const VTK10_CANONICAL_DESCRIPTOR_SCHEMA = "cq05c1-canonical-compiled-artifact-descriptor-v1";
 /**
@@ -899,7 +925,7 @@ export const VTK10_CANONICAL_REQUIRED_INPUTS: readonly RequiredInput[] = [
 function buildActLocalRegistrations(): Registration[] {
 	return [
 		{
-			subjectId: "vtk10.elm-obligation-eligibility",
+			subjectId: VTK10_CANONICAL_SUBJECT_ID,
 			family: "VTK-10",
 			kind: "ACT_LOCAL_QUALIFICATION",
 			declaredScope: VTK10_CANONICAL_SCOPE,

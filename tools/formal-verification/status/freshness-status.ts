@@ -3138,7 +3138,18 @@ function evaluateOwn(
 	// ACT-CLINEMM-VTK-CQ-05-C1 — a canonical compiled artifact CURRENT requires the
 	// ACCEPTED INDEX entry, not merely a present descriptor: the acceptance must
 	// correspond for the exact canonical scope. A descriptor alone is never proof.
+	//
+	// ACT-CLINEMM-CQ-06-C4-C3 — the not-indexed refusal is APPENDED, never
+	// SUBSTITUTED, exactly as the composed-proof guard below already does. An
+	// ACCEPTED index entry that was REFUSED (unavailable qualified-subject
+	// provenance, scope/identity mismatch, missing receipt, ambiguity, custody)
+	// keeps its ORIGINAL typed reasons so a first-candidate admission can tell a
+	// genuinely ABSENT baseline apart from a REJECTED acceptance. Substituting
+	// the generic not-indexed reason here discarded the real
+	// ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE refusal and made an
+	// existing refused acceptance indistinguishable from a missing row.
 	if (isCanonicalBinding && selection.source !== "ACCEPTED_INDEX_ENTRY") {
+		const priorReasons = selection.source === "REFUSED" ? selection.reasons : [];
 		selection = {
 			source: "REFUSED",
 			acceptanceId: selection.acceptanceId,
@@ -3147,7 +3158,10 @@ function evaluateOwn(
 			qualifiedSubjectCommit: selection.qualifiedSubjectCommit,
 			qualifiedSubjectTree: selection.qualifiedSubjectTree,
 			inputFingerprint: selection.inputFingerprint,
-			reasons: [{ code: "CANONICAL_BINDING_ACCEPTANCE_NOT_INDEXED", detail: reg.subjectId }],
+			reasons: [
+				...priorReasons,
+				{ code: "CANONICAL_BINDING_ACCEPTANCE_NOT_INDEXED", detail: reg.subjectId },
+			],
 		};
 	}
 	// ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1 — a genuinely executed composed receipt
