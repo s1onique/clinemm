@@ -467,3 +467,89 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3b C -- completion barrier r
 		expect(h.tracker.currentPhase).toBe("completed")
 	})
 })
+
+describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3b C -- publication multiplicity and requested-only vs applied", () => {
+	it("MULTIPLICITY -- the applied settlement publishes once per occurrence; a repeated same-occurrence reevaluation adds no second publication", async () => {
+		const h = makeHarness({ sessionId: "sess-c11-w3bc-mult", taskId: "task-c11-w3bc-mult" })
+		h.control.activeNotifyJobIds.add("cmd_c11_w3bc_mult")
+		await submitCompletion(h, "tc-c11-w3bc-m", W3BC_REPORT)
+		h.control.activeNotifyJobIds.delete("cmd_c11_w3bc_mult")
+		h.control.pendingPromptCount = 1
+		await endTurn(h, W3BC_REPORT)
+		h.control.pendingPromptCount = 0
+		await continuationTurn(h, "Continuation: nothing further to do.")
+		await endTurn(h, "Continuation: nothing further to do.")
+		await h.coordinator.notifyAgentTurnDone(h.sessionId)
+
+		const completedFirst = h.phaseHistory.filter((p) => p.phase === "completed")
+		const m1 = measure(h)
+
+		// the same-occurrence repeat through the SAME production entry point
+		await h.coordinator.notifyAgentTurnDone(h.sessionId)
+		const completedRepeat = h.phaseHistory.filter((p) => p.phase === "completed")
+		const m2 = measure(h)
+
+		process.stdout.write(
+			`OPD01C9C1C11_W3BC_MULTIPLICITY=${w3bcJson({
+				completedFirst: completedFirst.length,
+				completedRepeat: completedRepeat.length,
+				writers: completedFirst.map((p) => p.writer),
+				commitsFirst: m1.AUTHORITATIVE_COMPLETION_COMMITMENTS,
+				commitsRepeat: m2.AUTHORITATIVE_COMPLETION_COMMITMENTS,
+				submissions: m2.COMPLETION_SUBMISSIONS,
+			})}\n`,
+		)
+		// exactly ONE effective publication for the occurrence; the repeat is a no-op
+		expect(completedFirst.length).toBe(1)
+		expect(completedRepeat.length).toBe(1)
+		expect(m2.AUTHORITATIVE_COMPLETION_COMMITMENTS).toBeLessThanOrEqual(1)
+		expect(m2.COMPLETION_SUBMISSIONS).toBe(1)
+	})
+
+	it("REQUESTED-ONLY vs APPLIED -- the continuation REQUEST carries zero completed publications; the applied settlement carries exactly one", async () => {
+		// requested-only arm
+		const hr = makeHarness({ sessionId: "sess-c11-w3bc-ro", taskId: "task-c11-w3bc-ro" })
+		hr.control.activeNotifyJobIds.add("cmd_c11_w3bc_ro")
+		await submitCompletion(hr, "tc-c11-w3bc-ro", W3BC_REPORT)
+		hr.control.pendingPromptCount = 1
+		await endTurn(hr, W3BC_REPORT)
+		hr.unconsumedTerminalJobIds.push("cmd_c11_w3bc_ro")
+		const outcome = await hr.coordinator.enqueueCompletionContinuationIfHeld(
+			hr.sessionId,
+			hr.unconsumedTerminalJobIds.length,
+			hr.taskId,
+		)
+		const requestedCompleted = hr.phaseHistory.filter((p) => p.phase === "completed").length
+		const requestedRequests = hr.continuationRequests.length
+
+		// applied arm -- an INDEPENDENT harness, no request involved
+		const ha = makeHarness({ sessionId: "sess-c11-w3bc-ap", taskId: "task-c11-w3bc-ap" })
+		ha.control.activeNotifyJobIds.add("cmd_c11_w3bc_ap")
+		await submitCompletion(ha, "tc-c11-w3bc-ap", W3BC_REPORT)
+		ha.control.activeNotifyJobIds.delete("cmd_c11_w3bc_ap")
+		ha.control.pendingPromptCount = 1
+		await endTurn(ha, W3BC_REPORT)
+		ha.control.pendingPromptCount = 0
+		await continuationTurn(ha, "Continuation: nothing further to do.")
+		await endTurn(ha, "Continuation: nothing further to do.")
+		await ha.coordinator.notifyAgentTurnDone(ha.sessionId)
+		const appliedCompleted = ha.phaseHistory.filter((p) => p.phase === "completed").length
+		const appliedRequests = ha.continuationRequests.length
+
+		process.stdout.write(
+			`OPD01C9C1C11_W3BC_REQUESTED_ONLY_VS_APPLIED=${w3bcJson({
+				requestedKind: outcome.kind,
+				requestedRequests,
+				requestedCompleted,
+				appliedRequests,
+				appliedCompleted,
+			})}\n`,
+		)
+		// a REQUEST is not an applied terminal settlement
+		expect(requestedRequests).toBe(1)
+		expect(requestedCompleted).toBe(0)
+		// the independently applied settlement publishes exactly one completed
+		expect(appliedRequests).toBe(0)
+		expect(appliedCompleted).toBe(1)
+	})
+})
