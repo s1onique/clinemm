@@ -546,8 +546,14 @@ type PreStartControl = "detach" | "abort"
  * runner, Node and Node's package runner. They are the tools whose readiness
  * the diagnostic reports separately; reporting a tool is not a grant to run it
  * and never implies a package, test target or dependency is present.
+ *
+ * ACT-CLINEMM-AA-05-27-C1-NIX-TOOLCHAIN-VERIFICATION-CLOSURE-01: the single
+ * `nix` identity is added to the ordinary readiness roster (mirroring the
+ * closed producer catalog). Reporting Nix readiness is strictly weaker than
+ * Nix devshell, flake, pin, daemon, store, cache, dependency or test readiness
+ * — it is a bounded version-probe status only and confers no execution grant.
  */
-const TOOLCHAIN_READINESS_REQUIRED_TOOLS = ["bun", "bunx", "node", "npx"] as const
+const TOOLCHAIN_READINESS_REQUIRED_TOOLS = ["bun", "bunx", "node", "npx", "nix"] as const
 
 /**
  * A non-sensitive package label for the selected working directory: the

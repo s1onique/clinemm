@@ -86,13 +86,24 @@ export interface ToolchainVerificationCatalogEntry {
 /**
  * The CLOSED verification catalog (V2).
  *
- * The four identities are exactly the tools the AA-05-24 consumer reports
+ * The FIVE identities are exactly the tools the AA-05-24 consumer reports
  * (`TOOLCHAIN_READINESS_REQUIRED_TOOLS`). The check is the conventional,
  * side-effect-free `--version` invocation for each identity: it installs
  * nothing, resolves no dependency, touches no repository file and makes no
  * network request. A `--version` output is a VERSION DECLARATION, which by
  * itself establishes nothing — it becomes evidence only because this module
  * also required an authorized invocation AND the identity pattern.
+ *
+ * ACT-CLINEMM-AA-05-27-C1-NIX-TOOLCHAIN-VERIFICATION-CLOSURE-01: the single
+ * `nix` identity is added (a bounded Nix-only extension). Its fixed check is
+ * `nix --version` and its strict anchored identity pattern accepts the
+ * documented whole-output form `nix (Nix) X.Y.Z` (per the Nix 2.36 manual,
+ * `nix version` ≡ `nix --version`, https://nix.dev/manual/nix/2.36/command-ref/new-cli/nix3-version).
+ * It REJECTS numeric-only output, `vX.Y.Z`, `nix` with no version, another
+ * brand (`nix (Lix) …`), usage/banner/multiline contamination, a malformed
+ * version and trailing text — and a version string NEVER authenticates a
+ * binary. The original four identities, their order, argv and matchers are
+ * conserved unchanged.
  */
 export const TOOLCHAIN_VERIFICATION_CATALOG: readonly ToolchainVerificationCatalogEntry[] = Object.freeze(
 	[
@@ -100,6 +111,9 @@ export const TOOLCHAIN_VERIFICATION_CATALOG: readonly ToolchainVerificationCatal
 		{ tool: "bunx", argv: ["--version"], identityPattern: /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/ },
 		{ tool: "node", argv: ["--version"], identityPattern: /^v\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/ },
 		{ tool: "npx", argv: ["--version"], identityPattern: /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/ },
+		// The bounded Nix identity: documented whole-output form `nix (Nix) X.Y.Z`
+		// (optional pre-release/build suffix, mirroring the incumbent family).
+		{ tool: "nix", argv: ["--version"], identityPattern: /^nix \(Nix\) \d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/ },
 	].map((entry) => Object.freeze({ ...entry })),
 )
 

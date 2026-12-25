@@ -2108,11 +2108,19 @@ ${ctx.cellJson || "{}"}
 					)
 					return
 				}
+				// ACT-CLINEMM-AA-05-27-C1-NIX-TOOLCHAIN-VERIFICATION-CLOSURE-01:
+				// the consented roster is DERIVED from the closed catalog, so the
+				// identities named in this disclosure are exactly the identities the
+				// session host will mint for the current verification (five: the four
+				// incumbents plus `nix`). The consent mechanism and its authority are
+				// unchanged; only its disclosure is extended.
+				const { TOOLCHAIN_VERIFICATION_CATALOG } = await import("./sdk/toolchain-verification-producer")
+				const consentedRoster = TOOLCHAIN_VERIFICATION_CATALOG.map((entry) => entry.tool).join(", ")
 				const confirmed = await vscode.window.showWarningMessage(
 					"ClineMM: verify the configured toolchain?",
 					{
 						modal: true,
-						detail: "This runs ONE fixed, benign version check for each trusted tool identity (bun, bunx, node, npx) in the selected execution context and records the observed result as a context-bound readiness status. It installs nothing, makes no network request and grants no execution authority. It is refused when this workspace is not trusted.",
+						detail: `This runs ONE fixed, benign version check for each trusted tool identity (${consentedRoster}) in the selected execution context and records the observed result as a context-bound readiness status. It installs nothing, makes no network request and grants no execution authority. It is refused when this workspace is not trusted.`,
 					},
 					"Verify",
 				)

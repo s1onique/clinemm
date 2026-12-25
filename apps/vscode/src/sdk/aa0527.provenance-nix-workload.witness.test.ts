@@ -404,15 +404,35 @@ describe("AA-05-27 T02 — inspect_git_history mode=commit immutable subject loo
 	})
 })
 
-describe("AA-05-27 T03 — Nix identity is OUTSIDE the generic readiness catalog", () => {
-	it("the closed verification catalog contains exactly bun/bunx/node/npx and NOT nix", () => {
+// ACT-CLINEMM-AA-05-27-PROVENANCE-AND-NIX-DOGFOOD-THREE-OCCURRENCE-CORPUS-01.
+//
+// SUPERSESSION (ACT-CLINEMM-AA-05-27-C1-NIX-TOOLCHAIN-VERIFICATION-CLOSURE-01).
+// The ORIGINAL AA-05-27 T03 tests asserted that `nix` was absent from the
+// closed four-tool catalog. That historical RED receipt (w1/observed-rows.txt
+// rows `t03-catalog` / `t03-nix-absent`, four identities) is PRESERVED
+// unchanged at the predecessor subject. This current-source assertion is
+// minimally superseded for the EXPANDED five-tool product:
+//   OLD (predecessor, historical): catalog == [bun, bunx, node, npx]; nix absent.
+//   NEW (current product):         catalog == [bun, bunx, node, npx, nix];
+//          original four identities/order/argv/matchers conserved; the single
+//          added `nix` identity binds a FIXED `--version` argv, never
+//          caller-supplied.
+// The remaining (non-T03) AA-05-27 cases are unchanged.
+describe("AA-05-27 T03 — Nix identity is now INSIDE the expanded readiness catalog (superseded for AA-05-27-C1)", () => {
+	it("the closed verification catalog is the original four PLUS the single bounded nix identity", () => {
 		const tools = TOOLCHAIN_VERIFICATION_CATALOG.map((entry) => entry.tool)
-		expect(tools).toEqual(["bun", "bunx", "node", "npx"])
-		expect(tools.includes("nix")).toBe(false)
+		// Original four identities and order conserved; `nix` appended once.
+		expect(tools).toEqual(["bun", "bunx", "node", "npx", "nix"])
+		expect(tools.includes("nix")).toBe(true)
+		// Exactly five distinct identities, no duplicate.
+		expect(new Set(tools).size).toBe(5)
 		// Each catalog entry binds a FIXED benign argv, never caller-supplied.
 		for (const entry of TOOLCHAIN_VERIFICATION_CATALOG) {
 			expect(entry.argv).toEqual(["--version"])
 		}
+		// The nix entry binds ONLY the fixed `--version` check (no shell/extra args).
+		const nixEntry = TOOLCHAIN_VERIFICATION_CATALOG.find((entry) => entry.tool === "nix")
+		expect(nixEntry?.argv).toEqual(["--version"])
 		emitObs("t03-catalog", {
 			catalogSize: tools.length,
 			catalogTools: tools.join(","),
@@ -421,12 +441,16 @@ describe("AA-05-27 T03 — Nix identity is OUTSIDE the generic readiness catalog
 		})
 	})
 
-	it("a Nix request cannot reach an invocation: not in the closed catalog", () => {
-		// The catalog lookup helper is a simple closed-array find; `nix` resolves
-		// to undefined => no invocation is ever launched for a non-catalog tool.
+	it("a Nix request now resolves to the single catalog entry (fixed --version only)", () => {
+		// The catalog lookup helper is a simple closed-array find; `nix` now
+		// resolves to its single fixed `--version` catalog entry. An identity
+		// that is NOT in the catalog still resolves to undefined (no launch).
 		const nixEntry = TOOLCHAIN_VERIFICATION_CATALOG.find((entry) => entry.tool === "nix")
-		expect(nixEntry).toBeUndefined()
-		// The consumer required-tool list (toolchain readiness) is the same four.
+		expect(nixEntry).toBeDefined()
+		expect(nixEntry?.tool).toBe("nix")
+		expect(nixEntry?.argv).toEqual(["--version"])
+		// A non-catalog identity never resolves: no invocation path exists for it.
+		expect(TOOLCHAIN_VERIFICATION_CATALOG.find((entry) => entry.tool === "rm")).toBeUndefined()
 		emitObs("t03-nix-absent", {
 			nixCatalogEntry: nixEntry !== undefined,
 			launchAvailableForNix: nixEntry !== undefined,
