@@ -1,0 +1,22 @@
+(node:24328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c9c1c2.ts:20:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:24366) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/opd01c9c1c2.real-transport-activation.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-02 W1 — real-transport activation witnesses (REAL_PRODUCTION_SEAM) > T1a/R1a: reinit supersedes the predecessor accepted owner into pending-start BEFORE the resumed run's independent start, and reinit alone starts no runtime
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/opd01c9c1c2.real-transport-activation.test.ts (5 tests) 813ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  14:51:47
+   Duration  10.03s (transform 5.89s, setup 0ms, import 9.06s, tests 813ms, environment 0ms)
+
+EXIT=0
