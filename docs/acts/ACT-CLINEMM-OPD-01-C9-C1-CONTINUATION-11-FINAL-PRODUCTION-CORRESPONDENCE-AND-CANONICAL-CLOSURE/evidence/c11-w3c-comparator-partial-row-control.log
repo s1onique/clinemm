@@ -1,0 +1,5 @@
+== partial expected row (compared field absent) comparator control ==
+OPD01C9C1C11_COMPARATOR_PARTIAL_ROW={"detectedCount":1,"detected":[{"id":"partial","field":"phase","observed":"Streaming"}]}
+ Test Files  7 passed (7)
+      Tests  55 passed (55)
+typecheck after partial-row control: exit 0 (0 lines)

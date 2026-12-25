@@ -1600,4 +1600,21 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3c -- comparator corruption 
 		expect(fixtureDuplicates).toEqual([])
 		expect(syntheticDuplicates).toEqual(["C11_ROW"])
 	})
+
+	it("CONTROL: a PARTIAL expected row (a compared field absent) is DETECTED, never skipped", async () => {
+		const c11 = JSON.parse(readFileSync(C11_FIXTURE, "utf8")) as F6Fixture
+		const expected = c11.rows.C11_F6_7_DEPOSIT_ORDINARY_CORRECTED
+		const run = await runOrdinaryQ5Scenario()
+		const observed = run.observed.F6_7_DEPOSIT_ORDINARY
+
+		// partial: the compared `phase` field is ABSENT from the expected row
+		const partial: Record<string, string> = { ...expected }
+		delete partial.phase
+		const detected = compareF6Row("partial", partial, observed)
+
+		console.log("OPD01C9C1C11_COMPARATOR_PARTIAL_ROW=" + JSON.stringify({ detectedCount: detected.length, detected }))
+		// an absent expected field must NOT silently compare equal
+		expect(detected.length).toBeGreaterThan(0)
+		expect(detected.some((m) => m.field === "phase")).toBe(true)
+	})
 })
