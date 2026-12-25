@@ -1,0 +1,12 @@
+# W2 C6 audit (ACTUAL)
+# argv: dafny audit tools/formal-verification/verification/opd01c9c1c6.composed-owner-lifecycle.dfy
+# argv: dafny audit tools/formal-verification/verification/opd01c9c1c6.harness.dfy
+
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+
+# no-bypass token grep (assume|axiom|verify false|{:axiom}|extern|{:verify|decreases *) over both files: 0 hits

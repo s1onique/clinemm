@@ -1,0 +1,23 @@
+file_format_version = "1.0"
+dafny_version = "4.11.0.0"
+[options_by_module.Opd01C3C3TerminalApplicationAuthority]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.Opd01C3C8TerminalAdmissionAtomicity]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.Opd01C9C1AcceptedOwnerLifecycle]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.Opd01C9C1C4ComposedOwnerLifecycle]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.Opd01C9C1C5ComposedOwnerLifecycle]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.Opd01C9C1C6ComposedOwnerLifecycle]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.Opd01C9C1C6Harness]
+legacy-module-names = false
+rust-sync = false

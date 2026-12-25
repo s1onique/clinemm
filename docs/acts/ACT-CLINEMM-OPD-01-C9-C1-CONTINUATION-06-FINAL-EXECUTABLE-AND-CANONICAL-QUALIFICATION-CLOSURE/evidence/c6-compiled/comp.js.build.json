@@ -1,0 +1,8 @@
+{
+	"modelSha256": "5b4995050f2433a5d048e7530a44af0ad3a6f4c137471c67e4d324b63d91219f",
+	"harnessSha256": "fc5646c4644429e3f138fd3796630045a058de3fbf9326da19855ff329c18b17",
+	"compiledJsSha256": "cda6f1f8a774a939d86dc284c988cb4cf84bdd0f18ea6b08ce425aeb374c3250",
+	"dafnyVersion": "4.11.0",
+	"z3Version": "4.16.0",
+	"buildArgv": "dafny build --target:js --output docs/acts/ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-06-FINAL-EXECUTABLE-AND-CANONICAL-QUALIFICATION-CLOSURE/evidence/c6-compiled/comp.js tools/formal-verification/verification/opd01c9c1c6.harness.dfy"
+}

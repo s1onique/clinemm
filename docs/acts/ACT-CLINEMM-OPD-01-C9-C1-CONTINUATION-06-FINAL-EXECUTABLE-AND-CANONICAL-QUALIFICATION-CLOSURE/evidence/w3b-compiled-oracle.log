@@ -1,0 +1,16 @@
+# W3b compiled verified oracle (ACTUAL)
+# argv: dafny build --target:js --output docs/acts/ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-06-FINAL-EXECUTABLE-AND-CANONICAL-QUALIFICATION-CLOSURE/evidence/c6-compiled/comp.js tools/formal-verification/verification/opd01c9c1c6.harness.dfy
+# compiledJs sha256: cda6f1f8a774a939d86dc284c988cb4cf84bdd0f18ea6b08ce425aeb374c3250
+# run argv: NODE_PATH=<repo>/node_modules/.bun/node_modules node docs/acts/ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-06-FINAL-EXECUTABLE-AND-CANONICAL-QUALIFICATION-CLOSURE/evidence/c6-compiled/comp.js
+
+S0_FRESH|phase=Idle|c8phase=Idle|ownerBound=false|ownerRun=0|pending=false|gen=0|displacedBound=false|displacedRun=0|stamp=0|markerBound=false|eff=0
+S1_A_ACTIVATION|phase=Streaming|c8phase=Streaming|ownerBound=false|ownerRun=0|pending=true|gen=1|displacedBound=false|displacedRun=0|stamp=0|markerBound=false|eff=0
+S2_A_BIND|phase=Streaming|c8phase=Streaming|ownerBound=true|ownerRun=1|pending=false|gen=2|displacedBound=false|displacedRun=0|stamp=0|markerBound=false|eff=0
+S3_A_TERMINAL|phase=Resumable|c8phase=Resumable|ownerBound=true|ownerRun=1|pending=false|gen=2|displacedBound=false|displacedRun=0|stamp=1|markerBound=false|eff=1
+S4_B_ACTIVATION|phase=Streaming|c8phase=Streaming|ownerBound=false|ownerRun=0|pending=true|gen=3|displacedBound=true|displacedRun=1|stamp=1|markerBound=false|eff=1
+S5_B_BIND|phase=Streaming|c8phase=Streaming|ownerBound=true|ownerRun=2|pending=false|gen=4|displacedBound=false|displacedRun=0|stamp=1|markerBound=false|eff=1
+S6_B_TERMINAL|phase=Resumable|c8phase=Resumable|ownerBound=true|ownerRun=2|pending=false|gen=4|displacedBound=false|displacedRun=0|stamp=2|markerBound=false|eff=2
+S7_ABANDONED_A_AFTER_B_SETTLED|phase=Resumable|c8phase=Resumable|ownerBound=true|ownerRun=2|pending=false|gen=4|displacedBound=false|displacedRun=0|stamp=2|markerBound=false|eff=2
+S8_CURRENT_OPERATION_PROCEEDS|phase=Streaming|c8phase=Streaming|ownerBound=false|ownerRun=0|pending=true|gen=5|displacedBound=true|displacedRun=2|stamp=2|markerBound=false|eff=2
+
+# RUN_EXIT=0

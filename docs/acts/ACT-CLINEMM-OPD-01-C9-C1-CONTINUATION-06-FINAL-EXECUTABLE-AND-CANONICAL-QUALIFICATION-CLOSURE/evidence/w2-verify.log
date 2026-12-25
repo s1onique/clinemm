@@ -1,0 +1,11 @@
+# W2 C6 model+harness verify (ACTUAL)
+5b4995050f2433a5d048e7530a44af0ad3a6f4c137471c67e4d324b63d91219f  tools/formal-verification/verification/opd01c9c1c6.composed-owner-lifecycle.dfy
+fc5646c4644429e3f138fd3796630045a058de3fbf9326da19855ff329c18b17  tools/formal-verification/verification/opd01c9c1c6.harness.dfy
+# argv: dafny verify tools/formal-verification/verification/opd01c9c1c6.composed-owner-lifecycle.dfy
+# argv: dafny verify tools/formal-verification/verification/opd01c9c1c6.harness.dfy
+# toolchain: dafny 4.11.0 z3 4.16.0 node v22.22.3
+
+
+Dafny program verifier finished with 41 verified, 0 errors
+
+Dafny program verifier finished with 3 verified, 0 errors

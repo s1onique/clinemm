@@ -1,0 +1,12 @@
+# W3b GREEN comparator (ACTUAL)
+# command: cd apps/vscode && bun x vitest run --config vitest.config.opd01c9c1c6.ts src/sdk/__tests__/opd01c9c1c6.w3b-production-correspondence.test.ts
+# expected rows: tools/formal-verification/verification/opd01c9c1c6.w3b.expected-rows.json (from compiled verified C6 oracle, js sha cda6f1f8a774a939d86dc284c988cb4cf84bdd0f18ea6b08ce425aeb374c3250)
+
+OPD01C9C1C6_IDENTITY_PROBLEMS=[]
+OPD01C9C1C6_ROSTER_PROBLEMS=[]
+OPD01C9C1C6_W3B_MISMATCHES=[]
+OPD01C9C1C6_EFFECTIVE_PUBLICATIONS=[{"phase":"resumable","sourceOccurrence":"run_QTNCme62"},{"phase":"resumable","sourceOccurrence":"run_ltUl4NOp"}]
+OPD01C9C1C6_DISTINCT_OCCURRENCES=2
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  6.13s (transform 3.71s, setup 0ms, import 5.78s, tests 285ms, environment 0ms)
