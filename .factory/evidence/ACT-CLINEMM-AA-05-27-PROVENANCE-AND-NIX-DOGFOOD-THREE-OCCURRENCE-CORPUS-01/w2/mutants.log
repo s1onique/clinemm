@@ -1,0 +1,24 @@
+BASELINE: Dafny program verifier finished with 89 verified, 0 errors
+m1-appended-count [F1] rejected=True parse_error=False timeout=False
+  intended obligation: F1 corpus conservation: the append roster size is the conserved fact
+  first error: tools/formal-verification/verification/aa0527.provenance-nix-workload.dfy(171,2): Error: assertion might not hold
+m2-same-origin-admits [F2] rejected=True parse_error=False timeout=False
+  intended obligation: F2 authority per root: an equal origin must never grant a sibling root
+  first error: tools/formal-verification/verification/aa0527.provenance-nix-workload.dfy(280,0): Error: a postcondition could not be proved on this return path
+m3-truncated-exact [F3] rejected=True parse_error=False timeout=False
+  intended obligation: F3 bounded custody: a truncated/summary result is never an exact roster
+  first error: tools/formal-verification/verification/aa0527.provenance-nix-workload.dfy(416,0): Error: a postcondition could not be proved on this return path
+m4-abbrev-binds-tree [F4] rejected=True parse_error=False timeout=False
+  intended obligation: F4 immutable provenance: an abbreviated/ref-expression operand never yields a tree
+  first error: tools/formal-verification/verification/aa0527.provenance-nix-workload.dfy(486,0): Error: a postcondition could not be proved on this return path
+m5-discovery-available [F5] rejected=True parse_error=False timeout=False
+  intended obligation: F5 toolchain truth: discovery/presence never implies Nix availability
+  first error: tools/formal-verification/verification/aa0527.provenance-nix-workload.dfy(619,0): Error: a postcondition could not be proved on this return path
+m6-nix-launches [F6] rejected=True parse_error=False timeout=False
+  intended obligation: F6 fixed producer contract: a non-catalog identity (nix) never launches
+  first error: tools/formal-verification/verification/aa0527.provenance-nix-workload.dfy(724,0): Error: a postcondition could not be proved on this return path
+m7-observation-mints-authority [F7] rejected=True parse_error=False timeout=False
+  intended obligation: F7 conservation: a product observation conveys no new authority
+  first error: tools/formal-verification/verification/aa0527.provenance-nix-workload.dfy(820,0): Error: a postcondition could not be proved on this return path
+RESTORED_BASELINE: Dafny program verifier finished with 89 verified, 0 errors
+MUTANTS_TOTAL=7 MUTANTS_FAILED=0

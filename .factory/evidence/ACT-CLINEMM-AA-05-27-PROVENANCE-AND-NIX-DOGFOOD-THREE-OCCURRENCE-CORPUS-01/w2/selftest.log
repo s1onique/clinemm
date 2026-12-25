@@ -1,0 +1,13 @@
+PASS baseline_ok
+PASS missing_row
+PASS extra_row
+PASS duplicate_row
+PASS malformed_row
+PASS mismatched_value
+PASS false_completeness
+PASS false_availability
+PASS false_ref_transfer_claim
+PASS wrong_root_authority
+PASS wrong_subject_tree
+PASS wrong_owner_context
+SELFTEST_ALL_REJECTED=True

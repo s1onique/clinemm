@@ -1,0 +1,18 @@
+{
+ "verdict": "CORRESPONDENCE_PASS",
+ "oracle_rows": 15,
+ "observed_rows": 10,
+ "matched_rows": 10,
+ "model_only_rows": 5,
+ "model_only_keys": [
+  "m-sameorigin",
+  "m-version-not-devshell",
+  "m-traversal-required",
+  "m-provenance-classes",
+  "m-availability"
+ ],
+ "observed_only_keys": [],
+ "mismatches": [],
+ "oracle_sha256": "853234ddba99628f3a2f6cf89a13395deaec2d011aac16c8f1b1be3eb31d4aba",
+ "observed_sha256": "f08868951ec9d74748804db2a562fbe10b20615750b134c57de5d6fc7890c515"
+}

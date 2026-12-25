@@ -1,0 +1,5 @@
+WROTE .factory/evidence/ACT-CLINEMM-AA-05-27-PROVENANCE-AND-NIX-DOGFOOD-THREE-OCCURRENCE-CORPUS-01/w0/workload-ledger.json
+rows=88 predecessor_rows=85 appended=3 per_cohort={"I": 7, "J": 7, "K": 25, "L": 5, "M": 5, "N": 6, "O": 5, "P": 4, "Q": 5, "R": 9, "S": 7, "T": 3}
+predecessor_sha256=0abef7d144097e5d2fa75ab5dbe24b2813fcb01e6fd9189f9ed870724d5c2039
+successor_sha256=d25bb006d7d3b57dfcac7b5be433631a9ddf18a8002389ae1de81302608107ce
+supporting_observations=3

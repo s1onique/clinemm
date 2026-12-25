@@ -1,0 +1,10 @@
+AA0527_OBS|t01-custody|status=complete|headMatches=true|treeMatches=true|branch=main|dirty=false|stashCount=0|isPrimaryWorktree=true|indexLock=absent|mergeHead=absent|hasOriginUrl=false
+AA0527_OBS|t01-boundary|exposesOriginUrl=false|exposesRawStashEntries=false|exposesWorktreePaths=false|stashAsCount=true
+AA0527_OBS|t01-authority|aAdmitted=true|bRefusedWithoutGrant=true|bDisclosedHead=false|bDisclosedTree=false
+AA0527_OBS|t01-inventory|complete=true|completeCount=6|missing=true|refused=true|cancelled=true|truncatedFlag=true|truncatedEntryCount=2|truncatedMatchedCount=3|truncatedExactRoster=false
+AA0527_OBS|t02-commit|headComplete=true|headTreeMatches=true|baseComplete=true|baseTreeMatches=true|distinctKeys=true
+AA0527_OBS|t02-order|keyedByIdentity=true|treeStableUnderReorder=true
+AA0527_OBS|t02-refuse|abbrevNoTree=true|refExprNoTree=true|branchNoTree=true|malformedNoTree=true|untrustedRefused=true|untrustedNoTree=true
+AA0527_OBS|t02-refname|schemaRejectsRefName=true|noRefVerifyCapability=true
+AA0527_OBS|t03-catalog|catalogSize=4|catalogTools=bun,bunx,node,npx|nixPresent=false|fixedArgv=true
+AA0527_OBS|t03-nix-absent|nixCatalogEntry=false|launchAvailableForNix=false
