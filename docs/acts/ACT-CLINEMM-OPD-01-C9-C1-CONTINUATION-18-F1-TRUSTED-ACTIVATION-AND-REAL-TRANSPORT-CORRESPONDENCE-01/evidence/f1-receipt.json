@@ -1,0 +1,200 @@
+{
+  "actId": "ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-18",
+  "generatedAt": "2026-12-25T22:47:46.633Z",
+  "authority": "bounded ACT-owned runner (no global canonical admission)",
+  "subject": {
+    "head": "54bf03ed83408f111d6f4ccdf32b431186e724b9",
+    "tree": "171857133166c59c1e33547fc077e1b960f20f36",
+    "worktreeStatusShort": "?? docs/acts/ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-18-F1-TRUSTED-ACTIVATION-AND-REAL-TRANSPORT-CORRESPONDENCE-01/"
+  },
+  "toolchain": {
+    "dafny": "4.11.0",
+    "z3": "Z3 version 4.16.0 - 64 bit",
+    "node": "v22.22.3",
+    "bun": "1.4.4"
+  },
+  "expectedOracle": {
+    "harness": "tools/formal-verification/verification/opd01c9c1c18.f1.harness.dfy",
+    "harnessSha256": "f414ca40a9a8414b9c1620978ca5c42b3f386f7c0d87953e79ac8084a74ada3b",
+    "includeClosure": [
+      {
+        "file": "opd01c9c1c18.f1.harness.dfy",
+        "sha256": "f414ca40a9a8414b9c1620978ca5c42b3f386f7c0d87953e79ac8084a74ada3b"
+      },
+      {
+        "file": "opd01c9c1c10.composed-owner-lifecycle.dfy",
+        "sha256": "090c498e09bf0ec175b692254f8d3b7c305086ad5274050bcc6cd4d53d8a263f"
+      },
+      {
+        "file": "opd01c9c1c7.composed-owner-lifecycle.dfy",
+        "sha256": "ac31f68ddd60acdaf3fb008d6c2d5e030674966c5c91f1305180a5bf879c7893"
+      },
+      {
+        "file": "opd01c9c1c6.composed-owner-lifecycle.dfy",
+        "sha256": "5b4995050f2433a5d048e7530a44af0ad3a6f4c137471c67e4d324b63d91219f"
+      },
+      {
+        "file": "opd01c9c1c5.composed-owner-lifecycle.dfy",
+        "sha256": "51743c593cb89d39358fdb349c5826a4549bcb681bfe6bc692e0cb06aacce287"
+      },
+      {
+        "file": "opd01c9c1c4.composed-owner-lifecycle.dfy",
+        "sha256": "07e5256cf047647331d058dbc619d66072cc712f3009ded0d15d99f840575d28"
+      },
+      {
+        "file": "opd01c9c1.accepted-owner-lifecycle.dfy",
+        "sha256": "476ea1dac4ea7a8e27a168429c1c259ced9851af7f5f5df3744369e2f308affe"
+      },
+      {
+        "file": "opd01c3c8.terminal-admission-atomicity.dfy",
+        "sha256": "f3eee91e0e6e3257877b444287dc6c32e2a7c3b6b569897c1274bd1e3cbf6905"
+      },
+      {
+        "file": "opd01c3c3.terminal-application-authority.dfy",
+        "sha256": "f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd"
+      }
+    ],
+    "buildExit": 0,
+    "nodeExit": 0,
+    "compiledJsPath": "/tmp/c18-verif/committed-scratch/opd01c9c1c18.js",
+    "compiledJsSize": 182339,
+    "compiledJsSha256": "a94e50306e77199a969589aa8e7065686b2847dbb788f0f953e8a3304c67644f",
+    "rawExpectedSha256": "4be70b1222f865b56885ff676db91b47320f341293bc8f8c5eff78e1dd85a417",
+    "rawExpectedRows": 20
+  },
+  "observedOracle": {
+    "witness": "apps/vscode/src/sdk/__tests__/opd01c9c1c18.f1-transport-correspondence.test.ts",
+    "witnessSha256": "5945e1f88c7bf81b38016346d202f258fbaffc5373da43202f049453a345ce2c",
+    "vitestConfig": "apps/vscode/vitest.config.opd01c9c1c18.ts",
+    "vitestConfigSha256": "c44ad3a37ef57f736d30aad7d5273f5a546cca8ebfa17ff865668e8b6cfaa5f5",
+    "observedDocuments": [
+      {
+        "file": "/tmp/c18-verif/observed2-1.json",
+        "sha256": "ea6434297bf71e34e9fc3afa374930045c609b239a202fe6d31b7152c0aa0481"
+      },
+      {
+        "file": "/tmp/c18-verif/observed2-2.json",
+        "sha256": "bee95c6fe0ec1bb60874ef36ef89b6088fbe1cf7d59d63bff192279dac429c11"
+      },
+      {
+        "file": "/tmp/c18-verif/observed2-3.json",
+        "sha256": "989f5a0244e708d6ba9654cf306fee918d34e96b379fbb32c8523eba37ef22b7"
+      },
+      {
+        "file": "/tmp/c18-verif/observed2-4.json",
+        "sha256": "7ede9abc80704239e119e4fd9336118c30bc4c11ecbcc17a8ac7c132384681eb"
+      },
+      {
+        "file": "/tmp/c18-verif/observed2-5.json",
+        "sha256": "723416853786ec66e007c9a2c8a95ae954ca540096a644b81ae8192496184286"
+      }
+    ],
+    "rawObservedSha256": "65f2504b9b8ee13c77e378d0c201b1f65a0d5275476c33aaccf9a5f96afe2343"
+  },
+  "comparator": {
+    "file": "tools/formal-verification/verification/opd01c9c1c18.f1.strict-correspondence.ts",
+    "sha256": "dec660679246383de6568434f7d9062d270f66ccca4d74e2b6e208e826bb8457",
+    "receiptSha256": "26e9a5d4c7165b1fdee093c42c18c4b01fdfe6549f46c512fc45f8b543207db7",
+    "exit": 0,
+    "green": true,
+    "required": 20,
+    "executed": 20,
+    "compared": 360,
+    "passed": 360,
+    "expectedCompared": 360,
+    "problemCount": 0,
+    "mismatchCount": 0,
+    "rowResults": {
+      "C18_F1_R1A_00_A_SETTLED": {
+        "compared": 18,
+        "passed": 18
+      },
+      "C18_F1_R1A_01_REINIT_PENDING": {
+        "compared": 18,
+        "passed": 18
+      },
+      "C18_F1_R1B_00_A_SETTLED": {
+        "compared": 18,
+        "passed": 18
+      },
+      "C18_F1_R1B_01_REINIT_PENDING": {
+        "compared": 18,
+        "passed": 18
+      },
+      "C18_F1_R1B_02_QUEUED_ACTIVATION": {
+        "compared": 18,
+        "passed": 18
+      },
+      "C18_F1_R1B_03_B_BOUND": {
+        "compared": 18,
+        "passed": 18
+      },
+      "C18_F1_R1B_04_B_SETTLED": {
+        "compared": 18,
+        "passed": 18
+      },
+      "C18_F1_R1B_05_STALE_A_START": {
+        "compared": 18,
+        "passed": 18
+      },
+      "C18_F1_R1B_06_STALE_A_DONE": {
+        "compared": 18,
+        "passed": 18
+      },
+      "C18_F1_R2_00_A_SETTLED": {
+        "compared": 18,
+        "passed": 18
+      },
+      "C18_F1_R2_01_B_AT_SEND": {
+        "compared": 18,
+        "passed": 18
+      },
+      "C18_F1_R2_02_B_BOUND": {
+        "compared": 18,
+        "passed": 18
+      },
+      "C18_F1_R2_03_B_SETTLED": {
+        "compared": 18,
+        "passed": 18
+      },
+      "C18_F1_R3_00_A_SETTLED": {
+        "compared": 18,
+        "passed": 18
+      },
+      "C18_F1_R3_01_B_AT_SEND": {
+        "compared": 18,
+        "passed": 18
+      },
+      "C18_F1_R3_02_B_BOUND": {
+        "compared": 18,
+        "passed": 18
+      },
+      "C18_F1_R3_03_B_SETTLED_BEFORE_RELEASE": {
+        "compared": 18,
+        "passed": 18
+      },
+      "C18_F1_R3_04_ABANDONED_RETURN": {
+        "compared": 18,
+        "passed": 18
+      },
+      "C18_F1_NC1_00_NO_SUBSCRIPTION_PENDING": {
+        "compared": 18,
+        "passed": 18
+      },
+      "C18_F1_NC1_01_UNDELIVERED_START": {
+        "compared": 18,
+        "passed": 18
+      }
+    }
+  },
+  "controls": {
+    "file": "tools/formal-verification/verification/opd01c9c1c18.f1.comparator-controls.ts",
+    "sha256": "d7b350614f8388928fb48bd064f7ef88d1e607fc14c7847c3e3b106838780650",
+    "exit": 0,
+    "allOk": true,
+    "total": 22,
+    "passed": 22,
+    "baselineRestoredGreen": true
+  },
+  "requiredComplete": true
+}

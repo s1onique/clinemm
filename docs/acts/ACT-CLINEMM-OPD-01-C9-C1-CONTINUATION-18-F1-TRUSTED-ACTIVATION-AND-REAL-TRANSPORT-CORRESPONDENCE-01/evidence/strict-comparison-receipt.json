@@ -1,0 +1,144 @@
+{
+  "actId": "ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-18",
+  "comparator": "opd01c9c1c18.f1.strict-correspondence.ts",
+  "required": 20,
+  "executed": 20,
+  "compared": 360,
+  "passed": 360,
+  "expectedCompared": 360,
+  "green": true,
+  "problems": [],
+  "mismatches": [],
+  "rowResults": {
+    "C18_F1_R1A_00_A_SETTLED": {
+      "compared": 18,
+      "passed": 18
+    },
+    "C18_F1_R1A_01_REINIT_PENDING": {
+      "compared": 18,
+      "passed": 18
+    },
+    "C18_F1_R1B_00_A_SETTLED": {
+      "compared": 18,
+      "passed": 18
+    },
+    "C18_F1_R1B_01_REINIT_PENDING": {
+      "compared": 18,
+      "passed": 18
+    },
+    "C18_F1_R1B_02_QUEUED_ACTIVATION": {
+      "compared": 18,
+      "passed": 18
+    },
+    "C18_F1_R1B_03_B_BOUND": {
+      "compared": 18,
+      "passed": 18
+    },
+    "C18_F1_R1B_04_B_SETTLED": {
+      "compared": 18,
+      "passed": 18
+    },
+    "C18_F1_R1B_05_STALE_A_START": {
+      "compared": 18,
+      "passed": 18
+    },
+    "C18_F1_R1B_06_STALE_A_DONE": {
+      "compared": 18,
+      "passed": 18
+    },
+    "C18_F1_R2_00_A_SETTLED": {
+      "compared": 18,
+      "passed": 18
+    },
+    "C18_F1_R2_01_B_AT_SEND": {
+      "compared": 18,
+      "passed": 18
+    },
+    "C18_F1_R2_02_B_BOUND": {
+      "compared": 18,
+      "passed": 18
+    },
+    "C18_F1_R2_03_B_SETTLED": {
+      "compared": 18,
+      "passed": 18
+    },
+    "C18_F1_R3_00_A_SETTLED": {
+      "compared": 18,
+      "passed": 18
+    },
+    "C18_F1_R3_01_B_AT_SEND": {
+      "compared": 18,
+      "passed": 18
+    },
+    "C18_F1_R3_02_B_BOUND": {
+      "compared": 18,
+      "passed": 18
+    },
+    "C18_F1_R3_03_B_SETTLED_BEFORE_RELEASE": {
+      "compared": 18,
+      "passed": 18
+    },
+    "C18_F1_R3_04_ABANDONED_RETURN": {
+      "compared": 18,
+      "passed": 18
+    },
+    "C18_F1_NC1_00_NO_SUBSCRIPTION_PENDING": {
+      "compared": 18,
+      "passed": 18
+    },
+    "C18_F1_NC1_01_UNDELIVERED_START": {
+      "compared": 18,
+      "passed": 18
+    }
+  },
+  "comparedFields": [
+    "phase",
+    "c8phase",
+    "ownerBound",
+    "ownerRun",
+    "pending",
+    "gen",
+    "displacedBound",
+    "displacedRun",
+    "writer",
+    "dispatch",
+    "delivery",
+    "eff",
+    "ctrl",
+    "raw",
+    "unclass",
+    "reg",
+    "srcOcc",
+    "cause"
+  ],
+  "diagnosticOnlyFields": [
+    "stamp"
+  ],
+  "identity": {
+    "modelRawSha256": "4be70b1222f865b56885ff676db91b47320f341293bc8f8c5eff78e1dd85a417",
+    "observedRawSha256": "65f2504b9b8ee13c77e378d0c201b1f65a0d5275476c33aaccf9a5f96afe2343",
+    "observedDocuments": [
+      {
+        "path": "/tmp/c18-verif/observed2-1.json",
+        "sha256": "ea6434297bf71e34e9fc3afa374930045c609b239a202fe6d31b7152c0aa0481"
+      },
+      {
+        "path": "/tmp/c18-verif/observed2-2.json",
+        "sha256": "bee95c6fe0ec1bb60874ef36ef89b6088fbe1cf7d59d63bff192279dac429c11"
+      },
+      {
+        "path": "/tmp/c18-verif/observed2-3.json",
+        "sha256": "989f5a0244e708d6ba9654cf306fee918d34e96b379fbb32c8523eba37ef22b7"
+      },
+      {
+        "path": "/tmp/c18-verif/observed2-4.json",
+        "sha256": "7ede9abc80704239e119e4fd9336118c30bc4c11ecbcc17a8ac7c132384681eb"
+      },
+      {
+        "path": "/tmp/c18-verif/observed2-5.json",
+        "sha256": "723416853786ec66e007c9a2c8a95ae954ca540096a644b81ae8192496184286"
+      }
+    ],
+    "execReceiptSha256": null
+  }
+}
