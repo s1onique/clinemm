@@ -50,10 +50,15 @@ export const StructuredDataInspectionToolInputSchema = z
 	.object({
 		operationId: z.string().min(1),
 		content: z.string().min(1),
-		mode: z.enum(["shape", "count", "select", "record", "excerpt"]),
+		mode: z.enum(["shape", "count", "select", "record", "excerpt", "project"]),
 		location: z.array(z.union([z.string(), z.number().int()])).optional(),
 		fields: z.array(z.string().min(1)).optional(),
-		match: z.object({ field: z.string().min(1), value: z.string() }).strict().optional(),
+		match: z
+			.object({ field: z.string().min(1), value: z.string() })
+			.strict()
+			.optional(),
+		keyField: z.string().min(1).optional(),
+		expectedKeys: z.array(z.string()).optional(),
 	})
 	.strict()
 
@@ -71,9 +76,9 @@ const STRUCTURED_DATA_INSPECTION_INPUT_JSON_SCHEMA = {
 		},
 		mode: {
 			type: "string",
-			enum: ["shape", "count", "select", "record", "excerpt"],
+			enum: ["shape", "count", "select", "record", "excerpt", "project"],
 			description:
-				"shape = kind/keyCount/sorted keys/itemCount; count = key/item/character count; select = exact dotted-path field values; record = the single exact record match over an array; excerpt = bounded compact display.",
+				"shape = kind/keyCount/sorted keys/itemCount; count = key/item/character count; select = exact dotted-path field values; record = the single exact record match over an array; excerpt = bounded compact display; project = exact bounded multi-row key projection over an array by a declared expected key roster.",
 		},
 		location: {
 			type: "array",
@@ -82,7 +87,8 @@ const STRUCTURED_DATA_INSPECTION_INPUT_JSON_SCHEMA = {
 		},
 		fields: {
 			type: "array",
-			description: "mode=select: exact dotted field paths resolved from the location. Never an expression.",
+			description:
+				"mode=select/project: exact dotted field paths resolved from the location (select) or from each matched row (project). Never an expression.",
 			items: { type: "string" },
 		},
 		match: {
@@ -95,6 +101,17 @@ const STRUCTURED_DATA_INSPECTION_INPUT_JSON_SCHEMA = {
 			required: ["field", "value"],
 			additionalProperties: false,
 		},
+		keyField: {
+			type: "string",
+			description:
+				"mode=project: the exact own-field name (no dots, no expression) of each object element used as that row's KEY. Compared by exact string value.",
+		},
+		expectedKeys: {
+			type: "array",
+			description:
+				"mode=project: the DECLARED expected key roster (distinct). Exactly one projected row per expected key; empty roster is a legitimate explicit empty expectation, never a wildcard. Keys present but not declared are surfaced, never dropped.",
+			items: { type: "string" },
+		},
 	},
 	required: ["operationId", "content", "mode"],
 	additionalProperties: false,
@@ -102,7 +119,10 @@ const STRUCTURED_DATA_INSPECTION_INPUT_JSON_SCHEMA = {
 
 export const STRUCTURED_DATA_INSPECTION_TOOL_DESCRIPTION =
 	"Bounded, pure structured inspection of JSON text you already hold: shape (kind, key count, sorted keys, item count), " +
-	"count, exact dotted-path field selection, one exact record match over an array, or a bounded compact excerpt. " +
+	"count, exact dotted-path field selection, one exact record match over an array, a bounded compact excerpt, or " +
+	"`project` — exact bounded multi-row key projection: supply `keyField`, a declared distinct `expectedKeys` roster and " +
+	"exact `fields`, and get exactly one projected row per expected key over a fully visited array (per-key status " +
+	"`present`/`absent`/`duplicate`, with any undeclared keys surfaced in `unexpectedKeys`, never dropped). " +
 	"Supply the JSON text itself in `content` — this operation opens no path, resolves no reference, runs no program, " +
 	"spawns no subprocess, touches no network and mutates nothing; it is an alternative to running an interpreter just to read " +
 	"a JSON file that was already read. Report the returned `status` honestly: `truncated` is a bounded display, not the whole " +
@@ -167,6 +187,8 @@ export function runStructuredDataInspectionToolRequest(
 		...(data.location === undefined ? {} : { location: data.location }),
 		...(data.fields === undefined ? {} : { fields: data.fields }),
 		...(data.match === undefined ? {} : { match: data.match }),
+		...(data.keyField === undefined ? {} : { keyField: data.keyField }),
+		...(data.expectedKeys === undefined ? {} : { expectedKeys: data.expectedKeys }),
 	}
 	return runStructuredDataInspection(request, limits)
 }

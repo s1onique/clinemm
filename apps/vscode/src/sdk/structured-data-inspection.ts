@@ -57,9 +57,16 @@
  */
 
 /** Closed mode union. Adding a member is a deliberate API change. */
-export type StructuredInspectionMode = "shape" | "count" | "select" | "record" | "excerpt"
+export type StructuredInspectionMode = "shape" | "count" | "select" | "record" | "excerpt" | "project"
 
-export const STRUCTURED_INSPECTION_MODES: readonly StructuredInspectionMode[] = ["shape", "count", "select", "record", "excerpt"]
+export const STRUCTURED_INSPECTION_MODES: readonly StructuredInspectionMode[] = [
+	"shape",
+	"count",
+	"select",
+	"record",
+	"excerpt",
+	"project",
+]
 
 /** JSON kind of an inspected value. */
 export type StructuredInspectionKind = "object" | "array" | "string" | "number" | "boolean" | "null"
@@ -131,6 +138,18 @@ export interface StructuredInspectionRequest {
 	readonly fields?: readonly string[]
 	/** `record`: the single exact field→value match over the array at `location`. */
 	readonly match?: { readonly field: string; readonly value: string }
+	/**
+	 * `project`: the exact own-field name (no dots, no expression) of each
+	 * object element used as that element's KEY. Required for `project`.
+	 */
+	readonly keyField?: string
+	/**
+	 * `project`: the declared EXPECTED key roster. Each key is matched against
+	 * the array by exact string equality of `keyField`. The roster must be
+	 * distinct (a duplicate expected key is refused). An empty roster is a
+	 * legitimate explicit expectation of an empty report, never a wildcard.
+	 */
+	readonly expectedKeys?: readonly string[]
 }
 
 export interface StructuredInspectionShape {
@@ -179,6 +198,32 @@ export interface StructuredInspectionResult {
 	readonly recordTruncated?: boolean
 	/** `excerpt`: bounded compact text display of the located value. */
 	readonly excerpt?: string
+	/**
+	 * `project`: one entry per DECLARED expected key, in the declared order.
+	 * Each entry's `status` is `present` (exactly one row in the fully-visited
+	 * array), `absent` (no row) or `duplicate` (more than one row — the key is
+	 * not resolved to a first candidate).
+	 */
+	readonly projectedRows?: readonly StructuredProjectedRow[]
+	/**
+	 * `project`: row keys present in the array that were NOT in the declared
+	 * expected roster (bounded display). Surfaced so an extra key is never
+	 * silently dropped.
+	 */
+	readonly unexpectedKeys?: readonly string[]
+	readonly unexpectedKeyCount?: number
+	/** `project`: elements that carried no usable key value for `keyField`. */
+	readonly unkeyedRowCount?: number
+}
+
+/** One projected row of the `project` mode: a declared key and its exact fields. */
+export interface StructuredProjectedRow {
+	readonly key: string
+	readonly status: "present" | "absent" | "duplicate"
+	/** Number of rows carrying this key in the fully-visited array. */
+	readonly matchCount: number
+	/** Exact dotted-path field projections (present only when `status === "present"`). */
+	readonly fields?: readonly StructuredInspectionField[]
 }
 
 function kindOf(value: unknown): StructuredInspectionKind {
@@ -236,18 +281,14 @@ function resolveLocation(
 		if (typeof step !== "string") return { found: false }
 		if (kindOf(current) !== "object") return { found: false }
 		const record = current as Record<string, unknown>
-		if (!Object.prototype.hasOwnProperty.call(record, step)) return { found: false }
+		if (!Object.hasOwn(record, step)) return { found: false }
 		current = record[step]
 	}
 	return { found: true, value: current }
 }
 
 /** Exact dotted-path lookup. A dotted path is a sequence of exact keys; no expression. */
-function resolveDotted(
-	root: unknown,
-	path: string,
-	maxDepth: number,
-): { found: true; value: unknown } | { found: false } {
+function resolveDotted(root: unknown, path: string, maxDepth: number): { found: true; value: unknown } | { found: false } {
 	if (path.length === 0) return { found: false }
 	const steps = path.split(".")
 	if (steps.length > maxDepth) return { found: false }
@@ -255,7 +296,7 @@ function resolveDotted(
 	for (const step of steps) {
 		if (kindOf(current) !== "object") return { found: false }
 		const record = current as Record<string, unknown>
-		if (!Object.prototype.hasOwnProperty.call(record, step)) return { found: false }
+		if (!Object.hasOwn(record, step)) return { found: false }
 		current = record[step]
 	}
 	return { found: true, value: current }
@@ -443,6 +484,149 @@ export function runStructuredDataInspection(
 		}
 	}
 
+	if (mode === "project") {
+		// ACT-CLINEMM-AA-05-26-C1-GENERIC-EXECUTION-AND-STRUCTURED-RESULT-CLOSURE-01.
+		//
+		// EXACT BOUNDED MULTI-ROW KEY PROJECTION. Given an array at `location`
+		// and a DECLARED expected key roster, produce exactly one entry per
+		// expected key with its literal dotted-path field values, over a FULLY
+		// visited array. Reuses the incumbent pure resolver (`resolveDotted`),
+		// bounded display, budget and truthful status vocabulary — no new
+		// interpreter, predicate, path engine or file access.
+		const keyField = request.keyField
+		const expectedKeys = request.expectedKeys
+		const requestedFields = request.fields ?? []
+		// Closed, strict request validation: a plain own-field key name (no dots,
+		// no expression), a declared roster, and at least one literal field path.
+		if (
+			typeof keyField !== "string" ||
+			keyField.length === 0 ||
+			keyField.includes(".") ||
+			expectedKeys === undefined ||
+			requestedFields.length === 0 ||
+			expectedKeys.length > limits.maxSelectedFields
+		) {
+			return refused(operationId, mode, "request_invalid")
+		}
+		// The declared roster must be DISTINCT: a duplicate expected key has no
+		// unambiguous meaning, so it is refused rather than silently de-duped.
+		const expected = new Set<string>()
+		for (const key of expectedKeys) {
+			if (expected.has(key)) {
+				return refused(operationId, mode, "request_invalid")
+			}
+			expected.add(key)
+		}
+		if (kind !== "array") {
+			return failure(operationId, mode, "unsupported", "mode_unsupported_for_kind", buildShape(value, kind))
+		}
+		const items = value as unknown[]
+		const scanLimit = Math.min(items.length, limits.maxRecordScan)
+		// A bounded scan that did not visit the WHOLE array cannot establish
+		// presence, absence or uniqueness for ANY key: refuse rather than claim.
+		if (scanLimit < items.length) {
+			return failure(operationId, mode, "unsupported", "output_budget_exceeded")
+		}
+		// Index every keyed row by the exact string value of `keyField`.
+		const byKey = new Map<string, unknown[]>()
+		let unkeyedRowCount = 0
+		for (let index = 0; index < items.length; index += 1) {
+			const candidate = items[index]
+			if (kindOf(candidate) !== "object") {
+				unkeyedRowCount += 1
+				continue
+			}
+			const record = candidate as Record<string, unknown>
+			if (!Object.hasOwn(record, keyField)) {
+				unkeyedRowCount += 1
+				continue
+			}
+			const rawKey = record[keyField]
+			if (typeof rawKey !== "string" && typeof rawKey !== "number" && typeof rawKey !== "boolean") {
+				unkeyedRowCount += 1
+				continue
+			}
+			const keyText = String(rawKey)
+			const existing = byKey.get(keyText)
+			if (existing === undefined) {
+				byKey.set(keyText, [candidate])
+			} else {
+				existing.push(candidate)
+			}
+		}
+		// Keys present in the array but NOT declared — surfaced, never dropped.
+		const unexpectedAll: string[] = []
+		for (const keyText of byKey.keys()) {
+			if (!expected.has(keyText)) unexpectedAll.push(keyText)
+		}
+		unexpectedAll.sort()
+		const totalSlots = Math.max(1, expectedKeys.length * requestedFields.length)
+		const perFieldBudget = Math.max(32, Math.floor(limits.maxOutputChars / totalSlots))
+		const projectedRows: StructuredProjectedRow[] = []
+		let emitted = 0
+		let anyAbsent = false
+		let anyDuplicate = false
+		let anyTruncated = false
+		for (const keyText of expectedKeys) {
+			const rows = byKey.get(keyText)
+			if (rows === undefined) {
+				anyAbsent = true
+				projectedRows.push({ key: keyText, status: "absent", matchCount: 0 })
+				continue
+			}
+			if (rows.length > 1) {
+				// A definite duplicate in the FULLY visited array: never resolved
+				// to a first candidate.
+				anyDuplicate = true
+				projectedRows.push({ key: keyText, status: "duplicate", matchCount: rows.length })
+				continue
+			}
+			const row = rows[0]
+			const projectedFields: StructuredInspectionField[] = []
+			for (const field of requestedFields) {
+				const hit = resolveDotted(row, field, limits.maxLocationDepth)
+				if (!hit.found) {
+					projectedFields.push({ field, outcome: "absent" })
+					continue
+				}
+				const display = boundedDisplay(hit.value, perFieldBudget)
+				anyTruncated = anyTruncated || display.truncated
+				emitted += display.text.length
+				projectedFields.push({
+					field,
+					outcome: "present",
+					value: display.text,
+					...(display.truncated ? { valueTruncated: true } : {}),
+				})
+			}
+			projectedRows.push({ key: keyText, status: "present", matchCount: 1, fields: projectedFields })
+		}
+		if (emitted > limits.maxOutputChars) {
+			return failure(operationId, mode, "unsupported", "output_budget_exceeded")
+		}
+		const status: StructuredInspectionStatus = anyDuplicate
+			? "ambiguous"
+			: anyAbsent
+				? "missing"
+				: anyTruncated
+					? "truncated"
+					: "complete"
+		return {
+			operationId,
+			mode,
+			status,
+			reason: anyDuplicate ? "record_ambiguous" : anyAbsent ? "record_not_found" : "none",
+			emittedChars: emitted,
+			truncated: anyTruncated,
+			dataScope: "caller_supplied_content_only",
+			shape: buildShape(value, kind),
+			projectedRows,
+			unexpectedKeys: unexpectedAll.slice(0, MAX_SHAPE_KEYS),
+			unexpectedKeyCount: unexpectedAll.length,
+			unkeyedRowCount,
+		}
+	}
+
 	if (mode === "record") {
 		const match = request.match
 		if (match === undefined || match.field.length === 0) {
@@ -472,6 +656,16 @@ export function runStructuredDataInspection(
 		}
 		if (hits.length > 1) {
 			return failure(operationId, mode, "ambiguous", "record_ambiguous", buildShape(value, kind))
+		}
+		// ACT-CLINEMM-AA-05-26-C1: a bounded scan that did not reach the end
+		// cannot claim a UNIQUE record. A single hit inside the scan prefix may
+		// have a duplicate beyond `maxRecordScan`; the absence branch above
+		// already refuses to claim absence for an incomplete scan, and the same
+		// truthfulness applies to uniqueness. The definite two-observed-hit
+		// ambiguity above and the whole-array single-hit completeness below are
+		// unchanged.
+		if (scanLimit < items.length) {
+			return failure(operationId, mode, "unsupported", "output_budget_exceeded")
 		}
 		const display = boundedDisplay(hits[0], limits.maxOutputChars)
 		return {

@@ -1,0 +1,3 @@
+production_keys_compared=13
+model_only_keys(11)=['G1.dispatch.unauthorized', 'G1.dispatch.uncorrelated', 'G4.manyMembersOneProcess', 'G4.oneEvidenceBindsAtMostOneOp', 'G4.reportedKeyNotBound', 'G5.appFailureAfterTransportSuccess', 'G5.impure', 'G5.pure', 'G6.enableNeverWidensAuthority', 'G6.override', 'G6.successObservationImpliesUpstream']
+RESULT=PASS

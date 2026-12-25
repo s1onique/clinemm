@@ -1,0 +1,14 @@
+W0 CUSTODY (ACT-CLINEMM-AA-05-26-C1)
+ENTRY_HEAD=064028b1978970f091ec54b55b8817f41c61734e
+ENTRY_TREE=e1c074bc4ff5f4dbd51a85886d8e10bd3ddfbf87
+TRACKED_STATE_CLEAN_AT_ENTRY=true
+GIT_OPERATION_MARKERS=none
+STASHES=none
+WORKTREES=single
+PREDECESSOR_BUNDLE=.factory/evidence/ACT-CLINEMM-AA-05-26-CQ-DOGFOOD-SEVEN-OCCURRENCE-CORPUS-01
+PREDECESSOR_SHA256SUMS=16/16 OK
+FROZEN_aa0526.cq-dogfood-workload.dfy=8c23dee47435ac434f08fac39ba438c5f4674acdca0480b16a039197383b9e80
+FROZEN_aa0526.correspondence-harness.dfy=2fe160beda6709fa60dcb2f2ebe973938cce88c3a0cc6869cb48760ba8253e39
+PARENT_MODEL_BYTES_PRESERVED=true
+CORPUS_DENOMINATOR=85
+RED_B_record_scan=standalone /tmp/b-discriminator.ts: maxRecordScan=5 over 10 rows dup at idx2+idx8 -> pre-fix complete(record), post-fix unsupported/output_budget_exceeded; full-scan control ambiguous

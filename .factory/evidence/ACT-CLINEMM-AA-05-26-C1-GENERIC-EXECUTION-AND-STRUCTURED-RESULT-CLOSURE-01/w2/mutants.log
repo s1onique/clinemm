@@ -1,0 +1,9 @@
+BASE verified_ok=True
+MUTANT G1_uncorrelated_may_launch: rejected=True
+MUTANT G2_capture_conflates_absent: rejected=True
+MUTANT G3_exact_ignores_fullyVisited: rejected=True
+MUTANT G3_onehit_before_suffix_false_uniqueness: rejected=True
+MUTANT G4_bound_ignores_opid: rejected=True
+MUTANT G5_pure_grants_authority: rejected=True
+MUTANT G6_override_ignored: rejected=True
+SUMMARY base_ok=True all_mutants_rejected=True

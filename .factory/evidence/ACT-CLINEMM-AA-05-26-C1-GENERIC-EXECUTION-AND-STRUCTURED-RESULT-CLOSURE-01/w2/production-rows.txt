@@ -1,0 +1,13 @@
+AA0526C1_ROW|G2.observation.exitZeroComplete|observationComplete=true
+AA0526C1_ROW|G1.ack.nonSuccessMember|observationComplete=false
+AA0526C1_ROW|G2.capture.nonzeroCompleteFailReport|captureComplete=true|observationComplete=false
+AA0526C1_ROW|G2.wrapper.displayedZeroUnobservedProducer|producerSuccess=false
+AA0526C1_ROW|G1.dispatch.correlatedAuthorized|mayLaunch=true
+AA0526C1_ROW|G3.exact|keyedExact=true
+AA0526C1_ROW|G3.partialScan|keyedExact=false
+AA0526C1_ROW|G3.duplicate|keyedExact=false
+AA0526C1_ROW|G3.extra|keyedExact=false
+AA0526C1_ROW|G3.missing|keyedExact=false
+AA0526C1_ROW|G3.oneHitBeforeUnscannedSuffix|totalHits=2|unique=false
+AA0526C1_ROW|G5.sameRelationTwoDomains|cqExact=true|nonCqExact=true
+AA0526C1_ROW|G6.exactProjectionImpliesVisited|fullyVisited=true
