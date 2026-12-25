@@ -1,0 +1,24 @@
+Short-gate runs against committed subjects (verbatim results)
+
+1. QUALIFYING (source) subject
+   HEAD f590225c0937663ec27ec0019ebf0645e3ac493c
+   tree fa9f74152f5107451147392e879d2067dd4513f5
+   `bun factory/scripts/check-repository-hygiene.ts` -> exit 0
+   "repository-root hygiene gate PASS: 27267 tracked paths, 0 ephemeral root
+    fixtures, 0 non-portable tracked paths (committed tree blobs=27266,
+    tree entries=31297)"
+   `bunx tsc --noEmit` (apps/vscode) -> exit 0, 0 lines of output
+
+2. EVIDENCE-ONLY SUCCESSOR
+   HEAD 20de9438130bd030ea5c09b816a2eaaf2f0dfcab
+   tree b2b11cc8a95dc1ae1e40c988d2e7a5b0be243cd4
+   `bun factory/scripts/check-repository-hygiene.ts` -> exit 0
+   "repository-root hygiene gate PASS: 27281 tracked paths, 0 ephemeral root
+    fixtures, 0 non-portable tracked paths (committed tree blobs=27280,
+    tree entries=31317)"
+   (tracked-path count differs only by the added evidence files; no ephemeral
+    fixture and no non-portable path in either subject)
+
+The logged raw files w4/repository-hygiene.log and w4/extension-typecheck.log are
+the runs against the QUALIFYING subject (f590225c), captured before the evidence
+seal commit. No source byte differs between the two subjects.
