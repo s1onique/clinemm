@@ -745,6 +745,59 @@ function observeF6Row(c: Controller, bijection: F6RunIndexBijection, eff: F6Effe
 }
 
 // ============================================================================
+// ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-14 -- F3 SEMANTIC OBSERVATION.
+//
+// The C13 F3 marker asserted `afterStale === before` style BOOLEANS. A boolean
+// "unchanged" is not a correspondence: it cannot distinguish "rejected before
+// mutation" from "mutated and mutated back", and it never compares a single
+// model-derived field. This helper emits the ACTUAL observed current-owner
+// state in the EXACT key space the C14 harness prints, so the comparator can
+// compare model-expected against real-observed field by field.
+//
+// Read-only: it only reads the incumbent accessors. `stamp` is the shared
+// minter sequence and is recorded as raw evidence only (never equated to the
+// model's internal `stamp`), exactly as the conserved C11/C13 rows do.
+// ============================================================================
+const C14_F3_COMPARED_FIELDS = [
+	"phase",
+	"c8phase",
+	"ownerBound",
+	"ownerRun",
+	"pending",
+	"gen",
+	"displacedBound",
+	"displacedRun",
+	"markerBound",
+	"markerInterrupted",
+	"markerGen",
+	"markerOcc",
+	"eff",
+	"trInterrupted",
+	"trOcc",
+	"cause",
+	"running",
+] as const
+
+/** The observed F3 current-owner state in the C14 harness key space. */
+function observeC14F3Row(
+	c: Controller,
+	bijection: F6RunIndexBijection,
+	eff: F6EffectivePublicationTracker,
+): Record<string, string> {
+	const base = observeF6Row(c, bijection, eff)
+	const tr = translatorInterruption()
+	const b = c8Boundary(c)
+	const pr = b.pauseReason as { cause?: string } | undefined
+	return {
+		...base,
+		trInterrupted: String(tr.interrupted),
+		trOcc: bijection.of(tr.occurrence),
+		cause: f6CauseTag(pr?.cause),
+		running: String(activeSessionRunning()),
+	}
+}
+
+// ============================================================================
 // ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 -- REAL pre/post boundary capture.
 //
 // The corrected Release10 rows state `pre*`/`post*` pairs. Those pairs are
@@ -2817,15 +2870,19 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F3 -- terminal admission reje
 					publications: eff.publications.length,
 				})
 			const before = snapshot()
+			const c14Bijection = new F6RunIndexBijection()
+			const c14PreRow = observeC14F3Row(c, c14Bijection, eff)
 
 			// (a) STALE / MISMATCHED: another generation's genuine terminal
 			await c8IngressAgentEvent(c, SESSION_A, doneA)
 			const afterStale = snapshot()
+			const c14StaleRow = observeC14F3Row(c, c14Bijection, eff)
 			// (b) FOREIGN: the accepted owner's genuine terminal delivered for a
 			//     FOREIGN session (synthetic re-addressing of a real event)
 			const FOREIGN_SESSION = "c13-foreign-session"
 			await c8IngressAgentEvent(c, FOREIGN_SESSION, doneB)
 			const afterForeign = snapshot()
+			const c14ForeignRow = observeC14F3Row(c, c14Bijection, eff)
 			// (c) MISSING: the accepted owner's terminal with the occurrence removed
 			//     (synthetic modified replay — never a legal transport event)
 			const missing = { ...(doneB as Record<string, unknown>) }
@@ -2833,10 +2890,12 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F3 -- terminal admission reje
 			delete (missing as Record<string, unknown>).sessionId
 			await c8IngressAgentEvent(c, SESSION_A, missing)
 			const afterMissing = snapshot()
+			const c14MissingRow = observeC14F3Row(c, c14Bijection, eff)
 
 			// POSITIVE CONTROL: the matching admitted genuine terminal DOES mutate
 			await c8IngressAgentEvent(c, SESSION_A, doneB)
 			const afterGenuine = snapshot()
+			const c14GenuineRow = observeC14F3Row(c, c14Bijection, eff)
 
 			out = {
 				acceptedOwner: producerB.runId !== undefined,
@@ -2852,6 +2911,21 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F3 -- terminal admission reje
 				},
 			}
 			console.log("OPD01C9C1C13_F3_REJECTION=" + JSON.stringify(out))
+
+			// ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-14 -- the REAL observed
+			// current-owner state for each F3 case, in the C14 harness key space.
+			// The C14 comparator compares the Dafny-EXECUTED expected transitions
+			// against THESE fields (never against the booleans above).
+			console.log(
+				"OPD01C9C1C14_F3_OBSERVED=" +
+					JSON.stringify({
+						C14_F3_ACCEPTED_OWNER_PRE: c14PreRow,
+						C14_F3_STALE_REJECTED: c14StaleRow,
+						C14_F3_MISSING_IDENTITY_REJECTED: c14MissingRow,
+						C14_F3_FOREIGN_SCOPE_NOOP: c14ForeignRow,
+						C14_F3_GENUINE_ADMITTED: c14GenuineRow,
+					}),
+			)
 
 			expect(afterStale).toBe(before)
 			expect(afterForeign).toBe(before)
