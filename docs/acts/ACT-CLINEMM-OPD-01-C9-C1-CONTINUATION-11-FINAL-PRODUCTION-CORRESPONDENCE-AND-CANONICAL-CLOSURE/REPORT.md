@@ -220,6 +220,7 @@ re-verify the included model's lemmas), or an actual EXECUTABLE mismatch.
 | M3 | admit non-aborted/missing terminal (C3-C3) | KILLED 69v/1e |
 | M6c | force completion under hold (Release10 branch 8) | KILLED 20v/2e |
 | M3 | `C8.Admits` always-true | SURVIVED C8 31v/0e, C10 22v/0e, C11 rows COMPARED=10 MISMATCHES=0 |
+| M2 | admit displaced start (C8 `BindStart`, C1 model) | KILLED 48v/1e |
 
 Evidence: `evidence/c11-w3c-mutant-*.log`, `evidence/c11-w3c-mutant-summary.txt`.
 The `ReleaseEligible` mutation is honestly recorded as not-invoked: `ReleaseEligible` has a
