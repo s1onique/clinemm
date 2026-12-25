@@ -1,1 +1,4 @@
 TSC_EXIT=0
+SUBJECT_HEAD=5f7f2918fd4cd6bc46255a9d20c77c47cfbc9d63
+SUBJECT_TREE=d34fb11e63c88c12a1a3d9ff2ae841bcdc8c79c1
+NOTE=tsc --noEmit run on clean committed HEAD working tree
