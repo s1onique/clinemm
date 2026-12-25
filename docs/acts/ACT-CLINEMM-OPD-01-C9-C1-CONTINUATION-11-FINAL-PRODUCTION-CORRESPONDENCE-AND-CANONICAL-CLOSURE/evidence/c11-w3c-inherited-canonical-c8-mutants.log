@@ -1,0 +1,3 @@
+opd01c3c8_m1.late_filter_after_translation.dfy: Dafny program verifier finished with 31 verified, 1 error
+opd01c3c8_m2.wrong_generation_marker.dfy: Dafny program verifier finished with 31 verified, 1 error
+opd01c3c8_m3.single_predecessor_start_adoption.dfy: Dafny program verifier finished with 31 verified, 1 error
