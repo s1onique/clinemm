@@ -1,0 +1,297 @@
+{
+  "act": "ACT-CLINEMM-AA-05-29-C2-PUBLICATION-AUTHORITY-AND-RECEIPT-INTEGRITY-CLOSURE-01",
+  "w2": "frozen field contract (derived from the observed direct rows)",
+  "rows": 33,
+  "contract": [
+    {
+      "caseId": "a1-observation-grant-only",
+      "fields": [
+        "grantSupplied",
+        "capabilityMinted",
+        "status",
+        "reason",
+        "artifactsCreated",
+        "workspaceClean"
+      ]
+    },
+    {
+      "caseId": "a1-grant-invalid",
+      "fields": [
+        "status",
+        "reason",
+        "artifactsCreated"
+      ]
+    },
+    {
+      "caseId": "a1-grant-stale-at-commit",
+      "fields": [
+        "status",
+        "reason",
+        "artifactsCreated"
+      ]
+    },
+    {
+      "caseId": "a1-positive-independent-grant",
+      "fields": [
+        "status",
+        "duplicate",
+        "artifactsCreated",
+        "receiptDigestMatchesReadback",
+        "assurance"
+      ]
+    },
+    {
+      "caseId": "a1-writer-grant-without-read",
+      "fields": [
+        "status",
+        "reason",
+        "artifactsCreated"
+      ]
+    },
+    {
+      "caseId": "a2-foreign-session-grant",
+      "fields": [
+        "status",
+        "reason",
+        "artifactsCreated"
+      ]
+    },
+    {
+      "caseId": "a2-wrong-repository-grant",
+      "fields": [
+        "status",
+        "reason",
+        "artifactsCreated"
+      ]
+    },
+    {
+      "caseId": "a2-wrong-incarnation-grant",
+      "fields": [
+        "status",
+        "reason",
+        "artifactsCreated"
+      ]
+    },
+    {
+      "caseId": "a2-grant-revoked-at-commit",
+      "fields": [
+        "status",
+        "reason",
+        "artifactsCreated"
+      ]
+    },
+    {
+      "caseId": "a2-cancelled-before-commit",
+      "fields": [
+        "status",
+        "reason",
+        "artifactsCreated"
+      ]
+    },
+    {
+      "caseId": "a2-registration-read-only-conservation",
+      "fields": [
+        "artifactsBefore",
+        "artifactsAfter",
+        "auditedWorkspaceUnchanged"
+      ]
+    },
+    {
+      "caseId": "b1-clean-receipt-binds-subject",
+      "fields": [
+        "status",
+        "headMatchesGit",
+        "treeMatchesGit",
+        "dirty",
+        "digestMatchesBytes",
+        "assurance"
+      ]
+    },
+    {
+      "caseId": "b1-dirty-receipt-binds-subject",
+      "fields": [
+        "status",
+        "dirty",
+        "untracked",
+        "gitPorcelainNonEmpty"
+      ]
+    },
+    {
+      "caseId": "b1-exact-replay-persisted",
+      "fields": [
+        "status",
+        "duplicate",
+        "bytesUnchanged",
+        "artifactsCount",
+        "epochsPreserved"
+      ]
+    },
+    {
+      "caseId": "b1-tampered-dirty-flag-refused",
+      "fields": [
+        "status",
+        "reason",
+        "duplicate",
+        "claimedDigestPreserved",
+        "persistedBytesUntouched"
+      ]
+    },
+    {
+      "caseId": "b1-recomputed-digest-wrong-subject-refused",
+      "fields": [
+        "status",
+        "reason",
+        "selfConsistentDigestRejected"
+      ]
+    },
+    {
+      "caseId": "b1-malformed-candidates-refused",
+      "fields": [
+        "candidatesTested",
+        "candidatesRefused"
+      ]
+    },
+    {
+      "caseId": "b2-same-invocation-changed-subject-conflict",
+      "fields": [
+        "status",
+        "reason",
+        "artifactsCount",
+        "originalBytesUntouched",
+        "duplicate"
+      ]
+    },
+    {
+      "caseId": "b2-fresh-operation-distinct",
+      "fields": [
+        "firstStatus",
+        "secondStatus",
+        "distinctNames",
+        "artifactsCount"
+      ]
+    },
+    {
+      "caseId": "b2-concurrent-same-invocation",
+      "fields": [
+        "attempts",
+        "published",
+        "freshWrites",
+        "artifactsCount"
+      ]
+    },
+    {
+      "caseId": "b2-historical-not-current",
+      "fields": [
+        "recordedClean",
+        "currentlyDirty",
+        "receiptUnchanged"
+      ]
+    },
+    {
+      "caseId": "c1-production-containment-unsupported-guard",
+      "fields": [
+        "containment",
+        "status",
+        "reason",
+        "artifactsBefore",
+        "artifactsAfter",
+        "auditedWorkspaceUnchanged"
+      ]
+    },
+    {
+      "caseId": "c1-replaced-destination-refused",
+      "fields": [
+        "status",
+        "reason",
+        "artifactsCreated"
+      ]
+    },
+    {
+      "caseId": "c1-leaf-symlink-refused",
+      "fields": [
+        "status",
+        "reason",
+        "targetSurvives"
+      ]
+    },
+    {
+      "caseId": "c1-nonregular-collision-refused",
+      "fields": [
+        "status",
+        "reason",
+        "entryStillDirectory"
+      ]
+    },
+    {
+      "caseId": "c2-write-failure-no-success",
+      "fields": [
+        "status",
+        "reason",
+        "artifactsCreated"
+      ]
+    },
+    {
+      "caseId": "c2-readback-mismatch-no-success",
+      "fields": [
+        "status",
+        "reason",
+        "successMinted"
+      ]
+    },
+    {
+      "caseId": "c2-oversize-persisted-bounded-read",
+      "fields": [
+        "status",
+        "reason",
+        "oversizedBytes",
+        "budget"
+      ]
+    },
+    {
+      "caseId": "c2-leftover-partial-accounted",
+      "fields": [
+        "status",
+        "reason",
+        "partialUnchanged",
+        "artifactsCount"
+      ]
+    },
+    {
+      "caseId": "d1-count-limit",
+      "fields": [
+        "limit",
+        "lastWithinLimit",
+        "overStatus",
+        "overReason",
+        "artifactsCount"
+      ]
+    },
+    {
+      "caseId": "d1-restart-retained",
+      "fields": [
+        "beforeRestartArtifacts",
+        "afterRestartArtifacts",
+        "reconstructedHostStatus",
+        "reconstructedHostReason",
+        "boundNotReset"
+      ]
+    },
+    {
+      "caseId": "d1-replay-conserves",
+      "fields": [
+        "duplicate",
+        "artifactsBefore",
+        "artifactsAfter",
+        "retentionIncreased"
+      ]
+    },
+    {
+      "caseId": "d1-unrelated-untouched",
+      "fields": [
+        "status",
+        "unrelatedUnchanged",
+        "custodyArtifacts"
+      ]
+    }
+  ]
+}

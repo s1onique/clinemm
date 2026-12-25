@@ -27,9 +27,12 @@ import {
 	createCaptureRepositoryCustodyTool,
 	REPOSITORY_CUSTODY_ASSURANCE,
 	REPOSITORY_CUSTODY_MAX_RECEIPT_BYTES,
+	REPOSITORY_CUSTODY_PUBLICATION_PURPOSE,
 	REPOSITORY_CUSTODY_RECEIPT_KIND,
 	REPOSITORY_CUSTODY_RECEIPT_SCHEMA,
+	type RepositoryCustodyPublicationGrantSnapshot,
 	type RepositoryCustodyPublicationHost,
+	repositoryIdentityFor,
 	runCaptureRepositoryCustodyToolRequest,
 } from "./repository-custody-publication"
 import {
@@ -124,10 +127,50 @@ interface Harness {
 	readonly root: string
 	readonly sessionsDir: string
 	readonly evidenceDir: string
+	readonly destinationIncarnation: string
+	readonly repositoryId: string
 	readonly inspection: RepositoryInspectionHost
 	readonly publication: RepositoryCustodyPublicationHost
 	readonly setLive: (live: boolean) => void
 	readonly setAuthorityIdentity: (identity: number) => void
+}
+
+/**
+ * ACT-CLINEMM-AA-05-29-C2. The three authority facts every publication-host
+ * DOUBLE must now state, added when the C2 repair made the independent
+ * publication authorization and the storage-containment premise explicit.
+ *
+ * A double supplies a DECLARED premise at the genuine host decision boundary —
+ * it never re-implements the policy under test.
+ */
+function hostAuthorityDefaults(input: {
+	readonly containment?: "supported" | "unsupported"
+	readonly grant?: RepositoryCustodyPublicationGrantSnapshot | undefined
+}): Pick<
+	RepositoryCustodyPublicationHost,
+	"resolveStorageContainment" | "resolvePublicationGrantRevision" | "resolvePublicationGrant"
+> {
+	return {
+		resolveStorageContainment: () => input.containment ?? "supported",
+		resolvePublicationGrantRevision: () => input.grant?.revision,
+		resolvePublicationGrant: (grantDecisionEpoch: number) =>
+			input.grant?.revision === grantDecisionEpoch ? input.grant : undefined,
+	}
+}
+
+/** The host-owned, INDEPENDENT publication authorization for THIS fixture. */
+function fixtureGrant(h: { destinationIncarnation: string; repositoryId: string }): RepositoryCustodyPublicationGrantSnapshot {
+	return {
+		grantId: "aa0529c1-fixture-grant",
+		revision: 1,
+		sessionId: SESSION_ID,
+		taskId: TASK_ID,
+		ownerId: SESSION_ID,
+		repositoryId: h.repositoryId,
+		destinationIncarnation: h.destinationIncarnation,
+		purpose: REPOSITORY_CUSTODY_PUBLICATION_PURPOSE,
+		valid: true,
+	}
 }
 
 /** Build the REAL publication host over a REAL evidence-location grant. */
@@ -155,6 +198,32 @@ function harnessFor(root: string, options?: { sessionId?: string; taskId?: strin
 		resolveEvidenceLocation: () => location.location,
 		resolveActiveOwner: () => ({ sessionId, taskId }),
 		resolveWorkspaceTrust: () => true,
+		// ACT-CLINEMM-AA-05-29-C2 UPDATE (necessary, superseded defect).
+		//
+		// C1 asserted that a live OBSERVATION grant plus the pinned evidence
+		// location was sufficient to publish. That expectation ENCODED DEFECT A
+		// and is superseded here: this harness now supplies the INDEPENDENT
+		// publication authorization the production seam requires, bound to this
+		// session/task/owner, THIS repository and THIS pinned incarnation, for
+		// the one fixed purpose.
+		//
+		// The containment premise is DECLARED, not proved: "supported" is the
+		// injected host decision boundary for a fixture whose destination the
+		// test itself owns. Production declares `unsupported` (see
+		// createVscodeRepositoryCustodyPublicationHost) and therefore withholds
+		// the whole route.
+		resolveStorageContainment: () => "supported",
+		resolvePublicationGrant: () => ({
+			grantId: "aa0529c1-fixture-grant",
+			revision: 1,
+			sessionId,
+			taskId,
+			ownerId: sessionId,
+			repositoryId: repositoryIdentityFor(root),
+			destinationIncarnation: location.location.roots()[0] as string,
+			purpose: REPOSITORY_CUSTODY_PUBLICATION_PURPOSE,
+			valid: true,
+		}),
 	})
 	const inspection: RepositoryInspectionHost = {
 		resolveAuthorityRevision: () => 1,
@@ -175,6 +244,8 @@ function harnessFor(root: string, options?: { sessionId?: string; taskId?: strin
 		root,
 		sessionsDir,
 		evidenceDir: location.location.path,
+		destinationIncarnation: location.location.roots()[0] as string,
+		repositoryId: repositoryIdentityFor(root),
 		inspection,
 		publication,
 		setLive: (next: boolean) => {
@@ -293,7 +364,11 @@ describe("AA-05-29-C1 ENTRY — the incumbent read route publishes nothing", () 
 		commitAll(root, "base")
 		const h = harnessFor(root)
 		// Ablation = remove ONLY the publication capability (the owning change).
+		// ACT-CLINEMM-AA-05-29-C2: the ablation now removes ONLY the capability.
+		// The independent publication authorization and the containment premise
+		// are held FIXED so the capability remains the single causal variable.
 		const ablatedHost: RepositoryCustodyPublicationHost = {
+			...hostAuthorityDefaults({ grant: fixtureGrant(h) }),
 			resolvePublicationRevision: () => undefined,
 			resolvePublicationAuthority: () => undefined,
 		}
@@ -417,6 +492,9 @@ describe("AA-05-29-C1 AUTHORITY — a separate live publication capability is re
 		const head = commitAll(root, "base")
 		const h = harnessFor(root)
 		const capabilityless: RepositoryCustodyPublicationHost = {
+			// ACT-CLINEMM-AA-05-29-C2: the grant and containment premise are held
+			// FIXED; the capability is the single absent fact under test.
+			...hostAuthorityDefaults({ grant: fixtureGrant(h) }),
 			resolvePublicationRevision: () => 1,
 			resolvePublicationAuthority: (decisionEpoch: number) => ({
 				sessionId: SESSION_ID,
@@ -457,6 +535,9 @@ describe("AA-05-29-C1 AUTHORITY — a separate live publication capability is re
 		commitAll(root, "base")
 		const h = harnessFor(root)
 		const otherPrincipal: RepositoryCustodyPublicationHost = {
+			// ACT-CLINEMM-AA-05-29-C2: the authorization and containment premise
+			// cover THIS principal; the FOREIGN capability is the fact under test.
+			...hostAuthorityDefaults({ grant: fixtureGrant(h) }),
 			resolvePublicationRevision: () => 1,
 			resolvePublicationAuthority: (decisionEpoch: number) => ({
 				sessionId: "other-session",
@@ -524,6 +605,9 @@ describe("AA-05-29-C1 AUTHORITY — absent, revoked and cancelled", () => {
 		commitAll(root, "base")
 		const h = harnessFor(root)
 		const dying: RepositoryCustodyPublicationHost = {
+			// ACT-CLINEMM-AA-05-29-C2: the authorization and containment premise
+			// hold; the dying capability is the single fact under test.
+			...hostAuthorityDefaults({ grant: fixtureGrant(h) }),
 			resolvePublicationRevision: () => 1,
 			resolvePublicationAuthority: (decisionEpoch: number) => ({
 				sessionId: SESSION_ID,
@@ -765,7 +849,12 @@ describe("AA-05-29-C1 LIFECYCLE — destination incarnation and collisions", () 
 		)
 		const forgedAfter = fs.readFileSync(path.join(h.evidenceDir, name), "utf8")
 		expect(second.status).toBe("refused")
-		expect(second.reason).toBe("collision")
+		// ACT-CLINEMM-AA-05-29-C2 SUPERSEDED EXPECTATION (necessary): C1 expected
+		// `collision` because the adapter accepted the forged bytes for their
+		// claimed identity at face value. A forged candidate now fails strict
+		// receipt validation and is reported as `receipt_integrity_invalid`. The
+		// material assertion — never overwritten, no clobber — is unchanged.
+		expect(second.reason).toBe("receipt_integrity_invalid")
 		// The existing entry is untouched: no clobber, no rename-over.
 		expect(forgedAfter).toBe(forgedBefore)
 		emitObs("lifecycle-collision-regular", {
@@ -879,6 +968,9 @@ describe("AA-05-29-C1 LIFECYCLE — symlink, hard link, adapter faults and bound
 		commitAll(root, "base")
 		const h = harnessFor(root)
 		const lyingAdapter: RepositoryCustodyPublicationHost = {
+			// ACT-CLINEMM-AA-05-29-C2: the authorization and containment premise
+			// hold; the LYING READBACK is the single fact under test.
+			...hostAuthorityDefaults({ grant: fixtureGrant(h) }),
 			resolvePublicationRevision: () => 1,
 			resolvePublicationAuthority: (decisionEpoch: number) => ({
 				sessionId: SESSION_ID,
@@ -1031,6 +1123,9 @@ describe("AA-05-29-C1 CONSERVATION", () => {
 			TOOL_CONTEXT,
 			h.inspection,
 			{
+				// ACT-CLINEMM-AA-05-29-C2: containment holds; NO publication
+				// authorization exists at all → the denial is the fact under test.
+				...hostAuthorityDefaults({ containment: "supported", grant: undefined }),
 				resolvePublicationRevision: () => undefined,
 				resolvePublicationAuthority: () => undefined,
 			},

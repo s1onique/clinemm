@@ -137,6 +137,56 @@ export const REPOSITORY_CUSTODY_MAX_PUBLICATIONS_PER_INCARNATION = 32
 export const REPOSITORY_CUSTODY_CANONICALISATION = "json.object.insertion-order.v1"
 
 /**
+ * ACT-CLINEMM-AA-05-29-C2. The ONE fixed purpose a publication authorization
+ * may name. A grant for any other purpose is not authority for this operation.
+ */
+export const REPOSITORY_CUSTODY_PUBLICATION_PURPOSE = "repository_custody_observation_publication"
+
+/**
+ * ACT-CLINEMM-AA-05-29-C2. Whether the host holds a SUPPORTED storage
+ * containment boundary: a host-owned protected destination or supported
+ * directory-relative handle operations that confine EVERY create/inspect/
+ * readback path to the pinned destination even while an out-of-band actor with
+ * write access to the session-data directory may retarget an ancestor.
+ *
+ * `unsupported` is the FAIL-CLOSED answer and is the truthful production answer
+ * on this platform: Node exposes no `openat`, the incumbent storage primitives
+ * are path-based, and a pre/post pathname check is NOT confinement. An
+ * `unsupported` host authorizes NOTHING — neither a new write nor an unsafe
+ * replay/read path.
+ */
+export type RepositoryCustodyStorageContainment = "supported" | "unsupported"
+
+/**
+ * The HOST-OWNED, INDEPENDENT publication authorization.
+ *
+ * It answers ONE question: "may THIS fixed publication write ONE bounded receipt
+ * for THIS repository, THIS session/task/owner and THIS destination incarnation,
+ * for THIS single purpose". It is NOT derived from read approval, location
+ * visibility, task-scope ALL, feature registration, workspace trust, a
+ * successful Git observation, a canonical path or the existence of an evidence
+ * directory. It carries its OWN monotonic revision, separate from the
+ * observation read identity — a read epoch can never stand in for a grant.
+ */
+export interface RepositoryCustodyPublicationGrantSnapshot {
+	/** Opaque, host-minted grant identity. */
+	readonly grantId: string
+	/** The grant's OWN monotonic revision (never the read identity). */
+	readonly revision: number
+	readonly sessionId: string
+	readonly taskId: string
+	readonly ownerId: string
+	/** The repository identity this grant authorizes (opaque digest). */
+	readonly repositoryId: string
+	/** The destination incarnation this grant authorizes. */
+	readonly destinationIncarnation: string
+	/** Must equal {@link REPOSITORY_CUSTODY_PUBLICATION_PURPOSE}. */
+	readonly purpose: string
+	/** False once revoked, withdrawn, replaced or stale. */
+	readonly valid: boolean
+}
+
+/**
  * The explicit trusted external boundary. Nothing in this list is PROVED by the
  * formal model or by the witnesses; it is DECLARED so a reader cannot mistake
  * a sequential-check guarantee for an atomic one.
@@ -219,6 +269,16 @@ export type RepositoryCustodyRefusal =
 	| "readback_mismatch"
 	/** Authority was lost between the entry decision and the commit point. */
 	| "authority_lost_at_commit"
+	/** No independent, separately granted PUBLICATION authorization was resolvable. */
+	| "publication_grant_unavailable"
+	/** The independent publication authorization was revoked/replaced or moved. */
+	| "publication_grant_stale"
+	/** The publication authorization does not cover this principal/repository/destination/purpose. */
+	| "publication_grant_scope_mismatch"
+	/** The host holds NO supported storage containment boundary: nothing may be written or read. */
+	| "destination_containment_unsupported"
+	/** A persisted receipt candidate failed strict schema/payload/identity validation. */
+	| "receipt_integrity_invalid"
 
 /** What the host-owned persistence adapter reports. */
 export type RepositoryCustodyCommitResult =
@@ -236,16 +296,26 @@ export type RepositoryCustodyCommitResult =
 			readbackSizeBytes: number
 			/** True when an IDENTICAL receipt already existed (idempotent replay). */
 			readonly duplicate: boolean
+			/**
+			 * ACT-CLINEMM-AA-05-29-C2. On an idempotent replay: the VALIDATED
+			 * EXISTING receipt read from disk. The tool binds the replay result to
+			 * THIS persisted evidence (its subject and its recorded epochs), never
+			 * to a freshly constructed observation presented as prior persisted
+			 * evidence.
+			 */
+			readonly existing?: RepositoryCustodyReceipt
 	  }
 	| {
 			readonly kind: "refused"
 			readonly cause:
 				| "destination_unavailable"
+				| "destination_containment_unsupported"
 				| "destination_incarnation_lost"
 				| "collision"
 				| "symbolic_link_refused"
 				| "hard_link_refused"
 				| "capacity_exceeded"
+				| "receipt_integrity_invalid"
 				| "write_failed"
 				| "readback_mismatch"
 				| "authority_lost_at_commit"
@@ -305,6 +375,20 @@ export interface RepositoryCustodyPublicationHost {
 	resolvePublicationRevision(): number | undefined
 	/** Publication facts at USE time for the decision epoch captured at entry. */
 	resolvePublicationAuthority(decisionEpoch: number): RepositoryCustodyPublicationAuthoritySnapshot | undefined
+	/**
+	 * ACT-CLINEMM-AA-05-29-C2. Whether a SUPPORTED storage containment boundary
+	 * is available. `unsupported` withholds BOTH the new-write path and the
+	 * existing-receipt read/replay path — an unsafe route is never admitted.
+	 */
+	resolveStorageContainment(): RepositoryCustodyStorageContainment
+	/**
+	 * ACT-CLINEMM-AA-05-29-C2. The INDEPENDENT publication-authorization
+	 * revision (its OWN monotonic counter, never the observation read identity),
+	 * or undefined when no such authorization exists.
+	 */
+	resolvePublicationGrantRevision(): number | undefined
+	/** The independent publication authorization at USE time. */
+	resolvePublicationGrant(grantDecisionEpoch: number): RepositoryCustodyPublicationGrantSnapshot | undefined
 }
 
 /** The truthful observed subject, as the incumbent inspection reported it. */
@@ -372,6 +456,13 @@ export interface CaptureRepositoryCustodyResult {
 	readonly readbackSha256?: string
 	readonly duplicate?: boolean
 	readonly subject?: RepositoryCustodySubject
+	/**
+	 * ACT-CLINEMM-AA-05-29-C2. On an idempotent replay: the PERSISTED receipt's
+	 * ORIGINAL recorded epochs. The volatile epochs are excluded from the logical
+	 * comparison but are preserved and reported, never replaced by a fresh
+	 * observation's epochs.
+	 */
+	readonly recordedEpochs?: { readonly observation: number; readonly publication: number }
 	readonly assurance?: string
 	readonly note?: string
 }
@@ -458,9 +549,43 @@ export function invocationKeyFor(input: {
 	)
 }
 
-/** The fixed, host-produced receipt basename for an invocation key. */
-export function receiptNameFor(invocationKey: string): string {
-	return `${REPOSITORY_CUSTODY_RECEIPT_PREFIX}${invocationKey.slice(0, 32)}.json`
+/**
+ * ACT-CLINEMM-AA-05-29-C2. The STABLE LOGICAL invocation / correlation identity:
+ * session, task, repository and the caller's correlation id — deliberately
+ * WITHOUT the observation payload.
+ *
+ * THE DEFECT THIS CLOSES. C1 derived the receipt BASENAME from the
+ * payload-bound invocation key, so the same logical invocation re-run after the
+ * observed subject changed minted a SECOND receipt under a different name. One
+ * logical invocation could therefore silently accumulate multiple committed
+ * publications.
+ *
+ * The logical identity is the receipt NAME (so one invocation owns at most one
+ * name); the payload-bound `invocationKey` stays the identity + idempotence
+ * binding INSIDE the receipt, so a persisted receipt that describes a DIFFERENT
+ * observation than the one this invocation just produced is refused as a
+ * conflict rather than reported as an exact replay.
+ */
+export function logicalInvocationKeyFor(input: {
+	readonly sessionId: string
+	readonly taskId: string
+	readonly repositoryId: string
+	readonly operationId: string
+}): string {
+	return sha256Hex(
+		[
+			"cline.custody-observation.logical-invocation.v1",
+			input.sessionId,
+			input.taskId,
+			input.repositoryId,
+			input.operationId,
+		].join("\u0000"),
+	)
+}
+
+/** The fixed, host-produced receipt basename for a LOGICAL invocation identity. */
+export function receiptNameFor(logicalInvocationKey: string): string {
+	return `${REPOSITORY_CUSTODY_RECEIPT_PREFIX}${logicalInvocationKey.slice(0, 32)}.json`
 }
 
 /** Host-minted publication identity derived from the invocation key. */
@@ -553,6 +678,210 @@ export function buildRepositoryCustodyReceipt(input: {
 	return { receipt, bytes, sha256: sha256Hex(bytes) }
 }
 
+/** Structural validation of a persisted receipt candidate. */
+export interface PersistedReceiptExpectation {
+	readonly invocationKey: string
+	readonly sessionId: string
+	readonly taskId: string
+	readonly repositoryId: string
+	readonly payloadSha256: string
+	readonly payloadSizeBytes: number
+}
+
+export type PersistedReceiptValidation =
+	| {
+			readonly ok: true
+			readonly receipt: RepositoryCustodyReceipt
+			readonly payloadText: string
+			readonly payloadSha256: string
+			readonly payloadSizeBytes: number
+	  }
+	| {
+			readonly ok: false
+			readonly cause: "malformed" | "oversize" | "schema" | "payload_binding" | "identity" | "canonical"
+	  }
+
+const RECEIPT_TOP_LEVEL_KEYS = [
+	"schema",
+	"receiptKind",
+	"assurance",
+	"publicationId",
+	"observationId",
+	"invocationKey",
+	"session",
+	"repository",
+	"subject",
+	"observation",
+	"payload",
+	"publication",
+] as const
+
+const SUBJECT_KEYS = [
+	"headSha",
+	"treeSha",
+	"branch",
+	"detached",
+	"dirty",
+	"staged",
+	"unstaged",
+	"untracked",
+	"stashCount",
+	"worktreeCount",
+	"isPrimaryWorktree",
+	"markers",
+	"unavailableFields",
+] as const
+
+const MARKER_KEYS = ["indexLock", "mergeHead", "cherryPickHead", "rebaseInProgress"] as const
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null && !Array.isArray(value)
+}
+
+function hasExactKeySet(record: Record<string, unknown>, keys: readonly string[]): boolean {
+	const actual = Object.keys(record)
+	if (actual.length !== keys.length) return false
+	return keys.every((key) => Object.hasOwn(record, key))
+}
+
+function optionalCountOrUnavailable(value: unknown): boolean {
+	if (value === "unavailable") return true
+	return typeof value === "number" && Number.isInteger(value) && value >= 0
+}
+
+function isValidMarkerValue(value: unknown): boolean {
+	return typeof value === "boolean" || typeof value === "string"
+}
+
+/** Strict schema validation of a persisted SUBJECT candidate. Fail closed. */
+function isValidPersistedSubject(value: unknown): value is RepositoryCustodySubject {
+	if (!isPlainRecord(value)) return false
+	if (!hasExactKeySet(value, SUBJECT_KEYS)) return false
+	if (typeof value.headSha !== "string" || !SHA40.test(value.headSha)) return false
+	if (typeof value.treeSha !== "string" || !SHA40.test(value.treeSha)) return false
+	if (!(value.branch === null || typeof value.branch === "string")) return false
+	for (const flag of ["detached", "dirty", "staged", "unstaged", "untracked"] as const) {
+		if (typeof value[flag] !== "boolean") return false
+	}
+	if (!optionalCountOrUnavailable(value.stashCount)) return false
+	if (!optionalCountOrUnavailable(value.worktreeCount)) return false
+	if (!(value.isPrimaryWorktree === "unavailable" || typeof value.isPrimaryWorktree === "boolean")) return false
+	if (!isPlainRecord(value.markers)) return false
+	if (!hasExactKeySet(value.markers, MARKER_KEYS)) return false
+	for (const key of MARKER_KEYS) {
+		if (!isValidMarkerValue(value.markers[key])) return false
+	}
+	if (!Array.isArray(value.unavailableFields)) return false
+	if (!value.unavailableFields.every((entry) => typeof entry === "string")) return false
+	return true
+}
+
+/**
+ * ACT-CLINEMM-AA-05-29-C2. INDEPENDENTLY validate a persisted receipt candidate.
+ *
+ * THE DEFECT THIS CLOSES. C1 accepted the persisted receipt's embedded
+ * `invocationKey` and `payload.sha256` AT FACE VALUE, so bytes that disagreed
+ * with their own claimed digest were accepted as an identical idempotent replay.
+ *
+ * This validator refuses an oversize candidate before parsing, enforces the
+ * EXACT key set of every typed object, validates every required type and the
+ * derived identities, RECOMPUTES the payload text/digest/size from the validated
+ * persisted content and compares them against BOTH the persisted claim and the
+ * EXPECTED host-produced payload, requires the candidate to be the canonical
+ * serialization of its own validated content, and requires
+ * schema/kind/assurance/session/task/repository/invocation identity to equal the
+ * expected values. A digest of a file against itself is NOT a semantic receipt
+ * check: the expectation comes from the host-produced observation.
+ */
+export function validatePersistedRepositoryCustodyReceipt(
+	bytes: Uint8Array,
+	expected: PersistedReceiptExpectation,
+): PersistedReceiptValidation {
+	if (bytes.byteLength > REPOSITORY_CUSTODY_MAX_RECEIPT_BYTES) return { ok: false, cause: "oversize" }
+	let parsed: unknown
+	try {
+		parsed = JSON.parse(Buffer.from(bytes).toString("utf8"))
+	} catch {
+		return { ok: false, cause: "malformed" }
+	}
+	if (!isPlainRecord(parsed)) return { ok: false, cause: "malformed" }
+	if (!hasExactKeySet(parsed, RECEIPT_TOP_LEVEL_KEYS)) return { ok: false, cause: "schema" }
+	if (parsed.schema !== REPOSITORY_CUSTODY_RECEIPT_SCHEMA) return { ok: false, cause: "schema" }
+	if (parsed.receiptKind !== REPOSITORY_CUSTODY_RECEIPT_KIND) return { ok: false, cause: "schema" }
+	if (parsed.assurance !== REPOSITORY_CUSTODY_ASSURANCE) return { ok: false, cause: "schema" }
+	if (typeof parsed.invocationKey !== "string" || !SHA256_HEX.test(parsed.invocationKey)) {
+		return { ok: false, cause: "identity" }
+	}
+	if (parsed.invocationKey !== expected.invocationKey) return { ok: false, cause: "identity" }
+	if (parsed.publicationId !== publicationIdFor(parsed.invocationKey)) return { ok: false, cause: "identity" }
+	if (parsed.observationId !== observationIdFor(parsed.invocationKey)) return { ok: false, cause: "identity" }
+	if (!isPlainRecord(parsed.session) || !hasExactKeySet(parsed.session, ["sessionId", "taskId"])) {
+		return { ok: false, cause: "schema" }
+	}
+	if (parsed.session.sessionId !== expected.sessionId || parsed.session.taskId !== expected.taskId) {
+		return { ok: false, cause: "identity" }
+	}
+	if (!isPlainRecord(parsed.repository) || !hasExactKeySet(parsed.repository, ["repositoryId", "pathDisclosure"])) {
+		return { ok: false, cause: "schema" }
+	}
+	if (parsed.repository.pathDisclosure !== "withheld") return { ok: false, cause: "schema" }
+	if (parsed.repository.repositoryId !== expected.repositoryId) return { ok: false, cause: "identity" }
+	if (!isValidPersistedSubject(parsed.subject)) return { ok: false, cause: "schema" }
+	if (!isPlainRecord(parsed.observation)) return { ok: false, cause: "schema" }
+	if (!hasExactKeySet(parsed.observation, ["completeness", "hostObservationEpochMs", "hostDecisionEpoch"])) {
+		return { ok: false, cause: "schema" }
+	}
+	if (parsed.observation.completeness !== "complete") return { ok: false, cause: "schema" }
+	if (typeof parsed.observation.hostObservationEpochMs !== "number") return { ok: false, cause: "schema" }
+	if (typeof parsed.observation.hostDecisionEpoch !== "number") return { ok: false, cause: "schema" }
+	if (!isPlainRecord(parsed.payload) || !hasExactKeySet(parsed.payload, ["canonicalisation", "sha256", "sizeBytes"])) {
+		return { ok: false, cause: "schema" }
+	}
+	if (parsed.payload.canonicalisation !== REPOSITORY_CUSTODY_CANONICALISATION) {
+		return { ok: false, cause: "schema" }
+	}
+	if (typeof parsed.payload.sha256 !== "string" || !SHA256_HEX.test(parsed.payload.sha256)) {
+		return { ok: false, cause: "schema" }
+	}
+	if (typeof parsed.payload.sizeBytes !== "number" || !Number.isInteger(parsed.payload.sizeBytes)) {
+		return { ok: false, cause: "schema" }
+	}
+	if (!isPlainRecord(parsed.publication)) return { ok: false, cause: "schema" }
+	if (!hasExactKeySet(parsed.publication, ["hostPublicationEpochMs", "result", "destination"])) {
+		return { ok: false, cause: "schema" }
+	}
+	if (parsed.publication.result !== "published") return { ok: false, cause: "schema" }
+	if (parsed.publication.destination !== "session_evidence_directory") return { ok: false, cause: "schema" }
+	if (typeof parsed.publication.hostPublicationEpochMs !== "number") return { ok: false, cause: "schema" }
+
+	// RECOMPUTE the payload binding from the VALIDATED persisted content.
+	const payloadText = canonicalJson(
+		observationPayload({
+			repositoryId: expected.repositoryId,
+			subject: parsed.subject,
+			sessionId: expected.sessionId,
+			taskId: expected.taskId,
+		}),
+	)
+	const payloadSha256 = sha256Hex(payloadText)
+	const payloadSizeBytes = Buffer.byteLength(payloadText, "utf8")
+	if (parsed.payload.sha256 !== payloadSha256 || parsed.payload.sizeBytes !== payloadSizeBytes) {
+		return { ok: false, cause: "payload_binding" }
+	}
+	if (payloadSha256 !== expected.payloadSha256 || payloadSizeBytes !== expected.payloadSizeBytes) {
+		return { ok: false, cause: "payload_binding" }
+	}
+
+	const receipt = parsed as unknown as RepositoryCustodyReceipt
+	// The candidate must be the CANONICAL serialization of its own validated
+	// content: a reserialization that differs is a noncanonical injection.
+	const expectedText = canonicalJson(receipt as unknown as Record<string, unknown>)
+	if (`${expectedText}\n` !== Buffer.from(bytes).toString("utf8")) {
+		return { ok: false, cause: "canonical" }
+	}
+	return { ok: true, receipt, payloadText, payloadSha256, payloadSizeBytes }
+}
+
 function refused(
 	operationId: string,
 	reason: RepositoryCustodyRefusal,
@@ -618,7 +947,25 @@ export async function runCaptureRepositoryCustodyToolRequest(
 
 	if (isCancelled(context)) return refused(operationId, "cancelled", "cancelled")
 
-	// --- (3) the live observation authority, resolved AT USE -----------------
+	// --- (3) THE CONTAINMENT GATE (ACT-CLINEMM-AA-05-29-C2) -----------------
+	// Fail-closed and MANDATORY. Without a SUPPORTED storage containment
+	// boundary BOTH the new-write path and the existing-receipt read/replay
+	// path are unsafe: an out-of-band actor with write access to the session
+	// data directory can retarget an ancestor between a pathname check and the
+	// path-based open/read. A host that cannot confine the storage primitives
+	// authorizes NOTHING — no mutation and no read, and therefore no success of
+	// any kind. This refuses BEFORE any authority is resolved or any bytes are
+	// produced.
+	if (publicationHost.resolveStorageContainment() !== "supported") {
+		return refused(
+			operationId,
+			"destination_containment_unsupported",
+			"refused",
+			"no supported storage containment boundary: neither publication nor receipt replay is admitted",
+		)
+	}
+
+	// --- (4) the live observation authority, resolved AT USE -----------------
 	const observationResolved = resolveObservationAuthority(inspectionHost)
 	if (!observationResolved.ok) {
 		return refused(
@@ -661,6 +1008,51 @@ export async function runCaptureRepositoryCustodyToolRequest(
 
 	if (isCancelled(context)) return refused(operationId, "cancelled", "cancelled")
 
+	// --- (4b) THE INDEPENDENT PUBLICATION AUTHORIZATION ---------------------
+	// ACT-CLINEMM-AA-05-29-C2. A live observation authority and a pinned
+	// evidence location are NOT publication permission. This operation requires
+	// a SEPARATE, independently granted, host-owned authorization for THIS one
+	// fixed purpose, carrying its OWN revision (a read epoch cannot stand in for
+	// a grant). Absent, revoked, replaced or out-of-scope refuses BEFORE any
+	// observation payload or byte is produced.
+	const publicationGrantRevision = publicationHost.resolvePublicationGrantRevision()
+	if (typeof publicationGrantRevision !== "number") {
+		return refused(
+			operationId,
+			"publication_grant_unavailable",
+			"refused",
+			"no independent publication authorization exists for this operation",
+		)
+	}
+	const publicationGrant = publicationHost.resolvePublicationGrant(publicationGrantRevision)
+	if (publicationGrant === undefined || !publicationGrant.valid) {
+		return refused(
+			operationId,
+			"publication_grant_unavailable",
+			"refused",
+			"publication authorization is absent, revoked, withdrawn or invalid",
+		)
+	}
+	if (publicationGrant.revision !== publicationGrantRevision) {
+		return refused(operationId, "publication_grant_stale", "refused", "publication authorization revision moved")
+	}
+	const repositoryId = repositoryIdentityFor(observationAuthority.authorizedRoot)
+	if (
+		publicationGrant.sessionId !== publicationSnapshot.sessionId ||
+		publicationGrant.taskId !== publicationSnapshot.taskId ||
+		publicationGrant.ownerId !== publicationSnapshot.ownerId ||
+		publicationGrant.repositoryId !== repositoryId ||
+		publicationGrant.destinationIncarnation !== capability.destinationIncarnation ||
+		publicationGrant.purpose !== REPOSITORY_CUSTODY_PUBLICATION_PURPOSE
+	) {
+		return refused(
+			operationId,
+			"publication_grant_scope_mismatch",
+			"refused",
+			"publication authorization does not cover this principal, repository, destination or purpose",
+		)
+	}
+
 	// --- (5) a FRESH, admitted, complete incumbent observation ---------------
 	const inspection = await runInspectGit({ operationId }, observationAuthority, () => isCancelled(context))
 	if (inspection.status === "cancelled") return refused(operationId, "cancelled", "cancelled")
@@ -675,7 +1067,6 @@ export async function runCaptureRepositoryCustodyToolRequest(
 
 	// --- (6) the bounded canonical receipt -----------------------------------
 	const observationEpochMs = clock.now()
-	const repositoryId = repositoryIdentityFor(observationAuthority.authorizedRoot)
 	const payloadSha256 = sha256Hex(
 		canonicalJson(
 			observationPayload({
@@ -693,7 +1084,18 @@ export async function runCaptureRepositoryCustodyToolRequest(
 		operationId,
 		payloadSha256,
 	})
-	const name = receiptNameFor(invocationKey)
+	// ACT-CLINEMM-AA-05-29-C2: the receipt NAME is the STABLE LOGICAL
+	// invocation identity (one invocation ⇒ at most one name), while the
+	// payload-bound invocation key stays the identity/idempotence binding inside
+	// the receipt. A re-run whose subject changed therefore lands on the SAME
+	// name and is refused as a conflict instead of minting a second receipt.
+	const logicalInvocationKey = logicalInvocationKeyFor({
+		sessionId: publicationSnapshot.sessionId,
+		taskId: publicationSnapshot.taskId,
+		repositoryId,
+		operationId,
+	})
+	const name = receiptNameFor(logicalInvocationKey)
 	const built = buildRepositoryCustodyReceipt({
 		invocationKey,
 		sessionId: publicationSnapshot.sessionId,
@@ -710,6 +1112,32 @@ export async function runCaptureRepositoryCustodyToolRequest(
 
 	// --- (7) THE COMMIT BOUNDARY --------------------------------------------
 	if (isCancelled(context)) return refused(operationId, "cancelled", "cancelled")
+	// ACT-CLINEMM-AA-05-29-C2: the containment boundary AND the independent
+	// publication authorization are revalidated AT THE COMMIT BOUNDARY. This
+	// check is the LINEARIZATION POINT: a cancellation, revocation or
+	// replacement observed BEFORE it refuses with no effect; an effect already
+	// committed is never claimed to be rolled back.
+	if (publicationHost.resolveStorageContainment() !== "supported") {
+		return refused(operationId, "destination_containment_unsupported", "refused")
+	}
+	if (publicationHost.resolvePublicationGrantRevision() !== publicationGrantRevision) {
+		return refused(operationId, "publication_grant_stale", "refused")
+	}
+	const publicationGrantAtCommit = publicationHost.resolvePublicationGrant(publicationGrantRevision)
+	if (
+		publicationGrantAtCommit === undefined ||
+		!publicationGrantAtCommit.valid ||
+		publicationGrantAtCommit.revision !== publicationGrantRevision ||
+		publicationGrantAtCommit.grantId !== publicationGrant.grantId ||
+		publicationGrantAtCommit.sessionId !== publicationGrant.sessionId ||
+		publicationGrantAtCommit.taskId !== publicationGrant.taskId ||
+		publicationGrantAtCommit.ownerId !== publicationGrant.ownerId ||
+		publicationGrantAtCommit.repositoryId !== repositoryId ||
+		publicationGrantAtCommit.destinationIncarnation !== capability.destinationIncarnation ||
+		publicationGrantAtCommit.purpose !== REPOSITORY_CUSTODY_PUBLICATION_PURPOSE
+	) {
+		return refused(operationId, "publication_grant_stale", "refused")
+	}
 	// The independently admitted observation authority must STILL be the same
 	// live authority: a revoke/replace between entry and commit is stale.
 	const observationAtCommit = resolveObservationAuthority(inspectionHost)
@@ -751,19 +1179,84 @@ export async function runCaptureRepositoryCustodyToolRequest(
 
 	// --- (8) the readback must reproduce EXACTLY what this host wrote --------
 	if (commit.duplicate === true) {
-		// IDEMPOTENT REPLAY: this invocation wrote NOTHING. The adapter already
-		// proved the existing entry is the SAME logical observation (same
-		// invocation key and observation payload digest); the reported digest is
-		// the digest of the committed bytes read back from disk, and it must be
-		// internally consistent with its own reported size.
+		// IDEMPOTENT REPLAY (ACT-CLINEMM-AA-05-29-C2). This invocation wrote
+		// NOTHING. The adapter must hand back the VALIDATED EXISTING receipt it
+		// read from disk; the tool INDEPENDENTLY revalidates those bytes against
+		// THIS host-produced observation (schema, identity, assurance, payload
+		// digest/size recomputed from the persisted content) and then binds the
+		// result to the PERSISTED evidence — its subject and its ORIGINAL
+		// recorded epochs — never to the fresh observation.
+		if (commit.existing === undefined) {
+			return refused(
+				operationId,
+				"receipt_integrity_invalid",
+				"refused",
+				"duplicate result without validated persisted receipt evidence",
+			)
+		}
+		const existingBytes = new Uint8Array(
+			Buffer.from(`${canonicalJson(commit.existing as unknown as Record<string, unknown>)}\n`, "utf8"),
+		)
+		const revalidated = validatePersistedRepositoryCustodyReceipt(existingBytes, {
+			invocationKey,
+			sessionId: publicationSnapshot.sessionId,
+			taskId: publicationSnapshot.taskId,
+			repositoryId,
+			payloadSha256,
+			payloadSizeBytes: Buffer.byteLength(
+				canonicalJson(
+					observationPayload({
+						repositoryId,
+						subject,
+						sessionId: publicationSnapshot.sessionId,
+						taskId: publicationSnapshot.taskId,
+					}),
+				),
+				"utf8",
+			),
+		})
+		if (!revalidated.ok) {
+			return refused(
+				operationId,
+				"receipt_integrity_invalid",
+				"refused",
+				`persisted receipt rejected (${revalidated.cause})`,
+			)
+		}
+		const readbackSha = sha256Hex(existingBytes)
 		if (
+			readbackSha !== commit.readbackSha256 ||
+			existingBytes.byteLength !== commit.readbackSizeBytes ||
 			commit.readbackSha256 !== commit.sha256 ||
 			commit.readbackSizeBytes !== commit.sizeBytes ||
 			!/^[0-9a-f]{64}$/.test(commit.readbackSha256)
 		) {
 			return refused(operationId, "readback_mismatch", "failed")
 		}
-	} else if (
+		return {
+			operationId,
+			status: "published",
+			publicationId: revalidated.receipt.publicationId,
+			observationId: revalidated.receipt.observationId,
+			receiptName: commit.name,
+			sizeBytes: commit.readbackSizeBytes,
+			sha256: commit.readbackSha256,
+			readbackSha256: commit.readbackSha256,
+			duplicate: true,
+			// The PERSISTED subject, never the fresh observation.
+			subject: revalidated.receipt.subject,
+			assurance: REPOSITORY_CUSTODY_ASSURANCE,
+			recordedEpochs: {
+				observation: revalidated.receipt.observation.hostObservationEpochMs,
+				publication: revalidated.receipt.publication.hostPublicationEpochMs,
+			},
+			note:
+				"idempotent replay: nothing new was written. The returned subject and epochs are the PERSISTED receipt's own recorded values, not a current-state observation. " +
+				"An observed clean at its own observation time is NOT a claim that the working tree is clean now. " +
+				"The receipt is non-authoritative shared-filesystem evidence; its digest is a host-side readback binding, not semantic truth or an independent anchor.",
+		}
+	}
+	if (
 		commit.readbackSha256 !== built.sha256 ||
 		commit.readbackSizeBytes !== built.bytes.byteLength ||
 		commit.sha256 !== built.sha256

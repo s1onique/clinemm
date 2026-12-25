@@ -1,0 +1,3 @@
+AA0529C2_OBS|w0-a-observation-grant-only|separatePublicationGrantSupplied=false|capabilityMinted=true|firstStatus=published|firstDuplicate=false|artifactsBefore=0|artifactsAfter=1|auditedWorkspaceUnchanged=true
+AA0529C2_OBS|w0-b-tampered-duplicate|initialDirty=false|replayStatus=published|replayDuplicate=true|reportedDirty=false|persistedDirty=true|claimedDigestPreserved=true|gitStillClean=true|artifactsBeforeReplay=1|artifactsAfterReplay=1
+AA0529C2_OBS|w0-fixture-control|headSha=de6668ca10751da5446b0427acc672699893ae91|treeSha=8c1d6e7c693152776f0063e2508bacb948cd369c|dirty=false|status=published|receiptBytes=1319|receiptSha256=3a49978f35f89486a4be7dd4be762fb6ce094cd45b8f66af5e143eb009908977
