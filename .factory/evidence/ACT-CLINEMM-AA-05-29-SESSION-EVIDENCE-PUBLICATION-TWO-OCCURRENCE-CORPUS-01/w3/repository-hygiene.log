@@ -1,0 +1,4 @@
+SUBJECT_HEAD=8bef415710e2cc1f5f6f1e72b51a3601736d884e
+SUBJECT_TREE=c754918ad684a4efe3248bba93ab64a1755fbed3
+repository-root hygiene gate PASS: 27252 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths (committed tree blobs=27251, tree entries=31280)
+REPO_HYGIENE_EXIT=0

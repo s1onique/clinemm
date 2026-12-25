@@ -1,0 +1,17 @@
+9f19861df2a93f062ccdc0f5a76075452b86185101eb6babfc1b800cfe94a2ed  ./terminal-report.md
+c524eaf1cd26baeeee1d825704584c62ac380fc6490495d4181ba96f2aad216a  ./w0/append-occurrences.py
+e94fca6903ac16dcf03322a27ee5c4ee9ee038cff500dcc0013aa5d16ebd1450  ./w0/append-run.log
+b925dc3e635f3f95fc93d8db8112ad1eaa1e74f942c79ec54a60d2e28bdc8e20  ./w0/workload-ledger.json
+2721fd46cfdb1a7469903a5e3d9d47982ecb8bc1f18f047bc210e3078a984da3  ./w1/observed-rows.txt
+1ce73d30361d498f09f25823fbc346b7f313e9c5141d8b3176e680f44d937db7  ./w1/scoreboard.md
+7ffebe5ba65c5d349e02c0611e635dfcd9e611669be398f7378a1769c3d3e9dd  ./w2/compare-rows.py
+2729a7f882222bf9e3afc01aa29e8fb9da3b60d713b46b8783ef2f71b2d14ae6  ./w2/make-mutants.py
+fe4bd7723e43773093c6947314541074a60ede3445e5aaa4684cebde7439a7f3  ./w2/mutants.log
+987aa1a1d93698b1ad2c89a754c1338bdbf4fd776c294437b21046145beec22b  ./w2/oracle-rows.txt
+9a900a296182c437433e9fac7dec61c01a43b44bdf02f704bebe0df291b361c3  ./w2/receipt.json
+d08f8ecd5b4d9534f0eb00f02e00c078933da30d101f89f53115db1b6e855981  ./w2/selftest.log
+5214eea21621dbdaf4650c072b9fe71b67957996d906809e590b7befa9a0cfb8  ./w3/repository-hygiene.log
+fa5b4f94573b2f9408c966078a40cd95785aad11ccf0d323dd24a348dea10bf8  ./w3/extension-typecheck.log
+04fb385839e99a1a1bc3f51fd7ad52dfdaba21bf973c4fd1954e5c70aed37397  ./w3/focused-lint.log
+a0bf9e853b2816924ceab353f750937c4ba95489bd1f6f15086e21d3a107c7f7  ./w3/focused-regressions.log
+cdbad588847ccca756d53bd5e6434b48e08d115f702b78b3479009cf8ef03a08  ./w4/final-head.txt

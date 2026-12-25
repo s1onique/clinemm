@@ -1,0 +1,5 @@
+QUALIFYING_HEAD=8bef415710e2cc1f5f6f1e72b51a3601736d884e
+QUALIFYING_TREE=c754918ad684a4efe3248bba93ab64a1755fbed3
+ENTRY_HEAD=8bd85603c72e08ff6bb04a84e816e92a288f5fed
+ENTRY_TREE=f6761af603b8c5d38659d3136a18fe6b1fe35d80
+EVIDENCE_COMMIT_NOTE=this evidence directory (w3/w4, SHA256SUMS, terminal-report) is an evidence-only successor commit after the qualifying source commit; the FINAL HEAD/tree is the hash of that successor commit, observed via git rev-parse after commit and reported in the root attestation account (not predicted in advance). All gates (repository-hygiene exit 0, extension-typecheck TSC_EXIT=0, focused lint exit 0, focused witness 12/12) were run on the QUALIFYING subject 8bef4157 / c754918a.

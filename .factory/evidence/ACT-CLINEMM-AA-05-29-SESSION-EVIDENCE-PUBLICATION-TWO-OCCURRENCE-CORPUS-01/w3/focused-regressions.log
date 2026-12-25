@@ -1,0 +1,20 @@
+SUBJECT_HEAD=8bef415710e2cc1f5f6f1e72b51a3601736d884e
+SUBJECT_TREE=c754918ad684a4efe3248bba93ab64a1755fbed3
+(node:52911) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:52930) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/aa0529.session-evidence-publication.witness.test.ts (12 tests) 617ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  13:00:01
+   Duration  4.01s (transform 2.39s, setup 2.80s, import 494ms, tests 617ms, environment 0ms)
+
+REGRESSIONS_EXIT=0
