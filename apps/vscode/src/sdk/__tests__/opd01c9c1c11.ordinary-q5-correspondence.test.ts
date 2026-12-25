@@ -1393,8 +1393,12 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 P1 -- writer-based publicatio
 		expect(authClasses.RELEASE_SETTLEMENT).toBe(0)
 		expect(authClasses.INDEPENDENT_CONTROL).toBe(2)
 		expect(authClasses.UNCLASSIFIED).toBe(0)
-		// the old phase-only classifier wrongly counted the cancel as a settlement
-		const oldCount = authoritative.publications.filter((p) => p.authority === "TERMINAL_SETTLEMENT").length
+		// the old phase-only classifier wrongly counted the cancel as a
+		// settlement: `resumable` is a terminal-authority phase. C13 P1 moved
+		// the authority verdict onto the WRITER-derived classifier, so the old
+		// phase-only view is reconstructed here explicitly instead of reading
+		// `authority`, which now reports the writer-derived verdict (0).
+		const oldCount = authoritative.publications.filter((p) => p.phase === "resumable").length
 		expect(oldCount).toBe(1)
 	})
 })

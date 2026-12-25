@@ -25,6 +25,7 @@ ddfd44e857cb078b73b663a7d0c10ca3977152153fe1a05c7a1d5617a83e0e7e  evidence/c13-m
 7843c89624793205b4dbf38dda0937deebbd046d4679965080b313b157e064e3  evidence/c13-m3-control-11-14-zero-rows.log
 ab7e8d7b37b7a407733ec988631a033acd3e30cb5907c8de3ccdbc956cad3263  evidence/c13-m3-control-11-roworder-REJECTED-AFTER-FIX.log
 4f018abaa6b9c1da4de5989c04aa7437ffcd32d624fa26c9bfe2a0f7f3065c69  evidence/c13-m3-control-14-legit-fresh-run-STILL-ACCEPTED.log
+1bac5f60597763f16ba7bd8348a136c569161133783c67540b774a56479b8261  evidence/c13-m3-full-c11-66-route-GREEN-six-known-discriminators.log
 083c7643724049af685f2f8dd6edeb004a8c2dd1df6a0b37bd15fadf0a8ef88f  evidence/c13-m3-full-c11-66-route-RED-inherited-p1-discriminator.log
 9fe1f34551db2ca416a469b0009eb63ea4c1021c08885944f1825ce1d67ecec8  evidence/c13-m3-mutant-M1-omit-committed-streaming-leg-c10.log
 8616d71af5611c4c3ea878e53b748779bad4009a84dcd601e55105a2cf6194a3  evidence/c13-m3-mutant-M1-omit-committed-streaming-leg-c5.log
