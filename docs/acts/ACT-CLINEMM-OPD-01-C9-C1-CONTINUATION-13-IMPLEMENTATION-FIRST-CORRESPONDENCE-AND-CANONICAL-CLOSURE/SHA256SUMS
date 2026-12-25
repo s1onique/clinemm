@@ -17,6 +17,7 @@ c120d2b1408a0d94e3abf38aca793a13f556a675f9af12538fa913e2876902c1  evidence/c13-m
 71dd22a8eea877831402744bc55214b83ea90c756ec70afd004873bc9b123d02  evidence/c13-m3-control-07-10-malformed-row.log
 8e12903943b456a7efe16b78eaf66d5449c2e257002367cd59746269fcf0fa59  evidence/c13-m3-control-07-10-missing-row.log
 a8538aff7aa094b3bb1f6ff3d3a7b5478839789e30bb3e6be393678b2c865645  evidence/c13-m3-control-09-duplicate-row-REJECTED-AFTER-FIX.log
+04766763402a5490598bffe7ad125b796279b88a66fe2fcb2581557e2a35b0ba  evidence/c13-m3-control-09-duplicate-row-REJECTED-FULL-66-route.log
 7f9688703091f8e494185dd1c36d337a19490bc125ac765b176c44bca8c95042  evidence/c13-m3-control-09-restored-GREEN.log
 65fc69c8f2bebbb91cec2f5bdb371d47802d90d7900625bbb5df1905a636e5dc  evidence/c13-m3-control-11-14-legit-fresh-run.log
 d25e0bd17376efe4ee9a82f15e2e144e4ebd2b2d496260ed2ec34cf97a72a0c8  evidence/c13-m3-control-11-14-partial-row.log
@@ -24,6 +25,7 @@ ddfd44e857cb078b73b663a7d0c10ca3977152153fe1a05c7a1d5617a83e0e7e  evidence/c13-m
 5443ec401b6b8a10a84d306311f74982b27ed84e2e6b5d6ed7da5811810009e8  evidence/c13-m3-control-11-14-roworder-swap.log
 7843c89624793205b4dbf38dda0937deebbd046d4679965080b313b157e064e3  evidence/c13-m3-control-11-14-zero-rows.log
 ab7e8d7b37b7a407733ec988631a033acd3e30cb5907c8de3ccdbc956cad3263  evidence/c13-m3-control-11-roworder-REJECTED-AFTER-FIX.log
+0435ffeb19b96dea72c98557427d5ad72ebfc16c3dc2eb77a167d3cfe211656e  evidence/c13-m3-control-11-roworder-REJECTED-FULL-66-route.log
 4f018abaa6b9c1da4de5989c04aa7437ffcd32d624fa26c9bfe2a0f7f3065c69  evidence/c13-m3-control-14-legit-fresh-run-STILL-ACCEPTED.log
 1bac5f60597763f16ba7bd8348a136c569161133783c67540b774a56479b8261  evidence/c13-m3-full-c11-66-route-GREEN-six-known-discriminators.log
 083c7643724049af685f2f8dd6edeb004a8c2dd1df6a0b37bd15fadf0a8ef88f  evidence/c13-m3-full-c11-66-route-RED-inherited-p1-discriminator.log
