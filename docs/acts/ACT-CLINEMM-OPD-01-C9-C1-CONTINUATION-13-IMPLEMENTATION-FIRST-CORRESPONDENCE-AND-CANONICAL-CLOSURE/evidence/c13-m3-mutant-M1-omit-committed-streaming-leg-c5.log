@@ -1,0 +1,73 @@
+opd01c9c1c5.composed-owner-lifecycle.dfy(133,2): Error: a postcondition could not be proved on this return path
+    |
+133 |   { }
+    |   ^
+
+opd01c9c1c5.composed-owner-lifecycle.dfy(129,42): Related location: this is the postcondition that could not be proved
+    |
+129 |     ensures TrustedActivation(c).truthful == C4.TStreaming
+    |                                           ^^
+
+opd01c9c1c5.composed-owner-lifecycle.dfy(133,2): Error: a postcondition could not be proved on this return path
+    |
+133 |   { }
+    |   ^
+
+opd01c9c1c5.composed-owner-lifecycle.dfy(130,44): Related location: this is the postcondition that could not be proved
+    |
+130 |     ensures TrustedActivation(c).base.phase == C8.Streaming
+    |                                             ^^
+
+opd01c9c1c5.composed-owner-lifecycle.dfy(247,2): Error: a postcondition could not be proved on this return path
+    |
+247 |   { }
+    |   ^
+
+opd01c9c1c5.composed-owner-lifecycle.dfy(245,92): Related location: this is the postcondition that could not be proved
+    |
+245 |     ensures C4.ComposedTerminal(C4.ComposedBind(TrustedActivation(c), r), obs, bc).truthful == C4.TResumable
+    |                                                                                             ^^
+
+opd01c9c1c5.composed-owner-lifecycle.dfy(247,2): Error: a postcondition could not be proved on this return path
+    |
+247 |   { }
+    |   ^
+
+opd01c9c1c5.composed-owner-lifecycle.dfy(246,98): Related location: this is the postcondition that could not be proved
+    |
+246 |     ensures C4.ComposedTerminal(C4.ComposedBind(TrustedActivation(c), r), obs, bc).effectiveCount == c.effectiveCount + 1
+    |                                                                                                   ^^
+
+opd01c9c1c5.composed-owner-lifecycle.dfy(256,2): Error: a postcondition could not be proved on this return path
+    |
+256 |   { }
+    |   ^
+
+opd01c9c1c5.composed-owner-lifecycle.dfy(254,12): Related location: this is the postcondition that could not be proved
+    |
+254 |     ensures !C8.Admits(TrustedActivation(c).base, obs.arriving)
+    |             ^
+
+opd01c9c1c5.composed-owner-lifecycle.dfy(281,2): Error: a postcondition could not be proved on this return path
+    |
+281 |   { }
+    |   ^
+
+opd01c9c1c5.composed-owner-lifecycle.dfy(280,61): Related location: this is the postcondition that could not be proved
+    |
+280 |     ensures TrustedActivation(TrustedActivation(c)).truthful == C4.TStreaming
+    |                                                              ^^
+
+opd01c9c1c5.composed-owner-lifecycle.dfy(363,2): Error: a postcondition could not be proved on this return path
+    |
+363 |   { }
+    |   ^
+
+opd01c9c1c5.composed-owner-lifecycle.dfy(355,6): Related location: this is the postcondition that could not be proved
+    |
+355 |       var aTerm := C4.ComposedTerminal(a, AppliedObs5(1, true, true), NoBlock5());
+    |       ^^^
+
+
+Dafny program verifier finished with 41 verified, 7 errors
+C5_EXIT=4

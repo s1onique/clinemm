@@ -1,0 +1,13 @@
+opd01c9c1c10.composed-owner-lifecycle.dfy(339,2): Error: a postcondition could not be proved on this return path
+    |
+339 |   { }
+    |   ^
+
+opd01c9c1c10.composed-owner-lifecycle.dfy(333,17): Related location: this is the postcondition that could not be proved
+    |
+333 |       d.truthful == C4.TStreaming && d.effectiveCount == 0 &&
+    |                  ^^
+
+
+Dafny program verifier finished with 21 verified, 1 error
+C10_EXIT=4
