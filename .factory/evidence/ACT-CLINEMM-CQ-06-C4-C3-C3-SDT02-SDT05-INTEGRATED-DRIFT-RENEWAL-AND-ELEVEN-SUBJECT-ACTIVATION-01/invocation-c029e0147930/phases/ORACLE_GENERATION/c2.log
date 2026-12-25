@@ -1,0 +1,24 @@
+
+Dafny program verifier finished with 1 verified, 0 errors
+SDT02C2_ENC|same|equal=true
+SDT02C2_ENC|surrogate-800-801|equal=false
+SDT02C2_ENC|astral-self|equal=true
+SDT02C2_ENC|text-differs|equal=false
+SDT02C2_ADM|admitted-all|admitted=true
+SDT02C2_ADM|activation-off|admitted=false|refusal=activation_disabled
+SDT02C2_ADM|untrusted|admitted=false|refusal=workspace_untrusted
+SDT02C2_ADM|subject-absent|admitted=false|refusal=subject_unavailable
+SDT02C2_ADM|cancelled|admitted=false|refusal=cancelled
+SDT02C2_ADM|no-result|admitted=false|refusal=provider_unavailable
+SDT02C2_ADM|failed|admitted=false|refusal=provider_unavailable
+SDT02C2_ADM|obs-cancelled|admitted=false|refusal=cancelled
+SDT02C2_ADM|no-edits|admitted=false|refusal=no_edits_offered
+SDT02C2_ADM|proposal-invalid|admitted=false|refusal=proposal_invalid
+SDT02C2_ADM|precedence-act-untrusted|admitted=false|refusal=activation_disabled
+SDT02C2_RMO|activation_disabled|outcome=activation_disabled
+SDT02C2_RMO|workspace_untrusted|outcome=workspace_untrusted
+SDT02C2_RMO|subject_unavailable|outcome=subject_unavailable
+SDT02C2_RMO|cancelled|outcome=cancelled
+SDT02C2_RMO|provider_unavailable|outcome=provider_no_result
+SDT02C2_RMO|no_edits_offered|outcome=no_edits_offered
+SDT02C2_RMO|proposal_invalid|outcome=proposal_invalid

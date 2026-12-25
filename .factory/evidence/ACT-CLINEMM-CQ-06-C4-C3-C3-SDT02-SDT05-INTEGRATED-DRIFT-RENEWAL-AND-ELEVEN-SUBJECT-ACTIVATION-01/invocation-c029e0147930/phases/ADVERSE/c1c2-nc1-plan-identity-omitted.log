@@ -1,0 +1,7 @@
+STDOUT:
+MUTANT decision for a DIFFERENT plan under the same id+baseline = duplicate_terminal
+REQUIRED (C2-F1): identity_conflict — a different plan may not inherit the original receipt
+NEGATIVE_CONTROL_DISCRIMINATED: mutant fails the C2-F1 property
+
+STDERR:
+

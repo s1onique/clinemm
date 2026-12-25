@@ -1,0 +1,8 @@
+STDOUT:
+REAL|provider_unavailable->provider_no_result|no_edits_offered->no_edits_offered
+MUTANT|provider_unavailable->committed|no_edits_offered->no_op
+NC3_DEFECT_REPRODUCED: false-success promotion reports a provider-absent route as committed/no_op
+
+STDERR:
+NEGATIVE_CONTROL_3_FAILED_AS_EXPECTED (mutation detected)
+

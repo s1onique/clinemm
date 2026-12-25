@@ -1,0 +1,61 @@
+{
+  "phaseId": "CORRESPONDENCE_WITNESS",
+  "files": [
+    {
+      "file": "src/sdk/native-document-formatter.test.ts",
+      "status": "passed",
+      "assertions": 16,
+      "passed": 16,
+      "missingTitles": [],
+      "unexpectedTitles": []
+    },
+    {
+      "file": "src/sdk/revision-conditional-editor-mutation.test.ts",
+      "status": "passed",
+      "assertions": 41,
+      "passed": 41,
+      "missingTitles": [],
+      "unexpectedTitles": []
+    },
+    {
+      "file": "src/sdk/sdt02c2c1.registered-formatter-lifecycle.test.ts",
+      "status": "passed",
+      "assertions": 20,
+      "passed": 20,
+      "missingTitles": [],
+      "unexpectedTitles": []
+    },
+    {
+      "file": "src/sdk/sdt02c2c1c1.final-approval-authority.witness.test.ts",
+      "status": "passed",
+      "assertions": 5,
+      "passed": 5,
+      "missingTitles": [],
+      "unexpectedTitles": []
+    },
+    {
+      "file": "src/sdk/sdt02c2c1c1.final-correspondence.witness.test.ts",
+      "status": "passed",
+      "assertions": 2,
+      "passed": 2,
+      "missingTitles": [],
+      "unexpectedTitles": []
+    },
+    {
+      "file": "src/sdk/sdt02c2c1c1.registered-composition.witness.test.ts",
+      "status": "passed",
+      "assertions": 9,
+      "passed": 9,
+      "missingTitles": [],
+      "unexpectedTitles": []
+    }
+  ],
+  "totalTests": 93,
+  "passedTests": 93,
+  "failedTests": 0,
+  "pendingTests": 0,
+  "startTime": 1798211449766,
+  "freshFinalOracle": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-c029e0147930/phases/ORACLE_GENERATION/fresh-final-oracle.rows.txt",
+  "failures": [],
+  "status": "PASS"
+}
