@@ -225,6 +225,7 @@ re-verify the included model's lemmas), or an actual EXECUTABLE mismatch.
 | M2 | transport scope exclusion weakened (C8 `TransportAdmits`, C1 model) | KILLED 47v/2e |
 | M1 | omit valid pending-start transfer (C8 `Supersede`, C1 model) | KILLED 46v/3e |
 | M4 | translate before reject (C8 `ApplyTerminal` admission guard dropped) | KILLED 30v/3e |
+| M6a | stale Streaming on applied no-hold (C4 `DerivedTruthfulPhase`) | KILLED 51v/8e |
 
 Inherited canonical OPD mutants (the 25 files the canonical gate registers as
 `OPD_MUTANT_IDS`): ALL 25 REJECTED on intended postconditions in the pinned shell —

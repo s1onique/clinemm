@@ -9,6 +9,7 @@ c11-w3c-mutant-M4-NOT-INVOKED-survivor.log: finished with 58 verified, 0 errors
 c11-w3c-mutant-M4-translate-before-reject.log: finished with 30 verified, 3 errors
 c11-w3c-mutant-M4b-authority-generation-ignored.log: finished with 21 verified, 1 error
 c11-w3c-mutant-M5-scope-fence-ignored.log: finished with 19 verified, 3 errors
+c11-w3c-mutant-M6a-stale-streaming-on-applied-no-hold.log: finished with 51 verified, 8 errors
 c11-w3c-mutant-M6a-wrong-marker-derived-phase.log: finished with 57 verified, 1 error
 c11-w3c-mutant-M6b-conflation-EXECUTABLE-MISMATCH.log: EXECUTABLE-COMPARISON
 c11-w3c-mutant-M6b-guard-omitted.log: finished with 20 verified, 2 errors
