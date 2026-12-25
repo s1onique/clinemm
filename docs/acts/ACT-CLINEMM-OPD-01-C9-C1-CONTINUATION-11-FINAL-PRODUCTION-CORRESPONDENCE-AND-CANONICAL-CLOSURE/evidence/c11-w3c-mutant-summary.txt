@@ -6,6 +6,7 @@ c11-w3c-mutant-M3-admit-non-aborted-terminal.log: finished with 69 verified, 1 e
 c11-w3c-mutant-M3-admits-SURVIVOR-c10model.log: finished with 22 verified, 0 errors
 c11-w3c-mutant-M3-admits-SURVIVOR-c8model.log: finished with 31 verified, 0 errors
 c11-w3c-mutant-M4-NOT-INVOKED-survivor.log: finished with 58 verified, 0 errors
+c11-w3c-mutant-M4-translate-before-reject.log: finished with 30 verified, 3 errors
 c11-w3c-mutant-M4b-authority-generation-ignored.log: finished with 21 verified, 1 error
 c11-w3c-mutant-M5-scope-fence-ignored.log: finished with 19 verified, 3 errors
 c11-w3c-mutant-M6a-wrong-marker-derived-phase.log: finished with 57 verified, 1 error
