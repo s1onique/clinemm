@@ -490,7 +490,7 @@ beforeEach(async () => {
 // synthetic adversarial delivery). NEVER LIVE.
 // ============================================================================
 import { createHash } from "node:crypto"
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readFileSync, statSync } from "node:fs"
 
 const C8_FIXTURE = resolveNodePath(
 	__dirname,
@@ -698,7 +698,10 @@ interface F6ObservedRow {
 	markerGen: string
 	markerOcc: string
 	eff: string
+	// diagnostic only: the SHARED minter sequence, never equated to the model `stamp`
 	stamp: string
+	/** C13: REAL before/after boundary capture for a release-emission corrected row. */
+	prePost?: F6PrePostCapture
 }
 
 /** Observe ONE real-seam F6 row (read-only; committed phase read once). */
@@ -729,6 +732,66 @@ function observeF6Row(c: Controller, bijection: F6RunIndexBijection, eff: F6Effe
 		// diagnostic only (shared minter seq, not 1:1 with model stamp)
 		stamp: String(truthfulBoundary.seq),
 	}
+}
+
+// ============================================================================
+// ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 -- REAL pre/post boundary capture.
+//
+// The corrected Release10 rows state `pre*`/`post*` pairs. Those pairs are
+// OBSERVED here from the real committed boundary immediately BEFORE and AFTER
+// the production operation -- never asserted from the expected side.
+// ============================================================================
+
+/**
+ * Canonical cause tag for an OBSERVED committed cause (the model `CauseTag`
+ * domain). An unmapped production token is NOT silently folded into
+ * `unavailable`: it stays a distinct, fail-closed tag.
+ */
+function f6CauseTag(committedCause: string | null | undefined): string {
+	if (committedCause === null || committedCause === undefined || committedCause === "") return "unavailable"
+	if (committedCause === "operator_interruption") return "operator_interruption"
+	if (committedCause === "execution_stagnation_exhausted") return "execution_stagnation_exhausted"
+	return `unmapped:${committedCause}`
+}
+
+/**
+ * One REAL read-only boundary snapshot. `effective` counts committed
+ * TERMINAL_SETTLEMENT publications; `raw` counts EVERY committed publication
+ * (including CONTROL writes). `seq` is the shared minter sequence and is
+ * recorded as raw evidence only -- it is NOT 1:1 with publications and is
+ * never equated to the model's `stamp` integer.
+ */
+interface F6BoundarySnapshot {
+	truthfulPhase: string
+	seq: number
+	causeTag: string
+	writerId: string | undefined
+	markerBound: string
+	effective: number
+	raw: number
+}
+
+interface F6PrePostCapture {
+	pre: F6BoundarySnapshot
+	post: F6BoundarySnapshot
+}
+
+function snapshotF6(c: Controller, eff: F6EffectivePublicationTracker): F6BoundarySnapshot {
+	const b = c8Boundary(c)
+	const pr = b.pauseReason as { cause?: string } | undefined
+	return {
+		truthfulPhase: F6_PHASE_BIJECTION[b.phase] ?? b.phase,
+		seq: b.seq,
+		causeTag: f6CauseTag(pr?.cause),
+		writerId: b.writerId,
+		markerBound: String(c8DeferredMarker(c) !== undefined),
+		effective: eff.count(),
+		raw: eff.publications.length,
+	}
+}
+
+function withPrePost(row: F6ObservedRow, pre: F6BoundarySnapshot, post: F6BoundarySnapshot): F6ObservedRow {
+	return { ...row, prePost: { pre, post } }
 }
 
 interface F6Fixture {
@@ -864,17 +927,21 @@ async function runA2bScenario(): Promise<F6ScenarioResult> {
 		// release attempt while the owned blocker still runs RETAINS (no write).
 		await c8IngressAgentEvent(c, SESSION_A, doneA)
 		expect(c8DeferredMarker(c)).toEqual(markerAfterB)
+		// C13: REAL pre/post boundary capture around the production reevaluation.
+		const retainPre = snapshotF6(c, eff)
 		ciOf(c).sessionEvents.reevaluateDeferredContinuation?.()
-		observed.F6_4_RETAIN_BLOCKER = observeF6Row(c, bijection, eff)
+		observed.F6_4_RETAIN_BLOCKER = withPrePost(observeF6Row(c, bijection, eff), retainPre, snapshotF6(c, eff))
 
 		// Owned work clears: true release publishes B's own resumable occurrence.
+		const releasePre = snapshotF6(c, eff)
 		jobRunning = false
 		ciOf(c).sessionEvents.reevaluateDeferredContinuation?.()
-		observed.F6_5_RELEASE_INTERRUPTED_RESUMABLE = observeF6Row(c, bijection, eff)
+		observed.F6_5_RELEASE_INTERRUPTED_RESUMABLE = withPrePost(observeF6Row(c, bijection, eff), releasePre, snapshotF6(c, eff))
 
 		// Repeat re-evaluation: NO second effective publication.
+		const duplicatePre = snapshotF6(c, eff)
 		ciOf(c).sessionEvents.reevaluateDeferredContinuation?.()
-		observed.F6_6_DUPLICATE_RELEASE_NOOP = observeF6Row(c, bijection, eff)
+		observed.F6_6_DUPLICATE_RELEASE_NOOP = withPrePost(observeF6Row(c, bijection, eff), duplicatePre, snapshotF6(c, eff))
 	} finally {
 		eff.detach()
 	}
@@ -905,13 +972,20 @@ async function runA2dScenario(): Promise<F6ScenarioResult> {
 		expect(markerA?.interruptionOccurrence).toBe(producerA.runId)
 		observed.F6_9_DEPOSIT_BEFORE_SUPERSEDE = observeF6Row(c, bijection, eff)
 
+		// C13: REAL pre/post boundary capture around the superseding activation.
+		const supersedePre = snapshotF6(c, eff)
 		await c8IngressPendingPrompt(c, SESSION_A, "c9-B", "task B supersedes A")
-		observed.F6_10_SUPERSEDE_GENERATION = observeF6Row(c, bijection, eff)
+		observed.F6_10_SUPERSEDE_GENERATION = withPrePost(observeF6Row(c, bijection, eff), supersedePre, snapshotF6(c, eff))
 
+		const discardPre = snapshotF6(c, eff)
 		jobRunning = false
 		ciOf(c).sessionEvents.reevaluateDeferredContinuation?.()
 		expect(c8DeferredMarker(c)).toBeUndefined()
-		observed.F6_11_OBSOLETE_DISCARD_NO_PUBLICATION = observeF6Row(c, bijection, eff)
+		observed.F6_11_OBSOLETE_DISCARD_NO_PUBLICATION = withPrePost(
+			observeF6Row(c, bijection, eff),
+			discardPre,
+			snapshotF6(c, eff),
+		)
 	} finally {
 		eff.detach()
 	}
@@ -955,19 +1029,29 @@ async function runOrdinaryQ5Scenario(): Promise<F6ScenarioResult> {
 		observed.F6_7_DEPOSIT_ORDINARY = observeF6Row(c, bijection, eff)
 
 		// valid owned blocker RETAINS the ordinary marker (no write)
+		// C13: REAL pre/post boundary capture around the production reevaluation.
+		const retainPre = snapshotF6(c, eff)
 		ciOf(c).sessionEvents.reevaluateDeferredContinuation?.()
 		expect(c8DeferredMarker(c)).toEqual(marker)
+		observed.F6_8C_RETAIN_ORDINARY_BLOCKER = withPrePost(observeF6Row(c, bijection, eff), retainPre, snapshotF6(c, eff))
 
 		// blocker clears -> eligible marker-derived release to awaiting_followup
+		const releasePre = snapshotF6(c, eff)
 		jobRunning = false
 		ciOf(c).sessionEvents.reevaluateDeferredContinuation?.()
 		expect(c8DeferredMarker(c)).toBeUndefined()
-		observed.F6_8_RELEASE_ORDINARY_AWAITING_FOLLOWUP = observeF6Row(c, bijection, eff)
+		observed.F6_8_RELEASE_ORDINARY_AWAITING_FOLLOWUP = withPrePost(
+			observeF6Row(c, bijection, eff),
+			releasePre,
+			snapshotF6(c, eff),
+		)
 
 		// repeated release adds NO publication
 		const afterRelease = eff.count()
+		const duplicatePre = snapshotF6(c, eff)
 		ciOf(c).sessionEvents.reevaluateDeferredContinuation?.()
 		expect(eff.count()).toBe(afterRelease)
+		observed.F6_8B_DUPLICATE_RELEASE_NOOP = withPrePost(observeF6Row(c, bijection, eff), duplicatePre, snapshotF6(c, eff))
 	} finally {
 		eff.detach()
 	}
@@ -1616,5 +1700,653 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3c -- comparator corruption 
 		// an absent expected field must NOT silently compare equal
 		expect(detected.length).toBeGreaterThan(0)
 		expect(detected.some((m) => m.field === "phase")).toBe(true)
+	})
+})
+
+// ============================================================================
+// ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 -- STRICT required roster.
+//
+// The ten corrected rows are the ONLY comparison target. Row identity and
+// cardinality live in ONE roster: an entry counts only when BOTH the real
+// observed row and the compiled expected row exist, both carry an
+// independently validated schema with every mandated field, the comparator
+// actually executes, and it passes.
+//
+// The expected rows are NOT read from the committed fixture: they come from a
+// FRESH compiled C11 oracle receipt supplied at run time
+// (`OPD01C9C1C13_C11_RECEIPT`). The committed fixture is used as a
+// CONSERVATION DIAGNOSTIC only.
+// ============================================================================
+const F6_BASE_FIELDS = [
+	"phase",
+	"c8phase",
+	"ownerBound",
+	"ownerRun",
+	"pending",
+	"gen",
+	"displacedBound",
+	"displacedRun",
+	"stamp",
+	"markerBound",
+	"markerInterrupted",
+	"markerGen",
+	"markerOcc",
+	"eff",
+] as const
+
+const F6_RELEASE_PREPOST_FIELDS = [
+	"prePhase",
+	"postPhase",
+	"preStamp",
+	"postStamp",
+	"preCause",
+	"postCause",
+	"preMarker",
+	"postMarker",
+] as const
+
+type F6CorrectedKind = "release" | "retain" | "duplicate" | "discard" | "supersede"
+
+interface F6CorrectedRosterEntry {
+	/** real observed production row id */
+	observedId: string
+	/** corrected compiled-relation model row id */
+	correctedId: string
+	/** the real trace that produces the observation (A2b and A2d are never merged) */
+	scenario: "ordinary" | "a2b" | "a2d"
+	/** does the oracle row carry the 8 pre/post fields (EmitRowF6Release)? */
+	release: boolean
+	/** the declared production write contract of the step */
+	kind: F6CorrectedKind
+}
+
+/**
+ * The required roster. Order is the oracle emission/roster order; the real
+ * causal trace order inside `ordinary` is retain -> release -> duplicate and is
+ * never re-ordered or faked (each capture happens at its own real call site).
+ */
+const C11_CORRECTED_ROSTER: readonly F6CorrectedRosterEntry[] = [
+	{
+		scenario: "ordinary",
+		observedId: "F6_7_DEPOSIT_ORDINARY",
+		correctedId: "C11_F6_7_DEPOSIT_ORDINARY_CORRECTED",
+		release: false,
+		kind: "retain",
+	},
+	{
+		scenario: "ordinary",
+		observedId: "F6_8_RELEASE_ORDINARY_AWAITING_FOLLOWUP",
+		correctedId: "C11_F6_8_RELEASE_ORDINARY_AWAITING_FOLLOWUP_CORRECTED",
+		release: true,
+		kind: "release",
+	},
+	{
+		scenario: "ordinary",
+		observedId: "F6_8B_DUPLICATE_RELEASE_NOOP",
+		correctedId: "C11_F6_8B_DUPLICATE_RELEASE_NOOP_CORRECTED",
+		release: true,
+		kind: "duplicate",
+	},
+	{
+		scenario: "ordinary",
+		observedId: "F6_8C_RETAIN_ORDINARY_BLOCKER",
+		correctedId: "C11_F6_8C_RETAIN_ORDINARY_BLOCKER_CORRECTED",
+		release: true,
+		kind: "retain",
+	},
+	{
+		scenario: "a2b",
+		observedId: "F6_3_DEPOSIT_INTERRUPTED",
+		correctedId: "C11_F6_3_DEPOSIT_INTERRUPTED_CORRECTED",
+		release: false,
+		kind: "retain",
+	},
+	{
+		scenario: "a2b",
+		observedId: "F6_4_RETAIN_BLOCKER",
+		correctedId: "C11_F6_4_RETAIN_BLOCKER_CORRECTED",
+		release: true,
+		kind: "retain",
+	},
+	{
+		scenario: "a2b",
+		observedId: "F6_5_RELEASE_INTERRUPTED_RESUMABLE",
+		correctedId: "C11_F6_5_RELEASE_INTERRUPTED_RESUMABLE_CORRECTED",
+		release: true,
+		kind: "release",
+	},
+	{
+		scenario: "a2b",
+		observedId: "F6_6_DUPLICATE_RELEASE_NOOP",
+		correctedId: "C11_F6_6_DUPLICATE_RELEASE_NOOP_CORRECTED",
+		release: true,
+		kind: "duplicate",
+	},
+	{
+		scenario: "a2d",
+		observedId: "F6_10_SUPERSEDE_GENERATION",
+		correctedId: "C11_F6_10_SUPERSEDE_GENERATION_CORRECTED",
+		release: true,
+		kind: "supersede",
+	},
+	{
+		scenario: "a2d",
+		observedId: "F6_11_OBSOLETE_DISCARD_NO_PUBLICATION",
+		correctedId: "C11_F6_11_OBSOLETE_DISCARD_CORRECTED",
+		release: true,
+		kind: "discard",
+	},
+]
+
+/** Declared real marker transition per write contract. */
+const F6_KIND_MARKER: Record<F6CorrectedKind, readonly [string, string]> = {
+	release: ["true", "false"],
+	retain: ["true", "true"],
+	duplicate: ["false", "false"],
+	discard: ["true", "false"],
+	supersede: ["true", "true"],
+}
+
+function f6MandatedFields(entry: F6CorrectedRosterEntry): readonly string[] {
+	return entry.release ? [...F6_BASE_FIELDS, ...F6_RELEASE_PREPOST_FIELDS] : [...F6_BASE_FIELDS]
+}
+
+/** Independent expected-row schema validation (no unknown/absent/malformed fields). */
+function f6ExpectedSchemaProblems(entry: F6CorrectedRosterEntry, row: unknown): string[] {
+	const problems: string[] = []
+	if (row === undefined) return [`${entry.correctedId}: expected row is ABSENT`]
+	if (typeof row !== "object" || row === null || Array.isArray(row)) {
+		return [`${entry.correctedId}: expected row is not an object`]
+	}
+	const record = row as Record<string, unknown>
+	const mandated = f6MandatedFields(entry)
+	for (const field of mandated) {
+		if (!(field in record)) problems.push(`${entry.correctedId}: mandated field ${field} is ABSENT`)
+		else if (typeof record[field] !== "string") problems.push(`${entry.correctedId}: field ${field} is not a string`)
+		else if ((record[field] as string).length === 0) problems.push(`${entry.correctedId}: field ${field} is EMPTY`)
+	}
+	for (const field of Object.keys(record)) {
+		if (!mandated.includes(field)) problems.push(`${entry.correctedId}: UNKNOWN field ${field}`)
+	}
+	return problems
+}
+
+/** Independent observed-row schema validation (real capture present and typed). */
+function f6ObservedSchemaProblems(entry: F6CorrectedRosterEntry, row: F6ObservedRow | undefined): string[] {
+	if (row === undefined) {
+		return [`${entry.correctedId}: no real ${entry.observedId} observation in the ${entry.scenario} trace`]
+	}
+	const problems: string[] = []
+	const record = row as unknown as Record<string, unknown>
+	for (const field of F6_BASE_FIELDS) {
+		if (typeof record[field] !== "string") problems.push(`${entry.correctedId}: observed field ${field} is not a string`)
+	}
+	if (entry.release) {
+		const pp = row.prePost
+		if (pp === undefined) {
+			problems.push(`${entry.correctedId}: observed row carries NO real pre/post boundary capture`)
+		} else {
+			for (const side of ["pre", "post"] as const) {
+				const snap = pp[side]
+				if (snap === undefined) {
+					problems.push(`${entry.correctedId}: ${side} boundary snapshot is ABSENT`)
+					continue
+				}
+				if (typeof snap.truthfulPhase !== "string") {
+					problems.push(`${entry.correctedId}: ${side}.truthfulPhase is not a string`)
+				}
+				if (typeof snap.causeTag !== "string") problems.push(`${entry.correctedId}: ${side}.causeTag is not a string`)
+				if (typeof snap.markerBound !== "string") {
+					problems.push(`${entry.correctedId}: ${side}.markerBound is not a string`)
+				}
+				if (typeof snap.seq !== "number" || !Number.isFinite(snap.seq)) {
+					problems.push(`${entry.correctedId}: ${side}.seq is not a finite number`)
+				}
+				if (typeof snap.effective !== "number") problems.push(`${entry.correctedId}: ${side}.effective is not a number`)
+				if (typeof snap.raw !== "number") problems.push(`${entry.correctedId}: ${side}.raw is not a number`)
+			}
+		}
+	}
+	return problems
+}
+
+interface F6RosterOutcome {
+	correctedId: string
+	observedId: string
+	scenario: F6CorrectedRosterEntry["scenario"]
+	kind: F6CorrectedKind
+	mismatches: F6Mismatch[]
+	malformed: string[]
+	compared: boolean
+	passed: boolean
+	evidence?: {
+		pre: F6BoundarySnapshot
+		post: F6BoundarySnapshot
+		modelStampChanged: boolean
+		terminalPublications: number
+		controlPublications: number
+		rawPublications: number
+	}
+}
+
+/**
+ * The STRICT per-entry comparison. It never manufactures an observed row and
+ * never reads an expected value into the observation: every mandatory field is
+ * compared between the real observation and the compiled oracle row.
+ */
+function compareF6RosterEntry(
+	entry: F6CorrectedRosterEntry,
+	expected: unknown,
+	observed: F6ObservedRow | undefined,
+	publications: readonly F6CommittedPublication[],
+): F6RosterOutcome {
+	const mismatches: F6Mismatch[] = []
+	const malformed: string[] = []
+	const outcome: F6RosterOutcome = {
+		correctedId: entry.correctedId,
+		observedId: entry.observedId,
+		scenario: entry.scenario,
+		kind: entry.kind,
+		mismatches,
+		malformed,
+		compared: false,
+		passed: false,
+	}
+	const expectedProblems = f6ExpectedSchemaProblems(entry, expected)
+	const observedProblems = f6ObservedSchemaProblems(entry, observed)
+	if (expectedProblems.length > 0 || observedProblems.length > 0) {
+		malformed.push(...expectedProblems, ...observedProblems)
+		return outcome
+	}
+	const exp = expected as Record<string, string>
+	const obs = observed as F6ObservedRow
+
+	// the incumbent load-bearing comparison (13 fields; the shared-minter `stamp`
+	// diagnostic is deliberately NOT equated to the model's local stamp)
+	mismatches.push(...compareF6Row(entry.correctedId, exp, obs))
+	outcome.compared = true
+
+	if (!entry.release) {
+		outcome.passed = mismatches.length === 0
+		return outcome
+	}
+
+	const { pre, post } = obs.prePost as F6PrePostCapture
+	for (const [field, actual] of [
+		["prePhase", pre.truthfulPhase],
+		["postPhase", post.truthfulPhase],
+		["preMarker", pre.markerBound],
+		["postMarker", post.markerBound],
+		["preCause", pre.causeTag],
+		["postCause", post.causeTag],
+	] as const) {
+		if (exp[field] !== actual) mismatches.push({ id: entry.correctedId, field, expected: exp[field], observed: actual })
+	}
+
+	// The model's `stamp` is the raw PUBLICATION stamp of the C8/C10 domain (an
+	// admitted terminal application and a matching-generation release increment
+	// it; Supersede, BindStart, Deposit and the discard do NOT). The production
+	// `seq` is the SHARED minter sequence, not 1:1 with publications, so the two
+	// integers are NEVER equated: only the no-write/change RELATION is compared,
+	// against the publications the production tracker actually committed inside
+	// the step.
+	if (!/^\d+$/.test(exp.preStamp) || !/^\d+$/.test(exp.postStamp)) {
+		malformed.push(`${entry.correctedId}: preStamp/postStamp are not numeric model stamps`)
+		return outcome
+	}
+	const modelStampChanged = exp.preStamp !== exp.postStamp
+	const interval = publications.slice(pre.raw, post.raw)
+	const terminal = interval.filter((p) => p.authority === "TERMINAL_SETTLEMENT")
+	const control = interval.filter((p) => p.authority === "CONTROL")
+	const productionChanged = terminal.length > 0
+	const effectiveDelta = post.effective - pre.effective
+	const rawDelta = post.raw - pre.raw
+
+	if (modelStampChanged !== productionChanged) {
+		mismatches.push({
+			id: entry.correctedId,
+			field: "preStamp/postStamp",
+			expected: modelStampChanged ? "stamp-changed" : "stamp-unchanged",
+			observed: productionChanged ? "terminal-publication" : "no-terminal-publication",
+		})
+	}
+	// "true effective publication once on release"
+	if (modelStampChanged && (terminal.length !== 1 || effectiveDelta !== 1)) {
+		mismatches.push({
+			id: entry.correctedId,
+			field: "effective-publication-once",
+			expected: "1",
+			observed: String(effectiveDelta),
+		})
+	}
+	if (!modelStampChanged && effectiveDelta !== 0) {
+		mismatches.push({
+			id: entry.correctedId,
+			field: "effective-publication-none",
+			expected: "0",
+			observed: String(effectiveDelta),
+		})
+	}
+	// raw seq evidence: monotone, and it must advance when a publication was made
+	if (post.seq < pre.seq) {
+		mismatches.push({ id: entry.correctedId, field: "seq-monotone", expected: `>=${pre.seq}`, observed: String(post.seq) })
+	}
+	if (productionChanged && post.seq <= pre.seq) {
+		mismatches.push({ id: entry.correctedId, field: "seq-advance", expected: `>${pre.seq}`, observed: String(post.seq) })
+	}
+	// the declared write contract of the step
+	if (entry.kind === "retain" || entry.kind === "duplicate" || entry.kind === "discard") {
+		if (rawDelta !== 0)
+			mismatches.push({ id: entry.correctedId, field: "no-write", expected: "0", observed: String(rawDelta) })
+	}
+	if (entry.kind === "release" && (terminal.length !== 1 || control.length !== 0)) {
+		mismatches.push({
+			id: entry.correctedId,
+			field: "release-publication",
+			expected: "1 terminal / 0 control",
+			observed: `${terminal.length} terminal / ${control.length} control`,
+		})
+	}
+	if (entry.kind === "supersede" && terminal.length !== 0) {
+		mismatches.push({
+			id: entry.correctedId,
+			field: "supersede-no-effective-publication",
+			expected: "0 terminal",
+			observed: `${terminal.length} terminal`,
+		})
+	}
+	// the declared real marker transition
+	const [markerBefore, markerAfter] = F6_KIND_MARKER[entry.kind]
+	if (pre.markerBound !== markerBefore || post.markerBound !== markerAfter) {
+		mismatches.push({
+			id: entry.correctedId,
+			field: "marker-transition",
+			expected: `${markerBefore}->${markerAfter}`,
+			observed: `${pre.markerBound}->${post.markerBound}`,
+		})
+	}
+
+	outcome.evidence = {
+		pre,
+		post,
+		modelStampChanged,
+		terminalPublications: terminal.length,
+		controlPublications: control.length,
+		rawPublications: interval.length,
+	}
+	outcome.passed = mismatches.length === 0
+	return outcome
+}
+
+// ---------------------------------------------------------------------------
+// The FRESH compiled-oracle receipt. Absent / stale / mismatched input fails
+// closed; there is NO fallback to a global scratch path or to the committed
+// fixture.
+// ---------------------------------------------------------------------------
+// The FROZEN C13 successor harness (the versioned successor of the C11
+// harness; the C11 harness bytes stay unchanged and are still identity-checked).
+const C13_FROZEN_HARNESS_SHA = "6a8ded5598f80036a5ea3c5caba663d068a073b439dc19b0898a8a0fd59e8cc4"
+const C13_FROZEN_COMPILED_JS_SHA = "d250bd9758d6d33e7c4eb4cbdb8e71b77fb04e4a3c56ee105a57e8e122bc59c6"
+
+/**
+ * The ONE declared C13 qualification-model correction, and nothing else: the
+ * interrupted release commits the OBSERVED interruption cause, so the C13
+ * successor harness feeds `execution_stagnation_exhausted` where the C11
+ * harness fed the free `Unavailable` constant. These are the ONLY fields that
+ * may differ between the fresh C13 oracle rows and the preserved C11 fixture.
+ */
+const C13_DECLARED_CAUSE_CORRECTION: ReadonlyArray<readonly [string, readonly string[]]> = [
+	["C11_F6_5_RELEASE_INTERRUPTED_RESUMABLE_CORRECTED", ["postCause"]],
+	["C11_F6_6_DUPLICATE_RELEASE_NOOP_CORRECTED", ["preCause", "postCause"]],
+]
+
+interface C13C11OracleReceipt {
+	actId?: unknown
+	argv?: unknown
+	nodeExit?: unknown
+	buildExit?: unknown
+	modelSha256?: unknown
+	harnessSha256?: unknown
+	compiledJsPath?: unknown
+	compiledJsSize?: unknown
+	compiledJsSha256?: unknown
+	rawStdout?: unknown
+	rawStdoutSha256?: unknown
+}
+
+/** Re-parse the oracle's recorded raw stdout into `id -> field=value` rows. */
+function parseC11RawRows(raw: string): Record<string, Record<string, string>> {
+	const rows: Record<string, Record<string, string>> = {}
+	for (const line of raw.split("\n")) {
+		const trimmed = line.trim()
+		if (!trimmed) continue
+		const [id, ...fields] = trimmed.split("|")
+		if (!id) continue
+		const record: Record<string, string> = {}
+		for (const field of fields) {
+			const eq = field.indexOf("=")
+			if (eq < 0) continue
+			record[field.slice(0, eq)] = field.slice(eq + 1)
+		}
+		rows[id] = record
+	}
+	return rows
+}
+
+/**
+ * Fail-closed validation of the FRESH receipt. Returns the parsed expected rows
+ * together with every identity problem found (never a partially trusted input).
+ */
+function verifyC13FreshOracleReceipt(): {
+	problems: string[]
+	rows: Record<string, Record<string, string>>
+	identity: Record<string, unknown>
+} {
+	const problems: string[] = []
+	const receiptPath = process.env.OPD01C9C1C13_C11_RECEIPT
+	if (receiptPath === undefined || receiptPath === "") {
+		return {
+			problems: ["OPD01C9C1C13_C11_RECEIPT is ABSENT: a FRESH compiled C11 oracle receipt is required"],
+			rows: {},
+			identity: {},
+		}
+	}
+	if (!existsSync(receiptPath)) {
+		return { problems: [`fresh receipt is missing: ${receiptPath}`], rows: {}, identity: {} }
+	}
+	let receipt: C13C11OracleReceipt
+	try {
+		receipt = JSON.parse(readFileSync(receiptPath, "utf8")) as C13C11OracleReceipt
+	} catch (error) {
+		return { problems: [`fresh receipt is not valid JSON: ${String(error)}`], rows: {}, identity: {} }
+	}
+	if (receipt.actId !== "ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13") {
+		problems.push(`receipt actId is ${String(receipt.actId)}`)
+	}
+	if (!Array.isArray(receipt.argv) || receipt.argv.length === 0) problems.push("receipt argv is absent/empty")
+	if (typeof receipt.buildExit !== "number" || receipt.buildExit !== 0) {
+		problems.push(`receipt dafny build exit was ${String(receipt.buildExit)}`)
+	}
+	if (typeof receipt.nodeExit !== "number" || receipt.nodeExit !== 0) {
+		problems.push(`receipt node exit was ${String(receipt.nodeExit)}`)
+	}
+	const c13Harness = resolveNodePath(F6_REPO_ROOT, "tools/formal-verification/verification/opd01c9c1c13.harness.dfy")
+	const c11Harness = resolveNodePath(F6_REPO_ROOT, "tools/formal-verification/verification/opd01c9c1c11.harness.dfy")
+	// the frozen C11 harness bytes are PRESERVED (succession, not mutation)
+	if (!existsSync(c11Harness)) problems.push(`preserved C11 harness is missing: ${c11Harness}`)
+	else if (sha256OfFile(c11Harness) !== C11_FROZEN_HARNESS_SHA) {
+		problems.push(`preserved C11 harness identity changed: ${sha256OfFile(c11Harness)} != ${C11_FROZEN_HARNESS_SHA}`)
+	}
+	if (receipt.modelSha256 !== sha256OfFile(F6_MODEL)) {
+		problems.push(`receipt model identity mismatch: ${String(receipt.modelSha256)} != ${sha256OfFile(F6_MODEL)}`)
+	}
+	if (!existsSync(c13Harness)) problems.push(`C13 successor harness is missing: ${c13Harness}`)
+	else if (receipt.harnessSha256 !== sha256OfFile(c13Harness)) {
+		problems.push(`receipt harness identity mismatch: ${String(receipt.harnessSha256)} != ${sha256OfFile(c13Harness)}`)
+	}
+	if (receipt.harnessSha256 !== C13_FROZEN_HARNESS_SHA) {
+		problems.push(`receipt harness is not the frozen C13 successor harness: ${String(receipt.harnessSha256)}`)
+	}
+	if (receipt.modelSha256 !== "090c498e09bf0ec175b692254f8d3b7c305086ad5274050bcc6cd4d53d8a263f") {
+		problems.push(`receipt model is not the frozen C10 model: ${String(receipt.modelSha256)}`)
+	}
+	if (receipt.compiledJsSha256 !== C13_FROZEN_COMPILED_JS_SHA) {
+		problems.push(`receipt compiled JS identity mismatch: ${String(receipt.compiledJsSha256)}`)
+	}
+	const jsPath = String(receipt.compiledJsPath ?? "")
+	if (jsPath === "" || !existsSync(jsPath)) {
+		problems.push(`receipt compiled artifact is absent: ${jsPath}`)
+	} else {
+		if (sha256OfFile(jsPath) !== receipt.compiledJsSha256) {
+			problems.push(
+				`receipt compiled artifact is STALE on disk: ${sha256OfFile(jsPath)} != ${String(receipt.compiledJsSha256)}`,
+			)
+		}
+		if (statSync(jsPath).size !== receipt.compiledJsSize) {
+			problems.push(
+				`receipt compiled artifact size mismatch: ${statSync(jsPath).size} != ${String(receipt.compiledJsSize)}`,
+			)
+		}
+	}
+	const rawStdout = String(receipt.rawStdout ?? "")
+	if (rawStdout === "") problems.push("receipt rawStdout is absent/empty")
+	else if (createHash("sha256").update(rawStdout).digest("hex") !== receipt.rawStdoutSha256) {
+		problems.push("receipt rawStdout does not match its recorded SHA-256 (raw-vs-parsed divergence)")
+	}
+	const rows = parseC11RawRows(rawStdout)
+	const rowIds = Object.keys(rows)
+	if (rowIds.length !== C11_CORRECTED_ROSTER.length) {
+		problems.push(`fresh oracle emitted ${rowIds.length} rows, required ${C11_CORRECTED_ROSTER.length}`)
+	}
+	for (const entry of C11_CORRECTED_ROSTER) {
+		if (!(entry.correctedId in rows)) problems.push(`fresh oracle did not emit the required row ${entry.correctedId}`)
+	}
+	for (const id of rowIds) {
+		if (!C11_CORRECTED_ROSTER.some((e) => e.correctedId === id)) problems.push(`fresh oracle emitted an UNKNOWN row ${id}`)
+	}
+	return {
+		problems,
+		rows,
+		identity: {
+			receiptPath,
+			argv: receipt.argv,
+			nodeExit: receipt.nodeExit,
+			compiledJsPath: jsPath,
+			compiledJsSize: receipt.compiledJsSize,
+			compiledJsSha256: receipt.compiledJsSha256,
+			rawStdoutSha256: receipt.rawStdoutSha256,
+			rowCount: rowIds.length,
+		},
+	}
+}
+
+describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 -- STRICT required roster (10 corrected rows)", () => {
+	it("STRICT ROSTER: required/executed/compared/passed = 10/10/10/10 against the FRESHLY compiled corrected relation", async () => {
+		const fresh = verifyC13FreshOracleReceipt()
+		console.log("OPD01C9C1C13_ORACLE_IDENTITY=" + JSON.stringify(fresh.identity))
+		console.log("OPD01C9C1C13_ORACLE_PROBLEMS=" + JSON.stringify(fresh.problems))
+		expect(fresh.problems).toEqual([])
+
+		// the committed fixture is a CONSERVATION DIAGNOSTIC only, never the
+		// source of the expected rows
+		const conservation = JSON.parse(readFileSync(C11_FIXTURE, "utf8")) as F6Fixture
+		const conservationProblems: string[] = []
+		const declaredCauseCorrection: Array<{ id: string; field: string; c11Fixture: string; c13Fresh: string }> = []
+		for (const entry of C11_CORRECTED_ROSTER) {
+			const fromFresh = fresh.rows[entry.correctedId]
+			const fromFixture = conservation.rows[entry.correctedId]
+			if (fromFixture === undefined) {
+				conservationProblems.push(`fixture lacks ${entry.correctedId}`)
+				continue
+			}
+			const declared = C13_DECLARED_CAUSE_CORRECTION.find(([id]) => id === entry.correctedId)?.[1] ?? []
+			for (const field of new Set([...Object.keys(fromFixture), ...Object.keys(fromFresh ?? {})])) {
+				if (fromFixture[field] === fromFresh?.[field]) continue
+				if (declared.includes(field)) {
+					declaredCauseCorrection.push({
+						id: entry.correctedId,
+						field,
+						c11Fixture: fromFixture[field],
+						c13Fresh: fromFresh?.[field] ?? "<absent>",
+					})
+					continue
+				}
+				conservationProblems.push(
+					`UNDECLARED fresh vs committed-fixture divergence: ${entry.correctedId}.${field} (${fromFixture[field]} -> ${fromFresh?.[field] ?? "<absent>"})`,
+				)
+			}
+		}
+		console.log("OPD01C9C1C13_CONSERVATION_PROBLEMS=" + JSON.stringify(conservationProblems))
+		console.log("OPD01C9C1C13_DECLARED_CAUSE_CORRECTION=" + JSON.stringify(declaredCauseCorrection))
+		expect(conservationProblems).toEqual([])
+
+		// the three REAL traces -- A2b and A2d are kept SEPARATE so a shared
+		// generic row id can never overwrite another trace's observation
+		const ordinary = await runOrdinaryQ5Scenario()
+		const a2b = await runA2bScenario()
+		const a2d = await runA2dScenario()
+		const traces: Record<F6CorrectedRosterEntry["scenario"], F6ScenarioResult> = { ordinary, a2b, a2d }
+
+		const outcomes = C11_CORRECTED_ROSTER.map((entry) =>
+			compareF6RosterEntry(
+				entry,
+				fresh.rows[entry.correctedId],
+				traces[entry.scenario].observed[entry.observedId],
+				traces[entry.scenario].publications,
+			),
+		)
+
+		// strict roster identity: no duplicate required id, no duplicate observation
+		const requiredIds = C11_CORRECTED_ROSTER.map((e) => e.correctedId)
+		const duplicateIds = requiredIds.filter((id, i) => requiredIds.indexOf(id) !== i)
+		const observedKeys = C11_CORRECTED_ROSTER.map((e) => `${e.scenario}:${e.observedId}`)
+		const duplicateObservations = observedKeys.filter((k, i) => observedKeys.indexOf(k) !== i)
+		const extraOracleIds = Object.keys(fresh.rows).filter((id) => !requiredIds.includes(id))
+
+		const required = C11_CORRECTED_ROSTER.length
+		const executed = outcomes.length
+		const compared = outcomes.filter((o) => o.compared).length
+		const passed = outcomes.filter((o) => o.compared && o.passed).length
+		const mismatches = outcomes.flatMap((o) => o.mismatches)
+		const malformed = outcomes.flatMap((o) => o.malformed)
+		const skipped = required - compared
+
+		console.log(
+			"OPD01C9C1C13_ROSTER=" +
+				JSON.stringify({
+					required,
+					executed,
+					compared,
+					passed,
+					skipped,
+					duplicateIds,
+					duplicateObservations,
+					extraOracleIds,
+				}),
+		)
+		console.log(
+			"OPD01C9C1C13_PRE_POST=" +
+				JSON.stringify(
+					outcomes.map((o) => ({
+						id: o.correctedId,
+						observedId: o.observedId,
+						scenario: o.scenario,
+						kind: o.kind,
+						compared: o.compared,
+						passed: o.passed,
+						evidence: o.evidence,
+					})),
+				),
+		)
+		console.log("OPD01C9C1C13_MISMATCHES=" + JSON.stringify(mismatches))
+		console.log("OPD01C9C1C13_MALFORMED=" + JSON.stringify(malformed))
+
+		expect(duplicateIds).toEqual([])
+		expect(duplicateObservations).toEqual([])
+		expect(extraOracleIds).toEqual([])
+		expect(skipped).toBe(0)
+		expect(malformed).toEqual([])
+		expect(mismatches).toEqual([])
+		expect({ required, executed, compared, passed }).toEqual({ required: 10, executed: 10, compared: 10, passed: 10 })
 	})
 })

@@ -1,0 +1,13 @@
+b9a689feb657c878d8055980d0b91cbf23d11eb6
+28b610f59e9f59085cfd06071b8e1d69120dfd8b
+main
+ M apps/vscode/src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts
+?? docs/acts/ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13-IMPLEMENTATION-FIRST-CORRESPONDENCE-AND-CANONICAL-CLOSURE/
+?? tools/formal-verification/verification/opd01c9c1c13.c11-oracle-receipt.sh
+?? tools/formal-verification/verification/opd01c9c1c13.harness.dfy
+stash@{0}: On main: SEP01-baseline-vscode
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth b9a689feb [main]
+/private/tmp/acos-base-0f9                                        0f9ef44c7 (detached HEAD) prunable
+/private/tmp/ci03-absence                                         580476706 (detached HEAD) prunable
+/private/tmp/ci03-red                                             580476706 (detached HEAD) prunable
+/private/tmp/wt-bjcc04c1                                          1381f4118 (detached HEAD) prunable
