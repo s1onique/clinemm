@@ -1,3 +1,4 @@
+c11-w3c-mutant-M3-admit-non-aborted-terminal.log: finished with 69 verified, 1 error
 c11-w3c-mutant-M3-admits-SURVIVOR-c10model.log: finished with 22 verified, 0 errors
 c11-w3c-mutant-M3-admits-SURVIVOR-c8model.log: finished with 31 verified, 0 errors
 c11-w3c-mutant-M4-NOT-INVOKED-survivor.log: finished with 58 verified, 0 errors
@@ -15,4 +16,4 @@ c11-w3c-mutant-M6c-omit-valid-deposit.log: finished with 31 verified, 1 error
 c11-w3c-mutant-M6c-publish-on-discard.log: finished with 19 verified, 4 errors
 M4 ReleaseEligible generation equality: SURVIVED-NOT-INVOKED (dead code; effective M4 killed by M4b).
 M6b awaiting_followup conflation: survived model verify (59v/0e), KILLED by executable mismatch on compiled C11 harness.
-M3 C8.Admits always-true: SURVIVED C8 (31v/0e), C10 (22v/0e) and C11 executable (COMPARED=10 MISMATCHES=0); effective M3 lies in the canonical C3-C3 model (NOT_EXECUTED).
+M3 C8.Admits always-true: SURVIVED C8 (31v/0e), C10 (22v/0e), C11 executable (COMPARED=10 MISMATCHES=0).

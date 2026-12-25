@@ -216,6 +216,10 @@ re-verify the included model's lemmas), or an actual EXECUTABLE mismatch.
 | M6a | wrong marker-derived phase (C4) | KILLED 57v/1e |
 | M6b | awaiting_followup conflated with completed | KILLED by EXECUTABLE mismatch |
 | M4 | `ReleaseEligible` generation equality | SURVIVED-NOT-INVOKED (dead code) |
+| M6b | request-only substitutes applied (C3-C3 `ClassifyTerminal`) | KILLED 67v/3e |
+| M3 | admit non-aborted/missing terminal (C3-C3) | KILLED 69v/1e |
+| M6c | force completion under hold (Release10 branch 8) | KILLED 20v/2e |
+| M3 | `C8.Admits` always-true | SURVIVED C8 31v/0e, C10 22v/0e, C11 rows COMPARED=10 MISMATCHES=0 |
 
 Evidence: `evidence/c11-w3c-mutant-*.log`, `evidence/c11-w3c-mutant-summary.txt`.
 The `ReleaseEligible` mutation is honestly recorded as not-invoked: `ReleaseEligible` has a
