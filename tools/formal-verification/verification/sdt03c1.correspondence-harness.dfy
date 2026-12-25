@@ -58,16 +58,29 @@ function CauseStr(t: Trunc): string {
 	case Trunc(c) => CauseName(c)
 }
 
-function Suppressed(s: State): bool { s.authorityLost || s.cancelled }
-function PubNat(s: State, n: nat): nat { if Suppressed(s) then 0 else n }
+/**
+ * ACT-CLINEMM-SDT-03-C1-CONTINUATION-04 (Q5 / E2).
+ *
+ * PUBLIC-VIEW SUPPRESSION is derived from the ACTUAL FINAL PUBLICATION OUTCOME
+ * (`Publication.status` returned by `FinalPublish`), NOT only from a
+ * pre-publication `authorityLost` / `cancelled` flag.
+ *
+ * This is the corrected direct-final projection semantics: a DIRECT final
+ * publication denial (E2) of an otherwise RETAINED, eligible result must
+ * suppress every protected counter exactly like an inner authority loss, and
+ * its reported status must be the publication's own typed refusal — never the
+ * producer's `Classify` status hiding the denial.
+ */
+function PubSuppressed(pub: Publication): bool { pub.status == refused || pub.status == cancelled }
+function PubNatP(sup: bool, n: nat): nat { if sup then 0 else n }
 
 function Init(req: nat): State { Initial().(selectRequested := req) }
 
 function BStr(b: bool): string { if b then "true" else "false" }
 
-function PubCaller(s: State, cs: string): string { if Suppressed(s) then "none" else cs }
+function PubCallerP(sup: bool, cs: string): string { if sup then "none" else cs }
 
-function PubHeld(s: State, hs: string): string { if Suppressed(s) then "na" else hs }
+function PubHeldP(sup: bool, hs: string): string { if sup then "na" else hs }
 
 /**
  * COMPOSED-FIELD row emitter. The baseline 7 fields keep their frozen meaning;
@@ -76,24 +89,43 @@ function PubHeld(s: State, hs: string): string { if Suppressed(s) then "na" else
  * reproduced literal. A refused/cancelled state is suppressed to the zeroed
  * public projection exactly like the baseline counters.
  */
-method EmitRow(id: string, s: State, caller: string, firstStart: nat, firstEnd: nat, retTotal: nat, clip: bool, held: string) {
-	var cl := Classify(s);
-	var pub := FinalPublish(s, true, s.admittedRanges);
+/**
+ * ACT-CLINEMM-SDT-03-C1-CONTINUATION-04 (Q5 / E2).
+ *
+ * COMPOSED-FIELD row emitter with an EXPLICIT FINAL PUBLICATION AUTHORIZATION
+ * input. `finalAuthorized` is the host answer at the actual FINAL SYNCHRONOUS
+ * PER-PATH REVALIDATION boundary (premise E2), evaluated AFTER the last
+ * dependent receiving read; `retainedRows` is the number of RETAINED rows the
+ * producer offers for publication.
+ *
+ * The reported `status` and `pubRows` are the ACTUAL returned `Publication`
+ * (`FinalPublish(...).status` / `.disclosed`) — never a hand-coded zero and
+ * never `Classify`-only status hiding a direct-denial discrepancy. Public-view
+ * suppression follows that actual final outcome.
+ */
+method EmitRowAuth(id: string, s: State, caller: string, firstStart: nat, firstEnd: nat, retTotal: nat, clip: bool, held: string, finalAuthorized: bool, retainedRows: nat) {
+	var pub := FinalPublish(s, finalAuthorized, retainedRows);
+	var sup := PubSuppressed(pub);
 	print "SDT03C1|", id,
-		"|status=", StatusStr(cl.status),
-		"|cause=", CauseStr(cl.truncatedBy),
-		"|dispatches=", PubNat(s, s.dispatches),
-		"|candidates=", PubNat(s, s.candidates),
-		"|matches=", PubNat(s, s.matches),
-		"|ranges=", PubNat(s, s.admittedRanges),
-		"|span=", PubNat(s, s.spanLines),
-		"|caller=", PubCaller(s, caller),
-		"|ret=", PubNat(s, retTotal),
-		"|start=", PubNat(s, firstStart),
-		"|end=", PubNat(s, firstEnd),
-		"|clip=", BStr(!Suppressed(s) && clip),
-		"|held=", PubHeld(s, held),
-		"|pubRows=", PubNat(s, pub.disclosed), "\n";
+		"|status=", StatusStr(pub.status),
+		"|cause=", CauseStr(Classify(s).truncatedBy),
+		"|dispatches=", PubNatP(sup, s.dispatches),
+		"|candidates=", PubNatP(sup, s.candidates),
+		"|matches=", PubNatP(sup, s.matches),
+		"|ranges=", PubNatP(sup, s.admittedRanges),
+		"|span=", PubNatP(sup, s.spanLines),
+		"|caller=", PubCallerP(sup, caller),
+		"|ret=", PubNatP(sup, retTotal),
+		"|start=", PubNatP(sup, firstStart),
+		"|end=", PubNatP(sup, firstEnd),
+		"|clip=", BStr(!sup && clip),
+		"|held=", PubHeldP(sup, held),
+		"|pubRows=", PubNatP(sup, pub.disclosed), "\n";
+}
+
+/** Default emitter: the host PERMITS publication of the retained rows. */
+method EmitRow(id: string, s: State, caller: string, firstStart: nat, firstEnd: nat, retTotal: nat, clip: bool, held: string) {
+	EmitRowAuth(id, s, caller, firstStart, firstEnd, retTotal, clip, held, true, s.admittedRanges);
 }
 
 /** Composed observation shorthand for one selection. */
@@ -125,6 +157,122 @@ function BaseCeilings(): Ceilings {
 
 function VecDispatches3(): Ceilings {
 	Ceilings(50, 20, 8, 12, 48, 3, 100000, 1)
+}
+
+// --- ACT-CLINEMM-SDT-03-C1-CONTINUATION-04 (Q1 / F5-c) ----------------------
+// Two SEQUENTIAL operations on the SAME tool instance and the SAME host/runtime
+// fixture: a TERMINAL predecessor that has already spent operation-owned budget,
+// followed by a DISTINCT request with a genuinely NEW initial state.
+//
+// PHASE 1 — the terminal predecessor. It consumes operation-owned budget
+// (2 dispatches, 2 candidates, 1 match) and then reaches a REAL terminal
+// outcome: the cancellation latch.
+function F5cTerminalPredecessor(c: Ceilings): State {
+	Run(Init(2), [
+		DispatchAttempted, CandidateAdmitted(1), CandidateAdmitted(1),
+		DispatchAttempted, MatchAdmitted(1),
+		EvCancelled
+	], c)
+}
+
+// PHASE 2 — the fresh successor. It uses the EXISTING transitions from a
+// genuinely NEW `Initial()` (via `TwoCandTwoMatch` -> `Init`), never from the
+// predecessor state.
+function F5cFreshSuccessor(c: Ceilings): State {
+	Run(CallerRun(TwoCandTwoMatch(c, 2), [
+		CallObs(0, 2, 1, true, false, false, 2),
+		CallObs(1, 1, 1, true, false, false, 1)
+	], -1, c), [EvPublished], c)
+}
+
+/**
+ * THE ISOLATION PREDICATE (Q1). Holds only when:
+ *   - the predecessor reached a terminal latch having spent its own budget;
+ *   - the fresh successor inherited NO latch (`cancelled`/`authorityLost` are
+ *     false) and did NOT inherit the predecessor's spent budget — its counters
+ *     equal a clean single-operation run, never predecessor + successor;
+ *   - the terminal predecessor permits NO later dependent receiving effect.
+ *
+ * NOTE: the fresh successor IS terminal because `published` is the once-only
+ * publication latch; that is the successor's OWN terminal, not an inherited one.
+ */
+predicate F5cIsolated(c: Ceilings) {
+	var p := F5cTerminalPredecessor(c);
+	var f := F5cFreshSuccessor(c);
+	IsTerminal(p) &&
+	p.cancelled &&
+	// the predecessor HAS spent operation-owned budget before its terminal latch
+	p.dispatches >= 1 &&
+	// the successor inherited NO predecessor latch
+	!f.cancelled &&
+	!f.authorityLost &&
+	// the successor's counters are a CLEAN single-operation run, never
+	// predecessor + successor (no inherited spent budget)
+	f.dispatches == 4 &&
+	f.candidates == 2 &&
+	f.matches == 2 &&
+	f.admittedRanges == 2 &&
+	// the terminal predecessor permits NO later dependent receiving effect
+	!Step(p, RangeAdmitted(0, 1, 1), c).admitted
+}
+
+/**
+ * Q1 DISCRIMINATING WITNESS. `dafny verify` proves this method, so the
+ * assertions FAIL if the predicate is vacuous or non-discriminating.
+ *   (a) the isolation predicate HOLDS on the two-phase composition;
+ *   (b) a test-only mutant where the successor INHERITS the predecessor's
+ *       terminal latch is rejected by the predicate (its counters never start);
+ *   (c) a test-only mutant permitting a POST-TERMINAL predecessor dependent
+ *       effect is rejected (the terminal latch absorbs it).
+ */
+method F5cIsolationDiscriminating() {
+	var c := BaseCeilings();
+	var p := F5cTerminalPredecessor(c);
+	var f := F5cFreshSuccessor(c);
+
+	// PHASE 1 — the terminal predecessor: latch reached, budget spent, no rows.
+	assert IsTerminal(p);
+	assert p.cancelled;
+	assert p.dispatches == 2;
+	assert p.candidates == 2;
+	assert p.matches == 1;
+	assert p.admittedRanges == 0;
+
+	// PHASE 2 — the fresh successor: its OWN publication latch, a CLEAN
+	// single-operation counter set (never predecessor + successor = 6).
+	assert f.published;
+	assert !f.cancelled;
+	assert !f.authorityLost;
+	assert f.dispatches == 4;
+	assert f.candidates == 2;
+	assert f.matches == 2;
+	assert f.admittedRanges == 2;
+	assert f.spanLines == 3;
+
+	// (c) MUTANT: a dependent receiving effect attempted AFTER the predecessor's
+	// terminal latch. It must be absorbed: never admitted, no state change.
+	var postTerminal := Step(p, RangeAdmitted(0, 1, 1), c);
+	assert !postTerminal.admitted;
+	assert postTerminal.state == p;
+	assert postTerminal.state.admittedRanges == p.admittedRanges;
+
+	// (b) MUTANT: the successor run applied ON TOP of the predecessor state,
+	// i.e. inheriting the predecessor's terminal latch and spent budget.
+	var inherited := Run(p, [
+		DispatchAttempted, CandidateAdmitted(1), CandidateAdmitted(1),
+		DispatchAttempted, MatchAdmitted(1), MatchAdmitted(1), EvPublished
+	], c);
+	assert inherited == p;
+	assert inherited.cancelled;
+	assert inherited.dispatches == 2;
+	assert inherited.matches == 1;
+	assert inherited.admittedRanges == 0;
+	assert inherited != f;
+	// The mutant is rejected by the isolation predicate: it has no fresh work.
+	assert inherited.dispatches != 4 || inherited.admittedRanges != 2;
+
+	// (a) the isolation predicate HOLDS on the two-phase composition.
+	assert F5cIsolated(c);
 }
 
 method Main() {
@@ -198,32 +346,40 @@ method Main() {
 		DispatchAttempted, CandidateAdmitted(1), CandidateAdmitted(1),
 		EvCancelled
 	], c), "none", 0, 0, 0, false, "na");
-	EmitRow("F5-c",
-		Run(CallerRun(TwoCandTwoMatch(c, 2), [
-			CallObs(0, 2, 1, true, false, false, 2),
-			CallObs(1, 1, 1, true, false, false, 1)
-		], -1, c), [EvPublished], c),
-		"0,1", 2, 3, 3, false, "yes");
+	// ACT-CLINEMM-SDT-03-C1-CONTINUATION-04 (Q1): F5-c is a TWO-PHASE isolation
+	// case on the SAME tool instance and host/runtime fixture. The preserved
+	// `F5-c` row is the FRESH SUCCESSOR projection (phase 2, unchanged bytes);
+	// the TERMINAL PREDECESSOR is emitted as the LINKED phase record
+	// `F5-c-p1`. Both phases come from the verified transitions and the
+	// isolation predicate `F5cIsolated` is proved by `F5cIsolationDiscriminating`.
+	EmitRowAuth("F5-c-p1", F5cTerminalPredecessor(c), "none", 0, 0, 0, false, "na", true, 0);
+	EmitRowAuth("F5-c", F5cFreshSuccessor(c), "0,1", 2, 3, 3, false, "yes", true, 2);
 	EmitRow("F5-d", Run(Init(2), [
 		DispatchAttempted, CandidateAdmitted(1), CandidateAdmitted(1),
 		TimeBudgetCut
 	], c), "none", 0, 0, 0, false, "na");
 
 	// ---- A — final publication disclosure authority -------------------------
-	EmitRow("A-healthy",
+	// A-healthy: the host PERMITS publication of the 2 RETAINED rows.
+	EmitRowAuth("A-healthy",
 		Run(CallerRun(TwoCandTwoMatch(c, 2), [
 			CallObs(0, 2, 1, true, false, false, 2),
 			CallObs(1, 1, 1, true, false, false, 1)
 		], -1, c), [EvPublished], c),
-		"0,1", 2, 3, 3, false, "yes");
-	// COMPOSED final publication: retained ranges exist (2) but the observed
-	// authority loss forces FinalPublish to a typed refusal with ZERO disclosed.
-	EmitRow("A-red",
+		"0,1", 2, 3, 3, false, "yes", true, 2);
+	// ACT-CLINEMM-SDT-03-C1-CONTINUATION-04 (Q5 / E2): DIRECT final publication
+	// denial. The reachable state RETAINS its rows (admittedRanges == 2) and is
+	// otherwise fully eligible — there is NO prior inner AuthorityLoss. The
+	// denial is the host answer at the ACTUAL FINAL SYNCHRONOUS PER-PATH
+	// REVALIDATION boundary, evaluated AFTER the last dependent receiving read.
+	// FinalPublish returns the typed refusal with ZERO disclosed rows, and the
+	// public view is derived from THAT actual outcome.
+	EmitRowAuth("A-red",
 		Run(CallerRun(TwoCandTwoMatch(c, 2), [
 			CallObs(0, 2, 1, true, false, false, 2),
 			CallObs(1, 1, 1, true, false, false, 1)
-		], -1, c), [AuthorityLoss, EvPublished], c),
-		"none", 0, 0, 0, false, "na");
+		], -1, c), [EvPublished], c),
+		"0,1", 2, 3, 3, false, "yes", false, 2);
 
 	// ---- B — inclusive range arithmetic, actual extent and clipping ---------
 	// BOF clamp: charged span 4 but the ACTUAL returned extent is 1 line and the
@@ -276,6 +432,26 @@ method Main() {
 		"0", 1, 1, 1, false, "yes");
 	// Observably CONTRADICTED match: NO successful dependent range, never complete.
 	EmitRow("C-red",
+		Run(CallerRun(OneCandOneMatch(c, 1), [
+			CallObs(0, 1, 1, false, false, false, 0)
+		], -1, c), [EvPublished], c),
+		"none", 0, 0, 0, false, "no");
+	// ACT-CLINEMM-SDT-03-C1-CONTINUATION-04 (Q4): observable match continuity is
+	// a FIELD-EQUALITY predicate, NOT `contains(literal)`. Both contradictions
+	// withhold the successful dependent range, never report complete, and never
+	// silently re-search/rebind. The distinguishing field facts (physical line,
+	// first literal column, comparable preview + previewClipped) are recorded in
+	// the linked independently-measured premise records.
+	// C-column-shift: SAME physical line, literal RETAINED, first occurrence
+	// COLUMN shifted -> the admitted column no longer matches -> not held.
+	EmitRow("C-column-shift",
+		Run(CallerRun(OneCandOneMatch(c, 1), [
+			CallObs(0, 1, 1, false, false, false, 0)
+		], -1, c), [EvPublished], c),
+		"none", 0, 0, 0, false, "no");
+	// C-preview-change: literal retained at the SAME physical line and column,
+	// but the comparable preview changed -> not held.
+	EmitRow("C-preview-change",
 		Run(CallerRun(OneCandOneMatch(c, 1), [
 			CallObs(0, 1, 1, false, false, false, 0)
 		], -1, c), [EvPublished], c),

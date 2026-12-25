@@ -93,9 +93,9 @@ describe("SDT-03 C1 continuation NC-A..NC-E negative controls (shared raw compar
 	it("baseline: the unmutated positive comparator is zero on every counter", () => {
 		const v = compare(ORACLE_RAW, ORACLE_RAW)
 		expect(v.ok).toBe(true)
-		expect(v.rosterCount).toBe(26)
-		expect(v.oracleRawCount).toBe(26)
-		expect(v.observedRawCount).toBe(26)
+		expect(v.rosterCount).toBe(ROSTER.length)
+		expect(v.oracleRawCount).toBe(ROSTER.length)
+		expect(v.observedRawCount).toBe(ROSTER.length)
 		expect(v.discrepancies).toEqual(ZERO)
 	})
 
@@ -243,11 +243,11 @@ describe("SDT-03 C1 continuation NC-A..NC-E negative controls (shared raw compar
 		// Restore positive input and re-run GREEN.
 		expect(compare(ORACLE_RAW, ORACLE_RAW)).toEqual({
 			ok: true,
-			rosterCount: 26,
-			oracleRawCount: 26,
-			observedRawCount: 26,
-			oracleUniqueCount: 26,
-			observedUniqueCount: 26,
+			rosterCount: ROSTER.length,
+			oracleRawCount: ROSTER.length,
+			observedRawCount: ROSTER.length,
+			oracleUniqueCount: ROSTER.length,
+			observedUniqueCount: ROSTER.length,
 			discrepancies: ZERO,
 		})
 	})

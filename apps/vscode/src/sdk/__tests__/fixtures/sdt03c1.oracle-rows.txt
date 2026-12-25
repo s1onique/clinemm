@@ -11,6 +11,7 @@ SDT03C1|F4-c|status=partial|cause=dispatch_budget|dispatches=3|candidates=2|matc
 SDT03C1|F4-e|status=complete|cause=none|dispatches=3|candidates=2|matches=2|ranges=1|span=2|caller=0|ret=2|start=2|end=3|clip=false|held=yes|pubRows=1
 SDT03C1|F5-a|status=cancelled|cause=none|dispatches=0|candidates=0|matches=0|ranges=0|span=0|caller=none|ret=0|start=0|end=0|clip=false|held=na|pubRows=0
 SDT03C1|F5-b|status=cancelled|cause=none|dispatches=0|candidates=0|matches=0|ranges=0|span=0|caller=none|ret=0|start=0|end=0|clip=false|held=na|pubRows=0
+SDT03C1|F5-c-p1|status=cancelled|cause=none|dispatches=0|candidates=0|matches=0|ranges=0|span=0|caller=none|ret=0|start=0|end=0|clip=false|held=na|pubRows=0
 SDT03C1|F5-c|status=complete|cause=none|dispatches=4|candidates=2|matches=2|ranges=2|span=3|caller=0,1|ret=3|start=2|end=3|clip=false|held=yes|pubRows=2
 SDT03C1|F5-d|status=partial|cause=time_budget|dispatches=1|candidates=2|matches=0|ranges=0|span=0|caller=none|ret=0|start=0|end=0|clip=false|held=na|pubRows=0
 SDT03C1|A-healthy|status=complete|cause=none|dispatches=4|candidates=2|matches=2|ranges=2|span=3|caller=0,1|ret=3|start=2|end=3|clip=false|held=yes|pubRows=2
@@ -24,3 +25,5 @@ SDT03C1|B-line-cap|status=partial|cause=incomplete|dispatches=3|candidates=1|mat
 SDT03C1|B-line-cap-wide|status=complete|cause=none|dispatches=3|candidates=1|matches=1|ranges=1|span=1|caller=0|ret=1|start=1|end=1|clip=false|held=yes|pubRows=1
 SDT03C1|C-healthy|status=complete|cause=none|dispatches=3|candidates=1|matches=1|ranges=1|span=1|caller=0|ret=1|start=1|end=1|clip=false|held=yes|pubRows=1
 SDT03C1|C-red|status=partial|cause=incomplete|dispatches=3|candidates=1|matches=1|ranges=0|span=0|caller=none|ret=0|start=0|end=0|clip=false|held=no|pubRows=0
+SDT03C1|C-column-shift|status=partial|cause=incomplete|dispatches=3|candidates=1|matches=1|ranges=0|span=0|caller=none|ret=0|start=0|end=0|clip=false|held=no|pubRows=0
+SDT03C1|C-preview-change|status=partial|cause=incomplete|dispatches=3|candidates=1|matches=1|ranges=0|span=0|caller=none|ret=0|start=0|end=0|clip=false|held=no|pubRows=0

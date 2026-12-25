@@ -59,6 +59,12 @@ const C1_FIXTURE: Record<string, string> = {
 	"eofdir/eof.txt": "line one\nline two\nsharedMarker at last\n",
 	"clipdir/clip.txt": `head ${"x".repeat(250)} sharedMarker ${"y".repeat(250)}\n`,
 	"cdir/c.txt": "sharedMarker alpha\nline two\nline three\n",
+	// ACT-…-CONTINUATION-04 (Q4): dedicated minimal fixtures so each continuity
+	// contrast is INDEPENDENT of any other case's mutation (C-red rewrites
+	// `cdir/c.txt`, which would otherwise contaminate a later case). Each has
+	// the literal at physical line 1, first-occurrence column 1.
+	"cshiftdir/cshift.txt": "sharedMarker alpha\nline two\nline three\n",
+	"cprevdir/cprev.txt": "sharedMarker alpha\nline two\nline three\n",
 }
 
 function seed(workspace: string, fixture: Record<string, string>): void {
@@ -239,6 +245,9 @@ const DYNAMIC_IDS = [
 	"F4-e",
 	"F5-a",
 	"F5-b",
+	// ACT-…-CONTINUATION-04 Q1: the TERMINAL PREDECESSOR phase of the SAME
+	// `F5-c` case. `F5-c` itself stays the FRESH SUCCESSOR projection.
+	"F5-c-p1",
 	"F5-c",
 	"F5-d",
 	"A-healthy",
@@ -252,11 +261,64 @@ const DYNAMIC_IDS = [
 	"B-line-cap-wide",
 	"C-healthy",
 	"C-red",
+	// ACT-…-CONTINUATION-04 Q4: bounded field-equality continuity contrasts.
+	"C-column-shift",
+	"C-preview-change",
 ] as const
 type DynamicId = (typeof DYNAMIC_IDS)[number]
 
 /** Structural / independent-premise cases (no dynamic row manufactured). */
 const STRUCTURAL_CASES = ["F2-a", "F2-c", "F3-a", "F3-b", "F4-b", "F4-d", "F6-a", "F6-b"] as const
+
+/**
+ * ACT-…-CONTINUATION-04 (Q1 / F5-c): TWO SEQUENTIAL REQUESTS on the SAME tool
+ * instance and the SAME host/runtime fixture.
+ *
+ *   PHASE 1 — a TERMINAL predecessor that reaches a real terminal outcome AFTER
+ *             consuming operation-owned budget (mid-await cancellation). It is
+ *             emitted as the linked phase record `F5-c-p1`.
+ *   PHASE 2 — a DISTINCT request (fresh operationId / context / signal) that
+ *             must complete within its OWN declared budget. `F5-c` itself.
+ *
+ * Nothing frozen is changed and the tool/host is NOT replaced between phases.
+ * The shared fixture's runtime is instrumented ONLY to arm the phase-1 abort
+ * once; the incumbent `readFileBounded` still performs the real read.
+ */
+let f5cPair: { readonly p1: string; readonly p2: string } | undefined
+
+async function runF5cPhases(): Promise<{ readonly p1: string; readonly p2: string }> {
+	if (f5cPair !== undefined) return f5cPair
+	const controller = new AbortController()
+	let phase = 1
+	let abortedOnce = false
+	const searchRuntime = {
+		now: () => 0,
+		openDirectory: DEFAULT_SEARCH_RUNTIME.openDirectory,
+		readFileBounded: async (absolutePath: string, maxBytes: number, guard?: () => boolean) => {
+			if (phase === 1 && !abortedOnce) {
+				abortedOnce = true
+				controller.abort()
+			}
+			return DEFAULT_SEARCH_RUNTIME.readFileBounded(absolutePath, maxBytes, guard)
+		},
+	}
+	// ONE tool instance, ONE host/runtime fixture, shared across BOTH phases.
+	const tool = createReadWorkspaceMatchesTool({
+		host: witnessHost(),
+		compositionLimits: { maxDispatches: 4 } as never,
+		compositionRuntime: { search: searchRuntime } as never,
+	} as never)
+	// PHASE 1 — terminal predecessor.
+	const r1 = (await tool.execute(
+		{ operationId: "sdt03c1-corr-f5c-p1", ...POSITIVE },
+		ctx({ signal: controller.signal }),
+	)) as WorkspaceReadCompositionResult
+	// PHASE 2 — fresh operation, fresh context and fresh (unaborted) signal.
+	phase = 2
+	const r2 = (await tool.execute({ operationId: "sdt03c1-corr-f5c-p2", ...POSITIVE }, ctx())) as WorkspaceReadCompositionResult
+	f5cPair = { p1: observedRow("F5-c-p1", r1), p2: observedRow("F5-c", r2) }
+	return f5cPair
+}
 
 async function runDynamic(id: DynamicId): Promise<string> {
 	switch (id) {
@@ -369,8 +431,12 @@ async function runDynamic(id: DynamicId): Promise<string> {
 				await composeWitness(POSITIVE, { signal: controller.signal, runtime: { search: searchRuntime } }),
 			)
 		}
+		case "F5-c-p1":
+			// Q1 phase 1 — the TERMINAL PREDECESSOR (same tool instance as phase 2).
+			return (await runF5cPhases()).p1
 		case "F5-c":
-			return observedRow(id, await composeWitness(POSITIVE, { limits: { maxDispatches: 4 } }))
+			// Q1 phase 2 — the FRESH SUCCESSOR on the SAME tool/host fixture.
+			return (await runF5cPhases()).p2
 		case "F5-d": {
 			let clock = 0
 			return observedRow(
@@ -478,6 +544,41 @@ async function runDynamic(id: DynamicId): Promise<string> {
 				await composeC1({ glob: "cdir/*.txt", literal: "sharedMarker", selections: [{ matchOrdinal: 0 }] }, { ctl }),
 			)
 		}
+		// ACT-…-CONTINUATION-04 (Q4): the SAME controlled search -> dependent-read
+		// seam, mutating the file at the DEPENDENT RECEIVING BOUNDARY after the
+		// match was already admitted. Continuity is a FIELD-EQUALITY predicate
+		// (physical line + first literal column + comparable preview +
+		// previewClipped), NOT `contains(literal)`.
+		case "C-column-shift": {
+			// SAME physical line (1) and literal RETAINED, but the FIRST
+			// occurrence column shifts 1 -> 4 (prefix inserted before it).
+			const cAbs = path.join(c1Workspace, "cshiftdir/cshift.txt")
+			let ctl: ControlledHost
+			ctl = controlledHost((abs) => {
+				if (abs === cAbs && ctl.readLog.filter((p) => p === "cshiftdir/cshift.txt").length === 2) {
+					fs.writeFileSync(cAbs, "xx sharedMarker alpha\nline two\nline three\n", "utf8")
+				}
+			})
+			return observedRow(
+				id,
+				await composeC1({ glob: "cshiftdir/*.txt", literal: "sharedMarker", selections: [{ matchOrdinal: 0 }] }, { ctl }),
+			)
+		}
+		case "C-preview-change": {
+			// Literal RETAINED at the SAME physical line (1) and SAME column (1),
+			// but the comparable preview changed ("alpha" -> "omega").
+			const cAbs = path.join(c1Workspace, "cprevdir/cprev.txt")
+			let ctl: ControlledHost
+			ctl = controlledHost((abs) => {
+				if (abs === cAbs && ctl.readLog.filter((p) => p === "cprevdir/cprev.txt").length === 2) {
+					fs.writeFileSync(cAbs, "sharedMarker omega\nline two\nline three\n", "utf8")
+				}
+			})
+			return observedRow(
+				id,
+				await composeC1({ glob: "cprevdir/*.txt", literal: "sharedMarker", selections: [{ matchOrdinal: 0 }] }, { ctl }),
+			)
+		}
 	}
 }
 
@@ -531,9 +632,9 @@ describe("SDT-03 C1 continuation production ↔ verified-closure-model correspon
 			observedRaw,
 		})
 
-	it("frozen roster covers the committed case inventory (26 dynamic + 8 structural = 34 ids)", () => {
+	it("frozen roster covers the committed case inventory (29 dynamic + 8 structural = 37 ids)", () => {
 		expect(oracle.size).toBe(DYNAMIC_IDS.length)
-		expect(new Set<string>([...DYNAMIC_IDS, ...STRUCTURAL_CASES]).size).toBe(34)
+		expect(new Set<string>([...DYNAMIC_IDS, ...STRUCTURAL_CASES]).size).toBe(37)
 	})
 
 	it("executed oracle file has one row per frozen dynamic id", () => {

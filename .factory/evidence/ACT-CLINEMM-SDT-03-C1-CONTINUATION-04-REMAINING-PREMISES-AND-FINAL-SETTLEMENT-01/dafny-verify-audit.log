@@ -1,0 +1,27 @@
+=== VERIFY sdt03.bounded-composition ===
+
+Dafny program verifier finished with 14 verified, 0 errors
+verify_exit=0
+=== AUDIT sdt03.bounded-composition ===
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+audit_exit=0
+=== VERIFY sdt03c1.bounded-composition-closure ===
+
+Dafny program verifier finished with 23 verified, 0 errors
+verify_exit=0
+=== AUDIT sdt03c1.bounded-composition-closure ===
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+audit_exit=0
+=== VERIFY sdt03c1.correspondence-harness ===
+
+Dafny program verifier finished with 11 verified, 0 errors
+verify_exit=0
+=== AUDIT sdt03c1.correspondence-harness ===
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+audit_exit=0
