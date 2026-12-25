@@ -1,0 +1,13 @@
+opd01c9c1c6.composed-owner-lifecycle.dfy(120,2): Error: a postcondition could not be proved on this return path
+    |
+120 |   { }
+    |   ^
+
+opd01c9c1c6.composed-owner-lifecycle.dfy(113,6): Related location: this is the postcondition that could not be proved
+    |
+113 |       var older := C8.Occurrence(1, 1);
+    |       ^^^
+
+
+Dafny program verifier finished with 40 verified, 1 error
+C6_EXIT=4
