@@ -32,6 +32,7 @@ add1d26e80997f3ded66606511e5656243efe77b88aecafb04f42bb0126a548e  evidence/c13-m
 7cca34f720d580a9850e21e20e64be1b5dfa29f260ee656f6952d137cd5e2a7c  evidence/c13-m3-controls-ALL-14-FULL-66-route-summary.txt
 1bac5f60597763f16ba7bd8348a136c569161133783c67540b774a56479b8261  evidence/c13-m3-full-c11-66-route-GREEN-six-known-discriminators.log
 083c7643724049af685f2f8dd6edeb004a8c2dd1df6a0b37bd15fadf0a8ef88f  evidence/c13-m3-full-c11-66-route-RED-inherited-p1-discriminator.log
+0f36a0645bcced1064f182b44275d09f8efb7df470d490d86ba422382254efe8  evidence/c13-m3-m3-m4-survivor-discharge.md
 9fe1f34551db2ca416a469b0009eb63ea4c1021c08885944f1825ce1d67ecec8  evidence/c13-m3-mutant-M1-omit-committed-streaming-leg-c10.log
 8616d71af5611c4c3ea878e53b748779bad4009a84dcd601e55105a2cf6194a3  evidence/c13-m3-mutant-M1-omit-committed-streaming-leg-c5.log
 df9f5421c02f768f3e6b19ab32953e82cfd438f5b6a29ec9183ed2b5c53ce8f9  evidence/c13-m3-mutant-M1-omit-committed-streaming-leg-harness.log
