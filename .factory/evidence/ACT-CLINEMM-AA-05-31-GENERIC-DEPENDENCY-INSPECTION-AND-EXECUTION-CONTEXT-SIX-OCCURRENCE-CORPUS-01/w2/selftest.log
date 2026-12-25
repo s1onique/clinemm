@@ -1,0 +1,14 @@
+PASS baseline_ok
+PASS missing_row
+PASS extra_row
+PASS duplicate_row
+PASS malformed_row
+PASS mismatched_value
+PASS changed_completeness
+PASS changed_root_authority
+PASS changed_dependency_provenance
+PASS changed_readiness
+PASS illegal_launch_counter
+PASS model_only_promoted
+PASS fabricated_observation
+SELFTEST_ALL_REJECTED=True

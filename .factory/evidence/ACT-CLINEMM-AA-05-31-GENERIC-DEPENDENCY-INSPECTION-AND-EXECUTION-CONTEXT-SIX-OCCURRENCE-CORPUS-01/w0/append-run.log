@@ -1,0 +1,5 @@
+WROTE .factory/evidence/ACT-CLINEMM-AA-05-31-GENERIC-DEPENDENCY-INSPECTION-AND-EXECUTION-CONTEXT-SIX-OCCURRENCE-CORPUS-01/w0/workload-ledger.json
+rows=96 predecessor_rows=90 appended=6 per_cohort={"I": 7, "J": 7, "K": 25, "L": 5, "M": 5, "N": 6, "O": 5, "P": 4, "Q": 5, "R": 9, "S": 7, "T": 3, "U": 2, "V": 6}
+predecessor_sha256=b925dc3e635f3f95fc93d8db8112ad1eaa1e74f942c79ec54a60d2e28bdc8e20
+successor_sha256=4cb237ff8ce73261481f2bada2d747b77589f0cc90ac0655675e45c84ab6c66d
+v_supporting_observations=6

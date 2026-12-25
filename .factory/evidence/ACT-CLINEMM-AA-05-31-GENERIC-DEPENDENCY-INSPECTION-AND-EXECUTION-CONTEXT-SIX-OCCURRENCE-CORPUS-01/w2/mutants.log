@@ -1,0 +1,22 @@
+BASE_GREEN digest=6f0bb227e5fb8da482c5abe05ee9239310e5fb1a0d96a2d2d4cb5e0aa205ca37
+MUTANT m01-append-duplicate-collapses (V-F1) KILLED_SEMANTIC | V-F1 duplicate append: dropping key disjointness lets distinct keys collapse
+MUTANT m02-supporting-counts (V-F1) KILLED_SEMANTIC | V-F1 supporting same card: an excluded supporting observation must never increment the count
+MUTANT m03-excluded-establishes-absence (V-F2) KILLED_SEMANTIC | V-F2 excluded establishes absence: a protected exclusion cannot establish exhaustive absence
+MUTANT m04-missing-as-complete (V-F2) KILLED_SEMANTIC | V-F2 missing-as-complete: a not_found outcome must never be complete
+MUTANT m05-protected-root-admitted (V-F3) KILLED_SEMANTIC | V-F3 protected alternative root: a protected dependency tree stays unreadable
+MUTANT m06-symlink-expands-authority (V-F3) KILLED_SEMANTIC | V-F3 symlink alias: an alias must never expand read authority
+MUTANT m07-predecessor-duplicate-key (V-F1) KILLED_SEMANTIC | V-F1 key uniqueness: a predecessor with a duplicate key must fail closed
+MUTANT m08-declared-is-installed (V-F3) KILLED_SEMANTIC | V-F3 declared-is-installed: the declared dependency is not the installed artifact
+MUTANT m09-truncated-establishes-absence (V-F4) KILLED_SEMANTIC | V-F4 truncated-as-complete: a display-bound prefix never establishes exhaustive absence
+MUTANT m10-wrong-key-match (V-F4) KILLED_SEMANTIC | V-F4 wrong-key match: an exact match requires an actually-observed matching line
+MUTANT m11-untrusted-observation-accepted (V-F5) KILLED_SEMANTIC | V-F5 forged observation: an untrusted shape must never mint readiness
+MUTANT m12-stale-observation-accepted (V-F5) KILLED_SEMANTIC | V-F5 stale observation: freshness is context-bound
+MUTANT m13-wrong-context-accepted (V-F5) KILLED_SEMANTIC | V-F5 wrong context: a different execution environment cannot establish readiness
+MUTANT m14-no-observation-available (V-F5) KILLED_SEMANTIC | V-F5 lookup/failure establishes readiness: no observation must never yield KNOWN_AVAILABLE
+MUTANT m15-unknown-inferred-unavailable (V-F5) KILLED_SEMANTIC | V-F5 unknown not unavailable: an unsupported identity is never inferred KNOWN_UNAVAILABLE
+MUTANT m16-unknown-authorizes-launch (V-F6) KILLED_SEMANTIC | V-F6 unknown prerequisite authorizes no alternate launch
+MUTANT m17-registration-confers-external-read (V-F6) KILLED_SEMANTIC | V-F6 approval/registration confers external read: an ordinary model input cannot add a read root
+MUTANT m18-readiness-is-admission (V-F6) KILLED_SEMANTIC | V-F6 readiness is not execution admission
+MUTANTS_TOTAL=18 MUTANTS_KILLED=18 MUTANTS_FAILED=0
+BASE_RESTORED_GREEN=True
+BASE_DIGEST_AFTER=6f0bb227e5fb8da482c5abe05ee9239310e5fb1a0d96a2d2d4cb5e0aa205ca37
