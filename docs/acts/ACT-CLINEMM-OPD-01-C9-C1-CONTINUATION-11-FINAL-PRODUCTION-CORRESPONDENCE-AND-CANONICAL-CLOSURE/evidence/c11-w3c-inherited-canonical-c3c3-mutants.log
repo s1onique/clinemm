@@ -1,0 +1,10 @@
+opd01c3c3_m1.session_only_lookup.dfy: Dafny program verifier finished with 2 verified, 1 error
+opd01c3c3_m10.invalid_scalar_discards_siblings.dfy: Dafny program verifier finished with 2 verified, 1 error
+opd01c3c3_m2.request_treated_as_applied.dfy: Dafny program verifier finished with 0 verified, 1 error
+opd01c3c3_m3.false_detail_linkage.dfy: Dafny program verifier finished with 1 verified, 1 error
+opd01c3c3_m4.skip_selection_coherence.dfy: Dafny program verifier finished with 0 verified, 1 error
+opd01c3c3_m5.always_unavailable.dfy: Dafny program verifier finished with 1 verified, 1 error
+opd01c3c3_m6.diagnostic_changes_lifecycle.dfy: Dafny program verifier finished with 0 verified, 1 error
+opd01c3c3_m7.consumed_run_rejection.dfy: Dafny program verifier finished with 1 verified, 1 error
+opd01c3c3_m8.stale_owner_acceptance.dfy: Dafny program verifier finished with 1 verified, 1 error
+opd01c3c3_m9.owner_expected_unbound.dfy: Dafny program verifier finished with 2 verified, 1 error
