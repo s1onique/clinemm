@@ -1,0 +1,8 @@
+# W2 corrected model audit
+# argv: dafny audit tools/formal-verification/verification/opd01c9c1c5.composed-owner-lifecycle.dfy
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+# no-bypass scan (assume/axiom/verify false/{{:axiom}}/extern/{{:verify) hits:
+0
+0

@@ -1,0 +1,111 @@
+{
+	"act": "ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-05",
+	"classification": "REAL_PRODUCTION_SEAM",
+	"note": "EXPECTED rows derived by EXECUTING the compiled verified Dafny relation — never handwritten.",
+	"identity": {
+		"modelPath": "tools/formal-verification/verification/opd01c9c1c5.composed-owner-lifecycle.dfy",
+		"modelSha256": "51743c593cb89d39358fdb349c5826a4549bcb681bfe6bc692e0cb06aacce287",
+		"harnessPath": "tools/formal-verification/verification/opd01c9c1c5.harness.dfy",
+		"harnessSha256": "bf3489299446f95a992db096a51d05664f1efaebd4cfec059bf894b0dc6cb315",
+		"compiledJsPath": "/tmp/opd05-w3a/c5/comp.js",
+		"compiledJsSha256": "919762cbbe23e9ac23d156f4e946d15fc398bf5a1b5dc589aa84faa971e23e2d"
+	},
+	"run": {
+		"argv": [
+			"node",
+			"/tmp/opd05-w3a/c5/comp.js"
+		],
+		"exit": 0,
+		"rawStdout": "S0_FRESH|phase=Idle|c8phase=Idle|ownerBound=false|ownerRun=0|pending=false|gen=0|displacedBound=false|displacedRun=0|eff=0\nS1_A_ACTIVATION|phase=Streaming|c8phase=Streaming|ownerBound=false|ownerRun=0|pending=true|gen=1|displacedBound=false|displacedRun=0|eff=0\nS2_A_BIND|phase=Streaming|c8phase=Streaming|ownerBound=true|ownerRun=1|pending=false|gen=2|displacedBound=false|displacedRun=0|eff=0\nS3_A_TERMINAL|phase=Resumable|c8phase=Resumable|ownerBound=true|ownerRun=1|pending=false|gen=2|displacedBound=false|displacedRun=0|eff=1\nS4_B_ACTIVATION|phase=Streaming|c8phase=Streaming|ownerBound=false|ownerRun=0|pending=true|gen=3|displacedBound=true|displacedRun=1|eff=1\nS5_B_BIND|phase=Streaming|c8phase=Streaming|ownerBound=true|ownerRun=2|pending=false|gen=4|displacedBound=false|displacedRun=0|eff=1\nS6_B_TERMINAL|phase=Resumable|c8phase=Resumable|ownerBound=true|ownerRun=2|pending=false|gen=4|displacedBound=false|displacedRun=0|eff=2\nS7_ABANDONED_NOOP|phase=Resumable|c8phase=Resumable|ownerBound=true|ownerRun=1|pending=false|gen=2|displacedBound=false|displacedRun=0|eff=1\n"
+	},
+	"rows": {
+		"S0_FRESH": {
+			"phase": "Idle",
+			"c8phase": "Idle",
+			"ownerBound": "false",
+			"ownerRun": "0",
+			"pending": "false",
+			"gen": "0",
+			"displacedBound": "false",
+			"displacedRun": "0",
+			"eff": "0"
+		},
+		"S1_A_ACTIVATION": {
+			"phase": "Streaming",
+			"c8phase": "Streaming",
+			"ownerBound": "false",
+			"ownerRun": "0",
+			"pending": "true",
+			"gen": "1",
+			"displacedBound": "false",
+			"displacedRun": "0",
+			"eff": "0"
+		},
+		"S2_A_BIND": {
+			"phase": "Streaming",
+			"c8phase": "Streaming",
+			"ownerBound": "true",
+			"ownerRun": "1",
+			"pending": "false",
+			"gen": "2",
+			"displacedBound": "false",
+			"displacedRun": "0",
+			"eff": "0"
+		},
+		"S3_A_TERMINAL": {
+			"phase": "Resumable",
+			"c8phase": "Resumable",
+			"ownerBound": "true",
+			"ownerRun": "1",
+			"pending": "false",
+			"gen": "2",
+			"displacedBound": "false",
+			"displacedRun": "0",
+			"eff": "1"
+		},
+		"S4_B_ACTIVATION": {
+			"phase": "Streaming",
+			"c8phase": "Streaming",
+			"ownerBound": "false",
+			"ownerRun": "0",
+			"pending": "true",
+			"gen": "3",
+			"displacedBound": "true",
+			"displacedRun": "1",
+			"eff": "1"
+		},
+		"S5_B_BIND": {
+			"phase": "Streaming",
+			"c8phase": "Streaming",
+			"ownerBound": "true",
+			"ownerRun": "2",
+			"pending": "false",
+			"gen": "4",
+			"displacedBound": "false",
+			"displacedRun": "0",
+			"eff": "1"
+		},
+		"S6_B_TERMINAL": {
+			"phase": "Resumable",
+			"c8phase": "Resumable",
+			"ownerBound": "true",
+			"ownerRun": "2",
+			"pending": "false",
+			"gen": "4",
+			"displacedBound": "false",
+			"displacedRun": "0",
+			"eff": "2"
+		},
+		"S7_ABANDONED_NOOP": {
+			"phase": "Resumable",
+			"c8phase": "Resumable",
+			"ownerBound": "true",
+			"ownerRun": "1",
+			"pending": "false",
+			"gen": "2",
+			"displacedBound": "false",
+			"displacedRun": "0",
+			"eff": "1"
+		}
+	}
+}

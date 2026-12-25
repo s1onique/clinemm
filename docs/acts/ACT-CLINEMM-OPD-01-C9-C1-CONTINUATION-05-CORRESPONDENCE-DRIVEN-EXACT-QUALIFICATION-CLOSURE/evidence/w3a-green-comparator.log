@@ -1,0 +1,6 @@
+# W3a GREEN (corrected model vs real production seam — SAME trace, SAME comparator)
+# expected fixture re-derived from the CORRECTED compiled model (model sha 51743c59..., harness sha bf348929..., JS sha 919762cb...)
+# command: cd apps/vscode && bun x vitest run --config vitest.config.opd01c9c1c5.ts src/sdk/__tests__/opd01c9c1c5.w3a-production-correspondence.test.ts
+OPD01C9C1C5_W3A_MISMATCHES=[]
+ Test Files  1 passed (1)
+      Tests  1 passed (1)

@@ -1,0 +1,17 @@
+# W3a DECISIVE PRODUCTION CORRESPONDENCE — RED (frozen C4 model vs real production seam)
+# command: cd apps/vscode && bun x vitest run --config vitest.config.opd01c9c1c5.ts src/sdk/__tests__/opd01c9c1c5.w3a-production-correspondence.test.ts
+# expected fixture at RED: executable-derived from the FROZEN C4 model
+#   (opd01c9c1c4 sha 07e5256c..., harness opd01c9c1c5-pre.harness.dfy sha 22ca3116..., compiled JS sha fa867dd5...)
+# result: 1 failed, 0 passed, 5.47s (exit non-zero)
+#
+# OPD01C9C1C5_W3A_MISMATCHES (10 field mismatches, verbatim):
+S1_A_ACTIVATION   phase   expected=Idle       observed=Streaming
+S1_A_ACTIVATION   c8phase expected=Idle       observed=Streaming
+S2_A_BIND         phase   expected=Idle       observed=Streaming
+S2_A_BIND         c8phase expected=Idle       observed=Streaming
+S4_B_ACTIVATION   phase   expected=Resumable  observed=Streaming
+S4_B_ACTIVATION   c8phase expected=Resumable  observed=Streaming
+S5_B_BIND         phase   expected=Resumable  observed=Streaming
+S5_B_BIND         c8phase expected=Resumable  observed=Streaming
+S6_B_TERMINAL     eff     expected=1          observed=2
+# All other fields (ownerBound, ownerRun, pending, gen, displacedBound, displacedRun) MATCHED step-for-step.

@@ -1,0 +1,14 @@
+# W3a PRE-CORRECTION (frozen C4 model) compiled oracle rows
+# model sha256: 07e5256cf047647331d058dbc619d66072cc712f3009ded0d15d99f840575d28 (frozen opd01c9c1c4)
+# harness sha256: 22ca3116e8729bb86d500458cd887352f0df1a765944d168b0f42a33effb3f56 (opd01c9c1c5-pre.harness.dfy)
+# build argv: dafny build --target:js tools/formal-verification/verification/opd01c9c1c5-pre.harness.dfy -o /tmp/opd05-w3a/pre/comp
+# compiled JS sha256: fa867dd5e6bc398d16c2949b7256046dc594e25184a8a1c286bc40cf75e36274
+S0_FRESH|phase=Idle|c8phase=Idle|ownerBound=false|ownerRun=0|pending=false|gen=0|displacedBound=false|displacedRun=0|eff=0
+S1_A_ACTIVATION|phase=Idle|c8phase=Idle|ownerBound=false|ownerRun=0|pending=true|gen=1|displacedBound=false|displacedRun=0|eff=0
+S2_A_BIND|phase=Idle|c8phase=Idle|ownerBound=true|ownerRun=1|pending=false|gen=2|displacedBound=false|displacedRun=0|eff=0
+S3_A_TERMINAL|phase=Resumable|c8phase=Resumable|ownerBound=true|ownerRun=1|pending=false|gen=2|displacedBound=false|displacedRun=0|eff=1
+S4_B_ACTIVATION|phase=Resumable|c8phase=Resumable|ownerBound=false|ownerRun=0|pending=true|gen=3|displacedBound=true|displacedRun=1|eff=1
+S5_B_BIND|phase=Resumable|c8phase=Resumable|ownerBound=true|ownerRun=2|pending=false|gen=4|displacedBound=false|displacedRun=0|eff=1
+S6_B_TERMINAL|phase=Resumable|c8phase=Resumable|ownerBound=true|ownerRun=2|pending=false|gen=4|displacedBound=false|displacedRun=0|eff=1
+S7_ABANDONED_NOOP|phase=Resumable|c8phase=Resumable|ownerBound=true|ownerRun=1|pending=false|gen=2|displacedBound=false|displacedRun=0|eff=1
+RUN_EXIT=0

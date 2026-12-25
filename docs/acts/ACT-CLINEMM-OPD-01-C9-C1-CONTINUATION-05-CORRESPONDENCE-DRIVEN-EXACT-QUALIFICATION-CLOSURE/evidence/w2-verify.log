@@ -1,0 +1,6 @@
+# W2 corrected model verify
+51743c593cb89d39358fdb349c5826a4549bcb681bfe6bc692e0cb06aacce287  tools/formal-verification/verification/opd01c9c1c5.composed-owner-lifecycle.dfy
+# argv: dafny verify tools/formal-verification/verification/opd01c9c1c5.composed-owner-lifecycle.dfy
+# toolchain: dafny 4.11.0
+
+Dafny program verifier finished with 46 verified, 0 errors

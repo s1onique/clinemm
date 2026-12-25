@@ -1,0 +1,24 @@
+# W0 custody (observed at ENTRY)
+# ENTRY_HEAD=5b153d716c034178742103bf7fbf65e8565efeb3
+# ENTRY_TREE=a676783597ec58ca37f262732256b0d15b43a5a1
+# branch=main
+origin	git@github.com:s1onique/clinemm.git (fetch)
+origin	git@github.com:s1onique/clinemm.git (push)
+# git status --short (clean):
+?? apps/vscode/src/sdk/__tests__/opd01c9c1c5.w3a-production-correspondence.test.ts
+?? apps/vscode/vitest.config.opd01c9c1c5.ts
+?? docs/acts/ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-05-CORRESPONDENCE-DRIVEN-EXACT-QUALIFICATION-CLOSURE/
+?? tools/formal-verification/verification/opd01c9c1c5-pre.harness.dfy
+?? tools/formal-verification/verification/opd01c9c1c5.composed-owner-lifecycle.dfy
+?? tools/formal-verification/verification/opd01c9c1c5.expected-rows.gen.ts
+?? tools/formal-verification/verification/opd01c9c1c5.harness.dfy
+?? tools/formal-verification/verification/opd01c9c1c5.w3a.expected-rows.json
+# git stash list:
+stash@{0}: On main: SEP01-baseline-vscode
+# git worktree list:
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth 5b153d716 [main]
+/private/tmp/acos-base-0f9                                        0f9ef44c7 (detached HEAD) prunable
+/private/tmp/ci03-absence                                         580476706 (detached HEAD) prunable
+/private/tmp/ci03-red                                             580476706 (detached HEAD) prunable
+/private/tmp/wt-bjcc04c1                                          1381f4118 (detached HEAD) prunable
+# active git op: none (no MERGE/REBASE/CHERRY_PICK/BISECT)
