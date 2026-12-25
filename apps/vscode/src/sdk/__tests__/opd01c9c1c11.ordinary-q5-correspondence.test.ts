@@ -788,8 +788,23 @@ function observeC14F3Row(
 	const tr = translatorInterruption()
 	const b = c8Boundary(c)
 	const pr = b.pauseReason as { cause?: string } | undefined
+	// Explicit projection: `F6ObservedRow` also carries the non-string
+	// `prePost` capture, which is NOT part of this compared key space.
 	return {
-		...base,
+		phase: base.phase,
+		c8phase: base.c8phase,
+		ownerBound: base.ownerBound,
+		ownerRun: base.ownerRun,
+		pending: base.pending,
+		gen: base.gen,
+		displacedBound: base.displacedBound,
+		displacedRun: base.displacedRun,
+		markerBound: base.markerBound,
+		markerInterrupted: base.markerInterrupted,
+		markerGen: base.markerGen,
+		markerOcc: base.markerOcc,
+		eff: base.eff,
+		stamp: base.stamp,
 		trInterrupted: String(tr.interrupted),
 		trOcc: bijection.of(tr.occurrence),
 		cause: f6CauseTag(pr?.cause),

@@ -1,0 +1,4 @@
+src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts(791,2): error TS2322: Type '{ trInterrupted: string; trOcc: string; cause: string; running: string; phase: string; c8phase: string; ownerBound: string; ownerRun: string; pending: string; gen: string; displacedBound: string; ... 7 more ...; prePost?: F6PrePostCapture; }' is not assignable to type 'Record<string, string>'.
+  Property 'prePost' is incompatible with index signature.
+    Type 'F6PrePostCapture' is not assignable to type 'string'.
+TSC_EXIT=2
