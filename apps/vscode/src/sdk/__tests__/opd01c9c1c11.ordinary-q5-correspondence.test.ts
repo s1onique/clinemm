@@ -2352,6 +2352,56 @@ function p1Multiplicity(pubs: readonly F6CommittedPublication[]): F6P1Multiplici
 	}
 }
 
+describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F6 -- completion barrier distinct from the Q5 deferred release", () => {
+	it("F6-CB: the REAL completion-barrier reevaluation with NO completion request adds ZERO publications, and the barrier is a distinct mechanism from the Q5 deferred-continuation release", async () => {
+		const c = freshC8Controller()
+		const eff = new F6EffectivePublicationTracker()
+		eff.attach(c)
+		try {
+			const producer = await produceOrdinaryCompletion(SESSION_A)
+			const start = await iterationStartEventFromProducer(producer)
+			const done = await doneEventFromProducer(producer)
+			const active = c8InstallActiveSession(c, SESSION_A)
+			;(active.sdkHost as Record<string, unknown>).hasRunningBackgroundJobForOwner = () => true
+
+			await c8IngressPendingPrompt(c, SESSION_A, "c13-cb", "task cb")
+			await c8IngressAgentEvent(c, SESSION_A, start)
+			await c8IngressAgentEvent(c, SESSION_A, done)
+
+			const coordinator = ciOf(c).sessionEvents as unknown as {
+				reevaluateDeferredCompletionBarrier?: () => Promise<void>
+				reevaluateDeferredContinuation?: () => void
+			}
+			expect(typeof coordinator.reevaluateDeferredCompletionBarrier).toBe("function")
+			expect(typeof coordinator.reevaluateDeferredContinuation).toBe("function")
+
+			// CONTROL: no completion request was ever submitted, so the barrier
+			// reevaluation must commit nothing at all
+			const before = p1Multiplicity(eff.publications)
+			await coordinator.reevaluateDeferredCompletionBarrier?.()
+			const after = p1Multiplicity(eff.publications)
+
+			console.log(
+				"OPD01C9C1C13_F6_COMPLETION_BARRIER=" +
+					JSON.stringify({
+						before,
+						after,
+						barrierDistinctFromQ5Release:
+							coordinator.reevaluateDeferredCompletionBarrier !== coordinator.reevaluateDeferredContinuation,
+					}),
+			)
+
+			expect(after.raw).toBe(before.raw)
+			expect(after.settlements).toBe(before.settlements)
+			expect(after.unclassified).toBe(0)
+			// the two mechanisms are distinct production entry points
+			expect(coordinator.reevaluateDeferredCompletionBarrier).not.toBe(coordinator.reevaluateDeferredContinuation)
+		} finally {
+			eff.detach()
+		}
+	})
+})
+
 describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F6 -- source-ordered release branch from OBSERVED inputs", () => {
 	it("F6: the real retain and the real obsolete discard are each decided by the OBSERVED release-context inputs in source order (scope -> generation -> authority -> blocker), with no supplied boolean standing in for observed state", async () => {
 		const ordinary = await runOrdinaryQ5Scenario()
