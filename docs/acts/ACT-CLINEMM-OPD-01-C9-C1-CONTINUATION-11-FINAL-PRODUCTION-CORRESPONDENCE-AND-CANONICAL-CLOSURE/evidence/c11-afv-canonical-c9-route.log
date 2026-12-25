@@ -1,0 +1,6 @@
+ ✓ src/sdk/__tests__/opd01c3c9.frozen-subject-correspondence.test.ts (3 tests) 298ms
+ ✓ src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts (8 tests) 661ms
+ ✓ src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts (10 tests) 728ms
+ ✓ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts (12 tests) 833ms
+ Test Files  4 passed (4)
+      Tests  33 passed (33)
