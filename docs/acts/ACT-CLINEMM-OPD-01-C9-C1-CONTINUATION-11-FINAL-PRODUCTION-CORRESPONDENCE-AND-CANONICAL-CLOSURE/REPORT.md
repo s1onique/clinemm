@@ -225,6 +225,19 @@ re-verify the included model's lemmas), or an actual EXECUTABLE mismatch.
 | M2 | transport scope exclusion weakened (C8 `TransportAdmits`, C1 model) | KILLED 47v/2e |
 | M1 | omit valid pending-start transfer (C8 `Supersede`, C1 model) | KILLED 46v/3e |
 
+Inherited canonical OPD mutants (the 25 files the canonical gate registers as
+`OPD_MUTANT_IDS`): ALL 25 REJECTED on intended postconditions in the pinned shell —
+`opd01c3c3_m1..m10` (1 error each), `opd01c3c8_m1..m3` (31v/1e each),
+`opd01c5c5_m1..m12` (1-4 errors each). Evidence:
+`evidence/c11-w3c-inherited-canonical-c3c3-mutants.log`,
+`evidence/c11-w3c-inherited-canonical-c8-mutants.log`,
+`evidence/c11-w3c-inherited-canonical-c5c5-mutants.log`.
+
+Exact-byte restore / frozen identity confirmed:
+`evidence/c11-exact-byte-restore-and-frozen-identity.log` — the five frozen C10 participants match
+the ACT-declared SHA-256 exactly, the five prior runtime + F2 witness identities match exactly,
+and no mutant file exists anywhere in the workspace (all disposable copies live under `/tmp`).
+
 Evidence: `evidence/c11-w3c-mutant-*.log`, `evidence/c11-w3c-mutant-summary.txt`.
 The `ReleaseEligible` mutation is honestly recorded as not-invoked: `ReleaseEligible` has a
 single occurrence (its own definition in C4) and no lemma/harness/C10/C11 reference; the

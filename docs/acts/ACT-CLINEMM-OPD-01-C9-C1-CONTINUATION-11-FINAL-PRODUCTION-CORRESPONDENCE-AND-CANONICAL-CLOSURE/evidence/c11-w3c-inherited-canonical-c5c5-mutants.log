@@ -1,0 +1,12 @@
+opd01c5c5_m1.digest_ignored.dfy: Dafny program verifier finished with 57 verified, 4 errors
+opd01c5c5_m10.empty_roster_passes.dfy: Dafny program verifier finished with 59 verified, 2 errors
+opd01c5c5_m11.idle_predicate_generalized.dfy: Dafny program verifier finished with 59 verified, 2 errors
+opd01c5c5_m12.diagnostic_side_effect.dfy: Dafny program verifier finished with 58 verified, 4 errors
+opd01c5c5_m2.scope_ignored.dfy: Dafny program verifier finished with 60 verified, 1 error
+opd01c5c5_m3.partial_evidence_admits.dfy: Dafny program verifier finished with 58 verified, 3 errors
+opd01c5c5_m4.authority_ignored.dfy: Dafny program verifier finished with 60 verified, 1 error
+opd01c5c5_m5.observation_changes_verdict.dfy: Dafny program verifier finished with 59 verified, 2 errors
+opd01c5c5_m6.absent_reason_defaulted.dfy: Dafny program verifier finished with 60 verified, 1 error
+opd01c5c5_m7.freeform_not_redacted.dfy: Dafny program verifier finished with 60 verified, 1 error
+opd01c5c5_m8.ambiguous_matches_bind.dfy: Dafny program verifier finished with 60 verified, 1 error
+opd01c5c5_m9.partial_promoted_to_pass.dfy: Dafny program verifier finished with 59 verified, 2 errors
