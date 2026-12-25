@@ -53,6 +53,10 @@ import {
 	VTK06_LOCAL_OBSERVED_SUBJECT_SUBJECT_ID,
 	VTK06_LOCAL_RECEIPT_GATE_CANONICAL_SCOPE,
 	VTK06_LOCAL_RECEIPT_GATE_SUBJECT_ID,
+	VTK07_MULTI_TARGET_AGGREGATION_CANONICAL_SCOPE,
+	VTK07_MULTI_TARGET_AGGREGATION_SUBJECT_ID,
+	VTK10_CANONICAL_SCOPE,
+	VTK10_CANONICAL_SUBJECT_ID,
 	buildRegistrations,
 	type Registration,
 } from "./registrations.ts";
@@ -142,7 +146,7 @@ export interface CiMandatoryCohortMember {
 	readonly scope: string;
 }
 
-export const CI_MANDATORY_COHORT_POLICY_VERSION = "cq06-nine-subject-mandatory-cohort-v1";
+export const CI_MANDATORY_COHORT_POLICY_VERSION = "cq06-eleven-subject-mandatory-cohort-v1";
 
 export const CI_MANDATORY_COHORT_POLICY: readonly CiMandatoryCohortMember[] = [
 	{ subjectId: CI_MANDATORY_SUBJECT_ID, scope: CI_MANDATORY_QUALIFICATION_SCOPE },
@@ -169,6 +173,17 @@ export const CI_MANDATORY_COHORT_POLICY: readonly CiMandatoryCohortMember[] = [
 	{ subjectId: VTK04_EDITOR_AUTO_APPROVAL_SUBJECT_ID, scope: VTK04_EDITOR_AUTO_APPROVAL_CANONICAL_SCOPE },
 	{ subjectId: VTK06_LOCAL_RECEIPT_GATE_SUBJECT_ID, scope: VTK06_LOCAL_RECEIPT_GATE_CANONICAL_SCOPE },
 	{ subjectId: VTK06_LOCAL_OBSERVED_SUBJECT_SUBJECT_ID, scope: VTK06_LOCAL_OBSERVED_SUBJECT_CANONICAL_SCOPE },
+	// ACT-CLINEMM-CQ-06-C4-C3-C3 — the VTK-07 multi-target aggregation and the
+	// VTK-10 canonical compiled-artifact qualification appended ONLY after each
+	// committed accepted CURRENT existed on the integrated HEAD
+	// (ACC-CQ03-VTK10-ELM-OBLIGATION-ELIGIBILITY-06bbd97f9596 and the contemporaneous
+	// VTK-07 multi-target-aggregation accepted CURRENT). The nine prior memberships
+	// are conserved unchanged and in order; nothing is auto-enrolled; the identities
+	// are the incumbent registry subject/scope pair constants (no duplicated roster,
+	// no second registry). The eleven subjects cover nine distinct proof families
+	// (VTK-03 ×2, VTK-06 ×2) and are not eleven separate families.
+	{ subjectId: VTK07_MULTI_TARGET_AGGREGATION_SUBJECT_ID, scope: VTK07_MULTI_TARGET_AGGREGATION_CANONICAL_SCOPE },
+	{ subjectId: VTK10_CANONICAL_SUBJECT_ID, scope: VTK10_CANONICAL_SCOPE },
 ];
 
 /** Conservation / read-only reuse control reported alongside (does not gate). */
