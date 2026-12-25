@@ -18,6 +18,10 @@ c120d2b1408a0d94e3abf38aca793a13f556a675f9af12538fa913e2876902c1  evidence/c13-m
 8e12903943b456a7efe16b78eaf66d5449c2e257002367cd59746269fcf0fa59  evidence/c13-m3-control-07-10-missing-row.log
 a8538aff7aa094b3bb1f6ff3d3a7b5478839789e30bb3e6be393678b2c865645  evidence/c13-m3-control-09-duplicate-row-REJECTED-AFTER-FIX.log
 7f9688703091f8e494185dd1c36d337a19490bc125ac765b176c44bca8c95042  evidence/c13-m3-control-09-restored-GREEN.log
+65fc69c8f2bebbb91cec2f5bdb371d47802d90d7900625bbb5df1905a636e5dc  evidence/c13-m3-control-11-14-legit-fresh-run.log
+d25e0bd17376efe4ee9a82f15e2e144e4ebd2b2d496260ed2ec34cf97a72a0c8  evidence/c13-m3-control-11-14-partial-row.log
+5443ec401b6b8a10a84d306311f74982b27ed84e2e6b5d6ed7da5811810009e8  evidence/c13-m3-control-11-14-roworder-swap.log
+7843c89624793205b4dbf38dda0937deebbd046d4679965080b313b157e064e3  evidence/c13-m3-control-11-14-zero-rows.log
 9fe1f34551db2ca416a469b0009eb63ea4c1021c08885944f1825ce1d67ecec8  evidence/c13-m3-mutant-M1-omit-committed-streaming-leg-c10.log
 8616d71af5611c4c3ea878e53b748779bad4009a84dcd601e55105a2cf6194a3  evidence/c13-m3-mutant-M1-omit-committed-streaming-leg-c5.log
 df9f5421c02f768f3e6b19ab32953e82cfd438f5b6a29ec9183ed2b5c53ce8f9  evidence/c13-m3-mutant-M1-omit-committed-streaming-leg-harness.log
