@@ -1,0 +1,6 @@
+== committed-byte re-execution after hook rewrite (e6c60190) ==
+e6c6019005387617c8f53ce63a1907009b3aa4494ce57bbbbeba7013eb08a8f1  apps/vscode/src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts
+OPD01C9C1C11_COMPARATOR_DUPLICATE_ID={"fixtureDuplicates":[],"syntheticDuplicates":["C11_ROW"]}
+ Test Files  7 passed (7)
+      Tests  54 passed (54)
+typecheck on committed bytes: exit 0 (0 lines)
