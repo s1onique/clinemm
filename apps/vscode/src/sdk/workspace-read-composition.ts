@@ -29,6 +29,7 @@
 import * as fs from "node:fs"
 import * as path from "node:path"
 import {
+	buildExactSearchPreview,
 	DEFAULT_EXACT_CONTENT_SEARCH_LIMITS,
 	DEFAULT_EXACT_CONTENT_SEARCH_RUNTIME,
 	decodeTextDomain,
@@ -345,6 +346,58 @@ function sliceInclusiveLineRange(
 		start = nl === -1 ? length : nl + 1
 	}
 	return { lines, clipped }
+}
+
+/**
+ * ACT-CLINEMM-SDT-03-C1 (B): the ONE-based physical line `lineNo` of the SAME
+ * decoded byte extent the receiving read returned, under the incumbent
+ * LF / CRLF physical-line convention (a lone CR is ordinary text). `undefined`
+ * when that physical line does not exist in the returned bytes.
+ */
+function physicalLineAt(text: string, lineNo: number): string | undefined {
+	if (!Number.isInteger(lineNo) || lineNo < 1) return undefined
+	let current = 0
+	let start = 0
+	const length = text.length
+	while (start < length) {
+		const nl = text.indexOf("\n", start)
+		const rawEnd = nl === -1 ? length : nl
+		let contentEnd = rawEnd
+		if (nl !== -1 && contentEnd > start && text.charCodeAt(contentEnd - 1) === 0x0d) contentEnd -= 1
+		current += 1
+		if (current === lineNo) return text.slice(start, contentEnd)
+		start = nl === -1 ? length : nl + 1
+	}
+	return undefined
+}
+
+/**
+ * ACT-CLINEMM-SDT-03-C1 (C): OBSERVABLE MATCH DEPENDENCY CONTINUITY, established
+ * from the SAME bounded receiving bytes (before output clipping) that the range
+ * is sliced from.
+ *
+ * It re-consumes the INCUMBENT exact-search semantics — the same physical-line
+ * convention, the same case-sensitive literal occurrence rule, the same
+ * `buildExactSearchPreview` window — and requires the admitted match to still
+ * be observed at its admitted physical line with the same admitted column and
+ * the same comparable preview fields. A throw is fail-closed.
+ *
+ * This is evidence of observable continuity at THAT receiving boundary, NOT a
+ * proof of the same file revision, whole-file equality, an atomic multi-stage
+ * read or the absence of intervening change elsewhere.
+ */
+function observableMatchHeld(text: string, match: ExactContentSearchMatch, literal: string, maxPreviewChars: number): boolean {
+	try {
+		const line = physicalLineAt(text, match.line)
+		if (line === undefined) return false
+		const idx = line.indexOf(literal)
+		if (idx === -1) return false
+		if (idx + 1 !== match.column) return false
+		const { preview, previewClipped } = buildExactSearchPreview(line, idx, literal, maxPreviewChars)
+		return preview === match.preview && previewClipped === match.previewClipped
+	} catch {
+		return false
+	}
 }
 
 /** Build one typed refusal/unsupported result with NO disclosed payload. */
@@ -876,16 +929,53 @@ export async function runWorkspaceReadComposition(
 					stageNotes.push("range:read_error:non_text")
 					return finalizeCurrent()
 				}
+				// ---------------------------------------------------------------
+				// ACT-CLINEMM-SDT-03-C1 (C): OBSERVABLE MATCH DEPENDENCY CONTINUITY.
+				// Before ANY dependent range is admitted, re-establish from the SAME
+				// bounded receiving bytes (before output clipping) that the admitted
+				// match is still observed at the admitted physical line with the
+				// incumbent exact literal semantics and comparable match fields.
+				// ---------------------------------------------------------------
+				if (
+					!observableMatchHeld(decoded.text, match, literalLabel, DEFAULT_EXACT_CONTENT_SEARCH_LIMITS.maxPreviewChars)
+				) {
+					// A contradicted dependency is NOT a successful dependent range and
+					// is never reported complete. No silent substitution, no re-search.
+					apply({ kind: "dependency_invalid" })
+					stageNotes.push("range:match_dependency_mismatch")
+					return finalizeCurrent()
+				}
+				// ---------------------------------------------------------------
+				// ACT-CLINEMM-SDT-03-C1 (B): EXACT INCLUSIVE RANGE.
+				// `spanBefore`/`spanAfter` are anchored on the admitted ONE-based match
+				// line. The lower bound clamps at BOF and the upper bound is computed
+				// INDEPENDENTLY (a BOF clamp never compensates on the after side).
+				// The REPORTED extent is the ACTUAL returned extent, never the request.
+				// ---------------------------------------------------------------
 				const startLine = Math.max(1, match.line - (selection.spanBefore ?? 0))
-				const endLine = startLine + span - 1
-				const sliced = sliceInclusiveLineRange(decoded.text, startLine, endLine, limits.maxLineChars)
+				const requestedEndLine = match.line + (selection.spanAfter ?? 0)
+				const requestedWindowLines = requestedEndLine - startLine + 1
+				const sliced = sliceInclusiveLineRange(decoded.text, startLine, requestedEndLine, limits.maxLineChars)
+				if (sliced.lines.length === 0) {
+					// No valid actual selected range exists in the bounded bytes: return
+					// the truthful typed partial path, NEVER an empty row claiming a
+					// nonempty interval.
+					apply({ kind: "range_clipped" })
+					stageNotes.push("range:empty_window")
+					return finalizeCurrent()
+				}
+				const actualEndLine = startLine + sliced.lines.length - 1
+				// A character-clipped line OR a returned extent shorter than the
+				// requested window is an EXPLICIT omission; the aggregate outcome can
+				// then never be reported `complete`.
+				const extentClipped = sliced.lines.length < requestedWindowLines
 				const row: WorkspaceReadRangeRow = {
 					path: match.path,
 					matchOrdinal: selection.matchOrdinal,
 					startLine,
-					endLine,
+					endLine: actualEndLine,
 					lines: sliced.lines,
-					clipped: sliced.clipped,
+					clipped: sliced.clipped || extentClipped,
 				}
 				const admission = apply({
 					kind: "range_admitted",
@@ -897,6 +987,9 @@ export async function runWorkspaceReadComposition(
 					return finalizeCurrent()
 				}
 				rangeRows.push(row)
+				if (sliced.clipped) stageNotes.push("range:line_clipped")
+				if (extentClipped) stageNotes.push("range:extent_short_of_request")
+				if (sliced.clipped || extentClipped) apply({ kind: "range_clipped" })
 			}
 			if (!authorityIsCurrent() || !pathUsable(normalizedAbs)) return refuse()
 			if (cancelled()) return publishCancelled()

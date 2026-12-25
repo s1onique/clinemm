@@ -1051,15 +1051,41 @@ export async function runReadWorkspaceMatchesToolRequest(
 		() => context.signal?.aborted === true,
 		runtime,
 	)
-	// FINAL SYNCHRONOUS PUBLICATION AUTHORITY DECISION: revalidate the SAME
-	// binding AFTER the awaited kernel result and BEFORE finalization/return.
-	let bindingCurrent = false
-	try {
-		bindingCurrent = boundAuthority.revalidateAuthority() === true
-	} catch {
-		bindingCurrent = false
+	// ACT-CLINEMM-SDT-03-C1 (A): FINAL SYNCHRONOUS PUBLICATION AUTHORITY DECISION.
+	// Re-consume the INCUMBENT final publication authority mechanism
+	// (`publicationAuthorized` -> `searchDisclosurePermitted`) AFTER the awaited
+	// composition result and BEFORE finalization/return. It re-asks the SAME
+	// captured binding (task/owner/root/grant/decision epoch, never a newer
+	// grant) AND the incumbent canonical path perimeter for the authorized
+	// root, the resolved requested subtree and EVERY retained candidate, match
+	// and range path. Identity equality of the binding is NOT a proof of current
+	// per-path authority. A withdrawn per-path decision, a throw or an
+	// unavailable answer fails closed: a typed refusal with candidates, matches,
+	// ranges and protected metadata suppressed — never `complete`, never a
+	// silently dropped row manufacturing `no_matches`. No awaited work occurs
+	// between the decision and the returned finalized result (no second
+	// publication).
+	//
+	// The discriminant request carries ONLY the resolved subtree the perimeter
+	// needs; the retained path set is the DEDUPLICATED union of every disclosed
+	// path in the candidate result.
+	const retainedPublicationPaths = Array.from(
+		new Set<string>([
+			...candidate.candidates,
+			...candidate.matches.map((match) => match.path),
+			...candidate.ranges.map((range) => range.path),
+		]),
+	)
+	const publicationRequest: ExactContentSearchRequest = {
+		operationId: data.operationId,
+		literal: data.literal,
+		...(data.directory === undefined ? {} : { directory: data.directory }),
 	}
-	if (!bindingCurrent && candidate.status !== "refused" && candidate.status !== "cancelled") {
+	if (
+		!publicationAuthorized(boundAuthority, publicationRequest, retainedPublicationPaths) &&
+		candidate.status !== "refused" &&
+		candidate.status !== "cancelled"
+	) {
 		return finalize(
 			refusedReadWorkspaceMatches(
 				data.operationId,

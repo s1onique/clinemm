@@ -1,0 +1,6 @@
+bb947250abc32389ba934220d2528502d458022cd62a52264d56130411009d2b  .factory/evidence/ACT-CLINEMM-SDT-03-C1-PUBLICATION-RANGE-INTEGRITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/REPORT.md
+54e19683d1edf69b4ba24efbd4bd0f84bd8f8fa6e0c124763e8f7aa00e836a78  apps/vscode/src/sdk/workspace-read-composition.ts
+0b3c0862a96a96f63f4d74253e517c2370d72cc4699815cbc2858f2f44d9f3b3  apps/vscode/src/sdk/workspace-read-composition-decision.ts
+1df6baa44912d0c2d46decef44f411db108f297958373f71a0abdc27b1142254  apps/vscode/src/sdk/repository-inspection-tool.ts
+3c5e21afd301ddd4cfe8731167b49040f2502ebf3f5591250f7314d4aeb71b43  apps/vscode/src/sdk/sdt03c1.qualification.test.ts
+8e1b9a73a00ec7ad7ad02e54751dd722ea3252226f498c7c579fa2236ac490d7  tools/formal-verification/verification/sdt03.bounded-composition.dfy

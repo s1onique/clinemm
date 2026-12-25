@@ -149,6 +149,17 @@ export type CompositionEvent =
 	| { readonly kind: "range_read_error" }
 	/** A prerequisite stage returned bounded PARTIAL coverage (keeps working). */
 	| { readonly kind: "prerequisite_partial" }
+	/**
+	 * ACT-CLINEMM-SDT-03-C1 (B): an admitted range was CLIPPED — a returned line
+	 * was character-clipped by the host per-line cap, or the actually returned
+	 * extent was shorter than the requested window (EOF), or no actual selected
+	 * window existed at all.
+	 *
+	 * NOT terminal (the remaining bounded selections stay truthful and bounded),
+	 * but it sets `partialCoverage`, so the aggregate outcome can NEVER be
+	 * reported as `complete`/`no_matches`. The requested content was withheld.
+	 */
+	| { readonly kind: "range_clipped" }
 	| { readonly kind: "authority_loss" }
 	| { readonly kind: "cancelled" }
 	| { readonly kind: "time_budget_cut" }
@@ -240,6 +251,10 @@ export function stepComposition(
 		case "prerequisite_partial":
 			// NOT terminal: bounded partial prerequisites may continue. The flag
 			// only forbids a later `complete`/`no_matches` classification.
+			return { state: { ...state, partialCoverage: true }, admitted: false }
+		case "range_clipped":
+			// NOT terminal (the remaining bounded selections stay truthful), but
+			// the aggregate outcome can never be `complete`/`no_matches`.
 			return { state: { ...state, partialCoverage: true }, admitted: false }
 		case "authority_loss":
 			return { state: { ...state, authorityLost: true }, admitted: false }

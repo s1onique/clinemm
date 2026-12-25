@@ -46,6 +46,12 @@ datatype Event =
   | SpanLimitExceeded
   | RangeReadError
   | PrerequisitePartial
+  // ACT-CLINEMM-SDT-03-C1 (B): an admitted range was CLIPPED — a returned line
+  // was character-clipped, or the actually returned extent was shorter than
+  // the requested window (EOF), or no actual selected window existed.
+  // Mirrors `{ kind: "range_clipped" }` in
+  // workspace-read-composition-decision.ts. NOT terminal, sets partialCoverage.
+  | RangeClipped
   | AuthorityLoss
   | EvCancelled
   | TimeBudgetCut
@@ -119,6 +125,7 @@ function Step(s: State, e: Event, c: Ceilings): Outcome {
   // NOT terminal: bounded partial prerequisite coverage may continue, but the
   // aggregate outcome may then never be reported complete.
   case PrerequisitePartial => Outcome(s.(partialCoverage := true), false, NoTrunc)
+  case RangeClipped => Outcome(s.(partialCoverage := true), false, NoTrunc)
   case AuthorityLoss => Outcome(s.(authorityLost := true), false, NoTrunc)
   case EvCancelled => Outcome(s.(cancelled := true), false, NoTrunc)
   case TimeBudgetCut => Outcome(s.(truncatedBy := Trunc(time_budget)), false, Trunc(time_budget))
