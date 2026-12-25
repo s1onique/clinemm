@@ -1414,3 +1414,87 @@ async function produceErrorStop(sessionId: string): Promise<ProducerResult> {
 	const result = await runtime.run("Trigger a provider error.")
 	return { status: result.status, runId: result.runId, runtimeEvents }
 }
+
+// ============================================================================
+// F4 -- terminal-phase authority roster.
+// The ACT asks: real ordinary/no-response awaiting_followup vs actual committed
+// completed where established, applied interrupted resumable, Error; a
+// source-specific normal vs interrupted/deferred authoritative guard.
+// This roster binds the ACTUAL observed outcomes and their WRITERS, and asserts
+// the three authorities reachable in this fixture are DISTINCT.
+// (The committed `completed` outcome is established in the W3b B completed row,
+//  evidence/c11-w3b-b-completed-authoritative-branch.log.)
+// ============================================================================
+describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 F4 -- terminal-phase authority roster", () => {
+	it("F4: awaiting_followup (ordinary), resumable (interrupted) and error (failing run) are DISTINCT actual authorities", async () => {
+		const ordinary = await runOrdinaryQ5Scenario()
+		const a2b = await runA2bScenario()
+
+		const awaitingPub = ordinary.publications.find((p) => p.phase === "awaiting_followup")
+		const resumablePub = a2b.publications.find((p) => p.phase === "resumable")
+
+		// the real error terminal
+		const c = freshC8Controller()
+		const eff = new F6EffectivePublicationTracker()
+		eff.attach(c)
+		let errorBoundary: ReturnType<typeof boundaryView> | undefined
+		try {
+			const producerInt = await produceStagnationStop(SESSION_A)
+			const startInt = await iterationStartEventFromProducer(producerInt)
+			const doneInt = await doneEventFromProducer(producerInt)
+			const producerErr = await produceErrorStop(SESSION_A)
+			const legacyError = await legacyErrorEventFromProducer(producerErr)
+			const producerOrd = await produceOrdinaryCompletion(SESSION_A)
+			const doneOrd = await doneEventFromProducer(producerOrd)
+
+			const jobRunning = true
+			const active = c8InstallActiveSession(c, SESSION_A)
+			;(active.sdkHost as Record<string, unknown>).hasRunningBackgroundJobForOwner = () => jobRunning
+
+			await c8IngressPendingPrompt(c, SESSION_A, "c11-A", "task A")
+			await c8IngressAgentEvent(c, SESSION_A, startInt)
+			await c8IngressAgentEvent(c, SESSION_A, doneInt)
+			await c8IngressAgentEvent(c, SESSION_A, legacyError)
+			await c8IngressAgentEvent(c, SESSION_A, doneOrd)
+			errorBoundary = boundaryView(c)
+		} finally {
+			eff.detach()
+		}
+
+		const ordinaryRow = ordinary.observed.F6_8_RELEASE_ORDINARY_AWAITING_FOLLOWUP
+		const resumableRow = a2b.observed.F6_5_RELEASE_INTERRUPTED_RESUMABLE
+		console.log(
+			"OPD01C9C1C11_F4_ROSTER=" +
+				JSON.stringify({
+					awaitingFollowup: {
+						phase: ordinaryRow.phase,
+						writer: awaitingPub?.writerId,
+						authority: awaitingPub?.authority,
+					},
+					resumable: {
+						phase: resumableRow.phase,
+						writer: resumablePub?.writerId,
+						authority: resumablePub?.authority,
+						cause: resumablePub?.cause ?? null,
+					},
+					error: {
+						phase: errorBoundary?.phase,
+						writer: errorBoundary?.writerId,
+						seq: errorBoundary?.seq,
+					},
+				}),
+		)
+
+		expect(ordinaryRow.phase).toBe("AwaitingFollowup")
+		expect(resumableRow.phase).toBe("Resumable")
+		expect(String(errorBoundary?.phase).toLowerCase()).toBe("error")
+
+		// DISTINCT authorities: the three writers are pairwise different
+		const writers = [
+			String(awaitingPub?.writerId ?? ""),
+			String(resumablePub?.writerId ?? ""),
+			String(errorBoundary?.writerId ?? ""),
+		]
+		expect(new Set(writers).size).toBe(3)
+	})
+})
