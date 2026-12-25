@@ -1282,6 +1282,34 @@ export class SdkSessionEventCoordinator {
 	}
 
 	/**
+	 * ACT-CLINEMM-OPD-01-C9 — TRUSTED NEW-TASK / RESUME ACTIVATION BOUNDARY.
+	 *
+	 * `SdkTaskStartCoordinator.initTask` (writer `task-start-init-task`) and
+	 * `reinitExistingTaskFromId` (writer `task-start-reinit-existing-task`) are
+	 * the genuine host-owned activation producers for a fresh task and a
+	 * resumed / regenerated task. Both assert `streaming` at the boundary and
+	 * dispatch the first prompt directly (`fireAndForgetSend`), so they NEVER
+	 * emit `pending_prompt_submitted` — previously the ONLY supersession site.
+	 * On a reused `SdkController`/coordinator the predecessor task's
+	 * `acceptedOwnerRunId` therefore survived into the successor; the successor's
+	 * own independent `iteration_start` could not rebind (a bound owner rejects a
+	 * differing run), and its authentic terminal was rejected at the admission
+	 * fence, stranding the lifecycle in `streaming` (the post-terminal Working
+	 * defect).
+	 *
+	 * A genuine activation supersedes the prior accepted owner BEFORE the
+	 * successor's own independently identified runtime start can bind — the
+	 * exact symmetric contract of the queued `pending_prompt_submitted`
+	 * supersession. The successor then binds from its OWN `iteration_start`. No
+	 * safety rule is relaxed: the admission fence is unchanged, and a stale /
+	 * foreign terminal from the displaced occurrence is still rejected (the
+	 * pending-start interval + single-slot displaced guard).
+	 */
+	notifyTrustedTaskActivation(): void {
+		this.supersedeAcceptedOwner()
+	}
+
+	/**
 	 * ACT-CLINEMM-OPD-01-C3-C6/C7 — bind the accepted owner to an independently
 	 * published occurrence identity and leave the pending-start interval.
 	 *

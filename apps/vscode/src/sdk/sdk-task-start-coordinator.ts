@@ -174,6 +174,21 @@ export interface SdkTaskStartCoordinatorOptions {
 	 * compiling; production always supplies it.
 	 */
 	beginTaskObservationLifecycle?: (taskId: string) => void
+	/**
+	 * ACT-CLINEMM-OPD-01-C9 — TRUSTED ACTIVATION BOUNDARY notification.
+	 *
+	 * Invoked (when supplied) at the EXACT activation boundary of a genuine new
+	 * task (`initTask`) or resumed / regenerated task
+	 * (`reinitExistingTaskFromId`), immediately BEFORE the `streaming` turn-phase
+	 * write and therefore BEFORE the successor's own runtime start identity can
+	 * bind. The host wires it to the session-event coordinator's
+	 * `notifyTrustedTaskActivation`, so a fresh task on a reused controller
+	 * supersedes any predecessor accepted-owner authority.
+	 *
+	 * Optional so existing hand-built coordinator harnesses keep compiling;
+	 * production always supplies it.
+	 */
+	onTrustedTaskActivation?: () => void
 }
 
 export class SdkTaskStartCoordinator {
@@ -533,6 +548,12 @@ export class SdkTaskStartCoordinator {
 				//   5. A subsequent `postStateToWebview()` follows below so
 				//      the webview observes the streaming phase. The order
 				//      is asserted by CORRECTION03-1.
+				// ACT-CLINEMM-OPD-01-C9 — TRUSTED ACTIVATION BOUNDARY: a genuine
+				// new-task activation supersedes any predecessor accepted-owner
+				// authority BEFORE the successor's own independently identified
+				// runtime start can bind (the symmetric counterpart of the queued
+				// `pending_prompt_submitted` supersession).
+				this.options.onTrustedTaskActivation?.()
 				this.options.setTurnPhase("streaming", undefined, "task-start-init-task")
 
 				const newHistoryItem = this.options.createHistoryItemFromSession(
@@ -677,6 +698,10 @@ export class SdkTaskStartCoordinator {
 			// phase to the webview (the resume path makes this ordering
 			// explicit; the new-task path's identical ordering is asserted
 			// by CORRECTION03-1).
+			// ACT-CLINEMM-OPD-01-C9 — TRUSTED ACTIVATION BOUNDARY: a genuine
+			// resume/regenerate activation supersedes any predecessor accepted-owner
+			// authority BEFORE the resumed occurrence's own runtime start can bind.
+			this.options.onTrustedTaskActivation?.()
 			this.options.setTurnPhase("streaming", undefined, "task-start-reinit-existing-task")
 			await this.options.postStateToWebview()
 

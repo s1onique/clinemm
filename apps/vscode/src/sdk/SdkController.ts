@@ -3771,6 +3771,14 @@ export class Controller {
 			// new-task or resume lifecycle.
 			setTurnPhase: (phase, anchorTs, writerId) =>
 				this.turnStateTracker.setWithWriter(phase, anchorTs, this.writerIdentity(writerId ?? "unknown-legacy-writer")),
+			// ACT-CLINEMM-OPD-01-C9 — TRUSTED ACTIVATION BOUNDARY: a genuine
+			// new-task or resume activation supersedes any predecessor
+			// accepted-owner authority in the session-event coordinator BEFORE
+			// the successor's own runtime start identity binds. Closes the
+			// reused-controller / fresh-task route (writers
+			// `task-start-init-task` / `task-start-reinit-existing-task`) that
+			// never emits `pending_prompt_submitted`.
+			onTrustedTaskActivation: () => this.sessionEvents?.notifyTrustedTaskActivation(),
 			captureProviderApiError: (event) => this.captureProviderFailure(event),
 			postStateToWebview: () => this.postStateToWebview(),
 		})

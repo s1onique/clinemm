@@ -675,6 +675,13 @@ export default defineConfig({
 			// producer / sink / retention / resolver must share ONE module
 			// instance), the same posture as the OPD C3-C5 witness above.
 			"src/sdk/__tests__/opd01c5c4.aa0509-non-interference.test.ts",
+			// ACT-CLINEMM-OPD-01-C9: the accepted-owner lifecycle / terminal
+			// liveness witness runs ONLY under its OWN dedicated route config
+			// `vitest.config.opd01c9.ts` (compiled `@cline/core` dist alias —
+			// producer / sink / retention / resolver must share ONE module
+			// instance), the same posture as the OPD C3-C4/C3-C5/C5-C4 witnesses
+			// above.
+			"src/sdk/__tests__/opd01c9.accepted-owner-lifecycle.test.ts",
 		],
 		// Several suites lazily `await import()` their subject inside the first test
 		// (needed so vi.mock factories apply first). That import pulls in heavy
