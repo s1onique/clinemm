@@ -70,14 +70,20 @@ include "sdt03.bounded-composition.dfy"
 /** Caller's running order state (-1 initially) — mirrors `previousOrdinal`. */
 datatype CallerConfig = CallerConfig(previousOrdinal: int)
 
-/** One selection's OBSERVED receiving facts (premises E1/E2). */
+/** One selection's OBSERVED receiving facts (premises E1/E2).
+ *  `span` is the REQUESTED span (charged conservatively); `returnedLines` is
+ *  the ACTUAL RETURNED line extent (E1 observation). `extentShort` is the
+ *  caller's observed verdict that the actual returned extent was shorter than
+ *  the requested window (EOF / line clip). The requested span is NEVER treated
+ *  as the returned extent. */
 datatype CallerObservation = CallerObservation(
 	ordinal: nat,
 	span: nat,
 	cost: nat,
 	observableMatchHeld: bool,
 	clipped: bool,
-	extentShort: bool)
+	extentShort: bool,
+	returnedLines: nat)
 
 /**
  * The composed caller transition for ONE selection, in the EXACT production
@@ -146,11 +152,63 @@ lemma Lemma_CallerMismatchNeverComplete(s: State, cfg: CallerConfig, obs: Caller
 {
 }
 
-/** P5-B: a CLIPPED / SHORT range is never reported complete. */
-lemma Lemma_CallerClipNeverComplete(s: State, cfg: CallerConfig, obs: CallerObservation, c: Ceilings)
-	requires CallerSelectionStep(s, cfg, obs, c).admitted
+/**
+ * PROOF-ONLY projection `RangeRetained`: the retained-range ADMISSION premise,
+ * evaluated at the `range_admitted` admission boundary BEFORE the clip
+ * observation. It distinguishes the RETENTION of an admitted range from the
+ * returned Outcome's FINAL EVENT ACKNOWLEDGEMENT (`admitted`). `range_clipped`
+ * is a non-terminal coverage event: it records `partialCoverage` and returns
+ * `admitted=false`, but the range was ALREADY retained and its requested span
+ * charged. The historical lemma required the FINAL event's `admitted`, which is
+ * contradictory on the clipping branch (hence vacuous); this predicate names
+ * the reachable premise instead.
+ */
+predicate RangeRetained(s: State, cfg: CallerConfig, obs: CallerObservation, c: Ceilings) {
+	!IsTerminal(s) &&
+	obs.ordinal as int > cfg.previousOrdinal &&
+	obs.ordinal < s.matches &&
+	Step(s, DispatchAttempted, c).admitted &&
+	obs.observableMatchHeld &&
+	Step(Step(s, DispatchAttempted, c).state, RangeAdmitted(obs.ordinal, obs.span, obs.cost), c).admitted
+}
+
+/** E1: the caller reports the ACTUAL RETURNED extent, not the request. */
+predicate ExtentObserved(obs: CallerObservation) {
+	obs.extentShort ==> obs.returnedLines < obs.span
+}
+
+/**
+ * P5-B (CORRECTED, non-vacuous): a CLIPPED / SHORT RETAINED range is never
+ * reported complete (nor a false empty success). The premise is the REACHABLE
+ * retained-range admission (`RangeRetained`), NOT the contradictory final-event
+ * acknowledgement. Establishes: the original range admission is conserved
+ * (`admittedRanges + 1`), the requested span charge is retained, partial
+ * coverage is recorded, and the classification is neither complete nor
+ * no_matches.
+ */
+lemma Lemma_CallerClipRetainedNeverComplete(s: State, cfg: CallerConfig, obs: CallerObservation, c: Ceilings)
+	requires RangeRetained(s, cfg, obs, c)
 	requires obs.clipped || obs.extentShort
+	ensures CallerSelectionStep(s, cfg, obs, c).state.admittedRanges == s.admittedRanges + 1
+	ensures CallerSelectionStep(s, cfg, obs, c).state.spanLines == s.spanLines + obs.span
+	ensures CallerSelectionStep(s, cfg, obs, c).state.partialCoverage
 	ensures Classify(CallerSelectionStep(s, cfg, obs, c).state).status != complete
+	ensures Classify(CallerSelectionStep(s, cfg, obs, c).state).status != no_matches
+{
+}
+
+/**
+ * P3/P5-B (E1 extent relation): the charged span is the REQUESTED span even
+ * when the ACTUAL returned extent is short; the returned extent is NOT
+ * substituted for the charged span, and a short return still records partial
+ * coverage.
+ */
+lemma Lemma_RequestedSpanChargedNotReturnedExtent(s: State, cfg: CallerConfig, obs: CallerObservation, c: Ceilings)
+	requires RangeRetained(s, cfg, obs, c)
+	requires obs.extentShort
+	requires ExtentObserved(obs)
+	ensures obs.returnedLines < obs.span
+	ensures CallerSelectionStep(s, cfg, obs, c).state.spanLines == s.spanLines + obs.span
 	ensures CallerSelectionStep(s, cfg, obs, c).state.partialCoverage
 {
 }
@@ -298,6 +356,83 @@ lemma Lemma_IndependentRequestIsolated(es: seq<Event>, c: Ceilings)
 {
 	Lemma_InitialValid(c);
 	Lemma_RunPreservesValid(Initial(), es, c);
+}
+
+
+// ===========================================================================
+// 5. Non-vacuity: concrete REACHABLE clipped / short retained-range traces
+// ===========================================================================
+// `dafny verify` proves these methods; the assertions FAIL if the premises do
+// NOT hold on the concrete reachable trace, so a successful verify of these
+// methods demonstrates the clipping lemma is NOT vacuous. This is a proof of
+// REACHABILITY + PREMISE ESTABLISHMENT, not a mere verify count.
+
+/** A witness ceiling configuration for the non-vacuity traces. */
+function WitnessCeilings(): Ceilings {
+	Ceilings(50, 20, 8, 12, 48, 10, 100000, 1)
+}
+
+/** A REACHABLE `Run` trace from `Initial()`: one candidate, one admitted match,
+ *  zero selections. */
+function ReachedOneMatch(): State {
+	Run(Initial(), [
+		DispatchAttempted,
+		CandidateAdmitted(1),
+		DispatchAttempted,
+		MatchAdmitted(1)
+	], WitnessCeilings())
+}
+
+/** Non-vacuity (CLIPPED): ALL premises of the corrected clipping lemma are
+ *  established on a concrete reachable trace, the lemma is applied, and the
+ *  resulting properties are checked. */
+method NonvacuityClippedRetained() {
+	var c := WitnessCeilings();
+	var s := ReachedOneMatch();
+	var obs := CallerObservation(0, 1, 2, true, true, false, 1);
+	var cfg := CallerConfig(-1);
+	assert s.matches == 1;
+	assert RangeRetained(s, cfg, obs, c);
+	assert obs.clipped || obs.extentShort;
+	Lemma_CallerClipRetainedNeverComplete(s, cfg, obs, c);
+	var out := CallerSelectionStep(s, cfg, obs, c);
+	assert out.state.admittedRanges == s.admittedRanges + 1;
+	assert out.state.spanLines == s.spanLines + obs.span;
+	assert out.state.partialCoverage;
+	assert Classify(out.state).status != complete;
+}
+
+/** Non-vacuity (SHORT / extent-short): the actual returned extent (1) is
+ *  shorter than the requested span (6); the requested span is still charged and
+ *  partial coverage recorded. */
+method NonvacuityExtentShortRetained() {
+	var c := WitnessCeilings();
+	var s := ReachedOneMatch();
+	var obs := CallerObservation(0, 6, 2, true, false, true, 1);
+	var cfg := CallerConfig(-1);
+	assert obs.returnedLines < obs.span;
+	assert ExtentObserved(obs);
+	assert RangeRetained(s, cfg, obs, c);
+	Lemma_RequestedSpanChargedNotReturnedExtent(s, cfg, obs, c);
+	Lemma_CallerClipRetainedNeverComplete(s, cfg, obs, c);
+	var out := CallerSelectionStep(s, cfg, obs, c);
+	assert out.state.spanLines == s.spanLines + obs.span;
+	assert out.state.partialCoverage;
+}
+
+/** Non-vacuity CONTROL (HEALTHY, unclipped): the same retained-range admission
+ *  with NO clip records NO partial coverage and admits the range. */
+method NonvacuityHealthyRetained() {
+	var c := WitnessCeilings();
+	var s := ReachedOneMatch();
+	var obs := CallerObservation(0, 1, 2, true, false, false, 1);
+	var cfg := CallerConfig(-1);
+	assert RangeRetained(s, cfg, obs, c);
+	assert !(obs.clipped || obs.extentShort);
+	var out := CallerSelectionStep(s, cfg, obs, c);
+	assert out.state.admittedRanges == s.admittedRanges + 1;
+	assert out.state.spanLines == s.spanLines + obs.span;
+	assert !out.state.partialCoverage;
 }
 
 

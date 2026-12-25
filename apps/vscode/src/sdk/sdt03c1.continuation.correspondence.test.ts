@@ -20,6 +20,7 @@ import * as os from "node:os"
 import * as path from "node:path"
 import type { AgentToolContext } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { compareRawStreams, SDT03C1_ROW_FRAMING, SDT03C1_ROW_SCHEMA } from "./__tests__/fixtures/sdt03c1.raw-stream-comparator"
 import { createSessionCodeIntelligenceReadAuthority } from "./code-intelligence-session-authority"
 import { applyDogfoodFeatureActivationProfile, resetDogfoodFeatureActivationProfile } from "./dogfood-feature-activation"
 import { DEFAULT_EXACT_CONTENT_SEARCH_RUNTIME as DEFAULT_SEARCH_RUNTIME } from "./exact-content-search"
@@ -31,6 +32,9 @@ import type {
 	WorkspaceReadCompositionResult,
 	WorkspaceReadCompositionRuntime,
 } from "./workspace-read-composition"
+
+/** The frozen oracle file's RAW text (parsed by the shared raw comparator). */
+const ORACLE_RAW_TEXT = fs.readFileSync(path.join(__dirname, "__tests__", "fixtures", "sdt03c1.oracle-rows.txt"), "utf8")
 
 function ctx(overrides: Partial<AgentToolContext> = {}): AgentToolContext {
 	return { agentId: "sdt03c1-corr", iteration: 1, ...overrides } as AgentToolContext
@@ -484,24 +488,32 @@ describe("SDT-03 C1 continuation production ↔ verified-closure-model correspon
 		})
 	}
 
-	it("denominator: missing / duplicate / extra / malformed / mismatch are all zero", async () => {
+	it("denominator (shared raw comparator): missing / duplicate / extra / malformed / unknown / mismatch are all zero", async () => {
 		const rows = await observedRows()
-		const names = [...DYNAMIC_IDS] as string[]
-		const unique = new Set(names)
-		const duplicates = names.length - unique.size
-		const missing = [...unique].filter((n) => !rows.has(n) || !oracle.has(n)).length
-		const extra = [...oracle.keys()].filter((n) => !unique.has(n)).length
-		let malformed = 0
-		const shape =
-			/^SDT03C1\|[A-Za-z0-9-]+\|status=[a-z_]+\|cause=[a-z_]+\|dispatches=\d+\|candidates=\d+\|matches=\d+\|ranges=\d+\|span=\d+$/
-		for (const r of [...rows.values(), ...oracle.values()]) if (!shape.test(r)) malformed += 1
-		let mismatches = 0
-		for (const n of unique) if (rows.get(n) !== oracle.get(n)) mismatches += 1
-		expect(duplicates).toBe(0)
-		expect(missing).toBe(0)
-		expect(extra).toBe(0)
-		expect(malformed).toBe(0)
-		expect(mismatches).toBe(0)
+		const observedRaw = [...DYNAMIC_IDS].map((id) => rows.get(id) ?? "").join("\n")
+		const verdict = compareRawStreams({
+			schema: SDT03C1_ROW_SCHEMA,
+			framing: SDT03C1_ROW_FRAMING,
+			roster: [...DYNAMIC_IDS],
+			oracleRaw: ORACLE_RAW_TEXT,
+			observedRaw,
+		})
+		expect(verdict.rosterCount).toBe(DYNAMIC_IDS.length)
+		expect(verdict.oracleRawCount).toBe(DYNAMIC_IDS.length)
+		expect(verdict.observedRawCount).toBe(DYNAMIC_IDS.length)
+		expect(verdict.oracleUniqueCount).toBe(DYNAMIC_IDS.length)
+		expect(verdict.observedUniqueCount).toBe(DYNAMIC_IDS.length)
+		expect(verdict.discrepancies).toEqual({
+			duplicateId: 0,
+			duplicateRoster: 0,
+			malformed: 0,
+			unknownLine: 0,
+			missing: 0,
+			extra: 0,
+			mismatch: 0,
+			mismatchIds: [],
+		})
+		expect(verdict.ok).toBe(true)
 	})
 
 	it("comparator self-test: detects a MISMATCH field", async () => {
