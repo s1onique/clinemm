@@ -142,3 +142,94 @@ Artifact qualification: NOT_EXECUTED_OPERATOR_OWNED.
 Live qualification: PENDING_OPERATOR.
 No VSIX, packaging, installation, push or live validation was performed.
 
+
+---
+
+## Milestone 2 addendum — delivered increments (D2 partial)
+
+The Milestone-1 snapshot above is **superseded for delivery accounting** by the
+increments below. All are qualification-only (`PRODUCTION_DELTA=NONE`), all are
+committed on the `main` C13 line above the entry subject
+`b9a689feb657c878d8055980d0b91cbf23d11eb6`, and each was executed GREEN in this
+subject before commit. The `evidence/` directory (not this narrative) is the
+receipt surface; every log named below is committed and hashed in
+`SHA256SUMS`.
+
+### Implemented discriminators
+
+| Commit | Increment |
+| --- | --- |
+| `1dad6832f` | Authoritative **writer-derived** publication classification: `controller-cancel-task` resumable is an independent CONTROL (never a settlement), an unknown writer fails closed as `UNCLASSIFIED` and is never absorbed, the observed interrupted-release writer is registered from real-seam evidence, and P1 publication multiplicity is computed over the real traces with effective and raw counts kept separate plus per-occurrence multiplicity (distinct occurrences diagnostic only). |
+| `47cbded6a` | **F4** real terminal-phase authority roster — `awaiting_followup` / `resumable` / correlated error each with its own observed writer and occurrence; the genuine error settlement is warranted by the real run-failed translation, never inferred from a phase label. |
+| `75cc69e06` | **F3** terminal-admission rejection-before-mutation — stale/mismatched, foreign and missing terminals leave translator, marker, running, phase, cause, authority and publication state unchanged; a matching admitted genuine terminal is the positive control that does mutate. |
+| `35fd0ed91` | **F5** stateful A→B→C legal activation/bind/settlement chain on ONE controller (distinct generations/owners): duplicate current authentic terminal, repeated marker re-evaluation and stale old authentic terminals each add no effective publication; a distinct-occurrence positive control does. |
+| `3dd8376d8` | **F1** pending-start activation launching NO runtime (trusted activation observed before committed streaming/dispatch), genuine successor bind plus own-occurrence settlement, non-owner start cannot bind. |
+| `47e195e0c` | **F1** steer leg through the REAL `PendingPromptsController.enqueue` + `consumeSteer` (`pending_prompt_submitted` supersedes into pending-start with ONE streaming CONTROL write, no owner, no runtime launch). |
+| `2cd5ccb7a` | **F6** source-ordered release-branch discrimination from OBSERVED release-context inputs (scope → generation → authority → blocker): retain decided at branch 8, obsolete discard decided at branch 6 before the blocker; unobserved jobs/containment predicates are reported honestly and never supplied. |
+| `ea1947fbc` | **F6** completion-barrier control on the real seam (no completion request ⇒ zero publications), kept distinct from the Q5 deferred-continuation release. |
+| `6acfabf7d` | **F6** completion-barrier roster inside the incumbent `w3b-c` witness (requested-only = 0 applied settlements; independently applied = 1; same-occurrence repeat adds none; no-request control = 0). |
+| `fb6e7348f` | Register the observed independently-applied Completed writer (`session-event-turn-complete-completed`) in the shared writer-derived classifier and assert the applied settlement authority by writer identity. |
+| `95f99a895` | Strict fail-closed contract roster for the four `C13_VCC03I` rows (exact required id set, no missing/extra/duplicate row, every mandated field a non-empty string). |
+| `aa2c5b7a5` | **F6** completed-marker **SURVIVED** provenance row — the Q5 marker is observed PRESENT before the authoritative completed commit and still PRESENT after it on the same harness, with the observed writer and commit/submission evidence. Survival is proven by before/after provenance, never by the phase label. |
+| `d260fc8ae` | **F1** fresh reused-controller `initTask` leg inside the incumbent C7 witness — S7 abandoned-operation fence conserved (authority/boundary/occurrence unchanged, 0 send delta, the abandoned intent settles `undefined`) and the S8 current positive control proceeds, genuinely distinct from A and B. |
+| `7d9a0d933` | Fail-closed **strict roster counts** on both new C13 observer rows: `OPD01C9C1C13_SURVIVED_ROSTER` and `OPD01C9C1C13_F1_ROSTER` each report `required=executed=compared=passed=1` with empty missing/extra/duplicate lists. |
+| `d0106003e` | **Milestone 1** (see above): the four missing corrected C11 comparisons and the strict 10-row roster, 10/10/10/10. |
+
+
+### Conservation evidence (executed, captured)
+
+- `evidence/c13-w2-c13-filtered-tests.log` — the C13 filtered suite through the
+  incumbent `vitest.config.opd01c9c1c11.ts`: `Tests 11 passed | 55 skipped (66)`,
+  exit 0.
+- `evidence/c13-w2-inherited-c3c9-f2-route.log` — the inherited C3–C9 route
+  (`vitest.config.opd01c9c1c3.ts`) unmodified: 8 files, 51 tests, exit 0.
+- `evidence/c13-w2-inherited-c7-f2-26row-route.log` — the inherited F2 route
+  (`vitest.config.opd01c9c1c7.ts`): `OPD01C9C1C7_COMPARED_ROWS=26`,
+  `OPD01C9C1C7_ROSTER_PROBLEMS=[]`, `OPD01C9C1C7_IDENTITY_PROBLEMS=[]`, 54 tests,
+  exit 0. The frozen 26-id roster is `S0_FRESH..S8_CURRENT_OPERATION_PROCEEDS`
+  (9) plus `F2_0_FRESH..F2_16_STALE_B_TERMINAL` (17), and it carries the S7
+  abandoned-operation fence and the S8 positive control inside the compared set.
+- `evidence/c13-w2-inherited-c7-f1-fresh-inittask-route.log` — the same route
+  with the new C13-F1 leg: 55 tests, exit 0, the
+  `OPD01C9C1C13_F1_FRESH_INITTASK` fence/positive-control observations, and the
+  26-row roster still GREEN.
+- `evidence/c13-w2-observer-strict-rosters-c11-route.log` and
+  `evidence/c13-w2-observer-strict-rosters-c7-route.log` — the two observer
+  strict rosters GREEN alongside the corrected 10/10/10/10 roster
+  (`OPD01C9C1C13_ROSTER`, `OPD01C9C1C13_MISMATCHES=[]`).
+
+### Honest limitations (not claimed)
+
+- The C13 **observer** rows (four `C13_VCC03I`,
+  `C13_F6_COMPLETED_MARKER_SURVIVED`,
+  `C13_F1_FRESH_INITTASK_S7_FENCE_S8_POSITIVE_CONTROL`, plus the F1/F3/F4/F5/F6/P1
+  rows) are **not yet bound into the final compiled roster**: the versioned
+  oracle `verification/opd01c9c1c13.harness.dfy` emits only the ten corrected
+  rows. That binding is Milestone-4 gate-side work
+  (`gate/kernels.ts::OPD_TARGET` plus the incumbent `opd01c5`
+  roster/source-admission route).
+- Milestone 3 (fresh mandatory `dafny verify` **and** `dafny audit` of the final
+  closure, compiled-artifact identity binding, M1–M4 and comparator corruption
+  controls with exact-byte restore and GREEN rerun) is **not** delivered.
+- Milestone 4 (canonical scoped native VTK receipt for
+  `opd01-canonical-adversarial-gate`, affected bound-CQ exact-source renewal
+  with the OPD native scope reported **UNBOUND**) is **not** delivered.
+- The two host gates remain **deliberately unconsumed**.
+- One self-inflicted defect inside `d260fc8ae` is recorded honestly: the C13-F1
+  insertion first left an extra closing brace (`[PARSE_ERROR] Unexpected token`,
+  the test file reported `1 failed | 10 passed`, exit 1); the stray brace was
+  removed and the unmodified route re-run GREEN. The committed bytes are the
+  repaired ones.
+
+No fresh D1 credit is claimed by this addendum; the terminal disposition of this
+continuation remains **D2 —
+`OPD01_C9_C1_CONTINUATION13_QUALIFICATION_PARTIAL_EXACT_REOPEN_REQUIRED`**, root
+**NOT** attested.
+
+Exact reopen: bind the six C13 observer rows into the final compiled roster via
+`gate/kernels.ts::OPD_TARGET` and the incumbent `opd01c5` route, then run the
+fresh mandatory `dafny verify` **and** `dafny audit` of that final closure with
+compiled-artifact and toolchain identity binding, the mutant/corruption controls
+with exact-byte restore, the canonical scoped VTK receipt, the affected bound-CQ
+renewal, and the two registered host gates last.
+
