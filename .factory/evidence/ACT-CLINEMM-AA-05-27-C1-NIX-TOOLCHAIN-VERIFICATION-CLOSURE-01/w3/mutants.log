@@ -1,0 +1,35 @@
+=== mutX1-catalog-omit-nix
+    applied: True rejected: True intended_lemma_reported: True exit: 4
+    ERR: aa0527c1.nix-toolchain-verification.dfy(92,2): Error: assertion might not hold
+    ERR: aa0527c1.nix-toolchain-verification.dfy(100,2): Error: assertion might not hold
+    ERR: aa0527c1.nix-toolchain-verification.dfy(108,2): Error: assertion might not hold
+    ERR: aa0527c1.nix-toolchain-verification.dfy(293,20): Error: assertion might not hold
+=== mutX2-consent-old-grant-obtains-nix
+    applied: True rejected: True intended_lemma_reported: True exit: 4
+    ERR: aa0527c1.nix-toolchain-verification.dfy(209,0): Error: a postcondition could not be proved on this return path
+    ERR: aa0527c1.nix-toolchain-verification.dfy(225,0): Error: a postcondition could not be proved on this return path
+    ERR: aa0527c1.nix-toolchain-verification.dfy(232,0): Error: a postcondition could not be proved on this return path
+=== mutX3-exit-only-weakened-identity
+    applied: True rejected: True intended_lemma_reported: True exit: 4
+    ERR: aa0527c1.nix-toolchain-verification.dfy(369,0): Error: a postcondition could not be proved on this return path
+    ERR: aa0527c1.nix-toolchain-verification.dfy(377,0): Error: a postcondition could not be proved on this return path
+    ERR: aa0527c1.nix-toolchain-verification.dfy(491,0): Error: a postcondition could not be proved on this return path
+    ERR: aa0527c1.nix-toolchain-verification.dfy(646,0): Error: a postcondition could not be proved on this return path
+=== mutX4-stale-receipt-acceptance
+    applied: True rejected: True intended_lemma_reported: True exit: 4
+    ERR: aa0527c1.nix-toolchain-verification.dfy(539,0): Error: a postcondition could not be proved on this return path
+=== mutX5-failed-inconclusive-promoted
+    applied: True rejected: True intended_lemma_reported: True exit: 4
+    ERR: aa0527c1.nix-toolchain-verification.dfy(355,0): Error: a postcondition could not be proved on this return path
+    ERR: aa0527c1.nix-toolchain-verification.dfy(472,0): Error: a postcondition could not be proved on this return path
+    ERR: aa0527c1.nix-toolchain-verification.dfy(646,0): Error: a postcondition could not be proved on this return path
+=== mutX6-readiness-grants-authority
+    applied: True rejected: True intended_lemma_reported: True exit: 4
+    ERR: aa0527c1.nix-toolchain-verification.dfy(677,0): Error: a postcondition could not be proved on this return path
+    ERR: aa0527c1.nix-toolchain-verification.dfy(683,0): Error: a postcondition could not be proved on this return path
+=== mutX7-corpus-appended-occurrence
+    applied: True rejected: True intended_lemma_reported: True exit: 4
+    ERR: aa0527c1.nix-toolchain-verification.dfy(788,0): Error: a postcondition could not be proved on this return path
+ALL_MUTANTS_REJECTED=True
+BASE_RESTORED_GREEN=True
+BASE_TAIL= | Dafny program verifier finished with 75 verified, 0 errors

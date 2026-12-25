@@ -1,0 +1,18 @@
+(node:37425) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+stdout | src/sdk/aa0527c1.nix.red-probe.test.ts > AA-05-27-C1 W0 — RED: Nix gap at the REAL producer and consumer > a genuine host capability for nix is refused unknown_tool_identity; zero Nix children launch
+AA0527C1_RED sentinelCount=0 nixOutcome=VERIFICATION_REFUSED consumerOmitsNix=true
+
+ ✓ src/sdk/aa0527c1.nix.red-probe.test.ts (1 test) 7ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:16:38
+   Duration  2.68s (transform 1.80s, setup 2.10s, import 526ms, tests 7ms, environment 0ms)
+

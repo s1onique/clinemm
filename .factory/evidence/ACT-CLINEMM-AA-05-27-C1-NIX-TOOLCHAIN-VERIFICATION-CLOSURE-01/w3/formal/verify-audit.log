@@ -1,0 +1,23 @@
+DAFNY_VERSION=4.11.0
+SUBJECT_HEAD=173b053a4b2c7087d5ba9c723255ff554fcac1b3
+SUBJECT_TREE=475649001434237e01a8d366e2d29f1198a378d7
+MODEL_SHA256=6ff8632e43fd74d727c31d67d9cfeb2f2c83d2ac4626b4d4beb89cd49a4a4e6d
+HARNESS_SHA256=2ff7da13754f2488af23a3bb40e429b357e78f0e84b5d4555edb83b9b3f40fbe
+=== dafny verify aa0527c1.nix-toolchain-verification.dfy ===
+
+Dafny program verifier finished with 75 verified, 0 errors
+VERIFY_EXIT=0
+=== dafny audit aa0527c1.nix-toolchain-verification.dfy ===
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+AUDIT_EXIT=0
+=== dafny verify aa0527c1.correspondence-harness.dfy ===
+
+Dafny program verifier finished with 6 verified, 0 errors
+HARNESS_VERIFY_EXIT=0
+=== dafny audit aa0527c1.correspondence-harness.dfy ===
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+HARNESS_AUDIT_EXIT=0

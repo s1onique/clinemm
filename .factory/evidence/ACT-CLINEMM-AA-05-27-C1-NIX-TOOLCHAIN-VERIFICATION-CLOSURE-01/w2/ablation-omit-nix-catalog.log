@@ -1,0 +1,255 @@
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+xx···xxxxxxx·xxx·
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts > AA-05-27-C1 N1 — catalog and authorization > the closed catalog is exactly five fixed identities; four old entries unchanged; nix is --version only
+AssertionError: expected [ 'bun', 'bunx', 'node', 'npx' ] to deeply equal [ 'bun', 'bunx', 'node', 'npx', 'nix' ]
+
+- Expected
++ Received
+
+  [
+    "bun",
+    "bunx",
+    "node",
+    "npx",
+-   "nix",
+  ]
+
+ ❯ src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts:252:17
+    250|  it("the closed catalog is exactly five fixed identities; four old ent…
+    251|   const tools = TOOLCHAIN_VERIFICATION_CATALOG.map((entry) => entry.to…
+    252|   expect(tools).toEqual(["bun", "bunx", "node", "npx", "nix"])
+       |                 ^
+    253|   expect(CATALOG_TOOLS).toEqual(["bun", "bunx", "node", "npx", "nix"])
+    254|   // Original four entries keep their argv and identity matchers uncha…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts > AA-05-27-C1 N1 — catalog and authorization > an unknown identity is refused with zero start; nix still verifies through the fixed path
+AssertionError: expected 'VERIFICATION_REFUSED' to be 'VERIFIED_AVAILABLE' // Object.is equality
+
+Expected: "VERIFIED_AVAILABLE"
+Received: "VERIFICATION_REFUSED"
+
+ ❯ src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts:301:73
+    299|   expect(rm?.recorded).toBe(false)
+    300|   expect(sentinelCount(rmSentinel)).toBe(0)
+    301|   expect(result.results.find((entry) => entry.tool === "nix")?.outcome…
+       |                                                                         ^
+    302|   emitObs("n1-unknown-refused", {
+    303|    outcome: "VERIFICATION_REFUSED:unknown_tool_identity",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts > AA-05-27-C1 N2 — positive composed flow (producer -> provider -> consumer) > verifies the fixed nix identity once and delivers KNOWN_AVAILABLE for Nix through the real consumer
+AssertionError: expected undefined to be 'VERIFIED_AVAILABLE' // Object.is equality
+
+- Expected:
+"VERIFIED_AVAILABLE"
+
++ Received:
+undefined
+
+ ❯ src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts:397:24
+    395|
+    396|   const nix = result.results.find((entry) => entry.tool === "nix")
+    397|   expect(nix?.outcome).toBe("VERIFIED_AVAILABLE")
+       |                        ^
+    398|   expect(nix?.recorded).toBe(true)
+    399|   expect(nix?.reason).toBe("identity_observed")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts > AA-05-27-C1 N3 — genuine negative vs failed/inconclusive > an isolated command-resolution negative in a valid context is OBSERVED_UNAVAILABLE / KNOWN_UNAVAILABLE
+AssertionError: expected undefined to be 'OBSERVED_UNAVAILABLE' // Object.is equality
+
+- Expected:
+"OBSERVED_UNAVAILABLE"
+
++ Received:
+undefined
+
+ ❯ src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts:454:24
+    452|   const result = await underTest.producer.verify(authorize(underTest))
+    453|   const nix = result.results.find((entry) => entry.tool === "nix")
+    454|   expect(nix?.outcome).toBe("OBSERVED_UNAVAILABLE")
+       |                        ^
+    455|   expect(nix?.recorded).toBe(true)
+    456|   expect(nix?.reason).toBe("identity_absent")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+ FAIL  src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts > AA-05-27-C1 N3 — genuine negative vs failed/inconclusive > a nonzero exit with valid-looking stdout, and exit 0 with wrong brand/bare version, are not positive
+AssertionError: expected undefined to be 'VERIFICATION_FAILED' // Object.is equality
+
+- Expected:
+"VERIFICATION_FAILED"
+
++ Received:
+undefined
+
+ ❯ src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts:477:23
+    475|   const rn = await nonzero.producer.verify(authorize(nonzero))
+    476|   const n1 = rn.results.find((entry) => entry.tool === "nix")
+    477|   expect(n1?.outcome).toBe("VERIFICATION_FAILED")
+       |                       ^
+    478|   expect(n1?.recorded).toBe(false)
+    479|   expect(observationFor(nonzero.provider, "nix")).toBeUndefined()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+
+ FAIL  src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts > AA-05-27-C1 N3 — genuine negative vs failed/inconclusive > malformed/trailing/multiline stdout is INCONCLUSIVE and records nothing
+AssertionError: expected undefined to be 'VERIFICATION_INCONCLUSIVE' // Object.is equality
+
+- Expected:
+"VERIFICATION_INCONCLUSIVE"
+
++ Received:
+undefined
+
+ ❯ src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts:519:25
+    517|    const result = await underTest.producer.verify(authorize(underTest))
+    518|    const nix = result.results.find((entry) => entry.tool === "nix")
+    519|    expect(nix?.outcome).toBe("VERIFICATION_INCONCLUSIVE")
+       |                         ^
+    520|    expect(nix?.recorded).toBe(false)
+    521|    expect(observationFor(underTest.provider, "nix")).toBeUndefined()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+
+ FAIL  src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts > AA-05-27-C1 N3 — genuine negative vs failed/inconclusive > a timeout is INCONCLUSIVE and records nothing
+AssertionError: expected undefined to be 'VERIFICATION_INCONCLUSIVE' // Object.is equality
+
+- Expected:
+"VERIFICATION_INCONCLUSIVE"
+
++ Received:
+undefined
+
+ ❯ src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts:537:24
+    535|   const result = await underTest.producer.verify(authorize(underTest))
+    536|   const nix = result.results.find((entry) => entry.tool === "nix")
+    537|   expect(nix?.outcome).toBe("VERIFICATION_INCONCLUSIVE")
+       |                        ^
+    538|   expect(nix?.reason).toBe("invocation_timed_out")
+    539|   expect(nix?.recorded).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+ FAIL  src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts > AA-05-27-C1 N3 — genuine negative vs failed/inconclusive > aborted before launch and during a process never records readiness; provider disposal refuses
+AssertionError: expected undefined to be 'VERIFICATION_INCONCLUSIVE' // Object.is equality
+
+- Expected:
+"VERIFICATION_INCONCLUSIVE"
+
++ Received:
+undefined
+
+ ❯ src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts:557:23
+    555|   const rb = await before.producer.verify(authorize(before), { signal:…
+    556|   const n1 = rb.results.find((entry) => entry.tool === "nix")
+    557|   expect(n1?.outcome).toBe("VERIFICATION_INCONCLUSIVE")
+       |                       ^
+    558|   expect(n1?.reason).toBe("aborted")
+    559|   expect(sentinelCount(beforeSentinel)).toBe(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+
+ FAIL  src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts > AA-05-27-C1 N4 — context / freshness / lifecycle > a missing nix receipt is UNKNOWN; after verification it is KNOWN_AVAILABLE
+AssertionError: expected '[toolchain-readiness] tool=nix readin…' to contain 'readiness=KNOWN_AVAILABLE'
+
+Expected: "readiness=KNOWN_AVAILABLE"
+Received: "[toolchain-readiness] tool=nix readiness=UNKNOWN reason=WRONG_TOOL next=Configure the toolchain in the host's approved execution environment (or have the host record a trusted observation for this context); no automatic discovery or execution is performed.","error":"Command exited with code 127","success":false}]"
+
+ ❯ src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts:605:21
+    603|   const after = await runThroughTool(tool2, "nix --version")
+    604|   const afterLine = readinessLine(after, "nix")
+    605|   expect(afterLine).toContain("readiness=KNOWN_AVAILABLE")
+       |                     ^
+    606|   emitObs("n4-missing-unknown", {
+    607|    beforeVerdict: parseReadiness(beforeLine).verdict,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+
+ FAIL  src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts > AA-05-27-C1 N4 — context / freshness / lifecycle > owner revoke/replace and context invalidation clear the nix receipt (no cross-context positive)
+AssertionError: expected undefined to be defined
+ ❯ src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts:680:50
+    678|   writeFixtureTool(revoke.fixtureDir, "nix", NIX_VERSION_SCRIPT)
+    679|   await revoke.producer.verify(authorize(revoke))
+    680|   expect(observationFor(revoke.provider, "nix")).toBeDefined()
+       |                                                  ^
+    681|   revoke.provider.revokeOwner("aa0527c1-owner")
+    682|   expect(observationFor(revoke.provider, "nix")).toBeUndefined()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+
+ FAIL  src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts > AA-05-27-C1 N4 — context / freshness / lifecycle > a prior valid receipt is not represented as a new successful invocation
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts:708:38
+    706|   writeFixtureTool(underTest.fixtureDir, "nix", `#!/bin/sh\necho launc…
+    707|   await underTest.producer.verify(authorize(underTest))
+    708|   expect(sentinelCount(nixSentinel)).toBe(1)
+       |                                      ^
+    709|   const firstObs = observationFor(underTest.provider, "nix") as { obse…
+    710|   // A read/status does NOT re-invoke and does NOT mint a new observat…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+
+ FAIL  src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts > AA-05-27-C1 N5 — conservation > regresses all four original tools independently and exposes exactly the five-tool authorized roster
+AssertionError: expected undefined to be 'VERIFIED_AVAILABLE' // Object.is equality
+
+- Expected:
+"VERIFIED_AVAILABLE"
+
++ Received:
+undefined
+
+ ❯ src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts:733:73
+    731|   const result = await underTest.producer.verify(authorize(underTest))
+    732|   for (const tool of ["bun", "bunx", "node", "npx", "nix"]) {
+    733|    expect(result.results.find((entry) => entry.tool === tool)?.outcome…
+       |                                                                         ^
+    734|   }
+    735|   // The ordinary operator action exposes exactly the authorized roste…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  12 failed | 5 passed (17)
+   Start at  12:33:37
+   Duration  6.07s (transform 3.84s, setup 3.98s, import 1.11s, tests 909ms, environment 0ms)
+
+ABLATION_EXIT=1

@@ -1,0 +1,16 @@
+[0m[2m[35m$[0m [2m[1mbiome lint --config-path ./biome.jsonc --no-errors-on-unmatched --files-ignore-unknown=true --diagnostic-level=error && bun run lint:proto[0m
+Checked 3109 files in 7s. No fixes applied.
+[0m[2m[35m$[0m [2m[1mbash ./scripts/proto-lint.sh[0m
+proto/cline/state.proto:647:10:Field name "proposalId" should be lower_snake_case, such as "proposal_id".
+proto/cline/state.proto:648:10:Field name "taskId" should be lower_snake_case, such as "task_id".
+proto/cline/state.proto:649:10:Field name "ownerId" should be lower_snake_case, such as "owner_id".
+proto/cline/state.proto:650:10:Field name "repositoryLabel" should be lower_snake_case, such as "repository_label".
+proto/cline/state.proto:652:9:Field name "expectedEpoch" should be lower_snake_case, such as "expected_epoch".
+proto/cline/state.proto:660:10:Field name "proposalId" should be lower_snake_case, such as "proposal_id".
+proto/cline/state.proto:661:10:Field name "taskId" should be lower_snake_case, such as "task_id".
+proto/cline/state.proto:662:10:Field name "ownerId" should be lower_snake_case, such as "owner_id".
+proto/cline/state.proto:663:10:Field name "repositoryLabel" should be lower_snake_case, such as "repository_label".
+proto/cline/state.proto:665:10:Field name "consentState" should be lower_snake_case, such as "consent_state".
+proto/cline/state.proto:668:8:Field name "admitsExecution" should be lower_snake_case, such as "admits_execution".
+proto/cline/state.proto:669:8:Field name "admitsResourceAccess" should be lower_snake_case, such as "admits_resource_access".
+LINT_EXIT=0

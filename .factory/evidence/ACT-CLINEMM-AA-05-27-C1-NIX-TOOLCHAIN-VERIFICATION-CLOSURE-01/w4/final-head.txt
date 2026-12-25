@@ -1,0 +1,3 @@
+QUALIFYING_HEAD=41f70e5b491392bac0a25bc18945f514748a2ac6
+QUALIFYING_TREE=4843a5e74bbcde84cf5b8fb3be92ac82c7315f89
+EVIDENCE_COMMIT_NOTE=this evidence directory is an evidence-only successor commit after the qualifying source commit; the final HEAD/tree is the hash of that successor commit, observed via git rev-parse and reported in the root attestation account (not predicted in advance).

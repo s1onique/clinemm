@@ -1,0 +1,17 @@
+ENTRY_HEAD=173b053a4b2c7087d5ba9c723255ff554fcac1b3
+ENTRY_TREE=475649001434237e01a8d366e2d29f1198a378d7
+QUALIFYING_HEAD=41f70e5b491392bac0a25bc18945f514748a2ac6
+QUALIFYING_TREE=4843a5e74bbcde84cf5b8fb3be92ac82c7315f89
+FROZEN_DENOMINATOR=88
+--- predecessor corpus ledger sha256 ---
+d25bb006d7d3b57dfcac7b5be433631a9ddf18a8002389ae1de81302608107ce  .factory/evidence/ACT-CLINEMM-AA-05-27-PROVENANCE-AND-NIX-DOGFOOD-THREE-OCCURRENCE-CORPUS-01/w0/workload-ledger.json
+--- predecessor frozen dfy (unchanged, still at predecessor commit b6562e5d3) ---
+9834b0287d3f2f5ac0e784a792d7e35ac17a4fa041f3b1e0220aad422bc0d473  tools/formal-verification/verification/aa0524.context-bound-toolchain-readiness.dfy
+ac73f1a59ccb456e5890123cb4cdb86e2bafc52b95519a020a8ad774041f3400  tools/formal-verification/verification/aa0524c1.dogfood-readiness-provider.dfy
+9b7f5c2ea6ae6365dd27dcf46a85c16b2bc45cf7c3ac96a90f6583c7935bbfca  tools/formal-verification/verification/aa0524c2.actual-verification-producer.dfy
+e57ff4d767e7f9cc11713f35186228158a435896bdc92481e4e33dfcd206560e  tools/formal-verification/verification/aa0527.provenance-nix-workload.dfy
+7ac727b5317c06f7cca8b8684de2061dcff9464b3e61f9a8c7f03fafc21855c3  tools/formal-verification/verification/aa0527.correspondence-harness.dfy
+6ff8632e43fd74d727c31d67d9cfeb2f2c83d2ac4626b4d4beb89cd49a4a4e6d  tools/formal-verification/verification/aa0527c1.nix-toolchain-verification.dfy
+2ff7da13754f2488af23a3bb40e429b357e78f0e84b5d4555edb83b9b3f40fbe  tools/formal-verification/verification/aa0527c1.correspondence-harness.dfy
+--- predecessor git diff for frozen dfy (should be empty) ---
+PRE_DIFF_EMPTY_IF_NOTHING_ABOVE

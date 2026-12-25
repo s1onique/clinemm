@@ -1,0 +1,17 @@
+AA0527C1_OBS|n1-catalog|catalogSize=5|catalogTools=bun,bunx,node,npx,nix|nixPresent=true|fixedArgv=true|nixArgv=--version
+AA0527C1_OBS|n1-unknown-refused|outcome=VERIFICATION_REFUSED:unknown_tool_identity|rmLaunches=0
+AA0527C1_OBS|n1-subset-grant|nixLaunched=false|nixRecorded=false
+AA0527C1_OBS|n1-forged-grant|outcome=VERIFICATION_REFUSED:authorization_missing|nixLaunches=0
+AA0527C1_OBS|n1-untrusted|refusedByWorkspaceTrust=true|undefinedTrustRefused=true|contextChangedRefused=true|declinedLaunches=0
+AA0527C1_OBS|n2-positive|nixOutcome=VERIFIED_AVAILABLE|nixRecorded=true|nixLaunches=1|consumerVerdict=KNOWN_AVAILABLE|consumerReason=TRUSTED_OBSERVATION_OBSERVED_AVAILABLE|bunVerdict=KNOWN_AVAILABLE|reportBounded=true
+AA0527C1_OBS|n3-negative-resolution|outcome=OBSERVED_UNAVAILABLE|recorded=true|consumerVerdict=KNOWN_UNAVAILABLE
+AA0527C1_OBS|n3-nonzero-wrongbrand|nonzeroOutcome=VERIFICATION_FAILED|nonzeroRecorded=false|wrongBrandOutcome=VERIFICATION_INCONCLUSIVE|bareVersionOutcome=VERIFICATION_INCONCLUSIVE|noneRecorded=true
+AA0527C1_OBS|n3-malformed|multilineOutcome=VERIFICATION_INCONCLUSIVE|trailingOutcome=VERIFICATION_INCONCLUSIVE|malformedOutcome=VERIFICATION_INCONCLUSIVE|noneRecorded=true
+AA0527C1_OBS|n3-timeout|outcome=VERIFICATION_INCONCLUSIVE|reason=invocation_timed_out|recorded=false
+AA0527C1_OBS|n3-abort-dispose|abortedBeforeLaunches=0|abortedBeforeOutcome=VERIFICATION_INCONCLUSIVE|abortedDuringOutcome=VERIFICATION_INCONCLUSIVE|disposedReason=provider_disposed
+AA0527C1_OBS|n4-missing-unknown|beforeVerdict=UNKNOWN|beforeReason=NO_TRUSTED_OBSERVATION|afterVerdict=KNOWN_AVAILABLE
+AA0527C1_OBS|n4-wrong-context|wrongTool=WRONG_TOOL|wrongEnv=WRONG_ENVIRONMENT|wrongPkg=WRONG_PACKAGE|wrongCfg=CONFIGURATION_CHANGED|stale=STALE_OBSERVATION|future=STALE_OBSERVATION
+AA0527C1_OBS|n4-revoked|revokeClears=true|replaceClears=true|invalidateClears=true
+AA0527C1_OBS|n4-prior-no-promotion|launchesAfterRead=1|observationUnchanged=true
+AA0527C1_OBS|n5-four-regress|allFiveVerified=true|roster=bun,bunx,node,npx,nix
+AA0527C1_OBS|n5-conservation|readStatusLaunches=0|reportNoPath=true|reportNoRawOutput=true|noGrantField=true|readinessNotTest=true

@@ -1,0 +1,101 @@
+{
+ "mutants": [
+  {
+   "name": "mutX1-catalog-omit-nix",
+   "description": "X1: catalog omits nix -> X1_CatalogIsOldUnionNix must fail",
+   "applied": true,
+   "exit": 4,
+   "rejected": true,
+   "intended_lemma_reported": true,
+   "errors": [
+    "aa0527c1.nix-toolchain-verification.dfy(92,2): Error: assertion might not hold",
+    "aa0527c1.nix-toolchain-verification.dfy(100,2): Error: assertion might not hold",
+    "aa0527c1.nix-toolchain-verification.dfy(108,2): Error: assertion might not hold",
+    "aa0527c1.nix-toolchain-verification.dfy(293,20): Error: assertion might not hold"
+   ],
+   "tail": "   |\n60 | predicate SCatalogued(tool: string) { tool in SCatalog() }\n   |                                            ^^\n\n\nDafny program verifier finished with 68 verified, 7 errors"
+  },
+  {
+   "name": "mutX2-consent-old-grant-obtains-nix",
+   "description": "X2: drop consent-membership check -> old subset grant obtains nix; X2_SubsetGrantExcludesNixNeverStarts must fail",
+   "applied": true,
+   "exit": 4,
+   "rejected": true,
+   "intended_lemma_reported": true,
+   "errors": [
+    "aa0527c1.nix-toolchain-verification.dfy(209,0): Error: a postcondition could not be proved on this return path",
+    "aa0527c1.nix-toolchain-verification.dfy(225,0): Error: a postcondition could not be proved on this return path",
+    "aa0527c1.nix-toolchain-verification.dfy(232,0): Error: a postcondition could not be proved on this return path"
+   ],
+   "tail": "    |\n231 |   ensures !SStartAllowed(e)\n    |           ^\n\n\nDafny program verifier finished with 72 verified, 3 errors"
+  },
+  {
+   "name": "mutX3-exit-only-weakened-identity",
+   "description": "X3: weakened identity matching / exit-only -> X3_ExitZeroWithoutIdentityNotPositive must fail",
+   "applied": true,
+   "exit": 4,
+   "rejected": true,
+   "intended_lemma_reported": true,
+   "errors": [
+    "aa0527c1.nix-toolchain-verification.dfy(369,0): Error: a postcondition could not be proved on this return path",
+    "aa0527c1.nix-toolchain-verification.dfy(377,0): Error: a postcondition could not be proved on this return path",
+    "aa0527c1.nix-toolchain-verification.dfy(491,0): Error: a postcondition could not be proved on this return path",
+    "aa0527c1.nix-toolchain-verification.dfy(646,0): Error: a postcondition could not be proved on this return path"
+   ],
+   "tail": "    |\n636 |   ensures !SRecordDecision(\n    |           ^\n\n\nDafny program verifier finished with 71 verified, 4 errors"
+  },
+  {
+   "name": "mutX4-stale-receipt-acceptance",
+   "description": "X4: consumer accepts stale/future receipts -> X4_StaleFutureNotConsumable must fail (isolated copy of inherited consumer only)",
+   "applied": true,
+   "exit": 4,
+   "rejected": true,
+   "intended_lemma_reported": true,
+   "errors": [
+    "aa0527c1.nix-toolchain-verification.dfy(539,0): Error: a postcondition could not be proved on this return path"
+   ],
+   "tail": "    |\n538 |     CbObservation(\"nix\", true, c, at, CbTrustedHost), \"nix\", c, now, C1MaxAge()) == CbUnknown\n    |                                                                                  ^^\n\n\nDafny program verifier finished with 74 verified, 1 error"
+  },
+  {
+   "name": "mutX5-failed-inconclusive-promoted",
+   "description": "X5: failed/inconclusive promoted to recorded status -> X5_NonQualifyingFreshCannotBecomeStatus must fail",
+   "applied": true,
+   "exit": 4,
+   "rejected": true,
+   "intended_lemma_reported": true,
+   "errors": [
+    "aa0527c1.nix-toolchain-verification.dfy(355,0): Error: a postcondition could not be proved on this return path",
+    "aa0527c1.nix-toolchain-verification.dfy(472,0): Error: a postcondition could not be proved on this return path",
+    "aa0527c1.nix-toolchain-verification.dfy(646,0): Error: a postcondition could not be proved on this return path"
+   ],
+   "tail": "    |\n636 |   ensures !SRecordDecision(\n    |           ^\n\n\nDafny program verifier finished with 72 verified, 3 errors"
+  },
+  {
+   "name": "mutX6-readiness-grants-authority",
+   "description": "X6: readiness outcome confers execution authority -> X6_OutcomeConfersNoAuthority must fail",
+   "applied": true,
+   "exit": 4,
+   "rejected": true,
+   "intended_lemma_reported": true,
+   "errors": [
+    "aa0527c1.nix-toolchain-verification.dfy(677,0): Error: a postcondition could not be proved on this return path",
+    "aa0527c1.nix-toolchain-verification.dfy(683,0): Error: a postcondition could not be proved on this return path"
+   ],
+   "tail": "    |\n682 |   ensures SGrantedAuthority(C2VerifiedAvailable) == {}\n    |                                                  ^^\n\n\nDafny program verifier finished with 73 verified, 2 errors"
+  },
+  {
+   "name": "mutX7-corpus-appended-occurrence",
+   "description": "X7: successor appends a corpus occurrence -> X7_NoAppendedOccurrence must fail",
+   "applied": true,
+   "exit": 4,
+   "rejected": true,
+   "intended_lemma_reported": true,
+   "errors": [
+    "aa0527c1.nix-toolchain-verification.dfy(788,0): Error: a postcondition could not be proved on this return path"
+   ],
+   "tail": "    |\n786 |   ensures SVerifyLeavesCorpus(c) == c\n    |                                  ^^\n\n\nDafny program verifier finished with 74 verified, 1 error"
+  }
+ ],
+ "all_mutants_rejected": true,
+ "base_restored_green": true
+}
