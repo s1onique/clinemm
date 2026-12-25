@@ -540,7 +540,7 @@ interface F6CommittedPublication {
 	seq: number
 	cause: string | null
 	sourceOccurrence: string | null
-	authority: "TERMINAL_SETTLEMENT" | "CONTROL"
+	authority: "TERMINAL_SETTLEMENT" | "CONTROL" | "UNCLASSIFIED"
 }
 
 /** Committed effective-publication tracker (same incumbent seam as C7 P1-3). */
@@ -561,13 +561,23 @@ class F6EffectivePublicationTracker {
 				pauseReason?: { cause?: string; sourceOccurrence?: string }
 				seq: number
 			}
+			const writerId = t.currentWriterId ?? null
+			const classification = classifyC11Publication(writerId)
 			this.publications.push({
 				phase,
-				writerId: t.currentWriterId ?? null,
+				writerId,
 				seq: committed.seq,
 				cause: committed.pauseReason?.cause ?? null,
 				sourceOccurrence: committed.pauseReason?.sourceOccurrence ?? null,
-				authority: this.isTerminalAuthorityPhase(phase) ? "TERMINAL_SETTLEMENT" : "CONTROL",
+				// C13 P1 -- AUTHORITATIVE writer-derived classification, never the
+				// phase label alone. An unknown writer FAILS CLOSED as UNCLASSIFIED
+				// and is not absorbed into the effective settlement count.
+				authority:
+					classification === "RELEASE_SETTLEMENT" || classification === "ORDINARY_TERMINAL_HANDOFF"
+						? "TERMINAL_SETTLEMENT"
+						: classification === "INDEPENDENT_CONTROL"
+							? "CONTROL"
+							: "UNCLASSIFIED",
 			})
 		})
 	}
@@ -1266,7 +1276,15 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3b B -- authoritative-phase 
 // ============================================================================
 type C11PublicationClass = "RELEASE_SETTLEMENT" | "ORDINARY_TERMINAL_HANDOFF" | "INDEPENDENT_CONTROL" | "UNCLASSIFIED"
 
-const C11_RELEASE_SETTLEMENT_WRITERS: ReadonlySet<string> = new Set(["session-event-turn-complete-resumable-straggler-preserve"])
+const C11_RELEASE_SETTLEMENT_WRITERS: ReadonlySet<string> = new Set([
+	"session-event-turn-complete-resumable-straggler-preserve",
+	// C13 evidence: the REAL interrupted-release writer observed at the seam
+	// (A2b publication {phase:"resumable", writerId:
+	// "session-event-turn-complete-interrupted-resumable", cause:
+	// "execution_stagnation_exhausted", sourceOccurrence:<run>}). The writer
+	// identity IS the applied interrupted-terminal authority.
+	"session-event-turn-complete-interrupted-resumable",
+])
 const C11_ORDINARY_TERMINAL_WRITERS: ReadonlySet<string> = new Set([
 	"session-event-turn-complete-awaiting-followup",
 	"session-event-turn-complete-awaiting-followup-liveness",
@@ -1998,6 +2016,17 @@ function compareF6RosterEntry(
 	const interval = publications.slice(pre.raw, post.raw)
 	const terminal = interval.filter((p) => p.authority === "TERMINAL_SETTLEMENT")
 	const control = interval.filter((p) => p.authority === "CONTROL")
+	// fail closed: an UNCLASSIFIED (unknown-authority) committed write inside the
+	// compared step is never silently absorbed as a control or a settlement
+	const unclassified = interval.filter((p) => p.authority === "UNCLASSIFIED")
+	if (unclassified.length > 0) {
+		mismatches.push({
+			id: entry.correctedId,
+			field: "unknown-authority",
+			expected: "0 UNCLASSIFIED publications",
+			observed: `${unclassified.length} UNCLASSIFIED: ${unclassified.map((p) => String(p.writerId)).join(",")}`,
+		})
+	}
 	const productionChanged = terminal.length > 0
 	const effectiveDelta = post.effective - pre.effective
 	const rawDelta = post.raw - pre.raw
@@ -2239,6 +2268,75 @@ function verifyC13FreshOracleReceipt(): {
 		},
 	}
 }
+
+// ============================================================================
+// ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 P1 -- AUTHORITATIVE publication
+// multiplicity over the REAL traces.
+//
+// Counts EVERY qualifying committed write per occurrence (including duplicates),
+// reports effective and raw SEPARATELY, treats distinct occurrences as a
+// diagnostic only, and FAILS CLOSED on an unknown authority.
+// ============================================================================
+interface F6P1Multiplicity {
+	raw: number
+	settlements: number
+	controls: number
+	unclassified: number
+	settlementMultiplicityByOccurrence: Record<string, number>
+	distinctSettlementOccurrences: number
+	settlementWriters: string[]
+}
+
+function p1Multiplicity(pubs: readonly F6CommittedPublication[]): F6P1Multiplicity {
+	const settlementMultiplicityByOccurrence: Record<string, number> = {}
+	const settlementWriters: string[] = []
+	for (const p of pubs) {
+		if (p.authority !== "TERMINAL_SETTLEMENT") continue
+		const key = p.sourceOccurrence ?? "<no-occurrence>"
+		settlementMultiplicityByOccurrence[key] = (settlementMultiplicityByOccurrence[key] ?? 0) + 1
+		settlementWriters.push(String(p.writerId))
+	}
+	return {
+		raw: pubs.length,
+		settlements: pubs.filter((p) => p.authority === "TERMINAL_SETTLEMENT").length,
+		controls: pubs.filter((p) => p.authority === "CONTROL").length,
+		unclassified: pubs.filter((p) => p.authority === "UNCLASSIFIED").length,
+		settlementMultiplicityByOccurrence,
+		distinctSettlementOccurrences: Object.keys(settlementMultiplicityByOccurrence).length,
+		settlementWriters,
+	}
+}
+
+describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 P1 -- writer-derived publication multiplicity", () => {
+	it("P1: every qualifying committed write is counted per occurrence, effective and raw reported separately, unknown authority fails closed", async () => {
+		const ordinary = await runOrdinaryQ5Scenario()
+		const a2b = await runA2bScenario()
+		const a2d = await runA2dScenario()
+		const summary = {
+			ordinary: p1Multiplicity(ordinary.publications),
+			a2b: p1Multiplicity(a2b.publications),
+			a2d: p1Multiplicity(a2d.publications),
+		}
+		console.log("OPD01C9C1C13_P1_MULTIPLICITY=" + JSON.stringify(summary))
+
+		// no compared trace may carry an unknown-authority committed write
+		for (const [name, m] of Object.entries(summary)) {
+			expect({ trace: name, unclassified: m.unclassified }).toEqual({ trace: name, unclassified: 0 })
+		}
+		// ordinary: exactly ONE applied settlement occurrence, raw keeps the control
+		expect(summary.ordinary.settlements).toBe(1)
+		expect(summary.ordinary.distinctSettlementOccurrences).toBe(1)
+		expect(summary.ordinary.raw).toBe(summary.ordinary.settlements + summary.ordinary.controls)
+		expect(Object.values(summary.ordinary.settlementMultiplicityByOccurrence)).toEqual([1])
+		// a2b: the interrupted release is ONE applied settlement of its own occurrence
+		expect(summary.a2b.settlements).toBe(1)
+		expect(summary.a2b.distinctSettlementOccurrences).toBe(1)
+		expect(Object.values(summary.a2b.settlementMultiplicityByOccurrence)).toEqual([1])
+		// a2d: supersession and discard add NO settlement; both writes are controls
+		expect(summary.a2d.settlements).toBe(0)
+		expect(summary.a2d.controls).toBe(2)
+	})
+})
 
 describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 -- STRICT required roster (10 corrected rows)", () => {
 	it("STRICT ROSTER: required/executed/compared/passed = 10/10/10/10 against the FRESHLY compiled corrected relation", async () => {
