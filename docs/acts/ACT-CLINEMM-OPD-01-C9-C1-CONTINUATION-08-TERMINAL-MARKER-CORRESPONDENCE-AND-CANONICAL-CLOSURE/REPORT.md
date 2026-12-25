@@ -113,6 +113,17 @@ Evidence in `evidence/`: `c8-verify-c7model.log`, `c8-verify-c7harness.log`,
    renew affected CQ; run lint / `git diff --check` / repository-hygiene /
    extension-typecheck on the committed subject; settle the ledger.
 
+## 4b. Short host gates (partial; observed on the committed subject)
+
+Exit 0 observed (evidence in `evidence/`):
+- `bun factory/scripts/check-repository-hygiene.ts` -> exit 0
+  ("repository-root hygiene gate PASS: 27453 tracked paths, 0 ephemeral root
+  fixtures, 0 non-portable tracked paths") -> `evidence/c8-repository-hygiene.log`
+- `cd apps/vscode && bunx tsc --noEmit` -> exit 0 (no diagnostics) ->
+  `evidence/c8-extension-typecheck.log`
+
+Fresh reruns on the FINAL committed subject remain required for D1.
+
 ## 5. Dispositions
 
 - PRODUCTION_DELTA=NONE (only a new `.dfy` qualification harness + evidence).
