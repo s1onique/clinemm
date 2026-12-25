@@ -18,6 +18,8 @@ import {
 } from "./dogfood-feature-activation"
 import { createFormatDocumentTool } from "./format-document-tool"
 import { createVscodeNativeFormatterHost, type VscodeFormatterModule } from "./native-document-formatter-vscode-host"
+import type { RepositoryCustodyPublicationHost } from "./repository-custody-publication"
+import { createCaptureRepositoryCustodyTool } from "./repository-custody-publication"
 import type { RepositoryInspectionHost } from "./repository-inspection-tool"
 import {
 	createGlobWorkspaceFilesTool,
@@ -319,6 +321,13 @@ export interface VscodeExtraToolsOptions {
 	 * the incumbent production tool set is unchanged.
 	 */
 	repositoryInspectionHost?: RepositoryInspectionHost
+	/**
+	 * ACT-CLINEMM-AA-05-29-C1: the SEPARATE host-owned publication capability
+	 * for `capture_repository_custody`. Absent → no publication tool is
+	 * registered and the tool set stays byte-identical. It is never derived from
+	 * tool input and it adds no feature bit: registration is REACHABILITY only.
+	 */
+	repositoryCustodyPublicationHost?: RepositoryCustodyPublicationHost
 	/**
 	 * ACT-CLINEMM-AA-05-24-C1-DOGFOOD-TRUSTED-OBSERVATION-PROVIDER-01.
 	 *
@@ -669,6 +678,27 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExt
 		// NO new feature bit, NO new env var and NO approval-default change;
 		// enabling the flag stays REACHABILITY only.
 		tools.push(createReadWorkspaceMatchesTool({ host: options.repositoryInspectionHost }))
+		// ACT-CLINEMM-AA-05-29-C1: the bounded, host-owned PUBLICATION of one
+		// freshly observed repository custody observation. Registered through the
+		// SAME gate and the SAME inspection host as the read tools above, plus a
+		// SEPARATE host-owned publication capability. It adds NO new feature bit
+		// and NO new env var: enabling the flag stays REACHABILITY only, and
+		// activation/availability NEVER implies admission — every call still
+		// requires the live publication capability for THIS session/task and THIS
+		// destination incarnation. An absent publication host leaves the tool set
+		// byte-identical. It writes nothing into the audited workspace, changes
+		// no approval default and grants no shell, editor or completion authority.
+		if (options.repositoryCustodyPublicationHost) {
+			tools.push(
+				createCaptureRepositoryCustodyTool({
+					inspectionHost: options.repositoryInspectionHost,
+					publicationHost: options.repositoryCustodyPublicationHost,
+				}),
+			)
+			Logger.log(
+				"[VscodeRuntimeTools] Added capture_repository_custody tool (bounded host-owned custody observation publication)",
+			)
+		}
 		Logger.log(
 			"[VscodeRuntimeTools] Added list_repository_files, inspect_git, glob_workspace_files, search_workspace_text, inspect_git_history and read_workspace_matches tools (bounded read-only repository inspection)",
 		)

@@ -90,6 +90,7 @@ import { createNativeFormatterApprovalProducer, NativeFormatterApprovalGrantStor
 // ACT-CLINEMM-ASYNC-OBSERVATION-LOOP-DETECTION-01 (AOL-01): the
 // production-owned host eligibility predicate (single source of truth).
 import { createAuthorizedBoundedObservationEligibility } from "./observation-eligibility"
+import { createVscodeRepositoryCustodyPublicationHost } from "./repository-custody-publication-host"
 import { createVscodeRepositoryInspectionHost } from "./repository-inspection-host"
 // ACT-CLINEMM-ROUND-C-DOGFOOD-TRACE01: the Round C latency-trace
 // activation + composition helpers.
@@ -135,7 +136,7 @@ import {
 	type TWLProductExecutableObligationsDecision,
 } from "./task-work-ledger/product-executable-obligation-selection"
 import { createRuntimeObservationAuthority } from "./task-work-ledger/runtime-evidence-authority"
-import { attachTaskWorkLedgerForStartedSession } from "./task-work-ledger/session-host"
+import { attachTaskWorkLedgerForStartedSession, getLiveTWLEvidenceLocation } from "./task-work-ledger/session-host"
 import {
 	createHostToolchainReadinessObservationProvider,
 	type HostToolchainReadinessObservationProvider,
@@ -1094,6 +1095,16 @@ export class VscodeSessionHost implements SdkSessionHost {
 			repositoryInspectionAuthority.current = undefined
 			if (previousRepositoryAuthority !== undefined) await previousRepositoryAuthority.dispose()
 			let repositoryInspectionHost: import("./repository-inspection-tool").RepositoryInspectionHost | undefined
+			// ACT-CLINEMM-AA-05-29-C1: the SEPARATE host-owned publication
+			// capability for `capture_repository_custody`. It derives from the SAME
+			// live session read authority and the SAME live session evidence-location
+			// grant the TWL session host established at its own identity boundary —
+			// one destination identity, never a second resolved directory. Absent
+			// authority, absent grant or an unresolvable incarnation leaves it
+			// `undefined`, which fails closed at the tool.
+			let repositoryCustodyPublicationHost:
+				| import("./repository-custody-publication").RepositoryCustodyPublicationHost
+				| undefined
 			{
 				const authority = createSessionCodeIntelligenceReadAuthority(inputWithRemoteConfig.config.cwd)
 				await authority.initialize()
@@ -1104,6 +1115,13 @@ export class VscodeSessionHost implements SdkSessionHost {
 					repositoryInspectionHost = createVscodeRepositoryInspectionHost({
 						authority,
 						workspaceRoot: inputWithRemoteConfig.config.cwd,
+						resolveActiveOwner: options.resolveActiveOwner,
+						resolveWorkspaceTrust: options.resolveWorkspaceTrust,
+					})
+					repositoryCustodyPublicationHost = createVscodeRepositoryCustodyPublicationHost({
+						authority,
+						resolveEvidenceLocation: () =>
+							sessionIdForMcp === undefined ? undefined : getLiveTWLEvidenceLocation(sessionIdForMcp),
 						resolveActiveOwner: options.resolveActiveOwner,
 						resolveWorkspaceTrust: options.resolveWorkspaceTrust,
 					})
@@ -1158,6 +1176,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 				codeIntelligenceAuthorityRevision,
 				scopedIntegrityHost,
 				repositoryInspectionHost,
+				repositoryCustodyPublicationHost,
 				getTerminalManager: options.getTerminalManager,
 				vscodeTerminalExecutionMode: effectiveTerminalExecutionMode,
 				backgroundJoinMode,

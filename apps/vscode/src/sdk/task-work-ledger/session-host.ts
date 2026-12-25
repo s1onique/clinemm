@@ -96,7 +96,7 @@ import {
 	setDispatchAttributionBindingResolver,
 } from "./dispatch-attribution-runtime"
 import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
-import { disposeTWLEvidenceLocationGrant, openTWLEvidenceLocation } from "./evidence-location"
+import { disposeTWLEvidenceLocationGrant, openTWLEvidenceLocation, type TWLEvidenceLocation } from "./evidence-location"
 import type { TwlEvolutionCut, TwlEvolutionTimelineResult } from "./evolution-timeline"
 import { consumeExecutableQualificationEvidence } from "./executable-qualification-consumer"
 import {
@@ -183,6 +183,15 @@ import {
 export { TASK_WORK_LEDGER_TOOL_NAME }
 
 const registry = new Map<string, TaskWorkLedgerSessionBinding>()
+
+/**
+ * ACT-CLINEMM-AA-05-29-C1: the LIVE session-owned evidence-location grants, by
+ * session. Populated at the authoritative identity boundary where the grant is
+ * established and cleared on disposal, so the host-owned publication capability
+ * derives from the SAME incumbent incarnation and never from a second resolved
+ * directory or a frozen pathname.
+ */
+const liveEvidenceLocations = new Map<string, TWLEvidenceLocation>()
 
 /**
  * ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01 — AMENDMENT A1 (A1.5) —
@@ -2040,6 +2049,32 @@ function roundIdentity(sessionId: string, iteration: number, runId?: string): st
 /** The TWL binding attached to a session, or `undefined` when TWL is not active. */
 export function getTaskWorkLedgerBinding(sessionId: string): TaskWorkLedgerSessionBinding | undefined {
 	return registry.get(sessionId)
+}
+
+/**
+ * ACT-CLINEMM-AA-05-29-C1-BOUNDED-SESSION-EVIDENCE-PUBLICATION-01 (W1.B) — THE
+ * LIVE SESSION-OWNED EVIDENCE LOCATION, BY SESSION.
+ *
+ * The session evidence location is established by the TWL session host at the
+ * authoritative identity boundary. A narrow host-owned PUBLICATION capability
+ * needs the SAME LIVE GRANT — a second, independently resolved directory would
+ * be a second destination identity, not the incumbent one. This accessor is the
+ * single hand-off point: it returns the LIVE grant object (whose `roots()`
+ * revalidates the pinned directory incarnation on every call) and never a
+ * frozen path.
+ *
+ * It confers NO authority of its own: an absent, disposed or no-longer-resolving
+ * grant answers `undefined`, and a disposed grant is dropped rather than handed
+ * out again.
+ */
+export function getLiveTWLEvidenceLocation(sessionId: string): TWLEvidenceLocation | undefined {
+	const location = liveEvidenceLocations.get(sessionId)
+	if (location === undefined) return undefined
+	if (location.roots().length !== 1) {
+		liveEvidenceLocations.delete(sessionId)
+		return undefined
+	}
+	return location
 }
 
 /**
@@ -4074,6 +4109,9 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 	// revocation ends observation authority, it does not erase what the host
 	// created, which the session-deletion lifecycle still needs.
 	disposeTWLEvidenceLocationGrant(sessionId)
+	// ACT-CLINEMM-AA-05-29-C1: the publication capability derives from THIS live
+	// grant, so it is released with it. A released grant authorizes nothing.
+	liveEvidenceLocations.delete(sessionId)
 	if (!binding) {
 		if (wasRequired) {
 			requirement.set(sessionId, { required: true, reason: "binding_absent_after_required" })
@@ -4840,6 +4878,10 @@ export async function attachTaskWorkLedgerForStartedSession(
 				`[TWL] session ${sessionId} has NO evidence location (${evidence.cause}: ${evidence.detail}); observation authority stays at the declared workspace roots`,
 			)
 		} else {
+			// ACT-CLINEMM-AA-05-29-C1: the SAME live grant is handed to the narrow
+			// host-owned publication capability. It is one destination identity,
+			// established once at this boundary — never a second resolved directory.
+			liveEvidenceLocations.set(sessionId, evidence.location)
 			Logger.log(`[TWL] session ${sessionId} evidence location: ${evidence.location.path}`)
 		}
 		const rootAssurance =
