@@ -201,6 +201,25 @@
       "qualifiedSubjectCommit": "788c89dde011154eb44d40010ee00d84e9b82426",
       "qualifiedSubjectTree": "47f38f61b5139031e2be15e32907cb12b736f10d",
       "supersedesAcceptanceId": null
+    },
+    {
+      "acceptanceId": "ACC-CQ03-MULTI-TARGET-AGGREGATION-50697d81e624",
+      "subjectId": "vtk-kernel.multi-target-aggregation",
+      "qualificationScope": "MULTI_TARGET_AGGREGATION_PROOF_RECEIPT",
+      "requestedScope": "MULTI_TARGET_AGGREGATION_PROOF_RECEIPT",
+      "receiptPath": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-VTK07-VTK10-REMAINING-SUPPORTED-ROUTE-MANDATORY-ENROLLMENT-01/vtk07/vtk-kernel.multi-target-aggregation.50697d81e624.qualify-receipt.json",
+      "receiptSha256": "759cc63a6de8182933dfd387c34afa0e2832e0b80e54f0205229838fe9ac137e",
+      "requiredScopes": [
+        "BASE_PROOF_QUALIFICATION",
+        "EXECUTABLE_QUALIFICATION",
+        "FINAL_COMPOSED_QUALIFICATION"
+      ],
+      "inputFingerprint": "e8337020d57726ba143473e7944ac171ce465f7d7b2ce853b4b562e1e72ca606",
+      "acceptanceState": "ACCEPTED",
+      "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+      "qualifiedSubjectCommit": "fc3da2742fda56b9dbd260bfb839b1d09bcdeeeb",
+      "qualifiedSubjectTree": "c68a3b029eb3eb71ba2b09b3d84e9c063bbb0241",
+      "supersedesAcceptanceId": null
     }
   ]
 }
