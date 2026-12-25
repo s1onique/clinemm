@@ -1,0 +1,58 @@
+{
+  "actId": "ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-14",
+  "required": 5,
+  "executed": 5,
+  "compared": 85,
+  "passed": 85,
+  "green": true,
+  "problems": [],
+  "mismatches": [],
+  "rowResults": {
+    "C14_F3_ACCEPTED_OWNER_PRE": {
+      "compared": 17,
+      "passed": 17
+    },
+    "C14_F3_STALE_REJECTED": {
+      "compared": 17,
+      "passed": 17
+    },
+    "C14_F3_MISSING_IDENTITY_REJECTED": {
+      "compared": 17,
+      "passed": 17
+    },
+    "C14_F3_FOREIGN_SCOPE_NOOP": {
+      "compared": 17,
+      "passed": 17
+    },
+    "C14_F3_GENUINE_ADMITTED": {
+      "compared": 17,
+      "passed": 17
+    }
+  },
+  "comparedFields": [
+    "phase",
+    "c8phase",
+    "ownerBound",
+    "ownerRun",
+    "pending",
+    "gen",
+    "displacedBound",
+    "displacedRun",
+    "markerBound",
+    "markerInterrupted",
+    "markerGen",
+    "markerOcc",
+    "eff",
+    "trInterrupted",
+    "trOcc",
+    "cause",
+    "running"
+  ],
+  "diagnosticOnlyFields": [
+    "stamp"
+  ],
+  "identity": {
+    "modelRawSha256": "fb27a5e28f5e2ab3dd48fda47139760cd2621ca94922f4d8e0d619bef944b335",
+    "observedRawSha256": "e9886b525d8dcbf56f0c3e82fa2331579e2be71889beafc44042cba8674974a9"
+  }
+}

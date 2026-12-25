@@ -1,0 +1,43 @@
+(node:3438) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c9c1c11.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:3481) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3478) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3483) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3477) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3482) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3479) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ src/sdk/__tests__/opd01c9c1c11.w3b-c-completion-barrier.test.ts (8 tests | 8 skipped)
+ ↓ src/sdk/__tests__/opd01c9c1c9.f6-marker-correspondence.test.ts (2 tests | 2 skipped)
+ ↓ src/sdk/__tests__/opd01c9c1c10.scope-discard-correspondence.test.ts (4 tests | 4 skipped)
+ ↓ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts (12 tests | 12 skipped)
+ ↓ src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts (8 tests | 8 skipped)
+ ↓ src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts (10 tests | 10 skipped)
+stderr | src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F3 -- terminal admission rejection before mutation > F3: missing, mismatched, foreign and stale terminals are rejected BEFORE translator/marker/running/phase/cause mutation; a matching admitted genuine terminal is the positive control
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F3 -- terminal admission rejection before mutation > F3: missing, mismatched, foreign and stale terminals are rejected BEFORE translator/marker/running/phase/cause mutation; a matching admitted genuine terminal is the positive control
+OPD01C9C1C13_F3_REJECTION={"acceptedOwner":true,"staleUnchanged":true,"foreignUnchanged":true,"missingUnchanged":true,"genuineChanged":true,"seamClassification":{"stale":"REAL_PRODUCTION_SEAM (genuine other-generation producer event)","foreign":"SYNTHETIC re-addressing of a real event","missing":"SYNTHETIC modified replay","genuine":"REAL_PRODUCTION_SEAM"}}
+OPD01C9C1C14_F3_OBSERVED={"C14_F3_ACCEPTED_OWNER_PRE":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"0","stamp":"2","trInterrupted":"false","trOcc":"0","cause":"unavailable","running":"false"},"C14_F3_STALE_REJECTED":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"0","stamp":"2","trInterrupted":"false","trOcc":"0","cause":"unavailable","running":"false"},"C14_F3_MISSING_IDENTITY_REJECTED":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"0","stamp":"2","trInterrupted":"false","trOcc":"0","cause":"unavailable","running":"false"},"C14_F3_FOREIGN_SCOPE_NOOP":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"false","markerInterrupted":"none","markerGen":"-1","markerOcc":"-1","eff":"0","stamp":"2","trInterrupted":"false","trOcc":"0","cause":"unavailable","running":"false"},"C14_F3_GENUINE_ADMITTED":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","markerBound":"true","markerInterrupted":"true","markerGen":"2","markerOcc":"1","eff":"0","stamp":"2","trInterrupted":"false","trOcc":"0","cause":"unavailable","running":"false"}}
+
+ ✓ src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts (22 tests | 21 skipped) 222ms
+
+ Test Files  1 passed | 6 skipped (7)
+      Tests  1 passed | 65 skipped (66)
+   Start at  00:44:09
+   Duration  6.94s (transform 23.10s, setup 0ms, import 43.60s, tests 222ms, environment 0ms)
+

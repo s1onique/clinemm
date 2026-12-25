@@ -1,0 +1,168 @@
+{
+  "actId": "ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-15",
+  "controlsTotal": 16,
+  "controlsPassed": 16,
+  "allOk": true,
+  "results": [
+    {
+      "name": "00-valid-baseline",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "expectedReason": "\"green\":true",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C15_STRICT_CORRESPONDENCE={\"required\":5,\"executed\":5,\"compared\":85,\"passed\":85,\"expectedCompared\":85,\"green\":true,\"problems\":[],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "01-wrong-expected-value",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "\"field\":\"phase\"",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C15_STRICT_CORRESPONDENCE={\"required\":5,\"executed\":5,\"compared\":85,\"passed\":84,\"expectedCompared\":85,\"green\":false,\"problems\":[],\"mismatches\":[{\"id\":\"C14_F3_GENUINE_ADMITTED\",\"field\":\"phase\",\"expected\":\"Completed\",\"observed\":\"Streaming\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "02-wrong-observed-value",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "\"field\":\"phase\"",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C15_STRICT_CORRESPONDENCE={\"required\":5,\"executed\":5,\"compared\":85,\"passed\":84,\"expectedCompared\":85,\"green\":false,\"problems\":[],\"mismatches\":[{\"id\":\"C14_F3_GENUINE_ADMITTED\",\"field\":\"phase\",\"expected\":\"Streaming\",\"observed\":\"Completed\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "03-duplicate-model-field",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "duplicate model field",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C15_STRICT_CORRESPONDENCE={\"required\":5,\"executed\":5,\"compared\":85,\"passed\":84,\"expectedCompared\":85,\"green\":false,\"problems\":[\"duplicate model field in C14_F3_GENUINE_ADMITTED: phase\"],\"mismatches\":[{\"id\":\"C14_F3_GENUINE_ADMITTED\",\"field\":\"phase\",\"expected\":\"Completed\",\"observed\":\"Streaming\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "04-duplicate-expected-row",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "duplicate model row id",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C15_STRICT_CORRESPONDENCE={\"required\":5,\"executed\":5,\"compared\":85,\"passed\":85,\"expectedCompared\":85,\"green\":false,\"problems\":[\"duplicate model row id: C14_F3_GENUINE_ADMITTED\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "05-duplicate-observed-row",
+      "expectedExit": 4,
+      "actualExit": 4,
+      "expectedReason": "duplicate-json-key",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "",
+      "stderrTail": "\u001b[0m\u001b[31mOPD01C9C1C15_STRICT_CORRESPONDENCE_REJECTED={\"reason\":\"duplicate-json-key\",\"key\":\"C14_F3_GENUINE_ADMITTED\",\"path\":\"$\",\"message\":\"duplicate JSON key 'C14_F3_GENUINE_ADMITTED' at $\"}\u001b[0m"
+    },
+    {
+      "name": "06-duplicate-observed-field",
+      "expectedExit": 4,
+      "actualExit": 4,
+      "expectedReason": "duplicate-json-key",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "",
+      "stderrTail": "\u001b[0m\u001b[31mOPD01C9C1C15_STRICT_CORRESPONDENCE_REJECTED={\"reason\":\"duplicate-json-key\",\"key\":\"phase\",\"path\":\"$.C14_F3_GENUINE_ADMITTED\",\"message\":\"duplicate JSON key 'phase' at $.C14_F3_GENUINE_ADMITTED\"}\u001b[0m"
+    },
+    {
+      "name": "07-missing-model-row",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "missing model row",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C15_STRICT_CORRESPONDENCE={\"required\":5,\"executed\":4,\"compared\":68,\"passed\":68,\"expectedCompared\":85,\"green\":false,\"problems\":[\"missing model row: C14_F3_GENUINE_ADMITTED\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "08-extra-observed-row",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "extra observed rows",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C15_STRICT_CORRESPONDENCE={\"required\":5,\"executed\":5,\"compared\":85,\"passed\":85,\"expectedCompared\":85,\"green\":false,\"problems\":[\"extra observed rows not in declared roster: C14_F3_UNEXPECTED\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "09-missing-model-field",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "lacks declared field phase",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C15_STRICT_CORRESPONDENCE={\"required\":5,\"executed\":5,\"compared\":85,\"passed\":84,\"expectedCompared\":85,\"green\":false,\"problems\":[\"model row C14_F3_GENUINE_ADMITTED lacks declared field phase\",\"model row C14_F3_GENUINE_ADMITTED lacks field phase\"],\"mismatches\":[{\"id\":\"C14_F3_GENUINE_ADMITTED\",\"field\":\"phase\",\"observed\":\"Streaming\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "10-extra-model-field",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "extra field not in declared schema",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C15_STRICT_CORRESPONDENCE={\"required\":5,\"executed\":5,\"compared\":85,\"passed\":85,\"expectedCompared\":85,\"green\":false,\"problems\":[\"model row C14_F3_GENUINE_ADMITTED has extra field not in declared schema: rogue\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "11-malformed-raw-json",
+      "expectedExit": 3,
+      "actualExit": 3,
+      "expectedReason": "malformed-json",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "",
+      "stderrTail": "\u001b[0m\u001b[31mOPD01C9C1C15_STRICT_CORRESPONDENCE_REJECTED={\"reason\":\"malformed-json\",\"message\":\"expected ',' or '}' in object at index 1798\"}\u001b[0m"
+    },
+    {
+      "name": "12-wrong-type",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "type-invalid",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C15_STRICT_CORRESPONDENCE={\"required\":5,\"executed\":5,\"compared\":85,\"passed\":84,\"expectedCompared\":85,\"green\":false,\"problems\":[\"observed row C14_F3_GENUINE_ADMITTED field phase is type-invalid (expected string, got number)\",\"observed row C14_F3_GENUINE_ADMITTED lacks field phase\"],\"mismatches\":[{\"id\":\"C14_F3_GENUINE_ADMITTED\",\"field\":\"phase\",\"expected\":\"Streaming\"}]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "13-zero-rows",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "missing observed row",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "D01C9C1C15_STRICT_CORRESPONDENCE={\"required\":5,\"executed\":5,\"compared\":0,\"passed\":0,\"expectedCompared\":85,\"green\":false,\"problems\":[\"missing observed row: C14_F3_ACCEPTED_OWNER_PRE\",\"missing observed row: C14_F3_STALE_REJECTED\",\"missing observed row: C14_F3_MISSING_IDENTITY_REJECTED\",\"missing observed row: C14_F3_FOREIGN_SCOPE_NOOP\",\"missing observed row: C14_F3_GENUINE_ADMITTED\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "14-out-of-order-model-rows",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "model row order mismatch",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": "OPD01C9C1C15_STRICT_CORRESPONDENCE={\"required\":5,\"executed\":5,\"compared\":85,\"passed\":85,\"expectedCompared\":85,\"green\":false,\"problems\":[\"model row order mismatch at index 0: expected C14_F3_ACCEPTED_OWNER_PRE, got C14_F3_STALE_REJECTED\",\"model row order mismatch at index 1: expected C14_F3_STALE_REJECTED, got C14_F3_ACCEPTED_OWNER_PRE\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "name": "15-stale-source-identity",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedReason": "stale/wrong source identity",
+      "reasonSeen": true,
+      "ok": true,
+      "stdoutTail": " source identity: declared modelRawSha256 0000000000000000000000000000000000000000000000000000000000000000 != actual e3eb4dda6ae797ff6bf67a431bdd7bbe789be404365af20a9b87c52afd00cf88\",\"stale/wrong observed identity: declared observedRawSha256 0000000000000000000000000000000000000000000000000000000000000000 != actual e9886b525d8dcbf56f0c3e82fa2331579e2be71889beafc44042cba8674974a9\"],\"mismatches\":[]}",
+      "stderrTail": ""
+    }
+  ]
+}
