@@ -2313,6 +2313,101 @@ function p1Multiplicity(pubs: readonly F6CommittedPublication[]): F6P1Multiplici
 	}
 }
 
+describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F5 -- stateful A->B->C chain and publication multiplicity", () => {
+	it("F5: one stateful A->B->C legal activation/bind/settlement chain on ONE controller; duplicate current authentic terminal, repeated marker re-evaluation and stale old authentic terminal each add no effective publication; a distinct occurrence is the positive control", async () => {
+		const c = freshC8Controller()
+		const eff = new F6EffectivePublicationTracker()
+		eff.attach(c)
+		try {
+			const jobRunning = false
+			const active = c8InstallActiveSession(c, SESSION_A)
+			;(active.sdkHost as Record<string, unknown>).hasRunningBackgroundJobForOwner = () => jobRunning
+
+			const chain: Array<{ label: string; runId: string; gen: string; phase: string }> = []
+			const producers = [
+				await produceStagnationStop(SESSION_A),
+				await produceStagnationStop(SESSION_A),
+				await produceStagnationStop(SESSION_A),
+			]
+			const labels = ["A", "B", "C"]
+			for (let i = 0; i < producers.length; i += 1) {
+				const p = producers[i]!
+				const start = await iterationStartEventFromProducer(p)
+				await c8IngressPendingPrompt(c, SESSION_A, `f5-${labels[i]}`, `task ${labels[i]}`)
+				await c8IngressAgentEvent(c, SESSION_A, start)
+				expect(c8Authority(c).ownerRunId).toBe(p.runId)
+				chain.push({
+					label: labels[i]!,
+					runId: String(p.runId),
+					gen: String(c8Authority(c).generation),
+					phase: boundaryView(c).phase,
+				})
+			}
+			// distinct generations and distinct owners across the stateful chain
+			expect(new Set(chain.map((x) => x.gen)).size).toBe(3)
+			expect(new Set(chain.map((x) => x.runId)).size).toBe(3)
+
+			const doneA = await doneEventFromProducer(producers[0]!)
+			const doneB = await doneEventFromProducer(producers[1]!)
+			const doneC = await doneEventFromProducer(producers[2]!)
+
+			// C settles once: ONE effective publication for C's own occurrence
+			await c8IngressAgentEvent(c, SESSION_A, doneC)
+			const afterFirstSettlement = p1Multiplicity(eff.publications)
+
+			// duplicate CURRENT authentic terminal (same occurrence) -> no new publication
+			await c8IngressAgentEvent(c, SESSION_A, doneC)
+			const afterDuplicate = p1Multiplicity(eff.publications)
+
+			// repeated marker re-evaluation -> no new publication
+			ciOf(c).sessionEvents.reevaluateDeferredContinuation?.()
+			const afterReeval = p1Multiplicity(eff.publications)
+
+			// STALE old authentic terminals (A and B generations) -> no new publication
+			await c8IngressAgentEvent(c, SESSION_A, doneA)
+			await c8IngressAgentEvent(c, SESSION_A, doneB)
+			const afterStale = p1Multiplicity(eff.publications)
+
+			// POSITIVE CONTROL: a distinct occurrence (new activation + bind + settle)
+			const producerD = await produceStagnationStop(SESSION_A)
+			const startD = await iterationStartEventFromProducer(producerD)
+			await c8IngressPendingPrompt(c, SESSION_A, "f5-D", "task D")
+			await c8IngressAgentEvent(c, SESSION_A, startD)
+			expect(c8Authority(c).ownerRunId).toBe(producerD.runId)
+			const doneD = await doneEventFromProducer(producerD)
+			await c8IngressAgentEvent(c, SESSION_A, doneD)
+			const afterDistinct = p1Multiplicity(eff.publications)
+
+			console.log(
+				"OPD01C9C1C13_F5_CHAIN=" +
+					JSON.stringify({
+						chain,
+						afterFirstSettlement,
+						afterDuplicate,
+						afterReeval,
+						afterStale,
+						afterDistinct,
+						raw: eff.publications.map((p) => [p.phase, p.writerId, p.authority, p.sourceOccurrence]),
+					}),
+			)
+
+			expect(afterFirstSettlement.settlements).toBe(1)
+			expect(afterDuplicate.settlements).toBe(afterFirstSettlement.settlements)
+			expect(afterDuplicate.raw).toBe(afterFirstSettlement.raw)
+			expect(afterReeval.settlements).toBe(afterFirstSettlement.settlements)
+			expect(afterStale.settlements).toBe(afterFirstSettlement.settlements)
+			expect(afterStale.raw).toBe(afterReeval.raw)
+			// the positive control adds exactly ONE further effective publication for
+			// a DIFFERENT occurrence (effective multiplicity per occurrence stays 1)
+			expect(afterDistinct.settlements).toBe(afterFirstSettlement.settlements + 1)
+			expect(afterDistinct.distinctSettlementOccurrences).toBe(2)
+			expect(Object.values(afterDistinct.settlementMultiplicityByOccurrence).every((n) => n === 1)).toBe(true)
+		} finally {
+			eff.detach()
+		}
+	})
+})
+
 describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F3 -- terminal admission rejection before mutation", () => {
 	it("F3: missing, mismatched, foreign and stale terminals are rejected BEFORE translator/marker/running/phase/cause mutation; a matching admitted genuine terminal is the positive control", async () => {
 		const c = freshC8Controller()
