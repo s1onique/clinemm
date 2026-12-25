@@ -480,3 +480,126 @@ test("SDT02-W1-09 the spawn transport env passes exactly the SDT-02 fresh owner/
 	expect(composedTransportEnvFor(undefined)).toEqual({});
 	expect(composedTransportEnvFor("gate-canonical-receipt-json")).toEqual({});
 });
+
+/** The exact predecessor (C3-C3-C2 enrollment) accepted tuple, as data. */
+const SDT02_PREDECESSOR_ACCEPTANCE_ID = "ACC-CQ03-SDT02-REVISION-SAFE-FORMATTER-07411289433e";
+const SDT02_PREDECESSOR_OWNER_ACT =
+	"ACT-CLINEMM-CQ-06-C3-C3-C2-SDT02-CQ-ENROLLMENT-AND-MANDATORY-ACTIVATION-01";
+const SDT02_PREDECESSOR_ROOT = `.factory/evidence/${SDT02_PREDECESSOR_OWNER_ACT}`;
+const SDT02_PREDECESSOR_RECEIPT = `${SDT02_PREDECESSOR_ROOT}/invocation-b8db5d3668de/campaign-receipt.json`;
+const SDT02_PREDECESSOR_COMMIT = "b8db5d3668ded65e1179a8f5d66d306dc5946cd5";
+const SDT02_PREDECESSOR_TREE = "f085cf23e0efe5a1fdb1d0ddc8d9df7bc5318427";
+
+test("SDT02-W1-10 a re-bound write identity still reads the predecessor acceptance ONLY under its exact historical tuple", () => {
+	const adapter = composedProofFamilyFor(SDT02_COMPOSED_BINDING_KIND);
+	if (adapter === null) throw new Error("SDT-02 adapter absent");
+	const resolve = adapter.resolveAcceptedReadContext;
+	if (resolve === undefined) throw new Error("SDT-02 accepted-read-context resolver absent");
+	const exactSelection = {
+		acceptanceId: SDT02_PREDECESSOR_ACCEPTANCE_ID,
+		receiptPath: SDT02_PREDECESSOR_RECEIPT,
+		qualifiedSubjectCommit: SDT02_PREDECESSOR_COMMIT,
+		qualifiedSubjectTree: SDT02_PREDECESSOR_TREE,
+	};
+
+	// 1. The EXACT predecessor tuple resolves to the HISTORICAL owner/root — never
+	// the re-bound fresh identity. That is what keeps the genuine STALE baseline
+	// a valid STALE instead of an owner/root refusal.
+	const exact = resolve(exactSelection);
+	expect(exact.ok).toBe(true);
+	if (!exact.ok) throw new Error("exact predecessor tuple must resolve");
+	expect(exact.context.executionOwnerAct).toBe(SDT02_PREDECESSOR_OWNER_ACT);
+	expect(exact.context.confinedEvidenceRoot).toBe(SDT02_PREDECESSOR_ROOT);
+	// The fresh write identity is a DIFFERENT, later act: the historical read is
+	// never attributed to it, and the historical root is never a write target.
+	expect(exact.context.executionOwnerAct).not.toBe(SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID);
+	expect(exact.context.confinedEvidenceRoot).not.toBe(SDT02_TRANSPORT_EVIDENCE_ROOT);
+	expect(SDT02_PREDECESSOR_ROOT).not.toBe(SELECTIVE_SDT02_TRANSPORT_EVIDENCE_ROOT);
+
+	// 2. Any altered or refused tuple refuses closed (never falls back).
+	const refused = [
+		{ ...exactSelection, qualifiedSubjectCommit: "0".repeat(40) },
+		{ ...exactSelection, qualifiedSubjectTree: "0".repeat(40) },
+		{ ...exactSelection, receiptPath: `${SDT02_TRANSPORT_EVIDENCE_ROOT}/invocation-x/campaign-receipt.json` },
+		{ ...exactSelection, receiptPath: `${SDT02_PREDECESSOR_ROOT}/../${SDT02_PREDECESSOR_OWNER_ACT}/x.json` },
+		{ ...exactSelection, receiptPath: SDT02_PREDECESSOR_ROOT },
+		// A sibling root that merely shares the prefix (no `/` separator) is NOT
+		// inside the authorized root: confinement is segment-aware.
+		{ ...exactSelection, receiptPath: `${SDT02_PREDECESSOR_ROOT}-other/x.json` },
+		{ ...exactSelection, acceptanceId: null },
+		{ ...exactSelection, receiptPath: null },
+		{ ...exactSelection, acceptanceId: "ACC-CQ03-SDT02-UNKNOWN" },
+		{ ...exactSelection, acceptanceId: "ACC-CQ03-SDT02-UNKNOWN", receiptPath: SDT02_PREDECESSOR_RECEIPT },
+	];
+	for (const selection of refused) {
+		const outcome = resolve(selection);
+		expect(outcome.ok).toBe(false);
+		if (!outcome.ok) expect(outcome.reason.code.startsWith("SDT02_ACCEPTED_READ_CONTEXT_")).toBe(true);
+	}
+
+	// 3. A FRESH acceptance is admitted only inside THIS act's own root and is
+	// then read under the fresh identity — the historical exception is never
+	// reusable by a fresh candidate, and an older/foreign root never qualifies.
+	const freshSelection = {
+		acceptanceId: "ACC-CQ03-SDT02-FRESH",
+		receiptPath: `${SDT02_TRANSPORT_EVIDENCE_ROOT}/sdt02/invocation-fresh/campaign-receipt.json`,
+		qualifiedSubjectCommit: SDT02_PREDECESSOR_COMMIT,
+		qualifiedSubjectTree: SDT02_PREDECESSOR_TREE,
+	};
+	const fresh = resolve(freshSelection);
+	expect(fresh.ok).toBe(true);
+	if (fresh.ok) {
+		expect(fresh.context.executionOwnerAct).toBe(SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID);
+		expect(fresh.context.confinedEvidenceRoot).toBe(SDT02_TRANSPORT_EVIDENCE_ROOT);
+	}
+	// A foreign ACT root (another family's evidence root) never qualifies either.
+	for (const root of [
+		SDT02_PREDECESSOR_ROOT,
+		".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C3-SDT05-POST-SDT03-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01",
+	]) {
+		expect(
+			resolve({ ...freshSelection, receiptPath: `${root}/sdt02/invocation-fresh/campaign-receipt.json` }).ok,
+		).toBe(false);
+	}
+});
+
+test("SDT02-W1-11 the predecessor enrollment root is sealed custody and the fresh write pair is this act's exact pair", () => {
+	// Fresh writes: the re-bound exact pair is the ONLY admitted identity.
+	expect(
+		resolveSdt02CampaignIdentity({
+			[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]: SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+			[SDT02_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT02_TRANSPORT_EVIDENCE_ROOT,
+		}),
+	).toEqual({
+		ok: true,
+		executionOwnerAct: SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+		evidenceRoot: SDT02_TRANSPORT_EVIDENCE_ROOT,
+	});
+	// The predecessor enrollment root (and the standalone definition root) are
+	// SEALED: the historical identity can never authorize a new write.
+	for (const root of [
+		SDT02_PREDECESSOR_ROOT,
+		SDT02_COMPOSED_EVIDENCE_ROOT,
+	]) {
+		expect(root).not.toBe(SDT02_TRANSPORT_EVIDENCE_ROOT);
+		expect(
+			resolveSdt02CampaignIdentity({
+				[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]: SDT02_PREDECESSOR_OWNER_ACT,
+				[SDT02_TRANSPORT_EVIDENCE_ROOT_ENV]: root,
+			}).ok,
+		).toBe(false);
+		// Even paired with the fresh owner, a sealed root refuses.
+		expect(
+			resolveSdt02CampaignIdentity({
+				[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]: SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+				[SDT02_TRANSPORT_EVIDENCE_ROOT_ENV]: root,
+			}).ok,
+		).toBe(false);
+	}
+	// The selective transport hands exactly the fresh pair on the spawn path.
+	expect(composedTransportEnvFor(SDT02_COMPOSED_BINDING_KIND)).toEqual({
+		[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]: SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+		[SDT02_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT02_TRANSPORT_EVIDENCE_ROOT,
+	});
+});
+

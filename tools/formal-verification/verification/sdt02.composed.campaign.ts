@@ -92,20 +92,66 @@ export const SDT02_COMPOSED_RECEIPT_FILENAME = "campaign-receipt.json" as const;
  * into the historical receipt.
  */
 export const SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID =
-	"ACT-CLINEMM-CQ-06-C3-C3-C2-SDT02-CQ-ENROLLMENT-AND-MANDATORY-ACTIVATION-01" as const;
+	"ACT-CLINEMM-CQ-06-C4-C3-C1-PROVENANCE-RECOVERY-SDT02-RENEWAL-VTK10-AND-ELEVEN-SUBJECT-ACTIVATION-01" as const;
 export const SDT02_TRANSPORT_EVIDENCE_ROOT =
-	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C3-C2-SDT02-CQ-ENROLLMENT-AND-MANDATORY-ACTIVATION-01" as const;
+	".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C1-PROVENANCE-RECOVERY-SDT02-RENEWAL-VTK10-AND-ELEVEN-SUBJECT-ACTIVATION-01" as const;
 /** Env channel the incumbent selective transport uses to hand the fresh identity. */
 export const SDT02_TRANSPORT_EXECUTION_OWNER_ENV = "CLINEMM_SDT02_EXECUTION_OWNER_ACT" as const;
 export const SDT02_TRANSPORT_EVIDENCE_ROOT_ENV = "CLINEMM_SDT02_EVIDENCE_ROOT" as const;
 
 /**
+ * ACT-CLINEMM-CQ-06-C4-C3-C1 — HISTORICAL READ CONTEXTS (read-only).
+ *
+ * A previously authorized acceptance was EXECUTED and ACCEPTED under one exact
+ * (acceptanceId, executionOwnerAct, evidenceRoot, qualifying commit/tree) tuple.
+ * That tuple authorizes READING (validating) that exact incumbent receipt as a
+ * historical baseline — a stale baseline stays a valid STALE instead of
+ * degrading into an owner/root refusal. A tuple NEVER authorizes a fresh write:
+ * new candidates and the new accepted receipt use ONLY the fresh execution
+ * identity above.
+ *
+ * The SDT-02 source-input closure is unchanged at 772 whole-file members on the
+ * observed integrated subject, so no historical roster tag is required: the
+ * incumbent acceptance was executed over exactly the CURRENT canonical roster.
+ * If a future source advance introduces a genuine closure omission, the missing
+ * source-owned members are added and a historical roster identity introduced
+ * together, as the SDT-05 family did.
+ */
+export interface Sdt02AuthorizedHistoricalReadContext {
+	readonly acceptanceId: string;
+	readonly executionOwnerAct: string;
+	readonly evidenceRoot: string;
+	readonly qualifiedSubjectCommit: string;
+	readonly qualifiedSubjectTree: string;
+}
+
+export const SDT02_AUTHORIZED_HISTORICAL_READ_CONTEXTS: readonly Sdt02AuthorizedHistoricalReadContext[] = [
+	{
+		// ACT-CLINEMM-CQ-06-C4-C3-C1 — the incumbent C3-C3-C2 enrollment acceptance
+		// is now a historical READ context under its OWN exact tuple. Rebinding the
+		// fresh write identity to this act must not invalidate the genuine STALE
+		// baseline: its receipt is still read under the owner/root that actually
+		// executed it, and its source drift stays a valid STALE. It never
+		// authorizes a fresh write.
+		acceptanceId: "ACC-CQ03-SDT02-REVISION-SAFE-FORMATTER-07411289433e",
+		executionOwnerAct:
+			"ACT-CLINEMM-CQ-06-C3-C3-C2-SDT02-CQ-ENROLLMENT-AND-MANDATORY-ACTIVATION-01",
+		evidenceRoot:
+			".factory/evidence/ACT-CLINEMM-CQ-06-C3-C3-C2-SDT02-CQ-ENROLLMENT-AND-MANDATORY-ACTIVATION-01",
+		qualifiedSubjectCommit: "b8db5d3668ded65e1179a8f5d66d306dc5946cd5",
+		qualifiedSubjectTree: "f085cf23e0efe5a1fdb1d0ddc8d9df7bc5318427",
+	},
+];
+
+/**
  * SEALED SDT-02 execution roots: immutable historical custody. A fresh SDT-02
  * campaign write is refused inside them (the original standalone definition
- * root), on top of the frozen predecessor custody roots below.
+ * root AND the predecessor C3-C3-C2 enrollment acceptance root), on top of the
+ * frozen predecessor custody roots below.
  */
 export const SDT02_SEALED_EXECUTION_ROOTS = [
 	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C3-C1-C1-SDT02-EXECUTABLE-CAMPAIGN-RUNNER-AND-VALIDATOR-01",
+	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C3-C2-SDT02-CQ-ENROLLMENT-AND-MANDATORY-ACTIVATION-01",
 ] as const;
 
 export type Sdt02CampaignIdentityResolution =

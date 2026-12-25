@@ -33,6 +33,7 @@ import {
 	ESPC02_FINAL_PHASE_ID,
 } from "../verification/espc02.composed.campaign.ts";
 import {
+	SDT02_AUTHORIZED_HISTORICAL_READ_CONTEXTS,
 	SDT02_COMPOSED_BINDING_KIND,
 	SDT02_COMPOSED_PHASE_ROSTER,
 	SDT02_COMPOSED_RECEIPT_FILENAME,
@@ -366,12 +367,13 @@ const SDT02_ADAPTER: ComposedProofFamilyAdapter = {
 	executionOwnerAct: SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 	confinedEvidenceRoot: SDT02_TRANSPORT_EVIDENCE_ROOT,
 	resolveAcceptedReadContext: (selection) => {
-		// ACT-CLINEMM-CQ-06-C3-C3-C2 — FIRST enrollment. There is NO previously
-		// authorized historical read tuple for SDT-02: the standalone source
-		// receipt is diagnostic-only and never accepted CURRENT. A fresh accepted
-		// entry must live strictly inside THIS act's own admitted root and is read
-		// under the fresh identity; anything outside refuses rather than falling
-		// back.
+		// ACT-CLINEMM-CQ-06-C4-C3-C1 — the SDT-02 acceptance can outlive a re-bound
+		// fresh execution identity. An acceptance identity with a previously
+		// authorized historical tuple is read ONLY under that exact tuple
+		// (owner + confined root + the exact bound execution commit/tree); a
+		// mismatched or mixed context refuses and never falls back to the fresh
+		// identity. Every other acceptance is a fresh one and must live strictly
+		// inside THIS act's own admitted root.
 		const receiptPath = selection.receiptPath;
 		const acceptanceId = selection.acceptanceId;
 		if (receiptPath === null || acceptanceId === null) {
@@ -384,6 +386,39 @@ const SDT02_ADAPTER: ComposedProofFamilyAdapter = {
 			receiptPath !== root &&
 			receiptPath.startsWith(`${root}/`) &&
 			!receiptPath.split("/").includes("..");
+		const historical = SDT02_AUTHORIZED_HISTORICAL_READ_CONTEXTS.filter(
+			(ctx) => ctx.acceptanceId === acceptanceId,
+		);
+		if (historical.length > 0) {
+			const exact = historical.filter(
+				(ctx) =>
+					confinedTo(ctx.evidenceRoot) &&
+					selection.qualifiedSubjectCommit === ctx.qualifiedSubjectCommit &&
+					selection.qualifiedSubjectTree === ctx.qualifiedSubjectTree,
+			);
+			if (exact.length !== 1) {
+				return {
+					ok: false,
+					reason: {
+						code:
+							exact.length === 0
+								? "SDT02_ACCEPTED_READ_CONTEXT_UNRESOLVED"
+								: "SDT02_ACCEPTED_READ_CONTEXT_AMBIGUOUS",
+						detail: acceptanceId,
+					},
+				};
+			}
+			const ctx = exact[0]!;
+			return {
+				ok: true,
+				context: {
+					executionOwnerAct: ctx.executionOwnerAct,
+					confinedEvidenceRoot: ctx.evidenceRoot,
+				},
+			};
+		}
+		// Fresh acceptance: the receipt must live strictly inside THIS act's own
+		// admitted root; the fresh context is the only identity it can be read as.
 		if (!confinedTo(SDT02_TRANSPORT_EVIDENCE_ROOT)) {
 			return {
 				ok: false,
