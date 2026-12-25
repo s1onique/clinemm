@@ -553,3 +553,59 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3b C -- publication multipli
 		expect(appliedCompleted).toBe(1)
 	})
 })
+
+// ============================================================================
+// W3b B -- COMPLETED authoritative branch probe F. Probe C showed the marker is
+// NOT deposited when submitCompletion already committed the response. So the
+// deposit must happen on an EARLIER turn with NO committed response and
+// outstanding autonomous work, and only then the completion commit.
+// ============================================================================
+function q5ContinuationState(h: Harness): Record<string, unknown> | undefined {
+	return (h.coordinator as unknown as { deferredContinuation?: Record<string, unknown> }).deferredContinuation
+}
+
+describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3b B (completed) probe F", () => {
+	it("probe F: deposit Q5 on a no-response turn, then apply the completed commit", async () => {
+		const h = makeHarness({ sessionId: "sess-c11-w3bb-f", taskId: "task-c11-w3bb-f" })
+
+		// outstanding autonomous work, NO committed response yet
+		h.control.activeNotifyJobIds.add("cmd_c11_w3bb_f")
+		await endTurn(h, "Work in progress; the background notification is still outstanding.")
+		const afterFirstTurn = {
+			phase: h.tracker.currentPhase,
+			q5: q5ContinuationState(h) !== undefined,
+			barrier: markerLive(h),
+		}
+
+		// now the completion candidate + its terminal
+		await submitCompletion(h, "tc-c11-w3bb-f", W3BC_REPORT)
+		const afterSubmit = {
+			phase: h.tracker.currentPhase,
+			q5: q5ContinuationState(h) !== undefined,
+			barrier: markerLive(h),
+		}
+
+		h.control.activeNotifyJobIds.delete("cmd_c11_w3bb_f")
+		await endTurn(h, W3BC_REPORT)
+		await h.coordinator.notifyAgentTurnDone(h.sessionId)
+
+		const m = measure(h)
+		const afterCommit = {
+			phase: h.tracker.currentPhase,
+			q5: q5ContinuationState(h) !== undefined,
+			barrier: markerLive(h),
+			commits: m.AUTHORITATIVE_COMPLETION_COMMITMENTS,
+			submissions: m.COMPLETION_SUBMISSIONS,
+			seq: h.phaseHistory.length,
+		}
+		process.stdout.write(`OPD01C9C1C11_W3BB_COMPLETED=${w3bcJson({ afterFirstTurn, afterSubmit, afterCommit })}\n`)
+		// the real Q5 marker was deposited on a no-response turn with outstanding work
+		expect(afterFirstTurn.q5).toBe(true)
+		// the authoritative completed commit happened
+		expect(afterCommit.phase).toBe("completed")
+		expect(afterCommit.commits).toBe(1)
+		expect(afterCommit.submissions).toBe(1)
+		// the Q5 marker SURVIVED the completed commit (not discarded by it)
+		expect(afterCommit.q5).toBe(true)
+	})
+})
