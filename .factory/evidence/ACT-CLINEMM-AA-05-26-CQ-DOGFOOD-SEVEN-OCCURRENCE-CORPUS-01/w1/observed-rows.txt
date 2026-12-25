@@ -1,0 +1,5 @@
+AA0526_OBS|f1-corpus|rows=85|predecessor=78|appended=7|distinct=true|positive=85|supporting=6
+AA0526_OBS|f1-supporting|positiveDelta=0|deliversOutcome=false|supportingCounted=false
+AA0526_OBS|f3-digest|exactFaithful=true|reserializationFaithful=false|truncatedFaithful=false|wrongBytesFaithful=false|unavailableFaithful=false
+AA0526_OBS|f5-result|exitZeroComplete=true|truncatedExitZeroComplete=false|timeoutComplete=false|signaledComplete=false|cancelledComplete=false|unknownComplete=false|nonzeroComplete=false|ackOnlyComplete=false|nonzeroProcessSuccess=false
+AA0526_OBS|f5-wrapper|displayedZeroSuccess=false|observedProducerSuccess=true|observationLaunchesZero=true

@@ -1,0 +1,24 @@
+BASELINE: Dafny program verifier finished with 97 verified, 0 errors
+m1-appended-count [F1] rejected=True parse_error=False timeout=False
+  intended obligation: F1 corpus conservation: the append roster size is the conserved fact
+  first error: tools/formal-verification/verification/aa0526.cq-dogfood-workload.dfy(217,2): Error: assertion might not hold
+m2-grant-ignored [F2] rejected=True parse_error=False timeout=False
+  intended obligation: F2 authority: default-on must never admit an access on its own
+  first error: tools/formal-verification/verification/aa0526.cq-dogfood-workload.dfy(277,0): Error: a postcondition could not be proved on this return path
+m3-reserialization-faithful [F3] rejected=True parse_error=False timeout=False
+  intended obligation: F3 index fidelity: a JSON reserialisation is never the raw file digest
+  first error: tools/formal-verification/verification/aa0526.cq-dogfood-workload.dfy(395,4): Error: a postcondition could not be proved on this return path
+m4-one-complete-all [F4] rejected=True parse_error=False timeout=False
+  intended obligation: F4 mixed objective: one completed component never promotes the whole objective
+  first error: tools/formal-verification/verification/aa0526.cq-dogfood-workload.dfy(543,2): Error: assertion might not hold
+m5-truncated-complete [F5] rejected=True parse_error=False timeout=False
+  intended obligation: F5 result fidelity: truncated output is never complete, even at exit zero
+  first error: tools/formal-verification/verification/aa0526.cq-dogfood-workload.dfy(699,4): Error: a postcondition could not be proved on this return path
+m6-extra-key-faithful [F6] rejected=True parse_error=False timeout=False
+  intended obligation: F6 member binding: an extra report key breaks the exact keyed projection
+  first error: tools/formal-verification/verification/aa0526.cq-dogfood-workload.dfy(799,2): Error: assertion might not hold
+m7-app-failure-hidden [F7] rejected=True parse_error=False timeout=False
+  intended obligation: F7 domain independence: an application FAIL must never project as a pass
+  first error: tools/formal-verification/verification/aa0526.cq-dogfood-workload.dfy(913,0): Error: a postcondition could not be proved on this return path
+RESTORED_BASELINE: Dafny program verifier finished with 97 verified, 0 errors
+MUTANTS_TOTAL=7 MUTANTS_FAILED=0

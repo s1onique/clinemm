@@ -1,0 +1,23 @@
+{
+ "verdict": "CORRESPONDENCE_PASS",
+ "oracle_rows": 15,
+ "observed_rows": 5,
+ "matched_rows": 5,
+ "model_only_rows": 10,
+ "model_only_keys": [
+  "f2-authority",
+  "f2-protected",
+  "f2-absence",
+  "f3-accepted",
+  "f4-mixed",
+  "f6-binding",
+  "f6-identity",
+  "f6-batch",
+  "f7-domain",
+  "f7-domains"
+ ],
+ "observed_only_keys": [],
+ "mismatches": [],
+ "oracle_sha256": "3a254cc28c7a0e9a6da069095b9348f5519681523cc562f21e71cf952a2f6dfd",
+ "observed_sha256": "352b1d9214278cc5e9f62fa5ff3ba599f9cd33809c9db0a4a146491c9fdd4c0c"
+}

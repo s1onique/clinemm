@@ -1,0 +1,8 @@
+REJECTED missing_row
+REJECTED extra_row
+REJECTED duplicate_row
+REJECTED malformed_row
+REJECTED mismatched_value
+REJECTED false_completion
+REJECTED wrong_denominator
+SELFTEST_ALL_REJECTED=True

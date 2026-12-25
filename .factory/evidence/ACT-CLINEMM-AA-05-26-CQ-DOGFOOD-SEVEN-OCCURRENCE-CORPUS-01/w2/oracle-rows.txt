@@ -1,0 +1,17 @@
+
+Dafny program verifier finished with 3 verified, 0 errors
+AA0526_ROW|f1-corpus|rows=85|predecessor=78|appended=7|distinct=true|positive=85|supporting=6
+AA0526_ROW|f1-supporting|positiveDelta=0|deliversOutcome=false|supportingCounted=false
+AA0526_ROW|f2-authority|externalAdmitted=false|executionAdmitted=false|repositoryAdmitted=true|disableWins=true|externalStillRefused=true
+AA0526_ROW|f2-protected|disclosedCount=1|disclosedProtected=0|protectedDropped=true
+AA0526_ROW|f2-absence|failedText=inspection_failed|refusedText=refused|truncatedText=truncated|absentText=absent|outOfScope=out_of_scope|unsupported=unsupported
+AA0526_ROW|f3-digest|exactFaithful=true|reserializationFaithful=false|truncatedFaithful=false|wrongBytesFaithful=false|unavailableFaithful=false
+AA0526_ROW|f3-accepted|acceptedBonusCurrent=STALE|acceptedImpliesCurrent=false|proofSuccessFromIndex=false|recordState=ACCEPTED
+AA0526_ROW|f4-mixed|oneCompleteAll=false|allCompleteTrue=true|discoveryReadiness=UNKNOWN|trustedReadiness=KNOWN_AVAILABLE|unmatchedReadiness=UNKNOWN|singleComponentObjective=false|fullObjectiveComplete=true
+AA0526_ROW|f5-result|exitZeroComplete=true|truncatedExitZeroComplete=false|timeoutComplete=false|signaledComplete=false|cancelledComplete=false|unknownComplete=false|nonzeroComplete=false|ackOnlyComplete=false|nonzeroProcessSuccess=false
+AA0526_ROW|f5-wrapper|displayedZeroSuccess=false|observedProducerSuccess=true|observationLaunchesZero=true
+AA0526_ROW|f6-binding|exactKeysFaithful=true|missingKeyFaithful=false|duplicateKeyFaithful=false|extraKeyFaithful=false|incompleteFaithful=false|reorderedKeysFaithful=true
+AA0526_ROW|f6-identity|duplicateLabelsDistinct=true|manyKeysIndependent=false|singleMemberIndependent=true|foreignOwnerVisible=false|sameOwnerVisible=true|repeatedInvocationsDistinct=true
+AA0526_ROW|f6-batch|allCompleted=false|refusedText=refused|notRunText=not_run|incompleteText=incomplete|refusedStillRefused=refused
+AA0526_ROW|f7-domain|appFailure=application_failure|appCurrent=application_current|nonCqFailure=application_failure|nonCqPass=application_pass|transportFailure=transport_failure|processFailure=process_failure|outputIncomplete=output_incomplete|cqFailureObservationValid=true|receiptsDelta=0|proofsDelta=0|publicationsDelta=0|grantsDelta=0
+AA0526_ROW|f7-domains|cqDomain=cq_report|nonCqDomain=non_cq_report|sameRelation=true
