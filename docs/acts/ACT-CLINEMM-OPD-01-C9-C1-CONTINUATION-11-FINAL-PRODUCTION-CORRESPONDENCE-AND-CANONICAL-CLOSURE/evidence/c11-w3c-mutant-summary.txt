@@ -6,6 +6,7 @@ c11-w3c-mutant-M5-scope-fence-ignored.log: finished with 19 verified, 3 errors
 c11-w3c-mutant-M6a-wrong-marker-derived-phase.log: finished with 57 verified, 1 error
 c11-w3c-mutant-M6b-conflation-EXECUTABLE-MISMATCH.log: EXECUTABLE-COMPARISON
 c11-w3c-mutant-M6b-guard-omitted.log: finished with 20 verified, 2 errors
+c11-w3c-mutant-M6b-request-only-substitutes-applied.log: finished with 67 verified, 3 errors
 c11-w3c-mutant-M6b-wrong-marker-derived-phase.log: finished with 21 verified, 1 error
 c11-w3c-mutant-M6c-b-discard-despite-blocker.log: finished with 20 verified, 2 errors
 c11-w3c-mutant-M6c-force-completion-under-hold.log: finished with 20 verified, 2 errors
@@ -14,4 +15,4 @@ c11-w3c-mutant-M6c-omit-valid-deposit.log: finished with 31 verified, 1 error
 c11-w3c-mutant-M6c-publish-on-discard.log: finished with 19 verified, 4 errors
 M4 ReleaseEligible generation equality: SURVIVED-NOT-INVOKED (dead code; effective M4 killed by M4b).
 M6b awaiting_followup conflation: survived model verify (59v/0e), KILLED by executable mismatch on compiled C11 harness.
-M3 C8.Admits always-true: SURVIVED C8 model (31v/0e), SURVIVED C10 model (22v/0e), and C11 executed rows COMPARED=10 MISMATCHES=0 — not discriminated in this denominator; effective M3 requirement lies in the canonical C3-C3 terminal-application-authority model (NOT_EXECUTED).
+M3 C8.Admits always-true: SURVIVED C8 (31v/0e), C10 (22v/0e) and C11 executable (COMPARED=10 MISMATCHES=0); effective M3 lies in the canonical C3-C3 model (NOT_EXECUTED).
