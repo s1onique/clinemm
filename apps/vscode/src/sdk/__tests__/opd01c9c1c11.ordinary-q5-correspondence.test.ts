@@ -2313,6 +2313,72 @@ function p1Multiplicity(pubs: readonly F6CommittedPublication[]): F6P1Multiplici
 	}
 }
 
+describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F1 -- pending-start activation without runtime launch", () => {
+	it("F1: activation enters pending-start and launches NO runtime (trusted activation observed before any dispatch), the genuine successor binds and settles with its OWN occurrence, and a non-owner start cannot bind", async () => {
+		const c = freshC8Controller()
+		const eff = new F6EffectivePublicationTracker()
+		eff.attach(c)
+		try {
+			const producerA = await produceStagnationStop(SESSION_A)
+			const producerB = await produceStagnationStop(SESSION_A)
+			expect(producerA.runId).not.toBe(producerB.runId)
+			const startA = await iterationStartEventFromProducer(producerA)
+			const startB = await iterationStartEventFromProducer(producerB)
+
+			const active = c8InstallActiveSession(c, SESSION_A)
+			;(active.sdkHost as Record<string, unknown>).hasRunningBackgroundJobForOwner = () => false
+
+			// (1) ACTIVATION: pending-start, no owner, NO runtime launched
+			await c8IngressPendingPrompt(c, SESSION_A, "f1-A", "task A")
+			const activation = {
+				pending: c8Authority(c).pendingStart,
+				owner: c8Authority(c).ownerRunId ?? null,
+				running: activeSessionRunning(),
+				phase: boundaryView(c).phase,
+				publications: eff.publications.map((p) => [p.phase, p.writerId, p.authority]),
+			}
+			// trusted activation is observed BEFORE committed streaming/dispatch:
+			// the only committed write is the streaming CONTROL, never a settlement
+			expect(activation.pending).toBe(true)
+			expect(activation.owner).toBeNull()
+			expect(activation.running).toBe(false)
+
+			// (2) the independently started GENUINE SUCCESSOR binds
+			await c8IngressAgentEvent(c, SESSION_A, startB)
+			expect(c8Authority(c).ownerRunId).toBe(producerB.runId)
+			expect(c8Authority(c).pendingStart).toBe(false)
+
+			// (3) a NON-OWNER start (A, never admitted) CANNOT bind and cannot
+			//     displace the accepted successor
+			await c8IngressAgentEvent(c, SESSION_A, startA)
+			expect(c8Authority(c).ownerRunId).toBe(producerB.runId)
+
+			// (4) the successor settles with its OWN occurrence
+			const doneB = await doneEventFromProducer(producerB)
+			await c8IngressAgentEvent(c, SESSION_A, doneB)
+			const multiplicity = p1Multiplicity(eff.publications)
+
+			console.log(
+				"OPD01C9C1C13_F1_ACTIVATION=" +
+					JSON.stringify({
+						activation,
+						ownerAfterSuccessor: true,
+						multiplicity,
+						raw: eff.publications.map((p) => [p.phase, p.writerId, p.authority, p.sourceOccurrence]),
+					}),
+			)
+
+			expect(activation.publications.length).toBe(1)
+			expect(activation.publications[0]?.[2]).toBe("CONTROL")
+			expect(multiplicity.settlements).toBe(1)
+			expect(multiplicity.unclassified).toBe(0)
+			expect(Object.keys(multiplicity.settlementMultiplicityByOccurrence)).toEqual([String(producerB.runId)])
+		} finally {
+			eff.detach()
+		}
+	})
+})
+
 describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F5 -- stateful A->B->C chain and publication multiplicity", () => {
 	it("F5: one stateful A->B->C legal activation/bind/settlement chain on ONE controller; duplicate current authentic terminal, repeated marker re-evaluation and stale old authentic terminal each add no effective publication; a distinct occurrence is the positive control", async () => {
 		const c = freshC8Controller()
