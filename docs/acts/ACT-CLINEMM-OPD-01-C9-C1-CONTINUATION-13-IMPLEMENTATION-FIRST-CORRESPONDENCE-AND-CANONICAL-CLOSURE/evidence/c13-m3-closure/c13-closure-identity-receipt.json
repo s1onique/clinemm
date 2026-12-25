@@ -1,0 +1,145 @@
+{
+  "actId": "ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13",
+  "harness": "opd01c9c1c13.harness.dfy",
+  "closure": [
+    "tools/formal-verification/verification/opd01c9c1c13.harness.dfy",
+    "tools/formal-verification/verification/opd01c9c1c10.composed-owner-lifecycle.dfy",
+    "tools/formal-verification/verification/opd01c9c1c7.composed-owner-lifecycle.dfy",
+    "tools/formal-verification/verification/opd01c9c1c6.composed-owner-lifecycle.dfy",
+    "tools/formal-verification/verification/opd01c9c1c5.composed-owner-lifecycle.dfy",
+    "tools/formal-verification/verification/opd01c9c1c4.composed-owner-lifecycle.dfy",
+    "tools/formal-verification/verification/opd01c9c1.accepted-owner-lifecycle.dfy",
+    "tools/formal-verification/verification/opd01c3c8.terminal-admission-atomicity.dfy",
+    "tools/formal-verification/verification/opd01c3c3.terminal-application-authority.dfy"
+  ],
+  "modules": [
+    {
+      "file": "opd01c9c1c13.harness.dfy",
+      "sha256": "6a8ded5598f80036a5ea3c5caba663d068a073b439dc19b0898a8a0fd59e8cc4",
+      "bytes": 9150,
+      "verify": {
+        "verified": 9,
+        "errors": 0,
+        "exit": 0
+      },
+      "auditFindings": 0
+    },
+    {
+      "file": "opd01c9c1c10.composed-owner-lifecycle.dfy",
+      "sha256": "090c498e09bf0ec175b692254f8d3b7c305086ad5274050bcc6cd4d53d8a263f",
+      "bytes": 18647,
+      "verify": {
+        "verified": 22,
+        "errors": 0,
+        "exit": 0
+      },
+      "auditFindings": 0
+    },
+    {
+      "file": "opd01c9c1c7.composed-owner-lifecycle.dfy",
+      "sha256": "ac31f68ddd60acdaf3fb008d6c2d5e030674966c5c91f1305180a5bf879c7893",
+      "bytes": 4870,
+      "verify": {
+        "verified": 5,
+        "errors": 0,
+        "exit": 0
+      },
+      "auditFindings": 0
+    },
+    {
+      "file": "opd01c9c1c6.composed-owner-lifecycle.dfy",
+      "sha256": "5b4995050f2433a5d048e7530a44af0ad3a6f4c137471c67e4d324b63d91219f",
+      "bytes": 16192,
+      "verify": {
+        "verified": 41,
+        "errors": 0,
+        "exit": 0
+      },
+      "auditFindings": 0
+    },
+    {
+      "file": "opd01c9c1c5.composed-owner-lifecycle.dfy",
+      "sha256": "51743c593cb89d39358fdb349c5826a4549bcb681bfe6bc692e0cb06aacce287",
+      "bytes": 22293,
+      "verify": {
+        "verified": 46,
+        "errors": 0,
+        "exit": 0
+      },
+      "auditFindings": 0
+    },
+    {
+      "file": "opd01c9c1c4.composed-owner-lifecycle.dfy",
+      "sha256": "07e5256cf047647331d058dbc619d66072cc712f3009ded0d15d99f840575d28",
+      "bytes": 30569,
+      "verify": {
+        "verified": 59,
+        "errors": 0,
+        "exit": 0
+      },
+      "auditFindings": 0
+    },
+    {
+      "file": "opd01c9c1.accepted-owner-lifecycle.dfy",
+      "sha256": "476ea1dac4ea7a8e27a168429c1c259ced9851af7f5f5df3744369e2f308affe",
+      "bytes": 28340,
+      "verify": {
+        "verified": 49,
+        "errors": 0,
+        "exit": 0
+      },
+      "auditFindings": 0
+    },
+    {
+      "file": "opd01c3c8.terminal-admission-atomicity.dfy",
+      "sha256": "f3eee91e0e6e3257877b444287dc6c32e2a7c3b6b569897c1274bd1e3cbf6905",
+      "bytes": 18341,
+      "verify": {
+        "verified": 32,
+        "errors": 0,
+        "exit": 0
+      },
+      "auditFindings": 0
+    },
+    {
+      "file": "opd01c3c3.terminal-application-authority.dfy",
+      "sha256": "f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd",
+      "bytes": 36261,
+      "verify": {
+        "verified": 70,
+        "errors": 0,
+        "exit": 0
+      },
+      "auditFindings": 0
+    }
+  ],
+  "compiled": {
+    "path": "/tmp/c13-m3/c13.js",
+    "bytes": 172818,
+    "sha256": "d250bd9758d6d33e7c4eb4cbdb8e71b77fb04e4a3c56ee105a57e8e122bc59c6"
+  },
+  "roster": {
+    "required": 10,
+    "parsed": 10,
+    "ids": [
+      "C11_F6_7_DEPOSIT_ORDINARY_CORRECTED",
+      "C11_F6_8_RELEASE_ORDINARY_AWAITING_FOLLOWUP_CORRECTED",
+      "C11_F6_8B_DUPLICATE_RELEASE_NOOP_CORRECTED",
+      "C11_F6_8C_RETAIN_ORDINARY_BLOCKER_CORRECTED",
+      "C11_F6_3_DEPOSIT_INTERRUPTED_CORRECTED",
+      "C11_F6_4_RETAIN_BLOCKER_CORRECTED",
+      "C11_F6_5_RELEASE_INTERRUPTED_RESUMABLE_CORRECTED",
+      "C11_F6_6_DUPLICATE_RELEASE_NOOP_CORRECTED",
+      "C11_F6_10_SUPERSEDE_GENERATION_CORRECTED",
+      "C11_F6_11_OBSOLETE_DISCARD_CORRECTED"
+    ]
+  },
+  "toolchain": [
+    "== toolchain ==",
+    "4.11.0",
+    "Z3 version 4.16.0 - 64 bit",
+    "v22.22.3"
+  ],
+  "problems": [],
+  "green": true
+}
