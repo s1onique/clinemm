@@ -1575,4 +1575,29 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3c -- comparator corruption 
 		expect(cleanUnknown).toEqual([])
 		expect(extraUnknown).toEqual(["bogusField"])
 	})
+
+	it("CONTROL: a DUPLICATE case-id key in the raw fixture text is DETECTED (JSON.parse collapses it)", () => {
+		/**
+		 * Duplicate JSON object keys in raw text — JSON.parse silently keeps the last.
+		 * Scoped to the CASE-ID namespace (`C11_*`): field names recur once per row BY
+		 * DESIGN, so a global count would flag every field name.
+		 */
+		const duplicateCaseIdKeys = (raw: string): string[] => {
+			const counts = new Map<string, number>()
+			for (const m of raw.matchAll(/"([^"\\]+)"\s*:/g)) {
+				const key = m[1]
+				if (!key.startsWith("C11_")) continue
+				counts.set(key, (counts.get(key) ?? 0) + 1)
+			}
+			return [...counts.entries()].filter(([, n]) => n > 1).map(([k]) => k)
+		}
+
+		const rawFixture = readFileSync(C11_FIXTURE, "utf8")
+		const fixtureDuplicates = duplicateCaseIdKeys(rawFixture)
+		const syntheticDuplicates = duplicateCaseIdKeys('{"C11_ROW":{},"C11_ROW":{}}')
+
+		console.log("OPD01C9C1C11_COMPARATOR_DUPLICATE_ID=" + JSON.stringify({ fixtureDuplicates, syntheticDuplicates }))
+		expect(fixtureDuplicates).toEqual([])
+		expect(syntheticDuplicates).toEqual(["C11_ROW"])
+	})
 })

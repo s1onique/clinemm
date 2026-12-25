@@ -1,0 +1,5 @@
+== duplicate case-id comparator control (repaired: case-id namespace only) ==
+OPD01C9C1C11_COMPARATOR_DUPLICATE_ID={"fixtureDuplicates":[],"syntheticDuplicates":["C11_ROW"]}
+ Test Files  7 passed (7)
+      Tests  54 passed (54)
+first attempt was RED (global key count flagged all 22 field names); repaired to the C11_ case-id namespace; typecheck exit 0
