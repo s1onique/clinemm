@@ -2313,6 +2313,88 @@ function p1Multiplicity(pubs: readonly F6CommittedPublication[]): F6P1Multiplici
 	}
 }
 
+describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F3 -- terminal admission rejection before mutation", () => {
+	it("F3: missing, mismatched, foreign and stale terminals are rejected BEFORE translator/marker/running/phase/cause mutation; a matching admitted genuine terminal is the positive control", async () => {
+		const c = freshC8Controller()
+		const eff = new F6EffectivePublicationTracker()
+		eff.attach(c)
+		let out: Record<string, unknown> = {}
+		try {
+			const producerA = await produceStagnationStop(SESSION_A)
+			const producerB = await produceStagnationStop(SESSION_A)
+			expect(producerA.runId).not.toBe(producerB.runId)
+			const startB = await iterationStartEventFromProducer(producerB)
+			const doneB = await doneEventFromProducer(producerB)
+			const doneA = await doneEventFromProducer(producerA)
+
+			const jobRunning = true
+			const active = c8InstallActiveSession(c, SESSION_A)
+			;(active.sdkHost as Record<string, unknown>).hasRunningBackgroundJobForOwner = () => jobRunning
+			await c8IngressPendingPrompt(c, SESSION_A, "c13-B", "task B")
+			await c8IngressAgentEvent(c, SESSION_A, startB)
+			expect(c8Authority(c).ownerRunId).toBe(producerB.runId)
+
+			const snapshot = (): string =>
+				JSON.stringify({
+					phase: boundaryView(c).phase,
+					seq: boundaryView(c).seq,
+					cause: boundaryView(c).cause,
+					translator: translatorInterruption(),
+					marker: c8DeferredMarker(c),
+					running: activeSessionRunning(),
+					authority: c8Authority(c),
+					publications: eff.publications.length,
+				})
+			const before = snapshot()
+
+			// (a) STALE / MISMATCHED: another generation's genuine terminal
+			await c8IngressAgentEvent(c, SESSION_A, doneA)
+			const afterStale = snapshot()
+			// (b) FOREIGN: the accepted owner's genuine terminal delivered for a
+			//     FOREIGN session (synthetic re-addressing of a real event)
+			const FOREIGN_SESSION = "c13-foreign-session"
+			await c8IngressAgentEvent(c, FOREIGN_SESSION, doneB)
+			const afterForeign = snapshot()
+			// (c) MISSING: the accepted owner's terminal with the occurrence removed
+			//     (synthetic modified replay — never a legal transport event)
+			const missing = { ...(doneB as Record<string, unknown>) }
+			delete (missing as Record<string, unknown>).runId
+			delete (missing as Record<string, unknown>).sessionId
+			await c8IngressAgentEvent(c, SESSION_A, missing)
+			const afterMissing = snapshot()
+
+			// POSITIVE CONTROL: the matching admitted genuine terminal DOES mutate
+			await c8IngressAgentEvent(c, SESSION_A, doneB)
+			const afterGenuine = snapshot()
+
+			out = {
+				acceptedOwner: producerB.runId !== undefined,
+				staleUnchanged: afterStale === before,
+				foreignUnchanged: afterForeign === before,
+				missingUnchanged: afterMissing === before,
+				genuineChanged: afterGenuine !== before,
+				seamClassification: {
+					stale: "REAL_PRODUCTION_SEAM (genuine other-generation producer event)",
+					foreign: "SYNTHETIC re-addressing of a real event",
+					missing: "SYNTHETIC modified replay",
+					genuine: "REAL_PRODUCTION_SEAM",
+				},
+			}
+			console.log("OPD01C9C1C13_F3_REJECTION=" + JSON.stringify(out))
+
+			expect(afterStale).toBe(before)
+			expect(afterForeign).toBe(before)
+			expect(afterMissing).toBe(before)
+			expect(afterGenuine).not.toBe(before)
+			// no self-bind from a rejected occurrence
+			expect(c8Authority(c).ownerRunId).toBe(producerB.runId)
+			void jobRunning
+		} finally {
+			eff.detach()
+		}
+	})
+})
+
 describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F4 -- real terminal-phase authority roster", () => {
 	it("F4: awaiting_followup, resumable and error are DISTINCT real authorities with their own writer, occurrence and source correlation", async () => {
 		const ordinary = await runOrdinaryQ5Scenario()
