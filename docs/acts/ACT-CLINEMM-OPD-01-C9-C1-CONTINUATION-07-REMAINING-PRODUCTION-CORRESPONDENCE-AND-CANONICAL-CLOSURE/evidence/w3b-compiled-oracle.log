@@ -1,0 +1,31 @@
+# W3b compiled verified oracle (ACTUAL)
+# build argv: dafny build --target:js --output /tmp/opd07-scratch/opd01c9c1c7.js tools/formal-verification/verification/opd01c9c1c7.harness.dfy
+# compiledJs sha256: ace3287e56d1857caca33c890ef10c1f6e82ae4aea3e0c64bbcbac89de0de692
+# run argv: NODE_PATH=<repo>/node_modules/.bun/node_modules node /tmp/opd07-scratch/opd01c9c1c7.js
+S0_FRESH|phase=Idle|c8phase=Idle|ownerBound=false|ownerRun=0|pending=false|gen=0|displacedBound=false|displacedRun=0|stamp=0|markerBound=false|eff=0
+S1_A_ACTIVATION|phase=Streaming|c8phase=Streaming|ownerBound=false|ownerRun=0|pending=true|gen=1|displacedBound=false|displacedRun=0|stamp=0|markerBound=false|eff=0
+S2_A_BIND|phase=Streaming|c8phase=Streaming|ownerBound=true|ownerRun=1|pending=false|gen=2|displacedBound=false|displacedRun=0|stamp=0|markerBound=false|eff=0
+S3_A_TERMINAL|phase=Resumable|c8phase=Resumable|ownerBound=true|ownerRun=1|pending=false|gen=2|displacedBound=false|displacedRun=0|stamp=1|markerBound=false|eff=1
+S4_B_ACTIVATION|phase=Streaming|c8phase=Streaming|ownerBound=false|ownerRun=0|pending=true|gen=3|displacedBound=true|displacedRun=1|stamp=1|markerBound=false|eff=1
+S5_B_BIND|phase=Streaming|c8phase=Streaming|ownerBound=true|ownerRun=2|pending=false|gen=4|displacedBound=false|displacedRun=0|stamp=1|markerBound=false|eff=1
+S6_B_TERMINAL|phase=Resumable|c8phase=Resumable|ownerBound=true|ownerRun=2|pending=false|gen=4|displacedBound=false|displacedRun=0|stamp=2|markerBound=false|eff=2
+S7_ABANDONED_A_AFTER_B_SETTLED|phase=Resumable|c8phase=Resumable|ownerBound=true|ownerRun=2|pending=false|gen=4|displacedBound=false|displacedRun=0|stamp=2|markerBound=false|eff=2
+S8_CURRENT_OPERATION_PROCEEDS|phase=Streaming|c8phase=Streaming|ownerBound=false|ownerRun=0|pending=true|gen=5|displacedBound=true|displacedRun=2|stamp=2|markerBound=false|eff=2
+F2_0_FRESH|phase=Idle|c8phase=Idle|ownerBound=false|ownerRun=0|pending=false|gen=0|displacedBound=false|displacedRun=0|stamp=0|markerBound=false|eff=0
+F2_1_A_ACTIVATION|phase=Streaming|c8phase=Streaming|ownerBound=false|ownerRun=0|pending=true|gen=1|displacedBound=false|displacedRun=0|stamp=0|markerBound=false|eff=0
+F2_2_A_BIND|phase=Streaming|c8phase=Streaming|ownerBound=true|ownerRun=1|pending=false|gen=2|displacedBound=false|displacedRun=0|stamp=0|markerBound=false|eff=0
+F2_3_A_TERMINAL|phase=Resumable|c8phase=Resumable|ownerBound=true|ownerRun=1|pending=false|gen=2|displacedBound=false|displacedRun=0|stamp=1|markerBound=false|eff=1
+F2_4_B_ACTIVATION|phase=Streaming|c8phase=Streaming|ownerBound=false|ownerRun=0|pending=true|gen=3|displacedBound=true|displacedRun=1|stamp=1|markerBound=false|eff=1
+F2_5_B_BIND|phase=Streaming|c8phase=Streaming|ownerBound=true|ownerRun=2|pending=false|gen=4|displacedBound=false|displacedRun=0|stamp=1|markerBound=false|eff=1
+F2_6_B_TERMINAL|phase=Resumable|c8phase=Resumable|ownerBound=true|ownerRun=2|pending=false|gen=4|displacedBound=false|displacedRun=0|stamp=2|markerBound=false|eff=2
+F2_7_C_ACTIVATION|phase=Streaming|c8phase=Streaming|ownerBound=false|ownerRun=0|pending=true|gen=5|displacedBound=true|displacedRun=2|stamp=2|markerBound=false|eff=2
+F2_8_OLDER_A_REPLAY_BINDS|phase=Streaming|c8phase=Streaming|ownerBound=true|ownerRun=1|pending=false|gen=6|displacedBound=false|displacedRun=0|stamp=2|markerBound=false|eff=2
+F2_9_REACTIVATION|phase=Streaming|c8phase=Streaming|ownerBound=false|ownerRun=0|pending=true|gen=7|displacedBound=true|displacedRun=1|stamp=2|markerBound=false|eff=2
+F2_10_DISPLACED_A_REPLAY_REJECTED|phase=Streaming|c8phase=Streaming|ownerBound=false|ownerRun=0|pending=true|gen=7|displacedBound=true|displacedRun=1|stamp=2|markerBound=false|eff=2
+F2_11_MISSING_IDENTITY_REJECTED|phase=Streaming|c8phase=Streaming|ownerBound=false|ownerRun=0|pending=true|gen=7|displacedBound=true|displacedRun=1|stamp=2|markerBound=false|eff=2
+F2_12_C_BIND|phase=Streaming|c8phase=Streaming|ownerBound=true|ownerRun=3|pending=false|gen=8|displacedBound=false|displacedRun=0|stamp=2|markerBound=false|eff=2
+F2_13_C_TERMINAL|phase=Resumable|c8phase=Resumable|ownerBound=true|ownerRun=3|pending=false|gen=8|displacedBound=false|displacedRun=0|stamp=3|markerBound=false|eff=3
+F2_14_SAME_RUN_REPEAT|phase=Resumable|c8phase=Resumable|ownerBound=true|ownerRun=3|pending=false|gen=8|displacedBound=false|displacedRun=0|stamp=3|markerBound=false|eff=3
+F2_15_STALE_A_TERMINAL|phase=Resumable|c8phase=Resumable|ownerBound=true|ownerRun=3|pending=false|gen=8|displacedBound=false|displacedRun=0|stamp=3|markerBound=false|eff=3
+F2_16_STALE_B_TERMINAL|phase=Resumable|c8phase=Resumable|ownerBound=true|ownerRun=3|pending=false|gen=8|displacedBound=false|displacedRun=0|stamp=3|markerBound=false|eff=3
+RUN_EXIT=0
