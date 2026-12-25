@@ -1,0 +1,113 @@
+{
+  "actId": "ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-19",
+  "comparator": "opd01c9c1c19.f4.strict-correspondence.ts",
+  "required": 15,
+  "executed": 15,
+  "compared": 285,
+  "passed": 285,
+  "expectedCompared": 285,
+  "green": true,
+  "problems": [],
+  "mismatches": [],
+  "rowResults": {
+    "C19_F4_A_00_ORDINARY_DEPOSIT": {
+      "compared": 19,
+      "passed": 19
+    },
+    "C19_F4_A_01_ORDINARY_HOLD": {
+      "compared": 19,
+      "passed": 19
+    },
+    "C19_F4_A_02_ORDINARY_RELEASE": {
+      "compared": 19,
+      "passed": 19
+    },
+    "C19_F4_R_00_INTERRUPTED_DEPOSIT": {
+      "compared": 19,
+      "passed": 19
+    },
+    "C19_F4_R_01_INTERRUPTED_HOLD": {
+      "compared": 19,
+      "passed": 19
+    },
+    "C19_F4_R_02_INTERRUPTED_RELEASE": {
+      "compared": 19,
+      "passed": 19
+    },
+    "C19_F4_C_00_NO_COMMITTED_RESPONSE": {
+      "compared": 19,
+      "passed": 19
+    },
+    "C19_F4_C_01_RESPONSE_SUBMISSION": {
+      "compared": 19,
+      "passed": 19
+    },
+    "C19_F4_C_02_COMPLETED_COMMIT": {
+      "compared": 19,
+      "passed": 19
+    },
+    "C19_F4_CP_00_PARTIAL_OR_REQUESTED": {
+      "compared": 19,
+      "passed": 19
+    },
+    "C19_F4_CP_01_NO_FALSE_COMPLETED": {
+      "compared": 19,
+      "passed": 19
+    },
+    "C19_F4_E_00_BEFORE_FAILURE": {
+      "compared": 19,
+      "passed": 19
+    },
+    "C19_F4_E_01_NONRECOVERABLE_ERROR": {
+      "compared": 19,
+      "passed": 19
+    },
+    "C19_F4_ER_00_BEFORE_RECOVERABLE": {
+      "compared": 19,
+      "passed": 19
+    },
+    "C19_F4_ER_01_RECOVERABLE_NO_TERMINAL": {
+      "compared": 19,
+      "passed": 19
+    }
+  },
+  "comparedFields": [
+    "phase",
+    "c8phase",
+    "ownerBound",
+    "ownerRun",
+    "gen",
+    "markerBound",
+    "markerInterrupted",
+    "errSeen",
+    "recov",
+    "committedResp",
+    "cause",
+    "srcOcc",
+    "writerTag",
+    "pubsDelta",
+    "rawPubs",
+    "effDelta",
+    "effCount",
+    "completionCommits",
+    "authRows"
+  ],
+  "diagnosticOnlyFields": [
+    "stamp"
+  ],
+  "identity": {
+    "modelRawSha256": "bbf30cdbd20e1bb1178d7b33b951e0396ceee0846de95ff27b3fce9db05d9519",
+    "observedRawSha256": "be6efbc4668c8711f1f58be5edbdde90ce43327c869bff97942e53db96941da4",
+    "observedDocuments": [
+      {
+        "path": "/tmp/c19-scratch/observed-1.json",
+        "sha256": "107fd7278bc246c7925372dd98e85bb3e4a6d6186f7757765f93fb83b27e5789"
+      },
+      {
+        "path": "/tmp/c19-scratch/observed-2.json",
+        "sha256": "c5653c0274d2a505c3571ef639a34a1d0649c7dcbc44446a399a887aa6e1988b"
+      }
+    ],
+    "execReceiptSha256": null
+  }
+}
