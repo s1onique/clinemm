@@ -1,0 +1,5 @@
+STDOUT:
+
+STDERR:
+CORRESPONDENCE_MISMATCH_DETECTED oracle=admitted=false|refusal=stale_revision mutant=admitted=true|refusal=none production=admitted=false|refusal=stale_revision
+

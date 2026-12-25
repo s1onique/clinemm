@@ -1,0 +1,5 @@
+STDOUT:
+
+STDERR:
+REPLAY_RECAPTURE_MISMATCH_DETECTED oracle=SDT02C2C1C1_REPLAY|outcome=committed|provider=1|mutation=1 mutant=SDT02C2C1C1_REPLAY|outcome=operation_conflict|provider=1|mutation=1
+

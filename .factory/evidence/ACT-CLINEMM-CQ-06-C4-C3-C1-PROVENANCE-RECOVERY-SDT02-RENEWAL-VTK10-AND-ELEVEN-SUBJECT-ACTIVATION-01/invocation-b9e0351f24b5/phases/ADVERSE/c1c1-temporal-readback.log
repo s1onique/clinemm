@@ -1,0 +1,5 @@
+STDOUT:
+
+STDERR:
+TEMPORAL_BOUNDARY_MISMATCH_DETECTED oracle=committed mutant=rejected_stale production=committed
+
