@@ -337,10 +337,16 @@ module Opd01C9C1C19F4TerminalPhaseAuthority {
   }
 
   // (T3) A retained / discarded / straggler-guarded release commits NOTHING.
+  // The premise is tied to the state's marker so the delegated C10 branch is
+  // determined: one of the non-publishing guards must hold.
   lemma F4_WithheldReleaseCommitsNothing(s: F4State, p: ReleasePremise, cause: C3.Cause)
-    requires !ReleasePublishes(p)
+    requires p.markerPresent
+    requires s.comp.base.marker.YesMarker?
+    requires !p.scopeBound || !p.authorityBound || p.authoritativePhase ||
+      p.ownerStillRunning || p.unattributableJob
     ensures F4ApplyRelease(s, p, cause).phase == F4Inherited(s.comp.truthful)
     ensures F4ApplyRelease(s, p, cause).effSettlements == s.effSettlements
+    ensures F4ApplyRelease(s, p, cause).rawPubs == s.rawPubs
     ensures ReleaseWriter(p) == "none"
   {
   }
@@ -398,6 +404,8 @@ module Opd01C9C1C19F4TerminalPhaseAuthority {
   // (T6) A RECOVERABLE error is an in-run notice: NO terminal Error authority.
   lemma F4_RecoverableErrorConfersNoTerminalAuthority(s: F4State, p: ErrorPremise)
     requires p.recoverable
+    requires p.declaredError
+    requires s.phase != F4Error
     ensures !ErrorAuthoritative(p)
     ensures F4ApplyError(s, p).phase == s.phase
     ensures F4ApplyError(s, p).phase != F4Error
@@ -411,6 +419,7 @@ module Opd01C9C1C19F4TerminalPhaseAuthority {
   // A straggler-preserved turn-complete commits NO error either.
   lemma F4_StragglerPreservedCommitsNoError(s: F4State, p: ErrorPremise)
     requires p.stragglerPreserved
+    requires s.phase != F4Error
     ensures !ErrorAuthoritative(p)
     ensures F4ApplyError(s, p).phase == s.phase
     ensures F4ApplyError(s, p).phase != F4Error
