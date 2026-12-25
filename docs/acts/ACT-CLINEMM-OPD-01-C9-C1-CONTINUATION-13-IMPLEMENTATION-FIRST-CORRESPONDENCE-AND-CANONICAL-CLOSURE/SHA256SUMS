@@ -5,6 +5,9 @@ f6dd1021c04aa028e3a9fa7a1cdcf7f3b2a01106bc61c9ed9f11d0665dbe9a41  evidence/c13-m
 d250bd9758d6d33e7c4eb4cbdb8e71b77fb04e4a3c56ee105a57e8e122bc59c6  evidence/c13-m3-compiled-oracle.js.txt
 4da3ad1180635ef9a5c079ac4041615cb50407277d305f10faf562c430f99310  evidence/c13-m3-control-01-corrupt-compiled-js-identity-REJECTED.log
 13708fdf3c57d84dec1071aa3dc87af19321d31ef01789fc0482c2a56b6aaa71  evidence/c13-m3-control-01-restored-GREEN.log
+bd6886b491d5e912fc833c09ac07ff29d276e5f26578427a7c66843ac4d792d1  evidence/c13-m3-control-02-03-restored-GREEN.log
+793696e5e230016470829c0a5726c9fdea0e83cc8a797d294c0b49d3ebec2a0f  evidence/c13-m3-control-02-absent-receipt-REJECTED.log
+c9021256b3fd47912a26dbb4c6010bc6f15ae94c44b11851d33a0d544e2afbca  evidence/c13-m3-control-03-incomplete-receipt-REJECTED.log
 9fe1f34551db2ca416a469b0009eb63ea4c1021c08885944f1825ce1d67ecec8  evidence/c13-m3-mutant-M1-omit-committed-streaming-leg-c10.log
 8616d71af5611c4c3ea878e53b748779bad4009a84dcd601e55105a2cf6194a3  evidence/c13-m3-mutant-M1-omit-committed-streaming-leg-c5.log
 df9f5421c02f768f3e6b19ab32953e82cfd438f5b6a29ec9183ed2b5c53ce8f9  evidence/c13-m3-mutant-M1-omit-committed-streaming-leg-harness.log

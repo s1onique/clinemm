@@ -1,0 +1,126 @@
+(node:19745) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c9c1c11.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:19764) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:19766) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:19763) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:19768) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:19765) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:19767) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:19770) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/opd01c9c1c11.w3b-c-completion-barrier.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F6 -- completed marker SURVIVED provenance > C13-F6-SURVIVED: the Q5 marker is PRESENT before the authoritative completed commit and still PRESENT after it (survival proven by before/after provenance, never by the phase label)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+OPD01C9C1C13_F6_SURVIVED={"id":"C13_F6_COMPLETED_MARKER_SURVIVED","markerBeforeCommit":"true","markerAfterCommit":"true","phaseBeforeCommit":"completed","phaseAfterCommit":"completed","completedWriter":"session-event-turn-complete-completed","commits":"1","submissions":"1"}
+OPD01C9C1C13_SURVIVED_ROSTER={"required":1,"executed":1,"compared":1,"passed":1,"missing":[],"extra":[],"duplicateIds":[]}
+stderr | src/sdk/__tests__/opd01c9c1c11.w3b-c-completion-barrier.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 VCC-03I -- completion-barrier roster (distinct from the Q5 deferred release) > C13-VCC03I: requested-only = 0 applied settlements, independently applied = 1, same-occurrence repeat adds none, no-request control = 0
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c9c1c11.w3b-c-completion-barrier.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 VCC-03I -- completion-barrier roster (distinct from the Q5 deferred release) > C13-VCC03I: requested-only = 0 applied settlements, independently applied = 1, same-occurrence repeat adds none, no-request control = 0
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+OPD01C9C1C13_W3BC_ROSTER={"C13_VCC03I_REQUESTED_ONLY":{"id":"C13_VCC03I_REQUESTED_ONLY","settlements":"0","requests":"1","writer":"<none>","submissions":"1"},"C13_VCC03I_APPLIED":{"id":"C13_VCC03I_APPLIED","settlements":"1","requests":"0","writer":"session-event-turn-complete-completed","submissions":"1"},"C13_VCC03I_SAME_OCCURRENCE_REPEAT":{"id":"C13_VCC03I_SAME_OCCURRENCE_REPEAT","settlements":"0","requests":"0","writer":"session-event-turn-complete-completed","submissions":"1"},"C13_VCC03I_NO_REQUEST_CONTROL":{"id":"C13_VCC03I_NO_REQUEST_CONTROL","settlements":"0","requests":"0","writer":"<none>","submissions":"0"},"requestedOutcome":"delivered"}
+ ✓ src/sdk/__tests__/opd01c9c1c11.w3b-c-completion-barrier.test.ts (8 tests | 6 skipped) 26ms
+ ↓ src/sdk/__tests__/opd01c9c1c9.f6-marker-correspondence.test.ts (2 tests | 2 skipped)
+ ↓ src/sdk/__tests__/opd01c9c1c10.scope-discard-correspondence.test.ts (4 tests | 4 skipped)
+ ↓ src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts (8 tests | 8 skipped)
+ ↓ src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts (10 tests | 10 skipped)
+ ↓ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts (12 tests | 12 skipped)
+stderr | src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F1 (steer) -- real PendingPromptsController enqueue + consumeSteer > F1-STEER: the real steer producer's pending_prompt_submitted supersedes into pending-start with ONE control write, and the genuine successor still binds and settles with its own occurrence
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F1 (steer) -- real PendingPromptsController enqueue + consumeSteer > F1-STEER: the real steer producer's pending_prompt_submitted supersedes into pending-start with ONE control write, and the genuine successor still binds and settles with its own occurrence
+OPD01C9C1C13_F1_STEER={"afterSteer":{"emittedTypes":["pending_prompts","pending_prompts","pending_prompt_submitted"],"pending":true,"owner":null,"generation":1,"publications":[["streaming","session-event-pending-prompt-submitted","CONTROL"]]},"boundSuccessor":true,"multiplicity":{"raw":2,"settlements":1,"controls":1,"unclassified":0,"settlementMultiplicityByOccurrence":{"run_ytLkDGfa":1},"distinctSettlementOccurrences":1,"settlementWriters":["session-event-turn-complete-interrupted-resumable"]}}
+
+stdout | src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F6 -- completion barrier distinct from the Q5 deferred release > F6-CB: the REAL completion-barrier reevaluation with NO completion request adds ZERO publications, and the barrier is a distinct mechanism from the Q5 deferred-continuation release
+OPD01C9C1C13_F6_COMPLETION_BARRIER={"before":{"raw":1,"settlements":0,"controls":1,"unclassified":0,"settlementMultiplicityByOccurrence":{},"distinctSettlementOccurrences":0,"settlementWriters":[]},"after":{"raw":1,"settlements":0,"controls":1,"unclassified":0,"settlementMultiplicityByOccurrence":{},"distinctSettlementOccurrences":0,"settlementWriters":[]},"barrierDistinctFromQ5Release":true}
+
+stdout | src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F6 -- source-ordered release branch from OBSERVED inputs > F6: the real retain and the real obsolete discard are each decided by the OBSERVED release-context inputs in source order (scope -> generation -> authority -> blocker), with no supplied boolean standing in for observed state
+OPD01C9C1C13_F6_BRANCH_ORDER={"retainCtx":{"scopeBound":true,"authorityBound":true,"authoritativePhase":false,"unobserved":["unattributableJob","containmentFailed"]},"retainBranch":"retain (ownerStillRunning decided)","retainMarker":"true->true","retainRawDelta":0,"discardCtx":{"scopeBound":true,"authorityBound":false,"authoritativePhase":false,"unobserved":["unattributableJob","containmentFailed"]},"discardBranch":"obsolete-discard","discardMarker":"true->false","discardRawDelta":0}
+
+stdout | src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F1 -- pending-start activation without runtime launch > F1: activation enters pending-start and launches NO runtime (trusted activation observed before any dispatch), the genuine successor binds and settles with its OWN occurrence, and a non-owner start cannot bind
+OPD01C9C1C13_F1_ACTIVATION={"activation":{"pending":true,"owner":null,"running":false,"phase":"streaming","publications":[["streaming","session-event-pending-prompt-submitted","CONTROL"]]},"ownerAfterSuccessor":true,"multiplicity":{"raw":2,"settlements":1,"controls":1,"unclassified":0,"settlementMultiplicityByOccurrence":{"run_T16PaG0v":1},"distinctSettlementOccurrences":1,"settlementWriters":["session-event-turn-complete-interrupted-resumable"]},"raw":[["streaming","session-event-pending-prompt-submitted","CONTROL",null],["resumable","session-event-turn-complete-interrupted-resumable","TERMINAL_SETTLEMENT","run_T16PaG0v"]]}
+
+stdout | src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F5 -- stateful A->B->C chain and publication multiplicity > F5: one stateful A->B->C legal activation/bind/settlement chain on ONE controller; duplicate current authentic terminal, repeated marker re-evaluation and stale old authentic terminal each add no effective publication; a distinct occurrence is the positive control
+OPD01C9C1C13_F5_CHAIN={"chain":[{"label":"A","runId":"run_zqhNGdaH","gen":"2","phase":"streaming"},{"label":"B","runId":"run_PpxAo1q_","gen":"4","phase":"streaming"},{"label":"C","runId":"run_fhKC57cW","gen":"6","phase":"streaming"}],"afterFirstSettlement":{"raw":4,"settlements":1,"controls":3,"unclassified":0,"settlementMultiplicityByOccurrence":{"run_fhKC57cW":1},"distinctSettlementOccurrences":1,"settlementWriters":["session-event-turn-complete-interrupted-resumable"]},"afterDuplicate":{"raw":4,"settlements":1,"controls":3,"unclassified":0,"settlementMultiplicityByOccurrence":{"run_fhKC57cW":1},"distinctSettlementOccurrences":1,"settlementWriters":["session-event-turn-complete-interrupted-resumable"]},"afterReeval":{"raw":4,"settlements":1,"controls":3,"unclassified":0,"settlementMultiplicityByOccurrence":{"run_fhKC57cW":1},"distinctSettlementOccurrences":1,"settlementWriters":["session-event-turn-complete-interrupted-resumable"]},"afterStale":{"raw":4,"settlements":1,"controls":3,"unclassified":0,"settlementMultiplicityByOccurrence":{"run_fhKC57cW":1},"distinctSettlementOccurrences":1,"settlementWriters":["session-event-turn-complete-interrupted-resumable"]},"afterDistinct":{"raw":6,"settlements":2,"controls":4,"unclassified":0,"settlementMultiplicityByOccurrence":{"run_fhKC57cW":1,"run_J0mbi1sO":1},"distinctSettlementOccurrences":2,"settlementWriters":["session-event-turn-complete-interrupted-resumable","session-event-turn-complete-interrupted-resumable"]},"raw":[["streaming","session-event-pending-prompt-submitted","CONTROL",null],["streaming","session-event-pending-prompt-submitted","CONTROL",null],["streaming","session-event-pending-prompt-submitted","CONTROL",null],["resumable","session-event-turn-complete-interrupted-resumable","TERMINAL_SETTLEMENT","run_fhKC57cW"],["streaming","session-event-pending-prompt-submitted","CONTROL",null],["resumable","session-event-turn-complete-interrupted-resumable","TERMINAL_SETTLEMENT","run_J0mbi1sO"]]}
+
+stdout | src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F3 -- terminal admission rejection before mutation > F3: missing, mismatched, foreign and stale terminals are rejected BEFORE translator/marker/running/phase/cause mutation; a matching admitted genuine terminal is the positive control
+OPD01C9C1C13_F3_REJECTION={"acceptedOwner":true,"staleUnchanged":true,"foreignUnchanged":true,"missingUnchanged":true,"genuineChanged":true,"seamClassification":{"stale":"REAL_PRODUCTION_SEAM (genuine other-generation producer event)","foreign":"SYNTHETIC re-addressing of a real event","missing":"SYNTHETIC modified replay","genuine":"REAL_PRODUCTION_SEAM"}}
+
+stdout | src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F4 -- real terminal-phase authority roster > F4: awaiting_followup, resumable and error are DISTINCT real authorities with their own writer, occurrence and source correlation
+OPD01C9C1C13_F4_ROSTER={"awaitingFollowup":{"phase":"awaiting_followup","writer":"session-event-turn-complete-resumable-straggler-preserve","occurrence":null},"resumable":{"phase":"resumable","writer":"session-event-turn-complete-interrupted-resumable","occurrence":"run_vhr9nQlO"},"error":{"phase":"error","writer":"session-event-turn-complete-error","seq":6,"settlements":1},"errorRuntimeTypes":["run-started","message-added","turn-started","execution-state-changed","run-failed"]}
+
+stdout | src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 P1 -- writer-derived publication multiplicity > P1: every qualifying committed write is counted per occurrence, effective and raw reported separately, unknown authority fails closed
+OPD01C9C1C13_P1_MULTIPLICITY={"ordinary":{"raw":2,"settlements":1,"controls":1,"unclassified":0,"settlementMultiplicityByOccurrence":{"<no-occurrence>":1},"distinctSettlementOccurrences":1,"settlementWriters":["session-event-turn-complete-resumable-straggler-preserve"]},"a2b":{"raw":2,"settlements":1,"controls":1,"unclassified":0,"settlementMultiplicityByOccurrence":{"run_d4f22n77":1},"distinctSettlementOccurrences":1,"settlementWriters":["session-event-turn-complete-interrupted-resumable"]},"a2d":{"raw":2,"settlements":0,"controls":2,"unclassified":0,"settlementMultiplicityByOccurrence":{},"distinctSettlementOccurrences":0,"settlementWriters":[]}}
+
+stdout | src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 -- STRICT required roster (10 corrected rows) > STRICT ROSTER: required/executed/compared/passed = 10/10/10/10 against the FRESHLY compiled corrected relation
+OPD01C9C1C13_ORACLE_IDENTITY={}
+OPD01C9C1C13_ORACLE_PROBLEMS=["fresh receipt is missing: /tmp/c13-m3/ctl/does-not-exist.json"]
+
+ ❯ src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts (22 tests | 1 failed | 13 skipped) 1081ms
+     ↓ F6_7/F6_8: an ordinary no-response done deposits a non-interrupted Q5 marker, retains under the owned blocker and releases to awaiting_followup
+     ↓ CORRECTED: the actual ordinary Q5 observation matches the CORRECTED compiled relation rows field-for-field
+     ↓ AUTHORITATIVE (resumable) guard discards the marker BEFORE the blocker; the cancel publication is an INDEPENDENT CONTROL, not a terminal settlement
+     ↓ DISCRIMINATOR: an independent cancel (controller-cancel-task, resumable) is a CONTROL, not a terminal settlement; the deferred release IS a settlement
+     ↓ CORRECTED CONSERVATION: the actual A2b/A2d observations match the corrected Release10 rows field-for-field
+     ↓ error: the real failing producer's legacy error + a following real terminal reaches the authoritative error phase
+     ↓ F4: awaiting_followup (ordinary), resumable (interrupted) and error (failing run) are DISTINCT actual authorities
+     ↓ CONTROL: a semantic field corruption of the expected row is DETECTED
+     ↓ CONTROL: a MISSING observed row is not silently passed
+     ↓ CONTROL: a MALFORMED expected field type is DETECTED (both sides must be strings)
+     ↓ CONTROL: an UNKNOWN/extra field id in the expected row is REJECTED by the field-id validator
+     ↓ CONTROL: a DUPLICATE case-id key in the raw fixture text is DETECTED (JSON.parse collapses it)
+     ↓ CONTROL: a PARTIAL expected row (a compared field absent) is DETECTED, never skipped
+     ✓ F1-STEER: the real steer producer's pending_prompt_submitted supersedes into pending-start with ONE control write, and the genuine successor still binds and settles with its own occurrence 149ms
+     ✓ F6-CB: the REAL completion-barrier reevaluation with NO completion request adds ZERO publications, and the barrier is a distinct mechanism from the Q5 deferred-continuation release 90ms
+     ✓ F6: the real retain and the real obsolete discard are each decided by the OBSERVED release-context inputs in source order (scope -> generation -> authority -> blocker), with no supplied boolean standing in for observed state 112ms
+     ✓ F1: activation enters pending-start and launches NO runtime (trusted activation observed before any dispatch), the genuine successor binds and settles with its OWN occurrence, and a non-owner start cannot bind 101ms
+     ✓ F5: one stateful A->B->C legal activation/bind/settlement chain on ONE controller; duplicate current authentic terminal, repeated marker re-evaluation and stale old authentic terminal each add no effective publication; a distinct occurrence is the positive control 110ms
+     ✓ F3: missing, mismatched, foreign and stale terminals are rejected BEFORE translator/marker/running/phase/cause mutation; a matching admitted genuine terminal is the positive control 93ms
+     ✓ F4: awaiting_followup, resumable and error are DISTINCT real authorities with their own writer, occurrence and source correlation 149ms
+     ✓ P1: every qualifying committed write is counted per occurrence, effective and raw reported separately, unknown authority fails closed 126ms
+     × STRICT ROSTER: required/executed/compared/passed = 10/10/10/10 against the FRESHLY compiled corrected relation 73ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 -- STRICT required roster (10 corrected rows) > STRICT ROSTER: required/executed/compared/passed = 10/10/10/10 against the FRESHLY compiled corrected relation
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "fresh receipt is missing: /tmp/c13-m3/ctl/does-not-exist.json",
++ ]
+
+ ❯ src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts:2959:26
+    2957|   console.log("OPD01C9C1C13_ORACLE_IDENTITY=" + JSON.stringify(fresh.i…
+    2958|   console.log("OPD01C9C1C13_ORACLE_PROBLEMS=" + JSON.stringify(fresh.p…
+    2959|   expect(fresh.problems).toEqual([])
+       |                          ^
+    2960|
+    2961|   // the committed fixture is a CONSERVATION DIAGNOSTIC only, never the
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed | 5 skipped (7)
+      Tests  1 failed | 10 passed | 55 skipped (66)
+   Start at  23:44:06
+   Duration  7.68s (transform 21.65s, setup 0ms, import 43.23s, tests 1.11s, environment 1ms)
+
+EXIT=1
