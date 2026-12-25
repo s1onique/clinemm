@@ -4,6 +4,9 @@ f6dd1021c04aa028e3a9fa7a1cdcf7f3b2a01106bc61c9ed9f11d0665dbe9a41  evidence/c13-m
 3569572057f47f89134b61fd2cdf45b1828f088d70e9542604aefc9494b09850  evidence/c13-m3-build.log
 d250bd9758d6d33e7c4eb4cbdb8e71b77fb04e4a3c56ee105a57e8e122bc59c6  evidence/c13-m3-compiled-oracle.js.txt
 cdbecaa28db55e9620076aba3c9c88909974d61a8081c92826071de16264ef86  evidence/c13-m3-mutant-M3-admits-always-true-c8.log
+2ecede9cf7e4d49b39cda2f97f9cbd33221ff4d391ff9a6656ace94b1cf12a7f  evidence/c13-m3-mutant-M4-releaseeligible-not-invoked-c10.log
+ba6db3d2b94086f3381cc11289b944d9067d3898bb96c3e41c69833fd79663b3  evidence/c13-m3-mutant-M4-releaseeligible-not-invoked-c4.log
+df9f5421c02f768f3e6b19ab32953e82cfd438f5b6a29ec9183ed2b5c53ce8f9  evidence/c13-m3-mutant-M4-releaseeligible-not-invoked-harness.log
 a0fe0900e03d7526130f48deecc3c00c45476de8b2c6547ffa36932cb0f8dd48  evidence/c13-m3-node.log
 d04f99b900c5d89c04b7167c8b38b35b1762818edb6fc19e0a0bb0f53433ab0d  evidence/c13-m3-toolchain.log
 e65d099b2ef1683c65d4cfc63e8145d2028f6284facfe3fadef86d717355f7e8  evidence/c13-m3-verify-harness.log
