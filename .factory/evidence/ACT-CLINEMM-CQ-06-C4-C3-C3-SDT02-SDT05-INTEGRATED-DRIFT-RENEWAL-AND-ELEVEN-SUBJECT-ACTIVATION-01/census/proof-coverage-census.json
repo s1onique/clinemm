@@ -1,0 +1,48 @@
+{
+  "before": {
+    "ref": "32c4f8bcba876a4fa76959552db587d09b91f928",
+    "commit": "32c4f8bcba876a4fa76959552db587d09b91f928",
+    "supported": 11,
+    "refused": 14,
+    "classifications": 437,
+    "ok": false,
+    "gapCount": 406,
+    "gapCodes": {
+      "PROOF_ROUTE_MISSING": 196,
+      "CQ_ENROLLMENT_MISSING": 196,
+      "ROUTE_UNSUPPORTED": 14
+    },
+    "trackedDfy": 437,
+    "byRole": {
+      "ACTIVE_MODEL": 222,
+      "ACTIVE_SUPPORT": 0,
+      "NEGATIVE_CONTROL": 111,
+      "FROZEN_HISTORICAL": 104,
+      "UNCLASSIFIED": 0
+    },
+    "uniqueDfyProofPaths": 26
+  },
+  "after": {
+    "ref": "a62cb144bc2f743c2f4ef45c0f010c95a64af0ff",
+    "commit": "a62cb144bc2f743c2f4ef45c0f010c95a64af0ff",
+    "supported": 11,
+    "refused": 14,
+    "classifications": 437,
+    "ok": false,
+    "gapCount": 406,
+    "gapCodes": {
+      "PROOF_ROUTE_MISSING": 196,
+      "CQ_ENROLLMENT_MISSING": 196,
+      "ROUTE_UNSUPPORTED": 14
+    },
+    "trackedDfy": 437,
+    "byRole": {
+      "ACTIVE_MODEL": 222,
+      "ACTIVE_SUPPORT": 0,
+      "NEGATIVE_CONTROL": 111,
+      "FROZEN_HISTORICAL": 104,
+      "UNCLASSIFIED": 0
+    },
+    "uniqueDfyProofPaths": 26
+  }
+}
