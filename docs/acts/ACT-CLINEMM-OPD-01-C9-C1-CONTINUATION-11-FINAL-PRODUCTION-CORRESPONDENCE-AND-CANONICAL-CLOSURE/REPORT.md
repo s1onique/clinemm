@@ -90,6 +90,51 @@ evidence directory was committed, and neither was re-executed on the ACT's commi
 
 ---
 
+## 3b. W3b A — ordinary Q5 real-seam observation (EXECUTED) + corrected-relation comparison (EXECUTED)
+
+**A1. Real-seam observation** — new minimal versioned delta
+`apps/vscode/src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts` +
+`apps/vscode/vitest.config.opd01c9c1c11.ts` drive a REAL ordinary (non-interrupted)
+`done` with no committed terminal response and an outstanding autonomous work
+blocker through the actual production fixture (real `SdkController`, real
+`AgentRuntime`, real `RuntimeEventAdapter`). Observed rows:
+
+- `F6_7_DEPOSIT_ORDINARY`: phase Streaming, markerBound true, markerInterrupted
+  **false**, markerGen 2, markerOcc 0, eff 0 — Q5 deposit established.
+- valid owned blocker: marker RETAINED, no write.
+- `F6_8_RELEASE_ORDINARY_AWAITING_FOLLOWUP`: phase **AwaitingFollowup** (not
+  completed), marker cleared, eff 1 (ONE terminal settlement), repeated
+  release publishes nothing further.
+
+Green against the frozen C8 rows: `OPD01C9C1C11_MISMATCHES=[]`, `COMPARED_ROWS=2`
+(`evidence/c11-w3b-a-ordinary-q5.log`).
+
+**A2. Corrected relation (`Release10`)** — new versioned harness
+`tools/formal-verification/verification/opd01c9c1c11.harness.dfy` emits the
+ordinary rows through `ComposedStep10` / `Release10` (C10 model/harness bytes
+preserved byte-exact). Fresh pinned-shell execution:
+
+- `dafny verify opd01c9c1c11.harness.dfy` → **7 verified, 0 errors**
+- `dafny audit opd01c9c1c11.harness.dfy` → **0 findings**
+- `dafny build --target:js` → exit 0; `node opd01c9c1c11.js` → 4 corrected rows
+- fixture `opd01c9c1c11.w3b.expected-rows.json` (raw-vs-parsed re-checked)
+
+Actual observation compared field-for-field against the CORRECTED rows:
+`OPD01C9C1C11_CORRECTED_IDENTITY_PROBLEMS=[]`,
+`OPD01C9C1C11_CORRECTED_MISMATCHES=[]`, `CORRECTED_COMPARED=2`, **38 tests / 6
+files passed** (`evidence/c11-w3b-a-corrected-comparison.log`).
+
+Toolchain: pinned Dafny 4.11.0 / Z3 4.16.0 / Node v22.22.3 via
+`XDG_CACHE_HOME=/tmp/c11-xdg-cache nix develop path:./tools/formal-verification`.
+The `nix develop` shell is the only route that worked (default nix cache is
+read-only in this sandbox).
+
+**Honest limitation:** this is W3b A only. The corrected relation still lacks the
+authoritative-phase/generation/blocker guard rows, the publication classifier
+(P1), F1/F3–F5, the M1–M6 mutants and the canonical OPD gate.
+
+---
+
 ## 4. NOT EXECUTED (mandatory, binding, unmet)
 
 Every one of the following is **NOT_EXECUTED**:

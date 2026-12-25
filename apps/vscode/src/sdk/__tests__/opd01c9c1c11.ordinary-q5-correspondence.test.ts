@@ -976,6 +976,42 @@ async function runOrdinaryQ5Scenario(): Promise<F6ScenarioResult> {
 
 const ORDINARY_COMPARED_IDS = ["F6_7_DEPOSIT_ORDINARY", "F6_8_RELEASE_ORDINARY_AWAITING_FOLLOWUP"] as const
 
+// ============================================================================
+// CORRECTED-RELATION correspondence (C11 harness -> Release10).
+// Observed production row id -> corrected compiled relation row id.
+// ============================================================================
+const C11_FIXTURE = resolveNodePath(
+	__dirname,
+	"../../../../../tools/formal-verification/verification/opd01c9c1c11.w3b.expected-rows.json",
+)
+const C11_FROZEN_HARNESS_SHA = "930db49bb731e8c1c32165530134e007cac81aba5850bb5b90c8482fddd61380"
+const C11_FROZEN_FIXTURE_SHA = "fddd5a96b02e91a715270fcbec1ad3bd9c7298b18cc424f1279fed26b29d73b4"
+const C11_FROZEN_COMPILED_JS_SHA = "c9441fadb4ed99e266d582a315568ce66cd15111373023ddcb3796324ef862ba"
+
+const ORDINARY_CORRECTED_MAP: ReadonlyArray<readonly [string, string]> = [
+	["F6_7_DEPOSIT_ORDINARY", "C11_F6_7_DEPOSIT_ORDINARY_CORRECTED"],
+	["F6_8_RELEASE_ORDINARY_AWAITING_FOLLOWUP", "C11_F6_8_RELEASE_ORDINARY_AWAITING_FOLLOWUP_CORRECTED"],
+]
+
+function verifyC11Identity(): string[] {
+	const problems: string[] = []
+	if (!existsSync(C11_FIXTURE)) problems.push(`c11 fixture is missing: ${C11_FIXTURE}`)
+	else if (sha256OfFile(C11_FIXTURE) !== C11_FROZEN_FIXTURE_SHA) {
+		problems.push(`c11 fixture identity changed: ${sha256OfFile(C11_FIXTURE)} != ${C11_FROZEN_FIXTURE_SHA}`)
+	}
+	const c11Harness = resolveNodePath(F6_REPO_ROOT, "tools/formal-verification/verification/opd01c9c1c11.harness.dfy")
+	if (!existsSync(c11Harness)) problems.push(`c11 harness is missing: ${c11Harness}`)
+	else if (sha256OfFile(c11Harness) !== C11_FROZEN_HARNESS_SHA) {
+		problems.push(`c11 harness identity changed: ${sha256OfFile(c11Harness)} != ${C11_FROZEN_HARNESS_SHA}`)
+	}
+	const c11Js = "/tmp/opd11-scratch/opd01c9c1c11.js"
+	if (!existsSync(c11Js)) problems.push(`c11 compiled artifact is missing: ${c11Js}`)
+	else if (sha256OfFile(c11Js) !== C11_FROZEN_COMPILED_JS_SHA) {
+		problems.push(`c11 compiled artifact identity changed: ${sha256OfFile(c11Js)} != ${C11_FROZEN_COMPILED_JS_SHA}`)
+	}
+	return problems
+}
+
 describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3b A -- ordinary Q5 (REAL_PRODUCTION_SEAM, never LIVE)", () => {
 	it("F6_7/F6_8: an ordinary no-response done deposits a non-interrupted Q5 marker, retains under the owned blocker and releases to awaiting_followup", async () => {
 		const fixture = JSON.parse(readFileSync(C8_FIXTURE, "utf8")) as F6Fixture
@@ -999,5 +1035,42 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3b A -- ordinary Q5 (REAL_PR
 		console.log("OPD01C9C1C11_COMPARED_ROWS=" + String(compared))
 		expect(compared).toBe(ORDINARY_COMPARED_IDS.length)
 		expect(mismatches).toEqual([])
+	})
+})
+
+describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3b A -- corrected relation (Release10)", () => {
+	it("CORRECTED: the actual ordinary Q5 observation matches the CORRECTED compiled relation rows field-for-field", async () => {
+		const problems = verifyC11Identity()
+		console.log("OPD01C9C1C11_CORRECTED_IDENTITY_PROBLEMS=" + JSON.stringify(problems))
+		expect(problems).toEqual([])
+
+		const c11 = JSON.parse(readFileSync(C11_FIXTURE, "utf8")) as F6Fixture
+		const run = await runOrdinaryQ5Scenario()
+
+		const mismatches: F6Mismatch[] = []
+		let compared = 0
+		for (const [observedId, correctedId] of ORDINARY_CORRECTED_MAP) {
+			const expected = c11.rows[correctedId]
+			expect(expected).toBeDefined()
+			mismatches.push(...compareF6Row(correctedId, expected, run.observed[observedId]))
+			compared += 1
+		}
+		console.log("OPD01C9C1C11_CORRECTED_MISMATCHES=" + JSON.stringify(mismatches))
+		console.log("OPD01C9C1C11_CORRECTED_COMPARED=" + String(compared))
+		expect(compared).toBe(ORDINARY_CORRECTED_MAP.length)
+		expect(mismatches).toEqual([])
+
+		// the corrected release row is awaiting_followup with exactly ONE effective publication
+		expect(c11.rows.C11_F6_8_RELEASE_ORDINARY_AWAITING_FOLLOWUP_CORRECTED.postPhase).toBe("AwaitingFollowup")
+		expect(c11.rows.C11_F6_8_RELEASE_ORDINARY_AWAITING_FOLLOWUP_CORRECTED.eff).toBe("1")
+		expect(c11.rows.C11_F6_8_RELEASE_ORDINARY_AWAITING_FOLLOWUP_CORRECTED.postMarker).toBe("false")
+		// the corrected retain control keeps the marker and writes nothing
+		expect(c11.rows.C11_F6_8C_RETAIN_ORDINARY_BLOCKER_CORRECTED.preMarker).toBe("true")
+		expect(c11.rows.C11_F6_8C_RETAIN_ORDINARY_BLOCKER_CORRECTED.postMarker).toBe("true")
+		expect(c11.rows.C11_F6_8C_RETAIN_ORDINARY_BLOCKER_CORRECTED.preStamp).toBe("0")
+		expect(c11.rows.C11_F6_8C_RETAIN_ORDINARY_BLOCKER_CORRECTED.postStamp).toBe("0")
+		expect(c11.rows.C11_F6_8B_DUPLICATE_RELEASE_NOOP_CORRECTED.eff).toBe("1")
+		expect(c11.rows.C11_F6_8B_DUPLICATE_RELEASE_NOOP_CORRECTED.preStamp).toBe("1")
+		expect(c11.rows.C11_F6_8B_DUPLICATE_RELEASE_NOOP_CORRECTED.postStamp).toBe("1")
 	})
 })
