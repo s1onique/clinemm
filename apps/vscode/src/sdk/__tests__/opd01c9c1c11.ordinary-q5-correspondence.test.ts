@@ -2294,6 +2294,20 @@ function verifyC13FreshOracleReceipt(): {
 		problems.push("receipt rawStdout does not match its recorded SHA-256 (raw-vs-parsed divergence)")
 	}
 	const rows = parseC11RawRows(rawStdout)
+	// A DUPLICATED row id is REFUSED before insertion: parseC11RawRows keys by
+	// id, so an appended duplicate would otherwise be silently absorbed and the
+	// id-count check below would still pass. C13 corruption control 09.
+	const seenRowIds = new Set<string>()
+	const duplicateRowIds: string[] = []
+	for (const line of rawStdout.split("\n")) {
+		const id = line.trim().split("|")[0]
+		if (!id) continue
+		if (seenRowIds.has(id)) duplicateRowIds.push(id)
+		seenRowIds.add(id)
+	}
+	if (duplicateRowIds.length > 0) {
+		problems.push(`fresh oracle emitted DUPLICATE row id(s): ${[...new Set(duplicateRowIds)].join(", ")}`)
+	}
 	const rowIds = Object.keys(rows)
 	if (rowIds.length !== C11_CORRECTED_ROSTER.length) {
 		problems.push(`fresh oracle emitted ${rowIds.length} rows, required ${C11_CORRECTED_ROSTER.length}`)
