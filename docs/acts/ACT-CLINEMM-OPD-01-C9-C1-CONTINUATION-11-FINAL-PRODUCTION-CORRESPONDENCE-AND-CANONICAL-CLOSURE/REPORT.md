@@ -135,6 +135,37 @@ authoritative-phase/generation/blocker guard rows, the publication classifier
 
 ---
 
+## 3c. W3b B — actual authoritative-phase discard (EXECUTED, partial)
+
+A REAL_SEAM observation now exists: an ordinary Q5 marker is deposited (interrupted=false, gen 2)
+and the owned blocker is still outstanding; the REAL `controller.cancelTask()` then commits the
+AUTHORITATIVE `resumable` phase, and the REAL `reevaluateDeferredContinuation()` DISCARDS the marker
+BEFORE the outstanding-blocker branch with no further write.
+
+Observed (evidence `evidence/c11-w3b-b-authoritative-phase-discard.log`):
+
+| point | phase | seq | writerId | cause |
+| --- | --- | --- | --- | --- |
+| before cancel | streaming | 2 | `session-event-pending-prompt-submitted` | null |
+| after cancel | resumable | 5 | `controller-cancel-task` | `operator_interruption` |
+| after reevaluate | resumable | 5 | `controller-cancel-task` | `operator_interruption` |
+
+- Markers: before = `{interrupted: false, ownerGeneration: 2, epoch: 0}`, after = **undefined**.
+- The discard wrote nothing: post-cancel seq/writer identical to pre-reevaluate.
+- **P1 evidence (open defect):** the capture classifies the `controller-cancel-task` resumable
+  publication as `TERMINAL_SETTLEMENT`, although it is an INDEPENDENT cancel/control, not an
+  applied terminal settlement. This is the exact P1 classification gap the ACT flagged; a
+  source-faithful writer/context classifier is **NOT** yet implemented.
+
+39 tests / 6 files passed (`evidence/c11-w3b-b-authoritative-phase-discard.log`).
+
+**Honest limitation:** only the `resumable` authoritative branch has a real-seam witness. The
+`error` and `completed` authoritative branches, the obsolete scope/generation variants, the
+containment/recovery path and the corrected-relation (Release10) rows for these states remain
+**NOT_EXECUTED**.
+
+---
+
 ## 4. NOT EXECUTED (mandatory, binding, unmet)
 
 Every one of the following is **NOT_EXECUTED**:

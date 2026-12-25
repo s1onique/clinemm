@@ -974,6 +974,18 @@ async function runOrdinaryQ5Scenario(): Promise<F6ScenarioResult> {
 	return { observed, publications: eff.publications }
 }
 
+/** Committed boundary view (phase / raw stamp / writer / cause). */
+function boundaryView(c: Controller): {
+	phase: string
+	seq: number
+	writerId: string | undefined
+	cause: string | null
+} {
+	const b = c8Boundary(c)
+	const pr = b.pauseReason as { cause?: string } | undefined
+	return { phase: b.phase, seq: b.seq, writerId: b.writerId, cause: pr?.cause ?? null }
+}
+
 const ORDINARY_COMPARED_IDS = ["F6_7_DEPOSIT_ORDINARY", "F6_8_RELEASE_ORDINARY_AWAITING_FOLLOWUP"] as const
 
 // ============================================================================
@@ -1072,5 +1084,89 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3b A -- corrected relation (
 		expect(c11.rows.C11_F6_8B_DUPLICATE_RELEASE_NOOP_CORRECTED.eff).toBe("1")
 		expect(c11.rows.C11_F6_8B_DUPLICATE_RELEASE_NOOP_CORRECTED.preStamp).toBe("1")
 		expect(c11.rows.C11_F6_8B_DUPLICATE_RELEASE_NOOP_CORRECTED.postStamp).toBe("1")
+	})
+})
+
+// ============================================================================
+// W3b B -- ACTUAL authoritative-phase discard with an outstanding blocker.
+//
+// The marker exists (ordinary Q5 deposit) AND the owned blocker is still
+// outstanding. The REAL production `cancelTask()` commits the AUTHORITATIVE
+// `resumable` phase (writer `controller-cancel-task`, an INDEPENDENT
+// cancel/control -- NOT an applied terminal settlement). The subsequent REAL
+// reevaluation must DISCARD the marker BEFORE the outstanding-blocker branch
+// and publish nothing further.
+// ============================================================================
+interface AuthoritativePhaseObservation {
+	markerBefore: ReturnType<typeof c8DeferredMarker>
+	beforeBoundary: { phase: string; seq: number; writerId: string | undefined; cause: string | null }
+	cancelBoundary: { phase: string; seq: number; writerId: string | undefined; cause: string | null }
+	afterBoundary: { phase: string; seq: number; writerId: string | undefined; cause: string | null }
+	markerAfter: ReturnType<typeof c8DeferredMarker>
+	publications: F6CommittedPublication[]
+}
+
+async function runAuthoritativePhaseDiscardScenario(): Promise<AuthoritativePhaseObservation> {
+	const c = freshC8Controller()
+	const eff = new F6EffectivePublicationTracker()
+	eff.attach(c)
+	try {
+		const producer = await produceOrdinaryCompletion(SESSION_A)
+		const start = await iterationStartEventFromProducer(producer)
+		const done = await doneEventFromProducer(producer)
+		const jobRunning = true
+		const active = c8InstallActiveSession(c, SESSION_A)
+		;(active.sdkHost as Record<string, unknown>).hasRunningBackgroundJobForOwner = () => jobRunning
+
+		await c8IngressPendingPrompt(c, SESSION_A, "c11-auth", "task A")
+		await c8IngressAgentEvent(c, SESSION_A, start)
+		await c8IngressAgentEvent(c, SESSION_A, done)
+		const markerBefore = c8DeferredMarker(c)
+		expect(markerBefore).toBeDefined()
+		const beforeBoundary = boundaryView(c)
+
+		// INDEPENDENT operator cancel -> authoritative `resumable` phase.
+		await c.cancelTask()
+		const cancelBoundary = boundaryView(c)
+		expect(cancelBoundary.phase).toBe("resumable")
+		expect(cancelBoundary.writerId).toBe("controller-cancel-task")
+
+		// reevaluate: authoritative-phase guard DISCARDs the marker before the
+		// outstanding-blocker branch; no further publication.
+		ciOf(c).sessionEvents.reevaluateDeferredContinuation?.()
+		const markerAfter = c8DeferredMarker(c)
+		const afterBoundary = boundaryView(c)
+
+		return { markerBefore, beforeBoundary, cancelBoundary, afterBoundary, markerAfter, publications: eff.publications }
+	} finally {
+		eff.detach()
+	}
+}
+
+describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3b B -- authoritative-phase discard (REAL_PRODUCTION_SEAM)", () => {
+	it("AUTHORITATIVE (resumable) guard discards the marker BEFORE the blocker; the cancel publication is an INDEPENDENT CONTROL, not a terminal settlement", async () => {
+		const run = await runAuthoritativePhaseDiscardScenario()
+		console.log(
+			"OPD01C9C1C11_AUTH_OBSERVATION=" +
+				JSON.stringify({
+					markerBefore: run.markerBefore,
+					beforeBoundary: run.beforeBoundary,
+					cancelBoundary: run.cancelBoundary,
+					afterBoundary: run.afterBoundary,
+					markerAfter: run.markerAfter,
+					publications: run.publications,
+				}),
+		)
+
+		// the authoritative-phase guard discarded the marker
+		expect(run.markerBefore).toBeDefined()
+		expect(run.markerAfter).toBeUndefined()
+		// the discard wrote NOTHING beyond the cancel itself
+		expect(run.afterBoundary.seq).toBe(run.cancelBoundary.seq)
+		expect(run.afterBoundary.writerId).toBe(run.cancelBoundary.writerId)
+		// exactly ONE publication after the deposit: the independent cancel (control)
+		const afterCancel = run.publications.filter((p) => p.seq === run.cancelBoundary.seq)
+		expect(afterCancel.length).toBe(1)
+		expect(afterCancel[0]?.writerId).toBe("controller-cancel-task")
 	})
 })
