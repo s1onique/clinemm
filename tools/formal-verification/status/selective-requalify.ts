@@ -205,6 +205,17 @@ export const SELECTIVE_CQ06_C4_C2_EVIDENCE_ROOT =
 export const SELECTIVE_CQ06_C4_C3_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-VTK07-VTK10-REMAINING-SUPPORTED-ROUTE-MANDATORY-ENROLLMENT-01";
 
+/**
+ * ACT-CLINEMM-CQ-06-C4-C3-C2 — the VTK-10 canonical qualification + eleven-subject
+ * mandatory-cohort activation ACT-owned evidence root. Admitted as the NEXT exact
+ * confined destination so this act's genuine canonical compiled-artifact
+ * qualification for VTK-10 writes into its OWN newly created ACT root (vtk10/).
+ * Every sealed historical root is READ-ONLY custody: this act writes ONLY inside
+ * its own root, never inside an older one and never through a wildcard.
+ */
+export const SELECTIVE_CQ06_C4_C3_C2_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C2-VTK10-CANONICAL-QUALIFICATION-AND-ELEVEN-SUBJECT-ACTIVATION-01";
+
 export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_ACT_EVIDENCE_ROOT,
 	VTK10_CANONICAL_EVIDENCE_ROOT,
@@ -216,6 +227,7 @@ export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_CQ06_C4_C1_EVIDENCE_ROOT,
 	SELECTIVE_CQ06_C4_C2_EVIDENCE_ROOT,
 	SELECTIVE_CQ06_C4_C3_EVIDENCE_ROOT,
+	SELECTIVE_CQ06_C4_C3_C2_EVIDENCE_ROOT,
 ] as const;
 
 /**

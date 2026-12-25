@@ -47,6 +47,7 @@ import {
 	type Registration,
 } from "./registrations.ts";
 import {
+	SELECTIVE_CQ06_C4_C3_C2_EVIDENCE_ROOT,
 	SELECTIVE_CQ06_C4_C3_EVIDENCE_ROOT,
 	buildSelectivePlan,
 	evidenceDirectoryReason,
@@ -320,5 +321,41 @@ test("VTK10-ADM-09 exact destination: only the new ACT root is admitted for writ
 	expect(evidenceDirectoryReason(root, escape)?.code).toBe(
 		"PUBLICATION_DESTINATION_OUTSIDE_EVIDENCE_ROOT",
 	);
+	expect(evidenceDirectoryReason(root, root)?.code).toBe("PUBLICATION_DESTINATION_INVALID");
+});
+
+test("CQ06-C4-C3-C2-D1 exact destination: ONLY this act's own root (and its vtk10 attempt subdir) is admitted; prefix sibling, unlisted root and traversal stay refused", () => {
+	const root = SYNTH_REPO_ROOT;
+	for (const sub of ["vtk10", "vtk10/attempt-1"]) {
+		const permitted = `${root}/${SELECTIVE_CQ06_C4_C3_C2_EVIDENCE_ROOT}/${sub}`;
+		expect(evidenceDirectoryReason(root, permitted)).toBeNull();
+		expect(evidenceRootForDirectory(root, permitted)).toBe(SELECTIVE_CQ06_C4_C3_C2_EVIDENCE_ROOT);
+	}
+	// A PREFIX sibling (same act-name prefix, different act) shares no admitted
+	// boundary: admission is by exact root segment, never by prefix matching.
+	const prefixSibling = `${root}/${SELECTIVE_CQ06_C4_C3_C2_EVIDENCE_ROOT}-SUFFIX/vtk10`;
+	expect(evidenceDirectoryReason(root, prefixSibling)?.code).toBe(
+		"PUBLICATION_DESTINATION_OUTSIDE_EVIDENCE_ROOT",
+	);
+	expect(evidenceRootForDirectory(root, prefixSibling)).toBeNull();
+	// An unlisted ACT root is refused (no wildcard path admission).
+	const unlisted = `${root}/.factory/evidence/ACT-CLINEMM-CQ-06-C4-C9-GENUINELY-UNLISTED-SIBLING-ACT/vtk10`;
+	expect(evidenceDirectoryReason(root, unlisted)?.code).toBe(
+		"PUBLICATION_DESTINATION_OUTSIDE_EVIDENCE_ROOT",
+	);
+	expect(evidenceRootForDirectory(root, unlisted)).toBeNull();
+	// The BEGINNING of the act not admitted for writes: a sealed historical VTK-10
+	// root of a PREVIOUS act is a different exact root, so a new invocation's
+	// destination never lands inside it through this act's admission.
+	expect(evidenceRootForDirectory(root, `${root}/${SELECTIVE_CQ06_C4_C3_EVIDENCE_ROOT}/vtk10`)).toBe(
+		SELECTIVE_CQ06_C4_C3_EVIDENCE_ROOT,
+	);
+	// Traversal escaping the admitted root is refused.
+	const escape = `${root}/${SELECTIVE_CQ06_C4_C3_C2_EVIDENCE_ROOT}/../../ACT-OTHER/vtk10`;
+	expect(evidenceDirectoryReason(root, escape)?.code).toBe(
+		"PUBLICATION_DESTINATION_OUTSIDE_EVIDENCE_ROOT",
+	);
+	// The admitted root itself (not a subdirectory) and the repo root are refused.
+	expect(evidenceDirectoryReason(root, `${root}/${SELECTIVE_CQ06_C4_C3_C2_EVIDENCE_ROOT}`)).toBeNull();
 	expect(evidenceDirectoryReason(root, root)?.code).toBe("PUBLICATION_DESTINATION_INVALID");
 });
