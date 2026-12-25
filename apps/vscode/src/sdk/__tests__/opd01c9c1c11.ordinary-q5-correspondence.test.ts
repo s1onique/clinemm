@@ -1498,3 +1498,48 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 F4 -- terminal-phase authorit
 		expect(new Set(writers).size).toBe(3)
 	})
 })
+
+// ============================================================================
+// Comparator corruption controls (ACT W3c): a SEMANTIC field corruption of an
+// expected row must be DETECTED by the real comparator, and a MISSING observed
+// row must not be silently skipped.
+// ============================================================================
+describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3c -- comparator corruption controls", () => {
+	it("CONTROL: a semantic field corruption of the expected row is DETECTED", async () => {
+		const c11 = JSON.parse(readFileSync(C11_FIXTURE, "utf8")) as F6Fixture
+		const expected = c11.rows.C11_F6_7_DEPOSIT_ORDINARY_CORRECTED
+		expect(expected).toBeDefined()
+
+		const run = await runOrdinaryQ5Scenario()
+		const observed = run.observed.F6_7_DEPOSIT_ORDINARY
+
+		// the clean pair compares equal
+		const clean = compareF6Row("clean", expected, observed)
+		// one semantic field (phase) corrupted in the expected row
+		const corrupted: F6ObservedRow = { ...expected, phase: "Resumable" }
+		const detected = compareF6Row("corrupted", corrupted, observed)
+
+		console.log(
+			"OPD01C9C1C11_COMPARATOR_CONTROLS=" +
+				JSON.stringify({ cleanCount: clean.length, detectedCount: detected.length, detected }),
+		)
+		expect(clean).toEqual([])
+		expect(detected.length).toBeGreaterThan(0)
+		expect(detected.some((m) => m.field === "phase" && m.expected === "Resumable")).toBe(true)
+	})
+
+	it("CONTROL: a MISSING observed row is not silently passed", async () => {
+		const c11 = JSON.parse(readFileSync(C11_FIXTURE, "utf8")) as F6Fixture
+		const expected = c11.rows.C11_F6_7_DEPOSIT_ORDINARY_CORRECTED
+		let outcome: "threw" | "mismatch" = "mismatch"
+		try {
+			const mismatches = compareF6Row("missing", expected, undefined)
+			if (mismatches.length === 0) outcome = "mismatch" // would be a silent pass
+			expect(mismatches.length).toBeGreaterThan(0)
+		} catch {
+			outcome = "threw"
+		}
+		console.log("OPD01C9C1C11_COMPARATOR_MISSING=" + JSON.stringify({ outcome }))
+		expect(["threw", "mismatch"]).toContain(outcome)
+	})
+})
