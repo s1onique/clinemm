@@ -1,0 +1,7 @@
+== committed-byte re-execution after the hook rewrite (0df483c3) ==
+hook rewrite: tested 8c7b5bcf... -> committed 0df483c3aa6d1719e345a2036f5827be22f4a9c5c270ae00f7298acab22e0bc2
+0df483c3aa6d1719e345a2036f5827be22f4a9c5c270ae00f7298acab22e0bc2  apps/vscode/src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts
+OPD01C9C1C11_COMPARATOR_UNKNOWN_FIELD={"cleanUnknown":[],"extraUnknown":["bogusField"]}
+ Test Files  7 passed (7)
+      Tests  53 passed (53)
+typecheck on committed bytes: exit 0 (0 lines)
