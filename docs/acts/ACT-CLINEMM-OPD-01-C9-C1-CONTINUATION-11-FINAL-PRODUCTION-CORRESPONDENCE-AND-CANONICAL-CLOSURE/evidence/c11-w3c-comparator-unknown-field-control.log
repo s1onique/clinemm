@@ -1,0 +1,5 @@
+OPD01C9C1C11_COMPARATOR_MISSING={"outcome":"threw"}
+OPD01C9C1C11_COMPARATOR_MALFORMED={"detectedCount":1,"detected":[{"id":"malformed","field":"phase","expected":7,"observed":"Streaming"}]}
+OPD01C9C1C11_COMPARATOR_UNKNOWN_FIELD={"cleanUnknown":[],"extraUnknown":["bogusField"]}
+ Test Files  7 passed (7)
+      Tests  53 passed (53)

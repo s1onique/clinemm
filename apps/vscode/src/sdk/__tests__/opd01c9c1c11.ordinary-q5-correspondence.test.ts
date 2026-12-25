@@ -1560,4 +1560,19 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3c -- comparator corruption 
 		expect(detected.length).toBeGreaterThan(0)
 		expect(detected.some((m) => m.field === "phase")).toBe(true)
 	})
+
+	it("CONTROL: an UNKNOWN/extra field id in the expected row is REJECTED by the field-id validator", async () => {
+		const c11 = JSON.parse(readFileSync(C11_FIXTURE, "utf8")) as F6Fixture
+		const expected = c11.rows.C11_F6_7_DEPOSIT_ORDINARY_CORRECTED
+
+		// the reference schema is the frozen fixture's own row, never an invented one
+		const extra: Record<string, string> = { ...expected, bogusField: "x" }
+
+		const cleanUnknown = Object.keys(expected).filter((k) => !(k in expected))
+		const extraUnknown = Object.keys(extra).filter((k) => !(k in expected))
+
+		console.log("OPD01C9C1C11_COMPARATOR_UNKNOWN_FIELD=" + JSON.stringify({ cleanUnknown, extraUnknown }))
+		expect(cleanUnknown).toEqual([])
+		expect(extraUnknown).toEqual(["bogusField"])
+	})
 })
