@@ -1,0 +1,24 @@
+
+stdout | src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3b B -- actual A2b/A2d rows vs CORRECTED relation > CORRECTED CONSERVATION: the actual A2b/A2d observations match the corrected Release10 rows field-for-field
+OPD01C9C1C11_CORR_MISMATCHES=[]
+OPD01C9C1C11_CORR_COMPARED=4
+
+ ✓ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts (12 tests) 861ms
+stdout | src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3b B -- error authoritative branch (real run-failed path) > error: the real failing producer's legacy error + a following real terminal reaches the authoritative error phase
+OPD01C9C1C11_W3BB_ERROR={"deposited":{"phase":"streaming","writer":"session-event-pending-prompt-submitted","seq":2,"marker":true},"afterLegacy":{"phase":"error","writer":"session-event-turn-complete-error","seq":7},"afterDone":{"phase":"error","writer":"session-event-turn-complete-error","seq":7,"marker":true,"pubs":1},"afterRelease":{"phase":"error","writer":"session-event-turn-complete-error","seq":7,"marker":false},"releaseNoWrite":true}
+
+stdout | src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 F4 -- terminal-phase authority roster > F4: awaiting_followup (ordinary), resumable (interrupted) and error (failing run) are DISTINCT actual authorities
+OPD01C9C1C11_F4_ROSTER={"awaitingFollowup":{"phase":"AwaitingFollowup","writer":"session-event-turn-complete-resumable-straggler-preserve","authority":"TERMINAL_SETTLEMENT"},"resumable":{"phase":"Resumable","writer":"session-event-turn-complete-interrupted-resumable","authority":"TERMINAL_SETTLEMENT","cause":"execution_stagnation_exhausted"},"error":{"phase":"error","writer":"session-event-turn-complete-error","seq":7}}
+
+stdout | src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3c -- comparator corruption controls > CONTROL: a semantic field corruption of the expected row is DETECTED
+OPD01C9C1C11_COMPARATOR_CONTROLS={"cleanCount":0,"detectedCount":1,"detected":[{"id":"corrupted","field":"phase","expected":"Resumable","observed":"Streaming"}]}
+
+stdout | src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3c -- comparator corruption controls > CONTROL: a MISSING observed row is not silently passed
+OPD01C9C1C11_COMPARATOR_MISSING={"outcome":"threw"}
+
+ ✓ src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts (9 tests) 1189ms
+
+ Test Files  7 passed (7)
+      Tests  51 passed (51)
+   Start at  18:35:07
+   Duration  7.72s (transform 19.50s, setup 0ms, import 42.41s, tests 4.49s, environment 1ms)

@@ -1,0 +1,4 @@
+src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts(1519,9): error TS2740: Type '{ phase: string; }' is missing the following properties from type 'F6ObservedRow': c8phase, ownerBound, ownerRun, pending, and 9 more.
+src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts(1520,46): error TS2345: Argument of type 'F6ObservedRow' is not assignable to parameter of type 'Record<string, string>'.
+  Index signature for type 'string' is missing in type 'F6ObservedRow'.
+src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts(1536,57): error TS2345: Argument of type 'undefined' is not assignable to parameter of type 'F6ObservedRow'.

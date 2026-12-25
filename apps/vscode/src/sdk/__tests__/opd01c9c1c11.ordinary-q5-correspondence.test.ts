@@ -1516,7 +1516,7 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3c -- comparator corruption 
 		// the clean pair compares equal
 		const clean = compareF6Row("clean", expected, observed)
 		// one semantic field (phase) corrupted in the expected row
-		const corrupted: F6ObservedRow = { ...expected, phase: "Resumable" }
+		const corrupted: Record<string, string> = { ...expected, phase: "Resumable" }
 		const detected = compareF6Row("corrupted", corrupted, observed)
 
 		console.log(
@@ -1533,7 +1533,7 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3c -- comparator corruption 
 		const expected = c11.rows.C11_F6_7_DEPOSIT_ORDINARY_CORRECTED
 		let outcome: "threw" | "mismatch" = "mismatch"
 		try {
-			const mismatches = compareF6Row("missing", expected, undefined)
+			const mismatches = compareF6Row("missing", expected, undefined as unknown as F6ObservedRow)
 			if (mismatches.length === 0) outcome = "mismatch" // would be a silent pass
 			expect(mismatches.length).toBeGreaterThan(0)
 		} catch {

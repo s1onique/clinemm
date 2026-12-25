@@ -23,3 +23,8 @@ aa0521c1_m3.revoked_permits.dfy
 == git clean ==
 ?? docs/acts/ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11-FINAL-PRODUCTION-CORRESPONDENCE-AND-CANONICAL-CLOSURE/evidence/c11-exact-byte-restore-and-frozen-identity.log
 cda0509e33002030dce1753689805543ad8bc0f4
+74329d4db60a7f4a3fa4beecd18156e8581b716345f9a937918323037cb5aad8  apps/vscode/src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts
+92abb3a4bb273dd471990d55d9b3f2247f1fc5778a065f5edbd35439b420ef44  tools/formal-verification/verification/opd01c9c1c11.harness.dfy
+6bb0cdd6fa97c3826a20f57b4cb67e0a77b5c2c74dc0faadc4010c6765b2297c  tools/formal-verification/verification/opd01c9c1c11.w3b.expected-rows.json
+d7d4c4ee5cc03547af72257df7c1548571b40afb896cc382ff35b4c78fb8e7e7  apps/vscode/src/sdk/__tests__/opd01c9c1c11.w3b-c-completion-barrier.test.ts
+68507af147caca3780416aac3d6e2ea93e87cfe117f165f1f9defeca682d4406  apps/vscode/vitest.config.opd01c9c1c11.ts
