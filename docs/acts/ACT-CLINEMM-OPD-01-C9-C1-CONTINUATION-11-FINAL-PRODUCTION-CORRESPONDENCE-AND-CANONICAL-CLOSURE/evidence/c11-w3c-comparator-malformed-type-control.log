@@ -1,0 +1,3 @@
+OPD01C9C1C11_COMPARATOR_MALFORMED={"detectedCount":1,"detected":[{"id":"malformed","field":"phase","expected":7,"observed":"Streaming"}]}
+ Test Files  7 passed (7)
+      Tests  52 passed (52)

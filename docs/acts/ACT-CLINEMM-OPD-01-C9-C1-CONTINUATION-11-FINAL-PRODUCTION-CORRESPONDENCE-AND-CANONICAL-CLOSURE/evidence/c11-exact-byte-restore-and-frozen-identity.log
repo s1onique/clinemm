@@ -28,3 +28,4 @@ cda0509e33002030dce1753689805543ad8bc0f4
 6bb0cdd6fa97c3826a20f57b4cb67e0a77b5c2c74dc0faadc4010c6765b2297c  tools/formal-verification/verification/opd01c9c1c11.w3b.expected-rows.json
 d7d4c4ee5cc03547af72257df7c1548571b40afb896cc382ff35b4c78fb8e7e7  apps/vscode/src/sdk/__tests__/opd01c9c1c11.w3b-c-completion-barrier.test.ts
 68507af147caca3780416aac3d6e2ea93e87cfe117f165f1f9defeca682d4406  apps/vscode/vitest.config.opd01c9c1c11.ts
+56e075550baa4a770f3e0e962794a3bad26035f8363bc32311f57eb9bd028581  apps/vscode/src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts

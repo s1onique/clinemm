@@ -1542,4 +1542,22 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3c -- comparator corruption 
 		console.log("OPD01C9C1C11_COMPARATOR_MISSING=" + JSON.stringify({ outcome }))
 		expect(["threw", "mismatch"]).toContain(outcome)
 	})
+
+	it("CONTROL: a MALFORMED expected field type is DETECTED (both sides must be strings)", async () => {
+		const c11 = JSON.parse(readFileSync(C11_FIXTURE, "utf8")) as F6Fixture
+		const expected = c11.rows.C11_F6_7_DEPOSIT_ORDINARY_CORRECTED
+		const run = await runOrdinaryQ5Scenario()
+		const observed = run.observed.F6_7_DEPOSIT_ORDINARY
+
+		// malformed: the expected `phase` is a NUMBER, not a string
+		const malformed: Record<string, string> = {
+			...expected,
+			phase: 7 as unknown as string,
+		}
+		const detected = compareF6Row("malformed", malformed, observed)
+
+		console.log("OPD01C9C1C11_COMPARATOR_MALFORMED=" + JSON.stringify({ detectedCount: detected.length, detected }))
+		expect(detected.length).toBeGreaterThan(0)
+		expect(detected.some((m) => m.field === "phase")).toBe(true)
+	})
 })
