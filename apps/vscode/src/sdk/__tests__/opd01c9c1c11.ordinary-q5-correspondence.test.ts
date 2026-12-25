@@ -1284,6 +1284,12 @@ const C11_RELEASE_SETTLEMENT_WRITERS: ReadonlySet<string> = new Set([
 	// "execution_stagnation_exhausted", sourceOccurrence:<run>}). The writer
 	// identity IS the applied interrupted-terminal authority.
 	"session-event-turn-complete-interrupted-resumable",
+	// C13 evidence: the REAL error-branch writer. A genuine Error is counted as an
+	// applied settlement ONLY because its source authority warrants it: the real
+	// failing producer emits `run-failed` (never `run-finished`), the incumbent
+	// adapter translates it to legacy `{type:"error"}`, and THIS writer commits the
+	// error phase from that translation. An error PHASE label alone never suffices.
+	"session-event-turn-complete-error",
 ])
 const C11_ORDINARY_TERMINAL_WRITERS: ReadonlySet<string> = new Set([
 	"session-event-turn-complete-awaiting-followup",
@@ -2306,6 +2312,89 @@ function p1Multiplicity(pubs: readonly F6CommittedPublication[]): F6P1Multiplici
 		settlementWriters,
 	}
 }
+
+describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F4 -- real terminal-phase authority roster", () => {
+	it("F4: awaiting_followup, resumable and error are DISTINCT real authorities with their own writer, occurrence and source correlation", async () => {
+		const ordinary = await runOrdinaryQ5Scenario()
+		const a2b = await runA2bScenario()
+
+		// REAL failing producer: a thrown run error emits `run-failed`, NOT
+		// `run-finished`; the incumbent adapter maps it to legacy `{type:"error"}`
+		// and the coordinator takes the ERROR branch from that real translation.
+		const producerErr = await produceErrorStop(SESSION_A)
+		const errorRuntimeTypes = producerErr.runtimeEvents.map((e) => String((e as { type?: string }).type))
+		const legacyError = await legacyErrorEventFromProducer(producerErr)
+		expect(errorRuntimeTypes).toContain("run-failed")
+		expect(errorRuntimeTypes).not.toContain("run-finished")
+		expect(legacyError).toBeDefined()
+
+		const c = freshC8Controller()
+		const eff = new F6EffectivePublicationTracker()
+		eff.attach(c)
+		let errorBoundary: ReturnType<typeof boundaryView> | undefined
+		let errorPublications: F6CommittedPublication[] = []
+		try {
+			const producerOrd = await produceOrdinaryCompletion(SESSION_A)
+			const doneOrd = await doneEventFromProducer(producerOrd)
+			const jobRunning = true
+			const active = c8InstallActiveSession(c, SESSION_A)
+			;(active.sdkHost as Record<string, unknown>).hasRunningBackgroundJobForOwner = () => jobRunning
+			await c8IngressPendingPrompt(c, SESSION_A, "c13-A", "task A")
+			await c8IngressAgentEvent(c, SESSION_A, legacyError)
+			errorBoundary = boundaryView(c)
+			errorPublications = eff.publications.filter((p) => p.authority === "TERMINAL_SETTLEMENT")
+			// the ordinary done is only a positive control that the ERROR authority
+			// was not produced by an ordinary completion
+			await c8IngressAgentEvent(c, SESSION_A, doneOrd)
+		} finally {
+			eff.detach()
+		}
+
+		const awaitingPub = ordinary.publications.find((p) => p.phase === "awaiting_followup")
+		const resumablePub = a2b.publications.find((p) => p.phase === "resumable")
+		const roster = {
+			awaitingFollowup: {
+				phase: awaitingPub?.phase,
+				writer: awaitingPub?.writerId,
+				occurrence: awaitingPub?.sourceOccurrence,
+			},
+			resumable: { phase: resumablePub?.phase, writer: resumablePub?.writerId, occurrence: resumablePub?.sourceOccurrence },
+			error: {
+				phase: errorBoundary?.phase,
+				writer: errorBoundary?.writerId,
+				seq: errorBoundary?.seq,
+				settlements: errorPublications.length,
+			},
+			errorRuntimeTypes,
+		}
+		console.log("OPD01C9C1C13_F4_ROSTER=" + JSON.stringify(roster))
+
+		// committed phases are the three distinct authorities
+		expect(String(awaitingPub?.phase)).toBe("awaiting_followup")
+		expect(String(resumablePub?.phase)).toBe("resumable")
+		expect(String(errorBoundary?.phase).toLowerCase()).toBe("error")
+
+		// the three authoritative writers are pairwise DISTINCT real writers
+		const writers = [
+			String(awaitingPub?.writerId ?? ""),
+			String(resumablePub?.writerId ?? ""),
+			String(errorBoundary?.writerId ?? ""),
+		]
+		expect(writers.every((w) => w.length > 0)).toBe(true)
+		expect(new Set(writers).size).toBe(3)
+
+		// the interrupted settlement carries its OWN occurrence (real correlation),
+		// never a fabricated or borrowed one
+		expect(typeof resumablePub?.sourceOccurrence).toBe("string")
+		expect(String(resumablePub?.sourceOccurrence ?? "").length).toBeGreaterThan(0)
+
+		// the Error authority came from the real error translation, not from a
+		// phase label: the settlement writer is the error-branch writer
+		expect(String(errorBoundary?.writerId ?? "")).toContain("error")
+		expect(errorPublications.length).toBeGreaterThan(0)
+		expect(String(errorPublications[0]?.writerId ?? "")).toBe(String(errorBoundary?.writerId ?? ""))
+	})
+})
 
 describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 P1 -- writer-derived publication multiplicity", () => {
 	it("P1: every qualifying committed write is counted per occurrence, effective and raw reported separately, unknown authority fails closed", async () => {
