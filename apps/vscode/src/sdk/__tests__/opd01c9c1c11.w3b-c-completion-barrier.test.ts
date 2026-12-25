@@ -692,6 +692,13 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 VCC-03I -- completion-barrier
 		const hc = makeHarness({ sessionId: "sess-c13-vcc-ctl", taskId: "task-c13-vcc-ctl" })
 		const control = c13BarrierRow("C13_VCC03I_NO_REQUEST_CONTROL", hc, hc.continuationRequests.length, 0)
 
+		const C13_W3BC_REQUIRED_ROSTER = [
+			"C13_VCC03I_REQUESTED_ONLY",
+			"C13_VCC03I_APPLIED",
+			"C13_VCC03I_SAME_OCCURRENCE_REPEAT",
+			"C13_VCC03I_NO_REQUEST_CONTROL",
+		] as const
+
 		const roster = {
 			C13_VCC03I_REQUESTED_ONLY: requested.row,
 			C13_VCC03I_APPLIED: applied.row,
