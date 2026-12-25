@@ -1,0 +1,6 @@
+== committed-byte re-execution after fourth hook rewrite (494e4981) ==
+494e4981a41e52849130d33ee8aef0f4bcb830aecd28333546dea90a01420859  apps/vscode/src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts
+OPD01C9C1C11_COMPARATOR_PARTIAL_ROW={"detectedCount":1,"detected":[{"id":"partial","field":"phase","observed":"Streaming"}]}
+ Test Files  7 passed (7)
+      Tests  55 passed (55)
+typecheck on committed bytes: exit 0 (0 lines)
