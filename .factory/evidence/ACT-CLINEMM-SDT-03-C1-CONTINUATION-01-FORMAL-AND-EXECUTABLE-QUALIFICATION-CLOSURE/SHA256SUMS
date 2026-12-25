@@ -1,0 +1,6 @@
+862a6032d1af36ec533b95982b933384f806517afe50655ad4002d59f0a96836  .factory/evidence/ACT-CLINEMM-SDT-03-C1-CONTINUATION-01-FORMAL-AND-EXECUTABLE-QUALIFICATION-CLOSURE/REPORT.md
+3cc2575f1a5c6cb92c76389c56d546e2a9ba6c4ca9185c7e6deb180990425f73  tools/formal-verification/verification/sdt03c1.bounded-composition-closure.dfy
+8b4dafe41d1ece9b2639b54110b04e2b4a4a0d4e3de277f6e9062441f5447ea1  tools/formal-verification/verification/sdt03c1.correspondence-harness.dfy
+f8724fa8ef48ea04557e249502eec8c1eb4ec500f49809643c46f23365de6c1e  apps/vscode/src/sdk/__tests__/fixtures/sdt03c1.oracle-rows.txt
+52d4d55a9dfff4fef72247b89633c6b6c9dd198b189856270224d467cf013ab5  apps/vscode/src/sdk/sdt03c1.continuation.correspondence.test.ts
+1a5fc57c7317f10a1cbaa573d1b4f501ecd429fca0d0bdff57562bfc585edf8f  apps/vscode/src/sdk/sdt03c1.continuation.negative-controls.test.ts
