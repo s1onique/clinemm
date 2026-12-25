@@ -31,8 +31,17 @@ const C3C8_TEST = "src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test
 const C9C1C9_F6_TEST = "src/sdk/__tests__/opd01c9c1c9.f6-marker-correspondence.test.ts"
 const C9C1C10_SCOPE_DISCARD_TEST = "src/sdk/__tests__/opd01c9c1c10.scope-discard-correspondence.test.ts"
 const C9C1C11_ORDINARY_TEST = "src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts"
+const C9C1C11_W3BC_TEST = "src/sdk/__tests__/opd01c9c1c11.w3b-c-completion-barrier.test.ts"
 
-const ALL_INCLUDED = [C3C5_TEST, C3C7_TEST, C3C8_TEST, C9C1C9_F6_TEST, C9C1C10_SCOPE_DISCARD_TEST, C9C1C11_ORDINARY_TEST]
+const ALL_INCLUDED = [
+	C3C5_TEST,
+	C3C7_TEST,
+	C3C8_TEST,
+	C9C1C9_F6_TEST,
+	C9C1C10_SCOPE_DISCARD_TEST,
+	C9C1C11_ORDINARY_TEST,
+	C9C1C11_W3BC_TEST,
+]
 
 export default {
 	...baseConfig,
