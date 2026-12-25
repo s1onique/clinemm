@@ -207,8 +207,8 @@ controls.push({
 	model: modelBase,
 	observed: replaceOnce(
 		observedBase,
-		'{"C19_F4_A_00_ORDINARY_DEPOSIT":',
-		'{"C19_F4_UNEXPECTED":{"phase":"Idle"},"C19_F4_A_00_ORDINARY_DEPOSIT":',
+		'"C19_F4_A_00_ORDINARY_DEPOSIT":',
+		'"C19_F4_UNEXPECTED":{"phase":"Idle"},"C19_F4_A_00_ORDINARY_DEPOSIT":',
 	),
 	expectedExit: 1,
 	expectedReason: "extra observed rows",
