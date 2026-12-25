@@ -611,6 +611,69 @@ describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-11 W3b B (completed) probe F", (
 })
 
 // ============================================================================
+// ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 -- F6 "completed marker SURVIVED"
+// PROVENANCE row.
+//
+// The ACT requires the SURVIVAL to be established by its branch/provenance, not
+// asserted from the phase alone: the Q5 marker must be observed PRESENT before
+// the authoritative completed commit and still PRESENT after it, on the SAME
+// harness, with the actual writer/commit evidence carried in the row.
+// ============================================================================
+interface C13SurvivalRow {
+	id: string
+	markerBeforeCommit: string
+	markerAfterCommit: string
+	phaseBeforeCommit: string
+	phaseAfterCommit: string
+	completedWriter: string
+	commits: string
+	submissions: string
+}
+
+describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F6 -- completed marker SURVIVED provenance", () => {
+	it("C13-F6-SURVIVED: the Q5 marker is PRESENT before the authoritative completed commit and still PRESENT after it (survival proven by before/after provenance, never by the phase label)", async () => {
+		const h = makeHarness({ sessionId: "sess-c13-f6-surv", taskId: "task-c13-f6-surv" })
+		h.control.activeNotifyJobIds.add("cmd_c13_f6_surv")
+		await endTurn(h, "Work in progress; the background notification is still outstanding.")
+		const markerAfterDeposit = q5ContinuationState(h) !== undefined
+		expect(markerAfterDeposit).toBe(true)
+
+		await submitCompletion(h, "tc-c13-f6-surv", W3BC_REPORT)
+		h.control.activeNotifyJobIds.delete("cmd_c13_f6_surv")
+		await endTurn(h, W3BC_REPORT)
+
+		// provenance BEFORE the authoritative completed commit
+		const markerBeforeCommit = q5ContinuationState(h) !== undefined
+		const phaseBeforeCommit = h.tracker.currentPhase
+		await h.coordinator.notifyAgentTurnDone(h.sessionId)
+
+		const m = measure(h)
+		const completed = h.phaseHistory.filter((p) => p.phase === "completed")
+		const row: C13SurvivalRow = {
+			id: "C13_F6_COMPLETED_MARKER_SURVIVED",
+			markerBeforeCommit: String(markerBeforeCommit),
+			markerAfterCommit: String(q5ContinuationState(h) !== undefined),
+			phaseBeforeCommit: String(phaseBeforeCommit),
+			phaseAfterCommit: String(h.tracker.currentPhase),
+			completedWriter: completed[completed.length - 1]?.writer ?? "<none>",
+			commits: String(m.AUTHORITATIVE_COMPLETION_COMMITMENTS),
+			submissions: String(m.COMPLETION_SUBMISSIONS),
+		}
+		process.stdout.write(`OPD01C9C1C13_F6_SURVIVED=${w3bcJson(row)}\n`)
+
+		// the marker SURVIVED the authoritative completed commit, proven by
+		// before/after provenance on the same harness
+		expect(row.markerBeforeCommit).toBe("true")
+		expect(row.markerAfterCommit).toBe("true")
+		// the completed commit really happened, with its observed writer
+		expect(row.phaseAfterCommit).toBe("completed")
+		expect(row.commits).toBe("1")
+		expect(row.submissions).toBe("1")
+		expect(row.completedWriter).not.toBe("<none>")
+	})
+})
+
+// ============================================================================
 // ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 -- VCC-03I completion-barrier rows
 // (C13 successor addition INSIDE the incumbent witness: the harness above is
 // reused in place, never copied into another file).
