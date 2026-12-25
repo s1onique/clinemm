@@ -2308,6 +2308,17 @@ function verifyC13FreshOracleReceipt(): {
 	if (duplicateRowIds.length > 0) {
 		problems.push(`fresh oracle emitted DUPLICATE row id(s): ${[...new Set(duplicateRowIds)].join(", ")}`)
 	}
+	// The oracle's EMISSION ORDER must be the required roster order: the parsed
+	// rows are keyed by id, so a reordered emission would otherwise compare
+	// identically. C13 corruption control 11 (rowOrder reorder).
+	const emittedOrder = [...seenRowIds]
+	const requiredOrder = C11_CORRECTED_ROSTER.map((e) => e.correctedId)
+	const firstOrderProblem = emittedOrder.findIndex((id, index) => id !== requiredOrder[index])
+	if (emittedOrder.length === requiredOrder.length && firstOrderProblem >= 0) {
+		problems.push(
+			`fresh oracle emitted rows OUT OF ROSTER ORDER at index ${firstOrderProblem}: ${emittedOrder[firstOrderProblem]} != ${requiredOrder[firstOrderProblem]}`,
+		)
+	}
 	const rowIds = Object.keys(rows)
 	if (rowIds.length !== C11_CORRECTED_ROSTER.length) {
 		problems.push(`fresh oracle emitted ${rowIds.length} rows, required ${C11_CORRECTED_ROSTER.length}`)
