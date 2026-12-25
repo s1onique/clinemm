@@ -2358,6 +2358,118 @@ function p1Multiplicity(pubs: readonly F6CommittedPublication[]): F6P1Multiplici
 	}
 }
 
+// ============================================================================
+// ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F1 (steer leg).
+//
+// The REAL production `pending_prompt_submitted` producer is
+// `PendingPromptsController` (sdk/packages/core/src/runtime/turn-queue/
+// pending-prompt-service.ts), driven here through its authentic `enqueue` +
+// `consumeSteer` and its `deps.emit` fan-out (the same delivery path the
+// incumbent C2/C3/C6/C7 witnesses use).
+// ============================================================================
+const C13_PENDING_PROMPT_SERVICE_SOURCE = resolveNodePath(
+	__dirname,
+	"../../../../../sdk/packages/core/src/runtime/turn-queue/pending-prompt-service.ts",
+)
+interface C13PendingPromptsControllerLike {
+	enqueue(sessionId: string, entry: Record<string, unknown>): void
+	consumeSteer(sessionId: string): unknown
+}
+interface C13PendingPromptsControllerCtor {
+	new (deps: {
+		getSession: (sessionId: string) => unknown
+		emit: (event: Record<string, unknown>) => void
+		send: (input: Record<string, unknown>) => Promise<unknown>
+	}): C13PendingPromptsControllerLike
+}
+let c13PendingPromptsControllerCtor: C13PendingPromptsControllerCtor | undefined
+async function loadC13PendingPromptsController(): Promise<C13PendingPromptsControllerCtor> {
+	if (c13PendingPromptsControllerCtor === undefined) {
+		const module = (await import(/* @vite-ignore */ C13_PENDING_PROMPT_SERVICE_SOURCE)) as {
+			PendingPromptsController: C13PendingPromptsControllerCtor
+		}
+		c13PendingPromptsControllerCtor = module.PendingPromptsController
+	}
+	return c13PendingPromptsControllerCtor
+}
+
+describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F1 (steer) -- real PendingPromptsController enqueue + consumeSteer", () => {
+	it("F1-STEER: the real steer producer's pending_prompt_submitted supersedes into pending-start with ONE control write, and the genuine successor still binds and settles with its own occurrence", async () => {
+		const c = freshC8Controller()
+		const eff = new F6EffectivePublicationTracker()
+		eff.attach(c)
+		try {
+			const producerB = await produceStagnationStop(SESSION_A)
+			const startB = await iterationStartEventFromProducer(producerB)
+			const active = c8InstallActiveSession(c, SESSION_A)
+			;(active.sdkHost as Record<string, unknown>).hasRunningBackgroundJobForOwner = () => false
+
+			const session = {
+				sessionId: SESSION_A,
+				pendingPrompts: [] as unknown[],
+				aborting: false,
+				drainingPendingPrompts: false,
+				status: "running" as const,
+				agent: { canStartRun: () => false, notifyPendingUserMessage: () => {} },
+			}
+			const emitted: Record<string, unknown>[] = []
+			const Ctor = await loadC13PendingPromptsController()
+			const producer = new Ctor({
+				getSession: (id: string) => (id === SESSION_A ? (session as never) : undefined),
+				emit: (event: Record<string, unknown>) => {
+					emitted.push(event)
+					void ciOf(c).sessionEvents.handleSessionEvent(event as never)
+				},
+				send: async (): Promise<unknown> => ({}),
+			})
+			producer.enqueue(SESSION_A, { prompt: "f1 steer supersede", delivery: "steer" })
+			producer.consumeSteer(SESSION_A)
+			for (let i = 0; i < 8; i += 1) await Promise.resolve()
+
+			const afterSteer = {
+				emittedTypes: emitted.map((e) => String((e as { type?: unknown }).type)),
+				pending: c8Authority(c).pendingStart,
+				owner: c8Authority(c).ownerRunId ?? null,
+				generation: c8Authority(c).generation,
+				publications: eff.publications.map((p) => [p.phase, p.writerId, p.authority]),
+			}
+
+			// the genuine successor binds after the steer supersession and settles
+			// with its OWN occurrence
+			await c8IngressAgentEvent(c, SESSION_A, startB)
+			const ownerAfterSuccessor = c8Authority(c).ownerRunId
+			const doneB = await doneEventFromProducer(producerB)
+			await c8IngressAgentEvent(c, SESSION_A, doneB)
+			const multiplicity = p1Multiplicity(eff.publications)
+
+			console.log(
+				"OPD01C9C1C13_F1_STEER=" +
+					JSON.stringify({
+						afterSteer,
+						boundSuccessor: ownerAfterSuccessor === producerB.runId,
+						multiplicity,
+					}),
+			)
+
+			// the real producer emitted the production event and superseded into
+			// pending-start WITHOUT binding an owner and without launching a runtime
+			expect(afterSteer.emittedTypes.length).toBeGreaterThan(0)
+			expect(afterSteer.pending).toBe(true)
+			expect(afterSteer.owner).toBeNull()
+			expect(activeSessionRunning()).toBe(false)
+			// exactly ONE committed write for the steer activation, and it is a CONTROL
+			expect(afterSteer.publications.length).toBe(1)
+			expect(afterSteer.publications[0]?.[2]).toBe("CONTROL")
+			// the genuine successor binds and settles once with its own occurrence
+			expect(ownerAfterSuccessor).toBe(producerB.runId)
+			expect(multiplicity.settlements).toBe(1)
+			expect(Object.keys(multiplicity.settlementMultiplicityByOccurrence)).toEqual([String(producerB.runId)])
+		} finally {
+			eff.detach()
+		}
+	})
+})
+
 describe("ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 F6 -- completion barrier distinct from the Q5 deferred release", () => {
 	it("F6-CB: the REAL completion-barrier reevaluation with NO completion request adds ZERO publications, and the barrier is a distinct mechanism from the Q5 deferred-continuation release", async () => {
 		const c = freshC8Controller()
