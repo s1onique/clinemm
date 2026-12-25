@@ -1,4 +1,5 @@
 c11-w3c-mutant-M2-admit-displaced-start.log: finished with 48 verified, 1 error
+c11-w3c-mutant-M2-differing-owner-rebind.log: finished with 48 verified, 1 error
 c11-w3c-mutant-M3-admit-non-aborted-terminal.log: finished with 69 verified, 1 error
 c11-w3c-mutant-M3-admits-SURVIVOR-c10model.log: finished with 22 verified, 0 errors
 c11-w3c-mutant-M3-admits-SURVIVOR-c8model.log: finished with 31 verified, 0 errors
