@@ -1,0 +1,28 @@
+{
+  "before": {
+    "ref": "89d930eca99731158473b73b61c47c4782fd2c8c",
+    "supported": 11,
+    "refused": 14,
+    "classifications": 434,
+    "ok": false,
+    "gapCount": 400,
+    "gapCodes": {
+      "PROOF_ROUTE_MISSING": 193,
+      "CQ_ENROLLMENT_MISSING": 193,
+      "ROUTE_UNSUPPORTED": 14
+    }
+  },
+  "after": {
+    "ref": "HEAD",
+    "supported": 11,
+    "refused": 14,
+    "classifications": 434,
+    "ok": false,
+    "gapCount": 400,
+    "gapCodes": {
+      "PROOF_ROUTE_MISSING": 193,
+      "CQ_ENROLLMENT_MISSING": 193,
+      "ROUTE_UNSUPPORTED": 14
+    }
+  }
+}

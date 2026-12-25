@@ -1,0 +1,837 @@
+RUN_REF=48a547b6f133cb743ae644c452cb03d8244bdcce CACHE=/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-Nfj0JB/cq06-c4c3c2-cache.JTgZ9O
+HEAD_STATUS=0
+=== EXECUTE ===
+clinemm formal-verification shell
+  dafny: /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny (4.11.0)
+  z3   : /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3 (Z3 version 4.16.0 - 64 bit)
+  node : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node (v22.22.3)
+  npm  : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/npm (10.9.8)
+NODE=v22.22.3 BUN=1.4.4
+{
+  "schema": "cq03-selective-requalification-v1",
+  "policyVersion": "cq03-selective-policy-v1",
+  "evaluatedCommit": "48a547b6f133cb743ae644c452cb03d8244bdcce",
+  "evaluatedTree": "a12497e6f1231b81521d085802dfc7602a50c100",
+  "execute": true,
+  "limit": 1,
+  "selected": [
+    "vtk10.elm-obligation-eligibility"
+  ],
+  "environment": {
+    "ok": true,
+    "selectedEnvironment": "single-host-effective-toolchain",
+    "reasons": []
+  },
+  "entries": [
+    {
+      "subjectId": "vtk-kernel.renewal-budget",
+      "applicability": "CURRENT",
+      "scope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.renewal-budget",
+        "selectorKind": "kernel",
+        "selectorValue": "renewal-budget",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "renewal-budget"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REUSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REUSE_CURRENT",
+          "detail": "vtk-kernel.renewal-budget"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.renewal-classification",
+      "applicability": "CURRENT",
+      "scope": "RENEWAL_CLASSIFICATION_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.renewal-classification",
+        "selectorKind": "kernel",
+        "selectorValue": "renewal-classification",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "renewal-classification"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REUSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REUSE_CURRENT",
+          "detail": "vtk-kernel.renewal-classification"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.renewal-decision",
+      "applicability": "CURRENT",
+      "scope": "RENEWAL_DECISION_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.renewal-decision",
+        "selectorKind": "kernel",
+        "selectorValue": "renewal-decision",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "renewal-decision"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REUSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REUSE_CURRENT",
+          "detail": "vtk-kernel.renewal-decision"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.editor-auto-approval",
+      "applicability": "CURRENT",
+      "scope": "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.editor-auto-approval",
+        "selectorKind": "kernel",
+        "selectorValue": "editor-auto-approval",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "editor-auto-approval"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REUSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REUSE_CURRENT",
+          "detail": "vtk-kernel.editor-auto-approval"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.multi-target-aggregation",
+      "applicability": "CURRENT",
+      "scope": "MULTI_TARGET_AGGREGATION_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.multi-target-aggregation",
+        "selectorKind": "kernel",
+        "selectorValue": "multi-target-aggregation",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "multi-target-aggregation"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [
+        "vtk-kernel.editor-auto-approval"
+      ],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REUSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REUSE_CURRENT",
+          "detail": "vtk-kernel.multi-target-aggregation"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.local-receipt-gate",
+      "applicability": "CURRENT",
+      "scope": "LOCAL_RECEIPT_GATE_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.local-receipt-gate",
+        "selectorKind": "kernel",
+        "selectorValue": "local-receipt-gate",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "local-receipt-gate"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REUSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REUSE_CURRENT",
+          "detail": "vtk-kernel.local-receipt-gate"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.local-observed-subject",
+      "applicability": "CURRENT",
+      "scope": "LOCAL_OBSERVED_SUBJECT_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.local-observed-subject",
+        "selectorKind": "kernel",
+        "selectorValue": "local-observed-subject",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "local-observed-subject"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REUSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REUSE_CURRENT",
+          "detail": "vtk-kernel.local-observed-subject"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.opd01-canonical-adversarial-gate",
+      "applicability": "NOT_QUALIFIED",
+      "scope": "opd01-canonical-adversarial-gate",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.opd01-canonical-adversarial-gate: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REPORT",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REPORT_NOT_QUALIFIED",
+          "detail": "vtk-target.opd01-canonical-adversarial-gate"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.vtk-rid-recovery-attribution",
+      "applicability": "STALE",
+      "scope": "vtk-rid-recovery-attribution",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-rid-recovery-attribution: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.vtk-rid-recovery-attribution"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.vtk-rid-recovery-attribution: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.vtk-toca-terminal-authority",
+      "applicability": "STALE",
+      "scope": "vtk-toca-terminal-authority",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-toca-terminal-authority: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.vtk-toca-terminal-authority"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.vtk-toca-terminal-authority: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.toca.committed-handoff-settlement",
+      "applicability": "STALE",
+      "scope": "toca.committed-handoff-settlement",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.toca.committed-handoff-settlement: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.toca.committed-handoff-settlement"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.toca.committed-handoff-settlement: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.vtk-08-completion-admission",
+      "applicability": "STALE",
+      "scope": "vtk-08-completion-admission",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-08-completion-admission: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.vtk-08-completion-admission"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.vtk-08-completion-admission: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.vtk-09-publication-fencing",
+      "applicability": "STALE",
+      "scope": "vtk-09-publication-fencing",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-09-publication-fencing: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.vtk-09-publication-fencing"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.vtk-09-publication-fencing: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.vtk-aa-01-auto-approval-authority",
+      "applicability": "STALE",
+      "scope": "vtk-aa-01-auto-approval-authority",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-aa-01-auto-approval-authority: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.vtk-aa-01-auto-approval-authority"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.vtk-aa-01-auto-approval-authority: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk10.elm-obligation-eligibility",
+      "applicability": "STALE",
+      "scope": "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk10.elm-obligation-eligibility",
+        "selectorKind": "canonical-artifact",
+        "selectorValue": "vtk10.elm-obligation-eligibility",
+        "entrypoint": "tools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts",
+        "argv": [
+          "--emit-descriptor"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": true,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk10.elm-obligation-eligibility"
+        },
+        {
+          "code": "SELECTION_RUN_SELECTED_STALE",
+          "detail": "vtk10.elm-obligation-eligibility"
+        }
+      ]
+    },
+    {
+      "subjectId": "espc02.epistemic-progress-authority",
+      "applicability": "CURRENT",
+      "scope": "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign",
+      "supported": true,
+      "route": {
+        "subjectId": "espc02.epistemic-progress-authority",
+        "selectorKind": "composed-proof",
+        "selectorValue": "espc02.epistemic-progress-authority",
+        "entrypoint": "tools/formal-verification/verification/espc02.composed.campaign.ts",
+        "argv": [
+          "--ref",
+          "<resolved-qualifying-head>",
+          "--out-dir",
+          "<act-invocation-dir>"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REUSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REUSE_CURRENT",
+          "detail": "espc02.epistemic-progress-authority"
+        }
+      ]
+    },
+    {
+      "subjectId": "sdt05.exact-content-search",
+      "applicability": "STALE",
+      "scope": "SDT-05 exact content search — composed formal-proof qualification campaign",
+      "supported": true,
+      "route": {
+        "subjectId": "sdt05.exact-content-search",
+        "selectorKind": "composed-proof",
+        "selectorValue": "sdt05.exact-content-search",
+        "entrypoint": "tools/formal-verification/verification/sdt05.composed.campaign.ts",
+        "argv": [
+          "--ref",
+          "<resolved-qualifying-head>",
+          "--out-dir",
+          "<act-invocation-dir>"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "sdt05.exact-content-search"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "sdt02.revision-safe-formatter",
+      "applicability": "STALE",
+      "scope": "SDT-02 revision-safe formatter — composed formal-proof qualification campaign",
+      "supported": true,
+      "route": {
+        "subjectId": "sdt02.revision-safe-formatter",
+        "selectorKind": "composed-proof",
+        "selectorValue": "sdt02.revision-safe-formatter",
+        "entrypoint": "tools/formal-verification/verification/sdt02.composed.campaign.ts",
+        "argv": [
+          "--ref",
+          "<resolved-qualifying-head>",
+          "--out-dir",
+          "<act-invocation-dir>"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "sdt02.revision-safe-formatter"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk05.background-delivery-authority",
+      "applicability": "NOT_QUALIFIED",
+      "scope": "NO_DECLARED_QUALIFICATION_SCOPE",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk05.background-delivery-authority: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "REPORT",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REPORT_NOT_QUALIFIED",
+          "detail": "vtk05.background-delivery-authority"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk01.feasibility-closure",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk01.feasibility-closure: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk01.feasibility-closure"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk01.feasibility-closure: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-family.cfp",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk-family.cfp: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-family.cfp"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk-family.cfp: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-family.ca-token-accounting",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk-family.ca-token-accounting: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-family.ca-token-accounting"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk-family.ca-token-accounting: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-family.bwa-structured-join",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk-family.bwa-structured-join: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-family.bwa-structured-join"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk-family.bwa-structured-join: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-family.vcc04a-reclamation-kernel",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk-family.vcc04a-reclamation-kernel: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-family.vcc04a-reclamation-kernel"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk-family.vcc04a-reclamation-kernel: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-family.vcc04b-completion-intent-lifecycle",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk-family.vcc04b-completion-intent-lifecycle: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-family.vcc04b-completion-intent-lifecycle"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk-family.vcc04b-completion-intent-lifecycle: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    }
+  ]
+}
+{
+  "schema": "cq03-selective-requalification-v1",
+  "evaluatedCommit": "48a547b6f133cb743ae644c452cb03d8244bdcce",
+  "evaluatedTree": "a12497e6f1231b81521d085802dfc7602a50c100",
+  "startedAt": "2026-12-25T13:51:53.087Z",
+  "finishedAt": "2026-12-25T13:53:04.003Z",
+  "invocationCount": 1,
+  "outcomes": [
+    {
+      "subjectId": "vtk10.elm-obligation-eligibility",
+      "invoked": true,
+      "invocation": {
+        "subjectId": "vtk10.elm-obligation-eligibility",
+        "entrypoint": "tools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts",
+        "argv": [
+          "--emit-descriptor"
+        ]
+      },
+      "run": {
+        "exitStatus": 0,
+        "signal": null,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "",
+        "receiptText": "{\n  \"schema\": \"cq05c3-canonical-compiled-artifact-descriptor-v2\",\n  \"subjectId\": \"vtk10.elm-obligation-eligibility\",\n  \"qualificationScope\": \"VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION\",\n  \"qualifiedSubjectCommit\": \"48a547b6f133cb743ae644c452cb03d8244bdcce\",\n  \"qualifiedSubjectTree\": \"a12497e6f1231b81521d085802dfc7602a50c100\",\n  \"artifactPath\": \"apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js\",\n  \"artifactSha256\": \"79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf\",\n  \"artifactSizeBytes\": 256124,\n  \"buildInputDigest\": \"sha256:04bf014f598370af95afd4125be1a84c6fbb03a4cccdcc113bda7667a8401b5f\",\n  \"compilerIdentity\": \"elm 0.19.2 sha256:3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b\",\n  \"buildArguments\": \"elm make src/Main.elm --output=vendor/task-work-ledger.js\",\n  \"buildClosureFingerprint\": \"sha256:600439d8a503bc8b78fbb52c1dce9877a2efed811c3462ada9f2f2146a74a09b\",\n  \"proofConsumerClosureFingerprint\": \"sha256:d5c25dfc4da7c255710fa378e0982a4b13a27128d2c3c470261ba01a4cbd9c5d\",\n  \"externalDependencyCommitment\": {\n    \"schema\": \"cq05c2-elm-external-package-content-commitment-v1\",\n    \"path\": \"apps/vscode/elm/task-work-ledger/elm-external-packages.commitment.json\",\n    \"commitmentSha256\": \"985ec70d41003929f5d1065a2b50d6c0be11134f4fc88e206b8e2284aded4554\",\n    \"setFingerprint\": \"sha256:68d78be1043b4b965dda9b38db93807beb0c7aab01c2e498f701cf24d200686f\",\n    \"packages\": [\n      {\n        \"name\": \"elm/core\",\n        \"version\": \"1.0.5\",\n        \"materialFileCount\": 31,\n        \"contentDigest\": \"sha256:15b37114f98ace77f647d0f18f794429ae14a55481393d8354f1d1eef70ab2cd\"\n      },\n      {\n        \"name\": \"elm/json\",\n        \"version\": \"1.1.4\",\n        \"materialFileCount\": 4,\n        \"contentDigest\": \"sha256:41ebaafea2d2946ade63500daf093c32cfca55f350c5de2fe470928f7edc3f27\"\n      },\n      {\n        \"name\": \"elm/random\",\n        \"version\": \"1.0.0\",\n        \"materialFileCount\": 2,\n        \"contentDigest\": \"sha256:e2b41e9dea6ce0a43fda82fb8505614ccec36f921ed6810a14fe7b2675fe72f2\"\n      },\n      {\n        \"name\": \"elm/time\",\n        \"version\": \"1.0.0\",\n        \"materialFileCount\": 4,\n        \"contentDigest\": \"sha256:03dbd48900368a0aef9718d5b7102f0230b294f391fc1fc422906d323481d394\"\n      },\n      {\n        \"name\": \"elm/bytes\",\n        \"version\": \"1.0.8\",\n        \"materialFileCount\": 5,\n        \"contentDigest\": \"sha256:0a558cc91c3b61fff56a1435471bacb5ba5d9475cd6d6f22479164e37455cd2c\"\n      },\n      {\n        \"name\": \"elm/html\",\n        \"version\": \"1.0.1\",\n        \"materialFileCount\": 6,\n        \"contentDigest\": \"sha256:5335142a67587ba72d176dd94db551b991d66be076b4782038f4f676f0fcfa80\"\n      },\n      {\n        \"name\": \"elm/virtual-dom\",\n        \"version\": \"1.0.5\",\n        \"materialFileCount\": 4,\n        \"contentDigest\": \"sha256:5fae586e37849bfcc69000ac863fd1efcb7a382d1de5c5a930318eed40bf0e89\"\n      },\n      {\n        \"name\": \"elm-explorations/test\",\n        \"version\": \"2.2.0\",\n        \"materialFileCount\": 41,\n        \"contentDigest\": \"sha256:2afc1fbe7802f12d9bcc802ec14b4e993e149b7999cb19cf130ca1e11660ce92\"\n      }\n    ],\n    \"exclusions\": [\n      {\n        \"pattern\": \"artifacts.dat\",\n        \"reason\": \"compiler-managed transient artifact cache rewritten by elm make; not consumed as a build input\"\n      },\n      {\n        \"pattern\": \"docs.json\",\n        \"reason\": \"package documentation metadata; not read by elm make compilation\"\n      },\n      {\n        \"pattern\": \"README.md\",\n        \"reason\": \"package prose; not read by elm make compilation\"\n      },\n      {\n        \"pattern\": \"LICENSE\",\n        \"reason\": \"license text; not read by elm make compilation\"\n      },\n      {\n        \"pattern\": \"0.19.2/packages/registry.dat\",\n        \"reason\": \"package registry index used only for version resolution; the exact versions are pinned by elm.json, so its bytes are not compiled into the artifact\"\n      },\n      {\n        \"pattern\": \"0.19.2/packages/lock\",\n        \"reason\": \"compiler lock file (transient cache metadata)\"\n      }\n    ],\n    \"verified\": true,\n    \"resolverMetadata\": {\n      \"registryDatSha256\": \"aca542ef12ded9f80cf16114733dde5268b02e02fb0b2a062e956b71ba4464bc\",\n      \"registryDatPresent\": true\n    }\n  },\n  \"environment\": {\n    \"elm\": \"elm 0.19.2 sha256:3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b\",\n    \"dafny\": \"4.11.0\",\n    \"solverKind\": \"z3\",\n    \"solverVersion\": \"4.16.0\",\n    \"solverPath\": \"/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3\",\n    \"node\": \"v22.22.3\",\n    \"nodeBin\": \"/opt/homebrew/bin/node\",\n    \"nodeBinVersion\": \"v26.0.0\",\n    \"bun\": \"1.4.4\",\n    \"platform\": \"darwin-arm64\",\n    \"boundary\": \"single-host\",\n    \"dafnyPath\": \"/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny\",\n    \"solverResolvedOnInjectedPath\": \"/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3\",\n    \"solverAbsentDiscriminatorExit\": 131\n  },\n  \"recordedInputs\": {\n    \"apps/vscode/elm/task-work-ledger/elm.json\": \"f303f85edc8cfd945a540270936bf212640a022ac4471a89fa814de8972bb072\",\n    \"apps/vscode/elm/task-work-ledger/elm-external-packages.commitment.json\": \"985ec70d41003929f5d1065a2b50d6c0be11134f4fc88e206b8e2284aded4554\",\n    \"apps/vscode/elm/task-work-ledger/kernel-protocol.txt\": \"529e5cd660248bef55d71c413b002e9b81e1d1b6febb1681c55b86c2dfa6f3f6\",\n    \"apps/vscode/elm/task-work-ledger/scripts/build-elm.sh\": \"73c7bc29ac2200a75b18cd6538bd94aef8cd7998f9ea90e890687df317029940\",\n    \"apps/vscode/elm/task-work-ledger/scripts/kernel-build-inputs.mjs\": \"372809e6302b7588b35e92c463d1ed2088e628e79c12d74fedc5b85ffdad6900\",\n    \"scripts/elm_toolchain.sh\": \"d102ab5862ac5535152f04db77d44cd872dff4f9036fff3868d5c88b323c04ae\",\n    \"tools/formal-verification/status/external-dependency-commitment.ts\": \"5ee3c3c7144c2243cd307dc5af129906c763d4ff5d85c481d83db23d879dd594\",\n    \"tools/formal-verification/status/canonical-artifact-binding.ts\": \"da5024bedb2bf65cf2cb45e52be1fc466f47989019349daa9404108a1d3680e2\",\n    \"apps/vscode/elm/task-work-ledger/src/Codec.elm\": \"b26ea13916bb0ecd8c59ce3e31c8d276a196dc71aa644320d20973de9ac4c0ee\",\n    \"apps/vscode/elm/task-work-ledger/src/Domain.elm\": \"7bd687437ed051dafaf01b3e40b99cd4d7c05e3114ea08fd685b73126b705a53\",\n    \"apps/vscode/elm/task-work-ledger/src/Main.elm\": \"4f1954dc35baf25ebf61c8c851fa88dcb03a65ef29041dae258104d278e1461e\",\n    \"apps/vscode/elm/task-work-ledger/src/Transition.elm\": \"97299c1cfa45ad1557ae2fc8afbf0a2955728db88ddfe3504dd5f5a497485e87\",\n    \"apps/vscode/elm/task-work-ledger/vendor/elm.version\": \"9fc9c42fbefeb8bfb6b8af04b16b43cac75033d4a2f9383ec2ac1b33bf9034a4\",\n    \"apps/vscode/elm/completion-authority/vendor/elm.version\": \"9fc9c42fbefeb8bfb6b8af04b16b43cac75033d4a2f9383ec2ac1b33bf9034a4\",\n    \"apps/vscode/elm/completion-authority/vendor/elm.sha256\": \"cedf136217c6b2bac3f1bd32c5e16461bcec090cd0904fe31ff066dd8915ca6e\",\n    \"apps/vscode/elm/completion-authority/vendor/elm\": \"3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b\",\n    \"tools/formal-verification/verification/vtk10.elm-eligibility.adapter.ts\": \"08cb20c6f238062c37a5af90b781170fdf1ec9493bda381408b8e5d324aa85de\",\n    \"tools/formal-verification/verification/vtk10.elm-obligation-eligibility.model.dfy\": \"ca213b9d21f80963caab1f8baf4f6577bd4b6c5d700fa307aa028b5adab8a693\",\n    \"tools/formal-verification/verification/vtk10.elm-obligation-eligibility.spec.dfy\": \"21c8b8dfbf7f39dd8ee6c869dbd84592f53762736791719dda093607171edfd5\",\n    \"tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.dfy\": \"37719cd296c34d87dfbd8fb432d2b681dc64f4f1de5a403330757924832138eb\",\n    \"tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.expected.tsv\": \"57ae2c24b6cca80d30f2f40b77a543dec260d0e0a67c4cb91c1505eb7e6ecb97\",\n    \"tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census-check.ts\": \"47859f535fac4b64138bb642c5180d340865050072b14c7b3bbfc00f80e20076\",\n    \"tools/formal-verification/verification/vtk10.elm-eligibility.l2-witness.ts\": \"233f7abdf7d6295a72a8d4d490c524d9ec902d3c4c6a766e65ae73bc273ec648\",\n    \"tools/formal-verification/verification/vtk10.elm-witness.L2Witness.elm\": \"6227f3dd86d8bff7b5cb93e1cc58e4bc55a8b92816646a72a2dfeae962a978e6\",\n    \"tools/formal-verification/verification/vtk10.elm-eligibility.adverse.ts\": \"596e6a3bc7baa73c5cd1e005ae69590b4766b86a0aebd33aaceeb0fdfb472b6a\",\n    \"tools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts\": \"eeebb65de8523f47976574c5ed888d4fe01bda9990f54b308a3b6350201ff795\",\n    \"tools/formal-verification/package.json\": \"bc4941ed93b4556f8a255c25e9116ca00c9290b6888ce1a29fab1063c5776df6\",\n    \"tools/formal-verification/package-lock.json\": \"2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e\",\n    \"apps/vscode/src/sdk/__tests__/act-clinemm-vtk-10-01.obligation-eligibility.production-seam.test.ts\": \"8fa769d65010c655e7fffaca3e3e549cd47809a052f6dce1b787e506ea912bfe\",\n    \"apps/vscode/src/sdk/__tests__/act-clinemm-vtk-10-02.elm-eligibility-correspondence.production-seam.test.ts\": \"de2047a2a69fcdb611ddf8ca8e5d4aa03e1098dca7242969c1af138cb6fb90f6\",\n    \"apps/vscode/src/sdk/task-work-ledger/kernel-integrity.ts\": \"cfcc1e2b33a07a356f31fd34e7c55951a68886f09a6db050433f0f211172946b\",\n    \"apps/vscode/src/sdk/task-work-ledger/elm-bridge.ts\": \"3ab1958988ae8b631c4dda6eff1bb70c48cd59fe5dedc17213597990f67643ed\",\n    \"apps/vscode/src/sdk/task-work-ledger/kernel-path.ts\": \"349a8d8f48216c041401ea8a4918a54283b808a0bf50a0e9340590fcc9a42a89\",\n    \"apps/vscode/src/sdk/task-work-ledger/coordinator.ts\": \"6a29a48268cf989349ed5e965b0a2db5d50ddc845d7261c49e89db5d871a2476\",\n    \".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION/w5/MANIFEST.txt\": \"bc2fb6ab955ad6761c8a4463545dd75e2856a03f15246f41578ac843599679d4\",\n    \".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION/w5/terminal-report.md\": \"7203c88141fd81dcbeeef366eb24574bf1e491e326f7d31977b892072a6d849f\",\n    \".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION/w2/verification.log\": \"e53ad9ee3324f6d29993f6eaf93cd177a9c5684b82c7d3aa1d4fe213a1a3c96b\"\n  },\n  \"evidence\": {\n    \"twoIndependentBuilds\": {\n      \"build1Exit\": 0,\n      \"build2Exit\": 0,\n      \"build1SizeBytes\": 256124,\n      \"build2SizeBytes\": 256124,\n      \"build1Sha256\": \"79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf\",\n      \"build2Sha256\": \"79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf\",\n      \"build1InputDigest\": \"sha256:04bf014f598370af95afd4125be1a84c6fbb03a4cccdcc113bda7667a8401b5f\",\n      \"build2InputDigest\": \"sha256:04bf014f598370af95afd4125be1a84c6fbb03a4cccdcc113bda7667a8401b5f\",\n      \"byteEqual\": true,\n      \"metadataEqual\": true\n    },\n    \"rawArtifacts\": [\n      {\n        \"phase\": \"build-1\",\n        \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C2-VTK10-CANONICAL-QUALIFICATION-AND-ELEVEN-SUBJECT-ACTIVATION-01/vtk10/build-1.metadata.json\",\n        \"sha256\": \"ac956816c882054f7ae5c492d5ee8104e49b591d5d11f1e2278f5e92745dd17c\",\n        \"byteSize\": 1750\n      },\n      {\n        \"phase\": \"build-2\",\n        \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C2-VTK10-CANONICAL-QUALIFICATION-AND-ELEVEN-SUBJECT-ACTIVATION-01/vtk10/build-2.metadata.json\",\n        \"sha256\": \"9f4afec1d1f96fd715edf893e121643f1ad738a3fba050958701870afb28b451\",\n        \"byteSize\": 1750\n      },\n      {\n        \"phase\": \"loader-correspondence\",\n        \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C2-VTK10-CANONICAL-QUALIFICATION-AND-ELEVEN-SUBJECT-ACTIVATION-01/vtk10/loader-correspondence.json\",\n        \"sha256\": \"07fd6d08596b01b23117031ed560990b3d496a91ec139efd617fa9a9e8945af6\",\n        \"byteSize\": 1966\n      },\n      {\n        \"phase\": \"adapter\",\n        \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C2-VTK10-CANONICAL-QUALIFICATION-AND-ELEVEN-SUBJECT-ACTIVATION-01/vtk10/adapter.log\",\n        \"sha256\": \"759cf6080abbbb65c90673201d6dd47e40723c6bc8913b93f3c62fda04e017ea\",\n        \"byteSize\": 11848\n      },\n      {\n        \"phase\": \"theorems:model\",\n        \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C2-VTK10-CANONICAL-QUALIFICATION-AND-ELEVEN-SUBJECT-ACTIVATION-01/vtk10/theorems-model.log\",\n        \"sha256\": \"132073da7f7e0b79f2f15e6422cbecccd11750f1d707608ea346fba50a9ac24d\",\n        \"byteSize\": 67\n      },\n      {\n        \"phase\": \"theorems:spec\",\n        \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C2-VTK10-CANONICAL-QUALIFICATION-AND-ELEVEN-SUBJECT-ACTIVATION-01/vtk10/theorems-spec.log\",\n        \"sha256\": \"42d737cf7e900d32216935b16102015ef1ee3f9d829eb14ade572ff462615b8c\",\n        \"byteSize\": 68\n      },\n      {\n        \"phase\": \"theorems:census\",\n        \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C2-VTK10-CANONICAL-QUALIFICATION-AND-ELEVEN-SUBJECT-ACTIVATION-01/vtk10/theorems-census.log\",\n        \"sha256\": \"8ea6549dd13284a6cb190580624db45180edbee4ad82afcaa168bab07d8bcfef\",\n        \"byteSize\": 67\n      },\n      {\n        \"phase\": \"l1\",\n        \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C2-VTK10-CANONICAL-QUALIFICATION-AND-ELEVEN-SUBJECT-ACTIVATION-01/vtk10/l1-census.log\",\n        \"sha256\": \"bbfacf987ff70df7e1267d8da53688f56c786db7440f95c3fc456e1f7f7c6397\",\n        \"byteSize\": 3654\n      },\n      {\n        \"phase\": \"l2\",\n        \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C2-VTK10-CANONICAL-QUALIFICATION-AND-ELEVEN-SUBJECT-ACTIVATION-01/vtk10/l2-witness.log\",\n        \"sha256\": \"0204c38f5e74a465ebbb84b9b21206a8008d2af77a1c76e2fa09b1f197683aa5\",\n        \"byteSize\": 5363\n      },\n      {\n        \"phase\": \"l3\",\n        \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C2-VTK10-CANONICAL-QUALIFICATION-AND-ELEVEN-SUBJECT-ACTIVATION-01/vtk10/l3-consumer.log\",\n        \"sha256\": \"b2b37b81658cf3d7ee0ef1dd9adae465c6ae809a3ef97072fc6bbc6f62499001\",\n        \"byteSize\": 3280\n      },\n      {\n        \"phase\": \"adverse\",\n        \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C2-VTK10-CANONICAL-QUALIFICATION-AND-ELEVEN-SUBJECT-ACTIVATION-01/vtk10/adverse.log\",\n        \"sha256\": \"8a38b1db0ad7a2375347c29c71ea800711c5920e754d5b7098971624f328a3f5\",\n        \"byteSize\": 3786\n      },\n      {\n        \"phase\": \"source-binding\",\n        \"path\": \".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C2-VTK10-CANONICAL-QUALIFICATION-AND-ELEVEN-SUBJECT-ACTIVATION-01/vtk10/source-binding.log\",\n        \"sha256\": \"876436ffc5708983de33e09a56bffae8e0b25904231ad9f198301908f677487c\",\n        \"byteSize\": 191\n      }\n    ],\n    \"adapter\": {\n      \"exit\": 0,\n      \"byteIdentical\": true,\n      \"mode\": \"CANDIDATE_REBIND\",\n      \"candidateSourceBinding\": {\n        \"commit\": \"48a547b6f133cb743ae644c452cb03d8244bdcce\",\n        \"tree\": \"a12497e6f1231b81521d085802dfc7602a50c100\",\n        \"generatedModelSha256\": \"2954c8ab9031ada4fbd7ce263a5bbbc8554cd1e8420d8330142bb8d36107757e\",\n        \"generatedModelBytes\": 7286,\n        \"deterministicRegeneration\": true,\n        \"provenance\": \"{\\n  \\\"candidateRebind\\\": true,\\n  \\\"commit\\\": \\\"48a547b6f133cb743ae644c452cb03d8244bdcce\\\",\\n  \\\"observedWholeFile\\\": {\\n    \\\"Transition.elm\\\": \\\"97299c1cfa45ad1557ae2fc8afbf0a2955728db88ddfe3504dd5f5a497485e87\\\",\\n    \\\"Domain.elm\\\": \\\"7bd687437ed051dafaf01b3e40b99cd4d7c05e3114ea08fd685b73126b705a53\\\"\\n  },\\n  \\\"frozenPins\\\": {\\n    \\\"Transition.elm\\\": \\\"bf7685a6a3310973ef3e0bd2ab5b0a913df7f5ed2bb924bfc98b219ddfabd0e1\\\",\\n    \\\"Domain.elm\\\": \\\"d567d748caf8d76dfc8bac9aa8ae8424927a48d7e6e82cbada6d40d13fd69b6c\\\"\\n  },\\n  \\\"driftClass\\\": \\\"WHOLE_FILE_DRIFT_OUTSIDE_MEASURED_CLOSURE_STABLE_DECLARATIONS\\\",\\n  \\\"declarationSpansUnchanged\\\": true,\\n  \\\"spanDelta\\\": [\\n    {\\n      \\\"file\\\": \\\"Transition.elm\\\",\\n      \\\"name\\\": \\\"isOpen\\\",\\n      \\\"kind\\\": \\\"fn\\\",\\n      \\\"actual\\\": \\\"d8d053291a9a8babc80a7a412ab105dc2fafb285e8206a55644bb7359e09589c\\\",\\n      \\\"recorded\\\": \\\"d8d053291a9a8babc80a7a412ab105dc2fafb285e8206a55644bb7359e09589c\\\",\\n      \\\"unchanged\\\": true\\n    },\\n    {\\n      \\\"file\\\": \\\"Transition.elm\\\",\\n      \\\"name\\\": \\\"eligibilityRefusal\\\",\\n      \\\"kind\\\": \\\"fn\\\",\\n      \\\"actual\\\": \\\"d4d769680f6c1727ace70ef7bb049fc5f7615031cc81f17b24b98e3367b3ea3b\\\",\\n      \\\"recorded\\\": \\\"d4d769680f6c1727ace70ef7bb049fc5f7615031cc81f17b24b98e3367b3ea3b\\\",\\n      \\\"unchanged\\\": true\\n    },\\n    {\\n      \\\"file\\\": \\\"Transition.elm\\\",\\n      \\\"name\\\": \\\"isEligible\\\",\\n      \\\"kind\\\": \\\"fn\\\",\\n      \\\"actual\\\": \\\"7d6f53d7aa46272356461c4365fd17a696a2fef83e090952ca999315fc399134\\\",\\n      \\\"recorded\\\": \\\"7d6f53d7aa46272356461c4365fd17a696a2fef83e090952ca999315fc399134\\\",\\n      \\\"unchanged\\\": true\\n    },\\n    {\\n      \\\"file\\\": \\\"Domain.elm\\\",\\n      \\\"name\\\": \\\"findItem\\\",\\n      \\\"kind\\\": \\\"fn\\\",\\n      \\\"actual\\\": \\\"86fc1b0458a1af0e80e1fc42b0e32575e17760c21c40e8a20a5d9babae489984\\\",\\n      \\\"recorded\\\": \\\"86fc1b0458a1af0e80e1fc42b0e32575e17760c21c40e8a20a5d9babae489984\\\",\\n      \\\"unchanged\\\": true\\n    },\\n    {\\n      \\\"file\\\": \\\"Domain.elm\\\",\\n      \\\"name\\\": \\\"hasTerminalDisposition\\\",\\n      \\\"kind\\\": \\\"fn\\\",\\n      \\\"actual\\\": \\\"f1df4d459d3ea29156b1bd7fa34ea0043f9434ca49b1784908352ac0df010a57\\\",\\n      \\\"recorded\\\": \\\"f1df4d459d3ea29156b1bd7fa34ea0043f9434ca49b1784908352ac0df010a57\\\",\\n      \\\"unchanged\\\": true\\n    },\\n    {\\n      \\\"file\\\": \\\"Domain.elm\\\",\\n      \\\"name\\\": \\\"applicabilityApplies\\\",\\n      \\\"kind\\\": \\\"fn\\\",\\n      \\\"actual\\\": \\\"ea9e2d877a13c305db721b5bd4722c92be15f7a9672879054943016b9f7674f1\\\",\\n      \\\"recorded\\\": \\\"ea9e2d877a13c305db721b5bd4722c92be15f7a9672879054943016b9f7674f1\\\",\\n      \\\"unchanged\\\": true\\n    },\\n    {\\n      \\\"file\\\": \\\"Domain.elm\\\",\\n      \\\"name\\\": \\\"unresolvedDependencies\\\",\\n      \\\"kind\\\": \\\"fn\\\",\\n      \\\"actual\\\": \\\"e85210d30da5ee20faee8cf58edb49eb90357291d11f8c6c6e970f8a409f5bae\\\",\\n      \\\"recorded\\\": \\\"e85210d30da5ee20faee8cf58edb49eb90357291d11f8c6c6e970f8a409f5bae\\\",\\n      \\\"unchanged\\\": true\\n    },\\n    {\\n      \\\"file\\\": \\\"Domain.elm\\\",\\n      \\\"name\\\": \\\"dependenciesSatisfied\\\",\\n      \\\"kind\\\": \\\"fn\\\",\\n      \\\"actual\\\": \\\"de3d0141cdfd67af911fb1a786cf965c08e049ce7371f3614e132ec2a988f801\\\",\\n      \\\"recorded\\\": \\\"de3d0141cdfd67af911fb1a786cf965c08e049ce7371f3614e132ec2a988f801\\\",\\n      \\\"unchanged\\\": true\\n    },\\n    {\\n      \\\"file\\\": \\\"Domain.elm\\\",\\n      \\\"name\\\": \\\"WorkState\\\",\\n      \\\"kind\\\": \\\"type\\\",\\n      \\\"actual\\\": \\\"80102354efe85f06864d5ca7ac27e159c89c1c1e8f24795f97aebeaf31c0ac97\\\",\\n      \\\"recorded\\\": \\\"80102354efe85f06864d5ca7ac27e159c89c1c1e8f24795f97aebeaf31c0ac97\\\",\\n      \\\"unchanged\\\": true\\n    },\\n    {\\n      \\\"file\\\": \\\"Domain.elm\\\",\\n      \\\"name\\\": \\\"EvidenceApplicability\\\",\\n      \\\"kind\\\": \\\"type\\\",\\n      \\\"actual\\\": \\\"cc626f42a947529ca3d3c4f43a7dd80b2543748f15b66b7e420e59707a899cd4\\\",\\n      \\\"recorded\\\": \\\"cc626f42a947529ca3d3c4f43a7dd80b2543748f15b66b7e420e59707a899cd4\\\",\\n      \\\"unchanged\\\": true\\n    },\\n    {\\n      \\\"file\\\": \\\"Transition.elm\\\",\\n      \\\"name\\\": \\\"EligibilityRefusal\\\",\\n      \\\"kind\\\": \\\"type\\\",\\n      \\\"actual\\\": \\\"0a7830d0e8f089c13a19c0417e3c21dea1d85cb8fa5563593761046ded624d5a\\\",\\n      \\\"recorded\\\": \\\"0a7830d0e8f089c13a19c0417e3c21dea1d85cb8fa5563593761046ded624d5a\\\",\\n      \\\"unchanged\\\": true\\n    }\\n  ],\\n  \\\"closure\\\": [\\n    \\\"applicabilityApplies\\\",\\n    \\\"eligibilityRefusal\\\",\\n    \\\"findItem\\\",\\n    \\\"hasTerminalDisposition\\\",\\n    \\\"isEligible\\\",\\n    \\\"isOpen\\\",\\n    \\\"unresolvedDependencies\\\"\\n  ],\\n  \\\"siblings\\\": [\\n    \\\"dependenciesSatisfied\\\"\\n  ],\\n  \\\"referenced\\\": {\\n    \\\"isOpen\\\": [],\\n    \\\"eligibilityRefusal\\\": [\\n      \\\"isOpen\\\",\\n      \\\"unresolvedDependencies\\\"\\n    ],\\n    \\\"isEligible\\\": [\\n      \\\"eligibilityRefusal\\\"\\n    ],\\n    \\\"findItem\\\": [],\\n    \\\"hasTerminalDisposition\\\": [],\\n    \\\"applicabilityApplies\\\": [],\\n    \\\"unresolvedDependencies\\\": [\\n      \\\"applicabilityApplies\\\",\\n      \\\"findItem\\\",\\n      \\\"hasTerminalDisposition\\\"\\n    ],\\n    \\\"dependenciesSatisfied\\\": [\\n      \\\"applicabilityApplies\\\",\\n      \\\"findItem\\\",\\n      \\\"hasTerminalDisposition\\\"\\n    ]\\n  },\\n  \\\"observedFields\\\": [\\n    \\\"blockers\\\",\\n    \\\"dependencies\\\",\\n    \\\"itemId\\\",\\n    \\\"items\\\",\\n    \\\"qualificationApplicability\\\",\\n    \\\"state\\\",\\n    \\\"suspended\\\"\\n  ],\\n  \\\"rules\\\": [\\n    \\\"R-TYPE-NULLARY\\\",\\n    \\\"R-TYPE-STRING-ARG\\\",\\n    \\\"R-IF-CHAIN\\\",\\n    \\\"R-OP-OR-AND-EQ\\\",\\n    \\\"R-NOT\\\",\\n    \\\"R-LIST-EMPTY\\\",\\n    \\\"R-APP\\\",\\n    \\\"R-FIELD\\\",\\n    \\\"R-MAYBE-CASE\\\",\\n    \\\"R-JUST-NOTHING\\\",\\n    \\\"R-HEAD-OF-FILTER\\\",\\n    \\\"R-LIST-FILTER\\\",\\n    \\\"R-LIST-ALL\\\"\\n  ],\\n  \\\"generatedModelSha256\\\": \\\"2954c8ab9031ada4fbd7ce263a5bbbc8554cd1e8420d8330142bb8d36107757e\\\",\\n  \\\"generatedModelBytes\\\": 7286\\n}\"\n      }\n    },\n    \"theorems\": {\n      \"expected\": 10,\n      \"verified\": 10,\n      \"failed\": 0,\n      \"notExecuted\": 0,\n      \"verifiedDeclarations\": 61,\n      \"perTarget\": [\n        {\n          \"file\": \"model.dfy\",\n          \"verified\": 3,\n          \"errors\": 0\n        },\n        {\n          \"file\": \"spec.dfy\",\n          \"verified\": 53,\n          \"errors\": 0\n        },\n        {\n          \"file\": \"census.dfy\",\n          \"verified\": 5,\n          \"errors\": 0\n        }\n      ]\n    },\n    \"l1\": {\n      \"expected\": 70,\n      \"observed\": 70,\n      \"problems\": 0,\n      \"mismatches\": 0,\n      \"pass\": true\n    },\n    \"l2\": {\n      \"expected\": 70,\n      \"observed\": 70,\n      \"problems\": 0,\n      \"pass\": true\n    },\n    \"l3\": {\n      \"tests\": 5,\n      \"passed\": 5,\n      \"failed\": 0,\n      \"pass\": true,\n      \"exactArtifactSha256\": \"79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf\",\n      \"exactArtifactPath\": \"apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js\"\n    },\n    \"adverse\": {\n      \"expected\": 12,\n      \"executed\": 12,\n      \"semanticKilled\": 12,\n      \"survived\": 0,\n      \"invalid\": 0,\n      \"pass\": true\n    },\n    \"sourceBinding\": {\n      \"expected\": 5,\n      \"executed\": 5,\n      \"rejected\": 5,\n      \"notRejected\": 0,\n      \"invalid\": 0,\n      \"pass\": true\n    }\n  }\n}\n"
+      },
+      "acceptance": "ACCEPTED",
+      "acceptanceReasons": [],
+      "successor": {
+        "acceptanceId": "ACC-CQ03-VTK10-ELM-OBLIGATION-ELIGIBILITY-06bbd97f9596",
+        "subjectId": "vtk10.elm-obligation-eligibility",
+        "qualificationScope": "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION",
+        "requestedScope": "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION",
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C2-VTK10-CANONICAL-QUALIFICATION-AND-ELEVEN-SUBJECT-ACTIVATION-01/vtk10/vtk10.elm-obligation-eligibility.06bbd97f9596.qualify-receipt.json",
+        "receiptSha256": "2fc50d0c8553344845b42686b28788bd5365654225871fefc4c1ac7a0a783994",
+        "requiredScopes": [
+          "BUILD_REPRODUCIBILITY",
+          "PROOF_CONSUMER_CORRESPONDENCE",
+          "EXACT_ARTIFACT_CONSUMER_CORRESPONDENCE"
+        ],
+        "inputFingerprint": "0c424fadb6366615e8dc063e413acaef8ff5673c26b2eca53f93fd6e9fff4421",
+        "acceptanceState": "ACCEPTED",
+        "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+        "qualifiedSubjectCommit": "48a547b6f133cb743ae644c452cb03d8244bdcce",
+        "qualifiedSubjectTree": "a12497e6f1231b81521d085802dfc7602a50c100",
+        "supersedesAcceptanceId": "ACC-CQ03-VTK10-ELM-OBLIGATION-ELIGIBILITY-17d47d868d6e"
+      },
+      "candidateValidated": true,
+      "candidateFilesPrepared": true,
+      "published": true,
+      "acceptanceStage": "INDEX_PUBLISHED",
+      "postRunConservation": {
+        "ok": true,
+        "reasons": []
+      }
+    }
+  ]
+}
+{
+  "stage": "CANDIDATE_PREPARED",
+  "executed": true,
+  "subjectId": "vtk10.elm-obligation-eligibility",
+  "invocations": 1,
+  "acceptanceId": "ACC-CQ03-VTK10-ELM-OBLIGATION-ELIGIBILITY-06bbd97f9596",
+  "receiptPath": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C2-VTK10-CANONICAL-QUALIFICATION-AND-ELEVEN-SUBJECT-ACTIVATION-01/vtk10/vtk10.elm-obligation-eligibility.06bbd97f9596.qualify-receipt.json",
+  "committedAcceptance": false,
+  "note": "candidate receipt and accepted index prepared in the working tree; CURRENT requires a re-evaluation of the COMMITTED snapshot"
+}
+SELECTIVE_EXIT=0
