@@ -1,0 +1,42 @@
+{
+  "consumerRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-Nfj0JB/nix-shell.zwo9VE/cq05c4-consumer-vWWIrS",
+  "productionPath": "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js",
+  "consumerKernelPath": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-Nfj0JB/nix-shell.zwo9VE/cq05c4-consumer-vWWIrS/apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js",
+  "sizeBytes": 256124,
+  "sha256": "79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf",
+  "metadataSha256": "cc5a3dbeb784198030a9ddeb78e8be549b86661013a2497d0c2150f4f6944bf5",
+  "sidecarDigest": "79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf",
+  "admitted": true,
+  "kernelMethodCount": 10,
+  "kernelMethods": [
+    "next",
+    "shiftMeaningful",
+    "ensureAuthoritySemantics",
+    "probeAuthoritySemantics",
+    "authoritySemantics",
+    "probeAuthorityCapabilities",
+    "requireRelativeAdmissionCapability",
+    "apply",
+    "postOperation",
+    "dispose"
+  ],
+  "refusedTampered": true,
+  "disposableDependencyContext": {
+    "linkedEntries": 171,
+    "freshCacheEntries": [
+      ".cache",
+      ".twl-qualification",
+      ".vite",
+      ".vite-temp"
+    ],
+    "vitestRealPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/node_modules/.bun/vitest@4.1.10+680268debdd5b503/node_modules/vitest",
+    "vitestPackageSha256": "caa41f04799bd42f3cfd100c4282e630d77ffc7deb1e7e4927794fcb7f137f34",
+    "vitestVersion": "4.1.10"
+  },
+  "canonicalConservation": {
+    "vendorBefore": "sha256:3d8ec630fd2d1095d6b63d9afb0c4b8b7d717005d34bec3230259ee11de78033",
+    "vendorAfterLoader": "sha256:3d8ec630fd2d1095d6b63d9afb0c4b8b7d717005d34bec3230259ee11de78033",
+    "nodeModulesBefore": "sha256:bc86a81fd84eeaa6c578bcfa8e2dbe804b4a9bad1b22166b807162f7b88e82c6",
+    "nodeModulesAfterLoader": "sha256:bc86a81fd84eeaa6c578bcfa8e2dbe804b4a9bad1b22166b807162f7b88e82c6"
+  }
+}

@@ -1,0 +1,32 @@
+ADVERSE_EXIT=0
+W4_SCRATCH=/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-Nfj0JB/nix-shell.zwo9VE/vtk10-w4-Ed1tLy
+W4_ADVERSE_EXPECTED=12
+CONTROL A1 SEMANTIC_KILLED (omitted dependency requirement (dependency guard dropped)) first_error="vtk10.elm-obligation-eligibility.spec.dfy(264,0): Error: a postcondition could not be proved on this return path"
+CONTROL A2 SEMANTIC_KILLED (ANY substituted for ALL (refuse only when ALL deps unresolved)) first_error="vtk10.elm-obligation-eligibility.spec.dfy(264,0): Error: a postcondition could not be proved on this return path"
+CONTROL A3 SEMANTIC_KILLED (Decomposed classified as terminal) first_error="vtk10.elm-obligation-eligibility.spec.dfy(133,0): Error: a postcondition could not be proved on this return path"
+CONTROL A4a SEMANTIC_KILLED (open-state omission (AwaitingVerification removed)) first_error="vtk10.elm-obligation-eligibility.spec.dfy(128,0): Error: a postcondition could not be proved on this return path"
+CONTROL A4b SEMANTIC_KILLED (open-state extra (Verified added)) first_error="vtk10.elm-obligation-eligibility.spec.dfy(128,0): Error: a postcondition could not be proved on this return path"
+CONTROL A5 SEMANTIC_KILLED (missing reference treated as resolved (Nothing branch true->false)) first_error="vtk10.elm-obligation-eligibility.spec.dfy(235,16): Error: a postcondition could not be proved on this return path"
+CONTROL A6 SEMANTIC_KILLED (wrong identity lookup (findItem matches on !=)) first_error="vtk10.elm-obligation-eligibility.spec.dfy(146,25): Error: a postcondition could not be proved on this return path"
+CONTROL A7 SEMANTIC_KILLED (applicability removed from resolution (always true)) first_error="vtk10.elm-obligation-eligibility.spec.dfy(138,0): Error: a postcondition could not be proved on this return path"
+CONTROL A8 SEMANTIC_KILLED (order/duplicate sensitivity (filter drops recursive accumulation)) first_error="vtk10.elm-obligation-eligibility.spec.dfy(235,16): Error: a postcondition could not be proved on this return path"
+CONTROL A9 SEMANTIC_KILLED (suspension check omitted) first_error="vtk10.elm-obligation-eligibility.spec.dfy(264,0): Error: a postcondition could not be proved on this return path"
+CONTROL A10 SEMANTIC_KILLED (blocked-nonempty condition omitted) first_error="vtk10.elm-obligation-eligibility.spec.dfy(280,0): Error: a postcondition could not be proved on this return path"
+CONTROL A11 SEMANTIC_KILLED (refusal precedence changed (dependency guard before blocked guard)) first_error="vtk10.elm-obligation-eligibility.spec.dfy(572,0): Error: a postcondition could not be proved on this return path"
+W4_ADVERSE_EXECUTED=12
+W4_ADVERSE_SEMANTIC_KILLED=12
+W4_ADVERSE_SURVIVED=0
+W4_ADVERSE_INVALID=0
+W4_SOURCE_CONTROLS_EXPECTED=5
+SOURCE_CONTROL S1 REJECTED detail="SOURCE_PIN_MISMATCH: Transition.elm: pinned 97299c1cfa45ad1557ae2fc8afbf0a2955728db88ddfe3504dd5f5a497485e87 but the file is 029d7032a463fc383a6deaaa09b633d4825b983875193c6dcc84181"
+SOURCE_CONTROL S2 REJECTED detail="UNSUPPORTED_ELM_FORM: eligibilityRefusal: UNSUPPORTED_ELM_FORM: unexpected character '>' at offset 262"
+SOURCE_CONTROL S3 REJECTED detail="CLOSURE_DRIFT: the referenced-declaration closure of eligibilityRefusal, isEligible is [applicabilityApplies, eligibilityRefusal, findItem, hasTerminalDisposition, isEligible, isOp"
+SOURCE_CONTROL S4 REJECTED detail="PROJECTION_DRIFT: the closure observes field 'title', which is not in the declared projection"
+SOURCE_CONTROL S5 REJECTED detail="vtk10.elm-obligation-eligibility.spec.dfy(133,0): Error: a postcondition could not be proved on this return path"
+W4_SOURCE_CONTROLS_EXECUTED=5
+W4_SOURCE_CONTROLS_REJECTED=5
+W4_SOURCE_CONTROLS_NOT_REJECTED=0
+W4_SOURCE_CONTROLS_INVALID=0
+W4_ADVERSE=PASS
+W4_SOURCE_BINDING=PASS
+

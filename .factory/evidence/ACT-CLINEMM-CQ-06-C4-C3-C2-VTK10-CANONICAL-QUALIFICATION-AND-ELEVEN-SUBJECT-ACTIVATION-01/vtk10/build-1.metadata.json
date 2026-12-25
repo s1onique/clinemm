@@ -1,0 +1,47 @@
+BUILD_1_EXIT=0
+BUILD_1_SHA256=79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf
+BUILD_1_SIZE=256124
+{
+  "schemaVersion": 1,
+  "kernel": "task-work-ledger",
+  "protocolCompatibility": "clinemm.task-work-ledger.protocol.v2",
+  "buildInputDigest": "sha256:04bf014f598370af95afd4125be1a84c6fbb03a4cccdcc113bda7667a8401b5f",
+  "compilerIdentity": "elm 0.19.2 sha256:3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b",
+  "artifactDigest": "sha256:79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf",
+  "buildArguments": "elm make src/Main.elm --output=vendor/task-work-ledger.js",
+  "materialInputs": [
+    {
+      "path": "elm.json",
+      "digest": "sha256:f303f85edc8cfd945a540270936bf212640a022ac4471a89fa814de8972bb072"
+    },
+    {
+      "path": "kernel-protocol.txt",
+      "digest": "sha256:529e5cd660248bef55d71c413b002e9b81e1d1b6febb1681c55b86c2dfa6f3f6"
+    },
+    {
+      "path": "scripts/build-elm.sh",
+      "digest": "sha256:73c7bc29ac2200a75b18cd6538bd94aef8cd7998f9ea90e890687df317029940"
+    },
+    {
+      "path": "scripts/kernel-build-inputs.mjs",
+      "digest": "sha256:372809e6302b7588b35e92c463d1ed2088e628e79c12d74fedc5b85ffdad6900"
+    },
+    {
+      "path": "src/Codec.elm",
+      "digest": "sha256:b26ea13916bb0ecd8c59ce3e31c8d276a196dc71aa644320d20973de9ac4c0ee"
+    },
+    {
+      "path": "src/Domain.elm",
+      "digest": "sha256:7bd687437ed051dafaf01b3e40b99cd4d7c05e3114ea08fd685b73126b705a53"
+    },
+    {
+      "path": "src/Main.elm",
+      "digest": "sha256:4f1954dc35baf25ebf61c8c851fa88dcb03a65ef29041dae258104d278e1461e"
+    },
+    {
+      "path": "src/Transition.elm",
+      "digest": "sha256:97299c1cfa45ad1557ae2fc8afbf0a2955728db88ddfe3504dd5f5a497485e87"
+    }
+  ]
+}
+

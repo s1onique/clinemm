@@ -2,25 +2,6 @@
   "schema": "cq02c1-accepted-receipts-index-v1",
   "entries": [
     {
-      "acceptanceId": "ACC-CQ03-VTK10-ELM-OBLIGATION-ELIGIBILITY-17d47d868d6e",
-      "subjectId": "vtk10.elm-obligation-eligibility",
-      "qualificationScope": "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION",
-      "requestedScope": "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION",
-      "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-CQ-05-C6-SOURCE-DRIFT-REBINDING-AND-GENUINE-REQUALIFICATION/w2/vtk10.elm-obligation-eligibility.17d47d868d6e.qualify-receipt.json",
-      "receiptSha256": "e52baf38a9272d37a18c97e9de91b0bf138ae0c595d2548f341cd58f60505826",
-      "requiredScopes": [
-        "BUILD_REPRODUCIBILITY",
-        "PROOF_CONSUMER_CORRESPONDENCE",
-        "EXACT_ARTIFACT_CONSUMER_CORRESPONDENCE"
-      ],
-      "inputFingerprint": "a1090366577cd567de7e6e79af37ea566a9104826f24a8577e4076277b28bbbb",
-      "acceptanceState": "ACCEPTED",
-      "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
-      "qualifiedSubjectCommit": "430d17a9f309f5c182c79d3e216421954d0045d6",
-      "qualifiedSubjectTree": "66e1bc1deeb627735255aa14deecccba0d896c64",
-      "supersedesAcceptanceId": "ACC-CQ03-VTK10-ELM-OBLIGATION-ELIGIBILITY-32618eefc79b"
-    },
-    {
       "acceptanceId": "ACC-CQ03-ESPC02-EPISTEMIC-PROGRESS-AUTHORITY-54911181481b",
       "subjectId": "espc02.epistemic-progress-authority",
       "qualificationScope": "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign",
@@ -220,6 +201,25 @@
       "qualifiedSubjectCommit": "b9e0351f24b5369034c5e74751f4908a6d1b99d1",
       "qualifiedSubjectTree": "6546070341622387cb7ffc8a931514178c59d240",
       "supersedesAcceptanceId": "ACC-CQ03-SDT02-REVISION-SAFE-FORMATTER-07411289433e"
+    },
+    {
+      "acceptanceId": "ACC-CQ03-VTK10-ELM-OBLIGATION-ELIGIBILITY-06bbd97f9596",
+      "subjectId": "vtk10.elm-obligation-eligibility",
+      "qualificationScope": "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION",
+      "requestedScope": "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION",
+      "receiptPath": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C2-VTK10-CANONICAL-QUALIFICATION-AND-ELEVEN-SUBJECT-ACTIVATION-01/vtk10/vtk10.elm-obligation-eligibility.06bbd97f9596.qualify-receipt.json",
+      "receiptSha256": "2fc50d0c8553344845b42686b28788bd5365654225871fefc4c1ac7a0a783994",
+      "requiredScopes": [
+        "BUILD_REPRODUCIBILITY",
+        "PROOF_CONSUMER_CORRESPONDENCE",
+        "EXACT_ARTIFACT_CONSUMER_CORRESPONDENCE"
+      ],
+      "inputFingerprint": "0c424fadb6366615e8dc063e413acaef8ff5673c26b2eca53f93fd6e9fff4421",
+      "acceptanceState": "ACCEPTED",
+      "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+      "qualifiedSubjectCommit": "48a547b6f133cb743ae644c452cb03d8244bdcce",
+      "qualifiedSubjectTree": "a12497e6f1231b81521d085802dfc7602a50c100",
+      "supersedesAcceptanceId": "ACC-CQ03-VTK10-ELM-OBLIGATION-ELIGIBILITY-17d47d868d6e"
     }
   ]
 }
