@@ -1,0 +1,13 @@
+{
+  "name": "dafny-audit",
+  "command": [
+    "dafny",
+    "audit",
+    "tools/formal-verification/verification/mcp-static-connection-routing.dfy"
+  ],
+  "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+  "started": "2026-12-25T15:31:23.181466+00:00",
+  "ended": "2026-12-25T15:31:23.957708+00:00",
+  "exit_code": 0,
+  "sha256": "c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed"
+}

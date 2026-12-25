@@ -1,0 +1,19 @@
+{
+  "name": "vitest",
+  "command": [
+    "bun",
+    "run",
+    "test:vitest",
+    "src/sdk/__tests__/mcp-static-connection-routing.test.ts",
+    "src/services/mcp/__tests__/sessionIdEcho.productionShape.test.ts",
+    "src/services/mcp/__tests__/mcpSessionAutostart01.test.ts",
+    "src/services/mcp/__tests__/finalizationRunBootstrapStall01.test.ts",
+    "src/sdk/vscode-runtime-builder.test.ts",
+    "--reporter=verbose"
+  ],
+  "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode",
+  "started": "2026-12-25T15:30:38.352651+00:00",
+  "ended": "2026-12-25T15:30:53.722505+00:00",
+  "exit_code": 0,
+  "sha256": "dceddbb6ff6fbd9db98f06174d7729d01a9342c179113812ad80561868c6d568"
+}

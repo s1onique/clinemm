@@ -1,0 +1,120 @@
+{
+  "act_id": "ACT-CLINEMM-MCP-STATIC-CONNECTION-ROUTING-REGRESSION-01",
+  "disposition": "CANONICAL_SOURCE_QUALIFICATION_PASS_LIVE_NOT_EXECUTED",
+  "root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+  "origin": "git@github.com:s1onique/clinemm.git",
+  "branch": "main",
+  "entry_head": "5b153d716c034178742103bf7fbf65e8565efeb3",
+  "entry_tree": "a676783597ec58ca37f262732256b0d15b43a5a1",
+  "utc": "2026-12-25T15:31:24.311222+00:00",
+  "source_sha256": {
+    "apps/vscode/src/services/mcp/McpHub.ts": "4a1944187d575a4a3f8d0cbaf36e0bc18ee5f914d4dae8cc0196b63f2ec19229",
+    "apps/vscode/src/sdk/vscode-runtime-builder.ts": "96a9ab7860f6faba4701f5c3be4a637a74c1244011e70723348d529e620910be",
+    "apps/vscode/src/sdk/__tests__/mcp-static-connection-routing.test.ts": "14e22355ab00ba33592875c1e9350a2deb53b793eee0ccd4c818e178d529a777",
+    "tools/formal-verification/verification/mcp-static-connection-routing.dfy": "fb3e60811ee1fa3dea0aaf2566cffac1fb934f94761e6b2286de7c8a172fe1d3"
+  },
+  "imported_sha256": {
+    "REPORT.md": "56deb675f1cc0d786786bb304c77b0fb2fbaa3896cb5a382fd9cf962b7763850",
+    "SHA256SUMS": "030f8dba97e6f9ff452bda19bccc0acff0faa251e486e1fc24ad1307d99622d0",
+    "TYPECHECK-EXIT.txt": "cee4444df61247db4ef2d5453450cdea1ae016048966fe76072c08f069148eb1",
+    "biome-final.log": "777afc984e1dd6e974b1868d1720439de5cfe85128b067aabe77efe9ae26ecbd",
+    "dafny-audit.log": "7b3e00bd14ab36eb82eec2a5851bf6117135200e53e4c18908d5864dc5f8c3cd",
+    "dafny-verify.log": "6dbc7de89b52a0cb5e2fc720ff778c8669f8dc35b6f403546cab81bbe56a3146",
+    "green-final.log": "f4c66645e1ecae2ed1c43e16c45fa43702a386007a5c6665b4c32c6e35e03efc",
+    "metadata-red.log": "95d3602cfd5b05b46bc9a78826ec70e69dca10c64dd1d150270273ee81d6ad68",
+    "red.log": "577fc4fcaad2ade77a5b16f056ce42c06eeb8f3d46d2b6f9c1cd8132fd4eb2fa",
+    "typecheck-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "tool_versions": {
+    "git": "git version 2.54.0",
+    "node": "v26.0.0",
+    "bun": "1.3.14",
+    "dafny": "4.11.0"
+  },
+  "gates": [
+    {
+      "name": "vitest",
+      "command": [
+        "bun",
+        "run",
+        "test:vitest",
+        "src/sdk/__tests__/mcp-static-connection-routing.test.ts",
+        "src/services/mcp/__tests__/sessionIdEcho.productionShape.test.ts",
+        "src/services/mcp/__tests__/mcpSessionAutostart01.test.ts",
+        "src/services/mcp/__tests__/finalizationRunBootstrapStall01.test.ts",
+        "src/sdk/vscode-runtime-builder.test.ts",
+        "--reporter=verbose"
+      ],
+      "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode",
+      "started": "2026-12-25T15:30:38.352651+00:00",
+      "ended": "2026-12-25T15:30:53.722505+00:00",
+      "exit_code": 0,
+      "sha256": "dceddbb6ff6fbd9db98f06174d7729d01a9342c179113812ad80561868c6d568"
+    },
+    {
+      "name": "biome",
+      "command": [
+        "./node_modules/.bin/biome",
+        "check",
+        "--config-path",
+        "./biome.jsonc",
+        "src/sdk/vscode-runtime-builder.ts",
+        "src/sdk/__tests__/mcp-static-connection-routing.test.ts",
+        "src/services/mcp/McpHub.ts",
+        "--diagnostic-level=error"
+      ],
+      "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode",
+      "started": "2026-12-25T15:30:53.723358+00:00",
+      "ended": "2026-12-25T15:30:54.454819+00:00",
+      "exit_code": 0,
+      "sha256": "b0d104e0d89fea4fc794f398d793365f15bcf354a8fbddb25de23b3dfe859078"
+    },
+    {
+      "name": "typecheck",
+      "command": [
+        "./node_modules/.bin/tsc",
+        "--noEmit",
+        "--pretty",
+        "false"
+      ],
+      "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode",
+      "started": "2026-12-25T15:30:54.455308+00:00",
+      "ended": "2026-12-25T15:31:22.353709+00:00",
+      "exit_code": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "dafny-verify",
+      "command": [
+        "dafny",
+        "verify",
+        "tools/formal-verification/verification/mcp-static-connection-routing.dfy"
+      ],
+      "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+      "started": "2026-12-25T15:31:22.354305+00:00",
+      "ended": "2026-12-25T15:31:23.180539+00:00",
+      "exit_code": 0,
+      "sha256": "4e42b7b708d3c1e5049f07230bd54981456a3de9c15a47daa906b4b7891210ed"
+    },
+    {
+      "name": "dafny-audit",
+      "command": [
+        "dafny",
+        "audit",
+        "tools/formal-verification/verification/mcp-static-connection-routing.dfy"
+      ],
+      "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+      "started": "2026-12-25T15:31:23.181466+00:00",
+      "ended": "2026-12-25T15:31:23.957708+00:00",
+      "exit_code": 0,
+      "sha256": "c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed"
+    }
+  ],
+  "limitations": [
+    "Existing dependencies and SDK dist consumed; no rebuild.",
+    "Formal model covers routing decision, not arbitrary TypeScript/network execution.",
+    "Static wire calls stubbed in source tests; real fixture STDIO children exercised.",
+    "Full repository suite, formal registry activation, installed VSIX and live Hindsight NOT_EXECUTED.",
+    "Canonical ledger settlement requires the separately assigned work item and operator authority."
+  ]
+}

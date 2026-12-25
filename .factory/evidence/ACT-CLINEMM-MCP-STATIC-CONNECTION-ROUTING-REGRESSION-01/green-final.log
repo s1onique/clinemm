@@ -1,0 +1,48 @@
+$ vitest run --config vitest.config.ts src/sdk/__tests__/mcp-static-connection-routing.test.ts src/services/mcp/__tests__/sessionIdEcho.productionShape.test.ts "src/services/mcp/__tests__/mcpSessionAutostart01.test.ts" "src/services/mcp/__tests__/finalizationRunBootstrapStall01.test.ts" src/sdk/vscode-runtime-builder.test.ts "--reporter=verbose"
+/opt/homebrew/bin/bash: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8): No such file or directory
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Documents/Codex/2026-12-25/new-chat-10/work/mcp-routing/apps/vscode
+
+ ✓ src/sdk/vscode-runtime-builder.test.ts > McpHubToolProvider > forwards the agent abort signal to McpHub 4ms
+ ✓ src/sdk/vscode-runtime-builder.test.ts > McpHubToolProvider > keeps MCP Apps tool metadata 5ms
+ ✓ src/sdk/vscode-runtime-builder.test.ts > McpHubToolProvider > forwards resource reads with the agent abort signal 1ms
+ ✓ src/sdk/__tests__/mcp-static-connection-routing.test.ts > MCP static connection routing with native agent tools > streamableHttp: no session reuses the exact static client 17ms
+ ✓ src/sdk/__tests__/mcp-static-connection-routing.test.ts > MCP static connection routing with native agent tools > streamableHttp: session-A reuses the exact static client 2ms
+ ✓ src/sdk/__tests__/mcp-static-connection-routing.test.ts > MCP static connection routing with native agent tools > sse: no session reuses the exact static client 1ms
+ ✓ src/sdk/__tests__/mcp-static-connection-routing.test.ts > MCP static connection routing with native agent tools > sse: session-A reuses the exact static client 4ms
+ ✓ src/sdk/__tests__/mcp-static-connection-routing.test.ts > MCP static connection routing with native agent tools > stdio: no session reuses the exact static client 1ms
+ ✓ src/sdk/__tests__/mcp-static-connection-routing.test.ts > MCP static connection routing with native agent tools > stdio: session-A reuses the exact static client 5ms
+ ✓ src/sdk/__tests__/mcp-static-connection-routing.test.ts > MCP static connection routing with native agent tools > session-context discovery preserves app-only visibility restrictions 2ms
+ ✓ src/sdk/__tests__/mcp-static-connection-routing.test.ts > MCP static connection routing with native agent tools > unknown server never acquires or allocates a session map 1ms
+ ✓ src/services/mcp/__tests__/mcpSessionAutostart01.test.ts > ACT-MYC-CLINEMM-MCP-SESSION-AUTOSTART01 — autostart regression > MAS-01 settings-load: defer preserved; connectToServer NOT invoked; pending entry stored 10ms
+ ✓ src/services/mcp/__tests__/sessionIdEcho.productionShape.test.ts > A2A-14: McpHub.updateServerConnections (settings-load path) defers per-session spawns > session-bound template: connectToServer NOT invoked; pending entry stored; no spawned child 12ms
+ ✓ src/services/mcp/__tests__/sessionIdEcho.productionShape.test.ts > A2A-14: McpHub.updateServerConnections (settings-load path) defers per-session spawns > flat-env template (legacy control): connectToServer IS invoked; static entry stored; ensureSessionConnection returns it 13ms
+ ✓ src/services/mcp/__tests__/mcpSessionAutostart01.test.ts > ACT-MYC-CLINEMM-MCP-SESSION-AUTOSTART01 — autostart regression > MAS-02 RED: starting a real session spawns the per-session child AND surfaces a connected status via getServers() 501ms
+ ✓ src/services/mcp/__tests__/sessionIdEcho.productionShape.test.ts > A2A-17/18: prepareStartSessionInput forwards sessionId into McpHubToolProvider; produced tools reach the per-session child > A2A-17: a session input with sessionId=A produces a tool whose execute() reaches child A with payload.session === A 489ms
+ ✓ src/services/mcp/__tests__/finalizationRunBootstrapStall01.test.ts > ACT-CLINEMM-FINALIZATION-RUN-BOOTSTRAP-STALL01 — bootstrap boundedness > FRBS-02 responsive: bootstrap completes within the bound 498ms
+ ✓ src/services/mcp/__tests__/mcpSessionAutostart01.test.ts > ACT-MYC-CLINEMM-MCP-SESSION-AUTOSTART01 — autostart regression > MAS-03 manual-restart path: status flips to connected via restartConnection 369ms
+ ✓ src/sdk/__tests__/mcp-static-connection-routing.test.ts > MCP static connection routing with native agent tools > session-bound STDIO defers without a session and remains isolated with two sessions 876ms
+ ✓ src/services/mcp/__tests__/sessionIdEcho.productionShape.test.ts > A2A-17/18: prepareStartSessionInput forwards sessionId into McpHubToolProvider; produced tools reach the per-session child > A2A-18: two different sessionIds in two consecutive applies produce two distinct per-session children with distinct PIDs 706ms
+ ✓ src/services/mcp/__tests__/mcpSessionAutostart01.test.ts > ACT-MYC-CLINEMM-MCP-SESSION-AUTOSTART01 — autostart regression > MAS-04 exactly one spawn on first session — no race duplicate children 348ms
+ ✓ src/services/mcp/__tests__/sessionIdEcho.productionShape.test.ts > A2A-17/18: prepareStartSessionInput forwards sessionId into McpHubToolProvider; produced tools reach the per-session child > host start seam with no sessionId still produces tools, but no per-session children are spawned 4ms
+ ✓ src/services/mcp/__tests__/sessionIdEcho.productionShape.test.ts > A2A-16: SdkSessionLifecycle.endActiveSession tears down the per-session MCP child via trackSessionStop > endActiveSession awaits McpHub.disconnectSession for the active session id 310ms
+ ✓ src/services/mcp/__tests__/mcpSessionAutostart01.test.ts > ACT-MYC-CLINEMM-MCP-SESSION-AUTOSTART01 — autostart regression > MAS-05 second task/session identity — distinct MYC_SESSION_ID per session 603ms
+ ✓ src/services/mcp/__tests__/finalizationRunBootstrapStall01.test.ts > ACT-CLINEMM-FINALIZATION-RUN-BOOTSTRAP-STALL01 — bootstrap boundedness > FRBS-05 listResources stalls: bootstrap MUST complete within the bound (RED before fix) 1368ms
+ ✓ src/services/mcp/__tests__/sessionIdEcho.productionShape.test.ts > A2A-16: SdkSessionLifecycle.endActiveSession tears down the per-session MCP child via trackSessionStop > endActiveSession leaves a coexisting B child untouched 646ms
+ ✓ src/services/mcp/__tests__/mcpSessionAutostart01.test.ts > ACT-MYC-CLINEMM-MCP-SESSION-AUTOSTART01 — autostart regression > MAS-06 reconnect same session — P2 != P1 but sessionId consistent 633ms
+ ✓ src/services/mcp/__tests__/mcpSessionAutostart01.test.ts > ACT-MYC-CLINEMM-MCP-SESSION-AUTOSTART01 — autostart regression > MAS-08 required session env — sessionId absent: no spawn 4ms
+ ✓ src/services/mcp/__tests__/mcpSessionAutostart01.test.ts > ACT-MYC-CLINEMM-MCP-SESSION-AUTOSTART01 — autostart regression > MAS-09 flat-env legacy static template — unaffected by autostart work 6ms
+ ✓ src/services/mcp/__tests__/mcpSessionAutostart01.test.ts > ACT-MYC-CLINEMM-MCP-SESSION-AUTOSTART01 — autostart regression > MAS-10 lifecycle symmetry: connected → disconnectSession → pending-session projection 281ms
+ ✓ src/services/mcp/__tests__/sessionIdEcho.productionShape.test.ts > A2A-16: SdkSessionLifecycle.endActiveSession tears down the per-session MCP child via trackSessionStop > reconnect: after endActiveSession, the production tool spawns a new child for the same sessionId 583ms
+ ✓ src/services/mcp/__tests__/mcpSessionAutostart01.test.ts > ACT-MYC-CLINEMM-MCP-SESSION-AUTOSTART01 — autostart regression > MAS-10b multi-session symmetry: connected for A + connected for B → disconnect A → still connected (B survives) 569ms
+ ✓ src/services/mcp/__tests__/finalizationRunBootstrapStall01.test.ts > ACT-CLINEMM-FINALIZATION-RUN-BOOTSTRAP-STALL01 — bootstrap boundedness > FRBS-07 second run: a second driveSessionStart after the first MUST also complete within the bound 2600ms
+ ✓ src/services/mcp/__tests__/finalizationRunBootstrapStall01.test.ts > ACT-CLINEMM-FINALIZATION-RUN-BOOTSTRAP-STALL01 — bootstrap boundedness > FRBS-08 responsive baseline still flips the static projection to connected 280ms
+
+ Test Files  5 passed (5)
+      Tests  34 passed (34)
+   Start at  18:01:32
+   Duration  26.74s (transform 64.79s, setup 55.38s, import 52.88s, tests 11.77s, environment 1ms)
+

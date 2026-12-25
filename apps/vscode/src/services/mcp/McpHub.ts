@@ -524,10 +524,11 @@ export class McpHub {
 	 *   - `opts.sessionId` is undefined AND the server is
 	 *     session-bound (A2A-14 STARTUP DEFER: settings load must
 	 *     not spawn children);
-	 *   - the static server is unknown;
-	 *   - the server's transport type is not stdio.
+	 *   - the static server is unknown.
 	 *
-	 * Otherwise lazily spawns a `StdioClientTransport` + `Client`
+	 * Static servers reuse the registered connection regardless of
+	 * session context. For session-bound STDIO, otherwise lazily spawns
+	 * a `StdioClientTransport` + `Client`
 	 * pair with `resolveMcpServerEnv(template.env, process.env,
 	 * { sessionId })` applied, stores the result in
 	 * `sessionConnections`, and returns it.
@@ -548,10 +549,9 @@ export class McpHub {
 			return undefined
 		}
 
-		// Static-only server, or static + no per-session call:
-		// return the static connection unchanged. The legacy callTool
-		// path also reaches this branch when sessionId is absent.
-		if (!sessionId) {
+		// Static servers reuse the existing connection regardless of
+		// session context. Only a session-bound template owns a child.
+		if (!sessionId || !isSessionBound) {
 			return staticConn
 		}
 

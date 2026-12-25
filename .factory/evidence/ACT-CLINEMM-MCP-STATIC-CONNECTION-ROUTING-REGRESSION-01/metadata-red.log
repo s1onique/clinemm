@@ -1,0 +1,40 @@
+$ vitest run --config vitest.config.ts src/sdk/__tests__/mcp-static-connection-routing.test.ts -t "app-only visibility" "--reporter=verbose"
+/opt/homebrew/bin/bash: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8): No such file or directory
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Documents/Codex/2026-12-25/new-chat-10/work/mcp-routing/apps/vscode
+
+ ↓ src/sdk/__tests__/mcp-static-connection-routing.test.ts > MCP static connection routing with native agent tools > streamableHttp: no session reuses the exact static client
+ ↓ src/sdk/__tests__/mcp-static-connection-routing.test.ts > MCP static connection routing with native agent tools > streamableHttp: session-A reuses the exact static client
+ ↓ src/sdk/__tests__/mcp-static-connection-routing.test.ts > MCP static connection routing with native agent tools > sse: no session reuses the exact static client
+ ↓ src/sdk/__tests__/mcp-static-connection-routing.test.ts > MCP static connection routing with native agent tools > sse: session-A reuses the exact static client
+ ↓ src/sdk/__tests__/mcp-static-connection-routing.test.ts > MCP static connection routing with native agent tools > stdio: no session reuses the exact static client
+ ↓ src/sdk/__tests__/mcp-static-connection-routing.test.ts > MCP static connection routing with native agent tools > stdio: session-A reuses the exact static client
+ × src/sdk/__tests__/mcp-static-connection-routing.test.ts > MCP static connection routing with native agent tools > session-context discovery preserves app-only visibility restrictions 11ms
+   → expected [ 'routing-fixture__whoami', …(1) ] to not include 'routing-fixture__app_only'
+ ↓ src/sdk/__tests__/mcp-static-connection-routing.test.ts > MCP static connection routing with native agent tools > unknown server never acquires or allocates a session map
+ ↓ src/sdk/__tests__/mcp-static-connection-routing.test.ts > MCP static connection routing with native agent tools > session-bound STDIO defers without a session and remains isolated with two sessions
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/mcp-static-connection-routing.test.ts > MCP static connection routing with native agent tools > session-context discovery preserves app-only visibility restrictions
+AssertionError: expected [ 'routing-fixture__whoami', …(1) ] to not include 'routing-fixture__app_only'
+ ❯ src/sdk/__tests__/mcp-static-connection-routing.test.ts:80:46
+     78|   list.mockResolvedValue({ tools: [descriptor, appOnly] })
+     79|   const tools = await createVscodeExtraTools(hub, { sessionId: "sessio…
+     80|   expect(tools.map((tool) => tool.name)).not.toContain("routing-fixtur…
+       |                                              ^
+     81|   expect(tools.map((tool) => tool.name)).toContain("routing-fixture__w…
+     82|   const provider = new McpHubToolProvider(hub, "session-A")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 skipped (9)
+   Start at  18:00:52
+   Duration  16.21s (transform 11.01s, setup 6.04s, import 9.96s, tests 12ms, environment 0ms)
+
+error: script "test:vitest" exited with code 1

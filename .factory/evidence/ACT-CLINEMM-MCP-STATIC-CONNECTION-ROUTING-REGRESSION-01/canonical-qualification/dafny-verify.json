@@ -1,0 +1,13 @@
+{
+  "name": "dafny-verify",
+  "command": [
+    "dafny",
+    "verify",
+    "tools/formal-verification/verification/mcp-static-connection-routing.dfy"
+  ],
+  "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+  "started": "2026-12-25T15:31:22.354305+00:00",
+  "ended": "2026-12-25T15:31:23.180539+00:00",
+  "exit_code": 0,
+  "sha256": "4e42b7b708d3c1e5049f07230bd54981456a3de9c15a47daa906b4b7891210ed"
+}

@@ -1,0 +1,18 @@
+{
+  "name": "biome",
+  "command": [
+    "./node_modules/.bin/biome",
+    "check",
+    "--config-path",
+    "./biome.jsonc",
+    "src/sdk/vscode-runtime-builder.ts",
+    "src/sdk/__tests__/mcp-static-connection-routing.test.ts",
+    "src/services/mcp/McpHub.ts",
+    "--diagnostic-level=error"
+  ],
+  "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode",
+  "started": "2026-12-25T15:30:53.723358+00:00",
+  "ended": "2026-12-25T15:30:54.454819+00:00",
+  "exit_code": 0,
+  "sha256": "b0d104e0d89fea4fc794f398d793365f15bcf354a8fbddb25de23b3dfe859078"
+}

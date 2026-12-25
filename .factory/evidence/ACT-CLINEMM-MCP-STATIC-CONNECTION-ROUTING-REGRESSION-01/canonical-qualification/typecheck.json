@@ -1,0 +1,14 @@
+{
+  "name": "typecheck",
+  "command": [
+    "./node_modules/.bin/tsc",
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode",
+  "started": "2026-12-25T15:30:54.455308+00:00",
+  "ended": "2026-12-25T15:31:22.353709+00:00",
+  "exit_code": 0,
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

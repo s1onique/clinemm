@@ -71,16 +71,24 @@ export class McpHubToolProvider {
 			}
 			const tools = await conn.client?.listTools?.().catch(() => undefined)
 			if (tools && Array.isArray((tools as { tools?: unknown[] }).tools)) {
-				return (tools as { tools: Array<{ name: string; description?: string; inputSchema?: unknown }> }).tools.map(
-					(tool) => ({
-						name: tool.name,
-						description: tool.description ?? undefined,
-						inputSchema: (tool.inputSchema as Record<string, unknown>) ?? {
-							type: "object",
-							properties: {},
-						},
-					}),
-				)
+				return (
+					tools as {
+						tools: Array<{
+							name: string
+							description?: string
+							inputSchema?: unknown
+							_meta?: Record<string, unknown>
+						}>
+					}
+				).tools.map((tool) => ({
+					name: tool.name,
+					description: tool.description ?? undefined,
+					inputSchema: (tool.inputSchema as Record<string, unknown>) ?? {
+						type: "object",
+						properties: {},
+					},
+					...(tool._meta ? { _meta: tool._meta } : {}),
+				}))
 			}
 			// Per-session child exists but listTools returned no
 			// tools (or threw) — fall through to the cached snapshot.
