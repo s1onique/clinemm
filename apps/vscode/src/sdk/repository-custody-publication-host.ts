@@ -127,28 +127,52 @@ export function resetRepositoryCustodyPublicationBudgetForTesting(): void {
  * BOUNDED: at most MAX+1 directory entries are inspected and only entries that
  * match the fixed receipt-name grammar count — no unbounded enumeration and no
  * read of unrelated content.
+ *
+ * ACT-CLINEMM-AA-05-29-C2-C1. EXACT COMPLETENESS IS REQUIRED FOR ADMISSION.
+ *
+ * A count/byte summary is a capacity fact ONLY when the END OF THE DIRECTORY was
+ * actually OBSERVED inside the bounded scan (`readSync() === null`). Reaching the
+ * read budget with entries still pending is an INCOMPLETE inventory, and a
+ * partial count is never capacity: directory order is not guaranteed, so a
+ * bounded prefix can consume its whole budget on unrelated names and MISS
+ * retained receipts entirely. An incomplete or failed inventory is refused
+ * BEFORE any mutation, and this function never widens its budget and never
+ * filters away retained names to make a scan fit.
+ *
+ * The scan read count stays bounded at MAX+1 (`inspected` 0..MAX), so witnessing
+ * exhaustion costs at most one extra read beyond the entries counted. This is a
+ * bounded enumeration of one directory entry set, NOT a snapshot: a concurrent
+ * directory change is not detected here, and stability of the destination
+ * incarnation remains the SUPPORTED-STORAGE PREMISE, not a proved property.
  */
 function retainedUsage(
 	destination: string,
-): { readonly ok: true; readonly count: number; readonly bytes: number } | { readonly ok: false } {
+):
+	| { readonly ok: true; readonly count: number; readonly bytes: number }
+	| { readonly ok: false; readonly detail: "retention_unavailable" | "retention_scan_incomplete" } {
 	let dir: ReturnType<typeof opendirSync> | undefined
 	let count = 0
 	let bytes = 0
+	let exhausted = false
 	try {
 		dir = opendirSync(destination)
 		for (let inspected = 0; inspected <= REPOSITORY_CUSTODY_MAX_PUBLICATIONS_PER_INCARNATION; inspected += 1) {
 			const entry = dir.readSync()
-			if (entry === null) break
+			if (entry === null) {
+				// END OF DIRECTORY actually observed: the inventory is exact.
+				exhausted = true
+				break
+			}
 			if (!RECEIPT_NAME_GRAMMAR.test(entry.name)) continue
 			count += 1
 			try {
 				bytes += statSync(join(destination, entry.name)).size
 			} catch {
-				return { ok: false }
+				return { ok: false, detail: "retention_unavailable" }
 			}
 		}
 	} catch {
-		return { ok: false }
+		return { ok: false, detail: "retention_unavailable" }
 	} finally {
 		try {
 			dir?.closeSync()
@@ -156,6 +180,7 @@ function retainedUsage(
 			/* best-effort close */
 		}
 	}
+	if (!exhausted) return { ok: false, detail: "retention_scan_incomplete" }
 	return { ok: true, count, bytes }
 }
 
@@ -294,7 +319,10 @@ async function commitReceipt(input: {
 	// restart, a reused pathname or a replaced host cannot reset capacity. A
 	// capacity that cannot be established refuses BEFORE any mutation.
 	const retained = retainedUsage(input.destination)
-	if (!retained.ok) return refusedCommit("capacity_exceeded", "retention_unavailable")
+	// ACT-CLINEMM-AA-05-29-C2-C1. An inventory that could not be taken, or that
+	// did not reach the end of the directory inside the bounded scan, is NOT a
+	// capacity fact: refuse BEFORE anything is created.
+	if (!retained.ok) return refusedCommit("capacity_exceeded", retained.detail)
 	if (retained.count >= REPOSITORY_CUSTODY_MAX_PUBLICATIONS_PER_INCARNATION) {
 		return refusedCommit("capacity_exceeded", "incarnation_publication_budget")
 	}
