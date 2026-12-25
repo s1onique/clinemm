@@ -1,6 +1,7 @@
 c11-w3c-mutant-M1-omit-valid-pending-start-transfer.log: finished with 46 verified, 3 errors
 c11-w3c-mutant-M2-admit-displaced-start.log: finished with 48 verified, 1 error
 c11-w3c-mutant-M2-differing-owner-rebind.log: finished with 48 verified, 1 error
+c11-w3c-mutant-M2-same-run-authority-increment.log: finished with 48 verified, 1 error
 c11-w3c-mutant-M2-transport-scope-exclusion-weakened.log: finished with 47 verified, 2 errors
 c11-w3c-mutant-M3-admit-non-aborted-terminal.log: finished with 69 verified, 1 error
 c11-w3c-mutant-M3-admits-SURVIVOR-c10model.log: finished with 22 verified, 0 errors
