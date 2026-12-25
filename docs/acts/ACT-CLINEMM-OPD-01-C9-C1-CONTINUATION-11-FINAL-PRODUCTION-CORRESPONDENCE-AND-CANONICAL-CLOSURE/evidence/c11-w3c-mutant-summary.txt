@@ -22,6 +22,7 @@ c11-w3c-mutant-M6c-b-discard-despite-blocker.log: finished with 20 verified, 2 e
 c11-w3c-mutant-M6c-force-completion-under-hold.log: finished with 20 verified, 2 errors
 c11-w3c-mutant-M6c-invalid-scope-retain.log: finished with 19 verified, 3 errors
 c11-w3c-mutant-M6c-omit-valid-deposit.log: finished with 31 verified, 1 error
+c11-w3c-mutant-M6c-publish-on-authoritative-discard.log: finished with 20 verified, 2 errors
 c11-w3c-mutant-M6c-publish-on-discard.log: finished with 19 verified, 4 errors
 M4 ReleaseEligible generation equality: SURVIVED-NOT-INVOKED (dead code; effective M4 killed by M4b).
 M6b awaiting_followup conflation: survived model verify (59v/0e), KILLED by executable mismatch on compiled C11 harness.
