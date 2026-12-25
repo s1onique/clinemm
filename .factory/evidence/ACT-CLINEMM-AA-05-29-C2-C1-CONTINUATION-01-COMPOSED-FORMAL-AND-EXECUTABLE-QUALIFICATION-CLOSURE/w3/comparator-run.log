@@ -1,0 +1,25 @@
+BASELINE ok=true modelRows=28 observedRows=10 directMatched=30/30 modelOnly=20
+CONTROL missing_obs_row rejected=true failures=missing_row:OBS:r6-oversize-post-commit-readback-refused
+CONTROL extra_unknown_obs_row rejected=true failures=unknown_key:OBS:invented-case
+CONTROL duplicate_obs_row rejected=true failures=duplicate_row:OBS:r6-oversize-post-commit-readback-refused
+CONTROL malformed_obs_row rejected=true failures=malformed_row:OBS:r1-incomplete-scan-at-cap-refuses
+CONTROL unknown_model_key rejected=true failures=unknown_key:MODEL:invented-key
+CONTROL obs_missing_field rejected=true failures=direct_mismatch:r6-oversize-post-commit-readback-refused:createdBytes:expected=1323:observed=,r6_residual_bytes_not_positive
+CONTROL model_wrong_type_nat rejected=true failures=model_bad_nat:r6-oversize-post-commit-readback-refused:createdCount:one,direct_mismatch:r6-oversize-post-commit-readback-refused:createdCount:expected=one:observed=1
+CONTROL model_wrong_type_bool rejected=true failures=model_bad_bool:r6-oversize-post-commit-readback-refused:published:maybe,direct_mismatch:r6-oversize-post-commit-readback-refused:published:expected=maybe:observed=false
+CONTROL model_extra_field rejected=true failures=model_extra_field:r6-oversize-post-commit-readback-refused:bogus
+CONTROL r6_residual_count_only_changed rejected=true failures=direct_mismatch:r6-oversize-post-commit-readback-refused:createdCount:expected=1:observed=0,r6_residual_zero_false_agreement
+CONTROL r6_residual_bytes_only_changed rejected=true failures=direct_mismatch:r6-oversize-post-commit-readback-refused:createdBytes:expected=1323:observed=1324
+CONTROL r6_false_published_success rejected=true failures=direct_mismatch:r6-oversize-post-commit-readback-refused:published:expected=false:observed=true,r6_false_published_success
+CONTROL r6_false_duplicate_success rejected=true failures=direct_mismatch:r6-oversize-post-commit-readback-refused:duplicate:expected=false:observed=true,r6_false_duplicate_success
+CONTROL r6_readback_over_budget rejected=true failures=r6_read_bytes_over_budget
+CONTROL r6_model_residual_erased_in_model rejected=true failures=direct_mismatch:r6-oversize-post-commit-readback-refused:createdCount:expected=0:observed=1
+CONTROL false_eof_incomplete_accepted rejected=true failures=incomplete_scan_false_eof:r1-incomplete-scan-at-cap-refuses:total=160:budget=33
+CONTROL incomplete_scan_model_admits rejected=true failures=direct_mismatch:r1-incomplete-scan-at-cap-refuses:status:expected=published:observed=refused
+CONTROL r7_ordinary_route_allows_write rejected=true failures=direct_mismatch:r7-ordinary-host-withholds-write-and-replay:status:expected=refused:observed=published,r7_ordinary_write_not_withheld
+CONTROL false_ordinary_route_grant rejected=true failures=r7_false_ordinary_grant
+CONTROL model_only_promoted_to_observation rejected=true failures=unknown_key:OBS:comp-write-failed-pre-mutation
+CONTROL oracle_wrong_reason rejected=true failures=direct_mismatch:r6-oversize-post-commit-readback-refused:reason:expected=none:observed=readback_mismatch
+CONTROL oracle_wrong_status rejected=true failures=direct_mismatch:r4a-exact-boundary-at-cap-refuses:status:expected=failed:observed=refused
+NEGATIVE_CONTROLS total=22 rejected=22 allRejected=true
+BASE_RESTORED_GREEN=true

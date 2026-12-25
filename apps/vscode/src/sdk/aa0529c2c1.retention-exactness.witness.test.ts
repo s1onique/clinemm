@@ -70,7 +70,18 @@ const fsFault: {
 	readbackRedirect: { readonly dir: string; readonly sourcePath: string } | undefined
 	readbackOpens: string[]
 	readBytes: number
-} = { readbackRedirect: undefined, readbackOpens: [], readBytes: 0 }
+	/**
+	 * R5: an ENUMERATION failure injected at the genuine storage boundary. When
+	 * this directory is opened with `opendirSync` for a READ (the production
+	 * `retainedUsage` inventory walk, which is the ONLY opendirSync the adapter
+	 * performs on a destination), the call throws exactly as an unreadable
+	 * directory would. This is the same real-dependency fault mechanism R6 uses
+	 * at the readback boundary; nothing is simulated. It replaces a `chmod 000`
+	 * fault, which on macOS throws inside `realpathSync` (an earlier authority
+	 * stage) and therefore never reaches the inventory walk under test.
+	 */
+	inventoryFailDir: string | undefined
+} = { readbackRedirect: undefined, readbackOpens: [], readBytes: 0, inventoryFailDir: undefined }
 
 vi.mock("node:fs", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("node:fs")>()
@@ -97,7 +108,17 @@ vi.mock("node:fs", async (importOriginal) => {
 		if (read > 0) fsFault.readBytes += read
 		return read
 	}) as typeof actual.readSync
-	return { ...actual, openSync: wrappedOpenSync, readSync: wrappedReadSync }
+	const wrappedOpendirSync = ((p: unknown) => {
+		const fail = fsFault.inventoryFailDir
+		const pathStr = typeof p === "string" ? p : String(p)
+		if (fail !== undefined && pathStr === fail) {
+			const error = new Error("EACCES: permission denied, opendir")
+			;(error as { code?: string }).code = "EACCES"
+			throw error
+		}
+		return (actual.opendirSync as unknown as (a: unknown) => ReturnType<typeof actual.opendirSync>)(p)
+	}) as typeof actual.opendirSync
+	return { ...actual, openSync: wrappedOpenSync, readSync: wrappedReadSync, opendirSync: wrappedOpendirSync }
 })
 
 /** The fixed basename grammar of the custody namespace (independent copy). */
@@ -141,6 +162,7 @@ afterEach(() => {
 	fsFault.readbackRedirect = undefined
 	fsFault.readbackOpens = []
 	fsFault.readBytes = 0
+	fsFault.inventoryFailDir = undefined
 	closeTWLEvidenceLocationGrants()
 	resetRepositoryCustodyPublicationBudgetForTesting()
 	while (disposables.length > 0) {
@@ -727,14 +749,20 @@ describe("AA-05-29-C2-C1 R5 — enumeration failure and reconstruction", () => {
 		const beforeUnrelated = unrelatedDigest(h.evidenceDir)
 
 		// GENUINE storage-boundary failure: the destination cannot be enumerated.
-		fs.chmodSync(h.evidenceDir, 0o000)
+		// The fault is injected at the ACTUAL `opendirSync` inventory boundary
+		// that `retainedUsage` walks — the same real-dependency mechanism R6 uses
+		// at the readback boundary. A `chmod 000` fault would instead throw inside
+		// `realpathSync` on macOS (an earlier authority stage), never reaching the
+		// inventory walk under test; the injected boundary fault reaches it on
+		// every platform.
+		fsFault.inventoryFailDir = h.evidenceDir
 		const result = await runCaptureRepositoryCustodyToolRequest(
 			{ operationId: "r5" },
 			TOOL_CONTEXT,
 			h.inspection,
 			h.publication,
 		)
-		fs.chmodSync(h.evidenceDir, 0o700)
+		fsFault.inventoryFailDir = undefined
 		const after = independentInventory(h.evidenceDir)
 
 		expect(result.status).toBe("refused")
@@ -861,7 +889,12 @@ describe("AA-05-29-C2-C1 R6 — oversize AFTER-COMMIT readback", () => {
 			containmentPremise: FIXTURE_PREMISE,
 			status: result.status,
 			reason: String(result.reason),
-			publishedFalse: result.status === "published",
+			// SUCCESSOR representation: `published` is derived from the ACTUAL
+			// returned status (`status === "published"`). The legacy C2-C1 field
+			// name `publishedFalse` was a misnomer (its value IS the published
+			// predicate); the historic row/meaning is preserved in the parent
+			// evidence and only this successor row carries the corrected name.
+			published: result.status === "published",
 			readbackOpens: fsFault.readbackOpens.length,
 			readBytes: fsFault.readBytes,
 			readBudget: REPOSITORY_CUSTODY_MAX_RECEIPT_BYTES + 1,

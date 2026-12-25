@@ -1,0 +1,4 @@
+b2a5f6ea11371be2094a76346d95dd98a6f3d97f297dd613c50031d57e7f9620  apps/vscode/src/sdk/repository-custody-publication-host.ts
+a894d7ec5eb806b548510fc928d07d9d16af603e0b943842365513e7a0a1255b  apps/vscode/src/sdk/repository-custody-publication.ts
+10d5417899a1ee27eb8ef49e697e36c3a785df4266a5cf2dd3dfdba5419b34c5  tools/formal-verification/verification/aa0529c2.publication-authority-and-receipt-integrity.dfy
+690a0a8dc38619d6e474bb448d2d1f37d5e9fbb7a3788a473d839b84c7842ef3  tools/formal-verification/verification/aa0529c2.correspondence-harness.dfy

@@ -1,0 +1,26 @@
+(node:45045) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+ ✓ src/sdk/aa0529c2c1.retention-exactness.witness.test.ts (10 tests) 2477ms
+     ✓ R7-ordinary-host: defaults unsupported and withholds write AND replay before storage  325ms
+ ✓ src/sdk/aa0529c1.bounded-session-evidence-publication.witness.test.ts (26 tests) 6550ms
+     ✓ clean fixture: published receipt carries the ACTUAL head/tree/branch and clean booleans  302ms
+     ✓ a SYMBOLIC LINK occupying the receipt name is refused, and its target survives  362ms
+     ✓ the per-incarnation publication budget refuses at the documented bound  2365ms
+ ✓ src/sdk/aa0529c2.publication-authority-and-receipt-integrity.witness.test.ts (33 tests) 11138ms
+     ✓ B1-malformed: wrong schema/assurance/identity or a missing field is refused  669ms
+     ✓ C2-leftover-partial: a leftover owned partial consumes capacity and is never auto-deleted  314ms
+     ✓ D1-count-limit: the retained COUNT bound refuses at the documented limit  2420ms
+     ✓ D1-restart: a RECONSTRUCTED host over retained files does not reset the bound  2386ms
+
+ Test Files  3 passed (3)
+      Tests  69 passed (69)
+   Start at  15:17:21
+   Duration  15.48s (transform 8.41s, setup 12.30s, import 425ms, tests 20.16s, environment 1ms)
+
+focused_exit=0
