@@ -1,0 +1,4 @@
+TSC_EXIT=0
+SUBJECT_HEAD=e361464b3756bc61b8c71adf7d48385a0328c25b
+SUBJECT_TREE=d9be6d119eaabbea40ce66df8358d99f95570a5c
+NOTE=tsc --noEmit run on committed HEAD working tree via bun ./node_modules/typescript/bin/tsc
