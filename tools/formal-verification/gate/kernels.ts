@@ -25,34 +25,34 @@ import {
 	vtk07ExhaustiveCaseKeys,
 	vtk07LongCaseKeys,
 	vtk07PairsTriplesCaseKeys,
-} from "./caseKeys"
+} from "./caseKeys";
 import {
 	AA01_MODEL_PATH,
 	AA01_MODEL_SHA256,
 	AA01_REQUIRED_ROW_IDS,
 	AA01_ROSTER_ROW_IDS,
 	AA01_ROSTER_SUITE_PATHS,
-} from "../verification/aa01c3c4.roster"
+} from "../verification/aa01c3c4.roster";
 import {
 	AA01C3C4_PRODUCTION_MUTANT_FAMILIES,
 	AA01C3C4_PRODUCTION_MUTANT_IDS,
-} from "../verification/aa01c3c4.production-mutants.roster"
+} from "../verification/aa01c3c4.production-mutants.roster";
 
 export interface OverlaySpec {
 	/** Stable overlay identity used in receipts. */
-	readonly id: string
+	readonly id: string;
 	/** Repository-relative overlay path. */
-	readonly path: string
+	readonly path: string;
 	/** Repository-relative execution harness (proves nothing; enumerates only). */
-	readonly harness: string
+	readonly harness: string;
 	/** The file name the harness `include`s (the generated model). */
-	readonly harnessInclude: string
+	readonly harnessInclude: string;
 	/** Repository-relative production-side differential driver. */
-	readonly differential: string
+	readonly differential: string;
 	/** Optional CLI mode for the differential driver. */
-	readonly differentialMode: string | null
+	readonly differentialMode: string | null;
 	/** Repository-relative committed frozen contract reference. */
-	readonly frozenContract: string
+	readonly frozenContract: string;
 	/**
 	 * ACT-CLINEMM-VTK-04 — the PRODUCTION SOURCE this overlay's executable spans
 	 * and declaration closure are bound against.
@@ -65,7 +65,7 @@ export interface OverlaySpec {
 	 * change: the incumbent overlays carry the incumbent path verbatim, so their
 	 * binding behaviour is byte-identically conserved.
 	 */
-	readonly productionSource: string
+	readonly productionSource: string;
 	/**
 	 * ACT-CLINEMM-VTK-07 — ADDITIONAL PRODUCTION MODULES whose top-level
 	 * declarations participate in this overlay's declaration closure.
@@ -86,7 +86,7 @@ export interface OverlaySpec {
 	 * incumbent behaviour. The executable-span byte comparison still reads ONE
 	 * source (`productionSource`).
 	 */
-	readonly declarationSources?: readonly string[]
+	readonly declarationSources?: readonly string[];
 	/**
 	 * The COMPLETE expected case population. For a sectioned harness each entry
 	 * is one section; the population is asserted exactly, so a shrunk domain
@@ -99,57 +99,62 @@ export interface OverlaySpec {
 	 * keeping the row count and the output agreement is detected.
 	 */
 	readonly populations: ReadonlyArray<{
-		readonly section: string | null
-		readonly cases: number
+		readonly section: string | null;
+		readonly cases: number;
 		/**
 		 * The complete expected case identities, constructed from the frozen
 		 * finite domain in `caseKeys.ts`. This is NOT read from either stream.
 		 */
-		readonly expectedKeys: () => readonly string[]
+		readonly expectedKeys: () => readonly string[];
 		/** Field count of a FLAT row's key half; `null` means "split on `|`". */
-		readonly inputFields: number | null
-	}>
+		readonly inputFields: number | null;
+	}>;
 	/**
 	 * ACT-CLINEMM-VTK-03-C2 (W1.2): the EXACT declaration population the overlay
 	 * must reproduce. Bound by deterministic TypeScript-AST comparison, so a
 	 * member type swap, a `?` optionality swap or an OMITTED declaration is
 	 * refused at SOURCE_BINDING.
 	 */
-	readonly expectedDeclarations: readonly string[]
+	readonly expectedDeclarations: readonly string[];
 }
 
 export interface KernelSpec {
 	/** Stable kernel identity used in receipts. */
-	readonly kernelId: string
+	readonly kernelId: string;
 	/** The production declaration whose executable span is bound byte-for-byte. */
-	readonly symbol: string
+	readonly symbol: string;
 	/** The generated proof declaration that must be present AND verified. */
-	readonly proofLemma: string
+	readonly proofLemma: string;
 	/** The overlay that carries this kernel. */
-	readonly overlay: string
+	readonly overlay: string;
 	/** Exact expected `ensures` count of the frozen contract. */
-	readonly expectedEnsures: number
+	readonly expectedEnsures: number;
 	/** Receipt scope. */
-	readonly scope: string
+	readonly scope: string;
 }
 
 /** The ACTUAL production authority. Every kernel span is bound against it. */
-export const PRODUCTION_SOURCE = "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts"
+export const PRODUCTION_SOURCE =
+	"apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts";
 
 /** The production consumer that must reach the verified decision core. */
-export const PRODUCTION_CONSUMER = "apps/vscode/src/sdk/task-work-ledger/coordinator.ts"
+export const PRODUCTION_CONSUMER =
+	"apps/vscode/src/sdk/task-work-ledger/coordinator.ts";
 
 /**
  * ACT-CLINEMM-VTK-04 — the SECOND, INDEPENDENT production decision family: the
  * host execution-policy authority for editor / apply_patch auto-approval.
  */
-export const EDITOR_AUTO_APPROVAL_SOURCE = "apps/vscode/src/sdk/editor-auto-approval-policy.ts"
+export const EDITOR_AUTO_APPROVAL_SOURCE =
+	"apps/vscode/src/sdk/editor-auto-approval-policy.ts";
 
 /** The production consumer of the editor auto-approval decision. */
-export const EDITOR_AUTO_APPROVAL_ADAPTER = "apps/vscode/src/sdk/editor-path-authority.ts"
+export const EDITOR_AUTO_APPROVAL_ADAPTER =
+	"apps/vscode/src/sdk/editor-path-authority.ts";
 
 /** The request-level production caller that turns the decision into a disposition. */
-export const EDITOR_AUTO_APPROVAL_CONSUMER = "apps/vscode/src/sdk/sdk-interaction-coordinator.ts"
+export const EDITOR_AUTO_APPROVAL_CONSUMER =
+	"apps/vscode/src/sdk/sdk-interaction-coordinator.ts";
 
 /**
  * ACT-CLINEMM-VTK-04 — the PRODUCTION-AUTHORITY WITNESS, as DATA.
@@ -169,18 +174,30 @@ export const EDITOR_AUTO_APPROVAL_CONSUMER = "apps/vscode/src/sdk/sdk-interactio
  * check, so its qualified behaviour is conserved.
  */
 export interface ProductionAuthoritySpec {
-	readonly source: string
-	readonly delegations: ReadonlyArray<{ readonly symbol: string; readonly consumes: readonly string[] }>
-	readonly consumers: ReadonlyArray<{ readonly path: string; readonly mentions: readonly string[] }>
-	readonly forbidVerificationSelector: boolean
+	readonly source: string;
+	readonly delegations: ReadonlyArray<{
+		readonly symbol: string;
+		readonly consumes: readonly string[];
+	}>;
+	readonly consumers: ReadonlyArray<{
+		readonly path: string;
+		readonly mentions: readonly string[];
+	}>;
+	readonly forbidVerificationSelector: boolean;
 }
 
 export const PRODUCTION_AUTHORITY: ReadonlyArray<ProductionAuthoritySpec> = [
 	{
 		source: PRODUCTION_SOURCE,
 		delegations: [
-			{ symbol: "classifyRenewalProgress", consumes: ["classifyRenewalProgressCore("] },
-			{ symbol: "decideTwlRenewal", consumes: ["decideRenewalCore(", "classifyRenewalProgress("] },
+			{
+				symbol: "classifyRenewalProgress",
+				consumes: ["classifyRenewalProgressCore("],
+			},
+			{
+				symbol: "decideTwlRenewal",
+				consumes: ["decideRenewalCore(", "classifyRenewalProgress("],
+			},
 		],
 		consumers: [{ path: PRODUCTION_CONSUMER, mentions: ["decideTwlRenewal("] }],
 		forbidVerificationSelector: true,
@@ -192,8 +209,14 @@ export const PRODUCTION_AUTHORITY: ReadonlyArray<ProductionAuthoritySpec> = [
 		source: EDITOR_AUTO_APPROVAL_SOURCE,
 		delegations: [],
 		consumers: [
-			{ path: EDITOR_AUTO_APPROVAL_ADAPTER, mentions: ["evaluateEditAutoApproval("] },
-			{ path: EDITOR_AUTO_APPROVAL_CONSUMER, mentions: ["evaluateEditAutoApprovalForRequest("] },
+			{
+				path: EDITOR_AUTO_APPROVAL_ADAPTER,
+				mentions: ["evaluateEditAutoApproval("],
+			},
+			{
+				path: EDITOR_AUTO_APPROVAL_CONSUMER,
+				mentions: ["evaluateEditAutoApprovalForRequest("],
+			},
 		],
 		forbidVerificationSelector: true,
 	},
@@ -206,8 +229,14 @@ export const PRODUCTION_AUTHORITY: ReadonlyArray<ProductionAuthoritySpec> = [
 		source: "apps/vscode/src/sdk/editor-path-authority.ts",
 		delegations: [],
 		consumers: [
-			{ path: "apps/vscode/src/sdk/editor-path-authority.ts", mentions: ["aggregateClassifications(", "evaluateEditAutoApproval("] },
-			{ path: "apps/vscode/src/sdk/sdk-interaction-coordinator.ts", mentions: ["evaluateEditAutoApprovalForRequest("] },
+			{
+				path: "apps/vscode/src/sdk/editor-path-authority.ts",
+				mentions: ["aggregateClassifications(", "evaluateEditAutoApproval("],
+			},
+			{
+				path: "apps/vscode/src/sdk/sdk-interaction-coordinator.ts",
+				mentions: ["evaluateEditAutoApprovalForRequest("],
+			},
 		],
 		forbidVerificationSelector: true,
 	},
@@ -215,11 +244,15 @@ export const PRODUCTION_AUTHORITY: ReadonlyArray<ProductionAuthoritySpec> = [
 		// VTK-06 C2. The production adapter `consumeLocalWorkingCopyQualification`
 		// DELEGATES the decision to the two extracted pure kernels, and the real
 		// consumers reach the adapter.
-		source: "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts",
+		source:
+			"apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts",
 		delegations: [
 			{
 				symbol: "consumeLocalWorkingCopyQualification",
-				consumes: ["classifyLocalReceiptGate(", "classifyObservedLocalSubject("],
+				consumes: [
+					"classifyLocalReceiptGate(",
+					"classifyObservedLocalSubject(",
+				],
 			},
 		],
 		consumers: [
@@ -234,13 +267,15 @@ export const PRODUCTION_AUTHORITY: ReadonlyArray<ProductionAuthoritySpec> = [
 		],
 		forbidVerificationSelector: true,
 	},
-]
+];
 
 /** Executable conservation witness: frozen oracle versus the new production. */
-export const CONSERVATION_DRIVER = "tools/formal-verification/verification/vtk03.conservation.ts"
+export const CONSERVATION_DRIVER =
+	"tools/formal-verification/verification/vtk03.conservation.ts";
 
 /** Executable semantic-domain guard (incumbent, reused). */
-export const DOMAIN_DRIVER = "tools/formal-verification/verification/numeric-domain.ts"
+export const DOMAIN_DRIVER =
+	"tools/formal-verification/verification/numeric-domain.ts";
 
 /**
  * ACT-CLINEMM-VTK-05-C4-CONTINUATION-03 — THE CONTAINMENT-AUTHORITY
@@ -265,35 +300,35 @@ export const DOMAIN_DRIVER = "tools/formal-verification/verification/numeric-dom
  */
 export interface CorrespondenceSpec {
 	/** Stable identity used in receipts. */
-	readonly id: string
+	readonly id: string;
 	/** The committed VERIFIED containment model. */
-	readonly model: string
+	readonly model: string;
 	/** The EXECUTED reference harness that `include`s the model. */
-	readonly reference: string
+	readonly reference: string;
 	/** The file name the reference `include`s (the model copy in the work dir). */
-	readonly referenceInclude: string
+	readonly referenceInclude: string;
 	/** The incumbent test suite that executes the PRODUCTION side. */
-	readonly productionSuite: string
+	readonly productionSuite: string;
 	/** The single test identity that performs the case-by-case comparison. */
-	readonly productionTest: string
+	readonly productionTest: string;
 	/** Exact expected case population. */
-	readonly cases: number
+	readonly cases: number;
 	/** Exact comma-separated field count of the output half of a row. */
-	readonly outputFields: number
+	readonly outputFields: number;
 	/** The output field value that authorizes a completion commit. */
-	readonly completionEligibleValue: string
+	readonly completionEligibleValue: string;
 	/** The output field value that withholds it. */
-	readonly completionBlockedValue: string
+	readonly completionBlockedValue: string;
 	/** The minimum Dafny MAJOR version the reference is qualified against. */
-	readonly dafnyMajor: number
+	readonly dafnyMajor: number;
 	/** The production sources whose identity the receipt binds. */
-	readonly productionSources: readonly string[]
+	readonly productionSources: readonly string[];
 	/**
 	 * The DM01–DM03 containment controls (plus the identity / cardinality
 	 * contracts they depend on). Each must verify ON ITS OWN, so an unrelated
 	 * verified declaration cannot satisfy the control.
 	 */
-	readonly controls: readonly string[]
+	readonly controls: readonly string[];
 	/**
 	 * The DECISION MUTATION controls (DM01–DM03). Each committed fixture carries
 	 * the EXACT frozen contract of `lemma` and alters ONE transition; the gate
@@ -301,21 +336,24 @@ export interface CorrespondenceSpec {
 	 * control that verifies — or that fails somewhere else — does not settle.
 	 */
 	readonly decisionControls: ReadonlyArray<{
-		readonly id: string
-		readonly file: string
-		readonly lemma: string
-		readonly protectedProperty: string
-	}>
+		readonly id: string;
+		readonly file: string;
+		readonly lemma: string;
+		readonly protectedProperty: string;
+	}>;
 	/** The exact case identities, constructed from the frozen domain ONLY. */
-	readonly expectedKeys: () => readonly string[]
+	readonly expectedKeys: () => readonly string[];
 }
 
 export const CORRESPONDENCE: CorrespondenceSpec = {
 	id: "vtk05.containment-authority",
-	model: "tools/formal-verification/verification/vtk05.background-delivery-authority.dfy",
-	reference: "tools/formal-verification/verification/harness_vtk05_correspondence.dfy",
+	model:
+		"tools/formal-verification/verification/vtk05.background-delivery-authority.dfy",
+	reference:
+		"tools/formal-verification/verification/harness_vtk05_correspondence.dfy",
 	referenceInclude: "vtk05.background-delivery-authority.dfy",
-	productionSuite: "src/sdk/__tests__/containment-authority-integration.vtk05c4.test.ts",
+	productionSuite:
+		"src/sdk/__tests__/containment-authority-integration.vtk05c4.test.ts",
 	productionTest: "C4-W5-A",
 	// 2 pgid recordings x 3 recovery evidence claims x 2 observation states.
 	cases: 12,
@@ -349,23 +387,26 @@ export const CORRESPONDENCE: CorrespondenceSpec = {
 			id: "DM01-SETTLEMENT-ERASES-CONTAINMENT",
 			file: "tools/formal-verification/verification/mutants/dm01.settlement_erases_containment.dfy",
 			lemma: "ObservationSettlementPreservesContainment",
-			protectedProperty: "DM01 — observation settlement must not erase the containment requirement",
+			protectedProperty:
+				"DM01 — observation settlement must not erase the containment requirement",
 		},
 		{
 			id: "DM02-STALE-EVIDENCE-RESOLVES",
 			file: "tools/formal-verification/verification/mutants/dm02.stale_evidence_resolves.dfy",
 			lemma: "StaleRecoveryIsRejected",
-			protectedProperty: "DM02 — evidence for a different process group must not retire the requirement",
+			protectedProperty:
+				"DM02 — evidence for a different process group must not retire the requirement",
 		},
 		{
 			id: "DM03-COMPLETION-IGNORES-CONTAINMENT",
 			file: "tools/formal-verification/verification/mutants/dm03.completion_ignores_containment.dfy",
 			lemma: "CompletionRequiresResolvedContainment",
-			protectedProperty: "DM03 — completion must not ignore an unresolved containment requirement",
+			protectedProperty:
+				"DM03 — completion must not ignore an unresolved containment requirement",
 		},
 	],
 	expectedKeys: vtk05CorrespondenceCaseKeys,
-}
+};
 
 /**
  * ACT-CLINEMM-VTK-BWA-02-C2 — THE STRUCTURED MANAGED-COMMAND JOIN
@@ -386,10 +427,13 @@ export const CORRESPONDENCE: CorrespondenceSpec = {
  */
 export const BWA_CORRESPONDENCE: CorrespondenceSpec = {
 	id: "bwa02.structured-join-authority",
-	model: "tools/formal-verification/verification/bwa02.structured-join-authority.dfy",
-	reference: "tools/formal-verification/verification/harness_bwa02_correspondence.dfy",
+	model:
+		"tools/formal-verification/verification/bwa02.structured-join-authority.dfy",
+	reference:
+		"tools/formal-verification/verification/harness_bwa02_correspondence.dfy",
 	referenceInclude: "bwa02.structured-join-authority.dfy",
-	productionSuite: "src/sdk/__tests__/structured-command-join01.bwa02c2.correspondence.test.ts",
+	productionSuite:
+		"src/sdk/__tests__/structured-command-join01.bwa02c2.correspondence.test.ts",
 	productionTest: "BWA02-C2-CORRESPONDENCE",
 	cases: 32,
 	// ACT-CLINEMM-VTK-BWA-02-C3 (U02): field 3 is LOCAL continuation eligibility
@@ -429,37 +473,43 @@ export const BWA_CORRESPONDENCE: CorrespondenceSpec = {
 			id: "BWA-DM01-IMPLICIT-YIELD",
 			file: "tools/formal-verification/verification/mutants/bwa02_m01.implicit_yield.dfy",
 			lemma: "SJ03_SoftThresholdNoDetach",
-			protectedProperty: "SJ03 — the soft wait threshold must not grant implicit detachment",
+			protectedProperty:
+				"SJ03 — the soft wait threshold must not grant implicit detachment",
 		},
 		{
 			id: "BWA-DM02-NONOK-DETACH",
 			file: "tools/formal-verification/verification/mutants/bwa02_m02.nonok_detach.dfy",
 			lemma: "SJ03_NonOkAwaitNoDetach",
-			protectedProperty: "SJ03/SJ07 — a non-OK await must be a truthful unavailable disposition, not detachment/success",
+			protectedProperty:
+				"SJ03/SJ07 — a non-OK await must be a truthful unavailable disposition, not detachment/success",
 		},
 		{
 			id: "BWA-DM03-PREMATURE-CONTINUATION",
 			file: "tools/formal-verification/verification/mutants/bwa02_m03.premature_continuation.dfy",
 			lemma: "SJ02_PendingExcludesContinuation",
-			protectedProperty: "SJ02 — a pending admitted join must exclude continuation of that invocation",
+			protectedProperty:
+				"SJ02 — a pending admitted join must exclude continuation of that invocation",
 		},
 		{
 			id: "BWA-DM04-WRONG-IDENTITY",
 			file: "tools/formal-verification/verification/mutants/bwa02_m04.wrong_identity.dfy",
 			lemma: "SJ05_ForeignIdentityInert",
-			protectedProperty: "SJ05 — a wrong/stale identity must not settle the join",
+			protectedProperty:
+				"SJ05 — a wrong/stale identity must not settle the join",
 		},
 		{
 			id: "BWA-DM05-DEADLINE-RENEWAL",
 			file: "tools/formal-verification/verification/mutants/bwa02_m05.deadline_renewal.dfy",
 			lemma: "SJ07_DeadlineNonExtension",
-			protectedProperty: "SJ07 — no transition may extend the original execution deadline",
+			protectedProperty:
+				"SJ07 — no transition may extend the original execution deadline",
 		},
 		{
 			id: "BWA-DM06-CROSS-INVOCATION-SUPPRESSION",
 			file: "tools/formal-verification/verification/mutants/bwa02_m06.cross_invocation_suppression.dfy",
 			lemma: "SJ08_UnrelatedAuthorityConserved",
-			protectedProperty: "SJ08 — a transition must not disturb an unrelated invocation's authority",
+			protectedProperty:
+				"SJ08 — a transition must not disturb an unrelated invocation's authority",
 		},
 		{
 			id: "BWA-DM07-DOUBLE-PUBLICATION",
@@ -469,10 +519,11 @@ export const BWA_CORRESPONDENCE: CorrespondenceSpec = {
 		},
 	],
 	expectedKeys: bwa02CorrespondenceCaseKeys,
-}
+};
 
 /** Executable PRODUCTION-ADAPTER normalization mutation campaign (W7). */
-export const NORMALIZATION_DRIVER = "tools/formal-verification/verification/vtk03.normalization-mutants.ts"
+export const NORMALIZATION_DRIVER =
+	"tools/formal-verification/verification/vtk03.normalization-mutants.ts";
 
 /**
  * ACT-CLINEMM-VTK-07-C1-COMPOSITION-CLOSURE-01 — THE TARGET-SPECIFIC COMPOSITION
@@ -498,33 +549,37 @@ export const NORMALIZATION_DRIVER = "tools/formal-verification/verification/vtk0
  */
 export interface CompositionSpec {
 	/** Stable identity used in receipts. */
-	readonly id: string
+	readonly id: string;
 	/** Member overlays (by id) whose regenerated models are composed. */
-	readonly members: readonly string[]
+	readonly members: readonly string[];
 	/** The single shared Dafny declaration that must be byte-identical in both members. */
-	readonly sharedDeclarationPattern: string
+	readonly sharedDeclarationPattern: string;
 	/** Repository-relative committed lemma file appended to the composed model. */
-	readonly lemmasFile: string
+	readonly lemmasFile: string;
 	/**
 	 * theorem ID -> the named lemmas that discharge it. EVERY lemma is verified
 	 * ON ITS OWN with `--filter-symbol=<lemma>.`, so no lemma can ride on an
 	 * unrelated helper and every expected theorem must have a verified lemma.
 	 */
-	readonly theorems: ReadonlyArray<{ readonly theorem: string; readonly lemma: string }>
+	readonly theorems: ReadonlyArray<{
+		readonly theorem: string;
+		readonly lemma: string;
+	}>;
 	/**
 	 * The target declarations the composed model must carry: the two VERIFIED
 	 * authorities and the composed decision. A composition over a copied or
 	 * independently implemented authority is refused because the declarations
 	 * are the two mechanically generated ones.
 	 */
-	readonly requiredDeclarations: readonly string[]
+	readonly requiredDeclarations: readonly string[];
 }
 
 export const COMPOSITION: CompositionSpec = {
 	id: "vtk07.composition",
 	members: ["vtk04.editor-auto-approval", "vtk07.multi-target-authorization"],
 	sharedDeclarationPattern: "^datatype EditTargetClassification = .*$",
-	lemmasFile: "tools/formal-verification/verification/vtk07.composition-lemmas.dfy",
+	lemmasFile:
+		"tools/formal-verification/verification/vtk07.composition-lemmas.dfy",
 	theorems: [
 		{ theorem: "T05", lemma: "T05_join_associative" },
 		{ theorem: "T05", lemma: "T05_join_commutative" },
@@ -540,8 +595,12 @@ export const COMPOSITION: CompositionSpec = {
 		{ theorem: "T11", lemma: "T11_empty_or_unavailable_asks" },
 		{ theorem: "T12", lemma: "T12_composed_decision_exact" },
 	],
-	requiredDeclarations: ["aggregateClassifications", "evaluateEditAutoApproval", "ComposedDecision"],
-}
+	requiredDeclarations: [
+		"aggregateClassifications",
+		"evaluateEditAutoApproval",
+		"ComposedDecision",
+	],
+};
 
 /**
  * ACT-CLINEMM-VTK-07-C1 — the composition NEGATIVE controls. Each is submitted to
@@ -559,7 +618,7 @@ export const COMPOSITION_CHALLENGES: ReadonlyArray<IntegrityChallengeSpec> = [
 	// evidence (Q04/Q05 campaign receipt AND Q06/Q07 witness suites) can never be
 	// silently absent from the canonical unscoped qualification.
 	{ id: "MISSING_EXECUTABLE_EVIDENCE", boundary: "COMPOSITION" },
-]
+];
 
 export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
 	{
@@ -569,9 +628,17 @@ export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
 		harnessInclude: "kernel.dfy",
 		differential: "tools/formal-verification/verification/differential.ts",
 		differentialMode: null,
-		frozenContract: "tools/formal-verification/verification/contracts/vtk02.contracts.frozen.txt",
+		frozenContract:
+			"tools/formal-verification/verification/contracts/vtk02.contracts.frozen.txt",
 		productionSource: PRODUCTION_SOURCE,
-		populations: [{ section: null, cases: 504, expectedKeys: budgetCaseKeys, inputFields: 4 }],
+		populations: [
+			{
+				section: null,
+				cases: 504,
+				expectedKeys: budgetCaseKeys,
+				inputFields: 4,
+			},
+		],
 		expectedDeclarations: ["ProgressSensitiveRenewalPolicy"],
 	},
 	{
@@ -579,14 +646,31 @@ export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
 		path: "tools/formal-verification/verification/vtk03.renewal-decision-core.annotated-source.ts",
 		harness: "tools/formal-verification/verification/harness_vtk03.dfy",
 		harnessInclude: "kernel.dfy",
-		differential: "tools/formal-verification/verification/vtk03.differential.ts",
+		differential:
+			"tools/formal-verification/verification/vtk03.differential.ts",
 		differentialMode: null,
-		frozenContract: "tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt",
+		frozenContract:
+			"tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt",
 		productionSource: PRODUCTION_SOURCE,
 		populations: [
-			{ section: "#CLASSIFY", cases: 32, expectedKeys: classifierCaseKeys, inputFields: null },
-			{ section: "#DECISION", cases: 40, expectedKeys: decisionCaseKeys, inputFields: null },
-			{ section: "#COMPOSE", cases: 256, expectedKeys: compositionCaseKeys, inputFields: null },
+			{
+				section: "#CLASSIFY",
+				cases: 32,
+				expectedKeys: classifierCaseKeys,
+				inputFields: null,
+			},
+			{
+				section: "#DECISION",
+				cases: 40,
+				expectedKeys: decisionCaseKeys,
+				inputFields: null,
+			},
+			{
+				section: "#COMPOSE",
+				cases: 256,
+				expectedKeys: compositionCaseKeys,
+				inputFields: null,
+			},
 		],
 		expectedDeclarations: [
 			"TWLProgressClassification",
@@ -607,19 +691,33 @@ export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
 		 */
 		id: "vtk04.editor-auto-approval",
 		path: "tools/formal-verification/verification/vtk04.editor-auto-approval.annotated-source.ts",
-		harness: "tools/formal-verification/verification/harness_editor_approval.dfy",
+		harness:
+			"tools/formal-verification/verification/harness_editor_approval.dfy",
 		harnessInclude: "kernel.dfy",
-		differential: "tools/formal-verification/verification/vtk04.differential.ts",
+		differential:
+			"tools/formal-verification/verification/vtk04.differential.ts",
 		differentialMode: null,
-		frozenContract: "tools/formal-verification/verification/contracts/vtk04.contracts.frozen.txt",
+		frozenContract:
+			"tools/formal-verification/verification/contracts/vtk04.contracts.frozen.txt",
 		productionSource: EDITOR_AUTO_APPROVAL_SOURCE,
 		// 2 (editFiles) x 2 (editFilesExternally) x 3 (classification) = 12.
 		// `inputFields: null` because the stream is `inputs|outputs`: the case KEY is
 		// the part before the bar, NEVER the first N comma-separated fields — the
 		// output half contains no comma here, so a comma-based key would fuse the
 		// key with the output (the VTK-04 RED this registration produced).
-		populations: [{ section: null, cases: 12, expectedKeys: editorAutoApprovalCaseKeys, inputFields: null }],
-		expectedDeclarations: ["EditTargetClassification", "EditApprovalContext", "EditApprovalDecision"],
+		populations: [
+			{
+				section: null,
+				cases: 12,
+				expectedKeys: editorAutoApprovalCaseKeys,
+				inputFields: null,
+			},
+		],
+		expectedDeclarations: [
+			"EditTargetClassification",
+			"EditApprovalContext",
+			"EditApprovalDecision",
+		],
 	},
 	{
 		/**
@@ -640,15 +738,32 @@ export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
 		path: "tools/formal-verification/verification/vtk07.multi-target-authorization.annotated-source.ts",
 		harness: "tools/formal-verification/verification/harness_vtk07.dfy",
 		harnessInclude: "kernel.dfy",
-		differential: "tools/formal-verification/verification/vtk07.differential.ts",
+		differential:
+			"tools/formal-verification/verification/vtk07.differential.ts",
 		differentialMode: null,
-		frozenContract: "tools/formal-verification/verification/contracts/vtk07.contracts.frozen.txt",
+		frozenContract:
+			"tools/formal-verification/verification/contracts/vtk07.contracts.frozen.txt",
 		productionSource: "apps/vscode/src/sdk/editor-path-authority.ts",
 		declarationSources: ["apps/vscode/src/sdk/editor-auto-approval-policy.ts"],
 		populations: [
-			{ section: "#PAIRS_TRIPLES", cases: 36, expectedKeys: vtk07PairsTriplesCaseKeys, inputFields: null },
-			{ section: "#EXHAUSTIVE", cases: 9841, expectedKeys: vtk07ExhaustiveCaseKeys, inputFields: null },
-			{ section: "#LONG", cases: 54, expectedKeys: vtk07LongCaseKeys, inputFields: null },
+			{
+				section: "#PAIRS_TRIPLES",
+				cases: 36,
+				expectedKeys: vtk07PairsTriplesCaseKeys,
+				inputFields: null,
+			},
+			{
+				section: "#EXHAUSTIVE",
+				cases: 9841,
+				expectedKeys: vtk07ExhaustiveCaseKeys,
+				inputFields: null,
+			},
+			{
+				section: "#LONG",
+				cases: 54,
+				expectedKeys: vtk07LongCaseKeys,
+				inputFields: null,
+			},
 		],
 		expectedDeclarations: ["EditTargetClassification"],
 	},
@@ -667,13 +782,26 @@ export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
 		path: "tools/formal-verification/verification/vtk06.local-receipt-consumption.annotated-source.ts",
 		harness: "tools/formal-verification/verification/harness_vtk06.dfy",
 		harnessInclude: "kernel.dfy",
-		differential: "tools/formal-verification/verification/vtk06.differential.ts",
+		differential:
+			"tools/formal-verification/verification/vtk06.differential.ts",
 		differentialMode: null,
-		frozenContract: "tools/formal-verification/verification/contracts/vtk06.contracts.frozen.txt",
-		productionSource: "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts",
+		frozenContract:
+			"tools/formal-verification/verification/contracts/vtk06.contracts.frozen.txt",
+		productionSource:
+			"apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts",
 		populations: [
-			{ section: "#RECEIPT_GATE", cases: 16384, expectedKeys: vtk06ReceiptGateCaseKeys, inputFields: null },
-			{ section: "#OBSERVED_SUBJECT", cases: 64, expectedKeys: vtk06ObservedSubjectCaseKeys, inputFields: null },
+			{
+				section: "#RECEIPT_GATE",
+				cases: 16384,
+				expectedKeys: vtk06ReceiptGateCaseKeys,
+				inputFields: null,
+			},
+			{
+				section: "#OBSERVED_SUBJECT",
+				cases: 64,
+				expectedKeys: vtk06ObservedSubjectCaseKeys,
+				inputFields: null,
+			},
 		],
 		expectedDeclarations: [
 			"TWLLocalReceiptGateFacts",
@@ -682,8 +810,7 @@ export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
 			"TWLLocalObservedSubjectDecision",
 		],
 	},
-]
-
+];
 
 export const KERNELS: ReadonlyArray<KernelSpec> = [
 	{
@@ -719,7 +846,7 @@ export const KERNELS: ReadonlyArray<KernelSpec> = [
 		expectedEnsures: 4,
 		scope: "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
 	},
-		// ACT-CLINEMM-VTK-07 — the MULTI-TARGET AGGREGATION authority.
+	// ACT-CLINEMM-VTK-07 — the MULTI-TARGET AGGREGATION authority.
 	{
 		kernelId: "multi-target-aggregation",
 		symbol: "aggregateClassifications",
@@ -746,7 +873,7 @@ export const KERNELS: ReadonlyArray<KernelSpec> = [
 		expectedEnsures: 6,
 		scope: "LOCAL_OBSERVED_SUBJECT_PROOF_RECEIPT",
 	},
-]
+];
 
 /**
  * VTK-03 W7 — the MANDATORY semantic mutation campaign.
@@ -757,19 +884,19 @@ export const KERNELS: ReadonlyArray<KernelSpec> = [
  * only to show the contract is not rejecting every mutant.
  */
 export interface SemanticMutationSpec {
-	readonly id: string
+	readonly id: string;
 	/** Repository-relative fixture path. */
-	readonly file: string
-	readonly protectedProperty: string
-	readonly expectation: "REJECT" | "ACCEPT"
+	readonly file: string;
+	readonly protectedProperty: string;
+	readonly expectation: "REJECT" | "ACCEPT";
 	/**
 	 * ACT-CLINEMM-VTK-03-C1: the generated proof declaration whose frozen
 	 * obligation the mutant must actually FAIL. A rejection at any OTHER
 	 * declaration is an unrelated proof failure and does not qualify.
 	 */
-	readonly expectedDeclaration: string
+	readonly expectedDeclaration: string;
 	/** The overlay whose frozen contract the mutant is verified against. */
-	readonly overlay: string
+	readonly overlay: string;
 	/**
 	 * Which contract the fixture is verified against. `frozen` (the default) is
 	 * the overlay's committed frozen reference, so a mutant can never weaken its
@@ -777,7 +904,7 @@ export interface SemanticMutationSpec {
 	 * OLDER, weaker contract: its expected acceptance is evidence about CONTRACT
 	 * STRENGTH, never about the production code.
 	 */
-	readonly contractBinding?: "frozen" | "own"
+	readonly contractBinding?: "frozen" | "own";
 }
 
 export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
@@ -906,7 +1033,8 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 	{
 		id: "E01-UNAVAILABLE-NOT-FAIL-CLOSED",
 		file: "tools/formal-verification/verification/mutants/e01.unavailable_not_fail_closed.ts",
-		protectedProperty: "HP04 unavailable evidence must not authorize (fail closed)",
+		protectedProperty:
+			"HP04 unavailable evidence must not authorize (fail closed)",
 		expectation: "REJECT",
 		expectedDeclaration: "evaluateEditAutoApproval_ensures",
 		overlay: "vtk04.editor-auto-approval",
@@ -944,7 +1072,8 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 	{
 		id: "M01-IGNORE-SUBJECT-MISMATCH",
 		file: "tools/formal-verification/verification/mutants/vtk06_m01.ignore_subject_mismatch.ts",
-		protectedProperty: "P02 mismatched current subjectDigest must not authorize (stale_source)",
+		protectedProperty:
+			"P02 mismatched current subjectDigest must not authorize (stale_source)",
 		expectation: "REJECT",
 		expectedDeclaration: "classifyObservedLocalSubject_ensures",
 		overlay: "vtk06.local-receipt-consumption",
@@ -952,7 +1081,8 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 	{
 		id: "M02-IGNORE-DEFINITION-MISMATCH",
 		file: "tools/formal-verification/verification/mutants/vtk06_m02.ignore_definition_mismatch.ts",
-		protectedProperty: "P03 mismatched authorized definition identity must not authorize",
+		protectedProperty:
+			"P03 mismatched authorized definition identity must not authorize",
 		expectation: "REJECT",
 		expectedDeclaration: "classifyLocalReceiptGate_ensures",
 		overlay: "vtk06.local-receipt-consumption",
@@ -960,7 +1090,8 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 	{
 		id: "M03-FAIL-OPEN-CAPABILITY",
 		file: "tools/formal-verification/verification/mutants/vtk06_m03.fail_open_capability.ts",
-		protectedProperty: "P03 missing required receipt capability must be denied (fail closed)",
+		protectedProperty:
+			"P03 missing required receipt capability must be denied (fail closed)",
 		expectation: "REJECT",
 		expectedDeclaration: "classifyLocalReceiptGate_ensures",
 		overlay: "vtk06.local-receipt-consumption",
@@ -968,7 +1099,8 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 	{
 		id: "M04-REJECT-ALL",
 		file: "tools/formal-verification/verification/mutants/vtk06_m04.reject_all.ts",
-		protectedProperty: "P04 qualifying observable evidence must be accepted (non-vacuity)",
+		protectedProperty:
+			"P04 qualifying observable evidence must be accepted (non-vacuity)",
 		expectation: "REJECT",
 		expectedDeclaration: "classifyLocalReceiptGate_ensures",
 		overlay: "vtk06.local-receipt-consumption",
@@ -976,7 +1108,8 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 	{
 		id: "M05-FIRST-FAILURE-PRECEDENCE",
 		file: "tools/formal-verification/verification/mutants/vtk06_m05.wrong_precedence.ts",
-		protectedProperty: "P01 first-failure precedence (capability before identity)",
+		protectedProperty:
+			"P01 first-failure precedence (capability before identity)",
 		expectation: "REJECT",
 		expectedDeclaration: "classifyLocalReceiptGate_ensures",
 		overlay: "vtk06.local-receipt-consumption",
@@ -1006,7 +1139,8 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 	{
 		id: "VTK07-M03-EARLY-OUTSIDE-HIDES-UNAVAILABLE",
 		file: "tools/formal-verification/verification/mutants/vtk07_m03.early_outside_hides_unavailable.ts",
-		protectedProperty: "T02/T07 order-independent dominance (no early exit hides unavailable)",
+		protectedProperty:
+			"T02/T07 order-independent dominance (no early exit hides unavailable)",
 		expectation: "REJECT",
 		expectedDeclaration: "aggregateClassifications_ensures",
 		overlay: "vtk07.multi-target-authorization",
@@ -1027,7 +1161,7 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 		expectedDeclaration: "aggregateClassifications_ensures",
 		overlay: "vtk07.multi-target-authorization",
 	},
-]
+];
 
 /**
  * VTK-03 W1.5 — the INTEGRITY challenge families. Each is submitted to the SAME
@@ -1036,8 +1170,8 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
  * is never evidence of rejection.
  */
 export interface IntegrityChallengeSpec {
-	readonly id: string
-	readonly boundary: string
+	readonly id: string;
+	readonly boundary: string;
 }
 
 export const INTEGRITY_CHALLENGES: ReadonlyArray<IntegrityChallengeSpec> = [
@@ -1052,7 +1186,7 @@ export const INTEGRITY_CHALLENGES: ReadonlyArray<IntegrityChallengeSpec> = [
 	{ id: "MISSING_MANDATORY_MUTANT", boundary: "CAMPAIGN_COMPLETENESS" },
 	{ id: "INVALID_NUMERIC_DOMAIN_FIXTURE", boundary: "SEMANTIC_DOMAIN" },
 	{ id: "PANEL_SOURCE_SUBSTITUTION", boundary: "SOURCE_BINDING" },
-]
+];
 
 /**
  * ACT-CLINEMM-VTK-03-C2 (W1.1) — THE INTENDED OUT-OF-DOMAIN FIXTURES.
@@ -1070,7 +1204,7 @@ export const DOMAIN_EXPECTED_REJECTIONS: readonly string[] = [
 	"1,1,-Infinity",
 	"1.9,1,0",
 	"9007199254740991,2,1",
-]
+];
 
 /**
  * ACT-CLINEMM-VTK-03-C2 (W1.3) — the MANDATORY normalization campaign population.
@@ -1081,7 +1215,7 @@ export const NORMALIZATION_MUTATIONS: ReadonlyArray<{ readonly id: string }> = [
 	{ id: "N01-COMMITTED-RENEWALS-ALWAYS-ZERO" },
 	{ id: "N02-EXHAUSTION-COMPARISON-REVERSED" },
 	{ id: "N03-GRACE-BOUNDARY-INCLUSIVE" },
-]
+];
 
 /**
  * ACT-CLINEMM-VTK-03-C2 (W1.5.2) — the HISTORICAL v1 frozen contract.
@@ -1092,21 +1226,20 @@ export const NORMALIZATION_MUTATIONS: ReadonlyArray<{ readonly id: string }> = [
  * valid only while the control carries EXACTLY this historical v1 block. Bound
  * here as data so the control cannot silently drift to a different contract.
  */
-export const HISTORICAL_V1_CONTRACT: ReadonlyMap<string, readonly string[]> = new Map([
-	[
-		"renewalBudget",
+export const HISTORICAL_V1_CONTRACT: ReadonlyMap<string, readonly string[]> =
+	new Map([
 		[
-			"//@ verify",
-			"//@ ensures \\result >= 0",
-			"//@ ensures \\result >= Math.max(0, Math.floor(policy.graceRenewalsWithoutProgress))",
-			"//@ ensures \\result >= Math.max(0, Math.floor(policy.graceRenewalsWithoutProgress)) + Math.max(0, Math.floor(policy.strategyRecoveryAttempts))",
-			"//@ ensures receiptCredits <= 0 ==> \\result === Math.max(0, Math.floor(policy.graceRenewalsWithoutProgress)) + Math.max(0, Math.floor(policy.strategyRecoveryAttempts))",
-			"//@ ensures receiptCredits >= 1 ==> \\result >= Math.max(0, Math.floor(policy.graceRenewalsWithoutProgress)) + 2 * Math.max(0, Math.floor(policy.strategyRecoveryAttempts))",
+			"renewalBudget",
+			[
+				"//@ verify",
+				"//@ ensures \\result >= 0",
+				"//@ ensures \\result >= Math.max(0, Math.floor(policy.graceRenewalsWithoutProgress))",
+				"//@ ensures \\result >= Math.max(0, Math.floor(policy.graceRenewalsWithoutProgress)) + Math.max(0, Math.floor(policy.strategyRecoveryAttempts))",
+				"//@ ensures receiptCredits <= 0 ==> \\result === Math.max(0, Math.floor(policy.graceRenewalsWithoutProgress)) + Math.max(0, Math.floor(policy.strategyRecoveryAttempts))",
+				"//@ ensures receiptCredits >= 1 ==> \\result >= Math.max(0, Math.floor(policy.graceRenewalsWithoutProgress)) + 2 * Math.max(0, Math.floor(policy.strategyRecoveryAttempts))",
+			],
 		],
-	],
-])
-
-
+	]);
 
 /**
  * ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01 — FROZEN
@@ -1119,22 +1252,143 @@ export const HISTORICAL_V1_CONTRACT: ReadonlyMap<string, readonly string[]> = ne
  * negative control is COMPOSITION_THEOREM_WEAKENED.
  */
 export const COMPOSITION_THEOREM_CONTRACTS = [
-	{ theorem: "T05", lemma: "T05_join_associative", clauses: ["lemma T05_join_associative(a: EditTargetClassification, b: EditTargetClassification, c: EditTargetClassification)","ensures Join(Join(a, b), c) == Join(a, Join(b, c))"] },
-	{ theorem: "T05", lemma: "T05_join_commutative", clauses: ["lemma T05_join_commutative(a: EditTargetClassification, b: EditTargetClassification)","ensures Join(a, b) == Join(b, a)"] },
-	{ theorem: "T05", lemma: "T05_join_idempotent", clauses: ["lemma T05_join_idempotent(a: EditTargetClassification)","ensures Join(a, a) == a"] },
-	{ theorem: "T06", lemma: "T06_concat_nonempty", clauses: ["lemma T06_concat_nonempty(a: seq<EditTargetClassification>, b: seq<EditTargetClassification>)","requires |a| > 0 && |b| > 0","ensures aggregateClassifications(a + b) == Join(aggregateClassifications(a), aggregateClassifications(b))"] },
-	{ theorem: "T06", lemma: "T06_concat_empty_left", clauses: ["lemma T06_concat_empty_left(b: seq<EditTargetClassification>)","requires |b| > 0","ensures aggregateClassifications([] + b) == aggregateClassifications(b)","ensures Join(aggregateClassifications([]), aggregateClassifications(b)) == EditTargetClassification.unavailable"] },
-	{ theorem: "T06", lemma: "T06_concat_empty_right", clauses: ["lemma T06_concat_empty_right(a: seq<EditTargetClassification>)","requires |a| > 0","ensures aggregateClassifications(a + []) == aggregateClassifications(a)","ensures Join(aggregateClassifications(a), aggregateClassifications([])) == EditTargetClassification.unavailable"] },
-	{ theorem: "T07", lemma: "T07_multiset_equal", clauses: ["lemma T07_multiset_equal(s: seq<EditTargetClassification>, t: seq<EditTargetClassification>)","requires multiset(s) == multiset(t)","ensures aggregateClassifications(s) == aggregateClassifications(t)"] },
-	{ theorem: "T08", lemma: "T08_insert_existing", clauses: ["lemma T08_insert_existing(s: seq<EditTargetClassification>, c: EditTargetClassification, i: int)","requires 0 <= i <= |s|","requires c in s","ensures aggregateClassifications(s[..i] + [c] + s[i..]) == aggregateClassifications(s)"] },
-	{ theorem: "T08", lemma: "T08_repeat_sequence", clauses: ["lemma T08_repeat_sequence(s: seq<EditTargetClassification>)","ensures aggregateClassifications(s + s) == aggregateClassifications(s)"] },
-	{ theorem: "T09", lemma: "T09_append_nonempty", clauses: ["lemma T09_append_nonempty(s: seq<EditTargetClassification>, c: EditTargetClassification)","requires |s| > 0","ensures Rank(aggregateClassifications(s + [c])) >= Rank(aggregateClassifications(s))"] },
-	{ theorem: "T09", lemma: "T09_replace_greater", clauses: ["lemma T09_replace_greater(s: seq<EditTargetClassification>, i: int, c: EditTargetClassification)","requires 0 <= i < |s|","requires Rank(c) > Rank(s[i])","ensures Rank(aggregateClassifications(s[i := c])) >= Rank(aggregateClassifications(s))"] },
-	{ theorem: "T11", lemma: "T11_empty_or_unavailable_asks", clauses: ["lemma T11_empty_or_unavailable_asks(editFiles: bool, editFilesExternally: bool, cs: seq<EditTargetClassification>)","requires |cs| == 0 || EditTargetClassification.unavailable in cs","ensures ComposedDecision(editFiles, editFilesExternally, cs).ask?","ensures ComposedDecision(editFiles, editFilesExternally, cs).reason == \"editor: target classification unavailable (fail closed)\"","ensures !ComposedDecision(editFiles, editFilesExternally, cs).allow?"] },
-	{ theorem: "T12", lemma: "T12_composed_decision_exact", clauses: ["lemma T12_composed_decision_exact(editFiles: bool, editFilesExternally: bool, cs: seq<EditTargetClassification>)","ensures","(ComposedDecision(editFiles, editFilesExternally, cs).allow?) <==>","(|cs| > 0 && !(EditTargetClassification.unavailable in cs) && editFiles &&","(!(EditTargetClassification.outside in cs) || editFilesExternally))","ensures","(ComposedDecision(editFiles, editFilesExternally, cs).ask? &&","ComposedDecision(editFiles, editFilesExternally, cs).reason == \"editor: target classification unavailable (fail closed)\")","<==> (|cs| == 0 || EditTargetClassification.unavailable in cs)","ensures","(ComposedDecision(editFiles, editFilesExternally, cs).ask? &&","ComposedDecision(editFiles, editFilesExternally, cs).reason == \"editor: editFiles toggle is off\")","<==> (!(|cs| == 0 || EditTargetClassification.unavailable in cs) && !editFiles)","ensures","(ComposedDecision(editFiles, editFilesExternally, cs).ask? &&","ComposedDecision(editFiles, editFilesExternally, cs).reason == \"editor: target is outside the workspace and editFilesExternally is off\")","<==> (|cs| > 0 && !(EditTargetClassification.unavailable in cs) &&","(EditTargetClassification.outside in cs) && editFiles && !editFilesExternally)"] },
-] as const
-export const COMPOSITION_COMPOSED_DECISION = "function ComposedDecision(editFiles: bool, editFilesExternally: bool, cs: seq<EditTargetClassification>): EditApprovalDecision\n{\n  evaluateEditAutoApproval(EditApprovalContext(editFiles, editFilesExternally, aggregateClassifications(cs)))\n}"
-
+	{
+		theorem: "T05",
+		lemma: "T05_join_associative",
+		clauses: [
+			"lemma T05_join_associative(a: EditTargetClassification, b: EditTargetClassification, c: EditTargetClassification)",
+			"ensures Join(Join(a, b), c) == Join(a, Join(b, c))",
+		],
+	},
+	{
+		theorem: "T05",
+		lemma: "T05_join_commutative",
+		clauses: [
+			"lemma T05_join_commutative(a: EditTargetClassification, b: EditTargetClassification)",
+			"ensures Join(a, b) == Join(b, a)",
+		],
+	},
+	{
+		theorem: "T05",
+		lemma: "T05_join_idempotent",
+		clauses: [
+			"lemma T05_join_idempotent(a: EditTargetClassification)",
+			"ensures Join(a, a) == a",
+		],
+	},
+	{
+		theorem: "T06",
+		lemma: "T06_concat_nonempty",
+		clauses: [
+			"lemma T06_concat_nonempty(a: seq<EditTargetClassification>, b: seq<EditTargetClassification>)",
+			"requires |a| > 0 && |b| > 0",
+			"ensures aggregateClassifications(a + b) == Join(aggregateClassifications(a), aggregateClassifications(b))",
+		],
+	},
+	{
+		theorem: "T06",
+		lemma: "T06_concat_empty_left",
+		clauses: [
+			"lemma T06_concat_empty_left(b: seq<EditTargetClassification>)",
+			"requires |b| > 0",
+			"ensures aggregateClassifications([] + b) == aggregateClassifications(b)",
+			"ensures Join(aggregateClassifications([]), aggregateClassifications(b)) == EditTargetClassification.unavailable",
+		],
+	},
+	{
+		theorem: "T06",
+		lemma: "T06_concat_empty_right",
+		clauses: [
+			"lemma T06_concat_empty_right(a: seq<EditTargetClassification>)",
+			"requires |a| > 0",
+			"ensures aggregateClassifications(a + []) == aggregateClassifications(a)",
+			"ensures Join(aggregateClassifications(a), aggregateClassifications([])) == EditTargetClassification.unavailable",
+		],
+	},
+	{
+		theorem: "T07",
+		lemma: "T07_multiset_equal",
+		clauses: [
+			"lemma T07_multiset_equal(s: seq<EditTargetClassification>, t: seq<EditTargetClassification>)",
+			"requires multiset(s) == multiset(t)",
+			"ensures aggregateClassifications(s) == aggregateClassifications(t)",
+		],
+	},
+	{
+		theorem: "T08",
+		lemma: "T08_insert_existing",
+		clauses: [
+			"lemma T08_insert_existing(s: seq<EditTargetClassification>, c: EditTargetClassification, i: int)",
+			"requires 0 <= i <= |s|",
+			"requires c in s",
+			"ensures aggregateClassifications(s[..i] + [c] + s[i..]) == aggregateClassifications(s)",
+		],
+	},
+	{
+		theorem: "T08",
+		lemma: "T08_repeat_sequence",
+		clauses: [
+			"lemma T08_repeat_sequence(s: seq<EditTargetClassification>)",
+			"ensures aggregateClassifications(s + s) == aggregateClassifications(s)",
+		],
+	},
+	{
+		theorem: "T09",
+		lemma: "T09_append_nonempty",
+		clauses: [
+			"lemma T09_append_nonempty(s: seq<EditTargetClassification>, c: EditTargetClassification)",
+			"requires |s| > 0",
+			"ensures Rank(aggregateClassifications(s + [c])) >= Rank(aggregateClassifications(s))",
+		],
+	},
+	{
+		theorem: "T09",
+		lemma: "T09_replace_greater",
+		clauses: [
+			"lemma T09_replace_greater(s: seq<EditTargetClassification>, i: int, c: EditTargetClassification)",
+			"requires 0 <= i < |s|",
+			"requires Rank(c) > Rank(s[i])",
+			"ensures Rank(aggregateClassifications(s[i := c])) >= Rank(aggregateClassifications(s))",
+		],
+	},
+	{
+		theorem: "T11",
+		lemma: "T11_empty_or_unavailable_asks",
+		clauses: [
+			"lemma T11_empty_or_unavailable_asks(editFiles: bool, editFilesExternally: bool, cs: seq<EditTargetClassification>)",
+			"requires |cs| == 0 || EditTargetClassification.unavailable in cs",
+			"ensures ComposedDecision(editFiles, editFilesExternally, cs).ask?",
+			'ensures ComposedDecision(editFiles, editFilesExternally, cs).reason == "editor: target classification unavailable (fail closed)"',
+			"ensures !ComposedDecision(editFiles, editFilesExternally, cs).allow?",
+		],
+	},
+	{
+		theorem: "T12",
+		lemma: "T12_composed_decision_exact",
+		clauses: [
+			"lemma T12_composed_decision_exact(editFiles: bool, editFilesExternally: bool, cs: seq<EditTargetClassification>)",
+			"ensures",
+			"(ComposedDecision(editFiles, editFilesExternally, cs).allow?) <==>",
+			"(|cs| > 0 && !(EditTargetClassification.unavailable in cs) && editFiles &&",
+			"(!(EditTargetClassification.outside in cs) || editFilesExternally))",
+			"ensures",
+			"(ComposedDecision(editFiles, editFilesExternally, cs).ask? &&",
+			'ComposedDecision(editFiles, editFilesExternally, cs).reason == "editor: target classification unavailable (fail closed)")',
+			"<==> (|cs| == 0 || EditTargetClassification.unavailable in cs)",
+			"ensures",
+			"(ComposedDecision(editFiles, editFilesExternally, cs).ask? &&",
+			'ComposedDecision(editFiles, editFilesExternally, cs).reason == "editor: editFiles toggle is off")',
+			"<==> (!(|cs| == 0 || EditTargetClassification.unavailable in cs) && !editFiles)",
+			"ensures",
+			"(ComposedDecision(editFiles, editFilesExternally, cs).ask? &&",
+			'ComposedDecision(editFiles, editFilesExternally, cs).reason == "editor: target is outside the workspace and editFilesExternally is off")',
+			"<==> (|cs| > 0 && !(EditTargetClassification.unavailable in cs) &&",
+			"(EditTargetClassification.outside in cs) && editFiles && !editFilesExternally)",
+		],
+	},
+] as const;
+export const COMPOSITION_COMPOSED_DECISION =
+	"function ComposedDecision(editFiles: bool, editFilesExternally: bool, cs: seq<EditTargetClassification>): EditApprovalDecision\n{\n  evaluateEditAutoApproval(EditApprovalContext(editFiles, editFilesExternally, aggregateClassifications(cs)))\n}";
 
 /**
  * ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01 — FROZEN Q06/Q07
@@ -1151,20 +1405,23 @@ export const COMPOSITION_COMPOSED_DECISION = "function ComposedDecision(editFile
  */
 export interface ExecutableEvidenceSuiteSpec {
 	/** Family identity used in receipts and challenges. */
-	readonly id: "Q06" | "Q07"
+	readonly id: "Q06" | "Q07";
 	/** Repository-relative Vitest suite path (the evidence source). */
-	readonly suite: string
+	readonly suite: string;
 	/** EXACT Vitest `fullName` identities that must execute and pass. */
-	readonly expected: readonly string[]
+	readonly expected: readonly string[];
 }
 
-const Q06_WITNESS_PREFIX = "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses "
-const Q07_WITNESS_PREFIX = "ACT-CLINEMM-VTK-07-C2 Q07 — reachable malformed/missing/unknown/sparse/exception/empty boundaries "
+const Q06_WITNESS_PREFIX =
+	"ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses ";
+const Q07_WITNESS_PREFIX =
+	"ACT-CLINEMM-VTK-07-C2 Q07 — reachable malformed/missing/unknown/sparse/exception/empty boundaries ";
 
 export const EXECUTABLE_EVIDENCE: ReadonlyArray<ExecutableEvidenceSuiteSpec> = [
 	{
 		id: "Q06",
-		suite: "apps/vscode/src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts",
+		suite:
+			"apps/vscode/src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts",
 		expected: [
 			`${Q06_WITNESS_PREFIX}P01: one inside target, legitimate auto-approval (editor, editFiles=true)`,
 			`${Q06_WITNESS_PREFIX}P02: multiple inside targets, legitimate allowance conserved (apply_patch)`,
@@ -1182,7 +1439,8 @@ export const EXECUTABLE_EVIDENCE: ReadonlyArray<ExecutableEvidenceSuiteSpec> = [
 	},
 	{
 		id: "Q07",
-		suite: "apps/vscode/src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-q07-boundaries.qual.test.ts",
+		suite:
+			"apps/vscode/src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-q07-boundaries.qual.test.ts",
 		expected: [
 			`${Q07_WITNESS_PREFIX}EMPTY population: editor with no/blank/invalid \`path\` fails closed`,
 			`${Q07_WITNESS_PREFIX}MALFORMED request shape: non-object / primitive inputs are rejected (empty population)`,
@@ -1194,7 +1452,7 @@ export const EXECUTABLE_EVIDENCE: ReadonlyArray<ExecutableEvidenceSuiteSpec> = [
 			`${Q07_WITNESS_PREFIX}object-shaped apply_patch input: the \`input\` string field is the admitted carrier`,
 		],
 	},
-]
+];
 
 // ---------------------------------------------------------------------------
 // ACT-CLINEMM-VTK-RID-C2 — VTK-RID TARGET REGISTRATION (recovery attribution).
@@ -1209,60 +1467,72 @@ export const EXECUTABLE_EVIDENCE: ReadonlyArray<ExecutableEvidenceSuiteSpec> = [
 // ---------------------------------------------------------------------------
 
 export interface RidSeamSpec {
-	readonly path: string
-	readonly symbols: readonly string[]
+	readonly path: string;
+	readonly symbols: readonly string[];
 }
 
 export interface RidExternalGateSpec {
-	readonly gateId: string
-	readonly gate: string
+	readonly gateId: string;
+	readonly gate: string;
 	/**
 	 * ACT-CLINEMM-VTK-RID-C3 — RECEIPT BASENAME produced by the gate inside the
 	 * INVOCATION-OWNED output directory. It is never resolved against a
 	 * historical evidence tree: the canonical gate executes the gate fresh with
 	 * an explicit destination and validates the receipt this invocation wrote.
 	 */
-	readonly receiptName: string
+	readonly receiptName: string;
 	/** EXACT `KEY=VALUE` lines that must be present, parsed as exact key/value. */
-	readonly markers: readonly string[]
+	readonly markers: readonly string[];
 	/** Exact keys that must NEVER appear in a PASS receipt. */
-	readonly forbiddenKeys?: readonly string[]
+	readonly forbiddenKeys?: readonly string[];
 }
 
 export interface RidTargetSpec {
-	readonly targetId: string
-	readonly model: string
-	readonly modelSha256: string
-	readonly expectedVerified: number
-	readonly forbidTokens: readonly string[]
-	readonly productionSeams: readonly RidSeamSpec[]
-	readonly externalGates: readonly RidExternalGateSpec[]
-	readonly mutationIds: readonly string[]
-	readonly mutationArmCount: number
-	readonly mutationRunner: string
-	readonly regressionSuites: readonly string[]
+	readonly targetId: string;
+	readonly model: string;
+	readonly modelSha256: string;
+	readonly expectedVerified: number;
+	readonly forbidTokens: readonly string[];
+	readonly productionSeams: readonly RidSeamSpec[];
+	readonly externalGates: readonly RidExternalGateSpec[];
+	readonly mutationIds: readonly string[];
+	readonly mutationArmCount: number;
+	readonly mutationRunner: string;
+	readonly regressionSuites: readonly string[];
 	/**
 	 * ACT-CLINEMM-VTK-RID-C3 — IDENTITY BINDING. Every file whose identity the
 	 * execution must bind (model, harness, runner, classifier, gate, registry,
 	 * production dependencies). The regression suites are bound in addition.
 	 */
-	readonly bindingFiles: readonly string[]
+	readonly bindingFiles: readonly string[];
 	/** Expected `GROUP_<id>` roster in the correspondence receipt. */
-	readonly correspondenceGroups: readonly string[]
+	readonly correspondenceGroups: readonly string[];
 	/** Expected real seam-suite lines in the correspondence receipt. */
-	readonly correspondenceSeams: readonly string[]
+	readonly correspondenceSeams: readonly string[];
 }
 
 export const VTK_RID_TARGET: RidTargetSpec = {
 	targetId: "vtk-rid-recovery-attribution",
-	model: "tools/formal-verification/verification/vtk_rid.recovery-attribution.dfy",
-	modelSha256: "ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6",
+	model:
+		"tools/formal-verification/verification/vtk_rid.recovery-attribution.dfy",
+	modelSha256:
+		"ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6",
 	expectedVerified: 230,
-	forbidTokens: ["assume", "axiom", "{:verify false}", "{:axiom}", "decreases *", "extern"],
+	forbidTokens: [
+		"assume",
+		"axiom",
+		"{:verify false}",
+		"{:axiom}",
+		"decreases *",
+		"extern",
+	],
 	productionSeams: [
 		{
 			path: "sdk/packages/core/src/runtime/config/agent-message-codec.ts",
-			symbols: ["providerMessagesForModelRequest", "runtimeOwnedAttributionMetadata"],
+			symbols: [
+				"providerMessagesForModelRequest",
+				"runtimeOwnedAttributionMetadata",
+			],
 		},
 		{
 			path: "sdk/packages/shared/src/llms/request-budget.ts",
@@ -1364,7 +1634,7 @@ export const VTK_RID_TARGET: RidTargetSpec = {
 		"CP07_RETENTION_COMPACTION",
 		"CP09_OBSERVER_ATTEMPT_IDENTITY",
 	],
-}
+};
 
 // ---------------------------------------------------------------------------
 // ACT-CLINEMM-VE-BRQ-04-B-C2 (W1) — BRQ CANONICAL TARGET REGISTRATION.
@@ -1388,49 +1658,55 @@ export const VTK_RID_TARGET: RidTargetSpec = {
 // this entry makes the canonical route (`qualify.sh --target <id>`) own them.
 // ---------------------------------------------------------------------------
 export interface BrqExternalGateSpec {
-	readonly gateId: "formal-verify" | "correspondence"
-	readonly gate: string
-	readonly receiptName: string
+	readonly gateId: "formal-verify" | "correspondence";
+	readonly gate: string;
+	readonly receiptName: string;
 	/** EXACT `KEY=VALUE` lines that must be present, parsed as exact key/value. */
-	readonly markers: readonly string[]
+	readonly markers: readonly string[];
 	/** Exact keys that must NEVER appear in a PASS receipt. */
-	readonly forbiddenKeys?: readonly string[]
+	readonly forbiddenKeys?: readonly string[];
 }
 
 export interface BrqTargetSpec {
-	readonly targetId: string
-	readonly model: string
-	readonly modelSha256: string
-	readonly harness: string
-	readonly harnessSha256: string
-	readonly decisionModule: string
-	readonly decisionSha256: string
-	readonly oracle: string
-	readonly oracleSha256: string
-	readonly expectedVerified: number
-	readonly expectedModelRows: number
-	readonly expectedCorrespondenceRows: number
-	readonly externalGates: readonly BrqExternalGateSpec[]
-	readonly bindingFiles: readonly string[]
+	readonly targetId: string;
+	readonly model: string;
+	readonly modelSha256: string;
+	readonly harness: string;
+	readonly harnessSha256: string;
+	readonly decisionModule: string;
+	readonly decisionSha256: string;
+	readonly oracle: string;
+	readonly oracleSha256: string;
+	readonly expectedVerified: number;
+	readonly expectedModelRows: number;
+	readonly expectedCorrespondenceRows: number;
+	readonly externalGates: readonly BrqExternalGateSpec[];
+	readonly bindingFiles: readonly string[];
 }
 
 // The frozen BRQ identities. Declared ONCE so the markers below and the target
 // record cannot drift apart.
-const BRQ_TARGET_MODEL_SHA = "7ae0539e52e68c453c89c118adbea8c32d5bc7cb0e75687a8e0a0b616a98a1c8"
-const BRQ_TARGET_HARNESS_SHA = "f6b06482bf7b331bb5d90afe060776a21405a050e42f1df15c73415f6bed04a5"
-const BRQ_TARGET_DECISION_SHA = "cc4496babf2824dafa4e1b2a2c53982b6b318a2f67a34cd8ba03f963d3a2367e"
-const BRQ_TARGET_ORACLE_SHA = "d3ed6960fe0a7e69c991309487832dba78cfea97e0cb3ca00eb3396b6a721507"
-const BRQ_TARGET_VERIFIED = 127
-const BRQ_TARGET_MODEL_ROWS = 81
-const BRQ_TARGET_CORRESPONDENCE_ROWS = 81
+const BRQ_TARGET_MODEL_SHA =
+	"7ae0539e52e68c453c89c118adbea8c32d5bc7cb0e75687a8e0a0b616a98a1c8";
+const BRQ_TARGET_HARNESS_SHA =
+	"f6b06482bf7b331bb5d90afe060776a21405a050e42f1df15c73415f6bed04a5";
+const BRQ_TARGET_DECISION_SHA =
+	"cc4496babf2824dafa4e1b2a2c53982b6b318a2f67a34cd8ba03f963d3a2367e";
+const BRQ_TARGET_ORACLE_SHA =
+	"d3ed6960fe0a7e69c991309487832dba78cfea97e0cb3ca00eb3396b6a721507";
+const BRQ_TARGET_VERIFIED = 127;
+const BRQ_TARGET_MODEL_ROWS = 81;
+const BRQ_TARGET_CORRESPONDENCE_ROWS = 81;
 
 export const VTK_BRQ_TARGET: BrqTargetSpec = {
 	targetId: "brq-baseline-relative-qualification",
-	model: "tools/formal-verification/verification/brq02.baseline-relative-qualification.dfy",
+	model:
+		"tools/formal-verification/verification/brq02.baseline-relative-qualification.dfy",
 	modelSha256: BRQ_TARGET_MODEL_SHA,
 	harness: "tools/formal-verification/verification/brq02.execution-harness.dfy",
 	harnessSha256: BRQ_TARGET_HARNESS_SHA,
-	decisionModule: "apps/vscode/src/sdk/task-work-ledger/baseline-relative-decision.ts",
+	decisionModule:
+		"apps/vscode/src/sdk/task-work-ledger/baseline-relative-decision.ts",
 	decisionSha256: BRQ_TARGET_DECISION_SHA,
 	oracle: "tools/formal-verification/verification/brq02.formal-verify.ts",
 	oracleSha256: BRQ_TARGET_ORACLE_SHA,
@@ -1478,7 +1754,7 @@ export const VTK_BRQ_TARGET: BrqTargetSpec = {
 		"tools/formal-verification/gate/vtk-qualify.ts",
 		"tools/formal-verification/gate/kernels.ts",
 	],
-}
+};
 
 // ---------------------------------------------------------------------------
 // ACT-CLINEMM-VTK-TOCA-01-C4 — VTK-TOCA TARGET REGISTRATION (terminal authority
@@ -1493,43 +1769,45 @@ export const VTK_BRQ_TARGET: BrqTargetSpec = {
 // ---------------------------------------------------------------------------
 
 export interface TocaExternalGateSpec {
-	readonly gateId: "formal-verify" | "mutation-campaign" | "correspondence"
-	readonly gate: string
-	readonly receiptName: string
+	readonly gateId: "formal-verify" | "mutation-campaign" | "correspondence";
+	readonly gate: string;
+	readonly receiptName: string;
 	/** EXACT `KEY=VALUE` lines that must be present, parsed as exact key/value. */
-	readonly markers: readonly string[]
+	readonly markers: readonly string[];
 	/** Exact keys that must NEVER appear in a PASS receipt. */
-	readonly forbiddenKeys?: readonly string[]
+	readonly forbiddenKeys?: readonly string[];
 }
 
 export interface TocaTargetSpec {
-	readonly targetId: string
-	readonly model: string
-	readonly modelSha256: string
-	readonly harness: string
-	readonly harnessSha256: string
-	readonly expectedVerified: number
-	readonly expectedRows: number
-	readonly forbidTokens: readonly string[]
-	readonly externalGates: readonly TocaExternalGateSpec[]
-	readonly mutationIds: readonly string[]
-	readonly mutationRunner: string
-	readonly bridge: string
-	readonly bridgeConfig: string
-	readonly bindingFiles: readonly string[]
-	readonly scenarioIds: readonly string[]
-	readonly stepCount: number
-	readonly controlsDetected: string
-	readonly gateControlsDetected: string
-	readonly expectedTestsPassed: number
+	readonly targetId: string;
+	readonly model: string;
+	readonly modelSha256: string;
+	readonly harness: string;
+	readonly harnessSha256: string;
+	readonly expectedVerified: number;
+	readonly expectedRows: number;
+	readonly forbidTokens: readonly string[];
+	readonly externalGates: readonly TocaExternalGateSpec[];
+	readonly mutationIds: readonly string[];
+	readonly mutationRunner: string;
+	readonly bridge: string;
+	readonly bridgeConfig: string;
+	readonly bindingFiles: readonly string[];
+	readonly scenarioIds: readonly string[];
+	readonly stepCount: number;
+	readonly controlsDetected: string;
+	readonly gateControlsDetected: string;
+	readonly expectedTestsPassed: number;
 }
 
 // The frozen VTK-TOCA identities. Declared ONCE so the markers below and the
 // target record cannot drift apart.
-const VTK_TOCA_TARGET_MODEL_SHA = "fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f"
-const VTK_TOCA_TARGET_HARNESS_SHA = "0619be4c3f4249ea202f9f81164f0758e42366e8a8ca1fac9884402d710b12ad"
-const VTK_TOCA_TARGET_VERIFIED = 130
-const VTK_TOCA_TARGET_ROWS = 35
+const VTK_TOCA_TARGET_MODEL_SHA =
+	"fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f";
+const VTK_TOCA_TARGET_HARNESS_SHA =
+	"0619be4c3f4249ea202f9f81164f0758e42366e8a8ca1fac9884402d710b12ad";
+const VTK_TOCA_TARGET_VERIFIED = 130;
+const VTK_TOCA_TARGET_ROWS = 35;
 /** The EXACT ordered VTK-TOCA correspondence scenario roster. */
 export const VTK_TOCA_BRIDGE_FILES: readonly string[] = [
 	"apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts",
@@ -1543,7 +1821,7 @@ export const VTK_TOCA_BRIDGE_FILES: readonly string[] = [
 	"apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c10.composed-trace.bridge.test.ts",
 	"apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c11.canonical-ownership.bridge.test.ts",
 	"apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c12.no-autonomous-restoration.bridge.test.ts",
-]
+];
 export const VTK_TOCA_SCENARIO_IDS: readonly string[] = [
 	"SCN_RECEIPT_PATH",
 	"SCN_SNAPSHOT_PATH",
@@ -1567,19 +1845,27 @@ export const VTK_TOCA_SCENARIO_IDS: readonly string[] = [
 	"SCN_C10_COMPOSED_TRACE",
 	"SCN_C11_CANONICAL_OWNERSHIP",
 	"SCN_C12_NO_AUTONOMOUS_RESTORATION",
-]
-const VTK_TOCA_STEP_COUNT = 162
-const VTK_TOCA_TEST_COUNT = 18
+];
+const VTK_TOCA_STEP_COUNT = 162;
+const VTK_TOCA_TEST_COUNT = 18;
 
 export const VTK_TOCA_TARGET: TocaTargetSpec = {
 	targetId: "vtk-toca-terminal-authority",
-	model: "tools/formal-verification/verification/vtk_toca.terminal-authority.dfy",
+	model:
+		"tools/formal-verification/verification/vtk_toca.terminal-authority.dfy",
 	modelSha256: VTK_TOCA_TARGET_MODEL_SHA,
-	harness: "tools/formal-verification/verification/vtk_toca.execution-harness.dfy",
+	harness:
+		"tools/formal-verification/verification/vtk_toca.execution-harness.dfy",
 	harnessSha256: VTK_TOCA_TARGET_HARNESS_SHA,
 	expectedVerified: VTK_TOCA_TARGET_VERIFIED,
 	expectedRows: VTK_TOCA_TARGET_ROWS,
-	forbidTokens: ["assume", "axiom", "{:verify false}", "{:axiom}", "decreases *"],
+	forbidTokens: [
+		"assume",
+		"axiom",
+		"{:verify false}",
+		"{:axiom}",
+		"decreases *",
+	],
 	externalGates: [
 		{
 			gateId: "formal-verify",
@@ -1640,9 +1926,24 @@ export const VTK_TOCA_TARGET: TocaTargetSpec = {
 			forbiddenKeys: ["FAILURE"],
 		},
 	],
-	mutationIds: ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09", "M10", "M11", "M12", "M13"],
+	mutationIds: [
+		"M01",
+		"M02",
+		"M03",
+		"M04",
+		"M05",
+		"M06",
+		"M07",
+		"M08",
+		"M09",
+		"M10",
+		"M11",
+		"M12",
+		"M13",
+	],
 	mutationRunner: "tools/formal-verification/verification/vtk_toca.mutants.ts",
-	bridge: "apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts",
+	bridge:
+		"apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts",
 	bridgeConfig: "apps/vscode/vitest.config.toca-correspondence.ts",
 	bindingFiles: [
 		"tools/formal-verification/verification/vtk_toca.terminal-authority.dfy",
@@ -1664,7 +1965,7 @@ export const VTK_TOCA_TARGET: TocaTargetSpec = {
 	controlsDetected: "7/7",
 	gateControlsDetected: "7/7",
 	expectedTestsPassed: VTK_TOCA_TEST_COUNT,
-}
+};
 
 // ---------------------------------------------------------------------------
 // ACT-CLINEMM-EAC-TOCA-C5-C3-C4 — CANONICAL REGISTRATION of the COMMITTED-HANDOFF
@@ -1683,51 +1984,57 @@ export const VTK_TOCA_TARGET: TocaTargetSpec = {
 // ---------------------------------------------------------------------------
 
 export interface TocaHandoffRequiredRowSpec {
-	readonly rowId: string
-	readonly declarations: readonly string[]
+	readonly rowId: string;
+	readonly declarations: readonly string[];
 }
 
 export interface TocaHandoffExternalGateSpec {
-	readonly gateId: "formal-verify" | "correspondence" | "mutation-campaign"
-	readonly gate: string
-	readonly receiptName: string
+	readonly gateId: "formal-verify" | "correspondence" | "mutation-campaign";
+	readonly gate: string;
+	readonly receiptName: string;
 	/** EXACT `KEY=VALUE` lines that must be present, parsed as exact key/value. */
-	readonly markers: readonly string[]
+	readonly markers: readonly string[];
 	/** Exact keys that must NEVER appear in a PASS receipt. */
-	readonly forbiddenKeys?: readonly string[]
+	readonly forbiddenKeys?: readonly string[];
 	/** The mandatory rows this gate is the SOLE executable evidence for. */
-	readonly carriesRows: readonly string[]
+	readonly carriesRows: readonly string[];
 }
 
 export interface TocaCommittedHandoffTargetSpec {
-	readonly targetId: string
-	readonly model: string
-	readonly modelSha256: string
-	readonly expectedVerified: number
-	readonly forbidTokens: readonly string[]
-	readonly requiredRows: readonly TocaHandoffRequiredRowSpec[]
-	readonly externalGates: readonly TocaHandoffExternalGateSpec[]
-	readonly requiredExternalGateIds: readonly string[]
-	readonly mutationIds: readonly string[]
-	readonly mutationRunner: string
-	readonly correspondenceDriver: string
-	readonly bridge: string
-	readonly bridgeConfig: string
-	readonly witnessTypecheckProject: string
-	readonly bindingFiles: readonly string[]
+	readonly targetId: string;
+	readonly model: string;
+	readonly modelSha256: string;
+	readonly expectedVerified: number;
+	readonly forbidTokens: readonly string[];
+	readonly requiredRows: readonly TocaHandoffRequiredRowSpec[];
+	readonly externalGates: readonly TocaHandoffExternalGateSpec[];
+	readonly requiredExternalGateIds: readonly string[];
+	readonly mutationIds: readonly string[];
+	readonly mutationRunner: string;
+	readonly correspondenceDriver: string;
+	readonly bridge: string;
+	readonly bridgeConfig: string;
+	readonly witnessTypecheckProject: string;
+	readonly bindingFiles: readonly string[];
 }
 
 /** Frozen V2 model identity — synchronized with the accepted R04 model correction at c7e68b88e. */
-export const TOCA_HANDOFF_MODEL_SHA = "c9b8ec06fdb4a19551278ac799b94d03df8f32ad2fc5196b91a282c7198dd17d"
-export const TOCA_HANDOFF_VERIFIED = 147
-export const TOCA_HANDOFF_MODEL = "tools/formal-verification/verification/vtk_toca.committed-handoff-settlement.dfy"
-export const TOCA_HANDOFF_FORMAL_GATE = "tools/formal-verification/verification/vtk_toca.committed-handoff.formal-verify.ts"
+export const TOCA_HANDOFF_MODEL_SHA =
+	"c9b8ec06fdb4a19551278ac799b94d03df8f32ad2fc5196b91a282c7198dd17d";
+export const TOCA_HANDOFF_VERIFIED = 147;
+export const TOCA_HANDOFF_MODEL =
+	"tools/formal-verification/verification/vtk_toca.committed-handoff-settlement.dfy";
+export const TOCA_HANDOFF_FORMAL_GATE =
+	"tools/formal-verification/verification/vtk_toca.committed-handoff.formal-verify.ts";
 export const TOCA_HANDOFF_CORRESPONDENCE_GATE =
-	"tools/formal-verification/verification/vtk_toca.committed-handoff.correspondence.ts"
-export const TOCA_HANDOFF_MUTANTS_GATE = "tools/formal-verification/verification/vtk_toca.committed-handoff.mutants.ts"
-export const TOCA_HANDOFF_BRIDGE = "apps/vscode/src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts"
-export const TOCA_HANDOFF_BRIDGE_CONFIG = "apps/vscode/vitest.config.c5c3c1.ts"
-export const TOCA_HANDOFF_TYPECHECK_PROJECT = "apps/vscode/tsconfig.c5c3c1.json"
+	"tools/formal-verification/verification/vtk_toca.committed-handoff.correspondence.ts";
+export const TOCA_HANDOFF_MUTANTS_GATE =
+	"tools/formal-verification/verification/vtk_toca.committed-handoff.mutants.ts";
+export const TOCA_HANDOFF_BRIDGE =
+	"apps/vscode/src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts";
+export const TOCA_HANDOFF_BRIDGE_CONFIG = "apps/vscode/vitest.config.c5c3c1.ts";
+export const TOCA_HANDOFF_TYPECHECK_PROJECT =
+	"apps/vscode/tsconfig.c5c3c1.json";
 
 /**
  * The EXACT frozen required-row declaration roster. Every named declaration must
@@ -1735,130 +2042,157 @@ export const TOCA_HANDOFF_TYPECHECK_PROJECT = "apps/vscode/tsconfig.c5c3c1.json"
  * binds the receipt's per-row counts against THIS roster; the producer imports
  * it, so registry and producer cannot drift.
  */
-export const TOCA_HANDOFF_REQUIRED_ROWS: readonly TocaHandoffRequiredRowSpec[] = [
-	{
-		rowId: "L01",
-		declarations: [
-			"L01_DeliveredIdentityConserved",
-			"L01_NoInventedHook",
-			"L01_ForwardingDropDeliversAbsent",
-			"L01_AbsentDeliveryBlocksDischarge",
-			"L01_DropStageBehavesAsDropout",
-			"L01_EligibleHandoffDischarges",
-		],
-	},
-	{
-		rowId: "L02",
-		declarations: [
-			"L02_EvictNeverDischarges",
-			"L02_EvictConservesObligation",
-			"L02_RegisterAtCapacityEvictsOldest",
-			"L02_DuplicateRegistrationAccumulates",
-		],
-	},
-	{
-		rowId: "L03",
-		declarations: [
-			"L03_ConsumptionIdempotent",
-			"L03_ForeignOwnerNotAuthenticated",
-			"L03_StaleRunNotAuthenticated",
-			"L03_DischargedIdentityPreserved",
-		],
-	},
-	{
-		rowId: "L04",
-		declarations: [
-			"L04_RunChangeMonotonic",
-			"L04_SuccessorRunChangeConserves",
-			"L04_OwnerChangeFencesPredecessor",
-			"L04_StalePredecessorCannotDischarge",
-			"L04_StalePredecessorCommitDoesNotDischarge",
-			"L04_RequestIsNotProgress",
-			"L04_RegistrationNeverDischarges",
-		],
-	},
-	{
-		rowId: "L05",
-		declarations: [
-			"L05_RegisterConservesExhaustion",
-			"L05_CommitConservesExhaustion",
-			"L05_EvictConservesExhaustion",
-			"L05_RunChangeConservesExhaustion",
-			"L05_OwnerChangeConservesExhaustion",
-			"L05_PauseConservesExhaustion",
-			"L05_HoldConservesExhaustion",
-			"L05_ErrorConservesExhaustion",
-			"L05_RequestConservesExhaustion",
-			"L05_PublishConservesExhaustion",
-			"L05_NoProgressNeverErasesExhaustion",
-			"L05_DispatchConservesExhaustion",
-			"L05_NewEpisodeConservesExhaustion",
-			"L05_OnlyAuthorizedInterventionClearsExhaustion",
-			"L05_AuthorizedInterventionSupersedes",
-			"L05_PauseRetainsExhaustionAndNoFalseSuccess",
-			"L05_BlockedPublishNotFalseComplete",
-		],
-	},
-	{
-		rowId: "L06",
-		declarations: [
-			"L06_NoProgressDecreasesBudget",
-			"L06_BudgetZeroBecomesExhausted",
-			"L06_RegistrationDoesNotReplenishBudget",
-			"L06_AutonomousStepNeverIncreasesBudget",
-			"L06_DispatchRequiresAdmission",
-			"L06_ExhaustedStopsAutonomy",
-			"L06_BoundedAutonomousNoProgress",
-		],
-	},
-	{
-		rowId: "L07",
-		declarations: [
-			"L07_AtMostOnePublication",
-			"L07_NoInventionWithoutRequest",
-			"L07_BlockedByOwnerScopedObligation",
-			"L07_StaleEpisodeCannotPublish",
-			"L07_PublishIdempotent",
-			"L07_PublishRespectsRequestAndBarrier",
-			"L07_ForeignObligationDoesNotBlock",
-		],
-	},
-	{
-		rowId: "L08",
-		declarations: [
-			"L08_ErrorNotAuthenticated",
-			"L08_MissingFactNotAuthenticated",
-			"L08_ToolMismatchNotAuthenticated",
-			"L08_WrongJobPayloadNotAuthenticated",
-			"L08_NotOwedNotAuthenticated",
-			"L08_ForeignObligationOwnerNotAuthenticated",
-			"L08_UnrelatedObligationConserved",
-			"L08_ForeignObligationConservedOnCommit",
-			"L08_DischargeRequiresOwnedObligation",
-		],
-	},
-	{ rowId: "R01", declarations: ["R01_SuccessorSettlesStalePredecessorRejected"] },
-	{ rowId: "R02", declarations: ["R02_ForeignKConservedLocalPublishesOnce"] },
-	{ rowId: "R03", declarations: ["R03_WrongPayloadCannotDischarge"] },
-	{ rowId: "R04", declarations: ["R04_CapacityEvictsOldestAndReobservationSettles"] },
-	{ rowId: "R05", declarations: ["R05_AutonomyExhaustsNoResetAuthorizedIntervention"] },
-	{ rowId: "R06", declarations: ["R06_PauseRetainsExhaustionLateFactAndIntervention"] },
-	{ rowId: "R07", declarations: ["R07_DuplicateImpossibleStaleRejectedNewEpisodeIdentity"] },
-]
+export const TOCA_HANDOFF_REQUIRED_ROWS: readonly TocaHandoffRequiredRowSpec[] =
+	[
+		{
+			rowId: "L01",
+			declarations: [
+				"L01_DeliveredIdentityConserved",
+				"L01_NoInventedHook",
+				"L01_ForwardingDropDeliversAbsent",
+				"L01_AbsentDeliveryBlocksDischarge",
+				"L01_DropStageBehavesAsDropout",
+				"L01_EligibleHandoffDischarges",
+			],
+		},
+		{
+			rowId: "L02",
+			declarations: [
+				"L02_EvictNeverDischarges",
+				"L02_EvictConservesObligation",
+				"L02_RegisterAtCapacityEvictsOldest",
+				"L02_DuplicateRegistrationAccumulates",
+			],
+		},
+		{
+			rowId: "L03",
+			declarations: [
+				"L03_ConsumptionIdempotent",
+				"L03_ForeignOwnerNotAuthenticated",
+				"L03_StaleRunNotAuthenticated",
+				"L03_DischargedIdentityPreserved",
+			],
+		},
+		{
+			rowId: "L04",
+			declarations: [
+				"L04_RunChangeMonotonic",
+				"L04_SuccessorRunChangeConserves",
+				"L04_OwnerChangeFencesPredecessor",
+				"L04_StalePredecessorCannotDischarge",
+				"L04_StalePredecessorCommitDoesNotDischarge",
+				"L04_RequestIsNotProgress",
+				"L04_RegistrationNeverDischarges",
+			],
+		},
+		{
+			rowId: "L05",
+			declarations: [
+				"L05_RegisterConservesExhaustion",
+				"L05_CommitConservesExhaustion",
+				"L05_EvictConservesExhaustion",
+				"L05_RunChangeConservesExhaustion",
+				"L05_OwnerChangeConservesExhaustion",
+				"L05_PauseConservesExhaustion",
+				"L05_HoldConservesExhaustion",
+				"L05_ErrorConservesExhaustion",
+				"L05_RequestConservesExhaustion",
+				"L05_PublishConservesExhaustion",
+				"L05_NoProgressNeverErasesExhaustion",
+				"L05_DispatchConservesExhaustion",
+				"L05_NewEpisodeConservesExhaustion",
+				"L05_OnlyAuthorizedInterventionClearsExhaustion",
+				"L05_AuthorizedInterventionSupersedes",
+				"L05_PauseRetainsExhaustionAndNoFalseSuccess",
+				"L05_BlockedPublishNotFalseComplete",
+			],
+		},
+		{
+			rowId: "L06",
+			declarations: [
+				"L06_NoProgressDecreasesBudget",
+				"L06_BudgetZeroBecomesExhausted",
+				"L06_RegistrationDoesNotReplenishBudget",
+				"L06_AutonomousStepNeverIncreasesBudget",
+				"L06_DispatchRequiresAdmission",
+				"L06_ExhaustedStopsAutonomy",
+				"L06_BoundedAutonomousNoProgress",
+			],
+		},
+		{
+			rowId: "L07",
+			declarations: [
+				"L07_AtMostOnePublication",
+				"L07_NoInventionWithoutRequest",
+				"L07_BlockedByOwnerScopedObligation",
+				"L07_StaleEpisodeCannotPublish",
+				"L07_PublishIdempotent",
+				"L07_PublishRespectsRequestAndBarrier",
+				"L07_ForeignObligationDoesNotBlock",
+			],
+		},
+		{
+			rowId: "L08",
+			declarations: [
+				"L08_ErrorNotAuthenticated",
+				"L08_MissingFactNotAuthenticated",
+				"L08_ToolMismatchNotAuthenticated",
+				"L08_WrongJobPayloadNotAuthenticated",
+				"L08_NotOwedNotAuthenticated",
+				"L08_ForeignObligationOwnerNotAuthenticated",
+				"L08_UnrelatedObligationConserved",
+				"L08_ForeignObligationConservedOnCommit",
+				"L08_DischargeRequiresOwnedObligation",
+			],
+		},
+		{
+			rowId: "R01",
+			declarations: ["R01_SuccessorSettlesStalePredecessorRejected"],
+		},
+		{ rowId: "R02", declarations: ["R02_ForeignKConservedLocalPublishesOnce"] },
+		{ rowId: "R03", declarations: ["R03_WrongPayloadCannotDischarge"] },
+		{
+			rowId: "R04",
+			declarations: ["R04_CapacityEvictsOldestAndReobservationSettles"],
+		},
+		{
+			rowId: "R05",
+			declarations: ["R05_AutonomyExhaustsNoResetAuthorizedIntervention"],
+		},
+		{
+			rowId: "R06",
+			declarations: ["R06_PauseRetainsExhaustionLateFactAndIntervention"],
+		},
+		{
+			rowId: "R07",
+			declarations: ["R07_DuplicateImpossibleStaleRejectedNewEpisodeIdentity"],
+		},
+	];
 
 /** The EXACT ordered required-row identity roster (derived from the roster itself). */
-export const REQUIRED_ROW_IDS: readonly string[] = TOCA_HANDOFF_REQUIRED_ROWS.map((r) => r.rowId)
+export const REQUIRED_ROW_IDS: readonly string[] =
+	TOCA_HANDOFF_REQUIRED_ROWS.map((r) => r.rowId);
 /** The EXACT required declaration count of the roster. */
-export const REQUIRED_DECLARATION_COUNT: number = TOCA_HANDOFF_REQUIRED_ROWS.reduce((n, r) => n + r.declarations.length, 0)
+export const REQUIRED_DECLARATION_COUNT: number =
+	TOCA_HANDOFF_REQUIRED_ROWS.reduce((n, r) => n + r.declarations.length, 0);
 /** The EXACT model-mutation roster (W3: M01–M08). */
-export const TOCA_HANDOFF_MUTANT_IDS: readonly string[] = ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08"]
+export const TOCA_HANDOFF_MUTANT_IDS: readonly string[] = [
+	"M01",
+	"M02",
+	"M03",
+	"M04",
+	"M05",
+	"M06",
+	"M07",
+	"M08",
+];
 /** The EXACT gate negative-control roster (W3: G01–G04). */
 export const TOCA_HANDOFF_GATE_CONTROLS: readonly string[] = [
 	"G01_OMITTED_TARGET_OR_THEOREM",
 	"G02_STALE_SOURCE_MODEL_RECEIPT",
 	"G03_MISSING_CASE_OR_EMPTY_VERIFICATION",
 	"G04_WEAKENED_CONTRACT_OR_FAILING_PRODUCER",
-]
+];
 
 // ---------------------------------------------------------------------------
 // ACT-CLINEMM-EAC-TOCA-C5-C3-C5 — THE AUTHORITATIVE CORRESPONDENCE ROW ROSTER.
@@ -1878,19 +2212,19 @@ export const TOCA_HANDOFF_GATE_CONTROLS: readonly string[] = [
 // ---------------------------------------------------------------------------
 
 export interface TocaHandoffCorrespondenceRowSpec {
-	readonly rowId: string
-	readonly obligation: string
-	readonly cases: readonly string[]
-	readonly scope: "COMPLETE" | "PARTIAL" | "UNWITNESSED"
+	readonly rowId: string;
+	readonly obligation: string;
+	readonly cases: readonly string[];
+	readonly scope: "COMPLETE" | "PARTIAL" | "UNWITNESSED";
 }
 
 /** EXACT composed-witness test identities (must match the executed Vitest titles). */
 export const TOCA_HANDOFF_CASE_SAME_RUN =
-	"C01-C07: same-run composed witness — commit delivers the handoff, discharges J and admits exactly one completion"
+	"C01-C07: same-run composed witness — commit delivers the handoff, discharges J and admits exactly one completion";
 export const TOCA_HANDOFF_CASE_CONTINUATION =
-	"incident-shaped continuation: hold -> delivered continuation -> status commit -> settlement -> one completion"
+	"incident-shaped continuation: hold -> delivered continuation -> status commit -> settlement -> one completion";
 export const TOCA_HANDOFF_CASE_NEGATIVE =
-	"C08-C12: negative handoff authentication — wrong tool/error/foreign payload cannot discharge J; a re-observed valid commit settles J exactly once"
+	"C08-C12: negative handoff authentication — wrong tool/error/foreign payload cannot discharge J; a re-observed valid commit settles J exactly once";
 
 /**
  * ACT-CLINEMM-EAC-TOCA-C5-C3-C6 — the NEWLY EXECUTED composed-witness identities.
@@ -1904,31 +2238,31 @@ export const TOCA_HANDOFF_CASE_NEGATIVE =
  * cases with LITERAL titles.
  */
 export const TOCA_HANDOFF_CASE_L04_R01 =
-	"L04/R01: authorized successor run settles the predecessor-owned terminal job J while a stale predecessor commitment cannot, and exactly one authoritative completion is published"
+	"L04/R01: authorized successor run settles the predecessor-owned terminal job J while a stale predecessor commitment cannot, and exactly one authoritative completion is published";
 export const TOCA_HANDOFF_CASE_L02_R04 =
-	"L02/R04: bounded deferred-invocation eviction releases exactly the oldest registration without consuming J, and a real re-observation under a new invocation settles J exactly once"
+	"L02/R04: bounded deferred-invocation eviction releases exactly the oldest registration without consuming J, and a real re-observation under a new invocation settles J exactly once";
 export const TOCA_HANDOFF_CASE_L05_R06 =
-	"L05/R06: bounded no-progress exhaustion — the real production recovery authority spends its budget over redundant terminal observations, reaches its bounded exhaustion condition and publishes no completion"
+	"L05/R06: bounded no-progress exhaustion — the real production recovery authority spends its budget over redundant terminal observations, reaches its bounded exhaustion condition and publishes no completion";
 export const TOCA_HANDOFF_CASE_L05_R06_LATE =
-	"L05/R06-late: an authentic terminal-fact handoff retained at bounded recovery exhaustion is settled late through the real production commit boundary exactly once, without replenishing recovery authority or restarting autonomous provider dispatch"
+	"L05/R06-late: an authentic terminal-fact handoff retained at bounded recovery exhaustion is settled late through the real production commit boundary exactly once, without replenishing recovery authority or restarting autonomous provider dispatch";
 export const TOCA_HANDOFF_CASE_L05_L06_R05 =
-	"L05/L06/R05: authorized operator intervention after bounded recovery exhaustion — exhaustion preserves the owed obligation, redundant internal events change nothing, an ordinary autonomous continuation is REFUSED with zero dispatches and conserved recovery authority (converted counterexample), and the real operator Resume boundary re-establishes fresh recovery authority and permitted dispatch"
+	"L05/L06/R05: authorized operator intervention after bounded recovery exhaustion — exhaustion preserves the owed obligation, redundant internal events change nothing, an ordinary autonomous continuation is REFUSED with zero dispatches and conserved recovery authority (converted counterexample), and the real operator Resume boundary re-establishes fresh recovery authority and permitted dispatch";
 export const TOCA_HANDOFF_CASE_L05_L06_R05_QUEUED =
-	"L05/L06/R05-queued: an autonomous continuation QUEUED BEFORE exhaustion and replayed by the host's own drain AFTER exhaustion is refused at admission with zero provider dispatches and conserved recovery authority"
+	"L05/L06/R05-queued: an autonomous continuation QUEUED BEFORE exhaustion and replayed by the host's own drain AFTER exhaustion is refused at admission with zero provider dispatches and conserved recovery authority";
 export const TOCA_HANDOFF_CASE_SESSION_RUNTIME_LIFECYCLE =
-	"W1/W3 REAL SessionRuntime lifecycle: exhaustion stays authoritative after activeRuntime release — autonomous continuations yield zero provider dispatches, queued replay is refused, repeated refusals conserve authority, operator Resume and authorized activation remain functional"
+	"W1/W3 REAL SessionRuntime lifecycle: exhaustion stays authoritative after activeRuntime release — autonomous continuations yield zero provider dispatches, queued replay is refused, repeated refusals conserve authority, operator Resume and authorized activation remain functional";
 export const TOCA_HANDOFF_CASE_SESSION_RUNTIME_QUEUED =
-	"W1/W3 REAL SessionRuntime queued-before-exhaustion replay: a continuation queued before exhaustion and replayed by the host drain after activeRuntime release is refused with zero provider dispatches and conserved recovery authority"
+	"W1/W3 REAL SessionRuntime queued-before-exhaustion replay: a continuation queued before exhaustion and replayed by the host drain after activeRuntime release is refused with zero provider dispatches and conserved recovery authority";
 export const TOCA_HANDOFF_CASE_L07_R07_ISOLATION =
-	"L07/R07 lifetime isolation: retained exhaustion survives teardown and repeated autonomous admission attempts, is superseded only by an authorized successor activation, is NOT inherited by an unrelated session on the same host, owner-scoped obligations and deferred registrations stay isolated, and late stale events fabricate neither settlement nor completion"
+	"L07/R07 lifetime isolation: retained exhaustion survives teardown and repeated autonomous admission attempts, is superseded only by an authorized successor activation, is NOT inherited by an unrelated session on the same host, owner-scoped obligations and deferred registrations stay isolated, and late stale events fabricate neither settlement nor completion";
 export const TOCA_HANDOFF_CASE_L07_R07_STALE_ACTIVATION =
-	"L07/R07 stale continuation of an older activation: a stale A-continuation cannot renew B's exhausted recovery authority or acquire B's authorization — queued-during-B replay and post-B resubmission are both refused with zero provider dispatches and conserved accounting"
+	"L07/R07 stale continuation of an older activation: a stale A-continuation cannot renew B's exhausted recovery authority or acquire B's authorization — queued-during-B replay and post-B resubmission are both refused with zero provider dispatches and conserved accounting";
 export const TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_UNAVAILABLE =
-	"L07/R07 capture boundary (unavailable): an APPLIED terminal exhaustion decision stays conserved across runtime teardown even when executionStagnationDecisionSnapshot() is unavailable / capture_failed / throws"
+	"L07/R07 capture boundary (unavailable): an APPLIED terminal exhaustion decision stays conserved across runtime teardown even when executionStagnationDecisionSnapshot() is unavailable / capture_failed / throws";
 export const TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_CAPTURE_FAILED =
-	"L07/R07 capture boundary (capture_failed): an APPLIED terminal exhaustion decision stays conserved across runtime teardown even when executionStagnationDecisionSnapshot() is unavailable / capture_failed / throws"
+	"L07/R07 capture boundary (capture_failed): an APPLIED terminal exhaustion decision stays conserved across runtime teardown even when executionStagnationDecisionSnapshot() is unavailable / capture_failed / throws";
 export const TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_THROWS =
-	"L07/R07 capture boundary (throws): an APPLIED terminal exhaustion decision stays conserved across runtime teardown even when executionStagnationDecisionSnapshot() is unavailable / capture_failed / throws"
+	"L07/R07 capture boundary (throws): an APPLIED terminal exhaustion decision stays conserved across runtime teardown even when executionStagnationDecisionSnapshot() is unavailable / capture_failed / throws";
 
 /**
  * ACT-CLINEMM-EAC-TOCA-C5-C3-C6 correspondence closure — the D01/D03/Q08
@@ -1936,11 +2270,11 @@ export const TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_THROWS =
  * canonical composed witness and is present VERBATIM in the bridge source.
  */
 export const TOCA_HANDOFF_CASE_D01_TERMINAL_TAXONOMY =
-	"D01 terminal taxonomy: real command-job lifecycle outcomes — successful exit, nonzero exit, cancellation, running job, unknown job identity and unretained terminal job are classified truthfully, and only an eligible owned terminal observation discharges the owed obligation"
+	"D01 terminal taxonomy: real command-job lifecycle outcomes — successful exit, nonzero exit, cancellation, running job, unknown job identity and unretained terminal job are classified truthfully, and only an eligible owned terminal observation discharges the owed obligation";
 export const TOCA_HANDOFF_CASE_D03_NEGATIVE_AUTHENTICATION =
-	"D03 negative authentication: a missing terminal fact, a wrong invocation identity, an aborted handoff and a dropped committed-result callback cannot discharge J or publish an authoritative completion, while the valid authenticated commitment remains a positive control settling J exactly once"
+	"D03 negative authentication: a missing terminal fact, a wrong invocation identity, an aborted handoff and a dropped committed-result callback cannot discharge J or publish an authoritative completion, while the valid authenticated commitment remains a positive control settling J exactly once";
 export const TOCA_HANDOFF_CASE_Q08_PRODUCTION_PREDICATES =
-	"Q08 production predicates: the real notify, wake-dispatch, outstanding-obligation, unknown-job and containment predicates of the composed authorities classify the terminal taxonomy truthfully and conserve every obligation"
+	"Q08 production predicates: the real notify, wake-dispatch, outstanding-obligation, unknown-job and containment predicates of the composed authorities classify the terminal taxonomy truthfully and conserve every obligation";
 
 /**
  * ACT-CLINEMM-EAC-TOCA-C5-C3-C6 D05/D06/Q07 correspondence closure — the
@@ -1950,11 +2284,11 @@ export const TOCA_HANDOFF_CASE_Q08_PRODUCTION_PREDICATES =
  * VERBATIM in the bridge source.
  */
 export const TOCA_HANDOFF_CASE_D05_DUPLICATE_MIXED_JOBS =
-	"D05 duplicate registration and mixed jobs: two real owned terminal jobs J and K plus a foreign obligation F — duplicate deferred registration under the SAME invocation identity accumulates through the real registration authority, the invocation cardinality and bounded retention are exact, no obligation is discharged before an admissible commitment, and committing an authenticated observation for J leaves K and F owed"
+	"D05 duplicate registration and mixed jobs: two real owned terminal jobs J and K plus a foreign obligation F — duplicate deferred registration under the SAME invocation identity accumulates through the real registration authority, the invocation cardinality and bounded retention are exact, no obligation is discharged before an admissible commitment, and committing an authenticated observation for J leaves K and F owed";
 export const TOCA_HANDOFF_CASE_D06_PARALLEL_BATCH_ORDERING =
-	"D06 parallel/batch ordering: one real provider dispatch emits a multi-call tool batch that the real runtime executes and commits at its own commitment boundary — both commitment orders, duplicate and invalid delivery, and a held completion proposal are discriminated"
+	"D06 parallel/batch ordering: one real provider dispatch emits a multi-call tool batch that the real runtime executes and commits at its own commitment boundary — both commitment orders, duplicate and invalid delivery, and a held completion proposal are discriminated";
 export const TOCA_HANDOFF_CASE_Q07_COMPOSED_CONSERVATION =
-	"Q07 composed conservation: exact affected obligation sets after every settlement, foreign obligation conservation, completion held until every eligible local obligation is discharged, exactly one authoritative completion publication, no runtime relaunch or recovery-authority renewal, and dispatch/tool-call/settlement counts distinguished"
+	"Q07 composed conservation: exact affected obligation sets after every settlement, foreign obligation conservation, completion held until every eligible local obligation is discharged, exactly one authoritative completion publication, no runtime relaunch or recovery-authority renewal, and dispatch/tool-call/settlement counts distinguished";
 
 /**
  * ACT-CLINEMM-EAC-TOCA-C5-C3-C6 R06 correspondence closure — the composed-witness
@@ -1964,200 +2298,276 @@ export const TOCA_HANDOFF_CASE_Q07_COMPOSED_CONSERVATION =
  * VERBATIM in the bridge source.
  */
 export const TOCA_HANDOFF_CASE_R06_PAUSE_LIFECYCLE =
-	"R06 pause lifecycle: through the real SessionRuntime an owned outstanding terminal obligation J survives genuine bounded recovery exhaustion, the actual production pause transition (interrupted-run resumable writer) conserves the exhaustion reason and recovery authority, deferred registrations stay retained across the pause boundary, an admissible late terminal commitment settles J exactly once without renewing exhausted recovery authority, genuine authorized Resume remains functional, and no false or duplicate authoritative completion is published"
+	"R06 pause lifecycle: through the real SessionRuntime an owned outstanding terminal obligation J survives genuine bounded recovery exhaustion, the actual production pause transition (interrupted-run resumable writer) conserves the exhaustion reason and recovery authority, deferred registrations stay retained across the pause boundary, an admissible late terminal commitment settles J exactly once without renewing exhausted recovery authority, genuine authorized Resume remains functional, and no false or duplicate authoritative completion is published";
 
-const SAME_RUN = TOCA_HANDOFF_CASE_SAME_RUN
-const CONTINUATION = TOCA_HANDOFF_CASE_CONTINUATION
-const NEGATIVE = TOCA_HANDOFF_CASE_NEGATIVE
-const L04_R01 = TOCA_HANDOFF_CASE_L04_R01
-const L02_R04 = TOCA_HANDOFF_CASE_L02_R04
-const L05_R06 = TOCA_HANDOFF_CASE_L05_R06
-const L05_R06_LATE = TOCA_HANDOFF_CASE_L05_R06_LATE
-const L05_L06_R05 = TOCA_HANDOFF_CASE_L05_L06_R05
-const L05_L06_R05_QUEUED = TOCA_HANDOFF_CASE_L05_L06_R05_QUEUED
-const SR_LIFECYCLE = TOCA_HANDOFF_CASE_SESSION_RUNTIME_LIFECYCLE
-const SR_QUEUED = TOCA_HANDOFF_CASE_SESSION_RUNTIME_QUEUED
-const L07_R07_ISOLATION = TOCA_HANDOFF_CASE_L07_R07_ISOLATION
-const L07_R07_STALE = TOCA_HANDOFF_CASE_L07_R07_STALE_ACTIVATION
-const CAPTURE_UNAVAILABLE = TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_UNAVAILABLE
-const CAPTURE_CAPTURE_FAILED = TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_CAPTURE_FAILED
-const CAPTURE_THROWS = TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_THROWS
-const D01_TERMINAL_TAXONOMY = TOCA_HANDOFF_CASE_D01_TERMINAL_TAXONOMY
-const D03_NEGATIVE_AUTHENTICATION = TOCA_HANDOFF_CASE_D03_NEGATIVE_AUTHENTICATION
-const Q08_PRODUCTION_PREDICATES = TOCA_HANDOFF_CASE_Q08_PRODUCTION_PREDICATES
-const D05_DUPLICATE_MIXED_JOBS = TOCA_HANDOFF_CASE_D05_DUPLICATE_MIXED_JOBS
-const D06_PARALLEL_BATCH_ORDERING = TOCA_HANDOFF_CASE_D06_PARALLEL_BATCH_ORDERING
-const Q07_COMPOSED_CONSERVATION = TOCA_HANDOFF_CASE_Q07_COMPOSED_CONSERVATION
-const R06_PAUSE_LIFECYCLE = TOCA_HANDOFF_CASE_R06_PAUSE_LIFECYCLE
+const SAME_RUN = TOCA_HANDOFF_CASE_SAME_RUN;
+const CONTINUATION = TOCA_HANDOFF_CASE_CONTINUATION;
+const NEGATIVE = TOCA_HANDOFF_CASE_NEGATIVE;
+const L04_R01 = TOCA_HANDOFF_CASE_L04_R01;
+const L02_R04 = TOCA_HANDOFF_CASE_L02_R04;
+const L05_R06 = TOCA_HANDOFF_CASE_L05_R06;
+const L05_R06_LATE = TOCA_HANDOFF_CASE_L05_R06_LATE;
+const L05_L06_R05 = TOCA_HANDOFF_CASE_L05_L06_R05;
+const L05_L06_R05_QUEUED = TOCA_HANDOFF_CASE_L05_L06_R05_QUEUED;
+const SR_LIFECYCLE = TOCA_HANDOFF_CASE_SESSION_RUNTIME_LIFECYCLE;
+const SR_QUEUED = TOCA_HANDOFF_CASE_SESSION_RUNTIME_QUEUED;
+const L07_R07_ISOLATION = TOCA_HANDOFF_CASE_L07_R07_ISOLATION;
+const L07_R07_STALE = TOCA_HANDOFF_CASE_L07_R07_STALE_ACTIVATION;
+const CAPTURE_UNAVAILABLE = TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_UNAVAILABLE;
+const CAPTURE_CAPTURE_FAILED =
+	TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_CAPTURE_FAILED;
+const CAPTURE_THROWS = TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_THROWS;
+const D01_TERMINAL_TAXONOMY = TOCA_HANDOFF_CASE_D01_TERMINAL_TAXONOMY;
+const D03_NEGATIVE_AUTHENTICATION =
+	TOCA_HANDOFF_CASE_D03_NEGATIVE_AUTHENTICATION;
+const Q08_PRODUCTION_PREDICATES = TOCA_HANDOFF_CASE_Q08_PRODUCTION_PREDICATES;
+const D05_DUPLICATE_MIXED_JOBS = TOCA_HANDOFF_CASE_D05_DUPLICATE_MIXED_JOBS;
+const D06_PARALLEL_BATCH_ORDERING =
+	TOCA_HANDOFF_CASE_D06_PARALLEL_BATCH_ORDERING;
+const Q07_COMPOSED_CONSERVATION = TOCA_HANDOFF_CASE_Q07_COMPOSED_CONSERVATION;
+const R06_PAUSE_LIFECYCLE = TOCA_HANDOFF_CASE_R06_PAUSE_LIFECYCLE;
 
-export const TOCA_HANDOFF_CORRESPONDENCE_ROWS: readonly TocaHandoffCorrespondenceRowSpec[] = [
-	{ rowId: "L01", obligation: "transport + conditional settlement of a delivered handoff", cases: [SAME_RUN], scope: "COMPLETE" },
-	{ rowId: "L02", obligation: "eviction conservation and reachability", cases: [L02_R04], scope: "COMPLETE" },
-	{ rowId: "L03", obligation: "identity + idempotent consumption", cases: [NEGATIVE, L02_R04], scope: "COMPLETE" },
-	{ rowId: "L04", obligation: "successor fencing and progress", cases: [L04_R01], scope: "COMPLETE" },
-	{
-		rowId: "L05",
-		obligation: "exhaustion truthfulness",
-		cases: [
-			L05_R06,
-			L05_R06_LATE,
-			L05_L06_R05,
-			SR_LIFECYCLE,
-			L07_R07_ISOLATION,
-			CAPTURE_UNAVAILABLE,
-			CAPTURE_CAPTURE_FAILED,
-			CAPTURE_THROWS,
-		],
-		scope: "COMPLETE",
-	},
-	{
-		rowId: "L06",
-		obligation: "bounded autonomous no-progress under explicit premises",
-		cases: [L05_R06, L05_L06_R05, L05_L06_R05_QUEUED, SR_LIFECYCLE, SR_QUEUED],
-		scope: "COMPLETE",
-	},
-	{
-		rowId: "L07",
-		obligation: "singular reachable eligible publication",
-		cases: [SAME_RUN, CONTINUATION, L05_R06_LATE],
-		scope: "COMPLETE",
-	},
-	{
-		rowId: "L08",
-		obligation: "fail-closed invalid evidence + unrelated obligations conserved",
-		cases: [NEGATIVE, L02_R04, L04_R01],
-		scope: "COMPLETE",
-	},
-	{ rowId: "R01", obligation: "authorized successor settles J; stale predecessor rejected", cases: [L04_R01], scope: "COMPLETE" },
-	{
-		rowId: "R02",
-		obligation: "foreign obligation K conserved while local J settles",
-		cases: [SAME_RUN, L02_R04, L04_R01],
-		scope: "COMPLETE",
-	},
-	{ rowId: "R03", obligation: "wrong job payload cannot settle the owed job", cases: [NEGATIVE], scope: "COMPLETE" },
-	{
-		rowId: "R04",
-		obligation: "capacity eviction, re-observation and exactly-one settlement",
-		cases: [L02_R04],
-		scope: "COMPLETE",
-	},
-	{
-		rowId: "R05",
-		obligation: "bounded autonomy, no budget reset, authorized intervention",
-		cases: [L05_R06, L05_L06_R05, L05_L06_R05_QUEUED, SR_LIFECYCLE, SR_QUEUED],
-		scope: "COMPLETE",
-	},
-	{
-		rowId: "R06",
-		obligation: "pause retains exhaustion, late fact and intervention",
-		cases: [R06_PAUSE_LIFECYCLE, L05_R06_LATE, L05_L06_R05],
-		scope: "COMPLETE",
-	},
-	{
-		rowId: "R07",
-		obligation: "duplicate impossible, stale rejected, new episode identity",
-		cases: [L07_R07_ISOLATION, L07_R07_STALE, L05_R06_LATE],
-		scope: "COMPLETE",
-	},
-	{
-		rowId: "D01",
-		obligation: "owned terminal vs running/unknown/unretained, nonzero and cancelled",
-		cases: [D01_TERMINAL_TAXONOMY, SAME_RUN, SR_LIFECYCLE],
-		scope: "COMPLETE",
-	},
-	{ rowId: "D02", obligation: "registered/not committed vs valid handoff", cases: [SAME_RUN], scope: "COMPLETE" },
-	{
-		rowId: "D03",
-		obligation: "dropped callback (admitted ablation) + C08-C12 negative cases + missing fact/wrong invocation/aborted",
-		cases: [D03_NEGATIVE_AUTHENTICATION, NEGATIVE],
-		scope: "COMPLETE",
-	},
-	{
-		rowId: "D04",
-		obligation: "same-run and successor authority, stale predecessor stop/fencing",
-		cases: [SAME_RUN, L04_R01],
-		scope: "COMPLETE",
-	},
-	{
-		rowId: "D05",
-		obligation: "capacity, duplicates, mixed jobs, eviction/re-observation",
-		cases: [D05_DUPLICATE_MIXED_JOBS, L02_R04, NEGATIVE],
-		scope: "COMPLETE",
-	},
-	{
-		rowId: "D06",
-		obligation: "sequential status->completion admitted; parallel/batch ordering remaining",
-		cases: [D06_PARALLEL_BATCH_ORDERING, SAME_RUN, CONTINUATION],
-		scope: "COMPLETE",
-	},
-	{
-		rowId: "D07",
-		obligation: "actual progress vs redundant registration; exhaustion, late fact, budget, final phase",
-		cases: [L05_R06, L05_R06_LATE, L05_L06_R05, SR_LIFECYCLE],
-		scope: "COMPLETE",
-	},
-	{
-		rowId: "D08",
-		obligation: "owner/session/task/epoch/job/invocation, stale/duplicate events, exact affected set",
-		cases: [L07_R07_ISOLATION, L07_R07_STALE],
-		scope: "COMPLETE",
-	},
-	{
-		rowId: "D09",
-		obligation: "autonomous re-entry vs authorized intervention/new episode",
-		cases: [SR_LIFECYCLE, SR_QUEUED, L05_L06_R05, L05_L06_R05_QUEUED, L07_R07_STALE],
-		scope: "COMPLETE",
-	},
-	{
-		rowId: "Q03",
-		obligation: "actual held completion, real commit/discharge and one authoritative publication",
-		cases: [SAME_RUN, CONTINUATION, NEGATIVE, L05_R06_LATE],
-		scope: "COMPLETE",
-	},
-	{
-		rowId: "Q04",
-		obligation: "L01-L03 formal + production, callback identity, idempotency, bounded eviction/re-observation",
-		cases: [SAME_RUN, NEGATIVE, L02_R04],
-		scope: "COMPLETE",
-	},
-	{
-		rowId: "Q05",
-		obligation: "L04-L06 formal + production, successor fencing, truthful exhaustion, independent intervention authority",
-		cases: [L04_R01, L05_R06, L05_L06_R05, SR_LIFECYCLE],
-		scope: "COMPLETE",
-	},
-	{
-		rowId: "Q06",
-		obligation: "L07-L08 formal + production, singular publication and fail-closed invalid evidence",
-		cases: [SAME_RUN, NEGATIVE, L05_R06_LATE, L07_R07_ISOLATION],
-		scope: "COMPLETE",
-	},
-	{
-		rowId: "Q07",
-		obligation: "actual multi-job/mixed owner and parallel-batch conservation; no foreign discharge or relaunch",
-		cases: [Q07_COMPOSED_CONSERVATION, NEGATIVE, L02_R04, L07_R07_ISOLATION],
-		scope: "COMPLETE",
-	},
-	{
-		rowId: "Q08",
-		obligation: "truthful terminal success/nonzero/cancel/running/unknown/unretained; notify, outstanding, unknown, containment predicates",
-		cases: [Q08_PRODUCTION_PREDICATES, SAME_RUN, SR_LIFECYCLE],
-		scope: "COMPLETE",
-	},
-] as const
+export const TOCA_HANDOFF_CORRESPONDENCE_ROWS: readonly TocaHandoffCorrespondenceRowSpec[] =
+	[
+		{
+			rowId: "L01",
+			obligation: "transport + conditional settlement of a delivered handoff",
+			cases: [SAME_RUN],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "L02",
+			obligation: "eviction conservation and reachability",
+			cases: [L02_R04],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "L03",
+			obligation: "identity + idempotent consumption",
+			cases: [NEGATIVE, L02_R04],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "L04",
+			obligation: "successor fencing and progress",
+			cases: [L04_R01],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "L05",
+			obligation: "exhaustion truthfulness",
+			cases: [
+				L05_R06,
+				L05_R06_LATE,
+				L05_L06_R05,
+				SR_LIFECYCLE,
+				L07_R07_ISOLATION,
+				CAPTURE_UNAVAILABLE,
+				CAPTURE_CAPTURE_FAILED,
+				CAPTURE_THROWS,
+			],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "L06",
+			obligation: "bounded autonomous no-progress under explicit premises",
+			cases: [
+				L05_R06,
+				L05_L06_R05,
+				L05_L06_R05_QUEUED,
+				SR_LIFECYCLE,
+				SR_QUEUED,
+			],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "L07",
+			obligation: "singular reachable eligible publication",
+			cases: [SAME_RUN, CONTINUATION, L05_R06_LATE],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "L08",
+			obligation:
+				"fail-closed invalid evidence + unrelated obligations conserved",
+			cases: [NEGATIVE, L02_R04, L04_R01],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "R01",
+			obligation: "authorized successor settles J; stale predecessor rejected",
+			cases: [L04_R01],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "R02",
+			obligation: "foreign obligation K conserved while local J settles",
+			cases: [SAME_RUN, L02_R04, L04_R01],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "R03",
+			obligation: "wrong job payload cannot settle the owed job",
+			cases: [NEGATIVE],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "R04",
+			obligation:
+				"capacity eviction, re-observation and exactly-one settlement",
+			cases: [L02_R04],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "R05",
+			obligation: "bounded autonomy, no budget reset, authorized intervention",
+			cases: [
+				L05_R06,
+				L05_L06_R05,
+				L05_L06_R05_QUEUED,
+				SR_LIFECYCLE,
+				SR_QUEUED,
+			],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "R06",
+			obligation: "pause retains exhaustion, late fact and intervention",
+			cases: [R06_PAUSE_LIFECYCLE, L05_R06_LATE, L05_L06_R05],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "R07",
+			obligation: "duplicate impossible, stale rejected, new episode identity",
+			cases: [L07_R07_ISOLATION, L07_R07_STALE, L05_R06_LATE],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "D01",
+			obligation:
+				"owned terminal vs running/unknown/unretained, nonzero and cancelled",
+			cases: [D01_TERMINAL_TAXONOMY, SAME_RUN, SR_LIFECYCLE],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "D02",
+			obligation: "registered/not committed vs valid handoff",
+			cases: [SAME_RUN],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "D03",
+			obligation:
+				"dropped callback (admitted ablation) + C08-C12 negative cases + missing fact/wrong invocation/aborted",
+			cases: [D03_NEGATIVE_AUTHENTICATION, NEGATIVE],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "D04",
+			obligation:
+				"same-run and successor authority, stale predecessor stop/fencing",
+			cases: [SAME_RUN, L04_R01],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "D05",
+			obligation: "capacity, duplicates, mixed jobs, eviction/re-observation",
+			cases: [D05_DUPLICATE_MIXED_JOBS, L02_R04, NEGATIVE],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "D06",
+			obligation:
+				"sequential status->completion admitted; parallel/batch ordering remaining",
+			cases: [D06_PARALLEL_BATCH_ORDERING, SAME_RUN, CONTINUATION],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "D07",
+			obligation:
+				"actual progress vs redundant registration; exhaustion, late fact, budget, final phase",
+			cases: [L05_R06, L05_R06_LATE, L05_L06_R05, SR_LIFECYCLE],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "D08",
+			obligation:
+				"owner/session/task/epoch/job/invocation, stale/duplicate events, exact affected set",
+			cases: [L07_R07_ISOLATION, L07_R07_STALE],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "D09",
+			obligation: "autonomous re-entry vs authorized intervention/new episode",
+			cases: [
+				SR_LIFECYCLE,
+				SR_QUEUED,
+				L05_L06_R05,
+				L05_L06_R05_QUEUED,
+				L07_R07_STALE,
+			],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "Q03",
+			obligation:
+				"actual held completion, real commit/discharge and one authoritative publication",
+			cases: [SAME_RUN, CONTINUATION, NEGATIVE, L05_R06_LATE],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "Q04",
+			obligation:
+				"L01-L03 formal + production, callback identity, idempotency, bounded eviction/re-observation",
+			cases: [SAME_RUN, NEGATIVE, L02_R04],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "Q05",
+			obligation:
+				"L04-L06 formal + production, successor fencing, truthful exhaustion, independent intervention authority",
+			cases: [L04_R01, L05_R06, L05_L06_R05, SR_LIFECYCLE],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "Q06",
+			obligation:
+				"L07-L08 formal + production, singular publication and fail-closed invalid evidence",
+			cases: [SAME_RUN, NEGATIVE, L05_R06_LATE, L07_R07_ISOLATION],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "Q07",
+			obligation:
+				"actual multi-job/mixed owner and parallel-batch conservation; no foreign discharge or relaunch",
+			cases: [Q07_COMPOSED_CONSERVATION, NEGATIVE, L02_R04, L07_R07_ISOLATION],
+			scope: "COMPLETE",
+		},
+		{
+			rowId: "Q08",
+			obligation:
+				"truthful terminal success/nonzero/cancel/running/unknown/unretained; notify, outstanding, unknown, containment predicates",
+			cases: [Q08_PRODUCTION_PREDICATES, SAME_RUN, SR_LIFECYCLE],
+			scope: "COMPLETE",
+		},
+	] as const;
 
 /** EXACT ordered required correspondence row identity roster (derived from the roster). */
-export const TOCA_HANDOFF_CORRESPONDENCE_ROW_IDS: readonly string[] = TOCA_HANDOFF_CORRESPONDENCE_ROWS.map(
-	(r) => r.rowId,
-)
+export const TOCA_HANDOFF_CORRESPONDENCE_ROW_IDS: readonly string[] =
+	TOCA_HANDOFF_CORRESPONDENCE_ROWS.map((r) => r.rowId);
 
 export const TOCA_COMMITTED_HANDOFF_TARGET: TocaCommittedHandoffTargetSpec = {
 	targetId: "toca.committed-handoff-settlement",
 	model: TOCA_HANDOFF_MODEL,
 	modelSha256: TOCA_HANDOFF_MODEL_SHA,
 	expectedVerified: TOCA_HANDOFF_VERIFIED,
-	forbidTokens: ["assume", "axiom", "{:verify false}", "{:axiom}", "decreases *"],
+	forbidTokens: [
+		"assume",
+		"axiom",
+		"{:verify false}",
+		"{:axiom}",
+		"decreases *",
+	],
 	requiredRows: TOCA_HANDOFF_REQUIRED_ROWS,
 	externalGates: [
 		{
@@ -2202,7 +2612,20 @@ export const TOCA_COMMITTED_HANDOFF_TARGET: TocaCommittedHandoffTargetSpec = {
 			gateId: "mutation-campaign",
 			gate: TOCA_HANDOFF_MUTANTS_GATE,
 			receiptName: "mutants-receipt.txt",
-			carriesRows: ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "G01", "G02", "G03", "G04"],
+			carriesRows: [
+				"M01",
+				"M02",
+				"M03",
+				"M04",
+				"M05",
+				"M06",
+				"M07",
+				"M08",
+				"G01",
+				"G02",
+				"G03",
+				"G04",
+			],
 			markers: [
 				"VTK_TOCA_HANDOFF_MUTANTS=PASS",
 				`MODEL_SHA256=${TOCA_HANDOFF_MODEL_SHA}`,
@@ -2214,7 +2637,11 @@ export const TOCA_COMMITTED_HANDOFF_TARGET: TocaCommittedHandoffTargetSpec = {
 			forbiddenKeys: ["FAILURE"],
 		},
 	],
-	requiredExternalGateIds: ["formal-verify", "correspondence", "mutation-campaign"],
+	requiredExternalGateIds: [
+		"formal-verify",
+		"correspondence",
+		"mutation-campaign",
+	],
 	mutationIds: [...TOCA_HANDOFF_MUTANT_IDS],
 	mutationRunner: TOCA_HANDOFF_MUTANTS_GATE,
 	correspondenceDriver: TOCA_HANDOFF_CORRESPONDENCE_GATE,
@@ -2230,7 +2657,7 @@ export const TOCA_COMMITTED_HANDOFF_TARGET: TocaCommittedHandoffTargetSpec = {
 		"tools/formal-verification/gate/vtk-qualify.ts",
 		"tools/formal-verification/gate/kernels.ts",
 	],
-}
+};
 
 // ---------------------------------------------------------------------------
 // ACT-CLINEMM-VTK-08-C7 W1 — REGISTERED COMPOSITE VTK-08 TARGET.
@@ -2243,69 +2670,91 @@ export const TOCA_COMMITTED_HANDOFF_TARGET: TocaCommittedHandoffTargetSpec = {
 // by a self-declared PASS, an unbound receipt or a historical transcript.
 // ---------------------------------------------------------------------------
 
-export type Vtk08ExternalGateId = "witness-correspondence" | "model-mutation" | "production-mutation"
+export type Vtk08ExternalGateId =
+	| "witness-correspondence"
+	| "model-mutation"
+	| "production-mutation";
 
 export interface Vtk08WitnessSuiteSpec {
 	/** Repo-relative witness test file. */
-	readonly suite: string
+	readonly suite: string;
 	/** The EXACT case identity tokens this suite must establish (leading title token). */
-	readonly requiredCaseIds: readonly string[]
+	readonly requiredCaseIds: readonly string[];
 }
 
 export interface Vtk08ExternalGateSpec {
-	readonly gateId: Vtk08ExternalGateId
+	readonly gateId: Vtk08ExternalGateId;
 	/** Repo-relative producer the gate invokes FRESH. */
-	readonly gate: string
-	readonly receiptName: string
+	readonly gate: string;
+	readonly receiptName: string;
 	/** Environment variable the gate sets so the producer writes into the fresh run dir. */
-	readonly evidenceEnv: string
+	readonly evidenceEnv: string;
 	/** EXACT `KEY=VALUE` lines that must be present. */
-	readonly markers: readonly string[]
-	readonly forbiddenKeys?: readonly string[]
+	readonly markers: readonly string[];
+	readonly forbiddenKeys?: readonly string[];
 }
 
 export interface Vtk08TargetSpec {
-	readonly targetId: string
-	readonly model: string
-	readonly modelSha256: string
-	readonly expectedVerified: number
-	readonly dafnyVersion: string
-	readonly forbidTokens: readonly string[]
-	readonly witnessSuites: readonly Vtk08WitnessSuiteSpec[]
-	readonly requiredExternalGateIds: readonly Vtk08ExternalGateId[]
-	readonly externalGates: readonly Vtk08ExternalGateSpec[]
-	readonly modelMutantIds: readonly string[]
-	readonly productionMutantIds: readonly string[]
-	readonly bindingFiles: readonly string[]
+	readonly targetId: string;
+	readonly model: string;
+	readonly modelSha256: string;
+	readonly expectedVerified: number;
+	readonly dafnyVersion: string;
+	readonly forbidTokens: readonly string[];
+	readonly witnessSuites: readonly Vtk08WitnessSuiteSpec[];
+	readonly requiredExternalGateIds: readonly Vtk08ExternalGateId[];
+	readonly externalGates: readonly Vtk08ExternalGateSpec[];
+	readonly modelMutantIds: readonly string[];
+	readonly productionMutantIds: readonly string[];
+	readonly bindingFiles: readonly string[];
 }
 
 /** Frozen C5 completion-admission model identity (unchanged by this ACT). */
-export const VTK08_MODEL_SHA = "d620d6ab5bfc2f29e916d746e0976a895352b13dc740ae8102721c94e243e0c6"
-export const VTK08_MODEL = "tools/formal-verification/verification/vtk08c5.completion-admission-qualification.dfy"
-export const VTK08_VERIFIED = 67
-export const VTK08_DAFNY_VERSION = "4.11.0"
-export const VTK08C7_WITNESS_GATE = "tools/formal-verification/verification/vtk08c7.witness-correspondence.ts"
-export const VTK08C7_MODEL_MUTANTS_GATE = "tools/formal-verification/verification/vtk08c7.model-mutants.ts"
-export const VTK08C7_PRODUCTION_MUTANTS_GATE = "tools/formal-verification/verification/vtk08c7.production-mutants.ts"
-
-
+export const VTK08_MODEL_SHA =
+	"d620d6ab5bfc2f29e916d746e0976a895352b13dc740ae8102721c94e243e0c6";
+export const VTK08_MODEL =
+	"tools/formal-verification/verification/vtk08c5.completion-admission-qualification.dfy";
+export const VTK08_VERIFIED = 67;
+export const VTK08_DAFNY_VERSION = "4.11.0";
+export const VTK08C7_WITNESS_GATE =
+	"tools/formal-verification/verification/vtk08c7.witness-correspondence.ts";
+export const VTK08C7_MODEL_MUTANTS_GATE =
+	"tools/formal-verification/verification/vtk08c7.model-mutants.ts";
+export const VTK08C7_PRODUCTION_MUTANTS_GATE =
+	"tools/formal-verification/verification/vtk08c7.production-mutants.ts";
 
 /** The EXACT committed witness roster (C2/C3/C4/C6 applicable cases). */
 export const VTK08_WITNESS_SUITES: readonly Vtk08WitnessSuiteSpec[] = [
 	{
-		suite: "apps/vscode/src/sdk/__tests__/vtk08c2.mandatory-work-authority.discriminator.test.ts",
+		suite:
+			"apps/vscode/src/sdk/__tests__/vtk08c2.mandatory-work-authority.discriminator.test.ts",
 		requiredCaseIds: ["A01", "A02", "A03", "A04"],
 	},
 	{
-		suite: "apps/vscode/src/sdk/__tests__/vtk08c3.cross-authority.composition.witness.test.ts",
+		suite:
+			"apps/vscode/src/sdk/__tests__/vtk08c3.cross-authority.composition.witness.test.ts",
 		requiredCaseIds: ["A05-W", "A05-O", "A05-Autonomy"],
 	},
 	{
-		suite: "apps/vscode/src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts",
-		requiredCaseIds: ["HJ01", "HJ02", "HJ03", "OP04", "OP04b", "OP01", "OP02", "OP03", "F01", "F02", "F03"],
+		suite:
+			"apps/vscode/src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts",
+		requiredCaseIds: [
+			"HJ01",
+			"HJ02",
+			"HJ03",
+			"OP04",
+			"OP04b",
+			"OP01",
+			"OP02",
+			"OP03",
+			"F01",
+			"F02",
+			"F03",
+		],
 	},
 	{
-		suite: "apps/vscode/src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts",
+		suite:
+			"apps/vscode/src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts",
 		requiredCaseIds: [
 			"B01",
 			"B03",
@@ -2324,7 +2773,7 @@ export const VTK08_WITNESS_SUITES: readonly Vtk08WitnessSuiteSpec[] = [
 			"CP11f",
 		],
 	},
-]
+];
 
 /** The EXACT model-layer mutation roster (M01-M08, 9 variants: M04a/M04b). */
 export const VTK08_MODEL_MUTANT_IDS: readonly string[] = [
@@ -2337,7 +2786,7 @@ export const VTK08_MODEL_MUTANT_IDS: readonly string[] = [
 	"M06",
 	"M07",
 	"M08",
-]
+];
 
 /**
  * The EXACT production-mapping mutation roster: the eight M01-M08 families PLUS
@@ -2355,7 +2804,7 @@ export const VTK08_PRODUCTION_MUTANT_IDS: readonly string[] = [
 	"M07",
 	"M07-per-job",
 	"M08",
-]
+];
 
 export const VTK_08_COMPLETION_ADMISSION_TARGET: Vtk08TargetSpec = {
 	targetId: "vtk-08-completion-admission",
@@ -2363,16 +2812,29 @@ export const VTK_08_COMPLETION_ADMISSION_TARGET: Vtk08TargetSpec = {
 	modelSha256: VTK08_MODEL_SHA,
 	expectedVerified: VTK08_VERIFIED,
 	dafnyVersion: VTK08_DAFNY_VERSION,
-	forbidTokens: ["assume", "axiom", "{:verify false}", "{:axiom}", "decreases *"],
+	forbidTokens: [
+		"assume",
+		"axiom",
+		"{:verify false}",
+		"{:axiom}",
+		"decreases *",
+	],
 	witnessSuites: VTK08_WITNESS_SUITES,
-	requiredExternalGateIds: ["witness-correspondence", "model-mutation", "production-mutation"],
+	requiredExternalGateIds: [
+		"witness-correspondence",
+		"model-mutation",
+		"production-mutation",
+	],
 	externalGates: [
 		{
 			gateId: "witness-correspondence",
 			gate: VTK08C7_WITNESS_GATE,
 			receiptName: "witness-correspondence-receipt.txt",
 			evidenceEnv: "VTK08_EVIDENCE_OUT",
-			markers: ["VTK08C7_WITNESS_CORRESPONDENCE=PASS", "VTK08C7_WITNESS_REQUIRED_FAILED=0"],
+			markers: [
+				"VTK08C7_WITNESS_CORRESPONDENCE=PASS",
+				"VTK08C7_WITNESS_REQUIRED_FAILED=0",
+			],
 			forbiddenKeys: ["FAILURE"],
 		},
 		{
@@ -2414,7 +2876,7 @@ export const VTK_08_COMPLETION_ADMISSION_TARGET: Vtk08TargetSpec = {
 		"tools/formal-verification/gate/kernels.ts",
 		"tools/formal-verification/verification/vtk08c6.model-mutants.ts",
 	],
-}
+};
 
 // ---------------------------------------------------------------------------
 // ACT-CLINEMM-VTK-09-C1-PUBLICATION-FENCING-CANONICAL-QUALIFICATION-01
@@ -2427,14 +2889,20 @@ export const VTK_08_COMPLETION_ADMISSION_TARGET: Vtk08TargetSpec = {
 // incumbent producer the gate executes FRESH into an invocation-owned dir.
 // ---------------------------------------------------------------------------
 
-export const VTK09_MODEL = "tools/formal-verification/verification/vtk09.publication-fence.dfy"
-export const VTK09_MODEL_SHA = "6f1ff73de6eb1790a3e3ed2ad2295f9f206852214b4055fa5ca9ec623d61145d"
-export const VTK09_VERIFIED = 59
-export const VTK09_DAFNY_VERSION = "4.11.0"
-export const VTK09C1_CORRESPONDENCE_GATE = "tools/formal-verification/verification/vtk09c1.correspondence.ts"
-export const VTK09C1_MODEL_MUTANTS_GATE = "tools/formal-verification/verification/vtk09c1.model-mutants.ts"
-export const VTK09C1_PRODUCTION_MUTANTS_GATE = "tools/formal-verification/verification/vtk09c1.production-mutants.ts"
-export const VTK09_DIFFERENTIAL = "tools/formal-verification/verification/vtk09.differential.ts"
+export const VTK09_MODEL =
+	"tools/formal-verification/verification/vtk09.publication-fence.dfy";
+export const VTK09_MODEL_SHA =
+	"6f1ff73de6eb1790a3e3ed2ad2295f9f206852214b4055fa5ca9ec623d61145d";
+export const VTK09_VERIFIED = 59;
+export const VTK09_DAFNY_VERSION = "4.11.0";
+export const VTK09C1_CORRESPONDENCE_GATE =
+	"tools/formal-verification/verification/vtk09c1.correspondence.ts";
+export const VTK09C1_MODEL_MUTANTS_GATE =
+	"tools/formal-verification/verification/vtk09c1.model-mutants.ts";
+export const VTK09C1_PRODUCTION_MUTANTS_GATE =
+	"tools/formal-verification/verification/vtk09c1.production-mutants.ts";
+export const VTK09_DIFFERENTIAL =
+	"tools/formal-verification/verification/vtk09.differential.ts";
 
 export const VTK09_WITNESS_SUITES: readonly Vtk08WitnessSuiteSpec[] = [
 	{
@@ -2454,7 +2922,8 @@ export const VTK09_WITNESS_SUITES: readonly Vtk08WitnessSuiteSpec[] = [
 		],
 	},
 	{
-		suite: "apps/vscode/src/sdk/__tests__/vtk09c2.superseded-identity.witness.test.ts",
+		suite:
+			"apps/vscode/src/sdk/__tests__/vtk09c2.superseded-identity.witness.test.ts",
 		requiredCaseIds: [
 			"VTK09C2-P01",
 			"VTK09C2-P02",
@@ -2465,7 +2934,7 @@ export const VTK09_WITNESS_SUITES: readonly Vtk08WitnessSuiteSpec[] = [
 			"VTK09C2-P07",
 		],
 	},
-]
+];
 
 /** Model-layer mutation roster (surgical edits to the frozen model). */
 export const VTK09_MODEL_MUTANT_IDS: readonly string[] = [
@@ -2478,7 +2947,7 @@ export const VTK09_MODEL_MUTANT_IDS: readonly string[] = [
 	"M08_ACCEPTALL",
 	"M09_OWNERSHIP_NO_BUMP",
 	"M10_INVALIDATE_NOOP",
-]
+];
 
 /**
  * Production-mutation SPECS (real source injection into the production
@@ -2493,101 +2962,105 @@ export const VTK09_MODEL_MUTANT_IDS: readonly string[] = [
  * the independently admitted expectation and the executed roster cannot drift.
  */
 export interface Vtk09ProductionMutantSpec {
-	readonly id: string
+	readonly id: string;
 	/** Repo-relative production subject the anchored edit is applied to. */
-	readonly file: string
-	readonly defect: string
+	readonly file: string;
+	readonly defect: string;
 	/** EXACT production text to replace; must occur exactly once. */
-	readonly from: string
-	readonly to: string
+	readonly from: string;
+	readonly to: string;
 	/** The registered witness CASE id that must fail for a KILL. */
-	readonly designatedCase: string
+	readonly designatedCase: string;
 	/** Registered witness suite carrying the designated case (defaults to suites[0]). */
-	readonly suite?: string
+	readonly suite?: string;
 }
 
-const VTK09_PTS = "apps/vscode/src/sdk/published-task-state.ts"
-const VTK09_CSA = "apps/vscode/src/sdk/control-seam/control-seam-authority.ts"
-const VTK09_CTRL = "apps/vscode/src/sdk/SdkController.ts"
+const VTK09_PTS = "apps/vscode/src/sdk/published-task-state.ts";
+const VTK09_CSA = "apps/vscode/src/sdk/control-seam/control-seam-authority.ts";
+const VTK09_CTRL = "apps/vscode/src/sdk/SdkController.ts";
 
-export const VTK09_PRODUCTION_MUTANT_SPECS: readonly Vtk09ProductionMutantSpec[] = [
-	{
-		id: "P01_EPOCH_FENCE_REMOVED",
-		file: VTK09_PTS,
-		defect: "lower-epoch fence removed",
-		from: "\t\t\tif (record.epoch < current.epoch) {\n\t\t\t\treturn false\n\t\t\t}\n\t\t\tconst sameIdentity",
-		to: "\t\t\tconst sameIdentity",
-		designatedCase: "VTK09C1-F02",
-	},
-	{
-		id: "P02_NEST_IDENTITY",
-		file: VTK09_PTS,
-		defect: "parent defect restored (epoch fence nested in identity scope)",
-		from: "\t\t\tif (record.epoch < current.epoch) {\n\t\t\t\treturn false\n\t\t\t}",
-		to: "\t\t\tif (current.sessionId === record.sessionId && current.taskId === record.taskId && record.epoch < current.epoch) {\n\t\t\t\treturn false\n\t\t\t}",
-		designatedCase: "VTK09C1-F02",
-	},
-	{
-		id: "P03_REVERSE_ORDER",
-		file: VTK09_PTS,
-		defect: "same-epoch ordering reversed",
-		from: "record.epoch === current.epoch && record.stateVersion <= current.stateVersion",
-		to: "record.epoch === current.epoch && record.stateVersion >= current.stateVersion",
-		designatedCase: "VTK09C1-F05",
-	},
-	{
-		id: "P04_CONSERVE_BROKEN",
-		file: VTK09_PTS,
-		defect: "stale rejection mutates the conserved record",
-		from: "\t\t\tif (record.epoch < current.epoch) {\n\t\t\t\treturn false\n\t\t\t}",
-		to: "\t\t\tif (record.epoch < current.epoch) {\n\t\t\t\tthis.record = freezeRecord(record)\n\t\t\t\treturn false\n\t\t\t}",
-		designatedCase: "VTK09C1-F02",
-	},
-	{
-		id: "P05_READFENCE_IDENTITY",
-		file: VTK09_CSA,
-		defect: "read fence drops the session identity check",
-		from: "\tif (!activeSessionId || published.sessionId !== activeSessionId) {\n\t\treturn undefined\n\t}",
-		to: "",
-		designatedCase: "VTK09C1-F09",
-	},
-	{
-		id: "P06_READFENCE_EPOCH",
-		file: VTK09_CSA,
-		defect: "read fence drops the epoch check",
-		from: "\tif (currentEpoch === undefined || published.epoch !== currentEpoch) {\n\t\treturn undefined\n\t}",
-		to: "\tif (currentEpoch === undefined) {\n\t\treturn undefined\n\t}",
-		designatedCase: "VTK09C1-F09",
-	},
-	{
-		id: "P07_REJECT_ALL",
-		file: VTK09_PTS,
-		defect: "every publication is rejected (non-vacuity removed)",
-		from: "\t\tthis.record = freezeRecord(record)\n\t\treturn true",
-		to: "\t\treturn false",
-		designatedCase: "VTK09C1-F01",
-	},
-	{
-		id: "P08_PROVENANCE_CORRUPT",
-		file: VTK09_PTS,
-		defect: "accepted provenance payload corrupted (seq shifted)",
-		from: "\t\tprojection: Object.freeze({ ...record.projection }),",
-		to: "\t\tprojection: Object.freeze({ ...record.projection, seq: record.projection.seq + 1 }),",
-		designatedCase: "VTK09C1-F08",
-	},
-	{
-		id: "P09_OWNERSHIP_EPOCH_ADVANCE_REMOVED",
-		file: VTK09_CTRL,
-		defect: "real ownership transition no longer advances the epoch (bumpEpoch removed from resetMessageTranslatorAndFence)",
-		from: "\t\tthis.messageTranslatorState.getMinter().bumpEpoch()\n\t\t// ACT-CLINEMM-MCP-TASK-STATE-PROJECTION01: an epoch transition",
-		to: "\t\t// ACT-CLINEMM-MCP-TASK-STATE-PROJECTION01: an epoch transition",
-		designatedCase: "VTK09C2-P02",
-		suite: "apps/vscode/src/sdk/__tests__/vtk09c2.superseded-identity.witness.test.ts",
-	},
-]
+export const VTK09_PRODUCTION_MUTANT_SPECS: readonly Vtk09ProductionMutantSpec[] =
+	[
+		{
+			id: "P01_EPOCH_FENCE_REMOVED",
+			file: VTK09_PTS,
+			defect: "lower-epoch fence removed",
+			from: "\t\t\tif (record.epoch < current.epoch) {\n\t\t\t\treturn false\n\t\t\t}\n\t\t\tconst sameIdentity",
+			to: "\t\t\tconst sameIdentity",
+			designatedCase: "VTK09C1-F02",
+		},
+		{
+			id: "P02_NEST_IDENTITY",
+			file: VTK09_PTS,
+			defect: "parent defect restored (epoch fence nested in identity scope)",
+			from: "\t\t\tif (record.epoch < current.epoch) {\n\t\t\t\treturn false\n\t\t\t}",
+			to: "\t\t\tif (current.sessionId === record.sessionId && current.taskId === record.taskId && record.epoch < current.epoch) {\n\t\t\t\treturn false\n\t\t\t}",
+			designatedCase: "VTK09C1-F02",
+		},
+		{
+			id: "P03_REVERSE_ORDER",
+			file: VTK09_PTS,
+			defect: "same-epoch ordering reversed",
+			from: "record.epoch === current.epoch && record.stateVersion <= current.stateVersion",
+			to: "record.epoch === current.epoch && record.stateVersion >= current.stateVersion",
+			designatedCase: "VTK09C1-F05",
+		},
+		{
+			id: "P04_CONSERVE_BROKEN",
+			file: VTK09_PTS,
+			defect: "stale rejection mutates the conserved record",
+			from: "\t\t\tif (record.epoch < current.epoch) {\n\t\t\t\treturn false\n\t\t\t}",
+			to: "\t\t\tif (record.epoch < current.epoch) {\n\t\t\t\tthis.record = freezeRecord(record)\n\t\t\t\treturn false\n\t\t\t}",
+			designatedCase: "VTK09C1-F02",
+		},
+		{
+			id: "P05_READFENCE_IDENTITY",
+			file: VTK09_CSA,
+			defect: "read fence drops the session identity check",
+			from: "\tif (!activeSessionId || published.sessionId !== activeSessionId) {\n\t\treturn undefined\n\t}",
+			to: "",
+			designatedCase: "VTK09C1-F09",
+		},
+		{
+			id: "P06_READFENCE_EPOCH",
+			file: VTK09_CSA,
+			defect: "read fence drops the epoch check",
+			from: "\tif (currentEpoch === undefined || published.epoch !== currentEpoch) {\n\t\treturn undefined\n\t}",
+			to: "\tif (currentEpoch === undefined) {\n\t\treturn undefined\n\t}",
+			designatedCase: "VTK09C1-F09",
+		},
+		{
+			id: "P07_REJECT_ALL",
+			file: VTK09_PTS,
+			defect: "every publication is rejected (non-vacuity removed)",
+			from: "\t\tthis.record = freezeRecord(record)\n\t\treturn true",
+			to: "\t\treturn false",
+			designatedCase: "VTK09C1-F01",
+		},
+		{
+			id: "P08_PROVENANCE_CORRUPT",
+			file: VTK09_PTS,
+			defect: "accepted provenance payload corrupted (seq shifted)",
+			from: "\t\tprojection: Object.freeze({ ...record.projection }),",
+			to: "\t\tprojection: Object.freeze({ ...record.projection, seq: record.projection.seq + 1 }),",
+			designatedCase: "VTK09C1-F08",
+		},
+		{
+			id: "P09_OWNERSHIP_EPOCH_ADVANCE_REMOVED",
+			file: VTK09_CTRL,
+			defect:
+				"real ownership transition no longer advances the epoch (bumpEpoch removed from resetMessageTranslatorAndFence)",
+			from: "\t\tthis.messageTranslatorState.getMinter().bumpEpoch()\n\t\t// ACT-CLINEMM-MCP-TASK-STATE-PROJECTION01: an epoch transition",
+			to: "\t\t// ACT-CLINEMM-MCP-TASK-STATE-PROJECTION01: an epoch transition",
+			designatedCase: "VTK09C2-P02",
+			suite:
+				"apps/vscode/src/sdk/__tests__/vtk09c2.superseded-identity.witness.test.ts",
+		},
+	];
 
 /** Production-mutation roster (derived from the SPECS above: one registry). */
-export const VTK09_PRODUCTION_MUTANT_IDS: readonly string[] = VTK09_PRODUCTION_MUTANT_SPECS.map((s) => s.id)
+export const VTK09_PRODUCTION_MUTANT_IDS: readonly string[] =
+	VTK09_PRODUCTION_MUTANT_SPECS.map((s) => s.id);
 
 export const VTK_09_PUBLICATION_FENCING_TARGET: Vtk08TargetSpec = {
 	targetId: "vtk-09-publication-fencing",
@@ -2595,9 +3068,19 @@ export const VTK_09_PUBLICATION_FENCING_TARGET: Vtk08TargetSpec = {
 	modelSha256: VTK09_MODEL_SHA,
 	expectedVerified: VTK09_VERIFIED,
 	dafnyVersion: VTK09_DAFNY_VERSION,
-	forbidTokens: ["assume", "axiom", "{:verify false}", "{:axiom}", "decreases *"],
+	forbidTokens: [
+		"assume",
+		"axiom",
+		"{:verify false}",
+		"{:axiom}",
+		"decreases *",
+	],
 	witnessSuites: VTK09_WITNESS_SUITES,
-	requiredExternalGateIds: ["correspondence", "model-mutation", "production-mutation"],
+	requiredExternalGateIds: [
+		"correspondence",
+		"model-mutation",
+		"production-mutation",
+	],
 	externalGates: [
 		{
 			gateId: "correspondence",
@@ -2679,7 +3162,7 @@ export const VTK_09_PUBLICATION_FENCING_TARGET: Vtk08TargetSpec = {
 		"tools/formal-verification/gate/vtk-qualify.ts",
 		"tools/formal-verification/gate/kernels.ts",
 	],
-}
+};
 // ---------------------------------------------------------------------------
 // ACT-CLINEMM-VTK-AA-01-C3-C4 — REGISTERED CONSUMER AUTO-APPROVAL AUTHORITY
 // TARGET (`--target vtk-aa-01-auto-approval-authority`).
@@ -2693,57 +3176,86 @@ export const VTK_09_PUBLICATION_FENCING_TARGET: Vtk08TargetSpec = {
 // receipt, a historical transcript, or a count-only attestation.
 // ---------------------------------------------------------------------------
 
-export type VtkAaExternalGateId = "formal-verify" | "proof-mutation" | "correspondence" | "production-mutation"
+export type VtkAaExternalGateId =
+	| "formal-verify"
+	| "proof-mutation"
+	| "correspondence"
+	| "production-mutation";
 
 export interface VtkAaExternalGateSpec {
-	readonly gateId: VtkAaExternalGateId
-	readonly gate: string
-	readonly receiptName: string
-	readonly evidenceEnv: string
-	readonly markers: readonly string[]
-	readonly forbiddenKeys?: readonly string[]
+	readonly gateId: VtkAaExternalGateId;
+	readonly gate: string;
+	readonly receiptName: string;
+	readonly evidenceEnv: string;
+	readonly markers: readonly string[];
+	readonly forbiddenKeys?: readonly string[];
 }
 
 export interface VtkAaTargetSpec {
-	readonly targetId: string
-	readonly model: string
-	readonly modelSha256: string
-	readonly expectedVerified: number
-	readonly dafnyVersion: string
-	readonly requiredLemmas: number
-	readonly requiredWitnesses: number
-	readonly forbidTokens: readonly string[]
-	readonly requiredExternalGateIds: readonly VtkAaExternalGateId[]
-	readonly externalGates: readonly VtkAaExternalGateSpec[]
-	readonly proofMutantIds: readonly string[]
-	readonly productionMutantIds: readonly string[]
-	readonly requiredRowIds: readonly string[]
-	readonly rosterRowIds: readonly string[]
-	readonly bindingFiles: readonly string[]
+	readonly targetId: string;
+	readonly model: string;
+	readonly modelSha256: string;
+	readonly expectedVerified: number;
+	readonly dafnyVersion: string;
+	readonly requiredLemmas: number;
+	readonly requiredWitnesses: number;
+	readonly forbidTokens: readonly string[];
+	readonly requiredExternalGateIds: readonly VtkAaExternalGateId[];
+	readonly externalGates: readonly VtkAaExternalGateSpec[];
+	readonly proofMutantIds: readonly string[];
+	readonly productionMutantIds: readonly string[];
+	readonly requiredRowIds: readonly string[];
+	readonly rosterRowIds: readonly string[];
+	readonly bindingFiles: readonly string[];
 }
 
-export const AA01_MODEL = AA01_MODEL_PATH
-export const AA01_MODEL_SHA = AA01_MODEL_SHA256
-export const AA01_VERIFIED = 106
-export const AA01_DAFNY_VERSION = "4.11.0"
-export const AA01_REQUIRED_LEMMAS = 73
-export const AA01_REQUIRED_WITNESSES = 18
-export const AA01_FORMAL_VERIFY_GATE = "tools/formal-verification/verification/aa01.formal-verify.ts"
-export const AA01_PROOF_MUTANTS_GATE = "tools/formal-verification/verification/aa01.mutants.ts"
-export const AA01_CORRESPONDENCE_GATE = "tools/formal-verification/verification/aa01c3c4.correspondence.ts"
-export const AA01_PRODUCTION_MUTANTS_GATE = "tools/formal-verification/verification/aa01c3c4.production-mutants.ts"
-export const AA01_ROSTER_PATH = "tools/formal-verification/verification/aa01c3c4.roster.ts"
+export const AA01_MODEL = AA01_MODEL_PATH;
+export const AA01_MODEL_SHA = AA01_MODEL_SHA256;
+export const AA01_VERIFIED = 106;
+export const AA01_DAFNY_VERSION = "4.11.0";
+export const AA01_REQUIRED_LEMMAS = 73;
+export const AA01_REQUIRED_WITNESSES = 18;
+export const AA01_FORMAL_VERIFY_GATE =
+	"tools/formal-verification/verification/aa01.formal-verify.ts";
+export const AA01_PROOF_MUTANTS_GATE =
+	"tools/formal-verification/verification/aa01.mutants.ts";
+export const AA01_CORRESPONDENCE_GATE =
+	"tools/formal-verification/verification/aa01c3c4.correspondence.ts";
+export const AA01_PRODUCTION_MUTANTS_GATE =
+	"tools/formal-verification/verification/aa01c3c4.production-mutants.ts";
+export const AA01_ROSTER_PATH =
+	"tools/formal-verification/verification/aa01c3c4.roster.ts";
 export const AA01_PRODUCTION_ROSTER_PATH =
-	"tools/formal-verification/verification/aa01c3c4.production-mutants.roster.ts"
+	"tools/formal-verification/verification/aa01c3c4.production-mutants.roster.ts";
 
 /** Exact proof-layer mutation roster (M01–M20, M20b, M21). */
 export const AA01_PROOF_MUTANT_IDS: readonly string[] = [
-	"M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09", "M10",
-	"M11", "M12", "M13", "M14", "M15", "M16", "M17", "M18", "M19", "M20",
-	"M20b", "M21",
-]
+	"M01",
+	"M02",
+	"M03",
+	"M04",
+	"M05",
+	"M06",
+	"M07",
+	"M08",
+	"M09",
+	"M10",
+	"M11",
+	"M12",
+	"M13",
+	"M14",
+	"M15",
+	"M16",
+	"M17",
+	"M18",
+	"M19",
+	"M20",
+	"M20b",
+	"M21",
+];
 
-export const AA01_PRODUCTION_MUTANT_IDS: readonly string[] = AA01C3C4_PRODUCTION_MUTANT_IDS
+export const AA01_PRODUCTION_MUTANT_IDS: readonly string[] =
+	AA01C3C4_PRODUCTION_MUTANT_IDS;
 
 export const AA01_EXTERNAL_GATES: readonly VtkAaExternalGateSpec[] = [
 	{
@@ -2825,7 +3337,7 @@ export const AA01_EXTERNAL_GATES: readonly VtkAaExternalGateSpec[] = [
 		],
 		forbiddenKeys: ["FAILURE"],
 	},
-]
+];
 
 export const VTK_AA_01_TARGET: VtkAaTargetSpec = {
 	targetId: "vtk-aa-01-auto-approval-authority",
@@ -2835,8 +3347,19 @@ export const VTK_AA_01_TARGET: VtkAaTargetSpec = {
 	dafnyVersion: AA01_DAFNY_VERSION,
 	requiredLemmas: AA01_REQUIRED_LEMMAS,
 	requiredWitnesses: AA01_REQUIRED_WITNESSES,
-	forbidTokens: ["assume", "axiom", "{:verify false}", "{:axiom}", "decreases *"],
-	requiredExternalGateIds: ["formal-verify", "proof-mutation", "correspondence", "production-mutation"],
+	forbidTokens: [
+		"assume",
+		"axiom",
+		"{:verify false}",
+		"{:axiom}",
+		"decreases *",
+	],
+	requiredExternalGateIds: [
+		"formal-verify",
+		"proof-mutation",
+		"correspondence",
+		"production-mutation",
+	],
 	externalGates: AA01_EXTERNAL_GATES,
 	proofMutantIds: AA01_PROOF_MUTANT_IDS,
 	productionMutantIds: AA01_PRODUCTION_MUTANT_IDS,
@@ -2857,7 +3380,7 @@ export const VTK_AA_01_TARGET: VtkAaTargetSpec = {
 		"tools/formal-verification/gate/vtk-qualify.ts",
 		"tools/formal-verification/gate/kernels.ts",
 	],
-}
+};
 
 // ---------------------------------------------------------------------------
 // ACT-CLINEMM-OPD-01-C5 — CANONICAL REGISTRATION of the OPD BACKEND target
@@ -2880,98 +3403,167 @@ export const VTK_AA_01_TARGET: VtkAaTargetSpec = {
 
 export interface OpdModelSpec {
 	/** Stable identity used in receipts. */
-	readonly id: string
+	readonly id: string;
 	/** Repository-relative committed Dafny model. */
-	readonly path: string
+	readonly path: string;
 	/** Frozen SHA-256 of the model (source-bound; the certified artifact). */
-	readonly sha256: string
+	readonly sha256: string;
 	/** Frozen exact verified-declaration count. */
-	readonly expectedVerified: number
+	readonly expectedVerified: number;
 }
 
 export interface OpdExternalGateSpec {
-	readonly gateId: "correspondence"
-	readonly gate: string
-	readonly receiptName: string
+	readonly gateId: "correspondence";
+	readonly gate: string;
+	readonly receiptName: string;
 	/** EXACT `KEY=VALUE` lines that must be present, parsed as exact key/value. */
-	readonly markers: readonly string[]
+	readonly markers: readonly string[];
 	/** Exact keys that must NEVER appear in a PASS receipt. */
-	readonly forbiddenKeys?: readonly string[]
+	readonly forbiddenKeys?: readonly string[];
 }
 
 export interface OpdTargetSpec {
-	readonly targetId: string
+	readonly targetId: string;
 	/** The two frozen Dafny models that MUST both verify (never one-includes-other). */
-	readonly models: readonly OpdModelSpec[]
+	readonly models: readonly OpdModelSpec[];
 	/** The independent resolver oracle (shared by CORP rows). */
-	readonly oracle: string
-	readonly oracleSha256: string
+	readonly oracle: string;
+	readonly oracleSha256: string;
 	/** The versioned successor correspondence driver (imports compiled dist). */
-	readonly driver: string
+	readonly driver: string;
 	/** The frozen exact 33-witness roster + validator. */
-	readonly roster: string
+	readonly roster: string;
 	/** The shared A02 source-admission validator (no dist import). */
-	readonly admission: string
+	readonly admission: string;
 	/** The versioned source-bound manifest. */
-	readonly manifest: string
+	readonly manifest: string;
 	/** The dedicated Vitest route whose AFV freshness is admitted pre-import. */
-	readonly afvRoute: string
+	readonly afvRoute: string;
 	/** The AFV specifier set (selected compiled @cline artifacts). */
-	readonly afvSpecifiers: readonly string[]
+	readonly afvSpecifiers: readonly string[];
 	/** The 13 semantic mutant ids (C3-C3 M1–M10 + C8 M1–M3). */
-	readonly mutantIds: readonly string[]
+	readonly mutantIds: readonly string[];
 	/** Repository-relative mutant directory. */
-	readonly mutantDir: string
+	readonly mutantDir: string;
 	/** Static no-bypass tokens forbidden in both models. */
-	readonly forbidTokens: readonly string[]
+	readonly forbidTokens: readonly string[];
 	/** Expected CORP independent-oracle row cardinality (cross-check only). */
-	readonly expectedCorpRows: number
+	readonly expectedCorpRows: number;
 	/** Expected production-seam witness cardinality (33). */
-	readonly expectedSeamWitnesses: number
-	readonly externalGates: readonly OpdExternalGateSpec[]
-	readonly bindingFiles: readonly string[]
+	readonly expectedSeamWitnesses: number;
+	readonly externalGates: readonly OpdExternalGateSpec[];
+	readonly bindingFiles: readonly string[];
 }
 
-const OPD_HERE = "tools/formal-verification/verification"
-const OPD_MODEL_C3C3_SHA = "f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd"
-const OPD_MODEL_C8_SHA = "f3eee91e0e6e3257877b444287dc6c32e2a7c3b6b569897c1274bd1e3cbf6905"
-const OPD_ORACLE_SHA = "25cbe6ac5300dd6a2ac6c6029de0b4a572ddabd46dd2edd939da73b68142219d"
-const OPD_MODEL_C3C3_VERIFIED = 70
-const OPD_MODEL_C8_VERIFIED = 32
+const OPD_HERE = "tools/formal-verification/verification";
+const OPD_MODEL_C3C3_SHA =
+	"f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd";
+const OPD_MODEL_C8_SHA =
+	"f3eee91e0e6e3257877b444287dc6c32e2a7c3b6b569897c1274bd1e3cbf6905";
+const OPD_ORACLE_SHA =
+	"25cbe6ac5300dd6a2ac6c6029de0b4a572ddabd46dd2edd939da73b68142219d";
+const OPD_MODEL_C3C3_VERIFIED = 70;
+const OPD_MODEL_C8_VERIFIED = 32;
 // ACT-CLINEMM-OPD-01-A02-SOURCE-ADMISSION-SUCCESSOR-QUALIFICATION-01 — the
 // successor model (P1-P6) is verified fresh alongside the two frozen predecessor
 // models; its frozen sha256 and exact verification count are bound here.
-const OPD_MODEL_C5C5_SHA = "bb4a4dc39c1f40053a193c6b2dfa5d4ef8a6d01b47968c656d7ffaedd3a672d9"
-const OPD_MODEL_C5C5_VERIFIED = 61
-export const OPD_CORP_ROW_COUNT = 27
-export const OPD_SEAM_WITNESS_COUNT = 33
-export const OPD_C5C5_ROW_COUNT = 21
-export const OPD_C5C5_CONTROL_COUNT = 8
+const OPD_MODEL_C5C5_SHA =
+	"bb4a4dc39c1f40053a193c6b2dfa5d4ef8a6d01b47968c656d7ffaedd3a672d9";
+const OPD_MODEL_C5C5_VERIFIED = 61;
+// ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 — the C13 closure is registered
+// alongside the incumbent models WITHOUT replacing any of them. The frozen C10
+// composed-owner-lifecycle model and the VERSIONED C13 successor harness
+// (opd01c9c1c13.harness.dfy, which re-includes C10 byte-exact and emits the ten
+// corrected C11 rows) are bound here by their current SHA-256 and the exact
+// verified-declaration counts observed on the qualified subject (22 and 9).
+// Qualification-only target metadata; no production surface.
+const OPD_MODEL_C10_SHA =
+	"090c498e09bf0ec175b692254f8d3b7c305086ad5274050bcc6cd4d53d8a263f";
+const OPD_MODEL_C10_VERIFIED = 22;
+const OPD_MODEL_C13_SHA =
+	"6a8ded5598f80036a5ea3c5caba663d068a073b439dc19b0898a8a0fd59e8cc4";
+const OPD_MODEL_C13_VERIFIED = 9;
+export const OPD_CORP_ROW_COUNT = 27;
+export const OPD_SEAM_WITNESS_COUNT = 33;
+export const OPD_C5C5_ROW_COUNT = 21;
+export const OPD_C5C5_CONTROL_COUNT = 8;
 export const OPD_MUTANT_IDS: readonly string[] = [
-	"c3c3_m1", "c3c3_m2", "c3c3_m3", "c3c3_m4", "c3c3_m5", "c3c3_m6", "c3c3_m7", "c3c3_m8", "c3c3_m9", "c3c3_m10",
-	"c8_m1", "c8_m2", "c8_m3",
-	"c5c5_m1", "c5c5_m2", "c5c5_m3", "c5c5_m4", "c5c5_m5", "c5c5_m6",
-	"c5c5_m7", "c5c5_m8", "c5c5_m9", "c5c5_m10", "c5c5_m11", "c5c5_m12",
-]
+	"c3c3_m1",
+	"c3c3_m2",
+	"c3c3_m3",
+	"c3c3_m4",
+	"c3c3_m5",
+	"c3c3_m6",
+	"c3c3_m7",
+	"c3c3_m8",
+	"c3c3_m9",
+	"c3c3_m10",
+	"c8_m1",
+	"c8_m2",
+	"c8_m3",
+	"c5c5_m1",
+	"c5c5_m2",
+	"c5c5_m3",
+	"c5c5_m4",
+	"c5c5_m5",
+	"c5c5_m6",
+	"c5c5_m7",
+	"c5c5_m8",
+	"c5c5_m9",
+	"c5c5_m10",
+	"c5c5_m11",
+	"c5c5_m12",
+];
 // ACT-CLINEMM-OPD-01-A02-SOURCE-ADMISSION-SUCCESSOR-QUALIFICATION-01 — versioned
 // successor manifest. The C5-C1 … C5-C4 manifests are preserved byte-exact. The
 // C5-C5 successor binds the genuine OPD-owned production delta (C8-C1 + C8-C1-C1
 // in sdk-session-event-coordinator.ts), the NEW dependency module those bytes
 // consume (terminal-occurrence-attribution.ts), the successor proof/harness
 // (model, oracle, driver) and the 12 successor semantic mutants.
-export const OPD_MANIFEST = `${OPD_HERE}/opd01c5c5.correspondence.manifest.json`
-export const OPD_IDENTITY_SETS = `${OPD_HERE}/opd01c5.identity-sets.ts`
-export const OPD_DRIVER = `${OPD_HERE}/opd01c5.formal-verify.ts`
-export const OPD_ROSTER = `${OPD_HERE}/opd01c5.witness.roster.ts`
-export const OPD_ADMISSION = `${OPD_HERE}/opd01c5.source-admission.ts`
-export const OPD_AFV_ROUTE = "apps/vscode/vitest.config.opd01c3c9.ts"
+export const OPD_MANIFEST = `${OPD_HERE}/opd01c5c5.correspondence.manifest.json`;
+export const OPD_IDENTITY_SETS = `${OPD_HERE}/opd01c5.identity-sets.ts`;
+export const OPD_DRIVER = `${OPD_HERE}/opd01c5.formal-verify.ts`;
+export const OPD_ROSTER = `${OPD_HERE}/opd01c5.witness.roster.ts`;
+export const OPD_ADMISSION = `${OPD_HERE}/opd01c5.source-admission.ts`;
+export const OPD_AFV_ROUTE = "apps/vscode/vitest.config.opd01c3c9.ts";
 
 export const OPD_TARGET: OpdTargetSpec = {
 	targetId: "opd01-canonical-adversarial-gate",
 	models: [
-		{ id: "c3c3", path: `${OPD_HERE}/opd01c3c3.terminal-application-authority.dfy`, sha256: OPD_MODEL_C3C3_SHA, expectedVerified: OPD_MODEL_C3C3_VERIFIED },
-		{ id: "c8", path: `${OPD_HERE}/opd01c3c8.terminal-admission-atomicity.dfy`, sha256: OPD_MODEL_C8_SHA, expectedVerified: OPD_MODEL_C8_VERIFIED },
-		{ id: "c5c5", path: `${OPD_HERE}/opd01c5c5.source-admission-successor.dfy`, sha256: OPD_MODEL_C5C5_SHA, expectedVerified: OPD_MODEL_C5C5_VERIFIED },
+		{
+			id: "c3c3",
+			path: `${OPD_HERE}/opd01c3c3.terminal-application-authority.dfy`,
+			sha256: OPD_MODEL_C3C3_SHA,
+			expectedVerified: OPD_MODEL_C3C3_VERIFIED,
+		},
+		{
+			id: "c8",
+			path: `${OPD_HERE}/opd01c3c8.terminal-admission-atomicity.dfy`,
+			sha256: OPD_MODEL_C8_SHA,
+			expectedVerified: OPD_MODEL_C8_VERIFIED,
+		},
+		{
+			id: "c5c5",
+			path: `${OPD_HERE}/opd01c5c5.source-admission-successor.dfy`,
+			sha256: OPD_MODEL_C5C5_SHA,
+			expectedVerified: OPD_MODEL_C5C5_VERIFIED,
+		},
+		// ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-13 — the C13 closure. Both are
+		// verified fresh by the gate with their pinned counts (22 / 9); the
+		// successor harness re-includes C10 byte-exact. The incumbent c3c3, c8
+		// and c5c5 entries above are preserved unchanged.
+		{
+			id: "c10",
+			path: `${OPD_HERE}/opd01c9c1c10.composed-owner-lifecycle.dfy`,
+			sha256: OPD_MODEL_C10_SHA,
+			expectedVerified: OPD_MODEL_C10_VERIFIED,
+		},
+		{
+			id: "c13",
+			path: `${OPD_HERE}/opd01c9c1c13.harness.dfy`,
+			sha256: OPD_MODEL_C13_SHA,
+			expectedVerified: OPD_MODEL_C13_VERIFIED,
+		},
 	],
 	oracle: `${OPD_HERE}/opd01c3c3.oracle.ts`,
 	oracleSha256: OPD_ORACLE_SHA,
@@ -2980,10 +3572,21 @@ export const OPD_TARGET: OpdTargetSpec = {
 	admission: OPD_ADMISSION,
 	manifest: OPD_MANIFEST,
 	afvRoute: OPD_AFV_ROUTE,
-	afvSpecifiers: ["@cline/shared", "@cline/llms", "@cline/agents", "@cline/core"],
+	afvSpecifiers: [
+		"@cline/shared",
+		"@cline/llms",
+		"@cline/agents",
+		"@cline/core",
+	],
 	mutantIds: OPD_MUTANT_IDS,
 	mutantDir: `${OPD_HERE}/mutants`,
-	forbidTokens: ["assume", "axiom", "{:verify false}", "{:axiom}", "decreases *"],
+	forbidTokens: [
+		"assume",
+		"axiom",
+		"{:verify false}",
+		"{:axiom}",
+		"decreases *",
+	],
 	expectedCorpRows: OPD_CORP_ROW_COUNT,
 	expectedSeamWitnesses: OPD_SEAM_WITNESS_COUNT,
 	externalGates: [
@@ -3036,5 +3639,4 @@ export const OPD_TARGET: OpdTargetSpec = {
 		"tools/formal-verification/gate/vtk-qualify.ts",
 		"tools/formal-verification/gate/kernels.ts",
 	],
-}
-
+};
