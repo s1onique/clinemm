@@ -135,89 +135,161 @@ authoritative-phase/generation/blocker guard rows, the publication classifier
 
 ---
 
-## 3c. W3b B — actual authoritative-phase discard (EXECUTED, partial)
+## 3c. W3b B — actual authoritative-phase discard (EXECUTED)
 
-A REAL_SEAM observation now exists: an ordinary Q5 marker is deposited (interrupted=false, gen 2)
-and the owned blocker is still outstanding; the REAL `controller.cancelTask()` then commits the
-AUTHORITATIVE `resumable` phase, and the REAL `reevaluateDeferredContinuation()` DISCARDS the marker
-BEFORE the outstanding-blocker branch with no further write.
+REAL_SEAM observations, on disposable-free committed bytes, against the CORRECTED relation
+(`Release10`, C10 model line ``else if rc.authoritativePhase then DiscardMarker(c)`` before the
+blocker branch):
 
-Observed (evidence `evidence/c11-w3b-b-authoritative-phase-discard.log`):
+| branch | real producer | committed phase / writer / seq | marker outcome |
+| --- | --- | --- | --- |
+| resumable | real `controller.cancelTask()` | resumable / `controller-cancel-task` / 5 | **discarded**, no further write |
+| error | real failing producer (`run-failed` -> legacy `error`) | error / `session-event-turn-complete-error` / 7 | **discarded**, `releaseNoWrite=true` |
+| completed | earlier no-response turn then `phase=completed` | completed / commits=1 / submissions=1 | **SURVIVES** (not an authoritative straggler) |
 
-| point | phase | seq | writerId | cause |
-| --- | --- | --- | --- | --- |
-| before cancel | streaming | 2 | `session-event-pending-prompt-submitted` | null |
-| after cancel | resumable | 5 | `controller-cancel-task` | `operator_interruption` |
-| after reevaluate | resumable | 5 | `controller-cancel-task` | `operator_interruption` |
+Evidence: `evidence/c11-w3b-b-authoritative-phase-discard.log`,
+`evidence/c11-w3b-b-error-authoritative-branch.log`,
+`evidence/c11-w3b-b-completed-authoritative-branch.log`.
 
-- Markers: before = `{interrupted: false, ownerGeneration: 2, epoch: 0}`, after = **undefined**.
-- The discard wrote nothing: post-cancel seq/writer identical to pre-reevaluate.
-- **P1 evidence (open defect):** the capture classifies the `controller-cancel-task` resumable
-  publication as `TERMINAL_SETTLEMENT`, although it is an INDEPENDENT cancel/control, not an
-  applied terminal settlement. This is the exact P1 classification gap the ACT flagged; a
-  source-faithful writer/context classifier is **NOT** yet implemented.
+Corrected-relation conservation of the ACTUAL A2b/A2d rows (C11 harness, `Release10`):
+10 corrected rows, `dafny verify` 9 verified / 0 errors on the harness, `dafny audit` 0 findings,
+`dafny build --target:js` 0, `node` emitted 10 rows;
+`CORR_MISMATCHES=[]`, `CORR_COMPARED=4`
+(`evidence/c11-w3b-b-a2b-a2d-corrected-conservation.log`, `evidence/c11-w3b-b-corrected-rows.txt`).
 
-39 tests / 6 files passed (`evidence/c11-w3b-b-authoritative-phase-discard.log`).
+**P1 publication classifier — CLOSED for the observed writers.** The capture now classifies from
+the ACTUAL committed writer/context, not `isTerminalAuthorityPhase` alone:
+`controller-cancel-task` resumable = independent CONTROL (not settlement); the ordinary terminal
+handoff writer = SETTLEMENT (`evidence/c11-p1-publication-classifier.log`).
+F4 authority roster now records THREE DISTINCT writers
+(`...resumable-straggler-preserve`, `...interrupted-resumable`, `...turn-complete-error`)
+(`evidence/c11-f4-terminal-phase-authority-roster.log`).
 
-**Honest limitation:** only the `resumable` authoritative branch has a real-seam witness. The
-`error` and `completed` authoritative branches, the obsolete scope/generation variants, the
-containment/recovery path and the corrected-relation (Release10) rows for these states remain
-**NOT_EXECUTED**.
+## 3d. W3b C — deferredCompletionBarrier requested/applied/control (EXECUTED)
+
+Through the incumbent VCC-03I harness (the C8/C9/C10 controller fixtures carry NO Elm
+completion-authority provider, so Elm consult fail-closes there):
+
+- CONTROL `kind=request_superseded`: 0 requests, 0 commits.
+- REQUESTED: delivered with `heldJobIds`, barrier live at resumable, **0 settlement commits**.
+- APPLIED: completed, **1 commit, 1 submission**.
+- Multiplicity: exactly 1 completed publication per occurrence; same-occurrence repeat adds none;
+  requested-only = 0 completed publications vs independently-applied = 1.
+
+Evidence: `evidence/c11-w3b-c-completion-barrier-req-applied-control.log`,
+`evidence/c11-w3b-c-multiplicity-requested-vs-applied.log`.
+
+## 3e. W2 — fresh pinned verify AND audit (EXECUTED)
+
+Pinned `nix develop path:./tools/formal-verification` (Dafny 4.11.0 / Z3 4.16.0 / Node v22.22.3),
+writable cache override `XDG_CACHE_HOME=/tmp/c11-xdg-cache`:
+
+- `dafny verify` final model (C10 `composed-owner-lifecycle`): **22 verified, 0 errors**.
+- `dafny verify` C11 harness: **9 verified, 0 errors**.
+- `dafny audit` model and harness: **0 findings**.
+- `dafny build --target:js` harness: 0; `node <js>`: **10 rows**.
+- No-bypass/assumption grep: **0 matches** for `assume` / `{:axiom}` / `extern` /
+  `{:verify false}` / bodyless / `{:opaque}` in the C11 harness, the C10 final model and the C10
+  harness.
+
+Evidence: `evidence/c11-w2-verify-final-model.log`, `evidence/c11-w2-audit-final-model.log`,
+`evidence/c11-w2-no-bypass-assumption-audit.log`, `evidence/c11-w3b-a-verify-harness.log`,
+`evidence/c11-w3b-a-audit-harness.log`, `evidence/c11-w3b-a-build.log`.
+
+## 3f. W3c — semantic mutants and controls (EXECUTED, PARTIAL)
+
+Disposable copies under `/tmp/opd11-scratch/mutants/<id>` of
+`tools/formal-verification/verification/*.dfy`; ONLY the named copy was mutated; the workspace and
+frozen bytes were never touched. Kill criterion: the target invoked semantic VC at the **MODEL**
+`dafny verify` (a harness verify on a mutant still reports 9 verified — the harness does not
+re-verify the included model's lemmas), or an actual EXECUTABLE mismatch.
+
+| ID | perturbation | result |
+| --- | --- | --- |
+| M6c | invalid-scope RETAIN | KILLED 19v/3e |
+| M5 | scope fence removed | KILLED 19v/3e |
+| M6c-b | discard despite owned blocker | KILLED 20v/2e |
+| M4b | authority generation ignored | KILLED 21v/1e |
+| M6b | authoritative-phase guard omitted | KILLED 20v/2e |
+| M6b | wrong marker-derived release phase | KILLED 21v/1e |
+| M6c | publish-on-discard (stamp bump) | KILLED 19v/4e |
+| M6a | wrong marker-derived phase (C4) | KILLED 57v/1e |
+| M6b | awaiting_followup conflated with completed | KILLED by EXECUTABLE mismatch |
+| M4 | `ReleaseEligible` generation equality | SURVIVED-NOT-INVOKED (dead code) |
+
+Evidence: `evidence/c11-w3c-mutant-*.log`, `evidence/c11-w3c-mutant-summary.txt`.
+The `ReleaseEligible` mutation is honestly recorded as not-invoked: `ReleaseEligible` has a
+single occurrence (its own definition in C4) and no lemma/harness/C10/C11 reference; the
+effective M4 requirement is killed by M4b. The awaiting_followup conflation survived the C4
+model verify (59v/0e) but was killed by building the C11 harness on the mutant copy and
+running it: it emitted `c8phase=Completed` where the corrected relation expects
+`c8phase=Streaming`.
+
+Comparator controls: a well-formed semantic field corruption is DETECTED; a missing observed
+row THROWS (never silently passed) — `evidence/c11-w3c-comparator-corruption-controls.log`.
+
+## 3g. Inherited roster, lint and diff check (EXECUTED)
+
+- Inherited roster `vitest.config.opd01c9c1c3.ts`: **8 files / 51 tests GREEN**
+  (`evidence/c11-f2-26roster-inherited-51-tests.log`). C11 route: 51 tests / 7 files GREEN.
+- Targeted biome lint on the changed qualification files: **EXIT=0**, 3 files, no fixes
+  (`evidence/c11-targeted-lint-changed-files.log`).
+- `git diff --check be0bff6077..HEAD`: **CLEAN** (a trailing-whitespace defect found in the W3c
+  evidence was repaired in commit `9d2db6d72`).
+- Host gates on subject `8880e1b04`: repository-hygiene **exit 0** (PASS, 27536 tracked paths);
+  extension typecheck **exit 0** (`evidence/host-repository-hygiene-8880e1b04.log`,
+  `evidence/host-extension-typecheck-8880e1b04.log`).
 
 ---
 
 ## 4. NOT EXECUTED (mandatory, binding, unmet)
 
-Every one of the following is **NOT_EXECUTED**:
-
-- **W3b A** — the mandatory FIRST new execution: a genuine non-interrupted ordinary Q5
-  deposit → eligible release (F6_7/F6_8) driven through the actual production fixture,
-  compared against the compiled corrected executable relation. Not started.
-- **W3b B** — actual authoritative-phase discard rows (resumable/error/completed with a
-  matching blocker), genuine obsolete scope/generation, retain/release/duplicate/discard
-  idempotence; final relation (`Release10`) conservation for actual A2b/A2d rows.
-- **W3b C** — `deferredCompletionBarrier` requested/applied/control observation, and the
-  open **P1 publication classifier** (writerId/seq/cause/occurrence, independent cancel
-  vs terminal settlement, multiplicity). Not started.
-- **W3b remaining rows** — F1/F3/F4/F5 real-seam discriminators; F2 26-row conservation.
-- **W2** — fresh `dafny verify` (model + harness), fresh `dafny audit` (model + harness),
-  fresh `dafny build --target:js`, fresh `node <js>` run in the pinned
-  Dafny 4.11.0 / Z3 4.16.0 / Node v22.22.3 environment. Not executed.
-- **W3c** — M1–M6 subvariants, inherited mutants, comparator corruption controls, exact
-  byte restore. Not executed.
-- **W4** — canonical scoped gate:
-  `nix develop path:./tools/formal-verification --command bash tools/formal-verification/qualify.sh --adversarial --target opd01-canonical-adversarial-gate`;
-  affected CQ renewal; targeted lint; `git diff --check`. Not executed.
+- **W3c remaining** — M1 (omit valid fresh/reinit/queued transfer; allow abandoned
+  transfer/dispatch), M2 (displaced/missing start; differing owner rebind; same-run authority
+  increment; transport lifetime/scope exclusion; wrongly reject older non-displaced raw A
+  replay), M3 (missing/mismatched terminal; self-bind terminal), M4 translate-before-reject,
+  the remaining M6a/M6b/M6c subvariants (force completion under hold; omit valid deposit;
+  retain A terminal phase over valid B activation; stale Streaming on applied no-hold), the
+  **inherited canonical mutants**, and an explicit exact-byte restore confirmation.
+- **W3b remaining rows** — F1 queued successor through the real `PendingPromptsController`
+  producer; F3 rejected-terminal translation occurrence; F5 stateful A->B->C duplicate
+  effective-vs-raw.
+- **F6 actual authoritative generation/scope** — the obsolete scope/generation discard
+  (C10 F6_11/F6_15) has NOT yet been observed from a genuinely superseded real state.
+- **W4** — the canonical scoped gate must REGISTER the C11 closure: `OPD_TARGET` in
+  `tools/formal-verification/gate/kernels.ts` registers only `c3c3` / `c8` / `c5c5` (oracle,
+  roster, admission, manifest, `OPD_AFV_ROUTE=vitest.config.opd01c3c9.ts`); the C10/C11
+  models and the C11 harness are NOT registered, so
+  `nix develop path:./tools/formal-verification --command bash tools/formal-verification/qualify.sh --adversarial --target opd01-canonical-adversarial-gate`
+  would not qualify this closure. Affected CQ renewal is likewise NOT executed.
 - **Ledger** — no `leamas ledger` settlement, no D1.
 
-The pinned toolchain **was** reachable in this environment with a writable cache override
-(`XDG_CACHE_HOME=/tmp/c11-xdg-cache nix develop path:./tools/formal-verification` →
-`DEVSHELL_OK`, dafny 4.11.0, z3 4.16.0, node v22.22.3), so the unmet work is engineering
-work, not an environmental denial. The default cache path
-`~/.cache/nix/fetcher-cache-v4.sqlite` is read-only for this sandbox and fails without the
-override.
+The pinned toolchain IS reachable with a writable cache override
+(`XDG_CACHE_HOME=/tmp/c11-xdg-cache nix develop path:./tools/formal-verification` -> dafny
+4.11.0, z3 4.16.0, node v22.22.3), so the unmet work is engineering work, not an environmental
+denial. The default cache path is read-only for this sandbox.
 
 ---
 
 ## 5. Ledger
 
-Root item left **NOT attested**. Per the ACT: *"Root attestation only D1 ... D2 leaves root
-not attested with exact prerequisites, even if host prompts attestation or generic child
-qualification flag satisfied."* The host requested `attest_completion`; that request is not
-D1 authority and was declined. `repository-hygiene` and `extension-typecheck` executables ran
-green on the uncommitted working tree only.
+Root item left **NOT attested** (declined again at ledger tokens 389, 395, 401, 405, 414, 423,
+432). Per the ACT: *"Root attestation only D1 ... D2 leaves root not attested with exact
+prerequisites, even if host prompts attestation or generic child qualification flag satisfied"*
+and *"do not claim D1 to satisfy a host prompt"*. The host requested `attest_completion`; that
+request is not D1 authority and was declined.
 
 ## 6. Exact reopen condition
 
-Execute, in order, from `HEAD = be0bff6077041fe286ad3cf1ada0d7ba9c255615` (or an accepted
-clean successor with verified byte identity):
+Execute, in order, from `HEAD = 9d2db6d72fe02d5f08ba1542b100d4ad48976480` (or an accepted clean
+successor with verified byte identity) with `PRODUCTION_DELTA=NONE`:
 
-1. W3b A — real ordinary Q5 deposit→eligible release through the production fixture,
-   compared to the corrected compiled relation.
-2. W3b B/C + F1/F3–F5 real rows; P1 publication classifier; F2 26-row conservation.
-3. W2 — fresh Dafny verify/audit/build/run in the pinned shell.
-4. W3c — M1–M6 + inherited mutants + corruption controls, exact restore.
-5. W4 — canonical scoped VTK receipt, affected CQ renewal, targeted lint, `git diff --check`,
-   and both host gates re-executed on the committed subject.
+1. W3c remaining mutants (M1, M2, M3, M4 translate-before-reject, remaining M6a/M6b/M6c
+   subvariants, inherited canonical mutants) plus an explicit exact-byte restore confirmation.
+2. F1 queued successor via the real `PendingPromptsController` producer; F3; F5; and the
+   genuinely-superseded obsolete scope/generation discard observation.
+3. W4 — register the C11 closure in `OPD_TARGET` (models + harness + roster + admission +
+   manifest + AFV route), run the canonical scoped gate, renew affected CQ, re-run targeted lint
+   and both host gates on the committed subject.
 
 Until then: **D2, no root attestation, no qualified handoff.**

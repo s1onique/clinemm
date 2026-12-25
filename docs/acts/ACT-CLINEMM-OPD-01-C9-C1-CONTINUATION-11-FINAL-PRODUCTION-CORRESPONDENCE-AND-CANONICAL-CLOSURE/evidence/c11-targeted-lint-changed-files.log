@@ -1,0 +1,3 @@
+# argv: 1.4.4 ; cd apps/vscode && bun x --bun @biomejs/biome lint --config-path ./biome.jsonc --no-errors-on-unmatched --files-ignore-unknown=true --diagnostic-level=error src/sdk/__tests__/opd01c9c1c11.ordinary-q5-correspondence.test.ts src/sdk/__tests__/opd01c9c1c11.w3b-c-completion-barrier.test.ts vitest.config.opd01c9c1c11.ts
+Checked 3 files in 57ms. No fixes applied.
+EXIT=0
