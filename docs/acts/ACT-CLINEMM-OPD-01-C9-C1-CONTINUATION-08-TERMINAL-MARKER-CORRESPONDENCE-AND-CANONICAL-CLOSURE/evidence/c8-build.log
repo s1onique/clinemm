@@ -1,0 +1,26 @@
+
+Dafny program verifier finished with 8 verified, 0 errors
+node:internal/modules/cjs/loader:1433
+  throw err;
+  ^
+
+Error: Cannot find module 'bignumber.js'
+Require stack:
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/[stdin]
+[90m    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)[39m
+[90m    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)[39m
+[90m    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)[39m
+[90m    at Function._load (node:internal/modules/cjs/loader:1216:25)[39m
+[90m    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)[39m
+[90m    at Module.require (node:internal/modules/cjs/loader:1527:12)[39m
+[90m    at require (node:internal/modules/helpers:147:16)[39m
+    at [stdin]:5:19
+[90m    at runScriptInThisContext (node:internal/vm:209:10)[39m
+[90m    at node:internal/process/execution:446:12[39m {
+  code: [32m'MODULE_NOT_FOUND'[39m,
+  requireStack: [
+    [32m'/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/[stdin]'[39m
+  ]
+}
+
+Node.js v22.22.3

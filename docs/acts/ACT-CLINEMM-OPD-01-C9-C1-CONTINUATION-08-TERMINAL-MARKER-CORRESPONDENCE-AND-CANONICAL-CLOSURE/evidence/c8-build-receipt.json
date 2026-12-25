@@ -1,0 +1,82 @@
+{
+  "act": "ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-08",
+  "modelPath": "tools/formal-verification/verification/opd01c9c1c7.composed-owner-lifecycle.dfy",
+  "modelSha256": "ac31f68ddd60acdaf3fb008d6c2d5e030674966c5c91f1305180a5bf879c7893",
+  "harnessPath": "tools/formal-verification/verification/opd01c9c1c8.harness.dfy",
+  "harnessSha256": "22ee91b2637b1f35f9bfa13ac37d401ed5ec6cd8e3eecf29557c34492d7e44b6",
+  "includeClosure": [
+    {
+      "path": "tools/formal-verification/verification/opd01c3c3.terminal-application-authority.dfy",
+      "sha256": "f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd"
+    },
+    {
+      "path": "tools/formal-verification/verification/opd01c3c8.terminal-admission-atomicity.dfy",
+      "sha256": "f3eee91e0e6e3257877b444287dc6c32e2a7c3b6b569897c1274bd1e3cbf6905"
+    },
+    {
+      "path": "tools/formal-verification/verification/opd01c9c1.accepted-owner-lifecycle.dfy",
+      "sha256": "476ea1dac4ea7a8e27a168429c1c259ced9851af7f5f5df3744369e2f308affe"
+    },
+    {
+      "path": "tools/formal-verification/verification/opd01c9c1c4.composed-owner-lifecycle.dfy",
+      "sha256": "07e5256cf047647331d058dbc619d66072cc712f3009ded0d15d99f840575d28"
+    },
+    {
+      "path": "tools/formal-verification/verification/opd01c9c1c5.composed-owner-lifecycle.dfy",
+      "sha256": "51743c593cb89d39358fdb349c5826a4549bcb681bfe6bc692e0cb06aacce287"
+    },
+    {
+      "path": "tools/formal-verification/verification/opd01c9c1c6.composed-owner-lifecycle.dfy",
+      "sha256": "5b4995050f2433a5d048e7530a44af0ad3a6f4c137471c67e4d324b63d91219f"
+    },
+    {
+      "path": "tools/formal-verification/verification/opd01c9c1c7.composed-owner-lifecycle.dfy",
+      "sha256": "ac31f68ddd60acdaf3fb008d6c2d5e030674966c5c91f1305180a5bf879c7893"
+    },
+    {
+      "path": "tools/formal-verification/verification/opd01c9c1c8.harness.dfy",
+      "sha256": "22ee91b2637b1f35f9bfa13ac37d401ed5ec6cd8e3eecf29557c34492d7e44b6"
+    }
+  ],
+  "compiledJsPath": "/tmp/opd08-scratch/opd01c9c1c8.js",
+  "compiledJsSha256": "8eed5961f145faa03eaaf514c0c456442c5167aa4362ca529b2ba26047fad3de",
+  "dafnyVersion": "4.11.0",
+  "z3Version": "4.16.0",
+  "nodeVersion": "v22.22.3",
+  "buildArgv": [
+    "dafny",
+    "build",
+    "--target:js",
+    "--output",
+    "/tmp/opd08-scratch/opd01c9c1c8.js",
+    "tools/formal-verification/verification/opd01c9c1c8.harness.dfy"
+  ],
+  "buildExit": 0,
+  "verify": {
+    "model": {
+      "verified": 5,
+      "errors": 0
+    },
+    "harness": {
+      "verified": 8,
+      "errors": 0
+    }
+  },
+  "audit": {
+    "model": {
+      "findings": 0
+    },
+    "harness": {
+      "findings": 0
+    }
+  },
+  "run": {
+    "argv": [
+      "node",
+      "/tmp/opd08-scratch/opd01c9c1c8.js"
+    ],
+    "nodePath": "<repo>/node_modules/.bun/node_modules",
+    "exit": 0,
+    "rowCount": 39
+  }
+}
