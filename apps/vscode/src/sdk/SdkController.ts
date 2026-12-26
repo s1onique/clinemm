@@ -292,7 +292,7 @@ import {
 	setTaskWorkLedgerSessionEpochResolver,
 	taskWorkLedgerProgressForSession,
 } from "./task-work-ledger/session-host"
-import { captureTerminalTaskTiming } from "./task-work-ledger/terminal-task-timing"
+import { captureTerminalTaskTimingForTracker } from "./task-work-ledger/terminal-task-timing"
 import { syncTelemetrySettingFromSharedGlobalSettings } from "./telemetry-settings-sync"
 import { resolvePauseCauseForWriter } from "./turn-abort-origin"
 import { TurnStateTracker } from "./turn-state-tracker"
@@ -8305,13 +8305,10 @@ export class Controller {
 	 */
 	private captureTerminalTaskTimingForSubject(subjectSessionId: string): ClineTerminalTaskTiming | undefined {
 		try {
-			const tracker = this.taskTelemetry
-			if (!tracker) return undefined
-			return captureTerminalTaskTiming({
-				subjectTaskId: subjectSessionId,
-				wallClock: () => Date.now(),
-				readObservation: (subjectTaskId) => tracker.captureTaskTimingForSubject(subjectTaskId),
-			})
+			// ACT-…-C1 (W2): the ONE shared production composition — the same
+			// function the real-seam witnesses call, so no witness can
+			// reimplement the timing test-side.
+			return captureTerminalTaskTimingForTracker(this.taskTelemetry, subjectSessionId, () => Date.now())
 		} catch (error) {
 			Logger.warn(
 				`[SdkController] TASK timing capture failed at a terminal publication seam; the outcome is unaffected: ${

@@ -80,6 +80,47 @@ function isNonNegativeSafeInteger(value: unknown): value is number {
 }
 
 /**
+ * The INCUMBENT canonical subject identity: a non-empty trimmed string, or
+ * `null` when the value cannot name a subject at all.
+ *
+ * Trimming only removes SURROUNDING whitespace — it never folds case, never
+ * shortens an identifier and never otherwise erases a real identity
+ * distinction. Every identity comparison in this module uses this single
+ * canonical form (ACT-…-C1: canonical and exact).
+ */
+function canonicalSubjectIdentity(value: unknown): string | null {
+	if (typeof value !== "string") return null
+	const trimmed = value.trim()
+	return trimmed.length > 0 ? trimmed : null
+}
+
+/**
+ * ACT-…-C1 (R1): an observation is ATTRIBUTABLE to the requested subject only
+ * when the observation itself DECLARES that same canonical subject.
+ *
+ * The declared `subjectTaskId` is the observation's provenance claim. When it is
+ * absent, malformed, unreadable or DIFFERENT from the requested subject the
+ * observation is a non-answer for this report: neither its task-start anchor nor
+ * its duration may be attributed to the requested subject. A nested duration
+ * that names the requested subject cannot authenticate an observation that does
+ * not (the nested identity is not authority over the outer one).
+ */
+function observationIsBoundToSubject(
+	observation: TerminalTaskTimingSourceObservation | undefined,
+	subjectTaskId: string,
+): boolean {
+	try {
+		if (observation === undefined || observation === null || typeof observation !== "object") return false
+		const requested = canonicalSubjectIdentity(subjectTaskId)
+		if (requested === null) return false
+		return canonicalSubjectIdentity(observation.subjectTaskId) === requested
+	} catch {
+		// A throwing getter is a non-answer, not a provenance claim.
+		return false
+	}
+}
+
+/**
  * Serialize a millisecond anchor as canonical UTC ISO 8601 (millisecond
  * precision, trailing `Z`), or `null` when the value is not a usable anchor.
  * Locale-independent: `Date.prototype.toISOString` is always UTC.
@@ -189,6 +230,36 @@ export function buildUnavailableTaskTiming(subjectTaskId: string): ClineTerminal
 	})
 }
 
+/**
+ * ACT-…-C1 (R2): SUBJECT CONSERVATION at a RECEIVING seam.
+ *
+ * A resolver that receives an optional captured timing for a report subject must
+ * not trust a typed value merely because TypeScript accepted it. The caller's
+ * value is admitted ONLY when it is bound to the SAME canonical subject the
+ * report is for; an absent or mismatched value degrades to the explicit
+ * unavailable timing for the requested subject (which reads no clock and
+ * fabricates no anchor or zero). The Ledger projection and runtime outcome are
+ * never affected — this is only about WHOSE timing may be attached.
+ */
+export function bindTaskTimingToSubject(
+	subjectTaskId: string,
+	taskTiming: ClineTerminalTaskTiming | undefined,
+): ClineTerminalTaskTiming {
+	if (taskTiming === undefined || taskTiming === null || typeof taskTiming !== "object") {
+		return buildUnavailableTaskTiming(subjectTaskId)
+	}
+	const subject = canonicalSubjectIdentity(subjectTaskId)
+	if (subject === null) return buildUnavailableTaskTiming(subjectTaskId)
+	let bound: string | null
+	try {
+		bound = canonicalSubjectIdentity(taskTiming.taskId)
+	} catch {
+		bound = null
+	}
+	if (bound === null || bound !== subject) return buildUnavailableTaskTiming(subjectTaskId)
+	return taskTiming
+}
+
 export interface CaptureTerminalTaskTimingInput {
 	/** The subject task/session identity the report is captured for. */
 	readonly subjectTaskId: string
@@ -200,6 +271,44 @@ export interface CaptureTerminalTaskTimingInput {
 	 * mismatched identity) rather than borrowing another subject's snapshot.
 	 */
 	readonly readObservation: (subjectTaskId: string) => TerminalTaskTimingSourceObservation | undefined
+}
+
+/**
+ * The structurally-required surface of the incumbent task-telemetry tracker.
+ *
+ * Only the READ-ONLY, SUBJECT-CHECKED accessor is used — never `get()`, which
+ * would mint a header publication identity as a side effect.
+ */
+export interface TerminalTaskTimingTrackerReader {
+	captureTaskTimingForSubject(subjectTaskId: string): TerminalTaskTimingSourceObservation | undefined
+}
+
+/**
+ * ACT-…-C1 (W2): THE ONE shared production composition of read-only,
+ * subject-bound task-timing capture.
+ *
+ * `SdkController`'s terminal-publication capture AND the real-seam witnesses
+ * both call THIS function, so a witness cannot "recompose" the timing with
+ * test-side logic: the tracker's subject-checked accessor is fed into
+ * `captureTerminalTaskTiming`, which reads the wall clock ONCE and hands the
+ * immutable observation to the PURE projector. No timing arithmetic, anchor
+ * construction or availability decision exists in a caller.
+ *
+ * A missing tracker is an absent source (the caller's own failure policy
+ * applies); a mismatched subject, an absent observation, a throwing reader or a
+ * throwing clock all degrade INSIDE the composition — never fabricated.
+ */
+export function captureTerminalTaskTimingForTracker(
+	tracker: TerminalTaskTimingTrackerReader | undefined,
+	subjectTaskId: string,
+	wallClock: TerminalTaskTimingWallClock,
+): ClineTerminalTaskTiming | undefined {
+	if (tracker === undefined || tracker === null || typeof tracker !== "object") return undefined
+	return captureTerminalTaskTiming({
+		subjectTaskId,
+		wallClock,
+		readObservation: (subject) => tracker.captureTaskTimingForSubject(subject),
+	})
 }
 
 /**
@@ -221,11 +330,18 @@ export function captureTerminalTaskTiming(input: CaptureTerminalTaskTimingInput)
 	} catch {
 		observation = undefined
 	}
+	// ACT-…-C1 (R1): SUBJECT BINDING. The read-only observation contributes
+	// ONLY when it declares the requested canonical subject. A foreign
+	// observation (stale / other task) contributes NO component at all — not
+	// the task-start anchor and not the duration. The report keeps its own
+	// subject identity and its independently sampled report-capture anchor,
+	// both of which were NOT derived from the observation.
+	const bound = observationIsBoundToSubject(observation, input.subjectTaskId)
 	return projectTerminalTaskTiming({
 		subjectTaskId: input.subjectTaskId,
-		taskStartedAtMs: observation?.taskStartedAtMs,
+		taskStartedAtMs: bound ? observation?.taskStartedAtMs : undefined,
 		reportCapturedAtMs,
-		duration: observation?.duration,
+		duration: bound ? observation?.duration : undefined,
 	})
 }
 

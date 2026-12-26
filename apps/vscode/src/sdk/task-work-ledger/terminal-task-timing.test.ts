@@ -9,9 +9,10 @@
  * wall-clock step never changes the accounted duration.
  */
 
-import type { TaskDurationSnapshot } from "@shared/ExtensionMessage"
+import type { ClineTerminalTaskTiming, TaskDurationSnapshot } from "@shared/ExtensionMessage"
 import { describe, expect, it } from "vitest"
 import {
+	bindTaskTimingToSubject,
 	buildUnavailableTaskTiming,
 	captureTerminalTaskTiming,
 	formatAccountedDuration,
@@ -247,6 +248,154 @@ describe("captureTerminalTaskTiming — capture once, fail closed (T1/T5)", () =
 			unknownMs: 0,
 			coverage: "complete",
 		})
+	})
+})
+
+describe("ACT-…-C1 R1 — captureTerminalTaskTiming SUBJECT BINDING", () => {
+	const FOREIGN: TaskDurationSnapshot = {
+		taskId: "SUBJECT-TASK-B",
+		elapsedMs: 50,
+		activeMs: 50,
+		waitingMs: 0,
+		unknownMs: 0,
+		phase: "active",
+		coverage: "complete",
+	}
+
+	it("rejects a FOREIGN observation (source id != requested subject) — both components", () => {
+		// The exact reproduced defect: a foreign start anchor survived under A.
+		const timing = captureTerminalTaskTiming({
+			subjectTaskId: "A",
+			wallClock: () => 2000,
+			readObservation: () => ({ subjectTaskId: "B", taskStartedAtMs: 1000, duration: FOREIGN }),
+		})
+		expect(timing.taskId).toBe("A")
+		expect(timing.taskStartedAt).toBeNull()
+		expect(timing.duration).toBeNull()
+		expect(timing.durationAvailability).toBe("unavailable")
+		// the independently sampled report-capture anchor SURVIVES
+		expect(timing.reportCapturedAt).toBe("1970-01-01T00:00:02.000Z")
+	})
+
+	it("rejects a mismatched source id even when the nested duration names the requested subject", () => {
+		const timing = captureTerminalTaskTiming({
+			subjectTaskId: "A",
+			wallClock: () => 2000,
+			readObservation: () => ({
+				subjectTaskId: "B",
+				taskStartedAtMs: 1000,
+				duration: snapshot({ taskId: "A" }),
+			}),
+		})
+		// the nested identity is NOT authority over the outer observation
+		expect(timing.taskStartedAt).toBeNull()
+		expect(timing.duration).toBeNull()
+	})
+
+	it("keeps the start anchor when the SOURCE matches but the nested duration is foreign", () => {
+		const timing = captureTerminalTaskTiming({
+			subjectTaskId: SUBJECT,
+			wallClock: () => START_MS + 1_000,
+			readObservation: () => ({
+				subjectTaskId: SUBJECT,
+				taskStartedAtMs: START_MS,
+				duration: snapshot({ taskId: "SUBJECT-TASK-B" }),
+			}),
+		})
+		expect(timing.taskStartedAt).toBe("2027-01-15T08:00:00.000Z")
+		expect(timing.duration).toBeNull()
+	})
+
+	it("fabricates nothing for an absent observation, a blank subject or a throwing reader", () => {
+		const absent = captureTerminalTaskTiming({
+			subjectTaskId: SUBJECT,
+			wallClock: () => START_MS,
+			readObservation: () => undefined,
+		})
+		expect(absent.taskStartedAt).toBeNull()
+		expect(absent.duration).toBeNull()
+
+		const blank = captureTerminalTaskTiming({
+			subjectTaskId: "   ",
+			wallClock: () => START_MS,
+			readObservation: () => ({ subjectTaskId: SUBJECT, taskStartedAtMs: START_MS, duration: snapshot() }),
+		})
+		expect(blank.taskId).toBeNull()
+		expect(blank.taskStartedAt).toBeNull()
+		expect(blank.duration).toBeNull()
+
+		const throwing = captureTerminalTaskTiming({
+			subjectTaskId: SUBJECT,
+			wallClock: () => START_MS,
+			readObservation: () => {
+				throw new Error("reader exploded")
+			},
+		})
+		expect(throwing.taskStartedAt).toBeNull()
+		expect(throwing.duration).toBeNull()
+		expect(throwing.reportCapturedAt).toBe("2027-01-15T08:00:00.000Z")
+	})
+
+	it("preserves exact numbers and anchors for a fully matching observation", () => {
+		const timing = captureTerminalTaskTiming({
+			subjectTaskId: SUBJECT,
+			wallClock: () => START_MS + 20_000,
+			readObservation: () => ({ subjectTaskId: SUBJECT, taskStartedAtMs: START_MS, duration: snapshot() }),
+		})
+		expect(timing.taskId).toBe(SUBJECT)
+		expect(timing.taskStartedAt).toBe("2027-01-15T08:00:00.000Z")
+		expect(timing.reportCapturedAt).toBe("2027-01-15T08:00:20.000Z")
+		expect(timing.durationAvailability).toBe("available")
+		expect(timing.duration).toEqual({
+			elapsedMs: 16_000,
+			activeMs: 11_000,
+			waitingMs: 5_000,
+			unknownMs: 0,
+			coverage: "complete",
+		})
+	})
+
+	it("a trimmed-but-otherwise-identical subject is still bound; a case-folded one is NOT", () => {
+		const trimmed = captureTerminalTaskTiming({
+			subjectTaskId: ` ${SUBJECT} `,
+			wallClock: () => START_MS,
+			readObservation: () => ({ subjectTaskId: SUBJECT, taskStartedAtMs: START_MS, duration: snapshot() }),
+		})
+		expect(trimmed.duration).not.toBeNull()
+		expect(trimmed.taskId).toBe(SUBJECT)
+
+		const caseFolded = captureTerminalTaskTiming({
+			subjectTaskId: SUBJECT.toLowerCase(),
+			wallClock: () => START_MS,
+			readObservation: () => ({ subjectTaskId: SUBJECT, taskStartedAtMs: START_MS, duration: snapshot() }),
+		})
+		expect(caseFolded.duration).toBeNull()
+		expect(caseFolded.taskStartedAt).toBeNull()
+	})
+})
+
+describe("ACT-…-C1 R2 — bindTaskTimingToSubject subject conservation", () => {
+	it("admits a same-subject timing and degrades a foreign one to explicit unavailability", () => {
+		const same = projectTerminalTaskTiming({
+			subjectTaskId: SUBJECT,
+			taskStartedAtMs: START_MS,
+			reportCapturedAtMs: START_MS + 1,
+			duration: snapshot(),
+		})
+		expect(bindTaskTimingToSubject(SUBJECT, same).duration).not.toBeNull()
+		expect(bindTaskTimingToSubject(SUBJECT, same).taskId).toBe(SUBJECT)
+
+		const foreign: ClineTerminalTaskTiming = { ...same, taskId: "SUBJECT-TASK-B" }
+		const bound = bindTaskTimingToSubject(SUBJECT, foreign)
+		expect(bound.taskId).toBe(SUBJECT)
+		expect(bound.duration).toBeNull()
+		expect(bound.taskStartedAt).toBeNull()
+		expect(bound.reportCapturedAt).toBeNull()
+		expect(bound.durationAvailability).toBe("unavailable")
+
+		// absent value is unavailability, never a fabricated timing
+		const absent = bindTaskTimingToSubject(SUBJECT, undefined)
+		expect(absent.duration).toBeNull()
 	})
 })
 

@@ -27,6 +27,7 @@ import { MessageTranslatorState } from "../message-translator"
 import { SdkSessionEventCoordinator, type SdkSessionEventCoordinatorOptions } from "../sdk-session-event-coordinator"
 import { TaskTelemetryTracker } from "../task-telemetry-tracker"
 import { disposeTaskWorkLedgerBinding, openTaskWorkLedgerBinding } from "../task-work-ledger/session-host"
+import { captureTerminalTaskTimingForTracker } from "../task-work-ledger/terminal-task-timing"
 import { TWL_TERMINAL_TELEMETRY_FOOTER_HEADING } from "../task-work-ledger/terminal-telemetry-report"
 import { TurnStateTracker } from "../turn-state-tracker"
 
@@ -89,31 +90,24 @@ function makeTracker(clock: TestClock): { tracker: TaskTelemetryTracker; turnSta
 }
 
 /**
- * The subject-bound task-timing capture supplied to the publication seam. It is
- * built from the AUTHENTIC OBS05 snapshot the real tracker holds for the real
- * subject — the RED witness supplies it so the ONLY missing piece is the
- * production seam's failure to attach/record any timing.
+ * ACT-…-C1 (W2 / F03): the REAL production composition, with only the CLOCK and
+ * the environment injected — no test-side timing reconstruction.
+ *
+ *   incumbent subject/lifecycle authority   (the real tracker, started for the
+ *                                            real subject by makeTracker)
+ *     -> TaskTelemetryTracker.captureTaskTimingForSubject   (read-only, subject-checked)
+ *       -> captureTerminalTaskTiming                        (reads the wall clock ONCE)
+ *         -> projectTerminalTaskTiming                      (pure validation/shape)
+ *           -> [coordinator] -> resolveTerminalTelemetryReportForSession
+ *                                            (real resolver, subject-conserving)
+ *             -> the accepted terminal row publication
+ *
+ * The SAME shared function the production controller calls
+ * (`captureTerminalTaskTimingForTracker`) is used here, so the witness cannot
+ * diverge from production by constructing a `ClineTerminalTaskTiming` itself.
  */
-function makeCapture(tracker: TaskTelemetryTracker) {
-	return (subject: string) => {
-		if (subject !== SESSION_ID) return undefined
-		const snapshot = tracker.get()?.duration
-		if (!snapshot) return undefined
-		return {
-			scope: "task" as const,
-			taskId: snapshot.taskId,
-			taskStartedAt: new Date(TASK_STARTED_MS).toISOString(),
-			reportCapturedAt: new Date(REPORT_CAPTURED_MS).toISOString(),
-			durationAvailability: snapshot.coverage === "complete" ? ("available" as const) : ("partial" as const),
-			duration: {
-				elapsedMs: snapshot.elapsedMs,
-				activeMs: snapshot.activeMs,
-				waitingMs: snapshot.waitingMs,
-				unknownMs: snapshot.unknownMs,
-				coverage: snapshot.coverage,
-			},
-		}
-	}
+function makeCapture(tracker: TaskTelemetryTracker, wallClockMs: number = REPORT_CAPTURED_MS) {
+	return (subject: string) => captureTerminalTaskTimingForTracker(tracker, subject, () => wallClockMs)
 }
 
 function makeCoordinator(

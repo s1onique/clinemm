@@ -171,7 +171,7 @@ import {
 import { SidecarTWLSnapshotStore } from "./snapshot-store"
 import { clearTaskEvidenceViewGrants } from "./task-evidence-grant"
 import { buildTaskEvidenceViewTool } from "./task-evidence-tool"
-import { buildUnavailableTaskTiming } from "./terminal-task-timing"
+import { bindTaskTimingToSubject } from "./terminal-task-timing"
 import {
 	buildTerminalTelemetryReport,
 	resolveTerminalTelemetryAvailability,
@@ -2203,7 +2203,12 @@ export function resolveTerminalTelemetryReportForSession(
 	// the caller took at ITS publication boundary is threaded into every report
 	// branch. When the caller took none, the explicit-unavailable value is used
 	// — it reads NO clock, so a direct resolver call stays byte-stable.
-	const timing = taskTiming ?? buildUnavailableTaskTiming(subject)
+	// ACT-…-C1 (R2): the caller's captured timing is ADMITTED only when it is
+	// bound to THIS canonical subject; an absent or foreign value degrades to
+	// the explicit unavailable timing for the report subject. This binds only
+	// WHOSE timing may be attached — the Ledger projection and the runtime
+	// outcome below are untouched.
+	const timing = bindTaskTimingToSubject(subject, taskTiming)
 
 	const binding = getTaskWorkLedgerBinding(subject)
 	if (binding) {
