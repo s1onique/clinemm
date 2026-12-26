@@ -2409,6 +2409,31 @@ export const R23_TOOL_FULL_NAMES: readonly string[] = [
 	"executeForeground interrupts the running command in the terminal when the task is aborted",
 	"executeForeground still cancels the task if interrupting the terminal throws",
 	"executeForeground — Proceed While Running automatically proceeds after 300 seconds instead of blocking the agent turn",
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W3: MEASURED correction of the declared R23
+	// roster for this file. The real canonical report for
+	// apps/vscode/src/sdk/vscode-run-commands-tool.test.ts carries 55 titles
+	// (55 assertions), not 38: the 17 titles below were reported as UNEXPECTED
+	// by the strict receiver (SHARED_WITNESSES_R23_ASSERTION_COUNT:…:55 and
+	// SHARED_WITNESSES_R23_NAMED_TEST_UNEXPECTED for each of them). They are
+	// transcribed from the ACTUAL report, in report order, and they are the
+	// remainder of the measured 77-case population (22 telemetry + 55 tool = 77).
+	"executeForeground — Proceed While Running detach returns the partial output with the log file path, and later output lands in the log",
+	"executeForeground — Proceed While Running does not label a detached unobserved command as completed in its log",
+	"executeForeground — Proceed While Running does not label a detached terminal closure as completed in its log",
+	"executeForeground — Proceed While Running records a command failure that occurs after detaching and closes the log",
+	"executeForeground — Proceed While Running records a detached failure even after command output reaches the log cap",
+	"executeForeground — Proceed While Running detaches each parallel command into its own log file",
+	"executeForeground — Proceed While Running registers with the coordinator before terminal acquisition",
+	"executeForeground — Proceed While Running unregisters when terminal acquisition fails",
+	"executeForeground — Proceed While Running aborts during terminal acquisition without starting the command later",
+	"executeForeground — Proceed While Running releases the reservation when acquisition and abort settle in the same promise turn",
+	"executeForeground — Proceed While Running detach requested during terminal acquisition applies once the command starts",
+	"executeForeground — Proceed While Running records terminal acquisition failure after detach in the promised log",
+	"executeForeground — Proceed While Running records a detached process failure after the tool result settles",
+	"executeForeground — Proceed While Running detaches a whole parallel batch even when one command is still awaiting its terminal",
+	"executeForeground — Proceed While Running stops logging before a line that would exceed the size cap",
+	"executeForeground — Proceed While Running applies the size cap to lines buffered before detach",
+	"executeForeground — Proceed While Running freezes the partial output at detach while later output still reaches the log",
 	...R23_TOOL_TAGGED_FULL_NAMES,
 ];
 
