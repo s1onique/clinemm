@@ -1,0 +1,27 @@
+# RAW formal receipts — dafny 4.11.0 (/run/current-system/sw/bin/dafny)
+
+$ dafny --version
+4.11.0
+
+$ dafny verify tools/formal-verification/verification/aa0530c2c2.reservation-exactness-and-authority-composition.dfy
+exit 0
+Dafny program verifier finished with 54 verified, 0 errors
+
+$ dafny verify tools/formal-verification/verification/aa0530c2c2c1.correspondence-harness.dfy
+exit 0
+Dafny program verifier finished with 1 verified, 0 errors
+
+$ dafny audit tools/formal-verification/verification/aa0530c2c2.reservation-exactness-and-authority-composition.dfy
+exit 0
+Dafny auditor completed with 0 findings
+Dafny program verifier did not attempt verification
+
+$ dafny audit tools/formal-verification/verification/aa0530c2c2c1.correspondence-harness.dfy
+exit 0
+Dafny auditor completed with 0 findings
+Dafny program verifier did not attempt verification
+
+$ dafny run --target:py tools/formal-verification/verification/aa0530c2c2c1.correspondence-harness.dfy
+exit 0
+Dafny program verifier finished with 1 verified, 0 errors
+<28 oracle rows — see oracle-rows.txt>

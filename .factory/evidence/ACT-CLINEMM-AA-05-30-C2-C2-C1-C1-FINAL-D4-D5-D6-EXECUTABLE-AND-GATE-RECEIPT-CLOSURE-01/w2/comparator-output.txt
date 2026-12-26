@@ -1,0 +1,30 @@
+DIRECT_CASES 26
+INHERITED_CASES 17
+INHERITED_MATCHED 17
+INHERITED_MATCHED_FIELDS 17/17
+FRESH_CASES 9
+FRESH_MATCHED 9
+FRESH_MATCHED_FIELDS 9/9
+MATCHED_CASES 26
+MATCHED_FIELDS 26/26
+MODEL_ONLY_DECLARED 2
+BASELINE_MATCH True
+NEG F01_missing_fresh_key rejected=True problems=1
+NEG F02_extra_observed_key rejected=True problems=2
+NEG F03_duplicate_fresh_key rejected=True problems=1
+NEG F04_wrong_fresh_field_name rejected=True problems=2
+NEG F05_wrong_bool_type rejected=True problems=2
+NEG F06_extra_inapplicable_field_on_fresh_key rejected=True problems=1
+NEG F07_missing_inherited_key rejected=True problems=1
+NEG F08_lawful_eligibility_flipped rejected=True problems=1
+NEG F09_stale_eligibility_flipped rejected=True problems=1
+NEG F10_foreign_eligibility_flipped rejected=True problems=1
+NEG F11_malformed_eligibility_flipped rejected=True problems=1
+NEG F12_existence_only_flipped rejected=True problems=1
+NEG F13_attestation_only_flipped rejected=True problems=1
+NEG F14_eligible_settlement_flipped rejected=True problems=1
+NEG F15_observation_grant_capability_flipped rejected=True problems=1
+NEG F16_unsupported_containment_outcome_flipped rejected=True problems=1
+NEG F17_model_only_promoted_publication rejected=True problems=1
+NEG F18_model_only_promoted_guidance rejected=True problems=1
+NEGATIVE_CONTROLS 18 ALL_REJECTED True
