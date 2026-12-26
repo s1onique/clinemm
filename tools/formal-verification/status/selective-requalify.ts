@@ -748,6 +748,17 @@ const ESPC_COMPOSED_FRESH_CANDIDATE_CODES = new Set([
 	"ESPC_FROZEN_CUSTODY_ROOT_COUNT",
 	"ESPC_FROZEN_CUSTODY_ROOT_MISSING",
 	"ESPC_ARTIFACT_MISSING",
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W3: the accepted index still carries the
+	// HISTORICAL C1-C1 ESPC receipt, which under this act's execution identity and
+	// the expanded measured closure is refused for exactly these two reasons
+	// (measured from the status authority on the committed tree). Without them
+	// the fresh execution admission refuses with
+	// SELECTION_UNKNOWN_BASELINE_NOT_UNDERSTOOD, which is what the observed
+	// canonical run reported. They are the documented refusal diagnostics of the
+	// superseded receipt (the SDT-05 precedent lists the analogous
+	// SDT05_EXECUTION_OWNER_ACT_MISMATCH); the receipt is never promoted.
+	"ESPC_EXECUTION_OWNER_ACT_MISMATCH",
+	"ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE",
 ]);
 
 /**
