@@ -85,6 +85,28 @@ export interface SdkFollowupCoordinatorOptions {
 	 * re-attach (a different user intent owns the active session).
 	 */
 	onCanonicalRuntimeRebind?: (resumedSessionId: string) => void
+	/**
+	 * ACT-CLINEMM-OPD-01-C9-C2 — TRUSTED SAME-TASK RESUME/FOLLOW-UP ACTIVATION
+	 * BOUNDARY.
+	 *
+	 * `continueIdleSession` (in-place same-task continuation) and
+	 * `resumeSessionFromTask` (history-rebuild same-task resume) are genuine
+	 * activation producers for a same-logical-task successor run. Like
+	 * `SdkTaskStartCoordinator.initTask`/`reinitExistingTaskFromId` (C9), they
+	 * dispatch the first prompt directly (`fireAndForgetSend`) and never emit
+	 * `pending_prompt_submitted`. Without an accepted-owner supersession the
+	 * predecessor run's `acceptedOwnerRunId` survived, so the successor's own
+	 * independent `iteration_start` could not bind and its authentic terminal
+	 * was rejected at the admission fence, stranding the phase in `streaming`
+	 * (the incident post-terminal Working).
+	 *
+	 * The host wires this to the session-event coordinator's
+	 * `notifyTrustedTaskActivation()`. It is called EXACTLY ONCE per admitted
+	 * activation, at a safe synchronous boundary AFTER all current-operation
+	 * identity checks and BEFORE `fireAndForgetSend` can emit the successor's
+	 * independent start.
+	 */
+	onTrustedTaskActivation?: () => void
 }
 
 export class SdkFollowupCoordinator {
@@ -247,6 +269,37 @@ export class SdkFollowupCoordinator {
 
 		const effectivePrompt = prompt?.trim() || TASK_RESUMPTION_PROMPT
 		const resolvedPrompt = await this.options.resolveContextMentions(effectivePrompt)
+
+		// ACT-CLINEMM-OPD-01-C9-C2 — CURRENT-OPERATION IDENTITY FENCE.
+		//
+		// Mention resolution above is an async gap. A newer user intent may have
+		// replaced the active session or displayed task while it ran; an
+		// abandoned/superseded resume must NOT transfer accepted-owner authority
+		// and must NOT dispatch a successor into the replacement. Compare the
+		// live active session object identity (a replacement is a distinct
+		// object even when a rebuild reuses the same session id) and the
+		// displayed task id (a reload allocates a new TaskProxy but keeps the
+		// same taskId).
+		const liveSession = this.options.sessions.getActiveSession()
+		const liveTask = this.options.getTask()
+		if (liveSession !== activeSession || (liveTask !== undefined && liveTask.taskId !== sessionId)) {
+			await this.abandonFollowUp(
+				`askResponse: Resume target changed while resolving mentions for ${sessionId}; cancelling follow-up`,
+			)
+			return
+		}
+
+		// ACT-CLINEMM-OPD-01-C9-C2 — TRUSTED SAME-TASK RESUME ACTIVATION BOUNDARY.
+		//
+		// This is a genuine new same-task activation: it dispatches a successor
+		// run directly (`fireAndForgetSend`) and never emits
+		// `pending_prompt_submitted`. Supersede the predecessor accepted-owner
+		// authority BEFORE the successor's own independently identified
+		// `iteration_start` can bind (and synchronously with the dispatch below,
+		// so no async gap lets an abandoned operation reclaim ownership). Without
+		// this the predecessor owner survived and rejected the successor's
+		// authentic terminal at the admission fence (the incident defect).
+		this.options.onTrustedTaskActivation?.()
 		this.options.sessions.fireAndForgetSend(sdkHost, sessionId, resolvedPrompt, images, files)
 	}
 
@@ -406,6 +459,15 @@ export class SdkFollowupCoordinator {
 				return
 			}
 
+			// ACT-CLINEMM-OPD-01-C9-C2 — TRUSTED SAME-TASK RESUME ACTIVATION
+			// BOUNDARY (history-rebuild route). Every task/session/rebind guard
+			// above has passed (task still current, subscription rebound); this is
+			// the safe synchronous boundary immediately before the successor is
+			// dispatched. Supersede the predecessor accepted owner so the rebuilt
+			// session's OWN independent `iteration_start` can bind and its
+			// authentic terminal is admitted. Same narrow authority kernel as the
+			// in-place `continueIdleSession` route; no new store/counter.
+			this.options.onTrustedTaskActivation?.()
 			this.options.sessions.fireAndForgetSend(sdkHost, startResult.sessionId, resolvedPrompt, images, files)
 		} catch (error) {
 			await this.endStartedResume(sdkHost, startResult.sessionId)

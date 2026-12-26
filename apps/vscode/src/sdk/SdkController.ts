@@ -3612,6 +3612,19 @@ export class Controller {
 					this.attachCanonicalRuntimeEventSubscription(activeSessionId)
 				}
 			},
+			// ACT-CLINEMM-OPD-01-C9-C2 — TRUSTED SAME-TASK RESUME ACTIVATION.
+			//
+			// The same-task Resume/follow-up routes
+			// (`SdkFollowupCoordinator.continueIdleSession` in-place continuation
+			// and `resumeSessionFromTask` history rebuild) dispatch the successor
+			// directly and never emit `pending_prompt_submitted`. Without this
+			// supersession the predecessor run's accepted-owner authority survived
+			// into the successor, so its own independently identified
+			// `iteration_start` could not bind and its authentic terminal was
+			// rejected at the admission fence (the incident post-terminal Working).
+			// Reuses the SAME trusted-activation authority kernel as the C9
+			// task-start writers — no new store, counter or epoch-derived binding.
+			onTrustedTaskActivation: () => this.sessionEvents?.notifyTrustedTaskActivation(),
 		})
 		this.taskControl = new SdkTaskControlCoordinator({
 			sessions: this.sessions,
