@@ -1,0 +1,16 @@
+## dafny verify parent
+
+Dafny program verifier finished with 43 verified, 0 errors
+## f02
+
+Dafny program verifier finished with 55 verified, 0 errors
+## f08
+
+Dafny program verifier finished with 42 verified, 0 errors
+## dafny audit per-file
+== espc02.epistemic-progress-authority
+Dafny auditor completed with 0 findings
+== espc02c1.bounded-observation-history
+Dafny auditor completed with 0 findings
+== espc02c1.terminal-absorption
+Dafny auditor completed with 0 findings
