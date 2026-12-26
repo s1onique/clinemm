@@ -29,12 +29,11 @@ import * as fs from "node:fs"
 import * as os from "node:os"
 import * as path from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { CommandJobManager } from "./command-job-manager"
 import type { SessionCodeIntelligenceReadAuthority } from "./code-intelligence-session-authority"
+import { CommandJobManager } from "./command-job-manager"
 import {
 	REPOSITORY_CUSTODY_PUBLICATION_PURPOSE,
 	type RepositoryCustodyPublicationGrantSnapshot,
-	repositoryIdentityFor,
 	runCaptureRepositoryCustodyToolRequest,
 } from "./repository-custody-publication"
 import {
@@ -42,11 +41,11 @@ import {
 	resetRepositoryCustodyPublicationBudgetForTesting,
 } from "./repository-custody-publication-host"
 import type { RepositoryInspectionHost } from "./repository-inspection-tool"
+import { TWL_ASSURANCE_SEMANTIC_ATTESTATION, TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED } from "./task-work-ledger/contracts"
 import { closeTWLEvidenceLocationGrants, openTWLEvidenceLocation } from "./task-work-ledger/evidence-location"
 import { buildTaskWorkLedgerTool } from "./task-work-ledger/ledger-tool"
 import { createRuntimeObservationAuthority } from "./task-work-ledger/runtime-evidence-authority"
 import { openTaskWorkLedgerForSession, type TaskWorkLedgerSessionBinding } from "./task-work-ledger/session-binding"
-import { TWL_ASSURANCE_SEMANTIC_ATTESTATION, TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED } from "./task-work-ledger/contracts"
 
 vi.mock("./webview-grpc-bridge", () => ({
 	pushMessageToWebview: vi.fn().mockResolvedValue(undefined),
@@ -132,10 +131,7 @@ async function proposeAndSelect(binding: TaskWorkLedgerSessionBinding, itemId: s
 }
 
 /** The REAL host-verification ledger (no runtime observations). */
-async function openVerificationLedger(
-	label: string,
-	workspaceRoots: readonly string[],
-): Promise<TaskWorkLedgerSessionBinding> {
+async function openVerificationLedger(label: string, workspaceRoots: readonly string[]): Promise<TaskWorkLedgerSessionBinding> {
 	const binding = await openTaskWorkLedgerForSession({
 		sessionId: `session-${label}`,
 		taskId: `session-${label}`,
@@ -572,8 +568,3 @@ describe("AA-05-30-C2-C2-C1-C1 D6 parked publication authority (direct observed 
 		expect(porcelain(f.dir)).toBe("")
 	})
 })
-
-
-
-
-
