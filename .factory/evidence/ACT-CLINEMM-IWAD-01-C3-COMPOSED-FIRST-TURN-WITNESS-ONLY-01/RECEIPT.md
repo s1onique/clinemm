@@ -17,10 +17,17 @@ PRODUCTION_DELTA: **NONE** (test-only addition + this receipt). FORMAL_MODEL_DEL
 
 - Added (test-only):
   `apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c3-composed-first-turn.test.ts`
-- Executed from the working tree BEFORE commit; sha256 of the exercised bytes
-  `c87936d6918077c1c3464a5ccbfc073c69f15a2c2ed6ab031ad34f4396343a32`
-  (production sources unchanged, so the exercised production bytes are the
-  ENTRY tree bytes).
+- FIRST execution (pre-commit working-tree bytes): sha256
+  `c87936d6918077c1c3464a5ccbfc073c69f15a2c2ed6ab031ad34f4396343a32`.
+  The commit hook (`biome check --write --staged`) REFORMATTED the file, so the
+  committed blob is `b4e70242593bd543dc44211b1ced5cc382673606` (file sha256
+  `9dd88d3b66766b0bc5eb2727e6410e43de91989ef321cb7984ec1a9f6efa68db`).
+- BOTH runs were therefore REPEATED on the COMMITTED bytes at HEAD
+  `6e90e96d09180320a18d0abb4477caafb0795ef6` (tree
+  `db2dbf2b7d313599dde0616ef46c498894891da0`), with identical outcomes:
+  default exit 0 (`6 passed | 2 skipped`), RED probe exit 1 (`2 failed | 6 passed`).
+  The committed test bytes ARE the exercised bytes. Production sources are
+  unchanged, so the exercised production bytes are the ENTRY tree bytes.
 
 ## Commands (actual)
 
@@ -75,6 +82,27 @@ incident-shaped ownerless denial EVEN WITH the capability effectively ON.
 The IWAD incumbent witness (`task-work-ledger.initial-work-allocation-determinism01.iwad01.test.ts`)
 proves the two pure predicates only, against hand-constructed `pending` snapshots;
 it never exercises the composed runtime and therefore cannot see this.
+
+## Witness-admission gates actually run (after the witness executed)
+
+- `bun factory/scripts/check-repository-hygiene.ts`
+  → **PASS**: `repository-root hygiene gate PASS: 28360 tracked paths, 0 ephemeral
+  root fixtures, 0 non-portable tracked paths (committed tree blobs=28359, tree
+  entries=32592)` — run on the committed subject at HEAD
+  `6e90e96d09180320a18d0abb4477caafb0795ef6`.
+- `bun run --cwd apps/vscode check-types` → **exit 0** (no diagnostics), run on the
+  same committed subject.
+
+No new runtime capability was added (test-only), so no dogfood-registry change
+and no feature-conservation run was required.
+
+## Residual next action
+
+C3 stops at the observed result. The bounded next wave is a REPAIR decision for
+the IWAD precondition (the initial-allocation precondition must be satisfiable by
+the real freshly-attached production state — or the capability's precondition and
+its kernel/attach contract must be reconciled), not a C3 action. No claim that
+C2 Q01–Q12, formal/Dafny verification or source gates are closed.
 
 Historical effective IWAD bit remains `UNAVAILABLE_FROM_TRACE`; no new hunt.
 C1/C2 evidence untouched.
