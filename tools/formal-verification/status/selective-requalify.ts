@@ -2783,6 +2783,18 @@ export function composedTransportEnvFor(bindingKind: string | undefined): Record
  */
 export function spawnQualificationRunner(options: SpawnRunnerOptions): QualificationRunner {
 	const timeoutMs = options.timeoutMs ?? 1_800_000;
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W3 (a DEMONSTRATED in-scope runner defect).
+	//
+	// The pinned devShell provides dafny, z3 and node, but NOT bun: bun is the
+	// authorized HOST runner and is invoked by ABSOLUTE path. Passing the bare
+	// name `bun` to `nix develop --command` made the ACTUAL canonical invocation
+	// fail with `exec: bun: not found` (observed: exitStatus 127,
+	// RUNNER_NONZERO_EXIT + RUNNER_NO_RECEIPT_BYTES) even though the environment
+	// preflight had resolved. The bun identity is now the ABSOLUTE path of the
+	// running bun binary (process.execPath), exactly as the accepted preflight
+	// fix does; every pinned dafny/z3/node identity and the fail-closed behaviour
+	// for a genuinely missing tool are unchanged.
+	const bunExecutable = process.execPath;
 	return (invocation: QualificationInvocation): QualificationRunResult => {
 		assertAllowlistedInvocation(invocation);
 		const composedFamily = COMPOSED_PROOF_FAMILY_ADAPTERS.find(
@@ -2796,7 +2808,7 @@ export function spawnQualificationRunner(options: SpawnRunnerOptions): Qualifica
 			: { ...process.env, ...(options.env ?? {}), RECEIPT_OUT: receiptPath };
 		const canonical = invocation.entrypoint === VTK10_CANONICAL_REPOSITORY_ENTRYPOINT;
 		const r = canonical
-			? spawnSync("bun", [invocation.entrypoint, ...invocation.argv], {
+			? spawnSync(bunExecutable, [invocation.entrypoint, ...invocation.argv], {
 					cwd: options.repoRoot,
 					env: childEnv,
 					encoding: "utf8",
@@ -2811,7 +2823,7 @@ export function spawnQualificationRunner(options: SpawnRunnerOptions): Qualifica
 							"--offline",
 							"path:./tools/formal-verification",
 							"--command",
-							"bun",
+							bunExecutable,
 							invocation.entrypoint,
 							...invocation.argv,
 						],
