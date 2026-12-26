@@ -570,81 +570,81 @@ async function drive(opts: {
  */
 export const RED_PROBE_ENABLED = process.env.IWAD01C3_RED_PROBE === "1"
 
-describe.skipIf(!RED_PROBE_ENABLED)(
-	"IWAD-01-C3 P — effective IWAD ON: composed first turn establishes the owner BEFORE dispatch",
-	() => {
-		it("P1 incident-shaped parallel batch: task_work_ledger(inspect) + inspect_git admitted and executed under the committed owner", async () => {
-			const row = await drive({
-				sessionId: "SESSION-IWAD01C3-P1",
-				iwadOn: true,
-				variant: "parallel_control_and_git",
-			})
-			console.log("[IWAD01-C3][P1]", JSON.stringify(row, null, 2))
-
-			// Effective activation, resolved by the REAL resolver.
-			expect(row.effective.iwad).toBe(true)
-			expect(row.effective.workPlaneAdmission).toBe(true)
-			expect(row.effective.repositoryInspection).toBe(true)
-
-			// The initial boundary is genuine and unambiguous.
-			expect(row.initialBoundary.genuine).toBe(true)
-			expect(row.initialBoundary.decision).toEqual({ kind: "unique", itemId: EXPECTED_OWNER })
-
-			// MANDATORY: the committed unique owner is visible at the ACTUAL provider
-			// dispatch boundary of the FIRST request.
-			expect(row.ownerAtProviderDispatch[0]).toBe(EXPECTED_OWNER)
-			expect(row.hostAllocationCommitsAtFirstDispatch).toBe(1)
-
-			// No model-issued allocation negotiation occurred at all.
-			expect(row.modelSelectProposals).toBe(0)
-			expect(row.modelBreakdownProposals).toBe(0)
-			expect(row.modelCommittedSelections).toBe(0)
-
-			// The first round was charged to the committed owner.
-			expect(row.chargedRoundIds.length).toBeGreaterThanOrEqual(1)
-			expect(row.chargedRoundIds[0]).toContain(":turn:1")
-			expect(row.ownerlessRounds).toBe(0)
-
-			// The real work-plane call was ADMITTED at the real receiving boundary.
-			const gitAdmission = row.admissions.find((entry) => entry.toolName === "inspect_git")
-			expect(gitAdmission).toBeDefined()
-			expect(gitAdmission?.skipped).toBe(false)
-			expect(gitAdmission?.ownerAtAdmission).toBe(EXPECTED_OWNER)
-
-			// ... and reached the REAL executor exactly once with a lawful result.
-			expect(row.inspectGitExecutorEntries).toBe(1)
-			expect(row.inspectGitResults[0]?.status).toBe("complete")
-			expect(row.inspectGitResults[0]?.branch).toBe("main")
-			expect(row.runtimeOutcome).toBe("returned")
-			expect(row.unexpectedError).toBeNull()
+// ACT-CLINEMM-IWAD-01-C4 (W1): these two former RED positives are GREEN on the
+// repaired predicate and now run in the NORMAL suite — the opt-in skip is
+// removed. `RED_PROBE_ENABLED` is retained because the ablation harness uses it.
+describe("IWAD-01-C3 P — effective IWAD ON: composed first turn establishes the owner BEFORE dispatch", () => {
+	it("P1 incident-shaped parallel batch: task_work_ledger(inspect) + inspect_git admitted and executed under the committed owner", async () => {
+		const row = await drive({
+			sessionId: "SESSION-IWAD01C3-P1",
+			iwadOn: true,
+			variant: "parallel_control_and_git",
 		})
+		console.log("[IWAD01-C3][P1]", JSON.stringify(row, null, 2))
 
-		it("P2 inspect_git only: the same composed first turn admits and executes the real repository inspection", async () => {
-			const row = await drive({
-				sessionId: "SESSION-IWAD01C3-P2",
-				iwadOn: true,
-				variant: "inspect_git_only",
-			})
-			console.log("[IWAD01-C3][P2]", JSON.stringify(row, null, 2))
+		// Effective activation, resolved by the REAL resolver.
+		expect(row.effective.iwad).toBe(true)
+		expect(row.effective.workPlaneAdmission).toBe(true)
+		expect(row.effective.repositoryInspection).toBe(true)
 
-			expect(row.effective.iwad).toBe(true)
-			expect(row.effective.workPlaneAdmission).toBe(true)
-			expect(row.effective.repositoryInspection).toBe(true)
-			expect(row.initialBoundary.decision).toEqual({ kind: "unique", itemId: EXPECTED_OWNER })
+		// The initial boundary is genuine and unambiguous.
+		expect(row.initialBoundary.genuine).toBe(true)
+		expect(row.initialBoundary.decision).toEqual({ kind: "unique", itemId: EXPECTED_OWNER })
 
-			expect(row.ownerAtProviderDispatch[0]).toBe(EXPECTED_OWNER)
-			expect(row.hostAllocationCommitsAtFirstDispatch).toBe(1)
-			expect(row.modelSelectProposals).toBe(0)
-			expect(row.modelBreakdownProposals).toBe(0)
+		// MANDATORY: the committed unique owner is visible at the ACTUAL provider
+		// dispatch boundary of the FIRST request.
+		expect(row.ownerAtProviderDispatch[0]).toBe(EXPECTED_OWNER)
+		expect(row.hostAllocationCommitsAtFirstDispatch).toBe(1)
 
-			const gitAdmission = row.admissions.find((entry) => entry.toolName === "inspect_git")
-			expect(gitAdmission?.skipped).toBe(false)
-			expect(row.inspectGitExecutorEntries).toBe(1)
-			expect(row.inspectGitResults[0]?.status).toBe("complete")
-			expect(row.ownerlessRounds).toBe(0)
+		// No model-issued allocation negotiation occurred at all.
+		expect(row.modelSelectProposals).toBe(0)
+		expect(row.modelBreakdownProposals).toBe(0)
+		expect(row.modelCommittedSelections).toBe(0)
+
+		// The first round was charged to the committed owner.
+		expect(row.chargedRoundIds.length).toBeGreaterThanOrEqual(1)
+		expect(row.chargedRoundIds[0]).toContain(":turn:1")
+		expect(row.ownerlessRounds).toBe(0)
+
+		// The real work-plane call was ADMITTED at the real receiving boundary.
+		const gitAdmission = row.admissions.find((entry) => entry.toolName === "inspect_git")
+		expect(gitAdmission).toBeDefined()
+		expect(gitAdmission?.skipped).toBe(false)
+		expect(gitAdmission?.ownerAtAdmission).toBe(EXPECTED_OWNER)
+
+		// ... and reached the REAL executor exactly once with a lawful result.
+		expect(row.inspectGitExecutorEntries).toBe(1)
+		expect(row.inspectGitResults[0]?.status).toBe("complete")
+		expect(row.inspectGitResults[0]?.branch).toBe("main")
+		expect(row.runtimeOutcome).toBe("returned")
+		expect(row.unexpectedError).toBeNull()
+	})
+
+	it("P2 inspect_git only: the same composed first turn admits and executes the real repository inspection", async () => {
+		const row = await drive({
+			sessionId: "SESSION-IWAD01C3-P2",
+			iwadOn: true,
+			variant: "inspect_git_only",
 		})
-	},
-)
+		console.log("[IWAD01-C3][P2]", JSON.stringify(row, null, 2))
+
+		expect(row.effective.iwad).toBe(true)
+		expect(row.effective.workPlaneAdmission).toBe(true)
+		expect(row.effective.repositoryInspection).toBe(true)
+		expect(row.initialBoundary.decision).toEqual({ kind: "unique", itemId: EXPECTED_OWNER })
+
+		expect(row.ownerAtProviderDispatch[0]).toBe(EXPECTED_OWNER)
+		expect(row.hostAllocationCommitsAtFirstDispatch).toBe(1)
+		expect(row.modelSelectProposals).toBe(0)
+		expect(row.modelBreakdownProposals).toBe(0)
+
+		const gitAdmission = row.admissions.find((entry) => entry.toolName === "inspect_git")
+		expect(gitAdmission?.skipped).toBe(false)
+		expect(row.inspectGitExecutorEntries).toBe(1)
+		expect(row.inspectGitResults[0]?.status).toBe("complete")
+		expect(row.ownerlessRounds).toBe(0)
+	})
+})
 
 // ---------------------------------------------------------------------------
 // N — the DISABLED NEGATIVE composed first turn.
@@ -756,7 +756,7 @@ describe("IWAD-01-C3 OBSERVED — the composed first turn characterized on the r
 	const OWNERLESS_DENIAL = "twl_work_plane_admission_denied: no item owns the execution quantum"
 
 	for (const variant of ["parallel_control_and_git", "inspect_git_only"] as BatchVariant[]) {
-		it(`OBSERVED ${variant} with effective IWAD ON: precondition false, no allocation, ownerless denial, zero executor entries`, async () => {
+		it(`OBSERVED ${variant} with effective IWAD ON: the repaired predicate accepts the real initialization image, the host commits the owner and the real executor runs`, async () => {
 			const row = await drive({
 				sessionId: `SESSION-IWAD01C3-OBSERVED-ON-${variant}`,
 				iwadOn: true,
@@ -766,25 +766,36 @@ describe("IWAD-01-C3 OBSERVED — the composed first turn characterized on the r
 			expect(row.effective.workPlaneAdmission).toBe(true)
 			expect(row.effective.repositoryInspection).toBe(true)
 
-			// The committed candidate set is unambiguous, but the IWAD
-			// precondition is not satisfiable by the fresh production state.
-			expect(row.initialBoundary.decision).toEqual({ kind: "unique", itemId: EXPECTED_OWNER })
+			// ACT-CLINEMM-IWAD-01-C4 (W1): the committed fresh image is
+			// UNCHANGED (root `in_progress`, ownerless, zero rounds) — what
+			// changed is that the predicate now ACCEPTS it. The candidate set
+			// stays unambiguous.
 			expect(row.initialBoundary.snapshot).toEqual(OBSERVED_PRECONDITION_FAILURE)
-			expect(row.initialBoundary.genuine).toBe(false)
+			expect(row.initialBoundary.decision).toEqual({ kind: "unique", itemId: EXPECTED_OWNER })
+			expect(row.initialBoundary.genuine).toBe(true)
 
-			// Therefore no owner exists at the first provider dispatch.
-			expect(row.ownerAtProviderDispatch[0]).toBeNull()
-			expect(row.hostAllocationCommitsAtFirstDispatch).toBe(0)
-			expect(row.hostAllocationCommitsAfterRun).toBe(0)
+			// The owner is committed through the KERNEL before the first
+			// provider dispatch, and the attempt happens AT MOST ONCE.
+			expect(row.ownerAtProviderDispatch[0]).toBe(EXPECTED_OWNER)
+			expect(row.hostAllocationCommitsAtFirstDispatch).toBe(1)
+			expect(row.hostAllocationCommitsAfterRun).toBe(1)
 			expect(row.modelSelectProposals).toBe(0)
 			expect(row.modelBreakdownProposals).toBe(0)
+			expect(row.modelCommittedSelections).toBe(0)
+			expect(row.committedActiveItemId).toBe(EXPECTED_OWNER)
 
-			// ... and the work-plane call is refused with ZERO executor entries.
+			// ... the work-plane call is ADMITTED under that owner and reaches
+			// the REAL registered executor exactly once.
 			const gitAdmission = row.admissions.find((entry) => entry.toolName === "inspect_git")
-			expect(gitAdmission?.skipped).toBe(true)
-			expect(gitAdmission?.reason).toContain(OWNERLESS_DENIAL)
-			expect(row.inspectGitExecutorEntries).toBe(0)
-			expect(row.inspectGitResults).toHaveLength(0)
+			expect(gitAdmission?.skipped).toBe(false)
+			expect(gitAdmission?.ownerAtAdmission).toBe(EXPECTED_OWNER)
+			expect(row.inspectGitExecutorEntries).toBe(1)
+			expect(row.inspectGitResults).toHaveLength(1)
+			expect(row.inspectGitResults[0]?.status).toBe("complete")
+			expect(row.inspectGitResults[0]?.authorityApplied).toBe(true)
+
+			// No ownerless denial is present anywhere in the batch.
+			expect(row.admissions.some((entry) => entry.reason.includes(OWNERLESS_DENIAL))).toBe(false)
 
 			// The control-plane call in the same batch is still admitted.
 			if (variant === "parallel_control_and_git") {
@@ -792,9 +803,11 @@ describe("IWAD-01-C3 OBSERVED — the composed first turn characterized on the r
 				expect(ledgerAdmission?.skipped).toBe(false)
 			}
 
-			expect(row.chargedRoundIds).toHaveLength(0)
-			expect(row.ownerlessRounds).toBeGreaterThanOrEqual(1)
-			expect(row.committedActiveItemId).toBeNull()
+			// The charge is bound to the REAL owner: the first round is
+			// charged at turn 1 and there is ZERO ownerless round.
+			expect(row.chargedRoundIds.length).toBeGreaterThanOrEqual(1)
+			expect(row.chargedRoundIds[0]).toContain(":turn:1")
+			expect(row.ownerlessRounds).toBe(0)
 			expect(row.runtimeOutcome).toBe("returned")
 		})
 

@@ -58,11 +58,60 @@ function item(overrides: Partial<TWLWorkItemJson> & { itemId: string }): TWLWork
 	}
 }
 
-/** A freshly initialized, never-allocated ledger holding exactly `items`. */
-function initialSnapshot(items: TWLWorkItemJson[], overrides: Partial<TWLSnapshotJson> = {}): TWLSnapshotJson {
+/**
+ * ACT-CLINEMM-IWAD-01-C4 (W1): THE GENUINE ELM INITIALIZATION IMAGE.
+ *
+ * `Transition.initialize` commits revision 1 with
+ * `lastTransitionId = transitionIdFor payload.sessionId 1 "initialize"`, seeds
+ * the coordinating root `in_progress` (`Transition.rootItem`) and every
+ * admitted initial spec `pending` (`Transition.buildItem`). The predecessor
+ * fixtures used a fictitious `pending` root with a bare `"initialize"` id,
+ * which is NOT what the kernel can produce.
+ */
+const INITIAL_SESSION_ID = "session-iwad"
+
+/** `Domain.transitionIdFor sessionId 1 "initialize"`. */
+function initializeIdentity(sessionId: string): string {
+	return `${sessionId}:1:initialize`
+}
+
+/** The coordinating root exactly as `Transition.rootItem` seeds it. */
+function initialRoot(overrides: Omit<Partial<TWLWorkItemJson>, "itemId"> = {}): TWLWorkItemJson {
+	return item({ itemId: "root", state: "in_progress", ...overrides })
+}
+
+/** A committed snapshot carrying an EXPLICIT revision/transition identity. */
+function committedSnapshot(
+	items: TWLWorkItemJson[],
+	revision: number,
+	opName: string,
+	overrides: Partial<TWLSnapshotJson> = {},
+): TWLSnapshotJson {
+	const sessionId = overrides.sessionId ?? INITIAL_SESSION_ID
 	return {
 		schemaVersion: 1,
-		sessionId: "session-iwad",
+		sessionId,
+		taskId: "task-iwad",
+		revision,
+		status: { kind: "initialized" },
+		parent: null,
+		items,
+		activeItemId: null,
+		quantum: { roundsUsed: 0, roundLimit: 8 },
+		suspended: false,
+		lastTransitionId: `${sessionId}:${revision}:${opName}`,
+		terminalReason: null,
+		completionPolicy: "semantic_attestation",
+		...overrides,
+	}
+}
+
+/** The genuine freshly-initialized, never-allocated ledger holding `items`. */
+function initialSnapshot(items: TWLWorkItemJson[] = [initialRoot()], overrides: Partial<TWLSnapshotJson> = {}): TWLSnapshotJson {
+	const sessionId = overrides.sessionId ?? INITIAL_SESSION_ID
+	return {
+		schemaVersion: 1,
+		sessionId,
 		taskId: "task-iwad",
 		revision: 1,
 		status: { kind: "initialized" },
@@ -71,7 +120,7 @@ function initialSnapshot(items: TWLWorkItemJson[], overrides: Partial<TWLSnapsho
 		activeItemId: null,
 		quantum: { roundsUsed: 0, roundLimit: 8 },
 		suspended: false,
-		lastTransitionId: "initialize",
+		lastTransitionId: initializeIdentity(sessionId),
 		terminalReason: null,
 		completionPolicy: "semantic_attestation",
 		...overrides,
@@ -79,48 +128,97 @@ function initialSnapshot(items: TWLWorkItemJson[], overrides: Partial<TWLSnapsho
 }
 
 describe("IWAD-01 isGenuineInitialLedgerState — the INITIAL-ONLY lifecycle boundary", () => {
-	it("A01 accepts a freshly initialized, never-allocated ledger", () => {
-		expect(isGenuineInitialLedgerState(initialSnapshot([item({ itemId: "root" })]))).toBe(true)
+	it("A01 accepts the GENUINE Elm initialization image (root `in_progress`, ownerless, zero rounds)", () => {
+		expect(isGenuineInitialLedgerState(initialSnapshot())).toBe(true)
+	})
+
+	it("A01b accepts a fresh ledger carrying ADMITTED INITIAL SPECS (root `in_progress`, specs `pending`)", () => {
+		const snapshot = initialSnapshot([
+			initialRoot(),
+			item({ itemId: "spec-a", parentItemId: "root" }),
+			item({ itemId: "spec-b", parentItemId: "root" }),
+		])
+		expect(isGenuineInitialLedgerState(snapshot)).toBe(true)
 	})
 
 	it("A05 refuses while an item already owns the quantum", () => {
-		const snapshot = initialSnapshot([item({ itemId: "root", state: "in_progress" })], {
-			activeItemId: "root",
-		})
+		const snapshot = initialSnapshot([initialRoot()], { activeItemId: "root" })
 		expect(isGenuineInitialLedgerState(snapshot)).toBe(false)
 	})
 
 	it("A10 refuses a SUSPENDED ledger", () => {
-		expect(isGenuineInitialLedgerState(initialSnapshot([item({ itemId: "root" })], { suspended: true }))).toBe(false)
+		expect(isGenuineInitialLedgerState(initialSnapshot(undefined, { suspended: true }))).toBe(false)
 	})
 
 	it("A11 refuses a terminal ledger", () => {
-		const snapshot = initialSnapshot([item({ itemId: "root" })], {
+		const snapshot = initialSnapshot(undefined, {
 			status: { kind: "terminal", disposition: "completed" },
 		})
 		expect(isGenuineInitialLedgerState(snapshot)).toBe(false)
 	})
 
-	it("A13 refuses a RESUMED/relinquished allocation — a non-pending item is never initial", () => {
-		expect(isGenuineInitialLedgerState(initialSnapshot([item({ itemId: "root", state: "in_progress" })]))).toBe(false)
+	it("A13 refuses a RESTORED revision-1 image — `restore_snapshot` identity, not initialization", () => {
+		// `Transition.restoreSnapshot` stamps its OWN identity at the snapshot's
+		// own revision and suspends the ledger. At revision 1 that is
+		// `session:1:restore_snapshot` — never the initialization transition.
+		const restored = committedSnapshot([initialRoot()], 1, "restore_snapshot", { suspended: true })
+		expect(restored.lastTransitionId).toBe(`${INITIAL_SESSION_ID}:1:restore_snapshot`)
+		expect(isGenuineInitialLedgerState(restored)).toBe(false)
+	})
+
+	it("A13b refuses a RESUMED ledger — `resume` advances above revision 1 even at zero rounds", () => {
+		const resumed = committedSnapshot([initialRoot()], 2, "resume")
+		expect(isGenuineInitialLedgerState(resumed)).toBe(false)
+	})
+
+	it("A13c refuses a post-SELECTION relinquished image — ownerless, zero rounds, root `in_progress`", () => {
+		// select_item advanced past revision 1; the item was then yielded, so
+		// `activeItemId` is null again and NOTHING was charged. A naive
+		// `pending || in_progress` acceptance would wrongly admit this.
+		const relinquished = committedSnapshot([initialRoot()], 3, "yield_quantum")
+		expect(relinquished.activeItemId).toBeNull()
+		expect(relinquished.quantum.roundsUsed).toBe(0)
+		expect(isGenuineInitialLedgerState(relinquished)).toBe(false)
+	})
+
+	it("A13d refuses a revision-1 image that carries NO valid initialization identity", () => {
+		const missing = initialSnapshot()
+		expect(isGenuineInitialLedgerState({ ...missing, lastTransitionId: null })).toBe(false)
+		expect(isGenuineInitialLedgerState({ ...missing, lastTransitionId: "initialize" })).toBe(false)
+		expect(isGenuineInitialLedgerState({ ...missing, lastTransitionId: "someone-else:1:initialize" })).toBe(false)
+		expect(isGenuineInitialLedgerState({ ...missing, lastTransitionId: "session-iwad:2:initialize" })).toBe(false)
+	})
+
+	it("A13e refuses a NON-ROOT `in_progress` item in an otherwise fresh image", () => {
+		const snapshot = initialSnapshot([initialRoot(), item({ itemId: "spec", parentItemId: "root", state: "in_progress" })])
+		expect(isGenuineInitialLedgerState(snapshot)).toBe(false)
+	})
+
+	it("A13f refuses an image whose root lineage does not match `rootItem`", () => {
+		// No coordinating root at all.
+		expect(isGenuineInitialLedgerState(initialSnapshot([item({ itemId: "spec" })]))).toBe(false)
+		// The root claims a parent: `rootItem` always sets `parentItemId = Nothing`.
+		expect(isGenuineInitialLedgerState(initialSnapshot([initialRoot({ parentItemId: "someone" })]))).toBe(false)
+		// The root is still `pending`: `rootItem` always seeds `InProgress`.
+		expect(isGenuineInitialLedgerState(initialSnapshot([item({ itemId: "root" })]))).toBe(false)
 	})
 
 	it("A14 refuses after a committed quantum EXPIRY", () => {
-		expect(isGenuineInitialLedgerState(initialSnapshot([item({ itemId: "root", expiryCount: 1 })]))).toBe(false)
+		expect(isGenuineInitialLedgerState(initialSnapshot([initialRoot({ expiryCount: 1 })]))).toBe(false)
 	})
 
 	it("A15 refuses after an explicit YIELD", () => {
-		expect(isGenuineInitialLedgerState(initialSnapshot([item({ itemId: "root", yieldCount: 1 })]))).toBe(false)
+		expect(isGenuineInitialLedgerState(initialSnapshot([initialRoot({ yieldCount: 1 })]))).toBe(false)
 	})
 
 	it("A15b refuses after a same-item RENEWAL", () => {
-		expect(isGenuineInitialLedgerState(initialSnapshot([item({ itemId: "root", renewalCount: 1 })]))).toBe(false)
+		expect(isGenuineInitialLedgerState(initialSnapshot([initialRoot({ renewalCount: 1 })]))).toBe(false)
 	})
 
 	it("A25 refuses once ANY round has been charged", () => {
-		const charged = initialSnapshot([item({ itemId: "root", chargedRoundIds: ["round#1"] })])
+		const charged = initialSnapshot([initialRoot({ chargedRoundIds: ["round#1"] })])
 		expect(isGenuineInitialLedgerState(charged)).toBe(false)
-		const advanced = initialSnapshot([item({ itemId: "root" })], { quantum: { roundsUsed: 1, roundLimit: 8 } })
+		const advanced = initialSnapshot([initialRoot()], { quantum: { roundsUsed: 1, roundLimit: 8 } })
 		expect(isGenuineInitialLedgerState(advanced)).toBe(false)
 	})
 })

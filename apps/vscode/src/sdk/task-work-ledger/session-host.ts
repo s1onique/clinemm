@@ -6002,24 +6002,82 @@ export type TWLInitialAllocationDecision =
 	| { readonly kind: "no_eligible_candidate" }
 
 /**
+ * ACT-CLINEMM-IWAD-01-C4 (W1) — THE EXACT INITIALIZATION TRANSITION IDENTITY.
+ *
+ * `Transition.initialize` commits revision 1 with
+ * `lastTransitionId = transitionIdFor sessionId 1 "initialize"`; `advance`
+ * (every ordinary transition) and `restoreSnapshot` both stamp their OWN
+ * operation identity at THEIR revision. The initialization image is therefore
+ * a COMMITTED FACT: no other reachable transition can leave
+ * `sessionId:1:initialize` in `lastTransitionId`.
+ *
+ * Bound to the ledger's own `sessionId` AND to the revision, so a foreign
+ * session, a different revision, or a bare `initialize` SUFFIX never matches.
+ */
+export function initialLedgerTransitionId(sessionId: string): string {
+	return `${sessionId}:1:initialize`
+}
+
+/**
  * Whether committed state is a GENUINE initialization opportunity.
  *
- * Judged EXCLUSIVELY from COMMITTED state, so a resumed, restored, expired,
- * yielded or otherwise relinquished allocation can never be mistaken for one:
- * every such history leaves a committed trace (a non-`pending` item state, a
- * charged round, a yield, an expiry or a renewal). Ownerless state ALONE is
- * deliberately insufficient.
+ * ACT-CLINEMM-IWAD-01-C4 (W1): CORRECTION OF A PROVEN CORRESPONDENCE DEFECT.
+ * The predecessor required every committed item to be `pending`, which the
+ * REAL Elm initialization image can never satisfy: `Transition.rootItem`
+ * seeds the immutable coordinating root in `in_progress` (root engineering
+ * state and allocation OWNERSHIP are distinct facts — an unowned root is
+ * still `in_progress`). The predicate therefore refused the genuine fresh
+ * ledger, and the deterministic initial allocation never ran.
+ *
+ * The discriminating committed facts are now the EXACT initialization
+ * transition identity (`sessionId:1:initialize`) together with the root
+ * lineage the kernel builds, so the accepted domain is the genuine
+ * initialization image and NOTHING else:
+ *
+ *   - a RESTORED image is `suspended` and carries `:<rev>:restore_snapshot`
+ *     (including a restore that lands on revision 1);
+ *   - a RESUMED one carries `:<rev>:resume` at a revision above 1;
+ *   - a SELECTED / YIELDED / EXPIRED / RENEWED one has advanced past revision
+ *     1 and/or left a charged-round, yield, expiry or renewal trace.
+ *
+ * Judged EXCLUSIVELY from COMMITTED state. Ownerless state ALONE stays
+ * deliberately insufficient, and `revision === 1` alone is NOT sufficient
+ * either: the transition identity is what separates the initialization image
+ * from a restore at the same revision.
  */
 export function isGenuineInitialLedgerState(model: TWLSnapshotJson): boolean {
 	if (model.status.kind !== "initialized") return false
 	if (model.suspended) return false
 	if (model.activeItemId !== null) return false
 	if (model.quantum.roundsUsed > 0) return false
+	// The exact INITIALIZATION transition, bound to this ledger's session and
+	// to revision 1. A restore at revision 1 stamps `:1:restore_snapshot`, so
+	// `revision === 1` alone can never qualify.
+	if (typeof model.sessionId !== "string" || model.sessionId.length === 0) return false
+	if (model.revision !== 1) return false
+	if (model.lastTransitionId !== initialLedgerTransitionId(model.sessionId)) return false
+	type CommittedItem = (typeof model.items)[number]
+	let root: CommittedItem | undefined
+	for (const item of model.items) {
+		if (item.itemId === "root") {
+			if (root !== undefined) return false
+			root = item
+		}
+	}
+	// `Transition.initialize` always seeds the root: without it the image is
+	// not an initialization image.
+	if (root === undefined) return false
+	if (root.parentItemId !== null) return false
+	// The AUTHORIZATION SHAPE EXCEPTION: the coordinating root is seeded
+	// `in_progress` by `rootItem`. This is a shape fact about the
+	// initialization image, never a selection preference.
+	if (root.state !== "in_progress") return false
 	for (const item of model.items) {
 		// `pending` is the only state that has never held the quantum: taking
 		// it commits `in_progress`, so a relinquished allocation is never
-		// `pending` again.
-		if (item.state !== "pending") return false
+		// `pending` again. Every admitted initial spec is built `pending` by
+		// `buildItem`.
+		if (item !== root && item.state !== "pending") return false
 		if (item.chargedRoundIds.length > 0) return false
 		if (item.yieldCount > 0) return false
 		if ((item.expiryCount ?? 0) > 0) return false
