@@ -1496,3 +1496,367 @@ lemma P06_BoundIsHistoryAgnostic()
   assert P06Potential(sA, p) == P06Potential(sB, p);
 }
 
+
+// ============================================================================
+// ACT-CLINEMM-ESPC-03-C1-C10 — P06 EFFECTIVE-AUTHORITY REFINEMENT
+// ============================================================================
+//
+// WHY THIS SECTION EXISTS
+// -----------------------
+// The C9 section above composes the recovery authority through the LEGACY
+// `MinAuthority` = min(episode headroom, run headroom). Production has TWO
+// authority compositions (`resolveRunWideRecoveryAuthorityRetired`):
+//
+//   * LEGACY   — the run-scoped counter (`runCharges`) binds as well, so the
+//                remaining recovery authority is `MinAuthority`;
+//   * MIGRATED — a finite task-global inference entitlement governs the run AND
+//                execution is single-agent, so the run-scoped counter is
+//                OBSERVATIONAL ONLY and the finite EPISODE allowance alone
+//                admits recovery.
+//
+// The C9 composed rank uses `MinAuthority` unconditionally. On the real
+// migrated admission the two compositions DIVERGE on the SAME normalized input
+// (reproduced from the production exports):
+//
+//   threshold 5, episode allowance 2, run ceiling 4, entitlement 150, with
+//   streak 5, episode charges 0, run charges 4, over-bound 0:
+//
+//     legacy   -> allowance_exhausted   (run charges 4 == run ceiling 4)
+//     migrated -> inject                (episode charges 0 < allowance 2)
+//
+// and the legacy `MinAuthority` is ZERO at BOTH endpoints (constant — it cannot
+// license a decrease claim), while the migrated EFFECTIVE episode headroom goes
+// 2 -> 1. A composed rank built on the legacy authority therefore cannot see the
+// actual migrated charge.
+//
+// This section makes the recovery authority MODE-INDEXED and proves the composed
+// rank decrease against the EFFECTIVE authority of the mode the runtime actually
+// runs in — including a genuinely CHARGED migrated injection, which is INHABITED
+// (witnessed below), never excluded by an impossible premise.
+//
+// Nothing here marks a legacy fact false: `EffectiveAuthority(s, p, LegacyMode)`
+// is DEFINITIONALLY `MinAuthority(s, p)`, so every C9 result is the legacy
+// projection of this refinement. No Dafny assumption / axiom is used.
+
+datatype RecoveryMode = LegacyMode | MigratedMode
+
+// The MODE-INDEXED effective recovery admission. In LEGACY BOTH finite bounds
+// bind; in MIGRATED only the finite EPISODE allowance binds, because the
+// run-wide counter is observational under the qualified migrated composition.
+predicate ModeCorrectiveAvailable(s: State, p: Policy, mode: RecoveryMode) {
+  if mode == LegacyMode then
+    s.episodeCharges < p.episodeAllowance && s.runCharges < p.runCeiling
+  else
+    s.episodeCharges < p.episodeAllowance
+}
+
+// THE EFFECTIVE RECOVERY AUTHORITY of the mode. LEGACY is exactly `MinAuthority`
+// (both finite bounds); MIGRATED is the finite episode headroom alone, saturated
+// at zero. An unlimited run-wide authority is never pretended to be a finite
+// legacy credit.
+function EffectiveAuthority(s: State, p: Policy, mode: RecoveryMode): nat {
+  if mode == LegacyMode then
+    MinNat(NatSub(p.episodeAllowance, s.episodeCharges), NatSub(p.runCeiling, s.runCharges))
+  else
+    NatSub(p.episodeAllowance, s.episodeCharges)
+}
+
+predicate ModeInjectable(s: State, p: Policy, mode: RecoveryMode) {
+  p.enabled && s.streak >= p.threshold && ModeCorrectiveAvailable(s, p, mode)
+}
+
+// The composed applied terminal decision under the mode's own authority: the
+// incumbent `AppliedTerminal` with the legacy `CorrectiveAvailable` replaced by
+// the mode's effective admission. So a migrated run whose run-scoped counter is
+// at its ceiling does NOT report `RecoveryExhausted` while its finite episode
+// allowance still admits.
+function ModeAppliedTerminal(s: State, k: RoundKind, p: Policy, reachable: bool,
+                             actionable: bool, mode: RecoveryMode): TerminalCause {
+  if !p.enabled || ProductiveKind(k) then NoTermination
+  else if s.streak < p.threshold then
+    if s.overBound >= p.threshold && !actionable then
+      ReconnaissanceContinuationExhausted
+    else
+      NoTermination
+  else if reachable then NoTermination
+  else if ModeCorrectiveAvailable(s, p, mode) then NoTermination
+  else RecoveryExhausted
+}
+
+// THE MODE-INDEXED COMPOSED ROUND: `foldExecutionRound` composed with the mode's
+// own authorized recovery charge.
+function ModeStep(s: State, m: MixedRound, p: Policy, mode: RecoveryMode): State {
+  var f := Fold(s, m.k, m.r, p);
+  if ModeInjectable(f, p, mode) then Inject(f) else f
+}
+
+// ---- mode-indexed authority facts ---------------------------------------------
+
+// A non-productive fold CONSERVES the finite charge counters, so it conserves
+// the mode's effective admission and effective authority.
+lemma ModeCorrectiveAvailableConservedOnFold(s: State, k: RoundKind, r: RawObservation,
+                                             p: Policy, mode: RecoveryMode)
+  requires !ProductiveKind(k)
+  ensures ModeCorrectiveAvailable(Fold(s, k, r, p), p, mode) ==
+          ModeCorrectiveAvailable(s, p, mode)
+{
+}
+
+lemma EffectiveAuthorityConservedOnFold(s: State, k: RoundKind, r: RawObservation,
+                                        p: Policy, mode: RecoveryMode)
+  requires !ProductiveKind(k)
+  ensures EffectiveAuthority(Fold(s, k, r, p), p, mode) == EffectiveAuthority(s, p, mode)
+{
+}
+
+lemma EffectiveAuthorityPositive(s: State, p: Policy, mode: RecoveryMode)
+  requires ModeCorrectiveAvailable(s, p, mode)
+  ensures EffectiveAuthority(s, p, mode) >= 1
+{
+}
+
+// AN AUTHORIZED RECOVERY CHARGE UNDER THE MODE CHARGES EXACTLY ONE UNIT of the
+// mode's effective authority. Stated as `+ 1 ==` so no underflow is assumed.
+lemma EffectiveAuthorityInjectionCharges(s: State, p: Policy, mode: RecoveryMode)
+  requires ModeCorrectiveAvailable(s, p, mode)
+  ensures EffectiveAuthority(Inject(s), p, mode) + 1 == EffectiveAuthority(s, p, mode)
+{
+  if mode == LegacyMode {
+    assert EffectiveAuthority(s, p, LegacyMode) == MinAuthority(s, p);
+    MinAuthorityPositive(s, p);
+    MinAuthorityInjectionCharges(s, p);
+  } else {
+    assert Inject(s).episodeCharges == s.episodeCharges + 1;
+    assert s.episodeCharges < p.episodeAllowance;
+    assert NatSub(p.episodeAllowance, s.episodeCharges + 1) + 1 ==
+           NatSub(p.episodeAllowance, s.episodeCharges);
+  }
+}
+
+// AN ACTUAL ADMITTED CHARGE UNDER THE MODE strictly decreases the mode's
+// effective authority by one — stated in the non-underflowing form.
+lemma P06_ModeInjectionChargesEffectiveAuthority(s: State, m: MixedRound, p: Policy,
+                                                mode: RecoveryMode)
+  requires p.enabled && p.threshold > 0
+  requires !ProductiveKind(m.k)
+  requires ModeInjectable(Fold(s, m.k, m.r, p), p, mode)
+  ensures EffectiveAuthority(ModeStep(s, m, p, mode), p, mode) + 1 ==
+          EffectiveAuthority(s, p, mode)
+{
+  var f := Fold(s, m.k, m.r, p);
+  assert ModeCorrectiveAvailable(f, p, mode);
+  ModeCorrectiveAvailableConservedOnFold(s, m.k, m.r, p, mode);
+  EffectiveAuthorityConservedOnFold(s, m.k, m.r, p, mode);
+  EffectiveAuthorityInjectionCharges(f, p, mode);
+  assert ModeStep(s, m, p, mode) == Inject(f);
+}
+
+// ---- THE MODE-INDEXED COMPOSED RANK -------------------------------------------
+//
+// On the ACTUAL composed transition of the mode, every no-qualified-progress
+// round that is either an ADMITTED CHARGE or a SURVIVING round STRICTLY
+// DECREASES the lexicographic rank
+//     ( EffectiveAuthority(mode), P06Potential )
+// over nat x nat. An admitted charge (including the MIGRATED charge that the
+// legacy MinAuthority cannot see) is handled by the FIRST coordinate; a surviving
+// round by the SECOND.
+//
+// The surviving premise `P06Surviving` still carries H2 (`!m.actionable`), but
+// the ADMITTED CHARGE branch does NOT: a genuinely admitted charged injection is
+// IN the theorem, not excluded by an impossible hypothesis.
+lemma P06_ModeComposedRankDecreases(s: State, m: MixedRound, p: Policy, mode: RecoveryMode)
+  requires p.enabled && p.threshold > 0
+  requires s.streak < p.threshold && s.overBound < p.threshold
+  requires !ProductiveKind(m.k)
+  requires ModeInjectable(Fold(s, m.k, m.r, p), p, mode) || P06Surviving(s, m, p)
+  ensures EffectiveAuthority(ModeStep(s, m, p, mode), p, mode) < EffectiveAuthority(s, p, mode) ||
+          (EffectiveAuthority(ModeStep(s, m, p, mode), p, mode) == EffectiveAuthority(s, p, mode) &&
+           P06Potential(ModeStep(s, m, p, mode), p) < P06Potential(s, p))
+{
+  var f := Fold(s, m.k, m.r, p);
+  if ModeInjectable(f, p, mode) {
+    assert ModeCorrectiveAvailable(f, p, mode);
+    ModeCorrectiveAvailableConservedOnFold(s, m.k, m.r, p, mode);
+    assert ModeCorrectiveAvailable(s, p, mode);
+    EffectiveAuthorityPositive(s, p, mode);
+    P06_ModeInjectionChargesEffectiveAuthority(s, m, p, mode);
+    assert EffectiveAuthority(ModeStep(s, m, p, mode), p, mode) <
+           EffectiveAuthority(s, p, mode);
+  } else {
+    assert P06Surviving(s, m, p);
+    assert !Injectable(f, p);
+    assert MixedStep(s, m, p) == f;
+    EffectiveAuthorityConservedOnFold(s, m.k, m.r, p, mode);
+    P06_PotentialDecreases(s, m, p);
+    assert ModeStep(s, m, p, mode) == f;
+    assert EffectiveAuthority(ModeStep(s, m, p, mode), p, mode) ==
+           EffectiveAuthority(s, p, mode);
+    assert P06Potential(ModeStep(s, m, p, mode), p) < P06Potential(s, p);
+  }
+}
+
+// ---- the finite charge count under the mode -----------------------------------
+
+function P06ModeChargeCount(s: State, rounds: seq<MixedRound>, p: Policy, mode: RecoveryMode): nat
+  decreases |rounds|
+{
+  if |rounds| == 0 then 0
+  else if ModeInjectable(Fold(s, rounds[0].k, rounds[0].r, p), p, mode) then
+    1 + P06ModeChargeCount(ModeStep(s, rounds[0], p, mode), rounds[1..], p, mode)
+  else
+    P06ModeChargeCount(ModeStep(s, rounds[0], p, mode), rounds[1..], p, mode)
+}
+
+lemma P06NoQualifiedProgressTail(rounds: seq<MixedRound>)
+  requires P06NoQualifiedProgress(rounds)
+  requires |rounds| > 0
+  ensures P06NoQualifiedProgress(rounds[1..])
+{
+  forall j | 0 <= j < |rounds| - 1
+    ensures !ProductiveKind(rounds[1..][j].k)
+  {
+    assert rounds[1..][j] == rounds[j + 1];
+  }
+}
+
+// THE EFFECTIVE AUTHORITY OF THE MODE FINITELY BOUNDS THE AUTHORIZED CHARGES:
+// over a no-qualified-progress interval the mode's effective authority is
+// conserved by every non-productive fold and charged exactly once per ADMITTED
+// injection, so the number of charges can never exceed it. For the migrated
+// mode this is the FINITE EPISODE allowance that the production runtime actually
+// enforces — not the observational run-wide counter.
+lemma P06_ModeAuthorizedChargesFinite(s: State, rounds: seq<MixedRound>, p: Policy,
+                                      mode: RecoveryMode)
+  requires p.enabled && p.threshold > 0
+  requires P06NoQualifiedProgress(rounds)
+  ensures P06ModeChargeCount(s, rounds, p, mode) <= EffectiveAuthority(s, p, mode)
+  decreases |rounds|
+{
+  if |rounds| == 0 {
+  } else {
+    var m := rounds[0];
+    assert !ProductiveKind(m.k);
+    var f := Fold(s, m.k, m.r, p);
+    EffectiveAuthorityConservedOnFold(s, m.k, m.r, p, mode);
+    P06NoQualifiedProgressTail(rounds);
+    if ModeInjectable(f, p, mode) {
+      P06_ModeInjectionChargesEffectiveAuthority(s, m, p, mode);
+      assert ModeStep(s, m, p, mode) == Inject(f);
+      assert EffectiveAuthority(ModeStep(s, m, p, mode), p, mode) + 1 ==
+             EffectiveAuthority(s, p, mode);
+      P06_ModeAuthorizedChargesFinite(ModeStep(s, m, p, mode), rounds[1..], p, mode);
+      assert P06ModeChargeCount(s, rounds, p, mode) ==
+             1 + P06ModeChargeCount(ModeStep(s, m, p, mode), rounds[1..], p, mode);
+    } else {
+      assert ModeStep(s, m, p, mode) == f;
+      assert EffectiveAuthority(ModeStep(s, m, p, mode), p, mode) ==
+             EffectiveAuthority(s, p, mode);
+      P06_ModeAuthorizedChargesFinite(ModeStep(s, m, p, mode), rounds[1..], p, mode);
+      assert P06ModeChargeCount(s, rounds, p, mode) ==
+             P06ModeChargeCount(ModeStep(s, m, p, mode), rounds[1..], p, mode);
+    }
+  }
+}
+
+// ---- THE INHABITED-PREMISE WITNESSES ------------------------------------------
+//
+// The premises are REAL, not vacuous: the migrated admission that the legacy
+// `MinAuthority` cannot rank is INHABITED below, and so is the legacy one.
+
+// (a) THE DISCRIMINATOR WITNESS. On the SAME normalized migrated admission case
+// the run-scoped counter is AT its ceiling (run charges 4 == run ceiling 4), so
+// the LEGACY admission REFUSES (`!CorrectiveAvailable`); the finite episode
+// allowance still admits (`ModeInjectable` in the migrated mode). The migrated
+// effective episode headroom decreases by exactly one on the charged injection
+// (2 -> 1), while the LEGACY MinAuthority is ZERO at BOTH endpoints and cannot
+// license a decrease claim.
+lemma P06_MigratedAdmitsChargedInjectionWhereLegacyRefuses()
+  ensures exists p: Policy, s: State ::
+            p.enabled && p.threshold > 0 &&
+            s.runCharges == p.runCeiling &&
+            !CorrectiveAvailable(s, p) &&
+            ModeCorrectiveAvailable(s, p, MigratedMode) &&
+            ModeInjectable(s, p, MigratedMode) &&
+            EffectiveAuthority(Inject(s), p, MigratedMode) + 1 ==
+              EffectiveAuthority(s, p, MigratedMode) &&
+            MinAuthority(s, p) == 0 && MinAuthority(Inject(s), p) == 0
+{
+  var p := Policy(5, 2, 4, 150, true);
+  var s := State(5, 0, 4, 150, {}, 0, false);
+  assert s.runCharges == p.runCeiling;
+  assert !CorrectiveAvailable(s, p);
+  assert ModeCorrectiveAvailable(s, p, MigratedMode);
+  assert ModeInjectable(s, p, MigratedMode);
+  assert EffectiveAuthority(s, p, MigratedMode) == 2;
+  EffectiveAuthorityInjectionCharges(s, p, MigratedMode);
+  assert EffectiveAuthority(Inject(s), p, MigratedMode) == 1;
+  assert MinAuthority(s, p) == 0;
+  assert MinAuthority(Inject(s), p) == 0;
+}
+
+// (b) THE LEGACY EXEMPLAR. When BOTH finite bounds still have headroom the
+// legacy mode admits and charges exactly one unit of `MinAuthority`, which IS
+// the legacy projection of `EffectiveAuthority`.
+lemma P06_LegacyAdmitsChargedInjectionWithinBothBounds()
+  ensures exists p: Policy, s: State ::
+            p.enabled && p.threshold > 0 &&
+            CorrectiveAvailable(s, p) &&
+            ModeInjectable(s, p, LegacyMode) &&
+            EffectiveAuthority(s, p, LegacyMode) == MinAuthority(s, p) &&
+            EffectiveAuthority(Inject(s), p, LegacyMode) + 1 ==
+              EffectiveAuthority(s, p, LegacyMode)
+{
+  var p := Policy(5, 2, 4, 150, true);
+  var s := State(5, 0, 0, 150, {}, 0, false);
+  assert CorrectiveAvailable(s, p);
+  assert ModeInjectable(s, p, LegacyMode);
+  assert EffectiveAuthority(s, p, LegacyMode) == MinAuthority(s, p);
+  assert EffectiveAuthority(s, p, LegacyMode) == 2;
+  EffectiveAuthorityInjectionCharges(s, p, LegacyMode);
+  assert EffectiveAuthority(Inject(s), p, LegacyMode) == 1;
+}
+
+// (c) THE TERMINAL DIVERGENCE. On the same case the legacy composed terminal
+// decision reports `RecoveryExhausted` (its run-wide counter is spent) while the
+// migrated one reports `NoTermination` (its finite episode allowance still
+// admits). So `ModeAppliedTerminal` is genuinely mode-indexed.
+lemma P06_MigratedRecoveryExhaustedRequiresEpisodeExhausted()
+  ensures exists p: Policy, s: State ::
+            p.enabled && s.streak >= p.threshold &&
+            ModeAppliedTerminal(s, Inspected, p, false, false, MigratedMode) == NoTermination &&
+            ModeAppliedTerminal(s, Inspected, p, false, false, LegacyMode) == RecoveryExhausted
+{
+  var p := Policy(5, 2, 4, 150, true);
+  var s := State(5, 0, 4, 150, {}, 0, false);
+  assert s.streak >= p.threshold;
+  assert ModeCorrectiveAvailable(s, p, MigratedMode);
+  assert ModeAppliedTerminal(s, Inspected, p, false, false, MigratedMode) == NoTermination;
+  assert ModeAppliedTerminal(s, Inspected, p, false, false, LegacyMode) == RecoveryExhausted;
+}
+
+// (d) THE CHARGED MIGRATED INJECTION: it charges one unit of the effective
+// authority, RESETS the streak and the over-bound run, and CONSERVES the
+// entitlement — while the local P06Potential MAY INCREASE (the reset returns
+// headroom). This is the separation between a surviving round (potential
+// decreases) and a charged recovery intervention (authority decreases).
+lemma P06_MigratedChargedInjectionChargesEffectiveAuthorityAndMayRaisePotential()
+  ensures exists p: Policy, s: State ::
+            p.enabled && p.threshold > 0 &&
+            ModeInjectable(s, p, MigratedMode) &&
+            EffectiveAuthority(Inject(s), p, MigratedMode) + 1 ==
+              EffectiveAuthority(s, p, MigratedMode) &&
+            P06Potential(Inject(s), p) > P06Potential(s, p) &&
+            Inject(s).novel == s.novel && Inject(s).streak == 0 && Inject(s).overBound == 0
+{
+  var p := Policy(5, 2, 4, 150, true);
+  var s := State(5, 0, 4, 0, {}, 0, false);
+  assert ModeInjectable(s, p, MigratedMode);
+  EffectiveAuthorityInjectionCharges(s, p, MigratedMode);
+  assert Inject(s).novel == s.novel;
+  assert Inject(s).streak == 0 && Inject(s).overBound == 0;
+  assert P06NoveltyCredit(Inject(s), p) == P06NoveltyCredit(s, p);
+  assert P06OverHeadroom(Inject(s), p) == P06OverHeadroom(s, p);
+  assert P06StreakHeadroom(Inject(s), p) > P06StreakHeadroom(s, p);
+  assert P06Potential(Inject(s), p) > P06Potential(s, p);
+}
+

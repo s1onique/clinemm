@@ -805,6 +805,15 @@ export const ESPC02_COMPOSED_SOURCE_INPUTS: readonly SourceInputSpec[] = [
 	{ path: "sdk/packages/agents/tsconfig.json", role: "config-closure:agents-typescript" },
 	{ path: "sdk/packages/core/tsconfig.json", role: "config-closure:core-typescript" },
 	{ path: "sdk/packages/llms/tsconfig.json", role: "config-closure:llms-typescript" },
+	// ACT-CLINEMM-ESPC-03-C1-C10 — the four C8 completeness-probe inputs that the
+	// independent review found OMITTED from the canonical roster: the actual VS
+	// Code run-commands producer, its two R23 witness suites and the core-stub
+	// re-export seam the suites load. Without them the canonical acceptance could
+	// not bind the R23 repair to the qualified subject.
+	{ path: "apps/vscode/src/sdk/vscode-run-commands-tool.ts", role: "production-seam:vscode-run-commands-tool" },
+	{ path: "apps/vscode/src/sdk/vscode-run-commands-tool.test.ts", role: "witness-test:vscode-r23-completeness" },
+	{ path: "apps/vscode/src/sdk/vscode-run-commands-telemetry.test.ts", role: "witness-test:vscode-r23-telemetry" },
+	{ path: "apps/vscode/src/test/cline-core-vitest-stub.ts", role: "witness-runtime-closure:vscode-core-stub" },
 ];
 
 /**
@@ -1807,6 +1816,11 @@ const FROZEN_PARENT_HARNESS_REL =
 export const PARENT_Q_ROWS = [
 	"Q01", "Q02", "Q03", "Q04", "Q05", "Q06", "Q07", "Q08", "Q09", "Q10", "Q11", "Q12", "Q13",
 	"QF01", "QF02", "QF03",
+	// ACT-CLINEMM-ESPC-03-C1-C10 — QC01: the mode-indexed effective recovery
+	// authority row (legacy versus migrated divergent admission on one
+	// normalized input, effective rank decrease on the charged migrated
+	// injection, and the legacy MinAuthority discriminator).
+	"QC01",
 ] as const;
 
 function runParentCorrespondence(ctx: CampaignContext): ComposedPhaseResult {
@@ -1930,6 +1944,14 @@ export const PARENT_MUTANT_IDS = [
 	"M6-empty-history-guard-restored",
 	"MF01-independent-cause-removed",
 	"MF02-inject-preserves-overbound",
+	// ACT-CLINEMM-ESPC-03-C1-C10 — the P06 effective-authority regressions: the
+	// migrated authority modelled as the exhausted legacy MinAuthority, the
+	// migrated admission re-imposing the legacy run ceiling (making the actual
+	// charged injected premise uninhabited), and an exhausted advance resetting
+	// the independent over-bound counter instead of incrementing it.
+	"MG01-migrated-authority-as-legacy-minauthority",
+	"MG02-migrated-admission-excludes-actual-charge",
+	"MG03-exhausted-advance-resets-overbound",
 ] as const;
 
 interface ChildMutantExpectation {

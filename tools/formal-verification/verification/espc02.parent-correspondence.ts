@@ -37,9 +37,11 @@ import {
 	type ExecutionStagnationAccounting,
 	type ExecutionStagnationPolicy,
 	foldExecutionRound,
+	isCorrectiveInstructionAvailable,
 	MAX_RECONNAISSANCE_CONTINUATION_ROUNDS,
 	readVerifiedObservationIdentities,
 	remainingReconnaissanceContinuationRounds,
+	resolveRunWideRecoveryAuthorityRetired,
 	TRUSTED_OBSERVATION_PRODUCERS,
 } from "../../../sdk/packages/shared/src/agents/execution-stagnation"
 
@@ -182,6 +184,43 @@ const staleOrdinaryOnlyTerminates = (s: MState, k: MProductivity) =>
 	!isProductive(k) &&
 	s.streak >= POLICY.unproductiveRoundThreshold &&
 	!correctiveAvailable(s)
+
+// ============================================================================
+// ACT-CLINEMM-ESPC-03-C1-C10 — INDEPENDENT MODE-INDEXED AUTHORITY ORACLE
+// ============================================================================
+// An INDEPENDENT re-derivation of the amended model's mode-indexed authority
+// (`ModeCorrectiveAvailable` / `EffectiveAuthority` / `ModeInjectable` in
+// espc02.epistemic-progress-authority.dfy), written from the MODEL text — never
+// from production. It is the expectation the QC01 row compares the real
+// production seam against.
+type RecoveryMode = "LEGACY" | "MIGRATED"
+
+const modeCorrectiveAvailable = (s: MState, mode: RecoveryMode): boolean =>
+	mode === "MIGRATED"
+		? s.episodeCharges < POLICY.maxRecoveryInstructions
+		: s.episodeCharges < POLICY.maxRecoveryInstructions &&
+			s.runCharges < POLICY.maxTotalRecoveryInstructions!
+
+// LEGACY effective authority IS the legacy `MinAuthority`; MIGRATED is the
+// finite EPISODE headroom alone, saturated at zero.
+const effectiveAuthority = (s: MState, mode: RecoveryMode): number =>
+	mode === "MIGRATED"
+		? Math.max(0, POLICY.maxRecoveryInstructions - s.episodeCharges)
+		: Math.min(
+				Math.max(0, POLICY.maxRecoveryInstructions - s.episodeCharges),
+				Math.max(0, POLICY.maxTotalRecoveryInstructions! - s.runCharges),
+			)
+
+const legacyMinAuthority = (s: MState): number =>
+	Math.min(
+		Math.max(0, POLICY.maxRecoveryInstructions - s.episodeCharges),
+		Math.max(0, POLICY.maxTotalRecoveryInstructions! - s.runCharges),
+	)
+
+const modeInjectable = (s: MState, mode: RecoveryMode): boolean =>
+	POLICY.enabled &&
+	s.streak >= POLICY.unproductiveRoundThreshold &&
+	modeCorrectiveAvailable(s, mode)
 
 // ============================================================================
 // PRODUCTION ADAPTERS
@@ -889,6 +928,116 @@ function main(): void {
 				},
 				amendedOracle: { novel: modelAfter.novel, streak: modelAfter.streak },
 				supersededAllUnseenIsNovel: staleAllUnseenNovelty(before, mixed),
+			},
+		)
+	}
+
+	// ---- QC01: MODE-INDEXED EFFECTIVE AUTHORITY (C10 discriminator) ---------
+	// The SAME normalized migrated admission case: threshold 5, episode
+	// allowance 2, run ceiling 4, entitlement 150, with streak 4, over-bound 3,
+	// episode charges 0, run charges 4. A genuine non-advancing round lifts the
+	// streak to the threshold. Legacy admission refuses (run charges 4 == run
+	// ceiling 4); migrated admission injects (episode charges 0 < allowance 2).
+	{
+		let seeded = createExecutionStagnationAccounting()
+		seeded = {
+			...seeded,
+			unproductiveRounds: 4,
+			instructionsInjected: 0,
+			runInstructionsInjected: 4,
+			noveltyAdvances: GRACE_BOUND,
+			exhaustedContinuationRounds: 3,
+		}
+		const folded = prodFold(seeded, "idle", [])
+		const before = toM(folded)
+
+		const migratedContainment = {
+			finiteTaskGlobalLogicalAuthority: true,
+			singleAgentExecution: true,
+		}
+		const legacyDecision = decideExecutionStagnation(folded, POLICY, undefined)
+		const migratedDecision = decideExecutionStagnation(folded, POLICY, migratedContainment)
+		const retiredLegacy = resolveRunWideRecoveryAuthorityRetired(undefined)
+		const retiredMigrated = resolveRunWideRecoveryAuthorityRetired(migratedContainment)
+		const migratedApplied = applyExecutionStagnationDecision(folded, migratedDecision)
+		const afterM = toM(migratedApplied)
+
+		// ORACLE expectations re-derived from the amended MODEL.
+		const modelLegacyInjectable = modeInjectable(before, "LEGACY")
+		const modelMigratedInjectable = modeInjectable(before, "MIGRATED")
+		const migratedOracle = modelInject(before)
+		const legacyEffBefore = effectiveAuthority(before, "LEGACY")
+		const legacyEffAfter = effectiveAuthority(afterM, "LEGACY")
+		const migratedEffBefore = effectiveAuthority(before, "MIGRATED")
+		const migratedEffAfter = effectiveAuthority(afterM, "MIGRATED")
+
+		record(
+			"QC01",
+			// THE DISCRIMINATOR: divergent admission on the SAME normalized input
+			legacyDecision.kind === "allowance_exhausted" &&
+				migratedDecision.kind === "inject" &&
+				modelLegacyInjectable === false &&
+				modelMigratedInjectable === true &&
+				retiredLegacy === false &&
+				retiredMigrated === true &&
+				// the run-scoped counter is at its ceiling
+				before.runCharges === POLICY.maxTotalRecoveryInstructions &&
+				// the LEGACY composed rank cannot see the charge: constant 0
+				legacyMinAuthority(before) === 0 &&
+				legacyEffBefore === 0 &&
+				legacyEffAfter === 0 &&
+				// the MIGRATED effective authority decreases exactly once
+				migratedEffBefore === 2 &&
+				migratedEffAfter === 1 &&
+				migratedEffBefore === migratedEffAfter + 1 &&
+				// the charged injection post-state, production vs oracle
+				afterM.streak === migratedOracle.streak &&
+				afterM.overBound === migratedOracle.overBound &&
+				afterM.episodeCharges === migratedOracle.episodeCharges &&
+				afterM.runCharges === migratedOracle.runCharges &&
+				afterM.novel === migratedOracle.novel &&
+				migratedApplied.unproductiveRounds === 0 &&
+				migratedApplied.exhaustedContinuationRounds === 0 &&
+				migratedApplied.instructionsInjected === 1 &&
+				migratedApplied.runInstructionsInjected === 5 &&
+				migratedApplied.noveltyAdvances === GRACE_BOUND &&
+				// the SINGLE admission rule agrees in both modes
+				isCorrectiveInstructionAvailable(
+					0,
+					4,
+					POLICY.maxRecoveryInstructions,
+					POLICY.maxTotalRecoveryInstructions!,
+					undefined,
+				) === false &&
+				isCorrectiveInstructionAvailable(
+					0,
+					4,
+					POLICY.maxRecoveryInstructions,
+					POLICY.maxTotalRecoveryInstructions!,
+					migratedContainment,
+				) === true,
+			{
+				production: {
+					legacyAdmission: legacyDecision.kind,
+					migratedAdmission: migratedDecision.kind,
+					retiredLegacy,
+					retiredMigrated,
+					migratedPost: {
+						streak: migratedApplied.unproductiveRounds,
+						overBound: migratedApplied.exhaustedContinuationRounds,
+						episodeCharges: migratedApplied.instructionsInjected,
+						runCharges: migratedApplied.runInstructionsInjected,
+						noveltyAdvances: migratedApplied.noveltyAdvances,
+					},
+				},
+				modelOracle: {
+					legacyInjectable: modelLegacyInjectable,
+					migratedInjectable: modelMigratedInjectable,
+					migratedPost: migratedOracle,
+					legacyEffectiveAuthority: `${legacyEffBefore}->${legacyEffAfter}`,
+					migratedEffectiveAuthority: `${migratedEffBefore}->${migratedEffAfter}`,
+					legacyMinAuthorityBefore: legacyMinAuthority(before),
+				},
 			},
 		)
 	}

@@ -125,6 +125,43 @@ export const ESPC02_PARENT_MUTANTS: readonly ParentMutantSpec[] = [
 		from: "function Inject(s: State): State {\n  State(0, s.episodeCharges + 1, s.runCharges + 1, s.novel, s.seen, 0, s.terminated)\n}",
 		to: "function Inject(s: State): State {\n  State(0, s.episodeCharges + 1, s.runCharges + 1, s.novel, s.seen, s.overBound, s.terminated)\n}",
 	},
+	// ========================================================================
+	// ACT-CLINEMM-ESPC-03-C1-C10 — THE P06 EFFECTIVE-AUTHORITY REGRESSIONS
+	//
+	// Each restores the SUPERSEDED equation that the C10 discriminator
+	// established as wrong, and must be REJECTED by a NAMED lemma.
+	// ========================================================================
+	{
+		id: "MG01-migrated-authority-as-legacy-minauthority",
+		intendedObligation:
+			"P06 — the effectiv recovery authority of the MIGRATED mode is the finite EPISODE headroom; modelling it as the exhausted legacy MinAuthority must fail the named effective-authority / inhabited-premise obligations",
+		expectFailingLemma: [
+			"P06_ModeInjectionChargesEffectiveAuthority",
+			"P06_MigratedAdmitsChargedInjectionWhereLegacyRefuses",
+		],
+		// restore the SUPERSEDED treatment: the MIGRATED branch reuses the
+		// legacy MinAuthority (which is exhausted at the run ceiling).
+		from: "function EffectiveAuthority(s: State, p: Policy, mode: RecoveryMode): nat {\n  if mode == LegacyMode then\n    MinNat(NatSub(p.episodeAllowance, s.episodeCharges), NatSub(p.runCeiling, s.runCharges))\n  else\n    NatSub(p.episodeAllowance, s.episodeCharges)\n}",
+		to: "function EffectiveAuthority(s: State, p: Policy, mode: RecoveryMode): nat {\n  if mode == LegacyMode then\n    MinNat(NatSub(p.episodeAllowance, s.episodeCharges), NatSub(p.runCeiling, s.runCharges))\n  else\n    MinNat(NatSub(p.episodeAllowance, s.episodeCharges), NatSub(p.runCeiling, s.runCharges))\n}",
+	},
+	{
+		id: "MG02-migrated-admission-excludes-actual-charge",
+		intendedObligation:
+			"P06 — the MIGRATED admission uses the finite EPISODE allowance only; re-imposing the legacy run ceiling on it makes the actual charged injected premise UNINHABITED and must fail the named inhabited-premise witness",
+		expectFailingLemma: ["P06_MigratedAdmitsChargedInjectionWhereLegacyRefuses"],
+		from: "predicate ModeCorrectiveAvailable(s: State, p: Policy, mode: RecoveryMode) {\n  if mode == LegacyMode then\n    s.episodeCharges < p.episodeAllowance && s.runCharges < p.runCeiling\n  else\n    s.episodeCharges < p.episodeAllowance\n}",
+		to: "predicate ModeCorrectiveAvailable(s: State, p: Policy, mode: RecoveryMode) {\n  if mode == LegacyMode then\n    s.episodeCharges < p.episodeAllowance && s.runCharges < p.runCeiling\n  else\n    s.episodeCharges < p.episodeAllowance && s.runCharges < p.runCeiling\n}",
+	},
+	{
+		id: "MG03-exhausted-advance-resets-overbound",
+		intendedObligation:
+			"P06 — an EXHAUSTED-ENTITLEMENT novelty advance INCREMENTS the independent over-bound continuation counter; resetting it must fail the named finite-bound / independent-cap obligations",
+		expectFailingLemma: ["P06_PotentialDecreases", "P06_AlternatingMixedTrajectoryReachesIndependentCap"],
+		// restore the SUPERSEDED treatment: an exhausted novel advance
+		// resets the independent over-bound run instead of advancing it.
+		from: "function ExhaustedAdvance(s: State, r: RawObservation): State {\n  State(0, s.episodeCharges, s.runCharges, s.novel,\n        s.seen + r.identities, s.overBound + 1, s.terminated)\n}",
+		to: "function ExhaustedAdvance(s: State, r: RawObservation): State {\n  State(0, s.episodeCharges, s.runCharges, s.novel,\n        s.seen + r.identities, 0, s.terminated)\n}",
+	},
 ];
 
 export interface ParentMutantRow {
