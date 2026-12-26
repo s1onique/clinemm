@@ -60,7 +60,7 @@
 
 import { createWriteStream, existsSync, mkdirSync, realpathSync } from "node:fs"
 import { homedir } from "node:os"
-import { isAbsolute, join, relative } from "node:path"
+import { join } from "node:path"
 import {
 	type CommandCapability,
 	getSandboxBackend,
@@ -980,26 +980,10 @@ export const defaultSandboxBackendResolver: SandboxBackendResolver = async (mode
  * Reservation is a NAMESPACE property, not a live-grant property: it does not
  * depend on any observation grant being alive.
  */
-function reservedHostSessionEvidenceRoots(writableRoots: readonly string[]): readonly string[] {
+function reservedHostSessionEvidenceRoots(): readonly string[] {
 	const canonicalNamespace = resolveRealPath(resolveSessionDataDir())
 	if (canonicalNamespace === null) return []
-	for (const root of writableRoots) {
-		const canonicalRoot = resolveRealPath(root) ?? root
-		if (canonicalRoot === canonicalNamespace) return [canonicalNamespace]
-		// A granted root that CONTAINS the namespace would confer authority over it.
-		const namespaceInsideRoot = relative(canonicalRoot, canonicalNamespace)
-		if (namespaceInsideRoot.length > 0 && !namespaceInsideRoot.startsWith("..") && !isAbsolute(namespaceInsideRoot)) {
-			return [canonicalNamespace]
-		}
-		// A granted root that IS INSIDE the namespace confers authority over part of
-		// the reserved namespace: the whole namespace is withheld so the geometry is
-		// covered in BOTH containment directions.
-		const rootInsideNamespace = relative(canonicalNamespace, canonicalRoot)
-		if (rootInsideNamespace.length > 0 && !rootInsideNamespace.startsWith("..") && !isAbsolute(rootInsideNamespace)) {
-			return [canonicalNamespace]
-		}
-	}
-	return []
+	return [canonicalNamespace]
 }
 
 export function buildExperimentalReconCapability(input: {
@@ -1060,7 +1044,7 @@ export function buildExperimentalReconCapability(input: {
 		// NAMESPACE is the one exception, and only when a granted writable
 		// root would otherwise confer authority over it. See
 		// `reservedHostSessionEvidenceRoots`.
-		readonlyRoots: [...reservedHostSessionEvidenceRoots(input.workspaceRoots)],
+		readonlyRoots: [...reservedHostSessionEvidenceRoots()],
 		writableRoots: [...input.workspaceRoots],
 		// ACT-CLINEMM-SAFE-YOLO-SENSITIVE-READ-CONFINEMENT01
 		// ACT-CLINEMM-SAFE-YOLO-SENSITIVE-READ-CONFINEMENT01-CORRECTION01:

@@ -761,6 +761,18 @@
 		"src/sdk/ccc01c5.g4-equal-values.witness.test.ts",
 		"src/sdk/ccc01c5.g6-durable-ack.witness.test.ts",
 		"src/sdk/ccc01c5.wire-variants.witness.test.ts",
-		"src/sdk/ccc01c5.pairing-defects.witness.test.ts"
+		"src/sdk/ccc01c5.pairing-defects.witness.test.ts",
+		// ACT-CLINEMM-AA-05-30-C2-C2-RESERVATION-EXACTNESS-AND-DIRECT-
+		// CORRESPONDENCE-CLOSURE-01 (W1/W2): the R1/R2 RED+GREEN witness reaches
+		// the REAL Seatbelt profile producer by DEEP RELATIVE PATH
+		// (`../../../../sdk/packages/core/src/runtime/sandbox/macos/
+		// seatbelt-profile`) so the effective write policy it measures is the
+		// production one, not the base config's `@cline/core` stub. That source
+		// tree lives outside the extension's rootDir `.` → TS6059 in the base
+		// compile. Same justified incumbent deep-relative-witness exclusion as
+		// the CCC-01 / AA-05-16 / AA-05-19 entries above; the BASE vitest config
+		// resolves the import without any alias and runs it green. NO assertion
+		// is weakened or removed.
+		"src/sdk/aa0530c2c2.reservation-exactness.red-witness.test.ts"
 	]
 }

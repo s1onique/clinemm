@@ -1,0 +1,11 @@
+OBSERVED_ROW E_RESERVED_STORE|VReserved|-|false|false
+OBSERVED_ROW E_LOOKALIKE|VAdmitted|-|false|false
+OBSERVED_ROW E_OUTSIDE|VOutside|-|false|false
+OBSERVED_ROW E_MIXED_RESERVED_LAWFUL|VReserved|-|false|false
+OBSERVED_ROW W_RESERVED|-|-|true|false
+OBSERVED_ROW W_RESERVED_DISJOINT_WS|-|-|true|false
+OBSERVED_ROW C_EQUAL|-|-|true|false
+OBSERVED_ROW C_CONTAINS|-|-|true|false
+OBSERVED_ROW C_INSIDE|-|-|true|false
+OBSERVED_ROW C_DISJOINT|-|-|false|false
+OBSERVED_ROW C_LOOKALIKE|-|-|true|false

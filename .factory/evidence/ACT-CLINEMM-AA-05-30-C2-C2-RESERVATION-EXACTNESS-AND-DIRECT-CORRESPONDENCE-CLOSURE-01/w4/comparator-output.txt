@@ -1,0 +1,18 @@
+DIRECT_CASES 11
+MATCHED_CASES 11
+MATCHED_FIELDS 44/44
+MODEL_ONLY_DECLARED 23
+BASELINE_MATCH True
+NEG Q01_missing_direct_key rejected=True problems=1
+NEG Q02_extra_observed_key rejected=True problems=1
+NEG Q03_duplicate_key rejected=True problems=1
+NEG Q04_malformed_prefixed_row rejected=True problems=1
+NEG Q05_malformed_prefix_outside_regex rejected=True problems=1
+NEG Q06_wrong_field_count rejected=True problems=1
+NEG Q07_invalid_verdict_enum_both_sides_identical rejected=True problems=4
+NEG Q08_invalid_stage_enum_both_sides_identical rejected=True problems=14
+NEG Q09_wrong_bool_type rejected=True problems=2
+NEG Q10_stage_field_changed rejected=True problems=1
+NEG Q11_model_only_promotion rejected=True problems=1
+NEG Q12_geometry_flip rejected=True problems=1
+NEGATIVE_CONTROLS 12 ALL_REJECTED True

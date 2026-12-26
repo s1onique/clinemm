@@ -172,7 +172,7 @@ describe("AA-05-30-C2-C1 W1-A — ordinary command route: selected protection vs
 		expect(coveredBy(storePath, capability.readonlyRoots)).toBe(true)
 	})
 
-	it("A4: conservation — a workspace that does not contain the host namespace keeps byte-identical policy (nothing withheld)", async () => {
+	it("A4: conservation — a DISJOINT workspace root still withholds the host namespace, and keeps the ordinary workspace grant", async () => {
 		const root = tempDir("c2c1a4-")
 		const repo = makeRepo(path.join(root, "repo"))
 		const sessionsDir = path.join(root, "session-data", "sessions")
@@ -185,7 +185,18 @@ describe("AA-05-30-C2-C1 W1-A — ordinary command route: selected protection vs
 			networkOverride: "deny",
 			sshAgentOverride: "deny",
 		})
-		expect(capability.readonlyRoots).toEqual([])
+		// PREMISE CORRECTED by ACT-CLINEMM-AA-05-30-C2-C2 (W1 R2 genuine RED):
+		// a disjoint CONFIGURED workspace root does NOT establish a disjoint
+		// EFFECTIVE write policy — the ordinary route additionally grants the
+		// capability tempRoot, the always-writable literals/subpaths
+		// (`/private/tmp` among them), the canonical temp, the Go build cache,
+		// the approved toolchain cache/module-store roots and the create-only
+		// roots (see `buildWriteRule` in the production profile generator). The
+		// reservation is therefore a NAMESPACE property, independent of which
+		// grant source could confer authority over it: the host-managed
+		// namespace stays WITHHELD. The ordinary workspace grant itself is
+		// conserved byte-identically.
+		expect(capability.readonlyRoots).toEqual([sessionsDir])
 		expect(capability.writableRoots).toEqual([repo])
 	})
 
