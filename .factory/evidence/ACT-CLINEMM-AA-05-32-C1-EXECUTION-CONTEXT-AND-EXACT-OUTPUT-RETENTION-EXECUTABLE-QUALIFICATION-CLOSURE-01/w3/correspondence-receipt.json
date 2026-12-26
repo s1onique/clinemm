@@ -1,0 +1,60 @@
+{
+  "matched": {
+    "w1a-lookup-not-readiness": {
+      "readiness": "UNKNOWN",
+      "reason": "NO_TRUSTED_OBSERVATION"
+    },
+    "w1b-context-bound": {
+      "readinessA": "KNOWN_AVAILABLE",
+      "readinessB": "UNKNOWN"
+    },
+    "w1c-label-only-mismatch": {
+      "readiness": "UNKNOWN",
+      "reason": "WRONG_PACKAGE"
+    },
+    "w1d-throwing-resolver": {
+      "executed": "false",
+      "reason": "context_unavailable"
+    },
+    "w1e-owner-replaced": {
+      "readiness": "UNKNOWN"
+    },
+    "w1f-authority-conserved": {
+      "otherToolStatus": "UNKNOWN",
+      "readyToolStatus": "KNOWN_AVAILABLE"
+    }
+  },
+  "matched_rows": 6,
+  "model_only_roster": [
+    "m-label-only-not-context",
+    "m-support-not-counted",
+    "m-read-not-write",
+    "m-attempt-not-start",
+    "m-count-not-content",
+    "m-readiness-not-admission",
+    "m-snapshot-not-complete"
+  ],
+  "observed_rows": 6,
+  "observed_sha256": "7ca1c34de4dc4f6848b0708cff4737a586b1c2a139d66560cbc6b4c62a49151d",
+  "ok": false,
+  "oracle_rows": 19,
+  "oracle_sha256": "03f601d2e568f69227742b346786518f692042deb48a2288e032bb0b2a6191bf",
+  "problems": [
+    "observed roster missing mandatory direct keys: w2a-observational-read,w2b-stream-separation,w2c-exact-byte-identity,w2d-authorized-export,w2e-mutation-authority,w2f-snapshot-identity"
+  ],
+  "required_rows": [
+    "w1a-lookup-not-readiness",
+    "w1b-context-bound",
+    "w1c-label-only-mismatch",
+    "w1d-throwing-resolver",
+    "w1e-owner-replaced",
+    "w1f-authority-conserved",
+    "w2a-observational-read",
+    "w2b-stream-separation",
+    "w2c-exact-byte-identity",
+    "w2d-authorized-export",
+    "w2e-mutation-authority",
+    "w2f-snapshot-identity"
+  ],
+  "verdict": "CORRESPONDENCE_FAIL"
+}

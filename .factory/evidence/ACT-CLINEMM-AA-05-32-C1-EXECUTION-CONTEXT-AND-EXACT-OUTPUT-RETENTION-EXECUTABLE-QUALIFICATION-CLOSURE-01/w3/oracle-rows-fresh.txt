@@ -1,0 +1,21 @@
+
+Dafny program verifier finished with 0 verified, 0 errors
+AA0532_ROW|w1a-lookup-not-readiness|readiness=UNKNOWN|reason=NO_TRUSTED_OBSERVATION
+AA0532_ROW|w1b-context-bound|readinessA=KNOWN_AVAILABLE|readinessB=UNKNOWN
+AA0532_ROW|w1c-label-only-mismatch|readiness=UNKNOWN|reason=WRONG_PACKAGE
+AA0532_ROW|w1d-throwing-resolver|executed=false|reason=context_unavailable
+AA0532_ROW|w1e-owner-replaced|readiness=UNKNOWN
+AA0532_ROW|w1f-authority-conserved|readyToolStatus=KNOWN_AVAILABLE|otherToolStatus=UNKNOWN
+AA0532_ROW|w2a-observational-read|readOnlyAdmitted=true|redirectAdmitted=false
+AA0532_ROW|w2b-stream-separation|stdoutSeparate=true|stderrSeparate=true|statusPresent=true
+AA0532_ROW|w2c-exact-byte-identity|emptyExact=true|utf8Exact=true|binaryExact=false|overrunExact=false
+AA0532_ROW|w2d-authorized-export|exportAvailable=false
+AA0532_ROW|w2e-mutation-authority|taskOwnedAdmitted=true|externalAdmitted=false|referenceGrantsWrite=false
+AA0532_ROW|w2f-snapshot-identity|completeSnapshot=false|grantsRevert=false
+AA0532_ROW|m-label-only-not-context|labelOnlyMatch=true|contextMatches=false
+AA0532_ROW|m-support-not-counted|supportPending=0|supportCount=3
+AA0532_ROW|m-read-not-write|readGrantsWrite=false
+AA0532_ROW|m-attempt-not-start|absentAttempts=1|absentStarts=0
+AA0532_ROW|m-count-not-content|countOnlyExact=false
+AA0532_ROW|m-readiness-not-admission|readinessGrantsAdmission=false
+AA0532_ROW|m-snapshot-not-complete|singleScopeComplete=false

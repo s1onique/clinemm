@@ -1,0 +1,7 @@
+FROZEN_COMPARATOR=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-AA-05-32-EXECUTION-CONTEXT-AND-EXACT-OUTPUT-RETENTION-TWO-OCCURRENCE-CORPUS-01/w3/compare-rows.py
+CONTROL baseline_valid_fixture             expected=ACCEPT   comparator_ok=True  matched=12 model_only=7 mismatch=0
+CONTROL missing_declared_model_only_key    expected=REFUSE   comparator_ok=True  false_accept=True model_only_reported=['m-label-only-not-context', 'm-support-not-counted', 'm-read-not-write', 'm-attempt-not-start', 'm-count-not-content', 'm-readiness-not-admission']
+CONTROL extra_undeclared_oracle_key        expected=REFUSE   comparator_ok=True  false_accept=True model_only_reported=['m-label-only-not-context', 'm-support-not-counted', 'm-read-not-write', 'm-attempt-not-start', 'm-count-not-content', 'm-readiness-not-admission', 'm-snapshot-not-complete', 'm-undeclared-extra']
+CONTROL same_invalid_enum_both_sides       expected=REFUSE   comparator_ok=True  false_accept=True mismatch=[]
+FROZEN_COMPARATOR_RED_COUNT=3
+FROZEN_COMPARATOR_RED_KEYS=missing_declared_model_only_key,extra_undeclared_oracle_key,same_invalid_enum_both_sides

@@ -1,0 +1,34 @@
+{
+  "controls": [
+    {
+      "control": "baseline_valid_fixture",
+      "expected_verdict": "ACCEPT",
+      "comparator_ok": true,
+      "detail": "matched=12 model_only=7 mismatch=0"
+    },
+    {
+      "control": "missing_declared_model_only_key",
+      "expected_verdict": "REFUSE",
+      "comparator_ok": true,
+      "detail": "false_accept=True model_only_reported=['m-label-only-not-context', 'm-support-not-counted', 'm-read-not-write', 'm-attempt-not-start', 'm-count-not-content', 'm-readiness-not-admission']"
+    },
+    {
+      "control": "extra_undeclared_oracle_key",
+      "expected_verdict": "REFUSE",
+      "comparator_ok": true,
+      "detail": "false_accept=True model_only_reported=['m-label-only-not-context', 'm-support-not-counted', 'm-read-not-write', 'm-attempt-not-start', 'm-count-not-content', 'm-readiness-not-admission', 'm-snapshot-not-complete', 'm-undeclared-extra']"
+    },
+    {
+      "control": "same_invalid_enum_both_sides",
+      "expected_verdict": "REFUSE",
+      "comparator_ok": true,
+      "detail": "false_accept=True mismatch=[]"
+    }
+  ],
+  "red_count": 3,
+  "red_controls": [
+    "missing_declared_model_only_key",
+    "extra_undeclared_oracle_key",
+    "same_invalid_enum_both_sides"
+  ]
+}

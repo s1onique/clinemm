@@ -1,0 +1,16 @@
+== host shell ==
+PATH_NODE=ABSENT
+PATH_BUN=ABSENT
+OFFPATH_BUN=1.4.4
+PATH_DAFNY=/run/current-system/sw/bin/dafny
+DAFNY_VERSION=4.11.0
+PYTHON=Python 3.12.14
+GIT=git version 2.54.0
+== pinned nix devShell (offline) ==
+NODE22=v22.22.3
+== disposable child start (real execFile, no simulation) ==
+CHILD_STDOUT=child-started
+== vitest presence ==
+-rwxr-xr-x 1 chistyakov staff 43 Dec  5 15:37 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/node_modules/vitest/vitest.mjs
+lrwxr-xr-x 1 chistyakov staff 20 Dec 14 20:22 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/node_modules/.bin/vitest -> ../vitest/vitest.mjs
+== end ==

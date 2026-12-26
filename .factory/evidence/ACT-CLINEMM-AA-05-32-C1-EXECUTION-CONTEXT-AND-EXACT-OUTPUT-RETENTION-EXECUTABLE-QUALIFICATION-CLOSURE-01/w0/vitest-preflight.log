@@ -1,0 +1,25 @@
+(node:38025) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:38114) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/aa0532.execution-context-and-exact-output-retention.witness.test.ts (6 tests) 8ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  17:03:43
+   Duration  6.95s (transform 4.96s, setup 6.73s, import 41ms, tests 8ms, environment 0ms)
+
+VITEST_EXIT=0
+--- observed rows file ---
+AA0532_OBS|w1a-lookup-not-readiness|readiness=UNKNOWN|reason=NO_TRUSTED_OBSERVATION
+AA0532_OBS|w1b-context-bound|readinessA=KNOWN_AVAILABLE|readinessB=UNKNOWN
+AA0532_OBS|w1c-label-only-mismatch|readiness=UNKNOWN|reason=WRONG_PACKAGE
+AA0532_OBS|w1d-throwing-resolver|executed=false|reason=context_unavailable
+AA0532_OBS|w1e-owner-replaced|readiness=UNKNOWN
+AA0532_OBS|w1f-authority-conserved|readyToolStatus=KNOWN_AVAILABLE|otherToolStatus=UNKNOWN

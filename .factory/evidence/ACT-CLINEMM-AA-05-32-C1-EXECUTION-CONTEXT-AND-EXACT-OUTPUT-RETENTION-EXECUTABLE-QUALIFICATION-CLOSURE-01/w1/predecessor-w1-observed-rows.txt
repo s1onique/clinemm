@@ -1,0 +1,6 @@
+AA0532_OBS|w1a-lookup-not-readiness|readiness=UNKNOWN|reason=NO_TRUSTED_OBSERVATION
+AA0532_OBS|w1b-context-bound|readinessA=KNOWN_AVAILABLE|readinessB=UNKNOWN
+AA0532_OBS|w1c-label-only-mismatch|readiness=UNKNOWN|reason=WRONG_PACKAGE
+AA0532_OBS|w1d-throwing-resolver|executed=false|reason=context_unavailable
+AA0532_OBS|w1e-owner-replaced|readiness=UNKNOWN
+AA0532_OBS|w1f-authority-conserved|readyToolStatus=KNOWN_AVAILABLE|otherToolStatus=UNKNOWN

@@ -1,0 +1,155 @@
+{
+  "ablation": [
+    {
+      "ablation": "roster_check_ablated",
+      "false_accept_after_ablation": true,
+      "target_control": "missing_declared_model_only_key"
+    },
+    {
+      "ablation": "domain_check_ablated",
+      "false_accept_after_ablation": true,
+      "target_control": "same_invalid_enum_both_sides"
+    }
+  ],
+  "baseline_green": true,
+  "controls": [
+    {
+      "accepted": true,
+      "control": "baseline_valid_fixture",
+      "expected": "ACCEPT",
+      "problem_count": 0,
+      "satisfied": true
+    },
+    {
+      "accepted": false,
+      "control": "missing_declared_model_only_key",
+      "expected": "REFUSE",
+      "problem_count": 1,
+      "satisfied": true
+    },
+    {
+      "accepted": false,
+      "control": "extra_undeclared_oracle_key",
+      "expected": "REFUSE",
+      "problem_count": 1,
+      "satisfied": true
+    },
+    {
+      "accepted": false,
+      "control": "same_invalid_enum_both_sides",
+      "expected": "REFUSE",
+      "problem_count": 2,
+      "satisfied": true
+    },
+    {
+      "accepted": false,
+      "control": "model_only_promoted_both_sides",
+      "expected": "REFUSE",
+      "problem_count": 2,
+      "satisfied": true
+    },
+    {
+      "accepted": false,
+      "control": "missing_required_observed_row",
+      "expected": "REFUSE",
+      "problem_count": 1,
+      "satisfied": true
+    },
+    {
+      "accepted": false,
+      "control": "required_key_absent_from_oracle",
+      "expected": "REFUSE",
+      "problem_count": 1,
+      "satisfied": true
+    },
+    {
+      "accepted": false,
+      "control": "noncanonical_boolean_both_sides",
+      "expected": "REFUSE",
+      "problem_count": 2,
+      "satisfied": true
+    },
+    {
+      "accepted": false,
+      "control": "noncanonical_integer_both_sides",
+      "expected": "REFUSE",
+      "problem_count": 1,
+      "satisfied": true
+    },
+    {
+      "accepted": false,
+      "control": "negative_integer_both_sides",
+      "expected": "REFUSE",
+      "problem_count": 1,
+      "satisfied": true
+    },
+    {
+      "accepted": false,
+      "control": "cross_phase_field_substitution",
+      "expected": "REFUSE",
+      "problem_count": 6,
+      "satisfied": true
+    },
+    {
+      "accepted": false,
+      "control": "extra_malformed_prefixed_line",
+      "expected": "REFUSE",
+      "problem_count": 1,
+      "satisfied": true
+    },
+    {
+      "accepted": false,
+      "control": "foreign_prefixed_row",
+      "expected": "REFUSE",
+      "problem_count": 1,
+      "satisfied": true
+    },
+    {
+      "accepted": false,
+      "control": "duplicate_observed_row",
+      "expected": "REFUSE",
+      "problem_count": 1,
+      "satisfied": true
+    },
+    {
+      "accepted": false,
+      "control": "flip_effective_context_launch_identity",
+      "expected": "REFUSE",
+      "problem_count": 1,
+      "satisfied": true
+    },
+    {
+      "accepted": false,
+      "control": "flip_output_completeness",
+      "expected": "REFUSE",
+      "problem_count": 1,
+      "satisfied": true
+    },
+    {
+      "accepted": false,
+      "control": "flip_authority_admission",
+      "expected": "REFUSE",
+      "problem_count": 1,
+      "satisfied": true
+    },
+    {
+      "accepted": false,
+      "control": "flip_source_scope_snapshot",
+      "expected": "REFUSE",
+      "problem_count": 1,
+      "satisfied": true
+    },
+    {
+      "accepted": false,
+      "control": "invalid_enum_both_sides_typed",
+      "expected": "REFUSE",
+      "problem_count": 2,
+      "satisfied": true
+    }
+  ],
+  "controls_satisfied": true,
+  "digest_unchanged_after_ablation": true,
+  "green_after_ablation": true,
+  "successor": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-AA-05-32-C1-EXECUTION-CONTEXT-AND-EXACT-OUTPUT-RETENTION-EXECUTABLE-QUALIFICATION-CLOSURE-01/w3/compare-rows-c1.py",
+  "successor_sha256": "ce59b50499cff6a5025534aa5743638f5c6155b2e12fd04917143b878d219696"
+}
