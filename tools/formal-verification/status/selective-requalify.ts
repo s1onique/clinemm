@@ -139,21 +139,33 @@ export const SELECTIVE_CQ06_C2_C1_EVIDENCE_ROOT =
  * CQ-05-C1 root, and the C6 campaign only under the C6 root.
  */
 /**
- * ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1 — the ESPC selective-route ACT-owned
- * evidence root. Admitted as a FIFTH exact confined destination so this ACT's
+ * ACT-CLINEMM-ESPC-03-C1-C14-C2 — the ESPC selective-route ACT-owned evidence
+ * root for THIS act. Admitted as the exact confined destination so this act's
  * genuine selective composed campaign + accepted-index publication writes into
  * its OWN newly created ACT root. Sealed historical roots are never written.
  */
 export const SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C14-C2-EXACT-OCCURRENCE-AND-POST-INTEGRATION-CQ-RENEWAL-01";
+
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C14-C2 — the C14 ESPC composed-proof destination.
+ *
+ * The C14 act executed and accepted the incumbent ESPC-02 baseline in this
+ * root. After this act rebinds the fresh ESPC owner/destination the C14 root is
+ * conserved verbatim as READ-ONLY historical custody: it is deliberately NOT in
+ * `SELECTIVE_ALLOWED_EVIDENCE_ROOTS`, so this act can never write into it, and
+ * its receipt is read only under the C14 historical read context. A sibling,
+ * arbitrary, traversal or symlinked path remains unconfined.
+ */
+export const SELECTIVE_ESPC_C14_HISTORICAL_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C14-MEASURED-WITNESS-CLOSURE-AND-CANONICAL-QUALIFICATION-EXECUTION-01";
 
 /**
- * ACT-CLINEMM-ESPC-03-C1-C14 — the PREVIOUS ESPC composed-proof destination.
+ * ACT-CLINEMM-ESPC-03-C1-C14 — the PREVIOUS (C1-C1) ESPC composed-proof
+ * destination.
  *
  * It is conserved verbatim as READ-ONLY historical custody: it is deliberately
- * NOT in `SELECTIVE_ALLOWED_EVIDENCE_ROOTS`, so this act can never write into
- * it. The C14 destination above is the exact, sole ESPC write destination; a
- * sibling, arbitrary, traversal or symlinked path remains unconfined.
+ * NOT in `SELECTIVE_ALLOWED_EVIDENCE_ROOTS`, so no act can write into it.
  */
 export const SELECTIVE_ESPC_HISTORICAL_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1-ESPC-SELECTIVE-ROUTE-AND-ACCEPTED-CURRENT-CLOSURE-01";
@@ -759,6 +771,14 @@ const ESPC_COMPOSED_FRESH_CANDIDATE_CODES = new Set([
 	// SDT05_EXECUTION_OWNER_ACT_MISMATCH); the receipt is never promoted.
 	"ESPC_EXECUTION_OWNER_ACT_MISMATCH",
 	"ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE",
+	// ACT-CLINEMM-ESPC-03-C1-C14-C2 — the predecessor (C1-C1) row is NOT one of
+	// the measured AUTHORIZED HISTORICAL READ CONTEXTS, so under this act's fresh
+	// confined root its accepted-read context is UNRESOLVED. That is one MORE
+	// documented refusal diagnostic of the superseded receipt (measured from the
+	// status authority): it is never promoted, never made CURRENT and never
+	// admitted as a read context. Listing it here only keeps the fresh
+	// first-candidate admission of THIS exact subject understood.
+	"ESPC_ACCEPTED_READ_CONTEXT_UNRESOLVED",
 ]);
 
 /**

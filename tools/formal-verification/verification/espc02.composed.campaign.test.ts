@@ -16,6 +16,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
 import {
+	ESPC02_C14_EXECUTION_OWNER_ACT_ID,
 	ESPC02_COMPOSED_PHASE_ROSTER,
 	ESPC02_COMPOSED_RECEIPT_FILENAME,
 	ESPC02_COMPOSED_SOURCE_INPUTS,
@@ -508,11 +509,16 @@ describe("expanded source-input closure (W1)", () => {
 	});
 
 	it("distinguishes the campaign definition act from the new execution owner act", () => {
-		// ACT-CLINEMM-ESPC-03-C1-C14 — W2: the execution owner is rebound to THIS
-		// act, while the campaign DEFINITION act is conserved verbatim.
+		// ACT-CLINEMM-ESPC-03-C1-C14-C2 — W2: the execution owner is rebound to THIS
+		// act, while the campaign DEFINITION act is conserved verbatim and the
+		// incumbent C14 owner is conserved as a HISTORICAL read identity.
 		expect(ESPC02_EXECUTION_OWNER_ACT_ID).toBe(
+			"ACT-CLINEMM-ESPC-03-C1-C14-C2-EXACT-OCCURRENCE-AND-POST-INTEGRATION-CQ-RENEWAL-01",
+		);
+		expect(ESPC02_C14_EXECUTION_OWNER_ACT_ID).toBe(
 			"ACT-CLINEMM-ESPC-03-C1-C14-MEASURED-WITNESS-CLOSURE-AND-CANONICAL-QUALIFICATION-EXECUTION-01",
 		);
+		expect(ESPC02_C14_EXECUTION_OWNER_ACT_ID).not.toBe(ESPC02_EXECUTION_OWNER_ACT_ID);
 		expect(ESPC02_EXECUTION_OWNER_ACT_ID).not.toBe(
 			"ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01",
 		);

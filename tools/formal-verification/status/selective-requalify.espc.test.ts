@@ -41,6 +41,7 @@ import {
 	ESPC02_COMPOSED_ARGV_OUTDIR_TOKEN,
 	SELECTIVE_ALLOWED_EVIDENCE_ROOTS,
 	SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT,
+	SELECTIVE_ESPC_C14_HISTORICAL_EVIDENCE_ROOT,
 	SELECTIVE_ESPC_HISTORICAL_EVIDENCE_ROOT,
 	buildSelectivePlan,
 	composedProofInvocationOutDir,
@@ -57,6 +58,7 @@ import {
 // ACT-CLINEMM-ESPC-03-C1-C14 — W2: the C14 execution owner identity and the
 // conserved historical one.
 import {
+	ESPC02_C14_EXECUTION_OWNER_ACT_ID,
 	ESPC02_EXECUTION_OWNER_ACT_ID,
 	ESPC02_PREDECESSOR_EXECUTION_OWNER_ACT_ID,
 } from "../verification/espc02.composed.campaign.ts";
@@ -115,6 +117,8 @@ const CURRENT_FINGERPRINT =
 	"b191bad5dc42d131517f63548bdd93f491f0baa82e16561ff5b5c9909d5e1582";
 const CURRENT_RECEIPT_PATH =
 	".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C14-MEASURED-WITNESS-CLOSURE-AND-CANONICAL-QUALIFICATION-EXECUTION-01/invocation-2f8630b0ae9c/campaign-receipt.json";
+/** The C14 final commit — the UNCHANGED historical subject of that acceptance. */
+const C14_FINAL_COMMIT = "c18433a486c63ff53d06033701f1a86634f9d3dc";
 
 type AcceptedIndexDocument = {
 	schema: string;
@@ -475,11 +479,10 @@ test("W3b-09 the HISTORICAL predecessor row is UNKNOWN/REFUSED under the C14 reb
 	);
 }, 60_000);
 
-test("W3b-09b the ACTUAL ACCEPTED post-publication C14 row is CURRENT and REUSED with no candidate execution", () => {
+test("W3b-09b ACT-CLINEMM-ESPC-03-C1-C14-C2 — the ACTUAL ACCEPTED C14 row is CURRENT on its UNCHANGED historical subject and STALE on the integrated AA-05 change", () => {
 	// ACT-CLINEMM-ESPC-03-C1-C14-C1 — W1: the explicit post-publication positive.
 	// This is the LIVE committed accepted row (the C14 receipt), NOT the
-	// historical predecessor. It must be CURRENT/REUSE and must never request a
-	// candidate: a plan carrying execute intent is not execution.
+	// historical predecessor.
 	expect(CURRENT_ESPC_ROW.acceptanceId).toBe(CURRENT_ACCEPTANCE_ID);
 	expect(CURRENT_ESPC_ROW.receiptSha256).toBe(CURRENT_RECEIPT_SHA256);
 	expect(CURRENT_ESPC_ROW.inputFingerprint).toBe(CURRENT_FINGERPRINT);
@@ -488,20 +491,42 @@ test("W3b-09b the ACTUAL ACCEPTED post-publication C14 row is CURRENT and REUSED
 	// Exact supersession link old -> new.
 	expect(CURRENT_ESPC_ROW.supersedesAcceptanceId).toBe(HISTORICAL_ACCEPTANCE_ID);
 
-	const espc = acceptedReport.subjects.find((s) => s.subjectId === ESPC02_SUBJECT_ID);
-	expect(espc?.applicability.status).toBe("CURRENT");
-	expect(espc?.action.class).toBe("REUSE");
-	expect(espc?.baseline.selection.source).toBe("ACCEPTED_INDEX_ENTRY");
-	expect(espc?.baseline.selection.acceptanceId).toBe(CURRENT_ACCEPTANCE_ID);
+	// (1) ON THE CHANGED INPUTS (the integrated AA-05 change at the admitted
+	//     HEAD) the incumbent baseline is legitimately STALE — MEASURED, not
+	//     assumed: exactly one registered input moved. A stale baseline is never
+	//     relabelled CURRENT, and this is the measured requalification trigger.
+	const staleSubject = acceptedReport.subjects.find(
+		(s) => s.subjectId === ESPC02_SUBJECT_ID,
+	);
+	expect(staleSubject?.applicability.status).toBe("STALE");
+	expect(staleSubject?.baseline.selection.source).toBe("ACCEPTED_INDEX_ENTRY");
+	expect(staleSubject?.baseline.selection.acceptanceId).toBe(CURRENT_ACCEPTANCE_ID);
+	expect(
+		(staleSubject?.applicability.reasons ?? []).map((r) => `${r.code}:${r.detail ?? ""}`),
+	).toEqual(["INPUT_CHANGED:apps/vscode/src/sdk/vscode-run-commands-tool.ts"]);
+
+	// (2) ON ITS UNCHANGED HISTORICAL SUBJECT (the C14 final commit, read under
+	//     the EXACT C14 historical read context) the SAME accepted row is
+	//     CURRENT and REUSED with no candidate execution: a read context is not
+	//     fresh write authority, and it is never widened to arbitrary receipts.
+	const c14Final = new GitSnapshot(REPO_ROOT, C14_FINAL_COMMIT);
+	const c14FinalReport = evaluateStatus(c14Final, { observer: SUPPRESSED_OBSERVER });
+	const currentSubject = c14FinalReport.subjects.find(
+		(s) => s.subjectId === ESPC02_SUBJECT_ID,
+	);
+	expect(currentSubject?.applicability.status).toBe("CURRENT");
+	expect(currentSubject?.action.class).toBe("REUSE");
+	expect(currentSubject?.baseline.selection.source).toBe("ACCEPTED_INDEX_ENTRY");
+	expect(currentSubject?.baseline.selection.acceptanceId).toBe(CURRENT_ACCEPTANCE_ID);
 
 	// Execute intent, valid environment and limit 1 still REUSE: no candidate.
-	const plan = buildSelectivePlan(acceptedReport, {
+	const plan = buildSelectivePlan(c14FinalReport, {
 		selected: [ESPC02_SUBJECT_ID],
 		execute: true,
 		limit: 1,
 		environment: ENV_OK,
 		registrations: buildRegistrations(),
-		acceptedIndex: loadAcceptedReceiptIndex(base),
+		acceptedIndex: loadAcceptedReceiptIndex(c14Final),
 	});
 	const entry = plan.entries.find((e) => e.subjectId === ESPC02_SUBJECT_ID);
 	expect(entry?.supported).toBe(true);
@@ -582,24 +607,48 @@ test("W3b-11 ACT-CLINEMM-ESPC-03-C1-C14-C1 — the ESPC supersession admission i
 	expect(CURRENT_ESPC_ROW.receiptSha256).toBe(CURRENT_RECEIPT_SHA256);
 }, 120_000);
 
-test("W3b-10 ACT-CLINEMM-ESPC-03-C1-C14 — the C14 owner/destination pair is the exact admitted ESPC identity (positive and negative)", () => {
-	// POSITIVE: the C14 ACT owns the execution and its own root is the ESPC
+test("W3b-10 ACT-CLINEMM-ESPC-03-C1-C14-C2 — the FRESH owner/destination pair is the exact admitted ESPC identity and the C14 pair is read-only historical custody (positive and negative)", () => {
+	// POSITIVE: the C2 ACT owns the execution and its own root is the ESPC
 	// destination; the real confinement path admits it.
 	expect(ESPC02_EXECUTION_OWNER_ACT_ID).toBe(
-		"ACT-CLINEMM-ESPC-03-C1-C14-MEASURED-WITNESS-CLOSURE-AND-CANONICAL-QUALIFICATION-EXECUTION-01",
+		"ACT-CLINEMM-ESPC-03-C1-C14-C2-EXACT-OCCURRENCE-AND-POST-INTEGRATION-CQ-RENEWAL-01",
 	);
 	expect(SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT).toBe(
-		".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C14-MEASURED-WITNESS-CLOSURE-AND-CANONICAL-QUALIFICATION-EXECUTION-01",
+		".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C14-C2-EXACT-OCCURRENCE-AND-POST-INTEGRATION-CQ-RENEWAL-01",
 	);
-	const c14Dir = resolve(REPO_ROOT, SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT);
-	expect(evidenceDirectoryReason(REPO_ROOT, c14Dir)).toBeNull();
-	expect(evidenceRootForDirectory(REPO_ROOT, c14Dir)).toBe(SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT);
+	const c2Dir = resolve(REPO_ROOT, SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT);
+	expect(evidenceDirectoryReason(REPO_ROOT, c2Dir)).toBeNull();
+	expect(evidenceRootForDirectory(REPO_ROOT, c2Dir)).toBe(SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT);
 	expect(
 		receiptDestinationReason(
 			`${SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT}/campaign/campaign-receipt.json`,
 			SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT,
 		),
 	).toBeNull();
+
+	// NEGATIVE (C14 root as a fresh write destination): the C14 act that executed
+	// and accepted the incumbent baseline is conserved as a HISTORICAL read
+	// identity only; its root is NOT an admitted destination and resolves to no
+	// confining root, so no fresh receipt can be written into it.
+	expect(ESPC02_C14_EXECUTION_OWNER_ACT_ID).toBe(
+		"ACT-CLINEMM-ESPC-03-C1-C14-MEASURED-WITNESS-CLOSURE-AND-CANONICAL-QUALIFICATION-EXECUTION-01",
+	);
+	expect(ESPC02_C14_EXECUTION_OWNER_ACT_ID).not.toBe(ESPC02_EXECUTION_OWNER_ACT_ID);
+	expect(SELECTIVE_ESPC_C14_HISTORICAL_EVIDENCE_ROOT).toBe(
+		".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C14-MEASURED-WITNESS-CLOSURE-AND-CANONICAL-QUALIFICATION-EXECUTION-01",
+	);
+	expect([...SELECTIVE_ALLOWED_EVIDENCE_ROOTS]).not.toContain(
+		SELECTIVE_ESPC_C14_HISTORICAL_EVIDENCE_ROOT,
+	);
+	const c14Dir = resolve(REPO_ROOT, SELECTIVE_ESPC_C14_HISTORICAL_EVIDENCE_ROOT);
+	expect(evidenceDirectoryReason(REPO_ROOT, c14Dir)).not.toBeNull();
+	expect(evidenceRootForDirectory(REPO_ROOT, c14Dir)).toBeNull();
+	expect(
+		receiptDestinationReason(
+			`${SELECTIVE_ESPC_C14_HISTORICAL_EVIDENCE_ROOT}/campaign/campaign-receipt.json`,
+			SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT,
+		),
+	).not.toBeNull();
 
 	// NEGATIVE (wrong owner): the historical execution owner is CONSERVED but is
 	// never the executing act, and the registration binds the C14 act only.

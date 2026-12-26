@@ -67,11 +67,74 @@ export const ESPC02_COMPOSED_ACT_ID =
  * publish a fresh qualification.
  */
 export const ESPC02_EXECUTION_OWNER_ACT_ID =
+	"ACT-CLINEMM-ESPC-03-C1-C14-C2-EXACT-OCCURRENCE-AND-POST-INTEGRATION-CQ-RENEWAL-01" as const;
+
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C14-C2 — the C14 ESPC execution owner is now a
+ * CONSERVED HISTORICAL identity. It named the act that executed and accepted
+ * the incumbent accepted baseline; it is never the executing act again, and its
+ * accepted bytes are read under their own exact tuple (below).
+ */
+export const ESPC02_C14_EXECUTION_OWNER_ACT_ID =
 	"ACT-CLINEMM-ESPC-03-C1-C14-MEASURED-WITNESS-CLOSURE-AND-CANONICAL-QUALIFICATION-EXECUTION-01" as const;
+
+/** The C14 ACT-owned evidence root — READ-ONLY historical custody. */
+export const ESPC02_C14_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C14-MEASURED-WITNESS-CLOSURE-AND-CANONICAL-QUALIFICATION-EXECUTION-01" as const;
+
+/**
+ * The FRESH ACT-owned ESPC evidence root for this act — the ONLY admitted ESPC
+ * write destination. Every older ESPC root (the C14 root above and the C1-C1
+ * predecessor root) is READ-ONLY historical custody: this act writes only
+ * inside its own root and never inside an older one.
+ */
+export const ESPC02_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C14-C2-EXACT-OCCURRENCE-AND-POST-INTEGRATION-CQ-RENEWAL-01" as const;
 
 /** Historical ESPC execution owner — conserved, never the executing act. */
 export const ESPC02_PREDECESSOR_EXECUTION_OWNER_ACT_ID =
 	"ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1-ESPC-SELECTIVE-ROUTE-AND-ACCEPTED-CURRENT-CLOSURE-01" as const;
+
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C14-C2 — the AUTHORIZED HISTORICAL READ CONTEXTS for the
+ * ESPC-02 composed-proof family.
+ *
+ * A rebinding of the fresh execution owner must not reinterpret an incumbent
+ * ACCEPTED baseline under the NEW write identity: the C14 accepted bytes were
+ * executed and accepted by the C14 act, and they are read (validated) ONLY under
+ * their own exact tuple — the acceptance id, the accepting act, that act's own
+ * confined evidence root, and the exact bound execution commit/tree. A receipt
+ * that claims a different tuple, a different root, or a different execution
+ * subject does NOT match and is refused; it never falls back to the fresh
+ * identity. A read context is READ authority only: it never authorizes a write,
+ * and it never admits an arbitrary or unknown receipt.
+ *
+ * This is the same exact-tuple mechanism the SDT-02 / SDT-05 composed families
+ * already use (SDT05_AUTHORIZED_HISTORICAL_READ_CONTEXTS).
+ */
+export interface Espc02AuthorizedHistoricalReadContext {
+	readonly acceptanceId: string;
+	readonly executionOwnerAct: string;
+	readonly evidenceRoot: string;
+	readonly qualifiedSubjectCommit: string;
+	readonly qualifiedSubjectTree: string;
+}
+
+export const ESPC02_AUTHORIZED_HISTORICAL_READ_CONTEXTS: readonly Espc02AuthorizedHistoricalReadContext[] =
+	[
+		{
+			// The measured incumbent accepted ESPC-02 baseline (C14). Its receipt
+			// root is the C14 ACT-owned evidence root; its execution subject is the
+			// C14 qualified commit/tree. It stays a valid STALE baseline after this
+			// act rebinds the fresh owner, and it is never usable as a fresh C2
+			// receipt.
+			acceptanceId: "ACC-CQ03-ESPC02-EPISTEMIC-PROGRESS-AUTHORITY-32773f95ab24",
+			executionOwnerAct: ESPC02_C14_EXECUTION_OWNER_ACT_ID,
+			evidenceRoot: ESPC02_C14_EVIDENCE_ROOT,
+			qualifiedSubjectCommit: "2f8630b0ae9c13f5810eaee50cbb971b7cf591a6",
+			qualifiedSubjectTree: "4a483559c7cea61b40c5fdda7439e236b21324a4",
+		},
+	];
 export const ESPC02_COMPOSED_RECEIPT_FILENAME = "campaign-receipt.json" as const;
 
 /**
