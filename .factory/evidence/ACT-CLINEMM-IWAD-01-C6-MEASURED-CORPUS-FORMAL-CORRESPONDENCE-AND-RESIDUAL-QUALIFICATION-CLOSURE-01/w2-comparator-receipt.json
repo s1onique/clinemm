@@ -1,0 +1,29 @@
+{
+  "schema": "iwad01c6.correspondence.receipt.v1",
+  "verdict": "GREEN",
+  "corpusSha256": "99695d78e2049c1d6c3320cd13a252949e7bd24d6452b32c3c09ed93b6e8427c",
+  "oracleSha256": "0cc9b542346ef5c15cecbd0632770501ae9d27a2c93faa66d46d04a30d4df2b4",
+  "measuredRoster": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6a",
+    "R6b",
+    "R6c-expiry",
+    "R6c-renewal",
+    "R7a",
+    "R7b",
+    "R8a",
+    "R8b",
+    "R8c",
+    "R8d"
+  ],
+  "measuredRowCount": 15,
+  "measuredTrueCount": 4,
+  "measuredFalseCount": 11,
+  "supplementalRowCount": 10,
+  "supplementalErrorCount": 0,
+  "errors": []
+}
