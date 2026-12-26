@@ -1,0 +1,11 @@
+opd01c9c2c2.rh-resume.harness.dfy rc=0 29 verified, 0 errors
+opd01c9c2c2.rh-resume.dfy rc=0 5 verified, 0 errors
+opd01c9c1c10.composed-owner-lifecycle.dfy rc=0 22 verified, 0 errors
+opd01c9c1c7.composed-owner-lifecycle.dfy rc=0 5 verified, 0 errors
+opd01c9c1c6.composed-owner-lifecycle.dfy rc=0 41 verified, 0 errors
+opd01c9c1c5.composed-owner-lifecycle.dfy rc=0 46 verified, 0 errors
+opd01c9c1c4.composed-owner-lifecycle.dfy rc=0 59 verified, 0 errors
+opd01c9c1.accepted-owner-lifecycle.dfy rc=0 49 verified, 0 errors
+opd01c3c8.terminal-admission-atomicity.dfy rc=0 32 verified, 0 errors
+opd01c3c3.terminal-application-authority.dfy rc=0 70 verified, 0 errors
+opd01c9c1c18.f1.harness.dfy rc=0 33 verified, 0 errors

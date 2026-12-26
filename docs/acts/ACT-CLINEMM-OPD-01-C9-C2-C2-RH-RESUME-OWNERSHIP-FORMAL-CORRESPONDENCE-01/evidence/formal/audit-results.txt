@@ -1,0 +1,11 @@
+opd01c9c2c2.rh-resume.harness.dfy rc=0 findings=0
+opd01c9c2c2.rh-resume.dfy rc=0 findings=0
+opd01c9c1c10.composed-owner-lifecycle.dfy rc=0 findings=0
+opd01c9c1c7.composed-owner-lifecycle.dfy rc=0 findings=0
+opd01c9c1c6.composed-owner-lifecycle.dfy rc=0 findings=0
+opd01c9c1c5.composed-owner-lifecycle.dfy rc=0 findings=0
+opd01c9c1c4.composed-owner-lifecycle.dfy rc=0 findings=0
+opd01c9c1.accepted-owner-lifecycle.dfy rc=0 findings=0
+opd01c3c8.terminal-admission-atomicity.dfy rc=0 findings=0
+opd01c3c3.terminal-application-authority.dfy rc=0 findings=0
+opd01c9c1c18.f1.harness.dfy rc=0 findings=0

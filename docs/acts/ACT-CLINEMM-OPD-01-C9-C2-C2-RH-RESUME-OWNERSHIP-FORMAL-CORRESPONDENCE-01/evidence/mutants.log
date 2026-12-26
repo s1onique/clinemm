@@ -1,0 +1,5 @@
+OPD01C9C2C2_RH_MUTANTS={"total":4,"rejected":4,"allRejected":true,"baselineClean":true,"failed":[]}
+  OK   M1-BIND_WITHOUT_ACTIVATION: exit 4 syntaxError=false semantic=true lemma=true (RH_ExactGenerationEffectsAndNoOwnerBeforeStart)
+  OK   M2-ACCEPT_DISPLACED_TERMINAL: exit 4 syntaxError=false semantic=true lemma=true (RH_DisplacedAndStaleTerminalCannotApply)
+  OK   M3-WRONG_B_TERMINAL_ATTRIBUTION: exit 4 syntaxError=false semantic=true lemma=true (RH_AuthoritativeResumableCauseOccurrenceMultiplicity)
+  OK   M4-DUPLICATED_EFFECTIVE_SETTLEMENT: exit 4 syntaxError=false semantic=true lemma=true (RH_AuthoritativeResumableCauseOccurrenceMultiplicity)

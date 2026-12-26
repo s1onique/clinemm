@@ -1,0 +1,169 @@
+(node:36661) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c9c2c2.ts:11:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:36680) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:36679) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:36681) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:36678) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/opd01c9c2c1.resume-owner-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C1 W1 — delivered terminal RED and same-trace GREEN (REAL_PRODUCTION_SEAM) > R: same-task bare Resume supersedes A before B binds; B own delivered terminal commits Resumable
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c9c1c18.f1-transport-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-02 W1 — real-transport activation witnesses (REAL_PRODUCTION_SEAM) > T1a/R1a: reinit supersedes the predecessor accepted owner into pending-start BEFORE the resumed run's independent start, and reinit alone starts no runtime
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c9c2.resume-owner-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2 W1 — same-task Resume accepted-owner supersession (REAL_PRODUCTION_SEAM) > R: same-task bare Resume must supersede A before B binds; B own terminal settles resumable
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c9c2c2.rh-resume-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C2 W1 — R in-place same-task Resume (REAL_PRODUCTION_SEAM) > R: in-place Resume supersedes A before B binds; B own terminal commits Resumable (rows RH_R_*)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/opd01c9c2.resume-owner-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2 W1 — same-task Resume accepted-owner supersession (REAL_PRODUCTION_SEAM) > R: same-task bare Resume must supersede A before B binds; B own terminal settles resumable
+OPD01C9C2_R_OBSERVED={"authAfterA":{"owner":"run_KhGsAgkK","gen":2,"pending":false},"dispatchState":{"authority":{"pendingStart":true,"generation":3,"displacedRunId":"run_KhGsAgkK"},"boundary":{"phase":"streaming","seq":26,"writerId":"controller-epoch-transition-reseed"},"epoch":2,"dispatch":2,"sessionId":"1798270116773_cn9c8"},"boundOwnerAfterB":"run_M10wNgyK","producerA":"run_KhGsAgkK","producerB":"run_M10wNgyK","finalPhase":"resumable","finalCause":"execution_stagnation_exhausted","finalSourceOccurrence":"run_M10wNgyK","boundaryAfterA":{"phase":"resumable","seq":21,"writerId":"session-event-turn-complete-interrupted-resumable"}}
+
+stdout | src/sdk/__tests__/opd01c9c2c2.rh-resume-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C2 W1 — R in-place same-task Resume (REAL_PRODUCTION_SEAM) > R: in-place Resume supersedes A before B binds; B own terminal commits Resumable (rows RH_R_*)
+OPD01C9C2C2_RH_TERMINAL_BOUNDARY_PROBE={"probe":"R_POST_TERMINAL_BOUNDARY","committedBoundary":{"phase":"resumable","seq":59,"writer":"session-event-turn-complete-interrupted-resumable"},"authority":{"ownerBound":true,"ownerIsPredecessor":false,"pendingStart":false,"generation":4,"displacedIsPredecessor":false},"terminalBoundary":{"turnPhase":"resumable","cause":"execution_stagnation_exhausted","sourceOccurrenceDefined":true,"sourceOccurrenceIsPredecessor":false},"deliveries":{"admitted":2,"settlements":2},"dispatch":2}
+
+stdout | src/sdk/__tests__/opd01c9c2c1.resume-owner-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C1 W1 — delivered terminal RED and same-trace GREEN (REAL_PRODUCTION_SEAM) > R: same-task bare Resume supersedes A before B binds; B own delivered terminal commits Resumable
+OPD01C9C2C1_R_STATE_AFTER_DRAIN={"producerA":"run_37ONERnv","producerB":"run_nD2SLUaZ","authorityAfterDrain":{"ownerRunId":"run_nD2SLUaZ","pendingStart":false,"generation":4},"boundaryAfterDrain":{"phase":"resumable","seq":59,"writerId":"session-event-turn-complete-interrupted-resumable"},"turnAfterDrain":{"phase":"resumable","cause":"execution_stagnation_exhausted","sourceOccurrence":"run_nD2SLUaZ"},"deliveredBdone":1,"deliveredBstart":15,"capturedBdone":1}
+
+stdout | src/sdk/__tests__/opd01c9c2c1.resume-owner-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C1 W1 — delivered terminal RED and same-trace GREEN (REAL_PRODUCTION_SEAM) > R: same-task bare Resume supersedes A before B binds; B own delivered terminal commits Resumable
+OPD01C9C2C1_R_OBSERVED={"taskA":"1798270116773_lwkkw","producerA":"run_37ONERnv","producerB":"run_nD2SLUaZ","authAfterA":{"ownerRunId":"run_37ONERnv","pendingStart":false,"generation":2},"boundaryAfterA":{"phase":"resumable","seq":21,"writerId":"session-event-turn-complete-interrupted-resumable"},"dispatchEntry":{"authority":{"pendingStart":true,"generation":3,"displacedRunId":"run_37ONERnv"},"boundary":{"phase":"streaming","seq":28,"writerId":"controller-epoch-transition-reseed"},"epoch":2,"dispatch":2,"sessionId":"1798270116773_lwkkw"},"ownerAfterB":"run_nD2SLUaZ","generationAfterB":4,"deliveredBdone":1,"deliveredBstart":15,"finalPhase":"resumable","finalCause":"execution_stagnation_exhausted","finalSourceOccurrence":"run_nD2SLUaZ","finalBoundary":{"phase":"resumable","seq":59,"writerId":"session-event-turn-complete-interrupted-resumable"}}
+
+stdout | src/sdk/__tests__/opd01c9c2c2.rh-resume-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C2 W1 — R in-place same-task Resume (REAL_PRODUCTION_SEAM) > R: in-place Resume supersedes A before B binds; B own terminal commits Resumable (rows RH_R_*)
+OPD01C9C2C2_RH_OBSERVED={"RH_R_00_A_SETTLED":{"phase":"Resumable","c8phase":"Resumable","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","writer":"session-event-turn-complete-interrupted-resumable","dispatch":"1","delivery":"2","eff":"1","reg":"true","srcOcc":"1","cause":"execution_stagnation_exhausted"},"RH_R_01_RESUME_PRELUDE":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","writer":"controller-epoch-transition-reseed","dispatch":"1","delivery":"2","eff":"1","reg":"true","srcOcc":"0","cause":"unavailable"},"RH_R_02_SEND_ENTRY":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"false","ownerRun":"0","pending":"true","gen":"3","displacedBound":"true","displacedRun":"1","writer":"controller-epoch-transition-reseed","dispatch":"2","delivery":"2","eff":"1","reg":"true","srcOcc":"0","cause":"unavailable"},"RH_R_03_B_START":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"2","pending":"false","gen":"4","displacedBound":"false","displacedRun":"0","writer":"controller-epoch-transition-reseed","dispatch":"2","delivery":"3","eff":"1","reg":"true","srcOcc":"0","cause":"unavailable"},"RH_R_04_B_TERMINAL":{"phase":"Resumable","c8phase":"Resumable","ownerBound":"true","ownerRun":"2","pending":"false","gen":"4","displacedBound":"false","displacedRun":"0","writer":"session-event-turn-complete-interrupted-resumable","dispatch":"2","delivery":"4","eff":"2","reg":"true","srcOcc":"2","cause":"execution_stagnation_exhausted"},"RH_R_05_SEND_COMPLETION":{"phase":"Resumable","c8phase":"Resumable","ownerBound":"true","ownerRun":"2","pending":"false","gen":"4","displacedBound":"false","displacedRun":"0","writer":"session-event-turn-complete-interrupted-resumable","dispatch":"2","delivery":"4","eff":"2","reg":"true","srcOcc":"2","cause":"execution_stagnation_exhausted"}}
+
+stdout | src/sdk/__tests__/opd01c9c2.resume-owner-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2 W3-T — stale/missing/same-run transport controls > T: late A start/terminal during pending B are no-op; same-B repeated start conserves generation
+OPD01C9C2_T_OBSERVED={"producerA":"run_bEb1-etL","producerB":"run_NayZt3FS","genBoundB":4,"finalPhase":"resumable","finalSourceOccurrence":"run_NayZt3FS"}
+
+stdout | src/sdk/__tests__/opd01c9c2c1.resume-owner-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C1 W1-H — history-rebuild same-task activation > H: history-rebuild resume supersedes A before the rebuilt run binds; its own delivered terminal commits Resumable
+OPD01C9C2C1_H_STATE_AFTER_DRAIN={"producerA":"run_mEAEr38u","producerB":"run_g626YKef","authorityAfterDrain":{"ownerRunId":"run_mEAEr38u","pendingStart":false,"generation":2},"boundaryAfterDrain":{"phase":"streaming","seq":29,"writerId":"controller-epoch-transition-reseed"},"turnAfterDrain":{"phase":"streaming"},"deliveredBdone":1,"deliveredBstart":15,"capturedBdone":1}
+
+stdout | src/sdk/__tests__/opd01c9c2.resume-owner-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2 W3-Q — queued follow-up does not supersede on request > Q: a queued follow-up on a still-streaming task does not transfer accepted-owner authority
+OPD01C9C2_Q_OBSERVED={"deliveries":["queue"],"authBefore":{"pendingStart":true,"generation":1},"authAfter":{"pendingStart":true,"generation":1},"phaseAfter":"streaming"}
+
+stdout | src/sdk/__tests__/opd01c9c2c2.rh-resume-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C2 W1-H — history-rebuild same-task resume (REAL_PRODUCTION_SEAM) > H: history-rebuild resume supersedes A before the rebuilt run binds; its own terminal commits Resumable (rows RH_H_*)
+OPD01C9C2C2_RH_TERMINAL_BOUNDARY_PROBE={"probe":"H_POST_TERMINAL_BOUNDARY","committedBoundary":{"phase":"streaming","seq":29,"writer":"controller-epoch-transition-reseed"},"authority":{"ownerBound":true,"ownerIsPredecessor":true,"pendingStart":false,"generation":2,"displacedIsPredecessor":false},"terminalBoundary":{"turnPhase":"streaming","cause":null,"sourceOccurrenceDefined":false,"sourceOccurrenceIsPredecessor":false},"deliveries":{"admitted":1,"settlements":1},"dispatch":2}
+
+stdout | src/sdk/__tests__/opd01c9c2.resume-owner-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2 W3-P — stale approval decision consumed no-op > P: a stale bound approval decision preserves authority and issues no dispatch
+OPD01C9C2_P_OBSERVED={"dispatchBefore":1,"dispatchAfter":1,"authBefore":{"ownerRunId":"run_pipN3sc6","pendingStart":false,"generation":2},"authAfter":{"ownerRunId":"run_pipN3sc6","pendingStart":false,"generation":2},"phaseAfter":"resumable"}
+
+stdout | src/sdk/__tests__/opd01c9c2c2.rh-resume-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C2 W2-NC — registration negative control (actual active session id) > NC: with no registered subscription the actual-session stimulus is emitted but binds nothing; the same session binds when registered
+OPD01C9C2C2_NC_OBSERVED={"taskNc":"1798270117446_ffhsr","actualSessionId":"1798270117446_ffhsr","undeliveredRun":"run_u-08jVoe","invocationsBefore":0,"invocationsAfter":0,"emittedStart":15,"emittedDone":1,"authorityBefore":{"pendingStart":true,"generation":1},"authorityAfter":{"pendingStart":true,"generation":1},"boundaryBefore":{"phase":"streaming","seq":4,"writerId":"task-start-init-task"},"boundaryAfter":{"phase":"streaming","seq":4,"writerId":"task-start-init-task"}}
+
+stdout | src/sdk/__tests__/opd01c9c2.resume-owner-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2 W3-X — abandoned resume cannot supersede a newer owner > X: a resume abandoned during mention resolution leaves the newer owner/phase/seq/dispatch intact
+OPD01C9C2_X_OBSERVED={"producerA":"run_ELbUAxy8","newerRun":"run_SPZxfIeT","authAfterNewer":{"ownerRunId":"run_SPZxfIeT","pendingStart":false,"generation":4},"authFinal":{"ownerRunId":"run_SPZxfIeT","pendingStart":false,"generation":4},"boundaryAfterNewer":{"phase":"resumable","seq":50,"writerId":"session-event-turn-complete-interrupted-resumable"},"boundaryFinal":{"phase":"resumable","seq":50,"writerId":"session-event-turn-complete-interrupted-resumable"},"dispatchAfterNewer":2,"dispatchFinal":2}
+
+ ❯ src/sdk/__tests__/opd01c9c2.resume-owner-correspondence.test.ts (6 tests | 1 failed) 1033ms
+     ✓ R: same-task bare Resume must supersede A before B binds; B own terminal settles resumable  309ms
+     × H: history-rebuild resume must supersede A before the rebuilt run binds 154ms
+     ✓ T: late A start/terminal during pending B are no-op; same-B repeated start conserves generation 137ms
+     ✓ Q: a queued follow-up on a still-streaming task does not transfer accepted-owner authority 101ms
+     ✓ P: a stale bound approval decision preserves authority and issues no dispatch 110ms
+     ✓ X: a resume abandoned during mention resolution leaves the newer owner/phase/seq/dispatch intact 212ms
+stdout | src/sdk/__tests__/opd01c9c2c2.rh-resume-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C2 W2-NC — registration negative control (actual active session id) > NC-P: the SAME active-session stimulus binds when a registered subscription is present
+OPD01C9C2C2_NCP_OBSERVED={"taskP":"1798270117586_ozgdf","actualSessionId":"1798270117586_ozgdf","producerRun":"run_APR8D3QW","ownerAfter":"run_APR8D3QW","invocationsStart":30}
+
+ ❯ src/sdk/__tests__/opd01c9c2c2.rh-resume-correspondence.test.ts (4 tests | 1 failed) 1107ms
+     ✓ R: in-place Resume supersedes A before B binds; B own terminal commits Resumable (rows RH_R_*)  541ms
+     × H: history-rebuild resume supersedes A before the rebuilt run binds; its own terminal commits Resumable (rows RH_H_*) 271ms
+     ✓ NC: with no registered subscription the actual-session stimulus is emitted but binds nothing; the same session binds when registered 147ms
+     ✓ NC-P: the SAME active-session stimulus binds when a registered subscription is present 138ms
+stdout | src/sdk/__tests__/opd01c9c2c1.resume-owner-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C1 W2-T — displaced/missing/repeat/stale transport controls > T: during pending-start the displaced A start/terminal and a missing-identity start cannot bind or apply; B then binds and conserves
+OPD01C9C2C1_T_OBSERVED={"producerA":"run_HIBc1Biv","producerB":"run_5Hrl-612","pendingGeneration":3,"genBoundB":4,"finalPhase":"resumable","finalCause":"execution_stagnation_exhausted","finalSourceOccurrence":"run_5Hrl-612","finalAuthority":{"ownerRunId":"run_5Hrl-612","pendingStart":false,"generation":4}}
+
+stdout | src/sdk/__tests__/opd01c9c2c1.resume-owner-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C1 W2-T — displaced/missing/repeat/stale transport controls > T-NC: registration-negative control — an undelivered stimulus binds nothing
+OPD01C9C2C1_TNC_OBSERVED={"undeliveredRun":"run_HW-NLEmk","authorityBefore":{"pendingStart":true,"generation":1},"authorityAfter":{"pendingStart":true,"generation":1},"boundaryBefore":{"phase":"streaming","seq":4,"writerId":"task-start-init-task"},"boundaryAfter":{"phase":"streaming","seq":4,"writerId":"task-start-init-task"}}
+
+ ❯ src/sdk/__tests__/opd01c9c2c1.resume-owner-correspondence.test.ts (4 tests | 1 failed) 1332ms
+     ✓ R: same-task bare Resume supersedes A before B binds; B own delivered terminal commits Resumable  431ms
+     × H: history-rebuild resume supersedes A before the rebuilt run binds; its own delivered terminal commits Resumable 269ms
+     ✓ T: during pending-start the displaced A start/terminal and a missing-identity start cannot bind or apply; B then binds and conserves  484ms
+     ✓ T-NC: registration-negative control — an undelivered stimulus binds nothing 137ms
+stdout | src/sdk/__tests__/opd01c9c1c18.f1-transport-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-18 F1 — trusted activation and real transport correspondence > C18_F1 R1a: real reinitExistingTaskFromId boundary rows
+OPD01C9C1C18_F1_OBSERVED={"C18_F1_R1A_00_A_SETTLED":{"phase":"Resumable","c8phase":"Resumable","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","writer":"session-event-turn-complete-interrupted-resumable","dispatch":"1","delivery":"2","eff":"1","ctrl":"1","raw":"3","unclass":"1","reg":"true","srcOcc":"1","cause":"execution_stagnation_exhausted"},"C18_F1_R1A_01_REINIT_PENDING":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"false","ownerRun":"0","pending":"true","gen":"3","displacedBound":"true","displacedRun":"1","writer":"task-start-reinit-existing-task","dispatch":"1","delivery":"2","eff":"1","ctrl":"2","raw":"5","unclass":"2","reg":"true","srcOcc":"0","cause":"unavailable"}}
+
+stdout | src/sdk/__tests__/opd01c9c1c18.f1-transport-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-18 F1 — real queued producer, fresh initTask, abandoned operation and registration control > C18_F1 R1b: real queued producer and successor own occurrence
+OPD01C9C1C18_F1_OBSERVED={"C18_F1_R1B_00_A_SETTLED":{"phase":"Resumable","c8phase":"Resumable","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","writer":"session-event-turn-complete-interrupted-resumable","dispatch":"1","delivery":"2","eff":"1","ctrl":"1","raw":"3","unclass":"1","reg":"true","srcOcc":"1","cause":"execution_stagnation_exhausted"},"C18_F1_R1B_01_REINIT_PENDING":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"false","ownerRun":"0","pending":"true","gen":"3","displacedBound":"true","displacedRun":"1","writer":"task-start-reinit-existing-task","dispatch":"1","delivery":"2","eff":"1","ctrl":"2","raw":"5","unclass":"2","reg":"true","srcOcc":"0","cause":"unavailable"},"C18_F1_R1B_02_QUEUED_ACTIVATION":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"false","ownerRun":"0","pending":"true","gen":"4","displacedBound":"true","displacedRun":"1","writer":"session-event-pending-prompt-submitted","dispatch":"1","delivery":"3","eff":"1","ctrl":"3","raw":"6","unclass":"2","reg":"true","srcOcc":"0","cause":"unavailable"},"C18_F1_R1B_03_B_BOUND":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"2","pending":"false","gen":"5","displacedBound":"false","displacedRun":"0","writer":"session-event-pending-prompt-submitted","dispatch":"1","delivery":"4","eff":"1","ctrl":"3","raw":"6","unclass":"2","reg":"true","srcOcc":"0","cause":"unavailable"},"C18_F1_R1B_04_B_SETTLED":{"phase":"Resumable","c8phase":"Resumable","ownerBound":"true","ownerRun":"2","pending":"false","gen":"5","displacedBound":"false","displacedRun":"0","writer":"session-event-turn-complete-interrupted-resumable","dispatch":"1","delivery":"5","eff":"2","ctrl":"3","raw":"7","unclass":"2","reg":"true","srcOcc":"2","cause":"execution_stagnation_exhausted"},"C18_F1_R1B_05_STALE_A_START":{"phase":"Resumable","c8phase":"Resumable","ownerBound":"true","ownerRun":"2","pending":"false","gen":"5","displacedBound":"false","displacedRun":"0","writer":"session-event-turn-complete-interrupted-resumable","dispatch":"1","delivery":"5","eff":"2","ctrl":"3","raw":"7","unclass":"2","reg":"true","srcOcc":"2","cause":"execution_stagnation_exhausted"},"C18_F1_R1B_06_STALE_A_DONE":{"phase":"Resumable","c8phase":"Resumable","ownerBound":"true","ownerRun":"2","pending":"false","gen":"5","displacedBound":"false","displacedRun":"0","writer":"session-event-turn-complete-interrupted-resumable","dispatch":"1","delivery":"5","eff":"2","ctrl":"3","raw":"7","unclass":"2","reg":"true","srcOcc":"2","cause":"execution_stagnation_exhausted"}}
+
+stdout | src/sdk/__tests__/opd01c9c1c18.f1-transport-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-18 F1 — fresh initTask send boundary, abandoned start and registration control > C18_F1 R2: fresh initTask — activation + committed streaming precede the emission DISPATCHED FROM sdkHost.send
+OPD01C9C1C18_F1_OBSERVED={"C18_F1_R2_00_A_SETTLED":{"phase":"Resumable","c8phase":"Resumable","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","writer":"session-event-turn-complete-interrupted-resumable","dispatch":"1","delivery":"2","eff":"1","ctrl":"1","raw":"3","unclass":"1","reg":"true","srcOcc":"1","cause":"execution_stagnation_exhausted"},"C18_F1_R2_01_B_AT_SEND":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"false","ownerRun":"0","pending":"true","gen":"3","displacedBound":"true","displacedRun":"1","writer":"task-start-init-task","dispatch":"2","delivery":"2","eff":"1","ctrl":"2","raw":"5","unclass":"2","reg":"true","srcOcc":"0","cause":"unavailable"},"C18_F1_R2_02_B_BOUND":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"2","pending":"false","gen":"4","displacedBound":"false","displacedRun":"0","writer":"task-start-init-task","dispatch":"2","delivery":"3","eff":"1","ctrl":"2","raw":"5","unclass":"2","reg":"true","srcOcc":"0","cause":"unavailable"},"C18_F1_R2_03_B_SETTLED":{"phase":"Resumable","c8phase":"Resumable","ownerBound":"true","ownerRun":"2","pending":"false","gen":"4","displacedBound":"false","displacedRun":"0","writer":"session-event-turn-complete-interrupted-resumable","dispatch":"2","delivery":"4","eff":"2","ctrl":"2","raw":"6","unclass":"2","reg":"true","srcOcc":"2","cause":"execution_stagnation_exhausted"}}
+
+stdout | src/sdk/__tests__/opd01c9c1c18.f1-transport-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-18 F1 — abandoned start fence and registration control > C18_F1 R3: abandoned initiation fences at activation, newer B binds, release changes nothing
+OPD01C9C1C18_F1_OBSERVED={"C18_F1_R3_00_A_SETTLED":{"phase":"Resumable","c8phase":"Resumable","ownerBound":"true","ownerRun":"1","pending":"false","gen":"2","displacedBound":"false","displacedRun":"0","writer":"session-event-turn-complete-interrupted-resumable","dispatch":"1","delivery":"2","eff":"1","ctrl":"1","raw":"3","unclass":"1","reg":"true","srcOcc":"1","cause":"execution_stagnation_exhausted"},"C18_F1_R3_01_B_AT_SEND":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"false","ownerRun":"0","pending":"true","gen":"3","displacedBound":"true","displacedRun":"1","writer":"task-start-init-task","dispatch":"2","delivery":"2","eff":"1","ctrl":"3","raw":"6","unclass":"2","reg":"true","srcOcc":"0","cause":"unavailable"},"C18_F1_R3_02_B_BOUND":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"true","ownerRun":"2","pending":"false","gen":"4","displacedBound":"false","displacedRun":"0","writer":"task-start-init-task","dispatch":"2","delivery":"3","eff":"1","ctrl":"3","raw":"6","unclass":"2","reg":"true","srcOcc":"0","cause":"unavailable"},"C18_F1_R3_03_B_SETTLED_BEFORE_RELEASE":{"phase":"Resumable","c8phase":"Resumable","ownerBound":"true","ownerRun":"2","pending":"false","gen":"4","displacedBound":"false","displacedRun":"0","writer":"session-event-turn-complete-interrupted-resumable","dispatch":"2","delivery":"4","eff":"2","ctrl":"3","raw":"7","unclass":"2","reg":"true","srcOcc":"2","cause":"execution_stagnation_exhausted"},"C18_F1_R3_04_ABANDONED_RETURN":{"phase":"Resumable","c8phase":"Resumable","ownerBound":"true","ownerRun":"2","pending":"false","gen":"4","displacedBound":"false","displacedRun":"0","writer":"session-event-turn-complete-interrupted-resumable","dispatch":"2","delivery":"4","eff":"2","ctrl":"3","raw":"7","unclass":"2","reg":"true","srcOcc":"2","cause":"execution_stagnation_exhausted"}}
+
+stdout | src/sdk/__tests__/opd01c9c1c18.f1-transport-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C1-CONTINUATION-18 F1 — abandoned start fence and registration control > C18_F1 NC1: no-op subscription — undelivered stimulus binds nothing
+OPD01C9C1C18_F1_OBSERVED={"C18_F1_NC1_00_NO_SUBSCRIPTION_PENDING":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"false","ownerRun":"0","pending":"true","gen":"1","displacedBound":"false","displacedRun":"0","writer":"task-start-init-task","dispatch":"1","delivery":"0","eff":"0","ctrl":"1","raw":"2","unclass":"1","reg":"false","srcOcc":"0","cause":"unavailable"},"C18_F1_NC1_01_UNDELIVERED_START":{"phase":"Streaming","c8phase":"Streaming","ownerBound":"false","ownerRun":"0","pending":"true","gen":"1","displacedBound":"false","displacedRun":"0","writer":"task-start-init-task","dispatch":"1","delivery":"0","eff":"0","ctrl":"1","raw":"2","unclass":"1","reg":"false","srcOcc":"0","cause":"unavailable"}}
+
+ ✓ src/sdk/__tests__/opd01c9c1c18.f1-transport-correspondence.test.ts (11 tests) 1991ms
+     ✓ T1a/R1a: reinit supersedes the predecessor accepted owner into pending-start BEFORE the resumed run's independent start, and reinit alone starts no runtime  313ms
+     ✓ T1d/F2: at C pending (displaced B) the single displaced slot rejects only B; the older NON-displaced A is probed and its actual observed effect recorded (older-A replay is ADVERSARIAL SYNTHETIC — the real route serializes runs and unsubscribes A)  337ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/opd01c9c2.resume-owner-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2 W3-H — history-resume same-task activation > H: history-rebuild resume must supersede A before the rebuilt run binds
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/sdk/__tests__/opd01c9c2.resume-owner-correspondence.test.ts:656:48
+    654|
+    655|   // At the dispatch boundary the predecessor owner must already be su…
+    656|   expect(sendEntry[0]?.authority.pendingStart).toBe(true)
+       |                                                ^
+    657|   expect(sendEntry[0]?.authority.ownerRunId).toBeUndefined()
+    658|   expect(sendEntry[0]?.authority.displacedRunId).toBe(producerA.runId)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/sdk/__tests__/opd01c9c2c2.rh-resume-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C2 W1-H — history-rebuild same-task resume (REAL_PRODUCTION_SEAM) > H: history-rebuild resume supersedes A before the rebuilt run binds; its own terminal commits Resumable (rows RH_H_*)
+AssertionError: expected 'run_9b1q4JsA' to be 'run_r2L-52oE' // Object.is equality
+
+Expected: "run_r2L-52oE"
+Received: "run_9b1q4JsA"
+
+ ❯ src/sdk/__tests__/opd01c9c2c2.rh-resume-correspondence.test.ts:1161:35
+    1159|
+    1160|   // (b) the rebuilt run binds its OWN start and its own terminal comm…
+    1161|   expect(authority(c).ownerRunId).toBe(producerB.runId)
+       |                                   ^
+    1162|   expect(authority(c).ownerRunId).not.toBe(producerA.runId)
+    1163|   expect(authority(c).pendingStart).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/sdk/__tests__/opd01c9c2c1.resume-owner-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C1 W1-H — history-rebuild same-task activation > H: history-rebuild resume supersedes A before the rebuilt run binds; its own delivered terminal commits Resumable
+AssertionError: expected 'run_mEAEr38u' to be 'run_g626YKef' // Object.is equality
+
+Expected: "run_g626YKef"
+Received: "run_mEAEr38u"
+
+ ❯ src/sdk/__tests__/opd01c9c2c1.resume-owner-correspondence.test.ts:799:35
+    797|
+    798|   // (b) The rebuilt run binds its OWN start and its own terminal comm…
+    799|   expect(authority(c).ownerRunId).toBe(producerB.runId)
+       |                                   ^
+    800|   expect(authority(c).ownerRunId).not.toBe(producerA.runId)
+    801|   expect(authority(c).pendingStart).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed | 1 passed (4)
+      Tests  3 failed | 22 passed (25)
+   Start at  10:28:29
+   Duration  8.63s (transform 15.73s, setup 0ms, import 26.27s, tests 5.46s, environment 1ms)
+

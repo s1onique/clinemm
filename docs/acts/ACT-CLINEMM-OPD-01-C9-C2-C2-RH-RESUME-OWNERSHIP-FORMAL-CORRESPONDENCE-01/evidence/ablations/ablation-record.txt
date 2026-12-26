@@ -1,0 +1,18 @@
+ORIG_HASH=7039c36aa0e1d05825e7a2f2b8a9f4171c03dfcbfb9b507246242ab2c8de163b
+=== ABLATE R (remove line 302 of sdk-followup-coordinator.ts) ===
+ABLATED_HASH=9638a03d85a36a70767aba401060e7d409d8781a5affa8e9dece194414b69bb1
+WITNESS_EXIT_R=1
+PROBE_LINES_R=2
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  3 failed | 1 passed (4)
+      Tests  5 failed | 20 passed (25)
+RESTORE_HASH=7039c36aa0e1d05825e7a2f2b8a9f4171c03dfcbfb9b507246242ab2c8de163b  MATCH=YES
+=== ABLATE H (remove line 470 of sdk-followup-coordinator.ts) ===
+ABLATED_HASH=27243955df0f37835f8e885919f45060b02408b01e24b14d5fa13907258a7f1f
+WITNESS_EXIT_H=1
+PROBE_LINES_H=2
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  3 failed | 1 passed (4)
+      Tests  3 failed | 22 passed (25)
+RESTORE_HASH=7039c36aa0e1d05825e7a2f2b8a9f4171c03dfcbfb9b507246242ab2c8de163b  MATCH=YES
+RESTORE_HASH=7039c36aa0e1d05825e7a2f2b8a9f4171c03dfcbfb9b507246242ab2c8de163b  MATCH=YES

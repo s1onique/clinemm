@@ -1,0 +1,89 @@
+{
+  "actId": "ACT-CLINEMM-OPD-01-C9-C2-C2-RH-RESUME-OWNERSHIP-FORMAL-CORRESPONDENCE-01",
+  "mutantsTotal": 4,
+  "mutantsRejected": 4,
+  "allRejected": true,
+  "baselineClean": true,
+  "baselineExit": 0,
+  "baselineOutputTail": "Dafny program verifier finished with 29 verified, 0 errors",
+  "repositoryBytesUnchanged": {
+    "modelSha256": "2d5fe6bf3072301092e66b9dcf4a07895eff12183bc4625ab4d8c77c6406de2c",
+    "harnessSha256": "ddf904e7f3fa58b39265ce326d872271b47ff20149142471d82dc43df291995d"
+  },
+  "closure": [
+    "opd01c9c2c2.rh-resume.harness.dfy",
+    "opd01c9c2c2.rh-resume.dfy",
+    "opd01c9c1c10.composed-owner-lifecycle.dfy",
+    "opd01c9c1c7.composed-owner-lifecycle.dfy",
+    "opd01c9c1c6.composed-owner-lifecycle.dfy",
+    "opd01c9c1c5.composed-owner-lifecycle.dfy",
+    "opd01c9c1c4.composed-owner-lifecycle.dfy",
+    "opd01c9c1.accepted-owner-lifecycle.dfy",
+    "opd01c3c8.terminal-admission-atomicity.dfy",
+    "opd01c3c3.terminal-application-authority.dfy"
+  ],
+  "results": [
+    {
+      "name": "M1-BIND_WITHOUT_ACTIVATION",
+      "expectedLemma": "RH_ExactGenerationEffectsAndNoOwnerBeforeStart",
+      "exit": 4,
+      "syntaxError": false,
+      "semanticRejection": true,
+      "failingLemmas": [
+        "RH_HistoryRebindPremiseAndRegistrationNegative",
+        "RH_ExactGenerationEffectsAndNoOwnerBeforeStart",
+        "RH_DisplacedAndStaleTerminalCannotApply",
+        "RH_MissingHookLeavesAAndRejectsIndependentB",
+        "RH_SameRunRepeatedStartConserved"
+      ],
+      "lemmaReported": true,
+      "ok": true,
+      "outputTail": ".base.generation == 2 &&\n    |                                           ^^\n\n/tmp/c2c2-committed/scratch/mutants/M1-BIND_WITHOUT_ACTIVATION/opd01c9c2c2.rh-resume.harness.dfy(313,2): Error: a postcondition could not be proved on this return path\n    |\n313 |   { }\n    |   ^\n\n/tmp/c2c2-committed/scratch/mutants/M1-BIND_WITHOUT_ACTIVATION/opd01c9c2c2.rh-resume.harness.dfy(305,25): Related location: this is the postcondition that could not be proved\n    |\n305 |       R_SendCompletion() == R_BTerminal() &&\n    |                          ^^\n\n\nDafny program verifier finished with 24 verified, 5 errors"
+    },
+    {
+      "name": "M2-ACCEPT_DISPLACED_TERMINAL",
+      "expectedLemma": "RH_DisplacedAndStaleTerminalCannotApply",
+      "exit": 4,
+      "syntaxError": false,
+      "semanticRejection": true,
+      "failingLemmas": [
+        "RH_DisplacedAndStaleTerminalCannotApply",
+        "RH_MissingHookLeavesAAndRejectsIndependentB"
+      ],
+      "lemmaReported": true,
+      "ok": true,
+      "outputTail": "== R_BStart() &&\n    |                                                      ^^\n\n/tmp/c2c2-committed/scratch/mutants/M2-ACCEPT_DISPLACED_TERMINAL/opd01c9c2c2.rh-resume.harness.dfy(299,2): Error: a postcondition could not be proved on this return path\n    |\n299 |   { }\n    |   ^\n\n/tmp/c2c2-committed/scratch/mutants/M2-ACCEPT_DISPLACED_TERMINAL/opd01c9c2c2.rh-resume.harness.dfy(290,22): Related location: this is the postcondition that could not be proved\n    |\n290 |       Abl_BTerminal() == Abl_BStart() &&\n    |                       ^^\n\n\nDafny program verifier finished with 27 verified, 2 errors"
+    },
+    {
+      "name": "M3-WRONG_B_TERMINAL_ATTRIBUTION",
+      "expectedLemma": "RH_AuthoritativeResumableCauseOccurrenceMultiplicity",
+      "exit": 4,
+      "syntaxError": false,
+      "semanticRejection": true,
+      "failingLemmas": [
+        "RH_DisplacedAndStaleTerminalCannotApply",
+        "RH_MissingHookLeavesAAndRejectsIndependentB",
+        "RH_SameRunRepeatedStartConserved",
+        "RH_AuthoritativeResumableCauseOccurrenceMultiplicity"
+      ],
+      "lemmaReported": true,
+      "ok": true,
+      "outputTail": " &&\n    |                                    ^^\n\n/tmp/c2c2-committed/scratch/mutants/M3-WRONG_B_TERMINAL_ATTRIBUTION/opd01c9c2c2.rh-resume.harness.dfy(339,2): Error: a postcondition could not be proved on this return path\n    |\n339 |   { }\n    |   ^\n\n/tmp/c2c2-committed/scratch/mutants/M3-WRONG_B_TERMINAL_ATTRIBUTION/opd01c9c2c2.rh-resume.harness.dfy(319,34): Related location: this is the postcondition that could not be proved\n    |\n319 |       R_BTerminal().comp.truthful == C4.TResumable &&\n    |                                   ^^\n\n\nDafny program verifier finished with 25 verified, 4 errors"
+    },
+    {
+      "name": "M4-DUPLICATED_EFFECTIVE_SETTLEMENT",
+      "expectedLemma": "RH_AuthoritativeResumableCauseOccurrenceMultiplicity",
+      "exit": 4,
+      "syntaxError": false,
+      "semanticRejection": true,
+      "failingLemmas": [
+        "RH_MissingHookLeavesAAndRejectsIndependentB",
+        "RH_SameRunRepeatedStartConserved",
+        "RH_AuthoritativeResumableCauseOccurrenceMultiplicity"
+      ],
+      "lemmaReported": true,
+      "ok": true,
+      "outputTail": "  |                                    ^^\n\n/tmp/c2c2-committed/scratch/mutants/M4-DUPLICATED_EFFECTIVE_SETTLEMENT/opd01c9c2c2.rh-resume.harness.dfy(339,2): Error: a postcondition could not be proved on this return path\n    |\n339 |   { }\n    |   ^\n\n/tmp/c2c2-committed/scratch/mutants/M4-DUPLICATED_EFFECTIVE_SETTLEMENT/opd01c9c2c2.rh-resume.harness.dfy(323,40): Related location: this is the postcondition that could not be proved\n    |\n323 |       R_BTerminal().comp.effectiveCount == 2 &&\n    |                                         ^^\n\n\nDafny program verifier finished with 26 verified, 3 errors"
+    }
+  ]
+}

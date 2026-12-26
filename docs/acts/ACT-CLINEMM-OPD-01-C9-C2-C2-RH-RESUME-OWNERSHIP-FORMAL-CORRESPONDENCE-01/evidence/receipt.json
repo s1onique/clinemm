@@ -1,0 +1,170 @@
+{
+  "actId": "ACT-CLINEMM-OPD-01-C9-C2-C2-RH-RESUME-OWNERSHIP-FORMAL-CORRESPONDENCE-01",
+  "generatedAt": "2026-12-26T07:30:39.476Z",
+  "authority": "bounded ACT-owned runner (no global canonical admission)",
+  "subject": {
+    "head": "b3abfe3c74d6bf5047f7374498870e9d4753fb53",
+    "tree": "21b9414cef4eb94973d22ac11a0a0b005881c9fb",
+    "worktreeStatusShort": "?? .act-c2c2-scratch/\n?? docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C2-RH-RESUME-OWNERSHIP-FORMAL-CORRESPONDENCE-01/"
+  },
+  "toolchain": {
+    "dafny": "4.11.0",
+    "z3": "Z3 version 4.16.0 - 64 bit",
+    "node": "v22.22.3",
+    "bun": "1.4.4"
+  },
+  "expectedOracle": {
+    "harness": "tools/formal-verification/verification/opd01c9c2c2.rh-resume.harness.dfy",
+    "harnessSha256": "ddf904e7f3fa58b39265ce326d872271b47ff20149142471d82dc43df291995d",
+    "modelSha256": "2d5fe6bf3072301092e66b9dcf4a07895eff12183bc4625ab4d8c77c6406de2c",
+    "includeClosure": [
+      {
+        "file": "opd01c9c2c2.rh-resume.harness.dfy",
+        "sha256": "ddf904e7f3fa58b39265ce326d872271b47ff20149142471d82dc43df291995d"
+      },
+      {
+        "file": "opd01c9c2c2.rh-resume.dfy",
+        "sha256": "2d5fe6bf3072301092e66b9dcf4a07895eff12183bc4625ab4d8c77c6406de2c"
+      },
+      {
+        "file": "opd01c9c1c10.composed-owner-lifecycle.dfy",
+        "sha256": "090c498e09bf0ec175b692254f8d3b7c305086ad5274050bcc6cd4d53d8a263f"
+      },
+      {
+        "file": "opd01c9c1c7.composed-owner-lifecycle.dfy",
+        "sha256": "ac31f68ddd60acdaf3fb008d6c2d5e030674966c5c91f1305180a5bf879c7893"
+      },
+      {
+        "file": "opd01c9c1c6.composed-owner-lifecycle.dfy",
+        "sha256": "5b4995050f2433a5d048e7530a44af0ad3a6f4c137471c67e4d324b63d91219f"
+      },
+      {
+        "file": "opd01c9c1c5.composed-owner-lifecycle.dfy",
+        "sha256": "51743c593cb89d39358fdb349c5826a4549bcb681bfe6bc692e0cb06aacce287"
+      },
+      {
+        "file": "opd01c9c1c4.composed-owner-lifecycle.dfy",
+        "sha256": "07e5256cf047647331d058dbc619d66072cc712f3009ded0d15d99f840575d28"
+      },
+      {
+        "file": "opd01c9c1.accepted-owner-lifecycle.dfy",
+        "sha256": "476ea1dac4ea7a8e27a168429c1c259ced9851af7f5f5df3744369e2f308affe"
+      },
+      {
+        "file": "opd01c3c8.terminal-admission-atomicity.dfy",
+        "sha256": "f3eee91e0e6e3257877b444287dc6c32e2a7c3b6b569897c1274bd1e3cbf6905"
+      },
+      {
+        "file": "opd01c3c3.terminal-application-authority.dfy",
+        "sha256": "f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd"
+      }
+    ],
+    "buildExit": 0,
+    "nodeExit": 0,
+    "compiledJsSize": 181216,
+    "compiledJsSha256": "cbc72ab29de524cd6d0ee7e393fa2da48206650b680abb9c3818519e5f2ca74d",
+    "rawExpectedSha256": "aaf9e3ddbd2011b47fc7db82545dbccfe7c414e3757b53f054d8be4d80f15224",
+    "rawExpectedRows": 12
+  },
+  "observedOracle": {
+    "witness": "apps/vscode/src/sdk/__tests__/opd01c9c2c2.rh-resume-correspondence.test.ts",
+    "witnessSha256": "05879490f411a254002d6a4a3ec0ff4078e0b68f95295987634b2a87f6515f9d",
+    "vitestConfig": "apps/vscode/vitest.config.opd01c9c2c2.ts",
+    "vitestConfigSha256": "1bf444d8cdab4a622d36c042db207aa853be3293661ec55cf1dd70411c45be5d",
+    "witnessExit": 0,
+    "observedDocuments": [
+      {
+        "file": "/tmp/c2c2-committed/scratch/observed-1.json",
+        "sha256": "df4a351f0f12c148edf03e50aae7a12fa73cff4471537885e4091164698d366f"
+      },
+      {
+        "file": "/tmp/c2c2-committed/scratch/observed-2.json",
+        "sha256": "a0265ea213c07dc6a390273ee6e2a4e4ce3de8da0a7934bf05092bf8de5c6f8d"
+      }
+    ],
+    "rawObservedSha256": "de8df6917388aec75455c8c436f2aba3ac666c6cadcee68585500ab99f2d730e",
+    "boundaryProbes": 2
+  },
+  "comparator": {
+    "file": "tools/formal-verification/verification/opd01c9c2c2.rh-resume.strict-correspondence.ts",
+    "sha256": "bce0d805d6c1663976ea7952652ec9e2b634af4824cac032af9bb38e78bae35c",
+    "exit": 0,
+    "green": true,
+    "required": 12,
+    "executed": 12,
+    "compared": 180,
+    "passed": 180,
+    "expectedCompared": 180,
+    "problemCount": 0,
+    "mismatchCount": 0,
+    "rowResults": {
+      "RH_R_00_A_SETTLED": {
+        "compared": 15,
+        "passed": 15
+      },
+      "RH_R_01_RESUME_PRELUDE": {
+        "compared": 15,
+        "passed": 15
+      },
+      "RH_R_02_SEND_ENTRY": {
+        "compared": 15,
+        "passed": 15
+      },
+      "RH_R_03_B_START": {
+        "compared": 15,
+        "passed": 15
+      },
+      "RH_R_04_B_TERMINAL": {
+        "compared": 15,
+        "passed": 15
+      },
+      "RH_R_05_SEND_COMPLETION": {
+        "compared": 15,
+        "passed": 15
+      },
+      "RH_H_00_A_SETTLED": {
+        "compared": 15,
+        "passed": 15
+      },
+      "RH_H_01_RESUME_PRELUDE": {
+        "compared": 15,
+        "passed": 15
+      },
+      "RH_H_02_SEND_ENTRY": {
+        "compared": 15,
+        "passed": 15
+      },
+      "RH_H_03_B_START": {
+        "compared": 15,
+        "passed": 15
+      },
+      "RH_H_04_B_TERMINAL": {
+        "compared": 15,
+        "passed": 15
+      },
+      "RH_H_05_SEND_COMPLETION": {
+        "compared": 15,
+        "passed": 15
+      }
+    }
+  },
+  "controls": {
+    "file": "tools/formal-verification/verification/opd01c9c2c2.rh-resume.comparator-controls.ts",
+    "sha256": "398dc8f42c2ae390bf71f17151aff3b5d1504f2b59499e2dc6e96df9d68a38bf",
+    "exit": 0,
+    "allOk": true,
+    "total": 23,
+    "passed": 23,
+    "baselineRestoredGreen": true
+  },
+  "mutants": {
+    "file": "tools/formal-verification/verification/opd01c9c2c2.rh-resume.mutants.ts",
+    "sha256": "03b0cf74e3f772ad3cf2cb6a64b79debf8fa6088cf8b96e4de6df94ab3f8ffc5",
+    "exit": 0,
+    "allRejected": true,
+    "total": 4,
+    "rejected": 4,
+    "baselineClean": true
+  },
+  "requiredComplete": true
+}
