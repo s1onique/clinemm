@@ -1,0 +1,97 @@
+{
+  "actId": "ACT-CLINEMM-OPD-01-C9-C2-C2-RH-RESUME-OWNERSHIP-FORMAL-CORRESPONDENCE-01",
+  "comparator": "opd01c9c2c2.rh-resume.strict-correspondence.ts",
+  "required": 12,
+  "executed": 12,
+  "compared": 180,
+  "passed": 180,
+  "expectedCompared": 180,
+  "green": true,
+  "problems": [],
+  "mismatches": [],
+  "rowResults": {
+    "RH_R_00_A_SETTLED": {
+      "compared": 15,
+      "passed": 15
+    },
+    "RH_R_01_RESUME_PRELUDE": {
+      "compared": 15,
+      "passed": 15
+    },
+    "RH_R_02_SEND_ENTRY": {
+      "compared": 15,
+      "passed": 15
+    },
+    "RH_R_03_B_START": {
+      "compared": 15,
+      "passed": 15
+    },
+    "RH_R_04_B_TERMINAL": {
+      "compared": 15,
+      "passed": 15
+    },
+    "RH_R_05_SEND_COMPLETION": {
+      "compared": 15,
+      "passed": 15
+    },
+    "RH_H_00_A_SETTLED": {
+      "compared": 15,
+      "passed": 15
+    },
+    "RH_H_01_RESUME_PRELUDE": {
+      "compared": 15,
+      "passed": 15
+    },
+    "RH_H_02_SEND_ENTRY": {
+      "compared": 15,
+      "passed": 15
+    },
+    "RH_H_03_B_START": {
+      "compared": 15,
+      "passed": 15
+    },
+    "RH_H_04_B_TERMINAL": {
+      "compared": 15,
+      "passed": 15
+    },
+    "RH_H_05_SEND_COMPLETION": {
+      "compared": 15,
+      "passed": 15
+    }
+  },
+  "comparedFields": [
+    "phase",
+    "c8phase",
+    "ownerBound",
+    "ownerRun",
+    "pending",
+    "gen",
+    "displacedBound",
+    "displacedRun",
+    "writer",
+    "dispatch",
+    "delivery",
+    "eff",
+    "reg",
+    "srcOcc",
+    "cause"
+  ],
+  "diagnosticOnlyFields": [
+    "stamp"
+  ],
+  "identity": {
+    "modelRawSha256": "aaf9e3ddbd2011b47fc7db82545dbccfe7c414e3757b53f054d8be4d80f15224",
+    "observedRawSha256": "de8df6917388aec75455c8c436f2aba3ac666c6cadcee68585500ab99f2d730e",
+    "observedDocuments": [
+      {
+        "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C2-RH-RESUME-OWNERSHIP-FORMAL-CORRESPONDENCE-01/evidence/observed-1.json",
+        "sha256": "df4a351f0f12c148edf03e50aae7a12fa73cff4471537885e4091164698d366f"
+      },
+      {
+        "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C2-RH-RESUME-OWNERSHIP-FORMAL-CORRESPONDENCE-01/evidence/observed-2.json",
+        "sha256": "a0265ea213c07dc6a390273ee6e2a4e4ce3de8da0a7934bf05092bf8de5c6f8d"
+      }
+    ],
+    "execReceiptSha256": "59ebede6c5cf384ec6e86c3f4109a3f66a09bcb450fcd599c91c47359d74bce2"
+  }
+}

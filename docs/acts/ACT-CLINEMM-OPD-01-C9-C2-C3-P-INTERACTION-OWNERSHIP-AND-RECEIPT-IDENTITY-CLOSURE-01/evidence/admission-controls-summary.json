@@ -1,0 +1,368 @@
+{
+  "controlsTotal": 38,
+  "controlsPassed": 38,
+  "allOk": true,
+  "positiveAdmitted": true,
+  "positiveConditions": [
+    "admitted"
+  ],
+  "baselineRestoredGreen": true,
+  "results": [
+    {
+      "name": "original-reviewer-false-receipt",
+      "expected": "receipt-schema-missing-field",
+      "got": [
+        "receipt-schema-unknown-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-missing-field",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type",
+        "receipt-zero-closure",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type",
+        "receipt-schema-wrong-type"
+      ],
+      "passed": true
+    },
+    {
+      "name": "wrong-head-alone",
+      "expected": "subject-head-mismatch",
+      "got": [
+        "subject-head-mismatch"
+      ],
+      "passed": true
+    },
+    {
+      "name": "wrong-tree",
+      "expected": "subject-tree-mismatch",
+      "got": [
+        "subject-tree-mismatch"
+      ],
+      "passed": true
+    },
+    {
+      "name": "correct-raw-hashes-but-wrong-model-hash",
+      "expected": "source-model-mismatch",
+      "got": [
+        "source-model-mismatch"
+      ],
+      "passed": true
+    },
+    {
+      "name": "wrong-harness-hash",
+      "expected": "source-harness-mismatch",
+      "got": [
+        "source-harness-mismatch"
+      ],
+      "passed": true
+    },
+    {
+      "name": "closure-missing-one-module",
+      "expected": "closure-missing",
+      "got": [
+        "closure-missing"
+      ],
+      "passed": true
+    },
+    {
+      "name": "closure-extra-module",
+      "expected": "closure-extra",
+      "got": [
+        "closure-extra"
+      ],
+      "passed": true
+    },
+    {
+      "name": "closure-duplicated-module",
+      "expected": "closure-duplicate",
+      "got": [
+        "closure-duplicate"
+      ],
+      "passed": true
+    },
+    {
+      "name": "closure-wrong-hash",
+      "expected": "closure-wrong-hash",
+      "got": [
+        "closure-wrong-hash"
+      ],
+      "passed": true
+    },
+    {
+      "name": "closure-zero-length",
+      "expected": "receipt-zero-closure",
+      "got": [
+        "receipt-zero-closure"
+      ],
+      "passed": true
+    },
+    {
+      "name": "closure-unsafe-traversal-path",
+      "expected": "closure-unsafe-path",
+      "got": [
+        "closure-unsafe-path",
+        "closure-missing"
+      ],
+      "passed": true
+    },
+    {
+      "name": "js-path-wrong",
+      "expected": "artifact-js-path-mismatch",
+      "got": [
+        "artifact-js-path-mismatch"
+      ],
+      "passed": true
+    },
+    {
+      "name": "js-path-outside-scratch",
+      "expected": "artifact-js-path-mismatch",
+      "got": [
+        "artifact-js-path-mismatch"
+      ],
+      "passed": true
+    },
+    {
+      "name": "js-size-wrong",
+      "expected": "artifact-js-size-mismatch",
+      "got": [
+        "artifact-js-size-mismatch"
+      ],
+      "passed": true
+    },
+    {
+      "name": "js-hash-wrong",
+      "expected": "artifact-js-hash-mismatch",
+      "got": [
+        "artifact-js-hash-mismatch"
+      ],
+      "passed": true
+    },
+    {
+      "name": "core-artifact-hash-wrong",
+      "expected": "core-artifact-mismatch",
+      "got": [
+        "core-artifact-mismatch"
+      ],
+      "passed": true
+    },
+    {
+      "name": "witness-identity-wrong",
+      "expected": "source-witness-mismatch",
+      "got": [
+        "source-witness-mismatch"
+      ],
+      "passed": true
+    },
+    {
+      "name": "comparator-identity-wrong",
+      "expected": "source-comparator-mismatch",
+      "got": [
+        "source-comparator-mismatch"
+      ],
+      "passed": true
+    },
+    {
+      "name": "runner-identity-wrong",
+      "expected": "source-runner-mismatch",
+      "got": [
+        "source-runner-mismatch"
+      ],
+      "passed": true
+    },
+    {
+      "name": "admission-verifier-identity-wrong",
+      "expected": "source-admission-verifier-mismatch",
+      "got": [
+        "source-admission-verifier-mismatch"
+      ],
+      "passed": true
+    },
+    {
+      "name": "missing-envelope-top-level-not-object",
+      "expected": "receipt-missing-envelope",
+      "got": [
+        "receipt-missing-envelope"
+      ],
+      "passed": true
+    },
+    {
+      "name": "missing-envelope-null",
+      "expected": "receipt-missing-envelope",
+      "got": [
+        "receipt-missing-envelope"
+      ],
+      "passed": true
+    },
+    {
+      "name": "duplicate-nested-json-key",
+      "expected": "receipt-duplicate-json-key",
+      "got": [
+        "receipt-duplicate-json-key"
+      ],
+      "passed": true
+    },
+    {
+      "name": "stale-raw-observed-stream",
+      "expected": "raw-observed-mismatch",
+      "got": [
+        "raw-observed-mismatch"
+      ],
+      "passed": true
+    },
+    {
+      "name": "stale-raw-expected-stream",
+      "expected": "raw-expected-mismatch",
+      "got": [
+        "raw-expected-mismatch"
+      ],
+      "passed": true
+    },
+    {
+      "name": "wrong-raw-expected-row-count",
+      "expected": "raw-expected-mismatch",
+      "got": [
+        "raw-expected-mismatch"
+      ],
+      "passed": true
+    },
+    {
+      "name": "zero-raw-expected-rows",
+      "expected": "receipt-zero-rows",
+      "got": [
+        "receipt-zero-rows"
+      ],
+      "passed": true
+    },
+    {
+      "name": "wrong-tool-exit-build",
+      "expected": "tool-exit-nonzero",
+      "got": [
+        "tool-exit-nonzero"
+      ],
+      "passed": true
+    },
+    {
+      "name": "wrong-tool-exit-witness",
+      "expected": "tool-exit-nonzero",
+      "got": [
+        "tool-exit-nonzero"
+      ],
+      "passed": true
+    },
+    {
+      "name": "comparator-not-green",
+      "expected": "comparator-not-green",
+      "got": [
+        "comparator-not-green"
+      ],
+      "passed": true
+    },
+    {
+      "name": "comparator-passed-incomplete",
+      "expected": "comparator-not-green",
+      "got": [
+        "comparator-not-green"
+      ],
+      "passed": true
+    },
+    {
+      "name": "controls-not-all-ok",
+      "expected": "controls-not-all-ok",
+      "got": [
+        "controls-not-all-ok"
+      ],
+      "passed": true
+    },
+    {
+      "name": "mutants-not-all-rejected",
+      "expected": "mutants-not-rejected",
+      "got": [
+        "mutants-not-rejected"
+      ],
+      "passed": true
+    },
+    {
+      "name": "required-complete-false",
+      "expected": "comparator-not-green",
+      "got": [
+        "comparator-not-green"
+      ],
+      "passed": true
+    },
+    {
+      "name": "unknown-extra-field",
+      "expected": "receipt-schema-unknown-field",
+      "got": [
+        "receipt-schema-unknown-field"
+      ],
+      "passed": true
+    },
+    {
+      "name": "wrong-type-field",
+      "expected": "receipt-schema-wrong-type",
+      "got": [
+        "receipt-schema-wrong-type"
+      ],
+      "passed": true
+    },
+    {
+      "name": "empty-required-string",
+      "expected": "receipt-schema-empty-value",
+      "got": [
+        "receipt-schema-empty-value"
+      ],
+      "passed": true
+    },
+    {
+      "name": "stale-scratch-reuse-old-path",
+      "expected": "stale-scratch",
+      "got": [
+        "stale-scratch"
+      ],
+      "passed": true
+    }
+  ]
+}
