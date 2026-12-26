@@ -171,6 +171,37 @@ function syntheticActual(phaseId: string): Record<string, unknown> {
 
 const DEFINITION_ACT = "ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01";
 
+// ============================================================================
+// ACT-CLINEMM-ESPC-03-C1-C5 (C03) — SYNTHETIC ACTUAL-SHAPED CUSTODY DATA
+// ============================================================================
+//
+// The positive synthetic fixture now carries an INTERNALLY CONSISTENT and
+// INDEPENDENTLY BOUND protected-custody report: one record per protected root,
+// with the row population the anchored ORIGINAL manifest actually holds
+// (18/17/6/20 — derived from the original manifests committed at the pinned
+// anchors). The provenance stub below serves those anchored manifests so the
+// parser re-derives the row count itself; nothing is copied from the receipt.
+const CUSTODY_MANIFEST_ROWS: Readonly<Record<string, number>> = {
+	".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01": 18,
+	".factory/evidence/ACT-CLINEMM-ESPC-02-C1-F02-F08-FORMAL-CORRESPONDENCE-CLOSURE-01": 17,
+	".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C1-ESPC-ENROLLMENT-AND-GUARD-CLOSURE-01": 6,
+	".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01": 20,
+};
+const ANCHOR_COMMITS = [
+	"61fcbd07b356af5c4c35aec3c4d62d723c100bf9",
+	"f13a3aa8c66dcc63a98a368ec58f0a34d1d2da5d",
+	"975e2bc3f6002bc6a56a40b29b3e4911d29759a5",
+	"7c9c0ecc25acd467dfbe27a5f618e22b0b74ee1e",
+] as const;
+function syntheticManifestText(rootPath: string): string {
+	const rows = CUSTODY_MANIFEST_ROWS[rootPath] ?? 0;
+	return Array.from({ length: rows }, (_, i) => `${"c".repeat(64)}  synthetic-row-${i}\n`).join("");
+}
+const CUSTODY_MANIFESTS = new Map<string, string>();
+for (const rootPath of Object.keys(CUSTODY_MANIFEST_ROWS)) {
+	CUSTODY_MANIFESTS.set(`${rootPath}/SHA256SUMS`, syntheticManifestText(rootPath));
+}
+
 interface Fixture {
 	receipt: Record<string, unknown>;
 	evidence: EspcComposedEvidenceView;
@@ -188,11 +219,21 @@ function buildFixture(): Fixture {
 		sha256: (p) => (p in artifactMap ? sha256(artifactMap[p]!) : null),
 	};
 	const provenance: EspcComposedProvenance = {
-		resolveTree: (c) => (c === COMMIT ? TREE : null),
-		readBlobSha256: (c, p) =>
-			c === COMMIT && p === "tools/formal-verification/flake.lock" ? FLAKE_LOCK_SHA : null,
-		readBlobText: (c, p) =>
-			c === COMMIT && p === "tools/formal-verification/flake.lock" ? FLAKE_LOCK_TEXT : null,
+		resolveTree: (c) =>
+			c === COMMIT ? TREE : (ANCHOR_COMMITS as readonly string[]).includes(c) ? TREE : null,
+		readBlobSha256: (c, p) => {
+			if (c === COMMIT && p === "tools/formal-verification/flake.lock") return FLAKE_LOCK_SHA;
+			const manifest = CUSTODY_MANIFESTS.get(p);
+			if (manifest === undefined) return null;
+			if (c === COMMIT) return sha256(manifest);
+			return (ANCHOR_COMMITS as readonly string[]).includes(c) ? sha256(manifest) : null;
+		},
+		readBlobText: (c, p) => {
+			if (c === COMMIT && p === "tools/formal-verification/flake.lock") return FLAKE_LOCK_TEXT;
+			const manifest = CUSTODY_MANIFESTS.get(p);
+			if (manifest === undefined) return null;
+			return (ANCHOR_COMMITS as readonly string[]).includes(c) ? manifest : null;
+		},
 	};
 	const sourceEntries = ESPC02_COMPOSED_SOURCE_INPUTS.map((s) => ({
 		path: s.path,
@@ -254,7 +295,11 @@ function buildFixture(): Fixture {
 			bunRuntimeVersion: "1.4.4",
 			flakeLockSha256: FLAKE_LOCK_SHA,
 		},
-		frozenCustody: [],
+		frozenCustody: Object.keys(CUSTODY_MANIFEST_ROWS).map((rootPath) => ({
+			root: rootPath,
+			entries: CUSTODY_MANIFEST_ROWS[rootPath]!,
+			failures: [],
+		})),
 		sourceInputs: {
 			before: sourceEntries,
 			after: sourceEntries.map((e) => ({ ...e })),
@@ -470,4 +515,134 @@ describe("historical predecessor receipt is a diagnostic shape only, never promo
 	});
 });
 
+
+
+describe("ACT-CLINEMM-ESPC-03-C1-C5 — protected-custody admission controls (SYNTHETIC fixtures)", () => {
+	it("accepts the complete, independently bound custody report (positive control)", () => {
+		const f = buildFixture();
+		const r = parse(f);
+		expect(r.acceptanceValid).toBe(true);
+		expect(r.acceptanceReasons).toEqual([]);
+	});
+
+	it("refuses an absent custody report", () => {
+		const f = buildFixture();
+		delete (f.receipt as any).frozenCustody;
+		const r = parse(f);
+		expect(r.acceptanceValid).toBe(false);
+		expect(hasReason(r, "ESPC_FROZEN_CUSTODY_REPORT_ABSENT")).toBe(true);
+	});
+
+	it("refuses an empty custody report (the C01 admission)", () => {
+		const f = buildFixture();
+		(f.receipt as any).frozenCustody = [];
+		const r = parse(f);
+		expect(r.acceptanceValid).toBe(false);
+		expect(hasReason(r, "ESPC_FROZEN_CUSTODY_ROOT_COUNT", "0")).toBe(true);
+		expect(r.acceptanceReasons.filter((x) => x.code === "ESPC_FROZEN_CUSTODY_ROOT_MISSING").length).toBe(4);
+	});
+
+	it("refuses a custody report missing one protected root", () => {
+		const f = buildFixture();
+		(f.receipt as any).frozenCustody = ((f.receipt as any).frozenCustody as any[]).slice(1);
+		const r = parse(f);
+		expect(r.acceptanceValid).toBe(false);
+		expect(hasReason(r, "ESPC_FROZEN_CUSTODY_ROOT_MISSING")).toBe(true);
+		expect(hasReason(r, "ESPC_FROZEN_CUSTODY_ROOT_COUNT", "3")).toBe(true);
+	});
+
+	it("refuses a duplicated protected root", () => {
+		const f = buildFixture();
+		const custody = (f.receipt as any).frozenCustody as any[];
+		custody.push({ ...custody[0] });
+		const r = parse(f);
+		expect(r.acceptanceValid).toBe(false);
+		expect(hasReason(r, "ESPC_FROZEN_CUSTODY_ROOT_DUPLICATE")).toBe(true);
+	});
+
+	it("refuses an extra / foreign protected root", () => {
+		const f = buildFixture();
+		const custody = (f.receipt as any).frozenCustody as any[];
+		custody[0] = { root: ".factory/evidence/ACT-CLINEMM-FOREIGN-ROOT", entries: 18, failures: [] };
+		const r = parse(f);
+		expect(r.acceptanceValid).toBe(false);
+		expect(hasReason(r, "ESPC_FROZEN_CUSTODY_ROOT_UNEXPECTED")).toBe(true);
+		expect(hasReason(r, "ESPC_FROZEN_CUSTODY_ROOT_MISSING")).toBe(true);
+	});
+
+	it("refuses a forged row count that disagrees with the anchored manifest", () => {
+		const f = buildFixture();
+		const custody = (f.receipt as any).frozenCustody as any[];
+		custody[0].entries = 17;
+		const r = parse(f);
+		expect(r.acceptanceValid).toBe(false);
+		expect(hasReason(r, "ESPC_FROZEN_CUSTODY_ROW_COUNT", "!=18")).toBe(true);
+	});
+
+	it("refuses a non-empty custody failure list", () => {
+		const f = buildFixture();
+		const custody = (f.receipt as any).frozenCustody as any[];
+		custody[1].failures = ["FROZEN_ENTRY_DIGEST_MISMATCH"];
+		const r = parse(f);
+		expect(r.acceptanceValid).toBe(false);
+		expect(hasReason(r, "ESPC_FROZEN_CUSTODY_FAILURES")).toBe(true);
+	});
+
+	it("refuses an unresolvable pinned anchor commit", () => {
+		const f = buildFixture();
+		const r = parseEspcComposedReceipt(JSON.stringify(f.receipt), {
+			evidence: f.evidence,
+			provenance: {
+				...f.provenance,
+				resolveTree: (c) => (c === COMMIT ? TREE : null),
+			},
+		});
+		expect(r.acceptanceValid).toBe(false);
+		expect(hasReason(r, "ESPC_FROZEN_CUSTODY_ANCHOR_UNRESOLVABLE")).toBe(true);
+	});
+
+	it("refuses an unresolvable anchored manifest", () => {
+		const f = buildFixture();
+		const r = parseEspcComposedReceipt(JSON.stringify(f.receipt), {
+			evidence: f.evidence,
+			provenance: {
+				...f.provenance,
+				readBlobText: (c, p) =>
+					p === "tools/formal-verification/flake.lock" && c === COMMIT ? FLAKE_LOCK_TEXT : null,
+			},
+		});
+		expect(r.acceptanceValid).toBe(false);
+		expect(hasReason(r, "ESPC_FROZEN_CUSTODY_MANIFEST_UNRESOLVABLE")).toBe(true);
+	});
+
+	it("refuses a current execution commit whose frozen manifest bytes drifted", () => {
+		const f = buildFixture();
+		const r = parseEspcComposedReceipt(JSON.stringify(f.receipt), {
+			evidence: f.evidence,
+			provenance: {
+				...f.provenance,
+				readBlobSha256: (c, p) => {
+					if (c === COMMIT && p === "tools/formal-verification/flake.lock") return FLAKE_LOCK_SHA;
+					if (p.endsWith("/SHA256SUMS")) {
+						return (ANCHOR_COMMITS as readonly string[]).includes(c) ? sha256(CUSTODY_MANIFESTS.get(p)!) : "d".repeat(64);
+					}
+					return null;
+				},
+			},
+		});
+		expect(r.acceptanceValid).toBe(false);
+		expect(hasReason(r, "ESPC_FROZEN_CUSTODY_MANIFEST_DRIFT")).toBe(true);
+	});
+
+	it("refuses a stale execution subject bound to custody (wrong commit)", () => {
+		const f = buildFixture();
+		const r = parseEspcComposedReceipt(JSON.stringify(f.receipt), {
+			evidence: f.evidence,
+			provenance: f.provenance,
+			expectedExecutionSubject: { commit: "e".repeat(40), tree: "e".repeat(40) },
+		});
+		expect(r.acceptanceValid).toBe(false);
+		expect(hasReason(r, "ESPC_EXECUTION_SUBJECT_MISMATCH")).toBe(true);
+	});
+});
 

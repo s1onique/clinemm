@@ -41,27 +41,45 @@ datatype State = State(
   streak: nat,
   episodeCharges: nat,
   runCharges: nat,
+  // novel == the RUN-SCOPED `noveltyAdvances` counter: the number of
+  // reconnaissance graces CONSUMED so far. It is an ENTITLEMENT ledger, never a
+  // count of "offending" rounds. `ContinuationGranted` reads it as
+  // `noveltyAdvances < MAX_RECONNAISSANCE_CONTINUATION_ROUNDS` in the incumbent.
   novel: nat,
   seen: set<Identity>,
+  // overBound == the incumbent `exhaustedContinuationRounds`: CONSECUTIVE
+  // over-bound NOVEL inspections. It is the INDEPENDENT finite containment of
+  // endless novel inspection and is reported under its own distinct reason.
+  overBound: nat,
   terminated: bool
 )
 
 // --- admission -----------------------------------------------------------------
 
+// P01: positivity requires an AUTHENTICATED producer, a scope-bound fact, a
+// positive outcome and a NON-EMPTY identity set. An absent, running, partial,
+// malformed or untrusted fact is NOT admitted and can never establish positive
+// evidence.
 predicate Admissible(r: RawObservation) {
   r.producerAuthenticated && r.scopeBound && r.outcomePositive && r.identities != {}
 }
 
-// F01: a NEW-EVIDENCE fact requires an admitted observation whose identities
-// are ALL unseen.
+// P02 — MIXED-ADMITTED-BATCH NOVELTY.
+//
+// The incumbent (observationEstablishedNewEvidence) compares the round's
+// COMPLETE identity set against the RETAINED UNION and declares new evidence
+// iff the incoming set has a NON-EMPTY DIFFERENCE from what is retained.
+// A batch that mixes known and new identities IS novel. The predecessor
+// abstraction required an ALL-UNSEEN set, which is false for a mixed batch.
 predicate EstablishesNewEvidence(s: State, r: RawObservation) {
-  Admissible(r) && r.identities * s.seen == {}
+  Admissible(r) && (r.identities - s.seen) != {}
 }
 
-// The PREDECESSOR guard (the ESPC-02 defect): an empty episode history could
-// not establish any advance. Preserved as the negative control (M5).
+// The PREDECESSOR guard (the ESPC-02 defect) kept for the negative control:
+// an empty episode history could not establish any advance, and the novelty
+// test was ALL-UNSEEN.
 predicate EstablishesNewEvidenceLegacy(s: State, r: RawObservation) {
-  |s.seen| > 0 && EstablishesNewEvidence(s, r)
+  |s.seen| > 0 && Admissible(r) && r.identities * s.seen == {}
 }
 
 predicate ContinuationGranted(s: State, p: Policy) {
@@ -74,37 +92,71 @@ predicate ProductiveKind(k: RoundKind) {
 
 // --- the fold ------------------------------------------------------------------
 
+// P03/P05 — AN ENTITLED ADVANCE.
+//
+// The incumbent (foldExecutionRound, branch 2) RESETS the consecutive
+// non-advancement streak to zero, consumes exactly ONE unit of the finite
+// reconnoitre allowance, discharges the over-bound continuation run, and
+// CONSERVES the episode and run charges and the recovery-opportunity identity.
 function Advancing(s: State, r: RawObservation): State {
-  State(s.streak, s.episodeCharges, s.runCharges, s.novel + 1,
-        s.seen + r.identities, s.terminated)
+  State(0, s.episodeCharges, s.runCharges, s.novel + 1,
+        s.seen + r.identities, 0, s.terminated)
+}
+
+// P03/P06 — THE EXHAUSTED-ENTITLEMENT ADVANCE (the ESPC-03-C1/C02 branch).
+//
+// A round that GENUINELY established new evidence but whose finite entitlement
+// is already SPENT is NOT a non-advancing round. The incumbent:
+//   - BREAKS the streak (reset to zero), so a run of advancing rounds never
+//     accumulates false stagnation debt at the exhausted boundary;
+//   - CONSERVES the allowance exactly (no grace granted, none inflated);
+//   - CONSERVES the episode and run charges and the opportunity identity;
+//   - advances the INDEPENDENT over-bound continuation counter, which is the
+//     finite containment of endless novel inspection.
+function ExhaustedAdvance(s: State, r: RawObservation): State {
+  State(0, s.episodeCharges, s.runCharges, s.novel,
+        s.seen + r.identities, s.overBound + 1, s.terminated)
 }
 
 function Charged(s: State, r: RawObservation): State {
   State(s.streak + 1, s.episodeCharges, s.runCharges, s.novel,
-        s.seen + r.identities, s.terminated)
+        s.seen + r.identities, s.overBound, s.terminated)
 }
 
+// P03/P05 — QUALIFIED PROGRESS.
+//
+// `edited` / `executed` / `awaiting` resolve the RECOVERY EPISODE: the streak
+// and the episode charge reset, the run-scoped charge is CONSERVED (progress
+// never replenishes the global envelope), and a NEW sufficient progress phase
+// is entitled to a fresh bounded reconnoitre allowance. The over-bound
+// continuation run is discharged.
 function Productive(s: State, r: RawObservation): State {
-  State(0, 0, s.runCharges, 0, s.seen + r.identities, s.terminated)
+  State(0, 0, s.runCharges, 0, s.seen + r.identities, 0, s.terminated)
 }
 
 function Fold(s: State, k: RoundKind, r: RawObservation, p: Policy): State {
   if k == Inspected && EstablishesNewEvidence(s, r) && ContinuationGranted(s, p) then
     Advancing(s, r)
+  else if k == Inspected && EstablishesNewEvidence(s, r) then
+    ExhaustedAdvance(s, r)
   else if ProductiveKind(k) then
     Productive(s, r)
   else
     Charged(s, r)
 }
 
-// The PREDECESSOR fold (ESPC-02): identical except for the empty-history guard.
+// The PREDECESSOR fold (ESPC-02/ESPC-03-C1): all-unseen novelty, empty-history
+// guard, and NO exhausted-entitlement branch — an over-bound novel inspection
+// fell through to the generic charge. Preserved as the negative control.
 function FoldLegacy(s: State, k: RoundKind, r: RawObservation, p: Policy): State {
   if k == Inspected && EstablishesNewEvidenceLegacy(s, r) && ContinuationGranted(s, p) then
-    Advancing(s, r)
+    State(s.streak, s.episodeCharges, s.runCharges, s.novel + 1,
+          s.seen + r.identities, s.overBound, s.terminated)
   else if ProductiveKind(k) then
     Productive(s, r)
   else
-    Charged(s, r)
+    State(s.streak + 1, s.episodeCharges, s.runCharges, s.novel,
+          s.seen + r.identities, s.overBound, s.terminated)
 }
 
 // --- the recovery and terminal authorities -------------------------------------
@@ -122,7 +174,7 @@ predicate Terminates(s: State, k: RoundKind, p: Policy) {
 }
 
 function Inject(s: State): State {
-  State(0, s.episodeCharges + 1, s.runCharges + 1, s.novel, s.seen, s.terminated)
+  State(0, s.episodeCharges + 1, s.runCharges + 1, s.novel, s.seen, s.overBound, s.terminated)
 }
 
 // ============================================================================
@@ -133,15 +185,15 @@ lemma F01_AuthoritySafety(s: State, k: RoundKind, r: RawObservation, p: Policy)
   ensures Fold(s, k, r, p).novel > s.novel ==>
             (r.producerAuthenticated && r.scopeBound && r.outcomePositive &&
              r.identities != {}) &&
-            r.identities * s.seen == {} &&
+            (r.identities - s.seen) != {} &&
             k == Inspected && ContinuationGranted(s, p) &&
-            Fold(s, k, r, p).streak == s.streak
+            Fold(s, k, r, p).streak == 0
 {
 }
 
 lemma F01_NoCreditWithoutEvidence(s: State, k: RoundKind, r: RawObservation, p: Policy)
   requires !r.producerAuthenticated || !r.scopeBound || !r.outcomePositive ||
-           r.identities == {} || r.identities * s.seen != {} || k != Inspected
+           r.identities == {} || (r.identities - s.seen) == {} || k != Inspected
   ensures Fold(s, k, r, p).novel <= s.novel
 {
 }
@@ -168,22 +220,32 @@ lemma F02_HistoryMonotone(s: State, k: RoundKind, r: RawObservation, p: Policy)
 lemma F03_NoveltyDoesNotAssertProgress(s: State, k: RoundKind, r: RawObservation, p: Policy)
   ensures Fold(s, k, r, p).novel > s.novel ==>
             !ProductiveKind(k) &&
-            Fold(s, k, r, p).streak == s.streak &&
+            Fold(s, k, r, p).streak == 0 &&
             Fold(s, k, r, p).episodeCharges == s.episodeCharges
 {
 }
 
+// P03 — EXHAUSTION IS NOT REPETITION (the ESPC-03-C1/C02 theorem).
+//
+// An admitted-novel inspection whose finite ENTITLEMENT is spent is CHARGED NO
+// CONSECUTIVE-NON-ADVANCEMENT DEBT: the streak BREAKS to zero, the allowance is
+// CONSERVED exactly, the episode charges are conserved, and the INDEPENDENT
+// over-bound continuation counter is what advances.
 lemma F03_ExhaustionIsNotRepetition()
   ensures exists s: State, r: RawObservation, p: Policy ::
             EstablishesNewEvidence(s, r) && !ContinuationGranted(s, p) &&
-            Fold(s, Inspected, r, p).streak == s.streak + 1
+            Fold(s, Inspected, r, p).streak == 0 &&
+            Fold(s, Inspected, r, p).novel == s.novel &&
+            Fold(s, Inspected, r, p).overBound == s.overBound + 1
 {
-  var s := State(0, 0, 0, 4, {}, false);
+  var s := State(3, 1, 1, 4, {}, 0, false);
   var r := RawObservation(true, true, true, {Identity(1)});
   var p := Policy(5, 2, 4, 4, true);
   assert EstablishesNewEvidence(s, r);
   assert !ContinuationGranted(s, p);
-  assert Fold(s, Inspected, r, p).streak == s.streak + 1;
+  assert Fold(s, Inspected, r, p).streak == 0;
+  assert Fold(s, Inspected, r, p).novel == s.novel;
+  assert Fold(s, Inspected, r, p).overBound == s.overBound + 1;
 }
 
 // ============================================================================
@@ -218,7 +280,7 @@ lemma F05_LegitimateExplorationProtection(s: State, r: RawObservation, p: Policy
   requires s.streak < p.threshold
   requires p.enabled
   ensures var t := Fold(s, Inspected, r, p);
-            t.streak == s.streak && t.episodeCharges == s.episodeCharges &&
+            t.streak == 0 && t.episodeCharges == s.episodeCharges &&
             t.runCharges == s.runCharges && t.novel == s.novel + 1 &&
             !Injectable(t, p) && !Terminates(t, Inspected, p)
 {
@@ -230,7 +292,7 @@ lemma F05_LegitimateExplorationProtection(s: State, r: RawObservation, p: Policy
 lemma F05b_FirstObservationAdmitted(s: State, r: RawObservation, p: Policy)
   requires |s.seen| == 0 && Admissible(r) && s.novel < p.graceBound
   requires s.streak < p.threshold && p.enabled
-  ensures Fold(s, Inspected, r, p).streak == s.streak
+  ensures Fold(s, Inspected, r, p).streak == 0
   ensures Fold(s, Inspected, r, p).novel == s.novel + 1
 {
 }
@@ -491,8 +553,8 @@ lemma F09_PositiveAndNegativePair()
 {
   var r := RawObservation(true, true, true, {Identity(1)});
   var p := Policy(5, 2, 4, 150, true);
-  var sPos := State(0, 0, 0, 0, {}, false);
-  var sNeg := State(0, 0, 0, 0, {Identity(1)}, false);
+  var sPos := State(0, 0, 0, 0, {}, 0, false);
+  var sNeg := State(0, 0, 0, 0, {Identity(1)}, 0, false);
   assert Fold(sPos, Inspected, r, p).novel == sPos.novel + 1;
   assert Fold(sNeg, Inspected, r, p).streak == sNeg.streak + 1;
 }
@@ -530,3 +592,211 @@ lemma F10_ObservationCannotExpandAuthority(s: State, r: RawObservation, p: Polic
   ensures Fold(s, Inspected, r, p).seen == s.seen + r.identities
 {
 }
+
+// ============================================================================
+// P01-P07 — THE AMENDED CONTRACT (ACT-CLINEMM-ESPC-03-C1-C5)
+// ============================================================================
+
+// ---- P01 ADMISSION ---------------------------------------------------------
+//
+// A positive-evidence fact requires an ELIGIBLE, AUTHENTICATED, SCOPE-BOUND
+// observation with a NON-EMPTY identity set. Absent, running, partial,
+// malformed or untrusted facts are NOT admitted.
+lemma P01_IneligibleFactEstablishesNothing(s: State, r: RawObservation)
+  requires !Admissible(r)
+  ensures !EstablishesNewEvidence(s, r)
+{
+}
+
+lemma P01_MalformedOrUntrustedClassesRejected(s: State, p: Policy)
+  ensures !EstablishesNewEvidence(s, RawObservation(false, true, true, {Identity(1)}))
+  ensures !EstablishesNewEvidence(s, RawObservation(true, false, true, {Identity(1)}))
+  ensures !EstablishesNewEvidence(s, RawObservation(true, true, false, {Identity(1)}))
+  ensures !EstablishesNewEvidence(s, RawObservation(true, true, true, {}))
+{
+}
+
+// ---- P02 NOVELTY -----------------------------------------------------------
+//
+// Novel iff the ELIGIBLE COMPLETE incoming identity set has a NON-EMPTY
+// DIFFERENCE from the retained union. A mixed known+new batch IS novel; an
+// empty or all-known batch is NOT.
+lemma P02_MixedAdmittedBatchIsNovel()
+  ensures exists s: State, r: RawObservation ::
+            Admissible(r) && (r.identities - s.seen) != {} &&
+            (r.identities * s.seen) != {} && EstablishesNewEvidence(s, r)
+{
+  var s := State(0, 0, 0, 0, {Identity(1)}, 0, false);
+  var r := RawObservation(true, true, true, {Identity(1), Identity(2)});
+  assert Admissible(r);
+  assert Identity(2) in r.identities && !(Identity(2) in s.seen);
+  assert Identity(2) in (r.identities - s.seen);
+  assert Identity(1) in r.identities && Identity(1) in s.seen;
+  assert Identity(1) in (r.identities * s.seen);
+  assert EstablishesNewEvidence(s, r);
+}
+
+lemma P02_EmptyOrAllKnownIsNotNovel(s: State, r: RawObservation)
+  requires (r.identities - s.seen) == {}
+  ensures !EstablishesNewEvidence(s, r)
+{
+}
+
+lemma P02_KnownPlusNewIsNovel(s: State, r: RawObservation, known: Identity, novelId: Identity)
+  requires Admissible(r) && known in r.identities && novelId in r.identities
+  requires known in s.seen && !(novelId in s.seen)
+  ensures EstablishesNewEvidence(s, r)
+{
+  assert novelId in (r.identities - s.seen);
+}
+
+// Identity is modelled as a SET: permutation and duplicate occurrences of the
+// same canonical identity are the same fact. A duplicate-only batch adds no
+// difference and is therefore NOT novel.
+lemma P02_DuplicateOnlyBatchIsNotNovel()
+  ensures exists s: State, r: RawObservation ::
+            Admissible(r) && (r.identities - s.seen) == {} &&
+            !EstablishesNewEvidence(s, r)
+{
+  var s := State(0, 0, 0, 0, {Identity(7)}, 0, false);
+  var r := RawObservation(true, true, true, {Identity(7)});
+  assert Admissible(r);
+  assert (r.identities - s.seen) == {};
+  assert !EstablishesNewEvidence(s, r);
+}
+
+
+// ---- P03 STREAK / ENTITLEMENT ---------------------------------------------
+
+// A genuine admitted advance BREAKS the actual non-advancement debt, even at
+// EXHAUSTED entitlement (see F03_ExhaustionIsNotRepetition).
+lemma P03_AdvanceBreaksDebtAtExhaustedEntitlement(s: State, r: RawObservation, p: Policy)
+  requires EstablishesNewEvidence(s, r) && !ContinuationGranted(s, p)
+  ensures Fold(s, Inspected, r, p).streak == 0
+  ensures Fold(s, Inspected, r, p).novel == s.novel
+  ensures Fold(s, Inspected, r, p).overBound == s.overBound + 1
+{
+}
+
+// Available entitlement is consumed ONCE and is NEVER renewed by a novelty
+// event or by a corrective-instruction injection.
+lemma P03_EntitlementNotRenewedByNovelty(s: State, k: RoundKind, r: RawObservation, p: Policy)
+  requires !ProductiveKind(k)
+  ensures Fold(s, k, r, p).novel >= s.novel
+{
+}
+
+lemma P03_InjectionDoesNotReplenishEntitlement(s: State)
+  ensures Inject(s).novel == s.novel
+{
+}
+
+// A genuine NON-ADVANCING round increments the debt TRUTHFULLY, once.
+lemma P03_NonAdvanceIncrementsStreakOnce(s: State, r: RawObservation, p: Policy)
+  requires !EstablishesNewEvidence(s, r)
+  ensures Fold(s, Inspected, r, p).streak == s.streak + 1
+  ensures Fold(s, Inspected, r, p).novel == s.novel
+  ensures Fold(s, Inspected, r, p).overBound == s.overBound
+{
+}
+
+// Precedence: qualified progress (edited/executed/awaiting) resolves the
+// episode and outranks a novelty grace in the SAME round.
+lemma P03_QualifiedProgressResolvesEpisode(s: State, k: RoundKind, r: RawObservation, p: Policy)
+  requires ProductiveKind(k)
+  ensures Fold(s, k, r, p).streak == 0
+  ensures Fold(s, k, r, p).episodeCharges == 0
+  ensures Fold(s, k, r, p).runCharges == s.runCharges
+  ensures Fold(s, k, r, p).overBound == 0
+{
+}
+
+// ---- P04 HISTORY -----------------------------------------------------------
+
+// The full incoming comparison happens BEFORE any retention trim: the novelty
+// verdict reads the retained union and the round's COMPLETE identity set.
+lemma P04_FullIncomingComparedBeforeTrim(s: State, r: RawObservation)
+  ensures EstablishesNewEvidence(s, r) ==> (r.identities - s.seen) != {}
+{
+}
+
+// The retained history only GROWS. The bounded retention window (dedupe +
+// tail eviction) is modelled and proved in the F02 model
+// (espc02c1.bounded-observation-history.dfy).
+lemma P04_RetainedUnionOnlyGrows(s: State, k: RoundKind, r: RawObservation, p: Policy)
+  ensures s.seen <= Fold(s, k, r, p).seen
+{
+}
+
+
+// ---- P05 AUTHORITY ---------------------------------------------------------
+
+// ACTIONABILITY is ACTUAL admission plus an ACTUAL pending/active recovery
+// opportunity — never PROSPECTIVE reachability. An actionable opportunity is
+// never preempted.
+lemma P05_ActionableOpportunityNotPreempted(s: State, k: RoundKind, p: Policy)
+  requires Injectable(s, p) && !ProductiveKind(k)
+  ensures !Terminates(s, k, p)
+{
+}
+
+// An INDEPENDENT cap never authorizes termination on its own: the incumbent
+// terminal predicate still requires the ACTUAL streak threshold.
+lemma P05_IndependentCapCannotAuthorizeBelowThreshold(s: State, k: RoundKind, p: Policy)
+  requires p.enabled && !ProductiveKind(k) && s.streak < p.threshold
+  ensures !Terminates(s, k, p)
+{
+}
+
+// The run-scoped recovery ceiling is CONSERVED on every fold branch and is
+// never replenished by novelty or by progress.
+lemma P05_RunCeilingConservedOnEveryFoldBranch(s: State, k: RoundKind, r: RawObservation, p: Policy)
+  ensures Fold(s, k, r, p).runCharges == s.runCharges
+{
+}
+
+// ---- P06 FINITE LOCAL CONTAINMENT -----------------------------------------
+
+// An over-bound novel inspection leaves the streak at zero, so the
+// threshold-based diagnostic cannot be reached by endless novel inspection:
+// only the INDEPENDENT over-bound counter accumulates.
+lemma P06_OverBoundLeavesStreakZero(s: State, r: RawObservation, p: Policy)
+  requires EstablishesNewEvidence(s, r) && !ContinuationGranted(s, p)
+  ensures Fold(s, Inspected, r, p).streak == 0
+  ensures Fold(s, Inspected, r, p).overBound == s.overBound + 1
+{
+}
+
+// The over-bound counter is discharged ONLY by a genuine advancement or by
+// qualified progress — never by an unrelated round.
+lemma P06_OverBoundDischargedByProgress(s: State, r: RawObservation, p: Policy)
+  requires EstablishesNewEvidence(s, r) && ContinuationGranted(s, p)
+  ensures Fold(s, Inspected, r, p).overBound == 0
+{
+}
+
+lemma P06_OverBoundConservedOnNonAdvance(s: State, r: RawObservation, p: Policy)
+  requires !EstablishesNewEvidence(s, r)
+  ensures Fold(s, Inspected, r, p).overBound == s.overBound
+{
+}
+
+// ---- P07 TERMINAL / CAUSE -------------------------------------------------
+
+// The incumbent terminal authority fires ONLY on an enabled policy, a
+// non-productive round, an ACTUAL threshold-reaching streak and exhausted
+// corrective authority. It never dispatches on an unknown / not-applied cause
+// and never on an independent cap alone.
+lemma P07_TerminalRequiresAllAppliedConditions(s: State, k: RoundKind, p: Policy)
+  requires Terminates(s, k, p)
+  ensures p.enabled && !ProductiveKind(k) && s.streak >= p.threshold && !CorrectiveAvailable(s, p)
+{
+}
+
+// A terminal state remains terminal under the ordinary fold: absorption.
+lemma P07_TerminalAbsorptionIsStable(s: State, p: Policy)
+  requires s.streak >= p.threshold && !CorrectiveAvailable(s, p) && p.enabled
+  ensures !Injectable(s, p) && Terminates(s, Inspected, p)
+{
+}
+

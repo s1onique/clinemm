@@ -22,6 +22,8 @@ import {
 	ESPC02_COMPOSED_SUBJECT_ID,
 	ESPC02_EXECUTION_OWNER_ACT_ID,
 	ESPC02_FINAL_PHASE_ID,
+	ESPC02_FROZEN_CUSTODY_ROOTS,
+	ESPC02_HISTORICAL_CUSTODY_COMMITS,
 	aggregateComposedQualification,
 	type ComposedPhaseId,
 	type ComposedPhaseResult,
@@ -311,6 +313,105 @@ function validateArtifactSemantics(
 	}
 }
 
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C5 (C02) — FAIL-CLOSED protected-custody receiving
+ * binding.
+ *
+ * The campaign runner emits one `frozenCustody` report per protected
+ * predecessor manifest root. The predecessor parser did NOT read the field at
+ * all, so a synthetic receipt carrying `frozenCustody: []` was accepted
+ * (independently reproduced C01). This check makes the report LOAD-BEARING
+ * mandatory evidence:
+ *
+ *   - exactly the four protected roots, with no missing, duplicated or extra
+ *     root;
+ *   - the anchor commit is the PINNED historical commit for that root (taken
+ *     from the authoritative imported map, never from a receipt-supplied
+ *     string) and must resolve to a tree;
+ *   - the ORIGINAL manifest bytes are read from the anchored commit through the
+ *     incumbent Git provenance API, and the receipt's reported `entries` must
+ *     equal the row count DERIVED from those bytes;
+ *   - the reported failure list must be absent/empty;
+ *   - the CURRENT execution commit must retain the immutable manifest bytes.
+ */
+function manifestDigestRowCount(text: string): number {
+	let n = 0;
+	for (const rawLine of text.split("\n")) {
+		if (rawLine.trim().length > 0) n += 1;
+	}
+	return n;
+}
+
+function validateFrozenCustodyBinding(
+	root: Json,
+	options: EspcReceiptValidationOptions,
+	executionCommit: string | null,
+	push: (code: string, detail?: string) => void,
+): void {
+	const raw = Array.isArray(root.frozenCustody) ? (root.frozenCustody as unknown[]) : null;
+	if (raw === null) {
+		push("ESPC_FROZEN_CUSTODY_REPORT_ABSENT");
+		return;
+	}
+	const protectedRoots: readonly string[] = ESPC02_FROZEN_CUSTODY_ROOTS;
+	if (raw.length !== protectedRoots.length) {
+		push("ESPC_FROZEN_CUSTODY_ROOT_COUNT", String(raw.length));
+	}
+	const seen = new Set<string>();
+	for (const entry of raw) {
+		const rec = asObj(entry);
+		const rootPath = rec !== null ? str(rec.root) : null;
+		if (rec === null || rootPath === null) {
+			push("ESPC_FROZEN_CUSTODY_RECORD_MALFORMED");
+			continue;
+		}
+		if (!protectedRoots.includes(rootPath)) {
+			push("ESPC_FROZEN_CUSTODY_ROOT_UNEXPECTED", rootPath);
+			continue;
+		}
+		if (seen.has(rootPath)) {
+			push("ESPC_FROZEN_CUSTODY_ROOT_DUPLICATE", rootPath);
+			continue;
+		}
+		seen.add(rootPath);
+		if (!Array.isArray(rec.failures) || (rec.failures as unknown[]).length > 0) {
+			push("ESPC_FROZEN_CUSTODY_FAILURES", rootPath);
+		}
+		const anchorCommit = ESPC02_HISTORICAL_CUSTODY_COMMITS[rootPath];
+		if (anchorCommit === undefined) {
+			push("ESPC_FROZEN_CUSTODY_ANCHOR_UNPINNED", rootPath);
+			continue;
+		}
+		if (options.provenance.resolveTree(anchorCommit) === null) {
+			push("ESPC_FROZEN_CUSTODY_ANCHOR_UNRESOLVABLE", `${rootPath}@${anchorCommit}`);
+			continue;
+		}
+		const manifestPath = `${rootPath}/SHA256SUMS`;
+		const anchoredText = options.provenance.readBlobText(anchorCommit, manifestPath);
+		if (anchoredText === null) {
+			push("ESPC_FROZEN_CUSTODY_MANIFEST_UNRESOLVABLE", `${manifestPath}@${anchorCommit}`);
+			continue;
+		}
+		const derivedRows = manifestDigestRowCount(anchoredText);
+		const reportedEntries = num(rec.entries);
+		if (reportedEntries === null || reportedEntries !== derivedRows) {
+			push("ESPC_FROZEN_CUSTODY_ROW_COUNT", `${rootPath}:${String(rec.entries)}!=${derivedRows}`);
+		}
+		const anchoredDigest = createHash("sha256").update(anchoredText).digest("hex");
+		if (executionCommit !== null) {
+			const currentDigest = options.provenance.readBlobSha256(executionCommit, manifestPath);
+			if (currentDigest === null) {
+				push("ESPC_FROZEN_CUSTODY_CURRENT_MANIFEST_ABSENT", `${manifestPath}@${executionCommit}`);
+			} else if (currentDigest !== anchoredDigest) {
+				push("ESPC_FROZEN_CUSTODY_MANIFEST_DRIFT", manifestPath);
+			}
+		}
+	}
+	for (const required of protectedRoots) {
+		if (!seen.has(required)) push("ESPC_FROZEN_CUSTODY_ROOT_MISSING", required);
+	}
+}
+
 /** Whole parser: returns an incumbent-compatible ParsedBaseline + typed fields. */
 export function parseEspcComposedReceipt(
 	text: string,
@@ -595,6 +696,9 @@ export function parseEspcComposedReceipt(
 	if (root.verdict !== "COMPOSED_PASS") push("ESPC_VERDICT_NOT_COMPOSED_PASS", String(root.verdict));
 	const pf = Array.isArray(root.preflightFailures) ? (root.preflightFailures as unknown[]) : null;
 	if (pf === null || pf.length > 0) push("ESPC_PREFLIGHT_FAILURES_NONEMPTY");
+
+	// ---- 6b. FAIL-CLOSED protected-custody receiving binding (C02) ----------
+	validateFrozenCustodyBinding(root, options, executionCommit, push);
 
 	// ---- 7. Required artifact population, bytes, confinement & semantics -----
 	if (phasesRaw !== null && invocationRoot !== null) {
