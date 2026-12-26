@@ -409,6 +409,8 @@ function validateSharedWitnessCommands(
 		"apps/vscode",
 		"--specifiers",
 		"@cline/shared,@cline/llms,@cline/agents",
+		"--route-profile",
+		AFV_ROUTE_PROFILE_NAME,
 	];
 	if (
 		prepArgv === null ||
@@ -451,6 +453,14 @@ const AFV_RECEIPT_SCHEMA = "afv-freshness-receipt-v2";
 const AFV_REQUIRED_SPECIFIERS = ["@cline/shared", "@cline/llms", "@cline/agents"] as const;
 const AFV_ROUTE_CONFIG_REL = "apps/vscode/vitest.config.ts";
 const AFV_ROUTE_BASE_REL = "apps/vscode";
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C14 — W3 (§2.3): the GATE-OWNED route profile name that
+ * a production qualification preparation must bind. A receipt recording
+ * `routeProfile: null` only proves that artifacts were PREPARED; it never bound
+ * the route profile (config/base identity, compiled specifier closure, actual
+ * runner resolution, SOURCE-DIRECT `@cline/core` stub), so it is refused.
+ */
+const AFV_ROUTE_PROFILE_NAME = "vscode-vitest-base-sdk-route";
 
 interface AfvProvenanceContext {
 	readonly executionCommit: string | null;
@@ -474,6 +484,13 @@ function validateAfvProvenance(
 		return;
 	}
 	if (receipt.schema !== AFV_RECEIPT_SCHEMA) push("ESPC_SHARED_AFV_SCHEMA", String(receipt.schema));
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W3 (§2.3): the receipt must bind the GATE-OWNED
+	// route profile. A `null` profile proves only that artifacts were prepared; it
+	// never bound the route config/base identity, the compiled specifier closure,
+	// actual runner resolution or the SOURCE-DIRECT @cline/core stub.
+	if (receipt.routeProfile !== AFV_ROUTE_PROFILE_NAME) {
+		push("ESPC_SHARED_AFV_ROUTE_PROFILE", String(receipt.routeProfile));
+	}
 	if (receipt.config !== AFV_ROUTE_CONFIG_REL) push("ESPC_SHARED_AFV_CONFIG", String(receipt.config));
 	if (receipt.baseDir !== AFV_ROUTE_BASE_REL) push("ESPC_SHARED_AFV_BASE_DIR", String(receipt.baseDir));
 	// Subject binding: the freshness receipt must describe the QUALIFYING subject.

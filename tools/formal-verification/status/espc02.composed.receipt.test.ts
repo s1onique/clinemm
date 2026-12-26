@@ -107,7 +107,7 @@ function syntheticAfvReceipt(): Record<string, unknown> {
 		receipt: {
 			schema: "afv-freshness-receipt-v2",
 			outcome: "FRESH_AFTER_REBUILD",
-			routeProfile: null,
+			routeProfile: "vscode-vitest-base-sdk-route",
 			subjectHead: COMMIT,
 			subjectTree: TREE,
 			bunVersion: "1.4.4",
@@ -525,6 +525,8 @@ function buildFixture(): Fixture {
 					"apps/vscode",
 					"--specifiers",
 					"@cline/shared,@cline/llms,@cline/agents",
+					"--route-profile",
+					"vscode-vitest-base-sdk-route",
 				],
 				cwd: REPO_ROOT,
 				exit: 0,
@@ -1401,6 +1403,41 @@ describe("ACT-CLINEMM-ESPC-03-C1-C14 — W1 AFV artifact provenance controls (SY
 		const f4 = buildFixture();
 		phaseOf(f4, "SHARED_WITNESSES").actual.artifactPreparation.argv[1] = "factory/scripts/other.ts";
 		expect(hasReason(parse(f4), "ESPC_SHARED_AFV_PREPARATION_ARGV")).toBe(true);
+	});
+
+	it("refuses an AFV receipt that never bound the gate-owned route profile", () => {
+		// MEASURED DEFECT (ACT-CLINEMM-ESPC-03-C1-C14, canonical campaign at
+		// b0b1ddbc): the preparation recorded routeProfile=null. Artifacts were
+		// PREPARED, but the gate-owned route profile was never bound, so the route
+		// config/base identity, compiled specifier closure, actual runner
+		// resolution and SOURCE-DIRECT @cline/core stub were never qualified.
+		const f1 = buildFixture();
+		const doc1 = afvReceipt(f1);
+		doc1.receipt.routeProfile = null;
+		setSharedArtifact(f1, "r23-artifact-freshness.json", JSON.stringify(doc1));
+		expect(hasReason(parse(f1), "ESPC_SHARED_AFV_ROUTE_PROFILE", "null")).toBe(true);
+
+		const f2 = buildFixture();
+		const doc2 = afvReceipt(f2);
+		doc2.receipt.routeProfile = "some-other-route";
+		setSharedArtifact(f2, "r23-artifact-freshness.json", JSON.stringify(doc2));
+		expect(hasReason(parse(f2), "ESPC_SHARED_AFV_ROUTE_PROFILE", "some-other-route")).toBe(true);
+
+		// A preparation argv that does not request the gate-owned profile is refused.
+		const f3 = buildFixture();
+		const prep3 = phaseOf(f3, "SHARED_WITNESSES").actual.artifactPreparation;
+		prep3.argv = prep3.argv.slice(0, prep3.argv.length - 2);
+		expect(hasReason(parse(f3), "ESPC_SHARED_AFV_PREPARATION_ARGV")).toBe(true);
+
+		// The absolute config identity the CLI records when it does NOT persist a
+		// route-bound receipt is refused as well.
+		const f4b = buildFixture();
+		const doc4 = afvReceipt(f4b);
+		doc4.receipt.config = "/x/apps/vscode/vitest.config.ts";
+		setSharedArtifact(f4b, "r23-artifact-freshness.json", JSON.stringify(doc4));
+		expect(
+			hasReason(parse(f4b), "ESPC_SHARED_AFV_CONFIG", "/x/apps/vscode/vitest.config.ts"),
+		).toBe(true);
 	});
 });
 

@@ -2330,6 +2330,14 @@ const AFV_FRESHNESS_CLI = "factory/scripts/sdk-artifact-freshness.ts";
 const AFV_ROUTE_CONFIG = "apps/vscode/vitest.config.ts";
 const AFV_ROUTE_BASE = "apps/vscode";
 const AFV_ROUTE_SPECIFIERS = "@cline/shared,@cline/llms,@cline/agents";
+// ACT-CLINEMM-ESPC-03-C1-C14 — W3 (§2.3): the GATE-OWNED route profile name
+// (`SUPPORTED_ROUTE_PROFILE.name` in the AFV authority). Requesting it is what
+// makes the preparation a PRODUCTION qualification: the authority then binds the
+// route config/base identity, the compiled specifier closure, the actual runner
+// resolution observation and the SOURCE-DIRECT `@cline/core` stub, and records
+// them in a persisted receipt. Without it the authority only prepares artifacts
+// and records `routeProfile: null` — which never bound the route at all.
+const AFV_ROUTE_PROFILE = "vscode-vitest-base-sdk-route";
 const R23_PACKAGE_REL = "apps/vscode";
 const R23_TOOL_TEST = "src/sdk/vscode-run-commands-tool.test.ts";
 const R23_TELEMETRY_TEST = "src/sdk/vscode-run-commands-telemetry.test.ts";
@@ -2721,6 +2729,8 @@ function runSharedWitnesses(ctx: CampaignContext): ComposedPhaseResult {
 		AFV_ROUTE_BASE,
 		"--specifiers",
 		AFV_ROUTE_SPECIFIERS,
+		"--route-profile",
+		AFV_ROUTE_PROFILE,
 	];
 	const afvRun = runChild(afvArgv, { cwd: ctx.repoRoot, timeoutMs: 1_800_000 });
 	const afvLogArtifact = writeArtifact(ctx, phaseId, "r23-artifact-freshness.log", afvRun.output);

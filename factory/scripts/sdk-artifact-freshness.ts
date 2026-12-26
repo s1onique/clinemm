@@ -1152,14 +1152,26 @@ interface CliArgs {
 	config: string;
 	baseDir: string;
 	specifiers: string[];
+	/**
+	 * ACT-CLINEMM-ESPC-03-C1-C14 — W3 (§2.3): OPTIONAL request to bind the
+	 * GATE-OWNED route profile. Absent = the incumbent diagnostic preparation
+	 * (routeProfile null, no route-profile authority). Present = the caller asks
+	 * for the supported production qualification route, and the profile itself
+	 * still decides whether the request is accepted (any other name is refused
+	 * before any artifact preparation).
+	 */
+	routeProfile: string | null;
 }
 
 function parseCli(argv: string[]): CliArgs {
 	const configIdx = argv.indexOf("--config");
 	const baseIdx = argv.indexOf("--base-dir");
 	const specIdx = argv.indexOf("--specifiers");
+	const profileIdx = argv.indexOf("--route-profile");
 	const config = configIdx >= 0 ? argv[configIdx + 1] : "apps/vscode/vitest.config.ts";
 	const baseDir = baseIdx >= 0 ? argv[baseIdx + 1] : "apps/vscode";
+	const routeProfileRaw = profileIdx >= 0 ? (argv[profileIdx + 1] ?? "") : null;
+	const routeProfile = profileIdx >= 0 ? routeProfileRaw : null;
 	const specifiers =
 		specIdx >= 0
 			? argv[specIdx + 1]
@@ -1167,12 +1179,33 @@ function parseCli(argv: string[]): CliArgs {
 					.map((s) => s.trim())
 					.filter((s) => s.length > 0)
 			: ["@cline/agents", "@cline/shared", "@cline/llms"];
-	return { config, baseDir, specifiers };
+	return { config, baseDir, specifiers, routeProfile };
 }
 
 async function main(): Promise<void> {
 	const repoRoot = process.cwd();
 	const args = parseCli(process.argv.slice(2));
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W3 (§2.3): the gate-owned route profile is the
+	// ONLY production qualification authority. A caller can REQUEST it, but a
+	// request naming anything else is refused BEFORE any artifact preparation, so
+	// an unsupported route can never produce a receipt at all.
+	const requestedProfile = args.routeProfile !== null;
+	const profile = SUPPORTED_ROUTE_PROFILE;
+	if (requestedProfile && args.routeProfile !== profile.name) {
+		process.stdout.write(
+			`${JSON.stringify(
+				{
+					outcome: "UNSUPPORTED_ROUTE",
+					ok: false,
+					correctiveAction: `The only supported route profile is '${profile.name}'.`,
+					receipt: null,
+				},
+				null,
+				2,
+			)}\n`,
+		);
+		process.exit(1);
+	}
 	const configPath = resolve(repoRoot, args.config);
 	const baseDir = resolve(repoRoot, args.baseDir);
 	const result = await prepareFreshSdkArtifacts({
@@ -1180,6 +1213,7 @@ async function main(): Promise<void> {
 		configPath,
 		baseDir,
 		specifiers: args.specifiers,
+		routeProfile: requestedProfile ? profile : null,
 	});
 	const out = {
 		outcome: result.outcome,
@@ -1187,11 +1221,27 @@ async function main(): Promise<void> {
 		correctiveAction: result.correctiveAction,
 		receipt: {
 			...result.receipt,
-			// Normalize package dirs to checkout-relative paths for persistence.
-			packages: result.receipt.packages.map((p) => ({
-				...p,
-				dir: p.dir === "<missing>" ? p.dir : toPosix(relative(repoRoot, p.dir)),
-			})),
+			// Normalize identities to checkout-relative paths for persistence. The
+			// route config/baseDir are recorded as the gate-owned profile names, and
+			// each package dist file is recorded as a checkout-relative path (not
+			// package-relative), so a persisted receipt binds the same repository
+			// artifact identities an independent receiver re-checks.
+			config: toPosix(relative(repoRoot, result.receipt.config)),
+			baseDir: toPosix(relative(repoRoot, result.receipt.baseDir)),
+			packages: result.receipt.packages.map((p) => {
+				const dir = p.dir === "<missing>" ? p.dir : toPosix(relative(repoRoot, p.dir));
+				return {
+					...p,
+					dir,
+					distFiles:
+						p.dir === "<missing>"
+							? p.distFiles
+							: p.distFiles.map((f) => ({
+									...f,
+									path: toPosix(relative(repoRoot, resolve(p.dir, f.path))),
+								})),
+				};
+			}),
 		},
 	};
 	process.stdout.write(`${JSON.stringify(out, null, 2)}\n`);
