@@ -1,0 +1,15 @@
+# RAW EXPECTED ROWS — compiled Dafny P oracle (P+ boundaries)
+# Source: dafny build --target:js of
+#   tools/formal-verification/verification/opd01c9c2c4.p-interaction.harness.dfy
+# Oracle: /tmp/opd01c9c2c4/oracle.js (188688+ bytes), run under the repository
+# pinned node v22.22.3 in `nix develop path:./tools/formal-verification`.
+# Dafny 4.11.0 verify: "Dafny program verifier finished with 21 verified, 0 errors".
+#
+# MODEL-ONLY DIAGNOSTIC FIELDS (declared; NOT compared, never fabricated by the
+# witness): c8phase truthful ownerBound ownerRun pending gen displacedBound
+# displacedRun seq aSlot qSlot match approvals denials questions execNeg eff
+# srcOcc cause outcome stamp
+#
+# COMPARED FIELDS (observable on BOTH sides): phase writer execPos dispatch aSlotPresent
+P_PLUS_00_A_PENDING|phase=awaiting_approval|writer=unknown-legacy-writer|execPos=0|dispatch=0|aSlotPresent=true
+P_PLUS_01_RESPOND_YES|phase=streaming|writer=interaction-resolve-tool-approval-yes-no|execPos=1|dispatch=0|aSlotPresent=false

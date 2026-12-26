@@ -1,0 +1,9 @@
+# RAW OBSERVED ROWS — P+ (real production seam, NOT live)
+# Source: apps/vscode/src/sdk/__tests__/opd01c9c2c4.p-interaction-correspondence.test.ts
+# Captured from the ACTUAL SdkController.prototype.askResponse entry bound to the
+# incumbent aa01-c3-c3-c2 host seam fixture. Only COMPARED_FIELDS are emitted.
+# Run: bun run test:vitest src/sdk/__tests__/opd01c9c2c4.p-interaction-correspondence.test.ts
+OPD01C9C2C4_OBSERVED_ROWS_BEGIN
+P_PLUS_00_A_PENDING|phase=awaiting_approval|writer=unknown-legacy-writer|execPos=0|dispatch=0|aSlotPresent=true
+P_PLUS_01_RESPOND_YES|phase=streaming|writer=interaction-resolve-tool-approval-yes-no|execPos=1|dispatch=0|aSlotPresent=false
+OPD01C9C2C4_OBSERVED_ROWS_END
