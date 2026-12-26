@@ -1,0 +1,25 @@
+# ACT-CLINEMM-OPD-01-C9-C2-C6-P-PLUS-MINUS-REAL-SEAM-EXECUTABLE-CLOSURE-01
+# SHA-256 of the delivered qualification artifacts.
+# cwd for all paths = the repository root (/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review)
+# Verify with: sha256sum -c docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C6-P-PLUS-MINUS-REAL-SEAM-EXECUTABLE-CLOSURE-01/SHA256SUMS
+
+25e2a045dce7bb2b04c366acd3027fc03f0d2fa21351d2364c51cdd6a42e868a  docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C6-P-PLUS-MINUS-REAL-SEAM-EXECUTABLE-CLOSURE-01/REPORT.md
+c9c0d71bcac9bfdb2d61afe3bbe700e2c76c0dff818fd6206c0ebd547ab1cec9  docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C6-P-PLUS-MINUS-REAL-SEAM-EXECUTABLE-CLOSURE-01/evidence/expected.raw
+ec5cfbb2671e9c290a8e0506a2dad924821e706d958aa93e030ae109224d58ca  docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C6-P-PLUS-MINUS-REAL-SEAM-EXECUTABLE-CLOSURE-01/evidence/observed.transcript
+c478f70e3748bcde4c019006b1bbd889c88c5cec532b0ea4a91cd42d713b7605  tools/formal-verification/verification/opd01c9c2c6.p-ownership-successor.dfy
+86049a79913913cc2faba0a40e66283a3c9ac7187cca051b10e94f86225f17ca  tools/formal-verification/verification/opd01c9c2c6.p-ownership.harness.dfy
+e6df1366ebc6470b198489166fd8378c85be63ba287ac2dab6145a804688aa1d  tools/formal-verification/verification/opd01c9c2c6.correspondence-comparator.ts
+a1d1881c2badce148f3781d25f94fd242fc20bbd9bb0cadee529e06635002184  tools/formal-verification/verification/opd01c9c2c6.mutants.ts
+ba79248bd7ae5b873f600904d65645c692cfb0f21b4b6d78c9d6ab5ce2f34458  apps/vscode/src/sdk/__tests__/opd01c9c2c6.p-ownership-real-seam-correspondence.test.ts
+
+# Frozen / predecessor bytes (UNCHANGED, re-verified after the work):
+6ffc24a4424f709c77c457b670ee43ea561475943a00feb54d568e145e3e4e87  tools/formal-verification/verification/opd01c9c2c5.p-ownership.dfy
+413dff0dd95b8d9810a0f4a0537f4f5f0f27ec67af27e6689b236215b8d3a519  tools/formal-verification/verification/opd01c9c2c4.p-interaction.dfy
+11cfc77fa8eaf6de5a314d8ea8c3c996380486fb23e25c4aa2164dc9d27f089e  tools/formal-verification/verification/opd01c9c2c4.p-interaction.harness.dfy
+7a7cd727591b9f8e33d732075b8388f5014c3d0471e4a2bc2236399b6f077d71  apps/vscode/src/sdk/__tests__/opd01c9c2c4.p-interaction-correspondence.test.ts
+7f57246e90e3671e540875ac9137dde22c81152e65253d1ed5ba9797a7356035  apps/vscode/src/sdk/__tests__/fixtures/aa01-c3-c3-c2-host-response-seam.ts
+33b276c09f9af540b2f8f44151242ecd651e938adb5eab56f8e5b6a318945a17  apps/vscode/src/sdk/sdk-session-event-coordinator.ts
+74971fc505170d970280e45d3d448c1a28f1892d9796a965cec27e4de636d276  apps/vscode/src/sdk/SdkController.ts
+7039c36aa0e1d05825e7a2f2b8a9f4171c03dfcbfb9b507246242ab2c8de163b  apps/vscode/src/sdk/sdk-followup-coordinator.ts
+1f63089ee40c622e98fd76192e133b29c277f93c913b371a6241b64bd7ce2e73  apps/vscode/src/sdk/sdk-interaction-coordinator.ts
+cca213f9e9e0f313907837610320b105d85dc276f2fc67d048a25ad24b693137  apps/vscode/src/sdk/approval-request-identity.ts
