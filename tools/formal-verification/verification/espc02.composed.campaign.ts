@@ -28,6 +28,14 @@ import { fileURLToPath } from "node:url";
 // ACT-CLINEMM-ESPC-03-C1-C14 — W1: measured R23 apps/vscode witness input
 // closure (318 tracked paths), extracted from the authoritative C13 inventory.
 import { R23_MEASURED_TRACKED_CLOSURE } from "./espc02c1.r23-measured-closure.ts";
+import {
+	R23_GENERATED_PROTO_PATHS,
+	R23_ZOD_DEPENDENCY_PATHS,
+} from "./espc02c1.r23-measured-closure.ts";
+// ACT-CLINEMM-ESPC-03-C1-C14 — W1 (§2.3): the receiver and the focused controls
+// consume the declared generated-protobuf and installed-Zod rosters through this
+// module, so they are re-exported here (never re-declared).
+export { R23_GENERATED_PROTO_PATHS, R23_ZOD_DEPENDENCY_PATHS };
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, "../../..");
@@ -2679,6 +2687,30 @@ function runSharedWitnesses(ctx: CampaignContext): ComposedPhaseResult {
 	const afvRun = runChild(afvArgv, { cwd: ctx.repoRoot, timeoutMs: 1_800_000 });
 	const afvLogArtifact = writeArtifact(ctx, phaseId, "r23-artifact-freshness.log", afvRun.output);
 	const afvReceiptArtifact = writeArtifact(ctx, phaseId, "r23-artifact-freshness.json", afvRun.stdout);
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W1 (§2.3): GENERATED PROTOS + INSTALLED ZOD
+	// DEPENDENCY provenance, MEASURED live from the actual bytes the R23 witness
+	// consumes (never a Git-blob claim). Registered expectations come from the
+	// measured inventory, not from this receipt.
+	const genProvenance = {
+		generated: R23_GENERATED_PROTO_PATHS.map((p) => ({
+			path: p,
+			sha256: sha256File(join(ctx.repoRoot, p)),
+		})),
+		dependency: R23_ZOD_DEPENDENCY_PATHS.map((p) => ({
+			path: p,
+			version: /zod@([^/]+)/.exec(p)?.[1] ?? null,
+			sha256: sha256File(join(ctx.repoRoot, p)),
+		})),
+	};
+	const genProvenanceArtifact = writeArtifact(
+		ctx,
+		phaseId,
+		"r23-generated-dependency-provenance.json",
+		JSON.stringify(genProvenance, null, 1),
+	);
+	const genProvenanceUnreadable = [...genProvenance.generated, ...genProvenance.dependency].filter(
+		(e) => e.sha256 === null,
+	).length;
 	// ACT-CLINEMM-ESPC-03-C1-C14 — W1: the SECOND ordered witness binds the real
 	// measured R23 apps/vscode population (77 cases across two files), so a
 	// shared-only PASS can no longer be received as a complete stage.
@@ -2709,11 +2741,17 @@ function runSharedWitnesses(ctx: CampaignContext): ComposedPhaseResult {
 		failures.push("SHARED_WITNESSES_AFV_RECEIPT_MALFORMED");
 	}
 	if (afvOk !== true) failures.push("SHARED_WITNESSES_AFV_NOT_OK");
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W1 (§2.3): an unreadable generated/dependency
+	// artifact is a refusal, never a silent omission.
+	if (genProvenanceUnreadable > 0) {
+		failures.push(`SHARED_WITNESSES_GENERATED_DEPENDENCY_UNREADABLE:${genProvenanceUnreadable}`);
+	}
 	const artifacts: ComposedArtifact[] = [
 		witnessRun.logArtifact,
 		r23Run.logArtifact,
 		afvLogArtifact,
 		afvReceiptArtifact,
+		genProvenanceArtifact,
 	];
 	if (witnessRun.reportArtifact !== null) artifacts.unshift(witnessRun.reportArtifact);
 	if (r23Run.reportArtifact !== null) artifacts.unshift(r23Run.reportArtifact);

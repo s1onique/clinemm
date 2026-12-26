@@ -40,6 +40,12 @@ import {
 	type EspcComposedEvidenceView,
 	type EspcComposedProvenance,
 } from "./espc02.composed.receipt.ts";
+// ACT-CLINEMM-ESPC-03-C1-C14 — W1 (§2.3): the independently declared generated
+// protobuf output and installed Zod dependency rosters used by the fixture.
+import {
+	R23_GENERATED_PROTO_PATHS,
+	R23_ZOD_DEPENDENCY_PATHS,
+} from "../verification/espc02c1.r23-measured-closure.ts";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const sha256 = (v: string) => createHash("sha256").update(v).digest("hex");
@@ -156,6 +162,31 @@ function syntheticAfvReceipt(): Record<string, unknown> {
 	};
 }
 
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C14 — W1 (§2.3): SYNTHETIC generated-proto and
+ * installed-Zod dependency provenance fixture. The populations come from the
+ * independently declared rosters; the digests are synthetic.
+ */
+function syntheticGeneratedDependencyProvenance(): Record<string, unknown> {
+	return {
+		generated: R23_GENERATED_PROTO_PATHS.map((p) => ({ path: p, sha256: sha256(`proto:${p}`) })),
+		dependency: R23_ZOD_DEPENDENCY_PATHS.map((p) => ({
+			path: p,
+			version: /zod@([^/]+)/.exec(p)?.[1] ?? null,
+			sha256: sha256(`zod:${p}`),
+		})),
+	};
+}
+
+/** Reads the CURRENT fixture's generated/dependency provenance artifact for mutation. */
+function generatedDependency(fixture: any): any {
+	return JSON.parse(
+		fixture.artifactMap[
+			`${OUT_DIR}/phases/SHARED_WITNESSES/r23-generated-dependency-provenance.json`
+		],
+	);
+}
+
 function artifactTexts(phaseId: string): Record<string, string> {
 	const paths: Record<string, string> = {};
 	const set = (file: string, text: string) => {
@@ -167,6 +198,10 @@ function artifactTexts(phaseId: string): Record<string, string> {
 	if (phaseId === "SHARED_WITNESSES") {
 		set("r23-vscode-report.json", JSON.stringify(syntheticR23Report()));
 		set("r23-artifact-freshness.json", JSON.stringify(syntheticAfvReceipt()));
+		set(
+			"r23-generated-dependency-provenance.json",
+			JSON.stringify(syntheticGeneratedDependencyProvenance()),
+		);
 	}
 	for (const file of ESPC02_PHASE_ARTIFACT_FILES[phaseId as keyof typeof ESPC02_PHASE_ARTIFACT_FILES]) {
 		if (!file.endsWith(".json")) set(file, `synthetic log for ${phaseId}/${file}\n`);
@@ -581,8 +616,10 @@ describe("typed ESPC composed receipt parser — good baseline (SYNTHETIC fixtur
 		// binds 22 artifacts (verify + audit for each model phase).
 		// ACT-CLINEMM-ESPC-03-C1-C14 — W1: SHARED_WITNESSES additionally binds the
 		// measured R23 apps/vscode report + log AND the incumbent AFV artifact
-		// freshness receipt + preparation log, so the complete population is 26.
-		expect(result.artifactCount).toBe(26);
+		// freshness receipt + preparation log, so the complete population is 26;
+		// §2.3 adds the measured generated-proto / installed-Zod provenance
+		// artifact, so the complete population is 27.
+		expect(result.artifactCount).toBe(27);
 		expect(result.executionCommit).toBe(COMMIT);
 		expect(result.executionTree).toBe(TREE);
 		expect(result.executionOwnerAct).toBe(ESPC02_EXECUTION_OWNER_ACT_ID);
@@ -1364,6 +1401,58 @@ describe("ACT-CLINEMM-ESPC-03-C1-C14 — W1 AFV artifact provenance controls (SY
 		const f4 = buildFixture();
 		phaseOf(f4, "SHARED_WITNESSES").actual.artifactPreparation.argv[1] = "factory/scripts/other.ts";
 		expect(hasReason(parse(f4), "ESPC_SHARED_AFV_PREPARATION_ARGV")).toBe(true);
+	});
+});
+
+describe("ACT-CLINEMM-ESPC-03-C1-C14 — W1 generated-proto / installed-Zod provenance controls (SYNTHETIC_REAL)", () => {
+	it("refuses an absent generated/dependency provenance artifact", () => {
+		const f = buildFixture();
+		const phase = phaseOf(f, "SHARED_WITNESSES");
+		phase.artifacts = (phase.artifacts as any[]).filter(
+			(a) => !String(a.path).endsWith("/r23-generated-dependency-provenance.json"),
+		);
+		delete f.artifactMap[`${OUT_DIR}/phases/SHARED_WITNESSES/r23-generated-dependency-provenance.json`];
+		expect(hasReason(parse(f), "ESPC_SHARED_GENERATED_DEPENDENCY_MISSING")).toBe(true);
+	});
+
+	it("refuses a substituted, missing, duplicated or digestless generated/dependency entry", () => {
+		// A proto output replaced by a different path: that path is unexpected AND
+		// the declared one is missing, so the population can never be silently
+		// shrunk or swapped.
+		const f1 = buildFixture();
+		const doc1 = generatedDependency(f1);
+		doc1.generated[0].path = "apps/vscode/src/shared/proto/not-a-declared-output.ts";
+		setSharedArtifact(f1, "r23-generated-dependency-provenance.json", JSON.stringify(doc1));
+		const p1 = parse(f1);
+		expect(hasReason(p1, "ESPC_SHARED_GEN_PROTO_UNEXPECTED")).toBe(true);
+		expect(hasReason(p1, "ESPC_SHARED_GEN_PROTO_MISSING", R23_GENERATED_PROTO_PATHS[0])).toBe(true);
+
+		// A digestless proto entry is refused.
+		const f2 = buildFixture();
+		const doc2 = generatedDependency(f2);
+		doc2.generated[0].sha256 = null;
+		setSharedArtifact(f2, "r23-generated-dependency-provenance.json", JSON.stringify(doc2));
+		expect(
+			hasReason(parse(f2), "ESPC_SHARED_GEN_PROTO_DIGEST", R23_GENERATED_PROTO_PATHS[0]),
+		).toBe(true);
+
+		// A duplicated Zod entry is refused and the population count cannot hide it.
+		const f3 = buildFixture();
+		const doc3 = generatedDependency(f3);
+		doc3.dependency.push({ ...doc3.dependency[0] });
+		setSharedArtifact(f3, "r23-generated-dependency-provenance.json", JSON.stringify(doc3));
+		expect(
+			hasReason(parse(f3), "ESPC_SHARED_ZOD_DUPLICATE", R23_ZOD_DEPENDENCY_PATHS[0]),
+		).toBe(true);
+
+		// A versionless Zod entry is refused (version identity is part of the claim).
+		const f4 = buildFixture();
+		const doc4 = generatedDependency(f4);
+		doc4.dependency[0].version = null;
+		setSharedArtifact(f4, "r23-generated-dependency-provenance.json", JSON.stringify(doc4));
+		expect(
+			hasReason(parse(f4), "ESPC_SHARED_ZOD_VERSION", R23_ZOD_DEPENDENCY_PATHS[0]),
+		).toBe(true);
 	});
 });
 

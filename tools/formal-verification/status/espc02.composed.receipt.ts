@@ -36,6 +36,10 @@ import {
 	R23_TELEMETRY_FULL_NAMES,
 	R23_TOOL_FULL_NAMES,
 	R23_TOTAL_CASES,
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W1 (§2.3): independently declared generated
+	// protobuf outputs and installed Zod dependency files.
+	R23_GENERATED_PROTO_PATHS,
+	R23_ZOD_DEPENDENCY_PATHS,
 	countDafnyAuditSummaries,
 	countDafnyVerifySummaries,
 	parseDafnyAuditSummary,
@@ -115,6 +119,9 @@ export const ESPC02_PHASE_ARTIFACT_FILES: Readonly<Record<ComposedPhaseId, reado
 		// consumes the compiled SDK dist outputs.
 		"r23-artifact-freshness.json",
 		"r23-artifact-freshness.log",
+		// ACT-CLINEMM-ESPC-03-C1-C14 — W1 (§2.3): measured generated-protobuf and
+		// installed Zod dependency provenance.
+		"r23-generated-dependency-provenance.json",
 	],
 	F08_CORRESPONDENCE: [
 		"esr01-report.json",
@@ -539,6 +546,72 @@ function validateAfvProvenance(
 }
 
 /**
+ * ACT-CLINEMM-ESPC-03-C1-C14 — W1 (§2.3): GENERATED PROTO + INSTALLED ZOD
+ * DEPENDENCY provenance receiving integrity.
+ *
+ * The R23 witness also consumes 8 generated protobuf outputs and 80 installed
+ * Zod dependency files. Neither is a Git blob, so neither may be "bound" by a
+ * source-roster claim; the campaign measures their live bytes and this validator
+ * compares the recorded population against the INDEPENDENTLY DECLARED roster
+ * (from the measured inventory), refusing any missing, extra, duplicated,
+ * digestless or versionless entry.
+ */
+function validateGeneratedDependencyProvenance(
+	doc: Json,
+	push: (code: string, detail?: string) => void,
+): void {
+	const generated = Array.isArray(doc.generated) ? (doc.generated as Json[]) : null;
+	const dependency = Array.isArray(doc.dependency) ? (doc.dependency as Json[]) : null;
+	if (generated === null) {
+		push("ESPC_SHARED_GEN_PROTO_ABSENT");
+	} else {
+		const seen = new Set<string>();
+		for (const raw of generated) {
+			const g = asObj(raw) ?? {};
+			const path = typeof g.path === "string" ? g.path : "";
+			if (path === "") {
+				push("ESPC_SHARED_GEN_PROTO_PATH_MISSING");
+				continue;
+			}
+			if (seen.has(path)) push("ESPC_SHARED_GEN_PROTO_DUPLICATE", path);
+			seen.add(path);
+			if (!isSha(g.sha256)) push("ESPC_SHARED_GEN_PROTO_DIGEST", path);
+			if (!R23_GENERATED_PROTO_PATHS.includes(path)) push("ESPC_SHARED_GEN_PROTO_UNEXPECTED", path);
+		}
+		if (seen.size !== R23_GENERATED_PROTO_PATHS.length) {
+			push("ESPC_SHARED_GEN_PROTO_COUNT", `${seen.size}!=${R23_GENERATED_PROTO_PATHS.length}`);
+		}
+		for (const want of R23_GENERATED_PROTO_PATHS) {
+			if (!seen.has(want)) push("ESPC_SHARED_GEN_PROTO_MISSING", want);
+		}
+	}
+	if (dependency === null) {
+		push("ESPC_SHARED_ZOD_ABSENT");
+	} else {
+		const seen = new Set<string>();
+		for (const raw of dependency) {
+			const d = asObj(raw) ?? {};
+			const path = typeof d.path === "string" ? d.path : "";
+			if (path === "") {
+				push("ESPC_SHARED_ZOD_PATH_MISSING");
+				continue;
+			}
+			if (seen.has(path)) push("ESPC_SHARED_ZOD_DUPLICATE", path);
+			seen.add(path);
+			if (!isSha(d.sha256)) push("ESPC_SHARED_ZOD_DIGEST", path);
+			if (typeof d.version !== "string" || d.version.length === 0) push("ESPC_SHARED_ZOD_VERSION", path);
+			if (!R23_ZOD_DEPENDENCY_PATHS.includes(path)) push("ESPC_SHARED_ZOD_UNEXPECTED", path);
+		}
+		if (seen.size !== R23_ZOD_DEPENDENCY_PATHS.length) {
+			push("ESPC_SHARED_ZOD_COUNT", `${seen.size}!=${R23_ZOD_DEPENDENCY_PATHS.length}`);
+		}
+		for (const want of R23_ZOD_DEPENDENCY_PATHS) {
+			if (!seen.has(want)) push("ESPC_SHARED_ZOD_MISSING", want);
+		}
+	}
+}
+
+/**
  * Validate the JSON artifact populations against logical expectations. Never
  * trusts the receipt's own summary: reads the ACTUAL emitted artifact JSON
  * populations (rows / mutants / witness totals).
@@ -627,6 +700,18 @@ function validateArtifactSemantics(
 				return;
 			}
 			validateAfvProvenance(afv, context, push);
+			// ACT-CLINEMM-ESPC-03-C1-C14 — W1 (§2.3): the generated protobuf and
+			// installed Zod dependency populations are independently re-declared and
+			// checked; an omitted or substituted population is a refusal.
+			const generatedDependency = j("r23-generated-dependency-provenance.json");
+			if (generatedDependency === undefined) {
+				push(
+					"ESPC_SHARED_GENERATED_DEPENDENCY_MISSING",
+					"r23-generated-dependency-provenance.json",
+				);
+				return;
+			}
+			validateGeneratedDependencyProvenance(generatedDependency, push);
 			return;
 		}
 		case "PARENT_ADVERSE": {
