@@ -81,15 +81,92 @@ function syntheticR23Report(): Record<string, unknown> {
 	};
 }
 
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C14 — W1 (§2.3): STRUCTURALLY FAITHFUL synthetic AFV
+ * artifact-freshness receipt. Its config digest agrees with the fixture's
+ * recorded source input for apps/vscode/vitest.config.ts, and it carries the
+ * five consumed SDK dist files with REAL content hashes — the independent
+ * expectations the receiver binds, never claims copied from the receipt.
+ */
+function syntheticAfvReceipt(): Record<string, unknown> {
+	const distFilesFor = (pkg: string, rels: readonly string[]) =>
+		rels.map((rel) => ({
+			path: `sdk/packages/${pkg}/dist/${rel}`,
+			sha256: sha256(`synthetic-dist:${pkg}:${rel}`),
+		}));
+	return {
+		outcome: "FRESH_AFTER_REBUILD",
+		ok: true,
+		correctiveAction: null,
+		receipt: {
+			schema: "afv-freshness-receipt-v2",
+			outcome: "FRESH_AFTER_REBUILD",
+			routeProfile: null,
+			subjectHead: COMMIT,
+			subjectTree: TREE,
+			bunVersion: "1.4.4",
+			runnerIdentity: { vitest: "4.1.10", vite: "7.0.0" },
+			config: "apps/vscode/vitest.config.ts",
+			configDigest: sha256("apps/vscode/vitest.config.ts"),
+			configAliasCount: 9,
+			baseDir: "apps/vscode",
+			requestedSpecifiers: ["@cline/shared", "@cline/llms", "@cline/agents"],
+			artifacts: [
+				{ specifier: "@cline/shared", kind: "compiled-dist", realPath: "/x/shared/dist/index.js", fileSha256: sha256("a") },
+				{ specifier: "@cline/llms", kind: "compiled-dist", realPath: "/x/llms/dist/index.js", fileSha256: sha256("b") },
+				{ specifier: "@cline/agents", kind: "compiled-dist", realPath: "/x/agents/dist/index.js", fileSha256: sha256("c") },
+			],
+			runnerObservations: [],
+			sourceDirectFiles: [
+				{
+					path: "apps/vscode/src/test/cline-core-vitest-stub.ts",
+					realPath: "/x/apps/vscode/src/test/cline-core-vitest-stub.ts",
+					sha256: sha256("core-stub"),
+				},
+			],
+			closureOrder: ["@cline/shared", "@cline/llms", "@cline/agents"],
+			packages: [
+				{
+					name: "@cline/shared",
+					dir: "sdk/packages/shared",
+					inputDigest: sha256("in:shared"),
+					distDigest: sha256("dist:shared"),
+					distFiles: distFilesFor("shared", ["index.js", "db/index.js", "storage/index.js"]),
+				},
+				{
+					name: "@cline/llms",
+					dir: "sdk/packages/llms",
+					inputDigest: sha256("in:llms"),
+					distDigest: sha256("dist:llms"),
+					distFiles: distFilesFor("llms", ["index.js"]),
+				},
+				{
+					name: "@cline/agents",
+					dir: "sdk/packages/agents",
+					inputDigest: sha256("in:agents"),
+					distDigest: sha256("dist:agents"),
+					distFiles: distFilesFor("agents", ["index.js"]),
+				},
+			],
+			generation: [],
+			buildLog: [],
+			diagnostics: [],
+			durationMs: 1,
+		},
+	};
+}
+
 function artifactTexts(phaseId: string): Record<string, string> {
 	const paths: Record<string, string> = {};
 	const set = (file: string, text: string) => {
 		paths[`${OUT_DIR}/phases/${phaseId}/${file}`] = text;
 	};
 	// ACT-CLINEMM-ESPC-03-C1-C14 — W1: the SHARED_WITNESSES stage now binds the
-	// measured 77-case R23 apps/vscode report beside the original 16 shared cases.
+	// measured 77-case R23 apps/vscode report beside the original 16 shared cases,
+	// plus the incumbent AFV artifact-freshness receipt.
 	if (phaseId === "SHARED_WITNESSES") {
 		set("r23-vscode-report.json", JSON.stringify(syntheticR23Report()));
+		set("r23-artifact-freshness.json", JSON.stringify(syntheticAfvReceipt()));
 	}
 	for (const file of ESPC02_PHASE_ARTIFACT_FILES[phaseId as keyof typeof ESPC02_PHASE_ARTIFACT_FILES]) {
 		if (!file.endsWith(".json")) set(file, `synthetic log for ${phaseId}/${file}\n`);
@@ -226,7 +303,13 @@ function syntheticActual(phaseId: string): Record<string, unknown> {
 				rows: Object.fromEntries([...PARENT_Q_ROWS].map((row) => [row, "MATCH"])),
 			};
 		case "SHARED_WITNESSES":
-			return { passedTests: 16, r23: { passedTests: R23_TOTAL_CASES } };
+			return {
+				passedTests: 16,
+				r23: { passedTests: R23_TOTAL_CASES },
+				// ACT-CLINEMM-ESPC-03-C1-C14 — W1 (§2.3): the AFV artifact
+				// preparation is recorded SEPARATELY (never counted as a witness).
+				afv: { outcome: "FRESH_AFTER_REBUILD", ok: true },
+			};
 		case "F08_CORRESPONDENCE":
 			return {
 				esr: { passedTests: 12 },
@@ -395,6 +478,23 @@ function buildFixture(): Fixture {
 			};
 			phase.command = sharedCmd;
 			phase.commands = [sharedCmd, r23Cmd];
+			// ACT-CLINEMM-ESPC-03-C1-C14 — W1 (§2.3): the incumbent AFV artifact
+			// preparation command, bound SEPARATELY from the two witness runs.
+			(phase.actual as Record<string, unknown>).artifactPreparation = {
+				argv: [
+					"/x/bun",
+					"factory/scripts/sdk-artifact-freshness.ts",
+					"--config",
+					"apps/vscode/vitest.config.ts",
+					"--base-dir",
+					"apps/vscode",
+					"--specifiers",
+					"@cline/shared,@cline/llms,@cline/agents",
+				],
+				cwd: REPO_ROOT,
+				exit: 0,
+				signal: null,
+			};
 		} else if (executionCount > 1) {
 			phase.commands = Array.from({ length: executionCount }, () => cmd);
 		}
@@ -480,8 +580,9 @@ describe("typed ESPC composed receipt parser — good baseline (SYNTHETIC fixtur
 		// three fresh model AUDIT logs (one per model phase), so a complete receipt
 		// binds 22 artifacts (verify + audit for each model phase).
 		// ACT-CLINEMM-ESPC-03-C1-C14 — W1: SHARED_WITNESSES additionally binds the
-		// measured R23 apps/vscode report + log, so the complete population is 24.
-		expect(result.artifactCount).toBe(24);
+		// measured R23 apps/vscode report + log AND the incumbent AFV artifact
+		// freshness receipt + preparation log, so the complete population is 26.
+		expect(result.artifactCount).toBe(26);
 		expect(result.executionCommit).toBe(COMMIT);
 		expect(result.executionTree).toBe(TREE);
 		expect(result.executionOwnerAct).toBe(ESPC02_EXECUTION_OWNER_ACT_ID);
@@ -1094,6 +1195,9 @@ function setSharedArtifact(f: Fixture, file: string, text: string): void {
 function r23Report(f: Fixture): any {
 	return JSON.parse(f.artifactMap[`${OUT_DIR}/phases/SHARED_WITNESSES/r23-vscode-report.json`]!);
 }
+function afvReceipt(f: Fixture): any {
+	return JSON.parse(f.artifactMap[`${OUT_DIR}/phases/SHARED_WITNESSES/r23-artifact-freshness.json`]!);
+}
 
 describe("ACT-CLINEMM-ESPC-03-C1-C14 — W1 R23 shared-only receiving omission", () => {
 	it("refuses a shared-only SHARED_WITNESSES population with the R23 apps/vscode witness omitted", () => {
@@ -1199,6 +1303,67 @@ describe("ACT-CLINEMM-ESPC-03-C1-C14 — W1 R23 receiving negative controls (SYN
 		const r = parse(f);
 		expect(r.acceptanceValid).toBe(false);
 		expect(hasReason(r, "ESPC_SOURCE_ROSTER_ENTRY_MISSING", target)).toBe(true);
+	});
+});
+
+describe("ACT-CLINEMM-ESPC-03-C1-C14 — W1 AFV artifact provenance controls (SYNTHETIC_REAL)", () => {
+	it("refuses an absent or non-fresh AFV provenance receipt", () => {
+		const f1 = buildFixture();
+		const phase1 = phaseOf(f1, "SHARED_WITNESSES");
+		phase1.artifacts = (phase1.artifacts as any[]).filter(
+			(a) => !String(a.path).endsWith("/r23-artifact-freshness.json"),
+		);
+		delete f1.artifactMap[`${OUT_DIR}/phases/SHARED_WITNESSES/r23-artifact-freshness.json`];
+		expect(hasReason(parse(f1), "ESPC_SHARED_AFV_ARTIFACT_MISSING")).toBe(true);
+
+		const f2 = buildFixture();
+		const doc = afvReceipt(f2);
+		doc.outcome = "STALE";
+		doc.ok = false;
+		setSharedArtifact(f2, "r23-artifact-freshness.json", JSON.stringify(doc));
+		const p2 = parse(f2);
+		expect(hasReason(p2, "ESPC_SHARED_AFV_NOT_OK")).toBe(true);
+		expect(hasReason(p2, "ESPC_SHARED_AFV_OUTCOME", "STALE")).toBe(true);
+	});
+
+	it("refuses AFV provenance for a different subject or a disagreeing config digest", () => {
+		const f1 = buildFixture();
+		const doc1 = afvReceipt(f1);
+		doc1.receipt.subjectHead = "f".repeat(40);
+		setSharedArtifact(f1, "r23-artifact-freshness.json", JSON.stringify(doc1));
+		expect(hasReason(parse(f1), "ESPC_SHARED_AFV_SUBJECT_HEAD")).toBe(true);
+
+		const f2 = buildFixture();
+		const doc2 = afvReceipt(f2);
+		doc2.receipt.configDigest = sha256("some-other-config");
+		setSharedArtifact(f2, "r23-artifact-freshness.json", JSON.stringify(doc2));
+		expect(hasReason(parse(f2), "ESPC_SHARED_AFV_CONFIG_DIGEST_MISMATCH")).toBe(true);
+	});
+
+	it("refuses a missing consumed dist identity, a missing core stub and a missing preparation", () => {
+		const f1 = buildFixture();
+		const doc1 = afvReceipt(f1);
+		doc1.receipt.packages[0].distFiles = doc1.receipt.packages[0].distFiles.filter(
+			(x: any) => !x.path.endsWith("db/index.js"),
+		);
+		setSharedArtifact(f1, "r23-artifact-freshness.json", JSON.stringify(doc1));
+		expect(
+			hasReason(parse(f1), "ESPC_SHARED_AFV_CONSUMED_DIST_MISSING", "sdk/packages/shared/dist/db/index.js"),
+		).toBe(true);
+
+		const f2 = buildFixture();
+		const doc2 = afvReceipt(f2);
+		doc2.receipt.sourceDirectFiles = [];
+		setSharedArtifact(f2, "r23-artifact-freshness.json", JSON.stringify(doc2));
+		expect(hasReason(parse(f2), "ESPC_SHARED_AFV_SOURCE_DIRECT_CORE_STUB_ABSENT")).toBe(true);
+
+		const f3 = buildFixture();
+		delete phaseOf(f3, "SHARED_WITNESSES").actual.artifactPreparation;
+		expect(hasReason(parse(f3), "ESPC_SHARED_AFV_PREPARATION_ABSENT")).toBe(true);
+
+		const f4 = buildFixture();
+		phaseOf(f4, "SHARED_WITNESSES").actual.artifactPreparation.argv[1] = "factory/scripts/other.ts";
+		expect(hasReason(parse(f4), "ESPC_SHARED_AFV_PREPARATION_ARGV")).toBe(true);
 	});
 });
 

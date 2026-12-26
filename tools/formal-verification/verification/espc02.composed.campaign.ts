@@ -2301,6 +2301,14 @@ const HOST_TEST_REPO_REL = `${CORE_PACKAGE_REL}/${HOST_TEST_REL}`;
 // frozen C8 R23-tagged discriminators (8 tool + 4 telemetry). The declared
 // identity is the structured report `fullName` (describe-prefixed), never the
 // innermost `title`.
+// ACT-CLINEMM-ESPC-03-C1-C14 — W1 (§2.3): INCUMBENT AFV authority route. These
+// are the gate-owned SUPPORTED_ROUTE_PROFILE values (config / baseDir /
+// compiled specifiers); `@cline/core` stays SOURCE-DIRECT and is never turned
+// into a compiled dependency by this invocation.
+const AFV_FRESHNESS_CLI = "factory/scripts/sdk-artifact-freshness.ts";
+const AFV_ROUTE_CONFIG = "apps/vscode/vitest.config.ts";
+const AFV_ROUTE_BASE = "apps/vscode";
+const AFV_ROUTE_SPECIFIERS = "@cline/shared,@cline/llms,@cline/agents";
 const R23_PACKAGE_REL = "apps/vscode";
 const R23_TOOL_TEST = "src/sdk/vscode-run-commands-tool.test.ts";
 const R23_TELEMETRY_TEST = "src/sdk/vscode-run-commands-telemetry.test.ts";
@@ -2650,6 +2658,27 @@ function runSharedWitnesses(ctx: CampaignContext): ComposedPhaseResult {
 		],
 	};
 	const witnessRun = runVitestWitness(ctx, phaseId, expectation);
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W1 (§2.3): generated/compiled ARTIFACT
+	// PROVENANCE through the INCUMBENT AFV authority (factory/scripts/
+	// sdk-artifact-freshness.ts), never a Git-only assertion. The compiled
+	// @cline/shared|llms|agents closure and the consumed dist files are prepared
+	// and bound BEFORE the R23 witness consumes them, so a stale/mismatched
+	// artifact refuses qualification. The preparation command is recorded
+	// SEPARATELY from the two ordered witness invocations (never concealed and
+	// never counted as a witness run).
+	const afvArgv = [
+		ctx.toolchain.bun.path ?? "bun",
+		AFV_FRESHNESS_CLI,
+		"--config",
+		AFV_ROUTE_CONFIG,
+		"--base-dir",
+		AFV_ROUTE_BASE,
+		"--specifiers",
+		AFV_ROUTE_SPECIFIERS,
+	];
+	const afvRun = runChild(afvArgv, { cwd: ctx.repoRoot, timeoutMs: 1_800_000 });
+	const afvLogArtifact = writeArtifact(ctx, phaseId, "r23-artifact-freshness.log", afvRun.output);
+	const afvReceiptArtifact = writeArtifact(ctx, phaseId, "r23-artifact-freshness.json", afvRun.stdout);
 	// ACT-CLINEMM-ESPC-03-C1-C14 — W1: the SECOND ordered witness binds the real
 	// measured R23 apps/vscode population (77 cases across two files), so a
 	// shared-only PASS can no longer be received as a complete stage.
@@ -2666,7 +2695,26 @@ function runSharedWitnesses(ctx: CampaignContext): ComposedPhaseResult {
 	};
 	const r23Run = runVitestWitness(ctx, phaseId, r23Expectation);
 	const failures = [...witnessRun.failures, ...r23Run.failures];
-	const artifacts: ComposedArtifact[] = [witnessRun.logArtifact, r23Run.logArtifact];
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W1 (§2.3): AFV preparation failures refuse.
+	if (afvRun.spawnFailed) failures.push("SHARED_WITNESSES_AFV_SPAWN_FAILED");
+	if (afvRun.timedOut) failures.push("SHARED_WITNESSES_AFV_TIMED_OUT");
+	if (afvRun.exit !== 0) failures.push(`SHARED_WITNESSES_AFV_NONZERO_EXIT:${String(afvRun.exit)}`);
+	let afvOutcome: string | null = null;
+	let afvOk: boolean | null = null;
+	try {
+		const parsed = JSON.parse(afvRun.stdout) as { outcome?: unknown; ok?: unknown };
+		afvOutcome = typeof parsed.outcome === "string" ? parsed.outcome : null;
+		afvOk = typeof parsed.ok === "boolean" ? parsed.ok : null;
+	} catch {
+		failures.push("SHARED_WITNESSES_AFV_RECEIPT_MALFORMED");
+	}
+	if (afvOk !== true) failures.push("SHARED_WITNESSES_AFV_NOT_OK");
+	const artifacts: ComposedArtifact[] = [
+		witnessRun.logArtifact,
+		r23Run.logArtifact,
+		afvLogArtifact,
+		afvReceiptArtifact,
+	];
 	if (witnessRun.reportArtifact !== null) artifacts.unshift(witnessRun.reportArtifact);
 	if (r23Run.reportArtifact !== null) artifacts.unshift(r23Run.reportArtifact);
 	const commands: ComposedCommand[] = [phaseCommand(witnessRun.run), phaseCommand(r23Run.run)];
@@ -2695,7 +2743,12 @@ function runSharedWitnesses(ctx: CampaignContext): ComposedPhaseResult {
 				})),
 			},
 		},
-		actual: { ...witnessRun.actual, r23: r23Run.actual },
+		actual: {
+			...witnessRun.actual,
+			r23: r23Run.actual,
+			afv: { outcome: afvOutcome, ok: afvOk },
+			artifactPreparation: phaseCommand(afvRun),
+		},
 		artifacts,
 		failureReasons: failures,
 	};

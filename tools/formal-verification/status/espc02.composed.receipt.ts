@@ -110,6 +110,11 @@ export const ESPC02_PHASE_ARTIFACT_FILES: Readonly<Record<ComposedPhaseId, reado
 		"shared-witnesses.log",
 		"r23-vscode-report.json",
 		"r23-vscode.log",
+		// ACT-CLINEMM-ESPC-03-C1-C14 — W1 (§2.3): the incumbent AFV artifact
+		// freshness receipt + preparation log, produced BEFORE the R23 witness
+		// consumes the compiled SDK dist outputs.
+		"r23-artifact-freshness.json",
+		"r23-artifact-freshness.log",
 	],
 	F08_CORRESPONDENCE: [
 		"esr01-report.json",
@@ -378,6 +383,159 @@ function validateSharedWitnessCommands(
 			push("ESPC_SHARED_COMMAND_SIGNAL", `${spec.label}:${String(cmd.signal)}`);
 		}
 	}
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W1 (§2.3): the artifact PREPARATION operation
+	// is bound SEPARATELY from the two ordered witness invocations (never
+	// concealed, never counted as a witness run). It must be the incumbent AFV
+	// CLI on the declared route, exiting zero in the invocation cwd.
+	const actual = asObj(phase.actual) ?? {};
+	const prep = asObj(actual.artifactPreparation);
+	if (prep === null) {
+		push("ESPC_SHARED_AFV_PREPARATION_ABSENT");
+		return;
+	}
+	const prepArgv = Array.isArray(prep.argv) ? (prep.argv as unknown[]) : null;
+	const expectedPrepTail = [
+		"factory/scripts/sdk-artifact-freshness.ts",
+		"--config",
+		"apps/vscode/vitest.config.ts",
+		"--base-dir",
+		"apps/vscode",
+		"--specifiers",
+		"@cline/shared,@cline/llms,@cline/agents",
+	];
+	if (
+		prepArgv === null ||
+		prepArgv.length !== expectedPrepTail.length + 1 ||
+		!sameStringArray(prepArgv.slice(1), expectedPrepTail) ||
+		typeof prepArgv[0] !== "string" ||
+		(prepArgv[0] as string).length === 0
+	) {
+		push("ESPC_SHARED_AFV_PREPARATION_ARGV", JSON.stringify(prepArgv));
+	}
+	if (prep.cwd !== receiptCwd) push("ESPC_SHARED_AFV_PREPARATION_CWD", String(prep.cwd));
+	if (prep.exit !== 0) push("ESPC_SHARED_AFV_PREPARATION_EXIT", String(prep.exit));
+	if (prep.signal !== null && prep.signal !== undefined) {
+		push("ESPC_SHARED_AFV_PREPARATION_SIGNAL", String(prep.signal));
+	}
+}
+
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C14 — W1 (§2.3): GENERATED/COMPILED ARTIFACT PROVENANCE
+ * receiving integrity.
+ *
+ * The R23 witness consumes compiled SDK dist outputs that are NOT Git blobs, so
+ * they cannot be bound by the committed source roster. The incumbent AFV
+ * authority (`factory/scripts/sdk-artifact-freshness.ts`) prepares and binds
+ * them; this validator independently re-reads the produced receipt and refuses:
+ * a non-fresh outcome, a receipt for a DIFFERENT subject/config, a missing
+ * runner identity, an incomplete specifier/closure population, an artifact or
+ * package dist identity without real content hashes, a missing consumed dist
+ * file, a config digest that disagrees with the recorded source input, or a
+ * missing/foreign preparation command. Never trusts the receipt's own summary.
+ */
+const R23_CONSUMED_DIST_SUFFIXES = [
+	"sdk/packages/agents/dist/index.js",
+	"sdk/packages/llms/dist/index.js",
+	"sdk/packages/shared/dist/index.js",
+	"sdk/packages/shared/dist/db/index.js",
+	"sdk/packages/shared/dist/storage/index.js",
+] as const;
+const AFV_RECEIPT_SCHEMA = "afv-freshness-receipt-v2";
+const AFV_REQUIRED_SPECIFIERS = ["@cline/shared", "@cline/llms", "@cline/agents"] as const;
+const AFV_ROUTE_CONFIG_REL = "apps/vscode/vitest.config.ts";
+const AFV_ROUTE_BASE_REL = "apps/vscode";
+
+interface AfvProvenanceContext {
+	readonly executionCommit: string | null;
+	readonly executionTree: string | null;
+	readonly recordedInputs: Readonly<Record<string, string>>;
+}
+
+function validateAfvProvenance(
+	doc: Json,
+	context: AfvProvenanceContext | undefined,
+	push: (code: string, detail?: string) => void,
+): void {
+	if (doc.ok !== true) push("ESPC_SHARED_AFV_NOT_OK");
+	const outcome = str(doc.outcome);
+	if (outcome === null || !/^FRESH_/.test(outcome)) {
+		push("ESPC_SHARED_AFV_OUTCOME", String(doc.outcome));
+	}
+	const receipt = asObj(doc.receipt);
+	if (receipt === null) {
+		push("ESPC_SHARED_AFV_RECEIPT_ABSENT");
+		return;
+	}
+	if (receipt.schema !== AFV_RECEIPT_SCHEMA) push("ESPC_SHARED_AFV_SCHEMA", String(receipt.schema));
+	if (receipt.config !== AFV_ROUTE_CONFIG_REL) push("ESPC_SHARED_AFV_CONFIG", String(receipt.config));
+	if (receipt.baseDir !== AFV_ROUTE_BASE_REL) push("ESPC_SHARED_AFV_BASE_DIR", String(receipt.baseDir));
+	// Subject binding: the freshness receipt must describe the QUALIFYING subject.
+	if (context !== undefined) {
+		if (context.executionCommit !== null && receipt.subjectHead !== context.executionCommit) {
+			push("ESPC_SHARED_AFV_SUBJECT_HEAD", `${String(receipt.subjectHead)}!=${context.executionCommit}`);
+		}
+		if (context.executionTree !== null && receipt.subjectTree !== context.executionTree) {
+			push("ESPC_SHARED_AFV_SUBJECT_TREE", `${String(receipt.subjectTree)}!=${context.executionTree}`);
+		}
+		// The AFV config digest must agree with the COMMITTED source input digest.
+		const recordedConfig = context.recordedInputs[AFV_ROUTE_CONFIG_REL] ?? null;
+		if (!isSha(receipt.configDigest)) push("ESPC_SHARED_AFV_CONFIG_DIGEST_MISSING");
+		else if (recordedConfig !== null && recordedConfig !== receipt.configDigest) {
+			push("ESPC_SHARED_AFV_CONFIG_DIGEST_MISMATCH");
+		}
+	}
+	const runner = asObj(receipt.runnerIdentity);
+	if (runner === null || str(runner.vitest) === null || str(runner.vite) === null) {
+		push("ESPC_SHARED_AFV_RUNNER_IDENTITY_MISSING");
+	}
+	const requested = Array.isArray(receipt.requestedSpecifiers)
+		? (receipt.requestedSpecifiers as unknown[]).map(String)
+		: [];
+	for (const spec of AFV_REQUIRED_SPECIFIERS) {
+		if (!requested.includes(spec)) push("ESPC_SHARED_AFV_SPECIFIER_MISSING", spec);
+	}
+	const closureOrder = Array.isArray(receipt.closureOrder)
+		? (receipt.closureOrder as unknown[]).map(String)
+		: [];
+	for (const pkg of AFV_REQUIRED_SPECIFIERS) {
+		if (!closureOrder.includes(pkg)) push("ESPC_SHARED_AFV_CLOSURE_MISSING", pkg);
+	}
+	const artifacts = Array.isArray(receipt.artifacts) ? (receipt.artifacts as Json[]) : [];
+	if (artifacts.length === 0) push("ESPC_SHARED_AFV_ARTIFACTS_ABSENT");
+	for (const raw of artifacts) {
+		const a = asObj(raw) ?? {};
+		if (str(a.specifier) === null) push("ESPC_SHARED_AFV_ARTIFACT_SPECIFIER");
+		if (!isSha(a.fileSha256)) push("ESPC_SHARED_AFV_ARTIFACT_DIGEST", String(a.specifier));
+	}
+	const packages = Array.isArray(receipt.packages) ? (receipt.packages as Json[]) : [];
+	if (packages.length === 0) push("ESPC_SHARED_AFV_PACKAGES_ABSENT");
+	const observedDistPaths: string[] = [];
+	for (const raw of packages) {
+		const p = asObj(raw) ?? {};
+		if (!isSha(p.inputDigest)) push("ESPC_SHARED_AFV_PACKAGE_INPUT_DIGEST", String(p.name));
+		if (!isSha(p.distDigest)) push("ESPC_SHARED_AFV_PACKAGE_DIST_DIGEST", String(p.name));
+		const distFiles = Array.isArray(p.distFiles) ? (p.distFiles as Json[]) : [];
+		if (distFiles.length === 0) push("ESPC_SHARED_AFV_PACKAGE_DIST_FILES_ABSENT", String(p.name));
+		for (const rawFile of distFiles) {
+			const f = asObj(rawFile) ?? {};
+			if (!isSha(f.sha256)) push("ESPC_SHARED_AFV_DIST_FILE_DIGEST", String(f.path));
+			if (typeof f.path === "string") observedDistPaths.push(f.path);
+		}
+	}
+	for (const suffix of R23_CONSUMED_DIST_SUFFIXES) {
+		if (!observedDistPaths.some((p) => p === suffix || p.endsWith(`/${suffix}`))) {
+			push("ESPC_SHARED_AFV_CONSUMED_DIST_MISSING", suffix);
+		}
+	}
+	const sourceDirect = Array.isArray(receipt.sourceDirectFiles)
+		? (receipt.sourceDirectFiles as Json[])
+		: [];
+	const coreStub = sourceDirect.find((raw) => {
+		const f = asObj(raw) ?? {};
+		return typeof f.path === "string" && f.path.endsWith("apps/vscode/src/test/cline-core-vitest-stub.ts");
+	});
+	if (coreStub === undefined) push("ESPC_SHARED_AFV_SOURCE_DIRECT_CORE_STUB_ABSENT");
+	else if (!isSha((coreStub as Json).sha256)) push("ESPC_SHARED_AFV_SOURCE_DIRECT_DIGEST");
 }
 
 /**
@@ -389,6 +547,7 @@ function validateArtifactSemantics(
 	phaseId: ComposedPhaseId,
 	artifactJson: Readonly<Record<string, Json>>,
 	reasons: EspcReceiptReason[],
+	context?: AfvProvenanceContext,
 ): void {
 	const push = (code: string, detail?: string) => reasons.push({ code, detail });
 	const j = (name: string) => artifactJson[name];
@@ -459,6 +618,15 @@ function validateArtifactSemantics(
 				return;
 			}
 			validateR23VscodeReport(r23, push);
+			// ACT-CLINEMM-ESPC-03-C1-C14 — W1 (§2.3): the incumbent AFV artifact
+			// freshness receipt is MANDATORY; a Git-only or absent provenance
+			// claim is refused.
+			const afv = j("r23-artifact-freshness.json");
+			if (afv === undefined) {
+				push("ESPC_SHARED_AFV_ARTIFACT_MISSING", "r23-artifact-freshness.json");
+				return;
+			}
+			validateAfvProvenance(afv, context, push);
 			return;
 		}
 		case "PARENT_ADVERSE": {
@@ -1151,7 +1319,11 @@ export function parseEspcComposedReceipt(
 			for (const want of expectedPaths) {
 				if (!seenPaths.has(want)) push("ESPC_ARTIFACT_MISSING", want);
 			}
-			validateArtifactSemantics(phaseId, artifactJson, reasons);
+			validateArtifactSemantics(phaseId, artifactJson, reasons, {
+				executionCommit,
+				executionTree,
+				recordedInputs,
+			});
 		}
 	} else if (phasesRaw !== null && invocationRoot === null) {
 		push("ESPC_ARTIFACT_ROOT_UNCONFINED");
