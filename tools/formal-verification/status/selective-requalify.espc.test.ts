@@ -35,6 +35,8 @@ import {
 	buildRegistrations,
 	type Registration,
 } from "./registrations.ts";
+import { composedProofFamilyFor } from "./composed-proof-family.ts";
+import { ESPC02_COMPOSED_BINDING_KIND } from "./espc02.composed.receipt.ts";
 import { deriveRouteAuthority } from "./proof-coverage.ts";
 import {
 	ESPC02_COMPOSED_ARGV_HEAD_TOKEN,
@@ -491,10 +493,12 @@ test("W3b-09b ACT-CLINEMM-ESPC-03-C1-C14-C2 — the ACTUAL ACCEPTED C14 row is C
 	// Exact supersession link old -> new.
 	expect(CURRENT_ESPC_ROW.supersedesAcceptanceId).toBe(HISTORICAL_ACCEPTANCE_ID);
 
-	// (1) ON THE CHANGED INPUTS (the integrated AA-05 change at the admitted
-	//     HEAD) the incumbent baseline is legitimately STALE — MEASURED, not
-	//     assumed: exactly one registered input moved. A stale baseline is never
-	//     relabelled CURRENT, and this is the measured requalification trigger.
+	// (1) ON THE CHANGED INPUTS the incumbent baseline is legitimately STALE —
+	//     MEASURED, not assumed: exactly the TWO authorized rows moved — the
+	//     integrated AA-05 change (vscode-run-commands-tool.ts) and this ACT's
+	//     own qualification delta (the campaign runner roster identity file). A
+	//     stale baseline is never relabelled CURRENT, and this is the measured
+	//     requalification trigger.
 	const staleSubject = acceptedReport.subjects.find(
 		(s) => s.subjectId === ESPC02_SUBJECT_ID,
 	);
@@ -503,7 +507,9 @@ test("W3b-09b ACT-CLINEMM-ESPC-03-C1-C14-C2 — the ACTUAL ACCEPTED C14 row is C
 	expect(staleSubject?.baseline.selection.acceptanceId).toBe(CURRENT_ACCEPTANCE_ID);
 	expect(
 		(staleSubject?.applicability.reasons ?? []).map((r) => `${r.code}:${r.detail ?? ""}`),
-	).toEqual(["INPUT_CHANGED:apps/vscode/src/sdk/vscode-run-commands-tool.ts"]);
+	).toEqual([
+		"INPUT_CHANGED:apps/vscode/src/sdk/vscode-run-commands-tool.ts,tools/formal-verification/verification/espc02.composed.campaign.ts",
+	]);
 
 	// (2) ON ITS UNCHANGED HISTORICAL SUBJECT (the C14 final commit, read under
 	//     the EXACT C14 historical read context) the SAME accepted row is
@@ -703,5 +709,94 @@ test("W3b-10 ACT-CLINEMM-ESPC-03-C1-C14-C2 — the FRESH owner/destination pair 
 			SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT,
 		),
 	).not.toBeNull();
+});
+
+test("W3b-12 ACT-CLINEMM-ESPC-03-C1-C14-C2 — the ESPC accepted-read-context resolver admits ONLY the exact fresh C2 root and the exact C14 historical tuple", () => {
+	const adapter = composedProofFamilyFor(ESPC02_COMPOSED_BINDING_KIND);
+	const resolve = adapter?.resolveAcceptedReadContext;
+	if (resolve === undefined) throw new Error("ESPC accepted-read-context resolver absent");
+	const C14_COMMIT = "2f8630b0ae9c13f5810eaee50cbb971b7cf591a6";
+	const C14_TREE = "4a483559c7cea61b40c5fdda7439e236b21324a4";
+	const freshReceipt = `${SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT}/invocation-5cdb2ee4aa98/campaign-receipt.json`;
+	const freshAcceptance = "ACC-CQ03-ESPC02-EPISTEMIC-PROGRESS-AUTHORITY-aaaaaaaaaaaa";
+
+	// POSITIVE (fresh): a fresh acceptance whose receipt lives in the fresh C2 root
+	// is read under the FRESH owner/root.
+	const fresh = resolve({
+		acceptanceId: freshAcceptance,
+		receiptPath: freshReceipt,
+		qualifiedSubjectCommit: HEADER,
+		qualifiedSubjectTree: TREE,
+	});
+	expect(fresh.ok).toBe(true);
+	if (fresh.ok) {
+		expect(fresh.context.executionOwnerAct).toBe(ESPC02_EXECUTION_OWNER_ACT_ID);
+		expect(fresh.context.confinedEvidenceRoot).toBe(SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT);
+	}
+
+	// POSITIVE (historical): the measured C14 accepted tuple is read under the
+	// exact C14 owner/root.
+	const historical = resolve({
+		acceptanceId: CURRENT_ACCEPTANCE_ID,
+		receiptPath: CURRENT_RECEIPT_PATH,
+		qualifiedSubjectCommit: C14_COMMIT,
+		qualifiedSubjectTree: C14_TREE,
+	});
+	expect(historical.ok).toBe(true);
+	if (historical.ok) {
+		expect(historical.context.executionOwnerAct).toBe(ESPC02_C14_EXECUTION_OWNER_ACT_ID);
+		expect(historical.context.confinedEvidenceRoot).toBe(SELECTIVE_ESPC_C14_HISTORICAL_EVIDENCE_ROOT);
+	}
+
+	// NEGATIVE: the C14 receipt is NEVER usable as a FRESH C2 acceptance — its
+	// receipt path is in the C14 root, not the fresh root.
+	expect(
+		resolve({
+			acceptanceId: freshAcceptance,
+			receiptPath: CURRENT_RECEIPT_PATH,
+			qualifiedSubjectCommit: C14_COMMIT,
+			qualifiedSubjectTree: C14_TREE,
+		}).ok,
+	).toBe(false);
+
+	// NEGATIVE: a tampered prior tuple refuses (wrong commit, wrong tree, wrong
+	// path, sibling root, traversal, absent acceptance). It never falls back to
+	// the fresh identity and never widens to arbitrary receipts.
+	const tampered = [
+		{
+			acceptanceId: CURRENT_ACCEPTANCE_ID,
+			receiptPath: CURRENT_RECEIPT_PATH,
+			qualifiedSubjectCommit: "0".repeat(40),
+			qualifiedSubjectTree: C14_TREE,
+		},
+		{
+			acceptanceId: CURRENT_ACCEPTANCE_ID,
+			receiptPath: CURRENT_RECEIPT_PATH,
+			qualifiedSubjectCommit: C14_COMMIT,
+			qualifiedSubjectTree: "0".repeat(40),
+		},
+		{
+			acceptanceId: CURRENT_ACCEPTANCE_ID,
+			receiptPath: `${SELECTIVE_ESPC_C14_HISTORICAL_EVIDENCE_ROOT}/../sibling/campaign-receipt.json`,
+			qualifiedSubjectCommit: C14_COMMIT,
+			qualifiedSubjectTree: C14_TREE,
+		},
+		{
+			acceptanceId: CURRENT_ACCEPTANCE_ID,
+			receiptPath: ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C13-OTHER/campaign-receipt.json",
+			qualifiedSubjectCommit: C14_COMMIT,
+			qualifiedSubjectTree: C14_TREE,
+		},
+		{
+			acceptanceId: freshAcceptance,
+			receiptPath: `${SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT}/../escape/x.json`,
+			qualifiedSubjectCommit: HEADER,
+			qualifiedSubjectTree: TREE,
+		},
+		{ acceptanceId: null, receiptPath: CURRENT_RECEIPT_PATH, qualifiedSubjectCommit: null, qualifiedSubjectTree: null },
+	];
+	for (const selection of tampered) {
+		expect(resolve(selection).ok).toBe(false);
+	}
 });
 
