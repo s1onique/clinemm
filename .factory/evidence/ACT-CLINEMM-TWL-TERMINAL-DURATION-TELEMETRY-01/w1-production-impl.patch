@@ -1,0 +1,508 @@
+diff --git a/apps/vscode/src/sdk/SdkController.ts b/apps/vscode/src/sdk/SdkController.ts
+index 9523aec95..0f37e0c9f 100644
+--- a/apps/vscode/src/sdk/SdkController.ts
++++ b/apps/vscode/src/sdk/SdkController.ts
+@@ -55,6 +55,7 @@ import { mentionRegexGlobal } from "@shared/context-mentions"
+ import type {
+ 	ClineApiReqInfo,
+ 	ClineMessage,
++	ClineTerminalTaskTiming,
+ 	ExtensionState,
+ 	MycTelemetrySummary,
+ 	RuntimeErrorIncident,
+@@ -291,6 +292,7 @@ import {
+ 	setTaskWorkLedgerSessionEpochResolver,
+ 	taskWorkLedgerProgressForSession,
+ } from "./task-work-ledger/session-host"
++import { captureTerminalTaskTiming } from "./task-work-ledger/terminal-task-timing"
+ import { syncTelemetrySettingFromSharedGlobalSettings } from "./telemetry-settings-sync"
+ import { resolvePauseCauseForWriter } from "./turn-abort-origin"
+ import { TurnStateTracker } from "./turn-state-tracker"
+@@ -3632,6 +3634,9 @@ export class Controller {
+ 			messages: this.messages,
+ 			taskHistory: this.taskHistory,
+ 			taskOperationFence: this.taskOperationFence,
++			// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: the read-only,
++			// subject-checked TASK-timing capture for the CANCELLED subject.
++			captureTerminalTaskTiming: (subjectSessionId) => this.captureTerminalTaskTimingForSubject(subjectSessionId),
+ 			getTask: () => this.task,
+ 			setTask: (task) => {
+ 				this.task = task
+@@ -3959,6 +3964,9 @@ export class Controller {
+ 			messages: this.messages,
+ 			taskHistory: this.taskHistory,
+ 			stateManager: this.stateManager,
++			// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: the read-only,
++			// subject-checked TASK-timing capture for the completed / failed report.
++			captureTerminalTaskTiming: (subjectSessionId) => this.captureTerminalTaskTimingForSubject(subjectSessionId),
+ 			getTask: () => this.task,
+ 			postStateToWebview: () => this.postStateToWebview(),
+ 			// ACT-CLINEMM-OBS05-RUNTIME-DURATION-ACCOUNTING-01: the
+@@ -8283,6 +8291,37 @@ export class Controller {
+ 		}
+ 	}
+ 
++	/**
++	 * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01 — the production source of
++	 * the host-observed TASK timing at a terminal-report boundary.
++	 *
++	 * It reads the EXISTING authoritative OBS05 accounting through the tracker's
++	 * READ-ONLY, SUBJECT-CHECKED accessor (never `get()`, which would mint a
++	 * header publication identity as a side effect), and reads the injectable
++	 * wall clock exactly ONCE. A mismatched / stale subject, absent accounting,
++	 * a throwing clock or a throwing reader all degrade to explicit
++	 * unavailability — never a fabricated zero and never another subject's
++	 * snapshot. Never throws.
++	 */
++	private captureTerminalTaskTimingForSubject(subjectSessionId: string): ClineTerminalTaskTiming | undefined {
++		try {
++			const tracker = this.taskTelemetry
++			if (!tracker) return undefined
++			return captureTerminalTaskTiming({
++				subjectTaskId: subjectSessionId,
++				wallClock: () => Date.now(),
++				readObservation: (subjectTaskId) => tracker.captureTaskTimingForSubject(subjectTaskId),
++			})
++		} catch (error) {
++			Logger.warn(
++				`[SdkController] TASK timing capture failed at a terminal publication seam; the outcome is unaffected: ${
++					error instanceof Error ? error.message : String(error)
++				}`,
++			)
++			return undefined
++		}
++	}
++
+ 	private restoreDurationAccounting(taskId: string, historyItem: HistoryItem | undefined): void {
+ 		const record = historyItem?.duration
+ 		if (!record) {
+diff --git a/apps/vscode/src/sdk/sdk-session-event-coordinator.ts b/apps/vscode/src/sdk/sdk-session-event-coordinator.ts
+index 695d9c60b..d41abb53f 100644
+--- a/apps/vscode/src/sdk/sdk-session-event-coordinator.ts
++++ b/apps/vscode/src/sdk/sdk-session-event-coordinator.ts
+@@ -30,6 +30,7 @@ import { CLINE_RECOMMENDED_MODELS_FALLBACK } from "@/shared/cline/recommended-mo
+ import type {
+ 	ClineApiReqInfo,
+ 	ClineMessage,
++	ClineTerminalTaskTiming,
+ 	ClineTerminalTelemetryReport,
+ 	ClineTerminalTelemetryRuntimeOutcome,
+ 	RuntimeErrorIncident,
+@@ -1013,6 +1014,19 @@ export interface SdkSessionEventCoordinatorOptions {
+ 		sessionId: string,
+ 		runtimeOutcome?: ClineTerminalTelemetryRuntimeOutcome,
+ 	) => ClineTerminalTelemetryReport | undefined
++	/**
++	 * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: the host-owned TASK-timing
++	 * capture taken ONCE at the terminal-report boundary.
++	 *
++	 * It is deliberately separate from `resolveTerminalTelemetryReport` because
++	 * the timing is captured at the SAME boundary for the SAME subject, then
++	 * threaded into the production resolver. Production wires this to the
++	 * tracker's read-only, subject-checked accessor (never `get()`, which would
++	 * mint a header publication identity). Returning `undefined` or throwing
++	 * degrades the timing to explicit unavailability — it never changes the
++	 * outcome or suppresses the Ledger telemetry.
++	 */
++	captureTerminalTaskTiming?: (subjectSessionId: string) => ClineTerminalTaskTiming | undefined
+ }
+ 
+ /**
+@@ -2975,7 +2989,13 @@ export class SdkSessionEventCoordinator {
+ 			const sessionId = subjectSessionId ?? this.options.sessions.getActiveSession()?.sessionId ?? ""
+ 			const provided = this.options.resolveTerminalTelemetryReport
+ 			if (provided) return provided(sessionId, runtimeOutcome)
+-			return resolveTerminalTelemetryReportForSession(sessionId, runtimeOutcome)
++			// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: capture the TASK
++			// timing ONCE at this publication boundary for THIS subject, and hand
++			// the immutable value to the production resolver. A missing / throwing
++			// capture degrades to explicit unavailability — it never suppresses the
++			// Ledger telemetry and never changes the outcome.
++			const taskTiming = this.captureTerminalTaskTimingForSubject(sessionId)
++			return resolveTerminalTelemetryReportForSession(sessionId, runtimeOutcome, undefined, taskTiming)
+ 		} catch (err) {
+ 			Logger.warn(
+ 				`[SdkController] Terminal telemetry report unavailable at the ${runtimeOutcome} publication seam; the outcome is unaffected: ${
+@@ -2986,6 +3006,26 @@ export class SdkSessionEventCoordinator {
+ 		}
+ 	}
+ 
++	/**
++	 * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: resolve the host-owned TASK
++	 * timing for the SUBJECT at the terminal-report boundary. Never throws — a
++	 * failing timing source must not be able to change the task outcome.
++	 */
++	private captureTerminalTaskTimingForSubject(subjectSessionId: string): ClineTerminalTaskTiming | undefined {
++		try {
++			const capture = this.options.captureTerminalTaskTiming
++			if (!capture) return undefined
++			return capture(subjectSessionId)
++		} catch (err) {
++			Logger.warn(
++				`[SdkController] Terminal task-timing capture failed at a terminal publication seam; the outcome is unaffected: ${
++					err instanceof Error ? err.message : String(err)
++				}`,
++			)
++			return undefined
++		}
++	}
++
+ 	/**
+ 	 * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (W1/G) — attach the
+ 	 * unsuccessful-outcome telemetry to the host's EXISTING abnormal terminal
+diff --git a/apps/vscode/src/sdk/sdk-task-control-coordinator.ts b/apps/vscode/src/sdk/sdk-task-control-coordinator.ts
+index bdd49e40e..eca635705 100644
+--- a/apps/vscode/src/sdk/sdk-task-control-coordinator.ts
++++ b/apps/vscode/src/sdk/sdk-task-control-coordinator.ts
+@@ -1,4 +1,4 @@
+-import type { ClineMessage, ClineTerminalTelemetryReport, TurnPhase } from "@shared/ExtensionMessage"
++import type { ClineMessage, ClineTerminalTaskTiming, ClineTerminalTelemetryReport, TurnPhase } from "@shared/ExtensionMessage"
+ import type { HistoryItem } from "@shared/HistoryItem"
+ import type { TurnStateWriterId } from "@shared/turn-state-writer-provenance"
+ import { Logger } from "@/shared/services/Logger"
+@@ -94,6 +94,14 @@ export interface SdkTaskControlCoordinatorOptions {
+ 	 * settlement that belongs to the run it is publishing.
+ 	 */
+ 	resolveCancelledTerminalTelemetryReport?: (sessionId: string, runId?: string) => ClineTerminalTelemetryReport | undefined
++	/**
++	 * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: the host-owned TASK-timing
++	 * capture taken ONCE at the cancellation publication boundary for the
++	 * CANCELLED subject. Production wires this to the tracker's read-only,
++	 * subject-checked accessor. Returning `undefined` or throwing degrades the
++	 * timing to explicit unavailability and never affects the cancellation.
++	 */
++	captureTerminalTaskTiming?: (subjectSessionId: string) => ClineTerminalTaskTiming | undefined
+ }
+ 
+ export class SdkTaskControlCoordinator {
+@@ -132,7 +140,12 @@ export class SdkTaskControlCoordinator {
+ 		try {
+ 			const provided = this.options.resolveCancelledTerminalTelemetryReport
+ 			if (provided) return provided(sessionId, runId)
+-			return resolveTerminalTelemetryReportForSession(sessionId, "aborted", runId)
++			// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: capture the TASK
++			// timing ONCE at this cancellation publication boundary for the
++			// CANCELLED subject. The value taken here is a COPY, so a later park
++			// or continuation cannot change the report already published.
++			const taskTiming = this.captureTerminalTaskTimingForSubject(sessionId)
++			return resolveTerminalTelemetryReportForSession(sessionId, "aborted", runId, taskTiming)
+ 		} catch (error) {
+ 			Logger.warn(
+ 				`[SdkController] Terminal telemetry report unavailable at the cancel publication seam; the cancellation is unaffected: ${
+@@ -143,6 +156,26 @@ export class SdkTaskControlCoordinator {
+ 		}
+ 	}
+ 
++	/**
++	 * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: resolve the host-owned TASK
++	 * timing for the CANCELLED subject at the cancellation boundary. Never
++	 * throws — a failing timing source must not affect the cancellation.
++	 */
++	private captureTerminalTaskTimingForSubject(subjectSessionId: string): ClineTerminalTaskTiming | undefined {
++		try {
++			const capture = this.options.captureTerminalTaskTiming
++			if (!capture) return undefined
++			return capture(subjectSessionId)
++		} catch (error) {
++			Logger.warn(
++				`[SdkController] Terminal task-timing capture failed at the cancel publication seam; the cancellation is unaffected: ${
++					error instanceof Error ? error.message : String(error)
++				}`,
++			)
++			return undefined
++		}
++	}
++
+ 	/**
+ 	 * Capture a fence check function for an external operation that
+ 	 * already holds a token (the result of `fence.begin()`).
+diff --git a/apps/vscode/src/sdk/task-telemetry-tracker.ts b/apps/vscode/src/sdk/task-telemetry-tracker.ts
+index ffd7938a5..8f7942fa7 100644
+--- a/apps/vscode/src/sdk/task-telemetry-tracker.ts
++++ b/apps/vscode/src/sdk/task-telemetry-tracker.ts
+@@ -586,6 +586,45 @@ export class TaskTelemetryTracker {
+ 		return this.currentTaskId !== undefined && this.durationAccountant.accountingAvailable
+ 	}
+ 
++	/**
++	 * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01 — READ-ONLY,
++	 * SUBJECT-CHECKED task-timing capture for a terminal-report seam.
++	 *
++	 * WHY THIS EXISTS AND NOT `get()`. `get()` reads the duration BUT ALSO
++	 * resolves/mints the header publication identity when the content signature
++	 * changes. Invoking it from a terminal-reporting seam would introduce that
++	 * unrelated header-publication side effect. This accessor projects the SAME
++	 * incumbent OBS05 accountant snapshot and the SAME existing wall-clock
++	 * anchor WITHOUT touching the publication identity.
++	 *
++	 * SUBJECT BINDING. It returns `undefined` when the tracker is bound to a
++	 * DIFFERENT task identity (a stale / mismatched subject): the caller must
++	 * then report the timing component unavailable rather than borrow another
++	 * subject's snapshot. A blank subject or no active task also yields
++	 * `undefined`.
++	 *
++	 * RETURNED VALUE. The snapshot is a fresh COPY taken at the capture
++	 * boundary, so it is independent of any future accountant update (a
++	 * cancelled/failed report keeps the accounting as of that boundary).
++	 */
++	captureTaskTimingForSubject(subjectTaskId: string):
++		| {
++				readonly subjectTaskId: string
++				readonly taskStartedAtMs: number | undefined
++				readonly duration: TaskDurationSnapshot | undefined
++		  }
++		| undefined {
++		const subject = typeof subjectTaskId === "string" ? subjectTaskId.trim() : ""
++		if (subject.length === 0) return undefined
++		if (this.currentTaskId !== subject) return undefined
++		const snapshot = this.durationAccountant.snapshot(subject)
++		return {
++			subjectTaskId: subject,
++			taskStartedAtMs: this.startedAt,
++			duration: snapshot === undefined ? undefined : { ...snapshot },
++		}
++	}
++
+ 	/**
+ 	 * ACT-CLINEMM-OBS05-RUNTIME-DURATION-ACCOUNTING-01 (AMENDMENT-01 / F1):
+ 	 * the persistence projection TOGETHER with the task identity it is
+diff --git a/apps/vscode/src/sdk/task-work-ledger/session-host.ts b/apps/vscode/src/sdk/task-work-ledger/session-host.ts
+index 33f93694c..c4212364b 100644
+--- a/apps/vscode/src/sdk/task-work-ledger/session-host.ts
++++ b/apps/vscode/src/sdk/task-work-ledger/session-host.ts
+@@ -30,7 +30,11 @@ import { resolveSessionDataDir } from "@cline/shared/storage"
+ // recorder the TWL allocation shadow publishes to, so no separate telemetry
+ // store is introduced.
+ import { recordCompletionIncident } from "@shared/completion-incident-flight-recorder"
+-import type { ClineTerminalTelemetryReport, ClineTerminalTelemetryRuntimeOutcome } from "@shared/ExtensionMessage"
++import type {
++	ClineTerminalTaskTiming,
++	ClineTerminalTelemetryReport,
++	ClineTerminalTelemetryRuntimeOutcome,
++} from "@shared/ExtensionMessage"
+ import type { TwlProgress } from "@shared/twl-progress"
+ import { Logger } from "@/shared/services/Logger"
+ import type { CommandJobManager } from "../command-job-manager"
+@@ -175,6 +179,7 @@ import {
+ 	TWL_TELEMETRY_REASON_BINDING_ABSENT,
+ 	TWL_TELEMETRY_REASON_SNAPSHOT_MISSING,
+ } from "./terminal-telemetry-report"
++import { buildUnavailableTaskTiming } from "./terminal-task-timing"
+ 
+ /**
+  * The model-callable tool's name, re-exported from the model surface module so
+@@ -2187,17 +2192,23 @@ export function resolveTerminalTelemetryReportForSession(
+ 	sessionId: string,
+ 	runtimeOutcome: ClineTerminalTelemetryRuntimeOutcome = "completed",
+ 	runId?: string,
++	taskTiming?: ClineTerminalTaskTiming,
+ ): ClineTerminalTelemetryReport | undefined {
+ 	// A blank subject identity is not an authority claim. There is no session to
+ 	// attribute telemetry to, so no footer is published — that is an ABSENCE of
+ 	// subject, not a positive OFF.
+ 	const subject = typeof sessionId === "string" ? sessionId.trim() : ""
+ 	if (subject.length === 0) return undefined
++	// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: the TASK-timing capture
++	// the caller took at ITS publication boundary is threaded into every report
++	// branch. When the caller took none, the explicit-unavailable value is used
++	// — it reads NO clock, so a direct resolver call stays byte-stable.
++	const timing = taskTiming ?? buildUnavailableTaskTiming(subject)
+ 
+ 	const binding = getTaskWorkLedgerBinding(subject)
+ 	if (binding) {
+ 		const availability = resolveTerminalTelemetryAvailabilitySafely(true, () => binding.coordinator.model())
+-		const report = buildTerminalTelemetryReport(availability, runtimeOutcome)
++		const report = buildTerminalTelemetryReport(availability, runtimeOutcome, timing)
+ 		if (!report) return report
+ 		// ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: the RUNTIME observations are
+ 		// published in their OWN field, kept distinct from the committed
+@@ -2213,7 +2224,7 @@ export function resolveTerminalTelemetryReportForSession(
+ 		// `resolveTerminalTelemetryAvailability` still validates it: a captured
+ 		// snapshot is not trusted merely because it was captured.
+ 		const availability = resolveTerminalTelemetryAvailability({ enabled: true, snapshot: captured })
+-		const report = buildTerminalTelemetryReport(availability, runtimeOutcome)
++		const report = buildTerminalTelemetryReport(availability, runtimeOutcome, timing)
+ 		return report ? withSettlement(report, subject, runId) : report
+ 	}
+ 
+@@ -2221,6 +2232,7 @@ export function resolveTerminalTelemetryReportForSession(
+ 		const report = buildTerminalTelemetryReport(
+ 			{ kind: "unavailable", reason: TWL_TELEMETRY_REASON_BINDING_ABSENT },
+ 			runtimeOutcome,
++			timing,
+ 		)
+ 		return report ? withSettlement(report, subject, runId) : report
+ 	}
+@@ -2230,6 +2242,7 @@ export function resolveTerminalTelemetryReportForSession(
+ 		const report = buildTerminalTelemetryReport(
+ 			{ kind: "unavailable", reason: TWL_TELEMETRY_REASON_AUTHORITY_UNKNOWN },
+ 			runtimeOutcome,
++			timing,
+ 		)
+ 		return report ? withSettlement(report, subject, runId) : report
+ 	}
+@@ -2240,6 +2253,7 @@ export function resolveTerminalTelemetryReportForSession(
+ 	const report = buildTerminalTelemetryReport(
+ 		{ kind: "unavailable", reason: TWL_TELEMETRY_REASON_SNAPSHOT_MISSING },
+ 		runtimeOutcome,
++		timing,
+ 	)
+ 	return report ? withSettlement(report, subject, runId) : report
+ }
+diff --git a/apps/vscode/src/sdk/task-work-ledger/terminal-telemetry-report.ts b/apps/vscode/src/sdk/task-work-ledger/terminal-telemetry-report.ts
+index ff555a590..6c95f4d2e 100644
+--- a/apps/vscode/src/sdk/task-work-ledger/terminal-telemetry-report.ts
++++ b/apps/vscode/src/sdk/task-work-ledger/terminal-telemetry-report.ts
+@@ -32,9 +32,14 @@
+  * operator must not read "cancelled" as a ledger disposition.
+  */
+ 
+-import type { ClineTerminalTelemetryReport, ClineTerminalTelemetryRuntimeOutcome } from "@shared/ExtensionMessage"
++import type {
++	ClineTerminalTaskTiming,
++	ClineTerminalTelemetryReport,
++	ClineTerminalTelemetryRuntimeOutcome,
++} from "@shared/ExtensionMessage"
+ import { snapshotValid } from "./contracts"
+ import type { TWLSnapshotJson } from "./elm-bridge"
++import { renderTaskTimingFooterLines } from "./terminal-task-timing"
+ import {
+ 	boundTelemetryText,
+ 	projectTerminalTelemetry,
+@@ -185,6 +190,7 @@ function plural(count: number, singular: string, pluralForm: string): string {
+ export function renderTerminalTelemetryFooter(
+ 	projection: TWLTerminalTelemetry,
+ 	runtimeOutcome: ClineTerminalTelemetryRuntimeOutcome = "completed",
++	taskTiming?: ClineTerminalTaskTiming,
+ ): string {
+ 	const lines: string[] = []
+ 	lines.push(`---`)
+@@ -290,6 +296,13 @@ export function renderTerminalTelemetryFooter(
+ 		lines.push(`- accounting defects: ${projection.anomaliesTotal} (${projection.anomaliesOmitted} not shown): ${shown}`)
+ 	}
+ 	lines.push(`- note: ${TWL_CHARGED_ROUNDS_INTERPRETATION}`)
++	// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: the TASK-timing block is
++	// an ADDITIVE observation projected from ONE immutable capture. It is kept
++	// separate from the Ledger accounting above and its unavailability never
++	// suppresses or alters a single Ledger line.
++	if (taskTiming !== undefined) {
++		for (const line of renderTaskTimingFooterLines(taskTiming)) lines.push(line)
++	}
+ 	return lines.join("\n")
+ }
+ 
+@@ -297,6 +310,7 @@ export function renderTerminalTelemetryFooter(
+ export function renderUnavailableTerminalTelemetryFooter(
+ 	reason: string,
+ 	runtimeOutcome: ClineTerminalTelemetryRuntimeOutcome = "completed",
++	taskTiming?: ClineTerminalTaskTiming,
+ ): string {
+ 	const bounded = boundTelemetryText(reason)
+ 	const lines = [`---`, `**${TWL_TERMINAL_TELEMETRY_FOOTER_HEADING}** (host-generated — not part of the model's report)`]
+@@ -306,6 +320,12 @@ export function renderUnavailableTerminalTelemetryFooter(
+ 	}
+ 	lines.push(`- unavailable: ${bounded}`)
+ 	lines.push(`- no counts are reported, because no committed ledger snapshot could be established; this is NOT zero`)
++	// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: independently authenticated
++	// task timing may accompany an unavailable LEDGER — the two availability
++	// claims stay separate and are never conflated.
++	if (taskTiming !== undefined) {
++		for (const line of renderTaskTimingFooterLines(taskTiming)) lines.push(line)
++	}
+ 	return lines.join("\n")
+ }
+ 
+@@ -317,27 +337,30 @@ export function renderUnavailableTerminalTelemetryFooter(
+ export function buildTerminalTelemetryReport(
+ 	availability: TWLTerminalTelemetryAvailability,
+ 	runtimeOutcome: ClineTerminalTelemetryRuntimeOutcome = "completed",
++	taskTiming?: ClineTerminalTaskTiming,
+ ): ClineTerminalTelemetryReport | undefined {
+ 	if (availability.kind === "disabled") return undefined
+ 	if (availability.kind === "unavailable") {
+ 		return {
+-			markdown: renderUnavailableTerminalTelemetryFooter(availability.reason, runtimeOutcome),
++			markdown: renderUnavailableTerminalTelemetryFooter(availability.reason, runtimeOutcome, taskTiming),
+ 			runtimeOutcome,
+ 			availability: "unavailable",
+ 			ledgerRevision: null,
+ 			sessionId: null,
+ 			successfulCompletion: null,
+ 			counts: null,
++			...(taskTiming !== undefined ? { taskTiming } : {}),
+ 		}
+ 	}
+ 	const projection = availability.projection
+ 	return {
+-		markdown: renderTerminalTelemetryFooter(projection, runtimeOutcome),
++		markdown: renderTerminalTelemetryFooter(projection, runtimeOutcome, taskTiming),
+ 		runtimeOutcome,
+ 		availability: "available",
+ 		ledgerRevision: projection.ledgerRevision,
+ 		sessionId: projection.sessionId,
+ 		successfulCompletion: projection.terminal.successfulCompletion,
++		...(taskTiming !== undefined ? { taskTiming } : {}),
+ 		counts: {
+ 			obligationsTotal: projection.obligations.total,
+ 			settled: projection.obligations.settled,
+diff --git a/apps/vscode/src/shared/ExtensionMessage.ts b/apps/vscode/src/shared/ExtensionMessage.ts
+index 3716e3970..3be425a29 100644
+--- a/apps/vscode/src/shared/ExtensionMessage.ts
++++ b/apps/vscode/src/shared/ExtensionMessage.ts
+@@ -1766,6 +1766,56 @@ export interface ClineTerminalTelemetryReport {
+ 		/** The bounded, sanitized recorded prerequisites that block them. */
+ 		readonly blockedPrerequisites: readonly string[]
+ 	}
++	/**
++	 * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01 — the host-observed TASK
++	 * timing captured at this report's publication boundary.
++	 *
++	 * It is an OPTIONAL, additive host observation, kept strictly separate from
++	 * the committed Ledger counts / allocation above. It carries the existing
++	 * OBS05 authoritative task-duration snapshot and the existing wall-clock
++	 * anchors — never a fabricated value and never derived from a wall-clock
++	 * difference (see `terminal-task-timing.ts`).
++	 *
++	 * ABSENT on a legacy persisted report (recorded before this field existed):
++	 * absence is a LEGACY report, NOT evidence of zero duration. Every NEW
++	 * report carries this field (with explicit unavailability for any component
++	 * that could not be established).
++	 */
++	readonly taskTiming?: ClineTerminalTaskTiming
++}
++
++/**
++ * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01 — the validated, exact OBS05
++ * task-duration decomposition (milliseconds). Every value is a finite,
++ * non-negative safe integer and `elapsedMs === activeMs + waitingMs + unknownMs`.
++ */
++export interface ClineTerminalTaskTimingDuration {
++	readonly elapsedMs: number
++	readonly activeMs: number
++	readonly waitingMs: number
++	readonly unknownMs: number
++	/** OBS05 coverage. `partial` means at least one interval was unmeasurable. */
++	readonly coverage: "complete" | "partial"
++}
++
++/**
++ * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01 — the bounded typed
++ * host-observation of TASK timing attached to the terminal telemetry report.
++ *
++ * `scope` is always `"task"` (task-lifetime, never per-run / per-obligation).
++ * `null` means UNAVAILABLE — never zero and never fabricated.
++ */
++export interface ClineTerminalTaskTiming {
++	readonly scope: "task"
++	/** The subject task/session identity the observation is bound to, or null. */
++	readonly taskId: string | null
++	/** Authoritative task-start wall anchor, canonical UTC ISO 8601, or null. */
++	readonly taskStartedAt: string | null
++	/** Wall-clock at the report-capture boundary, UTC ISO 8601, or null. */
++	readonly reportCapturedAt: string | null
++	readonly durationAvailability: "available" | "partial" | "unavailable"
++	/** Exact OBS05 totals when valid; `null` when no valid accounting exists. */
++	readonly duration: ClineTerminalTaskTimingDuration | null
+ }
+ 
+ export interface ClineMessage {

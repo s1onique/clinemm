@@ -55,6 +55,7 @@ import { mentionRegexGlobal } from "@shared/context-mentions"
 import type {
 	ClineApiReqInfo,
 	ClineMessage,
+	ClineTerminalTaskTiming,
 	ExtensionState,
 	MycTelemetrySummary,
 	RuntimeErrorIncident,
@@ -291,6 +292,7 @@ import {
 	setTaskWorkLedgerSessionEpochResolver,
 	taskWorkLedgerProgressForSession,
 } from "./task-work-ledger/session-host"
+import { captureTerminalTaskTiming } from "./task-work-ledger/terminal-task-timing"
 import { syncTelemetrySettingFromSharedGlobalSettings } from "./telemetry-settings-sync"
 import { resolvePauseCauseForWriter } from "./turn-abort-origin"
 import { TurnStateTracker } from "./turn-state-tracker"
@@ -3632,6 +3634,9 @@ export class Controller {
 			messages: this.messages,
 			taskHistory: this.taskHistory,
 			taskOperationFence: this.taskOperationFence,
+			// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: the read-only,
+			// subject-checked TASK-timing capture for the CANCELLED subject.
+			captureTerminalTaskTiming: (subjectSessionId) => this.captureTerminalTaskTimingForSubject(subjectSessionId),
 			getTask: () => this.task,
 			setTask: (task) => {
 				this.task = task
@@ -3959,6 +3964,9 @@ export class Controller {
 			messages: this.messages,
 			taskHistory: this.taskHistory,
 			stateManager: this.stateManager,
+			// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: the read-only,
+			// subject-checked TASK-timing capture for the completed / failed report.
+			captureTerminalTaskTiming: (subjectSessionId) => this.captureTerminalTaskTimingForSubject(subjectSessionId),
 			getTask: () => this.task,
 			postStateToWebview: () => this.postStateToWebview(),
 			// ACT-CLINEMM-OBS05-RUNTIME-DURATION-ACCOUNTING-01: the
@@ -8280,6 +8288,37 @@ export class Controller {
 			Logger.warn(
 				`[OBS05] could not restore the task duration accounting: ${error instanceof Error ? error.message : String(error)}`,
 			)
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01 — the production source of
+	 * the host-observed TASK timing at a terminal-report boundary.
+	 *
+	 * It reads the EXISTING authoritative OBS05 accounting through the tracker's
+	 * READ-ONLY, SUBJECT-CHECKED accessor (never `get()`, which would mint a
+	 * header publication identity as a side effect), and reads the injectable
+	 * wall clock exactly ONCE. A mismatched / stale subject, absent accounting,
+	 * a throwing clock or a throwing reader all degrade to explicit
+	 * unavailability — never a fabricated zero and never another subject's
+	 * snapshot. Never throws.
+	 */
+	private captureTerminalTaskTimingForSubject(subjectSessionId: string): ClineTerminalTaskTiming | undefined {
+		try {
+			const tracker = this.taskTelemetry
+			if (!tracker) return undefined
+			return captureTerminalTaskTiming({
+				subjectTaskId: subjectSessionId,
+				wallClock: () => Date.now(),
+				readObservation: (subjectTaskId) => tracker.captureTaskTimingForSubject(subjectTaskId),
+			})
+		} catch (error) {
+			Logger.warn(
+				`[SdkController] TASK timing capture failed at a terminal publication seam; the outcome is unaffected: ${
+					error instanceof Error ? error.message : String(error)
+				}`,
+			)
+			return undefined
 		}
 	}
 

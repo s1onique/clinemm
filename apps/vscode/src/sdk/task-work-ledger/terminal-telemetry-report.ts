@@ -32,9 +32,14 @@
  * operator must not read "cancelled" as a ledger disposition.
  */
 
-import type { ClineTerminalTelemetryReport, ClineTerminalTelemetryRuntimeOutcome } from "@shared/ExtensionMessage"
+import type {
+	ClineTerminalTaskTiming,
+	ClineTerminalTelemetryReport,
+	ClineTerminalTelemetryRuntimeOutcome,
+} from "@shared/ExtensionMessage"
 import { snapshotValid } from "./contracts"
 import type { TWLSnapshotJson } from "./elm-bridge"
+import { renderTaskTimingFooterLines } from "./terminal-task-timing"
 import {
 	boundTelemetryText,
 	projectTerminalTelemetry,
@@ -185,6 +190,7 @@ function plural(count: number, singular: string, pluralForm: string): string {
 export function renderTerminalTelemetryFooter(
 	projection: TWLTerminalTelemetry,
 	runtimeOutcome: ClineTerminalTelemetryRuntimeOutcome = "completed",
+	taskTiming?: ClineTerminalTaskTiming,
 ): string {
 	const lines: string[] = []
 	lines.push(`---`)
@@ -290,6 +296,13 @@ export function renderTerminalTelemetryFooter(
 		lines.push(`- accounting defects: ${projection.anomaliesTotal} (${projection.anomaliesOmitted} not shown): ${shown}`)
 	}
 	lines.push(`- note: ${TWL_CHARGED_ROUNDS_INTERPRETATION}`)
+	// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: the TASK-timing block is
+	// an ADDITIVE observation projected from ONE immutable capture. It is kept
+	// separate from the Ledger accounting above and its unavailability never
+	// suppresses or alters a single Ledger line.
+	if (taskTiming !== undefined) {
+		for (const line of renderTaskTimingFooterLines(taskTiming)) lines.push(line)
+	}
 	return lines.join("\n")
 }
 
@@ -297,6 +310,7 @@ export function renderTerminalTelemetryFooter(
 export function renderUnavailableTerminalTelemetryFooter(
 	reason: string,
 	runtimeOutcome: ClineTerminalTelemetryRuntimeOutcome = "completed",
+	taskTiming?: ClineTerminalTaskTiming,
 ): string {
 	const bounded = boundTelemetryText(reason)
 	const lines = [`---`, `**${TWL_TERMINAL_TELEMETRY_FOOTER_HEADING}** (host-generated — not part of the model's report)`]
@@ -306,6 +320,12 @@ export function renderUnavailableTerminalTelemetryFooter(
 	}
 	lines.push(`- unavailable: ${bounded}`)
 	lines.push(`- no counts are reported, because no committed ledger snapshot could be established; this is NOT zero`)
+	// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: independently authenticated
+	// task timing may accompany an unavailable LEDGER — the two availability
+	// claims stay separate and are never conflated.
+	if (taskTiming !== undefined) {
+		for (const line of renderTaskTimingFooterLines(taskTiming)) lines.push(line)
+	}
 	return lines.join("\n")
 }
 
@@ -317,27 +337,30 @@ export function renderUnavailableTerminalTelemetryFooter(
 export function buildTerminalTelemetryReport(
 	availability: TWLTerminalTelemetryAvailability,
 	runtimeOutcome: ClineTerminalTelemetryRuntimeOutcome = "completed",
+	taskTiming?: ClineTerminalTaskTiming,
 ): ClineTerminalTelemetryReport | undefined {
 	if (availability.kind === "disabled") return undefined
 	if (availability.kind === "unavailable") {
 		return {
-			markdown: renderUnavailableTerminalTelemetryFooter(availability.reason, runtimeOutcome),
+			markdown: renderUnavailableTerminalTelemetryFooter(availability.reason, runtimeOutcome, taskTiming),
 			runtimeOutcome,
 			availability: "unavailable",
 			ledgerRevision: null,
 			sessionId: null,
 			successfulCompletion: null,
 			counts: null,
+			...(taskTiming !== undefined ? { taskTiming } : {}),
 		}
 	}
 	const projection = availability.projection
 	return {
-		markdown: renderTerminalTelemetryFooter(projection, runtimeOutcome),
+		markdown: renderTerminalTelemetryFooter(projection, runtimeOutcome, taskTiming),
 		runtimeOutcome,
 		availability: "available",
 		ledgerRevision: projection.ledgerRevision,
 		sessionId: projection.sessionId,
 		successfulCompletion: projection.terminal.successfulCompletion,
+		...(taskTiming !== undefined ? { taskTiming } : {}),
 		counts: {
 			obligationsTotal: projection.obligations.total,
 			settled: projection.obligations.settled,

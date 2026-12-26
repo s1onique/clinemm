@@ -1,4 +1,4 @@
-import type { ClineMessage, ClineTerminalTelemetryReport, TurnPhase } from "@shared/ExtensionMessage"
+import type { ClineMessage, ClineTerminalTaskTiming, ClineTerminalTelemetryReport, TurnPhase } from "@shared/ExtensionMessage"
 import type { HistoryItem } from "@shared/HistoryItem"
 import type { TurnStateWriterId } from "@shared/turn-state-writer-provenance"
 import { Logger } from "@/shared/services/Logger"
@@ -94,6 +94,14 @@ export interface SdkTaskControlCoordinatorOptions {
 	 * settlement that belongs to the run it is publishing.
 	 */
 	resolveCancelledTerminalTelemetryReport?: (sessionId: string, runId?: string) => ClineTerminalTelemetryReport | undefined
+	/**
+	 * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: the host-owned TASK-timing
+	 * capture taken ONCE at the cancellation publication boundary for the
+	 * CANCELLED subject. Production wires this to the tracker's read-only,
+	 * subject-checked accessor. Returning `undefined` or throwing degrades the
+	 * timing to explicit unavailability and never affects the cancellation.
+	 */
+	captureTerminalTaskTiming?: (subjectSessionId: string) => ClineTerminalTaskTiming | undefined
 }
 
 export class SdkTaskControlCoordinator {
@@ -132,10 +140,35 @@ export class SdkTaskControlCoordinator {
 		try {
 			const provided = this.options.resolveCancelledTerminalTelemetryReport
 			if (provided) return provided(sessionId, runId)
-			return resolveTerminalTelemetryReportForSession(sessionId, "aborted", runId)
+			// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: capture the TASK
+			// timing ONCE at this cancellation publication boundary for the
+			// CANCELLED subject. The value taken here is a COPY, so a later park
+			// or continuation cannot change the report already published.
+			const taskTiming = this.captureTerminalTaskTimingForSubject(sessionId)
+			return resolveTerminalTelemetryReportForSession(sessionId, "aborted", runId, taskTiming)
 		} catch (error) {
 			Logger.warn(
 				`[SdkController] Terminal telemetry report unavailable at the cancel publication seam; the cancellation is unaffected: ${
+					error instanceof Error ? error.message : String(error)
+				}`,
+			)
+			return undefined
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: resolve the host-owned TASK
+	 * timing for the CANCELLED subject at the cancellation boundary. Never
+	 * throws — a failing timing source must not affect the cancellation.
+	 */
+	private captureTerminalTaskTimingForSubject(subjectSessionId: string): ClineTerminalTaskTiming | undefined {
+		try {
+			const capture = this.options.captureTerminalTaskTiming
+			if (!capture) return undefined
+			return capture(subjectSessionId)
+		} catch (error) {
+			Logger.warn(
+				`[SdkController] Terminal task-timing capture failed at the cancel publication seam; the cancellation is unaffected: ${
 					error instanceof Error ? error.message : String(error)
 				}`,
 			)

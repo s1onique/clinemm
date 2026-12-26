@@ -1766,6 +1766,56 @@ export interface ClineTerminalTelemetryReport {
 		/** The bounded, sanitized recorded prerequisites that block them. */
 		readonly blockedPrerequisites: readonly string[]
 	}
+	/**
+	 * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01 — the host-observed TASK
+	 * timing captured at this report's publication boundary.
+	 *
+	 * It is an OPTIONAL, additive host observation, kept strictly separate from
+	 * the committed Ledger counts / allocation above. It carries the existing
+	 * OBS05 authoritative task-duration snapshot and the existing wall-clock
+	 * anchors — never a fabricated value and never derived from a wall-clock
+	 * difference (see `terminal-task-timing.ts`).
+	 *
+	 * ABSENT on a legacy persisted report (recorded before this field existed):
+	 * absence is a LEGACY report, NOT evidence of zero duration. Every NEW
+	 * report carries this field (with explicit unavailability for any component
+	 * that could not be established).
+	 */
+	readonly taskTiming?: ClineTerminalTaskTiming
+}
+
+/**
+ * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01 — the validated, exact OBS05
+ * task-duration decomposition (milliseconds). Every value is a finite,
+ * non-negative safe integer and `elapsedMs === activeMs + waitingMs + unknownMs`.
+ */
+export interface ClineTerminalTaskTimingDuration {
+	readonly elapsedMs: number
+	readonly activeMs: number
+	readonly waitingMs: number
+	readonly unknownMs: number
+	/** OBS05 coverage. `partial` means at least one interval was unmeasurable. */
+	readonly coverage: "complete" | "partial"
+}
+
+/**
+ * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01 — the bounded typed
+ * host-observation of TASK timing attached to the terminal telemetry report.
+ *
+ * `scope` is always `"task"` (task-lifetime, never per-run / per-obligation).
+ * `null` means UNAVAILABLE — never zero and never fabricated.
+ */
+export interface ClineTerminalTaskTiming {
+	readonly scope: "task"
+	/** The subject task/session identity the observation is bound to, or null. */
+	readonly taskId: string | null
+	/** Authoritative task-start wall anchor, canonical UTC ISO 8601, or null. */
+	readonly taskStartedAt: string | null
+	/** Wall-clock at the report-capture boundary, UTC ISO 8601, or null. */
+	readonly reportCapturedAt: string | null
+	readonly durationAvailability: "available" | "partial" | "unavailable"
+	/** Exact OBS05 totals when valid; `null` when no valid accounting exists. */
+	readonly duration: ClineTerminalTaskTimingDuration | null
 }
 
 export interface ClineMessage {

@@ -30,6 +30,7 @@ import { CLINE_RECOMMENDED_MODELS_FALLBACK } from "@/shared/cline/recommended-mo
 import type {
 	ClineApiReqInfo,
 	ClineMessage,
+	ClineTerminalTaskTiming,
 	ClineTerminalTelemetryReport,
 	ClineTerminalTelemetryRuntimeOutcome,
 	RuntimeErrorIncident,
@@ -1013,6 +1014,19 @@ export interface SdkSessionEventCoordinatorOptions {
 		sessionId: string,
 		runtimeOutcome?: ClineTerminalTelemetryRuntimeOutcome,
 	) => ClineTerminalTelemetryReport | undefined
+	/**
+	 * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: the host-owned TASK-timing
+	 * capture taken ONCE at the terminal-report boundary.
+	 *
+	 * It is deliberately separate from `resolveTerminalTelemetryReport` because
+	 * the timing is captured at the SAME boundary for the SAME subject, then
+	 * threaded into the production resolver. Production wires this to the
+	 * tracker's read-only, subject-checked accessor (never `get()`, which would
+	 * mint a header publication identity). Returning `undefined` or throwing
+	 * degrades the timing to explicit unavailability — it never changes the
+	 * outcome or suppresses the Ledger telemetry.
+	 */
+	captureTerminalTaskTiming?: (subjectSessionId: string) => ClineTerminalTaskTiming | undefined
 }
 
 /**
@@ -2975,10 +2989,36 @@ export class SdkSessionEventCoordinator {
 			const sessionId = subjectSessionId ?? this.options.sessions.getActiveSession()?.sessionId ?? ""
 			const provided = this.options.resolveTerminalTelemetryReport
 			if (provided) return provided(sessionId, runtimeOutcome)
-			return resolveTerminalTelemetryReportForSession(sessionId, runtimeOutcome)
+			// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: capture the TASK
+			// timing ONCE at this publication boundary for THIS subject, and hand
+			// the immutable value to the production resolver. A missing / throwing
+			// capture degrades to explicit unavailability — it never suppresses the
+			// Ledger telemetry and never changes the outcome.
+			const taskTiming = this.captureTerminalTaskTimingForSubject(sessionId)
+			return resolveTerminalTelemetryReportForSession(sessionId, runtimeOutcome, undefined, taskTiming)
 		} catch (err) {
 			Logger.warn(
 				`[SdkController] Terminal telemetry report unavailable at the ${runtimeOutcome} publication seam; the outcome is unaffected: ${
+					err instanceof Error ? err.message : String(err)
+				}`,
+			)
+			return undefined
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: resolve the host-owned TASK
+	 * timing for the SUBJECT at the terminal-report boundary. Never throws — a
+	 * failing timing source must not be able to change the task outcome.
+	 */
+	private captureTerminalTaskTimingForSubject(subjectSessionId: string): ClineTerminalTaskTiming | undefined {
+		try {
+			const capture = this.options.captureTerminalTaskTiming
+			if (!capture) return undefined
+			return capture(subjectSessionId)
+		} catch (err) {
+			Logger.warn(
+				`[SdkController] Terminal task-timing capture failed at a terminal publication seam; the outcome is unaffected: ${
 					err instanceof Error ? err.message : String(err)
 				}`,
 			)

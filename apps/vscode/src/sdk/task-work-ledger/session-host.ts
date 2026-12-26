@@ -30,7 +30,11 @@ import { resolveSessionDataDir } from "@cline/shared/storage"
 // recorder the TWL allocation shadow publishes to, so no separate telemetry
 // store is introduced.
 import { recordCompletionIncident } from "@shared/completion-incident-flight-recorder"
-import type { ClineTerminalTelemetryReport, ClineTerminalTelemetryRuntimeOutcome } from "@shared/ExtensionMessage"
+import type {
+	ClineTerminalTaskTiming,
+	ClineTerminalTelemetryReport,
+	ClineTerminalTelemetryRuntimeOutcome,
+} from "@shared/ExtensionMessage"
 import type { TwlProgress } from "@shared/twl-progress"
 import { Logger } from "@/shared/services/Logger"
 import type { CommandJobManager } from "../command-job-manager"
@@ -167,6 +171,7 @@ import {
 import { SidecarTWLSnapshotStore } from "./snapshot-store"
 import { clearTaskEvidenceViewGrants } from "./task-evidence-grant"
 import { buildTaskEvidenceViewTool } from "./task-evidence-tool"
+import { buildUnavailableTaskTiming } from "./terminal-task-timing"
 import {
 	buildTerminalTelemetryReport,
 	resolveTerminalTelemetryAvailability,
@@ -2187,17 +2192,23 @@ export function resolveTerminalTelemetryReportForSession(
 	sessionId: string,
 	runtimeOutcome: ClineTerminalTelemetryRuntimeOutcome = "completed",
 	runId?: string,
+	taskTiming?: ClineTerminalTaskTiming,
 ): ClineTerminalTelemetryReport | undefined {
 	// A blank subject identity is not an authority claim. There is no session to
 	// attribute telemetry to, so no footer is published — that is an ABSENCE of
 	// subject, not a positive OFF.
 	const subject = typeof sessionId === "string" ? sessionId.trim() : ""
 	if (subject.length === 0) return undefined
+	// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01: the TASK-timing capture
+	// the caller took at ITS publication boundary is threaded into every report
+	// branch. When the caller took none, the explicit-unavailable value is used
+	// — it reads NO clock, so a direct resolver call stays byte-stable.
+	const timing = taskTiming ?? buildUnavailableTaskTiming(subject)
 
 	const binding = getTaskWorkLedgerBinding(subject)
 	if (binding) {
 		const availability = resolveTerminalTelemetryAvailabilitySafely(true, () => binding.coordinator.model())
-		const report = buildTerminalTelemetryReport(availability, runtimeOutcome)
+		const report = buildTerminalTelemetryReport(availability, runtimeOutcome, timing)
 		if (!report) return report
 		// ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: the RUNTIME observations are
 		// published in their OWN field, kept distinct from the committed
@@ -2213,7 +2224,7 @@ export function resolveTerminalTelemetryReportForSession(
 		// `resolveTerminalTelemetryAvailability` still validates it: a captured
 		// snapshot is not trusted merely because it was captured.
 		const availability = resolveTerminalTelemetryAvailability({ enabled: true, snapshot: captured })
-		const report = buildTerminalTelemetryReport(availability, runtimeOutcome)
+		const report = buildTerminalTelemetryReport(availability, runtimeOutcome, timing)
 		return report ? withSettlement(report, subject, runId) : report
 	}
 
@@ -2221,6 +2232,7 @@ export function resolveTerminalTelemetryReportForSession(
 		const report = buildTerminalTelemetryReport(
 			{ kind: "unavailable", reason: TWL_TELEMETRY_REASON_BINDING_ABSENT },
 			runtimeOutcome,
+			timing,
 		)
 		return report ? withSettlement(report, subject, runId) : report
 	}
@@ -2230,6 +2242,7 @@ export function resolveTerminalTelemetryReportForSession(
 		const report = buildTerminalTelemetryReport(
 			{ kind: "unavailable", reason: TWL_TELEMETRY_REASON_AUTHORITY_UNKNOWN },
 			runtimeOutcome,
+			timing,
 		)
 		return report ? withSettlement(report, subject, runId) : report
 	}
@@ -2240,6 +2253,7 @@ export function resolveTerminalTelemetryReportForSession(
 	const report = buildTerminalTelemetryReport(
 		{ kind: "unavailable", reason: TWL_TELEMETRY_REASON_SNAPSHOT_MISSING },
 		runtimeOutcome,
+		timing,
 	)
 	return report ? withSettlement(report, subject, runId) : report
 }

@@ -587,6 +587,45 @@ export class TaskTelemetryTracker {
 	}
 
 	/**
+	 * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01 — READ-ONLY,
+	 * SUBJECT-CHECKED task-timing capture for a terminal-report seam.
+	 *
+	 * WHY THIS EXISTS AND NOT `get()`. `get()` reads the duration BUT ALSO
+	 * resolves/mints the header publication identity when the content signature
+	 * changes. Invoking it from a terminal-reporting seam would introduce that
+	 * unrelated header-publication side effect. This accessor projects the SAME
+	 * incumbent OBS05 accountant snapshot and the SAME existing wall-clock
+	 * anchor WITHOUT touching the publication identity.
+	 *
+	 * SUBJECT BINDING. It returns `undefined` when the tracker is bound to a
+	 * DIFFERENT task identity (a stale / mismatched subject): the caller must
+	 * then report the timing component unavailable rather than borrow another
+	 * subject's snapshot. A blank subject or no active task also yields
+	 * `undefined`.
+	 *
+	 * RETURNED VALUE. The snapshot is a fresh COPY taken at the capture
+	 * boundary, so it is independent of any future accountant update (a
+	 * cancelled/failed report keeps the accounting as of that boundary).
+	 */
+	captureTaskTimingForSubject(subjectTaskId: string):
+		| {
+				readonly subjectTaskId: string
+				readonly taskStartedAtMs: number | undefined
+				readonly duration: TaskDurationSnapshot | undefined
+		  }
+		| undefined {
+		const subject = typeof subjectTaskId === "string" ? subjectTaskId.trim() : ""
+		if (subject.length === 0) return undefined
+		if (this.currentTaskId !== subject) return undefined
+		const snapshot = this.durationAccountant.snapshot(subject)
+		return {
+			subjectTaskId: subject,
+			taskStartedAtMs: this.startedAt,
+			duration: snapshot === undefined ? undefined : { ...snapshot },
+		}
+	}
+
+	/**
 	 * ACT-CLINEMM-OBS05-RUNTIME-DURATION-ACCOUNTING-01 (AMENDMENT-01 / F1):
 	 * the persistence projection TOGETHER with the task identity it is
 	 * bound to.
