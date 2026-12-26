@@ -1,0 +1,23 @@
+dafny-version: 4.11.0
+dafny-path: /run/current-system/sw/bin/dafny
+--- dafny verify MODEL ---
+
+Dafny program verifier finished with 28 verified, 0 errors
+MODEL_VERIFY_EXIT=0
+--- dafny audit MODEL ---
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+MODEL_AUDIT_EXIT=0
+--- dafny verify HARNESS ---
+
+Dafny program verifier finished with 1 verified, 0 errors
+HARNESS_VERIFY_EXIT=0
+--- dafny audit HARNESS ---
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+HARNESS_AUDIT_EXIT=0
+--- static no-bypass scan ---
+BYPASS_SCAN=CLEAN
+Verified: model + harness (dafny 4.11.0, verify+audit exit 0, no-bypass clean)

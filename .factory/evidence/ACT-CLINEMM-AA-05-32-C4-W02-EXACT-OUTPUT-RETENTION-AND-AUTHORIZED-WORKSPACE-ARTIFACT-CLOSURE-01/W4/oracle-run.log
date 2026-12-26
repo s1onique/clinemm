@@ -1,0 +1,3 @@
+dafny-version: 4.11.0
+ORACLE_EXIT=0
+ORACLE_ROWS=10

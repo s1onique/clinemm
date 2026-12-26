@@ -1,0 +1,12 @@
+
+Dafny program verifier finished with 1 verified, 0 errors
+AA0532C4_MODEL|key=H01_A01_READ_NOT_ADMITTED|decision=ask|starts=0|mutations=0
+AA0532C4_MODEL|key=H02_A02_REDIRECT_NOT_ADMITTED|decision=ask|starts=0|mutations=0
+AA0532C4_MODEL|key=H03_A04_DENIED_DESTINATION|decision=ask|starts=0|mutations=0
+AA0532C4_MODEL|key=H04_E01_READ_ADMITTED|decision=allow|starts=1
+AA0532C4_MODEL|key=H05_E02_WRITE_REFUSED|decision=ask|starts=0|mutations=0
+AA0532C4_MODEL|key=H06_C04_LOSSY_DECODE|decoded=65533|byteCount=1
+AA0532C4_MODEL|key=H07_C07_CAP_BOUNDARY|overCapComplete=false|overCapDropped=true|exactCapComplete=true|exactCapDropped=false
+AA0532C4_MODEL|key=H08_D01_MATERIALIZATION|outcome=exact_materialization|byteCount=2|refusedWithoutApproval=refused
+AA0532C4_MODEL|key=H09_F01_SCOPE|stagedInUnstaged=false|stagedInStaged=true
+AA0532C4_MODEL|key=H10_F02_NO_REVERT|canRevert=false|revertAuthority=false

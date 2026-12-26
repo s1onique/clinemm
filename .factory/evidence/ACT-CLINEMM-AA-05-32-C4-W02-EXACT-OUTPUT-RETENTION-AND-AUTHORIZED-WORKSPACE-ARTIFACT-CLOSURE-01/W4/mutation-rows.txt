@@ -1,0 +1,21 @@
+BASELINE_SHA256=33b3ca84263e63c011b81a86a6eaa95caf952f0aed5dc6422b0551dee364e910
+MODEL=tools/formal-verification/verification/aa0532c4.w02-exact-output-retention.dfy
+M01|KILLED|exit=4|semantic=True|lemma=F1_AdmittedReadDoesNotAdmitWrite|lemmaInOutput=True|mapped=F1_AdmittedReadDoesNotAdmitWrite|obligation=F1 admitted read implies write admission
+M02|KILLED|exit=4|semantic=True|lemma=F4_ReadAuthorityAddsNoExportPermission|lemmaInOutput=True|mapped=F4_ExactMaterializationRequiresConjunction,F4_ReadAuthorityAddsNoExportPermission,PositiveRefusalExists|obligation=F4 a verified reference substitutes for operator approval
+M03|KILLED|exit=4|semantic=True|lemma=F2_NonTerminalCannotBeComplete|lemmaInOutput=True|mapped=F2_NonTerminalCannotBeComplete|obligation=F2 running/incomplete deemed complete
+M04|KILLED|exit=4|semantic=True|lemma=F2_DroppedCannotBeComplete|lemmaInOutput=True|mapped=F2_DroppedCannotBeComplete|obligation=F2 a dropped (response-truncated) record may claim completeness
+M05|KILLED|exit=4|semantic=True|lemma=F3_ExactnessImpliesEqualBytes|lemmaInOutput=True|mapped=F3_ExactnessImpliesEqualBytes|obligation=F3 retained-complete called exact without byte equality
+M06|KILLED|exit=4|semantic=True|lemma=F3_TruncatedPrefixIsNotExact|lemmaInOutput=True|mapped=F3_ExactnessImpliesEqualBytes,F3_TruncatedPrefixIsNotExact,F6_VerificationCannotRegenerateMissingBytes|obligation=F3 a truncated prefix is treated as exact
+M07|KILLED|exit=4|semantic=True|lemma=F3_LossyDecodeCollides|lemmaInOutput=True|mapped=F3_LossyDecodeCollides|obligation=F3 decoded-only text accepted as raw bytes
+M08|KILLED|exit=4|semantic=True|lemma=F3_DigestAloneCannotSubstitute|lemmaInOutput=True|mapped=F3_DigestAloneCannotSubstitute|obligation=F3 a digest/count alone substitutes for the bytes
+M09|KILLED|exit=4|semantic=True|lemma=F4_ExactMaterializationRequiresConjunction|lemmaInOutput=True|mapped=F4_ExactMaterializationRequiresConjunction,PositivePartialResidualExists|obligation=F4 readback mismatch accepted as exact materialization
+M10|KILLED|exit=4|semantic=True|lemma=F4_ReadAuthorityAddsNoExportPermission|lemmaInOutput=True|mapped=F4_ExactMaterializationRequiresConjunction,F4_ReadAuthorityAddsNoExportPermission,PositiveRefusalExists|obligation=F4 missing operator approval still exports
+M11|KILLED|exit=4|semantic=True|lemma=F5_OneScopeIsNotEveryScope|lemmaInOutput=True|mapped=F5_OneScopeIsNotEveryScope|obligation=F5 one scope called the complete snapshot
+M12|KILLED|exit=4|semantic=True|lemma=F6_ObservationCannotCreateExecution|lemmaInOutput=True|mapped=F6_ObservationCannotCreateExecution|obligation=F6 an observation triggers a launch
+M13|KILLED|exit=4|semantic=True|lemma=F5_ContentIdentityGrantsNoRevert|lemmaInOutput=True|mapped=F5_ContentIdentityGrantsNoRevert|obligation=F5 content identity grants revert authority
+M14|KILLED|exit=4|semantic=True|lemma=F1_RefusalHasZeroStartsAndEffects|lemmaInOutput=True|mapped=F1_RefusalHasZeroStartsAndEffects|obligation=F1 refusal permits a mutation
+M15|KILLED|exit=4|semantic=True|lemma=F1_PostWriteFailureMayLeaveResidual|lemmaInOutput=True|mapped=F1_PostWriteFailureMayLeaveResidual|obligation=F1 post-write residual is erased
+M16|KILLED|exit=4|semantic=True|lemma=EmptyCompleteRecordIsValid|lemmaInOutput=True|mapped=EmptyCompleteRecordIsValid,PositiveExactRecordExists,PositiveMaterializationExists,PositivePartialResidualExists|obligation=F3 empty complete record not valid (bound mis-stated)
+M17|KILLED|exit=4|semantic=True|lemma=F6_VerificationCannotRegenerateMissingBytes|lemmaInOutput=True|mapped=F6_VerificationCannotRegenerateMissingBytes|obligation=F6 verification regenerates missing bytes
+SUMMARY|mutants=17|killed=17|baselineRestored=True
+RESTORE_SHA256=33b3ca84263e63c011b81a86a6eaa95caf952f0aed5dc6422b0551dee364e910

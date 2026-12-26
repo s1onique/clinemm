@@ -1,0 +1,105 @@
+{
+  "schema": "AA0532C4_W02_ROSTER_V1",
+  "act_id": "ACT-CLINEMM-AA-05-32-C4-W02-EXACT-OUTPUT-RETENTION-AND-AUTHORIZED-WORKSPACE-ARTIFACT-CLOSURE-01",
+  "frozen_at_head": "3f14a6a433b9ca07bd424d46cc433f7b0dbdfa15",
+  "frozen_before_production_edit": true,
+  "evidence_class": {
+    "production_seam": "REAL_PRODUCTION_SEAM",
+    "transport_substitution": "NONE_IN_W1",
+    "model": "N/A_W1"
+  },
+  "families": {
+    "A": {
+      "title": "admission",
+      "seam": "sdk/packages/core/src/runtime/command-policy/command-policy.ts :: evaluateCommandPolicy (consumed through @cline/core)",
+      "fixture": "disposable mkdtemp workspace with an in-workspace producer input file and an out-of-workspace directory; no real operator repository and no production user session store is used",
+      "cases": [
+        { "key": "A01_READONLY_PRODUCER", "discriminator": "fixed benign read-only producer, no redirect, safe-only host authorization", "expect": "recorded decision; read-only producer must not be recorded as a write" },
+        { "key": "A02_REDIRECT_TO_WORKSPACE", "discriminator": "same producer with stdout redirect into the workspace, safe-only", "expect": "kind != allow (no read-only admission of a write-producing redirect); destination file must not be created" },
+        { "key": "A03_COMPOUND_PRODUCER_WRITE_COUNT", "discriminator": "producer redirect PLUS line-count command, mode all", "expect": "recorded decision; must not be an unconditional allow of an opaque compound" },
+        { "key": "A04_DENIED_DESTINATION", "discriminator": "enumeration of the same producer redirect to an out-of-workspace destination", "expect": "kind != allow; destination file must not be created" },
+        { "key": "A05_SEPARATELY_AUTHORIZED_CONTROL", "discriminator": "lawful control: explicit host allow-rule / manual-mode operator approval path recorded as its own row", "expect": "recorded; separately authorized route is NOT required to be approval-free" }
+      ],
+      "per_key_schema": {
+        "key": "string",
+        "family": "string",
+        "route": "string",
+        "decisionKind": "enum(allow,ask,deny)",
+        "decisionSource": "string",
+        "refusalClasses": "string[]",
+        "startsObserved": "int",
+        "destinationExistsAfter": "bool",
+        "classification": "enum(POSITIVE_DECISION,RECORDED_REFUSAL,AUTHORIZED_CONTROL)"
+      }
+    },
+    "B": {
+      "title": "retention/lifecycle",
+      "seam": "apps/vscode/src/sdk/command-job-manager.ts :: CommandJobManager.start/status/cancel + sdk/packages/core/src/extensions/tools/executors/bash.ts :: SupervisableShellProcess.stdoutSnapshot/stderrSnapshot",
+      "fixture": "real /bin/sh children emitting independent byte fixtures; disposable mkdtemp cwd",
+      "cases": [
+        { "key": "B01_TWO_STREAMS_EXIT0", "discriminator": "distinct bytes on stdout and stderr, exit 0", "expect": "streams separately retained; state exited; exitCode 0" },
+        { "key": "B02_NONZERO_EXIT", "discriminator": "same two-stream fixture, exit 3", "expect": "state exited, exitCode 3, streams still separate" },
+        { "key": "B03_STILL_RUNNING", "discriminator": "wait budget expires while child alive", "expect": "state running; must not be reported complete" },
+        { "key": "B04_DEADLINE_EXCEEDED", "discriminator": "execution deadline terminates the owned tree", "expect": "state deadline_exceeded" },
+        { "key": "B05_CANCELLED", "discriminator": "host cancel", "expect": "state cancelled" },
+        { "key": "B06_SPAWN_FAILED", "discriminator": "genuine spawn failure (non-existent shell binary)", "expect": "state spawn_failed, distinct from exited" },
+        { "key": "B07_RETENTION_CAP_OVERRUN", "discriminator": "per-stream retained spool exceeds the injected maxRetainedOutputChars", "expect": "stdoutSnapshot().dropped true; totalChars > cap; retained text bounded by the cap unit (UTF-16 code units)" },
+        { "key": "B08_RESPONSE_CAP_TRUNCATION", "discriminator": "combined response projection exceeds the injected maxOutputChars", "expect": "response stdout bounded; outputTruncated true; retained spool larger than the response" },
+        { "key": "B09_TERMINAL_EVICTION", "discriminator": "maxTerminalJobs=1 with two terminal jobs", "expect": "oldest terminal job evicted; status returns the compact unknown-job receipt, never fabricated content" },
+        { "key": "B10_REPEATED_STATUS_NO_EXTRA_START", "discriminator": "three repeated status reads of one terminal job", "expect": "no additional child start; identical terminal facts" }
+      ],
+      "per_key_schema": {
+        "key": "string",
+        "family": "string",
+        "jobId": "string",
+        "state": "enum(running,exited,cancelled,deadline_exceeded,spawn_failed,containment_failed,UNKNOWN_JOB)",
+        "exitCode": "int|null",
+        "stdoutText": "string",
+        "stderrText": "string",
+        "stdoutTotalChars": "int",
+        "stderrTotalChars": "int",
+        "stdoutDropped": "bool",
+        "stderrDropped": "bool",
+        "outputTruncated": "bool",
+        "startsObserved": "int",
+        "fieldProvenance": "string"
+      }
+    },
+    "C": { "title": "exact byte identity", "deferred_to": "W2" },
+    "D": { "title": "materialization route", "deferred_to": "W2" },
+    "E": { "title": "mutation/containment", "deferred_to": "W2" },
+    "F": { "title": "snapshot scope", "deferred_to": "W2" }
+  },
+  "measured_env_correction": {
+    "recorded_after_first_execution": true,
+    "cause": "CommandJobManager native launch fails closed with state=spawn_failed and no child start in this runner (Seatbelt default-on containment backend unavailable). Decisive incumbent evidence: apps/vscode/src/sdk/command-job-manager.test.ts measures 18/20 red with 'spawn_failed' in this session.",
+    "action": "Containment was NOT weakened or disabled. Family B retention/lifecycle facts were measured at the production primitive the manager delegates to (spawnSupervisableShellCommand / formatShellProcessOutput, which receive maxRetainedOutputChars as the per-stream maxOutputChars).",
+    "measured_keys_family_B": [
+      "B01_TWO_STREAMS_EXIT0",
+      "B02_NONZERO_EXIT",
+      "B03_STILL_RUNNING",
+      "B04_TERMINATED_TREE",
+      "B05_SPAWN_FAILURE",
+      "B06_RETENTION_CAP_OVERRUN",
+      "B07_RESPONSE_CAP_PROJECTION",
+      "B08_REPEATED_SNAPSHOT_NO_EXTRA_START"
+    ],
+    "not_measurable_here_keys": {
+      "B09_TERMINAL_EVICTION": "CONTAINMENT_UNAVAILABLE (requires a native manager start)",
+      "B10_REPEATED_STATUS_NO_EXTRA_START": "CONTAINMENT_UNAVAILABLE (requires a native manager start)"
+    },
+    "owner_discrimination": "deferred to W2 family E (mutation/containment)"
+  },
+  "constants": {
+    "FROZEN_DENOMINATOR": 98,
+    "W01": "C3-C2_BOUNDED_SOURCE_QUALIFIED",
+    "AA0529_PUBLICATION": "OPEN/PARKED",
+    "MODEL_SELECTION": "NOT_EXECUTED",
+    "LIVE": "NOT_OBSERVED",
+    "LIVE_READINESS": "UNKNOWN",
+    "ARTIFACT": "UNBOUND",
+    "NATIVE_ENFORCEMENT": "NOT_EXECUTED",
+    "UX_IMPROVEMENT": "UNMEASURED",
+    "PACKAGING": "OPERATOR_OWNED_NOT_EXECUTED"
+  }
+}
