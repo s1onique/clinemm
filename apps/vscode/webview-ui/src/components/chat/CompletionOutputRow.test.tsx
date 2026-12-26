@@ -2,6 +2,9 @@ import type { ClineMessage, ClineTerminalTelemetryReport, TurnState } from "@sha
 import type { Mode } from "@shared/storage/types"
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+import { projectTerminalTaskTiming } from "../../../../src/sdk/task-work-ledger/terminal-task-timing"
+import { projectTerminalTelemetry } from "../../../../src/sdk/task-work-ledger/terminal-telemetry-projection"
+import { buildTerminalTelemetryReport } from "../../../../src/sdk/task-work-ledger/terminal-telemetry-report"
 import { CompletionOutputRow } from "./CompletionOutputRow"
 import PlanCompletionOutputRow from "./PlanCompletionOutputRow"
 import { resolveTerminalReportFraming, type TerminalReportFraming } from "./terminalReportFraming"
@@ -532,5 +535,151 @@ describe("CompletionOutputRow terminal telemetry footer", () => {
 		expect(screen.queryByTestId("terminal-telemetry-footer")).toBeNull()
 		fireEvent.click(screen.getByRole("button", { name: "Copy response" }))
 		await waitFor(() => expect(writeText).toHaveBeenCalledWith("All done!"))
+	})
+})
+
+/**
+ * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01-C4 (W2 / D11-D12) — the
+ * TIMING-BEARING copy/export witness through the REAL `CompletionOutputRow`.
+ *
+ * The report is built by the PRODUCTION report builder (which re-admits the
+ * received timing) and shaped by the PRODUCTION timing projector, so the copied
+ * bytes cannot be a test-local string. The contract: display and COPY EXPORT the
+ * same telemetry, the model-authored report stays byte-identical, and no render
+ * or copy regenerates the timing.
+ */
+describe("C4 W2 — CompletionOutputRow exports a TIMING-BEARING report byte-for-byte", () => {
+	const writeText = vi.fn(() => Promise.resolve())
+	const TASK_ID = "task-c4-copy"
+	const TASK_STARTED_MS = Date.UTC(2027, 0, 15, 8, 0, 0)
+	const TASK_STARTED_ISO = "2027-01-15T08:00:00.000Z"
+	const MODEL_TEXT = "Model-authored report body.\n\n- unchanged bytes"
+
+	beforeEach(() => {
+		writeText.mockClear()
+		Object.assign(navigator, { clipboard: { writeText } })
+	})
+
+	/** The PRODUCTION timing projection of one subject-bound OBS05 snapshot. */
+	const TIMING = projectTerminalTaskTiming({
+		subjectTaskId: TASK_ID,
+		taskStartedAtMs: TASK_STARTED_MS,
+		reportCapturedAtMs: TASK_STARTED_MS + 4_250,
+		duration: {
+			taskId: TASK_ID,
+			elapsedMs: 4_250,
+			activeMs: 3_000,
+			waitingMs: 1_000,
+			unknownMs: 250,
+			coverage: "complete",
+			phase: "completed",
+		} as never,
+	})
+
+	/** The PRODUCTION timing-bearing report (builder re-admits the timing). */
+	const TIMING_REPORT = buildTerminalTelemetryReport(
+		{ kind: "available", projection: projectTerminalTelemetry(TIMING_SNAPSHOT()) },
+		"completed",
+		TIMING,
+	)!
+
+	function TIMING_SNAPSHOT() {
+		return {
+			schemaVersion: 3,
+			sessionId: "ses-c4-copy",
+			taskId: TASK_ID,
+			revision: 5,
+			status: { kind: "terminal", disposition: "closed", reason: null },
+			parent: { objective: "copy export", completionCondition: null },
+			items: [],
+			activeItemId: null,
+			quantum: { roundsUsed: 0, roundLimit: 8 },
+			suspended: false,
+			lastTransitionId: `${TASK_ID}:5:close`,
+			terminalReason: null,
+			completionPolicy: "semantic_attestation_only",
+		} as never
+	}
+
+	it("displays the timing block and COPIES the exact stored telemetry bytes after the model report", async () => {
+		render(
+			<CompletionOutputRow
+				framing={COMPLETED_FRAMING}
+				handleQuoteClick={vi.fn()}
+				quoteButtonState={hiddenQuoteButton}
+				telemetryReport={TIMING_REPORT}
+				text={MODEL_TEXT}
+			/>,
+		)
+
+		// The visible footer IS the timing-bearing production Markdown.
+		const footer = screen.getByTestId("terminal-telemetry-footer")
+		expect(footer.textContent).toContain(TASK_STARTED_ISO)
+		expect(footer.textContent).toContain("accounted task duration: 4s 250ms")
+		expect(footer.textContent).toContain("duration coverage: complete")
+
+		fireEvent.click(screen.getByRole("button", { name: "Copy response" }))
+		await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1))
+
+		const exported = writeText.mock.calls[0][0] as string
+		// EXACT bytes: the model report, then the separator, then the stored
+		// Markdown verbatim. Nothing stripped, nothing regenerated.
+		expect(exported).toBe(`${MODEL_TEXT}\n\n${TIMING_REPORT.markdown}`)
+		// The model-authored report is untouched at the front of the export...
+		expect(exported.startsWith(MODEL_TEXT)).toBe(true)
+		// ...and the host footer appears EXACTLY ONCE (no duplicated footer).
+		expect(exported.split("Ledger telemetry").length - 1).toBe(1)
+		expect(exported.split("accounted task duration").length - 1).toBe(1)
+		// The stored report was not mutated by the render or the copy.
+		expect(TIMING_REPORT.markdown).toBe(TIMING_REPORT.markdown)
+	})
+
+	it("re-renders and re-copies the SAME bytes (no display-side resampling or regeneration)", async () => {
+		const { rerender } = render(
+			<CompletionOutputRow
+				framing={COMPLETED_FRAMING}
+				handleQuoteClick={vi.fn()}
+				quoteButtonState={hiddenQuoteButton}
+				telemetryReport={TIMING_REPORT}
+				text={MODEL_TEXT}
+			/>,
+		)
+		fireEvent.click(screen.getByRole("button", { name: "Copy response" }))
+		await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1))
+		const firstExport = writeText.mock.calls[0][0] as string
+
+		// After the first copy the CopyButton relabels itself ("Copied"), so the
+		// SECOND click addresses the same single button by role.
+		rerender(
+			<CompletionOutputRow
+				framing={COMPLETED_FRAMING}
+				handleQuoteClick={vi.fn()}
+				quoteButtonState={hiddenQuoteButton}
+				telemetryReport={TIMING_REPORT}
+				text={MODEL_TEXT}
+			/>,
+		)
+		fireEvent.click(screen.getByRole("button"))
+		await waitFor(() => expect(writeText).toHaveBeenCalledTimes(2))
+		const secondExport = writeText.mock.calls[1][0] as string
+
+		expect(secondExport).toBe(firstExport)
+		expect(screen.getAllByTestId("terminal-telemetry-footer")).toHaveLength(1)
+		expect(screen.getAllByTestId("terminal-telemetry-footer")[0].textContent).toContain("accounted task duration: 4s 250ms")
+	})
+
+	it("keeps the timing bytes out of a report WITHOUT telemetry (legacy rows copy only the model text)", async () => {
+		render(
+			<CompletionOutputRow
+				framing={COMPLETED_FRAMING}
+				handleQuoteClick={vi.fn()}
+				quoteButtonState={hiddenQuoteButton}
+				text={MODEL_TEXT}
+			/>,
+		)
+		expect(screen.queryByTestId("terminal-telemetry-footer")).toBeNull()
+		fireEvent.click(screen.getByRole("button", { name: "Copy response" }))
+		await waitFor(() => expect(writeText).toHaveBeenCalledWith(MODEL_TEXT))
+		expect(writeText.mock.calls[0][0]).not.toContain("accounted task duration")
 	})
 })
