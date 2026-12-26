@@ -1707,7 +1707,13 @@ const MODEL_PHASES: Readonly<Record<string, { modelRel: string; historicVerified
 		// P05_IndependentCapCannotAuthorizeBelowThreshold clause was replaced by
 		// three corrected independent-authority clauses, plus the F01 typed
 		// cause/AppliedTerminal and F02 inject discharge additions.
-		historicVerified: 69,
+		// 69 -> 99 (ACT-CLINEMM-ESPC-03-C1-C9): the composed FINITE
+		// MIXED-TRAJECTORY CONTAINMENT result added — MixedRound/MixedStep/
+		// RunMixedRounds, the P06Surviving relation with premises H1/H2/H3, the
+		// credit/headroom potential, P06_FiniteMixedContainment, the authorized
+		// charge finiteness and the composed lexicographic rank, plus the
+		// boundary witnesses. Measured under the pinned Dafny 4.11.0.
+		historicVerified: 99,
 	},
 	F02_MODEL: {
 		modelRel: "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy",

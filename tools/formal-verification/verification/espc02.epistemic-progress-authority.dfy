@@ -926,3 +926,573 @@ lemma P07_TerminalAbsorptionIsStable(s: State, p: Policy)
 {
 }
 
+
+// ============================================================================
+// ACT-CLINEMM-ESPC-03-C1-C9 — P06 AMENDED: FINITE MIXED-TRAJECTORY CONTAINMENT
+// ============================================================================
+//
+// WHY THIS SECTION EXISTS
+// -----------------------
+// The predecessor P06 clauses above are SINGLE-STEP equations over ONE
+// homogeneous observation (P06_OverBoundLeavesStreakZero /
+// P06_OverBoundDischargedByProgress / P06_OverBoundConservedOnNonAdvance), and
+// the incumbent finite bound (`StallTerminal` / `TerminalBound`) iterates the
+// PURE NON-ADVANCING stall `StallRound` ONLY. Neither is the composed result:
+// neither bounds an ARBITRARY PERMITTED INTERLEAVING of entitled novelty,
+// exhausted novelty, non-advancing rounds, repeated or evicted retained
+// identities, cap crossings and AUTHORIZED INJECTIONS.
+//
+// This section proves that composed result over the ACTUAL composed transition
+// (`Fold` composed with the authorized recovery charge `Inject`).
+//
+// THE STANDING PREMISES — STATED, NEVER ASSUMED
+// ----------------------------------------------
+// No Dafny assumption is used. The premises are PREDICATES the caller supplies
+// and that the executable correspondence (P01-P07, R/G witness rows) DISCHARGES
+// at the real production seam:
+//
+//   (H1) NO QUALIFIED PROGRESS IN THE INTERVAL: no round is
+//        Edited/Executed/Awaiting. A productive round RESOLVES the episode and
+//        legitimately restarts the finite envelope (P03), so it is outside the
+//        interval by construction.
+//   (H2) NO ACTUAL PENDING/ACTIVE AUTHORIZED OPPORTUNITY IS HELD OPEN
+//        (`actionable == false`). A genuinely actionable opportunity is
+//        PROTECTED (P05, F08a) and IS the actual authorized intervention that
+//        leaves this interval.
+//   (H3) THE FINITE-OPPORTUNITY PRODUCTION PREMISE: the runtime's PROSPECTIVE
+//        reachability (`authorizedInterventionReachable`) does not hold a round
+//        open once the corrective authority is genuinely exhausted.
+//        Production reports `reachable` CONSERVATIVELY for a merely
+//        hypothetical future R1 (agent-runtime.ts buildTerminalAuthorityObservation)
+//        and for the R2 seam behind it. That purely prospective hold-open is NOT
+//        denied here: `P06_ProspectiveReachabilityCanHoldOpen` is its real
+//        witness. The bound below is therefore CONDITIONAL on H3 exactly as
+//        production is, and the condition is recorded, not hidden.
+//
+// PINNED Dafny 4.11.0. No assume / axiom / {:verify false}.
+
+// A REAL MIXED ROUND: the round kind, the observation fact, and the runtime's
+// OWN two intervention facts read at the terminal boundary.
+datatype MixedRound = MixedRound(
+  k: RoundKind,
+  r: RawObservation,
+  reachable: bool,
+  actionable: bool
+)
+
+// THE COMPOSED INCUMBENT ROUND: `foldExecutionRound` composed with the
+// authorized recovery charge (`applyExecutionStagnationDecision` inject).
+// The terminal authority is an OBSERVABLE of the composed state, not a
+// transition: it is proved below to fire inside the finite envelope.
+function MixedStep(s: State, m: MixedRound, p: Policy): State {
+  var f := Fold(s, m.k, m.r, p);
+  if Injectable(f, p) then Inject(f) else f
+}
+
+function RunMixedRounds(s: State, rounds: seq<MixedRound>, p: Policy): State
+  decreases |rounds|
+{
+  if |rounds| == 0 then s
+  else RunMixedRounds(MixedStep(s, rounds[0], p), rounds[1..], p)
+}
+
+// One-step unfolding of the composed runner (keeps concrete witness proofs
+// inside the verifier's default fuel).
+lemma P06_RunMixedRoundsUnfold(s: State, m: MixedRound, rest: seq<MixedRound>, p: Policy)
+  ensures RunMixedRounds(s, [m] + rest, p) == RunMixedRounds(MixedStep(s, m, p), rest, p)
+{
+}
+
+// ONE SURVIVING COMPOSED ROUND: enabled policy, no qualified progress, no
+// actual pending/active opportunity, NO applied terminal cause, NO authorized
+// recovery charge, and the finite-opportunity premise H3. This is the exact
+// surviving alternative to "bounded terminal" or "actual authorized finite
+// intervention" — the transition relation whose finiteness is proved below.
+predicate P06Surviving(s: State, m: MixedRound, p: Policy) {
+  var f := Fold(s, m.k, m.r, p);
+  p.enabled &&
+  !ProductiveKind(m.k) &&
+  !m.actionable &&
+  AppliedTerminal(f, m.k, p, m.reachable, m.actionable) == NoTermination &&
+  !Injectable(f, p) &&
+  (f.streak >= p.threshold && !CorrectiveAvailable(f, p) ==> !m.reachable)
+}
+
+// A whole surviving trace: every round is a surviving composed round.
+predicate P06SurvivingTrace(s: State, rounds: seq<MixedRound>, p: Policy)
+  decreases |rounds|
+{
+  if |rounds| == 0 then true
+  else P06Surviving(s, rounds[0], p) &&
+       P06SurvivingTrace(MixedStep(s, rounds[0], p), rounds[1..], p)
+}
+
+// ---- the rank -----------------------------------------------------------------
+
+// MulAdd monotonicity in its second argument (needed by the credit weight).
+lemma MulAddMono(a: nat, b: nat, c: nat)
+  requires b <= c
+  ensures MulAdd(a, b) <= MulAdd(a, c)
+  decreases c
+{
+  if c == 0 {
+  } else if b <= c - 1 {
+    MulAddMono(a, b, c - 1);
+  } else {
+    assert b == c;
+  }
+}
+
+lemma MulAddStep(a: nat, b: nat)
+  requires b >= 1
+  ensures MulAdd(a, b) == a + MulAdd(a, b - 1)
+{
+}
+
+lemma MulAddZero(a: nat)
+  ensures MulAdd(a, 0) == 0
+{
+}
+
+// THE THREE FINITE HEADROOMS of the composed state:
+//   credit        — remaining ENTITLEMENT credits (graceBound - novel): each
+//                   ADMITTED NOVELTY that is granted consumes exactly one, and
+//                   no surviving round replenishes it.
+//   overHeadroom  — remaining INDEPENDENT over-bound headroom below the policy
+//                   threshold (threshold - 1 - overBound).
+//   streakHeadroom— remaining consecutive-non-advancement headroom below the
+//                   policy threshold (threshold - 1 - streak).
+function P06NoveltyCredit(s: State, p: Policy): nat { NatSub(p.graceBound, s.novel) }
+function P06OverHeadroom(s: State, p: Policy): nat {
+  NatSub(NatSub(p.threshold, 1), s.overBound)
+}
+function P06StreakHeadroom(s: State, p: Policy): nat {
+  NatSub(NatSub(p.threshold, 1), s.streak)
+}
+
+// The credit weight strictly DOMINATES the two headroom increases a credit
+// consumption can cause (both headrooms RETURN to threshold - 1 when the
+// novelty round resets the streak and the over-bound run).
+function P06CreditWeight(p: Policy): nat {
+  MulAdd(p.threshold, NatSub(p.threshold, 1)) + NatSub(p.threshold, 1) + 1
+}
+
+// THE WELL-FOUNDED POTENTIAL. It reads ONLY the finite counters — never an
+// identity, never the retained history — so the result is history-agnostic: it
+// holds for arbitrary identity churn, repeated and evicted retained identities,
+// because every granted novelty consumes a credit whichever identity it is.
+function P06Potential(s: State, p: Policy): nat {
+  MulAdd(P06CreditWeight(p), P06NoveltyCredit(s, p)) +
+  MulAdd(p.threshold, P06OverHeadroom(s, p)) +
+  P06StreakHeadroom(s, p)
+}
+
+// The largest potential any normalized state (streak, overBound <= threshold-1)
+// can hold: the explicit finite bound therefore depends on the POLICY alone.
+function P06MaxPotential(p: Policy): nat {
+  MulAdd(P06CreditWeight(p), p.graceBound) +
+  MulAdd(p.threshold, NatSub(p.threshold, 1)) +
+  NatSub(p.threshold, 1)
+}
+
+// THE EXPLICIT FINITE BOUND: the composed interval cannot continue surviving
+// for longer than this.
+function P06Bound(s: State, p: Policy): nat { 1 + P06MaxPotential(p) }
+
+lemma P06_PotentialWithinMax(s: State, p: Policy)
+  requires p.threshold > 0
+  ensures P06Potential(s, p) <= P06MaxPotential(p)
+{
+  MulAddMono(P06CreditWeight(p), P06NoveltyCredit(s, p), p.graceBound);
+  MulAddMono(p.threshold, P06OverHeadroom(s, p), NatSub(p.threshold, 1));
+}
+
+// ---- STEP 1: a surviving round lands in a NORMALIZED state ---------------------
+//
+// Neither the streak nor the over-bound run can be AT OR OVER the ordinary
+// threshold after a surviving round: at/over the threshold the ordinary branch
+// decides on (reachable || CorrectiveAvailable), and BOTH of those put the
+// round outside the surviving relation (an available corrective authority
+// CHARGES it; a merely prospective reachability is excluded by H3, and an
+// ACTUAL opportunity by H2).
+lemma P06_SurvivingPostStateBounded(s: State, m: MixedRound, p: Policy)
+  requires p.enabled && p.threshold > 0
+  requires P06Surviving(s, m, p)
+  ensures var f := Fold(s, m.k, m.r, p);
+          f.streak < p.threshold && f.overBound < p.threshold
+  ensures MixedStep(s, m, p) == Fold(s, m.k, m.r, p)
+{
+  var f := Fold(s, m.k, m.r, p);
+  assert p.enabled && !ProductiveKind(m.k) && !m.actionable;
+  assert AppliedTerminal(f, m.k, p, m.reachable, m.actionable) == NoTermination;
+  assert !Injectable(f, p);
+  if f.streak >= p.threshold {
+    // the ordinary branch
+    assert AppliedTerminal(f, m.k, p, m.reachable, m.actionable) ==
+      (if m.reachable then NoTermination
+       else if CorrectiveAvailable(f, p) then NoTermination
+       else RecoveryExhausted);
+    assert m.reachable || CorrectiveAvailable(f, p);
+    if CorrectiveAvailable(f, p) {
+      assert Injectable(f, p);
+      assert false;
+    }
+    assert m.reachable;
+    assert !CorrectiveAvailable(f, p);
+    assert f.streak >= p.threshold && !CorrectiveAvailable(f, p) ==> !m.reachable;
+    assert false;
+  }
+  assert f.streak < p.threshold;
+  // below the threshold the independent branch decides, gated ONLY on the
+  // ACTUAL actionable fact
+  assert AppliedTerminal(f, m.k, p, m.reachable, m.actionable) ==
+    (if f.overBound >= p.threshold && !m.actionable then
+       ReconnaissanceContinuationExhausted
+     else NoTermination);
+  assert !(f.overBound >= p.threshold);
+  assert f.overBound < p.threshold;
+  assert MixedStep(s, m, p) == f;
+}
+
+// ---- STEP 2: THE POTENTIAL STRICTLY DECREASES ON A SURVIVING ROUND -------------
+lemma P06_PotentialDecreases(s: State, m: MixedRound, p: Policy)
+  requires p.enabled && p.threshold > 0
+  requires s.streak < p.threshold && s.overBound < p.threshold
+  requires P06Surviving(s, m, p)
+  ensures P06Potential(MixedStep(s, m, p), p) < P06Potential(s, p)
+{
+  var f := Fold(s, m.k, m.r, p);
+  P06_SurvivingPostStateBounded(s, m, p);
+  assert MixedStep(s, m, p) == f;
+  var t := p.threshold;
+  var w := P06CreditWeight(p);
+  assert !ProductiveKind(m.k);
+  if m.k == Inspected && EstablishesNewEvidence(s, m.r) && ContinuationGranted(s, p) {
+    // (a) THE ENTITLED ADVANCE: one credit consumed, streak and over-bound run
+    //     reset. The credit weight dominates both resets.
+    assert f == Advancing(s, m.r);
+    assert s.novel < p.graceBound;
+    assert P06NoveltyCredit(f, p) == P06NoveltyCredit(s, p) - 1;
+    assert P06OverHeadroom(f, p) == NatSub(t, 1);
+    assert P06StreakHeadroom(f, p) == NatSub(t, 1);
+    MulAddStep(w, P06NoveltyCredit(s, p));
+    assert MulAdd(w, P06NoveltyCredit(s, p)) ==
+           w + MulAdd(w, P06NoveltyCredit(s, p) - 1);
+    assert MulAdd(w, P06NoveltyCredit(f, p)) == MulAdd(w, P06NoveltyCredit(s, p) - 1);
+    assert MulAdd(w, P06NoveltyCredit(s, p)) - MulAdd(w, P06NoveltyCredit(f, p)) == w;
+    assert MulAdd(t, NatSub(t, 1)) == MulAdd(t, NatSub(t, 1)) ;
+    assert w == MulAdd(t, NatSub(t, 1)) + NatSub(t, 1) + 1;
+    // the headrooms the reset RETURNS are dominated by the consumed credit
+    assert MulAdd(t, P06OverHeadroom(f, p)) - MulAdd(t, P06OverHeadroom(s, p)) <=
+           MulAdd(t, NatSub(t, 1));
+    assert P06StreakHeadroom(f, p) - P06StreakHeadroom(s, p) <= NatSub(t, 1);
+    assert P06Potential(s, p) - P06Potential(f, p) ==
+           w + MulAdd(t, P06OverHeadroom(s, p)) + P06StreakHeadroom(s, p) -
+           MulAdd(t, NatSub(t, 1)) - NatSub(t, 1);
+  } else if m.k == Inspected && EstablishesNewEvidence(s, m.r) {
+    // (b) THE EXHAUSTED-ENTITLEMENT ADVANCE: the entitlement is conserved, the
+    //     independent over-bound run advances, the streak breaks.
+    assert f == ExhaustedAdvance(s, m.r);
+    assert P06NoveltyCredit(f, p) == P06NoveltyCredit(s, p);
+    assert f.overBound == s.overBound + 1;
+    assert f.streak == 0;
+    assert s.overBound < NatSub(t, 1);
+    assert P06OverHeadroom(f, p) == P06OverHeadroom(s, p) - 1;
+    assert MulAdd(t, P06OverHeadroom(s, p)) ==
+           t + MulAdd(t, P06OverHeadroom(f, p));
+    assert P06StreakHeadroom(f, p) == NatSub(t, 1);
+    assert P06Potential(f, p) ==
+           MulAdd(w, P06NoveltyCredit(s, p)) + MulAdd(t, P06OverHeadroom(f, p)) +
+           NatSub(t, 1);
+    assert P06Potential(s, p) ==
+           MulAdd(w, P06NoveltyCredit(s, p)) + MulAdd(t, P06OverHeadroom(s, p)) +
+           P06StreakHeadroom(s, p);
+    // the independent over-bound run advanced by one (t of potential), the
+    // streak headroom returned to threshold - 1 (at most t - 1 of potential):
+    // the net decrease is (streak headroom) + 1 >= 1.
+    assert P06Potential(s, p) - P06Potential(f, p) ==
+           t + P06StreakHeadroom(s, p) - NatSub(t, 1);
+    assert P06Potential(s, p) - P06Potential(f, p) == P06StreakHeadroom(s, p) + 1;
+  } else {
+    // (d) THE GENUINE NON-ADVANCING ROUND: the streak climbs once, the
+    //     over-bound run and the entitlement are conserved.
+    assert f == Charged(s, m.r);
+    assert P06NoveltyCredit(f, p) == P06NoveltyCredit(s, p);
+    assert P06OverHeadroom(f, p) == P06OverHeadroom(s, p);
+    assert f.streak == s.streak + 1;
+    assert P06StreakHeadroom(f, p) == P06StreakHeadroom(s, p) - 1;
+    assert P06Potential(s, p) == P06Potential(f, p) + 1;
+  }
+}
+
+// ---- STEP 3: THE EXPLICIT FINITE BOUND FOR A SURVIVING TRACE -------------------
+lemma P06_SurvivingTraceBounded(s: State, rounds: seq<MixedRound>, p: Policy)
+  requires p.enabled && p.threshold > 0
+  requires s.streak < p.threshold && s.overBound < p.threshold
+  requires P06SurvivingTrace(s, rounds, p)
+  ensures |rounds| <= P06Potential(s, p)
+  decreases P06Potential(s, p)
+{
+  if |rounds| > 0 {
+    var m := rounds[0];
+    P06_SurvivingPostStateBounded(s, m, p);
+    P06_PotentialDecreases(s, m, p);
+    assert P06SurvivingTrace(MixedStep(s, m, p), rounds[1..], p);
+    P06_SurvivingTraceBounded(MixedStep(s, m, p), rounds[1..], p);
+    assert |rounds| == 1 + |rounds[1..]|;
+  }
+}
+
+// THE MAIN P06 THEOREM (explicit finite bound, arbitrary initial state).
+//
+// A no-qualified-progress, no-actual-opportunity, finite-opportunity interval
+// that neither applies a terminal cause nor applies an authorized recovery
+// charge CANNOT BE LONGER THAN P06Bound(s, p) — a finite function of the
+// configured policy alone. The bound reads no identity and no retained
+// history, so it covers arbitrary identity churn: repeated retained
+// identities, mixed known+new batches and identities that were EVICTED and
+// became novel again relative to the retained union.
+lemma P06_FiniteMixedContainment(s: State, rounds: seq<MixedRound>, p: Policy)
+  requires p.enabled && p.threshold > 0
+  requires P06SurvivingTrace(s, rounds, p)
+  ensures |rounds| <= P06Bound(s, p)
+{
+  if |rounds| == 0 {
+  } else {
+    var m := rounds[0];
+    P06_SurvivingPostStateBounded(s, m, p);
+    var s1 := MixedStep(s, m, p);
+    P06_SurvivingTraceBounded(s1, rounds[1..], p);
+    P06_PotentialWithinMax(s1, p);
+    assert |rounds| == 1 + |rounds[1..]|;
+    assert |rounds| <= 1 + P06Potential(s1, p);
+  }
+}
+
+// ---- STEP 4: THE AUTHORIZED RECOVERY CHARGES ARE FINITE ------------------------
+//
+// The OTHER escape from a surviving round is an ACTUAL AUTHORIZED RECOVERY
+// CHARGE. It is not free: it consumes one unit of the FINITE EFFECTIVE
+// RECOVERY AUTHORITY (the episode allowance AND the run ceiling), which no
+// round inside a no-qualified-progress interval can replenish.
+function P06ChargeCount(s: State, rounds: seq<MixedRound>, p: Policy): nat
+  decreases |rounds|
+{
+  if |rounds| == 0 then 0
+  else if Injectable(Fold(s, rounds[0].k, rounds[0].r, p), p) then
+    1 + P06ChargeCount(MixedStep(s, rounds[0], p), rounds[1..], p)
+  else
+    P06ChargeCount(MixedStep(s, rounds[0], p), rounds[1..], p)
+}
+
+// (H1) of the interval: no qualified progress.
+predicate P06NoQualifiedProgress(rounds: seq<MixedRound>) {
+  forall i :: 0 <= i < |rounds| ==> !ProductiveKind(rounds[i].k)
+}
+
+lemma MinAuthorityInjectionCharges(s: State, p: Policy)
+  requires CorrectiveAvailable(s, p)
+  ensures MinAuthority(Inject(s), p) == MinAuthority(s, p) - 1
+{
+  var a := NatSub(p.episodeAllowance, s.episodeCharges);
+  var b := NatSub(p.runCeiling, s.runCharges);
+  assert a >= 1 && b >= 1;
+  assert NatSub(p.episodeAllowance, s.episodeCharges + 1) == a - 1;
+  assert NatSub(p.runCeiling, s.runCharges + 1) == b - 1;
+  assert MinNat(a - 1, b - 1) == MinNat(a, b) - 1;
+}
+
+lemma MinAuthorityConservedOnFold(s: State, k: RoundKind, r: RawObservation, p: Policy)
+  requires !ProductiveKind(k)
+  ensures MinAuthority(Fold(s, k, r, p), p) == MinAuthority(s, p)
+{
+}
+
+lemma P06_AuthorizedChargesFinite(s: State, rounds: seq<MixedRound>, p: Policy)
+  requires p.enabled && p.threshold > 0
+  requires P06NoQualifiedProgress(rounds)
+  ensures P06ChargeCount(s, rounds, p) <= MinAuthority(s, p)
+  decreases |rounds|
+{
+  if |rounds| == 0 {
+  } else {
+    var m := rounds[0];
+    assert !ProductiveKind(m.k);
+    var f := Fold(s, m.k, m.r, p);
+    MinAuthorityConservedOnFold(s, m.k, m.r, p);
+    if Injectable(f, p) {
+      assert CorrectiveAvailable(f, p);
+      MinAuthorityInjectionCharges(f, p);
+      assert MixedStep(s, m, p) == Inject(f);
+      assert MinAuthority(MixedStep(s, m, p), p) == MinAuthority(s, p) - 1;
+      P06_AuthorizedChargesFinite(MixedStep(s, m, p), rounds[1..], p);
+      assert P06ChargeCount(s, rounds, p) ==
+             1 + P06ChargeCount(MixedStep(s, m, p), rounds[1..], p);
+    } else {
+      assert MixedStep(s, m, p) == f;
+      assert MinAuthority(MixedStep(s, m, p), p) == MinAuthority(s, p);
+      P06_AuthorizedChargesFinite(MixedStep(s, m, p), rounds[1..], p);
+      assert P06ChargeCount(s, rounds, p) ==
+             P06ChargeCount(MixedStep(s, m, p), rounds[1..], p);
+    }
+  }
+}
+
+// ---- STEP 5: THE COMPOSED RANK OVER THE ACTUAL COMPOSED TRANSITION -------------
+//
+// On the ACTUAL composed transition (`Fold` composed with the authorized
+// recovery charge) every no-qualified-progress round that applies no terminal
+// cause STRICTLY DECREASES the lexicographic rank
+//     ( remaining effective recovery authority , P06Potential )
+// — an authorized injection charges one unit of the finite recovery authority
+// and restarts the headroom ladder (first coordinate, strictly); a surviving
+// round consumes credit or independent/streak headroom (second coordinate).
+// The rank is over nat x nat, so it is WELL-FOUNDED: no infinite
+// no-qualified-progress, no-terminal trajectory exists, and every escape from
+// the interval is either an APPLIED TERMINAL CAUSE or an ACTUAL AUTHORIZED
+// CHARGE of finite recovery authority.
+lemma P06_ComposedRankDecreases(s: State, m: MixedRound, p: Policy)
+  requires p.enabled && p.threshold > 0
+  requires s.streak < p.threshold && s.overBound < p.threshold
+  requires !ProductiveKind(m.k)
+  requires !m.actionable
+  requires AppliedTerminal(Fold(s, m.k, m.r, p), m.k, p, m.reachable, m.actionable) ==
+             NoTermination
+  requires (Fold(s, m.k, m.r, p).streak >= p.threshold &&
+           !CorrectiveAvailable(Fold(s, m.k, m.r, p), p)) ==> !m.reachable
+  ensures MinAuthority(MixedStep(s, m, p), p) < MinAuthority(s, p) ||
+          (MinAuthority(MixedStep(s, m, p), p) == MinAuthority(s, p) &&
+           P06Potential(MixedStep(s, m, p), p) < P06Potential(s, p))
+{
+  var f := Fold(s, m.k, m.r, p);
+  MinAuthorityConservedOnFold(s, m.k, m.r, p);
+  if Injectable(f, p) {
+    assert CorrectiveAvailable(f, p);
+    MinAuthorityInjectionCharges(f, p);
+    assert MixedStep(s, m, p) == Inject(f);
+    assert MinAuthority(MixedStep(s, m, p), p) == MinAuthority(s, p) - 1;
+  } else {
+    assert P06Surviving(s, m, p);
+    P06_PotentialDecreases(s, m, p);
+    assert MixedStep(s, m, p) == f;
+  }
+}
+
+// ---- STEP 6: THE WITNESSES — THE PREMISES ARE REAL, NOT VACUOUS -----------------
+//
+// (a) AN ALTERNATING MIXED TRAJECTORY REACHES THE INDEPENDENT CAP, below the
+//     ordinary streak threshold, and the independent cause is what fires. This
+//     is the trajectory the predecessor P06 one-step lemmas could not bound: a
+//     NON-ADVANCING round raises the streak and conserves the over-bound run,
+//     an EXHAUSTED-ENTITLEMENT NOVEL round breaks the streak AND advances the
+//     over-bound run. Alternating them climbs the independent headroom while
+//     the streak never reaches the ordinary threshold.
+lemma P06_AlternatingMixedTrajectoryReachesIndependentCap()
+  ensures exists p: Policy, s: State, rounds: seq<MixedRound> ::
+            p.enabled && p.threshold > 0 &&
+            P06NoQualifiedProgress(rounds) &&
+            RunMixedRounds(s, rounds, p).streak < p.threshold &&
+            RunMixedRounds(s, rounds, p).overBound >= p.threshold &&
+            AppliedTerminal(RunMixedRounds(s, rounds, p), Inspected, p, true, false) ==
+              ReconnaissanceContinuationExhausted
+{
+  // threshold 3, allowance 2, run ceiling 4, entitlement credit bound 2.
+  var p := Policy(3, 2, 4, 2, true);
+  // the entitlement is ALREADY SPENT (novel == graceBound == 2), so every
+  // admitted novel inspection is an EXHAUSTED-ENTITLEMENT advance.
+  var s := State(0, 0, 0, 2, {}, 0, false);
+  var n1 := MixedRound(Inspected, RawObservation(true, true, true, {Identity(1)}), false, false);
+  var n2 := MixedRound(Inspected, RawObservation(true, true, true, {Identity(2)}), false, false);
+  var n3 := MixedRound(Inspected, RawObservation(true, true, true, {Identity(3)}), false, false);
+  var st := MixedRound(Inspected, EmptyObservation(), false, false);
+  // novel, non-advance, novel, non-advance, novel
+  //   over-bound run 0 -> 1 -> 1 -> 2 -> 2 -> 3
+  //   streak         0 -> 0 -> 1 -> 0 -> 1 -> 0
+  var rounds := [n1, st, n2, st, n3];
+  assert P06NoQualifiedProgress(rounds);
+  var s1 := MixedStep(s, rounds[0], p);
+  var s2 := MixedStep(s1, rounds[1], p);
+  var s3 := MixedStep(s2, rounds[2], p);
+  var s4 := MixedStep(s3, rounds[3], p);
+  var s5 := MixedStep(s4, rounds[4], p);
+  assert s1.streak == 0 && s1.overBound == 1;
+  assert s2.streak == 1 && s2.overBound == 1;
+  assert s3.streak == 0 && s3.overBound == 2;
+  assert s4.streak == 1 && s4.overBound == 2;
+  assert s5.streak == 0 && s5.overBound == 3;
+  P06_RunMixedRoundsUnfold(s, n1, [st, n2, st, n3], p);
+  P06_RunMixedRoundsUnfold(s1, st, [n2, st, n3], p);
+  P06_RunMixedRoundsUnfold(s2, n2, [st, n3], p);
+  P06_RunMixedRoundsUnfold(s3, st, [n3], p);
+  P06_RunMixedRoundsUnfold(s4, n3, [], p);
+  assert RunMixedRounds(s, rounds, p) == s5;
+  assert s5.streak < p.threshold && s5.overBound >= p.threshold;
+  assert AppliedTerminal(s5, Inspected, p, true, false) ==
+           ReconnaissanceContinuationExhausted;
+}
+
+// (b) THE HONEST BOUNDARY: a merely PROSPECTIVE reachability does hold a
+//     round open once the corrective authority is exhausted. This witness is
+//     why the bound is CONDITIONAL on premise H3 — and it is the production
+//     fact (`isAuthorizedInterventionReachable()` is deliberately
+//     conservative). Nothing here claims such a state terminates.
+lemma P06_ProspectiveReachabilityCanHoldOpen()
+  ensures exists p: Policy, s: State ::
+            p.enabled && s.streak >= p.threshold && !CorrectiveAvailable(s, p) &&
+            AppliedTerminal(s, Inspected, p, true, false) == NoTermination
+{
+  var p := Policy(3, 2, 4, 2, true);
+  var s := State(3, 2, 4, 2, {}, 0, false);
+  assert s.streak >= p.threshold;
+  assert !CorrectiveAvailable(s, p);
+  assert AppliedTerminal(s, Inspected, p, true, false) == NoTermination;
+}
+
+// (c) AN ACTUAL PENDING/ACTIVE OPPORTUNITY IS PROTECTED AND IS THE AUTHORIZED
+//     INTERVENTION THAT LEAVES THE INTERVAL — never preempted, even above the
+//     independent cap and below the ordinary threshold.
+lemma P06_ActionableOpportunityIsProtected()
+  ensures exists p: Policy, s: State ::
+            p.enabled && s.streak < p.threshold && s.overBound >= p.threshold &&
+            AppliedTerminal(s, Inspected, p, true, true) == NoTermination
+{
+  var p := Policy(3, 2, 4, 2, true);
+  var s := State(0, 0, 0, 2, {}, 3, false);
+  assert AppliedTerminal(s, Inspected, p, true, true) == NoTermination;
+}
+
+// (d) AN AUTHORIZED R1 INJECTION IS NOT FREE: it charges one unit of the
+//     finite recovery authority, restarts the streak and DISCHARGES the
+//     over-bound run, while CONSERVING the entitlement (it never buys fresh
+//     reconnaissance grace).
+lemma P06_AuthorizedInjectionChargesFiniteAuthority()
+  ensures exists p: Policy, s: State ::
+            p.enabled && s.streak >= p.threshold && CorrectiveAvailable(s, p) &&
+            MinAuthority(Inject(s), p) == MinAuthority(s, p) - 1 &&
+            Inject(s).streak == 0 && Inject(s).overBound == 0 &&
+            Inject(s).novel == s.novel
+{
+  var p := Policy(3, 2, 4, 2, true);
+  var s := State(3, 0, 0, 2, {}, 3, false);
+  assert CorrectiveAvailable(s, p);
+  MinAuthorityInjectionCharges(s, p);
+}
+
+// (e) THE BOUND IS HISTORY-AGNOSTIC: the potential reads only the finite
+//     counters. Two states that differ ONLY in their retained identity history
+//     have the same potential, so identity churn (repeated retained identities,
+//     mixed known+new batches, EVICTED identities that become novel again
+//     relative to the retained union) can neither enlarge nor defeat the bound
+//     — it can only consume the finitely many credits.
+lemma P06_BoundIsHistoryAgnostic()
+  ensures exists p: Policy, sA: State, sB: State ::
+            sA.seen != sB.seen &&
+            P06Potential(sA, p) == P06Potential(sB, p)
+{
+  var p := Policy(3, 2, 4, 2, true);
+  var sA := State(0, 0, 0, 2, {}, 0, false);
+  var sB := State(0, 0, 0, 2, {Identity(1), Identity(2)}, 0, false);
+  assert sA.seen != sB.seen;
+  assert P06Potential(sA, p) == P06Potential(sB, p);
+}
+
