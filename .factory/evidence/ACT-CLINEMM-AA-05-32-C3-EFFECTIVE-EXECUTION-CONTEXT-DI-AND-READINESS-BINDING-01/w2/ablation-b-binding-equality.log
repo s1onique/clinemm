@@ -1,0 +1,40 @@
+(node:28649) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:28670) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/aa0532c3.effective-execution-context-binding.witness.test.ts (8 tests | 1 failed) 476ms
+     ✓ r1-env-isolation: the ambient fixture is reachable only through the inherited PATH 2ms
+     ✓ r1-explicit-control: an explicit environment starts ONLY its own child and is accepted 250ms
+     ✓ r1-throwing-resolver: a throwing configured resolver refuses with zero attempts, zero starts and zero accepted observations 1ms
+     ✓ r1-undefined-resolver: an undefined configured environment refuses with zero attempts, zero starts and zero accepted observations 1ms
+     ✓ r1-absent-resolver: with NO execution-context binding declared the producer must not start a foreign child or record a positive 1ms
+     ✓ r1-control-unknown-identity: an unknown tool identity launches nothing 0ms
+     × r2-equal-label-cross-context: a receipt recorded in environment A must not promote the label-identical environment B 214ms
+     ✓ r2-absent-b-control: B's own genuine absence is an OBSERVED absence, not A's positive 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/aa0532c3.effective-execution-context-binding.witness.test.ts > aa0532c3 W1-R2 — a retained receipt must not cross an effective-context boundary > r2-equal-label-cross-context: a receipt recorded in environment A must not promote the label-identical environment B
+AssertionError: expected 'KNOWN_AVAILABLE' not to be 'KNOWN_AVAILABLE' // Object.is equality
+ ❯ src/sdk/aa0532c3.effective-execution-context-binding.witness.test.ts:444:42
+    442|   expect(forA.entries[0]?.readiness).toBe("KNOWN_AVAILABLE")
+    443|   // The defect: A's retained receipt must not make B KNOWN_AVAILABLE.
+    444|   expect(forB.entries[0]?.readiness).not.toBe("KNOWN_AVAILABLE")
+       |                                          ^
+    445|  })
+    446|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  18:25:33
+   Duration  4.89s (transform 3.15s, setup 4.25s, import 51ms, tests 476ms, environment 0ms)
+

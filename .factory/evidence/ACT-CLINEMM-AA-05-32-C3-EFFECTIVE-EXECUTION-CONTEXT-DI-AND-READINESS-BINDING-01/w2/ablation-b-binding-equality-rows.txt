@@ -1,0 +1,8 @@
+AA0532C3_OBS|r1-env-isolation|ambientOnInheritedPath=true|configuredDirOnInheritedPath=false|fixtureDirsDistinct=true
+AA0532C3_OBS|r1-explicit-control|executed=true|outcome=VERIFIED_AVAILABLE|recorded=true|reason=identity_observed|attempts=1|started=ambient:0,configured-a:1,configured-garbage:0|acceptedDelta=1|consumerReadiness=KNOWN_AVAILABLE
+AA0532C3_OBS|r1-throwing-resolver|executed=false|outcome=VERIFICATION_REFUSED|recorded=false|reason=configured_execution_environment_threw|attempts=0|started=ambient:0,configured-a:0,configured-garbage:0|acceptedDelta=0|consumerReadiness=UNKNOWN
+AA0532C3_OBS|r1-undefined-resolver|executed=false|outcome=VERIFICATION_REFUSED|recorded=false|reason=configured_execution_environment_undefined|attempts=0|started=ambient:0,configured-a:0,configured-garbage:0|acceptedDelta=0|consumerReadiness=UNKNOWN
+AA0532C3_OBS|r1-absent-resolver|executed=false|outcome=VERIFICATION_REFUSED|recorded=false|reason=execution_environment_unbound|attempts=0|started=ambient:0,configured-a:0,configured-garbage:0|acceptedDelta=0|consumerReadiness=UNKNOWN
+AA0532C3_OBS|r1-control-unknown-identity|outcome=VERIFICATION_REFUSED|reason=unknown_tool_identity|attempts=0|totalStarts=0|acceptedDelta=0
+AA0532C3_OBS|r2-equal-label-cross-context|startedA=ambient:0,configured-a:1,configured-garbage:0|startedB=ambient:0,configured-a:0,configured-garbage:1|acceptedDeltaA=1|acceptedDeltaB=0|readinessForA=KNOWN_AVAILABLE|reasonForA=TRUSTED_OBSERVATION_OBSERVED_AVAILABLE|readinessForB=KNOWN_AVAILABLE|reasonForB=TRUSTED_OBSERVATION_OBSERVED_AVAILABLE|labelsIdentical=true
+AA0532C3_OBS|r2-absent-b-control|executed=true|outcome=OBSERVED_UNAVAILABLE|reason=identity_absent|attempts=1|totalStarts=0|recorded=true|consumerReadiness=KNOWN_UNAVAILABLE

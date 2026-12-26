@@ -1,0 +1,338 @@
+(node:23690) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:23710) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23709) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23711) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23705) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23707) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23706) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23712) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23713) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/aa0532c3.effective-execution-context-binding.witness.test.ts (8 tests | 8 skipped) 4ms
+     ↓ r1-env-isolation: the ambient fixture is reachable only through the inherited PATH
+     ↓ r1-explicit-control: an explicit environment starts ONLY its own child and is accepted
+     ↓ r1-throwing-resolver: a throwing configured resolver refuses with zero attempts, zero starts and zero accepted observations
+     ↓ r1-undefined-resolver: an undefined configured environment refuses with zero attempts, zero starts and zero accepted observations
+     ↓ r1-absent-resolver: with NO execution-context binding declared the producer must not start a foreign child or record a positive
+     ↓ r1-control-unknown-identity: an unknown tool identity launches nothing
+     ↓ r2-equal-label-cross-context: a receipt recorded in environment A must not promote the label-identical environment B
+     ↓ r2-absent-b-control: B's own genuine absence is an OBSERVED absence, not A's positive
+ ✓ src/sdk/aa0532.execution-context-and-exact-output-retention.witness.test.ts (6 tests) 5ms
+ ✓ src/sdk/aa0524c1.dogfood-readiness-provider.witness.test.ts (13 tests) 25ms
+ ❯ src/sdk/aa0524c2.actual-verification-producer.witness.test.ts (17 tests | 2 failed) 3526ms
+     × verifies a real fixture tool and delivers a POSITIVE context-bound readiness status 182ms
+     ✓ the operator report is bounded and discloses no path, environment or output  468ms
+     ✓ a look-alike authorization that was NOT minted is refused without invoking anything 1ms
+     ✓ an UNTRUSTED workspace refuses the whole operation 1ms
+     ✓ an UNDEFINED trust fact is treated exactly like an untrusted workspace 1ms
+     ✓ an authorization for a SUPERSEDED context is refused as context_changed 1ms
+     ✓ a DISPOSED provider refuses to accept an observation 1ms
+     ✓ an arbitrary unknown tool identity is refused WITHOUT invoking anything  453ms
+     ✓ exit 0 WITHOUT the required identity evidence is INCONCLUSIVE, not positive  479ms
+     ✓ a non-zero exit is FAILED, never absence and never success  496ms
+     ✓ an invocation TIMEOUT is INCONCLUSIVE and records nothing 84ms
+     ✓ an ALREADY-ABORTED signal short-circuits to INCONCLUSIVE without invoking 1ms
+     ✓ constructing the producer does NOT invoke anything (no activation execution) 1ms
+     ✓ a read/status request does NOT trigger verification 2ms
+     ✓ an unrelated model failure does NOT start a verification (outcome conserved) 2ms
+     × N03/N05 independent attempts and Q03 no-tests stay distinct from readiness 400ms
+     ✓ emits production-observed rows for the required comparator keys  954ms
+ ✓ src/sdk/toolchain-readiness-diagnostic.test.ts (13 tests) 12ms
+ ✓ src/sdk/aa0524.context-bound-toolchain-readiness.witness.test.ts (20 tests) 23ms
+ ✓ src/sdk/aa0531.generic-dependency-context.witness.test.ts (24 tests) 1549ms
+ ❯ src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts (17 tests | 3 failed) 7129ms
+     ✓ the closed catalog is exactly five fixed identities; four old entries unchanged; nix is --version only 2ms
+     ✓ an unknown identity is refused with zero start; nix still verifies through the fixed path  491ms
+     ✓ a pre-extension subset grant excluding Nix never launches Nix 3ms
+     ✓ forged and missing grants authorize nothing (zero launch, zero record) 1ms
+     ✓ untrusted / undefined trust / changed context refuse; declined consent launches nothing 2ms
+     × verifies the fixed nix identity once and delivers KNOWN_AVAILABLE for Nix through the real consumer 938ms
+     × an isolated command-resolution negative in a valid context is OBSERVED_UNAVAILABLE / KNOWN_UNAVAILABLE 5ms
+     ✓ a nonzero exit with valid-looking stdout, and exit 0 with wrong brand/bare version, are not positive  1286ms
+     ✓ malformed/trailing/multiline stdout is INCONCLUSIVE and records nothing  955ms
+     ✓ a timeout is INCONCLUSIVE and records nothing 83ms
+     ✓ aborted before launch and during a process never records readiness; provider disposal refuses 34ms
+     × a missing nix receipt is UNKNOWN; after verification it is KNOWN_AVAILABLE 349ms
+     ✓ wrong tool/environment/package/config revision, stale and future receipts cannot populate nix readiness 0ms
+     ✓ owner revoke/replace and context invalidation clear the nix receipt (no cross-context positive)  869ms
+     ✓ a prior valid receipt is not represented as a new successful invocation  325ms
+     ✓ regresses all four original tools independently and exposes exactly the five-tool authorized roster  1455ms
+     ✓ read/status/failure/activation cannot launch; no path/raw output leaks; readiness grants no execution  329ms
+ ❯ src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts (29 tests | 8 failed) 7650ms
+     × p1-authorized-positive: a host-minted grant for a configured identity verifies through the REAL producer and reaches the REAL consumer 341ms
+     × p1-independent-identity: an independently supported configured identity (nix) composes the same way — the catalog is not specialised 471ms
+     × p2-absence-isolated: in an isolated empty fixture scope the authorized attempt establishes absence with NO child start 3ms
+     ✓ p2-exit0-missing-identity: exit 0 WITHOUT the anchored identity evidence is INCONCLUSIVE and records nothing  452ms
+     ✓ p2-nonzero-failed: a valid-looking banner with a NON-ZERO exit is FAILED, never availability and never absence  480ms
+     ✓ p2-timeout: an invocation that exceeds the bound is INCONCLUSIVE and mints no absence  2004ms
+     ✓ p2-preaborted: a PRE-ABORTED signal yields zero attempt, zero start, INCONCLUSIVE and no record 8ms
+     ✓ p3-forged-capability: a look-alike grant that was NOT minted authorizes nothing 5ms
+     ✓ p3-untrusted-workspace: a DENIED workspace-trust fact refuses the whole operation 4ms
+     ✓ p3-undefined-trust: an UNDEFINED trust fact is treated exactly like an untrusted workspace 3ms
+     ✓ p3-context-changed: a grant for a SUPERSEDED context authorizes nothing here 3ms
+     ✓ p3-provider-disposed: a DISPOSED provider refuses to accept any observation 1ms
+     ✓ p3-unknown-identity: an unadmitted identity is refused WITHOUT invoking the inert potential fixture 1ms
+     ✓ p3-subset-excludes-identity: an identity outside the granted roster is OMITTED (not refused) and never launches  1107ms
+     × p3-authorized-positive-control: an AUTHORIZED positive control on the SAME fixture reaches the positive branch (the refusal controls are non-vacuous) 300ms
+     ✓ p4-wrong-environment: a genuinely produced observation does NOT establish readiness in a different environment  325ms
+     ✓ p4-wrong-tool: a genuinely produced observation of ONE identity establishes NOTHING for a different identity 273ms
+     × p4-stale-receipt: an AGED genuinely produced receipt establishes no readiness 273ms
+     ✓ p4-revoked-owner: revoking the owner makes the genuinely produced observation unusable while the invocation counters are CONSERVED  360ms
+     ✓ p4-config-revision-changed: a TRUSTED CONFIGURATION REVISION change invalidates the produced observation 284ms
+     × p4-read-no-new-launch: reading the readiness AFTER a positive receipt launches NOTHING and accepts NOTHING new 264ms
+     ✓ p5-construction-no-launch: constructing the producer and registering the consumer launches nothing and records nothing 2ms
+     ✓ p5-status-read-no-launch: an ordinary status read with no observation launches nothing and reports UNKNOWN plus one operator next step 1ms
+     ✓ p5-unrelated-failing-command: an unrelated failing lookup-like command launches no verification and conserves its own outcome 1ms
+     × p5-readiness-not-admission: a KNOWN_AVAILABLE readiness does NOT authorise or alter an ordinary command outcome 327ms
+     ✓ p6-positive-counters: the positive branch's exact attempted/started/accepted-record values are measured independently 173ms
+     ✓ p6-refusal-counters: the refused branch measures exactly zero attempt, zero start and zero accepted record 3ms
+     ✓ p6-absence-counters: the absence branch measures exactly one attempt, zero start and one accepted record 2ms
+     × p6-repeat-read-conserved: repeated status reads after a positive receipt conserve every measured counter 177ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/aa0532c3.effective-execution-context-binding.witness.test.ts [ src/sdk/aa0532c3.effective-execution-context-binding.witness.test.ts ]
+Error: AA0532C3_FIXTURE_ROOT must be supplied by the runner
+ ❯ src/sdk/aa0532c3.effective-execution-context-binding.witness.test.ts:240:33
+    238|  const suppliedRoot = process.env.AA0532C3_FIXTURE_ROOT
+    239|  runnerSuppliedRoot = suppliedRoot !== undefined && suppliedRoot.lengt…
+    240|  if (!runnerSuppliedRoot) throw new Error("AA0532C3_FIXTURE_ROOT must …
+       |                                 ^
+    241|  fixtureRoot = suppliedRoot as string
+    242|  ambient = createFixture(fixtureRoot, "ambient", "echo v1.2.3-ambient")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/aa0524c2.actual-verification-producer.witness.test.ts > AA-05-24-C2 W1 — allowed operator action + legitimate local fixture -> delivered diagnostic > verifies a real fixture tool and delivers a POSITIVE context-bound readiness status
+AssertionError: expected '[toolchain-readiness] tool=bun readin…' to contain 'readiness=KNOWN_AVAILABLE'
+
+Expected: "readiness=KNOWN_AVAILABLE"
+Received: "[toolchain-readiness] tool=bun readiness=UNKNOWN reason=WRONG_TOOL next=Configure the toolchain in the host's approved execution environment (or have the host record a trusted observation for this context); no automatic discovery or execution is performed."
+
+ ❯ src/sdk/aa0524c2.actual-verification-producer.witness.test.ts:281:19
+    279|   // The delivered diagnostic reflects the genuine observation.
+    280|   const bunLine = readinessLine(output, "bun")
+    281|   expect(bunLine).toContain("readiness=KNOWN_AVAILABLE")
+       |                   ^
+    282|   expect(bunLine).toContain("reason=TRUSTED_OBSERVATION_OBSERVED_AVAIL…
+    283|   // An observation of `bun` never establishes another tool, and the
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  src/sdk/aa0524c2.actual-verification-producer.witness.test.ts > AA-05-24-C2 W1 — no automatic execution; readiness is not test completion > N03/N05 independent attempts and Q03 no-tests stay distinct from readiness
+AssertionError: expected '[toolchain-readiness] tool=bun readin…' to contain 'readiness=KNOWN_AVAILABLE'
+
+Expected: "readiness=KNOWN_AVAILABLE"
+Received: "[toolchain-readiness] tool=bun readiness=UNKNOWN reason=WRONG_EFFECTIVE_CONTEXT next=The recorded observation belongs to a different EFFECTIVE execution environment, even if its labels match. Re-observe the toolchain in the environment this command actually runs in."
+
+ ❯ src/sdk/aa0524c2.actual-verification-producer.witness.test.ts:499:37
+    497|   )
+    498|   const q03 = await runThroughTool(tool2, "bunx vitest run")
+    499|   expect(readinessLine(q03, "bun")).toContain("readiness=KNOWN_AVAILAB…
+       |                                     ^
+    500|   expect(readinessLine(q03, "bunx")).toContain("readiness=UNKNOWN")
+    501|   // A ready tool does not assert a passing test: the next-step text s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts > AA-05-27-C1 N2 — positive composed flow (producer -> provider -> consumer) > verifies the fixed nix identity once and delivers KNOWN_AVAILABLE for Nix through the real consumer
+AssertionError: expected '[toolchain-readiness] tool=nix readin…' to contain 'readiness=KNOWN_AVAILABLE'
+
+Expected: "readiness=KNOWN_AVAILABLE"
+Received: "[toolchain-readiness] tool=nix readiness=UNKNOWN reason=WRONG_EFFECTIVE_CONTEXT next=The recorded observation belongs to a different EFFECTIVE execution environment, even if its labels match. Re-observe the toolchain in the environment this command actually runs in.","error":"Command exited with code 127","success":false}]"
+
+ ❯ src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts:423:19
+    421|   const output = await runThroughTool(tool, "nix --version")
+    422|   const nixLine = readinessLine(output, "nix")
+    423|   expect(nixLine).toContain("readiness=KNOWN_AVAILABLE")
+       |                   ^
+    424|   expect(nixLine).toContain("reason=TRUSTED_OBSERVATION_OBSERVED_AVAIL…
+    425|   // Original four stay independent: bun observed available, the rest …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts > AA-05-27-C1 N3 — genuine negative vs failed/inconclusive > an isolated command-resolution negative in a valid context is OBSERVED_UNAVAILABLE / KNOWN_UNAVAILABLE
+AssertionError: expected '[toolchain-readiness] tool=nix readin…' to contain 'readiness=KNOWN_UNAVAILABLE'
+
+Expected: "readiness=KNOWN_UNAVAILABLE"
+Received: "[toolchain-readiness] tool=nix readiness=UNKNOWN reason=WRONG_EFFECTIVE_CONTEXT next=The recorded observation belongs to a different EFFECTIVE execution environment, even if its labels match. Re-observe the toolchain in the environment this command actually runs in.","error":"Command exited with code 127","success":false}]"
+
+ ❯ src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts:462:19
+    460|   const output = await runThroughTool(tool, "nix --version")
+    461|   const nixLine = readinessLine(output, "nix")
+    462|   expect(nixLine).toContain("readiness=KNOWN_UNAVAILABLE")
+       |                   ^
+    463|   expect(nixLine).toContain("reason=TRUSTED_OBSERVATION_OBSERVED_UNAVA…
+    464|   emitObs("n3-negative-resolution", {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts > AA-05-27-C1 N4 — context / freshness / lifecycle > a missing nix receipt is UNKNOWN; after verification it is KNOWN_AVAILABLE
+AssertionError: expected '[toolchain-readiness] tool=nix readin…' to contain 'readiness=KNOWN_AVAILABLE'
+
+Expected: "readiness=KNOWN_AVAILABLE"
+Received: "[toolchain-readiness] tool=nix readiness=UNKNOWN reason=WRONG_EFFECTIVE_CONTEXT next=The recorded observation belongs to a different EFFECTIVE execution environment, even if its labels match. Re-observe the toolchain in the environment this command actually runs in.","error":"Command exited with code 127","success":false}]"
+
+ ❯ src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts:605:21
+    603|   const after = await runThroughTool(tool2, "nix --version")
+    604|   const afterLine = readinessLine(after, "nix")
+    605|   expect(afterLine).toContain("readiness=KNOWN_AVAILABLE")
+       |                     ^
+    606|   emitObs("n4-missing-unknown", {
+    607|    beforeVerdict: parseReadiness(beforeLine).verdict,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts > AA-05-31-C1 P1 — authorized positive composition > p1-authorized-positive: a host-minted grant for a configured identity verifies through the REAL producer and reaches the REAL consumer
+AssertionError: expected 'UNKNOWN' to be 'KNOWN_AVAILABLE' // Object.is equality
+
+Expected: "KNOWN_AVAILABLE"
+Received: "UNKNOWN"
+
+ ❯ src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts:421:29
+    419|
+    420|   const readiness = await consumerReadiness(underTest.provider, "bun")
+    421|   expect(readiness.verdict).toBe("KNOWN_AVAILABLE")
+       |                             ^
+    422|   expect(readiness.reason).toBe("TRUSTED_OBSERVATION_OBSERVED_AVAILABL…
+    423|   expect(readiness.ordinaryExit).toBe("127")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts > AA-05-31-C1 P1 — authorized positive composition > p1-independent-identity: an independently supported configured identity (nix) composes the same way — the catalog is not specialised
+AssertionError: expected 'UNKNOWN' to be 'KNOWN_AVAILABLE' // Object.is equality
+
+Expected: "KNOWN_AVAILABLE"
+Received: "UNKNOWN"
+
+ ❯ src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts:453:29
+    451|
+    452|   const readiness = await consumerReadiness(underTest.provider, "nix")
+    453|   expect(readiness.verdict).toBe("KNOWN_AVAILABLE")
+       |                             ^
+    454|
+    455|   emitComposed("p1-independent-identity", {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts > AA-05-31-C1 P2 — authorized negative and uncertainty > p2-absence-isolated: in an isolated empty fixture scope the authorized attempt establishes absence with NO child start
+AssertionError: expected 'UNKNOWN' to be 'KNOWN_UNAVAILABLE' // Object.is equality
+
+Expected: "KNOWN_UNAVAILABLE"
+Received: "UNKNOWN"
+
+ ❯ src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts:530:28
+    528|   expect(fields.started).toBe(0)
+    529|   expect(fields.acceptedDelta).toBe(1)
+    530|   expect(fields.readiness).toBe("KNOWN_UNAVAILABLE")
+       |                            ^
+    531|   expect(fields.readinessReason).toBe("TRUSTED_OBSERVATION_OBSERVED_UN…
+    532|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts > AA-05-31-C1 P3b — context, provider, admission and roster gates > p3-authorized-positive-control: an AUTHORIZED positive control on the SAME fixture reaches the positive branch (the refusal controls are non-vacuous)
+AssertionError: expected 'UNKNOWN' to be 'KNOWN_AVAILABLE' // Object.is equality
+
+Expected: "KNOWN_AVAILABLE"
+Received: "UNKNOWN"
+
+ ❯ src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts:832:28
+    830|   expect(fields.started).toBe(1)
+    831|   expect(fields.acceptedDelta).toBe(1)
+    832|   expect(fields.readiness).toBe("KNOWN_AVAILABLE")
+       |                            ^
+    833|  })
+    834| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts > AA-05-31-C1 P4 — context and lifetime > p4-stale-receipt: an AGED genuinely produced receipt establishes no readiness
+AssertionError: expected 'WRONG_EFFECTIVE_CONTEXT' to be 'STALE_OBSERVATION' // Object.is equality
+
+Expected: "STALE_OBSERVATION"
+Received: "WRONG_EFFECTIVE_CONTEXT"
+
+ ❯ src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts:937:25
+    935|   const entry = status.entries[0]
+    936|   expect(entry?.readiness).toBe("UNKNOWN")
+    937|   expect(entry?.reason).toBe("STALE_OBSERVATION")
+       |                         ^
+    938|
+    939|   emitComposed("p4-stale-receipt", {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts > AA-05-31-C1 P4 — context and lifetime > p4-read-no-new-launch: reading the readiness AFTER a positive receipt launches NOTHING and accepts NOTHING new
+AssertionError: expected 'UNKNOWN' to be 'KNOWN_AVAILABLE' // Object.is equality
+
+Expected: "KNOWN_AVAILABLE"
+Received: "UNKNOWN"
+
+ ❯ src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts:1030:29
+    1028|   }
+    1029|   const readiness = await consumerReadiness(underTest.provider, identi…
+    1030|   expect(readiness.verdict).toBe("KNOWN_AVAILABLE")
+       |                             ^
+    1031|
+    1032|   // A prior valid receipt is NOT a new invocation.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts > AA-05-31-C1 P5 — automatic and recovery boundary > p5-readiness-not-admission: a KNOWN_AVAILABLE readiness does NOT authorise or alter an ordinary command outcome
+AssertionError: expected 'UNKNOWN' to be 'KNOWN_AVAILABLE' // Object.is equality
+
+Expected: "KNOWN_AVAILABLE"
+Received: "UNKNOWN"
+
+ ❯ src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts:1190:29
+    1188|   const { underTest, entry: producedEntry, identity, producerPhaseDelt…
+    1189|   const readiness = await consumerReadiness(underTest.provider, identi…
+    1190|   expect(readiness.verdict).toBe("KNOWN_AVAILABLE")
+       |                             ^
+    1191|   // The ordinary terminal fixture still reports its OWN failing outco…
+    1192|   expect(readiness.ordinaryExit).toBe("127")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts > AA-05-31-C1 P6 — counter sensitivity and observation conservation > p6-repeat-read-conserved: repeated status reads after a positive receipt conserve every measured counter
+AssertionError: expected 'UNKNOWN' to be 'KNOWN_AVAILABLE' // Object.is equality
+
+Expected: "KNOWN_AVAILABLE"
+Received: "UNKNOWN"
+
+ ❯ src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts:1274:30
+    1272|   for (let i = 0; i < 2; i += 1) {
+    1273|    readiness = await consumerReadiness(underTest.provider, identity)
+    1274|    expect(readiness.verdict).toBe("KNOWN_AVAILABLE")
+       |                              ^
+    1275|   }
+    1276|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+
+ Test Files  4 failed | 5 passed (9)
+      Tests  13 failed | 126 passed | 8 skipped (147)
+   Start at  18:24:36
+   Duration  13.46s (transform 34.36s, setup 40.11s, import 20.06s, tests 19.92s, environment 0ms)
+

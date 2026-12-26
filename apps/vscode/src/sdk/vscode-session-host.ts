@@ -74,6 +74,7 @@ import {
 	resolveHepCompactionShadowArmedFromProfile,
 	resolveStructuredCommandJoinMode,
 } from "./dogfood-feature-activation"
+import { createHostExecutionEnvironmentProvider } from "./execution-context-binding"
 import { type VscodeGitTelemetry, VscodeGitTelemetryManager } from "./git-telemetry"
 // ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): the DEFAULT-OFF compaction
 // shadow installation and its receipt publisher.
@@ -1158,6 +1159,14 @@ export class VscodeSessionHost implements SdkSessionHost {
 			toolchainVerificationProducer.workspaceRoot = inputWithRemoteConfig.config.cwd
 			toolchainVerificationProducer.current = createToolchainVerificationProducer({
 				provider: toolchainObservationProvider,
+				// ACT-CLINEMM-AA-05-32-C3: the host EXPLICITLY declares that the
+				// fixed check runs in the host process's own (ambient)
+				// environment. Absence of a binding is not consent, so the
+				// incumbent ambient behaviour is stated with its provenance
+				// instead of being inherited silently.
+				resolveExecutionEnvironment: createHostExecutionEnvironmentProvider({
+					provenance: "default-ambient",
+				}),
 				// An UNDEFINED trust fact is treated by the producer exactly like an
 				// untrusted workspace (fail closed), so the optional host callback is
 				// forwarded as-is.

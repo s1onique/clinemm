@@ -61,6 +61,7 @@
 
 import { execFile } from "node:child_process"
 
+import { createHostExecutionEnvironmentProvider, type HostExecutionEnvironmentProvider } from "./execution-context-binding"
 import type { ToolchainExecutionContext } from "./toolchain-readiness-diagnostic"
 import type {
 	HostToolchainObservationInput,
@@ -221,10 +222,24 @@ export interface ToolchainVerificationProducerOptions {
 	readonly timeoutMs?: number
 	/**
 	 * GENUINE BOUNDARY SEAM: the child-process environment the fixed check runs
-	 * in. Host-owned; defaults to the host's own process environment. It is the
-	 * incumbent child-process boundary, NOT an observation/consumer output seam.
+	 * in.
+	 *
+	 * ACT-CLINEMM-AA-05-32-C3: this is a CONFIGURED-context resolver. A throw or
+	 * an `undefined` return is an explicit resolution FAILURE — it refuses the
+	 * whole verification (zero attempts, zero starts, no accepted observation)
+	 * and NEVER falls back to the ambient environment. An ABSENT resolver is
+	 * likewise unbound unless the host declared the `default-ambient` provenance
+	 * through `resolveExecutionEnvironment`.
 	 */
 	readonly resolveChildEnvironment?: () => NodeJS.ProcessEnv | undefined
+	/**
+	 * ACT-CLINEMM-AA-05-32-C3: the host-owned execution-context provider. When
+	 * supplied it is the ONE source of the effective launch snapshot and of the
+	 * opaque binding the recorded observation is bound to. A host that wants the
+	 * incumbent ambient behaviour must declare it EXPLICITLY by supplying a
+	 * provider whose provenance is `default-ambient`; absence is not consent.
+	 */
+	readonly resolveExecutionEnvironment?: HostExecutionEnvironmentProvider
 }
 
 /** The bounded producer the operator action drives. */
@@ -433,11 +448,43 @@ export function createToolchainVerificationProducer(
 				}
 			}
 
-			let environment: NodeJS.ProcessEnv | undefined
-			try {
-				environment = options.resolveChildEnvironment?.()
-			} catch {
-				environment = undefined
+			// ACT-CLINEMM-AA-05-32-C3 (F1): resolve the effective launch
+			// environment ONCE through the host-owned provider. A configured
+			// resolution FAILURE (throw / undefined) or an ABSENT binding is an
+			// explicit refusal: the launcher is NOT called, no observation is
+			// recorded and no ambient environment is inherited as a fallback.
+			const environmentProvider: HostExecutionEnvironmentProvider =
+				options.resolveExecutionEnvironment ??
+				(options.resolveChildEnvironment !== undefined
+					? createHostExecutionEnvironmentProvider({
+							provenance: "configured",
+							resolveConfiguredEnvironment: options.resolveChildEnvironment,
+						})
+					: {
+							resolve: () => ({
+								kind: "unavailable" as const,
+								reason: "execution_environment_unbound",
+							}),
+						})
+			const environmentResolution = environmentProvider.resolve()
+			if (environmentResolution.kind !== "resolved") {
+				return {
+					executed: false,
+					context,
+					results: tools.map((tool) => refused(environmentResolution.reason, tool)),
+					refusedByWorkspaceTrust: false,
+				}
+			}
+			// ONE snapshot: the frozen environment the binding names is the
+			// EXACT value the launch below consumes. No re-read, no mutation.
+			const environment = environmentResolution.env
+			const effectiveBinding = environmentResolution.binding
+			// The context the observation is bound to carries the opaque
+			// effective-environment identity, so a receipt taken in one
+			// effective environment cannot promote a label-identical other.
+			const boundHostContext: ToolchainExecutionContext = {
+				...hostContext,
+				effectiveBinding,
 			}
 
 			const results: ToolchainVerificationToolResult[] = []
@@ -480,8 +527,9 @@ export function createToolchainVerificationProducer(
 					const recorded = recordObservation(options.provider, {
 						tool,
 						observed: "AVAILABLE",
-						environment: hostContext.environment,
-						packageIdentity: hostContext.packageIdentity,
+						environment: boundHostContext.environment,
+						packageIdentity: boundHostContext.packageIdentity,
+						effectiveBinding,
 						...(Number.isFinite(observedAt) ? { observedAt } : {}),
 					})
 					results.push(
@@ -499,8 +547,9 @@ export function createToolchainVerificationProducer(
 					const recorded = recordObservation(options.provider, {
 						tool,
 						observed: "UNAVAILABLE",
-						environment: hostContext.environment,
-						packageIdentity: hostContext.packageIdentity,
+						environment: boundHostContext.environment,
+						packageIdentity: boundHostContext.packageIdentity,
+						effectiveBinding,
 						...(Number.isFinite(observedAt) ? { observedAt } : {}),
 					})
 					results.push(
@@ -527,7 +576,7 @@ export function createToolchainVerificationProducer(
 				})
 			}
 
-			return { executed, context: hostContext, results, refusedByWorkspaceTrust: false }
+			return { executed, context: boundHostContext, results, refusedByWorkspaceTrust: false }
 		},
 	}
 }

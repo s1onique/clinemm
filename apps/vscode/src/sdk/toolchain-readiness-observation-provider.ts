@@ -67,6 +67,14 @@ export interface HostToolchainObservationInput {
 	/** Package / working-directory identity the observation was made for. */
 	readonly packageIdentity: string
 	/**
+	 * ACT-CLINEMM-AA-05-32-C3: the opaque host-owned identity of the EFFECTIVE
+	 * launch environment the observation was taken in (from
+	 * `execution-context-binding`). Carried into the recorded observation's
+	 * context so the consumer compares the effective binding, not labels alone.
+	 * Absent for a legacy label-only observation.
+	 */
+	readonly effectiveBinding?: string
+	/**
 	 * Host observation instant (epoch ms). Optional: the host's own clock is
 	 * used when omitted. A caller-supplied instant in the future, or older than
 	 * the freshness budget, is REJECTED — it cannot be promoted to evidence.
@@ -215,11 +223,23 @@ export function createHostToolchainReadinessObservationProvider(
 			// never support a positive classification: refuse it at intake.
 			const age = at - observedAt
 			if (age < 0 || age > maxObservationAgeMs) return false
-			const context: ToolchainExecutionContext = {
-				environment: input.environment,
-				packageIdentity: input.packageIdentity,
-				configurationRevision: revision,
-			}
+			const effectiveBinding =
+				typeof input.effectiveBinding === "string" && input.effectiveBinding.trim().length > 0
+					? input.effectiveBinding
+					: undefined
+			const context: ToolchainExecutionContext =
+				effectiveBinding === undefined
+					? {
+							environment: input.environment,
+							packageIdentity: input.packageIdentity,
+							configurationRevision: revision,
+						}
+					: {
+							environment: input.environment,
+							packageIdentity: input.packageIdentity,
+							configurationRevision: revision,
+							effectiveBinding,
+						}
 			const observation: TrustedToolchainObservation = Object.freeze({
 				tool: input.tool,
 				observed: input.observed,

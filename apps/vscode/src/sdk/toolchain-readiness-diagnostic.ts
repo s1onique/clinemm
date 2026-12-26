@@ -286,6 +286,15 @@ export interface ToolchainExecutionContext {
 	readonly packageIdentity: string
 	/** Trusted toolchain configuration revision; a change invalidates evidence. */
 	readonly configurationRevision: string
+	/**
+	 * ACT-CLINEMM-AA-05-32-C3: the opaque host-owned identity of the EFFECTIVE
+	 * execution environment the observation/route was bound to (see
+	 * `execution-context-binding`). Labels alone do not discriminate two
+	 * effective environments, so this binding is compared EXACTLY. The value is
+	 * an opaque host token (`ee:<n>`) — never an environment value, a path or a
+	 * digest of secret-bearing data. Absent on a legacy label-only context.
+	 */
+	readonly effectiveBinding?: string
 }
 
 /** How a trusted host source OBSERVED one tool in one context. */
@@ -313,6 +322,7 @@ export type ToolchainReadinessReason =
 	| "WRONG_ENVIRONMENT"
 	| "WRONG_PACKAGE"
 	| "CONFIGURATION_CHANGED"
+	| "WRONG_EFFECTIVE_CONTEXT"
 	| "STALE_OBSERVATION"
 	| "MISSING_EXECUTION_CONTEXT"
 
@@ -359,6 +369,8 @@ const NEXT_STEP_PACKAGE =
 const NEXT_STEP_CONFIGURATION =
 	"The trusted toolchain configuration changed after this observation. Re-observe the toolchain under the current configuration revision."
 const NEXT_STEP_STALE = "The recorded observation is too old to act on. Refresh the host observation for this context."
+const NEXT_STEP_EFFECTIVE_CONTEXT =
+	"The recorded observation belongs to a different EFFECTIVE execution environment, even if its labels match. Re-observe the toolchain in the environment this command actually runs in."
 const NEXT_STEP_NO_CONTEXT =
 	"The host did not supply the execution context for this command, so readiness cannot be bound. Report the context from the host and re-check."
 
@@ -377,10 +389,12 @@ function sanitizeContextToken(value: unknown): string {
 }
 
 function sanitizeContext(context: ToolchainExecutionContext): ToolchainExecutionContext {
+	const binding = typeof context.effectiveBinding === "string" ? context.effectiveBinding.trim() : ""
 	return {
 		environment: sanitizeContextToken(context.environment),
 		packageIdentity: sanitizeContextToken(context.packageIdentity),
 		configurationRevision: sanitizeContextToken(context.configurationRevision),
+		...(binding.length > 0 ? { effectiveBinding: sanitizeContextToken(binding) } : {}),
 	}
 }
 
@@ -443,6 +457,21 @@ function classifyToolReadiness(
 		// Trusted configuration revision must match exactly.
 		if (candidate.context.configurationRevision !== context.configurationRevision) {
 			rejection = { kind: "UNKNOWN", reason: "CONFIGURATION_CHANGED", nextStep: NEXT_STEP_CONFIGURATION }
+			continue
+		}
+		// ACT-CLINEMM-AA-05-32-C3: the EFFECTIVE execution-context binding must
+		// match exactly. Two label-identical environments are NOT the same
+		// execution context, so a receipt taken in one must never promote the
+		// other. A bound observation against a label-only (unbound) context is
+		// likewise not a match.
+		const observationBinding = candidate.context.effectiveBinding ?? ""
+		const contextBinding = context.effectiveBinding ?? ""
+		if (observationBinding !== contextBinding) {
+			rejection = {
+				kind: "UNKNOWN",
+				reason: "WRONG_EFFECTIVE_CONTEXT",
+				nextStep: NEXT_STEP_EFFECTIVE_CONTEXT,
+			}
 			continue
 		}
 		// Freshness: a future observation is not fresh, an old one is stale.
