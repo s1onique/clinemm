@@ -236,13 +236,40 @@ export function projectExecutionStagnationSettlement(
 		readonly blockedItemIds: readonly string[]
 		readonly blockedPrerequisites: readonly string[]
 	} | null,
+	/**
+	 * ACT-CLINEMM-ESPC-03-C1-C1 (K03) — THE APPLIED STOP CAUSE, WHEN THE
+	 * CALLER HAS ONE.
+	 *
+	 * THE DEFECT THIS REPAIRS (C2-F02)
+	 * --------------------------------
+	 * The predecessor hardcoded `EXECUTION_STAGNATION_TERMINATION_REASON`
+	 * for EVERY settlement. A run stopped by the INDEPENDENT finite
+	 * containment of endless novel inspection therefore had its applied
+	 * cause REPLACED, at the settlement record, by the stagnation-recovery
+	 * cause — asserting delivered recovery guidance that was never given.
+	 *
+	 * `reason` is the CLOSED-vocabulary cause the runtime's own terminal
+	 * authority applied. It is accepted ONLY when it is one of the two
+	 * known stagnation-policy causes; anything else (absent, empty, a
+	 * malformed or unknown token) falls back to the canonical
+	 * stagnation-recovery cause, so the settlement record can never carry
+	 * an unrecognised identifier. The DISPOSITION is independent of the
+	 * cause and is unchanged.
+	 */
+	appliedCause?: string,
 ): ExecutionStagnationSettlement {
+	// THE LEADING CAUSE: the known applied cause when the caller supplied
+	// one, otherwise the incumbent canonical cause.
+	const reason =
+		appliedCause === EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON
+			? appliedCause
+			: EXECUTION_STAGNATION_TERMINATION_REASON
 	// AN UNKNOWN STATE ADMITS. It is never reported as a settlement, and it
 	// never claims the work is done.
 	if (deadEnd === null) {
 		return {
 			disposition: "unknown",
-			reason: EXECUTION_STAGNATION_TERMINATION_REASON,
+			reason,
 			outstandingItemIds: [],
 			blockedItemIds: [],
 			blockedPrerequisites: [],
@@ -251,7 +278,7 @@ export function projectExecutionStagnationSettlement(
 	if (!deadEnd.outstanding) {
 		return {
 			disposition: "settled",
-			reason: EXECUTION_STAGNATION_TERMINATION_REASON,
+			reason,
 			outstandingItemIds: [],
 			blockedItemIds: [],
 			blockedPrerequisites: [],
@@ -260,7 +287,7 @@ export function projectExecutionStagnationSettlement(
 	if (deadEnd.allOutstandingBlocked) {
 		return {
 			disposition: "blocked",
-			reason: EXECUTION_STAGNATION_TERMINATION_REASON,
+			reason,
 			outstandingItemIds: boundSettlementIdentities(deadEnd.outstandingItemIds),
 			blockedItemIds: boundSettlementIdentities(deadEnd.blockedItemIds),
 			blockedPrerequisites: boundSettlementIdentities(deadEnd.blockedPrerequisites),
@@ -268,7 +295,7 @@ export function projectExecutionStagnationSettlement(
 	}
 	return {
 		disposition: "outstanding",
-		reason: EXECUTION_STAGNATION_TERMINATION_REASON,
+		reason,
 		outstandingItemIds: boundSettlementIdentities(deadEnd.outstandingItemIds),
 		blockedItemIds: boundSettlementIdentities(deadEnd.blockedItemIds),
 		blockedPrerequisites: boundSettlementIdentities(deadEnd.blockedPrerequisites),
@@ -282,12 +309,16 @@ export function projectExecutionStagnationSettlement(
  * unreadable committed state is UNKNOWN, and an UNKNOWN state never claims a
  * settlement.
  */
-export function observeExecutionStagnationSettlement(sessionId: string | undefined): ExecutionStagnationSettlement {
+export function observeExecutionStagnationSettlement(
+	sessionId: string | undefined,
+	/** ACT-CLINEMM-ESPC-03-C1-C1 (K03): the APPLIED stop cause, when the terminal authority has one. */
+	appliedCause?: string,
+): ExecutionStagnationSettlement {
 	try {
-		return projectExecutionStagnationSettlement(observeTaskWorkLedgerCompletionHoldDeadEnd(sessionId))
+		return projectExecutionStagnationSettlement(observeTaskWorkLedgerCompletionHoldDeadEnd(sessionId), appliedCause)
 	} catch {
 		// An unreadable ledger is NOT an established settlement.
-		return projectExecutionStagnationSettlement(null)
+		return projectExecutionStagnationSettlement(null, appliedCause)
 	}
 }
 

@@ -149,6 +149,19 @@ export type ExecutionStagnationRecoveryEvaluationReason =
 	| "run_ceiling_exhausted"
 	/** Both limits were spent at this boundary. */
 	| "both_exhausted"
+	/**
+	 * ACT-CLINEMM-ESPC-03-C1-C1 (K03) — THE INDEPENDENT
+	 * RECONNAISSANCE-CONTINUATION ENTITLEMENT WAS EXHAUSTED.
+	 *
+	 * Neither recovery allowance need be spent: the binding limit is the
+	 * finite continuation ENTITLEMENT (the round's observation was new but
+	 * the reconnaissance grace was already gone), reported through the
+	 * incumbent `allowance_exhausted` kind under its own distinct reason.
+	 * Attributing it to `run_ceiling_exhausted` or
+	 * `episode_allowance_exhausted` would assert a recovery budget was
+	 * spent when it may not have been.
+	 */
+	| "reconnaissance_continuation_exhausted"
 	/** No stagnation policy was configured, so no evaluation was possible. */
 	| "policy_absent";
 

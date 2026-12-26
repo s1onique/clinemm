@@ -2127,7 +2127,18 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 							// what the committed state shows, and the run
 							// stays a resumable interrupted run — it is
 							// NEVER reported as a successful completion.
-							const settlement = observeExecutionStagnationSettlement(input.sessionId?.trim() || undefined)
+							const settlement = observeExecutionStagnationSettlement(
+								input.sessionId?.trim() || undefined,
+								// ACT-CLINEMM-ESPC-03-C1-C1 (K03) — THE APPLIED CAUSE IS
+								// CONSERVED INTO THE SETTLEMENT RECORD.
+								//
+								// The host settles the run under the SAME cause the
+								// runtime's own terminal authority applied: a run stopped
+								// by the independent finite containment of endless novel
+								// inspection is settled under THAT cause, not under the
+								// stagnation-recovery cause it never reached.
+								decision.reason,
+							)
 							// The SETTLEMENT DISPOSITION is retained for the
 							// operator-visible projection. It is recorded
 							// on the session's own settlement record — an

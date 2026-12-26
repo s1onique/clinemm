@@ -167,6 +167,12 @@ import {
 	EDIT_OBSERVATION_APPROVAL_METADATA_KEY,
 	EDIT_OBSERVATION_IDENTITY_METADATA_KEY,
 	EDIT_OBSERVATION_SINK_METADATA_KEY,
+	// ACT-CLINEMM-ESPC-03-C1-C1 (K01/K03): the DISTINCT bounded VALUE
+	// identifier of the independent reconnaissance-continuation-exhaustion
+	// cause. Imported so the R2 seam and the recovery-evaluation
+	// attribution recognise the cause by IDENTITY rather than by the
+	// shared `allowance_exhausted` kind alone.
+	EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON,
 	// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01 (SPM-01): the effective
 	// authority COMPOSITION the runtime resolves from production facts and
 	// publishes at every stagnation decision boundary.
@@ -1188,6 +1194,19 @@ export type AgentRuntimeStopAuthority =
 export type AgentRuntimeStopReason =
 	| "execution_stagnation_recovery_exhausted"
 	| "execution_stagnation_recovery_undelivered"
+	// ACT-CLINEMM-ESPC-03-C1-C1 (K03) — THE INDEPENDENT
+	// RECONNAISSANCE-CONTINUATION-EXHAUSTED CAUSE.
+	//
+	// A FIRST-CLASS typed reason, NOT `unclassified`: the cause IS known —
+	// the finite continuation ENTITLEMENT was already spent and the
+	// independent containment bound ended the run while it was still
+	// advancing. It is deliberately DISTINCT from
+	// `execution_stagnation_recovery_exhausted` (which asserts consecutive
+	// non-advancement that this trajectory never had) and from
+	// `execution_stagnation_recovery_undelivered` (a delivery fault). The
+	// vocabulary is extended by exactly this one member because the
+	// producing authority already emits the token.
+	| "execution_stagnation_reconnaissance_continuation_exhausted"
 	| "bounded_recovery_exhausted"
 	| "observation_capacity_exhausted"
 	| "completion_hold_dead_end"
@@ -1215,6 +1234,13 @@ const RUNTIME_STOP_REASON_TOKENS = {
 	// preserved that uncertainty instead of claiming exhausted recovery.
 	execution_stagnation_recovery_undelivered:
 		"execution_stagnation_recovery_undelivered",
+	// ACT-CLINEMM-ESPC-03-C1-C1 (K03): the independent
+	// reconnaissance-continuation-exhaustion stop is a KNOWN production
+	// token. Without this entry the applied stop reason degraded to
+	// `unclassified` at every typed reader even though the authority
+	// recorded it verbatim.
+	execution_stagnation_reconnaissance_continuation_exhausted:
+		"execution_stagnation_reconnaissance_continuation_exhausted",
 	bounded_recovery_exhausted: "bounded_recovery_exhausted",
 	observation_capacity_exhausted: "observation_capacity_exhausted",
 	operator_cancellation: "operator_cancellation",
@@ -3983,6 +4009,16 @@ export class AgentRuntime {
 			runRecoveryInstructionsInjected:
 				this.executionStagnation.runInstructionsInjected,
 			authorizedInterventionReachable: this.isAuthorizedInterventionReachable(),
+			// ACT-CLINEMM-ESPC-03-C1-C1 (K01): the NARROWER actionable fact.
+			// `isAuthorizedInterventionReachable()` above is deliberately
+			// conservative (it reports a merely HYPOTHETICAL future R1), and
+			// it is left UNWEAKENED for its own consumers. The independent
+			// finite containment of endless novel inspection needs to know
+			// whether a live intervention is actionable NOW, because a
+			// trajectory that keeps advancing never produces the future
+			// non-advancing round that the hypothetical R1 depends on.
+			authorizedInterventionActionable:
+				this.hasActionableAuthorizedIntervention(),
 			// ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-02
 			// (ESTS-01-CORRECTION-02, C2): the runtime's OWN run identity, so a
 			// host-side settlement can be scoped to the run that produced it and
@@ -5056,21 +5092,49 @@ export class AgentRuntime {
 			resolveRunWideRecoveryAuthorityRetired(containment);
 		const episodeExhausted =
 			after.instructionsInjected >= effectiveEpisodeLimit;
+		// ACT-CLINEMM-ESPC-03-C1-C1 (K03) — THE CAUSE IS NOT LOST AT THE
+		// EVALUATION RECORD.
+		//
+		// THE DEFECT THIS REPAIRS (C2-F02)
+		// --------------------------------
+		// This attribution read ONLY the two counters and IGNORED
+		// `decision.reason`. The independent finite containment of endless
+		// novel inspection reports its exhaustion through the incumbent
+		// `allowance_exhausted` kind with its OWN reason — at which point
+		// NEITHER allowance has necessarily been spent — yet the
+		// predecessor reported `run_ceiling_exhausted` under the legacy
+		// composition (and `episode_allowance_exhausted` under the migrated
+		// one) regardless of the actual spend. Those claims are FALSE: they
+		// assert a recovery budget was exhausted when the binding limit was
+		// the continuation ENTITLEMENT.
+		//
+		// THE REPAIR
+		// ----------
+		// A `allowance_exhausted` decision whose reason is the independent
+		// reconnaissance-exhaustion cause is attributed to THAT cause. Every
+		// other decision keeps the incumbent computation, unchanged, so the
+		// legacy three-reason logic and the SPM-01-C1 migrated attribution
+		// are byte-identical.
+		const reconnaissanceExhausted =
+			decision.kind === "allowance_exhausted" &&
+			decision.reason === EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON;
 		const evaluationReason: ExecutionStagnationRecoveryEvaluationReason =
-			decision.kind === "allowance_exhausted"
-				? runWideAuthorityRetired
-					? // The historical run ceiling is OBSERVATIONAL ONLY here, so
-						// it must never be reported as binding exhaustion.
-						"episode_allowance_exhausted"
-					: episodeExhausted &&
-							after.runInstructionsInjected >= effectiveRunLimit
-						? "both_exhausted"
-						: episodeExhausted
-							? "episode_allowance_exhausted"
-							: "run_ceiling_exhausted"
-				: decision.kind === "inject"
-					? "available"
-					: "below_threshold";
+			reconnaissanceExhausted
+				? "reconnaissance_continuation_exhausted"
+				: decision.kind === "allowance_exhausted"
+					? runWideAuthorityRetired
+						? // The historical run ceiling is OBSERVATIONAL ONLY here, so
+							// it must never be reported as binding exhaustion.
+							"episode_allowance_exhausted"
+						: episodeExhausted &&
+								after.runInstructionsInjected >= effectiveRunLimit
+							? "both_exhausted"
+							: episodeExhausted
+								? "episode_allowance_exhausted"
+								: "run_ceiling_exhausted"
+					: decision.kind === "inject"
+						? "available"
+						: "below_threshold";
 		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
 		//
 		// THE RECOVERY EVALUATION RECORD.
@@ -5092,6 +5156,33 @@ export class AgentRuntime {
 			effectiveMaxTotalRecoveryInstructions: effectiveRunLimit,
 		});
 		if (decision.kind === "allowance_exhausted") {
+			// ACT-CLINEMM-ESPC-03-C1-C1 (K01) — THE R2 SEAM IS R1'S
+			// EXHAUSTION ONLY.
+			//
+			// THE DEFECT THIS REPAIRS (C2-F01)
+			// --------------------------------
+			// This consumer ignored `decision.reason` and treated EVERY
+			// `allowance_exhausted` decision as exhausted R1, calling
+			// `activateBoundedObjectiveRecovery()` — whose preconditions
+			// deliberately ASSUME the R1 exhaustion had already been
+			// established at this caller (it never re-checks the
+			// corrective-instruction allowance itself).
+			//
+			// The independent finite containment of endless novel
+			// inspection reports through the SAME kind with its OWN
+			// reason, and it fires while R1 is UNSPENT. Under an opt-in R2
+			// policy that routed an unrecognised exhaustion into a bounded
+			// objective activation the original R1 authority never
+			// authorized. Nothing about R2's own contract changes: R2 still
+			// activates ONLY at R1's genuine `allowance_exhausted` seam.
+			if (
+				decision.reason === EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON
+			) {
+				// The independent containment cause. It grants R2
+				// NOTHING: the incumbent terminal authority owns the stop
+				// and this branch only declines the R1/R2 escalation.
+				return;
+			}
 			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-R2-01 (R2): the
 			// R2 ENTRY POINT.
 			//
@@ -7403,7 +7494,7 @@ export class AgentRuntime {
 					//
 					// Only the result's SIZE is reported. Its content is
 					// never recorded.
-					this.observeToolResultDelivered(toolMessage)
+					this.observeToolResultDelivered(toolMessage);
 					// ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1
 					// (AMENDMENT A1 / TANC-01-C1-AD01): the COMMITTED HANDOFF.
 					//
@@ -8533,6 +8624,101 @@ export class AgentRuntime {
 		// Without an authorized parent objective there is nothing to derive
 		// a bounded objective FROM, so R2 cannot activate.
 		return this.buildBoundedObjectiveSelectionContext() !== undefined;
+	}
+
+	/**
+	 * ACT-CLINEMM-ESPC-03-C1-C1 (K01) — WHETHER A LIVE **ACTIONABLE**
+	 * AUTHORIZED INTERVENTION EXISTS AT THIS BOUNDARY.
+	 *
+	 * THE DEFECT THIS REPAIRS (C2-F01)
+	 * --------------------------------
+	 * `isAuthorizedInterventionReachable()` is deliberately CONSERVATIVE:
+	 * it answers "is there still an authorized recovery left?" and reports
+	 * TRUE while merely FURTHER non-advancement would raise the streak to
+	 * the threshold and let R1 act. That is the right answer for its own
+	 * consumers (the exhaustion escalation and the R1 terminal predicate)
+	 * and it is left UNWEAKENED here.
+	 *
+	 * The INDEPENDENT finite containment of endless novel inspection cannot
+	 * be gated on it: a trajectory that keeps producing NEW observations
+	 * keeps breaking the streak, so the hypothetical future R1 never
+	 * arrives and the run would never terminate at all.
+	 *
+	 * This helper therefore reports ONLY what is actionable NOW, derived
+	 * from the SAME incumbent authorities:
+	 *
+	 *   (1) a PENDING corrective instruction the model has not yet had the
+	 *       opportunity to answer — an actually delivered obligation;
+	 *   (2) an injection the admission authority would admit AT THIS
+	 *       BOUNDARY (`decideExecutionStagnation` returns `inject`);
+	 *   (3) an ACTIVE bounded objective that still has objective rounds
+	 *       left;
+	 *   (4) a TRUE R2 seam — the whole-run recovery ceiling genuinely
+	 *       spent AND every other R2 precondition satisfied. This is the
+	 *       ONLY condition under which the `allowance_exhausted` seam may
+	 *       reach R2, so an independent-exhaustion stop can never route
+	 *       into an unauthorized R2 activation.
+	 *
+	 * It deliberately does NOT include "further unproductive rounds could
+	 * still reach the threshold": that is a hypothetical future recovery.
+	 */
+	private hasActionableAuthorizedIntervention(): boolean {
+		// (1) AN ACTUALLY PENDING R1 CORRECTIVE INSTRUCTION.
+		if (this.executionStagnationInstructionPending) {
+			return true;
+		}
+		// (2) THE ADMISSION AUTHORITY WOULD INJECT AT THIS BOUNDARY.
+		//
+		// The SAME `decideExecutionStagnation` call the admission evaluator
+		// makes, on the SAME accounting and the SAME effective containment
+		// composition, so the two can never disagree.
+		const policy = this.config.executionStagnationPolicy;
+		if (policy && policy.enabled !== false) {
+			const decision = decideExecutionStagnation(
+				this.executionStagnation,
+				policy,
+				this.resolveExecutionStagnationContainment(),
+			);
+			if (decision.kind === "inject") {
+				return true;
+			}
+		}
+		// (3) AN ACTIVE BOUNDED OBJECTIVE WITH OBJECTIVE ROUNDS LEFT.
+		if (this.activeBoundedObjective !== undefined) {
+			const r2Policy = this.getBoundedObjectivePolicy();
+			if (r2Policy) {
+				const maxObjectiveRounds = Math.max(
+					0,
+					r2Policy.maxObjectiveRounds ??
+						DEFAULT_BOUNDED_OBJECTIVE_POLICY.maxObjectiveRounds,
+				);
+				return this.boundedObjectiveFacts.rounds < maxObjectiveRounds;
+			}
+			return false;
+		}
+		// (4) A TRUE R2 SEAM: R1 genuinely exhausted AND R2 eligible.
+		//
+		// Reuses the incumbent reachability authority WITHOUT its
+		// hypothetical-future branch: `isAuthorizedInterventionReachable()`
+		// already encodes (i) the R1 policy present and enabled, (ii) the
+		// whole-run ceiling SPENT, (iii) an active run, (iv) no objective
+		// active, (v) the activation and selection-inference allowances,
+		// and (vi) an authorized parent objective. The ONE thing it also
+		// admits that this helper must not is the "further unproductive
+		// rounds could still reach the threshold" hypothetical, which is
+		// excluded by requiring the run-wide ceiling to be spent here.
+		const r1Policy = this.config.executionStagnationPolicy;
+		if (!r1Policy || r1Policy.enabled === false) {
+			return false;
+		}
+		const r1AbsoluteCeiling = resolveAbsoluteRecoveryCeiling(r1Policy);
+		if (this.executionStagnation.runInstructionsInjected < r1AbsoluteCeiling) {
+			return false;
+		}
+		// From here the R1 branch of `isAuthorizedInterventionReachable()`
+		// cannot answer TRUE through its hypothetical arm (the allowance is
+		// spent), so the helper's answer is exactly the R2 seam.
+		return this.isAuthorizedInterventionReachable();
 	}
 
 	/**
@@ -12545,8 +12731,6 @@ export class AgentRuntime {
 		}
 	}
 
-
-
 	/**
 	 * ACT-CLINEMM-ROUND-C-HARNESS-02 — report the PROVIDER-READY boundary
 	 * to the observation sink.
@@ -13479,7 +13663,10 @@ export class AgentRuntime {
 				// capture the host's synchronous admission guard ONLY on the
 				// approved path (a denied/ask decision never crosses the seam).
 				// Invoked synchronously immediately before the executor.
-				if (approval.approved && typeof approval.admissionRevalidation === "function") {
+				if (
+					approval.approved &&
+					typeof approval.admissionRevalidation === "function"
+				) {
 					admissionRevalidation = approval.admissionRevalidation;
 				}
 			} else {
@@ -13754,7 +13941,10 @@ export class AgentRuntime {
 				output: { error: `Unknown tool: ${prepared.toolCall.toolName}` },
 				isError: true,
 			};
-		} else if (prepared.admissionRevalidation && !prepared.admissionRevalidation()) {
+		} else if (
+			prepared.admissionRevalidation &&
+			!prepared.admissionRevalidation()
+		) {
 			// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3 (W1 RP-06 residual):
 			// LAST-SYNCHRONOUS-POINT revalidation. The bound authority that
 			// justified the automatic ALLOW was invalidated (scoped ALL

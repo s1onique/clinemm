@@ -198,6 +198,13 @@ export function classifyPauseCauseFromWriter(writerId: string | undefined): Paus
 export const PAUSE_STAGNATION_STOP_REASON = "execution_stagnation_recovery_exhausted"
 
 /**
+ * ACT-CLINEMM-ESPC-03-C1-C1 (K03) — THE INDEPENDENT
+ * RECONNAISSANCE-CONTINUATION-EXHAUSTED STOP REASON. Mirrors
+ * `EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON` in `@cline/shared`.
+ */
+export const PAUSE_RECONNAISSANCE_EXHAUSTED_STOP_REASON = "execution_stagnation_reconnaissance_continuation_exhausted"
+
+/**
  * The authoritative stop-authority token of an APPLIED stagnation stop.
  * Mirrors `AgentRuntimeStopAuthority`'s terminal authority.
  */
@@ -242,7 +249,20 @@ export function classifyPauseCauseFromAppliedStop(evidence: AppliedStopEvidence 
 	if (
 		evidence.abortOrigin === PAUSE_RUNTIME_CONTROLLED_STOP_ORIGIN &&
 		evidence.stopAuthority === PAUSE_STAGNATION_STOP_AUTHORITY &&
-		evidence.stopReason === PAUSE_STAGNATION_STOP_REASON
+		(evidence.stopReason === PAUSE_STAGNATION_STOP_REASON ||
+			// ACT-CLINEMM-ESPC-03-C1-C1 (K03) — THE INDEPENDENT
+			// RECONNAISSANCE-CONTINUATION-EXHAUSTED CAUSE.
+			//
+			// The stagnation policy's own terminal authority applied this
+			// stop, so the operator-visible category is the stagnation
+			// one — the taxonomy stays at its three minimal categories and
+			// is NOT widened speculatively. Before this clause the applied
+			// stop degraded to `unavailable` even though the applied
+			// evidence was COMPLETE (origin + authority + reason). The
+			// exact cause token is carried in `detail.stopReasonCode`,
+			// which is where the projection already keeps the closed
+			// vocabulary identity.
+			evidence.stopReason === PAUSE_RECONNAISSANCE_EXHAUSTED_STOP_REASON)
 	) {
 		return "execution_stagnation_exhausted"
 	}

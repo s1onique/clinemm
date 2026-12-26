@@ -95,12 +95,18 @@ export {
 	// (TCL-PC-01, W1): the pure production terminal decision and its
 	// stable stop-reason identifier.
 	decideExecutionStagnationTermination,
-	EXECUTION_STAGNATION_TERMINATION_REASON,
 	// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W5): the
 	// delivery-unresolved terminal reason — the SAME stop plumbing, a
 	// distinct bounded classification so a delivery fault is never reported
 	// as proven model non-compliance.
 	EXECUTION_STAGNATION_DELIVERY_UNRESOLVED_REASON,
+	// ACT-CLINEMM-ESPC-03-C1-C1 (K01/K03): the DISTINCT bounded identifier of
+	// the independent reconnaissance-continuation-exhaustion cause, exported
+	// so the runtime can recognise the cause by IDENTITY at the R2 seam and
+	// at the recovery-evaluation attribution instead of relying on the
+	// shared `allowance_exhausted` kind alone.
+	EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON,
+	EXECUTION_STAGNATION_TERMINATION_REASON,
 	// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01-CORRECTION-01 (SPM-01-C1):
 	// the QUALIFIED CONSTRUCTION PROVENANCE. Migration eligibility is a
 	// positive capability established by the task owner that actually owns

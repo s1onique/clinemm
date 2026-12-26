@@ -422,6 +422,37 @@ export interface ExecutionStagnationTerminalObservation {
 	 */
 	readonly authorizedInterventionReachable: boolean;
 	/**
+	 * ACT-CLINEMM-ESPC-03-C1-C1 — WHETHER A LIVE **ACTIONABLE** AUTHORIZED
+	 * INTERVENTION EXISTS *NOW*.
+	 *
+	 * WHY THIS IS A SEPARATE FACT FROM `authorizedInterventionReachable`
+	 * ------------------------------------------------------------------
+	 * `authorizedInterventionReachable` answers "is there still an
+	 * authorized recovery left?" and is deliberately CONSERVATIVE for its
+	 * own consumers (the exhaustion escalation and the R1 terminal
+	 * predicate): it returns TRUE while merely FURTHER non-advancement
+	 * would raise the streak to the threshold and let R1 inject. That
+	 * "still reachable" answer is conditional on a FUTURE round that has
+	 * not happened.
+	 *
+	 * The INDEPENDENT finite containment of endless novel inspection
+	 * (`exhaustedContinuationRounds`) cannot be gated on that conditional
+	 * answer: a trajectory that keeps producing NEW observations keeps
+	 * breaking the streak, so the hypothetical future R1 never arrives and
+	 * the run would never terminate at all.
+	 *
+	 * This fact therefore reports ONLY the interventions that are
+	 * ACTIONABLE AT THIS BOUNDARY — an actually pending corrective
+	 * instruction, an injection the admission authority would admit NOW,
+	 * an ACTIVE bounded objective with objective rounds left, or a TRUE
+	 * R2 seam (R1 genuinely exhausted AND R2 otherwise eligible). It
+	 * never reports a hypothetical future recovery.
+	 *
+	 * An older producer that omits it keeps the incumbent behaviour: the
+	 * independent branch then never preempts anything.
+	 */
+	readonly authorizedInterventionActionable?: boolean;
+	/**
 	 * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01
 	 * (ESFP-01-C01) - THE RUN-SCOPED CEILING, MADE VISIBLE TO THE TERMINAL
 	 * AUTHORITY.
@@ -1604,7 +1635,37 @@ export function decideExecutionStagnationTermination(
 		// operator stop, resource authority and terminal absorption are
 		// untouched. An older producer that omits the fact keeps the
 		// incumbent behaviour exactly.
-		if ((observation.exhaustedContinuationRounds ?? 0) >= threshold) {
+		if (
+			(observation.exhaustedContinuationRounds ?? 0) >= threshold &&
+			// ACT-CLINEMM-ESPC-03-C1-C1 (K01) — A LIVE ACTIONABLE
+			// AUTHORIZED INTERVENTION IS NEVER PREEMPTED HERE.
+			//
+			// THE DEFECT THIS REPAIRS (C2-F01)
+			// --------------------------------
+			// The predecessor returned `terminate` here UNCONDITIONALLY,
+			// so a branch that sits ABOVE the incumbent
+			// `authorizedInterventionReachable` / corrective-instruction
+			// availability / delivery guards terminated a run that still
+			// had a live, authorized intervention — the guards were never
+			// reached.
+			//
+			// The gate is `authorizedInterventionActionable`, NOT
+			// `authorizedInterventionReachable`: the reachability helper
+			// reports TRUE for a merely HYPOTHETICAL future R1 that only
+			// exists if further non-advancement raises the streak, and an
+			// endlessly-advancing reconnaissance trajectory never produces
+			// that round. Gating on it would make the independent bound
+			// unreachable and the containment non-finite, so the helper is
+			// left UNWEAKENED for its own consumers and the independent
+			// branch consults the narrower actionable fact instead.
+			//
+			// When a live intervention IS actionable the branch falls
+			// through to the incumbent guards below, which decide on the
+			// incumbent terms — so nothing is preempted and no livelock is
+			// introduced: the guard being consulted is the very authority
+			// that would act.
+			observation.authorizedInterventionActionable !== true
+		) {
 			return {
 				kind: "terminate",
 				reason: EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON,
@@ -3184,8 +3245,7 @@ export function foldExecutionRound(
 			// THE ENTITLEMENT IS CONSERVED, never charged beyond the bound.
 			noveltyAdvances: accounting.noveltyAdvances,
 			// THE INDEPENDENT FINITE CONTAINMENT advances.
-			exhaustedContinuationRounds:
-				accounting.exhaustedContinuationRounds + 1,
+			exhaustedContinuationRounds: accounting.exhaustedContinuationRounds + 1,
 		};
 	}
 	if (roundEstablishedNewEvidence && advanceVerdict.continuationGranted) {
