@@ -460,6 +460,19 @@ function main(): number {
 	const observedRaw = readFileSync(observedPath, "utf8");
 
 	validateRawIdentities(observedRaw);
+	// FAIL-CLOSED IDENTITY REFUSAL: when the raw identity/bijection block is
+	// incoherent the comparison is refused BEFORE any row is consumed (the
+	// verdict reports zero compared rows, never a partial comparison).
+	if (problems.length > 0) {
+		console.log(
+			JSON.stringify(
+				{ requiredRows: ROSTER.length, executedRows: 0, comparedFields: 0, passedFields: 0, problems, mismatches: 0, status: "RED", rows: [] },
+				null,
+				1,
+			),
+		);
+		return 1;
+	}
 
 	const expectedRows = parseSide(
 		"expected",
