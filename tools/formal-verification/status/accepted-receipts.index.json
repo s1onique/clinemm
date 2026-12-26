@@ -2,32 +2,6 @@
   "schema": "cq02c1-accepted-receipts-index-v1",
   "entries": [
     {
-      "acceptanceId": "ACC-CQ03-ESPC02-EPISTEMIC-PROGRESS-AUTHORITY-54911181481b",
-      "subjectId": "espc02.epistemic-progress-authority",
-      "qualificationScope": "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign",
-      "requestedScope": "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign",
-      "receiptPath": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1-ESPC-SELECTIVE-ROUTE-AND-ACCEPTED-CURRENT-CLOSURE-01/invocation-fc57a85f61df/campaign-receipt.json",
-      "receiptSha256": "43b88ba844edf2837c5035ec7a3ddc1a2439a1311914200007790d262d6825c3",
-      "requiredScopes": [
-        "PARENT_MODEL",
-        "F02_MODEL",
-        "F08_MODEL",
-        "PARENT_CORRESPONDENCE",
-        "F02_CORRESPONDENCE",
-        "SHARED_WITNESSES",
-        "F08_CORRESPONDENCE",
-        "PARENT_ADVERSE",
-        "CHILD_ADVERSE",
-        "FINAL_COMPOSED_QUALIFICATION"
-      ],
-      "inputFingerprint": "5a637fddd67e34bb2e0b6389393062af54552bb806f72f49f7d2fc595522d49c",
-      "acceptanceState": "ACCEPTED",
-      "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
-      "qualifiedSubjectCommit": "fc57a85f61df3d42b9bda6775b36f0f6a1ba1427",
-      "qualifiedSubjectTree": "d267d628acf69829dd6f21862d95fbbe4bbeb91f",
-      "supersedesAcceptanceId": null
-    },
-    {
       "acceptanceId": "ACC-CQ03-RENEWAL-CLASSIFICATION-60c2792b97d8",
       "subjectId": "vtk-kernel.renewal-classification",
       "qualificationScope": "RENEWAL_CLASSIFICATION_PROOF_RECEIPT",
@@ -220,6 +194,32 @@
       "qualifiedSubjectCommit": "c029e01479306b709441093f7b3f1cf073788b00",
       "qualifiedSubjectTree": "86af053833cc2bded17aeb2520437e034ab49f4e",
       "supersedesAcceptanceId": "ACC-CQ03-SDT02-REVISION-SAFE-FORMATTER-1214bf96a83e"
+    },
+    {
+      "acceptanceId": "ACC-CQ03-ESPC02-EPISTEMIC-PROGRESS-AUTHORITY-32773f95ab24",
+      "subjectId": "espc02.epistemic-progress-authority",
+      "qualificationScope": "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign",
+      "requestedScope": "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign",
+      "receiptPath": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C14-MEASURED-WITNESS-CLOSURE-AND-CANONICAL-QUALIFICATION-EXECUTION-01/invocation-2f8630b0ae9c/campaign-receipt.json",
+      "receiptSha256": "d3c43d42d5d1f71ee46a9b253a8c46fc3d9b6247b854ac6338733f4379511443",
+      "requiredScopes": [
+        "PARENT_MODEL",
+        "F02_MODEL",
+        "F08_MODEL",
+        "PARENT_CORRESPONDENCE",
+        "F02_CORRESPONDENCE",
+        "SHARED_WITNESSES",
+        "F08_CORRESPONDENCE",
+        "PARENT_ADVERSE",
+        "CHILD_ADVERSE",
+        "FINAL_COMPOSED_QUALIFICATION"
+      ],
+      "inputFingerprint": "b191bad5dc42d131517f63548bdd93f491f0baa82e16561ff5b5c9909d5e1582",
+      "acceptanceState": "ACCEPTED",
+      "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+      "qualifiedSubjectCommit": "2f8630b0ae9c13f5810eaee50cbb971b7cf591a6",
+      "qualifiedSubjectTree": "4a483559c7cea61b40c5fdda7439e236b21324a4",
+      "supersedesAcceptanceId": "ACC-CQ03-ESPC02-EPISTEMIC-PROGRESS-AUTHORITY-54911181481b"
     }
   ]
 }

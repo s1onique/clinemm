@@ -1,0 +1,13 @@
+M1-admit-unsupported-evidence: exit=4 failedAsIntended=true (semantic failure at expected 'F01_AuthoritySafety')
+M2-duplicate-buys-credit: exit=4 failedAsIntended=true (semantic failure at expected 'F01_NoCreditWithoutEvidence')
+M3-unlimited-grace: exit=4 failedAsIntended=true (semantic failure at expected 'F04_SingleStepBounds')
+M4-terminal-below-threshold-or-with-authority: exit=4 failedAsIntended=true (semantic failure at expected 'F08_TerminationRequiresThresholdAndExhaustion')
+M5-erase-admitted-evidence: exit=4 failedAsIntended=true (semantic failure at expected 'F02_ObservationConservation')
+M6-empty-history-guard-restored: exit=4 failedAsIntended=true (semantic failure at expected 'F05b_FirstObservationAdmitted')
+MF01-independent-cause-removed: exit=4 failedAsIntended=true (semantic failure at expected 'P05_IndependentReconnaissanceTerminatesBelowThreshold')
+MF02-inject-preserves-overbound: exit=4 failedAsIntended=true (semantic failure at expected 'F04_InjectionSingleStep')
+MG01-migrated-authority-as-legacy-minauthority: exit=4 failedAsIntended=true (semantic failure at expected 'P06_MigratedAdmitsChargedInjectionWhereLegacyRefuses')
+MG02-migrated-admission-excludes-actual-charge: exit=4 failedAsIntended=true (semantic failure at expected 'P06_MigratedAdmitsChargedInjectionWhereLegacyRefuses')
+MG03-exhausted-advance-resets-overbound: exit=4 failedAsIntended=true (semantic failure at expected 'P06_PotentialDecreases')
+denominator={"total":11,"failedAsIntended":11,"ids":["M1-admit-unsupported-evidence","M2-duplicate-buys-credit","M3-unlimited-grace","M4-terminal-below-threshold-or-with-authority","M5-erase-admitted-evidence","M6-empty-history-guard-restored","MF01-independent-cause-removed","MF02-inject-preserves-overbound","MG01-migrated-authority-as-legacy-minauthority","MG02-migrated-admission-excludes-actual-charge","MG03-exhausted-advance-resets-overbound"]}
+receipt=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-ESPC-03-C1-C14-MEASURED-WITNESS-CLOSURE-AND-CANONICAL-QUALIFICATION-EXECUTION-01/invocation-2f8630b0ae9c/phases/PARENT_ADVERSE/parent-mutants.json

@@ -1,0 +1,293 @@
+{
+  "kind": "ESPC02_COMPOSED_PARENT_CORRESPONDENCE",
+  "act": "ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01",
+  "evidenceLabel": "SYNTHETIC_REAL",
+  "model": {
+    "path": "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy",
+    "sha256": "bbaaa8713f2d771ce6edc24eeedcc121c12f59eadd65e0fb9dc2824c17075c65"
+  },
+  "harness": {
+    "path": "tools/formal-verification/verification/espc02.parent-correspondence.ts",
+    "sha256": "ecd8fd552b2b90c41bd9dc209442408f4c4e1086334451b770838db7f6ff7799"
+  },
+  "originalHarness": {
+    "path": ".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w4-correspondence.ts",
+    "sha256": "9b5f1eb4fc44199b1c7a71405a3223fc5b5afd80ede0e2f9fe413a424ffbbaa5"
+  },
+  "production": {
+    "path": "sdk/packages/shared/src/agents/execution-stagnation.ts",
+    "sha256": "533d8dc74194600214ba838da6652fa904a60025edae7c854408999decd6992d"
+  },
+  "policy": {
+    "unproductiveRoundThreshold": 5,
+    "maxRecoveryInstructions": 2,
+    "maxTotalRecoveryInstructions": 4,
+    "enabled": true
+  },
+  "graceBound": 150,
+  "rows": [
+    {
+      "row": "Q01",
+      "result": "MATCH",
+      "observed": {
+        "modelDisagreements": [],
+        "recordedSurprises": [
+          6,
+          12,
+          14,
+          16
+        ],
+        "charges": [
+          5,
+          21
+        ],
+        "modelCharges": [
+          5,
+          21
+        ],
+        "terminal": "NONE",
+        "noveltyAdvances": 7,
+        "modelNovelty": 7
+      }
+    },
+    {
+      "row": "Q02",
+      "result": "MATCH",
+      "observed": {
+        "identities": 1,
+        "streakBefore": 0,
+        "streakAfter": 0,
+        "noveltyAdvances": 1,
+        "remainingEntitlement": 149,
+        "terminal": "continue"
+      }
+    },
+    {
+      "row": "Q03",
+      "result": "MATCH",
+      "observed": {
+        "streak": "0->1",
+        "novelty": "1->1"
+      }
+    },
+    {
+      "row": "Q04",
+      "result": "MATCH",
+      "observed": {
+        "streak": "0->1",
+        "novelty": "1->1"
+      }
+    },
+    {
+      "row": "Q05",
+      "result": "MATCH",
+      "observed": {
+        "malformed": 0,
+        "uppercase": 0,
+        "failed": 0,
+        "failedWithIdentity": "streak=1,novelty=0",
+        "idleWithIdentity": "streak=1,novelty=0"
+      }
+    },
+    {
+      "row": "Q06",
+      "result": "MATCH",
+      "observed": {
+        "mixed": 1,
+        "permuted": 1,
+        "noveltyA": 1
+      }
+    },
+    {
+      "row": "Q07",
+      "result": "MATCH",
+      "observed": {
+        "debtBefore": 3,
+        "edited": 0,
+        "awaiting": 0,
+        "executed": 0,
+        "poll": 1
+      }
+    },
+    {
+      "row": "Q08",
+      "result": "MATCH",
+      "observed": {
+        "atBound": "streak=0,novelty=150",
+        "remaining": 0,
+        "afterBound": "streak=0,novelty=150,overBound=1",
+        "modelAfterBound": {
+          "streak": 0,
+          "novel": 150,
+          "overBound": 1
+        }
+      }
+    },
+    {
+      "row": "Q09",
+      "result": "MATCH",
+      "observed": {
+        "afterNovel": 0,
+        "modelAfterNovelStreak": 0,
+        "modelAfterNovelNovel": 1,
+        "runChargesConserved": "0->0",
+        "afterEdit": 1
+      }
+    },
+    {
+      "row": "Q10",
+      "result": "MATCH",
+      "observed": {
+        "charges": [
+          5,
+          10
+        ],
+        "terminal": {
+          "iteration": 15,
+          "reason": "execution_stagnation_recovery_exhausted"
+        }
+      }
+    },
+    {
+      "row": "Q11",
+      "result": "MATCH",
+      "observed": {
+        "permutationNovelty": "1/1",
+        "retainedSeen": 32,
+        "unique": 32
+      }
+    },
+    {
+      "row": "Q12",
+      "result": "MATCH",
+      "observed": {
+        "terminal": "NONE",
+        "streak": 0,
+        "runCharges": 0
+      }
+    },
+    {
+      "row": "Q13",
+      "result": "MATCH",
+      "observed": {
+        "trusted": true,
+        "deterministic": true,
+        "graceBound": 150
+      }
+    },
+    {
+      "row": "QF01",
+      "result": "MATCH",
+      "observed": {
+        "production": {
+          "notActionable": "terminate",
+          "reason": "execution_stagnation_reconnaissance_continuation_exhausted",
+          "actionable": "continue",
+          "omitted": "terminate"
+        },
+        "amendedOracle": {
+          "notActionable": "RECONNAISSANCE",
+          "actionable": "NONE"
+        },
+        "supersededOracleSaysTerminal": false
+      }
+    },
+    {
+      "row": "QF02",
+      "result": "MATCH",
+      "observed": {
+        "production": {
+          "overBoundAfter": 0,
+          "noveltyAdvances": 7,
+          "episodeCharges": 2,
+          "runCharges": 2,
+          "streak": 0
+        },
+        "amendedOracle": {
+          "streak": 0,
+          "episodeCharges": 2,
+          "runCharges": 2,
+          "novel": 7,
+          "overBound": 0,
+          "seen": {}
+        },
+        "supersededPreservedOverBound": 3
+      }
+    },
+    {
+      "row": "QF03",
+      "result": "MATCH",
+      "observed": {
+        "production": {
+          "novelty": "1->2",
+          "streak": 0
+        },
+        "amendedOracle": {
+          "novel": 2,
+          "streak": 0
+        },
+        "supersededAllUnseenIsNovel": false
+      }
+    },
+    {
+      "row": "QC01",
+      "result": "MATCH",
+      "observed": {
+        "production": {
+          "legacyAdmission": "allowance_exhausted",
+          "migratedAdmission": "inject",
+          "retiredLegacy": false,
+          "retiredMigrated": true,
+          "migratedPost": {
+            "streak": 0,
+            "overBound": 0,
+            "episodeCharges": 1,
+            "runCharges": 5,
+            "noveltyAdvances": 150
+          }
+        },
+        "modelOracle": {
+          "legacyInjectable": false,
+          "migratedInjectable": true,
+          "migratedPost": {
+            "streak": 0,
+            "episodeCharges": 1,
+            "runCharges": 5,
+            "novel": 150,
+            "overBound": 0,
+            "seen": {}
+          },
+          "legacyEffectiveAuthority": "0->0",
+          "migratedEffectiveAuthority": "2->1",
+          "legacyMinAuthorityBefore": 0
+        }
+      }
+    }
+  ],
+  "denominator": {
+    "total": 17,
+    "executed": 17,
+    "matched": 17,
+    "mismatched": 0,
+    "rowIds": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q04",
+      "Q05",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q09",
+      "Q10",
+      "Q11",
+      "Q12",
+      "Q13",
+      "QF01",
+      "QF02",
+      "QF03",
+      "QC01"
+    ]
+  },
+  "ok": true
+}
