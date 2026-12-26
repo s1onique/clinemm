@@ -1,0 +1,12 @@
+(node:30759) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/agents
+
+ ✓ src/agent-runtime.execution-stagnation-actionability.espc03c1c2.test.ts (2 tests) 73ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  11:30:13
+   Duration  2.95s (transform 1.84s, setup 0ms, import 2.80s, tests 73ms, environment 0ms)
+

@@ -1,0 +1,11 @@
+== dafny --version ==
+4.11.0
+== espc02.epistemic-progress-authority ==
+
+Dafny program verifier finished with 43 verified, 0 errors
+== espc02c1.bounded-observation-history ==
+
+Dafny program verifier finished with 55 verified, 0 errors
+== espc02c1.terminal-absorption ==
+
+Dafny program verifier finished with 42 verified, 0 errors
