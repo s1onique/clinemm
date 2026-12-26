@@ -1,0 +1,91 @@
+ACT-CLINEMM-AA-05-32-C2 — W1 DIRECT EXECUTION-CONTEXT DI QUALIFICATION
+Executed witness: apps/vscode/src/sdk/aa0532c2.execution-context-and-exact-output-retention.witness.test.ts
+Run: w1/run-w1-witness.sh via pinned Node v22.22.3 + incumbent node_modules/vitest/vitest.mjs
+Result on committed subject 5f641c063739bf2eebdbac36a917a2be3e558b66: 33/33 tests, VITEST_EXIT=0
+Rows: w1/w1-observed-rows.txt (33 AA0532C2_OBS rows, all emitted from measured values)
+
+CLASSIFICATION (per family) — OBSERVED means a real-seam measurement exists in
+this execution; it does NOT mean the production guarantee holds.
+
+W1-D effective child-environment binding ....................... OBSERVED_RED
+  w1d-throwing-resolver : executed=true outcome=VERIFIED_AVAILABLE recorded=true
+                          intakeDelta=1 consumerReadiness=KNOWN_AVAILABLE
+                          ambientStarts=1 configuredStarts=0
+  w1d-undefined-resolver: identical (ambientStarts=1 configuredStarts=0)
+  w1d-absent-resolver   : identical (ambientStarts=1 configuredStarts=0)
+  CONTROL w1d-explicit  : started=ambient:0,configured-a:1,configured-b:0
+  DISTINCT CONTROLS     : w1d-context-refusal-control / w1d-context-undefined-control
+                          executed=false reason=context_unavailable, 0 starts in every
+                          fixture (a resolveContext failure is NOT this case)
+  Measured counterexample: the producer resolves the child environment through
+  `resolveChildEnvironment?.()` inside try/catch; a THROWING (or undefined/absent)
+  resolver collapses to `undefined`, `execFile` then inherits the AMBIENT
+  environment, a DIFFERENT child starts, and the resulting observation is still
+  recorded against the DECLARED context (intakeDelta=1, consumer KNOWN_AVAILABLE).
+  Premise independently established: w1d-inherited-baseline resolved identity
+  v1.2.3-ambient (delta 1); w1d-configured-baseline resolved identity
+  v1.2.3-configureda (delta 1); w1d-env-isolation ambientOnInheritedPath=true
+  configuredDirOnInheritedPath=false.
+
+W1-C equal declared labels, different effective environment .... OBSERVED_RED
+  w1c-configured-a : started configured-a:1
+  w1c-configured-b : started configured-b:1 (identical declared labels)
+  w1c-equal-label-verdict : verdictA=KNOWN_AVAILABLE verdictB=KNOWN_AVAILABLE
+                            reasonA=reasonB=TRUSTED_OBSERVATION_OBSERVED_AVAILABLE
+                            identicalVerdict=true differentActualChild=true
+  NEGATIVE CONTROL w1c-different-package-control : UNKNOWN / WRONG_PACKAGE
+  (strictly weaker control; not the equal-label discriminator)
+
+W1-A diagnostic seam .......................................... OBSERVED_HOLDS
+  w1a-command-not-found      : readiness=UNKNOWN reportedFailure=REPORTED_COMMAND_NOT_FOUND
+  w1a-exit127-no-shell-line  : readiness=UNKNOWN reportedFailure=OTHER_COMMAND_FAILURE
+  w1a-not-admitted           : attemptOutcome=NOT_ADMITTED readiness=UNKNOWN
+  w1a-spawn-failed           : attemptOutcome=START_FAILED readiness=UNKNOWN
+  Absence vs refused/failed are distinct; no readiness manufactured.
+
+W1-B producer/provider/consumer ............................... OBSERVED_HOLDS (except the W1-D defect)
+  w1b-a-real-child   : executed=true VERIFIED_AVAILABLE recorded=true
+                       started configured-a:1 readinessDeclared=KNOWN_AVAILABLE
+                       same observation under a distinct environment label:
+                       readinessOtherEnvironment=UNKNOWN reason=WRONG_ENVIRONMENT
+  w1b-absent-child   : executed=true OBSERVED_UNAVAILABLE totalStarts=0
+                       readiness=KNOWN_UNAVAILABLE  (attempt != start)
+  w1b-failed-child   : executed=true VERIFICATION_FAILED recorded=false
+                       failingStarts=1 intakeCount=0 readiness=UNKNOWN
+
+W1-E lifecycle ................................................ OBSERVED_HOLDS
+  w1e-stale                  : fresh KNOWN_AVAILABLE -> stale UNKNOWN
+  w1e-wrong-revision         : UNKNOWN
+  w1e-owner-replaced         : UNKNOWN
+  w1e-owner-revoked          : revoked=1 -> UNKNOWN
+  w1e-context-invalidated    : removed=1 -> UNKNOWN
+  w1e-disposed               : observationsAfterDispose=undefined recordAfterDispose=false
+  w1e-direct-record-stale-refused : recorded=false
+
+W1-F authority ................................................ PARTIAL
+  w1f-authorization-missing : executed=false reason=authorization_missing totalStarts=0
+  w1f-workspace-not-trusted : executed=false reason=workspace_not_trusted totalStarts=0
+  w1f-unknown-tool-identity : executed=false reason=unknown_tool_identity totalStarts=0
+  w1f-context-changed       : executed=false reason=context_changed totalStarts=0
+  w1f-provider-disposed     : executed=false reason=provider_disposed totalStarts=0
+  w1f-readiness-no-admission: readiness=KNOWN_AVAILABLE attemptOutcome=NOT_ADMITTED
+  SCOPE: these are the producer's own generated admission decisions, NOT evidence
+  of native OS-sandbox enforcement (NATIVE_ENFORCEMENT=NOT_EXECUTED).
+  GAP (not coverage): the ordinary admission/prepare/mutation receiving seam,
+  protected/external destinations and environment secret filtering were NOT
+  executed in this C2 run — they require driving the ordinary command admission
+  seam (vscode-run-commands-tool / job manager), which this witness does not do.
+
+SCOREBOARD
+  W01 execution-context DI : OBSERVED (RED measured; production repair NOT authorized)
+      next action: operator authorizes a minimal host-owned generic
+      execution-environment DI successor: resolve the child environment ONCE at
+      the boundary, fail closed on throw/undefined/absent instead of inheriting
+      the ambient environment, and bind the recorded observation to the EFFECTIVE
+      environment identity rather than only to labels.
+  W02 exact retention/export boundary : OPEN (not executed in C2; C1 verdict FAIL preserved)
+      next action: author and execute the W2-A..W2-F exact-output witness at the
+      incumbent run_commands / command-job-manager retention seam.
+  AA0529_PUBLICATION=OPEN/PARKED  MODEL_SELECTION=NOT_EXECUTED  LIVE=NOT_OBSERVED
+  ARTIFACT=UNBOUND  LIVE_READINESS=UNKNOWN  NATIVE_ENFORCEMENT=NOT_EXECUTED
+  UX_IMPROVEMENT=UNMEASURED  PRODUCTION_DELTA=NONE  FROZEN_DENOMINATOR=98
