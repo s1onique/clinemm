@@ -21,8 +21,12 @@ import {
 	ESPC02_COMPOSED_SCOPE,
 	ESPC02_COMPOSED_SOURCE_INPUTS,
 	ESPC02_COMPOSED_SUBJECT_ID,
+	ESPC02_CHILD_MUTANT_IDS,
 	ESPC02_EXECUTION_OWNER_ACT_ID,
+	ESPC02_EXPECTED_MODEL_VERIFIED,
 	ESPC02_FINAL_PHASE_ID,
+	PARENT_MUTANT_IDS,
+	PARENT_Q_ROWS,
 } from "../verification/espc02.composed.campaign.ts";
 import {
 	ESPC02_COMPOSED_BINDING_KIND,
@@ -68,10 +72,7 @@ function artifactTexts(phaseId: string): Record<string, string> {
 				"parent-correspondence.json",
 				JSON.stringify({
 					ok: true,
-					rows: Array.from({ length: 13 }, (_, i) => ({
-						row: `Q${String(i + 1).padStart(2, "0")}`,
-						result: "MATCH",
-					})),
+					rows: [...PARENT_Q_ROWS].map((row) => ({ row, result: "MATCH" })),
 				}),
 			);
 			break;
@@ -95,14 +96,12 @@ function artifactTexts(phaseId: string): Record<string, string> {
 				"parent-mutants.json",
 				JSON.stringify({
 					allFailedAsIntended: true,
-					mutants: [
-						"M1-admit-unsupported-evidence",
-						"M2-duplicate-buys-credit",
-						"M3-unlimited-grace",
-						"M4-terminal-below-threshold-or-with-authority",
-						"M5-erase-admitted-evidence",
-						"M6-empty-history-guard-restored",
-					].map((id) => ({ id, failedAsIntended: true, dafnyExit: 4, semanticFailures: ["synthetic"] })),
+					mutants: [...PARENT_MUTANT_IDS].map((id) => ({
+						id,
+						failedAsIntended: true,
+						dafnyExit: 4,
+						semanticFailures: ["synthetic"],
+					})),
 				}),
 			);
 			break;
@@ -112,11 +111,7 @@ function artifactTexts(phaseId: string): Record<string, string> {
 				JSON.stringify({
 					allFailedAsIntended: true,
 					version: "4.11.0",
-					mutants: [
-						"F02-M1-omit-eviction",
-						"F08-M-T1-bypass-continuation-guards",
-						"F08-M-T2-dispatch-after-applied-terminal",
-					].map((id) => ({
+					mutants: [...ESPC02_CHILD_MUTANT_IDS].map((id) => ({
 						id,
 						failedAsIntended: true,
 						dafnyExit: 4,
@@ -134,17 +129,17 @@ function artifactTexts(phaseId: string): Record<string, string> {
 function syntheticActual(phaseId: string): Record<string, unknown> {
 	switch (phaseId) {
 		case "PARENT_MODEL":
-			return { verified: 43, errors: 0, timeouts: 0 };
+			return { verified: ESPC02_EXPECTED_MODEL_VERIFIED.PARENT_MODEL, errors: 0, timeouts: 0 };
 		case "F02_MODEL":
-			return { verified: 55, errors: 0, timeouts: 0 };
+			return { verified: ESPC02_EXPECTED_MODEL_VERIFIED.F02_MODEL, errors: 0, timeouts: 0 };
 		case "F08_MODEL":
-			return { verified: 42, errors: 0, timeouts: 0 };
+			return { verified: ESPC02_EXPECTED_MODEL_VERIFIED.F08_MODEL, errors: 0, timeouts: 0 };
 		case "F02_CORRESPONDENCE":
 			return { allMatch: true, rows: { H1: "MATCH", H2: "MATCH", H3: "MATCH", H4: "MATCH", H5: "MATCH" } };
 		case "PARENT_CORRESPONDENCE":
 			return {
 				ok: true,
-				rows: Object.fromEntries(Array.from({ length: 13 }, (_, i) => [`Q${String(i + 1).padStart(2, "0")}`, "MATCH"])),
+				rows: Object.fromEntries([...PARENT_Q_ROWS].map((row) => [row, "MATCH"])),
 			};
 		case "SHARED_WITNESSES":
 			return { passedTests: 16 };
@@ -157,12 +152,12 @@ function syntheticActual(phaseId: string): Record<string, unknown> {
 		case "PARENT_ADVERSE":
 			return {
 				allFailedAsIntended: true,
-				mutants: Array.from({ length: 6 }, (_, i) => ({ id: `M${i + 1}`, failedAsIntended: true, dafnyExit: 4 })),
+				mutants: [...PARENT_MUTANT_IDS].map((id) => ({ id, failedAsIntended: true, dafnyExit: 4 })),
 			};
 		case "CHILD_ADVERSE":
 			return {
 				allFailedAsIntended: true,
-				mutants: Array.from({ length: 3 }, (_, i) => ({ id: `C${i + 1}`, failedAsIntended: true, dafnyExit: 4 })),
+				mutants: [...ESPC02_CHILD_MUTANT_IDS].map((id) => ({ id, failedAsIntended: true, dafnyExit: 4 })),
 			};
 		default:
 			return {};
@@ -492,6 +487,105 @@ describe("typed ESPC composed receipt parser — refusal discriminators (SYNTHET
 			.find((p) => p.phaseId === "SHARED_WITNESSES")
 			.artifacts.find((a: any) => a.path === reportPath).sha256 = sha256(weakened);
 		expect(hasReason(parse(f), "ESPC_SHARED_PASSED_COUNT")).toBe(true);
+	});
+});
+
+// ============================================================================
+// ACT-CLINEMM-ESPC-03-C1-C7 — POPULATION-BINDING DISCRIMINATORS (SYNTHETIC)
+// ============================================================================
+//
+// The receiver now binds its ordered row/mutant identities and its expected
+// verified-declaration counts to the campaign's SINGLE authoritative definition.
+// These controls prove that binding still REFUSES a malformed population:
+// omitted, extra, duplicated, reordered, or a wrong expected count.
+function replaceArtifact(f: Fixture, phaseId: string, file: string, doc: unknown): void {
+	const path = `${OUT_DIR}/phases/${phaseId}/${file}`;
+	const text = JSON.stringify(doc);
+	f.artifactMap[path] = text;
+	phasesOf(f)
+		.find((p) => p.phaseId === phaseId)
+		.artifacts.find((a: any) => a.path === path).sha256 = sha256(text);
+}
+
+describe("ACT-CLINEMM-ESPC-03-C1-C7 — population-binding refusal discriminator (SYNTHETIC)", () => {
+	it("refuses an omitted / extra / duplicated / reordered PARENT row population", () => {
+		for (const mutate of [
+			(rows: string[]) => rows.slice(0, -1),
+			(rows: string[]) => [...rows, "Q99"],
+			(rows: string[]) => [...rows, rows[0]!],
+			(rows: string[]) => [rows[1]!, rows[0]!, ...rows.slice(2)],
+		]) {
+			const f = buildFixture();
+			const rows = mutate([...PARENT_Q_ROWS]);
+			replaceArtifact(f, "PARENT_CORRESPONDENCE", "parent-correspondence.json", {
+				ok: true,
+				rows: rows.map((row) => ({ row, result: "MATCH" })),
+			});
+			expect(hasReason(parse(f), "ESPC_PARENT_ROW_POPULATION")).toBe(true);
+		}
+	});
+
+	it("refuses an omitted / extra / duplicated / reordered PARENT mutant population", () => {
+		for (const mutate of [
+			(ids: string[]) => ids.slice(0, -1),
+			(ids: string[]) => [...ids, "MF99-extra"],
+			(ids: string[]) => [...ids, ids[0]!],
+			(ids: string[]) => [ids[1]!, ids[0]!, ...ids.slice(2)],
+		]) {
+			const f = buildFixture();
+			const ids = mutate([...PARENT_MUTANT_IDS]);
+			replaceArtifact(f, "PARENT_ADVERSE", "parent-mutants.json", {
+				allFailedAsIntended: true,
+				mutants: ids.map((id) => ({ id, failedAsIntended: true, dafnyExit: 4, semanticFailures: ["synthetic"] })),
+			});
+			expect(hasReason(parse(f), "ESPC_PARENT_MUTANT_POPULATION")).toBe(true);
+		}
+	});
+
+	it("refuses an omitted / extra / duplicated / reordered CHILD mutant population", () => {
+		for (const mutate of [
+			(ids: string[]) => ids.slice(0, -1),
+			(ids: string[]) => [...ids, "F08-M-T9-extra"],
+			(ids: string[]) => [...ids, ids[0]!],
+			(ids: string[]) => [ids[1]!, ids[0]!, ...ids.slice(2)],
+		]) {
+			const f = buildFixture();
+			const ids = mutate([...ESPC02_CHILD_MUTANT_IDS]);
+			replaceArtifact(f, "CHILD_ADVERSE", "child-mutants.json", {
+				allFailedAsIntended: true,
+				version: "4.11.0",
+				mutants: ids.map((id) => ({
+					id,
+					failedAsIntended: true,
+					dafnyExit: 4,
+					outputTail: "Dafny program verifier finished with 40 verified, 1 error",
+				})),
+			});
+			expect(hasReason(parse(f), "ESPC_CHILD_MUTANT_POPULATION")).toBe(true);
+		}
+	});
+
+	it("refuses a wrong expected verified-declaration count on EACH model phase", () => {
+		for (const phaseId of ["PARENT_MODEL", "F02_MODEL", "F08_MODEL"] as const) {
+			const f = buildFixture();
+			const phase = phasesOf(f).find((p) => p.phaseId === phaseId);
+			phase.actual.verified = ESPC02_EXPECTED_MODEL_VERIFIED[phaseId] - 1;
+			const r = parse(f);
+			expect(r.acceptanceValid).toBe(false);
+			expect(hasReason(r, "ESPC_MODEL_VERIFIED_COUNT", phaseId)).toBe(true);
+		}
+	});
+
+	it("refuses a wrong PARENT_ADVERSE / CHILD_ADVERSE actual-mutant population length", () => {
+		const f1 = buildFixture();
+		phasesOf(f1).find((p) => p.phaseId === "PARENT_ADVERSE").actual.mutants =
+			phasesOf(f1).find((p) => p.phaseId === "PARENT_ADVERSE").actual.mutants.slice(0, -1);
+		expect(hasReason(parse(f1), "ESPC_ADVERSE_ACTUAL_POPULATION", "PARENT_ADVERSE")).toBe(true);
+
+		const f2 = buildFixture();
+		phasesOf(f2).find((p) => p.phaseId === "CHILD_ADVERSE").actual.mutants =
+			phasesOf(f2).find((p) => p.phaseId === "CHILD_ADVERSE").actual.mutants.slice(0, -1);
+		expect(hasReason(parse(f2), "ESPC_ADVERSE_ACTUAL_POPULATION", "CHILD_ADVERSE")).toBe(true);
 	});
 });
 

@@ -1263,7 +1263,7 @@ function phaseCommand(run: ChildRunResult): ComposedCommand {
 const F02_HARNESS_PATH = "tools/formal-verification/verification/espc02c1.f02-correspondence.ts";
 const F02_MODEL_PATH = "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy";
 const PRODUCTION_SEAM_PATH = "sdk/packages/shared/src/agents/execution-stagnation.ts";
-const F02_EXPECTED_ROWS = ["H1", "H2", "H3", "H4", "H5"] as const;
+export const F02_EXPECTED_ROWS = ["H1", "H2", "H3", "H4", "H5"] as const;
 
 interface F02ReceiptRow {
 	readonly row?: unknown;
@@ -1724,6 +1724,17 @@ const MODEL_PHASES: Readonly<Record<string, { modelRel: string; historicVerified
 	},
 };
 
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C7 — the SINGLE authoritative expected verified-declaration
+ * population. The composed-receipt receiver imports this instead of keeping an
+ * independent stale literal, so a legitimate model amendment moves ONE definition
+ * (the model phase spec above) and the receiver follows it. This is still an
+ * independently declared expectation — it is NEVER read from the receipt itself.
+ */
+export const ESPC02_EXPECTED_MODEL_VERIFIED: Readonly<Record<string, number>> = Object.freeze(
+	Object.fromEntries(Object.entries(MODEL_PHASES).map(([phase, spec]) => [phase, spec.historicVerified])),
+);
+
 function runModelPhase(ctx: CampaignContext, phaseId: ComposedPhaseId): ComposedPhaseResult {
 	const spec = MODEL_PHASES[phaseId];
 	if (spec === undefined) throw new Error(`no model spec for ${phaseId}`);
@@ -1787,7 +1798,7 @@ const FROZEN_PARENT_HARNESS_REL =
 // DISCRIMINATOR rows the amended parent harness now emits. They run the REAL
 // production seam on a stable normalised case, assert the AMENDED oracle
 // equation, and record that the SUPERSEDED equation contradicts it.
-const PARENT_Q_ROWS = [
+export const PARENT_Q_ROWS = [
 	"Q01", "Q02", "Q03", "Q04", "Q05", "Q06", "Q07", "Q08", "Q09", "Q10", "Q11", "Q12", "Q13",
 	"QF01", "QF02", "QF03",
 ] as const;
@@ -1904,7 +1915,7 @@ const F08_MODEL_REL = "tools/formal-verification/verification/espc02c1.terminal-
 // ACT-CLINEMM-ESPC-03-C1-C6 — W3: MF01/MF02 are the two concrete F01/F02 MODEL
 // REGRESSIONS the ACT requires: each restores the superseded equation and must
 // be rejected by a NAMED lemma.
-const PARENT_MUTANT_IDS = [
+export const PARENT_MUTANT_IDS = [
 	"M1-admit-unsupported-evidence",
 	"M2-duplicate-buys-credit",
 	"M3-unlimited-grace",
@@ -1937,6 +1948,13 @@ const CHILD_MUTANT_EXPECTATIONS: readonly ChildMutantExpectation[] = [
 
 /** The pinned Dafny 4.11.0 verification-error exit status. */
 const DAFNY_VERIFICATION_ERROR_EXIT = 4;
+
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C7 — ordered child-mutant identity population, derived
+ * from the same expectation list the campaign runner enforces. The composed-receipt
+ * receiver imports this so the ordered identity check has ONE authority.
+ */
+export const ESPC02_CHILD_MUTANT_IDS: readonly string[] = CHILD_MUTANT_EXPECTATIONS.map((m) => m.id);
 
 function runParentAdverse(ctx: CampaignContext): ComposedPhaseResult {
 	const phaseId: ComposedPhaseId = "PARENT_ADVERSE";

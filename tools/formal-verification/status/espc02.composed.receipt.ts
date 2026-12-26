@@ -20,10 +20,15 @@ import {
 	ESPC02_COMPOSED_SCOPE,
 	ESPC02_COMPOSED_SOURCE_INPUTS,
 	ESPC02_COMPOSED_SUBJECT_ID,
+	ESPC02_CHILD_MUTANT_IDS as CHILD_MUTANT_IDS,
 	ESPC02_EXECUTION_OWNER_ACT_ID,
+	ESPC02_EXPECTED_MODEL_VERIFIED as EXPECTED_MODEL_VERIFIED,
 	ESPC02_FINAL_PHASE_ID,
 	ESPC02_FROZEN_CUSTODY_ROOTS,
 	ESPC02_HISTORICAL_CUSTODY_COMMITS,
+	PARENT_MUTANT_IDS,
+	PARENT_Q_ROWS,
+	F02_EXPECTED_ROWS as F02_H_ROWS,
 	aggregateComposedQualification,
 	type ComposedPhaseId,
 	type ComposedPhaseResult,
@@ -157,30 +162,14 @@ export interface EspcReceiptValidationOptions {
 // ============================================================================
 // LOGICAL EXPECTED POPULATIONS (independent of the receipt's own claims)
 // ============================================================================
-
-const EXPECTED_MODEL_VERIFIED: Readonly<Record<string, number>> = {
-	PARENT_MODEL: 43,
-	F02_MODEL: 55,
-	F08_MODEL: 42,
-};
-const PARENT_Q_ROWS = [
-	"Q01", "Q02", "Q03", "Q04", "Q05", "Q06", "Q07", "Q08", "Q09", "Q10", "Q11", "Q12", "Q13",
-] as const;
-const F02_H_ROWS = ["H1", "H2", "H3", "H4", "H5"] as const;
+//
+// The ordered row/mutant identities and the expected verified-declaration counts
+// are SINGLE-AUTHORITY imported from the campaign definition above
+// (ESPC02_EXPECTED_MODEL_VERIFIED / ESPC02_PARENT_Q_ROWS / F02_EXPECTED_ROWS /
+// ESPC02_PARENT_MUTANT_IDS / ESPC02_CHILD_MUTANT_IDS). They are still declared
+// expectations — never read from the receipt — but a legitimate model amendment
+// moves ONE definition instead of leaving a stale parallel literal behind.
 const F08_T_ROWS = ["T1", "T2", "T3", "T4"] as const;
-const PARENT_MUTANT_IDS = [
-	"M1-admit-unsupported-evidence",
-	"M2-duplicate-buys-credit",
-	"M3-unlimited-grace",
-	"M4-terminal-below-threshold-or-with-authority",
-	"M5-erase-admitted-evidence",
-	"M6-empty-history-guard-restored",
-] as const;
-const CHILD_MUTANT_IDS = [
-	"F02-M1-omit-eviction",
-	"F08-M-T1-bypass-continuation-guards",
-	"F08-M-T2-dispatch-after-applied-terminal",
-] as const;
 const DAFNY_VERIFICATION_ERROR_EXIT = 4;
 const PINNED_FLAKE_LOCK_SHA256 = "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8";
 
@@ -668,7 +657,7 @@ export function parseEspcComposedReceipt(
 			} else if (phaseId === "PARENT_ADVERSE" || phaseId === "CHILD_ADVERSE") {
 				if (actual.allFailedAsIntended !== true) push("ESPC_ADVERSE_ACTUAL_ALLFAILED", phaseId);
 				const mutants = Array.isArray(actual.mutants) ? (actual.mutants as Json[]) : [];
-				const want = phaseId === "PARENT_ADVERSE" ? 6 : 3;
+				const want = phaseId === "PARENT_ADVERSE" ? PARENT_MUTANT_IDS.length : CHILD_MUTANT_IDS.length;
 				if (mutants.length !== want) push("ESPC_ADVERSE_ACTUAL_POPULATION", phaseId);
 				for (const m of mutants) {
 					if (m.failedAsIntended !== true) push("ESPC_ADVERSE_ACTUAL_NOT_REJECTED", `${phaseId}:${String(m.id)}`);
