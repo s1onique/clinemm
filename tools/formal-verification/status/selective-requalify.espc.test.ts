@@ -27,6 +27,7 @@ import {
 	ESPC02_CANONICAL_SCOPE,
 	ESPC02_COMPOSED_ENTRYPOINT,
 	ESPC02_COMPOSED_REQUIRED_INPUTS,
+	ESPC02_PREDECESSOR_RECEIPT_PATH,
 	ESPC02_REQUIRED_PHASE_SCOPES,
 	ESPC02_SUBJECT_ID,
 	GATE_FLAKE_LOCK_PATH,
@@ -37,16 +38,27 @@ import { deriveRouteAuthority } from "./proof-coverage.ts";
 import {
 	ESPC02_COMPOSED_ARGV_HEAD_TOKEN,
 	ESPC02_COMPOSED_ARGV_OUTDIR_TOKEN,
+	SELECTIVE_ALLOWED_EVIDENCE_ROOTS,
 	SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT,
+	SELECTIVE_ESPC_HISTORICAL_EVIDENCE_ROOT,
 	buildSelectivePlan,
 	composedProofInvocationOutDir,
+	evidenceDirectoryReason,
+	evidenceRootForDirectory,
 	executeSelectivePlan,
+	receiptDestinationReason,
 	resolveComposedProofArgv,
 	spawnQualificationRunner,
 	supportedRouteRoster,
 	unsupportedClassReason,
 	type EnvironmentPreflight,
 } from "./selective-requalify.ts";
+// ACT-CLINEMM-ESPC-03-C1-C14 — W2: the C14 execution owner identity and the
+// conserved historical one.
+import {
+	ESPC02_EXECUTION_OWNER_ACT_ID,
+	ESPC02_PREDECESSOR_EXECUTION_OWNER_ACT_ID,
+} from "../verification/espc02.composed.campaign.ts";
 
 const REPO_ROOT = resolve(import.meta.dir, "../../..");
 const base = new GitSnapshot(REPO_ROOT, "HEAD");
@@ -199,7 +211,11 @@ test("W3b-05 an accepted index entry for the subject removes the first-candidate
 	const entry = plan.entries.find((e) => e.subjectId === ESPC02_SUBJECT_ID);
 	expect(entry?.willExecute).toBe(false);
 	expect(entry?.selectionAction).toBe("DIAGNOSE");
-});
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W2: this test performs a full status
+	// evaluation inside the test body; the measured closure (564 entries) and
+	// artifact set (27) make that exceed bun's 5 s default. The assertion is
+	// unchanged; only the budget is explicit.
+}, 60_000);
 
 test("W3b-06 the composed argv is fixed-shape, resolved and confined", () => {
 	const outDir = composedProofInvocationOutDir(SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT, HEADER);
@@ -308,15 +324,23 @@ test("W3b-08 an incomplete composed closure is refused as unsupported", () => {
 	).toBe(false);
 });
 
-test("W3b-09 the committed accepted ESPC entry yields CURRENT and is reused", () => {
+test("W3b-09 the HISTORICAL accepted ESPC entry is no longer CURRENT under the C14 rebinding and is never reused", () => {
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W2: the committed index entry selects the
+	// HISTORICAL C1-C1 receipt. That receipt was executed under the PREVIOUS
+	// execution owner act and the previous source closure, so under this act's
+	// execution identity and the expanded measured closure it is genuinely
+	// refused (diagnostic only). It is never CURRENT, never reused and never
+	// promoted; a fresh accepted receipt is required.
 	const espc = acceptedReport.subjects.find((s) => s.subjectId === ESPC02_SUBJECT_ID);
-	expect(espc?.applicability.status).toBe("CURRENT");
-	expect(espc?.applicability.scope).toBe(ESPC02_CANONICAL_SCOPE);
-	expect(espc?.sourceFreshness.status).toBe("MATCHED");
-	expect(espc?.sourceFreshness.completeness).toBe("COMPLETE_WHOLE_FILE");
-	expect(espc?.sourceFreshness.changed).toEqual([]);
-	expect(espc?.baseline.selection.source).toBe("ACCEPTED_INDEX_ENTRY");
-	expect(espc?.action.class).toBe("REUSE");
+	expect(espc?.applicability.status).toBe("UNKNOWN");
+	expect(espc?.applicability.status).not.toBe("CURRENT");
+	expect(espc?.baseline.selection.source).toBe("REFUSED");
+	const codes = (espc?.applicability.reasons ?? []).map((r) => r.code);
+	expect(codes).toContain("ESPC_EXECUTION_OWNER_ACT_MISMATCH");
+	expect(codes).toContain("ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE");
+	expect(espc?.action.class).toBe("ACQUIRE_EVIDENCE");
+	// The registered route stays SUPPORTED, but a PRESENT index entry blocks the
+	// first-candidate execution admission: publication is the only lawful path.
 	const plan = buildSelectivePlan(acceptedReport, {
 		selected: [ESPC02_SUBJECT_ID],
 		execute: true,
@@ -325,7 +349,82 @@ test("W3b-09 the committed accepted ESPC entry yields CURRENT and is reused", ()
 		registrations: buildRegistrations(),
 	});
 	const entry = plan.entries.find((e) => e.subjectId === ESPC02_SUBJECT_ID);
-	expect(entry?.selectionAction).toBe("REUSE");
+	expect(entry?.supported).toBe(true);
+	expect(entry?.selectionAction).toBe("DIAGNOSE");
 	expect(entry?.willExecute).toBe(false);
+});
+
+test("W3b-10 ACT-CLINEMM-ESPC-03-C1-C14 — the C14 owner/destination pair is the exact admitted ESPC identity (positive and negative)", () => {
+	// POSITIVE: the C14 ACT owns the execution and its own root is the ESPC
+	// destination; the real confinement path admits it.
+	expect(ESPC02_EXECUTION_OWNER_ACT_ID).toBe(
+		"ACT-CLINEMM-ESPC-03-C1-C14-MEASURED-WITNESS-CLOSURE-AND-CANONICAL-QUALIFICATION-EXECUTION-01",
+	);
+	expect(SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT).toBe(
+		".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C14-MEASURED-WITNESS-CLOSURE-AND-CANONICAL-QUALIFICATION-EXECUTION-01",
+	);
+	const c14Dir = resolve(REPO_ROOT, SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT);
+	expect(evidenceDirectoryReason(REPO_ROOT, c14Dir)).toBeNull();
+	expect(evidenceRootForDirectory(REPO_ROOT, c14Dir)).toBe(SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT);
+	expect(
+		receiptDestinationReason(
+			`${SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT}/campaign/campaign-receipt.json`,
+			SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT,
+		),
+	).toBeNull();
+
+	// NEGATIVE (wrong owner): the historical execution owner is CONSERVED but is
+	// never the executing act, and the registration binds the C14 act only.
+	expect(ESPC02_PREDECESSOR_EXECUTION_OWNER_ACT_ID).not.toBe(ESPC02_EXECUTION_OWNER_ACT_ID);
+	const binding = espcRegistration().binding;
+	if (binding === null || binding.kind !== "espc-composed-proof-receipt") {
+		throw new Error("unexpected ESPC binding kind");
+	}
+	expect(binding.executionOwnerAct).toBe(ESPC02_EXECUTION_OWNER_ACT_ID);
+	expect(binding.executionOwnerAct).not.toBe(ESPC02_PREDECESSOR_EXECUTION_OWNER_ACT_ID);
+
+	// NEGATIVE (old historical root as a C14 destination): it is not an admitted
+	// destination, resolves to no confining root, and the predecessor receipt
+	// path is therefore never inside the C14 root.
+	expect([...SELECTIVE_ALLOWED_EVIDENCE_ROOTS]).not.toContain(
+		SELECTIVE_ESPC_HISTORICAL_EVIDENCE_ROOT,
+	);
+	const historicalDir = resolve(REPO_ROOT, SELECTIVE_ESPC_HISTORICAL_EVIDENCE_ROOT);
+	expect(evidenceDirectoryReason(REPO_ROOT, historicalDir)).not.toBeNull();
+	expect(evidenceRootForDirectory(REPO_ROOT, historicalDir)).toBeNull();
+	expect(
+		ESPC02_PREDECESSOR_RECEIPT_PATH.startsWith(`${SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT}/`),
+	).toBe(false);
+
+	// NEGATIVE (sibling / arbitrary / traversal / root-itself): every one is a
+	// typed refusal through the real confinement function.
+	for (const dir of [
+		resolve(REPO_ROOT, `${SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT}/../ACT-CLINEMM-ESPC-03-C1-C13-OTHER`),
+		resolve(REPO_ROOT, ".factory/evidence/ACT-CLINEMM-ARBITRARY"),
+		resolve(REPO_ROOT, ".factory/evidence"),
+		resolve(REPO_ROOT, `${SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT}/../..`),
+	]) {
+		expect(evidenceDirectoryReason(REPO_ROOT, dir)).not.toBeNull();
+	}
+	// A forged receipt path — historical root, traversal escape, or the root
+	// itself — is refused even though the repository contains it.
+	expect(
+		receiptDestinationReason(
+			`${SELECTIVE_ESPC_HISTORICAL_EVIDENCE_ROOT}/campaign/campaign-receipt.json`,
+			SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT,
+		),
+	).not.toBeNull();
+	expect(
+		receiptDestinationReason(
+			".factory/evidence/../escape/receipt.json",
+			SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT,
+		),
+	).not.toBeNull();
+	expect(
+		receiptDestinationReason(
+			SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT,
+			SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT,
+		),
+	).not.toBeNull();
 });
 

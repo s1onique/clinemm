@@ -145,6 +145,17 @@ export const SELECTIVE_CQ06_C2_C1_EVIDENCE_ROOT =
  * its OWN newly created ACT root. Sealed historical roots are never written.
  */
 export const SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C14-MEASURED-WITNESS-CLOSURE-AND-CANONICAL-QUALIFICATION-EXECUTION-01";
+
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C14 — the PREVIOUS ESPC composed-proof destination.
+ *
+ * It is conserved verbatim as READ-ONLY historical custody: it is deliberately
+ * NOT in `SELECTIVE_ALLOWED_EVIDENCE_ROOTS`, so this act can never write into
+ * it. The C14 destination above is the exact, sole ESPC write destination; a
+ * sibling, arbitrary, traversal or symlinked path remains unconfined.
+ */
+export const SELECTIVE_ESPC_HISTORICAL_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1-ESPC-SELECTIVE-ROUTE-AND-ACCEPTED-CURRENT-CLOSURE-01";
 
 /**
@@ -707,6 +718,36 @@ const ESPC_COMPOSED_FRESH_CANDIDATE_CODES = new Set([
 	"KNOWN_INPUT_MISMATCH_BASELINE_UNAVAILABLE",
 	"INPUT_CHANGED",
 	"LEGACY_UNRECORDED_REQUIRED_INPUTS",
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W2: the HISTORICAL predecessor receipt (the
+	// C1-C1 composed campaign) is still refused, but under the expanded W1
+	// canonical closure (564 entries) and the enlarged artifact set (27
+	// artifacts) that refusal now also reports these diagnostics. They are
+	// MEASURED, not inferred: the exact observed set was read from the status
+	// authority on the actual committed tree. Adding them to the understood set
+	// admits ONLY the fresh first candidate for this exact subject/scope; it
+	// never accepts, promotes or softens the refusal of the historical receipt,
+	// and a conflicting/accepted index entry still fails the admission because
+	// its reasons are not these.
+	"ESPC_PHASE_EXECUTION_COUNT",
+	"ESPC_MODEL_VERIFIED_COUNT",
+	"ESPC_MODEL_VERIFY_LOG_COUNT",
+	"ESPC_MODEL_AUDIT_FINDINGS",
+	"ESPC_MODEL_AUDIT_EXIT",
+	"ESPC_MODEL_COMMANDS_ABSENT",
+	"ESPC_MODEL_LEGACY_COMMAND_MISMATCH",
+	"ESPC_MODEL_AUDIT_LOG_UNREADABLE",
+	"ESPC_MODEL_ACTUAL_AUDIT_EXIT",
+	"ESPC_MODEL_ACTUAL_AUDIT_TIMEOUT",
+	"ESPC_PARENT_ACTUAL_ROW",
+	"ESPC_PARENT_ROW_POPULATION",
+	"ESPC_PARENT_MUTANT_POPULATION",
+	"ESPC_SHARED_COMMANDS_ABSENT",
+	"ESPC_SHARED_R23_ACTUAL_PASSED",
+	"ESPC_SHARED_R23_ARTIFACT_MISSING",
+	"ESPC_ADVERSE_ACTUAL_POPULATION",
+	"ESPC_FROZEN_CUSTODY_ROOT_COUNT",
+	"ESPC_FROZEN_CUSTODY_ROOT_MISSING",
+	"ESPC_ARTIFACT_MISSING",
 ]);
 
 /**

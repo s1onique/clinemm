@@ -25,6 +25,7 @@ import {
 	ESPC02_FROZEN_CUSTODY_ROOTS,
 	ESPC02_HISTORICAL_DIGEST_ANCHORS,
 	ESPC02_PREDECESSOR_EVIDENCE_ROOT,
+	ESPC02_PREDECESSOR_EXECUTION_OWNER_ACT_ID,
 	aggregateComposedQualification,
 	checkGitSubject,
 	computeWitnessValueImportClosure,
@@ -507,11 +508,21 @@ describe("expanded source-input closure (W1)", () => {
 	});
 
 	it("distinguishes the campaign definition act from the new execution owner act", () => {
+		// ACT-CLINEMM-ESPC-03-C1-C14 — W2: the execution owner is rebound to THIS
+		// act, while the campaign DEFINITION act is conserved verbatim.
 		expect(ESPC02_EXECUTION_OWNER_ACT_ID).toBe(
-			"ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1-ESPC-SELECTIVE-ROUTE-AND-ACCEPTED-CURRENT-CLOSURE-01",
+			"ACT-CLINEMM-ESPC-03-C1-C14-MEASURED-WITNESS-CLOSURE-AND-CANONICAL-QUALIFICATION-EXECUTION-01",
 		);
 		expect(ESPC02_EXECUTION_OWNER_ACT_ID).not.toBe(
 			"ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01",
+		);
+		// The PREVIOUS execution owner is conserved as a distinct historical
+		// identity: it is never the executing act.
+		expect(ESPC02_PREDECESSOR_EXECUTION_OWNER_ACT_ID).toBe(
+			"ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1-ESPC-SELECTIVE-ROUTE-AND-ACCEPTED-CURRENT-CLOSURE-01",
+		);
+		expect(ESPC02_PREDECESSOR_EXECUTION_OWNER_ACT_ID).not.toBe(
+			ESPC02_EXECUTION_OWNER_ACT_ID,
 		);
 	});
 });

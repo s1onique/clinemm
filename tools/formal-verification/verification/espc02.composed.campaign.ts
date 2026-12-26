@@ -57,7 +57,20 @@ export const ESPC02_COMPOSED_ACT_ID =
  * invocation and publishes/accepts its result. The definition identity is
  * conserved verbatim; a new execution never forges it.
  */
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C14 — the execution owner is rebound from the
+ * CQ-06-C2-C2-C2-C2-C1-C1 selective-route act to THIS act. The campaign
+ * DEFINITION identity (`ESPC02_COMPOSED_ACT_ID`) and the predecessor evidence
+ * root (`ESPC02_PREDECESSOR_EVIDENCE_ROOT`) are conserved verbatim: the
+ * historical receipt stays refused under its original identity and is never
+ * promoted, and this constant names only the act authorized to EXECUTE and
+ * publish a fresh qualification.
+ */
 export const ESPC02_EXECUTION_OWNER_ACT_ID =
+	"ACT-CLINEMM-ESPC-03-C1-C14-MEASURED-WITNESS-CLOSURE-AND-CANONICAL-QUALIFICATION-EXECUTION-01" as const;
+
+/** Historical ESPC execution owner — conserved, never the executing act. */
+export const ESPC02_PREDECESSOR_EXECUTION_OWNER_ACT_ID =
 	"ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1-ESPC-SELECTIVE-ROUTE-AND-ACCEPTED-CURRENT-CLOSURE-01" as const;
 export const ESPC02_COMPOSED_RECEIPT_FILENAME = "campaign-receipt.json" as const;
 
