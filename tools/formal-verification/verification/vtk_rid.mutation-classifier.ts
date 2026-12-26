@@ -213,14 +213,24 @@ function parseOutput(out: string, mutatedFile: string, decls: readonly Declarati
 			declaration = enclosingDeclaration(decls, lineNo)
 		}
 		const diag: Diagnostic = { kind, file, line: lineNo, column, declaration, message, raw: line.trim() }
+		if (kind === "related") {
+			// ACT-CLINEMM-ESPC-03-C1-C11 — DRIVER/CLASSIFIER-ONLY repair: a
+			// Related location is an INFORMATIONAL attachment to a PRIMARY error.
+			// Several DISTINCT primary errors legitimately reference the SAME
+			// related proposition (observed live under pinned Dafny 4.11.0: MG02
+			// emits 3 distinct primary assertion errors that all point at the same
+			// mutated predicate clause `ModeCorrectiveAvailable` line 1550:58).
+			// Only a repeated PRIMARY diagnostic identity is an integrity
+			// violation, so related locations are NOT entered into the
+			// duplicate-identity set. Duplicate primary detection is unchanged.
+			related.push(diag)
+			continue
+		}
 		const identity = `${basename(file)}:${lineNo}:${column}:${kind}:${message}`
 		if (seen.has(identity)) duplicate = identity
 		seen.add(identity)
-		if (kind === "related") related.push(diag)
-		else {
-			diagnostics.push(diag)
-			if (kind === "unrecognized") unrecognized.push(diag)
-		}
+		diagnostics.push(diag)
+		if (kind === "unrecognized") unrecognized.push(diag)
 	}
 	return { diagnostics, related, unrecognized, foreignFile, duplicate, strayErrorLines, summary: parseSummary(out) }
 }

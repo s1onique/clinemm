@@ -113,8 +113,20 @@ export const ESPC02_PARENT_MUTANTS: readonly ParentMutantSpec[] = [
 		// restore the SUPERSEDED behaviour: the independent branch never fires,
 		// so a below-threshold over-bound inspection continues instead of
 		// reporting ReconnaissanceContinuationExhausted.
-		from: "    if s.overBound >= p.threshold && !actionable then\n      ReconnaissanceContinuationExhausted\n    else\n      NoTermination",
-		to: "    if false then\n      ReconnaissanceContinuationExhausted\n    else\n      NoTermination",
+		//
+		// ACT-CLINEMM-ESPC-03-C1-C11 — DRIVER-ONLY anchor repair: the C10 model
+		// amendment added `ModeAppliedTerminal`, which duplicates the bare
+		// `if s.overBound >= p.threshold && !actionable` / ReconnaissanceContinuation
+		// block. The bare anchor is therefore ambiguous (occurrences=2). The
+		// intended obligation `P05_IndependentReconnaissanceTerminatesBelowThreshold`
+		// is stated over the LEGACY `AppliedTerminal`, whose trailing guard is
+		// `CorrectiveAvailable(s, p)` (distinct from the migrated
+		// `ModeCorrectiveAvailable(s, p, mode)`). Widening the anchor with that
+		// unique trailing context restores a single unique edit (occurrences=1)
+		// while MUTATING ONLY the intended independent-branch guard. The model is
+		// frozen; no model byte changes and no expectation is relaxed.
+		from: "    if s.overBound >= p.threshold && !actionable then\n      ReconnaissanceContinuationExhausted\n    else\n      NoTermination\n  else if reachable then NoTermination\n  else if CorrectiveAvailable(s, p) then NoTermination",
+		to: "    if false then\n      ReconnaissanceContinuationExhausted\n    else\n      NoTermination\n  else if reachable then NoTermination\n  else if CorrectiveAvailable(s, p) then NoTermination",
 	},
 	{
 		id: "MF02-inject-preserves-overbound",

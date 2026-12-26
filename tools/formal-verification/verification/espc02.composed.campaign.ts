@@ -1704,6 +1704,23 @@ export function parseDafnyVerifySummary(output: string): DafnySummary | null {
 	};
 }
 
+export interface DafnyAuditSummary {
+	readonly findings: number;
+}
+
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C11 — F02: parse the pinned `dafny audit` finding
+ * population. Dafny's auditor reports `<N> findings` and can exit 0 WITH
+ * findings, so a bare exit-0 check is insufficient; the receiver requires an
+ * EXPLICIT parsed zero-finding population (Dafny Reference Manual, § dafny
+ * audit). Anything unparseable is fail-closed (null).
+ */
+export function parseDafnyAuditSummary(output: string): DafnyAuditSummary | null {
+	const match = /Dafny auditor completed with (\d+) findings?/.exec(output);
+	if (!match) return null;
+	return { findings: Number(match[1]) };
+}
+
 // ACT-CLINEMM-ESPC-03-C1-C6 — W3: the expected verified-declaration counts are
 // the ACTUAL verified counts of the AMENDED models, not the historical 43/55/42
 // of the superseded equations. The count is a DRIFT DETECTOR over the current
@@ -1722,7 +1739,13 @@ const MODEL_PHASES: Readonly<Record<string, { modelRel: string; historicVerified
 		// credit/headroom potential, P06_FiniteMixedContainment, the authorized
 		// charge finiteness and the composed lexicographic rank, plus the
 		// boundary witnesses. Measured under the pinned Dafny 4.11.0.
-		historicVerified: 99,
+		// 99 -> 113 (ACT-CLINEMM-ESPC-03-C1-C10 / C11 F01): the mode-indexed
+		// effective-authority refinement (RecoveryMode, ModeCorrectiveAvailable,
+		// EffectiveAuthority, ModeInjectable, ModeAppliedTerminal, ModeStep and
+		// the named effective-charge / inhabited-premise witnesses). Measured
+		// under the pinned Dafny 4.11.0 (MODEL_COUNT_DRIFT:PARENT_MODEL:
+		// historic=99:observed=113 reproduced the stale 99).
+		historicVerified: 113,
 	},
 	F02_MODEL: {
 		modelRel: "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy",
@@ -1755,14 +1778,25 @@ function runModelPhase(ctx: CampaignContext, phaseId: ComposedPhaseId): Composed
 	if (spec === undefined) throw new Error(`no model spec for ${phaseId}`);
 	const modelAbspath = join(ctx.repoRoot, spec.modelRel);
 	const expectedDigest = sha256File(modelAbspath);
-	const argv = [ctx.toolchain.dafny.path ?? "dafny", "verify", spec.modelRel];
-	const run = runChild(argv, { cwd: ctx.repoRoot, timeoutMs: 1_800_000 });
-	const artifacts: ComposedArtifact[] = [writeArtifact(ctx, phaseId, `${phaseId}.log`, run.output)];
+	const dafnyBin = ctx.toolchain.dafny.path ?? "dafny";
+	const verifyArgv = [dafnyBin, "verify", spec.modelRel];
+	const auditArgv = [dafnyBin, "audit", spec.modelRel];
+	// ACT-CLINEMM-ESPC-03-C1-C11 — F02: a model phase runs the pinned verifier
+	// AND the pinned auditor on the SAME model input closure, in explicit ordered
+	// commands, each with its own fresh log artifact. A verify-only phase is no
+	// longer sufficient: `dafny audit` can exit 0 while reporting findings, so we
+	// require an EXPLICIT parsed zero-finding population.
+	const verifyRun = runChild(verifyArgv, { cwd: ctx.repoRoot, timeoutMs: 1_800_000 });
+	const auditRun = runChild(auditArgv, { cwd: ctx.repoRoot, timeoutMs: 1_800_000 });
+	const artifacts: ComposedArtifact[] = [
+		writeArtifact(ctx, phaseId, `${phaseId}.log`, verifyRun.output),
+		writeArtifact(ctx, phaseId, `${phaseId}.audit.log`, auditRun.output),
+	];
 	const failures: string[] = [];
-	if (run.spawnFailed) failures.push("DAFNY_SPAWN_FAILED");
-	if (run.timedOut) failures.push("DAFNY_TIMED_OUT");
-	if (run.exit !== 0) failures.push(`DAFNY_NONZERO_EXIT:${String(run.exit)}`);
-	const summary = parseDafnyVerifySummary(run.output);
+	if (verifyRun.spawnFailed) failures.push("DAFNY_SPAWN_FAILED");
+	if (verifyRun.timedOut) failures.push("DAFNY_TIMED_OUT");
+	if (verifyRun.exit !== 0) failures.push(`DAFNY_NONZERO_EXIT:${String(verifyRun.exit)}`);
+	const summary = parseDafnyVerifySummary(verifyRun.output);
 	if (summary === null) {
 		failures.push("DAFNY_SUMMARY_ABSENT");
 	} else {
@@ -1775,25 +1809,40 @@ function runModelPhase(ctx: CampaignContext, phaseId: ComposedPhaseId): Composed
 			);
 		}
 	}
+	if (auditRun.spawnFailed) failures.push("DAFNY_AUDIT_SPAWN_FAILED");
+	if (auditRun.timedOut) failures.push("DAFNY_AUDIT_TIMED_OUT");
+	if (auditRun.exit !== 0) failures.push(`DAFNY_AUDIT_NONZERO_EXIT:${String(auditRun.exit)}`);
+	const auditSummary = parseDafnyAuditSummary(auditRun.output);
+	if (auditSummary === null) {
+		failures.push("DAFNY_AUDIT_SUMMARY_ABSENT");
+	} else if (auditSummary.findings !== 0) {
+		failures.push(`MODEL_AUDIT_FINDINGS:${auditSummary.findings}`);
+	}
 	return {
 		phaseId,
 		required: true,
 		status: failures.length === 0 ? "PASS" : "FAIL",
-		command: phaseCommand(run),
-		executionCount: 1,
+		command: phaseCommand(verifyRun),
+		commands: [phaseCommand(verifyRun), phaseCommand(auditRun)],
+		executionCount: 2,
 		expected: {
 			modelPath: spec.modelRel,
 			modelSha256: expectedDigest,
 			verified: spec.historicVerified,
 			errors: 0,
 			timeouts: 0,
+			auditFindings: 0,
+			commands: ["verify", "audit"],
 		},
 		actual: {
 			verified: summary?.verified ?? null,
 			errors: summary?.errors ?? null,
 			timeouts: summary?.timeouts ?? null,
-			exit: run.exit,
-			timedOut: run.timedOut,
+			exit: verifyRun.exit,
+			timedOut: verifyRun.timedOut,
+			auditFindings: auditSummary?.findings ?? null,
+			auditExit: auditRun.exit,
+			auditTimedOut: auditRun.timedOut,
 			modelSha256: expectedDigest,
 		},
 		artifacts,

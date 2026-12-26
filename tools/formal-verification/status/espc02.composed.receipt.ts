@@ -84,9 +84,11 @@ function isSha(v: unknown): v is string {
  * permitted for a documented load-bearing reason (never silent omission).
  */
 export const ESPC02_PHASE_ARTIFACT_FILES: Readonly<Record<ComposedPhaseId, readonly string[]>> = {
-	PARENT_MODEL: ["PARENT_MODEL.log"],
-	F02_MODEL: ["F02_MODEL.log"],
-	F08_MODEL: ["F08_MODEL.log"],
+	// ACT-CLINEMM-ESPC-03-C1-C11 — F02: each model phase binds a fresh VERIFY log
+	// AND a fresh AUDIT log (two ordered commands per model phase).
+	PARENT_MODEL: ["PARENT_MODEL.log", "PARENT_MODEL.audit.log"],
+	F02_MODEL: ["F02_MODEL.log", "F02_MODEL.audit.log"],
+	F08_MODEL: ["F08_MODEL.log", "F08_MODEL.audit.log"],
 	PARENT_CORRESPONDENCE: ["parent-correspondence.json", "parent-correspondence.log"],
 	F02_CORRESPONDENCE: ["f02-correspondence.json", "f02-correspondence.log"],
 	SHARED_WITNESSES: ["shared-witnesses-report.json", "shared-witnesses.log"],
@@ -622,7 +624,13 @@ export function parseEspcComposedReceipt(
 			push("ESPC_PHASES_MALFORMED");
 		}
 		if (aggregationStatus !== "PASS") push("ESPC_DERIVED_AGGREGATION_NOT_PASS");
-		const expectedCounts: Readonly<Record<string, number>> = { F08_CORRESPONDENCE: 3 };
+		const expectedCounts: Readonly<Record<string, number>> = {
+			F08_CORRESPONDENCE: 3,
+			// ACT-CLINEMM-ESPC-03-C1-C11 — F02: two ordered commands (verify, audit).
+			PARENT_MODEL: 2,
+			F02_MODEL: 2,
+			F08_MODEL: 2,
+		};
 		for (const phaseId of ESPC02_COMPOSED_PHASE_ROSTER) {
 			const matches = phasesRaw.filter((p) => asObj(p)?.phaseId === phaseId);
 			if (matches.length !== 1) continue;
@@ -635,6 +643,10 @@ export function parseEspcComposedReceipt(
 				if (actual.verified !== want) push("ESPC_MODEL_VERIFIED_COUNT", `${phaseId}:${String(actual.verified)}`);
 				if (actual.errors !== 0) push("ESPC_MODEL_ERRORS", `${phaseId}:${String(actual.errors)}`);
 				if (actual.timeouts !== 0) push("ESPC_MODEL_TIMEOUTS", `${phaseId}:${String(actual.timeouts)}`);
+				// ACT-CLINEMM-ESPC-03-C1-C11 — F02: fresh zero-finding audit is
+				// load-bearing mandatory evidence (exit 0 alone is insufficient).
+				if (actual.auditFindings !== 0) push("ESPC_MODEL_AUDIT_FINDINGS", `${phaseId}:${String(actual.auditFindings)}`);
+				if (actual.auditExit !== 0) push("ESPC_MODEL_AUDIT_EXIT", `${phaseId}:${String(actual.auditExit)}`);
 			} else if (phaseId === "F02_CORRESPONDENCE") {
 				if (actual.allMatch !== true) push("ESPC_F02_ACTUAL_ALLMATCH");
 				const rows = asObj(actual.rows) ?? {};

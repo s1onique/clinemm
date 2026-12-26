@@ -129,11 +129,30 @@ function artifactTexts(phaseId: string): Record<string, string> {
 function syntheticActual(phaseId: string): Record<string, unknown> {
 	switch (phaseId) {
 		case "PARENT_MODEL":
-			return { verified: ESPC02_EXPECTED_MODEL_VERIFIED.PARENT_MODEL, errors: 0, timeouts: 0 };
+			return {
+				verified: ESPC02_EXPECTED_MODEL_VERIFIED.PARENT_MODEL,
+				errors: 0,
+				timeouts: 0,
+				// ACT-CLINEMM-ESPC-03-C1-C11 — F02: fresh zero-finding audit.
+				auditFindings: 0,
+				auditExit: 0,
+			};
 		case "F02_MODEL":
-			return { verified: ESPC02_EXPECTED_MODEL_VERIFIED.F02_MODEL, errors: 0, timeouts: 0 };
+			return {
+				verified: ESPC02_EXPECTED_MODEL_VERIFIED.F02_MODEL,
+				errors: 0,
+				timeouts: 0,
+				auditFindings: 0,
+				auditExit: 0,
+			};
 		case "F08_MODEL":
-			return { verified: ESPC02_EXPECTED_MODEL_VERIFIED.F08_MODEL, errors: 0, timeouts: 0 };
+			return {
+				verified: ESPC02_EXPECTED_MODEL_VERIFIED.F08_MODEL,
+				errors: 0,
+				timeouts: 0,
+				auditFindings: 0,
+				auditExit: 0,
+			};
 		case "F02_CORRESPONDENCE":
 			return { allMatch: true, rows: { H1: "MATCH", H2: "MATCH", H3: "MATCH", H4: "MATCH", H5: "MATCH" } };
 		case "PARENT_CORRESPONDENCE":
@@ -241,7 +260,12 @@ function buildFixture(): Fixture {
 			const p = `${OUT_DIR}/phases/${phaseId}/${f}`;
 			return { path: p, sha256: sha256(artifactMap[p]!) };
 		});
-		const executionCount = phaseId === "F08_CORRESPONDENCE" ? 3 : 1;
+		const executionCount =
+			phaseId === "F08_CORRESPONDENCE"
+				? 3
+				: phaseId === "PARENT_MODEL" || phaseId === "F02_MODEL" || phaseId === "F08_MODEL"
+					? 2
+					: 1;
 		const cmd = { argv: ["synthetic", phaseId], cwd: REPO_ROOT, exit: 0, signal: null };
 		const phase: Record<string, unknown> = {
 			phaseId,
@@ -333,7 +357,10 @@ describe("typed ESPC composed receipt parser — good baseline (SYNTHETIC fixtur
 		const result = parse(fixture);
 		expect(result.acceptanceReasons).toEqual([]);
 		expect(result.acceptanceValid).toBe(true);
-		expect(result.artifactCount).toBe(19);
+		// ACT-CLINEMM-ESPC-03-C1-C11 — F02: the 19-artifact population gains the
+		// three fresh model AUDIT logs (one per model phase), so a complete receipt
+		// now binds 22 artifacts (verify + audit for each model phase).
+		expect(result.artifactCount).toBe(22);
 		expect(result.executionCommit).toBe(COMMIT);
 		expect(result.executionTree).toBe(TREE);
 		expect(result.executionOwnerAct).toBe(ESPC02_EXECUTION_OWNER_ACT_ID);
