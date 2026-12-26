@@ -170,6 +170,27 @@ interface HistoryRecord {
 	readonly stopReason?: string;
 }
 
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C3 — THE ACTUAL R2 ACTIVATION/SELECTION EVENT.
+ *
+ * A `status-notice` whose `metadata.kind === "bounded_objective_recovery"` is
+ * the INCUMBENT source-boundary event the runtime emits when it actually
+ * attempts an R2 activation or a selection inference. It is NOT a decision
+ * record (the decision-history vocabulary has no `bounded_objective_*` kind),
+ * so the predecessor's filter over the decision snapshot could never observe
+ * it: the assertion was vacuous and would have passed even if R2 had ACTUALLY
+ * activated.
+ *
+ * This observer reads the runtime's own event stream (`subscribe`), so a
+ * positive control can prove it SEES a real activation.
+ */
+interface R2ActivityRecord {
+	readonly kind: string;
+	readonly reason: string | undefined;
+	readonly phase: string | undefined;
+	readonly activation: number | undefined;
+}
+
 interface WitnessRun {
 	readonly status: string;
 	readonly dispatched: number;
@@ -178,6 +199,8 @@ interface WitnessRun {
 	readonly terminalObservation:
 		| ExecutionStagnationTerminalObservation
 		| undefined;
+	/** The ACTUAL R2 activation/selection events emitted by the runtime. */
+	readonly r2Activity: readonly R2ActivityRecord[];
 }
 
 /**
@@ -238,6 +261,28 @@ async function runWitness(options: {
 		},
 	});
 	let status = "returned";
+	// THE ACTUAL R2 SOURCE-BOUNDARY OBSERVER.
+	//
+	// Subscribed BEFORE the run so no activation event can be missed. It reads
+	// the runtime's OWN emitted `status-notice` events — the incumbent seam the
+	// runtime uses to announce a real bounded-objective activation/selection —
+	// never a synthetic adapter and never a re-derivation.
+	const r2Activity: R2ActivityRecord[] = [];
+	runtime.subscribe((event) => {
+		if (event.type !== "status-notice") return;
+		const metadata = event.metadata as Record<string, unknown> | undefined;
+		if (metadata?.kind !== "bounded_objective_recovery") return;
+		r2Activity.push({
+			kind: String(metadata.kind),
+			reason:
+				typeof metadata.reason === "string" ? metadata.reason : undefined,
+			phase: typeof metadata.phase === "string" ? metadata.phase : undefined,
+			activation:
+				typeof metadata.activation === "number"
+					? metadata.activation
+					: undefined,
+		});
+	});
 	try {
 		const result = await runtime.run("Complete the bounded repair.");
 		status = result.status;
@@ -251,6 +296,7 @@ async function runWitness(options: {
 		terminations,
 		records: (snapshot?.records ?? []) as unknown as HistoryRecord[],
 		terminalObservation,
+		r2Activity,
 	};
 }
 
@@ -301,18 +347,48 @@ describe("ESPC-03 C1-C2 R21a (F01) — independent reconnaissance bound is NOT b
 			false,
 		);
 
-		// No bounded-objective (R2) activation was recorded: the independent
-		// cause grants R2 nothing.
-		expect(
-			run.records.filter(
-				(r) =>
-					r.kind === "bounded_objective_recovery" ||
-					r.kind === "bounded_objective_selection",
-			),
-		).toHaveLength(0);
+		// No ACTUAL bounded-objective (R2) activation/selection event was emitted:
+		// the independent cause grants R2 nothing. (The predecessor filtered the
+		// DECISION snapshot for kinds that do not exist in the decision vocabulary,
+		// so this assertion could never observe an activation; the observer above
+		// reads the runtime's own R2 source-boundary event stream instead.)
+		expect(run.r2Activity).toHaveLength(0);
 
 		// No further model dispatch after the applied terminal: the run stops at
 		// the 5th over-bound round (warm-up rounds + 150 entitled + 5).
 		expect(run.dispatched).toBe(warm.rounds + NOVELTY_GRACE_ROUNDS + 5);
+	});
+});
+
+describe("ESPC-03 C1-C3 R21a — the R2 observer SEES a real activation (positive control)", () => {
+	it("a genuinely exhausted R1 with an eligible parent/context and selection budget DOES emit a real R2 activation event", async () => {
+		// The SAME warm-up reaches the incident's run-counter state: run ceiling
+		// spent (run = 4), episode = 0, streak = 0.
+		const warm = warmupCycles(4);
+		// Then UNPRODUCTIVE rounds drive the real R1 admission authority to its
+		// genuine exhaustion seam. Under the MIGRATED finite task-global
+		// composition the run-scoped counter is observational only, so the
+		// EPISODE allowance (2) must also be spent: 3 full 5-round streaks give
+		// inject (episode 1) -> inject (episode 2) -> allowance_exhausted. That
+		// last decision carries NO reconnaissance reason, so it is the ONLY seam
+		// that may reach R2.
+		const unproductive: Array<() => AgentModelEvent[]> = [];
+		let id = warm.nextId;
+		for (let i = 0; i < 15; i += 1) {
+			unproductive.push(inspectedStep(`call_${id++}`));
+		}
+		const run = await runWitness({ steps: [...warm.steps, ...unproductive] });
+
+		// The observer really sees an activation: the R2 source-boundary event was
+		// emitted with the R1-exhaustion reason and a positive activation ordinal.
+		expect(run.r2Activity.length).toBeGreaterThan(0);
+		expect(
+			run.r2Activity.some(
+				(e) =>
+					e.reason === "execution_stagnation_recovery_allowance_exhausted" &&
+					e.phase === "selection_started",
+			),
+		).toBe(true);
+		expect(run.r2Activity.some((e) => (e.activation ?? 0) >= 1)).toBe(true);
 	});
 });
