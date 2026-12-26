@@ -560,7 +560,11 @@ async function runRegistrationTrace(registrationEnabled: boolean): Promise<Regis
 			// is observable), but the approval is held until released.
 			requestToolApproval: async (request: unknown) => {
 				await producerGate
-				return internals(controller).interactions.handleRequestToolApproval(request)
+				const result = await internals(controller).interactions.handleRequestToolApproval(request)
+				// The REAL production coordinator produces the ToolApprovalResult;
+				// this witness is READ-ONLY and never submits a decision, so the
+				// produced value is surfaced unchanged.
+				return result as never
 			},
 		})
 
