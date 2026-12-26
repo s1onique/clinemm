@@ -146,17 +146,25 @@ function safeAnchor(milliseconds: number | undefined): string | null {
 }
 
 /**
- * Validate an OBS05 duration snapshot. Returns the exact observed totals when
- * the snapshot is internally consistent and bound to the SAME subject, or
- * `null` when malformed / inconsistent / mis-attributed. Never clamps and never
- * invents zeros.
+ * Validate the FIELDS of a duration decomposition: every total is a finite,
+ * non-negative safe integer, the decomposition conserves `elapsedMs` EXACTLY and
+ * the coverage label is one of the two OBS05 values. Returns the exact observed
+ * totals or `null`. Never clamps, never rounds and never invents zeros.
+ *
+ * FACTORED (ACT-…-C2) so the OBS05 snapshot check and the RECEIVING-boundary
+ * check of a received `ClineTerminalTaskTimingDuration` share this ONE primitive
+ * instead of drifting into two duration authorities.
  */
-function validateDuration(duration: TaskDurationSnapshot | undefined, subjectTaskId: string | null): ValidatedDuration | null {
-	if (duration === undefined || duration === null || typeof duration !== "object") return null
+function validateDurationFields(raw: unknown): ValidatedDuration | null {
+	if (raw === undefined || raw === null || typeof raw !== "object") return null
 	try {
-		const { taskId, elapsedMs, activeMs, waitingMs, unknownMs, coverage } = duration
-		// SUBJECT IDENTITY: a snapshot bound to a different subject is REJECTED.
-		if (typeof taskId !== "string" || subjectTaskId === null || taskId !== subjectTaskId) return null
+		const { elapsedMs, activeMs, waitingMs, unknownMs, coverage } = raw as {
+			elapsedMs?: unknown
+			activeMs?: unknown
+			waitingMs?: unknown
+			unknownMs?: unknown
+			coverage?: unknown
+		}
 		if (
 			!isNonNegativeSafeInteger(elapsedMs) ||
 			!isNonNegativeSafeInteger(activeMs) ||
@@ -174,6 +182,26 @@ function validateDuration(duration: TaskDurationSnapshot | undefined, subjectTas
 		// A throwing getter is a non-answer, not a valid measurement.
 		return null
 	}
+}
+
+/**
+ * Validate an OBS05 duration snapshot. Returns the exact observed totals when
+ * the snapshot is internally consistent and bound to the SAME subject, or
+ * `null` when malformed / inconsistent / mis-attributed. Never clamps and never
+ * invents zeros.
+ */
+function validateDuration(duration: TaskDurationSnapshot | undefined, subjectTaskId: string | null): ValidatedDuration | null {
+	if (duration === undefined || duration === null || typeof duration !== "object") return null
+	let taskId: unknown
+	try {
+		taskId = duration.taskId
+	} catch {
+		// A throwing getter is a non-answer, not a valid measurement.
+		return null
+	}
+	// SUBJECT IDENTITY: a snapshot bound to a different subject is REJECTED.
+	if (typeof taskId !== "string" || subjectTaskId === null || taskId !== subjectTaskId) return null
+	return validateDurationFields(duration)
 }
 
 /**
@@ -231,33 +259,138 @@ export function buildUnavailableTaskTiming(subjectTaskId: string): ClineTerminal
 }
 
 /**
- * ACT-…-C1 (R2): SUBJECT CONSERVATION at a RECEIVING seam.
+ * ACT-…-C2 (F05/R3): a GENUINE canonical UTC ISO 8601 anchor, or `null`.
+ *
+ * The receiving boundary accepts a reported anchor ONLY when it round-trips
+ * EXACTLY through the incumbent canonical serializer (`toCanonicalUtcIso`) — no
+ * invented anchor, no wall resampling, no locale transformation, no inferred
+ * chronology. An unreadable or non-canonical anchor is unavailable for THAT
+ * component and never suppresses an independently valid one.
+ */
+function admittedAnchor(value: unknown): string | null {
+	if (typeof value !== "string") return null
+	try {
+		const milliseconds = Date.parse(value)
+		if (!Number.isSafeInteger(milliseconds)) return null
+		return toCanonicalUtcIso(milliseconds) === value ? value : null
+	} catch {
+		return null
+	}
+}
+
+/**
+ * Read ONE field of a RECEIVED value without trusting it.
+ *
+ * A throwing getter (or a proxy that refuses the read) is an unreadable
+ * COMPONENT, never an exception escaping into report rendering or publication.
+ * Each field is read AT MOST ONCE here, so a hostile accessor cannot make the
+ * metadata and the rendered Markdown disagree.
+ */
+function readReceivedField(received: object, field: string): { readonly readable: boolean; readonly value: unknown } {
+	try {
+		return { readable: true, value: (received as Record<string, unknown>)[field] }
+	} catch {
+		return { readable: false, value: undefined }
+	}
+}
+
+/**
+ * Validate a RECEIVED duration claim (availability + numeric snapshot).
+ *
+ * Fail-closed rules, none of which clamp, coerce, round or fabricate a zero:
+ *   - `unavailable` carries NO numbers (canonical explicit unavailability);
+ *   - `available` / `partial` require a snapshot that conserves exactly;
+ *   - the snapshot's coverage must correspond EXACTLY to the claimed
+ *     availability (`complete` ⇔ `available`, `partial` ⇔ `partial`);
+ *   - anything else (missing, throwing, contradictory, unknown) is unavailable.
+ */
+function admittedReceivedDuration(
+	availabilityRead: { readonly readable: boolean; readonly value: unknown },
+	durationRead: { readonly readable: boolean; readonly value: unknown },
+): { readonly durationAvailability: "available" | "partial" | "unavailable"; readonly duration: ValidatedDuration | null } {
+	const unavailable = { durationAvailability: "unavailable" as const, duration: null }
+	if (!availabilityRead.readable || !durationRead.readable) return unavailable
+	const availability = availabilityRead.value
+	if (availability !== "available" && availability !== "partial") return unavailable
+	const validated = validateDurationFields(durationRead.value)
+	if (validated === null) return unavailable
+	if (availability === "available") {
+		return validated.coverage === "complete" ? { durationAvailability: "available", duration: validated } : unavailable
+	}
+	return validated.coverage === "partial" ? { durationAvailability: "partial", duration: validated } : unavailable
+}
+
+/**
+ * ACT-…-C2 (F05/R3): admit ONE received timing value for an ALREADY ESTABLISHED
+ * canonical subject, returning a FRESHLY BUILT timing from checked primitives.
+ *
+ * The returned value is the one that is both persisted as metadata and rendered
+ * into the Markdown, so the two can never disagree, a later mutation of the
+ * caller's object cannot reach the report, and a throwing accessor cannot break
+ * rendering. Identity/scope admission is all-or-nothing; the two anchors and the
+ * duration are then validated INDEPENDENTLY, so a malformed duration never
+ * discards a valid anchor and vice versa.
+ */
+function admitReceivedTaskTimingForSubject(canonicalSubject: string | null, received: unknown): ClineTerminalTaskTiming {
+	const reject = buildUnavailableTaskTiming(canonicalSubject ?? "")
+	if (canonicalSubject === null) return reject
+	if (received === undefined || received === null || typeof received !== "object") return reject
+	const scope = readReceivedField(received, "scope")
+	if (!scope.readable || scope.value !== "task") return reject
+	const declared = readReceivedField(received, "taskId")
+	if (!declared.readable || canonicalSubjectIdentity(declared.value) !== canonicalSubject) return reject
+	const started = readReceivedField(received, "taskStartedAt")
+	const captured = readReceivedField(received, "reportCapturedAt")
+	const admittedDuration = admittedReceivedDuration(
+		readReceivedField(received, "durationAvailability"),
+		readReceivedField(received, "duration"),
+	)
+	return {
+		scope: "task",
+		taskId: canonicalSubject,
+		taskStartedAt: started.readable ? admittedAnchor(started.value) : null,
+		reportCapturedAt: captured.readable ? admittedAnchor(captured.value) : null,
+		durationAvailability: admittedDuration.durationAvailability,
+		duration: admittedDuration.duration,
+	}
+}
+
+/**
+ * ACT-…-C1 (R2) + ACT-…-C2 (F05/R3): SUBJECT CONSERVATION **and** VALUE
+ * VALIDATION at a RECEIVING seam.
  *
  * A resolver that receives an optional captured timing for a report subject must
  * not trust a typed value merely because TypeScript accepted it. The caller's
- * value is admitted ONLY when it is bound to the SAME canonical subject the
- * report is for; an absent or mismatched value degrades to the explicit
- * unavailable timing for the requested subject (which reads no clock and
- * fabricates no anchor or zero). The Ledger projection and runtime outcome are
- * never affected — this is only about WHOSE timing may be attached.
+ * value is admitted ONLY when it declares the SAME canonical subject the report
+ * is for, and only its CHECKED components reach the report; anything absent,
+ * mismatched, malformed, inconsistent or unreadable degrades to explicit
+ * unavailability (which reads no clock and fabricates no anchor or zero). The
+ * Ledger projection and runtime outcome are never affected.
  */
 export function bindTaskTimingToSubject(
 	subjectTaskId: string,
 	taskTiming: ClineTerminalTaskTiming | undefined,
 ): ClineTerminalTaskTiming {
-	if (taskTiming === undefined || taskTiming === null || typeof taskTiming !== "object") {
-		return buildUnavailableTaskTiming(subjectTaskId)
-	}
-	const subject = canonicalSubjectIdentity(subjectTaskId)
-	if (subject === null) return buildUnavailableTaskTiming(subjectTaskId)
-	let bound: string | null
-	try {
-		bound = canonicalSubjectIdentity(taskTiming.taskId)
-	} catch {
-		bound = null
-	}
-	if (bound === null || bound !== subject) return buildUnavailableTaskTiming(subjectTaskId)
-	return taskTiming
+	return admitReceivedTaskTimingForSubject(canonicalSubjectIdentity(subjectTaskId), taskTiming)
+}
+
+/**
+ * ACT-…-C2 (F05/R3): VALUE VALIDATION for a received timing whose subject is
+ * established by the value's OWN declared identity.
+ *
+ * Used by the report builder, which has no external subject parameter: the
+ * builder re-admits whatever it was handed, so a caller that bypassed the
+ * subject binder still cannot push malformed numbers into a published report or
+ * make rendering throw. It never widens attribution — the declared identity is
+ * still the only subject the components may belong to.
+ */
+export function admitReceivedTaskTiming(received: unknown): ClineTerminalTaskTiming {
+	if (received === undefined || received === null || typeof received !== "object") return buildUnavailableTaskTiming("")
+	const scope = readReceivedField(received, "scope")
+	const declared = readReceivedField(received, "taskId")
+	const subject = declared.readable ? canonicalSubjectIdentity(declared.value) : null
+	if (!scope.readable || scope.value !== "task") return buildUnavailableTaskTiming(subject ?? "")
+	return admitReceivedTaskTimingForSubject(subject, received)
 }
 
 export interface CaptureTerminalTaskTimingInput {

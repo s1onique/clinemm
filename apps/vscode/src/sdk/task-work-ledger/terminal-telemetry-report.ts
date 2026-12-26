@@ -39,7 +39,7 @@ import type {
 } from "@shared/ExtensionMessage"
 import { snapshotValid } from "./contracts"
 import type { TWLSnapshotJson } from "./elm-bridge"
-import { renderTaskTimingFooterLines } from "./terminal-task-timing"
+import { admitReceivedTaskTiming, renderTaskTimingFooterLines } from "./terminal-task-timing"
 import {
 	boundTelemetryText,
 	projectTerminalTelemetry,
@@ -340,27 +340,32 @@ export function buildTerminalTelemetryReport(
 	taskTiming?: ClineTerminalTaskTiming,
 ): ClineTerminalTelemetryReport | undefined {
 	if (availability.kind === "disabled") return undefined
+	// ACT-…-C2 (F05/R3): a RECEIVED timing is re-admitted here too, so the report
+	// metadata and the rendered Markdown are built from the SAME checked values.
+	// Malformed numbers can neither reach an operator nor throw during rendering,
+	// and a bad timing NEVER suppresses the independently valid Ledger report.
+	const admittedTiming = taskTiming === undefined ? undefined : admitReceivedTaskTiming(taskTiming)
 	if (availability.kind === "unavailable") {
 		return {
-			markdown: renderUnavailableTerminalTelemetryFooter(availability.reason, runtimeOutcome, taskTiming),
+			markdown: renderUnavailableTerminalTelemetryFooter(availability.reason, runtimeOutcome, admittedTiming),
 			runtimeOutcome,
 			availability: "unavailable",
 			ledgerRevision: null,
 			sessionId: null,
 			successfulCompletion: null,
 			counts: null,
-			...(taskTiming !== undefined ? { taskTiming } : {}),
+			...(admittedTiming !== undefined ? { taskTiming: admittedTiming } : {}),
 		}
 	}
 	const projection = availability.projection
 	return {
-		markdown: renderTerminalTelemetryFooter(projection, runtimeOutcome, taskTiming),
+		markdown: renderTerminalTelemetryFooter(projection, runtimeOutcome, admittedTiming),
 		runtimeOutcome,
 		availability: "available",
 		ledgerRevision: projection.ledgerRevision,
 		sessionId: projection.sessionId,
 		successfulCompletion: projection.terminal.successfulCompletion,
-		...(taskTiming !== undefined ? { taskTiming } : {}),
+		...(admittedTiming !== undefined ? { taskTiming: admittedTiming } : {}),
 		counts: {
 			obligationsTotal: projection.obligations.total,
 			settled: projection.obligations.settled,
