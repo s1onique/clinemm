@@ -30,6 +30,12 @@ import {
 	PARENT_Q_ROWS,
 	F02_EXPECTED_ROWS as F02_H_ROWS,
 	MODEL_PHASES,
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W1: independently declared measured R23
+	// apps/vscode witness population (77 cases / 12 frozen R23-tagged).
+	R23_TAGGED_FULL_NAMES,
+	R23_TELEMETRY_FULL_NAMES,
+	R23_TOOL_FULL_NAMES,
+	R23_TOTAL_CASES,
 	countDafnyAuditSummaries,
 	countDafnyVerifySummaries,
 	parseDafnyAuditSummary,
@@ -96,7 +102,15 @@ export const ESPC02_PHASE_ARTIFACT_FILES: Readonly<Record<ComposedPhaseId, reado
 	F08_MODEL: ["F08_MODEL.log", "F08_MODEL.audit.log"],
 	PARENT_CORRESPONDENCE: ["parent-correspondence.json", "parent-correspondence.log"],
 	F02_CORRESPONDENCE: ["f02-correspondence.json", "f02-correspondence.log"],
-	SHARED_WITNESSES: ["shared-witnesses-report.json", "shared-witnesses.log"],
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W1: the stage now binds TWO ordered witness
+	// invocations — the original 16 shared cases AND the measured R23
+	// apps/vscode population (77 cases) — so a shared-only PASS is incomplete.
+	SHARED_WITNESSES: [
+		"shared-witnesses-report.json",
+		"shared-witnesses.log",
+		"r23-vscode-report.json",
+		"r23-vscode.log",
+	],
 	F08_CORRESPONDENCE: [
 		"esr01-report.json",
 		"esr01-vitest.log",
@@ -198,6 +212,174 @@ function sameStringArray(a: readonly unknown[], b: readonly string[]): boolean {
 	return true;
 }
 
+// ============================================================================
+// ACT-CLINEMM-ESPC-03-C1-C14 — W1 R23 apps/vscode witness receiving integrity
+// ============================================================================
+//
+// The measured R23 witness population is 77 real Vitest cases in TWO apps/vscode
+// files (55 tool + 22 telemetry), of which 12 are the frozen C8 R23-tagged
+// discriminators. The receiver re-reads the ACTUAL report bytes and compares the
+// observed identity population against the INDEPENDENTLY DECLARED roster
+// imported from the campaign — never against the receipt's own summary.
+const R23_EXPECTED_FILES: ReadonlyArray<{
+	readonly suffix: string;
+	readonly fullNames: readonly string[];
+}> = [
+	{
+		suffix: "apps/vscode/src/sdk/vscode-run-commands-telemetry.test.ts",
+		fullNames: R23_TELEMETRY_FULL_NAMES,
+	},
+	{
+		suffix: "apps/vscode/src/sdk/vscode-run-commands-tool.test.ts",
+		fullNames: R23_TOOL_FULL_NAMES,
+	},
+];
+
+function validateR23VscodeReport(doc: Json, push: (code: string, detail?: string) => void): void {
+	if (doc.success !== true) push("ESPC_SHARED_R23_NOT_SUCCESS");
+	if (num(doc.numTotalTests) !== R23_TOTAL_CASES) push("ESPC_SHARED_R23_TOTAL", String(doc.numTotalTests));
+	if (num(doc.numPassedTests) !== R23_TOTAL_CASES) push("ESPC_SHARED_R23_PASSED", String(doc.numPassedTests));
+	if (num(doc.numFailedTests) !== 0) push("ESPC_SHARED_R23_FAILED", String(doc.numFailedTests));
+	if (num(doc.numPendingTests) !== 0) push("ESPC_SHARED_R23_PENDING", String(doc.numPendingTests));
+	if (num(doc.numTodoTests) !== 0) push("ESPC_SHARED_R23_TODO", String(doc.numTodoTests));
+	const testResults = Array.isArray(doc.testResults) ? (doc.testResults as Json[]) : null;
+	if (testResults === null) {
+		push("ESPC_SHARED_R23_TEST_RESULTS_ABSENT");
+		return;
+	}
+	const matched = new Set<string>();
+	const observedTagged: string[] = [];
+	for (const rawEntry of testResults) {
+		const entry = asObj(rawEntry);
+		const name = entry !== null ? (str(entry.name) ?? "") : "";
+		const expected = R23_EXPECTED_FILES.find((file) => name.endsWith(`/${file.suffix}`));
+		if (expected === undefined) {
+			push("ESPC_SHARED_R23_FOREIGN_REPORT_FILE", name);
+			continue;
+		}
+		if (matched.has(expected.suffix)) {
+			push("ESPC_SHARED_R23_DUPLICATE_REPORT_FILE", expected.suffix);
+			continue;
+		}
+		matched.add(expected.suffix);
+		if (entry!.status !== "passed") push("ESPC_SHARED_R23_FILE_NOT_PASSED", expected.suffix);
+		const assertions = Array.isArray(entry!.assertionResults)
+			? (entry!.assertionResults as Json[])
+			: [];
+		if (assertions.length !== expected.fullNames.length) {
+			push("ESPC_SHARED_R23_ASSERTION_COUNT", `${expected.suffix}:${assertions.length}`);
+		}
+		const seen = new Set<string>();
+		for (const rawAssertion of assertions) {
+			const assertion = asObj(rawAssertion) ?? {};
+			const fullName = str(assertion.fullName) ?? "";
+			if (seen.has(fullName)) push("ESPC_SHARED_R23_DUPLICATE_IDENTITY", `${expected.suffix}:${fullName}`);
+			seen.add(fullName);
+			if (assertion.status !== "passed") push("ESPC_SHARED_R23_NOT_PASSED", `${expected.suffix}:${fullName}`);
+			if (!expected.fullNames.includes(fullName)) {
+				push("ESPC_SHARED_R23_UNEXPECTED_IDENTITY", `${expected.suffix}:${fullName}`);
+			}
+		}
+		for (const fullName of expected.fullNames) {
+			if (!seen.has(fullName)) push("ESPC_SHARED_R23_MISSING_IDENTITY", `${expected.suffix}:${fullName}`);
+		}
+		for (const fullName of seen) {
+			if (R23_TAGGED_FULL_NAMES.includes(fullName)) observedTagged.push(fullName);
+		}
+	}
+	for (const file of R23_EXPECTED_FILES) {
+		if (!matched.has(file.suffix)) push("ESPC_SHARED_R23_EXPECTED_FILE_ABSENT", file.suffix);
+	}
+	if (observedTagged.length !== R23_TAGGED_FULL_NAMES.length) {
+		push("ESPC_SHARED_R23_TAGGED_COUNT", `${observedTagged.length}!=${R23_TAGGED_FULL_NAMES.length}`);
+	}
+	for (const fullName of R23_TAGGED_FULL_NAMES) {
+		if (!observedTagged.includes(fullName)) push("ESPC_SHARED_R23_TAGGED_MISSING", fullName);
+	}
+}
+
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C14 — W1: ordered TWO-INVOCATION witness command
+ * binding for the SHARED_WITNESSES stage.
+ *
+ * Invocation 0 = the original 16 shared cases under sdk/packages/shared.
+ * Invocation 1 = the measured 77 R23 apps/vscode cases under apps/vscode.
+ * Both must be the real incumbent vitest runner under the PINNED Node, with the
+ * declared config, report output path, working directory and file selection.
+ * Refuses an omitted, reordered, duplicated or foreign invocation.
+ */
+function validateSharedWitnessCommands(
+	phase: Json,
+	invocationRoot: string,
+	receiptCwd: string | null,
+	nodePath: string | null,
+	push: (code: string, detail?: string) => void,
+): void {
+	const commands = Array.isArray(phase.commands) ? (phase.commands as unknown[]) : null;
+	if (commands === null) {
+		push("ESPC_SHARED_COMMANDS_ABSENT");
+		return;
+	}
+	if (commands.length !== 2) push("ESPC_SHARED_COMMANDS_COUNT", String(commands.length));
+	if (receiptCwd === null) {
+		push("ESPC_SHARED_RECEIPT_CWD_ABSENT");
+		return;
+	}
+	if (nodePath === null) {
+		push("ESPC_SHARED_PINNED_NODE_ABSENT");
+		return;
+	}
+	const specs = [
+		{
+			label: "shared",
+			packageRel: "sdk/packages/shared",
+			reportFileName: "shared-witnesses-report.json",
+			files: [
+				"src/agents/execution-stagnation.sep01c01-novelty-bound.test.ts",
+				"src/agents/execution-stagnation.sep01c01-history-bound.test.ts",
+			],
+		},
+		{
+			label: "r23",
+			packageRel: "apps/vscode",
+			reportFileName: "r23-vscode-report.json",
+			files: [
+				"src/sdk/vscode-run-commands-telemetry.test.ts",
+				"src/sdk/vscode-run-commands-tool.test.ts",
+			],
+		},
+	] as const;
+	for (let i = 0; i < specs.length; i++) {
+		const spec = specs[i]!;
+		const cmd = i < commands.length ? asObj(commands[i]) : null;
+		if (cmd === null) {
+			push("ESPC_SHARED_COMMAND_MALFORMED", spec.label);
+			continue;
+		}
+		const argv = Array.isArray(cmd.argv) ? (cmd.argv as unknown[]) : null;
+		const expectedArgv = [
+			nodePath,
+			`${receiptCwd}/node_modules/vitest/vitest.mjs`,
+			"run",
+			"--config",
+			"vitest.config.ts",
+			"--reporter=json",
+			`--outputFile=${receiptCwd}/${invocationRoot}/phases/SHARED_WITNESSES/${spec.reportFileName}`,
+			...spec.files,
+		];
+		if (argv === null || !sameStringArray(argv, expectedArgv)) {
+			push("ESPC_SHARED_COMMAND_ARGV", `${spec.label}:${JSON.stringify(argv)}`);
+		}
+		if (cmd.cwd !== `${receiptCwd}/${spec.packageRel}`) {
+			push("ESPC_SHARED_COMMAND_CWD", `${spec.label}:${String(cmd.cwd)}`);
+		}
+		if (cmd.exit !== 0) push("ESPC_SHARED_COMMAND_EXIT", `${spec.label}:${String(cmd.exit)}`);
+		if (cmd.signal !== null && cmd.signal !== undefined) {
+			push("ESPC_SHARED_COMMAND_SIGNAL", `${spec.label}:${String(cmd.signal)}`);
+		}
+	}
+}
+
 /**
  * Validate the JSON artifact populations against logical expectations. Never
  * trusts the receipt's own summary: reads the ACTUAL emitted artifact JSON
@@ -263,11 +445,20 @@ function validateArtifactSemantics(
 		}
 		case "SHARED_WITNESSES": {
 			const doc = j("shared-witnesses-report.json");
-			if (doc === undefined) { push("ESPC_ARTIFACT_MISSING", "shared-witnesses-report.json"); return; }
+			if (doc === undefined) { push("ESPC_ARTIFACT_UNREADABLE_MISSING", "shared-witnesses-report.json"); return; }
 			if (doc.success !== true) push("ESPC_SHARED_NOT_SUCCESS");
 			if (num(doc.numPassedTests) !== 16) push("ESPC_SHARED_PASSED_COUNT");
 			if (num(doc.numFailedTests) !== 0) push("ESPC_SHARED_FAILED");
 			if (num(doc.numPendingTests) !== 0) push("ESPC_SHARED_PENDING");
+			// ACT-CLINEMM-ESPC-03-C1-C14 — W1: the SECOND ordered witness (the real
+			// measured R23 apps/vscode population) is MANDATORY. A shared-only
+			// population is incomplete evidence and is refused.
+			const r23 = j("r23-vscode-report.json");
+			if (r23 === undefined) {
+				push("ESPC_SHARED_R23_ARTIFACT_MISSING", "r23-vscode-report.json");
+				return;
+			}
+			validateR23VscodeReport(r23, push);
 			return;
 		}
 		case "PARENT_ADVERSE": {
@@ -699,6 +890,9 @@ export function parseEspcComposedReceipt(
 	const bun = tc !== null ? asObj(tc.bun) : null;
 	const dafnyVersion = dafny !== null ? str(dafny.version) : null;
 	const dafnyPath = dafny !== null ? str(dafny.path) : null;
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W1: the pinned Node executable that must run
+	// both ordered witness invocations.
+	const nodePath = node !== null ? str(node.path) : null;
 	const z3Version = z3 !== null ? str(z3.version) : null;
 	const nodeVersion = node !== null ? str(node.version) : null;
 	const bunVersion = bun !== null ? str(bun.version) : null;
@@ -796,6 +990,9 @@ export function parseEspcComposedReceipt(
 			PARENT_MODEL: 2,
 			F02_MODEL: 2,
 			F08_MODEL: 2,
+			// ACT-CLINEMM-ESPC-03-C1-C14 — W1: two ordered witness invocations
+			// (16 shared cases + 77 measured R23 apps/vscode cases).
+			SHARED_WITNESSES: 2,
 		};
 		for (const phaseId of ESPC02_COMPOSED_PHASE_ROSTER) {
 			const matches = phasesRaw.filter((p) => asObj(p)?.phaseId === phaseId);
@@ -838,6 +1035,22 @@ export function parseEspcComposedReceipt(
 				for (const q of PARENT_Q_ROWS) if (rows[q] !== "MATCH") push("ESPC_PARENT_ACTUAL_ROW", q);
 			} else if (phaseId === "SHARED_WITNESSES") {
 				if (actual.passedTests !== 16) push("ESPC_SHARED_ACTUAL_PASSED", String(actual.passedTests));
+				// ACT-CLINEMM-ESPC-03-C1-C14 — W1: the second ordered witness is
+				// load-bearing; a shared-only `actual` is incomplete evidence.
+				const r23Actual = asObj(actual.r23) ?? {};
+				if (r23Actual.passedTests !== R23_TOTAL_CASES) {
+					push("ESPC_SHARED_R23_ACTUAL_PASSED", String(r23Actual.passedTests));
+				}
+				// Ordered two-invocation command binding.
+				if (invocationRoot !== null) {
+					validateSharedWitnessCommands(
+						phase,
+						invocationRoot,
+						invocationCwd,
+						nodePath,
+						push,
+					);
+				}
 			} else if (phaseId === "F08_CORRESPONDENCE") {
 				const esr = asObj(actual.esr) ?? {};
 				const host = asObj(actual.host) ?? {};

@@ -25,6 +25,9 @@ import { spawnSync } from "node:child_process";
 import { accessSync, constants, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+// ACT-CLINEMM-ESPC-03-C1-C14 — W1: measured R23 apps/vscode witness input
+// closure (318 tracked paths), extracted from the authoritative C13 inventory.
+import { R23_MEASURED_TRACKED_CLOSURE } from "./espc02c1.r23-measured-closure.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, "../../..");
@@ -510,7 +513,7 @@ export interface SourceInputSpec {
  * runner configuration, lock and load-bearing production source this campaign
  * executes. Digests are MEASURED before and after the run; drift refuses.
  */
-export const ESPC02_COMPOSED_SOURCE_INPUTS: readonly SourceInputSpec[] = [
+const ESPC02_COMPOSED_SOURCE_INPUTS_BASE: readonly SourceInputSpec[] = [
 	{ path: "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy", role: "dafny-model:parent" },
 	{ path: "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy", role: "dafny-model:f02" },
 	{ path: "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy", role: "dafny-model:f08" },
@@ -814,6 +817,28 @@ export const ESPC02_COMPOSED_SOURCE_INPUTS: readonly SourceInputSpec[] = [
 	{ path: "apps/vscode/src/sdk/vscode-run-commands-tool.test.ts", role: "witness-test:vscode-r23-completeness" },
 	{ path: "apps/vscode/src/sdk/vscode-run-commands-telemetry.test.ts", role: "witness-test:vscode-r23-telemetry" },
 	{ path: "apps/vscode/src/test/cline-core-vitest-stub.ts", role: "witness-runtime-closure:vscode-core-stub" },
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W1: the R23 witness runner configuration and
+	// package manifest are load-bearing inputs of the second ordered invocation.
+	{ path: "apps/vscode/vitest.config.ts", role: "runner-config:vscode" },
+	{ path: "apps/vscode/package.json", role: "package-manifest:vscode" },
+	{ path: "tools/formal-verification/verification/espc02c1.r23-measured-closure.ts", role: "measured-closure-data:r23" },
+];
+
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C14 — W1: SINGLE canonical source-input authority.
+ *
+ * The measured 318-path R23 apps/vscode witness closure is folded in ONCE,
+ * filtered against the base roster so no path can be recorded twice. Roles of
+ * already-registered load-bearing seams are preserved (the base roster wins);
+ * the remaining measured inputs are recorded under a distinct closure role.
+ */
+const ESPC02_BASE_ROSTER_PATHS = new Set(ESPC02_COMPOSED_SOURCE_INPUTS_BASE.map((s) => s.path));
+
+export const ESPC02_COMPOSED_SOURCE_INPUTS: readonly SourceInputSpec[] = [
+	...ESPC02_COMPOSED_SOURCE_INPUTS_BASE,
+	...R23_MEASURED_TRACKED_CLOSURE.filter((path) => !ESPC02_BASE_ROSTER_PATHS.has(path)).map(
+		(path) => ({ path, role: "r23-witness-measured-closure" }),
+	),
 ];
 
 /**
@@ -2266,6 +2291,104 @@ const F08_T_FRESH_HARNESS = "tools/formal-verification/verification/espc02c1.t-c
 const ESR01_TEST_REPO_REL = `${AGENTS_PACKAGE_REL}/${ESR01_TEST_REL}`;
 const HOST_TEST_REPO_REL = `${CORE_PACKAGE_REL}/${HOST_TEST_REL}`;
 
+// ============================================================================
+// ACT-CLINEMM-ESPC-03-C1-C14 — W1 MEASURED R23 apps/vscode WITNESS POPULATION
+// ============================================================================
+//
+// Measured by the authoritative C13 review inventory and independently
+// re-declared here from the ACTUAL current test source: 77 real Vitest cases in
+// TWO files under apps/vscode (55 tool + 22 telemetry), of which 12 are the
+// frozen C8 R23-tagged discriminators (8 tool + 4 telemetry). The declared
+// identity is the structured report `fullName` (describe-prefixed), never the
+// innermost `title`.
+const R23_PACKAGE_REL = "apps/vscode";
+const R23_TOOL_TEST = "src/sdk/vscode-run-commands-tool.test.ts";
+const R23_TELEMETRY_TEST = "src/sdk/vscode-run-commands-telemetry.test.ts";
+export const R23_TOTAL_CASES = 77;
+
+const R23_TELEMETRY_BACKGROUND_EVENTS = [
+	"success",
+	"nonzero exit",
+	"missing executable",
+	"signal termination",
+	"termination without an exit code",
+	"execution error",
+] as const;
+
+const R23_TELEMETRY_BACKGROUND_FULL_NAMES: readonly string[] = (
+	["'true'", "'false'", "undefined"] as const
+).flatMap((standalone) =>
+	R23_TELEMETRY_BACKGROUND_EVENTS.map(
+		(event) =>
+			`background telemetry with IS_STANDALONE=${standalone} captures the '${event}' event with the actual host label`,
+	),
+);
+
+/** The four frozen C8 R23d/R23e managed fast-path terminal discriminators. */
+export const R23_TELEMETRY_TAGGED_FULL_NAMES: readonly string[] = [
+	"ESPC-03-C1-C8 / R23d — managed fast-path terminal observation completeness R23d: admits a trusted identity for a COMPLETE managed terminal snapshot",
+	"ESPC-03-C1-C8 / R23d — managed fast-path terminal observation completeness R23d: emits NO trusted identity for a TRUNCATED managed terminal snapshot (outputTruncated true)",
+	"ESPC-03-C1-C8 / R23d — managed fast-path terminal observation completeness R23e: emits NO trusted identity for a CANCELLED / NON-ZERO managed terminal snapshot",
+	"ESPC-03-C1-C8 / R23d — managed fast-path terminal observation completeness R23e: emits NO trusted identity for a non-inspection managed command on complete exit+0",
+];
+
+export const R23_TELEMETRY_FULL_NAMES: readonly string[] = [
+	...R23_TELEMETRY_BACKGROUND_FULL_NAMES,
+	...R23_TELEMETRY_TAGGED_FULL_NAMES,
+];
+
+/** The eight frozen C8 R23a/R23b/R23c/R23e foreground terminal discriminators. */
+export const R23_TOOL_TAGGED_FULL_NAMES: readonly string[] = [
+	"ESPC-03-C1-C8 / R23 — foreground terminal observation completeness R23a: admits ONE stable trusted identity for COMPLETE positive output across two job occurrences",
+	"ESPC-03-C1-C8 / R23 — foreground terminal observation completeness R23a: still distinguishes genuinely CHANGED complete positive output",
+	"ESPC-03-C1-C8 / R23 — foreground terminal observation completeness R23b: emits NO trusted complete observation for output the host line cap DROPPED",
+	"ESPC-03-C1-C8 / R23 — foreground terminal observation completeness R23c: emits NO trusted complete observation for output the character cap ELIDED",
+	"ESPC-03-C1-C8 / R23 — foreground terminal observation completeness R23e: emits NO trusted fact for a NON-ZERO foreground exit, and preserves the exit error",
+	"ESPC-03-C1-C8 / R23 — foreground terminal observation completeness R23e: emits NO trusted fact for a terminal CLOSED mid-command, and preserves that outcome",
+	"ESPC-03-C1-C8 / R23 — foreground terminal observation completeness R23e: emits NO trusted fact for a non-inspection (execution) command even on complete exit+0",
+	"ESPC-03-C1-C8 / R23 — foreground terminal observation completeness R23e: reaches the trusted consumer fold with the admitted identity and the exact job reference",
+];
+
+export const R23_TOOL_FULL_NAMES: readonly string[] = [
+	"createVscodeRunCommandsTool uses the VS Code terminal when the execution mode is omitted",
+	"createVscodeRunCommandsTool constructs a cmd tool from the stock array-valued Command Prompt profile",
+	"createVscodeRunCommandsTool re-derives the description from the current profile on each read",
+	"createVscodeRunCommandsTool keeps the prompted PowerShell edition until the next model request",
+	"formatCommandForTerminal 'raw shell command'",
+	"formatCommandForTerminal 'raw shell command with pipes and quot…'",
+	"formatCommandForTerminal 'structured command with omitted args'",
+	"formatCommandForTerminal 'structured shell command with omitted…'",
+	"formatCommandForTerminal 'structured executable with explicit e…'",
+	"formatCommandForTerminal 'structured executable with simple args'",
+	"formatCommandForTerminal 'structured executable with spaced args'",
+	"formatCommandForTerminal 'structured executable with apostrophe…'",
+	"formatCommandForTerminal 'structured executable with empty arg'",
+	"formatCommandForTerminal 'structured executable with shell meta…'",
+	"formatCommandForTerminal 'structured executable with quoted args'",
+	"formatCommandForTerminal quotes multiple structured args that need shell escaping",
+	"executeForeground returns output as-is on success (no exit code captured)",
+	"executeForeground returns output as-is when the exit code is 0",
+	"executeForeground passes the caller's terminal profile through to getOrCreateTerminal",
+	"executeForeground throws CommandExitError with the exit code on non-zero exit",
+	"executeForeground caps buffered output lines instead of accumulating without bound",
+	"executeForeground throws CommandExitError when the terminal closes mid-command, even with no exit code",
+	"executeForeground throws an indeterminate CommandExitError when command completion cannot be observed",
+	"executeForeground says markerless terminals will be preserved when completion cannot be observed",
+	"executeForeground unregisters its foreground handle when the command completes normally",
+	"executeForeground removes per-call listeners when the command completes",
+	"executeForeground removes per-call and abort listeners when the command rejects",
+	"executeForeground interrupts the running command in the terminal when the task is aborted",
+	"executeForeground still cancels the task if interrupting the terminal throws",
+	"executeForeground — Proceed While Running automatically proceeds after 300 seconds instead of blocking the agent turn",
+	...R23_TOOL_TAGGED_FULL_NAMES,
+];
+
+/** The 12 frozen C8 R23-tagged discriminators among the measured 77 cases. */
+export const R23_TAGGED_FULL_NAMES: readonly string[] = [
+	...R23_TOOL_TAGGED_FULL_NAMES,
+	...R23_TELEMETRY_TAGGED_FULL_NAMES,
+];
+
 export const SHARED_NOVELTY_TITLES: readonly string[] = [
 	"a continually NOVEL but IRRELEVANT sequence ACTUALLY TERMINATES at the bounded terminal stop",
 	"the terminal predicate terminates a run whose recovery allowance is spent, with the canonical reason",
@@ -2323,7 +2446,14 @@ export interface VitestWitnessExpectation {
 	readonly reportFileName: string;
 	readonly logFileName: string;
 	readonly expectedTotal: number;
-	readonly files: ReadonlyArray<{ readonly rel: string; readonly titles: readonly string[] }>;
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W1: an expectation may bind the structured
+	// report `fullName` (describe-prefixed identity) instead of the innermost
+	// `title`. At least one of the two must be supplied.
+	readonly files: ReadonlyArray<{
+		readonly rel: string;
+		readonly titles?: readonly string[];
+		readonly fullNames?: readonly string[];
+	}>;
 }
 
 interface VitestWitnessRun {
@@ -2448,28 +2578,44 @@ export function validateVitestReport(
 		const assertions = Array.isArray(entry.assertionResults)
 			? (entry.assertionResults as Array<Record<string, unknown>>)
 			: [];
+		// ACT-CLINEMM-ESPC-03-C1-C14 — W1: an expectation binding `fullNames`
+		// (describe-prefixed report identity) is compared against the report
+		// `fullName`; the legacy `titles` expectation keeps comparing `title`.
+		const identityField: "fullName" | "title" =
+			expectationForFile.fullNames !== undefined ? "fullName" : "title";
+		const expectedIdentities: readonly string[] =
+			expectationForFile.fullNames ?? expectationForFile.titles ?? [];
+		const identityOf = (assertion: Record<string, unknown>): string =>
+			typeof assertion[identityField] === "string" ? (assertion[identityField] as string) : "";
 		const passedTitles: string[] = [];
 		const missingTitles: string[] = [];
 		const unexpectedTitles: string[] = [];
+		const duplicateIdentities: string[] = [];
 		const notPassedTitles: string[] = [];
+		const seenIdentities = new Set<string>();
 		for (const assertion of assertions) {
-			const title = typeof assertion.title === "string" ? assertion.title : "";
+			const identity = identityOf(assertion);
 			const status = typeof assertion.status === "string" ? assertion.status : "unknown";
-			if (status !== "passed") notPassedTitles.push(`${title}:${status}`);
+			if (seenIdentities.has(identity)) duplicateIdentities.push(identity);
+			seenIdentities.add(identity);
+			if (status !== "passed") notPassedTitles.push(`${identity}:${status}`);
 		}
-		for (const title of expectationForFile.titles) {
-			const found = assertions.find((assertion) => assertion.title === title);
-			if (found === undefined) missingTitles.push(title);
-			else if (found.status === "passed") passedTitles.push(title);
-			else missingTitles.push(title);
+		for (const identity of expectedIdentities) {
+			const found = assertions.find((assertion) => identityOf(assertion) === identity);
+			if (found === undefined) missingTitles.push(identity);
+			else if (found.status === "passed") passedTitles.push(identity);
+			else missingTitles.push(identity);
 		}
 		for (const assertion of assertions) {
-			const title = typeof assertion.title === "string" ? assertion.title : "";
-			if (!expectationForFile.titles.includes(title)) unexpectedTitles.push(title);
+			const identity = identityOf(assertion);
+			if (!expectedIdentities.includes(identity)) unexpectedTitles.push(identity);
 		}
 		if (entry.status !== "passed") failures.push(`${expectation.phaseTag}_FILE_NOT_PASSED:${suffix}`);
-		if (assertions.length !== expectationForFile.titles.length) {
+		if (assertions.length !== expectedIdentities.length) {
 			failures.push(`${expectation.phaseTag}_ASSERTION_COUNT:${suffix}:${assertions.length}`);
+		}
+		for (const identity of duplicateIdentities) {
+			failures.push(`${expectation.phaseTag}_DUPLICATE_TEST_IDENTITY:${identity}`);
 		}
 		for (const title of missingTitles) failures.push(`${expectation.phaseTag}_NAMED_TEST_MISSING:${title}`);
 		for (const title of unexpectedTitles) failures.push(`${expectation.phaseTag}_NAMED_TEST_UNEXPECTED:${title}`);
@@ -2504,22 +2650,52 @@ function runSharedWitnesses(ctx: CampaignContext): ComposedPhaseResult {
 		],
 	};
 	const witnessRun = runVitestWitness(ctx, phaseId, expectation);
-	const failures = [...witnessRun.failures];
-	const artifacts: ComposedArtifact[] = [witnessRun.logArtifact];
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W1: the SECOND ordered witness binds the real
+	// measured R23 apps/vscode population (77 cases across two files), so a
+	// shared-only PASS can no longer be received as a complete stage.
+	const r23Expectation: VitestWitnessExpectation = {
+		phaseTag: "SHARED_WITNESSES_R23",
+		packageRel: R23_PACKAGE_REL,
+		reportFileName: "r23-vscode-report.json",
+		logFileName: "r23-vscode.log",
+		expectedTotal: R23_TOTAL_CASES,
+		files: [
+			{ rel: R23_TELEMETRY_TEST, fullNames: R23_TELEMETRY_FULL_NAMES },
+			{ rel: R23_TOOL_TEST, fullNames: R23_TOOL_FULL_NAMES },
+		],
+	};
+	const r23Run = runVitestWitness(ctx, phaseId, r23Expectation);
+	const failures = [...witnessRun.failures, ...r23Run.failures];
+	const artifacts: ComposedArtifact[] = [witnessRun.logArtifact, r23Run.logArtifact];
 	if (witnessRun.reportArtifact !== null) artifacts.unshift(witnessRun.reportArtifact);
+	if (r23Run.reportArtifact !== null) artifacts.unshift(r23Run.reportArtifact);
+	const commands: ComposedCommand[] = [phaseCommand(witnessRun.run), phaseCommand(r23Run.run)];
 	return {
 		phaseId,
 		required: true,
 		status: failures.length === 0 ? "PASS" : "FAIL",
-		command: phaseCommand(witnessRun.run),
-		executionCount: 1,
+		command: commands[0]!,
+		commands,
+		executionCount: 2,
 		expected: {
 			totalTests: 16,
 			allPassed: true,
 			freshReport: true,
-			files: expectation.files.map((file) => ({ file: file.rel, namedTests: file.titles.length })),
+			files: expectation.files.map((file) => ({
+				file: file.rel,
+				namedTests: (file.titles ?? []).length,
+			})),
+			r23: {
+				package: R23_PACKAGE_REL,
+				totalTests: R23_TOTAL_CASES,
+				r23Tagged: R23_TAGGED_FULL_NAMES.length,
+				files: r23Expectation.files.map((file) => ({
+					file: file.rel,
+					namedTests: (file.fullNames ?? []).length,
+				})),
+			},
 		},
-		actual: witnessRun.actual,
+		actual: { ...witnessRun.actual, r23: r23Run.actual },
 		artifacts,
 		failureReasons: failures,
 	};

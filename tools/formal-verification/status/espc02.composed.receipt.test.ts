@@ -28,6 +28,10 @@ import {
 	MODEL_PHASES,
 	PARENT_MUTANT_IDS,
 	PARENT_Q_ROWS,
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W1 measured R23 apps/vscode population.
+	R23_TELEMETRY_FULL_NAMES,
+	R23_TOOL_FULL_NAMES,
+	R23_TOTAL_CASES,
 } from "../verification/espc02.composed.campaign.ts";
 import {
 	ESPC02_COMPOSED_BINDING_KIND,
@@ -47,11 +51,46 @@ const DAFNY_PATH = "/nix/store/x/bin/dafny";
 const FLAKE_LOCK_TEXT = readFileSync(resolve(REPO_ROOT, "tools/formal-verification/flake.lock"), "utf8");
 const FLAKE_LOCK_SHA = sha256(FLAKE_LOCK_TEXT);
 
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C14 — W1: STRUCTURALLY FAITHFUL synthetic R23
+ * apps/vscode report. The identity population is the INDEPENDENTLY DECLARED
+ * roster imported from the campaign (55 tool + 22 telemetry = 77), never a
+ * claim copied from the receipt under test.
+ */
+function syntheticR23Report(): Record<string, unknown> {
+	const fileEntry = (suffix: string, fullNames: readonly string[]) => ({
+		name: `${REPO_ROOT}/${suffix}`,
+		status: "passed",
+		assertionResults: fullNames.map((fullName) => ({
+			fullName,
+			title: fullName,
+			status: "passed",
+		})),
+	});
+	return {
+		success: true,
+		numTotalTests: R23_TOTAL_CASES,
+		numPassedTests: R23_TOTAL_CASES,
+		numFailedTests: 0,
+		numPendingTests: 0,
+		numTodoTests: 0,
+		testResults: [
+			fileEntry("apps/vscode/src/sdk/vscode-run-commands-telemetry.test.ts", R23_TELEMETRY_FULL_NAMES),
+			fileEntry("apps/vscode/src/sdk/vscode-run-commands-tool.test.ts", R23_TOOL_FULL_NAMES),
+		],
+	};
+}
+
 function artifactTexts(phaseId: string): Record<string, string> {
 	const paths: Record<string, string> = {};
 	const set = (file: string, text: string) => {
 		paths[`${OUT_DIR}/phases/${phaseId}/${file}`] = text;
 	};
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W1: the SHARED_WITNESSES stage now binds the
+	// measured 77-case R23 apps/vscode report beside the original 16 shared cases.
+	if (phaseId === "SHARED_WITNESSES") {
+		set("r23-vscode-report.json", JSON.stringify(syntheticR23Report()));
+	}
 	for (const file of ESPC02_PHASE_ARTIFACT_FILES[phaseId as keyof typeof ESPC02_PHASE_ARTIFACT_FILES]) {
 		if (!file.endsWith(".json")) set(file, `synthetic log for ${phaseId}/${file}\n`);
 	}
@@ -187,7 +226,7 @@ function syntheticActual(phaseId: string): Record<string, unknown> {
 				rows: Object.fromEntries([...PARENT_Q_ROWS].map((row) => [row, "MATCH"])),
 			};
 		case "SHARED_WITNESSES":
-			return { passedTests: 16 };
+			return { passedTests: 16, r23: { passedTests: R23_TOTAL_CASES } };
 		case "F08_CORRESPONDENCE":
 			return {
 				esr: { passedTests: 12 },
@@ -291,7 +330,9 @@ function buildFixture(): Fixture {
 				? 3
 				: phaseId === "PARENT_MODEL" || phaseId === "F02_MODEL" || phaseId === "F08_MODEL"
 					? 2
-					: 1;
+					: phaseId === "SHARED_WITNESSES"
+						? 2
+						: 1;
 		const isModelPhase = phaseId === "PARENT_MODEL" || phaseId === "F02_MODEL" || phaseId === "F08_MODEL";
 		const cmd = { argv: ["synthetic", phaseId], cwd: REPO_ROOT, exit: 0, signal: null };
 		const phase: Record<string, unknown> = {
@@ -314,6 +355,46 @@ function buildFixture(): Fixture {
 			const auditCmd = { argv: [DAFNY_PATH, "audit", modelRel], cwd: REPO_ROOT, exit: 0, signal: null };
 			phase.command = verifyCmd;
 			phase.commands = [verifyCmd, auditCmd];
+		} else if (phaseId === "SHARED_WITNESSES") {
+			// ACT-CLINEMM-ESPC-03-C1-C14 — W1: ordered TWO-INVOCATION witness pair
+			// under the PINNED node (16 shared cases + 77 measured R23 cases).
+			const nodePath = "/nix/store/n/bin/node";
+			const vitestAbs = `${REPO_ROOT}/node_modules/vitest/vitest.mjs`;
+			const reportDir = `${REPO_ROOT}/${OUT_DIR}/phases/SHARED_WITNESSES`;
+			const sharedCmd = {
+				argv: [
+					nodePath,
+					vitestAbs,
+					"run",
+					"--config",
+					"vitest.config.ts",
+					"--reporter=json",
+					`--outputFile=${reportDir}/shared-witnesses-report.json`,
+					"src/agents/execution-stagnation.sep01c01-novelty-bound.test.ts",
+					"src/agents/execution-stagnation.sep01c01-history-bound.test.ts",
+				],
+				cwd: `${REPO_ROOT}/sdk/packages/shared`,
+				exit: 0,
+				signal: null,
+			};
+			const r23Cmd = {
+				argv: [
+					nodePath,
+					vitestAbs,
+					"run",
+					"--config",
+					"vitest.config.ts",
+					"--reporter=json",
+					`--outputFile=${reportDir}/r23-vscode-report.json`,
+					"src/sdk/vscode-run-commands-telemetry.test.ts",
+					"src/sdk/vscode-run-commands-tool.test.ts",
+				],
+				cwd: `${REPO_ROOT}/apps/vscode`,
+				exit: 0,
+				signal: null,
+			};
+			phase.command = sharedCmd;
+			phase.commands = [sharedCmd, r23Cmd];
 		} else if (executionCount > 1) {
 			phase.commands = Array.from({ length: executionCount }, () => cmd);
 		}
@@ -397,8 +478,10 @@ describe("typed ESPC composed receipt parser — good baseline (SYNTHETIC fixtur
 		expect(result.acceptanceValid).toBe(true);
 		// ACT-CLINEMM-ESPC-03-C1-C11 — F02: the 19-artifact population gains the
 		// three fresh model AUDIT logs (one per model phase), so a complete receipt
-		// now binds 22 artifacts (verify + audit for each model phase).
-		expect(result.artifactCount).toBe(22);
+		// binds 22 artifacts (verify + audit for each model phase).
+		// ACT-CLINEMM-ESPC-03-C1-C14 — W1: SHARED_WITNESSES additionally binds the
+		// measured R23 apps/vscode report + log, so the complete population is 24.
+		expect(result.artifactCount).toBe(24);
 		expect(result.executionCommit).toBe(COMMIT);
 		expect(result.executionTree).toBe(TREE);
 		expect(result.executionOwnerAct).toBe(ESPC02_EXECUTION_OWNER_ACT_ID);
@@ -963,6 +1046,159 @@ describe("ACT-CLINEMM-ESPC-03-C1-C12 — W1 audit-receiving integrity (SYNTHETIC
 		const f3 = buildFixture();
 		setModelArtifact(f3, "F08_MODEL", "F08_MODEL.log", "no summary at all\n");
 		expect(hasReason(parse(f3), "ESPC_MODEL_VERIFY_LOG_SUMMARY_ABSENT", "F08_MODEL")).toBe(true);
+	});
+});
+
+// ============================================================================
+// ACT-CLINEMM-ESPC-03-C1-C14 — W1 MEASURED R23 WITNESS REGISTRATION
+// ============================================================================
+//
+// FOCUSED RED DISCRIMINATOR at the ACTUAL receiving completeness seam.
+//
+// The measured R23 witness population is 77 real Vitest cases in TWO apps/vscode
+// files (55 tool + 22 telemetry, of which 12 are the frozen R23-tagged
+// discriminators). The predecessor SHARED_WITNESSES phase bound ONLY the 16
+// shared cases, and this typed receiver accepted a shared-only SHARED_WITNESSES
+// population with acceptanceReasons=[] — a qualification could therefore be
+// accepted while the R23 witness command, report, title population and input
+// closure were entirely absent.
+//
+// These controls assert that the receiver REFUSES that omission.
+const SHARED_PHASE_DIR = `${OUT_DIR}/phases/SHARED_WITNESSES`;
+const R23_WITNESS_ARTIFACTS = ["r23-vscode-report.json", "r23-vscode.log"] as const;
+
+/** Remove the whole R23 apps/vscode witness from an otherwise complete fixture. */
+function omitR23Witness(fixture: Fixture): Fixture {
+	const shared = phasesOf(fixture).find((p) => p.phaseId === "SHARED_WITNESSES");
+	shared.artifacts = (shared.artifacts as Array<Record<string, unknown>>).filter(
+		(a) => !R23_WITNESS_ARTIFACTS.some((file) => String(a.path).endsWith(`/${file}`)),
+	);
+	if (Array.isArray(shared.commands)) {
+		shared.commands = (shared.commands as Array<Record<string, unknown>>).filter(
+			(c) => !JSON.stringify(c.argv ?? []).includes("vscode-run-commands-tool.test.ts"),
+		);
+		if (shared.commands.length === 1) delete shared.commands;
+	}
+	if (shared.executionCount === 2) shared.executionCount = 1;
+	for (const file of R23_WITNESS_ARTIFACTS) delete fixture.artifactMap[`${SHARED_PHASE_DIR}/${file}`];
+	return fixture;
+}
+
+/** Rewrite one SHARED_WITNESSES artifact in place, keeping its digest honest. */
+function setSharedArtifact(f: Fixture, file: string, text: string): void {
+	const p = `${OUT_DIR}/phases/SHARED_WITNESSES/${file}`;
+	f.artifactMap[p] = text;
+	const phase = (f.receipt.phases as any[]).find((x) => x.phaseId === "SHARED_WITNESSES");
+	phase.artifacts.find((a: any) => a.path === p).sha256 = sha256(text);
+}
+function r23Report(f: Fixture): any {
+	return JSON.parse(f.artifactMap[`${OUT_DIR}/phases/SHARED_WITNESSES/r23-vscode-report.json`]!);
+}
+
+describe("ACT-CLINEMM-ESPC-03-C1-C14 — W1 R23 shared-only receiving omission", () => {
+	it("refuses a shared-only SHARED_WITNESSES population with the R23 apps/vscode witness omitted", () => {
+		const f = omitR23Witness(buildFixture());
+		const r = parse(f);
+		expect(r.acceptanceValid).toBe(false);
+		expect(hasReason(r, "ESPC_SHARED_R23_ARTIFACT_MISSING")).toBe(true);
+	});
+});
+
+describe("ACT-CLINEMM-ESPC-03-C1-C14 — W1 R23 receiving negative controls (SYNTHETIC_REAL)", () => {
+	it("refuses a missing R23 named identity", () => {
+		const f = buildFixture();
+		const r = r23Report(f);
+		const tool = r.testResults.find((x: any) => x.name.endsWith("vscode-run-commands-tool.test.ts"));
+		tool.assertionResults.pop();
+		setSharedArtifact(f, "r23-vscode-report.json", JSON.stringify(r));
+		expect(hasReason(parse(f), "ESPC_SHARED_R23_MISSING_IDENTITY")).toBe(true);
+	});
+
+	it("refuses a duplicate, a renamed and a scalar-substituted R23 population", () => {
+		const f1 = buildFixture();
+		const r1 = r23Report(f1);
+		const tool1 = r1.testResults.find((x: any) => x.name.endsWith("vscode-run-commands-tool.test.ts"));
+		tool1.assertionResults.push({ ...tool1.assertionResults[0] });
+		setSharedArtifact(f1, "r23-vscode-report.json", JSON.stringify(r1));
+		expect(hasReason(parse(f1), "ESPC_SHARED_R23_DUPLICATE_IDENTITY")).toBe(true);
+
+		const f2 = buildFixture();
+		const r2 = r23Report(f2);
+		const tool2 = r2.testResults.find((x: any) => x.name.endsWith("vscode-run-commands-tool.test.ts"));
+		tool2.assertionResults[0].fullName = "a renamed synthetic R23 case";
+		setSharedArtifact(f2, "r23-vscode-report.json", JSON.stringify(r2));
+		const p2 = parse(f2);
+		expect(hasReason(p2, "ESPC_SHARED_R23_UNEXPECTED_IDENTITY")).toBe(true);
+		expect(hasReason(p2, "ESPC_SHARED_R23_MISSING_IDENTITY")).toBe(true);
+
+		// A scalar count claiming 77 with NO structured identity population.
+		const f3 = buildFixture();
+		setSharedArtifact(
+			f3,
+			"r23-vscode-report.json",
+			JSON.stringify({
+				success: true,
+				numTotalTests: R23_TOTAL_CASES,
+				numPassedTests: R23_TOTAL_CASES,
+				numFailedTests: 0,
+				numPendingTests: 0,
+				numTodoTests: 0,
+			}),
+		);
+		expect(hasReason(parse(f3), "ESPC_SHARED_R23_TEST_RESULTS_ABSENT")).toBe(true);
+	});
+
+	it("refuses an omitted, reordered or foreign R23 witness invocation", () => {
+		const f1 = buildFixture();
+		const phase1 = phaseOf(f1, "SHARED_WITNESSES");
+		phase1.commands = [phase1.commands[1], phase1.commands[0]];
+		const p1 = parse(f1);
+		expect(hasReason(p1, "ESPC_SHARED_COMMAND_ARGV")).toBe(true);
+		expect(hasReason(p1, "ESPC_SHARED_COMMAND_CWD")).toBe(true);
+
+		const f2 = buildFixture();
+		const phase2 = phaseOf(f2, "SHARED_WITNESSES");
+		phase2.commands[1].argv[0] = "/usr/bin/node";
+		phase2.commands[1].cwd = REPO_ROOT;
+		const p2 = parse(f2);
+		expect(hasReason(p2, "ESPC_SHARED_COMMAND_ARGV", "r23")).toBe(true);
+		expect(hasReason(p2, "ESPC_SHARED_COMMAND_CWD", "r23")).toBe(true);
+
+		const f3 = buildFixture();
+		const phase3 = phaseOf(f3, "SHARED_WITNESSES");
+		phase3.commands = [phase3.commands[0]];
+		expect(hasReason(parse(f3), "ESPC_SHARED_COMMANDS_COUNT", "1")).toBe(true);
+	});
+
+	it("refuses a foreign R23 report file, a wrong passed count and a disagreeing actual", () => {
+		const f1 = buildFixture();
+		const r1 = r23Report(f1);
+		r1.testResults[0].name = "synthetic/foreign/not-r23.test.ts";
+		setSharedArtifact(f1, "r23-vscode-report.json", JSON.stringify(r1));
+		const p1 = parse(f1);
+		expect(hasReason(p1, "ESPC_SHARED_R23_FOREIGN_REPORT_FILE")).toBe(true);
+		expect(hasReason(p1, "ESPC_SHARED_R23_EXPECTED_FILE_ABSENT")).toBe(true);
+
+		const f2 = buildFixture();
+		const r2 = r23Report(f2);
+		r2.numPassedTests = 16;
+		setSharedArtifact(f2, "r23-vscode-report.json", JSON.stringify(r2));
+		expect(hasReason(parse(f2), "ESPC_SHARED_R23_PASSED", "16")).toBe(true);
+
+		const f3 = buildFixture();
+		phaseOf(f3, "SHARED_WITNESSES").actual.r23 = { passedTests: 16 };
+		expect(hasReason(parse(f3), "ESPC_SHARED_R23_ACTUAL_PASSED", "16")).toBe(true);
+	});
+
+	it("refuses an omitted measured R23 closure path from the recorded source inputs", () => {
+		const f = buildFixture();
+		const target = "apps/vscode/src/sdk/task-work-ledger/contracts.ts";
+		const src = sourceOf(f);
+		src.before = src.before.filter((e: any) => e.path !== target);
+		src.after = src.after.filter((e: any) => e.path !== target);
+		const r = parse(f);
+		expect(r.acceptanceValid).toBe(false);
+		expect(hasReason(r, "ESPC_SOURCE_ROSTER_ENTRY_MISSING", target)).toBe(true);
 	});
 });
 
