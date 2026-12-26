@@ -745,34 +745,40 @@ describe("ACT-CLINEMM-OPD-01-C9-C2-C1 W1-H — history-rebuild same-task activat
 		await waitFor(() => sendEntry.length > 0, "H sdkHost.send dispatch reached")
 
 		const entry = sendEntry[0] as SendEntryRow
-		// ORDER evidence at the history-route activation boundary.
-		expect(entry.authority.pendingStart).toBe(true)
-		expect(entry.authority.ownerRunId).toBeUndefined()
-		expect(entry.authority.generation).toBeGreaterThan(genAfterA)
-		expect(entry.authority.displacedRunId).toBe(producerA.runId)
-		expect(entry.boundary.phase).toBe("streaming")
 
 		// AWAIT producer completion + coordinator settlement before evaluating.
+		// The DELIVERED-TERMINAL state is the load-bearing discriminator and is
+		// evaluated FIRST, strictly after the drain. On pre-repair source the
+		// rebuilt run's terminal is DELIVERED but REJECTED (A still owns), so
+		// the send-entry snapshot alone would prove only missing supersession.
 		await waitFor(() => bProducerResults.length > 0, "H B producer completed from dispatch")
 		await boundedDrain()
 
 		const producerB = bProducerResults[0] as ProducerResult
 		expect(producerB.runId).not.toBe(producerA.runId)
 
-		// Registered-delivery identity correlation for the rebuilt occurrence.
+		// (a) Registered-delivery identity correlation for the rebuilt occurrence.
 		expect(deliveredOccurrenceCount(producerB.runId)).toBeGreaterThan(0)
 		expect(deliveredCountFor(producerB.runId, "done")).toBe(1)
 		expect(capturedCountFor(producerB, "done")).toBe(1)
 		expect(deliveredCountFor(producerB.runId, "iteration_start")).toBe(capturedCountFor(producerB, "iteration_start"))
 
-		// The rebuilt run binds its OWN start and its own terminal commits.
+		// (b) The rebuilt run binds its OWN start and its own terminal commits.
 		expect(authority(c).ownerRunId).toBe(producerB.runId)
+		expect(authority(c).ownerRunId).not.toBe(producerA.runId)
 		expect(authority(c).pendingStart).toBe(false)
 		const stateB = await turnStateOf(c)
 		expect(stateB.phase).toBe("resumable")
 		expect(stateB.cause).toBe("execution_stagnation_exhausted")
 		expect(stateB.sourceOccurrence).toBe(producerB.runId)
 		expect(turnStateOfSync(c).sourceOccurrence).toBe(producerB.runId)
+
+		// (c) ORDER evidence at the history-route activation boundary.
+		expect(entry.authority.pendingStart).toBe(true)
+		expect(entry.authority.ownerRunId).toBeUndefined()
+		expect(entry.authority.generation).toBeGreaterThan(genAfterA)
+		expect(entry.authority.displacedRunId).toBe(producerA.runId)
+		expect(entry.boundary.phase).toBe("streaming")
 
 		console.log(
 			"OPD01C9C2C1_H_OBSERVED=" +
