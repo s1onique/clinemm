@@ -87,7 +87,7 @@
  * terminal ledger — is never reported as a settled completion. The incumbent
  * stagnation stop stands unchanged in every such case.
  */
-import { EXECUTION_STAGNATION_TERMINATION_REASON } from "@cline/shared"
+import { EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON, EXECUTION_STAGNATION_TERMINATION_REASON } from "@cline/shared"
 import { observeTaskWorkLedgerCompletionHoldDeadEnd } from "./session-host"
 import { boundTelemetryText } from "./terminal-telemetry-projection"
 
