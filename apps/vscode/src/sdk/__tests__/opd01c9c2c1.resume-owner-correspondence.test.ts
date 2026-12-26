@@ -653,6 +653,22 @@ describe("ACT-CLINEMM-OPD-01-C9-C2-C1 W1 — delivered terminal RED and same-tra
 		const producerB = bProducerResults[0] as ProducerResult
 		expect(producerB.runId).not.toBe(producerA.runId)
 
+		// RECORDED OBSERVATION emitted BEFORE any load-bearing assertion, so the
+		// same row is captured in the RED (pre-repair) and the GREEN trace.
+		console.log(
+			"OPD01C9C2C1_R_STATE_AFTER_DRAIN=" +
+				JSON.stringify({
+					producerA: producerA.runId,
+					producerB: producerB.runId,
+					authorityAfterDrain: authority(c),
+					boundaryAfterDrain: boundary(c),
+					turnAfterDrain: turnStateOfSync(c),
+					deliveredBdone: deliveredCountFor(producerB.runId, "done"),
+					deliveredBstart: deliveredCountFor(producerB.runId, "iteration_start"),
+					capturedBdone: capturedCountFor(producerB, "done"),
+				}),
+		)
+
 		// (a) DELIVERED-TERMINAL RED/GREEN: B's authentic terminal WAS delivered.
 		expect(deliveredOccurrenceCount(producerB.runId)).toBeGreaterThan(0)
 		expect(deliveredCountFor(producerB.runId, "done")).toBe(1)
@@ -756,6 +772,22 @@ describe("ACT-CLINEMM-OPD-01-C9-C2-C1 W1-H — history-rebuild same-task activat
 
 		const producerB = bProducerResults[0] as ProducerResult
 		expect(producerB.runId).not.toBe(producerA.runId)
+
+		// RECORDED OBSERVATION emitted BEFORE any load-bearing assertion, so the
+		// same row is captured in the RED (pre-repair) and the GREEN trace.
+		console.log(
+			"OPD01C9C2C1_H_STATE_AFTER_DRAIN=" +
+				JSON.stringify({
+					producerA: producerA.runId,
+					producerB: producerB.runId,
+					authorityAfterDrain: authority(c),
+					boundaryAfterDrain: boundary(c),
+					turnAfterDrain: turnStateOfSync(c),
+					deliveredBdone: deliveredCountFor(producerB.runId, "done"),
+					deliveredBstart: deliveredCountFor(producerB.runId, "iteration_start"),
+					capturedBdone: capturedCountFor(producerB, "done"),
+				}),
+		)
 
 		// (a) Registered-delivery identity correlation for the rebuilt occurrence.
 		expect(deliveredOccurrenceCount(producerB.runId)).toBeGreaterThan(0)
