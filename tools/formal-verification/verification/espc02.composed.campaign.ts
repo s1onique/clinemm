@@ -1695,18 +1695,32 @@ export function parseDafnyVerifySummary(output: string): DafnySummary | null {
 	};
 }
 
+// ACT-CLINEMM-ESPC-03-C1-C6 — W3: the expected verified-declaration counts are
+// the ACTUAL verified counts of the AMENDED models, not the historical 43/55/42
+// of the superseded equations. The count is a DRIFT DETECTOR over the current
+// model bytes: when the model is legitimately amended the expected value must
+// move with it, and it must never be lowered to make a failing run pass.
 const MODEL_PHASES: Readonly<Record<string, { modelRel: string; historicVerified: number }>> = {
 	PARENT_MODEL: {
 		modelRel: "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy",
-		historicVerified: 43,
+		// 43 -> 69 (ACT-CLINEMM-ESPC-03-C1-C6): the false
+		// P05_IndependentCapCannotAuthorizeBelowThreshold clause was replaced by
+		// three corrected independent-authority clauses, plus the F01 typed
+		// cause/AppliedTerminal and F02 inject discharge additions.
+		historicVerified: 69,
 	},
 	F02_MODEL: {
 		modelRel: "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy",
-		historicVerified: 55,
+		// 55 -> 58 (ACT-CLINEMM-ESPC-03-C1-C6): four stale clauses replaced
+		// (all-known, mixed-batch, non-productive streak, FoldIsBranch) and the
+		// ExhaustedAdvance witness added.
+		historicVerified: 58,
 	},
 	F08_MODEL: {
 		modelRel: "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy",
-		historicVerified: 42,
+		// 42 -> 47 (ACT-CLINEMM-ESPC-03-C1-C6): the per-reason guard lemmas and
+		// the independent-reconnaissance witnesses added.
+		historicVerified: 47,
 	},
 };
 
@@ -1769,8 +1783,13 @@ const PARENT_CORRESPONDENCE_HARNESS = "tools/formal-verification/verification/es
 const PARENT_MODEL_REL = "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy";
 const FROZEN_PARENT_HARNESS_REL =
 	".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w4-correspondence.ts";
+// ACT-CLINEMM-ESPC-03-C1-C6 — W3: QF01/QF02/QF03 are the F01/F02/F03 EXECUTABLE
+// DISCRIMINATOR rows the amended parent harness now emits. They run the REAL
+// production seam on a stable normalised case, assert the AMENDED oracle
+// equation, and record that the SUPERSEDED equation contradicts it.
 const PARENT_Q_ROWS = [
 	"Q01", "Q02", "Q03", "Q04", "Q05", "Q06", "Q07", "Q08", "Q09", "Q10", "Q11", "Q12", "Q13",
+	"QF01", "QF02", "QF03",
 ] as const;
 
 function runParentCorrespondence(ctx: CampaignContext): ComposedPhaseResult {

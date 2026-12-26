@@ -42,9 +42,13 @@ const mutants: MutantSpec[] = [
 	{
 		id: "F08-M-T1-bypass-continuation-guards",
 		file: "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy",
-		from: "if ContinuationPermitted(o, p) then Continue",
-		to: "if false then Continue",
-		expectedFailure: "F08a_",
+		// ACT-CLINEMM-ESPC-03-C1-C6: the anchor is the CURRENT (amended) Decide
+		// composition, which no longer routes through the ContinuationPermitted
+		// predicate. The mutation drops the guard that protects a REACHABLE
+		// authorized intervention, so a terminal decision preempts it.
+		from: "  else if o.authorizedInterventionReachable then Continue\n",
+		to: "  else if false then Continue\n",
+		expectedFailure: "F08a_NoPreemptAuthorizedIntervention",
 		expectedOutputMarkers: ["Decide(o, p) == Continue", "errors"],
 		intendedReason: "terminal decision preempts authorized intervention / permitted continuation",
 	},

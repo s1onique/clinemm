@@ -60,7 +60,10 @@ export const ESPC02_PARENT_MUTANTS: readonly ParentMutantSpec[] = [
 		id: "M2-duplicate-buys-credit",
 		intendedObligation: "F01/F02 — a duplicate observation must not buy additional novelty credit",
 		expectFailingLemma: ["F01_NoCreditWithoutEvidence"],
-		from: "predicate EstablishesNewEvidence(s: State, r: RawObservation) {\n  Admissible(r) && r.identities * s.seen == {}\n}",
+		// ACT-CLINEMM-ESPC-03-C1-C6: the anchor is the CURRENT (amended)
+		// EstablishesNewEvidence text — the NON-EMPTY-DIFFERENCE form. Dropping
+		// the difference condition makes a duplicate buy credit.
+		from: "predicate EstablishesNewEvidence(s: State, r: RawObservation) {\n  Admissible(r) && (r.identities - s.seen) != {}\n}",
 		to: "predicate EstablishesNewEvidence(s: State, r: RawObservation) {\n  Admissible(r)\n}",
 	},
 	{
@@ -81,15 +84,46 @@ export const ESPC02_PARENT_MUTANTS: readonly ParentMutantSpec[] = [
 		id: "M5-erase-admitted-evidence",
 		intendedObligation: "F02 — an admitted observation's identities must be conserved into seen history",
 		expectFailingLemma: ["F02_ObservationConservation"],
-		from: "function Advancing(s: State, r: RawObservation): State {\n  State(s.streak, s.episodeCharges, s.runCharges, s.novel + 1,\n        s.seen + r.identities, s.terminated)\n}",
-		to: "function Advancing(s: State, r: RawObservation): State {\n  State(s.streak, s.episodeCharges, s.runCharges, s.novel + 1,\n        s.seen, s.terminated)\n}",
+		// ACT-CLINEMM-ESPC-03-C1-C6: the anchor is the CURRENT (amended)
+		// Advancing text — the EPSC-03-C1 streak/reset and over-bound discharge
+		// are conserved; the mutation only DROPS the admitted identities.
+		from: "function Advancing(s: State, r: RawObservation): State {\n  State(0, s.episodeCharges, s.runCharges, s.novel + 1,\n        s.seen + r.identities, 0, s.terminated)\n}",
+		to: "function Advancing(s: State, r: RawObservation): State {\n  State(0, s.episodeCharges, s.runCharges, s.novel + 1,\n        s.seen, 0, s.terminated)\n}",
 	},
 	{
 		id: "M6-empty-history-guard-restored",
 		intendedObligation: "F05b — the ESPC-02 causal discriminator: the first observation of a run must not be charged",
 		expectFailingLemma: ["F05b_FirstObservationAdmitted"],
-		from: "predicate EstablishesNewEvidence(s: State, r: RawObservation) {\n  Admissible(r) && r.identities * s.seen == {}\n}",
-		to: "predicate EstablishesNewEvidence(s: State, r: RawObservation) {\n  |s.seen| > 0 && Admissible(r) && r.identities * s.seen == {}\n}",
+		// ACT-CLINEMM-ESPC-03-C1-C6: anchor is the CURRENT novelty text; the
+		// mutation re-imposes the predecessor EMPTY-HISTORY guard.
+		from: "predicate EstablishesNewEvidence(s: State, r: RawObservation) {\n  Admissible(r) && (r.identities - s.seen) != {}\n}",
+		to: "predicate EstablishesNewEvidence(s: State, r: RawObservation) {\n  |s.seen| > 0 && Admissible(r) && (r.identities - s.seen) != {}\n}",
+	},
+	// ========================================================================
+	// ACT-CLINEMM-ESPC-03-C1-C6 — THE TWO CONCRETE MODEL REGRESSIONS
+	//
+	// Each restores the SUPERSEDED equation that the F01/F02 executable REDs
+	// established as wrong, and must be REJECTED by a NAMED lemma.
+	// ========================================================================
+	{
+		id: "MF01-independent-cause-removed",
+		intendedObligation:
+			"F01/P05/P07 — the independent reconnaissance-continuation authority terminates below the ordinary streak threshold under its own distinct typed cause; removing it makes the applied decision disagree with the incumbent",
+		expectFailingLemma: ["P05_IndependentReconnaissanceTerminatesBelowThreshold"],
+		// restore the SUPERSEDED behaviour: the independent branch never fires,
+		// so a below-threshold over-bound inspection continues instead of
+		// reporting ReconnaissanceContinuationExhausted.
+		from: "    if s.overBound >= p.threshold && !actionable then\n      ReconnaissanceContinuationExhausted\n    else\n      NoTermination",
+		to: "    if false then\n      ReconnaissanceContinuationExhausted\n    else\n      NoTermination",
+	},
+	{
+		id: "MF02-inject-preserves-overbound",
+		intendedObligation:
+			"F02/P03/P06 — an AUTHORIZED INJECTION discharges the independent over-bound continuation run while conserving the entitlement",
+		expectFailingLemma: ["F04_InjectionSingleStep"],
+		// restore the SUPERSEDED equation: Inject preserves overBound.
+		from: "function Inject(s: State): State {\n  State(0, s.episodeCharges + 1, s.runCharges + 1, s.novel, s.seen, 0, s.terminated)\n}",
+		to: "function Inject(s: State): State {\n  State(0, s.episodeCharges + 1, s.runCharges + 1, s.novel, s.seen, s.overBound, s.terminated)\n}",
 	},
 ];
 
