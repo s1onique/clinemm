@@ -1,0 +1,66 @@
+# ACT-CLINEMM-OPD-01-C9-C2-C6-P-PLUS-MINUS-REAL-SEAM-EXECUTABLE-CLOSURE-01
+# PER-FILE `dafny verify` AND `dafny audit` VERDICTS over the 13-file transitive
+# project include closure (transcribed from the observed pinned-toolchain runs).
+#
+# Toolchain (pinned nix dev shell, XDG_CACHE_HOME=/tmp/c9c2c6-xdg):
+#   dafny 4.11.0  /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny
+#   z3    4.16.0  /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3
+#   node  v22.22.3 /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node
+#   npm   10.9.8
+# Invocation form (each file, separately):
+#   nix develop path:./tools/formal-verification -c dafny verify <file>
+#   nix develop path:./tools/formal-verification -c dafny audit  <file>
+# No flags were used for the project verdicts below.
+
+## VERIFY (exit 0, zero errors, zero timeouts)
+opd01c9c2c6.p-ownership-successor.dfy      : 16 verified, 0 errors
+opd01c9c2c6.p-ownership.harness.dfy        :  2 verified, 0 errors
+opd01c9c2c5.p-ownership.dfy                : 12 verified, 0 errors
+opd01c9c2c4.p-interaction.dfy              :  7 verified, 0 errors
+opd01c9c2c4.p-interaction.harness.dfy      : 21 verified, 0 errors
+opd01c9c1c10.composed-owner-lifecycle.dfy  : 22 verified, 0 errors
+opd01c9c1c7.composed-owner-lifecycle.dfy   :  5 verified, 0 errors
+opd01c9c1c6.composed-owner-lifecycle.dfy   : 41 verified, 0 errors
+opd01c9c1c5.composed-owner-lifecycle.dfy   : 46 verified, 0 errors
+opd01c9c1c4.composed-owner-lifecycle.dfy   : 59 verified, 0 errors
+opd01c9c1.accepted-owner-lifecycle.dfy     : 49 verified, 0 errors
+opd01c3c8.terminal-admission-atomicity.dfy : 32 verified, 0 errors
+opd01c3c3.terminal-application-authority.dfy: 70 verified, 0 errors
+
+## AUDIT (each file: "Dafny auditor completed with 0 findings")
+opd01c9c2c6.p-ownership-successor.dfy      : 0 findings
+opd01c9c2c6.p-ownership.harness.dfy        : 0 findings
+opd01c9c2c5.p-ownership.dfy                : 0 findings
+opd01c9c2c4.p-interaction.dfy              : 0 findings
+opd01c9c2c4.p-interaction.harness.dfy      : 0 findings
+opd01c9c1c10.composed-owner-lifecycle.dfy  : 0 findings
+opd01c9c1c7.composed-owner-lifecycle.dfy   : 0 findings
+opd01c9c1c6.composed-owner-lifecycle.dfy   : 0 findings
+opd01c9c1c5.composed-owner-lifecycle.dfy   : 0 findings
+opd01c9c1c4.composed-owner-lifecycle.dfy   : 0 findings
+opd01c9c1.accepted-owner-lifecycle.dfy     : 0 findings
+opd01c3c8.terminal-admission-atomicity.dfy : 0 findings
+opd01c3c3.terminal-application-authority.dfy: 0 findings
+
+PROJECT AUDIT FINDINGS (total): 0
+PROJECT IGNORED WARNINGS: 0
+
+## PROVENANCE CLASSIFICATION OF THE C5-REPORTED 81 FINDINGS
+Invocation (classification ONLY, never used for the zero-finding project verdicts):
+  nix develop path:./tools/formal-verification -c dafny audit --standard-libraries \
+    tools/formal-verification/verification/opd01c9c2c6.p-ownership-successor.dfy
+Result: "Dafny auditor completed with 81 findings".
+Every one of the 81 is located in the IMPORTED DAFNY TOOL LIBRARY:
+  - DafnyStandardLibraries.dfy      (explicit {:axiom} on Omega/Succ/PlusLimit/...
+                                     plus ghost/compiled bodyless declarations and
+                                     @AssumeCrossModuleTermination trait-method notes)
+  - DafnyStandardLibraries-notarget.dfy (purely imported library axioms)
+PROJECT-FILE FINDINGS AMONG THE 81: 0
+Classification: the 81 are IMPORTED TOOL-LIBRARY findings, distinct from project
+assumptions. The project closure carries no `assume`, no `{:axiom}`, no
+`verify false`.
+
+## TRUST PREMISES (explicit)
+The only trusted base is the pinned Dafny/Z3 toolchain identities recorded above,
+plus the imported Dafny standard libraries whose 81 findings are classified here.
+No project-level trust premise is introduced.
