@@ -1,0 +1,583 @@
+diff --git a/apps/vscode/src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts b/apps/vscode/src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts
+index d3f057d8a..8dfa35428 100644
+--- a/apps/vscode/src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts
++++ b/apps/vscode/src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts
+@@ -66,6 +66,7 @@ import {
+ 	mintOperatorToolchainVerificationAuthorization,
+ 	TOOLCHAIN_VERIFICATION_CATALOG,
+ 	type ToolchainVerificationProducer,
++	type ToolchainVerificationToolResult,
+ } from "./toolchain-verification-producer"
+ import { resolveToolchainConfigurationRevision, resolveToolchainVerificationContext } from "./vscode-run-commands-tool"
+ import { createVscodeExtraTools } from "./vscode-runtime-builder"
+@@ -73,6 +74,17 @@ import { createVscodeExtraTools } from "./vscode-runtime-builder"
+ /** TEST-ONLY call-through attempt log on the incumbent child-process seam. */
+ const attemptLog = vi.hoisted(() => [] as Array<{ tool: string; argv: string[]; shell: unknown }>)
+ 
++/**
++ * TEST-ONLY call-through RECORD log on the incumbent provider intake seam.
++ *
++ * The provider's own `recordHostObservation` is the ONLY trusted write path. This
++ * wrapper counts (and delegates to) the REAL intake so a zero observation delta
++ * can be distinguished from a silent REPLACEMENT of an existing observation: a
++ * cardinality delta alone cannot distinguish replacement, a record-attempt count
++ * can. No intake behaviour is changed: every call is forwarded unchanged.
++ */
++const recordLog = vi.hoisted(() => [] as Array<{ outcome: boolean }>)
++
+ vi.mock("node:child_process", async (importOriginal) => {
+ 	const actual = await importOriginal<typeof import("node:child_process")>()
+ 	return {
+@@ -177,11 +189,37 @@ function boundaryCallFor(tool: string): { argv: string[]; shell: unknown } | und
+ function makeProvider(
+ 	overrides: Partial<Parameters<typeof createHostToolchainReadinessObservationProvider>[0]> = {},
+ ): HostToolchainReadinessObservationProvider {
+-	return createHostToolchainReadinessObservationProvider({
++	const provider = createHostToolchainReadinessObservationProvider({
+ 		ownerId: "aa0531c1-owner",
+ 		resolveConfigurationRevision: resolveToolchainConfigurationRevision,
+ 		...overrides,
+ 	})
++	// TEST-ONLY call-through on the trusted intake seam: count the record
++	// attempt, then delegate to the REAL intake unchanged. No behaviour changes.
++	return {
++		...provider,
++		recordHostObservation: (input) => {
++			const outcome = provider.recordHostObservation(input)
++			recordLog.push({ outcome })
++			return outcome
++		},
++	}
++}
++
++/**
++ * The producer MUST have reported a result for this identity. A mandatory row is
++ * never emitted from an absent result: an explicit failure is the only truthful
++ * projection of a missing mandatory observation.
++ */
++function requireIdentityResult(
++	result: Awaited<ReturnType<ToolchainVerificationProducer["verify"]>>,
++	identity: string,
++): ToolchainVerificationToolResult {
++	const entry = result.results.find((candidate) => candidate.tool === identity)
++	if (entry === undefined) {
++		throw new Error(`the producer reported NO result for the mandatory identity ${identity} — no row may be projected`)
++	}
++	return entry
+ }
+ 
+ interface UnderTest {
+@@ -461,13 +499,13 @@ async function composedCase(
+ 		result = await underTest.producer.verify(authorize(underTest, [identity]))
+ 	}
+ 	const after = observationCountFor(underTest.provider, identity)
+-	const entry = result.results.find((candidate) => candidate.tool === identity)
++	const entry = requireIdentityResult(result, identity)
+ 	const readiness = await consumerReadiness(underTest.provider, identity)
+ 
+ 	const fields = {
+-		outcome: entry?.outcome ?? "",
+-		reason: entry?.reason ?? "",
+-		recorded: entry?.recorded === true,
++		outcome: entry.outcome,
++		reason: entry.reason,
++		recorded: entry.recorded,
+ 		attempted: attemptsFor(identity),
+ 		started: sentinelCount(sentinel),
+ 		acceptedDelta: after - before,
+@@ -666,20 +704,50 @@ async function gateRefusalCase(
+ 	if (options.disposeProviderBefore === true) underTest.provider.dispose()
+ 
+ 	const grantContext = options.grantContext ? options.grantContext(underTest.context) : underTest.context
++	const grantedTools: readonly string[] = options.grantTools ?? [identity]
+ 	const authorization = mintOperatorToolchainVerificationAuthorization({
+-		tools: options.grantTools ?? [identity],
++		tools: grantedTools,
+ 		context: grantContext,
+ 	})
+ 	const before = observationCountFor(underTest.provider, identity)
++	const recordsBefore = recordLog.length
+ 	const result = await underTest.producer.verify(authorization)
+ 	const after = observationCountFor(underTest.provider, identity)
+ 	const entry = result.results.find((candidate) => candidate.tool === identity)
++
++	let outcome: string
++	let reason: string
++	let recorded: boolean
++	if (entry === undefined) {
++		// REAL RESULT ABSENCE. The producer iterates ONLY the roster the operator
++		// granted, so an identity outside that roster produces no result at all.
++		// The categorical OMITTED_FROM_ROSTER classification is derived from the
++		// ACTUAL CASE BOUNDARY (this identity is not in the granted roster) plus
++		// the OBSERVED absence of any producer result — never from a silent
++		// fallback that would mask a missing mandatory observation.
++		if (grantedTools.includes(identity)) {
++			throw new Error(
++				`the producer reported NO result for the GRANTED mandatory identity ${identity} — no row may be projected`,
++			)
++		}
++		// `recorded=false` is SUPPORTED by the observed absence of any record
++		// attempt at this seam, not by assumption.
++		expect(recordLog.length).toBe(recordsBefore)
++		outcome = "OMITTED_FROM_ROSTER"
++		reason = "omitted_from_roster"
++		recorded = recordLog.length > recordsBefore
++	} else {
++		// The producer itself reported the result: project its OWN tokens.
++		outcome = entry.outcome
++		reason = entry.reason
++		recorded = entry.recorded
++	}
+ 	const readiness = await consumerReadiness(underTest.provider, identity)
+ 
+ 	const fields = {
+-		outcome: entry?.outcome ?? "OMITTED_FROM_ROSTER",
+-		reason: entry?.reason ?? "omitted_from_roster",
+-		recorded: entry?.recorded === true,
++		outcome,
++		reason,
++		recorded,
+ 		attempted: attemptsFor(identity),
+ 		started: sentinelCount(sentinel),
+ 		acceptedDelta: after - before,
+@@ -777,20 +845,30 @@ async function produceRealObservation(options: {
+ }) {
+ 	const identity = options.identity ?? "bun"
+ 	attemptLog.length = 0
++	recordLog.length = 0
+ 	const underTest = makeProducer({
+ 		workspaceTrusted: true,
+ 		...(options.provider !== undefined ? { provider: options.provider } : {}),
+ 	})
+ 	const sentinel = underTest.sentinelFor(identity)
+ 	writeFixtureTool(underTest.fixtureDir, identity, options.fixtureBody ?? VERSION_BODY, sentinel)
++	// MEASURED producer phase: the offered observation cardinality is read
++	// immediately BEFORE and immediately AFTER the REAL producer invocation, so
++	// `producerPhaseDelta` is the net change across the produced event and not a
++	// current offered count observed later in the case.
++	const offeredBefore = observationCountFor(underTest.provider, identity)
+ 	const result = await underTest.producer.verify(authorize(underTest, [identity]))
+-	return { underTest, result, identity, sentinel }
++	const offeredAfter = observationCountFor(underTest.provider, identity)
++	// The producer MUST itself report the result for the identity; every P4 row
++	// is projected from THIS result, never from a literal.
++	const entry = requireIdentityResult(result, identity)
++	return { underTest, result, entry, identity, sentinel, producerPhaseDelta: offeredAfter - offeredBefore }
+ }
+ 
+ /** C1-P4 — CONTEXT AND LIFETIME on genuinely produced observations. */
+ describe("AA-05-31-C1 P4 — context and lifetime", () => {
+ 	it("p4-wrong-environment: a genuinely produced observation does NOT establish readiness in a different environment", async () => {
+-		const { underTest, identity } = await produceRealObservation({})
++		const { underTest, entry: producedEntry, identity, producerPhaseDelta } = await produceRealObservation({})
+ 		const observations = underTest.provider.getObservations()
+ 		const produced = observations?.find((entry) => (entry as { tool?: string }).tool === identity)
+ 		expect(produced).toBeDefined()
+@@ -808,19 +886,19 @@ describe("AA-05-31-C1 P4 — context and lifetime", () => {
+ 		expect(entry?.reason).toBe("WRONG_ENVIRONMENT")
+ 
+ 		emitComposed("p4-wrong-environment", {
+-			outcome: "VERIFIED_AVAILABLE",
+-			reason: "identity_observed",
+-			recorded: true,
++			outcome: producedEntry.outcome,
++			reason: producedEntry.reason,
++			recorded: producedEntry.recorded,
+ 			attempted: attemptsFor(identity),
+ 			started: sentinelCount(underTest.sentinelFor(identity)),
+-			acceptedDelta: 1,
++			acceptedDelta: producerPhaseDelta,
+ 			readiness: String(entry?.readiness ?? ""),
+ 			readinessReason: String(entry?.reason ?? ""),
+ 		})
+ 	})
+ 
+ 	it("p4-wrong-tool: a genuinely produced observation of ONE identity establishes NOTHING for a different identity", async () => {
+-		const { underTest, identity } = await produceRealObservation({})
++		const { underTest, entry: producedEntry, identity, producerPhaseDelta } = await produceRealObservation({})
+ 		const status = deriveContextBoundToolchainReadiness({
+ 			tools: ["node"],
+ 			context: underTest.context,
+@@ -833,19 +911,19 @@ describe("AA-05-31-C1 P4 — context and lifetime", () => {
+ 		expect(entry?.reason).toBe("WRONG_TOOL")
+ 
+ 		emitComposed("p4-wrong-tool", {
+-			outcome: "VERIFIED_AVAILABLE",
+-			reason: "identity_observed",
+-			recorded: true,
++			outcome: producedEntry.outcome,
++			reason: producedEntry.reason,
++			recorded: producedEntry.recorded,
+ 			attempted: attemptsFor(identity),
+ 			started: sentinelCount(underTest.sentinelFor(identity)),
+-			acceptedDelta: 1,
++			acceptedDelta: producerPhaseDelta,
+ 			readiness: String(entry?.readiness ?? ""),
+ 			readinessReason: String(entry?.reason ?? ""),
+ 		})
+ 	})
+ 
+ 	it("p4-stale-receipt: an AGED genuinely produced receipt establishes no readiness", async () => {
+-		const { underTest, identity } = await produceRealObservation({})
++		const { underTest, entry: producedEntry, identity, producerPhaseDelta } = await produceRealObservation({})
+ 		const observations = underTest.provider.getObservations()
+ 		const status = deriveContextBoundToolchainReadiness({
+ 			tools: [identity],
+@@ -859,19 +937,19 @@ describe("AA-05-31-C1 P4 — context and lifetime", () => {
+ 		expect(entry?.reason).toBe("STALE_OBSERVATION")
+ 
+ 		emitComposed("p4-stale-receipt", {
+-			outcome: "VERIFIED_AVAILABLE",
+-			reason: "identity_observed",
+-			recorded: true,
++			outcome: producedEntry.outcome,
++			reason: producedEntry.reason,
++			recorded: producedEntry.recorded,
+ 			attempted: attemptsFor(identity),
+ 			started: sentinelCount(underTest.sentinelFor(identity)),
+-			acceptedDelta: 1,
++			acceptedDelta: producerPhaseDelta,
+ 			readiness: String(entry?.readiness ?? ""),
+ 			readinessReason: String(entry?.reason ?? ""),
+ 		})
+ 	})
+ 
+ 	it("p4-revoked-owner: revoking the owner makes the genuinely produced observation unusable while the invocation counters are CONSERVED", async () => {
+-		const { underTest, identity } = await produceRealObservation({})
++		const { underTest, entry: producedEntry, identity, producerPhaseDelta } = await produceRealObservation({})
+ 		expect(observationCountFor(underTest.provider, identity)).toBe(1)
+ 		const revoked = underTest.provider.revokeOwner("aa0531c1-owner")
+ 		expect(revoked).toBeGreaterThanOrEqual(1)
+@@ -881,13 +959,16 @@ describe("AA-05-31-C1 P4 — context and lifetime", () => {
+ 		expect(readiness.verdict).toBe("UNKNOWN")
+ 		expect(readiness.reason).toBe("NO_TRUSTED_OBSERVATION")
+ 
++		// `acceptedDelta` is the MEASURED producer-phase change. The revocation
++		// filter runs AFTER producing and is a different phase, so the current
++		// offered count of zero is never reported as the earlier delta.
+ 		emitComposed("p4-revoked-owner", {
+-			outcome: "VERIFIED_AVAILABLE",
+-			reason: "identity_observed",
+-			recorded: true,
++			outcome: producedEntry.outcome,
++			reason: producedEntry.reason,
++			recorded: producedEntry.recorded,
+ 			attempted: attemptsFor(identity),
+ 			started: sentinelCount(underTest.sentinelFor(identity)),
+-			acceptedDelta: 1,
++			acceptedDelta: producerPhaseDelta,
+ 			readiness: readiness.verdict,
+ 			readinessReason: readiness.reason,
+ 		})
+@@ -896,7 +977,14 @@ describe("AA-05-31-C1 P4 — context and lifetime", () => {
+ 	it("p4-config-revision-changed: a TRUSTED CONFIGURATION REVISION change invalidates the produced observation", async () => {
+ 		let revision = "profile:rev-1"
+ 		const provider = makeProvider({ resolveConfigurationRevision: () => revision })
+-		const { underTest, identity } = await produceRealObservation({ provider })
++		const {
++			underTest,
++			entry: producedEntry,
++			identity,
++			producerPhaseDelta,
++		} = await produceRealObservation({
++			provider,
++		})
+ 		expect(observationCountFor(underTest.provider, identity)).toBe(1)
+ 
+ 		revision = "profile:rev-2"
+@@ -907,12 +995,12 @@ describe("AA-05-31-C1 P4 — context and lifetime", () => {
+ 		expect(readiness.reason).toBe("NO_TRUSTED_OBSERVATION")
+ 
+ 		emitComposed("p4-config-revision-changed", {
+-			outcome: "VERIFIED_AVAILABLE",
+-			reason: "identity_observed",
+-			recorded: true,
++			outcome: producedEntry.outcome,
++			reason: producedEntry.reason,
++			recorded: producedEntry.recorded,
+ 			attempted: attemptsFor(identity),
+ 			started: sentinelCount(underTest.sentinelFor(identity)),
+-			acceptedDelta: 1,
++			acceptedDelta: producerPhaseDelta,
+ 			readiness: readiness.verdict,
+ 			readinessReason: readiness.reason,
+ 		})
+@@ -925,6 +1013,15 @@ describe("AA-05-31-C1 P4 — context and lifetime", () => {
+ 		expect(attemptsAfterProduce).toBe(1)
+ 		expect(startsAfterProduce).toBe(1)
+ 
++		// MEASURED read-phase baseline. The offered observation IDENTITY is
++		// conserved too, so a same-cardinality REPLACEMENT is not mistaken for a
++		// conserved state; the record call-through rules out a hidden record try.
++		const offeredBeforeRead = observationCountFor(underTest.provider, identity)
++		const observationBeforeRead = underTest.provider
++			.getObservations()
++			?.find((entry) => (entry as { tool?: string }).tool === identity)
++		const recordsBeforeRead = recordLog.length
++
+ 		// Repeated reads of the provider and of the real consumer.
+ 		for (let i = 0; i < 3; i += 1) {
+ 			expect(observationCountFor(underTest.provider, identity)).toBe(1)
+@@ -936,13 +1033,23 @@ describe("AA-05-31-C1 P4 — context and lifetime", () => {
+ 		expect(attemptsFor(identity)).toBe(attemptsAfterProduce)
+ 		expect(sentinelCount(underTest.sentinelFor(identity))).toBe(startsAfterProduce)
+ 
++		// The offered observation identity is the SAME object after the reads.
++		const observationAfterRead = underTest.provider
++			.getObservations()
++			?.find((entry) => (entry as { tool?: string }).tool === identity)
++		expect(observationAfterRead).toBe(observationBeforeRead)
++		expect(recordLog.length).toBe(recordsBeforeRead)
++
+ 		emitComposed("p4-read-no-new-launch", {
++			// The read action performs NO producer check at all: this is the
++			// categorical NOT_APPLICABLE. `recorded=false` is supported by the
++			// observed absence of any record attempt at this seam.
+ 			outcome: "NOT_APPLICABLE",
+ 			reason: "not_applicable",
+-			recorded: false,
++			recorded: recordLog.length > recordsBeforeRead,
+ 			attempted: attemptsFor(identity) - attemptsAfterProduce,
+ 			started: sentinelCount(underTest.sentinelFor(identity)) - startsAfterProduce,
+-			acceptedDelta: 0,
++			acceptedDelta: observationCountFor(underTest.provider, identity) - offeredBeforeRead,
+ 			readiness: readiness.verdict,
+ 			readinessReason: readiness.reason,
+ 		})
+@@ -953,28 +1060,41 @@ describe("AA-05-31-C1 P4 — context and lifetime", () => {
+ describe("AA-05-31-C1 P5 — automatic and recovery boundary", () => {
+ 	it("p5-construction-no-launch: constructing the producer and registering the consumer launches nothing and records nothing", async () => {
+ 		attemptLog.length = 0
++		recordLog.length = 0
+ 		const underTest = makeProducer({ workspaceTrusted: true })
+ 		const sentinel = underTest.sentinelFor("bun")
+ 		writeFixtureTool(underTest.fixtureDir, "bun", VERSION_BODY, sentinel)
+ 
++		// MEASURED construction baseline, taken at the real provider creation
++		// boundary: offered observations, attempts, fixture starts and record
++		// attempts immediately BEFORE the ordinary runtime construction runs.
++		const offeredBefore = observationCountFor(underTest.provider, "bun")
++		const attemptsBefore = attemptsFor("bun")
++		const startsBefore = sentinelCount(sentinel)
++		const recordsBefore = recordLog.length
++
+ 		// Construction + ordinary runtime registration only.
+ 		const tool = await buildRunCommandsTool(underTest.provider, createFakeTerminalProcess(failingTerminal("bun")))
+ 		expect(tool.name).toBe("run_commands")
+-		expect(attemptsFor("bun")).toBe(0)
+-		expect(sentinelCount(sentinel)).toBe(0)
+-		expect(underTest.provider.getObservations() ?? []).toHaveLength(0)
+-
++		// The represented diagnostic read is part of the same measured boundary.
+ 		const readiness = await consumerReadiness(underTest.provider, "bun")
+ 		expect(readiness.verdict).toBe("UNKNOWN")
+ 		expect(readiness.reason).toBe("NO_TRUSTED_OBSERVATION")
+ 
++		// The expected zeros are ASSERTIONS only; the emitted values are measured.
++		expect(attemptsFor("bun")).toBe(attemptsBefore)
++		expect(sentinelCount(sentinel)).toBe(startsBefore)
++		expect(observationCountFor(underTest.provider, "bun")).toBe(offeredBefore)
++		expect(recordLog.length).toBe(recordsBefore)
++
+ 		emitComposed("p5-construction-no-launch", {
++			// Construction performs NO producer check: categorical NOT_APPLICABLE.
+ 			outcome: "NOT_APPLICABLE",
+ 			reason: "not_applicable",
+-			recorded: false,
+-			attempted: attemptsFor("bun"),
+-			started: sentinelCount(sentinel),
+-			acceptedDelta: 0,
++			recorded: recordLog.length > recordsBefore,
++			attempted: attemptsFor("bun") - attemptsBefore,
++			started: sentinelCount(sentinel) - startsBefore,
++			acceptedDelta: observationCountFor(underTest.provider, "bun") - offeredBefore,
+ 			readiness: readiness.verdict,
+ 			readinessReason: readiness.reason,
+ 		})
+@@ -982,10 +1102,17 @@ describe("AA-05-31-C1 P5 — automatic and recovery boundary", () => {
+ 
+ 	it("p5-status-read-no-launch: an ordinary status read with no observation launches nothing and reports UNKNOWN plus one operator next step", async () => {
+ 		attemptLog.length = 0
++		recordLog.length = 0
+ 		const underTest = makeProducer({ workspaceTrusted: true })
+ 		const sentinel = underTest.sentinelFor("bun")
+ 		writeFixtureTool(underTest.fixtureDir, "bun", VERSION_BODY, sentinel)
+ 
++		// MEASURED baseline immediately BEFORE the represented status read.
++		const offeredBefore = observationCountFor(underTest.provider, "bun")
++		const attemptsBefore = attemptsFor("bun")
++		const startsBefore = sentinelCount(sentinel)
++		const recordsBefore = recordLog.length
++
+ 		const status = deriveContextBoundToolchainReadiness({
+ 			tools: ["bun"],
+ 			context: underTest.context,
+@@ -997,16 +1124,21 @@ describe("AA-05-31-C1 P5 — automatic and recovery boundary", () => {
+ 		expect(entry?.readiness).toBe("UNKNOWN")
+ 		expect(entry?.reason).toBe("NO_TRUSTED_OBSERVATION")
+ 		expect(String(entry?.nextStep ?? "").length).toBeGreaterThan(0)
+-		expect(attemptsFor("bun")).toBe(0)
+-		expect(sentinelCount(sentinel)).toBe(0)
++
++		// The expected zeros are ASSERTIONS only; the emitted values are measured.
++		expect(attemptsFor("bun")).toBe(attemptsBefore)
++		expect(sentinelCount(sentinel)).toBe(startsBefore)
++		expect(observationCountFor(underTest.provider, "bun")).toBe(offeredBefore)
++		expect(recordLog.length).toBe(recordsBefore)
+ 
+ 		emitComposed("p5-status-read-no-launch", {
++			// A status read performs NO producer check: categorical NOT_APPLICABLE.
+ 			outcome: "NOT_APPLICABLE",
+ 			reason: "not_applicable",
+-			recorded: false,
+-			attempted: attemptsFor("bun"),
+-			started: sentinelCount(sentinel),
+-			acceptedDelta: 0,
++			recorded: recordLog.length > recordsBefore,
++			attempted: attemptsFor("bun") - attemptsBefore,
++			started: sentinelCount(sentinel) - startsBefore,
++			acceptedDelta: observationCountFor(underTest.provider, "bun") - offeredBefore,
+ 			readiness: String(entry?.readiness ?? ""),
+ 			readinessReason: String(entry?.reason ?? ""),
+ 		})
+@@ -1014,46 +1146,61 @@ describe("AA-05-31-C1 P5 — automatic and recovery boundary", () => {
+ 
+ 	it("p5-unrelated-failing-command: an unrelated failing lookup-like command launches no verification and conserves its own outcome", async () => {
+ 		attemptLog.length = 0
++		recordLog.length = 0
+ 		const underTest = makeProducer({ workspaceTrusted: true })
+ 		const sentinel = underTest.sentinelFor("bun")
+ 		writeFixtureTool(underTest.fixtureDir, "bun", VERSION_BODY, sentinel)
+ 
+ 		const tool = await buildRunCommandsTool(underTest.provider, createFakeTerminalProcess(failingTerminal("bun")))
++
++		// MEASURED baseline immediately BEFORE the unrelated ordinary command.
++		const offeredBefore = observationCountFor(underTest.provider, "bun")
++		const attemptsBefore = attemptsFor("bun")
++		const startsBefore = sentinelCount(sentinel)
++		const recordsBefore = recordLog.length
++
+ 		const output = await runThroughTool(tool, "bun -e 'process.exit(1)'")
+-		expect(attemptsFor("bun")).toBe(0)
+-		expect(sentinelCount(sentinel)).toBe(0)
+-		expect(underTest.provider.getObservations() ?? []).toHaveLength(0)
+ 		// The command's OWN outcome is conserved (a command outcome is not readiness).
+ 		expect(output).toContain("127")
+ 		const readiness = parseReadiness(readinessLine(output, "bun"))
+ 		expect(readiness.verdict).toBe("UNKNOWN")
+ 
++		// The expected zeros are ASSERTIONS only; the emitted values are measured.
++		expect(attemptsFor("bun")).toBe(attemptsBefore)
++		expect(sentinelCount(sentinel)).toBe(startsBefore)
++		expect(observationCountFor(underTest.provider, "bun")).toBe(offeredBefore)
++		expect(recordLog.length).toBe(recordsBefore)
++
+ 		emitComposed("p5-unrelated-failing-command", {
++			// An ordinary command performs NO producer check: NOT_APPLICABLE.
+ 			outcome: "NOT_APPLICABLE",
+ 			reason: "not_applicable",
+-			recorded: false,
+-			attempted: attemptsFor("bun"),
+-			started: sentinelCount(sentinel),
+-			acceptedDelta: 0,
++			recorded: recordLog.length > recordsBefore,
++			attempted: attemptsFor("bun") - attemptsBefore,
++			started: sentinelCount(sentinel) - startsBefore,
++			acceptedDelta: observationCountFor(underTest.provider, "bun") - offeredBefore,
+ 			readiness: readiness.verdict,
+ 			readinessReason: readiness.reason,
+ 		})
+ 	})
+ 
+ 	it("p5-readiness-not-admission: a KNOWN_AVAILABLE readiness does NOT authorise or alter an ordinary command outcome", async () => {
+-		const { underTest, identity } = await produceRealObservation({})
++		const { underTest, entry: producedEntry, identity, producerPhaseDelta } = await produceRealObservation({})
+ 		const readiness = await consumerReadiness(underTest.provider, identity)
+ 		expect(readiness.verdict).toBe("KNOWN_AVAILABLE")
+ 		// The ordinary terminal fixture still reports its OWN failing outcome.
+ 		expect(readiness.ordinaryExit).toBe("127")
+ 
++		// `ordinaryExit` is the SEPARATE ordinary terminal fixture's own exit
++		// code, delivered by the registered consumer. It is NOT evidence that
++		// ordinary admission or native execution success was verified here.
+ 		emitComposed("p5-readiness-not-admission", {
+-			outcome: "VERIFIED_AVAILABLE",
+-			reason: "identity_observed",
+-			recorded: true,
++			outcome: producedEntry.outcome,
++			reason: producedEntry.reason,
++			recorded: producedEntry.recorded,
+ 			attempted: attemptsFor(identity),
+ 			started: sentinelCount(underTest.sentinelFor(identity)),
+-			acceptedDelta: 1,
++			acceptedDelta: producerPhaseDelta,
+ 			readiness: readiness.verdict,
+ 			readinessReason: readiness.reason,
+ 			ordinaryExit: readiness.ordinaryExit,
+@@ -1071,7 +1218,7 @@ describe("AA-05-31-C1 P6 — counter sensitivity and observation conservation",
+ 		const before = observationCountFor(underTest.provider, "bun")
+ 		const result = await underTest.producer.verify(authorize(underTest, ["bun"]))
+ 		const after = observationCountFor(underTest.provider, "bun")
+-		const entry = result.results.find((candidate) => candidate.tool === "bun")
++		const entry = requireIdentityResult(result, "bun")
+ 		const readiness = await consumerReadiness(underTest.provider, "bun")
+ 
+ 		expect(attemptsFor("bun")).toBe(1)
+@@ -1079,9 +1226,9 @@ describe("AA-05-31-C1 P6 — counter sensitivity and observation conservation",
+ 		expect(after - before).toBe(1)
+ 
+ 		emitComposed("p6-positive-counters", {
+-			outcome: entry?.outcome ?? "",
+-			reason: entry?.reason ?? "",
+-			recorded: entry?.recorded === true,
++			outcome: entry.outcome,
++			reason: entry.reason,
++			recorded: entry.recorded,
+ 			attempted: attemptsFor("bun"),
+ 			started: sentinelCount(sentinel),
+ 			acceptedDelta: after - before,
+@@ -1111,25 +1258,40 @@ describe("AA-05-31-C1 P6 — counter sensitivity and observation conservation",
+ 		const attemptsBefore = attemptsFor(identity)
+ 		const startsBefore = sentinelCount(underTest.sentinelFor(identity))
+ 		const offeredBefore = observationCountFor(underTest.provider, identity)
++		// The offered observation IDENTITY is conserved across the reads, so the
++		// zero delta cannot hide a same-cardinality replacement; the record
++		// call-through rules out a hidden record attempt.
++		const observationBeforeReads = underTest.provider
++			.getObservations()
++			?.find((entry) => (entry as { tool?: string }).tool === identity)
++		const recordsBeforeReads = recordLog.length
++		// The LAST REAL READ is retained: `readiness`/`readinessReason` are the
++		// consumer's returned tokens, never a hardcoded success pair.
++		let readiness: { verdict: string; reason: string } = { verdict: "", reason: "" }
+ 
+ 		for (let i = 0; i < 2; i += 1) {
+-			const readiness = await consumerReadiness(underTest.provider, identity)
++			readiness = await consumerReadiness(underTest.provider, identity)
+ 			expect(readiness.verdict).toBe("KNOWN_AVAILABLE")
+ 		}
+ 
+ 		expect(attemptsFor(identity)).toBe(attemptsBefore)
+ 		expect(sentinelCount(underTest.sentinelFor(identity))).toBe(startsBefore)
+ 		expect(observationCountFor(underTest.provider, identity)).toBe(offeredBefore)
++		const observationAfterReads = underTest.provider
++			.getObservations()
++			?.find((entry) => (entry as { tool?: string }).tool === identity)
++		expect(observationAfterReads).toBe(observationBeforeReads)
+ 
+ 		emitComposed("p6-repeat-read-conserved", {
++			// A repeated status read performs NO producer check: NOT_APPLICABLE.
+ 			outcome: "NOT_APPLICABLE",
+ 			reason: "not_applicable",
+-			recorded: false,
++			recorded: recordLog.length > recordsBeforeReads,
+ 			attempted: attemptsFor(identity) - attemptsBefore,
+ 			started: sentinelCount(underTest.sentinelFor(identity)) - startsBefore,
+ 			acceptedDelta: observationCountFor(underTest.provider, identity) - offeredBefore,
+-			readiness: "KNOWN_AVAILABLE",
+-			readinessReason: "TRUSTED_OBSERVATION_OBSERVED_AVAILABLE",
++			readiness: readiness.verdict,
++			readinessReason: readiness.reason,
+ 		})
+ 	})
+ })

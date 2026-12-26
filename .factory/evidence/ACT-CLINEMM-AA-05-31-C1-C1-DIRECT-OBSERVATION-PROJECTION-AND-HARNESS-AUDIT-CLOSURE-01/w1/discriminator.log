@@ -1,0 +1,71 @@
+DISCRIMINATOR: temporary test-only probe changing the represented readiness CONTEXT for p4-wrong-environment
+from { ...underTest.context, environment: "backgroundExec" } to underTest.context (the same environment), then running ONLY that case.
+PROBE IS REVERTED IMMEDIATELY AFTER THIS RUN; the committed suite is unchanged.
+---
+(node:63581) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:63616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts (29 tests | 1 failed | 28 skipped) 296ms
+     ↓ p1-authorized-positive: a host-minted grant for a configured identity verifies through the REAL producer and reaches the REAL consumer
+     ↓ p1-independent-identity: an independently supported configured identity (nix) composes the same way — the catalog is not specialised
+     ↓ p2-absence-isolated: in an isolated empty fixture scope the authorized attempt establishes absence with NO child start
+     ↓ p2-exit0-missing-identity: exit 0 WITHOUT the anchored identity evidence is INCONCLUSIVE and records nothing
+     ↓ p2-nonzero-failed: a valid-looking banner with a NON-ZERO exit is FAILED, never availability and never absence
+     ↓ p2-timeout: an invocation that exceeds the bound is INCONCLUSIVE and mints no absence
+     ↓ p2-preaborted: a PRE-ABORTED signal yields zero attempt, zero start, INCONCLUSIVE and no record
+     ↓ p3-forged-capability: a look-alike grant that was NOT minted authorizes nothing
+     ↓ p3-untrusted-workspace: a DENIED workspace-trust fact refuses the whole operation
+     ↓ p3-undefined-trust: an UNDEFINED trust fact is treated exactly like an untrusted workspace
+     ↓ p3-context-changed: a grant for a SUPERSEDED context authorizes nothing here
+     ↓ p3-provider-disposed: a DISPOSED provider refuses to accept any observation
+     ↓ p3-unknown-identity: an unadmitted identity is refused WITHOUT invoking the inert potential fixture
+     ↓ p3-subset-excludes-identity: an identity outside the granted roster is OMITTED (not refused) and never launches
+     ↓ p3-authorized-positive-control: an AUTHORIZED positive control on the SAME fixture reaches the positive branch (the refusal controls are non-vacuous)
+     × p4-wrong-environment: a genuinely produced observation does NOT establish readiness in a different environment 295ms
+     ↓ p4-wrong-tool: a genuinely produced observation of ONE identity establishes NOTHING for a different identity
+     ↓ p4-stale-receipt: an AGED genuinely produced receipt establishes no readiness
+     ↓ p4-revoked-owner: revoking the owner makes the genuinely produced observation unusable while the invocation counters are CONSERVED
+     ↓ p4-config-revision-changed: a TRUSTED CONFIGURATION REVISION change invalidates the produced observation
+     ↓ p4-read-no-new-launch: reading the readiness AFTER a positive receipt launches NOTHING and accepts NOTHING new
+     ↓ p5-construction-no-launch: constructing the producer and registering the consumer launches nothing and records nothing
+     ↓ p5-status-read-no-launch: an ordinary status read with no observation launches nothing and reports UNKNOWN plus one operator next step
+     ↓ p5-unrelated-failing-command: an unrelated failing lookup-like command launches no verification and conserves its own outcome
+     ↓ p5-readiness-not-admission: a KNOWN_AVAILABLE readiness does NOT authorise or alter an ordinary command outcome
+     ↓ p6-positive-counters: the positive branch's exact attempted/started/accepted-record values are measured independently
+     ↓ p6-refusal-counters: the refused branch measures exactly zero attempt, zero start and zero accepted record
+     ↓ p6-absence-counters: the absence branch measures exactly one attempt, zero start and one accepted record
+     ↓ p6-repeat-read-conserved: repeated status reads after a positive receipt conserve every measured counter
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts > AA-05-31-C1 P4 — context and lifetime > p4-wrong-environment: a genuinely produced observation does NOT establish readiness in a different environment
+AssertionError: expected 'KNOWN_AVAILABLE' to be 'UNKNOWN' // Object.is equality
+
+Expected: "UNKNOWN"
+Received: "KNOWN_AVAILABLE"
+
+ ❯ src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts:885:28
+    883|   })
+    884|   const entry = status.entries[0]
+    885|   expect(entry?.readiness).toBe("UNKNOWN")
+       |                            ^
+    886|   expect(entry?.reason).toBe("WRONG_ENVIRONMENT")
+    887|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 28 skipped (29)
+   Start at  03:59:50
+   Duration  6.26s (transform 4.31s, setup 4.29s, import 1.47s, tests 296ms, environment 0ms)
+
+DISCRIMINATOR_EXIT=1
+EMITTED_ROWS=0
