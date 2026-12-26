@@ -29,6 +29,11 @@ import {
 	PARENT_MUTANT_IDS,
 	PARENT_Q_ROWS,
 	F02_EXPECTED_ROWS as F02_H_ROWS,
+	MODEL_PHASES,
+	countDafnyAuditSummaries,
+	countDafnyVerifySummaries,
+	parseDafnyAuditSummary,
+	parseDafnyVerifySummary,
 	aggregateComposedQualification,
 	type ComposedPhaseId,
 	type ComposedPhaseResult,
@@ -305,6 +310,165 @@ function validateArtifactSemantics(
 }
 
 /**
+ * ACT-CLINEMM-ESPC-03-C1-C12 — W1 RECEIVING INTEGRITY for the three model
+ * phases.
+ *
+ * The predecessor receiver verified artifact SHA-256 and parsed only JSON
+ * artifacts; the model-phase `actual` audit fields were TRUSTED and the numeric
+ * `executionCount` stood in for the actual commands. Independently reproduced
+ * (SYNTHETIC_REAL) adverse controls A1/A2/A3 were all accepted with
+ * `acceptanceReasons=[]`:
+ *
+ *   A1  audit log reports 3 findings (digest recomputed) while `actual`
+ *       claims auditFindings=0 / auditExit=0;
+ *   A2  the ordered `commands` array is deleted (executionCount=2 retained);
+ *   A3  `commands` is two unrelated non-audit synthetic commands.
+ *
+ * This validator independently re-reads each phase's verify + audit log bytes,
+ * parses the incumbent Dafny summaries (exactly one each), binds the ordered
+ * [verify, audit] command pair to the pinned toolchain executable, the expected
+ * model path, the expected working directory and the model hash/source closure,
+ * and cross-checks the parsed truth against the declared `actual`. Fail-closed.
+ */
+export function validateModelPhaseReceiving(
+	phaseId: ComposedPhaseId,
+	phase: Json,
+	options: EspcReceiptValidationOptions,
+	invocationRoot: string,
+	invocationCwd: string | null,
+	dafnyPath: string | null,
+	recordedInputs: Readonly<Record<string, string>>,
+	push: (code: string, detail?: string) => void,
+): void {
+	const spec = MODEL_PHASES[phaseId];
+	if (spec === undefined) {
+		push("ESPC_MODEL_SPEC_ABSENT", phaseId);
+		return;
+	}
+	const expectedModelRel = spec.modelRel;
+	const expectedVerified = spec.historicVerified;
+	const actual = asObj(phase.actual) ?? {};
+
+	// ---- (a) ordered [verify, audit] command pair ---------------------------
+	const commands = Array.isArray(phase.commands) ? (phase.commands as unknown[]) : null;
+	if (commands === null) {
+		push("ESPC_MODEL_COMMANDS_ABSENT", phaseId);
+	} else {
+		if (commands.length !== 2) push("ESPC_MODEL_COMMANDS_COUNT", `${phaseId}:${commands.length}`);
+		const subcommands = ["verify", "audit"] as const;
+		for (let i = 0; i < 2; i++) {
+			const sub = subcommands[i]!;
+			const cmd = i < commands.length ? asObj(commands[i]) : null;
+			if (cmd === null) {
+				push("ESPC_MODEL_COMMAND_MALFORMED", `${phaseId}:${sub}`);
+				continue;
+			}
+			const argv = Array.isArray(cmd.argv) ? (cmd.argv as unknown[]) : null;
+			const wantArgv: string[] | null = dafnyPath === null ? null : [dafnyPath, sub, expectedModelRel];
+			if (wantArgv === null || argv === null || !sameStringArray(argv, wantArgv)) {
+				push(
+					sub === "verify" ? "ESPC_MODEL_VERIFY_COMMAND_ARGV" : "ESPC_MODEL_AUDIT_COMMAND_ARGV",
+					`${phaseId}:${JSON.stringify(argv)}`,
+				);
+			}
+			if (invocationCwd === null || cmd.cwd !== invocationCwd) {
+				push("ESPC_MODEL_COMMAND_CWD", `${phaseId}:${sub}`);
+			}
+			if (cmd.exit !== 0) push("ESPC_MODEL_COMMAND_EXIT", `${phaseId}:${sub}:${String(cmd.exit)}`);
+			if (cmd.signal !== null && cmd.signal !== undefined) {
+				push("ESPC_MODEL_COMMAND_SIGNAL", `${phaseId}:${sub}:${String(cmd.signal)}`);
+			}
+		}
+	}
+	// Legacy single `command` field, if retained, must agree with verify command.
+	if (phase.command !== undefined && phase.command !== null) {
+		const legacy = asObj(phase.command);
+		const first = commands !== null && commands.length > 0 ? asObj(commands[0]) : null;
+		const legacyArgv = legacy !== null && Array.isArray(legacy.argv) ? (legacy.argv as unknown[]) : null;
+		const firstArgv = first !== null && Array.isArray(first.argv) ? (first.argv as unknown[]) : null;
+		if (
+			legacy === null ||
+			first === null ||
+			legacyArgv === null ||
+			firstArgv === null ||
+			!sameStringArray(legacyArgv, firstArgv.map(String)) ||
+			legacy.cwd !== first.cwd ||
+			legacy.exit !== first.exit ||
+			legacy.signal !== first.signal
+		) {
+			push("ESPC_MODEL_LEGACY_COMMAND_MISMATCH", phaseId);
+		}
+	}
+
+	// ---- (b) verify log: independently read + parse -------------------------
+	const verifyLogPath = `${invocationRoot}/phases/${phaseId}/${phaseId}.log`;
+	const verifyText = options.evidence.readText(verifyLogPath);
+	let summary: ReturnType<typeof parseDafnyVerifySummary> | null = null;
+	if (verifyText === null) {
+		push("ESPC_MODEL_VERIFY_LOG_UNREADABLE", verifyLogPath);
+	} else {
+		const counts = countDafnyVerifySummaries(verifyText);
+		if (counts > 1) push("ESPC_MODEL_VERIFY_LOG_SUMMARY_AMBIGUOUS", `${phaseId}:${counts}`);
+		summary = parseDafnyVerifySummary(verifyText);
+		if (summary === null) {
+			push(counts === 0 ? "ESPC_MODEL_VERIFY_LOG_SUMMARY_ABSENT" : "ESPC_MODEL_VERIFY_LOG_UNPARSEABLE", phaseId);
+		} else {
+			if (summary.errors !== 0) push("ESPC_MODEL_VERIFY_LOG_ERRORS", `${phaseId}:${summary.errors}`);
+			if (summary.timeouts !== 0) push("ESPC_MODEL_VERIFY_LOG_TIMEOUTS", `${phaseId}:${summary.timeouts}`);
+			if (summary.verified !== expectedVerified) {
+				push("ESPC_MODEL_VERIFY_LOG_COUNT", `${phaseId}:${summary.verified}!=${expectedVerified}`);
+			}
+		}
+	}
+
+	// ---- (c) audit log: independently read + parse --------------------------
+	const auditLogPath = `${invocationRoot}/phases/${phaseId}/${phaseId}.audit.log`;
+	const auditText = options.evidence.readText(auditLogPath);
+	let auditSummary: ReturnType<typeof parseDafnyAuditSummary> | null = null;
+	if (auditText === null) {
+		push("ESPC_MODEL_AUDIT_LOG_UNREADABLE", auditLogPath);
+	} else {
+		const counts = countDafnyAuditSummaries(auditText);
+		if (counts > 1) push("ESPC_MODEL_AUDIT_LOG_SUMMARY_AMBIGUOUS", `${phaseId}:${counts}`);
+		auditSummary = parseDafnyAuditSummary(auditText);
+		if (auditSummary === null) {
+			push(counts === 0 ? "ESPC_MODEL_AUDIT_LOG_SUMMARY_ABSENT" : "ESPC_MODEL_AUDIT_LOG_UNPARSEABLE", phaseId);
+		} else if (auditSummary.findings !== 0) {
+			push("ESPC_MODEL_AUDIT_LOG_FINDINGS", `${phaseId}:${auditSummary.findings}`);
+		}
+	}
+
+	// ---- (d) cross-check parsed logs against the declared `actual` ----------
+	if (summary !== null) {
+		if (actual.verified !== summary.verified) {
+			push("ESPC_MODEL_ACTUAL_VERIFIED_MISMATCH", `${phaseId}:${String(actual.verified)}!=${summary.verified}`);
+		}
+		if (actual.errors !== summary.errors) {
+			push("ESPC_MODEL_ACTUAL_ERRORS_MISMATCH", `${phaseId}:${String(actual.errors)}!=${summary.errors}`);
+		}
+		if (actual.timeouts !== summary.timeouts) {
+			push("ESPC_MODEL_ACTUAL_TIMEOUTS_MISMATCH", `${phaseId}:${String(actual.timeouts)}!=${summary.timeouts}`);
+		}
+	}
+	if (auditSummary !== null && actual.auditFindings !== auditSummary.findings) {
+		push("ESPC_MODEL_ACTUAL_AUDIT_MISMATCH", `${phaseId}:${String(actual.auditFindings)}!=${auditSummary.findings}`);
+	}
+	if (actual.exit !== 0) push("ESPC_MODEL_ACTUAL_EXIT", `${phaseId}:${String(actual.exit)}`);
+	if (actual.timedOut !== false) push("ESPC_MODEL_ACTUAL_TIMEOUT", `${phaseId}:${String(actual.timedOut)}`);
+	if (actual.auditExit !== 0) push("ESPC_MODEL_ACTUAL_AUDIT_EXIT", `${phaseId}:${String(actual.auditExit)}`);
+	if (actual.auditTimedOut !== false) push("ESPC_MODEL_ACTUAL_AUDIT_TIMEOUT", `${phaseId}:${String(actual.auditTimedOut)}`);
+
+	// ---- (e) model hash / source closure ------------------------------------
+	const recordedModelSha = recordedInputs[expectedModelRel];
+	const claimedModelSha = actual.modelSha256;
+	if (!isSha(claimedModelSha)) {
+		push("ESPC_MODEL_HASH_ABSENT", phaseId);
+	} else if (recordedModelSha === undefined || recordedModelSha !== claimedModelSha) {
+		push("ESPC_MODEL_HASH_SOURCE_MISMATCH", `${phaseId}:${String(claimedModelSha)}`);
+	}
+}
+
+/**
  * ACT-CLINEMM-ESPC-03-C1-C5 (C02) — FAIL-CLOSED protected-custody receiving
  * binding.
  *
@@ -452,6 +616,7 @@ export function parseEspcComposedReceipt(
 	// ---- 2. Invocation / bounded argv / confined invocation root ------------
 	const invocation = asObj(root.invocation);
 	const argv = invocation !== null && Array.isArray(invocation.argv) ? (invocation.argv as unknown[]) : null;
+	const invocationCwd = invocation !== null ? str(invocation.cwd) : null;
 	let invocationRoot: string | null = null;
 	if (invocation === null) push("ESPC_INVOCATION_MISSING");
 	else {
@@ -533,6 +698,7 @@ export function parseEspcComposedReceipt(
 	const node = tc !== null ? asObj(tc.node) : null;
 	const bun = tc !== null ? asObj(tc.bun) : null;
 	const dafnyVersion = dafny !== null ? str(dafny.version) : null;
+	const dafnyPath = dafny !== null ? str(dafny.path) : null;
 	const z3Version = z3 !== null ? str(z3.version) : null;
 	const nodeVersion = node !== null ? str(node.version) : null;
 	const bunVersion = bun !== null ? str(bun.version) : null;
@@ -647,6 +813,21 @@ export function parseEspcComposedReceipt(
 				// load-bearing mandatory evidence (exit 0 alone is insufficient).
 				if (actual.auditFindings !== 0) push("ESPC_MODEL_AUDIT_FINDINGS", `${phaseId}:${String(actual.auditFindings)}`);
 				if (actual.auditExit !== 0) push("ESPC_MODEL_AUDIT_EXIT", `${phaseId}:${String(actual.auditExit)}`);
+				// ACT-CLINEMM-ESPC-03-C1-C12 — W1 receiving integrity: independently
+				// parse the actual verify/audit log bytes and bind the ordered command
+				// pair + model hash/source closure. Refuses A1/A2/A3.
+				if (invocationRoot !== null) {
+					validateModelPhaseReceiving(
+						phaseId,
+						phase,
+						options,
+						invocationRoot,
+						invocationCwd,
+						dafnyPath,
+						recordedInputs,
+						push,
+					);
+				}
 			} else if (phaseId === "F02_CORRESPONDENCE") {
 				if (actual.allMatch !== true) push("ESPC_F02_ACTUAL_ALLMATCH");
 				const rows = asObj(actual.rows) ?? {};

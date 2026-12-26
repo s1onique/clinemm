@@ -25,6 +25,7 @@ import {
 	ESPC02_EXECUTION_OWNER_ACT_ID,
 	ESPC02_EXPECTED_MODEL_VERIFIED,
 	ESPC02_FINAL_PHASE_ID,
+	MODEL_PHASES,
 	PARENT_MUTANT_IDS,
 	PARENT_Q_ROWS,
 } from "../verification/espc02.composed.campaign.ts";
@@ -41,6 +42,8 @@ const sha256 = (v: string) => createHash("sha256").update(v).digest("hex");
 const COMMIT = "a".repeat(40);
 const TREE = "b".repeat(40);
 const OUT_DIR = ".factory/evidence/ACT-CLINEMM-SYNTHETIC-ESPC/CAMPAIGN";
+// Matches the pinned dafny executable path declared in the fixture toolchain.
+const DAFNY_PATH = "/nix/store/x/bin/dafny";
 const FLAKE_LOCK_TEXT = readFileSync(resolve(REPO_ROOT, "tools/formal-verification/flake.lock"), "utf8");
 const FLAKE_LOCK_SHA = sha256(FLAKE_LOCK_TEXT);
 
@@ -53,6 +56,17 @@ function artifactTexts(phaseId: string): Record<string, string> {
 		if (!file.endsWith(".json")) set(file, `synthetic log for ${phaseId}/${file}\n`);
 	}
 	switch (phaseId) {
+		case "PARENT_MODEL":
+		case "F02_MODEL":
+		case "F08_MODEL": {
+			// ACT-CLINEMM-ESPC-03-C1-C12 — W1: structurally faithful, PARSEABLE
+			// verify + audit log summaries so the receiver independently parses the
+			// model evidence instead of trusting the receipt's declared `actual`.
+			const verified = ESPC02_EXPECTED_MODEL_VERIFIED[phaseId];
+			set(`${phaseId}.log`, `Dafny program verifier finished with ${verified} verified, 0 errors\n`);
+			set(`${phaseId}.audit.log`, "Dafny auditor completed with 0 findings\n");
+			break;
+		}
 		case "F02_CORRESPONDENCE":
 			set(
 				"f02-correspondence.json",
@@ -133,25 +147,37 @@ function syntheticActual(phaseId: string): Record<string, unknown> {
 				verified: ESPC02_EXPECTED_MODEL_VERIFIED.PARENT_MODEL,
 				errors: 0,
 				timeouts: 0,
+				exit: 0,
+				timedOut: false,
 				// ACT-CLINEMM-ESPC-03-C1-C11 — F02: fresh zero-finding audit.
 				auditFindings: 0,
 				auditExit: 0,
+				auditTimedOut: false,
+				modelSha256: sha256(MODEL_PHASES.PARENT_MODEL!.modelRel),
 			};
 		case "F02_MODEL":
 			return {
 				verified: ESPC02_EXPECTED_MODEL_VERIFIED.F02_MODEL,
 				errors: 0,
 				timeouts: 0,
+				exit: 0,
+				timedOut: false,
 				auditFindings: 0,
 				auditExit: 0,
+				auditTimedOut: false,
+				modelSha256: sha256(MODEL_PHASES.F02_MODEL!.modelRel),
 			};
 		case "F08_MODEL":
 			return {
 				verified: ESPC02_EXPECTED_MODEL_VERIFIED.F08_MODEL,
 				errors: 0,
 				timeouts: 0,
+				exit: 0,
+				timedOut: false,
 				auditFindings: 0,
 				auditExit: 0,
+				auditTimedOut: false,
+				modelSha256: sha256(MODEL_PHASES.F08_MODEL!.modelRel),
 			};
 		case "F02_CORRESPONDENCE":
 			return { allMatch: true, rows: { H1: "MATCH", H2: "MATCH", H3: "MATCH", H4: "MATCH", H5: "MATCH" } };
@@ -266,6 +292,7 @@ function buildFixture(): Fixture {
 				: phaseId === "PARENT_MODEL" || phaseId === "F02_MODEL" || phaseId === "F08_MODEL"
 					? 2
 					: 1;
+		const isModelPhase = phaseId === "PARENT_MODEL" || phaseId === "F02_MODEL" || phaseId === "F08_MODEL";
 		const cmd = { argv: ["synthetic", phaseId], cwd: REPO_ROOT, exit: 0, signal: null };
 		const phase: Record<string, unknown> = {
 			phaseId,
@@ -278,7 +305,18 @@ function buildFixture(): Fixture {
 			artifacts,
 			failureReasons: [],
 		};
-		if (executionCount > 1) phase.commands = Array.from({ length: executionCount }, () => cmd);
+		if (isModelPhase) {
+			// ACT-CLINEMM-ESPC-03-C1-C12 — W1: structurally faithful ordered
+			// [verify, audit] command pair bound to the pinned dafny executable,
+			// the expected model path and the expected working directory.
+			const modelRel = MODEL_PHASES[phaseId]!.modelRel;
+			const verifyCmd = { argv: [DAFNY_PATH, "verify", modelRel], cwd: REPO_ROOT, exit: 0, signal: null };
+			const auditCmd = { argv: [DAFNY_PATH, "audit", modelRel], cwd: REPO_ROOT, exit: 0, signal: null };
+			phase.command = verifyCmd;
+			phase.commands = [verifyCmd, auditCmd];
+		} else if (executionCount > 1) {
+			phase.commands = Array.from({ length: executionCount }, () => cmd);
+		}
 		return phase;
 	});
 	const receipt: Record<string, unknown> = {
@@ -766,4 +804,166 @@ describe("ACT-CLINEMM-ESPC-03-C1-C5 — protected-custody admission controls (SY
 		expect(hasReason(r, "ESPC_EXECUTION_SUBJECT_MISMATCH")).toBe(true);
 	});
 });
+
+// ============================================================================
+// ACT-CLINEMM-ESPC-03-C1-C12 — W1 AUDIT-RECEIVING INTEGRITY CONTROLS
+// ============================================================================
+//
+// Every fixture here is SYNTHETIC_REAL: the actual receiving seam exercised
+// with constructed data. The predecessor receiver accepted A1/A2/A3 with
+// acceptanceReasons=[] (independently reproduced); these controls now require
+// fail-closed refusal with the EXACT intended reason.
+function setModelArtifact(f: Fixture, phaseId: string, file: string, text: string): void {
+	const p = `${OUT_DIR}/phases/${phaseId}/${file}`;
+	f.artifactMap[p] = text;
+	const phase = (f.receipt.phases as any[]).find((x) => x.phaseId === phaseId);
+	phase.artifacts.find((a: any) => a.path === p).sha256 = sha256(text);
+}
+function phaseOf(f: Fixture, phaseId: string): any {
+	return (f.receipt.phases as any[]).find((x) => x.phaseId === phaseId);
+}
+
+describe("ACT-CLINEMM-ESPC-03-C1-C12 — W1 audit-receiving integrity (SYNTHETIC_REAL)", () => {
+	it("accepts the complete, structurally faithful positive fixture", () => {
+		const r = parse(buildFixture());
+		expect(r.acceptanceValid).toBe(true);
+		expect(r.acceptanceReasons).toEqual([]);
+	});
+
+	it("A1 — refuses an audit log reporting findings despite a recomputed digest and claimed zero", () => {
+		const f = buildFixture();
+		setModelArtifact(f, "PARENT_MODEL", "PARENT_MODEL.audit.log", "Dafny auditor completed with 3 findings\n");
+		const r = parse(f);
+		expect(r.acceptanceValid).toBe(false);
+		expect(hasReason(r, "ESPC_MODEL_AUDIT_LOG_FINDINGS", "PARENT_MODEL")).toBe(true);
+	});
+
+	it("refuses a missing audit summary", () => {
+		const f = buildFixture();
+		setModelArtifact(f, "F02_MODEL", "F02_MODEL.audit.log", "no recognisable audit summary here\n");
+		expect(hasReason(parse(f), "ESPC_MODEL_AUDIT_LOG_SUMMARY_ABSENT", "F02_MODEL")).toBe(true);
+	});
+
+	it("refuses a conflicting / duplicated audit summary", () => {
+		const f = buildFixture();
+		setModelArtifact(
+			f,
+			"F08_MODEL",
+			"F08_MODEL.audit.log",
+			"Dafny auditor completed with 0 findings\nDafny auditor completed with 5 findings\n",
+		);
+		expect(hasReason(parse(f), "ESPC_MODEL_AUDIT_LOG_SUMMARY_AMBIGUOUS", "F08_MODEL")).toBe(true);
+	});
+
+	it("refuses an audit findings mismatch between the parsed log and the declared actual", () => {
+		const f = buildFixture();
+		phaseOf(f, "PARENT_MODEL").actual.auditFindings = 2;
+		expect(hasReason(parse(f), "ESPC_MODEL_ACTUAL_AUDIT_MISMATCH", "PARENT_MODEL")).toBe(true);
+	});
+
+	it("A2 — refuses a phase with the ordered commands array deleted (executionCount retained)", () => {
+		const f = buildFixture();
+		delete phaseOf(f, "PARENT_MODEL").commands;
+		const r = parse(f);
+		expect(r.acceptanceValid).toBe(false);
+		expect(hasReason(r, "ESPC_MODEL_COMMANDS_ABSENT", "PARENT_MODEL")).toBe(true);
+	});
+
+	it("A2 — refuses a short or extra command list", () => {
+		const f1 = buildFixture();
+		phaseOf(f1, "F02_MODEL").commands = [phaseOf(f1, "F02_MODEL").commands[0]];
+		expect(hasReason(parse(f1), "ESPC_MODEL_COMMANDS_COUNT", "F02_MODEL:1")).toBe(true);
+
+		const f2 = buildFixture();
+		const cmds = phaseOf(f2, "F08_MODEL").commands;
+		phaseOf(f2, "F08_MODEL").commands = [cmds[0], cmds[1], cmds[0]];
+		expect(hasReason(parse(f2), "ESPC_MODEL_COMMANDS_COUNT", "F08_MODEL:3")).toBe(true);
+	});
+
+	it("A3 — refuses unrelated synthetic non-audit commands", () => {
+		const f = buildFixture();
+		phaseOf(f, "PARENT_MODEL").commands = [
+			{ argv: ["echo", "one"], cwd: REPO_ROOT, exit: 0, signal: null },
+			{ argv: ["echo", "two"], cwd: REPO_ROOT, exit: 0, signal: null },
+		];
+		const r = parse(f);
+		expect(r.acceptanceValid).toBe(false);
+		expect(hasReason(r, "ESPC_MODEL_VERIFY_COMMAND_ARGV", "PARENT_MODEL")).toBe(true);
+	});
+
+	it("A3 — refuses a reversed [audit, verify] command order", () => {
+		const f = buildFixture();
+		const p = phaseOf(f, "PARENT_MODEL");
+		p.commands = [p.commands[1], p.commands[0]];
+		expect(hasReason(parse(f), "ESPC_MODEL_VERIFY_COMMAND_ARGV", "PARENT_MODEL")).toBe(true);
+	});
+
+	it("A3 — refuses a duplicated verify command (audit slot wrong)", () => {
+		const f = buildFixture();
+		const p = phaseOf(f, "F02_MODEL");
+		p.commands = [p.commands[0], p.commands[0]];
+		expect(hasReason(parse(f), "ESPC_MODEL_AUDIT_COMMAND_ARGV", "F02_MODEL")).toBe(true);
+	});
+
+	it("A3 — refuses a wrong model path argument", () => {
+		const f = buildFixture();
+		const p = phaseOf(f, "F08_MODEL");
+		const bad = "tools/formal-verification/verification/some.other.model.dfy";
+		p.commands = [
+			{ argv: [DAFNY_PATH, "verify", bad], cwd: REPO_ROOT, exit: 0, signal: null },
+			{ argv: [DAFNY_PATH, "audit", bad], cwd: REPO_ROOT, exit: 0, signal: null },
+		];
+		expect(hasReason(parse(f), "ESPC_MODEL_VERIFY_COMMAND_ARGV", "F08_MODEL")).toBe(true);
+	});
+
+	it("A3 — refuses a wrong pinned executable and wrong working directory", () => {
+		const f1 = buildFixture();
+		const p1 = phaseOf(f1, "PARENT_MODEL");
+		const modelRel = MODEL_PHASES.PARENT_MODEL!.modelRel;
+		p1.commands = [
+			{ argv: ["/usr/bin/dafny", "verify", modelRel], cwd: REPO_ROOT, exit: 0, signal: null },
+			{ argv: ["/usr/bin/dafny", "audit", modelRel], cwd: REPO_ROOT, exit: 0, signal: null },
+		];
+		expect(hasReason(parse(f1), "ESPC_MODEL_VERIFY_COMMAND_ARGV", "PARENT_MODEL")).toBe(true);
+
+		const f2 = buildFixture();
+		const p2 = phaseOf(f2, "PARENT_MODEL");
+		p2.commands = [
+			{ argv: [DAFNY_PATH, "verify", modelRel], cwd: "/tmp", exit: 0, signal: null },
+			{ argv: [DAFNY_PATH, "audit", modelRel], cwd: "/tmp", exit: 0, signal: null },
+		];
+		expect(hasReason(parse(f2), "ESPC_MODEL_COMMAND_CWD", "PARENT_MODEL")).toBe(true);
+	});
+
+	it("A3 — refuses a nonzero audit exit / signal and a verify-command alias disagreement", () => {
+		const f1 = buildFixture();
+		phaseOf(f1, "PARENT_MODEL").commands[1].exit = 1;
+		expect(hasReason(parse(f1), "ESPC_MODEL_COMMAND_EXIT", "PARENT_MODEL:audit:1")).toBe(true);
+
+		const f2 = buildFixture();
+		phaseOf(f2, "PARENT_MODEL").commands[1].signal = "SIGKILL";
+		expect(hasReason(parse(f2), "ESPC_MODEL_COMMAND_SIGNAL", "PARENT_MODEL:audit:SIGKILL")).toBe(true);
+
+		const f3 = buildFixture();
+		const p3 = phaseOf(f3, "F08_MODEL");
+		p3.command = { argv: ["synthetic", "stale"], cwd: REPO_ROOT, exit: 0, signal: null };
+		expect(hasReason(parse(f3), "ESPC_MODEL_LEGACY_COMMAND_MISMATCH", "F08_MODEL")).toBe(true);
+	});
+
+	it("refuses a verify-log count/error contradiction against the declared PASS", () => {
+		const f1 = buildFixture();
+		setModelArtifact(f1, "PARENT_MODEL", "PARENT_MODEL.log", "Dafny program verifier finished with 5 verified, 0 errors\n");
+		expect(hasReason(parse(f1), "ESPC_MODEL_VERIFY_LOG_COUNT", "PARENT_MODEL:5!=113")).toBe(true);
+
+		const f2 = buildFixture();
+		setModelArtifact(f2, "F02_MODEL", "F02_MODEL.log", "Dafny program verifier finished with 58 verified, 2 errors\n");
+		const r2 = parse(f2);
+		expect(hasReason(r2, "ESPC_MODEL_VERIFY_LOG_ERRORS", "F02_MODEL:2")).toBe(true);
+
+		const f3 = buildFixture();
+		setModelArtifact(f3, "F08_MODEL", "F08_MODEL.log", "no summary at all\n");
+		expect(hasReason(parse(f3), "ESPC_MODEL_VERIFY_LOG_SUMMARY_ABSENT", "F08_MODEL")).toBe(true);
+	});
+});
+
 

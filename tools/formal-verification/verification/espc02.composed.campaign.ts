@@ -1721,12 +1721,27 @@ export function parseDafnyAuditSummary(output: string): DafnyAuditSummary | null
 	return { findings: Number(match[1]) };
 }
 
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C12 — W1 receiving integrity: unambiguous-summary
+ * counts for the two recognisable Dafny summaries. Mirrors the exact patterns
+ * used by the incumbent parsers above so a duplicated or conflicting summary
+ * (more than one) or an absent one (zero) can be refused fail-closed by the
+ * receiving seam instead of trusting the first match.
+ */
+export function countDafnyVerifySummaries(output: string): number {
+	return (output.match(/Dafny program verifier finished with (\d+) verified, (\d+) errors?/g) ?? []).length;
+}
+
+export function countDafnyAuditSummaries(output: string): number {
+	return (output.match(/Dafny auditor completed with (\d+) findings?/g) ?? []).length;
+}
+
 // ACT-CLINEMM-ESPC-03-C1-C6 — W3: the expected verified-declaration counts are
 // the ACTUAL verified counts of the AMENDED models, not the historical 43/55/42
 // of the superseded equations. The count is a DRIFT DETECTOR over the current
 // model bytes: when the model is legitimately amended the expected value must
 // move with it, and it must never be lowered to make a failing run pass.
-const MODEL_PHASES: Readonly<Record<string, { modelRel: string; historicVerified: number }>> = {
+export const MODEL_PHASES: Readonly<Record<string, { modelRel: string; historicVerified: number }>> = {
 	PARENT_MODEL: {
 		modelRel: "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy",
 		// 43 -> 69 (ACT-CLINEMM-ESPC-03-C1-C6): the false
