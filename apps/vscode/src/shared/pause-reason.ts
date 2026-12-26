@@ -349,7 +349,19 @@ export function classifyPauseCauseFromAppliedTerminalOutcome(
 	}
 	if (
 		evidence.stagnationTerminalOutcome === APPLIED_STOP_TERMINAL_OUTCOME &&
-		evidence.stopReason === PAUSE_STAGNATION_STOP_REASON
+		(evidence.stopReason === PAUSE_STAGNATION_STOP_REASON ||
+			// ACT-CLINEMM-ESPC-03-C1-C2 (F02) — THE INDEPENDENT
+			// RECONNAISSANCE-CONTINUATION-EXHAUSTED CAUSE.
+			//
+			// The stagnation policy's own terminal authority applied this stop
+			// and the runtime recorded the independent reconnaissance cause.
+			// The operator-visible CATEGORY stays the incumbent stagnation
+			// one (taxonomy NOT widened), while the exact token survives on
+			// `detail.stopReasonCode` and the presentation distinguishes the
+			// cause honestly (`formatStagnationDetail`). Absent this clause the
+			// applied independent stop degraded to the explicit-unavailable
+			// label even though the applied evidence was COMPLETE.
+			evidence.stopReason === PAUSE_RECONNAISSANCE_EXHAUSTED_STOP_REASON)
 	) {
 		return "execution_stagnation_exhausted"
 	}
@@ -420,6 +432,35 @@ function formatStagnationDetail(detail: PauseReasonDetail | undefined): string |
 }
 
 /**
+ * ACT-CLINEMM-ESPC-03-C1-C2 (F02) — THE DISTINCT, TRUTHFUL RECONNAISSANCE
+ * PRESENTATION.
+ *
+ * The independent reconnaissance-continuation bound is NOT stagnation: the
+ * over-bound trajectory was making progress on every round, so asserting
+ * `N consecutive unproductive rounds` (or framing the pause as a recovery
+ * failure) would be a false causal claim. The label therefore names the ACTUAL
+ * limit, and the detail keeps only the MEASURED counters as FACTUAL values —
+ * never as the explanation of the independent limit.
+ */
+export const PAUSE_RECONNAISSANCE_EXHAUSTED_LABEL = "Paused: reconnaissance continuation limit reached"
+
+function formatReconnaissanceDetail(detail: PauseReasonDetail | undefined): string | undefined {
+	const parts: string[] = ["reconnaissance continuation limit reached"]
+	if (detail === undefined) {
+		return parts.join(" · ")
+	}
+	const episode = formatBudget(detail.episodeRecoveryCharged, detail.episodeRecoveryLimit)
+	if (episode !== undefined) {
+		parts.push(`${episode} episode recovery charges`)
+	}
+	const run = formatBudget(detail.runRecoveryCharged, detail.runRecoveryLimit)
+	if (run !== undefined) {
+		parts.push(`${run} run recovery budget`)
+	}
+	return parts.join(" · ")
+}
+
+/**
  * Project ONE pause-reason projection to its operator presentation.
  *
  * Total: an absent projection renders the explicit unavailable label with
@@ -428,8 +469,21 @@ function formatStagnationDetail(detail: PauseReasonDetail | undefined): string |
  */
 export function pauseReasonPresentation(projection: PauseReasonProjection | undefined): PauseReasonPresentation {
 	const cause = projection?.cause ?? "unavailable"
-	const label = pauseCauseLabel(cause)
-	const detail = cause === "execution_stagnation_exhausted" ? formatStagnationDetail(projection?.detail) : undefined
+	// ACT-CLINEMM-ESPC-03-C1-C2 (F02): the independent reconnaissance cause is
+	// STILL the incumbent stagnation category (taxonomy unchanged), but its
+	// label and detail must name the ACTUAL limit rather than asserting
+	// consecutive non-advancement / recovery failure. The exact token on
+	// `detail.stopReasonCode` selects the truthful presentation.
+	const reconnaissance =
+		cause === "execution_stagnation_exhausted" &&
+		projection?.detail?.stopReasonCode === PAUSE_RECONNAISSANCE_EXHAUSTED_STOP_REASON
+	const label = reconnaissance ? PAUSE_RECONNAISSANCE_EXHAUSTED_LABEL : pauseCauseLabel(cause)
+	const detail =
+		cause === "execution_stagnation_exhausted"
+			? reconnaissance
+				? formatReconnaissanceDetail(projection?.detail)
+				: formatStagnationDetail(projection?.detail)
+			: undefined
 	return detail !== undefined ? { label, detail } : { label }
 }
 

@@ -865,6 +865,16 @@ export type ModelBehaviorTraceStopAuthority =
 export type ModelBehaviorTraceStopReason =
 	| "execution_stagnation_recovery_exhausted"
 	| "execution_stagnation_recovery_undelivered"
+	// ACT-CLINEMM-ESPC-03-C1-C2 (F02) — THE INDEPENDENT
+	// RECONNAISSANCE-CONTINUATION-EXHAUSTED CAUSE.
+	//
+	// It mirrors `AgentRuntimeStopReason`'s own member so the typed trace
+	// vocabulary admits the token the producing authority already emits. The
+	// member is ADDITIVE: it drops nothing and stays distinct from
+	// `execution_stagnation_recovery_exhausted` (which asserts consecutive
+	// non-advancement this trajectory never had) and from
+	// `execution_stagnation_recovery_undelivered` (a delivery fault).
+	| "execution_stagnation_reconnaissance_continuation_exhausted"
 	| "bounded_recovery_exhausted"
 	| "observation_capacity_exhausted"
 	| "completion_hold_dead_end"

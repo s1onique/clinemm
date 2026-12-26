@@ -8696,29 +8696,104 @@ export class AgentRuntime {
 			}
 			return false;
 		}
-		// (4) A TRUE R2 SEAM: R1 genuinely exhausted AND R2 eligible.
+		// (4) A TRUE R2 SEAM — DERIVED FROM THE ACTUAL ADMISSION DECISION.
 		//
-		// Reuses the incumbent reachability authority WITHOUT its
-		// hypothetical-future branch: `isAuthorizedInterventionReachable()`
-		// already encodes (i) the R1 policy present and enabled, (ii) the
-		// whole-run ceiling SPENT, (iii) an active run, (iv) no objective
-		// active, (v) the activation and selection-inference allowances,
-		// and (vi) an authorized parent objective. The ONE thing it also
-		// admits that this helper must not is the "further unproductive
-		// rounds could still reach the threshold" hypothetical, which is
-		// excluded by requiring the run-wide ceiling to be spent here.
+		// ACT-CLINEMM-ESPC-03-C1-C2 (F01) — THE ACTIONABILITY IS DERIVED FROM
+		// THE SAME ADMISSION DECISION THE RUNTIME WOULD ACT ON, NOT FROM
+		// HYPOTHETICAL REACHABILITY.
+		//
+		// THE DEFECT
+		// ----------
+		// The predecessor delegated to `isAuthorizedInterventionReachable()`
+		// after checking only that the run-wide ceiling was spent. That helper
+		// is deliberately CONSERVATIVE: under the migrated finite task-global
+		// composition the episode allowance can still be unspent (episode 0 <
+		// maxRecoveryInstructions), so its R1 "hypothetical future" arm
+		// (streak < threshold) answers TRUE — a future intervention that only
+		// exists if further non-advancement ever raises the streak, which an
+		// endlessly-advancing trajectory never produces. That merely
+		// prospective R1 was then advertised as actionable R2, while the SAME
+		// admission decision the runtime acts on
+		// (`decideExecutionStagnation`) reports the independent
+		// reconnaissance-continuation exhaustion and the admission consumer
+		// EXPLICITLY declines R2 for that cause. No intervention could
+		// actually execute, yet the terminal authority saw `actionable` true
+		// and declined to stop.
+		//
+		// THE FIX
+		// -------
+		// R2 is actionable NOW only when the admission decision authorizes R2
+		// NOW: an `allowance_exhausted` decision whose reason is NOT the
+		// independent reconnaissance cause. That is the SAME gate the admission
+		// consumer applies before it calls `activateBoundedObjectiveRecovery`.
+		// Reachability (`isAuthorizedInterventionReachable`) is left UNWEAKENED
+		// for its own consumers.
 		const r1Policy = this.config.executionStagnationPolicy;
 		if (!r1Policy || r1Policy.enabled === false) {
 			return false;
 		}
-		const r1AbsoluteCeiling = resolveAbsoluteRecoveryCeiling(r1Policy);
-		if (this.executionStagnation.runInstructionsInjected < r1AbsoluteCeiling) {
+		const admission = decideExecutionStagnation(
+			this.executionStagnation,
+			r1Policy,
+			this.resolveExecutionStagnationContainment(),
+		);
+		if (admission.kind !== "allowance_exhausted") {
 			return false;
 		}
-		// From here the R1 branch of `isAuthorizedInterventionReachable()`
-		// cannot answer TRUE through its hypothetical arm (the allowance is
-		// spent), so the helper's answer is exactly the R2 seam.
-		return this.isAuthorizedInterventionReachable();
+		if (
+			admission.reason === EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON
+		) {
+			return false;
+		}
+		// The admission authority authorizes R2 at this boundary. Now require
+		// the ACTUAL R2 activation prerequisites — the same ones
+		// `activateBoundedObjectiveRecovery` enforces — without the (stricter,
+		// and under migrated composition wrong) run-ceiling reachability gate.
+		return this.isBoundedObjectiveRecoveryActionableNow();
+	}
+
+	/**
+	 * ACT-CLINEMM-ESPC-03-C1-C2 (F01) — WHETHER AN R2 BOUNDED-OBJECTIVE
+	 * ACTIVATION CAN ACTUALLY EXECUTE AT THIS BOUNDARY.
+	 *
+	 * This mirrors ONLY the real activation prerequisites that
+	 * `activateBoundedObjectiveRecovery` enforces (R2 enabled, no objective
+	 * already active, the run active, the activation and selection-inference
+	 * allowances remaining, and an authorized parent objective to derive one
+	 * from). It deliberately does NOT consult the conservative
+	 * `isAuthorizedInterventionReachable()` reachability helper: that helper
+	 * answers "is an authorized recovery still REACHABLE in the future?" and
+	 * its R1 hypothetical arm is not an actionable intervention now. The
+	 * caller has already established that the admission authority actually
+	 * authorizes R2 at this boundary.
+	 */
+	private isBoundedObjectiveRecoveryActionableNow(): boolean {
+		const policy = this.getBoundedObjectivePolicy();
+		if (!policy) {
+			return false;
+		}
+		if (this.activeBoundedObjective !== undefined) {
+			return false;
+		}
+		if (this.state.status !== "running") {
+			return false;
+		}
+		const maxActivations = Math.max(
+			0,
+			policy.maxActivations ?? DEFAULT_BOUNDED_OBJECTIVE_POLICY.maxActivations,
+		);
+		if (this.boundedObjectiveActivations >= maxActivations) {
+			return false;
+		}
+		const maxSelectionInferences = Math.max(
+			0,
+			policy.maxSelectionInferences ??
+				DEFAULT_BOUNDED_OBJECTIVE_POLICY.maxSelectionInferences,
+		);
+		if (this.boundedObjectiveSelectionInferences >= maxSelectionInferences) {
+			return false;
+		}
+		return this.buildBoundedObjectiveSelectionContext() !== undefined;
 	}
 
 	/**

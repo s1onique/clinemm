@@ -51,6 +51,7 @@ import type {
 } from "@cline/shared";
 import {
 	decideExecutionStagnationTermination,
+	EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON,
 	EXECUTION_STAGNATION_TERMINATION_REASON,
 	establishTaskGlobalInferenceAuthority,
 	isCorrectiveInstructionAvailable,
@@ -1036,28 +1037,65 @@ describe("ESR-01 Q07 — trusted read-only observation identity vs repeated insp
 				(o) => o.productivity === "inspected" && o.progressAccepted === false,
 			),
 		).toBe(true);
-		// the grace is bounded by MAX_RECONNAISSANCE_CONTINUATION_ROUNDS (150)
-		const preserved = observed.filter((o) => o.transition === "preserved");
-		expect(preserved).toHaveLength(NOVELTY_GRACE_ROUNDS);
-		// the grace PRESERVES the streak: no counter debt, no reset claim
+		// -----------------------------------------------------------------
+		// ACT-CLINEMM-ESPC-03-C1-C2 (F04) — RECONCILED TO THE ACTUAL ESPC
+		// CONTRACT. The predecessor assertions here encoded SUPERSEDED
+		// semantics: they required the post-grace rounds to CHARGE the streak
+		// ([1,2,3,4]) and to fire a recovery charge. Under the amended ESPC
+		// contract an admitted-novel inspection is NOT a non-advancing round:
+		// it BREAKS the streak (leaves it at 0) EVEN WHEN the continuation
+		// entitlement is spent, and the finite containment of endless novel
+		// inspection is carried by the INDEPENDENT over-bound continuation run
+		// (`exhaustedContinuationRounds`), reported under its OWN distinct
+		// terminal reason — never as a fabricated streak increment or a
+		// recovery charge.
 		//
-		// ESPC-02: the FIRST trusted observation of the run establishes new
-		// evidence, so the streak starts at 0 (not 1) and every preserved
-		// round leaves it there.
+		// THE PER-BOUNDARY FACTS (observed on the real runtime):
+		//   - 150 ENTITLED advances (the finite novelty grace), then
+		//   - 5 over-bound continuation rounds (exhaustedContinuationRounds
+		//     1..5), threshold = 5, after which the independent bound stops.
+		//   Total preserved rounds = NOVELTY_GRACE_ROUNDS + threshold = 155.
+		//   The +5 is NOT extra grace: it is the bounded over-bound run that
+		//   the independent containment allows before it MUST stop.
+		const overBoundThreshold = PRODUCTION_POLICY.unproductiveRoundThreshold;
+		const preserved = observed.filter((o) => o.transition === "preserved");
+		expect(preserved).toHaveLength(NOVELTY_GRACE_ROUNDS + overBoundThreshold);
+
+		// NO FABRICATED STREAK INCREMENT: every advancing round (entitled AND
+		// over-bound) leaves the consecutive non-advancement streak at 0.
 		for (const round of preserved) {
 			expect(round.unproductiveRoundsAfter).toBe(
 				round.unproductiveRoundsBefore,
 			);
 			expect(round.unproductiveRoundsAfter).toBe(0);
 		}
-		// the grace is FINITE: afterwards the streak advances again and the
-		// bounded recovery admission fires exactly once in the scripted rounds
-		expect(observed[0]?.unproductiveRoundsAfter).toBe(0);
-		const afterGrace = observed.slice(NOVELTY_GRACE_ROUNDS);
-		expect(
-			afterGrace.slice(0, 4).map((o) => o.unproductiveRoundsAfter),
-		).toEqual([1, 2, 3, 4]);
-		expect(byKind(run.records, "recovery_charge")).toHaveLength(1);
+
+		// NO FABRICATED RECOVERY CHARGE: exhaustion of the entitlement is not
+		// a resolved episode, not an edit and not completion.
+		expect(byKind(run.records, "recovery_charge")).toHaveLength(0);
+
+		// THE ACTUAL TERMINAL REASON: the DISTINCT reconnaissance cause — not
+		// the stagnation reason (which would assert non-advancement that was
+		// never observed) and not recovery-undelivered.
+		expect(run.terminations).toEqual([
+			EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON,
+		]);
+		expect(run.status).toBe("aborted");
+
+		// NO EXTRA DISPATCH AFTER THE APPLIED TERMINAL: the run stops exactly
+		// at the independent bound (150 entitled + 5 over-bound).
+		expect(run.dispatched).toBe(NOVELTY_GRACE_ROUNDS + overBoundThreshold);
+
+		// The terminal observation names the REAL binding limit truthfully:
+		// streak 0, the over-bound continuation run at the threshold.
+		expect(run.terminalObservation?.unproductiveRounds).toBe(0);
+		expect(run.terminalObservation?.exhaustedContinuationRounds).toBe(
+			overBoundThreshold,
+		);
+		// A merely-prospective intervention is NOT actionable now.
+		expect(run.terminalObservation?.authorizedInterventionActionable).toBe(
+			false,
+		);
 	});
 
 	it("the SAME envelope from an UNTRUSTED producer name grants no observation identity", async () => {

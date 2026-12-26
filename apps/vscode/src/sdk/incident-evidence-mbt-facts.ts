@@ -531,6 +531,15 @@ export const MBT_STRING_FACT_VOCABULARIES: Readonly<Record<string, ReadonlySet<s
 		// It must survive export so a reader can tell a DELIVERY FAULT from
 		// proven model non-compliance.
 		"execution_stagnation_recovery_undelivered",
+		// ACT-CLINEMM-ESPC-03-C1-C2 (F02) — THE INDEPENDENT
+		// RECONNAISSANCE-CONTINUATION-EXHAUSTED CAUSE.
+		//
+		// The runtime's own typed stop-reason authority emits this token; the
+		// export boundary MUST admit it or the applied cause is silently
+		// dropped and collapses to a generic/old reason. It stays distinct
+		// from recovery-exhausted (consecutive non-advancement) and
+		// recovery-undelivered (a delivery fault).
+		"execution_stagnation_reconnaissance_continuation_exhausted",
 		"bounded_recovery_exhausted",
 		"observation_capacity_exhausted",
 		"completion_hold_dead_end",
@@ -552,6 +561,9 @@ export const MBT_STRING_FACT_VOCABULARIES: Readonly<Record<string, ReadonlySet<s
 		// delivery-unresolved stagnation stop. Same closed vocabulary as the
 		// `stopReason` fact above — never a second list that could drift.
 		"execution_stagnation_recovery_undelivered",
+		// ACT-CLINEMM-ESPC-03-C1-C2 (F02): same closed vocabulary as the
+		// `stopReason` fact above — never a second list that could drift.
+		"execution_stagnation_reconnaissance_continuation_exhausted",
 		"bounded_recovery_exhausted",
 		"observation_capacity_exhausted",
 		"completion_hold_dead_end",
@@ -1231,6 +1243,11 @@ const MBT_DECISION_HISTORY_EVALUATION_REASONS: ReadonlySet<string> = new Set<str
 	"run_ceiling_exhausted",
 	"both_exhausted",
 	"policy_absent",
+	// ACT-CLINEMM-ESPC-03-C1-C2 (F02) — THE INDEPENDENT RECONNAISSANCE CAUSE.
+	// The runtime records this evaluation reason at the recovery-evaluation
+	// boundary; the export boundary must admit it or the cause is dropped and
+	// the evaluation record silently loses the limit that bound the stop.
+	"reconnaissance_continuation_exhausted",
 ])
 
 /**
@@ -1315,6 +1332,14 @@ const MBT_DECISION_HISTORY_STOP_REASONS: ReadonlySet<string> = new Set<string>([
 	// terminal evaluation can distinguish a DELIVERY FAULT from proven
 	// model non-compliance.
 	"execution_stagnation_recovery_undelivered",
+	// ACT-CLINEMM-ESPC-03-C1-C2 (F02) — THE INDEPENDENT
+	// RECONNAISSANCE-CONTINUATION-EXHAUSTED CAUSE.
+	//
+	// It is a member of the runtime's own canonical stop-reason vocabulary
+	// (`AgentRuntimeStopReason`), so a recorded terminal-evaluation /
+	// terminal-application record that carries it must not be dropped. Kept
+	// distinct from recovery-exhausted and recovery-undelivered.
+	"execution_stagnation_reconnaissance_continuation_exhausted",
 	"bounded_recovery_exhausted",
 	"observation_capacity_exhausted",
 	"completion_hold_dead_end",

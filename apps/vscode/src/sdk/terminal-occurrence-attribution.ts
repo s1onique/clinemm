@@ -55,6 +55,14 @@ export type RuntimeTerminalStatusClass = (typeof RUNTIME_TERMINAL_STATUS_CLASSES
 export const RUNTIME_STOP_REASON_CLASSES = [
 	"execution_stagnation_recovery_exhausted",
 	"execution_stagnation_recovery_undelivered",
+	// ACT-CLINEMM-ESPC-03-C1-C2 (F02) — THE INDEPENDENT
+	// RECONNAISSANCE-CONTINUATION-EXHAUSTED CAUSE.
+	//
+	// The exact-occurrence join classifies the runtime's typed stop reason
+	// against this closed vocabulary. Without this member the applied
+	// independent cause degrades to UNKNOWN at the occurrence-attribution
+	// seam even though the runtime recorded it verbatim.
+	"execution_stagnation_reconnaissance_continuation_exhausted",
 	"bounded_recovery_exhausted",
 	"observation_capacity_exhausted",
 	"completion_hold_dead_end",
