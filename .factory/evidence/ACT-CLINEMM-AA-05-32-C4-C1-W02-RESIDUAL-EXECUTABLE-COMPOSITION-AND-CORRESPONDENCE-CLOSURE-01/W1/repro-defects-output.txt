@@ -1,0 +1,20 @@
+AA0532C4C1_REPRO|parentComparator=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-AA-05-32-C4-W02-EXACT-OUTPUT-RETENTION-AND-AUTHORIZED-WORKSPACE-ARTIFACT-CLOSURE-01/W4/comparator.py
+AA0532C4C1_REPRO|parentComparatorSha256=3593931d67e7f5f8ebc21d9d2db71259b4817ffa2893c1b7e0567f07091a4dea
+AA0532C4C1_REPRO|oracleSha256=7a8e0cef09e2c5b17e9267aa7aa8c0b2f9283353ea429786472f7e2d12afd690
+AA0532C4C1_REPRO|directFile=rows-familyAB.jsonl|sha256=56db6045162488a8dccf19f9bb788d4db424c5ca973d14b11cf9c49a6a00e5c2
+AA0532C4C1_REPRO|directFile=rows-familyCDF.jsonl|sha256=a1427710819d45acf2bba5335d0e79ec3175fe88700b370209d21f80936f4694
+AA0532C4C1_REPRO|directFile=rows-familyE.jsonl|sha256=14eb8bebe48c670358f5e92b7ed60084b8d44912da1f94e028fd61cccf40d449
+BASELINE|AA0532C4_CMP|result=PASS|units=9|pairs=9|matchedPairs=10|matchedUnits=14|modelOnlyExcluded=1|directOnlyExcluded=22|modelRows=10|directRows=32|failures=0
+BASELINE|failureCount=0
+Q1_METRIC|pairs=9|matchedPairs=10|units=9|matchedUnits=14|modelOnlyExcluded=1
+Q1_METRIC|H10_in_MATCHED=true|H10_in_MODEL_ONLY=true|H10_pairUnits=[]
+Q1_METRIC|invariant_holds=false|matchedPairs_inflated=true
+DEFECT|Q2_bogus_oracle_field|parentResult=PASS|parentFailures=0|expectedIfDefective=FAIL|verdict=REPRODUCED
+DEFECT|Q2_bogus_oracle_field|receipt|AA0532C4_CMP|result=PASS|units=9|pairs=9|matchedPairs=10|matchedUnits=14|modelOnlyExcluded=1|directOnlyExcluded=22|modelRows=10|directRows=32|failures=0
+DEFECT|Q3_model_only_invalid_enum|parentResult=PASS|parentFailures=0|expectedIfDefective=FAIL|verdict=REPRODUCED
+DEFECT|Q3_model_only_invalid_enum|receipt|AA0532C4_CMP|result=PASS|units=9|pairs=9|matchedPairs=10|matchedUnits=14|modelOnlyExcluded=1|directOnlyExcluded=22|modelRows=10|directRows=32|failures=0
+DEFECT|Q4_artifact_digest_conflict|parentResult=PASS|parentFailures=0|expectedIfDefective=FAIL|verdict=REPRODUCED
+DEFECT|Q4_artifact_digest_conflict|receipt|AA0532C4_CMP|result=PASS|units=9|pairs=9|matchedPairs=10|matchedUnits=14|modelOnlyExcluded=1|directOnlyExcluded=22|modelRows=10|directRows=32|failures=0
+Q4_METRIC|before artifactSha256=d6c3070bb931212545953120ce8b8d999fdd13f7da3400bcfb7222b3918356f9|after artifactSha256=0000000000000000000000000000000000000000000000000000000000000000|byteReadbackEqual=True|artifactBytes=9
+RESTORE|AA0532C4_CMP|result=PASS|units=9|pairs=9|matchedPairs=10|matchedUnits=14|modelOnlyExcluded=1|directOnlyExcluded=22|modelRows=10|directRows=32|failures=0
+SUMMARY|Q1_inflated=true|Q2_falsePass=true|Q3_falsePass=true|Q4_falsePass=true|restore=PASS
