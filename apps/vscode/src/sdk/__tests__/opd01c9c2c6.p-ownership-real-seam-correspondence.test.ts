@@ -21,8 +21,6 @@
  * copied from the expected oracle.
  */
 import { resolve as resolvePath } from "node:path"
-import { AgentRuntime } from "@cline/agents"
-import type { AgentModelEvent, AgentModelRequest } from "@cline/shared"
 import type { ClineMessage } from "@shared/ExtensionMessage"
 import { describe, expect, it, vi } from "vitest"
 import { Controller as SdkController } from "../SdkController"
@@ -191,9 +189,7 @@ function emitObservedRow(seam: HostSeam, t: TraceState, id: string): string {
 		pending: String(auth.acceptedOwnerPendingStart === true),
 		gen: String(auth.acceptedOwnerGeneration ?? 0),
 		dispBound: String(auth.displacedOwnerRunId !== undefined),
-		dispOcc: String(
-			auth.displacedOwnerRunId !== undefined && auth.displacedOwnerRunId === t.runId ? RUN_OCC_INDEX : 0,
-		),
+		dispOcc: String(auth.displacedOwnerRunId !== undefined && auth.displacedOwnerRunId === t.runId ? RUN_OCC_INDEX : 0),
 		aSlot: String(aSlot),
 		match: String(aSlot === APV_OCC_INDEX),
 		slotState: aSlot !== 0 ? "pending" : "none",
@@ -263,11 +259,7 @@ function controllerThisFor(seam: HostSeam): Record<string, unknown> {
 }
 
 /** Drive the ACTUAL Controller.askResponse entry with a bound identity. */
-async function deliverViaController(
-	seam: HostSeam,
-	responseType: string,
-	approvalRequestId: string,
-): Promise<void> {
+async function deliverViaController(seam: HostSeam, responseType: string, approvalRequestId: string): Promise<void> {
 	seam.task.taskState.askResponse = responseType as never
 	await askResponseFn.call(controllerThisFor(seam), undefined, undefined, undefined, approvalRequestId)
 }
@@ -340,15 +332,10 @@ async function runTrace(decision: "yesButtonClicked" | "noButtonClicked"): Promi
 		const runPromise = runtime.run(`pending ${toolCallId}`)
 
 		// 3. Authentic iteration_start must BIND runtime A in the real coordinator.
-		await waitFor(
-			() => authorityOf(coord).acceptedOwnerRunId !== undefined,
-			"authentic iteration_start to bind owner A",
-		)
+		await waitFor(() => authorityOf(coord).acceptedOwnerRunId !== undefined, "authentic iteration_start to bind owner A")
 		t.runId = authorityOf(coord).acceptedOwnerRunId
 		const rows: string[] = []
-		rows.push(
-			emitObservedRow(seam, t, decision === "yesButtonClicked" ? "P_PLUS_00_A_BOUND" : "P_MINUS_00_A_BOUND"),
-		)
+		rows.push(emitObservedRow(seam, t, decision === "yesButtonClicked" ? "P_PLUS_00_A_BOUND" : "P_MINUS_00_A_BOUND"))
 
 		// 4. Genuine minted approval request occurrence on the actionable ask row.
 		await seam.waitForFrames(beforeRun + 1)
@@ -395,9 +382,7 @@ async function runTrace(decision: "yesButtonClicked" | "noButtonClicked"): Promi
 			emitObservedRow(
 				seam,
 				t,
-				decision === "yesButtonClicked"
-					? "P_PLUS_03_EXECUTOR_CONTINUATION"
-					: "P_MINUS_03_EXECUTOR_CONTINUATION",
+				decision === "yesButtonClicked" ? "P_PLUS_03_EXECUTOR_CONTINUATION" : "P_MINUS_03_EXECUTOR_CONTINUATION",
 			),
 		)
 
@@ -457,4 +442,3 @@ describe("C9-C2-C6 P+/P- real-seam ownership correspondence", () => {
 		expect(r.executorAdmissions).toBe(0)
 	})
 })
-
