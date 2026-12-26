@@ -3957,6 +3957,14 @@ export class AgentRuntime {
 			unproductiveRounds: this.executionStagnation.unproductiveRounds,
 			toolNames: [...this.executionStagnation.toolNames],
 			editAttempts: this.executionStagnation.editAttempts,
+			// ACT-CLINEMM-ESPC-03-C1 (C02): the INDEPENDENT finite
+			// containment of endless novel inspection, read from the SAME
+			// runtime-owned accounting the admission decision reads, so the
+			// terminal authority and the admission decision can never
+			// disagree about the effective limit. An older producer that
+			// omits the field keeps the incumbent behaviour exactly.
+			exhaustedContinuationRounds:
+				this.executionStagnation.exhaustedContinuationRounds,
 			roundProductivity: this.classifyExecutionRound(),
 			// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (W3):
 			// this is the EPISODE-scoped counter. The terminal predicate

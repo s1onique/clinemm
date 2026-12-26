@@ -34,6 +34,21 @@ export {
 	createHostExecutionProgressClassifier,
 	isInspectionCommandInput,
 } from "./execution-progress-classifier";
+// ACT-CLINEMM-ESPC-03-C1 (C01): the VERIFIED OBSERVATION FACT channel.
+//
+// The host shell executor that JOINTLY knows terminality, positivity and the
+// raw delivered content reports the STABLE observation identity on this
+// ADDITIVE channel. The producer (`executeShellCommands`) consumes it and
+// conserves its own read-only classification and per-command correlation.
+// Absence is "not established".
+export {
+	digestObservation,
+	OBSERVATION_REPORTER_METADATA_KEY,
+	type ObservationFactReporter,
+	readObservationFactReporter,
+	reportObservation,
+	withObservationReporter,
+} from "./executors/observation-fact";
 // Built-in Executors
 export {
 	type ApplyPatchExecutorOptions,

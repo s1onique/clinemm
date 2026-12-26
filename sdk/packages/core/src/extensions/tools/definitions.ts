@@ -25,7 +25,6 @@ import { captureRunCommandsTimeout } from "../../services/telemetry/core-events"
 import { CommandExitError, CommandTerminationError } from "./executors/bash";
 import { isCommandProcessObservationChannelPresent } from "./executors/command-process-observation";
 import {
-	digestObservation,
 	withObservationReporter,
 } from "./executors/observation-fact";
 import { isInspectionCommandInput } from "./execution-progress-classifier";
@@ -424,8 +423,71 @@ async function executeShellCommands(
 								},
 							}
 						: commandContext;
+					// ACT-CLINEMM-ESPC-03-C1 (C01) — THE TRUSTED TERMINAL
+					// OBSERVATION FACT.
+					//
+					// THE DEFECT THIS REPAIRS (C1-F01 / C1-F02)
+					// ------------------------------------------
+					// ESPC-03 digested the WHOLE string the host executor
+					// returned. Two distinct defects followed:
+					//
+					//   - the host appends a per-occurrence volatile
+					//     presentation line (`[command-job-id] <id>`) to a
+					//     FOREGROUND terminal result and to the background
+					//     fast-path terminal result, so the SAME delivered
+					//     content obtained TWO identities solely because two
+					//     managed-job occurrences were allocated (C1-F01); and
+					//   - a RESOLVED promise is not a POSITIVE TERMINAL
+					//     outcome: the background RUNNING path resolves with a
+					//     JSON handoff envelope and the foreground DETACH path
+					//     resolves with non-terminal text, yet a fact was
+					//     emitted for both (C1-F02).
+					//
+					// THE RULE
+					// --------
+					// The identity is derived from the STABLE, MEANINGFUL
+					// authorized terminal observation at the boundary that
+					// JOINTLY knows terminality, positivity and the raw
+					// content — the host executor — and is carried here on
+					// the incumbent ADDITIVE observation-reporter channel
+					// (`withObservationReporter` / `reportObservation`).
+					//
+					// The producer CONSERVES its own authority: the read-only
+					// classification (`isInspectionCommandInput`) and the
+					// per-command correlation. A reported fact is admitted
+					// ONLY when the incumbent read-only classification
+					// recognises the command as an inspection, so a mutation
+					// or execution can never carry an inspection observation.
+					//
+					// FAIL CLOSED: a producer that cannot prove a positive,
+					// COMPLETE terminal observation reports nothing, and
+					// absence is "NOT ESTABLISHED" — never "unchanged".
+					//
+					// The host's returned string is unchanged: the display
+					// bytes, the stdout/stderr semantics and the
+					// `command-job:<jobId>` evidence reference are preserved
+					// byte-for-byte. The job id is NOT deleted from the tool
+					// result to hide the defect.
+					// THE PRODUCER'S OWN CLASSIFICATION DECIDES WHETHER A
+					// REPORTER IS INSTALLED AT ALL.
+					//
+					// A reporter is installed ONLY for an inspection the
+					// incumbent read-only classifier recognises. A
+					// non-inspection command therefore receives the EXACT
+					// predecessor context object — the frozen trace-OFF
+					// neutrality contract (CORR01-1) is preserved, and the
+					// fact can never be carried by an execution or mutation.
+					const isShellInspection =
+						typeof command === "string" &&
+						isInspectionCommandInput({ commands: [command] });
+					let reportedObservation: ToolObservationFact | undefined;
+					const observationContext = isShellInspection
+						? withObservationReporter(indexedContext, (fact) => {
+								reportedObservation = fact;
+							})
+						: indexedContext;
 					const output = await withTimeout(
-						executor(command, cwd, indexedContext),
+						executor(command, cwd, observationContext),
 						timeoutMs,
 						`Command timed out after ${timeoutMs}ms`,
 					);
@@ -466,9 +528,8 @@ async function executeShellCommands(
 					// the runtime's round verdict still decides productivity from
 					// the incumbent classification.
 					const inspectionObservation =
-						typeof command === "string" &&
-						isInspectionCommandInput({ commands: [command] })
-							? { observation: { observationId: digestObservation(output) } }
+						isShellInspection && reportedObservation !== undefined
+							? { observation: reportedObservation }
 							: {};
 					return {
 						query,

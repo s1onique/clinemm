@@ -734,11 +734,22 @@ describe("default run_commands tool", () => {
 				query: "ls",
 				result: "ran:ls",
 				success: true,
-				// ACT-CLINEMM-ESPC-03 (B01/F01): a SUCCESSFUL read-only shell
-				// inspection now carries the additive trusted observation fact —
-				// a plain content digest of the delivered output. `ls` is a
-				// recognised inspection, so the fact is present.
-				observation: { observationId: digestObservation("ran:ls") },
+				// ACT-CLINEMM-ESPC-03-C1 (C01) — SUPERSEDED SEMANTICS NOTE
+				// (before/after).
+				//
+				// BEFORE (ESPC-03 / B01): `ls` is a recognised inspection, so
+				// this generic executor's returned string was digested by the
+				// producer and a fact was emitted.
+				//
+				// AFTER (ESPC-03-C1 / C01): that was C1-F01/C1-F02. The
+				// identity is derived at the boundary that jointly knows
+				// terminality, positivity and the RAW content (the host
+				// executor) and reaches the producer on the incumbent additive
+				// reporter channel. This generic executor establishes NOTHING
+				// about a terminal observation, so it establishes NO fact —
+				// absence is "not established", never "unchanged". The result
+				// envelope is otherwise unchanged (no raw-content egress, no
+				// new field).
 			},
 		]);
 		expect(execute).toHaveBeenCalledTimes(1);
@@ -854,11 +865,12 @@ describe("default run_commands tool", () => {
 				query: "pwd",
 				result: "ran:pwd",
 				success: true,
-				// ACT-CLINEMM-ESPC-03 (B01/F01): `pwd` is a recognised read-only
-				// inspection, so the additive observation fact is present. The
-				// structured argv command below is NOT an inspection by default,
-				// so it establishes no fact.
-				observation: { observationId: digestObservation("ran:pwd") },
+				// ACT-CLINEMM-ESPC-03-C1 (C01) — SUPERSEDED SEMANTICS NOTE
+				// (before/after): a generic executor that establishes no
+				// terminal observation establishes NO fact, for `pwd` exactly
+				// as for the structured argv command below. The producer's
+				// read-only classification still governs WHETHER a reported
+				// fact may be admitted.
 			},
 			{
 				query: "node --version",
@@ -994,11 +1006,10 @@ describe("default run_commands tool", () => {
 				query: "git status --short",
 				result: "ran:git status --short",
 				success: true,
-				// ACT-CLINEMM-ESPC-03 (B01/F01): a SUCCESSFUL read-only shell
-				// inspection carries the additive trusted observation fact.
-				observation: {
-					observationId: digestObservation("ran:git status --short"),
-				},
+				// ACT-CLINEMM-ESPC-03-C1 (C01) — SUPERSEDED SEMANTICS NOTE
+				// (before/after): no trusted observation fact is established
+				// by this generic executor. The short command echo in the
+				// result is unchanged, and no fact is fabricated from it.
 			},
 		]);
 	});

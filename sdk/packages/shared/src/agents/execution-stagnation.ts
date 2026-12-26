@@ -579,6 +579,29 @@ export interface ExecutionStagnationTerminalObservation {
 	 * still consumes the same single publication.
 	 */
 	readonly runRecoveryOpportunitiesEstablished?: number;
+	/**
+	 * ACT-CLINEMM-ESPC-03-C1 (C02) — THE INDEPENDENT FINITE CONTAINMENT OF
+	 * ENDLESS NOVEL INSPECTION, MADE VISIBLE AT THE TERMINAL BOUNDARY.
+	 *
+	 * WHY THE TERMINAL AUTHORITY MUST READ IT
+	 * ---------------------------------------
+	 * An admitted advancing inspection BREAKS the consecutive
+	 * non-advancement streak even when the reconnaissance continuation
+	 * entitlement is exhausted. The streak the terminal predicate reads is
+	 * therefore no longer a bound on a trajectory that keeps producing NEW
+	 * observations forever.
+	 *
+	 * This is that bound, carried from the SAME runtime-owned accounting the
+	 * decision seam reads, so the terminal authority and the admission
+	 * decision can never disagree about the effective limit.
+	 *
+	 * WHEN ABSENT
+	 * -----------
+	 * An older producer omits it. The terminal authority then keeps the
+	 * INCUMBENT behaviour exactly: no continuation-containment branch is
+	 * consulted and every existing consumer is unchanged.
+	 */
+	readonly exhaustedContinuationRounds?: number;
 }
 
 /**
@@ -1428,6 +1451,32 @@ export const EXECUTION_STAGNATION_DELIVERY_UNRESOLVED_REASON =
 	"execution_stagnation_recovery_undelivered";
 
 /**
+ * ACT-CLINEMM-ESPC-03-C1 (C02) — THE RECONNAISSANCE-CONTINUATION-EXHAUSTED
+ * REASON.
+ *
+ * WHY A DISTINCT REASON IS REQUIRED
+ * ---------------------------------
+ * `execution_stagnation_recovery_exhausted` asserts that the model was given
+ * its recovery opportunity and made NO PROGRESS. That claim is only TRUE
+ * when the consecutive non-advancement streak actually reached the
+ * threshold.
+ *
+ * An exhausted reconnaissance-continuation ENTITLEMENT is a DIFFERENT limit.
+ * It bounds how long a run may continue on the strength of NEW evidence
+ * alone; it says NOTHING about whether the run was making progress — an
+ * over-bound trajectory is by construction making progress on every round.
+ * Reporting it under the stagnation reason would assert five consecutive
+ * non-advances that were never observed.
+ *
+ * So the over-bound continuation surfaces under its OWN bounded identifier,
+ * at the incumbent decision seam and through the incumbent
+ * `allowance_exhausted` kind. It is NOT a new stop authority: it grants no
+ * message, no model request, no resource and no disposition of its own.
+ */
+export const EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON =
+	"execution_stagnation_reconnaissance_continuation_exhausted";
+
+/**
  * Decide whether a run whose execution is stagnating must STOP.
  *
  * The function is PURE: it reads only the observation it is given and
@@ -1520,6 +1569,47 @@ export function decideExecutionStagnationTermination(
 	//     keep governing.
 	const threshold = Math.max(1, Math.floor(policy.unproductiveRoundThreshold));
 	if (observation.unproductiveRounds < threshold) {
+		// ACT-CLINEMM-ESPC-03-C1 (C02) — THE INDEPENDENT FINITE CONTAINMENT
+		// OF ENDLESS NOVEL INSPECTION, AT THE TERMINAL BOUNDARY.
+		//
+		// THE DEFECT THIS REPAIRS (C1-F03)
+		// --------------------------------
+		// An admitted advancing inspection BREAKS the consecutive
+		// non-advancement streak even when the reconnaissance continuation
+		// entitlement is exhausted — because it really did establish
+		// something the run had not seen. Truthful attribution on its own
+		// would leave a trajectory that keeps producing NEW observations
+		// forever with NO bound at all, because the streak this predicate
+		// reads is the only containment the terminal authority consults.
+		//
+		// THE INDEPENDENT BOUND
+		// ---------------------
+		// `exhaustedContinuationRounds` counts CONSECUTIVE admitted-novel
+		// inspections whose finite continuation entitlement was already
+		// spent. The INCUMBENT policy threshold bounds it — the same value,
+		// so no threshold is inflated and no new constant is introduced —
+		// and it is read from the SAME runtime-owned accounting as the
+		// admission decision, so the two can never disagree.
+		//
+		// THE REASON IS TRUTHFUL
+		// ----------------------
+		// The stop names the RECONNAISSANCE-CONTINUATION limit, never the
+		// stagnation reason: this trajectory was making progress on every
+		// round, so asserting consecutive non-advancement — or a delivered
+		// recovery opportunity — would be a false claim about what was
+		// observed. Nothing is claimed about delivered recovery guidance.
+		//
+		// It preempts NOTHING: `awaiting` / `edited` / `executed` already
+		// returned above, the disabled-policy case returned above, and
+		// operator stop, resource authority and terminal absorption are
+		// untouched. An older producer that omits the fact keeps the
+		// incumbent behaviour exactly.
+		if ((observation.exhaustedContinuationRounds ?? 0) >= threshold) {
+			return {
+				kind: "terminate",
+				reason: EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON,
+			};
+		}
 		return { kind: "continue" };
 	}
 	// ---- (3) AUTHORIZED REMAINING RECOVERY ----
@@ -2029,6 +2119,17 @@ export type ExecutionStagnationDecision =
 	| {
 			readonly kind: "allowance_exhausted";
 			readonly unproductiveRounds: number;
+			/**
+			 * ACT-CLINEMM-ESPC-03-C1 (C02) — WHICH LIMIT BINDS.
+			 *
+			 * An exhaustion decision must be TRUTHFUL about the limit that
+			 * produced it. The incumbent recovery-allowance exhaustion is
+			 * the ABSENT case (an older producer omits the field); the
+			 * reconnaissance-continuation case names its OWN limit, so a
+			 * consumer never presents an exhausted continuation ENTITLEMENT
+			 * as five consecutive non-advances it never observed.
+			 */
+			readonly reason?: string;
 	  };
 
 /**
@@ -2193,6 +2294,32 @@ export interface ExecutionStagnationAccounting {
 	 * times the streak may be spared by novelty.
 	 */
 	readonly noveltyAdvances: number;
+	/**
+	 * ACT-CLINEMM-ESPC-03-C1 (C02) — THE INDEPENDENT FINITE CONTAINMENT OF
+	 * ENDLESS NOVEL INSPECTION.
+	 *
+	 * WHY A SEPARATE FACT IS REQUIRED
+	 * -------------------------------
+	 * An admitted advancing inspection BREAKS the consecutive
+	 * non-advancement streak even when the reconnaissance continuation
+	 * entitlement is exhausted — because it really did establish something
+	 * the run had not seen. But the streak is then no longer a bound on a
+	 * trajectory that keeps producing NEW observations forever.
+	 *
+	 * This is that bound: the count of CONSECUTIVE admitted-novel
+	 * inspections that were NOT granted a continuation grace because the
+	 * finite entitlement was already spent. It is bounded by the incumbent
+	 * policy threshold at the decision seam
+	 * (`decideExecutionStagnation`), which reports the exhaustion under the
+	 * DISTINCT `EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON`, so
+	 * the stop names the limit that actually binds.
+	 *
+	 * It is CONSERVED (reset to zero) by qualified progress, exactly like
+	 * the streak, and it is NEVER a substitute for the streak: it counts
+	 * only over-bound novel inspections, never genuine repeats, failures or
+	 * tool-less rounds, which keep charging the streak itself.
+	 */
+	readonly exhaustedContinuationRounds: number;
 }
 
 /**
@@ -2229,6 +2356,7 @@ export function createExecutionStagnationAccounting(): ExecutionStagnationAccoun
 		observationIds: [],
 		seenObservationIds: [],
 		noveltyAdvances: 0,
+		exhaustedContinuationRounds: 0,
 	};
 }
 
@@ -3007,6 +3135,59 @@ export function foldExecutionRound(
 	const roundEstablishedNewEvidence =
 		observation.productivity === "inspected" &&
 		advanceVerdict.establishedNewEvidence;
+	if (roundEstablishedNewEvidence && !advanceVerdict.continuationGranted) {
+		// ACT-CLINEMM-ESPC-03-C1 (C02) — THE TRUTHFUL ATTRIBUTION AT THE
+		// EXHAUSTED-ENTITLEMENT BOUNDARY.
+		//
+		// THE DEFECT THIS REPAIRS (C1-F03)
+		// --------------------------------
+		// Before this branch existed, an admitted-novel inspection whose
+		// finite continuation ENTITLEMENT was already spent FELL THROUGH to
+		// the generic `unproductiveRounds + 1` path. The round really did
+		// establish something the run had never seen, yet it was charged to
+		// the CONSECUTIVE NON-ADVANCEMENT streak and could yield a
+		// stagnation diagnosis asserting "five consecutive rounds produced
+		// no productive step" when every one of them had advanced.
+		//
+		// THE RULE
+		// --------
+		// The new-evidence FACT is a property of the OBSERVATION; the
+		// continuation ENTITLEMENT is a property of the finite budget. They
+		// do not collapse into one another:
+		//
+		//   - the round is NOT a non-advancing round, so the consecutive
+		//     streak is BROKEN (reset to zero) — advancing evidence breaks
+		//     the streak even when the entitlement is exhausted;
+		//   - NO grace is granted and NONE is charged beyond the finite
+		//     bound: `noveltyAdvances` is CONSERVED exactly, so the
+		//     entitlement can never be inflated by novelty;
+		//   - the EPISODE and RUN-scoped charges and the recovery-opportunity
+		//     identity are CONSERVED — a reconnaissance grace is not a
+		//     resolved episode, not a verified edit and not completion;
+		//   - the FINITE CONTAINMENT of endless novel inspection is carried
+		//     by `exhaustedContinuationRounds`, which the incumbent decision
+		//     seam bounds and reports under its OWN distinct reason.
+		return {
+			unproductiveRounds: 0,
+			instructionsInjected: accounting.instructionsInjected,
+			runInstructionsInjected: accounting.runInstructionsInjected,
+			toolNames: [...accounting.toolNames, ...observation.toolNames],
+			editAttempts: accounting.editAttempts + observation.editAttempts,
+			observationIds: mergeObservationHistory(
+				accounting.observationIds,
+				observation.observationIds,
+			),
+			seenObservationIds: mergeObservationHistory(
+				accounting.seenObservationIds,
+				observation.observationIds,
+			),
+			// THE ENTITLEMENT IS CONSERVED, never charged beyond the bound.
+			noveltyAdvances: accounting.noveltyAdvances,
+			// THE INDEPENDENT FINITE CONTAINMENT advances.
+			exhaustedContinuationRounds:
+				accounting.exhaustedContinuationRounds + 1,
+		};
+	}
 	if (roundEstablishedNewEvidence && advanceVerdict.continuationGranted) {
 		return {
 			// ESPC-01: AN ADVANCING ROUND CARRIES NO STAGNATION DEBT.
@@ -3114,6 +3295,10 @@ export function foldExecutionRound(
 			// observation. The novelty event that benefits from the grace is
 			// exactly the event that spends it.
 			noveltyAdvances: accounting.noveltyAdvances + 1,
+			// An entitled advance also breaks any over-bound continuation
+			// run: the independent containment counts CONSECUTIVE over-bound
+			// novel inspections only.
+			exhaustedContinuationRounds: 0,
 		};
 	}
 	if (
@@ -3218,6 +3403,9 @@ export function foldExecutionRound(
 			// grace still costs the streak a unit, so every reconnaissance
 			// phase is bounded by the incumbent threshold.
 			noveltyAdvances: 0,
+			// Qualified progress RESOLVES the episode, so the independent
+			// containment of over-bound continuation is discharged too.
+			exhaustedContinuationRounds: 0,
 		};
 	}
 	return {
@@ -3265,6 +3453,12 @@ export function foldExecutionRound(
 		// path, so the consumed count can never drift from the number of
 		// graces actually granted.
 		noveltyAdvances: accounting.noveltyAdvances,
+		// ACT-CLINEMM-ESPC-03-C1 (C02): a genuine NON-ADVANCING round (a
+		// repeat, a failure, a tool-less round) is NOT an over-bound novel
+		// inspection, so the independent continuation-containment count is
+		// CONSERVED — it counts consecutive over-bound NOVEL rounds only,
+		// and never becomes a substitute bound for the streak.
+		exhaustedContinuationRounds: accounting.exhaustedContinuationRounds,
 	};
 }
 
@@ -3287,6 +3481,43 @@ export function decideExecutionStagnation(
 	}
 	const threshold = Math.max(1, Math.floor(policy.unproductiveRoundThreshold));
 	if (accounting.unproductiveRounds < threshold) {
+		// ACT-CLINEMM-ESPC-03-C1 (C02) — THE INDEPENDENT FINITE BOUND ON
+		// ENDLESS NOVEL INSPECTION.
+		//
+		// THE DEFECT THIS REPAIRS (C1-F03)
+		// --------------------------------
+		// Breaking the consecutive streak on an admitted advancing
+		// inspection is TRUTHFUL, but on its own it would leave a
+		// trajectory that keeps producing NEW observations forever with no
+		// bound at all: the streak it keeps breaking is the only incumbent
+		// containment the decision seam reads.
+		//
+		// THE INDEPENDENT BOUND
+		// ---------------------
+		// `exhaustedContinuationRounds` counts CONSECUTIVE admitted-novel
+		// inspections for which the finite reconnaissance-continuation
+		// entitlement was already spent. The incumbent policy threshold
+		// bounds it — the SAME threshold value, so no new constant and no
+		// threshold inflation — and the exhaustion is reported under its OWN
+		// reason, so the decision never asserts consecutive non-advancement
+		// that was not observed.
+		//
+		// It applies from the FIRST over-bound round, so there is no
+		// once-per-episode exemption and no counter reset that could make
+		// continuation infinite.
+		//
+		// It does not preempt an independently reachable authorized
+		// intervention: it is the SAME `allowance_exhausted` kind the
+		// incumbent seam already routes to the terminal authority, and the
+		// incumbent R1/R2 ordering, operator stop, resource authority and
+		// terminal absorption are untouched.
+		if (accounting.exhaustedContinuationRounds >= threshold) {
+			return {
+				kind: "allowance_exhausted",
+				unproductiveRounds: accounting.unproductiveRounds,
+				reason: EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON,
+			};
+		}
 		return { kind: "none" };
 	}
 	const maxEpisodeInstructions = Math.max(0, policy.maxRecoveryInstructions);
@@ -3423,5 +3654,10 @@ export function applyExecutionStagnationDecision(
 		// number of injections a run may receive stays bounded by the policy
 		// for the WHOLE run.
 		noveltyAdvances: accounting.noveltyAdvances,
+		// ACT-CLINEMM-ESPC-03-C1 (C02): an INJECTION starts a fresh streak
+		// inside the SAME episode, so the over-bound continuation run is
+		// discharged. The finite ENTITLEMENT (`noveltyAdvances`) above is
+		// conserved: an injection never buys new continuation grace.
+		exhaustedContinuationRounds: 0,
 	};
 }

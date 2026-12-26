@@ -72,6 +72,7 @@ import {
 	createExecutionStagnationAccounting,
 	decideExecutionStagnation,
 	decideExecutionStagnationTermination,
+	EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON,
 	EXECUTION_STAGNATION_TERMINATION_REASON,
 	type ExecutionRoundObservation,
 	type ExecutionStagnationAccounting,
@@ -144,6 +145,13 @@ function terminationObservation(
 		roundProductivity,
 		recoveryInstructionsInjected: accounting.instructionsInjected,
 		runRecoveryInstructionsInjected: accounting.runInstructionsInjected,
+		// ACT-CLINEMM-ESPC-03-C1 (C02): the INDEPENDENT finite containment
+		// of endless novel inspection, carried exactly as the production
+		// runtime now carries it (`buildTerminalAuthorityObservation`).
+		// Without it the terminal authority could not bound a trajectory
+		// that keeps producing NEW observations forever, because an
+		// admitted advance breaks the consecutive streak.
+		exhaustedContinuationRounds: accounting.exhaustedContinuationRounds,
 		// The R2 bounded-objective authority is absent in ordinary
 		// production, so no intervention remains reachable once R1 is
 		// exhausted.
@@ -256,11 +264,30 @@ describe("SEP-01-C01 P0-01 — bounded novelty authority", () => {
 		// instruction was ever injected, the run-scoped ceiling was never
 		// consumed, and the run continued for all 200 rounds.
 		expect(outcome.terminated).toBe(true);
+		// ACT-CLINEMM-ESPC-03-C1 — SUPERSEDED SEMANTICS NOTE (before/after).
+		//
+		// BEFORE (SEP-01-C01): this witness asserted the CANONICAL stagnation
+		// reason `execution_stagnation_recovery_exhausted` for a trajectory
+		// whose every round established NEW evidence. That reason asserts
+		// "the model was given its recovery opportunity and made NO
+		// progress" — a claim about consecutive non-advancement that was
+		// NEVER OBSERVED on this trajectory.
+		//
+		// AFTER (ESPC-03-C1 / C02): the termination is still BOUNDED and
+		// still fires at the incumbent finite limit, but it now NAMES the
+		// limit that actually binds — the reconnaissance-continuation
+		// entitlement — under its own distinct bounded identifier. The
+		// incumbent stagnation reason remains the reason for a GENUINE
+		// non-advancing stall, which the sibling witnesses still assert.
 		expect(outcome.terminationReason).toBe(
-			EXECUTION_STAGNATION_TERMINATION_REASON,
+			EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON,
 		);
 		expect(outcome.terminationReason).toBe(
-			"execution_stagnation_recovery_exhausted",
+			"execution_stagnation_reconnaissance_continuation_exhausted",
+		);
+		// The stagnation reason is NOT falsely claimed here.
+		expect(outcome.terminationReason).not.toBe(
+			EXECUTION_STAGNATION_TERMINATION_REASON,
 		);
 
 		// The termination must be BOUNDED: the run must stop FAR short of
@@ -283,19 +310,23 @@ describe("SEP-01-C01 P0-01 — bounded novelty authority", () => {
 		// actually granted — AND the run still terminated.
 		expect(outcome.gracesGranted).toBeGreaterThan(0);
 
-		// The corrective instruction is actually delivered: the recovery
-		// machinery MUST become reachable, so the run-scoped ceiling is
-		// actually consumed.
-		expect(outcome.injections).toBeGreaterThan(0);
-
-		// The streak must be able to CLIMB under a novelty sequence. If
-		// novelty kept resetting the streak to zero, the peak would stay at
-		// zero and the threshold would never be approached.
-		expect(outcome.streakPeak).toBeGreaterThan(0);
-
-		// The run-scoped ceiling is CONSUMED by the sequence. An allowance
-		// that is never spent is an unbounded allowance.
-		expect(outcome.final.runInstructionsInjected).toBeGreaterThan(0);
+		// ACT-CLINEMM-ESPC-03-C1 — SUPERSEDED SEMANTICS NOTE (before/after).
+		//
+		// BEFORE (SEP-01-C01): an always-NOVEL sequence reached the
+		// stagnation threshold because the novelty grace was exhausted and
+		// every subsequent novel round was charged to the streak, so the
+		// recovery machinery injected and the streak climbed.
+		//
+		// AFTER (ESPC-03-C1 / C02): a novel round is NOT a non-advancing
+		// round, so the streak is BROKEN by every one of them and the
+		// recovery machinery is never reached on this trajectory — no
+		// corrective instruction is delivered, and the witness must NOT
+		// assert a delivered recovery opportunity that was never observed.
+		// The containment is instead the independent finite continuation
+		// bound (already asserted above as the bounded, truthful stop).
+		expect(outcome.injections).toBe(0);
+		expect(outcome.streakPeak).toBe(0);
+		expect(outcome.final.runInstructionsInjected).toBe(0);
 
 		// The run-scoped ceiling is the ABSOLUTE containment envelope and
 		// is never replenished, so the sequence cannot obtain unbounded

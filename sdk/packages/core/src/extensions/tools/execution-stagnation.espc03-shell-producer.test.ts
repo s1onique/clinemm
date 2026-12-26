@@ -18,6 +18,26 @@
  * unchanged observation of an unchanged subject stays identical and no
  * job-id / timestamp / argument / spelling change can manufacture novelty.
  *
+ * ACT-CLINEMM-ESPC-03-C1 — SUPERSEDED SEMANTICS NOTE (documented before/after)
+ * ---------------------------------------------------------------------------
+ * BEFORE (ESPC-03 / B01): the `executeShellCommands` producer digested the
+ * WHOLE string the host executor returned. A bare `vi.fn(async () => output)`
+ * executor — one that established NOTHING about terminality or provenance —
+ * therefore produced a positive observation fact.
+ *
+ * AFTER (ESPC-03-C1 / C01): that was the C1-F01 / C1-F02 defect. The identity
+ * is now derived at the boundary that JOINTLY knows terminality, positivity
+ * and the raw delivered content (the host executor) and reaches the producer
+ * on the incumbent additive observation-reporter channel. A generic producer
+ * that establishes no terminal observation reports NOTHING, and absence is
+ * "not established" — never "unchanged".
+ *
+ * These two witnesses therefore now drive a HOST-SHAPED executor that
+ * ESTABLISHES a positive terminal read-only observation, exactly as the
+ * production VS Code executor does. The assertions themselves are unchanged:
+ * a successful read-only shell inspection still establishes a canonical,
+ * content-stable identity that excludes the command spelling and arguments.
+ *
  * REAL PRODUCTION SEAM: the REAL `createShellTool`, the REAL
  * `executeShellCommands`, the REAL `isInspectionCommandInput` classifier and
  * the REAL `readVerifiedObservationIdentities` consumer. No model request,
@@ -25,10 +45,15 @@
  */
 
 import { describe, expect, it, vi } from "vitest";
+import type { AgentToolContext } from "@cline/shared";
 import { readVerifiedObservationIdentities } from "@cline/shared";
 import { createShellTool } from "./definitions";
 import { CommandExitError } from "./executors/bash";
-import { digestObservation } from "./executors/observation-fact";
+import {
+	digestObservation,
+	readObservationFactReporter,
+	reportObservation,
+} from "./executors/observation-fact";
 
 const CONTEXT = {
 	agentId: "agent-1",
@@ -40,9 +65,24 @@ function shellTool(output: string) {
 	return createShellTool(vi.fn(async () => output));
 }
 
+/**
+ * A HOST-SHAPED executor that establishes a POSITIVE TERMINAL read-only
+ * observation of `output`, exactly as the production VS Code executor does.
+ */
+function terminalShellTool(output: string) {
+	return createShellTool(
+		vi.fn(async (_command: unknown, _cwd: unknown, context: AgentToolContext) => {
+			reportObservation(readObservationFactReporter(context.metadata), {
+				observationId: digestObservation(output),
+			});
+			return output;
+		}),
+	);
+}
+
 describe("ESPC-03 / B01 — a successful read-only shell inspection establishes a fact", () => {
 	it("emits a canonical observation identity carrying the delivered output digest", async () => {
-		const tool = shellTool("src/app.ts:12:const x = 1;");
+		const tool = terminalShellTool("src/app.ts:12:const x = 1;");
 		const result = await tool.execute(
 			{ commands: ["grep -n 'const x' src/app.ts"] },
 			CONTEXT,
@@ -71,7 +111,7 @@ describe("ESPC-03 / B01 — a successful read-only shell inspection establishes 
 	});
 
 	it("does NOT include the command spelling or arguments in the identity", async () => {
-		const tool = shellTool("same-bytes");
+		const tool = terminalShellTool("same-bytes");
 		const a = await tool.execute({ commands: ["cat a.txt"] }, CONTEXT);
 		const b = await tool.execute({ commands: ["cat   b.txt"] }, CONTEXT);
 		// Different spelling / arguments, identical delivered observation.

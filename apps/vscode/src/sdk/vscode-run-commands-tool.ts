@@ -18,9 +18,12 @@
 import {
 	CommandExitError,
 	createShellTool,
+	digestObservation,
 	MAX_COMMAND_OUTPUT_CHARS,
+	readObservationFactReporter,
 	reportCommandProcessObservation,
 	reportFilesystemPermissionObservation,
+	reportObservation,
 	type ShellExecutor,
 	type StructuredCommandInput,
 	truncateCommandOutput,
@@ -1092,6 +1095,33 @@ export async function executeForeground(
 			// It is resolved at call time and NEVER invented: a host that
 			// allocates no managed job returns undefined, and the result then
 			// carries no identity line at all — the truthful state.
+			// ACT-CLINEMM-ESPC-03-C1 (C01) — THE TRUSTED TERMINAL OBSERVATION
+			// IDENTITY.
+			//
+			// THIS IS THE BOUNDARY THAT JOINTLY KNOWS:
+			//   - TERMINALITY and POSITIVITY: the terminal's completion
+			//     details were observed, the command did not detach
+			//     (`detachedLog === undefined`), the terminal did not close
+			//     mid-command, completion was not unobserved and the observed
+			//     exit code is exactly 0 — every other outcome threw above;
+			//   - the RAW delivered content: `output` is the command's own
+			//     stdout/stderr, BEFORE this host appends its volatile
+			//     `[command-job-id] <id>` presentation line below.
+			//
+			// The identity is therefore a STABLE CONTENT DIGEST: the same
+			// delivered observation obtained by two different managed-job
+			// occurrences is the SAME evidence. The presentation line is
+			// still appended byte-for-byte — the job reference is never
+			// deleted to hide the defect.
+			//
+			// ABSENCE IS "NOT ESTABLISHED": a non-zero exit, a cancelled or
+			// detached or unobserved completion, a spawn failure and the
+			// background RUNNING handoff report NOTHING here.
+			if (foregroundTerminalState === "exited" && observedExitCode === 0) {
+				reportObservation(readObservationFactReporter(observationMetadata), {
+					observationId: digestObservation(output),
+				})
+			}
 			const foregroundJobId = resolveForegroundManagedJobId({
 				getForegroundManagedJobId,
 			})
@@ -2925,7 +2955,24 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 				// terminal snapshot), so NO second terminal observation is
 				// emitted here — a duplicate terminal record for the same
 				// execution would violate the cardinality contract.
+				// ACT-CLINEMM-ESPC-03-C1 (C01) — THE BACKGROUND FAST-PATH
+				// TERMINAL OBSERVATION IDENTITY.
+				//
+				// `start.state === "exited" && start.exitCode === 0` is the ONLY
+				// positive terminal outcome of the managed job. The identity is
+				// the digest of `combinedOutput` — the job's own delivered
+				// output — taken BEFORE the host appends its volatile
+				// `[command-job-id] <jobId>` presentation line below.
+				//
+				// The RUNNING handoff above returned a JSON envelope with
+				// `status: "running"` and reported NOTHING: a resolved promise
+				// is not a terminal outcome. The deadline_exceeded, cancelled,
+				// spawn_failed, containment_failed and non-zero exit branches
+				// below throw and report NOTHING.
 				if (start.state === "exited" && start.exitCode === 0) {
+					reportObservation(readObservationFactReporter(context.metadata), {
+						observationId: digestObservation(combinedOutput),
+					})
 					// ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01-CORRECTION-01
 					// (RER-01 C1): the foreground TERMINAL result must expose
 					// the job id.

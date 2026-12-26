@@ -1299,6 +1299,15 @@ export {
 	type DefaultToolName,
 	DefaultToolNames,
 	type DefaultToolsConfig,
+	// ACT-CLINEMM-ESPC-03-C1 (C01): the VERIFIED OBSERVATION FACT channel.
+	// A host shell executor that jointly knows terminality, positivity and the
+	// raw delivered content reports the STABLE observation identity here.
+	digestObservation,
+	OBSERVATION_REPORTER_METADATA_KEY,
+	type ObservationFactReporter,
+	readObservationFactReporter,
+	reportObservation,
+	withObservationReporter,
 	type EditFileInput,
 	type EditorExecutor,
 	type EditorExecutorOptions,

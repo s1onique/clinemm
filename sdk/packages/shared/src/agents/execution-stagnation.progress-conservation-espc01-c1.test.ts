@@ -51,6 +51,7 @@ import {
 	createExecutionStagnationAccounting,
 	decideExecutionStagnation,
 	decideExecutionStagnationTermination,
+	EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON,
 	EXECUTION_STAGNATION_TERMINATION_REASON,
 	type ExecutionRoundObservation,
 	type ExecutionStagnationAccounting,
@@ -136,6 +137,10 @@ function terminationObservation(
 		roundProductivity,
 		recoveryInstructionsInjected: accounting.instructionsInjected,
 		runRecoveryInstructionsInjected: accounting.runInstructionsInjected,
+		// ACT-CLINEMM-ESPC-03-C1 (C02): the INDEPENDENT finite containment
+		// of endless novel inspection, carried exactly as the production
+		// runtime now carries it (`buildTerminalAuthorityObservation`).
+		exhaustedContinuationRounds: accounting.exhaustedContinuationRounds,
 		// The R2 bounded-objective authority is absent in ordinary
 		// production, so no intervention remains reachable once R1 is
 		// exhausted.
@@ -287,12 +292,28 @@ describe("ESPC-01-C1 — the factual / authority boundary", () => {
 			inspectedRoundFromProducer("read_files", "brand-new"),
 		);
 
-		// BOTH ARE CHARGED TO THE STREAK: the grace is spent, so neither
-		// enjoys a free reconnaissance round. This is the CONTINUATION
-		// BOUND, and it is what keeps novel-but-irrelevant activity
-		// bounded.
+		// ACT-CLINEMM-ESPC-03-C1 — SUPERSEDED SEMANTICS NOTE (before/after).
+		//
+		// BEFORE (ESPC-01-C1): BOTH rounds were charged to the streak, so the
+		// NOVEL round and the REPEATED round were indistinguishable in the
+		// streak even though only one of them was a non-advancing round.
+		//
+		// AFTER (ESPC-03-C1 / C02): only the genuine REPEAT is charged. The
+		// novel round really did establish something the run had not seen, so
+		// it is NOT a non-advancing round: it BREAKS the streak. The
+		// continuation bound is still enforced — by the independent
+		// `exhaustedContinuationRounds` containment, which is what keeps
+		// novel-but-irrelevant activity bounded — and NO grace is charged
+		// beyond the finite entitlement.
 		expect(repeated.unproductiveRounds).toBe(accounting.unproductiveRounds + 1);
-		expect(novel.unproductiveRounds).toBe(accounting.unproductiveRounds + 1);
+		expect(novel.unproductiveRounds).toBe(0);
+		expect(novel.noveltyAdvances).toBe(accounting.noveltyAdvances);
+		expect(novel.exhaustedContinuationRounds).toBe(
+			accounting.exhaustedContinuationRounds + 1,
+		);
+		expect(repeated.exhaustedContinuationRounds).toBe(
+			accounting.exhaustedContinuationRounds,
+		);
 
 		// ...but they are DISTINGUISHABLE, and this is the ACT's
 		// requirement that continuation-budget exhaustion must not be
@@ -343,8 +364,21 @@ describe("ESPC-01-C1 — the factual / authority boundary", () => {
 
 		// THE INDEPENDENT EXECUTION LIMIT FIRED.
 		expect(terminated).toBe(true);
-		expect(terminationReason).toBe(EXECUTION_STAGNATION_TERMINATION_REASON);
-		expect(terminationReason).toBe("execution_stagnation_recovery_exhausted");
+		// ACT-CLINEMM-ESPC-03-C1 — SUPERSEDED SEMANTICS NOTE (before/after).
+		//
+		// BEFORE (ESPC-01-C1): an ALWAYS-NOVEL trajectory was terminated
+		// under the STAGNATION reason, which asserts consecutive
+		// non-advancement — a thing this trajectory never exhibited.
+		//
+		// AFTER (ESPC-03-C1 / C02): the stop is still bounded and still
+		// fires at the incumbent finite limit; it now names the limit that
+		// actually binds.
+		expect(terminationReason).toBe(
+			EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON,
+		);
+		expect(terminationReason).toBe(
+			"execution_stagnation_reconnaissance_continuation_exhausted",
+		);
 
 		// IT IS BOUNDED: the run stopped FAR short of the horizon it was
 		// given, so the termination is the bound's own effect.

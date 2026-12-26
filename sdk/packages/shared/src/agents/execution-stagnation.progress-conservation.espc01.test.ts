@@ -49,6 +49,7 @@ import {
 	createExecutionStagnationAccounting,
 	decideExecutionStagnation,
 	decideExecutionStagnationTermination,
+	EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON,
 	EXECUTION_STAGNATION_TERMINATION_REASON,
 	type ExecutionRoundObservation,
 	type ExecutionRoundProductivity,
@@ -145,6 +146,12 @@ function drive(
 				roundProductivity: observation.productivity,
 				recoveryInstructionsInjected: accounting.instructionsInjected,
 				runRecoveryInstructionsInjected: accounting.runInstructionsInjected,
+				// ACT-CLINEMM-ESPC-03-C1 (C02): the INDEPENDENT finite
+				// containment of endless novel inspection, carried exactly as
+				// the production runtime now carries it
+				// (`buildTerminalAuthorityObservation`).
+				exhaustedContinuationRounds:
+					accounting.exhaustedContinuationRounds,
 				// The R2 bounded-objective authority is absent in ordinary
 				// production, so no intervention remains reachable once R1
 				// is exhausted.
@@ -327,18 +334,41 @@ describe("ESPC-01 — E: novel but irrelevant observations cannot create unlimit
 		);
 
 		expect(outcome.terminated).toBe(true);
+		// ACT-CLINEMM-ESPC-03-C1 — SUPERSEDED SEMANTICS NOTE (before/after).
+		//
+		// BEFORE (ESPC-01): this witness asserted the CANONICAL stagnation
+		// reason for an every-round-NEW trajectory. That reason asserts
+		// consecutive non-advancement the trajectory never exhibited.
+		//
+		// AFTER (ESPC-03-C1 / C02): the stop still fires at the incumbent
+		// finite limit, but it NAMES the limit that binds — the
+		// reconnaissance-continuation entitlement. The genuine-stall reason
+		// is still asserted by the sibling "never advances at all" witness.
 		expect(outcome.terminalReason).toBe(
-			EXECUTION_STAGNATION_TERMINATION_REASON,
+			EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON,
 		);
 
 		// The termination is BOUNDED: the run stopped far short of the
 		// horizon it was given.
 		expect(outcome.terminalIteration).toBeLessThan(budget + 200);
 
-		// The reconnaissance mechanism was genuinely live, and the run's
-		// own recovery budget was actually exercised before the stop.
+		// The reconnaissance mechanism was genuinely live: a grace was
+		// actually granted before the finite entitlement was spent.
 		expect(outcome.graces).toBeGreaterThan(0);
-		expect(outcome.injections).toBeGreaterThan(0);
+		// ACT-CLINEMM-ESPC-03-C1 — SUPERSEDED SEMANTICS NOTE (before/after).
+		//
+		// BEFORE (ESPC-01): the all-novel sequence reached the stagnation
+		// threshold and the recovery machinery injected, so this witness
+		// asserted a delivered corrective instruction.
+		//
+		// AFTER (ESPC-03-C1 / C02): every round established NEW evidence, so
+		// the consecutive streak is broken on every round and the recovery
+		// machinery is never reached. Asserting a delivered recovery
+		// opportunity here would assert something never observed. The stop
+		// is still bounded and still fires — under the truthful
+		// continuation-entitlement reason — and the absolute containment
+		// envelope is untouched.
+		expect(outcome.injections).toBe(0);
 		expect(outcome.final.runInstructionsInjected).toBeLessThanOrEqual(
 			INCIDENT_POLICY.maxTotalRecoveryInstructions ?? 0,
 		);
