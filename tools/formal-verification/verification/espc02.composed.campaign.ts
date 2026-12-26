@@ -1901,6 +1901,9 @@ const CHILD_MUTANTS_RUNNER = "tools/formal-verification/verification/espc02c1.mu
 const F02_MODEL_REL = "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy";
 const F08_MODEL_REL = "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy";
 
+// ACT-CLINEMM-ESPC-03-C1-C6 — W3: MF01/MF02 are the two concrete F01/F02 MODEL
+// REGRESSIONS the ACT requires: each restores the superseded equation and must
+// be rejected by a NAMED lemma.
 const PARENT_MUTANT_IDS = [
 	"M1-admit-unsupported-evidence",
 	"M2-duplicate-buys-credit",
@@ -1908,6 +1911,8 @@ const PARENT_MUTANT_IDS = [
 	"M4-terminal-below-threshold-or-with-authority",
 	"M5-erase-admitted-evidence",
 	"M6-empty-history-guard-restored",
+	"MF01-independent-cause-removed",
+	"MF02-inject-preserves-overbound",
 ] as const;
 
 interface ChildMutantExpectation {
