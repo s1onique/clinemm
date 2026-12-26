@@ -1116,6 +1116,133 @@ function admitsVtk10ProvenanceSupersession(
 	return true;
 }
 
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C14 — SCOPE-LOCAL fresh-supersession admission for the
+ * ESPC composed-proof subject.
+ *
+ * The accepted-receipt index STILL carries the HISTORICAL C1-C1 ESPC row
+ * (ACC-CQ03-ESPC02-EPISTEMIC-PROGRESS-AUTHORITY-54911181481b, committed subject
+ * fc57a85f…). Under this act's execution-owner identity and the expanded
+ * MEASURED W1 closure that receipt is refused by the status authority with
+ * exactly two diagnostics — ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE (the
+ * incumbent acceptance id) and ESPC_BINDING_ACCEPTANCE_NOT_INDEXED (the subject
+ * id) — so the status is UNKNOWN and the incumbent can never become CURRENT.
+ *
+ * The bare first-candidate admission deliberately requires the ZERO-ENTRY
+ * not-indexed refusal (one reason only), so it cannot admit this subject while
+ * the historical row is indexed; the observed canonical run reported exactly
+ * SELECTION_UNKNOWN_BASELINE_NOT_UNDERSTOOD for that reason.
+ *
+ * For THIS EXACT subject, declared scope and audited incumbent row ONLY, that
+ * refusal is understood: the registered composed-proof route is about to acquire
+ * a FRESH superseding accepted receipt for the ACTUAL committed subject. The
+ * predecessor is never reused, promoted or edited.
+ *
+ * The incumbent identity is read ONLY from the AUTHORITATIVE evaluated committed
+ * accepted-receipt index; it is never taken from a receipt, an environment
+ * override, caller-supplied JSON or the refusal's own detail strings. When that
+ * index context is absent, the admission refuses.
+ *
+ * Everything else stays a refusal: any altered/absent/extra index row, any other
+ * refusal code or count, any other subject, scope, registration class or binding
+ * kind never receives this admission.
+ */
+const ESPC_SUPERSESSION_ADMISSION = {
+	subjectId: ESPC02_SUBJECT_ID,
+	scope: ESPC02_CANONICAL_SCOPE,
+	/** The audited incumbent index tuple (verified against the evaluated index). */
+	incumbent: {
+		acceptanceId: "ACC-CQ03-ESPC02-EPISTEMIC-PROGRESS-AUTHORITY-54911181481b",
+		subjectId: ESPC02_SUBJECT_ID,
+		qualificationScope: ESPC02_CANONICAL_SCOPE,
+		requestedScope: ESPC02_CANONICAL_SCOPE,
+		acceptanceState: "ACCEPTED",
+		acceptedByAct: "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+		receiptPath:
+			".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1-ESPC-SELECTIVE-ROUTE-AND-ACCEPTED-CURRENT-CLOSURE-01/invocation-fc57a85f61df/campaign-receipt.json",
+		receiptSha256: "43b88ba844edf2837c5035ec7a3ddc1a2439a1311914200007790d262d6825c3",
+		inputFingerprint: "5a637fddd67e34bb2e0b6389393062af54552bb806f72f49f7d2fc595522d49c",
+		qualifiedSubjectCommit: "fc57a85f61df3d42b9bda6775b36f0f6a1ba1427",
+		qualifiedSubjectTree: "d267d628acf69829dd6f21862d95fbbe4bbeb91f",
+		requiredScopes: [
+			"PARENT_MODEL",
+			"F02_MODEL",
+			"F08_MODEL",
+			"PARENT_CORRESPONDENCE",
+			"F02_CORRESPONDENCE",
+			"SHARED_WITNESSES",
+			"F08_CORRESPONDENCE",
+			"PARENT_ADVERSE",
+			"CHILD_ADVERSE",
+			"FINAL_COMPOSED_QUALIFICATION",
+		],
+	},
+} as const;
+
+const ESPC_SUPERSESSION_CODES = new Set([
+	"ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE",
+	"ESPC_BINDING_ACCEPTANCE_NOT_INDEXED",
+]);
+
+function admitsEspcProvenanceSupersession(
+	observation: SubjectObservation,
+	reg: Registration | null,
+	acceptedIndex: AcceptedReceiptIndex | undefined,
+): boolean {
+	const admission = ESPC_SUPERSESSION_ADMISSION;
+	if (observation.subjectId !== admission.subjectId) return false;
+	if (observation.applicability.scope !== admission.scope) return false;
+	if (reg === null) return false;
+	if (reg.subjectId !== admission.subjectId) return false;
+	if (reg.declaredScope !== admission.scope) return false;
+	if (reg.binding === null || !isComposedProofBindingKind(reg.binding.kind)) return false;
+	const family = composedProofFamilyFor(reg.binding.kind);
+	if (family === null) return false;
+	if (family.subjectId !== admission.subjectId) return false;
+	if (!hasCompleteComposedClosure(reg, reg.binding)) return false;
+	// The AUTHORITATIVE evaluated committed index is REQUIRED context.
+	if (acceptedIndex === undefined) return false;
+	if (!acceptedIndex.present) return false;
+	if (acceptedIndex.reasons.length > 0) return false;
+	const rows: AcceptedReceiptEntry[] = acceptedIndex.entries.filter(
+		(e) => e.subjectId === admission.subjectId,
+	);
+	if (rows.length !== 1) return false;
+	const row = rows[0] as AcceptedReceiptEntry;
+	const inc = admission.incumbent;
+	if (row.acceptanceId !== inc.acceptanceId) return false;
+	if (row.subjectId !== inc.subjectId) return false;
+	if (row.acceptanceState !== inc.acceptanceState) return false;
+	if (row.qualificationScope !== inc.qualificationScope) return false;
+	if (row.requestedScope !== inc.requestedScope) return false;
+	if (row.acceptedByAct !== inc.acceptedByAct) return false;
+	if (row.receiptPath !== inc.receiptPath) return false;
+	if (row.receiptSha256 !== inc.receiptSha256) return false;
+	if (row.inputFingerprint !== inc.inputFingerprint) return false;
+	if (row.qualifiedSubjectCommit !== inc.qualifiedSubjectCommit) return false;
+	if (row.qualifiedSubjectTree !== inc.qualifiedSubjectTree) return false;
+	if (!sameRequiredScopeSet(row.requiredScopes, inc.requiredScopes)) return false;
+	// MEASURED: the evaluated index entry carries NO `supersedesAcceptanceId` key
+	// at all (the field is absent, not null), so the supersedes slot is read as
+	// null-ish. A row that DOES supersede another acceptance never qualifies.
+	if ((row.supersedesAcceptanceId ?? null) !== null) return false;
+	// The status authority must still REFUSE this incumbent acceptance, and with
+	// EXACTLY the two measured diagnostics of the superseded receipt.
+	const selection = observation.baseline.selection;
+	if (selection.source !== "REFUSED") return false;
+	if (selection.reasons.length !== ESPC_SUPERSESSION_CODES.size) return false;
+	const closure = selection.reasons.find(
+		(r) => r.code === "ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE",
+	);
+	const notIndexed = selection.reasons.find(
+		(r) => r.code === "ESPC_BINDING_ACCEPTANCE_NOT_INDEXED",
+	);
+	if (closure === undefined || notIndexed === undefined) return false;
+	if (closure.detail !== inc.acceptanceId) return false;
+	if (notIndexed.detail !== admission.subjectId) return false;
+	return true;
+}
+
 function diagnosisUnderstood(
 	observation: SubjectObservation,
 	reg: Registration | null,
@@ -1138,6 +1265,9 @@ function diagnosisUnderstood(
 	}
 	if (admitsVtk10ProvenanceSupersession(observation, reg, acceptedIndex)) {
 		for (const c of VTK10_SUPERSESSION_CODES) allowed.add(c);
+	}
+	if (admitsEspcProvenanceSupersession(observation, reg, acceptedIndex)) {
+		for (const c of ESPC_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
 	}
 	if (admitsFirstComposedCandidate(observation, reg)) {
 		for (const c of ESPC_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
