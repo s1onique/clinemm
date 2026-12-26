@@ -1,0 +1,22 @@
+AA0532C3C2_CORR|ORACLE|exit=0|modelRows=8
+AA0532C3C2_CORR|BASELINE|exit=0|AA0532C3C2_CMP|result=PASS|units=6|pairs=14|matchedPairs=14|modelOnlyExcluded=1|directOnlyExcluded=4|modelRows=8|directRows=10|failures=0
+AA0532C3C2_CTL|CTL01|desc=shared/declared token treated as sufficient (N1 promoted to KNOWN_AVAILABLE)|exit=1|intendedFail=YES|first=AA0532C3C2_CMP|failure=mismatch:unit=U-N1:N1.readiness=UNKNOWN:N1.readiness=KNOWN_AVAILABLE
+AA0532C3C2_CTL|CTL02|desc=unknown promoted (P promoted to KNOWN_AVAILABLE)|exit=1|intendedFail=YES|first=AA0532C3C2_CMP|failure=mismatch:unit=U-P:P.readiness=UNKNOWN:P.readiness=KNOWN_AVAILABLE
+AA0532C3C2_CTL|CTL03|desc=completion re-stamped (direct P reason replaced by observed-available)|exit=1|intendedFail=YES|first=AA0532C3C2_CMP|failure=mismatch:unit=U-P:P.reason=TRUSTED_OBSERVATION_OBSERVED_AVAILABLE:P.reason=EFFECTIVE_CONTEXT_UNESTABLISHED
+AA0532C3C2_CTL|CTL04|desc=equivalent positive suppressed (R04-A KNOWN_AVAILABLE -> UNKNOWN)|exit=1|intendedFail=YES|first=AA0532C3C2_CMP|failure=mismatch:unit=U-R04:R04.readinessA=KNOWN_AVAILABLE:R04-A.readiness=UNKNOWN
+AA0532C3C2_CTL|CTL05|desc=wrong cwd/route (N3 reason -> CONTEXT_BINDING_MISMATCH)|exit=1|intendedFail=YES|first=AA0532C3C2_CMP|failure=mismatch:unit=U-N3:N3.reason=EFFECTIVE_CONTEXT_UNESTABLISHED:N3.reason=CONTEXT_BINDING_MISMATCH
+AA0532C3C2_CTL|CTL06|desc=counter-only start flip (model C started 0 -> 1)|exit=1|intendedFail=YES|first=AA0532C3C2_CMP|failure=mismatch:unit=U-C:C.startsDelta=0:C.started=1
+AA0532C3C2_CTL|CTL07|desc=stale owner/revision (R04-B KNOWN_UNAVAILABLE -> KNOWN_AVAILABLE)|exit=1|intendedFail=YES|first=AA0532C3C2_CMP|failure=mismatch:unit=U-R04:R04.readinessB=KNOWN_UNAVAILABLE:R04-B.readiness=KNOWN_AVAILABLE
+AA0532C3C2_CTL|CTL08|desc=wrong supersession (direct R04 readinessB -> KNOWN_AVAILABLE)|exit=1|intendedFail=YES|first=AA0532C3C2_CMP|failure=mismatch:unit=U-R04:R04.readinessB=KNOWN_AVAILABLE:R04-B.readiness=KNOWN_UNAVAILABLE
+AA0532C3C2_CTL|CTL09|desc=merge/admission/write flip (model C grantsAuthority false -> true)|exit=1|intendedFail=YES|first=AA0532C3C2_CMP|failure=mismatch:unit=U-C:C.carriesPermissionField=false:C.grantsAuthority=true
+AA0532C3C2_CTL|CTL10|desc=same invalid enum on BOTH sides (P readiness -> MAYBE)|exit=1|intendedFail=YES|first=AA0532C3C2_CMP|failure=invalid-enum-readiness:model:MAYBE
+AA0532C3C2_CTL|CTL11|desc=malformed row appended (model)|exit=1|intendedFail=YES|first=AA0532C3C2_CMP|failure=malformed-field:model:MALFORMED:garbage
+AA0532C3C2_CTL|CTL12|desc=duplicate row appended (model P)|exit=1|intendedFail=YES|first=AA0532C3C2_CMP|failure=duplicate-key:model:P
+AA0532C3C2_CTL|CTL13|desc=missing row (model N2 dropped)|exit=1|intendedFail=YES|first=AA0532C3C2_CMP|failure=missing-row:model:N2
+AA0532C3C2_CTL|CTL14|desc=extra row (unexpected model key ZZ)|exit=1|intendedFail=YES|first=AA0532C3C2_CMP|failure=extra-row:model:ZZ
+AA0532C3C2_CTL|CTL15|desc=wrong type (model C grantsAuthority -> 0)|exit=1|intendedFail=YES|first=AA0532C3C2_CMP|failure=invalid-bool:model:grantsAuthority:0
+AA0532C3C2_CTL|CTL16|desc=missing model-only row (R04-cross dropped)|exit=1|intendedFail=YES|first=AA0532C3C2_CMP|failure=missing-row:model:R04-cross
+AA0532C3C2_CTL|CTL17|desc=inappropriate field appended to model P|exit=1|intendedFail=YES|first=AA0532C3C2_CMP|failure=inappropriate-field:model:bogus
+AA0532C3C2_CTL|CTL18|desc=counter-only intake flip (model C acceptedDelta 0 -> 1)|exit=1|intendedFail=YES|first=AA0532C3C2_CMP|failure=mismatch:unit=U-C:C.intakeDelta=0:C.acceptedDelta=1
+AA0532C3C2_CORR|RESTORE|exit=0|AA0532C3C2_CMP|result=PASS|units=6|pairs=14|matchedPairs=14|modelOnlyExcluded=1|directOnlyExcluded=4|modelRows=8|directRows=10|failures=0
+AA0532C3C2_CORR|SUMMARY|baselineExit=0|controls=18|intendedFailures=18|restoreExit=0|verdict=PASS

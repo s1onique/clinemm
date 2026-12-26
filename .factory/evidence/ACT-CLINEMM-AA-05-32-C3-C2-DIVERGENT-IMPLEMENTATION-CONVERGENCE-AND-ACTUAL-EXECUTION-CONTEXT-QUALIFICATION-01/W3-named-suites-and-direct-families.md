@@ -90,3 +90,19 @@ Result: "Checked 8 files in 77ms. No fixes applied." exit 0.
 4. W5 not reached: no commit, no SHA256SUMS seal, no canonical repository-hygiene /
    extension-typecheck gates on a committed subject.
 
+## ADDENDUM (later measured facts — supersedes the two residuals above)
+
+- Subject is now COMMITTED: QUALIFYING_HEAD **ce007dcff** (on CONVERGENCE_BASE 8ec9d953e); the
+  corrected working-tree content measured above is what ce007dcff contains. The bounded changes
+  include the 8 named suites' witnesses and the ACT evidence.
+- C6 CLOSED: the external/protected write-destination obligation was measured FRESH at the
+  incumbent mutation-receiving boundary — `src/sdk/__tests__/editor-write-scope-authority01.test.ts`
+  on ce007dcff: Test Files 1 passed (1); Tests 12 passed (12). Q03 sibling-repo edit REFUSED
+  (approved=false, victim unchanged), Q04 unrelated external scratch destination REFUSED (no
+  directory created), Q05 symlink escape REFUSED, Q01/Q02 lawful in-scope edit/create SUCCEED.
+  Ready the consolidated per-key schema in W3-c1-c7-panel.md (C6 = MEASURED).
+- W4 DELIVERED and attested: see W4-formal-mutation.md / W4-mutation-rows.txt (Dafny 4.11.0
+  verify 25 verified / 0 errors; audit 0 findings; harness verify/audit 0 findings;
+  18/18 semantic mutants killed at mapped lemmas; baseline restore GREEN, hashes unchanged).
+
+
