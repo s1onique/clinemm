@@ -1,0 +1,23 @@
+baseline_green=True matched_cases=29 matched_fields=234
+value_controls=12/12 structural_controls=9/9 BASE_RESTORED_GREEN=True
+  ctl-refused-attempt-0to1                       rejected=True at_intended=True :: p6-refusal-counters.attempted oracle='0' observed='1'
+  ctl-absence-start-0to1                         rejected=True at_intended=True :: p6-absence-counters.started oracle='0' observed='1'
+  ctl-positive-start-1to0                        rejected=True at_intended=True :: p6-positive-counters.started oracle='1' observed='0'
+  ctl-positive-start-1to2                        rejected=True at_intended=True :: p6-positive-counters.started oracle='1' observed='2'
+  ctl-read-accepteddelta-0to1                    rejected=True at_intended=True :: p4-read-no-new-launch.acceptedDelta oracle='0' observed='1'
+  ctl-readiness-only-counters-unchanged          rejected=True at_intended=True :: p5-readiness-not-admission.readiness oracle='KNOWN_AVAILABLE' observed='UNKNOWN'
+  ctl-refusal-reason-swap                        rejected=True at_intended=True :: p3-untrusted-workspace.reason oracle='workspace_not_trusted' observed='context_changed'
+  ctl-identity-readiness-swap                    rejected=True at_intended=True :: p4-wrong-tool.readinessReason oracle='WRONG_TOOL' observed='NO_TRUSTED_OBSERVATION'
+  ctl-stale-observation-forged-positive          rejected=True at_intended=True :: p4-stale-receipt.readiness oracle='UNKNOWN' observed='KNOWN_AVAILABLE'
+  ctl-false-accepted-observation                 rejected=True at_intended=True :: p2-nonzero-failed.recorded oracle='false' observed='true'
+  ctl-readiness-promoted-to-completion           rejected=True at_intended=True :: p5-readiness-not-admission.ordinaryExit oracle='127' observed='0'
+  ctl-fabricated-positive-zero-attempt           rejected=True at_intended=True :: p1-authorized-positive.attempted oracle='1' observed='0'
+  ctl-missing-mandatory-frame                    rejected=True :: observed missing mandatory key p5-status-read-no-launch
+  ctl-missing-mandatory-key                      rejected=True :: observed missing mandatory key p2-absence-isolated
+  ctl-extra-key                                  rejected=True :: observed key p99-not-in-roster is not in the frozen roster
+  ctl-duplicate-key                              rejected=True :: p1-authorized-positive
+  ctl-malformed-row                              rejected=True :: line 99: chunk 'nope' is not field=value
+  ctl-missing-field                              rejected=True :: observed p1-authorized-positive is missing required field started
+  ctl-extra-field                                rejected=True :: observed p1-authorized-positive has EXTRA field note
+  ctl-type-wrong-counter                         rejected=True :: observed p1-authorized-positive.attempted is not a typed integer: 'one'
+  ctl-model-only-row-promotion                   rejected=True :: FABRICATED observation: model-only key m-omitted-not-refused emitted by the witness

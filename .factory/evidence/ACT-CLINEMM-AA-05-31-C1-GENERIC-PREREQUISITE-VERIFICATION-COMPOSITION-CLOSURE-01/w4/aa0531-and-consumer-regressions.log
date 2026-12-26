@@ -1,0 +1,23 @@
+(node:73526) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:73543) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73542) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73541) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/aa0524c1.dogfood-readiness-provider.witness.test.ts (13 tests) 30ms
+ ✓ src/sdk/aa0524.context-bound-toolchain-readiness.witness.test.ts (20 tests) 25ms
+ ✓ src/sdk/aa0531.generic-dependency-context.witness.test.ts (24 tests) 1523ms
+
+ Test Files  3 passed (3)
+      Tests  57 passed (57)
+   Start at  03:30:40
+   Duration  9.00s (transform 11.63s, setup 8.74s, import 10.04s, tests 1.58s, environment 0ms)
+

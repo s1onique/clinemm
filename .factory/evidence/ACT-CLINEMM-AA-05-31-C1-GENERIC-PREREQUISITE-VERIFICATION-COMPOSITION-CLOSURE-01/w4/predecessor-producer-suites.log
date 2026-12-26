@@ -1,0 +1,29 @@
+(node:72569) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:72587) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72585) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/aa0524c2.actual-verification-producer.witness.test.ts (17 tests) 2510ms
+     ✓ exit 0 WITHOUT the required identity evidence is INCONCLUSIVE, not positive  321ms
+     ✓ a non-zero exit is FAILED, never absence and never success  311ms
+     ✓ emits production-observed rows for the required comparator keys  893ms
+ ✓ src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts (17 tests) 4450ms
+     ✓ an unknown identity is refused with zero start; nix still verifies through the fixed path  330ms
+     ✓ verifies the fixed nix identity once and delivers KNOWN_AVAILABLE for Nix through the real consumer  528ms
+     ✓ a nonzero exit with valid-looking stdout, and exit 0 with wrong brand/bare version, are not positive  912ms
+     ✓ malformed/trailing/multiline stdout is INCONCLUSIVE and records nothing  890ms
+     ✓ owner revoke/replace and context invalidation clear the nix receipt (no cross-context positive)  401ms
+     ✓ regresses all four original tools independently and exposes exactly the five-tool authorized roster  727ms
+
+ Test Files  2 passed (2)
+      Tests  34 passed (34)
+   Start at  03:30:29
+   Duration  8.23s (transform 5.36s, setup 5.59s, import 1.82s, tests 6.96s, environment 0ms)
+

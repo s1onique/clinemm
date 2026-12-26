@@ -1,0 +1,20 @@
+(node:71636) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:71660) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/aa0531c1.generic-prerequisite-verification-composition.witness.test.ts (29 tests) 5686ms
+     ✓ p1-authorized-positive: a host-minted grant for a configured identity verifies through the REAL producer and reaches the REAL consumer  410ms
+     ✓ p2-timeout: an invocation that exceeds the bound is INCONCLUSIVE and mints no absence  2004ms
+     ✓ p3-subset-excludes-identity: an identity outside the granted roster is OMITTED (not refused) and never launches  715ms
+
+ Test Files  1 passed (1)
+      Tests  29 passed (29)
+   Start at  03:30:16
+   Duration  9.27s (transform 2.51s, setup 2.70s, import 801ms, tests 5.69s, environment 0ms)
+

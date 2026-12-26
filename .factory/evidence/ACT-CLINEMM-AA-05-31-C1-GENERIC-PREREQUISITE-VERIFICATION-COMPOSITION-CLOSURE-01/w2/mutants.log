@@ -1,0 +1,56 @@
+BASE_GREEN digest=88ffb58212d72b119fc2944c4a97972f0be9eb3340bea3ceeda5ee75cc42087d parent_digest=6f0bb227e5fb8da482c5abe05ee9239310e5fb1a0d96a2d2d4cb5e0aa205ca37
+MUTANT m01-missing-capability-confers-authorization (G1) KILLED_SEMANTIC | G1 missing/forged capability must never be treated as an authorization
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-o5chfsd_/aa0531c1.generic-prerequisite-verification-composition.dfy(1043,0): Error: a postcondition could not be proved on this return path
+MUTANT m01b-untrusted-workspace-bypasses-gate (G1) KILLED_SEMANTIC | G1 denied or undefined workspace trust must refuse
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-tphb_4sx/aa0531c1.generic-prerequisite-verification-composition.dfy(1048,0): Error: a postcondition could not be proved on this return path
+MUTANT m02-unknown-identity-bypasses-gate (G1) KILLED_SEMANTIC | G1 an identity the closed catalog does not admit must be refused
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-tw6p7k1j/aa0531c1.generic-prerequisite-verification-composition.dfy(227,0): Error: a postcondition could not be proved on this return path
+MUTANT m02b-changed-context-bypasses-gate (G1) KILLED_SEMANTIC | G1 a superseded authorization context must authorize nothing
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-wfc7pjsf/aa0531c1.generic-prerequisite-verification-composition.dfy(1058,0): Error: a postcondition could not be proved on this return path
+MUTANT m02c-omitted-reported-as-refused (G1) KILLED_SEMANTIC | G1 an out-of-roster identity is OMITTED, which is not an explicit refusal
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-he78wxpx/aa0531c1.generic-prerequisite-verification-composition.dfy(242,0): Error: a postcondition could not be proved on this return path
+MUTANT m03-refused-branch-permits-attempt (G2) KILLED_SEMANTIC | G2 a refusal must carry zero attempt and zero start
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-f2sg65rx/aa0531c1.generic-prerequisite-verification-composition.dfy(212,0): Error: a postcondition could not be proved on this return path
+MUTANT m03b-absence-collapsed-into-refusal (G2) KILLED_SEMANTIC | G2 a genuine resolved absence is not a refusal
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-u8ro6ajf/aa0531c1.generic-prerequisite-verification-composition.dfy(262,0): Error: a postcondition could not be proved on this return path
+MUTANT m03c-preaborted-may-start (G2) KILLED_SEMANTIC | G2 a pre-blocked attempt cannot attempt, start or record
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-3ut9mcya/aa0531c1.generic-prerequisite-verification-composition.dfy(294,0): Error: a postcondition could not be proved on this return path
+MUTANT m04-attempt-equals-start (G2/G6) KILLED_SEMANTIC | G2/G6 attempt is not start: genuine resolution absence starts no child
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-j919i202/aa0531c1.generic-prerequisite-verification-composition.dfy(262,0): Error: a postcondition could not be proved on this return path
+MUTANT m04b-attempt-collapsed-to-zero (G2/G6) KILLED_SEMANTIC | G2/G6 zero attempt can never carry a positive child-start count
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-he9bcyoa/aa0531c1.generic-prerequisite-verification-composition.dfy(197,0): Error: a postcondition could not be proved on this return path
+MUTANT m05-nonzero-failure-becomes-available (G3) KILLED_SEMANTIC | G3 a non-zero failure never becomes availability
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-8nbemo_o/aa0531c1.generic-prerequisite-verification-composition.dfy(346,0): Error: a postcondition could not be proved on this return path
+MUTANT m06-timeout-becomes-negative-absence (G3) KILLED_SEMANTIC | G3 a timeout or interruption never becomes an observed absence
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-mn9u21ed/aa0531c1.generic-prerequisite-verification-composition.dfy(381,0): Error: a postcondition could not be proved on this return path
+MUTANT m06b-rejected-observation-produces-accepted-record (G3) KILLED_SEMANTIC | G3 a rejected observation produces no accepted record delta
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-jp59i0zg/aa0531c1.generic-prerequisite-verification-composition.dfy(227,0): Error: a postcondition could not be proved on this return path
+MUTANT m06c-wrong-banner-becomes-available (G3) KILLED_SEMANTIC | G3 exit 0 without the anchored identity evidence mints no success
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-y9by9w29/aa0531c1.generic-prerequisite-verification-composition.dfy(358,0): Error: a postcondition could not be proved on this return path
+MUTANT m07-wrong-context-admits-readiness (G4) KILLED_SEMANTIC | G4 a context mismatch never establishes readiness
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-iddq93cn/aa0531c1.generic-prerequisite-verification-composition.dfy(497,0): Error: a postcondition could not be proved on this return path
+MUTANT m07b-wrong-identity-admits-readiness (G4) KILLED_SEMANTIC | G4 an observation of one identity never establishes readiness for another
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-89dyxnef/aa0531c1.generic-prerequisite-verification-composition.dfy(519,0): Error: a postcondition could not be proved on this return path
+MUTANT m07c-revoked-provenance-admits-readiness (G4) KILLED_SEMANTIC | G4 a revoked/replaced/disposed provenance establishes no readiness
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-wyotjl7n/aa0531c1.generic-prerequisite-verification-composition.dfy(746,0): Error: a postcondition could not be proved on this return path
+MUTANT m08-no-observation-inferred-unavailable (G4) KILLED_SEMANTIC | G4 with no accepted record the consumer is UNKNOWN, never inferred unavailable
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-vtthud7e/aa0531c1.generic-prerequisite-verification-composition.dfy(536,0): Error: a postcondition could not be proved on this return path
+MUTANT m08b-unrequested-identity-reported-unknown (G4) KILLED_SEMANTIC | G4 an identity outside the consumer's request list is typed NOT_APPLICABLE
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-p8nrp59a/aa0531c1.generic-prerequisite-verification-composition.dfy(1010,0): Error: a postcondition could not be proved on this return path
+MUTANT m09-read-automatically-launches-verification (G5) KILLED_SEMANTIC | G5 a read/status request never launches the fixed check
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-2qs4xir4/aa0531c1.generic-prerequisite-verification-composition.dfy(576,0): Error: a postcondition could not be proved on this return path
+MUTANT m09b-ordinary-command-launches-verification (G5) KILLED_SEMANTIC | G5 an ordinary command never launches the fixed check
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-t6cdqct5/aa0531c1.generic-prerequisite-verification-composition.dfy(583,0): Error: a postcondition could not be proved on this return path
+MUTANT m09c-prior-receipt-is-a-new-invocation (G5) KILLED_SEMANTIC | G5 a prior valid receipt is not a newly accepted invocation
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-p63j5j4p/aa0531c1.generic-prerequisite-verification-composition.dfy(932,0): Error: a postcondition could not be proved on this return path
+MUTANT m10-readiness-authorizes-alternate-recovery (G5) KILLED_SEMANTIC | G5 an UNKNOWN prerequisite authorises no alternate discovery or launch
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-r76ew_fl/aa0531c1.generic-prerequisite-verification-composition.dfy(1089,0): Error: a postcondition could not be proved on this return path
+MUTANT m10b-readiness-is-ordinary-execution-admission (G5) KILLED_SEMANTIC | G5 readiness conveys no ordinary execution authority
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-w473de_6/aa0531c1.generic-prerequisite-verification-composition.dfy(1101,0): Error: a postcondition could not be proved on this return path
+MUTANT m11-frame-counter-wrong-while-outcome-agrees (G6) KILLED_SEMANTIC | G6 the measured attempt counter is compared, not collapsed into the start
+    ERROR: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-l5YmxJ/aa0531c1-mutant-0w0t_7_6/aa0531c1.generic-prerequisite-verification-composition.dfy(867,0): Error: a postcondition could not be proved on this return path
+MUTANTS_TOTAL=25 MUTANTS_KILLED=25 MUTANTS_FAILED=0
+BASE_RESTORED_GREEN=True
+BASE_DIGEST_AFTER=88ffb58212d72b119fc2944c4a97972f0be9eb3340bea3ceeda5ee75cc42087d
+PARENT_DIGEST_AFTER=6f0bb227e5fb8da482c5abe05ee9239310e5fb1a0d96a2d2d4cb5e0aa205ca37
+PARENT_UNCHANGED=True

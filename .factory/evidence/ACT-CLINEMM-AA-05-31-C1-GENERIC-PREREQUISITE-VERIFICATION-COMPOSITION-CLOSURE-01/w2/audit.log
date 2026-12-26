@@ -1,0 +1,17 @@
+MODEL=aa0531c1.generic-prerequisite-verification-composition.dfy
+HARNESS=aa0531c1.correspondence-harness.dfy
+INCLUDED_PARENT=aa0531.generic-dependency-context-workload.dfy
+DAFNY_VERSION=4.11.0
+--- dafny audit ---
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+AUDIT_EXIT=0
+--- dafny verify model ---
+
+Dafny program verifier finished with 67 verified, 0 errors
+VERIFY_MODEL_EXIT=0
+--- dafny verify harness ---
+
+Dafny program verifier finished with 1 verified, 0 errors
+VERIFY_HARNESS_EXIT=0
