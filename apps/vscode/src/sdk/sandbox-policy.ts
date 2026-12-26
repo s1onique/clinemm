@@ -60,7 +60,7 @@
 
 import { createWriteStream, existsSync, mkdirSync, realpathSync } from "node:fs"
 import { homedir } from "node:os"
-import { join } from "node:path"
+import { isAbsolute, join, relative } from "node:path"
 import {
 	type CommandCapability,
 	getSandboxBackend,
@@ -70,6 +70,8 @@ import {
 	type SandboxMode,
 	setSeatbeltDiagnosticObserver,
 } from "@cline/core"
+import { resolveSessionDataDir } from "@cline/shared/storage"
+import { resolveRealPath } from "./task-work-ledger/host-verification"
 
 /**
  * DI seam: maps a {@link SandboxMode} to a backend instance.
@@ -951,6 +953,55 @@ export const defaultSandboxBackendResolver: SandboxBackendResolver = async (mode
  *                       recursively under it (see
  *                       seatbelt-profile.ts buildWriteRule).
  */
+/**
+ * ACT-CLINEMM-AA-05-30-C2-C1 — HOST-MANAGED SESSION EVIDENCE NAMESPACE
+ * RESERVATION ON THE ORDINARY COMMAND ROUTE.
+ *
+ * The AA-05-30-C2 reservation contract says the host-managed session evidence
+ * NAMESPACE is reserved: a lawfully authorised encompassing task root cannot
+ * widen ordinary mutation authority into it. The editor boundary
+ * (`evaluateEditMutationScope`) enforces that; this protection-selection
+ * boundary did not consult it at all, so the same host-accepted encompassing
+ * root conferred recursive write authority over the store (W1-A RED).
+ *
+ * The repair reuses ONLY incumbent mechanisms:
+ *   - the SAME host namespace identity the identity boundary places the store
+ *     in (`resolveSessionDataDir()`, canonicalized by the incumbent
+ *     `resolveRealPath`);
+ *   - the SAME restriction composition the profile generator already honours —
+ *     a `readonlyRoots` entry emits `(deny file-write* (subpath X))` LAST, so
+ *     Seatbelt's last-match-wins makes the deny authoritative over any
+ *     overlapping writable root.
+ *
+ * It withholds ONLY the host namespace, and ONLY when a granted writable root
+ * would otherwise confer authority over it: a workspace that does not contain
+ * the namespace gets byte-identical policy to before (T4 conservation), ordinary
+ * project destinations stay writable, and no filename/suffix policy is added.
+ * Reservation is a NAMESPACE property, not a live-grant property: it does not
+ * depend on any observation grant being alive.
+ */
+function reservedHostSessionEvidenceRoots(writableRoots: readonly string[]): readonly string[] {
+	const canonicalNamespace = resolveRealPath(resolveSessionDataDir())
+	if (canonicalNamespace === null) return []
+	for (const root of writableRoots) {
+		const canonicalRoot = resolveRealPath(root) ?? root
+		if (canonicalRoot === canonicalNamespace) return [canonicalNamespace]
+		// A granted root that CONTAINS the namespace would confer authority over it.
+		const namespaceInsideRoot = relative(canonicalRoot, canonicalNamespace)
+		if (namespaceInsideRoot.length > 0 && !namespaceInsideRoot.startsWith("..") && !isAbsolute(namespaceInsideRoot)) {
+			return [canonicalNamespace]
+		}
+		// A granted root that IS INSIDE the namespace confers authority over part of
+		// the reserved namespace: the whole namespace is withheld so the geometry is
+		// covered in BOTH containment directions.
+		const rootInsideNamespace = relative(canonicalNamespace, canonicalRoot)
+		if (rootInsideNamespace.length > 0 && !rootInsideNamespace.startsWith("..") && !isAbsolute(rootInsideNamespace)) {
+			return [canonicalNamespace]
+		}
+	}
+	return []
+}
+
 export function buildExperimentalReconCapability(input: {
 	readonly cwd: string
 	readonly workspaceRoots: readonly string[]
@@ -1004,7 +1055,12 @@ export function buildExperimentalReconCapability(input: {
 		// every readonlyRoot emits a write-deny rule (last-rule-wins)
 		// AFTER the write-allow rule, which would silently disable
 		// mkdir inside the workspace — exactly the dogfood RED.
-		readonlyRoots: [],
+		//
+		// ACT-CLINEMM-AA-05-30-C2-C1: the HOST-MANAGED SESSION EVIDENCE
+		// NAMESPACE is the one exception, and only when a granted writable
+		// root would otherwise confer authority over it. See
+		// `reservedHostSessionEvidenceRoots`.
+		readonlyRoots: [...reservedHostSessionEvidenceRoots(input.workspaceRoots)],
 		writableRoots: [...input.workspaceRoots],
 		// ACT-CLINEMM-SAFE-YOLO-SENSITIVE-READ-CONFINEMENT01
 		// ACT-CLINEMM-SAFE-YOLO-SENSITIVE-READ-CONFINEMENT01-CORRECTION01:
