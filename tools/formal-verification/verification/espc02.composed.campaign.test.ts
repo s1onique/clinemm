@@ -9,7 +9,8 @@
 //
 // Run with: bun test tools/formal-verification/verification/espc02.composed.campaign.test.ts
 import { describe, expect, it } from "bun:test";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -20,16 +21,21 @@ import {
 	ESPC02_COMPOSED_SOURCE_INPUTS,
 	ESPC02_EXECUTION_OWNER_ACT_ID,
 	ESPC02_FINAL_PHASE_ID,
+	ESPC02_FROZEN_CURRENT_DIGEST_ANCHORS,
 	ESPC02_FROZEN_CUSTODY_ROOTS,
+	ESPC02_HISTORICAL_DIGEST_ANCHORS,
 	ESPC02_PREDECESSOR_EVIDENCE_ROOT,
 	aggregateComposedQualification,
 	checkGitSubject,
 	computeWitnessValueImportClosure,
 	diffSourceMeasurements,
+	isCanonicalManifestRowPath,
+	measureSourceInputs,
 	parseCampaignArgs,
 	parseDafnyVerifySummary,
 	resolveConfinedOutputDir,
 	validateVitestReport,
+	verifyFrozenCustodyManifest,
 	witnessClosureCompletenessFailures,
 	type CampaignContext,
 	type ComposedPhaseResult,
@@ -507,5 +513,83 @@ describe("expanded source-input closure (W1)", () => {
 		expect(ESPC02_EXECUTION_OWNER_ACT_ID).not.toBe(
 			"ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01",
 		);
+	});
+});
+
+// ============================================================================
+// ACT-CLINEMM-ESPC-03-C1-C4 — W1 HISTORICAL CUSTODY / CURRENT SUBJECT SEPARATION
+// A01 RED: old validator hashed CURRENT bytes for repo-relative historical rows.
+// A02 GREEN: separated validator checks the HISTORICAL digest of the original
+// Git blob at the pinned anchor commit; CURRENT-byte conservation stays only for
+// frozen evidence. A03: tampering / ambiguity / missing anchor fail closed.
+// Every fixture uses REAL committed Git objects (throwaway `git init` repo or
+// the real checkout), never a stub.
+// ============================================================================
+
+function sha256Hex(buf: Buffer): string {
+	return createHash("sha256").update(buf).digest("hex");
+}
+
+function gitRun(repo: string, args: string[]): string {
+	const res = spawnSync("git", args, { cwd: repo, encoding: "utf8" });
+	if (res.status !== 0) throw new Error(`git ${args.join(" ")} failed: ${res.stderr}`);
+	return res.stdout;
+}
+
+function makeGitFixtureRepo(): { repo: string; commit: string; manifestDir: string; childPath: string; childDigest: string } {
+	const repo = mkdtempSync(join(tmpdir(), "espc02-hist-custody-"));
+	const childPath = "sdk/example/source.ts";
+	const childDigest = sha256Hex(Buffer.from("export const value = 1;\n"));
+	const manifestDir = ".factory/evidence/ACT-FIXTURE-HISTORICAL-ROOT";
+	mkdirSync(join(repo, "sdk/example"), { recursive: true });
+	mkdirSync(join(repo, manifestDir), { recursive: true });
+	writeFileSync(join(repo, childPath), "export const value = 1;\n");
+	writeFileSync(join(repo, manifestDir, "SHA256SUMS"), `${childDigest}  ${childPath}\n`);
+	gitRun(repo, ["init", "-q"]);
+	gitRun(repo, ["config", "user.email", "fixture@example.invalid"]);
+	gitRun(repo, ["config", "user.name", "Fixture"]);
+	gitRun(repo, ["add", "-A"]);
+	gitRun(repo, ["commit", "-q", "-m", "fixture"]);
+	const commit = gitRun(repo, ["rev-parse", "HEAD"]).trim();
+	return { repo, commit, manifestDir, childPath, childDigest };
+}
+
+describe("W1 historical-custody / current-subject separation (REAL committed Git objects)", () => {
+	it("legitimate successor passes: each protected root verifies at its original blob (A02 GREEN)", () => {
+		for (const root of ESPC02_FROZEN_CUSTODY_ROOTS) {
+			const report = verifyFrozenCustodyRoot(REPO_ROOT, root);
+			expect(report.failures).toEqual([]);
+			expect(report.entries).toBeGreaterThan(0);
+		}
+	});
+
+	it("A01 RED discriminator: historical digest of execution-stagnation.ts != its current digest, yet the changed successor is accepted", () => {
+		const root = ".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01";
+		const historicalDigest = ESPC02_HISTORICAL_DIGEST_ANCHORS["sdk/packages/shared/src/agents/execution-stagnation.ts"]!;
+		const currentDigest = sha256Hex(
+			Buffer.from(readFileSync(join(REPO_ROOT, "sdk/packages/shared/src/agents/execution-stagnation.ts"))),
+		);
+		// The old current-byte binding (A01) would refuse because these differ.
+		expect(currentDigest).not.toBe(historicalDigest);
+		// The separated validator checks the historical object and accepts the successor.
+		expect(verifyFrozenCustodyRoot(REPO_ROOT, root).failures).toEqual([]);
+	});
+
+	it("tampered historical manifest refused; unpinned root and wrong anchor commit fail closed", () => {
+		const { repo, commit, manifestDir, childDigest, childPath } = makeGitFixtureRepo();
+		try {
+			const tampered = `${"0".repeat(64)}  ${childPath}\n`;
+			expect(verifyFrozenCustodyManifest(repo, manifestDir, commit, tampered).failures).toContain(
+				`FROZEN_MANIFEST_HISTORICAL_DRIFT:${manifestDir}`,
+			);
+			expect(verifyFrozenCustodyRoot(repo, ".factory/evidence/ACT-UNKNOWN-ROOT").failures[0]).toBe(
+				"FROZEN_MANIFEST_UNREADABLE:.factory/evidence/ACT-UNKNOWN-ROOT/SHA256SUMS",
+			);
+			const manifest = `${childDigest}  ${childPath}\n`;
+			const wrong = verifyFrozenCustodyManifest(repo, manifestDir, "f".repeat(40), manifest);
+			expect(wrong.failures).toContain(`FROZEN_HISTORICAL_MANIFEST_ABSENT:${manifestDir}@${"f".repeat(40)}`);
+		} finally {
+			rmSync(repo, { recursive: true, force: true });
+		}
 	});
 });

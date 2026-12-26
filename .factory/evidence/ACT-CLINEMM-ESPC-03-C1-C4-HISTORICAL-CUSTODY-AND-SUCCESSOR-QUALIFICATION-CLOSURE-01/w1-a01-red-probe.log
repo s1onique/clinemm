@@ -1,0 +1,29 @@
+ENTRY head=b6b8ebc8ebdac8cdfa31d4d95636fb0f6e26d75a tree=96c41a3f54b0be5ac0a241e9795099c1172f4e57
+=== verifyFrozenCustodyRoot (CURRENT function) ===
+root=.factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01 entries=18 failures=5
+  FROZEN_ENTRY_DIGEST_MISMATCH:.factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01:sdk/packages/shared/src/agents/execution-stagnation.ts
+  FROZEN_ENTRY_DIGEST_MISMATCH:.factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01:sdk/packages/shared/src/agents/execution-stagnation.sep01c01-history-bound.test.ts
+  FROZEN_ENTRY_DIGEST_MISMATCH:.factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01:sdk/packages/shared/src/agents/execution-stagnation.sep01c01-novelty-bound.test.ts
+  FROZEN_ENTRY_DIGEST_MISMATCH:.factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01:sdk/packages/shared/src/agents/execution-stagnation.progress-conservation.espc01.test.ts
+  FROZEN_ENTRY_DIGEST_MISMATCH:.factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01:sdk/packages/agents/src/agent-runtime.execution-stagnation-progress-authority.esr01.test.ts
+root=.factory/evidence/ACT-CLINEMM-ESPC-02-C1-F02-F08-FORMAL-CORRESPONDENCE-CLOSURE-01 entries=17 failures=1
+  FROZEN_ENTRY_DIGEST_MISMATCH:.factory/evidence/ACT-CLINEMM-ESPC-02-C1-F02-F08-FORMAL-CORRESPONDENCE-CLOSURE-01:sdk/packages/shared/src/agents/execution-stagnation.ts
+root=.factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C1-ESPC-ENROLLMENT-AND-GUARD-CLOSURE-01 entries=6 failures=0
+root=.factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01 entries=20 failures=0
+=== measureSourceInputs failures ===
+  CONSERVED_DIGEST_DRIFT:sdk/packages/shared/src/agents/execution-stagnation.ts
+entries=270
+=== HISTORICAL ROW ANALYSIS (original Git blob at recorded commit) ===
+manifest .factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01 equalsHistorical=true commit=61fcbd07b356af5c4c35aec3c4d62d723c100bf9
+  CURRENT_DIFF root=.factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01 recorded=sdk/packages/shared/src/agents/execution-stagnation.ts
+  CURRENT_DIFF root=.factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01 recorded=sdk/packages/shared/src/agents/execution-stagnation.sep01c01-history-bound.test.ts
+  CURRENT_DIFF root=.factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01 recorded=sdk/packages/shared/src/agents/execution-stagnation.sep01c01-novelty-bound.test.ts
+  CURRENT_DIFF root=.factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01 recorded=sdk/packages/shared/src/agents/execution-stagnation.progress-conservation.espc01.test.ts
+  CURRENT_DIFF root=.factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01 recorded=sdk/packages/agents/src/agent-runtime.execution-stagnation-progress-authority.esr01.test.ts
+manifest .factory/evidence/ACT-CLINEMM-ESPC-02-C1-F02-F08-FORMAL-CORRESPONDENCE-CLOSURE-01 equalsHistorical=true commit=f13a3aa8c66dcc63a98a368ec58f0a34d1d2da5d
+  CURRENT_DIFF root=.factory/evidence/ACT-CLINEMM-ESPC-02-C1-F02-F08-FORMAL-CORRESPONDENCE-CLOSURE-01 recorded=sdk/packages/shared/src/agents/execution-stagnation.ts
+manifest .factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C1-ESPC-ENROLLMENT-AND-GUARD-CLOSURE-01 equalsHistorical=true commit=975e2bc3f6002bc6a56a40b29b3e4911d29759a5
+manifest .factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01 equalsHistorical=true commit=7c9c0ecc25acd467dfbe27a5f618e22b0b74ee1e
+=== HISTORICAL SUMMARY ===
+totalRows=61 histValid=61 currentMismatch=6 evidenceLocalRows=31 repoRelRows=30
+anchors=9

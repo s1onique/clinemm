@@ -330,6 +330,45 @@ export const ESPC02_FROZEN_CUSTODY_ROOTS = [
 	ESPC02_PREDECESSOR_EVIDENCE_ROOT,
 ] as const;
 
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C4 — H1: exact original Git commit anchor for each
+ * protected predecessor manifest root. These are historical byte anchors, not
+ * ancestry floors: a predecessor's manifest rows describe the HISTORICAL subject
+ * it qualified. A legitimate successor may change current source at an
+ * explicitly superseded path; it may NOT rewrite the historical object or
+ * pretend the successor bytes are the historical bytes.
+ */
+export const ESPC02_HISTORICAL_CUSTODY_COMMITS: Readonly<Record<string, string>> = {
+	".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01":
+		"61fcbd07b356af5c4c35aec3c4d62d723c100bf9",
+	".factory/evidence/ACT-CLINEMM-ESPC-02-C1-F02-F08-FORMAL-CORRESPONDENCE-CLOSURE-01":
+		"f13a3aa8c66dcc63a98a368ec58f0a34d1d2da5d",
+	".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C1-ESPC-ENROLLMENT-AND-GUARD-CLOSURE-01":
+		"975e2bc3f6002bc6a56a40b29b3e4911d29759a5",
+	".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01":
+		"7c9c0ecc25acd467dfbe27a5f618e22b0b74ee1e",
+};
+
+/** Read-only Git blob lookup at an exact commit. Never mutates the worktree. */
+function readGitBlob(repoRoot: string, commit: string, path: string): { type: string | null; content: string | null } {
+	const typeRun = git(repoRoot, ["cat-file", "-t", `${commit}:${path}`]);
+	if (typeRun.exit !== 0) return { type: null, content: null };
+	const type = typeRun.out.trim();
+	const contentRun = git(repoRoot, ["cat-file", "-p", `${commit}:${path}`]);
+	if (contentRun.exit !== 0) return { type, content: null };
+	return { type, content: contentRun.out };
+}
+
+/** Reject absolute, traversal, backslash-escaped or non-canonical manifest rows. */
+export function isCanonicalManifestRowPath(recorded: string): boolean {
+	if (recorded.length === 0) return false;
+	if (recorded.includes("\\")) return false;
+	if (recorded.startsWith("/")) return false;
+	if (/^[A-Za-z]:/.test(recorded)) return false;
+	const segments = recorded.split("/");
+	return !segments.some((segment) => segment === "" || segment === "." || segment === "..");
+}
+
 export interface FrozenCustodyReport {
 	readonly root: string;
 	readonly entries: number;
@@ -337,19 +376,37 @@ export interface FrozenCustodyReport {
 }
 
 /**
- * Verify a frozen manifest without mutating anything. A missing file, an
- * unreadable manifest and a digest mismatch are all failures.
+ * ACT-CLINEMM-ESPC-03-C1-C4 — verify one protected predecessor manifest root
+ * under the SEPARATED custody contract:
+ *
+ *  H2 (frozen historical evidence): CURRENT manifest bytes must equal the
+ *     ORIGINAL manifest bytes committed at the root's anchor commit; every
+ *     evidence-local member (and any repo-relative `.factory/evidence/...` row)
+ *     must retain its recorded digest in the current worktree.
+ *
+ *  H1 (historical referenced source/models/tests): each row resolves on an
+ *     EXPLICIT path base from the HISTORICAL committed tree (evidence-root
+ *     relative when that tree has `<root>/<recorded>`, otherwise repository
+ *     relative) and its HISTORICAL digest is checked against the original
+ *     regular Git blob at the anchor commit. A changed current successor source
+ *     therefore cannot rewrite historical identity and a missing original blob
+ *     is a failure, never a silent fallback to current bytes.
  */
-export function verifyFrozenCustodyRoot(repoRoot: string, root: string): FrozenCustodyReport {
-	const manifestPath = join(repoRoot, root, "SHA256SUMS");
+export function verifyFrozenCustodyManifest(
+	repoRoot: string,
+	root: string,
+	anchorCommit: string,
+	text: string,
+): FrozenCustodyReport {
 	const failures: string[] = [];
-	let text = "";
-	try {
-		text = readFileSync(manifestPath, "utf8");
-	} catch {
-		return { root, entries: 0, failures: [`FROZEN_MANIFEST_UNREADABLE:${root}/SHA256SUMS`] };
+	const histManifest = readGitBlob(repoRoot, anchorCommit, `${root}/SHA256SUMS`);
+	if (histManifest.type !== "blob" || histManifest.content === null) {
+		failures.push(`FROZEN_HISTORICAL_MANIFEST_ABSENT:${root}@${anchorCommit}`);
+	} else if (histManifest.content !== text) {
+		failures.push(`FROZEN_MANIFEST_HISTORICAL_DRIFT:${root}`);
 	}
 	let entries = 0;
+	const seen = new Set<string>();
 	for (const rawLine of text.split("\n")) {
 		const line = rawLine.trim();
 		if (line.length === 0) continue;
@@ -359,25 +416,84 @@ export function verifyFrozenCustodyRoot(repoRoot: string, root: string): FrozenC
 			continue;
 		}
 		const expected = line.slice(0, sepIndex);
+		if (!/^[0-9a-f]{64}$/.test(expected)) {
+			failures.push(`FROZEN_MANIFEST_MALFORMED_DIGEST:${root}`);
+			continue;
+		}
 		const recorded = line.slice(sepIndex + 2).trim();
 		entries++;
-		const underRoot = join(repoRoot, root, recorded);
-		const underRepo = join(repoRoot, recorded);
-		const actualPath = existsSync(underRoot) ? underRoot : existsSync(underRepo) ? underRepo : null;
-		if (actualPath === null) {
-			failures.push(`FROZEN_ENTRY_MISSING:${root}:${recorded}`);
+		if (!isCanonicalManifestRowPath(recorded)) {
+			failures.push(`FROZEN_MANIFEST_ROW_PATH_REFUSED:${root}:${recorded}`);
 			continue;
 		}
-		let actual: string;
-		try {
-			actual = sha256File(actualPath);
-		} catch {
-			failures.push(`FROZEN_ENTRY_UNREADABLE:${root}:${recorded}`);
+		if (seen.has(recorded)) {
+			failures.push(`FROZEN_MANIFEST_ROW_DUPLICATE:${root}:${recorded}`);
 			continue;
 		}
-		if (actual !== expected) failures.push(`FROZEN_ENTRY_DIGEST_MISMATCH:${root}:${recorded}`);
+		seen.add(recorded);
+
+		const underRootBlob = readGitBlob(repoRoot, anchorCommit, `${root}/${recorded}`);
+		const underRepoBlob = readGitBlob(repoRoot, anchorCommit, recorded);
+		const rootIsBlob = underRootBlob.type === "blob" && underRootBlob.content !== null;
+		const repoIsBlob = underRepoBlob.type === "blob" && underRepoBlob.content !== null;
+		if (rootIsBlob && repoIsBlob) {
+			failures.push(`FROZEN_MANIFEST_ROW_PATH_AMBIGUOUS:${root}:${recorded}`);
+			continue;
+		}
+		let historicalBlob: string;
+		let evidenceLocal: boolean;
+		if (rootIsBlob) {
+			historicalBlob = underRootBlob.content as string;
+			evidenceLocal = true;
+		} else if (repoIsBlob) {
+			historicalBlob = underRepoBlob.content as string;
+			evidenceLocal = false;
+		} else {
+			failures.push(`FROZEN_HISTORICAL_BLOB_ABSENT:${root}:${recorded}@${anchorCommit}`);
+			continue;
+		}
+		// H1: historical digest at the original object.
+		if (sha256(historicalBlob) !== expected) {
+			failures.push(`FROZEN_ENTRY_DIGEST_MISMATCH:${root}:${recorded}`);
+			continue;
+		}
+		// H2: frozen evidence current-byte conservation.
+		const currentAbs = evidenceLocal ? join(repoRoot, root, recorded) : join(repoRoot, recorded);
+		const frozenEvidencePath = evidenceLocal || recorded.startsWith(".factory/evidence/");
+		if (frozenEvidencePath) {
+			if (!existsSync(currentAbs)) {
+				failures.push(`FROZEN_ENTRY_MISSING:${root}:${recorded}`);
+				continue;
+			}
+			let actual: string;
+			try {
+				actual = sha256File(currentAbs);
+			} catch {
+				failures.push(`FROZEN_ENTRY_UNREADABLE:${root}:${recorded}`);
+				continue;
+			}
+			if (actual !== expected) failures.push(`FROZEN_ENTRY_DIGEST_MISMATCH:${root}:${recorded}`);
+		}
+		// A repository-relative source/model/test row is a HISTORICAL binding:
+		// current successor bytes are bound independently by the C1 current input
+		// closure (measured digests == qualifying-commit Git blobs).
 	}
 	return { root, entries, failures };
+}
+
+export function verifyFrozenCustodyRoot(repoRoot: string, root: string): FrozenCustodyReport {
+	const manifestPath = join(repoRoot, root, "SHA256SUMS");
+	let text = "";
+	try {
+		text = readFileSync(manifestPath, "utf8");
+	} catch {
+		return { root, entries: 0, failures: [`FROZEN_MANIFEST_UNREADABLE:${root}/SHA256SUMS`] };
+	}
+	const anchorCommit = ESPC02_HISTORICAL_CUSTODY_COMMITS[root];
+	if (anchorCommit === undefined) {
+		return { root, entries: 0, failures: [`FROZEN_HISTORICAL_COMMIT_UNPINNED:${root}`] };
+	}
+	return verifyFrozenCustodyManifest(repoRoot, root, anchorCommit, text);
 }
 
 // ============================================================================
@@ -692,11 +808,31 @@ export const ESPC02_COMPOSED_SOURCE_INPUTS: readonly SourceInputSpec[] = [
 ];
 
 /**
- * Digests conserved from the qualified predecessors (parent SHA256SUMS and the
- * child SHA256SUMS). These are CONSERVATION ANCHORS, not proof-status tokens:
- * the proof status is always the verifier's own fresh result.
+ * ACT-CLINEMM-ESPC-03-C1-C4 — split the anchored digests into two classes with
+ * DISTINCT binding semantics:
+ *
+ *  ESPC02_FROZEN_CURRENT_DIGEST_ANCHORS — permanently frozen artifacts: the
+ *   pinned toolchain lock and the frozen historical harnesses. Their CURRENT
+ *   bytes must still match, because they are immutable evidence/toolchain.
+ *
+ *  ESPC02_HISTORICAL_DIGEST_ANCHORS — archived model/source/test/harness anchors
+ *   that describe the HISTORICAL subject a predecessor qualified. They are NOT a
+ *   perpetual constraint on current source: a legitimate successor may amend
+ *   these paths, and their original digests are checked at the correct ORIGINAL
+ *   historical subject (the anchored historical Git commit), never by rehashing
+ *   them into the old constant. Current successor bytes are independently pinned
+ *   by the C1 qualifying-commit Git-blob binding.
  */
-export const ESPC02_CONSERVED_DIGEST_ANCHORS: Readonly<Record<string, string>> = {
+export const ESPC02_FROZEN_CURRENT_DIGEST_ANCHORS: Readonly<Record<string, string>> = {
+	"tools/formal-verification/flake.lock":
+		"28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8",
+	".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w4-correspondence.ts":
+		"9b5f1eb4fc44199b1c7a71405a3223fc5b5afd80ede0e2f9fe413a424ffbbaa5",
+	".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w3-dafny-mutants.ts":
+		"b818f4ceb15f422471ecd66ede0ddcacd39f25c15311b5345beb5ffefee67aab",
+};
+
+export const ESPC02_HISTORICAL_DIGEST_ANCHORS: Readonly<Record<string, string>> = {
 	"tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy":
 		"7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f",
 	"tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy":
@@ -709,12 +845,16 @@ export const ESPC02_CONSERVED_DIGEST_ANCHORS: Readonly<Record<string, string>> =
 		"d76b790fb8371e158721297c6606802e794ecd354082129093c6386826473392",
 	"sdk/packages/shared/src/agents/execution-stagnation.ts":
 		"b5e8914fb9a742ccc2695f2b9f700249edf867c4e486668dfd801b350022572b",
-	"tools/formal-verification/flake.lock":
-		"28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8",
-	".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w4-correspondence.ts":
-		"9b5f1eb4fc44199b1c7a71405a3223fc5b5afd80ede0e2f9fe413a424ffbbaa5",
-	".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w3-dafny-mutants.ts":
-		"b818f4ceb15f422471ecd66ede0ddcacd39f25c15311b5345beb5ffefee67aab",
+};
+
+/**
+ * Digests conserved from the qualified predecessors (parent SHA256SUMS and the
+ * child SHA256SUMS). Retained as the single combined historical record for
+ * provenance; binding semantics are the two classes above.
+ */
+export const ESPC02_CONSERVED_DIGEST_ANCHORS: Readonly<Record<string, string>> = {
+	...ESPC02_HISTORICAL_DIGEST_ANCHORS,
+	...ESPC02_FROZEN_CURRENT_DIGEST_ANCHORS,
 };
 
 export interface MeasuredSourceInput {
@@ -728,7 +868,7 @@ export interface SourceMeasurement {
 	readonly failures: readonly string[];
 }
 
-export function measureSourceInputs(repoRoot: string): SourceMeasurement {
+export function measureSourceInputs(repoRoot: string, commit?: string): SourceMeasurement {
 	const entries: MeasuredSourceInput[] = [];
 	const failures: string[] = [];
 	for (const spec of ESPC02_COMPOSED_SOURCE_INPUTS) {
@@ -741,13 +881,32 @@ export function measureSourceInputs(repoRoot: string): SourceMeasurement {
 		try {
 			const digest = sha256File(abs);
 			entries.push({ path: spec.path, role: spec.role, sha256: digest });
-			const anchor = ESPC02_CONSERVED_DIGEST_ANCHORS[spec.path];
-			if (anchor !== undefined && anchor !== digest) {
+			// CURRENT-IMMUTABLE anchors (toolchain lock + frozen evidence harnesses):
+			// the digest must still match today. HISTORICAL bindings are NOT a
+			// perpetual current-source constraint; they are verified at their exact
+			// original historical subject (see verifyFrozenCustodyRoot) and the
+			// current successor bytes are pinned by the C1 commit binding below.
+			const frozenAnchor = ESPC02_FROZEN_CURRENT_DIGEST_ANCHORS[spec.path];
+			if (frozenAnchor !== undefined && frozenAnchor !== digest) {
 				failures.push(`CONSERVED_DIGEST_DRIFT:${spec.path}`);
 			}
 		} catch {
 			failures.push(`SOURCE_INPUT_UNREADABLE:${spec.path}`);
 			entries.push({ path: spec.path, role: spec.role, sha256: null });
+		}
+	}
+	if (commit !== undefined) {
+		// C1: the measured current digest of every roster entry must equal the
+		// exact Git blob committed at the qualifying subject.
+		for (const spec of ESPC02_COMPOSED_SOURCE_INPUTS) {
+			const blob = readGitBlob(repoRoot, commit, spec.path);
+			if (blob.type !== "blob" || blob.content === null) {
+				failures.push(`CURRENT_INPUT_NOT_COMMITTED:${spec.path}`);
+				continue;
+			}
+			const committed = sha256(blob.content);
+			const measured = entries.find((entry) => entry.path === spec.path)?.sha256 ?? null;
+			if (measured !== committed) failures.push(`CURRENT_INPUT_COMMIT_MISMATCH:${spec.path}`);
 		}
 	}
 	return { entries, failures };
@@ -1355,7 +1514,7 @@ export function runCampaign(argv: readonly string[], options: { repoRoot?: strin
 	mkdirSync(phasesDir, { recursive: true });
 
 	const toolProbe = probeToolchain();
-	const sourceBefore = measureSourceInputs(repoRoot);
+	const sourceBefore = measureSourceInputs(repoRoot, parsed.ref);
 	const gitBefore = checkGitSubject(repoRoot, parsed.ref, confined.rel);
 	const custodyBefore = ESPC02_FROZEN_CUSTODY_ROOTS.map((root) => verifyFrozenCustodyRoot(repoRoot, root));
 	const witnessClosureFailures = witnessClosureCompletenessFailures(repoRoot);
@@ -1399,7 +1558,7 @@ export function runCampaign(argv: readonly string[], options: { repoRoot?: strin
 	}
 
 	// Post-run custody / drift / subject re-check.
-	const sourceAfter = measureSourceInputs(repoRoot);
+	const sourceAfter = measureSourceInputs(repoRoot, parsed.ref);
 	const sourceDrift = diffSourceMeasurements(sourceBefore.entries, sourceAfter.entries);
 	const gitAfter = checkGitSubject(repoRoot, parsed.ref, confined.rel);
 	const custodyAfter = ESPC02_FROZEN_CUSTODY_ROOTS.map((root) => verifyFrozenCustodyRoot(repoRoot, root));
