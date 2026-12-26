@@ -1,0 +1,196 @@
+fresh_oracle_js_sha256=c58c956a7e4d44322e60458970a7cfed3da9dd716703b89e60cf6ccbfffddb94
+fresh_oracle_rows_sha256=081feb772799bb562ce278b626583d128a9e72591e5560b3cf224cca389fa1d0
+=== BASELINE (unmutated copy of the committed subject)
+Dafny program verifier finished with 17 verified, 0 errors
+BASELINE_VERIFY_EXIT=0
+BASELINE_STRICT_GREEN_EXIT=0
+status=GREEN rows=8/8 fields=134/134 problems=[] mismatches=0
+=== MUTANT M1_activation_creates_owner
+target_property=C9_L0/C9_L4: activation boundary must create NO owner (pending-start only)
+compiled_semantic_check=no
+MUTATION_APPLIED
+mutated_model_sha256=b9edad6798639b4c412588f83da415238302b370a34e8d66e04827fd2ec895d8
+frozen_reference_sha256=40966dbf8f0172fc0e3312d27d6e58c335010b0173ebf3cd166ae863fc97d1bb
+--- verify (mutated successor model)
+/tmp/opd01c9c2c9-mutants.m1xmjb/M1_activation_creates_owner/opd01c9c2c9.registered-bound-start-successor.dfy(329,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M1_activation_creates_owner/opd01c9c2c9.registered-bound-start-successor.dfy(313,21): Related location: this is the postcondition that could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M1_activation_creates_owner/opd01c9c2c5.p-ownership.dfy(75,51): Related location: this proposition could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M1_activation_creates_owner/opd01c9c2c9.registered-bound-start-successor.dfy(402,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M1_activation_creates_owner/opd01c9c2c9.registered-bound-start-successor.dfy(385,6): Related location: this is the postcondition that could not be proved
+Dafny program verifier finished with 15 verified, 2 errors
+VERIFY_EXIT=4
+=== MUTANT M2_missing_activation_streaming_only
+target_property=C9_L0/C9_L4: the trusted activation sets pending-start and advances the generation
+compiled_semantic_check=no
+MUTATION_APPLIED
+mutated_model_sha256=40d093c44c848085c9d3030ec09edf1b299c6840565e785d971cf4e075d3a671
+frozen_reference_sha256=40966dbf8f0172fc0e3312d27d6e58c335010b0173ebf3cd166ae863fc97d1bb
+--- verify (mutated successor model)
+/tmp/opd01c9c2c9-mutants.m1xmjb/M2_missing_activation_streaming_only/opd01c9c2c9.registered-bound-start-successor.dfy(329,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M2_missing_activation_streaming_only/opd01c9c2c9.registered-bound-start-successor.dfy(313,21): Related location: this is the postcondition that could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M2_missing_activation_streaming_only/opd01c9c2c5.p-ownership.dfy(75,51): Related location: this proposition could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M2_missing_activation_streaming_only/opd01c9c2c9.registered-bound-start-successor.dfy(402,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M2_missing_activation_streaming_only/opd01c9c2c9.registered-bound-start-successor.dfy(393,21): Related location: this is the postcondition that could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M2_missing_activation_streaming_only/opd01c9c2c5.p-ownership.dfy(75,51): Related location: this proposition could not be proved
+Dafny program verifier finished with 15 verified, 2 errors
+VERIFY_EXIT=4
+=== MUTANT M3_no_delivery_binds
+target_property=C9_L6: an emission with ZERO authority delivery must not bind
+compiled_semantic_check=yes
+MUTATION_APPLIED
+mutated_model_sha256=c77c155ceb38c94240378e2fa7e0a25671fe7bcc2f0f09f4e700f2a75320a577
+frozen_reference_sha256=40966dbf8f0172fc0e3312d27d6e58c335010b0173ebf3cd166ae863fc97d1bb
+--- verify (mutated successor model)
+/tmp/opd01c9c2c9-mutants.m1xmjb/M3_no_delivery_binds/opd01c9c2c9.registered-bound-start-successor.dfy(402,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M3_no_delivery_binds/opd01c9c2c9.registered-bound-start-successor.dfy(385,6): Related location: this is the postcondition that could not be proved
+VERIFY_EXIT=4
+--- compiled semantic check (no-verify build of the mutated harness)
+mutated_oracle_sha256=25240bff5e9005c2ec96a388dca01cb8a2570bf1e0051fe9fe9cb28705243ffd
+STRICT_COMPARE_EXIT=1
+status=RED mismatches=4 problems=[]
+MISMATCH C9_NC_02_EMITTED_NO_DELIVERY.ownerBound expected=true observed=false
+MISMATCH C9_NC_02_EMITTED_NO_DELIVERY.ownerOcc expected=11 observed=0
+MISMATCH C9_NC_02_EMITTED_NO_DELIVERY.pending expected=false observed=true
+MISMATCH C9_NC_02_EMITTED_NO_DELIVERY.gen expected=2 observed=1
+=== MUTANT M4_wrong_occurrence_binds
+target_property=C9_L4/C9_L3: the bind must use the AUTHENTIC start occurrence
+compiled_semantic_check=no
+MUTATION_APPLIED
+mutated_model_sha256=29a25c99139bd375f5290e7318187628040f1932704afd01e8e10d8da2d6356a
+frozen_reference_sha256=40966dbf8f0172fc0e3312d27d6e58c335010b0173ebf3cd166ae863fc97d1bb
+--- verify (mutated successor model)
+/tmp/opd01c9c2c9-mutants.m1xmjb/M4_wrong_occurrence_binds/opd01c9c2c9.registered-bound-start-successor.dfy(302,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M4_wrong_occurrence_binds/opd01c9c2c9.registered-bound-start-successor.dfy(286,6): Related location: this is the postcondition that could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M4_wrong_occurrence_binds/opd01c9c2c9.registered-bound-start-successor.dfy(329,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M4_wrong_occurrence_binds/opd01c9c2c9.registered-bound-start-successor.dfy(311,6): Related location: this is the postcondition that could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M4_wrong_occurrence_binds/opd01c9c2c9.registered-bound-start-successor.dfy(365,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M4_wrong_occurrence_binds/opd01c9c2c9.registered-bound-start-successor.dfy(340,6): Related location: this is the postcondition that could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M4_wrong_occurrence_binds/opd01c9c2c9.registered-bound-start-successor.dfy(419,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M4_wrong_occurrence_binds/opd01c9c2c9.registered-bound-start-successor.dfy(410,39): Related location: this is the postcondition that could not be proved
+Dafny program verifier finished with 13 verified, 4 errors
+VERIFY_EXIT=4
+=== MUTANT M5_bind_skipped_while_pending
+target_property=C9_L4: a registered authentic start MUST bind while pending-start is set
+compiled_semantic_check=no
+MUTATION_APPLIED
+mutated_model_sha256=13f4606556fffdbbc4255c7d225bab50b12dd7aceff818586461089652fa5ea5
+frozen_reference_sha256=40966dbf8f0172fc0e3312d27d6e58c335010b0173ebf3cd166ae863fc97d1bb
+--- verify (mutated successor model)
+/tmp/opd01c9c2c9-mutants.m1xmjb/M5_bind_skipped_while_pending/opd01c9c2c9.registered-bound-start-successor.dfy(302,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M5_bind_skipped_while_pending/opd01c9c2c9.registered-bound-start-successor.dfy(286,6): Related location: this is the postcondition that could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M5_bind_skipped_while_pending/opd01c9c2c9.registered-bound-start-successor.dfy(329,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M5_bind_skipped_while_pending/opd01c9c2c9.registered-bound-start-successor.dfy(311,6): Related location: this is the postcondition that could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M5_bind_skipped_while_pending/opd01c9c2c9.registered-bound-start-successor.dfy(365,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M5_bind_skipped_while_pending/opd01c9c2c9.registered-bound-start-successor.dfy(340,6): Related location: this is the postcondition that could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M5_bind_skipped_while_pending/opd01c9c2c9.registered-bound-start-successor.dfy(419,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M5_bind_skipped_while_pending/opd01c9c2c9.registered-bound-start-successor.dfy(410,39): Related location: this is the postcondition that could not be proved
+Dafny program verifier finished with 13 verified, 4 errors
+VERIFY_EXIT=4
+=== MUTANT M6_duplicate_delivery_advances_generation
+target_property=C9_L3: a same-run duplicate delivery must conserve the generation
+compiled_semantic_check=no
+MUTATION_APPLIED
+mutated_model_sha256=8cd19a7fbf9d5573e030271b66bc7a3d2401effe5d66b02357da86829ed39858
+frozen_reference_sha256=40966dbf8f0172fc0e3312d27d6e58c335010b0173ebf3cd166ae863fc97d1bb
+--- verify (mutated successor model)
+/tmp/opd01c9c2c9-mutants.m1xmjb/M6_duplicate_delivery_advances_generation/opd01c9c2c9.registered-bound-start-successor.dfy(302,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M6_duplicate_delivery_advances_generation/opd01c9c2c9.registered-bound-start-successor.dfy(286,6): Related location: this is the postcondition that could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M6_duplicate_delivery_advances_generation/opd01c9c2c9.registered-bound-start-successor.dfy(329,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M6_duplicate_delivery_advances_generation/opd01c9c2c9.registered-bound-start-successor.dfy(311,6): Related location: this is the postcondition that could not be proved
+Dafny program verifier finished with 15 verified, 2 errors
+VERIFY_EXIT=4
+=== MUTANT M7_fanout_collapses_to_authority
+target_property=C9_L1/C9_L2: the fan-out total is the registration multiplicity, not the authority count
+compiled_semantic_check=yes
+MUTATION_APPLIED
+mutated_model_sha256=b7c58ec8ce415a1ecb93e5fc891da2aa442a4c1d3894d9f54cf9c92775a0a847
+frozen_reference_sha256=40966dbf8f0172fc0e3312d27d6e58c335010b0173ebf3cd166ae863fc97d1bb
+--- verify (mutated successor model)
+/tmp/opd01c9c2c9-mutants.m1xmjb/M7_fanout_collapses_to_authority/opd01c9c2c9.registered-bound-start-successor.dfy(265,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M7_fanout_collapses_to_authority/opd01c9c2c9.registered-bound-start-successor.dfy(256,6): Related location: this is the postcondition that could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M7_fanout_collapses_to_authority/opd01c9c2c9.registered-bound-start-successor.dfy(278,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M7_fanout_collapses_to_authority/opd01c9c2c9.registered-bound-start-successor.dfy(273,28): Related location: this is the postcondition that could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M7_fanout_collapses_to_authority/opd01c9c2c9.registered-bound-start-successor.dfy(302,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M7_fanout_collapses_to_authority/opd01c9c2c9.registered-bound-start-successor.dfy(286,6): Related location: this is the postcondition that could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M7_fanout_collapses_to_authority/opd01c9c2c9.registered-bound-start-successor.dfy(419,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M7_fanout_collapses_to_authority/opd01c9c2c9.registered-bound-start-successor.dfy(413,36): Related location: this is the postcondition that could not be proved
+Dafny program verifier finished with 13 verified, 4 errors
+VERIFY_EXIT=4
+--- compiled semantic check (no-verify build of the mutated harness)
+mutated_oracle_sha256=4399c4feac4098bb6b33b44cc02b529e35cac87724455d0e40a68354ff20014d
+STRICT_COMPARE_EXIT=1
+status=RED mismatches=2 problems=[]
+MISMATCH C9_POS_02_BOUND_ROW00_PRE_APPROVAL.fanoutInvocations expected=1 observed=2
+MISMATCH C9_POS_03_APPROVAL_MINTED_AFTER_RELEASE.fanoutInvocations expected=1 observed=2
+=== MUTANT M8_authority_delivery_misattributed
+target_property=C9_L2: only the authority-role invocation is an authority delivery
+compiled_semantic_check=yes
+MUTATION_APPLIED
+mutated_model_sha256=76ffca79df5d8a5e47a749d436a5ee50ff19752f8e61d21243251a96f4682773
+frozen_reference_sha256=40966dbf8f0172fc0e3312d27d6e58c335010b0173ebf3cd166ae863fc97d1bb
+--- verify (mutated successor model)
+/tmp/opd01c9c2c9-mutants.m1xmjb/M8_authority_delivery_misattributed/opd01c9c2c9.registered-bound-start-successor.dfy(265,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M8_authority_delivery_misattributed/opd01c9c2c9.registered-bound-start-successor.dfy(256,6): Related location: this is the postcondition that could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M8_authority_delivery_misattributed/opd01c9c2c9.registered-bound-start-successor.dfy(278,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M8_authority_delivery_misattributed/opd01c9c2c9.registered-bound-start-successor.dfy(273,28): Related location: this is the postcondition that could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M8_authority_delivery_misattributed/opd01c9c2c9.registered-bound-start-successor.dfy(302,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M8_authority_delivery_misattributed/opd01c9c2c9.registered-bound-start-successor.dfy(286,6): Related location: this is the postcondition that could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M8_authority_delivery_misattributed/opd01c9c2c9.registered-bound-start-successor.dfy(419,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M8_authority_delivery_misattributed/opd01c9c2c9.registered-bound-start-successor.dfy(412,38): Related location: this is the postcondition that could not be proved
+Dafny program verifier finished with 13 verified, 4 errors
+VERIFY_EXIT=4
+--- compiled semantic check (no-verify build of the mutated harness)
+mutated_oracle_sha256=1a3f18c3b7574b668440aefa71ce9ef226176e2d0e1787eababb4820709cce77
+STRICT_COMPARE_EXIT=1
+status=RED mismatches=2 problems=[]
+MISMATCH C9_POS_02_BOUND_ROW00_PRE_APPROVAL.authorityDeliveries expected=2 observed=1
+MISMATCH C9_POS_03_APPROVAL_MINTED_AFTER_RELEASE.authorityDeliveries expected=2 observed=1
+=== MUTANT M9_approval_before_bound_start
+target_property=C9_L4/C9_L5: the approval is published only AFTER the bound start
+compiled_semantic_check=yes
+MUTATION_APPLIED
+mutated_model_sha256=acc00cfb2c2ca9d4f0e3b1d1adafc82b19df705433ec7c2633fb75aca210e126
+frozen_reference_sha256=40966dbf8f0172fc0e3312d27d6e58c335010b0173ebf3cd166ae863fc97d1bb
+--- verify (mutated successor model)
+/tmp/opd01c9c2c9-mutants.m1xmjb/M9_approval_before_bound_start/opd01c9c2c9.registered-bound-start-successor.dfy(265,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M9_approval_before_bound_start/opd01c9c2c9.registered-bound-start-successor.dfy(256,6): Related location: this is the postcondition that could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M9_approval_before_bound_start/opd01c9c2c9.registered-bound-start-successor.dfy(278,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M9_approval_before_bound_start/opd01c9c2c9.registered-bound-start-successor.dfy(273,28): Related location: this is the postcondition that could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M9_approval_before_bound_start/opd01c9c2c9.registered-bound-start-successor.dfy(302,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M9_approval_before_bound_start/opd01c9c2c9.registered-bound-start-successor.dfy(286,6): Related location: this is the postcondition that could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M9_approval_before_bound_start/opd01c9c2c9.registered-bound-start-successor.dfy(329,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M9_approval_before_bound_start/opd01c9c2c9.registered-bound-start-successor.dfy(311,6): Related location: this is the postcondition that could not be proved
+/tmp/opd01c9c2c9-mutants.m1xmjb/M9_approval_before_bound_start/opd01c9c2c9.registered-bound-start-successor.dfy(368,4): Error: assertion might not hold
+/tmp/opd01c9c2c9-mutants.m1xmjb/M9_approval_before_bound_start/opd01c9c2c9.registered-bound-start-successor.dfy(419,2): Error: a postcondition could not be proved on this return path
+/tmp/opd01c9c2c9-mutants.m1xmjb/M9_approval_before_bound_start/opd01c9c2c9.registered-bound-start-successor.dfy(410,39): Related location: this is the postcondition that could not be proved
+Dafny program verifier finished with 11 verified, 6 errors
+VERIFY_EXIT=4
+--- compiled semantic check (no-verify build of the mutated harness)
+mutated_oracle_sha256=78a926086238e5b882c97a9efee3e90a8f894dbf941d3b8c4f7f09a6a00f4765
+STRICT_COMPARE_EXIT=1
+status=RED mismatches=25 problems=['expected:C9_POS_02_BOUND_ROW00_PRE_APPROVAL: field "ownerOcc"=0 is below its declared floor 11', 'expected:C9_POS_02_BOUND_ROW00_PRE_APPROVAL: field "gen"=1 is below its declared floor 2', 'expected:C9_POS_02_BOUND_ROW00_PRE_APPROVAL: field "emitted"=0 is below its declared floor 1', 'expected:C9_POS_02_BOUND_ROW00_PRE_APPROVAL: field "authorityDeliveries"=0 is below its declared floor 1', 'expected:C9_POS_03_APPROVAL_MINTED_AFTER_RELEASE: field "ownerOcc"=0 is below its declared floor 11', 'expected:C9_POS_03_APPROVAL_MINTED_AFTER_RELEASE: field "gen"=1 is below its declared floor 2']
+MISMATCH C9_POS_02_BOUND_ROW00_PRE_APPROVAL.ownerBound expected=false observed=true
+MISMATCH C9_POS_02_BOUND_ROW00_PRE_APPROVAL.ownerOcc expected=0 observed=11
+MISMATCH C9_POS_02_BOUND_ROW00_PRE_APPROVAL.pending expected=true observed=false
+MISMATCH C9_POS_02_BOUND_ROW00_PRE_APPROVAL.gen expected=1 observed=2
+MISMATCH C9_POS_02_BOUND_ROW00_PRE_APPROVAL.phase expected=awaiting_approval observed=streaming
+MISMATCH C9_POS_02_BOUND_ROW00_PRE_APPROVAL.writer expected=unknown-legacy-writer observed=task-start-init-task
+MISMATCH C9_POS_02_BOUND_ROW00_PRE_APPROVAL.normWrites expected=4 observed=2
+MISMATCH C9_POS_02_BOUND_ROW00_PRE_APPROVAL.wlog expected=controller-epoch-transition-reseed,task-start-init-task,interaction-handle-tool-approval,unknown-legacy-writer observed=controller-epoch-transition-reseed,task-start-init-task
+MISMATCH C9_POS_02_BOUND_ROW00_PRE_APPROVAL.authorityListeners expected=0 observed=1
+MISMATCH C9_POS_02_BOUND_ROW00_PRE_APPROVAL.emitted expected=0 observed=1
+MISMATCH C9_POS_02_BOUND_ROW00_PRE_APPROVAL.fanoutInvocations expected=0 observed=2
+MISMATCH C9_POS_02_BOUND_ROW00_PRE_APPROVAL.authorityDeliveries expected=0 observed=1
+MISMATCH C9_POS_02_BOUND_ROW00_PRE_APPROVAL.approvalSlot expected=1001 observed=0
+MISMATCH C9_POS_02_BOUND_ROW00_PRE_APPROVAL.approvalWriters expected=1 observed=0
+MISMATCH C9_POS_03_APPROVAL_MINTED_AFTER_RELEASE.ownerBound expected=false observed=true
+MISMATCH C9_POS_03_APPROVAL_MINTED_AFTER_RELEASE.ownerOcc expected=0 observed=11
+MISMATCH C9_POS_03_APPROVAL_MINTED_AFTER_RELEASE.pending expected=true observed=false
+MISMATCH C9_POS_03_APPROVAL_MINTED_AFTER_RELEASE.gen expected=1 observed=2
+MISMATCH C9_POS_03_APPROVAL_MINTED_AFTER_RELEASE.normWrites expected=6 observed=4
+MISMATCH C9_POS_03_APPROVAL_MINTED_AFTER_RELEASE.wlog expected=controller-epoch-transition-reseed,task-start-init-task,interaction-handle-tool-approval,unknown-legacy-writer,interaction-handle-tool-approval,unknown-legacy-writer observed=controller-epoch-transition-reseed,task-start-init-task,interaction-handle-tool-approval,unknown-legacy-writer
+MISMATCH C9_POS_03_APPROVAL_MINTED_AFTER_RELEASE.authorityListeners expected=0 observed=1
+MISMATCH C9_POS_03_APPROVAL_MINTED_AFTER_RELEASE.emitted expected=0 observed=1
+MISMATCH C9_POS_03_APPROVAL_MINTED_AFTER_RELEASE.fanoutInvocations expected=0 observed=2
+MISMATCH C9_POS_03_APPROVAL_MINTED_AFTER_RELEASE.authorityDeliveries expected=0 observed=1
+MISMATCH C9_POS_03_APPROVAL_MINTED_AFTER_RELEASE.approvalWriters expected=2 observed=1

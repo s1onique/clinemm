@@ -1,0 +1,53 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/__tests__/opd01c9c2c9.registered-bound-start-capture.test.ts"[0m
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+stderr | src/sdk/__tests__/opd01c9c2c9.registered-bound-start-capture.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C9 B1/B2 ordered-roster capture + role-attributed cardinality > POSITIVE: the registered transport binds occurrence A before approval and mints from the SAME occurrence A
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/opd01c9c2c9.registered-bound-start-capture.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C9 B1/B2 ordered-roster capture + role-attributed cardinality > POSITIVE: the registered transport binds occurrence A before approval and mints from the SAME occurrence A
+OPD01C9C2C9_OBSERVED_ROWS_BEGIN
+opd01c9c2c9:C9_POS_00_PRE_ACTIVATION|status=SNAPSHOT|ownerBound=false|ownerOcc=0|pending=false|gen=0|dispOcc=0|phase=idle|writer=unknown-legacy-writer|normWrites=0|wlog=|registered=false|listenersTotal=0|authorityListeners=0|emitted=0|fanoutInvocations=0|authorityDeliveries=0|approvalSlot=0|approvalWriters=0|executor=0
+opd01c9c2c9:C9_POS_01_ACTIVATED_STREAMING|status=SNAPSHOT|ownerBound=false|ownerOcc=0|pending=true|gen=1|dispOcc=0|phase=streaming|writer=task-start-init-task|normWrites=2|wlog=controller-epoch-transition-reseed,task-start-init-task|registered=true|listenersTotal=2|authorityListeners=0|emitted=0|fanoutInvocations=0|authorityDeliveries=0|approvalSlot=0|approvalWriters=0|executor=0
+opd01c9c2c9:C9_POS_02_BOUND_ROW00_PRE_APPROVAL|status=SNAPSHOT|ownerBound=true|ownerOcc=11|pending=false|gen=2|dispOcc=0|phase=streaming|writer=task-start-init-task|normWrites=2|wlog=controller-epoch-transition-reseed,task-start-init-task|registered=true|listenersTotal=2|authorityListeners=1|emitted=1|fanoutInvocations=2|authorityDeliveries=1|approvalSlot=0|approvalWriters=0|executor=0
+opd01c9c2c9:C9_POS_03_APPROVAL_MINTED_AFTER_RELEASE|status=SNAPSHOT|ownerBound=true|ownerOcc=11|pending=false|gen=2|dispOcc=0|phase=awaiting_approval|writer=unknown-legacy-writer|normWrites=4|wlog=controller-epoch-transition-reseed,task-start-init-task,interaction-handle-tool-approval,unknown-legacy-writer|registered=true|listenersTotal=2|authorityListeners=1|emitted=1|fanoutInvocations=2|authorityDeliveries=1|approvalSlot=1001|approvalWriters=1|executor=0
+OPD01C9C2C9_OBSERVED_ROWS_END
+OPD01C9C2C9_RAW_OBSERVATIONS|{"trace":"positive","runId":"run_sQdxEe3-","approvalRequestId":"apv1.1798292693807_t6dv4.1.2.tc_c9_positive","activeSessionId":"1798292693807_t6dv4","registeredListeners":2,"authorityListenerCount":1,"listenerSources":[{"index":0,"listenerId":0,"source":"(event) => {\n\t\t\tuserHandler(event);\n\t\t\tif (event.type === \"agent_event\") {\n\t\t\t\tconst agentEvent = event.payload.event;\n\t\t\t\tif (agentEvent.type === \"content_start\" && agentEvent.contentType === \"tool\")"},{"index":1,"listenerId":1,"source":"(event) => {\n\t\t\tif (event.type === \"status\" || event.type === \"session_snapshot\" || event.type === \"ended\") {\n\t\t\t\tthis.invalidateMetadataHistoryCache();\n\t\t\t}\n\t\t}"}],"emittedStart":1,"fanoutInvocations":2,"authorityDeliveries":1,"coordinatorAuthorityEntries":1,"coordinatorEntriesOutsideFanout":0,"executorInvocations":0,"approvalBoundaryStatus":"REACHED"}
+
+stdout | src/sdk/__tests__/opd01c9c2c9.registered-bound-start-capture.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C9 B1/B2 ordered-roster capture + role-attributed cardinality > NC: with registration disabled the authentic emission binds nothing and leaves authority/boundary unchanged
+OPD01C9C2C9_OBSERVED_ROWS_BEGIN
+opd01c9c2c9:C9_NC_00_PRE_ACTIVATION|status=SNAPSHOT|ownerBound=false|ownerOcc=0|pending=false|gen=0|dispOcc=0|phase=idle|writer=unknown-legacy-writer|normWrites=0|wlog=|registered=false|listenersTotal=0|authorityListeners=0|emitted=0|fanoutInvocations=0|authorityDeliveries=0|approvalSlot=0|approvalWriters=0|executor=0
+opd01c9c2c9:C9_NC_01_ACTIVATED_STREAMING|status=SNAPSHOT|ownerBound=false|ownerOcc=0|pending=true|gen=1|dispOcc=0|phase=streaming|writer=task-start-init-task|normWrites=2|wlog=controller-epoch-transition-reseed,task-start-init-task|registered=false|listenersTotal=0|authorityListeners=0|emitted=0|fanoutInvocations=0|authorityDeliveries=0|approvalSlot=0|approvalWriters=0|executor=0
+opd01c9c2c9:C9_NC_02_EMITTED_NO_DELIVERY|status=SNAPSHOT|ownerBound=false|ownerOcc=0|pending=true|gen=1|dispOcc=0|phase=streaming|writer=task-start-init-task|normWrites=2|wlog=controller-epoch-transition-reseed,task-start-init-task|registered=false|listenersTotal=0|authorityListeners=0|emitted=1|fanoutInvocations=0|authorityDeliveries=0|approvalSlot=0|approvalWriters=0|executor=0
+opd01c9c2c9:C9_NC_03_APPROVAL_BOUNDARY_NOT_REACHED|status=NOT_REACHED
+OPD01C9C2C9_OBSERVED_ROWS_END
+OPD01C9C2C9_RAW_OBSERVATIONS|{"trace":"registration-disabled","runId":"run_2xgLAsQo","activeSessionId":"1798292694066_o1hbd","registeredListeners":0,"authorityListenerCount":0,"listenerSources":[],"emittedStart":1,"fanoutInvocations":0,"authorityDeliveries":0,"coordinatorAuthorityEntries":0,"coordinatorEntriesOutsideFanout":0,"executorInvocations":0,"approvalBoundaryStatus":"NOT_REACHED"}
+
+ ✓ src/sdk/__tests__/opd01c9c2c9.registered-bound-start-capture.test.ts (3 tests) 495ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  16:44:43
+   Duration  10.31s (transform 6.60s, setup 4.27s, import 5.47s, tests 495ms, environment 0ms)
+

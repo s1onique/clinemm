@@ -1,0 +1,83 @@
+{
+ "requiredRows": 8,
+ "executedRows": 8,
+ "comparedFields": 134,
+ "passedFields": 134,
+ "problems": [],
+ "mismatches": 0,
+ "status": "GREEN",
+ "perTrace": {
+  "POSITIVE": {
+   "requiredRows": 4,
+   "executedRows": 4,
+   "comparedFields": 76,
+   "passedFields": 76,
+   "mismatches": 0
+  },
+  "NEGATIVE": {
+   "requiredRows": 4,
+   "executedRows": 4,
+   "comparedFields": 58,
+   "passedFields": 58,
+   "mismatches": 0
+  }
+ },
+ "rows": [
+  {
+   "id": "C9_POS_00_PRE_ACTIVATION",
+   "kind": "SNAPSHOT",
+   "compared": 19,
+   "passed": 19,
+   "mismatches": []
+  },
+  {
+   "id": "C9_POS_01_ACTIVATED_STREAMING",
+   "kind": "SNAPSHOT",
+   "compared": 19,
+   "passed": 19,
+   "mismatches": []
+  },
+  {
+   "id": "C9_POS_02_BOUND_ROW00_PRE_APPROVAL",
+   "kind": "SNAPSHOT",
+   "compared": 19,
+   "passed": 19,
+   "mismatches": []
+  },
+  {
+   "id": "C9_POS_03_APPROVAL_MINTED_AFTER_RELEASE",
+   "kind": "SNAPSHOT",
+   "compared": 19,
+   "passed": 19,
+   "mismatches": []
+  },
+  {
+   "id": "C9_NC_00_PRE_ACTIVATION",
+   "kind": "SNAPSHOT",
+   "compared": 19,
+   "passed": 19,
+   "mismatches": []
+  },
+  {
+   "id": "C9_NC_01_ACTIVATED_STREAMING",
+   "kind": "SNAPSHOT",
+   "compared": 19,
+   "passed": 19,
+   "mismatches": []
+  },
+  {
+   "id": "C9_NC_02_EMITTED_NO_DELIVERY",
+   "kind": "SNAPSHOT",
+   "compared": 19,
+   "passed": 19,
+   "mismatches": []
+  },
+  {
+   "id": "C9_NC_03_APPROVAL_BOUNDARY_NOT_REACHED",
+   "kind": "STATUS",
+   "compared": 1,
+   "passed": 1,
+   "mismatches": []
+  }
+ ]
+}

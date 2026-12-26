@@ -1,0 +1,44 @@
+=== SOURCE SUBJECT
+head=8104a374733f726700b9904e3f75ae1029a5eb89
+tree=309247a16f984704d82f602f7397841dde8c0a06
+--- committed source sha256 (exact restore check)
+40966dbf8f0172fc0e3312d27d6e58c335010b0173ebf3cd166ae863fc97d1bb  tools/formal-verification/verification/opd01c9c2c9.registered-bound-start-successor.dfy
+77c0d344c737642c6827f3bb0ea1769cda83561bab2050b62d0d1351a51dc2ec  tools/formal-verification/verification/opd01c9c2c9.registered-bound-start-successor.harness.dfy
+fa3330046c78867e23e74c06520680ab1f10c63961cef842cd357ea7e6276c3c  tools/formal-verification/verification/opd01c9c2c9.correspondence-comparator.ts
+1755f6e1a4844d2226893d20459f5ee39285ecb322f62bfb0214283e176dc028  apps/vscode/src/sdk/__tests__/opd01c9c2c9.registered-bound-start-capture.test.ts
+--- FROZEN ANCHOR sha256 (C8 preserved byte-exact)
+0bd4f920e7d2e673deff54bb0b401d08f19d0afab2ce22466dd9c5aa72f44225  tools/formal-verification/verification/opd01c9c2c8.registered-bound-start.dfy
+4743a6c34cd5e07ba726fcf31b114a56d08702d6768fd7cd4eb9e5864993aaf6  tools/formal-verification/verification/opd01c9c2c8.registered-bound-start.harness.dfy
+34dacc5869d71ee228c74eed73572670b61224b310977fb18876e8094b80c7ff  apps/vscode/src/sdk/__tests__/opd01c9c2c8.registered-transport-and-bound-start-correspondence.test.ts
+bc4941ed93b4556f8a255c25e9116ca00c9290b6888ce1a29fab1063c5776df6  tools/formal-verification/package.json
+--- closure sha256
+77c0d344c737642c6827f3bb0ea1769cda83561bab2050b62d0d1351a51dc2ec  tools/formal-verification/verification/opd01c9c2c9.registered-bound-start-successor.harness.dfy
+40966dbf8f0172fc0e3312d27d6e58c335010b0173ebf3cd166ae863fc97d1bb  tools/formal-verification/verification/opd01c9c2c9.registered-bound-start-successor.dfy
+4743a6c34cd5e07ba726fcf31b114a56d08702d6768fd7cd4eb9e5864993aaf6  tools/formal-verification/verification/opd01c9c2c8.registered-bound-start.harness.dfy
+0bd4f920e7d2e673deff54bb0b401d08f19d0afab2ce22466dd9c5aa72f44225  tools/formal-verification/verification/opd01c9c2c8.registered-bound-start.dfy
+6ffc24a4424f709c77c457b670ee43ea561475943a00feb54d568e145e3e4e87  tools/formal-verification/verification/opd01c9c2c5.p-ownership.dfy
+413dff0dd95b8d9810a0f4a0537f4f5f0f27ec67af27e6689b236215b8d3a519  tools/formal-verification/verification/opd01c9c2c4.p-interaction.dfy
+090c498e09bf0ec175b692254f8d3b7c305086ad5274050bcc6cd4d53d8a263f  tools/formal-verification/verification/opd01c9c1c10.composed-owner-lifecycle.dfy
+ac31f68ddd60acdaf3fb008d6c2d5e030674966c5c91f1305180a5bf879c7893  tools/formal-verification/verification/opd01c9c1c7.composed-owner-lifecycle.dfy
+5b4995050f2433a5d048e7530a44af0ad3a6f4c137471c67e4d324b63d91219f  tools/formal-verification/verification/opd01c9c1c6.composed-owner-lifecycle.dfy
+51743c593cb89d39358fdb349c5826a4549bcb681bfe6bc692e0cb06aacce287  tools/formal-verification/verification/opd01c9c1c5.composed-owner-lifecycle.dfy
+07e5256cf047647331d058dbc619d66072cc712f3009ded0d15d99f840575d28  tools/formal-verification/verification/opd01c9c1c4.composed-owner-lifecycle.dfy
+476ea1dac4ea7a8e27a168429c1c259ced9851af7f5f5df3744369e2f308affe  tools/formal-verification/verification/opd01c9c1.accepted-owner-lifecycle.dfy
+f3eee91e0e6e3257877b444287dc6c32e2a7c3b6b569897c1274bd1e3cbf6905  tools/formal-verification/verification/opd01c3c8.terminal-admission-atomicity.dfy
+f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd  tools/formal-verification/verification/opd01c3c3.terminal-application-authority.dfy
+scratch=/tmp/opd01c9c2c9-replay.FheUsF
+oracle_build_exit=0
+Dafny program verifier finished with 2 verified, 0 errors
+replay_oracle_js_sha256=c58c956a7e4d44322e60458970a7cfed3da9dd716703b89e60cf6ccbfffddb94
+replay_oracle_run_exit=0
+replay_expected_raw_sha256=081feb772799bb562ce278b626583d128a9e72591e5560b3cf224cca389fa1d0
+replay_c9_witness_exit=0
+      Tests  3 passed (3)
+replay_observed_raw_sha256=0e8c23facbe7de1275cfcca9c428a84b2002606de933bdf23975104af86486b7
+replay_strict_compare_exit=0
+replay_status=GREEN rows=8/8 fields=134/134 problems=[] mismatches=0
+row_determinism_expected=True rows=8/8
+row_determinism_observed=True rows=8/8
+replay_c8_witness_exit=0
+      Tests  2 passed (2)
+replay_c8_witness_raw_sha256=efaad8df028d96fcb093e21e143fa44e3d71e9e1db446339a94be3b2d5ebcf40

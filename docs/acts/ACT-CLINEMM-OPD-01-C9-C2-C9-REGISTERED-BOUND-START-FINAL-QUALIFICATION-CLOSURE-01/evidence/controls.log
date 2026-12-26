@@ -1,0 +1,101 @@
+=== C00_valid_strict_green_baseline
+intended_discriminator=the untouched strict GREEN baseline is accepted
+expected_exit=0 actual_exit=0 comparator_status=GREEN problems=0 mismatches=0
+needle='"status": "GREEN"' present=True
+result=CONTROL_OK
+mutated_observed_sha256=8958b809dbae9c5940aa29bea8327ac1d3c6a1d48cdd64273e21cd180a3d339c
+=== C01_wrong_owner_occurrence
+intended_discriminator=row C9_POS_02 ownerOcc must be the accepted occurrence 11
+expected_exit=1 actual_exit=1 comparator_status=RED problems=1 mismatches=1
+needle='"field": "ownerOcc"' present=True
+result=CONTROL_OK
+mutated_observed_sha256=41c73af601e86c6d7e96a0a456e01a1e06f7aa785d408543651387c1813a6d0d
+=== C02_wrong_generation
+intended_discriminator=row C9_POS_03 generation must be conserved at 2
+expected_exit=1 actual_exit=1 comparator_status=RED problems=0 mismatches=1
+needle='"field": "gen"' present=True
+result=CONTROL_OK
+mutated_observed_sha256=34426811fd6a6479197dc4194e6667bedffdfd5a8319aa6c85688416d2352862
+=== C03_wrong_authority_delivery
+intended_discriminator=row C9_POS_02 authority deliveries must be 1 (role-specific), not the fan-out
+expected_exit=1 actual_exit=1 comparator_status=RED problems=0 mismatches=1
+needle='"field": "authorityDeliveries"' present=True
+result=CONTROL_OK
+mutated_observed_sha256=40569697b3e7ae24b974e0855c48d0c2f95e4d6988de3b66448bafdae1423120
+=== C04_wrong_authority_role_listener
+intended_discriminator=row C9_POS_01 authority-role listener count must be 0 before any delivery
+expected_exit=1 actual_exit=1 comparator_status=RED problems=0 mismatches=1
+needle='"field": "authorityListeners"' present=True
+result=CONTROL_OK
+mutated_observed_sha256=2b4f5b856679c2596a84715cd535180f1535275e0d9aa3634cd87b9cc024f7dd
+=== C05_wrong_writer
+intended_discriminator=row C9_POS_03 last committed writer must be the legacy alias
+expected_exit=1 actual_exit=1 comparator_status=RED problems=0 mismatches=1
+needle='"field": "writer"' present=True
+result=CONTROL_OK
+mutated_observed_sha256=b67221eb25338269d5c35227f3d2687afa690f5a8a5f8625d7b104fd14445bd4
+=== C06_approval_before_bound_start
+intended_discriminator=row C9_POS_02 (pre-approval) must have NO live approval slot
+expected_exit=1 actual_exit=1 comparator_status=RED problems=0 mismatches=1
+needle='"field": "approvalSlot"' present=True
+result=CONTROL_OK
+mutated_observed_sha256=9b1228b3f2e38ad5c2507023a570a30e0c091f9a29f6c4f4e611706feb28ba17
+=== C07_duplicate_row
+intended_discriminator=a duplicate row id must be rejected before insertion
+expected_exit=1 actual_exit=1 comparator_status=RED problems=1 mismatches=0
+needle='duplicate row id \\"C9_NC_00_PRE_ACTIVATION\\"' present=True
+result=CONTROL_OK
+mutated_observed_sha256=af5100bb2cec42f6274fbdcb5ab6ba3155e98172f43422f11e7315d69d2ba48b
+=== C08_duplicate_field_key
+intended_discriminator=a duplicate field key inside a row must be rejected
+expected_exit=1 actual_exit=1 comparator_status=RED problems=1 mismatches=0
+needle='duplicate field key \\"gen\\"' present=True
+result=CONTROL_OK
+mutated_observed_sha256=e5a16c47b993471a3ff87780e47c85be4d56413f981d81197eeb2a0a65295feb
+=== C09_missing_row
+intended_discriminator=a required roster row may never be skipped
+expected_exit=1 actual_exit=1 comparator_status=RED problems=2 mismatches=0
+needle='missing required row \\"C9_NC_02_EMITTED_NO_DELIVERY\\"' present=True
+result=CONTROL_OK
+mutated_observed_sha256=21e95fbfde99b4d11975db7a67e674a8c05fff75e537d1fff07310ec299cf3b6
+=== C10_extra_row
+intended_discriminator=an undeclared extra row must be rejected
+expected_exit=1 actual_exit=1 comparator_status=RED problems=1 mismatches=0
+needle='extra row id \\"C9_POS_99_EXTRA\\"' present=True
+result=CONTROL_OK
+mutated_observed_sha256=d5d1db35a80caeda0ea620bdb1b5e14aae08287f42665045cd6baad1198e3260
+=== C11_wrong_row_order
+intended_discriminator=the roster order is frozen; swapped rows must be rejected
+expected_exit=1 actual_exit=1 comparator_status=RED problems=1 mismatches=0
+needle='does not match the declared roster order' present=True
+result=CONTROL_OK
+mutated_observed_sha256=d4585428157c084075426caf92db5a2e21f5d0433ad98fe0c0897d550c749d6b
+=== C12_wrong_type
+intended_discriminator=a non-bool value in a bool field must be rejected
+expected_exit=1 actual_exit=1 comparator_status=RED problems=1 mismatches=1
+needle='is not a bool' present=True
+result=CONTROL_OK
+mutated_observed_sha256=980eae11826178cc1d111b49ae5e8460945a2114fc34422e3cfb756cc340d138
+=== C13_out_of_enum
+intended_discriminator=a phase outside the closed vocabulary must be rejected
+expected_exit=1 actual_exit=1 comparator_status=RED problems=1 mismatches=1
+needle='outside the closed vocabulary' present=True
+result=CONTROL_OK
+mutated_observed_sha256=780f9fed2074a742adf67d484e8d9557da44ed24ac56eae1c2fbca3a188426c1
+=== C14_below_declared_floor
+intended_discriminator=a boundary whose claimed registration is zero must be rejected
+expected_exit=1 actual_exit=1 comparator_status=RED problems=1 mismatches=1
+needle='below its declared floor' present=True
+result=CONTROL_OK
+mutated_observed_sha256=99c0bb9ba5a3fad345588be99310a99d7dd530c6109b30784bc74a23b882d5ad
+=== C15_malformed_row
+intended_discriminator=a row line without the declared prefix must be rejected
+expected_exit=1 actual_exit=1 comparator_status=RED problems=3 mismatches=0
+needle='malformed row line' present=True
+result=CONTROL_OK
+mutated_observed_sha256=bf54e4e8b0aced535ae3ebe1f120925ead04cb8902a304a6309f55933c0ded89
+=== C16_stale_aliased_identity
+intended_discriminator=the minted approval identity must never alias the runtime occurrence
+expected_exit=1 actual_exit=1 comparator_status=RED problems=1 mismatches=0
+needle='the minted approval identity aliases the runtime occurrence' present=True
+result=CONTROL_OK
