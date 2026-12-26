@@ -1,0 +1,11 @@
+6fc86d6b227dda06cbcfdecfe223aa1fa4a790d02876df7e2bd1412af101d79d  tools/formal-verification/verification/iha01b06.acp-mcp-authority-conservation.dfy
+c07fdd7e14945858e620e40be4878d4fbfccb1f0c3c4be120766ac7d0ead85e4  tools/formal-verification/verification/iha01b06.harness.dfy
+bab2d3bb6d89f0f705b8a0c761c536604d968b8919ce047a4c81ea34c33a1ae1  tools/formal-verification/verification/iha01b06.strict-correspondence.ts
+4f17507a080f725f02c355c79a429e309957a7aa768285b8969127a561501807  apps/cli/src/acp/iha01b06.acp-mcp-authority.witness.test.ts
+342f0e7d5718425a8bb2fd10d544550fe51275519436ef11f2128203b910f325  apps/cli/src/acp/iha01b06.correspondence.observe.test.ts
+ccb0346fe0646737188ab45faae19c29d81bef89f9c5881e6ba41ae82985c6df  apps/cli/vitest.config.iha01b06.ts
+58fd0a6f4d7d9e9c31bab5277a4af2b608ef56b87e7fe7da4b32e521a592f9fd  docs/acts/ACT-CLINEMM-IHA-01-B06-ACP-MCP-AUTHORITY-CONSERVATION-01/evidence/model-rows.raw
+3b7aaaac9fe51444c51158545a0c5bdfb721e3f847f86471ba0256ca44852fcb  docs/acts/ACT-CLINEMM-IHA-01-B06-ACP-MCP-AUTHORITY-CONSERVATION-01/evidence/observed-rows.json
+952a481d0c706ef7e547dfbdb72b36d0b6f377811e3dbadc6ac056cabdf6af55  docs/acts/ACT-CLINEMM-IHA-01-B06-ACP-MCP-AUTHORITY-CONSERVATION-01/evidence/strict-comparison-receipt.json
+7ee83d72afbb1c387eb1bee8e3146a12e186a8a4a4a448167ca48925be3df237  docs/acts/ACT-CLINEMM-IHA-01-B06-ACP-MCP-AUTHORITY-CONSERVATION-01/evidence/negative-control-mutated-observed.json
+bfe134cad3cbda23dd25cd28027311cb3576b706091e8c43ec93c67ddbbf8a56  docs/acts/ACT-CLINEMM-IHA-01-B06-ACP-MCP-AUTHORITY-CONSERVATION-01/evidence/negative-control-receipt.json

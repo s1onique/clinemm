@@ -1,0 +1,28 @@
+{
+  "act": "ACT-CLINEMM-IHA-01-B06-ACP-MCP-AUTHORITY-CONSERVATION-01",
+  "requiredRows": 9,
+  "comparedFields": [
+    "eff_s",
+    "eff_x",
+    "eff_y",
+    "inv_s",
+    "inv_x",
+    "inv_y",
+    "own_s",
+    "own_x",
+    "own_y",
+    "effCount"
+  ],
+  "compared": 90,
+  "passed": 90,
+  "failed": 0,
+  "problemCount": 0,
+  "mismatchCount": 0,
+  "green": true,
+  "problems": [],
+  "mismatches": [],
+  "sha256": {
+    "modelRows": "58fd0a6f4d7d9e9c31bab5277a4af2b608ef56b87e7fe7da4b32e521a592f9fd",
+    "observed": "3b7aaaac9fe51444c51158545a0c5bdfb721e3f847f86471ba0256ca44852fcb"
+  }
+}
