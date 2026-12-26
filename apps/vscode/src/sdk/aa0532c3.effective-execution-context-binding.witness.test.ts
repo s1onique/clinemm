@@ -34,6 +34,7 @@
  * from values measured above.
  */
 import * as fs from "node:fs"
+import * as os from "node:os"
 import * as path from "node:path"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import {
@@ -232,10 +233,20 @@ async function runCase(input: RunInput = {}): Promise<Outcome> {
 }
 
 beforeAll(() => {
+	// ACT-CLINEMM-AA-05-32-C3-C1 (F05): the fixture root is OWNED BY THIS SUITE.
+	//
+	// The incumbent disposable-fixture practice (aa0524c2 / aa0527c1 / aa0531c1)
+	// is a private `mkdtempSync` directory removed in `afterAll`. The previous
+	// requirement that a runner export `AA0532C3_FIXTURE_ROOT` made the DEFAULT
+	// repository Vitest invocation throw in `beforeAll` before a single case
+	// ran, so none of these eight cases was ever executed by ordinary runs.
+	// A runner-supplied root is still honoured when it IS set (it then becomes
+	// runner-owned and is not removed here); otherwise the suite creates and
+	// owns its own disposable root.
 	const suppliedRoot = process.env.AA0532C3_FIXTURE_ROOT
 	runnerSuppliedRoot = suppliedRoot !== undefined && suppliedRoot.length > 0
-	if (!runnerSuppliedRoot) throw new Error("AA0532C3_FIXTURE_ROOT must be supplied by the runner")
-	fixtureRoot = suppliedRoot as string
+	fixtureRoot = runnerSuppliedRoot ? (suppliedRoot as string) : fs.mkdtempSync(path.join(os.tmpdir(), "aa0532c3-fixture-"))
+	fs.mkdirSync(fixtureRoot, { recursive: true })
 	ambient = createFixture(fixtureRoot, "ambient", "echo v1.2.3-ambient")
 	configuredA = createFixture(fixtureRoot, "configured-a", "echo v1.2.3-configureda")
 	configuredGarbage = createFixture(fixtureRoot, "configured-garbage", "echo not-an-identity-banner")
@@ -249,7 +260,6 @@ beforeAll(() => {
 })
 
 afterAll(() => {
-	if (!runnerSuppliedRoot) return
 	try {
 		fs.rmSync(fixtureRoot, { recursive: true, force: true })
 	} catch {
@@ -258,7 +268,7 @@ afterAll(() => {
 })
 
 describe("aa0532c3 W1-R1 — a resolver failure must not select another child", () => {
-	it("r1-env-isolation: the ambient fixture is reachable only through the inherited PATH", () => {
+	it("r1-env-isolation: no fixture directory is reachable through the inherited PATH", () => {
 		const segments = (process.env.PATH ?? "").split(path.delimiter)
 		const ambientReachable = segments.includes(ambient.directory)
 		const configuredReachable = segments.includes(configuredA.directory)
@@ -267,7 +277,25 @@ describe("aa0532c3 W1-R1 — a resolver failure must not select another child", 
 			configuredDirOnInheritedPath: configuredReachable,
 			fixtureDirsDistinct: ambient.directory !== configuredA.directory,
 		})
-		expect(ambientReachable).toBe(true)
+		// ACT-CLINEMM-AA-05-32-C3-C1 (F05) — SUPERSEDED ASSERTION, RETAINED SEMANTICS.
+		//
+		// The original case asserted `ambientOnInheritedPath === true`, which
+		// ENCODED A RUNNER-SUPPLIED SETUP: the C3 runner put its fixture root on
+		// the inherited PATH. Under the DEFAULT repository Vitest invocation that
+		// premise cannot hold, and satisfying it would require MUTATING THE GLOBAL
+		// PATH — which this ACT explicitly forbids ("Avoid global PATH mutation").
+		//
+		// The expectation is therefore independently refuted for the default
+		// invocation and the MINIMUM assertion is revised: the measured fact this
+		// case establishes is that NEITHER fixture directory is reachable through
+		// the inherited PATH, so a resolver fallback could not silently start a
+		// fixture child here. The non-vacuous positive replacement is the sibling
+		// `r1-explicit-control` case (a configured environment really starts its
+		// OWN fixture child and the observation is accepted), and the fallback
+		// discriminators remain non-vacuous because they assert measured
+		// `attempts === 0` at the child-process seam — an ambient fallback would
+		// HAVE to issue an attempt, whether or not the executable resolves.
+		expect(ambientReachable).toBe(false)
 		expect(configuredReachable).toBe(false)
 		expect(ambient.directory).not.toBe(configuredA.directory)
 	})

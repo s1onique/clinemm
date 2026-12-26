@@ -51,6 +51,7 @@ import { EventEmitter } from "events"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import type { VscodeTerminalManager } from "@/hosts/vscode/terminal/VscodeTerminalManager"
 import type { TerminalCompletionDetails } from "@/integrations/terminal/types"
+import { createHostExecutionEnvironmentProvider, type HostExecutionEnvironmentProvider } from "./execution-context-binding"
 import {
 	deriveContextBoundToolchainReadiness,
 	TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS,
@@ -229,6 +230,14 @@ interface UnderTest {
 	readonly fixtureDir: string
 	/** The launch sentinel for ONE fixture identity (per-identity start count). */
 	readonly sentinelFor: (name: string) => string
+	/**
+	 * ACT-CLINEMM-AA-05-32-C3-C1: the ONE host-owned execution-environment
+	 * provider BOTH sides use — the verification producer records against its
+	 * opaque binding and the ordinary readiness request states ITS OWN binding
+	 * from the SAME instance. This mirrors the host wiring
+	 * (`vscode-session-host.ts`), where one provider is created per session.
+	 */
+	readonly executionEnvironment: HostExecutionEnvironmentProvider
 }
 
 function makeProducer(
@@ -242,11 +251,17 @@ function makeProducer(
 	const fixtureDir = makeFixtureDir()
 	const provider = options.provider ?? makeProvider()
 	const context = resolveToolchainVerificationContext(WORKSPACE_ROOT)
+	// The host-owned effective-context provider: CONFIGURED provenance over the
+	// fixture-only environment (the fixture directory is the ONLY search path).
+	const executionEnvironment = createHostExecutionEnvironmentProvider({
+		provenance: "configured",
+		resolveConfiguredEnvironment: () => childEnvWithOnly(fixtureDir),
+	})
 	const producer = createToolchainVerificationProducer({
 		provider,
 		resolveWorkspaceTrust: () => options.workspaceTrusted,
 		resolveContext: () => context,
-		resolveChildEnvironment: () => childEnvWithOnly(fixtureDir),
+		resolveExecutionEnvironment: executionEnvironment,
 		...(options.timeoutMs !== undefined ? { timeoutMs: options.timeoutMs } : {}),
 		...(options.now !== undefined ? { now: options.now } : {}),
 	})
@@ -256,6 +271,7 @@ function makeProducer(
 		context,
 		fixtureDir,
 		sentinelFor: (name: string) => path.join(fixtureDir, `${name}-sentinel.txt`),
+		executionEnvironment,
 	}
 }
 
@@ -295,11 +311,16 @@ function createFakeTerminalManager(process: ReturnType<VscodeTerminalManager["ru
 async function buildRunCommandsTool(
 	provider: HostToolchainReadinessObservationProvider | undefined,
 	fake: ReturnType<VscodeTerminalManager["runCommand"]>,
+	executionEnvironment?: HostExecutionEnvironmentProvider,
 ): Promise<AgentTool<unknown, unknown>> {
 	const tools = await createVscodeExtraTools(mcpHubStub, {
 		cwd: WORKSPACE_ROOT,
 		getTerminalManager: () => createFakeTerminalManager(fake),
 		...(provider !== undefined ? { toolchainReadinessObservationProvider: provider } : {}),
+		// ACT-CLINEMM-AA-05-32-C3-C1: the ordinary side states ITS OWN effective
+		// binding from the SAME host-owned provider the producer recorded
+		// against — the production host wiring, not a copied producer context.
+		...(executionEnvironment !== undefined ? { toolchainExecutionEnvironmentProvider: executionEnvironment } : {}),
 	})
 	const tool = tools.find((candidate) => candidate.name === "run_commands")
 	if (!tool) throw new Error("the ordinary runtime construction did not register run_commands")
@@ -350,10 +371,14 @@ function authorize(underTest: UnderTest, tools: readonly string[] = CATALOG_TOOL
 
 /** Drive the REAL registered consumer and read the readiness for ONE identity. */
 async function consumerReadiness(
-	provider: HostToolchainReadinessObservationProvider,
+	underTest: Pick<UnderTest, "provider" | "executionEnvironment">,
 	identity: string,
 ): Promise<{ verdict: string; reason: string; ordinaryExit: string }> {
-	const tool = await buildRunCommandsTool(provider, createFakeTerminalProcess(failingTerminal(identity)))
+	const tool = await buildRunCommandsTool(
+		underTest.provider,
+		createFakeTerminalProcess(failingTerminal(identity)),
+		underTest.executionEnvironment,
+	)
 	const output = await runThroughTool(tool, `${identity} --version`)
 	const line = readinessLine(output, identity)
 	// The consumer's request covers a FIXED host-owned identity list. An
@@ -417,7 +442,7 @@ describe("AA-05-31-C1 P1 — authorized positive composition", () => {
 		expect(call?.argv).toEqual(["--version"])
 		expect(call?.shell).toBe(false)
 
-		const readiness = await consumerReadiness(underTest.provider, "bun")
+		const readiness = await consumerReadiness(underTest, "bun")
 		expect(readiness.verdict).toBe("KNOWN_AVAILABLE")
 		expect(readiness.reason).toBe("TRUSTED_OBSERVATION_OBSERVED_AVAILABLE")
 		expect(readiness.ordinaryExit).toBe("127")
@@ -449,7 +474,7 @@ describe("AA-05-31-C1 P1 — authorized positive composition", () => {
 		expect(nix?.outcome).toBe("VERIFIED_AVAILABLE")
 		expect(nix?.reason).toBe("identity_observed")
 
-		const readiness = await consumerReadiness(underTest.provider, "nix")
+		const readiness = await consumerReadiness(underTest, "nix")
 		expect(readiness.verdict).toBe("KNOWN_AVAILABLE")
 
 		emitComposed("p1-independent-identity", {
@@ -500,7 +525,7 @@ async function composedCase(
 	}
 	const after = observationCountFor(underTest.provider, identity)
 	const entry = requireIdentityResult(result, identity)
-	const readiness = await consumerReadiness(underTest.provider, identity)
+	const readiness = await consumerReadiness(underTest, identity)
 
 	const fields = {
 		outcome: entry.outcome,
@@ -607,7 +632,7 @@ describe("AA-05-31-C1 P3 — refusal and authorization", () => {
 		expect(sentinelCount(sentinel)).toBe(0)
 		expect(after - before).toBe(0)
 
-		const readiness = await consumerReadiness(underTest.provider, "bun")
+		const readiness = await consumerReadiness(underTest, "bun")
 		emitComposed("p3-forged-capability", {
 			outcome: entry?.outcome ?? "",
 			reason: entry?.reason ?? "",
@@ -635,7 +660,7 @@ describe("AA-05-31-C1 P3 — refusal and authorization", () => {
 		expect(attemptsFor("bun")).toBe(0)
 		expect(sentinelCount(sentinel)).toBe(0)
 
-		const readiness = await consumerReadiness(underTest.provider, "bun")
+		const readiness = await consumerReadiness(underTest, "bun")
 		emitComposed("p3-untrusted-workspace", {
 			outcome: entry?.outcome ?? "",
 			reason: entry?.reason ?? "",
@@ -662,7 +687,7 @@ describe("AA-05-31-C1 P3 — refusal and authorization", () => {
 		expect(attemptsFor("bun")).toBe(0)
 		expect(sentinelCount(sentinel)).toBe(0)
 
-		const readiness = await consumerReadiness(underTest.provider, "bun")
+		const readiness = await consumerReadiness(underTest, "bun")
 		emitComposed("p3-undefined-trust", {
 			outcome: entry?.outcome ?? "",
 			reason: entry?.reason ?? "",
@@ -742,7 +767,7 @@ async function gateRefusalCase(
 		reason = entry.reason
 		recorded = entry.recorded
 	}
-	const readiness = await consumerReadiness(underTest.provider, identity)
+	const readiness = await consumerReadiness(underTest, identity)
 
 	const fields = {
 		outcome,
@@ -865,6 +890,22 @@ async function produceRealObservation(options: {
 	return { underTest, result, entry, identity, sentinel, producerPhaseDelta: offeredAfter - offeredBefore }
 }
 
+/**
+ * ACT-CLINEMM-AA-05-32-C3-C1: the ACTUAL effective context of this host.
+ *
+ * The producer records its observation against the opaque binding of the
+ * effective launch environment it really ran in, so a label-only context can
+ * no longer match it (WRONG_EFFECTIVE_CONTEXT). A direct classifier case must
+ * therefore state the effective context the host actually has: the incumbent
+ * labels PLUS the binding resolved from the SAME host-owned
+ * execution-environment provider — independently resolved here, never copied
+ * from a producer result.
+ */
+function effectiveContext(underTest: UnderTest): ToolchainExecutionContext {
+	const resolution = underTest.executionEnvironment.resolve()
+	return resolution.kind === "resolved" ? { ...underTest.context, effectiveBinding: resolution.binding } : underTest.context
+}
+
 /** C1-P4 — CONTEXT AND LIFETIME on genuinely produced observations. */
 describe("AA-05-31-C1 P4 — context and lifetime", () => {
 	it("p4-wrong-environment: a genuinely produced observation does NOT establish readiness in a different environment", async () => {
@@ -927,7 +968,7 @@ describe("AA-05-31-C1 P4 — context and lifetime", () => {
 		const observations = underTest.provider.getObservations()
 		const status = deriveContextBoundToolchainReadiness({
 			tools: [identity],
-			context: underTest.context,
+			context: effectiveContext(underTest),
 			observations,
 			now: Date.now() + TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS + 1,
 			maxObservationAgeMs: TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS,
@@ -955,7 +996,7 @@ describe("AA-05-31-C1 P4 — context and lifetime", () => {
 		expect(revoked).toBeGreaterThanOrEqual(1)
 		expect(underTest.provider.getObservations() ?? []).toHaveLength(0)
 
-		const readiness = await consumerReadiness(underTest.provider, identity)
+		const readiness = await consumerReadiness(underTest, identity)
 		expect(readiness.verdict).toBe("UNKNOWN")
 		expect(readiness.reason).toBe("NO_TRUSTED_OBSERVATION")
 
@@ -990,7 +1031,7 @@ describe("AA-05-31-C1 P4 — context and lifetime", () => {
 		revision = "profile:rev-2"
 		expect(underTest.provider.getObservations() ?? []).toHaveLength(0)
 
-		const readiness = await consumerReadiness(underTest.provider, identity)
+		const readiness = await consumerReadiness(underTest, identity)
 		expect(readiness.verdict).toBe("UNKNOWN")
 		expect(readiness.reason).toBe("NO_TRUSTED_OBSERVATION")
 
@@ -1026,7 +1067,7 @@ describe("AA-05-31-C1 P4 — context and lifetime", () => {
 		for (let i = 0; i < 3; i += 1) {
 			expect(observationCountFor(underTest.provider, identity)).toBe(1)
 		}
-		const readiness = await consumerReadiness(underTest.provider, identity)
+		const readiness = await consumerReadiness(underTest, identity)
 		expect(readiness.verdict).toBe("KNOWN_AVAILABLE")
 
 		// A prior valid receipt is NOT a new invocation.
@@ -1077,7 +1118,7 @@ describe("AA-05-31-C1 P5 — automatic and recovery boundary", () => {
 		const tool = await buildRunCommandsTool(underTest.provider, createFakeTerminalProcess(failingTerminal("bun")))
 		expect(tool.name).toBe("run_commands")
 		// The represented diagnostic read is part of the same measured boundary.
-		const readiness = await consumerReadiness(underTest.provider, "bun")
+		const readiness = await consumerReadiness(underTest, "bun")
 		expect(readiness.verdict).toBe("UNKNOWN")
 		expect(readiness.reason).toBe("NO_TRUSTED_OBSERVATION")
 
@@ -1186,7 +1227,7 @@ describe("AA-05-31-C1 P5 — automatic and recovery boundary", () => {
 
 	it("p5-readiness-not-admission: a KNOWN_AVAILABLE readiness does NOT authorise or alter an ordinary command outcome", async () => {
 		const { underTest, entry: producedEntry, identity, producerPhaseDelta } = await produceRealObservation({})
-		const readiness = await consumerReadiness(underTest.provider, identity)
+		const readiness = await consumerReadiness(underTest, identity)
 		expect(readiness.verdict).toBe("KNOWN_AVAILABLE")
 		// The ordinary terminal fixture still reports its OWN failing outcome.
 		expect(readiness.ordinaryExit).toBe("127")
@@ -1219,7 +1260,7 @@ describe("AA-05-31-C1 P6 — counter sensitivity and observation conservation", 
 		const result = await underTest.producer.verify(authorize(underTest, ["bun"]))
 		const after = observationCountFor(underTest.provider, "bun")
 		const entry = requireIdentityResult(result, "bun")
-		const readiness = await consumerReadiness(underTest.provider, "bun")
+		const readiness = await consumerReadiness(underTest, "bun")
 
 		expect(attemptsFor("bun")).toBe(1)
 		expect(sentinelCount(sentinel)).toBe(1)
@@ -1270,7 +1311,7 @@ describe("AA-05-31-C1 P6 — counter sensitivity and observation conservation", 
 		let readiness: { verdict: string; reason: string } = { verdict: "", reason: "" }
 
 		for (let i = 0; i < 2; i += 1) {
-			readiness = await consumerReadiness(underTest.provider, identity)
+			readiness = await consumerReadiness(underTest, identity)
 			expect(readiness.verdict).toBe("KNOWN_AVAILABLE")
 		}
 

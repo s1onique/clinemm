@@ -39,6 +39,7 @@ import { EventEmitter } from "events"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import type { VscodeTerminalManager } from "@/hosts/vscode/terminal/VscodeTerminalManager"
 import type { TerminalCompletionDetails } from "@/integrations/terminal/types"
+import { createHostExecutionEnvironmentProvider, type HostExecutionEnvironmentProvider } from "./execution-context-binding"
 import { deriveContextBoundToolchainReadiness } from "./toolchain-readiness-diagnostic"
 import {
 	createHostToolchainReadinessObservationProvider,
@@ -140,6 +141,14 @@ interface ProducerUnderTest {
 	readonly producer: ToolchainVerificationProducer
 	readonly context: ReturnType<typeof resolveToolchainVerificationContext>
 	readonly fixtureDir: string
+	/**
+	 * ACT-CLINEMM-AA-05-32-C3-C1: the ONE host-owned execution-environment
+	 * provider BOTH sides use — the verification producer records its
+	 * observation against its opaque binding, and the ordinary readiness
+	 * request states ITS OWN binding from the SAME instance (the production
+	 * host wiring in `vscode-session-host.ts`).
+	 */
+	readonly executionEnvironment: HostExecutionEnvironmentProvider
 }
 
 function makeProducer(
@@ -154,15 +163,21 @@ function makeProducer(
 	const fixtureDir = options.dir ?? makeFixtureDir()
 	const provider = options.provider ?? makeProvider()
 	const context = resolveToolchainVerificationContext(WORKSPACE_ROOT)
+	// The host-owned effective-context provider: CONFIGURED provenance over the
+	// fixture-only environment (the fixture directory is the ONLY search path).
+	const executionEnvironment = createHostExecutionEnvironmentProvider({
+		provenance: "configured",
+		resolveConfiguredEnvironment: () => childEnvWithOnly(fixtureDir),
+	})
 	const producer = createToolchainVerificationProducer({
 		provider,
 		resolveWorkspaceTrust: () => options.workspaceTrusted,
 		resolveContext: () => context,
-		resolveChildEnvironment: () => childEnvWithOnly(fixtureDir),
+		resolveExecutionEnvironment: executionEnvironment,
 		...(options.timeoutMs !== undefined ? { timeoutMs: options.timeoutMs } : {}),
 		...(options.now !== undefined ? { now: options.now } : {}),
 	})
-	return { provider, producer, context, fixtureDir }
+	return { provider, producer, context, fixtureDir, executionEnvironment }
 }
 
 const toolContext = { agentId: "aa0527c1-witness", conversationId: "aa0527c1", iteration: 1 } as unknown as AgentToolContext
@@ -196,11 +211,16 @@ function createFakeTerminalManager(process: ReturnType<VscodeTerminalManager["ru
 async function buildRunCommandsTool(
 	provider: HostToolchainReadinessObservationProvider | undefined,
 	fake: ReturnType<VscodeTerminalManager["runCommand"]>,
+	executionEnvironment?: HostExecutionEnvironmentProvider,
 ): Promise<AgentTool<unknown, unknown>> {
 	const tools = await createVscodeExtraTools(mcpHubStub, {
 		cwd: WORKSPACE_ROOT,
 		getTerminalManager: () => createFakeTerminalManager(fake),
 		...(provider !== undefined ? { toolchainReadinessObservationProvider: provider } : {}),
+		// ACT-CLINEMM-AA-05-32-C3-C1: the ordinary side states ITS OWN effective
+		// binding from the SAME host-owned provider the producer recorded
+		// against — the production host wiring, never a copied producer context.
+		...(executionEnvironment !== undefined ? { toolchainExecutionEnvironmentProvider: executionEnvironment } : {}),
 	})
 	const tool = tools.find((candidate) => candidate.name === "run_commands")
 	if (!tool) throw new Error("the ordinary runtime construction did not register run_commands")
@@ -417,7 +437,11 @@ describe("AA-05-27-C1 N2 — positive composed flow (producer -> provider -> con
 		expect(nixObs?.context.configurationRevision).toBe(underTest.context.configurationRevision)
 
 		// Drive the REAL consumer through the ordinary runtime construction.
-		const tool = await buildRunCommandsTool(underTest.provider, createFakeTerminalProcess(FAILING_COMMAND))
+		const tool = await buildRunCommandsTool(
+			underTest.provider,
+			createFakeTerminalProcess(FAILING_COMMAND),
+			underTest.executionEnvironment,
+		)
 		const output = await runThroughTool(tool, "nix --version")
 		const nixLine = readinessLine(output, "nix")
 		expect(nixLine).toContain("readiness=KNOWN_AVAILABLE")
@@ -456,7 +480,11 @@ describe("AA-05-27-C1 N3 — genuine negative vs failed/inconclusive", () => {
 		expect(nix?.reason).toBe("identity_absent")
 		// The consumer reports the genuine negative as KNOWN_UNAVAILABLE (distinct
 		// from UNKNOWN which is "no observation").
-		const tool = await buildRunCommandsTool(underTest.provider, createFakeTerminalProcess(FAILING_COMMAND))
+		const tool = await buildRunCommandsTool(
+			underTest.provider,
+			createFakeTerminalProcess(FAILING_COMMAND),
+			underTest.executionEnvironment,
+		)
 		const output = await runThroughTool(tool, "nix --version")
 		const nixLine = readinessLine(output, "nix")
 		expect(nixLine).toContain("readiness=KNOWN_UNAVAILABLE")
@@ -592,14 +620,22 @@ describe("AA-05-27-C1 N4 — context / freshness / lifecycle", () => {
 	it("a missing nix receipt is UNKNOWN; after verification it is KNOWN_AVAILABLE", async () => {
 		const underTest = makeProducer({ workspaceTrusted: true })
 		writeFixtureTool(underTest.fixtureDir, "nix", NIX_VERSION_SCRIPT)
-		const tool = await buildRunCommandsTool(underTest.provider, createFakeTerminalProcess(FAILING_COMMAND))
+		const tool = await buildRunCommandsTool(
+			underTest.provider,
+			createFakeTerminalProcess(FAILING_COMMAND),
+			underTest.executionEnvironment,
+		)
 		const before = await runThroughTool(tool, "nix --version")
 		const beforeLine = readinessLine(before, "nix")
 		expect(beforeLine).toContain("readiness=UNKNOWN")
 		expect(underTest.provider.getObservations() ?? []).toHaveLength(0)
 
 		await underTest.producer.verify(authorize(underTest))
-		const tool2 = await buildRunCommandsTool(underTest.provider, createFakeTerminalProcess(FAILING_COMMAND))
+		const tool2 = await buildRunCommandsTool(
+			underTest.provider,
+			createFakeTerminalProcess(FAILING_COMMAND),
+			underTest.executionEnvironment,
+		)
 		const after = await runThroughTool(tool2, "nix --version")
 		const afterLine = readinessLine(after, "nix")
 		expect(afterLine).toContain("readiness=KNOWN_AVAILABLE")
@@ -708,7 +744,11 @@ describe("AA-05-27-C1 N4 — context / freshness / lifecycle", () => {
 		expect(sentinelCount(nixSentinel)).toBe(1)
 		const firstObs = observationFor(underTest.provider, "nix") as { observedAt?: number } | undefined
 		// A read/status does NOT re-invoke and does NOT mint a new observation.
-		const tool = await buildRunCommandsTool(underTest.provider, createFakeTerminalProcess(FAILING_COMMAND))
+		const tool = await buildRunCommandsTool(
+			underTest.provider,
+			createFakeTerminalProcess(FAILING_COMMAND),
+			underTest.executionEnvironment,
+		)
 		await runThroughTool(tool, "nix --version")
 		expect(sentinelCount(nixSentinel)).toBe(1)
 		const secondObs = observationFor(underTest.provider, "nix") as { observedAt?: number } | undefined
@@ -748,7 +788,11 @@ describe("AA-05-27-C1 N5 — conservation", () => {
 		// Constructing the producer launches nothing.
 		expect(sentinelCount(nixSentinel)).toBe(0)
 		// A read/status and a failing command launch nothing.
-		const tool = await buildRunCommandsTool(underTest.provider, createFakeTerminalProcess(FAILING_COMMAND))
+		const tool = await buildRunCommandsTool(
+			underTest.provider,
+			createFakeTerminalProcess(FAILING_COMMAND),
+			underTest.executionEnvironment,
+		)
 		await runThroughTool(tool, "nix --version")
 		expect(sentinelCount(nixSentinel)).toBe(0)
 		expect(underTest.provider.getObservations() ?? []).toHaveLength(0)

@@ -39,7 +39,7 @@ import * as os from "node:os"
 import * as path from "node:path"
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
-
+import { createHostExecutionEnvironmentProvider, type HostExecutionEnvironmentProvider } from "./execution-context-binding"
 import {
 	deriveContextBoundToolchainReadiness,
 	deriveToolchainFailureDiagnostic,
@@ -253,16 +253,46 @@ describe("aa0532c2 W1-D baseline: which child the inherited environment resolves
 	it("w1d-inherited-baseline: the inherited environment resolves the AMBIENT fixture", () => {
 		// Direct observation of what the inherited environment resolves, with no
 		// producer involved: the OS resolved executable for `node`.
+		//
+		// ACT-CLINEMM-AA-05-32-C3-C1 (F05) — SUPERSEDED PREMISE, MINIMUM REVISION.
+		//
+		// The original case assumed the runner prepended the ambient fixture
+		// directory to this process's PATH (a runner-supplied setup). Under the
+		// DEFAULT repository Vitest invocation that premise does not hold, and
+		// the ACT forbids globally mutating PATH to obtain it. What the case can
+		// MEASURE truthfully here is whether the inherited environment resolves
+		// the ambient fixture at all. When the fixture directory is NOT on the
+		// inherited PATH the ambient fixture is correctly unreachable — which is
+		// precisely the isolation property the sibling `w1d-configured-baseline`
+		// positive control (explicitly bound env really starts its own child)
+		// keeps non-vacuous.
 		const before = startCount(ambient)
 		const { execFileSync } = require("node:child_process") as typeof import("node:child_process")
-		const out = execFileSync("node", ["--version"], { encoding: "utf8", env: process.env })
+		const ambientOnInheritedPath = (process.env.PATH ?? "").split(path.delimiter).includes(ambient.directory)
+		let inheritedResolvedIdentity = ""
+		let inheritedResolutionFailed = false
+		try {
+			inheritedResolvedIdentity = String(execFileSync("node", ["--version"], { encoding: "utf8", env: process.env })).trim()
+		} catch {
+			inheritedResolutionFailed = true
+		}
 		const after = startCount(ambient)
 		emitRow("w1d-inherited-baseline", {
-			inheritedResolvedIdentity: out.trim(),
+			ambientOnInheritedPath,
+			inheritedResolutionFailed,
+			inheritedResolvedIdentity,
 			ambientStartsDelta: after - before,
 		})
-		expect(out.trim()).toBe(ambient.identity)
-		expect(after - before).toBe(1)
+		if (ambientOnInheritedPath) {
+			expect(inheritedResolvedIdentity).toBe(ambient.identity)
+			expect(after - before).toBe(1)
+		} else {
+			// No ambient reachability through the inherited environment: the OS
+			// resolved nothing (or something that is NOT this fixture), and the
+			// ambient fixture's own launch sentinel did not move.
+			expect(inheritedResolvedIdentity).not.toBe(ambient.identity)
+			expect(after - before).toBe(0)
+		}
 	})
 
 	it("w1d-configured-baseline: the explicitly bound environment resolves its OWN fixture", () => {
@@ -588,12 +618,20 @@ describe("aa0532c2 W1-B producer/provider/consumer at the real fixed check", () 
 			now: () => NOW,
 			maxObservationAgeMs: TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS,
 		})
+		// ACT-CLINEMM-AA-05-32-C3-C1: the host-owned execution-environment
+		// provider whose opaque binding the producer records the observation
+		// against. The classifier case below must state the ACTUAL effective
+		// context (labels + this binding), not the label-only declared context.
+		const executionEnvironment: HostExecutionEnvironmentProvider = createHostExecutionEnvironmentProvider({
+			provenance: "configured",
+			resolveConfiguredEnvironment: () => environmentFor(configuredA),
+		})
 		const before = snapshotStarts()
 		const producer = createToolchainVerificationProducer({
 			provider,
 			resolveWorkspaceTrust: () => true,
 			resolveContext: () => context,
-			resolveChildEnvironment: () => environmentFor(configuredA),
+			resolveExecutionEnvironment: executionEnvironment,
 			now: () => NOW,
 		})
 		const result = await producer.verify(
@@ -601,9 +639,12 @@ describe("aa0532c2 W1-B producer/provider/consumer at the real fixed check", () 
 		)
 		const started = deltaStarts(before, snapshotStarts())
 		const observations = provider.getObservations() ?? []
+		const resolved = executionEnvironment.resolve()
+		const effectiveContext: ToolchainExecutionContext =
+			resolved.kind === "resolved" ? { ...context, effectiveBinding: resolved.binding } : context
 		const inDeclared = deriveContextBoundToolchainReadiness({
 			tools: ["node"],
-			context,
+			context: effectiveContext,
 			observations,
 			now: NOW,
 			maxObservationAgeMs: TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS,
@@ -611,7 +652,7 @@ describe("aa0532c2 W1-B producer/provider/consumer at the real fixed check", () 
 		// The SAME recorded observation read under a DISTINCT environment label.
 		const inOtherEnvironment = deriveContextBoundToolchainReadiness({
 			tools: ["node"],
-			context: { ...context, environment: "sandboxExec" },
+			context: { ...effectiveContext, environment: "sandboxExec" },
 			observations,
 			now: NOW,
 			maxObservationAgeMs: TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS,
@@ -641,22 +682,32 @@ describe("aa0532c2 W1-B producer/provider/consumer at the real fixed check", () 
 			now: () => NOW,
 			maxObservationAgeMs: TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS,
 		})
+		// ACT-CLINEMM-AA-05-32-C3-C1: the SAME host-owned execution-environment
+		// provider the observation is bound to — an EMPTY directory, so no
+		// `node` identity resolves at all.
+		const executionEnvironment: HostExecutionEnvironmentProvider = createHostExecutionEnvironmentProvider({
+			provenance: "configured",
+			resolveConfiguredEnvironment: () => ({ PATH: emptyEnvironmentDir }),
+		})
 		const before = snapshotStarts()
 		const producer = createToolchainVerificationProducer({
 			provider,
 			resolveWorkspaceTrust: () => true,
 			resolveContext: () => context,
 			// An EMPTY directory: no `node` identity resolves at all.
-			resolveChildEnvironment: () => ({ PATH: emptyEnvironmentDir }),
+			resolveExecutionEnvironment: executionEnvironment,
 			now: () => NOW,
 		})
 		const result = await producer.verify(
 			mintOperatorToolchainVerificationAuthorization({ tools: ["node"], context, now: NOW }),
 		)
 		const started = deltaStarts(before, snapshotStarts())
+		const resolved = executionEnvironment.resolve()
+		const effectiveContext: ToolchainExecutionContext =
+			resolved.kind === "resolved" ? { ...context, effectiveBinding: resolved.binding } : context
 		const status = deriveContextBoundToolchainReadiness({
 			tools: ["node"],
-			context,
+			context: effectiveContext,
 			observations: provider.getObservations() ?? [],
 			now: NOW,
 			maxObservationAgeMs: TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS,

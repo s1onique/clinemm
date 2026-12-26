@@ -35,6 +35,7 @@ import { EventEmitter } from "events"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import type { VscodeTerminalManager } from "@/hosts/vscode/terminal/VscodeTerminalManager"
 import type { TerminalCompletionDetails } from "@/integrations/terminal/types"
+import { createHostExecutionEnvironmentProvider, type HostExecutionEnvironmentProvider } from "./execution-context-binding"
 import {
 	createHostToolchainReadinessObservationProvider,
 	type HostToolchainReadinessObservationProvider,
@@ -129,6 +130,14 @@ interface ProducerUnderTest {
 	readonly producer: ToolchainVerificationProducer
 	readonly context: ReturnType<typeof resolveToolchainVerificationContext>
 	readonly fixtureDir: string
+	/**
+	 * ACT-CLINEMM-AA-05-32-C3-C1: the ONE host-owned execution-environment
+	 * provider BOTH sides use — the verification producer records its
+	 * observation against its opaque binding, and the ordinary readiness
+	 * request states ITS OWN binding from the SAME instance (the production
+	 * host wiring in `vscode-session-host.ts`).
+	 */
+	readonly executionEnvironment: HostExecutionEnvironmentProvider
 }
 
 function makeProducer(
@@ -142,14 +151,20 @@ function makeProducer(
 	const fixtureDir = options.dir ?? makeFixtureDir()
 	const provider = options.provider ?? makeProvider()
 	const context = resolveToolchainVerificationContext(WORKSPACE_ROOT)
+	// The host-owned effective-context provider: CONFIGURED provenance over the
+	// fixture-only environment (the fixture directory is the ONLY search path).
+	const executionEnvironment = createHostExecutionEnvironmentProvider({
+		provenance: "configured",
+		resolveConfiguredEnvironment: () => childEnvWithOnly(fixtureDir),
+	})
 	const producer = createToolchainVerificationProducer({
 		provider,
 		resolveWorkspaceTrust: () => options.workspaceTrusted,
 		resolveContext: () => context,
-		resolveChildEnvironment: () => childEnvWithOnly(fixtureDir),
+		resolveExecutionEnvironment: executionEnvironment,
 		...(options.timeoutMs !== undefined ? { timeoutMs: options.timeoutMs } : {}),
 	})
-	return { provider, producer, context, fixtureDir }
+	return { provider, producer, context, fixtureDir, executionEnvironment }
 }
 
 const toolContext = { agentId: "aa0524c2-witness", conversationId: "aa0524c2", iteration: 1 } as unknown as AgentToolContext
@@ -188,11 +203,16 @@ function createFakeTerminalManager(process: ReturnType<VscodeTerminalManager["ru
 async function buildRunCommandsTool(
 	provider: HostToolchainReadinessObservationProvider | undefined,
 	fake: ReturnType<VscodeTerminalManager["runCommand"]>,
+	executionEnvironment?: HostExecutionEnvironmentProvider,
 ): Promise<AgentTool<unknown, unknown>> {
 	const tools = await createVscodeExtraTools(mcpHubStub, {
 		cwd: WORKSPACE_ROOT,
 		getTerminalManager: () => createFakeTerminalManager(fake),
 		...(provider !== undefined ? { toolchainReadinessObservationProvider: provider } : {}),
+		// ACT-CLINEMM-AA-05-32-C3-C1: the ordinary side states ITS OWN effective
+		// binding from the SAME host-owned provider the producer recorded
+		// against — the production host wiring, never a copied producer context.
+		...(executionEnvironment !== undefined ? { toolchainExecutionEnvironmentProvider: executionEnvironment } : {}),
 	})
 	const tool = tools.find((candidate) => candidate.name === "run_commands")
 	if (!tool) throw new Error("the ordinary runtime construction did not register run_commands")
@@ -273,7 +293,11 @@ describe("AA-05-24-C2 W1 — allowed operator action + legitimate local fixture 
 		expect(offered.length).toBeGreaterThan(0)
 
 		// Drive the REAL consumer through the ordinary runtime construction.
-		const tool = await buildRunCommandsTool(underTest.provider, createFakeTerminalProcess(FAILING_BUN))
+		const tool = await buildRunCommandsTool(
+			underTest.provider,
+			createFakeTerminalProcess(FAILING_BUN),
+			underTest.executionEnvironment,
+		)
 		const output = await runThroughTool(tool, "bun -e 'console.log(1)'")
 
 		// The delivered diagnostic reflects the genuine observation.
@@ -452,7 +476,11 @@ describe("AA-05-24-C2 W1 — no automatic execution; readiness is not test compl
 		const before = underTest.provider.getObservations() ?? []
 		expect(before).toHaveLength(0)
 		// The consumer reports honest UNKNOWN with no observation.
-		const tool = await buildRunCommandsTool(underTest.provider, createFakeTerminalProcess(FAILING_BUN))
+		const tool = await buildRunCommandsTool(
+			underTest.provider,
+			createFakeTerminalProcess(FAILING_BUN),
+			underTest.executionEnvironment,
+		)
 		const output = await runThroughTool(tool, "bun -e 'console.log(1)'")
 		const bunLine = readinessLine(output, "bun")
 		expect(bunLine).toContain("readiness=UNKNOWN")
@@ -465,7 +493,11 @@ describe("AA-05-24-C2 W1 — no automatic execution; readiness is not test compl
 		writeFixtureTool(underTest.fixtureDir, "bun", VERSION_SCRIPT)
 		// The consumer path is driven with a failing command; no verification is
 		// auto-started as a consequence, so the provider stays empty.
-		const tool = await buildRunCommandsTool(underTest.provider, createFakeTerminalProcess(FAILING_BUN))
+		const tool = await buildRunCommandsTool(
+			underTest.provider,
+			createFakeTerminalProcess(FAILING_BUN),
+			underTest.executionEnvironment,
+		)
 		const output = await runThroughTool(tool, "bun -e 'process.exit(1)'")
 		expect(underTest.provider.getObservations() ?? []).toHaveLength(0)
 		// The command's own outcome is conserved.
@@ -476,7 +508,11 @@ describe("AA-05-24-C2 W1 — no automatic execution; readiness is not test compl
 		const underTest = makeProducer({ workspaceTrusted: true })
 		writeFixtureTool(underTest.fixtureDir, "bun", VERSION_SCRIPT)
 		// No observation for bunx yet: N03's attempt would be UNKNOWN.
-		const tool = await buildRunCommandsTool(underTest.provider, createFakeTerminalProcess(FAILING_BUN))
+		const tool = await buildRunCommandsTool(
+			underTest.provider,
+			createFakeTerminalProcess(FAILING_BUN),
+			underTest.executionEnvironment,
+		)
 		const beforeOutput = await runThroughTool(tool, "bunx vitest")
 		expect(readinessLine(beforeOutput, "bunx")).toContain("readiness=UNKNOWN")
 
@@ -494,6 +530,7 @@ describe("AA-05-24-C2 W1 — no automatic execution; readiness is not test compl
 		const tool2 = await buildRunCommandsTool(
 			underTest.provider,
 			createFakeTerminalProcess({ lines: ["no test files found"], completionDetails: { exitCode: 1 } }),
+			underTest.executionEnvironment,
 		)
 		const q03 = await runThroughTool(tool2, "bunx vitest run")
 		expect(readinessLine(q03, "bun")).toContain("readiness=KNOWN_AVAILABLE")
@@ -537,7 +574,11 @@ describe("AA-05-24-C2 W1 — observed rows for the correspondence comparator", (
 				outcome: outcomeToken(bun?.outcome, bun?.reason),
 				provenance,
 			})
-			const tool = await buildRunCommandsTool(underTest.provider, createFakeTerminalProcess(FAILING_BUN))
+			const tool = await buildRunCommandsTool(
+				underTest.provider,
+				createFakeTerminalProcess(FAILING_BUN),
+				underTest.executionEnvironment,
+			)
 			const output = await runThroughTool(tool, "bun -e 'console.log(1)'")
 			const available = parseReadiness(readinessLine(output, "bun"))
 			rows.push({
@@ -645,7 +686,11 @@ describe("AA-05-24-C2 W1 — observed rows for the correspondence comparator", (
 		// CONS-NO-OBSERVATION (no observation recorded: honest UNKNOWN)
 		{
 			const underTest = makeProducer({ workspaceTrusted: true })
-			const tool = await buildRunCommandsTool(underTest.provider, createFakeTerminalProcess(FAILING_BUN))
+			const tool = await buildRunCommandsTool(
+				underTest.provider,
+				createFakeTerminalProcess(FAILING_BUN),
+				underTest.executionEnvironment,
+			)
 			const output = await runThroughTool(tool, "bun -e 'console.log(1)'")
 			const none = parseReadiness(readinessLine(output, "bun"))
 			rows.push({

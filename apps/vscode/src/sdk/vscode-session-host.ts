@@ -1157,6 +1157,16 @@ export class VscodeSessionHost implements SdkSessionHost {
 			// superseded session can never record into the successor.
 			toolchainVerificationProducer.token += 1
 			toolchainVerificationProducer.workspaceRoot = inputWithRemoteConfig.config.cwd
+			// ACT-CLINEMM-AA-05-32-C3-C1: ONE host-owned execution-environment
+			// provider for this session. The verification PRODUCER records its
+			// observation against this provider's opaque binding AND the
+			// ORDINARY command's readiness request resolves ITS OWN binding from
+			// THE SAME provider instance, so the two sides independently state
+			// the same host-owned effective-context identity instead of one
+			// side carrying a binding the other can never match.
+			const toolchainExecutionEnvironmentProvider = createHostExecutionEnvironmentProvider({
+				provenance: "default-ambient",
+			})
 			toolchainVerificationProducer.current = createToolchainVerificationProducer({
 				provider: toolchainObservationProvider,
 				// ACT-CLINEMM-AA-05-32-C3: the host EXPLICITLY declares that the
@@ -1164,9 +1174,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 				// environment. Absence of a binding is not consent, so the
 				// incumbent ambient behaviour is stated with its provenance
 				// instead of being inherited silently.
-				resolveExecutionEnvironment: createHostExecutionEnvironmentProvider({
-					provenance: "default-ambient",
-				}),
+				resolveExecutionEnvironment: toolchainExecutionEnvironmentProvider,
 				// An UNDEFINED trust fact is treated by the producer exactly like an
 				// untrusted workspace (fail closed), so the optional host callback is
 				// forwarded as-is.
@@ -1181,6 +1189,10 @@ export class VscodeSessionHost implements SdkSessionHost {
 			const extraTools = await createVscodeExtraTools(options.mcpHub, {
 				cwd: inputWithRemoteConfig.config.cwd,
 				toolchainReadinessObservationProvider: toolchainObservationProvider,
+				// ACT-CLINEMM-AA-05-32-C3-C1: the SAME host-owned provider the
+				// producer recorded against, so the ordinary side can state the
+				// matching effective-context binding.
+				toolchainExecutionEnvironmentProvider,
 				codeIntelligenceReadAuthority,
 				codeIntelligenceAuthorityRevision,
 				scopedIntegrityHost,

@@ -265,6 +265,23 @@ export interface VscodeRunCommandsToolOptions {
 	 * never inherited from the IDE parent process or the build shell.
 	 */
 	getToolchainReadinessObservations?: () => readonly unknown[] | undefined
+	/**
+	 * ACT-CLINEMM-AA-05-32-C3-C1: the HOST-OWNED effective execution-context
+	 * binding for THIS ordinary command's readiness request.
+	 *
+	 * The AA-05-32-C3 verification producer records an observation bound to the
+	 * opaque identity of the effective launch environment it really ran in. The
+	 * ordinary command side must state ITS OWN effective binding from the SAME
+	 * host-owned execution-environment provider, or a bound receipt can never
+	 * match (the consumer rejects it as WRONG_EFFECTIVE_CONTEXT and the
+	 * ordinary command is truthfully UNKNOWN forever).
+	 *
+	 * The value is resolved AT COMPLETION TIME from the host-owned provider, so
+	 * it is the provider's one-per-lifetime frozen snapshot — never a copy of a
+	 * producer's returned context. Absent hook => the request stays label-only
+	 * (incumbent behaviour) and a bound receipt cannot promote it.
+	 */
+	resolveToolchainEffectiveBinding?: () => string | undefined
 	/** Wait budget for the background path. Defaults to DEFAULT_WAIT_BUDGET_MS. */
 	backgroundWaitBudgetMs?: number
 	/** Execution deadline for the background path. Defaults to DEFAULT_EXECUTION_DEADLINE_MS. */
@@ -631,6 +648,7 @@ function buildToolchainReadinessRequest(input: {
 	environment: string
 	configurationRevision: string
 	getToolchainReadinessObservations?: (() => readonly unknown[] | undefined) | undefined
+	resolveToolchainEffectiveBinding?: (() => string | undefined) | undefined
 }): ToolchainReadinessRequest {
 	let observations: readonly unknown[] | undefined
 	if (typeof input.getToolchainReadinessObservations === "function") {
@@ -640,12 +658,26 @@ function buildToolchainReadinessRequest(input: {
 			observations = undefined
 		}
 	}
+	// ACT-CLINEMM-AA-05-32-C3-C1: the ordinary side states ITS OWN effective
+	// binding, resolved at completion time from the host-owned provider. A
+	// throwing or absent resolver yields NO binding (label-only), which is the
+	// incumbent behaviour and can never promote a bound receipt.
+	let effectiveBinding: string | undefined
+	if (typeof input.resolveToolchainEffectiveBinding === "function") {
+		try {
+			const resolved = input.resolveToolchainEffectiveBinding()
+			effectiveBinding = typeof resolved === "string" && resolved.trim().length > 0 ? resolved.trim() : undefined
+		} catch {
+			effectiveBinding = undefined
+		}
+	}
 	return {
 		tools: TOOLCHAIN_READINESS_REQUIRED_TOOLS,
 		context: {
 			environment: input.environment,
 			packageIdentity: toolchainReadinessPackageIdentity(input.workspaceRoot, input.commandCwd),
 			configurationRevision: input.configurationRevision,
+			...(effectiveBinding !== undefined ? { effectiveBinding } : {}),
 		},
 		observations: observations ?? [],
 		now: Date.now(),
@@ -3213,6 +3245,11 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 								: "vscodeTerminal",
 						configurationRevision: resolveToolchainConfigurationRevision(),
 						getToolchainReadinessObservations: options.getToolchainReadinessObservations,
+						// ACT-CLINEMM-AA-05-32-C3-C1: the ordinary command side
+						// resolves ITS OWN effective binding from the SAME
+						// host-owned execution-environment provider the
+						// verification producer recorded against.
+						resolveToolchainEffectiveBinding: options.resolveToolchainEffectiveBinding,
 					}),
 			)
 		} catch (error) {

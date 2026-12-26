@@ -16,6 +16,7 @@ import {
 	resolveStructuredDataInspectionEnabled,
 	resolveTaskEvidenceViewEnabled,
 } from "./dogfood-feature-activation"
+import type { HostExecutionEnvironmentProvider } from "./execution-context-binding"
 import { createFormatDocumentTool } from "./format-document-tool"
 import { createVscodeNativeFormatterHost, type VscodeFormatterModule } from "./native-document-formatter-vscode-host"
 import type { RepositoryCustodyPublicationHost } from "./repository-custody-publication"
@@ -351,6 +352,19 @@ export interface VscodeExtraToolsOptions {
 	 * authority and is consulted at command-completion time.
 	 */
 	toolchainReadinessObservationProvider?: HostToolchainReadinessObservationProvider
+	/**
+	 * ACT-CLINEMM-AA-05-32-C3-C1: the HOST-OWNED execution-environment provider
+	 * the ordinary command's readiness request resolves its OWN effective
+	 * binding from.
+	 *
+	 * It MUST be the same host-owned provider instance the verification
+	 * producer records its observations against, so the opaque binding the
+	 * receipt carries and the opaque binding the ordinary command states are
+	 * the SAME host-owned identity. When the host supplies no provider the
+	 * ordinary request stays label-only (incumbent behaviour) and a bound
+	 * receipt can never promote it — truthful UNKNOWN, never a false positive.
+	 */
+	toolchainExecutionEnvironmentProvider?: HostExecutionEnvironmentProvider
 }
 
 export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExtraToolsOptions): Promise<AgentTool[]> {
@@ -432,6 +446,18 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExt
 				// truthful-`UNKNOWN` behaviour is conserved unchanged.
 				getToolchainReadinessObservations: options.toolchainReadinessObservationProvider
 					? () => options.toolchainReadinessObservationProvider?.getObservations()
+					: undefined,
+				// ACT-CLINEMM-AA-05-32-C3-C1: the ordinary command side resolves
+				// ITS OWN effective-context binding from the SAME host-owned
+				// execution-environment provider the verification producer
+				// recorded its observation against. Resolved at completion time
+				// (the provider's frozen snapshot), never copied from a producer
+				// result. Absent provider => the request stays label-only.
+				resolveToolchainEffectiveBinding: options.toolchainExecutionEnvironmentProvider
+					? () => {
+							const resolution = options.toolchainExecutionEnvironmentProvider?.resolve()
+							return resolution !== undefined && resolution.kind === "resolved" ? resolution.binding : undefined
+						}
 					: undefined,
 			}),
 		)
