@@ -533,6 +533,36 @@ function holdsEvidenceEntryIdentity(entryPath: string, identity: TWLEvidenceEntr
 	return canonical === entryPath && dirname(canonical) === identity.canonicalParent
 }
 
+/**
+ * ACT-CLINEMM-AA-05-30-C2 — HOST-MANAGED EVIDENCE NAMESPACE RESERVATION.
+ *
+ * The host-managed session evidence store does not exist by SPELLING: it exists
+ * inside the HOST SESSION-DATA NAMESPACE that the identity boundary itself
+ * resolved (`sessionsDir`, in production `resolveSessionDataDir()`). This
+ * predicate answers whether a CANONICAL destination lies inside that host-owned
+ * namespace.
+ *
+ * Why this is not a filename heuristic: the question is about the namespace the
+ * host established its storage in, never about a name, a suffix or a substring.
+ * A directory that merely looks like the store — anywhere outside the host
+ * namespace — answers `false` here and stays an ordinary project destination.
+ *
+ * Why the reservation is a NAMESPACE property rather than a live-grant property:
+ * disposal, revocation, replacement or process restart ends OBSERVATION
+ * authority; it never turns a still-host-managed store into an ordinary task
+ * destination. The namespace is what remains true across all of those states.
+ *
+ * Fail-closed note: an uncanonicalizable namespace yields `false` (no
+ * reservation is claimed here); the ordinary canonical-containment and
+ * nested-repository checks of the caller still apply unchanged.
+ */
+export function isHostManagedSessionEvidenceTarget(candidateCanonical: string, sessionsDir: string): boolean {
+	const canonicalNamespace = canonicalSessionsDirectory(sessionsDir)
+	if (canonicalNamespace === null) return false
+	if (candidateCanonical === canonicalNamespace) return true
+	return isStrictlyInside(canonicalNamespace, candidateCanonical)
+}
+
 /** Whether `candidate` (canonical) is an audited workspace root or inside one. */
 function refusesAuditedRepository(candidate: string, workspaceRoots: readonly string[] | undefined): boolean {
 	for (const workspaceRoot of workspaceRoots ?? []) {

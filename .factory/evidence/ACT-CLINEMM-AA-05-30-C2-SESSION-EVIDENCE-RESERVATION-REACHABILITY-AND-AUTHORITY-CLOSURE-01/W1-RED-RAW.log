@@ -1,0 +1,18 @@
+# W1 raw observation — produced against the UNMODIFIED ENTRY tree
+# ENTRY HEAD 3a38f9660c2fa56651ff5d0b544e54d9b3b78852  TREE 41baa2c00c1294d554d3d306fa198ff222cc5b14
+#
+# command (single shell command, cwd = repo root):
+#   /Volumes/UserData/Users/chistyakov/.bun/bin/bun apps/vscode/node_modules/vitest/vitest.mjs run \
+#     --root apps/vscode --config /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/vitest.config.ts \
+#     src/sdk/aa0530c2.session-evidence-reservation.reachability.test.ts
+#
+# runner: vitest v4.1.10 (RUN v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode)
+# exit: 0
+
+C2_PROBE {"bindingAName":true,"locationAPresent":true,"storePath":"session-data/sessions/c2-session-a.evidence","storeIsDirectory":true,"rootsResolve":1,"storeOutsideRepo":true,"editorWithOwnRoot":{"admitted":false,"classification":"outside"},"bindingBName":true,"locationBPresent":false,"editorWithEncompassingRoot":{"admitted":true,"classification":"inside"},"editorDisjointRootAgain":{"admitted":false,"classification":"outside"},"locationAAfterB":true,"storeStillExists":true,"editorLookalikeUnderEncompassingRoot":{"admitted":false,"classification":"inside"}}
+
+C2_PROBE2 {"kind":"refused","cause":"evidence_location_inside_audited_repository","detail":"…/session-data/sessions/c2-probe2.evidence is inside an audited workspace root"}
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  2.63s

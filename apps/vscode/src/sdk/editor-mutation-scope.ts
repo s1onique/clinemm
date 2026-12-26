@@ -40,6 +40,7 @@
 
 import * as fs from "node:fs"
 import * as path from "node:path"
+import { resolveSessionDataDir } from "@cline/shared/storage"
 import type { EditTargetClassification } from "./editor-auto-approval-policy"
 import {
 	aggregateClassifications,
@@ -47,6 +48,18 @@ import {
 	extractEditTargets,
 	resolveCanonicalEditTarget,
 } from "./editor-path-authority"
+import { isHostManagedSessionEvidenceTarget } from "./task-work-ledger/evidence-location"
+
+/**
+ * ACT-CLINEMM-AA-05-30-C2 — the host-managed session evidence store is RESERVED.
+ *
+ * A target inside the host session-data namespace is refused at this SAME
+ * central scope boundary, before any approval card and before any dispatch. The
+ * reservation is a property of the host-owned NAMESPACE, not of a filename: an
+ * ordinary project file that merely looks like the store stays admitted.
+ */
+export const EDIT_SCOPE_HOST_RESERVED_REASON =
+	"Edit refused: the destination is inside the host-managed session evidence store. That location is reserved for host-managed session evidence; write the artifact to the task's designated project evidence location instead."
 
 /**
  * Actionable model-facing refusal text. Uses the existing tool failure path
@@ -146,6 +159,10 @@ export async function evaluateEditMutationScope(
 	const perTarget: EditMutationScopeTarget[] = []
 	const classifications: EditTargetClassification[] = []
 	let crossesBoundary = false
+	// ACT-CLINEMM-AA-05-30-C2: the host session-data namespace is resolved ONCE
+	// from the incumbent resolver the host identity boundary itself uses.
+	const hostSessionDataDir = resolveSessionDataDir()
+	let reservedHostStore = false
 
 	for (const target of targets) {
 		const classification = await classifyEditTarget(target, taskRoot)
@@ -159,12 +176,15 @@ export async function evaluateEditMutationScope(
 				classifications.push("unavailable")
 				continue
 			}
-			independentRepositoryBoundary = crossesIndependentRepositoryBoundary(
-				resolved.canonicalRoot,
-				resolved.canonicalTarget,
-			)
+			independentRepositoryBoundary = crossesIndependentRepositoryBoundary(resolved.canonicalRoot, resolved.canonicalTarget)
 			if (independentRepositoryBoundary) {
 				crossesBoundary = true
+			}
+			// RESERVED HOST NAMESPACE: an authentic or potential host-managed
+			// evidence destination is never an ordinary model-mediated mutation
+			// target, however lawfully the encompassing task root was authorised.
+			if (isHostManagedSessionEvidenceTarget(resolved.canonicalTarget, hostSessionDataDir)) {
+				reservedHostStore = true
 			}
 		}
 		perTarget.push({
@@ -183,6 +203,18 @@ export async function evaluateEditMutationScope(
 			classification: "unavailable",
 			targets: perTarget,
 			reason: EDIT_SCOPE_TARGET_UNAVAILABLE_REASON,
+		}
+	}
+	if (reservedHostStore) {
+		// ACT-CLINEMM-AA-05-30-C2: the RESERVED host namespace refuses the WHOLE
+		// request, at this same owning boundary, before any approval or dispatch.
+		// A lawful encompassing task root cannot widen it, and a mixed request
+		// containing one reserved member has no partial effect.
+		return {
+			admitted: false,
+			classification: aggregate,
+			targets: perTarget,
+			reason: EDIT_SCOPE_HOST_RESERVED_REASON,
 		}
 	}
 	if (aggregate === "outside" || crossesBoundary) {
