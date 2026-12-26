@@ -1,0 +1,25 @@
+== assigned checkout ==
+ROOT=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+HEAD=8702cd38420d9433867585761279296a4a7a1490
+TREE=4e51b8f70a03088e70cd370c3a58141f79ca209a
+BRANCH=main
+== host shell tool route ==
+PATH_NODE=ABSENT
+PATH_BUN=ABSENT
+OFFPATH_BUN=1.4.4
+PATH_DAFNY=/run/current-system/sw/bin/dafny
+DAFNY_VERSION=4.11.0
+PYTHON=Python 3.12.14
+GIT=git version 2.54.0
+== pinned runtime resolved ANEW ==
+NODE_PATH=/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node
+NODE_VERSION=v22.22.3
+PINNED_BUN_MANIFEST=    "packageManager": "bun@1.4.2",
+== incumbent vitest runner presence in THIS checkout ==
+-rwxr-xr-x 1 chistyakov staff 43 Dec  5 10:25 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/node_modules/vitest/vitest.mjs
+-rw-r--r-- 1 chistyakov staff 50323 Dec 25 13:29 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/vitest.config.ts
+lrwxr-xr-x 1 chistyakov staff 20 Dec  5 11:37 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/node_modules/.bin/vitest -> ../vitest/vitest.mjs
+== fixed-check containment shape (shell:false, fixed argv) ==
+CHILD_STDOUT=child-started
+NOTE=this is the execFile(shell:false) shape only; the authoritative real-seam fixed-check proof is the W1 witness execution
+== end ==
