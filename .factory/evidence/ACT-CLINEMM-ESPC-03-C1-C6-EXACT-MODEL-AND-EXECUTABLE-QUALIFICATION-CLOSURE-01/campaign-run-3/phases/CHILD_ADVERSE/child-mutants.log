@@ -1,0 +1,5 @@
+F02-M1-omit-eviction: exit=4 failedAsIntended=true
+F08-M-T1-bypass-continuation-guards: exit=4 failedAsIntended=true
+F08-M-T2-dispatch-after-applied-terminal: exit=4 failedAsIntended=true
+version=4.11.0
+receipt=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/CHILD_ADVERSE/child-mutants.json

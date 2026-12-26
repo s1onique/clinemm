@@ -1,0 +1,3564 @@
+{
+  "schema": "ESPC02_COMPOSED_PROOF_RECEIPT",
+  "schemaVersion": "1.0.0",
+  "act": "ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01",
+  "campaignDefinitionAct": "ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01",
+  "executionOwnerAct": "ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1-ESPC-SELECTIVE-ROUTE-AND-ACCEPTED-CURRENT-CLOSURE-01",
+  "subject": {
+    "id": "espc02.epistemic-progress-authority",
+    "scope": "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign"
+  },
+  "invocation": {
+    "id": "espc02-composed-1798277349012-5480a4ba9a1f",
+    "runner": "tools/formal-verification/verification/espc02.composed.campaign.ts",
+    "argv": [
+      "--ref",
+      "a8fa918e844515abd74e2e951e9d79a80efec6f7",
+      "--out-dir",
+      ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3"
+    ],
+    "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+    "startedAt": "2026-12-26T09:29:09.012Z",
+    "finishedAt": "2026-12-26T09:29:53.778Z",
+    "durationMs": 44766,
+    "executionCount": 11
+  },
+  "qualifyingSubject": {
+    "requestedRef": "a8fa918e844515abd74e2e951e9d79a80efec6f7",
+    "head": "a8fa918e844515abd74e2e951e9d79a80efec6f7",
+    "tree": "e9736a1926508a67bdb0a2860b1eb3601c959d77",
+    "branch": "main",
+    "worktreeCleanBefore": true,
+    "worktreeCleanAfter": true,
+    "headAfter": "a8fa918e844515abd74e2e951e9d79a80efec6f7",
+    "treeAfter": "e9736a1926508a67bdb0a2860b1eb3601c959d77",
+    "unexpectedEntries": []
+  },
+  "toolchain": {
+    "dafny": {
+      "name": "dafny",
+      "path": "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+      "version": "4.11.0"
+    },
+    "z3": {
+      "name": "z3",
+      "path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+      "version": "Z3 version 4.16.0 - 64 bit"
+    },
+    "node": {
+      "name": "node",
+      "path": "/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node",
+      "version": "v22.22.3"
+    },
+    "bun": {
+      "name": "bun",
+      "path": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "version": "1.4.4"
+    },
+    "bunRuntimeVersion": "1.4.4",
+    "pinnedExpectations": {
+      "dafny": "4.11.0",
+      "z3": "4.16.0",
+      "node": "v22.22.3",
+      "bun": "1.4.4"
+    },
+    "flakeLockSha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+  },
+  "frozenCustody": [
+    {
+      "root": ".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01",
+      "entries": 18,
+      "failures": []
+    },
+    {
+      "root": ".factory/evidence/ACT-CLINEMM-ESPC-02-C1-F02-F08-FORMAL-CORRESPONDENCE-CLOSURE-01",
+      "entries": 17,
+      "failures": []
+    },
+    {
+      "root": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C1-ESPC-ENROLLMENT-AND-GUARD-CLOSURE-01",
+      "entries": 6,
+      "failures": []
+    },
+    {
+      "root": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01",
+      "entries": 20,
+      "failures": []
+    }
+  ],
+  "sourceInputs": {
+    "before": [
+      {
+        "path": "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy",
+        "role": "dafny-model:parent",
+        "sha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy",
+        "role": "dafny-model:f02",
+        "sha256": "27bfada113604651a2a6ef76d4d5b0f5335c10bb090b4986ab8e151b793756ee"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy",
+        "role": "dafny-model:f08",
+        "sha256": "407951448e41c085078b3a3d22834be5bb7002ba349b3b61a8b5053bd68a7c79"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02c1.f02-correspondence.ts",
+        "role": "correspondence-harness:f02",
+        "sha256": "3041cf46a35cf45fe104912a3bb6740549ab4729412dd80a4bfd497aba476bc2"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02.parent-correspondence.ts",
+        "role": "correspondence-harness:parent-extracted",
+        "sha256": "936be5217bb7318a7d9d50352c9029333be72b7bcc1fd5cfe23951491e84de39"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02c1.t-correspondence.current.ts",
+        "role": "correspondence-harness:f08-fresh",
+        "sha256": "f3bccb9030845b32a424e693e7cece46b086c59bd03b492641c3e34cf45ca593"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02.parent-mutants.ts",
+        "role": "adverse-runner:parent-extracted",
+        "sha256": "fc1f4f5ccb6883cfaaf40e09917b2e96444d9415ac30a1306da9afe8366cf320"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02c1.mutants.ts",
+        "role": "adverse-runner:child",
+        "sha256": "c09135182ba22c946a1fe07f61e017da3154fd248d1148c53b8993f0f57db993"
+      },
+      {
+        "path": "tools/formal-verification/verification/vtk_rid.mutation-classifier.ts",
+        "role": "verifier-diagnostic-classifier",
+        "sha256": "0c2aa8f71c6a3a3ff05f25fe75cb3d3ff8e3137e96cacfa37677fd0a9635bc54"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02.composed.campaign.ts",
+        "role": "campaign-runner",
+        "sha256": "69a3ecad55b4ab9d962af931ca8f400cf0f85d21a3d43e067713d33c714df110"
+      },
+      {
+        "path": ".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w4-correspondence.ts",
+        "role": "frozen-parent-correspondence-harness",
+        "sha256": "9b5f1eb4fc44199b1c7a71405a3223fc5b5afd80ede0e2f9fe413a424ffbbaa5"
+      },
+      {
+        "path": ".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w3-dafny-mutants.ts",
+        "role": "frozen-parent-mutant-runner",
+        "sha256": "b818f4ceb15f422471ecd66ede0ddcacd39f25c15311b5345beb5ffefee67aab"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation.ts",
+        "role": "production-seam:execution-stagnation",
+        "sha256": "533d8dc74194600214ba838da6652fa904a60025edae7c854408999decd6992d"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation.sep01c01-novelty-bound.test.ts",
+        "role": "witness-test:shared-novelty-bound",
+        "sha256": "85b78bc5e9da201c945b34016d35e67c9cdfbfc407a92595ba5d0baaf87c6fca"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation.sep01c01-history-bound.test.ts",
+        "role": "witness-test:shared-history-bound",
+        "sha256": "70b52202968223d2b6a24b6217836b8f1f4239578232b725ebb237e068e5beb8"
+      },
+      {
+        "path": "sdk/packages/agents/src/agent-runtime.execution-stagnation-progress-authority.esr01.test.ts",
+        "role": "witness-test:esr01-agent-runtime",
+        "sha256": "9c40bc4998e18fa3aaeb5bd3cb8f2a2bdde4798ee9a63bb2f8b6aced37437b8d"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.stop-resume-state-lifetime.esr01.test.ts",
+        "role": "witness-test:host-stop-resume",
+        "sha256": "49469c5acebc70f176b386401f0d96a3bee9f483f2defe570433838444a85ed2"
+      },
+      {
+        "path": "sdk/packages/shared/vitest.config.ts",
+        "role": "runner-config:shared",
+        "sha256": "b11f08ddb9e00b650e971d9ef91029b9c9c180b9037a2b188b62711f515fb43e"
+      },
+      {
+        "path": "sdk/packages/agents/vitest.config.ts",
+        "role": "runner-config:agents",
+        "sha256": "436314be2c434bc0717e85c0544c867212c96fefd926e9e5107af1b8eb2463cc"
+      },
+      {
+        "path": "sdk/packages/core/vitest.config.ts",
+        "role": "runner-config:core",
+        "sha256": "21180f3bff57033f68a622f7f207bb340459ef4ca425d62ef55ae2db591765cb"
+      },
+      {
+        "path": "tools/formal-verification/flake.lock",
+        "role": "toolchain-lock",
+        "sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+      },
+      {
+        "path": "tools/formal-verification/flake.nix",
+        "role": "toolchain-pin",
+        "sha256": "45dc9b93ea5c1a9abcadb8c9fe4a9ed8d1c6812c495e5329906d61955c65505b"
+      },
+      {
+        "path": "tools/formal-verification/package.json",
+        "role": "toolchain-manifest",
+        "sha256": "bc4941ed93b4556f8a255c25e9116ca00c9290b6888ce1a29fab1063c5776df6"
+      },
+      {
+        "path": "tools/formal-verification/package-lock.json",
+        "role": "toolchain-dependency-lock",
+        "sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e"
+      },
+      {
+        "path": "bun.lock",
+        "role": "workspace-dependency-lock",
+        "sha256": "15d38d088d70a349d593cdc978d4d1fb90ffa809c4bb41388a7d7f8f53c99c86"
+      },
+      {
+        "path": "package.json",
+        "role": "workspace-manifest",
+        "sha256": "aa1497e501ca351a5d82f55a1ca44daf7a05bedd727e6c617a4b63f4e669ba06"
+      },
+      {
+        "path": "sdk/packages/shared/package.json",
+        "role": "package-manifest:shared",
+        "sha256": "7fc8793bed9a803cf7593812254088c179b9b379f2aa036bb8a45f0a71a185c8"
+      },
+      {
+        "path": "sdk/packages/agents/package.json",
+        "role": "package-manifest:agents",
+        "sha256": "cf1df1afcab5f9a1a69049ee813cacca6e0d992283ebf04403b54275474145cb"
+      },
+      {
+        "path": "sdk/packages/core/package.json",
+        "role": "package-manifest:core",
+        "sha256": "908b4872cbec05e85d78761f7a0f3df8489c842ed8ac740de99c3e775004bbea"
+      },
+      {
+        "path": "sdk/packages/agents/src/agent-runtime.ts",
+        "role": "production-seam:agent-runtime",
+        "sha256": "b0b365442da9a362076a7f0f8b8dc304a6757b64a6193c268a0a60d221cef86d"
+      },
+      {
+        "path": "sdk/packages/agents/src/index.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd"
+      },
+      {
+        "path": "sdk/packages/agents/src/resource-admission.ts",
+        "role": "production-seam:resource-admission",
+        "sha256": "5dbe86411aa1f957f18a8eec53e31bbddb03839e9de74f69a5faa406c7a9af28"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/recovery/failure-classifier.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "4b41e69608506f9cac04bfa052420291be75db880d765db55a5ac05772a0a3e0"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/recovery/failure-code.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "8439efbfbf26adcb5528f899ea84aca26ac28cc03511c4a5db0b35bd9ec6fbe8"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/recovery/fingerprint.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "1d7a5e028f42283f886d6a43182ae8a6a12abad56d569851d0a44cefc34c40ff"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/recovery/index.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "c1d5cfb764765eb142c8981beca64b6249f861b72d321254c5a6aed03cec3a53"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/recovery/policy.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "2a098b0b0ccb4e446da9cd7edaab7063c968153060d4284d800446b3f2cf45ae"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/recovery/runtime-outcome-adapter.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "ffc4fc3e454362036c4300b24497b44856cbcbc9ea1b6d5a1fdc81f5c8fed5fc"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/recovery/runtime-recovery-projection.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "871a6107e62c81071e7d474301b9b97d54f4770202a1a176f039e05d2085b0ff"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/recovery/tracker.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "7c41b55af8fc4118a364c9ae831fe3346928012b6700ba1934bb5fee4ea8019c"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/state/execution-state.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "5999c4f37c51fda56f55a9a553a3f2dbaeff3ad1f22394d5c7996bb6281dcc4d"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/state/index.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "550b625cd6bb74fe8b07020e840cd75a32e38bc6f2bb3ee6b018ff832940d689"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/state/task-state/index.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "b21f6882f2470df41949370fc86d97d76fc0445e1e2b9394a152e6815b905670"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/state/task-state/invariants.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "23789249d53785aa517a580994fcfb72c70ece8cede98d7ed293022a6ecaf5fc"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/state/task-state/model.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "8b387088eff06d1ea4b100c9b93c40b4549a7878ce82a740884c6eb53f8cffb7"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/state/task-state/msg.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "070343979a297f97ef1ca55ae76f4643014fab1ad1b9981da5649941e857d224"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/state/task-state/selectors.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "ac19e61d0c7f3f330087e9d8fe2a3a32ce8d4a2096f0e4a0d427a65180a0526c"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/state/task-state/shadow-adapter.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "cd77b0298f02ff46465d0c4234f99f36bc8073b1797e54f5a9f90d2a5656ee98"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/state/task-state/update.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "9b9f55b0d70a998867ff264c13f329a8fec8de669d1df4f4126e76c0937ae433"
+      },
+      {
+        "path": "sdk/packages/core/src/extensions/context/adjudication-continuity.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "7ccc411c9875e90f2fe999fc2a8b5b4ad045947caa707f83f18ec2c3cc4137f6"
+      },
+      {
+        "path": "sdk/packages/core/src/extensions/context/evidence-continuity.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "d5cb456c38a73007f6b5731812bec6da74185c183187987e28e8b7d13100bc6d"
+      },
+      {
+        "path": "sdk/packages/core/src/extensions/context/section-delimiters.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "796752f29a9488cc00daf4cf4a8ddabc3f6a4969bb5a2f9f29a1cace32a30af5"
+      },
+      {
+        "path": "sdk/packages/core/src/extensions/context/trusted-tool-labels.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "ff7b264457b53d22e43c140432227ac636d26d2f2a34bf3ffdef8568d68e0f9a"
+      },
+      {
+        "path": "sdk/packages/core/src/observability/context-economics-preparation-capture.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "295bd768ffac90729a685dbbba8a1617d3adc51e6105717ebecf958874385bf8"
+      },
+      {
+        "path": "sdk/packages/core/src/observability/pck-cache-latency/context-economics-attribution.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "612ff41745ffac3d7fa5c93e51a94a2004ea84c855bae071bd19d576bac2f36c"
+      },
+      {
+        "path": "sdk/packages/core/src/observability/pck-cache-latency/context-economics-bridge.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "e5c52e6b991d1cd4800864ea798f5fb49548c76697f07f012da5c1be1d9695d2"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/config/agent-message-codec.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "009964ea4e2c6fc3dc6d7b518fdb902de39d68cf05e4d3e14b7167878ecfa245"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/config/agent-runtime-config-builder.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "1cce62db165593a5aadae52e29f58a132abf4d7d98d86831ae12d0ba13247d56"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/config/connection-update.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "375b551bcde714a5f3c06dad8f5e837ad09901b5863950cdade4dfee436ba399"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "bee114990d48d2973b086305bc9a890875f2601654b3f47fd52f84a5139f0cb7"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts",
+        "role": "production-seam:session-runtime-orchestrator",
+        "sha256": "a31d447b81d16ec11cac5d2660a5d37591a49cf37b6c0dd032c155494c793a3e"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/orchestration/user-input-builder.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "a1b80355b727e5ffd486ec54e93be5d982470a56c097ba55c02ba866762a12fa"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/safety/loop-detection.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "b1178b77238f68b7498c74a61023d8cc68a9eb61d9706b7a8e4ccdf48d6208e7"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/safety/mistake-tracker.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "bed115d47635a415041474fab90da1926daba9008d574a8c22799ff9edbaf4af"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/turn-queue/host-runtime-control-brand.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "da9fe69830742bb0dd7fcccd476189dcaaedc568ea88a00bfb3709f1b6545b68"
+      },
+      {
+        "path": "sdk/packages/core/src/services/global-settings.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "dce21b604a2215ba2495207e684fb0a1d929c61b8e0482f2281b4a63cc4f75a4"
+      },
+      {
+        "path": "sdk/packages/core/src/services/llms/apihandler-agent-model-adapter.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "ce14a89455bc850b05c4b971f5ce38465484d4e0606c558fa7fb438a54be536f"
+      },
+      {
+        "path": "sdk/packages/core/src/services/llms/handler-factory.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "62ffa8f5ecb52da9ddeb2d69b9456e1209b7fc165918b76023b6f56dbf6b4431"
+      },
+      {
+        "path": "sdk/packages/core/src/services/telemetry/core-events.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "bb4f0932e378d86b919d8f7c6dd66c9683f76d1a62ecc7c60b29de606162001b"
+      },
+      {
+        "path": "sdk/packages/core/src/services/telemetry/run-health.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "50f97cb7a3366ca7523d90aebb59f42009fadaf4b6ca7717b1036530853d14b9"
+      },
+      {
+        "path": "sdk/packages/core/src/services/telemetry/stall-signals.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "97e3ff8c2143f6223843f3a0b4fffa624791bd0fedd81415f1fc3b8d0153c1ed"
+      },
+      {
+        "path": "sdk/packages/core/src/session/models/session-compaction.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "b6d53810fe19aee1aef74b344c9d08705187aadea357d3288033c8d4a194dd4c"
+      },
+      {
+        "path": "sdk/packages/core/src/session/persisted-tool-result-content.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "671fee690aeb605d4c750a2efe152482763eafe9bebfeec5cbd2fbc09a629d15"
+      },
+      {
+        "path": "sdk/packages/core/src/session/services/message-builder.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "340ce5134ad6d847b491a7f5b3041a316293cc03a4b37651a272d6f96a1dedc7"
+      },
+      {
+        "path": "sdk/packages/core/src/session/services/tool-result-cache.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "db0b33e70bb4b3efb127f5be7437a9467caf7a626841a70e6412f74b67b123f5"
+      },
+      {
+        "path": "sdk/packages/core/src/session/stores/conversation-store.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "2d25041dd1725ba990346d72c5607d2c1bf3ddda2f67bb20b477e33d93c4fd5f"
+      },
+      {
+        "path": "sdk/packages/llms/src/catalog/catalog-cline-recommended.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "cc635734bd6bd9a0ca954d08cfb910b470c2d286adaa42d9cdde0fac12c19ae9"
+      },
+      {
+        "path": "sdk/packages/llms/src/catalog/catalog-live.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "fbe6a2e6a55ca565056906b4c38876e1d427c72ce93284043b2a2846237f2537"
+      },
+      {
+        "path": "sdk/packages/llms/src/catalog/catalog.generated-access.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "2f6aa46afef312774d9335d953662870c17206c80e7732a24087adc9366c74f8"
+      },
+      {
+        "path": "sdk/packages/llms/src/catalog/catalog.generated.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "1842725505f279c44ebb79d7178e29d6914d0c56fd1e36766a5e8de077be692f"
+      },
+      {
+        "path": "sdk/packages/llms/src/catalog/cline-recommended.generated.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "62658d12d5dc306d3c580095d875e852a359d0a952741445f50de5c9bcb116e6"
+      },
+      {
+        "path": "sdk/packages/llms/src/catalog/model-filters.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "643080d844bc8a6a540e9764920a5f759359d777c0820c0bac319256721cb0c2"
+      },
+      {
+        "path": "sdk/packages/llms/src/catalog/model-id-aliases.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "d6300d9f37b12aa3b687880431a63900e1fa1febfe9263a7cf3579d9db6fa9ae"
+      },
+      {
+        "path": "sdk/packages/llms/src/catalog/model-operation.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "486a10ed220095f92e13806d20cb18babe75433e53cbfb418d8f091135e38e19"
+      },
+      {
+        "path": "sdk/packages/llms/src/catalog/vercel-transcription-models.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "3938fd54bc76369ccfeab1f5773cb9b7d0c95c8e24ce4fb447eabbc16827c70f"
+      },
+      {
+        "path": "sdk/packages/llms/src/index.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "63a535073b77bcf74558c2b62c84817743fe134755429d6be90311ff12135af8"
+      },
+      {
+        "path": "sdk/packages/llms/src/models.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "44df873168d6e3876bc8498eab664278715dfe237a7dc1d32b168e09277275f1"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "75c38b65a777b6e9c8938b01033a6772117a6354f4761fe0c288e0048fa6dfde"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/ai-sdk.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "676e35d09571c1cfb5119f734e705815d4697b16e1d6ccaba1793d84cb56149c"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/aimlapi/attribution.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "d54ce11204bbfef380a7fd236c243b4bb3a77f87a6f7c7f0873d03fcd5253fe9"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/async.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "e37517a5abb54362d421853ccbdcf681da23cb5b99f8d82c0e72537dee1450a5"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/billing.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "d3488c55d60ba6ac0a91d04f1ffc9d5139e13f2761f5315cf36ccc94a2537dea"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/builtins-runtime.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "6b2f7e6e611b6ea6909c3e66b23db315db6aceacbb8d82affd05a333be7909c8"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/builtins.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "dad386de3a803bb5be3fde5a22e8d8bf01992987b3272858cae6aeff7e3d6d10"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/cline-client-headers.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "ffbbd697af38eeeea179cc18bf7ad657cfce206c96c6de2fb7440efae0a9c3cf"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/compat.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "c5228bf71892e12c90aa0acc7fa79805e390cdc55f2fa99b883681c4c5650284"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/config.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "5b543861e669493e868089a6faebb9b59a1f83fbaf8097f7a53505e368394d0f"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/error-classification.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "ab834cd9942360609e573f7c3e4d2fcb284ee7210fa270607e505ec974ff9757"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/errors.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "ce6bd58970a3aeee9f5d9ca456ff2c0609e90f27cfc026c4e570a38512f3d3b8"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/factory-registry.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "d86fb5416f4c3e94b2e588b507240bb927aa0f06bd9f48b0a33e971eabb3b7eb"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/format.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "b3eca861bf6ceb9300daf067cb538b3d6fc4db200a5a45e3963017b0ea6f34d1"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/gateway.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "ce3b4c99357bafaa38735b63114a29f2d83fe91559db52f080c18f182a2339d6"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/http.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "c39a1aad2d3741b43e1c1620a83b39f2199567a006038f37d05476a266800424"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/ids.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "7e3f6851a508ed107e278ed9bff9de7c6e894582141d70e19ed83196e1115c7b"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/middleware/retry-empty-response.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "d339b441d2fcae5336eabc924f8938ed57cb76a141bcc757dab375b1d28e6a8e"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/middleware/split-tool-images.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "da2b4fc193acc98e61c5f6da48a592c323dac840877a554d85a197be69764d2f"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/middleware/stream-part-classification.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "a5dddb2debf828be8dc63be509e4f2729b3ab14ca4ed8ef929b92532ccb25d6f"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/model-capabilities.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "e494a37d01d285d065c7a30578ea9cdb087d0c4bcdf68c69b36f14788476ed6e"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/model-facts.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "547bdbc03f3589db5fde03bc67946e6300be6851bf157166749c43982507d906"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/model-operations.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "7db4cc619f0cfdb5030a1e521e565317a653a2e612c47f050b5c3ea34ccae45b"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/model-registry.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "10a66492a2ef9924df66551a7d3c636d7e3419dea9666fe469d23c4667e94c28"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/model-tools.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "ca65d9e470147f33f3a4e19a3f82c2b2a65a5217ed3f76e632fc41cae3764149"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/openai-codex-models.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "b78e2d8c2c739df12d9d01565d55fd93bd2c12b8356d98d83db61fdad48717a1"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/prefix-forensics-capture.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "c58e448d1d077d8465f1d4039e6a1477cc81458682fcb8a85b1278cd099bd7b5"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/provider-ids.generated.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "dbeafd26d99e5f46f7b27893153df7f40b01e2913f7cc6f97bf003176c55679a"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/provider-keys.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "945d6a6845941fbe16eb3d45567df8538a647828cf07a1e93738440fca78bd02"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/provider-request-capture.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "4b53a27c999c1e267f9a07bb1ca491ac1ad86dace770c172911d2aeffe5bc785"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/providers.generated.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "d6e6dae0bc739bf61fbfca07d2bf0d675687005fb5368a43e1d7e8027377e830"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/published-routes.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "6fb12d60c3cace24a1ab2bf0f8cc33817da9c02119977fd8a571d09272195d5f"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/reasoning-origin-authority.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "697f81f40d489d76ed19efe96e8479423351f7eb9d20bbe22e05034fb6b26901"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/recall-provenance-observation.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "40120f16d09f96114fbbf5aed238302638e31ba2c2421d21487724d7637b6670"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/registry.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "6c7a05248d090e99e494a5419019a65f3cb64bf06af26417d9113471e2fda5cb"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/request-headers.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "30678aa41508e97f91c5eb4f77a667ab597af873eca19499d41ac72c4f992bf9"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/resolved-transport.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "d29187ce2a2bb3e2e08ed94379e6ad898b9bd3fd5fa74c60f0e31e74563fb9d7"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/response-request-id.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "45a41eb266e3bc389704ba657f6f101f053eaa37e9cbb05ef3aa48e2cf9f9dd1"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/anthropic-compatible.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "d3bfc9f6e7985c5eea37f2139068f618b1b89f82934fdcec8dfa96ed4f402bd1"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/bedrock-cache-point.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "4d6d683109b1ca1dfc7ac9515b84745084e4775b6b4f19a39c54246056e898fb"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/generic-compatible.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "b2437abd99916bd435eaa542e02c79bf300c7cfd2d32222177f9df1b2f617519"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/glm-thinking.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "125373b95248ee96eb83aa6823a80a3194e1e23e12d82fd82f618bf5b661c8ad"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/minimax-thinking.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "2d4963780e04f2b6331258873696ce7650c4301d98314ac2b2c99cd3550a8917"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/portable-reasoning.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "62f6db1f8be0f7b970b07632d0fb07989f6413dbbfb30cec59a711c552422038"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/provider-option-rules.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "8d5effc87cfc65a7b4999247b425b62d2832b198de0a9389b361f09c9372523e"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/provider-options-types.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "93ad4f55631b7cfbe1085dd69ee42770835b8b3e93de7ad4a8297660297acee4"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/provider-options.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "979c4457c0c3a72fe1ccb8c224fcdd34c4dba57d0d23dbe57413c96490954683"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/reasoning-codecs.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "0d6be0e865ebb56f567d6412b732d4a3917b54af9c0dbfddaf728ca42540c9fc"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/reasoning-options.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "2785f6692bccd7a0b1573a271b107b0e404c6e7d51b0383ca9c7a77577829d37"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/utils.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "07b096b7935cd53179fc37951a583473f9d41e0416c3ec625e3bfe6a9111cea1"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/types.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "e18ab6399347c45ca45077f34a8a9e1f299448f9cf1a7cff9918c1227eb29c21"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/url.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "178f2db5dde5dd9ef95fbbb76312d35d8f0ebe611da671ba79dcd8ff8b8fec42"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/usage-observability-capture.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "8c697abc0df837ae9e73213f148d85bbdc691998c2ff9898fd176d6eba1d1f4f"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/utils.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "6d3bcb1e37bf6822b66c348f0a14a2eea9e9d07794709e6148c7967bc84baa0e"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/anthropic.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "a9d3486127d6d9d0033e6e769d0826dd648656484ab709ba30ee4fce42a40c42"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/bedrock.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "6f7009242cd0aec817f53dfbf835c8ae1e3097f457c37eca2ff3ed20c94e8dc0"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/cline.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "baba923b6b9299dc3b30db05ba111258f2e91090da91627a4d9f3b7679d5d349"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/community.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "906f6bcd422d484debb4c3033ebc57855500c88656b2479e1e07d5123dcf3b4a"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/google.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "5c70478a56e3dc7775f20e6a60df2cf5b96bfa962b4281ae243c113dd65b920e"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/minimax-thinking.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "cc8506dcb35abea198b1266ec1bf6f359bfeb79fe9703193ef07f84c8aee48d2"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/mistral.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "ebe83295916f234605380ca9685cebaf5efe2e2749e287592b361633659139e9"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/ollama.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "464288116eccbf831a96ed34c1edc0299da65fccaaa44b33f699c5a2fbc264b8"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/openai-compatible.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "c9cfe9b6a8e021e94f642b54b9b55595d7544559c8d65a21ad5f8b1f055b37df"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/openai.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "2305e91dd9b856d05212fc5740d86befde6dd6749ee36a21a049ce7c4570283c"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/vertex.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "f59121916fbc1944e37cd0da7041999efa7aba5195e4283e5598a993e2485f71"
+      },
+      {
+        "path": "sdk/packages/llms/src/services/LangfuseAttributesSpanProcessor.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "87715ca5bbf27fa10897a7006414189661b03c68ffdbe3d5ecb45679548b8dd4"
+      },
+      {
+        "path": "sdk/packages/llms/src/services/langfuse-stream-telemetry.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "bd68d483f82edb9774091b9d9fb29101f5376cd0b8fc3a3288e79370b557a45c"
+      },
+      {
+        "path": "sdk/packages/llms/src/services/langfuse-telemetry.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "5fef6e88be875488a3880aef86be692afd6a568f0421a5730487cb2b29000b84"
+      },
+      {
+        "path": "sdk/packages/llms/src/services/stream-error-telemetry.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "997e46167518f0b90da338145f81991890b0b229ea056dbd86fd61271e9d6f35"
+      },
+      {
+        "path": "sdk/packages/llms/src/transcription.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "cb88558ef97f34a2b43c8987eac917efcdd3e6e9841de752b5074c5a5170c59a"
+      },
+      {
+        "path": "sdk/packages/shared/src/agent.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "9cfef0da274f2adfcbf1d78964b7f5deef9f003304dcc61390441867cd09a55b"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/bounded-objective.fixture.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "911eeec4336326477e5bbd5837ebf48c00659b6dec9b6e395a16e320c8ea29ae"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/bounded-objective.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "b02adcefb1b385182b252849abf9eda24393fa5dd3481defece28b8341aeb55a"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/completion-reminder.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "0cefd4f9de37567a54f19ef7372a3bde504262b55abf950e99969b0149de1c8d"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation-decision-history.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "2ca27d227ca1e0ac1343ecdec2094e77b3c708e7923274d8794c205def109892"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation-decision-snapshot.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "162b2b38b0c6f973c05549e0629a8b391fe13bd01573363f5bdbeb739ee9d705"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation.fixture.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "b292db8dc947ed9d2f91f552fea8ccb9e670d0af701db89c222a9b3c121f7549"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/index.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "569ad7cc4dc40b892848714ff2100b08839d82ad0ea4c9f6e6c2745735e23a22"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/recovery/types.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "7fe7191c869a978b94480d84af75d3407b4ad806a7c30637446640e47968b57a"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/types.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "938759080b05a26a2c3ac859bfd3f9f5eeb6badf1a59592b53495116af06b3d7"
+      },
+      {
+        "path": "sdk/packages/shared/src/connectors/events.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "33c6c341cd28e42fd9a885b226143ca6383027d9c55780a48f837d2c5f551e90"
+      },
+      {
+        "path": "sdk/packages/shared/src/connectors/platforms.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "5043c7ce75b022be27a5ca523fcea73818192fe3ad972128454dea39e611d485"
+      },
+      {
+        "path": "sdk/packages/shared/src/dispose.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "4b30980ed0d85fcf6543721c5800516c1c0b434ec54a8ecef694413ca7338c76"
+      },
+      {
+        "path": "sdk/packages/shared/src/extensions/contribution-registry.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "df1f2ab6fb9fe4edbf10fe0721fad4fccd77c72c8dc35e8eb22375a13ec8d35a"
+      },
+      {
+        "path": "sdk/packages/shared/src/extensions/extension-hook-admission.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "b6ddd0b34a57f57c3e5c2a49e74fafb1122a60478fe8875f6ac450fbe34a6dab"
+      },
+      {
+        "path": "sdk/packages/shared/src/extensions/plugin.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "c286862905ed8320154e316679a3d52913e8fcfd1a1ea2efc9544584a9a37b56"
+      },
+      {
+        "path": "sdk/packages/shared/src/feature-flags.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "d4cafdfdf3967dcbf461cb6d44a6777d36ce47665a618d0123dc08d9703730a1"
+      },
+      {
+        "path": "sdk/packages/shared/src/hooks/events.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "06c1704cf06a82b009999e09bd459ecc2539fb3ecba33045937bcf6854010fad"
+      },
+      {
+        "path": "sdk/packages/shared/src/hub.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "eaf8517a013a50e85981cd34ea9ec49d1cbff74870ffffe5b86401cf0478a596"
+      },
+      {
+        "path": "sdk/packages/shared/src/index.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "431e7e5711a64a4ed8d8e19bed16a3e8f0d6298edefd84d563de9914c42dacf4"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/ai-sdk-format.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "709fd812c48809886380c0c8f276f6c1f086fb5464f72f0595782ba15f2c3cb0"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/cache-economics-accounting.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "815934685376b71aaf5d9d8169b90ed6adbc10b71e1ba33cb6df78bf3e3d4bb8"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/gateway.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "7fac11c41a07b0d12838ab421ee1b32904ea6650cb1c66c8c19ce84c171f1b7b"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/media.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "9e8fa46e0114bc58168f00030058cdde60660647e9f6ae33a32f08d0c8d3ba50"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/model-info.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "9f8e6dcde82c4a5eba1f54c013b7c165b88fa4a288648f093db239ad7088992a"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/model-options.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "dd5c5f9b5bbc3dd944589762220ebe4ca05eca6a9cf9773fca92446e79ec8c81"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/model-tools.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "8d28bd51082303d4e09fea063e739372f1bb16523035b4704fc1d7e3bd547078"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/reasoning-effort.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "416bab44422a6b3b6f6e9a644964577cc9d47f614e7eac7bd1015bedabd77e97"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/reasoning-options.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "9f17376a0228407a3b1088c64cffc71bbc61dbe1d221b871bf89117df4c8edde"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/reasoning-replay-eligibility.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "9ad6827b05cf76c82ac43e5fdd70dcce3e587079758ccc637dbfc6d209289101"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/request-budget.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "ed9e87ab82760bd2ed6f5cf355ec865856db425266abb81e17b16cfe7ac8b603"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/requests.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "ad2419e298a99d365551c1e9577011eff8cafbbc9e34d600912e6907954c1314"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/tokens.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "68f416d46cb4718709459b3812cf178e7ddea026fe46e34ae369354c6ca086e3"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/tools.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "8976a8c727e7610eeafcb09ecd351c97248a74c1fc095474a5f3b858c8b16f0c"
+      },
+      {
+        "path": "sdk/packages/shared/src/logging/logger.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "2d906ff041bb77233b2d2d9e0adcba8efc1cbd8cd58a89fc6363892594250587"
+      },
+      {
+        "path": "sdk/packages/shared/src/mcp.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "4c6daa2cdce41950d2ca212bd186fee7cb828fbf71d3dae5648a224e99f880f5"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/error.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "5e5b9c32c1fb288fea7f0c68684fbfd06484d2c5d116ba54d86791986e1f884d"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/headers/utils.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "1a1831af4cf8ea59bf207d5674a4c9777091e0ec0cc97610de324d56b4add97d"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/json.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "b90f47b6a09f75b9dc89db0f71c365b5a41b35b9add33d2daa0373e579964bc6"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/jwt.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "d3e4e6d21504b6a43b78bd8d2f37d7a35659cfd58e42f636c67e9d888dc6d7ee"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/object.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "446412a0892ab0d99a205b57f9a02dd448048411d3d54118831079f3c584a854"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/path.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "f4e6daa404b4e68fa7c29b85f0e47f89f91ed9a894373403361a7641324c36db"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/shell.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "103b47b7d536d38c1c36bf0a903b78ddb6f90e78a367a305b4104e34eabbc31f"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/string.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "249589d1c8e8372b5885ac14ae685a1c918aa5959c8853cd66fe58908c1a5eb6"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/time.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "e67e16abff4b1219b12078ee4cb58b3428246679bdbcd167fcaa7fb445ede814"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/zod.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "081a41a463ae8e9c3bd2e525c5ab638428ba8c39375aba0a3264ff148ad6b800"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/cline.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "97286fcbbd9dfcb0dca21f1b651a5dbf3018a8d88c8f9db63aa4075ceaa1ec42"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/experimental/scaffold-ablation.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "d3eb0346f10d38a9675145b80954cd9eec04645cf120db6544eaa71162f38e36"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/format.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "b3c42f8ce922be1a504bf52a6620488fbb735af311a49cc2874e6fc6fa601955"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/system/act.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "7c8ae889004d7fbb410f9e7bb1069f9bb762b0c753511147ed95e67216ec0b0a"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/system/index.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "a70aa4f1674c3347b8bee7832712c62dc6d76c9242ebee2fda6353db0f51f412"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/system/plan.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "71402f2bc121f979b7cfcc5b917843c1587f56d4d347392bb77b54718c0cb16a"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/system/yolo.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "56dd07bb412d5ad78303d1521e4d60861f7876d309039953c2e2c9d36d390d0c"
+      },
+      {
+        "path": "sdk/packages/shared/src/provider-auth.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "f8b3a53cf9e35d8a5d42781188b5413720b7fc4434619d5f8d4083faa9784d95"
+      },
+      {
+        "path": "sdk/packages/shared/src/providers/defaults.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "2047ed531a79e86d6c4c2f68657146e7c458624236d3f105930fd22f02381759"
+      },
+      {
+        "path": "sdk/packages/shared/src/providers/utils.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "c3b5947f0acfd709fba86a8c8d5d08bfe49e015c1c60dd13f04e44195e142518"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/artifact-store.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "5cdd1d73b793a1c5bf485de35e7ec9660ebe857fccc689171e97d61a836b8de0"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/blob-storage.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "fb9dcaf680019a68525646dc3c51d2d49dd68e4db3e3e367f524e8e780b841cc"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/bundle.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "5a43b376e04578290b3415cf2bc0f35fc863fdf498aaaeec398553e7473191cb"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/constants.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "87c8b620ebed57aa7ca4495b9328b528541c156b13c893967d1fc6138c871ff0"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/index.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "d9c2cab2f709f3ab4be35af538384bf389c5bbfdccee2703514d7d866daa3335"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/materializer.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "15d658b693ca01d14c1b84fede6e8d85cdaa3fdff4dd9c10590b96c0680db9b8"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/paths.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "d3c72edfe636f36d0f24552769691f1d0b851c4921994ba326e0f3bfda901f6e"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/runtime.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "093840c32af4123f2fdf4875b19d4c22cefbe995df22dbdf85059bafdad15442"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/schema.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "368107dfb14446e645318ce458254ea17516b95d04d3b29fddd21a6f06c14762"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/telemetry.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "735910f96af6af045be0b8972301bbfb262ee8920fb5f270564197ba9494764a"
+      },
+      {
+        "path": "sdk/packages/shared/src/rpc/index.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "c9090c0658ce28a2ec1e5a39b3a6135ba8d1dde2c2737422882d2496f92a824f"
+      },
+      {
+        "path": "sdk/packages/shared/src/rpc/runtime.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "bbf91a68b412d0a2223e37223d315e602dedb04aa8891048a0451955b4f9a95e"
+      },
+      {
+        "path": "sdk/packages/shared/src/rpc/team-progress.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "430b35d1328d6e805b3720636a7497f3ac0e62077c5de92e665da7e5dea2a0fe"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/build-env.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "b36a7023f95c96fc5f24f551ffe81c92c03cfb7ce3389bd71a2f0f9b5f5dbeb4"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/bun-embedded-path.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "92af60439366d7197c842aef71a932d748db91e975ebf0099f7eb5221d294bf7"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/cline-client-identity.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "16cdb01f513eefb76b915cabac186e69a4d7de80865d9487bd6caeb21e655bb3"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/cline-environment.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "c20bc98b5e29f91f87e04365571a7a684adfa252ea849904724ecb99c6a5744b"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/compaction-shadow.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "66adc14573bb5550b91ec8b166f1d9b5c1921da9e1422ca915c1c585b2af1f41"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/compaction-token-evidence.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "5e18e53a013c17743042c67cd6e32fdef7904ef0f9fad6d72bf8428e123b25ff"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/host-helper-socket.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "3d3b1ccbf85a17d9a8bdbc8c2bbd36aab0aca4d4a18cf3db6c6cb2dc5795c919"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/hub-daemon-env.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "a1dc1dbb0ac9320544181f9893a46e5f78af4f5eeb614c39d0e4f65b506150d1"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/instruction-provenance.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "58c72561f032ed40f7201968b0b163c835234fb57d6d4c390bc8072056115b49"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/loopback-proxy-bypass.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "283e45e898786d4796522edd167b8d1ca7400e05ce81196da45836f22d73d0a5"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/model-behavior-trace.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "aa23a07e903651e4335803d4543b27b8d5a42ce34549d9e1c93df74a59a97059"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/model-wire-reasoning.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "a5791a860a84b324f9fb703ec50f7d3a5778e0fc62d64652e6f1b9af7a4648d5"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/myc-recall-provenance-metadata.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "7cfb4e8875fd963d240de6f9fab8fcc3014b07f3237f25c2e26b7e638dc4d998"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/predictive-context-pressure.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "44fc07048cb59f594eaeb5a1653bea11337ef63d70082f5ee230a3621afc247c"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/prefix-forensics-analyzer.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "3303c59ea51ee333ade0ace92b48f351251481fce9b69103fbeb32e9c9248940"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/prefix-forensics.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "f274c9aec5c96a4cde88ba3577a747581eecbd6bcd873dc9ec14498f55d9c9fe"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/windows-exe-path.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "5ece0d7395d706c023d2a55d39cfe22dfc7ddf8882dbd710672282d81aa3149b"
+      },
+      {
+        "path": "sdk/packages/shared/src/services/telemetry-config.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "5d9e060e948396b3b8ae1332114d396012e85f5c066a2419cabe825aed7aa95c"
+      },
+      {
+        "path": "sdk/packages/shared/src/services/telemetry-selfcheck.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "ac9779dabbe704c9c0696276fea3932e97d6f491e221157537223491fce71bbc"
+      },
+      {
+        "path": "sdk/packages/shared/src/services/telemetry.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "715721d749975015fd3b44acd9af5612d95232507f6dd3206c06e62b47af6505"
+      },
+      {
+        "path": "sdk/packages/shared/src/session/hook-context.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "e70c80978fb25b9ce2dabb66cd1f97a5c2a5b758e5d1f852c843aa01d0e1531e"
+      },
+      {
+        "path": "sdk/packages/shared/src/session/index.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "303f2a2ddbd72bf43348aef9329e904a814798e53237d75aadde72f64ee360a0"
+      },
+      {
+        "path": "sdk/packages/shared/src/session/records.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "78a2dd12139701a7002c6a74d4837da2ac24fca20a8af158e11637f394e9bdd5"
+      },
+      {
+        "path": "sdk/packages/shared/src/session/runtime-config.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "35e1547063c8f2aa8965042208502ef07ff5d3b28ec5225d545b28763b4199c0"
+      },
+      {
+        "path": "sdk/packages/shared/src/session/workspace.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "e40179c0cd090e3b141468ced5386deea4ce59377fb8424fd00e2700102c75ab"
+      },
+      {
+        "path": "sdk/packages/shared/src/storage/chat-workspace-paths.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "03bb7bb9f5dc19ae61bc649c3b5fc194f89ee08e68dd7a7f5d8b241d247cbb1c"
+      },
+      {
+        "path": "sdk/packages/shared/src/storage/index.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "270bdd86e360bd327d89200e0afc971996394a1be5ea25017d28d072ac5f07c9"
+      },
+      {
+        "path": "sdk/packages/shared/src/storage/path-resolution.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "c03879afeebf5d58c6cef9d118f628abbc6bceb523e234b4e1788ce7224df88e"
+      },
+      {
+        "path": "sdk/packages/shared/src/storage/paths.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "48dc3b034f3bb02f8269c1a04221e29cfdceb92fd91b71f5187f08136fca350b"
+      },
+      {
+        "path": "sdk/packages/shared/src/tasks.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "ec91f536eb3394b168b10d4e75545e95be5eeb6a19f37e4b1ab619a4555bf086"
+      },
+      {
+        "path": "sdk/packages/shared/src/team/index.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "993dd8051948ba5bc3548661683e2d64a407ee5a0caee3b15a531191adc366ad"
+      },
+      {
+        "path": "sdk/packages/shared/src/team/schema.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "9b803329d5f5659f9c7ec740cd82bd47e4d1a41a3555499a9df859843ee186d7"
+      },
+      {
+        "path": "sdk/packages/shared/src/team/types.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "eab42cac795e9e5fc49af32bc7a7f9bdfe9ca0d6975916674060d3ad63882e20"
+      },
+      {
+        "path": "sdk/packages/shared/src/tools/create.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "e20e9c05ab353f84618685a953b160f40a138f3815100be2154995f9791db9aa"
+      },
+      {
+        "path": "sdk/packages/shared/src/types/auth.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "0e6bae499eced6488be56dd539f4e887ad6aa5fa56d0842d070983ff6e8187fb"
+      },
+      {
+        "path": "sdk/packages/shared/src/types/index.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "54b29e9d5b02aa80df72e759e27c9f26a8807ec6d02bc13d1e7806037d34b400"
+      },
+      {
+        "path": "sdk/packages/shared/src/types/vcr.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "9c29e9d397f0ad3331f2f8ede6af3fe6d0bbdbaa026bdde4558292e4a734fd0b"
+      },
+      {
+        "path": "sdk/packages/shared/src/ux-verifier.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "cec13361aebdf82ff44317bc8cb47aba1e7f1dc8fca4e31f5fbc34662c7fe20b"
+      },
+      {
+        "path": "sdk/packages/shared/src/vcr.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "e545088207991bc2c725ab6acff04fa59935a41aaa7442660af2d93359d42407"
+      },
+      {
+        "path": "sdk/tsconfig.json",
+        "role": "config-closure:workspace-typescript",
+        "sha256": "4a3048297ef64d2d19596d61c54d9175b600bd1752d4d9cf762bf7239316a7dc"
+      },
+      {
+        "path": "sdk/packages/shared/tsconfig.json",
+        "role": "config-closure:shared-typescript",
+        "sha256": "3cd426e88423951812eeb77a79a75bdd9d406c60e2a12b0206c3341e7e8404aa"
+      },
+      {
+        "path": "sdk/packages/agents/tsconfig.json",
+        "role": "config-closure:agents-typescript",
+        "sha256": "f6a7023cafd3008721ee89bb3b2bb4296bc92e921d58c24e5949c2da5dcc8a48"
+      },
+      {
+        "path": "sdk/packages/core/tsconfig.json",
+        "role": "config-closure:core-typescript",
+        "sha256": "78f3a65f2770e4031c3e246cfc971f803413c52dec836baca748d66ef633eaa1"
+      },
+      {
+        "path": "sdk/packages/llms/tsconfig.json",
+        "role": "config-closure:llms-typescript",
+        "sha256": "f030775dfba80a98e8e472f45cf26dcf89a055984d6c3665177b9c4db6c06ccc"
+      }
+    ],
+    "after": [
+      {
+        "path": "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy",
+        "role": "dafny-model:parent",
+        "sha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy",
+        "role": "dafny-model:f02",
+        "sha256": "27bfada113604651a2a6ef76d4d5b0f5335c10bb090b4986ab8e151b793756ee"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy",
+        "role": "dafny-model:f08",
+        "sha256": "407951448e41c085078b3a3d22834be5bb7002ba349b3b61a8b5053bd68a7c79"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02c1.f02-correspondence.ts",
+        "role": "correspondence-harness:f02",
+        "sha256": "3041cf46a35cf45fe104912a3bb6740549ab4729412dd80a4bfd497aba476bc2"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02.parent-correspondence.ts",
+        "role": "correspondence-harness:parent-extracted",
+        "sha256": "936be5217bb7318a7d9d50352c9029333be72b7bcc1fd5cfe23951491e84de39"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02c1.t-correspondence.current.ts",
+        "role": "correspondence-harness:f08-fresh",
+        "sha256": "f3bccb9030845b32a424e693e7cece46b086c59bd03b492641c3e34cf45ca593"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02.parent-mutants.ts",
+        "role": "adverse-runner:parent-extracted",
+        "sha256": "fc1f4f5ccb6883cfaaf40e09917b2e96444d9415ac30a1306da9afe8366cf320"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02c1.mutants.ts",
+        "role": "adverse-runner:child",
+        "sha256": "c09135182ba22c946a1fe07f61e017da3154fd248d1148c53b8993f0f57db993"
+      },
+      {
+        "path": "tools/formal-verification/verification/vtk_rid.mutation-classifier.ts",
+        "role": "verifier-diagnostic-classifier",
+        "sha256": "0c2aa8f71c6a3a3ff05f25fe75cb3d3ff8e3137e96cacfa37677fd0a9635bc54"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02.composed.campaign.ts",
+        "role": "campaign-runner",
+        "sha256": "69a3ecad55b4ab9d962af931ca8f400cf0f85d21a3d43e067713d33c714df110"
+      },
+      {
+        "path": ".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w4-correspondence.ts",
+        "role": "frozen-parent-correspondence-harness",
+        "sha256": "9b5f1eb4fc44199b1c7a71405a3223fc5b5afd80ede0e2f9fe413a424ffbbaa5"
+      },
+      {
+        "path": ".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w3-dafny-mutants.ts",
+        "role": "frozen-parent-mutant-runner",
+        "sha256": "b818f4ceb15f422471ecd66ede0ddcacd39f25c15311b5345beb5ffefee67aab"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation.ts",
+        "role": "production-seam:execution-stagnation",
+        "sha256": "533d8dc74194600214ba838da6652fa904a60025edae7c854408999decd6992d"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation.sep01c01-novelty-bound.test.ts",
+        "role": "witness-test:shared-novelty-bound",
+        "sha256": "85b78bc5e9da201c945b34016d35e67c9cdfbfc407a92595ba5d0baaf87c6fca"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation.sep01c01-history-bound.test.ts",
+        "role": "witness-test:shared-history-bound",
+        "sha256": "70b52202968223d2b6a24b6217836b8f1f4239578232b725ebb237e068e5beb8"
+      },
+      {
+        "path": "sdk/packages/agents/src/agent-runtime.execution-stagnation-progress-authority.esr01.test.ts",
+        "role": "witness-test:esr01-agent-runtime",
+        "sha256": "9c40bc4998e18fa3aaeb5bd3cb8f2a2bdde4798ee9a63bb2f8b6aced37437b8d"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.stop-resume-state-lifetime.esr01.test.ts",
+        "role": "witness-test:host-stop-resume",
+        "sha256": "49469c5acebc70f176b386401f0d96a3bee9f483f2defe570433838444a85ed2"
+      },
+      {
+        "path": "sdk/packages/shared/vitest.config.ts",
+        "role": "runner-config:shared",
+        "sha256": "b11f08ddb9e00b650e971d9ef91029b9c9c180b9037a2b188b62711f515fb43e"
+      },
+      {
+        "path": "sdk/packages/agents/vitest.config.ts",
+        "role": "runner-config:agents",
+        "sha256": "436314be2c434bc0717e85c0544c867212c96fefd926e9e5107af1b8eb2463cc"
+      },
+      {
+        "path": "sdk/packages/core/vitest.config.ts",
+        "role": "runner-config:core",
+        "sha256": "21180f3bff57033f68a622f7f207bb340459ef4ca425d62ef55ae2db591765cb"
+      },
+      {
+        "path": "tools/formal-verification/flake.lock",
+        "role": "toolchain-lock",
+        "sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+      },
+      {
+        "path": "tools/formal-verification/flake.nix",
+        "role": "toolchain-pin",
+        "sha256": "45dc9b93ea5c1a9abcadb8c9fe4a9ed8d1c6812c495e5329906d61955c65505b"
+      },
+      {
+        "path": "tools/formal-verification/package.json",
+        "role": "toolchain-manifest",
+        "sha256": "bc4941ed93b4556f8a255c25e9116ca00c9290b6888ce1a29fab1063c5776df6"
+      },
+      {
+        "path": "tools/formal-verification/package-lock.json",
+        "role": "toolchain-dependency-lock",
+        "sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e"
+      },
+      {
+        "path": "bun.lock",
+        "role": "workspace-dependency-lock",
+        "sha256": "15d38d088d70a349d593cdc978d4d1fb90ffa809c4bb41388a7d7f8f53c99c86"
+      },
+      {
+        "path": "package.json",
+        "role": "workspace-manifest",
+        "sha256": "aa1497e501ca351a5d82f55a1ca44daf7a05bedd727e6c617a4b63f4e669ba06"
+      },
+      {
+        "path": "sdk/packages/shared/package.json",
+        "role": "package-manifest:shared",
+        "sha256": "7fc8793bed9a803cf7593812254088c179b9b379f2aa036bb8a45f0a71a185c8"
+      },
+      {
+        "path": "sdk/packages/agents/package.json",
+        "role": "package-manifest:agents",
+        "sha256": "cf1df1afcab5f9a1a69049ee813cacca6e0d992283ebf04403b54275474145cb"
+      },
+      {
+        "path": "sdk/packages/core/package.json",
+        "role": "package-manifest:core",
+        "sha256": "908b4872cbec05e85d78761f7a0f3df8489c842ed8ac740de99c3e775004bbea"
+      },
+      {
+        "path": "sdk/packages/agents/src/agent-runtime.ts",
+        "role": "production-seam:agent-runtime",
+        "sha256": "b0b365442da9a362076a7f0f8b8dc304a6757b64a6193c268a0a60d221cef86d"
+      },
+      {
+        "path": "sdk/packages/agents/src/index.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd"
+      },
+      {
+        "path": "sdk/packages/agents/src/resource-admission.ts",
+        "role": "production-seam:resource-admission",
+        "sha256": "5dbe86411aa1f957f18a8eec53e31bbddb03839e9de74f69a5faa406c7a9af28"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/recovery/failure-classifier.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "4b41e69608506f9cac04bfa052420291be75db880d765db55a5ac05772a0a3e0"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/recovery/failure-code.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "8439efbfbf26adcb5528f899ea84aca26ac28cc03511c4a5db0b35bd9ec6fbe8"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/recovery/fingerprint.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "1d7a5e028f42283f886d6a43182ae8a6a12abad56d569851d0a44cefc34c40ff"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/recovery/index.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "c1d5cfb764765eb142c8981beca64b6249f861b72d321254c5a6aed03cec3a53"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/recovery/policy.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "2a098b0b0ccb4e446da9cd7edaab7063c968153060d4284d800446b3f2cf45ae"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/recovery/runtime-outcome-adapter.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "ffc4fc3e454362036c4300b24497b44856cbcbc9ea1b6d5a1fdc81f5c8fed5fc"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/recovery/runtime-recovery-projection.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "871a6107e62c81071e7d474301b9b97d54f4770202a1a176f039e05d2085b0ff"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/recovery/tracker.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "7c41b55af8fc4118a364c9ae831fe3346928012b6700ba1934bb5fee4ea8019c"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/state/execution-state.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "5999c4f37c51fda56f55a9a553a3f2dbaeff3ad1f22394d5c7996bb6281dcc4d"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/state/index.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "550b625cd6bb74fe8b07020e840cd75a32e38bc6f2bb3ee6b018ff832940d689"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/state/task-state/index.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "b21f6882f2470df41949370fc86d97d76fc0445e1e2b9394a152e6815b905670"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/state/task-state/invariants.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "23789249d53785aa517a580994fcfb72c70ece8cede98d7ed293022a6ecaf5fc"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/state/task-state/model.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "8b387088eff06d1ea4b100c9b93c40b4549a7878ce82a740884c6eb53f8cffb7"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/state/task-state/msg.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "070343979a297f97ef1ca55ae76f4643014fab1ad1b9981da5649941e857d224"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/state/task-state/selectors.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "ac19e61d0c7f3f330087e9d8fe2a3a32ce8d4a2096f0e4a0d427a65180a0526c"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/state/task-state/shadow-adapter.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "cd77b0298f02ff46465d0c4234f99f36bc8073b1797e54f5a9f90d2a5656ee98"
+      },
+      {
+        "path": "sdk/packages/agents/src/runtime/state/task-state/update.ts",
+        "role": "witness-runtime-closure:agents",
+        "sha256": "9b9f55b0d70a998867ff264c13f329a8fec8de669d1df4f4126e76c0937ae433"
+      },
+      {
+        "path": "sdk/packages/core/src/extensions/context/adjudication-continuity.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "7ccc411c9875e90f2fe999fc2a8b5b4ad045947caa707f83f18ec2c3cc4137f6"
+      },
+      {
+        "path": "sdk/packages/core/src/extensions/context/evidence-continuity.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "d5cb456c38a73007f6b5731812bec6da74185c183187987e28e8b7d13100bc6d"
+      },
+      {
+        "path": "sdk/packages/core/src/extensions/context/section-delimiters.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "796752f29a9488cc00daf4cf4a8ddabc3f6a4969bb5a2f9f29a1cace32a30af5"
+      },
+      {
+        "path": "sdk/packages/core/src/extensions/context/trusted-tool-labels.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "ff7b264457b53d22e43c140432227ac636d26d2f2a34bf3ffdef8568d68e0f9a"
+      },
+      {
+        "path": "sdk/packages/core/src/observability/context-economics-preparation-capture.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "295bd768ffac90729a685dbbba8a1617d3adc51e6105717ebecf958874385bf8"
+      },
+      {
+        "path": "sdk/packages/core/src/observability/pck-cache-latency/context-economics-attribution.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "612ff41745ffac3d7fa5c93e51a94a2004ea84c855bae071bd19d576bac2f36c"
+      },
+      {
+        "path": "sdk/packages/core/src/observability/pck-cache-latency/context-economics-bridge.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "e5c52e6b991d1cd4800864ea798f5fb49548c76697f07f012da5c1be1d9695d2"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/config/agent-message-codec.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "009964ea4e2c6fc3dc6d7b518fdb902de39d68cf05e4d3e14b7167878ecfa245"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/config/agent-runtime-config-builder.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "1cce62db165593a5aadae52e29f58a132abf4d7d98d86831ae12d0ba13247d56"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/config/connection-update.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "375b551bcde714a5f3c06dad8f5e837ad09901b5863950cdade4dfee436ba399"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "bee114990d48d2973b086305bc9a890875f2601654b3f47fd52f84a5139f0cb7"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts",
+        "role": "production-seam:session-runtime-orchestrator",
+        "sha256": "a31d447b81d16ec11cac5d2660a5d37591a49cf37b6c0dd032c155494c793a3e"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/orchestration/user-input-builder.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "a1b80355b727e5ffd486ec54e93be5d982470a56c097ba55c02ba866762a12fa"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/safety/loop-detection.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "b1178b77238f68b7498c74a61023d8cc68a9eb61d9706b7a8e4ccdf48d6208e7"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/safety/mistake-tracker.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "bed115d47635a415041474fab90da1926daba9008d574a8c22799ff9edbaf4af"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/turn-queue/host-runtime-control-brand.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "da9fe69830742bb0dd7fcccd476189dcaaedc568ea88a00bfb3709f1b6545b68"
+      },
+      {
+        "path": "sdk/packages/core/src/services/global-settings.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "dce21b604a2215ba2495207e684fb0a1d929c61b8e0482f2281b4a63cc4f75a4"
+      },
+      {
+        "path": "sdk/packages/core/src/services/llms/apihandler-agent-model-adapter.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "ce14a89455bc850b05c4b971f5ce38465484d4e0606c558fa7fb438a54be536f"
+      },
+      {
+        "path": "sdk/packages/core/src/services/llms/handler-factory.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "62ffa8f5ecb52da9ddeb2d69b9456e1209b7fc165918b76023b6f56dbf6b4431"
+      },
+      {
+        "path": "sdk/packages/core/src/services/telemetry/core-events.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "bb4f0932e378d86b919d8f7c6dd66c9683f76d1a62ecc7c60b29de606162001b"
+      },
+      {
+        "path": "sdk/packages/core/src/services/telemetry/run-health.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "50f97cb7a3366ca7523d90aebb59f42009fadaf4b6ca7717b1036530853d14b9"
+      },
+      {
+        "path": "sdk/packages/core/src/services/telemetry/stall-signals.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "97e3ff8c2143f6223843f3a0b4fffa624791bd0fedd81415f1fc3b8d0153c1ed"
+      },
+      {
+        "path": "sdk/packages/core/src/session/models/session-compaction.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "b6d53810fe19aee1aef74b344c9d08705187aadea357d3288033c8d4a194dd4c"
+      },
+      {
+        "path": "sdk/packages/core/src/session/persisted-tool-result-content.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "671fee690aeb605d4c750a2efe152482763eafe9bebfeec5cbd2fbc09a629d15"
+      },
+      {
+        "path": "sdk/packages/core/src/session/services/message-builder.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "340ce5134ad6d847b491a7f5b3041a316293cc03a4b37651a272d6f96a1dedc7"
+      },
+      {
+        "path": "sdk/packages/core/src/session/services/tool-result-cache.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "db0b33e70bb4b3efb127f5be7437a9467caf7a626841a70e6412f74b67b123f5"
+      },
+      {
+        "path": "sdk/packages/core/src/session/stores/conversation-store.ts",
+        "role": "witness-runtime-closure:core",
+        "sha256": "2d25041dd1725ba990346d72c5607d2c1bf3ddda2f67bb20b477e33d93c4fd5f"
+      },
+      {
+        "path": "sdk/packages/llms/src/catalog/catalog-cline-recommended.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "cc635734bd6bd9a0ca954d08cfb910b470c2d286adaa42d9cdde0fac12c19ae9"
+      },
+      {
+        "path": "sdk/packages/llms/src/catalog/catalog-live.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "fbe6a2e6a55ca565056906b4c38876e1d427c72ce93284043b2a2846237f2537"
+      },
+      {
+        "path": "sdk/packages/llms/src/catalog/catalog.generated-access.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "2f6aa46afef312774d9335d953662870c17206c80e7732a24087adc9366c74f8"
+      },
+      {
+        "path": "sdk/packages/llms/src/catalog/catalog.generated.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "1842725505f279c44ebb79d7178e29d6914d0c56fd1e36766a5e8de077be692f"
+      },
+      {
+        "path": "sdk/packages/llms/src/catalog/cline-recommended.generated.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "62658d12d5dc306d3c580095d875e852a359d0a952741445f50de5c9bcb116e6"
+      },
+      {
+        "path": "sdk/packages/llms/src/catalog/model-filters.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "643080d844bc8a6a540e9764920a5f759359d777c0820c0bac319256721cb0c2"
+      },
+      {
+        "path": "sdk/packages/llms/src/catalog/model-id-aliases.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "d6300d9f37b12aa3b687880431a63900e1fa1febfe9263a7cf3579d9db6fa9ae"
+      },
+      {
+        "path": "sdk/packages/llms/src/catalog/model-operation.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "486a10ed220095f92e13806d20cb18babe75433e53cbfb418d8f091135e38e19"
+      },
+      {
+        "path": "sdk/packages/llms/src/catalog/vercel-transcription-models.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "3938fd54bc76369ccfeab1f5773cb9b7d0c95c8e24ce4fb447eabbc16827c70f"
+      },
+      {
+        "path": "sdk/packages/llms/src/index.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "63a535073b77bcf74558c2b62c84817743fe134755429d6be90311ff12135af8"
+      },
+      {
+        "path": "sdk/packages/llms/src/models.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "44df873168d6e3876bc8498eab664278715dfe237a7dc1d32b168e09277275f1"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "75c38b65a777b6e9c8938b01033a6772117a6354f4761fe0c288e0048fa6dfde"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/ai-sdk.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "676e35d09571c1cfb5119f734e705815d4697b16e1d6ccaba1793d84cb56149c"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/aimlapi/attribution.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "d54ce11204bbfef380a7fd236c243b4bb3a77f87a6f7c7f0873d03fcd5253fe9"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/async.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "e37517a5abb54362d421853ccbdcf681da23cb5b99f8d82c0e72537dee1450a5"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/billing.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "d3488c55d60ba6ac0a91d04f1ffc9d5139e13f2761f5315cf36ccc94a2537dea"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/builtins-runtime.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "6b2f7e6e611b6ea6909c3e66b23db315db6aceacbb8d82affd05a333be7909c8"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/builtins.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "dad386de3a803bb5be3fde5a22e8d8bf01992987b3272858cae6aeff7e3d6d10"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/cline-client-headers.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "ffbbd697af38eeeea179cc18bf7ad657cfce206c96c6de2fb7440efae0a9c3cf"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/compat.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "c5228bf71892e12c90aa0acc7fa79805e390cdc55f2fa99b883681c4c5650284"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/config.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "5b543861e669493e868089a6faebb9b59a1f83fbaf8097f7a53505e368394d0f"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/error-classification.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "ab834cd9942360609e573f7c3e4d2fcb284ee7210fa270607e505ec974ff9757"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/errors.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "ce6bd58970a3aeee9f5d9ca456ff2c0609e90f27cfc026c4e570a38512f3d3b8"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/factory-registry.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "d86fb5416f4c3e94b2e588b507240bb927aa0f06bd9f48b0a33e971eabb3b7eb"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/format.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "b3eca861bf6ceb9300daf067cb538b3d6fc4db200a5a45e3963017b0ea6f34d1"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/gateway.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "ce3b4c99357bafaa38735b63114a29f2d83fe91559db52f080c18f182a2339d6"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/http.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "c39a1aad2d3741b43e1c1620a83b39f2199567a006038f37d05476a266800424"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/ids.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "7e3f6851a508ed107e278ed9bff9de7c6e894582141d70e19ed83196e1115c7b"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/middleware/retry-empty-response.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "d339b441d2fcae5336eabc924f8938ed57cb76a141bcc757dab375b1d28e6a8e"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/middleware/split-tool-images.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "da2b4fc193acc98e61c5f6da48a592c323dac840877a554d85a197be69764d2f"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/middleware/stream-part-classification.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "a5dddb2debf828be8dc63be509e4f2729b3ab14ca4ed8ef929b92532ccb25d6f"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/model-capabilities.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "e494a37d01d285d065c7a30578ea9cdb087d0c4bcdf68c69b36f14788476ed6e"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/model-facts.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "547bdbc03f3589db5fde03bc67946e6300be6851bf157166749c43982507d906"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/model-operations.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "7db4cc619f0cfdb5030a1e521e565317a653a2e612c47f050b5c3ea34ccae45b"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/model-registry.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "10a66492a2ef9924df66551a7d3c636d7e3419dea9666fe469d23c4667e94c28"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/model-tools.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "ca65d9e470147f33f3a4e19a3f82c2b2a65a5217ed3f76e632fc41cae3764149"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/openai-codex-models.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "b78e2d8c2c739df12d9d01565d55fd93bd2c12b8356d98d83db61fdad48717a1"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/prefix-forensics-capture.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "c58e448d1d077d8465f1d4039e6a1477cc81458682fcb8a85b1278cd099bd7b5"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/provider-ids.generated.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "dbeafd26d99e5f46f7b27893153df7f40b01e2913f7cc6f97bf003176c55679a"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/provider-keys.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "945d6a6845941fbe16eb3d45567df8538a647828cf07a1e93738440fca78bd02"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/provider-request-capture.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "4b53a27c999c1e267f9a07bb1ca491ac1ad86dace770c172911d2aeffe5bc785"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/providers.generated.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "d6e6dae0bc739bf61fbfca07d2bf0d675687005fb5368a43e1d7e8027377e830"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/published-routes.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "6fb12d60c3cace24a1ab2bf0f8cc33817da9c02119977fd8a571d09272195d5f"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/reasoning-origin-authority.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "697f81f40d489d76ed19efe96e8479423351f7eb9d20bbe22e05034fb6b26901"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/recall-provenance-observation.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "40120f16d09f96114fbbf5aed238302638e31ba2c2421d21487724d7637b6670"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/registry.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "6c7a05248d090e99e494a5419019a65f3cb64bf06af26417d9113471e2fda5cb"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/request-headers.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "30678aa41508e97f91c5eb4f77a667ab597af873eca19499d41ac72c4f992bf9"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/resolved-transport.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "d29187ce2a2bb3e2e08ed94379e6ad898b9bd3fd5fa74c60f0e31e74563fb9d7"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/response-request-id.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "45a41eb266e3bc389704ba657f6f101f053eaa37e9cbb05ef3aa48e2cf9f9dd1"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/anthropic-compatible.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "d3bfc9f6e7985c5eea37f2139068f618b1b89f82934fdcec8dfa96ed4f402bd1"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/bedrock-cache-point.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "4d6d683109b1ca1dfc7ac9515b84745084e4775b6b4f19a39c54246056e898fb"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/generic-compatible.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "b2437abd99916bd435eaa542e02c79bf300c7cfd2d32222177f9df1b2f617519"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/glm-thinking.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "125373b95248ee96eb83aa6823a80a3194e1e23e12d82fd82f618bf5b661c8ad"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/minimax-thinking.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "2d4963780e04f2b6331258873696ce7650c4301d98314ac2b2c99cd3550a8917"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/portable-reasoning.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "62f6db1f8be0f7b970b07632d0fb07989f6413dbbfb30cec59a711c552422038"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/provider-option-rules.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "8d5effc87cfc65a7b4999247b425b62d2832b198de0a9389b361f09c9372523e"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/provider-options-types.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "93ad4f55631b7cfbe1085dd69ee42770835b8b3e93de7ad4a8297660297acee4"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/provider-options.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "979c4457c0c3a72fe1ccb8c224fcdd34c4dba57d0d23dbe57413c96490954683"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/reasoning-codecs.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "0d6be0e865ebb56f567d6412b732d4a3917b54af9c0dbfddaf728ca42540c9fc"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/reasoning-options.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "2785f6692bccd7a0b1573a271b107b0e404c6e7d51b0383ca9c7a77577829d37"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/routing/utils.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "07b096b7935cd53179fc37951a583473f9d41e0416c3ec625e3bfe6a9111cea1"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/types.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "e18ab6399347c45ca45077f34a8a9e1f299448f9cf1a7cff9918c1227eb29c21"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/url.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "178f2db5dde5dd9ef95fbbb76312d35d8f0ebe611da671ba79dcd8ff8b8fec42"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/usage-observability-capture.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "8c697abc0df837ae9e73213f148d85bbdc691998c2ff9898fd176d6eba1d1f4f"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/utils.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "6d3bcb1e37bf6822b66c348f0a14a2eea9e9d07794709e6148c7967bc84baa0e"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/anthropic.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "a9d3486127d6d9d0033e6e769d0826dd648656484ab709ba30ee4fce42a40c42"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/bedrock.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "6f7009242cd0aec817f53dfbf835c8ae1e3097f457c37eca2ff3ed20c94e8dc0"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/cline.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "baba923b6b9299dc3b30db05ba111258f2e91090da91627a4d9f3b7679d5d349"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/community.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "906f6bcd422d484debb4c3033ebc57855500c88656b2479e1e07d5123dcf3b4a"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/google.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "5c70478a56e3dc7775f20e6a60df2cf5b96bfa962b4281ae243c113dd65b920e"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/minimax-thinking.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "cc8506dcb35abea198b1266ec1bf6f359bfeb79fe9703193ef07f84c8aee48d2"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/mistral.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "ebe83295916f234605380ca9685cebaf5efe2e2749e287592b361633659139e9"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/ollama.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "464288116eccbf831a96ed34c1edc0299da65fccaaa44b33f699c5a2fbc264b8"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/openai-compatible.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "c9cfe9b6a8e021e94f642b54b9b55595d7544559c8d65a21ad5f8b1f055b37df"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/openai.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "2305e91dd9b856d05212fc5740d86befde6dd6749ee36a21a049ce7c4570283c"
+      },
+      {
+        "path": "sdk/packages/llms/src/providers/vendors/vertex.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "f59121916fbc1944e37cd0da7041999efa7aba5195e4283e5598a993e2485f71"
+      },
+      {
+        "path": "sdk/packages/llms/src/services/LangfuseAttributesSpanProcessor.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "87715ca5bbf27fa10897a7006414189661b03c68ffdbe3d5ecb45679548b8dd4"
+      },
+      {
+        "path": "sdk/packages/llms/src/services/langfuse-stream-telemetry.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "bd68d483f82edb9774091b9d9fb29101f5376cd0b8fc3a3288e79370b557a45c"
+      },
+      {
+        "path": "sdk/packages/llms/src/services/langfuse-telemetry.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "5fef6e88be875488a3880aef86be692afd6a568f0421a5730487cb2b29000b84"
+      },
+      {
+        "path": "sdk/packages/llms/src/services/stream-error-telemetry.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "997e46167518f0b90da338145f81991890b0b229ea056dbd86fd61271e9d6f35"
+      },
+      {
+        "path": "sdk/packages/llms/src/transcription.ts",
+        "role": "witness-runtime-closure:llms",
+        "sha256": "cb88558ef97f34a2b43c8987eac917efcdd3e6e9841de752b5074c5a5170c59a"
+      },
+      {
+        "path": "sdk/packages/shared/src/agent.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "9cfef0da274f2adfcbf1d78964b7f5deef9f003304dcc61390441867cd09a55b"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/bounded-objective.fixture.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "911eeec4336326477e5bbd5837ebf48c00659b6dec9b6e395a16e320c8ea29ae"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/bounded-objective.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "b02adcefb1b385182b252849abf9eda24393fa5dd3481defece28b8341aeb55a"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/completion-reminder.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "0cefd4f9de37567a54f19ef7372a3bde504262b55abf950e99969b0149de1c8d"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation-decision-history.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "2ca27d227ca1e0ac1343ecdec2094e77b3c708e7923274d8794c205def109892"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation-decision-snapshot.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "162b2b38b0c6f973c05549e0629a8b391fe13bd01573363f5bdbeb739ee9d705"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation.fixture.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "b292db8dc947ed9d2f91f552fea8ccb9e670d0af701db89c222a9b3c121f7549"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/index.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "569ad7cc4dc40b892848714ff2100b08839d82ad0ea4c9f6e6c2745735e23a22"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/recovery/types.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "7fe7191c869a978b94480d84af75d3407b4ad806a7c30637446640e47968b57a"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/types.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "938759080b05a26a2c3ac859bfd3f9f5eeb6badf1a59592b53495116af06b3d7"
+      },
+      {
+        "path": "sdk/packages/shared/src/connectors/events.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "33c6c341cd28e42fd9a885b226143ca6383027d9c55780a48f837d2c5f551e90"
+      },
+      {
+        "path": "sdk/packages/shared/src/connectors/platforms.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "5043c7ce75b022be27a5ca523fcea73818192fe3ad972128454dea39e611d485"
+      },
+      {
+        "path": "sdk/packages/shared/src/dispose.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "4b30980ed0d85fcf6543721c5800516c1c0b434ec54a8ecef694413ca7338c76"
+      },
+      {
+        "path": "sdk/packages/shared/src/extensions/contribution-registry.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "df1f2ab6fb9fe4edbf10fe0721fad4fccd77c72c8dc35e8eb22375a13ec8d35a"
+      },
+      {
+        "path": "sdk/packages/shared/src/extensions/extension-hook-admission.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "b6ddd0b34a57f57c3e5c2a49e74fafb1122a60478fe8875f6ac450fbe34a6dab"
+      },
+      {
+        "path": "sdk/packages/shared/src/extensions/plugin.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "c286862905ed8320154e316679a3d52913e8fcfd1a1ea2efc9544584a9a37b56"
+      },
+      {
+        "path": "sdk/packages/shared/src/feature-flags.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "d4cafdfdf3967dcbf461cb6d44a6777d36ce47665a618d0123dc08d9703730a1"
+      },
+      {
+        "path": "sdk/packages/shared/src/hooks/events.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "06c1704cf06a82b009999e09bd459ecc2539fb3ecba33045937bcf6854010fad"
+      },
+      {
+        "path": "sdk/packages/shared/src/hub.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "eaf8517a013a50e85981cd34ea9ec49d1cbff74870ffffe5b86401cf0478a596"
+      },
+      {
+        "path": "sdk/packages/shared/src/index.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "431e7e5711a64a4ed8d8e19bed16a3e8f0d6298edefd84d563de9914c42dacf4"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/ai-sdk-format.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "709fd812c48809886380c0c8f276f6c1f086fb5464f72f0595782ba15f2c3cb0"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/cache-economics-accounting.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "815934685376b71aaf5d9d8169b90ed6adbc10b71e1ba33cb6df78bf3e3d4bb8"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/gateway.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "7fac11c41a07b0d12838ab421ee1b32904ea6650cb1c66c8c19ce84c171f1b7b"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/media.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "9e8fa46e0114bc58168f00030058cdde60660647e9f6ae33a32f08d0c8d3ba50"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/model-info.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "9f8e6dcde82c4a5eba1f54c013b7c165b88fa4a288648f093db239ad7088992a"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/model-options.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "dd5c5f9b5bbc3dd944589762220ebe4ca05eca6a9cf9773fca92446e79ec8c81"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/model-tools.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "8d28bd51082303d4e09fea063e739372f1bb16523035b4704fc1d7e3bd547078"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/reasoning-effort.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "416bab44422a6b3b6f6e9a644964577cc9d47f614e7eac7bd1015bedabd77e97"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/reasoning-options.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "9f17376a0228407a3b1088c64cffc71bbc61dbe1d221b871bf89117df4c8edde"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/reasoning-replay-eligibility.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "9ad6827b05cf76c82ac43e5fdd70dcce3e587079758ccc637dbfc6d209289101"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/request-budget.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "ed9e87ab82760bd2ed6f5cf355ec865856db425266abb81e17b16cfe7ac8b603"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/requests.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "ad2419e298a99d365551c1e9577011eff8cafbbc9e34d600912e6907954c1314"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/tokens.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "68f416d46cb4718709459b3812cf178e7ddea026fe46e34ae369354c6ca086e3"
+      },
+      {
+        "path": "sdk/packages/shared/src/llms/tools.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "8976a8c727e7610eeafcb09ecd351c97248a74c1fc095474a5f3b858c8b16f0c"
+      },
+      {
+        "path": "sdk/packages/shared/src/logging/logger.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "2d906ff041bb77233b2d2d9e0adcba8efc1cbd8cd58a89fc6363892594250587"
+      },
+      {
+        "path": "sdk/packages/shared/src/mcp.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "4c6daa2cdce41950d2ca212bd186fee7cb828fbf71d3dae5648a224e99f880f5"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/error.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "5e5b9c32c1fb288fea7f0c68684fbfd06484d2c5d116ba54d86791986e1f884d"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/headers/utils.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "1a1831af4cf8ea59bf207d5674a4c9777091e0ec0cc97610de324d56b4add97d"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/json.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "b90f47b6a09f75b9dc89db0f71c365b5a41b35b9add33d2daa0373e579964bc6"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/jwt.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "d3e4e6d21504b6a43b78bd8d2f37d7a35659cfd58e42f636c67e9d888dc6d7ee"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/object.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "446412a0892ab0d99a205b57f9a02dd448048411d3d54118831079f3c584a854"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/path.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "f4e6daa404b4e68fa7c29b85f0e47f89f91ed9a894373403361a7641324c36db"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/shell.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "103b47b7d536d38c1c36bf0a903b78ddb6f90e78a367a305b4104e34eabbc31f"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/string.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "249589d1c8e8372b5885ac14ae685a1c918aa5959c8853cd66fe58908c1a5eb6"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/time.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "e67e16abff4b1219b12078ee4cb58b3428246679bdbcd167fcaa7fb445ede814"
+      },
+      {
+        "path": "sdk/packages/shared/src/parse/zod.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "081a41a463ae8e9c3bd2e525c5ab638428ba8c39375aba0a3264ff148ad6b800"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/cline.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "97286fcbbd9dfcb0dca21f1b651a5dbf3018a8d88c8f9db63aa4075ceaa1ec42"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/experimental/scaffold-ablation.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "d3eb0346f10d38a9675145b80954cd9eec04645cf120db6544eaa71162f38e36"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/format.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "b3c42f8ce922be1a504bf52a6620488fbb735af311a49cc2874e6fc6fa601955"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/system/act.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "7c8ae889004d7fbb410f9e7bb1069f9bb762b0c753511147ed95e67216ec0b0a"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/system/index.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "a70aa4f1674c3347b8bee7832712c62dc6d76c9242ebee2fda6353db0f51f412"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/system/plan.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "71402f2bc121f979b7cfcc5b917843c1587f56d4d347392bb77b54718c0cb16a"
+      },
+      {
+        "path": "sdk/packages/shared/src/prompt/system/yolo.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "56dd07bb412d5ad78303d1521e4d60861f7876d309039953c2e2c9d36d390d0c"
+      },
+      {
+        "path": "sdk/packages/shared/src/provider-auth.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "f8b3a53cf9e35d8a5d42781188b5413720b7fc4434619d5f8d4083faa9784d95"
+      },
+      {
+        "path": "sdk/packages/shared/src/providers/defaults.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "2047ed531a79e86d6c4c2f68657146e7c458624236d3f105930fd22f02381759"
+      },
+      {
+        "path": "sdk/packages/shared/src/providers/utils.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "c3b5947f0acfd709fba86a8c8d5d08bfe49e015c1c60dd13f04e44195e142518"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/artifact-store.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "5cdd1d73b793a1c5bf485de35e7ec9660ebe857fccc689171e97d61a836b8de0"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/blob-storage.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "fb9dcaf680019a68525646dc3c51d2d49dd68e4db3e3e367f524e8e780b841cc"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/bundle.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "5a43b376e04578290b3415cf2bc0f35fc863fdf498aaaeec398553e7473191cb"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/constants.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "87c8b620ebed57aa7ca4495b9328b528541c156b13c893967d1fc6138c871ff0"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/index.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "d9c2cab2f709f3ab4be35af538384bf389c5bbfdccee2703514d7d866daa3335"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/materializer.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "15d658b693ca01d14c1b84fede6e8d85cdaa3fdff4dd9c10590b96c0680db9b8"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/paths.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "d3c72edfe636f36d0f24552769691f1d0b851c4921994ba326e0f3bfda901f6e"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/runtime.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "093840c32af4123f2fdf4875b19d4c22cefbe995df22dbdf85059bafdad15442"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/schema.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "368107dfb14446e645318ce458254ea17516b95d04d3b29fddd21a6f06c14762"
+      },
+      {
+        "path": "sdk/packages/shared/src/remote-config/telemetry.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "735910f96af6af045be0b8972301bbfb262ee8920fb5f270564197ba9494764a"
+      },
+      {
+        "path": "sdk/packages/shared/src/rpc/index.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "c9090c0658ce28a2ec1e5a39b3a6135ba8d1dde2c2737422882d2496f92a824f"
+      },
+      {
+        "path": "sdk/packages/shared/src/rpc/runtime.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "bbf91a68b412d0a2223e37223d315e602dedb04aa8891048a0451955b4f9a95e"
+      },
+      {
+        "path": "sdk/packages/shared/src/rpc/team-progress.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "430b35d1328d6e805b3720636a7497f3ac0e62077c5de92e665da7e5dea2a0fe"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/build-env.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "b36a7023f95c96fc5f24f551ffe81c92c03cfb7ce3389bd71a2f0f9b5f5dbeb4"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/bun-embedded-path.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "92af60439366d7197c842aef71a932d748db91e975ebf0099f7eb5221d294bf7"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/cline-client-identity.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "16cdb01f513eefb76b915cabac186e69a4d7de80865d9487bd6caeb21e655bb3"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/cline-environment.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "c20bc98b5e29f91f87e04365571a7a684adfa252ea849904724ecb99c6a5744b"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/compaction-shadow.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "66adc14573bb5550b91ec8b166f1d9b5c1921da9e1422ca915c1c585b2af1f41"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/compaction-token-evidence.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "5e18e53a013c17743042c67cd6e32fdef7904ef0f9fad6d72bf8428e123b25ff"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/host-helper-socket.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "3d3b1ccbf85a17d9a8bdbc8c2bbd36aab0aca4d4a18cf3db6c6cb2dc5795c919"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/hub-daemon-env.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "a1dc1dbb0ac9320544181f9893a46e5f78af4f5eeb614c39d0e4f65b506150d1"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/instruction-provenance.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "58c72561f032ed40f7201968b0b163c835234fb57d6d4c390bc8072056115b49"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/loopback-proxy-bypass.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "283e45e898786d4796522edd167b8d1ca7400e05ce81196da45836f22d73d0a5"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/model-behavior-trace.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "aa23a07e903651e4335803d4543b27b8d5a42ce34549d9e1c93df74a59a97059"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/model-wire-reasoning.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "a5791a860a84b324f9fb703ec50f7d3a5778e0fc62d64652e6f1b9af7a4648d5"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/myc-recall-provenance-metadata.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "7cfb4e8875fd963d240de6f9fab8fcc3014b07f3237f25c2e26b7e638dc4d998"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/predictive-context-pressure.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "44fc07048cb59f594eaeb5a1653bea11337ef63d70082f5ee230a3621afc247c"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/prefix-forensics-analyzer.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "3303c59ea51ee333ade0ace92b48f351251481fce9b69103fbeb32e9c9248940"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/prefix-forensics.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "f274c9aec5c96a4cde88ba3577a747581eecbd6bcd873dc9ec14498f55d9c9fe"
+      },
+      {
+        "path": "sdk/packages/shared/src/runtime/windows-exe-path.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "5ece0d7395d706c023d2a55d39cfe22dfc7ddf8882dbd710672282d81aa3149b"
+      },
+      {
+        "path": "sdk/packages/shared/src/services/telemetry-config.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "5d9e060e948396b3b8ae1332114d396012e85f5c066a2419cabe825aed7aa95c"
+      },
+      {
+        "path": "sdk/packages/shared/src/services/telemetry-selfcheck.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "ac9779dabbe704c9c0696276fea3932e97d6f491e221157537223491fce71bbc"
+      },
+      {
+        "path": "sdk/packages/shared/src/services/telemetry.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "715721d749975015fd3b44acd9af5612d95232507f6dd3206c06e62b47af6505"
+      },
+      {
+        "path": "sdk/packages/shared/src/session/hook-context.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "e70c80978fb25b9ce2dabb66cd1f97a5c2a5b758e5d1f852c843aa01d0e1531e"
+      },
+      {
+        "path": "sdk/packages/shared/src/session/index.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "303f2a2ddbd72bf43348aef9329e904a814798e53237d75aadde72f64ee360a0"
+      },
+      {
+        "path": "sdk/packages/shared/src/session/records.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "78a2dd12139701a7002c6a74d4837da2ac24fca20a8af158e11637f394e9bdd5"
+      },
+      {
+        "path": "sdk/packages/shared/src/session/runtime-config.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "35e1547063c8f2aa8965042208502ef07ff5d3b28ec5225d545b28763b4199c0"
+      },
+      {
+        "path": "sdk/packages/shared/src/session/workspace.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "e40179c0cd090e3b141468ced5386deea4ce59377fb8424fd00e2700102c75ab"
+      },
+      {
+        "path": "sdk/packages/shared/src/storage/chat-workspace-paths.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "03bb7bb9f5dc19ae61bc649c3b5fc194f89ee08e68dd7a7f5d8b241d247cbb1c"
+      },
+      {
+        "path": "sdk/packages/shared/src/storage/index.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "270bdd86e360bd327d89200e0afc971996394a1be5ea25017d28d072ac5f07c9"
+      },
+      {
+        "path": "sdk/packages/shared/src/storage/path-resolution.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "c03879afeebf5d58c6cef9d118f628abbc6bceb523e234b4e1788ce7224df88e"
+      },
+      {
+        "path": "sdk/packages/shared/src/storage/paths.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "48dc3b034f3bb02f8269c1a04221e29cfdceb92fd91b71f5187f08136fca350b"
+      },
+      {
+        "path": "sdk/packages/shared/src/tasks.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "ec91f536eb3394b168b10d4e75545e95be5eeb6a19f37e4b1ab619a4555bf086"
+      },
+      {
+        "path": "sdk/packages/shared/src/team/index.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "993dd8051948ba5bc3548661683e2d64a407ee5a0caee3b15a531191adc366ad"
+      },
+      {
+        "path": "sdk/packages/shared/src/team/schema.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "9b803329d5f5659f9c7ec740cd82bd47e4d1a41a3555499a9df859843ee186d7"
+      },
+      {
+        "path": "sdk/packages/shared/src/team/types.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "eab42cac795e9e5fc49af32bc7a7f9bdfe9ca0d6975916674060d3ad63882e20"
+      },
+      {
+        "path": "sdk/packages/shared/src/tools/create.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "e20e9c05ab353f84618685a953b160f40a138f3815100be2154995f9791db9aa"
+      },
+      {
+        "path": "sdk/packages/shared/src/types/auth.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "0e6bae499eced6488be56dd539f4e887ad6aa5fa56d0842d070983ff6e8187fb"
+      },
+      {
+        "path": "sdk/packages/shared/src/types/index.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "54b29e9d5b02aa80df72e759e27c9f26a8807ec6d02bc13d1e7806037d34b400"
+      },
+      {
+        "path": "sdk/packages/shared/src/types/vcr.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "9c29e9d397f0ad3331f2f8ede6af3fe6d0bbdbaa026bdde4558292e4a734fd0b"
+      },
+      {
+        "path": "sdk/packages/shared/src/ux-verifier.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "cec13361aebdf82ff44317bc8cb47aba1e7f1dc8fca4e31f5fbc34662c7fe20b"
+      },
+      {
+        "path": "sdk/packages/shared/src/vcr.ts",
+        "role": "witness-runtime-closure:shared",
+        "sha256": "e545088207991bc2c725ab6acff04fa59935a41aaa7442660af2d93359d42407"
+      },
+      {
+        "path": "sdk/tsconfig.json",
+        "role": "config-closure:workspace-typescript",
+        "sha256": "4a3048297ef64d2d19596d61c54d9175b600bd1752d4d9cf762bf7239316a7dc"
+      },
+      {
+        "path": "sdk/packages/shared/tsconfig.json",
+        "role": "config-closure:shared-typescript",
+        "sha256": "3cd426e88423951812eeb77a79a75bdd9d406c60e2a12b0206c3341e7e8404aa"
+      },
+      {
+        "path": "sdk/packages/agents/tsconfig.json",
+        "role": "config-closure:agents-typescript",
+        "sha256": "f6a7023cafd3008721ee89bb3b2bb4296bc92e921d58c24e5949c2da5dcc8a48"
+      },
+      {
+        "path": "sdk/packages/core/tsconfig.json",
+        "role": "config-closure:core-typescript",
+        "sha256": "78f3a65f2770e4031c3e246cfc971f803413c52dec836baca748d66ef633eaa1"
+      },
+      {
+        "path": "sdk/packages/llms/tsconfig.json",
+        "role": "config-closure:llms-typescript",
+        "sha256": "f030775dfba80a98e8e472f45cf26dcf89a055984d6c3665177b9c4db6c06ccc"
+      }
+    ],
+    "drift": [],
+    "failures": []
+  },
+  "phases": [
+    {
+      "phaseId": "PARENT_MODEL",
+      "required": true,
+      "status": "PASS",
+      "command": {
+        "argv": [
+          "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+          "verify",
+          "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy"
+        ],
+        "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+        "exit": 0,
+        "signal": null
+      },
+      "executionCount": 1,
+      "expected": {
+        "modelPath": "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy",
+        "modelSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6",
+        "verified": 69,
+        "errors": 0,
+        "timeouts": 0
+      },
+      "actual": {
+        "verified": 69,
+        "errors": 0,
+        "timeouts": 0,
+        "exit": 0,
+        "timedOut": false,
+        "modelSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6"
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/PARENT_MODEL/PARENT_MODEL.log",
+          "sha256": "86a6a7613691ad766f106a75622a625d1f15df90792f0159716c2a9a041de588"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "F02_MODEL",
+      "required": true,
+      "status": "PASS",
+      "command": {
+        "argv": [
+          "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+          "verify",
+          "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy"
+        ],
+        "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+        "exit": 0,
+        "signal": null
+      },
+      "executionCount": 1,
+      "expected": {
+        "modelPath": "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy",
+        "modelSha256": "27bfada113604651a2a6ef76d4d5b0f5335c10bb090b4986ab8e151b793756ee",
+        "verified": 58,
+        "errors": 0,
+        "timeouts": 0
+      },
+      "actual": {
+        "verified": 58,
+        "errors": 0,
+        "timeouts": 0,
+        "exit": 0,
+        "timedOut": false,
+        "modelSha256": "27bfada113604651a2a6ef76d4d5b0f5335c10bb090b4986ab8e151b793756ee"
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/F02_MODEL/F02_MODEL.log",
+          "sha256": "ee5c9cb104dc14afa38ff2c87904c1d555c2ece6c2b8f8664b4c98ccbbec9c0a"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "F08_MODEL",
+      "required": true,
+      "status": "PASS",
+      "command": {
+        "argv": [
+          "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+          "verify",
+          "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy"
+        ],
+        "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+        "exit": 0,
+        "signal": null
+      },
+      "executionCount": 1,
+      "expected": {
+        "modelPath": "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy",
+        "modelSha256": "407951448e41c085078b3a3d22834be5bb7002ba349b3b61a8b5053bd68a7c79",
+        "verified": 47,
+        "errors": 0,
+        "timeouts": 0
+      },
+      "actual": {
+        "verified": 47,
+        "errors": 0,
+        "timeouts": 0,
+        "exit": 0,
+        "timedOut": false,
+        "modelSha256": "407951448e41c085078b3a3d22834be5bb7002ba349b3b61a8b5053bd68a7c79"
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/F08_MODEL/F08_MODEL.log",
+          "sha256": "c0bd09b6097668997653a11b018453d233084d0ffafb89abc72c737aa3a0255d"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "PARENT_CORRESPONDENCE",
+      "required": true,
+      "status": "PASS",
+      "command": {
+        "argv": [
+          "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+          "tools/formal-verification/verification/espc02.parent-correspondence.ts",
+          "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/PARENT_CORRESPONDENCE/parent-correspondence.json"
+        ],
+        "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+        "exit": 0,
+        "signal": null
+      },
+      "executionCount": 1,
+      "expected": {
+        "rows": [
+          "Q01",
+          "Q02",
+          "Q03",
+          "Q04",
+          "Q05",
+          "Q06",
+          "Q07",
+          "Q08",
+          "Q09",
+          "Q10",
+          "Q11",
+          "Q12",
+          "Q13",
+          "QF01",
+          "QF02",
+          "QF03"
+        ],
+        "allMatch": true,
+        "modelSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6",
+        "productionSha256": "533d8dc74194600214ba838da6652fa904a60025edae7c854408999decd6992d",
+        "harnessSha256": "936be5217bb7318a7d9d50352c9029333be72b7bcc1fd5cfe23951491e84de39",
+        "originalHarnessSha256": "9b5f1eb4fc44199b1c7a71405a3223fc5b5afd80ede0e2f9fe413a424ffbbaa5"
+      },
+      "actual": {
+        "rows": {
+          "Q01": "MATCH",
+          "Q02": "MATCH",
+          "Q03": "MATCH",
+          "Q04": "MATCH",
+          "Q05": "MATCH",
+          "Q06": "MATCH",
+          "Q07": "MATCH",
+          "Q08": "MATCH",
+          "Q09": "MATCH",
+          "Q10": "MATCH",
+          "Q11": "MATCH",
+          "Q12": "MATCH",
+          "Q13": "MATCH",
+          "QF01": "MATCH",
+          "QF02": "MATCH",
+          "QF03": "MATCH"
+        },
+        "ok": true,
+        "denominator": {
+          "total": 16,
+          "executed": 16,
+          "matched": 16,
+          "mismatched": 0,
+          "rowIds": [
+            "Q01",
+            "Q02",
+            "Q03",
+            "Q04",
+            "Q05",
+            "Q06",
+            "Q07",
+            "Q08",
+            "Q09",
+            "Q10",
+            "Q11",
+            "Q12",
+            "Q13",
+            "QF01",
+            "QF02",
+            "QF03"
+          ]
+        },
+        "modelSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6",
+        "productionSha256": "533d8dc74194600214ba838da6652fa904a60025edae7c854408999decd6992d",
+        "harnessSha256": "936be5217bb7318a7d9d50352c9029333be72b7bcc1fd5cfe23951491e84de39",
+        "originalHarnessSha256": "9b5f1eb4fc44199b1c7a71405a3223fc5b5afd80ede0e2f9fe413a424ffbbaa5",
+        "exit": 0,
+        "timedOut": false
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/PARENT_CORRESPONDENCE/parent-correspondence.json",
+          "sha256": "e8da25b736b46ec6fe67e7bf758cc05b923b9e1880c33d73c5cd4e311c9bf73b"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/PARENT_CORRESPONDENCE/parent-correspondence.log",
+          "sha256": "ee36b9dad62cec47d53bd444e640a88485ec69583cd4faf71668812f66c5ed94"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "F02_CORRESPONDENCE",
+      "required": true,
+      "status": "PASS",
+      "command": {
+        "argv": [
+          "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+          "tools/formal-verification/verification/espc02c1.f02-correspondence.ts",
+          "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/F02_CORRESPONDENCE/f02-correspondence.json"
+        ],
+        "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+        "exit": 0,
+        "signal": null
+      },
+      "executionCount": 1,
+      "expected": {
+        "rows": [
+          "H1",
+          "H2",
+          "H3",
+          "H4",
+          "H5"
+        ],
+        "allMatch": true,
+        "evidenceLabel": "SYNTHETIC_REAL",
+        "productionSha256": "533d8dc74194600214ba838da6652fa904a60025edae7c854408999decd6992d",
+        "modelSha256": "27bfada113604651a2a6ef76d4d5b0f5335c10bb090b4986ab8e151b793756ee",
+        "harnessSha256": "3041cf46a35cf45fe104912a3bb6740549ab4729412dd80a4bfd497aba476bc2"
+      },
+      "actual": {
+        "rows": {
+          "H1": "MATCH",
+          "H2": "MATCH",
+          "H3": "MATCH",
+          "H4": "MATCH",
+          "H5": "MATCH"
+        },
+        "allMatch": true,
+        "evidenceLabel": "SYNTHETIC_REAL",
+        "productionSha256": "533d8dc74194600214ba838da6652fa904a60025edae7c854408999decd6992d",
+        "modelSha256": "27bfada113604651a2a6ef76d4d5b0f5335c10bb090b4986ab8e151b793756ee",
+        "harnessSha256": "3041cf46a35cf45fe104912a3bb6740549ab4729412dd80a4bfd497aba476bc2",
+        "exit": 0,
+        "timedOut": false
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/F02_CORRESPONDENCE/f02-correspondence.json",
+          "sha256": "b890b38d63d75764f66f5c3e2accbf3abd893425923813e768e295ae3023bfe6"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/F02_CORRESPONDENCE/f02-correspondence.log",
+          "sha256": "83f04cfb6ff18ba302b394b170f47d4db16d4aecfb787d1256ca4e2002951f1c"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "SHARED_WITNESSES",
+      "required": true,
+      "status": "PASS",
+      "command": {
+        "argv": [
+          "/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node",
+          "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/node_modules/vitest/vitest.mjs",
+          "run",
+          "--config",
+          "vitest.config.ts",
+          "--reporter=json",
+          "--outputFile=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/SHARED_WITNESSES/shared-witnesses-report.json",
+          "src/agents/execution-stagnation.sep01c01-novelty-bound.test.ts",
+          "src/agents/execution-stagnation.sep01c01-history-bound.test.ts"
+        ],
+        "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/shared",
+        "exit": 0,
+        "signal": null
+      },
+      "executionCount": 1,
+      "expected": {
+        "totalTests": 16,
+        "allPassed": true,
+        "freshReport": true,
+        "files": [
+          {
+            "file": "src/agents/execution-stagnation.sep01c01-novelty-bound.test.ts",
+            "namedTests": 6
+          },
+          {
+            "file": "src/agents/execution-stagnation.sep01c01-history-bound.test.ts",
+            "namedTests": 10
+          }
+        ]
+      },
+      "actual": {
+        "files": [
+          {
+            "file": "src/agents/execution-stagnation.sep01c01-history-bound.test.ts",
+            "status": "passed",
+            "assertions": 10,
+            "passedTitles": 10,
+            "missingTitles": [],
+            "unexpectedTitles": []
+          },
+          {
+            "file": "src/agents/execution-stagnation.sep01c01-novelty-bound.test.ts",
+            "status": "passed",
+            "assertions": 6,
+            "passedTitles": 6,
+            "missingTitles": [],
+            "unexpectedTitles": []
+          }
+        ],
+        "totalTests": 16,
+        "passedTests": 16,
+        "failedTests": 0,
+        "pendingTests": 0,
+        "startTime": 1798277357573,
+        "exit": 0,
+        "timedOut": false
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/SHARED_WITNESSES/shared-witnesses-report.json",
+          "sha256": "73668e711f3b312517c806d74eb7105c230774251ad43c77557323c423e61e32"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/SHARED_WITNESSES/shared-witnesses.log",
+          "sha256": "727d5e216d36a58550d9638ef4c4af0640746bf4ae15e35f97c2158ec2a0bf65"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "F08_CORRESPONDENCE",
+      "required": true,
+      "status": "PASS",
+      "command": {
+        "argv": [
+          "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+          "tools/formal-verification/verification/espc02c1.t-correspondence.current.ts",
+          "--esr-report",
+          "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/F08_CORRESPONDENCE/esr01-report.json",
+          "--host-report",
+          "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/F08_CORRESPONDENCE/host-report.json",
+          "--out",
+          "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/F08_CORRESPONDENCE/t-correspondence.json"
+        ],
+        "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+        "exit": 0,
+        "signal": null
+      },
+      "commands": [
+        {
+          "argv": [
+            "/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/node_modules/vitest/vitest.mjs",
+            "run",
+            "--config",
+            "vitest.config.ts",
+            "--reporter=json",
+            "--outputFile=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/F08_CORRESPONDENCE/esr01-report.json",
+            "src/agent-runtime.execution-stagnation-progress-authority.esr01.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/agents",
+          "exit": 0,
+          "signal": null
+        },
+        {
+          "argv": [
+            "/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/node_modules/vitest/vitest.mjs",
+            "run",
+            "--config",
+            "vitest.config.ts",
+            "--reporter=json",
+            "--outputFile=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/F08_CORRESPONDENCE/host-report.json",
+            "src/runtime/orchestration/session-runtime-orchestrator.stop-resume-state-lifetime.esr01.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core",
+          "exit": 0,
+          "signal": null
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "tools/formal-verification/verification/espc02c1.t-correspondence.current.ts",
+            "--esr-report",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/F08_CORRESPONDENCE/esr01-report.json",
+            "--host-report",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/F08_CORRESPONDENCE/host-report.json",
+            "--out",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/F08_CORRESPONDENCE/t-correspondence.json"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null
+        }
+      ],
+      "executionCount": 3,
+      "expected": {
+        "rows": [
+          "T1",
+          "T2",
+          "T3",
+          "T4"
+        ],
+        "allMatch": true,
+        "evidenceLabel": "SYNTHETIC_REAL",
+        "esrTests": 12,
+        "hostTests": 11
+      },
+      "actual": {
+        "esr": {
+          "files": [
+            {
+              "file": "src/agent-runtime.execution-stagnation-progress-authority.esr01.test.ts",
+              "status": "passed",
+              "assertions": 12,
+              "passedTitles": 12,
+              "missingTitles": [],
+              "unexpectedTitles": []
+            }
+          ],
+          "totalTests": 12,
+          "passedTests": 12,
+          "failedTests": 0,
+          "pendingTests": 0,
+          "startTime": 1798277357893,
+          "exit": 0,
+          "timedOut": false
+        },
+        "host": {
+          "files": [
+            {
+              "file": "src/runtime/orchestration/session-runtime-orchestrator.stop-resume-state-lifetime.esr01.test.ts",
+              "status": "passed",
+              "assertions": 11,
+              "passedTitles": 11,
+              "missingTitles": [],
+              "unexpectedTitles": []
+            }
+          ],
+          "totalTests": 11,
+          "passedTests": 11,
+          "failedTests": 0,
+          "pendingTests": 0,
+          "startTime": 1798277360232,
+          "exit": 0,
+          "timedOut": false
+        },
+        "correspondence": {
+          "allMatch": true,
+          "rows": {
+            "T1": "MATCH",
+            "T2": "MATCH",
+            "T3": "MATCH",
+            "T4": "MATCH"
+          },
+          "modelSha256": "407951448e41c085078b3a3d22834be5bb7002ba349b3b61a8b5053bd68a7c79",
+          "esrSha256": "9c40bc4998e18fa3aaeb5bd3cb8f2a2bdde4798ee9a63bb2f8b6aced37437b8d",
+          "hostSha256": "49469c5acebc70f176b386401f0d96a3bee9f483f2defe570433838444a85ed2",
+          "esrReportSha256": "b12a444b22ea92bcf2da7da388419fd350123a2d2a75ab099e66ffe3251245c0",
+          "hostReportSha256": "789efcf8669faf46438741026fe1ef45f8d86b13fc03401b609dd1e154f3f2ad",
+          "harnessSha256": "f3bccb9030845b32a424e693e7cece46b086c59bd03b492641c3e34cf45ca593",
+          "evidenceLabel": "SYNTHETIC_REAL"
+        }
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/F08_CORRESPONDENCE/host-report.json",
+          "sha256": "789efcf8669faf46438741026fe1ef45f8d86b13fc03401b609dd1e154f3f2ad"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/F08_CORRESPONDENCE/esr01-report.json",
+          "sha256": "b12a444b22ea92bcf2da7da388419fd350123a2d2a75ab099e66ffe3251245c0"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/F08_CORRESPONDENCE/esr01-vitest.log",
+          "sha256": "28a2d812ace002ce0d98b6d32986ebb5d7dbda99a2af717bbed08d77f53307ca"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/F08_CORRESPONDENCE/host-vitest.log",
+          "sha256": "2b8af72fd8a1c059d61d2b264359913a7d47d020b19f23543da10bb25b93eed2"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/F08_CORRESPONDENCE/t-correspondence.log",
+          "sha256": "afcdb59582e73b90cc16515dd8485163cdb9114e549a25a9947e55cda58fbf84"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/F08_CORRESPONDENCE/t-correspondence.json",
+          "sha256": "d3abdea62882ef89b3552d26eef400e43f5fa56700c9b407564a2c9380bd5c26"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "PARENT_ADVERSE",
+      "required": true,
+      "status": "PASS",
+      "command": {
+        "argv": [
+          "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+          "tools/formal-verification/verification/espc02.parent-mutants.ts",
+          "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/PARENT_ADVERSE/parent-mutants.json"
+        ],
+        "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+        "exit": 0,
+        "signal": null
+      },
+      "executionCount": 1,
+      "expected": {
+        "modelSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6",
+        "runnerSha256": "fc1f4f5ccb6883cfaaf40e09917b2e96444d9415ac30a1306da9afe8366cf320",
+        "originalRunnerSha256": "b818f4ceb15f422471ecd66ede0ddcacd39f25c15311b5345beb5ffefee67aab",
+        "ids": [
+          "M1-admit-unsupported-evidence",
+          "M2-duplicate-buys-credit",
+          "M3-unlimited-grace",
+          "M4-terminal-below-threshold-or-with-authority",
+          "M5-erase-admitted-evidence",
+          "M6-empty-history-guard-restored",
+          "MF01-independent-cause-removed",
+          "MF02-inject-preserves-overbound"
+        ],
+        "allFailedAsIntended": true,
+        "verificationErrorExit": 4
+      },
+      "actual": {
+        "mutants": [
+          {
+            "id": "M1-admit-unsupported-evidence",
+            "dafnyExit": 4,
+            "failedAsIntended": true,
+            "semanticFailures": [
+              "F01_AuthoritySafety"
+            ],
+            "originalSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6",
+            "reason": "semantic failure at expected 'F01_AuthoritySafety'",
+            "summary": "verified=65 errors=4"
+          },
+          {
+            "id": "M2-duplicate-buys-credit",
+            "dafnyExit": 4,
+            "failedAsIntended": true,
+            "semanticFailures": [
+              "F01_NoCreditWithoutEvidence"
+            ],
+            "originalSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6",
+            "reason": "semantic failure at expected 'F01_NoCreditWithoutEvidence'",
+            "summary": "verified=63 errors=6"
+          },
+          {
+            "id": "M3-unlimited-grace",
+            "dafnyExit": 4,
+            "failedAsIntended": true,
+            "semanticFailures": [
+              "F04_SingleStepBounds"
+            ],
+            "originalSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6",
+            "reason": "semantic failure at expected 'F04_SingleStepBounds'",
+            "summary": "verified=66 errors=3"
+          },
+          {
+            "id": "M4-terminal-below-threshold-or-with-authority",
+            "dafnyExit": 4,
+            "failedAsIntended": true,
+            "semanticFailures": [
+              "F08_TerminationRequiresThresholdAndExhaustion"
+            ],
+            "originalSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6",
+            "reason": "semantic failure at expected 'F08_TerminationRequiresThresholdAndExhaustion'",
+            "summary": "verified=66 errors=3"
+          },
+          {
+            "id": "M5-erase-admitted-evidence",
+            "dafnyExit": 4,
+            "failedAsIntended": true,
+            "semanticFailures": [
+              "F02_ObservationConservation"
+            ],
+            "originalSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6",
+            "reason": "semantic failure at expected 'F02_ObservationConservation'",
+            "summary": "verified=67 errors=2"
+          },
+          {
+            "id": "M6-empty-history-guard-restored",
+            "dafnyExit": 4,
+            "failedAsIntended": true,
+            "semanticFailures": [
+              "F05b_FirstObservationAdmitted"
+            ],
+            "originalSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6",
+            "reason": "semantic failure at expected 'F05b_FirstObservationAdmitted'",
+            "summary": "verified=66 errors=3"
+          },
+          {
+            "id": "MF01-independent-cause-removed",
+            "dafnyExit": 4,
+            "failedAsIntended": true,
+            "semanticFailures": [
+              "P05_IndependentReconnaissanceTerminatesBelowThreshold"
+            ],
+            "originalSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6",
+            "reason": "semantic failure at expected 'P05_IndependentReconnaissanceTerminatesBelowThreshold'",
+            "summary": "verified=68 errors=1"
+          },
+          {
+            "id": "MF02-inject-preserves-overbound",
+            "dafnyExit": 4,
+            "failedAsIntended": true,
+            "semanticFailures": [
+              "F04_InjectionSingleStep"
+            ],
+            "originalSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6",
+            "reason": "semantic failure at expected 'F04_InjectionSingleStep'",
+            "summary": "verified=68 errors=1"
+          }
+        ],
+        "allFailedAsIntended": true,
+        "exit": 0,
+        "timedOut": false
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/PARENT_ADVERSE/parent-mutants.json",
+          "sha256": "04b72b4ed861d018e0233a688648cb43595d60a83add1ed8b646503d9d9378da"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/PARENT_ADVERSE/parent-mutants.log",
+          "sha256": "2bee710165540927ed991f319b3a629800aecc2c19b6940f98604cc9b6d42d4b"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "CHILD_ADVERSE",
+      "required": true,
+      "status": "PASS",
+      "command": {
+        "argv": [
+          "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+          "tools/formal-verification/verification/espc02c1.mutants.ts",
+          "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/CHILD_ADVERSE/child-mutants.json"
+        ],
+        "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+        "exit": 0,
+        "signal": null
+      },
+      "executionCount": 1,
+      "expected": {
+        "ids": [
+          "F02-M1-omit-eviction",
+          "F08-M-T1-bypass-continuation-guards",
+          "F08-M-T2-dispatch-after-applied-terminal"
+        ],
+        "models": {
+          "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy": "27bfada113604651a2a6ef76d4d5b0f5335c10bb090b4986ab8e151b793756ee",
+          "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy": "407951448e41c085078b3a3d22834be5bb7002ba349b3b61a8b5053bd68a7c79"
+        },
+        "runnerSha256": "c09135182ba22c946a1fe07f61e017da3154fd248d1148c53b8993f0f57db993",
+        "effectiveDafny": "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+        "allFailedAsIntended": true,
+        "verificationErrorExit": 4
+      },
+      "actual": {
+        "mutants": [
+          {
+            "id": "F02-M1-omit-eviction",
+            "dafnyExit": 4,
+            "failedAsIntended": true,
+            "originalSha256": "27bfada113604651a2a6ef76d4d5b0f5335c10bb090b4986ab8e151b793756ee",
+            "mutatedSha256": "a7abf98003c4763b68abd280527551a88895a54e5a6a157060f2113a447399d8"
+          },
+          {
+            "id": "F08-M-T1-bypass-continuation-guards",
+            "dafnyExit": 4,
+            "failedAsIntended": true,
+            "originalSha256": "407951448e41c085078b3a3d22834be5bb7002ba349b3b61a8b5053bd68a7c79",
+            "mutatedSha256": "81698858b34bb89b16fc8d289042fcd4de325c3678eb291cfa79d99ecae74246"
+          },
+          {
+            "id": "F08-M-T2-dispatch-after-applied-terminal",
+            "dafnyExit": 4,
+            "failedAsIntended": true,
+            "originalSha256": "407951448e41c085078b3a3d22834be5bb7002ba349b3b61a8b5053bd68a7c79",
+            "mutatedSha256": "cb4e81571baf587d216a40792f05e31aae3edd47eb737fa94aabe114caa9f0fb"
+          }
+        ],
+        "allFailedAsIntended": true,
+        "exit": 0,
+        "timedOut": false
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/CHILD_ADVERSE/child-mutants.json",
+          "sha256": "aa573a731ae1497522e458d0a28e2706da1cf1f3e24e2a3f25d99cb020128190"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/CHILD_ADVERSE/child-mutants.log",
+          "sha256": "d48312997709ca6ab4642ab3da494147bdff052219a472182b73a02a151f5026"
+        }
+      ],
+      "failureReasons": []
+    }
+  ],
+  "finalComposedQualification": {
+    "phaseId": "FINAL_COMPOSED_QUALIFICATION",
+    "status": "PASS",
+    "suppliedByUser": false,
+    "derivedFrom": [
+      "PARENT_MODEL",
+      "F02_MODEL",
+      "F08_MODEL",
+      "PARENT_CORRESPONDENCE",
+      "F02_CORRESPONDENCE",
+      "SHARED_WITNESSES",
+      "F08_CORRESPONDENCE",
+      "PARENT_ADVERSE",
+      "CHILD_ADVERSE"
+    ],
+    "requiredPhases": [
+      "PARENT_MODEL",
+      "F02_MODEL",
+      "F08_MODEL",
+      "PARENT_CORRESPONDENCE",
+      "F02_CORRESPONDENCE",
+      "SHARED_WITNESSES",
+      "F08_CORRESPONDENCE",
+      "PARENT_ADVERSE",
+      "CHILD_ADVERSE"
+    ],
+    "includedPhases": [
+      "PARENT_MODEL",
+      "F02_MODEL",
+      "F08_MODEL",
+      "PARENT_CORRESPONDENCE",
+      "F02_CORRESPONDENCE",
+      "SHARED_WITNESSES",
+      "F08_CORRESPONDENCE",
+      "PARENT_ADVERSE",
+      "CHILD_ADVERSE"
+    ],
+    "reasons": []
+  },
+  "preflightFailures": [],
+  "verdict": "COMPOSED_PASS",
+  "evidenceLabel": "SYNTHETIC_REAL",
+  "productionRuntimeDelta": "NONE",
+  "acceptedCurrentClaimed": false
+}

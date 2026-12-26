@@ -1,0 +1,10 @@
+M1-admit-unsupported-evidence: exit=4 failedAsIntended=true (semantic failure at expected 'F01_AuthoritySafety')
+M2-duplicate-buys-credit: exit=4 failedAsIntended=true (semantic failure at expected 'F01_NoCreditWithoutEvidence')
+M3-unlimited-grace: exit=4 failedAsIntended=true (semantic failure at expected 'F04_SingleStepBounds')
+M4-terminal-below-threshold-or-with-authority: exit=4 failedAsIntended=true (semantic failure at expected 'F08_TerminationRequiresThresholdAndExhaustion')
+M5-erase-admitted-evidence: exit=4 failedAsIntended=true (semantic failure at expected 'F02_ObservationConservation')
+M6-empty-history-guard-restored: exit=4 failedAsIntended=true (semantic failure at expected 'F05b_FirstObservationAdmitted')
+MF01-independent-cause-removed: exit=4 failedAsIntended=true (semantic failure at expected 'P05_IndependentReconnaissanceTerminatesBelowThreshold')
+MF02-inject-preserves-overbound: exit=4 failedAsIntended=true (semantic failure at expected 'F04_InjectionSingleStep')
+denominator={"total":8,"failedAsIntended":8,"ids":["M1-admit-unsupported-evidence","M2-duplicate-buys-credit","M3-unlimited-grace","M4-terminal-below-threshold-or-with-authority","M5-erase-admitted-evidence","M6-empty-history-guard-restored","MF01-independent-cause-removed","MF02-inject-preserves-overbound"]}
+receipt=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ESPC-03-C1-C6-EXACT-MODEL-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/campaign-run-3/phases/PARENT_ADVERSE/parent-mutants.json

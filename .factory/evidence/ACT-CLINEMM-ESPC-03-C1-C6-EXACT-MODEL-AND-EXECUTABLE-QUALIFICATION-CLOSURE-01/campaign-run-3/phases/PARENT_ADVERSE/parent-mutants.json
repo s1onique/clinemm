@@ -1,0 +1,237 @@
+{
+  "act": "ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01",
+  "runner": {
+    "path": "tools/formal-verification/verification/espc02.parent-mutants.ts",
+    "sha256": "fc1f4f5ccb6883cfaaf40e09917b2e96444d9415ac30a1306da9afe8366cf320"
+  },
+  "originalRunner": {
+    "path": ".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w3-dafny-mutants.ts",
+    "sha256": "b818f4ceb15f422471ecd66ede0ddcacd39f25c15311b5345beb5ffefee67aab"
+  },
+  "model": {
+    "path": "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy",
+    "sha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6"
+  },
+  "dafny": {
+    "path": "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+    "version": "4.11.0"
+  },
+  "mutants": [
+    {
+      "id": "M1-admit-unsupported-evidence",
+      "intendedObligation": "F01 authority safety — unauthenticated/foreign evidence must not grant credit",
+      "from": "predicate Admissible(r: RawObservation) {\n  r.producerAuthenticated && r.scopeBound && r.outcomePositive && r.identities != {}\n}",
+      "to": "predicate Admissible(r: RawObservation) {\n  r.scopeBound && r.outcomePositive && r.identities != {}\n}",
+      "originalSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6",
+      "mutatedSha256": "c2ddccd1b087052a899bda76383c0e8a512ef95d1fedb0e2555c249472c0ba15",
+      "expectedFailingLemmas": [
+        "F01_AuthoritySafety",
+        "F01_NoCreditWithoutEvidence"
+      ],
+      "dafnyExit": 4,
+      "summary": "verified=65 errors=4",
+      "semanticFailures": [
+        "F01_AuthoritySafety"
+      ],
+      "classifications": [
+        {
+          "expected": "F01_AuthoritySafety",
+          "verdict": "EXPECTED_SEMANTIC_REJECTION",
+          "reason": "semantic failure at expected 'F01_AuthoritySafety'"
+        }
+      ],
+      "failedAsIntended": true,
+      "reason": "semantic failure at expected 'F01_AuthoritySafety'"
+    },
+    {
+      "id": "M2-duplicate-buys-credit",
+      "intendedObligation": "F01/F02 — a duplicate observation must not buy additional novelty credit",
+      "from": "predicate EstablishesNewEvidence(s: State, r: RawObservation) {\n  Admissible(r) && (r.identities - s.seen) != {}\n}",
+      "to": "predicate EstablishesNewEvidence(s: State, r: RawObservation) {\n  Admissible(r)\n}",
+      "originalSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6",
+      "mutatedSha256": "f2b44e5d1036676d17873849e41981f298116c645c57bf900dba323879d4b601",
+      "expectedFailingLemmas": [
+        "F01_NoCreditWithoutEvidence"
+      ],
+      "dafnyExit": 4,
+      "summary": "verified=63 errors=6",
+      "semanticFailures": [
+        "F01_NoCreditWithoutEvidence"
+      ],
+      "classifications": [
+        {
+          "expected": "F01_NoCreditWithoutEvidence",
+          "verdict": "EXPECTED_SEMANTIC_REJECTION",
+          "reason": "semantic failure at expected 'F01_NoCreditWithoutEvidence'"
+        }
+      ],
+      "failedAsIntended": true,
+      "reason": "semantic failure at expected 'F01_NoCreditWithoutEvidence'"
+    },
+    {
+      "id": "M3-unlimited-grace",
+      "intendedObligation": "F04 — never grant grace beyond the finite graceBound",
+      "from": "predicate ContinuationGranted(s: State, p: Policy) {\n  s.novel < p.graceBound\n}",
+      "to": "predicate ContinuationGranted(s: State, p: Policy) {\n  true\n}",
+      "originalSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6",
+      "mutatedSha256": "1afc2b9671ba9e07213f02060e4920e451e7c3bb4efdfe7b6e72f0037560adb1",
+      "expectedFailingLemmas": [
+        "F04_SingleStepBounds"
+      ],
+      "dafnyExit": 4,
+      "summary": "verified=66 errors=3",
+      "semanticFailures": [
+        "F04_SingleStepBounds"
+      ],
+      "classifications": [
+        {
+          "expected": "F04_SingleStepBounds",
+          "verdict": "EXPECTED_SEMANTIC_REJECTION",
+          "reason": "semantic failure at expected 'F04_SingleStepBounds'"
+        }
+      ],
+      "failedAsIntended": true,
+      "reason": "semantic failure at expected 'F04_SingleStepBounds'"
+    },
+    {
+      "id": "M4-terminal-below-threshold-or-with-authority",
+      "intendedObligation": "F08 — termination requires threshold AND exhaustion of corrective authority",
+      "from": "predicate Terminates(s: State, k: RoundKind, p: Policy) {\n  p.enabled && !ProductiveKind(k) && s.streak >= p.threshold && !CorrectiveAvailable(s, p)\n}",
+      "to": "predicate Terminates(s: State, k: RoundKind, p: Policy) {\n  p.enabled && !ProductiveKind(k) && !CorrectiveAvailable(s, p)\n}",
+      "originalSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6",
+      "mutatedSha256": "73951b97b898b31b3cbac135d944c2e2f61b4d9b29496de5ee7c20f9077c7a3b",
+      "expectedFailingLemmas": [
+        "F08_TerminationRequiresThresholdAndExhaustion"
+      ],
+      "dafnyExit": 4,
+      "summary": "verified=66 errors=3",
+      "semanticFailures": [
+        "F08_TerminationRequiresThresholdAndExhaustion"
+      ],
+      "classifications": [
+        {
+          "expected": "F08_TerminationRequiresThresholdAndExhaustion",
+          "verdict": "EXPECTED_SEMANTIC_REJECTION",
+          "reason": "semantic failure at expected 'F08_TerminationRequiresThresholdAndExhaustion'"
+        }
+      ],
+      "failedAsIntended": true,
+      "reason": "semantic failure at expected 'F08_TerminationRequiresThresholdAndExhaustion'"
+    },
+    {
+      "id": "M5-erase-admitted-evidence",
+      "intendedObligation": "F02 — an admitted observation's identities must be conserved into seen history",
+      "from": "function Advancing(s: State, r: RawObservation): State {\n  State(0, s.episodeCharges, s.runCharges, s.novel + 1,\n        s.seen + r.identities, 0, s.terminated)\n}",
+      "to": "function Advancing(s: State, r: RawObservation): State {\n  State(0, s.episodeCharges, s.runCharges, s.novel + 1,\n        s.seen, 0, s.terminated)\n}",
+      "originalSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6",
+      "mutatedSha256": "bb6da51f461dc1bb52749a1b4943e2ad92bef59ef12fb0e94a439d6616c4b86f",
+      "expectedFailingLemmas": [
+        "F02_ObservationConservation"
+      ],
+      "dafnyExit": 4,
+      "summary": "verified=67 errors=2",
+      "semanticFailures": [
+        "F02_ObservationConservation"
+      ],
+      "classifications": [
+        {
+          "expected": "F02_ObservationConservation",
+          "verdict": "EXPECTED_SEMANTIC_REJECTION",
+          "reason": "semantic failure at expected 'F02_ObservationConservation'"
+        }
+      ],
+      "failedAsIntended": true,
+      "reason": "semantic failure at expected 'F02_ObservationConservation'"
+    },
+    {
+      "id": "M6-empty-history-guard-restored",
+      "intendedObligation": "F05b — the ESPC-02 causal discriminator: the first observation of a run must not be charged",
+      "from": "predicate EstablishesNewEvidence(s: State, r: RawObservation) {\n  Admissible(r) && (r.identities - s.seen) != {}\n}",
+      "to": "predicate EstablishesNewEvidence(s: State, r: RawObservation) {\n  |s.seen| > 0 && Admissible(r) && (r.identities - s.seen) != {}\n}",
+      "originalSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6",
+      "mutatedSha256": "4116f2960366e022c55c3f3e87878476d7768dda64e4b74008e30834bc0bd8ba",
+      "expectedFailingLemmas": [
+        "F05b_FirstObservationAdmitted"
+      ],
+      "dafnyExit": 4,
+      "summary": "verified=66 errors=3",
+      "semanticFailures": [
+        "F05b_FirstObservationAdmitted"
+      ],
+      "classifications": [
+        {
+          "expected": "F05b_FirstObservationAdmitted",
+          "verdict": "EXPECTED_SEMANTIC_REJECTION",
+          "reason": "semantic failure at expected 'F05b_FirstObservationAdmitted'"
+        }
+      ],
+      "failedAsIntended": true,
+      "reason": "semantic failure at expected 'F05b_FirstObservationAdmitted'"
+    },
+    {
+      "id": "MF01-independent-cause-removed",
+      "intendedObligation": "F01/P05/P07 — the independent reconnaissance-continuation authority terminates below the ordinary streak threshold under its own distinct typed cause; removing it makes the applied decision disagree with the incumbent",
+      "from": "    if s.overBound >= p.threshold && !actionable then\n      ReconnaissanceContinuationExhausted\n    else\n      NoTermination",
+      "to": "    if false then\n      ReconnaissanceContinuationExhausted\n    else\n      NoTermination",
+      "originalSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6",
+      "mutatedSha256": "4236413e940cbf3a51801a237d3cd67b26ad663e702c1847f0bf04239caf6f06",
+      "expectedFailingLemmas": [
+        "P05_IndependentReconnaissanceTerminatesBelowThreshold"
+      ],
+      "dafnyExit": 4,
+      "summary": "verified=68 errors=1",
+      "semanticFailures": [
+        "P05_IndependentReconnaissanceTerminatesBelowThreshold"
+      ],
+      "classifications": [
+        {
+          "expected": "P05_IndependentReconnaissanceTerminatesBelowThreshold",
+          "verdict": "EXPECTED_SEMANTIC_REJECTION",
+          "reason": "semantic failure at expected 'P05_IndependentReconnaissanceTerminatesBelowThreshold'"
+        }
+      ],
+      "failedAsIntended": true,
+      "reason": "semantic failure at expected 'P05_IndependentReconnaissanceTerminatesBelowThreshold'"
+    },
+    {
+      "id": "MF02-inject-preserves-overbound",
+      "intendedObligation": "F02/P03/P06 — an AUTHORIZED INJECTION discharges the independent over-bound continuation run while conserving the entitlement",
+      "from": "function Inject(s: State): State {\n  State(0, s.episodeCharges + 1, s.runCharges + 1, s.novel, s.seen, 0, s.terminated)\n}",
+      "to": "function Inject(s: State): State {\n  State(0, s.episodeCharges + 1, s.runCharges + 1, s.novel, s.seen, s.overBound, s.terminated)\n}",
+      "originalSha256": "acada6f7cfb4c365964845f6787abb48d95976ba7f6b0c1def8228dea6b29cb6",
+      "mutatedSha256": "ae750ddc5e472b9215328939fe3c829892b146abc333313ecdce1dae31368e54",
+      "expectedFailingLemmas": [
+        "F04_InjectionSingleStep"
+      ],
+      "dafnyExit": 4,
+      "summary": "verified=68 errors=1",
+      "semanticFailures": [
+        "F04_InjectionSingleStep"
+      ],
+      "classifications": [
+        {
+          "expected": "F04_InjectionSingleStep",
+          "verdict": "EXPECTED_SEMANTIC_REJECTION",
+          "reason": "semantic failure at expected 'F04_InjectionSingleStep'"
+        }
+      ],
+      "failedAsIntended": true,
+      "reason": "semantic failure at expected 'F04_InjectionSingleStep'"
+    }
+  ],
+  "denominator": {
+    "total": 8,
+    "failedAsIntended": 8,
+    "ids": [
+      "M1-admit-unsupported-evidence",
+      "M2-duplicate-buys-credit",
+      "M3-unlimited-grace",
+      "M4-terminal-below-threshold-or-with-authority",
+      "M5-erase-admitted-evidence",
+      "M6-empty-history-guard-restored",
+      "MF01-independent-cause-removed",
+      "MF02-inject-preserves-overbound"
+    ]
+  },
+  "allFailedAsIntended": true
+}
