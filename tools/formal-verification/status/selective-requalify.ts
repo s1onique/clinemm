@@ -2235,16 +2235,29 @@ function firstLine(text: string): string | null {
  */
 export function preflightPinnedEnvironment(repoRoot: string, timeoutMs = 120_000): EnvironmentPreflight {
 	const reasons: TypedReason[] = [];
+	// ACT-CLINEMM-ESPC-03-C1-C14 — W3 (a DEMONSTRATED in-scope preflight defect).
+	//
+	// The pinned devShell provides dafny, z3 and node, but NOT bun: bun is the
+	// authorized HOST runner, invoked by ABSOLUTE path. Requiring `bun --version`
+	// from inside the devShell therefore made every canonical run fail closed with
+	// PINNED_ENVIRONMENT_NOT_RESOLVED: 127 even though dafny 4.11.0, z3 4.16.0 and
+	// node v22.22.3 resolved correctly (observed). The bun identity is instead
+	// probed from the ABSOLUTE path of the running bun binary (process.execPath);
+	// the pinned dafny/z3/node probes, every declared version pin and the
+	// fail-closed behaviour for a genuinely missing tool are unchanged. The
+	// offline lock is additionally not rewritten, per the admitted invocation.
+	const bunBin = process.execPath;
 	const shell = spawnSync(
 		"nix",
 		[
 			"develop",
 			"--offline",
+			"--no-write-lock-file",
 			"path:./tools/formal-verification",
 			"--command",
 			"bash",
 			"-c",
-			"dafny --version; z3 --version; node --version; bun --version",
+			`dafny --version; z3 --version; node --version; "${bunBin}" --version`,
 		],
 		{ cwd: repoRoot, encoding: "utf8", timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024 },
 	);
