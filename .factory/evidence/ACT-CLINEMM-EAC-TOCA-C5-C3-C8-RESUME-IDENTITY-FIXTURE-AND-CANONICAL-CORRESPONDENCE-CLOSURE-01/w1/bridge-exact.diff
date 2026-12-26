@@ -1,0 +1,106 @@
+diff --git a/apps/vscode/src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts b/apps/vscode/src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts
+index ceca18a94..94892f2a5 100644
+--- a/apps/vscode/src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts
++++ b/apps/vscode/src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts
+@@ -2646,6 +2646,19 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
+ 		const resumedHost = {
+ 			send: (input: never): Promise<unknown> => f.host.runTurn(input) as Promise<unknown>,
+ 		}
++		// ACT-CLINEMM-EAC-TOCA-C5-C3-C8 — the REAL retained active-session
++		// object. `SdkSessionLifecycle.getActiveSession()` returns
++		// `this.activeSession`, whose identity persists until a real
++		// replacement. The coordinator's current-operation identity fence
++		// (`liveSession !== activeSession`) therefore compares this same
++		// object with itself. A fresh object literal per accessor read would
++		// model a replacement that never happened.
++		const resumedActiveSession = {
++			sessionId: SESSION_ID,
++			sdkHost: resumedHost,
++			isRunning: false,
++			unsubscribe: () => {},
++		}
+ 		const operatorResume = new SdkFollowupCoordinator({
+ 			stateManager: {} as never,
+ 			interactions: {
+@@ -2653,12 +2666,7 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
+ 				resolvePendingAskQuestion: () => false,
+ 			} as never,
+ 			sessions: {
+-				getActiveSession: () => ({
+-					sessionId: SESSION_ID,
+-					sdkHost: resumedHost,
+-					isRunning: false,
+-					unsubscribe: () => {},
+-				}),
++				getActiveSession: () => resumedActiveSession,
+ 				setRunning: () => {},
+ 				fireAndForgetSend: (
+ 					sdkHost: { send: (input: never) => Promise<unknown> },
+@@ -3226,6 +3234,19 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
+ 		const resumedHost = {
+ 			send: (input: never): Promise<unknown> => f.host.runTurn(input) as Promise<unknown>,
+ 		}
++		// ACT-CLINEMM-EAC-TOCA-C5-C3-C8 — the REAL retained active-session
++		// object. `SdkSessionLifecycle.getActiveSession()` returns
++		// `this.activeSession`, whose identity persists until a real
++		// replacement. The coordinator's current-operation identity fence
++		// (`liveSession !== activeSession`) therefore compares this same
++		// object with itself. A fresh object literal per accessor read would
++		// model a replacement that never happened.
++		const resumedActiveSession = {
++			sessionId: SESSION_ID,
++			sdkHost: resumedHost,
++			isRunning: false,
++			unsubscribe: () => {},
++		}
+ 		const operatorResume = new SdkFollowupCoordinator({
+ 			stateManager: {} as never,
+ 			interactions: {
+@@ -3233,12 +3254,7 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
+ 				resolvePendingAskQuestion: () => false,
+ 			} as never,
+ 			sessions: {
+-				getActiveSession: () => ({
+-					sessionId: SESSION_ID,
+-					sdkHost: resumedHost,
+-					isRunning: false,
+-					unsubscribe: () => {},
+-				}),
++				getActiveSession: () => resumedActiveSession,
+ 				setRunning: () => {},
+ 				fireAndForgetSend: (
+ 					sdkHost: { send: (input: never) => Promise<unknown> },
+@@ -5787,6 +5803,19 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
+ 		const resumedHost = {
+ 			send: (input: never): Promise<unknown> => f.host.runTurn(input) as Promise<unknown>,
+ 		}
++		// ACT-CLINEMM-EAC-TOCA-C5-C3-C8 — the REAL retained active-session
++		// object. `SdkSessionLifecycle.getActiveSession()` returns
++		// `this.activeSession`, whose identity persists until a real
++		// replacement. The coordinator's current-operation identity fence
++		// (`liveSession !== activeSession`) therefore compares this same
++		// object with itself. A fresh object literal per accessor read would
++		// model a replacement that never happened.
++		const resumedActiveSession = {
++			sessionId: SESSION_ID,
++			sdkHost: resumedHost,
++			isRunning: false,
++			unsubscribe: () => {},
++		}
+ 		const operatorResume = new SdkFollowupCoordinator({
+ 			stateManager: {} as never,
+ 			interactions: {
+@@ -5794,12 +5823,7 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
+ 				resolvePendingAskQuestion: () => false,
+ 			} as never,
+ 			sessions: {
+-				getActiveSession: () => ({
+-					sessionId: SESSION_ID,
+-					sdkHost: resumedHost,
+-					isRunning: false,
+-					unsubscribe: () => {},
+-				}),
++				getActiveSession: () => resumedActiveSession,
+ 				setRunning: () => {},
+ 				fireAndForgetSend: (
+ 					sdkHost: { send: (input: never) => Promise<unknown> },

@@ -1,0 +1,22 @@
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-qLRk86/nix-shell.0KuHkN/toca-handoff-mutants-818c40d52c3e9172c4a9af4adfb64de2-xeBctr/mutant-M04.dfy(561,0): Error: a postcondition could not be proved on this return path
+    |
+561 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-qLRk86/nix-shell.0KuHkN/toca-handoff-mutants-818c40d52c3e9172c4a9af4adfb64de2-xeBctr/mutant-M04.dfy(560,34): Related location: this is the postcondition that could not be proved
+    |
+560 |   ensures EvictOldestStep(s).owed == s.owed
+    |                                   ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-qLRk86/nix-shell.0KuHkN/toca-handoff-mutants-818c40d52c3e9172c4a9af4adfb64de2-xeBctr/mutant-M04.dfy(569,0): Error: a postcondition could not be proved on this return path
+    |
+569 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-qLRk86/nix-shell.0KuHkN/toca-handoff-mutants-818c40d52c3e9172c4a9af4adfb64de2-xeBctr/mutant-M04.dfy(567,14): Related location: this is the postcondition that could not be proved
+    |
+567 |   ensures job in EvictOldestStep(s).owed
+    |               ^^
+
+
+Dafny program verifier finished with 145 verified, 2 errors

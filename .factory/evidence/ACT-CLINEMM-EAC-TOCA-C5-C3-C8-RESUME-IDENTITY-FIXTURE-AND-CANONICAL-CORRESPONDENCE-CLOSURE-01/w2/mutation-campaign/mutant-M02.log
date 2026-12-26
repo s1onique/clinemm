@@ -1,0 +1,57 @@
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-qLRk86/nix-shell.0KuHkN/toca-handoff-mutants-818c40d52c3e9172c4a9af4adfb64de2-xeBctr/mutant-M02.dfy(396,0): Error: a postcondition could not be proved on this return path
+    |
+396 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-qLRk86/nix-shell.0KuHkN/toca-handoff-mutants-818c40d52c3e9172c4a9af4adfb64de2-xeBctr/mutant-M02.dfy(395,27): Related location: this is the postcondition that could not be proved
+    |
+395 |   ensures DeliveredHook(c) == c.configured
+    |                            ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-qLRk86/nix-shell.0KuHkN/toca-handoff-mutants-818c40d52c3e9172c4a9af4adfb64de2-xeBctr/mutant-M02.dfy(939,2): Error: assertion might not hold
+    |
+939 |   assert 7 in CommitStep(s1, hSucc).settled;
+    |   ^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-qLRk86/nix-shell.0KuHkN/toca-handoff-mutants-818c40d52c3e9172c4a9af4adfb64de2-xeBctr/mutant-M02.dfy(958,0): Error: a postcondition could not be proved on this return path
+    |
+958 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-qLRk86/nix-shell.0KuHkN/toca-handoff-mutants-818c40d52c3e9172c4a9af4adfb64de2-xeBctr/mutant-M02.dfy(945,10): Related location: this is the postcondition that could not be proved
+    |
+945 |   ensures exists o: Owner, f: Owner ::
+    |           ^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-qLRk86/nix-shell.0KuHkN/toca-handoff-mutants-818c40d52c3e9172c4a9af4adfb64de2-xeBctr/mutant-M02.dfy(966,25): Error: assertion might not hold
+    |
+966 |   assert s2.publications == 1 && s2.phase == PhaseCompleted;
+    |                          ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-qLRk86/nix-shell.0KuHkN/toca-handoff-mutants-818c40d52c3e9172c4a9af4adfb64de2-xeBctr/mutant-M02.dfy(966,42): Error: assertion might not hold
+    |
+966 |   assert s2.publications == 1 && s2.phase == PhaseCompleted;
+    |                                           ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-qLRk86/nix-shell.0KuHkN/toca-handoff-mutants-818c40d52c3e9172c4a9af4adfb64de2-xeBctr/mutant-M02.dfy(998,11): Error: assertion might not hold
+    |
+998 |   assert 7 in s1.settled && 8 in s1.owed;
+    |            ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-qLRk86/nix-shell.0KuHkN/toca-handoff-mutants-818c40d52c3e9172c4a9af4adfb64de2-xeBctr/mutant-M02.dfy(1527,0): Error: a postcondition could not be proved on this return path
+     |
+1527 | {
+     | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-qLRk86/nix-shell.0KuHkN/toca-handoff-mutants-818c40d52c3e9172c4a9af4adfb64de2-xeBctr/mutant-M02.dfy(1525,36): Related location: this is the postcondition that could not be proved
+     |
+1525 |   ensures DeliveredHook(GoodHook()) == Present(99)
+     |                                     ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-qLRk86/nix-shell.0KuHkN/toca-handoff-mutants-818c40d52c3e9172c4a9af4adfb64de2-xeBctr/mutant-M02.dfy(1724,2): Error: assertion might not hold
+     |
+1724 |   assert 7 in s2.settled;
+     |   ^^^^^^
+
+
+Dafny program verifier finished with 141 verified, 8 errors

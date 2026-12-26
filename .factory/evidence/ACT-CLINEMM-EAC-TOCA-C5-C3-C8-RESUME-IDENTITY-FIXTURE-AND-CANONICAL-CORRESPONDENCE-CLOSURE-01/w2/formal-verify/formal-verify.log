@@ -1,0 +1,43 @@
+GATE=tools/formal-verification/verification/vtk_toca.committed-handoff.formal-verify.ts
+INVOCATION_NONCE=89905c7a3974ff6b424e22130f8932c1
+EVIDENCE_DIR=/tmp/toca-c8-qualified.UoQ9jo/gates/formal-verify
+MODEL=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/vtk_toca.committed-handoff-settlement.dfy
+MODEL_SHA256=c9b8ec06fdb4a19551278ac799b94d03df8f32ad2fc5196b91a282c7198dd17d
+GATE_SHA256=dae76d8570b638ea982067c17e6ea2a18690ae75ea9e679b07020d58ed33536a
+[VERSION exit=0 signal=null error=null]
+4.11.0
+DAFNY_VERSION=4.11.0
+ROW L01 present=6/6
+ROW L02 present=4/4
+ROW L03 present=4/4
+ROW L04 present=7/7
+ROW L05 present=17/17
+ROW L06 present=7/7
+ROW L07 present=7/7
+ROW L08 present=9/9
+ROW R01 present=1/1
+ROW R02 present=1/1
+ROW R03 present=1/1
+ROW R04 present=1/1
+ROW R05 present=1/1
+ROW R06 present=1/1
+ROW R07 present=1/1
+REQUIRED_ROWS_L01_L08=8/8
+REQUIRED_ROWS_R01_R07=7/7
+REQUIRED_DECLARATIONS=68
+[AUDIT exit=0 signal=null error=null]
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+AUDIT_FINDINGS=0
+NO_BYPASS_STATIC_SCAN=CLEAN
+[VERIFY exit=0 signal=null error=null]
+Dafny program verifier finished with 147 verified, 0 errors
+VERIFIED=147
+ERRORS=0
+TIMEOUTS=0
+CONTROL nonzero_audit_status_detected=OK
+CONTROL spawn_error_detected=OK
+CONTROL wrong_version_rejected=OK
+CONTROL omitted_required_declaration_detected=OK
+RESULT=PASS
