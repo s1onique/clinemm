@@ -1,0 +1,48 @@
+ACT-CLINEMM-ESPC-03-C1-C14-C1 — W1 baseline RED (stale post-publication fixture)
+==============================================================================
+
+ACTUAL ENTRY subject (clean worktree, no stashes, single worktree):
+  HEAD 880baccd93a36e672073a217a8cfb750170beb4a
+  TREE e2cd200d44cc3f569dc5ed1535e8907124c08604
+
+Command (literal, repo root, no composition):
+  /Volumes/UserData/Users/chistyakov/.bun/bin/bun test ./tools/formal-verification/status/selective-requalify.espc.test.ts --test-name-pattern W3b-09
+
+Observed exit code: 1
+
+Observed failing assertion (actual captured output, colour codes stripped):
+
+  tools/formal-verification/status/selective-requalify.espc.test.ts:
+  331 | 	// execution owner act and the previous source closure, so under this act's
+  332 | 	// execution identity and the expanded measured closure it is genuinely
+  333 | 	// refused (diagnostic only). It is never CURRENT, never reused and never
+  334 | 	// promoted; a fresh accepted receipt is required.
+  335 | 	const espc = acceptedReport.subjects.find((s) => s.subjectId === ESPC02_SUBJECT_ID);
+  336 | 	expect(espc?.applicability.status).toBe("UNKNOWN");
+                                          ^
+  error: expect(received).toBe(expected)
+
+  Expected: "UNKNOWN"
+  Received: "CURRENT"
+
+  at <anonymous> (.../tools/formal-verification/status/selective-requalify.espc.test.ts:336:37)
+  ✗ W3b-09 the HISTORICAL accepted ESPC entry is no longer CURRENT under the C14 rebinding and is never reused [1.00ms]
+
+   0 pass
+   10 filtered out
+   1 fail
+   1 expect() calls
+  Ran 1 test across 1 file. [47.32s]
+
+CLASSIFICATION: test-only RED. Not a production defect. The released W3b-09
+evaluated the LIVE (post-publication, C14 ACCEPTED) index as if it were the
+historical predecessor row, so it asserted UNKNOWN against a genuine CURRENT
+row. It also asserted the obsolete owner-mismatch APPLICABILITY code
+(ESPC_EXECUTION_OWNER_ACT_MISMATCH) rather than the exact baseline-selection
+contract consumed by the supersession admission.
+
+W3b-11 (wrong-fixture coverage, NOT a failing test): the released W3b-11 passed
+while tampering the NEW accepted C14 row instead of the audited historical
+predecessor. Its selected row identity was therefore not the supersession
+subject. This is a coverage/fixture defect, not a failure; it was corrected to
+tamper the historical predecessor tuple and to isolate the tuple-authority guard.

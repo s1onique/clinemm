@@ -1,0 +1,22 @@
+ACT-CLINEMM-ESPC-03-C1-C14-C1 — W1 focused GREEN after the fixture correction
+================================================================================
+
+Command (literal, repo root):
+  /Volumes/UserData/Users/chistyakov/.bun/bin/bun test ./tools/formal-verification/status/selective-requalify.espc.test.ts --test-name-pattern W3b-09
+
+Observed exit code: 0
+
+Observed output (colour codes stripped):
+
+  tools/formal-verification/status/selective-requalify.espc.test.ts:
+  ✓ W3b-09 the HISTORICAL predecessor row is UNKNOWN/REFUSED under the C14 rebinding and is never reused [2.04ms]
+  ✓ W3b-09b the ACTUAL ACCEPTED post-publication C14 row is CURRENT and REUSED with no candidate execution [0.54ms]
+
+   2 pass
+   10 filtered out
+   0 fail
+   38 expect() calls
+  Ran 2 tests across 1 file. [57.53s]
+
+Note: the focused pattern `W3b-09` selects BOTH the historical case (W3b-09) and
+the post-publication positive (W3b-09b). No mandatory case was skipped.

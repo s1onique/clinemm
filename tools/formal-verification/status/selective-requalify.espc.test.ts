@@ -86,6 +86,81 @@ const preAcceptanceReport = evaluateStatus(
 );
 const acceptedReport = evaluateStatus(base, { observer: SUPPRESSED_OBSERVER });
 
+/**
+ * ACT-CLINEMM-ESPC-03-C1-C14-C1 — W1: the two DISTINCT accepted-index contexts.
+ *
+ * After the C14 publication the LIVE committed index carries a genuine ACCEPTED
+ * ESPC row (the C14 receipt), so it is NOT the historical predecessor row. The
+ * released W3b-09/W3b-11 treated the live index as if it were the historical
+ * one. The historical predecessor row is now read from the IMMUTABLE committed
+ * index blob of the frozen C14 qualifying subject and substituted, in memory,
+ * over the real committed snapshot — ONLY the ESPC subject row is replaced, so
+ * every unrelated LIVE index entry is preserved. No index byte is written.
+ */
+const QUALIFYING_HEAD = "2f8630b0ae9c13f5810eaee50cbb971b7cf591a6";
+const HISTORICAL_ACCEPTANCE_ID =
+	"ACC-CQ03-ESPC02-EPISTEMIC-PROGRESS-AUTHORITY-54911181481b";
+const HISTORICAL_RECEIPT_SHA256 =
+	"43b88ba844edf2837c5035ec7a3ddc1a2439a1311914200007790d262d6825c3";
+const HISTORICAL_FINGERPRINT =
+	"5a637fddd67e34bb2e0b6389393062af54552bb806f72f49f7d2fc595522d49c";
+const HISTORICAL_QUALIFYING_COMMIT = "fc57a85f61df3d42b9bda6775b36f0f6a1ba1427";
+const HISTORICAL_QUALIFYING_TREE = "d267d628acf69829dd6f21862d95fbbe4bbeb91f";
+
+const CURRENT_ACCEPTANCE_ID =
+	"ACC-CQ03-ESPC02-EPISTEMIC-PROGRESS-AUTHORITY-32773f95ab24";
+const CURRENT_RECEIPT_SHA256 =
+	"d3c43d42d5d1f71ee46a9b253a8c46fc3d9b6247b854ac6338733f4379511443";
+const CURRENT_FINGERPRINT =
+	"b191bad5dc42d131517f63548bdd93f491f0baa82e16561ff5b5c9909d5e1582";
+const CURRENT_RECEIPT_PATH =
+	".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C14-MEASURED-WITNESS-CLOSURE-AND-CANONICAL-QUALIFICATION-EXECUTION-01/invocation-2f8630b0ae9c/campaign-receipt.json";
+
+type AcceptedIndexDocument = {
+	schema: string;
+	entries: Array<Record<string, unknown>>;
+};
+
+const CURRENT_INDEX_TEXT = base.readText(ACCEPTED_RECEIPT_INDEX_PATH);
+if (CURRENT_INDEX_TEXT === null) {
+	throw new Error("committed accepted-receipt index absent");
+}
+const CURRENT_INDEX = JSON.parse(CURRENT_INDEX_TEXT) as AcceptedIndexDocument;
+const CURRENT_ESPC_ROW = CURRENT_INDEX.entries.find(
+	(e) => e.subjectId === ESPC02_SUBJECT_ID,
+) as Record<string, unknown>;
+
+/** The historical predecessor row, read from the immutable qualifying tree. */
+const HISTORICAL_ROW = (() => {
+	const proc = Bun.spawnSync(
+		["git", "show", `${QUALIFYING_HEAD}:${ACCEPTED_RECEIPT_INDEX_PATH}`],
+		{ cwd: REPO_ROOT },
+	);
+	if (proc.exitCode !== 0) {
+		throw new Error("historical accepted-receipt index blob unreadable");
+	}
+	const doc = JSON.parse(new TextDecoder().decode(proc.stdout)) as AcceptedIndexDocument;
+	const row = doc.entries.find((e) => e.subjectId === ESPC02_SUBJECT_ID);
+	if (row === undefined) throw new Error("historical ESPC row absent from qualifying tree");
+	return row;
+})();
+
+/** Evaluate the real committed snapshot with ONLY the ESPC index row replaced. */
+function fixtureSnapshotWithEspcRow(row: Record<string, unknown>): FixtureSnapshot {
+	const entries = CURRENT_INDEX.entries.map((e) =>
+		e.subjectId === ESPC02_SUBJECT_ID ? row : e,
+	);
+	const replaceText = `${JSON.stringify({ schema: CURRENT_INDEX.schema, entries }, null, 2)}\n`;
+	return new FixtureSnapshot(base, {
+		[ACCEPTED_RECEIPT_INDEX_PATH]: { replaceText },
+	});
+}
+
+const HISTORICAL_SNAPSHOT = fixtureSnapshotWithEspcRow(HISTORICAL_ROW);
+const historicalReport = evaluateStatus(HISTORICAL_SNAPSHOT, {
+	observer: SUPPRESSED_OBSERVER,
+});
+
 const ENV_OK: EnvironmentPreflight = {
 	ok: true,
 	selectedEnvironment: `pinned-nix-flake:${GATE_FLAKE_LOCK_PATH}`,
@@ -325,33 +400,54 @@ test("W3b-08 an incomplete composed closure is refused as unsupported", () => {
 	).toBe(false);
 });
 
-test("W3b-09 the HISTORICAL accepted ESPC entry is no longer CURRENT under the C14 rebinding and is never reused", () => {
-	// ACT-CLINEMM-ESPC-03-C1-C14 — W2: the committed index entry selects the
-	// HISTORICAL C1-C1 receipt. That receipt was executed under the PREVIOUS
-	// execution owner act and the previous source closure, so under this act's
-	// execution identity and the expanded measured closure it is genuinely
-	// refused (diagnostic only). It is never CURRENT, never reused and never
-	// promoted; a fresh accepted receipt is required.
-	const espc = acceptedReport.subjects.find((s) => s.subjectId === ESPC02_SUBJECT_ID);
+test("W3b-09 the HISTORICAL predecessor row is UNKNOWN/REFUSED under the C14 rebinding and is never reused", () => {
+	// ACT-CLINEMM-ESPC-03-C1-C14-C1 — W1: this case now evaluates the REAL
+	// HISTORICAL predecessor row (substituted in memory over the committed
+	// snapshot from the immutable qualifying tree), not the LIVE post-publication
+	// C14 row. The released case asserted UNKNOWN against the live CURRENT row and
+	// asserted the obsolete owner-mismatch APPLICABILITY code; the exact
+	// baseline-selection contract is what the supersession admission consumes.
+	expect(HISTORICAL_ROW.acceptanceId).toBe(HISTORICAL_ACCEPTANCE_ID);
+	expect(HISTORICAL_ROW.receiptSha256).toBe(HISTORICAL_RECEIPT_SHA256);
+	expect(HISTORICAL_ROW.inputFingerprint).toBe(HISTORICAL_FINGERPRINT);
+	expect(HISTORICAL_ROW.qualificationScope).toBe(ESPC02_CANONICAL_SCOPE);
+	expect(HISTORICAL_ROW.requestedScope).toBe(ESPC02_CANONICAL_SCOPE);
+	expect(HISTORICAL_ROW.qualifiedSubjectCommit).toBe(HISTORICAL_QUALIFYING_COMMIT);
+	expect(HISTORICAL_ROW.qualifiedSubjectTree).toBe(HISTORICAL_QUALIFYING_TREE);
+	// The LIVE committed index row is a DIFFERENT, accepted C14 acceptance.
+	expect(CURRENT_ESPC_ROW.acceptanceId).not.toBe(HISTORICAL_ACCEPTANCE_ID);
+
+	const espc = historicalReport.subjects.find((s) => s.subjectId === ESPC02_SUBJECT_ID);
 	expect(espc?.applicability.status).toBe("UNKNOWN");
 	expect(espc?.applicability.status).not.toBe("CURRENT");
-	expect(espc?.baseline.selection.source).toBe("REFUSED");
-	const codes = (espc?.applicability.reasons ?? []).map((r) => r.code);
-	expect(codes).toContain("ESPC_EXECUTION_OWNER_ACT_MISMATCH");
-	expect(codes).toContain("ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE");
 	expect(espc?.action.class).toBe("ACQUIRE_EVIDENCE");
-	// ACT-CLINEMM-ESPC-03-C1-C14 — W3: the historical row stays REFUSED and is
-	// never reused or promoted, but its refusal is now UNDERSTOOD as the
-	// SUPERSEDED predecessor: with the AUTHORITATIVE evaluated committed index
-	// (the exact context the CLI supplies) the route admits ONE fresh superseding
-	// execution for the ACTUAL committed subject.
-	const plan = buildSelectivePlan(acceptedReport, {
+	// EXACT baseline-selection contract: source REFUSED, the historical
+	// acceptance id, and EXACTLY the two measured diagnostics (code + detail).
+	const selection = espc?.baseline.selection;
+	expect(selection?.source).toBe("REFUSED");
+	expect(selection?.acceptanceId).toBe(HISTORICAL_ACCEPTANCE_ID);
+	expect(selection?.reasons.length).toBe(2);
+	const selectionReasons = [...(selection?.reasons ?? [])]
+		.map((r) => `${r.code}:${r.detail ?? ""}`)
+		.sort();
+	expect(selectionReasons).toEqual([
+		`ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE:${HISTORICAL_ACCEPTANCE_ID}`,
+		`ESPC_BINDING_ACCEPTANCE_NOT_INDEXED:${ESPC02_SUBJECT_ID}`,
+	]);
+
+	// POSITIVE (fixture-only supersession admission): the historical row stays
+	// REFUSED and is never CURRENT, but its refusal is UNDERSTOOD as the
+	// SUPERSEDED predecessor when the AUTHORITATIVE evaluated index is supplied —
+	// ONE fresh superseding candidate is admitted for the ACTUAL committed
+	// subject. This admits a candidate in the fixture only; it accepts and
+	// executes nothing.
+	const plan = buildSelectivePlan(historicalReport, {
 		selected: [ESPC02_SUBJECT_ID],
 		execute: true,
 		limit: 1,
 		environment: ENV_OK,
 		registrations: buildRegistrations(),
-		acceptedIndex: loadAcceptedReceiptIndex(base),
+		acceptedIndex: loadAcceptedReceiptIndex(HISTORICAL_SNAPSHOT),
 	});
 	const entry = plan.entries.find((e) => e.subjectId === ESPC02_SUBJECT_ID);
 	expect(entry?.supported).toBe(true);
@@ -364,7 +460,7 @@ test("W3b-09 the HISTORICAL accepted ESPC entry is no longer CURRENT under the C
 	// NEGATIVE: without the AUTHORITATIVE index context the SAME refusal is NOT
 	// understood. No caller-supplied identity can substitute for the committed
 	// index, so the execution admission refuses.
-	const noContext = buildSelectivePlan(acceptedReport, {
+	const noContext = buildSelectivePlan(historicalReport, {
 		selected: [ESPC02_SUBJECT_ID],
 		execute: true,
 		limit: 1,
@@ -377,50 +473,114 @@ test("W3b-09 the HISTORICAL accepted ESPC entry is no longer CURRENT under the C
 	expect((noContextEntry?.reasons ?? []).map((r) => r.code)).toContain(
 		"SELECTION_UNKNOWN_BASELINE_NOT_UNDERSTOOD",
 	);
-});
+}, 60_000);
 
-test("W3b-11 ACT-CLINEMM-ESPC-03-C1-C14 — the ESPC supersession admission is bound to the audited incumbent tuple (adversarial index control)", () => {
-	// NEGATIVE: the supersession admission reads the incumbent identity ONLY from
-	// the AUTHORITATIVE evaluated committed index and compares it against the
-	// audited tuple. A tampered receipt digest in that index must therefore NOT
-	// be understood, and the historical receipt is never promoted in any case.
-	const text = base.readText(ACCEPTED_RECEIPT_INDEX_PATH);
-	if (text === null) throw new Error("committed accepted-receipt index absent");
-	const parsed = JSON.parse(text) as {
-		schema: string;
-		entries: Array<{ subjectId?: unknown }>;
-	};
-	const tampered = {
-		schema: parsed.schema,
-		entries: parsed.entries.map((e) =>
-			e.subjectId === ESPC02_SUBJECT_ID
-				? { ...(e as Record<string, unknown>), receiptSha256: "0".repeat(64) }
-				: e,
-		),
-	};
-	const snapshot = new FixtureSnapshot(base, {
-		[ACCEPTED_RECEIPT_INDEX_PATH]: { replaceText: `${JSON.stringify(tampered, null, 2)}\n` },
-	});
-	const report = evaluateStatus(snapshot, { observer: SUPPRESSED_OBSERVER });
-	const plan = buildSelectivePlan(report, {
+test("W3b-09b the ACTUAL ACCEPTED post-publication C14 row is CURRENT and REUSED with no candidate execution", () => {
+	// ACT-CLINEMM-ESPC-03-C1-C14-C1 — W1: the explicit post-publication positive.
+	// This is the LIVE committed accepted row (the C14 receipt), NOT the
+	// historical predecessor. It must be CURRENT/REUSE and must never request a
+	// candidate: a plan carrying execute intent is not execution.
+	expect(CURRENT_ESPC_ROW.acceptanceId).toBe(CURRENT_ACCEPTANCE_ID);
+	expect(CURRENT_ESPC_ROW.receiptSha256).toBe(CURRENT_RECEIPT_SHA256);
+	expect(CURRENT_ESPC_ROW.inputFingerprint).toBe(CURRENT_FINGERPRINT);
+	expect(CURRENT_ESPC_ROW.receiptPath).toBe(CURRENT_RECEIPT_PATH);
+	expect(CURRENT_ESPC_ROW.qualificationScope).toBe(ESPC02_CANONICAL_SCOPE);
+	// Exact supersession link old -> new.
+	expect(CURRENT_ESPC_ROW.supersedesAcceptanceId).toBe(HISTORICAL_ACCEPTANCE_ID);
+
+	const espc = acceptedReport.subjects.find((s) => s.subjectId === ESPC02_SUBJECT_ID);
+	expect(espc?.applicability.status).toBe("CURRENT");
+	expect(espc?.action.class).toBe("REUSE");
+	expect(espc?.baseline.selection.source).toBe("ACCEPTED_INDEX_ENTRY");
+	expect(espc?.baseline.selection.acceptanceId).toBe(CURRENT_ACCEPTANCE_ID);
+
+	// Execute intent, valid environment and limit 1 still REUSE: no candidate.
+	const plan = buildSelectivePlan(acceptedReport, {
 		selected: [ESPC02_SUBJECT_ID],
 		execute: true,
 		limit: 1,
 		environment: ENV_OK,
 		registrations: buildRegistrations(),
-		acceptedIndex: loadAcceptedReceiptIndex(snapshot),
+		acceptedIndex: loadAcceptedReceiptIndex(base),
 	});
 	const entry = plan.entries.find((e) => e.subjectId === ESPC02_SUBJECT_ID);
-	expect(entry?.selectionAction).toBe("DIAGNOSE");
+	expect(entry?.supported).toBe(true);
+	expect(entry?.selectionAction).toBe("REUSE");
 	expect(entry?.willExecute).toBe(false);
-	expect((entry?.reasons ?? []).map((r) => r.code)).toContain(
+	expect((entry?.reasons ?? []).map((r) => r.code)).toEqual(["SELECTION_REUSE_CURRENT"]);
+	// No candidate is requested for the subject: no plan entry for it will execute.
+	expect(
+		plan.entries.filter((e) => e.willExecute).map((e) => e.subjectId),
+	).not.toContain(ESPC02_SUBJECT_ID);
+}, 120_000);
+
+test("W3b-11 ACT-CLINEMM-ESPC-03-C1-C14-C1 — the ESPC supersession admission is bound to the audited HISTORICAL incumbent tuple (adversarial historical-index control)", () => {
+	// ACT-CLINEMM-ESPC-03-C1-C14-C1 — W1: this negative now tampers the HISTORICAL
+	// predecessor row (the audited supersession subject), not the LIVE C14 row.
+	// Two independent parts:
+	//  (1) a coherent disposable tampered historical fixture, evaluated with its
+	//      own tampered index, must fail closed;
+	//  (2) the ISOLATED tuple-authority guard — the SAME intact historical refusal
+	//      observation (which W3b-09 proved IS understood with the intact index)
+	//      paired with ONLY the supplied evaluated index tuple altered. That alone
+	//      must withdraw the RUN_CANDIDATE admission, proving the guard needs the
+	//      exact audited tuple rather than the refusal's own detail strings.
+	const tamperedHistoricalRow = { ...HISTORICAL_ROW, receiptSha256: "0".repeat(64) };
+	const tamperedSnapshot = fixtureSnapshotWithEspcRow(tamperedHistoricalRow);
+
+	// (1) COHERENT tampered fixture + matching tampered index: fail closed.
+	const tamperedReport = evaluateStatus(tamperedSnapshot, { observer: SUPPRESSED_OBSERVER });
+	const tamperedSubject = tamperedReport.subjects.find(
+		(s) => s.subjectId === ESPC02_SUBJECT_ID,
+	);
+	expect(tamperedSubject?.applicability.status).toBe("UNKNOWN");
+	expect(tamperedSubject?.applicability.status).not.toBe("CURRENT");
+	const tamperedPlan = buildSelectivePlan(tamperedReport, {
+		selected: [ESPC02_SUBJECT_ID],
+		execute: true,
+		limit: 1,
+		environment: ENV_OK,
+		registrations: buildRegistrations(),
+		acceptedIndex: loadAcceptedReceiptIndex(tamperedSnapshot),
+	});
+	const tamperedEntry = tamperedPlan.entries.find((e) => e.subjectId === ESPC02_SUBJECT_ID);
+	expect(tamperedEntry?.willExecute).toBe(false);
+	expect(tamperedEntry?.selectionAction).toBe("DIAGNOSE");
+	expect((tamperedEntry?.reasons ?? []).map((r) => r.code)).toContain(
 		"SELECTION_UNKNOWN_BASELINE_NOT_UNDERSTOOD",
 	);
-	// The historical acceptance never becomes CURRENT.
+
+	// (2) ISOLATED tuple-authority guard: same intact historical observation,
+	//     tampered supplied index tuple only.
+	const tamperedIndex = loadAcceptedReceiptIndex(tamperedSnapshot);
+	expect(tamperedIndex.present).toBe(true);
+	expect(tamperedIndex.reasons).toEqual([]);
 	expect(
-		report.subjects.find((s) => s.subjectId === ESPC02_SUBJECT_ID)?.applicability.status,
-	).not.toBe("CURRENT");
-}, 60_000);
+		tamperedIndex.entries.filter((e) => e.subjectId === ESPC02_SUBJECT_ID).length,
+	).toBe(1);
+	const guardedPlan = buildSelectivePlan(historicalReport, {
+		selected: [ESPC02_SUBJECT_ID],
+		execute: true,
+		limit: 1,
+		environment: ENV_OK,
+		registrations: buildRegistrations(),
+		acceptedIndex: tamperedIndex,
+	});
+	const guardedEntry = guardedPlan.entries.find((e) => e.subjectId === ESPC02_SUBJECT_ID);
+	expect(guardedEntry?.willExecute).toBe(false);
+	expect(guardedEntry?.selectionAction).toBe("DIAGNOSE");
+	expect((guardedEntry?.reasons ?? []).map((r) => r.code)).toContain(
+		"SELECTION_UNKNOWN_BASELINE_NOT_UNDERSTOOD",
+	);
+
+	// The historical acceptance never becomes CURRENT in any case, and the LIVE
+	// C14 row is untouched by this in-memory tampering (no index byte written).
+	expect(
+		historicalReport.subjects.find((s) => s.subjectId === ESPC02_SUBJECT_ID)?.applicability
+			.status,
+	).toBe("UNKNOWN");
+	expect(CURRENT_ESPC_ROW.receiptSha256).toBe(CURRENT_RECEIPT_SHA256);
+}, 120_000);
 
 test("W3b-10 ACT-CLINEMM-ESPC-03-C1-C14 — the C14 owner/destination pair is the exact admitted ESPC identity (positive and negative)", () => {
 	// POSITIVE: the C14 ACT owns the execution and its own root is the ESPC

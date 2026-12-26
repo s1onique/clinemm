@@ -1,0 +1,33 @@
+ACT-CLINEMM-ESPC-03-C1-C14-C1 — W1 full affected suite GREEN
+===========================================================
+
+Command (literal, repo root):
+  /Volumes/UserData/Users/chistyakov/.bun/bin/bun test ./tools/formal-verification/status/selective-requalify.espc.test.ts
+
+Observed exit code: 0
+
+Observed output (colour codes stripped):
+
+  tools/formal-verification/status/selective-requalify.espc.test.ts:
+  ✓ W3b-01 the executable roster grows 8 -> 9 with the ESPC composed-proof selector (ACT-CQ-06-C3-C2: 9 -> 10 with the SDT-05 composed family; ACT-CQ-06-C3-C3-C2: 10 -> 11 with the SDT-02 composed family) [1.05ms]
+  ✓ W3b-02 the derived route authority conserves the executable roster exactly [1.01ms]
+  ✓ W3b-03 the live baseline RED becomes a supported route (never a promoted pass) [0.60ms]
+  ✓ W3b-04 explicit first fresh candidate is admitted for the exact subject only [0.67ms]
+  ✓ W3b-05 an accepted index entry for the subject removes the first-candidate admission [16266.66ms]
+  ✓ W3b-06 the composed argv is fixed-shape, resolved and confined [0.56ms]
+  ✓ W3b-07 a non-composed candidate receipt is refused and never published [1.04ms]
+  ✓ W3b-08 an incomplete composed closure is refused as unsupported [0.09ms]
+  ✓ W3b-09 the HISTORICAL predecessor row is UNKNOWN/REFUSED under the C14 rebinding and is never reused [0.87ms]
+  ✓ W3b-09b the ACTUAL ACCEPTED post-publication C14 row is CURRENT and REUSED with no candidate execution [0.30ms]
+  ✓ W3b-11 ACT-CLINEMM-ESPC-03-C1-C14-C1 — the ESPC supersession admission is bound to the audited HISTORICAL incumbent tuple (adversarial historical-index control) [1115.83ms]
+  ✓ W3b-10 ACT-CLINEMM-ESPC-03-C1-C14 — the C14 owner/destination pair is the exact admitted ESPC identity (positive and negative) [0.32ms]
+
+   12 pass
+   0 fail
+   112 expect() calls
+  Ran 12 tests across 1 file. [65.40s]
+
+Suite before the correction: 10 pass / 1 fail (W3b-09 RED, see 01-baseline-red-w3b-09.txt).
+Suite after the correction: 12 pass / 0 fail. The total legitimately grew by one
+because the explicit post-publication CURRENT positive (W3b-09b) was added.
+No test is skipped and no assertion was weakened.
