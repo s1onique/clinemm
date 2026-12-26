@@ -1,0 +1,14 @@
+=== ENTRY SUBJECT
+head=6d501ab5f1076677b0a18406fcc7ec1a6f925ea0
+tree=e5a3b29686e89179339e6feb9ac34b25bd9502a2
+oracle_build_exit=0
+Dafny program verifier finished with 2 verified, 0 errors
+oracle_run_exit=0
+expected_rows=8
+c9_witness_exit=0
+      Tests  3 passed (3)
+strict_compare_exit=0
+strict_status=GREEN requiredRows=8 executedRows=8 comparedFields=134 passedFields=134 problems=[] mismatches=0
+c8_witness_exit=0
+      Tests  2 passed (2)
+scratch=/tmp/opd01c10-w0.dcmpET
