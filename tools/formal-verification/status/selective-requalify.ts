@@ -20,7 +20,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { delimiter, dirname, join, relative, resolve, sep } from "node:path";
 import {
 	FixtureSnapshot,
 	GitSnapshot,
@@ -2806,6 +2806,25 @@ export function spawnQualificationRunner(options: SpawnRunnerOptions): Qualifica
 		const childEnv = composed
 			? { ...process.env, ...composedEnv, ...(options.env ?? {}) }
 			: { ...process.env, ...(options.env ?? {}), RECEIPT_OUT: receiptPath };
+		// ACT-CLINEMM-ESPC-03-C1-C14 — W3 (a DEMONSTRATED in-scope runner defect).
+		//
+		// The composed campaign probes the authorized host runner BY NAME
+		// (probeTool("bun", "--version")) and records that probe as the effective
+		// toolchain identity. Inside the pinned devShell bun is NOT on PATH, so the
+		// real canonical invocation refused with EFFECTIVE_TOOL_MISSING:bun
+		// (observed at 2db1c21b5b4020597dca481efc972bf5c74601b1: toolchain.bun.path
+		// null while bunRuntimeVersion was 1.4.4, 37 refusal reasons).
+		//
+		// Measured: nix develop APPENDS the incoming PATH, and only the ABSOLUTE
+		// directory of the running bun binary resolves (`bun --version` -> 1.4.4
+		// inside the devShell with it prepended). The bun directory is therefore
+		// prepended to the child PATH, exactly as the incumbent SDK freshness script
+		// does, so the campaign resolves the SAME authorized host binary the runner
+		// already invokes by absolute path. No version pin is relaxed, no other tool
+		// identity changes, and nothing else in the child environment is altered.
+		const bunDir = dirname(bunExecutable);
+		childEnv.PATH =
+			childEnv.PATH === undefined ? bunDir : `${bunDir}${delimiter}${childEnv.PATH}`;
 		const canonical = invocation.entrypoint === VTK10_CANONICAL_REPOSITORY_ENTRYPOINT;
 		const r = canonical
 			? spawnSync(bunExecutable, [invocation.entrypoint, ...invocation.argv], {
