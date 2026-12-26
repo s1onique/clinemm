@@ -52,6 +52,12 @@ datatype Accounting = Accounting(
   episodeCharges: nat,
   runCharges: nat,
   novel: nat,
+  // ACT-CLINEMM-ESPC-03-C1-C6 — F01/F02: the INDEPENDENT over-bound
+  // continuation run (`exhaustedContinuationRounds` in production). It counts
+  // CONSECUTIVE admitted-novel inspections whose continuation entitlement was
+  // already spent, and it is DISCHARGED by an authorized injection, by an
+  // entitled advance, and by qualified progress.
+  overBound: nat,
   observationIds: seq<Identity>,
   seenObservationIds: seq<Identity>
 )
@@ -63,7 +69,7 @@ datatype Accounting = Accounting(
 const PRODUCTION_CAPACITY: nat := 32
 
 function Initial(): Accounting {
-  Accounting(0, 0, 0, 0, [], [])
+  Accounting(0, 0, 0, 0, 0, [], [])
 }
 
 predicate NoDuplicates(s: seq<Identity>) {
@@ -118,10 +124,17 @@ function ComparisonUnion(a: Accounting): set<Identity> {
   ToSet(a.seenObservationIds) + ToSet(a.observationIds)
 }
 
-// The complete incoming identity sequence is compared against the union.
-// Absence (empty incoming) never qualifies.
+// ACT-CLINEMM-ESPC-03-C1-C6 — F03 / P02 (AMENDED).
+//
+// THE PREDECESSOR EQUATION WAS ALL-INCOMING-UNSEEN:
+//   `|incoming| > 0 && forall x :: x in incoming ==> x !in ComparisonUnion(a)`
+// That is NOT what the incumbent computes. PRODUCTION
+// (`observationEstablishedNewEvidence`) scans the COMPLETE incoming identity
+// sequence and returns TRUE on the FIRST identity absent from the retained
+// union — a NON-EMPTY DIFFERENCE, not a universal. A batch that mixes known
+// and new identities IS novel; a duplicate-only or all-known batch is NOT.
 predicate NovelIdentities(a: Accounting, incoming: seq<Identity>) {
-  |incoming| > 0 && forall x :: x in incoming ==> x !in ComparisonUnion(a)
+  |incoming| > 0 && exists x :: x in incoming && x !in ComparisonUnion(a)
 }
 
 predicate EstablishesNewEvidence(a: Accounting, r: RawObservation) {
@@ -136,37 +149,67 @@ predicate ProductiveKind(k: RoundKind) {
   k == Edited || k == Executed || k == Awaiting
 }
 
+// ACT-CLINEMM-ESPC-03-C1-C6 — F01/P03/P06: THE ENTITLED ADVANCE.
+// Production (foldExecutionRound, the `continuationGranted` branch) RESETS the
+// consecutive non-advancement streak to ZERO, consumes exactly ONE grace,
+// CONSERVES the episode and run charges, and DISCHARGES the over-bound run.
+// The predecessor model here preserved `a.streak`, which is FALSE of the
+// incumbent.
 function Advancing(a: Accounting, r: RawObservation, cap: nat): Accounting {
-  Accounting(a.streak, a.episodeCharges, a.runCharges, a.novel + 1,
+  Accounting(0, a.episodeCharges, a.runCharges, a.novel + 1, 0,
     MergeHist(a.observationIds, r.identities, cap),
     MergeHist(a.seenObservationIds, r.identities, cap))
 }
 
+// ACT-CLINEMM-ESPC-03-C1-C6 — F01/P03: THE EXHAUSTED-ENTITLEMENT ADVANCE.
+// An admitted-novel inspection past the finite continuation bound is NOT a
+// non-advancing round: the streak is broken to zero, the entitlement is
+// CONSERVED exactly, the episode/run charges are conserved, and the
+// INDEPENDENT over-bound containment advances.
+function ExhaustedAdvance(a: Accounting, r: RawObservation, cap: nat): Accounting {
+  Accounting(0, a.episodeCharges, a.runCharges, a.novel, a.overBound + 1,
+    MergeHist(a.observationIds, r.identities, cap),
+    MergeHist(a.seenObservationIds, r.identities, cap))
+}
+
+// ACT-CLINEMM-ESPC-03-C1-C6 — F01/P03: A GENUINE NON-ADVANCING ROUND.
+// The streak climbs once; the INDEPENDENT over-bound counter is CONSERVED
+// (it counts consecutive over-bound NOVEL inspections only, and is never a
+// substitute bound for the streak).
 function Charged(a: Accounting, r: RawObservation, cap: nat): Accounting {
-  Accounting(a.streak + 1, a.episodeCharges, a.runCharges, a.novel,
+  Accounting(a.streak + 1, a.episodeCharges, a.runCharges, a.novel, a.overBound,
     MergeHist(a.observationIds, r.identities, cap),
     MergeHist(a.seenObservationIds, r.identities, cap))
 }
 
+// ACT-CLINEMM-ESPC-03-C1-C6 — P03: QUALIFIED PROGRESS.
+// Resolves the episode (streak 0, episode charges 0, novelty allowance 0) and
+// DISCHARGES the over-bound run; the RUN-scoped ceiling is conserved.
 function Productive(a: Accounting, r: RawObservation, cap: nat): Accounting {
-  Accounting(0, 0, a.runCharges, 0,
+  Accounting(0, 0, a.runCharges, 0, 0,
     [],
     MergeHist(a.seenObservationIds, r.identities, cap))
 }
 
+// The fold, in production's own branch order.
 function Fold(a: Accounting, k: RoundKind, r: RawObservation, p: Policy, cap: nat): Accounting {
   if k == Inspected && EstablishesNewEvidence(a, r) && a.novel < p.graceBound then
     Advancing(a, r, cap)
+  else if k == Inspected && EstablishesNewEvidence(a, r) then
+    ExhaustedAdvance(a, r, cap)
   else if ProductiveKind(k) then
     Productive(a, r, cap)
   else
     Charged(a, r, cap)
 }
 
+// ACT-CLINEMM-ESPC-03-C1-C6 — F02.
 // applyExecutionStagnationDecision(inject): observationIds reset to [],
-// seenObservationIds PRESERVED, noveltyAdvances PRESERVED, episode+run charged.
+// seenObservationIds PRESERVED, noveltyAdvances PRESERVED (entitlement is never
+// replenished by an injection), episode+run charged once, and the INDEPENDENT
+// over-bound run DISCHARGED (production returns `exhaustedContinuationRounds: 0`).
 function Inject(a: Accounting, cap: nat): Accounting {
-  Accounting(0, a.episodeCharges + 1, a.runCharges + 1, a.novel,
+  Accounting(0, a.episodeCharges + 1, a.runCharges + 1, a.novel, 0,
     [],
     a.seenObservationIds)
 }
@@ -335,37 +378,58 @@ lemma F02a_MergeOverflowIsRetainedTail(existing: seq<Identity>, incoming: seq<Id
 // F02b — EXACT OBSERVATION ADMISSION
 // ============================================================================
 
+// ACT-CLINEMM-ESPC-03-C1-C6 — F03 / P02: THE CORRECTED COMPARISON CONTRACT.
+//
+// The verdict reads the round's COMPLETE incoming sequence against the UNION OF
+// BOTH RETAINED BUFFERS, and it is a NON-EMPTY DIFFERENCE (production returns
+// on the FIRST absent identity). It is NOT a universal over the batch.
 lemma F02b_NoveltyComparesCompleteIncomingAgainstUnion(a: Accounting, incoming: seq<Identity>)
   ensures NovelIdentities(a, incoming) ==>
-            |incoming| > 0 &&
-            forall i :: 0 <= i < |incoming| ==> incoming[i] !in ComparisonUnion(a)
+            (|incoming| > 0 &&
+             exists i :: 0 <= i < |incoming| && incoming[i] !in ComparisonUnion(a))
   ensures NovelIdentities(a, incoming) ==>
-            forall x :: x in incoming ==>
+            exists x :: x in incoming &&
               x !in ToSet(a.seenObservationIds) && x !in ToSet(a.observationIds)
-  ensures !NovelIdentities(a, incoming) <==>
-            (|incoming| == 0 || exists x :: x in incoming && x in ComparisonUnion(a))
+  ensures !NovelIdentities(a, incoming) ==>
+            (|incoming| == 0 ||
+             forall x :: x in incoming ==> x in ComparisonUnion(a))
 {
 }
 
 lemma F02b_AbsenceCannotEarnCredit(a: Accounting)
   ensures !NovelIdentities(a, [])
   ensures !EstablishesNewEvidence(a, RawObservation(true, true, true, []))
-  ensures !EstablishesNewEvidence(a, RawObservation(true, true, true, []))
 {
 }
 
-lemma F02b_KnownIdentityCannotEarnCredit(a: Accounting, incoming: seq<Identity>, x: Identity)
-  requires x in incoming
-  requires x in ComparisonUnion(a)
+// A batch ALL of whose identities are already retained is NOT novel.
+lemma F02b_AllKnownBatchCannotEarnCredit(a: Accounting, incoming: seq<Identity>)
+  requires forall x :: x in incoming ==> x in ComparisonUnion(a)
   ensures !NovelIdentities(a, incoming)
   ensures EstablishesNewEvidence(a, RawObservation(true, true, true, incoming)) == false
 {
 }
 
-lemma F02b_MixedBatchCannotEarnCredit(a: Accounting, incoming: seq<Identity>, known: Identity)
+// ACT-CLINEMM-ESPC-03-C1-C6 — F03 / P02: A MIXED BATCH **IS** NOVEL.
+//
+// The predecessor clause `F02b_MixedBatchCannotEarnCredit` asserted the
+// opposite (it required only that ONE known identity be present and derived
+// `!NovelIdentities`). That claim is FALSE of the incumbent: a batch carrying
+// one known and one unseen identity establishes new evidence.
+lemma F02b_MixedBatchEarnsCredit(a: Accounting, incoming: seq<Identity>, known: Identity,
+                                 unseen: Identity)
   requires |incoming| > 0
-  requires known in incoming
-  requires known in ComparisonUnion(a)
+  requires known in incoming && known in ComparisonUnion(a)
+  requires unseen in incoming && unseen !in ComparisonUnion(a)
+  ensures NovelIdentities(a, incoming)
+{
+  assert unseen in incoming && unseen !in ComparisonUnion(a);
+}
+
+// A duplicate-only batch adds no difference and is therefore NOT novel.
+lemma F02b_DuplicateOnlyBatchCannotEarnCredit(a: Accounting, incoming: seq<Identity>)
+  requires |incoming| > 0
+  requires forall x :: x in incoming ==> x in ComparisonUnion(a)
   ensures !NovelIdentities(a, incoming)
 {
 }
@@ -375,6 +439,13 @@ lemma F02b_InitialUnseenObservationEligible(r: RawObservation)
   ensures EstablishesNewEvidence(Initial(), r)
 {
   assert ComparisonUnion(Initial()) == {};
+  // ACT-CLINEMM-ESPC-03-C1-C6 — F03: under the corrected NON-EMPTY-DIFFERENCE
+  // novelty the witness is any member of the (admissible, therefore non-empty)
+  // incoming batch.
+  assert |r.identities| > 0;
+  var member := r.identities[0];
+  assert member in r.identities;
+  assert member !in ComparisonUnion(Initial());
 }
 
 // An identity that is no longer retained is NOVEL RELATIVE TO RETAINED MEMORY
@@ -456,10 +527,29 @@ lemma F02b_EvictedIdentityMayRequalify()
 lemma F02c_AdvancingWitnesses(a: Accounting, r: RawObservation, cap: nat)
   ensures Advancing(a, r, cap).observationIds == MergeHist(a.observationIds, r.identities, cap)
   ensures Advancing(a, r, cap).seenObservationIds == MergeHist(a.seenObservationIds, r.identities, cap)
-  ensures Advancing(a, r, cap).streak == a.streak
+  // ACT-CLINEMM-ESPC-03-C1-C6 — F01: an admitted advance BREAKS the streak.
+  ensures Advancing(a, r, cap).streak == 0
   ensures Advancing(a, r, cap).episodeCharges == a.episodeCharges
   ensures Advancing(a, r, cap).runCharges == a.runCharges
   ensures Advancing(a, r, cap).novel == a.novel + 1
+  // ... and it DISCHARGES the independent over-bound run.
+  ensures Advancing(a, r, cap).overBound == 0
+{
+}
+
+// ACT-CLINEMM-ESPC-03-C1-C6 — F01: THE EXHAUSTED-ENTITLEMENT ADVANCE.
+lemma F02c_ExhaustedAdvanceWitnesses(a: Accounting, r: RawObservation, cap: nat)
+  ensures ExhaustedAdvance(a, r, cap).observationIds ==
+            MergeHist(a.observationIds, r.identities, cap)
+  ensures ExhaustedAdvance(a, r, cap).seenObservationIds ==
+            MergeHist(a.seenObservationIds, r.identities, cap)
+  ensures ExhaustedAdvance(a, r, cap).streak == 0
+  ensures ExhaustedAdvance(a, r, cap).episodeCharges == a.episodeCharges
+  ensures ExhaustedAdvance(a, r, cap).runCharges == a.runCharges
+  // the entitlement is CONSERVED, never inflated
+  ensures ExhaustedAdvance(a, r, cap).novel == a.novel
+  // the INDEPENDENT containment advances
+  ensures ExhaustedAdvance(a, r, cap).overBound == a.overBound + 1
 {
 }
 
@@ -495,6 +585,7 @@ lemma F02c_InjectWitnesses(a: Accounting, cap: nat)
 
 lemma F02c_FoldIsBranch(a: Accounting, k: RoundKind, r: RawObservation, p: Policy, cap: nat)
   ensures Fold(a, k, r, p, cap) == Advancing(a, r, cap) ||
+          Fold(a, k, r, p, cap) == ExhaustedAdvance(a, r, cap) ||
           Fold(a, k, r, p, cap) == Productive(a, r, cap) ||
           Fold(a, k, r, p, cap) == Charged(a, r, cap)
 {
@@ -515,11 +606,20 @@ lemma F02c_RecoveryDischargedOnlyByProductiveKind(a: Accounting, k: RoundKind, r
 {
 }
 
-lemma F02c_NonProductiveCannotGrantProductivity(a: Accounting, k: RoundKind, r: RawObservation, p: Policy, cap: nat)
+// ACT-CLINEMM-ESPC-03-C1-C6 — F01/P03 (AMENDED).
+//
+// The predecessor clause claimed a non-productive round can only RAISE the
+// streak (`Fold(...).streak >= a.streak`). That is FALSE of the incumbent: an
+// admitted-novel INSPECTION breaks the streak whether the continuation
+// entitlement is granted or spent. What a non-productive round can never do is
+// RESOLVE THE EPISODE (the episode charge is conserved) or replenish the RUN
+// ceiling.
+lemma F02c_NonProductiveCannotResolveEpisode(a: Accounting, k: RoundKind, r: RawObservation, p: Policy, cap: nat)
   requires !ProductiveKind(k)
-  ensures Fold(a, k, r, p, cap).streak >= a.streak
   ensures Fold(a, k, r, p, cap).episodeCharges == a.episodeCharges
   ensures Fold(a, k, r, p, cap).runCharges == a.runCharges
+  // a non-productive round never ADDS recovery charge
+  ensures Fold(a, k, r, p, cap).episodeCharges <= a.episodeCharges
 {
 }
 
@@ -567,7 +667,7 @@ lemma F02c_UnboundedMonotoneIsFalse()
 {
   var p := Policy(5, 2, 4, 150, true);
   var r := RawObservation(true, true, true, [Identity(1)]);
-  var a := Accounting(0, 0, 0, 0, [Identity(0)], [Identity(0)]);
+  var a := Accounting(0, 0, 0, 0, 0, [Identity(0)], [Identity(0)]);
   assert Fold(a, Failed, r, p, 1) == Charged(a, r, 1);
   assert [] + [Identity(0)] == [Identity(0)];
   assert Dedupe([Identity(0)]) == [Identity(0)];
@@ -608,6 +708,8 @@ lemma F02c_FoldPreservesInvariant(a: Accounting, k: RoundKind, r: RawObservation
   F02a_MergeCapacity(a.seenObservationIds, r.identities, cap);
   if k == Inspected && EstablishesNewEvidence(a, r) && a.novel < p.graceBound {
     assert Fold(a, k, r, p, cap) == Advancing(a, r, cap);
+  } else if k == Inspected && EstablishesNewEvidence(a, r) {
+    assert Fold(a, k, r, p, cap) == ExhaustedAdvance(a, r, cap);
   } else if ProductiveKind(k) {
     assert Fold(a, k, r, p, cap) == Productive(a, r, cap);
   } else {

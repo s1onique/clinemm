@@ -59,6 +59,13 @@ datatype Policy = Policy(
 // The runtime-owned facts handed to the terminal authority. `deliveryUnresolved`
 // abstracts the RID-01/C1 delivery-reconciliation verdict (it selects the
 // Reason only; it never changes terminate-vs-continue).
+//
+// ACT-CLINEMM-ESPC-03-C1-C6 — F01: `exhaustedContinuationRounds` and
+// `authorizedInterventionActionable` are ADDED because the incumbent terminal
+// authority consults them. `exhaustedContinuationRounds` is the production
+// over-bound continuation run; `authorizedInterventionActionable` is an ACTUAL
+// pending/active authorized intervention (as opposed to merely PROSPECTIVE
+// `authorizedInterventionReachable`).
 datatype Observation = Observation(
   unproductiveRounds: nat,
   roundProductivity: RoundKind,
@@ -66,10 +73,21 @@ datatype Observation = Observation(
   runRecoveryInstructionsInjected: nat,
   authorizedInterventionReachable: bool,
   containment: Containment,
-  deliveryUnresolved: bool
+  deliveryUnresolved: bool,
+  exhaustedContinuationRounds: nat,
+  authorizedInterventionActionable: bool
 )
 
-datatype TerminalReason = RecoveryExhausted | DeliveryUnresolved
+// ACT-CLINEMM-ESPC-03-C1-C6 — F01/P07: THREE distinct typed terminal causes.
+// The predecessor carried only RecoveryExhausted and DeliveryUnresolved and
+// therefore had NO WAY to represent the incumbent's independent
+// reconnaissance-continuation terminal (production
+// `EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON`), which it would have
+// had to collapse into the ordinary stagnation reason.
+datatype TerminalReason =
+  | RecoveryExhausted
+  | DeliveryUnresolved
+  | ReconnaissanceContinuationExhausted
 datatype Decision = Continue | Terminate(reason: TerminalReason)
 
 function EffectiveThreshold(p: Policy): nat {
@@ -94,13 +112,30 @@ predicate ProductiveKind(k: RoundKind) {
   k == Edited || k == Executed || k == Awaiting
 }
 
+// ACT-CLINEMM-ESPC-03-C1-C6 — F01: THE INDEPENDENT RECONNAISSANCE TERMINAL
+// AUTHORITY.
+//
+// Production (`decideExecutionStagnationTermination`) terminates an over-bound
+// reconnaissance trajectory BELOW the ordinary streak threshold, gated ONLY on
+// the ACTUAL actionable fact — never on prospective reachability. The
+// predecessor model had no such branch and could not represent the distinct
+// reason at all.
+predicate ReconnaissanceTerminal(o: Observation, p: Policy) {
+  p.enabled &&
+  !ProductiveKind(o.roundProductivity) &&
+  o.unproductiveRounds < EffectiveThreshold(p) &&
+  o.exhaustedContinuationRounds >= EffectiveThreshold(p) &&
+  !o.authorizedInterventionActionable
+}
+
 // "the effective policy permits continuation"
 predicate ContinuationPermitted(o: Observation, p: Policy) {
   !p.enabled ||
   ProductiveKind(o.roundProductivity) ||
-  o.unproductiveRounds < EffectiveThreshold(p) ||
-  o.authorizedInterventionReachable ||
-  CorrectiveAvailable(o, p)
+  (o.unproductiveRounds < EffectiveThreshold(p) &&
+     !ReconnaissanceTerminal(o, p)) ||
+  (o.unproductiveRounds >= EffectiveThreshold(p) &&
+     (o.authorizedInterventionReachable || CorrectiveAvailable(o, p)))
 }
 
 function IsTerminate(d: Decision): bool {
@@ -109,9 +144,19 @@ function IsTerminate(d: Decision): bool {
   case Terminate(reason) => true
 }
 
-// The exact production terminal decision composition.
+// The exact production terminal decision composition, in production's own
+// branch order.
 function Decide(o: Observation, p: Policy): Decision {
-  if ContinuationPermitted(o, p) then Continue
+  if !p.enabled then Continue
+  else if ProductiveKind(o.roundProductivity) then Continue
+  else if o.unproductiveRounds < EffectiveThreshold(p) then
+    if o.exhaustedContinuationRounds >= EffectiveThreshold(p) &&
+       !o.authorizedInterventionActionable then
+      Terminate(ReconnaissanceContinuationExhausted)
+    else
+      Continue
+  else if o.authorizedInterventionReachable then Continue
+  else if CorrectiveAvailable(o, p) then Continue
   else if o.deliveryUnresolved then Terminate(DeliveryUnresolved)
   else Terminate(RecoveryExhausted)
 }
@@ -120,13 +165,78 @@ function Decide(o: Observation, p: Policy): Decision {
 // F08a — LEGITIMATE TERMINAL DECISION
 // ============================================================================
 
+// ACT-CLINEMM-ESPC-03-C1-C6 — F01/P07: THE TERMINAL CAUSE IS EXACT AND TYPED.
+//
+// The predecessor clause claimed EVERY termination requires
+// `o.unproductiveRounds >= EffectiveThreshold(p)`. That is FALSE of the
+// incumbent: the independent reconnaissance-continuation authority terminates
+// BELOW the ordinary threshold. The contract is therefore split by the TYPED
+// reason, which is what the incumbent's distinct reason vocabulary carries.
 lemma F08a_TerminateImpliesGuards(o: Observation, p: Policy, r: TerminalReason)
   requires Decide(o, p) == Terminate(r)
   ensures p.enabled
   ensures !ProductiveKind(o.roundProductivity)
+{
+}
+
+// The ORDINARY recovery-exhaustion cause.
+lemma F08a_RecoveryExhaustedRequiresGuards(o: Observation, p: Policy)
+  requires Decide(o, p) == Terminate(RecoveryExhausted)
   ensures o.unproductiveRounds >= EffectiveThreshold(p)
   ensures !o.authorizedInterventionReachable
   ensures !CorrectiveAvailable(o, p)
+  ensures !o.deliveryUnresolved
+{
+}
+
+// The DELIVERY-FAULT cause: same decision guards, distinct reason.
+lemma F08a_DeliveryUnresolvedRequiresGuards(o: Observation, p: Policy)
+  requires Decide(o, p) == Terminate(DeliveryUnresolved)
+  ensures o.unproductiveRounds >= EffectiveThreshold(p)
+  ensures !o.authorizedInterventionReachable
+  ensures !CorrectiveAvailable(o, p)
+  ensures o.deliveryUnresolved
+{
+}
+
+// The INDEPENDENT reconnaissance-continuation cause: BELOW the ordinary streak
+// threshold, above the over-bound continuation bound, and gated ONLY on the
+// ACTUAL actionable fact.
+lemma F08a_ReconnaissanceTerminalRequiresGuards(o: Observation, p: Policy)
+  requires Decide(o, p) == Terminate(ReconnaissanceContinuationExhausted)
+  ensures o.unproductiveRounds < EffectiveThreshold(p)
+  ensures o.exhaustedContinuationRounds >= EffectiveThreshold(p)
+  ensures !o.authorizedInterventionActionable
+  ensures p.enabled
+  ensures !ProductiveKind(o.roundProductivity)
+{
+}
+
+// A merely PROSPECTIVE reachability cannot prevent the independent terminating
+// decision (P06). Only an ACTUAL actionable opportunity can.
+lemma F08a_ProspectiveReachabilityCannotBlockIndependentTerminal()
+  ensures exists o: Observation, p: Policy ::
+            o.authorizedInterventionReachable &&
+            Decide(o, p) == Terminate(ReconnaissanceContinuationExhausted)
+{
+  var c := Containment(true, true);
+  var o := Observation(0, Inspected, 0, 0, true, c, false, 5, false);
+  var p := Policy(5, 2, 4, true);
+  assert EffectiveThreshold(p) == 5;
+  assert o.unproductiveRounds < EffectiveThreshold(p);
+  assert o.exhaustedContinuationRounds >= EffectiveThreshold(p);
+  assert !o.authorizedInterventionActionable;
+  assert Decide(o, p) == Terminate(ReconnaissanceContinuationExhausted);
+}
+
+// An ACTUAL actionable opportunity is never preempted by the independent cap.
+lemma F08a_ActionableIsNeverPreemptedBelowThreshold(o: Observation, p: Policy)
+  requires p.enabled
+  requires !ProductiveKind(o.roundProductivity)
+  requires o.unproductiveRounds < EffectiveThreshold(p)
+  requires o.exhaustedContinuationRounds >= EffectiveThreshold(p)
+  requires o.authorizedInterventionActionable
+  ensures Decide(o, p) == Continue
 {
 }
 
@@ -136,20 +246,33 @@ lemma F08a_ContinuationPermittedDoesNotTerminate(o: Observation, p: Policy)
 {
 }
 
+// AMENDED (F01): a merely prospective reachable intervention no longer implies
+// continuation below the threshold — it does above it. The clause is stated
+// with the ACTUAL actionable fact, which is the guard production consults.
 lemma F08a_NoPreemptAuthorizedIntervention(o: Observation, p: Policy)
   requires o.authorizedInterventionReachable
+  requires o.authorizedInterventionActionable
   ensures Decide(o, p) == Continue
 {
 }
 
+// AMENDED (F01): the corrective-availability guard applies on the ORDINARY
+// branch (streak at/over the threshold); below the threshold the independent
+// reconnaissance branch decides on the actionable fact instead.
 lemma F08a_CorrectiveAvailableDoesNotTerminate(o: Observation, p: Policy)
   requires CorrectiveAvailable(o, p)
+  requires o.unproductiveRounds >= EffectiveThreshold(p)
   ensures Decide(o, p) == Continue
 {
 }
 
+// AMENDED (F01): below the ordinary threshold a round does not terminate
+// UNLESS the independent reconnaissance bound is over and no ACTUAL actionable
+// opportunity exists.
 lemma F08a_BelowThresholdDoesNotTerminate(o: Observation, p: Policy)
   requires o.unproductiveRounds < EffectiveThreshold(p)
+  requires !(o.exhaustedContinuationRounds >= EffectiveThreshold(p) &&
+             !o.authorizedInterventionActionable)
   ensures Decide(o, p) == Continue
 {
 }
@@ -182,7 +305,7 @@ lemma F08a_ThresholdIsPolicyDerived()
             Decide(o, p2) == Terminate(RecoveryExhausted)
 {
   var c := Containment(true, true);
-  var o := Observation(3, Inspected, 0, 0, false, c, false);
+  var o := Observation(3, Inspected, 0, 0, false, c, false, 0, false);
   var p1 := Policy(5, 0, 0, true);
   var p2 := Policy(2, 0, 0, true);
   assert EffectiveThreshold(p1) == 5;
@@ -200,7 +323,7 @@ lemma F08a_IncidentPolicyApplicableExample()
             Decide(o, Policy(5, 2, 4, true)) == Terminate(RecoveryExhausted)
 {
   var c := Containment(true, true);
-  var o := Observation(5, Inspected, 2, 4, false, c, false);
+  var o := Observation(5, Inspected, 2, 4, false, c, false, 0, false);
   assert EffectiveThreshold(Policy(5, 2, 4, true)) == 5;
   assert RunAuthorityRetired(c);
   assert !CorrectiveAvailable(o, Policy(5, 2, 4, true));

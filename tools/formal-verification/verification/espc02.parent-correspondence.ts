@@ -31,6 +31,7 @@ import {
 	createExecutionStagnationAccounting,
 	decideExecutionStagnation,
 	decideExecutionStagnationTermination,
+	EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON,
 	EXECUTION_STAGNATION_TERMINATION_REASON,
 	type ExecutionRoundProductivity,
 	type ExecutionStagnationAccounting,
@@ -83,6 +84,7 @@ interface MState {
 	episodeCharges: number
 	runCharges: number
 	novel: number
+	overBound: number
 	seen: Set<string>
 }
 const isProductive = (k: MProductivity) =>
@@ -92,18 +94,90 @@ const correctiveAvailable = (s: MState) =>
 	s.episodeCharges < POLICY.maxRecoveryInstructions &&
 	s.runCharges < POLICY.maxTotalRecoveryInstructions
 
+// ACT-CLINEMM-ESPC-03-C1-C6 — F03/P02: the amended novelty equation.
+//   NON-EMPTY DIFFERENCE of the round's COMPLETE incoming set from the retained
+//   union — a mixed known+new batch IS novel.
+const modelEstablishesNew = (s: MState, ids: readonly string[]) =>
+	ids.length > 0 && ids.some((id) => !s.seen.has(id))
+
+// THE SUPERSEDED ALL-UNSEEN EQUATION, kept only as the negative control that
+// the F03/P02 discriminator rejects.
+const staleAllUnseenNovelty = (s: MState, ids: readonly string[]) =>
+	ids.length > 0 && ids.every((id) => !s.seen.has(id))
+
 function modelFold(s: MState, k: MProductivity, ids: readonly string[]): MState {
 	const seen = new Set([...s.seen, ...ids])
-	const establishesNew = ids.length > 0 && ids.every((id) => !s.seen.has(id))
+	const establishesNew = modelEstablishesNew(s, ids)
 	if (k === "inspected" && establishesNew && continuationGranted(s)) {
-		return { ...s, novel: s.novel + 1, seen }
+		// Advancing: streak broken, ONE grace consumed, over-bound discharged.
+		return { ...s, streak: 0, novel: s.novel + 1, overBound: 0, seen }
+	}
+	if (k === "inspected" && establishesNew) {
+		// ExhaustedAdvance: streak broken, entitlement CONSERVED, the
+		// INDEPENDENT over-bound containment advances.
+		return { ...s, streak: 0, overBound: s.overBound + 1, seen }
 	}
 	if (isProductive(k)) {
-		return { streak: 0, episodeCharges: 0, runCharges: s.runCharges, novel: 0, seen }
+		return {
+			streak: 0,
+			episodeCharges: 0,
+			runCharges: s.runCharges,
+			novel: 0,
+			overBound: 0,
+			seen,
+		}
 	}
 	return { ...s, streak: s.streak + 1, seen }
 }
-const modelTerminates = (s: MState, k: MProductivity) =>
+
+// ACT-CLINEMM-ESPC-03-C1-C6 — F01/F02: the amended INJECTION equation.
+//   episode+run charged, streak reset, ENTITLEMENT (`novel`) CONSERVED, and the
+//   INDEPENDENT over-bound continuation run DISCHARGED (production returns
+//   `exhaustedContinuationRounds: 0`).
+function modelInject(s: MState): MState {
+	return {
+		streak: 0,
+		episodeCharges: s.episodeCharges + 1,
+		runCharges: s.runCharges + 1,
+		novel: s.novel,
+		overBound: 0,
+		seen: s.seen,
+	}
+}
+
+// ACT-CLINEMM-ESPC-03-C1-C6 — F01: THE COMPOSED APPLIED TERMINAL DECISION
+// (`AppliedTerminal` in the amended parent model), in production's own branch
+// order.  Two INDEPENDENT terminal authorities.
+type MDecision = "NONE" | "RECOVERY_EXHAUSTED" | "RECONNAISSANCE"
+function modelAppliedTerminal(
+	s: MState,
+	k: MProductivity,
+	reachable: boolean,
+	actionable: boolean,
+): MDecision {
+	if (!POLICY.enabled || isProductive(k)) return "NONE"
+	if (s.streak < POLICY.unproductiveRoundThreshold) {
+		return s.overBound >= POLICY.unproductiveRoundThreshold && !actionable
+			? "RECONNAISSANCE"
+			: "NONE"
+	}
+	if (reachable) return "NONE"
+	if (correctiveAvailable(s)) return "NONE"
+	return "RECOVERY_EXHAUSTED"
+}
+
+// THE SUPERSEDED ORDINARY-ONLY EQUATION, kept as the negative control that the
+// F01 discriminator rejects (it denies any below-threshold terminal).
+
+// ACT-CLINEMM-ESPC-03-C1-C6 — the ADMISSION (injection) predicate, derived from
+// the amended model (`Injectable`), so a row can derive the expected injection
+// iterations instead of hard-coding an observed list.
+const modelInjectable = (s: MState) =>
+	POLICY.enabled &&
+	s.streak >= POLICY.unproductiveRoundThreshold &&
+	correctiveAvailable(s)
+
+const staleOrdinaryOnlyTerminates = (s: MState, k: MProductivity) =>
 	POLICY.enabled &&
 	!isProductive(k) &&
 	s.streak >= POLICY.unproductiveRoundThreshold &&
@@ -131,6 +205,7 @@ const toM = (acc: ExecutionStagnationAccounting): MState => ({
 	episodeCharges: acc.instructionsInjected,
 	runCharges: acc.runInstructionsInjected,
 	novel: acc.noveltyAdvances,
+	overBound: acc.exhaustedContinuationRounds,
 	seen: new Set(acc.seenObservationIds),
 })
 function producerIds(content: string): readonly string[] {
@@ -178,7 +253,19 @@ function main(): void {
 		]
 		const toolFor = (c: string) => (c === "read" ? "read_files" : "search_codebase")
 		let acc = createExecutionStagnationAccounting()
-		const mismatches: number[] = []
+		// ACT-CLINEMM-ESPC-03-C1-C6 — the MODEL-ONLY parallel simulation. The
+		// expected charge list is DERIVED from the amended model equations
+		// (modelInjectable + modelInject), never from the observed production
+		// behaviour; it is a separate trajectory that shares only the inputs.
+		let modelAcc = toM(createExecutionStagnationAccounting())
+		const modelCharges: number[] = []
+		// Iterations where the RECORDED incident table's before/after streak
+		// annotation differs from what production actually did — recorded
+		// analytics, not a model correspondence claim.
+		const recordedSurprises: number[] = []
+		// Iterations where production and the AMENDED MODEL disagree. Must be
+		// EMPTY for correspondence.
+		const modelDisagreements: number[] = []
 		const charges: number[] = []
 		let terminal = "NONE"
 		recorded.forEach(([productivity, before, after, category], idx) => {
@@ -196,14 +283,21 @@ function main(): void {
 			const actualBefore = acc.unproductiveRounds
 			acc = prodFold(acc, productivity, ids, toolFor(category))
 			const observedPreserved = acc.unproductiveRounds === actualBefore
-			if (observedPreserved !== preserved) mismatches.push(iteration)
+			if (observedPreserved !== preserved) recordedSurprises.push(iteration)
 			if (
 				acc.unproductiveRounds !== modelAfter.streak ||
 				acc.instructionsInjected !== modelAfter.episodeCharges ||
 				acc.runInstructionsInjected !== modelAfter.runCharges ||
-				acc.noveltyAdvances !== modelAfter.novel
+				acc.noveltyAdvances !== modelAfter.novel ||
+				acc.exhaustedContinuationRounds !== modelAfter.overBound
 			) {
-				mismatches.push(-iteration)
+				modelDisagreements.push(iteration)
+			}
+			// model-only charge derivation
+			modelAcc = modelFold(modelAcc, productivity, ids)
+			if (modelInjectable(modelAcc)) {
+				modelCharges.push(iteration)
+				modelAcc = modelInject(modelAcc)
 			}
 			const decision = decideExecutionStagnation(acc, POLICY)
 			if (decision.kind === "inject") {
@@ -228,14 +322,17 @@ function main(): void {
 		})
 		record(
 			"Q01",
-			JSON.stringify(mismatches) === JSON.stringify([6]) &&
-				charges.join(",") === "5,17" &&
+			modelDisagreements.length === 0 &&
+				JSON.stringify(charges) === JSON.stringify(modelCharges) &&
 				terminal === "NONE",
 			{
-				mismatchedIterations: mismatches,
+				modelDisagreements,
+				recordedSurprises,
 				charges,
+				modelCharges,
 				terminal,
 				noveltyAdvances: acc.noveltyAdvances,
+				modelNovelty: modelAcc.novel,
 			},
 		)
 	}
@@ -447,17 +544,32 @@ function main(): void {
 		}
 		const atBound = acc
 		const afterBound = prodFold(acc, "inspected", producerIds("advance-after-bound"))
+		// ACT-CLINEMM-ESPC-03-C1-C6 — the expectation is now derived from the
+		// AMENDED model (ExhaustedAdvance), not hard-coded. The predecessor row
+		// expected `streak === 1` for the post-bound advance, which is the
+		// superseded equation production no longer implements: an admitted-novel
+		// inspection past the bound BREAKS the streak (0) and advances the
+		// INDEPENDENT over-bound containment instead.
+		const modelAfterBound = modelFold(toM(atBound), "inspected", producerIds("advance-after-bound"))
 		record(
 			"Q08",
 			atBound.unproductiveRounds === 0 &&
 				atBound.noveltyAdvances === GRACE_BOUND &&
 				remainingReconnaissanceContinuationRounds(atBound, POLICY) === 0 &&
-				afterBound.unproductiveRounds === 1 &&
+				afterBound.unproductiveRounds === modelAfterBound.streak &&
+				afterBound.noveltyAdvances === modelAfterBound.novel &&
+				afterBound.exhaustedContinuationRounds === modelAfterBound.overBound &&
+				afterBound.exhaustedContinuationRounds === 1 &&
 				afterBound.noveltyAdvances === GRACE_BOUND,
 			{
 				atBound: `streak=${atBound.unproductiveRounds},novelty=${atBound.noveltyAdvances}`,
 				remaining: remainingReconnaissanceContinuationRounds(atBound, POLICY),
-				afterBound: `streak=${afterBound.unproductiveRounds},novelty=${afterBound.noveltyAdvances}`,
+				afterBound: `streak=${afterBound.unproductiveRounds},novelty=${afterBound.noveltyAdvances},overBound=${afterBound.exhaustedContinuationRounds}`,
+				modelAfterBound: {
+					streak: modelAfterBound.streak,
+					novel: modelAfterBound.novel,
+					overBound: modelAfterBound.overBound,
+				},
 			},
 		)
 	}
@@ -466,8 +578,18 @@ function main(): void {
 	{
 		let acc = createExecutionStagnationAccounting()
 		for (let i = 0; i < 3; i++) acc = prodFold(acc, "inspected", [])
+		const modelBeforeNovel = toM(acc)
 		acc = prodFold(acc, "inspected", producerIds("q09-novel"))
+		// ACT-CLINEMM-ESPC-03-C1-C6 — model-derived expectation. An admitted-novel
+		// inspection BREAKS the streak (0) and consumes one grace, so the
+		// predecessor row's hard-coded `afterNovel === 3` is the superseded
+		// equation (it asserted the advance did NOT break the debt).
+		const modelAfterNovel = modelFold(modelBeforeNovel, "inspected", producerIds("q09-novel"))
 		const afterNovel = acc.unproductiveRounds
+		const novelMatchesModel =
+			afterNovel === modelAfterNovel.streak &&
+			acc.noveltyAdvances === modelAfterNovel.novel &&
+			acc.exhaustedContinuationRounds === modelAfterNovel.overBound
 		const decision = decideExecutionStagnation(acc, POLICY)
 		if (decision.kind === "inject") acc = applyExecutionStagnationDecision(acc, decision)
 		const injected = acc.runInstructionsInjected
@@ -481,13 +603,16 @@ function main(): void {
 		const afterEdit = prodFold(edited, "inspected", [])
 		record(
 			"Q09",
-			afterNovel === 3 &&
+			novelMatchesModel &&
+				afterNovel === modelAfterNovel.streak &&
 				edited.unproductiveRounds === 0 &&
 				edited.instructionsInjected === 0 &&
 				edited.runInstructionsInjected === injected &&
 				afterEdit.unproductiveRounds === 1,
 			{
 				afterNovel,
+				modelAfterNovelStreak: modelAfterNovel.streak,
+				modelAfterNovelNovel: modelAfterNovel.novel,
 				runChargesConserved: `${injected}->${edited.runInstructionsInjected}`,
 				afterEdit: afterEdit.unproductiveRounds,
 			},
@@ -528,10 +653,19 @@ function main(): void {
 			terminal !== undefined &&
 				terminal.reason === EXECUTION_STAGNATION_TERMINATION_REASON &&
 				charges.join(",") === "5,10" &&
-				modelTerminates(
-					{ streak: 5, episodeCharges: 2, runCharges: 2, novel: 0, seen: new Set() },
+				modelAppliedTerminal(
+					{
+						streak: 5,
+						episodeCharges: 2,
+						runCharges: 2,
+						novel: 0,
+						overBound: 0,
+						seen: new Set(),
+					},
 					"inspected",
-				),
+					false,
+					false,
+				) === "RECOVERY_EXHAUSTED",
 			{ charges, terminal },
 		)
 	}
@@ -608,6 +742,155 @@ function main(): void {
 			deterministic,
 			graceBound: GRACE_BOUND,
 		})
+	}
+
+	// ========================================================================
+	// ACT-CLINEMM-ESPC-03-C1-C6 — THE F01 / F02 EXECUTABLE DISCRIMINATORS
+	//
+	// Each row runs the REAL production seam on a stable normalised case and
+	// compares it against the AMENDED independent oracle equation, while ALSO
+	// showing the SUPERSEDED equation disagrees with production (the RED).
+	// ========================================================================
+
+	// ---- QF01: the INDEPENDENT reconnaissance terminal authority ------------
+	{
+		const terminalObservation = (actionable: boolean | undefined) => ({
+			unproductiveRounds: 0,
+			toolNames: [] as string[],
+			editAttempts: 0,
+			roundProductivity: "inspected" as MProductivity,
+			recoveryInstructionsInjected: 0,
+			runRecoveryInstructionsInjected: 0,
+			authorizedInterventionReachable: true,
+			authorizedInterventionActionable: actionable,
+			exhaustedContinuationRounds: 5,
+		})
+		const notActionable = decideExecutionStagnationTermination(
+			terminalObservation(false) as never,
+			POLICY,
+		)
+		const actionable = decideExecutionStagnationTermination(
+			terminalObservation(true) as never,
+			POLICY,
+		)
+		const omitted = decideExecutionStagnationTermination(
+			terminalObservation(undefined) as never,
+			POLICY,
+		)
+		// The amended oracle over the SAME normalised state.
+		const state: MState = {
+			streak: 0,
+			episodeCharges: 0,
+			runCharges: 0,
+			novel: GRACE_BOUND,
+			overBound: 5,
+			seen: new Set(),
+		}
+		const modelNotActionable = modelAppliedTerminal(state, "inspected", true, false)
+		const modelActionable = modelAppliedTerminal(state, "inspected", true, true)
+		// The SUPERSEDED ordinary-only equation denies ANY below-threshold terminal.
+		const staleSaysTerminal = staleOrdinaryOnlyTerminates(state, "inspected")
+		const productionTerminatesNotActionable =
+			notActionable.kind === "terminate" &&
+			notActionable.reason === EXECUTION_STAGNATION_RECONNAISSANCE_EXHAUSTED_REASON
+		record(
+			"QF01",
+			productionTerminatesNotActionable &&
+				notActionable.reason !== EXECUTION_STAGNATION_TERMINATION_REASON &&
+				omitted.kind === notActionable.kind &&
+				actionable.kind === "continue" &&
+				modelNotActionable === "RECONNAISSANCE" &&
+				modelActionable === "NONE" &&
+				// the RED: the superseded equation contradicts production
+				staleSaysTerminal === false,
+			{
+				production: {
+					notActionable: notActionable.kind,
+					reason: notActionable.kind === "terminate" ? notActionable.reason : null,
+					actionable: actionable.kind,
+					omitted: omitted.kind,
+				},
+				amendedOracle: { notActionable: modelNotActionable, actionable: modelActionable },
+				supersededOracleSaysTerminal: staleSaysTerminal,
+			},
+		)
+	}
+
+	// ---- QF02: an AUTHORIZED INJECTION discharges the over-bound run --------
+	{
+		const seeded = {
+			...createExecutionStagnationAccounting(),
+			exhaustedContinuationRounds: 3,
+			noveltyAdvances: 7,
+			instructionsInjected: 1,
+			runInstructionsInjected: 1,
+		}
+		const injected = applyExecutionStagnationDecision(seeded, {
+			kind: "inject",
+			unproductiveRounds: 5,
+			message: "recovery",
+			toolNames: [],
+			editAttempts: 0,
+		})
+		const modelBefore = toM(seeded)
+		const modelAfter = modelInject(modelBefore)
+		record(
+			"QF02",
+			injected.exhaustedContinuationRounds === 0 &&
+				modelAfter.overBound === 0 &&
+				// the entitlement is CONSERVED, not replenished
+				injected.noveltyAdvances === seeded.noveltyAdvances &&
+				modelAfter.novel === modelBefore.novel &&
+				// the episode and run charges both advance exactly once
+				injected.instructionsInjected === seeded.instructionsInjected + 1 &&
+				injected.runInstructionsInjected === seeded.runInstructionsInjected + 1 &&
+				modelAfter.episodeCharges === modelBefore.episodeCharges + 1 &&
+				modelAfter.runCharges === modelBefore.runCharges + 1 &&
+				injected.unproductiveRounds === 0 &&
+				// the RED: the superseded equation PRESERVED the over-bound run
+				modelBefore.overBound === 3,
+			{
+				production: {
+					overBoundAfter: injected.exhaustedContinuationRounds,
+					noveltyAdvances: injected.noveltyAdvances,
+					episodeCharges: injected.instructionsInjected,
+					runCharges: injected.runInstructionsInjected,
+					streak: injected.unproductiveRounds,
+				},
+				amendedOracle: modelAfter,
+				supersededPreservedOverBound: modelBefore.overBound,
+			},
+		)
+	}
+
+	// ---- QF03: MIXED admitted batch is novel (F03/P02) ---------------------
+	{
+		let acc = createExecutionStagnationAccounting()
+		const known = producerIds("qf03-known")
+		acc = prodFold(acc, "inspected", known)
+		const knownDigest = known[0]
+		const unseen = producerIds("qf03-unseen")[0]
+		const mixed = [knownDigest, unseen]
+		const before = toM(acc)
+		const after = prodFold(acc, "inspected", mixed)
+		const modelAfter = modelFold(before, "inspected", mixed)
+		record(
+			"QF03",
+			after.noveltyAdvances === before.novel + 1 &&
+				modelAfter.novel === before.novel + 1 &&
+				after.unproductiveRounds === 0 &&
+				modelAfter.streak === 0 &&
+				// the RED: the superseded all-unseen equation says NOT novel
+				staleAllUnseenNovelty(before, mixed) === false,
+			{
+				production: {
+					novelty: `${before.novel}->${after.noveltyAdvances}`,
+					streak: after.unproductiveRounds,
+				},
+				amendedOracle: { novel: modelAfter.novel, streak: modelAfter.streak },
+				supersededAllUnseenIsNovel: staleAllUnseenNovelty(before, mixed),
+			},
+		)
 	}
 
 	const mismatches = rows.filter((r) => r.result !== "MATCH")

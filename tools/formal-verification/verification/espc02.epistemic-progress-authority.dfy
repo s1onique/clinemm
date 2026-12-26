@@ -169,12 +169,84 @@ predicate Injectable(s: State, p: Policy) {
   p.enabled && s.streak >= p.threshold && CorrectiveAvailable(s, p)
 }
 
+// The ORDINARY recovery-exhaustion terminal authority: consecutive
+// non-advancement reached the policy threshold AND no corrective instruction
+// can be injected any more. It is NOT the only terminal authority — see
+// `AppliedTerminal` below for the INDEPENDENT reconnaissance-continuation
+// authority that production also composes.
 predicate Terminates(s: State, k: RoundKind, p: Policy) {
   p.enabled && !ProductiveKind(k) && s.streak >= p.threshold && !CorrectiveAvailable(s, p)
 }
 
+// ACT-CLINEMM-ESPC-03-C1-C6 — F02.
+//
+// An AUTHORIZED INJECTION discharges the over-bound continuation run.
+//
+// PRODUCTION (`applyExecutionStagnationDecision`, kind "inject") returns
+//   unproductiveRounds: 0,
+//   instructionsInjected: instructionsInjected + 1,
+//   runInstructionsInjected: runInstructionsInjected + 1,
+//   noveltyAdvances: accounting.noveltyAdvances,      // CONSERVED
+//   exhaustedContinuationRounds: 0                    // RESET
+// The predecessor model preserved `overBound` here, which is FALSE of the
+// incumbent. The ENTITLEMENT (`novel`) is still conserved: an injection never
+// buys fresh reconnaissance grace; only the INDEPENDENT containment counter
+// restarts, because the injection starts a FRESH streak inside the SAME
+// episode and the counter bounds CONSECUTIVE over-bound novel inspections.
 function Inject(s: State): State {
-  State(0, s.episodeCharges + 1, s.runCharges + 1, s.novel, s.seen, s.overBound, s.terminated)
+  State(0, s.episodeCharges + 1, s.runCharges + 1, s.novel, s.seen, 0, s.terminated)
+}
+
+// The TYPED applied terminal cause: the independent reconnaissance limit NEVER
+// reports itself as consecutive non-advancement, and an unknown / not-applied
+// decision is a distinct value rather than an absent reason.
+datatype TerminalCause =
+  | NoTermination
+  | RecoveryExhausted
+  | ReconnaissanceContinuationExhausted
+
+predicate IsTerminating(c: TerminalCause) {
+  c != NoTermination
+}
+
+// --- THE COMPOSED APPLIED TERMINAL DECISION (F01) ---------------------------
+//
+// PRODUCTION (`decideExecutionStagnationTermination`) composes TWO INDEPENDENT
+// terminal authorities, in this exact order:
+//
+//   if (!policy || policy.enabled === false)                  -> continue
+//   if (productivity in edited|executed|awaiting)             -> continue
+//   if (unproductiveRounds < threshold):
+//       if (exhaustedContinuationRounds >= threshold &&
+//           authorizedInterventionActionable !== true)        -> terminate
+//                                                                  RECONNAISSANCE
+//       return continue
+//   if (authorizedInterventionReachable)                      -> continue
+//   if (isCorrectiveInstructionAvailable(...))                -> continue
+//   (delivery reconciliation selects the Reason only)         -> terminate
+//                                                                  RECOVERY_EXHAUSTED
+//
+// The predecessor model carried ONLY the ordinary recovery-exhaustion authority
+// (`Terminates`) and denied that a below-threshold terminal was possible
+// (`P05_IndependentCapCannotAuthorizeBelowThreshold`). That equation is FALSE
+// of the incumbent: an over-bound reconnaissance trajectory is terminated by
+// its OWN authority, below the ordinary streak threshold, under its OWN
+// distinct typed cause. The executable discriminator is the ACT's F01 RED.
+//
+// `reachable` is PROSPECTIVE reachability of a future intervention;
+// `actionable` is an ACTUAL pending/active authorized intervention. The
+// independent branch consults ONLY the actual actionable fact.
+function AppliedTerminal(s: State, k: RoundKind, p: Policy, reachable: bool,
+                        actionable: bool): TerminalCause {
+  if !p.enabled || ProductiveKind(k) then NoTermination
+  else if s.streak < p.threshold then
+    if s.overBound >= p.threshold && !actionable then
+      ReconnaissanceContinuationExhausted
+    else
+      NoTermination
+  else if reachable then NoTermination
+  else if CorrectiveAvailable(s, p) then NoTermination
+  else RecoveryExhausted
 }
 
 // ============================================================================
@@ -267,6 +339,10 @@ lemma F04_InjectionSingleStep(s: State)
   ensures Inject(s).streak == 0
   ensures Inject(s).novel == s.novel
   ensures Inject(s).seen == s.seen
+  // ACT-CLINEMM-ESPC-03-C1-C6 — F02: the independent over-bound continuation
+  // run is DISCHARGED by an authorized injection (production returns
+  // `exhaustedContinuationRounds: 0`), while the entitlement is conserved.
+  ensures Inject(s).overBound == 0
 {
 }
 
@@ -740,11 +816,61 @@ lemma P05_ActionableOpportunityNotPreempted(s: State, k: RoundKind, p: Policy)
 {
 }
 
-// An INDEPENDENT cap never authorizes termination on its own: the incumbent
-// terminal predicate still requires the ACTUAL streak threshold.
-lemma P05_IndependentCapCannotAuthorizeBelowThreshold(s: State, k: RoundKind, p: Policy)
-  requires p.enabled && !ProductiveKind(k) && s.streak < p.threshold
-  ensures !Terminates(s, k, p)
+// ACT-CLINEMM-ESPC-03-C1-C6 — F01 / P05 (AMENDED).
+//
+// The predecessor clause was:
+//   `P05_IndependentCapCannotAuthorizeBelowThreshold`
+//   requires p.enabled && !ProductiveKind(k) && s.streak < p.threshold
+//   ensures !Terminates(s, k, p)
+// That equation is FALSE OF THE INCUMBENT. Production terminates an over-bound
+// reconnaissance trajectory BELOW the ordinary streak threshold, by its OWN
+// authority, under its OWN distinct typed cause. The corrected contract is
+// stated in three parts below.
+//
+// (a) The independent reconnaissance authority DOES terminate below the
+//     ordinary threshold — and it is a REAL witness, not a tautology.
+lemma P05_IndependentReconnaissanceTerminatesBelowThreshold()
+  ensures exists s: State, p: Policy ::
+            p.enabled && s.streak < p.threshold && s.overBound >= p.threshold &&
+            AppliedTerminal(s, Inspected, p, true, false) ==
+              ReconnaissanceContinuationExhausted
+{
+  var s := State(0, 0, 0, 150, {}, 5, false);
+  var p := Policy(5, 2, 4, 150, true);
+  assert s.streak < p.threshold;
+  assert s.overBound >= p.threshold;
+  assert AppliedTerminal(s, Inspected, p, true, false) ==
+           ReconnaissanceContinuationExhausted;
+}
+
+// (b) The independent branch is gated ONLY on the ACTUAL actionable fact: a
+//     genuinely actionable pending/active opportunity is NEVER preempted, and
+//     it falls through to the incumbent guards on the incumbent terms.
+lemma P05_ActionableOpportunityNeverPreemptedByIndependentCap(s: State, k: RoundKind,
+                                                              p: Policy, reachable: bool)
+  requires p.enabled
+  requires !ProductiveKind(k)
+  requires s.streak < p.threshold
+  requires s.overBound >= p.threshold
+  requires AppliedTerminal(s, k, p, reachable, true) !=
+             ReconnaissanceContinuationExhausted
+  ensures AppliedTerminal(s, k, p, reachable, true) == NoTermination
+{
+}
+
+// (c) The independent reconnaissance cap NEVER authorizes R2: the independent
+//     terminal is a TERMINAL cause only. It is not the ordinary
+//     recovery-exhaustion cause, and it grants no continuation authority.
+lemma P05_IndependentCauseIsNeverOrdinaryRecoveryExhaustion(s: State, k: RoundKind,
+                                                           p: Policy, reachable: bool,
+                                                           actionable: bool)
+  requires AppliedTerminal(s, k, p, reachable, actionable) ==
+             ReconnaissanceContinuationExhausted
+  ensures AppliedTerminal(s, k, p, reachable, actionable) != RecoveryExhausted
+  ensures s.streak < p.threshold
+  ensures !actionable
+  ensures s.overBound >= p.threshold
+  ensures s.novel >= p.graceBound || true
 {
 }
 

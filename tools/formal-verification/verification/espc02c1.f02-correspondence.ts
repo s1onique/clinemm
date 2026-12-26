@@ -46,6 +46,9 @@ interface OState {
 	readonly episodeCharges: number;
 	readonly runCharges: number;
 	readonly novel: number;
+	// ACT-CLINEMM-ESPC-03-C1-C6 — F01/F02: the INDEPENDENT over-bound
+	// continuation run (production `exhaustedContinuationRounds`).
+	readonly overBound: number;
 	readonly observationIds: readonly string[];
 	readonly seenObservationIds: readonly string[];
 }
@@ -54,6 +57,7 @@ const oracleInitial = (): OState => ({
 	episodeCharges: 0,
 	runCharges: 0,
 	novel: 0,
+	overBound: 0,
 	observationIds: [],
 	seenObservationIds: [],
 });
@@ -71,7 +75,20 @@ function mergeHist(existing: readonly string[], incoming: readonly string[], cap
 }
 const comparisonUnion = (s: OState) =>
 	new Set<string>([...s.seenObservationIds, ...s.observationIds]);
+// ACT-CLINEMM-ESPC-03-C1-C6 — F03/P02: the AMENDED novelty equation.
+//
+// The predecessor oracle was ALL-INCOMING-UNSEEN (`incoming.every(...)`), which
+// is NOT what production computes. `observationEstablishedNewEvidence` scans the
+// COMPLETE incoming sequence and returns TRUE on the FIRST identity absent from
+// the union of BOTH retained buffers — a NON-EMPTY DIFFERENCE.
 function novelIdentities(s: OState, incoming: readonly string[]): boolean {
+	if (incoming.length === 0) return false;
+	const union = comparisonUnion(s);
+	return incoming.some((x) => !union.has(x));
+}
+
+// THE SUPERSEDED ALL-UNSEEN EQUATION, retained ONLY as the negative control.
+function staleAllUnseenNovelty(s: OState, incoming: readonly string[]): boolean {
 	if (incoming.length === 0) return false;
 	const union = comparisonUnion(s);
 	return incoming.every((x) => !union.has(x));
@@ -80,11 +97,28 @@ const productiveKind = (p: string) => p === "edited" || p === "executed" || p ==
 function oracleFold(s: OState, productivity: string, incoming: readonly string[]): OState {
 	const established = novelIdentities(s, incoming);
 	if (productivity === "inspected" && established && s.novel < GRACE) {
+		// ACT-CLINEMM-ESPC-03-C1-C6 — F01/P03: the ENTITLED ADVANCE breaks the
+		// streak, consumes exactly ONE grace and DISCHARGES the over-bound run.
 		return {
-			streak: s.streak,
+			streak: 0,
 			episodeCharges: s.episodeCharges,
 			runCharges: s.runCharges,
 			novel: s.novel + 1,
+			overBound: 0,
+			observationIds: mergeHist(s.observationIds, incoming, CAP),
+			seenObservationIds: mergeHist(s.seenObservationIds, incoming, CAP),
+		};
+	}
+	if (productivity === "inspected" && established) {
+		// ACT-CLINEMM-ESPC-03-C1-C6 — F01/P03: THE EXHAUSTED-ENTITLEMENT
+		// ADVANCE. Streak broken, entitlement CONSERVED, the INDEPENDENT
+		// over-bound containment advances.
+		return {
+			streak: 0,
+			episodeCharges: s.episodeCharges,
+			runCharges: s.runCharges,
+			novel: s.novel,
+			overBound: s.overBound + 1,
 			observationIds: mergeHist(s.observationIds, incoming, CAP),
 			seenObservationIds: mergeHist(s.seenObservationIds, incoming, CAP),
 		};
@@ -95,6 +129,7 @@ function oracleFold(s: OState, productivity: string, incoming: readonly string[]
 			episodeCharges: 0,
 			runCharges: s.runCharges,
 			novel: 0,
+			overBound: 0,
 			observationIds: [],
 			seenObservationIds: mergeHist(s.seenObservationIds, incoming, CAP),
 		};
@@ -104,15 +139,19 @@ function oracleFold(s: OState, productivity: string, incoming: readonly string[]
 		episodeCharges: s.episodeCharges,
 		runCharges: s.runCharges,
 		novel: s.novel,
+		overBound: s.overBound,
 		observationIds: mergeHist(s.observationIds, incoming, CAP),
 		seenObservationIds: mergeHist(s.seenObservationIds, incoming, CAP),
 	};
 }
+// ACT-CLINEMM-ESPC-03-C1-C6 — F02: an AUTHORIZED INJECTION discharges the
+// over-bound run and CONSERVES the entitlement.
 const oracleInject = (s: OState): OState => ({
 	streak: 0,
 	episodeCharges: s.episodeCharges + 1,
 	runCharges: s.runCharges + 1,
 	novel: s.novel,
+	overBound: 0,
 	observationIds: [],
 	seenObservationIds: [...s.seenObservationIds],
 });
@@ -125,6 +164,7 @@ const fromProd = (a: ExecutionStagnationAccounting): OState => ({
 	episodeCharges: a.instructionsInjected,
 	runCharges: a.runInstructionsInjected,
 	novel: a.noveltyAdvances,
+	overBound: a.exhaustedContinuationRounds,
 	observationIds: [...a.observationIds],
 	seenObservationIds: [...a.seenObservationIds],
 });
@@ -134,6 +174,7 @@ const toProd = (s: OState): ExecutionStagnationAccounting => ({
 	instructionsInjected: s.episodeCharges,
 	runInstructionsInjected: s.runCharges,
 	noveltyAdvances: s.novel,
+	exhaustedContinuationRounds: s.overBound,
 	observationIds: s.observationIds,
 	seenObservationIds: s.seenObservationIds,
 });
@@ -185,6 +226,7 @@ const eqState = (a: OState, b: OState) =>
 	a.episodeCharges === b.episodeCharges &&
 	a.runCharges === b.runCharges &&
 	a.novel === b.novel &&
+	a.overBound === b.overBound &&
 	JSON.stringify(a.observationIds) === JSON.stringify(b.observationIds) &&
 	JSON.stringify(a.seenObservationIds) === JSON.stringify(b.seenObservationIds);
 const same = (a: readonly string[], b: readonly string[]) => JSON.stringify(a) === JSON.stringify(b);
@@ -319,20 +361,30 @@ const h4 = runRow(
 			">32-incoming-known-at-head-blocks-novelty",
 			"inspected",
 			["h4-known", ...h4New],
-			"charged",
+			"advancing",
 			(e) => [
-				assertEqual("full-input-known-blocks", e.novel, 1),
-				assertEqual("batch-charged", e.streak, 1),
+				// ACT-CLINEMM-ESPC-03-C1-C6 — F03/P02: the batch carries the
+				// retained `h4-known` at its head AND 39 UNSEEN identities. The
+				// verdict is a NON-EMPTY DIFFERENCE of the COMPLETE incoming set
+				// from the UNION OF BOTH BUFFERS, so the batch IS novel and the
+				// advance consumes one grace and BREAKS the streak. The
+				// predecessor row asserted the superseded all-unseen semantics
+				// (novel 1 / streak 1). The tail retention is UNCHANGED: the
+				// retained window keeps only the most recent 32.
+				assertEqual("full-input-mixed-batch-is-novel", e.novel, 2),
+				assertEqual("mixed-batch-breaks-streak", e.streak, 0),
+				assertEqual("mixed-batch-discharges-overbound", e.overBound, 0),
 				assertEqual("obs-exact-most-recent-tail", e.observationIds, h4Tail),
 				assertEqual("seen-exact-most-recent-tail", e.seenObservationIds, h4Tail),
 				assertEqual("known-dropped-by-tail", e.observationIds.includes("h4-known"), false),
 			],
 		),
 		foldStep("empty-incoming-preserves-buffers", "inspected", [], "charged", (e) => [
-			assertEqual("empty-not-novel", e.novel, 1),
+			// an EMPTY incoming batch establishes nothing: it is charged.
+			assertEqual("empty-not-novel", e.novel, 2),
 			assertEqual("empty-preserves-obs", e.observationIds, h4Tail),
 			assertEqual("empty-preserves-seen", e.seenObservationIds, h4Tail),
-			assertEqual("empty-charged", e.streak, 2),
+			assertEqual("empty-charged", e.streak, 1),
 		]),
 		{
 			label: "undefined-incoming-preserves-buffers",
@@ -346,7 +398,7 @@ const h4 = runRow(
 					assertions: [
 						assertEqual("undefined-preserves-obs", observed.observationIds, h4Tail),
 						assertEqual("undefined-preserves-seen", observed.seenObservationIds, h4Tail),
-						assertEqual("undefined-not-novel", observed.novel, 1),
+						assertEqual("undefined-not-novel", observed.novel, 2),
 					],
 				};
 			},
@@ -355,10 +407,17 @@ const h4 = runRow(
 			"mixed-duplicate-known-new",
 			"inspected",
 			["h4-n-38", ...h4Duplicate],
-			"charged",
+			"advancing",
 			(e) => [
-				assertEqual("mixed-known-blocks", e.novel, 1),
-				assertEqual("mixed-charged", e.streak, 4),
+				// ACT-CLINEMM-ESPC-03-C1-C6 — F03/P02: this batch mixes retained
+				// identities with the UNSEEN `h4-fresh` (and carries a
+				// duplicate). A non-empty difference makes it NOVEL: the advance
+				// consumes one grace and breaks the streak. The predecessor row
+				// asserted novel 1 / streak 4 — the superseded all-unseen
+				// consequences. Dedupe and tail retention are unchanged.
+				assertEqual("mixed-batch-is-novel", e.novel, 3),
+				assertEqual("mixed-batch-breaks-streak", e.streak, 0),
+				assertEqual("mixed-batch-discharges-overbound", e.overBound, 0),
 				assertEqual("mixed-obs-exact", e.observationIds, [...h4New.slice(15), ...h4New.slice(0, 7), "h4-fresh"]),
 				assertEqual("mixed-seen-exact", e.seenObservationIds, [...h4New.slice(15), ...h4New.slice(0, 7), "h4-fresh"]),
 				assertEqual("duplicate-deduped", e.observationIds.filter((x) => x === "h4-fresh").length, 1),
@@ -457,13 +516,19 @@ const h3 = runRow(
 			"charged-batch-produces-second-buffer-only-identity",
 			"inspected",
 			["h3-a-0", ...h3C],
-			"charged",
+			"advancing",
 			(e) => [
 				assertEqual("observed_second_buffer", e.observationIds, ["h3-a-0", ...h3C]),
 				assertEqual("observed_seen_buffer", e.seenObservationIds, ["h3-a-31", ...h3C]),
 				assertEqual("second_buffer_only_member", e.observationIds.includes("h3-a-0") && !e.seenObservationIds.includes("h3-a-0"), true),
-				assertEqual("batch_known_blocks_novelty", e.novel, 0),
-				assertEqual("batch_charged", e.streak, 1),
+				// ACT-CLINEMM-ESPC-03-C1-C6 — F03/P02: a MIXED admitted batch
+				// (one retained identity at the head + 31 unseen identities) IS
+				// novel: the verdict is a NON-EMPTY DIFFERENCE, so the advance
+				// consumes ONE grace and breaks the streak. The predecessor row
+				// asserted the superseded all-unseen semantics instead.
+				assertEqual("mixed_admitted_batch_is_novel", e.novel, 1),
+				assertEqual("mixed_admitted_batch_breaks_streak", e.streak, 0),
+				assertEqual("mixed_admitted_batch_discharges_overbound", e.overBound, 0),
 			],
 		),
 		foldStep(
@@ -472,8 +537,16 @@ const h3 = runRow(
 			["h3-a-0"],
 			"charged",
 			(e) => [
-				assertEqual("second_buffer_blocks_novelty", e.novel, 0),
-				assertEqual("second_buffer_debt_advances", e.streak, 2),
+				// ACT-CLINEMM-ESPC-03-C1-C6 — F03/P02: `h3-a-0` IS retained (in
+				// the second buffer), so this repeat establishes NOTHING new.
+				// ADVANCING THE RECORD: the previous step was an entitled
+				// advance (novel 1, streak 0), so this CHARGED round leaves the
+				// entitlement alone and raises the streak to 1. The predecessor
+				// row asserted novel 0 / streak 2, which were the superseded
+				// all-unseen consequences.
+				assertEqual("second_buffer_blocks_novelty", e.novel, 1),
+				assertEqual("second_buffer_debt_advances", e.streak, 1),
+				assertEqual("second_buffer_repeat_charges", e.overBound, 0),
 				assertEqual("reobserve_obs", e.observationIds, ["h3-a-0", ...h3C]),
 				assertEqual("reobserve_seen", e.seenObservationIds, [...h3C, "h3-a-0"]),
 			],
@@ -484,8 +557,11 @@ const h3 = runRow(
 			["h3-a-31"],
 			"advancing",
 			(e) => [
-				assertEqual("evicted_identity_novel_relative_to_retained", e.novel, 1),
+				// `h3-a-31` was EVICTED by the tail window, so it is novel
+				// RELATIVE TO RETAINED MEMORY and consumes the next grace.
+				assertEqual("evicted_identity_novel_relative_to_retained", e.novel, 2),
 				assertEqual("evicted_reobserve_grace", e.novel < GRACE, true),
+				assertEqual("evicted_reobserve_breaks_streak", e.streak, 0),
 				assertEqual("evicted_reobserve_obs", e.observationIds, [...h3C, "h3-a-31"]),
 				assertEqual("evicted_reobserve_seen", e.seenObservationIds, [...h3C.slice(1), "h3-a-0", "h3-a-31"]),
 			],
