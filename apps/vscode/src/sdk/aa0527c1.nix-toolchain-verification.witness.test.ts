@@ -444,11 +444,16 @@ describe("AA-05-27-C1 N2 — positive composed flow (producer -> provider -> con
 		)
 		const output = await runThroughTool(tool, "nix --version")
 		const nixLine = readinessLine(output, "nix")
-		expect(nixLine).toContain("readiness=KNOWN_AVAILABLE")
-		expect(nixLine).toContain("reason=TRUSTED_OBSERVATION_OBSERVED_AVAILABLE")
-		// Original four stay independent: bun observed available, the rest absent.
-		expect(readinessLine(output, "bun")).toContain("readiness=KNOWN_AVAILABLE")
-		expect(readinessLine(output, "node")).toContain("readiness=KNOWN_UNAVAILABLE")
+		// AA-05-32-C3-C2 W2 — ROUTE WITHHOLDING control: the verifier's trusted
+		// receipt is conserved (asserted above), but the ORDINARY foreground
+		// terminal route cannot bind what it actually consumed, so the consumer
+		// withholds instead of promoting from the host provider's snapshot.
+		expect(nixLine).not.toContain("readiness=KNOWN_AVAILABLE")
+		expect(nixLine).toContain("readiness=UNKNOWN")
+		expect(nixLine).toContain("reason=EFFECTIVE_CONTEXT_UNESTABLISHED")
+		// Original four stay independent: each is withheld for the same reason.
+		expect(readinessLine(output, "bun")).not.toContain("readiness=KNOWN_AVAILABLE")
+		expect(readinessLine(output, "node")).not.toContain("readiness=KNOWN_UNAVAILABLE")
 
 		// Bounded operator report: names nix, discloses no path/output/version.
 		const report = formatToolchainVerificationReportLines(result)
@@ -487,8 +492,12 @@ describe("AA-05-27-C1 N3 — genuine negative vs failed/inconclusive", () => {
 		)
 		const output = await runThroughTool(tool, "nix --version")
 		const nixLine = readinessLine(output, "nix")
-		expect(nixLine).toContain("readiness=KNOWN_UNAVAILABLE")
-		expect(nixLine).toContain("reason=TRUSTED_OBSERVATION_OBSERVED_UNAVAILABLE")
+		// AA-05-32-C3-C2 W2: the producer's verified ABSENCE is conserved (asserted
+		// above), but the ordinary terminal route withholds rather than claiming a
+		// negative for an unestablished launch context.
+		expect(nixLine).not.toContain("readiness=KNOWN_UNAVAILABLE")
+		expect(nixLine).not.toContain("readiness=KNOWN_AVAILABLE")
+		expect(nixLine).toContain("reason=EFFECTIVE_CONTEXT_UNESTABLISHED")
 		emitObs("n3-negative-resolution", {
 			outcome: nix?.outcome ?? "",
 			recorded: nix?.recorded === true,
@@ -638,7 +647,11 @@ describe("AA-05-27-C1 N4 — context / freshness / lifecycle", () => {
 		)
 		const after = await runThroughTool(tool2, "nix --version")
 		const afterLine = readinessLine(after, "nix")
-		expect(afterLine).toContain("readiness=KNOWN_AVAILABLE")
+		// AA-05-32-C3-C2 W2 — ROUTE WITHHOLDING control: after a real verification
+		// the ordinary foreground terminal route still withholds (it cannot bind
+		// what that launch consumed); the receipt is conserved on the provider.
+		expect(afterLine).not.toContain("readiness=KNOWN_AVAILABLE")
+		expect(afterLine).toContain("reason=EFFECTIVE_CONTEXT_UNESTABLISHED")
 		emitObs("n4-missing-unknown", {
 			beforeVerdict: parseReadiness(beforeLine).verdict,
 			beforeReason: parseReadiness(beforeLine).reason,

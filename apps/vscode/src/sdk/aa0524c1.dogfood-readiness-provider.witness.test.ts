@@ -175,8 +175,15 @@ describe("AA-05-24-C1 C4 — ordinary dogfood runtime + matching trusted host ob
 		const output = await runThroughTool(tool, "bun -e 'console.log(1)'")
 
 		const bun = readinessLine(output, "bun")
-		expect(bun).toContain("readiness=KNOWN_AVAILABLE")
-		expect(bun).toContain("reason=TRUSTED_OBSERVATION_OBSERVED_AVAILABLE")
+		// AA-05-32-C3-C2 W2 — ROUTE WITHHOLDING control: the ORDINARY foreground
+		// terminal launch cannot bind what it actually consumed (W1 measured that
+		// the launch receives no environment at all), so the ordinary route now
+		// WITHHOLDS instead of promoting from the host provider's snapshot. The
+		// trusted observation itself is conserved and asserted above; the
+		// independently bound consumer positive is covered by the C3 witnesses.
+		expect(bun).not.toContain("readiness=KNOWN_AVAILABLE")
+		expect(bun).toContain("readiness=UNKNOWN")
+		expect(bun).toContain("reason=EFFECTIVE_CONTEXT_UNESTABLISHED")
 
 		// An observation of `bun` never establishes another tool.
 		const bunx = readinessLine(output, "bunx")
@@ -262,7 +269,12 @@ describe("AA-05-24-C1 C2/C3 — mismatched, stale, future or obsolete evidence c
 		const output = await runThroughTool(tool, "bun -e 'console.log(1)'")
 		const bun = readinessLine(output, "bun")
 		expect(bun).toContain("readiness=UNKNOWN")
-		expect(bun).toContain("reason=WRONG_ENVIRONMENT")
+		// AA-05-32-C3-C2 W2: the foreground terminal route withholds before any
+		// label comparison, so the withheld reason is the route's, not
+		// WRONG_ENVIRONMENT. Cross-environment rejection itself is still
+		// measured at the consumer in the C3 witnesses.
+		expect(bun).not.toContain("readiness=KNOWN_AVAILABLE")
+		expect(bun).toContain("reason=EFFECTIVE_CONTEXT_UNESTABLISHED")
 	})
 
 	it("an observation recorded for ANOTHER package/workdir is not positive", async () => {
@@ -279,7 +291,10 @@ describe("AA-05-24-C1 C2/C3 — mismatched, stale, future or obsolete evidence c
 		const output = await runThroughTool(tool, "bun -e 'console.log(1)'")
 		const bun = readinessLine(output, "bun")
 		expect(bun).toContain("readiness=UNKNOWN")
-		expect(bun).toContain("reason=WRONG_PACKAGE")
+		// AA-05-32-C3-C2 W2: the foreground terminal route withholds before any
+		// label comparison; the withheld reason is the route's, not WRONG_PACKAGE.
+		expect(bun).not.toContain("readiness=KNOWN_AVAILABLE")
+		expect(bun).toContain("reason=EFFECTIVE_CONTEXT_UNESTABLISHED")
 	})
 
 	it("a FUTURE observation is refused at host intake", () => {
@@ -378,8 +393,13 @@ describe("AA-05-24-C1 C2/C3 — mismatched, stale, future or obsolete evidence c
 		const tool = await buildRunCommandsTool(provider, createFakeTerminalProcess(FAILING_BUN))
 		const output = await runThroughTool(tool, "bun -e 'console.log(1)'")
 		const node = readinessLine(output, "node")
-		expect(node).toContain("readiness=KNOWN_UNAVAILABLE")
-		expect(node).toContain("reason=TRUSTED_OBSERVATION_OBSERVED_UNAVAILABLE")
+		// AA-05-32-C3-C2 W2 — ROUTE WITHHOLDING control: the authorized NEGATIVE
+		// observation is conserved on the provider (asserted above), but the
+		// ordinary foreground terminal route withholds rather than claiming a
+		// negative for an unestablished launch context.
+		expect(node).not.toContain("readiness=KNOWN_UNAVAILABLE")
+		expect(node).not.toContain("readiness=KNOWN_AVAILABLE")
+		expect(node).toContain("reason=EFFECTIVE_CONTEXT_UNESTABLISHED")
 		// `bun` has NO observation: absence stays UNKNOWN, not "not installed".
 		const bun = readinessLine(output, "bun")
 		expect(bun).toContain("readiness=UNKNOWN")

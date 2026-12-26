@@ -300,14 +300,18 @@ describe("AA-05-24-C2 W1 — allowed operator action + legitimate local fixture 
 		)
 		const output = await runThroughTool(tool, "bun -e 'console.log(1)'")
 
-		// The delivered diagnostic reflects the genuine observation.
+		// The delivered diagnostic reflects the genuine observation: the RECEIPT is
+		// conserved (asserted on the producer result above), but the ORDINARY
+		// foreground terminal route withholds — it cannot bind what that launch
+		// actually consumed (AA-05-32-C3-C2 W2 route-withholding control).
 		const bunLine = readinessLine(output, "bun")
-		expect(bunLine).toContain("readiness=KNOWN_AVAILABLE")
-		expect(bunLine).toContain("reason=TRUSTED_OBSERVATION_OBSERVED_AVAILABLE")
-		// An observation of `bun` never establishes another tool, and the
-		// unavailable fixture tool is KNOWN_UNAVAILABLE (distinct from UNKNOWN).
+		expect(bunLine).not.toContain("readiness=KNOWN_AVAILABLE")
+		expect(bunLine).toContain("readiness=UNKNOWN")
+		expect(bunLine).toContain("reason=EFFECTIVE_CONTEXT_UNESTABLISHED")
+		// An observation of `bun` never establishes another tool; the unavailable
+		// fixture tool is likewise withheld on this route.
 		const bunxLine = readinessLine(output, "bunx")
-		expect(bunxLine).toContain("readiness=KNOWN_UNAVAILABLE")
+		expect(bunxLine).not.toContain("readiness=KNOWN_UNAVAILABLE")
 		// A ready tool is not a test-success receipt: the command outcome is
 		// CONSERVED (exit 127 still surfaces).
 		expect(output).toContain("127")
@@ -533,10 +537,14 @@ describe("AA-05-24-C2 W1 — no automatic execution; readiness is not test compl
 			underTest.executionEnvironment,
 		)
 		const q03 = await runThroughTool(tool2, "bunx vitest run")
-		expect(readinessLine(q03, "bun")).toContain("readiness=KNOWN_AVAILABLE")
+		// AA-05-32-C3-C2 W2 — ROUTE WITHHOLDING control: the ordinary foreground
+		// terminal route withholds every tool (the launch context is unbound), so
+		// a readiness positive can no longer be manufactured here at all.
+		expect(readinessLine(q03, "bun")).not.toContain("readiness=KNOWN_AVAILABLE")
+		expect(readinessLine(q03, "bun")).toContain("reason=EFFECTIVE_CONTEXT_UNESTABLISHED")
 		expect(readinessLine(q03, "bunx")).toContain("readiness=UNKNOWN")
-		// A ready tool does not assert a passing test: the next-step text says so.
-		expect(readinessLine(q03, "bun")).toContain("does not establish")
+		// A withheld route asserts nothing about a test result either.
+		expect(readinessLine(q03, "bun")).toContain("Readiness is withheld")
 	})
 })
 

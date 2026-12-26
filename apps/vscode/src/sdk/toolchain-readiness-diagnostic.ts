@@ -295,6 +295,18 @@ export interface ToolchainExecutionContext {
 	 * digest of secret-bearing data. Absent on a legacy label-only context.
 	 */
 	readonly effectiveBinding?: string
+	/**
+	 * ACT-CLINEMM-AA-05-32-C3-C2: the host DECLARES that the EFFECTIVE execution
+	 * context of this command's ACTUAL launch is NOT established.
+	 *
+	 * A launch whose receiving boundary decides its own environment (a VS Code
+	 * terminal's environment is chosen by the IDE — shell startup, profile,
+	 * settings, extensions — not by this extension) gives the host no captured
+	 * material to bind. Such a context can never be promoted: no observation,
+	 * bound or label-only, establishes what THAT launch consumed, so readiness
+	 * is withheld as UNKNOWN. Absent = incumbent behaviour.
+	 */
+	readonly effectiveContextUnestablished?: boolean
 }
 
 /** How a trusted host source OBSERVED one tool in one context. */
@@ -323,6 +335,7 @@ export type ToolchainReadinessReason =
 	| "WRONG_PACKAGE"
 	| "CONFIGURATION_CHANGED"
 	| "WRONG_EFFECTIVE_CONTEXT"
+	| "EFFECTIVE_CONTEXT_UNESTABLISHED"
 	| "STALE_OBSERVATION"
 	| "MISSING_EXECUTION_CONTEXT"
 
@@ -373,6 +386,8 @@ const NEXT_STEP_EFFECTIVE_CONTEXT =
 	"The recorded observation belongs to a different EFFECTIVE execution environment, even if its labels match. Re-observe the toolchain in the environment this command actually runs in."
 const NEXT_STEP_NO_CONTEXT =
 	"The host did not supply the execution context for this command, so readiness cannot be bound. Report the context from the host and re-check."
+const NEXT_STEP_EFFECTIVE_CONTEXT_UNESTABLISHED =
+	"This command's launch hands the command to a boundary that decides its own environment, so the host cannot bind what that launch consumed. Readiness is withheld; run the fixed check in a route the host controls, or rely on the recorded host observation itself."
 
 /**
  * A diagnostic token is DISCLOSED only when it can carry no filesystem path or
@@ -395,6 +410,7 @@ function sanitizeContext(context: ToolchainExecutionContext): ToolchainExecution
 		packageIdentity: sanitizeContextToken(context.packageIdentity),
 		configurationRevision: sanitizeContextToken(context.configurationRevision),
 		...(binding.length > 0 ? { effectiveBinding: sanitizeContextToken(binding) } : {}),
+		...(context.effectiveContextUnestablished === true ? { effectiveContextUnestablished: true } : {}),
 	}
 }
 
@@ -428,6 +444,18 @@ function classifyToolReadiness(
 ): ReadinessClassification {
 	if (observations.length === 0) {
 		return { kind: "UNKNOWN", reason: "NO_TRUSTED_OBSERVATION", nextStep: NEXT_STEP_NO_OBSERVATION }
+	}
+	// ACT-CLINEMM-AA-05-32-C3-C2: when the host DECLARES that the effective
+	// context of this command's ACTUAL launch is not established, NO observation
+	// can promote it — bound or label-only. Withholding here (rather than
+	// comparing a fabricated binding) is the truthful result: what that launch
+	// consumed is not known, so readiness is UNKNOWN.
+	if (context.effectiveContextUnestablished === true) {
+		return {
+			kind: "UNKNOWN",
+			reason: "EFFECTIVE_CONTEXT_UNESTABLISHED",
+			nextStep: NEXT_STEP_EFFECTIVE_CONTEXT_UNESTABLISHED,
+		}
 	}
 	let sawTrustedShape = false
 	let rejection: ReadinessClassification = {

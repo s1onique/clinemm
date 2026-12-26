@@ -250,13 +250,22 @@ export function createHostToolchainReadinessObservationProvider(
 			HOST_MINTED_OBSERVATIONS.add(observation)
 			// A later observation of the SAME tool in the SAME context supersedes
 			// the earlier one, so no contradictory pair is ever offered.
+			//
+			// ACT-CLINEMM-AA-05-32-C3-C2 (W1 R04 RED): the EFFECTIVE binding is
+			// part of "the same context". Two effective environments that only
+			// share cosmetic labels are DIFFERENT contexts (W1 measured a
+			// different-binding observation displacing a still-eligible one, so
+			// readiness for the displaced context collapsed to UNKNOWN). A
+			// different binding is now retained beside the other; same-context
+			// supersession (identical binding) is conserved exactly.
 			recorded = recorded.filter(
 				(entry) =>
 					!(
 						entry.observation.tool === observation.tool &&
 						entry.observation.context.environment === context.environment &&
 						entry.observation.context.packageIdentity === context.packageIdentity &&
-						entry.observation.context.configurationRevision === context.configurationRevision
+						entry.observation.context.configurationRevision === context.configurationRevision &&
+						(entry.observation.context.effectiveBinding ?? "") === (context.effectiveBinding ?? "")
 					),
 			)
 			recorded.push(Object.freeze({ observation, ownerId }))

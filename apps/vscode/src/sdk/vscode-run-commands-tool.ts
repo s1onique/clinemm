@@ -648,7 +648,12 @@ function buildToolchainReadinessRequest(input: {
 	environment: string
 	configurationRevision: string
 	getToolchainReadinessObservations?: (() => readonly unknown[] | undefined) | undefined
-	resolveToolchainEffectiveBinding?: (() => string | undefined) | undefined
+	/**
+	 * ACT-CLINEMM-AA-05-32-C3-C2: the launch this request describes hands the
+	 * command to a boundary that decides its own environment (the VS Code
+	 * terminal), so the host holds NO captured launch material to bind.
+	 */
+	effectiveContextUnestablished?: boolean
 }): ToolchainReadinessRequest {
 	let observations: readonly unknown[] | undefined
 	if (typeof input.getToolchainReadinessObservations === "function") {
@@ -658,26 +663,21 @@ function buildToolchainReadinessRequest(input: {
 			observations = undefined
 		}
 	}
-	// ACT-CLINEMM-AA-05-32-C3-C1: the ordinary side states ITS OWN effective
-	// binding, resolved at completion time from the host-owned provider. A
-	// throwing or absent resolver yields NO binding (label-only), which is the
-	// incumbent behaviour and can never promote a bound receipt.
-	let effectiveBinding: string | undefined
-	if (typeof input.resolveToolchainEffectiveBinding === "function") {
-		try {
-			const resolved = input.resolveToolchainEffectiveBinding()
-			effectiveBinding = typeof resolved === "string" && resolved.trim().length > 0 ? resolved.trim() : undefined
-		} catch {
-			effectiveBinding = undefined
-		}
-	}
+	// ACT-CLINEMM-AA-05-32-C3-C2 (W1 N1/N2 RED): AA-05-32-C3-C1 had the ordinary
+	// side state the HOST PROVIDER'S memoised snapshot binding at completion
+	// time. W1 MEASURED that this launch is `runCommand(terminalInfo, command)`
+	// — two arguments; no environment and no binding cross that boundary — so
+	// the stated binding was never the context the child actually consumed, and
+	// a label-identical DIFFERENT context was promoted KNOWN_AVAILABLE. A launch
+	// whose boundary decides its own environment is therefore declared
+	// UNESTABLISHED and readiness is withheld, never promoted from a snapshot.
 	return {
 		tools: TOOLCHAIN_READINESS_REQUIRED_TOOLS,
 		context: {
 			environment: input.environment,
 			packageIdentity: toolchainReadinessPackageIdentity(input.workspaceRoot, input.commandCwd),
 			configurationRevision: input.configurationRevision,
-			...(effectiveBinding !== undefined ? { effectiveBinding } : {}),
+			...(input.effectiveContextUnestablished === true ? { effectiveContextUnestablished: true } : {}),
 		},
 		observations: observations ?? [],
 		now: Date.now(),
@@ -3245,11 +3245,13 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 								: "vscodeTerminal",
 						configurationRevision: resolveToolchainConfigurationRevision(),
 						getToolchainReadinessObservations: options.getToolchainReadinessObservations,
-						// ACT-CLINEMM-AA-05-32-C3-C1: the ordinary command side
-						// resolves ITS OWN effective binding from the SAME
-						// host-owned execution-environment provider the
-						// verification producer recorded against.
-						resolveToolchainEffectiveBinding: options.resolveToolchainEffectiveBinding,
+						// ACT-CLINEMM-AA-05-32-C3-C2 (W1 N1/N2 RED): this command's
+						// launch is the foreground terminal, whose environment the
+						// IDE decides. The host holds no captured launch material to
+						// bind, so the request declares the effective context
+						// UNESTABLISHED and readiness is withheld — never promoted
+						// from the host provider's memoised snapshot.
+						effectiveContextUnestablished: true,
 					}),
 			)
 		} catch (error) {

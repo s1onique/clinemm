@@ -443,8 +443,12 @@ describe("AA-05-31-C1 P1 — authorized positive composition", () => {
 		expect(call?.shell).toBe(false)
 
 		const readiness = await consumerReadiness(underTest, "bun")
-		expect(readiness.verdict).toBe("KNOWN_AVAILABLE")
-		expect(readiness.reason).toBe("TRUSTED_OBSERVATION_OBSERVED_AVAILABLE")
+		// AA-05-32-C3-C2 W2 — ROUTE WITHHOLDING control: the composed producer
+		// receipt is conserved (VERIFIED_AVAILABLE / identity_observed / recorded /
+		// acceptedDelta asserted above and below), but the ORDINARY foreground
+		// terminal route cannot bind what it actually consumed, so it withholds.
+		expect(readiness.verdict).toBe("UNKNOWN")
+		expect(readiness.reason).toBe("EFFECTIVE_CONTEXT_UNESTABLISHED")
 		expect(readiness.ordinaryExit).toBe("127")
 
 		emitComposed("p1-authorized-positive", {
@@ -475,7 +479,9 @@ describe("AA-05-31-C1 P1 — authorized positive composition", () => {
 		expect(nix?.reason).toBe("identity_observed")
 
 		const readiness = await consumerReadiness(underTest, "nix")
-		expect(readiness.verdict).toBe("KNOWN_AVAILABLE")
+		// AA-05-32-C3-C2 W2 — ROUTE WITHHOLDING control (same as p1-authorized-positive).
+		expect(readiness.verdict).toBe("UNKNOWN")
+		expect(readiness.reason).toBe("EFFECTIVE_CONTEXT_UNESTABLISHED")
 
 		emitComposed("p1-independent-identity", {
 			outcome: nix?.outcome ?? "",
@@ -552,8 +558,13 @@ describe("AA-05-31-C1 P2 — authorized negative and uncertainty", () => {
 		expect(fields.attempted).toBe(1)
 		expect(fields.started).toBe(0)
 		expect(fields.acceptedDelta).toBe(1)
-		expect(fields.readiness).toBe("KNOWN_UNAVAILABLE")
-		expect(fields.readinessReason).toBe("TRUSTED_OBSERVATION_OBSERVED_UNAVAILABLE")
+		// AA-05-32-C3-C2 W2 — ROUTE WITHHOLDING control: the authorized ABSENCE is
+		// conserved on the producer (OBSERVED_UNAVAILABLE / identity_absent /
+		// recorded / acceptedDelta asserted above), while the ordinary foreground
+		// terminal route withholds rather than claiming a negative for a launch
+		// context it cannot bind.
+		expect(fields.readiness).toBe("UNKNOWN")
+		expect(fields.readinessReason).toBe("EFFECTIVE_CONTEXT_UNESTABLISHED")
 	})
 
 	it("p2-exit0-missing-identity: exit 0 WITHOUT the anchored identity evidence is INCONCLUSIVE and records nothing", async () => {
@@ -854,7 +865,12 @@ describe("AA-05-31-C1 P3b — context, provider, admission and roster gates", ()
 		expect(fields.attempted).toBe(1)
 		expect(fields.started).toBe(1)
 		expect(fields.acceptedDelta).toBe(1)
-		expect(fields.readiness).toBe("KNOWN_AVAILABLE")
+		// AA-05-32-C3-C2 W2 — ROUTE WITHHOLDING control: the authorized positive
+		// control still reaches the positive PRODUCER branch (VERIFIED_AVAILABLE
+		// asserted above), while the ordinary foreground terminal route withholds
+		// its readiness because it cannot bind what that launch consumed.
+		expect(fields.readiness).toBe("UNKNOWN")
+		expect(fields.readinessReason).toBe("EFFECTIVE_CONTEXT_UNESTABLISHED")
 	})
 })
 
@@ -1068,7 +1084,10 @@ describe("AA-05-31-C1 P4 — context and lifetime", () => {
 			expect(observationCountFor(underTest.provider, identity)).toBe(1)
 		}
 		const readiness = await consumerReadiness(underTest, identity)
-		expect(readiness.verdict).toBe("KNOWN_AVAILABLE")
+		// AA-05-32-C3-C2 W2 — ROUTE WITHHOLDING control: the receipt is conserved on
+		// the provider; the ordinary terminal route withholds its readiness.
+		expect(readiness.verdict).toBe("UNKNOWN")
+		expect(readiness.reason).toBe("EFFECTIVE_CONTEXT_UNESTABLISHED")
 
 		// A prior valid receipt is NOT a new invocation.
 		expect(attemptsFor(identity)).toBe(attemptsAfterProduce)
@@ -1225,10 +1244,13 @@ describe("AA-05-31-C1 P5 — automatic and recovery boundary", () => {
 		})
 	})
 
-	it("p5-readiness-not-admission: a KNOWN_AVAILABLE readiness does NOT authorise or alter an ordinary command outcome", async () => {
+	it("p5-readiness-not-admission: a withheld readiness does NOT authorise or alter an ordinary command outcome", async () => {
 		const { underTest, entry: producedEntry, identity, producerPhaseDelta } = await produceRealObservation({})
 		const readiness = await consumerReadiness(underTest, identity)
-		expect(readiness.verdict).toBe("KNOWN_AVAILABLE")
+		// AA-05-32-C3-C2 W2 — ROUTE WITHHOLDING control: the ordinary foreground
+		// terminal route withholds its readiness (the receipt is conserved).
+		expect(readiness.verdict).toBe("UNKNOWN")
+		expect(readiness.reason).toBe("EFFECTIVE_CONTEXT_UNESTABLISHED")
 		// The ordinary terminal fixture still reports its OWN failing outcome.
 		expect(readiness.ordinaryExit).toBe("127")
 
@@ -1312,7 +1334,11 @@ describe("AA-05-31-C1 P6 — counter sensitivity and observation conservation", 
 
 		for (let i = 0; i < 2; i += 1) {
 			readiness = await consumerReadiness(underTest, identity)
-			expect(readiness.verdict).toBe("KNOWN_AVAILABLE")
+			// AA-05-32-C3-C2 W2 — ROUTE WITHHOLDING control: the receipt is conserved
+			// on the provider and the read is conserved (no attempt/start/intake
+			// below); the ordinary terminal route withholds its readiness.
+			expect(readiness.verdict).toBe("UNKNOWN")
+			expect(readiness.reason).toBe("EFFECTIVE_CONTEXT_UNESTABLISHED")
 		}
 
 		expect(attemptsFor(identity)).toBe(attemptsBefore)
