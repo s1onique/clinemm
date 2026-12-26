@@ -599,6 +599,14 @@ export interface ExecutionStagnationTerminalObservation {
 export const TRUSTED_OBSERVATION_PRODUCERS: readonly string[] = [
 	"read_files",
 	"search_codebase",
+	// ACT-CLINEMM-ESPC-03 (B01 / F01): a SUCCESSFUL bounded read-only shell
+	// inspection may establish an observation identity. The fact is emitted
+	// ONLY at the `executeShellCommands` producer boundary, and only for a
+	// command the incumbent read-only classification recognises as an
+	// inspection whose terminal outcome was positive. Absence (an execution,
+	// a failure, a timeout or a still-running handoff) means "not
+	// established".
+	"run_commands",
 ];
 
 /**
@@ -2761,20 +2769,35 @@ function observationEstablishedNewEvidence(
 	for (const identity of accounting.observationIds) {
 		seen.add(identity);
 	}
-	// EVERY identity the round produced must be NEW. A round that repeats
-	// even ONE observation it has already seen did not establish anything
-	// new, and the comparison is not established.
+	// ACT-CLINEMM-ESPC-03 (B02) — THE MIXED-BATCH NOVELTY PREDICATE.
 	//
-	// This is what makes the discriminator CONSERVATIVE: it takes a round
-	// that produced only genuinely NEW observations to discharge the streak,
-	// and it leaves every round that produced a known observation - or a
-	// mixture - charged to the streak.
+	// THE DEFECT THIS REPAIRS
+	// -----------------------
+	// The predecessor required EVERY identity the round produced to be NEW. A
+	// round that produced one known observation ALONGSIDE one genuinely new
+	// one therefore established nothing, so a single reread annihilated the
+	// evidence of independent novelty - a mixed batch (a known identity plus
+	// a new one) was charged to the stagnation streak exactly like a pure
+	// repeat.
+	//
+	// THE REPAIR
+	// ----------
+	// The round ESTABLISHED NEW EVIDENCE iff AT LEAST ONE of its admitted
+	// identities is ABSENT from the retained comparison histories. The
+	// histories are the episode's `seenObservationIds` and the previous
+	// round's `observationIds` unioned above. Comparison is made over the
+	// round's COMPLETE admitted identity set before any retention trimming;
+	// the retained histories themselves stay bounded.
+	//
+	// An EMPTY identity set returns `false` above (absence is not
+	// established), and a REPEAT-ONLY batch returns `false` here, so an
+	// all-known or fact-less round still confers no novelty.
 	for (const identity of current) {
-		if (seen.has(identity)) {
-			return false;
+		if (!seen.has(identity)) {
+			return true;
 		}
 	}
-	return true;
+	return false;
 }
 
 /**
@@ -3027,7 +3050,26 @@ export function foldExecutionRound(
 			// allowance (see below), so the number of advancing rounds a run
 			// may enjoy without ever paying stagnation debt is bounded for the
 			// WHOLE run.
-			unproductiveRounds: accounting.unproductiveRounds,
+			//
+			// ACT-CLINEMM-ESPC-03 (B03) — THE TRUE CONSECUTIVE STREAK.
+			//
+			// THE DEFECT THIS REPAIRS
+			// -----------------------
+			// The predecessor HELD the streak constant on an advance, so a
+			// fact-less inspection interleaved with a genuinely advancing one
+			// kept climbing: the streak measured TOTAL debt, not CONSECUTIVE
+			// non-advancement, and an alternating advancing/fact-less trace
+			// accumulated debt across breaks in a purported consecutive run.
+			//
+			// THE REPAIR
+			// ----------
+			// An advancing inspection with available grace is NOT a
+			// non-advancing round, so it RESETS the consecutive streak to
+			// zero. The grace is consumed exactly once (below) and the
+			// EPISODE / RUN charges and recovery-opportunity identity are
+			// preserved, so reconnaissance alone is never treated as
+			// completion, a verified edit or an episode resolution.
+			unproductiveRounds: 0,
 			// The EPISODE continues: a bounded reconnaissance grace is not
 			// a resolved episode, so the episode's debt survives.
 			instructionsInjected: accounting.instructionsInjected,

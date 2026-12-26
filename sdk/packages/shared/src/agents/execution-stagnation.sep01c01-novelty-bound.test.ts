@@ -382,15 +382,16 @@ describe("SEP-01-C01 P0-01 — bounded novelty authority", () => {
 		// not charged to the stagnation debt) — but it CONSUMES one unit of
 		// the finite novelty allowance.
 		//
-		// ESPC-01: the streak is left UNCHANGED by an advance rather than
-		// reset, because the streak measures the CONSECUTIVE NON-ADVANCING
-		// rounds. An advancing round is neither charged nor does it
-		// discharge a debt the run had already incurred.
+		// ESPC-03 (B03) — DOCUMENTED BEFORE/AFTER REQUIREMENT CHANGE.
 		//
-		// The bound is the allowance, not the streak value: the advance may
-		// pay no debt only a FINITE number of times.
+		// BEFORE: an advancing round HELD the streak constant (it stayed 1).
+		//
+		// AFTER: an advancing inspection with available grace is not a
+		// non-advancing round, so it RESETS the consecutive streak to zero.
+		// The bound is still the allowance, not the streak value: the advance
+		// pays no debt only a FINITE number of times.
 		accounting = foldExecutionRound(accounting, inspectedRound(["b"]));
-		expect(accounting.unproductiveRounds).toBe(1);
+		expect(accounting.unproductiveRounds).toBe(0);
 		expect(accounting.noveltyAdvances).toBe(1);
 		expect(
 			remainingObservationNoveltyAdvances(accounting, PRODUCTION_POLICY),

@@ -17,6 +17,7 @@ import {
 	createSkillsTool,
 } from "./definitions";
 import { CommandExitError } from "./executors/bash";
+import { digestObservation } from "./executors/observation-fact";
 import { RUN_COMMAND_QUERY_PREVIEW_LIMIT, TimeoutError } from "./helpers";
 import { type EditFileInput, INPUT_ARG_CHAR_LIMIT } from "./schemas";
 import type { SkillsExecutorWithMetadata } from "./types";
@@ -733,6 +734,11 @@ describe("default run_commands tool", () => {
 				query: "ls",
 				result: "ran:ls",
 				success: true,
+				// ACT-CLINEMM-ESPC-03 (B01/F01): a SUCCESSFUL read-only shell
+				// inspection now carries the additive trusted observation fact —
+				// a plain content digest of the delivered output. `ls` is a
+				// recognised inspection, so the fact is present.
+				observation: { observationId: digestObservation("ran:ls") },
 			},
 		]);
 		expect(execute).toHaveBeenCalledTimes(1);
@@ -844,7 +850,16 @@ describe("default run_commands tool", () => {
 		);
 
 		expect(result).toEqual([
-			{ query: "pwd", result: "ran:pwd", success: true },
+			{
+				query: "pwd",
+				result: "ran:pwd",
+				success: true,
+				// ACT-CLINEMM-ESPC-03 (B01/F01): `pwd` is a recognised read-only
+				// inspection, so the additive observation fact is present. The
+				// structured argv command below is NOT an inspection by default,
+				// so it establishes no fact.
+				observation: { observationId: digestObservation("ran:pwd") },
+			},
 			{
 				query: "node --version",
 				result: "ran:node:--version",
@@ -979,6 +994,11 @@ describe("default run_commands tool", () => {
 				query: "git status --short",
 				result: "ran:git status --short",
 				success: true,
+				// ACT-CLINEMM-ESPC-03 (B01/F01): a SUCCESSFUL read-only shell
+				// inspection carries the additive trusted observation fact.
+				observation: {
+					observationId: digestObservation("ran:git status --short"),
+				},
 			},
 		]);
 	});

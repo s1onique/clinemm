@@ -174,16 +174,28 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 		accounting = foldExecutionRound(accounting, inspectedRound([]));
 		expect(accounting.unproductiveRounds).toBe(1);
 
-		// A batch of 100 identities, one of which the episode has already
-		// seen. The round's own evidence is NOT truncated before the
-		// comparison, so the repeated identity is still detected.
-		const batch = Array.from({ length: 100 }, (_, index) => `batch-${index}`);
-		batch.push("established");
+		// ESPC-03 (B02) — DOCUMENTED BEFORE/AFTER REQUIREMENT CHANGE.
+		//
+		// BEFORE: the all-identities-new predicate rejected a mixed batch (one
+		// known + many new) as a repetition, so this batch was charged to the
+		// streak (unproductiveRounds 2, noveltyAdvances stayed 1). A single
+		// reread annihilated the evidence of independent novelty.
+		//
+		// AFTER: novelty is established whenever AT LEAST ONE admitted
+		// identity is absent from the retained comparison histories. The
+		// round's own COMPLETE identity set is consulted before any retention
+		// trimming, so placing the KNOWN identity FIRST and the new identities
+		// after it demonstrates that the whole set (not merely the first
+		// entry) is consulted: this mixed batch is now an ADVANCE.
+		const batch = ["established"];
+		for (let index = 0; index < 100; index += 1) {
+			batch.push(`batch-${index}`);
+		}
+		const beforeNovelty = accounting.noveltyAdvances;
 		accounting = foldExecutionRound(accounting, inspectedRound(batch));
 
-		// Charged to the streak: the mixed batch established nothing new.
-		expect(accounting.unproductiveRounds).toBe(2);
-		expect(accounting.noveltyAdvances).toBe(1);
+		expect(accounting.unproductiveRounds).toBe(0);
+		expect(accounting.noveltyAdvances).toBe(beforeNovelty + 1);
 	});
 
 	it("P1-02: eviction CANNOT replenish the novelty grace", () => {
@@ -259,22 +271,24 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 		accounting = foldExecutionRound(accounting, inspectedRound([]));
 		expect(accounting.unproductiveRounds).toBe(1);
 
-		// ESPC-01: A NOVEL observation is an advance, and an advancing
-		// round carries NO stagnation debt — so the streak is left
-		// UNCHANGED rather than reset. The streak still measures the
-		// consecutive NON-ADVANCING rounds, which is the whole point of
-		// the separation: an advancing round is not a stalling round, so
-		// it is not charged, and it does not DISCHARGE a debt the run had
-		// already incurred either.
+		// ESPC-03 (B03) — DOCUMENTED BEFORE/AFTER REQUIREMENT CHANGE.
+		//
+		// BEFORE: an advancing round HELD the streak constant (it stayed 1),
+		// so a fact-less round followed by an advance left the consecutive
+		// counter climbing across a break.
+		//
+		// AFTER: an advancing inspection with available grace is not a
+		// non-advancing round, so it RESETS the consecutive streak to zero. The
+		// grace is still consumed exactly once.
 		accounting = foldExecutionRound(accounting, inspectedRound(["second"]));
-		expect(accounting.unproductiveRounds).toBe(1);
+		expect(accounting.unproductiveRounds).toBe(0);
 		expect(accounting.noveltyAdvances).toBe(2);
 
 		// The SAME observation as an earlier round is NOT an advance: the
 		// streak is charged. This is the required repeat-detection
 		// behaviour and the bound must not destroy it.
 		accounting = foldExecutionRound(accounting, inspectedRound(["first"]));
-		expect(accounting.unproductiveRounds).toBe(2);
+		expect(accounting.unproductiveRounds).toBe(1);
 	});
 
 	it("saturation or eviction cannot create unlimited novelty authority", () => {

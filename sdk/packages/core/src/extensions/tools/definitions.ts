@@ -24,7 +24,11 @@ import { TOOLCHAIN_CACHE_REUSE_GUIDANCE } from "../../runtime/sandbox/toolchain-
 import { captureRunCommandsTimeout } from "../../services/telemetry/core-events";
 import { CommandExitError, CommandTerminationError } from "./executors/bash";
 import { isCommandProcessObservationChannelPresent } from "./executors/command-process-observation";
-import { withObservationReporter } from "./executors/observation-fact";
+import {
+	digestObservation,
+	withObservationReporter,
+} from "./executors/observation-fact";
+import { isInspectionCommandInput } from "./execution-progress-classifier";
 import {
 	MAX_COMMAND_OUTPUT_CHARS,
 	MAX_READ_LINES,
@@ -425,10 +429,52 @@ async function executeShellCommands(
 						timeoutMs,
 						`Command timed out after ${timeoutMs}ms`,
 					);
+					// ACT-CLINEMM-ESPC-03 (B01 / F01) — THE TRUSTED READ-ONLY
+					// SHELL OBSERVATION FACT.
+					//
+					// THE DEFECT THIS REPAIRS
+					// -----------------------
+					// Only the native `read_files` / `search_codebase` producers
+					// could establish a trusted observation identity. A SUCCESSFUL
+					// bounded read-only shell inspection (`grep`, `ls`, a
+					// pipeline) could not, so genuinely advancing shell
+					// reconnaissance produced no admissible observation fact and
+					// was charged to the stagnation streak.
+					//
+					// THE RULE
+					// --------
+					// A fact is emitted ONLY when the producer boundary itself
+					// establishes BOTH:
+					//   - the incumbent read-only classification recognises this
+					//     command as an inspection (`isInspectionCommandInput`),
+					//     and
+					//   - the terminal outcome is POSITIVE (we are on the success
+					//     path — the executor resolved without throwing, so no
+					//     CommandExitError / CommandTerminationError / timeout /
+					//     spawn failure reached here).
+					//
+					// The identity is a PLAIN CONTENT DIGEST of the delivered
+					// observation (the command's output). It never includes the
+					// command spelling, its arguments, a job id, a timestamp or a
+					// whitespace/occurrence wrapper, so an unchanged observation
+					// of an unchanged subject stays identical and none of those
+					// can manufacture novelty.
+					//
+					// ABSENCE IS "NOT ESTABLISHED": a non-inspection command, an
+					// unsuccessful command and a still-running handoff emit NO
+					// fact. A success is never treated as execution progress —
+					// the runtime's round verdict still decides productivity from
+					// the incumbent classification.
+					const inspectionObservation =
+						typeof command === "string" &&
+						isInspectionCommandInput({ commands: [command] })
+							? { observation: { observationId: digestObservation(output) } }
+							: {};
 					return {
 						query,
 						result: output,
 						success: true,
+						...inspectionObservation,
 					};
 				} catch (error) {
 					// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W3):
