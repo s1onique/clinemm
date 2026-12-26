@@ -773,6 +773,12 @@
 		// the CCC-01 / AA-05-16 / AA-05-19 entries above; the BASE vitest config
 		// resolves the import without any alias and runs it green. NO assertion
 		// is weakened or removed.
-		"src/sdk/aa0530c2c2.reservation-exactness.red-witness.test.ts"
+		"src/sdk/aa0530c2c2.reservation-exactness.red-witness.test.ts",
+		// ACT-CLINEMM-AA-05-30-C2-C2-C1: the direct observed-rows witness imports
+		// the same REAL production profile producer via the same deep relative
+		// path, so it needs the same justified incumbent deep-relative-witness
+		// exclusion (TS6059 in the base compile). Qualification domain ONLY; no
+		// production change and no assertion weakened or removed.
+		"src/sdk/aa0530c2c2c1.direct-authority-observed-rows.test.ts"
 	]
 }

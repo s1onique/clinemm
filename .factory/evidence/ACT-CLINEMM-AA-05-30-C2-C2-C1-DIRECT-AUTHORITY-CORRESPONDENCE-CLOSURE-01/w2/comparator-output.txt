@@ -1,0 +1,28 @@
+DIRECT_CASES 17
+MATCHED_CASES 17
+MATCHED_FIELDS 17/17
+MODEL_ONLY_DECLARED 11
+BASELINE_MATCH True
+NEG Q01_missing_direct_key rejected=True problems=1
+NEG Q02_extra_observed_key rejected=True problems=2
+NEG Q03_duplicate_key rejected=True problems=1
+NEG Q04_malformed_prefixed_row rejected=True problems=1
+NEG Q05_malformed_prefix_outside_regex rejected=True problems=1
+NEG Q06_unknown_per_key_field rejected=True problems=2
+NEG Q07_invalid_verdict_enum_both_sides rejected=True problems=4
+NEG Q08_invalid_stage_enum_both_sides rejected=True problems=2
+NEG Q09_wrong_bool_type rejected=True problems=6
+NEG Q10_geometry_key_claims_DispatchStage rejected=True problems=1
+NEG Q11_missing_per_key_field rejected=True problems=2
+NEG Q12_unobserved_constant_as_measured rejected=True problems=1
+NEG Q13_wrong_phase_reserved_stage rejected=True problems=1
+NEG Q14_observation_grant_relabelled_as_writer rejected=True problems=1
+NEG Q15_scope_admission_substituted_for_dispatch rejected=True problems=1
+NEG Q16_guidance_dimension_flipped rejected=True problems=1
+NEG Q17_retired_preference_present rejected=True problems=1
+NEG Q18_reference_eligibility_flipped rejected=True problems=1
+NEG Q19_settlement_state_flipped rejected=True problems=1
+NEG Q20_protection_condition_flipped rejected=True problems=1
+NEG Q21_effective_grant_condition_flipped rejected=True problems=1
+NEG Q22_model_only_promotion rejected=True problems=1
+NEGATIVE_CONTROLS 22 ALL_REJECTED True
