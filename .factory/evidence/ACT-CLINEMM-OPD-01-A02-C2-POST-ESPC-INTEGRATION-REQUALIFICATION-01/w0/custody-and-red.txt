@@ -1,0 +1,47 @@
+ACT-CLINEMM-OPD-01-A02-C2-POST-ESPC-INTEGRATION-REQUALIFICATION-01
+W0 — admission custody and exact source-admission RED
+
+ENTRY identity (observed, not predicted)
+- checkout: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+- origin: git@github.com:s1onique/clinemm.git ; branch: main
+- ENTRY HEAD: 9034591d23bba2f0fe79b296ce47c9418eadc90c
+- ENTRY tree: 13d0ae160ef87f2870805c262ddf7a05555d0aa2
+- git status --short: clean (no tracked/staged dirt)
+- protected stashes preserved (untouched): stash@{0} "daf01-wip", stash@{1} "WIP on main: b2bf0c6c1 ..."
+- foreign worktrees preserved (untouched, 15 prunable detached entries under /private/tmp/*)
+- reconnaissance anchor d7efc2a9c is an ANCESTOR of ENTRY HEAD (contract still applicable)
+
+Entry active manifest sha256:
+ed11427becd55c2c21a44f6a843deeed93e6705938ee08aa1584f3fb4d5b9563
+  tools/formal-verification/verification/opd01c5c5.correspondence.manifest.json
+Archived byte-for-byte at:
+  w0/predecessor-opd01c5c5.correspondence.manifest.json (same sha256 ed11427...)
+
+Four in-scope production subjects (observed actual sha256 vs manifest expected):
+- production:SdkController
+  path apps/vscode/src/sdk/SdkController.ts
+  expected 93eb20952c1e2466f424973a2324d8accb8beaf76f13d328a441b48a1cc4a7d1
+  actual   74971fc505170d970280e45d3d448c1a28f1892d9796a965cec27e4de636d276
+- production:agent-runtime
+  path sdk/packages/agents/src/agent-runtime.ts
+  expected c503bbd95643a384c6239a7700a270fb6fc0aaf8c3f1d53f05fa365232d3a488
+  actual   b0b365442da9a362076a7f0f8b8dc304a6757b64a6193c268a0a60d221cef86d
+- production:pause-reason
+  path apps/vscode/src/shared/pause-reason.ts
+  expected 467fd23c92b9e3f5ed9f5d17a6ae7376a3dc6fb22cc346d8f6964c0e47611242
+  actual   2a8bacba1adfa7c37a9380c9dff6fb45d7e3fbe79ac5bac6dbfbbec5a33fdeee
+- production:terminal-occurrence-attribution
+  path apps/vscode/src/sdk/terminal-occurrence-attribution.ts
+  expected f9d6037de4a5f01940c6578d5356f78397911740ec9e993f5190d3c1709e737b
+  actual   12ce478f7bc91ccd693b1a84fbe6837b7a55b63d7f4b5b96fa90f811a683bbbe
+
+Real validateOpdSourceManifest on untouched entry bytes (bun 1.4.4, exit 1):
+{"ok":false,"checked":56,
+ "missing":[],"extra":[],"duplicateKeys":[],"malformedHashes":[],
+ "mismatched":["production:SdkController","production:agent-runtime",
+               "production:pause-reason","production:terminal-occurrence-attribution"],
+ "missingFiles":[],
+ "reasons":[four hash-mismatch reasons only]}
+
+=> GENUINE source-admission RED reproduced: checked=56, exactly four mismatches,
+   zero missing/extra/duplicate/malformed/missing-file items. No fifth drift.
