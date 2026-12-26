@@ -179,6 +179,22 @@ export {
 	CommandTerminationError,
 } from "../../../../sdk/packages/core/src/extensions/tools/executors/bash"
 
+// ACT-CLINEMM-ESPC-03-C1-C8 (R23): the REAL verified-observation-fact channel
+// re-exported from the SDK source. The host foreground and background
+// executors import this channel from `@cline/core`; without these re-exports
+// the production executor's report call is `undefined` under vitest, so the
+// REAL producer -> consumer seam cannot be exercised at all (the executor
+// throws instead of reporting). Same re-export pattern as `createShellTool`
+// above: the stub NEVER re-implements a behaviour it re-exports.
+export {
+	digestObservation,
+	OBSERVATION_REPORTER_METADATA_KEY,
+	type ObservationFactReporter,
+	readObservationFactReporter,
+	reportObservation,
+	withObservationReporter,
+} from "../../../../sdk/packages/core/src/extensions/tools/executors/observation-fact"
+
 export function createShellExecutor() {
 	return async () => ""
 }

@@ -1117,7 +1117,25 @@ export async function executeForeground(
 			// ABSENCE IS "NOT ESTABLISHED": a non-zero exit, a cancelled or
 			// detached or unobserved completion, a spawn failure and the
 			// background RUNNING handoff report NOTHING here.
-			if (foregroundTerminalState === "exited" && observedExitCode === 0) {
+			// ACT-CLINEMM-ESPC-03-C1-C8 (R23) — THE COMPLETENESS GUARD ON THE
+			// FOREGROUND TRUSTED OBSERVATION IDENTITY.
+			//
+			// A positive terminal outcome over output the host ITSELF dropped
+			// (`droppedLines > 0` — the buffered-line cap) or ELIDED
+			// (`truncateCommandOutput` changed the delivered content) is NOT a
+			// COMPLETE delivered observation. Digesting those partial bytes
+			// would admit a trusted identity for a view the command never
+			// delivered in full, and would credit NOVELTY to an incomplete
+			// observation.
+			//
+			// Both conjuncts are the INCUMBENT host's own facts — the drop
+			// counter this executor owns and the equality of the delivered
+			// content with the pre-truncation content. No new state, no new
+			// protocol and no change to the delivered bytes, the exit
+			// classification, the job reference or the command's execution:
+			// only the ADMISSION of the identity is withheld.
+			const foregroundObservationComplete = droppedLines === 0 && output === bufferedOutput.trim()
+			if (foregroundTerminalState === "exited" && observedExitCode === 0 && foregroundObservationComplete) {
 				reportObservation(readObservationFactReporter(observationMetadata), {
 					observationId: digestObservation(output),
 				})
@@ -2969,10 +2987,23 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 				// is not a terminal outcome. The deadline_exceeded, cancelled,
 				// spawn_failed, containment_failed and non-zero exit branches
 				// below throw and report NOTHING.
+				// ACT-CLINEMM-ESPC-03-C1-C8 (R23) — THE COMPLETENESS GUARD ON THE
+				// MANAGED FAST-PATH OBSERVATION IDENTITY.
+				//
+				// `start.outputTruncated` is the job manager's OWN authority that
+				// a stream DROPPED content before this seam read it. A positive
+				// terminal outcome over that snapshot is NOT a COMPLETE delivered
+				// observation, so the identity is WITHHELD — ONLY the admission
+				// of the identity is withheld: the delivered bytes, the exit
+				// classification, the job reference and the command's execution
+				// are unchanged, and this branch still returns the positive
+				// terminal result below.
 				if (start.state === "exited" && start.exitCode === 0) {
-					reportObservation(readObservationFactReporter(context.metadata), {
-						observationId: digestObservation(combinedOutput),
-					})
+					if (start.outputTruncated !== true) {
+						reportObservation(readObservationFactReporter(context.metadata), {
+							observationId: digestObservation(combinedOutput),
+						})
+					}
 					// ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01-CORRECTION-01
 					// (RER-01 C1): the foreground TERMINAL result must expose
 					// the job id.

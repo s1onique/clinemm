@@ -1,4 +1,5 @@
-import { CommandExitError } from "@cline/core"
+import { CommandExitError, createShellTool, digestObservation } from "@cline/core"
+import { readVerifiedObservationIdentities } from "@cline/shared"
 import { EventEmitter } from "events"
 import * as fs from "fs"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -1200,5 +1201,253 @@ describe("executeForeground — Proceed While Running", () => {
 		expect(log).toContain("before detach")
 		expect(log).toContain("after detach")
 		fs.rmSync(logFilePath!, { force: true })
+	})
+})
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-ESPC-03-C1-C8-COMPLETENESS-PROBE-AND-FINAL-QUALIFICATION-CLOSURE-01
+// (R23) — COMPLETENESS OF THE DELIVERED TERMINAL OBSERVATION AT THE REAL
+// FOREGROUND PRODUCER -> CONSUMER SEAM.
+//
+// THE QUESTION
+// ------------
+// The foreground VS Code executor caps its own buffered lines
+// (`MAX_UNRETRIEVED_LINES`) and truncates the model-visible output
+// (`truncateCommandOutput`). A POSITIVE terminal exit (`exitCode: 0`) over
+// output the host already DROPPED or ELIDED is NOT a COMPLETE delivered
+// observation: an observation identity taken from partial bytes would credit
+// NOVELTY to a view the command never actually delivered in full, and a
+// second identical partial delivery would be indistinguishable from a repeat
+// of complete evidence.
+//
+// REAL PRODUCTION SEAM: the REAL `createShellTool` producer (the REAL
+// `isInspectionCommandInput` read-only classification and the REAL
+// observation-reporter admission), the REAL `executeForeground` executor (the
+// real buffered-line cap, the real character truncation and the real
+// positive-terminal report) and the REAL `readVerifiedObservationIdentities`
+// consumer. The ONLY injected double is the VS Code terminal process, which
+// IS the external host boundary. No fabricated observation is ever injected.
+// ---------------------------------------------------------------------------
+
+/** The SAME recognised inspection input for the positive and partial cases. */
+const R23_INSPECTION_COMMAND = "grep -n x src/app.ts"
+
+const R23_CONTEXT = { agentId: "agent-1", conversationId: "conv-1", iteration: 1 }
+
+/**
+ * Wrap the REAL `executeForeground` in the REAL `createShellTool` producer,
+ * forwarding the ACTUAL tool-context metadata (which carries the producer's
+ * own observation reporter) — nothing about the report is fabricated here.
+ */
+function createForegroundInspectionTool(options: {
+	lines: string[]
+	maxOutputChars: number
+	completionDetails?: TerminalCompletionDetails
+	getForegroundManagedJobId?: () => string | undefined
+}) {
+	const terminalManager = createFakeTerminalManager(
+		createFakeTerminalProcess({
+			lines: options.lines,
+			completionDetails: options.completionDetails,
+		}),
+	)
+	return createShellTool(async (_command, _cwd, context) =>
+		executeForeground(
+			R23_INSPECTION_COMMAND,
+			"/workspace",
+			terminalManager,
+			options.maxOutputChars,
+			undefined,
+			undefined,
+			undefined,
+			context.metadata,
+			undefined,
+			options.getForegroundManagedJobId,
+		),
+	)
+}
+
+describe("ESPC-03-C1-C8 / R23 — foreground terminal observation completeness", () => {
+	it("R23a: admits ONE stable trusted identity for COMPLETE positive output across two job occurrences", async () => {
+		const lines = ["src/app.ts:1:x marks the spot"]
+		const first = createForegroundInspectionTool({
+			lines,
+			maxOutputChars: 1_000_000,
+			completionDetails: { exitCode: 0 },
+			getForegroundManagedJobId: () => "cmd_job_a",
+		})
+		const second = createForegroundInspectionTool({
+			lines,
+			maxOutputChars: 1_000_000,
+			completionDetails: { exitCode: 0 },
+			getForegroundManagedJobId: () => "cmd_job_b",
+		})
+
+		const a = await first.execute({ commands: [R23_INSPECTION_COMMAND] }, R23_CONTEXT)
+		const b = await second.execute({ commands: [R23_INSPECTION_COMMAND] }, R23_CONTEXT)
+
+		// The positive, complete delivered content has a trusted identity.
+		expect(readVerifiedObservationIdentities(a)).toEqual([digestObservation("src/app.ts:1:x marks the spot")])
+		expect(readVerifiedObservationIdentities(b)).toEqual([digestObservation("src/app.ts:1:x marks the spot")])
+		// The volatile occurrence decoration is preserved, and buys NO novelty.
+		expect(JSON.stringify(a)).toContain("[command-job-id] cmd_job_a")
+		expect(JSON.stringify(b)).toContain("[command-job-id] cmd_job_b")
+	})
+
+	it("R23a: still distinguishes genuinely CHANGED complete positive output", async () => {
+		const first = createForegroundInspectionTool({
+			lines: ["src/app.ts:1:x marks the spot"],
+			maxOutputChars: 1_000_000,
+			completionDetails: { exitCode: 0 },
+			getForegroundManagedJobId: () => "cmd_job_a",
+		})
+		const second = createForegroundInspectionTool({
+			lines: ["src/app.ts:1:x MOVED here"],
+			maxOutputChars: 1_000_000,
+			completionDetails: { exitCode: 0 },
+			getForegroundManagedJobId: () => "cmd_job_a",
+		})
+
+		const a = await first.execute({ commands: [R23_INSPECTION_COMMAND] }, R23_CONTEXT)
+		const b = await second.execute({ commands: [R23_INSPECTION_COMMAND] }, R23_CONTEXT)
+
+		expect(readVerifiedObservationIdentities(a)).not.toEqual(readVerifiedObservationIdentities(b))
+	})
+
+	it("R23b: emits NO trusted complete observation for output the host line cap DROPPED", async () => {
+		const manyLines = Array.from({ length: 10_001 }, (_, i) => `line-${i}`)
+		const tool = createForegroundInspectionTool({
+			lines: manyLines,
+			// Char cap high enough that character truncation is NOT the branch
+			// taken here: the dropped-lines branch is independently isolated.
+			maxOutputChars: 10_000_000,
+			completionDetails: { exitCode: 0 },
+			getForegroundManagedJobId: () => "cmd_job_partial",
+		})
+
+		const results = await tool.execute({ commands: [R23_INSPECTION_COMMAND] }, R23_CONTEXT)
+
+		// The terminal DID exit 0, the tool call succeeded, and the delivered
+		// bytes carry the dropped-lines marker plus the job reference.
+		const serialized = JSON.stringify(results)
+		expect(serialized).toContain("earlier lines dropped")
+		expect(serialized).toContain("line-10000")
+		expect(serialized).toContain("[command-job-id] cmd_job_partial")
+
+		// The delivered bytes are a PARTIAL view of the command's output, so
+		// no trusted COMPLETE observation may be admitted from them.
+		expect(readVerifiedObservationIdentities(results)).toEqual([])
+	})
+
+	it("R23c: emits NO trusted complete observation for output the character cap ELIDED", async () => {
+		const lines = Array.from({ length: 20 }, (_, i) => `${i}:${"a".repeat(100)}`)
+		const tool = createForegroundInspectionTool({
+			lines,
+			// Below the line cap (20 lines), above the character cap.
+			maxOutputChars: 400,
+			completionDetails: { exitCode: 0 },
+			getForegroundManagedJobId: () => "cmd_job_truncated",
+		})
+
+		const results = await tool.execute({ commands: [R23_INSPECTION_COMMAND] }, R23_CONTEXT)
+
+		const serialized = JSON.stringify(results)
+		// The REAL `truncateCommandOutput` elided the middle of the delivered
+		// content; this is a character truncation, NOT a line loss.
+		expect(serialized).toContain("output truncated")
+		expect(serialized).not.toContain("earlier lines dropped")
+		expect(serialized).toContain("[command-job-id] cmd_job_truncated")
+
+		// Partial delivered bytes establish no trusted positive observation.
+		expect(readVerifiedObservationIdentities(results)).toEqual([])
+	})
+
+	it("R23e: emits NO trusted fact for a NON-ZERO foreground exit, and preserves the exit error", async () => {
+		const tool = createForegroundInspectionTool({
+			lines: ["src/app.ts:1:x marks the spot"],
+			maxOutputChars: 1_000_000,
+			completionDetails: { exitCode: 2 },
+			getForegroundManagedJobId: () => "cmd_job_nonzero",
+		})
+
+		const results = await tool.execute({ commands: [R23_INSPECTION_COMMAND] }, R23_CONTEXT)
+
+		expect(results).toEqual([expect.objectContaining({ success: false })])
+		expect(JSON.stringify(results)).toContain("Command exited with code 2")
+		expect(readVerifiedObservationIdentities(results)).toEqual([])
+	})
+
+	it("R23e: emits NO trusted fact for a terminal CLOSED mid-command, and preserves that outcome", async () => {
+		const tool = createForegroundInspectionTool({
+			lines: ["src/app.ts:1:x marks the spot"],
+			maxOutputChars: 1_000_000,
+			completionDetails: { terminalClosed: true },
+			getForegroundManagedJobId: () => "cmd_job_closed",
+		})
+
+		const results = await tool.execute({ commands: [R23_INSPECTION_COMMAND] }, R23_CONTEXT)
+
+		expect(results).toEqual([expect.objectContaining({ success: false })])
+		expect(JSON.stringify(results)).toContain("Terminal closed")
+		expect(readVerifiedObservationIdentities(results)).toEqual([])
+	})
+
+	it("R23e: emits NO trusted fact for a non-inspection (execution) command even on complete exit+0", async () => {
+		const terminalManager = createFakeTerminalManager(
+			createFakeTerminalProcess({
+				lines: ["removed build"],
+				completionDetails: { exitCode: 0 },
+			}),
+		)
+		const tool = createShellTool(async (_command, _cwd, context) =>
+			executeForeground(
+				"rm -rf build",
+				"/workspace",
+				terminalManager,
+				1_000_000,
+				undefined,
+				undefined,
+				undefined,
+				context.metadata,
+				undefined,
+				() => "cmd_job_mutation",
+			),
+		)
+
+		const results = await tool.execute({ commands: ["rm -rf build"] }, R23_CONTEXT)
+
+		// The command's own outcome and delivered bytes are unchanged; the
+		// producer's read-only classification refuses the inspection fact.
+		expect(results).toEqual([expect.objectContaining({ success: true })])
+		expect(JSON.stringify(results)).toContain("[command-job-id] cmd_job_mutation")
+		expect(readVerifiedObservationIdentities(results)).toEqual([])
+	})
+
+	it("R23e: reaches the trusted consumer fold with the admitted identity and the exact job reference", async () => {
+		const lines = ["src/app.ts:9:x found"]
+		const first = createForegroundInspectionTool({
+			lines,
+			maxOutputChars: 1_000_000,
+			completionDetails: { exitCode: 0 },
+			getForegroundManagedJobId: () => "cmd_job_1",
+		})
+		const second = createForegroundInspectionTool({
+			lines,
+			maxOutputChars: 1_000_000,
+			completionDetails: { exitCode: 0 },
+			getForegroundManagedJobId: () => "cmd_job_2",
+		})
+
+		const a = await first.execute({ commands: [R23_INSPECTION_COMMAND] }, R23_CONTEXT)
+		const b = await second.execute({ commands: [R23_INSPECTION_COMMAND] }, R23_CONTEXT)
+
+		const idsA = readVerifiedObservationIdentities(a)
+		const idsB = readVerifiedObservationIdentities(b)
+		expect(idsA).toEqual([digestObservation("src/app.ts:9:x found")])
+		// A repeat of the SAME complete observation is the SAME evidence: the
+		// second occurrence buys no novel identity.
+		expect(idsB).toEqual(idsA)
+		expect(JSON.stringify(a)).toContain("[command-job-id] cmd_job_1")
+		expect(JSON.stringify(b)).toContain("[command-job-id] cmd_job_2")
 	})
 })
