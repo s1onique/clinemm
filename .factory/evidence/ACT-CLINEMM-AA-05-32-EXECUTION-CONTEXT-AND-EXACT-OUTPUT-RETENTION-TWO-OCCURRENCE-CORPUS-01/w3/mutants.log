@@ -1,0 +1,14 @@
+MUTANT prefix_collision: KILLED_SEMANTIC (exit=4)
+MUTANT lookup_as_readiness: KILLED_SEMANTIC (exit=4)
+MUTANT label_only_context_equality: KILLED_SEMANTIC (exit=4)
+MUTANT stale_observation_accepted: KILLED_SEMANTIC (exit=4)
+MUTANT attempts_as_starts: KILLED_SEMANTIC (exit=4)
+MUTANT readiness_as_admission: KILLED_SEMANTIC (exit=4)
+MUTANT truncation_as_complete: KILLED_SEMANTIC (exit=4)
+MUTANT count_only_as_content: KILLED_SEMANTIC (exit=4)
+MUTANT reference_as_write_grant: KILLED_SEMANTIC (exit=4)
+MUTANT refusal_as_mutation: KILLED_SEMANTIC (exit=4)
+MUTANT snapshot_scope_confusion: KILLED_SEMANTIC (exit=4)
+MUTANTS_TOTAL=11 MUTANTS_KILLED=11 MUTANTS_FAILED=0
+BASE_RESTORED_GREEN=True BASE_DIGEST_UNCHANGED=True
+BASE_SHA256=2b0c8b391c8b0f3da1a48e6e218dd0949622b8a893d6ce260bb3b37790523857

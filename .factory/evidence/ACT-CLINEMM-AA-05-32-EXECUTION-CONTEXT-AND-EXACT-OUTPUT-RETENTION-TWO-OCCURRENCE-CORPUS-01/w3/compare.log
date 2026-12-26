@@ -1,0 +1,13 @@
+CORRESPONDENCE_FAIL oracle_rows=19 observed_rows=0 matched_rows=0 model_only_rows=7 mismatch=12
+  MISMATCH missing required observed row: w1a-lookup-not-readiness
+  MISMATCH missing required observed row: w1b-context-bound
+  MISMATCH missing required observed row: w1c-label-only-mismatch
+  MISMATCH missing required observed row: w1d-throwing-resolver
+  MISMATCH missing required observed row: w1e-owner-replaced
+  MISMATCH missing required observed row: w1f-authority-conserved
+  MISMATCH missing required observed row: w2a-observational-read
+  MISMATCH missing required observed row: w2b-stream-separation
+  MISMATCH missing required observed row: w2c-exact-byte-identity
+  MISMATCH missing required observed row: w2d-authorized-export
+  MISMATCH missing required observed row: w2e-mutation-authority
+  MISMATCH missing required observed row: w2f-snapshot-identity

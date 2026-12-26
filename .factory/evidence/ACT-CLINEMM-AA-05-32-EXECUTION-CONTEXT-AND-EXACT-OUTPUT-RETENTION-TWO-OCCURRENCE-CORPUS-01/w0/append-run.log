@@ -1,0 +1,5 @@
+WROTE .factory/evidence/ACT-CLINEMM-AA-05-32-EXECUTION-CONTEXT-AND-EXACT-OUTPUT-RETENTION-TWO-OCCURRENCE-CORPUS-01/w0/workload-ledger.json
+rows=98 predecessor_rows=96 appended=2 per_cohort={"I": 7, "J": 7, "K": 25, "L": 5, "M": 5, "N": 6, "O": 5, "P": 4, "Q": 5, "R": 9, "S": 7, "T": 3, "U": 2, "V": 6, "W": 2}
+predecessor_sha256=4cb237ff8ce73261481f2bada2d747b77589f0cc90ac0655675e45c84ab6c66d
+successor_sha256=3a8973b75fb7e9da7a87173ca27bf2147d4cf84ae095545cff985a969443c727
+w_supporting_observations=3
