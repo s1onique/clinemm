@@ -1,0 +1,2 @@
+src/sdk/aa0534c4.paired-effectiveness-panel.test.ts(331,31): error TS2304: Cannot find name 'createInertTerminalManager'.
+src/sdk/aa0534c4.paired-effectiveness-panel.test.ts(342,26): error TS2304: Cannot find name 'CommandExitError'.

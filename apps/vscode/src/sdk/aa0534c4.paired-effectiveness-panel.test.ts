@@ -13,12 +13,16 @@
  * Fixtures are inert and disposable under os.tmpdir(). Evidence class:
  * SYNTHETIC_REAL instrumentation, SCRIPTED_CONSUMER decision maker. NOT LIVE.
  */
+import { EventEmitter } from "node:events"
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { AgentRuntime, type AgentTool } from "@cline/agents"
+import { CommandExitError } from "@cline/core"
 import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentToolContext } from "@cline/shared"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import type { VscodeTerminalManager } from "@/hosts/vscode/terminal/VscodeTerminalManager"
+import type { TerminalCompletionDetails } from "@/integrations/terminal/types"
 import { createHostExecutionEnvironmentProvider, type HostExecutionEnvironmentProvider } from "./execution-context-binding"
 import {
 	createHostToolchainReadinessObservationProvider,
@@ -81,6 +85,31 @@ function invocationCount(log: string): number {
 	} catch {
 		return 0
 	}
+}
+
+/** Inert receiving terminal: it decides its own environment (the real seam). */
+function createInertTerminalManager(exitCode = 1): VscodeTerminalManager {
+	const completion: TerminalCompletionDetails = { exitCode }
+	const emitter = new EventEmitter()
+	const promise = new Promise<void>((resolve) => {
+		setTimeout(() => {
+			emitter.emit("line", "inert-terminal-output")
+			emitter.emit("completed", completion)
+			emitter.emit("continue")
+			resolve()
+		}, 0)
+	})
+	const proc = Object.assign(emitter, {
+		then: promise.then.bind(promise),
+		catch: promise.catch.bind(promise),
+		finally: promise.finally.bind(promise),
+		getCompletionDetails: () => completion,
+		detach: () => {},
+	}) as unknown as ReturnType<VscodeTerminalManager["runCommand"]>
+	return {
+		getOrCreateTerminal: async () => ({ terminal: { show: () => {} } }) as never,
+		runCommand: () => proc,
+	} as unknown as VscodeTerminalManager
 }
 
 class CapturingModel implements AgentModel {
