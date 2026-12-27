@@ -20,13 +20,17 @@
  */
 
 import { type ChildProcess, spawn } from "node:child_process"
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { Client } from "@modelcontextprotocol/sdk/client/index.js"
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { afterEach, describe, expect, it } from "vitest"
 
-import { ensureControlSeamFleetRoot, resolveControlSeamFleetEnrollmentPath } from "./control-seam-fleet-paths"
+import {
+	ensureControlSeamFleetRoot,
+	resolveControlSeamFleetEnrollmentPath,
+	resolveControlSeamFleetInstanceDir,
+} from "./control-seam-fleet-paths"
 
 const BUN_BIN = join(process.env.HOME ?? "", ".bun/bin/bun")
 const CONTROL_SEAM_DIR = __dirname
@@ -130,12 +134,16 @@ async function callTool(client: Client, name: string, args: Record<string, unkno
 	return { isError: result.isError === true, payload, raw }
 }
 
-/** The STABLE tool surface: names plus complete normalized input schemas. */
+/** The STABLE tool surface: names plus complete normalized input/output schemas. */
 async function toolSurface(client: Client): Promise<string> {
 	const listed = await client.listTools()
 	return JSON.stringify(
 		(listed.tools ?? [])
-			.map((tool) => ({ name: tool.name, inputSchema: tool.inputSchema }))
+			.map((tool) => ({
+				name: tool.name,
+				inputSchema: tool.inputSchema,
+				outputSchema: tool.outputSchema,
+			}))
 			.sort((a, b) => (a.name < b.name ? -1 : 1)),
 	)
 }
@@ -212,6 +220,95 @@ describe("ACT-CLINEMM-LRI-01-C1-C1 mandatory real-stdio multi-instance witness",
 		// The tool surface is data-independent: names AND complete input schemas
 		// are identical across a membership change.
 		expect(await toolSurface(client)).toBe(surfaceBefore)
+	}, 180_000)
+})
+
+describe("ACT-CLINEMM-LRI-01-C1-C4 (Q02/Q04) cold absence, withdrawal and restart under the ACTUAL stdio entry point", () => {
+	it("withdraws exactly one child, refuses its old id, restarts under the same label with a new id, and keeps both client sessions and the tool schema unchanged", async () => {
+		const root = makeRoot("c1c4-batch-b")
+		enroll(root)
+		const label = "shared-batch-b-label"
+
+		const one = await spawnHost(root, "sess-one", label)
+		const two = await spawnHost(root, "sess-two", label)
+		const cold = await spawnHost(root, "", label) // a COLD host: no active session
+
+		const clientA = await openStdioFleetClient(root, "lri01c1c4-stdio-a")
+		const clientB = await openStdioFleetClient(root, "lri01c1c4-stdio-b")
+		const surfaceA = await toolSurface(clientA)
+		const surfaceB = await toolSurface(clientB)
+		expect(surfaceA).toBe(surfaceB)
+
+		// The AUTHENTICATED cold-host absence via the actual stdio entry point:
+		// identity proven, the read itself refused as no-active-run.
+		const coldInspect = await callTool(clientA, "clinemm_inspect", {
+			instanceId: cold.instanceId,
+			domain: "run",
+		})
+		const coldTarget = coldInspect.payload.target as Record<string, unknown>
+		expect(coldTarget.status).toBe("failure")
+		expect(coldTarget.failureCode).toBe("control_seam_no_active_run")
+		expect(coldTarget.authenticated).toBe(true)
+		expect(coldInspect.payload.result).toBeNull()
+
+		// --- stop and withdraw EXACTLY ONE child (two stays live) ------------
+		const exitPromise = new Promise<number | null>((resolve) => {
+			two.child.once("exit", (code) => resolve(code))
+		})
+		two.child.kill("SIGTERM")
+		await exitPromise
+		// The withdrawn child's incarnation directory is gone and its record is
+		// no longer advertised (no restart of the MCP session was needed).
+		expect(existsSync(resolveControlSeamFleetInstanceDir(root, two.instanceId))).toBe(false)
+		const listedAfterWithdraw = await callTool(clientA, "clinemm_list_instances", { limit: 50 })
+		const idsAfterWithdraw = ((listedAfterWithdraw.payload.instances ?? []) as { instanceId?: string }[]).flatMap((entry) =>
+			entry.instanceId !== undefined ? [entry.instanceId] : [],
+		)
+		expect(idsAfterWithdraw).not.toContain(two.instanceId)
+		expect(idsAfterWithdraw).toContain(one.instanceId)
+		expect(idsAfterWithdraw).toContain(cold.instanceId)
+		// The OLD id is EXPLICITLY refused, never routed to a sibling.
+		const oldRefused = await callTool(clientB, "clinemm_inspect", { instanceId: two.instanceId, domain: "run" })
+		const oldTarget = oldRefused.payload.target as Record<string, unknown>
+		expect(oldTarget.status).toBe("failure")
+		expect(oldTarget.failureKind).toBe("unknown-instance")
+		expect(oldRefused.payload.result).toBeNull()
+		// The siblings stay live and are readable by the OTHER client.
+		const stillLive = await callTool(clientB, "clinemm_inspect", { instanceId: one.instanceId, domain: "run" })
+		expect((stillLive.payload.target as Record<string, unknown>).status).toBe("ok")
+		expect(JSON.stringify(stillLive.payload.result)).toContain("sess-one")
+
+		// --- restart under the SAME label with a NEW id ----------------------
+		const restarted = await spawnHost(root, "sess-two", label)
+		expect(restarted.instanceId).not.toBe(two.instanceId)
+		const listedAfterRestart = await callTool(clientA, "clinemm_list_instances", { limit: 50 })
+		const newRow = ((listedAfterRestart.payload.instances ?? []) as Record<string, unknown>[]).find(
+			(entry) => entry.instanceId === restarted.instanceId,
+		)
+		expect(newRow).toBeDefined()
+		expect(newRow?.status).toBe("advertised")
+		expect(newRow?.label).toBe(label)
+		const newInspect = await callTool(clientB, "clinemm_inspect", { instanceId: restarted.instanceId, domain: "run" })
+		expect((newInspect.payload.target as Record<string, unknown>).status).toBe("ok")
+		expect(JSON.stringify(newInspect.payload.result)).toContain("sess-two")
+		// The old id is STILL refused after the restart.
+		const oldStillRefused = await callTool(clientA, "clinemm_inspect", {
+			instanceId: two.instanceId,
+			domain: "run",
+		})
+		expect((oldStillRefused.payload.target as Record<string, unknown>).failureKind).toBe("unknown-instance")
+
+		// Interleaved selected reads by BOTH open clients, no session restart.
+		const [readA, readB] = await Promise.all([
+			callTool(clientA, "clinemm_inspect", { instanceId: one.instanceId, domain: "run" }),
+			callTool(clientB, "clinemm_inspect", { instanceId: restarted.instanceId, domain: "run" }),
+		])
+		expect(JSON.stringify(readA.payload.result)).toContain("sess-one")
+		expect(JSON.stringify(readB.payload.result)).toContain("sess-two")
+		// The FULL stable tool schema (names, input and advertised output) is
+		// IDENTICAL for both sessions across the membership change.
+		expect(await toolSurface(clientA)).toBe(surfaceA)
+		expect(await toolSurface(clientB)).toBe(surfaceB)
 	}, 180_000)
 })
 
