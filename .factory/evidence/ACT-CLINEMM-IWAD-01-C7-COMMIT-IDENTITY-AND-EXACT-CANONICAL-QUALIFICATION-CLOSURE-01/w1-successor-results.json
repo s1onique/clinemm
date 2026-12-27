@@ -1,0 +1,222 @@
+{
+  "allOk": true,
+  "results": [
+    {
+      "id": "S-BASELINE",
+      "note": "15 measured + 10 supplemental — canonical baseline must be GREEN",
+      "exit": 0,
+      "actual": "GREEN",
+      "expect": "GREEN",
+      "expectClass": null,
+      "failureClasses": [],
+      "ok": true,
+      "receiptVerdict": "GREEN",
+      "supplementalRowCount": 10,
+      "errorCount": 0,
+      "stderr": ""
+    },
+    {
+      "id": "S-BASELINE-PROVENANCE",
+      "note": "baseline with correct provenance hashes — GREEN",
+      "exit": 0,
+      "actual": "GREEN",
+      "expect": "GREEN",
+      "expectClass": null,
+      "failureClasses": [],
+      "ok": true,
+      "receiptVerdict": "GREEN",
+      "supplementalRowCount": 10,
+      "errorCount": 0,
+      "stderr": ""
+    },
+    {
+      "id": "S-A-paired-delete",
+      "note": "paired deletion SYN-foreign — MUST REJECT (semantic roster mismatch)",
+      "exit": 1,
+      "actual": "RED",
+      "expect": "RED",
+      "expectClass": "semantic",
+      "failureClasses": [
+        "semantic"
+      ],
+      "ok": true,
+      "receiptVerdict": "RED",
+      "supplementalRowCount": 9,
+      "errorCount": 4,
+      "stderr": "\u001b[0m\u001b[31m  [semantic] supplemental corpus roster mismatch: got [\"SYN-null\",\"SYN-bare\",\"SYN-wrongrev\",\"SYN-suffix\",\"SYN-restore\",\"SYN-empty\",\"SYN-nonroot-inprogress\",\"SYN-duplicate-root\",\"SYN-tampered-"
+    },
+    {
+      "id": "S-A2-paired-delete",
+      "note": "paired deletion SYN-tampered-session — MUST REJECT",
+      "exit": 1,
+      "actual": "RED",
+      "expect": "RED",
+      "expectClass": "semantic",
+      "failureClasses": [
+        "semantic"
+      ],
+      "ok": true,
+      "receiptVerdict": "RED",
+      "supplementalRowCount": 9,
+      "errorCount": 4,
+      "stderr": "\u001b[0m\u001b[31m  [semantic] supplemental corpus roster mismatch: got [\"SYN-foreign\",\"SYN-null\",\"SYN-bare\",\"SYN-wrongrev\",\"SYN-suffix\",\"SYN-restore\",\"SYN-empty\",\"SYN-nonroot-inprogress\",\"SYN-duplicate-root\"]"
+    },
+    {
+      "id": "S-B-omit-both",
+      "note": "both supplemental args absent — MUST REJECT (missing-input)",
+      "exit": 1,
+      "actual": "RED",
+      "expect": "RED",
+      "expectClass": "missing-input",
+      "failureClasses": [
+        "missing-input"
+      ],
+      "ok": true,
+      "receiptVerdict": "RED",
+      "supplementalRowCount": 0,
+      "errorCount": 2,
+      "stderr": "\u001b[0m\u001b[31m  [missing-input] missing --supplemental (mandatory in the canonical route)\u001b[0m\n\u001b[0m\u001b[31m  [missing-input] missing --supplemental-oracle (mandatory in the canonical route)\u001b[0m"
+    },
+    {
+      "id": "S-C-only-supp-corpus",
+      "note": "exactly one supplemental arg missing — MUST REJECT",
+      "exit": 1,
+      "actual": "RED",
+      "expect": "RED",
+      "expectClass": "missing-input",
+      "failureClasses": [
+        "missing-input"
+      ],
+      "ok": true,
+      "receiptVerdict": "RED",
+      "supplementalRowCount": 0,
+      "errorCount": 1,
+      "stderr": "\u001b[0m\u001b[31m  [missing-input] missing --supplemental-oracle (mandatory in the canonical route)\u001b[0m"
+    },
+    {
+      "id": "S-C2-only-supp-oracle",
+      "note": "exactly one supplemental arg missing — MUST REJECT",
+      "exit": 1,
+      "actual": "RED",
+      "expect": "RED",
+      "expectClass": "missing-input",
+      "failureClasses": [
+        "missing-input"
+      ],
+      "ok": true,
+      "receiptVerdict": "RED",
+      "supplementalRowCount": 10,
+      "errorCount": 1,
+      "stderr": "\u001b[0m\u001b[31m  [missing-input] missing --supplemental (mandatory in the canonical route)\u001b[0m"
+    },
+    {
+      "id": "S-D-empty",
+      "note": "jointly empty supplemental population — MUST REJECT",
+      "exit": 1,
+      "actual": "RED",
+      "expect": "RED",
+      "expectClass": "semantic",
+      "failureClasses": [
+        "semantic"
+      ],
+      "ok": true,
+      "receiptVerdict": "RED",
+      "supplementalRowCount": 0,
+      "errorCount": 4,
+      "stderr": "\u001b[0m\u001b[31m  [semantic] supplemental corpus roster mismatch: got [] expected [\"SYN-foreign\",\"SYN-null\",\"SYN-bare\",\"SYN-wrongrev\",\"SYN-suffix\",\"SYN-restore\",\"SYN-empty\",\"SYN-nonroot-inprogress\",\"SYN-dupl"
+    },
+    {
+      "id": "S-E-reorder",
+      "note": "paired reorder — MUST REJECT (exact ordered roster)",
+      "exit": 1,
+      "actual": "RED",
+      "expect": "RED",
+      "expectClass": "semantic",
+      "failureClasses": [
+        "semantic"
+      ],
+      "ok": true,
+      "receiptVerdict": "RED",
+      "supplementalRowCount": 10,
+      "errorCount": 2,
+      "stderr": "\u001b[0m\u001b[31m  [semantic] supplemental corpus roster mismatch: got [\"SYN-null\",\"SYN-foreign\",\"SYN-bare\",\"SYN-wrongrev\",\"SYN-suffix\",\"SYN-restore\",\"SYN-empty\",\"SYN-nonroot-inprogress\",\"SYN-duplicate-root\","
+    },
+    {
+      "id": "S-F-extra-id",
+      "note": "matching extra foreign id — MUST REJECT (independent roster)",
+      "exit": 1,
+      "actual": "RED",
+      "expect": "RED",
+      "expectClass": "semantic",
+      "failureClasses": [
+        "semantic"
+      ],
+      "ok": true,
+      "receiptVerdict": "RED",
+      "supplementalRowCount": 11,
+      "errorCount": 4,
+      "stderr": "\u001b[0m\u001b[31m  [semantic] supplemental corpus roster mismatch: got [\"SYN-foreign\",\"SYN-null\",\"SYN-bare\",\"SYN-wrongrev\",\"SYN-suffix\",\"SYN-restore\",\"SYN-empty\",\"SYN-nonroot-inprogress\",\"SYN-duplicate-root\","
+    },
+    {
+      "id": "S-G-duplicate",
+      "note": "paired duplicate — MUST REJECT (identity)",
+      "exit": 1,
+      "actual": "RED",
+      "expect": "RED",
+      "expectClass": "identity",
+      "failureClasses": [
+        "identity",
+        "semantic"
+      ],
+      "ok": true,
+      "receiptVerdict": "RED",
+      "supplementalRowCount": 11,
+      "errorCount": 6,
+      "stderr": "\u001b[0m\u001b[31m  [identity] supplemental corpus: duplicate id SYN-foreign\u001b[0m\n\u001b[0m\u001b[31m  [identity] supplemental oracle: duplicate id SYN-foreign\u001b[0m\n\u001b[0m\u001b[31m  [semantic] supplemental corpus roster mismatc"
+    },
+    {
+      "id": "S-H-wrong-provenance",
+      "note": "wrong provenance hash — MUST REJECT (provenance)",
+      "exit": 1,
+      "actual": "RED",
+      "expect": "RED",
+      "expectClass": "provenance",
+      "failureClasses": [
+        "provenance"
+      ],
+      "ok": true,
+      "receiptVerdict": "RED",
+      "supplementalRowCount": 10,
+      "errorCount": 1,
+      "stderr": "\u001b[0m\u001b[31m  [provenance] corpus sha256 mismatch: got 99695d78e2049c1d6c3320cd13a252949e7bd24d6452b32c3c09ed93b6e8427c expected 0000000000000000000000000000000000000000000000000000000000000000\u001b[0m"
+    },
+    {
+      "id": "ABLATE-roster-A",
+      "note": "ablate independent roster → paired deletion falsely ACCEPTS (restores predecessor defect)",
+      "exit": 0,
+      "actual": "GREEN",
+      "expect": "GREEN",
+      "expectClass": null,
+      "failureClasses": [],
+      "ok": true,
+      "receiptVerdict": "GREEN",
+      "supplementalRowCount": 9,
+      "errorCount": 0,
+      "stderr": ""
+    },
+    {
+      "id": "ABLATE-mandatory-B",
+      "note": "ablate mandatory supplemental → absent args falsely ACCEPT (restores predecessor defect)",
+      "exit": 0,
+      "actual": "GREEN",
+      "expect": "GREEN",
+      "expectClass": null,
+      "failureClasses": [],
+      "ok": true,
+      "receiptVerdict": "GREEN",
+      "supplementalRowCount": 0,
+      "errorCount": 0,
+      "stderr": ""
+    }
+  ]
+}

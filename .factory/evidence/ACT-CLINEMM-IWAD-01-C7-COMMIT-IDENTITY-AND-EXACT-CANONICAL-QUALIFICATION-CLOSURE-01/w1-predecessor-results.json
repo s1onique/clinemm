@@ -1,0 +1,112 @@
+[
+  {
+    "id": "W1-BASELINE",
+    "note": "15 measured + 10 supplemental — canonical baseline, must be GREEN",
+    "exit": 0,
+    "actual": "ACCEPT",
+    "expectedPredecessor": "ACCEPT",
+    "receiptVerdict": "GREEN",
+    "errorCount": 0,
+    "supplementalRowCount": 10,
+    "stderr": ""
+  },
+  {
+    "id": "W1-A-paired-delete-SYN-foreign",
+    "note": "paired deletion of SYN-foreign from corpus+oracle — DEFECT: predecessor should reject",
+    "exit": 0,
+    "actual": "ACCEPT",
+    "expectedPredecessor": "ACCEPT",
+    "receiptVerdict": "GREEN",
+    "errorCount": 0,
+    "supplementalRowCount": 9,
+    "stderr": ""
+  },
+  {
+    "id": "W1-A2-paired-delete-SYN-tampered-session",
+    "note": "paired deletion of SYN-tampered-session — DEFECT: predecessor should reject",
+    "exit": 0,
+    "actual": "ACCEPT",
+    "expectedPredecessor": "ACCEPT",
+    "receiptVerdict": "GREEN",
+    "errorCount": 0,
+    "supplementalRowCount": 9,
+    "stderr": ""
+  },
+  {
+    "id": "W1-B-omit-both-supplemental-args",
+    "note": "both supplemental args absent — DEFECT: predecessor should reject",
+    "exit": 0,
+    "actual": "ACCEPT",
+    "expectedPredecessor": "ACCEPT",
+    "receiptVerdict": "GREEN",
+    "errorCount": 0,
+    "supplementalRowCount": 0,
+    "stderr": ""
+  },
+  {
+    "id": "W1-C-only-supplemental-corpus",
+    "note": "exactly one supplemental arg missing (oracle absent) — DEFECT",
+    "exit": 0,
+    "actual": "ACCEPT",
+    "expectedPredecessor": "ACCEPT",
+    "receiptVerdict": "GREEN",
+    "errorCount": 0,
+    "supplementalRowCount": 0,
+    "stderr": ""
+  },
+  {
+    "id": "W1-C2-only-supplemental-oracle",
+    "note": "exactly one supplemental arg missing (corpus absent) — DEFECT",
+    "exit": 0,
+    "actual": "ACCEPT",
+    "expectedPredecessor": "ACCEPT",
+    "receiptVerdict": "GREEN",
+    "errorCount": 0,
+    "supplementalRowCount": 0,
+    "stderr": ""
+  },
+  {
+    "id": "W1-D-jointly-empty-supplemental",
+    "note": "jointly EMPTY supplemental population — DEFECT: predecessor should reject",
+    "exit": 0,
+    "actual": "ACCEPT",
+    "expectedPredecessor": "ACCEPT",
+    "receiptVerdict": "GREEN",
+    "errorCount": 0,
+    "supplementalRowCount": 0,
+    "stderr": ""
+  },
+  {
+    "id": "W1-E-paired-reorder-supplemental",
+    "note": "paired swap of first two supplemental rows (same set, wrong order) — tests actual behaviour",
+    "exit": 0,
+    "actual": "ACCEPT",
+    "expectedPredecessor": "ACCEPT",
+    "receiptVerdict": "GREEN",
+    "errorCount": 0,
+    "supplementalRowCount": 10,
+    "stderr": ""
+  },
+  {
+    "id": "W1-F-matching-extra-id",
+    "note": "matching EXTRA foreign id appended to both — DEFECT: roster is caller-derived",
+    "exit": 0,
+    "actual": "ACCEPT",
+    "expectedPredecessor": "ACCEPT",
+    "receiptVerdict": "GREEN",
+    "errorCount": 0,
+    "supplementalRowCount": 11,
+    "stderr": ""
+  },
+  {
+    "id": "W1-G-paired-duplicate-row",
+    "note": "paired duplicate supplemental row — tests whether duplicate detection catches it",
+    "exit": 1,
+    "actual": "REJECT",
+    "expectedPredecessor": "ACCEPT",
+    "receiptVerdict": "RED",
+    "errorCount": 1,
+    "supplementalRowCount": 11,
+    "stderr": "\u001b[0m\u001b[31m  SUPP: duplicate oracle row SYN-foreign\u001b[0m"
+  }
+]
