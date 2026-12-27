@@ -14,7 +14,7 @@
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { resolveCaptureContext, writeCaptureEnvelope } from "./aa0533c3.capture-context"
 import { CommandJobManager, MAX_RESPONSE_OUTPUT_CHARS } from "./command-job-manager"
 import { createCommandStatusTool } from "./command-status-tool"
@@ -69,9 +69,14 @@ function emitRow(row: Record<string, unknown>): void {
 	observed.push({ ...row, invocationId: INVOCATION_ID })
 }
 function flushRows(): void {
-	if (observed.length === 0) return
-	writeCaptureEnvelope(CAPTURE, "F4", observed)
+	// C3: rows accumulate within the family; the single envelope is emitted
+	// once in afterAll below. Per-test flushing would collide with the
+	// exclusive (`wx`) envelope write.
 }
+
+afterAll(() => {
+	writeCaptureEnvelope(CAPTURE, "F4", observed)
+})
 
 type ToolResult = Array<{ result: string }>
 interface StatusOutput {

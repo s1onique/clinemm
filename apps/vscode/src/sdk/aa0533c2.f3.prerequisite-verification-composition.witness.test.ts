@@ -125,9 +125,14 @@ function emitRow(row: Record<string, unknown>): void {
 	observed.push({ ...row, invocationId: INVOCATION_ID })
 }
 function flushRows(): void {
-	if (observed.length === 0) return
-	writeCaptureEnvelope(CAPTURE, "F3", observed)
+	// C3: rows accumulate within the family; the single envelope is emitted
+	// once in afterAll below. Per-test flushing would collide with the
+	// exclusive (`wx`) envelope write.
 }
+
+afterAll(() => {
+	writeCaptureEnvelope(CAPTURE, "F3", observed)
+})
 
 describe("AA-05-33-C2 F3 — prerequisite verification composition (T01..T05)", () => {
 	it("T01 candidate suggestion / unminted / forged grant: refused, zero invocation, no observation, consumer UNKNOWN", async () => {
