@@ -15,6 +15,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, 
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { resolveCaptureContext, writeCaptureEnvelope } from "./aa0533c3.capture-context"
 import { CommandJobManager, MAX_RESPONSE_OUTPUT_CHARS } from "./command-job-manager"
 import { createCommandStatusTool } from "./command-status-tool"
 import { createVscodeRunCommandsTool } from "./vscode-run-commands-tool"
@@ -31,6 +32,7 @@ vi.mock("@services/telemetry", () => ({
 }))
 
 const originalSandbox = process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+
 beforeEach(() => {
 	process.env.CLINEMM_EXPERIMENTAL_SANDBOX = "off"
 })
@@ -39,12 +41,14 @@ afterEach(() => {
 	else process.env.CLINEMM_EXPERIMENTAL_SANDBOX = originalSandbox
 })
 
-const INVOCATION_ID = process.env.AA0533C2_F4_INVOCATION_ID ?? "unbound-invocation"
-const EVIDENCE_DIR = join(
-	process.cwd(),
-	"../..",
-	".factory/evidence/ACT-CLINEMM-AA-05-33-C2-EXECUTABLE-WITNESS-MUTATION-AND-CORRESPONDENCE-CLOSURE-01/w1-f4",
-)
+/**
+ * C3 (ACT-CLINEMM-AA-05-33-C3): capture is OFF unless an explicit, validated
+ * run capture context is supplied. The historical C2 evidence directory is
+ * never written again; output goes only to the C3 run-owned capture root and
+ * only through the exclusive (`wx`) envelope writer.
+ */
+const CAPTURE = resolveCaptureContext("F4")
+const INVOCATION_ID = CAPTURE?.invocationId ?? process.env.AA0533C2_F4_INVOCATION_ID ?? "unbound-invocation"
 
 const ROOT = mkdtempSync(join(tmpdir(), "aa0533c2-f4-"))
 const PKG_LOCAL = join(ROOT, "pkg-local")
@@ -66,12 +70,7 @@ function emitRow(row: Record<string, unknown>): void {
 }
 function flushRows(): void {
 	if (observed.length === 0) return
-	mkdirSync(EVIDENCE_DIR, { recursive: true })
-	writeFileSync(
-		join(EVIDENCE_DIR, `observed-rows.${INVOCATION_ID}.json`),
-		`${JSON.stringify({ panel: "F4", invocationId: INVOCATION_ID, rows: observed }, null, 2)}\n`,
-		"utf8",
-	)
+	writeCaptureEnvelope(CAPTURE, "F4", observed)
 }
 
 type ToolResult = Array<{ result: string }>
@@ -166,6 +165,12 @@ describe("AA-05-33-C2 F4 — effective execution context and honest output (E01.
 			expect(childCwd).toBe(PKG_LOCAL)
 			expect(argLines).toEqual(["arg=[alpha]", "arg=[beta gamma]"])
 
+			// C3 (D04): the real status seam reports `outputTruncated` on the
+			// terminal snapshot path (command-status-tool.ts:1224). Record the
+			// MEASURED value explicitly: absence must never default to "not
+			// truncated".
+			expect(typeof terminal.outputTruncated).toBe("boolean")
+
 			emitRow({
 				key: "E01",
 				panel: "F4",
@@ -179,6 +184,8 @@ describe("AA-05-33-C2 F4 — effective execution context and honest output (E01.
 				childArgvLines: argLines,
 				terminalState: terminal.state,
 				terminalExitCode: terminal.exitCode ?? "UNKNOWN",
+				outputTruncated: terminal.outputTruncated === true,
+				stdoutLength: (terminal.stdout ?? "").length,
 				stdoutHasRunnerMarker: (terminal.stdout ?? "").includes("RUNNER-OK"),
 			})
 			flushRows()

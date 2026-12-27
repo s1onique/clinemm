@@ -12,7 +12,7 @@
  * measured INSIDE the fixture DI boundaries: `prepare()` (dispatch attempt) and
  * `spawnFactory` (fixture start). No OS child is created; no native command runs.
  */
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { AgentRuntime, type AgentTool } from "@cline/agents"
@@ -25,6 +25,7 @@ import type {
 } from "@cline/core"
 import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentToolContext } from "@cline/shared"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
+import { resolveCaptureContext, writeCaptureEnvelope } from "./aa0533c3.capture-context"
 import { CommandJobManager } from "./command-job-manager"
 import { SdkInteractionCoordinator } from "./sdk-interaction-coordinator"
 import { SdkMessageCoordinator } from "./sdk-message-coordinator"
@@ -50,12 +51,14 @@ vi.mock("@services/telemetry", () => ({
 
 const SESSION = "session-aa0533c2-f2"
 const TASK = "task-aa0533c2-f2"
-const INVOCATION_ID = process.env.AA0533C2_F2_INVOCATION_ID ?? "unbound-invocation"
-const EVIDENCE_DIR = join(
-	process.cwd(),
-	"../..",
-	".factory/evidence/ACT-CLINEMM-AA-05-33-C2-EXECUTABLE-WITNESS-MUTATION-AND-CORRESPONDENCE-CLOSURE-01/w1-f2",
-)
+/**
+ * C3 (ACT-CLINEMM-AA-05-33-C3): capture is OFF unless an explicit, validated
+ * run capture context is supplied. The historical C2 evidence directory is
+ * never written again; output goes only to the C3 run-owned capture root and
+ * only through the exclusive (`wx`) envelope writer.
+ */
+const CAPTURE = resolveCaptureContext("F2")
+const INVOCATION_ID = CAPTURE?.invocationId ?? process.env.AA0533C2_F2_INVOCATION_ID ?? "unbound-invocation"
 
 let TMP_ROOT = ""
 let WORKSPACE = ""
@@ -233,12 +236,7 @@ function emitRow(row: Record<string, unknown>): void {
 }
 function flushRows(): void {
 	if (observed.length === 0) return
-	mkdirSync(EVIDENCE_DIR, { recursive: true })
-	writeFileSync(
-		join(EVIDENCE_DIR, `observed-rows.${INVOCATION_ID}.json`),
-		`${JSON.stringify({ panel: "F2", invocationId: INVOCATION_ID, rows: observed }, null, 2)}\n`,
-		"utf8",
-	)
+	writeCaptureEnvelope(CAPTURE, "F2", observed)
 }
 
 const commandFor = (destination: string) => `printf 'ABC\\n\\377DEF\\n' > ${destination}`

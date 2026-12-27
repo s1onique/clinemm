@@ -13,6 +13,7 @@ import { buildPathAuthorityEvidence, evaluateCommandPolicy } from "@cline/core"
 import { defaultParserHelperLocator, MvdanShHelper } from "@cline/core/internal/parser-helper-runtime"
 import { type AutoApprovalSettings, DEFAULT_AUTO_APPROVAL_SETTINGS } from "@shared/AutoApprovalSettings"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
+import { resolveCaptureContext, writeCaptureEnvelope } from "./aa0533c3.capture-context"
 import { SdkInteractionCoordinator, type ToolApprovalRequest } from "./sdk-interaction-coordinator"
 import { SdkMessageCoordinator } from "./sdk-message-coordinator"
 import {
@@ -161,16 +162,13 @@ const EXPLICIT_CWD_30 = "bun --cwd apps/cli run test -- vitest 2>&1 | tail -30"
 const PERMITTED_CONTROL = "ls apps/cli"
 
 /**
- * Invocation-owned exclusive output. The ACT declares the panel, the row shape
- * and the provenance fields BEFORE any observation is taken; the harness only
- * records what the real seam returned.
+ * C3 (ACT-CLINEMM-AA-05-33-C3): capture is OFF unless an explicit, validated
+ * run capture context is supplied. The historical C2 evidence directory is
+ * never written again; output goes only to the C3 run-owned capture root and
+ * only through the exclusive (`wx`) envelope writer.
  */
-const INVOCATION_ID = process.env.AA0533C2_F1_INVOCATION_ID ?? "unbound-invocation"
-const REPO_ROOT = join(process.cwd(), "../..")
-const EVIDENCE_DIR = join(
-	REPO_ROOT,
-	".factory/evidence/ACT-CLINEMM-AA-05-33-C2-EXECUTABLE-WITNESS-MUTATION-AND-CORRESPONDENCE-CLOSURE-01/w1-f1",
-)
+const CAPTURE = resolveCaptureContext("F1")
+const INVOCATION_ID = CAPTURE?.invocationId ?? process.env.AA0533C2_F1_INVOCATION_ID ?? "unbound-invocation"
 
 interface F1Row {
 	readonly key: string
@@ -220,12 +218,7 @@ function flushObservedRows(): void {
 	if (observed.length === 0) {
 		return
 	}
-	mkdirSync(EVIDENCE_DIR, { recursive: true })
-	writeFileSync(
-		join(EVIDENCE_DIR, `observed-rows.${INVOCATION_ID}.json`),
-		`${JSON.stringify({ panel: "F1", invocationId: INVOCATION_ID, rows: observed }, null, 2)}\n`,
-		"utf8",
-	)
+	writeCaptureEnvelope(CAPTURE, "F1", observed as unknown as Array<Record<string, unknown>>)
 }
 
 describe("AA-05-33-C2 F1 — task-ALL admission and reformulation (P01..P05)", () => {

@@ -16,6 +16,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wr
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
+import { resolveCaptureContext, writeCaptureEnvelope } from "./aa0533c3.capture-context"
 import { createHostExecutionEnvironmentProvider } from "./execution-context-binding"
 import {
 	deriveContextBoundToolchainReadiness,
@@ -39,12 +40,14 @@ vi.mock("@/core/storage/StateManager", () => ({
 }))
 
 const OWNER = "aa0533c2-f3-owner"
-const INVOCATION_ID = process.env.AA0533C2_F3_INVOCATION_ID ?? "unbound-invocation"
-const EVIDENCE_DIR = join(
-	process.cwd(),
-	"../..",
-	".factory/evidence/ACT-CLINEMM-AA-05-33-C2-EXECUTABLE-WITNESS-MUTATION-AND-CORRESPONDENCE-CLOSURE-01/w1-f3",
-)
+/**
+ * C3 (ACT-CLINEMM-AA-05-33-C3): capture is OFF unless an explicit, validated
+ * run capture context is supplied. The historical C2 evidence directory is
+ * never written again; output goes only to the C3 run-owned capture root and
+ * only through the exclusive (`wx`) envelope writer.
+ */
+const CAPTURE = resolveCaptureContext("F3")
+const INVOCATION_ID = CAPTURE?.invocationId ?? process.env.AA0533C2_F3_INVOCATION_ID ?? "unbound-invocation"
 
 let TMP_ROOT = ""
 let WORKSPACE = ""
@@ -123,12 +126,7 @@ function emitRow(row: Record<string, unknown>): void {
 }
 function flushRows(): void {
 	if (observed.length === 0) return
-	mkdirSync(EVIDENCE_DIR, { recursive: true })
-	writeFileSync(
-		join(EVIDENCE_DIR, `observed-rows.${INVOCATION_ID}.json`),
-		`${JSON.stringify({ panel: "F3", invocationId: INVOCATION_ID, rows: observed }, null, 2)}\n`,
-		"utf8",
-	)
+	writeCaptureEnvelope(CAPTURE, "F3", observed)
 }
 
 describe("AA-05-33-C2 F3 — prerequisite verification composition (T01..T05)", () => {
