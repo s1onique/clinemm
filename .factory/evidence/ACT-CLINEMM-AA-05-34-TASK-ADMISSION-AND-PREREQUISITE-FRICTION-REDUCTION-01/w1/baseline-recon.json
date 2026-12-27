@@ -1,0 +1,62 @@
+{
+  "act_id": "ACT-CLINEMM-AA-05-34-TASK-ADMISSION-AND-PREREQUISITE-FRICTION-REDUCTION-01",
+  "subject_head": "bfdb8b97f1babec6fc6c7401fa93540d9d336da1",
+  "subject_tree": "987857ce7586df6ae54a3d025f6229a3e12112f9",
+  "branch": "main",
+  "entry_status": "clean (git status --porcelain=v1 => 0 lines)",
+  "stashes": "none",
+  "worktrees": "single (/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review, primary)",
+  "git_operation_markers": "none (no rebase-merge/rebase-apply/MERGE_HEAD/CHERRY_PICK_HEAD/BISECT_LOG)",
+  "seams_confirmed": {
+    "B1_readiness_catalog": {
+      "source": "apps/vscode/src/sdk/toolchain-verification-producer.ts",
+      "catalog_tools": ["bun", "bunx", "node", "npx", "nix"],
+      "dafny_present": false,
+      "readiness_roster_source": "apps/vscode/src/sdk/vscode-run-commands-tool.ts:576",
+      "readiness_roster": ["bun", "bunx", "node", "npx", "nix"],
+      "operator_command": "cline.verifyConfiguredToolchain (title 'ClineMM: Verify Configured Toolchain (fixed benign checks, selected execution context)')",
+      "authorization_model": "operator-only WeakSet-minted capability; a model cannot invoke the producer via model-callable token",
+      "dafny_installed_evidence": {
+        "which_dafny": "/run/current-system/sw/bin/dafny",
+        "dafny_version_output": "4.11.0 (bare numeric, no 'Dafny' prefix)"
+      },
+      "baseline_classification": "REPRODUCED_AVOIDABLE_GAP (Y01-Y03 / Y-SUP-02): a genuinely-installed, operator-configured tool (Dafny 4.11.0) has no bounded context-bound readiness route in the incumbent catalog/roster, so the model must rediscover it via raw shell."
+    },
+    "B2_bounded_inventory": {
+      "source": "apps/vscode/src/sdk/repository-inspection.ts",
+      "tools": ["list_repository_files", "glob_workspace_files"],
+      "capabilities": "bounded directory inventory, nameContains/namePattern (whole-basename, single '*'), glob with ** segments, per-path authorization, protected/refusal semantics, honest truncation",
+      "baseline_classification": "SOURCE_COVERED (Y04): predecessor inventory + exact filename/path matching within the admitted repository is achievable via incumbent bounded inventory under authority, not raw shell."
+    },
+    "B3_custody": {
+      "source": "apps/vscode/src/sdk/repository-inspection.ts",
+      "inspect_git_fact_domain": ["headSha", "treeSha", "branch", "dirty", "staged", "unstaged", "untracked", "stashCount", "worktreeCount", "isPrimaryWorktree", "markers{indexLock,mergeHead,cherryPickHead,rebaseInProgress}"],
+      "inspect_git_missing": ["remote URL", "status row-count", "stash identities", "other worktree paths", "raw .git listing", "BISECT_LOG marker"],
+      "baseline_classification": "SOURCE_COVERED for necessary bounded custody facts (root/HEAD/tree/branch, dirty summary, markers, stash/worktree COUNT preservation); genuinely-necessary unsupported extras (remote URL, raw .git listing, row-count, stash/worktree identities) are EXPECTED_AUTHORITY_REFUSAL / must use separately authorized bounded routes; not a blanket git/.git grant."
+    },
+    "B4_sdk_freshness": {
+      "source": "factory/scripts/SDK-ARTIFACT-FRESHNESS.md",
+      "route": "verify:sdk-artifact-freshness / verify:sdk-qualified-witness",
+      "covered_specifiers": ["@cline/agents", "@cline/shared", "@cline/llms"],
+      "route_config": "apps/vscode/vitest.config.ts",
+      "cline_core": "source-direct (never compiled by this route)",
+      "outcomes_that_qualify": ["FRESH_AFTER_REBUILD", "FRESH_VERIFIED", "SOURCE_DIRECT_VERIFIED"],
+      "non_qualifying": ["STALE_OR_UNBOUND", "RESOLUTION_MISMATCH", "BUILD_FAILED", "INPUT_CHANGED", "UNSUPPORTED_ROUTE"],
+      "baseline_classification": "existing supported route covers compiled closure for @cline/agents,@cline/shared,@cline/llms; @cline/core source-direct. Predecessor C3 reported a separate blocked mandatory extension-typecheck (TS2339 on stale ignored dist declaration runtime-commands.ts invocationMode) — remains reported, not settled by this ACT."
+    }
+  },
+  "existing_test_seams": [
+    "apps/vscode/src/sdk/aa0524.context-bound-toolchain-readiness.witness.test.ts",
+    "apps/vscode/src/sdk/aa0527c1.nix-toolchain-verification.witness.test.ts",
+    "apps/vscode/src/sdk/toolchain-readiness-diagnostic.test.ts"
+  ],
+  "existing_formal_seams": [
+    "tools/formal-verification/verification/aa0524c2.actual-verification-producer.dfy",
+    "tools/formal-verification/verification/aa0524c2.mutants.ts",
+    "tools/formal-verification/verification/aa0524c2.correspondence-harness.dfy",
+    "tools/formal-verification/verification/aa0527c1.nix-toolchain-verification.dfy",
+    "tools/formal-verification/verification/aa0527c1.correspondence-harness.dfy",
+    "tools/formal-verification/verification/aa0531c1.generic-prerequisite-verification-composition.dfy"
+  ],
+  "note": "Screenshot timing (S1-S5 elapsed/accounted/waiting labels) is display accounting at one instant only, never a per-card wait receipt; the fresh executable counts are distinct. No source coverage claim is made for the installed artifact or that the model selected a tool."
+}

@@ -1,0 +1,22 @@
+{
+  "act_id": "ACT-CLINEMM-AA-05-34-TASK-ADMISSION-AND-PREREQUISITE-FRICTION-REDUCTION-01",
+  "subject_head": "bfdb8b97f1babec6fc6c7401fa93540d9d336da1",
+  "subject_tree": "987857ce7586df6ae54a3d025f6229a3e12112f9",
+  "gates": {
+    "repository-hygiene": {
+      "command": "bun factory/scripts/check-repository-hygiene.ts",
+      "exit": 0,
+      "verdict": "PASS",
+      "observed_output": "repository-root hygiene gate PASS: 29074 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths (committed tree blobs=29073, tree entries=33481)"
+    },
+    "extension-typecheck": {
+      "command": "bunx tsc -p apps/vscode/tsconfig.json --noEmit",
+      "note": "constituent tsc --noEmit of apps/vscode check-types; recorded as such. Full wrapper `bun run check-types` (= bun run protos && bunx tsc --noEmit && check-types:compat && check-types:webview) NOT run as a single wrapper here because the composed form was refused and protos regeneration is not needed for an evidence-only change.",
+      "exit": 0,
+      "verdict": "PASS (constituent tsc --noEmit)",
+      "observed_output": "no diagnostics printed; process exited 0",
+      "predecessor_ts2339_reproduced": false
+    }
+  },
+  "note": "No production source was changed by this ACT (evidence-only delivery). No ACT-owned lint/type findings were introduced. The mandatory host gate receipt is decided by the host verifier, not by this model report."
+}

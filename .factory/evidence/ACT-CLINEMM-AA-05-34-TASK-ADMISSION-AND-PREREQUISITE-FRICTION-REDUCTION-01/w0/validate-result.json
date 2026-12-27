@@ -1,0 +1,33 @@
+{
+  "ledger": ".factory/evidence/ACT-CLINEMM-AA-05-34-TASK-ADMISSION-AND-PREREQUISITE-FRICTION-REDUCTION-01/w0/workload-ledger.json",
+  "ledger_sha256": "bfe3fb9929478514a4e54635ed19d6373d0b4250518e4da55214521a6d477fad",
+  "predecessor_sha256": "ab9b04c2fc7496bf7b35df8c9c5d2455e675a20cafe594cb00b84a696437347d",
+  "predecessor_sha_unchanged": true,
+  "rows": 108,
+  "unique_keys": 108,
+  "prefix_deep_equal": true,
+  "cohort_y_keys": ["Y01", "Y02", "Y03", "Y04", "Y05"],
+  "per_cohort": { "I": 7, "J": 7, "K": 25, "L": 5, "M": 5, "N": 6, "O": 5, "P": 4, "Q": 5, "R": 9, "S": 7, "T": 3, "U": 2, "V": 6, "W": 2, "X": 5, "Y": 5 },
+  "supporting_excluded": 3,
+  "primary_failures": [],
+  "verdict": "ACCEPTED",
+  "negative_control_count": 14,
+  "negative_controls_all_detected": true,
+  "negative_control_ids": [
+    "NC-01-wrong-predecessor-sha",
+    "NC-02-duplicate-row",
+    "NC-03-sixth-fabricated-occurrence",
+    "NC-03b-per-cohort-inflation",
+    "NC-04-relabel-pending-as-approved",
+    "NC-05-relabel-skipped-as-success",
+    "NC-06-supporting-promoted",
+    "NC-07-predecessor-row-mutated",
+    "NC-08-predecessor-field-order-changed",
+    "NC-09-missing-Y05",
+    "NC-10-task-identity-substitution",
+    "NC-11-fabricated-waits",
+    "NC-12-fabricated-terminal-identity",
+    "NC-13-predecessor-exclusion-roster-altered"
+  ],
+  "note": "Written by editor from the observed validator stdout (composed redirect form refused by host policy). NC-10 detected by the validate() predicate via TASK_IDENTITY_SUBSTITUTION:Y05=I-WAD..., verified in a second run."
+}
