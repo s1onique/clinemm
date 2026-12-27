@@ -89,28 +89,33 @@ def main():
         print("GATE|%s|%s" % (k, "OK" if v["ok"] else "FAIL"))
 
     # ---- 4. manifest with exact coverage (no manifest in itself) ---------
-    files = []
-    for root, _dirs, names in os.walk(act):
-        for n in names:
-            rel = os.path.relpath(os.path.join(root, n), act)
-            if rel in ("SEAL_MANIFEST.txt",):
-                continue
-            files.append(rel)
-    files.sort()
+    # The report is written FIRST so the manifest covers its final bytes.
+    report["disposition"] = ("SEALED" if (ok_all and report["a12"]["pass"] and gates_ok)
+                             else "SEAL_REFUSED")
+    report_path = os.path.join(HERE, "seal-report.json")
+    for _ in range(2):  # second pass captures the fileCount inside the report
+        files = []
+        for root, _dirs, names in os.walk(act):
+            for n in names:
+                rel = os.path.relpath(os.path.join(root, n), act)
+                if rel == "SEAL_MANIFEST.txt":
+                    continue
+                files.append(rel)
+        files.sort()
+        report["manifest"] = {"fileCount": len(files)}
+        with open(report_path, "w", encoding="utf-8") as fh:
+            json.dump(report, fh, indent=1, sort_keys=True)
+            fh.write("\n")
     rows = ["%s  %s" % (A.sha256_file(os.path.join(act, f)), f) for f in files]
-    report["manifest"] = {"fileCount": len(files)}
-    if ok_all and report["a12"]["pass"] and gates_ok:
+    if report["disposition"] == "SEALED":
         with open(os.path.join(act, "SEAL_MANIFEST.txt"), "w", encoding="utf-8") as fh:
             fh.write("\n".join(rows) + "\n")
-        report["disposition"] = "SEALED"
         print("SEALED files=%d" % len(files))
     else:
-        report["disposition"] = "SEAL_REFUSED"
+        if os.path.isfile(os.path.join(act, "SEAL_MANIFEST.txt")):
+            os.remove(os.path.join(act, "SEAL_MANIFEST.txt"))
         print("SEAL_REFUSED")
-    with open(os.path.join(HERE, "seal-report.json"), "w", encoding="utf-8") as fh:
-        json.dump(report, fh, indent=1, sort_keys=True)
-        fh.write("\n")
-    print("SEAL_REPORT=%s" % os.path.join(HERE, "seal-report.json"))
+    print("SEAL_REPORT=%s" % report_path)
     return 0 if report["disposition"] == "SEALED" else 1
 
 
