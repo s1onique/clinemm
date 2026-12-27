@@ -1,0 +1,148 @@
+{
+  "act": "ACT-CLINEMM-MPS-02-C2",
+  "panel": "W3 mutation-first discrimination",
+  "hubSubject": {
+    "path": "sdk/packages/core/src/hub/server/hub-client-contributions.ts",
+    "sha256": "5691ac1a78ebcea7de8a92dd2bafe4593b67667bef6688f117d9dc1ac99f6a24",
+    "restoredShaMatches": true
+  },
+  "modelSubject": {
+    "path": "tools/formal-verification/verification/mps02.skill-invocation-mode.dfy",
+    "sha256": "b54aa5906d5c7314b5cd7f03d3660836144ff7e0ce1896447a937b398fc22d72",
+    "restoredShaMatches": true
+  },
+  "productionMutants": [
+    {
+      "id": "HR01",
+      "description": "restore union match of exact plus suffix, then filter disabled before selection (incumbent H1 defect)",
+      "landedCount": 1,
+      "landedOnce": true,
+      "mutantSha": "42aa2133bc1ce6364cebf6c1d42c82bf99ec001657fe8486c3d72edddc709b10",
+      "witnessExit": 1,
+      "witnessPassed": 4,
+      "witnessFailed": 3,
+      "runnerExit": 1,
+      "runnerStatus": "FAIL",
+      "runnerFailureCount": 66,
+      "runnerFirstFailure": "candidate row H1_disabled_exact_with_ordinary_suffix|hub|direct|declared: refusal delivered a body review.public:shared",
+      "restoredShaMatches": true,
+      "killed": true
+    },
+    {
+      "id": "HR02",
+      "description": "veto an enabled ordinary exact when any user-only suffix exists",
+      "landedCount": 1,
+      "landedOnce": true,
+      "mutantSha": "184fcc0148b4916d01bfd0ba0a75ea0c002b0e345e62fccef3c6ac219fe9a276",
+      "witnessExit": 1,
+      "witnessPassed": 5,
+      "witnessFailed": 2,
+      "runnerExit": 1,
+      "runnerStatus": "FAIL",
+      "runnerFailureCount": 28,
+      "runnerFirstFailure": "candidate row H2_ordinary_exact_with_user_only_suffix|hub|direct|declared: invoked body null != model-resolved shared",
+      "restoredShaMatches": true,
+      "killed": true
+    },
+    {
+      "id": "HR03a",
+      "description": "filter model-ineligible candidates before ambiguity (pick the single admissible candidate)",
+      "landedCount": 1,
+      "landedOnce": true,
+      "mutantSha": "4f8a301cb5d4f75ee27a6d08996cf8c157db3877ccdb4fed6bc9aedd6b2fd3bd",
+      "witnessExit": 1,
+      "witnessPassed": 6,
+      "witnessFailed": 1,
+      "runnerExit": 1,
+      "runnerStatus": "FAIL",
+      "runnerFailureCount": 26,
+      "runnerFirstFailure": "candidate row R1_disabled_shadow_ambiguity|hub|direct|declared: resolution resolved != model ambiguous",
+      "restoredShaMatches": true,
+      "killed": true
+    },
+    {
+      "id": "HR03b",
+      "description": "emit a restricted candidate as an offered ambiguity choice",
+      "landedCount": 1,
+      "landedOnce": true,
+      "mutantSha": "8cbfea23d6fecebe0ddbd26f0f43c7f9010b4413bfcf244cb25a71826d789a73",
+      "witnessExit": 1,
+      "witnessPassed": 5,
+      "witnessFailed": 2,
+      "runnerExit": 1,
+      "runnerStatus": "FAIL",
+      "runnerFailureCount": 16,
+      "runnerFirstFailure": "candidate row R1_all_restricted_collision|hub|direct|declared: offered choices [review.hidden:shared,review.private:shared] != model []",
+      "restoredShaMatches": true,
+      "killed": true
+    },
+    {
+      "id": "HR04",
+      "description": "remove the hub user-only false-mode expansion exception",
+      "landedCount": 1,
+      "landedOnce": true,
+      "mutantSha": "28ea7fdf5e62bf312613d5707b88f185bfc4a89da8db2ce84855317de3017ab8",
+      "witnessExit": 0,
+      "witnessPassed": 1,
+      "witnessFailed": 0,
+      "runnerExit": 1,
+      "runnerStatus": "FAIL",
+      "runnerFailureCount": 3,
+      "runnerFirstFailure": "expansion row user-only/skill/false: expanded false != model true",
+      "restoredShaMatches": true,
+      "killed": true
+    },
+    {
+      "id": "HR05",
+      "description": "admit a denied exact user-only body",
+      "landedCount": 1,
+      "landedOnce": true,
+      "mutantSha": "90fe87db7ec722605cefd771493c8f3c08848e625cab03d78a8bf8585afd4d2e",
+      "witnessExit": 1,
+      "witnessPassed": 5,
+      "witnessFailed": 2,
+      "runnerExit": 1,
+      "runnerStatus": "FAIL",
+      "runnerFailureCount": 18,
+      "runnerFirstFailure": "candidate row R1_exact_native_user_only_with_plugin_ordinary|hub|direct|declared: refusal delivered a body shared",
+      "restoredShaMatches": true,
+      "killed": true
+    }
+  ],
+  "formalMutants": [
+    {
+      "id": "FM-C2a",
+      "description": "invert exact precedence (suffix first) in Resolve",
+      "landedOnce": true,
+      "mutantSha": "88b0c4f92a4689ca3e48303c76572c6d51bf24991a2a2216c50fa9cd6d815d11",
+      "verifyExit": 0,
+      "verifySummary": "Dafny program verifier finished with 8 verified, 0 errors",
+      "firstError": null,
+      "auditExit": 0,
+      "killed": false
+    },
+    {
+      "id": "FM-C2b",
+      "description": "allow a fallback after a selected refusal in DecideModelAt",
+      "landedOnce": true,
+      "mutantSha": "1bb48ad36a43ce693123d2d43589fb1c11e267375e1dc7dbc1dd7abdabfc8ff8",
+      "verifyExit": 0,
+      "verifySummary": "Dafny program verifier finished with 8 verified, 0 errors",
+      "firstError": null,
+      "auditExit": 0,
+      "killed": false
+    },
+    {
+      "id": "FM-C2c",
+      "description": "offer a restricted ambiguity candidate (skip the admissible filter)",
+      "landedOnce": true,
+      "mutantSha": "301122a3dd0f609d465f211e2801db69edb650312edaa8ccc21cbff53bcc9411",
+      "verifyExit": 0,
+      "verifySummary": "Dafny program verifier finished with 8 verified, 0 errors",
+      "firstError": null,
+      "auditExit": 0,
+      "killed": false
+    }
+  ],
+  "allKilled": false
+}

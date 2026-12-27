@@ -43,11 +43,12 @@ import type {
 	UserInstructionConfigType,
 } from "../../extensions/config";
 import { normalizeRuntimeCommandName } from "../../extensions/config/runtime-commands";
-import { formatSkillInvocation } from "../../extensions/config/user-instruction-plugin";
 import {
+	isSkillModelAdmissible,
 	isUserOnlySkillInvocation,
 	type SkillInvocationMode,
 } from "../../extensions/config/skill-invocation-mode";
+import { formatSkillInvocation } from "../../extensions/config/user-instruction-plugin";
 import type { ToolExecutors } from "../../extensions/tools";
 import {
 	createSkillsTool,
@@ -315,29 +316,58 @@ function createSnapshotSkillsExecutor(
 ): SkillsExecutorWithMetadata {
 	const executor: SkillsExecutorWithMetadata = (async (skillName, args) => {
 		const normalized = normalizeSkillToken(skillName);
-		const matches = configuredSkills(snapshot, allowedSkillNames).filter(
-			(entry) =>
-				entry.id === normalized ||
-				normalizeSkillToken(entry.name) === normalized ||
-				entry.id.endsWith(`:${normalized}`),
-		);
-		const enabled = matches.filter((entry) => !entry.disabled);
-		// ACT-CLINEMM-MPS-02: the hub snapshot route is a MODEL channel too. A
-		// user-only record is never model-invoked here, and the denial is final
-		// — it does not fall back to a same-named record from another source.
-		const userOnly = enabled.filter((entry) =>
-			isUserOnlySkillInvocation(entry.invocationMode),
-		);
-		if (userOnly.length > 0) {
-			return `Skill "${userOnly[0].name}" is available only through an explicit user invocation.`;
+		if (!normalized) {
+			return "Missing skill name.";
 		}
-		if (enabled.length !== 1) {
-			return enabled.length > 1
-				? `Skill "${skillName}" is ambiguous. Use one of: ${enabled.map((entry) => entry.id).join(", ")}`
-				: `Skill "${skillName}" not found.`;
+		const entries = configuredSkills(snapshot, allowedSkillNames);
+		// ACT-CLINEMM-MPS-02-C2: canonical identity resolution over the COMPLETE
+		// candidate view BEFORE model eligibility, exactly as the repaired
+		// combined composition resolves. Exact canonical identity first; only
+		// when there is NO exact match does the bare-name/suffix fallback apply.
+		// A refused exact identity is terminal — it never redirects onto a
+		// same-named record from another source.
+		const exactMatches = entries.filter(
+			(entry) => normalizeSkillToken(entry.id) === normalized,
+		);
+		const matches =
+			exactMatches.length > 0
+				? exactMatches
+				: entries.filter(
+						(entry) =>
+							normalizeSkillToken(entry.name) === normalized ||
+							normalizeSkillToken(entry.id).endsWith(`:${normalized}`),
+					);
+		if (matches.length === 1) {
+			const selected = matches[0]!;
+			// ADMISSION IS EVALUATED AFTER RESOLUTION. The identity was already
+			// decided above, so an ineligible match refuses terminally.
+			if (selected.disabled) {
+				return `Skill "${skillName}" is configured but disabled.`;
+			}
+			if (isUserOnlySkillInvocation(selected.invocationMode)) {
+				return `Skill "${skillName}" is available only through an explicit user invocation.`;
+			}
+			return formatSkillInvocation(selected.skill as SkillConfig, args);
 		}
-		const skill = enabled[0].skill as SkillConfig;
-		return formatSkillInvocation(skill, args);
+		if (matches.length > 1) {
+			// The selection is ambiguous over the COMPLETE matched set. The
+			// choices OFFERED are only the model-admissible ones — a restricted
+			// or disabled identity is never emitted, and the original ambiguity
+			// is never resolved by discarding a candidate.
+			const offered = matches
+				.filter((entry) =>
+					isSkillModelAdmissible({
+						disabled: entry.disabled,
+						invocationMode: entry.invocationMode,
+					}),
+				)
+				.map((entry) => entry.id)
+				.sort((left, right) => left.localeCompare(right));
+			return offered.length > 0
+				? `Skill "${skillName}" is ambiguous. Use one of: ${offered.join(", ")}`
+				: `Skill "${skillName}" is ambiguous.`;
+		}
+		return `Skill "${skillName}" not found.`;
 	}) as SkillsExecutor;
 
 	Object.defineProperty(executor, "configuredSkills", {

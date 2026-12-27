@@ -127,19 +127,35 @@ function FillBudget(n: nat, item: BudgetItem): seq<BudgetItem>
 
 /**
  * Emit ONE competing-candidate row:
- *   C1|<caseId>|n=<count>|c<address>:<bare>:<recordId>...|req=<n>|dec=<...>|off=...
- * The candidate identities, the decision identity and the offered choices are
- * all printed from the model's own resolution.
+ *   C1|<caseId>|n=<count>|c<address>:<bare>:<recordId>:<enabled>:<raw>:<admitted>...
+ *   |req=<n>|res=<resolved|ambiguous|notfound>|dec=<...>|off=...
+ * The candidate identities, the resolution category, the decision identity and
+ * the offered choices are all printed from the model's own functions.
+ *
+ * ACT-CLINEMM-MPS-02-C2: `res=` (from `Resolve`) and the per-candidate record
+ * fields (enabled / raw mode / admission) are additional OUTPUT FIELDS emitted
+ * from the existing verified model — no new semantics, no theorem change.
  */
 method EmitCandidateCase(id: string, cs: seq<Candidate>, req: nat)
 {
   var d := DecideModelAt(cs, req);
   var offered := OfferedChoices(cs, req);
+  var r := Resolve(cs, req);
   print "C1|", id, "|n=", |cs|;
   for i := 0 to |cs| {
-    print "|c", cs[i].address, ":", cs[i].bare, ":", cs[i].record.id;
+    print "|c", cs[i].address, ":", cs[i].bare, ":", cs[i].record.id,
+          ":", BoolName(cs[i].record.enabled), ":",
+          RawName(cs[i].record.raw), ":", BoolName(cs[i].record.modelAdmitted);
   }
-  print "|req=", req, "|dec=";
+  print "|req=", req, "|res=";
+  if r.NotResolved? {
+    print "notfound";
+  } else if r.ResolvedCandidate? {
+    print "resolved";
+  } else {
+    print "ambiguous";
+  }
+  print "|dec=";
   if d.Invoke? {
     print "invoke:", d.id;
   } else {
@@ -167,6 +183,13 @@ method EmitCandidateRoster()
   var hiddenShared := Candidate(5, 7, Record(5, true, BoolTrue, true));
   // An ordinary `shared` reachable only by its bare name: address 6, bare 7.
   var plainOrdinary := Candidate(6, 7, Record(6, true, BoolFalse, true));
+  // ACT-CLINEMM-MPS-02-C2 H1: a DISABLED native exact `shared` (address 7,
+  // bare 7). Exact precedence makes the disabled exact identity terminal.
+  var nativeDisabledExact := Candidate(7, 7, Record(7, false, BoolFalse, true));
+  // ACT-CLINEMM-MPS-02-C2 H2: an ENABLED ORDINARY native exact `shared`
+  // (address 7, bare 7). Exact precedence selects it even with a user-only
+  // same-bare-name suffix present.
+  var nativeOrdinaryExact := Candidate(7, 7, Record(7, true, BoolFalse, true));
 
   EmitCandidateCase("R1_exact_native_user_only_with_plugin_ordinary",
     [nativeUserOnly, pluginOrdinary], 7);
@@ -186,6 +209,12 @@ method EmitCandidateRoster()
     [plainOrdinary], 6);
   EmitCandidateCase("R1_unknown_request",
     [nativeUserOnly, pluginOrdinary], 99);
+  // ACT-CLINEMM-MPS-02-C2: two additional distinct semantic keys exercising
+  // the EXISTING Resolve / DecideModelAt / OfferedChoices — no new semantics.
+  EmitCandidateCase("H1_disabled_exact_with_ordinary_suffix",
+    [nativeDisabledExact, pluginOrdinary], 7);
+  EmitCandidateCase("H2_ordinary_exact_with_user_only_suffix",
+    [nativeOrdinaryExact, privateShared], 7);
 }
 
 /** Emit the host-expansion roster (FC1-3): mode x kind x expandSkillCommands. */

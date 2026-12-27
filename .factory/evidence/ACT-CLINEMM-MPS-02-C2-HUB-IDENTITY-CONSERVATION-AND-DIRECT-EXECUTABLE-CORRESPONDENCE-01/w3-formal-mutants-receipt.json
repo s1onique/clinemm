@@ -1,0 +1,77 @@
+{
+  "act": "ACT-CLINEMM-MPS-02-C2",
+  "panel": "W3 FM-C2 formal semantic mutants (temp copy of incumbent model)",
+  "modelSubject": {
+    "path": "tools/formal-verification/verification/mps02.skill-invocation-mode.dfy",
+    "sha256": "b54aa5906d5c7314b5cd7f03d3660836144ff7e0ce1896447a937b398fc22d72",
+    "delta": "NONE (committed model never edited; mutants live only in a disposable copy)",
+    "restoredShaMatches": true
+  },
+  "baseline": {
+    "id": "BASELINE_UNMUTATED_COPY",
+    "verifyExit": 0,
+    "verifySummary": "Dafny program verifier finished with 57 verified, 0 errors"
+  },
+  "formalMutants": [
+    {
+      "id": "FM-C2a",
+      "description": "invert exact precedence (suffix first) in Resolve",
+      "landedCount": 1,
+      "landedOnce": true,
+      "mutantSha": "88b0c4f92a4689ca3e48303c76572c6d51bf24991a2a2216c50fa9cd6d815d11",
+      "verifyExit": 4,
+      "verifySummary": "Dafny program verifier finished with 56 verified, 1 error",
+      "errorLines": [
+        "tools/formal-verification/.tmp-mps02c2-fm-60374/FM-C2a.dfy(505,18): Error: assertion might not hold"
+      ],
+      "reasons": [],
+      "auditExit": 0,
+      "auditHasFindings": false,
+      "killed": true
+    },
+    {
+      "id": "FM-C2b",
+      "description": "allow a fallback after a selected refusal in DecideModelAt",
+      "landedCount": 1,
+      "landedOnce": true,
+      "mutantSha": "1bb48ad36a43ce693123d2d43589fb1c11e267375e1dc7dbc1dd7abdabfc8ff8",
+      "verifyExit": 4,
+      "verifySummary": "Dafny program verifier finished with 53 verified, 5 errors",
+      "errorLines": [
+        "tools/formal-verification/.tmp-mps02c2-fm-60374/FM-C2b.dfy(412,0): Error: a postcondition could not be proved on this return path",
+        "tools/formal-verification/.tmp-mps02c2-fm-60374/FM-C2b.dfy(411,33): Related location: this is the postcondition that could not be proved",
+        "tools/formal-verification/.tmp-mps02c2-fm-60374/FM-C2b.dfy(419,0): Error: a postcondition could not be proved on this return path",
+        "tools/formal-verification/.tmp-mps02c2-fm-60374/FM-C2b.dfy(418,10): Related location: this is the postcondition that could not be proved",
+        "tools/formal-verification/.tmp-mps02c2-fm-60374/FM-C2b.dfy(429,0): Error: a postcondition could not be proved on this return path",
+        "tools/formal-verification/.tmp-mps02c2-fm-60374/FM-C2b.dfy(428,33): Related location: this is the postcondition that could not be proved"
+      ],
+      "reasons": [],
+      "auditExit": 0,
+      "auditHasFindings": false,
+      "killed": true
+    },
+    {
+      "id": "FM-C2c",
+      "description": "offer a restricted ambiguity candidate (skip the admissible filter)",
+      "landedCount": 1,
+      "landedOnce": true,
+      "mutantSha": "301122a3dd0f609d465f211e2801db69edb650312edaa8ccc21cbff53bcc9411",
+      "verifyExit": 4,
+      "verifySummary": "Dafny program verifier finished with 54 verified, 3 errors",
+      "errorLines": [
+        "tools/formal-verification/.tmp-mps02c2-fm-60374/FM-C2c.dfy(476,0): Error: a postcondition could not be proved on this return path",
+        "tools/formal-verification/.tmp-mps02c2-fm-60374/FM-C2c.dfy(475,4): Related location: this is the postcondition that could not be proved",
+        "tools/formal-verification/.tmp-mps02c2-fm-60374/FM-C2c.dfy(489,0): Error: a postcondition could not be proved on this return path",
+        "tools/formal-verification/.tmp-mps02c2-fm-60374/FM-C2c.dfy(488,4): Related location: this is the postcondition that could not be proved",
+        "tools/formal-verification/.tmp-mps02c2-fm-60374/FM-C2c.dfy(504,33): Error: a postcondition could not be proved on this return path",
+        "tools/formal-verification/.tmp-mps02c2-fm-60374/FM-C2c.dfy(497,10): Related location: this is the postcondition that could not be proved"
+      ],
+      "reasons": [],
+      "auditExit": 0,
+      "auditHasFindings": false,
+      "killed": true
+    }
+  ],
+  "allKilled": true,
+  "note": "The first harness-only mutant run (verifying the harness copy, 8 verified declarations) did NOT discriminate these mutants because the harness proves nothing; the mutant is killed only when `dafny verify` runs on the mutated MODEL, where the FC1 invariants live (57 verified declarations at baseline)."
+}
