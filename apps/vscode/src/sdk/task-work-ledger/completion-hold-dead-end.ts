@@ -340,6 +340,110 @@ export const TWL_QUALIFICATION_HOLD_MARKER = "executable_qualification_unproven"
 export const TWL_QUALIFICATION_DEAD_END_PREFIX = "twl_qualification_unproven:"
 
 /**
+ * ACT-CLINEMM-TWL-STALE-TERMINAL-QUALIFICATION-DEAD-END-01 (W2) — THE
+ * TERMINAL-STALE QUALIFICATION DEAD END.
+ *
+ * THE DEFECT THIS DECIDES
+ * -----------------------
+ * `taskWorkLedgerCompletionGate()` refuses completion while the host has
+ * recorded that a STALE qualification authority could not be REVOKED. That
+ * veto is fail-closed and it is correct.
+ *
+ * What was missing is its TERMINATION. When the committed ledger has ALREADY
+ * terminally completed, the kernel refuses every later transition (including
+ * `invalidate_qualification_evidence`, with `terminal_ledger_frozen`), so the
+ * stale credit can never be revoked and a fresh qualification can never be
+ * committed. The powerful, still-true stale-authority veto therefore holds
+ * completed every later completion attempt — and the runtime re-prompts the
+ * model forever. That is a completion-LIVENESS defect, not a freshness defect.
+ *
+ * This decision is the SAME authority as the incumbent dead end, on the SAME
+ * completion-rejection seam, and it produces the SAME existing-shape
+ * terminating decision (`{ terminate: true, reason }`). It is deliberately NOT
+ * a new authority:
+ *
+ *   - it never claims a qualified result — the reason names an UNQUALIFIED
+ *     outcome in the existing `twl_qualification_unproven:` family;
+ *   - it never mutates the ledger, so the frozen terminal snapshot and the old
+ *     historical PASS are conserved unchanged;
+ *   - it is NOT gated on the incumbent blocked-obligation policy switch: the
+ *     terminal qualification impossibility is a LOGICALLY INDEPENDENT premise.
+ *
+ * FAIL-CLOSED DIRECTION
+ * ---------------------
+ * A termination is produced ONLY when ALL three are POSITIVELY established:
+ *
+ *   - the stale-authority veto is current;
+ *   - committed terminal COMPLETION is positively established AND no legitimate
+ *     in-run recovery remains (a frozen terminal ledger cannot accept fresh
+ *     qualification evidence, whatever executor object is registered);
+ *   - no independent admitted result-consumption (drain) is still pending, and
+ *     its availability is KNOWN.
+ *
+ * An UNKNOWN terminality, an UNKNOWN recovery state and an UNKNOWN drain state
+ * all DENY with the incumbent HOLD — an unknown state never authorizes a
+ * termination. A genuinely recoverable non-terminal ledger keeps its incumbent
+ * behaviour verbatim.
+ */
+export type TWLStaleTerminalQualificationTerminality = "terminal_completed" | "not_terminal_completed" | "unknown"
+
+/** Whether a legitimate in-run qualification recovery route remains. */
+export type TWLStaleTerminalQualificationRecovery = "available" | "unavailable" | "unknown"
+
+/** Whether an independent admitted terminal-result consumption is outstanding. */
+export type TWLStaleTerminalQualificationDrain = "none" | "pending" | "unknown"
+
+/** The facts the terminal-stale qualification decision is made from. */
+export interface TWLStaleTerminalQualificationInput {
+	/** Whether the host currently holds the stale-authority veto. */
+	readonly staleVeto: boolean
+	/** Whether the COMMITTED ledger is terminally completed. */
+	readonly terminality: TWLStaleTerminalQualificationTerminality
+	/** Whether a legitimate in-run recovery route remains. */
+	readonly recovery: TWLStaleTerminalQualificationRecovery
+	/** Whether an independent admitted terminal-result drain is outstanding. */
+	readonly drain: TWLStaleTerminalQualificationDrain
+}
+
+/** The closed decision domain of the terminal-stale qualification seam. */
+export type TWLStaleTerminalQualificationDecision =
+	/** No current stale-authority veto: the incumbent gate decision stands. */
+	| { readonly kind: "incumbent" }
+	/** Deny qualified completion with the incumbent stale-authority HOLD. */
+	| { readonly kind: "incumbent_hold" }
+	/** Preserve the incumbent bounded drain opportunity (terminal ledger). */
+	| { readonly kind: "defer_to_drain" }
+	/** Truthful UNQUALIFIED termination at this completion rejection. */
+	| { readonly kind: "terminate"; readonly reason: string }
+
+/** The stable truthful non-qualified classification of this dead end. */
+export const TWL_STALE_TERMINAL_QUALIFICATION_REASON = `${TWL_QUALIFICATION_DEAD_END_PREFIX}stale_unrevocable_terminal`
+
+/**
+ * Decide the terminal-stale qualification seam.
+ *
+ * PURE: it reads no host state, mutates nothing and has no retry counter — ONE
+ * decision from ONE set of committed observations.
+ */
+export function decideStaleTerminalQualification(
+	input: TWLStaleTerminalQualificationInput,
+): TWLStaleTerminalQualificationDecision {
+	// NO VETO -> the incumbent gate decides, untouched.
+	if (!input.staleVeto) return { kind: "incumbent" }
+	// TERMINALITY MUST BE POSITIVELY ESTABLISHED. Unknown or non-terminal keeps
+	// the incumbent fail-closed HOLD.
+	if (input.terminality !== "terminal_completed") return { kind: "incumbent_hold" }
+	// NO LEGITIMATE RECOVERY MUST BE POSITIVELY ESTABLISHED. Unknown (or a
+	// genuinely recoverable route) keeps the incumbent HOLD.
+	if (input.recovery !== "unavailable") return { kind: "incumbent_hold" }
+	// AN INDEPENDENT DRAIN IS PRESERVED. Pending -> bounded drain opportunity;
+	// unknown -> fail closed.
+	if (input.drain === "pending") return { kind: "defer_to_drain" }
+	if (input.drain === "unknown") return { kind: "incumbent_hold" }
+	return { kind: "terminate", reason: TWL_STALE_TERMINAL_QUALIFICATION_REASON }
+}
+
+/**
  * The EXPLICIT environment override.
  *
  * ACT-CLINEMM-TWL-BLOCKED-TERMINATION-LIVENESS-01 (BTL01): the override is

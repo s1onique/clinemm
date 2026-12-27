@@ -83,7 +83,15 @@ import {
 	type TWLCommittedDecomposition,
 	type TWLCommittedDecompositionOrigin,
 } from "./committed-decomposition"
-import { decideCompletionHoldDeadEndTermination } from "./completion-hold-dead-end"
+import {
+	decideCompletionHoldDeadEndTermination,
+	decideStaleTerminalQualification,
+	observeQualificationRecovery,
+	type TWLStaleTerminalQualificationDrain,
+	type TWLStaleTerminalQualificationInput,
+	type TWLStaleTerminalQualificationRecovery,
+	type TWLStaleTerminalQualificationTerminality,
+} from "./completion-hold-dead-end"
 import type { TWLOpOutcome, TWLQualificationRequirement } from "./contracts"
 import {
 	TWL_ASSURANCE_EXECUTABLE_VERIFICATION,
@@ -2876,6 +2884,57 @@ function isTerminallyCompleted(binding: TaskWorkLedgerSessionBinding): boolean {
 	return status.kind === "terminal" && status.disposition === "completed"
 }
 
+/**
+ * ACT-CLINEMM-TWL-STALE-TERMINAL-QUALIFICATION-DEAD-END-01 (W2) — OBSERVE THE
+ * FACTS THE TERMINAL-STALE QUALIFICATION DECISION IS MADE FROM.
+ *
+ * Every fact is read from the HOST's OWN committed state and nothing here is
+ * inferred from a rendered hold text, a model claim or a displayed phase:
+ *
+ *   - the STALE VETO is the host's recorded revocation-failure state;
+ *   - TERMINALITY is the committed kernel disposition;
+ *   - RECOVERY is positively UNAVAILABLE on a terminally completed ledger: the
+ *     kernel refuses every later transition with `terminal_ledger_frozen`, so
+ *     no fresh qualification evidence can be committed there — a registered
+ *     executor object is NOT proof of a usable recovery route;
+ *   - the DRAIN is the host's own outstanding-terminal-observation authority,
+ *     with an unreadable authority mapped to UNKNOWN (never to "nothing owed").
+ *
+ * An unreadable state is reported as UNKNOWN so the decision fails closed.
+ */
+function observeStaleTerminalQualification(sessionId: string): TWLStaleTerminalQualificationInput {
+	const staleVeto = qualificationRevocationFailures.has(sessionId)
+	const binding = registry.get(sessionId)
+	let terminality: TWLStaleTerminalQualificationTerminality = "unknown"
+	if (binding) {
+		try {
+			terminality = isTerminallyCompleted(binding) ? "terminal_completed" : "not_terminal_completed"
+		} catch {
+			terminality = "unknown"
+		}
+	}
+	let recovery: TWLStaleTerminalQualificationRecovery = "unknown"
+	if (terminality === "terminal_completed") {
+		recovery = "unavailable"
+	} else if (terminality === "not_terminal_completed") {
+		const observed = observeQualificationRecovery(sessionId)
+		if (observed !== undefined) {
+			recovery =
+				observed.producerAvailable || observed.verificationPending || observed.repairAvailable
+					? "available"
+					: "unavailable"
+		}
+	}
+	let drain: TWLStaleTerminalQualificationDrain = "unknown"
+	try {
+		const read = ownedOutstandingTerminalObservations(sessionId)
+		if (read.kind === "read") drain = read.jobIds.length > 0 ? "pending" : "none"
+	} catch {
+		drain = "unknown"
+	}
+	return { staleVeto, terminality, recovery, drain }
+}
+
 /*
  * ACT-CLINEMM-TERMINAL-COMPLETION-DRAIN-01 (W1) — THE OUTSTANDING
  * TERMINAL OBSERVATION PROVIDER.
@@ -3366,6 +3425,35 @@ export async function taskWorkLedgerCompletionGate(
 	if (sessionId !== undefined) {
 		const revocationFailure = qualificationRevocationFailures.get(sessionId)
 		if (revocationFailure !== undefined) {
+			// ACT-CLINEMM-TWL-STALE-TERMINAL-QUALIFICATION-DEAD-END-01 (W2) —
+			// THE VETO STAYS IN FORCE AND NOW ALSO HAS A CORRECTLY AUTHORIZED
+			// TERMINATION.
+			//
+			// The stale-authority veto is fail-closed and it is correct. What
+			// was missing is its TERMINATION: when the committed ledger has
+			// ALREADY terminally completed, the kernel refuses every later
+			// transition, so the stale credit can never be revoked and a fresh
+			// qualification can never be committed — and the veto re-prompts
+			// the model forever.
+			//
+			// The decision is made on the HOST's own committed observations
+			// (never on the rendered text below). It terminates ONLY when the
+			// stale veto is current AND committed terminal completion is
+			// positively established AND no legitimate in-run recovery remains
+			// AND no independent admitted drain is still pending or unknown.
+			// Every other state keeps the incumbent fail-closed HOLD verbatim.
+			const staleDecision = decideStaleTerminalQualification(observeStaleTerminalQualification(sessionId))
+			if (staleDecision.kind === "terminate") {
+				return { terminate: true, reason: staleDecision.reason }
+			}
+			if (staleDecision.kind === "defer_to_drain") {
+				// An independent admitted terminal-result consumption is still
+				// legitimately actionable: preserve the incumbent bounded
+				// drain opportunity and never declare success.
+				const drainHold = await taskWorkLedgerCompletionHold(sessionId)
+				if (drainHold !== undefined) return drainHold
+				// No drain hold rendered: stay fail-closed on the stale veto.
+			}
 			return truncateHold(
 				`[TASK WORK LEDGER] Completion is HELD: this task's recorded positive qualification authority is STALE and could not be revoked (${revocationFailure}). ` +
 					"A failed invalidation is sufficient to deny completion on its own. Do not claim a qualified result.",
