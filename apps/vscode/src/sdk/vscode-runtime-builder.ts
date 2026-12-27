@@ -16,7 +16,7 @@ import {
 	resolveStructuredDataInspectionEnabled,
 	resolveTaskEvidenceViewEnabled,
 } from "./dogfood-feature-activation"
-import type { HostExecutionEnvironmentProvider } from "./execution-context-binding"
+import type { ExecutionEnvironmentResolution, HostExecutionEnvironmentProvider } from "./execution-context-binding"
 import { createFormatDocumentTool } from "./format-document-tool"
 import { createVscodeNativeFormatterHost, type VscodeFormatterModule } from "./native-document-formatter-vscode-host"
 import type { RepositoryCustodyPublicationHost } from "./repository-custody-publication"
@@ -40,6 +40,7 @@ import {
 	deriveContextBoundToolchainReadiness,
 	formatToolchainReadinessStatusLines,
 	TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS,
+	type ToolchainExecutionContext,
 } from "./toolchain-readiness-diagnostic"
 import type { HostToolchainReadinessObservationProvider } from "./toolchain-readiness-observation-provider"
 import {
@@ -377,6 +378,45 @@ export interface VscodeExtraToolsOptions {
 	toolchainExecutionEnvironmentProvider?: HostExecutionEnvironmentProvider
 }
 
+/**
+ * ACT-CLINEMM-AA-05-34-C3 — resolve the EFFECTIVE execution-context binding the
+ * early selected-host readiness projection must state.
+ *
+ * The verification producer records its accepted observation bound to the
+ * opaque effective binding it resolved ONCE from the host-owned
+ * `HostExecutionEnvironmentProvider` (`toolchain-verification-producer.ts`).
+ * The incumbent readiness consumer compares the request's binding to the
+ * observation's binding EXACTLY, so a label-only request can never match a
+ * bound receipt. This resolves the SAME binding INDEPENDENTLY at read time from
+ * the SAME provider (the provider owns the single memoised frozen snapshot —
+ * this reads it, it never copies a binding out of a producer result and never
+ * caches a formatted positive here).
+ *
+ * Fail-closed: when the provider is absent, throws, reports `unavailable`, or
+ * yields an empty binding, the returned context is EXPLICITLY UNESTABLISHED
+ * (a bounded `UNKNOWN / EFFECTIVE_CONTEXT_UNESTABLISHED`), so an old
+ * observation can never be promoted through a label-only fallback.
+ *
+ * PURE: it reads the provider's snapshot only — no probe, no subprocess, no
+ * authorization and no command dispatch.
+ */
+function resolveEarlyReadinessContext(
+	labelContext: ToolchainExecutionContext,
+	provider: HostExecutionEnvironmentProvider | undefined,
+): ToolchainExecutionContext {
+	if (provider === undefined) return { ...labelContext, effectiveContextUnestablished: true }
+	let resolution: ExecutionEnvironmentResolution
+	try {
+		resolution = provider.resolve()
+	} catch {
+		return { ...labelContext, effectiveContextUnestablished: true }
+	}
+	if (resolution?.kind !== "resolved") return { ...labelContext, effectiveContextUnestablished: true }
+	const binding = typeof resolution.binding === "string" ? resolution.binding.trim() : ""
+	if (binding.length === 0) return { ...labelContext, effectiveContextUnestablished: true }
+	return { ...labelContext, effectiveBinding: binding }
+}
+
 export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExtraToolsOptions): Promise<AgentTool[]> {
 	const provider = new McpHubToolProvider(mcpHub, options?.sessionId)
 	const mcpTools = await Promise.all(
@@ -500,7 +540,19 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExt
 				(runCommandsTool as { description?: string }).description ?? "Run non-interactive shell commands."
 			const earlyReadinessProjection = (): string => {
 				try {
-					const context = resolveToolchainVerificationContext(projectionCwd)
+					// ACT-CLINEMM-AA-05-34-C3: the early readiness request must
+					// state the EFFECTIVE execution-context binding the host
+					// actually selected — resolved INDEPENDENTLY here from the SAME
+					// host-owned provider the verification producer recorded its
+					// observation against. A label-only request can never match a
+					// bound receipt (the incumbent consumer compares the binding
+					// exactly), so the model would be told UNKNOWN /
+					// WRONG_EFFECTIVE_CONTEXT while the host already holds an
+					// accepted observation for its own selected binding.
+					const context = resolveEarlyReadinessContext(
+						resolveToolchainVerificationContext(projectionCwd),
+						options.toolchainExecutionEnvironmentProvider,
+					)
 					const status = deriveContextBoundToolchainReadiness({
 						tools: TOOLCHAIN_READINESS_REQUIRED_TOOLS,
 						context,
