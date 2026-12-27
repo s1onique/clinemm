@@ -15,6 +15,7 @@
  * Capture is OFF unless `AA0534C5_CAPTURE_CONTEXT` names a validated manifest;
  * an ordinary regression run writes nothing (no capture side effect).
  */
+import { EventEmitter } from "node:events"
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
