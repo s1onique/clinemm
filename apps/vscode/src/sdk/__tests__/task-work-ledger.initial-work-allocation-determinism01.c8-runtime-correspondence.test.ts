@@ -603,6 +603,9 @@ async function drive(opts: {
 	const rootItem = committed.items.find((entry) => entry.itemId === EXPECTED_OWNER)
 	const observations = getTaskWorkLedgerRuntimeObservations(opts.sessionId)
 	const roundIdentity = rootItem?.chargedRoundIds[0] ? parseRoundIdentity(rootItem.chargedRoundIds[0]) : null
+	// Explicit alias: the outcome is assigned inside the observer callback, so TS
+	// control-flow would otherwise narrow the captured local to `null`.
+	const receivingOutcome = returnedOutcome as ReturnedOutcome | null
 
 	const row: RuntimeRow = {
 		rowId: opts.rowId,
@@ -647,9 +650,9 @@ async function drive(opts: {
 		// ACTUAL RECEIVING binding: the authoritative returned transition identity
 		// (sessionId bound by the commit) + the production charged-round identity.
 		receivingBinding:
-			returnedOutcome?.returnedTransitionId && roundIdentity
+			receivingOutcome?.returnedTransitionId && roundIdentity
 				? {
-						sessionId: returnedOutcome.returnedTransitionId.split(":")[0] ?? null,
+						sessionId: receivingOutcome.returnedTransitionId.split(":")[0] ?? null,
 						taskId,
 						activation: activationEngineeringRevision,
 						runId: roundIdentity.runId,
