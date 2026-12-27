@@ -24,7 +24,7 @@
  */
 
 import { createHash, randomBytes } from "node:crypto"
-import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { chmodSync, closeSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { createServer, type Server, type Socket } from "node:net"
 import { dirname } from "node:path"
 
@@ -105,6 +105,26 @@ export interface ControlSeamServerOptions {
 	readonly dirPath?: string
 	/** Override the ownership record path (tests). */
 	readonly ownerPath?: string
+	/**
+	 * ACT-CLINEMM-LRI-01-C1-C3 (O2): the DISPOSAL OWNERSHIP BOUNDARY verifier.
+	 *
+	 * Disposal destroys the endpoint in TWO ways: it CLOSES the listener (the
+	 * transport unlinks the pathname it was bound to) and it calls
+	 * `releaseOwnedArtifacts`, which re-reads `owner.json` through the
+	 * CALLER-RESOLVED paths. Both effects address whatever the traversal
+	 * currently reaches, so a substituted parent must be refused BEFORE the
+	 * first of them.
+	 *
+	 * The ownership record names an INSTANCE, not a DIRECTORY: a derived
+	 * incarnation path is reached by TRAVERSING its containing directory. The
+	 * fleet endpoint therefore supplies a verifier that revalidates the WHOLE
+	 * chain its paths were derived from. Returning `"absent"` means the
+	 * boundary is genuinely gone (nothing of ours to destroy); THROWING means
+	 * the boundary is unsafe or unverifiable.
+	 *
+	 * When it is omitted the incumbent behaviour is unchanged.
+	 */
+	readonly verifyDisposalBoundary?: () => "present" | "absent"
 	/**
 	 * ACT-CLINEMM-MCP-EXECUTION-CONTROL-V1-01: override the mutation
 	 * opt-in record path (tests).
@@ -603,14 +623,30 @@ export class ControlSeamServer {
 		// survive a host replacement.
 		this.inFlightSupervisionRequestId = undefined
 		this.inFlightSupervisionOperations.clear()
-		if (server) {
-			await new Promise<void>((resolve) => server.close(() => resolve()))
-		}
 		const env = this.options.env ?? process.env
 		const socketPath = this.options.socketPath ?? resolveControlSeamSocketPath(env)
 		const tokenPath = this.options.tokenPath ?? resolveControlSeamTokenPath(env)
 		const ownerPath = this.ownerPath
 		this.ownerPath = undefined
+		// ACT-CLINEMM-LRI-01-C1-C3 (O2): the DISPOSAL BOUNDARY is classified
+		// BEFORE the FIRST destruction effect. Guarding only the explicit
+		// `rmSync` inside `releaseOwnedArtifacts` is NOT sufficient: closing a
+		// pathname listener ALSO unlinks the bound pathname from inside the
+		// transport, and that unlink resolves through a substituted parent
+		// just as readily.
+		const boundary = ownerPath === undefined ? "safe" : this.classifyDisposalBoundary(dirname(ownerPath))
+		if (server) {
+			if (boundary === "unsafe") {
+				// The incumbent shutdown would unlink an unverifiable
+				// pathname. Settle the listener without that unlink.
+				this.settleListenerWithoutPathnameUnlink(server)
+				Logger.warn(
+					"[ControlSeam] disposal boundary is not verifiable; the listener was settled WITHOUT the transport pathname unlink and no pathname was addressed",
+				)
+			} else {
+				await new Promise<void>((resolve) => server.close(() => resolve()))
+			}
+		}
 		if (handle && ownerPath) {
 			this.releaseOwnedArtifacts(handle.instanceId, ownerPath, socketPath, tokenPath)
 		} else {
@@ -620,6 +656,102 @@ export class ControlSeamServer {
 			Logger.log("[ControlSeam] disposed without a completed start; no artifacts removed")
 		}
 		Logger.log("[ControlSeam] disposed")
+	}
+
+	/**
+	 * ACT-CLINEMM-LRI-01-C1-C3 (O2): classify the DISPOSAL BOUNDARY of the
+	 * pathname artifacts this instance is about to destroy.
+	 *
+	 *   "safe"   — the boundary is verified owned, private and unsubstituted;
+	 *              the incumbent destruction may proceed unchanged.
+	 *   "absent" — the boundary is GENUINELY GONE; there is nothing of ours to
+	 *              destroy and no pathname may be addressed.
+	 *   "unsafe" — the boundary is substituted, not ours, not private, a
+	 *              special file, or cannot be verified. Destruction MUST NOT
+	 *              address any pathname.
+	 *
+	 * "absent" and "unsafe" are deliberately DISTINCT: an inability to verify
+	 * is never an absence, and an absence is not a licence to delete a
+	 * neighbouring path.
+	 *
+	 * The premises are the established ones: same-UID POSIX trust, and a
+	 * deterministic substitution observed BEFORE the boundary is revalidated.
+	 * This is a check at the boundary of use, not immunity against an
+	 * adversary that races the check-to-use window.
+	 */
+	private classifyDisposalBoundary(artifactDirPath: string): "safe" | "absent" | "unsafe" {
+		if (this.options.verifyDisposalBoundary) {
+			try {
+				if (this.options.verifyDisposalBoundary() === "absent") {
+					return "absent"
+				}
+			} catch {
+				return "unsafe"
+			}
+		}
+		try {
+			const entry = lstatSync(artifactDirPath)
+			if (entry.isSymbolicLink() || !entry.isDirectory()) {
+				return "unsafe"
+			}
+			const uid = typeof process.getuid === "function" ? process.getuid() : undefined
+			if (uid !== undefined && entry.uid !== uid) {
+				return "unsafe"
+			}
+			if ((entry.mode & 0o777) !== CONTROL_SEAM_DIR_MODE) {
+				return "unsafe"
+			}
+		} catch (error) {
+			return (error as NodeJS.ErrnoException).code === "ENOENT" ? "absent" : "unsafe"
+		}
+		return "safe"
+	}
+
+	/**
+	 * ACT-CLINEMM-LRI-01-C1-C3 (O2): settle a LISTENING pathname listener
+	 * WITHOUT the transport's pathname unlink.
+	 *
+	 * `server.close()` is the supported shutdown, and BOTH runtimes unlink the
+	 * bound pathname from inside it — Node documents this for pathname IPC
+	 * connections
+	 * (https://nodejs.org/api/net.html#identifying-paths-for-ipc-connections),
+	 * and the qualified Bun runtime was observed to behave the same way,
+	 * including the resolution of that unlink THROUGH a substituted parent
+	 * directory. Calling `close()` on an unverifiable boundary therefore
+	 * destroys a FOREIGN pathname.
+	 *
+	 * Closing the listener descriptor stops ACROSS the boundary of what this
+	 * process still accepts, without the unlink: a subsequent connect to the
+	 * moved path is refused rather than served. The connection half of the
+	 * settlement already happened above — every owned socket was ended and
+	 * destroyed — so no client is left attached to a half-closed endpoint.
+	 *
+	 * This is a narrow escape hatch used ONLY on an unverifiable boundary; the
+	 * supported `close()` remains the ordinary path.
+	 */
+	private settleListenerWithoutPathnameUnlink(server: Server): void {
+		const handle = (server as unknown as { _handle?: { fd?: unknown } })._handle
+		const fd = typeof handle?.fd === "number" ? handle.fd : undefined
+		if (fd === undefined) {
+			// No descriptor is reachable, so the listener cannot be settled
+			// without the pathname unlink — and that unlink is refused here.
+			Logger.warn(
+				"[ControlSeam] the disposal boundary is not verifiable and the listener descriptor is unreachable; refusing the transport pathname unlink",
+			)
+			return
+		}
+		try {
+			closeSync(fd)
+		} catch {
+			Logger.warn("[ControlSeam] the listener descriptor could not be closed on an unverifiable disposal boundary")
+		}
+		try {
+			// Do not keep the event loop alive for a listener that is no
+			// longer accepting.
+			server.unref()
+		} catch {
+			// Best effort.
+		}
 	}
 
 	/**
@@ -645,6 +777,27 @@ export class ControlSeamServer {
 	 *      take the endpoint.
 	 */
 	private releaseOwnedArtifacts(instanceId: string, ownerPath: string, socketPath: string, tokenPath: string): void {
+		// ACT-CLINEMM-LRI-01-C1-C3 (O2): the ownership record names an INSTANCE,
+		// not a DIRECTORY. Re-read through caller-resolved paths, a substituted
+		// parent makes `owner.json` look like ours while `rmSync` addresses
+		// SOMEBODY ELSE's tree — so the boundary is revalidated HERE, at the
+		// destruction boundary itself, not only at the descriptor withdrawal.
+		const artifactDirPath = dirname(ownerPath)
+		if (dirname(socketPath) !== artifactDirPath || dirname(tokenPath) !== artifactDirPath) {
+			Logger.warn("[ControlSeam] disposal paths do not share one directory; refusing pathname cleanup")
+			return
+		}
+		const boundary = this.classifyDisposalBoundary(artifactDirPath)
+		if (boundary === "absent") {
+			// Genuinely gone: there is nothing of ours to remove.
+			Logger.log("[ControlSeam] disposal boundary is absent; no artifacts to remove")
+			return
+		}
+		if (boundary === "unsafe") {
+			// Unable to verify is NOT an absence and NOT a licence to delete.
+			Logger.warn("[ControlSeam] disposal boundary is not verifiable; refusing pathname cleanup")
+			return
+		}
 		if (!ownsControlSeamOwnership({ ownerPath, instanceId })) {
 			// Another instance owns the endpoint now. Our artifacts were
 			// already replaced; removing the paths would delete the

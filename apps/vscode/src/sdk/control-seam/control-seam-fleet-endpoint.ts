@@ -42,6 +42,7 @@ import {
 	resolveControlSeamFleetInstanceDir,
 	resolveControlSeamFleetSocketPath,
 	resolveControlSeamFleetTokenPath,
+	verifyControlSeamFleetIncarnationDir,
 } from "./control-seam-fleet-paths"
 import {
 	CONTROL_SEAM_FLEET_DESCRIPTOR_VERSION,
@@ -143,6 +144,14 @@ export async function startControlSeamFleetEndpoint(
 		mkdirSync(dirPath, { recursive: true, mode: CONTROL_SEAM_DIR_MODE })
 		chmodSync(dirPath, CONTROL_SEAM_DIR_MODE)
 		const tokenPath = resolveControlSeamFleetTokenPath(root, instanceId)
+		// ACT-CLINEMM-LRI-01-C1-C3 (O2): the DISPOSAL BOUNDARY of this
+		// incarnation is the WHOLE chain its paths were derived from — the
+		// fleet root AND the derived incarnation directory — not only the
+		// leaf. The leaf-only incumbent check cannot see a symlinked ROOT,
+		// because the derived directory inside a substituted root is still a
+		// real private directory. Revalidating the chain at disposal is what
+		// keeps a refused withdrawal from becoming an unverified deletion.
+		const incarnationInstanceId: string = instanceId
 
 		const server = new ControlSeamServer({
 			authority: options.authority,
@@ -165,6 +174,10 @@ export async function startControlSeamFleetEndpoint(
 			...(options.eventBuffer !== undefined ? { eventBuffer: options.eventBuffer } : {}),
 			instanceId,
 			env,
+			// ACT-CLINEMM-LRI-01-C1-C3 (O2): the disposal boundary verifier is
+			// the SAME chain the paths were derived from. A throw refuses every
+			// pathname effect; "absent" is a genuine absence, not a refusal.
+			verifyDisposalBoundary: () => verifyControlSeamFleetIncarnationDir(root, incarnationInstanceId),
 		})
 		fleetServer = server
 		const handle = await server.start()
