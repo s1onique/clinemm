@@ -1091,3 +1091,12 @@ export function runIwad01Campaign(
 		outDirAbs: outDir.abs,
 	});
 }
+
+// The native composed campaign CLI entrypoint. Invoked by the selective
+// transport with the fixed argv shape `--ref <40hex> --out-dir <relative>`.
+if (import.meta.main) {
+	const result = runIwad01Campaign(process.argv.slice(2));
+	if (result.stdout) process.stdout.write(result.stdout);
+	if (result.stderr) process.stderr.write(result.stderr);
+	process.exit(result.exitCode);
+}
