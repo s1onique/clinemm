@@ -284,7 +284,7 @@ CASES = [
     ("A06", m_a06, "on-disk hash"),
     ("A07", m_a07, "executable size is not positive"),
     ("A07b", m_a07b, "receipt sha256 != context sha256"),
-    ("A08", m_a08, "receipt sha256 != context sha256"),
+    ("A08", m_a08, "receipt entry != context entry"),
     ("A08b", m_a08b, "no real .js executable name"),
     ("A09", m_a09, "on-disk hash"),
     ("A09b", m_a09b, "receipt sha256 != context sha256"),
