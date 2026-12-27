@@ -1,0 +1,96 @@
+{
+ "disposition": "SEALED",
+ "gates": {
+  "c14_manifest_118_intact": {
+   "detail": [
+    "files=118 bad=0"
+   ],
+   "ok": true
+  },
+  "distinct_fresh_runs": {
+   "detail": [
+    "c14-positive-baseline-051b326ecb5f474f81b8cd9f45382606",
+    "c14-positive-replay-b4f4ee3980ff4399a7f1a956570a90d5"
+   ],
+   "ok": true
+  },
+  "formal_17_verify_17_audit_exits": {
+   "detail": [],
+   "ok": true
+  },
+  "negatives_all_refuse": {
+   "detail": [],
+   "ok": true
+  },
+  "pairing_fresh-baseline": {
+   "detail": [],
+   "ok": true
+  },
+  "pairing_fresh-replay": {
+   "detail": [],
+   "ok": true
+  },
+  "report_md_present": {
+   "detail": [],
+   "ok": true
+  },
+  "residual_controls_5_of_5_zero_dispatch": {
+   "detail": [],
+   "ok": true
+  },
+  "seven_class_mutants": {
+   "detail": [],
+   "ok": true
+  }
+ },
+ "negatives": {
+  "c14_formal_summary_refused": true,
+  "c14_six_entry_report_refused": true,
+  "tampered_green_pair_refused": true,
+  "tampered_reasons": [
+   "receipt expected sha256 != actual expected.raw"
+  ]
+ },
+ "runs": {
+  "fresh-baseline": {
+   "info": {
+    "closureCount": 17,
+    "comparatorDispatches": 1,
+    "coreLoadsInVitestProcess": 2,
+    "expectedSha256": "e6f8dc71e852894d35618983cf05d57b5b6b7ae804961a0d7bad542b049116dc",
+    "invocationId": "c14-positive-baseline-051b326ecb5f474f81b8cd9f45382606",
+    "kind": "positive-baseline",
+    "observedSha256": "7062a1ae05282d5ca4111fa2375865e9d5a82277504198090f5aa8ce06edace9",
+    "passedFields": 216,
+    "run": "fresh-baseline",
+    "scratchRoot": "/tmp/c14gen-nip9ocl0",
+    "subjectHead": "ac4b973bf872c9ed7b1ad6d8731331ab4299b7f4",
+    "subjectTree": "381eb0e7d45d17c430a7f4a441e0437ce8935e0c",
+    "verdictSha256": "6b0e57988f498dd4162e7804cd28446b81496b0d8ceabcfdf576b3053f10b860",
+    "verdictStatus": "GREEN"
+   },
+   "ok": true,
+   "reasons": []
+  },
+  "fresh-replay": {
+   "info": {
+    "closureCount": 17,
+    "comparatorDispatches": 1,
+    "coreLoadsInVitestProcess": 2,
+    "expectedSha256": "e6f8dc71e852894d35618983cf05d57b5b6b7ae804961a0d7bad542b049116dc",
+    "invocationId": "c14-positive-replay-b4f4ee3980ff4399a7f1a956570a90d5",
+    "kind": "positive-replay",
+    "observedSha256": "930326c3062dd44dff59975dba5f4e1460632e169bf79fc92e73e9f7b7994139",
+    "passedFields": 216,
+    "run": "fresh-replay",
+    "scratchRoot": "/tmp/c14gen-5dsyj9h9",
+    "subjectHead": "ac4b973bf872c9ed7b1ad6d8731331ab4299b7f4",
+    "subjectTree": "381eb0e7d45d17c430a7f4a441e0437ce8935e0c",
+    "verdictSha256": "6b0e57988f498dd4162e7804cd28446b81496b0d8ceabcfdf576b3053f10b860",
+    "verdictStatus": "GREEN"
+   },
+   "ok": true,
+   "reasons": []
+  }
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "act": "ACT-CLINEMM-OPD-01-C9-C2-C15-P-PLUS-RESIDUAL-MUTANT-AND-PROOF-RECEIPT-CLOSURE-01",
+ "baselineInvocationId": "c14-positive-baseline-051b326ecb5f474f81b8cd9f45382606",
+ "comparatorDispatches": 0,
+ "passed": 5,
+ "results": [
+  {
+   "admitted": true,
+   "case": "A00-c15-positive-live-baseline",
+   "comparatorDispatches": 0,
+   "reason_count": 0,
+   "reasons_excerpt": [],
+   "result": "PASS"
+  },
+  {
+   "admitted": false,
+   "case": "A02c-duplicate-identity-key-serialized-context",
+   "comparatorDispatches": 0,
+   "deserialized_admit_reasons": [
+    "NO LIVE TRUSTED INVOCATION: serialized/offline provenance (receipt, context, invocation id or digest agreement) can never qualify"
+   ],
+   "duplicateKeysRejected": true,
+   "frozen_classification": "HISTORICAL_INTEGRITY_ONLY",
+   "frozen_qualifying": false,
+   "result": "PASS",
+   "strict_refusal_named": [
+    "context: DUPLICATE_JSON_KEYS=['invocationId']"
+   ]
+  },
+  {
+   "admitted": false,
+   "case": "A02c-b-duplicate-key-same-value",
+   "comparatorDispatches": 0,
+   "duplicateKeysRejected": true,
+   "frozen_invocationIdsAgree": true,
+   "result": "PASS",
+   "strict_refusal_named": [
+    "context: DUPLICATE_JSON_KEYS=['invocationId']"
+   ]
+  },
+  {
+   "admitted": false,
+   "case": "A11b-path-escape-outside-admitted-root",
+   "comparatorDispatches": 0,
+   "named_refusal_present": true,
+   "realpath_escapes_admitted_root": true,
+   "reasons_excerpt": [
+    "expected executable realpath /private/tmp/c15ctl-etf20lvf/escaped/c12p.js escapes the admitted root /private/tmp/c14gen-nip9ocl0"
+   ],
+   "result": "PASS",
+   "valid_shaped_metadata": true
+  },
+  {
+   "admitted": false,
+   "case": "A11b-symlink-executable-to-outside-file",
+   "comparatorDispatches": 0,
+   "is_symlink": true,
+   "named_refusal_present": true,
+   "reasons_excerpt": [
+    "expected executable is a symlink"
+   ],
+   "result": "PASS",
+   "symlink_realpath_outside_root": true
+  }
+ ],
+ "subjectHead": "b54e00007f688283039faa302955ea9f58c5d5c7",
+ "subjectTree": "1056b6ab0b061b6e481ab25f7528d7321d0c0dcf",
+ "total": 5
+}
