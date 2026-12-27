@@ -22,7 +22,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 C14 = os.path.abspath(os.path.join(
-    HERE, "..",
+    HERE, "..", "..",
     "ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-"
     "QUALIFICATION-CLOSURE-01", "evidence"))
 sys.dont_write_bytecode = True

@@ -28,7 +28,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
 for p in (HERE, os.path.join(
-        HERE, "..",
+        HERE, "..", "..",
         "ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-"
         "QUALIFICATION-CLOSURE-01", "evidence")):
     p = os.path.abspath(p)
