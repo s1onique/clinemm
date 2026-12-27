@@ -42,24 +42,64 @@ import {
 	composeTaskWorkLedgerBeforeTool,
 	TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX,
 } from "../task-work-ledger/before-tool-admission"
+import { TaskWorkLedgerCoordinator } from "../task-work-ledger/coordinator"
 import type { TWLSnapshotJson } from "../task-work-ledger/elm-bridge"
+import { defaultVerificationDeps } from "../task-work-ledger/host-verification"
+import { resolveTaskWorkLedgerKernelPath } from "../task-work-ledger/kernel-path"
 import {
 	attachTaskWorkLedgerForStartedSession,
 	createTaskWorkLedgerTool,
 	disposeTaskWorkLedgerBinding,
+	feedTaskWorkLedgerRuntimeRound,
 	getTaskWorkLedgerRuntimeObservations,
 	isGenuineInitialLedgerState,
 	selectUniqueInitialTarget,
 	TASK_WORK_LEDGER_TOOL_NAME,
 } from "../task-work-ledger/session-host"
+import { SidecarTWLSnapshotStore } from "../task-work-ledger/snapshot-store"
 import { createVscodeExtraTools } from "../vscode-runtime-builder"
 
-const OBJECTIVE = "IWAD-01-C8: real-seam F4 receiving observation witness."
+const OBJECTIVE = "IWAD-01-C8/C14: real-seam F4 receiving observation witness."
 const INSPECT_OPERATION_ID = "repo-identity-1"
 const EXPECTED_OWNER = "root"
+const KERNEL_PATH = resolveTaskWorkLedgerKernelPath()
 
 // The independent declared ordered runtime roster (frozen BEFORE any run).
-const DECLARED_ROSTER: readonly string[] = ["R-F4A-P1", "R-F4A-P2", "R-F4C-bind", "R-F4D-owned", "R-N1", "R-N2"]
+// C14 retains the SIX C8/C11 positive baseline rows in their exact original
+// order and appends the declared F4B refusal/at-most-once and F4C binding-negative
+// rows. Never derived from captured output.
+const DECLARED_ROSTER: readonly string[] = [
+	"R-F4A-P1",
+	"R-F4A-P2",
+	"R-F4C-bind",
+	"R-F4D-owned",
+	"R-N1",
+	"R-N2",
+	// F4B — refusal and latch/replay
+	"R-F4B-refusal",
+	"R-F4B-repeat-same-round",
+	"R-F4B-repeat-next-round",
+	"R-F4B-positive-replay",
+	// F4C — independent identity / stale-foreign / cancel
+	"R-F4C-independent-bindings",
+	"R-F4C-stale-foreign",
+	"R-F4C-cancel",
+]
+
+// C14 — SEPARATELY DECLARED invalid qualification receipt controls. These are
+// MATHEMATICAL / QUALIFICATION controls with explicitly synthetic receipt inputs
+// over a REAL committed before-state projection. They are NOT production
+// commits and are never presented as runtime evidence.
+const DECLARED_SYNTHETIC_ROSTER: readonly string[] = [
+	"R-F4CQ-absent-binding",
+	"R-F4CQ-foreign-binding",
+	"R-F4CQ-stale-binding",
+	"R-F4CQ-wrong-proposed",
+	"R-F4CQ-outcome-owner-mismatch",
+	"R-F4CQ-readback-owner-mismatch",
+	"R-F4CQ-readback-revision-mismatch",
+	"R-F4CQ-refused-vs-committed",
+]
 
 const envSnapshot = {
 	HOME: process.env.HOME,
@@ -187,9 +227,12 @@ function finish(text: string): AgentModelEvent[] {
 
 type BatchVariant = "parallel_control_and_git" | "inspect_git_only"
 
+type EvidenceClass = "SYNTHETIC_REAL_PRODUCTION_SEAM" | "SYNTHETIC_RECEIVING_CONTROL" | "SYNTHETIC_INVALID_RECEIPT"
+
 interface ReturnedOutcome {
 	readonly requestedItemId: string
 	readonly returnedKind: string
+	readonly returnedViolation: string | null
 	readonly returnedEffectKind: string | null
 	readonly returnedOwner: string | null
 	readonly returnedRevision: number | null
@@ -204,7 +247,8 @@ interface IndependentReadback {
 
 interface RuntimeRow {
 	readonly rowId: string
-	readonly evidenceClass: "SYNTHETIC_REAL_PRODUCTION_SEAM"
+	readonly evidenceClass: EvidenceClass
+	readonly caseLabel: string
 	readonly variant: BatchVariant
 	readonly iwadRequested: boolean
 	readonly effectiveIwad: boolean
@@ -225,6 +269,28 @@ interface RuntimeRow {
 	readonly hostAllocationCommitsAfterRun: number
 	/** C11 (C10-2): ACTUAL host-owned selection attempts (invocations), not commits. */
 	readonly hostAllocationAttempts: number
+	/**
+	 * C14 — the latch state BEFORE this row's consideration, observed from the
+	 * actual production activation boundary (fresh activation => false; a repeated
+	 * boundary after a prior consideration => true). It is the `AllocState.attempted`
+	 * input the compiled C7 oracle consumes — never hardcoded false for replays.
+	 */
+	readonly latchBefore: boolean
+	/**
+	 * C14 — the latch state AFTER this row's consideration, established from
+	 * observed behaviour (attempt invocation, or zero new attempts on a repeated
+	 * delivery while genuine eligibility and activation are conserved). Never
+	 * inferred from a successful commit.
+	 */
+	readonly latchAfter: boolean
+	readonly latchBasis: string
+	/**
+	 * C14 — attempts attributable to THIS row's consideration boundary (for a
+	 * replay: the delta across the repeated delivery; for a subsequent turn: the
+	 * attempts on that turn; otherwise the attempts of the consideration).
+	 */
+	readonly initialAllocationAttemptsThisConsideration: number
+	readonly initialAllocationCommitsThisConsideration: number
 	readonly modelSelectProposals: number
 	readonly modelBreakdownProposals: number
 	readonly ownerAtProviderDispatch: Array<string | null>
@@ -232,6 +298,7 @@ interface RuntimeRow {
 	readonly committedActiveItemId: string | null
 	readonly chargedRoundIds: string[]
 	readonly ownerlessRounds: number
+	readonly ownerlessRoundObservations: number
 	readonly admissions: Array<{ readonly toolName: string; readonly skipped: boolean; readonly ownerAtAdmission: string | null }>
 	readonly inspectGitExecutorEntries: number
 	readonly runtimeOutcome: "returned" | "threw"
@@ -249,9 +316,41 @@ interface RuntimeRow {
 	 * transition identity + the production charged-round identity.
 	 */
 	readonly receivingBinding: ObservedBinding | null
+	/** C14 — bounded scenario observations (replay, companion, foreign probe, premises). */
+	readonly extraObservations: Record<string, unknown>
+}
+
+/**
+ * C14 — a SEPARATELY DECLARED invalid qualification receipt control row. It is a
+ * mathematical control over a REAL committed before-state projection with an
+ * explicitly SYNTHETIC receipt. Never a production commit.
+ */
+interface SyntheticReceiptControlRow {
+	readonly rowId: string
+	readonly evidenceClass: "SYNTHETIC_INVALID_RECEIPT"
+	readonly caseLabel: string
+	readonly controlKind: string
+	readonly effectiveIwad: boolean
+	readonly beforeStateGenuineInitial: boolean
+	readonly selectedCandidate: string | null
+	readonly beforeStateProjection: C9SnapshotProjection
+	readonly expectedBinding: ObservedBinding
+	readonly syntheticReceipt: {
+		readonly bind: ObservedBinding
+		readonly proposed: string
+		readonly disposition: "committed" | "refused"
+		readonly outcomeOwner: string | null
+		readonly outcomeRevision: number
+		readonly readbackOwner: string | null
+		readonly readbackRevision: number
+	}
+	readonly syntheticBasis: string
 }
 
 const observedRows: RuntimeRow[] = []
+const observedSyntheticRows: SyntheticReceiptControlRow[] = []
+
+const C14_CORPUS_SCHEMA = "iwad01c14.runtime.corpus.v1"
 
 function writeRowsIfRequested(): void {
 	const out = process.env.IWAD_C8_RUNTIME_OUT
@@ -267,10 +366,18 @@ function writeRowsIfRequested(): void {
 			`refusing to export a corpus whose ordered roster ${JSON.stringify(orderedRoster)} does not match ${JSON.stringify(DECLARED_ROSTER)}`,
 		)
 	}
+	const syntheticRoster = observedSyntheticRows.map((row) => row.rowId)
+	if (JSON.stringify(syntheticRoster) !== JSON.stringify(DECLARED_SYNTHETIC_ROSTER)) {
+		throw new Error(
+			`refusing to export a corpus whose synthetic roster ${JSON.stringify(syntheticRoster)} does not match ${JSON.stringify(DECLARED_SYNTHETIC_ROSTER)}`,
+		)
+	}
 	const document = {
-		schema: "iwad01c9.runtime.corpus.v1",
+		schema: C14_CORPUS_SCHEMA,
 		declaredRoster: DECLARED_ROSTER,
 		rows: observedRows,
+		declaredSyntheticRoster: DECLARED_SYNTHETIC_ROSTER,
+		syntheticRows: observedSyntheticRows,
 	}
 	writeFileSync(out, `${JSON.stringify(document, null, 2)}\n`, { encoding: "utf8", flag: "wx" })
 }
@@ -398,6 +505,18 @@ async function drive(opts: {
 	readonly iwadOn: boolean
 	readonly variant: BatchVariant
 	readonly preOwn?: boolean
+	readonly evidenceClass?: EvidenceClass
+	readonly caseLabel?: string
+	readonly latchBefore?: boolean
+	readonly latchBasis?: string
+	readonly refusalControl?: boolean
+	readonly preCancel?: boolean
+	readonly restoreActivation?: boolean
+	readonly considerationAttemptScope?: "total" | "replay-delta" | "after-first-turn"
+	readonly replayFeed?: boolean
+	readonly foreignProbeSessionId?: string
+	readonly companionSessionId?: string
+	readonly refusalPremise?: unknown
 }): Promise<RuntimeRow> {
 	applyDogfoodFeatureActivationProfile({
 		CLINEMM_RUNTIME_PROFILE: "dogfood",
@@ -409,16 +528,51 @@ async function drive(opts: {
 	void resolveTwlCapabilityEnabledFromProfile(TWL_WORK_PLANE_ADMISSION_FEATURE_ID)
 	void resolveRepositoryInspectionEnabled()
 
-	const binding = await attachTaskWorkLedgerForStartedSession({
+	const attachInput = {
 		sessionId: opts.sessionId,
 		objective: OBJECTIVE,
-		mode: "act",
+		mode: "act" as const,
 		completionCondition: null,
 		sessionsDir,
 		workspaceRoots: [repoRoot],
-	})
+	}
+	let binding = await attachTaskWorkLedgerForStartedSession(attachInput)
 	if (!binding) throw new Error("the witness requires an attached TWL binding")
 	attachedSessions.add(opts.sessionId)
+
+	// C14 — REAL restore activation: dispose the fresh binding and re-attach over
+	// the SAME durable sidecar. The kernel restores the revision-1 snapshot with
+	// the `restore_snapshot` transition identity and suspended=true.
+	if (opts.restoreActivation) {
+		disposeTaskWorkLedgerBinding(opts.sessionId)
+		const restored = await attachTaskWorkLedgerForStartedSession(attachInput)
+		if (!restored) throw new Error("the witness requires a restored TWL binding")
+		binding = restored
+		attachedSessions.add(opts.sessionId)
+	}
+
+	// C14 — a SECOND, distinct attached session (independent binding).
+	let companionBinding: NonNullable<Awaited<ReturnType<typeof attachTaskWorkLedgerForStartedSession>>> | null = null
+	let companionBefore: string | null = null
+	if (opts.companionSessionId) {
+		companionBinding = await attachTaskWorkLedgerForStartedSession({
+			sessionId: opts.companionSessionId,
+			objective: OBJECTIVE,
+			mode: "act",
+			completionCondition: null,
+			sessionsDir,
+			workspaceRoots: [repoRoot],
+		})
+		if (!companionBinding) throw new Error("the witness requires the companion TWL binding")
+		attachedSessions.add(opts.companionSessionId)
+		companionBefore = JSON.stringify(companionBinding.coordinator.model())
+	}
+
+	// C14 — REAL cancellation/terminal transition before the turn.
+	if (opts.preCancel) {
+		const cancelled = await binding.coordinator.cancel("operator cancelled")
+		if (cancelled.kind !== "committed") throw new Error("preCancel cancel must commit")
+	}
 
 	const initialModel = binding.coordinator.model()
 	const activationEngineeringRevision = binding.coordinator.engineeringRevisionValue()
@@ -483,17 +637,65 @@ async function drive(opts: {
 	let hostAllocationAttempts = 0
 	let returnedOutcome: ReturnedOutcome | null = null
 	let independentReadback: IndependentReadback | null = null
+	// C14 — the runtime's own turn identity at the moment a host-owned attempt is
+	// invoked (recorded by a direct runtime listener registered BEFORE the
+	// canonical subscription). This is the receiving call's own turn context,
+	// independent of the expected binding captured later.
+	let currentTurn: { runId: string | null; round: number | null } = { runId: null, round: null }
+	interface AttemptContext {
+		readonly requestedItemId: string
+		readonly runId: string | null
+		readonly round: number | null
+		readonly hostOwned: boolean
+	}
+	const attemptContexts: AttemptContext[] = []
+	const attemptsByTurn: Record<string, number> = {}
+	const turnKey = (t: { runId: string | null; round: number | null }): string => `${t.runId ?? ""}#${t.round ?? ""}`
 	// biome-ignore lint/suspicious/noExplicitAny: observation wrapper on the production method
 	;(coordinator as any).selectItem = (itemId: string, options?: { runtimeOwnedScheduling?: boolean }) => {
 		const hostOwned = options?.runtimeOwnedScheduling === true
-		const outcome = originalSelectItem(itemId, options)
 		if (hostOwned) {
 			// The attempt is counted at INVOCATION (before the outcome is known),
 			// so a kernel refusal still records a real attempt.
 			hostAllocationAttempts += 1
+			attemptContexts.push({ requestedItemId: itemId, runId: currentTurn.runId, round: currentTurn.round, hostOwned })
+			const key = turnKey(currentTurn)
+			attemptsByTurn[key] = (attemptsByTurn[key] ?? 0) + 1
+			if (opts.refusalControl) {
+				// C14 — TEST-ONLY SYNTHETIC REFUSAL RECEIVING CONTROL at the existing
+				// transparent selectItem DI wrapper. The real incumbent response
+				// SHAPE is returned over the CURRENT committed snapshot (ownerless,
+				// unchanged revision) and the production kernel is NOT called: no
+				// committed state is mutated and no fake commit is produced.
+				const snapshot = binding.coordinator.model()
+				returnedOutcome = {
+					requestedItemId: itemId,
+					returnedKind: "refused",
+					returnedViolation: "synthetic_receiving_control_refusal_at_selectItem_DI_wrapper",
+					returnedEffectKind: null,
+					returnedOwner: snapshot.activeItemId ?? null,
+					returnedRevision: snapshot.revision,
+					returnedTransitionId: snapshot.lastTransitionId ?? null,
+				}
+				independentReadback = {
+					owner: snapshot.activeItemId,
+					revision: snapshot.revision,
+					transitionId: snapshot.lastTransitionId ?? null,
+				}
+				return Promise.resolve({
+					kind: "refused",
+					violation: "synthetic_receiving_control_refusal_at_selectItem_DI_wrapper",
+					model: snapshot,
+					projection: binding.coordinator.operatorProjection(),
+				})
+			}
+		}
+		const outcome = originalSelectItem(itemId, options)
+		if (hostOwned) {
 			void outcome.then(
 				(result: {
 					kind: string
+					violation?: string
 					effect?: { kind?: string }
 					model?: { activeItemId?: string | null; revision?: number; lastTransitionId?: string | null }
 				}) => {
@@ -501,6 +703,7 @@ async function drive(opts: {
 					returnedOutcome = {
 						requestedItemId: itemId,
 						returnedKind: result.kind,
+						returnedViolation: typeof result.violation === "string" ? result.violation : null,
 						returnedEffectKind: result.effect?.kind ?? null,
 						returnedOwner: result.model?.activeItemId ?? null,
 						returnedRevision: typeof result.model?.revision === "number" ? result.model.revision : null,
@@ -556,6 +759,8 @@ async function drive(opts: {
 	// an INDEPENDENT expected binding, never copied from the allocation receipt.
 	let canonicalRunId: string | null = null
 	let canonicalRound: number | null = null
+	let turnStartedDeliveries = 0
+	let canonicalTurnStartedObserved = 0
 	const wiring = {
 		observeCanonicalRuntimeEvent: (envelope: { event: AgentRuntimeEvent }) => {
 			const event = envelope.event as AgentRuntimeEvent & {
@@ -566,7 +771,10 @@ async function drive(opts: {
 				canonicalRunId = event.snapshot.runId
 			}
 			if (event.type === "turn-started") {
-				if (canonicalRound === null && typeof event.iteration === "number") canonicalRound = event.iteration
+				if (canonicalTurnStartedObserved === 0 && canonicalRound === null && typeof event.iteration === "number") {
+					canonicalRound = event.iteration
+				}
+				canonicalTurnStartedObserved += 1
 				if (canonicalRunId === null && typeof event.snapshot?.runId === "string") canonicalRunId = event.snapshot.runId
 			}
 			observedEvents.push(event)
@@ -576,6 +784,7 @@ async function drive(opts: {
 	let runtimeOutcome: "returned" | "threw" = "returned"
 	let unexpectedError: string | null = null
 	let unsubscribe: () => void = () => undefined
+	let rawOff: () => void = () => undefined
 	try {
 		const { AgentRuntime } = await import("@cline/agents")
 		// biome-ignore lint/suspicious/noExplicitAny: dynamically imported runtime constructor
@@ -584,6 +793,23 @@ async function drive(opts: {
 			tools: [ledgerTool, inspectGitTool],
 			hooks,
 			sessionId: opts.sessionId,
+		})
+		// C14 — direct raw runtime listener registered BEFORE the canonical
+		// subscription, so the receiving call's turn identity is captured at the
+		// moment a host-owned attempt is invoked (independent of the expected
+		// binding captured later at the canonical seam).
+		// biome-ignore lint/suspicious/noExplicitAny: runtime.subscribe is not in the public type
+		rawOff = (runtime as any).subscribe((event: AgentRuntimeEvent) => {
+			const e = event as AgentRuntimeEvent & { iteration?: number; snapshot?: { runId?: string } }
+			if (e.type === "run-started" && typeof e.snapshot?.runId === "string") {
+				currentTurn = { runId: e.snapshot.runId, round: null }
+			}
+			if (e.type === "turn-started") {
+				const runId = typeof e.snapshot?.runId === "string" ? e.snapshot.runId : currentTurn.runId
+				const round = typeof e.iteration === "number" ? e.iteration : null
+				currentTurn = { runId, round }
+				turnStartedDeliveries += 1
+			}
 		})
 		unsubscribe = subscribeCanonicalRuntimeEventsToShadow(
 			{
@@ -603,11 +829,44 @@ async function drive(opts: {
 		unexpectedError = error instanceof Error ? `${error.name}: ${error.message}` : String(error)
 	} finally {
 		unsubscribe()
+		rawOff()
 		// biome-ignore lint/suspicious/noExplicitAny: restore the production method
 		;(coordinator as any).selectItem = originalSelectItem
 	}
 
 	await settleAfterRun(opts.sessionId, binding)
+
+	// C14 — REPLAY: re-deliver the SAME activation/run/round identity through the
+	// ACTUAL production round-feed function the canonical `turn-started`
+	// subscription calls (`feedTaskWorkLedgerRound`). The repeated delivery is
+	// measured as a delta across the actual call.
+	let replayObservation: Record<string, unknown> | null = null
+	if (opts.replayFeed) {
+		const beforeAttempts = hostAllocationAttempts
+		const beforeCommits = hostAllocationCommits
+		const beforeCharged = JSON.stringify(binding.coordinator.model().items.map((entry) => [...entry.chargedRoundIds]))
+		const replayIdentity = { runId: canonicalRunId, round: canonicalRound }
+		const disposition = await Promise.resolve(
+			feedTaskWorkLedgerRuntimeRound(opts.sessionId, replayIdentity.round ?? 1, replayIdentity.runId ?? undefined),
+		)
+		await settleAfterRun(opts.sessionId, binding)
+		const afterCharged = JSON.stringify(binding.coordinator.model().items.map((entry) => [...entry.chargedRoundIds]))
+		replayObservation = {
+			replayIdentity,
+			disposition:
+				disposition === null
+					? null
+					: {
+							charged: disposition.charged,
+							quantumAdvanced: disposition.quantumAdvanced ?? null,
+							reason: disposition.reason ?? null,
+						},
+			attemptsDelta: hostAllocationAttempts - beforeAttempts,
+			commitsDelta: hostAllocationCommits - beforeCommits,
+			chargedRoundsBefore: JSON.parse(beforeCharged) as unknown,
+			chargedRoundsAfter: JSON.parse(afterCharged) as unknown,
+		}
+	}
 
 	const committed = binding.coordinator.model()
 	const rootItem = committed.items.find((entry) => entry.itemId === EXPECTED_OWNER)
@@ -617,9 +876,126 @@ async function drive(opts: {
 	// control-flow would otherwise narrow the captured local to `null`.
 	const receivingOutcome = returnedOutcome as ReturnedOutcome | null
 
+	// C14 — an independent companion binding (second session) observed before AND
+	// after this session's turn: its ledger must be structurally untouched.
+	let companionObservation: Record<string, unknown> | null = null
+	if (companionBinding && opts.companionSessionId) {
+		const after = companionBinding.coordinator.model()
+		const companionRoot = after.items.find((entry) => entry.itemId === EXPECTED_OWNER)
+		companionObservation = {
+			sessionId: opts.companionSessionId,
+			taskId: after.taskId ?? null,
+			activation: companionBinding.coordinator.engineeringRevisionValue(),
+			lastTransitionId: after.lastTransitionId ?? null,
+			revisionBefore: (JSON.parse(companionBefore ?? "{}") as { revision?: number }).revision ?? null,
+			revisionAfter: after.revision,
+			stateUnchanged: companionBefore === JSON.stringify(after),
+			activeItemIdAfter: after.activeItemId,
+			chargedRoundIdsAfter: companionRoot?.chargedRoundIds ?? [],
+			ownerlessRounds: getTaskWorkLedgerRuntimeObservations(opts.companionSessionId)?.ownerlessRounds ?? null,
+		}
+	}
+
+	// C14 — an executable FOREIGN-SESSION registry boundary negative: the actual
+	// production round-feed function keyed by a never-attached session identity
+	// must reject the delivery and leave the attached session's state untouched.
+	let foreignProbe: Record<string, unknown> | null = null
+	if (opts.foreignProbeSessionId) {
+		const beforeForeign = JSON.stringify(binding.coordinator.model())
+		const foreignFeedResult = await Promise.resolve(
+			feedTaskWorkLedgerRuntimeRound(opts.foreignProbeSessionId, 1, "run_FOREIGN_IDENTITY_MISMATCH"),
+		)
+		const afterForeign = JSON.stringify(binding.coordinator.model())
+		foreignProbe = {
+			foreignSessionId: opts.foreignProbeSessionId,
+			resultIsNull: foreignFeedResult === null,
+			result: foreignFeedResult === null ? null : (foreignFeedResult as unknown),
+			attachedSessionStateUnchanged: beforeForeign === afterForeign,
+			attachedSessionActiveItemId: binding.coordinator.model().activeItemId,
+			attachedSessionRevision: binding.coordinator.model().revision,
+		}
+	}
+
+	// C14 — attempt attribution for THIS row's consideration boundary.
+	const scope = opts.considerationAttemptScope ?? "total"
+	let attemptsThisConsideration: number
+	let commitsThisConsideration: number
+	if (scope === "replay-delta") {
+		attemptsThisConsideration = Number((replayObservation?.attemptsDelta as number | undefined) ?? 0)
+		commitsThisConsideration = Number((replayObservation?.commitsDelta as number | undefined) ?? 0)
+	} else if (scope === "after-first-turn") {
+		const firstKey = attemptContexts.length > 0 ? turnKey(attemptContexts[0]!) : null
+		attemptsThisConsideration = Object.entries(attemptsByTurn)
+			.filter(([key]) => key !== firstKey)
+			.reduce((sum, [, n]) => sum + n, 0)
+		commitsThisConsideration = Math.max(0, hostAllocationCommits - Math.max(0, hostAllocationCommitsAtFirstDispatch))
+	} else {
+		attemptsThisConsideration = hostAllocationAttempts
+		commitsThisConsideration = hostAllocationCommits
+	}
+	const latchBefore = opts.latchBefore === true
+	const latchAfter = latchBefore || attemptsThisConsideration > 0
+	const latchBasis =
+		opts.latchBasis ??
+		(latchBefore
+			? "pre_latched_boundary_conserved_observed"
+			: attemptsThisConsideration > 0
+				? "host_initial_consideration_attempt_observed_at_invocation"
+				: "no_attempt_observed_on_this_consideration")
+
+	// C14 — RECEIVING binding. The authoritative returned transition identity plus
+	// the production charged-round identity (positive rows), or — when the attempt
+	// was refused/non-committing — the ACTUAL attempt's own turn context captured
+	// at the call (session from the returned snapshot transition identity). The
+	// EXPECTED binding is never substituted.
+	const firstAttemptContext = attemptContexts.length > 0 ? attemptContexts[0]! : null
+	const attemptReceiving: ObservedBinding | null =
+		receivingOutcome && firstAttemptContext
+			? {
+					sessionId: receivingOutcome.returnedTransitionId
+						? (receivingOutcome.returnedTransitionId.split(":")[0] ?? null)
+						: opts.sessionId,
+					taskId,
+					activation: activationEngineeringRevision,
+					runId: firstAttemptContext.runId,
+					round: firstAttemptContext.round,
+				}
+			: null
+	const receivingBinding: ObservedBinding | null =
+		receivingOutcome?.returnedTransitionId && roundIdentity
+			? {
+					sessionId: receivingOutcome.returnedTransitionId.split(":")[0] ?? null,
+					taskId,
+					activation: activationEngineeringRevision,
+					runId: roundIdentity.runId,
+					round: roundIdentity.round,
+				}
+			: roundIdentity
+				? {
+						sessionId: opts.sessionId,
+						taskId,
+						activation: activationEngineeringRevision,
+						runId: roundIdentity.runId,
+						round: roundIdentity.round,
+					}
+				: attemptReceiving
+
+	const extraObservations: Record<string, unknown> = {
+		attemptContexts,
+		attemptsByTurn,
+		turnStartedDeliveries,
+		canonicalTurnStartedObserved,
+		observedEventTypes: observedEvents.map((entry) => entry.type),
+		replay: replayObservation,
+		companion: companionObservation,
+		foreignProbe,
+		refusalPremise: opts.refusalPremise ?? null,
+	}
+
 	const row: RuntimeRow = {
 		rowId: opts.rowId,
-		evidenceClass: "SYNTHETIC_REAL_PRODUCTION_SEAM",
+		evidenceClass: opts.evidenceClass ?? "SYNTHETIC_REAL_PRODUCTION_SEAM",
+		caseLabel: opts.caseLabel ?? `${opts.rowId}: real production seam observation`,
 		variant: opts.variant,
 		iwadRequested: opts.iwadOn,
 		effectiveIwad,
@@ -637,6 +1013,11 @@ async function drive(opts: {
 		hostAllocationCommitsAtFirstDispatch,
 		hostAllocationCommitsAfterRun: hostAllocationCommits,
 		hostAllocationAttempts,
+		latchBefore,
+		latchAfter,
+		latchBasis,
+		initialAllocationAttemptsThisConsideration: attemptsThisConsideration,
+		initialAllocationCommitsThisConsideration: commitsThisConsideration,
 		modelSelectProposals,
 		modelBreakdownProposals,
 		ownerAtProviderDispatch,
@@ -644,6 +1025,7 @@ async function drive(opts: {
 		committedActiveItemId: committed.activeItemId,
 		chargedRoundIds: rootItem?.chargedRoundIds ?? [],
 		ownerlessRounds: observations?.ownerlessRounds ?? 0,
+		ownerlessRoundObservations: observations?.ownerlessRoundObservations ?? 0,
 		admissions,
 		inspectGitExecutorEntries,
 		runtimeOutcome,
@@ -658,26 +1040,8 @@ async function drive(opts: {
 			runId: canonicalRunId,
 			round: canonicalRound,
 		},
-		// ACTUAL RECEIVING binding: the authoritative returned transition identity
-		// (sessionId bound by the commit) + the production charged-round identity.
-		receivingBinding:
-			receivingOutcome?.returnedTransitionId && roundIdentity
-				? {
-						sessionId: receivingOutcome.returnedTransitionId.split(":")[0] ?? null,
-						taskId,
-						activation: activationEngineeringRevision,
-						runId: roundIdentity.runId,
-						round: roundIdentity.round,
-					}
-				: roundIdentity
-					? {
-							sessionId: opts.sessionId,
-							taskId,
-							activation: activationEngineeringRevision,
-							runId: roundIdentity.runId,
-							round: roundIdentity.round,
-						}
-					: null,
+		receivingBinding,
+		extraObservations,
 	}
 	observedRows.push(row)
 	void observedEvents
@@ -851,6 +1215,533 @@ describe("IWAD-01-C8 R-N1/N2 — disabled: no initial allocation, ownerless deni
 		expect(row.inspectGitExecutorEntries).toBe(0)
 		expect(row.chargedRoundIds).toHaveLength(0)
 		expect(row.ownerlessRounds).toBeGreaterThanOrEqual(1)
+	})
+})
+
+// ---------------------------------------------------------------------------
+// C14 — REAL KERNEL REFUSAL PREMISE (incumbent C5 R8b shape) + selection
+// constraint. An unresolved-dependency candidate is REFUSED by the real kernel
+// and commits nothing; the frozen selector EXCLUDES such a candidate, which is
+// why a real IWAD refusal at the unique-candidate seam is not naturally
+// representable. Both facts are observed, not assumed.
+// ---------------------------------------------------------------------------
+async function realKernelRefusalPremise(): Promise<Record<string, unknown>> {
+	const probeSession = "SESSION-IWAD01C14-PREMISE-REFUSAL"
+	const ledger = await TaskWorkLedgerCoordinator.open({
+		sessionId: probeSession,
+		taskId: probeSession,
+		objective: "IWAD-01-C14 premise: real kernel refusal over an unresolved dependency.",
+		completionCondition: null,
+		roundLimit: 8,
+		kernelPath: KERNEL_PATH,
+		store: new SidecarTWLSnapshotStore(sessionsDir),
+		verificationDeps: defaultVerificationDeps([sessionsDir]),
+		items: [
+			{ itemId: "spec-a", parentItemId: "root", title: "spec a", dependencies: ["spec-b"] },
+			{ itemId: "spec-b", parentItemId: "root", title: "spec b" },
+		],
+	})
+	try {
+		const before = ledger.model()
+		const decision = selectUniqueInitialTarget(before)
+		const outcome = await ledger.selectItem("spec-a")
+		const after = ledger.model()
+		return {
+			evidenceClass: "SYNTHETIC_REAL_PRODUCTION_SEAM",
+			operation: "coordinator.selectItem(spec-a) over an unresolved dependency",
+			beforeRevision: before.revision,
+			beforeActiveItemId: before.activeItemId,
+			beforeGenuineInitial: isGenuineInitialLedgerState(before),
+			selectionConstraint: decision,
+			outcomeKind: outcome.kind,
+			violation: outcome.kind === "refused" ? outcome.violation : null,
+			afterRevision: after.revision,
+			afterActiveItemId: after.activeItemId,
+			afterGenuineInitial: isGenuineInitialLedgerState(after),
+			afterLastTransitionId: after.lastTransitionId ?? null,
+		}
+	} finally {
+		ledger.dispose()
+	}
+}
+
+// ---------------------------------------------------------------------------
+// C14 F4B — refusal and latch/replay.
+// ---------------------------------------------------------------------------
+
+describe("IWAD-01-C14 F4B — refusal and latch/at-most-once", () => {
+	it("R-F4B-refusal: real IWAD unique initial attempt refused (test-only synthetic refusal receiving control at the transparent selectItem DI wrapper); no commit/owner/credit", async () => {
+		const premise = await realKernelRefusalPremise()
+		expect(premise.outcomeKind).toBe("refused")
+		expect(premise.afterRevision).toBe(1)
+		expect(premise.afterActiveItemId).toBeNull()
+		expect(premise.afterGenuineInitial).toBe(true)
+		expect(premise.selectionConstraint).toEqual({ kind: "ambiguous", eligible: 2 })
+
+		const row = await drive({
+			rowId: "R-F4B-refusal",
+			sessionId: "SESSION-IWAD01C14-R-F4B-refusal",
+			iwadOn: true,
+			variant: "inspect_git_only",
+			evidenceClass: "SYNTHETIC_RECEIVING_CONTROL",
+			caseLabel:
+				"F4B refusal: real IWAD unique initial consideration with a test-only synthetic non-committing refusal at the transparent selectItem DI wrapper; real kernel refusal premise over an unresolved dependency recorded separately",
+			refusalControl: true,
+			latchBasis: "host_initial_consideration_attempt_invoked_and_refused__latch_set_by_host_consideration_no_commit",
+			refusalPremise: premise,
+		})
+		console.log("[IWAD01-C14][R-F4B-refusal]", JSON.stringify(row, null, 2))
+
+		expect(row.effectiveIwad).toBe(true)
+		expect(row.beforeStateGenuineInitial).toBe(true)
+		expect(row.selectedCandidate).toBe(EXPECTED_OWNER)
+		expect(row.hostAllocationAttempts).toBe(1)
+		expect(row.initialAllocationAttemptsThisConsideration).toBe(1)
+		expect(row.hostAllocationCommitsAtFirstDispatch).toBe(0)
+		expect(row.hostAllocationCommitsAfterRun).toBe(0)
+		expect(row.initialAllocationCommitsThisConsideration).toBe(0)
+		expect(row.returnedOutcome?.requestedItemId).toBe(EXPECTED_OWNER)
+		expect(row.returnedOutcome?.returnedKind).toBe("refused")
+		expect(row.returnedOutcome?.returnedViolation).toContain("synthetic_receiving_control_refusal")
+		expect(row.returnedOutcome?.returnedOwner).toBeNull()
+		expect(row.independentReadback?.owner).toBeNull()
+		expect(row.independentReadback?.revision).toBe(1)
+		expect(row.committedActiveItemId).toBeNull()
+		expect(row.chargedRoundIds).toHaveLength(0)
+		expect(row.ownerlessRounds).toBeGreaterThanOrEqual(1)
+		expect(row.ownerAtProviderDispatch[0]).toBeNull()
+		const gitAdmission = row.admissions.find((entry) => entry.toolName === "inspect_git")
+		expect(gitAdmission?.skipped).toBe(true)
+		expect(row.inspectGitExecutorEntries).toBe(0)
+		expect(row.latchBefore).toBe(false)
+		expect(row.latchAfter).toBe(true)
+		expect(row.receivingBinding?.sessionId).toBe("SESSION-IWAD01C14-R-F4B-refusal")
+		expect(row.receivingBinding?.runId).not.toBeNull()
+		expect(row.receivingBinding?.round).toBe(1)
+		expect(row.runtimeOutcome).toBe("returned")
+	})
+
+	it("R-F4B-repeat-same-round: re-delivering the same activation/run/round identity through the production round feed makes NO second INITIAL attempt, new credit or duplicate round charge", async () => {
+		const row = await drive({
+			rowId: "R-F4B-repeat-same-round",
+			sessionId: "SESSION-IWAD01C14-R-F4B-repeat-same-round",
+			iwadOn: true,
+			variant: "inspect_git_only",
+			evidenceClass: "SYNTHETIC_RECEIVING_CONTROL",
+			caseLabel:
+				"F4B repeat-same-round: same activation/run/round identity re-delivered through the production round feed after refusal; latch conserved, zero new attempts/credit",
+			refusalControl: true,
+			replayFeed: true,
+			considerationAttemptScope: "replay-delta",
+			latchBefore: true,
+			latchBasis:
+				"latch_previously_set_by_first_refused_consideration__repeated_delivery_zero_new_attempts_while_genuine_eligible_and_enabled_conserved",
+		})
+		console.log("[IWAD01-C14][R-F4B-repeat-same-round]", JSON.stringify(row, null, 2))
+
+		const replay = row.extraObservations.replay as {
+			disposition: { charged: boolean; quantumAdvanced: boolean | null; reason: string } | null
+			attemptsDelta: number
+			commitsDelta: number
+			chargedRoundsBefore: unknown
+			chargedRoundsAfter: unknown
+		} | null
+		expect(replay).not.toBeNull()
+		expect(row.hostAllocationAttempts).toBe(1)
+		expect(row.initialAllocationAttemptsThisConsideration).toBe(0)
+		expect(row.hostAllocationCommitsAfterRun).toBe(0)
+		expect(row.initialAllocationCommitsThisConsideration).toBe(0)
+		expect(replay?.attemptsDelta).toBe(0)
+		expect(replay?.commitsDelta).toBe(0)
+		expect(replay?.disposition?.quantumAdvanced).not.toBe(true)
+		expect(JSON.stringify(replay?.chargedRoundsAfter)).toBe(JSON.stringify(replay?.chargedRoundsBefore))
+		expect(row.chargedRoundIds).toHaveLength(0)
+		expect(row.committedActiveItemId).toBeNull()
+		expect(row.ownerlessRounds).toBe(2)
+		expect(row.ownerlessRoundObservations).toBe(3)
+		expect(row.latchBefore).toBe(true)
+		expect(row.latchAfter).toBe(true)
+		expect(row.runtimeOutcome).toBe("returned")
+	})
+
+	it("R-F4B-repeat-next-round: the same activation's subsequent turn does NOT retry the refused initial allocation, even though the initial image remains eligible", async () => {
+		const row = await drive({
+			rowId: "R-F4B-repeat-next-round",
+			sessionId: "SESSION-IWAD01C14-R-F4B-repeat-next-round",
+			iwadOn: true,
+			variant: "inspect_git_only",
+			evidenceClass: "SYNTHETIC_RECEIVING_CONTROL",
+			caseLabel:
+				"F4B repeat-next-round: same activation subsequent turn after refusal; latch remains considered, zero new initial attempts/credit",
+			refusalControl: true,
+			considerationAttemptScope: "after-first-turn",
+			latchBefore: true,
+			latchBasis:
+				"latch_set_by_turn1_refused_attempt__subsequent_turn_zero_new_attempts_while_genuine_eligible_and_enabled_conserved",
+		})
+		console.log("[IWAD01-C14][R-F4B-repeat-next-round]", JSON.stringify(row, null, 2))
+
+		const attemptsByTurn = row.extraObservations.attemptsByTurn as Record<string, number>
+		expect(Object.values(attemptsByTurn).reduce((a, b) => a + b, 0)).toBe(1)
+		expect(row.hostAllocationAttempts).toBe(1)
+		expect(row.initialAllocationAttemptsThisConsideration).toBe(0)
+		expect(row.initialAllocationCommitsThisConsideration).toBe(0)
+		expect(row.hostAllocationCommitsAfterRun).toBe(0)
+		expect(row.ownerAtProviderDispatch).toHaveLength(2)
+		expect(row.ownerAtProviderDispatch[0]).toBeNull()
+		expect(row.ownerAtProviderDispatch[1]).toBeNull()
+		expect(row.chargedRoundIds).toHaveLength(0)
+		expect(row.ownerlessRounds).toBe(2)
+		expect(row.latchBefore).toBe(true)
+		expect(row.latchAfter).toBe(true)
+		expect(row.runtimeOutcome).toBe("returned")
+	})
+
+	it("R-F4B-positive-replay: ONE committed allocation only; replaying the same round identity adds no attempt/credit and no duplicate charge", async () => {
+		const row = await drive({
+			rowId: "R-F4B-positive-replay",
+			sessionId: "SESSION-IWAD01C14-R-F4B-positive-replay",
+			iwadOn: true,
+			variant: "inspect_git_only",
+			replayFeed: true,
+			caseLabel:
+				"F4B positive replay: committed initial allocation conserved; the same round identity re-delivered with no duplicate charge and no second attempt",
+		})
+		console.log("[IWAD01-C14][R-F4B-positive-replay]", JSON.stringify(row, null, 2))
+
+		const replay = row.extraObservations.replay as {
+			disposition: { charged: boolean; quantumAdvanced: boolean | null; reason: string } | null
+			attemptsDelta: number
+			commitsDelta: number
+			chargedRoundsBefore: unknown
+			chargedRoundsAfter: unknown
+		} | null
+		expect(replay).not.toBeNull()
+		expect(row.effectiveIwad).toBe(true)
+		expect(row.beforeStateGenuineInitial).toBe(true)
+		expect(row.hostAllocationAttempts).toBe(1)
+		expect(row.hostAllocationCommitsAfterRun).toBe(1)
+		expect(row.initialAllocationAttemptsThisConsideration).toBe(1)
+		expect(row.initialAllocationCommitsThisConsideration).toBe(1)
+		expect(replay?.attemptsDelta).toBe(0)
+		expect(replay?.commitsDelta).toBe(0)
+		expect(replay?.disposition?.quantumAdvanced).not.toBe(true)
+		expect(JSON.stringify(replay?.chargedRoundsAfter)).toBe(JSON.stringify(replay?.chargedRoundsBefore))
+		expect(row.chargedRoundIds).toHaveLength(2)
+		expect(row.committedActiveItemId).toBe(EXPECTED_OWNER)
+		expect(row.latchBefore).toBe(false)
+		expect(row.latchAfter).toBe(true)
+		expect(row.ownerlessRounds).toBe(0)
+		expect(row.runtimeOutcome).toBe("returned")
+	})
+})
+
+// ---------------------------------------------------------------------------
+// C14 F4C — independent identity, stale/foreign and cancelled controls.
+// ---------------------------------------------------------------------------
+
+describe("IWAD-01-C14 F4C — independent bindings / stale-foreign / cancel", () => {
+	it("R-F4C-independent-bindings: two distinct attached sessions; A commits and charges its OWN binding while B's ledger is untouched and the identities differ", async () => {
+		const row = await drive({
+			rowId: "R-F4C-independent-bindings",
+			sessionId: "SESSION-IWAD01C14-R-F4C-INDEPENDENT-A",
+			companionSessionId: "SESSION-IWAD01C14-R-F4C-INDEPENDENT-B",
+			iwadOn: true,
+			variant: "inspect_git_only",
+			caseLabel:
+				"F4C independent bindings: two distinct attached sessions/activations; A's attempt/transition/charge is bound to A and cannot allocate or credit B",
+		})
+		console.log("[IWAD01-C14][R-F4C-independent-bindings]", JSON.stringify(row, null, 2))
+
+		const companion = row.extraObservations.companion as {
+			sessionId: string
+			taskId: string | null
+			activation: number
+			lastTransitionId: string | null
+			revisionBefore: number | null
+			revisionAfter: number
+			stateUnchanged: boolean
+			activeItemIdAfter: string | null
+			chargedRoundIdsAfter: string[]
+		} | null
+		expect(companion).not.toBeNull()
+		expect(row.effectiveIwad).toBe(true)
+		expect(row.beforeStateGenuineInitial).toBe(true)
+		expect(row.selectedCandidate).toBe(EXPECTED_OWNER)
+		expect(row.hostAllocationAttempts).toBe(1)
+		expect(row.hostAllocationCommitsAfterRun).toBe(1)
+		expect(row.committedActiveItemId).toBe(EXPECTED_OWNER)
+		expect(row.chargedRoundIds).toHaveLength(2)
+		expect(row.expectedBinding?.sessionId).toBe("SESSION-IWAD01C14-R-F4C-INDEPENDENT-A")
+		expect(row.receivingBinding?.sessionId).toBe("SESSION-IWAD01C14-R-F4C-INDEPENDENT-A")
+		expect(row.returnedOutcome?.returnedTransitionId?.startsWith("SESSION-IWAD01C14-R-F4C-INDEPENDENT-A:")).toBe(true)
+		expect(companion?.sessionId).toBe("SESSION-IWAD01C14-R-F4C-INDEPENDENT-B")
+		expect(companion?.sessionId).not.toBe(row.bindingIdentity.sessionId)
+		expect(companion?.stateUnchanged).toBe(true)
+		expect(companion?.revisionAfter).toBe(1)
+		expect(companion?.activeItemIdAfter).toBeNull()
+		expect(companion?.chargedRoundIdsAfter).toEqual([])
+		expect(companion?.lastTransitionId).toBe("SESSION-IWAD01C14-R-F4C-INDEPENDENT-B:1:initialize")
+		expect(companion?.taskId).toBe(companion?.sessionId)
+		expect(companion?.activation).toBe(1)
+		expect(row.runtimeOutcome).toBe("returned")
+	})
+
+	it("R-F4C-stale-foreign: a genuine RESTORED revision-1 snapshot (stale restore_snapshot activation identity, suspended) refuses IWAD, and a foreign-session feed is rejected at the registry guard", async () => {
+		const row = await drive({
+			rowId: "R-F4C-stale-foreign",
+			sessionId: "SESSION-IWAD01C14-R-F4C-stale-foreign",
+			iwadOn: true,
+			variant: "inspect_git_only",
+			restoreActivation: true,
+			foreignProbeSessionId: "SESSION-IWAD01C14-FOREIGN-NEVER-ATTACHED",
+			caseLabel:
+				"F4C stale/foreign: real restored revision-1 snapshot has restore_snapshot identity (not initialize) and is suspended; foreign-session feed rejected at the registry boundary",
+			latchBasis: "stale_non_genuine_restore_image__host_returns_before_latch__zero_attempts_observed",
+		})
+		console.log("[IWAD01-C14][R-F4C-stale-foreign]", JSON.stringify(row, null, 2))
+
+		const foreignProbe = row.extraObservations.foreignProbe as {
+			foreignSessionId: string
+			resultIsNull: boolean
+			attachedSessionStateUnchanged: boolean
+			attachedSessionActiveItemId: string | null
+			attachedSessionRevision: number
+		} | null
+		expect(row.effectiveIwad).toBe(true)
+		expect(row.beforeStateGenuineInitial).toBe(false)
+		expect(row.beforeStateProjection?.lastTransitionId).toBe("SESSION-IWAD01C14-R-F4C-stale-foreign:1:restore_snapshot")
+		expect(row.beforeStateProjection?.suspended).toBe(true)
+		expect(row.beforeStateProjection?.revision).toBe(1)
+		expect(row.selectedCandidate).toBe(EXPECTED_OWNER)
+		expect(row.hostAllocationAttempts).toBe(0)
+		expect(row.hostAllocationCommitsAfterRun).toBe(0)
+		expect(row.returnedOutcome).toBeNull()
+		expect(row.committedActiveItemId).toBeNull()
+		expect(row.chargedRoundIds).toHaveLength(0)
+		expect(row.latchBefore).toBe(false)
+		expect(row.latchAfter).toBe(false)
+		const gitAdmission = row.admissions.find((entry) => entry.toolName === "inspect_git")
+		expect(gitAdmission?.skipped).toBe(true)
+		expect(row.inspectGitExecutorEntries).toBe(0)
+		expect(foreignProbe).not.toBeNull()
+		expect(foreignProbe?.foreignSessionId).toBe("SESSION-IWAD01C14-FOREIGN-NEVER-ATTACHED")
+		expect(foreignProbe?.resultIsNull).toBe(true)
+		expect(foreignProbe?.attachedSessionStateUnchanged).toBe(true)
+		expect(foreignProbe?.attachedSessionActiveItemId).toBeNull()
+		expect(foreignProbe?.attachedSessionRevision).toBe(1)
+		expect(row.runtimeOutcome).toBe("returned")
+	})
+
+	it("R-F4C-cancel: a real kernel cancel to TERMINAL before the turn makes the ledger non-genuine; IWAD claims no owner, makes no attempt and leaks no charge", async () => {
+		const row = await drive({
+			rowId: "R-F4C-cancel",
+			sessionId: "SESSION-IWAD01C14-R-F4C-cancel",
+			iwadOn: true,
+			variant: "inspect_git_only",
+			preCancel: true,
+			caseLabel:
+				"F4C cancel: real kernel cancel to terminal before the turn; IWAD makes no attempt, claims no owner and leaks no charge",
+			latchBasis: "terminal_state_non_genuine__host_returns_before_latch__zero_attempts_and_no_charge_observed",
+		})
+		console.log("[IWAD01-C14][R-F4C-cancel]", JSON.stringify(row, null, 2))
+
+		expect(row.effectiveIwad).toBe(true)
+		expect(row.beforeStateGenuineInitial).toBe(false)
+		expect(row.beforeStateProjection?.statusKind).toBe("terminal")
+		expect(row.beforeStateProjection?.activeItemId).toBeNull()
+		expect(row.beforeStateProjection?.lastTransitionId).toBe("SESSION-IWAD01C14-R-F4C-cancel:2:cancel")
+		expect(row.hostAllocationAttempts).toBe(0)
+		expect(row.hostAllocationCommitsAfterRun).toBe(0)
+		expect(row.returnedOutcome).toBeNull()
+		expect(row.committedActiveItemId).toBeNull()
+		expect(row.chargedRoundIds).toHaveLength(0)
+		expect(row.latchBefore).toBe(false)
+		expect(row.latchAfter).toBe(false)
+		const gitAdmission = row.admissions.find((entry) => entry.toolName === "inspect_git")
+		expect(gitAdmission?.skipped).toBe(true)
+		expect(row.inspectGitExecutorEntries).toBe(0)
+		expect(row.ownerlessRounds).toBeGreaterThanOrEqual(1)
+		expect(row.runtimeOutcome).toBe("returned")
+	})
+})
+
+// ---------------------------------------------------------------------------
+// C14 R-F4CQ — separately declared invalid qualification receipt controls
+// (SYNTHETIC_INVALID_RECEIPT over a REAL committed before-state projection).
+// ---------------------------------------------------------------------------
+
+describe("IWAD-01-C14 R-F4CQ — invalid qualification receipt controls (SYNTHETIC_INVALID_RECEIPT)", () => {
+	it("declares every invalid-receipt control over a REAL committed before-state projection; the receipt inputs are explicitly synthetic", async () => {
+		const sessionId = "SESSION-IWAD01C14-R-F4CQ-SOURCE"
+		const binding = await attachTaskWorkLedgerForStartedSession({
+			sessionId,
+			objective: OBJECTIVE,
+			mode: "act",
+			completionCondition: null,
+			sessionsDir,
+			workspaceRoots: [repoRoot],
+		})
+		if (!binding) throw new Error("the synthetic control source requires a real attached TWL binding")
+		attachedSessions.add(sessionId)
+		const before = binding.coordinator.model()
+		const projection = c9Project(before)
+		const activation = binding.coordinator.engineeringRevisionValue()
+		const taskId = before.taskId ?? null
+		const expected: ObservedBinding = {
+			sessionId,
+			taskId,
+			activation,
+			runId: "run_SYNTHETIC_QUALIFICATION_CONTROL",
+			round: 1,
+		}
+		expect(selectUniqueInitialTarget(before)).toEqual({ kind: "unique", itemId: EXPECTED_OWNER })
+		const genuine = isGenuineInitialLedgerState(before)
+		expect(genuine).toBe(true)
+		expect(projection.activeItemId).toBeNull()
+
+		const absent: ObservedBinding = { sessionId: "", taskId: "", activation: 0, runId: "", round: 0 }
+		const foreign: ObservedBinding = {
+			sessionId: "SESSION-FOREIGN-QUALIFICATION-CONTROL",
+			taskId,
+			activation,
+			runId: expected.runId,
+			round: 1,
+		}
+		const stale: ObservedBinding = {
+			sessionId,
+			taskId,
+			activation,
+			runId: "run_STALE_PREVIOUS_ACTIVATION",
+			round: 1,
+		}
+		const trusted = {
+			proposed: EXPECTED_OWNER,
+			disposition: "committed" as const,
+			outcomeOwner: EXPECTED_OWNER,
+			outcomeRevision: 2,
+			readbackOwner: EXPECTED_OWNER,
+			readbackRevision: 2,
+		}
+		const mk = (
+			rowId: string,
+			caseLabel: string,
+			controlKind: string,
+			syntheticReceipt: SyntheticReceiptControlRow["syntheticReceipt"],
+			syntheticBasis: string,
+		): SyntheticReceiptControlRow => ({
+			rowId,
+			evidenceClass: "SYNTHETIC_INVALID_RECEIPT",
+			caseLabel,
+			controlKind,
+			effectiveIwad: true,
+			beforeStateGenuineInitial: genuine,
+			selectedCandidate: EXPECTED_OWNER,
+			beforeStateProjection: projection,
+			expectedBinding: expected,
+			syntheticReceipt,
+			syntheticBasis,
+		})
+		const rows: SyntheticReceiptControlRow[] = [
+			mk(
+				"R-F4CQ-absent-binding",
+				"invalid receipt control: ABSENT binding",
+				"absent_binding",
+				{ bind: absent, ...trusted },
+				"SYNTHETIC: receipt BindId empty/inert; must never substantiate this session's allocation",
+			),
+			mk(
+				"R-F4CQ-foreign-binding",
+				"invalid receipt control: FOREIGN session binding",
+				"foreign_binding",
+				{ bind: foreign, ...trusted },
+				"SYNTHETIC: receipt bound to a foreign sessionId; must never credit this session",
+			),
+			mk(
+				"R-F4CQ-stale-binding",
+				"invalid receipt control: STALE activation/run binding",
+				"stale_binding",
+				{ bind: stale, ...trusted },
+				"SYNTHETIC: receipt bound to a stale run identity; must never credit this activation",
+			),
+			mk(
+				"R-F4CQ-wrong-proposed",
+				"invalid receipt control: WRONG proposed candidate",
+				"wrong_proposed",
+				{
+					bind: expected,
+					proposed: "not-the-selected-candidate",
+					disposition: "committed",
+					outcomeOwner: "not-the-selected-candidate",
+					outcomeRevision: 2,
+					readbackOwner: "not-the-selected-candidate",
+					readbackRevision: 2,
+				},
+				"SYNTHETIC: committed receipt for a DIFFERENT candidate than the uniquely selected one",
+			),
+			mk(
+				"R-F4CQ-outcome-owner-mismatch",
+				"invalid receipt control: OUTCOME owner mismatch",
+				"outcome_owner_mismatch",
+				{
+					bind: expected,
+					proposed: EXPECTED_OWNER,
+					disposition: "committed",
+					outcomeOwner: "wrong-owner",
+					outcomeRevision: 2,
+					readbackOwner: EXPECTED_OWNER,
+					readbackRevision: 2,
+				},
+				"SYNTHETIC: returned outcome owner differs from proposed/readback; no credit",
+			),
+			mk(
+				"R-F4CQ-readback-owner-mismatch",
+				"invalid receipt control: INDEPENDENT READBACK owner mismatch",
+				"readback_owner_mismatch",
+				{
+					bind: expected,
+					proposed: EXPECTED_OWNER,
+					disposition: "committed",
+					outcomeOwner: EXPECTED_OWNER,
+					outcomeRevision: 2,
+					readbackOwner: "wrong-readback-owner",
+					readbackRevision: 2,
+				},
+				"SYNTHETIC: independent readback owner disagrees with outcome owner; no credit",
+			),
+			mk(
+				"R-F4CQ-readback-revision-mismatch",
+				"invalid receipt control: INDEPENDENT READBACK revision mismatch",
+				"readback_revision_mismatch",
+				{
+					bind: expected,
+					proposed: EXPECTED_OWNER,
+					disposition: "committed",
+					outcomeOwner: EXPECTED_OWNER,
+					outcomeRevision: 2,
+					readbackOwner: EXPECTED_OWNER,
+					readbackRevision: 3,
+				},
+				"SYNTHETIC: outcome revision and independent readback revision disagree; no credit",
+			),
+			mk(
+				"R-F4CQ-refused-vs-committed",
+				"invalid receipt control: REFUSED disposition claiming committed authority",
+				"refused_vs_committed",
+				{
+					bind: expected,
+					proposed: EXPECTED_OWNER,
+					disposition: "refused",
+					outcomeOwner: EXPECTED_OWNER,
+					outcomeRevision: 2,
+					readbackOwner: EXPECTED_OWNER,
+					readbackRevision: 2,
+				},
+				"SYNTHETIC: refused disposition must never establish a committed owner even if fields claim one",
+			),
+		]
+		for (const control of rows) observedSyntheticRows.push(control)
+		expect(observedSyntheticRows.map((entry) => entry.rowId)).toEqual([...DECLARED_SYNTHETIC_ROSTER])
 	})
 })
 

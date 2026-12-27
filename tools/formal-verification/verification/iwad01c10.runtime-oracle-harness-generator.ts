@@ -19,7 +19,35 @@
 // the model functions compute the outcome.
 import { readFileSync, writeFileSync } from "node:fs"
 
-const DECLARED_ROSTER = ["R-F4A-P1", "R-F4A-P2", "R-F4C-bind", "R-F4D-owned", "R-N1", "R-N2"] as const
+// C14 — independent declared ordered rosters (frozen; never derived from output).
+const DECLARED_ROSTER = [
+	"R-F4A-P1",
+	"R-F4A-P2",
+	"R-F4C-bind",
+	"R-F4D-owned",
+	"R-N1",
+	"R-N2",
+	"R-F4B-refusal",
+	"R-F4B-repeat-same-round",
+	"R-F4B-repeat-next-round",
+	"R-F4B-positive-replay",
+	"R-F4C-independent-bindings",
+	"R-F4C-stale-foreign",
+	"R-F4C-cancel",
+] as const
+
+const DECLARED_SYNTHETIC_ROSTER = [
+	"R-F4CQ-absent-binding",
+	"R-F4CQ-foreign-binding",
+	"R-F4CQ-stale-binding",
+	"R-F4CQ-wrong-proposed",
+	"R-F4CQ-outcome-owner-mismatch",
+	"R-F4CQ-readback-owner-mismatch",
+	"R-F4CQ-readback-revision-mismatch",
+	"R-F4CQ-refused-vs-committed",
+] as const
+
+const CORPUS_SCHEMA = "iwad01c14.runtime.corpus.v1"
 
 interface ItemProj {
 	itemId: string
@@ -63,6 +91,8 @@ interface IndependentReadback {
 }
 interface RuntimeRow {
 	rowId: string
+	evidenceClass?: string
+	caseLabel?: string
 	effectiveIwad: boolean
 	selectedCandidate: string | null
 	beforeStateProjection: SnapProj | null
@@ -73,8 +103,33 @@ interface RuntimeRow {
 	hostAllocationCommitsAtFirstDispatch: number
 	/** C11 (C10-2): ACTUAL host-owned selection attempts (invocations). */
 	hostAllocationAttempts: number
+	/** C14 — the observed pre-latch state (`AllocState.attempted`) for this consideration. */
+	latchBefore?: boolean
+	/** C14 — the observed post-latch state (behavioural equivalent). */
+	latchAfter?: boolean
+	latchBasis?: string
+	initialAllocationAttemptsThisConsideration?: number
 	committedActiveItemId: string | null
 	admissions: Array<{ toolName: string; skipped: boolean; ownerAtAdmission: string | null }>
+}
+
+interface SyntheticReceiptRow {
+	rowId: string
+	evidenceClass: string
+	caseLabel: string
+	controlKind: string
+	effectiveIwad: boolean
+	beforeStateProjection: SnapProj
+	expectedBinding: Binding
+	syntheticReceipt: {
+		bind: Binding
+		proposed: string
+		disposition: "committed" | "refused"
+		outcomeOwner: string | null
+		outcomeRevision: number
+		readbackOwner: string | null
+		readbackRevision: number
+	}
 }
 
 function lit(s: string): string {
@@ -150,12 +205,29 @@ function bind(b: Binding | null, fallbackSession: string): string {
 const [, , outPath, corpusPath] = process.argv
 if (!outPath || !corpusPath) throw new Error("usage: <out.dfy> <runtime-corpus.json>")
 
-const doc = JSON.parse(readFileSync(corpusPath, "utf8")) as { schema?: string; rows?: RuntimeRow[] }
-if (doc.schema !== "iwad01c9.runtime.corpus.v1") throw new Error(`unexpected corpus schema ${String(doc.schema)}`)
+const doc = JSON.parse(readFileSync(corpusPath, "utf8")) as {
+	schema?: string
+	declaredRoster?: string[]
+	rows?: RuntimeRow[]
+	declaredSyntheticRoster?: string[]
+	syntheticRows?: SyntheticReceiptRow[]
+}
+if (doc.schema !== CORPUS_SCHEMA) throw new Error(`unexpected corpus schema ${String(doc.schema)}`)
 const rows = doc.rows ?? []
 const ids = rows.map((r) => r.rowId)
 if (JSON.stringify(ids) !== JSON.stringify(DECLARED_ROSTER)) {
 	throw new Error(`runtime roster mismatch: got ${JSON.stringify(ids)}`)
+}
+if (JSON.stringify(doc.declaredRoster) !== JSON.stringify(DECLARED_ROSTER)) {
+	throw new Error(`declaredRoster mismatch: got ${JSON.stringify(doc.declaredRoster)}`)
+}
+const syntheticRows = doc.syntheticRows ?? []
+const syntheticIds = syntheticRows.map((r) => r.rowId)
+if (JSON.stringify(syntheticIds) !== JSON.stringify(DECLARED_SYNTHETIC_ROSTER)) {
+	throw new Error(`synthetic roster mismatch: got ${JSON.stringify(syntheticIds)}`)
+}
+if (JSON.stringify(doc.declaredSyntheticRoster) !== JSON.stringify(DECLARED_SYNTHETIC_ROSTER)) {
+	throw new Error(`declaredSyntheticRoster mismatch: got ${JSON.stringify(doc.declaredSyntheticRoster)}`)
 }
 
 const mangle = (id: string): string => `s_${id.replace(/[^A-Za-z0-9]/g, "_")}`
@@ -208,7 +280,14 @@ for (const row of rows) {
 	if (!row.beforeStateProjection) throw new Error(`row ${row.rowId} has no beforeStateProjection`)
 	const name = mangle(row.rowId)
 	const snap = snapshot(row.beforeStateProjection)
-	const st = `C.AllocState(false, ${maybeStr(row.beforeStateProjection.activeItemId)})`
+	// C14 — the replay input MUST represent the ACTUAL pre-latched state. The
+	// witness records `latchBefore` from the observed production activation
+	// boundary; a row that replays an already-refused boundary carries
+	// `AllocState(true, ...)`, never an unconditional `false`.
+	if (typeof row.latchBefore !== "boolean") {
+		throw new Error(`row ${row.rowId}: latchBefore is required (the observed pre-latch state)`)
+	}
+	const st = `C.AllocState(${row.latchBefore ? "true" : "false"}, ${maybeStr(row.beforeStateProjection.activeItemId)})`
 	const expected = bind(row.expectedBinding, row.beforeStateProjection.sessionId)
 	// C11 (C10-3): PROPER receiving provenance. A row with an ACTUAL host-owned
 	// attempt, a returned outcome or an independent readback MUST carry its OWN
@@ -267,6 +346,33 @@ for (const row of rows) {
 		`    print Row(${lit(row.rowId)}, ${row.effectiveIwad ? "true" : "false"}, ${name}, ${st}, ${expected}, ${receipt}), "\\n";`,
 	)
 }
+// C14 — SEPARATELY DECLARED invalid-receipt qualification controls. These are
+// model-level negative controls over a REAL committed before-state projection
+// with explicitly SYNTHETIC receipt inputs. Never production commits.
+for (const row of syntheticRows) {
+	if (!row.beforeStateProjection) throw new Error(`synthetic row ${row.rowId} has no beforeStateProjection`)
+	if (row.evidenceClass !== "SYNTHETIC_INVALID_RECEIPT") {
+		throw new Error(`synthetic row ${row.rowId}: evidenceClass must be SYNTHETIC_INVALID_RECEIPT`)
+	}
+	const name = mangle(row.rowId)
+	const snap = snapshot(row.beforeStateProjection)
+	const st = `C.AllocState(false, ${maybeStr(row.beforeStateProjection.activeItemId)})`
+	const expected = bind(row.expectedBinding, row.beforeStateProjection.sessionId)
+	const sr = row.syntheticReceipt
+	if (sr === undefined || sr === null) throw new Error(`synthetic row ${row.rowId} has no syntheticReceipt`)
+	if (sr.disposition !== "committed" && sr.disposition !== "refused") {
+		throw new Error(`synthetic row ${row.rowId}: invalid disposition ${String(sr.disposition)}`)
+	}
+	if (typeof sr.proposed !== "string") throw new Error(`synthetic row ${row.rowId}: proposed must be a string`)
+	const disposition = sr.disposition === "committed" ? "C.DCommitted()" : "C.DRefused()"
+	const receipt =
+		`C.Receipt(${bind(sr.bind, "")}, ${lit(sr.proposed)}, ${disposition}, ` +
+		`${maybeStr(sr.outcomeOwner)}, ${nat(sr.outcomeRevision)}, ${maybeStr(sr.readbackOwner)}, ${nat(sr.readbackRevision)})`
+	lines.push(
+		`    var ${name} := ${snap};`,
+		`    print Row(${lit(row.rowId)}, ${row.effectiveIwad ? "true" : "false"}, ${name}, ${st}, ${expected}, ${receipt}), "\\n";`,
+	)
+}
 lines.push('    print "IWAD01C10_RUNTIME_ROWS_END\\n";', "  }", "}", "")
 writeFileSync(outPath, lines.join("\n"), "utf8")
-console.log(`wrote ${outPath} rows=${rows.length}`)
+console.log(`wrote ${outPath} rows=${rows.length} syntheticRows=${syntheticRows.length}`)

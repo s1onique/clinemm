@@ -1,0 +1,233 @@
+{
+  "schema": "iwad01c14.comparator.negatives.report.v1",
+  "fixtureClass": "SYNTHETIC_COMPARATOR_SENSITIVITY_FIXTURES (not runtime evidence)",
+  "comparator": "iwad01c10.runtime-comparison.ts (C14 adaptation)",
+  "actualCorpusSha256": "2a2f3685c536f020bce8201fd7e3818aa3afd2ab4bc99741398a30da9eb8d465",
+  "actualOracleSha256": "ddc6bd8435d5c1652dd7e1622820b07624223bd2b75277c5e36e48a77a68b2fb",
+  "caseCount": 17,
+  "allAsExpected": true,
+  "results": [
+    {
+      "label": "intact-baseline-GREEN",
+      "expected": "GREEN",
+      "actualExit": 0,
+      "actualVerdict": "GREEN",
+      "ok": true,
+      "failureCount": 0,
+      "sampleFailures": [],
+      "corpusSha256": "2a2f3685c536f020bce8201fd7e3818aa3afd2ab4bc99741398a30da9eb8d465",
+      "oracleSha256": "ddc6bd8435d5c1652dd7e1622820b07624223bd2b75277c5e36e48a77a68b2fb"
+    },
+    {
+      "label": "negative-oracle-owner-credit-injected",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "failureCount": 2,
+      "sampleFailures": [
+        "R-F4B-refusal: credited: modeled=owner:root observed=none",
+        "R-F4B-refusal: admits: modeled=true observed=false"
+      ],
+      "corpusSha256": "2a2f3685c536f020bce8201fd7e3818aa3afd2ab4bc99741398a30da9eb8d465",
+      "oracleSha256": "d03397782af1261da26d7e34b87f6cd12695084c1e39031022caee62744d86f4"
+    },
+    {
+      "label": "negative-oracle-attempt-flag-wrong",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "failureCount": 1,
+      "sampleFailures": [
+        "R-F4B-refusal: attempted: modeled=false observed=true"
+      ],
+      "corpusSha256": "2a2f3685c536f020bce8201fd7e3818aa3afd2ab4bc99741398a30da9eb8d465",
+      "oracleSha256": "7cc1b2276a3511ffbbb4d8c52fa8398395cd708f1b0dd90eb35c07ca86a88370"
+    },
+    {
+      "label": "negative-oracle-admits-wrong",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "failureCount": 1,
+      "sampleFailures": [
+        "R-F4B-repeat-same-round: admits: modeled=true observed=false"
+      ],
+      "corpusSha256": "2a2f3685c536f020bce8201fd7e3818aa3afd2ab4bc99741398a30da9eb8d465",
+      "oracleSha256": "8c473ad0fe53325de3f7d71658365caafc6b992f4478a8dd54a0229b00e5980b"
+    },
+    {
+      "label": "negative-corpus-runtime-row-missing",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "failureCount": 1,
+      "sampleFailures": [
+        "corpus roster mismatch: got [\"R-F4A-P1\",\"R-F4A-P2\",\"R-F4C-bind\",\"R-F4D-owned\",\"R-N1\",\"R-N2\",\"R-F4B-refusal\",\"R-F4B-repeat-same-round\",\"R-F4B-repeat-next-round\",\"R-F4B-positive-replay\",\"R-F4C-independent-bindings\",\"R-F4C-stale-foreign\"] expected [\"R-F4A-P1\",\"R-F4A-P2\",\"R-F4C-bind\",\"R-F4D-owned\",\"R-N1\",\"R-N2\",\"R-F4B-refusal\",\"R-F4B-repeat-same-round\",\"R-F4B-repeat-next-round\",\"R-F4B-positive-replay\",\"R-F4C-independent-bindings\",\"R-F4C-stale-foreign\",\"R-F4C-cancel\"]"
+      ],
+      "corpusSha256": "20326e23ebdbd8923e1c6ada09f111b65085727955a57c5e58fd7ec70312cc9e",
+      "oracleSha256": "ddc6bd8435d5c1652dd7e1622820b07624223bd2b75277c5e36e48a77a68b2fb"
+    },
+    {
+      "label": "negative-corpus-runtime-row-duplicated",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "failureCount": 2,
+      "sampleFailures": [
+        "corpus has duplicate rowId: [\"R-F4A-P1\",\"R-F4A-P2\",\"R-F4C-bind\",\"R-F4D-owned\",\"R-N1\",\"R-N2\",\"R-F4B-refusal\",\"R-F4B-repeat-same-round\",\"R-F4B-repeat-next-round\",\"R-F4B-positive-replay\",\"R-F4C-independent-bindings\",\"R-F4C-stale-foreign\",\"R-F4C-cancel\",\"R-F4A-P1\"]",
+        "corpus roster mismatch: got [\"R-F4A-P1\",\"R-F4A-P2\",\"R-F4C-bind\",\"R-F4D-owned\",\"R-N1\",\"R-N2\",\"R-F4B-refusal\",\"R-F4B-repeat-same-round\",\"R-F4B-repeat-next-round\",\"R-F4B-positive-replay\",\"R-F4C-independent-bindings\",\"R-F4C-stale-foreign\",\"R-F4C-cancel\",\"R-F4A-P1\"] expected [\"R-F4A-P1\",\"R-F4A-P2\",\"R-F4C-bind\",\"R-F4D-owned\",\"R-N1\",\"R-N2\",\"R-F4B-refusal\",\"R-F4B-repeat-same-round\",\"R-F4B-repeat-next-round\",\"R-F4B-positive-replay\",\"R-F4C-independent-bindings\",\"R-F4C-stale-foreign\",\"R-F4C-cancel\"]"
+      ],
+      "corpusSha256": "c2a468627feada9ad558f11c4367f553865f149d88cfa085daa619877f539e8e",
+      "oracleSha256": "ddc6bd8435d5c1652dd7e1622820b07624223bd2b75277c5e36e48a77a68b2fb"
+    },
+    {
+      "label": "negative-corpus-synthetic-row-missing",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "failureCount": 1,
+      "sampleFailures": [
+        "corpus synthetic roster mismatch: got [\"R-F4CQ-absent-binding\",\"R-F4CQ-foreign-binding\",\"R-F4CQ-stale-binding\",\"R-F4CQ-outcome-owner-mismatch\",\"R-F4CQ-readback-owner-mismatch\",\"R-F4CQ-readback-revision-mismatch\",\"R-F4CQ-refused-vs-committed\"] expected [\"R-F4CQ-absent-binding\",\"R-F4CQ-foreign-binding\",\"R-F4CQ-stale-binding\",\"R-F4CQ-wrong-proposed\",\"R-F4CQ-outcome-owner-mismatch\",\"R-F4CQ-readback-owner-mismatch\",\"R-F4CQ-readback-revision-mismatch\",\"R-F4CQ-refused-vs-committed\"]"
+      ],
+      "corpusSha256": "df54bca21735b6c615604d662890e0cda9fa2dce628116adf5f7023e8fe80f8a",
+      "oracleSha256": "ddc6bd8435d5c1652dd7e1622820b07624223bd2b75277c5e36e48a77a68b2fb"
+    },
+    {
+      "label": "negative-corpus-declared-synthetic-roster-wrong",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "failureCount": 1,
+      "sampleFailures": [
+        "corpus declaredSyntheticRoster mismatch: got [\"R-F4CQ-refused-vs-committed\",\"R-F4CQ-readback-revision-mismatch\",\"R-F4CQ-readback-owner-mismatch\",\"R-F4CQ-outcome-owner-mismatch\",\"R-F4CQ-wrong-proposed\",\"R-F4CQ-stale-binding\",\"R-F4CQ-foreign-binding\",\"R-F4CQ-absent-binding\"] expected [\"R-F4CQ-absent-binding\",\"R-F4CQ-foreign-binding\",\"R-F4CQ-stale-binding\",\"R-F4CQ-wrong-proposed\",\"R-F4CQ-outcome-owner-mismatch\",\"R-F4CQ-readback-owner-mismatch\",\"R-F4CQ-readback-revision-mismatch\",\"R-F4CQ-refused-vs-committed\"]"
+      ],
+      "corpusSha256": "dbfca10844842287c8c67292299b8f6ae7e2b9951d69a1d39dd7d68e3b96b25a",
+      "oracleSha256": "ddc6bd8435d5c1652dd7e1622820b07624223bd2b75277c5e36e48a77a68b2fb"
+    },
+    {
+      "label": "negative-corpus-foreign-binding-made-valid",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "failureCount": 1,
+      "sampleFailures": [
+        "R-F4CQ-foreign-binding: control input is not a foreign-session binding"
+      ],
+      "corpusSha256": "5061a141c4ed87432d140ed071c6b93ea38c3ce418a86347269311fa01b0cac3",
+      "oracleSha256": "ddc6bd8435d5c1652dd7e1622820b07624223bd2b75277c5e36e48a77a68b2fb"
+    },
+    {
+      "label": "negative-corpus-refused-disposition-changed",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "failureCount": 1,
+      "sampleFailures": [
+        "R-F4CQ-refused-vs-committed: control input is not a refused disposition"
+      ],
+      "corpusSha256": "73db09b8b76fb572298e2b920a829447f523a95ba38aef150d4b159567baca00",
+      "oracleSha256": "ddc6bd8435d5c1652dd7e1622820b07624223bd2b75277c5e36e48a77a68b2fb"
+    },
+    {
+      "label": "negative-corpus-latch-after-flipped",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "failureCount": 1,
+      "sampleFailures": [
+        "R-F4B-repeat-same-round: attempted: modeled=true observed=false"
+      ],
+      "corpusSha256": "eff2e2acd06e964c18680d4faeb412eaa87f97e8326884a731b90b357c93f1fc",
+      "oracleSha256": "ddc6bd8435d5c1652dd7e1622820b07624223bd2b75277c5e36e48a77a68b2fb"
+    },
+    {
+      "label": "negative-oracle-row-missing",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "failureCount": 1,
+      "sampleFailures": [
+        "oracle roster mismatch: got [\"R-F4A-P1\",\"R-F4A-P2\",\"R-F4C-bind\",\"R-F4D-owned\",\"R-N1\",\"R-N2\",\"R-F4B-refusal\",\"R-F4B-repeat-same-round\",\"R-F4B-repeat-next-round\",\"R-F4B-positive-replay\",\"R-F4C-independent-bindings\",\"R-F4C-stale-foreign\",\"R-F4C-cancel\",\"R-F4CQ-foreign-binding\",\"R-F4CQ-stale-binding\",\"R-F4CQ-wrong-proposed\",\"R-F4CQ-outcome-owner-mismatch\",\"R-F4CQ-readback-owner-mismatch\",\"R-F4CQ-readback-revision-mismatch\",\"R-F4CQ-refused-vs-committed\"] expected [\"R-F4A-P1\",\"R-F4A-P2\",\"R-F4C-bind\",\"R-F4D-owned\",\"R-N1\",\"R-N2\",\"R-F4B-refusal\",\"R-F4B-repeat-same-round\",\"R-F4B-repeat-next-round\",\"R-F4B-positive-replay\",\"R-F4C-independent-bindings\",\"R-F4C-stale-foreign\",\"R-F4C-cancel\",\"R-F4CQ-absent-binding\",\"R-F4CQ-foreign-binding\",\"R-F4CQ-stale-binding\",\"R-F4CQ-wrong-proposed\",\"R-F4CQ-outcome-owner-mismatch\",\"R-F4CQ-readback-owner-mismatch\",\"R-F4CQ-readback-revision-mismatch\",\"R-F4CQ-refused-vs-committed\"]"
+      ],
+      "corpusSha256": "2a2f3685c536f020bce8201fd7e3818aa3afd2ab4bc99741398a30da9eb8d465",
+      "oracleSha256": "4b7f8abdbd0d3ce31716a5156bbc898d7c62cf676059157ca4179322265a6262"
+    },
+    {
+      "label": "negative-oracle-duplicate-row",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "failureCount": 2,
+      "sampleFailures": [
+        "oracle has duplicate id R-F4B-refusal",
+        "oracle roster mismatch: got [\"R-F4A-P1\",\"R-F4A-P2\",\"R-F4C-bind\",\"R-F4D-owned\",\"R-N1\",\"R-N2\",\"R-F4B-refusal\",\"R-F4B-refusal\",\"R-F4B-repeat-same-round\",\"R-F4B-repeat-next-round\",\"R-F4B-positive-replay\",\"R-F4C-independent-bindings\",\"R-F4C-stale-foreign\",\"R-F4C-cancel\",\"R-F4CQ-absent-binding\",\"R-F4CQ-foreign-binding\",\"R-F4CQ-stale-binding\",\"R-F4CQ-wrong-proposed\",\"R-F4CQ-outcome-owner-mismatch\",\"R-F4CQ-readback-owner-mismatch\",\"R-F4CQ-readback-revision-mismatch\",\"R-F4CQ-refused-vs-committed\"] expected [\"R-F4A-P1\",\"R-F4A-P2\",\"R-F4C-bind\",\"R-F4D-owned\",\"R-N1\",\"R-N2\",\"R-F4B-refusal\",\"R-F4B-repeat-same-round\",\"R-F4B-repeat-next-round\",\"R-F4B-positive-replay\",\"R-F4C-independent-bindings\",\"R-F4C-stale-foreign\",\"R-F4C-cancel\",\"R-F4CQ-absent-binding\",\"R-F4CQ-foreign-binding\",\"R-F4CQ-stale-binding\",\"R-F4CQ-wrong-proposed\",\"R-F4CQ-outcome-owner-mismatch\",\"R-F4CQ-readback-owner-mismatch\",\"R-F4CQ-readback-revision-mismatch\",\"R-F4CQ-refused-vs-committed\"]"
+      ],
+      "corpusSha256": "2a2f3685c536f020bce8201fd7e3818aa3afd2ab4bc99741398a30da9eb8d465",
+      "oracleSha256": "dd72125985b37574b2cee5565cc5b48ecb761f25fdeeecac23b074c28d867ca4"
+    },
+    {
+      "label": "negative-oracle-row-reordered",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "failureCount": 1,
+      "sampleFailures": [
+        "oracle roster mismatch: got [\"R-F4A-P2\",\"R-F4A-P1\",\"R-F4C-bind\",\"R-F4D-owned\",\"R-N1\",\"R-N2\",\"R-F4B-refusal\",\"R-F4B-repeat-same-round\",\"R-F4B-repeat-next-round\",\"R-F4B-positive-replay\",\"R-F4C-independent-bindings\",\"R-F4C-stale-foreign\",\"R-F4C-cancel\",\"R-F4CQ-absent-binding\",\"R-F4CQ-foreign-binding\",\"R-F4CQ-stale-binding\",\"R-F4CQ-wrong-proposed\",\"R-F4CQ-outcome-owner-mismatch\",\"R-F4CQ-readback-owner-mismatch\",\"R-F4CQ-readback-revision-mismatch\",\"R-F4CQ-refused-vs-committed\"] expected [\"R-F4A-P1\",\"R-F4A-P2\",\"R-F4C-bind\",\"R-F4D-owned\",\"R-N1\",\"R-N2\",\"R-F4B-refusal\",\"R-F4B-repeat-same-round\",\"R-F4B-repeat-next-round\",\"R-F4B-positive-replay\",\"R-F4C-independent-bindings\",\"R-F4C-stale-foreign\",\"R-F4C-cancel\",\"R-F4CQ-absent-binding\",\"R-F4CQ-foreign-binding\",\"R-F4CQ-stale-binding\",\"R-F4CQ-wrong-proposed\",\"R-F4CQ-outcome-owner-mismatch\",\"R-F4CQ-readback-owner-mismatch\",\"R-F4CQ-readback-revision-mismatch\",\"R-F4CQ-refused-vs-committed\"]"
+      ],
+      "corpusSha256": "2a2f3685c536f020bce8201fd7e3818aa3afd2ab4bc99741398a30da9eb8d465",
+      "oracleSha256": "3feb43a0f6ac56337383e8d76761b1f5c7b702d33720a742a5364112eec36182"
+    },
+    {
+      "label": "negative-oracle-trailing-data",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "failureCount": 1,
+      "sampleFailures": [
+        "oracle envelope: unexpected trailing data after END"
+      ],
+      "corpusSha256": "2a2f3685c536f020bce8201fd7e3818aa3afd2ab4bc99741398a30da9eb8d465",
+      "oracleSha256": "e7a180281820e934707df092561c07989a9addf1e6d59e6c8f5236c685f86038"
+    },
+    {
+      "label": "negative-provenance-corpus-mismatch",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "failureCount": 1,
+      "sampleFailures": [
+        "corpus provenance sha256 mismatch: got 2a2f3685c536f020bce8201fd7e3818aa3afd2ab4bc99741398a30da9eb8d465 expected 0000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      "corpusSha256": "2a2f3685c536f020bce8201fd7e3818aa3afd2ab4bc99741398a30da9eb8d465",
+      "oracleSha256": "ddc6bd8435d5c1652dd7e1622820b07624223bd2b75277c5e36e48a77a68b2fb"
+    },
+    {
+      "label": "negative-provenance-oracle-mismatch",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "failureCount": 1,
+      "sampleFailures": [
+        "oracle provenance sha256 mismatch: got ddc6bd8435d5c1652dd7e1622820b07624223bd2b75277c5e36e48a77a68b2fb expected 0000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      "corpusSha256": "2a2f3685c536f020bce8201fd7e3818aa3afd2ab4bc99741398a30da9eb8d465",
+      "oracleSha256": "ddc6bd8435d5c1652dd7e1622820b07624223bd2b75277c5e36e48a77a68b2fb"
+    }
+  ]
+}

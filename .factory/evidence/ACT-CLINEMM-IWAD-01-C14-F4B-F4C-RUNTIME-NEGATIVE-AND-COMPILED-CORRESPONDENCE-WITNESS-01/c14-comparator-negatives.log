@@ -1,0 +1,37 @@
+OK   intact-baseline-GREEN: expected=GREEN exit=0 verdict=GREEN
+[0m[31m  R-F4B-refusal: credited: modeled=owner:root observed=none[0m
+[0m[31m  R-F4B-refusal: admits: modeled=true observed=false[0m
+OK   negative-oracle-owner-credit-injected: expected=RED exit=1 verdict=RED
+[0m[31m  R-F4B-refusal: attempted: modeled=false observed=true[0m
+OK   negative-oracle-attempt-flag-wrong: expected=RED exit=1 verdict=RED
+[0m[31m  R-F4B-repeat-same-round: admits: modeled=true observed=false[0m
+OK   negative-oracle-admits-wrong: expected=RED exit=1 verdict=RED
+[0m[31m  corpus roster mismatch: got ["R-F4A-P1","R-F4A-P2","R-F4C-bind","R-F4D-owned","R-N1","R-N2","R-F4B-refusal","R-F4B-repeat-same-round","R-F4B-repeat-next-round","R-F4B-positive-replay","R-F4C-independent-bindings","R-F4C-stale-foreign"] expected ["R-F4A-P1","R-F4A-P2","R-F4C-bind","R-F4D-owned","R-N1","R-N2","R-F4B-refusal","R-F4B-repeat-same-round","R-F4B-repeat-next-round","R-F4B-positive-replay","R-F4C-independent-bindings","R-F4C-stale-foreign","R-F4C-cancel"][0m
+OK   negative-corpus-runtime-row-missing: expected=RED exit=1 verdict=RED
+[0m[31m  corpus has duplicate rowId: ["R-F4A-P1","R-F4A-P2","R-F4C-bind","R-F4D-owned","R-N1","R-N2","R-F4B-refusal","R-F4B-repeat-same-round","R-F4B-repeat-next-round","R-F4B-positive-replay","R-F4C-independent-bindings","R-F4C-stale-foreign","R-F4C-cancel","R-F4A-P1"][0m
+[0m[31m  corpus roster mismatch: got ["R-F4A-P1","R-F4A-P2","R-F4C-bind","R-F4D-owned","R-N1","R-N2","R-F4B-refusal","R-F4B-repeat-same-round","R-F4B-repeat-next-round","R-F4B-positive-replay","R-F4C-independent-bindings","R-F4C-stale-foreign","R-F4C-cancel","R-F4A-P1"] expected ["R-F4A-P1","R-F4A-P2","R-F4C-bind","R-F4D-owned","R-N1","R-N2","R-F4B-refusal","R-F4B-repeat-same-round","R-F4B-repeat-next-round","R-F4B-positive-replay","R-F4C-independent-bindings","R-F4C-stale-foreign","R-F4C-cancel"][0m
+OK   negative-corpus-runtime-row-duplicated: expected=RED exit=1 verdict=RED
+[0m[31m  corpus synthetic roster mismatch: got ["R-F4CQ-absent-binding","R-F4CQ-foreign-binding","R-F4CQ-stale-binding","R-F4CQ-outcome-owner-mismatch","R-F4CQ-readback-owner-mismatch","R-F4CQ-readback-revision-mismatch","R-F4CQ-refused-vs-committed"] expected ["R-F4CQ-absent-binding","R-F4CQ-foreign-binding","R-F4CQ-stale-binding","R-F4CQ-wrong-proposed","R-F4CQ-outcome-owner-mismatch","R-F4CQ-readback-owner-mismatch","R-F4CQ-readback-revision-mismatch","R-F4CQ-refused-vs-committed"][0m
+OK   negative-corpus-synthetic-row-missing: expected=RED exit=1 verdict=RED
+[0m[31m  corpus declaredSyntheticRoster mismatch: got ["R-F4CQ-refused-vs-committed","R-F4CQ-readback-revision-mismatch","R-F4CQ-readback-owner-mismatch","R-F4CQ-outcome-owner-mismatch","R-F4CQ-wrong-proposed","R-F4CQ-stale-binding","R-F4CQ-foreign-binding","R-F4CQ-absent-binding"] expected ["R-F4CQ-absent-binding","R-F4CQ-foreign-binding","R-F4CQ-stale-binding","R-F4CQ-wrong-proposed","R-F4CQ-outcome-owner-mismatch","R-F4CQ-readback-owner-mismatch","R-F4CQ-readback-revision-mismatch","R-F4CQ-refused-vs-committed"][0m
+OK   negative-corpus-declared-synthetic-roster-wrong: expected=RED exit=1 verdict=RED
+[0m[31m  R-F4CQ-foreign-binding: control input is not a foreign-session binding[0m
+OK   negative-corpus-foreign-binding-made-valid: expected=RED exit=1 verdict=RED
+[0m[31m  R-F4CQ-refused-vs-committed: control input is not a refused disposition[0m
+OK   negative-corpus-refused-disposition-changed: expected=RED exit=1 verdict=RED
+[0m[31m  R-F4B-repeat-same-round: attempted: modeled=true observed=false[0m
+OK   negative-corpus-latch-after-flipped: expected=RED exit=1 verdict=RED
+[0m[31m  oracle roster mismatch: got ["R-F4A-P1","R-F4A-P2","R-F4C-bind","R-F4D-owned","R-N1","R-N2","R-F4B-refusal","R-F4B-repeat-same-round","R-F4B-repeat-next-round","R-F4B-positive-replay","R-F4C-independent-bindings","R-F4C-stale-foreign","R-F4C-cancel","R-F4CQ-foreign-binding","R-F4CQ-stale-binding","R-F4CQ-wrong-proposed","R-F4CQ-outcome-owner-mismatch","R-F4CQ-readback-owner-mismatch","R-F4CQ-readback-revision-mismatch","R-F4CQ-refused-vs-committed"] expected ["R-F4A-P1","R-F4A-P2","R-F4C-bind","R-F4D-owned","R-N1","R-N2","R-F4B-refusal","R-F4B-repeat-same-round","R-F4B-repeat-next-round","R-F4B-positive-replay","R-F4C-independent-bindings","R-F4C-stale-foreign","R-F4C-cancel","R-F4CQ-absent-binding","R-F4CQ-foreign-binding","R-F4CQ-stale-binding","R-F4CQ-wrong-proposed","R-F4CQ-outcome-owner-mismatch","R-F4CQ-readback-owner-mismatch","R-F4CQ-readback-revision-mismatch","R-F4CQ-refused-vs-committed"][0m
+OK   negative-oracle-row-missing: expected=RED exit=1 verdict=RED
+[0m[31m  oracle has duplicate id R-F4B-refusal[0m
+[0m[31m  oracle roster mismatch: got ["R-F4A-P1","R-F4A-P2","R-F4C-bind","R-F4D-owned","R-N1","R-N2","R-F4B-refusal","R-F4B-refusal","R-F4B-repeat-same-round","R-F4B-repeat-next-round","R-F4B-positive-replay","R-F4C-independent-bindings","R-F4C-stale-foreign","R-F4C-cancel","R-F4CQ-absent-binding","R-F4CQ-foreign-binding","R-F4CQ-stale-binding","R-F4CQ-wrong-proposed","R-F4CQ-outcome-owner-mismatch","R-F4CQ-readback-owner-mismatch","R-F4CQ-readback-revision-mismatch","R-F4CQ-refused-vs-committed"] expected ["R-F4A-P1","R-F4A-P2","R-F4C-bind","R-F4D-owned","R-N1","R-N2","R-F4B-refusal","R-F4B-repeat-same-round","R-F4B-repeat-next-round","R-F4B-positive-replay","R-F4C-independent-bindings","R-F4C-stale-foreign","R-F4C-cancel","R-F4CQ-absent-binding","R-F4CQ-foreign-binding","R-F4CQ-stale-binding","R-F4CQ-wrong-proposed","R-F4CQ-outcome-owner-mismatch","R-F4CQ-readback-owner-mismatch","R-F4CQ-readback-revision-mismatch","R-F4CQ-refused-vs-committed"][0m
+OK   negative-oracle-duplicate-row: expected=RED exit=1 verdict=RED
+[0m[31m  oracle roster mismatch: got ["R-F4A-P2","R-F4A-P1","R-F4C-bind","R-F4D-owned","R-N1","R-N2","R-F4B-refusal","R-F4B-repeat-same-round","R-F4B-repeat-next-round","R-F4B-positive-replay","R-F4C-independent-bindings","R-F4C-stale-foreign","R-F4C-cancel","R-F4CQ-absent-binding","R-F4CQ-foreign-binding","R-F4CQ-stale-binding","R-F4CQ-wrong-proposed","R-F4CQ-outcome-owner-mismatch","R-F4CQ-readback-owner-mismatch","R-F4CQ-readback-revision-mismatch","R-F4CQ-refused-vs-committed"] expected ["R-F4A-P1","R-F4A-P2","R-F4C-bind","R-F4D-owned","R-N1","R-N2","R-F4B-refusal","R-F4B-repeat-same-round","R-F4B-repeat-next-round","R-F4B-positive-replay","R-F4C-independent-bindings","R-F4C-stale-foreign","R-F4C-cancel","R-F4CQ-absent-binding","R-F4CQ-foreign-binding","R-F4CQ-stale-binding","R-F4CQ-wrong-proposed","R-F4CQ-outcome-owner-mismatch","R-F4CQ-readback-owner-mismatch","R-F4CQ-readback-revision-mismatch","R-F4CQ-refused-vs-committed"][0m
+OK   negative-oracle-row-reordered: expected=RED exit=1 verdict=RED
+[0m[31m  oracle envelope: unexpected trailing data after END[0m
+OK   negative-oracle-trailing-data: expected=RED exit=1 verdict=RED
+[0m[31m  corpus provenance sha256 mismatch: got 2a2f3685c536f020bce8201fd7e3818aa3afd2ab4bc99741398a30da9eb8d465 expected 0000000000000000000000000000000000000000000000000000000000000000[0m
+OK   negative-provenance-corpus-mismatch: expected=RED exit=1 verdict=RED
+[0m[31m  oracle provenance sha256 mismatch: got ddc6bd8435d5c1652dd7e1622820b07624223bd2b75277c5e36e48a77a68b2fb expected 0000000000000000000000000000000000000000000000000000000000000000[0m
+OK   negative-provenance-oracle-mismatch: expected=RED exit=1 verdict=RED
+{"caseCount":17,"allAsExpected":true}

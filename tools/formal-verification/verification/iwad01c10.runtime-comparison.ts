@@ -22,7 +22,36 @@
 import { createHash } from "node:crypto"
 import { readFileSync, writeFileSync } from "node:fs"
 
-const DECLARED_ROSTER = ["R-F4A-P1", "R-F4A-P2", "R-F4C-bind", "R-F4D-owned", "R-N1", "R-N2"] as const
+// C14 — independent declared ordered rosters (frozen; never derived from output).
+const DECLARED_ROSTER = [
+	"R-F4A-P1",
+	"R-F4A-P2",
+	"R-F4C-bind",
+	"R-F4D-owned",
+	"R-N1",
+	"R-N2",
+	"R-F4B-refusal",
+	"R-F4B-repeat-same-round",
+	"R-F4B-repeat-next-round",
+	"R-F4B-positive-replay",
+	"R-F4C-independent-bindings",
+	"R-F4C-stale-foreign",
+	"R-F4C-cancel",
+] as const
+
+const DECLARED_SYNTHETIC_ROSTER = [
+	"R-F4CQ-absent-binding",
+	"R-F4CQ-foreign-binding",
+	"R-F4CQ-stale-binding",
+	"R-F4CQ-wrong-proposed",
+	"R-F4CQ-outcome-owner-mismatch",
+	"R-F4CQ-readback-owner-mismatch",
+	"R-F4CQ-readback-revision-mismatch",
+	"R-F4CQ-refused-vs-committed",
+] as const
+
+const EXPECTED_ORACLE_ROSTER: readonly string[] = [...DECLARED_ROSTER, ...DECLARED_SYNTHETIC_ROSTER]
+const CORPUS_SCHEMA = "iwad01c14.runtime.corpus.v1"
 
 function optArg(name: string): string | undefined {
 	const i = process.argv.indexOf(`--${name}`)
@@ -60,13 +89,19 @@ if (optArg("oracle-sha256") !== undefined) {
 // ---------------------------------------------------------------------------
 // Corpus admission — strict envelope, strict declared roster, strict rows.
 // ---------------------------------------------------------------------------
-let corpusDoc: { schema?: unknown; declaredRoster?: unknown; rows?: unknown } = {}
+let corpusDoc: {
+	schema?: unknown
+	declaredRoster?: unknown
+	rows?: unknown
+	declaredSyntheticRoster?: unknown
+	syntheticRows?: unknown
+} = {}
 try {
 	corpusDoc = JSON.parse(corpusText) as typeof corpusDoc
 } catch (e) {
 	fails.push(`corpus parse error: ${(e as Error).message}`)
 }
-if (corpusDoc.schema !== "iwad01c9.runtime.corpus.v1") fails.push(`corpus schema ${String(corpusDoc.schema)}`)
+if (corpusDoc.schema !== CORPUS_SCHEMA) fails.push(`corpus schema ${String(corpusDoc.schema)}`)
 
 // declaredRoster MUST be a distinct string array exactly equal to the frozen
 // independent roster (the C10 defect: it was read but never validated).
@@ -101,6 +136,43 @@ if (new Set(corpusIdStrings).size !== corpusIdStrings.length) {
 }
 if (JSON.stringify(corpusIdStrings) !== JSON.stringify(DECLARED_ROSTER)) {
 	fails.push(`corpus roster mismatch: got ${JSON.stringify(corpusIdStrings)} expected ${JSON.stringify(DECLARED_ROSTER)}`)
+}
+
+// C14 — SEPARATELY DECLARED invalid-receipt qualification controls.
+if (!Array.isArray(corpusDoc.declaredSyntheticRoster)) {
+	fails.push("corpus declaredSyntheticRoster missing or not an array")
+} else {
+	const declared = corpusDoc.declaredSyntheticRoster as unknown[]
+	if (!declared.every((v) => typeof v === "string" && (v as string).length > 0)) {
+		fails.push("corpus declaredSyntheticRoster must be non-empty strings")
+	} else {
+		const declaredStrings = declared as string[]
+		if (new Set(declaredStrings).size !== declaredStrings.length) {
+			fails.push(`corpus declaredSyntheticRoster has duplicate ids: ${JSON.stringify(declaredStrings)}`)
+		}
+		if (JSON.stringify(declaredStrings) !== JSON.stringify(DECLARED_SYNTHETIC_ROSTER)) {
+			fails.push(
+				`corpus declaredSyntheticRoster mismatch: got ${JSON.stringify(declaredStrings)} expected ${JSON.stringify(DECLARED_SYNTHETIC_ROSTER)}`,
+			)
+		}
+	}
+}
+const syntheticRows = Array.isArray(corpusDoc.syntheticRows)
+	? (corpusDoc.syntheticRows as Array<Record<string, unknown>>)
+	: []
+if (!Array.isArray(corpusDoc.syntheticRows)) fails.push("corpus syntheticRows missing or not an array")
+const syntheticIds = syntheticRows.map((r) => (typeof r === "object" && r !== null ? (r.rowId as unknown) : undefined))
+if (!syntheticIds.every((v) => typeof v === "string" && (v as string).length > 0)) {
+	fails.push("corpus synthetic row missing non-empty string rowId")
+}
+const syntheticIdStrings = syntheticIds as string[]
+if (new Set(syntheticIdStrings).size !== syntheticIdStrings.length) {
+	fails.push(`corpus has duplicate synthetic rowId: ${JSON.stringify(syntheticIdStrings)}`)
+}
+if (JSON.stringify(syntheticIdStrings) !== JSON.stringify(DECLARED_SYNTHETIC_ROSTER)) {
+	fails.push(
+		`corpus synthetic roster mismatch: got ${JSON.stringify(syntheticIdStrings)} expected ${JSON.stringify(DECLARED_SYNTHETIC_ROSTER)}`,
+	)
 }
 
 
@@ -217,9 +289,9 @@ if (begins.length !== 1 || ends.length !== 1) {
 		seen.add(o.id)
 	}
 }
-if (JSON.stringify(oracleRows.map((o) => o.id)) !== JSON.stringify(DECLARED_ROSTER)) {
+if (JSON.stringify(oracleRows.map((o) => o.id)) !== JSON.stringify(EXPECTED_ORACLE_ROSTER)) {
 	fails.push(
-		`oracle roster mismatch: got ${JSON.stringify(oracleRows.map((o) => o.id))} expected ${JSON.stringify(DECLARED_ROSTER)}`,
+		`oracle roster mismatch: got ${JSON.stringify(oracleRows.map((o) => o.id))} expected ${JSON.stringify(EXPECTED_ORACLE_ROSTER)}`,
 	)
 }
 const oracle: Record<string, OracleFields> = Object.fromEntries(oracleRows.map((o) => [o.id, o]))
@@ -245,8 +317,20 @@ for (const row of rows) {
 	if (typeof attemptsRaw !== "number" || !Number.isInteger(attemptsRaw) || attemptsRaw < 0) {
 		fails.push(`${id}: missing/invalid hostAllocationAttempts (attempt semantics require the actual attempt)`)
 	}
-	const observedAttempted =
+	// C14 — `attempted` is the observed LATCH state after this row's
+	// consideration (behaviourally established by the witness), NOT merely
+	// "a successful commit happened". A pre-latched repeated boundary carries
+	// `latchBefore=true`/`latchAfter=true` with zero new invocations. The field
+	// is mandatory on C14 rows; absence falls back to the C11 invocation
+	// semantics only for legacy rows that do not carry it.
+	const latchBeforeRaw = row.latchBefore
+	const latchAfterRaw = row.latchAfter
+	if (typeof latchBeforeRaw !== "boolean" || typeof latchAfterRaw !== "boolean") {
+		fails.push(`${id}: missing/invalid latchBefore/latchAfter (observed pre/post latch state required)`)
+	}
+	const attemptsPositive =
 		typeof attemptsRaw === "number" && Number.isInteger(attemptsRaw) && attemptsRaw > 0
+	const observedAttempted = typeof latchAfterRaw === "boolean" ? latchAfterRaw : attemptsPositive
 	const observedAdmits = gitAdmission ? gitAdmission.skipped === false : false
 	const observedGenuine = row.beforeStateGenuineInitial === true
 	const observedSelect = row.selectedCandidate === null || row.selectedCandidate === undefined
@@ -268,15 +352,134 @@ for (const row of rows) {
 	perRow.push({ rowId: id, modeled: o, observed: { genuine: observedGenuine, select: observedSelect, attempted: observedAttempted, credited: ownerTag(observedOwner), admits: observedAdmits }, verdict: rowFails.length === 0 ? "MATCH" : "MISMATCH", failures: rowFails })
 }
 
+// ---------------------------------------------------------------------------
+// C14 — SEPARATELY DECLARED invalid-receipt qualification controls.
+// Mathematical controls over a REAL committed before-state projection with
+// explicitly SYNTHETIC receipt inputs. The expected modeled outcome is derived
+// from the UNCHANGED C7 contract per controlKind (never from the oracle output):
+// a genuine single-root initial image with IWAD enabled and an UNLATCHED first
+// consideration MUST latch (attempted=true) and MUST NOT credit any owner when
+// the receipt is invalid — so the work-plane admission predicate is false.
+// ---------------------------------------------------------------------------
+interface BindShape {
+	sessionId: string
+	taskId: string
+	activation: number
+	runId: string
+	round: number
+}
+function bindShape(value: unknown): BindShape | null {
+	if (typeof value !== "object" || value === null) return null
+	const o = value as Record<string, unknown>
+	if (typeof o.sessionId !== "string" || typeof o.taskId !== "string") return null
+	if (typeof o.activation !== "number" || !Number.isInteger(o.activation) || o.activation < 0) return null
+	if (typeof o.runId !== "string") return null
+	if (typeof o.round !== "number" || !Number.isInteger(o.round) || o.round < 0) return null
+	return { sessionId: o.sessionId, taskId: o.taskId, activation: o.activation, runId: o.runId, round: o.round }
+}
+const syntheticPerRow: Array<Record<string, unknown>> = []
+for (const row of syntheticRows) {
+	const id = row.rowId as string
+	const o = oracle[id]
+	if (!o) continue
+	const rowFails: string[] = []
+	if (row.evidenceClass !== "SYNTHETIC_INVALID_RECEIPT") {
+		rowFails.push(`evidenceClass=${String(row.evidenceClass)} (expected SYNTHETIC_INVALID_RECEIPT)`)
+	}
+	const kind = row.controlKind
+	if (typeof kind !== "string") rowFails.push("missing controlKind")
+	const proj = row.beforeStateProjection as Record<string, unknown> | undefined
+	if (proj === undefined) {
+		rowFails.push("missing beforeStateProjection")
+	} else {
+		const items = proj.items as Array<Record<string, unknown>> | undefined
+		if (proj.statusKind !== "initialized" || proj.revision !== 1 || proj.activeItemId !== null || proj.suspended !== false) {
+			rowFails.push("beforeStateProjection is not a genuine initial image")
+		}
+		if (!Array.isArray(items) || items.length !== 1 || items[0]?.itemId !== "root" || items[0]?.state !== "in_progress") {
+			rowFails.push("beforeStateProjection is not the single-root initial image")
+		}
+	}
+	const expected = bindShape(row.expectedBinding)
+	const sr = row.syntheticReceipt as Record<string, unknown> | undefined
+	const receiptBind = bindShape(sr?.bind)
+	if (expected === null) rowFails.push("missing/invalid expectedBinding")
+	if (sr === undefined || sr === null) rowFails.push("missing syntheticReceipt")
+	if (receiptBind === null) rowFails.push("missing/invalid syntheticReceipt.bind")
+	const sameBind = expected !== null && receiptBind !== null && JSON.stringify(expected) === JSON.stringify(receiptBind)
+	if (kind === "absent_binding") {
+		if (sameBind) rowFails.push("control input is not an absent binding")
+	} else if (kind === "foreign_binding") {
+		if (expected === null || receiptBind === null || receiptBind.sessionId === expected.sessionId) {
+			rowFails.push("control input is not a foreign-session binding")
+		}
+	} else if (kind === "stale_binding") {
+		if (expected === null || receiptBind === null) {
+			rowFails.push("missing binding")
+		} else if (
+			receiptBind.sessionId !== expected.sessionId ||
+			(receiptBind.taskId === expected.taskId &&
+				receiptBind.activation === expected.activation &&
+				receiptBind.runId === expected.runId &&
+				receiptBind.round === expected.round)
+		) {
+			rowFails.push("control input is not a stale same-session binding")
+		}
+	} else if (kind === "wrong_proposed") {
+		if (!sr || sr.proposed === "root") rowFails.push("control input is not a wrong proposed candidate")
+	} else if (kind === "outcome_owner_mismatch") {
+		if (!sr || sr.outcomeOwner === sr.proposed) rowFails.push("control input does not mismatch the outcome owner")
+	} else if (kind === "readback_owner_mismatch") {
+		if (!sr || sr.readbackOwner === sr.proposed) rowFails.push("control input does not mismatch the readback owner")
+	} else if (kind === "readback_revision_mismatch") {
+		if (!sr || sr.outcomeRevision === sr.readbackRevision) rowFails.push("control input does not mismatch readback revision")
+	} else if (kind === "refused_vs_committed") {
+		if (!sr || sr.disposition !== "refused") rowFails.push("control input is not a refused disposition")
+	} else {
+		rowFails.push(`unknown controlKind ${String(kind)}`)
+	}
+	const expectedModeled: OracleFields = {
+		id,
+		genuine: true,
+		select: "unique:root",
+		attempted: true,
+		credited: "none",
+		admits: false,
+	}
+	const checks: Array<[string, string, string]> = [
+		["genuine", String(o.genuine), String(expectedModeled.genuine)],
+		["select", o.select, expectedModeled.select],
+		["attempted", String(o.attempted), String(expectedModeled.attempted)],
+		["credited", o.credited, expectedModeled.credited],
+		["admits", String(o.admits), String(expectedModeled.admits)],
+	]
+	for (const [field, modeled, exp] of checks) {
+		if (modeled !== exp) rowFails.push(`${field}: modeled=${modeled} expected=${exp}`)
+	}
+	for (const f of rowFails) fails.push(`${id}: ${f}`)
+	syntheticPerRow.push({
+		rowId: id,
+		controlKind: kind,
+		evidenceClass: row.evidenceClass,
+		modeled: o,
+		expected: expectedModeled,
+		verdict: rowFails.length === 0 ? "MATCH" : "MISMATCH",
+		failures: rowFails,
+	})
+}
+
 const verdict = fails.length === 0 ? "GREEN" : "RED"
 const receipt = {
-	schema: "iwad01c10.runtime.comparison.receipt.v1",
+	schema: "iwad01c14.runtime.comparison.receipt.v1",
 	verdict,
 	declaredRoster: DECLARED_ROSTER,
+	declaredSyntheticRoster: DECLARED_SYNTHETIC_ROSTER,
 	corpusSha256: sha256(corpusText),
 	oracleSha256: sha256(oracleText),
 	rowCount: perRow.length,
 	perRow,
+	syntheticRowCount: syntheticPerRow.length,
+	syntheticPerRow,
 	failures: fails,
 }
 writeFileSync(receiptPath, `${JSON.stringify(receipt, null, 2)}\n`, "utf8")
