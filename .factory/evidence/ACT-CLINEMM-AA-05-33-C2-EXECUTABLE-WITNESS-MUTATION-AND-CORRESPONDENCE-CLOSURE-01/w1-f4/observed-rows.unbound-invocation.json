@@ -1,0 +1,87 @@
+{
+  "panel": "F4",
+  "invocationId": "unbound-invocation",
+  "rows": [
+    {
+      "key": "E01",
+      "panel": "F4",
+      "evidenceClass": "REAL_PRODUCTION_SEAM",
+      "command": "run_commands",
+      "jobId": "cmd_my65kshqa8twzlw2",
+      "startCount": 1,
+      "childConsumedCwd": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GyU4tC/aa0533c2-f4-q6kBXf/pkg-local",
+      "expectedPackageLocalCwd": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GyU4tC/aa0533c2-f4-q6kBXf/pkg-local",
+      "cwdMatches": true,
+      "childArgvLines": [
+        "arg=[alpha]",
+        "arg=[beta gamma]"
+      ],
+      "terminalState": "exited",
+      "terminalExitCode": 0,
+      "stdoutHasRunnerMarker": true,
+      "invocationId": "unbound-invocation"
+    },
+    {
+      "key": "E02",
+      "panel": "F4",
+      "evidenceClass": "REAL_PRODUCTION_SEAM",
+      "escapedCwd": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GyU4tC/aa0533c2-f4-q6kBXf/escaped-nonexistent-dir",
+      "escapedCwdLaunchAttempts": 1,
+      "escapedCwdChildExecuted": false,
+      "escapedCwdSentinelDelta": "",
+      "escapedCwdTerminalState": "containment_failed",
+      "escapedCwdError": "NO_ERROR",
+      "substitutedExecutableLaunchAttempts": 1,
+      "substitutedExecutableChildExecuted": false,
+      "substitutedExecutableTerminalState": "containment_failed",
+      "substitutedExecutableSentinelDelta": "",
+      "substitutedExecutableError": "NO_ERROR",
+      "totalLaunchAttempts": 2,
+      "invocationId": "unbound-invocation"
+    },
+    {
+      "key": "E03",
+      "panel": "F4",
+      "evidenceClass": "REAL_PRODUCTION_SEAM",
+      "producedLength": 200021,
+      "deliveredLength": 65536,
+      "presentationBound": 65536,
+      "outputTruncated": true,
+      "headMarkerPresent": true,
+      "tailMarkerPresent": false,
+      "terminalState": "exited",
+      "terminalExitCode": 0,
+      "invocationId": "unbound-invocation"
+    },
+    {
+      "key": "E04",
+      "panel": "F4",
+      "evidenceClass": "REAL_PRODUCTION_SEAM",
+      "terminalState": "exited",
+      "terminalExitCode": 7,
+      "outputTruncated": true,
+      "deliveredLength": 65536,
+      "headMarkerPresent": true,
+      "tailMarkerPresent": false,
+      "exitVisibleDespiteTruncation": true,
+      "invocationId": "unbound-invocation"
+    },
+    {
+      "key": "E05",
+      "panel": "F4",
+      "evidenceClass": "REAL_PRODUCTION_SEAM",
+      "firstJobId": "cmd_my65ksyqk9hi97q3",
+      "secondJobId": "cmd_my65ksz2hj3c3gsl",
+      "distinctInvocations": true,
+      "firstExitCode": 0,
+      "secondExitCode": 0,
+      "boundedJobId": "cmd_my65kszf50d49fsi",
+      "boundedDistinctFromPrevious": true,
+      "boundedDisplayBound": 1024,
+      "boundedDeliveredLength": 1024,
+      "boundedExitCode": 0,
+      "boundedOutputTruncated": true,
+      "invocationId": "unbound-invocation"
+    }
+  ]
+}
