@@ -224,11 +224,10 @@ describe("AA-05-34-C7 W1a — executable call-through observer discriminator", (
 		const binding = bound.kind === "resolved" ? bound.binding : ""
 		const status = deriveContextBoundToolchainReadiness({
 			tools: [...TOOLCHAIN_READINESS_REQUIRED_TOOLS],
-			context: s.context,
+			context: { ...s.context, effectiveBinding: binding },
 			observations: s.provider.getObservations() ?? [],
 			now: Date.now(),
 			maxObservationAgeMs: TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS,
-			effectiveBinding: binding,
 		})
 		const attemptsDelta = attemptSnapshot() - attemptsBefore
 		const startsDelta = invocationCount(log) - startsBefore
