@@ -55,16 +55,21 @@ def git(root, *a):
 
 
 class Runner:
-    def __init__(self, root, kind):
+    def __init__(self, root, kind, cache):
         self.root = root
         self.vdir = os.path.join(root, V_REL)
         self.kind = kind
+        self.cache = cache
         self.steps = []
 
     def step(self, name, argv, cwd, out_path=None):
         """Run one real process; capture argv/cwd/exit and raw stdout+stderr."""
         t0 = time.time()
-        proc = subprocess.run(argv, cwd=cwd, capture_output=True, text=True)
+        env = dict(os.environ)
+        if argv and argv[0] == "nix":
+            # writable scratch cache: never the read-only global nix fetcher cache
+            env["XDG_CACHE_HOME"] = self.cache
+        proc = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, env=env)
         raw = (proc.stdout or "") + (proc.stderr or "")
         rec = {
             "name": name,
@@ -178,7 +183,6 @@ def capture_core_identity(root):
 
 def generate(out_dir, kind):
     root = repo_root()
-    r = Runner(root, kind)
 
     # ---- 1. clean, committed subject ------------------------------------
     if git(root, "status", "--porcelain=v1"):
@@ -191,6 +195,7 @@ def generate(out_dir, kind):
     if os.path.realpath(scratch).startswith(os.path.realpath(root) + os.sep):
         raise SystemExit("scratch must be OUTSIDE the repository")
     invocation_id = "c13-" + kind + "-" + uuid.uuid4().hex
+    r = Runner(root, kind, os.path.join(scratch, "nix-cache"))
 
     os.makedirs(out_dir, exist_ok=True)
 
