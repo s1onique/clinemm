@@ -1,0 +1,62 @@
+{
+  "act": "ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01",
+  "evidenceClass": "SYNTHETIC_REAL",
+  "frozenObservedRows": {
+    "distinctKeys": 10,
+    "duplicateKeys": [
+      "DQ1_OWNER_PROVENANCE",
+      "DQ2_EMPTY_PAYLOAD",
+      "DQ3_RECEIPT_CONSUMED_BEFORE_FOREIGN",
+      "M01_OWNER_PROPAGATION",
+      "M02_RETAINED_CONTENT",
+      "M03_FOREIGN_FIRST",
+      "M04_RIGHTFUL_RECEIPT",
+      "M05_ABSENT_RECEIPT",
+      "M05_MISSING_OWNER_PROVENANCE",
+      "M06_REPEAT_STATUS"
+    ],
+    "invocations": 2,
+    "path": ".factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl",
+    "rowCount": 20
+  },
+  "frozenOracle": {
+    "exit": 0,
+    "path": "tools/formal-verification/verification/aa0532c4c2.correspondence-harness.dfy",
+    "rawOutput": "W1/c4c2-oracle-frozen.txt",
+    "rows": 7
+  },
+  "mismatches": [
+    {
+      "field": "decision",
+      "observed": "retained",
+      "oracle": "not_found",
+      "reason": "frozen oracle queried the absent job id 'job-orphan' instead of the observed retained orphan"
+    }
+  ],
+  "observedDecisionClass": "retained",
+  "observedRow": {
+    "capacityDroppedReceiptCount": 0,
+    "evidenceClass": "SYNTHETIC_REAL",
+    "jobId": "cmd_my5sz6gjswjc639w",
+    "key": "M05_MISSING_OWNER_PROVENANCE",
+    "launches": 1,
+    "note": "absent owner provenance is never backfilled and no compact receipt is manufactured; the read is answered from the retained manager snapshot only",
+    "probe": "corrected_panel",
+    "propagatedOwnerSessionId": null,
+    "readObservation": null,
+    "readOk": true,
+    "readState": "cancelled",
+    "receiptCount": 0,
+    "receiptCountAfterRead": 0
+  },
+  "oracleDecision": "not_found",
+  "oracleRow": {
+    "decision": "not_found",
+    "owner": "absent",
+    "receiptCreated": "false",
+    "starts": "0"
+  },
+  "strictMatch": false,
+  "verdict": "MISMATCH",
+  "work_item": "W1/Q1"
+}

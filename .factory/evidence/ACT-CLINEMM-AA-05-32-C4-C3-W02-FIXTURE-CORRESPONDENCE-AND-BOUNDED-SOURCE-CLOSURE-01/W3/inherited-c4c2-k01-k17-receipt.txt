@@ -1,0 +1,8 @@
+# inherited C4-C2 K01..K17 campaign receipt
+# source=.factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W3/mutation-rows.txt
+# source_sha256=e8a53c263c771b8a2ec8957f281556c0057555034d82fe7eb8a2df74cd4c62ca
+# frozen_model=tools/formal-verification/verification/aa0532c4c2.w02-residual-composition.dfy
+# frozen_model_sha256=45b97119a28927e3fe62e56c4ec172c3230345510d63f8c0aca8dfccee752c39
+# arms=17
+# killed=17
+# inheritance_basis=the K01..K17 campaign was scoped to the FROZEN C4-C2 model bytes which are BYTE-UNCHANGED (digest verified), so 17/17 killed is inherited by digest identity and is NOT relabelled as a fresh run

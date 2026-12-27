@@ -1,0 +1,16 @@
+
+Dafny program verifier finished with 1 verified, 0 errors
+AA0532C4C3_MODEL|key=M01_OWNER_PROPAGATION|owner=present|ownerBackfilled=false|ownerJoin=matched|duplicateReapprove=false|starts=0
+AA0532C4C3_MODEL|key=M02_RETAINED_CONTENT|aPreEvictionStdoutNonempty=true|aPreEvictionStdout=A-OUT|aPreEvictionStderr=A-ERR|retainedAfterCapCount=1|evictedCount=1|retainedJob=jobB|oldestEvicted=true|receiptCountAfterCap=1
+AA0532C4C3_MODEL|key=M03_FOREIGN_FIRST|receiptPresent=true|decision=refused_foreign|consumedByForeign=false|starts=0
+AA0532C4C3_MODEL|key=M04_RIGHTFUL_RECEIPT|receiptPresent=true|decision=evicted_receipt|consumed=true|payloadEmpty=true|outputRetained=false|fabricated=false|starts=0
+AA0532C4C3_MODEL|key=M05_ABSENT_RECEIPT|decision=not_found|receiptPresent=false|retainedJobPresent=false|starts=0
+AA0532C4C3_MODEL|key=M05_MISSING_OWNER_PROVENANCE|owner=absent|retainedJobPresent=true|receiptCreated=false|decision=retained|consumed=false|starts=0
+AA0532C4C3_MODEL|key=M06_REPEAT_STATUS|decision=retained|repeatedEqual=true|consumed=false|starts=0|launchDelta=0
+AA0532C4C3_MODEL|key=A01_ASK_PENDING|dispatchAllowed=false|attempts=0|starts=0
+AA0532C4C3_MODEL|key=A02_DENIED|dispatchAllowed=false|attempts=0|starts=0
+AA0532C4C3_MODEL|key=A03_FOREIGN_STALE_MISMATCH|handledNoopIsNotApproval=true|wrongIdentityAttempts=0|wrongIdentityStarts=0|duplicateAttempts=0|duplicateStarts=0|duplicateReapprove=false
+AA0532C4C3_MODEL|key=A04_APPROVED_RECEIVING_SEAM|dispatchAllowed=true|attempts=1|starts=1
+AA0532C4C3_MODEL|key=A04_BLOCKED_PREREQUISITE|attempts=1|starts=0
+AA0532C4C3_MODEL|key=A06_CONSERVATION|siblingDispatchAllowed=false|siblingAttempts=0|siblingStarts=0|readGrantsWrite=false|readGrantsRevert=false|readOnly=true
+AA0532C4C3_MODEL|key=A05_NATIVE_COMPOSED_ARTIFACT|classification=MODEL_ONLY|nativeStarts=NOT_EXECUTED

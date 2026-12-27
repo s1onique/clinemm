@@ -1,0 +1,264 @@
+# gitleaks pre-commit findings on the ACT-CLO3-C3 staged set (raw)
+command: gitleaks git --pre-commit --redact --staged --verbose
+exit: 1
+FINDINGS_COUNT=26
+Finding:     "key": "[1;3;mREDACTED[0m"
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.824863
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W1/q1-discriminator.json
+Line:        41
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W1/q1-discriminator.json:generic-api-key:41
+
+Finding:     {"key":"[1;3;mREDACTED[0m","probe":"receiving_...
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.506891
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W2/inv-20261227-01/rows-approval-receiving.jsonl
+Line:        1
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W2/inv-20261227-01/rows-approval-receiving.jsonl:generic-api-key:1
+
+Finding:     {"key":"[1;3;mREDACTED[0m","probe":"receiving_...
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.950064
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W2/inv-20261227-01/rows-approval-receiving.jsonl
+Line:        3
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W2/inv-20261227-01/rows-approval-receiving.jsonl:generic-api-key:3
+
+Finding:     {"key":"[1;3;mREDACTED[0m","probe":"receiving_...
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.625000
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W2/inv-20261227-01/rows-approval-receiving.jsonl
+Line:        4
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W2/inv-20261227-01/rows-approval-receiving.jsonl:generic-api-key:4
+
+Finding:     {"key":"[1;3;mREDACTED[0m","probe":"receiving_...
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.810081
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W2/inv-20261227-01/rows-approval-receiving.jsonl
+Line:        5
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W2/inv-20261227-01/rows-approval-receiving.jsonl:generic-api-key:5
+
+Finding:     {"key":"[1;3;mREDACTED[0m","probe":"frozen_c4c...
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     4.004364
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W1/inv-20261227-01/rows-manager-projection.jsonl
+Line:        1
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W1/inv-20261227-01/rows-manager-projection.jsonl:generic-api-key:1
+
+Finding:     {"key":"[1;3;mREDACTED[0m","probe":"structural...
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.788341
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W1/inv-20261227-01/rows-manager-projection.jsonl
+Line:        2
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W1/inv-20261227-01/rows-manager-projection.jsonl:generic-api-key:2
+
+Finding:     {"key":"[1;3;mREDACTED[0m","probe":"corrected_...
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.689704
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W1/inv-20261227-01/rows-manager-projection.jsonl
+Line:        3
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W1/inv-20261227-01/rows-manager-projection.jsonl:generic-api-key:3
+
+Finding:     {"key":"[1;3;mREDACTED[0m","probe":"corrected_...
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.683542
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W1/inv-20261227-01/rows-manager-projection.jsonl
+Line:        7
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W1/inv-20261227-01/rows-manager-projection.jsonl:generic-api-key:7
+
+Finding:     {"key":"[1;3;mREDACTED[0m","probe":"corrected_...
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.824863
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W1/inv-20261227-01/rows-manager-projection.jsonl
+Line:        8
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W1/inv-20261227-01/rows-manager-projection.jsonl:generic-api-key:8
+
+Finding:     {"key":"[1;3;mREDACTED[0m","probe":"corrected_...
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.839108
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W1/inv-20261227-01/rows-manager-projection.jsonl
+Line:        9
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W1/inv-20261227-01/rows-manager-projection.jsonl:generic-api-key:9
+
+Finding:     {"key":"[1;3;mREDACTED[0m","probe":"receiving_...
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.506891
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W2/inv-20261227-02/rows-approval-receiving.jsonl
+Line:        1
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W2/inv-20261227-02/rows-approval-receiving.jsonl:generic-api-key:1
+
+Finding:     {"key":"[1;3;mREDACTED[0m","probe":"receiving_...
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.950064
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W2/inv-20261227-02/rows-approval-receiving.jsonl
+Line:        3
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W2/inv-20261227-02/rows-approval-receiving.jsonl:generic-api-key:3
+
+Finding:     {"key":"[1;3;mREDACTED[0m","probe":"receiving_...
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.625000
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W2/inv-20261227-02/rows-approval-receiving.jsonl
+Line:        4
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W2/inv-20261227-02/rows-approval-receiving.jsonl:generic-api-key:4
+
+Finding:     {"key":"[1;3;mREDACTED[0m","probe":"receiving_...
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.810081
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W2/inv-20261227-02/rows-approval-receiving.jsonl
+Line:        5
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W2/inv-20261227-02/rows-approval-receiving.jsonl:generic-api-key:5
+
+Finding:     ...OREIGN_FIRST"] + [{"key": "[1;3;mREDACTED[0m", "invocationId": in...
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.900153
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W4/correspondence_compare.py
+Line:        425
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W4/correspondence_compare.py:generic-api-key:425
+
+Finding:     key: "[1;3;mREDACTED[0m"
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.506891
+File:        apps/vscode/src/sdk/aa0532c4c3.w02-approval-receiving.witness.test.ts
+Line:        287
+Fingerprint: apps/vscode/src/sdk/aa0532c4c3.w02-approval-receiving.witness.test.ts:generic-api-key:287
+
+Finding:     key: "[1;3;mREDACTED[0m"
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.950064
+File:        apps/vscode/src/sdk/aa0532c4c3.w02-approval-receiving.witness.test.ts
+Line:        400
+Fingerprint: apps/vscode/src/sdk/aa0532c4c3.w02-approval-receiving.witness.test.ts:generic-api-key:400
+
+Finding:     key: "[1;3;mREDACTED[0m"
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.625000
+File:        apps/vscode/src/sdk/aa0532c4c3.w02-approval-receiving.witness.test.ts
+Line:        476
+Fingerprint: apps/vscode/src/sdk/aa0532c4c3.w02-approval-receiving.witness.test.ts:generic-api-key:476
+
+Finding:     key: "[1;3;mREDACTED[0m"
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.810081
+File:        apps/vscode/src/sdk/aa0532c4c3.w02-approval-receiving.witness.test.ts
+Line:        532
+Fingerprint: apps/vscode/src/sdk/aa0532c4c3.w02-approval-receiving.witness.test.ts:generic-api-key:532
+
+Finding:     key: "[1;3;mREDACTED[0m"
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     4.004364
+File:        apps/vscode/src/sdk/aa0532c4c3.w02-manager-projection.witness.test.ts
+Line:        319
+Fingerprint: apps/vscode/src/sdk/aa0532c4c3.w02-manager-projection.witness.test.ts:generic-api-key:319
+
+Finding:     key: "[1;3;mREDACTED[0m"
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.788341
+File:        apps/vscode/src/sdk/aa0532c4c3.w02-manager-projection.witness.test.ts
+Line:        338
+Fingerprint: apps/vscode/src/sdk/aa0532c4c3.w02-manager-projection.witness.test.ts:generic-api-key:338
+
+Finding:     key: "[1;3;mREDACTED[0m"
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.689704
+File:        apps/vscode/src/sdk/aa0532c4c3.w02-manager-projection.witness.test.ts
+Line:        381
+Fingerprint: apps/vscode/src/sdk/aa0532c4c3.w02-manager-projection.witness.test.ts:generic-api-key:381
+
+Finding:     key: "[1;3;mREDACTED[0m"
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.683542
+File:        apps/vscode/src/sdk/aa0532c4c3.w02-manager-projection.witness.test.ts
+Line:        611
+Fingerprint: apps/vscode/src/sdk/aa0532c4c3.w02-manager-projection.witness.test.ts:generic-api-key:611
+
+Finding:     key: "[1;3;mREDACTED[0m"
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.824863
+File:        apps/vscode/src/sdk/aa0532c4c3.w02-manager-projection.witness.test.ts
+Line:        659
+Fingerprint: apps/vscode/src/sdk/aa0532c4c3.w02-manager-projection.witness.test.ts:generic-api-key:659
+
+Finding:     key: "[1;3;mREDACTED[0m"
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.839108
+File:        apps/vscode/src/sdk/aa0532c4c3.w02-manager-projection.witness.test.ts
+Line:        717
+Fingerprint: apps/vscode/src/sdk/aa0532c4c3.w02-manager-projection.witness.test.ts:generic-api-key:717
+
+
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+4:54PM INF 0 commits scanned.
+4:54PM INF scanned ~190823 bytes (190.82 KB) in 220ms
+4:54PM WRN leaks found: 26
+
+--- incumbent predecessor evidence under the same rule ---
+command: gitleaks detect --no-git --redact --verbose --source <frozen C4-C2 W1>
+exit: 1
+PREDECESSOR_FINDINGS=12
+RuleID:      generic-api-key
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/W1-manager-witness-integrity.md
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/W1-manager-witness-integrity.md:generic-api-key:25
+RuleID:      generic-api-key
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/W1-manager-witness-integrity.md
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/W1-manager-witness-integrity.md:generic-api-key:27
+RuleID:      generic-api-key
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl:generic-api-key:1
+RuleID:      generic-api-key
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl:generic-api-key:3
+RuleID:      generic-api-key
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl:generic-api-key:4
+RuleID:      generic-api-key
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl:generic-api-key:8
+RuleID:      generic-api-key
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl:generic-api-key:9
+RuleID:      generic-api-key
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl:generic-api-key:11
+RuleID:      generic-api-key
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl:generic-api-key:13
+RuleID:      generic-api-key
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl:generic-api-key:14
+RuleID:      generic-api-key
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl:generic-api-key:18
+RuleID:      generic-api-key
+File:        .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl
+Fingerprint: .factory/evidence/ACT-CLINEMM-AA-05-32-C4-C2-W02-MANAGER-WITNESS-INTEGRITY-AND-APPROVAL-CORRESPONDENCE-CLOSURE-01/W1/rows-manager-integrity.jsonl:generic-api-key:19

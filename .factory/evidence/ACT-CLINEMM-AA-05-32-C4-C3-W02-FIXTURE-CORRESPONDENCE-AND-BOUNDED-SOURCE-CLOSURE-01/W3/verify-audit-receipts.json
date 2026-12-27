@@ -1,0 +1,43 @@
+{
+  "compiled_oracle": {
+    "exit": 0,
+    "raw_output": "W4/oracle-fresh.txt",
+    "sha256_of_harness": "c43e9f438eb040bea1ab35b43f08405fdc3ae92d33e4f48ab51d7f954bd69796"
+  },
+  "dafny_version": "4.11.0",
+  "inherited_c4c2_k01_k17": {
+    "frozen_model_sha256": "45b97119a28927e3fe62e56c4ec172c3230345510d63f8c0aca8dfccee752c39",
+    "note": "the inherited K01..K17 campaign was scoped to the FROZEN C4-C2 model bytes; those bytes are unchanged, so the 17/17 killed receipt is inherited by digest identity, not relabelled as fresh",
+    "receipt_path": ".factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W3/inherited-c4c2-k01-k17-receipt.txt",
+    "unchanged_from_inherited": true
+  },
+  "receipts": [
+    {
+      "audit_exit": 0,
+      "audit_raw": "Dafny auditor completed with 0 findings\n\nDafny program verifier did not attempt verification",
+      "label": "refinement",
+      "path": "tools/formal-verification/verification/aa0532c4c3.w02-receiving-projection.dfy",
+      "sha256": "79316987e6ded56c4f1b75be643e12d4e28806bb5c29716e2bb04a7a2a46005a",
+      "verify_exit": 0,
+      "verify_raw": "Dafny program verifier finished with 24 verified, 0 errors"
+    },
+    {
+      "audit_exit": 0,
+      "audit_raw": "Dafny auditor completed with 0 findings\n\nDafny program verifier did not attempt verification",
+      "label": "harness",
+      "path": "tools/formal-verification/verification/aa0532c4c3.correspondence-harness.dfy",
+      "sha256": "c43e9f438eb040bea1ab35b43f08405fdc3ae92d33e4f48ab51d7f954bd69796",
+      "verify_exit": 0,
+      "verify_raw": "Dafny program verifier finished with 1 verified, 0 errors"
+    },
+    {
+      "audit_exit": 0,
+      "audit_raw": "Dafny auditor completed with 0 findings\n\nDafny program verifier did not attempt verification",
+      "label": "frozen_residual_model",
+      "path": "tools/formal-verification/verification/aa0532c4c2.w02-residual-composition.dfy",
+      "sha256": "45b97119a28927e3fe62e56c4ec172c3230345510d63f8c0aca8dfccee752c39",
+      "verify_exit": 0,
+      "verify_raw": "Dafny program verifier finished with 54 verified, 0 errors"
+    }
+  ]
+}

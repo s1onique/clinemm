@@ -1,0 +1,9 @@
+
+Dafny program verifier finished with 1 verified, 0 errors
+AA0532C4C2_MODEL|key=M01_OWNER_PROPAGATION|owner=present|ownerBackfilled=false|ownerJoin=matched|starts=0
+AA0532C4C2_MODEL|key=M02_RETAINED_CONTENT|preEvictionNonempty=true|evictedCountAfterCap=1|retainedAfterCap=jobB|oldestEvicted=true
+AA0532C4C2_MODEL|key=M03_FOREIGN_FIRST|receiptPresent=true|decision=refused_foreign|consumedByForeign=false|starts=0
+AA0532C4C2_MODEL|key=M04_RIGHTFUL_RECEIPT|receiptPresent=true|decision=evicted_receipt|consumed=true|payloadEmpty=true|outputRetained=false|fabricated=false|starts=0
+AA0532C4C2_MODEL|key=M05_ABSENT_RECEIPT|decision=not_found|receiptPresent=false|starts=0
+AA0532C4C2_MODEL|key=M05_MISSING_OWNER_PROVENANCE|owner=absent|receiptCreated=false|decision=not_found|starts=0
+AA0532C4C2_MODEL|key=M06_REPEAT_STATUS|decision=retained|repeatedEqual=true|consumed=false|starts=0

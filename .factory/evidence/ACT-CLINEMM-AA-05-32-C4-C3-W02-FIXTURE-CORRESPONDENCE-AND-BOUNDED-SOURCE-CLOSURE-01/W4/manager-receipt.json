@@ -1,0 +1,345 @@
+{
+  "comparison": {
+    "contextKeysPresent": [
+      "M03_M04_SAME_RECEIPT_CONTINUATION",
+      "Q2_FROZEN_DUPLICATE_REJECTION",
+      "Q2_MIXED_INVOCATION_REJECTION"
+    ],
+    "directKeysPresent": [
+      "M01_OWNER_PROPAGATION",
+      "M02_RETAINED_CONTENT",
+      "M03_FOREIGN_FIRST",
+      "M04_RIGHTFUL_RECEIPT",
+      "M05_ABSENT_RECEIPT",
+      "M05_MISSING_OWNER_PROVENANCE",
+      "M06_REPEAT_STATUS"
+    ],
+    "directMatchedFieldCount": 31,
+    "duplicateObservedKeys": [],
+    "excludedKeys": [
+      "A05_NATIVE_COMPOSED_ARTIFACT"
+    ],
+    "excludedReasons": {
+      "A05_NATIVE_COMPOSED_ARTIFACT": "MODEL_ONLY"
+    },
+    "invariantFailures": [],
+    "matched": [
+      "M01_OWNER_PROPAGATION.owner",
+      "M01_OWNER_PROPAGATION.ownerJoin",
+      "M01_OWNER_PROPAGATION.duplicateReapprove",
+      "M02_RETAINED_CONTENT.aPreEvictionStdoutNonempty",
+      "M02_RETAINED_CONTENT.retainedAfterCapCount",
+      "M02_RETAINED_CONTENT.evictedCount",
+      "M02_RETAINED_CONTENT.oldestEvicted",
+      "M03_FOREIGN_FIRST.receiptPresent",
+      "M03_FOREIGN_FIRST.decision",
+      "M03_FOREIGN_FIRST.consumedByForeign",
+      "M03_FOREIGN_FIRST.starts",
+      "M04_RIGHTFUL_RECEIPT.receiptPresent",
+      "M04_RIGHTFUL_RECEIPT.decision",
+      "M04_RIGHTFUL_RECEIPT.consumed",
+      "M04_RIGHTFUL_RECEIPT.payloadEmpty",
+      "M04_RIGHTFUL_RECEIPT.outputRetained",
+      "M04_RIGHTFUL_RECEIPT.fabricated",
+      "M04_RIGHTFUL_RECEIPT.starts",
+      "M05_ABSENT_RECEIPT.decision",
+      "M05_ABSENT_RECEIPT.receiptPresent",
+      "M05_ABSENT_RECEIPT.starts",
+      "M05_MISSING_OWNER_PROVENANCE.owner",
+      "M05_MISSING_OWNER_PROVENANCE.retainedJobPresent",
+      "M05_MISSING_OWNER_PROVENANCE.receiptCreated",
+      "M05_MISSING_OWNER_PROVENANCE.decision",
+      "M05_MISSING_OWNER_PROVENANCE.consumed",
+      "M06_REPEAT_STATUS.decision",
+      "M06_REPEAT_STATUS.repeatedEqual",
+      "M06_REPEAT_STATUS.consumed",
+      "M06_REPEAT_STATUS.starts",
+      "M06_REPEAT_STATUS.launchDelta"
+    ],
+    "mismatches": [],
+    "missing": [],
+    "modelOnlyClassifiedOk": true,
+    "modelOnlyPromotedToDirect": [],
+    "requiredCount": 7,
+    "requiredKeys": [
+      "M01_OWNER_PROPAGATION",
+      "M02_RETAINED_CONTENT",
+      "M03_FOREIGN_FIRST",
+      "M04_RIGHTFUL_RECEIPT",
+      "M05_ABSENT_RECEIPT",
+      "M05_MISSING_OWNER_PROVENANCE",
+      "M06_REPEAT_STATUS"
+    ],
+    "scope": "manager",
+    "unattributedKeys": []
+  },
+  "controls": [
+    {
+      "control": "BASELINE",
+      "failures": [],
+      "verdict": "PASS"
+    },
+    {
+      "control": "Q1_MISBOUND_ORACLE_NOT_FOUND",
+      "failures": [
+        "mismatch:M05_MISSING_OWNER_PROVENANCE.decision,M06_REPEAT_STATUS.decision"
+      ],
+      "mismatches": [
+        "M05_MISSING_OWNER_PROVENANCE.decision",
+        "M06_REPEAT_STATUS.decision"
+      ],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "Q2_DUPLICATED_MANAGER_ROWS",
+      "failures": [
+        "w1_structure:duplicate_key:M01_OWNER_PROPAGATION,M02_RETAINED_CONTENT,M03_FOREIGN_FIRST,M03_M04_SAME_RECEIPT_CONTINUATION,M04_RIGHTFUL_RECEIPT,M05_ABSENT_RECEIPT,M05_MISSING_OWNER_PROVENANCE,M06_REPEAT_STATUS,Q2_FROZEN_DUPLICATE_REJECTION,Q2_MIXED_INVOCATION_REJECTION",
+        "duplicate_observed:M01_OWNER_PROPAGATION,M02_RETAINED_CONTENT,M03_FOREIGN_FIRST,M03_M04_SAME_RECEIPT_CONTINUATION,M04_RIGHTFUL_RECEIPT,M05_ABSENT_RECEIPT,M05_MISSING_OWNER_PROVENANCE,M06_REPEAT_STATUS,Q2_FROZEN_DUPLICATE_REJECTION,Q2_MIXED_INVOCATION_REJECTION"
+      ],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "MISSING_KEY",
+      "failures": [
+        "missing:M02_RETAINED_CONTENT"
+      ],
+      "mismatches": [],
+      "missing": [
+        "M02_RETAINED_CONTENT"
+      ],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "EXTRA_UNATTRIBUTED_KEY",
+      "failures": [
+        "unattributed:ZZ_EXTRA_KEY"
+      ],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "MIXED_INVOCATION_PROVENANCE",
+      "failures": [
+        "w1_structure:mixed_invocation_id"
+      ],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "MALFORMED_ROW",
+      "failures": [
+        "w1_structure:malformed_row:10"
+      ],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "BOOL_INT_CONFLATION",
+      "failures": [
+        "mismatch:M05_MISSING_OWNER_PROVENANCE.decision"
+      ],
+      "mismatches": [
+        "M05_MISSING_OWNER_PROVENANCE.decision"
+      ],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "INVALID_ENUM_ORACLE",
+      "failures": [
+        "mismatch:M03_FOREIGN_FIRST.decision"
+      ],
+      "mismatches": [
+        "M03_FOREIGN_FIRST.decision"
+      ],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "MODEL_ONLY_PROMOTED_TO_DIRECT",
+      "failures": [
+        "model_only_promoted_to_direct:A05_NATIVE_COMPOSED_ARTIFACT"
+      ],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "HISTORICAL_ROW_SUBSTITUTED",
+      "failures": [
+        "missing:M03_FOREIGN_FIRST"
+      ],
+      "mismatches": [],
+      "missing": [
+        "M03_FOREIGN_FIRST"
+      ],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "M05_RETAINED_AS_ABSENT",
+      "failures": [
+        "mismatch:M05_MISSING_OWNER_PROVENANCE.decision"
+      ],
+      "mismatches": [
+        "M05_MISSING_OWNER_PROVENANCE.decision"
+      ],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "M05_OWNER_BACKFILLED",
+      "failures": [
+        "mismatch:M05_MISSING_OWNER_PROVENANCE.owner"
+      ],
+      "mismatches": [
+        "M05_MISSING_OWNER_PROVENANCE.owner"
+      ],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "M03_FOREIGN_CONSUMED",
+      "failures": [
+        "mismatch:M03_FOREIGN_FIRST.consumedByForeign",
+        "invariant:M03_FOREIGN_FIRST.receipts conserved"
+      ],
+      "mismatches": [
+        "M03_FOREIGN_FIRST.consumedByForeign"
+      ],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "M06_DISTINCT_COUNT_MISMATCH",
+      "failures": [
+        "mismatch:M06_REPEAT_STATUS.repeatedEqual"
+      ],
+      "mismatches": [
+        "M06_REPEAT_STATUS.repeatedEqual"
+      ],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "M06_STATUS_READ_EXTRA_START",
+      "failures": [
+        "mismatch:M06_REPEAT_STATUS.consumed,M06_REPEAT_STATUS.starts,M06_REPEAT_STATUS.launchDelta",
+        "invariant:M06_REPEAT_STATUS.observation-delta starts zero"
+      ],
+      "mismatches": [
+        "M06_REPEAT_STATUS.consumed",
+        "M06_REPEAT_STATUS.starts",
+        "M06_REPEAT_STATUS.launchDelta"
+      ],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "M03_M04_WRONG_RECEIPT_JOIN",
+      "failures": [
+        "invariant:M03_M04_SAME_RECEIPT_CONTINUATION.owner consumed exactly one"
+      ],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "A01_PENDING_EXTRA_DISPATCH",
+      "failures": [],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "OUT_OF_SCOPE_FOR_MANAGER_SCOPE"
+    },
+    {
+      "control": "A02_DENIED_EXTRA_DISPATCH",
+      "failures": [],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "OUT_OF_SCOPE_FOR_MANAGER_SCOPE"
+    },
+    {
+      "control": "A03_HANDLED_NOOP_AS_APPROVAL",
+      "failures": [],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "OUT_OF_SCOPE_FOR_MANAGER_SCOPE"
+    },
+    {
+      "control": "A03_DUPLICATE_REAPPROVE",
+      "failures": [],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "OUT_OF_SCOPE_FOR_MANAGER_SCOPE"
+    },
+    {
+      "control": "A04_ATTEMPT_AS_START",
+      "failures": [],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "OUT_OF_SCOPE_FOR_MANAGER_SCOPE"
+    },
+    {
+      "control": "A04_EXTRA_START_WITHOUT_PREREQUISITE",
+      "failures": [],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "OUT_OF_SCOPE_FOR_MANAGER_SCOPE"
+    },
+    {
+      "control": "A06_SIBLING_AUTHORITY_WIDENED",
+      "failures": [],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "OUT_OF_SCOPE_FOR_MANAGER_SCOPE"
+    },
+    {
+      "control": "FIXTURE_CLAIMING_NATIVE_ARTIFACT",
+      "failures": [],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "OUT_OF_SCOPE_FOR_MANAGER_SCOPE"
+    },
+    {
+      "control": "MODEL_ONLY_BYTES_AS_MEASURED",
+      "failures": [],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "OUT_OF_SCOPE_FOR_MANAGER_SCOPE"
+    },
+    {
+      "control": "BASELINE_RESTORED",
+      "failures": [],
+      "identical_to_initial_baseline": true,
+      "verdict": "PASS"
+    }
+  ],
+  "controlsSummary": {
+    "acceptedUnexpectedly": 0,
+    "rejected": 16,
+    "total": 16
+  },
+  "counts": {
+    "contextKeys": 3,
+    "directPresent": 7,
+    "excluded": 1,
+    "expected": 7,
+    "invariantFailures": 0,
+    "matchedFields": 31,
+    "mismatch": 0,
+    "missing": 0
+  },
+  "failures": [],
+  "inputs": {
+    "oracle": ".factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W4/oracle-fresh.txt",
+    "w1": ".factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W1/inv-20261227-01/rows-manager-projection.jsonl",
+    "w2": ".factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W2/inv-20261227-02/rows-approval-receiving.jsonl"
+  },
+  "scope": "manager",
+  "verdict": "PASS"
+}

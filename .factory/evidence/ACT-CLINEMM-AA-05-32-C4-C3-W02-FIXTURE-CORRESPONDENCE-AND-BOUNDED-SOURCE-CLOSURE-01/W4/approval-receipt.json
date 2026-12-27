@@ -1,0 +1,327 @@
+{
+  "comparison": {
+    "contextKeysPresent": [
+      "M03_M04_SAME_RECEIPT_CONTINUATION",
+      "Q2_FROZEN_DUPLICATE_REJECTION",
+      "Q2_MIXED_INVOCATION_REJECTION"
+    ],
+    "directKeysPresent": [
+      "A01_ASK_PENDING",
+      "A02_DENIED",
+      "A03_FOREIGN_STALE_MISMATCH",
+      "A04_APPROVED_RECEIVING_SEAM",
+      "A04_BLOCKED_PREREQUISITE",
+      "A06_CONSERVATION"
+    ],
+    "directMatchedFieldCount": 23,
+    "duplicateObservedKeys": [],
+    "excludedKeys": [
+      "A05_NATIVE_COMPOSED_ARTIFACT"
+    ],
+    "excludedReasons": {
+      "A05_NATIVE_COMPOSED_ARTIFACT": "MODEL_ONLY"
+    },
+    "invariantFailures": [],
+    "matched": [
+      "A01_ASK_PENDING.dispatchAllowed",
+      "A01_ASK_PENDING.attempts",
+      "A01_ASK_PENDING.starts",
+      "A02_DENIED.dispatchAllowed",
+      "A02_DENIED.attempts",
+      "A02_DENIED.starts",
+      "A03_FOREIGN_STALE_MISMATCH.handledNoopIsNotApproval",
+      "A03_FOREIGN_STALE_MISMATCH.wrongIdentityAttempts",
+      "A03_FOREIGN_STALE_MISMATCH.wrongIdentityStarts",
+      "A03_FOREIGN_STALE_MISMATCH.duplicateAttempts",
+      "A03_FOREIGN_STALE_MISMATCH.duplicateStarts",
+      "A03_FOREIGN_STALE_MISMATCH.duplicateReapprove",
+      "A04_APPROVED_RECEIVING_SEAM.dispatchAllowed",
+      "A04_APPROVED_RECEIVING_SEAM.attempts",
+      "A04_APPROVED_RECEIVING_SEAM.starts",
+      "A04_BLOCKED_PREREQUISITE.attempts",
+      "A04_BLOCKED_PREREQUISITE.starts",
+      "A06_CONSERVATION.siblingDispatchAllowed",
+      "A06_CONSERVATION.siblingAttempts",
+      "A06_CONSERVATION.siblingStarts",
+      "A06_CONSERVATION.readGrantsWrite",
+      "A06_CONSERVATION.readGrantsRevert",
+      "A06_CONSERVATION.readOnly"
+    ],
+    "mismatches": [],
+    "missing": [],
+    "modelOnlyClassifiedOk": true,
+    "modelOnlyPromotedToDirect": [],
+    "requiredCount": 6,
+    "requiredKeys": [
+      "A01_ASK_PENDING",
+      "A02_DENIED",
+      "A03_FOREIGN_STALE_MISMATCH",
+      "A04_APPROVED_RECEIVING_SEAM",
+      "A04_BLOCKED_PREREQUISITE",
+      "A06_CONSERVATION"
+    ],
+    "scope": "approval",
+    "unattributedKeys": []
+  },
+  "controls": [
+    {
+      "control": "BASELINE",
+      "failures": [],
+      "verdict": "PASS"
+    },
+    {
+      "control": "Q1_MISBOUND_ORACLE_NOT_FOUND",
+      "failures": [],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "OUT_OF_SCOPE_FOR_APPROVAL_SCOPE"
+    },
+    {
+      "control": "Q2_DUPLICATED_MANAGER_ROWS",
+      "failures": [
+        "w1_structure:duplicate_key:M01_OWNER_PROPAGATION,M02_RETAINED_CONTENT,M03_FOREIGN_FIRST,M03_M04_SAME_RECEIPT_CONTINUATION,M04_RIGHTFUL_RECEIPT,M05_ABSENT_RECEIPT,M05_MISSING_OWNER_PROVENANCE,M06_REPEAT_STATUS,Q2_FROZEN_DUPLICATE_REJECTION,Q2_MIXED_INVOCATION_REJECTION",
+        "duplicate_observed:M01_OWNER_PROPAGATION,M02_RETAINED_CONTENT,M03_FOREIGN_FIRST,M03_M04_SAME_RECEIPT_CONTINUATION,M04_RIGHTFUL_RECEIPT,M05_ABSENT_RECEIPT,M05_MISSING_OWNER_PROVENANCE,M06_REPEAT_STATUS,Q2_FROZEN_DUPLICATE_REJECTION,Q2_MIXED_INVOCATION_REJECTION"
+      ],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "MISSING_KEY",
+      "failures": [],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "OUT_OF_SCOPE_FOR_APPROVAL_SCOPE"
+    },
+    {
+      "control": "EXTRA_UNATTRIBUTED_KEY",
+      "failures": [
+        "unattributed:ZZ_EXTRA_KEY"
+      ],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "MIXED_INVOCATION_PROVENANCE",
+      "failures": [
+        "w1_structure:mixed_invocation_id"
+      ],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "MALFORMED_ROW",
+      "failures": [
+        "w1_structure:malformed_row:10"
+      ],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "BOOL_INT_CONFLATION",
+      "failures": [],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "OUT_OF_SCOPE_FOR_APPROVAL_SCOPE"
+    },
+    {
+      "control": "INVALID_ENUM_ORACLE",
+      "failures": [],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "OUT_OF_SCOPE_FOR_APPROVAL_SCOPE"
+    },
+    {
+      "control": "MODEL_ONLY_PROMOTED_TO_DIRECT",
+      "failures": [
+        "model_only_promoted_to_direct:A05_NATIVE_COMPOSED_ARTIFACT"
+      ],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "HISTORICAL_ROW_SUBSTITUTED",
+      "failures": [],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "OUT_OF_SCOPE_FOR_APPROVAL_SCOPE"
+    },
+    {
+      "control": "M05_RETAINED_AS_ABSENT",
+      "failures": [],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "OUT_OF_SCOPE_FOR_APPROVAL_SCOPE"
+    },
+    {
+      "control": "M05_OWNER_BACKFILLED",
+      "failures": [],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "OUT_OF_SCOPE_FOR_APPROVAL_SCOPE"
+    },
+    {
+      "control": "M03_FOREIGN_CONSUMED",
+      "failures": [],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "OUT_OF_SCOPE_FOR_APPROVAL_SCOPE"
+    },
+    {
+      "control": "M06_DISTINCT_COUNT_MISMATCH",
+      "failures": [],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "OUT_OF_SCOPE_FOR_APPROVAL_SCOPE"
+    },
+    {
+      "control": "M06_STATUS_READ_EXTRA_START",
+      "failures": [],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "OUT_OF_SCOPE_FOR_APPROVAL_SCOPE"
+    },
+    {
+      "control": "M03_M04_WRONG_RECEIPT_JOIN",
+      "failures": [],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "OUT_OF_SCOPE_FOR_APPROVAL_SCOPE"
+    },
+    {
+      "control": "A01_PENDING_EXTRA_DISPATCH",
+      "failures": [
+        "mismatch:A01_ASK_PENDING.attempts",
+        "invariant:A01_ASK_PENDING.no attempt and no start while unresolved"
+      ],
+      "mismatches": [
+        "A01_ASK_PENDING.attempts"
+      ],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "A02_DENIED_EXTRA_DISPATCH",
+      "failures": [
+        "mismatch:A02_DENIED.starts",
+        "invariant:A02_DENIED.no attempt and no start"
+      ],
+      "mismatches": [
+        "A02_DENIED.starts"
+      ],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "A03_HANDLED_NOOP_AS_APPROVAL",
+      "failures": [
+        "mismatch:A03_FOREIGN_STALE_MISMATCH.handledNoopIsNotApproval"
+      ],
+      "mismatches": [
+        "A03_FOREIGN_STALE_MISMATCH.handledNoopIsNotApproval"
+      ],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "A03_DUPLICATE_REAPPROVE",
+      "failures": [
+        "mismatch:A03_FOREIGN_STALE_MISMATCH.duplicateAttempts,A03_FOREIGN_STALE_MISMATCH.duplicateStarts,A03_FOREIGN_STALE_MISMATCH.duplicateReapprove"
+      ],
+      "mismatches": [
+        "A03_FOREIGN_STALE_MISMATCH.duplicateAttempts",
+        "A03_FOREIGN_STALE_MISMATCH.duplicateStarts",
+        "A03_FOREIGN_STALE_MISMATCH.duplicateReapprove"
+      ],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "A04_ATTEMPT_AS_START",
+      "failures": [
+        "mismatch:A04_BLOCKED_PREREQUISITE.starts",
+        "invariant:A04_BLOCKED_PREREQUISITE.attempt without start"
+      ],
+      "mismatches": [
+        "A04_BLOCKED_PREREQUISITE.starts"
+      ],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "A04_EXTRA_START_WITHOUT_PREREQUISITE",
+      "failures": [
+        "mismatch:A04_APPROVED_RECEIVING_SEAM.starts",
+        "invariant:A04_APPROVED_RECEIVING_SEAM.exactly one attempt and one fixture start"
+      ],
+      "mismatches": [
+        "A04_APPROVED_RECEIVING_SEAM.starts"
+      ],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "A06_SIBLING_AUTHORITY_WIDENED",
+      "failures": [
+        "mismatch:A06_CONSERVATION.siblingDispatchAllowed",
+        "invariant:A06_CONSERVATION.sibling not approved"
+      ],
+      "mismatches": [
+        "A06_CONSERVATION.siblingDispatchAllowed"
+      ],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "FIXTURE_CLAIMING_NATIVE_ARTIFACT",
+      "failures": [
+        "invariant:A04_APPROVED_RECEIVING_SEAM.fixture row never claims a native start"
+      ],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "MODEL_ONLY_BYTES_AS_MEASURED",
+      "failures": [
+        "model_only_misclassified"
+      ],
+      "mismatches": [],
+      "missing": [],
+      "verdict": "REJECTED"
+    },
+    {
+      "control": "BASELINE_RESTORED",
+      "failures": [],
+      "identical_to_initial_baseline": true,
+      "verdict": "PASS"
+    }
+  ],
+  "controlsSummary": {
+    "acceptedUnexpectedly": 0,
+    "rejected": 14,
+    "total": 14
+  },
+  "counts": {
+    "contextKeys": 3,
+    "directPresent": 6,
+    "excluded": 1,
+    "expected": 6,
+    "invariantFailures": 0,
+    "matchedFields": 23,
+    "mismatch": 0,
+    "missing": 0
+  },
+  "failures": [],
+  "inputs": {
+    "oracle": ".factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W4/oracle-fresh.txt",
+    "w1": ".factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W1/inv-20261227-01/rows-manager-projection.jsonl",
+    "w2": ".factory/evidence/ACT-CLINEMM-AA-05-32-C4-C3-W02-FIXTURE-CORRESPONDENCE-AND-BOUNDED-SOURCE-CLOSURE-01/W2/inv-20261227-02/rows-approval-receiving.jsonl"
+  },
+  "scope": "approval",
+  "verdict": "PASS"
+}
