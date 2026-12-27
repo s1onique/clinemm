@@ -370,6 +370,18 @@ export function assertControlSeamFleetPrivateDir(root: string, dirPath: string):
  * file is opened with `O_NOFOLLOW` so a symlink leaf is refused at open
  * time (ELOOP) rather than followed into an arbitrary target.
  *
+ * FAIL FAST ON A SPECIAL LEAF (ACT-CLINEMM-LRI-01-C1-C1 R1)
+ * --------------------------------------------------------
+ * The open also carries `O_NONBLOCK`. POSIX `open` of a read-only FIFO
+ * BLOCKS until a writer appears, so without `O_NONBLOCK` a private FIFO
+ * leaf never reached the regular-file check, the byte bound or the caller's
+ * deadline — the read simply hung. With `O_NONBLOCK` the open returns
+ * immediately for a FIFO/device leaf and the POST-OPEN `fstat` (which is
+ * still the authority: a pre-open type test alone cannot survive a
+ * replacement between the test and the open) refuses it as
+ * `not-a-regular-file`. `O_NONBLOCK` does not change the read semantics of
+ * a regular file on POSIX.
+ *
  * Returns the raw contents (UTF-8). Throws `ControlSeamFleetBoundaryError`.
  */
 export function readControlSeamFleetPrivateFile(
@@ -380,7 +392,7 @@ export function readControlSeamFleetPrivateFile(
 	const requiredMode = options.requiredMode ?? CONTROL_SEAM_FILE_MODE
 	let fd: number
 	try {
-		fd = openSync(filePath, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW)
+		fd = openSync(filePath, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW | fsConstants.O_NONBLOCK)
 	} catch (error) {
 		const code = (error as NodeJS.ErrnoException).code
 		if (code === "ELOOP") {

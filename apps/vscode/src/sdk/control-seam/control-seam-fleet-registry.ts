@@ -34,7 +34,7 @@
  *     not proof of a dead process).
  */
 
-import { opendirSync, readFileSync, renameSync, rmdirSync, rmSync, writeFileSync } from "node:fs"
+import { opendirSync, renameSync, rmdirSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import {
 	assertControlSeamFleetPrivateDir,
@@ -55,6 +55,14 @@ export const CONTROL_SEAM_FLEET_DESCRIPTOR_VERSION = 1
 
 /** The maximum accepted descriptor byte size. */
 export const CONTROL_SEAM_FLEET_MAX_DESCRIPTOR_BYTES = 4 * 1024
+
+/**
+ * The maximum accepted byte size of an incarnation OWNER record
+ * (`owner.json`: `{ v, instanceId, pid, startedAt, tokenFingerprint }`).
+ * Bounded so the ownership proof is read through the same descriptor-level
+ * byte bound as every other private fleet record.
+ */
+export const CONTROL_SEAM_FLEET_MAX_OWNER_RECORD_BYTES = 1024
 
 /** The maximum number of incarnation entries a discovery scan inspects. */
 export const CONTROL_SEAM_FLEET_MAX_DISCOVERED_INSTANCES = 64
@@ -245,10 +253,20 @@ export function withdrawControlSeamFleetDescriptor(root: string, instanceId: str
 	const descriptorPath = resolveControlSeamFleetDescriptorPath(root, instanceId)
 	let raw: string
 	try {
-		raw = readFileSync(descriptorPath, "utf8")
-	} catch {
-		// Already absent: nothing of ours to remove.
-		return true
+		// The SAME bounded, no-follow, mode/owner-checked private read the
+		// discovery boundary uses. A cleanup path must never do an unbounded,
+		// symlink-following whole-file read: a FIFO/oversize/symlink/loose
+		// record settles as "left alone" instead of blocking or being
+		// followed into an arbitrary target (ACT-CLINEMM-LRI-01-C1-C1 R3).
+		raw = readControlSeamFleetPrivateFile(descriptorPath, CONTROL_SEAM_FLEET_MAX_DESCRIPTOR_BYTES)
+	} catch (error) {
+		if ((error as { reason?: string }).reason === "unreadable") {
+			// Already absent (or unreadable): nothing of ours to remove.
+			return true
+		}
+		// Present but not provably ours (symlink/FIFO/oversize/loose mode/
+		// foreign owner): left in place, reported to the caller.
+		return false
 	}
 	let parsed: unknown
 	try {
@@ -281,7 +299,11 @@ export function removeControlSeamFleetInstanceDir(root: string, instanceId: stri
 	const dir = resolveControlSeamFleetInstanceDir(root, instanceId)
 	let raw: string
 	try {
-		raw = readFileSync(join(dir, CONTROL_SEAM_OWNER_FILE_NAME), "utf8")
+		// Bounded, no-follow, mode/owner-checked read: the owner record proves
+		// ownership at the actual use boundary, so a FIFO/symlink/oversize/loose
+		// record settles as "left alone" instead of blocking the cleanup path
+		// (ACT-CLINEMM-LRI-01-C1-C1 R3).
+		raw = readControlSeamFleetPrivateFile(join(dir, CONTROL_SEAM_OWNER_FILE_NAME), CONTROL_SEAM_FLEET_MAX_OWNER_RECORD_BYTES)
 	} catch {
 		return false
 	}
@@ -434,7 +456,13 @@ function classifyControlSeamFleetCandidate(root: string, dirName: string): Candi
 		return malformedOutcome(dirName, "invalid-identity")
 	}
 	if (expectedDirName !== dirName) {
-		return malformedOutcome(dirName, "identity-directory-mismatch", parsed.instanceId)
+		// A record that does not belong to the directory it sits in is a
+		// SUBSTITUTED record. Its claimed identity is untrusted: it is never
+		// reported as `instanceId`, because that field is the ONLY routing
+		// identity a caller may select. Exposing the claim made one actual
+		// endpoint selectable twice (ACT-CLINEMM-LRI-01-C1-C1 R2). The
+		// diagnostic handle is the derived directory name only.
+		return malformedOutcome(dirName, "identity-directory-mismatch")
 	}
 	const alive = pidAliveHint(parsed.pid)
 	return {

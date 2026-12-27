@@ -251,9 +251,13 @@ export function createControlSeamFleetProxyServer(options: ControlSeamFleetProxy
 				return errorResult("fleet_unavailable", "The fleet discovery root is unavailable or unsafe.")
 			}
 			const explicit = args.instanceIds
+			const explicitPage = explicit !== undefined ? explicit.slice(0, limit) : undefined
+			// ONE selected row per incarnation: a repeated explicit id (or a
+			// repeated discovered id) must not manufacture a second accepted
+			// observation of the same endpoint (ACT-CLINEMM-LRI-01-C1-C1 R2).
 			const targets =
-				explicit !== undefined
-					? explicit.slice(0, limit)
+				explicitPage !== undefined
+					? [...new Set(explicitPage)]
 					: scan.registrations
 							.slice(0, limit)
 							.flatMap((entry) => (entry.instanceId !== undefined ? [entry.instanceId] : []))
@@ -271,9 +275,9 @@ export function createControlSeamFleetProxyServer(options: ControlSeamFleetProxy
 				v: CONTROL_SEAM_FLEET_TOOL_VERSION,
 				observedAt: Date.now(),
 				truncated:
-					explicit === undefined
+					explicitPage === undefined
 						? scan.truncated || scan.registrations.length > targets.length
-						: explicit.length > targets.length,
+						: (explicit?.length ?? 0) > explicitPage.length,
 				concurrencyLimit: concurrency,
 				perTargetTimeoutMs,
 				targets: observations.map((observation) => ({

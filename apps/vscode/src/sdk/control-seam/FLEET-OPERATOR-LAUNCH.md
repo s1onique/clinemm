@@ -118,3 +118,47 @@ optional sanitized workspace LABEL — never a bearer, write credential,
 transcript, environment dump or provider endpoint. Fleet tools have no
 mutation route and no content-read route; the target's write credential is
 never loaded by the fleet client.
+
+## What the boundary refuses (delivered behaviour)
+
+- **One enrollment, one registration.** Enroll ONCE for the machine
+  (`enrollment.json`, 0600 inside the 0700 fleet root) and register the single
+  fleet MCP entry point ONCE. Every enrolled host then publishes its own
+  incarnation endpoint; no per-instance tool, no reconfiguration.
+- **Mode and path refusals.** The fleet root must be a real directory (not a
+  symlink) owned by this uid with mode 0700; every incarnation directory must
+  be mode 0700; every private record (`descriptor.json`, `token`,
+  `owner.json`) must be a regular file, mode 0600, owned by this uid and
+  within its byte bound. Anything else is refused, not repaired.
+- **Special leaves fail fast.** A FIFO, device, directory or symlink leaf at a
+  private-record path is refused immediately — it never blocks a discovery,
+  a probe or a cleanup path and is never followed.
+- **Unavailable is not empty.** An absent, symlinked, foreign-owned or
+  wrong-mode root reports `fleet_unavailable`; it is never an empty fleet and
+  is never created or chmod-ed by a read.
+- **Truthful coverage.** `coverage: "partial"` and `truncated: true` mean the
+  bounded scan or the result page could not establish full coverage. No
+  global count is invented, and an entry's advertised metadata is NOT an
+  authenticated confirmation.
+- **One row per incarnation.** A descriptor that does not belong to the
+  directory it sits in is `malformed` and carries NO selectable instance id:
+  an untrusted claim is never a routing key, and a repeated id in an explicit
+  request produces one row, never a second accepted observation.
+- **Audience.** An exact full instance id is required for every targeted call.
+  The workspace LABEL is navigation metadata only — never authority, never a
+  routing key. There is no implicit/nearest/latest selection.
+- **Authentic negative ≠ unavailable.** `no_active_run` is an authenticated
+  absence; `timeout`, `disconnected`, `unavailable`, `unauthorized` and
+  `refused` are distinct failures. A timeout is reported as a timeout — never
+  as a dead process and never with a cached payload.
+- **Stop and withdrawal.** A host withdraws ONLY its own registration (proven
+  by identity) and removes only its own derived directory when empty; a
+  foreign or unverifiable record is left in place. Discovery itself never
+  evicts, signals or deletes anything.
+- **Revocation limits — do not overclaim.** Stopping an incarnation removes
+  its endpoint and its registration, so later fleet reads are refused. A read
+  bearer that was ALREADY obtained directly is NOT claimed to be invalidated
+  by the withdrawal; treat the token file as the authority that ends when the
+  listener and its credential file are gone.
+- **Not covered.** Installed VS Code host / live GUI qualification is
+  operator-owned and is not performed by the test suite.
