@@ -204,13 +204,22 @@ export const SELECTIVE_SDT02_TRANSPORT_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01";
 
 /**
- * ACT-CLINEMM-IWAD-01-C17-NATIVE-CQ-REGISTRATION-ADMISSION-AND-FIRST-PHASE-01 —
- * the IWAD-01 composed-proof ACT-owned evidence root. Admitted as the NEXT exact
- * confined destination so the IWAD selective composed route writes ONLY strictly
- * below its own root (never a sibling/ancestor and never a sealed historical
- * root such as the C6/C7/C15/C16 evidence roots).
+ * ACT-CLINEMM-IWAD-01-C18-NATIVE-ORACLE-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01
+ * — the CURRENT IWAD-01 composed-proof ACT-owned evidence root. Admitted as the
+ * exact confined destination so the IWAD selective composed route writes ONLY
+ * strictly below its own root (never a sibling/ancestor and never a sealed
+ * historical root such as the C6/C7/C15/C16/C17 evidence roots).
  */
 export const SELECTIVE_IWAD01_TRANSPORT_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-IWAD-01-C18-NATIVE-ORACLE-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01";
+
+/**
+ * ACT-CLINEMM-IWAD-01-C17-NATIVE-CQ-REGISTRATION-ADMISSION-AND-FIRST-PHASE-01 —
+ * the PREVIOUS IWAD-01 composed-proof destination. Conserved verbatim as
+ * READ-ONLY historical custody: it is deliberately NOT in
+ * `SELECTIVE_ALLOWED_EVIDENCE_ROOTS`, so no act can write into it.
+ */
+export const SELECTIVE_IWAD01_C17_HISTORICAL_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-IWAD-01-C17-NATIVE-CQ-REGISTRATION-ADMISSION-AND-FIRST-PHASE-01";
 
 /**
