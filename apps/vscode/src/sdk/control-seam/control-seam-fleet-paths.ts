@@ -47,11 +47,21 @@
  */
 
 import { createHash } from "node:crypto"
-import { chmodSync, lstatSync, mkdirSync, statSync } from "node:fs"
+import {
+	chmodSync,
+	closeSync,
+	constants as fsConstants,
+	fstatSync,
+	lstatSync,
+	mkdirSync,
+	openSync,
+	readSync,
+	statSync,
+} from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
 
-import { CONTROL_SEAM_DIR_MODE, CONTROL_SEAM_MAX_SOCKET_PATH_LENGTH } from "./control-seam-paths"
+import { CONTROL_SEAM_DIR_MODE, CONTROL_SEAM_FILE_MODE, CONTROL_SEAM_MAX_SOCKET_PATH_LENGTH } from "./control-seam-paths"
 
 /** The explicit override for the fleet discovery root (tests / non-default installs). */
 export const CONTROL_SEAM_FLEET_ROOT_ENV_VAR = "CLINEMM_CONTROL_SEAM_FLEET_ROOT"
@@ -237,4 +247,186 @@ export function ensureControlSeamFleetRoot(root: string): string {
 		)
 	}
 	return root
+}
+
+/**
+ * VERIFY the private fleet discovery root WITHOUT creating or chmod-ing
+ * anything.
+ *
+ * Read-only inspection/discovery MUST NOT create an unenrolled root or
+ * modify the permissions of an arbitrary directory: this is the read-only
+ * counterpart of `ensureControlSeamFleetRoot`. It fails closed when the
+ * root is absent, a symlink, a non-directory, owned by another uid, or
+ * not mode 0700.
+ */
+export function verifyControlSeamFleetRoot(root: string): string {
+	if (typeof root !== "string" || root.length === 0) {
+		throw fleetRootError("unavailable", "[ControlSeamFleet] the fleet discovery root is unavailable")
+	}
+	let link: ReturnType<typeof lstatSync>
+	try {
+		link = lstatSync(root)
+	} catch {
+		throw fleetRootError("unavailable", "[ControlSeamFleet] the fleet discovery root is unavailable")
+	}
+	if (link.isSymbolicLink()) {
+		throw fleetRootError("symlink-refused", "[ControlSeamFleet] the fleet discovery root is a symbolic link; refusing")
+	}
+	if (!link.isDirectory()) {
+		throw fleetRootError("not-a-directory", "[ControlSeamFleet] the fleet discovery root is not a directory; refusing")
+	}
+	const uid = typeof process.getuid === "function" ? process.getuid() : undefined
+	if (uid !== undefined && link.uid !== uid) {
+		throw fleetRootError("wrong-owner", "[ControlSeamFleet] the fleet discovery root is owned by another user; refusing")
+	}
+	if ((link.mode & 0o777) !== CONTROL_SEAM_DIR_MODE) {
+		throw fleetRootError(
+			"unsafe-mode",
+			`[ControlSeamFleet] the fleet discovery root mode is ${(link.mode & 0o777).toString(8)}; 700 is required`,
+		)
+	}
+	return root
+}
+
+/** Why a per-incarnation private boundary check failed. */
+export type ControlSeamFleetBoundaryRefusal =
+	| "symlink"
+	| "not-a-directory"
+	| "not-a-regular-file"
+	| "wrong-owner"
+	| "unsafe-mode"
+	| "too-large"
+	| "unreadable"
+
+export interface ControlSeamFleetBoundaryError extends Error {
+	readonly reason: ControlSeamFleetBoundaryRefusal
+	/** The underlying errno code, when the failure came from one. */
+	readonly code?: string
+}
+
+function boundaryError(reason: ControlSeamFleetBoundaryRefusal, message: string, code?: string): ControlSeamFleetBoundaryError {
+	const error = new Error(message) as Error & { reason: ControlSeamFleetBoundaryRefusal; code?: string }
+	error.name = "ControlSeamFleetBoundaryError"
+	error.reason = reason
+	if (code !== undefined) {
+		error.code = code
+	}
+	return error
+}
+
+/**
+ * Verify ONE incarnation directory is an OWNED, PRIVATE, NON-SYMLINKED
+ * directory (0700, this uid) and that its resolved path stays INSIDE the
+ * fleet root.
+ *
+ * This is the PER-RECORD policy: verifying the root's mode alone never
+ * establishes the boundary of an incarnation directory that a sibling
+ * user or a symlink supplied. `lstat` (never `stat`) is used so a symlink
+ * is seen as a symlink rather than followed.
+ */
+export function assertControlSeamFleetPrivateDir(root: string, dirPath: string): void {
+	let link: ReturnType<typeof lstatSync>
+	try {
+		link = lstatSync(dirPath)
+	} catch (error) {
+		throw boundaryError(
+			"unreadable",
+			"[ControlSeamFleet] the incarnation directory is unreadable",
+			(error as NodeJS.ErrnoException).code,
+		)
+	}
+	if (link.isSymbolicLink()) {
+		throw boundaryError("symlink", "[ControlSeamFleet] the incarnation directory is a symbolic link; refusing")
+	}
+	if (!link.isDirectory()) {
+		throw boundaryError("not-a-directory", "[ControlSeamFleet] the incarnation entry is not a directory; refusing")
+	}
+	const uid = typeof process.getuid === "function" ? process.getuid() : undefined
+	if (uid !== undefined && link.uid !== uid) {
+		throw boundaryError("wrong-owner", "[ControlSeamFleet] the incarnation directory is owned by another user; refusing")
+	}
+	if ((link.mode & 0o777) !== CONTROL_SEAM_DIR_MODE) {
+		throw boundaryError(
+			"unsafe-mode",
+			`[ControlSeamFleet] the incarnation directory mode is ${(link.mode & 0o777).toString(8)}; 700 is required`,
+		)
+	}
+	// The path must be strictly inside the root: the derived dir name has no
+	// separator, so `dirPath` is `join(root, name)`. Guard against any crafted
+	// input that escaped the root via `.`/`..`.
+	if (!dirPath.startsWith(`${root}/`) || dirPath.slice(root.length + 1).includes("/")) {
+		throw boundaryError("not-a-directory", "[ControlSeamFleet] the incarnation directory escapes the fleet root; refusing")
+	}
+}
+
+/**
+ * Read at most `maxBytes` from a PRIVATE regular file, failing closed on a
+ * symlink leaf, a non-regular leaf (device, pipe, socket, directory), a
+ * foreign owner, or an unsafe mode.
+ *
+ * The read is BOUNDED AT THE DESCRIPTOR: `fstat` bounds the accepted size
+ * and `readSync` copies at most `maxBytes + 1` bytes, so an oversize file
+ * never has its whole content loaded just to be rejected afterwards. The
+ * file is opened with `O_NOFOLLOW` so a symlink leaf is refused at open
+ * time (ELOOP) rather than followed into an arbitrary target.
+ *
+ * Returns the raw contents (UTF-8). Throws `ControlSeamFleetBoundaryError`.
+ */
+export function readControlSeamFleetPrivateFile(
+	filePath: string,
+	maxBytes: number,
+	options: { readonly requiredMode?: number } = {},
+): string {
+	const requiredMode = options.requiredMode ?? CONTROL_SEAM_FILE_MODE
+	let fd: number
+	try {
+		fd = openSync(filePath, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW)
+	} catch (error) {
+		const code = (error as NodeJS.ErrnoException).code
+		if (code === "ELOOP") {
+			throw boundaryError("symlink", "[ControlSeamFleet] refusing a symbolic link leaf")
+		}
+		throw boundaryError("unreadable", "[ControlSeamFleet] the private file is unreadable")
+	}
+	try {
+		const stat = fstatSync(fd)
+		if (stat.isSymbolicLink()) {
+			throw boundaryError("symlink", "[ControlSeamFleet] refusing a symbolic link leaf")
+		}
+		if (!stat.isFile()) {
+			throw boundaryError("not-a-regular-file", "[ControlSeamFleet] refusing a non-regular file leaf")
+		}
+		const uid = typeof process.getuid === "function" ? process.getuid() : undefined
+		if (uid !== undefined && stat.uid !== uid) {
+			throw boundaryError("wrong-owner", "[ControlSeamFleet] the private file is owned by another user; refusing")
+		}
+		if ((stat.mode & 0o777) !== requiredMode) {
+			throw boundaryError(
+				"unsafe-mode",
+				`[ControlSeamFleet] the private file mode is ${(stat.mode & 0o777).toString(8)}; ${requiredMode.toString(8)} is required`,
+			)
+		}
+		if (stat.size > maxBytes) {
+			throw boundaryError("too-large", "[ControlSeamFleet] the private file exceeds the accepted byte bound")
+		}
+		const buffer = Buffer.allocUnsafe(maxBytes + 1)
+		let total = 0
+		for (;;) {
+			const remaining = maxBytes + 1 - total
+			if (remaining <= 0) {
+				break
+			}
+			const read = readSync(fd, buffer, total, remaining, null)
+			if (read <= 0) {
+				break
+			}
+			total += read
+		}
+		if (total > maxBytes) {
+			throw boundaryError("too-large", "[ControlSeamFleet] the private file exceeds the accepted byte bound")
+		}
+		return buffer.subarray(0, total).toString("utf8")
+	} finally {
+		closeSync(fd)
+	}
 }

@@ -33,9 +33,9 @@
  * as a cached "last known" payload.
  */
 
-import type { Socket } from "node:net"
+import { createConnection, type Socket } from "node:net"
 
-import { ControlSeamClient, connectControlSeam, loadControlSeamToken } from "./control-seam-client"
+import { ControlSeamClient } from "./control-seam-client"
 import {
 	CONTROL_SEAM_FLEET_ENABLE_ENV_VAR,
 	CONTROL_SEAM_FLEET_FEATURE_ID,
@@ -43,6 +43,7 @@ import {
 } from "./control-seam-fleet-enrollment"
 import {
 	isControlSeamFleetSocketPathUsable,
+	readControlSeamFleetPrivateFile,
 	resolveControlSeamFleetRoot,
 	resolveControlSeamFleetSocketPath,
 	resolveControlSeamFleetTokenPath,
@@ -51,6 +52,7 @@ import { type ControlSeamFleetRegistration, findControlSeamFleetRegistration } f
 import {
 	CONTROL_SEAM_ERROR_CODES,
 	CONTROL_SEAM_PROTOCOL_VERSION,
+	CONTROL_SEAM_READ_OPERATION_IDS,
 	type ControlSeamCapabilities,
 	type ControlSeamOperationId,
 	type ControlSeamResponse,
@@ -78,6 +80,7 @@ export type ControlSeamFleetFailureKind =
 	| "unsupported-version"
 	| "unavailable"
 	| "timeout"
+	| "disconnected"
 	| "identity-mismatch"
 	| "unauthorized"
 	| "protocol-unsupported"
@@ -90,6 +93,14 @@ export interface ControlSeamFleetTargetObservation {
 	readonly status: "ok" | "failure"
 	readonly failureKind?: ControlSeamFleetFailureKind
 	readonly failureCode?: string
+	/**
+	 * Whether the responder PROVED it is the requested incarnation.
+	 *
+	 * An authenticated negative observation (e.g. `no_active_run`) is NOT an
+	 * unauthenticated one: `authenticated` stays `true` when the identity
+	 * handshake succeeded even though the run read was refused.
+	 */
+	readonly authenticated?: boolean
 	/** When the observation was taken (epoch millis). */
 	readonly observedAt: number
 	/** How long the observation took (millis). */
@@ -132,32 +143,125 @@ export function resolveControlSeamFleetClientPermission(
 	return { permitted: true, reason: "ok" }
 }
 
-/** Connect to one endpoint, bounded by a deadline. Undefined on failure. */
-function connectBounded(socketPath: string, deadlineAt: number): Promise<Socket | undefined> {
-	const budgetMs = deadlineAt - Date.now()
-	if (budgetMs <= 0) {
-		return Promise.resolve(undefined)
+/** The maximum accepted read-credential byte size (incumbent token is 64 hex + newline). */
+const CONTROL_SEAM_FLEET_MAX_TOKEN_BYTES = 256
+
+/**
+ * Load ONE target incarnation's read credential through a BOUNDED, no-follow,
+ * mode/owner-checked read. Returns `undefined` (fail closed) when the file is
+ * absent, a symlink, a non-regular leaf, foreign-owned, unsafe-mode or
+ * malformed — the caller then reports `unauthorized`.
+ */
+function readControlSeamFleetReadToken(tokenPath: string): string | undefined {
+	let raw: string
+	try {
+		raw = readControlSeamFleetPrivateFile(tokenPath, CONTROL_SEAM_FLEET_MAX_TOKEN_BYTES)
+	} catch {
+		return undefined
 	}
-	return new Promise<Socket | undefined>((resolve) => {
+	const token = raw.trim()
+	if (token.length === 0 || token.length > 128) {
+		return undefined
+	}
+	// Printable ASCII without whitespace: a bounded token shape consistent
+	// with the incumbent hex bearer (and with synthetic fixture tokens).
+	if (!/^[\x21-\x7e]+$/.test(token)) {
+		return undefined
+	}
+	return token
+}
+
+/**
+ * Connect to one endpoint, OWNING the pending socket.
+ *
+ * On the deadline the in-flight socket is DESTROYED (never abandoned to
+ * connect later with no owner), and the result distinguishes a deadline
+ * (`timedOut: true`) from a refused/absent endpoint (`timedOut: false`).
+ */
+function connectOwned(socketPath: string, deadlineAt: number): Promise<{ socket: Socket } | { timedOut: boolean }> {
+	const remaining = deadlineAt - Date.now()
+	if (remaining <= 0) {
+		return Promise.resolve({ timedOut: true })
+	}
+	return new Promise<{ socket: Socket } | { timedOut: boolean }>((resolve) => {
 		let settled = false
-		const finish = (socket: Socket | undefined): void => {
+		const socket = createConnection(socketPath)
+		const timer = setTimeout(() => {
+			if (settled) {
+				return
+			}
+			settled = true
+			socket.destroy()
+			resolve({ timedOut: true })
+		}, remaining)
+		timer.unref?.()
+		socket.once("connect", () => {
+			if (settled) {
+				socket.destroy()
+				return
+			}
+			settled = true
+			clearTimeout(timer)
+			resolve({ socket })
+		})
+		socket.once("error", () => {
 			if (settled) {
 				return
 			}
 			settled = true
 			clearTimeout(timer)
-			resolve(socket)
-		}
-		const timer = setTimeout(() => {
-			finish(undefined)
-		}, budgetMs)
-		timer.unref?.()
-		void connectControlSeam(socketPath).then(finish)
+			socket.destroy()
+			resolve({ timedOut: false })
+		})
 	})
 }
 
-/** Map an incumbent error code onto a fleet failure kind. */
-function failureKindFromCode(code: string | undefined): ControlSeamFleetFailureKind {
+/**
+ * Issue ONE request against the deadline, owning the pending request and the
+ * connection. A late reply after the deadline is DISCARDED (never success);
+ * on expiry the client is disposed and the socket destroyed.
+ */
+function requestWithinBudget(
+	client: ControlSeamClient,
+	socket: Socket,
+	op: ControlSeamOperationId,
+	sessionId: string | undefined,
+	deadlineAt: number,
+): Promise<{ timedOut: false; response: ControlSeamResponse } | { timedOut: true }> {
+	const remaining = deadlineAt - Date.now()
+	if (remaining <= 0) {
+		return Promise.resolve({ timedOut: true })
+	}
+	return new Promise<{ timedOut: false; response: ControlSeamResponse } | { timedOut: true }>((resolve) => {
+		let settled = false
+		const timer = setTimeout(() => {
+			if (settled) {
+				return
+			}
+			settled = true
+			client.dispose()
+			socket.destroy()
+			resolve({ timedOut: true })
+		}, remaining)
+		timer.unref?.()
+		client.request(op, sessionId).then((response) => {
+			if (settled) {
+				// A late reply cannot be returned as success.
+				return
+			}
+			settled = true
+			clearTimeout(timer)
+			resolve({ timedOut: false, response })
+		})
+	})
+}
+
+/** Map an incumbent error code/message onto a fleet failure kind. */
+function failureKindFromResponse(
+	error: { readonly code?: string; readonly message?: string } | undefined,
+): ControlSeamFleetFailureKind {
+	const code = error?.code
+	const message = error?.message ?? ""
 	switch (code) {
 		case CONTROL_SEAM_ERROR_CODES.unauthorized:
 			return "unauthorized"
@@ -168,8 +272,21 @@ function failureKindFromCode(code: string | undefined): ControlSeamFleetFailureK
 		case CONTROL_SEAM_ERROR_CODES.foreignSession:
 			return "refused"
 		default:
-			return "error"
+			break
 	}
+	if (message.includes("timed out")) {
+		return "timeout"
+	}
+	if (
+		message.includes("connection closed") ||
+		message.includes("connection ended") ||
+		message.includes("connection failed") ||
+		message.includes("connection is not open") ||
+		message.includes("client was closed")
+	) {
+		return "disconnected"
+	}
+	return "error"
 }
 
 /** The request a fleet probe issues against ONE target. */
@@ -209,13 +326,18 @@ export async function probeControlSeamFleetTarget(
 		ControlSeamFleetProbeBounds,
 ): Promise<ControlSeamFleetTargetObservation> {
 	const startedAt = Date.now()
-	const failed = (failureKind: ControlSeamFleetFailureKind, failureCode?: string): ControlSeamFleetTargetObservation => ({
+	const failed = (
+		failureKind: ControlSeamFleetFailureKind,
+		failureCode?: string,
+		extra: Partial<ControlSeamFleetTargetObservation> = {},
+	): ControlSeamFleetTargetObservation => ({
 		instanceId: options.instanceId,
 		status: "failure",
 		failureKind,
 		...(failureCode !== undefined ? { failureCode } : {}),
 		observedAt: startedAt,
 		elapsedMs: Date.now() - startedAt,
+		...extra,
 	})
 	const registration = options.registration ?? findControlSeamFleetRegistration(options.root, options.instanceId)
 	if (!registration) {
@@ -226,6 +348,10 @@ export async function probeControlSeamFleetTarget(
 	}
 	if (registration.status === "unsupported-version") {
 		return failed("unsupported-version")
+	}
+	if (Date.now() >= options.deadlineAt) {
+		// Queued work after the overall deadline must not start transport.
+		return failed("timeout")
 	}
 	let socketPath: string
 	let tokenPath: string
@@ -238,27 +364,33 @@ export async function probeControlSeamFleetTarget(
 	if (!isControlSeamFleetSocketPathUsable(socketPath)) {
 		return failed("protocol-unsupported")
 	}
-	// ONLY the read credential of the TARGET incarnation. The write
-	// credential is never loaded here, and no ambient/global credential is
-	// ever used as a fallback.
-	const token = loadControlSeamToken(tokenPath)
+	// ONLY the read credential of the TARGET incarnation, through a bounded,
+	// no-follow, mode/owner-checked read. The write credential is never loaded
+	// here, and no ambient/global credential is ever used as a fallback.
+	const token = readControlSeamFleetReadToken(tokenPath)
 	if (!token) {
 		return failed("unauthorized", CONTROL_SEAM_ERROR_CODES.unauthorized)
 	}
-	const socket = await connectBounded(socketPath, options.deadlineAt)
-	if (!socket) {
-		return failed(Date.now() >= options.deadlineAt ? "timeout" : "unavailable")
+	const connection = await connectOwned(socketPath, options.deadlineAt)
+	if (!("socket" in connection)) {
+		return failed(connection.timedOut ? "timeout" : "unavailable")
 	}
+	const socket = connection.socket
 	let client: ControlSeamClient | undefined
 	try {
-		client = new ControlSeamClient(token, { requestTimeoutMs: options.requestTimeoutMs })
+		client = new ControlSeamClient(token, { requestTimeoutMs: Math.max(options.requestTimeoutMs, 1) })
 		client.setWriter((payload) => socket.write(payload))
 		client.attach(socket)
 
-		// 1. AUTHENTICATED IDENTITY HANDSHAKE on this exact connection.
-		const identity = await client.request("clinemm_capabilities")
+		// 1. AUTHENTICATED IDENTITY HANDSHAKE on this exact connection, within
+		//    the SAME absolute deadline.
+		const identityResult = await requestWithinBudget(client, socket, "clinemm_capabilities", undefined, options.deadlineAt)
+		if (identityResult.timedOut) {
+			return failed("timeout")
+		}
+		const identity = identityResult.response
 		if (!identity.ok) {
-			return failed(failureKindFromCode(identity.error?.code), identity.error?.code)
+			return failed(failureKindFromResponse(identity.error), identity.error?.code)
 		}
 		const capabilities = identity.result as ControlSeamCapabilities | undefined
 		if (!capabilities || typeof capabilities !== "object") {
@@ -267,25 +399,38 @@ export async function probeControlSeamFleetTarget(
 		if (capabilities.protocolVersion !== CONTROL_SEAM_PROTOCOL_VERSION) {
 			return failed("protocol-unsupported")
 		}
-		if (capabilities.instanceId !== undefined && capabilities.instanceId !== options.instanceId) {
-			// A DIFFERENT incarnation answered on the requested endpoint: the
-			// descriptor is stale, the endpoint was substituted, or the
-			// incarnation restarted underneath us. Never accept it.
+		if (capabilities.instanceId === undefined || capabilities.instanceId !== options.instanceId) {
+			// A DIFFERENT incarnation answered on the requested endpoint (or an
+			// incumbent that cannot prove its identity): never accept it.
 			return failed("identity-mismatch")
 		}
-		if (capabilities.instanceId === undefined) {
-			// An incumbent that does not echo its incarnation identity cannot
-			// prove it is the requested target.
-			return failed("identity-mismatch")
+		// The fleet surface is READ-ONLY: reject a responder that reports a
+		// mutation-authorized view or advertises write operations.
+		if (capabilities.readOnly !== true) {
+			return failed("unauthorized")
 		}
+		if (
+			!Array.isArray(capabilities.operations) ||
+			capabilities.operations.some(
+				(operation) =>
+					typeof operation?.id !== "string" ||
+					!(CONTROL_SEAM_READ_OPERATION_IDS as readonly string[]).includes(operation.id),
+			)
+		) {
+			return failed("unauthorized")
+		}
+		// Identity is PROVEN. An authenticated negative observation below keeps
+		// `authenticated: true` and the capabilities.
+		const authenticated = { authenticated: true, capabilities }
 
-		// 2. The requested read, on the SAME connection.
-		const response: ControlSeamResponse = await client.request(options.op, options.sessionId)
+		// 2. The requested read, on the SAME connection, within the SAME deadline.
+		const readResult = await requestWithinBudget(client, socket, options.op, options.sessionId, options.deadlineAt)
+		if (readResult.timedOut) {
+			return failed("timeout", undefined, authenticated)
+		}
+		const response: ControlSeamResponse = readResult.response
 		if (!response.ok) {
-			return {
-				...failed(failureKindFromCode(response.error?.code), response.error?.code),
-				capabilities,
-			}
+			return failed(failureKindFromResponse(response.error), response.error?.code, authenticated)
 		}
 		return {
 			instanceId: options.instanceId,
@@ -293,6 +438,7 @@ export async function probeControlSeamFleetTarget(
 			observedAt: startedAt,
 			elapsedMs: Date.now() - startedAt,
 			result: response.result ?? null,
+			authenticated: true,
 			capabilities,
 		}
 	} finally {

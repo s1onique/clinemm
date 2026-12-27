@@ -14,8 +14,8 @@
  * file, no token file, and NO change to any task state.
  */
 
+import { basename } from "node:path"
 import { Logger } from "@shared/services/Logger"
-
 import type { PublishedTaskState } from "@/sdk/published-task-state"
 
 import type {
@@ -26,6 +26,7 @@ import type {
 } from "./control-seam-authority"
 import { ControlSeamEventBuffer } from "./control-seam-event-buffer"
 import { type ControlSeamFleetEndpointHandle, startControlSeamFleetEndpoint } from "./control-seam-fleet-endpoint"
+import { sanitizeControlSeamFleetLabel } from "./control-seam-fleet-registry"
 import type { ControlSeamModelProfile } from "./control-seam-protocol"
 import { ControlSeamServer, type ControlSeamServerHandle } from "./control-seam-server"
 
@@ -178,6 +179,12 @@ export class ControlSeamRuntime {
 	 * can supply one.
 	 */
 	private fleetEnv: NodeJS.ProcessEnv | undefined
+	/**
+	 * ACT-CLINEMM-LRI-01-C1: incarnation-bound lifecycle generation. Incremented
+	 * on every start and dispose; a start captures it and a dispose advances it,
+	 * so a stale in-flight startup completion can never publish a late endpoint.
+	 */
+	private lifecycle = 0
 
 	constructor(server: ControlSeamServer) {
 		this.server = server
@@ -196,28 +203,71 @@ export class ControlSeamRuntime {
 			return this.server.activeHandle
 		}
 		this.started = true
+		// ACT-CLINEMM-LRI-01-C1: a start/dispose interleaving is incarnation-
+		// bound. If a dispose wins while `startControlSeamFleetEndpoint` is in
+		// flight, the stale completion must NOT publish a late endpoint — it
+		// disposes what it started and returns without starting the server.
+		const generation = ++this.lifecycle
 		// ACT-CLINEMM-LRI-01-MULTI-INSTANCE-DISCOVERY-AND-INSPECTION-01:
 		// the fleet endpoint is started through the SAME lifecycle, over the
 		// SAME read-only authority. When the fleet capability is not active
 		// (stable profile, explicit disable, or no one-time enrollment
 		// record) this creates NO directory, NO listener and NO descriptor —
 		// the disabled path has zero side effects.
+		// ACT-CLINEMM-LRI-01-C1 (B5): a safe bounded navigation LABEL from the
+		// controller's OWN workspace owner (basename only — never a path or
+		// transcript). It is non-authoritative; absence is truthful.
+		const label = await this.resolveFleetWorkspaceLabel()
+		let endpoint: ControlSeamFleetEndpointHandle | undefined
 		try {
-			this.fleetEndpoint = await startControlSeamFleetEndpoint({
+			endpoint = await startControlSeamFleetEndpoint({
 				authority: this.server.authority,
 				extensionVersion: this.server.extensionVersion,
 				platform: this.server.platform,
 				eventBuffer: this.eventBuffer,
+				...(label !== undefined ? { label } : {}),
 				...(this.fleetEnv !== undefined ? { env: this.fleetEnv } : {}),
 			})
 		} catch (error) {
 			Logger.error("[ControlSeam] failed to start the fleet endpoint:", error)
-			this.fleetEndpoint = undefined
+			endpoint = undefined
 		}
+		if (this.lifecycle !== generation) {
+			// A dispose won during in-flight startup: never publish/leave a late
+			// endpoint, and never start the server afterwards.
+			if (endpoint !== undefined) {
+				try {
+					await endpoint.dispose()
+				} catch (error) {
+					Logger.error("[ControlSeam] failed to roll back a late fleet endpoint:", error)
+				}
+			}
+			return undefined
+		}
+		this.fleetEndpoint = endpoint
 		try {
-			return await this.server.start()
+			const handle = await this.server.start()
+			if (this.lifecycle !== generation) {
+				// A dispose won during server.start(): undo the late listener.
+				await this.server.dispose()
+				return undefined
+			}
+			return handle
 		} catch (error) {
 			Logger.error("[ControlSeam] failed to start:", error)
+			return undefined
+		}
+	}
+
+	/** A bounded, path-free workspace LABEL from the controller's own owner. */
+	private async resolveFleetWorkspaceLabel(): Promise<string | undefined> {
+		try {
+			const workspaceRoot = await this.server.authority.readWorkspaceRoot()
+			if (typeof workspaceRoot !== "string" || workspaceRoot.length === 0) {
+				return undefined
+			}
+			return sanitizeControlSeamFleetLabel(basename(workspaceRoot))
+		} catch {
 			return undefined
 		}
 	}
@@ -234,6 +284,9 @@ export class ControlSeamRuntime {
 
 	/** Stop the seam and remove every artifact it created. */
 	async dispose(): Promise<void> {
+		// Invalidate any in-flight start so a stale completion cannot publish a
+		// late endpoint or restart the server afterwards.
+		this.lifecycle++
 		this.started = false
 		// Withdraw THIS incarnation's fleet registration first, so a fleet
 		// caller stops seeing an instance that is shutting down.

@@ -43,7 +43,7 @@ import {
 	resolveControlSeamFleetClientPermission,
 } from "./control-seam-fleet-client"
 import { resolveControlSeamFleetRoot } from "./control-seam-fleet-paths"
-import { listControlSeamFleetRegistrations } from "./control-seam-fleet-registry"
+import { scanControlSeamFleetRegistrations } from "./control-seam-fleet-registry"
 
 /** The schema version of the fleet tool payloads. */
 export const CONTROL_SEAM_FLEET_TOOL_VERSION = 1
@@ -106,7 +106,7 @@ function toObservationRow(observation: ControlSeamFleetTargetObservation) {
 		...(observation.failureCode !== undefined ? { failureCode: observation.failureCode } : {}),
 		observedAt: observation.observedAt,
 		elapsedMs: observation.elapsedMs,
-		authenticated: observation.status === "ok",
+		authenticated: observation.authenticated === true,
 	}
 }
 
@@ -177,17 +177,23 @@ export function createControlSeamFleetProxyServer(options: ControlSeamFleetProxy
 				return denied
 			}
 			const limit = args.limit ?? CONTROL_SEAM_FLEET_DEFAULT_RESULT_LIMIT
-			const registrations = listControlSeamFleetRegistrations(root)
-			const page = registrations.slice(0, limit)
+			const scan = scanControlSeamFleetRegistrations(root)
+			if (scan.status === "unavailable") {
+				return errorResult("fleet_unavailable", "The fleet discovery root is unavailable or unsafe.")
+			}
+			const page = scan.registrations.slice(0, limit)
 			return okResult({
 				v: CONTROL_SEAM_FLEET_TOOL_VERSION,
 				observedAt: Date.now(),
-				observedCount: registrations.length,
-				truncated: registrations.length > page.length,
+				coverage: scan.truncated ? "partial" : "complete",
+				observedCount: scan.registrations.length,
+				truncated: scan.truncated || scan.registrations.length > page.length,
 				instances: page.map((entry) => ({
-					instanceId: entry.instanceId,
+					dirName: entry.dirName,
+					...(entry.instanceId !== undefined ? { instanceId: entry.instanceId } : {}),
 					status: entry.status,
 					authenticated: false,
+					...(entry.reason !== undefined ? { reason: entry.reason } : {}),
 					...(entry.processAlive !== undefined ? { processAlive: entry.processAlive } : {}),
 					...(entry.descriptor !== undefined
 						? {
@@ -240,10 +246,17 @@ export function createControlSeamFleetProxyServer(options: ControlSeamFleetProxy
 				return denied
 			}
 			const limit = args.limit ?? CONTROL_SEAM_FLEET_DEFAULT_RESULT_LIMIT
-			const registrations = listControlSeamFleetRegistrations(root)
+			const scan = scanControlSeamFleetRegistrations(root)
+			if (scan.status === "unavailable") {
+				return errorResult("fleet_unavailable", "The fleet discovery root is unavailable or unsafe.")
+			}
 			const explicit = args.instanceIds
 			const targets =
-				explicit !== undefined ? explicit.slice(0, limit) : registrations.slice(0, limit).map((r) => r.instanceId)
+				explicit !== undefined
+					? explicit.slice(0, limit)
+					: scan.registrations
+							.slice(0, limit)
+							.flatMap((entry) => (entry.instanceId !== undefined ? [entry.instanceId] : []))
 			const overallDeadlineAt = Date.now() + overallDeadlineMs
 			const observations = await mapBounded(targets, concurrency, (instanceId) =>
 				probeControlSeamFleetTarget({
@@ -257,7 +270,10 @@ export function createControlSeamFleetProxyServer(options: ControlSeamFleetProxy
 			return okResult({
 				v: CONTROL_SEAM_FLEET_TOOL_VERSION,
 				observedAt: Date.now(),
-				truncated: explicit === undefined ? registrations.length > targets.length : explicit.length > targets.length,
+				truncated:
+					explicit === undefined
+						? scan.truncated || scan.registrations.length > targets.length
+						: explicit.length > targets.length,
 				concurrencyLimit: concurrency,
 				perTargetTimeoutMs,
 				targets: observations.map((observation) => ({

@@ -126,6 +126,10 @@ export async function startControlSeamFleetEndpoint(
 	}
 	const root = options.root ?? activation.root
 	let instanceId: string | undefined
+	// Declared OUTSIDE the try so a failure AFTER `listen()` can dispose the
+	// live listener instead of leaking a reachable orphan with no owner.
+	let fleetServer: ControlSeamServer | undefined
+	let startedHandle: ControlSeamServerHandle | undefined
 	try {
 		ensureControlSeamFleetRoot(root)
 		instanceId = createControlSeamInstanceId()
@@ -162,7 +166,9 @@ export async function startControlSeamFleetEndpoint(
 			instanceId,
 			env,
 		})
+		fleetServer = server
 		const handle = await server.start()
+		startedHandle = handle
 		if (!handle) {
 			pruneControlSeamFleetInstanceDir(root, instanceId)
 			return undefined
@@ -205,11 +211,33 @@ export async function startControlSeamFleetEndpoint(
 			},
 		}
 	} catch (error) {
+		// ROLL BACK ONLY what THIS attempt created. A failure AFTER `listen()`
+		// (e.g. a descriptor publication throw) must NOT leave a reachable
+		// orphan listener: dispose the live server first (removes its socket/
+		// token and releases ownership), withdraw any partially published
+		// descriptor, then prune/remove the owned incarnation directory.
+		if (fleetServer !== undefined) {
+			try {
+				await fleetServer.dispose()
+			} catch {
+				// Best effort: a dispose failure must not mask the rollback.
+			}
+		}
+		if (startedHandle !== undefined && instanceId !== undefined) {
+			try {
+				withdrawControlSeamFleetDescriptor(root, instanceId)
+			} catch {
+				// Best effort: withdraw only removes this incarnation's record.
+			}
+		}
 		if (instanceId !== undefined) {
 			try {
+				// Remove the derived directory only when it is empty; a leftover
+				// inert directory is harmless and never another owner's.
+				pruneControlSeamFleetInstanceDir(root, instanceId)
 				removeControlSeamFleetInstanceDir(root, instanceId)
 			} catch {
-				// Best effort: an inert leftover directory is harmless.
+				// Best effort.
 			}
 		}
 		Logger.error("[ControlSeamFleet] failed to start the fleet endpoint:", error)

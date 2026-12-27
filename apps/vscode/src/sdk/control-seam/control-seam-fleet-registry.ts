@@ -34,15 +34,18 @@
  *     not proof of a dead process).
  */
 
-import { readdirSync, readFileSync, renameSync, rmdirSync, rmSync, writeFileSync } from "node:fs"
+import { opendirSync, readFileSync, renameSync, rmdirSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import {
+	assertControlSeamFleetPrivateDir,
 	CONTROL_SEAM_FLEET_DESCRIPTOR_FILE_NAME,
-	CONTROL_SEAM_FLEET_INSTANCE_DIR_PREFIX,
-	ensureControlSeamFleetRoot,
+	CONTROL_SEAM_FLEET_INSTANCE_DIR_PATTERN,
+	controlSeamFleetIncarnationDirName,
 	isControlSeamFleetInstanceId,
+	readControlSeamFleetPrivateFile,
 	resolveControlSeamFleetDescriptorPath,
 	resolveControlSeamFleetInstanceDir,
+	verifyControlSeamFleetRoot,
 } from "./control-seam-fleet-paths"
 import { CONTROL_SEAM_OWNER_FILE_NAME } from "./control-seam-ownership"
 import { CONTROL_SEAM_FILE_MODE } from "./control-seam-paths"
@@ -159,8 +162,17 @@ export type ControlSeamFleetRegistrationStatus =
 
 /** One observed registration, as DISCOVERED (not yet authenticated). */
 export interface ControlSeamFleetRegistration {
-	/** The instance identity the record claims. */
-	readonly instanceId: string
+	/**
+	 * The validated instance identity the record established.
+	 *
+	 * Present ONLY when a record actually established it: an `advertised`
+	 * or `stale` descriptor whose identity matches the derived directory
+	 * name, or an `unsupported-version` record whose claimed identity is a
+	 * valid instance id matching its directory. A malformed record with no
+	 * valid identity is reported WITHOUT one — an id is never invented from
+	 * a directory name or an untrusted claim.
+	 */
+	readonly instanceId?: string
 	/** The incarnation directory name it was found in. */
 	readonly dirName: string
 	/** The classification. */
@@ -169,6 +181,27 @@ export interface ControlSeamFleetRegistration {
 	readonly descriptor?: ControlSeamFleetDescriptor
 	/** Whether the recorded pid still exists. A HINT, never proof of health. */
 	readonly processAlive?: boolean
+	/** Why a record was conservatively classified (never carries content). */
+	readonly reason?: string
+}
+
+/** The outcome of ONE bounded discovery scan. */
+export interface ControlSeamFleetScan {
+	/**
+	 * Whether the fleet root could be READ.
+	 *
+	 * `unavailable` is NOT an empty fleet: the root was absent, a symlink, a
+	 * non-directory, foreign-owned, unsafe-mode, or unreadable. Discovery
+	 * never creates the root and never reports an unreadable root as an
+	 * empty success.
+	 */
+	readonly status: "ok" | "unavailable"
+	/** The registrations observed, sorted by (identity ?? directory name). */
+	readonly registrations: readonly ControlSeamFleetRegistration[]
+	/** True when a scan cap prevented establishing full coverage. */
+	readonly truncated: boolean
+	/** How many incarnation-directory candidates were inspected. */
+	readonly inspected: number
 }
 
 /**
@@ -298,126 +331,233 @@ function pidAliveHint(pid: number): boolean {
 	}
 }
 
+/** The outcome of classifying one candidate incarnation directory. */
+type CandidateOutcome =
+	| { readonly kind: "skip" }
+	| { readonly kind: "registration"; readonly registration: ControlSeamFleetRegistration }
+
+function malformedOutcome(dirName: string, reason: string, instanceId?: string): CandidateOutcome {
+	return {
+		kind: "registration",
+		registration: {
+			dirName,
+			status: "malformed",
+			reason,
+			...(instanceId !== undefined ? { instanceId } : {}),
+		},
+	}
+}
+
 /**
- * Discover the registrations under the fleet root.
+ * Classify ONE candidate incarnation directory.
  *
- * BOUNDED and DETERMINISTIC:
- *   - only entries whose NAME matches the derived incarnation-directory
- *     pattern are inspected (a stray file, a symlink or a foreign name is
- *     skipped and never followed);
- *   - at most `CONTROL_SEAM_FLEET_MAX_DISCOVERED_INSTANCES` entries are
- *     inspected, and the result is sorted by instance identity;
- *   - each descriptor read is bounded to
- *     `CONTROL_SEAM_FLEET_MAX_DESCRIPTOR_BYTES`;
- *   - a record that is not readable/valid is REPORTED as `malformed` (or
- *     `unsupported-version`) rather than being silently dropped.
- *
- * Nothing is evicted, signalled or deleted here: discovery is READ-ONLY.
+ * TOTAL: arbitrary on-disk content — a `null`/primitive/array descriptor, a
+ * bad key/type, an oversize or truncated record, an invalid id, a mismatched
+ * directory hash, an unsupported schema, a disappeared file, a symlink leaf,
+ * an unsafe mode or a foreign owner — yields a conservative classification
+ * (or an explicit skip), NEVER an exception that aborts healthy discovery.
+ * An identity is never invented from a directory name or an untrusted claim.
  */
-export function listControlSeamFleetRegistrations(
-	root: string,
-	options: { readonly limit?: number } = {},
-): readonly ControlSeamFleetRegistration[] {
-	const verifyRoot = (): string | undefined => {
-		try {
-			ensureControlSeamFleetRoot(root)
-			return root
-		} catch {
-			return undefined
-		}
-	}
-	if (verifyRoot() === undefined) {
-		return []
-	}
-	let names: readonly string[]
+function classifyControlSeamFleetCandidate(root: string, dirName: string): CandidateOutcome {
+	const dirPath = join(root, dirName)
 	try {
-		names = readdirSync(root)
-	} catch {
-		return []
+		assertControlSeamFleetPrivateDir(root, dirPath)
+	} catch (error) {
+		const reason = (error as { reason?: string }).reason
+		const code = (error as { code?: string }).code
+		if (reason === "unreadable" && code === "ENOENT") {
+			// The incarnation directory does not exist: there is no registration
+			// (a missing dir is not a malformed one). This is an explicit skip.
+			return { kind: "skip" }
+		}
+		return malformedOutcome(dirName, reason ?? "unsafe-dir")
 	}
-	const limit = Math.max(
-		1,
-		Math.min(options.limit ?? CONTROL_SEAM_FLEET_MAX_DISCOVERED_INSTANCES, CONTROL_SEAM_FLEET_MAX_DISCOVERED_INSTANCES),
-	)
-	const candidates = names
-		.filter((name) => name.startsWith(CONTROL_SEAM_FLEET_INSTANCE_DIR_PREFIX))
-		.sort()
-		.slice(0, limit)
-	const registrations: ControlSeamFleetRegistration[] = []
-	for (const dirName of candidates) {
-		const dirPath = join(root, dirName)
-		let raw: string
-		try {
-			raw = readFileSync(join(dirPath, CONTROL_SEAM_FLEET_DESCRIPTOR_FILE_NAME), "utf8")
-		} catch {
+	let raw: string
+	try {
+		raw = readControlSeamFleetPrivateFile(
+			join(dirPath, CONTROL_SEAM_FLEET_DESCRIPTOR_FILE_NAME),
+			CONTROL_SEAM_FLEET_MAX_DESCRIPTOR_BYTES,
+		)
+	} catch (error) {
+		const reason = (error as { reason?: string }).reason
+		if (reason === "unreadable" && (error as { code?: string }).code === "ENOENT") {
 			// A directory without a descriptor is not a registration: an
 			// incarnation that failed to start never advertised itself.
-			continue
+			return { kind: "skip" }
 		}
-		if (Buffer.byteLength(raw, "utf8") > CONTROL_SEAM_FLEET_MAX_DESCRIPTOR_BYTES) {
-			registrations.push({ instanceId: dirName, dirName, status: "malformed" })
-			continue
-		}
-		let parsed: unknown
+		return malformedOutcome(dirName, reason ?? "unreadable")
+	}
+	let parsed: unknown
+	try {
+		parsed = JSON.parse(raw)
+	} catch {
+		return malformedOutcome(dirName, "invalid-json")
+	}
+	if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+		// A valid JSON null/primitive/array is NOT a descriptor; never read a
+		// property off it and never invent an id.
+		return malformedOutcome(dirName, "not-an-object")
+	}
+	const record = parsed as Record<string, unknown>
+	const claimed =
+		typeof record.instanceId === "string" && isControlSeamFleetInstanceId(record.instanceId) ? record.instanceId : undefined
+	let claimedMatchesDir = false
+	if (claimed !== undefined) {
 		try {
-			parsed = JSON.parse(raw)
+			claimedMatchesDir = controlSeamFleetIncarnationDirName(claimed) === dirName
 		} catch {
-			registrations.push({ instanceId: dirName, dirName, status: "malformed" })
-			continue
+			claimedMatchesDir = false
 		}
-		const record = parsed as Record<string, unknown>
-		if (
-			typeof record === "object" &&
-			record !== null &&
-			typeof record.v === "number" &&
-			record.v !== CONTROL_SEAM_FLEET_DESCRIPTOR_VERSION &&
-			typeof record.instanceId === "string"
-		) {
-			registrations.push({
-				instanceId: record.instanceId,
+	}
+	if (typeof record.v === "number" && record.v !== CONTROL_SEAM_FLEET_DESCRIPTOR_VERSION) {
+		return {
+			kind: "registration",
+			registration: {
 				dirName,
 				status: "unsupported-version",
+				...(claimedMatchesDir ? { instanceId: claimed } : {}),
 				processAlive: typeof record.pid === "number" ? pidAliveHint(record.pid) : undefined,
-			})
-			continue
+				reason: "unsupported-version",
+			},
 		}
-		if (!isControlSeamFleetDescriptor(parsed)) {
-			registrations.push({
-				instanceId: typeof record.instanceId === "string" ? record.instanceId : dirName,
-				dirName,
-				status: "malformed",
-			})
-			continue
-		}
-		// The directory name is DERIVED from the identity. A descriptor that
-		// does not belong to the directory it sits in is a substituted record.
-		let expectedDirName: string
-		try {
-			expectedDirName = resolveControlSeamFleetInstanceDir(root, parsed.instanceId).slice(root.length + 1)
-		} catch {
-			registrations.push({ instanceId: parsed.instanceId, dirName, status: "malformed" })
-			continue
-		}
-		if (expectedDirName !== dirName) {
-			registrations.push({ instanceId: parsed.instanceId, dirName, status: "malformed" })
-			continue
-		}
-		const alive = pidAliveHint(parsed.pid)
-		registrations.push({
+	}
+	if (!isControlSeamFleetDescriptor(parsed)) {
+		return malformedOutcome(dirName, "invalid-descriptor", claimedMatchesDir ? claimed : undefined)
+	}
+	// The directory name is DERIVED from the identity. A descriptor that does
+	// not belong to the directory it sits in is a substituted record and is
+	// never treated as advertised.
+	let expectedDirName: string
+	try {
+		expectedDirName = controlSeamFleetIncarnationDirName(parsed.instanceId)
+	} catch {
+		return malformedOutcome(dirName, "invalid-identity")
+	}
+	if (expectedDirName !== dirName) {
+		return malformedOutcome(dirName, "identity-directory-mismatch", parsed.instanceId)
+	}
+	const alive = pidAliveHint(parsed.pid)
+	return {
+		kind: "registration",
+		registration: {
 			instanceId: parsed.instanceId,
 			dirName,
 			status: alive ? "advertised" : "stale",
 			descriptor: parsed,
 			processAlive: alive,
-		})
+		},
 	}
-	return registrations.sort((a, b) => (a.instanceId < b.instanceId ? -1 : a.instanceId > b.instanceId ? 1 : 0))
 }
 
-/** Find ONE registration by exact instance identity. */
+/**
+ * One BOUNDED discovery scan under the fleet root.
+ *
+ * BOUNDED and DETERMINISTIC:
+ *   - the root is VERIFIED (read-only) — never created or chmod-ed; an
+ *     absent/unsafe/unreadable root yields `status: "unavailable"`, which is
+ *     NOT an empty fleet;
+ *   - directory entries are streamed with `opendir`; only the first `limit`
+ *     candidates whose name matches the FULL derived directory pattern are
+ *     inspected, and seeing a further candidate marks `truncated` (an
+ *     accurate coverage statement, not a fabricated global count);
+ *   - every candidate is boundary-validated and read through a BOUNDED,
+ *     no-follow, mode/owner-checked read;
+ *   - every record is classified conservatively: one bad record never aborts
+ *     healthy discovery and never invents an identity.
+ *
+ * Nothing is evicted, signalled or deleted here: discovery is READ-ONLY.
+ */
+export function scanControlSeamFleetRegistrations(root: string, options: { readonly limit?: number } = {}): ControlSeamFleetScan {
+	try {
+		verifyControlSeamFleetRoot(root)
+	} catch {
+		return { status: "unavailable", registrations: [], truncated: false, inspected: 0 }
+	}
+	const limit = Math.max(
+		1,
+		Math.min(options.limit ?? CONTROL_SEAM_FLEET_MAX_DISCOVERED_INSTANCES, CONTROL_SEAM_FLEET_MAX_DISCOVERED_INSTANCES),
+	)
+	const candidateNames: string[] = []
+	let truncated = false
+	let dir: ReturnType<typeof opendirSync>
+	try {
+		dir = opendirSync(root)
+	} catch {
+		return { status: "unavailable", registrations: [], truncated: false, inspected: 0 }
+	}
+	try {
+		for (;;) {
+			const entry = dir.readSync()
+			if (entry === null) {
+				break
+			}
+			if (!CONTROL_SEAM_FLEET_INSTANCE_DIR_PATTERN.test(entry.name)) {
+				continue
+			}
+			if (candidateNames.length >= limit) {
+				// A further real candidate exists beyond the scan cap: coverage
+				// is not established, so report truncation truthfully.
+				truncated = true
+				break
+			}
+			candidateNames.push(entry.name)
+		}
+	} finally {
+		dir.closeSync()
+	}
+	candidateNames.sort()
+	const registrations: ControlSeamFleetRegistration[] = []
+	for (const dirName of candidateNames) {
+		const outcome = classifyControlSeamFleetCandidate(root, dirName)
+		if (outcome.kind === "registration") {
+			registrations.push(outcome.registration)
+		}
+	}
+	const key = (entry: ControlSeamFleetRegistration): string => entry.instanceId ?? entry.dirName
+	registrations.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0))
+	return { status: "ok", registrations, truncated, inspected: candidateNames.length }
+}
+
+/**
+ * Discover the registrations under the fleet root (compatibility wrapper over
+ * `scanControlSeamFleetRegistrations`).
+ *
+ * An unavailable root yields an empty list here; callers that must
+ * distinguish "unavailable" from "empty" use the scan.
+ */
+export function listControlSeamFleetRegistrations(
+	root: string,
+	options: { readonly limit?: number } = {},
+): readonly ControlSeamFleetRegistration[] {
+	return scanControlSeamFleetRegistrations(root, options).registrations
+}
+
+/**
+ * Find ONE registration by exact instance identity — DIRECTLY by the derived
+ * incarnation directory, never by scanning.
+ *
+ * A malformed or stale sibling can therefore never occupy the target's scan
+ * slot, and a targeted read never re-scans every entry. `undefined` when the
+ * derived directory holds no record for that exact identity.
+ */
 export function findControlSeamFleetRegistration(root: string, instanceId: string): ControlSeamFleetRegistration | undefined {
 	if (!isControlSeamFleetInstanceId(instanceId)) {
 		return undefined
 	}
-	return listControlSeamFleetRegistrations(root).find((entry) => entry.instanceId === instanceId)
+	try {
+		verifyControlSeamFleetRoot(root)
+	} catch {
+		return undefined
+	}
+	let dirName: string
+	try {
+		dirName = controlSeamFleetIncarnationDirName(instanceId)
+	} catch {
+		return undefined
+	}
+	const outcome = classifyControlSeamFleetCandidate(root, dirName)
+	if (outcome.kind !== "registration") {
+		return undefined
+	}
+	return outcome.registration
 }

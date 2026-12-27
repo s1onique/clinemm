@@ -28,10 +28,13 @@
  * per-incarnation, READ-ONLY listener.
  */
 
-import { readFileSync } from "node:fs"
-
 import { isDogfoodFeatureEnabled } from "../dogfood-feature-profile"
-import { resolveControlSeamFleetEnrollmentPath, resolveControlSeamFleetRoot } from "./control-seam-fleet-paths"
+import {
+	readControlSeamFleetPrivateFile,
+	resolveControlSeamFleetEnrollmentPath,
+	resolveControlSeamFleetRoot,
+	verifyControlSeamFleetRoot,
+} from "./control-seam-fleet-paths"
 
 /** The registry feature identity of the fleet discovery capability. */
 export const CONTROL_SEAM_FLEET_FEATURE_ID = "control-seam-fleet-discovery"
@@ -94,9 +97,22 @@ export function parseControlSeamFleetEnrollmentRecord(rawContents: string): Cont
 
 /** Read and validate the operator's enrollment record. */
 export function readControlSeamFleetEnrollmentRecord(root: string): ControlSeamFleetEnrollmentRecord | undefined {
+	// Validate the private root FIRST — before reading the enrollment record
+	// or any credential. A missing/unsafe/unreadable root fails closed.
+	try {
+		verifyControlSeamFleetRoot(root)
+	} catch {
+		return undefined
+	}
 	let raw: string
 	try {
-		raw = readFileSync(resolveControlSeamFleetEnrollmentPath(root), "utf8")
+		// The enrollment record is a PRIVATE regular file: 0600, owned, not a
+		// symlink leaf, read with a bounded byte cap. A missing, malformed,
+		// wrong-mode or unsafe-path record fails closed.
+		raw = readControlSeamFleetPrivateFile(
+			resolveControlSeamFleetEnrollmentPath(root),
+			CONTROL_SEAM_FLEET_MAX_ENROLLMENT_BYTES,
+		)
 	} catch {
 		return undefined
 	}
