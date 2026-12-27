@@ -70,11 +70,12 @@ def main():
     results = []
     dispatcher = A.Dispatcher()
     tmp = tempfile.mkdtemp(prefix="c14ctl-", dir="/tmp")
+    cleanup = []
 
     def run(name, expect, mutate):
         inv = ctx.mint()
         ex, ob = ex0, ob0
-        cleanup = []
+        cleanup.clear()
         try:
             res = mutate(inv, ex, ob)
             if isinstance(res, tuple):
