@@ -1106,7 +1106,7 @@ function oracleGenerationOracles(
 		}
 		for (const rel of plan.sourceModels) copyExactSourceInto(ctx, rel, scratch, failures, plan.tag);
 
-		const buildRun = runAndRecord([dafnyBin, "build", "--target:js", harnessName], scratch, 2_400_000, undefined);
+		const buildRun = runAndRecord([dafnyBin, "build", "--target:js", harnessName], scratch, 2_400_000, { NODE_PATH: nodePath });
 		const buildLog = buildRun.output;
 		push(`${plan.tag}.build.log`, buildLog);
 		const buildOk =
