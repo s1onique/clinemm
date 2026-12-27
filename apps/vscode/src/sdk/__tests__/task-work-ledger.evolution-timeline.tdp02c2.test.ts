@@ -329,3 +329,138 @@ describe("ACT-CLINEMM-TDP-02-C2 — real manual+automatic export bundle (Q03/Q04
 		expect(coverage.emittedHistory).toBeDefined()
 	})
 })
+
+/**
+ * ACT-CLINEMM-RCT-01-C1-C1-C1-C1 (Q-A5) — REAL acknowledged authority +
+ * authoritative terminal disposition inside the actual captured allocation
+ * evidence export.
+ *
+ * EVIDENCE CLASS: SYNTHETIC_REAL (controlled production kernel/persistence/
+ * receiver driven by the existing harness; NOT LIVE). The production seams
+ * invoked are the real session-host binding, the real compiled TWL kernel, the
+ * real durable store acknowledgement path (coordinator commitCandidate), the
+ * real observational evolution-timeline recorder and the real
+ * `captureManualIncident` + `prepareAutomaticIncidentExport` +
+ * `writeAutomaticIncidentZip` receiving path. The stimulus is harmless; no raw
+ * task data, provider call, live model or GUI.
+ */
+describe("ACT-CLINEMM-RCT-01-C1-C1-C1-C1 Q-A5 — acknowledged authority and terminal disposition in the real export", () => {
+	it("Q-A5: a real acknowledged decomposition and an authoritative terminal transition reach the captured allocation-evidence export; a held terminal-family attempt never becomes the terminal anchor", async () => {
+		const sessionId = "SESSION-R05A-QA5"
+		const attached = await attach(sessionId)
+		await attached.call({ operation: "select", itemId: "root", expectedRevision: await modelToken(attached) })
+		await feedTaskWorkLedgerRuntimeRound(sessionId, 1, "run-r05a-qa5")
+		const decomposition = await attached.call({
+			operation: "propose_breakdown",
+			expectedRevision: await modelToken(attached),
+			items: [
+				{ itemId: "qa5-child-a", title: "work for qa5-child-a" },
+				{ itemId: "qa5-child-b", title: "work for qa5-child-b" },
+			],
+		})
+		expect(decomposition.ok).toBe(true)
+		const coordinator = attached.binding.coordinator
+		const revisionAfterDecomposition = coordinator.model().revision
+		expect(revisionAfterDecomposition).toBeGreaterThan(1)
+
+		// CONTRASTING REAL HELD TERMINAL-FAMILY OPERATION: the authority kernel
+		// holds completion because the child obligations are still open. This is
+		// the real authority decision, never a synthetic family string: NO
+		// committed revision and NO terminal authority is created.
+		const held = await coordinator.evaluateCompletion()
+		expect(held.kind).not.toBe("committed")
+		expect(coordinator.model().revision).toBe(revisionAfterDecomposition)
+
+		// Saturation through the REAL authority: many acknowledged +1 record_round
+		// publications grow the retained window past the export byte budget.
+		for (let round = 2; round <= 240; round += 1) {
+			await feedTaskWorkLedgerRuntimeRound(sessionId, round, "run-r05a-qa5")
+		}
+		const revisionBeforeCancel = coordinator.model().revision
+		expect(revisionBeforeCancel).toBeGreaterThan(revisionAfterDecomposition)
+
+		// AUTHORITATIVE TERMINAL: the real coordinator cancels, which commits a
+		// genuine advancing terminal-intent transition through the acknowledged
+		// publication path (never a constructed event or a stubbed ACK).
+		const cancelled = await coordinator.cancel("RCT-01 R05-A Q-A5 bounded qualification cancel")
+		expect(cancelled.kind).toBe("committed")
+		const terminalRevision = coordinator.model().revision
+		expect(terminalRevision).toBe(revisionBeforeCancel + 1)
+
+		// The ACTUAL receiving path: manual capture + automatic export ZIP.
+		const record = await captureAndExport(sessionId, "qa5")
+		const timeline = record.evolutionTimeline as Record<string, unknown> | null
+		expect(timeline).not.toBeNull()
+		expect(timeline?.available).toBe(true)
+		expect(record.evolutionTimelineUnavailableReason).toBeUndefined()
+		expect(timeline?.snapshotRevision).toBe(terminalRevision)
+		expect((timeline?.scope as { sessionId: string }).sessionId).toBe(sessionId)
+		expect((record.committed as Record<string, unknown>).ledgerRevision).toBe(terminalRevision)
+
+		const events = timeline?.events as Array<Record<string, unknown>>
+		const counts = timeline?.counts as Record<string, number>
+		const coverage = timeline?.coverage as Record<string, unknown>
+		const reasons = coverage.reasons as string[]
+
+		// Exact conservation and bounded truncation on the SATURATED export.
+		expect(counts.retained).toBe(counts.emittedEvents + counts.omittedForExport)
+		expect(counts.emittedEvents).toBe(events.length)
+		expect(counts.uniqueEvents).toBe(counts.retained + counts.evicted)
+		expect(timeline?.truncatedForExport).toBe(true)
+		expect(counts.omittedForExport).toBeGreaterThan(0)
+		const limits = timeline?.limits as { exportByteBudget: number }
+		expect(Buffer.byteLength(JSON.stringify(timeline), "utf8")).toBeLessThanOrEqual(limits.exportByteBudget)
+
+		// Required envelope metadata: exactly ONE origin token, and exactly one
+		// CURRENT priority outcome because the emission is truncated.
+		const ORIGINS = [
+			"origin_known_original",
+			"origin_earliest_retained",
+			"origin_omitted_for_export",
+			"origin_no_decomposition_observed",
+			"origin_unknown_prior_history",
+		]
+		expect(ORIGINS.filter((t) => reasons.includes(t))).toEqual(["origin_known_original"])
+		const priorityTokens = reasons.filter((r) => r === "priority_retention_applied" || r === "priority_anchors_not_retained")
+		expect(priorityTokens).toHaveLength(1)
+
+		// The AUTHORITATIVE terminal transition is the emitted terminal anchor and
+		// it carries the exact committed cut.
+		const committedTerminal = events.filter(
+			(e) =>
+				(e.family === "evaluate_completion" || e.family === "cancel") &&
+				(e.eventClass === "committed_acknowledged" || e.eventClass === "committed_reconciled"),
+		)
+		expect(committedTerminal).toHaveLength(1)
+		expect(committedTerminal[0]?.family).toBe("cancel")
+		expect(committedTerminal[0]?.afterRevision).toBe(terminalRevision)
+		expect(committedTerminal[0]?.beforeRevision).toBe(terminalRevision - 1)
+
+		// The real decomposition anchor survives the saturation.
+		const decompositionAnchor = events.filter(
+			(e) => e.family === "propose_breakdown" && e.eventClass === "committed_acknowledged",
+		)
+		expect(decompositionAnchor.length).toBeGreaterThanOrEqual(1)
+
+		// NO duplicate committed identity is emitted, and no non-committed
+		// terminal-family observation ever claims a committed endpoint.
+		const committedAliases = events
+			.filter((e) => e.eventClass === "committed_acknowledged" || e.eventClass === "committed_reconciled")
+			.map((e) => e.transitionAlias)
+		expect(committedAliases.every((a) => typeof a === "string" && a.length > 0)).toBe(true)
+		expect(new Set(committedAliases).size).toBe(committedAliases.length)
+		for (const e of events) {
+			if (e.family !== "evaluate_completion" && e.family !== "cancel") continue
+			if (e.eventClass === "committed_acknowledged" || e.eventClass === "committed_reconciled") continue
+			// A held/refused terminal-family observation has NO terminal authority:
+			// it can never certify the terminal cut.
+			expect(e.afterRevision).not.toBe(terminalRevision)
+			expect(e.transitionAlias).toBeNull()
+		}
+
+		// Ordering and uniqueness of the emitted ordinals.
+		const ordinals = events.map((e) => e.ordinal as number)
+		expect(new Set(ordinals).size).toBe(ordinals.length)
+		expect([...ordinals].sort((a, b) => a - b)).toEqual(ordinals)
+	})
+})

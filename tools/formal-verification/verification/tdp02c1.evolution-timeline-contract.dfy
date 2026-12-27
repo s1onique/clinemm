@@ -821,9 +821,60 @@ module Tdp02C1EvolutionTimelineContract {
     ensures !originalKept ==> CandidateOrigin(incoming, originalKept) != KnownOriginal
   {}
 
+  // ---- F-A2 — the ORIGINAL-KEPT boolean is BOUND to the SPECIFIC admitted
+  // first substantive event identity/index of the retained population. It is
+  // never "some decomposition survived". ----
+
+  // Index (in ordinal order) of the first COMMITTED SUBSTANTIVE decomposition
+  // of the admitted retained event sequence, or -1 when none is admitted.
+  function FirstCommittedSubstantive(events: seq<SEvent>, from: nat): int
+    decreases |events| - from
+  {
+    if from >= |events| then -1
+    else if IsCommittedSubstantiveE(events[from]) then from
+    else FirstCommittedSubstantive(events, from + 1)
+  }
+
+  // The original-kept fact is MEMBERSHIP of that exact index in the emitted
+  // index subset.
+  predicate OriginIndexChosen(events: seq<SEvent>, chosen: seq<nat>) {
+    var idx := FirstCommittedSubstantive(events, 0);
+    idx >= 0 && (idx as nat) in chosen
+  }
+
+  lemma KnownOriginalBindsToSpecificIndex(events: seq<SEvent>, chosen: seq<nat>)
+    ensures CandidateOrigin(InKnownOriginal, OriginIndexChosen(events, chosen)) == KnownOriginal
+      <==> OriginIndexChosen(events, chosen)
+    ensures !OriginIndexChosen(events, chosen)
+      ==> CandidateOrigin(InKnownOriginal, OriginIndexChosen(events, chosen)) == OmittedForExport
+  {}
+
+  // A retained substantive decomposition whose SPECIFIC first index is NOT
+  // emitted yields OmittedForExport — never KnownOriginal (R3 / M-A2b).
+  lemma OmittedOriginalIsOmittedForExport(events: seq<SEvent>, chosen: seq<nat>)
+    requires FirstCommittedSubstantive(events, 0) >= 0
+    requires !OriginIndexChosen(events, chosen)
+    ensures CandidateOrigin(InKnownOriginal, OriginIndexChosen(events, chosen)) == OmittedForExport
+    ensures CandidateOrigin(InKnownOriginal, OriginIndexChosen(events, chosen)) != KnownOriginal
+  {}
+
+  // A non-restoring rebudget (next emitted indices subset of the previous ones)
+  // can NEVER bring the omitted original index back, so a later event or a
+  // rebudget can never upgrade an omitted/unknown origin to KnownOriginal.
+  lemma RebudgetCannotRestoreOriginalIndex(events: seq<SEvent>, prev: seq<nat>, next: seq<nat>)
+    requires FirstCommittedSubstantive(events, 0) >= 0
+    requires forall x :: x in next ==> x in prev
+    requires !OriginIndexChosen(events, prev)
+    ensures !OriginIndexChosen(events, next)
+    ensures CandidateOrigin(InKnownOriginal, OriginIndexChosen(events, next)) != KnownOriginal
+  {}
+
   // Abstract complete-envelope admissibility: base overhead (fixed fields +
   // REQUIRED metadata) plus additive per-event weights. NOT a serialization
-  // model — no monotonicity of real serialization is assumed here.
+  // model — no monotonicity of real serialization is assumed here. The
+  // ILLUSTRATIVE additive instance below is separated from the GENERAL walk
+  // theorem (WalkByAdmissible) stated over an arbitrary candidate-admissibility
+  // predicate.
   function WeightAt(weights: seq<nat>, idx: nat): nat {
     if idx < |weights| then weights[idx] else 0
   }
@@ -895,6 +946,132 @@ module Tdp02C1EvolutionTimelineContract {
     }
   }
 
+  // ---- F-A2 — GENERAL (NON-ADDITIVE, NON-MONOTONE) PRIORITY WALK ----
+  // Complete-envelope admissibility (whole-record exact UTF-8 size) is NOT
+  // additive and NOT monotone, so the frozen selection walk is stated over an
+  // ARBITRARY candidate-admissibility predicate. No arithmetic-to-UTF8 claim is
+  // made: the concrete `FitsSet` above is an illustrative additive instance only.
+
+  predicate IsPrefixOf(a: seq<nat>, b: seq<nat>) {
+    |a| <= |b| && forall i :: 0 <= i < |a| ==> a[i] == b[i]
+  }
+
+  lemma PrefixMembership(a: seq<nat>, b: seq<nat>, x: nat)
+    requires IsPrefixOf(a, b)
+    requires x in a
+    ensures x in b
+  {
+    var i :| 0 <= i < |a| && a[i] == x;
+    assert b[i] == a[i];
+  }
+
+  lemma PrefixTransitive(a: seq<nat>, b: seq<nat>, c: seq<nat>)
+    requires IsPrefixOf(a, b) && IsPrefixOf(b, c)
+    ensures IsPrefixOf(a, c)
+  {}
+
+  // The ACTUAL ordered greedy feasible walk over an arbitrary admissibility
+  // predicate: an infeasible higher-priority candidate is SKIPPED and the
+  // remaining priority list is still considered; an accepted choice is never
+  // evicted; the result stays in ordinal priority order.
+  function WalkByAdmissible(admissible: seq<nat> -> bool, priority: seq<nat>, chosen: seq<nat>): seq<nat>
+    decreases |priority|
+  {
+    if |priority| == 0 then chosen
+    else
+      var next := priority[0];
+      if admissible(chosen + [next]) then
+        WalkByAdmissible(admissible, priority[1..], chosen + [next])
+      else
+        WalkByAdmissible(admissible, priority[1..], chosen)
+  }
+
+  // M-A5 fault: STOP the walk at the first infeasible anchor, suppressing every
+  // affordable lower-priority event.
+  function MutantPrefixStopByAdmissible(admissible: seq<nat> -> bool, priority: seq<nat>, chosen: seq<nat>): seq<nat>
+    decreases |priority|
+  {
+    if |priority| == 0 then chosen
+    else
+      var next := priority[0];
+      if admissible(chosen + [next]) then
+        MutantPrefixStopByAdmissible(admissible, priority[1..], chosen + [next])
+      else
+        chosen
+  }
+
+  // Nothing already accepted is evicted or reordered.
+  lemma WalkByAdmissibleKeepsChosen(admissible: seq<nat> -> bool, priority: seq<nat>, chosen: seq<nat>)
+    ensures IsPrefixOf(chosen, WalkByAdmissible(admissible, priority, chosen))
+    decreases |priority|
+  {
+    if |priority| > 0 {
+      var next := priority[0];
+      if admissible(chosen + [next]) {
+        WalkByAdmissibleKeepsChosen(admissible, priority[1..], chosen + [next]);
+        assert IsPrefixOf(chosen, chosen + [next]);
+        PrefixTransitive(chosen, chosen + [next], WalkByAdmissible(admissible, priority[1..], chosen + [next]));
+      } else {
+        WalkByAdmissibleKeepsChosen(admissible, priority[1..], chosen);
+      }
+    }
+  }
+
+  // No candidate is invented: every emitted index is an admitted priority index
+  // or was already chosen.
+  lemma WalkByAdmissibleSubsetOfPriority(admissible: seq<nat> -> bool, priority: seq<nat>, chosen: seq<nat>)
+    ensures forall x :: x in WalkByAdmissible(admissible, priority, chosen) ==> (x in chosen || x in priority)
+    decreases |priority|
+  {
+    if |priority| > 0 {
+      var next := priority[0];
+      if admissible(chosen + [next]) {
+        WalkByAdmissibleSubsetOfPriority(admissible, priority[1..], chosen + [next]);
+        assert forall x :: x in WalkByAdmissible(admissible, priority[1..], chosen + [next]) ==>
+          (x in chosen + [next] || x in priority[1..]);
+      } else {
+        WalkByAdmissibleSubsetOfPriority(admissible, priority[1..], chosen);
+      }
+    }
+  }
+
+  // An infeasible higher-priority anchor is SKIPPED, not fatal: the remaining
+  // priority list is still walked (kills M-A5).
+  lemma WalkByAdmissibleSkipsInfeasible(
+    admissible: seq<nat> -> bool, priority: seq<nat>, chosen: seq<nat>
+  )
+    requires |priority| > 0
+    requires !admissible(chosen + [priority[0]])
+    ensures WalkByAdmissible(admissible, priority, chosen)
+      == WalkByAdmissible(admissible, priority[1..], chosen)
+  {}
+
+  // Every element ADDED by the walk was ADMISSIBLE on the exact complete
+  // candidate set at the moment it was admitted. No metadata-free /
+  // inadmissible candidate can ever appear as an accepted addition.
+  lemma WalkByAdmissibleAddsOnlyAdmissible(
+    admissible: seq<nat> -> bool, priority: seq<nat>, chosen: seq<nat>, acc: seq<nat>
+  )
+    requires acc == WalkByAdmissible(admissible, priority, chosen)
+    ensures forall y :: y in acc && !(y in chosen) ==>
+      exists c: seq<nat> :: admissible(c) && y in c && (forall z :: z in c ==> z in acc)
+    decreases |priority|
+  {
+    if |priority| > 0 {
+      var next := priority[0];
+      if admissible(chosen + [next]) {
+        WalkByAdmissibleKeepsChosen(admissible, priority[1..], chosen + [next]);
+        WalkByAdmissibleAddsOnlyAdmissible(admissible, priority[1..], chosen + [next], acc);
+        assert IsPrefixOf(chosen + [next], acc);
+        forall z | z in chosen + [next] ensures z in acc {
+          PrefixMembership(chosen + [next], acc, z);
+        }
+      } else {
+        WalkByAdmissibleAddsOnlyAdmissible(admissible, priority[1..], chosen, acc);
+      }
+    }
+  }
+
   // ---- F-A3 — current priority outcome metadata ----
 
   datatype PriorityOutcome = PrioApplied | PrioNotRetained | PrioNone
@@ -913,15 +1090,87 @@ module Tdp02C1EvolutionTimelineContract {
     ensures omitted > 0 && !anchorKept ==> CurrentPriorityTokens(omitted, anchorKept) == [PrioNotRetained]
   {}
 
-  // Emitted ordinals are strictly ascending and unique; conservation holds.
+  // ---- F-A3 — emitted/omitted counts DERIVED FROM THE ADMITTED SELECTION ----
+  // Emitted ordinals are strictly ascending and unique; the counts are DERIVED
+  // from the admitted retained population and the concrete chosen index subset
+  // (plus any PRIOR omission already charged). They are never an assumed target
+  // equation and never an identity function of the target.
   function UniqueAscending(ords: seq<nat>): bool {
     forall i, j :: 0 <= i < j < |ords| ==> ords[i] < ords[j]
   }
-  lemma ConservationSound(retained: nat, emitted: nat, omitted: nat)
-    requires retained == emitted + omitted
-    ensures retained == emittedEventsOf(emitted, omitted) + omitted
+
+  predicate ChosenWithinDomain(total: nat, chosen: seq<nat>) {
+    forall i :: 0 <= i < |chosen| ==> chosen[i] < total
+  }
+
+  predicate ChosenUnique(chosen: seq<nat>) {
+    forall i, j :: 0 <= i < j < |chosen| ==> chosen[i] != chosen[j]
+  }
+
+  // A chosen index set is ADMITTED for emission only when it is a unique subset
+  // of the retained ordinal domain, emitted in ascending ordinal order.
+  predicate AdmittedSelection(total: nat, chosen: seq<nat>) {
+    ChosenWithinDomain(total, chosen) && ChosenUnique(chosen) && UniqueAscending(chosen)
+  }
+
+  // emitted = |chosen| (the selected subset), derived from the subset itself.
+  function EmittedCount(chosen: seq<nat>): nat { |chosen| }
+
+  // omitted = prior omission already charged (retained - total) + newly dropped
+  // (total - |chosen|).
+  function OmittedCount(retained: nat, total: nat, chosen: seq<nat>): nat {
+    if |chosen| <= total && total <= retained then (retained - total) + (total - |chosen|) else 0
+  }
+
+  lemma ConservationSound(retained: nat, total: nat, chosen: seq<nat>)
+    requires |chosen| <= total <= retained
+    requires AdmittedSelection(total, chosen)
+    ensures EmittedCount(chosen) + OmittedCount(retained, total, chosen) == retained
+    ensures EmittedCount(chosen) == |chosen|
+    ensures EmittedCount(chosen) <= retained
+    ensures OmittedCount(retained, total, chosen) == retained - |chosen|
+  {
+    assert (retained - total) + (total - |chosen|) == retained - |chosen|;
+  }
+
+  // ---- F-A3/A8 — REBUDGET IS NON-RESTORING ----
+  // The CORRECT rebudget relation: the next emitted index set is a SUBSET of
+  // the previously emitted one. Nothing already omitted is ever restored.
+  predicate RebudgetNonRestoring(prev: seq<nat>, next: seq<nat>) {
+    forall x :: x in next ==> x in prev
+  }
+
+  function FilterIn(xs: seq<nat>, allowed: seq<nat>): seq<nat>
+    decreases |xs|
+  {
+    if |xs| == 0 then []
+    else if xs[0] in allowed then [xs[0]] + FilterIn(xs[1..], allowed)
+    else FilterIn(xs[1..], allowed)
+  }
+
+  lemma FilterInMember(xs: seq<nat>, allowed: seq<nat>, x: nat)
+    requires x in FilterIn(xs, allowed)
+    ensures x in xs && x in allowed
   {}
-  function emittedEventsOf(emitted: nat, omitted: nat): nat { emitted }
+
+  // The CORRECT rebudget of an already-truncated emission: walk the priority
+  // list RESTRICTED to the previously emitted indices.
+  function RebudgetSelection(admissible: seq<nat> -> bool, priority: seq<nat>, prev: seq<nat>): seq<nat> {
+    WalkByAdmissible(admissible, FilterIn(priority, prev), [])
+  }
+
+  lemma RebudgetNeverRestores(
+    admissible: seq<nat> -> bool, priority: seq<nat>, prev: seq<nat>, next: seq<nat>
+  )
+    requires next == RebudgetSelection(admissible, priority, prev)
+    ensures RebudgetNonRestoring(prev, next)
+  {
+    var restricted := FilterIn(priority, prev);
+    WalkByAdmissibleSubsetOfPriority(admissible, restricted, []);
+    forall x | x in next ensures x in prev {
+      FilterInMember(priority, prev, x);
+    }
+  }
 
 
   // ---- F-A4 — observation / authority conservation ----
@@ -936,6 +1185,42 @@ module Tdp02C1EvolutionTimelineContract {
   lemma TerminalFamilyAloneInsufficient(e: SEvent)
     requires !IsCommittedE(e) || !AdvE(e)
     ensures !TerminalAuthority(e)
+  {}
+
+  // A non-committed observation can never be an authoritative terminal and can
+  // never create a commit: the selector/recorder is observational only.
+  lemma NonCommitCannotBeTerminalOrCommit(e: SEvent)
+    requires !IsCommittedE(e)
+    ensures !TerminalAuthority(e)
+    ensures !IsCommittedE(e)
+  {}
+
+  // initialize / restore_snapshot are structural ESTABLISHMENT / baseline
+  // facts, never a substantive decomposition (kills M-A1).
+  lemma InitializeAndRestoreAreNotDecomposition(e: SEvent)
+    requires e.fam == FamInit || e.fam == FamRestore
+    ensures !IsSubstantiveE(e)
+  {}
+
+  // A refusal/recovery observation keeps its OWN anchor class and is never the
+  // terminal class (kills M-A3).
+  lemma RefusalRecoveryIsSeparateAnchorClass(e: SEvent)
+    requires IsRefusalRecoveryCls(e)
+    ensures CorrectAnchorClass(e) == AcRefusalRecovery
+    ensures CorrectAnchorClass(e) != AcTerminal
+  {}
+
+  // Required envelope metadata (the base overhead: fixed fields + the REQUIRED
+  // origin / priority tokens) is part of admissibility, never optional.
+  lemma RequiredMetadataIsPartOfAdmissibility(weights: seq<nat>, base: nat, cap: nat, chosen: seq<nat>)
+    ensures FitsSet(weights, base, cap, chosen) ==> base + SumChosen(weights, chosen) <= cap
+  {}
+
+  lemma MetadataFreeFitIsNotAdmissible(weights: seq<nat>, base: nat, cap: nat, chosen: seq<nat>)
+    requires base > 0
+    requires SumChosen(weights, chosen) <= cap
+    requires base + SumChosen(weights, chosen) > cap
+    ensures !FitsSet(weights, base, cap, chosen)
   {}
 
   // ---- Model-side semantic MUTANTS (each must be REJECTED by the contract) ----

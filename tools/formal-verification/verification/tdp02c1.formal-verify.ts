@@ -518,6 +518,499 @@ function r05aThreeEventWindow(): TwlEvolutionTimelineWindow {
 	)
 }
 
+// =======================================================================
+// 16. ACT-CLINEMM-RCT-01-C1-C1-C1-C1 — STRICT EXECUTABLE MODEL↔PRODUCTION
+//     KEYED CORRESPONDENCE.
+//
+// The VERIFIED section-14 model functions are ported verbatim into finite
+// executable form here and executed on the SAME inputs as the ACTUAL
+// production recorder/selector/serializer. Every compared field is KEYED and
+// EXACT (origin token, priority tokens, emitted ordinals, unavailability).
+// No expectation constant replaces the model: the MODEL computes the value.
+// =======================================================================
+
+type MOrigin =
+	| "KnownOriginal"
+	| "EarliestRetained"
+	| "OmittedForExport"
+	| "NoDecompositionObserved"
+	| "UnknownPriorHistory"
+const ORIGIN_TOKEN: Record<MOrigin, string> = {
+	KnownOriginal: "origin_known_original",
+	EarliestRetained: "origin_earliest_retained",
+	OmittedForExport: "origin_omitted_for_export",
+	NoDecompositionObserved: "origin_no_decomposition_observed",
+	UnknownPriorHistory: "origin_unknown_prior_history",
+}
+const M_ORIGIN_TOKENS: readonly string[] = Object.values(ORIGIN_TOKEN)
+const M_SUBSTANTIVE = new Set(["propose_breakdown", "decompose_item", "admit_relative_obligation"])
+const M_REFUSAL = new Set(["refused", "unresolved", "not_persisted", "recon_not_applied", "recon_unresolved"])
+const M_TERMINAL = new Set(["evaluate_completion", "cancel"])
+
+interface MEvent {
+	readonly cls: string
+	readonly fam: string
+	readonly before: number
+	readonly after: number
+	readonly identityKnown: boolean
+}
+interface MObs {
+	readonly chain: readonly MEvent[]
+	readonly cut: number
+	readonly evicted: number
+	readonly restored: boolean
+	readonly conflict: boolean
+	readonly observerFailed: boolean
+}
+
+const mCommitted = (e: MEvent): boolean => e.cls === "committed"
+const mAdv = (e: MEvent): boolean => e.after === e.before + 1
+const mSubstantive = (e: MEvent): boolean => M_SUBSTANTIVE.has(e.fam)
+const mCommittedSubstantive = (e: MEvent): boolean => mCommitted(e) && mSubstantive(e)
+
+function mFirstSubstantive(chain: readonly MEvent[]): number {
+	for (let i = 0; i < chain.length; i += 1) if (mCommittedSubstantive(chain[i]!)) return i
+	return chain.length
+}
+function mChainPrefixValid(chain: readonly MEvent[], k: number): boolean {
+	for (let i = 1; i <= k; i += 1) {
+		const e = chain[i - 1]!
+		if (!e.identityKnown || !mAdv(e)) return false
+		if (i === 1 ? e.before !== 0 : e.before !== chain[i - 2]!.after) return false
+	}
+	return true
+}
+function mChainCoversCut(chain: readonly MEvent[], cut: number): boolean {
+	if (!mChainPrefixValid(chain, chain.length)) return false
+	return chain.length === 0 ? cut === 0 : chain[chain.length - 1]!.after === cut
+}
+const mObservationComplete = (o: MObs): boolean =>
+	!o.conflict && !o.observerFailed && o.evicted === 0 && !o.restored && mChainCoversCut(o.chain, o.cut)
+function mPrefixThroughOriginal(o: MObs): boolean {
+	const f = mFirstSubstantive(o.chain)
+	return (
+		!o.conflict &&
+		!o.observerFailed &&
+		o.evicted === 0 &&
+		!o.restored &&
+		f < o.chain.length &&
+		mChainPrefixValid(o.chain, f + 1)
+	)
+}
+function mClassifyOrigin(o: MObs): MOrigin {
+	const f = mFirstSubstantive(o.chain)
+	if (f < o.chain.length) return mPrefixThroughOriginal(o) ? "KnownOriginal" : "EarliestRetained"
+	return mObservationComplete(o) ? "NoDecompositionObserved" : "UnknownPriorHistory"
+}
+type MIncoming = "InKnownOriginal" | "InEarliestRetained" | "InOmitted" | "InNoDecomposed" | "InUnknown"
+const M_INCOMING: Record<string, MIncoming> = {
+	origin_known_original: "InKnownOriginal",
+	origin_earliest_retained: "InEarliestRetained",
+	origin_omitted_for_export: "InOmitted",
+	origin_no_decomposition_observed: "InNoDecomposed",
+	origin_unknown_prior_history: "InUnknown",
+}
+function mCandidateOrigin(incoming: MIncoming, originalKept: boolean): MOrigin {
+	switch (incoming) {
+		case "InKnownOriginal":
+			return originalKept ? "KnownOriginal" : "OmittedForExport"
+		case "InEarliestRetained":
+			return originalKept ? "EarliestRetained" : "OmittedForExport"
+		case "InNoDecomposed":
+			return "NoDecompositionObserved"
+		case "InOmitted":
+			return "OmittedForExport"
+		default:
+			return "UnknownPriorHistory"
+	}
+}
+function mCurrentPriorityTokens(omitted: number, anchorKept: boolean): string[] {
+	return omitted > 0 ? [anchorKept ? "priority_retention_applied" : "priority_anchors_not_retained"] : []
+}
+const mTerminalAuthority = (e: MEvent): boolean => mCommitted(e) && M_TERMINAL.has(e.fam) && mAdv(e)
+const mRefusalRecoveryCls = (e: MEvent): boolean => M_REFUSAL.has(e.cls)
+
+function mWalkByAdmissible(
+	admissible: (chosen: readonly number[]) => boolean,
+	priority: readonly number[],
+	chosen: readonly number[] = [],
+): number[] {
+	if (priority.length === 0) return [...chosen]
+	const next = priority[0]!
+	const rest = priority.slice(1)
+	return admissible([...chosen, next])
+		? mWalkByAdmissible(admissible, rest, [...chosen, next])
+		: mWalkByAdmissible(admissible, rest, chosen)
+}
+
+const M_CLS: Record<string, string> = {
+	committed_acknowledged: "committed",
+	committed_reconciled: "committed",
+	refused: "refused",
+	not_persisted: "not_persisted",
+	commit_unresolved: "unresolved",
+	reconciliation_not_applied: "recon_not_applied",
+	reconciliation_unresolved: "recon_unresolved",
+	baseline_loaded: "baseline_loaded",
+}
+function mEventOf(e: TwlEvolutionTimelineWindow["events"][number]): MEvent {
+	return {
+		cls: M_CLS[e.eventClass] ?? "unknown",
+		fam: e.family,
+		before: e.beforeRevision ?? 0,
+		after: e.afterRevision ?? 0,
+		identityKnown: e.identityStatus === "present",
+	}
+}
+function mObsOf(w: TwlEvolutionTimelineWindow): MObs {
+	const chain = w.events
+		.filter((e) => e.eventClass === "committed_acknowledged" || e.eventClass === "committed_reconciled")
+		.map(mEventOf)
+	return {
+		chain,
+		cut: w.snapshotRevision ?? 0,
+		evicted: w.counts.evicted,
+		restored: w.coverage.reasons.includes("restored_baseline_prior_history_unknown"),
+		conflict: w.coverage.reasons.includes("conflicting_committed_identity"),
+		observerFailed: w.coverage.reasons.includes("observer_failed"),
+	}
+}
+function mOriginTokenOfWindow(w: TwlEvolutionTimelineWindow): string {
+	return M_ORIGIN_TOKENS.find((t) => w.coverage.reasons.includes(t)) ?? "origin_unknown_prior_history"
+}
+
+/** The model's frozen anchor plan, computed from the MODEL predicates only. */
+function mAnchorPlan(events: readonly MEvent[]): number[] {
+	const order: number[] = []
+	const take = (idx: number): void => {
+		if (idx < 0 || order.includes(idx)) return
+		order.push(idx)
+	}
+	take(events.findIndex((e) => mCommittedSubstantive(e)))
+	let latestRefusal = -1
+	for (let i = events.length - 1; i >= 0; i -= 1) {
+		if (mRefusalRecoveryCls(events[i]!)) {
+			latestRefusal = i
+			break
+		}
+	}
+	take(latestRefusal)
+	let latestTerminal = -1
+	for (let i = events.length - 1; i >= 0; i -= 1) {
+		if (mTerminalAuthority(events[i]!)) {
+			latestTerminal = i
+			break
+		}
+	}
+	take(latestTerminal)
+	for (let i = 0; i < events.length; i += 1) {
+		if (mCommittedSubstantive(events[i]!) && !order.includes(i)) take(i)
+	}
+	return order
+}
+
+// INDEPENDENT complete-envelope byte model (contract requirement): events +
+// conserved counts + REQUIRED metadata, serialized as exact UTF-8 JSON.
+const CARRIED_DROP = new Set<string>([
+	...M_ORIGIN_TOKENS,
+	"priority_retention_applied",
+	"priority_anchors_not_retained",
+])
+function mCandidateBytes(
+	base: TwlEvolutionTimelineWindow,
+	keepIndices: readonly number[],
+	originToken: string,
+	priorityTokens: readonly string[],
+	preExportRetained: number,
+	alreadyOmitted: number,
+): number {
+	const sorted = [...keepIndices].sort((a, b) => a - b)
+	const total = base.events.length
+	const omitted = alreadyOmitted + (total - sorted.length)
+	const truncated = omitted > 0
+	const events = sorted.map((i) => base.events[i]!).map((e) => ({ ...e, affectedRefs: [...e.affectedRefs] }))
+	const carried = base.coverage.reasons.filter((r) => !CARRIED_DROP.has(r))
+	const reasons = [
+		...new Set([
+			...carried,
+			...(truncated ? ["export_byte_budget_omitted", "emitted_history_truncated"] : []),
+			...priorityTokens,
+			originToken,
+		]),
+	]
+	const downgrade = (h: string): string => (truncated && h === "complete" ? "partial" : h)
+	const envelope: TwlEvolutionTimelineWindow = {
+		...base,
+		scope: { ...base.scope },
+		events,
+		lowerOrdinal: events.length > 0 ? events[0]!.ordinal : null,
+		upperOrdinal: events.length > 0 ? events[events.length - 1]!.ordinal : null,
+		counts: {
+			...base.counts,
+			retained: preExportRetained,
+			emittedEvents: events.length,
+			omittedForExport: omitted,
+		},
+		coverage: {
+			...base.coverage,
+			taskHistory: downgrade(base.coverage.taskHistory) as TwlEvolutionTimelineWindow["coverage"]["taskHistory"],
+			emittedHistory: downgrade(base.coverage.emittedHistory) as TwlEvolutionTimelineWindow["coverage"]["emittedHistory"],
+			reasons,
+		},
+		truncatedForExport: truncated,
+	}
+	return exactUtf8ByteLength(envelope)
+}
+
+interface ModelDecision {
+	readonly available: boolean
+	readonly ordinals: readonly number[]
+	readonly originToken: string
+	readonly priorityTokens: readonly string[]
+}
+
+/** The MODEL decides the emission for (window, cap) — no production call. */
+function mDecide(base: TwlEvolutionTimelineWindow, cap: number): ModelDecision {
+	const preExportRetained = base.counts.retained
+	const total = base.events.length
+	const alreadyOmitted = Math.max(0, preExportRetained - total)
+	const incoming = M_INCOMING[mOriginTokenOfWindow(base)] ?? "InUnknown"
+	const events = base.events.map(mEventOf)
+	const plan = mAnchorPlan(events)
+	const priority: number[] = [...plan]
+	for (let i = total - 1; i >= 0; i -= 1) if (!priority.includes(i)) priority.push(i)
+	const originIdx = events.findIndex((e) => mCommittedSubstantive(e))
+	const tokensFor = (chosen: readonly number[]): { originToken: string; priorityTokens: string[] } => {
+		const sorted = [...chosen].sort((a, b) => a - b)
+		const omitted = alreadyOmitted + (total - sorted.length)
+		const originalKept = originIdx >= 0 && sorted.includes(originIdx)
+		const originToken = ORIGIN_TOKEN[mCandidateOrigin(incoming, originalKept)]
+		const anchorKept = sorted.some((i) => plan.includes(i))
+		return { originToken, priorityTokens: mCurrentPriorityTokens(omitted, anchorKept) }
+	}
+	const admissible = (chosen: readonly number[]): boolean => {
+		const t = tokensFor(chosen)
+		return mCandidateBytes(base, chosen, t.originToken, t.priorityTokens, preExportRetained, alreadyOmitted) <= cap
+	}
+	if (!admissible([])) return { available: false, ordinals: [], originToken: "", priorityTokens: [] }
+	const chosen = mWalkByAdmissible(admissible, priority)
+	const t = tokensFor(chosen)
+	const sorted = [...chosen].sort((a, b) => a - b)
+	return {
+		available: true,
+		ordinals: sorted.map((i) => base.events[i]!.ordinal),
+		originToken: t.originToken,
+		priorityTokens: t.priorityTokens,
+	}
+}
+
+// ---- Keyed fixtures: the SAME inputs for the model and for production ----
+const R05A_KEYED_ROSTER = [
+	"complete_known_original",
+	"R1_gap",
+	"R2_missing_suffix",
+	"R3_original_omitted",
+	"no_decomposition_complete",
+	"restored_baseline",
+	"evicted_prefix",
+	"history_conflict",
+	"malformed_noncommitted_terminal",
+	"candidate_classes_recency",
+	"feasible_fallback",
+] as const
+
+function kWin(): TwlEvolutionTimelineRecorder {
+	return createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T", exportByteBudget: 128 * 1024 })
+}
+function kCommit(r: TwlEvolutionTimelineRecorder, tr: string, before: number, after: number, family: string, refs?: string[]): void {
+	r.recordCommitted({
+		reconciled: false,
+		transitionId: tr,
+		beforeRevision: before,
+		afterRevision: after,
+		family: family as never,
+		...(refs ? { affectedRefs: refs } : {}),
+	})
+}
+
+function keyedFixtures(): Array<{ key: string; window: TwlEvolutionTimelineWindow }> {
+	const out: Array<{ key: string; window: TwlEvolutionTimelineWindow }> = []
+	{
+		const r = kWin()
+		kCommit(r, "k1", 0, 1, "initialize")
+		kCommit(r, "k2", 1, 2, "propose_breakdown")
+		kCommit(r, "k3", 2, 3, "record_round")
+		out.push({ key: "complete_known_original", window: asWindow(r.freeze({ snapshotRevision: 3, snapshotOrigin: "live" })) })
+	}
+	{
+		const r = kWin()
+		kCommit(r, "g1", 0, 1, "initialize")
+		kCommit(r, "g2", 2, 3, "decompose_item")
+		out.push({ key: "R1_gap", window: asWindow(r.freeze({ snapshotRevision: 3, snapshotOrigin: "live" })) })
+	}
+	{
+		const r = kWin()
+		kCommit(r, "s1", 0, 1, "initialize")
+		out.push({ key: "R2_missing_suffix", window: asWindow(r.freeze({ snapshotRevision: 3, snapshotOrigin: "live" })) })
+	}
+	out.push({ key: "R3_original_omitted", window: r05aThreeEventWindow() })
+	{
+		const r = kWin()
+		kCommit(r, "n1", 0, 1, "initialize")
+		kCommit(r, "n2", 1, 2, "record_round")
+		out.push({ key: "no_decomposition_complete", window: asWindow(r.freeze({ snapshotRevision: 2, snapshotOrigin: "live" })) })
+	}
+	{
+		const r = kWin()
+		r.recordBaselineLoaded({ revision: 17 })
+		out.push({ key: "restored_baseline", window: asWindow(r.freeze({ snapshotRevision: 17, snapshotOrigin: "live" })) })
+	}
+	{
+		const r = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T", retainedCap: 3, exportByteBudget: 128 * 1024 })
+		kCommit(r, "e1", 0, 1, "initialize")
+		kCommit(r, "e2", 1, 2, "propose_breakdown")
+		kCommit(r, "e3", 2, 3, "record_round")
+		kCommit(r, "e4", 3, 4, "record_round")
+		kCommit(r, "e5", 4, 5, "decompose_item")
+		out.push({ key: "evicted_prefix", window: asWindow(r.freeze({ snapshotRevision: 5, snapshotOrigin: "live" })) })
+	}
+	{
+		const r = kWin()
+		kCommit(r, "h1", 0, 1, "propose_breakdown")
+		kCommit(r, "h1", 0, 9, "propose_breakdown")
+		out.push({ key: "history_conflict", window: asWindow(r.freeze({ snapshotRevision: 1, snapshotOrigin: "live" })) })
+	}
+	{
+		const r = kWin()
+		kCommit(r, "t1", 0, 1, "initialize")
+		r.recordNonCommitted({ eventClass: "refused", family: "evaluate_completion", beforeRevision: 1, afterRevision: 1 })
+		kCommit(r, "t2", 1, 1, "evaluate_completion")
+		out.push({
+			key: "malformed_noncommitted_terminal",
+			window: asWindow(r.freeze({ snapshotRevision: 1, snapshotOrigin: "live" })),
+		})
+	}
+	{
+		const r = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T", retainedCap: 50, exportByteBudget: 128 * 1024 })
+		kCommit(r, "tr-init", 0, 1, "initialize")
+		kCommit(r, "tr-bd", 1, 2, "propose_breakdown")
+		r.recordNonCommitted({ eventClass: "refused", family: "attest_semantic_completion", beforeRevision: 2, afterRevision: 2, candidateRevision: 3 })
+		for (let i = 0; i < 24; i += 1) kCommit(r, `tr-round-${i}`, i + 2, i + 3, "record_round")
+		kCommit(r, "tr-term", 26, 27, "evaluate_completion")
+		out.push({ key: "candidate_classes_recency", window: asWindow(r.freeze({ snapshotRevision: 27, snapshotOrigin: "live" })) })
+	}
+	{
+		const r = kWin()
+		kCommit(r, "f1", 0, 1, "propose_breakdown", ["raw0", "raw1", "raw2", "raw3", "raw4", "raw5", "raw6", "raw7"])
+		kCommit(r, "f2", 1, 2, "record_round")
+		out.push({ key: "feasible_fallback", window: asWindow(r.freeze({ snapshotRevision: 2, snapshotOrigin: "live" })) })
+	}
+	return out
+}
+
+// ---- 16. Keyed MODEL↔PRODUCTION comparison rows ----
+{
+	const fixtures = keyedFixtures()
+	const declared = [...R05A_KEYED_ROSTER].sort()
+	const observedKeys = fixtures.map((f) => f.key).sort()
+	const rosterExact = declared.length === observedKeys.length && declared.every((k, i) => k === observedKeys[i])
+	const PRIO_TOKENS = ["priority_retention_applied", "priority_anchors_not_retained"]
+	let capsCompared = 0
+	let availabilityMatches = 0
+	let availableCount = 0
+	let emissionMatches = 0
+	let originMatches = 0
+	let priorityMatches = 0
+	let baseOriginMatches = 0
+	let conservationOk = true
+	const mismatches: string[] = []
+	for (const fixture of fixtures) {
+		const full = exactUtf8ByteLength(fixture.window)
+		let minCap = -1
+		for (let c = 0; c <= full; c += 1) {
+			if (applyEvolutionTimelineBudget(fixture.window, c).available === true) {
+				minCap = c
+				break
+			}
+		}
+		const caps = [
+			...new Set([
+				minCap - 1,
+				minCap,
+				minCap + 1,
+				minCap + 2,
+				...Array.from({ length: 24 }, (_, i) => Math.floor(minCap + (i * (full - minCap)) / 24)),
+				full - 2,
+				full - 1,
+				full,
+				full + 1,
+			]),
+		]
+			.filter((c) => c >= 0)
+			.sort((a, b) => a - b)
+		if (ORIGIN_TOKEN[mClassifyOrigin(mObsOf(fixture.window))] === originTokenOf(fixture.window)) baseOriginMatches += 1
+		else mismatches.push(`${fixture.key}:base_origin model=${mClassifyOrigin(mObsOf(fixture.window))} prod=${originTokenOf(fixture.window)}`)
+		for (const cap of caps) {
+			const prod = applyEvolutionTimelineBudget(fixture.window, cap)
+			const model = mDecide(fixture.window, cap)
+			capsCompared += 1
+			if (prod.available !== model.available) {
+				mismatches.push(`${fixture.key}:cap=${cap} availability prod=${prod.available} model=${model.available}`)
+				continue
+			}
+			availabilityMatches += 1
+			if (prod.available !== true) continue
+			availableCount += 1
+			const pOrd = prod.events.map((e) => e.ordinal).join(",")
+			const pOrigin = originTokenOf(prod)
+			const pPriority = PRIO_TOKENS.filter((t) => prod.coverage.reasons.includes(t)).join(",")
+			if (pOrd === model.ordinals.join(",")) emissionMatches += 1
+			else mismatches.push(`${fixture.key}:cap=${cap} emission prod=${pOrd} model=${model.ordinals.join(",")}`)
+			if (pOrigin === model.originToken) originMatches += 1
+			else mismatches.push(`${fixture.key}:cap=${cap} origin prod=${pOrigin} model=${model.originToken}`)
+			if (pPriority === model.priorityTokens.join(",")) priorityMatches += 1
+			else mismatches.push(`${fixture.key}:cap=${cap} priority prod=${pPriority} model=${model.priorityTokens.join(",")}`)
+			if (
+				prod.counts.emittedEvents !== prod.events.length ||
+				prod.counts.retained !== prod.counts.emittedEvents + prod.counts.omittedForExport
+			)
+				conservationOk = false
+		}
+	}
+	// Deliberate-mismatch discriminator: a start-zero origin shortcut must be
+	// DETECTED as disagreeing with the model on the reproduced cases.
+	const startZero = (w: TwlEvolutionTimelineWindow): MOrigin => {
+		const o = mObsOf(w)
+		const hasSub = mFirstSubstantive(o.chain) < o.chain.length
+		const atZero = o.chain.length > 0 && o.chain[0]!.before === 0
+		if (hasSub) return atZero ? "KnownOriginal" : "EarliestRetained"
+		return atZero ? "NoDecompositionObserved" : "UnknownPriorHistory"
+	}
+	const shortcutDisagreements = fixtures.filter(
+		(f) => ORIGIN_TOKEN[startZero(f.window)] !== ORIGIN_TOKEN[mClassifyOrigin(mObsOf(f.window))],
+	).length
+	rows.push(
+		row(
+			"R05AKeyedModelProductionCorrespondence",
+			"the VERIFIED model functions decide the SAME keyed outcome as the ACTUAL production selector/recorder/serializer over the exercised finite domain",
+			[
+				check("roster_exact", true, rosterExact),
+				check("keys_compared", R05A_KEYED_ROSTER.length, fixtures.length),
+				check("caps_compared_positive", true, capsCompared > 0),
+				check("availability_matches", capsCompared, availabilityMatches),
+				check("available_outcomes", availableCount, originMatches),
+				check("emission_matches", availableCount, emissionMatches),
+				check("priority_matches", availableCount, priorityMatches),
+				check("base_origin_matches", fixtures.length, baseOriginMatches),
+				check("conservation_ok", true, conservationOk),
+				check("mismatches", "", mismatches.slice(0, 3).join(" | ")),
+				check("shortcut_discriminator", true, shortcutDisagreements > 0),
+			],
+			"predecessor compared production output against frozen literals only; a model/production disagreement was undetectable",
+		),
+	)
+}
+
 // ---- Run the pinned Dafny verifier ----
 const verify = spawnSync(DAFNY, ["verify", "--function-syntax:3", "--quantifier-syntax:3", MODEL], { encoding: "utf8" })
 const combined = `${verify.stdout ?? ""}\n${verify.stderr ?? ""}`
