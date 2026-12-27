@@ -1,0 +1,395 @@
+{
+ "audit": [
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/audit.opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy.log",
+   "name": "opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "auditor completed with 0 findings",
+   "sha256": "a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/audit.opd01c9c2c12.p-plus-executor-admission-successor.dfy.log",
+   "name": "opd01c9c2c12.p-plus-executor-admission-successor.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "auditor completed with 0 findings",
+   "sha256": "a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/audit.opd01c9c2c11.p-plus-decision-terminal-successor.dfy.log",
+   "name": "opd01c9c2c11.p-plus-decision-terminal-successor.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "auditor completed with 0 findings",
+   "sha256": "a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/audit.opd01c9c2c9.registered-bound-start-successor.dfy.log",
+   "name": "opd01c9c2c9.registered-bound-start-successor.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "auditor completed with 0 findings",
+   "sha256": "a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/audit.opd01c9c2c8.registered-bound-start.dfy.log",
+   "name": "opd01c9c2c8.registered-bound-start.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "auditor completed with 0 findings",
+   "sha256": "a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/audit.opd01c9c2c5.p-ownership.dfy.log",
+   "name": "opd01c9c2c5.p-ownership.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "auditor completed with 0 findings",
+   "sha256": "a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/audit.opd01c9c2c4.p-interaction.dfy.log",
+   "name": "opd01c9c2c4.p-interaction.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "auditor completed with 0 findings",
+   "sha256": "a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/audit.opd01c9c1c10.composed-owner-lifecycle.dfy.log",
+   "name": "opd01c9c1c10.composed-owner-lifecycle.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "auditor completed with 0 findings",
+   "sha256": "a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/audit.opd01c9c1c7.composed-owner-lifecycle.dfy.log",
+   "name": "opd01c9c1c7.composed-owner-lifecycle.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "auditor completed with 0 findings",
+   "sha256": "a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/audit.opd01c9c1c6.composed-owner-lifecycle.dfy.log",
+   "name": "opd01c9c1c6.composed-owner-lifecycle.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "auditor completed with 0 findings",
+   "sha256": "a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/audit.opd01c9c1c5.composed-owner-lifecycle.dfy.log",
+   "name": "opd01c9c1c5.composed-owner-lifecycle.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "auditor completed with 0 findings",
+   "sha256": "a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/audit.opd01c9c1c4.composed-owner-lifecycle.dfy.log",
+   "name": "opd01c9c1c4.composed-owner-lifecycle.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "auditor completed with 0 findings",
+   "sha256": "a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af"
+  },
+  {
+   "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification",
+    "--command",
+    "dafny",
+    "audit",
+    "opd01c9c1.accepted-owner-lifecycle.dfy"
+   ],
+   "exit": 0,
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/audit.opd01c9c1.accepted-owner-lifecycle.dfy.log",
+   "name": "opd01c9c1.accepted-owner-lifecycle.dfy",
+   "ok": true,
+   "provenance": "fresh",
+   "resultLine": "auditor completed with 0 findings",
+   "seconds": 9.36,
+   "sha256": "a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af"
+  },
+  {
+   "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification",
+    "--command",
+    "dafny",
+    "audit",
+    "opd01c3c8.terminal-admission-atomicity.dfy"
+   ],
+   "exit": 0,
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/audit.opd01c3c8.terminal-admission-atomicity.dfy.log",
+   "name": "opd01c3c8.terminal-admission-atomicity.dfy",
+   "ok": true,
+   "provenance": "fresh",
+   "resultLine": "auditor completed with 0 findings",
+   "seconds": 7.57,
+   "sha256": "a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af"
+  },
+  {
+   "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification",
+    "--command",
+    "dafny",
+    "audit",
+    "opd01c3c3.terminal-application-authority.dfy"
+   ],
+   "exit": 0,
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/audit.opd01c3c3.terminal-application-authority.dfy.log",
+   "name": "opd01c3c3.terminal-application-authority.dfy",
+   "ok": true,
+   "provenance": "fresh",
+   "resultLine": "auditor completed with 0 findings",
+   "seconds": 8.44,
+   "sha256": "a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af"
+  },
+  {
+   "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification",
+    "--command",
+    "dafny",
+    "audit",
+    "opd01c9c2c11.p-plus-decision-terminal-successor.harness.dfy"
+   ],
+   "exit": 0,
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/audit.opd01c9c2c11.p-plus-decision-terminal-successor.harness.dfy.log",
+   "name": "opd01c9c2c11.p-plus-decision-terminal-successor.harness.dfy",
+   "ok": true,
+   "provenance": "fresh",
+   "resultLine": "auditor completed with 0 findings",
+   "seconds": 14.63,
+   "sha256": "a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af"
+  },
+  {
+   "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification",
+    "--command",
+    "dafny",
+    "audit",
+    "opd01c9c2c9.registered-bound-start-successor.harness.dfy"
+   ],
+   "exit": 0,
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/audit.opd01c9c2c9.registered-bound-start-successor.harness.dfy.log",
+   "name": "opd01c9c2c9.registered-bound-start-successor.harness.dfy",
+   "ok": true,
+   "provenance": "fresh",
+   "resultLine": "auditor completed with 0 findings",
+   "seconds": 12.73,
+   "sha256": "a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af"
+  }
+ ],
+ "auditOk": 17,
+ "auditTotal": 17,
+ "closureCount": 17,
+ "note": "12 modules were completed by the pre-abort job; the remaining modules were executed fresh by this driver at the same HEAD.",
+ "subjectHead": "979ac56b73f2957d8dbc2e91a38f2d0b6c96933b",
+ "verify": [
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/verify.opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy.log",
+   "name": "opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "verifier finished with 2 verified, 0 errors",
+   "sha256": "1df8d679585efa6abfb2c7dee2cc5148cc9875d24aa315e804436d1ba924ad14"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/verify.opd01c9c2c12.p-plus-executor-admission-successor.dfy.log",
+   "name": "opd01c9c2c12.p-plus-executor-admission-successor.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "verifier finished with 4 verified, 0 errors",
+   "sha256": "27dae75369035a4787e31fab10c133ece6199aa61838a9fec78c965b65b3adec"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/verify.opd01c9c2c11.p-plus-decision-terminal-successor.dfy.log",
+   "name": "opd01c9c2c11.p-plus-decision-terminal-successor.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "verifier finished with 10 verified, 0 errors",
+   "sha256": "12a98c89857a83e4826c04d3e1b1bf15ca68928cf8b41b8295a7a33ef5eb42a4"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/verify.opd01c9c2c9.registered-bound-start-successor.dfy.log",
+   "name": "opd01c9c2c9.registered-bound-start-successor.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "verifier finished with 17 verified, 0 errors",
+   "sha256": "f19c3f36f00b9bd010e706ce400521afb2499baf7d7bd20d98aa4e6272b33727"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/verify.opd01c9c2c8.registered-bound-start.dfy.log",
+   "name": "opd01c9c2c8.registered-bound-start.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "verifier finished with 11 verified, 0 errors",
+   "sha256": "ababb4cd264aa9e9ca902aca7b228ab018a6ec712e97eaa0b04354a186486db5"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/verify.opd01c9c2c5.p-ownership.dfy.log",
+   "name": "opd01c9c2c5.p-ownership.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "verifier finished with 12 verified, 0 errors",
+   "sha256": "c7955398c065d57b01d9e9b99bf62adcb1e1ff4ae349fca93297e55a667be6cc"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/verify.opd01c9c2c4.p-interaction.dfy.log",
+   "name": "opd01c9c2c4.p-interaction.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "verifier finished with 7 verified, 0 errors",
+   "sha256": "1553a436654a53b8f4b471ef19ec0f5a20872456b6bc5881e4c272dc5e059579"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/verify.opd01c9c1c10.composed-owner-lifecycle.dfy.log",
+   "name": "opd01c9c1c10.composed-owner-lifecycle.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "verifier finished with 22 verified, 0 errors",
+   "sha256": "9e4884abbd639295ea8fe49a1584042ebb23c47382b0349cd07a450518730069"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/verify.opd01c9c1c7.composed-owner-lifecycle.dfy.log",
+   "name": "opd01c9c1c7.composed-owner-lifecycle.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "verifier finished with 5 verified, 0 errors",
+   "sha256": "0240bd60cf62fc2945db957a646a390136d4b4c9e148c7d614dbc510e2930bcd"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/verify.opd01c9c1c6.composed-owner-lifecycle.dfy.log",
+   "name": "opd01c9c1c6.composed-owner-lifecycle.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "verifier finished with 41 verified, 0 errors",
+   "sha256": "dc8c1bc61cc1718b4d34980e1e2605557ceeba02fc1ffa8d43c6661bb2ebbf16"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/verify.opd01c9c1c5.composed-owner-lifecycle.dfy.log",
+   "name": "opd01c9c1c5.composed-owner-lifecycle.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "verifier finished with 46 verified, 0 errors",
+   "sha256": "bfe114bfdeec1935b9de1d688348435f32bdf34ea0bf1b71d373a670093d1e0a"
+  },
+  {
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/verify.opd01c9c1c4.composed-owner-lifecycle.dfy.log",
+   "name": "opd01c9c1c4.composed-owner-lifecycle.dfy",
+   "ok": true,
+   "provenance": "reused from pre-abort job cmd_my6c23ckqqhzxqfn",
+   "resultLine": "verifier finished with 59 verified, 0 errors",
+   "sha256": "408854d2b4b11252b3b939545557e4cb0e199b933035c82541d89e58c8740208"
+  },
+  {
+   "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification",
+    "--command",
+    "dafny",
+    "verify",
+    "opd01c9c1.accepted-owner-lifecycle.dfy"
+   ],
+   "exit": 0,
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/verify.opd01c9c1.accepted-owner-lifecycle.dfy.log",
+   "name": "opd01c9c1.accepted-owner-lifecycle.dfy",
+   "ok": true,
+   "provenance": "fresh",
+   "resultLine": "verifier finished with 49 verified, 0 errors",
+   "seconds": 11.01,
+   "sha256": "40a5dea4d2be0343c89566bb52723f175c9d2fb904230dcc7ff1cd16adcea448"
+  },
+  {
+   "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification",
+    "--command",
+    "dafny",
+    "verify",
+    "opd01c3c8.terminal-admission-atomicity.dfy"
+   ],
+   "exit": 0,
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/verify.opd01c3c8.terminal-admission-atomicity.dfy.log",
+   "name": "opd01c3c8.terminal-admission-atomicity.dfy",
+   "ok": true,
+   "provenance": "fresh",
+   "resultLine": "verifier finished with 32 verified, 0 errors",
+   "seconds": 9.05,
+   "sha256": "6d740358f18ad5c9445c66e9d2558f33f8775d764e4477e1e9fef1deec4e711a"
+  },
+  {
+   "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification",
+    "--command",
+    "dafny",
+    "verify",
+    "opd01c3c3.terminal-application-authority.dfy"
+   ],
+   "exit": 0,
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/verify.opd01c3c3.terminal-application-authority.dfy.log",
+   "name": "opd01c3c3.terminal-application-authority.dfy",
+   "ok": true,
+   "provenance": "fresh",
+   "resultLine": "verifier finished with 70 verified, 0 errors",
+   "seconds": 8.68,
+   "sha256": "480ce5cc1da8f8642b0c642aaada34e9a4a6395caaa6ac1f3443d1e80554f233"
+  },
+  {
+   "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification",
+    "--command",
+    "dafny",
+    "verify",
+    "opd01c9c2c11.p-plus-decision-terminal-successor.harness.dfy"
+   ],
+   "exit": 0,
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/verify.opd01c9c2c11.p-plus-decision-terminal-successor.harness.dfy.log",
+   "name": "opd01c9c2c11.p-plus-decision-terminal-successor.harness.dfy",
+   "ok": true,
+   "provenance": "fresh",
+   "resultLine": "verifier finished with 2 verified, 0 errors",
+   "seconds": 12.89,
+   "sha256": "1df8d679585efa6abfb2c7dee2cc5148cc9875d24aa315e804436d1ba924ad14"
+  },
+  {
+   "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification",
+    "--command",
+    "dafny",
+    "verify",
+    "opd01c9c2c9.registered-bound-start-successor.harness.dfy"
+   ],
+   "exit": 0,
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-formal/proofs/verify.opd01c9c2c9.registered-bound-start-successor.harness.dfy.log",
+   "name": "opd01c9c2c9.registered-bound-start-successor.harness.dfy",
+   "ok": true,
+   "provenance": "fresh",
+   "resultLine": "verifier finished with 2 verified, 0 errors",
+   "seconds": 16.25,
+   "sha256": "1df8d679585efa6abfb2c7dee2cc5148cc9875d24aa315e804436d1ba924ad14"
+  }
+ ],
+ "verifyOk": 17,
+ "verifyTotal": 17
+}

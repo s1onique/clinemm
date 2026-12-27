@@ -1,0 +1,17 @@
+{
+ "assumptionCommentOnly": 9,
+ "assumptionRealFindings": 0,
+ "closureCount": 17,
+ "comment": [
+  "opd01c9c2c11.p-plus-decision-terminal-successor.dfy:46:// functions. No `assume`, no `{:axiom}`, no `verify false`, no weakened",
+  "opd01c9c2c11.p-plus-decision-terminal-successor.dfy:209:  // `assume`, no `{:axiom}`, no `verify false`. The frozen C9 L0..L7 (and the",
+  "opd01c9c2c12.p-plus-executor-admission-successor.dfy:32:// `{:axiom}`, no `verify false`, no weakened inherited invariant.",
+  "opd01c9c2c12.p-plus-executor-admission-successor.dfy:88:  // C12 SUCCESSOR LEMMAS. No `assume`, no `{:axiom}`, no `verify false`.",
+  "opd01c9c2c5.p-ownership.dfy:49:// `verify false`, and no weakened inherited invariant is introduced here.",
+  "opd01c9c2c8.registered-bound-start.dfy:40:// No `assume`, no `{:axiom}`, no `verify false`, no weakened inherited",
+  "opd01c9c2c8.registered-bound-start.dfy:153:  // B1/B2 LEMMAS. No `assume`, no `{:axiom}`, no `verify false`.",
+  "opd01c9c2c9.registered-bound-start-successor.dfy:51:// functions. No `assume`, no `{:axiom}`, no `verify false`, no weakened",
+  "opd01c9c2c9.registered-bound-start-successor.dfy:228:  // `assume`, no `{:axiom}`, no `verify false`. The frozen C8 L1..L5 remain"
+ ],
+ "real": []
+}
