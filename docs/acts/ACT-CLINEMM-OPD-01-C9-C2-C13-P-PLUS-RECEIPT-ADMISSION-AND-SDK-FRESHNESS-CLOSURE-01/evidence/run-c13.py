@@ -153,7 +153,8 @@ def capture_core_identity(root):
         "const fs=require('fs');const real=fs.realpathSync(p);"
         "console.log(JSON.stringify({entry:p,realpath:real}));"
     )
-    proc = subprocess.run(["node", "-e", probe], cwd=root, capture_output=True, text=True)
+    proc = subprocess.run(nix_cmd(root, ["node", "-e", probe]), cwd=root,
+                          capture_output=True, text=True)
     info = {"exit": proc.returncode, "raw": (proc.stdout or "").strip(),
             "stderr": (proc.stderr or "").strip()}
     entry = None
