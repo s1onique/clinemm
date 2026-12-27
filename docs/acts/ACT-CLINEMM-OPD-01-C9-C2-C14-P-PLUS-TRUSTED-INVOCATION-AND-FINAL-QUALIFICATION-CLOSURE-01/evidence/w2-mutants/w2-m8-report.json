@@ -1,0 +1,24 @@
+{
+ "closureCount": 17,
+ "m8": {
+  "buildExit": 0,
+  "class": "COMPILED_SEMANTIC_MISMATCH",
+  "comparatorArgv": [
+   "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+   "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/opd01c9c2c11.p-plus-correspondence-comparator.ts",
+   "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-mutants/m8_expected_mut.raw",
+   "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w1b-baseline/observed.log"
+  ],
+  "comparatorExit": 1,
+  "comparatorOutputHead": "{\n \"requiredRows\": 9,\n \"executedRows\": 9,\n \"requiredFields\": 216,\n \"comparedFields\": 216,\n \"passedFields\": 210,\n \"problems\": [\n  \"expected:C11_POS_08_EFFECTIVE_COMMITTED_SETTLEMENT:normWrites: value 6 is BELOW the declared floor 7\",\n  \"expected:C11_POS_08_EFFECTIVE_COMMITTED_SETTLEMENT:settlements: value 0 is BELOW the declared floor 1\"\n ],\n \"mismatches\": 6,\n \"status\": \"RED\",\n \"rows\": [\n  {\n   \"id",
+  "desc": "compiled harness does not exercise the settlement boundary",
+  "harnessVerifyExit": 0,
+  "harnessVerifyLine": "Dafny program verifier finished with 2 verified, 0 errors",
+  "id": "M8",
+  "mutSha256": "2d0a522d516a8877912b7d15292826d256e2f36453e313d38aba93906d344d41",
+  "rejected": true,
+  "runExit": 0
+ },
+ "sub": "m8",
+ "subjectHead": "f351c6c138e2a3357cd5d0ea18104a4f8e5a2ff1"
+}

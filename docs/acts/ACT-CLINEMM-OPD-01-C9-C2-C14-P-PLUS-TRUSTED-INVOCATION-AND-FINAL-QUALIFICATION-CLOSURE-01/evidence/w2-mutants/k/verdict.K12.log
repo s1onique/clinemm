@@ -1,0 +1,81 @@
+{
+ "requiredRows": 9,
+ "executedRows": 9,
+ "requiredFields": 216,
+ "comparedFields": 216,
+ "passedFields": 215,
+ "problems": [],
+ "mismatches": 1,
+ "status": "RED",
+ "rows": [
+  {
+   "id": "C11_POS_00_PRE_ACTIVATION",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_01_ACTIVATED_STREAMING",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_02_BOUND_A_PRE_APPROVAL",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_03_LIVE_APPROVAL_MINTED",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_04_APPROVAL_RESOLVED_YES_CONSUMED",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_05_EXECUTOR_ADMITTED",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_06_SAME_RUN_CONTINUATION",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_07_TERMINAL_DELIVERED_ADMITTED",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_08_EFFECTIVE_COMMITTED_SETTLEMENT",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 23,
+   "mismatches": [
+    {
+     "field": "writer",
+     "expected": "session-event-turn-complete-resumable-straggler-preserve",
+     "observed": "unknown-legacy-writer"
+    }
+   ]
+  }
+ ]
+}

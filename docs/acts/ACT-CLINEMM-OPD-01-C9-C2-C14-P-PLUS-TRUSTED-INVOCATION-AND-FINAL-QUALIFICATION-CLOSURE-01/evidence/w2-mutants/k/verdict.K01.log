@@ -1,0 +1,79 @@
+{
+ "requiredRows": 9,
+ "executedRows": 8,
+ "requiredFields": 192,
+ "comparedFields": 192,
+ "passedFields": 192,
+ "problems": [
+  "observed:C11_POS_04_APPROVAL_RESOLVED_YES_CONSUMED: DUPLICATE row id",
+  "observed: missing required row \"C11_POS_05_EXECUTOR_ADMITTED\"",
+  "observed: row order [\"C11_POS_00_PRE_ACTIVATION\",\"C11_POS_01_ACTIVATED_STREAMING\",\"C11_POS_02_BOUND_A_PRE_APPROVAL\",\"C11_POS_03_LIVE_APPROVAL_MINTED\",\"C11_POS_04_APPROVAL_RESOLVED_YES_CONSUMED\",\"C11_POS_06_SAME_RUN_CONTINUATION\",\"C11_POS_07_TERMINAL_DELIVERED_ADMITTED\",\"C11_POS_08_EFFECTIVE_COMMITTED_SETTLEMENT\"] does not match the declared roster order"
+ ],
+ "mismatches": 0,
+ "status": "RED",
+ "rows": [
+  {
+   "id": "C11_POS_00_PRE_ACTIVATION",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_01_ACTIVATED_STREAMING",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_02_BOUND_A_PRE_APPROVAL",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_03_LIVE_APPROVAL_MINTED",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_04_APPROVAL_RESOLVED_YES_CONSUMED",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_05_EXECUTOR_ADMITTED",
+   "kind": "SNAPSHOT",
+   "compared": 0,
+   "passed": 0,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_06_SAME_RUN_CONTINUATION",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_07_TERMINAL_DELIVERED_ADMITTED",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_08_EFFECTIVE_COMMITTED_SETTLEMENT",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  }
+ ]
+}

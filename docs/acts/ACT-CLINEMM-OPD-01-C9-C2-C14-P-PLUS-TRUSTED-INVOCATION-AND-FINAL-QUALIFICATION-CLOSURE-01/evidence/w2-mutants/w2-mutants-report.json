@@ -1,0 +1,103 @@
+{
+ "closureCount": 17,
+ "mutants": [
+  {
+   "baseSha256": "6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc",
+   "changed": true,
+   "class": "PROOF_KILL",
+   "desc": "live-slot guard removed from OpDecisionYes",
+   "edit": {
+    "new": "if false then o",
+    "old": "if o.c9.approvalSlot == 0 then o"
+   },
+   "firstError": "opd01c9c2c11.p-plus-decision-terminal-successor.dfy(249,2): Error: a postcondition could not be proved on this return path",
+   "id": "M1",
+   "kill": true,
+   "mutSha256": "d7a01314e2d2718a1dd1dadb979d953121143c63837defe502eb447c003dbb89",
+   "resultLine": "Dafny program verifier finished with 9 verified, 1 error",
+   "verifyExit": 4
+  },
+  {
+   "baseSha256": "6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc",
+   "changed": true,
+   "class": "PROOF_KILL",
+   "desc": "owner equality removed from OpTerminal condition",
+   "edit": {
+    "new": "if occ != 0 then",
+    "old": "if occ == C5.OwnerOcc(o.c9.comp) && occ != 0 then"
+   },
+   "firstError": "opd01c9c2c11.p-plus-decision-terminal-successor.dfy(308,2): Error: a postcondition could not be proved on this return path",
+   "id": "M5",
+   "kill": true,
+   "mutSha256": "9bfd3c012e0d03fe86d94b6373a7b0cba0ebd254a5a3d4c3bb00bd23b0aad4c2",
+   "resultLine": "Dafny program verifier finished with 9 verified, 1 error",
+   "verifyExit": 4
+  },
+  {
+   "baseSha256": "6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc",
+   "changed": true,
+   "class": "PROOF_KILL",
+   "desc": "duplicate consumption: slot not cleared by the resolve",
+   "edit": {
+    "new": "approvalSlot := o.c9.approvalSlot,",
+    "old": "approvalSlot := 0,"
+   },
+   "firstError": "opd01c9c2c11.p-plus-decision-terminal-successor.dfy(235,2): Error: a postcondition could not be proved on this return path",
+   "id": "M2",
+   "kill": true,
+   "mutSha256": "93c4873711dbd980947db88374229dd2b75b07d5fd068a9bc261d014bdd1158d",
+   "resultLine": "Dafny program verifier finished with 8 verified, 2 errors",
+   "verifyExit": 4
+  },
+  {
+   "baseSha256": "6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc",
+   "changed": true,
+   "class": "PROOF_KILL",
+   "desc": "spurious extra committed write on the same-run continuation",
+   "edit": {
+    "new": "emitted := o.c9.emitted + 1, normWrites := o.c9.normWrites + 1,",
+    "old": "emitted := o.c9.emitted + 1,"
+   },
+   "firstError": "opd01c9c2c11.p-plus-decision-terminal-successor.dfy(290,2): Error: a postcondition could not be proved on this return path",
+   "id": "M4",
+   "kill": true,
+   "mutSha256": "77dddfc4470f669afbd7d758396e597e88f80f828aa99a83a57107f258d68df4",
+   "resultLine": "Dafny program verifier finished with 9 verified, 1 error",
+   "verifyExit": 4
+  },
+  {
+   "baseSha256": "6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc",
+   "changed": true,
+   "class": "PROOF_KILL",
+   "desc": "wrong terminal phase mapping (yield branch -> streaming)",
+   "edit": {
+    "new": "phase := M9.PhaseStreaming(),",
+    "old": "phase := PhaseAwaitingFollowup(),"
+   },
+   "firstError": "opd01c9c2c11.p-plus-decision-terminal-successor.dfy(334,2): Error: a postcondition could not be proved on this return path",
+   "id": "M6",
+   "kill": true,
+   "mutSha256": "e63cb562815434a2ad50224152484d3552fb58a467734523edc94606e986b64c",
+   "resultLine": "Dafny program verifier finished with 9 verified, 1 error",
+   "verifyExit": 4
+  },
+  {
+   "baseSha256": "6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc",
+   "changed": true,
+   "class": "PROOF_KILL",
+   "desc": "duplicate effective settlement multiplicity",
+   "edit": {
+    "new": "o.terminalRejected, 2, o.settledWlog + [WTerminalYield()])",
+    "old": "o.terminalRejected, 1, o.settledWlog + [WTerminalYield()])"
+   },
+   "firstError": "opd01c9c2c11.p-plus-decision-terminal-successor.dfy(334,2): Error: a postcondition could not be proved on this return path",
+   "id": "M7",
+   "kill": true,
+   "mutSha256": "658322418e1a3288173dad61e3bf9dbb35c5ab787da6e0280f347055243fcc1b",
+   "resultLine": "Dafny program verifier finished with 8 verified, 2 errors",
+   "verifyExit": 4
+  }
+ ],
+ "sub": "mutants",
+ "subjectHead": "f351c6c138e2a3357cd5d0ea18104a4f8e5a2ff1"
+}

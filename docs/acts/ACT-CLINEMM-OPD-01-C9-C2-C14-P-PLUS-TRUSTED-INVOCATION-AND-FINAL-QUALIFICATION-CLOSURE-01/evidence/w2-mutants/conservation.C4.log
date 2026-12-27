@@ -1,0 +1,26 @@
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+stdout | src/sdk/__tests__/opd01c9c2c4.p-interaction-correspondence.test.ts > C9-C2-C4 P+ — actual Controller.askResponse matched bound YES > resolves the live approval once, admits the executor and conserves the accepted owner
+OPD01C9C2C4_OBSERVED_ROWS_BEGIN
+P_PLUS_00_A_PENDING|phase=awaiting_approval|writer=unknown-legacy-writer|execPos=0|dispatch=0|aSlotPresent=true
+P_PLUS_01_RESPOND_YES|phase=streaming|writer=interaction-resolve-tool-approval-yes-no|execPos=1|dispatch=0|aSlotPresent=false
+OPD01C9C2C4_OBSERVED_ROWS_END
+
+ ✓ src/sdk/__tests__/opd01c9c2c4.p-interaction-correspondence.test.ts (1 test) 57ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  00:19:12
+   Duration  8.19s (transform 5.19s, setup 2.96s, import 5.09s, tests 57ms, environment 0ms)
+
+(node:75234) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+(node:75281) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/opd01c9c2c4.p-interaction-correspondence.test.ts > C9-C2-C4 P+ — actual Controller.askResponse matched bound YES > resolves the live approval once, admits the executor and conserves the accepted owner
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+

@@ -1,0 +1,161 @@
+{
+ "closureCount": 17,
+ "k": [
+  {
+   "class": "REFUSED",
+   "comparatorExit": 1,
+   "detail": "observed:C11_POS_04_APPROVAL_RESOLVED_YES_CONSUMED: DUPLICATE row id;observed: missing required row \"C11_POS_05_EXECUTOR_ADMITTED\"",
+   "id": "K01",
+   "inputChanged": true,
+   "inputSha256": "e90da4f49eec221f9c15b9473e3c1558f93b0f50a4c445170f3c41a1cc541c91",
+   "refused": true,
+   "rowsConsumed": 8,
+   "transform": "CHANGED=yes occurrences=1 | row 05 id rewritten to the row 04 id (duplicate row id)"
+  },
+  {
+   "class": "REFUSED",
+   "comparatorExit": 1,
+   "detail": "observed: missing required row \"C11_POS_06_SAME_RUN_CONTINUATION\";observed: row order [\"C11_POS_00_PRE_ACTIVATION\",\"C11_POS_01_ACTIVATED_STREAMING\",\"C11_POS_02_BOUND_A_PRE_APPROVAL\",\"C11_POS_03_LIVE_APPROVAL_MINTED\",\"C11_POS_04_APPROVAL_RESOLVED_YES_CONSUMED\",\"C11_POS_05_EXECUTOR_ADMITTED\",\"C11_POS_07_TERMINAL_DELIVERED_ADMITTED\",\"C11_POS_08_EFFECTIVE_COMMITTED_SETTLEMENT\"] does not match the declared roster order",
+   "id": "K02",
+   "inputChanged": true,
+   "inputSha256": "4ca267674a22274a366f488b5e1ee59c2e90fb89d1bbf7b2c2539d73cc5f77f3",
+   "refused": true,
+   "rowsConsumed": 8,
+   "transform": "CHANGED=yes occurrences=1 | the C11_POS_06 row line was removed"
+  },
+  {
+   "class": "REFUSED",
+   "comparatorExit": 1,
+   "detail": "observed:C11_POS_99_EXTRA: row id is NOT in the declared roster (extra row)",
+   "id": "K03",
+   "inputChanged": true,
+   "inputSha256": "d33b2f7925f85e8434410f63e5e0e424d01cce2a478a4f4b0a8f18868c7d3581",
+   "refused": true,
+   "rowsConsumed": 9,
+   "transform": "CHANGED=yes occurrences=1 | an undeclared extra row C11_POS_99_EXTRA was appended"
+  },
+  {
+   "class": "REFUSED",
+   "comparatorExit": 1,
+   "detail": "observed:C11_POS_05_EXECUTOR_ADMITTED:executor: value 0 is BELOW the declared floor 1;observed: row order [\"C11_POS_00_PRE_ACTIVATION\",\"C11_POS_01_ACTIVATED_STREAMING\",\"C11_POS_02_BOUND_A_PRE_APPROVAL\",\"C11_POS_03_LIVE_APPROVAL_MINTED\",\"C11_POS_05_EXECUTOR_ADMITTED\",\"C11_POS_04_APPROVAL_RESOLVED_YES_CONSUMED\",\"C11_POS_06_SAME_RUN_CONTINUATION\",\"C11_POS_07_TERMINAL_DELIVERED_ADMITTED\",\"C11_POS_08_EFFECTIVE_COMMITTED_SETTLEMENT\"] does not match the declared roster order",
+   "id": "K04",
+   "inputChanged": true,
+   "inputSha256": "d3b2d8b0506a94996a95f6d4a425290437b53e26a8a3c06a9011eb02991eebe7",
+   "refused": true,
+   "rowsConsumed": 9,
+   "transform": "CHANGED=yes occurrences=1 | the row 04 and row 05 identities were swapped (row order defect)"
+  },
+  {
+   "class": "REFUSED",
+   "comparatorExit": 1,
+   "detail": "observed:C11_POS_02_BOUND_A_PRE_APPROVAL:gen: expected a natural, got \"x\"",
+   "id": "K05",
+   "inputChanged": true,
+   "inputSha256": "91a933ca4d03e46b9df7b90e2afc8ca492509f75ae249a7da780cb09dda8590a",
+   "refused": true,
+   "rowsConsumed": 9,
+   "transform": "CHANGED=yes occurrences=1 | gen=2 was rewritten to gen=x (non-natural)"
+  },
+  {
+   "class": "REFUSED",
+   "comparatorExit": 1,
+   "detail": "observed:C11_POS_01_ACTIVATED_STREAMING:phase: value \"bogus\" is outside the closed vocabulary",
+   "id": "K06",
+   "inputChanged": true,
+   "inputSha256": "938b828be939dca850ce87a24fd0068c199043f335fe6fe158befe336cb3155b",
+   "refused": true,
+   "rowsConsumed": 9,
+   "transform": "CHANGED=yes occurrences=1 | phase=streaming was rewritten to phase=bogus"
+  },
+  {
+   "class": "REFUSED",
+   "comparatorExit": 1,
+   "detail": "observed:C11_POS_02_BOUND_A_PRE_APPROVAL: DUPLICATE field key \"gen\"",
+   "id": "K07",
+   "inputChanged": true,
+   "inputSha256": "f2015a6ca56c45867ad8728aa5f558d2752f0a48f35537892a229a0530a1c7fc",
+   "refused": true,
+   "rowsConsumed": 9,
+   "transform": "CHANGED=yes occurrences=1 | the gen field key was duplicated in one row"
+  },
+  {
+   "class": "REFUSED",
+   "comparatorExit": 1,
+   "detail": "observed:C11_POS_02_BOUND_A_PRE_APPROVAL: UNDECLARED field \"extra\";observed:C11_POS_02_BOUND_A_PRE_APPROVAL: field order [\"status\",\"ownerBound\",\"ownerOcc\",\"pending\",\"gen\",\"dispOcc\",\"phase\",\"writer\",\"normWrites\",\"wlog\",\"registered\",\"listenersTotal\",\"authorityListeners\",\"emitted\",\"fanoutInvocations\",\"authorityDeliveries\",\"approvalSlot\",\"approvalWriters\",\"executor\",\"approved\",\"admit\",\"settlements\",\"settledWriters\",\"iterationsStarted\",\"extra\"] does not match the declared order",
+   "id": "K08",
+   "inputChanged": true,
+   "inputSha256": "43a78f8c94197af3398359515b2cdfb5d11224e502d7e034a0db0c3bbc281905",
+   "refused": true,
+   "rowsConsumed": 9,
+   "transform": "CHANGED=yes occurrences=1 | an undeclared field |extra=1 was appended to one row"
+  },
+  {
+   "class": "REFUSED",
+   "comparatorExit": 1,
+   "detail": "observed:raw: approvalRequestId is NOT distinct from runId (identity collapse)",
+   "id": "K09",
+   "inputChanged": true,
+   "inputSha256": "ca6a26acc74d4377fa739fa00b01b761b6c073e2c7305191365d416f5bddfd22",
+   "refused": true,
+   "rowsConsumed": 0,
+   "transform": "CHANGED=yes occurrences=1 | approvalRequestId := that block's runId ('run_PQ6sS1nJ')"
+  },
+  {
+   "class": "REFUSED",
+   "comparatorExit": 1,
+   "detail": "observed:C11_POS_02_BOUND_A_PRE_APPROVAL:ownerOcc: value 0 is BELOW the declared floor 11",
+   "id": "K10",
+   "inputChanged": true,
+   "inputSha256": "58eed2cde7e2a001969a514354aa790f6fb9f25c5152d67b37dac505c89d65c9",
+   "refused": true,
+   "rowsConsumed": 9,
+   "transform": "CHANGED=yes occurrences=1 | ownerOcc=11 was rewritten to ownerOcc=0"
+  },
+  {
+   "class": "REFUSED",
+   "comparatorExit": 1,
+   "detail": "",
+   "id": "K11",
+   "inputChanged": true,
+   "inputSha256": "8e2e3253a9175358e53731e260e6f40aa2a7cf50c3c4bde59f9ce7cb5610a6a9",
+   "refused": true,
+   "rowsConsumed": 9,
+   "transform": "CHANGED=yes occurrences=1 | approved=yes was rewritten to approved=no"
+  },
+  {
+   "class": "REFUSED",
+   "comparatorExit": 1,
+   "detail": "",
+   "id": "K12",
+   "inputChanged": true,
+   "inputSha256": "1eecfebb590a4e7e24de19ab90497cc77fbe18184a25f8a879b1ea7eb9de2b78",
+   "refused": true,
+   "rowsConsumed": 9,
+   "transform": "CHANGED=yes occurrences=1 | the terminal writer was replaced by unknown-legacy-writer"
+  },
+  {
+   "class": "REFUSED",
+   "comparatorExit": 1,
+   "detail": "",
+   "id": "K13",
+   "inputChanged": true,
+   "inputSha256": "4525129270c184f24ad6acd3358e3409e7e84f9a31ad66d18c5963720b5584ed",
+   "refused": true,
+   "rowsConsumed": 9,
+   "transform": "CHANGED=yes occurrences=1 | settlements=1 was rewritten to settlements=2"
+  },
+  {
+   "class": "REFUSED",
+   "comparatorExit": 1,
+   "detail": "observed:C11_POS_08_EFFECTIVE_COMMITTED_SETTLEMENT:settlements: value 0 is BELOW the declared floor 1",
+   "id": "K14",
+   "inputChanged": true,
+   "inputSha256": "e62c56ed3ce40e7f29ab6dabfcb1593dda36ed4f9110facccd75c7d99c8d37e5",
+   "refused": true,
+   "rowsConsumed": 9,
+   "transform": "CHANGED=yes occurrences=1 | settlements=1 was rewritten to settlements=0"
+  }
+ ],
+ "sub": "k",
+ "subjectHead": "f351c6c138e2a3357cd5d0ea18104a4f8e5a2ff1"
+}

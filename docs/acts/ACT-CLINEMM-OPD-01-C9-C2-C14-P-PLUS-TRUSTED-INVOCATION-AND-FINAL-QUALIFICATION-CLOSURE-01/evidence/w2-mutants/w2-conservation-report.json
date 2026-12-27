@@ -1,0 +1,45 @@
+{
+ "closureCount": 17,
+ "conservation": [
+  {
+   "argv": [
+    "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+    "x",
+    "vitest",
+    "run",
+    "--root",
+    "apps/vscode",
+    "apps/vscode/src/sdk/__tests__/opd01c9c2c8.registered-transport-and-bound-start-correspondence.test.ts"
+   ],
+   "exit": 0,
+   "filesPassed": 1,
+   "green": true,
+   "label": "C8",
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-mutants/conservation.C8.log",
+   "test": "apps/vscode/src/sdk/__tests__/opd01c9c2c8.registered-transport-and-bound-start-correspondence.test.ts",
+   "testsPassed": 2,
+   "testsTotal": 2
+  },
+  {
+   "argv": [
+    "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+    "x",
+    "vitest",
+    "run",
+    "--root",
+    "apps/vscode",
+    "apps/vscode/src/sdk/__tests__/opd01c9c2c4.p-interaction-correspondence.test.ts"
+   ],
+   "exit": 0,
+   "filesPassed": 1,
+   "green": true,
+   "label": "C4",
+   "log": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-mutants/conservation.C4.log",
+   "test": "apps/vscode/src/sdk/__tests__/opd01c9c2c4.p-interaction-correspondence.test.ts",
+   "testsPassed": 1,
+   "testsTotal": 1
+  }
+ ],
+ "sub": "conservation",
+ "subjectHead": "f351c6c138e2a3357cd5d0ea18104a4f8e5a2ff1"
+}

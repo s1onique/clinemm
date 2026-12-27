@@ -1,0 +1,109 @@
+{
+ "requiredRows": 9,
+ "executedRows": 9,
+ "requiredFields": 216,
+ "comparedFields": 216,
+ "passedFields": 210,
+ "problems": [
+  "expected:C11_POS_08_EFFECTIVE_COMMITTED_SETTLEMENT:normWrites: value 6 is BELOW the declared floor 7",
+  "expected:C11_POS_08_EFFECTIVE_COMMITTED_SETTLEMENT:settlements: value 0 is BELOW the declared floor 1"
+ ],
+ "mismatches": 6,
+ "status": "RED",
+ "rows": [
+  {
+   "id": "C11_POS_00_PRE_ACTIVATION",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_01_ACTIVATED_STREAMING",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_02_BOUND_A_PRE_APPROVAL",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_03_LIVE_APPROVAL_MINTED",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_04_APPROVAL_RESOLVED_YES_CONSUMED",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_05_EXECUTOR_ADMITTED",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_06_SAME_RUN_CONTINUATION",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_07_TERMINAL_DELIVERED_ADMITTED",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 24,
+   "mismatches": []
+  },
+  {
+   "id": "C11_POS_08_EFFECTIVE_COMMITTED_SETTLEMENT",
+   "kind": "SNAPSHOT",
+   "compared": 24,
+   "passed": 18,
+   "mismatches": [
+    {
+     "field": "phase",
+     "expected": "streaming",
+     "observed": "awaiting_followup"
+    },
+    {
+     "field": "writer",
+     "expected": "interaction-resolve-tool-approval-yes-no",
+     "observed": "session-event-turn-complete-resumable-straggler-preserve"
+    },
+    {
+     "field": "normWrites",
+     "expected": "6",
+     "observed": "7"
+    },
+    {
+     "field": "wlog",
+     "expected": "controller-epoch-transition-reseed,task-start-init-task,interaction-handle-tool-approval,unknown-legacy-writer,controller-ask-response,interaction-resolve-tool-approval-yes-no",
+     "observed": "controller-epoch-transition-reseed,task-start-init-task,interaction-handle-tool-approval,unknown-legacy-writer,controller-ask-response,interaction-resolve-tool-approval-yes-no,session-event-turn-complete-resumable-straggler-preserve"
+    },
+    {
+     "field": "settlements",
+     "expected": "0",
+     "observed": "1"
+    },
+    {
+     "field": "settledWriters",
+     "expected": "",
+     "observed": "session-event-turn-complete-resumable-straggler-preserve"
+    }
+   ]
+  }
+ ]
+}
