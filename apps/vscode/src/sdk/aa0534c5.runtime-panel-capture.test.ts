@@ -1082,7 +1082,8 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 			await authorizeAndVerify(s, ["dafny"])
 			const tools = await createVscodeExtraTools(mcpHubStub, {
 				cwd: WORKSPACE_ROOT,
-				getTerminalManager: () => createInertTerminalManager() as never,
+				// C8: the E08 fixture's nonzero exit is EXPLICIT (exit code 1).
+				getTerminalManager: () => createInertTerminalManager(1) as never,
 				toolchainReadinessObservationProvider: s.provider,
 				toolchainExecutionEnvironmentProvider: s.executionEnvironment,
 			})
