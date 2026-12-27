@@ -122,21 +122,23 @@ def capture_toolchain(root, scratch):
         "nodeVersion": "",
         "exit": proc.returncode,
     }
-    for line in out.splitlines():
-        s = line.strip()
+    lines = [ln.strip() for ln in out.splitlines()]
+    for i, s in enumerate(lines):
         if s.startswith("DAFNY="):
             tc["dafnyPath"] = s.split("=", 1)[1]
+            # `dafny --version` prints a bare version on the following line
+            for nxt in lines[i + 1:i + 3]:
+                if nxt and all(ch.isdigit() or ch == "." for ch in nxt):
+                    tc["dafnyVersion"] = nxt
+                    break
         if s.startswith("Z3="):
             tc["z3Path"] = s.split("=", 1)[1]
         if s.startswith("NODE="):
             tc["nodePath"] = s.split("=", 1)[1]
-        if "Dafny " in s and not tc["dafnyVersion"]:
-            tc["dafnyVersion"] = s
         if s.startswith("Z3 version"):
             tc["z3Version"] = s
-        if s.startswith("v22") or s.startswith("v2"):
-            if not tc["nodeVersion"]:
-                tc["nodeVersion"] = s
+        if s.startswith("v2") and not tc["nodeVersion"]:
+            tc["nodeVersion"] = s
     return tc
 
 
