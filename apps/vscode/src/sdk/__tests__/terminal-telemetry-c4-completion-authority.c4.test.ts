@@ -1233,5 +1233,93 @@ describe("C4 Panel G — the accepted timing row is immutable through the real s
 		expect(afterDuplicate).toHaveLength(1)
 		expect(countFooters(afterDuplicate[0].terminalTelemetryReport!.markdown)).toBe(1)
 		expect(JSON.stringify(afterDuplicate[0].terminalTelemetryReport)).toBe(originalBytes)
+
+		// ---- 10. the ACTUAL history reopen AFTER the advance ----
+		// TWL C5 (W2): step 4 reopened the row BEFORE anything had moved. This
+		// runs the REAL history-reopen consumer a SECOND time, on the ORIGINAL
+		// on-disk row, AFTER the wall clock, the OBS05 accounting and the LIVE
+		// Ledger have all genuinely advanced — the true chronology boundary.
+		//
+		// WHY THIS IS A REAL DISCRIMINATOR. `showTaskWithId` resolves the
+		// persisted transcript through the REAL reader (`readUiMessages`) and
+		// installs it into a NEW real `TaskProxy` / `MessageStateHandler`; it
+		// runs neither the capture composition nor the report resolver. The
+		// publishing coordinator's counter (`h.captureClockReads()`) therefore
+		// observes only the PUBLISHING object, not this distinct restore
+		// object — so the call-level discriminator here is the WALL CLOCK: for
+		// the duration of the reopen the system `Date` is faked to a distinct
+		// instant, so any restore-boundary re-sampling of `new Date()` would
+		// have to surface THAT instant in the restored anchor, and any
+		// regression to the newer fresh capture anchor would surface that one.
+		const REOPEN_FAKE_SYSTEM_MS = Date.UTC(2031, 5, 1, 12, 0, 0)
+		const reopenFakeAnchor = new Date(REOPEN_FAKE_SYSTEM_MS).toISOString()
+		const originalAnchor = original.taskTiming!.reportCapturedAt!
+		// Positive controls: the three anchors are genuinely DISTINCT, so the
+		// assertions below cannot pass by coincidence.
+		expect(originalAnchor).not.toBe(reopenFakeAnchor)
+		expect(originalAnchor).not.toBe(fresh!.reportCapturedAt)
+		expect(fresh!.reportCapturedAt).not.toBe(reopenFakeAnchor)
+
+		let postAdvanceTask: TaskProxy | undefined
+		vi.useFakeTimers({ toFake: ["Date"] })
+		try {
+			vi.setSystemTime(REOPEN_FAKE_SYSTEM_MS)
+			const postAdvance = makeRestoreControl()
+			await postAdvance.control.showTaskWithId(TASK_ID)
+			postAdvanceTask = postAdvance.restoredTask()
+		} finally {
+			vi.useRealTimers()
+		}
+
+		// the restore body really ran: a NEW proxy with a REAL message-state
+		// handler (never the pre-reopen closure / the old in-memory array)
+		expect(postAdvanceTask).toBeDefined()
+		expect(postAdvanceTask).not.toBe(reopenedTask)
+		const postAdvanceRows = postAdvanceTask!.messageStateHandler.getClineMessages()
+		const postAdvanceAccepted = postAdvanceRows.find((m) => m.isAuthoritativelyCompletedResult === true)
+		expect(postAdvanceAccepted).toBeDefined()
+		// SAME ORIGINAL ROW IDENTITY (timestamp), not a re-published row
+		expect(postAdvanceAccepted!.ts).toBe(publishedTs)
+		expect(postAdvanceAccepted!.type).toBe(accepted.type)
+		expect(postAdvanceAccepted!.say).toBe(accepted.say)
+		// BYTE-EXACT old report JSON, Markdown and ONE footer
+		expect(JSON.stringify(postAdvanceAccepted!.terminalTelemetryReport)).toBe(originalBytes)
+		expect(postAdvanceAccepted!.terminalTelemetryReport!.markdown).toBe(originalMarkdown)
+		expect(countFooters(postAdvanceAccepted!.terminalTelemetryReport!.markdown)).toBe(1)
+		// STRUCTURED timing survives: anchors, elapsed and coverage
+		expect(postAdvanceAccepted!.terminalTelemetryReport!.taskTiming).toEqual(original.taskTiming)
+		expect(postAdvanceAccepted!.terminalTelemetryReport!.taskTiming!.reportCapturedAt).toBe(originalAnchor)
+		expect(postAdvanceAccepted!.terminalTelemetryReport!.taskTiming!.duration).toEqual({
+			elapsedMs: 1_250,
+			activeMs: 1_250,
+			waitingMs: 0,
+			unknownMs: 0,
+			coverage: "complete",
+		})
+		// the ORIGINAL Ledger revision, not the advanced one
+		expect(postAdvanceAccepted!.terminalTelemetryReport!.ledgerRevision).toBe(original.ledgerRevision)
+		expect(postAdvanceAccepted!.terminalTelemetryReport!.ledgerRevision).not.toBe(advancedRevision)
+		// NO recapture at the restore boundary: neither the faked reopen clock
+		// nor the newer fresh-capture anchor reached the restored row
+		expect(postAdvanceAccepted!.terminalTelemetryReport!.taskTiming!.reportCapturedAt).not.toBe(reopenFakeAnchor)
+		expect(postAdvanceAccepted!.terminalTelemetryReport!.taskTiming!.reportCapturedAt).not.toBe(fresh!.reportCapturedAt)
+		expect(postAdvanceAccepted!.terminalTelemetryReport!.markdown).not.toContain(reopenFakeAnchor)
+		// no timing on the resume ask the restore synthesizes, one footer overall
+		const postAdvanceResumeAsk = postAdvanceRows.find((m) => m.type === "ask" && m.ask === "resume_completed_task")
+		expect(postAdvanceResumeAsk).toBeDefined()
+		expect(postAdvanceResumeAsk!.terminalTelemetryReport).toBeUndefined()
+		expect(postAdvanceRows.filter((m) => m.terminalTelemetryReport !== undefined)).toHaveLength(1)
+		// the OLD bytes are STILL the on-disk bytes after the reopen
+		const onDiskAfterAdvance = readUiMessages(TASK_ID, sessionsDir)
+		const onDiskReport = onDiskAfterAdvance.find((m) => m.isAuthoritativelyCompletedResult === true)!.terminalTelemetryReport!
+		expect(JSON.stringify(onDiskReport)).toBe(originalBytes)
+		expect(onDiskReport.markdown).toBe(originalMarkdown)
+		// the NEW live report is genuinely DIFFERENT, so a substitution of the
+		// live value for the restored row cannot pass accidentally
+		expect(live!.markdown).not.toBe(postAdvanceAccepted!.terminalTelemetryReport!.markdown)
+		expect(live!.ledgerRevision).not.toBe(postAdvanceAccepted!.terminalTelemetryReport!.ledgerRevision)
+		expect(live!.ledgerRevision).toBe(advancedRevision)
+		// the publishing coordinator's capture composition was never re-invoked
+		expect(h.captureClockReads()).toBe(1)
 	})
 })
