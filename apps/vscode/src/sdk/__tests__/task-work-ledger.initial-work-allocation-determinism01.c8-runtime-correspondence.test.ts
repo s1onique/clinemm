@@ -42,6 +42,7 @@ import {
 	composeTaskWorkLedgerBeforeTool,
 	TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX,
 } from "../task-work-ledger/before-tool-admission"
+import type { TWLSnapshotJson } from "../task-work-ledger/elm-bridge"
 import {
 	attachTaskWorkLedgerForStartedSession,
 	createTaskWorkLedgerTool,
@@ -233,6 +234,19 @@ interface RuntimeRow {
 	readonly inspectGitExecutorEntries: number
 	readonly runtimeOutcome: "returned" | "threw"
 	readonly unexpectedError: string | null
+	/** C9 P1b — the REAL complete committed model before-state (never constructed). */
+	readonly beforeStateProjection: C9SnapshotProjection | null
+	/**
+	 * C9 P1b — the INDEPENDENT EXPECTED binding: the real attach identity plus the
+	 * runtime's OWN canonical `turn-started` run/round, observed BEFORE the host
+	 * allocation is judged. Never derived from the allocation receipt.
+	 */
+	readonly expectedBinding: ObservedBinding | null
+	/**
+	 * C9 P1b — the ACTUAL RECEIVING binding: the authoritative returned
+	 * transition identity + the production charged-round identity.
+	 */
+	readonly receivingBinding: ObservedBinding | null
 }
 
 const observedRows: RuntimeRow[] = []
@@ -288,6 +302,76 @@ async function settleAfterRun(
 			previous = signature
 		}
 	}
+}
+
+// ---------------------------------------------------------------------------
+// C9 P1b — REAL complete before-state projection + independent binding capture.
+//
+// The C7 model binds ownership against the COMPLETE model-defined snapshot
+// (status / suspended / roundsUsed / exact initialized transition / per-item
+// state, charge, yield, expiry, renewal, pending-request, deps, blockers), not
+// against a classifier Boolean. The projection below is the real committed
+// coordinator model captured at the before-state point; it is the exact input
+// shape the C6/C7 oracle harness generator decodes into Dafny datatype literals.
+// ---------------------------------------------------------------------------
+
+interface C9ItemProjection {
+	readonly itemId: string
+	readonly parentItemId: string | null
+	readonly state: string
+	readonly charged: number
+	readonly yieldCount: number
+	readonly expiryCount: number | null
+	readonly renewalCount: number | null
+	readonly pendingRequestRevision: number | null
+	readonly dependencies: readonly string[]
+	readonly blockers: readonly string[]
+}
+interface C9SnapshotProjection {
+	readonly sessionId: string
+	readonly revision: number
+	readonly statusKind: string
+	readonly suspended: boolean
+	readonly activeItemId: string | null
+	readonly roundsUsed: number
+	readonly lastTransitionId: string | null
+	readonly items: readonly C9ItemProjection[]
+}
+function c9ProjectItem(item: TWLSnapshotJson["items"][number]): C9ItemProjection {
+	const raw = item as unknown as Record<string, unknown>
+	return {
+		itemId: item.itemId,
+		parentItemId: item.parentItemId ?? null,
+		state: item.state,
+		charged: item.chargedRoundIds.length,
+		yieldCount: item.yieldCount,
+		expiryCount: typeof raw.expiryCount === "number" ? raw.expiryCount : null,
+		renewalCount: typeof raw.renewalCount === "number" ? raw.renewalCount : null,
+		pendingRequestRevision: item.pendingRequestRevision ?? null,
+		dependencies: [...item.dependencies],
+		blockers: [...item.blockers],
+	}
+}
+function c9Project(model: TWLSnapshotJson): C9SnapshotProjection {
+	return {
+		sessionId: model.sessionId,
+		revision: model.revision,
+		statusKind: model.status.kind,
+		suspended: model.suspended,
+		activeItemId: model.activeItemId,
+		roundsUsed: model.quantum.roundsUsed,
+		lastTransitionId: model.lastTransitionId ?? null,
+		items: model.items.map(c9ProjectItem),
+	}
+}
+
+/** A binding identity observed from a real production surface (never a guess). */
+interface ObservedBinding {
+	readonly sessionId: string
+	readonly taskId: string | null
+	readonly activation: number | null
+	readonly runId: string | null
+	readonly round: number | null
 }
 
 /** Parse the run id / turn ordinal from a production charged-round id. */
@@ -348,6 +432,8 @@ async function drive(opts: {
 	const beforeModel = binding.coordinator.model()
 	const beforeStateGenuineInitial = isGenuineInitialLedgerState(beforeModel)
 	const initialDecision = selectUniqueInitialTarget(beforeModel)
+	// C9 P1b: the COMPLETE real committed before-state snapshot (never constructed).
+	const beforeStateProjection = c9Project(beforeModel)
 
 	const ledgerTool = createTaskWorkLedgerTool(binding)
 	let modelSelectProposals = 0
@@ -455,9 +541,25 @@ async function drive(opts: {
 	const hooks = { ...productionHooks, beforeTool: observingBeforeTool }
 
 	const observedEvents: AgentRuntimeEvent[] = []
+	// C9 P1b: the runtime's OWN canonical turn-start identity, observed at the
+	// canonical seam BEFORE the host-owned initial allocation is judged. This is
+	// an INDEPENDENT expected binding, never copied from the allocation receipt.
+	let canonicalRunId: string | null = null
+	let canonicalRound: number | null = null
 	const wiring = {
 		observeCanonicalRuntimeEvent: (envelope: { event: AgentRuntimeEvent }) => {
-			observedEvents.push(envelope.event)
+			const event = envelope.event as AgentRuntimeEvent & {
+				iteration?: number
+				snapshot?: { runId?: string }
+			}
+			if (event.type === "run-started" && typeof event.snapshot?.runId === "string") {
+				canonicalRunId = event.snapshot.runId
+			}
+			if (event.type === "turn-started") {
+				if (canonicalRound === null && typeof event.iteration === "number") canonicalRound = event.iteration
+				if (canonicalRunId === null && typeof event.snapshot?.runId === "string") canonicalRunId = event.snapshot.runId
+			}
+			observedEvents.push(event)
 		},
 	} as never
 
@@ -532,6 +634,36 @@ async function drive(opts: {
 		inspectGitExecutorEntries,
 		runtimeOutcome,
 		unexpectedError,
+		beforeStateProjection,
+		// INDEPENDENT EXPECTED binding: real attach identity + the runtime's OWN
+		// canonical run/round observed at the canonical seam.
+		expectedBinding: {
+			sessionId: opts.sessionId,
+			taskId,
+			activation: activationEngineeringRevision,
+			runId: canonicalRunId,
+			round: canonicalRound,
+		},
+		// ACTUAL RECEIVING binding: the authoritative returned transition identity
+		// (sessionId bound by the commit) + the production charged-round identity.
+		receivingBinding:
+			returnedOutcome?.returnedTransitionId && roundIdentity
+				? {
+						sessionId: returnedOutcome.returnedTransitionId.split(":")[0] ?? null,
+						taskId,
+						activation: activationEngineeringRevision,
+						runId: roundIdentity.runId,
+						round: roundIdentity.round,
+					}
+				: roundIdentity
+					? {
+							sessionId: opts.sessionId,
+							taskId,
+							activation: activationEngineeringRevision,
+							runId: roundIdentity.runId,
+							round: roundIdentity.round,
+						}
+					: null,
 	}
 	observedRows.push(row)
 	void observedEvents
