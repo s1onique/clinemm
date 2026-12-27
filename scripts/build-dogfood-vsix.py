@@ -10,6 +10,7 @@ Usage:
     python3 scripts/build-dogfood-vsix.py               # build only
     python3 scripts/build-dogfood-vsix.py --install     # + install into dogfood profile
     python3 scripts/build-dogfood-vsix.py --force       # overwrite existing artifact
+    python3 scripts/build-dogfood-vsix.py --skip-formal # local unqualified dogfood only
 
 Output: a JSON object on stdout describing the build (source head,
 dogfood version, artifact path, sha256, bytes, optional install
@@ -57,6 +58,12 @@ def main() -> int:
     )
     ap.add_argument("--force", action="store_true", help="overwrite an existing artifact")
     ap.add_argument(
+        "--skip-formal",
+        action="store_true",
+        help="local exploratory VSIX only: skip VTK, retain all static build checks; "
+             "use a -local-unqualified version and emit no formal receipt",
+    )
+    ap.add_argument(
         "--skip-typecheck",
         action="store_true",
         help=(
@@ -72,7 +79,8 @@ def main() -> int:
         help=(
             "REMOVED in ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01. "
             "The complete canonical VTK formal qualification gate is now "
-            "MANDATORY for every delivered artifact; there is no bypass."
+            "MANDATORY for qualified artifacts. Use --skip-formal only for distinctly "
+            "labelled local exploratory builds."
         ),
     )
     args = ap.parse_args()
@@ -88,8 +96,8 @@ def main() -> int:
         print(
             "ERROR: --skip-vtk was removed by "
             "ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01: every "
-            "delivered artifact must be formally qualified by the complete "
-            "canonical VTK gate first; there is no bypass.",
+            "qualified artifact must pass the complete canonical VTK gate. "
+            "Use --skip-formal only for distinctly labelled local exploratory builds.",
             file=sys.stderr,
         )
         return 2
@@ -102,6 +110,7 @@ def main() -> int:
             install_cli=args.install_cli,
             extension_ns_name=args.ns_name,
             force=args.force,
+            skip_formal=args.skip_formal,
         )
     except BuildError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

@@ -851,6 +851,7 @@ def write_build_provenance(
     source_tree: str,
     build_started_at: Optional[str] = None,
     vtk_qualification: Optional[dict] = None,
+    skip_formal: bool = False,
 ) -> Path:
     """Write the existing build-provenance artifact into the staged extension.
 
@@ -910,6 +911,11 @@ def write_build_provenance(
     }
     if build_started_at is not None:
         provenance["buildStartedAt"] = build_started_at
+    if skip_formal:
+        if vtk_qualification is not None:
+            raise BuildError("local unqualified provenance cannot carry a formal receipt")
+        provenance["buildProfile"] = "LOCAL_UNQUALIFIED"
+        provenance["formalQualificationDisposition"] = "SKIPPED_BY_OPERATOR"
     if vtk_qualification is not None:
         provenance["vtkQualification"] = {
             "stage": vtk_qualification.get("stage"),
@@ -2946,6 +2952,7 @@ def build_dogfood_vsix(
     extension_ns_name: str = "s1onique.clinemm",
     force: bool = False,
     extension_short_name: str = "clinemm",
+    skip_formal: bool = False,
     # Test seams:
     run_cmd: Optional[Callable[[Sequence[str], Path], str]] = None,
     run_visible: Optional[Callable[[Sequence[str], Path], None]] = None,
@@ -3021,12 +3028,24 @@ def build_dogfood_vsix(
 
     # ---- D07 PACKAGE_VERSION ---------------------------------------------
     dogfood_version = derive_dogfood_version(source_version, short)
+    if skip_formal:
+        dogfood_version += "-local-unqualified"
+        print(
+            "WARNING: LOCAL_UNQUALIFIED dogfood build: formal qualification "
+            "SKIPPED_BY_OPERATOR; not a qualified packaging or release receipt.",
+            file=sys.stderr,
+        )
 
     # ---- D10 ARTIFACT_IDENTITY -------------------------------------------
     output_dir.mkdir(parents=True, exist_ok=True)
     final_path = output_dir / default_dogfood_vsix_name(extension_short_name, dogfood_version)
     if final_path.exists() and not force:
         raise BuildError(f"refusing to overwrite {final_path}; use --force")
+    if skip_formal:
+        # Never leave an old formal receipt associated with unqualified bytes.
+        local_receipt = final_path.with_name(final_path.name + VTK_RECEIPT_PUBLICATION_SUFFIX)
+        if os.path.lexists(local_receipt):
+            raise BuildError(f"refusing local unqualified build beside qualification receipt {local_receipt}")
     # DOGFOOD10 — same error message the CLI surfaces.
 
     # ---- D03 SOURCE_IMMUTABILITY snapshots -------------------------------
@@ -3090,32 +3109,23 @@ def build_dogfood_vsix(
         # (DOGFOOD03 / DOGFOOD03b invariants still hold).
         elm_compiler = build_elm_kernel(stage_apps, run_visible=run_visible)
 
-        # ---- MANDATORY VTK FORMAL QUALIFICATION --------------------------
-        # ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01: every
-        # canonical VSIX build is preceded by successful formal qualification
-        # of its EXACT source subject, run through the incumbent canonical
-        # gate in its pinned Nix environment, inside the packaging worktree.
-        # It is mandatory (no flag bypasses it), fail-closed, and publishes
-        # nothing when it does not pass.
-        #
-        # The stage runs after the complete canonical source build above (its
-        # required generated sources and SDK modules then exist) and before any
-        # packaging step (the Elm kernel build, the provenance stamp and
-        # ``vsce package`` all follow it).
-        #
-        # ``vtk_qualifier`` is a TEST seam (like ``run_cmd``/``run_visible``):
-        # the production default is the real stage, and the CLI exposes no
-        # way to replace it.
-        qualifier = vtk_qualifier or run_vtk_formal_qualification
-        vtk_qualification = qualifier(
-            stage,
-            source_head=head,
-            source_tree=source_tree,
-            receipt_path=stage / VTK_QUALIFICATION_RECEIPT_FILENAME,
-            run_vtk=run_vtk,
-            run_cmd=run_cmd,
-            which=which,
-        )
+        # ---- VTK FORMAL QUALIFICATION ----------------------------------
+        # The canonical qualified profile remains fail-closed. Only the
+        # explicit, separately versioned local exploratory profile omits the
+        # whole formal stage (including its Nix/npm preparation). No failed
+        # gate can select that profile automatically.
+        vtk_qualification = None
+        if not skip_formal:
+            qualifier = vtk_qualifier or run_vtk_formal_qualification
+            vtk_qualification = qualifier(
+                stage,
+                source_head=head,
+                source_tree=source_tree,
+                receipt_path=stage / VTK_QUALIFICATION_RECEIPT_FILENAME,
+                run_vtk=run_vtk,
+                run_cmd=run_cmd,
+                which=which,
+            )
 
         # ---- D03 SOURCE_IMMUTABILITY post-build assertions --------------
         # CORRECTION01 (P1): two complementary checks.
@@ -3192,6 +3202,7 @@ def build_dogfood_vsix(
             source_tree=source_tree,
             build_started_at=build_started_at,
             vtk_qualification=vtk_qualification,
+            skip_formal=skip_formal,
         )
 
         vsce_package(stage_apps, stage_out, run_visible=run_visible)
@@ -3218,11 +3229,19 @@ def build_dogfood_vsix(
         # newly advertised successful artifact can ever lack its matching
         # qualification evidence. A pre-existing artifact (``--force``) is left
         # untouched when the pair cannot be published.
-        vtk_receipt_out = publish_artifact_with_qualification(
-            stage_out,
-            final_path,
-            Path(vtk_qualification["receipt_path"]),
-        )
+        vtk_receipt_out = None
+        if skip_formal:
+            # Check again at publication; do not remove or fabricate receipts.
+            if os.path.lexists(local_receipt):
+                raise BuildError(f"refusing local unqualified build beside qualification receipt {local_receipt}")
+            finalize_artifact(stage_out, final_path)
+        else:
+            vtk_receipt_out = publish_artifact_with_qualification(
+                stage_out,
+                final_path,
+                Path(vtk_qualification["receipt_path"]),
+            )
+        formal = vtk_qualification
         result = {
             "source_head": head,
             "source_tree": source_tree,
@@ -3242,15 +3261,17 @@ def build_dogfood_vsix(
             # ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01 (W2):
             # the build receipt records the FORMAL qualification of the same
             # source subject, and the artifact's own identity separately.
-            "vtk_qualification_status": vtk_qualification["status"],
-            "vtk_qualification_command": vtk_qualification["command"],
-            "vtk_qualification_exit_code": vtk_qualification["exit_code"],
-            "vtk_qualification_duration_ms": vtk_qualification["duration_ms"],
-            "vtk_toolchain_identity": vtk_qualification["toolchain_identity"],
-            "vtk_gate_receipt_path": str(vtk_receipt_out),
-            "vtk_gate_receipt_sha256": vtk_qualification["receipt_sha256"],
-            "vtk_qualification_source_head": vtk_qualification["source_head"],
-            "vtk_qualification_source_tree": vtk_qualification["source_tree"],
+            "vtk_qualification_status": (
+                "SKIPPED_BY_OPERATOR" if skip_formal else formal["status"]
+            ),
+            "vtk_qualification_command": None if skip_formal else formal["command"],
+            "vtk_qualification_exit_code": None if skip_formal else formal["exit_code"],
+            "vtk_qualification_duration_ms": None if skip_formal else formal["duration_ms"],
+            "vtk_toolchain_identity": None if skip_formal else formal["toolchain_identity"],
+            "vtk_gate_receipt_path": str(vtk_receipt_out) if vtk_receipt_out is not None else None,
+            "vtk_gate_receipt_sha256": None if skip_formal else formal["receipt_sha256"],
+            "vtk_qualification_source_head": None if skip_formal else formal["source_head"],
+            "vtk_qualification_source_tree": None if skip_formal else formal["source_tree"],
             "vsix_version": dogfood_version,
             "vsix_path": str(final_path),
             "vsix_byte_size": final_path.stat().st_size,
@@ -3258,7 +3279,7 @@ def build_dogfood_vsix(
             # The three qualification scopes stay DISTINCT. Successful
             # packaging never establishes live qualification.
             "qualification_scopes": {
-                VTK_SOURCE_QUALIFICATION_SCOPE: "PASS",
+                VTK_SOURCE_QUALIFICATION_SCOPE: "ABSENT" if skip_formal else "PASS",
                 VSIX_ARTIFACT_IDENTITY_SCOPE: "BOUND",
                 LIVE_RUNTIME_QUALIFICATION_SCOPE: "NOT_CLAIMED",
             },

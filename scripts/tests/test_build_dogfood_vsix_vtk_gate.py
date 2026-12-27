@@ -352,7 +352,7 @@ def _gate_calls(h: _Harness) -> list:
     return [call for call in h.vtk_calls if _is_gate_call(call)]
 
 
-def _run(h: _Harness, *, force=None):
+def _run(h: _Harness, *, force=None, skip_formal=False, stale_local_receipt=False, existing_qualified_receipt=False):
     """Drive the real orchestrator; return the harness after the attempt."""
     tmp_path = Path(tempfile.mkdtemp(prefix="clinemm-vtk-contract-"))
     h.tmp_path = tmp_path
@@ -365,6 +365,12 @@ def _run(h: _Harness, *, force=None):
     if h.existing_artifact:
         existing = out / lib.default_dogfood_vsix_name("clinemm", DOGFOOD_VERSION)
         existing.write_bytes(b"previously qualified artifact")
+        if existing_qualified_receipt:
+            receipt = existing.with_name(existing.name + lib.VTK_RECEIPT_PUBLICATION_SUFFIX)
+            receipt.write_bytes(b"previous qualification receipt")
+    if stale_local_receipt:
+        local = out / lib.default_dogfood_vsix_name("clinemm", DOGFOOD_VERSION + "-local-unqualified")
+        local.with_name(local.name + lib.VTK_RECEIPT_PUBLICATION_SUFFIX).write_bytes(b"stale receipt")
 
     originals = (
         lib.build_elm_kernel,
@@ -398,7 +404,9 @@ def _run(h: _Harness, *, force=None):
             ("visible", ["VSCE-PACKAGE", str(staged_vsix_out)], Path(stage_apps))
         )
         h.execution.append(("visible", ["VSCE-PACKAGE", str(staged_vsix_out)]))
-        _staged_vsix(Path(staged_vsix_out))
+        _staged_vsix(Path(staged_vsix_out), version=lib.read_package_version(stage_apps / "package.json"))
+        with zipfile.ZipFile(staged_vsix_out, "a") as z:
+            z.write(stage_apps / "build-provenance.json", "extension/build-provenance.json")
 
     lib.build_elm_kernel, lib.vsce_package = elm_build, vsce
     lib.stage_elm_kernel_runtime_asset = stage_kernel
@@ -412,6 +420,7 @@ def _run(h: _Harness, *, force=None):
             run_vtk=h.vtk_runner(),
             vtk_qualifier=h.vtk_qualifier,
             which=h.which,
+            **({"skip_formal": True} if skip_formal else {}),
         )
     except BuildError as exc:
         h.raised = exc
@@ -510,6 +519,100 @@ def _qualification_result(stage: Path, receipt_path: Path) -> dict:
 # =============================================================================
 # B01 / B02 — the gate decides whether packaging is reachable
 # =============================================================================
+
+
+class TestLocalUnqualifiedProfile(unittest.TestCase):
+    def run_local(self, h, **kwargs):
+        self.addCleanup(lambda: shutil.rmtree(h.tmp_path, ignore_errors=True))
+        _run(h, skip_formal=True, **kwargs)
+        return h
+
+    def test_cli_forwarding_and_retired_flags_remain_refused(self):
+        import importlib.util
+        from unittest.mock import patch
+        from contextlib import redirect_stdout, redirect_stderr
+        from io import StringIO
+
+        spec = importlib.util.spec_from_file_location("dogfood_cli", _LIB_DIR / "build-dogfood-vsix.py")
+        cli = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cli)
+        cases = [
+            ([], 0, False),
+            (["--skip-formal", "--install"], 0, True),
+            (["--skip-vtk", "--skip-formal"], 2, None),
+            (["--skip-typecheck", "--skip-formal"], 2, None),
+        ]
+        for flags, expected_exit, expected_skip in cases:
+            with self.subTest(flags=flags), patch.object(
+                cli, "build_dogfood_vsix", return_value={}
+            ) as build, patch.object(sys, "argv", ["build-dogfood-vsix.py", *flags]), redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+                self.assertEqual(cli.main(), expected_exit)
+                if expected_skip is None:
+                    build.assert_not_called()
+                else:
+                    build.assert_called_once()
+                    self.assertIs(build.call_args.kwargs["skip_formal"], expected_skip)
+                    self.assertIs(build.call_args.kwargs["install"], "--install" in flags)
+
+    def test_explicit_opt_out_keeps_static_build_and_separates_artifact_and_receipt(self):
+        h = self.run_local(
+            _Harness(force=True, existing_artifact=True, seed_subject=False, gate_exit_code=1),
+            existing_qualified_receipt=True,
+        )
+        self.assertIsNone(h.raised)
+        self.assertEqual(h.vtk_calls, [])
+        self.assertEqual(_shared_execution_labels(h), [
+            "dependency-installation", "compilation:build:sdk",
+            "compilation:prepublish", "packaging",
+        ])
+        result = h.result
+        artifact = Path(result["artifact"])
+        self.assertEqual(result["source_head"], HEAD)
+        self.assertEqual(result["source_tree"], TREE)
+        self.assertEqual(result["dogfood_version"], DOGFOOD_VERSION + "-local-unqualified")
+        self.assertEqual(result["vtk_qualification_status"], "SKIPPED_BY_OPERATOR")
+        self.assertTrue(result["source_qualified"])
+        self.assertEqual(result["qualification_scopes"][lib.VTK_SOURCE_QUALIFICATION_SCOPE], "ABSENT")
+        for field in ("vtk_qualification_command", "vtk_qualification_exit_code",
+                      "vtk_qualification_duration_ms", "vtk_toolchain_identity",
+                      "vtk_gate_receipt_path", "vtk_gate_receipt_sha256",
+                      "vtk_qualification_source_head", "vtk_qualification_source_tree"):
+            self.assertIsNone(result[field], field)
+        self.assertFalse(artifact.with_name(artifact.name + lib.VTK_RECEIPT_PUBLICATION_SUFFIX).exists())
+        self.assertEqual(result["sha256"], compute_sha256(artifact))
+        qualified = artifact.parent / lib.default_dogfood_vsix_name("clinemm", DOGFOOD_VERSION)
+        self.assertEqual(qualified.read_bytes(), b"previously qualified artifact")
+        self.assertEqual(qualified.with_name(qualified.name + lib.VTK_RECEIPT_PUBLICATION_SUFFIX).read_bytes(),
+                         b"previous qualification receipt")
+        with zipfile.ZipFile(artifact) as z:
+            provenance = json.loads(z.read("extension/build-provenance.json"))
+        self.assertEqual(provenance["buildProfile"], "LOCAL_UNQUALIFIED")
+        self.assertEqual(provenance["formalQualificationDisposition"], "SKIPPED_BY_OPERATOR")
+        self.assertEqual(provenance["qualificationScopes"][lib.VTK_SOURCE_QUALIFICATION_SCOPE], "ABSENT")
+        self.assertNotIn("vtkQualification", provenance)
+
+    def test_opt_out_does_not_bypass_prepublication_failure(self):
+        h = _Harness()
+        original = h.run_visible
+        def fail_prepublish(argv, cwd):
+            if list(argv)[:3] == ["bun", "run", "vscode:prepublish"]:
+                raise BuildError("controlled static build failure")
+            return original(argv, cwd)
+        h.run_visible = fail_prepublish
+        self.run_local(h)
+        self.assertIn("controlled static build failure", str(h.raised))
+        self.assertEqual(h.vtk_calls, [])
+        self.assertEqual(_packaging_invocations(h), [])
+        self.assertEqual(list((h.tmp_path / "out").iterdir()), [])
+
+    def test_opt_out_refuses_stale_formal_sidecar_even_with_force(self):
+        h = self.run_local(_Harness(force=True), stale_local_receipt=True)
+        self.assertIn("qualification receipt", str(h.raised))
+        self.assertEqual(h.vtk_calls, [])
+        self.assertEqual(_packaging_invocations(h), [])
+        files = list((h.tmp_path / "out").iterdir())
+        self.assertEqual(len(files), 1)
+        self.assertEqual(files[0].read_bytes(), b"stale receipt")
 
 
 class TestB01GateSucceedsPackagingReachable(unittest.TestCase):
