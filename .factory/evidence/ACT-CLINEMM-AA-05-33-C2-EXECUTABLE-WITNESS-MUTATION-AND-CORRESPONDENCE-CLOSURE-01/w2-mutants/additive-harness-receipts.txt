@@ -1,0 +1,31 @@
+ACT-CLINEMM-AA-05-33-C2 -- W2 additive-harness exact-byte verify/audit receipt.
+Tool: dafny 4.11.0 (same interpreter as the M01-M09 campaign).
+Route: ordinary `dafny verify <file>` / `dafny audit <file>` in this authorised checkout.
+These are the ACT additive qualification-only oracle harnesses produced by W3/R6
+(commit c051c5119). Frozen originals are NOT part of this receipt (they are
+covered by the M01-M09 baseline receipts in receipts.txt).
+
+FILE                                                        SHA-256
+aa0533c2.f1.oracle-harness.dfy  9461a152bc865f887b2352bd946c80d7cc4b38fd5579b85385c15d0925086233
+aa0533c2.f2.oracle-harness.dfy  738dac7163fa746316f02f1e1d9bc8c777f9dea49a0b2f801488dbba6979f4d7
+aa0533c2.f3a.oracle-harness.dfy 9f9c723a6f293d5ab4641343b2ce6135b4daf8f8d3718cb4d9d774f03f65cf0c
+aa0533c2.f3b.oracle-harness.dfy 5772513d68e2e407de010c65aa96b37fb993a4130642993aecc5060271499619
+aa0533c2.f4.oracle-harness.dfy  f5af718a1afe068bfadfdb9a9d27edb6f6e85123161efb0b1bd9b9b8a4d45b64
+
+VERIFY RECEIPTS (exit 0 each, 0 errors):
+aa0533c2.f1.oracle-harness.dfy  -> Dafny program verifier finished with 1 verified, 0 errors
+aa0533c2.f2.oracle-harness.dfy  -> Dafny program verifier finished with 1 verified, 0 errors
+aa0533c2.f3a.oracle-harness.dfy -> Dafny program verifier finished with 0 verified, 0 errors
+aa0533c2.f3b.oracle-harness.dfy -> Dafny program verifier finished with 1 verified, 0 errors
+aa0533c2.f4.oracle-harness.dfy  -> Dafny program verifier finished with 1 verified, 0 errors
+
+AUDIT RECEIPTS (exit 0 each):
+aa0533c2.f1.oracle-harness.dfy  -> Dafny auditor completed with 0 findings
+aa0533c2.f2.oracle-harness.dfy  -> Dafny auditor completed with 0 findings
+aa0533c2.f3a.oracle-harness.dfy -> Dafny auditor completed with 0 findings
+aa0533c2.f3b.oracle-harness.dfy -> Dafny auditor completed with 0 findings
+aa0533c2.f4.oracle-harness.dfy  -> Dafny auditor completed with 0 findings
+
+Note: the harnesses are split per include closure (including several frozen
+models in one file yields duplicate top-level declarations). f3a carries no
+proof obligations, so `verify` reports 0 verified with 0 errors.
