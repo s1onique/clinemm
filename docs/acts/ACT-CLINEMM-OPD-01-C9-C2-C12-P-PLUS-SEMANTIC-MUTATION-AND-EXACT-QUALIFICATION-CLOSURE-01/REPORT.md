@@ -180,7 +180,25 @@ holds.
 - Two commits: a **source** commit for the C12 qualification changes, then an
   **evidence-only** seal commit.
 - Host gates `repository-hygiene` and `extension-typecheck` were run **last**,
-  on the final clean committed subject.
+  on the final clean committed subject `218d8310263510759cbfd9effcc8d8f38b5a36e8`
+  / tree `9c5b63e169ecd9a56c581bdcf16fdd6ad3e89eb4`. Observed receipts:
+  - `repository-hygiene` — **verified**, receipt
+    `executable-evidence:cmd_my66dnxbyqnql71o`.
+  - `extension-typecheck` — **unverified / fail**, receipt
+    `executable-evidence:cmd_my66dtmulmn3w1if`. Reproduced directly:
+    `bun x tsc --noEmit` in `apps/vscode` exits 2 with exactly ONE error,
+    `src/sdk/slash-command-expansion.ts(203,16): error TS2339: Property
+    'invocationMode' does not exist on type 'AvailableRuntimeCommand'`.
+    This defect is **pre-existing at the entry subject and out of C12 scope**:
+    `git diff --stat 4c251ff1a..HEAD` shows the two C12 commits add only this
+    ACT directory plus the two `opd01c9c2c12.*.dfy` files — zero `apps/vscode`,
+    `packages` or `sdk` changes. Its origin is another ACT:
+    `git log -1 -- apps/vscode/src/sdk/slash-command-expansion.ts` =
+    `0ef43ea0516991e70fdc306496116600e0a7f10c` "ACT-CLINEMM-MPS-02: portable
+    skill invocation mode + description discovery", which changed both the
+    consumer and the `AvailableRuntimeCommand` type/producer surface. C12 is
+    qualification-only with `PRODUCTION_DELTA=NONE` and holds no authority to
+    repair production, so it cannot clear this gate itself.
 
 ## 6. Disposition
 
