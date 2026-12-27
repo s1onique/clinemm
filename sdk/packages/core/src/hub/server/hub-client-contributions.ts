@@ -349,6 +349,18 @@ function createSnapshotSkillsExecutor(
 				.map(({ skill: _skill, ...metadata }) => metadata),
 		enumerable: true,
 	});
+
+	// ACT-CLINEMM-MPS-02-C1: the INTERNAL resolution candidate view, so a
+	// composing executor over the snapshot proxy resolves the canonical
+	// identity over the COMPLETE candidate set before admission. Never a
+	// catalogue, suggestion list or body.
+	Object.defineProperty(executor, "resolutionSkills", {
+		get: () =>
+			configuredSkills(snapshot, allowedSkillNames).map(
+				({ skill: _skill, ...metadata }) => metadata,
+			),
+		enumerable: true,
+	});
 	return executor;
 }
 
@@ -399,7 +411,14 @@ function createUserInstructionServiceProxy(
 			);
 			if (!command) return input;
 			if (command.kind === "skill" && options?.expandSkillCommands === false) {
-				return input;
+				// ACT-CLINEMM-MPS-02-C1: the pass-through exists because the
+				// `skills` tool can serve an ORDINARY skill later. A user-only
+				// skill can never be served by that tool, so the trusted user
+				// command entry is the only delivery path and it expands here —
+				// exactly the incumbent native route's contract.
+				if (!isUserOnlySkillInvocation(command.invocationMode)) {
+					return input;
+				}
 			}
 			return `${command.instructions}${input.slice(rawName.length + 1)}`;
 		},

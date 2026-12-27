@@ -267,3 +267,451 @@ lemma F06_FormerExplicitDispatchDoesNotConferModelAuthority(r: Record, origin: O
 {
 }
 
+// ===========================================================================
+// ACT-CLINEMM-MPS-02-C1 — FC1 obligations
+//
+// SCOPE (bounded, and deliberately narrow):
+//   FC1-1 resolution-before-eligibility over COMPETING candidate identities;
+//   FC1-2 projection separation (display never changes resolution);
+//   FC1-3 host explicit-route reachability/conservation (incl. the
+//         `expandSkillCommands` policy that decides it);
+//   FC1-4 an ABSTRACT character-budget relation (name floor first, then
+//         descriptions).
+//
+// The F04 catalogue theorem above concerns a record that is ALREADY selected
+// and the catalogue filter. It is NOT a theorem about selecting from competing
+// records; FC1-1/FC1-2 below are. The abstract budget relation is NOT a proof
+// about JavaScript string processing — the ACTUAL renderer text is qualified by
+// the executable production-correspondence witness (see the C1 witness suite
+// and the budget rows of `mps02.formal-correspondence.ts`).
+// ===========================================================================
+
+/**
+ * A competing candidate: the exact addressable identity (`address`), the bare
+ * name it is reachable by (`bare`), and the normalized record it binds.
+ */
+datatype Candidate = Candidate(address: nat, bare: nat, record: Record)
+
+/** The canonical resolution outcome for one request token over a candidate set. */
+datatype Resolution =
+  | NotResolved
+  | ResolvedCandidate(c: Candidate)
+  | AmbiguousCandidates(cs: seq<Candidate>)
+
+/** Exact identity matches — the incumbent exact precedence boundary. */
+function ExactMatch(cs: seq<Candidate>, req: nat): seq<Candidate>
+  decreases |cs|
+{
+  if |cs| == 0 then []
+  else if cs[0].address == req then [cs[0]] + ExactMatch(cs[1..], req)
+  else ExactMatch(cs[1..], req)
+}
+
+/** Bare-name matches (the incumbent suffix / name fallback). */
+function SuffixMatch(cs: seq<Candidate>, req: nat): seq<Candidate>
+  decreases |cs|
+{
+  if |cs| == 0 then []
+  else if cs[0].bare == req then [cs[0]] + SuffixMatch(cs[1..], req)
+  else SuffixMatch(cs[1..], req)
+}
+
+/** One selected candidate, an ambiguity over the matched set, or nothing. */
+function SelectOne(ms: seq<Candidate>): Resolution
+{
+  if |ms| == 0 then NotResolved
+  else if |ms| == 1 then ResolvedCandidate(ms[0])
+  else AmbiguousCandidates(ms)
+}
+
+/**
+ * CANONICAL RESOLUTION — decided over the COMPLETE candidate set, BEFORE any
+ * eligibility/admission decision. Exact identity beats the bare fallback.
+ */
+function Resolve(cs: seq<Candidate>, req: nat): Resolution
+{
+  var exact := ExactMatch(cs, req);
+  if |exact| > 0 then SelectOne(exact) else SelectOne(SuffixMatch(cs, req))
+}
+
+/**
+ * The single bounded MODEL-channel decision for one request: resolve, THEN
+ * evaluate admission on the resolved candidate. A refusal is terminal.
+ */
+function DecideModelAt(cs: seq<Candidate>, req: nat): Decision
+{
+  match Resolve(cs, req)
+  case NotResolved => Refuse
+  case ResolvedCandidate(c) => Decide(c.record, ModelChannel, ModelControlled)
+  case AmbiguousCandidates(_) => Refuse
+}
+
+/** The model-admissible projection of a candidate set (display only). */
+function AdmissibleCandidates(cs: seq<Candidate>): seq<Candidate>
+  decreases |cs|
+{
+  if |cs| == 0 then []
+  else if InModelCatalog(cs[0].record) then [cs[0]] + AdmissibleCandidates(cs[1..])
+  else AdmissibleCandidates(cs[1..])
+}
+
+/**
+ * The choices OFFERED to the model for an ambiguity: only model-admissible
+ * candidates of the ORIGINAL matched set. Never a restricted identity.
+ */
+function OfferedChoices(cs: seq<Candidate>, req: nat): seq<Candidate>
+{
+  match Resolve(cs, req)
+  case AmbiguousCandidates(ms) => AdmissibleCandidates(ms)
+  case _ => []
+}
+
+/** Every admissible candidate is an original candidate (filter, never rename). */
+lemma FC1_2_AdmissibleIsOriginal(cs: seq<Candidate>)
+  ensures forall c :: c in AdmissibleCandidates(cs) ==> InModelCatalog(c.record)
+  ensures forall c :: c in AdmissibleCandidates(cs) ==> c in cs
+  decreases |cs|
+{
+  if |cs| == 0 {
+  } else if InModelCatalog(cs[0].record) {
+    FC1_2_AdmissibleIsOriginal(cs[1..]);
+  } else {
+    FC1_2_AdmissibleIsOriginal(cs[1..]);
+  }
+}
+
+/** A matched set is always a SUBSET of the candidate set it was drawn from. */
+lemma FC1_2_MatchIsSubset(cs: seq<Candidate>, req: nat)
+  ensures forall c :: c in ExactMatch(cs, req) ==> c in cs
+  ensures forall c :: c in SuffixMatch(cs, req) ==> c in cs
+  decreases |cs|
+{
+  if |cs| == 0 {
+  } else {
+    FC1_2_MatchIsSubset(cs[1..], req);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// FC1-1 — resolution before eligibility
+// ---------------------------------------------------------------------------
+
+/**
+ * A SELECTED candidate that is not model-admissible (disabled, user-only, or
+ * no applicable admission) makes the decision terminal. It never becomes an
+ * invocation of some OTHER identity.
+ */
+lemma FC1_1_DeniedSelectionIsTerminal(cs: seq<Candidate>, req: nat, c: Candidate)
+  requires Resolve(cs, req) == ResolvedCandidate(c)
+  requires !InModelCatalog(c.record)
+  ensures DecideModelAt(cs, req) == Refuse
+{
+}
+
+/** A decision can only ever invoke the identity resolution actually selected. */
+lemma FC1_1_InvocationIsTheResolvedCandidate(cs: seq<Candidate>, req: nat, x: nat)
+  requires DecideModelAt(cs, req) == Invoke(x)
+  ensures exists c :: Resolve(cs, req) == ResolvedCandidate(c) && c.record.id == x
+{
+}
+
+/**
+ * An ORIGINAL ambiguity cannot become an ordinary invocation by discarding the
+ * restricted candidates — it stays a refusal.
+ */
+lemma FC1_1_AmbiguityNeverBecomesInvocation(cs: seq<Candidate>, req: nat)
+  requires exists ms :: Resolve(cs, req) == AmbiguousCandidates(ms)
+  ensures DecideModelAt(cs, req) == Refuse
+{
+}
+
+/** An admitted resolved candidate remains reachable — this is not reject-all. */
+lemma FC1_1_AdmittedSelectionIsReachable(cs: seq<Candidate>, req: nat, c: Candidate)
+  requires Resolve(cs, req) == ResolvedCandidate(c)
+  requires InModelCatalog(c.record)
+  ensures DecideModelAt(cs, req) == Invoke(c.record.id)
+{
+}
+
+// -- concrete witnesses (non-vacuity of both the positive and the RED case) --
+
+/** The exact native user-only `shared`: address 7, bare `shared` = 7. */
+function NativeUserOnlyShared(): Candidate
+{
+  Candidate(7, 7, Record(7, true, BoolTrue, true))
+}
+
+/** A differently-namespaced ORDINARY `shared`: address 2, bare 7. */
+function PluginOrdinaryShared(): Candidate
+{
+  Candidate(2, 7, Record(2, true, BoolFalse, true))
+}
+
+/**
+ * R1 discriminator at the model level: with the COMPLETE candidate set the
+ * denied exact identity is terminal (refuse); the filtered composition that
+ * drops it would invoke the ordinary plugin identity — the wrong-skill
+ * substitution the ACT forbids.
+ */
+lemma FC1_1_Witness_ExactDenialIsTerminalAndFilteringRedirects()
+  ensures DecideModelAt([NativeUserOnlyShared(), PluginOrdinaryShared()], 7) == Refuse
+  ensures DecideModelAt([PluginOrdinaryShared()], 7) == Invoke(2)
+{
+}
+
+/** The explicit addressable ordinary plugin identity stays reachable. */
+lemma FC1_1_Witness_OrdinaryExactStillReachable()
+  ensures DecideModelAt([NativeUserOnlyShared(), PluginOrdinaryShared()], 2) == Invoke(2)
+{
+}
+
+/** A mixed ambiguity stays a refusal and offers ONLY the ordinary choice. */
+lemma FC1_2_Witness_MixedAmbiguityOffersOnlyOrdinary()
+  ensures DecideModelAt(
+      [Candidate(3, 7, Record(3, true, BoolTrue, true)), PluginOrdinaryShared()], 7)
+    == Refuse
+  ensures OfferedChoices(
+      [Candidate(3, 7, Record(3, true, BoolTrue, true)), PluginOrdinaryShared()], 7)
+    == [PluginOrdinaryShared()]
+{
+}
+
+/** An all-restricted collision stays a refusal and offers nothing at all. */
+lemma FC1_2_Witness_AllRestrictedCollisionOffersNothing()
+  ensures DecideModelAt(
+      [Candidate(3, 7, Record(3, true, BoolTrue, true)),
+       Candidate(5, 7, Record(5, true, BoolTrue, true))], 7)
+    == Refuse
+  ensures OfferedChoices(
+      [Candidate(3, 7, Record(3, true, BoolTrue, true)),
+       Candidate(5, 7, Record(5, true, BoolTrue, true))], 7)
+    == []
+{
+}
+// ---------------------------------------------------------------------------
+// FC1-2 — projection separation
+// ---------------------------------------------------------------------------
+
+/** Displayed/offered choices are admissible, original, and never restricted. */
+lemma FC1_2_OfferedChoicesAreAdmissibleAndOriginal(cs: seq<Candidate>, req: nat)
+  ensures forall c :: c in OfferedChoices(cs, req) ==> InModelCatalog(c.record)
+  ensures forall c :: c in OfferedChoices(cs, req) ==> c in cs
+{
+  FC1_2_MatchIsSubset(cs, req);
+  var r := Resolve(cs, req);
+  if r.AmbiguousCandidates? {
+    FC1_2_AdmissibleIsOriginal(r.cs);
+    if |ExactMatch(cs, req)| > 0 {
+      assert r.cs == ExactMatch(cs, req);
+    } else {
+      assert r.cs == SuffixMatch(cs, req);
+    }
+  }
+}
+
+/** A restricted (user-only) identity is never offered as a model choice. */
+lemma FC1_2_RestrictedCandidateIsNeverOffered(cs: seq<Candidate>, req: nat)
+  ensures forall c :: c in OfferedChoices(cs, req) ==> Normalize(c.record.raw) == NormMode(Ordinary)
+{
+  FC1_2_OfferedChoicesAreAdmissibleAndOriginal(cs, req);
+}
+
+/**
+ * The catalogue PROJECTION never changes the resolution outcome: the model
+ * decision is a function of the COMPLETE candidate set only, and the offered
+ * choice list is derived from the same resolution — so filtering presentation
+ * can never select a different candidate.
+ */
+lemma FC1_2_DecisionDependsOnlyOnCompleteCandidateSet(
+  cs: seq<Candidate>,
+  req: nat,
+  x: nat
+)
+  requires DecideModelAt(cs, req) == Invoke(x)
+  ensures exists c :: Resolve(cs, req) == ResolvedCandidate(c) && c.record.id == x
+{
+  FC1_1_InvocationIsTheResolvedCandidate(cs, req, x);
+}
+
+// ---------------------------------------------------------------------------
+// FC1-3 — host explicit-route reachability and conservation
+// ---------------------------------------------------------------------------
+
+/** The incumbent runtime-command kinds. */
+datatype CommandKind = SkillCommand | WorkflowCommand
+
+/**
+ * The bounded expansion decision of the trusted host user-command entry.
+ *
+ * This is the policy `resolveRuntimeSlashCommandFromWatcher` and
+ * `createUserInstructionServiceProxy.resolveRuntimeSlashCommand` implement:
+ * a WORKFLOW always expands; a SKILL expands when `expandSkillCommands` is not
+ * false (the host default / the no-skills-tool case) and, when it IS false (the
+ * skills tool is registered), expands only if the record is USER-ONLY — the
+ * model tool can never serve a user-only skill, so the user entry is the only
+ * delivery path.
+ */
+function ExpandAtHostEntry(mode: Mode, kind: CommandKind, expandSkillCommands: bool): bool
+{
+  if kind.WorkflowCommand? then true
+  else if expandSkillCommands then true
+  else mode.UserOnly?
+}
+
+/** Per-occurrence expansion cardinality: an emitted body is emitted once. */
+function ExpansionCount(mode: Mode, kind: CommandKind, expandSkillCommands: bool): nat
+{
+  if ExpandAtHostEntry(mode, kind, expandSkillCommands) then 1 else 0
+}
+
+/** A user-only skill stays reachable with the skills tool registered. */
+lemma FC1_3_UserOnlyReachableWithSkillsTool()
+  ensures ExpandAtHostEntry(UserOnly, SkillCommand, false)
+{
+}
+
+/** The ordinary pass-through and the user-only expansion stay DISTINCT. */
+lemma FC1_3_OrdinaryPassThroughStaysDistinct()
+  ensures !ExpandAtHostEntry(Ordinary, SkillCommand, false)
+  ensures ExpandAtHostEntry(UserOnly, SkillCommand, false)
+{
+}
+
+/** With `expandSkillCommands` true the incumbent expansion is conserved. */
+lemma FC1_3_TrueModeExpandsEveryCommand(mode: Mode, kind: CommandKind)
+  ensures ExpandAtHostEntry(mode, kind, true)
+{
+}
+
+/** A workflow always expands (the skills tool does not serve workflows). */
+lemma FC1_3_WorkflowAlwaysExpands(mode: Mode, expandSkillCommands: bool)
+  ensures ExpandAtHostEntry(mode, WorkflowCommand, expandSkillCommands)
+{
+}
+
+/** A body is emitted at most once per occurrence on the host route. */
+lemma FC1_3_HostEntryEmitsAtMostOnce(mode: Mode, kind: CommandKind, expandSkillCommands: bool)
+  ensures ExpansionCount(mode, kind, expandSkillCommands) <= 1
+{
+}
+
+/**
+ * The model channel can NEVER reach the explicit-user branch, and the host
+ * entry expansion policy grants no model-channel authority: a model-controlled
+ * request for a user-only record is refused whatever any prior host dispatch
+ * did.
+ */
+lemma FC1_3_ModelCannotAcquireHostAuthority(r: Record, origin: Origin)
+  requires r.raw == BoolTrue
+  requires r.enabled
+  ensures Decide(r, ModelChannel, origin) == Refuse
+  ensures Decide(r, UserChannel, ModelControlled) == Refuse
+{
+}
+
+
+
+// ---------------------------------------------------------------------------
+// FC1-4 — abstract catalogue budget (name floor first, then descriptions)
+// ---------------------------------------------------------------------------
+
+/**
+ * One addressable catalogue entry: the rendered address length and the
+ * COMPACT description length (0 when there is no description).
+ */
+datatype BudgetItem = BudgetItem(addressLen: nat, descLen: nat)
+
+/** The mandatory name floor: addresses plus the ", " separators. */
+function NameFloor(items: seq<BudgetItem>): nat
+  decreases |items|
+{
+  if |items| == 0 then 0
+  else if |items| == 1 then items[0].addressLen
+  else items[0].addressLen + 2 + NameFloor(items[1..])
+}
+
+/** Sum of the addressable address lengths. */
+function AddressSum(items: seq<BudgetItem>): nat
+  decreases |items|
+{
+  if |items| == 0 then 0
+  else items[0].addressLen + AddressSum(items[1..])
+}
+
+/** Description budget actually spent, allocated in deterministic order. */
+function DescriptionSpend(items: seq<BudgetItem>, remaining: nat): nat
+  decreases |items|
+{
+  if |items| == 0 then 0
+  else if items[0].descLen == 0 then DescriptionSpend(items[1..], remaining)
+  else if 3 + items[0].descLen <= remaining then
+    3 + items[0].descLen + DescriptionSpend(items[1..], remaining - (3 + items[0].descLen))
+  else 0
+}
+
+/**
+ * Rendered catalogue length: the name floor when the names alone exceed the
+ * budget (soft floor, no hard cap), otherwise the name floor plus the bounded
+ * description spend.
+ */
+function RenderedLength(items: seq<BudgetItem>, limit: nat): nat
+{
+  if NameFloor(items) > limit then NameFloor(items)
+  else NameFloor(items) + DescriptionSpend(items, limit - NameFloor(items))
+}
+
+/** The name floor is exactly the addresses plus their separators. */
+lemma FC1_4_NameFloorIsAddressesPlusSeparators(items: seq<BudgetItem>)
+  ensures |items| > 0 ==> NameFloor(items) == AddressSum(items) + 2 * (|items| - 1)
+  decreases |items|
+{
+  if |items| == 0 {
+  } else if |items| == 1 {
+  } else {
+    FC1_4_NameFloorIsAddressesPlusSeparators(items[1..]);
+  }
+}
+
+/** Descriptions never spend more than the budget that remains after the names. */
+lemma FC1_4_DescriptionSpendWithinRemaining(items: seq<BudgetItem>, remaining: nat)
+  ensures DescriptionSpend(items, remaining) <= remaining
+  decreases |items|
+{
+  if |items| == 0 {
+  } else if items[0].descLen == 0 {
+    FC1_4_DescriptionSpendWithinRemaining(items[1..], remaining);
+  } else if 3 + items[0].descLen <= remaining {
+    FC1_4_DescriptionSpendWithinRemaining(items[1..], remaining - (3 + items[0].descLen));
+  } else {
+  }
+}
+
+/**
+ * When the name floor fits, the rendered catalogue stays within the limit;
+ * when it does not, the render is exactly the name floor — no description is
+ * added and no addressable name is lost.
+ */
+lemma FC1_4_RenderedLengthRespectsNameFloor(items: seq<BudgetItem>, limit: nat)
+  ensures NameFloor(items) <= limit ==> RenderedLength(items, limit) <= limit
+  ensures NameFloor(items) > limit ==> RenderedLength(items, limit) == NameFloor(items)
+{
+  if NameFloor(items) <= limit {
+    FC1_4_DescriptionSpendWithinRemaining(items, limit - NameFloor(items));
+  }
+}
+
+/**
+ * Small concrete witnesses (the 20-entry production roster is bound through
+ * the EXECUTABLE harness, which prints the model's own NameFloor /
+ * DescriptionSpend / RenderedLength values for that roster, and through the
+ * production correspondence runner that renders the ACTUAL catalogue string).
+ */
+lemma FC1_4_Witness_TwoEntryBudget()
+  ensures NameFloor([BudgetItem(38, 100), BudgetItem(38, 100)]) == 78
+  ensures RenderedLength([BudgetItem(38, 100), BudgetItem(38, 100)], 1200) == 78 + 206
+  ensures RenderedLength([BudgetItem(38, 100), BudgetItem(38, 100)], 200) == 78 + 103
+  ensures RenderedLength([BudgetItem(38, 100), BudgetItem(38, 100)], 50)
+    == NameFloor([BudgetItem(38, 100), BudgetItem(38, 100)])
+{
+}
+

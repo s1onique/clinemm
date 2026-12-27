@@ -16,7 +16,10 @@ import {
 	type UserInstructionConfigType,
 	type UserInstructionConfigWatcher,
 } from "./user-instruction-config-loader";
-import { isUserOnlySkillInvocation } from "./skill-invocation-mode";
+import {
+	isSkillModelAdmissible,
+	isUserOnlySkillInvocation,
+} from "./skill-invocation-mode";
 import {
 	type CreateUserInstructionPluginOptions,
 	createUserInstructionPlugin,
@@ -76,10 +79,13 @@ function createCombinedSkillsExecutor(
 		);
 	const resolveEntries = () =>
 		executors.flatMap((executor) =>
-			(executor.configuredSkills ?? []).map((metadata) => ({
-				metadata,
-				executor,
-			})),
+			// ACT-CLINEMM-MPS-02-C1: resolve over the COMPLETE candidate view
+			// (`resolutionSkills` when the child exposes one) — never over the
+			// model-facing projection. Correctness of identity demands that a
+			// denied exact identity still takes part in precedence/ambiguity.
+			(executor.resolutionSkills ?? executor.configuredSkills ?? []).map(
+				(metadata) => ({ metadata, executor }),
+			),
 		);
 	const executor: SkillsExecutorWithMetadata = async (
 		skillName,
@@ -104,25 +110,36 @@ function createCombinedSkillsExecutor(
 							id.endsWith(`:${normalized}`)
 						);
 					});
-		const enabled = matches.filter(
-			({ metadata }) =>
-				!metadata.disabled && !isUserOnlySkillInvocation(metadata.invocationMode),
+		// ADMISSION IS EVALUATED AFTER RESOLUTION. The identity was already
+		// decided above, so an ineligible match refuses — it never disappears
+		// and redirects the request onto a different ordinary record.
+		const admissible = matches.filter(({ metadata }) =>
+			isSkillModelAdmissible(metadata),
 		);
-		if (enabled.length === 1) {
-			return enabled[0].executor(enabled[0].metadata.id, args, context);
+		if (matches.length === 1) {
+			const selected = matches[0];
+			if (selected.metadata.disabled) {
+				return `Skill "${skillName}" is configured but disabled.`;
+			}
+			if (isUserOnlySkillInvocation(selected.metadata.invocationMode)) {
+				return `Skill "${skillName}" is available only through an explicit user invocation.`;
+			}
+			return selected.executor(selected.metadata.id, args, context);
 		}
-		if (enabled.length > 1) {
-			return `Skill "${skillName}" is ambiguous. Use one of: ${enabled.map(({ metadata }) => metadata.id).join(", ")}`;
-		}
-		if (matches.length > 0) {
-			return `Skill "${skillName}" is configured but disabled.`;
+		if (matches.length > 1) {
+			// The selection is ambiguous over the complete candidate set. The
+			// choices OFFERED are only the model-admissible ones — a restricted
+			// identity is never emitted, and the previous ambiguity is never
+			// resolved into an ordinary invocation by discarding it.
+			const offered = admissible
+				.map(({ metadata }) => metadata.id)
+				.sort((left, right) => left.localeCompare(right));
+			return offered.length > 0
+				? `Skill "${skillName}" is ambiguous. Use one of: ${offered.join(", ")}`
+				: `Skill "${skillName}" is ambiguous.`;
 		}
 		const available = entries
-			.filter(
-				({ metadata }) =>
-					!metadata.disabled &&
-					!isUserOnlySkillInvocation(metadata.invocationMode),
-			)
+			.filter(({ metadata }) => isSkillModelAdmissible(metadata))
 			.map(({ metadata }) => metadata.id)
 			.sort((left, right) => left.localeCompare(right));
 		return available.length > 0
@@ -131,6 +148,20 @@ function createCombinedSkillsExecutor(
 	};
 
 	Object.defineProperty(executor, "configuredSkills", {
+		get: () =>
+			resolveEntries()
+				// ACT-CLINEMM-MPS-02-C1: the model-facing projection withholds
+				// the restricted identities exactly as the child executors do.
+				.filter(
+					({ metadata }) =>
+						!isUserOnlySkillInvocation(metadata.invocationMode),
+				)
+				.map(({ metadata }) => metadata),
+		enumerable: true,
+		configurable: false,
+	});
+
+	Object.defineProperty(executor, "resolutionSkills", {
 		get: () => resolveEntries().map(({ metadata }) => metadata),
 		enumerable: true,
 		configurable: false,

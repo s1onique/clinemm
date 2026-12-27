@@ -383,7 +383,27 @@ export interface SkillsExecutorWithMetadata {
 		args: string | undefined,
 		context: AgentToolContext,
 	): Promise<string>;
+	/**
+	 * The MODEL-facing discovery projection. Excludes every record that is not
+	 * model-admissible (a `user-only` record is withheld), so it is the ONLY
+	 * catalogue/suggestion source. Never an internal resolution input.
+	 */
 	configuredSkills?: SkillsExecutorSkillMetadata[];
+	/**
+	 * ACT-CLINEMM-MPS-02-C1: the INTERNAL resolution candidate view.
+	 *
+	 * It is the complete configured set — including records the model-facing
+	 * `configuredSkills` projection withholds (a `user-only` identity) — and
+	 * exists ONLY so a COMPOSING executor can resolve the canonical identity
+	 * and ambiguity over the full candidate set BEFORE admission is evaluated.
+	 * A denied exact identity therefore stays resolvable and terminal instead
+	 * of disappearing before precedence.
+	 *
+	 * It is never a catalogue, never a suggestion list, never rendered into a
+	 * tool description and never a body: only `configuredSkills` feeds
+	 * `formatSkillsCatalogue`.
+	 */
+	resolutionSkills?: SkillsExecutorSkillMetadata[];
 }
 
 /**

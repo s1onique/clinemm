@@ -81,4 +81,162 @@ method Main()
       }
     }
   }
+  EmitC1Roster();
+}
+
+// ===========================================================================
+// ACT-CLINEMM-MPS-02-C1 — executable C1 roster (FC1-1..FC1-4)
+//
+// Every emitted value is PRODUCED by the verified model's own functions
+// (`DecideModelAt`, `OfferedChoices`, `ExpandAtHostEntry`, `NameFloor`,
+// `DescriptionSpend`, `RenderedLength`). Nothing here restates an expected
+// result: the correspondence runner compares these rows against the ACTUAL
+// production seams.
+// ===========================================================================
+
+/** Mode name for the expansion rows. */
+function ModeLabel(m: Mode): string
+{
+  match m
+  case Ordinary => "ordinary"
+  case UserOnly => "user-only"
+}
+
+/** Command kind name for the expansion rows. */
+function KindLabel(k: CommandKind): string
+{
+  match k
+  case SkillCommand => "skill"
+  case WorkflowCommand => "workflow"
+}
+
+/** The description spend that the budget actually permits (nat-safe). */
+function SpendFor(items: seq<BudgetItem>, limit: nat): nat
+{
+  var floor := NameFloor(items);
+  if floor > limit then 0 else DescriptionSpend(items, limit - floor)
+}
+
+/** A homogeneous budget roster of `n` identical items (executable only). */
+function FillBudget(n: nat, item: BudgetItem): seq<BudgetItem>
+  decreases n
+{
+  if n == 0 then []
+  else [item] + FillBudget(n - 1, item)
+}
+
+/**
+ * Emit ONE competing-candidate row:
+ *   C1|<caseId>|n=<count>|c<address>:<bare>:<recordId>...|req=<n>|dec=<...>|off=...
+ * The candidate identities, the decision identity and the offered choices are
+ * all printed from the model's own resolution.
+ */
+method EmitCandidateCase(id: string, cs: seq<Candidate>, req: nat)
+{
+  var d := DecideModelAt(cs, req);
+  var offered := OfferedChoices(cs, req);
+  print "C1|", id, "|n=", |cs|;
+  for i := 0 to |cs| {
+    print "|c", cs[i].address, ":", cs[i].bare, ":", cs[i].record.id;
+  }
+  print "|req=", req, "|dec=";
+  if d.Invoke? {
+    print "invoke:", d.id;
+  } else {
+    print "refuse";
+  }
+  print "|off=", |offered|;
+  for i := 0 to |offered| {
+    print ":", offered[i].address;
+  }
+  print "\n";
+}
+
+/** Emit the competing-candidate roster (FC1-1 / FC1-2). */
+method EmitCandidateRoster()
+{
+  // Native user-only `shared`: address 7, bare `shared` = 7.
+  var nativeUserOnly := Candidate(7, 7, Record(7, true, BoolTrue, true));
+  // Differently-namespaced ORDINARY `shared`: address 2, bare 7.
+  var pluginOrdinary := Candidate(2, 7, Record(2, true, BoolFalse, true));
+  // A second namespaced user-only `shared`: address 3, bare 7.
+  var privateShared := Candidate(3, 7, Record(3, true, BoolTrue, true));
+  // A disabled ordinary `shared`: address 4, bare 7, enabled = false.
+  var disabledShared := Candidate(4, 7, Record(4, false, BoolFalse, true));
+  // A second all-restricted collision: address 5, bare 7.
+  var hiddenShared := Candidate(5, 7, Record(5, true, BoolTrue, true));
+  // An ordinary `shared` reachable only by its bare name: address 6, bare 7.
+  var plainOrdinary := Candidate(6, 7, Record(6, true, BoolFalse, true));
+
+  EmitCandidateCase("R1_exact_native_user_only_with_plugin_ordinary",
+    [nativeUserOnly, pluginOrdinary], 7);
+  EmitCandidateCase("R1_explicit_ordinary_address",
+    [nativeUserOnly, pluginOrdinary], 2);
+  EmitCandidateCase("R1_reversed_order_exact_user_only",
+    [pluginOrdinary, nativeUserOnly], 7);
+  EmitCandidateCase("R1_mixed_ambiguity",
+    [privateShared, pluginOrdinary], 7);
+  EmitCandidateCase("R1_all_restricted_collision",
+    [privateShared, hiddenShared], 7);
+  EmitCandidateCase("R1_disabled_shadow_ambiguity",
+    [disabledShared, pluginOrdinary], 7);
+  EmitCandidateCase("R1_ordinary_bare_unique",
+    [nativeUserOnly, plainOrdinary], 6);
+  EmitCandidateCase("R1_ordinary_only_exact",
+    [plainOrdinary], 6);
+  EmitCandidateCase("R1_unknown_request",
+    [nativeUserOnly, pluginOrdinary], 99);
+}
+
+/** Emit the host-expansion roster (FC1-3): mode x kind x expandSkillCommands. */
+method EmitExpansionRoster()
+{
+  var modes: seq<Mode> := [Ordinary, UserOnly];
+  var kinds: seq<CommandKind> := [SkillCommand, WorkflowCommand];
+  for m := 0 to |modes| {
+    for k := 0 to |kinds| {
+      for e := 0 to 2 {
+        var expand := e == 1;
+        print "E1|", ModeLabel(modes[m]), "|", KindLabel(kinds[k]), "|",
+              BoolName(expand), "|", BoolName(ExpandAtHostEntry(modes[m], kinds[k], expand)),
+              "|", ExpansionCount(modes[m], kinds[k], expand), "\n";
+      }
+    }
+  }
+}
+
+/** Emit the abstract catalogue budget rows (FC1-4). */
+method EmitBudgetRoster()
+{
+  // The production regression roster: 20 entries, addressLen 38, descLen 100.
+  var roster := FillBudget(20, BudgetItem(38, 100));
+  print "B1|roster20|n=", |roster|, "|floor=", NameFloor(roster),
+        "|spend=", SpendFor(roster, 1200),
+        "|rendered=", RenderedLength(roster, 1200), "\n";
+
+  // A 40-entry name floor that alone exceeds the 1200 budget (40-char names).
+  var flood := FillBudget(40, BudgetItem(40, 100));
+  print "B1|flood40|n=", |flood|, "|floor=", NameFloor(flood),
+        "|spend=", SpendFor(flood, 1200),
+        "|rendered=", RenderedLength(flood, 1200), "\n";
+
+  // Two entries: exact budget boundary behaviour.
+  var pair := FillBudget(2, BudgetItem(38, 100));
+  print "B1|pair2_1200|n=", |pair|, "|floor=", NameFloor(pair),
+        "|spend=", SpendFor(pair, 1200),
+        "|rendered=", RenderedLength(pair, 1200), "\n";
+  print "B1|pair2_200|n=", |pair|, "|floor=", NameFloor(pair),
+        "|spend=", SpendFor(pair, 200),
+        "|rendered=", RenderedLength(pair, 200), "\n";
+  print "B1|pair2_50|n=", |pair|, "|floor=", NameFloor(pair),
+        "|spend=", SpendFor(pair, 50),
+        "|rendered=", RenderedLength(pair, 50), "\n";
+}
+
+/** Emit the C1 roster (called from Main). */
+method EmitC1Roster()
+{
+  EmitCandidateRoster();
+  EmitExpansionRoster();
+  EmitBudgetRoster();
 }

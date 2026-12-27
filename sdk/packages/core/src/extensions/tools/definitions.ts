@@ -1527,12 +1527,18 @@ export function formatSkillsCatalogue(
 	if (addressable.length === 0) {
 		return undefined;
 	}
-	let used = 0;
-	let descriptionsExhausted = false;
-	const rendered = addressable.map((entry, index) => {
-		const separator = index === 0 ? 0 : 2; // ", "
+	// ACT-CLINEMM-MPS-02-C1: RESERVE the mandatory addressable names and their
+	// separators FIRST, then spend only what remains on descriptions. The name
+	// floor is never traded away for a description, and when the names alone
+	// exceed the budget every name is still listed and NO description is
+	// added (a soft name floor, not a hard total cap).
+	const nameFloor =
+		addressable.reduce((total, entry) => total + entry.address.length, 0) +
+		2 * (addressable.length - 1); // ", "
+	let remaining = MAX_SKILL_CATALOGUE_CHARS - nameFloor;
+	let descriptionsExhausted = remaining < 0;
+	const rendered = addressable.map((entry) => {
 		if (!entry.description || descriptionsExhausted) {
-			used += separator + entry.address.length;
 			return entry.address;
 		}
 		const compact = truncateSplit(
@@ -1540,15 +1546,14 @@ export function formatSkillsCatalogue(
 			".",
 			MAX_SKILL_DESCRIPTION_CHARS,
 		);
-		const candidate = separator + entry.address.length + 3 + compact.length; // " — "
-		if (used + candidate > MAX_SKILL_CATALOGUE_CHARS) {
+		const cost = 3 + compact.length; // " — "
+		if (cost > remaining) {
 			// Deterministic omission policy: from this entry on, only the
 			// addressable name is listed.
 			descriptionsExhausted = true;
-			used += separator + entry.address.length;
 			return entry.address;
 		}
-		used += candidate;
+		remaining -= cost;
 		return `${entry.address} — ${compact}`;
 	});
 	return rendered.join(", ");

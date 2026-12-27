@@ -151,6 +151,24 @@ function listAvailableSkillNames(
 		.sort((a, b) => a.localeCompare(b));
 }
 
+/**
+ * ACT-CLINEMM-MPS-02-C1: the model-facing CHOICE LIST for an ambiguity.
+ *
+ * `candidates` is the complete matched set (which decides ambiguity); the
+ * offered choices are only the model-admissible ones. When no candidate can be
+ * safely offered the suffix is empty — the response stays ambiguous and
+ * discloses nothing.
+ */
+function describeModelChoices(
+	candidates: ReadonlyArray<{ id: string; disabled: boolean; invocationMode?: SkillInvocationMode }>,
+): string {
+	const offered = candidates
+		.filter((candidate) => isSkillModelAdmissible(candidate))
+		.map((candidate) => candidate.id)
+		.sort((left, right) => left.localeCompare(right));
+	return offered.length > 0 ? ` Use one of: ${offered.join(", ")}` : "";
+}
+
 function resolveSkillRecord(
 	watcher: UserInstructionConfigWatcher,
 	requestedSkill: string,
@@ -209,8 +227,14 @@ function resolveSkillRecord(
 		return { id, skill };
 	}
 	if (enabledSuffixMatches.length > 1) {
+		// ACT-CLINEMM-MPS-02-C1: the ambiguity is decided over the COMPLETE
+		// candidate set (so filtering never changes the outcome), but the
+		// choices OFFERED to the model are only the model-admissible ones. A
+		// restricted identity is never emitted as a candidate choice, and the
+		// result stays ambiguous — it never silently selects the ordinary
+		// alternative.
 		return {
-			error: `Skill "${requestedSkill}" is ambiguous. Use one of: ${enabledSuffixMatches.map(({ id }) => id).join(", ")}`,
+			error: `Skill "${requestedSkill}" is ambiguous.${describeModelChoices(enabledSuffixMatches)}`,
 		};
 	}
 	if (suffixMatches.length === 1) {
@@ -220,8 +244,10 @@ function resolveSkillRecord(
 		};
 	}
 	if (suffixMatches.length > 1) {
+		// Every enabled candidate is absent: whatever matched here is disabled
+		// and/or restricted, so no model-facing choice may be offered at all.
 		return {
-			error: `Skill "${requestedSkill}" is ambiguous, and all matches are disabled: ${suffixMatches.map(({ id }) => id).join(", ")}`,
+			error: `Skill "${requestedSkill}" is ambiguous, and all matches are disabled.`,
 		};
 	}
 
@@ -269,6 +295,21 @@ export function createUserInstructionSkillsExecutor(
 				// snapshot and the user command list keep them intact.
 				.filter((entry) => !isUserOnlySkillInvocation(entry.invocationMode))
 				.map(({ skill: _skill, ...metadata }) => metadata),
+		enumerable: true,
+		configurable: false,
+	});
+
+	// ACT-CLINEMM-MPS-02-C1: the INTERNAL resolution candidate view. A
+	// composing executor must resolve the canonical identity and ambiguity over
+	// the COMPLETE candidate set before admission is evaluated, otherwise a
+	// denied exact identity disappears before precedence and a bare name is
+	// redirected to a differently-namespaced ordinary record. This view is
+	// never a catalogue, suggestion list or body.
+	Object.defineProperty(executor, "resolutionSkills", {
+		get: () =>
+			getConfiguredSkillsFromWatcher(watcher, allowedSkillNames).map(
+				({ skill: _skill, ...metadata }) => metadata,
+			),
 		enumerable: true,
 		configurable: false,
 	});
