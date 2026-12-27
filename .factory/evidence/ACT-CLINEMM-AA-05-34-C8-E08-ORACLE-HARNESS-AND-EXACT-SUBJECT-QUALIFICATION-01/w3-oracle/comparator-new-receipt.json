@@ -1,0 +1,30 @@
+{
+  "act": "ACT-CLINEMM-AA-05-34-C8-E08-ORACLE-HARNESS-AND-EXACT-SUBJECT-QUALIFICATION-01",
+  "arm": "W2c-NEW-GREEN",
+  "comparator": "tools/formal-verification/verification/aa0534c6.strict-comparator.ts",
+  "comparatorSha256": "e64ef0063d6ac2ec98b9101e9e91b497ed072a16cf15154cfb1c1917d501c3aa",
+  "runtime": "~/.bun/bin/bun (Bun 1.4.4)",
+  "commandJobId": "cmd_my6hygqhf4yfmsyv",
+  "exitCode": 0,
+  "oracleRows": ".factory/evidence/ACT-CLINEMM-AA-05-34-C8-E08-ORACLE-HARNESS-AND-EXACT-SUBJECT-QUALIFICATION-01/w3-oracle/c8-oracle-rows.txt",
+  "oracleRowsSha256": "95680184273a5c14172d00a2a44b332cac85a13381cdd9d3bea536f63c93518c",
+  "envelope": ".factory/evidence/ACT-CLINEMM-AA-05-34-C8-E08-ORACLE-HARNESS-AND-EXACT-SUBJECT-QUALIFICATION-01/w2-capture/envelope-aa0534c8-dne-run-2026-12-28t01.json",
+  "envelopeDigest": "cddf05ea16e168262c5f48f73dbae71985a1e2ec28f174a33d53ef72bff295ab",
+  "baseline": {
+    "ok": true,
+    "matchedKeys": 47,
+    "fieldComparisons": 161,
+    "perFamily": {
+      "D": { "keys": 7, "fields": 29 },
+      "N": { "keys": 25, "fields": 73 },
+      "E": { "keys": 15, "fields": 59 }
+    },
+    "reasons": [],
+    "admissionErrors": [],
+    "bindingErrors": [],
+    "oracleParseErrors": [],
+    "admittedKeys": 47
+  },
+  "allControlsOk": true,
+  "controlCount": 35
+}

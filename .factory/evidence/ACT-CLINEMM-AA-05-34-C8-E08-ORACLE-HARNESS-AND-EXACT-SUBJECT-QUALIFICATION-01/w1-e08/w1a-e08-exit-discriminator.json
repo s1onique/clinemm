@@ -1,0 +1,30 @@
+{
+  "act": "AA-05-34-C8",
+  "probe": "W1a",
+  "cases": [
+    {
+      "case": "NATIVE_NONZERO_EXIT",
+      "nativeFailure": true,
+      "exitCode": 1,
+      "readiness": "UNKNOWN",
+      "reason": "EFFECTIVE_CONTEXT_UNESTABLISHED",
+      "readinessDiagnosticLines": 1,
+      "readinessLine": "[toolchain-readiness] tool=dafny readiness=UNKNOWN reason=EFFECTIVE_CONTEXT_UNESTABLISHED next=This command's launch hands the command to a boundary that decides its own environment, so the host cannot bind what that launch consumed. Readiness is withheld; run the fixed check in a route the host controls, or rely on the recorded host observation itself.\",\"error\":\"Command exited with code 1\",\"success\":false}]",
+      "attemptsDelta": 0,
+      "startsDelta": 0,
+      "rawTextHead": "[{\"query\":\"echo inert\",\"result\":\"[Command exited with code 1]\\ninert-terminal-output\\n[toolchain-diagnostic] outcome=EXITED reported=OTHER_COMMAND_FAILURE readiness=UNKNOWN — The command failed. This is an ordinary command outcome and does not establish toolchain availability, which remains unknown unless separately evidenced. Toolchain readiness for this attempt is UNKNOWN.\\n[toolchain-readiness] context environment=vscodeTerminal:default package=workspace config=profile:default\\n[toolchain-readiness] tool=bun readiness=UNKNOWN reason=EFFECTIVE_CONTEXT_UNESTABLISHED next=This command's launch hands the command to a boundary that decides its own environment, so the host cannot bind what that launch consumed. Readiness is withheld; run the fixed check in a route the host controls, or rely on the recorded host observation itself.\\n[toolchain-readiness] tool=bunx readiness=UNKNOWN reason=EFFECTIVE_CONTEXT_UNESTABLISHED next=This command's launch hands the command to a boundary that decides its own environment, so the host cannot bind what that launch consumed. Readiness is withheld; run the fixed check in a route the host controls, or rely on the recorded host observation itself.\\n[toolchain-readiness] tool=node readiness=UNKNOWN reason=EFFECTIVE_CONTEXT_UNESTABLISHED next=This command's launch hands the command to a boundary that decides its own environment, so the host cannot bind what that launch consumed. Readiness is withheld; run the fixed check in a route the host controls, or rely on the recorded host observation itself.\\n[toolchain-readiness] tool=npx readiness=UNKNOWN reason=EFFECTIVE_CONTEXT_UNESTABLISHED next=This command's launch hands the command to a boundary that decides its own environment, so the host cannot bind what that launch consumed. Readiness is withheld; run the fixed check in a route the host controls, or rely on the recorded host observation itself.\\n[toolchain-readiness] tool=nix readiness=UNKNOWN reason=EFFECTIVE_CONTEXT_UNESTABLISHED next"
+    },
+    {
+      "case": "NATIVE_ZERO_EXIT",
+      "nativeFailure": false,
+      "exitCode": null,
+      "readiness": "ABSENT",
+      "reason": "ABSENT",
+      "readinessDiagnosticLines": 0,
+      "readinessLine": null,
+      "attemptsDelta": 0,
+      "startsDelta": 0,
+      "rawTextHead": "[{\"query\":\"echo inert\",\"result\":\"inert-terminal-output\",\"success\":true,\"observation\":{\"observationId\":\"f9cf429a49af7aeb49a51fb53dfaf637e7215e0c210adb004d1be5b48b4fecd3\"}}]"
+    }
+  ]
+}

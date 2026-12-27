@@ -1,0 +1,26 @@
+{
+  "runId": "aa0534c8-dne-run-2026-12-28t01",
+  "invocationId": "aa0534c8-inv-dne-2026-12-28t01",
+  "panel": "DNE_RUNTIME",
+  "rowCount": 47,
+  "keys": [
+    "D01", "D02", "D03", "D04", "D05", "D06", "D07",
+    "N01", "N02", "N03", "N04", "N05a", "N05b", "N05c", "N05d", "N05e",
+    "N06", "N07a", "N07b", "N08", "N09a", "N09b", "N10a", "N10b",
+    "N11a", "N11b", "N11c", "N12", "N13", "N14", "N15", "N16",
+    "E01", "E01_BASELINE", "E02", "E03", "E03b", "E04a", "E04b", "E05a", "E05b",
+    "E05c", "E06a", "E06b", "E07", "E08", "E09"
+  ],
+  "subject": {
+    "apps/vscode/src/sdk/vscode-runtime-builder.ts": "3dd78b9b4ebd1b698e1ec96e6545dd68034c21a9ad993035d32fd57f7736ff99",
+    "apps/vscode/src/sdk/toolchain-readiness-diagnostic.ts": "56eb2db2d6b88d671dc5c692481bb81dd585f1e3279ae4ac08a49f1e91f61d76",
+    "apps/vscode/src/sdk/execution-context-binding.ts": "f5991c9f4b102bfc63622b9662987723f2bfde0c161081ce8c9761c7d35f0e60",
+    "apps/vscode/src/sdk/toolchain-verification-producer.ts": "3e6e95b4acca1c8a21a41bf10005626879d82b0a8f111a55d4d9366c8c481886",
+    "apps/vscode/src/sdk/toolchain-readiness-observation-provider.ts": "2a411ee5901d527827732a505ba694a59cf29b12e2f0719a486808261b8b1112",
+    "apps/vscode/src/sdk/vscode-run-commands-tool.ts": "856f62637418ed906a5f3abfd5bcb4c9168fb81e155bed7f104c76688fb0cbf9",
+    "apps/vscode/src/sdk/aa0534c5.runtime-panel-capture.test.ts": "5a921d84d9d57d0796e09ed57dd2f142e565dcc0483bfa5b46e61c88dc8d216c",
+    "apps/vscode/src/sdk/aa0534c7.capture-context.ts": "5f07bf309a3bea45016b397b82362cfccfbfb7dd4243c9d1d7e3acbd4bc95f43",
+    "apps/vscode/src/sdk/aa0534c7.w1a-observer-discriminator.test.ts": "d4b0054a94f2ccc5c7ab25160941f950562b880cc1aa54df127812147727c70c"
+  },
+  "envelopeDigest": "cddf05ea16e168262c5f48f73dbae71985a1e2ec28f174a33d53ef72bff295ab"
+}
