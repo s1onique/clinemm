@@ -369,6 +369,155 @@ const rows: Row[] = []
 	)
 }
 
+// =======================================================================
+// 12-15. ACT-CLINEMM-RCT-01-C1-C1-C1 — R05-A SUCCESSOR CORRESPONDENCE.
+// Binds the SUCCESSOR section 14 contract to the ACTUAL production selector +
+// WHOLE-RECORD serializer on the four reproduced cases (R1-R4) and the exact
+// UTF-8 minimum-envelope boundary. The inherited tail-only
+// TailSum/SelectK/BudgetDecisionSound model is superseded for R05-A and is NOT
+// claimed as the successor correspondent.
+// =======================================================================
+const R05A_ORIGINS = [
+	"origin_known_original",
+	"origin_earliest_retained",
+	"origin_omitted_for_export",
+	"origin_no_decomposition_observed",
+	"origin_unknown_prior_history",
+] as const
+function originTokenOf(w: TwlEvolutionTimelineWindow): string {
+	return R05A_ORIGINS.find((t) => w.coverage.reasons.includes(t)) ?? "NONE"
+}
+function r05aThreeEventWindow(): TwlEvolutionTimelineWindow {
+	const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T", exportByteBudget: 128 * 1024 })
+	rec.recordCommitted({
+		reconciled: false,
+		transitionId: "wbd",
+		beforeRevision: 0,
+		afterRevision: 1,
+		family: "propose_breakdown",
+		affectedRefs: ["raw0", "raw1", "raw2", "raw3", "raw4", "raw5", "raw6", "raw7"],
+	})
+	rec.recordCommitted({ reconciled: false, transitionId: "wdec", beforeRevision: 1, afterRevision: 2, family: "decompose_item" })
+	rec.recordCommitted({ reconciled: false, transitionId: "wrr", beforeRevision: 2, afterRevision: 3, family: "record_round" })
+	return asWindow(rec.freeze({ snapshotRevision: 3, snapshotOrigin: "live" }))
+}
+
+// 12. Origin soundness R1/R2
+{
+	const gapRec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T", exportByteBudget: 128 * 1024 })
+	gapRec.recordCommitted({ reconciled: false, transitionId: "g-init", beforeRevision: 0, afterRevision: 1, family: "initialize" })
+	gapRec.recordCommitted({ reconciled: false, transitionId: "g-dec", beforeRevision: 2, afterRevision: 3, family: "decompose_item" })
+	const gapW = asWindow(gapRec.freeze({ snapshotRevision: 3, snapshotOrigin: "live" }))
+	const suffixRec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T", exportByteBudget: 128 * 1024 })
+	suffixRec.recordCommitted({ reconciled: false, transitionId: "s-init", beforeRevision: 0, afterRevision: 1, family: "initialize" })
+	const suffixW = asWindow(suffixRec.freeze({ snapshotRevision: 3, snapshotOrigin: "live" }))
+	rows.push(
+		row(
+			"R05AOriginSound",
+			"a revision gap / missing suffix does not certify the historical original or a positive whole-cut absence (R1/R2)",
+			[
+				check("r1_origin", "origin_earliest_retained", originTokenOf(gapW)),
+				check("r1_not_known_original", false, gapW.coverage.reasons.includes("origin_known_original")),
+				check("r2_origin", "origin_unknown_prior_history", originTokenOf(suffixW)),
+				check("r2_not_absent", false, suffixW.coverage.reasons.includes("origin_no_decomposition_observed")),
+			],
+			"predecessor certified origin_known_original across a gap and origin_no_decomposition_observed on a missing suffix",
+		),
+	)
+}
+
+// 13. Origin identity conservation R3
+{
+	const base = r05aThreeEventWindow()
+	let sepCap = -1
+	for (let cap = 900; cap <= 1700; cap += 1) {
+		const out = applyEvolutionTimelineBudget(base, cap)
+		if (out.available === true) {
+			const ords = out.events.map((e) => e.ordinal)
+			if (!ords.includes(1) && ords.includes(2)) {
+				sepCap = cap
+				break
+			}
+		}
+	}
+	const sep = sepCap >= 0 ? applyEvolutionTimelineBudget(base, sepCap) : null
+	const sepOk = sep !== null && sep.available === true
+	const sepOrds = sep !== null && sep.available === true ? sep.events.map((e) => e.ordinal).join(",") : ""
+	const sepOrigin = sep !== null && sep.available === true ? originTokenOf(sep) : "NONE"
+	const sepKnown = sep !== null && sep.available === true ? sep.coverage.reasons.includes("origin_known_original") : true
+	rows.push(
+		row(
+			"R05AOriginIdentityConservation",
+			"when the actual original is omitted and only a later decomposition survives, the origin is NOT certified (R3)",
+			[
+				check("base_origin", "origin_known_original", originTokenOf(base)),
+				check("separating_cap_found", true, sepCap > 0),
+				check("emitted_after_omission", "2", sepOrds),
+				check("origin_after_omission", "origin_omitted_for_export", sepOrigin),
+				check("no_known_original_after_omission", false, sepKnown),
+			],
+			"predecessor relabelled a later decomposition as origin_known_original after the original was omitted",
+		),
+	)
+	// suppress unused warnings for the shared booleans on older toolchains
+	void sepOk
+}
+
+// 14. Unambiguous current priority outcome on tighter rebudget R4
+{
+	const base = r05aThreeEventWindow()
+	const first = asWindow(applyEvolutionTimelineBudget(base, 1500))
+	const rebudget = applyEvolutionTimelineBudget(first, 1000)
+	const rebAvail = rebudget.available === true
+	const applied = rebAvail ? rebudget.coverage.reasons.filter((r) => r === "priority_retention_applied").length : -1
+	const notRet = rebAvail ? rebudget.coverage.reasons.filter((r) => r === "priority_anchors_not_retained").length : -1
+	rows.push(
+		row(
+			"R05ACurrentPriorityOutcome",
+			"the current priority outcome is unambiguous on a tighter rebudget (exactly one appropriate token) (R4)",
+			[
+				check("cap1500_ordinals", "1,2", first.events.map((e) => e.ordinal).join(",")),
+				check("rebudget_empty", 0, rebAvail ? rebudget.events.length : -1),
+				check("rebudget_stale_applied", 0, applied),
+				check("rebudget_current_not_retained", 1, notRet),
+				check("rebudget_within_cap", true, rebAvail ? exactUtf8ByteLength(rebudget) <= 1000 : false),
+			],
+			"predecessor carried stale priority_retention_applied alongside priority_anchors_not_retained",
+		),
+	)
+}
+
+// 15. Exact whole-record UTF-8 minimum-envelope boundary cap-1/cap/cap+1
+{
+	const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T", exportByteBudget: 128 * 1024 })
+	rec.recordCommitted({ reconciled: false, transitionId: "b-bd", beforeRevision: 0, afterRevision: 1, family: "propose_breakdown" })
+	const base = asWindow(rec.freeze({ snapshotRevision: 1, snapshotOrigin: "live" }))
+	let minCap = -1
+	for (let cap = 0; cap <= 3000; cap += 1) {
+		if (applyEvolutionTimelineBudget(base, cap).available === true) {
+			minCap = cap
+			break
+		}
+	}
+	const below = applyEvolutionTimelineBudget(base, minCap - 1)
+	const at = applyEvolutionTimelineBudget(base, minCap)
+	const above = applyEvolutionTimelineBudget(base, minCap + 1)
+	rows.push(
+		row(
+			"R05AExactEnvelopeBoundary",
+			"exact whole-record UTF-8 minimum envelope: cap-1 unavailable, cap and cap+1 admissible within cap",
+			[
+				check("min_cap_found", true, minCap > 0),
+				check("below_unavailable", false, below.available),
+				check("at_available", true, at.available),
+				check("at_within_cap", true, at.available === true ? exactUtf8ByteLength(at) <= minCap : false),
+				check("above_within_cap", true, above.available === true ? exactUtf8ByteLength(above) <= minCap + 1 : false),
+			],
+			"predecessor emitted an oversized record below the minimum truthful envelope",
+		),
+	)
+}
+
 // ---- Run the pinned Dafny verifier ----
 const verify = spawnSync(DAFNY, ["verify", "--function-syntax:3", "--quantifier-syntax:3", MODEL], { encoding: "utf8" })
 const combined = `${verify.stdout ?? ""}\n${verify.stderr ?? ""}`

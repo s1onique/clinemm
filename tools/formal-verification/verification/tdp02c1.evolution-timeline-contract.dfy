@@ -667,4 +667,476 @@ module Tdp02C1EvolutionTimelineContract {
     assert Observed(sc, 3, 1) in kept;
     assert !(Invented(sc, 3, 2) in kept);
   }
+
+  // =======================================================================
+  // 14. ACT-CLINEMM-RCT-01-C1-C1-C1 — R05-A SUCCESSOR CONTRACT.
+  //     ORIGIN SEMANTICS, IDENTITY CONSERVATION AND CURRENT-OUTCOME METADATA.
+  //
+  //     SUPERSEDES the tail-only TailSum/SelectK/BudgetDecisionSound model for
+  //     R05-A (those lemmas stay as inherited predecessor claims). This section
+  //     models the ACTUAL priority/feasibility metadata semantics the production
+  //     selector implements: a certified origin needs a JUSTIFIED prefix THROUGH
+  //     the first substantive decomposition; a positive no-decomposition claim
+  //     needs a COMPLETE authoritative whole-cut observation; the SPECIFIC
+  //     original identity is conserved through selection/rebudget; and the
+  //     CURRENT priority outcome is a single unambiguous token.
+  //
+  //     ABSTRACTION BOUNDARY: candidate byte admissibility is the abstract
+  //     predicate/weight model below. No serialization monotonicity is assumed
+  //     and UTF-8 is NOT asserted here. The exact whole-record UTF-8 cost and
+  //     the concrete serialization are bound by tdp02c1.formal-verify.ts against
+  //     the ACTUAL serialized candidate.
+  // =======================================================================
+
+  datatype EvCls =
+    | ClsCommitted | ClsRefused | ClsNotPersisted | ClsUnresolved
+    | ClsReconNotApplied | ClsReconUnresolved | ClsBaselineLoaded
+
+  datatype EvFam =
+    | FamInit | FamRestore | FamProposeBreakdown | FamDecomposeItem | FamAdmitRel
+    | FamRecordRound | FamEvalCompletion | FamCancel | FamOther
+
+  datatype SEvent = SEvent(cls: EvCls, fam: EvFam, before: Rev, after: Rev, identityKnown: bool)
+
+  predicate IsCommittedE(e: SEvent) { e.cls == ClsCommitted }
+  predicate AdvE(e: SEvent) { e.after == e.before + 1 }
+  predicate IsSubstantiveE(e: SEvent) {
+    e.fam == FamProposeBreakdown || e.fam == FamDecomposeItem || e.fam == FamAdmitRel
+  }
+  predicate IsCommittedSubstantiveE(e: SEvent) { IsCommittedE(e) && IsSubstantiveE(e) }
+
+  // chain = the COMMITTED events of the observation in ordinal order.
+  datatype Observation = Observation(
+    chain: seq<SEvent>, cut: Rev, evicted: nat,
+    restored: bool, conflict: bool, observerFailed: bool)
+
+  // Index of the first committed substantive decomposition, or |chain| if none.
+  function FirstSubstantive(chain: seq<SEvent>): nat
+    decreases |chain|
+  {
+    if |chain| == 0 then 0
+    else if IsCommittedSubstantiveE(chain[0]) then 0
+    else 1 + FirstSubstantive(chain[1..])
+  }
+
+  // The first k elements form a contiguous +1 chain from revision 0 with known
+  // identities (a JUSTIFIED prefix). Total; false when k > |chain|.
+  function ChainPrefixValid(chain: seq<SEvent>, k: nat): bool
+    decreases k
+  {
+    if k == 0 then true
+    else if k > |chain| then false
+    else if !ChainPrefixValid(chain, k - 1) then false
+    else if k == 1 then (chain[0].before == 0 && AdvE(chain[0]) && chain[0].identityKnown)
+    else (chain[k-1].before == chain[k-2].after && AdvE(chain[k-1]) && chain[k-1].identityKnown)
+  }
+
+  // Whole observed chain contiguous from 0 to the captured cut.
+  function ChainCoversCut(chain: seq<SEvent>, cut: Rev): bool {
+    ChainPrefixValid(chain, |chain|) &&
+    (if |chain| == 0 then cut == 0 else chain[|chain|-1].after == cut)
+  }
+
+  // The authoritative whole-cut observation is COMPLETE.
+  predicate ObservationComplete(obs: Observation) {
+    !obs.conflict && !obs.observerFailed && obs.evicted == 0 && !obs.restored &&
+    ChainCoversCut(obs.chain, obs.cut)
+  }
+
+  // The prefix THROUGH the first substantive event is a justified original.
+  function PrefixThroughOriginal(obs: Observation): bool {
+    var f := FirstSubstantive(obs.chain);
+    !obs.conflict && !obs.observerFailed && obs.evicted == 0 && !obs.restored &&
+    f < |obs.chain| && ChainPrefixValid(obs.chain, f + 1)
+  }
+
+  datatype OriginStatus =
+    | KnownOriginal | EarliestRetained | OmittedForExport
+    | NoDecompositionObserved | UnknownPriorHistory
+
+  function ClassifyOrigin(obs: Observation): OriginStatus {
+    var f := FirstSubstantive(obs.chain);
+    if f < |obs.chain| then
+      (if PrefixThroughOriginal(obs) then KnownOriginal else EarliestRetained)
+    else
+      (if ObservationComplete(obs) then NoDecompositionObserved else UnknownPriorHistory)
+  }
+
+  // F-A1 — a certified first substantive observation requires a JUSTIFIED prefix
+  // through its identity, never merely observedStart == 0.
+  lemma KnownOriginalRequiresJustifiedPrefix(obs: Observation)
+    ensures ClassifyOrigin(obs) == KnownOriginal ==>
+      (FirstSubstantive(obs.chain) < |obs.chain| &&
+       ChainPrefixValid(obs.chain, FirstSubstantive(obs.chain) + 1) &&
+       !obs.conflict && !obs.observerFailed && obs.evicted == 0 && !obs.restored)
+    ensures obs.conflict || obs.observerFailed || obs.evicted > 0 || obs.restored ==>
+      ClassifyOrigin(obs) != KnownOriginal
+  {
+    if ClassifyOrigin(obs) == KnownOriginal {
+      assert FirstSubstantive(obs.chain) < |obs.chain|;
+      assert PrefixThroughOriginal(obs);
+    }
+  }
+
+  // F-A1 — a positive no-decomposition claim requires a COMPLETE authoritative
+  // whole-cut observation (never merely a known original start).
+  lemma NoAbsenceWithoutCompleteObservation(obs: Observation)
+    ensures ClassifyOrigin(obs) == NoDecompositionObserved ==>
+      (ObservationComplete(obs) && !(FirstSubstantive(obs.chain) < |obs.chain|))
+  {
+    if ClassifyOrigin(obs) == NoDecompositionObserved {
+      assert !(FirstSubstantive(obs.chain) < |obs.chain|);
+      assert ObservationComplete(obs);
+    }
+  }
+
+
+  // ---- F-A2 — selected-identity conservation and rebudget ----
+
+  datatype Incoming = InKnownOriginal | InEarliestRetained | InOmitted | InNoDecomposed | InUnknown
+
+  // Corrected candidate-origin rule: KnownOriginal / EarliestRetained ONLY IF the
+  // SPECIFIC certified original event survives into the emission.
+  function CandidateOrigin(incoming: Incoming, originalKept: bool): OriginStatus {
+    match incoming
+    case InKnownOriginal => if originalKept then KnownOriginal else OmittedForExport
+    case InEarliestRetained => if originalKept then EarliestRetained else OmittedForExport
+    case InNoDecomposed => NoDecompositionObserved
+    case InOmitted => OmittedForExport
+    case InUnknown => UnknownPriorHistory
+  }
+
+  // A known-origin token with the original omitted is FORBIDDEN; a later retained
+  // decomposition can never stand in for the omitted original (R3 / M-A2b).
+  lemma KnownOriginalRequiresSpecificOriginalKept(incoming: Incoming, originalKept: bool)
+    ensures CandidateOrigin(incoming, originalKept) == KnownOriginal ==>
+      (incoming == InKnownOriginal && originalKept)
+    ensures incoming == InKnownOriginal && !originalKept ==>
+      CandidateOrigin(incoming, originalKept) == OmittedForExport
+  {}
+
+  // Rebudget can never restore a lost identity or upgrade prior knowledge.
+  lemma NoResurrectionOrUpgrade(incoming: Incoming, originalKept: bool)
+    ensures incoming != InKnownOriginal ==> CandidateOrigin(incoming, originalKept) != KnownOriginal
+    ensures !originalKept ==> CandidateOrigin(incoming, originalKept) != KnownOriginal
+  {}
+
+  // Abstract complete-envelope admissibility: base overhead (fixed fields +
+  // REQUIRED metadata) plus additive per-event weights. NOT a serialization
+  // model — no monotonicity of real serialization is assumed here.
+  function WeightAt(weights: seq<nat>, idx: nat): nat {
+    if idx < |weights| then weights[idx] else 0
+  }
+  function SumChosen(weights: seq<nat>, chosen: seq<nat>): nat
+    decreases |chosen|
+  {
+    if |chosen| == 0 then 0
+    else WeightAt(weights, chosen[0]) + SumChosen(weights, chosen[1..])
+  }
+  function FitsSet(weights: seq<nat>, base: nat, cap: nat, chosen: seq<nat>): bool {
+    base + SumChosen(weights, chosen) <= cap
+  }
+
+  // The ACTUAL ordered greedy feasible walk: skip an infeasible anchor and
+  // CONTINUE to affordable lower-priority events; never evict an accepted one.
+  function Walk(weights: seq<nat>, base: nat, cap: nat, priority: seq<nat>, chosen: seq<nat>): seq<nat>
+    decreases |priority|
+  {
+    if |priority| == 0 then chosen
+    else
+      var next := priority[0];
+      if FitsSet(weights, base, cap, chosen + [next]) then
+        Walk(weights, base, cap, priority[1..], chosen + [next])
+      else
+        Walk(weights, base, cap, priority[1..], chosen)
+  }
+
+  // M-A5 fault: STOP at the first infeasible higher-priority anchor (prefix).
+  function PrefixStopWalk(weights: seq<nat>, base: nat, cap: nat, priority: seq<nat>, chosen: seq<nat>): seq<nat>
+    decreases |priority|
+  {
+    if |priority| == 0 then chosen
+    else
+      var next := priority[0];
+      if FitsSet(weights, base, cap, chosen + [next]) then
+        PrefixStopWalk(weights, base, cap, priority[1..], chosen + [next])
+      else
+        chosen
+  }
+
+  // The walk only ever keeps a feasible set when it starts from one.
+  lemma WalkKeepsFeasible(weights: seq<nat>, base: nat, cap: nat, priority: seq<nat>, chosen: seq<nat>)
+    requires FitsSet(weights, base, cap, chosen)
+    ensures FitsSet(weights, base, cap, Walk(weights, base, cap, priority, chosen))
+    decreases |priority|
+  {
+    if |priority| > 0 {
+      var next := priority[0];
+      if FitsSet(weights, base, cap, chosen + [next]) {
+        WalkKeepsFeasible(weights, base, cap, priority[1..], chosen + [next]);
+      } else {
+        WalkKeepsFeasible(weights, base, cap, priority[1..], chosen);
+      }
+    }
+  }
+
+  // Every accepted index comes from the priority order (no invented selection).
+  lemma WalkSubsetOfPriority(weights: seq<nat>, base: nat, cap: nat, priority: seq<nat>, chosen: seq<nat>)
+    ensures forall x :: x in Walk(weights, base, cap, priority, chosen) ==> (x in chosen || x in priority)
+    decreases |priority|
+  {
+    if |priority| > 0 {
+      var next := priority[0];
+      if FitsSet(weights, base, cap, chosen + [next]) {
+        WalkSubsetOfPriority(weights, base, cap, priority[1..], chosen + [next]);
+      } else {
+        WalkSubsetOfPriority(weights, base, cap, priority[1..], chosen);
+      }
+    }
+  }
+
+  // ---- F-A3 — current priority outcome metadata ----
+
+  datatype PriorityOutcome = PrioApplied | PrioNotRetained | PrioNone
+
+  // Corrected: exactly ONE CURRENT priority outcome when anything is omitted;
+  // none when nothing is omitted. Prior outcome tokens are REPLACED, never carried.
+  function CurrentPriorityTokens(omitted: nat, anchorKept: bool): seq<PriorityOutcome> {
+    if omitted > 0 then [if anchorKept then PrioApplied else PrioNotRetained] else []
+  }
+
+  lemma CurrentPriorityOutcomeUnambiguous(omitted: nat, anchorKept: bool)
+    ensures |CurrentPriorityTokens(omitted, anchorKept)| <= 1
+    ensures omitted > 0 ==> |CurrentPriorityTokens(omitted, anchorKept)| == 1
+    ensures omitted == 0 ==> |CurrentPriorityTokens(omitted, anchorKept)| == 0
+    ensures omitted > 0 && anchorKept ==> CurrentPriorityTokens(omitted, anchorKept) == [PrioApplied]
+    ensures omitted > 0 && !anchorKept ==> CurrentPriorityTokens(omitted, anchorKept) == [PrioNotRetained]
+  {}
+
+  // Emitted ordinals are strictly ascending and unique; conservation holds.
+  function UniqueAscending(ords: seq<nat>): bool {
+    forall i, j :: 0 <= i < j < |ords| ==> ords[i] < ords[j]
+  }
+  lemma ConservationSound(retained: nat, emitted: nat, omitted: nat)
+    requires retained == emitted + omitted
+    ensures retained == emittedEventsOf(emitted, omitted) + omitted
+  {}
+  function emittedEventsOf(emitted: nat, omitted: nat): nat { emitted }
+
+
+  // ---- F-A4 — observation / authority conservation ----
+
+  predicate IsTerminalFamilyM(e: SEvent) { e.fam == FamEvalCompletion || e.fam == FamCancel }
+
+  // An AUTHORITY-ESTABLISHED terminal transition: committed AND advancing (+1).
+  predicate TerminalAuthority(e: SEvent) {
+    IsCommittedE(e) && IsTerminalFamilyM(e) && AdvE(e)
+  }
+
+  lemma TerminalFamilyAloneInsufficient(e: SEvent)
+    requires !IsCommittedE(e) || !AdvE(e)
+    ensures !TerminalAuthority(e)
+  {}
+
+  // ---- Model-side semantic MUTANTS (each must be REJECTED by the contract) ----
+
+  // M-A1 — treat initialize/restored baseline as substantive decomposition.
+  predicate MutantSubstantiveTreatsInit(e: SEvent) {
+    e.fam == FamProposeBreakdown || e.fam == FamDecomposeItem || e.fam == FamAdmitRel ||
+    e.fam == FamInit || e.fam == FamRestore
+  }
+
+  // M-A2a — accept origin/absence from observedStart == 0 ignoring continuity,
+  // flags and whole-cut completeness.
+  function MutantOriginFromStartZero(obs: Observation): OriginStatus {
+    var startedAtZero := if |obs.chain| > 0 then obs.chain[0].before == 0 else false;
+    var hasSub := FirstSubstantive(obs.chain) < |obs.chain|;
+    if hasSub then (if startedAtZero then KnownOriginal else EarliestRetained)
+    else (if startedAtZero then NoDecompositionObserved else UnknownPriorHistory)
+  }
+
+  // M-A2b — promote a later-only emission to known_original (substitute ANY kept
+  // decomposition for the exact original).
+  function MutantAnyKeptDecomposition(incoming: Incoming, anyDecompKept: bool): OriginStatus {
+    if anyDecompKept then
+      (if incoming == InKnownOriginal then KnownOriginal else EarliestRetained)
+    else CandidateOrigin(incoming, false)
+  }
+
+  // M-A3 — collapse refusal/recovery and committed terminal priority classes.
+  datatype AnchorClass = AcOrigin | AcRefusalRecovery | AcTerminal | AcLater
+  function IsRefusalRecoveryCls(e: SEvent): bool {
+    e.cls == ClsRefused || e.cls == ClsUnresolved || e.cls == ClsNotPersisted ||
+    e.cls == ClsReconNotApplied || e.cls == ClsReconUnresolved
+  }
+  function CorrectAnchorClass(e: SEvent): AnchorClass {
+    if IsCommittedE(e) && IsSubstantiveE(e) then AcOrigin
+    else if IsRefusalRecoveryCls(e) then AcRefusalRecovery
+    else if TerminalAuthority(e) then AcTerminal
+    else AcLater
+  }
+  function MutantCollapseAnchorClass(e: SEvent): AnchorClass {
+    if IsCommittedE(e) && IsSubstantiveE(e) then AcOrigin
+    else if IsRefusalRecoveryCls(e) || TerminalAuthority(e) then AcTerminal
+    else AcLater
+  }
+
+  // M-A4 — terminal family alone admits noncommitted / non-advancing attempts.
+  predicate MutantTerminalByFamily(e: SEvent) { IsTerminalFamilyM(e) }
+
+  // M-A6a — omit required current metadata from admissibility (metadata-free fit).
+  function MutantMetadataFreeFit(weights: seq<nat>, cap: nat, chosen: seq<nat>): bool {
+    SumChosen(weights, chosen) <= cap
+  }
+
+  // M-A6b — carry a PRIOR priority outcome and append the current one.
+  function MutantAppendPriority(prior: seq<PriorityOutcome>, omitted: nat, anchorKept: bool): seq<PriorityOutcome> {
+    prior + CurrentPriorityTokens(omitted, anchorKept)
+  }
+
+  // M-A7 — promote a partial (omitted>0) emission to complete.
+  function MutantPromotePartial(observationComplete: bool, omitted: nat): CoverageClass {
+    if observationComplete then Complete else Partial
+  }
+
+  // M-A8 — rebudget re-adds previously omitted events (restoration).
+  function MutantRebudgetRestores(prevEmitted: seq<nat>, omittedBefore: seq<nat>): seq<nat> {
+    prevEmitted + omittedBefore
+  }
+
+
+  // ---- Non-vacuity: the four reproduced cases R1–R4 and positive controls ----
+  method {:fuel FirstSubstantive,6} {:fuel ChainPrefixValid,6} {:fuel ChainCoversCut,6}
+         {:fuel PrefixThroughOriginal,6} {:fuel ClassifyOrigin,6} {:fuel ObservationComplete,6}
+         {:fuel SumChosen,6} {:fuel WeightAt,6} {:fuel FitsSet,6} {:fuel Walk,6}
+         {:fuel PrefixStopWalk,6} NonVacuityR05A() {
+    // Positive complete-origin (preserved): contiguous chain 0->1->2 with a real
+    // decomposition at ordinal 2 => KnownOriginal.
+    var initEv := SEvent(ClsCommitted, FamInit, 0, 1, true);
+    var bdEv := SEvent(ClsCommitted, FamProposeBreakdown, 1, 2, true);
+    var goodObs := Observation([initEv, bdEv], 2, 0, false, false, false);
+    assert ClassifyOrigin(goodObs) == KnownOriginal;
+    KnownOriginalRequiresJustifiedPrefix(goodObs);
+
+    // Positive complete-absence (preserved): contiguous 0->1->2, no substantive
+    // decomposition, complete to cut => NoDecompositionObserved.
+    var rrEv := SEvent(ClsCommitted, FamRecordRound, 1, 2, true);
+    var absentObs := Observation([initEv, rrEv], 2, 0, false, false, false);
+    assert ClassifyOrigin(absentObs) == NoDecompositionObserved;
+    NoAbsenceWithoutCompleteObservation(absentObs);
+
+    // R1 — a gap (rev 1->2 missing) before the first substantive decomposition:
+    // the historical first is UNPROVEN => EarliestRetained, never KnownOriginal.
+    var gapDec := SEvent(ClsCommitted, FamDecomposeItem, 2, 3, true);
+    var r1 := Observation([initEv, gapDec], 3, 0, false, false, false);
+    assert ClassifyOrigin(r1) == EarliestRetained;
+    assert ClassifyOrigin(r1) != KnownOriginal;
+    KnownOriginalRequiresJustifiedPrefix(r1);
+
+    // R1 negative — observer failure and conflict never certify the original.
+    var r1fail := Observation([bdEv], 2, 0, false, false, true);
+    assert ClassifyOrigin(r1fail) != KnownOriginal;
+    var r1conf := Observation([bdEv], 2, 0, false, true, false);
+    assert ClassifyOrigin(r1conf) != KnownOriginal;
+
+    // R2 — unobserved SUFFIX (cut 3, only 0->1 observed): cannot assert a positive
+    // whole-cut absence => UnknownPriorHistory, never NoDecompositionObserved.
+    var r2 := Observation([initEv], 3, 0, false, false, false);
+    assert ClassifyOrigin(r2) == UnknownPriorHistory;
+    assert ClassifyOrigin(r2) != NoDecompositionObserved;
+    NoAbsenceWithoutCompleteObservation(r2);
+
+    // R3 — later-only emission: the certified original (propose_breakdown) is
+    // omitted, only a later decompose_item survives => OmittedForExport.
+    assert CandidateOrigin(InKnownOriginal, false) == OmittedForExport;
+    assert CandidateOrigin(InKnownOriginal, false) != KnownOriginal;
+    KnownOriginalRequiresSpecificOriginalKept(InKnownOriginal, false);
+
+    // R4 — current priority outcome is a single unambiguous token; rebudget can
+    // never restore or upgrade. Prior/appended duplicates are forbidden.
+    assert CurrentPriorityTokens(2, false) == [PrioNotRetained];
+    assert |CurrentPriorityTokens(2, false)| == 1;
+    CurrentPriorityOutcomeUnambiguous(2, false);
+    assert CandidateOrigin(InOmitted, false) == OmittedForExport;
+    NoResurrectionOrUpgrade(InOmitted, false);
+
+    // Terminal authority — committed AND advancing required.
+    var refusedTerm := SEvent(ClsRefused, FamEvalCompletion, 1, 1, false);
+    assert !TerminalAuthority(refusedTerm);
+    var nonAdvTerm := SEvent(ClsCommitted, FamEvalCompletion, 1, 1, true);
+    assert !TerminalAuthority(nonAdvTerm);
+    var goodTerm := SEvent(ClsCommitted, FamEvalCompletion, 1, 2, true);
+    assert TerminalAuthority(goodTerm);
+  }
+
+
+  // ---- Model-side SEMANTIC MUTANTS: every fault must be REJECTED ----
+  method {:fuel FirstSubstantive,6} {:fuel ChainPrefixValid,6} {:fuel ChainCoversCut,6}
+         {:fuel PrefixThroughOriginal,6} {:fuel ClassifyOrigin,6} {:fuel ObservationComplete,6}
+         {:fuel SumChosen,6} {:fuel WeightAt,6} {:fuel FitsSet,6} {:fuel Walk,6}
+         {:fuel PrefixStopWalk,6} {:fuel MutantOriginFromStartZero,6}
+         {:fuel MutantAnyKeptDecomposition,6} {:fuel MutantMetadataFreeFit,6}
+         {:fuel MutantAppendPriority,6} {:fuel CurrentPriorityTokens,6}
+         {:fuel MutantPromotePartial,6} {:fuel MutantCollapseAnchorClass,6}
+         {:fuel CorrectAnchorClass,6} ModelMutantSensitivity() {
+    var initEv := SEvent(ClsCommitted, FamInit, 0, 1, true);
+    var rrEv := SEvent(ClsCommitted, FamRecordRound, 1, 2, true);
+    var bdEv := SEvent(ClsCommitted, FamProposeBreakdown, 1, 2, true);
+
+    // M-A1 — initialize treated as substantive decomposition.
+    assert !IsSubstantiveE(initEv);
+    assert MutantSubstantiveTreatsInit(initEv);
+    var initOnly := Observation([initEv], 1, 0, false, false, false);
+    assert ClassifyOrigin(initOnly) == NoDecompositionObserved; // contract says ABSENT
+
+    // M-A2a — origin from observedStart==0 despite gap / missing suffix (R1/R2).
+    var gapDec := SEvent(ClsCommitted, FamDecomposeItem, 2, 3, true);
+    var r1 := Observation([initEv, gapDec], 3, 0, false, false, false);
+    assert MutantOriginFromStartZero(r1) == KnownOriginal;   // mutant promotes
+    assert ClassifyOrigin(r1) == EarliestRetained;           // contract forbids
+    var r2 := Observation([initEv], 3, 0, false, false, false);
+    assert MutantOriginFromStartZero(r2) == NoDecompositionObserved; // mutant absence
+    assert ClassifyOrigin(r2) == UnknownPriorHistory;                // contract forbids
+
+    // M-A2b — later-only emission promoted to known_original.
+    assert MutantAnyKeptDecomposition(InKnownOriginal, true) == KnownOriginal; // mutant
+    assert CandidateOrigin(InKnownOriginal, false) == OmittedForExport;        // contract
+
+    // M-A3 — refusal/recovery collapsed into the terminal class.
+    var refusedEv := SEvent(ClsRefused, FamOther, 1, 1, false);
+    assert CorrectAnchorClass(refusedEv) == AcRefusalRecovery;
+    assert MutantCollapseAnchorClass(refusedEv) == AcTerminal;
+
+    // M-A4 — terminal family alone admits a noncommitted / non-advancing attempt.
+    var refusedTerm := SEvent(ClsRefused, FamEvalCompletion, 1, 1, false);
+    assert !TerminalAuthority(refusedTerm);
+    assert MutantTerminalByFamily(refusedTerm);
+    var nonAdvTerm := SEvent(ClsCommitted, FamEvalCompletion, 1, 1, true);
+    assert !TerminalAuthority(nonAdvTerm);
+    assert MutantTerminalByFamily(nonAdvTerm);
+
+    // M-A5 — prefix-stop walk suppresses a feasible later event.
+    var w := [200, 10];
+    assert Walk(w, 0, 100, [0, 1], []) == [1];
+    assert PrefixStopWalk(w, 0, 100, [0, 1], []) == [];
+
+    // M-A6a — metadata-free admissibility admits what the metadata-inclusive cost rejects.
+    assert FitsSet([60], 50, 100, [0]) == false;
+    assert MutantMetadataFreeFit([60], 100, [0]) == true;
+
+    // M-A6b — carry prior priority outcome and append current (contradiction).
+    assert MutantAppendPriority([PrioApplied], 2, false) == [PrioApplied, PrioNotRetained];
+    assert |MutantAppendPriority([PrioApplied], 2, false)| == 2;
+    assert |CurrentPriorityTokens(2, false)| == 1;
+
+    // M-A7 — promote a partial emission to complete.
+    assert MutantPromotePartial(true, 16) == Complete;
+    assert ClassifyEmitted(EmittedInput(true, 20, 4, 16, 0)) == Partial;
+
+    // M-A8 — rebudget restores a previously omitted event.
+    assert MutantRebudgetRestores([1], [2]) == [1, 2];
+    assert 2 in MutantRebudgetRestores([1], [2]);
+    assert !(2 in [1]);
+  }
+
 }

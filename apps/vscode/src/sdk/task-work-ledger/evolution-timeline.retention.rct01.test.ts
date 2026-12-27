@@ -107,12 +107,16 @@ function assertTruthfulEnvelope(outcome: TwlEvolutionTimelineWindow, cap: number
 	expect(outcome.counts.emittedEvents).toBe(ordinals.length)
 	// Exactly ONE origin status is always present — never optional, never two.
 	expect(originTokensOf(outcome).length).toBe(1)
+	// The CURRENT priority outcome is unambiguous: at most ONE token, and
+	// exactly one whenever anything was omitted (never stale + current together,
+	// never a duplicated current token across a rebudget).
+	const applied = outcome.coverage.reasons.filter((r) => r === PRIORITY_APPLIED).length
+	const notRetained = outcome.coverage.reasons.filter((r) => r === PRIORITY_NOT_RETAINED).length
+	expect(applied + notRetained).toBeLessThanOrEqual(1)
 	if (outcome.counts.omittedForExport > 0) {
 		expect(outcome.coverage.reasons).toContain(OMITTED_REASON)
 		expect(outcome.coverage.reasons).toContain(TRUNCATED_REASON)
-		expect(
-			outcome.coverage.reasons.includes(PRIORITY_APPLIED) || outcome.coverage.reasons.includes(PRIORITY_NOT_RETAINED),
-		).toBe(true)
+		expect(applied + notRetained).toBe(1)
 	}
 }
 
@@ -406,11 +410,184 @@ describe("ACT-CLINEMM-RCT-01-C1-C1 A4 — separate structural, refusal/recovery 
 			family: "evaluate_completion",
 		})
 		const w = asWindow(rec.freeze({ snapshotRevision: 1, snapshotOrigin: "live" }))
-		expect(originTokenOf(w)).toBe("origin_no_decomposition_observed")
+		// A non-advancing (malformed) committed pseudo-commit means the whole-cut
+		// observation is NOT complete (chainOk=false -> partial_history), so a
+		// POSITIVE no-decomposition absence cannot be asserted. Conservative
+		// downgrade to unknown prior history (R05-A-C1 R1 malformed-event negative).
+		expect(originTokenOf(w)).toBe("origin_unknown_prior_history")
 		// Under a tight budget the refusal/recovery anchor survives; no terminal
 		// anchor is invented from a family name alone.
 		const tight = asWindow(applyEvolutionTimelineBudget(w, 1200))
 		assertTruthfulEnvelope(tight, 1200)
 		expect(tight.events.some((e) => e.ordinal === 2)).toBe(true)
+	})
+})
+
+describe("ACT-CLINEMM-RCT-01-C1-C1-C1 W1 — reproduced origin/rebudget semantics (R1–R4)", () => {
+	it("R1: does not certify the historical original when a revision gap precedes the first substantive decomposition", () => {
+		const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T", exportByteBudget: 128 * 1024 })
+		rec.recordCommitted({
+			reconciled: false,
+			transitionId: "r1-init",
+			beforeRevision: 0,
+			afterRevision: 1,
+			family: "initialize",
+		})
+		// Revision 1 -> 2 is MISSING: the prefix through the first substantive
+		// event (the decompose_item 2 -> 3) is NOT contiguous.
+		rec.recordCommitted({
+			reconciled: false,
+			transitionId: "r1-dec",
+			beforeRevision: 2,
+			afterRevision: 3,
+			family: "decompose_item",
+		})
+		const w = asWindow(rec.freeze({ snapshotRevision: 3, snapshotOrigin: "live" }))
+		expect(w.coverage.timelineObservation).toBe("partial_history")
+		expect(w.coverage.reasons).toContain("commit_chain_gap")
+		// A gap before the first observed structural event leaves the historical
+		// first unproven: it is at best the earliest RETAINED one.
+		expect(originTokenOf(w)).not.toBe("origin_known_original")
+		expect(originTokenOf(w)).toBe("origin_earliest_retained")
+	})
+
+	it("R1 negative: observer failure or a conflicting delivery never certify the original", () => {
+		const failed = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T" })
+		failed.recordCommitted({
+			reconciled: false,
+			transitionId: "f1",
+			beforeRevision: 0,
+			afterRevision: 1,
+			family: "propose_breakdown",
+		})
+		failed.markObserverFailed("controlled")
+		const fw = asWindow(failed.freeze({ snapshotRevision: 1, snapshotOrigin: "live" }))
+		expect(originTokenOf(fw)).not.toBe("origin_known_original")
+
+		const conflict = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T" })
+		conflict.recordCommitted({
+			reconciled: false,
+			transitionId: "c1",
+			beforeRevision: 0,
+			afterRevision: 1,
+			family: "propose_breakdown",
+		})
+		// A conflicting redelivery of the SAME identity (different endpoints).
+		conflict.recordCommitted({
+			reconciled: false,
+			transitionId: "c1",
+			beforeRevision: 0,
+			afterRevision: 9,
+			family: "propose_breakdown",
+		})
+		const cw = asWindow(conflict.freeze({ snapshotRevision: 1, snapshotOrigin: "live" }))
+		expect(cw.coverage.timelineObservation).toBe("conflicting")
+		expect(originTokenOf(cw)).not.toBe("origin_known_original")
+	})
+
+	it("R2: does not claim positive absence of decomposition when the observation has an unobserved suffix", () => {
+		const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T", exportByteBudget: 128 * 1024 })
+		rec.recordCommitted({
+			reconciled: false,
+			transitionId: "r2-init",
+			beforeRevision: 0,
+			afterRevision: 1,
+			family: "initialize",
+		})
+		const w = asWindow(rec.freeze({ snapshotRevision: 3, snapshotOrigin: "live" }))
+		expect(w.coverage.timelineObservation).toBe("partial_history")
+		expect(w.coverage.reasons).toContain("unobserved_suffix")
+		// The unobserved suffix may contain a decomposition, so a positive
+		// whole-cut absence cannot be asserted: history is UNKNOWN, not absent.
+		expect(originTokenOf(w)).not.toBe("origin_no_decomposition_observed")
+		expect(originTokenOf(w)).toBe("origin_unknown_prior_history")
+	})
+
+	it("R3: never certifies known_original when the actual original is omitted and only a later decomposition survives", () => {
+		const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T", exportByteBudget: 128 * 1024 })
+		rec.recordCommitted({
+			reconciled: false,
+			transitionId: "r3-bd",
+			beforeRevision: 0,
+			afterRevision: 1,
+			family: "propose_breakdown",
+			affectedRefs: ["raw0", "raw1", "raw2", "raw3", "raw4", "raw5", "raw6", "raw7"],
+		})
+		rec.recordCommitted({
+			reconciled: false,
+			transitionId: "r3-dec",
+			beforeRevision: 1,
+			afterRevision: 2,
+			family: "decompose_item",
+		})
+		rec.recordCommitted({
+			reconciled: false,
+			transitionId: "r3-rr",
+			beforeRevision: 2,
+			afterRevision: 3,
+			family: "record_round",
+		})
+		const base = asWindow(rec.freeze({ snapshotRevision: 3, snapshotOrigin: "live" }))
+		expect(originTokenOf(base)).toBe("origin_known_original")
+		// Derive the separating threshold from ACTUAL complete candidate costs: the
+		// later decompose_item (ordinal 2) alone is cheaper than the original
+		// propose_breakdown carrying eight affected refs (ordinal 1) alone.
+		const laterOnly = oracleBytes(base, [1], { origin: "origin_omitted_for_export", priority: PRIORITY_APPLIED })
+		const originalOnly = oracleBytes(base, [0], { origin: "origin_known_original", priority: PRIORITY_APPLIED })
+		expect(originalOnly).toBeGreaterThan(laterOnly)
+		const out = asWindow(applyEvolutionTimelineBudget(base, laterOnly))
+		assertTruthfulEnvelope(out, laterOnly)
+		// The later decomposition is emitted; the actual original is omitted.
+		expect(out.events.map((e) => e.ordinal)).toEqual([2])
+		expect(out.counts.omittedForExport).toBeGreaterThan(0)
+		// A later event can never stand in for the omitted original.
+		expect(originTokenOf(out)).not.toBe("origin_known_original")
+		expect(originTokenOf(out)).toBe("origin_omitted_for_export")
+	})
+
+	it("R4: carries exactly one unambiguous current priority outcome on a tighter rebudget", () => {
+		const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T", exportByteBudget: 128 * 1024 })
+		rec.recordCommitted({
+			reconciled: false,
+			transitionId: "r4-bd",
+			beforeRevision: 0,
+			afterRevision: 1,
+			family: "propose_breakdown",
+			affectedRefs: ["raw0", "raw1", "raw2", "raw3", "raw4", "raw5", "raw6", "raw7"],
+		})
+		rec.recordCommitted({
+			reconciled: false,
+			transitionId: "r4-dec",
+			beforeRevision: 1,
+			afterRevision: 2,
+			family: "decompose_item",
+		})
+		rec.recordCommitted({
+			reconciled: false,
+			transitionId: "r4-rr",
+			beforeRevision: 2,
+			afterRevision: 3,
+			family: "record_round",
+		})
+		const base = asWindow(rec.freeze({ snapshotRevision: 3, snapshotOrigin: "live" }))
+		const first = asWindow(applyEvolutionTimelineBudget(base, 1500))
+		assertTruthfulEnvelope(first, 1500)
+		expect(first.events.map((e) => e.ordinal)).toEqual([1, 2])
+		expect(first.coverage.reasons).toContain(PRIORITY_APPLIED)
+		expect(first.coverage.reasons).not.toContain(PRIORITY_NOT_RETAINED)
+		expect(originTokenOf(first)).toBe("origin_known_original")
+		// Rebudget the ALREADY-truncated outcome under a tighter cap.
+		const rebudget = asWindow(applyEvolutionTimelineBudget(first, 1000))
+		assertTruthfulEnvelope(rebudget, 1000)
+		expect(rebudget.events.length).toBe(0)
+		const applied = rebudget.coverage.reasons.filter((r) => r === PRIORITY_APPLIED).length
+		const notRetained = rebudget.coverage.reasons.filter((r) => r === PRIORITY_NOT_RETAINED).length
+		// Exactly one CURRENT, unambiguous priority outcome — no stale contradiction.
+		expect(applied + notRetained).toBe(1)
+		expect(notRetained).toBe(1)
+		expect(applied).toBe(0)
+		// Cumulative omission and conservation are preserved; origin is not upgraded.
+		expect(rebudget.counts.retained).toBe(rebudget.counts.emittedEvents + rebudget.counts.omittedForExport)
+		expect(originTokenOf(rebudget)).toBe("origin_omitted_for_export")
 	})
 })

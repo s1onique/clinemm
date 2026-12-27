@@ -669,21 +669,6 @@ export function createTwlEvolutionTimelineRecorder(input: {
 		if (missingStart) addReason(hasCommitted ? "unobserved_prefix" : "unknown_origin")
 		if (missingEnd) addReason("unobserved_suffix")
 		const identityComplete = commitsWithoutIdentity === 0
-		// ACT-CLINEMM-RCT-01-C1-C1 (R05-A) — TRUTHFUL structural origin knowledge.
-		// The historical FIRST substantive decomposition is only claimed when the
-		// observation itself establishes the original prefix (origin revision 0,
-		// no ring eviction, no restored baseline). Otherwise the retained first is
-		// at best the EARLIEST RETAINED, and an absent decomposition is UNKNOWN
-		// prior history rather than a positive no-decomposition claim.
-		const prefixEstablished = evicted === 0 && !restoredBaseline && observedStart === 0
-		const hasObservedDecomposition = committed.some((e) => SUBSTANTIVE_DECOMPOSITION_FAMILIES.has(e.family))
-		const originToken: TwlEvolutionOriginStatus = hasObservedDecomposition
-			? prefixEstablished
-				? "origin_known_original"
-				: "origin_earliest_retained"
-			: prefixEstablished
-				? "origin_no_decomposition_observed"
-				: "origin_unknown_prior_history"
 
 		let status: TwlEvolutionCoverageStatus
 		if (conflict) status = "conflicting"
@@ -696,6 +681,52 @@ export function createTwlEvolutionTimelineRecorder(input: {
 		const unavailableStatus = status === "conflicting" || status === "observer_failed"
 		if (evicted > 0) addReason("dedup_retained_window_only")
 		if (!identityComplete) addReason("unique_commit_identity_unavailable")
+
+		// ACT-CLINEMM-RCT-01-C1-C1-C1 (R05-A) — TRUTHFUL structural origin.
+		// The historical FIRST substantive decomposition is certified ONLY when the
+		// ADMITTED PREFIX THROUGH that event is justified: contiguous authoritative
+		// commits (+1 successors) from revision 0, known transition identities on
+		// every prefix event, and no unresolved loss/conflict/observer failure
+		// invalidating that prefix. Otherwise the retained decomposition is at best
+		// the EARLIEST RETAINED. A positive no-decomposition claim additionally
+		// requires a COMPLETE authoritative whole-cut observation (never merely a
+		// known original start, which a missing suffix can invalidate).
+		let firstSubstantiveIndex = -1
+		for (let i = 0; i < committed.length; i += 1) {
+			if (SUBSTANTIVE_DECOMPOSITION_FAMILIES.has(committed[i]!.family)) {
+				firstSubstantiveIndex = i
+				break
+			}
+		}
+		let prefixThroughOriginal = false
+		if (firstSubstantiveIndex >= 0 && evicted === 0 && !restoredBaseline && !conflict && !observerFailed) {
+			prefixThroughOriginal = true
+			let previousAfter: number | null = null
+			for (let i = 0; i <= firstSubstantiveIndex; i += 1) {
+				const e = committed[i]!
+				if (
+					e.beforeRevision === null ||
+					e.afterRevision === null ||
+					e.afterRevision !== e.beforeRevision + 1 ||
+					(i === 0 && e.beforeRevision !== 0) ||
+					(previousAfter !== null && e.beforeRevision !== previousAfter) ||
+					e.transitionId === null
+				) {
+					prefixThroughOriginal = false
+					break
+				}
+				previousAfter = e.afterRevision
+			}
+		}
+		const hasObservedDecomposition = firstSubstantiveIndex >= 0
+		const observationComplete = status === "complete_window" || status === "known_empty"
+		const originToken: TwlEvolutionOriginStatus = hasObservedDecomposition
+			? prefixThroughOriginal
+				? "origin_known_original"
+				: "origin_earliest_retained"
+			: observationComplete
+				? "origin_no_decomposition_observed"
+				: "origin_unknown_prior_history"
 
 		let taskHistory: TwlEvolutionTaskHistory
 		if (unavailableStatus) taskHistory = "unavailable"
@@ -980,6 +1011,20 @@ function retentionAnchorPlan(events: readonly TwlEvolutionEvent[], prefixEstabli
 	return { ordered, present }
 }
 
+/**
+ * ACT-CLINEMM-RCT-01-C1-C1-C1 — index of the FIRST committed substantive
+ * decomposition in an emitted event list, or -1 when none is present. This is
+ * the SPECIFIC certified-original identity whose survival decides whether a
+ * known/earliest origin token may still be claimed after selection/rebudget.
+ */
+function firstCommittedSubstantiveIndex(events: readonly TwlEvolutionEvent[]): number {
+	for (let i = 0; i < events.length; i += 1) {
+		const e = events[i]!
+		if (isCommittedClass(e.eventClass) && SUBSTANTIVE_DECOMPOSITION_FAMILIES.has(e.family)) return i
+	}
+	return -1
+}
+
 /** The origin-status token carried by an already-built window. */
 function retentionOriginTokenOf(window: TwlEvolutionTimelineWindow): TwlEvolutionOriginStatus {
 	return TWL_EVOLUTION_ORIGIN_STATUSES.find((t) => window.coverage.reasons.includes(t)) ?? "origin_unknown_prior_history"
@@ -1001,37 +1046,51 @@ function buildRetentionCandidate(
 	preExportRetained: number,
 	total: number,
 	alreadyOmitted: number,
+	originDecompositionIndex: number,
 ): TwlEvolutionTimelineWindow {
 	const sorted = [...keptIndices].sort((a, b) => a - b)
 	const keptEvents = sorted.map((i) => window.events[i]!)
 	const omitted = alreadyOmitted + (total - keptEvents.length)
 	const candidate = withEmission(window, keptEvents, preExportRetained, omitted)
-	const prefixEstablished = incomingToken === "origin_known_original" || incomingToken === "origin_no_decomposition_observed"
-	const hasDecomposition = keptEvents.some(
-		(e) => isCommittedClass(e.eventClass) && SUBSTANTIVE_DECOMPOSITION_FAMILIES.has(e.family),
-	)
+	// R05-A-C1 — ORIGIN IDENTITY CONSERVATION (R3 / F-A2): a known/earliest
+	// token is claimed ONLY when the SPECIFIC certified original decomposition
+	// survives into this emission. A later retained decomposition can never
+	// stand in for an omitted original, and an already-omitted/unknown origin is
+	// never resurrected or upgraded.
+	const originalKept = originDecompositionIndex >= 0 && sorted.includes(originDecompositionIndex)
 	let originToken: TwlEvolutionOriginStatus
-	if (hasDecomposition) {
-		originToken = prefixEstablished ? "origin_known_original" : "origin_earliest_retained"
-	} else if (
-		incomingToken === "origin_known_original" ||
-		incomingToken === "origin_earliest_retained" ||
-		incomingToken === "origin_omitted_for_export"
-	) {
-		originToken = "origin_omitted_for_export"
-	} else if (incomingToken === "origin_no_decomposition_observed") {
-		originToken = "origin_no_decomposition_observed"
-	} else {
-		originToken = "origin_unknown_prior_history"
+	switch (incomingToken) {
+		case "origin_known_original":
+			originToken = originalKept ? "origin_known_original" : "origin_omitted_for_export"
+			break
+		case "origin_earliest_retained":
+			originToken = originalKept ? "origin_earliest_retained" : "origin_omitted_for_export"
+			break
+		case "origin_no_decomposition_observed":
+			originToken = "origin_no_decomposition_observed"
+			break
+		case "origin_omitted_for_export":
+			originToken = "origin_omitted_for_export"
+			break
+		default:
+			originToken = "origin_unknown_prior_history"
+			break
 	}
 	const anchorKept = sorted.some((i) => plan.ordered.includes(i))
+	// R05-A-C1 — CURRENT PRIORITY OUTCOME (R4 / F-A3): strip any prior origin AND
+	// prior priority-outcome tokens so exactly ONE appropriate CURRENT token is
+	// emitted (never a stale contradictory token, never a duplicated current
+	// token across a rebudget). Genuine observation/loss/cumulative-omission
+	// reasons are preserved.
 	const reasons: string[] = []
 	for (const r of candidate.coverage.reasons) {
-		if (!TWL_EVOLUTION_ORIGIN_STATUSES.includes(r as TwlEvolutionOriginStatus)) reasons.push(r)
+		if (TWL_EVOLUTION_ORIGIN_STATUSES.includes(r as TwlEvolutionOriginStatus)) continue
+		if (r === "priority_retention_applied" || r === "priority_anchors_not_retained") continue
+		reasons.push(r)
 	}
 	if (omitted > 0) reasons.push(anchorKept ? "priority_retention_applied" : "priority_anchors_not_retained")
 	reasons.push(originToken)
-	return { ...candidate, coverage: { ...candidate.coverage, reasons } }
+	return { ...candidate, coverage: { ...candidate.coverage, reasons: [...new Set(reasons)] } }
 }
 
 /**
@@ -1066,13 +1125,23 @@ export function applyEvolutionTimelineBudget(window: TwlEvolutionTimelineWindow,
 	const alreadyOmitted = Math.max(0, preExportRetained - total)
 	const incomingToken = retentionOriginTokenOf(window)
 	const prefixEstablished = incomingToken === "origin_known_original" || incomingToken === "origin_no_decomposition_observed"
+	const originDecompositionIndex = firstCommittedSubstantiveIndex(window.events)
 	const plan = retentionAnchorPlan(window.events, prefixEstablished)
 	const priority: number[] = [...plan.ordered]
 	for (let i = total - 1; i >= 0; i -= 1) {
 		if (!priority.includes(i)) priority.push(i)
 	}
 	const candidateFor = (chosen: readonly number[]): TwlEvolutionTimelineWindow =>
-		buildRetentionCandidate(window, chosen, plan, incomingToken, preExportRetained, total, alreadyOmitted)
+		buildRetentionCandidate(
+			window,
+			chosen,
+			plan,
+			incomingToken,
+			preExportRetained,
+			total,
+			alreadyOmitted,
+			originDecompositionIndex,
+		)
 	// Minimum truthful envelope first: below it there is NO admissible record.
 	if (exactUtf8ByteLength(candidateFor([])) > budget) {
 		return {
