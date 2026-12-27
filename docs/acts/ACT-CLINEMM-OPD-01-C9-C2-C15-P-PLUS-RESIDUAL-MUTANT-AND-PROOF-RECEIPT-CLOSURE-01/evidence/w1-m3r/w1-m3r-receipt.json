@@ -1,0 +1,71 @@
+{
+ "act": "ACT-CLINEMM-OPD-01-C9-C2-C15-P-PLUS-RESIDUAL-MUTANT-AND-PROOF-RECEIPT-CLOSURE-01",
+ "baseSha256": "f6f9f9d466b1ddf19511d03ae9b4a1dc60832ab52120f5bd52888bc1a4ccbcb6",
+ "buildAttempt": {
+  "buildExit": 4,
+  "note": "proof-killed model does not compile; verifier is NOT disabled"
+ },
+ "bytesChanged": "true",
+ "class": "PROOF_KILL",
+ "classify": "PROOF_KILL",
+ "closureCount": 15,
+ "closureSetSha256": "e4ae0ab8ff158ba718658ab6f7284351cfb6e6ac9aa4fe2fb7de0406dc951978",
+ "desc": "duplicate guard dropped on the ADDITIVE admission count (C12 successor)",
+ "edit": {
+  "anchorCount": "1",
+  "edits": "1",
+  "exactlyOneSubstitution": "true",
+  "new": "if o.decisionApproved then",
+  "old": "if o.decisionApproved && o.c9.executor == 0 then"
+ },
+ "errorLineCount": 1,
+ "firstError": "opd01c9c2c12.p-plus-executor-admission-successor.dfy(129,2): Error: a postcondition could not be proved on this return path",
+ "freshExecution": true,
+ "killedPostcondition": {
+  "enclosingLemma": {
+   "declLine": 116,
+   "name": "C12_L2_AdditiveAdmissionStillAdmitsExactlyOnce"
+  },
+  "modelLineText": "{ }",
+  "namedLemmaBound": true,
+  "rejectedModelLine": 129,
+  "relatedPostconditionLine": 119
+ },
+ "logSha256": {
+  "build.mutated.m3r.log": "7bbe74331666476fb93ea575f248a9b46c562ac1e0cbe15e9231cfa8ae9b07b3",
+  "verify.baseline.c12-harness.log": "1df8d679585efa6abfb2c7dee2cc5148cc9875d24aa315e804436d1ba924ad14",
+  "verify.baseline.c12-model.log": "27dae75369035a4787e31fab10c133ece6199aa61838a9fec78c965b65b3adec",
+  "verify.mutated.m3r.log": "b3c5467fd387cc7716d0c073d59aeb4c50c4962d64448a91e1ace9fe411ed704",
+  "w1-m3r.log": "132e60e47e088dd90bcc583dc16cae78c77853ec0d7961f5cf4840e3075fab7c"
+ },
+ "model": "tools/formal-verification/verification/opd01c9c2c12.p-plus-executor-admission-successor.dfy",
+ "modelSha256": "f6f9f9d466b1ddf19511d03ae9b4a1dc60832ab52120f5bd52888bc1a4ccbcb6",
+ "mutSha256": "07b16079b7a6a11111b81e38c93058cd171339de56a6d089b49a7f6ff544e5a8",
+ "mutantId": "M3R",
+ "namedLemmaMentionedInLog": 0,
+ "positiveControl": [
+  {
+   "classify": "NOT_REJECTED",
+   "exit": 0,
+   "name": "opd01c9c2c12.p-plus-executor-admission-successor.dfy",
+   "result": "Dafny program verifier finished with 4 verified, 0 errors"
+  },
+  {
+   "classify": "NOT_REJECTED",
+   "exit": 0,
+   "name": "opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy",
+   "result": "Dafny program verifier finished with 2 verified, 0 errors"
+  }
+ ],
+ "postconditionPhraseCount": 1,
+ "replacesEquivalentMutant": {
+  "disposition": "EQUIVALENT_REPLACED",
+  "id": "M3",
+  "note": "the C11 saturating admission counter made M3 equivalent; the C12 additive successor is the established replacement and is NOT scored separately from its own kill"
+ },
+ "repoClosure": "RESTORED_IDENTICAL",
+ "repoClosureMembers": 15,
+ "resultLine": "Dafny program verifier finished with 3 verified, 1 error",
+ "verifyExit": 4,
+ "worktreeDirtyLines": 0
+}
