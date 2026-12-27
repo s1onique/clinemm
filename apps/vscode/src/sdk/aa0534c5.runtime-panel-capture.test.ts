@@ -23,12 +23,8 @@ import { AgentRuntime, type AgentTool } from "@cline/agents"
 import { CommandExitError } from "@cline/core"
 import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentToolContext } from "@cline/shared"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { resolveCaptureContext, writeCaptureEnvelope } from "./aa0534c5.capture-context"
+import { resolveCaptureContext, writeCaptureEnvelope } from "./aa0534c7.capture-context"
 import { createHostExecutionEnvironmentProvider, type HostExecutionEnvironmentProvider } from "./execution-context-binding"
-import {
-	deriveContextBoundToolchainReadiness,
-	TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS,
-} from "./toolchain-readiness-diagnostic"
 import {
 	createHostToolchainReadinessObservationProvider,
 	type HostToolchainReadinessObservationProvider,
@@ -57,6 +53,75 @@ vi.mock("@services/telemetry", () => ({
 		captureTerminalExecution: () => {},
 	},
 }))
+
+/**
+ * C7 W1 — TEST-ONLY call-through attempt log on the incumbent child-process
+ * seam (same `vi.hoisted` + `vi.mock(importOriginal)` observer already used by
+ * aa0532c3 / aa0531c1 witnesses). Records tool/argv/shell then delegates to the
+ * REAL `execFile` unchanged. Counts CALL ATTEMPTS, never fixture starts.
+ */
+const attemptLog = vi.hoisted(() => [] as Array<{ file: string; argv: string[]; shell: unknown }>)
+
+vi.mock("node:child_process", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("node:child_process")>()
+	return {
+		...actual,
+		execFile: ((
+			file: Parameters<typeof actual.execFile>[0],
+			args: Parameters<typeof actual.execFile>[1],
+			options: Parameters<typeof actual.execFile>[2],
+			callback: Parameters<typeof actual.execFile>[3],
+		) => {
+			attemptLog.push({
+				file: String(file),
+				argv: Array.isArray(args) ? args.map(String) : [],
+				shell: (options as { shell?: unknown } | undefined)?.shell,
+			})
+			return (actual.execFile as (...a: unknown[]) => unknown)(file, args, options, callback)
+		}) as typeof actual.execFile,
+	}
+})
+
+/**
+ * C7 W1 — SCOPED, DEFAULT-OFF C2-EQUIVALENT BASELINE SUBSTITUTION (E01_BASELINE).
+ *
+ * The C3-predecessor early projection passed the LABEL-ONLY context
+ * (`resolveToolchainVerificationContext(cwd)`; no effective-binding member) to
+ * `deriveContextBoundToolchainReadiness`. The C3 repair added the effective
+ * binding via `resolveEarlyReadinessContext`. To reproduce the predecessor
+ * scenario on the REAL outgoing request path, the wrapper below — ONLY while
+ * `c7Baseline.labelOnly` is true around the single outgoing request — restores
+ * the label-only input context by removing the effective-binding members BEFORE
+ * delegating to the REAL `deriveContextBoundToolchainReadiness`. Every other
+ * derive call (all non-baseline rows) is forwarded entirely unchanged, and the
+ * REAL derive + REAL formatter + REAL outgoing machinery are called through.
+ */
+const c7Baseline = vi.hoisted(() => ({
+	labelOnly: false,
+	stripCalls: 0,
+	lastOriginalContext: null as unknown,
+}))
+
+vi.mock("./toolchain-readiness-diagnostic", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("./toolchain-readiness-diagnostic")>()
+	return {
+		...actual,
+		deriveContextBoundToolchainReadiness: (request: Parameters<typeof actual.deriveContextBoundToolchainReadiness>[0]) => {
+			if (c7Baseline.labelOnly) {
+				c7Baseline.stripCalls += 1
+				c7Baseline.lastOriginalContext = request.context
+				const original = request.context
+				const stripped = original ? ({ ...original } as Record<string, unknown>) : original
+				if (stripped) {
+					delete stripped.effectiveBinding
+					delete stripped.effectiveContextUnestablished
+				}
+				return actual.deriveContextBoundToolchainReadiness({ ...request, context: stripped as never })
+			}
+			return actual.deriveContextBoundToolchainReadiness(request)
+		},
+	}
+})
 
 const mcpHubStub = { getServers: () => [] as never[] } as never
 const createdFixtures: string[] = []
@@ -100,6 +165,11 @@ function invocationCount(log: string): number {
 	} catch {
 		return 0
 	}
+}
+
+/** C7: synchronous count of ACTUAL fixed-check child-process CALL ATTEMPTS. */
+function attemptSnapshot(): number {
+	return attemptLog.length
 }
 
 /** Inert receiving terminal: it decides its own environment (the real seam). */
@@ -246,14 +316,25 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 		const dKeyFor: Record<string, string> = { bun: "D01", bunx: "D02", node: "D03", npx: "D04", nix: "D05" }
 		for (const tool of OLD_FIVE) {
 			const s = makeProducer()
-			writeFixtureTool(s.fixtureDir, tool, `#!/bin/sh\necho "${versionByTool[tool]}"\n`)
+			const log = writeCountingFixtureTool(s.fixtureDir, tool, `echo "${versionByTool[tool]}"\n`)
+			const attemptsBefore = attemptSnapshot()
+			const startsBefore = invocationCount(log)
 			const verify = await authorizeAndVerify(s, [tool])
+			const attemptsDelta = attemptSnapshot() - attemptsBefore
+			const startsDelta = invocationCount(log) - startsBefore
 			const outcome = verify.results.find((r) => r.tool === tool)?.outcome ?? "ABSENT"
+			const observed = attemptLog.slice(attemptsBefore)
 			const entry = TOOLCHAIN_VERIFICATION_CATALOG.find((e) => e.tool === tool)
+			// C7 D01–D05: actual observed invocation identity, argv and launch shell
+			// from the call-through observer + verified real fixture starts.
+			expect(observed).toHaveLength(1)
+			expect(observed[0]?.file).toBe(tool)
+			expect(attemptsDelta).toBe(1)
+			expect(startsDelta).toBe(1)
 			cap(dKeyFor[tool], "D", {
 				catalogued: entry !== undefined,
-				argv: entry ? entry.argv.join(" ") : "ABSENT",
-				shell: false,
+				argv: observed[0] ? observed[0].argv.join(" ") : "ABSENT",
+				shell: observed[0]?.shell === true,
 				launch_allowed: outcome === "VERIFIED_AVAILABLE",
 			})
 		}
@@ -420,15 +501,17 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 				effectiveBinding: binding,
 				observedAt: Date.now() + 10_000_000,
 			})
+			const attemptsBefore = attemptSnapshot()
 			const before = invocationCount(log)
 			const proj = await observeProjection(s.provider, s.executionEnvironment)
+			const attempts = attemptSnapshot() - attemptsBefore
 			const starts = invocationCount(log) - before
 			// Fixture premise: a FUTURE observation is refused at intake.
 			expect(accepted).toBe(false)
 			cap("N08", "N", {
 				readiness: proj.readiness,
 				reason: proj.reason,
-				attempts: 0,
+				attempts,
 				starts,
 			})
 		}
@@ -456,12 +539,13 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 				packageIdentity: s.context.packageIdentity,
 				effectiveBinding: binding,
 			})
+			const attemptsBefore = attemptSnapshot()
 			const before = invocationCount(log)
 			const proj = await observeProjection(s.provider, s.executionEnvironment)
 			cap("N09b", "N", {
 				readiness: proj.readiness,
 				reason: proj.reason,
-				attempts: 0,
+				attempts: attemptSnapshot() - attemptsBefore,
 				starts: invocationCount(log) - before,
 			})
 		}
@@ -485,7 +569,7 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 				resolveContext: () => ({ ...ctx, configurationRevision: revision }),
 				resolveExecutionEnvironment: executionEnvironment,
 			})
-			writeFixtureTool(fixtureDir, "dafny", "#!/bin/sh\necho 4.11.0\n")
+			const log = writeCountingFixtureTool(fixtureDir, "dafny", "echo 4.11.0\n")
 			await producer.verify(
 				mintOperatorToolchainVerificationAuthorization({
 					tools: ["dafny"],
@@ -493,8 +577,15 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 				}),
 			)
 			revision = "profile:rev-b"
+			const attemptsBefore = attemptSnapshot()
+			const startsBefore = invocationCount(log)
 			const proj = await observeProjection(provider, executionEnvironment)
-			cap("N10a", "N", { readiness: proj.readiness, reason: proj.reason, attempts: 0, starts: 0 })
+			cap("N10a", "N", {
+				readiness: proj.readiness,
+				reason: proj.reason,
+				attempts: attemptSnapshot() - attemptsBefore,
+				starts: invocationCount(log) - startsBefore,
+			})
 		}
 
 		// ---------------- N10b: binding/material changed -----------------------------
@@ -508,12 +599,13 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 				packageIdentity: s.context.packageIdentity,
 				effectiveBinding: "ee:different-material",
 			})
+			const attemptsBefore = attemptSnapshot()
 			const before = invocationCount(log)
 			const proj = await observeProjection(s.provider, s.executionEnvironment)
 			cap("N10b", "N", {
 				readiness: proj.readiness,
 				reason: proj.reason,
-				attempts: 0,
+				attempts: attemptSnapshot() - attemptsBefore,
 				starts: invocationCount(log) - before,
 			})
 		}
@@ -521,36 +613,64 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 		// ---------------- N11a/N11b/N11c: disposed / revoked / foreign owner ---------
 		{
 			const s = makeProducer("aa0534c5-n11a")
-			writeFixtureTool(s.fixtureDir, "dafny", "#!/bin/sh\necho 4.11.0\n")
+			const log = writeCountingFixtureTool(s.fixtureDir, "dafny", "echo 4.11.0\n")
 			await authorizeAndVerify(s, ["dafny"])
 			s.provider.dispose()
+			const attemptsBefore = attemptSnapshot()
+			const startsBefore = invocationCount(log)
 			const proj = await observeProjection(s.provider, s.executionEnvironment)
-			cap("N11a", "N", { readiness: proj.readiness, reason: proj.reason, attempts: 0, starts: 0 })
+			cap("N11a", "N", {
+				readiness: proj.readiness,
+				reason: proj.reason,
+				attempts: attemptSnapshot() - attemptsBefore,
+				starts: invocationCount(log) - startsBefore,
+			})
 		}
 		{
 			const s = makeProducer("aa0534c5-n11b")
-			writeFixtureTool(s.fixtureDir, "dafny", "#!/bin/sh\necho 4.11.0\n")
+			const log = writeCountingFixtureTool(s.fixtureDir, "dafny", "echo 4.11.0\n")
 			await authorizeAndVerify(s, ["dafny"])
 			s.provider.revokeOwner("aa0534c5-n11b")
+			const attemptsBefore = attemptSnapshot()
+			const startsBefore = invocationCount(log)
 			const proj = await observeProjection(s.provider, s.executionEnvironment)
-			cap("N11b", "N", { readiness: proj.readiness, reason: proj.reason, attempts: 0, starts: 0 })
+			cap("N11b", "N", {
+				readiness: proj.readiness,
+				reason: proj.reason,
+				attempts: attemptSnapshot() - attemptsBefore,
+				starts: invocationCount(log) - startsBefore,
+			})
 		}
 		{
 			const s = makeProducer("aa0534c5-n11c")
-			writeFixtureTool(s.fixtureDir, "dafny", "#!/bin/sh\necho 4.11.0\n")
+			const log = writeCountingFixtureTool(s.fixtureDir, "dafny", "echo 4.11.0\n")
 			await authorizeAndVerify(s, ["dafny"])
 			s.provider.replaceOwner("aa0534c5-other-owner")
+			const attemptsBefore = attemptSnapshot()
+			const startsBefore = invocationCount(log)
 			const proj = await observeProjection(s.provider, s.executionEnvironment)
-			cap("N11c", "N", { readiness: proj.readiness, reason: proj.reason, attempts: 0, starts: 0 })
+			cap("N11c", "N", {
+				readiness: proj.readiness,
+				reason: proj.reason,
+				attempts: attemptSnapshot() - attemptsBefore,
+				starts: invocationCount(log) - startsBefore,
+			})
 		}
 
 		// ---------------- N12: unestablished terminal effective context --------------
 		{
 			const s = makeProducer()
-			writeFixtureTool(s.fixtureDir, "dafny", "#!/bin/sh\necho 4.11.0\n")
+			const log = writeCountingFixtureTool(s.fixtureDir, "dafny", "echo 4.11.0\n")
 			await authorizeAndVerify(s, ["dafny"])
+			const attemptsBefore = attemptSnapshot()
+			const startsBefore = invocationCount(log)
 			const proj = await observeProjection(s.provider, undefined)
-			cap("N12", "N", { readiness: proj.readiness, reason: proj.reason, attempts: 0, starts: 0 })
+			cap("N12", "N", {
+				readiness: proj.readiness,
+				reason: proj.reason,
+				attempts: attemptSnapshot() - attemptsBefore,
+				starts: invocationCount(log) - startsBefore,
+			})
 		}
 
 		// ---------------- N13: passive status read / activation launches nothing -----
@@ -622,22 +742,26 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 		{
 			const sr = makeProducer()
 			const logR = writeCountingFixtureTool(sr.fixtureDir, "dafny", "echo 4.11.0\n")
+			const refusedAttemptsBefore = attemptSnapshot()
+			const refusedStartsBefore = invocationCount(logR)
 			await sr.producer.verify({
 				kind: "OPERATOR_TOOLCHAIN_VERIFICATION",
 				tools: ["dafny"],
 				context: sr.context,
 				grantedAt: Date.now(),
 			} as never)
-			const refusedAttempts = invocationCount(logR)
+			const refusedAttempts = attemptSnapshot() - refusedAttemptsBefore
+			const refusedStarts = invocationCount(logR) - refusedStartsBefore
 			const sa = makeProducer()
 			const logA = writeCountingFixtureTool(sa.fixtureDir, "dafny", "echo 4.11.0\n")
+			const authorisedStartsBefore = invocationCount(logA)
 			await authorizeAndVerify(sa, ["dafny"])
-			const authorisedStarts = invocationCount(logA)
+			const authorisedStarts = invocationCount(logA) - authorisedStartsBefore
 			cap("N15", "N", {
 				refused_attempts: refusedAttempts,
-				refused_starts: refusedAttempts,
+				refused_starts: refusedStarts,
 				authorised_starts_le_one: authorisedStarts <= 1,
-				refused_starts_le_one: refusedAttempts <= 1,
+				refused_starts_le_one: refusedStarts <= 1,
 			})
 		}
 
@@ -673,48 +797,64 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 			const s = makeProducer()
 			const log = writeCountingFixtureTool(s.fixtureDir, "dafny", "echo 4.11.0\n")
 			await authorizeAndVerify(s, ["dafny"])
+			const attemptsBefore = attemptSnapshot()
 			const before = invocationCount(log)
 			const proj = await observeProjection(s.provider, s.executionEnvironment)
 			cap("E01", "E", {
 				readiness: proj.readiness,
 				reason: proj.reason,
-				attempts: 0,
+				attempts: attemptSnapshot() - attemptsBefore,
 				starts: invocationCount(log) - before,
 			})
 		}
 
-		// ---------------- E01_BASELINE: ACTUAL C2 label-only consumer call -----------
+		// ---------------- E01_BASELINE: ACTUAL C2-equivalent OUTGOING request --------
+		// C7: driven through the REAL outgoing model-request path (registered
+		// run_commands description getter), NOT a direct derive helper. The ONLY
+		// substituted input is the predecessor label-only context restored at the
+		// exact early-projection derive call (see the c7Baseline wrapper above).
 		{
 			const s = makeProducer()
 			writeFixtureTool(s.fixtureDir, "dafny", "#!/bin/sh\necho 4.11.0\n")
 			await authorizeAndVerify(s, ["dafny"])
-			const labelOnly = resolveToolchainVerificationContext(WORKSPACE_ROOT)
-			const status = deriveContextBoundToolchainReadiness({
-				tools: [...TOOLCHAIN_READINESS_REQUIRED_TOOLS],
-				context: labelOnly,
-				observations: s.provider.getObservations() ?? [],
-				now: Date.now(),
-				maxObservationAgeMs: TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS,
-			})
-			const dafny = status.entries.find((e) => e.tool === "dafny")
+			c7Baseline.labelOnly = true
+			c7Baseline.stripCalls = 0
+			c7Baseline.lastOriginalContext = null
+			let proj: { readiness: string; reason: string }
+			try {
+				proj = await observeProjection(s.provider, s.executionEnvironment)
+			} finally {
+				c7Baseline.labelOnly = false
+			}
+			// Prove exact scope: the early projection derive was the ONLY substituted
+			// call, and it received the BOUND context (effectiveBinding) before strip.
+			expect(c7Baseline.stripCalls).toBeGreaterThanOrEqual(1)
+			expect((c7Baseline.lastOriginalContext as { effectiveBinding?: string } | null)?.effectiveBinding).toBeTruthy()
 			cap("E01_BASELINE", "E", {
 				arm: "CONTROLLED_C2_EQUIVALENT_LABEL_ONLY",
-				readiness: dafny?.readiness ?? "ABSENT",
-				reason: dafny?.reason ?? "ABSENT",
+				readiness: proj.readiness,
+				reason: proj.reason,
 			})
 		}
 
 		// ---------------- E02: foreign binding, EQUAL labels -------------------------
 		{
 			const s = makeProducer()
-			writeFixtureTool(s.fixtureDir, "dafny", "#!/bin/sh\necho 4.11.0\n")
+			const log = writeCountingFixtureTool(s.fixtureDir, "dafny", "echo 4.11.0\n")
 			await authorizeAndVerify(s, ["dafny"])
 			const otherEnv = createHostExecutionEnvironmentProvider({
 				provenance: "configured",
 				resolveConfiguredEnvironment: () => ({ PATH: s.fixtureDir }),
 			})
+			const attemptsBefore = attemptSnapshot()
+			const startsBefore = invocationCount(log)
 			const proj = await observeProjection(s.provider, otherEnv)
-			cap("E02", "E", { readiness: proj.readiness, reason: proj.reason, attempts: 0, starts: 0 })
+			cap("E02", "E", {
+				readiness: proj.readiness,
+				reason: proj.reason,
+				attempts: attemptSnapshot() - attemptsBefore,
+				starts: invocationCount(log) - startsBefore,
+			})
 		}
 
 		// ---------------- E03: absent / unavailable / invalid / empty binding --------
@@ -746,49 +886,77 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 		// ---------------- E03b: throwing resolver ------------------------------------
 		{
 			const s = makeProducer()
-			writeFixtureTool(s.fixtureDir, "dafny", "#!/bin/sh\necho 4.11.0\n")
+			const log = writeCountingFixtureTool(s.fixtureDir, "dafny", "echo 4.11.0\n")
 			await authorizeAndVerify(s, ["dafny"])
 			const throwingEnv = {
 				resolve: () => {
 					throw new Error("fixture throwing resolver")
 				},
 			} as unknown as HostExecutionEnvironmentProvider
+			const attemptsBefore = attemptSnapshot()
+			const startsBefore = invocationCount(log)
 			const proj = await observeProjection(s.provider, throwingEnv)
-			cap("E03b", "E", { readiness: proj.readiness, reason: proj.reason, attempts: 0, starts: 0 })
+			cap("E03b", "E", {
+				readiness: proj.readiness,
+				reason: proj.reason,
+				attempts: attemptSnapshot() - attemptsBefore,
+				starts: invocationCount(log) - startsBefore,
+			})
 		}
 
 		// ---------------- E04a/E04b: post-registration revocation / disposal ----------
 		{
 			const s = makeProducer("aa0534c5-e04a")
-			writeFixtureTool(s.fixtureDir, "dafny", "#!/bin/sh\necho 4.11.0\n")
+			const log = writeCountingFixtureTool(s.fixtureDir, "dafny", "echo 4.11.0\n")
 			await authorizeAndVerify(s, ["dafny"])
 			const tools = await buildSessionTools(s.provider, s.executionEnvironment)
 			await driveRequest(tools)
 			s.provider.revokeOwner("aa0534c5-e04a")
+			const attemptsBefore = attemptSnapshot()
+			const startsBefore = invocationCount(log)
 			const after = readinessLine(runCommandsDescriptionOfFirstRequest(await driveRequest(tools)))
-			cap("E04a", "E", { readiness: tokenOf(after, "readiness"), reason: tokenOf(after, "reason"), attempts: 0, starts: 0 })
+			cap("E04a", "E", {
+				readiness: tokenOf(after, "readiness"),
+				reason: tokenOf(after, "reason"),
+				attempts: attemptSnapshot() - attemptsBefore,
+				starts: invocationCount(log) - startsBefore,
+			})
 		}
 		{
 			const s = makeProducer("aa0534c5-e04b")
-			writeFixtureTool(s.fixtureDir, "dafny", "#!/bin/sh\necho 4.11.0\n")
+			const log = writeCountingFixtureTool(s.fixtureDir, "dafny", "echo 4.11.0\n")
 			await authorizeAndVerify(s, ["dafny"])
 			const tools = await buildSessionTools(s.provider, s.executionEnvironment)
 			await driveRequest(tools)
 			s.provider.dispose()
+			const attemptsBefore = attemptSnapshot()
+			const startsBefore = invocationCount(log)
 			const after = readinessLine(runCommandsDescriptionOfFirstRequest(await driveRequest(tools)))
-			cap("E04b", "E", { readiness: tokenOf(after, "readiness"), reason: tokenOf(after, "reason"), attempts: 0, starts: 0 })
+			cap("E04b", "E", {
+				readiness: tokenOf(after, "readiness"),
+				reason: tokenOf(after, "reason"),
+				attempts: attemptSnapshot() - attemptsBefore,
+				starts: invocationCount(log) - startsBefore,
+			})
 		}
 
 		// ---------------- E05a/E05b/E05c: owner / revision / age invalidate -----------
 		{
 			const s = makeProducer("aa0534c5-e05a")
-			writeFixtureTool(s.fixtureDir, "dafny", "#!/bin/sh\necho 4.11.0\n")
+			const log = writeCountingFixtureTool(s.fixtureDir, "dafny", "echo 4.11.0\n")
 			await authorizeAndVerify(s, ["dafny"])
 			const tools = await buildSessionTools(s.provider, s.executionEnvironment)
 			await driveRequest(tools)
 			s.provider.replaceOwner("aa0534c5-e05a-foreign")
+			const attemptsBefore = attemptSnapshot()
+			const startsBefore = invocationCount(log)
 			const after = readinessLine(runCommandsDescriptionOfFirstRequest(await driveRequest(tools)))
-			cap("E05a", "E", { readiness: tokenOf(after, "readiness"), reason: tokenOf(after, "reason"), attempts: 0, starts: 0 })
+			cap("E05a", "E", {
+				readiness: tokenOf(after, "readiness"),
+				reason: tokenOf(after, "reason"),
+				attempts: attemptSnapshot() - attemptsBefore,
+				starts: invocationCount(log) - startsBefore,
+			})
 		}
 		{
 			const fixtureDir = makeFixtureDir()
@@ -808,7 +976,7 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 				resolveContext: () => ({ ...ctx, configurationRevision: revision }),
 				resolveExecutionEnvironment: executionEnvironment,
 			})
-			writeFixtureTool(fixtureDir, "dafny", "#!/bin/sh\necho 4.11.0\n")
+			const log = writeCountingFixtureTool(fixtureDir, "dafny", "echo 4.11.0\n")
 			await producer.verify(
 				mintOperatorToolchainVerificationAuthorization({
 					tools: ["dafny"],
@@ -816,12 +984,20 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 				}),
 			)
 			revision = "profile:e05b-b"
+			const attemptsBefore = attemptSnapshot()
+			const startsBefore = invocationCount(log)
 			const proj = await observeProjection(provider, executionEnvironment)
-			cap("E05b", "E", { readiness: proj.readiness, reason: proj.reason, attempts: 0, starts: 0 })
+			cap("E05b", "E", {
+				readiness: proj.readiness,
+				reason: proj.reason,
+				attempts: attemptSnapshot() - attemptsBefore,
+				starts: invocationCount(log) - startsBefore,
+			})
 		}
 		{
 			let fakeNow = 1_800_000_000_000
 			const fixtureDir = makeFixtureDir()
+			const log = writeCountingFixtureTool(fixtureDir, "dafny", "echo 4.11.0\n")
 			const provider = createHostToolchainReadinessObservationProvider({
 				ownerId: "aa0534c5-e05c",
 				resolveConfigurationRevision: resolveToolchainConfigurationRevision,
@@ -843,22 +1019,44 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 				observedAt: fakeNow,
 			})
 			fakeNow += 700_000
+			const attemptsBefore = attemptSnapshot()
+			const startsBefore = invocationCount(log)
 			const proj = await observeProjection(provider, executionEnvironment)
-			cap("E05c", "E", { readiness: proj.readiness, reason: proj.reason, attempts: 0, starts: 0 })
+			cap("E05c", "E", {
+				readiness: proj.readiness,
+				reason: proj.reason,
+				attempts: attemptSnapshot() - attemptsBefore,
+				starts: invocationCount(log) - startsBefore,
+			})
 		}
 
 		// ---------------- E06a/E06b: no accepted observation / malformed result -------
 		{
 			const s = makeProducer()
+			const log = writeCountingFixtureTool(s.fixtureDir, "dafny", "echo 4.11.0\n")
+			const attemptsBefore = attemptSnapshot()
+			const startsBefore = invocationCount(log)
 			const proj = await observeProjection(s.provider, s.executionEnvironment)
-			cap("E06a", "E", { readiness: proj.readiness, reason: proj.reason, attempts: 0, starts: 0 })
+			cap("E06a", "E", {
+				readiness: proj.readiness,
+				reason: proj.reason,
+				attempts: attemptSnapshot() - attemptsBefore,
+				starts: invocationCount(log) - startsBefore,
+			})
 		}
 		{
 			const s = makeProducer()
-			writeFixtureTool(s.fixtureDir, "dafny", "#!/bin/sh\necho not-a-version\n")
+			const log = writeCountingFixtureTool(s.fixtureDir, "dafny", "echo not-a-version\n")
 			await authorizeAndVerify(s, ["dafny"])
+			const attemptsBefore = attemptSnapshot()
+			const startsBefore = invocationCount(log)
 			const proj = await observeProjection(s.provider, s.executionEnvironment)
-			cap("E06b", "E", { readiness: proj.readiness, reason: proj.reason, attempts: 0, starts: 0 })
+			cap("E06b", "E", {
+				readiness: proj.readiness,
+				reason: proj.reason,
+				attempts: attemptSnapshot() - attemptsBefore,
+				starts: invocationCount(log) - startsBefore,
+			})
 		}
 
 		// ---------------- E07: repeated same bound status, zero new probe ------------
@@ -866,12 +1064,13 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 			const s = makeProducer()
 			const log = writeCountingFixtureTool(s.fixtureDir, "dafny", "echo 4.11.0\n")
 			await authorizeAndVerify(s, ["dafny"])
+			const attemptsBefore = attemptSnapshot()
 			const before = invocationCount(log)
 			const proj = await observeProjection(s.provider, s.executionEnvironment)
 			cap("E07", "E", {
 				readiness: proj.readiness,
 				reason: proj.reason,
-				attempts: 0,
+				attempts: attemptSnapshot() - attemptsBefore,
 				starts: invocationCount(log) - before,
 			})
 		}
@@ -879,7 +1078,7 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 		// ---------------- E08: native receiving path unestablished, host positive ----
 		{
 			const s = makeProducer()
-			writeFixtureTool(s.fixtureDir, "dafny", "#!/bin/sh\necho 4.11.0\n")
+			const log = writeCountingFixtureTool(s.fixtureDir, "dafny", "echo 4.11.0\n")
 			await authorizeAndVerify(s, ["dafny"])
 			const tools = await createVscodeExtraTools(mcpHubStub, {
 				cwd: WORKSPACE_ROOT,
@@ -889,6 +1088,8 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 			})
 			const tool = tools.find((candidate) => candidate.name === "run_commands")
 			if (!tool) throw new Error("the ordinary runtime construction did not register run_commands")
+			const attemptsBefore = attemptSnapshot()
+			const startsBefore = invocationCount(log)
 			let text = ""
 			try {
 				const results = await tool.execute({ commands: ["echo inert"] }, TOOL_CONTEXT)
@@ -905,8 +1106,8 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 			cap("E08", "E", {
 				readiness: tokenOf(line, "readiness"),
 				reason: tokenOf(line, "reason"),
-				attempts: 0,
-				starts: 0,
+				attempts: attemptSnapshot() - attemptsBefore,
+				starts: invocationCount(log) - startsBefore,
 			})
 		}
 
@@ -914,8 +1115,19 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 		{
 			const s = makeProducer()
 			await authorizeAndVerify(s, ["dafny"])
+			// No fixture executable exists in this arm (authorizeAndVerify observed
+			// ENOENT), so no fixture child can start; measure attempts via the
+			// observer and starts over the (never-created) fixture sentinel path.
+			const absentLog = path.join(s.fixtureDir, "dafny.invocations")
+			const attemptsBefore = attemptSnapshot()
+			const startsBefore = invocationCount(absentLog)
 			const proj = await observeProjection(s.provider, s.executionEnvironment)
-			cap("E09", "E", { readiness: proj.readiness, reason: proj.reason, attempts: 0, starts: 0 })
+			cap("E09", "E", {
+				readiness: proj.readiness,
+				reason: proj.reason,
+				attempts: attemptSnapshot() - attemptsBefore,
+				starts: invocationCount(absentLog) - startsBefore,
+			})
 		}
 
 		// ---------------- persist the bound envelope ---------------------------------

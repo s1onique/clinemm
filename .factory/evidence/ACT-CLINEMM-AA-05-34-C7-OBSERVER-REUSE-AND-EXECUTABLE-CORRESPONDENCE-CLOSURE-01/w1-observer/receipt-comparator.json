@@ -1,0 +1,18 @@
+{
+  "runId": "aa0534c7-w1b-dne-run-2026-12-28t01",
+  "invocationId": "aa0534c7-inv-dne-2026-12-28t01",
+  "panel": "DNE_RUNTIME",
+  "success": true,
+  "envelopeDigest": "1b2d81c34e3fe4f5fe3945e2a5f0556c85313f182d1bbad0043dc3d7e1d312f2",
+  "subject": {
+    "apps/vscode/src/sdk/vscode-runtime-builder.ts": "3dd78b9b4ebd1b698e1ec96e6545dd68034c21a9ad993035d32fd57f7736ff99",
+    "apps/vscode/src/sdk/toolchain-readiness-diagnostic.ts": "56eb2db2d6b88d671dc5c692481bb81dd585f1e3279ae4ac08a49f1e91f61d76",
+    "apps/vscode/src/sdk/execution-context-binding.ts": "f5991c9f4b102bfc63622b9662987723f2bfde0c161081ce8c9761c7d35f0e60",
+    "apps/vscode/src/sdk/toolchain-verification-producer.ts": "3e6e95b4acca1c8a21a41bf10005626879d82b0a8f111a55d4d9366c8c481886",
+    "apps/vscode/src/sdk/toolchain-readiness-observation-provider.ts": "2a411ee5901d527827732a505ba694a59cf29b12e2f0719a486808261b8b1112",
+    "apps/vscode/src/sdk/vscode-run-commands-tool.ts": "856f62637418ed906a5f3abfd5bcb4c9168fb81e155bed7f104c76688fb0cbf9",
+    "apps/vscode/src/sdk/aa0534c5.runtime-panel-capture.test.ts": "994c9c0b2c99a7b10fccf2ec73a7949970e43abce029b8f248a0c836b0234f79",
+    "apps/vscode/src/sdk/aa0534c7.capture-context.ts": "5f07bf309a3bea45016b397b82362cfccfbfb7dd4243c9d1d7e3acbd4bc95f43",
+    "apps/vscode/src/sdk/aa0534c7.w1a-observer-discriminator.test.ts": "206f4319dc9599a734f462a4d3d96bfc23c10e41b4151554ba2ad0d76fbb1731"
+  }
+}

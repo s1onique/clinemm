@@ -31,10 +31,6 @@ import { EventEmitter } from "events"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { createHostExecutionEnvironmentProvider, type HostExecutionEnvironmentProvider } from "./execution-context-binding"
 import {
-	deriveContextBoundToolchainReadiness,
-	TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS,
-} from "./toolchain-readiness-diagnostic"
-import {
 	createHostToolchainReadinessObservationProvider,
 	type HostToolchainReadinessObservationProvider,
 } from "./toolchain-readiness-observation-provider"
@@ -43,11 +39,7 @@ import {
 	mintOperatorToolchainVerificationAuthorization,
 	type ToolchainVerificationProducer,
 } from "./toolchain-verification-producer"
-import {
-	resolveToolchainConfigurationRevision,
-	resolveToolchainVerificationContext,
-	TOOLCHAIN_READINESS_REQUIRED_TOOLS,
-} from "./vscode-run-commands-tool"
+import { resolveToolchainConfigurationRevision, resolveToolchainVerificationContext } from "./vscode-run-commands-tool"
 import { createVscodeExtraTools } from "./vscode-runtime-builder"
 
 vi.mock("@/core/storage/StateManager", () => ({
@@ -61,6 +53,61 @@ vi.mock("@services/telemetry", () => ({
 		captureTerminalExecution: () => {},
 	},
 }))
+
+/** C7 W2 — TEST-ONLY call-through attempt log on the incumbent child-process seam. */
+const attemptLog = vi.hoisted(() => [] as Array<{ file: string; argv: string[]; shell: unknown }>)
+
+vi.mock("node:child_process", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("node:child_process")>()
+	return {
+		...actual,
+		execFile: ((
+			file: Parameters<typeof actual.execFile>[0],
+			args: Parameters<typeof actual.execFile>[1],
+			options: Parameters<typeof actual.execFile>[2],
+			callback: Parameters<typeof actual.execFile>[3],
+		) => {
+			attemptLog.push({
+				file: String(file),
+				argv: Array.isArray(args) ? args.map(String) : [],
+				shell: (options as { shell?: unknown } | undefined)?.shell,
+			})
+			return (actual.execFile as (...a: unknown[]) => unknown)(file, args, options, callback)
+		}) as typeof actual.execFile,
+	}
+})
+
+/**
+ * C7 W2 — SCOPED, DEFAULT-OFF C2-EQUIVALENT BASELINE SUBSTITUTION.
+ * The C3-predecessor early projection passed the LABEL-ONLY context to
+ * `deriveContextBoundToolchainReadiness`; the C3 repair added the effective
+ * binding. While `c7Baseline.labelOnly` is true around one outgoing request,
+ * this wrapper restores the label-only input context (removes effective-binding
+ * members) BEFORE delegating to the REAL derive. All other derive calls (the
+ * repaired arm) are forwarded unchanged.
+ */
+const c7Baseline = vi.hoisted(() => ({ labelOnly: false, stripCalls: 0, lastOriginalContext: null as unknown }))
+
+vi.mock("./toolchain-readiness-diagnostic", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("./toolchain-readiness-diagnostic")>()
+	return {
+		...actual,
+		deriveContextBoundToolchainReadiness: (request: Parameters<typeof actual.deriveContextBoundToolchainReadiness>[0]) => {
+			if (c7Baseline.labelOnly) {
+				c7Baseline.stripCalls += 1
+				c7Baseline.lastOriginalContext = request.context
+				const original = request.context
+				const stripped = original ? ({ ...original } as Record<string, unknown>) : original
+				if (stripped) {
+					delete stripped.effectiveBinding
+					delete stripped.effectiveContextUnestablished
+				}
+				return actual.deriveContextBoundToolchainReadiness({ ...request, context: stripped as never })
+			}
+			return actual.deriveContextBoundToolchainReadiness(request)
+		},
+	}
+})
 
 const mcpHubStub = { getServers: () => [] as never[] } as never
 const createdFixtures: string[] = []
@@ -195,35 +242,42 @@ async function verifyDafny(setup: Setup) {
 	return setup.producer.verify(mintOperatorToolchainVerificationAuthorization({ tools: ["dafny"], context: setup.context }))
 }
 
-/** The ACTUAL C2 label-only early-projection computation (predecessor seam). */
-function c2LabelOnlyProjection(setup: Setup): { readiness: string; reason: string } {
-	const labelOnly = resolveToolchainVerificationContext(WORKSPACE_ROOT)
-	const status = deriveContextBoundToolchainReadiness({
-		tools: [...TOOLCHAIN_READINESS_REQUIRED_TOOLS],
-		context: labelOnly,
-		observations: setup.provider.getObservations() ?? [],
-		now: Date.now(),
-		maxObservationAgeMs: TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS,
-	})
-	const entry = status.entries.find((e) => e.tool === "dafny")
-	return { readiness: entry?.readiness ?? "ABSENT", reason: entry?.reason ?? "ABSENT" }
-}
-
-async function repairedProjection(setup: Setup): Promise<{ readiness: string; reason: string }> {
+/**
+ * C7 W2 — ONE symmetric outgoing-request projection for BOTH arms.
+ * Drives the REAL registered run_commands description getter through the REAL
+ * AgentRuntime serialization and returns the ACTUAL emitted model-request count
+ * (never a pre-increment). For the BASELINE arm the scoped c7Baseline wrapper
+ * restores the predecessor label-only context at the exact early-projection
+ * derive; the REPAIRED arm runs the current C3 effective-binding projection
+ * unchanged.
+ */
+async function outgoingProjection(
+	setup: Setup,
+	labelOnly: boolean,
+): Promise<{ readiness: string; reason: string; emittedRequests: number }> {
 	const tools = await buildSessionTools(setup.provider, setup.executionEnvironment)
 	const model = new CapturingModel()
-	const runtime = new AgentRuntime({
-		sessionId: "session-aa0534c5-w2",
-		agentId: "agent-aa0534c5-w2",
-		conversationId: "conversation-aa0534c5-w2",
-		model,
-		tools,
-	})
-	await runtime.run("inert fixture turn")
+	c7Baseline.labelOnly = labelOnly
+	try {
+		const runtime = new AgentRuntime({
+			sessionId: "session-aa0534c5-w2",
+			agentId: "agent-aa0534c5-w2",
+			conversationId: "conversation-aa0534c5-w2",
+			model,
+			tools,
+		})
+		await runtime.run("inert fixture turn")
+	} finally {
+		c7Baseline.labelOnly = false
+	}
 	const first = model.requests[0]
 	const tool = first?.tools.find((e) => e.name === "run_commands")
 	const line = readinessLine(tool?.description ?? "")
-	return { readiness: tokenOf(line, "readiness"), reason: tokenOf(line, "reason") }
+	return {
+		readiness: tokenOf(line, "readiness"),
+		reason: tokenOf(line, "reason"),
+		emittedRequests: model.requests.length,
+	}
 }
 
 type Arm = "BASELINE_C2_LABEL_ONLY" | "REPAIRED_EFFECTIVE_BINDING"
@@ -234,13 +288,15 @@ interface Row {
 	readiness: string
 	reason: string
 	outgoing_read_requests: number
-	pending_approvals: number
+	pending_approvals: number | "NOT_OBSERVABLE"
 	operator_confirmations: number
 	extra_avoidable_discovery: number
 	verification_attempts: number
 	consumer_requests: number
 	probe_starts: number
 	setup_probe_starts: number
+	setup_attempts: number
+	follow_attempts: number
 	outcome: "COMPLETED_REQUIRED_FACTS" | "UNKNOWN_INCOMPLETE"
 }
 
@@ -260,13 +316,15 @@ async function runArm(key: string, arm: Arm, repeats: number): Promise<Row> {
 	const setup = makeSetup(`aa0534c5-${key}-${arm}`)
 	// EQUIVALENT fresh fixture state per arm: one operator-authorized
 	// verification establishes the accepted BOUND observation the projection
-	// reads. Its probe start is SETUP cost (captured separately), identical in
+	// reads. Its attempt/start is SETUP cost (captured separately), identical in
 	// both arms.
+	const setupAttemptsBefore = attemptLog.length
+	const setupStartsBefore = invocationCount(setup.fixtureLog)
 	await verifyDafny(setup)
-	const setupProbeStarts = invocationCount(setup.fixtureLog)
+	const setupProbeStarts = invocationCount(setup.fixtureLog) - setupStartsBefore
+	const setupAttempts = attemptLog.length - setupAttemptsBefore
 
 	let outgoingReadRequests = 0
-	const pendingApprovals = 0
 	let operatorConfirmations = 0
 	let extraAvoidableDiscovery = 0
 	let verificationAttempts = 0
@@ -274,12 +332,14 @@ async function runArm(key: string, arm: Arm, repeats: number): Promise<Row> {
 	let factObtained = false
 	let readiness = "ABSENT"
 	let reason = "ABSENT"
+	let followAttempts = 0
 	const startProbes = invocationCount(setup.fixtureLog)
 
 	for (let i = 0; i < repeats; i += 1) {
-		outgoingReadRequests += 1
-		consumerRequests += 1
-		const proj = arm === "BASELINE_C2_LABEL_ONLY" ? c2LabelOnlyProjection(setup) : await repairedProjection(setup)
+		const proj = await outgoingProjection(setup, arm === "BASELINE_C2_LABEL_ONLY")
+		// Headline counted from ACTUAL emitted model requests (never pre-increment).
+		outgoingReadRequests += proj.emittedRequests
+		consumerRequests += proj.emittedRequests
 		readiness = proj.readiness
 		reason = proj.reason
 		const ready = readiness === "KNOWN_AVAILABLE" || readiness === "KNOWN_UNAVAILABLE"
@@ -289,10 +349,13 @@ async function runArm(key: string, arm: Arm, repeats: number): Promise<Row> {
 		}
 		if (!factObtained) {
 			// one genuinely necessary, lawfully authorized bounded follow-on
+			const attemptsBefore = attemptLog.length
 			const before = invocationCount(setup.fixtureLog)
 			operatorConfirmations += 1 // operator authorizes the follow-on fixed check
-			verificationAttempts += 1
 			const follow = await verifyDafny(setup)
+			const attempts = attemptLog.length - attemptsBefore
+			verificationAttempts += attempts
+			followAttempts += attempts
 			const outcome = follow.results.find((r) => r.tool === "dafny")?.outcome
 			const followProbes = invocationCount(setup.fixtureLog) - before
 			if (followProbes > 0) extraAvoidableDiscovery += 1 // an ACTUAL executed discovery counted once
@@ -307,13 +370,17 @@ async function runArm(key: string, arm: Arm, repeats: number): Promise<Row> {
 		readiness,
 		reason,
 		outgoing_read_requests: outgoingReadRequests,
-		pending_approvals: pendingApprovals,
+		// No real human/approval lane is exercised by this composed fixture seam;
+		// a measured zero is NOT claimable, so report NOT_OBSERVABLE honestly.
+		pending_approvals: "NOT_OBSERVABLE",
 		operator_confirmations: operatorConfirmations,
 		extra_avoidable_discovery: extraAvoidableDiscovery,
 		verification_attempts: verificationAttempts,
 		consumer_requests: consumerRequests,
 		probe_starts: probeStarts,
 		setup_probe_starts: setupProbeStarts,
+		setup_attempts: setupAttempts,
+		follow_attempts: followAttempts,
 		outcome: factObtained ? "COMPLETED_REQUIRED_FACTS" : "UNKNOWN_INCOMPLETE",
 	}
 }
@@ -354,8 +421,10 @@ describe("AA-05-34-C5 W2 — faithful C2-baseline vs repaired paired friction (m
 		// Headline (unchanged C4 definition): both read one outgoing request.
 		expect(baseline.outgoing_read_requests).toBe(1)
 		expect(repaired.outgoing_read_requests).toBe(1)
-		expect(baseline.pending_approvals).toBe(0)
-		expect(repaired.pending_approvals).toBe(0)
+		// pending_approvals: no real approval lane exercised -> NOT claimable as a
+		// measured zero, reported NOT_OBSERVABLE in both arms.
+		expect(baseline.pending_approvals).toBe("NOT_OBSERVABLE")
+		expect(repaired.pending_approvals).toBe("NOT_OBSERVABLE")
 	})
 
 	it("F02: three repeated equal-context reads — the baseline reuses the one lawful fact it obtained (no redundant discovery); the repaired arm stays ready with zero discovery", async () => {

@@ -1,0 +1,37 @@
+{
+  "act": "AA-05-34-C7",
+  "probe": "W1a",
+  "cases": [
+    {
+      "case": "AUTHORIZED_FIXED_CHECK",
+      "outcome": "VERIFIED_AVAILABLE",
+      "attemptsDelta": 1,
+      "startsDelta": 1,
+      "observed": [
+        {
+          "file": "dafny",
+          "argv": [
+            "--version"
+          ],
+          "shell": false
+        }
+      ]
+    },
+    {
+      "case": "FORGED_AUTHORIZATION",
+      "attemptsDelta": 0,
+      "startsDelta": 0
+    },
+    {
+      "case": "PASSIVE_READINESS_OBSERVATION",
+      "readiness": "UNKNOWN",
+      "attemptsDelta": 0,
+      "startsDelta": 0
+    },
+    {
+      "case": "PROPOSED_BUT_UNEXECUTED",
+      "attemptsDelta": 0,
+      "startsDelta": 0
+    }
+  ]
+}
