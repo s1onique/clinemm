@@ -1,0 +1,44 @@
+{
+ "cases": [
+  {
+   "case": "R1-coherent-relabel-absent-scratch",
+   "command": [
+    "/run/current-system/sw/bin/python3",
+    "/tmp/c14-w0/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C13-P-PLUS-RECEIPT-ADMISSION-AND-SDK-FRESHNESS-CLOSURE-01/evidence/admit-c13.py",
+    "/tmp/c14-scratch2/r1/receipt.json",
+    "/tmp/c14-scratch2/r1/invocation-context.json",
+    "/tmp/c14-scratch2/r1/expected.raw",
+    "/tmp/c14-scratch2/r1/observed.log"
+   ],
+   "exit": 0,
+   "falseAcceptance": true,
+   "invocationId": "c13-review-no-generation-0000000000",
+   "output": "ADMISSION_ACCEPTED subjectHead=992aae84e08e6242a0f1af873371049ffcd6eb5a subjectTree=79b99bb6a4b3d903fb1d113d2991414d0c6fc6a6 invocationId=c13-review-no-generation-0000000000 participants=32 closure=17\nADMISSION_SUMMARY={\"closureCount\": 17, \"invocationId\": \"c13-review-no-generation-0000000000\", \"participantCount\": 32, \"subjectHead\": \"992aae84e08e6242a0f1af873371049ffcd6eb5a\", \"subjectTree\": \"79b99bb6a4b3d903fb1d113d2991414d0c6fc6a6\"}\n",
+   "rawConserved": true,
+   "scratchExists": false,
+   "scratchRoot": "/tmp/c14-scratch2/nonexistent-scratch-dir"
+  },
+  {
+   "case": "R2-nonexistent-executable-identity",
+   "command": [
+    "/run/current-system/sw/bin/python3",
+    "/tmp/c14-w0/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C13-P-PLUS-RECEIPT-ADMISSION-AND-SDK-FRESHNESS-CLOSURE-01/evidence/admit-c13.py",
+    "/tmp/c14-scratch2/r2/receipt.json",
+    "/tmp/c14-scratch2/r2/invocation-context.json",
+    "/tmp/c14-scratch2/r2/expected.raw",
+    "/tmp/c14-scratch2/r2/observed.log"
+   ],
+   "declaredExecutable": {
+    "executableName": "missing-oracle.js",
+    "executableSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "executableSizeBytes": 42
+   },
+   "exit": 0,
+   "falseAcceptance": true,
+   "invocationId": "c13-review-no-executable-000000000",
+   "output": "ADMISSION_ACCEPTED subjectHead=992aae84e08e6242a0f1af873371049ffcd6eb5a subjectTree=79b99bb6a4b3d903fb1d113d2991414d0c6fc6a6 invocationId=c13-review-no-executable-000000000 participants=32 closure=17\nADMISSION_SUMMARY={\"closureCount\": 17, \"invocationId\": \"c13-review-no-executable-000000000\", \"participantCount\": 32, \"subjectHead\": \"992aae84e08e6242a0f1af873371049ffcd6eb5a\", \"subjectTree\": \"79b99bb6a4b3d903fb1d113d2991414d0c6fc6a6\"}\n"
+  }
+ ],
+ "subjectHead": "992aae84e08e6242a0f1af873371049ffcd6eb5a",
+ "subjectTree": "79b99bb6a4b3d903fb1d113d2991414d0c6fc6a6"
+}

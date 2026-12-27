@@ -1,0 +1,39 @@
+{
+ "comparatorDispatches": 0,
+ "passed": 2,
+ "results": [
+  {
+   "admit_named_reason": "NO LIVE TRUSTED INVOCATION: serialized/offline provenance (receipt, context, invocation id or digest agreement) can never qualify",
+   "admit_with_serialized_provenance_accepted": false,
+   "case": "R1-coherent-relabel-absent-scratch",
+   "comparatorDispatches": 0,
+   "offline_classification": "HISTORICAL_INTEGRITY_ONLY",
+   "offline_comparatorDispatches": 0,
+   "offline_documents_agree": {
+    "invocationIdsAgree": true,
+    "receiptSha256MatchesContext": true
+   },
+   "offline_qualifying": false,
+   "result": "PASS"
+  },
+  {
+   "admit_accepted": false,
+   "admit_named_reason_present": true,
+   "admit_reasons_excerpt": [
+    "worktree is DIRTY at admission",
+    "step roster mismatch: got [] want ['dafny_build_c12', 'node_c12', 'dafny_build_c11', 'node_c11', 'dafny_build_c9', 'vitest_c11_witness']",
+    "comparator argv is not recorded",
+    "expected executable is ABSENT on disk: /tmp/c14ctl-live-dt3ufn4q/missing-oracle.js"
+   ],
+   "case": "R2-live-invocation-absent-executable",
+   "comparatorDispatches": 0,
+   "declared_executable": "missing-oracle.js sha256=aaaa... size=42",
+   "executable_exists_on_disk": false,
+   "minted_live_invocation": true,
+   "result": "PASS"
+  }
+ ],
+ "subjectHead": "992aae84e08e6242a0f1af873371049ffcd6eb5a",
+ "subjectTree": "79b99bb6a4b3d903fb1d113d2991414d0c6fc6a6",
+ "total": 2
+}
