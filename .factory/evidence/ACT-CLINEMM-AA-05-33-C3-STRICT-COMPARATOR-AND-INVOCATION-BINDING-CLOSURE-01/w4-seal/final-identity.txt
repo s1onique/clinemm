@@ -1,0 +1,52 @@
+ACT-CLINEMM-AA-05-33-C3 W4 — FINAL IDENTITY AND SEAL READ-BACK
+Date: 2026-12-27
+Disposition: D1 — AA05_33_C3_STRICT_COMPARATOR_AND_INVOCATION_BINDING_CLOSED
+
+SEAL STATE (evidence-only seal commit)
+code/seal commit  e32da6c5749e2fd352436333980cffc99def3c7b
+tree              f65bcd57da8a50dd9eba9c58e74a6f3294a6252b
+SHA256SUMS sha256 8e8c26ca00505689c06510365f07f72da639d7306abd638976818e2ddc667afa
+manifest entries  75
+
+SHA256SUMS READ-BACK (against the COMMITTED blobs at the seal commit)
+C3_READBACK|commit=e32da6c5749e2fd352436333980cffc99def3c7b|tree=f65bcd57da8a50dd9eba9c58e74a6f3294a6252b
+C3_READBACK|MANIFEST|...SHA256SUMS|sha256=8e8c26ca00505689c06510365f07f72da639d7306abd638976818e2ddc667afa|entries=75
+C3_READBACK|RESULT|entries=75|verified=75|mismatches=0|missing=0|result=PASS
+receipt: command-job cmd_my6776d1z44pxhqv   (recorded in w4-seal/sha-readback.txt)
+
+Earlier seal state (superseded, read-back also PASS): commit c0fc58cc453a84435a6f02d0fac34d672150bfcb,
+tree fe3feef570d10c4c3c472e50f7e4fd45c4056b0b, manifest 74393531729a3c4be99f0faaf4b2b557c8b3e8bbdccb32299f3c22a0b165dd06,
+74/74 verified (cmd_my676wxvug4sj8w2). It was superseded only because the read-back driver was
+corrected after the manifest was generated; the evidence content did not change.
+
+COMMIT-SELF-HASH CONVENTION
+SHA256SUMS covers the qualifying source and evidence bytes at the seal state and EXCLUDES three
+artifacts that can only exist after the seal commit: SHA256SUMS itself, w4-seal/sha-readback.txt and
+w4-seal/final-identity.txt. No future commit SHA is predicted inside the manifest; the read-back is
+performed against the committed blobs, and these two excluded artifacts are recorded in the follow-up
+evidence-only commit.
+
+QUALIFYING SOURCE IDENTITY (capture subject)
+capture manifest digest  3ebb33062737d35bc15d04d930979c9ebf2fd0c0d2b714f53db8227b7a3cbe5b
+subject HEAD             2e5148ae1fd7f675ce60d687c2354f9ede0484e2
+subject tree             2f3a0193ad027e3434cda3979f399422528df0ab
+test-local capture commits 6cef76fd034dc1d0641e69ca3fa2b2a87b14ef0e (capture context + E01),
+                          2e5148ae1fd7f675ce60d687c2354f9ede0484e2 (single family envelope)
+
+INVARIANTS
+PRODUCTION_DELTA = NONE
+CORPUS_DELTA = NONE (103 unique entries, X01–X05 once each, six excluded observations;
+                    original 98-row digest 3a8973b7… unchanged; no new corpus occurrences)
+FORMAL_MODEL_DELTA = NONE (seven models, five oracle harnesses and their import closure unchanged;
+                    C2 M01–M09 9/9 mutation kills and the verified/audited proof inherited by exact
+                    byte identity)
+DEDICATED_TESTBED = FORBIDDEN (not used)
+LIVE = NOT_OBSERVED · installed artifact UNBOUND · native AA-05-32 W02 A05 materialization
+OPEN/PARKED/OPERATOR_OWNED · AA-05-29 publication OPEN/PARKED
+
+HISTORIC C2 PRESERVATION
+All 35 C2 seal files preserved byte-for-byte; the frozen C2 comparator remains
+238b75fe6a83d4914e65f343ee08d9070aa34e677e6dadda84fb3d7ab0d6d943. C3 wrote only its own
+successor directory. C2 custody read-back: 35/35 verified (w0-c2-red/custody-readback.txt).
+
+No automatic successor is created.
