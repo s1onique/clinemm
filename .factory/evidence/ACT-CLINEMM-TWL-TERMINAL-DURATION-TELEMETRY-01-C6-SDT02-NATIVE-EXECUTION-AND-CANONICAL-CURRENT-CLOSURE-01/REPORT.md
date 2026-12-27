@@ -87,7 +87,7 @@ The frozen 11-subject mandatory cohort was neither repaired, re-enrolled nor wai
 | Webview vitest | `bun run --cwd apps/vscode/webview-ui test src/components/chat/TerminalTelemetryFooter.timing.c4.test.tsx src/components/chat/CompletionOutputRow.test.tsx` | 2 files / 33 tests passed |
 | Native receipt / campaign / selection tests | `bun test` on `sdt02.composed.receipt.test.ts`, `sdt02.composed.campaign.test.ts`, `selective-requalify.sdt02.test.ts` | 14/14, 23/23, 10/11 |
 | Repository hygiene | `bun run verify:repository-hygiene` | PASS — 28784 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths (blobs 28783, tree entries 33116) |
-| Extension typecheck | `bun run --cwd apps/vscode check-types` | see §5.1 |
+| Extension typecheck | `bun run --cwd apps/vscode check-types` (with bun bin dir on PATH) | exit 0 — `protos` regeneration byte-identical to committed blobs, `tsc --noEmit`, `check-types:compat`, `check-types:webview` all PASS |
 
 `selective-requalify.sdt02.test.ts` sole failure `SDT02-W1-07` asserts 9 cohort
 members against the committed 11. Verified pre-existing at ENTRY, out of C6 scope,
@@ -124,6 +124,18 @@ the canonical CURRENT.
 
 ## 7. Re-evaluation at the post-index commit
 
-`freshness-status.ts --strict --require sdt02.revision-safe-formatter` is re-run at the
-commit that adds this index; the observed result is recorded in the C6 terminal
+The evidence-only commit that adds this index is
+`71b947f2c888203b7100b176cb458dc9231357c6` (tree `12e6559d33ce807ea1d852a98568e078c1efff4f`,
+parent `59e33e0b19dcbc8db98e3621383c478e993c126d`). At that commit:
+
+`nix develop path:./tools/formal-verification --command env XDG_CACHE_HOME=<tmp> bun tools/formal-verification/status/freshness-status.ts --strict --require sdt02.revision-safe-formatter --human`
+
+exit 0, evaluated commit `71b947f2…` tree `12e6559d…` →
+`sdt02.revision-safe-formatter | PARTIAL | MATCHED/COMPLETE_WHOLE_FILE | REGISTERED | CURRENT | REUSE`,
+`subjects=25 inspectedInputs=1683`, fleet applicability CURRENT/STALE/UNKNOWN/NOT_QUALIFIED = 2/15/6/2,
+binding complete/legacy/none = 11/6/8. The evidence-only commit did not alter the
+774-input binding, so the canonical CURRENT survived it.
+
+The same check is re-run once more at the final evidence commit (the one that adds
+the typecheck result above); that final observation is recorded in the C6 terminal
 report and the work-ledger attestation for this ACT.
