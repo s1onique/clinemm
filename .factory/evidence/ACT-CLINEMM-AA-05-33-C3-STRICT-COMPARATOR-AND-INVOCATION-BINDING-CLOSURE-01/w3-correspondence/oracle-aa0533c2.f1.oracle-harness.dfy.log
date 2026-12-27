@@ -1,0 +1,12 @@
+EXIT=0
+--- STDOUT ---
+
+Dafny program verifier finished with 1 verified, 0 errors
+AA0533C2_W4|P01|decision=ask|source=host_mode_all_opaque_authority_indeterminate
+AA0533C2_W4|P02|decision=ask|source=host_mode_all_opaque_authority_indeterminate
+AA0533C2_W4|P03|decision=ask|source=host_mode_all_opaque_authority_indeterminate
+AA0533C2_W4|P04|decision=ask|source=host_mode_all_opaque_authority_indeterminate
+AA0533C2_W4|P05|decision=ask|source=host_mode_all_opaque_authority_indeterminate
+
+--- STDERR ---
+

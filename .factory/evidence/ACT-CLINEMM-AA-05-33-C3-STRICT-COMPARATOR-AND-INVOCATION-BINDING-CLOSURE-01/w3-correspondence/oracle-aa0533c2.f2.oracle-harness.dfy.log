@@ -1,0 +1,13 @@
+EXIT=0
+--- STDOUT ---
+
+Dafny program verifier finished with 1 verified, 0 errors
+AA0533C2_W4|A01|attempts=0|starts=0
+AA0533C2_W4|A02|attempts=0|starts=0
+AA0533C2_W4|A03|attempts=0|starts=0
+AA0533C2_W4|A04|attempts=1|starts=1
+AA0533C2_W4|A05_BLOCKED_PREPARE|attempts=1|starts=0
+AA0533C2_W4|A06|attempts=0|starts=0
+
+--- STDERR ---
+

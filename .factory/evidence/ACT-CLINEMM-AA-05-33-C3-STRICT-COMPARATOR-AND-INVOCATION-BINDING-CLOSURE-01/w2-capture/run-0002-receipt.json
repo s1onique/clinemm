@@ -1,0 +1,49 @@
+{
+  "runId": "c3-w2-capture-run-0002",
+  "manifestDigest": "cdf8bf7723a1927cda42bbbc10c7c11c04a636b9a79ed4233f2e3d7dedaa5d7a",
+  "subjectHead": "2e5148ae1fd7f675ce60d687c2354f9ede0484e2",
+  "subjectTree": "2f3a0193ad027e3434cda3979f399422528df0ab",
+  "families": {
+    "F1": {
+      "invocationId": "c3-w2-inv-F1-0001",
+      "output": "F1/observed-rows.c3-w2-inv-F1-0001.json",
+      "outputDigest": "69afb520d817cbf4f5321e468e3bbfaa4809c1493412af9253344fc6acef51e7",
+      "exitCode": 0,
+      "testsSelected": 5,
+      "testsPassed": 5,
+      "suiteLog": "family-F1-suite.log"
+    },
+    "F2": {
+      "invocationId": "c3-w2-inv-F2-0001",
+      "output": "F2/observed-rows.c3-w2-inv-F2-0001.json",
+      "outputDigest": "ee2d2eb57ec8e18e5fdcbffdeaea087bbba9543a2eeeec02fd4bea88dba1cfbe",
+      "exitCode": 0,
+      "testsSelected": 7,
+      "testsPassed": 7,
+      "suiteLog": "family-F2-suite.log"
+    },
+    "F3": {
+      "invocationId": "c3-w2-inv-F3-0001",
+      "output": "F3/observed-rows.c3-w2-inv-F3-0001.json",
+      "outputDigest": "f65d77c799a80693ae7c7f6789b2be2249576664d2eb41f8e7a8f10297ff9a53",
+      "exitCode": 0,
+      "testsSelected": 5,
+      "testsPassed": 5,
+      "suiteLog": "family-F3-suite.log"
+    },
+    "F4": {
+      "invocationId": "c3-w2-inv-F4-0001",
+      "output": "F4/observed-rows.c3-w2-inv-F4-0001.json",
+      "outputDigest": "109215dbc82f848e4ceacecfa1cf202af5e413c0ba52f45fbf1b2a55227ddb07",
+      "exitCode": 0,
+      "testsSelected": 5,
+      "testsPassed": 5,
+      "suiteLog": "family-F4-suite.log"
+    }
+  },
+  "oracle": {
+    "rows": "oracle-rows.txt",
+    "rowsDigest": "",
+    "harnesses": []
+  }
+}

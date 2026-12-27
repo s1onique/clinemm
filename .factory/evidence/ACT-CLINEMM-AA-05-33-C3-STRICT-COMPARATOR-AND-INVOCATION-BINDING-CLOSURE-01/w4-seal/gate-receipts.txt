@@ -1,0 +1,44 @@
+ACT-CLINEMM-AA-05-33-C3 W4 — NARROW APPLICABLE GATES (2026-12-27)
+Scope: only the files this ACT created or changed. No broad repeat of the C2 gate roster.
+Toolchain resolved for this ACT: bun 1.4.2 (~/.bun/bin/bun), vitest 4.1.10, dafny 4.11.0.
+
+G1 repository hygiene gate — PASS
+cmd  cd <repo> && ~/.bun/bin/bun factory/scripts/check-repository-hygiene.ts
+out  repository-root hygiene gate PASS: 29002 tracked paths, 0 ephemeral root fixtures,
+     0 non-portable tracked paths (committed tree blobs=29001, tree entries=33381)
+exit 0
+receipt: command-job cmd_my674uj9w2qhx55i
+
+G2 constituent extension typecheck — FAIL, 1 PRE-EXISTING OUT-OF-SCOPE diagnostic
+cmd  cd <repo>/apps/vscode && ~/.bun/bin/bun x tsc --noEmit
+out  src/sdk/slash-command-expansion.ts(203,16): error TS2339:
+     Property 'invocationMode' does not exist on type 'AvailableRuntimeCommand'.
+exit 2
+receipt: command-job cmd_my674wlhh8ep8gw0
+NOTE The failing file was last modified by commit 0ef43ea05 (ACT-CLINEMM-MPS-02), NOT by this ACT.
+     `git log --oneline -1 -- apps/vscode/src/sdk/slash-command-expansion.ts` =
+     0ef43ea05 ACT-CLINEMM-MPS-02: portable skill invocation mode + description discovery.
+     This ACT created/changed only aa0533c3.capture-context.ts and the four aa0533c2 witness
+     suites; tsc emitted ZERO diagnostics for any of them.
+     Per ACT scope this out-of-scope production defect is NOT repaired and NO type PASS is claimed.
+     The wrapper-vs-constituent distinction carried from C2 is preserved here: this is the
+     CONSTITUENT tsc result, not a wrapper result.
+
+G3 scoped Biome check on the 5 ACT-created/changed files (apps/vscode config) — PASS
+cmd  cd <repo>/apps/vscode && ~/.bun/bin/bun x @biomejs/biome check --config-path ./biome.jsonc
+     --no-errors-on-unmatched --diagnostic-level=error src/sdk/aa0533c3.capture-context.ts
+     src/sdk/aa0533c2.f{1,2,3,4}.<...>.witness.test.ts
+out  Checked 5 files in 72ms. No fixes applied.
+exit 0
+receipt: command-job cmd_my675s8mnq0f2mex
+NOTE The pre-commit lint-staged hook ran the same Biome on these files (with --semicolons=as-needed)
+     and the commits landed clean; the one earlier hook failure was caused by an unused
+     `writeFileSync` import introduced by the capture edit and was corrected before commit.
+
+G4 the frozen core witness's one pre-existing format-only finding (P2 baseline) — untouched
+No repair attempted; the finding carried from C2 remains exactly as reported there.
+
+G5 R8 missing core regression suites — PASS 70/70 (see w4-seal/r8-core-renewal.txt)
+2 files selected, 2 passed, 47 + 23 = 70 tests passed, 0 skipped.
+
+Gate policy: no gate definition, lint rule, format policy or tsconfig entry was changed.

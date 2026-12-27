@@ -1,0 +1,43 @@
+{
+  "runId": "c3-w1-unit-positive-fixture-0001",
+  "manifestDigest": "d3fdd8e698838b5ce960d510d4eefe7f7aa333ddeccc41637aa7ac88360ee42f",
+  "families": {
+    "F1": {
+      "invocationId": "c3-w1-fixture-inv-F1-0001",
+      "output": "F1/observed-rows.c3-w1-fixture-inv-F1-0001.json",
+      "outputDigest": "45452b594db1665a93b9aedd21a7683bd9c66f9327e78e9c560266cd71b5a88d",
+      "exitCode": 0,
+      "testsSelected": 1,
+      "testsPassed": 1
+    },
+    "F2": {
+      "invocationId": "c3-w1-fixture-inv-F2-0002",
+      "output": "F2/observed-rows.c3-w1-fixture-inv-F2-0002.json",
+      "outputDigest": "61b1dcb6e1498f79fbfdc777ca4a46f90b7b289cd7080f57291944195e682e23",
+      "exitCode": 0,
+      "testsSelected": 1,
+      "testsPassed": 1
+    },
+    "F3": {
+      "invocationId": "c3-w1-fixture-inv-F3-0003",
+      "output": "F3/observed-rows.c3-w1-fixture-inv-F3-0003.json",
+      "outputDigest": "2224d35534cb63f10a0e0a770c19d611b9e604dac2ebdc403584028c357a1331",
+      "exitCode": 0,
+      "testsSelected": 1,
+      "testsPassed": 1
+    },
+    "F4": {
+      "invocationId": "c3-w1-fixture-inv-F4-0004",
+      "output": "F4/observed-rows.c3-w1-fixture-inv-F4-0004.json",
+      "outputDigest": "d66908f7fafbde1ac454a15dd572da2ee24b022b3d5f059109e4f61a94af452a",
+      "exitCode": 0,
+      "testsSelected": 1,
+      "testsPassed": 1
+    }
+  },
+  "oracle": {
+    "rows": "oracle-rows.txt",
+    "rowsDigest": "e84c8c63e588a5b7080ee5397a966ba937d6bc92d8fa1a30457a09a26b565e36",
+    "harnesses": []
+  }
+}

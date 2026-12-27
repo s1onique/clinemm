@@ -1,0 +1,8 @@
+EXIT=0
+--- STDOUT ---
+
+Dafny program verifier finished with 0 verified, 0 errors
+AA0533C2_W4|T01|readiness=UNKNOWN
+
+--- STDERR ---
+

@@ -1,0 +1,12 @@
+(node:93557) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ✓ src/runtime/command-policy/command-policy.test.ts (47 tests) 13ms
+
+ Test Files  1 passed (1)
+      Tests  47 passed (47)
+   Start at  21:42:49
+   Duration  1.08s (transform 746ms, setup 0ms, import 973ms, tests 13ms, environment 0ms)
+

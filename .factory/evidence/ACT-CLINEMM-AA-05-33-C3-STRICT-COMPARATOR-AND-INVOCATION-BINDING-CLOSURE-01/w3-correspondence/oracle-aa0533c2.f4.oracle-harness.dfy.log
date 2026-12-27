@@ -1,0 +1,12 @@
+EXIT=0
+--- STDOUT ---
+
+Dafny program verifier finished with 1 verified, 0 errors
+AA0533C2_W4|E01|processSucceeded=true|observationComplete=true
+AA0533C2_W4|E02|processSucceeded=false|observationComplete=false
+AA0533C2_W4|E03|processSucceeded=true|observationComplete=false
+AA0533C2_W4|E04|processSucceeded=false|observationComplete=false
+AA0533C2_W4|E05|processSucceeded=true|observationComplete=false
+
+--- STDERR ---
+

@@ -1,0 +1,87 @@
+{
+  "runId": "c3-w2-capture-run-0003",
+  "manifestDigest": "3ebb33062737d35bc15d04d930979c9ebf2fd0c0d2b714f53db8227b7a3cbe5b",
+  "subjectHead": "2e5148ae1fd7f675ce60d687c2354f9ede0484e2",
+  "subjectTree": "2f3a0193ad027e3434cda3979f399422528df0ab",
+  "families": {
+    "F1": {
+      "invocationId": "c3-w2-inv-F1-0003",
+      "output": "F1/observed-rows.c3-w2-inv-F1-0003.json",
+      "outputDigest": "7de477f1661a83b7742853ef123a4829646a1235e923a702bf21629ff7c101d7",
+      "exitCode": 0,
+      "testsSelected": 5,
+      "testsPassed": 5,
+      "suiteLog": "family-F1-suite.log"
+    },
+    "F2": {
+      "invocationId": "c3-w2-inv-F2-0003",
+      "output": "F2/observed-rows.c3-w2-inv-F2-0003.json",
+      "outputDigest": "259ab2178a6ee41549c490c43e2cb803de4472479dad712e5647d9504d93cc2b",
+      "exitCode": 0,
+      "testsSelected": 7,
+      "testsPassed": 7,
+      "suiteLog": "family-F2-suite.log"
+    },
+    "F3": {
+      "invocationId": "c3-w2-inv-F3-0003",
+      "output": "F3/observed-rows.c3-w2-inv-F3-0003.json",
+      "outputDigest": "5cbee2f7c33c46d3786b16c49abef9599116c87c7baa94120fa55c53444648b3",
+      "exitCode": 0,
+      "testsSelected": 5,
+      "testsPassed": 5,
+      "suiteLog": "family-F3-suite.log"
+    },
+    "F4": {
+      "invocationId": "c3-w2-inv-F4-0003",
+      "output": "F4/observed-rows.c3-w2-inv-F4-0003.json",
+      "outputDigest": "c51e9f8d59bff458e4c07d1f167f28317b0607a1349885e54adf144145d60c2e",
+      "exitCode": 0,
+      "testsSelected": 5,
+      "testsPassed": 5,
+      "suiteLog": "family-F4-suite.log"
+    }
+  },
+  "oracle": {
+    "rows": "oracle-rows.txt",
+    "rowsDigest": "e84c8c63e588a5b7080ee5397a966ba937d6bc92d8fa1a30457a09a26b565e36",
+    "rowCount": 21,
+    "harnesses": [
+      {
+        "harness": "aa0533c2.f1.oracle-harness.dfy",
+        "sourceDigest": "9461a152bc865f887b2352bd946c80d7cc4b38fd5579b85385c15d0925086233",
+        "exitCode": 0,
+        "rowsEmitted": 5,
+        "log": "oracle-aa0533c2.f1.oracle-harness.dfy.log"
+      },
+      {
+        "harness": "aa0533c2.f2.oracle-harness.dfy",
+        "sourceDigest": "738dac7163fa746316f02f1e1d9bc8c777f9dea49a0b2f801488dbba6979f4d7",
+        "exitCode": 0,
+        "rowsEmitted": 6,
+        "log": "oracle-aa0533c2.f2.oracle-harness.dfy.log"
+      },
+      {
+        "harness": "aa0533c2.f3a.oracle-harness.dfy",
+        "sourceDigest": "9f9c723a6f293d5ab4641343b2ce6135b4daf8f8d3718cb4d9d774f03f65cf0c",
+        "exitCode": 0,
+        "rowsEmitted": 1,
+        "log": "oracle-aa0533c2.f3a.oracle-harness.dfy.log"
+      },
+      {
+        "harness": "aa0533c2.f3b.oracle-harness.dfy",
+        "sourceDigest": "5772513d68e2e407de010c65aa96b37fb993a4130642993aecc5060271499619",
+        "exitCode": 0,
+        "rowsEmitted": 4,
+        "log": "oracle-aa0533c2.f3b.oracle-harness.dfy.log"
+      },
+      {
+        "harness": "aa0533c2.f4.oracle-harness.dfy",
+        "sourceDigest": "f5af718a1afe068bfadfdb9a9d27edb6f6e85123161efb0b1bd9b9b8a4d45b64",
+        "exitCode": 0,
+        "rowsEmitted": 5,
+        "log": "oracle-aa0533c2.f4.oracle-harness.dfy.log"
+      }
+    ],
+    "receipt": "w3-correspondence/oracle-receipt.json"
+  }
+}

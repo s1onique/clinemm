@@ -1,0 +1,4 @@
+C3_CUSTODY|reviewer-seal-commit=afe9ce92f6c6ad608619a52a4427f2b1ce093d98|present=NO
+C3_CUSTODY|c2-seal-commit=4bc95a89fa7f7a7fb2c575b2811fd907f7855f5f|tree=8e898f189358c2d541f7e1b8812fa9e23bafa5ec|tree-matches-admission=YES
+C3_CUSTODY|MANIFEST-READBACK|entries=35|verified=35|mismatches=0|result=PASS
+C3_FROZEN|items=6|matched=6|result=PASS

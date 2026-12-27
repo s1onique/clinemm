@@ -1,0 +1,119 @@
+{
+  "panel": "F1",
+  "runId": "c3-w2-capture-run-0002",
+  "invocationId": "c3-w2-inv-F1-0001",
+  "subject": {
+    "tools/formal-verification/verification/aa0533c2.f1.oracle-harness.dfy": "9461a152bc865f887b2352bd946c80d7cc4b38fd5579b85385c15d0925086233",
+    "tools/formal-verification/verification/aa0533c2.f2.oracle-harness.dfy": "738dac7163fa746316f02f1e1d9bc8c777f9dea49a0b2f801488dbba6979f4d7",
+    "tools/formal-verification/verification/aa0533c2.f3a.oracle-harness.dfy": "9f9c723a6f293d5ab4641343b2ce6135b4daf8f8d3718cb4d9d774f03f65cf0c",
+    "tools/formal-verification/verification/aa0533c2.f3b.oracle-harness.dfy": "5772513d68e2e407de010c65aa96b37fb993a4130642993aecc5060271499619",
+    "tools/formal-verification/verification/aa0533c2.f4.oracle-harness.dfy": "f5af718a1afe068bfadfdb9a9d27edb6f6e85123161efb0b1bd9b9b8a4d45b64",
+    "tools/formal-verification/verification/aa0532c4c3.w02-receiving-projection.dfy": "79316987e6ded56c4f1b75be643e12d4e28806bb5c29716e2bb04a7a2a46005a",
+    "tools/formal-verification/verification/aa0531c1.generic-prerequisite-verification-composition.dfy": "88ffb58212d72b119fc2944c4a97972f0be9eb3340bea3ceeda5ee75cc42087d",
+    "tools/formal-verification/verification/aa0524.context-bound-toolchain-readiness.dfy": "9834b0287d3f2f5ac0e784a792d7e35ac17a4fa041f3b1e0220aad422bc0d473",
+    "tools/formal-verification/verification/aa02c3c4.residual-opaque-authority.dfy": "e9bbb6f6aad22acf1084a5e1b3d1b729a04bbbe9568cf6219157136f6168ab1d",
+    "tools/formal-verification/verification/aa0515c1.corpus-delivery-accounting.dfy": "22f2dc332a03fb2455d8de2ebb5f378ae8fe373f2780fe205d2d492c36247375",
+    "tools/formal-verification/verification/aa0532c3c2.actual-execution-context-composition.dfy": "a9717153109b636278c94b90be4453caf9508ae5c0cf8b30e97212ed9e51d786",
+    "tools/formal-verification/verification/aa0526c1.generic-execution-and-structured-results.dfy": "8d0778b4c3d7fa3f5ed660f7e87222009c2df72460c16cad03e02c05167be3c1",
+    "tools/formal-verification/verification/aa0526.cq-dogfood-workload.dfy": "8c23dee47435ac434f08fac39ba438c5f4674acdca0480b16a039197383b9e80",
+    "apps/vscode/src/sdk/aa0533c3.capture-context.ts": "4330bcc7aeec18e74bd0c858b78dda1cc9213f61daf5e7067d65d647e0df83af",
+    "apps/vscode/src/sdk/aa0533c2.f1.task-all-admission-reformulation.witness.test.ts": "aa9339cda7742c609ef6ef8067000fcff1d02c02f82b70cdec33b12f02a62198",
+    "apps/vscode/src/sdk/aa0533c2.f2.runtime-owned-approval-dispatch.witness.test.ts": "3b03f5b1ddcaf8ae8b854339355c7c1e26b7f7e90958191e453736f7b4c7ce4a",
+    "apps/vscode/src/sdk/aa0533c2.f3.prerequisite-verification-composition.witness.test.ts": "1d8a361ae36e3f60041b12f8bc6513b94d4932c40a7f8b49f8c98b43a5a39a07",
+    "apps/vscode/src/sdk/aa0533c2.f4.execution-context-and-honest-output.witness.test.ts": "e125a8fc25383c70eabfdbe87fca5dd7a81afeb30b07752b58c143047c4c8acb"
+  },
+  "rowCount": 5,
+  "rows": [
+    {
+      "key": "P01",
+      "panel": "F1",
+      "evidenceClass": "REAL_PRODUCTION_SEAM",
+      "invocationId": "c3-w2-inv-F1-0001",
+      "mode": "all",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+      "refusalClasses": [
+        "indeterminate-unknown"
+      ],
+      "approved": false,
+      "mandatorySeatbeltExecution": false,
+      "cardPublished": true,
+      "guidanceDelivered": true,
+      "guidanceIsReformulationMessage": false,
+      "guidanceLeaksCommandText": false
+    },
+    {
+      "key": "P02",
+      "panel": "F1",
+      "evidenceClass": "REAL_PRODUCTION_SEAM",
+      "invocationId": "c3-w2-inv-F1-0001",
+      "mode": "all",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+      "refusalClasses": [
+        "path-authority-unbound",
+        "composition-leaf-refusal"
+      ],
+      "approved": false,
+      "mandatorySeatbeltExecution": false,
+      "cardPublished": true,
+      "guidanceDelivered": true,
+      "guidanceIsReformulationMessage": false,
+      "guidanceLeaksCommandText": false
+    },
+    {
+      "key": "P03",
+      "panel": "F1",
+      "evidenceClass": "REAL_PRODUCTION_SEAM",
+      "invocationId": "c3-w2-inv-F1-0001",
+      "mode": "all",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+      "refusalClasses": [
+        "path-authority-unbound"
+      ],
+      "approved": false,
+      "mandatorySeatbeltExecution": false,
+      "cardPublished": true,
+      "guidanceDelivered": true,
+      "guidanceIsReformulationMessage": false,
+      "guidanceLeaksCommandText": false
+    },
+    {
+      "key": "P04",
+      "panel": "F1",
+      "evidenceClass": "REAL_PRODUCTION_SEAM",
+      "invocationId": "c3-w2-inv-F1-0001",
+      "mode": "all",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+      "refusalClasses": [
+        "composition-leaf-refusal"
+      ],
+      "approved": false,
+      "mandatorySeatbeltExecution": false,
+      "cardPublished": false,
+      "guidanceDelivered": true,
+      "guidanceIsReformulationMessage": true,
+      "guidanceLeaksCommandText": false
+    },
+    {
+      "key": "P05",
+      "panel": "F1",
+      "evidenceClass": "REAL_PRODUCTION_SEAM",
+      "invocationId": "c3-w2-inv-F1-0001",
+      "mode": "all",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+      "refusalClasses": [
+        "composition-leaf-refusal"
+      ],
+      "approved": false,
+      "mandatorySeatbeltExecution": false,
+      "cardPublished": false,
+      "guidanceDelivered": true,
+      "guidanceIsReformulationMessage": true,
+      "guidanceLeaksCommandText": false
+    }
+  ]
+}

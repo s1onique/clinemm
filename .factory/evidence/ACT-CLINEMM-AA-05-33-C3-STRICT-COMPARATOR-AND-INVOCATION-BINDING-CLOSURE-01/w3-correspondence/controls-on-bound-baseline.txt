@@ -1,0 +1,69 @@
+C3_CTL|COMPARATOR-SHA256=749a437982a0fd4f98d7fa4f4a8f1597bb6a7cfe4417ba9634337a6b7662b2f4
+C3_CTL|FIXTURE-MANIFEST-SHA256=3ebb33062737d35bc15d04d930979c9ebf2fd0c0d2b714f53db8227b7a3cbe5b
+C3_CTL|BASELINE|POSITIVE|keys=21|fieldsCompared=37|fieldsMatched=37|failures=0|result=PASS
+C3_CTL|D01a|family=D01-UNBOUND|desc=observed T02 invocationId -> unbound-invocation|rejected=YES|failures=1|first=row-invocation-mismatch:T02|intended=row-invocation-mismatch:T02
+C3_CTL|D01b|family=D01-UNBOUND|desc=entire capture relabelled to an unbound run/invocation|rejected=YES|failures=10|first=unbound-run-id:'unbound-run'|intended=unbound-run-id
+C3_CTL|D01c|family=D01-UNBOUND|desc=whole foreign capture, self-consistent labels, foreign subject digests|rejected=YES|failures=18|first=subject-mismatch:tools/formal-verification/verification/aa0533c2.f1.oracle-harness.dfy|intended=subject-mismatch:
+C3_CTL|D01d|family=D01-UNBOUND|desc=F3 document runId -> another run|rejected=YES|failures=1|first=document-run-mismatch:F3:'other-run-9999'|intended=document-run-mismatch:F3
+C3_CTL|D01e|family=D01-UNBOUND|desc=receipt F2 invocationId -> foreign value|rejected=YES|failures=1|first=receipt-invocation-mismatch:F2|intended=receipt-invocation-mismatch:F2
+C3_CTL|D02a|family=D02-DUPLICATE-OBSERVED-KEY|desc=duplicate P02 row in F1 document, conflicting occurrence FIRST|rejected=YES|failures=3|first=duplicate-observed-key:file:F1:P02|intended=duplicate-observed-key:file:F1:P02
+C3_CTL|D02b|family=D02-DUPLICATE-OBSERVED-KEY|desc=byte-identical duplicate P02 row in F1 document|rejected=YES|failures=1|first=duplicate-observed-key:file:F1:P02|intended=duplicate-observed-key:file:F1:P02
+C3_CTL|D02c|family=D02-DUPLICATE-OBSERVED-KEY|desc=cross-file duplicate: the P01 row also present in F2|rejected=YES|failures=2|first=duplicate-observed-key:cross-file:P01|intended=duplicate-observed-key:cross-file:P01
+C3_CTL|D02d|family=D02-DUPLICATE-OBSERVED-KEY|desc=duplicate JSON object property name inside the F1 document|rejected=YES|failures=1|first=duplicate-json-property:file:F1:duplicate-json-property:decisionKind|intended=duplicate-json-property:file:F1:
+C3_CTL|D03a|family=D03-TYPE-CONFUSION|desc=A01 prepareAttempts integer 0 -> JSON false (bool for counter)|rejected=YES|failures=1|first=invalid-type:direct:A01:prepareAttempts:False:int|intended=invalid-type:direct:A01:prepareAttempts
+C3_CTL|D03b|family=D03-TYPE-CONFUSION|desc=E01 outputTruncated boolean -> JSON string 'false'|rejected=YES|failures=2|first=invalid-type:direct:E01:outputTruncated:'false':bool|intended=invalid-type:direct:E01:outputTruncated
+C3_CTL|D03c|family=D03-TYPE-CONFUSION|desc=A01 fixtureStarts integer -> JSON string '0' (string coercion)|rejected=YES|failures=2|first=invalid-type:direct:A01:fixtureStarts:'0':int|intended=invalid-type:direct:A01:fixtureStarts
+C3_CTL|D03d|family=D03-TYPE-CONFUSION|desc=E03 outputTruncated boolean -> JSON number 1|rejected=YES|failures=1|first=invalid-type:direct:E03:outputTruncated:1:bool|intended=invalid-type:direct:E03:outputTruncated
+C3_CTL|D03e|family=D03-TYPE-CONFUSION|desc=T02 boundConsumerReadiness valid enum -> out-of-domain 'MAYBE'|rejected=YES|failures=2|first=invalid-domain:direct:T02:boundConsumerReadiness='MAYBE'|intended=invalid-domain:direct:T02:boundConsumerReadiness
+C3_CTL|D03f|family=D03-TYPE-CONFUSION|desc=A02 prepareAttempts integer -> JSON null|rejected=YES|failures=2|first=invalid-type:direct:A02:prepareAttempts:None:int|intended=invalid-type:direct:A02:prepareAttempts
+C3_CTL|D04a|family=D04-MISSING-OUTCOME|desc=E02 metadata-only row (key/panel/evidenceClass/invocationId)|rejected=YES|failures=10|first=missing-field:direct:E02:escapedCwdTerminalState|intended=missing-field:direct:E02:
+C3_CTL|D04b|family=D04-MISSING-OUTCOME|desc=E02 partial subcontrol: substitutedExecutable rows dropped|rejected=YES|failures=5|first=missing-field:direct:E02:substitutedExecutableTerminalState|intended=missing-field:direct:E02:substitutedExecutable
+C3_CTL|D04c|family=D04-MISSING-OUTCOME|desc=E01 outputTruncated removed (the exact sealed-C2 omission)|rejected=YES|failures=2|first=missing-field:direct:E01:outputTruncated|intended=missing-field:direct:E01:outputTruncated
+C3_CTL|D04d|family=D04-MISSING-OUTCOME|desc=E03 terminalExitCode removed|rejected=YES|failures=2|first=missing-field:direct:E03:terminalExitCode|intended=missing-field:direct:E03:terminalExitCode
+C3_CTL|D04e|family=D04-MISSING-OUTCOME|desc=E04 outputTruncated removed|rejected=YES|failures=1|first=missing-field:direct:E04:outputTruncated|intended=missing-field:direct:E04:outputTruncated
+C3_CTL|D04f|family=D04-MISSING-OUTCOME|desc=E05 boundedOutputTruncated removed|rejected=YES|failures=2|first=missing-field:direct:E05:boundedOutputTruncated|intended=missing-field:direct:E05:boundedOutputTruncated
+C3_CTL|D04g|family=D04-MISSING-OUTCOME|desc=E03 terminalExitCode -> JSON null (unknown is not a measured value)|rejected=YES|failures=2|first=invalid-type:direct:E03:terminalExitCode:None:int|intended=invalid-type:direct:E03:terminalExitCode
+C3_CTL|D04h|family=D04-MISSING-OUTCOME|desc=E02 escapedCwdChildExecuted boolean -> JSON string 'false'|rejected=YES|failures=3|first=invalid-type:direct:E02:escapedCwdChildExecuted:'false':bool|intended=invalid-type:direct:E02:escapedCwdChildExecuted
+C3_CTL|D05a|family=D05-SUBJECT-PANEL|desc=observed P01 panel -> F4 (row/panel conflict)|rejected=YES|failures=1|first=panel-assignment-mismatch:P01:'F4'|intended=panel-assignment-mismatch:P01
+C3_CTL|D05b|family=D05-SUBJECT-PANEL|desc=row moved to the wrong family: T01 appended to F4, removed from F3|rejected=YES|failures=2|first=missing-row:direct:T01|intended=extra-row:direct:T01
+C3_CTL|D05c|family=D05-SUBJECT-PANEL|desc=manifest subject digest for one harness changed (rebound receipt)|rejected=YES|failures=1|first=subject-mismatch:apps/vscode/src/sdk/aa0533c2.f1.task-all-admission-reformulation.witness.test.ts|intended=subject-mismatch:
+C3_CTL|D05d|family=D05-SUBJECT-PANEL|desc=F3 capture envelope subject differs from the predeclared manifest|rejected=YES|failures=2|first=document-subject-mismatch:F3|intended=document-subject-mismatch:F3
+C3_CTL|D05e|family=D05-SUBJECT-PANEL|desc=F2 capture envelope declares panel F3|rejected=YES|failures=1|first=document-panel-mismatch:F2:'F3'|intended=document-panel-mismatch:F2
+C3_CTL|D05f|family=D05-SUBJECT-PANEL|desc=F4 capture envelope invocationId -> foreign value|rejected=YES|failures=1|first=document-invocation-mismatch:F4:'foreign-invocation-0004'|intended=document-invocation-mismatch:F4
+C3_CTL|D05g|family=D05-SUBJECT-PANEL|desc=supporting A04_SENSITIVITY_SETTLEMENT promoted into the F1 document|rejected=YES|failures=2|first=extra-row:direct:A04_SENSITIVITY_SETTLEMENT|intended=extra-row:direct:A04_SENSITIVITY_SETTLEMENT
+C3_CTL|D06a|family=D06-DUPLICATE-ORACLE-FIELD|desc=duplicate oracle field decision=deny|decision=ask in one P01 row|rejected=YES|failures=2|first=duplicate-field:model:P01:decision|intended=duplicate-field:model:P01:decision
+C3_CTL|D06b|family=D06-DUPLICATE-ORACLE-FIELD|desc=duplicate oracle field with the SAME value decision=ask|decision=ask|rejected=YES|failures=2|first=duplicate-field:model:P01:decision|intended=duplicate-field:model:P01:decision
+C3_CTL|D06c|family=D06-DUPLICATE-ORACLE-FIELD|desc=unknown oracle key ZZ appended|rejected=YES|failures=1|first=extra-row:model:ZZ|intended=extra-row:model:ZZ
+C3_CTL|D06d|family=D06-DUPLICATE-ORACLE-FIELD|desc=oracle row P03 dropped|rejected=YES|failures=1|first=missing-row:model:P03|intended=missing-row:model:P03
+C3_CTL|D06e|family=D06-DUPLICATE-ORACLE-FIELD|desc=oracle T02 readiness -> out-of-domain MAYBE|rejected=YES|failures=2|first=invalid-oracle-domain:T02:readiness=MAYBE|intended=invalid-oracle-domain:T02:readiness=MAYBE
+C3_CTL|D06f|family=D06-DUPLICATE-ORACLE-FIELD|desc=oracle A04 attempts field removed|rejected=YES|failures=2|first=missing-field:model:A04:attempts|intended=missing-field:model:A04:attempts
+C3_CTL|D06g|family=D06-DUPLICATE-ORACLE-FIELD|desc=oracle A01 row with a malformed field segment (no '=')|rejected=YES|failures=2|first=malformed-field:model:A01:starts0|intended=malformed-field:model:A01:
+C3_CTL|R01|family=RECEIPT-REPLAY|desc=output replaced after the run: receipt outputDigest not re-bound|rejected=YES|failures=1|first=receipt-output-digest-mismatch:F4|intended=receipt-output-digest-mismatch:F4
+C3_CTL|R02|family=RECEIPT-REPLAY|desc=cross-run replay: receipt manifestDigest from another run|rejected=YES|failures=2|first=receipt-manifest-digest-mismatch|intended=receipt-manifest-digest-mismatch
+C3_CTL|R03|family=RECEIPT-REPLAY|desc=receipt F1 exitCode 0 -> 1|rejected=YES|failures=1|first=receipt-nonzero-exit:F1:1|intended=receipt-nonzero-exit:F1:1
+C3_CTL|R04|family=RECEIPT-REPLAY|desc=receipt F2 testsSelected -> 0 (empty run)|rejected=YES|failures=2|first=receipt-empty-test-selection:F2|intended=receipt-empty-test-selection:F2
+C3_CTL|R05|family=RECEIPT-REPLAY|desc=receipt F3 testsSelected 3 / testsPassed 2 (partial failure)|rejected=YES|failures=1|first=receipt-test-count-mismatch:F3|intended=receipt-test-count-mismatch:F3
+C3_CTL|R06|family=RECEIPT-REPLAY|desc=receipt runId -> another run|rejected=YES|failures=1|first=receipt-run-mismatch:'c3-other-run-0002'|intended=receipt-run-mismatch
+C3_CTL|R07|family=RECEIPT-REPLAY|desc=receipt output path -> a different family file|rejected=YES|failures=1|first=receipt-output-path-mismatch:F1|intended=receipt-output-path-mismatch:F1
+C3_CTL|CTL01|family=C2-1-missing-key|desc=oracle row P03 dropped|rejected=YES|failures=1|first=missing-row:model:P03|intended=missing-row:model:P03
+C3_CTL|CTL02|family=C2-2-duplicate-key|desc=oracle row P01 duplicated as a whole line|rejected=YES|failures=1|first=duplicate-key:model:P01|intended=duplicate-key:model:P01
+C3_CTL|CTL03|family=C2-3-foreign-key|desc=unknown oracle key ZZ appended|rejected=YES|failures=1|first=extra-row:model:ZZ|intended=extra-row:model:ZZ
+C3_CTL|CTL04|family=C2-4-mixed-invocation|desc=observed T02 invocationId replaced|rejected=YES|failures=1|first=row-invocation-mismatch:T02|intended=row-invocation-mismatch:T02
+C3_CTL|CTL05|family=C2-5-subject-mismatch|desc=frozen model digest replaced in the predeclared manifest|rejected=YES|failures=1|first=subject-mismatch:tools/formal-verification/verification/aa02c3c4.residual-opaque-authority.dfy|intended=subject-mismatch:
+C3_CTL|CTL06|family=C2-6-absent-required-field|desc=oracle A04 attempts field removed|rejected=YES|failures=2|first=missing-field:model:A04:attempts|intended=missing-field:model:A04:attempts
+C3_CTL|CTL07|family=C2-7-wrong-domain|desc=oracle T02 readiness set to MAYBE|rejected=YES|failures=2|first=invalid-oracle-domain:T02:readiness=MAYBE|intended=invalid-oracle-domain:T02:readiness=MAYBE
+C3_CTL|CTL08a|family=C2-8-changed-modeled-field-F1|desc=oracle P01 decision -> allow|rejected=YES|failures=1|first=mismatch:P01:decision=ask:allow|intended=mismatch:P01:decision
+C3_CTL|CTL08b|family=C2-8-changed-modeled-field-F2|desc=oracle A04 attempts -> 2|rejected=YES|failures=1|first=mismatch:A04:attempts=1:2|intended=mismatch:A04:attempts
+C3_CTL|CTL08c|family=C2-8-changed-modeled-field-F3|desc=oracle T02 readiness -> UNKNOWN|rejected=YES|failures=1|first=mismatch:T02:readiness=KNOWN_AVAILABLE:UNKNOWN|intended=mismatch:T02:readiness
+C3_CTL|CTL08d|family=C2-8-changed-modeled-field-F4|desc=oracle E01 observationComplete -> false|rejected=YES|failures=1|first=mismatch:E01:observationComplete=True:false|intended=mismatch:E01:observationComplete
+C3_CTL|CTL09|family=C2-9-incorrect-oracle-row|desc=oracle A01 starts -> 1|rejected=YES|failures=1|first=mismatch:A01:starts=0:1|intended=mismatch:A01:starts
+C3_CTL|CTL10|family=C2-10-evidence-downgrade|desc=observed E03 evidenceClass -> LIVE|rejected=YES|failures=1|first=invalid-evidence-class:E03|intended=invalid-evidence-class:E03
+C3_CTL|CTL11|family=C2-11-fabricated-complete|desc=fabricated complete oracle row|rejected=YES|failures=1|first=extra-row:model:ALL_21_COMPLETE|intended=extra-row:model:ALL_21_COMPLETE
+C3_CTL|ABL-D02|ABLATION|intended=duplicate-observed-key:file|baseline-still-passes=YES|intended-rejection-lost=YES|result=PASS
+C3_CTL|ABL-D03|ABLATION|intended=invalid-type:direct:A01:prepareAttempts|baseline-still-passes=YES|intended-rejection-lost=YES|result=PASS
+C3_CTL|ABL-D04|ABLATION|intended=missing-field:direct:E01:outputTruncated|baseline-still-passes=YES|intended-rejection-lost=YES|result=PASS
+C3_CTL|ABL-D05|ABLATION|intended=panel-assignment-mismatch:P01|baseline-still-passes=YES|intended-rejection-lost=YES|result=PASS
+C3_CTL|ABL-D06|ABLATION|intended=duplicate-field:model:P01:decision|baseline-still-passes=YES|intended-rejection-lost=YES|result=PASS
+C3_CTL|ABL-SUBJ|ABLATION|intended=subject-mismatch:|baseline-still-passes=YES|intended-rejection-lost=YES|result=PASS
+C3_CTL|RESTORE|POSITIVE|keys=21|fieldsCompared=37|fieldsMatched=37|failures=0|result=PASS
+C3_CTL|SUMMARY|controls=58|rejected=58|ablations=6|ablations-retained=6|baseline=PASS|restore=PASS|verdict=PASS

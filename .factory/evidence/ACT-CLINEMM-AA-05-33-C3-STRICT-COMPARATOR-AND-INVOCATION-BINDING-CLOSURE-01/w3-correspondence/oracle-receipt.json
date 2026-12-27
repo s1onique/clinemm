@@ -1,0 +1,43 @@
+{
+  "harnesses": [
+    {
+      "harness": "aa0533c2.f1.oracle-harness.dfy",
+      "sourceDigest": "9461a152bc865f887b2352bd946c80d7cc4b38fd5579b85385c15d0925086233",
+      "exitCode": 0,
+      "rowsEmitted": 5,
+      "log": "oracle-aa0533c2.f1.oracle-harness.dfy.log"
+    },
+    {
+      "harness": "aa0533c2.f2.oracle-harness.dfy",
+      "sourceDigest": "738dac7163fa746316f02f1e1d9bc8c777f9dea49a0b2f801488dbba6979f4d7",
+      "exitCode": 0,
+      "rowsEmitted": 6,
+      "log": "oracle-aa0533c2.f2.oracle-harness.dfy.log"
+    },
+    {
+      "harness": "aa0533c2.f3a.oracle-harness.dfy",
+      "sourceDigest": "9f9c723a6f293d5ab4641343b2ce6135b4daf8f8d3718cb4d9d774f03f65cf0c",
+      "exitCode": 0,
+      "rowsEmitted": 1,
+      "log": "oracle-aa0533c2.f3a.oracle-harness.dfy.log"
+    },
+    {
+      "harness": "aa0533c2.f3b.oracle-harness.dfy",
+      "sourceDigest": "5772513d68e2e407de010c65aa96b37fb993a4130642993aecc5060271499619",
+      "exitCode": 0,
+      "rowsEmitted": 4,
+      "log": "oracle-aa0533c2.f3b.oracle-harness.dfy.log"
+    },
+    {
+      "harness": "aa0533c2.f4.oracle-harness.dfy",
+      "sourceDigest": "f5af718a1afe068bfadfdb9a9d27edb6f6e85123161efb0b1bd9b9b8a4d45b64",
+      "exitCode": 0,
+      "rowsEmitted": 5,
+      "log": "oracle-aa0533c2.f4.oracle-harness.dfy.log"
+    }
+  ],
+  "target": "py",
+  "command": "dafny run --target:py",
+  "rowsDigest": "e84c8c63e588a5b7080ee5397a966ba937d6bc92d8fa1a30457a09a26b565e36",
+  "rowCount": 21
+}

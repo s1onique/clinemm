@@ -1,0 +1,23 @@
+C3_RED|ISOLATED-COPY|sha256=238b75fe6a83d4914e65f343ee08d9070aa34e677e6dadda84fb3d7ab0d6d943|matches-frozen=True
+C3_RED|RED00|BASELINE|unbound-invocation|keys=21|fieldsCompared=37|fieldsMatched=37|failures=0|disposition=ACCEPTED|first=none
+C3_RED|RED00|baseline-21keys-37fields-0failures=YES
+C3_RED|RED01|serialized-P02-occurrences=2
+C3_RED|RED01|rows-after-load-P02=1|retained-decision=ask|masked-conflict-first=deny
+C3_RED|RED01|D02-DUPLICATE-OBSERVED-KEY|keys=21|fieldsCompared=37|fieldsMatched=37|failures=0|disposition=ACCEPTED|first=none
+C3_RED|RED01b|byte-identical-serialized-P02-occurrences=2
+C3_RED|RED01b|D02-DUPLICATE-OBSERVED-KEY-BYTE-IDENTICAL|keys=21|fieldsCompared=37|fieldsMatched=37|failures=0|disposition=ACCEPTED|first=none
+C3_RED|RED02|observed-A01-prepareAttempts=false|python-type=bool
+C3_RED|RED02|D03-TYPE-CONFUSION-BOOL-FOR-COUNTER|keys=21|fieldsCompared=37|fieldsMatched=37|failures=0|disposition=ACCEPTED|first=none
+C3_RED|RED03|E02-remaining-fields=evidenceClass,invocationId,key,panel
+C3_RED|RED03|D04-E02-METADATA-ONLY|keys=21|fieldsCompared=37|fieldsMatched=37|failures=0|disposition=ACCEPTED|first=none
+C3_RED|RED04|E01-has-outputTruncated=False
+C3_RED|RED04|D04-E01-MISSING-TRUNCATION-BASELINE|keys=21|fieldsCompared=37|fieldsMatched=37|failures=0|disposition=ACCEPTED|first=none
+C3_RED|RED04b|D04-E01-EXPLICIT-TRUE|keys=21|fieldsCompared=37|fieldsMatched=36|failures=1|disposition=REJECTED|first=mismatch:E01:observationComplete=False:true
+C3_RED|RED04c|D04-E01-EXPLICIT-FALSE|keys=21|fieldsCompared=37|fieldsMatched=37|failures=0|disposition=ACCEPTED|first=none
+C3_RED|RED04|projection-absent={"processSucceeded": true, "observationComplete": true}|projection-explicit-false={"processSucceeded": true, "observationComplete": true}
+C3_RED|RED05|observed-P01-panel=F4|subject-pairs-foreign-self-consistent=YES
+C3_RED|RED05|D05-PANEL-AND-SUBJECT-FOREIGN|keys=21|fieldsCompared=37|fieldsMatched=37|failures=0|disposition=ACCEPTED|first=none
+C3_RED|RED06|injected-row=AA0533C2_W4|P01|decision=deny|decision=ask|source=host_mode_all_opaque_authority_indeterminate
+C3_RED|RED06|D06-DUPLICATE-ORACLE-FIELD|keys=21|fieldsCompared=37|fieldsMatched=37|failures=0|disposition=ACCEPTED|first=none
+C3_RED|RED06|parse_oracle-P01-decision=ask|first-value=deny|masked=YES
+C3_RED|SUMMARY|variants=7|defect-classes=6|false-accept-probes=9|accepted-by-old-comparator=9|rejection-control-observed=YES|false-accepts-reproduced=YES

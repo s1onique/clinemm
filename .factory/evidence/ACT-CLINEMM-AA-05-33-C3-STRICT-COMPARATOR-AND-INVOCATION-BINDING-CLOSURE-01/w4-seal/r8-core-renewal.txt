@@ -1,0 +1,30 @@
+ACT-CLINEMM-AA-05-33-C3 W4 — R8 missing core regression suites (bounded renewal)
+Date: 2026-12-27
+Subject: HEAD 2e5148ae1fd7f675ce60d687c2354f9ede0484e2 / tree 2f3a0193ad027e3434cda3979f399422528df0ab
+Runner (incumbent authorized core runner): ~/.bun/bin/bun x vitest run, vitest v4.1.10
+cwd: sdk/packages/core
+
+R8.1 sdk/packages/core/src/runtime/command-policy/command-policy.test.ts — PASS
+cmd  cd sdk/packages/core && ~/.bun/bin/bun x vitest run src/runtime/command-policy/command-policy.test.ts
+out  ✓ src/runtime/command-policy/command-policy.test.ts (47 tests) 13ms
+     Test Files  1 passed (1)
+     Tests  47 passed (47)
+exit 0
+stderr (node:93557) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+raw log: w4-seal/r8-core-command-policy.log
+receipt: command-job cmd_my674em62q1yz3mw (run), cmd_my674hga3equ8wv0 (log read-back)
+
+R8.2 sdk/packages/core/src/runtime/command-policy/structured-command-risk.cd-cwd-authority.test.ts — PASS
+cmd  cd sdk/packages/core && ~/.bun/bin/bun x vitest run src/runtime/command-policy/structured-command-risk.cd-cwd-authority.test.ts
+out  ✓ src/runtime/command-policy/structured-command-risk.cd-cwd-authority.test.ts (23 tests) 377ms
+     Test Files  1 passed (1)
+     Tests  23 passed (23)
+exit 0
+stderr (node:94211) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+receipt: command-job cmd_my674l8owqion5sw
+
+MEASURED TOTAL: 2 files selected, 2 files passed, 70 tests selected, 70 tests passed, 0 skipped.
+C1 reported 47 + 23; the measured counts on this subject are the same 47 + 23, now actually
+re-executed with named non-empty selections. Neither suite was in the C2 renewal receipt.
+
+No skip, no filter, no test-name narrowing was applied: each command names one whole file.
