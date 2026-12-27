@@ -163,6 +163,10 @@ def _artefact_identity(path, expected_real_root, reasons, label):
     if os.path.islink(path):
         reasons.append("%s executable is a symlink" % label)
         return None
+    if not path.endswith((".js", ".mjs", ".cjs")):
+        reasons.append("%s executable is not a real compiled .js artifact: %s"
+                       % (label, os.path.basename(path)))
+        return None
     if not os.path.isfile(path):
         reasons.append("%s executable is ABSENT on disk: %s" % (label, path))
         return None
@@ -220,7 +224,21 @@ def admit(inv, expected_path, observed_path):
     if git(root, "status", "--porcelain=v1").strip():
         reasons.append("worktree is DIRTY at admission")
 
-    # 3. staged closure: real staged bytes == recorded == committed blob
+    # 3. staged closure: EXACT derived roster, real bytes == recorded == blob
+    if not inv.staged:
+        reasons.append("staged closure roster is EMPTY (declaring a closure is not "
+                       "staging evidence)")
+    derived_reasons = []
+    derived = c13_helpers().derive_closure(
+        os.path.join(root, V_REL), INVOKED_HARNESS_ROOTS, derived_reasons)
+    if derived_reasons:
+        reasons.extend(derived_reasons)
+    declared_names = set(inv.staged.keys())
+    derived_names = set(derived)
+    for m in sorted(derived_names - declared_names):
+        reasons.append("staged closure roster MISSING required member %s" % m)
+    for m in sorted(declared_names - derived_names):
+        reasons.append("staged closure roster has UNEXPECTED extra member %s" % m)
     src_dir = os.path.join(inv.scratch_root, "src")
     for name, rec in sorted(inv.staged.items()):
         staged_p = os.path.join(src_dir, name)
