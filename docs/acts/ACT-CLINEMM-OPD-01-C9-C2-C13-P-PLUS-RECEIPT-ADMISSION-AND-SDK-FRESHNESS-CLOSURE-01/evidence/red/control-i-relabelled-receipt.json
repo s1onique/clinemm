@@ -1,0 +1,10 @@
+{
+ "artefacts": {
+  "expectedSha256": "e6f8dc71e852894d35618983cf05d57b5b6b7ae804961a0d7bad542b049116dc",
+  "observedSha256": "461673efd116544836be1d5d5efd4b349b0e0bdf4fa044ca297d2481d014485c"
+ },
+ "files": {},
+ "generationRunId": "c13-control-i-caller-chosen-run",
+ "subjectHead": "ebca83dd4dc073101d10e2d2a79966983e580ce0",
+ "subjectTree": "b582cdf7bc80c56cd9cfb38b1196869f32a0b84a"
+}
