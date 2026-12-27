@@ -64,6 +64,13 @@ import {
 	type ComposedProofParseOutcome,
 } from "./composed-proof-family.ts";
 import { SDT05_COMPOSED_BINDING_KIND } from "./sdt05.composed.receipt.ts";
+import {
+	IWAD01_COMPOSED_BINDING_KIND,
+	IWAD01_TRANSPORT_EVIDENCE_ROOT,
+	IWAD01_TRANSPORT_EVIDENCE_ROOT_ENV,
+	IWAD01_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+	IWAD01_TRANSPORT_EXECUTION_OWNER_ENV,
+} from "../verification/iwad01.composed.campaign.ts";
 import { KERNELS } from "../gate/kernels.ts";
 import { buildCanonicalObservation } from "./canonical-artifact-binding.ts";
 import {
@@ -91,6 +98,9 @@ import {
 	SDT02_CANONICAL_SCOPE,
 	SDT02_COMPOSED_ENTRYPOINT,
 	SDT02_SUBJECT_ID,
+	IWAD01_CANONICAL_SCOPE,
+	IWAD01_COMPOSED_ENTRYPOINT,
+	IWAD01_SUBJECT_ID,
 	VTK10_CANONICAL_EVIDENCE_ROOT,
 	VTK10_CANONICAL_REPOSITORY_ENTRYPOINT,
 	VTK10_CANONICAL_SCOPE,
@@ -194,6 +204,16 @@ export const SELECTIVE_SDT02_TRANSPORT_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01";
 
 /**
+ * ACT-CLINEMM-IWAD-01-C17-NATIVE-CQ-REGISTRATION-ADMISSION-AND-FIRST-PHASE-01 —
+ * the IWAD-01 composed-proof ACT-owned evidence root. Admitted as the NEXT exact
+ * confined destination so the IWAD selective composed route writes ONLY strictly
+ * below its own root (never a sibling/ancestor and never a sealed historical
+ * root such as the C6/C7/C15/C16 evidence roots).
+ */
+export const SELECTIVE_IWAD01_TRANSPORT_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-IWAD-01-C17-NATIVE-CQ-REGISTRATION-ADMISSION-AND-FIRST-PHASE-01";
+
+/**
  * ACT-CLINEMM-CQ-06-C4-C1 — the VTK-03 dual-scope ACT-owned evidence root.
  * Admitted as the FIFTH exact confined composed/gate-kernel destination so this
  * act's genuine selective qualification + accepted-index publication for both
@@ -263,6 +283,7 @@ export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_CQ06_C4_C3_EVIDENCE_ROOT,
 	SELECTIVE_CQ06_C4_C3_C2_EVIDENCE_ROOT,
 	SELECTIVE_CQ06_C4_C3_C3_EVIDENCE_ROOT,
+	SELECTIVE_IWAD01_TRANSPORT_EVIDENCE_ROOT,
 ] as const;
 
 /**
@@ -867,6 +888,38 @@ const SDT02_COMPOSED_FRESH_CANDIDATE_CODES = new Set([
 	"LEGACY_UNRECORDED_REQUIRED_INPUTS",
 ]);
 
+/**
+ * ACT-CLINEMM-IWAD-01-C17 — SCOPE-LOCAL first-candidate admission for the IWAD-01
+ * composed-proof subject (the FOURTH native composed family).
+ *
+ * The IWAD subject has NO committed predecessor receipt and ZERO accepted index
+ * entries: the only genuine diagnostics are its own not-indexed code, the absent
+ * predecessor receipt, and the policy-snapshot baseline mismatch. For THIS EXACT
+ * typed subject AND declared scope ONLY, that absent baseline is understood: the
+ * registered composed-proof route is about to acquire a FRESH (partial) candidate
+ * receipt for the ACTUAL committed subject.
+ *
+ * It is admitted ONLY while no accepted index entry exists for the subject: the
+ * selection must be the bare not-indexed refusal and nothing else. A conflicting,
+ * malformed, ambiguous or already-accepted index entry NEVER reaches this
+ * admission, and no other subject, scope, registration class or binding kind
+ * ever receives it.
+ */
+const IWAD01_COMPOSED_FRESH_CANDIDATE_ADMISSION = {
+	subjectId: IWAD01_SUBJECT_ID,
+	scope: IWAD01_CANONICAL_SCOPE,
+} as const;
+
+const IWAD01_COMPOSED_FRESH_CANDIDATE_CODES = new Set([
+	"IWAD01_BINDING_ACCEPTANCE_NOT_INDEXED",
+	"RECEIPT_MISSING",
+	"REGISTRATION_POLICY_SNAPSHOT_MISMATCH",
+	"KNOWN_INPUT_MISMATCH_BASELINE_UNAVAILABLE",
+	"INPUT_CHANGED",
+	"LEGACY_UNRECORDED_REQUIRED_INPUTS",
+	"TOOLCHAIN_IDENTITY_INCOMPLETE",
+]);
+
 function admitsFirstComposedCandidate(
 	observation: SubjectObservation,
 	reg: Registration | null,
@@ -1296,6 +1349,14 @@ function diagnosisUnderstood(
 		}
 		if (observation.subjectId === SDT02_COMPOSED_FRESH_CANDIDATE_ADMISSION.subjectId) {
 			for (const c of SDT02_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
+		}
+		// ACT-CLINEMM-IWAD-01-C17 — the IWAD first-candidate diagnostics. The
+		// IWAD subject has NO committed predecessor receipt at all, so the exact
+		// observed diagnostics are its own not-indexed code, the absent receipt,
+		// and the policy-snapshot baseline mismatch. Scope-local: only the one
+		// registered IWAD subject, only while genuinely unindexed.
+		if (observation.subjectId === IWAD01_COMPOSED_FRESH_CANDIDATE_ADMISSION.subjectId) {
+			for (const c of IWAD01_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
 		}
 	}
 	return reasons.every((r) => allowed.has(r.code));
@@ -2749,6 +2810,15 @@ function assertAllowlistedInvocation(invocation: QualificationInvocation): void 
 		) {
 			throw new Error(`SDT-05 composed-proof out-dir is not confined to the authorized ACT root: ${outDir}`);
 		}
+		// ACT-CLINEMM-IWAD-01-C17 — the IWAD route writes ONLY strictly inside THIS
+		// act's own authorized root. A sibling/ancestor root (including the sealed
+		// C6/C7/C15/C16 evidence roots) is never a fresh write destination.
+		if (
+			invocation.entrypoint === IWAD01_COMPOSED_ENTRYPOINT &&
+			receiptDestinationReason(`${normalized}/receipt.json`, IWAD01_TRANSPORT_EVIDENCE_ROOT) !== null
+		) {
+			throw new Error(`IWAD-01 composed-proof out-dir is not confined to the authorized ACT root: ${outDir}`);
+		}
 		return;
 	}
 	if (invocation.entrypoint === VTK10_CANONICAL_REPOSITORY_ENTRYPOINT) {
@@ -2791,6 +2861,12 @@ export function composedTransportEnvFor(bindingKind: string | undefined): Record
 		return {
 			[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]: SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 			[SDT02_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT02_TRANSPORT_EVIDENCE_ROOT,
+		};
+	}
+	if (bindingKind === IWAD01_COMPOSED_BINDING_KIND) {
+		return {
+			[IWAD01_TRANSPORT_EXECUTION_OWNER_ENV]: IWAD01_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+			[IWAD01_TRANSPORT_EVIDENCE_ROOT_ENV]: IWAD01_TRANSPORT_EVIDENCE_ROOT,
 		};
 	}
 	return {};

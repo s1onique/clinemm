@@ -31,6 +31,8 @@ import {
 	SDT02_SUBJECT_ID,
 	SDT05_CANONICAL_SCOPE,
 	SDT05_SUBJECT_ID,
+	IWAD01_COMPOSED_ENTRYPOINT,
+	IWAD01_SUBJECT_ID,
 	VTK03_CLASSIFICATION_CANONICAL_SCOPE,
 	VTK03_CLASSIFICATION_SUBJECT_ID,
 	VTK03_DECISION_CANONICAL_SCOPE,
@@ -137,10 +139,14 @@ test("SDT02-W1-01 the shared composed roster admits precisely the three composed
 	const roster = supportedRouteRoster();
 	const composed = roster.filter((r) => r.selectorKind === "composed-proof");
 	expect(composed.map((r) => r.subjectId).sort()).toEqual(
-		[ESPC02_SUBJECT_ID, SDT05_SUBJECT_ID, SDT02_SUBJECT_ID].sort(),
+		[ESPC02_SUBJECT_ID, SDT05_SUBJECT_ID, SDT02_SUBJECT_ID, IWAD01_SUBJECT_ID].sort(),
 	);
-	// Observed incumbent 10 + this enrollment = 11 (no other route drift).
-	expect(roster.length).toBe(11);
+	// Observed incumbent 11 + the IWAD-01 composed family = 12 (no other route drift).
+	expect(roster.length).toBe(12);
+	// ACT-CLINEMM-IWAD-01-C17: the fourth composed family is registered and routable.
+	const iwad = roster.find((r) => r.subjectId === IWAD01_SUBJECT_ID);
+	expect(iwad?.selectorKind).toBe("composed-proof");
+	expect(iwad?.entrypoint).toBe(IWAD01_COMPOSED_ENTRYPOINT);
 	const sdt02 = roster.find((r) => r.subjectId === SDT02_SUBJECT_ID);
 	expect(sdt02?.selectorKind).toBe("composed-proof");
 	expect(sdt02?.selectorValue).toBe(SDT02_SUBJECT_ID);
@@ -172,7 +178,13 @@ test("SDT02-W1-02 the SDT-02 registration is a supported route with a closed typ
 	expect(composedProofFamilyFor(ESPC02_COMPOSED_BINDING_KIND)?.subjectId).toBe(ESPC02_SUBJECT_ID);
 	expect(composedProofFamilyFor(SDT05_COMPOSED_BINDING_KIND)?.subjectId).toBe(SDT05_SUBJECT_ID);
 	expect(composedProofFamilyFor("not-a-composed-family")).toBeNull();
-	expect(COMPOSED_PROOF_FAMILY_ADAPTERS.length).toBe(3);
+	// ACT-CLINEMM-IWAD-01-C17: the closed set now holds FOUR unique registered
+	// composed families (ESPC-02, SDT-05, SDT-02, IWAD-01); an unknown kind stays null.
+	expect(COMPOSED_PROOF_FAMILY_ADAPTERS.length).toBe(4);
+	expect(
+		COMPOSED_PROOF_FAMILY_ADAPTERS.filter((a) => a.subjectId === IWAD01_SUBJECT_ID).length,
+	).toBe(1);
+	expect(composedProofFamilyFor("iwad01-composed-proof-receipt")?.subjectId).toBe(IWAD01_SUBJECT_ID);
 });
 
 test("SDT02-W1-03 the derived route authority projects the SDT-02 family from its imported closure and the closure is complete", () => {

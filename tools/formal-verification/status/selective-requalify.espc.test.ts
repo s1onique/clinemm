@@ -184,7 +184,8 @@ test("W3b-01 the executable roster grows 8 -> 9 with the ESPC composed-proof sel
 	// ACT-CLINEMM-CQ-06-C3-C2: the SAME shared composed dispatch admits the
 	// SDT-05 family as a second composed-proof route; ACT-CLINEMM-CQ-06-C3-C3-C2
 	// admits the SDT-02 family as the third; the ESPC route is conserved.
-	expect(roster.length).toBe(11);
+	// ACT-CLINEMM-IWAD-01-C17: 11 -> 12 with the IWAD-01 composed family.
+	expect(roster.length).toBe(12);
 	const espc = roster.find((r) => r.subjectId === ESPC02_SUBJECT_ID);
 	expect(espc).toBeDefined();
 	expect(espc?.selectorKind).toBe("composed-proof");

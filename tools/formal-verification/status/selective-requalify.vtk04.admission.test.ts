@@ -343,7 +343,8 @@ test("VTK04-ADM-07 exact destination: only the new ACT root is admitted for writ
 test("VTK04-ADM-08 the supported roster stays 11 and all three new subjects bind the 8-path closure", () => {
 	const registrations = buildRegistrations();
 	const roster = supportedRouteRoster(registrations);
-	expect(roster.length).toBe(11);
+	// ACT-CLINEMM-IWAD-01-C17: 11 -> 12 with the IWAD-01 composed family.
+	expect(roster.length).toBe(12);
 	for (const [kernelId, overlayId, symbol] of [
 		["editor-auto-approval", "vtk04.editor-auto-approval", "evaluateEditAutoApproval"],
 		["local-receipt-gate", "vtk06.local-receipt-consumption", "classifyLocalReceiptGate"],

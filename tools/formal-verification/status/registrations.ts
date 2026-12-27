@@ -33,6 +33,19 @@ import {
 	ESPC02_PREDECESSOR_EVIDENCE_ROOT,
 } from "../verification/espc02.composed.campaign.ts";
 import { SDT05_COMPOSED_BINDING_KIND } from "./sdt05.composed.receipt.ts";
+import { IWAD01_RECEIPT_BINDING_KIND as IWAD01_COMPOSED_BINDING_KIND } from "./iwad01.composed.receipt.ts";
+import {
+	IWAD01_COMPOSED_EVIDENCE_ROOT,
+	IWAD01_COMPOSED_PHASE_ROSTER,
+	IWAD01_COMPOSED_RECEIPT_SCHEMA,
+	IWAD01_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	IWAD01_COMPOSED_SCOPE,
+	IWAD01_COMPOSED_SOURCE_INPUTS,
+	IWAD01_COMPOSED_SUBJECT_ID,
+	IWAD01_FINAL_PHASE_ID,
+	IWAD01_TRANSPORT_EVIDENCE_ROOT,
+	IWAD01_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+} from "../verification/iwad01.composed.campaign.ts";
 import {
 	SDT02_COMPOSED_BINDING_KIND,
 	SDT02_COMPOSED_EVIDENCE_ROOT,
@@ -242,6 +255,43 @@ export interface NoneBinding {
 	readonly kind: "none";
 }
 
+/**
+ * ACT-CLINEMM-IWAD-01-C17 — typed IWAD-01 composed proof receipt binding.
+ *
+ * The FOURTH discriminated composed binding, DISTINCT from the three incumbent
+ * composed binding kinds. It keeps the exact IWAD subject, exact declared scope,
+ * the four-phase required scope roster (+ derived final) and the complete
+ * imported whole-file source-input closure — all IMPORTED from the working IWAD
+ * family module. The schema identity is a schema, never a scope. Registration
+ * raises the composed family census by one; it does NOT activate IWAD as a new
+ * global mandatory subject.
+ */
+export interface Iwad01ComposedProofReceiptBinding {
+	readonly kind: typeof IWAD01_COMPOSED_BINDING_KIND;
+	/** Committed receipt path (overridden by an accepted-index entry for a
+	 * genuinely executed successor; no accepted IWAD row exists in C17). */
+	readonly receiptPath: string;
+	/** Exact declared qualification scope the binding qualifies. */
+	readonly qualificationScope: string;
+	/** Exact required phase-scope set the accepted index entry must conserve. */
+	readonly requiredScopes: readonly string[];
+	/** Complete committed whole-file source-input closure. */
+	readonly requiredInputs: readonly RequiredInput[];
+	/** Exact receipt subject identity. */
+	readonly subjectId: string;
+	/** Receipt schema identity the authority understands. */
+	readonly schema: string;
+	readonly schemaVersion: string;
+	/** Four fixed required phase ids (order is part of the contract). */
+	readonly requiredPhases: readonly string[];
+	/** Derived final phase id (never supplied by a receipt). */
+	readonly finalPhaseId: string;
+	/** Exact execution-owner ACT the invocation must record. */
+	readonly executionOwnerAct: string;
+	/** ACT-owned evidence root the recorded invocation root is confined to. */
+	readonly confinedEvidenceRoot: string;
+}
+
 export type Binding =
 	| GateKernelBinding
 	| GateTargetBinding
@@ -249,6 +299,7 @@ export type Binding =
 	| CanonicalCompiledArtifactBinding
 	| EspcComposedProofReceiptBinding
 	| Sdt05ComposedProofReceiptBinding
+	| Iwad01ComposedProofReceiptBinding
 	| NoneBinding;
 
 export interface HistoricalAssuranceRegistration {
@@ -1184,6 +1235,79 @@ function buildSdt02Registrations(): Registration[] {
 	];
 }
 
+/**
+ * ACT-CLINEMM-IWAD-01-C17 — register the IWAD-01 initial-work-allocation-
+ * determinism composed family (the FOURTH native composed family).
+ *
+ * Identity constants, the ordered phase roster, the derived final phase id and
+ * the complete whole-file source-input closure are IMPORTED from the working
+ * IWAD family module — no second hand-written roster. Registration increases the
+ * composed family census by ONE and does NOT activate IWAD as a new global
+ * mandatory subject: no accepted index row is created and CURRENT is never
+ * claimed.
+ */
+export const IWAD01_SUBJECT_ID = IWAD01_COMPOSED_SUBJECT_ID;
+export const IWAD01_CANONICAL_SCOPE = IWAD01_COMPOSED_SCOPE;
+/** No accepted IWAD baseline exists yet: this is the fresh-candidate path only. */
+export const IWAD01_PREDECESSOR_RECEIPT_PATH = `${IWAD01_COMPOSED_EVIDENCE_ROOT}/campaign/campaign-receipt.json`;
+/** Exact required phase-scope set: the four fixed stage ids + the derived final. */
+export const IWAD01_REQUIRED_PHASE_SCOPES_REGISTERED: readonly string[] = [
+	...IWAD01_COMPOSED_PHASE_ROSTER,
+	IWAD01_FINAL_PHASE_ID,
+];
+/** Complete committed whole-file source-input closure (imported from family). */
+export const IWAD01_COMPOSED_REQUIRED_INPUTS: readonly RequiredInput[] = IWAD01_COMPOSED_SOURCE_INPUTS.map(
+	(s) => ({ path: s.path, role: s.role }),
+);
+export const IWAD01_COMPOSED_ENTRYPOINT = "tools/formal-verification/verification/iwad01.composed.campaign.ts";
+/** The fresh execution owner act and confined evidence root for THIS act. */
+export const IWAD01_COMPOSED_EXECUTION_OWNER_ACT = IWAD01_TRANSPORT_EXECUTION_OWNER_ACT_ID;
+export const IWAD01_COMPOSED_CONFINED_ROOT = IWAD01_TRANSPORT_EVIDENCE_ROOT;
+
+function buildIwad01Registrations(): Registration[] {
+	return [
+		{
+			subjectId: IWAD01_SUBJECT_ID,
+			family: "IWAD-01",
+			kind: "ACT_LOCAL_QUALIFICATION",
+			declaredScope: IWAD01_CANONICAL_SCOPE,
+			historical: {
+				// Standalone C6/C7/C15 manual executions exist, but they are NOT a
+				// native composed acceptance and NOT accepted CURRENT.
+				disposition: "PARTIAL",
+				earnedLevel: null,
+				scope: IWAD01_CANONICAL_SCOPE,
+				evidenceRoot: IWAD01_COMPOSED_EVIDENCE_ROOT,
+			},
+			binding: {
+				kind: IWAD01_COMPOSED_BINDING_KIND,
+				receiptPath: IWAD01_PREDECESSOR_RECEIPT_PATH,
+				qualificationScope: IWAD01_CANONICAL_SCOPE,
+				requiredScopes: IWAD01_REQUIRED_PHASE_SCOPES_REGISTERED,
+				requiredInputs: IWAD01_COMPOSED_REQUIRED_INPUTS,
+				subjectId: IWAD01_COMPOSED_SUBJECT_ID,
+				schema: IWAD01_COMPOSED_RECEIPT_SCHEMA,
+				schemaVersion: IWAD01_COMPOSED_RECEIPT_SCHEMA_VERSION,
+				requiredPhases: [...IWAD01_COMPOSED_PHASE_ROSTER],
+				finalPhaseId: IWAD01_FINAL_PHASE_ID,
+				executionOwnerAct: IWAD01_COMPOSED_EXECUTION_OWNER_ACT,
+				confinedEvidenceRoot: IWAD01_COMPOSED_CONFINED_ROOT,
+			},
+			dependencies: [],
+			requalificationEntry: `bun ${IWAD01_COMPOSED_ENTRYPOINT}`,
+			requiredDafnyVersion: GATE_PINNED_DAFNY_VERSION,
+			requireSolverIdentity: false,
+			selectedEnvironment: `pinned-nix-flake:${GATE_FLAKE_LOCK_PATH}`,
+			readinessPrerequisites: [
+				IWAD01_COMPOSED_ENTRYPOINT,
+				GATE_FLAKE_NIX_PATH,
+				GATE_FLAKE_LOCK_PATH,
+				GATE_PACKAGE_JSON_PATH,
+			],
+		},
+	];
+}
+
 interface NonGateMeta {
 	readonly kind: SubjectKind;
 	readonly family: string;
@@ -1280,6 +1404,7 @@ export function buildRegistrations(): Registration[] {
 		...buildEspcRegistrations(),
 		...buildSdt05Registrations(),
 		...buildSdt02Registrations(),
+		...buildIwad01Registrations(),
 		...buildNonGateRegistrations(),
 	];
 }

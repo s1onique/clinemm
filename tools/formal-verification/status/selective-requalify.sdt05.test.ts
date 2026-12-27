@@ -111,7 +111,7 @@ test("SDT05-W1-01 the shared composed roster admits precisely the SDT-05 subject
 	const roster = supportedRouteRoster();
 	const composed = roster.filter((r) => r.selectorKind === "composed-proof");
 	expect(composed.map((r) => r.subjectId).sort()).toEqual(
-		[ESPC02_SUBJECT_ID, SDT05_SUBJECT_ID, "sdt02.revision-safe-formatter"].sort(),
+		[ESPC02_SUBJECT_ID, SDT05_SUBJECT_ID, "sdt02.revision-safe-formatter", "iwad01.initial-work-allocation-determinism"].sort(),
 	);
 	const sdt05 = roster.find((r) => r.subjectId === SDT05_SUBJECT_ID);
 	expect(sdt05?.selectorKind).toBe("composed-proof");
@@ -155,7 +155,9 @@ test("SDT05-W1-03 the SDT-05 registration is a supported route with a closed typ
 	expect(composedProofFamilyFor(SDT05_COMPOSED_BINDING_KIND)?.subjectId).toBe(SDT05_SUBJECT_ID);
 	expect(composedProofFamilyFor(ESPC02_COMPOSED_BINDING_KIND)?.subjectId).toBe(ESPC02_SUBJECT_ID);
 	expect(composedProofFamilyFor("not-a-composed-family")).toBeNull();
-	expect(COMPOSED_PROOF_FAMILY_ADAPTERS.length).toBe(3);
+	// ACT-CLINEMM-IWAD-01-C17: FOUR unique registered composed families now.
+	expect(COMPOSED_PROOF_FAMILY_ADAPTERS.length).toBe(4);
+	expect(COMPOSED_PROOF_FAMILY_ADAPTERS.filter((a) => a.subjectId === "iwad01.initial-work-allocation-determinism").length).toBe(1);
 });
 
 test("SDT05-W1-04 wrong scope/schema/subject/owner and duplicate-or-omitted roster entries refuse the closure", () => {

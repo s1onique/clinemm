@@ -21,6 +21,19 @@
 import { ESPC02_COMPOSED_BINDING_KIND, parseEspcComposedReceipt } from "./espc02.composed.receipt.ts";
 import { parseSdt02ComposedReceipt } from "./sdt02.composed.receipt.ts";
 import { SDT05_COMPOSED_BINDING_KIND, parseSdt05ComposedReceipt } from "./sdt05.composed.receipt.ts";
+import { IWAD01_RECEIPT_BINDING_KIND, parseIwad01ComposedReceipt } from "./iwad01.composed.receipt.ts";
+import {
+	IWAD01_COMPOSED_BINDING_KIND,
+	IWAD01_COMPOSED_PHASE_ROSTER,
+	IWAD01_COMPOSED_RECEIPT_SCHEMA,
+	IWAD01_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	IWAD01_COMPOSED_SCOPE,
+	IWAD01_COMPOSED_SOURCE_INPUTS,
+	IWAD01_COMPOSED_SUBJECT_ID,
+	IWAD01_FINAL_PHASE_ID,
+	IWAD01_TRANSPORT_EVIDENCE_ROOT,
+	IWAD01_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+} from "../verification/iwad01.composed.campaign.ts";
 import {
 	ESPC02_AUTHORIZED_HISTORICAL_READ_CONTEXTS,
 	ESPC02_COMPOSED_PHASE_ROSTER,
@@ -545,11 +558,76 @@ const SDT02_ADAPTER: ComposedProofFamilyAdapter = {
 	},
 };
 
-/** The EXACT closed set of known composed families (three, never more). */
+const IWAD01_ADAPTER: ComposedProofFamilyAdapter = {
+	bindingKind: IWAD01_COMPOSED_BINDING_KIND,
+	subjectId: IWAD01_COMPOSED_SUBJECT_ID,
+	scope: IWAD01_COMPOSED_SCOPE,
+	schema: IWAD01_COMPOSED_RECEIPT_SCHEMA,
+	schemaVersion: IWAD01_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	phaseRoster: IWAD01_COMPOSED_PHASE_ROSTER,
+	finalPhaseId: IWAD01_FINAL_PHASE_ID,
+	requiredPhaseScopes: [...IWAD01_COMPOSED_PHASE_ROSTER, IWAD01_FINAL_PHASE_ID],
+	requiredInputs: IWAD01_COMPOSED_SOURCE_INPUTS.map((s) => ({ path: s.path, role: s.role })),
+	entrypoint: "tools/formal-verification/verification/iwad01.composed.campaign.ts",
+	receiptFilename: "campaign-receipt.json",
+	notIndexedReasonCode: "IWAD01_BINDING_ACCEPTANCE_NOT_INDEXED",
+	custodyCodePrefix: "IWAD01",
+	executionOwnerAct: IWAD01_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+	confinedEvidenceRoot: IWAD01_TRANSPORT_EVIDENCE_ROOT,
+	// The IWAD composed family is the FOURTH native composed family. A fresh
+	// acceptance must live strictly inside THIS act's own admitted root; there is
+	// no historical IWAD read context yet (no accepted IWAD baseline exists).
+	resolveAcceptedReadContext: (selection) => {
+		const receiptPath = selection.receiptPath;
+		const acceptanceId = selection.acceptanceId;
+		if (receiptPath === null || acceptanceId === null) {
+			return {
+				ok: false,
+				reason: { code: "IWAD01_ACCEPTED_READ_CONTEXT_UNRESOLVED", detail: acceptanceId ?? "unknown" },
+			};
+		}
+		const confinedTo = (root: string): boolean =>
+			receiptPath !== root && receiptPath.startsWith(`${root}/`) && !receiptPath.split("/").includes("..");
+		if (!confinedTo(IWAD01_TRANSPORT_EVIDENCE_ROOT)) {
+			return { ok: false, reason: { code: "IWAD01_ACCEPTED_READ_CONTEXT_UNRESOLVED", detail: acceptanceId } };
+		}
+		return {
+			ok: true,
+			context: {
+				executionOwnerAct: IWAD01_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+				confinedEvidenceRoot: IWAD01_TRANSPORT_EVIDENCE_ROOT,
+			},
+		};
+	},
+	parseReceipt: (text, options) => {
+		const parsed = parseIwad01ComposedReceipt(text, {
+			evidence: options.evidence,
+			provenance: options.provenance,
+			expectedExecutionOwnerAct: options.expectedExecutionOwnerAct,
+			expectedExecutionSubject: options.expectedExecutionSubject,
+			confinedEvidenceRoot: options.confinedEvidenceRoot,
+		});
+		return {
+			parseError: parsed.parseError,
+			acceptanceValid: parsed.acceptanceValid,
+			acceptanceReasons: parsed.acceptanceReasons,
+			recordedInputs: parsed.recordedInputs,
+			recordedTools: parsed.recordedTools,
+			recordedPinnedEnv: parsed.recordedPinnedEnv,
+			recordedSchemaVersion: parsed.recordedSchemaVersion,
+			recordedToolPath: parsed.recordedToolPath,
+			scopeExclusions: parsed.scopeExclusions,
+			invocationRoot: parsed.invocationRoot,
+		};
+	},
+};
+
+/** The EXACT closed set of known composed families (four, never more). */
 export const COMPOSED_PROOF_FAMILY_ADAPTERS: readonly ComposedProofFamilyAdapter[] = [
 	ESPC02_ADAPTER,
 	SDT05_ADAPTER,
 	SDT02_ADAPTER,
+	IWAD01_ADAPTER,
 ];
 
 /** Dispatch by the registered binding discriminator; unknown kind -> null. */
