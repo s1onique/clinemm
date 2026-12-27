@@ -69,6 +69,10 @@ class Runner:
         if argv and argv[0] == "nix":
             # writable scratch cache: never the read-only global nix fetcher cache
             env["XDG_CACHE_HOME"] = self.cache
+            # Dafny's JS target and its emitted program need bignumber.js from
+            # the incumbent formal-verification node_modules (as C12's lib did).
+            env["NODE_PATH"] = os.path.join(
+                self.root, "tools/formal-verification/node_modules")
         proc = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, env=env)
         raw = (proc.stdout or "") + (proc.stderr or "")
         rec = {
@@ -145,21 +149,27 @@ def stage_closure(root, scratch, closure):
     return dest
 
 
-def capture_core_identity(root):
+def capture_core_identity(root, cache):
     """Resolve the ACTUAL compiled @cline/core entry the extension loads.
 
     A package-name string is NOT executable identity: we resolve the real
-    export entry, its realpath, its byte size and its SHA-256.
+    export entry, its realpath, its byte size and its SHA-256. The package
+    declares only the `import` export condition, so the probe uses the ESM
+    resolver from the actual extension context (apps/vscode).
     """
     probe = (
-        "const {createRequire}=require('module');"
-        "const r=createRequire(process.cwd()+'/apps/vscode/package.json');"
-        "let p;try{p=r.resolve('@cline/core');}catch(e){console.log('PROBE_ERR='+e.message);process.exit(2);}"
-        "const fs=require('fs');const real=fs.realpathSync(p);"
+        "import fs from 'node:fs';"
+        "let u;try{u=import.meta.resolve('@cline/core');}"
+        "catch(e){console.log('PROBE_ERR='+e.message);process.exit(2);}"
+        "const p=decodeURIComponent(new URL(u).pathname);"
+        "const real=fs.realpathSync(p);"
         "console.log(JSON.stringify({entry:p,realpath:real}));"
     )
-    proc = subprocess.run(nix_cmd(root, ["node", "-e", probe]), cwd=root,
-                          capture_output=True, text=True)
+    env = dict(os.environ, XDG_CACHE_HOME=cache)
+    proc = subprocess.run(
+        nix_cmd(root, ["node", "--input-type=module", "-e", probe]),
+        cwd=os.path.join(root, "apps/vscode"),
+        capture_output=True, text=True, env=env)
     info = {"exit": proc.returncode, "raw": (proc.stdout or "").strip(),
             "stderr": (proc.stderr or "").strip()}
     entry = None
@@ -253,7 +263,7 @@ def generate(out_dir, kind):
         root, out_path=observed_log)
 
     # ---- 9. actual compiled core executable identity ---------------------
-    core = capture_core_identity(root)
+    core = capture_core_identity(root, r.cache)
     return _assemble(root, r, out_dir, kind, head, tree, scratch, invocation_id,
                      tc, closure, staged, artefacts_pack(
                          expected_raw, c12js, "c12p.js", observed_log, core),
