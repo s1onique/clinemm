@@ -1113,15 +1113,21 @@ function oracleGenerationOracles(
 			!buildRun.spawnFailed &&
 			!buildRun.timedOut &&
 			buildRun.exit === 0 &&
-			/1 verified, 0 errors/.test(buildLog) &&
+			/Dafny program verifier finished with [1-9]\d* verified, 0 errors/.test(buildLog) &&
 			!/(^|\n)Error:/.test(buildLog);
 		if (!buildOk) failures.push(`ORACLE_BUILD_FAILED:${plan.tag}:exit=${String(buildRun.exit)}`);
 
 		const compiledJs = harnessName.replace(/\.dfy$/, ".js");
 		let oracleStdout = "";
 		let runExit: number | null = null;
+		// Dafny emits CommonJS, but this repository's package.json declares
+		// "type": "module", so a `.js` file would be loaded as ESM and its
+		// `require('bignumber.js')` would fail. The SAME compiled bytes are run
+		// through a `.cjs` name in the same confined scratch.
+		const compiledCjs = harnessName.replace(/\.dfy$/, ".cjs");
 		if (buildOk && existsSync(join(scratch, compiledJs))) {
-			const runRun = runAndRecord([nodeBin, compiledJs], scratch, 600_000, { NODE_PATH: nodePath });
+			copyFileSync(join(scratch, compiledJs), join(scratch, compiledCjs));
+			const runRun = runAndRecord([nodeBin, compiledCjs], scratch, 600_000, { NODE_PATH: nodePath });
 			oracleStdout = runRun.stdout;
 			runExit = runRun.exit;
 			if (runRun.spawnFailed) failures.push(`ORACLE_RUN_SPAWN_FAILED:${plan.tag}`);
