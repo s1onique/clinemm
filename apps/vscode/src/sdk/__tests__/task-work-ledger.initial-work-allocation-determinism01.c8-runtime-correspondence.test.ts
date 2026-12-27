@@ -21,7 +21,7 @@
  * any run and never derived from captured output.
  */
 import { execFileSync } from "node:child_process"
-import { appendFileSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import type { AgentModel, AgentModelEvent, AgentRuntimeEvent, AgentRuntimeHooks, AgentTool } from "@cline/shared"
@@ -241,7 +241,22 @@ function writeRowsIfRequested(): void {
 	const out = process.env.IWAD_C8_RUNTIME_OUT
 	if (!out) return
 	mkdirSync(dirname(out), { recursive: true })
-	appendFileSync(out, `${JSON.stringify({ declaredRoster: DECLARED_ROSTER, rows: observedRows }, null, 2)}\n`, "utf8")
+	// P1a (C9): ONE strict typed JSON document per uniquely identified invocation,
+	// created EXCLUSIVELY at a fresh path. A pre-existing output is rejected (never
+	// appended, never overwritten) and the ordered roster is validated BEFORE the
+	// write so a failed/incomplete run cannot be admitted as a corpus.
+	const orderedRoster = observedRows.map((row) => row.rowId)
+	if (JSON.stringify(orderedRoster) !== JSON.stringify(DECLARED_ROSTER)) {
+		throw new Error(
+			`refusing to export a corpus whose ordered roster ${JSON.stringify(orderedRoster)} does not match ${JSON.stringify(DECLARED_ROSTER)}`,
+		)
+	}
+	const document = {
+		schema: "iwad01c9.runtime.corpus.v1",
+		declaredRoster: DECLARED_ROSTER,
+		rows: observedRows,
+	}
+	writeFileSync(out, `${JSON.stringify(document, null, 2)}\n`, { encoding: "utf8", flag: "wx" })
 }
 
 /**
