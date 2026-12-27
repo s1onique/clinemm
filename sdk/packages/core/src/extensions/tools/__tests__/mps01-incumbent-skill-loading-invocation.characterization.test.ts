@@ -255,39 +255,57 @@ describe("Q01 — native/legacy route frontmatter handling", () => {
 // Q02 — Strict Agent Plugin route: field REJECTED
 // =====================================================================
 
-describe("Q02 — strict Agent Plugin route rejects disable-model-invocation", () => {
-	it("parseAgentSkillMarkdown accepts baseline and rejects true/false as unexpected", () => {
+describe("Q02 — strict Agent Plugin route invocation-mode handling", () => {
+	// ACT-CLINEMM-MPS-02 SUPERSEDED ASSERTION MAPPING.
+	// The MPS-01 characterization recorded that this route REJECTED the
+	// recognized Boolean `disable-model-invocation` as an unexpected field.
+	// That defect is repaired: the field is now admitted and normalized, while
+	// every OTHER unknown field is still rejected by the strict parser.
+	it("parseAgentSkillMarkdown admits the Boolean flag and still rejects unrelated unknown fields", () => {
 		const accepted = parseAgentSkillMarkdown(
 			render({ ...DISCIPLINE }),
 			"mps-model-discipline",
 		);
 		expect(accepted.metadata.name).toBe("mps-model-discipline");
+		expect(accepted.metadata.invocationMode).toBe("ordinary");
 
+		const trueVariant = parseAgentSkillMarkdown(
+			render({
+				name: "mps-model-discipline",
+				description:
+					"MPS_TRIGGER_DISCIPLINE: select for a bounded diagnostic task.",
+				invocationLine: "disable-model-invocation: true",
+				marker: MARK_TRUE,
+			}),
+			"mps-model-discipline",
+		);
+		expect(trueVariant.metadata.invocationMode).toBe("user-only");
+
+		const falseVariant = parseAgentSkillMarkdown(
+			render({
+				name: "mps-model-discipline",
+				description:
+					"MPS_TRIGGER_DISCIPLINE: select for a bounded diagnostic task.",
+				invocationLine: "disable-model-invocation: false",
+				marker: MARK_FALSE,
+			}),
+			"mps-model-discipline",
+		);
+		expect(falseVariant.metadata.invocationMode).toBe("ordinary");
+
+		// Control retained: an UNRELATED unknown field is still an error.
 		expect(() =>
 			parseAgentSkillMarkdown(
 				render({
 					name: "mps-model-discipline",
 					description:
 						"MPS_TRIGGER_DISCIPLINE: select for a bounded diagnostic task.",
-					invocationLine: "disable-model-invocation: true",
-					marker: MARK_TRUE,
-				}),
-				"mps-model-discipline",
-			),
-		).toThrow(/Unexpected frontmatter field: disable-model-invocation\./);
-
-		expect(() =>
-			parseAgentSkillMarkdown(
-				render({
-					name: "mps-model-discipline",
-					description:
-						"MPS_TRIGGER_DISCIPLINE: select for a bounded diagnostic task.",
-					invocationLine: "disable-model-invocation: false",
+					invocationLine: "not-a-real-field: whatever",
 					marker: MARK_FALSE,
 				}),
 				"mps-model-discipline",
 			),
-		).toThrow(/Unexpected frontmatter field: disable-model-invocation\./);
+		).toThrow(/Unexpected frontmatter field: not-a-real-field\./);
 	});
 
 	it("registered plugin loader isolates invalid siblings and admits the baseline", async () => {
@@ -318,14 +336,17 @@ describe("Q02 — strict Agent Plugin route rejects disable-model-invocation", (
 		const report = await loadAgentPluginPackages({ searchPaths: [searchRoot] });
 		const admitted = report.skills.map((s) => s.metadata.name);
 		expect(admitted).toContain("mps-model-discipline");
-		expect(admitted).not.toContain("mps-user-workflow");
+		// ACT-CLINEMM-MPS-02 SUPERSEDED ASSERTION MAPPING: this route no longer
+		// rejects the recognized Boolean flag, so the user-only sibling is now
+		// ADMITTED. Per-skill isolation and unrelated-field rejection stand.
+		expect(admitted).toContain("mps-user-workflow");
 		expect(admitted).not.toContain("mps-unknown-field");
 
 		const skillMessages = report.diagnostics
 			.filter((d) => d.scope === "skill")
 			.map((d) => d.message)
 			.join("\n");
-		expect(skillMessages).toMatch(/disable-model-invocation/);
+		expect(skillMessages).not.toMatch(/disable-model-invocation/);
 		expect(skillMessages).toMatch(/not-a-real-field/);
 		expect(report.plugins.map((p) => p.manifest.name)).toContain("mps.plugin");
 	});
@@ -354,7 +375,9 @@ describe("Q02 — strict Agent Plugin route rejects disable-model-invocation", (
 		try {
 			const ids = [...watcher.getSnapshot("skill").keys()];
 			expect(ids).toContain("mps.plugin:mps-model-discipline");
-			expect(ids.some((id) => id.includes("mps-user-workflow"))).toBe(false);
+			// ACT-CLINEMM-MPS-02 SUPERSEDED ASSERTION MAPPING: the user-only
+			// sibling is now admitted and namespaced like any other plugin skill.
+			expect(ids).toContain("mps.plugin:mps-user-workflow");
 		} finally {
 			watcher.stop();
 		}
@@ -393,12 +416,14 @@ describe("Q03 — discovery surface and freshness", () => {
 			expect(userWorkflow).toBeDefined();
 			expect(userWorkflow?.disabled).toBe(false);
 
-			// Model-facing descriptor: names only, no descriptions, no body markers.
+			// Model-facing descriptor — ACT-CLINEMM-MPS-02 SUPERSEDED ASSERTION
+			// MAPPING: the descriptor is now description-bearing for admitted
+			// ORDINARY skills, and a user-only skill is withheld from it.
 			const description = harness.tool.description ?? "";
 			expect(description).toContain("mps-model-discipline");
-			expect(description).toContain("mps-user-workflow");
+			expect(description).toContain("MPS_TRIGGER_DISCIPLINE");
+			expect(description).not.toContain("mps-user-workflow");
 			expect(description).not.toContain("mps-disabled-control");
-			expect(description).not.toContain("MPS_TRIGGER_DISCIPLINE");
 			expect(description).not.toContain("MPS_TRIGGER_WORKFLOW");
 			expect(description).not.toContain(MARK_BASELINE);
 			expect(description).not.toContain(MARK_TRUE);
@@ -422,9 +447,18 @@ describe("Q03 — discovery surface and freshness", () => {
 		]);
 		try {
 			expect(harness.tool.description).toContain("mps-model-discipline");
+			// ACT-CLINEMM-MPS-02 SUPERSEDED ASSERTION MAPPING: a newly added
+			// ORDINARY skill appears after refresh; a newly added USER-ONLY one
+			// stays out of the model-facing catalogue (and out of the model tool).
+			writeNativeSkill(harness.skillsDir, "mps-freshness-ordinary", {
+				name: "mps-freshness-ordinary",
+				description: "MPS_TRIGGER_FRESHNESS: added after refresh.",
+				marker: "MPS_BODY_FRESHNESS",
+			});
 			writeNativeSkill(harness.skillsDir, "mps-user-workflow", USER_WORKFLOW_TRUE);
 			await harness.watcher.refreshType("skill");
-			expect(harness.tool.description).toContain("mps-user-workflow");
+			expect(harness.tool.description).toContain("mps-freshness-ordinary");
+			expect(harness.tool.description).not.toContain("mps-user-workflow");
 		} finally {
 			harness.dispose();
 		}
@@ -580,16 +614,19 @@ describe("Q05 — direct model tool invocation", () => {
 			expect(ordinary).toContain("<command-args>--diagnose</command-args>");
 			expect(ordinary).toContain(MARK_BASELINE);
 
-			// KEY CHARACTERIZATION: disable-model-invocation: true does NOT prevent
-			// model tool invocation — the native route neither enforces nor hides it.
+			// ACT-CLINEMM-MPS-02 SUPERSEDED ASSERTION MAPPING: the MPS-01
+			// characterization recorded that this route STILL invoked the
+			// true-variant. The defect is repaired: the model channel now
+			// refuses it and returns no body.
 			const trueVariant = await harness.tool.execute(
 				{ skill: "mps-user-workflow" },
 				TOOL_CONTEXT,
 			);
 			expect(trueVariant).toContain(
-				"<command-name>mps-user-workflow</command-name>",
+				'Skill "mps-user-workflow" is available only through an explicit user invocation.',
 			);
-			expect(trueVariant).toContain(MARK_TRUE);
+			expect(trueVariant).not.toContain("<command-name>mps-user-workflow</command-name>");
+			expect(trueVariant).not.toContain(MARK_TRUE);
 
 			const disabled = await harness.tool.execute(
 				{ skill: "mps-disabled-control" },
@@ -638,7 +675,7 @@ describe("Q05 — direct model tool invocation", () => {
 		}
 	});
 
-	it("plugin true-variant is NOT_APPLICABLE: loader rejected it, only baseline is invocable", async () => {
+	it("plugin true-variant is admitted by the loader but refused on the model channel", async () => {
 		const searchRoot = makeRoot("q05-plugin");
 		await writePlugin(searchRoot, "mps.plugin", [
 			{
@@ -668,11 +705,17 @@ describe("Q05 — direct model tool invocation", () => {
 			);
 			expect(baseline).toContain(MARK_BASELINE);
 
+			// ACT-CLINEMM-MPS-02 SUPERSEDED ASSERTION MAPPING: the plugin route
+			// now ADMITS the recognized Boolean flag, so the true-variant is a
+			// real user-only skill and the model channel refuses it explicitly
+			// (no body, no "not found" disguise, no cross-source substitution).
 			const rejected = await tool.execute(
 				{ skill: "mps.plugin:mps-user-workflow" },
 				TOOL_CONTEXT,
 			);
-			expect(rejected).toContain("not found");
+			expect(rejected).toContain(
+				'Skill "mps-user-workflow" is available only through an explicit user invocation.',
+			);
 			expect(rejected).not.toContain(MARK_TRUE);
 		} finally {
 			watcher.stop();

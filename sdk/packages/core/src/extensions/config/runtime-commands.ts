@@ -1,5 +1,9 @@
 import { createHash } from "node:crypto";
 import { truncateSplit } from "@cline/shared";
+import {
+	isUserOnlySkillInvocation,
+	type SkillInvocationMode,
+} from "./skill-invocation-mode";
 import type {
 	SkillConfig,
 	UserInstructionConfigWatcher,
@@ -14,6 +18,13 @@ export type AvailableRuntimeCommand = {
 	instructions: string;
 	description?: string;
 	kind: RuntimeCommandKind;
+	/**
+	 * ACT-CLINEMM-MPS-02: normalized portable invocation mode for `skill`
+	 * commands. `user-only` means the command is listed for the USER but the
+	 * model channel must neither discover nor invoke it, so the host expands it
+	 * at the trusted user-command entry even when ordinary skills pass through.
+	 */
+	invocationMode?: SkillInvocationMode;
 };
 
 type CommandRecord = {
@@ -93,6 +104,12 @@ function listCommandsForKind(
 			instructions: resolveCommandInstructions(record.item, kind),
 			description: resolveCommandDescription(record.item, kind),
 			kind,
+			// ACT-CLINEMM-MPS-02: conserve the normalized invocation mode so the
+			// USER command route can tell a user-only skill from an ordinary one.
+			// Workflows have no invocation mode and carry no key.
+			...(kind === "skill" && "invocationMode" in record.item
+				? { invocationMode: record.item.invocationMode }
+				: {}),
 		}))
 		.sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
 }
@@ -156,7 +173,13 @@ export function resolveRuntimeSlashCommandFromWatcher(
 		return input;
 	}
 	if (matched.kind === "skill" && options?.expandSkillCommands === false) {
-		return input;
+		// ACT-CLINEMM-MPS-02: the pass-through exists because the `skills` tool
+		// can serve an ordinary skill later. A USER-ONLY skill can never be
+		// served by that tool, so the trusted user-command entry is the only
+		// delivery path and it expands here.
+		if (!isUserOnlySkillInvocation(matched.invocationMode)) {
+			return input;
+		}
 	}
 	return `${matched.instructions}${remainder}`;
 }

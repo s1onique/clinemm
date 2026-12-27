@@ -50,6 +50,10 @@ Run the release workflow.`,
 					description: "Use the debugging skill.",
 					instructions: "Use the debugging skill.",
 					kind: "skill",
+					// ACT-CLINEMM-MPS-02: the normalized invocation mode is now
+					// conserved on a skill command. This skill declares no
+					// `disable-model-invocation`, so it is `ordinary`.
+					invocationMode: "ordinary",
 				},
 				{
 					id: "release",

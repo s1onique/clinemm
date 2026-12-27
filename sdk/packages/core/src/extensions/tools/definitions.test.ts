@@ -78,7 +78,12 @@ describe("default skills tool", () => {
 			],
 		);
 		const tool = createSkillsTool(executor);
-		expect(tool.description).toContain("Available skills: commit, review-pr.");
+		// ACT-CLINEMM-MPS-02: the model-facing catalogue is now
+		// description-bearing and deterministically sorted. `commit` has no
+		// description, `review-pr` carries "Review a PR".
+		expect(tool.description).toContain(
+			"Available skills: commit, review-pr — Review a PR.",
+		);
 		expect(tool.description).not.toContain("disabled-skill");
 	});
 

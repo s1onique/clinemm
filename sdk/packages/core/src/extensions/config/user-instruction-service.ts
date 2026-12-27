@@ -16,6 +16,7 @@ import {
 	type UserInstructionConfigType,
 	type UserInstructionConfigWatcher,
 } from "./user-instruction-config-loader";
+import { isUserOnlySkillInvocation } from "./skill-invocation-mode";
 import {
 	type CreateUserInstructionPluginOptions,
 	createUserInstructionPlugin,
@@ -103,7 +104,10 @@ function createCombinedSkillsExecutor(
 							id.endsWith(`:${normalized}`)
 						);
 					});
-		const enabled = matches.filter(({ metadata }) => !metadata.disabled);
+		const enabled = matches.filter(
+			({ metadata }) =>
+				!metadata.disabled && !isUserOnlySkillInvocation(metadata.invocationMode),
+		);
 		if (enabled.length === 1) {
 			return enabled[0].executor(enabled[0].metadata.id, args, context);
 		}
@@ -114,7 +118,11 @@ function createCombinedSkillsExecutor(
 			return `Skill "${skillName}" is configured but disabled.`;
 		}
 		const available = entries
-			.filter(({ metadata }) => !metadata.disabled)
+			.filter(
+				({ metadata }) =>
+					!metadata.disabled &&
+					!isUserOnlySkillInvocation(metadata.invocationMode),
+			)
 			.map(({ metadata }) => metadata.id)
 			.sort((left, right) => left.localeCompare(right));
 		return available.length > 0

@@ -1,5 +1,10 @@
 import { stripUtf8Bom } from "@cline/shared";
 import YAML from "yaml";
+import {
+	DISABLE_MODEL_INVOCATION_FIELD,
+	parseSkillInvocationMode,
+	type SkillInvocationMode,
+} from "../config/skill-invocation-mode";
 
 const AGENT_SKILL_FIELDS = new Set([
 	"name",
@@ -8,6 +13,9 @@ const AGENT_SKILL_FIELDS = new Set([
 	"compatibility",
 	"metadata",
 	"allowed-tools",
+	// ACT-CLINEMM-MPS-02: the portable invocation-mode convention. Admitted as a
+	// recognized Boolean field; every OTHER unknown field is still rejected.
+	"disable-model-invocation",
 ]);
 
 const MAX_AGENT_SKILL_NAME_LENGTH = 64;
@@ -21,6 +29,11 @@ export interface AgentSkillMetadata {
 	compatibility?: string;
 	metadata?: Record<string, string>;
 	"allowed-tools"?: string;
+	/**
+	 * ACT-CLINEMM-MPS-02: normalized portable invocation mode. Absent/false
+	 * conserves ordinary behaviour; true is explicit-user-only.
+	 */
+	invocationMode?: SkillInvocationMode;
 }
 
 export interface ParsedAgentSkill {
@@ -178,6 +191,12 @@ export function parseAgentSkillMarkdown(
 	}
 	const allowedTools = requireString(parsed["allowed-tools"], "allowed-tools");
 	const metadata = parseMetadata(parsed.metadata);
+	// ACT-CLINEMM-MPS-02: recognized Boolean invocation mode. A malformed value
+	// is rejected here (never coerced), so the loader isolates and skips the
+	// skill — the incumbent strict per-skill diagnostic route.
+	const invocationMode = parseSkillInvocationMode(
+		parsed[DISABLE_MODEL_INVOCATION_FIELD],
+	);
 
 	return {
 		metadata: {
@@ -187,6 +206,7 @@ export function parseAgentSkillMarkdown(
 			...(compatibility !== undefined ? { compatibility } : {}),
 			...(metadata !== undefined ? { metadata } : {}),
 			...(allowedTools !== undefined ? { "allowed-tools": allowedTools } : {}),
+			invocationMode,
 		},
 		instructions: match[2].trim(),
 		frontmatter: parsed,

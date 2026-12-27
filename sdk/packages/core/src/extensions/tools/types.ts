@@ -10,6 +10,7 @@ import type {
 	ITelemetryService,
 	TextContent,
 } from "@cline/shared";
+import type { SkillInvocationMode } from "../config/skill-invocation-mode";
 import type {
 	ApplyPatchInput,
 	EditFileInput,
@@ -365,6 +366,12 @@ export interface SkillsExecutorSkillMetadata {
 	description?: string;
 	/** True when configured but intentionally disabled */
 	disabled: boolean;
+	/**
+	 * ACT-CLINEMM-MPS-02: normalized portable invocation mode. Absent means
+	 * `ordinary`; `user-only` records are withheld from the model-facing
+	 * metadata projection by the executor that produces it.
+	 */
+	invocationMode?: SkillInvocationMode;
 }
 
 /**

@@ -26,6 +26,11 @@ import {
 } from "../agent-plugin";
 import { resolveAgentPluginSkillDirectories } from "../plugin/plugin-config-loader";
 import {
+	DISABLE_MODEL_INVOCATION_FIELD,
+	parseSkillInvocationMode,
+	type SkillInvocationMode,
+} from "./skill-invocation-mode";
+import {
 	type UnifiedConfigDefinition,
 	type UnifiedConfigFileCandidate,
 	type UnifiedConfigFileContext,
@@ -55,6 +60,14 @@ export interface SkillConfig {
 	name: string;
 	description?: string;
 	disabled?: boolean;
+	/**
+	 * ACT-CLINEMM-MPS-02: normalized portable skill invocation mode, derived
+	 * once at this metadata boundary from the recognized Boolean
+	 * `disable-model-invocation` frontmatter field. Absent means `ordinary`
+	 * (both model- and user-invocable). `user-only` means the model channel
+	 * must neither discover nor invoke it; only an explicit user command may.
+	 */
+	invocationMode?: SkillInvocationMode;
 	instructions: string;
 	frontmatter: Record<string, unknown>;
 	source?: {
@@ -368,6 +381,13 @@ export function parseSkillConfigFromMarkdown(
 	if (!name) {
 		throw new Error("Missing skill name.");
 	}
+	// ACT-CLINEMM-MPS-02: the recognized Boolean invocation-mode field is
+	// normalized ONCE here. A malformed value (quoted "true", 0, null, mapping,
+	// sequence) throws, so the record is never admitted as an ordinary skill —
+	// the incumbent parse-error diagnostic route drops it from the snapshot.
+	const invocationMode = parseSkillInvocationMode(
+		data[DISABLE_MODEL_INVOCATION_FIELD],
+	);
 
 	return {
 		name,
@@ -375,6 +395,7 @@ export function parseSkillConfigFromMarkdown(
 		disabled:
 			parseBooleanField(data.disabled, "disabled") ??
 			(parseBooleanField(data.enabled, "enabled") === false ? true : undefined),
+		invocationMode,
 		instructions,
 		frontmatter: data,
 	};
@@ -652,6 +673,9 @@ export function createSkillsConfigDefinition(
 			return {
 				name: parsed.metadata.name,
 				description: parsed.metadata.description,
+				// ACT-CLINEMM-MPS-02: conserve the normalized mode through the
+				// agent-plugin projection — never re-derive it from raw text.
+				invocationMode: parsed.metadata.invocationMode,
 				instructions: parsed.instructions,
 				frontmatter: parsed.frontmatter,
 				source: {

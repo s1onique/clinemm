@@ -17,6 +17,7 @@ import {
 	type InternalExecutionCapability,
 	type ITelemetryService,
 	isAgentRuntimeControlConditionCarrier,
+	truncateSplit,
 	validateWithZod,
 	zodToJsonSchema,
 } from "@cline/shared";
@@ -1465,11 +1466,9 @@ export function createSkillsTool(
 
 	Object.defineProperty(tool, "description", {
 		get() {
-			const skills = executor.configuredSkills
-				?.filter((s) => !s.disabled)
-				.map((s) => (s.id.includes(":") ? s.id : s.name));
-			if (skills && skills.length > 0) {
-				return `${baseDescription} Available skills: ${skills.join(", ")}.`;
+			const catalogue = formatSkillsCatalogue(executor.configuredSkills);
+			if (catalogue) {
+				return `${baseDescription} Available skills: ${catalogue}.`;
 			}
 			return baseDescription;
 		},
@@ -1478,6 +1477,81 @@ export function createSkillsTool(
 	});
 
 	return tool;
+}
+
+/**
+ * ACT-CLINEMM-MPS-02: compact description length and aggregate catalogue budget
+ * for the MODEL-facing skills descriptor. `MAX_SKILL_DESCRIPTION_CHARS` reuses
+ * the incumbent `truncateSplit` default (100) already used for runtime-command
+ * descriptions; the aggregate budget bounds the whole `Available skills:` list.
+ */
+const MAX_SKILL_DESCRIPTION_CHARS = 100;
+const MAX_SKILL_CATALOGUE_CHARS = 1200;
+
+/**
+ * Render the MODEL-facing discovery catalogue for the `skills` tool.
+ *
+ * - Only entries that are NOT disabled are considered; a `user-only` record is
+ *   already withheld from the metadata projection by its executor.
+ * - Each entry is `<addressable id> — <compact description>`; the description
+ *   is omitted when the skill has none.
+ * - Ordering is deterministic: addressable id, then record id.
+ * - Descriptions are added greedily while the aggregate budget allows. Once the
+ *   budget is exhausted the remaining entries are STILL LISTED by name — adding
+ *   descriptions must never silently remove an addressable ordinary skill.
+ * - The body is NEVER projected; only the compact description is.
+ */
+export function formatSkillsCatalogue(
+	entries:
+		| ReadonlyArray<{
+				id: string;
+				name: string;
+				description?: string;
+				disabled: boolean;
+		  }>
+		| undefined,
+): string | undefined {
+	const addressable = (entries ?? [])
+		.filter((entry) => !entry.disabled)
+		.map((entry) => ({
+			address: entry.id.includes(":") ? entry.id : entry.name,
+			description: entry.description?.trim() || undefined,
+		}))
+		.filter((entry) => entry.address.length > 0)
+		.sort(
+			(a, b) =>
+				a.address.localeCompare(b.address) ||
+				a.description?.localeCompare(b.description ?? "") ||
+				0,
+		);
+	if (addressable.length === 0) {
+		return undefined;
+	}
+	let used = 0;
+	let descriptionsExhausted = false;
+	const rendered = addressable.map((entry, index) => {
+		const separator = index === 0 ? 0 : 2; // ", "
+		if (!entry.description || descriptionsExhausted) {
+			used += separator + entry.address.length;
+			return entry.address;
+		}
+		const compact = truncateSplit(
+			entry.description,
+			".",
+			MAX_SKILL_DESCRIPTION_CHARS,
+		);
+		const candidate = separator + entry.address.length + 3 + compact.length; // " — "
+		if (used + candidate > MAX_SKILL_CATALOGUE_CHARS) {
+			// Deterministic omission policy: from this entry on, only the
+			// addressable name is listed.
+			descriptionsExhausted = true;
+			used += separator + entry.address.length;
+			return entry.address;
+		}
+		used += candidate;
+		return `${entry.address} — ${compact}`;
+	});
+	return rendered.join(", ");
 }
 
 /**

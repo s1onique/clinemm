@@ -6,6 +6,11 @@ import {
 	type SkillsExecutorWithMetadata,
 } from "../tools";
 import { listAvailableRuntimeCommandsFromWatcher } from "./runtime-commands";
+import {
+	isSkillModelAdmissible,
+	isUserOnlySkillInvocation,
+	type SkillInvocationMode,
+} from "./skill-invocation-mode";
 import type {
 	SkillConfig,
 	UserInstructionConfigWatcher,
@@ -20,6 +25,8 @@ type SkillsExecutorMetadataItem = {
 	name: string;
 	description?: string;
 	disabled: boolean;
+	/** ACT-CLINEMM-MPS-02: normalized portable invocation mode. */
+	invocationMode?: SkillInvocationMode;
 };
 
 type ConfiguredSkill = SkillsExecutorMetadataItem & {
@@ -124,6 +131,7 @@ export function getConfiguredSkillsFromWatcher(
 				name: skill.name.trim(),
 				description: skill.description?.trim(),
 				disabled: skill.disabled === true,
+				invocationMode: skill.invocationMode,
 				skill,
 			};
 		})
@@ -135,7 +143,9 @@ function listAvailableSkillNames(
 	allowedSkillNames?: ReadonlyArray<string>,
 ): string[] {
 	return getConfiguredSkillsFromWatcher(watcher, allowedSkillNames)
-		.filter((skill) => !skill.disabled)
+		// ACT-CLINEMM-MPS-02: the suggestion list is MODEL-facing, so a
+		// disabled OR user-only record is never offered.
+		.filter((skill) => isSkillModelAdmissible(skill))
 		.map((skill) => skill.name.trim())
 		.filter((name) => name.length > 0)
 		.sort((a, b) => a.localeCompare(b));
@@ -163,6 +173,14 @@ function resolveSkillRecord(
 				error: `Skill "${skill.name}" is configured but disabled.`,
 			};
 		}
+		// ACT-CLINEMM-MPS-02: a user-only skill is refused on the MODEL
+		// channel. The refusal returns no body and does not fall through to a
+		// same-named record from another source.
+		if (isUserOnlySkillInvocation(exact.invocationMode)) {
+			return {
+				error: `Skill "${skill.name}" is available only through an explicit user invocation.`,
+			};
+		}
 		return { id: exact.id, skill };
 	}
 
@@ -181,6 +199,13 @@ function resolveSkillRecord(
 
 	if (enabledSuffixMatches.length === 1) {
 		const { id, skill } = enabledSuffixMatches[0];
+		// ACT-CLINEMM-MPS-02: the bare-name route must NOT redirect a denied
+		// user-only identity to a different same-name record.
+		if (!isSkillModelAdmissible(enabledSuffixMatches[0])) {
+			return {
+				error: `Skill "${skill.name}" is available only through an explicit user invocation.`,
+			};
+		}
 		return { id, skill };
 	}
 	if (enabledSuffixMatches.length > 1) {
@@ -237,9 +262,13 @@ export function createUserInstructionSkillsExecutor(
 
 	Object.defineProperty(executor, "configuredSkills", {
 		get: () =>
-			getConfiguredSkillsFromWatcher(watcher, allowedSkillNames).map(
-				({ skill: _skill, ...metadata }) => metadata,
-			),
+			getConfiguredSkillsFromWatcher(watcher, allowedSkillNames)
+				// ACT-CLINEMM-MPS-02: this metadata projection is what the
+				// model-facing skills descriptor is built from. Disabled and
+				// user-only records are withheld from it; the raw watcher
+				// snapshot and the user command list keep them intact.
+				.filter((entry) => !isUserOnlySkillInvocation(entry.invocationMode))
+				.map(({ skill: _skill, ...metadata }) => metadata),
 		enumerable: true,
 		configurable: false,
 	});

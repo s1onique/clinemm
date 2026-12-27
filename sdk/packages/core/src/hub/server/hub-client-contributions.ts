@@ -44,6 +44,10 @@ import type {
 } from "../../extensions/config";
 import { normalizeRuntimeCommandName } from "../../extensions/config/runtime-commands";
 import { formatSkillInvocation } from "../../extensions/config/user-instruction-plugin";
+import {
+	isUserOnlySkillInvocation,
+	type SkillInvocationMode,
+} from "../../extensions/config/skill-invocation-mode";
 import type { ToolExecutors } from "../../extensions/tools";
 import {
 	createSkillsTool,
@@ -292,6 +296,14 @@ function configuredSkills(
 					? record.item.description
 					: undefined,
 			disabled: record.item.disabled === true,
+			// ACT-CLINEMM-MPS-02: conserve the normalized invocation mode across
+			// the snapshot transport — the snapshot carries the SkillConfig with
+			// its `invocationMode`, so the receiving route applies the same
+			// policy as the direct service.
+			invocationMode:
+				"invocationMode" in record.item
+					? (record.item.invocationMode as SkillInvocationMode | undefined)
+					: undefined,
 			skill: record.item,
 		}))
 		.filter((entry) => isSkillAllowed(entry.id, entry.name, allowed));
@@ -310,6 +322,15 @@ function createSnapshotSkillsExecutor(
 				entry.id.endsWith(`:${normalized}`),
 		);
 		const enabled = matches.filter((entry) => !entry.disabled);
+		// ACT-CLINEMM-MPS-02: the hub snapshot route is a MODEL channel too. A
+		// user-only record is never model-invoked here, and the denial is final
+		// — it does not fall back to a same-named record from another source.
+		const userOnly = enabled.filter((entry) =>
+			isUserOnlySkillInvocation(entry.invocationMode),
+		);
+		if (userOnly.length > 0) {
+			return `Skill "${userOnly[0].name}" is available only through an explicit user invocation.`;
+		}
 		if (enabled.length !== 1) {
 			return enabled.length > 1
 				? `Skill "${skillName}" is ambiguous. Use one of: ${enabled.map((entry) => entry.id).join(", ")}`
@@ -321,9 +342,11 @@ function createSnapshotSkillsExecutor(
 
 	Object.defineProperty(executor, "configuredSkills", {
 		get: () =>
-			configuredSkills(snapshot, allowedSkillNames).map(
-				({ skill: _skill, ...metadata }) => metadata,
-			),
+			configuredSkills(snapshot, allowedSkillNames)
+				// ACT-CLINEMM-MPS-02: the model-facing metadata projection must not
+				// disclose a user-only record.
+				.filter((entry) => !isUserOnlySkillInvocation(entry.invocationMode))
+				.map(({ skill: _skill, ...metadata }) => metadata),
 		enumerable: true,
 	});
 	return executor;

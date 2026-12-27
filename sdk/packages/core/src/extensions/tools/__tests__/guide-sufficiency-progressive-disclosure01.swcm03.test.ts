@@ -907,7 +907,11 @@ describe("D: configured-agent skill-scope via real DefaultRuntimeBuilder", () =>
 		const desc = String(
 			(skillsTool as { description?: unknown })?.description ?? "",
 		);
-		expect(desc).toMatch(/Available skills:\s*review\s*\.?\s*$/);
+		// ACT-CLINEMM-MPS-02: the model-facing catalogue is now
+		// description-bearing. `review` carries "Code review guidance".
+		expect(desc).toMatch(
+			/Available skills:\s*review — Code review guidance\s*\.?\s*$/,
+		);
 		expect(desc).not.toContain("deploy");
 	});
 

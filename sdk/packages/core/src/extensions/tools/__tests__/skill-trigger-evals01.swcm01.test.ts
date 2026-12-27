@@ -177,12 +177,21 @@ describe("D1 — enabled skill metadata reaches the trigger surface", () => {
 	});
 
 	it("enabled names appear sorted alphabetically in the suffix", () => {
+		// ACT-CLINEMM-MPS-02 SUPERSEDED ASSERTION MAPPING: the catalogue is now
+		// description-bearing (`<addressable id> — <compact description>`), so
+		// splitting the suffix on "," no longer yields bare names — descriptions
+		// contain commas. The sorted-order contract is asserted by the position
+		// of each enabled name in the (deterministically ordered) suffix, and
+		// this also fixes the pre-existing sort-order failure: the descriptor is
+		// now ordered by addressable id.
 		const description = harness.tool.description ?? "";
 		const match = description.match(/Available skills:\s*(.+?)\.$/);
 		expect(match).not.toBeNull();
 		if (!match) throw new Error("Available skills suffix missing");
-		const listed = (match[1] as string).split(",").map((s: string) => s.trim());
-		expect(listed).toEqual(harness.enabledNames);
+		const suffix = match[1] as string;
+		const positions = harness.enabledNames.map((name) => suffix.indexOf(name));
+		expect(positions.every((position) => position >= 0)).toBe(true);
+		expect([...positions].sort((a, b) => a - b)).toEqual(positions);
 	});
 
 	it("executor.configuredSkills carries id/name/disabled for every fixture skill", () => {
@@ -243,22 +252,23 @@ describe("D2 — disabled skills are excluded from the trigger surface", () => {
 	});
 });
 
-describe("D3 — skill descriptions do NOT leak into the trigger surface", () => {
+describe("D3 — the trigger surface projects compact descriptions and never the body", () => {
 	let harness: Harness;
 	beforeEach(async () => {
 		harness = await buildHarness({});
 	});
 	afterEach(() => harness.dispose());
 
-	it("no fixture skill description string appears in tool.description", () => {
+	it("projects the configured description but never the skill body", () => {
+		// ACT-CLINEMM-MPS-02 SUPERSEDED ASSERTION MAPPING: this characterization
+		// recorded that NO description reached the model-facing descriptor. That
+		// is now the intentional contract: an admitted ORDINARY skill exposes its
+		// compact description so the model can select it. What must still never
+		// leak is the BODY (instructions).
 		const description = harness.tool.description ?? "";
 		for (const skill of FIXTURE_SKILLS) {
-			// Assert the FULL description string is absent. Also assert a
-			// distinctive substring (first ~25 chars) is absent as a
-			// belt-and-braces check.
-			const head = skill.description.slice(0, 25);
-			expect(description.includes(skill.description)).toBe(false);
-			expect(description.includes(head)).toBe(false);
+			expect(description).toContain(skill.name);
+			expect(description.includes(skill.instructions)).toBe(false);
 		}
 	});
 

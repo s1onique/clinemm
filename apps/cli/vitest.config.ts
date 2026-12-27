@@ -5,6 +5,25 @@ import { defineConfig } from "vitest/config";
 const rootDir = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
+	// ACT-CLINEMM-MPS-02: test-only dependency resolution treatment, reusing the
+	// incumbent fix that `sdk/packages/core/vitest.config.ts` and
+	// `apps/vscode/vitest.config.ts` already carry for the same cause.
+	//
+	// `sdk/packages/shared/src/agents/types.ts` calls `z.object(...)` at module
+	// scope and its barrel is re-exported through `@cline/core`. Without an
+	// explicit zod pre-bundle, Vite resolves zod's CJS entry and the namespace
+	// import (`import { z } from "zod"`) yields `undefined` under ESM-style
+	// import, so the CLI suite dies at import time with
+	// `TypeError: undefined is not an object (evaluating 'z.enum')`.
+	// `optimizeDeps` pre-bundles zod and `ssr.noExternal` forces the named-export
+	// ESM shape so the destructured `z` resolves.
+	optimizeDeps: {
+		include: ["zod"],
+		force: true,
+	},
+	ssr: {
+		noExternal: ["zod"],
+	},
 	resolve: {
 		alias: [
 			{

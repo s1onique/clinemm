@@ -195,8 +195,14 @@ export function expandSlashCommands(
 		// typed command. Builtins (e.g. /deep-planning) are declared as kind
 		// "skill" but are not served by that tool, so they keep expanding —
 		// as do workflows.
+		//
+		// ACT-CLINEMM-MPS-02: a USER-ONLY skill (`disable-model-invocation:
+		// true`) can never be served by that tool, so the pass-through above
+		// would strand it. It expands here, at the trusted user-command entry.
 		if (command.kind === "skill" && !command.id.startsWith("builtin:")) {
-			continue
+			if (command.invocationMode !== "user-only") {
+				continue
+			}
 		}
 		const start = (match.index ?? 0) + match[1].length
 		const end = start + token.length
