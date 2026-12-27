@@ -1,0 +1,12 @@
+{
+ "requiredRows": 9,
+ "executedRows": 0,
+ "comparedFields": 0,
+ "passedFields": 0,
+ "problems": [
+  "observed:raw: approvalRequestId is NOT distinct from runId (identity collapse)"
+ ],
+ "mismatches": 0,
+ "status": "RED",
+ "rows": []
+}

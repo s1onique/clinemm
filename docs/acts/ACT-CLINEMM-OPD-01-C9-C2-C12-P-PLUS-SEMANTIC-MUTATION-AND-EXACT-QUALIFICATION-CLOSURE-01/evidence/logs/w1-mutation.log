@@ -1,0 +1,29 @@
+CLOSURE_MEMBERS=14
+== POSITIVE CONTROL (unmutated) ==
+BASE|model_verify|opd01c9c2c11.p-plus-decision-terminal-successor.dfy|exit=0|classify=NOT_REJECTED|Dafny program verifier finished with 10 verified, 0 errors
+BASE|harness_build|opd01c9c2c11.p-plus-decision-terminal-successor.harness.dfy|exit=0|Dafny program verifier finished with 2 verified, 0 errors
+BASE|oracle_run|exit=0|rows=9 fields=216|js_bytes=229791|js_sha256=d3e3914c1a2d2caabd12ac1f33982c6b067a47db995fbdb104f0ef2d91c303c4
+
+== SEMANTIC MUTANTS (model-level: explicit dafny verify of the mutated model) ==
+M1|PROOF_KILL|live-slot guard removed from OpDecisionYes|verify_exit=4|Dafny program verifier finished with 9 verified, 1 error|opd01c9c2c11.p-plus-decision-terminal-successor.dfy(249,2): Error: a postcondition could not be proved on this return path|mut_sha256=d7a01314e2d2718a1dd1dadb979d953121143c63837defe502eb447c003dbb89|base_sha256=6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc|MUTATION_ANCHOR_COUNT=1
+M1|EDIT|old=[if o.c9.approvalSlot == 0 then o]|new=[if false then o]
+M5|PROOF_KILL|owner equality removed from OpTerminal condition|verify_exit=4|Dafny program verifier finished with 9 verified, 1 error|opd01c9c2c11.p-plus-decision-terminal-successor.dfy(308,2): Error: a postcondition could not be proved on this return path|mut_sha256=9bfd3c012e0d03fe86d94b6373a7b0cba0ebd254a5a3d4c3bb00bd23b0aad4c2|base_sha256=6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc|MUTATION_ANCHOR_COUNT=1
+M5|EDIT|old=[if occ == C5.OwnerOcc(o.c9.comp) && occ != 0 then]|new=[if occ != 0 then]
+M3|NOT_REJECTED|ORIGINAL: guard dropped but executor := 1 saturates (expect equivalence)|verify_exit=0|Dafny program verifier finished with 10 verified, 0 errors||mut_sha256=aa0d0c1d4006a0c93f1dfe899a349cf424e8c9db4eaeeb075575ba166f63d599|base_sha256=6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc|MUTATION_ANCHOR_COUNT=1
+M3|EDIT|old=[if o.decisionApproved && o.c9.executor == 0 then]|new=[if o.decisionApproved then]
+M2|PROOF_KILL|duplicate consumption: slot not cleared by the resolve|verify_exit=4|Dafny program verifier finished with 8 verified, 2 errors|opd01c9c2c11.p-plus-decision-terminal-successor.dfy(235,2): Error: a postcondition could not be proved on this return path|mut_sha256=93c4873711dbd980947db88374229dd2b75b07d5fd068a9bc261d014bdd1158d|base_sha256=6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc|MUTATION_ANCHOR_COUNT=1
+M2|EDIT|old=[approvalSlot := 0,]|new=[approvalSlot := o.c9.approvalSlot,]
+M4|PROOF_KILL|spurious extra committed write on the same-run continuation|verify_exit=4|Dafny program verifier finished with 9 verified, 1 error|opd01c9c2c11.p-plus-decision-terminal-successor.dfy(290,2): Error: a postcondition could not be proved on this return path|mut_sha256=77dddfc4470f669afbd7d758396e597e88f80f828aa99a83a57107f258d68df4|base_sha256=6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc|MUTATION_ANCHOR_COUNT=1
+M4|EDIT|old=[emitted := o.c9.emitted + 1,]|new=[emitted := o.c9.emitted + 1, normWrites := o.c9.normWrites + 1,]
+M6|PROOF_KILL|wrong terminal phase mapping (yield branch -> streaming)|verify_exit=4|Dafny program verifier finished with 9 verified, 1 error|opd01c9c2c11.p-plus-decision-terminal-successor.dfy(334,2): Error: a postcondition could not be proved on this return path|mut_sha256=e63cb562815434a2ad50224152484d3552fb58a467734523edc94606e986b64c|base_sha256=6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc|MUTATION_ANCHOR_COUNT=1
+M6|EDIT|old=[phase := PhaseAwaitingFollowup(),]|new=[phase := M9.PhaseStreaming(),]
+M7|PROOF_KILL|duplicate effective settlement multiplicity|verify_exit=4|Dafny program verifier finished with 8 verified, 2 errors|opd01c9c2c11.p-plus-decision-terminal-successor.dfy(334,2): Error: a postcondition could not be proved on this return path|mut_sha256=658322418e1a3288173dad61e3bf9dbb35c5ab787da6e0280f347055243fcc1b|base_sha256=6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc|MUTATION_ANCHOR_COUNT=1
+M7|EDIT|old=[o.terminalRejected, 1, o.settledWlog + [WTerminalYield()])]|new=[o.terminalRejected, 2, o.settledWlog + [WTerminalYield()])]
+
+== M8 HARNESS-LEVEL NONEXERCISE CONTROL ==
+M8|harness_verify_exit=0|classify=NOT_REJECTED|build_exit=0|mut_sha256=2d0a522d516a8877912b7d15292826d256e2f36453e313d38aba93906d344d41|base_sha256=cb876eecfb5ec549970ee6a6b36eb0fbd895929c73a5d6875d28160cb310bbd7|Dafny program verifier finished with 2 verified, 0 errors
+M8_COMPILED|run_exit=0|rows=9 fields=216|mut_sha256=2d0a522d516a8877912b7d15292826d256e2f36453e313d38aba93906d344d41
+
+== EXACT RESTORE CHECK ==
+RESTORE|BYTE_EXACT|members=14
+REPO_CLOSURE|UNTOUCHED|members=14

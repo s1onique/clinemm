@@ -1,0 +1,20 @@
+CLOSURE_MEMBERS=14+2(c12)
+== C12 SUCCESSOR POSITIVE CONTROL ==
+C12_BASE|verify|opd01c9c2c12.p-plus-executor-admission-successor.dfy|exit=0|classify=NOT_REJECTED|Dafny program verifier finished with 4 verified, 0 errors
+C12_BASE|verify|opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy|exit=0|classify=NOT_REJECTED|Dafny program verifier finished with 2 verified, 0 errors
+C12_BASE|sha256|model=f6f9f9d466b1ddf19511d03ae9b4a1dc60832ab52120f5bd52888bc1a4ccbcb6|harness=17b4562d6d973f1f5b7269cc3303922b39c30f12852ab50cd4fabb4c1d292ff2
+
+== ROW-IDENTITY: C11 oracle vs C12 oracle (same frozen schema) ==
+BUILD|c11_exit=0|c12_exit=0
+ORACLE|c11_run_exit=0|rows=9 fields=216
+ORACLE|c12_run_exit=0|rows=9 fields=216|c12_js_bytes=235487|c12_js_sha256=866e79041f64b6c68f4b0af9f29ad4f3787e6fe873b594ad55d3451df9e3e26e
+ROW_IDENTITY|BYTE_IDENTICAL|sha256=e6f8dc71e852894d35618983cf05d57b5b6b7ae804961a0d7bad542b049116dc
+
+== M3 REPLACEMENT: duplicate guard removed from the ADDITIVE admission count ==
+M3R|PROOF_KILL|duplicate guard dropped on additive admission count|verify_exit=4|Dafny program verifier finished with 3 verified, 1 error|mut_sha256=07b16079b7a6a11111b81e38c93058cd171339de56a6d089b49a7f6ff544e5a8|base_sha256=f6f9f9d466b1ddf19511d03ae9b4a1dc60832ab52120f5bd52888bc1a4ccbcb6|MUTATION_ANCHOR_COUNT=1
+M3R|EDIT|old=[if o.decisionApproved && o.c9.executor == 0 then]|new=[if o.decisionApproved then]
+M3R|FIRST_ERROR|opd01c9c2c12.p-plus-executor-admission-successor.dfy(129,2): Error: a postcondition could not be proved on this return path
+M3R|compiled|build_exit=4|note=proof-killed model does not compile; verifier is NOT disabled
+
+== REPO CLOSURE UNTOUCHED ==
+REPO_CLOSURE|UNTOUCHED|members=16

@@ -1,0 +1,36 @@
+== FRESH GREEN BASELINE ==
+BUILD|exit=0|Dafny program verifier finished with 2 verified, 0 errors
+ORACLE|exit=0|rows=9 fields=216|sha256=e6f8dc71e852894d35618983cf05d57b5b6b7ae804961a0d7bad542b049116dc
+WITNESS|vitest_exit=0| Tests 1 passed (1)
+WITNESS|sha256=b9bf8479d2e651b2f901c988f7174017d466474d26db3d2ee3041823a21e489c
+GENERATION_RUN_ID|c12gen-20261227T180719Z-92931
+
+== SUBJECT ADMISSION (independent of raw-identifier coherence) ==
+ADMIT_POSITIVE|exit=0|ADMISSION_ACCEPTED subjectHead=4c251ff1a467c2f19a4c179c27dca8b1855117c4 subjectTree=ef493f6166003fb654eedf8b436a40b5951f37bd generationRunId=c12gen-20261227T180719Z-92931
+
+== POSITIVE COMPARATOR (fresh GREEN baseline) ==
+POSITIVE|exit=0|status=GREEN requiredRows=9 executedRows=9 comparedFields=216 passedFields=216 problems=0 mismatches=0 rows=9
+
+== ADMISSION CONTROLS K09 (first) then K01..K14 ==
+K09|REJECTED_INTENDED|stale/collapsed raw identity (approvalRequestId := that block's runId)|exit=1|status=RED rows=0 executedRows=0 comparedFields=0 passedFields=0 problems=1 mismatches=0|HIT=observed:raw: approvalRequestId is NOT distinct from runId (identity collapse)|FIRST=observed:raw: approvalRequestId is NOT distinct from runId (identity collapse)|transform=CHANGED=yes occurrences=1 | approvalRequestId := that block's runId ('run_6eXCfRsz')
+K01|REJECTED_INTENDED|duplicate row id|exit=1|status=RED rows=9 executedRows=8 comparedFields=192 passedFields=192 problems=3 mismatches=0|HIT=observed:C11_POS_04_APPROVAL_RESOLVED_YES_CONSUMED: DUPLICATE row id|FIRST=observed:C11_POS_04_APPROVAL_RESOLVED_YES_CONSUMED: DUPLICATE row id|transform=CHANGED=yes occurrences=1 | row 05 id rewritten to the row 04 id (duplicate row id)
+K02|REJECTED_INTENDED|missing required row|exit=1|status=RED rows=9 executedRows=8 comparedFields=192 passedFields=192 problems=2 mismatches=0|HIT=observed: missing required row "C11_POS_06_SAME_RUN_CONTINUATION"|FIRST=observed: missing required row "C11_POS_06_SAME_RUN_CONTINUATION"|transform=CHANGED=yes occurrences=1 | the C11_POS_06 row line was removed
+K03|REJECTED_INTENDED|extra row outside the roster|exit=1|status=RED rows=9 executedRows=9 comparedFields=216 passedFields=216 problems=1 mismatches=0|HIT=observed:C11_POS_99_EXTRA: row id is NOT in the declared roster (extra row)|FIRST=observed:C11_POS_99_EXTRA: row id is NOT in the declared roster (extra row)|transform=CHANGED=yes occurrences=1 | an undeclared extra row C11_POS_99_EXTRA was appended
+K04|REJECTED_INTENDED|wrong roster order (rows 04 and 05 swapped)|exit=1|status=RED rows=9 executedRows=9 comparedFields=216 passedFields=214 problems=2 mismatches=2|HIT=observed: row order ["C11_POS_00_PRE_ACTIVATION","C11_POS_01_ACTIVATED_STREAMING","C11_POS_02_BOUND_A_PRE_APPROVAL","C11_POS_03_LIVE_APPROVAL_MINTED","C11_POS_0|FIRST=observed:C11_POS_05_EXECUTOR_ADMITTED:executor: value 0 is BELOW the declared floor 1|transform=CHANGED=yes occurrences=1 | the row 04 and row 05 identities were swapped (row order defect)
+K05|REJECTED_INTENDED|non-natural type in a nat field|exit=1|status=RED rows=9 executedRows=9 comparedFields=216 passedFields=215 problems=1 mismatches=1|HIT=observed:C11_POS_02_BOUND_A_PRE_APPROVAL:gen: expected a natural, got "x"|FIRST=observed:C11_POS_02_BOUND_A_PRE_APPROVAL:gen: expected a natural, got "x"|transform=CHANGED=yes occurrences=1 | gen=2 was rewritten to gen=x (non-natural)
+K06|REJECTED_INTENDED|out-of-enum phase value|exit=1|status=RED rows=9 executedRows=9 comparedFields=216 passedFields=215 problems=1 mismatches=1|HIT=observed:C11_POS_01_ACTIVATED_STREAMING:phase: value "bogus" is outside the closed vocabulary|FIRST=observed:C11_POS_01_ACTIVATED_STREAMING:phase: value "bogus" is outside the closed vocabulary|transform=CHANGED=yes occurrences=1 | phase=streaming was rewritten to phase=bogus
+K07|REJECTED_INTENDED|duplicate field key|exit=1|status=RED rows=9 executedRows=9 comparedFields=216 passedFields=216 problems=1 mismatches=0|HIT=observed:C11_POS_02_BOUND_A_PRE_APPROVAL: DUPLICATE field key "gen"|FIRST=observed:C11_POS_02_BOUND_A_PRE_APPROVAL: DUPLICATE field key "gen"|transform=CHANGED=yes occurrences=1 | the gen field key was duplicated in one row
+K08|REJECTED_INTENDED|undeclared extra field|exit=1|status=RED rows=9 executedRows=9 comparedFields=216 passedFields=216 problems=2 mismatches=0|HIT=observed:C11_POS_02_BOUND_A_PRE_APPROVAL: UNDECLARED field "extra"|FIRST=observed:C11_POS_02_BOUND_A_PRE_APPROVAL: UNDECLARED field "extra"|transform=CHANGED=yes occurrences=1 | an undeclared field |extra=1 was appended to one row
+K10|REJECTED_INTENDED|valid-shaped wrong owner identity|exit=1|status=RED rows=9 executedRows=9 comparedFields=216 passedFields=215 problems=1 mismatches=1|HIT=observed:C11_POS_02_BOUND_A_PRE_APPROVAL:ownerOcc: value 0 is BELOW the declared floor 11|FIRST=observed:C11_POS_02_BOUND_A_PRE_APPROVAL:ownerOcc: value 0 is BELOW the declared floor 11|transform=CHANGED=yes occurrences=1 | ownerOcc=11 was rewritten to ownerOcc=0
+K11|REJECTED_INTENDED|valid-shaped wrong approval decision|exit=1|status=RED rows=9 executedRows=9 comparedFields=216 passedFields=215 problems=0 mismatches=1|HIT=mismatch:approved exp=yes obs=no|FIRST=mismatch-only|transform=CHANGED=yes occurrences=1 | approved=yes was rewritten to approved=no
+K12|REJECTED_INTENDED|valid-shaped wrong terminal writer|exit=1|status=RED rows=9 executedRows=9 comparedFields=216 passedFields=215 problems=0 mismatches=1|HIT=mismatch:writer exp=session-event-turn-complete-resumable-straggler-preserve obs=unknown-legacy-writer|FIRST=mismatch-only|transform=CHANGED=yes occurrences=1 | the terminal writer was replaced by unknown-legacy-writer
+K13|REJECTED_INTENDED|duplicate settlement multiplicity (2)|exit=1|status=RED rows=9 executedRows=9 comparedFields=216 passedFields=215 problems=0 mismatches=1|HIT=mismatch:settlements exp=1 obs=2|FIRST=mismatch-only|transform=CHANGED=yes occurrences=1 | settlements=1 was rewritten to settlements=2
+K14|REJECTED_INTENDED|zero settlement (floor violation + mismatch)|exit=1|status=RED rows=9 executedRows=9 comparedFields=216 passedFields=215 problems=1 mismatches=1|HIT=observed:C11_POS_08_EFFECTIVE_COMMITTED_SETTLEMENT:settlements: value 0 is BELOW the declared floor 1|FIRST=observed:C11_POS_08_EFFECTIVE_COMMITTED_SETTLEMENT:settlements: value 0 is BELOW the declared floor 1|transform=CHANGED=yes occurrences=1 | settlements=1 was rewritten to settlements=0
+
+== COHERENT-BUT-STALE SUBJECT/ORACLE RECEIPT REFUSAL (ahead of comparison) ==
+ADMIT_STALE_SUBJECT|exit=1|ADMISSION_REFUSED|  - subjectHead 28db4e0c77d15f6f48e9a5c526e32de3f95ebb04 is not the actual HEAD 4c251ff1a467c2f19a4c179c27dca8b1855117c4 (STALE subject)
+ADMIT_STALE_RUN|exit=1|ADMISSION_REFUSED|  - generationRunId c12gen-00000000T000000Z-0 is not the current run c12gen-20261227T180719Z-92931 (stale receipt)
+ADMIT_UNBOUND_ORACLE|exit=1|ADMISSION_REFUSED|  - expected artefact hash 3dddaddae68e2d50b3dac3b894b315a8bc56cade3e4b4406704fb3fc0fc8e7e4 != receipt e6f8dc71e852894d35618983cf05d57b5b6b7ae804961a0
+
+CONTROLS_EVALUATED=14|CONTROLS_REJECTED_AT_INTENDED=14|ADMIT_ACCEPTED=1|ADMIT_REFUSED_CONTROLS=3|POSITIVE_GREEN=1
+W2_STATUS|COMPLETE|all 14 controls rejected at their intended condition; positive GREEN; 3 stale/unbound admission refusals

@@ -1,0 +1,23 @@
+ACT_ID=ACT-CLINEMM-OPD-01-C9-C2-C12-P-PLUS-SEMANTIC-MUTATION-AND-EXACT-QUALIFICATION-CLOSURE-01
+SEALED_AT=2026-12-27T18:21:33Z
+SUBJECT_HEAD=4c251ff1a467c2f19a4c179c27dca8b1855117c4
+SUBJECT_TREE=ef493f6166003fb654eedf8b436a40b5951f37bd
+BRANCH=main
+SCRATCH_ROOT=/tmp/opd01c9c2c12q.hsxBQCJW
+--- qualification subject anchors (sha256, repo working tree) ---
+f6f9f9d466b1ddf19511d03ae9b4a1dc60832ab52120f5bd52888bc1a4ccbcb6  tools/formal-verification/verification/opd01c9c2c12.p-plus-executor-admission-successor.dfy
+17b4562d6d973f1f5b7269cc3303922b39c30f12852ab50cd4fabb4c1d292ff2  tools/formal-verification/verification/opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy
+6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc  tools/formal-verification/verification/opd01c9c2c11.p-plus-decision-terminal-successor.dfy
+cb876eecfb5ec549970ee6a6b36eb0fbd895929c73a5d6875d28160cb310bbd7  tools/formal-verification/verification/opd01c9c2c11.p-plus-decision-terminal-successor.harness.dfy
+dc59792cbd7217fdd3ffe5cf772dfa62c48f6d6e1eb42be771c60c716dbb287c  tools/formal-verification/verification/opd01c9c2c11.p-plus-correspondence-comparator.ts
+40966dbf8f0172fc0e3312d27d6e58c335010b0173ebf3cd166ae863fc97d1bb  tools/formal-verification/verification/opd01c9c2c9.registered-bound-start-successor.dfy
+77c0d344c737642c6827f3bb0ea1769cda83561bab2050b62d0d1351a51dc2ec  tools/formal-verification/verification/opd01c9c2c9.registered-bound-start-successor.harness.dfy
+fa3330046c78867e23e74c06520680ab1f10c63961cef842cd357ea7e6276c3c  tools/formal-verification/verification/opd01c9c2c9.correspondence-comparator.ts
+e0b7fd8fef9bfed5a681a696b1e9273fabb8570f29f835678d203f6597b3f0b4  apps/vscode/src/sdk/__tests__/opd01c9c2c11.p-plus-decision-terminal-correspondence.test.ts
+1755f6e1a4844d2226893d20459f5ee39285ecb322f62bfb0214283e176dc028  apps/vscode/src/sdk/__tests__/opd01c9c2c9.registered-bound-start-capture.test.ts
+--- toolchain ---
+  dafny: /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny (4.11.0)
+  z3   : /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3 (Z3 version 4.16.0 - 64 bit)
+  node : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node (v22.22.3)
+--- production delta (must be empty) ---
+PRODUCTION_DELTA=NONE

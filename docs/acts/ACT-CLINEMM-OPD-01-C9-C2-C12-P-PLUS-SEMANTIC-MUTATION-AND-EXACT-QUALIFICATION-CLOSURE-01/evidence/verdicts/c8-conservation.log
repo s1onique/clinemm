@@ -1,0 +1,33 @@
+(node:70582) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:70766) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/opd01c9c2c8.registered-transport-and-bound-start-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C8 B1/B2 registered transport and bound-start > B1/B2: the registered transport binds occurrence A at the callback boundary BEFORE the approval is published
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/opd01c9c2c8.registered-transport-and-bound-start-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C8 B1/B2 registered transport and bound-start > B1/B2: the registered transport binds occurrence A at the callback boundary BEFORE the approval is published
+OPD01C9C2C8_OBSERVED_ROWS_BEGIN
+C8_00_BOUND_START_BEFORE_APPROVAL|ownerBound=true|ownerIsA=true|pending=false|gen=2|dispBound=false|phase=streaming|writer=task-start-init-task|seq=4|approvalSlot=absent|executor=0
+OPD01C9C2C8_OBSERVED_ROWS_END
+OPD01C9C2C8_DIAGNOSTICS|{"runId":"run_BHecQy67","activeSessionId":"1798395610902_f1nxs","registeredListeners":2,"emittedStart":1,"invocationsStart":2,"fanoutStart":2,"genuineApprovalRequestId":"apv1.1798395610902_f1nxs.1.2.tc_c8_positive","approvalSlotAtRow00":"absent","approvalWritersAtRow00":0,"writes":[{"norm":0,"rawSeq":2,"writer":"controller-epoch-transition-reseed","phase":"idle"},{"norm":1,"rawSeq":4,"writer":"task-start-init-task","phase":"streaming"},{"norm":2,"rawSeq":9,"writer":"interaction-handle-tool-approval","phase":"awaiting_approval"},{"norm":3,"rawSeq":11,"writer":"unknown-legacy-writer","phase":"awaiting_approval"}]}
+
+stdout | src/sdk/__tests__/opd01c9c2c8.registered-transport-and-bound-start-correspondence.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C8 B1/B2 registered transport and bound-start > NC: with registration disabled the authentic emission binds nothing and leaves authority/boundary unchanged
+OPD01C9C2C8_NC_OBSERVED_ROWS_BEGIN
+C8_NC_00_DISABLED_DELIVERY|ownerBound=false|ownerIsA=false|pending=true|gen=1|dispBound=false|phase=streaming|writer=task-start-init-task|seq=4|approvalSlot=absent|executor=0
+OPD01C9C2C8_NC_OBSERVED_ROWS_END
+OPD01C9C2C8_NC_DIAGNOSTICS|{"runId":"run_jLb3M-Er","activeSessionId":"1798395611138_015q5"}
+
+ ✓ src/sdk/__tests__/opd01c9c2c8.registered-transport-and-bound-start-correspondence.test.ts (2 tests) 524ms
+     ✓ B1/B2: the registered transport binds occurrence A at the callback boundary BEFORE the approval is published  395ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  21:19:48
+   Duration  23.03s (transform 15.66s, setup 8.47s, import 13.80s, tests 524ms, environment 0ms)
+

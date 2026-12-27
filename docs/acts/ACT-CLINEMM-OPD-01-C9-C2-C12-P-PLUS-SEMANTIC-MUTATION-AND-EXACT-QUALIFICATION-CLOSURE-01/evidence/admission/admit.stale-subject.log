@@ -1,0 +1,3 @@
+ADMISSION_REFUSED
+  - subjectHead 28db4e0c77d15f6f48e9a5c526e32de3f95ebb04 is not the actual HEAD 4c251ff1a467c2f19a4c179c27dca8b1855117c4 (STALE subject)
+  - subjectTree a8f65e0d508288993ba3348a7ea64dc52755dfa2 is not the actual tree ef493f6166003fb654eedf8b436a40b5951f37bd (STALE subject)
