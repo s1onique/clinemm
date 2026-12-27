@@ -1,0 +1,99 @@
+{
+  "act": "ACT-CLINEMM-AA-05-33-C2-EXECUTABLE-WITNESS-MUTATION-AND-CORRESPONDENCE-CLOSURE-01",
+  "panel": "W2/M01-M09",
+  "tool": "dafny 4.11.0",
+  "options": "none (default `dafny verify <model>` in a disposable copy directory)",
+  "everySiteUniqueInFrozenOriginal": true,
+  "sites": [
+    {
+      "id": "M01",
+      "contractFamily": "F1",
+      "verifiedModel": "aa02c3c4.residual-opaque-authority.dfy",
+      "mutatedFile": "aa02c3c4.residual-opaque-authority.dfy",
+      "occurrencesInFrozenOriginal": 1,
+      "oldText": "  case NotSingleAndChain => !hasR0PathBearingLeaf",
+      "newText": "  case NotSingleAndChain => true",
+      "intendedFailingLemma": "B3_CwdCompositionIneligibleRefuses"
+    },
+    {
+      "id": "M02",
+      "contractFamily": "F3",
+      "verifiedModel": "aa0524.context-bound-toolchain-readiness.dfy",
+      "mutatedFile": "aa0524.context-bound-toolchain-readiness.dfy",
+      "occurrencesInFrozenOriginal": 1,
+      "oldText": "  if obs.source != CbTrustedHost then CbUnknown",
+      "newText": "  if false then CbUnknown",
+      "intendedFailingLemma": "R4_UntrustedSourceNeverEstablishesReadiness"
+    },
+    {
+      "id": "M03",
+      "contractFamily": "F3",
+      "verifiedModel": "aa0532c3c2.actual-execution-context-composition.dfy",
+      "mutatedFile": "aa0532c3c2.actual-execution-context-composition.dfy",
+      "occurrencesInFrozenOriginal": 1,
+      "oldText": "  else if obs.revision != ctx.revision then R_Unknown",
+      "newText": "  else if false then R_Unknown",
+      "intendedFailingLemma": "F4_RevisionChangeRefuses"
+    },
+    {
+      "id": "M04",
+      "contractFamily": "F4",
+      "verifiedModel": "aa0532c3c2.actual-execution-context-composition.dfy",
+      "mutatedFile": "aa0532c3c2.actual-execution-context-composition.dfy",
+      "occurrencesInFrozenOriginal": 1,
+      "oldText": "  else if !obs.granted then R_Unknown",
+      "newText": "  else if false then R_Unknown",
+      "intendedFailingLemma": "F4_RevokedGrantRefuses"
+    },
+    {
+      "id": "M05",
+      "contractFamily": "F2",
+      "verifiedModel": "aa0532c4c3.w02-receiving-projection.dfy",
+      "mutatedFile": "aa0532c4c3.w02-receiving-projection.dfy",
+      "occurrencesInFrozenOriginal": 1,
+      "oldText": "    if MayDispatch(request, resp, alreadyConsumed) then",
+      "newText": "    if true then",
+      "intendedFailingLemma": "R1_PendingHasNoAttempt"
+    },
+    {
+      "id": "M06",
+      "contractFamily": "F2",
+      "verifiedModel": "aa0532c4c3.w02-receiving-projection.dfy",
+      "mutatedFile": "aa0532c4c3.w02-receiving-projection.dfy",
+      "occurrencesInFrozenOriginal": 1,
+      "oldText": "      if prepareSucceeds then Effect(1, 1) else Effect(1, 0)",
+      "newText": "      if prepareSucceeds then Effect(1, 1) else Effect(1, 1)",
+      "intendedFailingLemma": "R2_MatchedApprovalBlockedPrepareAttemptsWithoutStart"
+    },
+    {
+      "id": "M07",
+      "contractFamily": "F4",
+      "verifiedModel": "aa0532c3c2.actual-execution-context-composition.dfy",
+      "mutatedFile": "aa0532c3c2.actual-execution-context-composition.dfy",
+      "occurrencesInFrozenOriginal": 1,
+      "oldText": "function SameMaterial(a: EnvMaterial, b: EnvMaterial): bool {\n  a == b\n}",
+      "newText": "function SameMaterial(a: EnvMaterial, b: EnvMaterial): bool {\n  a.route == b.route\n}",
+      "intendedFailingLemma": "F2_CaptureWithoutObservableRouteIsWithheld"
+    },
+    {
+      "id": "M08",
+      "contractFamily": "F4",
+      "verifiedModel": "aa0526c1.generic-execution-and-structured-results.dfy",
+      "mutatedFile": "aa0526.cq-dogfood-workload.dfy",
+      "occurrencesInFrozenOriginal": 1,
+      "oldText": "  so.producerExitObserved && so.producerExit == 0 && ProcessSucceeded(o.terminal)",
+      "newText": "  so.displayedExit == 0",
+      "intendedFailingLemma": "G2_WrapperDisplayedZeroIsNotProducerSuccess"
+    },
+    {
+      "id": "M09",
+      "contractFamily": "F4",
+      "verifiedModel": "aa0526c1.generic-execution-and-structured-results.dfy",
+      "mutatedFile": "aa0526c1.generic-execution-and-structured-results.dfy",
+      "occurrencesInFrozenOriginal": 1,
+      "oldText": "  fullyVisited &&\n  DistinctSeq(expected) &&",
+      "newText": "  DistinctSeq(expected) &&",
+      "intendedFailingLemma": "G3_PartialScanCannotClaimExact"
+    }
+  ]
+}

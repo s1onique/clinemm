@@ -1,0 +1,68 @@
+AA0533C2_MUT|tool|dafny=4.11.0
+AA0533C2_MUT|FROZEN_SHA|aa02c3c4.residual-opaque-authority.dfy|e9bbb6f6aad22acf1084a5e1b3d1b729a04bbbe9568cf6219157136f6168ab1d
+AA0533C2_MUT|FROZEN_SHA|aa0532c4c3.w02-receiving-projection.dfy|79316987e6ded56c4f1b75be643e12d4e28806bb5c29716e2bb04a7a2a46005a
+AA0533C2_MUT|FROZEN_SHA|aa0531c1.generic-prerequisite-verification-composition.dfy|88ffb58212d72b119fc2944c4a97972f0be9eb3340bea3ceeda5ee75cc42087d
+AA0533C2_MUT|FROZEN_SHA|aa0524.context-bound-toolchain-readiness.dfy|9834b0287d3f2f5ac0e784a792d7e35ac17a4fa041f3b1e0220aad422bc0d473
+AA0533C2_MUT|FROZEN_SHA|aa0515c1.corpus-delivery-accounting.dfy|22f2dc332a03fb2455d8de2ebb5f378ae8fe373f2780fe205d2d492c36247375
+AA0533C2_MUT|FROZEN_SHA|aa0532c3c2.actual-execution-context-composition.dfy|a9717153109b636278c94b90be4453caf9508ae5c0cf8b30e97212ed9e51d786
+AA0533C2_MUT|FROZEN_SHA|aa0526c1.generic-execution-and-structured-results.dfy|8d0778b4c3d7fa3f5ed660f7e87222009c2df72460c16cad03e02c05167be3c1
+AA0533C2_MUT|FROZEN_SHA|aa02c3c4.correspondence-harness.dfy|f563c47dfa6970549fd3a2742f04214cd6ecbc3d5c9c0bd21f11c550224d792f
+AA0533C2_MUT|FROZEN_SHA|aa0532c4c3.correspondence-harness.dfy|c43e9f438eb040bea1ab35b43f08405fdc3ae92d33e4f48ab51d7f954bd69796
+AA0533C2_MUT|FROZEN_SHA|aa0531c1.correspondence-harness.dfy|ded554aba8fa94fd61fb8324fc38d4f47fefeb996c59592ec4507a0e73d16cfa
+AA0533C2_MUT|FROZEN_SHA|aa0524.correspondence-harness.dfy|e0c82fc26c764de89a1878477a0e476b998b3ae984299ffdd2015c02526b6ace
+AA0533C2_MUT|FROZEN_SHA|aa0515c1.correspondence-harness.dfy|25a074138d950f3cbbf5a718b43954bcffdc45692a9507eb73b9a42c9959de00
+AA0533C2_MUT|FROZEN_SHA|aa0532c3c2.correspondence-harness.dfy|5acd25b7d50c7e20d8027af7f9318868f2d1ad4d1026b3513c527f8de510c309
+AA0533C2_MUT|FROZEN_SHA|aa0526c1.generic-execution-and-structured-results.oracle.dfy|a0bf33348b8ce3f8aa4f6902df8476683bfc9506a9c936d2702f5e4b190bb356
+AA0533C2_MUT|BASELINE_VERIFY|aa02c3c4.residual-opaque-authority.dfy|exit=0|Dafny program verifier finished with 42 verified, 0 errors
+AA0533C2_MUT|BASELINE_AUDIT|aa02c3c4.residual-opaque-authority.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifier did not attempt verification
+AA0533C2_MUT|BASELINE_VERIFY|aa0532c4c3.w02-receiving-projection.dfy|exit=0|Dafny program verifier finished with 24 verified, 0 errors
+AA0533C2_MUT|BASELINE_AUDIT|aa0532c4c3.w02-receiving-projection.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifier did not attempt verification
+AA0533C2_MUT|BASELINE_VERIFY|aa0531c1.generic-prerequisite-verification-composition.dfy|exit=0|Dafny program verifier finished with 67 verified, 0 errors
+AA0533C2_MUT|BASELINE_AUDIT|aa0531c1.generic-prerequisite-verification-composition.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifier did not attempt verification
+AA0533C2_MUT|BASELINE_VERIFY|aa0524.context-bound-toolchain-readiness.dfy|exit=0|Dafny program verifier finished with 41 verified, 0 errors
+AA0533C2_MUT|BASELINE_AUDIT|aa0524.context-bound-toolchain-readiness.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifier did not attempt verification
+AA0533C2_MUT|BASELINE_VERIFY|aa0515c1.corpus-delivery-accounting.dfy|exit=0|Dafny program verifier finished with 54 verified, 0 errors
+AA0533C2_MUT|BASELINE_AUDIT|aa0515c1.corpus-delivery-accounting.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifier did not attempt verification
+AA0533C2_MUT|BASELINE_VERIFY|aa0532c3c2.actual-execution-context-composition.dfy|exit=0|Dafny program verifier finished with 25 verified, 0 errors
+AA0533C2_MUT|BASELINE_AUDIT|aa0532c3c2.actual-execution-context-composition.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifier did not attempt verification
+AA0533C2_MUT|BASELINE_VERIFY|aa0526c1.generic-execution-and-structured-results.dfy|exit=0|Dafny program verifier finished with 40 verified, 0 errors
+AA0533C2_MUT|BASELINE_AUDIT|aa0526c1.generic-execution-and-structured-results.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifier did not attempt verification
+AA0533C2_MUT|BASELINE_VERIFY|aa02c3c4.correspondence-harness.dfy|exit=0|Dafny program verifier finished with 2 verified, 0 errors
+AA0533C2_MUT|BASELINE_AUDIT|aa02c3c4.correspondence-harness.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifier did not attempt verification
+AA0533C2_MUT|BASELINE_VERIFY|aa0532c4c3.correspondence-harness.dfy|exit=0|Dafny program verifier finished with 1 verified, 0 errors
+AA0533C2_MUT|BASELINE_AUDIT|aa0532c4c3.correspondence-harness.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifier did not attempt verification
+AA0533C2_MUT|BASELINE_VERIFY|aa0531c1.correspondence-harness.dfy|exit=0|Dafny program verifier finished with 1 verified, 0 errors
+AA0533C2_MUT|BASELINE_AUDIT|aa0531c1.correspondence-harness.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifier did not attempt verification
+AA0533C2_MUT|BASELINE_VERIFY|aa0524.correspondence-harness.dfy|exit=0|Dafny program verifier finished with 1 verified, 0 errors
+AA0533C2_MUT|BASELINE_AUDIT|aa0524.correspondence-harness.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifier did not attempt verification
+AA0533C2_MUT|BASELINE_VERIFY|aa0515c1.correspondence-harness.dfy|exit=0|Dafny program verifier finished with 2 verified, 0 errors
+AA0533C2_MUT|BASELINE_AUDIT|aa0515c1.correspondence-harness.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifier did not attempt verification
+AA0533C2_MUT|BASELINE_VERIFY|aa0532c3c2.correspondence-harness.dfy|exit=0|Dafny program verifier finished with 1 verified, 0 errors
+AA0533C2_MUT|BASELINE_AUDIT|aa0532c3c2.correspondence-harness.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifier did not attempt verification
+AA0533C2_MUT|BASELINE_VERIFY|aa0526c1.generic-execution-and-structured-results.oracle.dfy|exit=0|Dafny program verifier finished with 3 verified, 0 errors
+AA0533C2_MUT|BASELINE_AUDIT|aa0526c1.generic-execution-and-structured-results.oracle.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifier did not attempt verification
+AA0533C2_MUT|M01|family=F1|model=aa02c3c4.residual-opaque-authority.dfy|target=aa02c3c4.residual-opaque-authority.dfy|mutation=ineligible cd-composition with an R0 path-bearing leaf becomes eligible|exit=4|kind=VERIFICATION|killed=YES|expected=B3_CwdCompositionIneligibleRefuses|lemmas=B3_CwdCompositionIneligibleRefuses
+AA0533C2_MUT|M02|family=F3|model=aa0524.context-bound-toolchain-readiness.dfy|target=aa0524.context-bound-toolchain-readiness.dfy|mutation=untrusted candidate/lookup source alone establishes trusted readiness|exit=4|kind=VERIFICATION|killed=YES|expected=R4_UntrustedSourceNeverEstablishesReadiness|lemmas=R2_VerifiedReadyImpliesTrustedMatchedObservation,R4_UntrustedSourceNeverEstablishesReadiness,R4_CommandOutputNeverReady,R4_DirectoryListingNeverReady,R4_PathStringNeverReady,R4_Exit127NeverReady,R4_Exit0NeverReady,R4_ArbitraryReceiptLikeTextNeverReady,W_R7_PositiveAndNegativeOutcomesAreBothReachable
+AA0533C2_MUT|M03|family=F3|model=aa0532c3c2.actual-execution-context-composition.dfy|target=aa0532c3c2.actual-execution-context-composition.dfy|mutation=configuration revision binding is ignored|exit=4|kind=VERIFICATION|killed=YES|expected=F4_RevisionChangeRefuses|lemmas=F4_RevisionChangeRefuses
+AA0533C2_MUT|M04|family=F4|model=aa0532c3c2.actual-execution-context-composition.dfy|target=aa0532c3c2.actual-execution-context-composition.dfy|mutation=revoked authority / invalidated observation is still accepted|exit=4|kind=VERIFICATION|killed=YES|expected=F4_RevokedGrantRefuses|lemmas=F4_RevokedGrantRefuses
+AA0533C2_MUT|M05|family=F2|model=aa0532c4c3.w02-receiving-projection.dfy|target=aa0532c4c3.w02-receiving-projection.dfy|mutation=admission predicate ignored: pending/denied/foreign/consumed dispatches|exit=4|kind=VERIFICATION|killed=YES|expected=R1_PendingHasNoAttempt|lemmas=R1_PendingHasNoAttempt,R1_DeniedHasNoAttempt,R1_ForeignResponseHasNoAttempt,R1_ConsumedApprovalHasNoAttempt,R4_AgreementWithFrozenWhenPrepared,R5_HandledNoopIsNotApproval,PositiveNoAttemptExists
+AA0533C2_MUT|M06|family=F2|model=aa0532c4c3.w02-receiving-projection.dfy|target=aa0532c4c3.w02-receiving-projection.dfy|mutation=blocked prepare conflates attempt with start|exit=4|kind=VERIFICATION|killed=YES|expected=R2_MatchedApprovalBlockedPrepareAttemptsWithoutStart|lemmas=R2_MatchedApprovalBlockedPrepareAttemptsWithoutStart,PositiveBlockedAttemptWithoutStartExists
+AA0533C2_MUT|M07|family=F4|model=aa0532c3c2.actual-execution-context-composition.dfy|target=aa0532c3c2.actual-execution-context-composition.dfy|mutation=effective execution context/target material ignored (route-only equality)|exit=4|kind=VERIFICATION|killed=YES|expected=F2_CaptureWithoutObservableRouteIsWithheld|lemmas=F2_CaptureWithoutObservableRouteIsWithheld
+AA0533C2_MUT|M08|family=F4|model=aa0526c1.generic-execution-and-structured-results.dfy|target=aa0526.cq-dogfood-workload.dfy|mutation=wrapper display success conceals the nonzero/unobserved producer exit|exit=4|kind=VERIFICATION|killed=YES|expected=G2_WrapperDisplayedZeroIsNotProducerSuccess|lemmas=G2_WrapperDisplayedZeroIsNotProducerSuccess
+AA0533C2_MUT|M09|family=F4|model=aa0526c1.generic-execution-and-structured-results.dfy|target=aa0526c1.generic-execution-and-structured-results.dfy|mutation=a partial (truncated) scan claims exact completeness|exit=4|kind=VERIFICATION|killed=YES|expected=G3_PartialScanCannotClaimExact|lemmas=G3_PartialScanCannotClaimExact,G6_ExactProjectionImpliesUpstream
+AA0533C2_MUT|SUMMARY|cases=9|killed=9
+AA0533C2_MUT|RESTORE|frozenBytesUnchanged=YES|changed=none
+AA0533C2_MUT|RESTORE_VERIFY|aa02c3c4.residual-opaque-authority.dfy|exit=0|Dafny program verifier finished with 42 verified, 0 errors
+AA0533C2_MUT|RESTORE_AUDIT|aa02c3c4.residual-opaque-authority.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifi
+AA0533C2_MUT|RESTORE_VERIFY|aa0532c4c3.w02-receiving-projection.dfy|exit=0|Dafny program verifier finished with 24 verified, 0 errors
+AA0533C2_MUT|RESTORE_AUDIT|aa0532c4c3.w02-receiving-projection.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifi
+AA0533C2_MUT|RESTORE_VERIFY|aa0531c1.generic-prerequisite-verification-composition.dfy|exit=0|Dafny program verifier finished with 67 verified, 0 errors
+AA0533C2_MUT|RESTORE_AUDIT|aa0531c1.generic-prerequisite-verification-composition.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifi
+AA0533C2_MUT|RESTORE_VERIFY|aa0524.context-bound-toolchain-readiness.dfy|exit=0|Dafny program verifier finished with 41 verified, 0 errors
+AA0533C2_MUT|RESTORE_AUDIT|aa0524.context-bound-toolchain-readiness.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifi
+AA0533C2_MUT|RESTORE_VERIFY|aa0515c1.corpus-delivery-accounting.dfy|exit=0|Dafny program verifier finished with 54 verified, 0 errors
+AA0533C2_MUT|RESTORE_AUDIT|aa0515c1.corpus-delivery-accounting.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifi
+AA0533C2_MUT|RESTORE_VERIFY|aa0532c3c2.actual-execution-context-composition.dfy|exit=0|Dafny program verifier finished with 25 verified, 0 errors
+AA0533C2_MUT|RESTORE_AUDIT|aa0532c3c2.actual-execution-context-composition.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifi
+AA0533C2_MUT|RESTORE_VERIFY|aa0526c1.generic-execution-and-structured-results.dfy|exit=0|Dafny program verifier finished with 40 verified, 0 errors
+AA0533C2_MUT|RESTORE_AUDIT|aa0526c1.generic-execution-and-structured-results.dfy|exit=0|Dafny auditor completed with 0 findings Dafny program verifi
