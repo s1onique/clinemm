@@ -1,26 +1,31 @@
 /**
- * ACT-CLINEMM-LRI-01-C1-C4 — T1 ABNORMAL TRANSPORT OWNERSHIP DISCRIMINATOR.
+ * ACT-CLINEMM-LRI-01-C1-C5 — T1 ABNORMAL TRANSPORT HANDLE-LIFETIME ORACLE.
  *
  * Runs ONE bounded disposable child (`control-seam.fleet-lri01-c1-c4-t1-child.fixture.ts`,
  * bundled with `bun build --target=node --format=cjs`) under:
  *
  *   1. the repository's BUN test runtime (`~/.bun/bin/bun`), and
- *   2. the installed EXTENSION-HOST runtime: the Visual Studio Code Electron
- *      binary run as Node (`ELECTRON_RUN_AS_NODE=1`).
+ *   2. the locally available, explicitly authorized EXTENSION-HOST runtime
+ *      (an installed Electron binary run as Node via `ELECTRON_RUN_AS_NODE=1`).
  *
  * The child drives the REAL production `ControlSeamServer` start/dispose on a
  * disposable private root, substitutes the derived parent deterministically
- * (as in O2) so disposal takes the abnormal branch
- * (`settleListenerWithoutPathnameUnlink`: private `_handle.fd` -> closeSync ->
- * server.unref()), and measures the RUNTIME OWNERSHIP of that numeric
- * descriptor: native fd state, runtime handle/ref state, deterministic
- * descriptor reuse with a disposable sentinel, subsequent event-loop work and
- * an independent new listener.
+ * (as in O2) so disposal takes the abnormal branch, and measures whether the
+ * runtime's TRANSPORT OWNERSHIP was actually settled.
+ *
+ * THIS ORACLE REQUIRES TRUE SETTLEMENT. The previous C1-C4 witness recorded
+ * the incomplete settlement as a PASS (retained handle, `listening === true`,
+ * stale descriptor number) and forced `process.exit(0)`, so a passing status
+ * could not prove that runtime ownership was released. Those same
+ * observations are still recorded — they are the historical discriminator —
+ * but they are now required to be SETTLED, and the child exits naturally so
+ * the runtime performs its own handle teardown.
  *
  * REAL_PROC        — a real disposable child under two real runtimes.
  * REAL_TRANSPORT   — a real AF_UNIX listener bound by the production server.
  * REAL_PRODUCTION_SEAM — the real `ControlSeamServer` disposal path.
- * SYNTHETIC_REAL   — disposable private roots and synthetic sentinels only.
+ * SYNTHETIC_REAL   — disposable private roots, synthetic sentinels and
+ *                    test-controlled negatives only.
  * NOT EXECUTED HERE — the installed VS Code EXTENSION HOST GUI; this is the
  *                    installed Electron binary run as Node, NOT a live host.
  */
@@ -42,14 +47,57 @@ afterEach(() => {
 })
 
 const BUN_BIN = join(process.env.HOME ?? "", ".bun/bin/bun")
-/** The installed Visual Studio Code Electron binary (also its `Electron` symlink). */
-const HOST_ELECTRON_BIN = "/Applications/Visual Studio Code.app/Contents/MacOS/Code"
 const CHILD_FIXTURE = join(__dirname, "control-seam.fleet-lri01-c1-c4-t1-child.fixture.ts")
 const APP_ROOT = resolve(__dirname, "../../..")
 
-interface ProbeStep {
-	readonly step: string
-	readonly [key: string]: unknown
+/**
+ * The locally available extension-host runtime. Selected by a narrow
+ * TEST-ONLY parameter (`LRI01C1C5_HOST_RUNTIME_BIN`) or by ordinary candidate
+ * discovery of an installed Electron-as-Node binary. A missing binary is
+ * NOT_EXECUTED for the mandatory host-runtime row — never a fabricated pass —
+ * so an ordinary CI run does not have to pretend the host binary is present.
+ */
+function resolveHostRuntime(): string | undefined {
+	const configured = process.env.LRI01C1C5_HOST_RUNTIME_BIN
+	if (configured !== undefined && configured.length > 0 && existsSync(configured)) {
+		return configured
+	}
+	const candidates = [
+		"/Applications/Visual Studio Code.app/Contents/MacOS/Code",
+		"/Applications/Visual Studio Code - Insiders.app/Contents/MacOS/Code - Insiders",
+		"/Applications/VSCodium.app/Contents/MacOS/Electron",
+		"/usr/share/code/code",
+		"/usr/lib/code/code",
+	]
+	return candidates.find((candidate) => existsSync(candidate))
+}
+
+const HOST_RUNTIME_BIN = resolveHostRuntime()
+
+interface ProbeCycle {
+	readonly index: number
+	readonly started: boolean
+	readonly reachableBeforeDispose: string
+	readonly before: {
+		readonly listening: boolean | null
+		readonly handlePresent: boolean
+		readonly fd: number | null
+		readonly descriptorState: string | null
+		readonly activeHandles: string[] | null
+	}
+	readonly after: {
+		readonly externalSentinelPreserved: boolean
+		readonly movedPathnameConnect: string
+		readonly listening: boolean | null
+		readonly handlePresent: boolean
+		readonly handleFd: number | null
+		readonly descriptorState: string | null
+		readonly closeEventObserved: boolean
+		readonly acceptedClientClosed: boolean
+		readonly disposalDiagnostics: string[]
+		readonly activeHandles: string[] | null
+	}
+	readonly reuse?: Record<string, unknown>
 }
 
 interface ProbeReport {
@@ -61,12 +109,13 @@ interface ProbeReport {
 		readonly bun?: string | null
 		readonly electron?: string | null
 	}
-	readonly steps: ProbeStep[]
+	readonly cycles: ProbeCycle[]
+	readonly steps: { readonly step: string; readonly [key: string]: unknown }[]
 	readonly uncaught: string[]
 	readonly unhandled: string[]
 }
 
-function step(report: ProbeReport, name: string): ProbeStep {
+function step(report: ProbeReport, name: string): { readonly step: string; readonly [key: string]: unknown } {
 	const found = report.steps.find((entry) => entry.step === name)
 	if (!found) {
 		throw new Error(`the T1 probe did not record the "${name}" step`)
@@ -91,10 +140,14 @@ function buildBundle(): string {
 	return outfile
 }
 
-function runProbe(
-	bundlePath: string,
-	kind: "bun" | "electron",
-): { readonly report: ProbeReport; readonly status: number | null; readonly signal: string | null } {
+interface ProbeRun {
+	readonly report: ProbeReport
+	readonly status: number | null
+	readonly signal: string | null
+	readonly externalRoot: string
+}
+
+function runProbe(bundlePath: string, kind: "bun" | "electron"): ProbeRun {
 	const root = makeDisposable(`root-${kind}`)
 	const external = makeDisposable(`ext-${kind}`)
 	const reportPath = join(root, "report.json")
@@ -104,56 +157,74 @@ function runProbe(
 		LRI01C1C4_T1_EXTERNAL: external,
 		LRI01C1C4_T1_REPORT: reportPath,
 	}
-	const command = kind === "bun" ? BUN_BIN : HOST_ELECTRON_BIN
+	const command = kind === "bun" ? BUN_BIN : (HOST_RUNTIME_BIN as string)
 	if (kind === "electron") {
 		env.ELECTRON_RUN_AS_NODE = "1"
 	}
-	const child = spawnSync(command, [bundlePath], { env, stdio: "ignore", timeout: 25_000 })
+	// A bounded EXTERNAL watchdog. A watchdog kill is an intentional negative
+	// classification (status null / signal), never reported as a settlement.
+	const child = spawnSync(command, [bundlePath], { env, stdio: "ignore", timeout: 30_000 })
 	const raw = existsSync(reportPath) ? readFileSync(reportPath, "utf8") : ""
 	if (raw.length === 0) {
 		throw new Error(`the ${kind} T1 probe produced no report (status=${child.status} signal=${child.signal})`)
 	}
-	return { report: JSON.parse(raw) as ProbeReport, status: child.status, signal: child.signal }
+	return { report: JSON.parse(raw) as ProbeReport, status: child.status, signal: child.signal, externalRoot: external }
 }
 
-/** The causal observations shared by both runtimes. */
-function assertProbe(report: ProbeReport, label: string): void {
+/**
+ * The C1-C5 contract: the ABNORMAL disposal must leave the runtime transport
+ * ownership SETTLED while conserving O2's pathname protection.
+ */
+function assertSettled(run: ProbeRun, label: string): void {
+	const { report } = run
 	expect(report.uncaught, `${label}: uncaught`).toEqual([])
 	expect(report.unhandled, `${label}: unhandled rejections`).toEqual([])
+	expect(report.cycles.length, `${label}: start/dispose cycles executed`).toBeGreaterThanOrEqual(3)
 
-	expect(step(report, "started").started).toBe(true)
-	expect(step(report, "reachable-before-dispose").connect).toBe("CONNECTED")
+	for (const cycle of report.cycles) {
+		const at = `${label}: cycle ${cycle.index}`
+		expect(cycle.started, `${at}: the production server started`).toBe(true)
+		expect(cycle.reachableBeforeDispose, `${at}: the listener was reachable before disposal`).toBe("CONNECTED")
+		expect(cycle.before.listening, `${at}: listening before`).toBe(true)
+		expect(cycle.before.handlePresent, `${at}: handle before`).toBe(true)
+		expect(cycle.before.descriptorState, `${at}: descriptor before`).toBe("OPEN")
 
-	const before = step(report, "before-dispose")
-	expect(before.listening, `${label}: listening before`).toBe(true)
-	expect(before.handlePresent, `${label}: handle before`).toBe(true)
-	expect(typeof before.fd, `${label}: fd before`).toBe("number")
-	expect(before.descriptorState, `${label}: descriptor before`).toBe("OPEN")
+		// O2 conservation: the substituted external pathname is NEVER addressed.
+		expect(cycle.after.externalSentinelPreserved, `${at}: external sentinel bytes preserved`).toBe(true)
+		expect(cycle.after.movedPathnameConnect, `${at}: moved pathname refuses`).not.toBe("CONNECTED")
+		// The accepted client and the native descriptor did settle.
+		expect(cycle.after.acceptedClientClosed, `${at}: the accepted client connection settled`).toBe(true)
+		expect(cycle.after.descriptorState, `${at}: native descriptor state after dispose`).toBe("ERR:EBADF")
 
-	const after = step(report, "after-dispose")
-	// O2's external-byte protection is conserved.
-	expect(after.externalSentinelPreserved, `${label}: external bytes preserved`).toBe(true)
-	// The moved pathname is no longer served (O2 conserved), but that alone is
-	// NOT listener-settlement proof — the facts below qualify what settled.
-	expect(after.movedPathnameConnect, `${label}: moved pathname`).not.toBe("CONNECTED")
-	// The NATIVE descriptor was closed by the raw-fd close.
-	expect(after.descriptorState, `${label}: native descriptor state after dispose`).toBe("ERR:EBADF")
-	// MEASURED LIMITATION: the runtime HANDLE is not closed. `unref()` is not
-	// proof of handle closure: the handle is still present and still reports
-	// itself as listening with the (now stale) numeric descriptor it no longer
-	// owns. This is recorded, never reported as a settled listener.
-	expect(after.handlePresent, `${label}: handle present after`).toBe(true)
-	expect(after.listening, `${label}: handle still reports listening`).toBe(true)
-	expect(after.handleFd, `${label}: stale handle fd`).toBe(before.fd)
+		// TRUE COMPLETED OWNERSHIP SETTLEMENT. These are the observations the
+		// C1-C4 witness recorded as evidence of an INCOMPLETE settlement; they
+		// are required to be settled, not merely recorded.
+		expect(cycle.after.listening, `${at}: the runtime listener must be settled`).toBe(false)
+		expect(cycle.after.handlePresent, `${at}: the runtime listener handle must be released`).toBe(false)
+		expect(cycle.after.handleFd, `${at}: no stale descriptor reference may survive`).toBeNull()
+		expect(cycle.after.closeEventObserved, `${at}: the runtime close event must be observed`).toBe(true)
 
-	// Deterministic descriptor REUSE in the same still-running child.
-	const reuse = step(report, "reuse")
-	expect(reuse.reused, `${label}: the old descriptor number was reused`).toBe(true)
-	expect(typeof reuse.attempts === "number" && reuse.attempts >= 1 && reuse.attempts <= 512).toBe(true)
+		// TRUTHFUL EXPOSURE: a diagnostic may claim the listener was settled
+		// only when the measured runtime listener state is actually settled.
+		const claimedSettled = cycle.after.disposalDiagnostics.some((line) => /listener was settled/i.test(line))
+		expect(
+			claimedSettled,
+			`${at}: a diagnostic must not claim the listener was settled while the runtime listener is still live`,
+		).toBe(cycle.after.listening === false)
+	}
+
+	// The retired numeric descriptor is REUSED in the same still-running child
+	// and the replacement resource must stay correct and undisturbed.
+	const reuse = report.cycles[0]?.reuse ?? {}
+	expect(reuse.reused, `${label}: the retired descriptor number was reused`).toBe(true)
+	expect(
+		typeof reuse.attempts === "number" && reuse.attempts >= 1 && reuse.attempts <= 512,
+		`${label}: the reuse attempt count is bounded`,
+	).toBe(true)
 
 	const replacement = step(report, "replacement-and-independent")
 	expect(replacement.replacementFileContent, `${label}: replacement bytes`).toBe(replacement.replacementExpected)
-	expect(replacement.rereadThroughFd, `${label}: reread through reused fd`).toBe(replacement.replacementExpected)
+	expect(replacement.rereadThroughFd, `${label}: reread through the reused descriptor`).toBe(replacement.replacementExpected)
 	expect(replacement.replacementDescriptorState, `${label}: replacement descriptor state`).toBe("OPEN")
 	expect(replacement.independentListening, `${label}: independent listener`).toBe(true)
 	expect(replacement.independentError, `${label}: independent listener error`).toBeNull()
@@ -162,37 +233,62 @@ function assertProbe(report: ProbeReport, label: string): void {
 	expect(replacement.unhandled, `${label}: unhandled after reuse`).toEqual([])
 
 	// The replacement resource's OWN normal settlement still works.
-	expect(step(report, "done").finalDescriptorState).toBe("ERR:EBADF")
-	// The controlled negatives qualify truthful reporting only.
+	expect(step(report, "reuse-final-descriptor-state").retiredDescriptorState).toBe("ERR:EBADF")
+
+	// The child exited NATURALLY (no forced process exit); an external bounded
+	// watchdog kill would surface as a null status or a signal.
+	expect(run.signal, `${label}: the child was not killed by the watchdog`).toBeNull()
+	expect(run.status, `${label}: the child exited naturally`).toBe(0)
+	expect(step(report, "natural-exit").pid, `${label}: the natural exit was recorded`).toBeGreaterThan(0)
+
+	// O2 conservation must survive the runtime's OWN handle teardown at exit:
+	// the substituted external pathname must still be untouched after the
+	// child has exited.
+	for (const cycle of report.cycles) {
+		const sentinel = join(run.externalRoot, `cycle${cycle.index}`, "s.sock")
+		expect(
+			existsSync(sentinel),
+			`${label}: cycle ${cycle.index} external pathname must survive the child's natural exit`,
+		).toBe(true)
+	}
+
+	// The controlled negatives are qualified from the production's OWN
+	// diagnostics, never from a locally invented boolean.
 	const negative = step(report, "controlled-negative")
-	expect(negative.inaccessibleReported).toBe(true)
-	expect(negative.closeFailureObserved).toBe(true)
+	const noDescriptorDiagnostics = negative.noDescriptorDiagnostics as string[]
+	const closeFailureDiagnostics = negative.closeFailureDiagnostics as string[]
+	expect(
+		noDescriptorDiagnostics.some((line) => /unreachable|refusing/i.test(line)),
+		`${label}: an unreachable listener descriptor is reported as a refusal`,
+	).toBe(true)
+	expect(
+		closeFailureDiagnostics.some((line) => /could not be closed/i.test(line)),
+		`${label}: a failing listener descriptor close is reported`,
+	).toBe(true)
+	expect(negative.closeFailure, `${label}: the controlled close failure is a real errno`).toBe("EBADF")
 }
 
-describe("ACT-CLINEMM-LRI-01-C1-C4 (T1) abnormal listener settlement: runtime descriptor ownership", () => {
-	it("Bun (repository test runtime) and the installed extension-host Electron runtime-as-Node both close the native descriptor but RETAIN the runtime handle", () => {
+describe("ACT-CLINEMM-LRI-01-C1-C5 (T1) abnormal disposal settles runtime transport ownership", () => {
+	it("the repository test runtime (Bun) settles the listener handle without addressing the substituted pathname", () => {
 		const bundle = buildBundle()
-
-		const bunProbe = runProbe(bundle, "bun")
-		expect(bunProbe.signal).toBeNull()
-		expect(bunProbe.status).toBe(0)
-		expect(bunProbe.report.runtime.bun).not.toBeNull()
-		expect(bunProbe.report.runtime.platform).toBe(process.platform)
-		assertProbe(bunProbe.report, "bun")
-
-		// The installed extension-host runtime. If the operator's machine does
-		// not carry this binary the row is honestly NOT_EXECUTED, never simulated.
-		if (!existsSync(HOST_ELECTRON_BIN)) {
-			throw new Error(
-				`the installed extension-host runtime is unavailable at ${HOST_ELECTRON_BIN}; the host-runtime T1 row is NOT_EXECUTED`,
-			)
-		}
-		const hostProbe = runProbe(bundle, "electron")
-		expect(hostProbe.signal).toBeNull()
-		expect(hostProbe.status).toBe(0)
-		expect(hostProbe.report.runtime.electron).not.toBeNull()
-		expect(hostProbe.report.runtime.node).toBeDefined()
-		expect(hostProbe.report.runtime.execPath).toBe(HOST_ELECTRON_BIN)
-		assertProbe(hostProbe.report, "electron-as-node")
+		const bunRun = runProbe(bundle, "bun")
+		expect(bunRun.report.runtime.bun).not.toBeNull()
+		expect(bunRun.report.runtime.platform).toBe(process.platform)
+		assertSettled(bunRun, "bun")
 	})
+
+	// NOT_EXECUTED when the host runtime binary is genuinely absent: the row is
+	// skipped rather than faked, and the mandatory host-runtime qualification
+	// stays visibly open.
+	it.skipIf(HOST_RUNTIME_BIN === undefined)(
+		"the locally available extension-host runtime settles the listener handle without addressing the substituted pathname",
+		() => {
+			const bundle = buildBundle()
+			const hostRun = runProbe(bundle, "electron")
+			expect(hostRun.report.runtime.electron).not.toBeNull()
+			expect(hostRun.report.runtime.node).toBeDefined()
+			expect(hostRun.report.runtime.execPath).toBe(HOST_RUNTIME_BIN)
+			assertSettled(hostRun, "electron-as-node")
+		},
+	)
 })
