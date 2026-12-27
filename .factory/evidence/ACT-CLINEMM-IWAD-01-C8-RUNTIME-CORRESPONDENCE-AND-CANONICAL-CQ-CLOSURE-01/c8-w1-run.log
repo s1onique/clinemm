@@ -1,0 +1,360 @@
+(node:23681) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:23721) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts > IWAD-01-C8 R-F4A — enabled: real committed selection, independent readback agrees, owner present at first dispatch > R-F4A-P1 incident-shaped parallel batch: returned outcome == independent readback == committed owner, revision advanced by a real commit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts > IWAD-01-C8 R-F4A — enabled: real committed selection, independent readback agrees, owner present at first dispatch > R-F4A-P1 incident-shaped parallel batch: returned outcome == independent readback == committed owner, revision advanced by a real commit
+[IWAD01-C8][R-F4A-P1] {
+  "rowId": "R-F4A-P1",
+  "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+  "variant": "parallel_control_and_git",
+  "iwadRequested": true,
+  "effectiveIwad": true,
+  "beforeStateGenuineInitial": true,
+  "selectedCandidate": "root",
+  "bindingIdentity": {
+    "sessionId": "SESSION-IWAD01C8-R-F4A-P1",
+    "taskId": "SESSION-IWAD01C8-R-F4A-P1",
+    "activation": 1,
+    "runId": "run_zjzSxHx_",
+    "round": 1
+  },
+  "returnedOutcome": {
+    "requestedItemId": "root",
+    "returnedKind": "committed",
+    "returnedEffectKind": "persist_snapshot",
+    "returnedOwner": "root",
+    "returnedRevision": 2,
+    "returnedTransitionId": "SESSION-IWAD01C8-R-F4A-P1:2:select_item"
+  },
+  "independentReadback": {
+    "owner": "root",
+    "revision": 2,
+    "transitionId": "SESSION-IWAD01C8-R-F4A-P1:2:select_item"
+  },
+  "hostAllocationCommitsAtFirstDispatch": 1,
+  "hostAllocationCommitsAfterRun": 1,
+  "modelSelectProposals": 0,
+  "modelBreakdownProposals": 0,
+  "ownerAtProviderDispatch": [
+    "root",
+    "root"
+  ],
+  "revisionAtProviderDispatch": [
+    3,
+    4
+  ],
+  "committedActiveItemId": "root",
+  "chargedRoundIds": [
+    "SESSION-IWAD01C8-R-F4A-P1:rev1:run:run_zjzSxHx_:turn:1",
+    "SESSION-IWAD01C8-R-F4A-P1:rev1:run:run_zjzSxHx_:turn:2"
+  ],
+  "ownerlessRounds": 0,
+  "admissions": [
+    {
+      "toolName": "task_work_ledger",
+      "skipped": false,
+      "ownerAtAdmission": "root"
+    },
+    {
+      "toolName": "inspect_git",
+      "skipped": false,
+      "ownerAtAdmission": "root"
+    }
+  ],
+  "inspectGitExecutorEntries": 1,
+  "runtimeOutcome": "returned",
+  "unexpectedError": null
+}
+
+stderr | src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts > IWAD-01-C8 R-F4A — enabled: real committed selection, independent readback agrees, owner present at first dispatch > R-F4A-P2 inspect_git only: the same real receiving agreement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts > IWAD-01-C8 R-F4A — enabled: real committed selection, independent readback agrees, owner present at first dispatch > R-F4A-P2 inspect_git only: the same real receiving agreement
+[IWAD01-C8][R-F4A-P2] {
+  "rowId": "R-F4A-P2",
+  "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+  "variant": "inspect_git_only",
+  "iwadRequested": true,
+  "effectiveIwad": true,
+  "beforeStateGenuineInitial": true,
+  "selectedCandidate": "root",
+  "bindingIdentity": {
+    "sessionId": "SESSION-IWAD01C8-R-F4A-P2",
+    "taskId": "SESSION-IWAD01C8-R-F4A-P2",
+    "activation": 1,
+    "runId": "run_XKrMZ8Zk",
+    "round": 1
+  },
+  "returnedOutcome": {
+    "requestedItemId": "root",
+    "returnedKind": "committed",
+    "returnedEffectKind": "persist_snapshot",
+    "returnedOwner": "root",
+    "returnedRevision": 2,
+    "returnedTransitionId": "SESSION-IWAD01C8-R-F4A-P2:2:select_item"
+  },
+  "independentReadback": {
+    "owner": "root",
+    "revision": 2,
+    "transitionId": "SESSION-IWAD01C8-R-F4A-P2:2:select_item"
+  },
+  "hostAllocationCommitsAtFirstDispatch": 1,
+  "hostAllocationCommitsAfterRun": 1,
+  "modelSelectProposals": 0,
+  "modelBreakdownProposals": 0,
+  "ownerAtProviderDispatch": [
+    "root",
+    "root"
+  ],
+  "revisionAtProviderDispatch": [
+    3,
+    4
+  ],
+  "committedActiveItemId": "root",
+  "chargedRoundIds": [
+    "SESSION-IWAD01C8-R-F4A-P2:rev1:run:run_XKrMZ8Zk:turn:1",
+    "SESSION-IWAD01C8-R-F4A-P2:rev1:run:run_XKrMZ8Zk:turn:2"
+  ],
+  "ownerlessRounds": 0,
+  "admissions": [
+    {
+      "toolName": "inspect_git",
+      "skipped": false,
+      "ownerAtAdmission": "root"
+    }
+  ],
+  "inspectGitExecutorEntries": 1,
+  "runtimeOutcome": "returned",
+  "unexpectedError": null
+}
+
+stderr | src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts > IWAD-01-C8 R-F4C-bind — real bound identity / no cross-allocation > the returned outcome's binding (session/task/activation/run/round) is real and the committed transition binds this session
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts > IWAD-01-C8 R-F4C-bind — real bound identity / no cross-allocation > the returned outcome's binding (session/task/activation/run/round) is real and the committed transition binds this session
+[IWAD01-C8][R-F4C-bind] {
+  "rowId": "R-F4C-bind",
+  "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+  "variant": "inspect_git_only",
+  "iwadRequested": true,
+  "effectiveIwad": true,
+  "beforeStateGenuineInitial": true,
+  "selectedCandidate": "root",
+  "bindingIdentity": {
+    "sessionId": "SESSION-IWAD01C8-R-F4C-bind",
+    "taskId": "SESSION-IWAD01C8-R-F4C-bind",
+    "activation": 1,
+    "runId": "run_FpvGjp5h",
+    "round": 1
+  },
+  "returnedOutcome": {
+    "requestedItemId": "root",
+    "returnedKind": "committed",
+    "returnedEffectKind": "persist_snapshot",
+    "returnedOwner": "root",
+    "returnedRevision": 2,
+    "returnedTransitionId": "SESSION-IWAD01C8-R-F4C-bind:2:select_item"
+  },
+  "independentReadback": {
+    "owner": "root",
+    "revision": 2,
+    "transitionId": "SESSION-IWAD01C8-R-F4C-bind:2:select_item"
+  },
+  "hostAllocationCommitsAtFirstDispatch": 1,
+  "hostAllocationCommitsAfterRun": 1,
+  "modelSelectProposals": 0,
+  "modelBreakdownProposals": 0,
+  "ownerAtProviderDispatch": [
+    "root",
+    "root"
+  ],
+  "revisionAtProviderDispatch": [
+    3,
+    4
+  ],
+  "committedActiveItemId": "root",
+  "chargedRoundIds": [
+    "SESSION-IWAD01C8-R-F4C-bind:rev1:run:run_FpvGjp5h:turn:1",
+    "SESSION-IWAD01C8-R-F4C-bind:rev1:run:run_FpvGjp5h:turn:2"
+  ],
+  "ownerlessRounds": 0,
+  "admissions": [
+    {
+      "toolName": "inspect_git",
+      "skipped": false,
+      "ownerAtAdmission": "root"
+    }
+  ],
+  "inspectGitExecutorEntries": 1,
+  "runtimeOutcome": "returned",
+  "unexpectedError": null
+}
+
+stderr | src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts > IWAD-01-C8 R-F4D-owned — already owned: no IWAD reassignment or new credit > a pre-owned task: the host-owned IWAD path makes NO new initial allocation, owner conserved
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts > IWAD-01-C8 R-F4D-owned — already owned: no IWAD reassignment or new credit > a pre-owned task: the host-owned IWAD path makes NO new initial allocation, owner conserved
+[IWAD01-C8][R-F4D-owned] {
+  "rowId": "R-F4D-owned",
+  "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+  "variant": "inspect_git_only",
+  "iwadRequested": true,
+  "effectiveIwad": true,
+  "beforeStateGenuineInitial": false,
+  "selectedCandidate": "root",
+  "bindingIdentity": {
+    "sessionId": "SESSION-IWAD01C8-R-F4D-owned",
+    "taskId": "SESSION-IWAD01C8-R-F4D-owned",
+    "activation": 1,
+    "runId": "run_ygpd-qXc",
+    "round": 1
+  },
+  "returnedOutcome": null,
+  "independentReadback": null,
+  "hostAllocationCommitsAtFirstDispatch": 0,
+  "hostAllocationCommitsAfterRun": 0,
+  "modelSelectProposals": 0,
+  "modelBreakdownProposals": 0,
+  "ownerAtProviderDispatch": [
+    "root",
+    "root"
+  ],
+  "revisionAtProviderDispatch": [
+    3,
+    4
+  ],
+  "committedActiveItemId": "root",
+  "chargedRoundIds": [
+    "SESSION-IWAD01C8-R-F4D-owned:rev1:run:run_ygpd-qXc:turn:1",
+    "SESSION-IWAD01C8-R-F4D-owned:rev1:run:run_ygpd-qXc:turn:2"
+  ],
+  "ownerlessRounds": 0,
+  "admissions": [
+    {
+      "toolName": "inspect_git",
+      "skipped": false,
+      "ownerAtAdmission": "root"
+    }
+  ],
+  "inspectGitExecutorEntries": 1,
+  "runtimeOutcome": "returned",
+  "unexpectedError": null
+}
+
+stderr | src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts > IWAD-01-C8 R-N1/N2 — disabled: no initial allocation, ownerless denial, zero executor > R-N1 incident-shaped parallel batch with IWAD OFF
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts > IWAD-01-C8 R-N1/N2 — disabled: no initial allocation, ownerless denial, zero executor > R-N1 incident-shaped parallel batch with IWAD OFF
+[IWAD01-C8][R-N1] {
+  "rowId": "R-N1",
+  "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+  "variant": "parallel_control_and_git",
+  "iwadRequested": false,
+  "effectiveIwad": false,
+  "beforeStateGenuineInitial": true,
+  "selectedCandidate": "root",
+  "bindingIdentity": {
+    "sessionId": "SESSION-IWAD01C8-R-N1",
+    "taskId": "SESSION-IWAD01C8-R-N1",
+    "activation": 1,
+    "runId": null,
+    "round": null
+  },
+  "returnedOutcome": null,
+  "independentReadback": null,
+  "hostAllocationCommitsAtFirstDispatch": 0,
+  "hostAllocationCommitsAfterRun": 0,
+  "modelSelectProposals": 0,
+  "modelBreakdownProposals": 0,
+  "ownerAtProviderDispatch": [
+    null,
+    null
+  ],
+  "revisionAtProviderDispatch": [
+    1,
+    1
+  ],
+  "committedActiveItemId": null,
+  "chargedRoundIds": [],
+  "ownerlessRounds": 2,
+  "admissions": [
+    {
+      "toolName": "task_work_ledger",
+      "skipped": false,
+      "ownerAtAdmission": null
+    },
+    {
+      "toolName": "inspect_git",
+      "skipped": true,
+      "ownerAtAdmission": null
+    }
+  ],
+  "inspectGitExecutorEntries": 0,
+  "runtimeOutcome": "returned",
+  "unexpectedError": null
+}
+
+stderr | src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts > IWAD-01-C8 R-N1/N2 — disabled: no initial allocation, ownerless denial, zero executor > R-N2 inspect_git only with IWAD OFF
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts > IWAD-01-C8 R-N1/N2 — disabled: no initial allocation, ownerless denial, zero executor > R-N2 inspect_git only with IWAD OFF
+[IWAD01-C8][R-N2] {
+  "rowId": "R-N2",
+  "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+  "variant": "inspect_git_only",
+  "iwadRequested": false,
+  "effectiveIwad": false,
+  "beforeStateGenuineInitial": true,
+  "selectedCandidate": "root",
+  "bindingIdentity": {
+    "sessionId": "SESSION-IWAD01C8-R-N2",
+    "taskId": "SESSION-IWAD01C8-R-N2",
+    "activation": 1,
+    "runId": null,
+    "round": null
+  },
+  "returnedOutcome": null,
+  "independentReadback": null,
+  "hostAllocationCommitsAtFirstDispatch": 0,
+  "hostAllocationCommitsAfterRun": 0,
+  "modelSelectProposals": 0,
+  "modelBreakdownProposals": 0,
+  "ownerAtProviderDispatch": [
+    null,
+    null
+  ],
+  "revisionAtProviderDispatch": [
+    1,
+    1
+  ],
+  "committedActiveItemId": null,
+  "chargedRoundIds": [],
+  "ownerlessRounds": 2,
+  "admissions": [
+    {
+      "toolName": "inspect_git",
+      "skipped": true,
+      "ownerAtAdmission": null
+    }
+  ],
+  "inspectGitExecutorEntries": 0,
+  "runtimeOutcome": "returned",
+  "unexpectedError": null
+}
+
+ ✓ src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts (6 tests) 1158ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  16:39:17
+   Duration  14.20s (transform 9.03s, setup 3.21s, import 9.77s, tests 1.16s, environment 0ms)
+

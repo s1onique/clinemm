@@ -1,0 +1,52 @@
+{
+  "schema": "iwad01c7.f4.mutants.v1",
+  "verdict": "ALL_KILLED",
+  "nonEquivalentAttempted": 3,
+  "killed": 3,
+  "survivors": [],
+  "f4OracleRowCount": 10,
+  "creditedRowIds": [
+    "F4A-MATCH",
+    "F4D-ALREADY-OWNED"
+  ],
+  "creditViolations": [],
+  "admitsViolations": [],
+  "positiveIntact": true,
+  "classes": [
+    {
+      "class": "M7a",
+      "mutant": "m7a",
+      "killed": true,
+      "discriminatingRows": [
+        "F4C-OUTCOME-MISMATCH",
+        "F4C-READBACK-MISMATCH",
+        "F4C-FOREIGN-BIND",
+        "F4C-STALE-ACTIVATION"
+      ],
+      "population": 6
+    },
+    {
+      "class": "M7b",
+      "mutant": "m7b",
+      "killed": true,
+      "discriminatingRows": [
+        "F4B-REFUSED",
+        "F4C-OUTCOME-MISMATCH",
+        "F4C-READBACK-MISMATCH",
+        "F4C-FOREIGN-BIND",
+        "F4C-STALE-ACTIVATION"
+      ],
+      "population": 6
+    },
+    {
+      "class": "M7c",
+      "mutant": "m7c",
+      "killed": true,
+      "discriminatingRows": [
+        "F4C-FOREIGN-BIND",
+        "F4C-STALE-ACTIVATION"
+      ],
+      "population": 6
+    }
+  ]
+}

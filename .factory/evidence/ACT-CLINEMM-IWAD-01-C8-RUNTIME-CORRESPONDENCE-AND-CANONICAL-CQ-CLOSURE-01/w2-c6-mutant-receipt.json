@@ -1,0 +1,101 @@
+{
+  "schema": "iwad01c6.mutants.v1",
+  "verdict": "ALL_KILLED",
+  "nonEquivalentAttempted": 7,
+  "killed": 7,
+  "survivors": [],
+  "equivalentExcluded": [],
+  "invalid": [],
+  "classes": [
+    {
+      "class": "M1",
+      "mutant": "m1",
+      "killed": true,
+      "discriminatingRows": [
+        "R1",
+        "R2",
+        "R8a",
+        "R8b"
+      ],
+      "population": 25
+    },
+    {
+      "class": "M2",
+      "mutant": "m2",
+      "killed": true,
+      "discriminatingRows": [
+        "R5",
+        "R6a",
+        "R6c-expiry",
+        "SYN-foreign",
+        "SYN-null",
+        "SYN-bare",
+        "SYN-wrongrev",
+        "SYN-suffix",
+        "SYN-restore",
+        "SYN-empty",
+        "SYN-nonroot-inprogress",
+        "SYN-tampered-session"
+      ],
+      "population": 25
+    },
+    {
+      "class": "M3",
+      "mutant": "m3",
+      "killed": true,
+      "discriminatingRows": [
+        "SYN-foreign",
+        "SYN-null",
+        "SYN-bare",
+        "SYN-wrongrev",
+        "SYN-suffix",
+        "SYN-restore",
+        "SYN-empty",
+        "SYN-tampered-session"
+      ],
+      "population": 25
+    },
+    {
+      "class": "M4",
+      "mutant": "m4",
+      "killed": true,
+      "discriminatingRows": [
+        "SYN-foreign",
+        "SYN-wrongrev",
+        "SYN-tampered-session"
+      ],
+      "population": 25
+    },
+    {
+      "class": "M5",
+      "mutant": "m5",
+      "killed": true,
+      "discriminatingRows": [
+        "SYN-nonroot-inprogress"
+      ],
+      "population": 25
+    },
+    {
+      "class": "M6",
+      "mutant": "m6",
+      "killed": true,
+      "discriminatingRows": [
+        "R2",
+        "R8a",
+        "R8b",
+        "SYN-nonroot-inprogress",
+        "SYN-duplicate-root"
+      ],
+      "population": 25
+    },
+    {
+      "class": "M7",
+      "mutant": "m7Ensure",
+      "killed": true,
+      "discriminatingRows": [
+        "F4-REFUSED"
+      ],
+      "population": 5
+    }
+  ]
+}
