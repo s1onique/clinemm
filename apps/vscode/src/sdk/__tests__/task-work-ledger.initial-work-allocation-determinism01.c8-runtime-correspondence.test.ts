@@ -223,6 +223,8 @@ interface RuntimeRow {
 	readonly independentReadback: IndependentReadback | null
 	readonly hostAllocationCommitsAtFirstDispatch: number
 	readonly hostAllocationCommitsAfterRun: number
+	/** C11 (C10-2): ACTUAL host-owned selection attempts (invocations), not commits. */
+	readonly hostAllocationAttempts: number
 	readonly modelSelectProposals: number
 	readonly modelBreakdownProposals: number
 	readonly ownerAtProviderDispatch: Array<string | null>
@@ -474,6 +476,11 @@ async function drive(opts: {
 	const coordinator = binding.coordinator
 	const originalSelectItem = coordinator.selectItem.bind(coordinator)
 	let hostAllocationCommits = 0
+	// C11 (C10-2): the ACTUAL host-owned selection ATTEMPT, observed separately
+	// from a successful commit. A non-committing (kernel-refused) genuine attempt
+	// increments this and leaves `hostAllocationCommits` unchanged, so `attempted`
+	// is never inferred solely from a successful commit.
+	let hostAllocationAttempts = 0
 	let returnedOutcome: ReturnedOutcome | null = null
 	let independentReadback: IndependentReadback | null = null
 	// biome-ignore lint/suspicious/noExplicitAny: observation wrapper on the production method
@@ -481,6 +488,9 @@ async function drive(opts: {
 		const hostOwned = options?.runtimeOwnedScheduling === true
 		const outcome = originalSelectItem(itemId, options)
 		if (hostOwned) {
+			// The attempt is counted at INVOCATION (before the outcome is known),
+			// so a kernel refusal still records a real attempt.
+			hostAllocationAttempts += 1
 			void outcome.then(
 				(result: {
 					kind: string
@@ -626,6 +636,7 @@ async function drive(opts: {
 		independentReadback,
 		hostAllocationCommitsAtFirstDispatch,
 		hostAllocationCommitsAfterRun: hostAllocationCommits,
+		hostAllocationAttempts,
 		modelSelectProposals,
 		modelBreakdownProposals,
 		ownerAtProviderDispatch,

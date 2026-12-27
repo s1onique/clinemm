@@ -71,6 +71,8 @@ interface RuntimeRow {
 	returnedOutcome: ReturnedOutcome | null
 	independentReadback: IndependentReadback | null
 	hostAllocationCommitsAtFirstDispatch: number
+	/** C11 (C10-2): ACTUAL host-owned selection attempts (invocations). */
+	hostAllocationAttempts: number
 	committedActiveItemId: string | null
 	admissions: Array<{ toolName: string; skipped: boolean; ownerAtAdmission: string | null }>
 }
@@ -208,15 +210,58 @@ for (const row of rows) {
 	const snap = snapshot(row.beforeStateProjection)
 	const st = `C.AllocState(false, ${maybeStr(row.beforeStateProjection.activeItemId)})`
 	const expected = bind(row.expectedBinding, row.beforeStateProjection.sessionId)
-	const binding = row.receivingBinding ?? row.expectedBinding
+	// C11 (C10-3): PROPER receiving provenance. A row with an ACTUAL host-owned
+	// attempt, a returned outcome or an independent readback MUST carry its OWN
+	// bound receiving identity; the EXPECTED binding is never substituted for it
+	// and revisions are never invented from a null. A row with NO receiving
+	// evidence and NO attempt uses an explicitly-labelled INERT, non-committing
+	// sentinel that the unchanged model ignores in that branch (disabled or
+	// non-genuine before-state) — no fabricated receipt.
+	const hadAttempt = typeof row.hostAllocationAttempts === "number" && row.hostAllocationAttempts > 0
 	const committed = row.returnedOutcome?.returnedKind === "committed"
+	const hadReceiving = row.returnedOutcome != null || row.independentReadback != null
+	const requiresReceiving = hadAttempt || hadReceiving
+	const rb = row.receivingBinding
+	if (requiresReceiving) {
+		if (rb == null) {
+			throw new Error(
+				`row ${row.rowId}: attempted/receiving row has NO receivingBinding (refusing to substitute the expected binding)`,
+			)
+		}
+		if (typeof rb.sessionId !== "string" || rb.sessionId.length === 0) {
+			throw new Error(`row ${row.rowId}: receivingBinding.sessionId missing`)
+		}
+		if (typeof rb.taskId !== "string" || rb.taskId.length === 0) {
+			throw new Error(`row ${row.rowId}: receivingBinding.taskId missing`)
+		}
+		if (typeof rb.activation !== "number" || !Number.isInteger(rb.activation) || rb.activation < 1) {
+			throw new Error(`row ${row.rowId}: receivingBinding.activation invalid`)
+		}
+		if (typeof rb.runId !== "string" || rb.runId.length === 0) {
+			throw new Error(`row ${row.rowId}: receivingBinding.runId missing`)
+		}
+		if (typeof rb.round !== "number" || !Number.isInteger(rb.round) || rb.round < 1) {
+			throw new Error(`row ${row.rowId}: receivingBinding.round invalid`)
+		}
+	}
+	if (committed) {
+		if (typeof row.returnedOutcome?.returnedRevision !== "number") {
+			throw new Error(`row ${row.rowId}: committed row has no returned revision`)
+		}
+		if (typeof row.independentReadback?.revision !== "number") {
+			throw new Error(`row ${row.rowId}: committed row has no independent readback revision`)
+		}
+	}
+	const inertSentinel: Binding = { sessionId: "", taskId: "", activation: 0, runId: "", round: 0 }
+	const receiptBinding: Binding = rb ?? inertSentinel
+	const receiptInert = rb == null
 	const proposed = row.returnedOutcome?.requestedItemId ?? row.selectedCandidate ?? ""
 	const disposition = committed ? "C.DCommitted()" : "C.DRefused()"
 	const outcomeOwner = maybeStr(row.returnedOutcome?.returnedOwner ?? null)
 	const outcomeRevision = nat(row.returnedOutcome?.returnedRevision)
 	const readbackOwner = maybeStr(row.independentReadback?.owner ?? null)
 	const readbackRevision = nat(row.independentReadback?.revision)
-	const receipt = `C.Receipt(${bind(binding, row.beforeStateProjection.sessionId)}, ${lit(proposed)}, ${disposition}, ${outcomeOwner}, ${outcomeRevision}, ${readbackOwner}, ${readbackRevision})`
+	const receipt = `C.Receipt(${bind(receiptBinding, "")}, ${lit(proposed)}, ${disposition}, ${outcomeOwner}, ${outcomeRevision}, ${readbackOwner}, ${readbackRevision})`
 	lines.push(
 		`    var ${name} := ${snap};`,
 		`    print Row(${lit(row.rowId)}, ${row.effectiveIwad ? "true" : "false"}, ${name}, ${st}, ${expected}, ${receipt}), "\\n";`,

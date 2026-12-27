@@ -1,0 +1,1 @@
+CASE=empty-declared-roster EXIT=0

@@ -1,0 +1,104 @@
+{
+  "schema": "iwad01c9.runtime.corpus.v1",
+  "probeLabel": "SYNTHETIC_COMPARATOR_PROBE_FIXTURE (not runtime evidence; six-row-shaped fixture reconstructed from the C10 receipt's six observed values for the parser/admission RED probe)",
+  "declaredRoster": [
+    "R-F4A-P1",
+    "R-F4A-P2",
+    "R-F4C-bind",
+    "R-F4D-owned",
+    "R-N1",
+    "R-N2"
+  ],
+  "rows": [
+    {
+      "rowId": "R-F4A-P1",
+      "beforeStateGenuineInitial": true,
+      "selectedCandidate": "root",
+      "hostAllocationCommitsAtFirstDispatch": 1,
+      "committedActiveItemId": "root",
+      "admissions": [
+        {
+          "toolName": "inspect_git",
+          "skipped": false,
+          "ownerAtAdmission": "root"
+        }
+      ],
+      "hostAllocationAttempts": 1
+    },
+    {
+      "rowId": "R-F4A-P2",
+      "beforeStateGenuineInitial": true,
+      "selectedCandidate": "root",
+      "hostAllocationCommitsAtFirstDispatch": 1,
+      "committedActiveItemId": "root",
+      "admissions": [
+        {
+          "toolName": "inspect_git",
+          "skipped": false,
+          "ownerAtAdmission": "root"
+        }
+      ],
+      "hostAllocationAttempts": 1
+    },
+    {
+      "rowId": "R-F4C-bind",
+      "beforeStateGenuineInitial": true,
+      "selectedCandidate": "root",
+      "hostAllocationCommitsAtFirstDispatch": 1,
+      "committedActiveItemId": "root",
+      "admissions": [
+        {
+          "toolName": "inspect_git",
+          "skipped": false,
+          "ownerAtAdmission": "root"
+        }
+      ],
+      "hostAllocationAttempts": 1
+    },
+    {
+      "rowId": "R-F4D-owned",
+      "beforeStateGenuineInitial": false,
+      "selectedCandidate": "root",
+      "hostAllocationCommitsAtFirstDispatch": 0,
+      "committedActiveItemId": "root",
+      "admissions": [
+        {
+          "toolName": "inspect_git",
+          "skipped": false,
+          "ownerAtAdmission": "root"
+        }
+      ],
+      "hostAllocationAttempts": 0
+    },
+    {
+      "rowId": "R-N1",
+      "beforeStateGenuineInitial": true,
+      "selectedCandidate": "root",
+      "hostAllocationCommitsAtFirstDispatch": 0,
+      "committedActiveItemId": null,
+      "admissions": [
+        {
+          "toolName": "inspect_git",
+          "skipped": true,
+          "ownerAtAdmission": null
+        }
+      ],
+      "hostAllocationAttempts": 0
+    },
+    {
+      "rowId": "R-N2",
+      "beforeStateGenuineInitial": true,
+      "selectedCandidate": "root",
+      "hostAllocationCommitsAtFirstDispatch": 0,
+      "committedActiveItemId": null,
+      "admissions": [
+        {
+          "toolName": "inspect_git",
+          "skipped": true,
+          "ownerAtAdmission": null
+        }
+      ],
+      "hostAllocationAttempts": 0
+    }
+  ]
+}

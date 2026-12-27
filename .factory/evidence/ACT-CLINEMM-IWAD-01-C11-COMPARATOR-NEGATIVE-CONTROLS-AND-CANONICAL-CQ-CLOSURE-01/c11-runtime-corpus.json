@@ -1,0 +1,542 @@
+{
+  "schema": "iwad01c9.runtime.corpus.v1",
+  "declaredRoster": [
+    "R-F4A-P1",
+    "R-F4A-P2",
+    "R-F4C-bind",
+    "R-F4D-owned",
+    "R-N1",
+    "R-N2"
+  ],
+  "rows": [
+    {
+      "rowId": "R-F4A-P1",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "variant": "parallel_control_and_git",
+      "iwadRequested": true,
+      "effectiveIwad": true,
+      "beforeStateGenuineInitial": true,
+      "selectedCandidate": "root",
+      "bindingIdentity": {
+        "sessionId": "SESSION-IWAD01C8-R-F4A-P1",
+        "taskId": "SESSION-IWAD01C8-R-F4A-P1",
+        "activation": 1,
+        "runId": "run_y2k3NujY",
+        "round": 1
+      },
+      "returnedOutcome": {
+        "requestedItemId": "root",
+        "returnedKind": "committed",
+        "returnedEffectKind": "persist_snapshot",
+        "returnedOwner": "root",
+        "returnedRevision": 2,
+        "returnedTransitionId": "SESSION-IWAD01C8-R-F4A-P1:2:select_item"
+      },
+      "independentReadback": {
+        "owner": "root",
+        "revision": 2,
+        "transitionId": "SESSION-IWAD01C8-R-F4A-P1:2:select_item"
+      },
+      "hostAllocationCommitsAtFirstDispatch": 1,
+      "hostAllocationCommitsAfterRun": 1,
+      "hostAllocationAttempts": 1,
+      "modelSelectProposals": 0,
+      "modelBreakdownProposals": 0,
+      "ownerAtProviderDispatch": [
+        "root",
+        "root"
+      ],
+      "revisionAtProviderDispatch": [
+        3,
+        4
+      ],
+      "committedActiveItemId": "root",
+      "chargedRoundIds": [
+        "SESSION-IWAD01C8-R-F4A-P1:rev1:run:run_y2k3NujY:turn:1",
+        "SESSION-IWAD01C8-R-F4A-P1:rev1:run:run_y2k3NujY:turn:2"
+      ],
+      "ownerlessRounds": 0,
+      "admissions": [
+        {
+          "toolName": "task_work_ledger",
+          "skipped": false,
+          "ownerAtAdmission": "root"
+        },
+        {
+          "toolName": "inspect_git",
+          "skipped": false,
+          "ownerAtAdmission": "root"
+        }
+      ],
+      "inspectGitExecutorEntries": 1,
+      "runtimeOutcome": "returned",
+      "unexpectedError": null,
+      "beforeStateProjection": {
+        "sessionId": "SESSION-IWAD01C8-R-F4A-P1",
+        "revision": 1,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "lastTransitionId": "SESSION-IWAD01C8-R-F4A-P1:1:initialize",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": []
+          }
+        ]
+      },
+      "expectedBinding": {
+        "sessionId": "SESSION-IWAD01C8-R-F4A-P1",
+        "taskId": "SESSION-IWAD01C8-R-F4A-P1",
+        "activation": 1,
+        "runId": "run_y2k3NujY",
+        "round": 1
+      },
+      "receivingBinding": {
+        "sessionId": "SESSION-IWAD01C8-R-F4A-P1",
+        "taskId": "SESSION-IWAD01C8-R-F4A-P1",
+        "activation": 1,
+        "runId": "run_y2k3NujY",
+        "round": 1
+      }
+    },
+    {
+      "rowId": "R-F4A-P2",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "variant": "inspect_git_only",
+      "iwadRequested": true,
+      "effectiveIwad": true,
+      "beforeStateGenuineInitial": true,
+      "selectedCandidate": "root",
+      "bindingIdentity": {
+        "sessionId": "SESSION-IWAD01C8-R-F4A-P2",
+        "taskId": "SESSION-IWAD01C8-R-F4A-P2",
+        "activation": 1,
+        "runId": "run_3q0CCDoU",
+        "round": 1
+      },
+      "returnedOutcome": {
+        "requestedItemId": "root",
+        "returnedKind": "committed",
+        "returnedEffectKind": "persist_snapshot",
+        "returnedOwner": "root",
+        "returnedRevision": 2,
+        "returnedTransitionId": "SESSION-IWAD01C8-R-F4A-P2:2:select_item"
+      },
+      "independentReadback": {
+        "owner": "root",
+        "revision": 2,
+        "transitionId": "SESSION-IWAD01C8-R-F4A-P2:2:select_item"
+      },
+      "hostAllocationCommitsAtFirstDispatch": 1,
+      "hostAllocationCommitsAfterRun": 1,
+      "hostAllocationAttempts": 1,
+      "modelSelectProposals": 0,
+      "modelBreakdownProposals": 0,
+      "ownerAtProviderDispatch": [
+        "root",
+        "root"
+      ],
+      "revisionAtProviderDispatch": [
+        3,
+        4
+      ],
+      "committedActiveItemId": "root",
+      "chargedRoundIds": [
+        "SESSION-IWAD01C8-R-F4A-P2:rev1:run:run_3q0CCDoU:turn:1",
+        "SESSION-IWAD01C8-R-F4A-P2:rev1:run:run_3q0CCDoU:turn:2"
+      ],
+      "ownerlessRounds": 0,
+      "admissions": [
+        {
+          "toolName": "inspect_git",
+          "skipped": false,
+          "ownerAtAdmission": "root"
+        }
+      ],
+      "inspectGitExecutorEntries": 1,
+      "runtimeOutcome": "returned",
+      "unexpectedError": null,
+      "beforeStateProjection": {
+        "sessionId": "SESSION-IWAD01C8-R-F4A-P2",
+        "revision": 1,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "lastTransitionId": "SESSION-IWAD01C8-R-F4A-P2:1:initialize",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": []
+          }
+        ]
+      },
+      "expectedBinding": {
+        "sessionId": "SESSION-IWAD01C8-R-F4A-P2",
+        "taskId": "SESSION-IWAD01C8-R-F4A-P2",
+        "activation": 1,
+        "runId": "run_3q0CCDoU",
+        "round": 1
+      },
+      "receivingBinding": {
+        "sessionId": "SESSION-IWAD01C8-R-F4A-P2",
+        "taskId": "SESSION-IWAD01C8-R-F4A-P2",
+        "activation": 1,
+        "runId": "run_3q0CCDoU",
+        "round": 1
+      }
+    },
+    {
+      "rowId": "R-F4C-bind",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "variant": "inspect_git_only",
+      "iwadRequested": true,
+      "effectiveIwad": true,
+      "beforeStateGenuineInitial": true,
+      "selectedCandidate": "root",
+      "bindingIdentity": {
+        "sessionId": "SESSION-IWAD01C8-R-F4C-bind",
+        "taskId": "SESSION-IWAD01C8-R-F4C-bind",
+        "activation": 1,
+        "runId": "run_SnwHZtGM",
+        "round": 1
+      },
+      "returnedOutcome": {
+        "requestedItemId": "root",
+        "returnedKind": "committed",
+        "returnedEffectKind": "persist_snapshot",
+        "returnedOwner": "root",
+        "returnedRevision": 2,
+        "returnedTransitionId": "SESSION-IWAD01C8-R-F4C-bind:2:select_item"
+      },
+      "independentReadback": {
+        "owner": "root",
+        "revision": 2,
+        "transitionId": "SESSION-IWAD01C8-R-F4C-bind:2:select_item"
+      },
+      "hostAllocationCommitsAtFirstDispatch": 1,
+      "hostAllocationCommitsAfterRun": 1,
+      "hostAllocationAttempts": 1,
+      "modelSelectProposals": 0,
+      "modelBreakdownProposals": 0,
+      "ownerAtProviderDispatch": [
+        "root",
+        "root"
+      ],
+      "revisionAtProviderDispatch": [
+        3,
+        4
+      ],
+      "committedActiveItemId": "root",
+      "chargedRoundIds": [
+        "SESSION-IWAD01C8-R-F4C-bind:rev1:run:run_SnwHZtGM:turn:1",
+        "SESSION-IWAD01C8-R-F4C-bind:rev1:run:run_SnwHZtGM:turn:2"
+      ],
+      "ownerlessRounds": 0,
+      "admissions": [
+        {
+          "toolName": "inspect_git",
+          "skipped": false,
+          "ownerAtAdmission": "root"
+        }
+      ],
+      "inspectGitExecutorEntries": 1,
+      "runtimeOutcome": "returned",
+      "unexpectedError": null,
+      "beforeStateProjection": {
+        "sessionId": "SESSION-IWAD01C8-R-F4C-bind",
+        "revision": 1,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "lastTransitionId": "SESSION-IWAD01C8-R-F4C-bind:1:initialize",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": []
+          }
+        ]
+      },
+      "expectedBinding": {
+        "sessionId": "SESSION-IWAD01C8-R-F4C-bind",
+        "taskId": "SESSION-IWAD01C8-R-F4C-bind",
+        "activation": 1,
+        "runId": "run_SnwHZtGM",
+        "round": 1
+      },
+      "receivingBinding": {
+        "sessionId": "SESSION-IWAD01C8-R-F4C-bind",
+        "taskId": "SESSION-IWAD01C8-R-F4C-bind",
+        "activation": 1,
+        "runId": "run_SnwHZtGM",
+        "round": 1
+      }
+    },
+    {
+      "rowId": "R-F4D-owned",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "variant": "inspect_git_only",
+      "iwadRequested": true,
+      "effectiveIwad": true,
+      "beforeStateGenuineInitial": false,
+      "selectedCandidate": "root",
+      "bindingIdentity": {
+        "sessionId": "SESSION-IWAD01C8-R-F4D-owned",
+        "taskId": "SESSION-IWAD01C8-R-F4D-owned",
+        "activation": 1,
+        "runId": "run_KkqjkGmg",
+        "round": 1
+      },
+      "returnedOutcome": null,
+      "independentReadback": null,
+      "hostAllocationCommitsAtFirstDispatch": 0,
+      "hostAllocationCommitsAfterRun": 0,
+      "hostAllocationAttempts": 0,
+      "modelSelectProposals": 0,
+      "modelBreakdownProposals": 0,
+      "ownerAtProviderDispatch": [
+        "root",
+        "root"
+      ],
+      "revisionAtProviderDispatch": [
+        3,
+        4
+      ],
+      "committedActiveItemId": "root",
+      "chargedRoundIds": [
+        "SESSION-IWAD01C8-R-F4D-owned:rev1:run:run_KkqjkGmg:turn:1",
+        "SESSION-IWAD01C8-R-F4D-owned:rev1:run:run_KkqjkGmg:turn:2"
+      ],
+      "ownerlessRounds": 0,
+      "admissions": [
+        {
+          "toolName": "inspect_git",
+          "skipped": false,
+          "ownerAtAdmission": "root"
+        }
+      ],
+      "inspectGitExecutorEntries": 1,
+      "runtimeOutcome": "returned",
+      "unexpectedError": null,
+      "beforeStateProjection": {
+        "sessionId": "SESSION-IWAD01C8-R-F4D-owned",
+        "revision": 2,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": "root",
+        "roundsUsed": 0,
+        "lastTransitionId": "SESSION-IWAD01C8-R-F4D-owned:2:select_item",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": []
+          }
+        ]
+      },
+      "expectedBinding": {
+        "sessionId": "SESSION-IWAD01C8-R-F4D-owned",
+        "taskId": "SESSION-IWAD01C8-R-F4D-owned",
+        "activation": 1,
+        "runId": "run_KkqjkGmg",
+        "round": 1
+      },
+      "receivingBinding": {
+        "sessionId": "SESSION-IWAD01C8-R-F4D-owned",
+        "taskId": "SESSION-IWAD01C8-R-F4D-owned",
+        "activation": 1,
+        "runId": "run_KkqjkGmg",
+        "round": 1
+      }
+    },
+    {
+      "rowId": "R-N1",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "variant": "parallel_control_and_git",
+      "iwadRequested": false,
+      "effectiveIwad": false,
+      "beforeStateGenuineInitial": true,
+      "selectedCandidate": "root",
+      "bindingIdentity": {
+        "sessionId": "SESSION-IWAD01C8-R-N1",
+        "taskId": "SESSION-IWAD01C8-R-N1",
+        "activation": 1,
+        "runId": null,
+        "round": null
+      },
+      "returnedOutcome": null,
+      "independentReadback": null,
+      "hostAllocationCommitsAtFirstDispatch": 0,
+      "hostAllocationCommitsAfterRun": 0,
+      "hostAllocationAttempts": 0,
+      "modelSelectProposals": 0,
+      "modelBreakdownProposals": 0,
+      "ownerAtProviderDispatch": [
+        null,
+        null
+      ],
+      "revisionAtProviderDispatch": [
+        1,
+        1
+      ],
+      "committedActiveItemId": null,
+      "chargedRoundIds": [],
+      "ownerlessRounds": 2,
+      "admissions": [
+        {
+          "toolName": "task_work_ledger",
+          "skipped": false,
+          "ownerAtAdmission": null
+        },
+        {
+          "toolName": "inspect_git",
+          "skipped": true,
+          "ownerAtAdmission": null
+        }
+      ],
+      "inspectGitExecutorEntries": 0,
+      "runtimeOutcome": "returned",
+      "unexpectedError": null,
+      "beforeStateProjection": {
+        "sessionId": "SESSION-IWAD01C8-R-N1",
+        "revision": 1,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "lastTransitionId": "SESSION-IWAD01C8-R-N1:1:initialize",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": []
+          }
+        ]
+      },
+      "expectedBinding": {
+        "sessionId": "SESSION-IWAD01C8-R-N1",
+        "taskId": "SESSION-IWAD01C8-R-N1",
+        "activation": 1,
+        "runId": "run_hnPhuEG6",
+        "round": 1
+      },
+      "receivingBinding": null
+    },
+    {
+      "rowId": "R-N2",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "variant": "inspect_git_only",
+      "iwadRequested": false,
+      "effectiveIwad": false,
+      "beforeStateGenuineInitial": true,
+      "selectedCandidate": "root",
+      "bindingIdentity": {
+        "sessionId": "SESSION-IWAD01C8-R-N2",
+        "taskId": "SESSION-IWAD01C8-R-N2",
+        "activation": 1,
+        "runId": null,
+        "round": null
+      },
+      "returnedOutcome": null,
+      "independentReadback": null,
+      "hostAllocationCommitsAtFirstDispatch": 0,
+      "hostAllocationCommitsAfterRun": 0,
+      "hostAllocationAttempts": 0,
+      "modelSelectProposals": 0,
+      "modelBreakdownProposals": 0,
+      "ownerAtProviderDispatch": [
+        null,
+        null
+      ],
+      "revisionAtProviderDispatch": [
+        1,
+        1
+      ],
+      "committedActiveItemId": null,
+      "chargedRoundIds": [],
+      "ownerlessRounds": 2,
+      "admissions": [
+        {
+          "toolName": "inspect_git",
+          "skipped": true,
+          "ownerAtAdmission": null
+        }
+      ],
+      "inspectGitExecutorEntries": 0,
+      "runtimeOutcome": "returned",
+      "unexpectedError": null,
+      "beforeStateProjection": {
+        "sessionId": "SESSION-IWAD01C8-R-N2",
+        "revision": 1,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "lastTransitionId": "SESSION-IWAD01C8-R-N2:1:initialize",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": []
+          }
+        ]
+      },
+      "expectedBinding": {
+        "sessionId": "SESSION-IWAD01C8-R-N2",
+        "taskId": "SESSION-IWAD01C8-R-N2",
+        "activation": 1,
+        "runId": "run_qohaR4Dq",
+        "round": 1
+      },
+      "receivingBinding": null
+    }
+  ]
+}

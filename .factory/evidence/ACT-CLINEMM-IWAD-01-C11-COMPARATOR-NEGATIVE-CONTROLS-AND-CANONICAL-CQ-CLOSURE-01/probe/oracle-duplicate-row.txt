@@ -1,0 +1,9 @@
+IWAD01C10_RUNTIME_ROWS_BEGIN
+IWAD01C10|id=R-F4A-P1|genuine=true|select=unique:root|attempted=false|credited=none|admits=false
+IWAD01C10|id=R-F4A-P1|genuine=true|select=unique:root|attempted=true|credited=owner:root|admits=true
+IWAD01C10|id=R-F4A-P2|genuine=true|select=unique:root|attempted=true|credited=owner:root|admits=true
+IWAD01C10|id=R-F4C-bind|genuine=true|select=unique:root|attempted=true|credited=owner:root|admits=true
+IWAD01C10|id=R-F4D-owned|genuine=false|select=unique:root|attempted=false|credited=owner:root|admits=true
+IWAD01C10|id=R-N1|genuine=true|select=unique:root|attempted=false|credited=none|admits=false
+IWAD01C10|id=R-N2|genuine=true|select=unique:root|attempted=false|credited=none|admits=false
+IWAD01C10_RUNTIME_ROWS_END

@@ -1,0 +1,109 @@
+{
+  "schema": "iwad01c11.comparator.negatives.report.v1",
+  "fixtureClass": "SYNTHETIC_COMPARATOR_PROBE_FIXTURES (not runtime evidence)",
+  "comparator": "iwad01c10.runtime-comparison.ts (C11 strict admission correction)",
+  "actualOracleSha256": "6c66ce51e3559673eaffd899615851b5a89861b3b83f78a92fe360866f79b292",
+  "caseCount": 11,
+  "allAsExpected": true,
+  "results": [
+    {
+      "label": "intact-baseline",
+      "expected": "GREEN",
+      "actualExit": 0,
+      "actualVerdict": "GREEN",
+      "ok": true,
+      "corpusSha256": "4da78ebbceee36c5b0faf74f8bb00041442179d7bba75b8ba52cdb89d4759674",
+      "oracleSha256": "6c66ce51e3559673eaffd899615851b5a89861b3b83f78a92fe360866f79b292"
+    },
+    {
+      "label": "negative-missing-corpus-row",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "corpusSha256": "74e00e59b940d549f617f8dc5ef9c09d0747a76979347e71563d60d5f2b26a2f",
+      "oracleSha256": "6c66ce51e3559673eaffd899615851b5a89861b3b83f78a92fe360866f79b292"
+    },
+    {
+      "label": "negative-extra-corpus-row",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "corpusSha256": "8ae4d12150134df1f036e219b83431b051913357724f50e6cb6e294b0ac76db2",
+      "oracleSha256": "6c66ce51e3559673eaffd899615851b5a89861b3b83f78a92fe360866f79b292"
+    },
+    {
+      "label": "negative-reorder-corpus-rows",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "corpusSha256": "f561e72417b066dc00a4d2ea90f8d6c7b1da160ac2fadc47f95e4551a1f70962",
+      "oracleSha256": "6c66ce51e3559673eaffd899615851b5a89861b3b83f78a92fe360866f79b292"
+    },
+    {
+      "label": "negative-paired-deletion-corpus-and-oracle",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "corpusSha256": "9200cc031fd6bbde3105eebd1b74f30da11b34345d9aaec8f3dba55fec046d24",
+      "oracleSha256": "13d8d324b88e343128fd4dc7d0b6289a42f6b9499185df96623ff79855b2b852"
+    },
+    {
+      "label": "negative-duplicate-corpus-rowid",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "corpusSha256": "a1028e7073bebf1710d01bc77072738f72b825a4e4a4e6af5f006a9de29a578e",
+      "oracleSha256": "6c66ce51e3559673eaffd899615851b5a89861b3b83f78a92fe360866f79b292"
+    },
+    {
+      "label": "negative-duplicate-oracle-row",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "corpusSha256": "4da78ebbceee36c5b0faf74f8bb00041442179d7bba75b8ba52cdb89d4759674",
+      "oracleSha256": "6918b3c719f11ec6a2602de110a50c156283d8ab182c02e26c33922213d62538"
+    },
+    {
+      "label": "negative-oracle-reorder",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "corpusSha256": "4da78ebbceee36c5b0faf74f8bb00041442179d7bba75b8ba52cdb89d4759674",
+      "oracleSha256": "75b5d5c3cf39fd424fb4ab4d58aa059ae49e12062f1959fbe018b3c4fb5d6102"
+    },
+    {
+      "label": "negative-trailing-oracle-data",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "corpusSha256": "4da78ebbceee36c5b0faf74f8bb00041442179d7bba75b8ba52cdb89d4759674",
+      "oracleSha256": "7431352aacac4783dc99121587175bc47906e95cf2062286eeef24a309f45bf8"
+    },
+    {
+      "label": "negative-foreign-provenance-corpus",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "corpusSha256": "4da78ebbceee36c5b0faf74f8bb00041442179d7bba75b8ba52cdb89d4759674",
+      "oracleSha256": "6c66ce51e3559673eaffd899615851b5a89861b3b83f78a92fe360866f79b292"
+    },
+    {
+      "label": "negative-wrong-semantic-value-valid-provenance",
+      "expected": "RED",
+      "actualExit": 1,
+      "actualVerdict": "RED",
+      "ok": true,
+      "corpusSha256": "4da78ebbceee36c5b0faf74f8bb00041442179d7bba75b8ba52cdb89d4759674",
+      "oracleSha256": "eefae603e3dca7f7481fe4451c4bd7c29f517b0bf07fdf4a2b7fd06a388cc321"
+    }
+  ]
+}
