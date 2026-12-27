@@ -807,6 +807,17 @@ export const SDT02_COMPOSED_SOURCE_INPUTS: readonly Sdt02SourceInputSpec[] = [
 		path: "apps/vscode/src/sdk/repository-custody-publication.ts",
 		role: "value-import:extension-sdk",
 	},
+	// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01-C5 (W3): GENUINE missing
+	// value-import closure member. `terminal-telemetry-report.ts` (already in
+	// the historical roster) now imports the task-timing module, so the measured
+	// deterministic value-import closure requires this file and the incumbent
+	// `sdt02ClosureCompletenessFailures` probe reported
+	// SDT02_CLOSURE_ROSTER_INCOMPLETE for exactly this one path. The historical
+	// 772 array above is immutable and untouched.
+	{
+		path: "apps/vscode/src/sdk/task-work-ledger/terminal-task-timing.ts",
+		role: "value-import:extension-sdk",
+	},
 ];
 
 export const SDT02_ROSTER_PATH_COUNT = SDT02_COMPOSED_SOURCE_INPUTS.length;
