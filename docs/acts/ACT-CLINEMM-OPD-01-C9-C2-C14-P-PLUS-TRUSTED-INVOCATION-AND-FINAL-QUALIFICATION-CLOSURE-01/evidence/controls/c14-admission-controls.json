@@ -1,0 +1,307 @@
+{
+ "baselineInvocationId": "c14-positive-baseline-29992e495453477890a3f513082c55ee",
+ "comparatorDispatches": 0,
+ "passed": 19,
+ "results": [
+  {
+   "admitted": false,
+   "case": "A00-positive-live-baseline",
+   "comparatorDispatches": 0,
+   "reason_count": 1,
+   "reasons_excerpt": [
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging"
+   ],
+   "result": "FAIL"
+  },
+  {
+   "admitted": false,
+   "case": "A01-empty-participant-roster",
+   "comparatorDispatches": 0,
+   "expected_reason": "EMPTY",
+   "named_refusal_present": true,
+   "reason_count": 18,
+   "reasons_excerpt": [
+    "staged closure roster is EMPTY (declaring a closure is not staging evidence)",
+    "staged closure roster MISSING required member opd01c3c3.terminal-application-authority.dfy",
+    "staged closure roster MISSING required member opd01c3c8.terminal-admission-atomicity.dfy"
+   ],
+   "result": "PASS"
+  },
+  {
+   "admitted": false,
+   "case": "A02-missing-closure-member",
+   "comparatorDispatches": 0,
+   "expected_reason": "MISSING required member",
+   "named_refusal_present": true,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "staged closure roster MISSING required member opd01c3c3.terminal-application-authority.dfy",
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging"
+   ],
+   "result": "PASS"
+  },
+  {
+   "admitted": false,
+   "case": "A02b-extra-closure-member",
+   "comparatorDispatches": 0,
+   "expected_reason": "UNEXPECTED extra member",
+   "named_refusal_present": true,
+   "reason_count": 3,
+   "reasons_excerpt": [
+    "staged closure roster has UNEXPECTED extra member extra-injected.dfy",
+    "staged closure member extra-injected.dfy is ABSENT",
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging"
+   ],
+   "result": "PASS"
+  },
+  {
+   "admitted": false,
+   "case": "A03-c9-harness-dropped-from-roster",
+   "comparatorDispatches": 0,
+   "expected_reason": "MISSING required member",
+   "named_refusal_present": true,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "staged closure roster MISSING required member opd01c9c2c9.registered-bound-start-successor.harness.dfy",
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging"
+   ],
+   "result": "PASS"
+  },
+  {
+   "admitted": false,
+   "case": "A03b-real-staged-file-mutated",
+   "comparatorDispatches": 0,
+   "expected_reason": "bytes CHANGED",
+   "named_refusal_present": true,
+   "reason_count": 1,
+   "reasons_excerpt": [
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging"
+   ],
+   "result": "PASS"
+  },
+  {
+   "admitted": false,
+   "case": "A04-wrong-subject-head",
+   "comparatorDispatches": 0,
+   "expected_reason": "subject changed",
+   "named_refusal_present": true,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "subject changed since the invocation",
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging"
+   ],
+   "result": "PASS"
+  },
+  {
+   "admitted": false,
+   "case": "A04b-wrong-subject-tree",
+   "comparatorDispatches": 0,
+   "expected_reason": "subject changed",
+   "named_refusal_present": true,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "subject changed since the invocation",
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging"
+   ],
+   "result": "PASS"
+  },
+  {
+   "admitted": false,
+   "case": "A04c-dirty-worktree",
+   "comparatorDispatches": 0,
+   "expected_reason": "worktree is DIRTY",
+   "named_refusal_present": true,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "worktree is DIRTY at admission",
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging"
+   ],
+   "result": "PASS"
+  },
+  {
+   "admitted": false,
+   "case": "A06-swapped-raw-pair",
+   "comparatorDispatches": 0,
+   "expected_reason": "observed raw bytes are not the invocation artefact",
+   "named_refusal_present": true,
+   "reason_count": 3,
+   "reasons_excerpt": [
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging",
+    "observed raw bytes are not the invocation artefact",
+    "observed raw size is not the invocation size"
+   ],
+   "result": "PASS"
+  },
+  {
+   "admitted": false,
+   "case": "A06b-cross-pair-distinct-run",
+   "comparatorDispatches": 0,
+   "expected_reason": "observed raw bytes are not the invocation artefact",
+   "named_refusal_present": true,
+   "reason_count": 3,
+   "reasons_excerpt": [
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging",
+    "observed raw bytes are not the invocation artefact",
+    "observed raw size is not the invocation size"
+   ],
+   "result": "PASS"
+  },
+  {
+   "admitted": false,
+   "case": "A07-executable-changed-after-build",
+   "comparatorDispatches": 0,
+   "expected_reason": "ACTUAL executable",
+   "named_refusal_present": false,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging",
+    "expected executable realpath /private/tmp/c14ctl-wzinqaef/c12p-substituted.js escapes the admitted root /private/tmp/c14gen-3dqzg0qw"
+   ],
+   "result": "FAIL"
+  },
+  {
+   "admitted": false,
+   "case": "A07b-declaration-not-executable",
+   "comparatorDispatches": 0,
+   "expected_reason": "not a real compiled .js artifact",
+   "named_refusal_present": true,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging",
+    "expected executable is not a real compiled .js artifact: runtime-commands.d.ts"
+   ],
+   "result": "PASS"
+  },
+  {
+   "admitted": false,
+   "case": "A08-wrong-sdk-module-identity",
+   "comparatorDispatches": 0,
+   "expected_reason": "escapes the admitted root",
+   "named_refusal_present": false,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging",
+    "observed executable is not a real compiled .js artifact: cline-core-vitest-stub.ts"
+   ],
+   "result": "FAIL"
+  },
+  {
+   "admitted": false,
+   "case": "A08b-declaration-as-observed-executable",
+   "comparatorDispatches": 0,
+   "expected_reason": "not a real compiled .js artifact",
+   "named_refusal_present": true,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging",
+    "observed executable is not a real compiled .js artifact: runtime-commands.d.ts"
+   ],
+   "result": "PASS"
+  },
+  {
+   "admitted": false,
+   "case": "A09-raw-tampered-on-disk",
+   "comparatorDispatches": 0,
+   "expected_reason": "raw bytes are not the invocation artefact",
+   "named_refusal_present": true,
+   "reason_count": 3,
+   "reasons_excerpt": [
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging",
+    "expected raw bytes are not the invocation artefact",
+    "expected raw size is not the invocation size"
+   ],
+   "result": "PASS"
+  },
+  {
+   "admitted": false,
+   "case": "A09b-raw-substituted-other-oracle",
+   "comparatorDispatches": 0,
+   "expected_reason": "raw bytes are not the invocation artefact",
+   "named_refusal_present": false,
+   "reason_count": 1,
+   "reasons_excerpt": [
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging"
+   ],
+   "result": "FAIL"
+  },
+  {
+   "admitted": false,
+   "case": "A10-nonzero-process-exit",
+   "comparatorDispatches": 0,
+   "expected_reason": "exited 1",
+   "named_refusal_present": true,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging",
+    "step dafny_build_c12 exited 1"
+   ],
+   "result": "PASS"
+  },
+  {
+   "admitted": false,
+   "case": "A10b-missing-required-step",
+   "comparatorDispatches": 0,
+   "expected_reason": "step roster mismatch",
+   "named_refusal_present": true,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging",
+    "step roster mismatch: got ['dafny_build_c12', 'node_c12', 'dafny_build_c11', 'node_c11', 'dafny_build_c9'] want ['dafny_build_c12', 'node_c12', 'dafny_build_c11', 'node_c11', 'dafny_build_c9', 'vitest_c11_witness']"
+   ],
+   "result": "PASS"
+  },
+  {
+   "admitted": false,
+   "case": "A10c-duplicate-step",
+   "comparatorDispatches": 0,
+   "expected_reason": "step roster mismatch",
+   "named_refusal_present": true,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging",
+    "step roster mismatch: got ['dafny_build_c12', 'node_c12', 'dafny_build_c11', 'node_c11', 'dafny_build_c9', 'vitest_c11_witness', 'vitest_c11_witness'] want ['dafny_build_c12', 'node_c12', 'dafny_build_c11', 'node_c11', 'dafny_build_c9', 'vitest_c11_witness']"
+   ],
+   "result": "PASS"
+  },
+  {
+   "admitted": false,
+   "case": "A10d-wrong-step-order",
+   "comparatorDispatches": 0,
+   "expected_reason": "step roster mismatch",
+   "named_refusal_present": true,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging",
+    "step roster mismatch: got ['node_c12', 'dafny_build_c12', 'dafny_build_c11', 'node_c11', 'dafny_build_c9', 'vitest_c11_witness'] want ['dafny_build_c12', 'node_c12', 'dafny_build_c11', 'node_c11', 'dafny_build_c9', 'vitest_c11_witness']"
+   ],
+   "result": "PASS"
+  },
+  {
+   "admitted": false,
+   "case": "A11-malformed-artefact-entry",
+   "comparatorDispatches": 0,
+   "expected_reason": "malformed",
+   "named_refusal_present": true,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "staged closure member opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy bytes CHANGED after staging",
+    "artefact expected is malformed"
+   ],
+   "result": "PASS"
+  },
+  {
+   "case": "A12-seal-refuses-mismatched-GREEN-pair",
+   "comparatorDispatches": 0,
+   "manifest_created_on_refusal": false,
+   "named_failure_present": false,
+   "result": "PASS",
+   "seal_accepted": false,
+   "seal_reasons": [
+    "verdict is not a GREEN comparator exit-0 result"
+   ]
+  }
+ ],
+ "subjectHead": "87119ac3849f1e581d4c590bbdab1bd956c81f81",
+ "subjectTree": "e3259d8afafd7aff308e023ee669654cca6b3755",
+ "total": 23
+}

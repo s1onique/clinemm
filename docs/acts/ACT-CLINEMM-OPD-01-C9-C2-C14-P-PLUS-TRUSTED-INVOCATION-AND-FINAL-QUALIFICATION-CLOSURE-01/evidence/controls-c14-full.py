@@ -159,7 +159,9 @@ def main():
 
     def m_a07(inv, ex, ob):
         src = inv.artefacts["expected"]["executablePath"]
-        dst = os.path.join(tmp, "c12p-substituted.js")
+        # keep the substitute INSIDE the runner-owned scratch so the escaping-root
+        # check is NOT the discriminator: the actual byte identity must fail.
+        dst = os.path.join(ctx.scratch, "base", "c12p-substituted.js")
         shutil.copy2(src, dst)
         with open(dst, "ab") as fh:
             fh.write(b"\n// substituted after build\n")
@@ -172,8 +174,9 @@ def main():
     run("A07b-declaration-not-executable", "not a real compiled .js artifact", m_a07b)
 
     def m_a08(inv, ex, ob):
+        # a REAL .js artifact that is NOT the compiled @cline/core dist entry
         inv.artefacts["observed"]["executablePath"] = os.path.join(
-            ctx.root, "apps/vscode/src/test/cline-core-vitest-stub.ts")
+            ctx.scratch, "base", "c11p.js")
     run("A08-wrong-sdk-module-identity", "escapes the admitted root", m_a08)
 
     def m_a08b(inv, ex, ob):
@@ -194,10 +197,14 @@ def main():
     run("A09-raw-tampered-on-disk", "raw bytes are not the invocation artefact", m_a09)
 
     def m_a09b(inv, ex, ob):
+        # a genuinely DIFFERENT real raw (the witness log) submitted as the
+        # expected oracle projection; the C12/C11 projections are byte-identical
+        # so expected.c11.raw would be a no-op substitution.
         dst = os.path.join(tmp, "foreign-expected.raw")
-        shutil.copy2(os.path.join(BASE, "expected.c11.raw"), dst)
+        shutil.copy2(ob, dst)
         return dst, ob
-    run("A09b-raw-substituted-other-oracle", "raw bytes are not the invocation artefact", m_a09b)
+    run("A09b-raw-substituted-other-artefact", "expected raw bytes are not the invocation artefact",
+        m_a09b)
 
     def m_a10(inv, ex, ob):
         inv.steps[0]["exit"] = 1
