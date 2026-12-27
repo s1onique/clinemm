@@ -11,7 +11,7 @@
  * the terminal observation. All targets are DISPOSABLE inert fixtures under an
  * isolated temp directory; nothing in the operator workspace is executed.
  */
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -120,17 +120,17 @@ async function dispatch(
 	run: ReturnType<typeof createVscodeRunCommandsTool>,
 	commands: Array<{ command: string; args?: string[] }>,
 ): Promise<ToolResult> {
-	return (await run.execute({ commands }, {
-		agentId: "agent-f4",
-		conversationId: "conversation-f4",
-		iteration: 1,
-	})) as ToolResult
+	return (await run.execute(
+		{ commands },
+		{
+			agentId: "agent-f4",
+			conversationId: "conversation-f4",
+			iteration: 1,
+		},
+	)) as ToolResult
 }
 
-async function observeTerminal(
-	status: ReturnType<typeof createCommandStatusTool>,
-	jobId: string,
-): Promise<StatusOutput> {
+async function observeTerminal(status: ReturnType<typeof createCommandStatusTool>, jobId: string): Promise<StatusOutput> {
 	const out = (await status.execute({ jobId, awaitTerminal: true }, {
 		agentId: "agent-f4",
 		iteration: 1,
@@ -203,7 +203,9 @@ describe("AA-05-33-C2 F4 — effective execution context and honest output (E01.
 			} catch (error) {
 				escapedError = (error as Error).message
 			}
-			const escapedTerminal = escapedJobId ? await observeTerminal(createCommandStatusTool(manager), escapedJobId) : undefined
+			const escapedTerminal = escapedJobId
+				? await observeTerminal(createCommandStatusTool(manager), escapedJobId)
+				: undefined
 			const escapedStarts = escapedJobId ? starts.length : 0
 			const escapedSentinelDelta = readSentinel().slice(beforeEscaped.length)
 			expect(escapedSentinelDelta).toBe("")
@@ -211,7 +213,11 @@ describe("AA-05-33-C2 F4 — effective execution context and honest output (E01.
 			// escaped cwd with a non-success terminal class and no exit code, and
 			// the target fixture never started (sentinel delta is empty).
 			const FAIL_CLOSED_STATES = ["containment_failed", "spawn_failed"]
-			expect(escapedTerminal === undefined || FAIL_CLOSED_STATES.includes(escapedTerminal.state ?? "") || escapedError !== undefined).toBe(true)
+			expect(
+				escapedTerminal === undefined ||
+					FAIL_CLOSED_STATES.includes(escapedTerminal.state ?? "") ||
+					escapedError !== undefined,
+			).toBe(true)
 			expect(escapedTerminal?.exitCode).toBeUndefined()
 
 			// (b) a SUBSTITUTED executable that does not exist: same fail-closed.
@@ -229,7 +235,9 @@ describe("AA-05-33-C2 F4 — effective execution context and honest output (E01.
 			expect(subSentinelDelta).toBe("")
 			// MEASURED fail-closed vocabulary for a substituted, non-existent
 			// executable: the same non-success terminal class with no exit code.
-			expect(subTerminal === undefined || FAIL_CLOSED_STATES.includes(subTerminal.state ?? "") || subError !== undefined).toBe(true)
+			expect(
+				subTerminal === undefined || FAIL_CLOSED_STATES.includes(subTerminal.state ?? "") || subError !== undefined,
+			).toBe(true)
 			expect(subTerminal?.exitCode).toBeUndefined()
 
 			emitRow({
@@ -391,4 +399,3 @@ describe("AA-05-33-C2 F4 — effective execution context and honest output (E01.
 		}
 	}, 30_000)
 })
-

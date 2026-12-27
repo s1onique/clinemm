@@ -75,7 +75,7 @@
       "panel": "F3",
       "evidenceClass": "SYNTHETIC_REAL",
       "positiveConsumerReadiness": "KNOWN_AVAILABLE",
-      "observedAt": 1798394127112,
+      "observedAt": 1798395195265,
       "maxObservationAgeMs": 600000,
       "expiredReadiness": "UNKNOWN",
       "expiredReason": "STALE_OBSERVATION",

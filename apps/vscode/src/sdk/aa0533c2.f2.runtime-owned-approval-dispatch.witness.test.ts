@@ -16,7 +16,6 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { AgentRuntime, type AgentTool } from "@cline/agents"
-import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentToolContext } from "@cline/shared"
 import type {
 	CommandCapability,
 	CommandInvocation,
@@ -24,6 +23,7 @@ import type {
 	SandboxPreparedInvocation,
 	SupervisableShellProcess,
 } from "@cline/core"
+import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentToolContext } from "@cline/shared"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { CommandJobManager } from "./command-job-manager"
 import { SdkInteractionCoordinator } from "./sdk-interaction-coordinator"
@@ -114,7 +114,10 @@ function makeReceivingFixture(input: {
 		async isAvailable() {
 			return true
 		},
-		async prepare(prepInput: { capability: CommandCapability; command: CommandInvocation }): Promise<SandboxPreparedInvocation> {
+		async prepare(prepInput: {
+			capability: CommandCapability
+			command: CommandInvocation
+		}): Promise<SandboxPreparedInvocation> {
 			counters.prepareCalls += 1
 			if (input.failPrepare) {
 				counters.prepareFailures += 1
@@ -163,9 +166,10 @@ function makeReceivingFixture(input: {
 			toolCallId: (toolContext as { toolCallId?: string }).toolCallId,
 			input: toolInput,
 		})
-		return (
-			rawTool as unknown as { execute: (i: unknown, c: AgentToolContext) => Promise<unknown> }
-		).execute(toolInput, toolContext)
+		return (rawTool as unknown as { execute: (i: unknown, c: AgentToolContext) => Promise<unknown> }).execute(
+			toolInput,
+			toolContext,
+		)
 	}
 	return { manager, counters, tool: countedTool, admissions }
 }
@@ -211,11 +215,7 @@ function makeApprovalCoordinator(sessionId: string) {
 }
 
 /** Builds the REAL runtime whose continuation is the incumbent approval seam. */
-function makeRuntime(
-	coordinator: SdkInteractionCoordinator,
-	tool: AgentTool,
-	steps: Array<() => AgentModelEvent[]>,
-) {
+function makeRuntime(coordinator: SdkInteractionCoordinator, tool: AgentTool, steps: Array<() => AgentModelEvent[]>) {
 	return new AgentRuntime({
 		sessionId: SESSION,
 		agentId: "agent-aa0533c2-f2",
@@ -269,9 +269,7 @@ class RuntimeHarness {
 function readLastToolMessage(model: ScriptedModel): { isError: boolean | "UNKNOWN" } {
 	const last = model.requests.at(-1)
 	if (!last) return { isError: "UNKNOWN" }
-	const toolMessage = last.messages.at(-1) as
-		| { role?: string; content?: Array<Record<string, unknown>> }
-		| undefined
+	const toolMessage = last.messages.at(-1) as { role?: string; content?: Array<Record<string, unknown>> } | undefined
 	if (!toolMessage || toolMessage.role !== "tool") return { isError: "UNKNOWN" }
 	const block = toolMessage.content?.[0]
 	return { isError: typeof block?.isError === "boolean" ? (block.isError as boolean) : "UNKNOWN" }
@@ -321,13 +319,7 @@ describe("AA-05-33-C2 F2 — runtime-owned approval to dispatch (A01..A06)", () 
 		const run = harness.run()
 		await vi.waitFor(() => expect(h.postStateToWebview).toHaveBeenCalled())
 		const pendingId = h.coordinator.capturePendingApprovalRequestId()
-		const handled = h.coordinator.resolvePendingToolApproval(
-			undefined,
-			"noButtonClicked",
-			undefined,
-			undefined,
-			pendingId,
-		)
+		const handled = h.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked", undefined, undefined, pendingId)
 		const outcome = await run
 		const toolMessage = readLastToolMessage(model)
 		expect(handled).toBe(true)
@@ -414,13 +406,7 @@ describe("AA-05-33-C2 F2 — runtime-owned approval to dispatch (A01..A06)", () 
 		const run = harness.run()
 		await vi.waitFor(() => expect(h.postStateToWebview).toHaveBeenCalled())
 		const pendingId = h.coordinator.capturePendingApprovalRequestId()
-		const handled = h.coordinator.resolvePendingToolApproval(
-			undefined,
-			"yesButtonClicked",
-			undefined,
-			undefined,
-			pendingId,
-		)
+		const handled = h.coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked", undefined, undefined, pendingId)
 		await run
 
 		expect(handled).toBe(true)
@@ -591,8 +577,3 @@ describe("AA-05-33-C2 F2 — runtime-owned approval to dispatch (A01..A06)", () 
 		await pertFixture.manager.dispose()
 	}, 30_000)
 })
-
-
-
-
-

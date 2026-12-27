@@ -1,0 +1,58 @@
+ACT-CLINEMM-AA-05-33-C2 W4 GATE RECEIPTS (2026-12-27, source-only renewal)
+Toolchain resolved for this ACT: bun 1.4.2 (~/.bun/bin/bun), vitest 4.1.10, dafny 4.11.0, node >=22.
+
+G1 repository hygiene gate — PASS
+cmd  cd <repo> && ~/.bun/bin/bun factory/scripts/check-repository-hygiene.ts
+out  repository-root hygiene gate PASS: 28869 tracked paths, 0 ephemeral root fixtures,
+     0 non-portable tracked paths (committed tree blobs=28868, tree entries=33227)
+rc   0
+
+G2 canonical extension typecheck wrapper — FAILED AT TOOL RESOLUTION (no type verdict)
+cmd  cd <repo>/apps/vscode && ~/.bun/bin/bun run check-types
+script (from package.json): bun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview
+out  protos regenerated (25 proto files); biome format step -> "Formatted 351 files in 67ms. Fixed 1 file." (generated, ignored)
+     /run/current-system/sw/bin/bash: line 1: bunx: command not found
+     error: script "check-types" exited with code 127
+rc   127
+=> The wrapper never reaches tsc. This is NOT a type result and wrapper PASS is NOT claimed.
+
+G3 constituent extension typecheck — PASS
+cmd  cd <repo>/apps/vscode && ~/.bun/bin/bun x tsc --noEmit
+out  (no diagnostics)   rc 0
+note an earlier concurrent invocation reported "File '.../src/generated/...' not found" because it ran while G2's
+     protos step was regenerating src/generated. The standalone rerun after regeneration is the recorded receipt.
+
+G4 scoped Biome check on ACT-new witness files (apps/vscode config) — PASS, zero ACT-owned diagnostics
+cmd  cd <repo>/apps/vscode && ~/.bun/bin/bun x @biomejs/biome check --config-path ./biome.jsonc
+     --no-errors-on-unmatched --diagnostic-level=error src/sdk/aa0533c2.f1.<...>.test.ts (4 ACT files)
+out  Checked 4 files in 67ms. No fixes applied.   rc 0
+note the first invocation found 6 findings, all in ACT-owned files (formatter x4, organizeImports x1,
+     noUnusedImports x1); only ACT-owned files were normalized with `biome check --write` + one manual unused
+     import removal (`rmSync`). Frozen witnesses were not touched.
+
+G5 scoped Biome check on frozen core witness (root config) — 1 pre-existing format-only finding (P2 baseline)
+cmd  cd <repo> && ~/.bun/bin/bun x @biomejs/biome check --diagnostic-level=error \
+     sdk/packages/core/src/runtime/command-policy/aa0533.cohort-x.composed-shape.witness.test.ts
+out  Checked 1 file in 36ms. No fixes applied. Found 1 error (formatter would print differences).   rc 1
+note the captured root package.json `check` script includes sdk/, so this frozen witness IS inside the canonical
+     Biome scope. The residual is format-only (not lint/correctness) at frozen bytes; reported, NOT repaired.
+
+G6 ACT witness suites — PASS 22/22 after the formatter normalization
+cmd  cd <repo>/apps/vscode && ~/.bun/bin/bun x vitest run src/sdk/aa0533c2.f{1,2,3,4}.<...>.witness.test.ts
+out  4 passed (4); Tests 22 passed (22)   [F1 5, F2 7, F3 5, F4 5]; 0 skipped
+
+G7 frozen predecessor digests — MATCH 4/4 (shasum -a 256)
+ ab9b04c2fc7496bf7b35df8c9c5d2455e675a20cafe594cb00b84a696437347d  P/w0/workload-ledger.json
+ 0209689c7a44f26e6bc1c68f2df808a36d242b91e60d9dbb05921244e883a78a  P/W4/terminal-report.md
+ abbaa926c73a1093e36ae7baebba387dc90104cc78fd4df5e47ca2520de87873  sdk/.../aa0533.cohort-x.composed-shape.witness.test.ts
+ f9a481efe43e4fee6975a9478f96306920decc5d305a5d2a5ca29ae1f6d835d3  apps/vscode/src/sdk/aa0533.cohort-x.witness.test.ts
+
+G8 working tree at seal time — only ACT-owned files dirty
+ M apps/vscode/src/sdk/aa0533c2.f{1,2,3,4} (formatter normalization + unused-import removal)
+ M .factory/evidence/.../w1-f3/observed-rows.unbound-invocation.json (re-emitted by the fresh run; observedAt bumped)
+ M .factory/evidence/.../w1-f4/observed-rows.unbound-invocation.json (re-emitted by the fresh run)
+No frozen model, production source, ledger, corpus or gate-config file was modified.
+
+G9 R10 diagnostic presence scan of the C2 evidence directory — no co-occurring containment diagnostic
+cmd  grep -rn 'toolchain-diagnostic' .factory/evidence/ACT-...-C2-.../
+rc   1 (zero matches) => no W2/W3 receipt carries a toolchain-diagnostic line; see r9-r10-decisions.md.

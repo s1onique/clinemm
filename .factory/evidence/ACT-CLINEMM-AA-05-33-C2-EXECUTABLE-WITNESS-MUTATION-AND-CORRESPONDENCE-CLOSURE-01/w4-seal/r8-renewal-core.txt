@@ -1,0 +1,17 @@
+ACT-CLINEMM-AA-05-33-C2 W4 — R8 renewal, core arm (2026-12-27)
+cmd  cd <repo>/sdk/packages/core && ~/.bun/bin/bun x vitest run --reporter=dot \
+       src/runtime/command-policy/aa0533.cohort-x.composed-shape.witness.test.ts \
+       src/runtime/command-policy/aa0532c4.w02-authority.witness.test.ts \
+       src/extensions/tools/executors/aa0532c4.w02.bytes-artifact-scope.witness.test.ts \
+       src/extensions/tools/executors/aa0532c4.w02-retention.witness.test.ts \
+       src/runtime/command-policy/agent-runtime-integration.test.ts
+out  RUN v4.1.10 …/sdk/packages/core
+     (AA0532C4_ROW lines emitted by the C4 witnesses to stdout — observed rows, unchanged)
+     Test Files  5 passed (5)
+     Tests       42 passed (42)
+     Duration    4.40s
+rc   0   (0 skipped, 0 empty selections)
+
+Note: the full stdout of this invocation is held in the host command-job record cmd_my662y49jy1ttpka
+(this file records the command and its terminal summary); the companion apps/vscode arm is in
+r8-renewal-apps-vscode.txt (27 files / 312 tests passed / exit 0).

@@ -322,5 +322,3 @@ describe("AA-05-33-C2 F1 — task-ALL admission and reformulation (P01..P05)", (
 		flushObservedRows()
 	})
 })
-
-

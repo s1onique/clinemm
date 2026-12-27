@@ -105,12 +105,7 @@ function makeStack(): Stack {
 }
 
 /** Ordinary consumer: PURE context-bound readiness derivation. */
-function readiness(
-	context: ToolchainExecutionContext,
-	observations: readonly unknown[],
-	now: number,
-	tools: string[] = ["bun"],
-) {
+function readiness(context: ToolchainExecutionContext, observations: readonly unknown[], now: number, tools: string[] = ["bun"]) {
 	return deriveContextBoundToolchainReadiness({
 		tools,
 		context,
@@ -209,11 +204,7 @@ describe("AA-05-33-C2 F3 — prerequisite verification composition (T01..T05)", 
 		// UNBOUND-ROUTE WITHHOLDING CONTROL: a host that DECLARES the effective
 		// launch context is not established can never be promoted by the same
 		// positive observation.
-		const unboundEntry = readiness(
-			{ ...boundContext, effectiveContextUnestablished: true },
-			observations,
-			grantedAt(),
-		)
+		const unboundEntry = readiness({ ...boundContext, effectiveContextUnestablished: true }, observations, grantedAt())
 		expect(unboundEntry.readiness).toBe("UNKNOWN")
 		expect(unboundEntry.reason).toBe("EFFECTIVE_CONTEXT_UNESTABLISHED")
 
@@ -394,11 +385,7 @@ describe("AA-05-33-C2 F3 — prerequisite verification composition (T01..T05)", 
 		expect(positive.readiness).toBe("KNOWN_AVAILABLE")
 
 		// (a) EXPIRATION: the same observation beyond the freshness budget.
-		const expired = readiness(
-			boundContext,
-			observations,
-			first.observedAt + TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS + 1,
-		)
+		const expired = readiness(boundContext, observations, first.observedAt + TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS + 1)
 		expect(expired.readiness).toBe("UNKNOWN")
 		expect(expired.reason).toBe("STALE_OBSERVATION")
 
@@ -412,11 +399,7 @@ describe("AA-05-33-C2 F3 — prerequisite verification composition (T01..T05)", 
 		expect(wrongEnvironment.reason).toBe("WRONG_ENVIRONMENT")
 
 		// (c) INDEPENDENTLY MISMATCHED EFFECTIVE EXECUTION CONTEXT (binding).
-		const wrongBinding = readiness(
-			{ ...boundContext, effectiveBinding: "ee:other-invocation" },
-			observations,
-			atObservation,
-		)
+		const wrongBinding = readiness({ ...boundContext, effectiveBinding: "ee:other-invocation" }, observations, atObservation)
 		expect(wrongBinding.readiness).toBe("UNKNOWN")
 		expect(wrongBinding.reason).toBe("WRONG_EFFECTIVE_CONTEXT")
 
@@ -437,5 +420,3 @@ describe("AA-05-33-C2 F3 — prerequisite verification composition (T01..T05)", 
 		flushRows()
 	})
 })
-
-
