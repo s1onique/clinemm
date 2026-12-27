@@ -251,7 +251,11 @@ describe("ACT-CLINEMM-TDP-02-C1 — cut validation (R02)", () => {
 })
 
 describe("ACT-CLINEMM-TDP-02-C1 — exact UTF-8 budget and structural privacy (R01/R03/R06)", () => {
-	it("drops oldest events deterministically to fit the budget with conserved counts and exact bytes", () => {
+	it("omits deterministically to fit the budget with conserved counts and exact bytes", () => {
+		// ACT-CLINEMM-RCT-01-C1-C1 (R05-A): the predecessor kept only the NEWEST
+		// events (tail-only). Retention is now PRIORITY-ordered: the first
+		// decomposition anchor and the later decompositions are protected before
+		// generic recency, so the emitted subset is no longer simply the tail.
 		const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T", retainedCap: 50, exportByteBudget: 2048 })
 		for (let i = 0; i < 20; i += 1) {
 			rec.recordCommitted({
@@ -269,9 +273,13 @@ describe("ACT-CLINEMM-TDP-02-C1 — exact UTF-8 budget and structural privacy (R
 		expect(w.counts.retained).toBe(w.counts.emittedEvents + w.counts.omittedForExport)
 		expect(w.counts.emittedEvents).toBe(w.events.length)
 		expect(exactUtf8ByteLength(w)).toBeLessThanOrEqual(2048)
-		// Kept events are the NEWEST; ordinals remain monotone.
+		// The first decomposition anchor survives saturation; ordinals stay
+		// strictly ascending and unique.
 		const ordinals = w.events.map((e) => e.ordinal)
-		expect(ordinals[ordinals.length - 1]).toBe(20)
+		expect(ordinals[0]).toBe(1)
+		expect([...ordinals].sort((a, b) => a - b)).toEqual(ordinals)
+		expect(new Set(ordinals).size).toBe(ordinals.length)
+		expect(w.coverage.reasons).toContain("priority_retention_applied")
 		expect(serializeTwlEvolutionTimelineWindow(w)).toBe(JSON.stringify(w))
 	})
 
