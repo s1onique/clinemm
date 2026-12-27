@@ -1,0 +1,83 @@
+{
+ "act": "ACT-CLINEMM-OPD-01-C9-C2-C15-P-PLUS-RESIDUAL-MUTANT-AND-PROOF-RECEIPT-CLOSURE-01",
+ "all_pass": true,
+ "controls": [
+  {
+   "admitted": false,
+   "control": "N1_actual_c14_six_entry_report",
+   "expect_admitted": false,
+   "pass": true,
+   "reasons": [
+    "mutant_count=6!=7",
+    "missing_classes=['M3R']",
+    "M8:compiled semantic control missing"
+   ]
+  },
+  {
+   "admitted": false,
+   "control": "N2_duplicate_id_wrong_class",
+   "expect_admitted": false,
+   "pass": true,
+   "reasons": [
+    "duplicate_class_ids=['M1']",
+    "missing_classes=['M4']"
+   ]
+  },
+  {
+   "admitted": false,
+   "control": "N2b_retired_equivalent_M3_substitution",
+   "expect_admitted": false,
+   "pass": true,
+   "reasons": [
+    "missing_classes=['M3R']",
+    "unexpected_classes=['M3']",
+    "M3:baseSha256 not the expected model identity",
+    "M3:the C11 saturating M3 is EQUIVALENT_REPLACED, not a class"
+   ]
+  },
+  {
+   "admitted": false,
+   "control": "N3_false_positive_no_verification_failure_exit",
+   "expect_admitted": false,
+   "pass": true,
+   "reasons": [
+    "M3R:verifyExit=0 is NOT a verification failure"
+   ]
+  },
+  {
+   "admitted": false,
+   "control": "N3b_nonzero_exit_zero_error_summary",
+   "expect_admitted": false,
+   "pass": true,
+   "reasons": [
+    "M3R:resultLine reports 0 errors (no semantic kill)"
+   ]
+  },
+  {
+   "admitted": false,
+   "control": "N4_m8_control_dropped",
+   "expect_admitted": false,
+   "pass": true,
+   "reasons": [
+    "M8:compiled semantic control missing"
+   ]
+  },
+  {
+   "admitted": true,
+   "control": "P1_merged_seven_class_positive",
+   "expect_admitted": true,
+   "pass": true,
+   "reasons": []
+  }
+ ],
+ "roster_required": [
+  "M1",
+  "M2",
+  "M3R",
+  "M4",
+  "M5",
+  "M6",
+  "M7"
+ ],
+ "validator": "evidence/validate-m7.py"
+}

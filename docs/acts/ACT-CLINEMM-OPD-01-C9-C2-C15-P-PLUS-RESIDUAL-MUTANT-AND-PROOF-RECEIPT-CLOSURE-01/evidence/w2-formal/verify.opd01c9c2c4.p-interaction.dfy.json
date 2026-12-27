@@ -1,0 +1,39 @@
+{
+ "act": "ACT-CLINEMM-OPD-01-C9-C2-C15-P-PLUS-RESIDUAL-MUTANT-AND-PROOF-RECEIPT-CLOSURE-01",
+ "argv": [
+  "dafny",
+  "verify",
+  "opd01c9c2c4.p-interaction.dfy"
+ ],
+ "closureCount": 9,
+ "closureMembers": [
+  "opd01c9c2c4.p-interaction.dfy",
+  "opd01c9c1c10.composed-owner-lifecycle.dfy",
+  "opd01c9c1c7.composed-owner-lifecycle.dfy",
+  "opd01c9c1c6.composed-owner-lifecycle.dfy",
+  "opd01c9c1c5.composed-owner-lifecycle.dfy",
+  "opd01c9c1c4.composed-owner-lifecycle.dfy",
+  "opd01c9c1.accepted-owner-lifecycle.dfy",
+  "opd01c3c8.terminal-admission-atomicity.dfy",
+  "opd01c3c3.terminal-application-authority.dfy"
+ ],
+ "closureSetSha256": "00b5d97880ad4a4c9de62df5016764ed61b39f3f25765a09f829987f6c5852a5",
+ "completed": true,
+ "cwd": "/tmp/opd01c9c2c15q.wrcEqKEm/w2/opd01c9c2c4.p-interaction",
+ "endedUtc": "2026-12-27T21:53:20Z",
+ "errorCount": 0,
+ "exit": 0,
+ "fileSha256": "413dff0dd95b8d9810a0f4a0537f4f5f0f27ec67af27e6689b236215b8d3a519",
+ "findingCount": null,
+ "launchFailureMarker": false,
+ "logPath": "/tmp/opd01c9c2c15q.wrcEqKEm/w2/opd01c9c2c4.p-interaction/verify.log",
+ "logSha256": "1553a436654a53b8f4b471ef19ec0f5a20872456b6bc5881e4c272dc5e059579",
+ "module": "opd01c9c2c4.p-interaction.dfy",
+ "note": "process exit observed directly from the pinned verifier invocation",
+ "provenance": "fresh",
+ "resultLine": "verifier finished with 7 verified, 0 error",
+ "startedUtc": "2026-12-27T21:52:57Z",
+ "subcommand": "verify",
+ "success": true,
+ "verifiedCount": 7
+}

@@ -1,0 +1,254 @@
+{
+ "act": "ACT-CLINEMM-OPD-01-C9-C2-C15-P-PLUS-RESIDUAL-MUTANT-AND-PROOF-RECEIPT-CLOSURE-01",
+ "c12ModelSha256Observed": "f6f9f9d466b1ddf19511d03ae9b4a1dc60832ab52120f5bd52888bc1a4ccbcb6",
+ "closureCount": 15,
+ "equivalentReplaced": {
+  "disposition": "EQUIVALENT_REPLACED",
+  "id": "M3",
+  "note": "the C11 saturating admission counter made the original M3 equivalent; the C12 additive successor M3R is the established replacement and is the class that is scored"
+ },
+ "m8": {
+  "buildExit": 0,
+  "class": "COMPILED_SEMANTIC_MISMATCH",
+  "comparatorArgv": [
+   "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+   "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/opd01c9c2c11.p-plus-correspondence-comparator.ts",
+   "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-mutants/m8_expected_mut.raw",
+   "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w1b-baseline/observed.log"
+  ],
+  "comparatorExit": 1,
+  "comparatorOutputHead": "{\n \"requiredRows\": 9,\n \"executedRows\": 9,\n \"requiredFields\": 216,\n \"comparedFields\": 216,\n \"passedFields\": 210,\n \"problems\": [\n  \"expected:C11_POS_08_EFFECTIVE_COMMITTED_SETTLEMENT:normWrites: value 6 is BELOW the declared floor 7\",\n  \"expected:C11_POS_08_EFFECTIVE_COMMITTED_SETTLEMENT:settlements: value 0 is BELOW the declared floor 1\"\n ],\n \"mismatches\": 6,\n \"status\": \"RED\",\n \"rows\": [\n  {\n   \"id",
+  "desc": "compiled harness does not exercise the settlement boundary",
+  "harnessVerifyExit": 0,
+  "harnessVerifyLine": "Dafny program verifier finished with 2 verified, 0 errors",
+  "id": "M8",
+  "mutSha256": "2d0a522d516a8877912b7d15292826d256e2f36453e313d38aba93906d344d41",
+  "rejected": true,
+  "runExit": 0
+ },
+ "m8Conservation": {
+  "c14SubjectHead": "f351c6c138e2a3357cd5d0ea18104a4f8e5a2ff1",
+  "comparatorExit": 1,
+  "materialInputsUnchanged": true,
+  "provenance": "CONSERVED_C14_EXACT_SOURCE"
+ },
+ "mutants": [
+  {
+   "baseSha256": "6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc",
+   "changed": true,
+   "class": "PROOF_KILL",
+   "conservedFrom": {
+    "c14SubjectHead": "f351c6c138e2a3357cd5d0ea18104a4f8e5a2ff1",
+    "report": "docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-mutants/w2-mutants-report.json",
+    "reportSha256": "25e3075c6af1cd5a9d27e104e18d56a27556d9eea68444c8192bafc0dd49bb41"
+   },
+   "desc": "live-slot guard removed from OpDecisionYes",
+   "edit": {
+    "new": "if false then o",
+    "old": "if o.c9.approvalSlot == 0 then o"
+   },
+   "firstError": "opd01c9c2c11.p-plus-decision-terminal-successor.dfy(249,2): Error: a postcondition could not be proved on this return path",
+   "freshExecution": false,
+   "id": "M1",
+   "kill": true,
+   "materialIdentity": {
+    "baseSha256EqualsCurrentC11Model": true,
+    "c11ModelSha256Observed": "6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc",
+    "c14ClosureCount": 17,
+    "toolchain": "Dafny 4.11.0 / Z3 4.16.0 / node v22.22.3 (same pinned nix closure observed by this ACT's W1/W2 runs)"
+   },
+   "mutSha256": "d7a01314e2d2718a1dd1dadb979d953121143c63837defe502eb447c003dbb89",
+   "provenance": "CONSERVED_C14_EXACT_SOURCE",
+   "resultLine": "Dafny program verifier finished with 9 verified, 1 error",
+   "verifyExit": 4
+  },
+  {
+   "baseSha256": "6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc",
+   "changed": true,
+   "class": "PROOF_KILL",
+   "conservedFrom": {
+    "c14SubjectHead": "f351c6c138e2a3357cd5d0ea18104a4f8e5a2ff1",
+    "report": "docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-mutants/w2-mutants-report.json",
+    "reportSha256": "25e3075c6af1cd5a9d27e104e18d56a27556d9eea68444c8192bafc0dd49bb41"
+   },
+   "desc": "owner equality removed from OpTerminal condition",
+   "edit": {
+    "new": "if occ != 0 then",
+    "old": "if occ == C5.OwnerOcc(o.c9.comp) && occ != 0 then"
+   },
+   "firstError": "opd01c9c2c11.p-plus-decision-terminal-successor.dfy(308,2): Error: a postcondition could not be proved on this return path",
+   "freshExecution": false,
+   "id": "M5",
+   "kill": true,
+   "materialIdentity": {
+    "baseSha256EqualsCurrentC11Model": true,
+    "c11ModelSha256Observed": "6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc",
+    "c14ClosureCount": 17,
+    "toolchain": "Dafny 4.11.0 / Z3 4.16.0 / node v22.22.3 (same pinned nix closure observed by this ACT's W1/W2 runs)"
+   },
+   "mutSha256": "9bfd3c012e0d03fe86d94b6373a7b0cba0ebd254a5a3d4c3bb00bd23b0aad4c2",
+   "provenance": "CONSERVED_C14_EXACT_SOURCE",
+   "resultLine": "Dafny program verifier finished with 9 verified, 1 error",
+   "verifyExit": 4
+  },
+  {
+   "baseSha256": "6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc",
+   "changed": true,
+   "class": "PROOF_KILL",
+   "conservedFrom": {
+    "c14SubjectHead": "f351c6c138e2a3357cd5d0ea18104a4f8e5a2ff1",
+    "report": "docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-mutants/w2-mutants-report.json",
+    "reportSha256": "25e3075c6af1cd5a9d27e104e18d56a27556d9eea68444c8192bafc0dd49bb41"
+   },
+   "desc": "duplicate consumption: slot not cleared by the resolve",
+   "edit": {
+    "new": "approvalSlot := o.c9.approvalSlot,",
+    "old": "approvalSlot := 0,"
+   },
+   "firstError": "opd01c9c2c11.p-plus-decision-terminal-successor.dfy(235,2): Error: a postcondition could not be proved on this return path",
+   "freshExecution": false,
+   "id": "M2",
+   "kill": true,
+   "materialIdentity": {
+    "baseSha256EqualsCurrentC11Model": true,
+    "c11ModelSha256Observed": "6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc",
+    "c14ClosureCount": 17,
+    "toolchain": "Dafny 4.11.0 / Z3 4.16.0 / node v22.22.3 (same pinned nix closure observed by this ACT's W1/W2 runs)"
+   },
+   "mutSha256": "93c4873711dbd980947db88374229dd2b75b07d5fd068a9bc261d014bdd1158d",
+   "provenance": "CONSERVED_C14_EXACT_SOURCE",
+   "resultLine": "Dafny program verifier finished with 8 verified, 2 errors",
+   "verifyExit": 4
+  },
+  {
+   "baseSha256": "6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc",
+   "changed": true,
+   "class": "PROOF_KILL",
+   "conservedFrom": {
+    "c14SubjectHead": "f351c6c138e2a3357cd5d0ea18104a4f8e5a2ff1",
+    "report": "docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-mutants/w2-mutants-report.json",
+    "reportSha256": "25e3075c6af1cd5a9d27e104e18d56a27556d9eea68444c8192bafc0dd49bb41"
+   },
+   "desc": "spurious extra committed write on the same-run continuation",
+   "edit": {
+    "new": "emitted := o.c9.emitted + 1, normWrites := o.c9.normWrites + 1,",
+    "old": "emitted := o.c9.emitted + 1,"
+   },
+   "firstError": "opd01c9c2c11.p-plus-decision-terminal-successor.dfy(290,2): Error: a postcondition could not be proved on this return path",
+   "freshExecution": false,
+   "id": "M4",
+   "kill": true,
+   "materialIdentity": {
+    "baseSha256EqualsCurrentC11Model": true,
+    "c11ModelSha256Observed": "6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc",
+    "c14ClosureCount": 17,
+    "toolchain": "Dafny 4.11.0 / Z3 4.16.0 / node v22.22.3 (same pinned nix closure observed by this ACT's W1/W2 runs)"
+   },
+   "mutSha256": "77dddfc4470f669afbd7d758396e597e88f80f828aa99a83a57107f258d68df4",
+   "provenance": "CONSERVED_C14_EXACT_SOURCE",
+   "resultLine": "Dafny program verifier finished with 9 verified, 1 error",
+   "verifyExit": 4
+  },
+  {
+   "baseSha256": "6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc",
+   "changed": true,
+   "class": "PROOF_KILL",
+   "conservedFrom": {
+    "c14SubjectHead": "f351c6c138e2a3357cd5d0ea18104a4f8e5a2ff1",
+    "report": "docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-mutants/w2-mutants-report.json",
+    "reportSha256": "25e3075c6af1cd5a9d27e104e18d56a27556d9eea68444c8192bafc0dd49bb41"
+   },
+   "desc": "wrong terminal phase mapping (yield branch -> streaming)",
+   "edit": {
+    "new": "phase := M9.PhaseStreaming(),",
+    "old": "phase := PhaseAwaitingFollowup(),"
+   },
+   "firstError": "opd01c9c2c11.p-plus-decision-terminal-successor.dfy(334,2): Error: a postcondition could not be proved on this return path",
+   "freshExecution": false,
+   "id": "M6",
+   "kill": true,
+   "materialIdentity": {
+    "baseSha256EqualsCurrentC11Model": true,
+    "c11ModelSha256Observed": "6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc",
+    "c14ClosureCount": 17,
+    "toolchain": "Dafny 4.11.0 / Z3 4.16.0 / node v22.22.3 (same pinned nix closure observed by this ACT's W1/W2 runs)"
+   },
+   "mutSha256": "e63cb562815434a2ad50224152484d3552fb58a467734523edc94606e986b64c",
+   "provenance": "CONSERVED_C14_EXACT_SOURCE",
+   "resultLine": "Dafny program verifier finished with 9 verified, 1 error",
+   "verifyExit": 4
+  },
+  {
+   "baseSha256": "6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc",
+   "changed": true,
+   "class": "PROOF_KILL",
+   "conservedFrom": {
+    "c14SubjectHead": "f351c6c138e2a3357cd5d0ea18104a4f8e5a2ff1",
+    "report": "docs/acts/ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01/evidence/w2-mutants/w2-mutants-report.json",
+    "reportSha256": "25e3075c6af1cd5a9d27e104e18d56a27556d9eea68444c8192bafc0dd49bb41"
+   },
+   "desc": "duplicate effective settlement multiplicity",
+   "edit": {
+    "new": "o.terminalRejected, 2, o.settledWlog + [WTerminalYield()])",
+    "old": "o.terminalRejected, 1, o.settledWlog + [WTerminalYield()])"
+   },
+   "firstError": "opd01c9c2c11.p-plus-decision-terminal-successor.dfy(334,2): Error: a postcondition could not be proved on this return path",
+   "freshExecution": false,
+   "id": "M7",
+   "kill": true,
+   "materialIdentity": {
+    "baseSha256EqualsCurrentC11Model": true,
+    "c11ModelSha256Observed": "6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc",
+    "c14ClosureCount": 17,
+    "toolchain": "Dafny 4.11.0 / Z3 4.16.0 / node v22.22.3 (same pinned nix closure observed by this ACT's W1/W2 runs)"
+   },
+   "mutSha256": "658322418e1a3288173dad61e3bf9dbb35c5ab787da6e0280f347055243fcc1b",
+   "provenance": "CONSERVED_C14_EXACT_SOURCE",
+   "resultLine": "Dafny program verifier finished with 8 verified, 2 errors",
+   "verifyExit": 4
+  },
+  {
+   "anchorCount": "1",
+   "baseSha256": "f6f9f9d466b1ddf19511d03ae9b4a1dc60832ab52120f5bd52888bc1a4ccbcb6",
+   "buildAttempt": {
+    "buildExit": 4,
+    "note": "proof-killed model does not compile; verifier is NOT disabled"
+   },
+   "changed": true,
+   "class": "PROOF_KILL",
+   "classify": "PROOF_KILL",
+   "desc": "duplicate guard dropped on the ADDITIVE admission count (C12 successor)",
+   "edit": {
+    "new": "if o.decisionApproved then",
+    "old": "if o.decisionApproved && o.c9.executor == 0 then"
+   },
+   "errorLineCount": 1,
+   "evidence": "evidence/w1-m3r/w1-m3r-receipt.json",
+   "firstError": "opd01c9c2c12.p-plus-executor-admission-successor.dfy(129,2): Error: a postcondition could not be proved on this return path",
+   "freshExecution": true,
+   "id": "M3R",
+   "kill": true,
+   "killedPostcondition": {
+    "enclosingLemma": {
+     "declLine": 116,
+     "name": "C12_L2_AdditiveAdmissionStillAdmitsExactlyOnce"
+    },
+    "modelLineText": "{ }",
+    "namedLemmaBound": true,
+    "rejectedModelLine": 129,
+    "relatedPostconditionLine": 119
+   },
+   "model": "tools/formal-verification/verification/opd01c9c2c12.p-plus-executor-admission-successor.dfy",
+   "mutSha256": "07b16079b7a6a11111b81e38c93058cd171339de56a6d089b49a7f6ff544e5a8",
+   "provenance": "FRESH_C15",
+   "resultLine": "Dafny program verifier finished with 3 verified, 1 error",
+   "verifyExit": 4
+  }
+ ],
+ "provenance": {
+  "conservedSix": "C14 sealed six-kill report, bytes unchanged, NOT re-executed",
+  "fresh": "M3R executed by this ACT under the pinned verifier (exit 4)",
+  "m8": "C14 compiled semantic comparator rejection, conserved separately"
+ },
+ "sub": "mutants-merged-seven-class"
+}

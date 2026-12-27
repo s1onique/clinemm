@@ -1,0 +1,35 @@
+{
+ "act": "ACT-CLINEMM-OPD-01-C9-C2-C15-P-PLUS-RESIDUAL-MUTANT-AND-PROOF-RECEIPT-CLOSURE-01",
+ "argv": [
+  "dafny",
+  "verify",
+  "opd01c9c1c5.composed-owner-lifecycle.dfy"
+ ],
+ "closureCount": 5,
+ "closureMembers": [
+  "opd01c9c1c5.composed-owner-lifecycle.dfy",
+  "opd01c9c1c4.composed-owner-lifecycle.dfy",
+  "opd01c9c1.accepted-owner-lifecycle.dfy",
+  "opd01c3c8.terminal-admission-atomicity.dfy",
+  "opd01c3c3.terminal-application-authority.dfy"
+ ],
+ "closureSetSha256": "f673b3c7f497bc295ec89752a7d283121955646f76a3aa1b1c699de37704305f",
+ "completed": true,
+ "cwd": "/tmp/opd01c9c2c15q.wrcEqKEm/w2/opd01c9c1c5.composed-owner-lifecycle",
+ "endedUtc": "2026-12-27T21:53:57Z",
+ "errorCount": 0,
+ "exit": 0,
+ "fileSha256": "51743c593cb89d39358fdb349c5826a4549bcb681bfe6bc692e0cb06aacce287",
+ "findingCount": null,
+ "launchFailureMarker": false,
+ "logPath": "/tmp/opd01c9c2c15q.wrcEqKEm/w2/opd01c9c1c5.composed-owner-lifecycle/verify.log",
+ "logSha256": "bfe114bfdeec1935b9de1d688348435f32bdf34ea0bf1b71d373a670093d1e0a",
+ "module": "opd01c9c1c5.composed-owner-lifecycle.dfy",
+ "note": "process exit observed directly from the pinned verifier invocation",
+ "provenance": "fresh",
+ "resultLine": "verifier finished with 46 verified, 0 error",
+ "startedUtc": "2026-12-27T21:53:40Z",
+ "subcommand": "verify",
+ "success": true,
+ "verifiedCount": 46
+}
