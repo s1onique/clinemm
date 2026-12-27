@@ -442,6 +442,77 @@ describe("ACT-CLINEMM-TDP-02-C2 — immutability and outer unavailable (R05/R06)
 		expect(first.scope.taskId).toBe("T-MUTATED")
 	})
 
+	it("R05: byte-budget saturation retains the FIRST acknowledged decomposition anchor, not tail-only newest", () => {
+		// ACT-CLINEMM-RCT-01 W4 (R05): the predecessor dropped oldest events
+		// first, so a saturated export lost the INITIAL acknowledged
+		// decomposition (the single most load-bearing structural anchor).
+		const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T", retainedCap: 50, exportByteBudget: 2048 })
+		// Ordinal 1 = the first acknowledged decomposition (propose_breakdown).
+		rec.recordCommitted({
+			reconciled: false,
+			transitionId: "tr-init",
+			beforeRevision: 0,
+			afterRevision: 1,
+			family: "propose_breakdown",
+		})
+		// Then enough round noise to saturate the byte budget.
+		for (let i = 0; i < 24; i += 1) {
+			rec.recordCommitted({
+				reconciled: false,
+				transitionId: `tr-round-${i}`,
+				beforeRevision: i + 1,
+				afterRevision: i + 2,
+				family: "record_round",
+			})
+		}
+		const w = asWindow(rec.freeze({ snapshotRevision: 25, snapshotOrigin: "live" }))
+		expect(w.truncatedForExport).toBe(true)
+		expect(w.counts.omittedForExport).toBeGreaterThan(0)
+		// Conservation still holds.
+		expect(w.counts.retained).toBe(w.counts.emittedEvents + w.counts.omittedForExport)
+		// The initial decomposition anchor (ordinal 1) MUST survive saturation.
+		const anchors = w.events.filter((e) => e.ordinal === 1)
+		expect(anchors.length).toBe(1)
+		expect(anchors[0]?.family).toBe("propose_breakdown")
+		// Ordinal order of the exported records is still strictly ascending.
+		const ordinals = w.events.map((e) => e.ordinal)
+		expect([...ordinals].sort((a, b) => a - b)).toEqual(ordinals)
+		// Exact UTF-8 budget is still respected.
+		expect(exactUtf8ByteLength(w)).toBeLessThanOrEqual(2048)
+	})
+
+	it("R05: byte-budget saturation retains the latest critical refusal/recovery anchor", () => {
+		const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T", retainedCap: 50, exportByteBudget: 2048 })
+		rec.recordCommitted({
+			reconciled: false,
+			transitionId: "tr-init",
+			beforeRevision: 0,
+			afterRevision: 1,
+			family: "propose_breakdown",
+		})
+		// A critical refusal happens early, then many noisy commits follow.
+		rec.recordNonCommitted({
+			eventClass: "refused",
+			family: "attest_semantic_completion",
+			beforeRevision: 1,
+			afterRevision: 1,
+			candidateRevision: 2,
+		})
+		for (let i = 0; i < 24; i += 1) {
+			rec.recordCommitted({
+				reconciled: false,
+				transitionId: `tr-round-${i}`,
+				beforeRevision: i + 1,
+				afterRevision: i + 2,
+				family: "record_round",
+			})
+		}
+		const w = asWindow(rec.freeze({ snapshotRevision: 25, snapshotOrigin: "live" }))
+		expect(w.truncatedForExport).toBe(true)
+		const refused = w.events.filter((e) => e.eventClass === "refused")
+		expect(refused.length).toBe(1)
+	})
+
 	it("R06: freezing an unavailable snapshot after an observed commit returns outer unavailable, not vanishing counts", () => {
 		const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T" })
 		rec.recordCommitted({

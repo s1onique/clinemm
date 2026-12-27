@@ -760,6 +760,89 @@ function withEmission(
  * the empty-events envelope cannot fit, an `unavailable` result is returned —
  * NO timeline subrecord may be emitted for it (never an oversized object).
  */
+/**
+ * ACT-CLINEMM-RCT-01 W4 (R05) — deterministic RETENTION PRIORITY for the export
+ * byte budget, replacing tail-only (oldest-first) suppression.
+ *
+ * The predecessor dropped the OLDEST events first, so a saturated export lost
+ * the single most load-bearing structural anchor — the FIRST acknowledged
+ * decomposition — and any early critical refusal/recovery anchor, keeping only
+ * the most recent noise. This selector protects:
+ *
+ *   1. the FIRST acknowledged/reconciled decomposition (structural origin);
+ *   2. the LATEST critical refusal / unresolved-recovery anchor;
+ *   3. then the most recent eligible events, deterministic on ordinal;
+ *
+ * and emits the selected records in ascending ordinal order. Only event
+ * SELECTION is prioritised; counts/coverage accounting is unchanged.
+ */
+const STRUCTURAL_DECOMPOSITION_FAMILIES: ReadonlySet<TwlEvolutionOperationFamily> = new Set<TwlEvolutionOperationFamily>([
+	"initialize",
+	"restore_snapshot",
+	"propose_breakdown",
+	"decompose_item",
+	"admit_relative_obligation",
+])
+
+const CRITICAL_NON_COMMITTED_CLASSES: ReadonlySet<TwlEvolutionEventClass> = new Set<TwlEvolutionEventClass>([
+	"refused",
+	"commit_unresolved",
+	"reconciliation_not_applied",
+	"reconciliation_unresolved",
+	"not_persisted",
+])
+
+const CRITICAL_TERMINAL_FAMILIES: ReadonlySet<TwlEvolutionOperationFamily> = new Set<TwlEvolutionOperationFamily>([
+	"evaluate_completion",
+	"cancel",
+])
+
+/** Anchor event indices in priority order (structural origin, latest critical). */
+function retentionAnchorIndices(events: readonly TwlEvolutionEvent[]): number[] {
+	const anchors: number[] = []
+	let firstDecomposition = -1
+	for (let i = 0; i < events.length; i += 1) {
+		const e = events[i]!
+		const committed = e.eventClass === "committed_acknowledged" || e.eventClass === "committed_reconciled"
+		if (committed && STRUCTURAL_DECOMPOSITION_FAMILIES.has(e.family)) {
+			firstDecomposition = i
+			break
+		}
+	}
+	if (firstDecomposition >= 0) anchors.push(firstDecomposition)
+	let latestCritical = -1
+	for (let i = events.length - 1; i >= 0; i -= 1) {
+		const e = events[i]!
+		if (CRITICAL_NON_COMMITTED_CLASSES.has(e.eventClass) || CRITICAL_TERMINAL_FAMILIES.has(e.family)) {
+			latestCritical = i
+			break
+		}
+	}
+	if (latestCritical >= 0 && !anchors.includes(latestCritical)) anchors.push(latestCritical)
+	return anchors
+}
+
+/**
+ * Deterministically select `keptCount` events: protected anchors first, then the
+ * most recent remaining events; returned in ascending ordinal (index) order.
+ */
+function selectRetainedByPriority(
+	events: readonly TwlEvolutionEvent[],
+	anchors: readonly number[],
+	keptCount: number,
+): TwlEvolutionEvent[] {
+	if (keptCount <= 0) return []
+	const chosen = new Set<number>()
+	for (const idx of anchors) {
+		if (chosen.size >= keptCount) break
+		chosen.add(idx)
+	}
+	for (let i = events.length - 1; i >= 0 && chosen.size < keptCount; i -= 1) {
+		if (!chosen.has(i)) chosen.add(i)
+	}
+	return [...chosen].sort((a, b) => a - b).map((i) => events[i]!)
+}
+
 export function applyEvolutionTimelineBudget(window: TwlEvolutionTimelineWindow, byteBudget: number): TwlEvolutionTimelineResult {
 	const budget = clampTimelineExportBudget(byteBudget)
 	if (window.available !== true) return window
@@ -767,10 +850,27 @@ export function applyEvolutionTimelineBudget(window: TwlEvolutionTimelineWindow,
 	const preExportRetained = window.counts.retained
 	const total = window.events.length
 	const alreadyOmitted = Math.max(0, preExportRetained - total)
+	const anchors = retentionAnchorIndices(window.events)
 	for (let kept = total; kept >= 0; kept -= 1) {
-		const keptEvents = window.events.slice(total - kept)
-		const omitted = alreadyOmitted + (total - kept)
+		const keptEvents = selectRetainedByPriority(window.events, anchors, kept)
+		const omitted = alreadyOmitted + (total - keptEvents.length)
 		const candidate = withEmission(window, keptEvents, preExportRetained, omitted)
+		if (anchors.length > 0 && omitted > 0 && anchors.some((idx) => window.events[idx] !== undefined)) {
+			// Priority retention kept at least one structural/critical anchor while
+			// omitting events in between — the emitted coverage is non-contiguous.
+			const keptIndices = new Set<number>(keptEvents.map((e) => e.ordinal))
+			const anchorKept = anchors.some((idx) => {
+				const e = window.events[idx]
+				return e !== undefined && keptIndices.has(e.ordinal)
+			})
+			if (anchorKept) {
+				const reasons = candidate.coverage.reasons.includes("priority_retention_applied")
+					? candidate.coverage.reasons
+					: [...candidate.coverage.reasons, "priority_retention_applied"]
+				const withReasons: TwlEvolutionTimelineWindow = { ...candidate, coverage: { ...candidate.coverage, reasons } }
+				if (exactUtf8ByteLength(withReasons) <= budget) return withReasons
+			}
+		}
 		if (exactUtf8ByteLength(candidate) <= budget) return candidate
 	}
 	return {
