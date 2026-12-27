@@ -1,0 +1,97 @@
+{
+  "panel": "F1",
+  "invocationId": "unbound-invocation",
+  "rows": [
+    {
+      "key": "P01",
+      "panel": "F1",
+      "evidenceClass": "REAL_PRODUCTION_SEAM",
+      "invocationId": "unbound-invocation",
+      "mode": "all",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+      "refusalClasses": [
+        "indeterminate-unknown"
+      ],
+      "approved": false,
+      "mandatorySeatbeltExecution": false,
+      "cardPublished": true,
+      "guidanceDelivered": true,
+      "guidanceIsReformulationMessage": false,
+      "guidanceLeaksCommandText": false
+    },
+    {
+      "key": "P02",
+      "panel": "F1",
+      "evidenceClass": "REAL_PRODUCTION_SEAM",
+      "invocationId": "unbound-invocation",
+      "mode": "all",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+      "refusalClasses": [
+        "path-authority-unbound",
+        "composition-leaf-refusal"
+      ],
+      "approved": false,
+      "mandatorySeatbeltExecution": false,
+      "cardPublished": true,
+      "guidanceDelivered": true,
+      "guidanceIsReformulationMessage": false,
+      "guidanceLeaksCommandText": false
+    },
+    {
+      "key": "P03",
+      "panel": "F1",
+      "evidenceClass": "REAL_PRODUCTION_SEAM",
+      "invocationId": "unbound-invocation",
+      "mode": "all",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+      "refusalClasses": [
+        "path-authority-unbound"
+      ],
+      "approved": false,
+      "mandatorySeatbeltExecution": false,
+      "cardPublished": true,
+      "guidanceDelivered": true,
+      "guidanceIsReformulationMessage": false,
+      "guidanceLeaksCommandText": false
+    },
+    {
+      "key": "P04",
+      "panel": "F1",
+      "evidenceClass": "REAL_PRODUCTION_SEAM",
+      "invocationId": "unbound-invocation",
+      "mode": "all",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+      "refusalClasses": [
+        "composition-leaf-refusal"
+      ],
+      "approved": false,
+      "mandatorySeatbeltExecution": false,
+      "cardPublished": false,
+      "guidanceDelivered": true,
+      "guidanceIsReformulationMessage": true,
+      "guidanceLeaksCommandText": false
+    },
+    {
+      "key": "P05",
+      "panel": "F1",
+      "evidenceClass": "REAL_PRODUCTION_SEAM",
+      "invocationId": "unbound-invocation",
+      "mode": "all",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+      "refusalClasses": [
+        "composition-leaf-refusal"
+      ],
+      "approved": false,
+      "mandatorySeatbeltExecution": false,
+      "cardPublished": false,
+      "guidanceDelivered": true,
+      "guidanceIsReformulationMessage": true,
+      "guidanceLeaksCommandText": false
+    }
+  ]
+}
