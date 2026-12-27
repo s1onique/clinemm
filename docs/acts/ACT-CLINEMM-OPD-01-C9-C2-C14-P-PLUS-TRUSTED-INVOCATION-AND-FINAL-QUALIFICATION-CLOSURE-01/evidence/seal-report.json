@@ -1,0 +1,86 @@
+{
+ "a12": {
+  "manifest_created": false,
+  "manifest_written": false,
+  "pass": true,
+  "reasons": [
+   "expected evidence raw bytes != recorded invocation artefact",
+   "expected evidence raw size != recorded invocation size"
+  ],
+  "seal_accepted": false
+ },
+ "disposition": "SEALED",
+ "gates": {
+  "c4One": {
+   "ok": true
+  },
+  "c8Two": {
+   "ok": true
+  },
+  "c9Green": {
+   "ok": true
+  },
+  "controlsAll": {
+   "ok": true
+  },
+  "formalAudit17": {
+   "ok": true
+  },
+  "formalVerify17": {
+   "ok": true
+  },
+  "k09ZeroRows": {
+   "ok": true
+  },
+  "k14Refused": {
+   "ok": true
+  },
+  "m8Rejected": {
+   "ok": true
+  },
+  "mutants6Kills": {
+   "ok": true
+  },
+  "replayGreen": {
+   "ok": true
+  }
+ },
+ "manifest": {
+  "fileCount": 118
+ },
+ "runs": {
+  "w1b-baseline": {
+   "ok": true,
+   "pairing": {
+    "raw": {
+     "expected": "e6f8dc71e852894d35618983cf05d57b5b6b7ae804961a0d7bad542b049116dc",
+     "observed": "813545e12211f6bc5da51097e443c21aaf52edd2e6b123f2ff04792a7a3f75f6"
+    },
+    "verdictStdoutSha256": "6b0e57988f498dd4162e7804cd28446b81496b0d8ceabcfdf576b3053f10b860"
+   },
+   "reasons": []
+  },
+  "w2-c9-conservation": {
+   "ok": true,
+   "pairing": {
+    "raw": {
+     "expected": "081feb772799bb562ce278b626583d128a9e72591e5560b3cf224cca389fa1d0",
+     "observed": "a0f691ce28db6995d5797fc327eb8fba899d322e5ca38b95e0eccfe239e44adf"
+    },
+    "verdictStdoutSha256": "852b25af55883b0a44d57912dd61accb0eefe9cb5ea1225a113f12c666aaf4e6"
+   },
+   "reasons": []
+  },
+  "w2-replay": {
+   "ok": true,
+   "pairing": {
+    "raw": {
+     "expected": "e6f8dc71e852894d35618983cf05d57b5b6b7ae804961a0d7bad542b049116dc",
+     "observed": "96c79db3c9cdd99976bc08adce8267c16c498e0ddcd7cce55ce557d5e7c5f9f0"
+    },
+    "verdictStdoutSha256": "6b0e57988f498dd4162e7804cd28446b81496b0d8ceabcfdf576b3053f10b860"
+   },
+   "reasons": []
+  }
+ }
+}

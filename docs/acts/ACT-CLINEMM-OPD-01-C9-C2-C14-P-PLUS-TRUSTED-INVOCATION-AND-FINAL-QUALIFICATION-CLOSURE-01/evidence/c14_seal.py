@@ -35,7 +35,11 @@ def seal_check(run_dir):
             reasons.append("required evidence file ABSENT: %s" % os.path.basename(p))
     if reasons:
         return False, reasons, pairing
-    receipt, context, verdict, rep = _load(rp), _load(cp), _load(report), _load(report)
+    receipt, context, rep = _load(rp), _load(cp), _load(report)
+    try:
+        verdict = _load(vp)
+    except Exception as exc:  # noqa: BLE001
+        return False, ["verdict.log is not valid JSON: %s" % exc], {}
     if receipt.get("invocationContextSha256") != A.sha256_file(cp):
         reasons.append("receipt does not bind THIS invocation context")
     if receipt.get("invocationId") != context.get("invocationId"):
@@ -54,22 +58,38 @@ def seal_check(run_dir):
     if rec.get("exit") != 0 or verdict.get("status") != "GREEN":
         reasons.append("verdict is not a GREEN comparator exit-0 result")
     arts = receipt.get("artefacts", {})
-    for label in ("expected", "observed"):
+    argv = receipt.get("comparatorArgv") or []
+    pair = argv[-2:] if len(argv) >= 2 else []
+    for i, label in enumerate(("expected", "observed")):
         art = arts.get(label, {})
         if not A.is_sha256(art.get("sha256", "")):
             reasons.append("artefact %s has no recorded digest" % label)
             continue
-        # the raw file named in comparatorArgv must be this artefact
-        raw_path = os.path.join(run_dir,
-                                "expected.raw" if label == "expected" else "observed.log")
+        # the raw file named in comparatorArgv must be this artefact, and the
+        # COMMITTED EVIDENCE copy (same basename, inside run_dir) must be the
+        # byte-identical artefact the comparator consumed.
+        raw_path = pair[i] if i < len(pair) else ""
+        if not raw_path:
+            reasons.append("%s raw file named by comparatorArgv is ABSENT" % label)
+            continue
+        base = os.path.basename(raw_path)
+        ev_path = os.path.join(run_dir, base)
+        if not os.path.isfile(ev_path):
+            reasons.append("%s evidence raw %s is ABSENT" % (label, base))
+            continue
+        if A.sha256_file(ev_path) != art["sha256"]:
+            reasons.append("%s evidence raw bytes != recorded invocation artefact" % label)
+        if os.path.getsize(ev_path) != art.get("sizeBytes"):
+            reasons.append("%s evidence raw size != recorded invocation size" % label)
         if os.path.isfile(raw_path) and A.sha256_file(raw_path) != art["sha256"]:
-            reasons.append("%s raw bytes on disk != recorded invocation artefact" % label)
-        if os.path.isfile(raw_path) and os.path.getsize(raw_path) != art.get("sizeBytes"):
-            reasons.append("%s raw size on disk != recorded invocation size" % label)
+            reasons.append("%s comparator-consumed raw bytes != recorded artefact" % label)
     if verdict.get("requiredRows") != verdict.get("executedRows"):
         reasons.append("verdict requiredRows != executedRows")
-    if verdict.get("requiredFields") != verdict.get("passedFields"):
-        reasons.append("verdict requiredFields != passedFields")
+    compared = verdict.get("requiredFields")
+    if compared is None:
+        compared = verdict.get("comparedFields")
+    if compared != verdict.get("passedFields"):
+        reasons.append("verdict required/compared fields != passedFields")
     pairing["verdictStdoutSha256"] = A.sha256_file(vp)
     pairing["raw"] = {k: arts.get(k, {}).get("sha256") for k in ("expected", "observed")}
     return (len(reasons) == 0), reasons, pairing

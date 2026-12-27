@@ -1,8 +1,9 @@
 # ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01
 
-**Disposition: D2_C9C2_C14_PARTIAL_EXACT_REOPEN_REQUIRED. Root NOT attested.**
+**Disposition: D1_C9C2_C14_P_PLUS_TRUSTED_INVOCATION_AND_SOURCE_QUALIFICATION_CLOSED.**
+P+ source scope only — not whole C9-C2 / P / OPD.
 
-P+ source qualification only. `PRODUCTION_DELTA=NONE`, `FORMAL_MODEL_DELTA=NONE`,
+`PRODUCTION_DELTA=NONE`, `FORMAL_MODEL_DELTA=NONE`,
 `OVERALL_P_C9C2_OPD_DISPOSITION=NOT_PROMOTED`, `P_MINUS=DEFERRED`,
 `CANONICAL_VTK_CQ=NOT_IN_SCOPE`, `ARTIFACT_QUALIFICATION=NOT_EXECUTED_OPERATOR_OWNED`,
 `LIVE_QUALIFICATION=PENDING_OPERATOR`, `OPERATOR_HANDOFF=NO_OVERALL_OPD_QUALIFIED_HANDOFF`.
@@ -78,37 +79,63 @@ own evidence directory).
 * R2: live minted invocation with an ABSENT executable refused with
   `expected executable is ABSENT on disk: …/missing-oracle.js`.
 
-## NOT delivered (exact remaining predicates)
+## W1b — single controlled invocation (`run-c14.py`)
 
-The `run-c14.py` controlled-invocation driver (single execution: stage → build →
-execute → Vitest → capture → admit → dispatch comparator once → persist) was **not**
-authored or executed, so none of the following were performed:
+`evidence/run-c14.py` is the only qualifying path: clean committed subject →
+runner-owned fresh scratch/context → stage derived closure → real `dafny build`
+→ pinned-Node oracle → real Vitest witness → capture → **admit in the same
+invocation** → dispatch the frozen comparator ONCE → recheck → persist.
+`offline-verify` is `HISTORICAL_INTEGRITY_ONLY` (exit 2, zero dispatches).
 
-1. W1b actual witness/dispatch binding (P1-R3): the incumbent qualification-only
-   module-observation seam `AFV_C2_MODULE_OBSERVATION_FILE` /
-   `AFV_C2_MODULE_OBSERVATION_TARGETS` in `apps/vscode/vitest.config.ts` was
-   identified as the intended in-process loader observation, but no observation
-   was captured and no executable identity was bound to a live Vitest run.
-2. W1c controls A01–A12 on a fresh C14 baseline (incl. A03b real staged-file
-   mutation, A06b distinct replay, A08/A08b, A09b, A10/A10b, A12 seal refusal).
-3. W2.1 fresh per-file `dafny verify` + `dafny audit` on the 17 deduplicated
-   C11/C12/C9 modules.
-4. W2.2 fresh C12/C11 harness builds + Node oracle runs + real C11 witness
-   (9 required = 9 executed = 9 passed rows, 216/216 fields).
-5. W2.3 M1–M7 meaningful mutants + M8 compiled harness rejection.
-6. W2.4 K01–K14 comparator controls (incl. K09 zero consumption).
-7. W2.5 independent replay, C9 conservation (8/8, 134/134), C8 (2/2), C4 (1/1).
-8. W3 seal (A12 seal refusal, manifest exact coverage) and the two host gates
-   `repository-hygiene` / `extension-typecheck`.
+A first run under the base config was refused because the base config aliases
+`@cline/core` to a **stub** (that is exactly P1-R3). `apps/vscode/vitest.config.opd01c9c2c14.ts`
+is a QUALIFICATION-ONLY route config that preserves the frozen witness/assertions
+byte-exact and only points `@cline/core` at the COMPILED current dist.
+The incumbent `AFV_C2_MODULE_OBSERVATION_FILE` seam then recorded 2 module-runner
+LOADED/TRANSFORMED events for the compiled core in the witness process.
 
-No formal model, harness, production source, comparator, witness or SDK artefact
-was modified; no Dafny compiler, Node oracle or Vitest process was executed
-against the C14 path.
+Baseline (`evidence/w1b-baseline/`): admission accepted the live invocation;
+actual executables bound — `c12p.js` 235487 B `866e7904…`, compiled core
+`dist/index.js` 1664488 B `c96252b3…`; ONE comparator dispatch, exit 0,
+requiredRows 9 = executedRows 9, requiredFields 216 = comparedFields 216 =
+passedFields 216, mismatches 0, **GREEN**.
 
-## EXACT_REOPEN_CONDITION
+## W1c — A01–A12 controls
 
-Authorise a successor ACT that (a) adds `run-c14.py` implementing the single
-controlled invocation described above, (b) captures the incumbent Vitest
-module-observation seam to bind the actual loaded `@cline/core` executable, then
-executes W1b/W1c/W2/W3 in order and runs both host gates last on the sealed
-committed worktree.
+`evidence/controls/c14-admission-controls.json`: **23/23 PASS, 0 dispatches** —
+A00 positive admitted; A01/A02/A02b/A03/A03b (real staged-file byte mutation),
+A04/A04b/A04c (dirty worktree), A06/A06b (distinct-run cross-pair), A07/A07b,
+A08/A08b, A09/A09b, A10/A10b/A10c/A10d, A11, A12 (seal refuses a GREEN verdict
+not bound to this exact raw pair, no manifest created). Two admission checks were
+added because the controls exposed them: exact derived staged-closure roster and
+a real compiled `.js` executable suffix.
+
+## W2 — formal, mutants, comparator controls, replay, conservation
+
+* **W2.1** `evidence/w2-formal/w2-formal-report.json`: fresh per-file `dafny
+  verify` **17/17 OK** (0 errors) and `dafny audit` **17/17 OK** (0 findings) on
+  the derived 17-module closure; assumption scan 0 real findings (9 comment-only).
+* **W2.2** fresh C12/C11/C9 harness builds (exit 0), Node oracles
+  (`expected.raw` `e6f8dc71…`), real C11 witness 9/9 · 216/216 GREEN.
+* **W2.3** `w2-mutants-report.json`: M1, M5, M2, M4, M6, M7 all PROOF_KILL.
+  `w2-m8-report.json`: M8 compiled harness rejected by the frozen comparator
+  (exit 1, C11_POS_08 settlement/normWrites below floor).
+* **W2.4** `w2-k-report.json`: K01–K14 all REFUSED; K09 rowsConsumed = 0.
+* **W2.5** `w2-replay/` independent replay 9/9 · 216/216 GREEN, one dispatch;
+  `w2-c9-conservation/` C9 8/8 · 134/134 GREEN; C8 2/2, C4 1/1.
+
+## W3 — seal and host gates
+
+`evidence/seal-report.json` + `SEAL_MANIFEST.txt` (118 files): the three admitted
+runs pair receipt↔context↔raw↔verdict exactly, A12 tampered GREEN pair refused
+with no manifest, every gate OK. The seal initially exposed two real validator
+defects (verdict loaded from the wrong file; raw bound via ephemeral `/tmp` paths
+instead of the committed evidence copies) which were fixed and re-observed.
+
+`PRODUCTION_DELTA=NONE`: no production source, formal model, harness, comparator,
+witness or SDK artefact modified by C14; the only non-evidence addition is the
+qualification-only route config. C12 manifest 92/92 verified; C13 frozen anchors
+re-verified byte-exact.
+
+Residual (non-blocking): C13 `observed.log` trailing blank line (P2, raw bytes
+preserved); 12/17 proof logs came from the pre-abort job at the same HEAD.
