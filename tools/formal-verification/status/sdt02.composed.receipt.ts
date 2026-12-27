@@ -44,7 +44,7 @@ import {
 	type Sdt02ComposedPhaseId,
 	type Sdt02PhaseResult,
 } from "../verification/sdt02.composed.campaign.ts";
-import { SDT02_HISTORICAL_SOURCE_INPUTS_772 } from "../verification/sdt02.composed.roster.ts";
+import { resolveSdt02HistoricalRosterSpecsByExactPaths } from "../verification/sdt02.composed.roster.ts";
 
 export const SDT02_RECEIPT_BINDING_KIND = SDT02_COMPOSED_BINDING_KIND;
 
@@ -648,13 +648,20 @@ function finishSdt02ReceiptSource(
 	// validation has NO historical list and uses the full CURRENT roster (773).
 	const historicalRoster = options.historicalRequiredInputPaths;
 	const historicalMode = historicalRoster !== undefined;
+	// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01-C6 — the historical roster
+	// is resolved from the supplied ordered list by EXACT equality against the
+	// closed set of conserved SOURCE-OWNED historical rosters (772, and the
+	// audited 773). A list that matches neither exactly still refuses closed.
+	const historicalSpecs = historicalMode
+		? resolveSdt02HistoricalRosterSpecsByExactPaths(historicalRoster ?? [])
+		: null;
 	const activeSpecs: readonly { readonly path: string; readonly role: string }[] = historicalMode
-		? SDT02_HISTORICAL_SOURCE_INPUTS_772
+		? (historicalSpecs ?? [])
 		: SDT02_COMPOSED_SOURCE_INPUTS;
 	const activePaths: readonly string[] = historicalMode
-		? SDT02_HISTORICAL_SOURCE_INPUTS_772.map((s) => s.path)
+		? (historicalSpecs ?? []).map((s) => s.path)
 		: SDT02_ROSTER_PATHS;
-	if (historicalMode && !sameStringArray([...(historicalRoster ?? [])], activePaths)) {
+	if (historicalMode && historicalSpecs === null) {
 		refuse("RECEIPT_HISTORICAL_ROSTER_UNTRUSTED");
 	}
 	const si = asObj(root.sourceInputs);

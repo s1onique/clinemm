@@ -1,0 +1,9 @@
+STDOUT:
+MUTANT local pre-native refusal = {"acknowledgement":"rejected","receivingGuardRejected":true,"nativeInvoked":0} native_invocations=0
+REQUIRED (C2-F3): a local pre-native refusal is NOT a receiving-side guard observation
+MUTANT classifier outcome = rejected_stale
+CORRECTED production outcome (typed local refusal) = rejected_stale
+NEGATIVE_CONTROL_DISCRIMINATED: the mutant claims a receiving-side guard observation it never made
+
+STDERR:
+

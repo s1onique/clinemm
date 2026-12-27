@@ -789,6 +789,27 @@ export const SDT02_HISTORICAL_SOURCE_INPUTS_772: readonly Sdt02SourceInputSpec[]
 ];
 
 /**
+ * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01-C6 — the CONSERVED HISTORICAL
+ * 773-member source-input roster.
+ *
+ * The accepted baseline ACC-CQ03-SDT02-REVISION-SAFE-FORMATTER-ad168a93d6b5 was
+ * genuinely executed and accepted over exactly 773 whole-file inputs: the
+ * immutable 772 historical population above plus its ONE genuine transitive
+ * value-import closure member, recorded with that member's real role. This is a
+ * pure immutable DERIVATION — nothing is copied, reordered or relaxed, and the
+ * 772 array above stays byte-identical. It exists so that accepted baseline is
+ * read against the roster it was ACTUALLY qualified over instead of degrading
+ * into an incomplete-roster refusal when the current roster later grew to 774.
+ */
+export const SDT02_HISTORICAL_SOURCE_INPUTS_773: readonly Sdt02SourceInputSpec[] = [
+	...SDT02_HISTORICAL_SOURCE_INPUTS_772,
+	{
+		path: "apps/vscode/src/sdk/repository-custody-publication.ts",
+		role: "value-import:extension-sdk",
+	},
+];
+
+/**
  * ACT-CLINEMM-CQ-06-C4-C3-C3 — the FRESH CURRENT source-input roster.
  *
  * DERIVED from the conserved immutable 772-member historical roster above plus
@@ -802,11 +823,7 @@ export const SDT02_HISTORICAL_SOURCE_INPUTS_772: readonly Sdt02SourceInputSpec[]
  * 773 unique whole-file required inputs.
  */
 export const SDT02_COMPOSED_SOURCE_INPUTS: readonly Sdt02SourceInputSpec[] = [
-	...SDT02_HISTORICAL_SOURCE_INPUTS_772,
-	{
-		path: "apps/vscode/src/sdk/repository-custody-publication.ts",
-		role: "value-import:extension-sdk",
-	},
+	...SDT02_HISTORICAL_SOURCE_INPUTS_773,
 	// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01-C5 (W3): GENUINE missing
 	// value-import closure member. `terminal-telemetry-report.ts` (already in
 	// the historical roster) now imports the task-timing module, so the measured
@@ -823,7 +840,9 @@ export const SDT02_COMPOSED_SOURCE_INPUTS: readonly Sdt02SourceInputSpec[] = [
 export const SDT02_ROSTER_PATH_COUNT = SDT02_COMPOSED_SOURCE_INPUTS.length;
 
 /** The closed set of conserved historical source-closure roster identities. */
-export type Sdt02HistoricalClosureRosterId = "SDT02_HISTORICAL_SOURCE_INPUTS_772";
+export type Sdt02HistoricalClosureRosterId =
+	| "SDT02_HISTORICAL_SOURCE_INPUTS_772"
+	| "SDT02_HISTORICAL_SOURCE_INPUTS_773";
 
 /**
  * Source-owned HISTORICAL required-input path resolution.
@@ -837,6 +856,12 @@ export function resolveSdt02HistoricalRequiredInputPaths(
 ): readonly string[] | null {
 	if (rosterId === "SDT02_HISTORICAL_SOURCE_INPUTS_772") {
 		return SDT02_HISTORICAL_SOURCE_INPUTS_772.map((spec) => spec.path);
+	}
+	// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01-C6 — the genuinely audited
+	// 773 identity resolves to its own immutable derivation. Any other identity
+	// still resolves to null and refuses closed.
+	if (rosterId === "SDT02_HISTORICAL_SOURCE_INPUTS_773") {
+		return SDT02_HISTORICAL_SOURCE_INPUTS_773.map((spec) => spec.path);
 	}
 	return null;
 }
@@ -853,6 +878,45 @@ export function resolveSdt02HistoricalRequiredInputSpecs(
 ): readonly Sdt02SourceInputSpec[] | null {
 	if (rosterId === "SDT02_HISTORICAL_SOURCE_INPUTS_772") {
 		return SDT02_HISTORICAL_SOURCE_INPUTS_772;
+	}
+	// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01-C6 — the genuinely audited
+	// 773 identity resolves to its own immutable derivation. Any other identity
+	// still resolves to null and refuses closed.
+	if (rosterId === "SDT02_HISTORICAL_SOURCE_INPUTS_773") {
+		return SDT02_HISTORICAL_SOURCE_INPUTS_773;
+	}
+	return null;
+}
+
+/**
+ * ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01-C6 — EXACT-MATCH historical
+ * roster resolution for a historical committed READ.
+ *
+ * The supplied ordered whole-file path list must be IDENTICAL to one of the
+ * conserved SOURCE-OWNED historical rosters; the matching roster's specs are
+ * then returned. A list that is shorter, longer, reordered, duplicated or
+ * otherwise merely similar matches nothing and returns null, so the caller
+ * refuses closed. This never relaxes validation — it only lets the conserved
+ * 773 identity resolve beside the conserved 772 one.
+ */
+export function resolveSdt02HistoricalRosterSpecsByExactPaths(
+	paths: readonly string[],
+): readonly Sdt02SourceInputSpec[] | null {
+	const ids: readonly Sdt02HistoricalClosureRosterId[] = [
+		"SDT02_HISTORICAL_SOURCE_INPUTS_772",
+		"SDT02_HISTORICAL_SOURCE_INPUTS_773",
+	];
+	for (const id of ids) {
+		const specs = resolveSdt02HistoricalRequiredInputSpecs(id);
+		if (specs === null || specs.length !== paths.length) continue;
+		let same = true;
+		for (let i = 0; i < specs.length; i++) {
+			if (specs[i]!.path !== paths[i]) {
+				same = false;
+				break;
+			}
+		}
+		if (same) return specs;
 	}
 	return null;
 }

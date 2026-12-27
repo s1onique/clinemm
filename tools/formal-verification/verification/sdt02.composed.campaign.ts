@@ -173,6 +173,26 @@ export const SDT02_AUTHORIZED_HISTORICAL_READ_CONTEXTS: readonly Sdt02Authorized
 		qualifiedSubjectTree: "6546070341622387cb7ffc8a931514178c59d240",
 		historicalClosureRosterId: "SDT02_HISTORICAL_SOURCE_INPUTS_772",
 	},
+	{
+		// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01-C6 — the incumbent
+		// C4-C3-C3 accepted baseline is registered as a historical READ context
+		// under its OWN exact tuple. It was genuinely executed and accepted over
+		// the audited 773-path closure (the immutable 772 population plus its one
+		// genuine value-import closure member), so reading it against the grown
+		// 774 current roster wrongly degraded a real baseline into an
+		// incomplete-roster refusal (RECEIPT_ROSTER_MISMATCH /
+		// RECEIPT_SOURCE_INPUT_POPULATION / RECEIPT_SOURCE_INPUT_MISSING
+		// terminal-task-timing.ts). This tuple only permits a READ; it never
+		// authorizes a fresh write and can never yield CURRENT on its own.
+		acceptanceId: "ACC-CQ03-SDT02-REVISION-SAFE-FORMATTER-ad168a93d6b5",
+		executionOwnerAct:
+			"ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01",
+		evidenceRoot:
+			".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01",
+		qualifiedSubjectCommit: "c029e01479306b709441093f7b3f1cf073788b00",
+		qualifiedSubjectTree: "86af053833cc2bded17aeb2520437e034ab49f4e",
+		historicalClosureRosterId: "SDT02_HISTORICAL_SOURCE_INPUTS_773",
+	},
 ];
 
 /**

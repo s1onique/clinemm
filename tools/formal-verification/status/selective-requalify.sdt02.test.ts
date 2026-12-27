@@ -79,7 +79,10 @@ import {
 import {
 	SDT02_COMPOSED_SOURCE_INPUTS,
 	SDT02_HISTORICAL_SOURCE_INPUTS_772,
+	SDT02_HISTORICAL_SOURCE_INPUTS_773,
 	resolveSdt02HistoricalRequiredInputPaths,
+	resolveSdt02HistoricalRequiredInputSpecs,
+	resolveSdt02HistoricalRosterSpecsByExactPaths,
 } from "../verification/sdt02.composed.roster.ts";
 
 const REPO_ROOT = resolve(import.meta.dir, "../../..");
@@ -188,12 +191,31 @@ test("SDT02-W1-03 the derived route authority projects the SDT-02 family from it
 	// readable while the fresh candidate covers all 773.
 	const historicalPaths = SDT02_HISTORICAL_SOURCE_INPUTS_772.map((s) => s.path);
 	expect(historicalPaths.length).toBe(772);
-	expect(rosterPaths.length).toBe(773);
+	// ACT-CLINEMM-TWL-TERMINAL-DURATION-TELEMETRY-01-C6 — the current roster grew
+	// to 774 with the one genuine task-timing closure member, while the genuinely
+	// accepted 773 baseline stays readable under its own conserved derivation.
+	const historical773 = SDT02_HISTORICAL_SOURCE_INPUTS_773.map((s) => s.path);
+	expect(historical773.length).toBe(773);
+	expect(historical773.slice(0, 772)).toEqual(historicalPaths);
+	expect(rosterPaths.length).toBe(774);
 	expect(rosterPaths.slice(0, 772)).toEqual(historicalPaths);
-	const addedPaths = rosterPaths.slice(772);
-	expect(addedPaths).toEqual(["apps/vscode/src/sdk/repository-custody-publication.ts"]);
+	expect(rosterPaths.slice(0, 773)).toEqual(historical773);
+	expect(rosterPaths.slice(772)).toEqual([
+		"apps/vscode/src/sdk/repository-custody-publication.ts",
+		"apps/vscode/src/sdk/task-work-ledger/terminal-task-timing.ts",
+	]);
 	expect(resolveSdt02HistoricalRequiredInputPaths("SDT02_HISTORICAL_SOURCE_INPUTS_772")?.length).toBe(772);
+	expect(resolveSdt02HistoricalRequiredInputPaths("SDT02_HISTORICAL_SOURCE_INPUTS_773")?.length).toBe(773);
+	expect(resolveSdt02HistoricalRequiredInputSpecs("SDT02_HISTORICAL_SOURCE_INPUTS_773")?.length).toBe(773);
 	expect(resolveSdt02HistoricalRequiredInputPaths("UNKNOWN_ROSTER")).toBeNull();
+	// EXACT-match resolution: only the conserved ordered lists resolve. A short,
+	// reordered or merely-similar list still refuses closed.
+	expect(resolveSdt02HistoricalRosterSpecsByExactPaths(historical773)?.length).toBe(773);
+	expect(resolveSdt02HistoricalRosterSpecsByExactPaths(historicalPaths)?.length).toBe(772);
+	expect(resolveSdt02HistoricalRosterSpecsByExactPaths(historical773.slice(0, 772))?.length).toBe(772);
+	expect(resolveSdt02HistoricalRosterSpecsByExactPaths([...historical773].reverse())).toBeNull();
+	expect(resolveSdt02HistoricalRosterSpecsByExactPaths(historical773.slice(0, 773).concat("x.ts"))).toBeNull();
+	expect(resolveSdt02HistoricalRosterSpecsByExactPaths([])).toBeNull();
 	expect(sdt02ClosureCompletenessFailures(REPO_ROOT)).toEqual([]);
 	const closure = computeSdt02ValueImportClosure(REPO_ROOT);
 	expect(closure).toContain("apps/vscode/src/sdk/workspace-read-composition-decision.ts");
