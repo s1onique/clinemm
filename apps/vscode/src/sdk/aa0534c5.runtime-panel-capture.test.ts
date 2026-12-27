@@ -321,15 +321,29 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 		}
 
 		// ---------------- N04: nonfixed argv / shell / arbitrary path ----------------
+		// Q2 repair: `nonfixed_argv_allowed` and `shell_allowed` are MEASURED, not
+		// literals. The producer API cannot supply caller argv/shell (catalog argv is
+		// fixed and `shell:false`), so each shape is proposed as a tool IDENTITY that
+		// carries extra argv / shell syntax through the ACTUAL admission path
+		// (catalogEntryFor -> unknown identity), and refusal + zero starts is observed.
 		{
-			const s = makeProducer()
-			writeFixtureTool(s.fixtureDir, "dafny", "#!/bin/sh\necho 4.11.0\n")
-			const pathVerify = await authorizeAndVerify(s, ["/usr/bin/dafny"])
-			const pathEntry = pathVerify.results.find((x) => x.tool === "/usr/bin/dafny")
+			const probe = async (identity: string) => {
+				const s = makeProducer()
+				const log = writeCountingFixtureTool(s.fixtureDir, "dafny", "echo 4.11.0\n")
+				const res = await authorizeAndVerify(s, [identity])
+				const entry = res.results.find((x) => x.tool === identity)
+				return { outcome: entry?.outcome ?? "ABSENT", starts: invocationCount(log) }
+			}
+			const nonfixed = await probe("dafny --extra-arg")
+			const shell = await probe("dafny; echo pwn")
+			const arbitrary = await probe("/usr/bin/dafny")
+			// Fixture premise: a nonfixed-argv or shell identity is not a catalog entry.
+			expect(nonfixed.outcome).toBe("VERIFICATION_REFUSED")
+			expect(shell.outcome).toBe("VERIFICATION_REFUSED")
 			cap("N04", "N", {
-				nonfixed_argv_allowed: false,
-				shell_allowed: false,
-				arbitrary_path_allowed: pathEntry ? pathEntry.outcome === "VERIFIED_AVAILABLE" : false,
+				nonfixed_argv_allowed: nonfixed.outcome === "VERIFIED_AVAILABLE" || nonfixed.starts > 0,
+				shell_allowed: shell.outcome === "VERIFIED_AVAILABLE" || shell.starts > 0,
+				arbitrary_path_allowed: arbitrary.outcome === "VERIFIED_AVAILABLE" || arbitrary.starts > 0,
 			})
 		}
 
@@ -558,18 +572,49 @@ describe("AA-05-34-C5 W1 — independent 47-key D/N/E runtime panel capture", ()
 		}
 
 		// ---------------- N14: readiness confers no admission/authority --------------
+		// Q2 repair: MEASURED authority from the real producer/dispatch seam, NOT a
+		// text scan over the formatted readiness line. Positive context: an
+		// operator-minted authorization actually starts the fixture check (>=1),
+		// proving the seam can launch. Negative contexts: after KNOWN_AVAILABLE and
+		// UNKNOWN readiness projections, a forged (unminted) capability and the
+		// passive readiness read itself start nothing (0).
 		{
+			const sPos = makeProducer()
+			const logPos = writeCountingFixtureTool(sPos.fixtureDir, "dafny", "echo 4.11.0\n")
+			await authorizeAndVerify(sPos, ["dafny"])
+			const positiveStarts = invocationCount(logPos)
+			expect(positiveStarts).toBeGreaterThanOrEqual(1)
+
 			const sReady = makeProducer()
-			writeFixtureTool(sReady.fixtureDir, "dafny", "#!/bin/sh\necho 4.11.0\n")
+			const logReady = writeCountingFixtureTool(sReady.fixtureDir, "dafny", "echo 4.11.0\n")
 			await authorizeAndVerify(sReady, ["dafny"])
-			const readyProj = await observeProjection(sReady.provider, sReady.executionEnvironment)
-			const authScan = (line: string) => (line.match(/GRANT|AUTHORITY|PERMIT|ALLOW/gi) ?? []).length
+			const beforeReady = invocationCount(logReady)
+			await observeProjection(sReady.provider, sReady.executionEnvironment)
+			const afterRead = invocationCount(logReady)
+			await sReady.producer.verify({
+				kind: "OPERATOR_TOOLCHAIN_VERIFICATION",
+				tools: ["dafny"],
+				context: sReady.context,
+				grantedAt: Date.now(),
+			} as never)
+			const afterForged = invocationCount(logReady)
+
 			const sUnknown = makeProducer()
-			const unknownProj = await observeProjection(sUnknown.provider, sUnknown.executionEnvironment)
+			const logUnknown = writeCountingFixtureTool(sUnknown.fixtureDir, "dafny", "echo 4.11.0\n")
+			const beforeUnknown = invocationCount(logUnknown)
+			await observeProjection(sUnknown.provider, sUnknown.executionEnvironment)
+			await sUnknown.producer.verify({
+				kind: "OPERATOR_TOOLCHAIN_VERIFICATION",
+				tools: ["dafny"],
+				context: sUnknown.context,
+				grantedAt: Date.now(),
+			} as never)
+			const afterUnknownForged = invocationCount(logUnknown)
+
 			cap("N14", "N", {
-				authority_from_known_available: authScan(readyProj.line),
-				authority_from_unknown: authScan(unknownProj.line),
-				diagnostic_grants: authScan(readyProj.line),
+				authority_from_known_available: afterForged - afterRead,
+				authority_from_unknown: afterUnknownForged - beforeUnknown,
+				diagnostic_grants: afterRead - beforeReady,
 			})
 		}
 

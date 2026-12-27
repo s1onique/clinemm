@@ -1,0 +1,151 @@
+{
+  "comparator": "aa0534c6.strict-comparator.ts",
+  "allPass": true,
+  "results": [
+    {
+      "id": "BASELINE",
+      "family": "baseline",
+      "exit": 0,
+      "baselineOk": true,
+      "allControlsOk": true,
+      "controlCount": 35,
+      "admissionErrors": [],
+      "bindingErrors": [],
+      "pass": true
+    },
+    {
+      "id": "Q1a_dup_row_identical",
+      "family": "Q1a",
+      "expect": "duplicate_row_key",
+      "exit": 1,
+      "intendedFound": true,
+      "sample": "row_count_mismatch:actual=48:expected=47",
+      "pass": true
+    },
+    {
+      "id": "Q1a_dup_row_conflicting_masked",
+      "family": "Q1a",
+      "expect": "duplicate_row_key",
+      "exit": 1,
+      "intendedFound": true,
+      "sample": "row_count_mismatch:actual=48:expected=47",
+      "pass": true
+    },
+    {
+      "id": "Q1b_foreign_run_only",
+      "family": "Q1b",
+      "expect": "foreign_run_id",
+      "exit": 1,
+      "intendedFound": true,
+      "sample": "foreign_run_id:foreign-nonempty-run-2026",
+      "pass": true
+    },
+    {
+      "id": "Q1b_foreign_invocation_only",
+      "family": "Q1b",
+      "expect": "foreign_invocation_id",
+      "exit": 1,
+      "intendedFound": true,
+      "sample": "foreign_invocation_id:foreign-nonempty-invocation-2026",
+      "pass": true
+    },
+    {
+      "id": "Q1b_foreign_both",
+      "family": "Q1b",
+      "expect": "foreign_run_id",
+      "exit": 1,
+      "intendedFound": true,
+      "sample": "foreign_run_id:foreign-nonempty-run-2026",
+      "pass": true
+    },
+    {
+      "id": "Q1c_zero_digests",
+      "family": "Q1c",
+      "expect": "envelope_subject_digest_mismatch",
+      "exit": 1,
+      "intendedFound": true,
+      "sample": "envelope_subject_digest_mismatch:apps/vscode/src/sdk/vscode-runtime-builder.ts",
+      "pass": true
+    },
+    {
+      "id": "Q1c_one_wrong_digest",
+      "family": "Q1c",
+      "expect": "envelope_subject_digest_mismatch",
+      "exit": 1,
+      "intendedFound": true,
+      "sample": "envelope_subject_digest_mismatch:apps/vscode/src/sdk/vscode-runtime-builder.ts",
+      "pass": true
+    },
+    {
+      "id": "Q1c_extra_subject_key",
+      "family": "Q1c",
+      "expect": "envelope_subject_key_set_mismatch",
+      "exit": 1,
+      "intendedFound": true,
+      "sample": "envelope_subject_key_set_mismatch",
+      "pass": true
+    },
+    {
+      "id": "Q1c_missing_subject_key",
+      "family": "Q1c",
+      "expect": "envelope_subject_key_set_mismatch",
+      "exit": 1,
+      "intendedFound": true,
+      "sample": "envelope_subject_key_set_mismatch",
+      "pass": true
+    },
+    {
+      "id": "Q1d_dup_rowcount_property",
+      "family": "Q1d",
+      "expect": "duplicate_json_property",
+      "exit": 1,
+      "intendedFound": true,
+      "sample": "duplicate_json_property:rowCount",
+      "pass": true
+    },
+    {
+      "id": "Q1d_dup_fields_identical",
+      "family": "Q1d",
+      "expect": "duplicate_json_property",
+      "exit": 1,
+      "intendedFound": true,
+      "sample": "duplicate_json_property:catalogued",
+      "pass": true
+    },
+    {
+      "id": "Q1d_dup_fields_conflicting_masked",
+      "family": "Q1d",
+      "expect": "duplicate_json_property",
+      "exit": 1,
+      "intendedFound": true,
+      "sample": "duplicate_json_property:catalogued",
+      "pass": true
+    },
+    {
+      "id": "TAMPERED_envelope_digest_active",
+      "family": "digest",
+      "expect": "envelope_digest_mismatch",
+      "exit": 1,
+      "intendedFound": true,
+      "sample": "envelope_digest_mismatch:actual=cc449b6809d6e7c840ad7a6d96cc1e559c1ce3d54186b25c180662a86ba42ef6:expected=2e88c6274f0ba2",
+      "pass": true
+    },
+    {
+      "id": "RECEIPT_foreign_run",
+      "family": "receipt",
+      "expect": "receipt_foreign_run_id",
+      "exit": 1,
+      "intendedFound": true,
+      "sample": "receipt_foreign_run_id:foreign-receipt-run-2026",
+      "pass": true
+    },
+    {
+      "id": "BASELINE_RESTORED",
+      "family": "baseline",
+      "exit": 0,
+      "baselineOk": true,
+      "allControlsOk": true,
+      "pass": true
+    }
+  ]
+}
