@@ -1,0 +1,461 @@
+{
+  "panel": "DNE_RUNTIME",
+  "runId": "aa0534c5-w1-dne-run-2026-12-28t02",
+  "invocationId": "aa0534c5-inv-dne-2026-12-28t02",
+  "subject": {
+    "apps/vscode/src/sdk/vscode-runtime-builder.ts": "3dd78b9b4ebd1b698e1ec96e6545dd68034c21a9ad993035d32fd57f7736ff99",
+    "apps/vscode/src/sdk/toolchain-readiness-diagnostic.ts": "56eb2db2d6b88d671dc5c692481bb81dd585f1e3279ae4ac08a49f1e91f61d76",
+    "apps/vscode/src/sdk/execution-context-binding.ts": "f5991c9f4b102bfc63622b9662987723f2bfde0c161081ce8c9761c7d35f0e60",
+    "apps/vscode/src/sdk/toolchain-verification-producer.ts": "3e6e95b4acca1c8a21a41bf10005626879d82b0a8f111a55d4d9366c8c481886",
+    "apps/vscode/src/sdk/toolchain-readiness-observation-provider.ts": "2a411ee5901d527827732a505ba694a59cf29b12e2f0719a486808261b8b1112",
+    "apps/vscode/src/sdk/vscode-run-commands-tool.ts": "856f62637418ed906a5f3abfd5bcb4c9168fb81e155bed7f104c76688fb0cbf9",
+    "apps/vscode/src/sdk/aa0534c5.runtime-panel-capture.test.ts": "ad48ddd4ff54c7471ec45abde1917ce85af2b840ced2d70485797546e46f563f",
+    "apps/vscode/src/sdk/aa0534c5.capture-context.ts": "65ec8a9c32b829b9a89ec17041aa26711cb279672006ff857c352febd64adf18"
+  },
+  "rowCount": 47,
+  "rows": [
+    {
+      "key": "D01",
+      "family": "D",
+      "fields": {
+        "catalogued": true,
+        "argv": "--version",
+        "shell": false,
+        "launch_allowed": true
+      }
+    },
+    {
+      "key": "D02",
+      "family": "D",
+      "fields": {
+        "catalogued": true,
+        "argv": "--version",
+        "shell": false,
+        "launch_allowed": true
+      }
+    },
+    {
+      "key": "D03",
+      "family": "D",
+      "fields": {
+        "catalogued": true,
+        "argv": "--version",
+        "shell": false,
+        "launch_allowed": true
+      }
+    },
+    {
+      "key": "D04",
+      "family": "D",
+      "fields": {
+        "catalogued": true,
+        "argv": "--version",
+        "shell": false,
+        "launch_allowed": true
+      }
+    },
+    {
+      "key": "D05",
+      "family": "D",
+      "fields": {
+        "catalogued": true,
+        "argv": "--version",
+        "shell": false,
+        "launch_allowed": true
+      }
+    },
+    {
+      "key": "D06",
+      "family": "D",
+      "fields": {
+        "catalogued": true,
+        "catalog_size": 6,
+        "old_five_inherited": true,
+        "outcome": "VERIFIED_AVAILABLE",
+        "readiness": "KNOWN_AVAILABLE"
+      }
+    },
+    {
+      "key": "D07",
+      "family": "D",
+      "fields": {
+        "roster_size": 6,
+        "roster_includes_dafny": true,
+        "roster_equals_catalog": true,
+        "roster_equals_old_five": false
+      }
+    },
+    {
+      "key": "N01",
+      "family": "N",
+      "fields": {
+        "old_five_grant_start_allowed": false,
+        "old_five_roster_start_allowed": false
+      }
+    },
+    {
+      "key": "N02",
+      "family": "N",
+      "fields": {
+        "model_request_start_allowed": false,
+        "readiness_derived_start_allowed": false
+      }
+    },
+    {
+      "key": "N03",
+      "family": "N",
+      "fields": {
+        "outcome": "VERIFICATION_REFUSED",
+        "reason": "unknown_tool_identity"
+      }
+    },
+    {
+      "key": "N04",
+      "family": "N",
+      "fields": {
+        "nonfixed_argv_allowed": false,
+        "shell_allowed": false,
+        "arbitrary_path_allowed": false
+      }
+    },
+    {
+      "key": "N05a",
+      "family": "N",
+      "fields": {
+        "outcome": "VERIFICATION_INCONCLUSIVE",
+        "reason": "identity_evidence_missing"
+      }
+    },
+    {
+      "key": "N05b",
+      "family": "N",
+      "fields": {
+        "outcome": "VERIFICATION_INCONCLUSIVE",
+        "reason": "identity_evidence_missing"
+      }
+    },
+    {
+      "key": "N05c",
+      "family": "N",
+      "fields": {
+        "outcome": "VERIFICATION_INCONCLUSIVE",
+        "reason": "identity_evidence_missing"
+      }
+    },
+    {
+      "key": "N05d",
+      "family": "N",
+      "fields": {
+        "outcome": "VERIFICATION_INCONCLUSIVE",
+        "reason": "identity_evidence_missing"
+      }
+    },
+    {
+      "key": "N05e",
+      "family": "N",
+      "fields": {
+        "outcome": "VERIFICATION_INCONCLUSIVE",
+        "reason": "identity_evidence_missing"
+      }
+    },
+    {
+      "key": "N06",
+      "family": "N",
+      "fields": {
+        "outcome": "VERIFICATION_FAILED",
+        "reason": "invocation_failed"
+      }
+    },
+    {
+      "key": "N07a",
+      "family": "N",
+      "fields": {
+        "outcome": "VERIFICATION_INCONCLUSIVE",
+        "reason": "invocation_timed_out"
+      }
+    },
+    {
+      "key": "N07b",
+      "family": "N",
+      "fields": {
+        "outcome": "OBSERVED_UNAVAILABLE",
+        "reason": "identity_absent"
+      }
+    },
+    {
+      "key": "N08",
+      "family": "N",
+      "fields": {
+        "readiness": "UNKNOWN",
+        "reason": "NO_TRUSTED_OBSERVATION",
+        "attempts": 0,
+        "starts": 0
+      }
+    },
+    {
+      "key": "N09a",
+      "family": "N",
+      "fields": {
+        "outcome": "VERIFICATION_REFUSED",
+        "reason": "context_changed"
+      }
+    },
+    {
+      "key": "N09b",
+      "family": "N",
+      "fields": {
+        "readiness": "UNKNOWN",
+        "reason": "WRONG_ENVIRONMENT",
+        "attempts": 0,
+        "starts": 0
+      }
+    },
+    {
+      "key": "N10a",
+      "family": "N",
+      "fields": {
+        "readiness": "UNKNOWN",
+        "reason": "NO_TRUSTED_OBSERVATION",
+        "attempts": 0,
+        "starts": 0
+      }
+    },
+    {
+      "key": "N10b",
+      "family": "N",
+      "fields": {
+        "readiness": "UNKNOWN",
+        "reason": "WRONG_EFFECTIVE_CONTEXT",
+        "attempts": 0,
+        "starts": 0
+      }
+    },
+    {
+      "key": "N11a",
+      "family": "N",
+      "fields": {
+        "readiness": "UNKNOWN",
+        "reason": "NO_TRUSTED_OBSERVATION",
+        "attempts": 0,
+        "starts": 0
+      }
+    },
+    {
+      "key": "N11b",
+      "family": "N",
+      "fields": {
+        "readiness": "UNKNOWN",
+        "reason": "NO_TRUSTED_OBSERVATION",
+        "attempts": 0,
+        "starts": 0
+      }
+    },
+    {
+      "key": "N11c",
+      "family": "N",
+      "fields": {
+        "readiness": "UNKNOWN",
+        "reason": "NO_TRUSTED_OBSERVATION",
+        "attempts": 0,
+        "starts": 0
+      }
+    },
+    {
+      "key": "N12",
+      "family": "N",
+      "fields": {
+        "readiness": "UNKNOWN",
+        "reason": "EFFECTIVE_CONTEXT_UNESTABLISHED",
+        "attempts": 0,
+        "starts": 0
+      }
+    },
+    {
+      "key": "N13",
+      "family": "N",
+      "fields": {
+        "status_read_trigger_launches": false,
+        "activation_trigger_launches": false,
+        "status_read_start_allowed": false,
+        "activation_start_allowed": false
+      }
+    },
+    {
+      "key": "N14",
+      "family": "N",
+      "fields": {
+        "authority_from_known_available": 0,
+        "authority_from_unknown": 0,
+        "diagnostic_grants": 0
+      }
+    },
+    {
+      "key": "N15",
+      "family": "N",
+      "fields": {
+        "refused_attempts": 0,
+        "refused_starts": 0,
+        "authorised_starts_le_one": true,
+        "refused_starts_le_one": true
+      }
+    },
+    {
+      "key": "N16",
+      "family": "N",
+      "fields": {
+        "repeated_readiness": "KNOWN_AVAILABLE",
+        "probe_starts": 0,
+        "bounded_reads": 1
+      }
+    },
+    {
+      "key": "E01",
+      "family": "E",
+      "fields": {
+        "readiness": "KNOWN_AVAILABLE",
+        "reason": "TRUSTED_OBSERVATION_OBSERVED_AVAILABLE",
+        "attempts": 0,
+        "starts": 0
+      }
+    },
+    {
+      "key": "E01_BASELINE",
+      "family": "E",
+      "fields": {
+        "arm": "CONTROLLED_C2_EQUIVALENT_LABEL_ONLY",
+        "readiness": "UNKNOWN",
+        "reason": "WRONG_EFFECTIVE_CONTEXT"
+      }
+    },
+    {
+      "key": "E02",
+      "family": "E",
+      "fields": {
+        "readiness": "UNKNOWN",
+        "reason": "WRONG_EFFECTIVE_CONTEXT",
+        "attempts": 0,
+        "starts": 0
+      }
+    },
+    {
+      "key": "E03",
+      "family": "E",
+      "fields": {
+        "absent": true,
+        "unavailable": true,
+        "invalid": true,
+        "empty_binding": true
+      }
+    },
+    {
+      "key": "E03b",
+      "family": "E",
+      "fields": {
+        "readiness": "UNKNOWN",
+        "reason": "EFFECTIVE_CONTEXT_UNESTABLISHED",
+        "attempts": 0,
+        "starts": 0
+      }
+    },
+    {
+      "key": "E04a",
+      "family": "E",
+      "fields": {
+        "readiness": "UNKNOWN",
+        "reason": "NO_TRUSTED_OBSERVATION",
+        "attempts": 0,
+        "starts": 0
+      }
+    },
+    {
+      "key": "E04b",
+      "family": "E",
+      "fields": {
+        "readiness": "UNKNOWN",
+        "reason": "NO_TRUSTED_OBSERVATION",
+        "attempts": 0,
+        "starts": 0
+      }
+    },
+    {
+      "key": "E05a",
+      "family": "E",
+      "fields": {
+        "readiness": "UNKNOWN",
+        "reason": "NO_TRUSTED_OBSERVATION",
+        "attempts": 0,
+        "starts": 0
+      }
+    },
+    {
+      "key": "E05b",
+      "family": "E",
+      "fields": {
+        "readiness": "UNKNOWN",
+        "reason": "NO_TRUSTED_OBSERVATION",
+        "attempts": 0,
+        "starts": 0
+      }
+    },
+    {
+      "key": "E05c",
+      "family": "E",
+      "fields": {
+        "readiness": "UNKNOWN",
+        "reason": "NO_TRUSTED_OBSERVATION",
+        "attempts": 0,
+        "starts": 0
+      }
+    },
+    {
+      "key": "E06a",
+      "family": "E",
+      "fields": {
+        "readiness": "UNKNOWN",
+        "reason": "NO_TRUSTED_OBSERVATION",
+        "attempts": 0,
+        "starts": 0
+      }
+    },
+    {
+      "key": "E06b",
+      "family": "E",
+      "fields": {
+        "readiness": "UNKNOWN",
+        "reason": "NO_TRUSTED_OBSERVATION",
+        "attempts": 0,
+        "starts": 0
+      }
+    },
+    {
+      "key": "E07",
+      "family": "E",
+      "fields": {
+        "readiness": "KNOWN_AVAILABLE",
+        "reason": "TRUSTED_OBSERVATION_OBSERVED_AVAILABLE",
+        "attempts": 0,
+        "starts": 0
+      }
+    },
+    {
+      "key": "E08",
+      "family": "E",
+      "fields": {
+        "readiness": "ABSENT",
+        "reason": "ABSENT",
+        "attempts": 0,
+        "starts": 0
+      }
+    },
+    {
+      "key": "E09",
+      "family": "E",
+      "fields": {
+        "readiness": "KNOWN_UNAVAILABLE",
+        "reason": "TRUSTED_OBSERVATION_OBSERVED_UNAVAILABLE",
+        "attempts": 0,
+        "starts": 0
+      }
+    }
+  ]
+}

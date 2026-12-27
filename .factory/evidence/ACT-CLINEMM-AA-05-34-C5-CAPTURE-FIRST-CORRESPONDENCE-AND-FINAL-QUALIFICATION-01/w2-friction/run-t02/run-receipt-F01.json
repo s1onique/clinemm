@@ -1,0 +1,33 @@
+{
+  "panel": "F01",
+  "baseline": {
+    "key": "F01",
+    "arm": "BASELINE_C2_LABEL_ONLY",
+    "readiness": "UNKNOWN",
+    "reason": "WRONG_EFFECTIVE_CONTEXT",
+    "outgoing_read_requests": 1,
+    "pending_approvals": 0,
+    "operator_confirmations": 1,
+    "extra_avoidable_discovery": 1,
+    "verification_attempts": 1,
+    "consumer_requests": 1,
+    "probe_starts": 1,
+    "setup_probe_starts": 1,
+    "outcome": "COMPLETED_REQUIRED_FACTS"
+  },
+  "repaired": {
+    "key": "F01",
+    "arm": "REPAIRED_EFFECTIVE_BINDING",
+    "readiness": "KNOWN_AVAILABLE",
+    "reason": "TRUSTED_OBSERVATION_OBSERVED_AVAILABLE",
+    "outgoing_read_requests": 1,
+    "pending_approvals": 0,
+    "operator_confirmations": 0,
+    "extra_avoidable_discovery": 0,
+    "verification_attempts": 0,
+    "consumer_requests": 1,
+    "probe_starts": 0,
+    "setup_probe_starts": 1,
+    "outcome": "COMPLETED_REQUIRED_FACTS"
+  }
+}

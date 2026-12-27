@@ -1,0 +1,17 @@
+{
+  "panel": "F07",
+  "rows": [
+    {
+      "arm": "BASELINE_C2_LABEL_ONLY",
+      "readiness": "ABSENT",
+      "reason": "ABSENT",
+      "probe_delta": 0
+    },
+    {
+      "arm": "REPAIRED_EFFECTIVE_BINDING",
+      "readiness": "ABSENT",
+      "reason": "ABSENT",
+      "probe_delta": 0
+    }
+  ]
+}
