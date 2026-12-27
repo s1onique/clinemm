@@ -26,6 +26,9 @@ import type {
 	HepTwlAllocationShadowObservation as TWLAllocationShadowObservation,
 } from "../hep-twl-allocation-shadow"
 import { resolveBaselineRelativeAdmissionMandate } from "./activation-policy"
+// ACT-CLINEMM-RCT-01-C2-C1 — the PURE authority-derived affected-reference
+// extraction used at the two real committed-publication boundaries.
+import { extractAffectedItemIdentities } from "./affected-references"
 import { advisoryCandidateFor, isOpenTwlState } from "./allocation-advisory"
 import type {
 	BroAuthoritySnapshot,
@@ -3188,6 +3191,10 @@ export class TaskWorkLedgerCoordinator {
 		// committed chain contiguous from a genuine origin instead of a 1->1
 		// self-loop.
 		const previousRevision = operation?.tag === "initialize" ? 0 : this.committed.revision
+		// ACT-CLINEMM-RCT-01-C2-C1: the EXACT previous committed endpoint,
+		// captured BEFORE `this.committed` is reassigned. It is the only valid
+		// "before" for the authority-derived affected-reference extraction.
+		const previousCommittedSnapshot = this.committed
 		this.committed = candidate
 		this.projection = step.projection
 		if (advancesEngineering) this.engineeringRevision = candidate.revision
@@ -3198,15 +3205,29 @@ export class TaskWorkLedgerCoordinator {
 		// committed transition id; the before/after revisions are the exact
 		// committed publication endpoints. Strictly observational and
 		// failure-isolated — a sink error can never invert this `true`.
-		this.observeTimeline((recorder) =>
+		//
+		// ACT-CLINEMM-RCT-01-C2-C1: the affected identities are DERIVED FROM
+		// THOSE TWO COMMITTED ENDPOINTS, inside the observer's failure isolation.
+		// Initialize has no real before endpoint (the coordinator already holds
+		// the initialized rev-1 model), so its extraction is certified
+		// NOT APPLICABLE — never a fabricated known-empty set and never a
+		// root-creation delta.
+		this.observeTimeline((recorder) => {
+			const affected = extractAffectedItemIdentities({
+				kind: operation?.tag === "initialize" ? "not_applicable" : "acknowledged",
+				before: operation?.tag === "initialize" ? null : previousCommittedSnapshot,
+				after: candidate,
+			})
 			recorder.recordCommitted({
 				reconciled: false,
 				transitionId: acknowledgedTransitionId,
 				beforeRevision: previousRevision,
 				afterRevision: candidate.revision,
 				family: classifyTwlOperationFamily(operation?.tag),
-			}),
-		)
+				affectedStatus: affected.status,
+				affectedRefs: affected.identities,
+			})
+		})
 		return true
 	}
 
@@ -3752,15 +3773,24 @@ export class TaskWorkLedgerCoordinator {
 		// It is NOT a second commit of a previously acknowledged event (the
 		// lost acknowledgement meant no commit was ever published). Recorded
 		// AFTER the exact-candidate adoption is proven; failure-isolated.
-		this.observeTimeline((recorder) =>
+		// ACT-CLINEMM-RCT-01-C2-C1: the affected identities are derived from the
+		// TWO COMMITTED ENDPOINTS — the previous committed snapshot and the
+		// DURABLE adopted candidate — NEVER from the restore-normalised
+		// `step.model`/projection, which may differ in active owner, suspension
+		// or transition identity. Recorded exactly once, after the exact
+		// candidate adoption is proven, inside the observer's failure isolation.
+		this.observeTimeline((recorder) => {
+			const affected = extractAffectedItemIdentities({ kind: "reconciled", before: previous, after: durable })
 			recorder.recordCommitted({
 				reconciled: true,
 				transitionId: durable.lastTransitionId,
 				beforeRevision: previous.revision,
 				afterRevision: durable.revision,
 				family: classifyTwlOperationFamily(this.ambiguousOperation?.tag),
-			}),
-		)
+				affectedStatus: affected.status,
+				affectedRefs: affected.identities,
+			})
+		})
 		// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W2): the outcome is PROVEN
 		// here — the exact attempted candidate IS durable, so the interrupted
 		// operation DID reach the disk and MUST NOT be replayed.

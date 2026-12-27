@@ -38,6 +38,26 @@ export const TWL_EVOLUTION_TIMELINE_MAX_EVENT_REFS = 8
 export const TWL_EVOLUTION_TIMELINE_MAX_ALIAS_CHARS = 64
 export const TWL_EVOLUTION_TIMELINE_MAX_RAW_REF_CHARS = 128
 
+/**
+ * ACT-CLINEMM-RCT-01-C2-C1 — TRUTHFUL affected-reference evidence status.
+ *
+ *   known            a CERTIFIED authority-derived affected identity set was
+ *                    observed for a committed transition. The emitted opaque
+ *                    alias count plus `affectedRefsOmitted` is EXACTLY the
+ *                    distinct known affected population.
+ *   unavailable      the set is UNKNOWN (a missing/legacy input, an invalid or
+ *                    non-advancing endpoint, an observer failure). Never a
+ *                    zero claim: NO count is invented.
+ *   not_applicable   no committed delta exists at all (initialize/baseline,
+ *                    refusal, unresolved attempt, non-persisted observation).
+ *
+ * A certified KNOWN-EMPTY set is therefore `known` with zero refs, which is a
+ * different statement from `unavailable` and from `not_applicable`.
+ */
+export type TwlAffectedEvidenceStatus = "known" | "unavailable" | "not_applicable"
+export const TWL_AFFECTED_EVIDENCE_STATUSES: readonly TwlAffectedEvidenceStatus[] = ["known", "unavailable", "not_applicable"]
+const AFFECTED_STATUS_SET: ReadonlySet<string> = new Set<string>(TWL_AFFECTED_EVIDENCE_STATUSES)
+
 export type TwlEvolutionEventClass =
 	| "committed_acknowledged"
 	| "committed_reconciled"
@@ -104,6 +124,14 @@ export interface TwlEvolutionEvent {
 	readonly affectedRefs: readonly string[]
 	/** Affected references omitted (truncated or unjoinable). */
 	readonly affectedRefsOmitted: number
+	/**
+	 * ACT-CLINEMM-RCT-01-C2-C1 — whether the two fields above describe a
+	 * CERTIFIED authority-derived affected set (`known`), an UNKNOWN one
+	 * (`unavailable`), or a transition that has no committed delta at all
+	 * (`not_applicable`). Additive: an older reader that ignores it keeps the
+	 * incumbent alias/omission presentation and its truthful absence.
+	 */
+	readonly affectedStatus: TwlAffectedEvidenceStatus
 }
 
 interface InternalEvent {
@@ -115,6 +143,13 @@ interface InternalEvent {
 	readonly family: TwlEvolutionOperationFamily
 	readonly beforeRevision: number | null
 	readonly afterRevision: number | null
+	/**
+	 * ACT-CLINEMM-RCT-01-C2-C1 — the retained affected-evidence classification
+	 * and the exact omitted count, kept for bounded duplicate/conflict
+	 * classification. Evicted with the event; never restorable.
+	 */
+	readonly affectedStatus: TwlAffectedEvidenceStatus
+	readonly affectedOmitted: number
 }
 
 export type TwlEvolutionCoverageStatus =
@@ -271,7 +306,21 @@ export interface TwlEvolutionTimelineRecorder {
 		readonly beforeRevision: number | null
 		readonly afterRevision: number | null
 		readonly family: TwlEvolutionOperationFamily
+		/**
+		 * ACT-CLINEMM-RCT-01-C2-C1 — the AUTHORITY-derived affected identities
+		 * of this committed transition (raw, recorder-private). Presented as
+		 * `rf-<n>` aliases and never published. Honoured ONLY for a certified
+		 * status; an explicit `unavailable`/`not_applicable` delivery can never
+		 * upgrade or invent a set.
+		 */
 		readonly affectedRefs?: readonly string[]
+		/**
+		 * ACT-CLINEMM-RCT-01-C2-C1 — the truthful status of `affectedRefs`.
+		 * ABSENT means: a legacy caller. A legacy caller that supplies refs
+		 * keeps its incumbent presentation (`known`); a legacy caller that
+		 * supplies neither is truthful UNKNOWN (`unavailable`), never a zero.
+		 */
+		readonly affectedStatus?: TwlAffectedEvidenceStatus
 	}) => void
 	readonly recordNonCommitted: (input: {
 		readonly eventClass:
@@ -348,7 +397,15 @@ export function createTwlEvolutionTimelineRecorder(input: {
 	// bound. Dedup scope is explicitly the RETAINED window.
 	const committedByIdentity = new Map<
 		string,
-		{ before: number | null; after: number | null; eventClass: TwlEvolutionEventClass; family: TwlEvolutionOperationFamily }
+		{
+			before: number | null
+			after: number | null
+			eventClass: TwlEvolutionEventClass
+			family: TwlEvolutionOperationFamily
+			affectedStatus: TwlAffectedEvidenceStatus
+			affectedKeys: readonly string[]
+			affectedOmitted: number
+		}
 	>()
 	const committedAliases = new Map<string, string>()
 	const attemptAliases = new Map<string, { alias: string; count: number }>()
@@ -418,24 +475,56 @@ export function createTwlEvolutionTimelineRecorder(input: {
 		return entry.alias
 	}
 
-	// Present affected references as capture-local injective aliases. Raw
-	// model-authored text is NEVER emitted; an over-long / blank reference is
-	// treated as unjoinable and omitted (counted), with graphJoin unavailable.
-	const aliasRefs = (refs: readonly string[] | undefined): { aliases: string[]; omitted: number; keys: string[] } => {
-		if (refs === undefined || refs.length === 0) return { aliases: [], omitted: 0, keys: [] }
-		const aliases: string[] = []
-		const keys: string[] = []
+	// ACT-CLINEMM-RCT-01-C2-C1 — SIDE-EFFECT-FREE partition of a certified
+	// affected identity population: DEDUPLICATE first, order DETERMINISTICALLY
+	// (independent of input order), then admit up to the per-event cap. The
+	// outcome is an EXACT partition of the distinct known identities:
+	//     distinctKnown = admitted + omitted
+	// where `omitted` covers BOTH the unjoinable (blank/over-long) identities
+	// and the ones past the cap. Nothing here touches the alias index, so a
+	// duplicate/conflicting delivery can never perturb it.
+	const partitionAffectedRefs = (
+		refs: readonly string[] | undefined,
+	): {
+		readonly admitted: readonly string[]
+		readonly omitted: number
+		readonly unjoinable: number
+		readonly distinctKnown: number
+	} => {
+		const distinct: string[] = []
+		const seen = new Set<string>()
+		for (const raw of refs ?? []) {
+			const key = typeof raw === "string" ? raw : String(raw)
+			if (seen.has(key)) continue
+			seen.add(key)
+			distinct.push(key)
+		}
+		distinct.sort()
+		const admitted: string[] = []
 		let omitted = 0
-		for (const raw of refs) {
-			if (aliases.length >= TWL_EVOLUTION_TIMELINE_MAX_EVENT_REFS) {
+		let unjoinable = 0
+		for (const raw of distinct) {
+			if (raw.length === 0 || raw.length > TWL_EVOLUTION_TIMELINE_MAX_RAW_REF_CHARS) {
+				omitted += 1
+				unjoinable += 1
+				continue
+			}
+			if (admitted.length >= TWL_EVOLUTION_TIMELINE_MAX_EVENT_REFS) {
 				omitted += 1
 				continue
 			}
-			if (typeof raw !== "string" || raw.length === 0 || raw.length > TWL_EVOLUTION_TIMELINE_MAX_RAW_REF_CHARS) {
-				omitted += 1
-				addReason("affected_reference_unjoinable")
-				continue
-			}
+			admitted.push(raw)
+		}
+		return { admitted, omitted, unjoinable, distinctKnown: distinct.length }
+	}
+
+	// Present the admitted affected identities as capture-local INJECTIVE
+	// aliases. A raw identity is NEVER emitted; an over-long / blank one is
+	// unjoinable and counted as omitted, with graphJoin unavailable.
+	const aliasAffectedRefs = (refs: readonly string[] | undefined): { aliases: string[]; omitted: number; keys: string[] } => {
+		const partition = partitionAffectedRefs(refs)
+		const aliases: string[] = []
+		for (const raw of partition.admitted) {
 			let entry = refAliases.get(raw)
 			if (entry === undefined) {
 				refAliasCounter += 1
@@ -444,9 +533,9 @@ export function createTwlEvolutionTimelineRecorder(input: {
 			}
 			entry.count += 1
 			aliases.push(entry.alias)
-			keys.push(raw)
 		}
-		return { aliases, omitted, keys }
+		if (partition.unjoinable > 0) addReason("affected_reference_unjoinable")
+		return { aliases, omitted: partition.omitted, keys: [...partition.admitted] }
 	}
 
 	const push = (event: InternalEvent): void => {
@@ -461,6 +550,18 @@ export function createTwlEvolutionTimelineRecorder(input: {
 		deliveries += 1
 		const transitionId = rec.transitionId
 		const eventClass: TwlEvolutionEventClass = rec.reconciled ? "committed_reconciled" : "committed_acknowledged"
+		// ACT-CLINEMM-RCT-01-C2-C1 — truthful affected-evidence status.
+		//   explicit status         honoured as given.
+		//   legacy caller WITH refs  incumbent presentation, certified `known`.
+		//   legacy caller WITHOUT    truthful UNKNOWN — never a zero claim.
+		const declared = rec.affectedStatus
+		const affectedStatus: TwlAffectedEvidenceStatus =
+			declared !== undefined && AFFECTED_STATUS_SET.has(declared)
+				? declared
+				: rec.affectedRefs === undefined
+					? "unavailable"
+					: "known"
+		const incomingPartition = affectedStatus === "known" ? partitionAffectedRefs(rec.affectedRefs) : null
 		if (transitionId !== null) {
 			const seen = committedByIdentity.get(transitionId)
 			if (seen !== undefined) {
@@ -475,17 +576,39 @@ export function createTwlEvolutionTimelineRecorder(input: {
 					addReason("conflicting_committed_identity")
 					return
 				}
+				// Conflicting OBSERVED affected metadata within the bounded
+				// identity window is classified as a conflict and NEVER used to
+				// overwrite (or upgrade) the retained evidence. Identities that
+				// were already omitted are not claimed as exactly re-checked.
+				const incomingKeys = incomingPartition?.admitted ?? []
+				const incomingOmitted = incomingPartition?.omitted ?? 0
+				if (
+					seen.affectedStatus !== affectedStatus ||
+					seen.affectedOmitted !== incomingOmitted ||
+					seen.affectedKeys.length !== incomingKeys.length ||
+					seen.affectedKeys.some((k, i) => k !== incomingKeys[i])
+				) {
+					conflict = true
+					conflicts += 1
+					addReason("conflicting_committed_identity")
+					return
+				}
 				duplicates += 1
 				return
 			}
+		}
+		const bounded = affectedStatus === "known" ? aliasAffectedRefs(rec.affectedRefs) : { aliases: [], omitted: 0, keys: [] }
+		if (transitionId !== null) {
 			committedByIdentity.set(transitionId, {
 				before: rec.beforeRevision,
 				after: rec.afterRevision,
 				eventClass,
 				family: rec.family,
+				affectedStatus,
+				affectedKeys: [...bounded.keys],
+				affectedOmitted: bounded.omitted,
 			})
 		}
-		const bounded = aliasRefs(rec.affectedRefs)
 		push({
 			exported: {
 				ordinal: 0,
@@ -499,6 +622,7 @@ export function createTwlEvolutionTimelineRecorder(input: {
 				attemptAlias: null,
 				affectedRefs: bounded.aliases,
 				affectedRefsOmitted: bounded.omitted,
+				affectedStatus,
 			},
 			transitionId,
 			attemptId: null,
@@ -507,6 +631,8 @@ export function createTwlEvolutionTimelineRecorder(input: {
 			family: rec.family,
 			beforeRevision: rec.beforeRevision,
 			afterRevision: rec.afterRevision,
+			affectedStatus,
+			affectedOmitted: bounded.omitted,
 		})
 	}
 
@@ -527,6 +653,9 @@ export function createTwlEvolutionTimelineRecorder(input: {
 				attemptAlias: attemptId === null ? null : aliasForAttempt(attemptId),
 				affectedRefs: [],
 				affectedRefsOmitted: 0,
+				// A refusal / unresolved / non-persisted attempt certifies NO
+				// committed delta at all — explicitly not applicable.
+				affectedStatus: "not_applicable",
 			},
 			// A non-committed observation NEVER enters the committed identity
 			// index; it can never certify or de-duplicate a commit.
@@ -537,6 +666,8 @@ export function createTwlEvolutionTimelineRecorder(input: {
 			family: rec.family,
 			beforeRevision: rec.beforeRevision,
 			afterRevision: rec.afterRevision,
+			affectedStatus: "not_applicable",
+			affectedOmitted: 0,
 		})
 	}
 
@@ -560,6 +691,9 @@ export function createTwlEvolutionTimelineRecorder(input: {
 				attemptAlias: null,
 				affectedRefs: [],
 				affectedRefsOmitted: 0,
+				// A restored baseline establishes the current committed revision
+				// only. It is NOT a commit and implies NO committed delta.
+				affectedStatus: "not_applicable",
 			},
 			transitionId: null,
 			attemptId: null,
@@ -568,6 +702,8 @@ export function createTwlEvolutionTimelineRecorder(input: {
 			family: "restore_snapshot",
 			beforeRevision: null,
 			afterRevision: rec.revision,
+			affectedStatus: "not_applicable",
+			affectedOmitted: 0,
 		})
 	}
 

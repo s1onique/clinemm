@@ -12,7 +12,11 @@ import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { projectCommittedDecomposition, type TWLCommittedDecomposition } from "../task-work-ledger/committed-decomposition"
 import { TaskWorkLedgerCoordinator } from "../task-work-ledger/coordinator"
-import type { TwlEvolutionTimelineResult, TwlEvolutionTimelineWindow } from "../task-work-ledger/evolution-timeline"
+import type {
+	TwlEvolutionTimelineRecorder,
+	TwlEvolutionTimelineResult,
+	TwlEvolutionTimelineWindow,
+} from "../task-work-ledger/evolution-timeline"
 import { defaultVerificationDeps } from "../task-work-ledger/host-verification"
 import { resolveTaskWorkLedgerKernelPath } from "../task-work-ledger/kernel-path"
 import { SidecarTWLSnapshotStore, TWLSnapshotError } from "../task-work-ledger/snapshot-store"
@@ -111,6 +115,47 @@ function normalizeGraph(g: TWLCommittedDecomposition) {
 
 const SPEC_A = { itemId: "doc-a", title: "documentation consistency" }
 const SPEC_B = { itemId: "doc-b", title: "fixture validation" }
+const SPEC_C = { itemId: "doc-c", title: "nested fixture validation" }
+
+type CommittedPayload = Parameters<TwlEvolutionTimelineRecorder["recordCommitted"]>[0]
+
+/**
+ * ACT-CLINEMM-RCT-01-C2-C1 — test-only spy on the ACTUAL recorder instance.
+ *
+ * It observes the exact argument identities handed to `recordCommitted` and
+ * DELEGATES to the real implementation (no production debug API, no raw
+ * export, no behavioural stand-in). `restore()` puts the instance back.
+ */
+function spyCommitted(ledger: TaskWorkLedgerCoordinator): {
+	readonly payloads: CommittedPayload[]
+	readonly clear: () => void
+	readonly restore: () => void
+} {
+	const internal = ledger as unknown as {
+		evolutionTimeline: { recordCommitted: TwlEvolutionTimelineRecorder["recordCommitted"] }
+	}
+	const recorder = internal.evolutionTimeline
+	const original = recorder.recordCommitted
+	const payloads: CommittedPayload[] = []
+	recorder.recordCommitted = (input) => {
+		payloads.push(input)
+		original(input)
+	}
+	return {
+		payloads,
+		clear: () => {
+			payloads.length = 0
+		},
+		restore: () => {
+			recorder.recordCommitted = original
+		},
+	}
+}
+
+/** Independently derive the identity set of a committed model (never via the helper). */
+function itemIdsOf(ledger: TaskWorkLedgerCoordinator): string[] {
+	return ledger.model().items.map((i) => i.itemId)
+}
 
 describe("ACT-CLINEMM-TDP-02-C1 — Q01/Q02: committed breakdown observation over distinct histories", () => {
 	it("Q01/Q02: a genuine breakdown is recorded as committed events with real operation families and revisions", async () => {
@@ -271,6 +316,270 @@ describe("ACT-CLINEMM-TDP-02-C1 — Q05/Q06: identity uniqueness and cut validat
 			)
 			expect(exact.snapshotRevision).toBe(ledger.model().revision)
 		} finally {
+			ledger.dispose()
+		}
+	})
+})
+
+/**
+ * ACT-CLINEMM-RCT-01-C2-C1 — X-RED1/X-RED2: the two REAL committed-publication
+ * boundaries must carry the AUTHORITY-derived affected-item references.
+ *
+ * EVIDENCE CLASS: SYNTHETIC_REAL (real coordinator + real Elm kernel + real
+ * durable sidecar, synthetic stimulus). The spy delegates to the real recorder.
+ */
+describe("ACT-CLINEMM-RCT-01-C2-C1 — X-RED1: acknowledged publication carries the exact affected identities", () => {
+	it("X-RED1: an acknowledged decomposition records root + both new items, and a nested decomposition excludes the untouched sibling", async () => {
+		const store = new FaultStore(sessionsDir)
+		const ledger = await openLedger(store, "rct01c2c1-red1")
+		const spy = spyCommitted(ledger)
+		try {
+			const decomposed = await ledger.decompose("root", [SPEC_A, SPEC_B])
+			expect(decomposed.kind).toBe("committed")
+
+			// INDEPENDENT oracle: the committed endpoint identities themselves.
+			const ids = itemIdsOf(ledger)
+			expect(ids.length).toBe(3)
+			expect(ids).toContain("root")
+			const expected = new Set(ids)
+
+			const payload = spy.payloads.find((p) => p.family === "decompose_item")
+			expect(payload).toBeDefined()
+			// The authority-derived affected set (raw ids, recorder-private scope).
+			expect(payload?.affectedRefs).toBeDefined()
+			expect(new Set(payload?.affectedRefs ?? [])).toEqual(expected)
+			expect((payload?.affectedRefs ?? []).length).toBe(expected.size)
+
+			// The frozen event carries the same set as DISTINCT opaque aliases.
+			const w = asWindow(ledger.evolutionTimelineWindow("live"))
+			const event = w.events.find((e) => e.family === "decompose_item" && e.eventClass === "committed_acknowledged")
+			expect(event).toBeDefined()
+			expect((event?.affectedRefs ?? []).length).toBe(3)
+			expect(new Set(event?.affectedRefs ?? []).size).toBe(3)
+			for (const alias of event?.affectedRefs ?? []) {
+				expect(alias.startsWith("rf-")).toBe(true)
+				// never the raw identity
+				expect(expected.has(alias)).toBe(false)
+			}
+			expect(w.coverage.graphJoin).toBe("unavailable")
+
+			// A subsequent item-local/decomposition operation on ONE child must
+			// include that child and the new grandchild and NEVER the untouched
+			// sibling.
+			const children = ledger
+				.model()
+				.items.filter((i) => i.parentItemId === "root")
+				.map((i) => i.itemId)
+				.sort()
+			expect(children.length).toBe(2)
+			const target = children[0]!
+			const untouchedSibling = children[1]!
+			spy.clear()
+
+			const nested = await ledger.decompose(target, [SPEC_C])
+			expect(nested.kind).toBe("committed")
+			const after = ledger.model().items
+			const grandchild = after.find((i) => i.parentItemId === target)
+			expect(grandchild).toBeDefined()
+			const nestedExpected = new Set([target, grandchild!.itemId])
+
+			const nestedPayload = spy.payloads.find((p) => p.family === "decompose_item")
+			expect(nestedPayload).toBeDefined()
+			expect(nestedPayload?.affectedRefs).toBeDefined()
+			expect(new Set(nestedPayload?.affectedRefs ?? [])).toEqual(nestedExpected)
+			expect(nestedPayload?.affectedRefs ?? []).not.toContain(untouchedSibling)
+		} finally {
+			spy.restore()
+			ledger.dispose()
+		}
+	})
+})
+
+describe("ACT-CLINEMM-RCT-01-C2-C1 — X03: only a certified advancing commit carries affected evidence", () => {
+	it("X03a: baseline and a kernel refusal certify NO delta; a real acknowledged no-item-change commit is KNOWN-EMPTY", async () => {
+		const store = new FaultStore(sessionsDir)
+		const ledger = await openLedger(store, "rct01c2c1-x03a")
+		const spy = spyCommitted(ledger)
+		try {
+			// initialize / baseline: explicitly NOT APPLICABLE, never known-empty
+			const w0 = asWindow(ledger.evolutionTimelineWindow("live"))
+			const initEvent = w0.events.find((e) => e.family === "initialize" && e.eventClass === "committed_acknowledged")
+			expect(initEvent).toBeDefined()
+			expect(initEvent?.affectedStatus).toBe("not_applicable")
+			expect(initEvent?.affectedRefs.length).toBe(0)
+
+			// a kernel refusal certifies nothing: NO committed affected evidence
+			const refused = await ledger.decompose("no-such-item", [SPEC_C])
+			expect(refused.kind).toBe("refused")
+			expect(spy.payloads.filter((p) => p.family === "decompose_item").length).toBe(0)
+			const w1 = asWindow(ledger.evolutionTimelineWindow("live"))
+			const refusedEvent = w1.events.find((e) => e.eventClass === "refused")
+			expect(refusedEvent).toBeDefined()
+			expect(refusedEvent?.affectedStatus).toBe("not_applicable")
+			expect(refusedEvent?.affectedRefs.length).toBe(0)
+			expect(
+				w1.events.filter((e) => e.eventClass === "committed_acknowledged" || e.eventClass === "committed_reconciled")
+					.length,
+			).toBe(1)
+
+			// a REAL acknowledged commit whose bounded graph-bearing state did
+			// not change is a certified KNOWN-EMPTY set — distinct from the
+			// baseline's not_applicable and from an unavailable extraction.
+			const suspended = await ledger.suspend()
+			expect(suspended.kind).toBe("committed")
+			const suspendPayload = spy.payloads.find((p) => p.family === "suspend")
+			expect(suspendPayload).toBeDefined()
+			expect(suspendPayload?.affectedStatus).toBe("known")
+			expect(suspendPayload?.affectedRefs ?? []).toEqual([])
+			const w2 = asWindow(ledger.evolutionTimelineWindow("live"))
+			const suspendEvent = w2.events.find((e) => e.family === "suspend" && e.eventClass === "committed_acknowledged")
+			expect(suspendEvent?.affectedStatus).toBe("known")
+			expect(suspendEvent?.affectedRefs.length).toBe(0)
+			expect(suspendEvent?.affectedRefsOmitted).toBe(0)
+			expect(w2.coverage.graphJoin).toBe("unavailable")
+		} finally {
+			spy.restore()
+			ledger.dispose()
+		}
+	})
+})
+
+describe("ACT-CLINEMM-RCT-01-C2-C1 — X03b: fail-before persistence certifies nothing", () => {
+	it("X03b: a candidate that never landed, and its not-persisted reconciliation, create NO committed affected evidence", async () => {
+		const store = new FaultStore(sessionsDir)
+		const ledger = await openLedger(store, "rct01c2c1-x03b")
+		const spy = spyCommitted(ledger)
+		try {
+			// fail-BEFORE-persistence: the candidate never landed
+			store.arm("fail_before")
+			const failed = await ledger.decompose("root", [SPEC_A])
+			expect(failed.kind).not.toBe("committed")
+			expect(spy.payloads.filter((p) => p.family === "decompose_item").length).toBe(0)
+
+			// reconcile proves it was NOT applied — still no committed delta
+			store.clear()
+			const reconciled = await ledger.reconcile()
+			expect(reconciled.kind).toBe("not_persisted")
+			expect(spy.payloads.filter((p) => p.family === "decompose_item").length).toBe(0)
+
+			const w = asWindow(ledger.evolutionTimelineWindow("live"))
+			expect(w.events.some((e) => e.eventClass === "reconciliation_not_applied")).toBe(true)
+			expect(
+				w.events.filter((e) => e.eventClass === "committed_acknowledged" || e.eventClass === "committed_reconciled")
+					.length,
+			).toBe(1)
+			expect(w.counts.uniqueCommits).toBe(1)
+		} finally {
+			spy.restore()
+			ledger.dispose()
+		}
+	})
+})
+
+describe("ACT-CLINEMM-RCT-01-C2-C1 — X06: observer failure never alters authority", () => {
+	it("X06: a throwing recordCommitted cannot change the commit outcome, the durable state or the adoption", async () => {
+		// The SAME session identity in an isolated store, so the two durable
+		// models are directly comparable.
+		const baselineDir = mkdtempSync(join(tmpdir(), "twl-tdp02c1-x06-"))
+		// Uninstrumented authority result.
+		const baseline = await (async () => {
+			const store = new FaultStore(baselineDir)
+			const ledger = await openLedger(store, "rct01c2c1-x06")
+			try {
+				const outcome = await ledger.decompose("root", [SPEC_A, SPEC_B])
+				return { kind: outcome.kind, model: ledger.model() }
+			} finally {
+				ledger.dispose()
+			}
+		})()
+
+		// Instrumented: the recording path THROWS on every committed delivery.
+		const store = new FaultStore(sessionsDir)
+		const ledger = await openLedger(store, "rct01c2c1-x06")
+		const internal = ledger as unknown as {
+			evolutionTimeline: { recordCommitted: TwlEvolutionTimelineRecorder["recordCommitted"] }
+		}
+		const recorder = internal.evolutionTimeline
+		const original = recorder.recordCommitted
+		let throws = 0
+		recorder.recordCommitted = () => {
+			throws += 1
+			throw new Error("injected observer failure at the affected-reference recording path")
+		}
+		try {
+			const outcome = await ledger.decompose("root", [SPEC_A, SPEC_B])
+			expect(outcome.kind).toBe(baseline.kind)
+			expect(outcome.kind).toBe("committed")
+			expect(throws).toBeGreaterThan(0)
+			// durable state is byte-identical to the uninstrumented authority
+			expect(ledger.model()).toEqual(baseline.model)
+			// the observer failure is truthfully reported, not hidden
+			const w = ledger.evolutionTimelineWindow("live")
+			if (w.available === true) {
+				expect(w.coverage.timelineObservation).toBe("observer_failed")
+				expect(w.coverage.reasons).toContain("observer_failed")
+			}
+		} finally {
+			recorder.recordCommitted = original
+			ledger.dispose()
+		}
+	})
+})
+
+describe("ACT-CLINEMM-RCT-01-C2-C1 — X-RED2: reconciliation carries the exact previous→durable delta", () => {
+	it("X-RED2: a lost acknowledgement records nothing committed until exact adoption, which records exactly one event with the exact delta", async () => {
+		const store = new FaultStore(sessionsDir)
+		const ledger = await openLedger(store, "rct01c2c1-red2")
+		const spy = spyCommitted(ledger)
+		try {
+			const beforeIds = new Set(itemIdsOf(ledger))
+			expect(beforeIds.size).toBe(1)
+
+			store.arm("lose_ack")
+			const failed = await ledger.decompose("root", [SPEC_A])
+			expect(failed.kind).toBe("commit_failed")
+
+			// BEFORE reconcile: no committed observation exists for that attempt.
+			const committedBefore = spy.payloads.filter((p) => p.family === "decompose_item")
+			expect(committedBefore.length).toBe(0)
+			const wBefore = asWindow(ledger.evolutionTimelineWindow("live"))
+			const committedEventsBefore = wBefore.events.filter(
+				(e) => e.eventClass === "committed_acknowledged" || e.eventClass === "committed_reconciled",
+			)
+			expect(committedEventsBefore.length).toBe(1) // initialize only
+			expect(wBefore.counts.uniqueCommits).toBe(1)
+
+			store.clear()
+			const reconciled = await ledger.reconcile()
+			expect(reconciled.kind).toBe("committed")
+
+			// INDEPENDENT oracle: the durable adopted endpoint identities.
+			const durableIds = itemIdsOf(ledger)
+			expect(durableIds.length).toBe(2)
+			const newItem = durableIds.find((i) => !beforeIds.has(i))
+			expect(newItem).toBeDefined()
+			const expectedDelta = new Set(["root", newItem!])
+
+			const reconciledPayloads = spy.payloads.filter((p) => p.family === "decompose_item")
+			expect(reconciledPayloads.length).toBe(1)
+			const payload = reconciledPayloads[0]!
+			expect(payload.reconciled).toBe(true)
+			expect(payload.affectedRefs).toBeDefined()
+			expect(new Set(payload.affectedRefs ?? [])).toEqual(expectedDelta)
+			expect((payload.affectedRefs ?? []).length).toBe(expectedDelta.size)
+
+			const w = asWindow(ledger.evolutionTimelineWindow("live"))
+			const reconciledEvents = w.events.filter((e) => e.eventClass === "committed_reconciled")
+			expect(reconciledEvents.length).toBe(1)
+			expect((reconciledEvents[0]?.affectedRefs ?? []).length).toBe(2)
+			expect(new Set(reconciledEvents[0]?.affectedRefs ?? []).size).toBe(2)
+			for (const alias of reconciledEvents[0]?.affectedRefs ?? []) {
+				expect(alias.startsWith("rf-")).toBe(true)
+				expect(expectedDelta.has(alias)).toBe(false)
+			}
+			expect(w.counts.uniqueCommits).toBe(2)
+		} finally {
+			spy.restore()
 			ledger.dispose()
 		}
 	})

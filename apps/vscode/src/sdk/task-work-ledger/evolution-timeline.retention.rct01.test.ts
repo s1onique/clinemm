@@ -570,15 +570,28 @@ describe("ACT-CLINEMM-RCT-01-C1-C1-C1 W1 — reproduced origin/rebudget semantic
 			family: "record_round",
 		})
 		const base = asWindow(rec.freeze({ snapshotRevision: 3, snapshotOrigin: "live" }))
-		const first = asWindow(applyEvolutionTimelineBudget(base, 1500))
-		assertTruthfulEnvelope(first, 1500)
+		// ACT-CLINEMM-RCT-01-C2-C1: the additive affected-evidence status enlarged
+		// every event envelope, so the separating caps are RE-EVALUATED from the
+		// actual complete candidate cost (exactly as R3 above does) instead of a
+		// magic byte count. The assertions below are UNCHANGED and still exact.
+		const twoEventCap = oracleBytes(base, [0, 1], {
+			origin: "origin_known_original",
+			priority: PRIORITY_APPLIED,
+		})
+		const first = asWindow(applyEvolutionTimelineBudget(base, twoEventCap))
+		assertTruthfulEnvelope(first, twoEventCap)
 		expect(first.events.map((e) => e.ordinal)).toEqual([1, 2])
 		expect(first.coverage.reasons).toContain(PRIORITY_APPLIED)
 		expect(first.coverage.reasons).not.toContain(PRIORITY_NOT_RETAINED)
 		expect(originTokenOf(first)).toBe("origin_known_original")
-		// Rebudget the ALREADY-truncated outcome under a tighter cap.
-		const rebudget = asWindow(applyEvolutionTimelineBudget(first, 1000))
-		assertTruthfulEnvelope(rebudget, 1000)
+		// Rebudget the ALREADY-truncated outcome under a tighter cap: the exact
+		// truthful MINIMUM envelope, which admits no event at all.
+		const minEnvelopeCap = oracleBytes(first, [], {
+			origin: "origin_omitted_for_export",
+			priority: PRIORITY_NOT_RETAINED,
+		})
+		const rebudget = asWindow(applyEvolutionTimelineBudget(first, minEnvelopeCap))
+		assertTruthfulEnvelope(rebudget, minEnvelopeCap)
 		expect(rebudget.events.length).toBe(0)
 		const applied = rebudget.coverage.reasons.filter((r) => r === PRIORITY_APPLIED).length
 		const notRetained = rebudget.coverage.reasons.filter((r) => r === PRIORITY_NOT_RETAINED).length
