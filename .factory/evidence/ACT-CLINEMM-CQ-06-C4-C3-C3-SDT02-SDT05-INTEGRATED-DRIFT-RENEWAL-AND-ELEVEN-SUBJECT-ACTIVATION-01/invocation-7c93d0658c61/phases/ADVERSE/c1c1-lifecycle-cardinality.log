@@ -1,0 +1,5 @@
+STDOUT:
+
+STDERR:
+LIFECYCLE_CARDINALITY_MISMATCH_DETECTED oracle=SDT02C1C1_LIFE|duplicate-terminal|outcome=committed|dispatches=01|committed=true mutant=SDT02C1C1_LIFE|duplicate-terminal|outcome=committed|dispatches=02|committed=true
+

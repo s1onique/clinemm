@@ -175,27 +175,6 @@
       "supersedesAcceptanceId": "ACC-CQ03-SDT05-EXACT-CONTENT-SEARCH-b8e6920eda8e"
     },
     {
-      "acceptanceId": "ACC-CQ03-SDT02-REVISION-SAFE-FORMATTER-ad168a93d6b5",
-      "subjectId": "sdt02.revision-safe-formatter",
-      "qualificationScope": "SDT-02 revision-safe formatter — composed formal-proof qualification campaign",
-      "requestedScope": "SDT-02 revision-safe formatter — composed formal-proof qualification campaign",
-      "receiptPath": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-c029e0147930/campaign-receipt.json",
-      "receiptSha256": "f4ef7f6398abb5deeda65967d5d48b23f8f626db029a575ef2bf241af39a749d",
-      "requiredScopes": [
-        "MODEL_VERIFY_AUDIT",
-        "ORACLE_GENERATION",
-        "CORRESPONDENCE_WITNESS",
-        "ADVERSE",
-        "FINAL_COMPOSED_QUALIFICATION"
-      ],
-      "inputFingerprint": "719975acc12a9f94e1259fbfe85ddedf4dd9231d7f79a58830ab6ec919b5c3eb",
-      "acceptanceState": "ACCEPTED",
-      "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
-      "qualifiedSubjectCommit": "c029e01479306b709441093f7b3f1cf073788b00",
-      "qualifiedSubjectTree": "86af053833cc2bded17aeb2520437e034ab49f4e",
-      "supersedesAcceptanceId": "ACC-CQ03-SDT02-REVISION-SAFE-FORMATTER-1214bf96a83e"
-    },
-    {
       "acceptanceId": "ACC-CQ03-ESPC02-EPISTEMIC-PROGRESS-AUTHORITY-1e6a84270d99",
       "subjectId": "espc02.epistemic-progress-authority",
       "qualificationScope": "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign",
@@ -220,6 +199,27 @@
       "qualifiedSubjectCommit": "9e952a0348c6e4406d92cbbf06fc8cca09e66828",
       "qualifiedSubjectTree": "b89ad490763300a9f5f8c8ac785d2c97f9ceaebd",
       "supersedesAcceptanceId": "ACC-CQ03-ESPC02-EPISTEMIC-PROGRESS-AUTHORITY-32773f95ab24"
+    },
+    {
+      "acceptanceId": "ACC-CQ03-SDT02-REVISION-SAFE-FORMATTER-ad2470ec8abd",
+      "subjectId": "sdt02.revision-safe-formatter",
+      "qualificationScope": "SDT-02 revision-safe formatter — composed formal-proof qualification campaign",
+      "requestedScope": "SDT-02 revision-safe formatter — composed formal-proof qualification campaign",
+      "receiptPath": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01/invocation-7c93d0658c61/campaign-receipt.json",
+      "receiptSha256": "7af50ad56c3042f23f67d05adea0932b193bf380b2ca844f07cf7156892a94d9",
+      "requiredScopes": [
+        "MODEL_VERIFY_AUDIT",
+        "ORACLE_GENERATION",
+        "CORRESPONDENCE_WITNESS",
+        "ADVERSE",
+        "FINAL_COMPOSED_QUALIFICATION"
+      ],
+      "inputFingerprint": "c488fb31e38cf08cc50e84989dd80c0814e81c7bf8c88601c6aad59f2fe046e8",
+      "acceptanceState": "ACCEPTED",
+      "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+      "qualifiedSubjectCommit": "7c93d0658c61f5aa92548efdba2b502039407df3",
+      "qualifiedSubjectTree": "6f18cc506f25e218950c1038667df03f4505ff58",
+      "supersedesAcceptanceId": "ACC-CQ03-SDT02-REVISION-SAFE-FORMATTER-ad168a93d6b5"
     }
   ]
 }

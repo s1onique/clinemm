@@ -1,0 +1,8 @@
+STDOUT:
+REAL|outcome=rejected_stale|dispatch=0
+MUTANT|outcome=committed|dispatch=1
+NC2_DEFECT_REPRODUCED: recapturing the live revision overwrites the newer operator text (mutant committed; real refused stale)
+
+STDERR:
+NEGATIVE_CONTROL_2_FAILED_AS_EXPECTED (mutation detected)
+

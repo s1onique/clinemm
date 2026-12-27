@@ -1,0 +1,7 @@
+STDOUT:
+SDT02C2_ENC|surrogate-800-801|equal=true  (MUTANT utf8)
+NC1_DEFECT_REPRODUCED: old UTF-8 encoding collapses U+D800 and U+D801 to the same digest
+
+STDERR:
+NEGATIVE_CONTROL_1_FAILED_AS_EXPECTED (mutation detected)
+
