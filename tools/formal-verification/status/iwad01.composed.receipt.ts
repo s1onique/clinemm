@@ -30,7 +30,8 @@ import {
 	IWAD01_COMPOSED_SCOPE,
 	IWAD01_COMPOSED_SOURCE_INPUTS,
 	IWAD01_COMPOSED_SUBJECT_ID,
-	IWAD01_C17_DEFERRED_PHASES,
+	IWAD01_C18_COMMAND_ROSTER,
+	IWAD01_C18_DEFERRED_PHASES,
 	IWAD01_EXECUTION_OWNER_ACT_ID,
 	IWAD01_EXPECTED_EXECUTION_COUNTS,
 	IWAD01_FINAL_PHASE_ID,
@@ -190,8 +191,23 @@ export function commandPopulationFailures(
 			return `${argv[1]}:${argv[2]}`;
 		});
 		if (!sameStringArray(got, want)) out.push({ code: "PHASE_COMMAND_ROSTER", detail: "MODEL_VERIFY_AUDIT" });
-	} else if (expected > 0) {
-		out.push({ code: "PHASE_COMMAND_ROSTER_UNDECLARED", detail: phaseId });
+		return out;
+	}
+	const declared = IWAD01_C18_COMMAND_ROSTER[phaseId];
+	if (declared.length === 0) {
+		if (expected > 0) out.push({ code: "PHASE_COMMAND_ROSTER_UNDECLARED", detail: phaseId });
+		return out;
+	}
+	// Exact ordered roster of the ACTUAL argv shapes (first arg + last-arg basename).
+	const got2 = commands.map((c) => {
+		const argv = Array.isArray(c.argv) ? (c.argv as unknown[]).map((x) => String(x)) : [];
+		const first = argv[1] ?? "";
+		const last = argv.length > 0 ? argv[argv.length - 1]!.split("/").pop()! : "";
+		return `${first}|${last}`;
+	});
+	const want2 = declared.map(([a, b]) => `${a}|${b}`);
+	if (!sameStringArray(got2, want2)) {
+		out.push({ code: "PHASE_COMMAND_ROSTER", detail: `${phaseId}:${got2.length}` });
 	}
 	return out;
 }
@@ -344,8 +360,8 @@ export function parseIwad01ComposedReceipt(
 		refuse("RECEIPT_DECLARED_PHASE_ROSTER_MISMATCH");
 	}
 	if (
-		!Array.isArray(root.c17DeferredPhases) ||
-		!sameStringArray(root.c17DeferredPhases as unknown[], [...IWAD01_C17_DEFERRED_PHASES])
+		!Array.isArray(root.c18DeferredPhases) ||
+		!sameStringArray(root.c18DeferredPhases as unknown[], [...IWAD01_C18_DEFERRED_PHASES])
 	) {
 		refuse("RECEIPT_DEFERRED_PHASE_DECLARATION_MISMATCH");
 	}
@@ -602,24 +618,29 @@ function finishIwad01ReceiptPhases(
 			seenIds.add(id);
 			if (phase.required !== true) refuse("PHASE_NOT_REQUIRED", id);
 			const commands = Array.isArray(phase.commands) ? (phase.commands as Json[]) : [];
-			for (const f of commandPopulationFailures(id, commands)) refuse(f.code, f.detail);
-			for (const c of commands) {
-				if (c.timedOut === true) refuse("PHASE_COMMAND_TIMED_OUT", id);
-				if (c.spawnFailed === true) refuse("PHASE_COMMAND_SPAWN_FAILED", id);
-				if (c.exit !== IWAD01_PHASE_EXPECTED_EXIT[id]) refuse("PHASE_COMMAND_EXIT", `${id}:${String(c.exit)}`);
-			}
 			const artifacts = Array.isArray(phase.artifacts) ? (phase.artifacts as Json[]) : [];
-			const pop = artifactPopulationFailures(id, invocationRoot, artifacts, options.evidence);
-			for (const f of pop.failures) refuse(f.code, f.detail);
+			const deferredPhase = phase.status === "NOT_EXECUTED";
+			if (deferredPhase) {
+				// A phase that claims NOT_EXECUTED must carry ZERO commands/artifacts and
+				// ZERO execution count: it can never smuggle partial evidence.
+				if (commands.length !== 0 || artifacts.length !== 0 || phase.executionCount !== 0) {
+					refuse("PHASE_NOT_EXECUTED_WITH_EVIDENCE", id);
+				}
+			} else {
+				for (const f of commandPopulationFailures(id, commands)) refuse(f.code, f.detail);
+				for (const c of commands) {
+					if (c.timedOut === true) refuse("PHASE_COMMAND_TIMED_OUT", id);
+					if (c.spawnFailed === true) refuse("PHASE_COMMAND_SPAWN_FAILED", id);
+					if (c.exit !== IWAD01_PHASE_EXPECTED_EXIT[id]) refuse("PHASE_COMMAND_EXIT", `${id}:${String(c.exit)}`);
+				}
+				const pop = artifactPopulationFailures(id, invocationRoot, artifacts, options.evidence);
+				for (const f of pop.failures) refuse(f.code, f.detail);
+				byPhase.set(id, new Map(pop.byFile));
+				if (phase.executionCount !== IWAD01_EXPECTED_EXECUTION_COUNTS[id]) {
+					refuse("PHASE_EXECUTION_COUNT", `${id}:${String(phase.executionCount)}`);
+				}
+			}
 			artifactCount += artifacts.length;
-			byPhase.set(id, new Map(pop.byFile));
-			if (phase.executionCount !== IWAD01_EXPECTED_EXECUTION_COUNTS[id]) {
-				refuse("PHASE_EXECUTION_COUNT", `${id}:${String(phase.executionCount)}`);
-			}
-			// A phase that claims NOT_EXECUTED must carry ZERO commands/artifacts.
-			if (phase.status === "NOT_EXECUTED" && (commands.length !== 0 || artifacts.length !== 0)) {
-				refuse("PHASE_NOT_EXECUTED_WITH_EVIDENCE", id);
-			}
 			const phaseStatus =
 				phase.status === "PASS" ? "PASS" : phase.status === "FAIL" ? "FAIL" : "NOT_EXECUTED";
 			if (id === "MODEL_VERIFY_AUDIT" && phaseStatus !== "PASS") {

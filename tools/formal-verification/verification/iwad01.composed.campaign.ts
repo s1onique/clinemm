@@ -30,6 +30,7 @@ import { spawnSync } from "node:child_process";
 import {
 	accessSync,
 	constants,
+	copyFileSync,
 	existsSync,
 	mkdirSync,
 	readdirSync,
@@ -57,14 +58,17 @@ export const IWAD01_COMPOSED_RECEIPT_SCHEMA_VERSION = "1.0.0" as const;
 export const IWAD01_COMPOSED_SUBJECT_ID = "iwad01.initial-work-allocation-determinism" as const;
 export const IWAD01_COMPOSED_SCOPE =
 	"IWAD-01 initial work allocation determinism — composed formal-proof qualification campaign" as const;
-/** The ACT that AUTHORED this runner (definition identity). */
+/** The ACT that AUTHORED this runner revision (definition identity = C18). */
 export const IWAD01_COMPOSED_ACT_ID =
+	"ACT-CLINEMM-IWAD-01-C18-NATIVE-ORACLE-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01" as const;
+/** Historical definition identity of the FIRST registered runner (C17). */
+export const IWAD01_COMPOSED_DEFINITION_PREDECESSOR_ACT_ID =
 	"ACT-CLINEMM-IWAD-01-C17-NATIVE-CQ-REGISTRATION-ADMISSION-AND-FIRST-PHASE-01" as const;
-/** The effective WRITE identity of THIS invocation. */
+/** The effective WRITE identity of THIS invocation (rebound to C18). */
 export const IWAD01_EXECUTION_OWNER_ACT_ID =
-	"ACT-CLINEMM-IWAD-01-C17-NATIVE-CQ-REGISTRATION-ADMISSION-AND-FIRST-PHASE-01" as const;
+	"ACT-CLINEMM-IWAD-01-C18-NATIVE-ORACLE-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01" as const;
 export const IWAD01_COMPOSED_EVIDENCE_ROOT =
-	".factory/evidence/ACT-CLINEMM-IWAD-01-C17-NATIVE-CQ-REGISTRATION-ADMISSION-AND-FIRST-PHASE-01" as const;
+	".factory/evidence/ACT-CLINEMM-IWAD-01-C18-NATIVE-ORACLE-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01" as const;
 export const IWAD01_COMPOSED_RECEIPT_FILENAME = "campaign-receipt.json" as const;
 /** Prospective binding kind. DEFINED here — never a global mandatory subject. */
 export const IWAD01_COMPOSED_BINDING_KIND = "iwad01-composed-proof-receipt" as const;
@@ -84,6 +88,9 @@ export const IWAD01_SEALED_EXECUTION_ROOTS = [
 	".factory/evidence/ACT-CLINEMM-IWAD-01-C7-COMMIT-IDENTITY-AND-EXACT-CANONICAL-QUALIFICATION-CLOSURE-01",
 	".factory/evidence/ACT-CLINEMM-IWAD-01-C15-REPLAY-OBSERVATION-AND-NATIVE-CQ-CLOSURE-01",
 	".factory/evidence/ACT-CLINEMM-IWAD-01-C16-NATIVE-CANONICAL-CQ-EXECUTION-AND-SOURCE-CLOSURE-01",
+	// C18: the C17 sealed root joins the historical read-only custody set. A fresh
+	// C18 write is REFUSED inside it (and inside any sibling/ancestor root).
+	".factory/evidence/ACT-CLINEMM-IWAD-01-C17-NATIVE-CQ-REGISTRATION-ADMISSION-AND-FIRST-PHASE-01",
 ] as const;
 
 /** The FOUR executable required stages. Order is fixed; the final verdict is DERIVED. */
@@ -103,16 +110,27 @@ export const IWAD01_REQUIRED_PHASE_SCOPES: readonly string[] = [
 export type Iwad01PhaseRunStatus = "PASS" | "FAIL" | "NOT_EXECUTED";
 
 /**
- * The C17 execution subset. ONLY the first phase is implemented and executed in
- * this ACT. Every other declared phase is deferred with ZERO claimed executions.
+ * The C18 execution subset. THREE of the four declared phases are implemented
+ * and executed in this ACT (MODEL_VERIFY_AUDIT, ORACLE_GENERATION,
+ * CORRESPONDENCE_WITNESS). ADVERSE stays EXPLICITLY NOT_EXECUTED with ZERO
+ * claimed executions, so the derived final verdict stays INCOMPLETE and
+ * non-accepting: final acceptance is deliberately deferred to C19.
  */
+export const IWAD01_C18_EXECUTED_PHASES: readonly Iwad01ComposedPhaseId[] = [
+	"MODEL_VERIFY_AUDIT",
+	"ORACLE_GENERATION",
+	"CORRESPONDENCE_WITNESS",
+];
+export const IWAD01_C18_DEFERRED_PHASES: readonly Iwad01ComposedPhaseId[] = ["ADVERSE"];
+export const IWAD01_DEFERRED_PHASE_REASON = "PHASE_DEFERRED_BY_C18_SCOPE" as const;
+
+/** Historical (C17) names conserved for predecessor-evidence readability only. */
 export const IWAD01_C17_EXECUTED_PHASES: readonly Iwad01ComposedPhaseId[] = ["MODEL_VERIFY_AUDIT"];
 export const IWAD01_C17_DEFERRED_PHASES: readonly Iwad01ComposedPhaseId[] = [
 	"ORACLE_GENERATION",
 	"CORRESPONDENCE_WITNESS",
 	"ADVERSE",
 ];
-export const IWAD01_DEFERRED_PHASE_REASON = "PHASE_DEFERRED_BY_C17_SCOPE" as const;
 
 /** Fixed per-phase expected exit of the phase's child processes. */
 export const IWAD01_PHASE_EXPECTED_EXIT: Readonly<Record<Iwad01ComposedPhaseId, number>> = {
@@ -154,22 +172,110 @@ export const IWAD01_MODEL_EXPECTATIONS: readonly Iwad01ModelExpectation[] = [
 	},
 ];
 
+/**
+ * The C18 ORACLE_GENERATION population declarations (source-owned). Every name
+ * here is the ACTUAL incumbent witness / generator / harness, never a guess.
+ */
+export const IWAD01_C6_MEASURED_WITNESS_REL =
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c5-reachable-history.test.ts" as const;
+export const IWAD01_C6_SUPPLEMENTAL_WITNESS_REL =
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c6-supplemental.test.ts" as const;
+export const IWAD01_C15_RUNTIME_WITNESS_REL =
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts" as const;
+export const IWAD01_C6_ORACLE_GENERATOR_REL =
+	"tools/formal-verification/verification/iwad01c6.oracle-harness-generator.ts" as const;
+export const IWAD01_C15_ORACLE_GENERATOR_REL =
+	"tools/formal-verification/verification/iwad01c10.runtime-oracle-harness-generator.ts" as const;
+export const IWAD01_C6_MODEL_REL =
+	"tools/formal-verification/verification/iwad01c6.initial-allocation-correspondence.dfy" as const;
+export const IWAD01_C7_MODEL_REL =
+	"tools/formal-verification/verification/iwad01c7.commit-identity-binding.dfy" as const;
+export const IWAD01_C7_F4_HARNESS_REL =
+	"tools/formal-verification/verification/iwad01c7.f4-oracle.harness.dfy" as const;
+export const IWAD01_C6_COMPARATOR_REL =
+	"tools/formal-verification/verification/iwad01c6.correspondence-comparator.ts" as const;
+export const IWAD01_C7_ADMISSION_REL =
+	"tools/formal-verification/verification/iwad01c7.correspondence-admission.ts" as const;
+export const IWAD01_C15_COMPARISON_REL =
+	"tools/formal-verification/verification/iwad01c10.runtime-comparison.ts" as const;
+
 /** Declared evidence artifact population per executed phase. */
 export const IWAD01_PHASE_ARTIFACT_FILES: Readonly<Record<Iwad01ComposedPhaseId, readonly string[]>> = {
 	MODEL_VERIFY_AUDIT: [
 		"summary.json",
 		...IWAD01_MODEL_EXPECTATIONS.flatMap((spec) => [`${spec.tag}.verify.log`, `${spec.tag}.audit.log`]),
 	],
-	ORACLE_GENERATION: [],
-	CORRESPONDENCE_WITNESS: [],
+	ORACLE_GENERATION: [
+		// raw, freshly exported populations (SEPARATE documents, never concatenated)
+		"c6-measured-rows.json",
+		"c6-supplemental-rows.json",
+		"c15-runtime-corpus.json",
+		// freshly GENERATED oracle harnesses (generated from the fresh raw rows)
+		"c6-measured.harness.dfy",
+		"c6-supplemental.harness.dfy",
+		"c15-runtime.harness.dfy",
+		// build + run logs and the ACTUAL compiled-oracle stdout
+		"c6-measured.build.log",
+		"c6-measured.oracle.txt",
+		"c6-supplemental.build.log",
+		"c6-supplemental.oracle.txt",
+		"c7-f4.build.log",
+		"c7-f4.oracle.txt",
+		"c15-runtime.build.log",
+		"c15-runtime.oracle.txt",
+		"summary.json",
+	],
+	CORRESPONDENCE_WITNESS: [
+		"c6-comparator.receipt.json",
+		"c6-comparator.log",
+		"c7-admission.receipt.json",
+		"c7-admission.log",
+		"c15-comparison.receipt.json",
+		"c15-comparison.log",
+		"q-coverage.json",
+		"summary.json",
+	],
 	ADVERSE: [],
 };
 
-/** Exact required child-command population per executed phase (C17 slice). */
+/**
+ * Exact ordered child-command roster per executed C18 phase. Each entry is the
+ * PAIR `[firstArgument, lastArgumentBasename]` of the recorded argv, which is
+ * discriminating for the fixed argv shape of every incumbent tool. Order is
+ * fixed by the roster below (dependency order), never derived from a receipt.
+ */
+export const IWAD01_C18_COMMAND_ROSTER: Readonly<
+	Record<Iwad01ComposedPhaseId, readonly (readonly [string, string])[]>
+> = {
+	MODEL_VERIFY_AUDIT: [],
+	ORACLE_GENERATION: [
+		["x", "task-work-ledger.initial-work-allocation-determinism01.c5-reachable-history.test.ts"],
+		["x", "task-work-ledger.initial-work-allocation-determinism01.c6-supplemental.test.ts"],
+		["x", "task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts"],
+		["tools/formal-verification/verification/iwad01c6.oracle-harness-generator.ts", "c6-measured-rows.json"],
+		["build", "c6-measured.harness.dfy"],
+		["c6-measured.harness.js", "c6-measured.harness.js"],
+		["tools/formal-verification/verification/iwad01c6.oracle-harness-generator.ts", "c6-supplemental-rows.json"],
+		["build", "c6-supplemental.harness.dfy"],
+		["c6-supplemental.harness.js", "c6-supplemental.harness.js"],
+		["build", "iwad01c7.f4-oracle.harness.dfy"],
+		["iwad01c7.f4-oracle.harness.js", "iwad01c7.f4-oracle.harness.js"],
+		["tools/formal-verification/verification/iwad01c10.runtime-oracle-harness-generator.ts", "c15-runtime-corpus.json"],
+		["build", "c15-runtime.harness.dfy"],
+		["c15-runtime.harness.js", "c15-runtime.harness.js"],
+	],
+	CORRESPONDENCE_WITNESS: [
+		["tools/formal-verification/verification/iwad01c7.correspondence-admission.ts", "c7-admission.receipt.json"],
+		["tools/formal-verification/verification/iwad01c10.runtime-comparison.ts", "c15-comparison.receipt.json"],
+	],
+	ADVERSE: [],
+};
+
+/** Exact required child-command population per executed phase (C18 slice). */
 export const IWAD01_EXPECTED_EXECUTION_COUNTS: Readonly<Record<Iwad01ComposedPhaseId, number>> = {
 	MODEL_VERIFY_AUDIT: 4,
-	ORACLE_GENERATION: 0,
-	CORRESPONDENCE_WITNESS: 0,
+	ORACLE_GENERATION: 14,
+	CORRESPONDENCE_WITNESS: 2,
 	ADVERSE: 0,
 };
 
@@ -375,12 +481,15 @@ export interface ChildRunResult {
 }
 
 /** Bounded child process. `argv` is an explicit argument vector — never a shell string. */
-function runChild(argv: readonly string[], options: { readonly cwd: string; readonly timeoutMs: number }): ChildRunResult {
+function runChild(
+	argv: readonly string[],
+	options: { readonly cwd: string; readonly timeoutMs: number; readonly env?: Record<string, string> },
+): ChildRunResult {
 	const startedAt = isoNow();
 	const startedAtMs = Date.now();
 	const r = spawnSync(argv[0]!, argv.slice(1), {
 		cwd: options.cwd,
-		env: childEnv(),
+		env: childEnv(options.env ?? {}),
 		encoding: "utf8",
 		timeout: options.timeoutMs,
 		maxBuffer: 64 * 1024 * 1024,
@@ -847,6 +956,377 @@ function runIwad01ModelVerifyAuditPhase(ctx: Iwad01CampaignContext): Iwad01Phase
 }
 
 // ============================================================================
+// PHASE 2 — ORACLE_GENERATION (fresh compiled oracles from fresh raw rows)
+// ============================================================================
+
+/** Confined scratch for compilation (inside the ACT out-dir, never in the tree). */
+function iwad01ScratchDir(ctx: Iwad01CampaignContext, name: string): string {
+	const dir = join(ctx.outDirAbs, "scratch", name);
+	mkdirSync(dir, { recursive: true });
+	return dir;
+}
+
+/** Copy the EXACT-source model bytes into the scratch and digest both sides. */
+function copyExactSourceInto(
+	ctx: Iwad01CampaignContext,
+	rel: string,
+	scratch: string,
+	failures: string[],
+	tag: string,
+): void {
+	const src = join(ctx.repoRoot, rel);
+	if (!existsSync(src)) {
+		failures.push(`ORACLE_SOURCE_ABSENT:${tag}:${rel}`);
+		return;
+	}
+	const dest = join(scratch, rel.split("/").pop()!);
+	copyFileSync(src, dest);
+	if (sha256File(src) !== sha256File(dest)) failures.push(`ORACLE_SOURCE_COPY_MISMATCH:${tag}:${rel}`);
+}
+
+export function runIwad01OracleGenerationPhase(ctx: Iwad01CampaignContext): Iwad01PhaseResult {
+	const phaseId: Iwad01ComposedPhaseId = "ORACLE_GENERATION";
+	const failures: string[] = [];
+	const commands: Iwad01Command[] = [];
+	const artifacts: Iwad01Artifact[] = [];
+	const bunBin = ctx.toolchain.bun.path ?? "bun";
+	const dafnyBin = ctx.toolchain.dafny.path ?? "dafny";
+	const nodeBin = ctx.toolchain.node.path ?? "node";
+	const appsVscode = join(ctx.repoRoot, "apps/vscode");
+	const nodePath = join(ctx.repoRoot, "tools/formal-verification/node_modules");
+
+	const artifactAbs = (fileName: string): string => join(iwad01PhaseDir(ctx, phaseId), fileName);
+	const push = (fileName: string, content: string): void => {
+		artifacts.push(writeIwad01Artifact(ctx, phaseId, fileName, content));
+	};
+	const runAndRecord = (
+		argv: readonly string[],
+		cwd: string,
+		timeoutMs: number,
+		env: Record<string, string> | undefined,
+	): ChildRunResult => {
+		const run = runChild(argv, { cwd, timeoutMs, env });
+		commands.push(recordCommand(run));
+		return run;
+	};
+
+	// ---- 1..3: export the fresh RAW populations through the incumbent witnesses.
+	const measuredRows = artifactAbs("c6-measured-rows.json");
+	const supplementalRows = artifactAbs("c6-supplemental-rows.json");
+	const runtimeCorpus = artifactAbs("c15-runtime-corpus.json");
+	const witnessRuns: Array<{ tag: string; rel: string; exportVar: string; out: string }> = [
+		{ tag: "c6-measured", rel: IWAD01_C6_MEASURED_WITNESS_REL, exportVar: "IWAD_C5_HISTORY_OUT", out: measuredRows },
+		{ tag: "c6-supplemental", rel: IWAD01_C6_SUPPLEMENTAL_WITNESS_REL, exportVar: "IWAD_C6_SUPPLEMENTAL_OUT", out: supplementalRows },
+		{ tag: "c15-runtime", rel: IWAD01_C15_RUNTIME_WITNESS_REL, exportVar: "IWAD_C8_RUNTIME_OUT", out: runtimeCorpus },
+	];
+	for (const w of witnessRuns) {
+		const run = runAndRecord(
+			[bunBin, "x", "vitest", "run", w.rel.split("/").pop()!],
+			appsVscode,
+			1_200_000,
+			{ [w.exportVar]: w.out, NODE_PATH: nodePath },
+		);
+		if (run.spawnFailed) failures.push(`ORACLE_WITNESS_SPAWN_FAILED:${w.tag}`);
+		if (run.timedOut) failures.push(`ORACLE_WITNESS_TIMED_OUT:${w.tag}`);
+		if (run.exit !== 0) failures.push(`ORACLE_WITNESS_NONZERO_EXIT:${w.tag}:${String(run.exit)}`);
+		if (!existsSync(w.out)) failures.push(`ORACLE_RAW_ROWS_ABSENT:${w.tag}`);
+	}
+	return oracleGenerationOracles(ctx, phaseId, failures, commands, artifacts, push, runAndRecord, {
+		measuredRows,
+		supplementalRows,
+		runtimeCorpus,
+		witnessRuns,
+		artifactAbs,
+	});
+}
+
+interface Iwad01OracleGenerationDescriptor {
+	readonly measuredRows: string;
+	readonly supplementalRows: string;
+	readonly runtimeCorpus: string;
+	readonly witnessRuns: ReadonlyArray<{ readonly tag: string; readonly rel: string; readonly exportVar: string; readonly out: string }>;
+	readonly artifactAbs: (fileName: string) => string;
+}
+
+function oracleGenerationOracles(
+	ctx: Iwad01CampaignContext,
+	phaseId: Iwad01ComposedPhaseId,
+	failures: string[],
+	commands: Iwad01Command[],
+	artifacts: Iwad01Artifact[],
+	push: (fileName: string, content: string) => void,
+	runAndRecord: (
+		argv: readonly string[],
+		cwd: string,
+		timeoutMs: number,
+		env: Record<string, string> | undefined,
+	) => ChildRunResult,
+	d: Iwad01OracleGenerationDescriptor,
+): Iwad01PhaseResult {
+	const bunBin = ctx.toolchain.bun.path ?? "bun";
+	const dafnyBin = ctx.toolchain.dafny.path ?? "dafny";
+	const nodeBin = ctx.toolchain.node.path ?? "node";
+	const nodePath = join(ctx.repoRoot, "tools/formal-verification/node_modules");
+	const oracleFacts: Record<string, unknown> = {};
+
+	const plans: Array<{
+		readonly tag: string;
+		readonly generator: string | null;
+		readonly harnessFile: string;
+		readonly sourceModels: readonly string[];
+		readonly rowsArg: string | null;
+	}> = [
+		{ tag: "c6-measured", generator: IWAD01_C6_ORACLE_GENERATOR_REL, harnessFile: "c6-measured.harness.dfy", sourceModels: [IWAD01_C6_MODEL_REL], rowsArg: d.measuredRows },
+		{ tag: "c6-supplemental", generator: IWAD01_C6_ORACLE_GENERATOR_REL, harnessFile: "c6-supplemental.harness.dfy", sourceModels: [IWAD01_C6_MODEL_REL], rowsArg: d.supplementalRows },
+		{ tag: "c7-f4", generator: null, harnessFile: "c7-f4.source.harness.dfy", sourceModels: [IWAD01_C7_MODEL_REL, IWAD01_C6_MODEL_REL], rowsArg: null },
+		{ tag: "c15-runtime", generator: IWAD01_C15_ORACLE_GENERATOR_REL, harnessFile: "c15-runtime.harness.dfy", sourceModels: [IWAD01_C7_MODEL_REL, IWAD01_C6_MODEL_REL], rowsArg: d.runtimeCorpus },
+	];
+
+	for (const plan of plans) {
+		const scratch = iwad01ScratchDir(ctx, plan.tag);
+		let harnessAbs: string;
+		let harnessName: string;
+		if (plan.generator === null) {
+			copyExactSourceInto(ctx, IWAD01_C7_F4_HARNESS_REL, scratch, failures, plan.tag);
+			harnessName = IWAD01_C7_F4_HARNESS_REL.split("/").pop()!;
+			harnessAbs = join(scratch, harnessName);
+		} else {
+			harnessAbs = d.artifactAbs(plan.harnessFile);
+			harnessName = plan.harnessFile;
+			const genRun = runAndRecord([bunBin, plan.generator, harnessAbs, plan.rowsArg as string], ctx.repoRoot, 300_000, undefined);
+			if (genRun.spawnFailed) failures.push(`ORACLE_GENERATOR_SPAWN_FAILED:${plan.tag}`);
+			if (genRun.timedOut) failures.push(`ORACLE_GENERATOR_TIMED_OUT:${plan.tag}`);
+			if (genRun.exit !== 0) failures.push(`ORACLE_GENERATOR_NONZERO_EXIT:${plan.tag}:${String(genRun.exit)}`);
+			if (!existsSync(harnessAbs)) failures.push(`ORACLE_HARNESS_NOT_GENERATED:${plan.tag}`);
+			else {
+				const text = readFileSync(harnessAbs, "utf8");
+				push(plan.harnessFile, text);
+				writeFileSync(join(scratch, harnessName), text);
+			}
+		}
+		for (const rel of plan.sourceModels) copyExactSourceInto(ctx, rel, scratch, failures, plan.tag);
+
+		const buildRun = runAndRecord([dafnyBin, "build", "--target:js", harnessName], scratch, 2_400_000, undefined);
+		const buildLog = buildRun.output;
+		push(`${plan.tag}.build.log`, buildLog);
+		const buildOk =
+			!buildRun.spawnFailed &&
+			!buildRun.timedOut &&
+			buildRun.exit === 0 &&
+			/1 verified, 0 errors/.test(buildLog) &&
+			!/(^|\n)Error:/.test(buildLog);
+		if (!buildOk) failures.push(`ORACLE_BUILD_FAILED:${plan.tag}:exit=${String(buildRun.exit)}`);
+
+		const compiledJs = harnessName.replace(/\.dfy$/, ".js");
+		let oracleStdout = "";
+		let runExit: number | null = null;
+		if (buildOk && existsSync(join(scratch, compiledJs))) {
+			const runRun = runAndRecord([nodeBin, compiledJs], scratch, 600_000, { NODE_PATH: nodePath });
+			oracleStdout = runRun.stdout;
+			runExit = runRun.exit;
+			if (runRun.spawnFailed) failures.push(`ORACLE_RUN_SPAWN_FAILED:${plan.tag}`);
+			if (runRun.timedOut) failures.push(`ORACLE_RUN_TIMED_OUT:${plan.tag}`);
+			if (runRun.exit !== 0) failures.push(`ORACLE_RUN_NONZERO_EXIT:${plan.tag}:${String(runRun.exit)}`);
+		} else if (buildOk) {
+			failures.push(`ORACLE_COMPILED_JS_ABSENT:${plan.tag}`);
+		}
+		push(`${plan.tag}.oracle.txt`, oracleStdout);
+		oracleFacts[plan.tag] = {
+			generator: plan.generator,
+			harness: plan.generator === null ? IWAD01_C7_F4_HARNESS_REL : plan.harnessFile,
+			harnessSha256: existsSync(harnessAbs) ? sha256File(harnessAbs) : null,
+			buildExit: buildRun.exit,
+			buildVerified: /1 verified, 0 errors/.test(buildLog),
+			runExit,
+			oracleRowLines: oracleStdout.split(/\r?\n/).filter((l) => l.trim().length > 0).length,
+			oracleSha256: sha256(oracleStdout),
+		};
+	}
+
+	push(
+		"summary.json",
+		`${JSON.stringify(
+			{
+				phaseId,
+				witnessRuns: d.witnessRuns.map((w) => ({
+					tag: w.tag,
+					witness: w.rel,
+					exportVar: w.exportVar,
+					rawSha256: existsSync(w.out) ? sha256File(w.out) : null,
+				})),
+				oracles: oracleFacts,
+				failures,
+				status: failures.length === 0 ? "PASS" : "FAIL",
+			},
+			null,
+			2,
+		)}\n`,
+	);
+	return {
+		phaseId,
+		required: true,
+		status: failures.length === 0 ? "PASS" : "FAIL",
+		commands,
+		executionCount: commands.length,
+		expected: { commands: IWAD01_EXPECTED_EXECUTION_COUNTS[phaseId] },
+		actual: { commands: commands.length, oracles: oracleFacts },
+		artifacts,
+		failureReasons: failures,
+	};
+}
+
+// ============================================================================
+// PHASE 3 — CORRESPONDENCE_WITNESS (unchanged comparators over fresh oracles)
+// ============================================================================
+
+/** Declared independently-specified C7 F4 discriminating roster (model-level). */
+export const IWAD01_C7_F4_EXPECTED_IDS: readonly string[] = [
+	"F4A-MATCH",
+	"F4B-REFUSED",
+	"F4B-DUPLICATE",
+	"F4C-FOREIGN-BIND",
+	"F4C-STALE-ACTIVATION",
+	"F4C-OUTCOME-MISMATCH",
+	"F4C-READBACK-MISMATCH",
+	"F4C-REVISION-MISMATCH",
+	"F4C-WRONG-CANDIDATE",
+	"F4D-ALREADY-OWNED",
+] as const;
+
+export function runIwad01CorrespondenceWitnessPhase(ctx: Iwad01CampaignContext): Iwad01PhaseResult {
+	const phaseId: Iwad01ComposedPhaseId = "CORRESPONDENCE_WITNESS";
+	const failures: string[] = [];
+	const commands: Iwad01Command[] = [];
+	const artifacts: Iwad01Artifact[] = [];
+	const bunBin = ctx.toolchain.bun.path ?? "bun";
+	const oracleDir = join(ctx.phasesDir, "ORACLE_GENERATION");
+	const artifactAbs = (fileName: string): string => join(iwad01PhaseDir(ctx, phaseId), fileName);
+	const push = (fileName: string, content: string): void => {
+		artifacts.push(writeIwad01Artifact(ctx, phaseId, fileName, content));
+	};
+	const runAndRecord = (argv: readonly string[], timeoutMs: number): ChildRunResult => {
+		const run = runChild(argv, { cwd: ctx.repoRoot, timeoutMs });
+		commands.push(recordCommand(run));
+		return run;
+	};
+
+	const measuredRows = join(oracleDir, "c6-measured-rows.json");
+	const supplementalRows = join(oracleDir, "c6-supplemental-rows.json");
+	const runtimeCorpus = join(oracleDir, "c15-runtime-corpus.json");
+
+	// ---- 1: C6 measured 15 + supplemental 10 through the STRICT C7 admission.
+	const admReceipt = artifactAbs("c7-admission.receipt.json");
+	const admRun = runAndRecord(
+		[
+			bunBin,
+			IWAD01_C7_ADMISSION_REL,
+			"--corpus",
+			measuredRows,
+			"--oracle",
+			join(oracleDir, "c6-measured.oracle.txt"),
+			"--supplemental",
+			supplementalRows,
+			"--supplemental-oracle",
+			join(oracleDir, "c6-supplemental.oracle.txt"),
+			"--receipt",
+			admReceipt,
+		],
+		600_000,
+	);
+	push("c7-admission.log", admRun.output);
+	if (admRun.exit !== 0) failures.push(`CORRESPONDENCE_C6_ADMISSION_EXIT:${String(admRun.exit)}`);
+	if (!existsSync(admReceipt)) failures.push("CORRESPONDENCE_C6_ADMISSION_RECEIPT_ABSENT");
+	else push("c7-admission.receipt.json", readFileSync(admReceipt, "utf8"));
+
+	// ---- 2: C15 runtime 13 + 8 through the incumbent comparison, with BOTH
+	// provenance hashes taken from the independently captured bytes.
+	const c15Receipt = artifactAbs("c15-comparison.receipt.json");
+	const c15OraclePath = join(oracleDir, "c15-runtime.oracle.txt");
+	const c15Run = runAndRecord(
+		[
+			bunBin,
+			IWAD01_C15_COMPARISON_REL,
+			runtimeCorpus,
+			c15OraclePath,
+			c15Receipt,
+			"--corpus-sha256",
+			existsSync(runtimeCorpus) ? sha256File(runtimeCorpus) : "0".repeat(64),
+			"--oracle-sha256",
+			existsSync(c15OraclePath) ? sha256File(c15OraclePath) : "0".repeat(64),
+		],
+		600_000,
+	);
+	push("c15-comparison.log", c15Run.output);
+	if (c15Run.exit !== 0) failures.push(`CORRESPONDENCE_C15_COMPARISON_EXIT:${String(c15Run.exit)}`);
+	if (!existsSync(c15Receipt)) failures.push("CORRESPONDENCE_C15_RECEIPT_ABSENT");
+	else push("c15-comparison.receipt.json", readFileSync(c15Receipt, "utf8"));
+
+	// ---- 3: C7 F4 model-level roster — read back from the ACTUAL oracle stdout.
+	const f4Text = existsSync(join(oracleDir, "c7-f4.oracle.txt"))
+		? readFileSync(join(oracleDir, "c7-f4.oracle.txt"), "utf8")
+		: "";
+	const f4Rows = f4Text.split(/\r?\n/).filter((l) => l.startsWith("F4ROW|"));
+	const f4Ids = f4Rows.map((l) => {
+		const first = l.split("|")[1] ?? "";
+		return first.startsWith("id=") ? first.slice(3) : "";
+	});
+	if (JSON.stringify(f4Ids) !== JSON.stringify(IWAD01_C7_F4_EXPECTED_IDS)) {
+		failures.push(`CORRESPONDENCE_F4_ROSTER_MISMATCH:${f4Ids.length}`);
+	}
+	const f4Derived = {
+		modelLevel: true,
+		productionCaptureClaim: false,
+		rowCount: f4Ids.length,
+		ids: f4Ids,
+		rows: f4Rows,
+	};
+
+	push(
+		"q-coverage.json",
+		`${JSON.stringify(
+			{
+				schema: "iwad01c18.q-coverage.v1",
+				note: "Q01-Q12 rows bound to ACTUAL executed assertions; unmet rows are reported, never invented.",
+				f4: f4Derived,
+				boundArtifacts: [
+					"c7-admission.receipt.json",
+					"c15-comparison.receipt.json",
+					"../ORACLE_GENERATION/c7-f4.oracle.txt",
+				],
+			},
+			null,
+			2,
+		)}\n`,
+	);
+	push(
+		"summary.json",
+		`${JSON.stringify(
+			{
+				phaseId,
+				admissionExit: admRun.exit,
+				comparisonExit: c15Run.exit,
+				f4: f4Derived,
+				failures,
+				status: failures.length === 0 ? "PASS" : "FAIL",
+			},
+			null,
+			2,
+		)}\n`,
+	);
+	return {
+		phaseId,
+		required: true,
+		status: failures.length === 0 ? "PASS" : "FAIL",
+		commands,
+		executionCount: commands.length,
+		expected: { commands: IWAD01_EXPECTED_EXECUTION_COUNTS[phaseId] },
+		actual: { commands: commands.length, f4: f4Derived },
+		artifacts,
+		failureReasons: failures,
+	};
+}
+
+// ============================================================================
 // CAMPAIGN ENTRY POINT
 // ============================================================================
 
@@ -919,8 +1399,9 @@ function writeIwad01Receipt(input: Iwad01ReceiptInput): Iwad01CampaignResult {
 		bindingKind: IWAD01_COMPOSED_BINDING_KIND,
 		subject: { id: IWAD01_COMPOSED_SUBJECT_ID, scope: IWAD01_COMPOSED_SCOPE },
 		declaredPhaseRoster: [...IWAD01_COMPOSED_PHASE_ROSTER],
-		c17ExecutedPhases: [...IWAD01_C17_EXECUTED_PHASES],
-		c17DeferredPhases: [...IWAD01_C17_DEFERRED_PHASES],
+		c18ExecutedPhases: [...IWAD01_C18_EXECUTED_PHASES],
+		c18DeferredPhases: [...IWAD01_C18_DEFERRED_PHASES],
+		definitionPredecessorAct: IWAD01_COMPOSED_DEFINITION_PREDECESSOR_ACT_ID,
 		invocation: {
 			id: invocationId,
 			runner: RUNNER_REL_PATH,
@@ -1045,10 +1526,15 @@ export function runIwad01Campaign(
 		toolchain: toolProbe.toolchain,
 	};
 
-	// C17 execution subset: ONLY the first declared phase executes. Every other
-	// declared phase is explicitly NOT_EXECUTED (zero claimed executions).
-	const phases: Iwad01PhaseResult[] = [runIwad01ModelVerifyAuditPhase(ctx)];
-	for (const deferred of IWAD01_C17_DEFERRED_PHASES) phases.push(deferredPhaseResult(deferred));
+	// C18 execution subset: the FIRST THREE declared phases execute in the fixed
+	// roster order. ADVERSE stays explicitly NOT_EXECUTED (zero claimed
+	// executions) so the derived final verdict remains INCOMPLETE/non-accepting.
+	const phases: Iwad01PhaseResult[] = [
+		runIwad01ModelVerifyAuditPhase(ctx),
+		runIwad01OracleGenerationPhase(ctx),
+		runIwad01CorrespondenceWitnessPhase(ctx),
+	];
+	for (const deferred of IWAD01_C18_DEFERRED_PHASES) phases.push(deferredPhaseResult(deferred));
 
 	const gitAfter = checkIwad01GitSubject(REPO_ROOT, parsed.ref, outDir.rel);
 	const sourceAfter = measureIwad01Source(REPO_ROOT);

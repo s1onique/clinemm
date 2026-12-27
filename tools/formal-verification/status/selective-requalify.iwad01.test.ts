@@ -45,7 +45,8 @@ import {
 	type EnvironmentPreflight,
 } from "./selective-requalify.ts";
 import {
-	IWAD01_C17_DEFERRED_PHASES,
+	IWAD01_C18_DEFERRED_PHASES,
+	IWAD01_C18_EXECUTED_PHASES,
 	IWAD01_COMPOSED_BINDING_KIND,
 	IWAD01_COMPOSED_PHASE_ROSTER,
 	IWAD01_COMPOSED_RECEIPT_SCHEMA,
@@ -197,14 +198,16 @@ function syntheticIwadReceipt(artifacts: SynthArtifacts): Record<string, unknown
 			artifacts: artifacts.artifacts,
 			failureReasons: [],
 		},
-		...IWAD01_C17_DEFERRED_PHASES.map((id) => ({
+		// The honest PARTIAL candidate: every non-first declared phase is present and
+		// explicitly NOT_EXECUTED with ZERO claimed evidence.
+		...IWAD01_COMPOSED_PHASE_ROSTER.filter((id) => id !== "MODEL_VERIFY_AUDIT").map((id) => ({
 			phaseId: id,
 			required: true,
 			status: "NOT_EXECUTED",
 			commands: [],
 			executionCount: 0,
 			artifacts: [],
-			failureReasons: ["PHASE_DEFERRED_BY_C17_SCOPE"],
+			failureReasons: ["PHASE_DEFERRED_BY_C18_SCOPE"],
 		})),
 	];
 	return {
@@ -216,8 +219,8 @@ function syntheticIwadReceipt(artifacts: SynthArtifacts): Record<string, unknown
 		bindingKind: IWAD01_COMPOSED_BINDING_KIND,
 		subject: { id: IWAD01_COMPOSED_SUBJECT_ID, scope: IWAD01_COMPOSED_SCOPE },
 		declaredPhaseRoster: [...IWAD01_COMPOSED_PHASE_ROSTER],
-		c17ExecutedPhases: ["MODEL_VERIFY_AUDIT"],
-		c17DeferredPhases: [...IWAD01_C17_DEFERRED_PHASES],
+		c18ExecutedPhases: [...IWAD01_C18_EXECUTED_PHASES],
+		c18DeferredPhases: [...IWAD01_C18_DEFERRED_PHASES],
 		invocation: {
 			id: "synthetic-fixture",
 			runner: "tools/formal-verification/verification/iwad01.composed.campaign.ts",
