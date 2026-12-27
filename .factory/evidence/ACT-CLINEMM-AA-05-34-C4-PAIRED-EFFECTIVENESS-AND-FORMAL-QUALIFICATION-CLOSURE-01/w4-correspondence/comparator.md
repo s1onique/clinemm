@@ -45,9 +45,36 @@ Two ACT-owned comparator corrections were made during this arm and are recorded:
    "10/10 rejected" reading was an artifact of the contaminated baseline and is
    discarded.
 
+## DIRECT FINDING — reason-token vocabulary diverges (statuses and counters correspond)
+
+Fresh oracle run `dafny run --target:py tools/formal-verification/verification/aa0534c4.correspondence-harness.dfy`
+(command job `cmd_my6dj74df33a65u1`) emitted all 47 rows, 4 verified / 0 errors —
+re-confirming exact totality. Comparing those oracle rows DIRECTLY against the
+ACTUAL production reason tokens read from the C3 witness
+(`aa0534c3.effective-context-projection.witness.test.ts`):
+
+| Key | Oracle (model) | Runtime (production) | Corresponds? |
+| --- | --- | --- | --- |
+| readiness token (all E cases) | KNOWN_AVAILABLE / KNOWN_UNAVAILABLE / UNKNOWN | KNOWN_AVAILABLE / KNOWN_UNAVAILABLE / UNKNOWN | **YES** |
+| attempts / starts counters | 0 / 0 | measured 0 probe starts | **YES** |
+| E01 / E07 / E09 reason | `NONE` | `TRUSTED_OBSERVATION_OBSERVED_AVAILABLE` / `..._UNAVAILABLE` | NO (provenance vs absence) |
+| E02 reason | `EFFECTIVE_BINDING_MISMATCH` | `WRONG_EFFECTIVE_CONTEXT` | NO (naming) |
+| E06a reason | `OBSERVATION_NOT_ACCEPTED` | `NO_TRUSTED_OBSERVATION` | NO (naming) |
+| E03b / E08 / N12 reason | `EFFECTIVE_CONTEXT_UNESTABLISHED` | `EFFECTIVE_CONTEXT_UNESTABLISHED` | **YES** |
+
+Interpretation: the readiness STATUS alphabet and the counters correspond
+exactly; the REASON token alphabet is a genuine model↔production correspondence
+gap (the abstract model chose different reason tokens, and treats a positive's
+reason as `NONE` while production reports observation provenance). This is NOT a
+production defect — production is self-consistent — it is a formal-model
+naming/rendering gap. Closing it requires a narrow successor reason-rendering
+map plus a fresh verify, a separate audit and re-execution of the 11 semantic
+mutants, i.e. a separate bounded formal iteration that was NOT performed here.
+
 ## NOT ACHIEVED — the decisive gap
 
 - **No independently captured runtime row set.** The ACTUAL producer / provider /
+
   consumer / approval / dispatch seams are instrumented only for the readiness
   projection pump (F01–F03 in the W1 harness). There is no second, independently
   observed D/N/E row set, so there is nothing to compare the oracle against:
