@@ -1,0 +1,12 @@
+GENERATION_KIND=positive-baseline
+INVOCATION_ID=c13-positive-baseline-63dc37e80e794e0ea67f5067d3544ba3
+SUBJECT_HEAD=80ce577208a55e11f5b90ef6848e2dfc1c357f75
+SUBJECT_TREE=61f4015bd3a0d82566965686aa77f73aebb3d511
+SCRATCH=/tmp/c13gen-gijs9um6
+CLOSURE_COUNT=17
+STEP_EXITS={"dafny_build_c11": 0, "dafny_build_c12": 0, "dafny_build_c9": 0, "node_c11": 0, "node_c12": 0, "vitest_c11_witness": 0}
+EXPECTED_SHA256=e6f8dc71e852894d35618983cf05d57b5b6b7ae804961a0d7bad542b049116dc
+OBSERVED_SHA256=0b1751db70b540b34281b61109bb426037bab24c188b5bf8cb1d215f0809d9ab
+CORE_EXECUTABLE=index.js sha256=9ce2d1b3a5107329ed8ff28778275b7c3f3e31f2b78ffe650fa487bd0d6037cd size=1664707
+RECEIPT=/tmp/c13-gen-baseline/receipt.json
+CONTEXT=/tmp/c13-gen-baseline/invocation-context.json

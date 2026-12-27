@@ -1,0 +1,316 @@
+{
+ "comparatorDispatches": 0,
+ "results": [
+  {
+   "case": "A01",
+   "comparator_dispatches": 0,
+   "expected_reason": "EMPTY ROSTER",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 33,
+   "reasons_excerpt": [
+    "receipt.participants is empty or not an object (EMPTY ROSTER rejected)",
+    "participant roster MISSING required member apps/vscode/package.json",
+    "participant roster MISSING required member apps/vscode/src/sdk/__tests__/opd01c9c2c11.p-plus-decision-terminal-correspondence.test.ts"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  },
+  {
+   "case": "A02",
+   "comparator_dispatches": 0,
+   "expected_reason": "MISSING required member",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 1,
+   "reasons_excerpt": [
+    "participant roster MISSING required member apps/vscode/package.json"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  },
+  {
+   "case": "A02b",
+   "comparator_dispatches": 0,
+   "expected_reason": "UNEXPECTED extra member",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 4,
+   "reasons_excerpt": [
+    "participant roster has UNEXPECTED extra member README.md",
+    "participant README.md disk sha256 != receipt",
+    "participant README.md disk size != receipt"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  },
+  {
+   "case": "A02c",
+   "comparator_dispatches": 0,
+   "expected_reason": "duplicate JSON key",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 1,
+   "reasons_excerpt": [
+    "receipt is not valid/unique JSON: duplicate JSON key 'actId'"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  },
+  {
+   "case": "A03",
+   "comparator_dispatches": 0,
+   "expected_reason": "does not equal the independently derived closure",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "receipt.closure does not equal the independently derived closure (16 declared vs 17 derived)",
+    "closure member opd01c3c3.terminal-application-authority.dfy is not byte-conserved (receipt=None disk=f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd blob=f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd)"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  },
+  {
+   "case": "A03b",
+   "comparator_dispatches": 0,
+   "expected_reason": "not byte-conserved",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 1,
+   "reasons_excerpt": [
+    "closure member opd01c3c3.terminal-application-authority.dfy is not byte-conserved (receipt=ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff disk=f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd blob=f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd)"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  },
+  {
+   "case": "A03c",
+   "comparator_dispatches": 0,
+   "expected_reason": "does not equal the independently derived closure",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "receipt.closure does not equal the independently derived closure (16 declared vs 17 derived)",
+    "closure member opd01c9c2c9.registered-bound-start-successor.harness.dfy is not byte-conserved (receipt=None disk=77c0d344c737642c6827f3bb0ea1769cda83561bab2050b62d0d1351a51dc2ec blob=77c0d344c737642c6827f3bb0ea1769cda83561bab2050b62d0d1351a51dc2ec)"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  },
+  {
+   "case": "A04",
+   "comparator_dispatches": 0,
+   "expected_reason": "is not the actual subject",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 1,
+   "reasons_excerpt": [
+    "receipt.subjectHead 0000000000000000000000000000000000000000 is not the actual subject 80ce577208a55e11f5b90ef6848e2dfc1c357f75"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  },
+  {
+   "case": "A04b",
+   "comparator_dispatches": 0,
+   "expected_reason": "is not the actual subject",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 1,
+   "reasons_excerpt": [
+    "receipt.subjectTree 1111111111111111111111111111111111111111 is not the actual subject 61f4015bd3a0d82566965686aa77f73aebb3d511"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  },
+  {
+   "case": "A04c",
+   "comparator_dispatches": 0,
+   "expected_reason": "worktree is DIRTY",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 1,
+   "reasons_excerpt": [
+    "worktree is DIRTY (1 porcelain lines)"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  },
+  {
+   "case": "A06",
+   "comparator_dispatches": 0,
+   "expected_reason": "on-disk hash",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "observed artefact on-disk hash e6f8dc71e852894d35618983cf05d57b5b6b7ae804961a0d7bad542b049116dc != the INVOCATION artefact 0b1751db70b540b34281b61109bb426037bab24c188b5bf8cb1d215f0809d9ab (raw not produced by this invocation)",
+    "observed artefact on-disk size != invocation size"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  },
+  {
+   "case": "A07",
+   "comparator_dispatches": 0,
+   "expected_reason": "executable size is not positive",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 1,
+   "reasons_excerpt": [
+    "artefact expected executable size is not positive (declaration-only/source identity rejected)"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  },
+  {
+   "case": "A07b",
+   "comparator_dispatches": 0,
+   "expected_reason": "receipt sha256 != context sha256",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 4,
+   "reasons_excerpt": [
+    "artefact expected receipt sha256 != context sha256 (mixed generation / substituted receipt)",
+    "artefact expected receipt entry != context entry (mixed generation / substituted executable identity)",
+    "artefact expected field executableSha256: receipt 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' != context '866e79041f64b6c68f4b0af9f29ad4f3787e6fe873b594ad55d3451df9e3e26e'"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  },
+  {
+   "case": "A08",
+   "comparator_dispatches": 0,
+   "expected_reason": "receipt entry != context entry",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "artefact observed receipt entry != context entry (mixed generation / substituted executable identity)",
+    "artefact observed field executableSha256: receipt 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc' != context '9ce2d1b3a5107329ed8ff28778275b7c3f3e31f2b78ffe650fa487bd0d6037cd'"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  },
+  {
+   "case": "A08b",
+   "comparator_dispatches": 0,
+   "expected_reason": "no real .js executable name",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "artefact observed declares no real .js executable name",
+    "artefact observed executable size is not positive (declaration-only/source identity rejected)"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  },
+  {
+   "case": "A09",
+   "comparator_dispatches": 0,
+   "expected_reason": "on-disk hash",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "expected artefact on-disk hash 089468bfca835b760e4065e820940034c92d2023a79d2244015431688c3f2f07 != the INVOCATION artefact e6f8dc71e852894d35618983cf05d57b5b6b7ae804961a0d7bad542b049116dc (raw not produced by this invocation)",
+    "expected artefact on-disk size != invocation size"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  },
+  {
+   "case": "A09b",
+   "comparator_dispatches": 0,
+   "expected_reason": "receipt sha256 != context sha256",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 6,
+   "reasons_excerpt": [
+    "artefact expected receipt sha256 != context sha256 (mixed generation / substituted receipt)",
+    "artefact expected receipt entry != context entry (mixed generation / substituted executable identity)",
+    "artefact expected field sha256: receipt '419c3757cf5a110f01af3dbd41d2d2a47ed026a18ab9543b5e6f824b97ad23ba' != context 'e6f8dc71e852894d35618983cf05d57b5b6b7ae804961a0d7bad542b049116dc'"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  },
+  {
+   "case": "A10",
+   "comparator_dispatches": 0,
+   "expected_reason": "exited 1",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 6,
+   "reasons_excerpt": [
+    "step dafny_build_c11 exited 1 (failed/invalid tool exit)",
+    "step dafny_build_c12 exited 1 (failed/invalid tool exit)",
+    "step dafny_build_c9 exited 1 (failed/invalid tool exit)"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  },
+  {
+   "case": "A10b",
+   "comparator_dispatches": 0,
+   "expected_reason": "context.steps is empty",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 1,
+   "reasons_excerpt": [
+    "context.steps is empty/not a list (no invocation provenance)"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  },
+  {
+   "case": "A11",
+   "comparator_dispatches": 0,
+   "expected_reason": "UNKNOWN/extra keys",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 1,
+   "reasons_excerpt": [
+    "receipt has UNKNOWN/extra keys: unknownExtraField"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  },
+  {
+   "case": "A11b",
+   "comparator_dispatches": 0,
+   "expected_reason": "non-canonical/symlinked/escaping",
+   "fields_consumed": 0,
+   "named_refusal_present": true,
+   "reason_count": 2,
+   "reasons_excerpt": [
+    "participant roster has UNEXPECTED extra member ../outside.txt",
+    "participant path '../outside.txt' is non-canonical/symlinked/escaping"
+   ],
+   "result": "PASS",
+   "rows_consumed": 0,
+   "verdict": "REFUSED"
+  }
+ ]
+}
