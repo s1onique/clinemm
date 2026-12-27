@@ -100,6 +100,33 @@ fleet surface never routes to the fixed endpoint implicitly and never exposes
 | Enrollment record bytes | 512 |
 | Discovered entries inspected | 64 |
 
+## Cleanup refuses an unsafe boundary (inert leftovers are expected)
+
+A derived incarnation path is NOT by itself a directory boundary: the derived
+entry is reached by TRAVERSING the fleet root. Publication, withdrawal and
+pruning therefore revalidate BOTH containing levels at the point of use — the
+root must still be this account's private 0700 directory, and the derived
+`x-<24 hex>` entry must still be a real owned 0700 directory directly inside it.
+The bounded private-file read additionally validates its containing directory,
+so a no-follow leaf check is no longer the only boundary.
+
+Consequences an operator can observe:
+
+- a symlinked root or a symlinked incarnation entry is **refused**. Nothing is
+  deleted, written or chmod-ed outside our own root, and a foreign record is
+  never treated as ours even when it carries the selected identity;
+- **genuine absence** (the directory or record is gone) is an idempotent
+  settlement; an **unreadable or unverifiable** record is NOT reported as a
+  successful withdrawal — the leftover stays INERT on disk and is simply
+  reported as not removed;
+- an inert leftover directory (or an unremovable record) is harmless: it is
+  never evicted, never chmod-ed and never recursively deleted. Manual cleanup is
+  the operator's own action inside `/tmp/clinemm-fleet-<uid>`.
+
+Premise (unchanged): same-account trust. These are checks at the boundary of
+use on a POSIX filesystem; they are not a claim of immunity against a process
+that already holds this account's privileges and races the check-to-use window.
+
 ## Diagnostic statuses
 
 `advertised | stale | malformed | unsupported-version` for discovery, and

@@ -59,7 +59,7 @@ import {
 	statSync,
 } from "node:fs"
 import { homedir } from "node:os"
-import { join } from "node:path"
+import { dirname, join } from "node:path"
 
 import { CONTROL_SEAM_DIR_MODE, CONTROL_SEAM_FILE_MODE, CONTROL_SEAM_MAX_SOCKET_PATH_LENGTH } from "./control-seam-paths"
 
@@ -187,10 +187,13 @@ export interface ControlSeamFleetRootError extends Error {
 	readonly reason: ControlSeamFleetRootRefusal
 }
 
-function fleetRootError(reason: ControlSeamFleetRootRefusal, message: string): ControlSeamFleetRootError {
-	const error = new Error(message) as Error & { reason: ControlSeamFleetRootRefusal }
+function fleetRootError(reason: ControlSeamFleetRootRefusal, message: string, code?: string): ControlSeamFleetRootError {
+	const error = new Error(message) as Error & { reason: ControlSeamFleetRootRefusal; code?: string }
 	error.name = "ControlSeamFleetRootError"
 	error.reason = reason
+	if (code !== undefined) {
+		error.code = code
+	}
 	return error
 }
 
@@ -266,8 +269,12 @@ export function verifyControlSeamFleetRoot(root: string): string {
 	let link: ReturnType<typeof lstatSync>
 	try {
 		link = lstatSync(root)
-	} catch {
-		throw fleetRootError("unavailable", "[ControlSeamFleet] the fleet discovery root is unavailable")
+	} catch (error) {
+		throw fleetRootError(
+			"unavailable",
+			"[ControlSeamFleet] the fleet discovery root is unavailable",
+			(error as NodeJS.ErrnoException).code,
+		)
 	}
 	if (link.isSymbolicLink()) {
 		throw fleetRootError("symlink-refused", "[ControlSeamFleet] the fleet discovery root is a symbolic link; refusing")
@@ -359,6 +366,74 @@ export function assertControlSeamFleetPrivateDir(root: string, dirPath: string):
 	}
 }
 
+/** Whether an owned incarnation directory was observed at the use boundary. */
+export type ControlSeamFleetIncarnationBoundary = "present" | "absent"
+
+/**
+ * VERIFY the OWNED INCARNATION DIRECTORY of a validated instance identity AT
+ * THE ACTUAL USE BOUNDARY (ACT-CLINEMM-LRI-01-C1-C2 O1).
+ *
+ * A path DERIVED from the identity is not by itself a directory boundary: the
+ * incarnation directory is reached by TRAVERSING the fleet root, and the leaf
+ * operations (open, unlink, rmdir) then address whatever that traversal
+ * reaches. A symlink — at the root or at the derived incarnation entry —
+ * therefore redirects a cleanup of "our" record into a FOREIGN tree, where a
+ * structurally valid record for the selected identity can be planted. The
+ * no-follow leaf check refuses a symlink LEAF but never constrained traversal
+ * of the CONTAINING directory.
+ *
+ * This helper revalidates both containing levels, in order, read-only:
+ *   1. the fleet root is still OUR private root (verifyControlSeamFleetRoot:
+ *      not a symlink, a directory, this uid, mode 0700);
+ *   2. the derived incarnation directory is still an owned, private,
+ *      non-symlinked directory directly inside it
+ *      (assertControlSeamFleetPrivateDir).
+ *
+ * Returns `"present"` when the owned directory was observed, `"absent"` when it
+ * GENUINELY does not exist (ENOENT — an already-pruned incarnation is not an
+ * unsafe one), and THROWS `ControlSeamFleetRootError` /
+ * `ControlSeamFleetBoundaryError` for every other outcome. An unverifiable
+ * boundary is therefore never silently reported as "absent": the caller
+ * refuses the operation and leaves an inert leftover instead of guessing.
+ *
+ * PREMISES: POSIX filesystem semantics, same-account (single UID) trust. This
+ * is a check at the boundary of use, not a claim of immunity against an
+ * adversary that already holds this account's privileges and races the
+ * check-to-use window.
+ */
+export function verifyControlSeamFleetIncarnationDir(
+	root: string,
+	instanceId: string,
+): ControlSeamFleetIncarnationBoundary {
+	if (!isControlSeamFleetInstanceId(instanceId)) {
+		// A caller-supplied string is a NAME, never a path.
+		throw boundaryError("not-a-directory", "[ControlSeamFleet] invalid instance identity; refusing")
+	}
+	try {
+		verifyControlSeamFleetRoot(root)
+	} catch (error) {
+		const reason = (error as { reason?: string }).reason
+		const code = (error as { code?: string }).code
+		if (reason === "unavailable" && code === "ENOENT") {
+			// No root means no incarnation directory of ours to address.
+			return "absent"
+		}
+		throw error
+	}
+	const dirPath = resolveControlSeamFleetInstanceDir(root, instanceId)
+	try {
+		assertControlSeamFleetPrivateDir(root, dirPath)
+	} catch (error) {
+		const reason = (error as { reason?: string }).reason
+		const code = (error as { code?: string }).code
+		if (reason === "unreadable" && code === "ENOENT") {
+			return "absent"
+		}
+		throw error
+	}
+	return "present"
+}
+
 /**
  * Read at most `maxBytes` from a PRIVATE regular file, failing closed on a
  * symlink leaf, a non-regular leaf (device, pipe, socket, directory), a
@@ -390,6 +465,42 @@ export function readControlSeamFleetPrivateFile(
 	options: { readonly requiredMode?: number } = {},
 ): string {
 	const requiredMode = options.requiredMode ?? CONTROL_SEAM_FILE_MODE
+	// A NO-FOLLOW LEAF CHECK IS NOT A DIRECTORY BOUNDARY
+	// (ACT-CLINEMM-LRI-01-C1-C2 O1): the leaf is reached by TRAVERSING its
+	// containing directory, so a symlink at the containing level still
+	// addresses a FOREIGN tree while the leaf itself looks like a well-formed
+	// private regular file. Every legitimate private fleet record lives
+	// directly inside an OWNED, PRIVATE (0700), non-symlinked directory — the
+	// fleet root or one derived incarnation directory — so the containing
+	// directory is revalidated here as well. An unverifiable parent is refused
+	// rather than read.
+	const parentPath = dirname(filePath)
+	let parentLink: ReturnType<typeof lstatSync>
+	try {
+		parentLink = lstatSync(parentPath)
+	} catch (error) {
+		throw boundaryError(
+			"unreadable",
+			"[ControlSeamFleet] the containing directory is unreadable",
+			(error as NodeJS.ErrnoException).code,
+		)
+	}
+	if (parentLink.isSymbolicLink()) {
+		throw boundaryError("symlink", "[ControlSeamFleet] the containing directory is a symbolic link; refusing")
+	}
+	if (!parentLink.isDirectory()) {
+		throw boundaryError("not-a-directory", "[ControlSeamFleet] the containing directory is not a directory; refusing")
+	}
+	const parentUid = typeof process.getuid === "function" ? process.getuid() : undefined
+	if (parentUid !== undefined && parentLink.uid !== parentUid) {
+		throw boundaryError("wrong-owner", "[ControlSeamFleet] the containing directory is owned by another user; refusing")
+	}
+	if ((parentLink.mode & 0o777) !== CONTROL_SEAM_DIR_MODE) {
+		throw boundaryError(
+			"unsafe-mode",
+			`[ControlSeamFleet] the containing directory mode is ${(parentLink.mode & 0o777).toString(8)}; 700 is required`,
+		)
+	}
 	let fd: number
 	try {
 		fd = openSync(filePath, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW | fsConstants.O_NONBLOCK)
@@ -398,7 +509,7 @@ export function readControlSeamFleetPrivateFile(
 		if (code === "ELOOP") {
 			throw boundaryError("symlink", "[ControlSeamFleet] refusing a symbolic link leaf")
 		}
-		throw boundaryError("unreadable", "[ControlSeamFleet] the private file is unreadable")
+		throw boundaryError("unreadable", "[ControlSeamFleet] the private file is unreadable", code)
 	}
 	try {
 		const stat = fstatSync(fd)

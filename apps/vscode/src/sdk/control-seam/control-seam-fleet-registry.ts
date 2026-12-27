@@ -45,6 +45,7 @@ import {
 	readControlSeamFleetPrivateFile,
 	resolveControlSeamFleetDescriptorPath,
 	resolveControlSeamFleetInstanceDir,
+	verifyControlSeamFleetIncarnationDir,
 	verifyControlSeamFleetRoot,
 } from "./control-seam-fleet-paths"
 import { CONTROL_SEAM_OWNER_FILE_NAME } from "./control-seam-ownership"
@@ -224,6 +225,20 @@ export function publishControlSeamFleetDescriptor(root: string, descriptor: Cont
 	if (!isControlSeamFleetDescriptor(descriptor)) {
 		throw new Error("[ControlSeamFleet] refusing to publish an invalid descriptor")
 	}
+	// PUBLICATION IS A USE BOUNDARY TOO (ACT-CLINEMM-LRI-01-C1-C2 O1): the
+	// derived path is reached by traversing the root, so a symlink at either
+	// containing level would write this incarnation's record into a FOREIGN
+	// tree. The owned root + owned incarnation directory are revalidated here
+	// and an absent/unsafe one refuses publication instead of writing.
+	let boundary: "present" | "absent"
+	try {
+		boundary = verifyControlSeamFleetIncarnationDir(root, descriptor.instanceId)
+	} catch {
+		throw new Error("[ControlSeamFleet] the incarnation directory boundary could not be verified; refusing to publish")
+	}
+	if (boundary !== "present") {
+		throw new Error("[ControlSeamFleet] the incarnation directory is not an owned private directory; refusing to publish")
+	}
 	const dir = resolveControlSeamFleetInstanceDir(root, descriptor.instanceId)
 	const descriptorPath = resolveControlSeamFleetDescriptorPath(root, descriptor.instanceId)
 	const payload = `${JSON.stringify(descriptor, null, 2)}\n`
@@ -244,11 +259,33 @@ export function publishControlSeamFleetDescriptor(root: string, descriptor: Cont
  * sibling incarnation's record.
  *
  * Returns `true` when the record was removed (or was already absent) and
- * `false` when the record belongs to somebody else and was left alone.
+ * `false` when the record belongs to somebody else and was left alone — or
+ * when the ownership BOUNDARY itself could not be verified.
+ *
+ * The CLEANUP BOUNDARY IS REVALIDATED AT THE POINT OF USE
+ * (ACT-CLINEMM-LRI-01-C1-C2 O1): a derived path is not by itself a directory
+ * boundary. The fleet root must still be our private root and the derived
+ * incarnation directory must still be an owned, private, non-symlinked
+ * directory directly inside it. A symlink at either level would otherwise
+ * redirect this removal into a FOREIGN tree — where the probe deleted an
+ * external record that merely carried the selected identity. An unverifiable
+ * boundary is refused and the leftover stays inert.
  */
 export function withdrawControlSeamFleetDescriptor(root: string, instanceId: string): boolean {
 	if (!isControlSeamFleetInstanceId(instanceId)) {
 		return false
+	}
+	let boundary: "present" | "absent"
+	try {
+		boundary = verifyControlSeamFleetIncarnationDir(root, instanceId)
+	} catch {
+		// Unsafe / unverifiable root or incarnation directory: refuse, and
+		// touch nothing at all.
+		return false
+	}
+	if (boundary === "absent") {
+		// Genuinely absent (ENOENT): there is nothing of ours to remove.
+		return true
 	}
 	const descriptorPath = resolveControlSeamFleetDescriptorPath(root, instanceId)
 	let raw: string
@@ -260,9 +297,12 @@ export function withdrawControlSeamFleetDescriptor(root: string, instanceId: str
 		// followed into an arbitrary target (ACT-CLINEMM-LRI-01-C1-C1 R3).
 		raw = readControlSeamFleetPrivateFile(descriptorPath, CONTROL_SEAM_FLEET_MAX_DESCRIPTOR_BYTES)
 	} catch (error) {
-		if ((error as { reason?: string }).reason === "unreadable") {
-			// Already absent (or unreadable): nothing of ours to remove.
-			return true
+		const reason = (error as { reason?: string }).reason
+		if (reason === "unreadable") {
+			// Genuine absence (ENOENT) is an idempotent settlement; an
+			// UNREADABLE record is NOT a successful withdrawal — the boundary
+			// could not be established, so it is left inert.
+			return (error as { code?: string }).code === "ENOENT"
 		}
 		// Present but not provably ours (symlink/FIFO/oversize/loose mode/
 		// foreign owner): left in place, reported to the caller.
@@ -296,6 +336,19 @@ export function withdrawControlSeamFleetDescriptor(root: string, instanceId: str
  * directory is inert.
  */
 export function removeControlSeamFleetInstanceDir(root: string, instanceId: string): boolean {
+	// The derived path is revalidated at the point of use: an owned, private,
+	// non-symlinked incarnation directory inside our own private root
+	// (ACT-CLINEMM-LRI-01-C1-C2 O1). An absent directory has nothing to remove;
+	// an unsafe or unverifiable one is refused and left inert.
+	let boundary: "present" | "absent"
+	try {
+		boundary = verifyControlSeamFleetIncarnationDir(root, instanceId)
+	} catch {
+		return false
+	}
+	if (boundary === "absent") {
+		return false
+	}
 	const dir = resolveControlSeamFleetInstanceDir(root, instanceId)
 	let raw: string
 	try {
@@ -334,6 +387,19 @@ export function removeControlSeamFleetInstanceDir(root: string, instanceId: stri
  * derived one, so this can never address another incarnation.
  */
 export function pruneControlSeamFleetInstanceDir(root: string, instanceId: string): boolean {
+	// Revalidate the containing boundary before addressing the derived entry:
+	// `rmdir` on a path reached through a symlinked parent would otherwise
+	// address a FOREIGN (possibly empty) directory
+	// (ACT-CLINEMM-LRI-01-C1-C2 O1). An absent entry is nothing to prune.
+	let boundary: "present" | "absent"
+	try {
+		boundary = verifyControlSeamFleetIncarnationDir(root, instanceId)
+	} catch {
+		return false
+	}
+	if (boundary === "absent") {
+		return false
+	}
 	const dir = resolveControlSeamFleetInstanceDir(root, instanceId)
 	try {
 		rmdirSync(dir)
