@@ -1,0 +1,18 @@
+AA0533C2_CORR|ORACLE|rows=21|harnesses=5
+AA0533C2_CMP|BASELINE|keys=21|fieldsCompared=37|fieldsMatched=37|failures=0|result=PASS
+AA0533C2_CTL|CTL01|family=1-missing-key|desc=oracle row P03 dropped|rejected=YES|failures=1|first=missing-row:model:P03|intended=missing-row:model:P03
+AA0533C2_CTL|CTL02|family=2-duplicate-key|desc=oracle row P01 duplicated|rejected=YES|failures=1|first=duplicate-key:model:P01|intended=duplicate-key:model:P01
+AA0533C2_CTL|CTL03|family=3-foreign-key|desc=unknown oracle key ZZ appended|rejected=YES|failures=1|first=extra-row:model:ZZ|intended=extra-row:model:ZZ
+AA0533C2_CTL|CTL04|family=4-mixed-invocation|desc=observed T02 invocationId replaced|rejected=YES|failures=1|first=mixed-invocation:T02|intended=mixed-invocation:T02
+AA0533C2_CTL|CTL05|family=5-subject-mismatch|desc=frozen model digest replaced in manifest|rejected=YES|failures=1|first=subject-mismatch:aa02c3c4.residual-opaque-authority.dfy|intended=subject-mismatch:aa02c3c4.residual-opaque-authority.dfy
+AA0533C2_CTL|CTL06|family=6-absent-required-field|desc=oracle A04 attempts field removed|rejected=YES|failures=1|first=missing-field:model:A04:attempts|intended=missing-field:model:A04:attempts
+AA0533C2_CTL|CTL07|family=7-wrong-domain|desc=oracle T02 readiness set to MAYBE|rejected=YES|failures=1|first=invalid-oracle-domain:T02:readiness=MAYBE|intended=invalid-oracle-domain:T02:readiness=MAYBE
+AA0533C2_CTL|CTL08a|family=8-changed-modeled-field-F1|desc=oracle P01 decision -> allow|rejected=YES|failures=1|first=mismatch:P01:decision=ask:allow|intended=mismatch:P01:decision
+AA0533C2_CTL|CTL08b|family=8-changed-modeled-field-F2|desc=oracle A04 attempts -> 2|rejected=YES|failures=1|first=mismatch:A04:attempts=1:2|intended=mismatch:A04:attempts
+AA0533C2_CTL|CTL08c|family=8-changed-modeled-field-F3|desc=oracle T02 readiness -> UNKNOWN|rejected=YES|failures=1|first=mismatch:T02:readiness=KNOWN_AVAILABLE:UNKNOWN|intended=mismatch:T02:readiness
+AA0533C2_CTL|CTL08d|family=8-changed-modeled-field-F4|desc=oracle E01 observationComplete -> false|rejected=YES|failures=1|first=mismatch:E01:observationComplete=True:false|intended=mismatch:E01:observationComplete
+AA0533C2_CTL|CTL09|family=9-incorrect-oracle-row|desc=oracle A01 starts -> 1|rejected=YES|failures=1|first=mismatch:A01:starts=0:1|intended=mismatch:A01:starts
+AA0533C2_CTL|CTL10|family=10-evidence-downgrade|desc=observed E03 evidenceClass -> LIVE|rejected=YES|failures=1|first=invalid-evidence-class:E03|intended=invalid-evidence-class:E03
+AA0533C2_CTL|CTL11|family=11-fabricated-complete|desc=fabricated complete row appended|rejected=YES|failures=1|first=extra-row:model:ALL_21_COMPLETE|intended=extra-row:model:ALL_21_COMPLETE
+AA0533C2_CMP|RESTORE|keys=21|fieldsCompared=37|fieldsMatched=37|failures=0|result=PASS
+AA0533C2_CORR|SUMMARY|controls=14|rejected=14|baseline=PASS|restore=PASS|verdict=PASS
