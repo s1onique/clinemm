@@ -1,0 +1,42 @@
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+stdout | src/sdk/__tests__/opd01c9c2c9.registered-bound-start-capture.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C9 B1/B2 ordered-roster capture + role-attributed cardinality > POSITIVE: the registered transport binds occurrence A before approval and mints from the SAME occurrence A
+OPD01C9C2C9_OBSERVED_ROWS_BEGIN
+opd01c9c2c9:C9_POS_00_PRE_ACTIVATION|status=SNAPSHOT|ownerBound=false|ownerOcc=0|pending=false|gen=0|dispOcc=0|phase=idle|writer=unknown-legacy-writer|normWrites=0|wlog=|registered=false|listenersTotal=0|authorityListeners=0|emitted=0|fanoutInvocations=0|authorityDeliveries=0|approvalSlot=0|approvalWriters=0|executor=0
+opd01c9c2c9:C9_POS_01_ACTIVATED_STREAMING|status=SNAPSHOT|ownerBound=false|ownerOcc=0|pending=true|gen=1|dispOcc=0|phase=streaming|writer=task-start-init-task|normWrites=2|wlog=controller-epoch-transition-reseed,task-start-init-task|registered=true|listenersTotal=2|authorityListeners=0|emitted=0|fanoutInvocations=0|authorityDeliveries=0|approvalSlot=0|approvalWriters=0|executor=0
+opd01c9c2c9:C9_POS_02_BOUND_ROW00_PRE_APPROVAL|status=SNAPSHOT|ownerBound=true|ownerOcc=11|pending=false|gen=2|dispOcc=0|phase=streaming|writer=task-start-init-task|normWrites=2|wlog=controller-epoch-transition-reseed,task-start-init-task|registered=true|listenersTotal=2|authorityListeners=1|emitted=1|fanoutInvocations=2|authorityDeliveries=1|approvalSlot=0|approvalWriters=0|executor=0
+opd01c9c2c9:C9_POS_03_APPROVAL_MINTED_AFTER_RELEASE|status=SNAPSHOT|ownerBound=true|ownerOcc=11|pending=false|gen=2|dispOcc=0|phase=awaiting_approval|writer=unknown-legacy-writer|normWrites=4|wlog=controller-epoch-transition-reseed,task-start-init-task,interaction-handle-tool-approval,unknown-legacy-writer|registered=true|listenersTotal=2|authorityListeners=1|emitted=1|fanoutInvocations=2|authorityDeliveries=1|approvalSlot=1001|approvalWriters=1|executor=0
+OPD01C9C2C9_OBSERVED_ROWS_END
+OPD01C9C2C9_RAW_OBSERVATIONS|{"trace":"positive","runId":"run_GCx0UTmS","approvalRequestId":"apv1.1798406516509_kl1ez.1.2.tc_c9_positive","activeSessionId":"1798406516509_kl1ez","registeredListeners":2,"authorityListenerCount":1,"listenerSources":[{"index":0,"listenerId":0,"source":"(event) => {\n\t\t\tuserHandler(event);\n\t\t\tif (event.type === \"agent_event\") {\n\t\t\t\tconst agentEvent = event.payload.event;\n\t\t\t\tif (agentEvent.type === \"content_start\" && agentEvent.contentType === \"tool\")"},{"index":1,"listenerId":1,"source":"(event) => {\n\t\t\tif (event.type === \"status\" || event.type === \"session_snapshot\" || event.type === \"ended\") {\n\t\t\t\tthis.invalidateMetadataHistoryCache();\n\t\t\t}\n\t\t}"}],"emittedStart":1,"fanoutInvocations":2,"authorityDeliveries":1,"coordinatorAuthorityEntries":1,"coordinatorEntriesOutsideFanout":0,"executorInvocations":0,"approvalBoundaryStatus":"REACHED"}
+
+stdout | src/sdk/__tests__/opd01c9c2c9.registered-bound-start-capture.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C9 B1/B2 ordered-roster capture + role-attributed cardinality > NC: with registration disabled the authentic emission binds nothing and leaves authority/boundary unchanged
+OPD01C9C2C9_OBSERVED_ROWS_BEGIN
+opd01c9c2c9:C9_NC_00_PRE_ACTIVATION|status=SNAPSHOT|ownerBound=false|ownerOcc=0|pending=false|gen=0|dispOcc=0|phase=idle|writer=unknown-legacy-writer|normWrites=0|wlog=|registered=false|listenersTotal=0|authorityListeners=0|emitted=0|fanoutInvocations=0|authorityDeliveries=0|approvalSlot=0|approvalWriters=0|executor=0
+opd01c9c2c9:C9_NC_01_ACTIVATED_STREAMING|status=SNAPSHOT|ownerBound=false|ownerOcc=0|pending=true|gen=1|dispOcc=0|phase=streaming|writer=task-start-init-task|normWrites=2|wlog=controller-epoch-transition-reseed,task-start-init-task|registered=false|listenersTotal=0|authorityListeners=0|emitted=0|fanoutInvocations=0|authorityDeliveries=0|approvalSlot=0|approvalWriters=0|executor=0
+opd01c9c2c9:C9_NC_02_EMITTED_NO_DELIVERY|status=SNAPSHOT|ownerBound=false|ownerOcc=0|pending=true|gen=1|dispOcc=0|phase=streaming|writer=task-start-init-task|normWrites=2|wlog=controller-epoch-transition-reseed,task-start-init-task|registered=false|listenersTotal=0|authorityListeners=0|emitted=1|fanoutInvocations=0|authorityDeliveries=0|approvalSlot=0|approvalWriters=0|executor=0
+opd01c9c2c9:C9_NC_03_APPROVAL_BOUNDARY_NOT_REACHED|status=NOT_REACHED
+OPD01C9C2C9_OBSERVED_ROWS_END
+OPD01C9C2C9_RAW_OBSERVATIONS|{"trace":"registration-disabled","runId":"run_vK5lru2l","activeSessionId":"1798406516846_5y1n9","registeredListeners":0,"authorityListenerCount":0,"listenerSources":[],"emittedStart":1,"fanoutInvocations":0,"authorityDeliveries":0,"coordinatorAuthorityEntries":0,"coordinatorEntriesOutsideFanout":0,"executorInvocations":0,"approvalBoundaryStatus":"NOT_REACHED"}
+
+ ✓ src/sdk/__tests__/opd01c9c2c9.registered-bound-start-capture.test.ts (3 tests) 673ms
+     ✓ POSITIVE: the registered transport binds occurrence A before approval and mints from the SAME occurrence A  429ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  00:21:42
+   Duration  14.52s (transform 8.56s, setup 0ms, import 13.77s, tests 673ms, environment 0ms)
+
+(node:87772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[33m[MIXED_EXPORTS] [0mEntry module "apps/vscode/vitest.config.opd01c9c2c14.ts" is using named (including "COMPILED_CORE_ALIAS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c9c2c14.ts:18:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+(node:87818) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/opd01c9c2c9.registered-bound-start-capture.test.ts > ACT-CLINEMM-OPD-01-C9-C2-C9 B1/B2 ordered-roster capture + role-attributed cardinality > POSITIVE: the registered transport binds occurrence A before approval and mints from the SAME occurrence A
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
