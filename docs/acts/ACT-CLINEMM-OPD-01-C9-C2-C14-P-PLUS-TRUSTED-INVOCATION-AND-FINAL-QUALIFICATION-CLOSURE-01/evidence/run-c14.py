@@ -106,9 +106,9 @@ class Runner:
         return proc.returncode, raw
 
 
-def _count_core_loads(obs_file, core_real):
+def _count_core_loads(obs_file, accepted_ids):
     """Count the ACTUAL Vitest module-runner LOADED/TRANSFORMED events for the
-    admitted compiled @cline/core executable."""
+    admitted compiled @cline/core executable (alias path or its realpath)."""
     if not os.path.isfile(obs_file):
         return 0
     n = 0
@@ -118,7 +118,7 @@ def _count_core_loads(obs_file, core_real):
                 rec = json.loads(line)
             except Exception:  # noqa: BLE001
                 continue
-            if rec.get("kind") in ("LOADED", "TRANSFORMED") and rec.get("id") == core_real:
+            if rec.get("kind") in ("LOADED", "TRANSFORMED") and rec.get("id") in accepted_ids:
                 n += 1
     return n
 
@@ -162,12 +162,18 @@ def qualify(out_dir, kind):
     build = os.path.join(scratch, "base")
     os.makedirs(build, exist_ok=True)
     core_real = os.path.realpath(os.path.join(root, A.CORE_DIST_REL))
+    core_alias = os.path.join(root, "apps/vscode/node_modules/@cline/core/dist/index.js")
+    accepted_core_ids = {core_real, core_alias}
+    route_cfg = os.path.join(root, "apps/vscode/vitest.config.opd01c9c2c14.ts")
+    if not os.path.isfile(route_cfg):
+        print("REFUSED_GENERATE_MISSING_QUALIFICATION_ROUTE_CONFIG: %s" % route_cfg)
+        return 1
     obs_file = os.path.join(out_dir, "module-observation.jsonl")
     if os.path.isfile(obs_file):
         os.remove(obs_file)
     obs_env = {
         "AFV_C2_MODULE_OBSERVATION_FILE": obs_file,
-        "AFV_C2_MODULE_OBSERVATION_TARGETS": json.dumps([core_real]),
+        "AFV_C2_MODULE_OBSERVATION_TARGETS": json.dumps(sorted(accepted_core_ids)),
     }
 
     if kind in ("positive-baseline", "positive-replay"):
@@ -189,7 +195,8 @@ def qualify(out_dir, kind):
             "dafny", "build", "--target:js", "-o", os.path.join(build, "c9p"),
             A.C9_HARNESS]), src, out_path=os.path.join(out_dir, "build.c9.log"))
         r.step("vitest_c11_witness",
-               [bun, "x", "vitest", "run", "--root", "apps/vscode", A.C11_TEST],
+               [bun, "x", "vitest", "run", "--config", route_cfg,
+                "--root", "apps/vscode", A.C11_TEST],
                root, out_path=observed_log, extra_env=obs_env)
         exe_name, exe_path = "c12p.js", c12js
         comp = os.path.join(root, A.C11_COMP_REL)
@@ -203,7 +210,8 @@ def qualify(out_dir, kind):
         r.step("node_c9", nix_cmd(root, ["node", c9js]) if os.path.isfile(c9js)
                else ["false"], src, out_path=expected_raw)
         r.step("vitest_c9_witness",
-               [bun, "x", "vitest", "run", "--root", "apps/vscode", A.C9_TEST],
+               [bun, "x", "vitest", "run", "--config", route_cfg,
+                "--root", "apps/vscode", A.C9_TEST],
                root, out_path=observed_log, extra_env=obs_env)
         exe_name, exe_path = "c9p.js", c9js
         comp = os.path.join(root, A.C9_COMP_REL)
