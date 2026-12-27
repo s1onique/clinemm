@@ -1,0 +1,88 @@
+{
+  "panel": "F2",
+  "invocationId": "unbound-invocation",
+  "rows": [
+    {
+      "key": "A01",
+      "panel": "F2",
+      "evidenceClass": "SYNTHETIC_REAL",
+      "toolCallId": "tc-a01",
+      "pendingRequestRetained": true,
+      "prepareAttempts": 0,
+      "fixtureStarts": 0,
+      "receivingAdmissions": 0,
+      "invocationId": "unbound-invocation"
+    },
+    {
+      "key": "A02",
+      "panel": "F2",
+      "evidenceClass": "SYNTHETIC_REAL",
+      "toolCallId": "tc-a02",
+      "settlementHandled": true,
+      "prepareAttempts": 0,
+      "fixtureStarts": 0,
+      "receivingAdmissions": 0,
+      "runtimeToolResultIsError": true,
+      "runtimeRunStatus": "completed",
+      "invocationId": "unbound-invocation"
+    },
+    {
+      "key": "A03",
+      "panel": "F2",
+      "evidenceClass": "SYNTHETIC_REAL",
+      "toolCallId": "tc-a03",
+      "foreignSettlementHandled": true,
+      "pendingConservedAfterForeign": true,
+      "prepareAttemptsAfterForeign": 0,
+      "fixtureStartsAfterForeign": 0,
+      "duplicateSettlementHandled": false,
+      "prepareAttemptsTotal": 1,
+      "fixtureStartsTotal": 1,
+      "invocationId": "unbound-invocation"
+    },
+    {
+      "key": "A04",
+      "panel": "F2",
+      "evidenceClass": "SYNTHETIC_REAL",
+      "toolCallId": "tc-a04",
+      "settlementHandled": true,
+      "prepareAttempts": 1,
+      "fixtureStarts": 1,
+      "receivingAdmissions": 1,
+      "receivingToolCallId": "tc-a04",
+      "invocationId": "unbound-invocation"
+    },
+    {
+      "key": "A05_BLOCKED_PREPARE",
+      "panel": "F2",
+      "evidenceClass": "SYNTHETIC_REAL",
+      "toolCallId": "tc-a05",
+      "prepareAttempts": 1,
+      "fixtureStarts": 0,
+      "prepareFailures": 1,
+      "receivingAdmissions": 1,
+      "invocationId": "unbound-invocation"
+    },
+    {
+      "key": "A06",
+      "panel": "F2",
+      "evidenceClass": "SYNTHETIC_REAL",
+      "toolCallId": "tc-a06-second",
+      "firstFixtureStarts": 1,
+      "secondPendingDistinct": true,
+      "secondPrepareAttemptsAtPending": 0,
+      "secondFixtureStartsAtPending": 0,
+      "secondFixtureStartsAfterDeny": 0,
+      "invocationId": "unbound-invocation"
+    },
+    {
+      "key": "A04_SENSITIVITY_SETTLEMENT",
+      "panel": "F2",
+      "evidenceClass": "SYNTHETIC_REAL",
+      "baselineFixtureStarts": 1,
+      "perturbedFixtureStarts": 0,
+      "measuredResultChanged": true,
+      "invocationId": "unbound-invocation"
+    }
+  ]
+}
