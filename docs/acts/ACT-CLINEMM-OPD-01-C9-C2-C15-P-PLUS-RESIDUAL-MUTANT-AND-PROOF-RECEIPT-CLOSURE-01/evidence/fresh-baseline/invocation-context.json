@@ -1,0 +1,163 @@
+{
+ "actId": "ACT-CLINEMM-OPD-01-C9-C2-C14-P-PLUS-TRUSTED-INVOCATION-AND-FINAL-QUALIFICATION-CLOSURE-01",
+ "artefacts": {
+  "expected": {
+   "executableName": "c12p.js",
+   "executablePath": "/tmp/c14gen-nip9ocl0/base/c12p.js",
+   "executableSha256": "866e79041f64b6c68f4b0af9f29ad4f3787e6fe873b594ad55d3451df9e3e26e",
+   "executableSizeBytes": 235487,
+   "sha256": "e6f8dc71e852894d35618983cf05d57b5b6b7ae804961a0d7bad542b049116dc",
+   "sizeBytes": 5479
+  },
+  "observed": {
+   "executableName": "index.js",
+   "executablePath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core/dist/index.js",
+   "executableSha256": "c96252b3d2a1ac0c7b7c56d9f290ec9304d9293c594c736b9224f808afe60015",
+   "executableSizeBytes": 1664488,
+   "sha256": "7062a1ae05282d5ca4111fa2375865e9d5a82277504198090f5aa8ce06edace9",
+   "sizeBytes": 9440
+  }
+ },
+ "comparatorArgv": [
+  "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+  "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/opd01c9c2c11.p-plus-correspondence-comparator.ts",
+  "/tmp/opd01c9c2c15.positive-baseline/expected.raw",
+  "/tmp/opd01c9c2c15.positive-baseline/observed.log"
+ ],
+ "invocationId": "c14-positive-baseline-051b326ecb5f474f81b8cd9f45382606",
+ "kind": "positive-baseline",
+ "schemaVersion": "c14-invocation-context-1",
+ "scratchRoot": "/tmp/c14gen-nip9ocl0",
+ "steps": [
+  {
+   "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification",
+    "--command",
+    "dafny",
+    "build",
+    "--target:js",
+    "-o",
+    "/tmp/c14gen-nip9ocl0/base/c12p",
+    "opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy"
+   ],
+   "cwd": "/tmp/c14gen-nip9ocl0/src",
+   "exit": 0,
+   "name": "dafny_build_c12",
+   "seconds": 16.16,
+   "stdoutBytes": 450,
+   "stdoutPath": "/tmp/opd01c9c2c15.positive-baseline/build.c12.log",
+   "stdoutSha256": "1df8d679585efa6abfb2c7dee2cc5148cc9875d24aa315e804436d1ba924ad14"
+  },
+  {
+   "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification",
+    "--command",
+    "node",
+    "/tmp/c14gen-nip9ocl0/base/c12p.js"
+   ],
+   "cwd": "/tmp/c14gen-nip9ocl0/src",
+   "exit": 0,
+   "name": "node_c12",
+   "seconds": 9.68,
+   "stdoutBytes": 5479,
+   "stdoutPath": "/tmp/opd01c9c2c15.positive-baseline/expected.raw",
+   "stdoutSha256": "e6f8dc71e852894d35618983cf05d57b5b6b7ae804961a0d7bad542b049116dc"
+  },
+  {
+   "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification",
+    "--command",
+    "dafny",
+    "build",
+    "--target:js",
+    "-o",
+    "/tmp/c14gen-nip9ocl0/base/c11p",
+    "opd01c9c2c11.p-plus-decision-terminal-successor.harness.dfy"
+   ],
+   "cwd": "/tmp/c14gen-nip9ocl0/src",
+   "exit": 0,
+   "name": "dafny_build_c11",
+   "seconds": 16.25,
+   "stdoutBytes": 450,
+   "stdoutPath": "/tmp/opd01c9c2c15.positive-baseline/build.c11.log",
+   "stdoutSha256": "1df8d679585efa6abfb2c7dee2cc5148cc9875d24aa315e804436d1ba924ad14"
+  },
+  {
+   "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification",
+    "--command",
+    "node",
+    "/tmp/c14gen-nip9ocl0/base/c11p.js"
+   ],
+   "cwd": "/tmp/c14gen-nip9ocl0/src",
+   "exit": 0,
+   "name": "node_c11",
+   "seconds": 10.99,
+   "stdoutBytes": 5479,
+   "stdoutPath": "/tmp/opd01c9c2c15.positive-baseline/expected.c11.raw",
+   "stdoutSha256": "e6f8dc71e852894d35618983cf05d57b5b6b7ae804961a0d7bad542b049116dc"
+  },
+  {
+   "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification",
+    "--command",
+    "dafny",
+    "build",
+    "--target:js",
+    "-o",
+    "/tmp/c14gen-nip9ocl0/base/c9p",
+    "opd01c9c2c9.registered-bound-start-successor.harness.dfy"
+   ],
+   "cwd": "/tmp/c14gen-nip9ocl0/src",
+   "exit": 0,
+   "name": "dafny_build_c9",
+   "seconds": 12.91,
+   "stdoutBytes": 450,
+   "stdoutPath": "/tmp/opd01c9c2c15.positive-baseline/build.c9.log",
+   "stdoutSha256": "1df8d679585efa6abfb2c7dee2cc5148cc9875d24aa315e804436d1ba924ad14"
+  },
+  {
+   "argv": [
+    "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+    "x",
+    "vitest",
+    "run",
+    "--config",
+    "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/vitest.config.opd01c9c2c14.ts",
+    "--root",
+    "apps/vscode",
+    "apps/vscode/src/sdk/__tests__/opd01c9c2c11.p-plus-decision-terminal-correspondence.test.ts"
+   ],
+   "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+   "exit": 0,
+   "name": "vitest_c11_witness",
+   "seconds": 13.26,
+   "stdoutBytes": 9440,
+   "stdoutPath": "/tmp/opd01c9c2c15.positive-baseline/observed.log",
+   "stdoutSha256": "7062a1ae05282d5ca4111fa2375865e9d5a82277504198090f5aa8ce06edace9"
+  }
+ ],
+ "subjectClean": true,
+ "subjectHead": "ac4b973bf872c9ed7b1ad6d8731331ab4299b7f4",
+ "subjectTree": "381eb0e7d45d17c430a7f4a441e0437ce8935e0c",
+ "toolchain": {
+  "dafnyPath": "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+  "dafnyVersion": "4.11.0",
+  "exit": 0,
+  "nodePath": "/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node",
+  "nodeVersion": "v22.22.3",
+  "raw": "clinemm formal-verification shell\n  dafny: /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny (4.11.0)\n  z3   : /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3 (Z3 version 4.16.0 - 64 bit)\n  node : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node (v22.22.3)\n  npm  : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/npm (10.9.8)\nDAFNY=/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny\n4.11.0\nZ3=/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3\nZ3 version 4.16.0 - 64 bit\nNODE=/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node\nv22.22.3",
+  "z3Path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+  "z3Version": "Z3 version 4.16.0 - 64 bit"
+ }
+}
