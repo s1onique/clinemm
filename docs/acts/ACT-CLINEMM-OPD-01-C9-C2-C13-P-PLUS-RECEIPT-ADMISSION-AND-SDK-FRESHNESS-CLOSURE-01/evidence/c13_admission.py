@@ -410,6 +410,17 @@ def _admit_rest(root, reasons, info, receipt, context, parts, declared, exp_keys
         if art.get("sha256") != cart.get("sha256"):
             reasons.append("artefact %s receipt sha256 != context sha256 "
                            "(mixed generation / substituted receipt)" % label)
+        # every declared artefact field (raw digest, size AND the executable
+        # identity: name/sha256/size) must be identical in receipt and context.
+        # A receipt that substitutes another SDK executable digest is refused.
+        if art != cart:
+            reasons.append(
+                "artefact %s receipt entry != context entry "
+                "(mixed generation / substituted executable identity)" % label)
+            for k in sorted(ARTEFACT_KEYS):
+                if art.get(k) != cart.get(k):
+                    reasons.append("artefact %s field %s: receipt %r != context %r"
+                                   % (label, k, art.get(k), cart.get(k)))
         if not os.path.isfile(path):
             reasons.append("%s artefact %s is ABSENT" % (label, path))
             continue

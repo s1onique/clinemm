@@ -202,10 +202,11 @@ def m_a07b(work, rc, cc, ex, ob):
 
 
 def m_a08(work, rc, cc, ex, ob):
-    """Wrong actual SDK executable digest (context only, receipt stale)."""
-    c = load(cc)
-    c["artefacts"]["observed"]["executableSha256"] = "c" * 64
-    dump(cc, c)
+    """Wrong actual SDK executable digest: the receipt claims a different SDK
+    executable than the invocation actually resolved (context link intact)."""
+    r = load(rc)
+    r["artefacts"]["observed"]["executableSha256"] = "c" * 64
+    dump(rc, r)
 
 
 def m_a08b(work, rc, cc, ex, ob):
