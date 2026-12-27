@@ -1,0 +1,69 @@
+{
+ "act": "ACT-CLINEMM-OPD-01-C9-C2-C15-P-PLUS-RESIDUAL-MUTANT-AND-PROOF-RECEIPT-CLOSURE-01",
+ "all_pass": true,
+ "controls": [
+  {
+   "admitted": false,
+   "control": "N1_actual_c14_summary_missing_exits",
+   "expect_admitted": false,
+   "pass": true,
+   "reasons": [
+    "verify/opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy:no observed integer process exit (exit=None)",
+    "verify/opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy:invocation not completed",
+    "verify/opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy:not successful",
+    "verify/opd01c9c2c12.p-plus-executor-admission-successor.dfy:no observed integer process exit (exit=None)",
+    "verify/opd01c9c2c12.p-plus-executor-admission-successor.dfy:invocation not completed"
+   ]
+  },
+  {
+   "admitted": false,
+   "control": "N2_nonzero_exit_with_zero_error_summary",
+   "expect_admitted": false,
+   "pass": true,
+   "reasons": [
+    "verify/opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy:nonzero process exit 4"
+   ]
+  },
+  {
+   "admitted": false,
+   "control": "N3_duplicate_module_count_only",
+   "expect_admitted": false,
+   "pass": true,
+   "reasons": [
+    "verify:duplicate_modules=['opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy']",
+    "verify:missing_modules=['opd01c9c2c9.registered-bound-start-successor.harness.dfy']",
+    "module_not_in_both_subcommands:opd01c9c2c9.registered-bound-start-successor.harness.dfy"
+   ]
+  },
+  {
+   "admitted": false,
+   "control": "N4_unexpected_module",
+   "expect_admitted": false,
+   "pass": true,
+   "reasons": [
+    "audit:missing_modules=['opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy']",
+    "audit:unexpected_modules=['opd01c9c2c99.not-a-real-module.dfy']",
+    "module_not_in_both_subcommands:opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy",
+    "module_not_in_both_subcommands:opd01c9c2c99.not-a-real-module.dfy"
+   ]
+  },
+  {
+   "admitted": false,
+   "control": "N5_uncompleted_invocation",
+   "expect_admitted": false,
+   "pass": true,
+   "reasons": [
+    "verify/opd01c9c2c12.p-plus-executor-admission-successor.harness.dfy:invocation not completed"
+   ]
+  },
+  {
+   "admitted": true,
+   "control": "P1_c15_exact_17_verify_17_audit",
+   "expect_admitted": true,
+   "pass": true,
+   "reasons": []
+  }
+ ],
+ "required_roster_count": 17,
+ "validator": "evidence/validate-w2.py"
+}
