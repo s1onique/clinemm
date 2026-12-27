@@ -284,6 +284,10 @@ interface RuntimeRow {
 	 */
 	readonly latchAfter: boolean
 	readonly latchBasis: string
+	/** C15 — the latch fields are justified BEHAVIOURAL INFERENCE, never a private host read. */
+	readonly latchInferenceClass: string
+	/** C15 — true when THIS consideration produced NO receiving (e.g. a later turn). */
+	readonly receivingAbsentForConsideration: boolean
 	/**
 	 * C14 — attempts attributable to THIS row's consideration boundary (for a
 	 * replay: the delta across the repeated delivery; for a subsequent turn: the
@@ -650,17 +654,35 @@ async function drive(opts: {
 	}
 	const attemptContexts: AttemptContext[] = []
 	const attemptsByTurn: Record<string, number> = {}
+	// C15 — PER-TURN receiving observations. A later canonical turn's no-attempt
+	// consideration must be distinguishable from the FIRST turn's original receipt.
+	const returnedByTurn: Record<string, ReturnedOutcome | null> = {}
+	const readbackByTurn: Record<string, IndependentReadback | null> = {}
+	const commitsByTurn: Record<string, number> = {}
+	// C15 — actual canonical turn-start identities observed at the canonical seam,
+	// in order (independently observed, never derived from the allocation receipt).
+	const canonicalTurnIdentities: Array<{ runId: string | null; round: number | null }> = []
+	// C15 — the ACTUAL pre-state at each canonical turn consideration (captured by
+	// the raw listener BEFORE the production round feed for that turn runs).
+	const turnPreStates: Record<string, C9SnapshotProjection> = {}
+	const turnPreGenuine: Record<string, boolean> = {}
+	const turnPreSelected: Record<string, string | null> = {}
 	const turnKey = (t: { runId: string | null; round: number | null }): string => `${t.runId ?? ""}#${t.round ?? ""}`
-	// biome-ignore lint/suspicious/noExplicitAny: observation wrapper on the production method
-	;(coordinator as any).selectItem = (itemId: string, options?: { runtimeOwnedScheduling?: boolean }) => {
+	// C15 — a NAMED observer wrapper, so its identity can be PROVEN stable across
+	// the run AND the replay. (C14 restored `selectItem` BEFORE the replay, which
+	// made a selection made during the replay unobservable.)
+	const selectionObserverWrapper = (itemId: string, options?: { runtimeOwnedScheduling?: boolean }) => {
 		const hostOwned = options?.runtimeOwnedScheduling === true
+		// C15 — the invocation-time turn key, captured BEFORE any await so that the
+		// async outcome handler attributes the result to THIS invocation's turn.
+		const key = turnKey(currentTurn)
 		if (hostOwned) {
 			// The attempt is counted at INVOCATION (before the outcome is known),
 			// so a kernel refusal still records a real attempt.
 			hostAllocationAttempts += 1
 			attemptContexts.push({ requestedItemId: itemId, runId: currentTurn.runId, round: currentTurn.round, hostOwned })
-			const key = turnKey(currentTurn)
 			attemptsByTurn[key] = (attemptsByTurn[key] ?? 0) + 1
+			commitsByTurn[key] = (commitsByTurn[key] ?? 0) + 0
 			if (opts.refusalControl) {
 				// C14 — TEST-ONLY SYNTHETIC REFUSAL RECEIVING CONTROL at the existing
 				// transparent selectItem DI wrapper. The real incumbent response
@@ -682,6 +704,9 @@ async function drive(opts: {
 					revision: snapshot.revision,
 					transitionId: snapshot.lastTransitionId ?? null,
 				}
+				// C15 — per-turn receiving record for THIS latent consideration's turn.
+				returnedByTurn[key] = returnedOutcome
+				readbackByTurn[key] = independentReadback
 				return Promise.resolve({
 					kind: "refused",
 					violation: "synthetic_receiving_control_refusal_at_selectItem_DI_wrapper",
@@ -699,7 +724,10 @@ async function drive(opts: {
 					effect?: { kind?: string }
 					model?: { activeItemId?: string | null; revision?: number; lastTransitionId?: string | null }
 				}) => {
-					if (result.kind === "committed") hostAllocationCommits += 1
+					if (result.kind === "committed") {
+						hostAllocationCommits += 1
+						commitsByTurn[key] = (commitsByTurn[key] ?? 0) + 1
+					}
 					returnedOutcome = {
 						requestedItemId: itemId,
 						returnedKind: result.kind,
@@ -715,12 +743,19 @@ async function drive(opts: {
 						revision: readback.revision,
 						transitionId: readback.lastTransitionId ?? null,
 					}
+					// C15 — per-turn receiving record for THIS consideration's turn.
+					returnedByTurn[key] = returnedOutcome
+					readbackByTurn[key] = independentReadback
 				},
 				() => undefined,
 			)
 		}
 		return outcome
 	}
+	// C15 — install the NAMED transparent observer on the production method. It is
+	// restored in the OUTER finally that covers the run, the settle AND the replay.
+	// biome-ignore lint/suspicious/noExplicitAny: install the transparent observer on the production method
+	;(coordinator as any).selectItem = selectionObserverWrapper
 
 	const ownerAtProviderDispatch: Array<string | null> = []
 	const revisionAtProviderDispatch: number[] = []
@@ -776,6 +811,13 @@ async function drive(opts: {
 				}
 				canonicalTurnStartedObserved += 1
 				if (canonicalRunId === null && typeof event.snapshot?.runId === "string") canonicalRunId = event.snapshot.runId
+				// C15 — record EVERY canonical turn-start identity (in order), so a
+				// LATER turn's identity is an actual observed identity (not the pinned
+				// first round). `event.iteration` is the runtime's own turn ordinal.
+				canonicalTurnIdentities.push({
+					runId: typeof event.snapshot?.runId === "string" ? event.snapshot.runId : canonicalRunId,
+					round: typeof event.iteration === "number" ? event.iteration : null,
+				})
 			}
 			observedEvents.push(event)
 		},
@@ -785,87 +827,127 @@ async function drive(opts: {
 	let unexpectedError: string | null = null
 	let unsubscribe: () => void = () => undefined
 	let rawOff: () => void = () => undefined
+	// C15 — the transparent observer MUST stay installed across the run, the
+	// settle AND the replay. (C14 restored `selectItem` BEFORE the replay, which
+	// made a selection made during the replay unobservable.) The exact production
+	// method is restored in the OUTER finally below, which covers run + settle +
+	// replay even on an exception.
+	let replayObservation: Record<string, unknown> | null = null
 	try {
-		const { AgentRuntime } = await import("@cline/agents")
-		// biome-ignore lint/suspicious/noExplicitAny: dynamically imported runtime constructor
-		const runtime = new (AgentRuntime as any)({
-			model,
-			tools: [ledgerTool, inspectGitTool],
-			hooks,
-			sessionId: opts.sessionId,
-		})
-		// C14 — direct raw runtime listener registered BEFORE the canonical
-		// subscription, so the receiving call's turn identity is captured at the
-		// moment a host-owned attempt is invoked (independent of the expected
-		// binding captured later at the canonical seam).
-		// biome-ignore lint/suspicious/noExplicitAny: runtime.subscribe is not in the public type
-		rawOff = (runtime as any).subscribe((event: AgentRuntimeEvent) => {
-			const e = event as AgentRuntimeEvent & { iteration?: number; snapshot?: { runId?: string } }
-			if (e.type === "run-started" && typeof e.snapshot?.runId === "string") {
-				currentTurn = { runId: e.snapshot.runId, round: null }
-			}
-			if (e.type === "turn-started") {
-				const runId = typeof e.snapshot?.runId === "string" ? e.snapshot.runId : currentTurn.runId
-				const round = typeof e.iteration === "number" ? e.iteration : null
-				currentTurn = { runId, round }
-				turnStartedDeliveries += 1
-			}
-		})
-		unsubscribe = subscribeCanonicalRuntimeEventsToShadow(
-			{
-				subscribeRuntimeEvents: (listener: (sessionId: string, event: AgentRuntimeEvent) => void) => {
-					// biome-ignore lint/suspicious/noExplicitAny: runtime.subscribe is not in the public type
-					const off = (runtime as any).subscribe((event: AgentRuntimeEvent) => listener(opts.sessionId, event))
-					return typeof off === "function" ? off : () => undefined
+		try {
+			const { AgentRuntime } = await import("@cline/agents")
+			// biome-ignore lint/suspicious/noExplicitAny: dynamically imported runtime constructor
+			const runtime = new (AgentRuntime as any)({
+				model,
+				tools: [ledgerTool, inspectGitTool],
+				hooks,
+				sessionId: opts.sessionId,
+			})
+			// C14 — direct raw runtime listener registered BEFORE the canonical
+			// subscription, so the receiving call's turn identity is captured at the
+			// moment a host-owned attempt is invoked (independent of the expected
+			// binding captured later at the canonical seam).
+			// biome-ignore lint/suspicious/noExplicitAny: runtime.subscribe is not in the public type
+			rawOff = (runtime as any).subscribe((event: AgentRuntimeEvent) => {
+				const e = event as AgentRuntimeEvent & { iteration?: number; snapshot?: { runId?: string } }
+				if (e.type === "run-started" && typeof e.snapshot?.runId === "string") {
+					currentTurn = { runId: e.snapshot.runId, round: null }
+				}
+				if (e.type === "turn-started") {
+					const runId = typeof e.snapshot?.runId === "string" ? e.snapshot.runId : currentTurn.runId
+					const round = typeof e.iteration === "number" ? e.iteration : null
+					currentTurn = { runId, round }
+					turnStartedDeliveries += 1
+					// C15 — the ACTUAL pre-state at THIS canonical turn's consideration,
+					// captured BEFORE the production round feed for this turn runs. (The
+					// raw listener is registered before the canonical subscription.)
+					const tk = turnKey({ runId, round })
+					try {
+						const preModel = binding.coordinator.model()
+						turnPreStates[tk] = c9Project(preModel)
+						turnPreGenuine[tk] = isGenuineInitialLedgerState(preModel)
+						const decision = selectUniqueInitialTarget(preModel)
+						turnPreSelected[tk] = decision.kind === "unique" ? decision.itemId : null
+					} catch {
+						// A turn whose pre-state cannot be read contributes no stage pre-state.
+					}
+				}
+			})
+			unsubscribe = subscribeCanonicalRuntimeEventsToShadow(
+				{
+					subscribeRuntimeEvents: (listener: (sessionId: string, event: AgentRuntimeEvent) => void) => {
+						// biome-ignore lint/suspicious/noExplicitAny: runtime.subscribe is not in the public type
+						const off = (runtime as any).subscribe((event: AgentRuntimeEvent) => listener(opts.sessionId, event))
+						return typeof off === "function" ? off : () => undefined
+					},
 				},
-			},
-			wiring,
-			opts.sessionId,
-		)
-		// biome-ignore lint/suspicious/noExplicitAny: run() is the runtime's public entry point
-		await (runtime as any).run(OBJECTIVE)
-	} catch (error) {
-		runtimeOutcome = "threw"
-		unexpectedError = error instanceof Error ? `${error.name}: ${error.message}` : String(error)
+				wiring,
+				opts.sessionId,
+			)
+			// biome-ignore lint/suspicious/noExplicitAny: run() is the runtime's public entry point
+			await (runtime as any).run(OBJECTIVE)
+		} catch (error) {
+			runtimeOutcome = "threw"
+			unexpectedError = error instanceof Error ? `${error.name}: ${error.message}` : String(error)
+		} finally {
+			unsubscribe()
+			rawOff()
+		}
+
+		await settleAfterRun(opts.sessionId, binding)
+
+		// C14/C15 — REPLAY: re-deliver the SAME activation/run/round identity through
+		// the ACTUAL production round-feed function the canonical `turn-started`
+		// subscription calls (`feedTaskWorkLedgerRuntimeRound`). The repeated
+		// delivery is measured as a delta across the actual call, WITH THE OBSERVER
+		// STILL INSTALLED.
+		if (opts.replayFeed) {
+			// C15 — PROVE the observation window is active BEFORE measuring: the
+			// installed production method IS our named wrapper (actual method
+			// identity), and that wrapper has already observed a legitimate invocation
+			// (the genuine first attempt). No production retry is invented.
+			const observerInstalledAtReplayStart =
+				// biome-ignore lint/suspicious/noExplicitAny: observe the installed method identity
+				(coordinator as any).selectItem === selectionObserverWrapper
+			const wrapperObservedLegitimateInvocation = hostAllocationAttempts > 0
+			const beforeAttempts = hostAllocationAttempts
+			const beforeCommits = hostAllocationCommits
+			const beforeCharged = JSON.stringify(binding.coordinator.model().items.map((entry) => [...entry.chargedRoundIds]))
+			const beforeStateProjectionAtReplay = c9Project(binding.coordinator.model())
+			const replayIdentity = { runId: canonicalRunId, round: canonicalRound }
+			const disposition = await Promise.resolve(
+				feedTaskWorkLedgerRuntimeRound(opts.sessionId, replayIdentity.round ?? 1, replayIdentity.runId ?? undefined),
+			)
+			await settleAfterRun(opts.sessionId, binding)
+			const observerInstalledAtReplayEnd =
+				// biome-ignore lint/suspicious/noExplicitAny: observe the installed method identity
+				(coordinator as any).selectItem === selectionObserverWrapper
+			const afterCharged = JSON.stringify(binding.coordinator.model().items.map((entry) => [...entry.chargedRoundIds]))
+			replayObservation = {
+				observerInstalledAtReplayStart,
+				observerInstalledAtReplayEnd,
+				wrapperObservedLegitimateInvocation,
+				stateBeforeReplay: beforeStateProjectionAtReplay,
+				stateAfterReplay: c9Project(binding.coordinator.model()),
+				replayIdentity,
+				disposition:
+					disposition === null
+						? null
+						: {
+								charged: disposition.charged,
+								quantumAdvanced: disposition.quantumAdvanced ?? null,
+								reason: disposition.reason ?? null,
+							},
+				attemptsDelta: hostAllocationAttempts - beforeAttempts,
+				commitsDelta: hostAllocationCommits - beforeCommits,
+				chargedRoundsBefore: JSON.parse(beforeCharged) as unknown,
+				chargedRoundsAfter: JSON.parse(afterCharged) as unknown,
+			}
+		}
 	} finally {
-		unsubscribe()
-		rawOff()
+		// C15 — restore the EXACT production method, covering run + settle + replay.
 		// biome-ignore lint/suspicious/noExplicitAny: restore the production method
 		;(coordinator as any).selectItem = originalSelectItem
-	}
-
-	await settleAfterRun(opts.sessionId, binding)
-
-	// C14 — REPLAY: re-deliver the SAME activation/run/round identity through the
-	// ACTUAL production round-feed function the canonical `turn-started`
-	// subscription calls (`feedTaskWorkLedgerRound`). The repeated delivery is
-	// measured as a delta across the actual call.
-	let replayObservation: Record<string, unknown> | null = null
-	if (opts.replayFeed) {
-		const beforeAttempts = hostAllocationAttempts
-		const beforeCommits = hostAllocationCommits
-		const beforeCharged = JSON.stringify(binding.coordinator.model().items.map((entry) => [...entry.chargedRoundIds]))
-		const replayIdentity = { runId: canonicalRunId, round: canonicalRound }
-		const disposition = await Promise.resolve(
-			feedTaskWorkLedgerRuntimeRound(opts.sessionId, replayIdentity.round ?? 1, replayIdentity.runId ?? undefined),
-		)
-		await settleAfterRun(opts.sessionId, binding)
-		const afterCharged = JSON.stringify(binding.coordinator.model().items.map((entry) => [...entry.chargedRoundIds]))
-		replayObservation = {
-			replayIdentity,
-			disposition:
-				disposition === null
-					? null
-					: {
-							charged: disposition.charged,
-							quantumAdvanced: disposition.quantumAdvanced ?? null,
-							reason: disposition.reason ?? null,
-						},
-			attemptsDelta: hostAllocationAttempts - beforeAttempts,
-			commitsDelta: hostAllocationCommits - beforeCommits,
-			chargedRoundsBefore: JSON.parse(beforeCharged) as unknown,
-			chargedRoundsAfter: JSON.parse(afterCharged) as unknown,
-		}
 	}
 
 	const committed = binding.coordinator.model()
@@ -916,23 +998,41 @@ async function drive(opts: {
 		}
 	}
 
-	// C14 — attempt attribution for THIS row's consideration boundary.
+	// C14/C15 — attempt attribution for THIS row's consideration boundary.
 	const scope = opts.considerationAttemptScope ?? "total"
+	// C15 — the ACTUAL canonical turn identity this row's consideration models. For
+	// a NEXT-round consideration ("after-first-turn") it is the ACTUAL later
+	// canonical turn identity — never the pinned first round. Otherwise it is the
+	// canonical first-turn identity.
+	const firstCanonicalTurn = canonicalTurnIdentities.length > 0 ? canonicalTurnIdentities[0]! : null
+	const lastCanonicalTurn =
+		canonicalTurnIdentities.length > 0 ? canonicalTurnIdentities[canonicalTurnIdentities.length - 1]! : null
+	const consideredCanonicalTurn = scope === "after-first-turn" ? lastCanonicalTurn : firstCanonicalTurn
+	const consideredTurnKey = consideredCanonicalTurn ? turnKey(consideredCanonicalTurn) : null
+	// C15 — a NEXT-round consideration had NO host attempt on THAT turn (observer
+	// active), so it carries NO receiving evidence on this consideration.
+	const receivingAbsentForConsideration = scope === "after-first-turn"
 	let attemptsThisConsideration: number
 	let commitsThisConsideration: number
 	if (scope === "replay-delta") {
 		attemptsThisConsideration = Number((replayObservation?.attemptsDelta as number | undefined) ?? 0)
 		commitsThisConsideration = Number((replayObservation?.commitsDelta as number | undefined) ?? 0)
 	} else if (scope === "after-first-turn") {
-		const firstKey = attemptContexts.length > 0 ? turnKey(attemptContexts[0]!) : null
-		attemptsThisConsideration = Object.entries(attemptsByTurn)
-			.filter(([key]) => key !== firstKey)
-			.reduce((sum, [, n]) => sum + n, 0)
-		commitsThisConsideration = Math.max(0, hostAllocationCommits - Math.max(0, hostAllocationCommitsAtFirstDispatch))
+		attemptsThisConsideration = consideredTurnKey !== null ? (attemptsByTurn[consideredTurnKey] ?? 0) : 0
+		commitsThisConsideration = consideredTurnKey !== null ? (commitsByTurn[consideredTurnKey] ?? 0) : 0
 	} else {
 		attemptsThisConsideration = hostAllocationAttempts
 		commitsThisConsideration = hostAllocationCommits
 	}
+	// C15 — the latch fields are JUSTIFIED BEHAVIOURAL INFERENCE, not a private
+	// direct read of host state: `latchBefore` is the historical premise supplied
+	// by the scenario (the frozen host sets `initialAllocationAttempted = true`
+	// BEFORE the await at session-host.ts:6143, and a refusal never retries);
+	// `latchAfter` is the inference that the latch is now set, established from the
+	// observed consideration (a real attempt invocation, or zero new attempts while
+	// genuine eligibility and activation are conserved). Never derived from commit
+	// counts or oracle output.
+	const latchInferenceClass = "BEHAVIORAL_INFERENCE_NOT_PRIVATE_HOST_READ"
 	const latchBefore = opts.latchBefore === true
 	const latchAfter = latchBefore || attemptsThisConsideration > 0
 	const latchBasis =
@@ -961,7 +1061,7 @@ async function drive(opts: {
 					round: firstAttemptContext.round,
 				}
 			: null
-	const receivingBinding: ObservedBinding | null =
+	const receivingBindingComputed: ObservedBinding | null =
 		receivingOutcome?.returnedTransitionId && roundIdentity
 			? {
 					sessionId: receivingOutcome.returnedTransitionId.split(":")[0] ?? null,
@@ -979,10 +1079,37 @@ async function drive(opts: {
 						round: roundIdentity.round,
 					}
 				: attemptReceiving
+	// C15 — a NEXT-round consideration had NO receiving; its receiving binding is
+	// ABSENT (never the original first-turn receipt).
+	const receivingBinding: ObservedBinding | null = receivingAbsentForConsideration ? null : receivingBindingComputed
+
+	// C15 — STAGE-SPECIFIC before projection for the modelled consideration. For a
+	// NEXT-round consideration this is the ACTUAL pre-state captured at that
+	// canonical turn (not the pre-run image).
+	const stagePreProjection =
+		receivingAbsentForConsideration && consideredTurnKey !== null ? (turnPreStates[consideredTurnKey] ?? null) : null
+	const rowBeforeStateProjection = stagePreProjection ?? beforeStateProjection
+	const rowBeforeStateGenuineInitial =
+		receivingAbsentForConsideration && consideredTurnKey !== null
+			? (turnPreGenuine[consideredTurnKey] ?? beforeStateGenuineInitial)
+			: beforeStateGenuineInitial
+	const rowSelectedCandidate =
+		receivingAbsentForConsideration && consideredTurnKey !== null
+			? (turnPreSelected[consideredTurnKey] ?? null)
+			: initialDecision.kind === "unique"
+				? initialDecision.itemId
+				: null
 
 	const extraObservations: Record<string, unknown> = {
 		attemptContexts,
 		attemptsByTurn,
+		returnedByTurn,
+		readbackByTurn,
+		commitsByTurn,
+		canonicalTurnIdentities,
+		turnPreStates,
+		turnPreGenuine,
+		turnPreSelected,
 		turnStartedDeliveries,
 		canonicalTurnStartedObserved,
 		observedEventTypes: observedEvents.map((entry) => entry.type),
@@ -999,8 +1126,8 @@ async function drive(opts: {
 		variant: opts.variant,
 		iwadRequested: opts.iwadOn,
 		effectiveIwad,
-		beforeStateGenuineInitial,
-		selectedCandidate: initialDecision.kind === "unique" ? initialDecision.itemId : null,
+		beforeStateGenuineInitial: rowBeforeStateGenuineInitial,
+		selectedCandidate: rowSelectedCandidate,
 		bindingIdentity: {
 			sessionId: opts.sessionId,
 			taskId,
@@ -1016,6 +1143,8 @@ async function drive(opts: {
 		latchBefore,
 		latchAfter,
 		latchBasis,
+		latchInferenceClass,
+		receivingAbsentForConsideration,
 		initialAllocationAttemptsThisConsideration: attemptsThisConsideration,
 		initialAllocationCommitsThisConsideration: commitsThisConsideration,
 		modelSelectProposals,
@@ -1030,15 +1159,16 @@ async function drive(opts: {
 		inspectGitExecutorEntries,
 		runtimeOutcome,
 		unexpectedError,
-		beforeStateProjection,
+		beforeStateProjection: rowBeforeStateProjection,
 		// INDEPENDENT EXPECTED binding: real attach identity + the runtime's OWN
-		// canonical run/round observed at the canonical seam.
+		// canonical run/round observed at the canonical seam. For a NEXT-round
+		// consideration (C15) this is the ACTUAL later canonical turn identity.
 		expectedBinding: {
 			sessionId: opts.sessionId,
 			taskId,
 			activation: activationEngineeringRevision,
-			runId: canonicalRunId,
-			round: canonicalRound,
+			runId: consideredCanonicalTurn ? consideredCanonicalTurn.runId : canonicalRunId,
+			round: consideredCanonicalTurn ? consideredCanonicalTurn.round : canonicalRound,
 		},
 		receivingBinding,
 		extraObservations,
@@ -1345,8 +1475,17 @@ describe("IWAD-01-C14 F4B — refusal and latch/at-most-once", () => {
 			commitsDelta: number
 			chargedRoundsBefore: unknown
 			chargedRoundsAfter: unknown
+			observerInstalledAtReplayStart: boolean
+			observerInstalledAtReplayEnd: boolean
+			wrapperObservedLegitimateInvocation: boolean
 		} | null
 		expect(replay).not.toBeNull()
+		// C15 — the observation window is PROVEN active across the replay: the
+		// installed method IS the named observer wrapper, which already observed the
+		// legitimate first attempt. So the zero delta is a MEASURED zero, not blindness.
+		expect(replay?.observerInstalledAtReplayStart).toBe(true)
+		expect(replay?.observerInstalledAtReplayEnd).toBe(true)
+		expect(replay?.wrapperObservedLegitimateInvocation).toBe(true)
 		expect(row.hostAllocationAttempts).toBe(1)
 		expect(row.initialAllocationAttemptsThisConsideration).toBe(0)
 		expect(row.hostAllocationCommitsAfterRun).toBe(0)
@@ -1383,6 +1522,26 @@ describe("IWAD-01-C14 F4B — refusal and latch/at-most-once", () => {
 
 		const attemptsByTurn = row.extraObservations.attemptsByTurn as Record<string, number>
 		expect(Object.values(attemptsByTurn).reduce((a, b) => a + b, 0)).toBe(1)
+		// C15 — NEXT-round IDENTITY: the modelled consideration is the ACTUAL later
+		// canonical turn (not the pinned first round), with NO receiving on that
+		// consideration and the original first-turn receipt no longer substituted.
+		const canonicalTurns = row.extraObservations.canonicalTurnIdentities as Array<{
+			runId: string | null
+			round: number | null
+		}>
+		expect(canonicalTurns.length).toBeGreaterThanOrEqual(2)
+		const firstTurn = canonicalTurns[0]!
+		const nextTurn = canonicalTurns[canonicalTurns.length - 1]!
+		expect(nextTurn.round).not.toBe(firstTurn.round)
+		expect(row.receivingAbsentForConsideration).toBe(true)
+		expect(row.receivingBinding).toBeNull()
+		expect(row.expectedBinding?.runId).toBe(nextTurn.runId)
+		expect(row.expectedBinding?.round).toBe(nextTurn.round)
+		expect(row.latchInferenceClass).toBe("BEHAVIORAL_INFERENCE_NOT_PRIVATE_HOST_READ")
+		// Initial genuine enabled opportunity + actual first attempt preserved.
+		expect(row.effectiveIwad).toBe(true)
+		expect(row.beforeStateGenuineInitial).toBe(true)
+		expect(row.selectedCandidate).toBe(EXPECTED_OWNER)
 		expect(row.hostAllocationAttempts).toBe(1)
 		expect(row.initialAllocationAttemptsThisConsideration).toBe(0)
 		expect(row.initialAllocationCommitsThisConsideration).toBe(0)
@@ -1415,8 +1574,15 @@ describe("IWAD-01-C14 F4B — refusal and latch/at-most-once", () => {
 			commitsDelta: number
 			chargedRoundsBefore: unknown
 			chargedRoundsAfter: unknown
+			observerInstalledAtReplayStart: boolean
+			observerInstalledAtReplayEnd: boolean
+			wrapperObservedLegitimateInvocation: boolean
 		} | null
 		expect(replay).not.toBeNull()
+		// C15 — observation window PROVEN active across the positive replay too.
+		expect(replay?.observerInstalledAtReplayStart).toBe(true)
+		expect(replay?.observerInstalledAtReplayEnd).toBe(true)
+		expect(replay?.wrapperObservedLegitimateInvocation).toBe(true)
 		expect(row.effectiveIwad).toBe(true)
 		expect(row.beforeStateGenuineInitial).toBe(true)
 		expect(row.hostAllocationAttempts).toBe(1)
@@ -1742,6 +1908,64 @@ describe("IWAD-01-C14 R-F4CQ — invalid qualification receipt controls (SYNTHET
 		]
 		for (const control of rows) observedSyntheticRows.push(control)
 		expect(observedSyntheticRows.map((entry) => entry.rowId)).toEqual([...DECLARED_SYNTHETIC_ROSTER])
+	})
+})
+
+// ---------------------------------------------------------------------------
+// C15 — OBSERVER-LIFETIME SENSITIVITY CONTROL (measurement only).
+//
+// Demonstrates EXECUTABLY that the C14 defect made the replay observation blind:
+// a counting wrapper installed on the production method observes a host-owned
+// invocation, but once the method is RESTORED (exactly what C14 did before the
+// replay) the SAME invocation is NOT observed. This is a measurement-sensitivity
+// control on a throwaway session — NOT a production retry, NOT runtime evidence.
+// ---------------------------------------------------------------------------
+async function observerLifetimeSensitivity(): Promise<Record<string, unknown>> {
+	const sensitivitySession = "SESSION-IWAD01C15-OBSERVER-LIFETIME-SENSITIVITY"
+	const binding = await attachTaskWorkLedgerForStartedSession({
+		sessionId: sensitivitySession,
+		objective: OBJECTIVE,
+		mode: "act",
+		completionCondition: null,
+		sessionsDir,
+		workspaceRoots: [repoRoot],
+	})
+	if (!binding) throw new Error("the sensitivity control requires an attached TWL binding")
+	attachedSessions.add(sensitivitySession)
+	const coordinator = binding.coordinator
+	const original = coordinator.selectItem.bind(coordinator)
+	let observed = 0
+	const wrapper = (itemId: string, options?: { runtimeOwnedScheduling?: boolean }) => {
+		if (options?.runtimeOwnedScheduling === true) observed += 1
+		return original(itemId, options)
+	}
+	// biome-ignore lint/suspicious/noExplicitAny: install the counting wrapper on the production method
+	;(coordinator as any).selectItem = wrapper
+	const installedIdentityIsWrapper =
+		// biome-ignore lint/suspicious/noExplicitAny: observe the installed method identity
+		(coordinator as any).selectItem === wrapper
+	await Promise.resolve(coordinator.selectItem("root", { runtimeOwnedScheduling: true }))
+	const observedWhileInstalled = observed
+	// Restore EARLY (exactly the C14 defect) — the same invocation is now blind.
+	// biome-ignore lint/suspicious/noExplicitAny: restore the production method
+	;(coordinator as any).selectItem = original
+	const beforeEarlyRestore = observed
+	await Promise.resolve(coordinator.selectItem("root", { runtimeOwnedScheduling: true }))
+	const observedAfterEarlyRestore = observed - beforeEarlyRestore
+	const identityIsOriginalAfterRestore =
+		// biome-ignore lint/suspicious/noExplicitAny: observe the installed method identity
+		(coordinator as any).selectItem === original
+	return { installedIdentityIsWrapper, observedWhileInstalled, observedAfterEarlyRestore, identityIsOriginalAfterRestore }
+}
+
+describe("IWAD-01-C15 observer-lifetime sensitivity control (measurement only)", () => {
+	it("an installed observer counts a host-owned invocation, but an EARLY-RESTORED observer is blind to the same invocation", async () => {
+		const result = await observerLifetimeSensitivity()
+		console.log("[IWAD01-C15][observer-lifetime-sensitivity]", JSON.stringify(result, null, 2))
+		expect(result.installedIdentityIsWrapper).toBe(true)
+		expect(result.observedWhileInstalled).toBe(1)
+		expect(result.observedAfterEarlyRestore).toBe(0)
+		expect(result.identityIsOriginalAfterRestore).toBe(true)
 	})
 })
 

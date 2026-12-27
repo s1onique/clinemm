@@ -337,6 +337,50 @@ for (const row of rows) {
 		? "none"
 		: `unique:${String(row.selectedCandidate)}`
 
+	// C15 — REPLAY-WINDOW integrity. A replay delta is only evidence when the
+	// observation window was PROVEN active: the installed production method WAS the
+	// named observer wrapper AND that wrapper had already observed a legitimate
+	// invocation. A counter that cannot observe the replay is not evidence. (Closes
+	// the C14 defect where `selectItem` was restored BEFORE the replay.)
+	const replayObs = (row.extraObservations as Record<string, unknown> | undefined)?.replay as
+		| Record<string, unknown>
+		| null
+		| undefined
+	if (replayObs != null) {
+		if (replayObs.observerInstalledAtReplayStart !== true) {
+			fails.push(`${id}: replay observation window NOT proven active at replay start (observer method identity)`)
+		}
+		if (replayObs.observerInstalledAtReplayEnd !== true) {
+			fails.push(`${id}: replay observation window NOT proven active at replay end (observer method identity)`)
+		}
+		if (replayObs.wrapperObservedLegitimateInvocation !== true) {
+			fails.push(`${id}: replay wrapper never observed a legitimate invocation (a blind counter is not evidence)`)
+		}
+	}
+	// C15 — NEXT-round IDENTITY integrity. A no-receiving consideration must carry
+	// the ACTUAL later canonical turn identity (never the pinned first round) and
+	// ABSENT receiving (never the original first-turn receipt).
+	if (row.receivingAbsentForConsideration === true) {
+		if (row.receivingBinding != null) {
+			fails.push(`${id}: no-receiving consideration carries a receivingBinding (repeats the original receipt)`)
+		}
+		const turns = (((row.extraObservations as Record<string, unknown> | undefined)?.canonicalTurnIdentities ??
+			[]) as Array<{ runId: string | null; round: number | null }>) ?? []
+		const firstTurn = turns.length > 0 ? turns[0]! : null
+		const actualNextTurn = turns.length > 1 ? turns[turns.length - 1]! : null
+		const eb = row.expectedBinding as { runId?: string | null; round?: number | null } | null | undefined
+		if (actualNextTurn === null) {
+			fails.push(`${id}: no actual next canonical turn identity was observed for a next-round consideration`)
+		} else if (eb == null || eb.round !== actualNextTurn.round || eb.runId !== actualNextTurn.runId) {
+			fails.push(
+				`${id}: expectedBinding does not match the actual next canonical turn (got round=${String(eb?.round)} run=${String(eb?.runId)} expected round=${String(actualNextTurn.round)} run=${String(actualNextTurn.runId)})`,
+			)
+		}
+		if (firstTurn !== null && actualNextTurn !== null && actualNextTurn.round === firstTurn.round) {
+			fails.push(`${id}: next-round identity is not distinct from the first round`)
+		}
+	}
+
 	const checks: Array<[string, string, string]> = [
 		["genuine", String(o.genuine), String(observedGenuine)],
 		["select", o.select, observedSelect],

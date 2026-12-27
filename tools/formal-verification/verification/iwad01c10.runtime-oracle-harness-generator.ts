@@ -108,6 +108,9 @@ interface RuntimeRow {
 	/** C14 — the observed post-latch state (behavioural equivalent). */
 	latchAfter?: boolean
 	latchBasis?: string
+	latchInferenceClass?: string
+	/** C15 — true when THIS consideration produced NO receiving (a later turn). */
+	receivingAbsentForConsideration?: boolean
 	initialAllocationAttemptsThisConsideration?: number
 	committedActiveItemId: string | null
 	admissions: Array<{ toolName: string; skipped: boolean; ownerAtAdmission: string | null }>
@@ -299,8 +302,24 @@ for (const row of rows) {
 	const hadAttempt = typeof row.hostAllocationAttempts === "number" && row.hostAllocationAttempts > 0
 	const committed = row.returnedOutcome?.returnedKind === "committed"
 	const hadReceiving = row.returnedOutcome != null || row.independentReadback != null
-	const requiresReceiving = hadAttempt || hadReceiving
+	// C15 — a NEXT-round consideration is a NO-ATTEMPT consideration: the observed
+	// total counters still reflect the EARLIER consideration, but THIS consideration
+	// produced no receiving. Its receiving binding is ABSENT and the model ignores
+	// the receipt (the latched branch `st.attempted`). An inert non-committing
+	// sentinel is therefore the ONLY honest receipt encoding, and ONLY here.
+	const receivingAbsentForConsideration = row.receivingAbsentForConsideration === true
+	const requiresReceiving = (hadAttempt || hadReceiving) && !receivingAbsentForConsideration
 	const rb = row.receivingBinding
+	if (receivingAbsentForConsideration) {
+		if (row.latchBefore !== true) {
+			throw new Error(
+				`row ${row.rowId}: a no-receiving consideration is only valid on the latched branch (the model must ignore the sentinel receipt)`,
+			)
+		}
+		if (rb != null) {
+			throw new Error(`row ${row.rowId}: a no-receiving consideration must NOT carry a receivingBinding`)
+		}
+	}
 	if (requiresReceiving) {
 		if (rb == null) {
 			throw new Error(
