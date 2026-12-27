@@ -115,6 +115,14 @@ export const TOOLCHAIN_VERIFICATION_CATALOG: readonly ToolchainVerificationCatal
 		// The bounded Nix identity: documented whole-output form `nix (Nix) X.Y.Z`
 		// (optional pre-release/build suffix, mirroring the incumbent family).
 		{ tool: "nix", argv: ["--version"], identityPattern: /^nix \(Nix\) \d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/ },
+		// ACT-CLINEMM-AA-05-34-C1: the single bounded `dafny` identity. Its fixed
+		// check is `dafny --version` and the authorized observed whole-output form
+		// is a BARE numeric `X.Y.Z` (optional pre-release/build suffix, mirroring
+		// the incumbent numeric family). A banner (`dafny 4.11.0`), another brand,
+		// a `v`-prefix, a short `X.Y` spelling, empty output, a multiline usage
+		// dump or trailing text are all REJECTED — and a version string NEVER
+		// authenticates the binary.
+		{ tool: "dafny", argv: ["--version"], identityPattern: /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/ },
 	].map((entry) => Object.freeze({ ...entry })),
 )
 

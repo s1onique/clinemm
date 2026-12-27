@@ -269,8 +269,12 @@ function sentinelCount(file: string): number {
 describe("AA-05-27-C1 N1 — catalog and authorization", () => {
 	it("the closed catalog is exactly five fixed identities; four old entries unchanged; nix is --version only", () => {
 		const tools = TOOLCHAIN_VERIFICATION_CATALOG.map((entry) => entry.tool)
-		expect(tools).toEqual(["bun", "bunx", "node", "npx", "nix"])
-		expect(CATALOG_TOOLS).toEqual(["bun", "bunx", "node", "npx", "nix"])
+		// ACT-CLINEMM-AA-05-34-C1: the AA-05-27 five-identity closure is conserved as
+		// the PREFIX of the roster — the successor adds exactly one member (`dafny`)
+		// and nothing else.
+		expect(tools.slice(0, 5)).toEqual(["bun", "bunx", "node", "npx", "nix"])
+		expect(tools.slice(5)).toEqual(["dafny"])
+		expect(CATALOG_TOOLS.length).toBe(6)
 		// Original four entries keep their argv and identity matchers unchanged.
 		expect(TOOLCHAIN_VERIFICATION_CATALOG[0].argv).toEqual(["--version"])
 		expect(TOOLCHAIN_VERIFICATION_CATALOG[1].argv).toEqual(["--version"])
@@ -787,7 +791,8 @@ describe("AA-05-27-C1 N5 — conservation", () => {
 		}
 		// The ordinary operator action exposes exactly the authorized roster (incl nix).
 		const roster = TOOLCHAIN_VERIFICATION_CATALOG.map((entry) => entry.tool)
-		expect(roster).toEqual(["bun", "bunx", "node", "npx", "nix"])
+		expect(roster.slice(0, 5)).toEqual(["bun", "bunx", "node", "npx", "nix"])
+		expect(roster.slice(5)).toEqual(["dafny"])
 		emitObs("n5-four-regress", {
 			allFiveVerified: true,
 			roster: roster.join(","),
