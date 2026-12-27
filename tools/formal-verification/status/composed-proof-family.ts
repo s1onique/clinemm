@@ -22,6 +22,7 @@ import { ESPC02_COMPOSED_BINDING_KIND, parseEspcComposedReceipt } from "./espc02
 import { parseSdt02ComposedReceipt } from "./sdt02.composed.receipt.ts";
 import { SDT05_COMPOSED_BINDING_KIND, parseSdt05ComposedReceipt } from "./sdt05.composed.receipt.ts";
 import {
+	ESPC02_AUTHORIZED_HISTORICAL_READ_CONTEXTS,
 	ESPC02_COMPOSED_PHASE_ROSTER,
 	ESPC02_COMPOSED_RECEIPT_FILENAME,
 	ESPC02_COMPOSED_RECEIPT_SCHEMA,
@@ -29,6 +30,7 @@ import {
 	ESPC02_COMPOSED_SCOPE,
 	ESPC02_COMPOSED_SOURCE_INPUTS,
 	ESPC02_COMPOSED_SUBJECT_ID,
+	ESPC02_EVIDENCE_ROOT,
 	ESPC02_EXECUTION_OWNER_ACT_ID,
 	ESPC02_FINAL_PHASE_ID,
 } from "../verification/espc02.composed.campaign.ts";
@@ -210,6 +212,76 @@ const ESPC02_ADAPTER: ComposedProofFamilyAdapter = {
 	custodyCodePrefix: "ESPC",
 	executionOwnerAct: ESPC02_EXECUTION_OWNER_ACT_ID,
 	confinedEvidenceRoot: null,
+	// ACT-CLINEMM-ESPC-03-C1-C14-C2 — the exact-tuple historical READ context.
+	//
+	// Rebinding the fresh ESPC execution owner must not reinterpret the
+	// incumbent ACCEPTED C14 baseline under the NEW write identity. An accepted
+	// selection whose acceptance id names a previously authorized tuple is read
+	// ONLY under that exact tuple (its accepting act + that act's own confined
+	// evidence root + the exact bound execution commit/tree). A mismatched or
+	// mixed context refuses; it never falls back to the fresh identity, and it
+	// never widens to admit an arbitrary receipt. A read context is READ
+	// authority only — it never authorizes a fresh write.
+	resolveAcceptedReadContext: (selection) => {
+		const receiptPath = selection.receiptPath;
+		const acceptanceId = selection.acceptanceId;
+		if (receiptPath === null || acceptanceId === null) {
+			return {
+				ok: false,
+				reason: { code: "ESPC_ACCEPTED_READ_CONTEXT_UNRESOLVED", detail: acceptanceId ?? "unknown" },
+			};
+		}
+		const confinedTo = (root: string): boolean =>
+			receiptPath !== root &&
+			receiptPath.startsWith(`${root}/`) &&
+			!receiptPath.split("/").includes("..");
+		const historical = ESPC02_AUTHORIZED_HISTORICAL_READ_CONTEXTS.filter(
+			(ctx) => ctx.acceptanceId === acceptanceId,
+		);
+		if (historical.length > 0) {
+			const exact = historical.filter(
+				(ctx) =>
+					confinedTo(ctx.evidenceRoot) &&
+					selection.qualifiedSubjectCommit === ctx.qualifiedSubjectCommit &&
+					selection.qualifiedSubjectTree === ctx.qualifiedSubjectTree,
+			);
+			if (exact.length !== 1) {
+				return {
+					ok: false,
+					reason: {
+						code:
+							exact.length === 0
+								? "ESPC_ACCEPTED_READ_CONTEXT_UNRESOLVED"
+								: "ESPC_ACCEPTED_READ_CONTEXT_AMBIGUOUS",
+						detail: acceptanceId,
+					},
+				};
+			}
+			const ctx = exact[0]!;
+			return {
+				ok: true,
+				context: {
+					executionOwnerAct: ctx.executionOwnerAct,
+					confinedEvidenceRoot: ctx.evidenceRoot,
+				},
+			};
+		}
+		// Fresh acceptance: the receipt must live strictly inside THIS act's own
+		// admitted root; the fresh context is the only identity it can be read as.
+		if (!confinedTo(ESPC02_EVIDENCE_ROOT)) {
+			return {
+				ok: false,
+				reason: { code: "ESPC_ACCEPTED_READ_CONTEXT_UNRESOLVED", detail: acceptanceId },
+			};
+		}
+		return {
+			ok: true,
+			context: {
+				executionOwnerAct: ESPC02_EXECUTION_OWNER_ACT_ID,
+				confinedEvidenceRoot: ESPC02_EVIDENCE_ROOT,
+			},
+		};
+	},
 	parseReceipt: (text, options) => {
 		const parsed = parseEspcComposedReceipt(text, {
 			evidence: options.evidence,

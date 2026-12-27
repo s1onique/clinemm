@@ -196,12 +196,12 @@
       "supersedesAcceptanceId": "ACC-CQ03-SDT02-REVISION-SAFE-FORMATTER-1214bf96a83e"
     },
     {
-      "acceptanceId": "ACC-CQ03-ESPC02-EPISTEMIC-PROGRESS-AUTHORITY-32773f95ab24",
+      "acceptanceId": "ACC-CQ03-ESPC02-EPISTEMIC-PROGRESS-AUTHORITY-1e6a84270d99",
       "subjectId": "espc02.epistemic-progress-authority",
       "qualificationScope": "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign",
       "requestedScope": "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign",
-      "receiptPath": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C14-MEASURED-WITNESS-CLOSURE-AND-CANONICAL-QUALIFICATION-EXECUTION-01/invocation-2f8630b0ae9c/campaign-receipt.json",
-      "receiptSha256": "d3c43d42d5d1f71ee46a9b253a8c46fc3d9b6247b854ac6338733f4379511443",
+      "receiptPath": ".factory/evidence/ACT-CLINEMM-ESPC-03-C1-C14-C2-EXACT-OCCURRENCE-AND-POST-INTEGRATION-CQ-RENEWAL-01/invocation-9e952a0348c6/campaign-receipt.json",
+      "receiptSha256": "8779831e6cf8707940f2f63f142b88d60fe3d348cab7aa2e5d11043c5ddf2c3a",
       "requiredScopes": [
         "PARENT_MODEL",
         "F02_MODEL",
@@ -214,12 +214,12 @@
         "CHILD_ADVERSE",
         "FINAL_COMPOSED_QUALIFICATION"
       ],
-      "inputFingerprint": "b191bad5dc42d131517f63548bdd93f491f0baa82e16561ff5b5c9909d5e1582",
+      "inputFingerprint": "bfbe93c2579bae6d883f1ad02aaa113a6cb4a00431467d8af0561d386a69c0b0",
       "acceptanceState": "ACCEPTED",
       "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
-      "qualifiedSubjectCommit": "2f8630b0ae9c13f5810eaee50cbb971b7cf591a6",
-      "qualifiedSubjectTree": "4a483559c7cea61b40c5fdda7439e236b21324a4",
-      "supersedesAcceptanceId": "ACC-CQ03-ESPC02-EPISTEMIC-PROGRESS-AUTHORITY-54911181481b"
+      "qualifiedSubjectCommit": "9e952a0348c6e4406d92cbbf06fc8cca09e66828",
+      "qualifiedSubjectTree": "b89ad490763300a9f5f8c8ac785d2c97f9ceaebd",
+      "supersedesAcceptanceId": "ACC-CQ03-ESPC02-EPISTEMIC-PROGRESS-AUTHORITY-32773f95ab24"
     }
   ]
 }

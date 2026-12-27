@@ -1,0 +1,24 @@
+  RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+ ✓ src/sdk/__tests__/execution-stagnation-reconnaissance-cause-conservation.espc03c1c2.test.ts > ESPC-03 C1-C2 R22a — the independent reconnaissance cause survives the closed receiving seams > projectMbtPayload retains the new stopReason and stagnationStopReason (never drops to {}) 1ms
+ ✓ src/sdk/__tests__/execution-stagnation-reconnaissance-cause-conservation.espc03c1c2.test.ts > ESPC-03 C1-C2 R22a — the independent reconnaissance cause survives the closed receiving seams > projectStagnationDecisionHistory retains the new stopReason and evaluationReason 1ms
+ ✓ src/sdk/__tests__/execution-stagnation-reconnaissance-cause-conservation.espc03c1c2.test.ts > ESPC-03 C1-C2 R22a — the independent reconnaissance cause survives the closed receiving seams > RUNTIME_STOP_REASON_CLASSES admits the reconnaissance token (no UNKNOWN degradation) 0ms
+ ✓ src/sdk/__tests__/execution-stagnation-reconnaissance-cause-conservation.espc03c1c2.test.ts > ESPC-03 C1-C2 R22a — the independent reconnaissance cause survives the closed receiving seams > controls: the incumbent causes are conserved and an out-of-vocabulary value is DROPPED 0ms
+ ✓ src/sdk/__tests__/execution-stagnation-reconnaissance-cause-conservation.espc03c1c2.test.ts > ESPC-03 C1-C2 R22b — truthful operator presentation for the applied reconnaissance cause > classifies an APPLIED reconnaissance stop into the stagnation category (taxonomy unchanged) 0ms
+ ✓ src/sdk/__tests__/execution-stagnation-reconnaissance-cause-conservation.espc03c1c2.test.ts > ESPC-03 C1-C2 R22b — truthful operator presentation for the applied reconnaissance cause > renders a distinct, truthful label and detail — NOT 'consecutive unproductive rounds' as the cause 0ms
+ ✓ src/sdk/__tests__/execution-stagnation-reconnaissance-cause-conservation.espc03c1c2.test.ts > ESPC-03 C1-C2 R22b — truthful operator presentation for the applied reconnaissance cause > conserves the OLD stagnation presentation and the not-applied / operator / unknown controls 0ms
+ ✓ src/sdk/__tests__/execution-stagnation-reconnaissance-cause-conservation.espc03c1c2.test.ts > ESPC-03 C1-C14-C2 R22-X — ONE applied reconnaissance occurrence across the composed chain > drives the real runtime to the applied recon stop and hands THAT occurrence through every real receiver 68ms
+ ✓ src/sdk/__tests__/execution-stagnation-reconnaissance-cause-conservation.espc03c1c2.test.ts > ESPC-03 C1-C14-C2 R22-X — adverse identity and cause controls > does not attribute or consume the applied stop for a wrong occurrence/session/run (same reason string) 54ms
+ ✓ src/sdk/__tests__/execution-stagnation-reconnaissance-cause-conservation.espc03c1c2.test.ts > ESPC-03 C1-C14-C2 R22-X — adverse identity and cause controls > conserves the decided-but-not-applied, operator-abort and unknown/malformed fallbacks and is observer-sensitive 53ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  14:54:32
+   Duration  3.44s (transform 2.16s, setup 2.76s, import 447ms, tests 179ms, environment 0ms)
+
+[stderr]
+(node:14203) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
