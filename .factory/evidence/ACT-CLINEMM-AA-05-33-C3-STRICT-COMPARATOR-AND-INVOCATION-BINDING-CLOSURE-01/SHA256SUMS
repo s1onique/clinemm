@@ -52,6 +52,7 @@ e233f3d1c9dc0b6dbaf874bb1aff628024735e1ffdbad4bb9c20d0d7935c781b  .factory/evide
 0d97131a5b727bd8edb32a87883a1da88cbaa82f31a0e67090a2b024f56ecc02  .factory/evidence/ACT-CLINEMM-AA-05-33-C3-STRICT-COMPARATOR-AND-INVOCATION-BINDING-CLOSURE-01/w4-seal/make-sha256sums.py
 75d87b9ad2b24f987dae4d3a4427fd5e33d7824f45cb09fd7a6017c063745616  .factory/evidence/ACT-CLINEMM-AA-05-33-C3-STRICT-COMPARATOR-AND-INVOCATION-BINDING-CLOSURE-01/w4-seal/r8-core-command-policy.log
 26c1a47bba14bbb295ab63e55208473f66168c4adc2f7e24324081fe21825900  .factory/evidence/ACT-CLINEMM-AA-05-33-C3-STRICT-COMPARATOR-AND-INVOCATION-BINDING-CLOSURE-01/w4-seal/r8-core-renewal.txt
+04554ac7a2fd008cd0bcbb4a7c25637755c6f315eb61230fbee38c1d1e454db6  .factory/evidence/ACT-CLINEMM-AA-05-33-C3-STRICT-COMPARATOR-AND-INVOCATION-BINDING-CLOSURE-01/w4-seal/readback-sha256sums.py
 aa9339cda7742c609ef6ef8067000fcff1d02c02f82b70cdec33b12f02a62198  apps/vscode/src/sdk/aa0533c2.f1.task-all-admission-reformulation.witness.test.ts
 3b03f5b1ddcaf8ae8b854339355c7c1e26b7f7e90958191e453736f7b4c7ce4a  apps/vscode/src/sdk/aa0533c2.f2.runtime-owned-approval-dispatch.witness.test.ts
 1d8a361ae36e3f60041b12f8bc6513b94d4932c40a7f8b49f8c98b43a5a39a07  apps/vscode/src/sdk/aa0533c2.f3.prerequisite-verification-composition.witness.test.ts
