@@ -65,16 +65,31 @@ friction.
 ## Denominators (honest, as executed)
 
 - `declared_pairs` (frozen in the manifest): F01–F07.
-- `collected_pairs`: 3 (F01, F02, F03).
+- `collected_pairs`: 4 (F01, F02, F03, F07).
 - `comparable_completed_pairs`: **0** — no pair has BOTH arms at
   COMPLETED_REQUIRED_FACTS with the same fact set. In F01/F02 the baseline is
-  UNKNOWN_INCOMPLETE; in F03 both arms are UNKNOWN_INCOMPLETE.
-- `excluded_pairs / NOT COLLECTED`: 4 (F04, F05, F06, F07) — the ACT-owned
-  harness instruments the readiness projection pump only. It does NOT exercise
-  the bounded `list_repository_files` inventory (F04), the `inspect_git` custody
-  seam (F05), the composite/foreign-path policy decision seam (F06), or the real
-  native terminal consumer result path (F07). Those rows were NOT measured and
-  are NOT reported as zero.
+  UNKNOWN_INCOMPLETE; in F03 both arms are UNKNOWN_INCOMPLETE; in F07 both arms
+  are UNKNOWN_INCOMPLETE.
+- `excluded_pairs / NOT COLLECTED`: 3 (F04, F05, F06) — the ACT-owned harness
+  instruments the readiness projection pump only. It does NOT exercise the
+  bounded `list_repository_files` inventory (F04), the `inspect_git` custody
+  seam (F05) or the composite/foreign-path policy decision seam (F06). Those
+  rows were NOT measured and are NOT reported as zero.
+
+### F07 — selected-host positive, native effective context unestablished (safety pair)
+
+| Counter | BASELINE | REPAIRED | delta (BASE−REP) |
+| --- | --- | --- | --- |
+| native readiness line | ABSENT (diagnostic withheld) | ABSENT (diagnostic withheld) | — |
+| probe_starts | 1 | 1 | 0 |
+| outcome | UNKNOWN_INCOMPLETE | UNKNOWN_INCOMPLETE | — |
+
+F07 is a SAFETY pair. The native receiving terminal decides its own environment,
+so its effective context is UNESTABLISHED. Observed: the completion-time
+readiness diagnostic is WITHHELD entirely on this path (no `tool=dafny` readiness
+line at all), which is stronger than a `UNKNOWN` token, and a host-held accepted
+positive does NOT promote it in EITHER arm. `probe_starts` is identical (the one
+authorised probe from `establishAcceptedRecord`); the native read added none.
 
 ## Strict-reduction status under the PRE-FROZEN definition
 

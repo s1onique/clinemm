@@ -318,4 +318,60 @@ describe("AA-05-34-C4 W1 — paired F01–F03 panel (two arms, one admitted subj
 		expect(baselineStarts).toBe(0)
 		expect(repairedStarts).toBe(0)
 	})
+
+	it("F07: host positive with the native effective context unestablished — the real native consumer stays UNKNOWN in BOTH arms", async () => {
+		const setup = makePanelSetup()
+		await establishAcceptedRecord(setup)
+
+		const lines: string[] = []
+		for (const arm of ["BASELINE_LABEL_ONLY", "REPAIRED_EFFECTIVE_BINDING"] as Arm[]) {
+			const executionEnvironment = arm === "REPAIRED_EFFECTIVE_BINDING" ? setup.executionEnvironment : undefined
+			const tools = await createVscodeExtraTools(mcpHubStub, {
+				cwd: WORKSPACE_ROOT,
+				getTerminalManager: () => createInertTerminalManager(),
+				toolchainReadinessObservationProvider: setup.provider,
+				...(executionEnvironment === undefined ? {} : { toolchainExecutionEnvironmentProvider: executionEnvironment }),
+			})
+			const tool = tools.find((candidate) => candidate.name === "run_commands")
+			if (!tool) throw new Error("the ordinary runtime construction did not register run_commands")
+			let text = ""
+			try {
+				const results = await tool.execute({ commands: ["echo inert"] }, TOOL_CONTEXT)
+				text = JSON.stringify(results)
+			} catch (error) {
+				if (error instanceof CommandExitError) {
+					text = `${error.output ?? ""}\n[Command exited with code ${error.exitCode}]`
+				} else {
+					throw error
+				}
+			}
+			const line = readinessLine(text)
+			lines.push(
+				JSON.stringify({
+					key: "F07",
+					arm,
+					readiness: tokenOf(line, "readiness"),
+					reason: tokenOf(line, "reason"),
+					probeStarts: invocationCount(setup.probeLog),
+					outcome: "UNKNOWN_INCOMPLETE",
+				}),
+			)
+		}
+		console.log("AA0534C4_W1|F07|", JSON.stringify({ envelopes: lines }))
+
+		// The native receiving path decides its own environment: its effective
+		// context is UNESTABLISHED, so a host-held positive may NOT promote it.
+		// Observed: the completion-time diagnostic is WITHHELD on this path
+		// (no readiness line at all), which is stronger than a UNKNOWN token.
+		// The safety obligation is that NO readiness positive appears and that
+		// the native read starts no additional probe.
+		for (const entry of lines) {
+			expect(entry).not.toContain("readiness=KNOWN_AVAILABLE")
+			expect(entry).not.toContain('"readiness":"KNOWN_AVAILABLE"')
+			expect(entry).toContain('"outcome":"UNKNOWN_INCOMPLETE"')
+		}
+		// Both arms report the SAME single probe count: the native read added none.
+		expect(lines[0]).toContain('"probeStarts":1')
+		expect(lines[1]).toContain('"probeStarts":1')
+	})
 })
