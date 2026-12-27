@@ -614,7 +614,7 @@ describe("AA-05-32-C4-C2 W1b corrected direct manager panel M01..M06 (SYNTHETIC_
 		// (a) absent receipt / unknown job: no receipt, no launch, no fabricated payload
 		const coordinatorA = makeCoordinator()
 		const panelA = makePanelManager({
-			coordinatorA,
+			coordinator: coordinatorA,
 			payloads: [{ stdoutText: "M05-A-OUT", stderrText: "M05-A-ERR" }],
 			patchOwnerWithConstants: false,
 			maxTerminalJobs: 4,
@@ -648,7 +648,7 @@ describe("AA-05-32-C4-C2 W1b corrected direct manager panel M01..M06 (SYNTHETIC_
 		// obligation -> no compact receipt is manufactured from a borrowed identity.
 		const coordinatorB = makeCoordinator()
 		const panelB = makePanelManager({
-			coordinatorB,
+			coordinator: coordinatorB,
 			payloads: [{ stdoutText: "M05-B-OUT", stderrText: "M05-B-ERR" }],
 			patchOwnerWithConstants: false,
 			maxTerminalJobs: 4,
