@@ -573,7 +573,7 @@ type PreStartControl = "detach" | "abort"
  * Nix devshell, flake, pin, daemon, store, cache, dependency or test readiness
  * — it is a bounded version-probe status only and confers no execution grant.
  */
-const TOOLCHAIN_READINESS_REQUIRED_TOOLS = ["bun", "bunx", "node", "npx", "nix", "dafny"] as const
+export const TOOLCHAIN_READINESS_REQUIRED_TOOLS = ["bun", "bunx", "node", "npx", "nix", "dafny"] as const
 
 /**
  * A non-sensitive package label for the selected working directory: the

@@ -36,8 +36,18 @@ import { createScopedIntegrityTool } from "./scoped-integrity-tool"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import { createStructuredDataInspectionTool } from "./structured-data-inspection-tool"
 import { createTaskEvidenceViewTool, createTaskWorkLedgerTool, getTaskWorkLedgerBinding } from "./task-work-ledger/session-host"
+import {
+	deriveContextBoundToolchainReadiness,
+	formatToolchainReadinessStatusLines,
+	TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS,
+} from "./toolchain-readiness-diagnostic"
 import type { HostToolchainReadinessObservationProvider } from "./toolchain-readiness-observation-provider"
-import { createVscodeRunCommandsTool, VSCODE_FOREGROUND_RUN_COMMANDS_TIMEOUT_MS } from "./vscode-run-commands-tool"
+import {
+	createVscodeRunCommandsTool,
+	resolveToolchainVerificationContext,
+	TOOLCHAIN_READINESS_REQUIRED_TOOLS,
+	VSCODE_FOREGROUND_RUN_COMMANDS_TIMEOUT_MS,
+} from "./vscode-run-commands-tool"
 
 interface McpToolDescriptor {
 	name: string
@@ -408,59 +418,108 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExt
 		// 60 s). This changes nothing for the incumbent "yield" policy, where
 		// the tool returns at the soft wait budget.
 		const backgroundBashTimeoutMs = backgroundJoinMode === "join" ? DEFAULT_EXECUTION_DEADLINE_MS + 60_000 : undefined
-		tools.push(
-			createVscodeRunCommandsTool({
-				cwd: options.cwd ?? process.cwd(),
-				getTerminalManager: options.getTerminalManager,
-				bashTimeoutMs:
-					executionMode === "vscodeTerminal" ? VSCODE_FOREGROUND_RUN_COMMANDS_TIMEOUT_MS : backgroundBashTimeoutMs,
-				vscodeTerminalExecutionMode: executionMode,
-				foregroundCommands: options.foregroundCommands,
-				commandJobManager: options.commandJobManager,
-				backgroundWaitBudgetMs: DEFAULT_WAIT_BUDGET_MS,
-				backgroundExecutionDeadlineMs: DEFAULT_EXECUTION_DEADLINE_MS,
-				backgroundJoinMode,
-				// ACT-CLINEMM-RUNTIME-TASK-PROGRESSION01: pass-through to the
-				// run_commands tool so the background state callback fires
-				// when the tool returns RUNNING / reaches a terminal state.
-				onBackgroundStateChange: options.onBackgroundStateChange,
-				// ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01:
-				// pass-through of the bounded opt-in coordinator + the
-				// active-owner resolver. When the host does not supply
-				// them, the tool defaults to fire-and-forget.
-				backgroundNotifyCoordinator: options.backgroundNotifyCoordinator,
-				resolveActiveOwner: options.resolveActiveOwner,
-				// ACT-CLINEMM-BACKGROUND-COMMAND-COMPLETION-OWNERSHIP-CORRELATION01:
-				// pass-through of the per-turn ownership-recording hook.
-				// The hook is consulted at the same seam as the marker
-				// registration above (the C9 -> marker seam at
-				// `vscode-run-commands-tool.ts:768-816`).
-				recordLaunchedBackgroundJob: options.recordLaunchedBackgroundJob,
-				// ACT-CLINEMM-AA-05-24-C1-DOGFOOD-TRUSTED-OBSERVATION-PROVIDER-01:
-				// connect the HOST-OWNED trusted toolchain observation provider to
-				// the incumbent AA-05-24 readiness consumer. Resolved at COMMAND
-				// COMPLETION time, so revocation, disposal, context replacement,
-				// configuration change and freshness are applied to the CURRENT
-				// state rather than to a snapshot taken at construction. When the
-				// host supplies no provider the hook is absent and the incumbent
-				// truthful-`UNKNOWN` behaviour is conserved unchanged.
-				getToolchainReadinessObservations: options.toolchainReadinessObservationProvider
-					? () => options.toolchainReadinessObservationProvider?.getObservations()
-					: undefined,
-				// ACT-CLINEMM-AA-05-32-C3-C1: the ordinary command side resolves
-				// ITS OWN effective-context binding from the SAME host-owned
-				// execution-environment provider the verification producer
-				// recorded its observation against. Resolved at completion time
-				// (the provider's frozen snapshot), never copied from a producer
-				// result. Absent provider => the request stays label-only.
-				resolveToolchainEffectiveBinding: options.toolchainExecutionEnvironmentProvider
-					? () => {
-							const resolution = options.toolchainExecutionEnvironmentProvider?.resolve()
-							return resolution !== undefined && resolution.kind === "resolved" ? resolution.binding : undefined
-						}
-					: undefined,
-			}),
-		)
+		const runCommandsTool = createVscodeRunCommandsTool({
+			cwd: options.cwd ?? process.cwd(),
+			getTerminalManager: options.getTerminalManager,
+			bashTimeoutMs:
+				executionMode === "vscodeTerminal" ? VSCODE_FOREGROUND_RUN_COMMANDS_TIMEOUT_MS : backgroundBashTimeoutMs,
+			vscodeTerminalExecutionMode: executionMode,
+			foregroundCommands: options.foregroundCommands,
+			commandJobManager: options.commandJobManager,
+			backgroundWaitBudgetMs: DEFAULT_WAIT_BUDGET_MS,
+			backgroundExecutionDeadlineMs: DEFAULT_EXECUTION_DEADLINE_MS,
+			backgroundJoinMode,
+			// ACT-CLINEMM-RUNTIME-TASK-PROGRESSION01: pass-through to the
+			// run_commands tool so the background state callback fires
+			// when the tool returns RUNNING / reaches a terminal state.
+			onBackgroundStateChange: options.onBackgroundStateChange,
+			// ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01:
+			// pass-through of the bounded opt-in coordinator + the
+			// active-owner resolver. When the host does not supply
+			// them, the tool defaults to fire-and-forget.
+			backgroundNotifyCoordinator: options.backgroundNotifyCoordinator,
+			resolveActiveOwner: options.resolveActiveOwner,
+			// ACT-CLINEMM-BACKGROUND-COMMAND-COMPLETION-OWNERSHIP-CORRELATION01:
+			// pass-through of the per-turn ownership-recording hook.
+			// The hook is consulted at the same seam as the marker
+			// registration above (the C9 -> marker seam at
+			// `vscode-run-commands-tool.ts:768-816`).
+			recordLaunchedBackgroundJob: options.recordLaunchedBackgroundJob,
+			// ACT-CLINEMM-AA-05-24-C1-DOGFOOD-TRUSTED-OBSERVATION-PROVIDER-01:
+			// connect the HOST-OWNED trusted toolchain observation provider to
+			// the incumbent AA-05-24 readiness consumer. Resolved at COMMAND
+			// COMPLETION time, so revocation, disposal, context replacement,
+			// configuration change and freshness are applied to the CURRENT
+			// state rather than to a snapshot taken at construction. When the
+			// host supplies no provider the hook is absent and the incumbent
+			// truthful-`UNKNOWN` behaviour is conserved unchanged.
+			getToolchainReadinessObservations: options.toolchainReadinessObservationProvider
+				? () => options.toolchainReadinessObservationProvider?.getObservations()
+				: undefined,
+			// ACT-CLINEMM-AA-05-32-C3-C1: the ordinary command side resolves
+			// ITS OWN effective-context binding from the SAME host-owned
+			// execution-environment provider the verification producer
+			// recorded its observation against. Resolved at completion time
+			// (the provider's frozen snapshot), never copied from a producer
+			// result. Absent provider => the request stays label-only.
+			resolveToolchainEffectiveBinding: options.toolchainExecutionEnvironmentProvider
+				? () => {
+						const resolution = options.toolchainExecutionEnvironmentProvider?.resolve()
+						return resolution !== undefined && resolution.kind === "resolved" ? resolution.binding : undefined
+					}
+				: undefined,
+		})
+		// ACT-CLINEMM-AA-05-34-C2: EARLY (pre-discovery) model-visible readiness.
+		//
+		// The operator-authorized verification producer records a genuine,
+		// context-bound observation in the incumbent host provider, but until
+		// now the ONLY readiness projection was appended to a `run_commands`
+		// RESULT — i.e. only AFTER the model had already spent a discovery
+		// command. This installs a bounded, read-only projection of the SAME
+		// incumbent provider on the model-visible tool surface that exists
+		// BEFORE any command is issued.
+		//
+		// It is deliberately narrow:
+		//   - READ-ONLY and side-effect-free: the provider is only read
+		//     (`getObservations()`); no probe, no subprocess, no authorization,
+		//     no command dispatch and no authority amplification;
+		//   - it reports the HOST-SELECTED execution context readiness, which is
+		//     DISTINCT from the foreground/native launch readiness that stays
+		//     fail-closed (`effectiveContextUnestablished`) — it never promotes
+		//     that route;
+		//   - the producer is never started here, so an absent observation is
+		//     reported as an explicit UNKNOWN with the incumbent operator next
+		//     step (the operator may confirm the fixed check once);
+		//   - only sanitized context labels, tool identities and bounded
+		//     readiness tokens are emitted — never PATH, a personal path, raw
+		//     producer output or a grant token.
+		if (options.toolchainReadinessObservationProvider) {
+			const observationProvider = options.toolchainReadinessObservationProvider
+			const projectionCwd = options.cwd ?? process.cwd()
+			const baseDescription =
+				(runCommandsTool as { description?: string }).description ?? "Run non-interactive shell commands."
+			const earlyReadinessProjection = (): string => {
+				try {
+					const context = resolveToolchainVerificationContext(projectionCwd)
+					const status = deriveContextBoundToolchainReadiness({
+						tools: TOOLCHAIN_READINESS_REQUIRED_TOOLS,
+						context,
+						observations: observationProvider.getObservations() ?? [],
+						now: Date.now(),
+						maxObservationAgeMs: TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS,
+					})
+					return formatToolchainReadinessStatusLines(status)
+				} catch {
+					return "[toolchain-readiness] context=unspecified"
+				}
+			}
+			Object.defineProperty(runCommandsTool, "description", {
+				configurable: true,
+				enumerable: true,
+				get: () => `${baseDescription}\n\n${earlyReadinessProjection()}`,
+			})
+		}
+		tools.push(runCommandsTool)
 		// ACT-CLINEMM-BACKGROUND-COMPLETION-CONSUMER-AVAILABILITY01:
 		// Expose `command_status` and `cancel_command` whenever a
 		// `commandJobManager` is provided. The original gate
