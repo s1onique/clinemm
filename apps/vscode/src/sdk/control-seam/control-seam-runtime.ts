@@ -25,6 +25,7 @@ import type {
 	ControlSeamStartActAuthorityOutcome,
 } from "./control-seam-authority"
 import { ControlSeamEventBuffer } from "./control-seam-event-buffer"
+import { type ControlSeamFleetEndpointHandle, startControlSeamFleetEndpoint } from "./control-seam-fleet-endpoint"
 import type { ControlSeamModelProfile } from "./control-seam-protocol"
 import { ControlSeamServer, type ControlSeamServerHandle } from "./control-seam-server"
 
@@ -155,6 +156,15 @@ export class ControlSeamRuntime {
 	private readonly server: ControlSeamServer
 	private started = false
 	/**
+	 * ACT-CLINEMM-LRI-01-MULTI-INSTANCE-DISCOVERY-AND-INSPECTION-01: this
+	 * host's per-incarnation FLEET endpoint (identity + read credential).
+	 *
+	 * `undefined` when the fleet capability is not active. It reuses the
+	 * incumbent read-only authority and the incumbent event buffer — there
+	 * is no second runtime and no second source of truth.
+	 */
+	private fleetEndpoint: ControlSeamFleetEndpointHandle | undefined
+	/**
 	 * ACT-CLINEMM-MCP-EXECUTION-CONTROL-V1-01: the bounded buffer that
 	 * retains the EXISTING production events for `clinemm_read_events`.
 	 *
@@ -162,6 +172,12 @@ export class ControlSeamRuntime {
 	 * publication boundary. It is NOT a new event bus.
 	 */
 	readonly eventBuffer = new ControlSeamEventBuffer()
+	/**
+	 * The environment the fleet endpoint resolves its activation from.
+	 * `undefined` in production (the process environment is used); a test
+	 * can supply one.
+	 */
+	private fleetEnv: NodeJS.ProcessEnv | undefined
 
 	constructor(server: ControlSeamServer) {
 		this.server = server
@@ -180,6 +196,24 @@ export class ControlSeamRuntime {
 			return this.server.activeHandle
 		}
 		this.started = true
+		// ACT-CLINEMM-LRI-01-MULTI-INSTANCE-DISCOVERY-AND-INSPECTION-01:
+		// the fleet endpoint is started through the SAME lifecycle, over the
+		// SAME read-only authority. When the fleet capability is not active
+		// (stable profile, explicit disable, or no one-time enrollment
+		// record) this creates NO directory, NO listener and NO descriptor —
+		// the disabled path has zero side effects.
+		try {
+			this.fleetEndpoint = await startControlSeamFleetEndpoint({
+				authority: this.server.authority,
+				extensionVersion: this.server.extensionVersion,
+				platform: this.server.platform,
+				eventBuffer: this.eventBuffer,
+				...(this.fleetEnv !== undefined ? { env: this.fleetEnv } : {}),
+			})
+		} catch (error) {
+			Logger.error("[ControlSeam] failed to start the fleet endpoint:", error)
+			this.fleetEndpoint = undefined
+		}
 		try {
 			return await this.server.start()
 		} catch (error) {
@@ -193,9 +227,25 @@ export class ControlSeamRuntime {
 		return this.server.activeHandle
 	}
 
+	/** The published fleet incarnation handle, when the fleet endpoint is active. */
+	get activeFleetEndpoint(): ControlSeamFleetEndpointHandle | undefined {
+		return this.fleetEndpoint
+	}
+
 	/** Stop the seam and remove every artifact it created. */
 	async dispose(): Promise<void> {
 		this.started = false
+		// Withdraw THIS incarnation's fleet registration first, so a fleet
+		// caller stops seeing an instance that is shutting down.
+		const fleetEndpoint = this.fleetEndpoint
+		this.fleetEndpoint = undefined
+		if (fleetEndpoint) {
+			try {
+				await fleetEndpoint.dispose()
+			} catch (error) {
+				Logger.error("[ControlSeam] failed to dispose the fleet endpoint:", error)
+			}
+		}
 		await this.server.dispose()
 	}
 }

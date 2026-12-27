@@ -1,0 +1,218 @@
+/**
+ * ACT-CLINEMM-LRI-01-MULTI-INSTANCE-DISCOVERY-AND-INSPECTION-01
+ *
+ * The PER-INCARNATION FLEET ENDPOINT published by a ClineMM host.
+ *
+ * It is NOT a second runtime and NOT a second source of truth: it is the
+ * INCUMBENT `ControlSeamServer` (same NDJSON transport, same strict
+ * decoding, same constant-time bearer check, same read-only authority
+ * closures) bound to an incarnation-scoped, derived endpoint inside the
+ * private fleet root, with the mutation grant FORCED OFF.
+ *
+ * Lifecycle:
+ *
+ *   start()   - resolve the activation (reachability AND permission);
+ *               when disabled: NO directory, NO listener, NO descriptor —
+ *               zero side effects;
+ *               when enabled: create the incarnation directory (0700),
+ *               start the listener, and ONLY THEN publish the descriptor
+ *               atomically. A failed start publishes nothing.
+ *   dispose() - withdraw THIS incarnation's descriptor (ownership-proven),
+ *               dispose the listener (which removes its socket/token and
+ *               releases ownership), and prune the now-empty directory.
+ *
+ * The fleet endpoint is READ-ONLY by construction: `forceMutationEnabled`
+ * is `false`, so no mutation grant is ever minted for it and every write
+ * operation is refused by the server with `mutation_not_authorized`. The
+ * incumbent fixed-endpoint listener (which may hold a mutation grant) is
+ * a DIFFERENT listener and is not touched by this module.
+ */
+
+import { chmodSync, mkdirSync } from "node:fs"
+import { join } from "node:path"
+
+import { Logger } from "@shared/services/Logger"
+
+import type { ControlSeamAuthority } from "./control-seam-authority"
+import type { ControlSeamEventBuffer } from "./control-seam-event-buffer"
+import { type ControlSeamFleetActivation, resolveControlSeamFleetActivation } from "./control-seam-fleet-enrollment"
+import {
+	ensureControlSeamFleetRoot,
+	isControlSeamFleetSocketPathUsable,
+	resolveControlSeamFleetInstanceDir,
+	resolveControlSeamFleetSocketPath,
+	resolveControlSeamFleetTokenPath,
+} from "./control-seam-fleet-paths"
+import {
+	CONTROL_SEAM_FLEET_DESCRIPTOR_VERSION,
+	CONTROL_SEAM_FLEET_DOMAINS,
+	type ControlSeamFleetDescriptor,
+	pruneControlSeamFleetInstanceDir,
+	publishControlSeamFleetDescriptor,
+	removeControlSeamFleetInstanceDir,
+	sanitizeControlSeamFleetLabel,
+	withdrawControlSeamFleetDescriptor,
+} from "./control-seam-fleet-registry"
+import { createControlSeamInstanceId } from "./control-seam-ownership"
+import { CONTROL_SEAM_DIR_MODE } from "./control-seam-paths"
+import { CONTROL_SEAM_PROTOCOL_VERSION } from "./control-seam-protocol"
+import { ControlSeamServer, type ControlSeamServerHandle } from "./control-seam-server"
+
+/** The options for one host's fleet endpoint. */
+export interface ControlSeamFleetEndpointOptions {
+	/** The incumbent READ-ONLY authority seam (the existing session owner). */
+	readonly authority: ControlSeamAuthority
+	/** The extension version reported in the descriptor. */
+	readonly extensionVersion: string
+	/** The platform reported in the descriptor. */
+	readonly platform: string
+	/** Optional workspace LABEL — navigation metadata only. */
+	readonly label?: string
+	/** Environment used for path/activation resolution (tests). */
+	readonly env?: NodeJS.ProcessEnv
+	/** Override the fleet root (tests). */
+	readonly root?: string
+	/**
+	 * Force the activation decision (tests only). When `undefined` the
+	 * real resolver decides (reachability AND one-time enrollment).
+	 */
+	readonly forceActivation?: ControlSeamFleetActivation
+	/**
+	 * The shared event buffer, so the fleet listener reads the SAME retained
+	 * production events as the incumbent listener. The fleet surface does
+	 * NOT expose `clinemm_read_events`, but sharing the buffer keeps one
+	 * only event owner.
+	 */
+	readonly eventBuffer?: ControlSeamEventBuffer
+}
+
+/** The handle of a running fleet endpoint. */
+export interface ControlSeamFleetEndpointHandle {
+	/** The incarnation identity published by this endpoint. */
+	readonly instanceId: string
+	/** The derived socket path of this incarnation. */
+	readonly socketPath: string
+	/** The publication descriptor. */
+	readonly descriptor: ControlSeamFleetDescriptor
+	/** The incumbent listener handle. */
+	readonly server: ControlSeamServerHandle
+	/** Withdraw this incarnation's registration and stop the listener. */
+	dispose(): Promise<void>
+}
+
+/**
+ * Start this host's fleet endpoint.
+ *
+ * Returns `undefined` when the capability is NOT active (all three of
+ * reachability, permission and the explicit override are respected) — in
+ * that case NO directory, NO socket, NO token and NO descriptor exist.
+ *
+ * A start failure is logged (never with a credential), publishes nothing
+ * and returns `undefined`: a broken diagnostic endpoint must never take
+ * the extension host down.
+ */
+export async function startControlSeamFleetEndpoint(
+	options: ControlSeamFleetEndpointOptions,
+): Promise<ControlSeamFleetEndpointHandle | undefined> {
+	const env = options.env ?? process.env
+	const activation = options.forceActivation ?? resolveControlSeamFleetActivation(env, { root: options.root })
+	if (!activation.enabled) {
+		if (activation.guidance) {
+			Logger.log(`[ControlSeamFleet] not active (source=${activation.source})\n${activation.guidance}`)
+		} else {
+			Logger.log(`[ControlSeamFleet] not active (source=${activation.source}); no endpoint created`)
+		}
+		return undefined
+	}
+	const root = options.root ?? activation.root
+	let instanceId: string | undefined
+	try {
+		ensureControlSeamFleetRoot(root)
+		instanceId = createControlSeamInstanceId()
+		const socketPath = resolveControlSeamFleetSocketPath(root, instanceId)
+		if (!isControlSeamFleetSocketPathUsable(socketPath)) {
+			throw new Error(
+				`[ControlSeamFleet] the derived socket path is too long for an AF_UNIX listener (${Buffer.byteLength(socketPath, "utf8")} bytes)`,
+			)
+		}
+		const dirPath = resolveControlSeamFleetInstanceDir(root, instanceId)
+		mkdirSync(dirPath, { recursive: true, mode: CONTROL_SEAM_DIR_MODE })
+		chmodSync(dirPath, CONTROL_SEAM_DIR_MODE)
+		const tokenPath = resolveControlSeamFleetTokenPath(root, instanceId)
+
+		const server = new ControlSeamServer({
+			authority: options.authority,
+			extensionVersion: options.extensionVersion,
+			platform: options.platform,
+			socketPath,
+			tokenPath,
+			dirPath,
+			// The fleet endpoint is a SEPARATE, READ-ONLY listener: the
+			// activation decision was made above, and the mutation grant is
+			// forced OFF so no write credential can ever be minted here.
+			forceEnabled: true,
+			forceMutationEnabled: false,
+			// Point every incumbent side-file at a path that does NOT exist,
+			// so the fleet listener can never read or write the legacy
+			// data-dir seam records.
+			optInPath: join(dirPath, "fleet-read-only.opt-in-unused"),
+			mutationOptInPath: join(dirPath, "fleet-mutation-unused.json"),
+			writeTokenPath: join(dirPath, "fleet-write-token-unused"),
+			...(options.eventBuffer !== undefined ? { eventBuffer: options.eventBuffer } : {}),
+			instanceId,
+			env,
+		})
+		const handle = await server.start()
+		if (!handle) {
+			pruneControlSeamFleetInstanceDir(root, instanceId)
+			return undefined
+		}
+		const label = sanitizeControlSeamFleetLabel(options.label)
+		const descriptor: ControlSeamFleetDescriptor = {
+			v: CONTROL_SEAM_FLEET_DESCRIPTOR_VERSION,
+			instanceId,
+			pid: process.pid,
+			startedAt: Date.now(),
+			extensionVersion: options.extensionVersion,
+			platform: options.platform,
+			protocolVersion: CONTROL_SEAM_PROTOCOL_VERSION,
+			domains: [...CONTROL_SEAM_FLEET_DOMAINS],
+			...(label !== undefined ? { label } : {}),
+		}
+		// PUBLISH LAST: the listener is already listening, so an advertised
+		// incarnation is a reachable one.
+		publishControlSeamFleetDescriptor(root, descriptor)
+		const publishedInstanceId = instanceId
+		let disposed = false
+		Logger.log(`[ControlSeamFleet] published incarnation ${publishedInstanceId} under ${root}`)
+		return {
+			instanceId: publishedInstanceId,
+			socketPath,
+			descriptor,
+			server: handle,
+			dispose: async () => {
+				if (disposed) {
+					return
+				}
+				disposed = true
+				// 1. Withdraw ONLY this incarnation's registration.
+				withdrawControlSeamFleetDescriptor(root, publishedInstanceId)
+				// 2. Stop the listener through the incumbent dispose path
+				//    (removes its socket/token, releases ownership).
+				await server.dispose()
+				// 3. Prune the now-empty derived directory.
+				pruneControlSeamFleetInstanceDir(root, publishedInstanceId)
+			},
+		}
+	} catch (error) {
+		if (instanceId !== undefined) {
+			try {
+				removeControlSeamFleetInstanceDir(root, instanceId)
+			} catch {
+				// Best effort: an inert leftover directory is harmless.
+			}
+		}
+		Logger.error("[ControlSeamFleet] failed to start the fleet endpoint:", error)
+		return undefined
+	}
+}

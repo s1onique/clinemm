@@ -446,6 +446,31 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		dogfoodOnly: false,
 	},
 	{
+		// ACT-CLINEMM-LRI-01-MULTI-INSTANCE-DISCOVERY-AND-INSPECTION-01.
+		//
+		// The fleet discovery/inspection surface: each enrolled ClineMM host
+		// publishes a per-incarnation, READ-ONLY AF_UNIX endpoint under one
+		// private user-local discovery root, and ONE local stdio MCP server
+		// enumerates the changing fleet.
+		//
+		// REACHABILITY only. The profile removes the per-window environment
+		// variable; it does NOT authorize a listener. A host publishes an
+		// endpoint only when the operator's ONE-TIME fleet enrollment record
+		// is present and valid (`<fleetRoot>/enrollment.json`), and an
+		// explicit operator override — including an explicit DISABLE during
+		// dogfood — still wins. The incumbent fixed-endpoint seam keeps its
+		// own separate opt-in and its exclusive-owner guarantee.
+		id: "control-seam-fleet-discovery",
+		label: "Control-seam fleet discovery and read-only fleet inspection (reachable; enrollment-gated)",
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		behaviour: "OBSERVES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: "CLINEMM_CONTROL_SEAM_FLEET",
+		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+	},
+	{
 		id: "twl-work-plane-admission",
 		label: "TWL work-plane admission enforcement (behaviour-changing)",
 		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",

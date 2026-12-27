@@ -728,6 +728,21 @@ export interface ControlSeamCapabilities {
 	/** The extension-host build identity, so a client can pin what it talked to. */
 	readonly host: { readonly extensionVersion: string; readonly platform: string }
 	/**
+	 * ACT-CLINEMM-LRI-01-MULTI-INSTANCE-DISCOVERY-AND-INSPECTION-01: the
+	 * identity of the HOST INCARNATION that answered THIS authenticated
+	 * request.
+	 *
+	 * It is ADDITIVE: an older client that ignores it is unaffected, and the
+	 * incumbent read-only contract is unchanged. It exists so a fleet caller
+	 * can bind the answer to the incarnation it INTENDED to reach: a
+	 * descriptor (or a pid) is not proof of the recipient, but an
+	 * authenticated reply that carries this field is.
+	 *
+	 * It is an incarnation identifier, never a credential, never a session
+	 * id and never task content.
+	 */
+	readonly instanceId?: string
+	/**
 	 * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the model profiles this
 	 * caller MAY select for a run.
 	 *

@@ -123,6 +123,15 @@ export interface ControlSeamServerOptions {
 	 */
 	readonly forceEnabled?: boolean
 	/**
+	 * ACT-CLINEMM-LRI-01-MULTI-INSTANCE-DISCOVERY-AND-INSPECTION-01: the
+	 * incarnation identity THIS server publishes.
+	 *
+	 * The fleet endpoint derives its paths and its descriptor from this
+	 * identity, so it must be minted BEFORE the listener starts. When it is
+	 * omitted, the incumbent ownership path mints one as before.
+	 */
+	readonly instanceId?: string
+	/**
 	 * ACT-CLINEMM-MCP-EXECUTION-CONTROL-V1-01: force the MUTATION
 	 * enablement decision. When `undefined`, the resolver decides
 	 * (the operator's mutation opt-in record -> default OFF).
@@ -364,6 +373,7 @@ export class ControlSeamServer {
 			ownerPath,
 			token,
 			env,
+			...(this.options.instanceId !== undefined ? { instanceId: this.options.instanceId } : {}),
 		})
 		const instanceId = ownership.instanceId
 
@@ -503,6 +513,29 @@ export class ControlSeamServer {
 	/** The active handle, if the seam is running. */
 	get activeHandle(): ControlSeamServerHandle | undefined {
 		return this.handle
+	}
+
+	/**
+	 * ACT-CLINEMM-LRI-01-MULTI-INSTANCE-DISCOVERY-AND-INSPECTION-01: the
+	 * READ-ONLY authority this listener was built over.
+	 *
+	 * The per-incarnation fleet endpoint reuses THIS authority (and this
+	 * extension/platform identity) instead of inventing a second source of
+	 * truth, so a fleet read and a fixed-endpoint read observe exactly the
+	 * same authoritative projection.
+	 */
+	get authority(): ControlSeamAuthority {
+		return this.options.authority
+	}
+
+	/** The extension version this listener reports. */
+	get extensionVersion(): string {
+		return this.options.extensionVersion
+	}
+
+	/** The platform this listener reports. */
+	get platform(): string {
+		return this.options.platform
 	}
 
 	/**
@@ -1760,14 +1793,7 @@ export class ControlSeamServer {
 		// encoding is a canonical JSON ARRAY (self-delimiting), NOT a
 		// bare concatenation. See the doc comment above.
 		return createHash("sha256")
-			.update(
-				JSON.stringify([
-					input.expectedWorkspace,
-					input.prompt,
-					input.modelProfileId ?? null,
-				]),
-				"utf8",
-			)
+			.update(JSON.stringify([input.expectedWorkspace, input.prompt, input.modelProfileId ?? null]), "utf8")
 			.digest("hex")
 	}
 
@@ -1858,6 +1884,11 @@ export class ControlSeamServer {
 				extensionVersion: this.options.extensionVersion,
 				platform: this.options.platform,
 			},
+			// ACT-CLINEMM-LRI-01-MULTI-INSTANCE-DISCOVERY-AND-INSPECTION-01:
+			// additive incarnation identity of the responder. Only present
+			// while a listener is running — a stopped server has no handle
+			// and therefore no identity to report.
+			...(this.handle !== undefined ? { instanceId: this.handle.instanceId } : {}),
 			// ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the selectable
 			// model profiles are discoverable ONLY by a caller that may
 			// actually start a run. A read-only caller sees NO
