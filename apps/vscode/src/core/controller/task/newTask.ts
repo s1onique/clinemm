@@ -95,10 +95,6 @@ export async function newTask(controller: Controller, request: NewTaskRequest): 
 	const operatorTaskScope = readOperatorTaskScopeToken(request.taskApplicabilityScope)
 	const taskApplicability: TWLTaskApplicabilityRequest | undefined =
 		operatorTaskScope === undefined ? undefined : { operatorTaskScope }
-	// ABLATION-ONLY (disposable): the genuine source-to-start producer is
-	// disconnected here — the handler no longer supplies the per-request scope
-	// it derived. Ordinary controls must stay green; the positive engineering
-	// witness must fail.
 	const taskId = await controller.initTask(
 		request.text,
 		request.images,
