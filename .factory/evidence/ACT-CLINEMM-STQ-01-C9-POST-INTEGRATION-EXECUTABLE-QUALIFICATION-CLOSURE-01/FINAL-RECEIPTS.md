@@ -11,8 +11,18 @@ No VSIX, no installation, no live dogfood, no push.
 | --- | --- | --- |
 | ENTRY (actual clean integrated `main` = `origin/main`) | `14fbc4322a978728d0e4cc2e497871bbaf327371` | `9461f7a8f42c6729db7e8765687aa8b1cdb62e24` |
 | QUALIFYING | `14fbc4322a978728d0e4cc2e497871bbaf327371` | `9461f7a8f42c6729db7e8765687aa8b1cdb62e24` |
-| FINAL (evidence-only seal) | `471a783879de518ab6b90b57cd25b9341b8fb92f` | `c9bf3e0aabc97b6c98bc3b2cf6e5e78697e3d4a7` |
+| Seal commit (W1–W4 evidence, six rows, two comparator receipts) | `471a783879de518ab6b90b57cd25b9341b8fb92f` | `c9bf3e0aabc97b6c98bc3b2cf6e5e78697e3d4a7` |
+| FINAL evidence-only chain (adds this receipts document) | `b556cb54e18dfd15ee245187140b2056732edd1c` | `275eab8c34b17cc3925d384a9794aa117cbc5194` |
 | ACT-preparation observation (C8 seal, confirmed ancestor) | `272d80e648ad7bb439db9c396a6397ad17612135` | `0c16aad57ab2c073227c3ea217374643bde8b992` |
+
+The FINAL chain is evidence-only: `git diff --name-only
+14fbc4322a978728d0e4cc2e497871bbaf327371 471a783879de518ab6b90b57cd25b9341b8fb92f`
+is exactly the 12 new files under
+`.factory/evidence/ACT-CLINEMM-STQ-01-C9-POST-INTEGRATION-EXECUTABLE-QUALIFICATION-CLOSURE-01/`,
+and the only file added by `b556cb54e18dfd15ee245187140b2056732edd1c` is this
+`FINAL-RECEIPTS.md`. Every qualifying input (models, harnesses, comparators,
+oracle row files, witnesses, config, production and authority sources) is byte
+conserved. Re-verification on the sealed HEAD is recorded in §4.
 
 Custody: root `/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth`,
 origin `git@github.com:s1onique/clinemm.git`, branch `main`, clean tree before and
