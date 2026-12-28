@@ -177,8 +177,26 @@ import {
 	type TWLSessionBindingOptions,
 } from "./session-binding"
 import { SidecarTWLSnapshotStore } from "./snapshot-store"
+import type { TWLTaskApplicabilityOwnership } from "./task-applicability"
+import { captureTaskApplicabilityOwnership, releaseTaskApplicabilityBinding } from "./task-applicability-intent"
 import { clearTaskEvidenceViewGrants } from "./task-evidence-grant"
-import { releaseTaskApplicabilityBinding } from "./task-applicability-intent"
+
+/**
+ * ACT-CLINEMM-TWL-TAC-01-C4 (R01b-1) — THE CAPTURED TASK-APPLICABILITY OWNERSHIP
+ * OF EACH LIVE LEDGER BINDING.
+ *
+ * Captured ONCE at the proven attach boundary (when this session's ledger binding
+ * is registered for the occurrence that owns it) and carried to THIS binding's
+ * own disposal. It is deliberately NOT re-read from the live applicability store
+ * at disposal time: re-reading the latest binding at a late callback would let a
+ * superseded occurrence claim, and clear, a NEW occurrence's binding on a reused
+ * session id.
+ *
+ * Bounded by the live registry: an entry is deleted at the same disposal that
+ * consumes it.
+ */
+const applicabilityOwnership = new Map<string, TWLTaskApplicabilityOwnership>()
+
 import { buildTaskEvidenceViewTool } from "./task-evidence-tool"
 import { bindTaskTimingToSubject } from "./terminal-task-timing"
 import {
@@ -2771,6 +2789,14 @@ export async function openTaskWorkLedgerBinding(options: TWLSessionBindingOption
 			const binding = await openTaskWorkLedgerForSession(options)
 			if (binding) {
 				registry.set(options.sessionId, binding)
+				// ACT-CLINEMM-TWL-TAC-01-C4 (R01b-1): capture the ownership of THIS
+				// occurrence's applicability binding at the proven attach boundary.
+				// The handle is carried to THIS binding's disposal; it is never
+				// reconstructed from the live store at a late call.
+				{
+					const capturedOwnership = captureTaskApplicabilityOwnership(options.sessionId)
+					if (capturedOwnership !== undefined) applicabilityOwnership.set(options.sessionId, capturedOwnership)
+				}
 				// ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W0): install the
 				// DEFAULT-OFF TWL ALLOCATION shadow for THIS session.
 				//
@@ -4127,7 +4153,8 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 	// (a restore of the SAME occurrence recovers it); only the live in-memory
 	// cache is dropped, and the release is FENCED so a late cleanup of a
 	// superseded occurrence can never clear a NEW occurrence's binding.
-	releaseTaskApplicabilityBinding(sessionId)
+	releaseTaskApplicabilityBinding(sessionId, applicabilityOwnership.get(sessionId))
+	applicabilityOwnership.delete(sessionId)
 	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01, W1):
 	// the demonstration authorization is released WITH the session binding, so
 	// it can never transfer to another task or another subject.

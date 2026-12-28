@@ -47,12 +47,14 @@ import { resolveSessionDataDir } from "@cline/shared/storage"
 
 import {
 	bindTaskApplicability,
-	clearTaskApplicability,
 	peekTaskApplicability,
+	peekTaskApplicabilityOwnership,
+	releaseTaskApplicabilityOwned,
 	resolveTaskApplicability,
 	type TWLTaskApplicabilityDecision,
 	type TWLTaskApplicabilityInput,
 	type TWLTaskApplicabilityKind,
+	type TWLTaskApplicabilityOwnership,
 	type TWLTaskApplicabilitySource,
 } from "./task-applicability"
 
@@ -240,13 +242,23 @@ export function resolveAndBindTaskApplicability(
  * still that decision, so a late cleanup can never clear a NEW occurrence's
  * binding on a reused id.
  */
-export function releaseTaskApplicabilityBinding(sessionId: string, owned?: TWLTaskApplicabilityDecision): void {
-	const id = sessionId.trim()
-	if (id.length === 0) return
-	const bound = peekTaskApplicability(id)
-	if (bound === undefined) return
-	if (owned !== undefined && (bound.kind !== owned.kind || bound.source !== owned.source || bound.detail !== owned.detail)) {
-		return
-	}
-	clearTaskApplicability(id)
+export function releaseTaskApplicabilityBinding(sessionId: string, owned?: TWLTaskApplicabilityOwnership): void {
+	// ACT-CLINEMM-TWL-TAC-01-C4 (R01b-1): the release is governed by the CAPTURED
+	// OWNERSHIP, never by the VALUE of the decision. An equal-valued decision from
+	// a DIFFERENT occurrence is a different owner, so it cannot clear this binding;
+	// an ownerless release clears nothing at all.
+	releaseTaskApplicabilityOwned(sessionId, owned)
+}
+
+/**
+ * Capture the ownership of the CURRENT binding at a proven occurrence boundary.
+ *
+ * The caller must be the code that is adopting THIS occurrence (for example the
+ * attach of the just-allocated session), and it must carry the handle to its own
+ * disposal boundary. It is never a licence to clear "whatever is live" later: a
+ * NEW occurrence mints a NEW token, so a handle captured for an earlier
+ * occurrence no longer matches and its late release is a no-op.
+ */
+export function captureTaskApplicabilityOwnership(sessionId: string): TWLTaskApplicabilityOwnership | undefined {
+	return peekTaskApplicabilityOwnership(sessionId)
 }

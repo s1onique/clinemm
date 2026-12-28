@@ -221,7 +221,39 @@ export function taskApplicationScopeProhibitsEngineeringCheck(decision: TWLTaskA
  * the session reaches a terminal lifecycle event, so the next activation of that
  * id binds its own decision and can never inherit the earlier one's grant.
  */
-const boundTaskApplicability = new Map<string, TWLTaskApplicabilityDecision>()
+/**
+ * ACT-CLINEMM-TWL-TAC-01-C4 (R01b-1) — THE CAPTURED OCCURRENCE OWNERSHIP.
+ *
+ * A task occurrence's applicability binding is created ONCE and released at a
+ * disposal boundary. The release must be governed by the OWNER that captured the
+ * binding, not by the VALUE of the decision:
+ *
+ *   - two DISTINCT occurrences whose decisions happen to be equal-valued are
+ *     still distinct owners, so a late cleanup from one can never clear the
+ *     other's binding;
+ *   - an OWNERLESS release (no captured ownership) clears nothing — it cannot be
+ *     turned into "clear whatever is live";
+ *   - a stale, foreign or repeated release is a no-op.
+ *
+ * `TWLTaskApplicabilityOwnership` is that opaque captured identity. It is minted
+ * at the moment a binding is created and is only ever carried by the code that
+ * created it; it is never reconstructed from the live binding at a late call.
+ */
+export interface TWLTaskApplicabilityOwnership {
+	readonly sessionId: string
+	/** Monotonic minting token: unique per CREATED binding, never per value. */
+	readonly token: number
+}
+
+interface TWLTaskApplicabilityBinding {
+	readonly decision: TWLTaskApplicabilityDecision
+	readonly ownership: TWLTaskApplicabilityOwnership
+}
+
+const boundTaskApplicability = new Map<string, TWLTaskApplicabilityBinding>()
+
+/** Monotonic ownership minter. One token per CREATED binding, never reused. */
+let nextOwnershipToken = 1
 
 /**
  * Bind the decision to a session id. Returns the decision in force.
@@ -233,15 +265,48 @@ export function bindTaskApplicability(sessionId: string, decision: TWLTaskApplic
 	const id = sessionId.trim()
 	if (id.length === 0) return decision
 	const existing = boundTaskApplicability.get(id)
-	if (existing !== undefined) return existing
-	boundTaskApplicability.set(id, decision)
+	if (existing !== undefined) return existing.decision
+	boundTaskApplicability.set(id, { decision, ownership: { sessionId: id, token: nextOwnershipToken++ } })
 	return decision
+}
+
+/**
+ * Release a binding ONLY when the caller's CAPTURED ownership is the live owner.
+ *
+ * Ownerless (undefined), stale, foreign and repeated releases are all no-ops:
+ * none of them may erase a binding that a different occurrence owns. A genuinely
+ * owned release DOES clear the live state, conserving incumbent disposal.
+ */
+export function releaseTaskApplicabilityOwned(sessionId: string, owned: TWLTaskApplicabilityOwnership | undefined): boolean {
+	const id = sessionId.trim()
+	if (id.length === 0) return false
+	if (owned === undefined) return false
+	if (owned.sessionId !== id) return false
+	const live = boundTaskApplicability.get(id)
+	if (live === undefined) return false
+	if (live.ownership.token !== owned.token) return false
+	boundTaskApplicability.delete(id)
+	return true
 }
 
 /** The decision bound to a session, in any state. Peek, not take. */
 export function peekTaskApplicability(sessionId: string | undefined): TWLTaskApplicabilityDecision | undefined {
 	if (!sessionId) return undefined
-	return boundTaskApplicability.get(sessionId.trim())
+	return boundTaskApplicability.get(sessionId.trim())?.decision
+}
+
+/**
+ * The CAPTURED ownership of the live binding for a session, if any.
+ *
+ * ACT-CLINEMM-TWL-TAC-01-C4 (R01b-1): a READ used ONLY by the code that is
+ * adopting the CURRENT occurrence at a proven boundary (for example a restore).
+ * It is NOT a way to obtain ownership for a late cleanup: the fenced release is
+ * `releaseTaskApplicabilityOwned`, which requires the handle captured at
+ * creation.
+ */
+export function peekTaskApplicabilityOwnership(sessionId: string | undefined): TWLTaskApplicabilityOwnership | undefined {
+	if (!sessionId) return undefined
+	return boundTaskApplicability.get(sessionId.trim())?.ownership
 }
 
 /**
