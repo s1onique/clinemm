@@ -1,0 +1,386 @@
+{
+  "summary": {
+    "runner": "rct01c2c1.formal-verify.ts",
+    "modelPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification/verification/rct01c2c1.affected-references.dfy",
+    "modelSha256": "ab8ef52a34e1a69d8ace6e8c975478d2e907bf23ab9e3369a4dfc24363bf8f9e",
+    "harnessSha256": "ddb5d964da152bf196078b56f6ea7b90b18369e288812a14116affe6dbf2b609",
+    "dafnyVersion": "4.11.0",
+    "verify": {
+      "summary": "Dafny program verifier finished with 108 verified, 0 errors",
+      "verifiedCount": 108,
+      "errorCount": 0,
+      "pass": true
+    },
+    "audit": {
+      "findings": [],
+      "pass": true
+    },
+    "oracle": {
+      "ran": true,
+      "exitStatus": 0,
+      "beginCount": 1,
+      "endCount": 1,
+      "total": 19,
+      "rowCount": 19,
+      "stdoutSha256": "dd031142d0f46c59918a67fb713b9a28ae45a24180b813cb36c8c353d278bd08",
+      "stderrTail": "",
+      "structurePass": true,
+      "parseError": null
+    },
+    "compared": 19,
+    "mismatches": 0,
+    "missingKeys": [],
+    "extraKeys": [],
+    "duplicateKeys": [],
+    "error": null,
+    "negativeControls": {
+      "alteredFieldDetected": true,
+      "missingKeyDetected": true,
+      "extraKeyDetected": true,
+      "duplicateKeyDetected": true
+    },
+    "negativeControlsPass": true,
+    "productionFacts": {
+      "observedD3": {
+        "universe": "1,2,3",
+        "firstCap": "1502",
+        "pass1": "1,2",
+        "rebudgetCap": "894",
+        "pass2": "",
+        "surviveCap": "1217",
+        "surviveOrds": "1"
+      }
+    },
+    "ok": true
+  },
+  "rows": [
+    {
+      "key": "D1;row=duplicate",
+      "model": {
+        "distinctKnown": "1",
+        "admitted": "1",
+        "omitted": "0",
+        "unjoinablePositive": "false",
+        "admittedKeyCount": "1"
+      },
+      "production": {
+        "distinctKnown": "1",
+        "admitted": "1",
+        "omitted": "0",
+        "unjoinablePositive": "false",
+        "admittedKeyCount": "1"
+      },
+      "match": true
+    },
+    {
+      "key": "D1;row=reordered-duplicate",
+      "model": {
+        "distinctKnown": "3",
+        "admitted": "3",
+        "omitted": "0",
+        "unjoinablePositive": "false",
+        "admittedKeyCount": "3"
+      },
+      "production": {
+        "distinctKnown": "3",
+        "admitted": "3",
+        "omitted": "0",
+        "unjoinablePositive": "false",
+        "admittedKeyCount": "3"
+      },
+      "match": true
+    },
+    {
+      "key": "D1;row=blank",
+      "model": {
+        "distinctKnown": "2",
+        "admitted": "1",
+        "omitted": "1",
+        "unjoinablePositive": "true",
+        "admittedKeyCount": "1"
+      },
+      "production": {
+        "distinctKnown": "2",
+        "admitted": "1",
+        "omitted": "1",
+        "unjoinablePositive": "true",
+        "admittedKeyCount": "1"
+      },
+      "match": true
+    },
+    {
+      "key": "D1;row=overlong",
+      "model": {
+        "distinctKnown": "2",
+        "admitted": "1",
+        "omitted": "1",
+        "unjoinablePositive": "true",
+        "admittedKeyCount": "1"
+      },
+      "production": {
+        "distinctKnown": "2",
+        "admitted": "1",
+        "omitted": "1",
+        "unjoinablePositive": "true",
+        "admittedKeyCount": "1"
+      },
+      "match": true
+    },
+    {
+      "key": "D1;row=astral",
+      "model": {
+        "distinctKnown": "2",
+        "admitted": "2",
+        "omitted": "0",
+        "unjoinablePositive": "false",
+        "admittedKeyCount": "2"
+      },
+      "production": {
+        "distinctKnown": "2",
+        "admitted": "2",
+        "omitted": "0",
+        "unjoinablePositive": "false",
+        "admittedKeyCount": "2"
+      },
+      "match": true
+    },
+    {
+      "key": "D1;row=astral-duplicate",
+      "model": {
+        "distinctKnown": "2",
+        "admitted": "2",
+        "omitted": "0",
+        "unjoinablePositive": "false",
+        "admittedKeyCount": "2"
+      },
+      "production": {
+        "distinctKnown": "2",
+        "admitted": "2",
+        "omitted": "0",
+        "unjoinablePositive": "false",
+        "admittedKeyCount": "2"
+      },
+      "match": true
+    },
+    {
+      "key": "D1;row=nine-distinct",
+      "model": {
+        "distinctKnown": "9",
+        "admitted": "8",
+        "omitted": "1",
+        "unjoinablePositive": "false",
+        "admittedKeyCount": "8"
+      },
+      "production": {
+        "distinctKnown": "9",
+        "admitted": "8",
+        "omitted": "1",
+        "unjoinablePositive": "false",
+        "admittedKeyCount": "8"
+      },
+      "match": true
+    },
+    {
+      "key": "D1;row=empty",
+      "model": {
+        "distinctKnown": "0",
+        "admitted": "0",
+        "omitted": "0",
+        "unjoinablePositive": "false",
+        "admittedKeyCount": "0"
+      },
+      "production": {
+        "distinctKnown": "0",
+        "admitted": "0",
+        "omitted": "0",
+        "unjoinablePositive": "false",
+        "admittedKeyCount": "0"
+      },
+      "match": true
+    },
+    {
+      "key": "D1;row=reordered",
+      "model": {
+        "distinctKnown": "5",
+        "admitted": "5",
+        "omitted": "0",
+        "unjoinablePositive": "false",
+        "admittedKeyCount": "5"
+      },
+      "production": {
+        "distinctKnown": "5",
+        "admitted": "5",
+        "omitted": "0",
+        "unjoinablePositive": "false",
+        "admittedKeyCount": "5"
+      },
+      "match": true
+    },
+    {
+      "key": "D2;row=hidden-identity",
+      "model": {
+        "verdict": "duplicate",
+        "summaryEqual": "true",
+        "admittedKeyCount": "8",
+        "omitted": "1"
+      },
+      "production": {
+        "verdict": "duplicate",
+        "summaryEqual": "true",
+        "admittedKeyCount": "8",
+        "omitted": "1"
+      },
+      "match": true
+    },
+    {
+      "key": "D2;row=same-summary",
+      "model": {
+        "verdict": "duplicate",
+        "summaryEqual": "true",
+        "admittedKeyCount": "8",
+        "omitted": "1"
+      },
+      "production": {
+        "verdict": "duplicate",
+        "summaryEqual": "true",
+        "admittedKeyCount": "8",
+        "omitted": "1"
+      },
+      "match": true
+    },
+    {
+      "key": "D2;row=changed-key",
+      "model": {
+        "verdict": "conflict",
+        "summaryEqual": "false",
+        "admittedKeyCount": "2",
+        "omitted": "0"
+      },
+      "production": {
+        "verdict": "conflict",
+        "summaryEqual": "false",
+        "admittedKeyCount": "2",
+        "omitted": "0"
+      },
+      "match": true
+    },
+    {
+      "key": "D2;row=changed-count",
+      "model": {
+        "verdict": "conflict",
+        "summaryEqual": "false",
+        "admittedKeyCount": "8",
+        "omitted": "0"
+      },
+      "production": {
+        "verdict": "conflict",
+        "summaryEqual": "false",
+        "admittedKeyCount": "8",
+        "omitted": "0"
+      },
+      "match": true
+    },
+    {
+      "key": "D2;row=changed-endpoint",
+      "model": {
+        "verdict": "conflict",
+        "summaryEqual": "false",
+        "admittedKeyCount": "8",
+        "omitted": "1"
+      },
+      "production": {
+        "verdict": "conflict",
+        "summaryEqual": "false",
+        "admittedKeyCount": "8",
+        "omitted": "1"
+      },
+      "match": true
+    },
+    {
+      "key": "D2;row=changed-family",
+      "model": {
+        "verdict": "conflict",
+        "summaryEqual": "false",
+        "admittedKeyCount": "8",
+        "omitted": "1"
+      },
+      "production": {
+        "verdict": "conflict",
+        "summaryEqual": "false",
+        "admittedKeyCount": "8",
+        "omitted": "1"
+      },
+      "match": true
+    },
+    {
+      "key": "D2;row=changed-class",
+      "model": {
+        "verdict": "conflict",
+        "summaryEqual": "false",
+        "admittedKeyCount": "8",
+        "omitted": "1"
+      },
+      "production": {
+        "verdict": "conflict",
+        "summaryEqual": "false",
+        "admittedKeyCount": "8",
+        "omitted": "1"
+      },
+      "match": true
+    },
+    {
+      "key": "D3;row=two-pass-tighter",
+      "model": {
+        "subset": "true",
+        "priorOmittedNotRestored": "true",
+        "countNonIncreasing": "true",
+        "omittedNonDecreasing": "true",
+        "conservation": "true"
+      },
+      "production": {
+        "subset": "true",
+        "priorOmittedNotRestored": "true",
+        "countNonIncreasing": "true",
+        "omittedNonDecreasing": "true",
+        "conservation": "true"
+      },
+      "match": true
+    },
+    {
+      "key": "D3;row=two-pass-survive",
+      "model": {
+        "subset": "true",
+        "priorOmittedNotRestored": "true",
+        "countNonIncreasing": "true",
+        "omittedNonDecreasing": "true",
+        "conservation": "true"
+      },
+      "production": {
+        "subset": "true",
+        "priorOmittedNotRestored": "true",
+        "countNonIncreasing": "true",
+        "omittedNonDecreasing": "true",
+        "conservation": "true"
+      },
+      "match": true
+    },
+    {
+      "key": "D3;row=first-pass-subset",
+      "model": {
+        "subset": "false",
+        "priorOmittedNotRestored": "false",
+        "countNonIncreasing": "false",
+        "omittedNonDecreasing": "false",
+        "conservation": "true"
+      },
+      "production": {
+        "subset": "false",
+        "priorOmittedNotRestored": "false",
+        "countNonIncreasing": "false",
+        "omittedNonDecreasing": "false",
+        "conservation": "true"
+      },
+      "match": true
+    }
+  ]
+}
