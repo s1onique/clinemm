@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification",
+    "--command",
+    "dafny",
+    "verify",
+    "opd01c9c1c4.composed-owner-lifecycle.dfy"
+  ],
+  "assumptionScanHits": [],
+  "closureCount": 4,
+  "closureSetSha256": "44553dd680d84876b419ebde6d854a5e1baba71431bb4e35f108a782fec4773f",
+  "cwd": "/tmp/c17-scratch-U9cnT6/w3b/opd01c9c1c4.composed-owner-lifecycle",
+  "endedAtEpoch": 1798481046,
+  "errors": 0,
+  "exitCode": 0,
+  "file": "opd01c9c1c4.composed-owner-lifecycle.dfy",
+  "findings": null,
+  "logFile": "verify.opd01c9c1c4.composed-owner-lifecycle.dfy.log",
+  "resultLinePresent": true,
+  "sourceBytes": 30569,
+  "sourceGitBlob": "b0e324324a1063c43492bc80d9cf90bac3c6e85a",
+  "sourceSha256": "07e5256cf047647331d058dbc619d66072cc712f3009ded0d15d99f840575d28",
+  "stagedIdentity": "100644 b0e324324a1063c43492bc80d9cf90bac3c6e85a 0\ttools/formal-verification/verification/opd01c9c1c4.composed-owner-lifecycle.dfy",
+  "startedAtEpoch": 1798481031,
+  "stdoutStderrDigest": "408854d2b4b11252b3b939545557e4cb0e199b933035c82541d89e58c8740208",
+  "subcommand": "verify",
+  "success": true,
+  "verified": 59
+}

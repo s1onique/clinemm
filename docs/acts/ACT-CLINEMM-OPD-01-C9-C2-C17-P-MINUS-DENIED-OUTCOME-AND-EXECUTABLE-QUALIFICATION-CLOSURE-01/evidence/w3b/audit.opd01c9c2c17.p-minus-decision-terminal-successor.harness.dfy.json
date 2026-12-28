@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification",
+    "--command",
+    "dafny",
+    "audit",
+    "opd01c9c2c17.p-minus-decision-terminal-successor.harness.dfy"
+  ],
+  "assumptionScanHits": [],
+  "closureCount": 16,
+  "closureSetSha256": "b2d584801175a348a99279380cba6697f12d8dfe953d8a73acd0ada4da9edeab",
+  "cwd": "/tmp/c17-scratch-U9cnT6/w3b/opd01c9c2c17.p-minus-decision-terminal-successor.harness",
+  "endedAtEpoch": 1798481243,
+  "errors": null,
+  "exitCode": 0,
+  "file": "opd01c9c2c17.p-minus-decision-terminal-successor.harness.dfy",
+  "findings": 0,
+  "logFile": "audit.opd01c9c2c17.p-minus-decision-terminal-successor.harness.dfy.log",
+  "resultLinePresent": true,
+  "sourceBytes": 5692,
+  "sourceGitBlob": "bfff8523472d27ca6c7e86c045ef9ab04eeb0b72",
+  "sourceSha256": "5e9aa581e796e932e8fcf86675fdcfe9b0ede01295d57c3b35a69c05b59c725e",
+  "stagedIdentity": "100644 bfff8523472d27ca6c7e86c045ef9ab04eeb0b72 0\ttools/formal-verification/verification/opd01c9c2c17.p-minus-decision-terminal-successor.harness.dfy",
+  "startedAtEpoch": 1798481235,
+  "stdoutStderrDigest": "a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af",
+  "subcommand": "audit",
+  "success": true,
+  "verified": null
+}
