@@ -129,6 +129,9 @@ function ReasonName(r: Reason): string {
   case NoUserMessageHandoffProvenance => "NO_USER_MESSAGE_HANDOFF_PROVENANCE"
   case SubmissionDigestLoss => "SUBMISSION_DIGEST_LOSS"
   case SubmissionToolResultUndigested => "SUBMISSION_TOOL_RESULT_UNDIGESTED"
+  case DiscoveryNotObserved => "DISCOVERY_NOT_OBSERVED"
+  case DiscoveryObservationOmitted => "DISCOVERY_OBSERVATION_OMITTED"
+  case DiscoveryObservationLost => "DISCOVERY_OBSERVATION_LOST"
 }
 
 /**
@@ -301,28 +304,28 @@ method Main()
 
   // V01 — DIRECT only, observer attached, no loss: every metric EXACT and the
   // window is complete.
-  EmitV1("V01", V1Scope({Direct}, {Direct}, {}, map[]), [Direct]);
+  EmitV1("V01", V1Scope({Direct}, {Direct}, {}, map[], {}), [Direct]);
 
   // V02 — trusted-user route attached: SUBMITTED EXPOSURE is UNAVAILABLE with
   // its explicit reason, so the GLOBAL window can never complete, yet the
   // observable window is exact and a useful subset is available.
-  EmitV1("V02", V1Scope({UserExpansion}, {UserExpansion}, {}, map[]), [UserExpansion]);
+  EmitV1("V02", V1Scope({UserExpansion}, {UserExpansion}, {}, map[], {}), [UserExpansion]);
 
   // V03 — BOTH routes attached (mixed): global window still NOT complete.
-  EmitV1("V03", V1Scope({Direct, UserExpansion}, {Direct, UserExpansion}, {}, map[]),
+  EmitV1("V03", V1Scope({Direct, UserExpansion}, {Direct, UserExpansion}, {}, map[], {}),
     [Direct, UserExpansion]);
 
   // V04 — DIRECT submitted-exposure LOSS: OBSERVED LOWER BOUND, never exact.
   EmitV1("V04",
-    V1Scope({Direct}, {Direct}, {}, map[MetricKey(Direct, MSubmittedExposure) := SubmissionDigestLoss]),
+    V1Scope({Direct}, {Direct}, {}, map[MetricKey(Direct, MSubmittedExposure) := SubmissionDigestLoss], {}),
     [Direct]);
 
   // V05 — trusted-user route NOT attached: UNAVAILABLE, no subset.
-  EmitV1("V05", V1Scope({UserExpansion}, {}, {}, map[]), [UserExpansion]);
+  EmitV1("V05", V1Scope({UserExpansion}, {}, {}, map[], {}), [UserExpansion]);
 
   // V06 — a positively DISABLED metric dominates.
   EmitV1("V06",
-    V1Scope({Direct}, {Direct}, {MetricKey(Direct, MSubmittedExposure)}, map[]),
+    V1Scope({Direct}, {Direct}, {MetricKey(Direct, MSubmittedExposure)}, map[], {}),
     [Direct]);
 
   // ---- C5/W3 — CONNECTED RECEIVING correspondence (host-owned cut) --------
@@ -331,17 +334,17 @@ method Main()
   // metricCoverage against these oracle rows.
 
   // R01 — host declares both routes, attach both, no loss.
-  EmitReceiving("R01", V1Scope({Direct, UserExpansion}, {Direct, UserExpansion}, {}, map[]),
+  EmitReceiving("R01", V1Scope({Direct, UserExpansion}, {Direct, UserExpansion}, {}, map[], {}),
     [Direct, UserExpansion]);
 
   // R02 — host declares both routes, attach DIRECT only (trusted route unattached).
-  EmitReceiving("R02", V1Scope({Direct, UserExpansion}, {Direct}, {}, map[]),
+  EmitReceiving("R02", V1Scope({Direct, UserExpansion}, {Direct}, {}, map[], {}),
     [Direct, UserExpansion]);
 
   // R03 — host declares both routes, attach both, DIRECT submitted-exposure loss.
   EmitReceiving("R03",
     V1Scope({Direct, UserExpansion}, {Direct, UserExpansion}, {},
-      map[MetricKey(Direct, MSubmittedExposure) := SubmissionDigestLoss]),
+      map[MetricKey(Direct, MSubmittedExposure) := SubmissionDigestLoss], {}),
     [Direct, UserExpansion]);
 
   // ---- C6/R01 — P01-P06 CONSERVATION correspondence (values + coverage) ----
@@ -351,7 +354,7 @@ method Main()
   // AND its EXACT coverage row are conserved.
   EmitConservation("P01",
     [Attempt(S, 1, Selected, SomeVersion(V1())), Load(S, V1()), Exposure(S, 1, [V1()])],
-    V1Scope({Direct, UserExpansion}, {Direct}, {}, map[]),
+    V1Scope({Direct, UserExpansion}, {Direct}, {}, map[], {}),
     [Direct, UserExpansion]);
 
   // P02 — TRUSTED expansion attached + DIRECT observations, DIRECT submission
@@ -359,7 +362,7 @@ method Main()
   EmitConservation("P02",
     [Attempt(S, 1, Selected, SomeVersion(V1())), Load(S, V1()), Exposure(S, 1, [V1()])],
     V1Scope({Direct, UserExpansion}, {Direct, UserExpansion}, {},
-      map[MetricKey(Direct, MSubmittedExposure) := SubmissionDigestLoss]),
+      map[MetricKey(Direct, MSubmittedExposure) := SubmissionDigestLoss], {}),
     [Direct, UserExpansion]);
 
   // P03 — one positively EXACT (zero-invocation) metric beside a DISABLED
@@ -367,24 +370,24 @@ method Main()
   // metric is EXACT; the surviving load/exposure value is kept.
   EmitConservation("P03",
     [Load(S, V1()), Exposure(S, 1, [V1()])],
-    V1Scope({Direct, UserExpansion}, {Direct}, {MetricKey(Direct, MDiscovery)}, map[]),
+    V1Scope({Direct, UserExpansion}, {Direct}, {MetricKey(Direct, MDiscovery)}, map[], {}),
     [Direct, UserExpansion]);
 
   // P04 — DUPLICATE identities + unattached route: no inflation, no inference.
   EmitConservation("P04",
     [Attempt(S, 1, Selected, SomeVersion(V1())), Load(S, V1()), Exposure(S, 1, [V1()]),
      Attempt(S, 1, Selected, SomeVersion(V1())), Exposure(S, 1, [V1()])],
-    V1Scope({Direct, UserExpansion}, {Direct}, {}, map[]),
+    V1Scope({Direct, UserExpansion}, {Direct}, {}, map[], {}),
     [Direct, UserExpansion]);
 
   // P05 — NEVER observed scope: the report is unavailable and carries NO
   // synthetic counts (null, never zero).
-  EmitConservation("P05", [], V1Scope({}, {}, {}, map[]), []);
+  EmitConservation("P05", [], V1Scope({}, {}, {}, map[], {}), []);
 
   // P06 — healthy DIRECT + TRUSTED window: the C5 observed-subset result stays
   // (trusted-user submitted exposure explicitly UNAVAILABLE in V1).
   EmitConservation("P06",
     [Attempt(S, 1, Selected, SomeVersion(V1())), Load(S, V1()), Exposure(S, 1, [V1()])],
-    V1Scope({Direct, UserExpansion}, {Direct, UserExpansion}, {}, map[]),
+    V1Scope({Direct, UserExpansion}, {Direct, UserExpansion}, {}, map[], {}),
     [Direct, UserExpansion]);
 }

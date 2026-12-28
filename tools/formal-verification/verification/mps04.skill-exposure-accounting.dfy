@@ -540,13 +540,24 @@ datatype Reason =
   | NoUserMessageHandoffProvenance
   | SubmissionDigestLoss
   | SubmissionToolResultUndigested
+  // ACT-CLINEMM-MPS-05 (R01/R02/R03/R04): the discovery-metric reasons.
+  | DiscoveryNotObserved
+  | DiscoveryObservationOmitted
+  | DiscoveryObservationLost
 
-/** The bounded per-scope coverage state that derives every row. */
+/** The bounded per-scope coverage state that derives every row.
+ *
+ * ACT-CLINEMM-MPS-05 (W1/R01): `discoveryObserved` carries the routes for
+ * which a POSITIVE discovery snapshot was actually observed. Attachment alone
+ * is not discovery evidence, so the discovery metric is EXACT only when its
+ * route appears here.
+ */
 datatype V1Scope = V1Scope(
   required: set<Route>,
   attached: set<Route>,
   disabledMetrics: set<MetricKey>,
-  lossReasons: map<MetricKey, Reason>
+  lossReasons: map<MetricKey, Reason>,
+  discoveryObserved: set<Route>
 )
 
 /** The trusted-user route cannot observe SUBMITTED EXPOSURE in V1. */
@@ -557,13 +568,14 @@ function StructurallyUnobservable(route: Route, metric: Metric): bool {
 /**
  * DERIVED coverage state of ONE (route, metric) row, never assumed. The branch
  * ORDER mirrors production metricCoverageRows: disabled > unattached >
- * structurally unobservable > loss > exact.
+ * structurally unobservable > discovery-not-observed > loss > exact.
  */
 function RowState(s: V1Scope, route: Route, metric: Metric): CovState {
   var key := MetricKey(route, metric);
   if key in s.disabledMetrics then V1Disabled
   else if !(route in s.attached) then V1Unavailable
   else if StructurallyUnobservable(route, metric) then V1Unavailable
+  else if metric == MDiscovery && !(route in s.discoveryObserved) then V1Unavailable
   else if key in s.lossReasons then V1LowerBound
   else V1Exact
 }
@@ -574,6 +586,7 @@ function RowReason(s: V1Scope, route: Route, metric: Metric): Reason {
   if key in s.disabledMetrics then RouteObserverPositivelyDisabled
   else if !(route in s.attached) then RouteObserverNotAttached
   else if StructurallyUnobservable(route, metric) then NoUserMessageHandoffProvenance
+  else if metric == MDiscovery && !(route in s.discoveryObserved) then DiscoveryNotObserved
   else if key in s.lossReasons then s.lossReasons[key]
   else ObservedComplete
 }
@@ -662,9 +675,26 @@ lemma V1_LossIsLowerBoundNeverExact(s: V1Scope, route: Route, metric: Metric)
   requires route in s.attached
   requires !(MetricKey(route, metric) in s.disabledMetrics)
   requires !StructurallyUnobservable(route, metric)
+  // ACT-CLINEMM-MPS-05 (R01): the discovery metric is EXACT-bearing only after
+  // a POSITIVE observation; the earlier discovery-not-observed branch renders
+  // an unobserved discovery row UNAVAILABLE. This condition reflects that
+  // production branch order and keeps the loss→LOWER_BOUND property precise.
+  requires metric == MDiscovery ==> route in s.discoveryObserved
   requires MetricKey(route, metric) in s.lossReasons
   ensures RowState(s, route, metric) == V1LowerBound
   ensures RowReason(s, route, metric) == s.lossReasons[MetricKey(route, metric)]
+  ensures RowState(s, route, metric) != V1Exact
+{
+}
+
+/**
+ * F05 (unconditional): a recorded loss NEVER yields EXACT — whatever route or
+ * metric, and whether or not a discovery observation was positively observed
+ * (an unobserved discovery loss stays UNAVAILABLE, a loss-downgraded observed
+ * row is a LOWER BOUND; both are non-EXACT).
+ */
+lemma V1_LossIsNeverExact(s: V1Scope, route: Route, metric: Metric)
+  requires MetricKey(route, metric) in s.lossReasons
   ensures RowState(s, route, metric) != V1Exact
 {
 }
@@ -766,6 +796,9 @@ lemma C6_DirectRowSurvivesUnattachedRoute(s: V1Scope, metric: Metric)
   requires Direct in s.attached
   requires !(MetricKey(Direct, metric) in s.disabledMetrics)
   requires !(MetricKey(Direct, metric) in s.lossReasons)
+  // ACT-CLINEMM-MPS-05 (R01): Direct discovery is EXACT only after a positive
+  // discovery snapshot; an unobserved discovery row is UNAVAILABLE.
+  requires metric == MDiscovery ==> Direct in s.discoveryObserved
   ensures RowState(s, Direct, metric) == V1Exact
   ensures ReportPublishesRows(s)
 {
@@ -792,6 +825,6 @@ lemma C6_ExactZeroNeedsExactRow(s: V1Scope, route: Route, metric: Metric)
 /** Record ONE bounded submission-loss reason on one (route, metric) row. */
 function RecordLoss(s: V1Scope, route: Route, metric: Metric, reason: Reason): V1Scope {
   var key := MetricKey(route, metric);
-  V1Scope(s.required, s.attached, s.disabledMetrics, s.lossReasons[key := reason])
+  V1Scope(s.required, s.attached, s.disabledMetrics, s.lossReasons[key := reason], s.discoveryObserved)
 }
 
