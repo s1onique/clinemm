@@ -1640,9 +1640,12 @@ export function allocateSkillCatalogue(
 		| undefined,
 	maxChars: number = DEFAULT_SKILL_CATALOGUE_MAX_CHARS,
 ): SkillCatalogueAllocation {
-	const budget = Number.isSafeInteger(maxChars)
-		? maxChars
-		: DEFAULT_SKILL_CATALOGUE_MAX_CHARS;
+	const budget =
+		Number.isSafeInteger(maxChars) &&
+		maxChars >= 0 &&
+		maxChars <= MAX_SKILL_CATALOGUE_MAX_CHARS
+			? maxChars
+			: DEFAULT_SKILL_CATALOGUE_MAX_CHARS;
 	const addressable: CatalogueEntry[] = (entries ?? [])
 		.filter((entry) => !entry.disabled)
 		.map((entry) => ({

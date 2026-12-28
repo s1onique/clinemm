@@ -293,3 +293,138 @@ describe("MPS06 — registered skills tool boundary and observation independence
 		expect(second.entries).toEqual(first.entries);
 	});
 });
+
+// ACT-CLINEMM-MPS-06-C1-CATALOGUE-BOUNDARY-INTEGRITY-AND-FINAL-QUALIFICATION-CLOSURE-01
+//
+// R01 numeric-boundary control. The exported pure allocator and its wrapper must
+// accept a numeric budget ONLY when it is a safe integer inside the inclusive
+// 0..MAX_SKILL_CATALOGUE_MAX_CHARS policy; anything else must fall back to the
+// default budget (never clamp to the ceiling, never become names-only, never
+// throw). The fixture below is deliberately discriminating: its aggregate
+// description demand exceeds the default budget, so an out-of-range budget that
+// is wrongly ACCEPTED is observably different from the default fallback.
+describe("MPS06-C1 — numeric budget boundary integrity (R01)", () => {
+	/**
+	 * Inert 40-entry roster whose descriptions exceed the 4096 default aggregate
+	 * but sit far below the 16384 ceiling, so "accepted 16385/1000000" and
+	 * "fell back to 4096" render observably different catalogues.
+	 */
+	const DEMAND_ROSTER: SkillEntry[] = Array.from({ length: 40 }, (_, index) => {
+		const suffix = String(index).padStart(2, "0");
+		const name = `dem-${suffix}-qqqq`;
+		return {
+			id: name,
+			name,
+			description: `CUE_${suffix} ${"d".repeat(400)}`,
+			disabled: false,
+		};
+	});
+
+	const DEFAULT_ALLOCATION = allocateSkillCatalogue(DEMAND_ROSTER);
+
+	it("fixture discriminates default fallback from an accepted out-of-range budget", () => {
+		expect(DEFAULT_ALLOCATION.budget).toBe(DEFAULT_SKILL_CATALOGUE_MAX_CHARS);
+		expect(DEFAULT_ALLOCATION.described).toBe(40);
+		expect(
+			Math.max(...DEFAULT_ALLOCATION.entries.map((e) => e.grant)),
+		).toBeLessThan(MAX_SKILL_DESCRIPTION_CHARS);
+		const ceiling = allocateSkillCatalogue(
+			DEMAND_ROSTER,
+			MAX_SKILL_CATALOGUE_MAX_CHARS,
+		);
+		expect(ceiling.budget).toBe(MAX_SKILL_CATALOGUE_MAX_CHARS);
+		expect(ceiling.entries.every((e) => e.grant === e.demand)).toBe(true);
+		expect(ceiling.utf16Length).toBeGreaterThan(
+			DEFAULT_ALLOCATION.utf16Length,
+		);
+	});
+
+	it("B01 a negative budget falls back to DEFAULT and allocates identically", () => {
+		const negative = allocateSkillCatalogue(DEMAND_ROSTER, -1);
+		expect(negative.budget).toBe(DEFAULT_SKILL_CATALOGUE_MAX_CHARS);
+		expect(negative.catalogue).toBe(DEFAULT_ALLOCATION.catalogue);
+		expect(negative.entries).toEqual(DEFAULT_ALLOCATION.entries);
+		expect(negative.described).toBe(40);
+		expect(negative.degradation).toBe("none");
+		expect(negative.utf16Length).toBe(DEFAULT_ALLOCATION.utf16Length);
+	});
+
+	it("B02 over-range budgets 16385 / 1000000 / MAX_SAFE_INTEGER fall back to DEFAULT", () => {
+		for (const raw of [
+			MAX_SKILL_CATALOGUE_MAX_CHARS + 1,
+			1000000,
+			Number.MAX_SAFE_INTEGER,
+		]) {
+			const allocation = allocateSkillCatalogue(DEMAND_ROSTER, raw);
+			expect(allocation.budget).toBe(DEFAULT_SKILL_CATALOGUE_MAX_CHARS);
+			expect(allocation.catalogue).toBe(DEFAULT_ALLOCATION.catalogue);
+			expect(allocation.entries).toEqual(DEFAULT_ALLOCATION.entries);
+		}
+	});
+
+	it("B03 non-integer, non-finite and unsafe budgets fall back without throwing", () => {
+		for (const raw of [
+			Number.NaN,
+			Number.POSITIVE_INFINITY,
+			Number.NEGATIVE_INFINITY,
+			1.5,
+			-0.5,
+			4096.0000001,
+			Number.MAX_SAFE_INTEGER + 2,
+		]) {
+			const allocation = allocateSkillCatalogue(DEMAND_ROSTER, raw);
+			expect(allocation.budget).toBe(DEFAULT_SKILL_CATALOGUE_MAX_CHARS);
+			expect(allocation.catalogue).toBe(DEFAULT_ALLOCATION.catalogue);
+		}
+	});
+
+	it("B04 inclusive bounds 0, 1, 1200, 4096 and 16384 are accepted exactly", () => {
+		const zero = allocateSkillCatalogue(DEMAND_ROSTER, 0);
+		expect(zero.budget).toBe(0);
+		expect(zero.described).toBe(0);
+		expect(zero.catalogue).not.toContain(" — ");
+		expect(allocateSkillCatalogue(DEMAND_ROSTER, 1).budget).toBe(1);
+		expect(allocateSkillCatalogue(DEMAND_ROSTER, 1200).budget).toBe(1200);
+		expect(allocateSkillCatalogue(DEMAND_ROSTER, 4096).budget).toBe(4096);
+		expect(
+			allocateSkillCatalogue(DEMAND_ROSTER, MAX_SKILL_CATALOGUE_MAX_CHARS)
+				.budget,
+		).toBe(MAX_SKILL_CATALOGUE_MAX_CHARS);
+	});
+
+	it("B05 allocator, wrapper and env normalization agree on the boundary", () => {
+		for (const raw of [-1, MAX_SKILL_CATALOGUE_MAX_CHARS + 1, 1000000]) {
+			expect(formatSkillsCatalogue(DEMAND_ROSTER, raw)).toBe(
+				formatSkillsCatalogue(DEMAND_ROSTER),
+			);
+			// The string override stays the already-safe control.
+			expect(normalizeSkillCatalogueBudget(String(raw))).toBe(
+				DEFAULT_SKILL_CATALOGUE_MAX_CHARS,
+			);
+		}
+		expect(formatSkillsCatalogue(DEMAND_ROSTER, 0)).not.toContain(" — ");
+	});
+
+	it("B05 registered tool honours a valid env override and falls back on an invalid one", () => {
+		const executor = (async () => "ok") as SkillsExecutorWithMetadata;
+		executor.configuredSkills = ROSTER;
+		const previous = process.env.CLINE_SKILL_CATALOGUE_MAX_CHARS;
+		try {
+			process.env.CLINE_SKILL_CATALOGUE_MAX_CHARS = "1200";
+			const small = createSkillsTool(executor).description ?? "";
+			process.env.CLINE_SKILL_CATALOGUE_MAX_CHARS = "-1";
+			const invalid = createSkillsTool(executor).description ?? "";
+			process.env.CLINE_SKILL_CATALOGUE_MAX_CHARS = "16385";
+			const overRange = createSkillsTool(executor).description ?? "";
+			expect(invalid).toBe(overRange);
+			expect(invalid).not.toBe(small);
+		} finally {
+			if (previous === undefined) {
+				delete process.env.CLINE_SKILL_CATALOGUE_MAX_CHARS;
+			} else {
+				process.env.CLINE_SKILL_CATALOGUE_MAX_CHARS = previous;
+			}
+		}
+	});
+});
+
