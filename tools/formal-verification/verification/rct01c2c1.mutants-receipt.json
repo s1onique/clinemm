@@ -1,0 +1,94 @@
+{
+  "campaign": "rct01c2c1.mutants.ts",
+  "modelMutants": {
+    "total": 6,
+    "killed": 6
+  },
+  "productionMutants": {
+    "total": 4,
+    "killed": 4
+  },
+  "allKilled": true,
+  "results": [
+    {
+      "id": "M-X5-normalize-dedup",
+      "family": "M-X5",
+      "intent": "remove dedupe from the composed normalization",
+      "kind": "model",
+      "killed": true,
+      "detail": "Dafny program verifier finished with 105 verified, 3 errors"
+    },
+    {
+      "id": "M-X5-cap-omission-miscount",
+      "family": "M-X5",
+      "intent": "drop the omitted accounting of a non-admitted identity",
+      "kind": "model",
+      "killed": true,
+      "detail": "Dafny program verifier finished with 104 verified, 4 errors"
+    },
+    {
+      "id": "M-X2-wrong-predecessor",
+      "family": "M-X2",
+      "intent": "select the candidate endpoint as predecessor instead of prior durable",
+      "kind": "model",
+      "killed": true,
+      "detail": "Dafny program verifier finished with 107 verified, 1 error"
+    },
+    {
+      "id": "M-X6-ignore-summary-equality",
+      "family": "M-X6",
+      "intent": "treat any re-delivery as duplicate (ignore changed keys/status/count)",
+      "kind": "model",
+      "killed": true,
+      "detail": "Dafny program verifier finished with 103 verified, 5 errors"
+    },
+    {
+      "id": "M-X6-conflict-overwrites",
+      "family": "M-X6",
+      "intent": "a conflicting delivery overwrites the retained summary",
+      "kind": "model",
+      "killed": true,
+      "detail": "Dafny program verifier finished with 101 verified, 8 errors"
+    },
+    {
+      "id": "M-X6-rebudget-restores-omitted",
+      "family": "M-X6",
+      "intent": "rebudget reselects from the original population instead of previous emission",
+      "kind": "model",
+      "killed": true,
+      "detail": "Dafny program verifier finished with 106 verified, 2 errors"
+    },
+    {
+      "id": "P-X5-no-dedupe",
+      "family": "M-X5",
+      "intent": "remove dedupe from partitionAffectedRefs",
+      "kind": "production",
+      "killed": true,
+      "detail": "diverged: duplicateEmitted=2!=1"
+    },
+    {
+      "id": "P-X5-omission-miscount",
+      "family": "M-X5",
+      "intent": "do not count an unjoinable identity as omitted",
+      "kind": "production",
+      "killed": true,
+      "detail": "diverged: blankOmitted=0!=1"
+    },
+    {
+      "id": "P-X6-ignore-changed-keys",
+      "family": "M-X6",
+      "intent": "ignore changed admitted keys / omitted count on redelivery",
+      "kind": "production",
+      "killed": true,
+      "detail": "diverged: changedKeyVerdict=duplicate!=conflict"
+    },
+    {
+      "id": "P-X6-hidden-identity-conflicts",
+      "family": "M-X6",
+      "intent": "retain a full-population fingerprint in SCRATCH only: a hidden identity difference becomes a conflict (deliberately wrong summary comparator)",
+      "kind": "production",
+      "killed": true,
+      "detail": "diverged: hiddenVerdict=conflict!=duplicate"
+    }
+  ]
+}
