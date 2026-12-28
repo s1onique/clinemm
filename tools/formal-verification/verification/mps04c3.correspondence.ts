@@ -34,13 +34,16 @@ import {
 	releaseSkillExposureCoverage,
 } from "../../../apps/vscode/src/sdk/skill-exposure-coverage.ts";
 import {
+	beginSessionSkillExposureObservation,
 	beginSkillExposureWindow,
+	beginUserExpansionSkillExposureObservation,
 	attachSkillExposureRouteObserver,
 	cutHostSkillExposureReportForSession,
+	recordSkillExposureSubmission,
 } from "../../../apps/vscode/src/sdk/skill-exposure-report.ts";
 
 /** The row family a case belongs to (each has its own exact grammar). */
-export type CaseKind = "counts" | "coverage" | "frozen" | "v1";
+export type CaseKind = "counts" | "coverage" | "frozen" | "v1" | "conservation";
 
 /** The REGISTERED case roster — frozen before execution. */
 export const REGISTERED_ROSTER: readonly { readonly key: string; readonly kind: CaseKind }[] = [
@@ -72,6 +75,12 @@ export const REGISTERED_ROSTER: readonly { readonly key: string; readonly kind: 
 	{ key: "R01", kind: "v1" },
 	{ key: "R02", kind: "v1" },
 	{ key: "R03", kind: "v1" },
+	{ key: "P01", kind: "conservation" },
+	{ key: "P02", kind: "conservation" },
+	{ key: "P03", kind: "conservation" },
+	{ key: "P04", kind: "conservation" },
+	{ key: "P05", kind: "conservation" },
+	{ key: "P06", kind: "conservation" },
 ];
 
 /** The registered case keys, in roster order. */
@@ -83,6 +92,9 @@ const FIELD_COUNT: Readonly<Record<CaseKind, number>> = {
 	coverage: 3,
 	frozen: 5,
 	v1: 5,
+	// ACT-CLINEMM-MPS-04-C6 (W3/R01): values + coverage + loss + publication:
+	// name|published|attempts|selected|distinctLoadedVersions|distinctExposedVersions|uniqueRequests|windowComplete|observedWindowExact|observedSubsetAvailable|rows
+	conservation: 11,
 };
 
 const KIND_BY_KEY: ReadonlyMap<string, CaseKind> = new Map(
@@ -206,10 +218,145 @@ function productionReceivingRow(name: string): string {
 	].join("|");
 }
 
-function productionRow(name: string): string {
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-MPS-04-C6 (W3/R01) — CONSERVATION rows P01-P06.
+//
+// These rows couple the VERIFIED accounting VALUES with the VERIFIED received-
+// report COVERAGE. Every production value is produced by the REAL observation
+// ingress (`beginSessionSkillExposureObservation` /
+// `beginUserExpansionSkillExposureObservation` / `recordSkillExposureSubmission`)
+// and read back from the REAL terminal cut
+// (`cutHostSkillExposureReportForSession`), never restated here.
+// ---------------------------------------------------------------------------
+
+/** The bare tool-call identity used by the conservation rows. */
+const CONSERVATION_CALL = "call_conservation";
+/** The EXACT delivered material digest the submission must match. */
+const CONSERVATION_MATERIAL_DIGEST = "digest-material-11";
+
+/** The REAL direct observation: one selected attempt, one load, one submission. */
+function observeConservationDirect(sessionId: string): void {
+	const observer = beginSessionSkillExposureObservation(sessionId);
+	observer?.observedAttempt?.({
+		attemptId: `${sessionId}\u0000${CONSERVATION_CALL}`,
+		origin: "model",
+		route: "direct",
+		outcome: "selected",
+		version: V1,
+	});
+	observer?.observedLoad?.({
+		loadId: `${sessionId}\u0000${CONSERVATION_CALL}`,
+		version: V1,
+		materialDigest: CONSERVATION_MATERIAL_DIGEST,
+	});
+	recordSkillExposureSubmission(sessionId, "attempt-1", [
+		{ toolUseId: CONSERVATION_CALL, contentDigest: CONSERVATION_MATERIAL_DIGEST },
+	]);
+}
+
+/** Drive the REAL production ingress for one registered conservation case. */
+function driveConservationCase(name: string, sessionId: string): void {
+	switch (name) {
+		case "P01":
+			// DIRECT observed; the trusted-user route is declared applicable but
+			// NEVER attached.
+			observeConservationDirect(sessionId);
+			return;
+		case "P02":
+			// DIRECT observed + TRUSTED route attached + DIRECT submission LOSS
+			// (no tool result survived the cap).
+			observeConservationDirect(sessionId);
+			beginUserExpansionSkillExposureObservation(sessionId);
+			recordSkillExposureSubmission(sessionId, "attempt-loss", [], { digestTruncatedCount: 2 });
+			return;
+		case "P03": {
+			// A LOAD (and its proven submission) with NO invocation attempt: the
+			// direct invocation metric is EXACTLY zero. One metric is POSITIVELY
+			// DISABLED; the trusted-user route stays unattached.
+			const observer = beginSessionSkillExposureObservation(sessionId);
+			observer?.observedLoad?.({
+				loadId: `${sessionId}\u0000${CONSERVATION_CALL}`,
+				version: V1,
+				materialDigest: CONSERVATION_MATERIAL_DIGEST,
+			});
+			recordSkillExposureSubmission(sessionId, "attempt-1", [
+				{ toolUseId: CONSERVATION_CALL, contentDigest: CONSERVATION_MATERIAL_DIGEST },
+			]);
+			disableSkillExposureMetric(sessionId, "direct", "discovery");
+			return;
+		}
+		case "P04": {
+			// The SAME attempt identity and the SAME request identity are
+			// re-delivered: no inflation.
+			observeConservationDirect(sessionId);
+			const observer = beginSessionSkillExposureObservation(sessionId);
+			observer?.observedAttempt?.({
+				attemptId: `${sessionId}\u0000${CONSERVATION_CALL}`,
+				origin: "model",
+				route: "direct",
+				outcome: "selected",
+				version: V1,
+			});
+			recordSkillExposureSubmission(sessionId, "attempt-1", [
+				{ toolUseId: CONSERVATION_CALL, contentDigest: CONSERVATION_MATERIAL_DIGEST },
+			]);
+			return;
+		}
+		case "P05":
+			// NEVER observed: no window, no accumulator, no synthetic counts.
+			return;
+		case "P06":
+			// Healthy DIRECT + TRUSTED window: the C5 observed-subset result stays.
+			observeConservationDirect(sessionId);
+			beginUserExpansionSkillExposureObservation(sessionId);
+			return;
+		default:
+			throw new Error(`unregistered conservation case ${name}`);
+	}
+}
+
+/**
+ * The canonical PRODUCTION conservation row: the real ingress drives the real
+ * accumulator + coverage authority, the real terminal cut produces the RECEIVED
+ * report, and the row is rendered from THAT receipt (counts, window facts and
+ * per-(route, metric) rows) in the SAME token grammar as the verified oracle.
+ * An unavailable receipt carries `null` counts, never a fabricated zero.
+ */
+function productionConservationRow(name: string): string {
+	const sessionId = `P:${name}`;
+	releaseSkillExposureCoverage(sessionId);
+	driveConservationCase(name, sessionId);
+	const facts = skillExposureWindowFacts(sessionId);
+	const receipt = cutHostSkillExposureReportForSession(sessionId);
+	const published = receipt.totals !== null;
+	const counts = published && receipt.totals
+		? [
+				String(receipt.totals.attempts),
+				String(receipt.totals.selected),
+				String(receipt.distinctLoadedVersions ?? 0),
+				String(receipt.totals.distinctExposedVersions),
+				String(receipt.totals.uniqueRequestsWithSkillMaterial),
+			]
+		: ["null", "null", "null", "null", "null"];
+	const rows = receipt.metricCoverage
+		.map((row) => [row.route, row.metric, row.coverage, row.reason].join("/"))
+		.join(";");
+	return [
+		name,
+		boolName(published),
+		...counts,
+		boolName(facts.windowComplete),
+		boolName(facts.observedWindowExact),
+		boolName(facts.observedSubsetAvailable),
+		rows,
+	].join("|");
+}
+
+export function productionRow(name: string): string {
 	const kind = KIND_BY_KEY.get(name);
 	if (kind === undefined) throw new Error(`unregistered case ${name}`);
 	if (kind === "v1") return name.startsWith("R") ? productionReceivingRow(name) : productionV1Row(name);
+	if (kind === "conservation") return productionConservationRow(name);
 	const accumulator = new SkillExposureAccumulator(SCOPE);
 	driveCase(name, accumulator);
 	const snapshot = accumulator.project();

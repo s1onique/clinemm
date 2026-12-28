@@ -585,8 +585,15 @@ function WindowComplete(s: V1Scope): bool {
      route in s.required ==> RowState(s, route, metric) == V1Exact)
 }
 
-/** OBSERVABLE WINDOW: every route attached and no OBSERVABLE metric lost. */
+/** OBSERVABLE WINDOW: every route attached and no OBSERVABLE metric lost.
+ *
+ * ACT-CLINEMM-MPS-04-C6 (W3/R01): a scope that declares NO applicable route is
+ * NOT "observed exact" — production `skillExposureWindowFacts` returns all-false
+ * facts when the declared required route set is empty (a never-observed scope
+ * stays honestly UNAVAILABLE, never a vacuously-true observed window).
+ */
 function ObservedWindowExact(s: V1Scope): bool {
+  |s.required| > 0 &&
   (forall route: Route :: route in s.required ==> route in s.attached) &&
   (forall route: Route, metric: Metric ::
      route in s.required ==>
@@ -681,13 +688,105 @@ lemma V1_UnattachedRouteIsUnavailable(s: V1Scope, route: Route, metric: Metric)
 }
 
 /**
- * C5/W3 — the RECEIVED report publishes its per-(route, metric) rows ONLY when
- * the window is complete OR observed-exact; an unavailable window carries NO
- * rows (honest null, never a fabricated zero). Mirrors production
- * reportFromSnapshot's `unavailable ? EMPTY_METRIC_COVERAGE : rows` rule.
+ * ACT-CLINEMM-MPS-04-C6 (W3/R01) — CONSERVATION OF INDEPENDENTLY OBSERVED ROWS.
+ *
+ * The RECEIVED report publishes its per-(route, metric) rows whenever the host
+ * POSITIVELY established ANY independently observed row (EXACT or a valid
+ * LOWER BOUND), not only when the whole window was complete/observed-exact. An
+ * unrelated unattached route, a disabled metric or a capture loss on another
+ * row therefore leaves a proven metric PUBLISHED rather than erasing it; the
+ * report is unavailable only when NO row is independently trustworthy (honest
+ * null, never a fabricated zero).
+ *
+ * This mirrors the W1-repaired production: skill-exposure-report.ts
+ * cutSkillExposureReportForSession declares an `observed-partial` window when
+ * the coverage authority positively established an independently observed
+ * subset, and reportFromSnapshot keeps the rows unless the snapshot coverage is
+ * `unavailable`.
  */
 function ReportPublishesRows(s: V1Scope): bool {
-  WindowComplete(s) || ObservedWindowExact(s)
+  WindowComplete(s) || ObservedWindowExact(s) || ObservedSubsetAvailable(s)
+}
+
+/**
+ * C6/R01 — a positively established observed SUBSET is PUBLISHED, never erased
+ * because another applicable route/metric is unattached, disabled or lost.
+ */
+lemma C6_ObservedSubsetIsPublished(s: V1Scope)
+  requires ObservedSubsetAvailable(s)
+  ensures ReportPublishesRows(s)
+{
+  assert ObservedSubsetAvailable(s);
+}
+
+/**
+ * C6/R01 — the report stays UNAVAILABLE only when NO applicable row is
+ * independently trustworthy; it never erases a proven metric.
+ */
+lemma C6_UnavailableOnlyWithoutSupportedRow(s: V1Scope, route: Route, metric: Metric)
+  requires !ReportPublishesRows(s)
+  requires route in s.required
+  ensures RowState(s, route, metric) != V1Exact
+  ensures RowState(s, route, metric) != V1LowerBound
+{
+}
+
+/**
+ * C6/R01 — an EXACT applicable row is published AND makes the observed subset
+ * available: a proven direct metric survives an unrelated loss/route gap.
+ */
+lemma C6_ExactRowIsPublished(s: V1Scope, route: Route, metric: Metric)
+  requires route in s.required
+  requires RowState(s, route, metric) == V1Exact
+  ensures ObservedSubsetAvailable(s)
+  ensures ReportPublishesRows(s)
+{
+}
+
+/**
+ * C6/R01 — a recorded LOSS on ONE (route, metric) never changes an UNRELATED
+ * row's coverage state or bounded reason: loss downgrades only its own row.
+ */
+lemma C6_UnrelatedLossPreservesRow(s: V1Scope, route: Route, metric: Metric,
+                                   otherRoute: Route, otherMetric: Metric, reason: Reason)
+  requires MetricKey(otherRoute, otherMetric) != MetricKey(route, metric)
+  ensures RowState(RecordLoss(s, route, metric, reason), otherRoute, otherMetric)
+        == RowState(s, otherRoute, otherMetric)
+  ensures RowReason(RecordLoss(s, route, metric, reason), otherRoute, otherMetric)
+        == RowReason(s, otherRoute, otherMetric)
+{
+}
+
+/**
+ * C6/R01 — an UNATTACHED unrelated route does not touch a DIRECT row: the
+ * direct observation is judged only by its OWN attachment/disable/loss state.
+ */
+lemma C6_DirectRowSurvivesUnattachedRoute(s: V1Scope, metric: Metric)
+  requires Direct in s.required
+  requires Direct in s.attached
+  requires !(MetricKey(Direct, metric) in s.disabledMetrics)
+  requires !(MetricKey(Direct, metric) in s.lossReasons)
+  ensures RowState(s, Direct, metric) == V1Exact
+  ensures ReportPublishesRows(s)
+{
+}
+
+/**
+ * C6/R01 — a LOWER BOUND (loss) row is NOT an exact claim and keeps the
+ * OBSERVABLE window from claiming exactness.
+ */
+lemma C6_LowerBoundKeepsObservedWindowNotExact(s: V1Scope, route: Route, metric: Metric)
+  requires route in s.required
+  requires RowState(s, route, metric) == V1LowerBound
+  ensures !ObservedWindowExact(s)
+{
+}
+
+/** C6/R01 — an exact-ZERO claim is permitted ONLY where the row is EXACT. */
+lemma C6_ExactZeroNeedsExactRow(s: V1Scope, route: Route, metric: Metric)
+  requires RowState(s, route, metric) != V1Exact
+  ensures !ExactZeroPermitted(s, route, metric)
+{
 }
 
 /** Record ONE bounded submission-loss reason on one (route, metric) row. */

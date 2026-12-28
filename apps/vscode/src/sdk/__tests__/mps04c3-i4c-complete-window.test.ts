@@ -237,16 +237,43 @@ describe("MPS-04-C3 I4C — the host-reachable COMPLETE window", () => {
 		})
 	})
 
-	it("stays honestly unavailable while one applicable route is still unwired", () => {
+	it("conserves the independently observed direct rows while one applicable route is still unwired", () => {
+		// ACT-CLINEMM-MPS-04-C6 (W1/R01): this expectation was STALE. On the C5
+		// source an UNATTACHED user-expansion route erased the independently
+		// observed direct rows (coverage "unavailable", totals null) — the
+		// information-loss boundary repaired by W1. The repaired behaviour
+		// CONSERVES those rows as an explicitly-labelled PARTIAL observation: the
+		// window is still NOT complete and no all-route exact claim is made, but
+		// the known direct rows (and their known-empty zero) are no longer lost
+		// merely because an UNRELATED route is unwired.
 		beginSkillExposureWindow(SESSION_ID)
 		attachSkillExposureRouteObserver(SESSION_ID, "direct")
 
 		const facts = skillExposureWindowFacts(SESSION_ID)
 		expect(facts.windowComplete).toBe(false)
+		expect(facts.observedWindowExact).toBe(false)
+		expect(facts.observedSubsetAvailable).toBe(true)
 		expect(facts.missingRoutes).toEqual(["user-expansion"])
 
 		const receipt = cutHostSkillExposureReportForSession(SESSION_ID)
-		expect(receipt.coverage).toBe("unavailable")
-		expect(receipt.totals).toBeNull()
+		// NEVER promoted to an exact all-route claim.
+		expect(receipt.coverage).toBe("observed-partial")
+		expect(receipt.coverage).not.toBe("complete")
+		expect(receipt.coverage).not.toBe("observed-subset")
+
+		// The independently observed direct rows SURVIVE …
+		const directRows = receipt.metricCoverage.filter((row) => row.route === "direct")
+		expect(directRows).toHaveLength(4)
+		expect(directRows.every((row) => row.coverage === "EXACT")).toBe(true)
+
+		// … and the UNATTACHED route stays explicit UNKNOWN, never zero.
+		const userRows = receipt.metricCoverage.filter((row) => row.route === "user-expansion")
+		expect(userRows).toHaveLength(4)
+		expect(userRows.every((row) => row.coverage === "UNAVAILABLE" && row.reason === "ROUTE_OBSERVER_NOT_ATTACHED")).toBe(true)
+
+		// The known-empty direct zero is conserved (a partial observation, not a
+		// fabricated global total).
+		expect(receipt.totals).not.toBeNull()
+		expect(receipt.totals?.attempts).toBe(0)
 	})
 })

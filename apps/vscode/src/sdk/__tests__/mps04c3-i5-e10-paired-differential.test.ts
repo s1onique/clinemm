@@ -49,12 +49,25 @@ vi.mock("@services/telemetry", () => ({
 
 const sha = (value: string): string => createHash("sha256").update(value, "utf8").digest("hex")
 
+// ACT-CLINEMM-MPS-04-C6 (W2/N10) — the NEVER-SETTLING observer gate.
+//
+// A deliberately BLOCKED observer: its observation delivery is gated on a
+// promise that NEVER resolves, so it never settles an observation. The promise
+// is exposed so a witness can prove it was still unsettled AFTER the incumbent
+// completion was published — i.e. completion neither awaited it nor depended on
+// it. Nothing in production ever holds a reference to this promise.
+let neverSettlingSettled = false
+const NEVER_SETTLING: Promise<void> = new Promise<void>(() => {})
+void NEVER_SETTLING.then(() => {
+	neverSettlingSettled = true
+})
+
 const MODEL_AUTHORED_REPORT = "Shipped the parser.\n\n- rounding is half-up\n- tests pass"
 const MATERIAL = "SKILL-MATERIAL::beta::v2"
 const VERSION = { id: "beta", source: "repository", digest: sha(MATERIAL) }
 const ROW_TS = 4242
 
-type ObserverState = "off" | "known-empty" | "populated" | "partial" | "faulted"
+type ObserverState = "off" | "known-empty" | "populated" | "partial" | "faulted" | "blocked"
 
 const SCOPES: string[] = []
 function scopeFor(state: ObserverState): string {
@@ -71,13 +84,37 @@ afterEach(() => {
 })
 
 /** Put the scope into the requested observer state through PRODUCTION calls. */
-function prepareScope(id: string, state: ObserverState): void {
+function prepareScope(id: string, state: ObserverState, blockedSink?: { settledAtEntry: boolean }): void {
 	if (state === "off") return
 	beginSkillExposureWindow(id)
 	attachSkillExposureRouteObserver(id, "direct")
 	attachSkillExposureRouteObserver(id, "hub")
 	attachSkillExposureRouteObserver(id, "user-expansion")
 	if (state === "known-empty") return
+	if (state === "blocked") {
+		// ACT-CLINEMM-MPS-04-C6 (W2/N10) — a DELIBERATELY BLOCKED observer. The
+		// window IS open and every applicable route IS attached (the observer is
+		// present and live), but every observation it would make is gated behind a
+		// promise that NEVER resolves, so the observation NEVER settles. Nothing
+		// about the incumbent completion may wait on it.
+		const observer = skillExposureObserverForSession(id)
+		void NEVER_SETTLING.then(() => {
+			observer.observedAttempt({
+				attemptId: `${id}\u0000call-blocked`,
+				origin: "model",
+				route: "direct",
+				outcome: "selected",
+				version: VERSION,
+			})
+			observer.observedLoad({
+				version: VERSION,
+				loadId: `${id}\u0000call-blocked`,
+				materialDigest: sha(MATERIAL),
+			})
+		})
+		if (blockedSink) blockedSink.settledAtEntry = neverSettlingSettled
+		return
+	}
 	const observer = skillExposureObserverForSession(id)
 	observer.observedAttempt({
 		attemptId: `${id}\u0000call-1`,
@@ -293,5 +330,81 @@ describe("MPS-04-C3 I5/E10 — paired observer differential at the real promotio
 			prepareScope(id, state)
 			expect(() => cutHostSkillExposureReportForSession(id)).not.toThrow()
 		}
+	})
+
+	// -----------------------------------------------------------------------
+	// ACT-CLINEMM-MPS-04-C6 (W2/N10) — the NEVER-SETTLING observer witness.
+	//
+	// POSITIVE: with the observation window OPEN and every applicable route
+	// ATTACHED but the observation itself gated behind a promise that NEVER
+	// settles, the incumbent completion is still published — identical to the
+	// healthy baseline — and the never-settling promise is STILL UNSETTLED
+	// afterwards (completion neither awaited nor depended on it).
+	//
+	// NEGATIVE CONTROL: the same witness REJECTS an observer that was made a
+	// completion dependency. The discriminator is the incumbent tuple: an added
+	// HOLD (no publication) or a CHANGED completion (authority/row/text) is
+	// rejected by the SAME predicate the positive witness asserts.
+	// -----------------------------------------------------------------------
+	it("N10 — a never-settling (blocked) observer never gates incumbent completion", () => {
+		const id = scopeFor("blocked")
+		const probe = { settledAtEntry: true }
+		prepareScope(id, "blocked", probe)
+		// The gate has NOT settled on entry to completion.
+		expect(probe.settledAtEntry).toBe(false)
+		expect(neverSettlingSettled).toBe(false)
+
+		const emitted: ClineMessage[] = []
+		const coordinator = makeCoordinator((message) => emitted.push(message), id)
+		const internal = coordinator as unknown as {
+			pendingCompletionAuthorityRow?: ClineMessage
+			promoteCompletionAuthorityMarker: (event: unknown) => void
+		}
+		internal.pendingCompletionAuthorityRow = {
+			ts: ROW_TS,
+			type: "say",
+			say: "completion_result",
+			text: MODEL_AUTHORED_REPORT,
+			partial: false,
+		}
+		// PROMOTION MUST RETURN WITHOUT AWAITING THE OBSERVER.
+		internal.promoteCompletionAuthorityMarker({ type: "done" })
+
+		const tuple = (message: ClineMessage | undefined): string =>
+			JSON.stringify([emitted.length, message?.ts, message?.text, message?.isAuthoritativelyCompletedResult])
+		const blockedTuple = tuple(emitted[0])
+
+		// The never-settling promise is STILL UNRESOLVED after publication.
+		expect(neverSettlingSettled).toBe(false)
+
+		// The incumbent completion is IDENTICAL to the healthy baseline pair.
+		const healthy = publishUnder("populated")
+		expect(blockedTuple).toBe(JSON.stringify([1, ROW_TS, MODEL_AUTHORED_REPORT, true]))
+		expect(blockedTuple).toBe(JSON.stringify([healthy.count, healthy.ts, healthy.text, healthy.authoritative]))
+		// The optional section is honest about what was actually observed
+		// (nothing settled yet) — never a fabricated zero from an unsettled gate.
+		expect(emitted[0]?.skillExposureReport).toBeDefined()
+
+		// NEGATIVE CONTROL — the same discard predicate rejects an added HOLD
+		// (missing publication) and a CHANGED completion (authority or row text).
+		const witness = (publication: { count: number; ts?: number; text?: string; authoritative?: boolean }): boolean =>
+			JSON.stringify([publication.count, publication.ts, publication.text, publication.authoritative]) === blockedTuple
+		expect(witness({ count: 0 })).toBe(false) // added hold: no publication
+		expect(
+			witness({
+				count: healthy.count,
+				ts: healthy.ts,
+				text: healthy.text,
+				authoritative: false,
+			}),
+		).toBe(false) // changed completion: authority lost
+		expect(
+			witness({
+				count: healthy.count,
+				ts: healthy.ts,
+				text: `${healthy.text}\n\nAPPENDED BY OBSERVER`,
+				authoritative: healthy.authoritative,
+			}),
+		).toBe(false) // changed completion: model-authored text altered
 	})
 })

@@ -189,6 +189,50 @@ method EmitReceiving(name: string, s: V1Scope, routesInOrder: seq<Route>)
     BoolName(ObservedSubsetAvailable(s)), "|", rows, "\n";
 }
 
+/**
+ * ACT-CLINEMM-MPS-04-C6 (W3/R01) — Emit ONE canonical CONSERVATION row that
+ * couples the VERIFIED accounting VALUES with the VERIFIED received-report
+ * COVERAGE:
+ *   name|published|attempts|selected|distinctLoadedVersions|distinctExposedVersions|uniqueRequests|windowComplete|observedWindowExact|observedSubsetAvailable|rows
+ *
+ * `published` is `ReportPublishesRows(s)`. When the received report would be
+ * unavailable the counts are printed as `null` (never a fabricated zero) and
+ * the row list is empty. This is the smallest registered case family that
+ * covers an INDEPENDENTLY OBSERVED NONZERO value together with its conserved
+ * coverage row, the loss downgrade and the never-observed scope.
+ */
+method EmitConservation(name: string, log: seq<Event>, s: V1Scope, routesInOrder: seq<Route>)
+{
+  var a := Fold(EmptyAcc(), S, log);
+  var rows := "";
+  if ReportPublishesRows(s) {
+    for i := 0 to |routesInOrder| {
+      var route := routesInOrder[i];
+      for j := 0 to 4 {
+        var metric: Metric :=
+          if j == 0 then MDiscovery
+          else if j == 1 then MInvocation
+          else if j == 2 then MLoad
+          else MSubmittedExposure;
+        var token := RouteName(route) + "/" + MetricName(metric) + "/" +
+          StateName(RowState(s, route, metric)) + "/" + ReasonName(RowReason(s, route, metric));
+        if rows != "" { rows := rows + ";"; }
+        rows := rows + token;
+      }
+    }
+  }
+  if ReportPublishesRows(s) {
+    print name, "|true|", a.attempts, "|", a.selected, "|", |a.loads|, "|",
+      |a.exposedByVersion|, "|", |a.exposedRequests|, "|",
+      BoolName(WindowComplete(s)), "|", BoolName(ObservedWindowExact(s)), "|",
+      BoolName(ObservedSubsetAvailable(s)), "|", rows, "\n";
+  } else {
+    print name, "|false|null|null|null|null|null|",
+      BoolName(WindowComplete(s)), "|", BoolName(ObservedWindowExact(s)), "|",
+      BoolName(ObservedSubsetAvailable(s)), "|", rows, "\n";
+  }
+}
+
 method Main()
 {
   // C01 — the empty observation window: every count is zero and discovery was
@@ -298,5 +342,49 @@ method Main()
   EmitReceiving("R03",
     V1Scope({Direct, UserExpansion}, {Direct, UserExpansion}, {},
       map[MetricKey(Direct, MSubmittedExposure) := SubmissionDigestLoss]),
+    [Direct, UserExpansion]);
+
+  // ---- C6/R01 — P01-P06 CONSERVATION correspondence (values + coverage) ----
+
+  // P01 — DIRECT observed (1 attempt selected + load + proven submission);
+  // user-expansion route declared but NOT attached. The nonzero direct value
+  // AND its EXACT coverage row are conserved.
+  EmitConservation("P01",
+    [Attempt(S, 1, Selected, SomeVersion(V1())), Load(S, V1()), Exposure(S, 1, [V1()])],
+    V1Scope({Direct, UserExpansion}, {Direct}, {}, map[]),
+    [Direct, UserExpansion]);
+
+  // P02 — TRUSTED expansion attached + DIRECT observations, DIRECT submission
+  // LOSS: only that metric downgrades to a LOWER BOUND; the rest survives.
+  EmitConservation("P02",
+    [Attempt(S, 1, Selected, SomeVersion(V1())), Load(S, V1()), Exposure(S, 1, [V1()])],
+    V1Scope({Direct, UserExpansion}, {Direct, UserExpansion}, {},
+      map[MetricKey(Direct, MSubmittedExposure) := SubmissionDigestLoss]),
+    [Direct, UserExpansion]);
+
+  // P03 — one positively EXACT (zero-invocation) metric beside a DISABLED
+  // metric and an UNATTACHED route: the exact zero is only claimed where the
+  // metric is EXACT; the surviving load/exposure value is kept.
+  EmitConservation("P03",
+    [Load(S, V1()), Exposure(S, 1, [V1()])],
+    V1Scope({Direct, UserExpansion}, {Direct}, {MetricKey(Direct, MDiscovery)}, map[]),
+    [Direct, UserExpansion]);
+
+  // P04 — DUPLICATE identities + unattached route: no inflation, no inference.
+  EmitConservation("P04",
+    [Attempt(S, 1, Selected, SomeVersion(V1())), Load(S, V1()), Exposure(S, 1, [V1()]),
+     Attempt(S, 1, Selected, SomeVersion(V1())), Exposure(S, 1, [V1()])],
+    V1Scope({Direct, UserExpansion}, {Direct}, {}, map[]),
+    [Direct, UserExpansion]);
+
+  // P05 — NEVER observed scope: the report is unavailable and carries NO
+  // synthetic counts (null, never zero).
+  EmitConservation("P05", [], V1Scope({}, {}, {}, map[]), []);
+
+  // P06 — healthy DIRECT + TRUSTED window: the C5 observed-subset result stays
+  // (trusted-user submitted exposure explicitly UNAVAILABLE in V1).
+  EmitConservation("P06",
+    [Attempt(S, 1, Selected, SomeVersion(V1())), Load(S, V1()), Exposure(S, 1, [V1()])],
+    V1Scope({Direct, UserExpansion}, {Direct, UserExpansion}, {}, map[]),
     [Direct, UserExpansion]);
 }
