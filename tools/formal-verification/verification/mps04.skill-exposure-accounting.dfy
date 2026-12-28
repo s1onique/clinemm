@@ -460,6 +460,22 @@ lemma C3_DiscoveryIsNotLoad(a: Acc, s: ScopeId, m: set<SkillId>, u: set<SkillId>
 }
 
 /**
+ * R08/F02 (C3): a LOAD of CONSTRUCTED material is NOT an exposure. The
+ * material was built and delivered to the tool dispatcher; exposure needs its
+ * own witness at the final provider handoff.
+ */
+lemma C3_LoadIsNotExposure(a: Acc, s: ScopeId, v: Version)
+  ensures ApplyOne(a, s, Load(s, v)).exposedRequests == a.exposedRequests
+{
+}
+
+/** C3: the same on the CAPPED step — a bounded load never becomes exposure. */
+lemma C3_CappedLoadIsNotExposure(a: Acc, s: ScopeId, v: Version, cap: nat)
+  ensures ApplyOneCapped(a, s, Load(s, v), cap).acc.exposedRequests == a.exposedRequests
+{
+}
+
+/**
  * F03/R03: the global unique-request count is a TRUE UNION over requests — two
  * DISTINCT requests carrying the same version are TWO occurrences.
  */
