@@ -291,3 +291,87 @@ database (`git cat-file -t` → `could not get object info`). Recorded as an ext
 non-STQ-owned reference (§1.1). C5/C6 comparator, model and evidence artifacts are present
 and unchanged (§7.2).
 
+
+## 8. W2 — downstream denial-publication conservation (DP1–DP4)
+
+### 8.0 C7 comparator absence (honest record, unchanged from §1.1/§7.3)
+
+The ACT's W2 action says "re-execute the existing comparator for regression". That comparator is
+**not present on this subject**: no `stq01c7` test file under `apps/vscode/src/sdk/__tests__`
+(`ls | grep -i c7` returned only unrelated `c7`-suffixed ACT suites), no
+`.factory/evidence/ACT-CLINEMM-STQ-01-C7-*` directory, and the reported C7 commit
+`cfb4be50740df85468753422258af5d13a2c8a41` is not an object in this repository's object database.
+C7's own 512-key receipt therefore **cannot** be re-executed here, and no C7 claim is reproduced by
+this ACT. The W2 witnesses below stand on their own observed sink effects.
+
+### 8.1 Receiving seam (production, unchanged)
+
+`SdkSessionEventCoordinator.applyBlockedCompletionContinuationOutcome`
+(`apps/vscode/src/sdk/sdk-session-event-coordinator.ts:5521`). Effect order observed in the source:
+marker-reason projection → C4 session/task guards → no-fabrication marker guard → epoch binding →
+identity triple → BCTL01-C1 settlement-ownership fence (stalled only) → successor-admission
+generation fence (stalled only) → idempotence (`marker.reason === reason`) → **marker stamp** →
+dogfood counter → `taskTelemetry.recordRuntimeError({ source, correlationId })` →
+`setTurnPhase("error")` under writer `session-event-bcb-blocked-stalled-no-progress` (stalled only).
+
+### 8.2 Incumbent blocked-outcome suites — pre-existing RED on this subject
+
+Run on the current subject with `~/.bun/bin/bun x vitest run <file>` from `apps/vscode`:
+
+| Suite | Result |
+| --- | --- |
+| `host-blocked-outcome-lifecycle-owner01.hbclo01.test.ts` | 7 tests → **5 failed \| 2 passed** |
+| `host-blocked-outcome-publication01.hbop01.test.ts` | 12 tests → **8 failed \| 4 passed** |
+| `host-blocked-outcome-consumer-probe01.hbocp01.test.ts` | 6 tests → **1 failed \| 5 passed** |
+
+These three files are unchanged between ENTRY_HEAD and this ACT's commits, so these failures are a
+**pre-existing baseline** (not caused by C8). Because they are RED they cannot witness DP1–DP4
+as-is; they are recorded as baseline, not as evidence. Sample failure: `hbclo01` HBCLO-01
+`expected 1 to be +0` at `h.taskTelemetry.currentRuntimeErrorCount` after the K delivery turn.
+
+
+### 8.3 ACT-owned witness (test-only) — DP1–DP4
+
+New file `apps/vscode/src/sdk/__tests__/task-work-ledger.c8.w2.denial-publication-conservation.test.ts`
+(TEST-ONLY, `PRODUCTION_DELTA = NONE`, `FORMAL_MODEL_DELTA = NONE`). It reuses the incumbent
+receiving call path (the same cast HBOP01/HBCLO01 use) on a real
+`SdkSessionEventCoordinator` + real `TurnStateTracker` + real `TaskTelemetryTracker`, and reads
+every effect from a real sink: the BCB marker identity triple + `reason` before/after, the
+production dogfood counters, the tracker's cumulative runtime-error count plus the incident payload
+handed to `recordRuntimeError`, the committed phase + writerId, the roster (held job ids /
+unconsumed count) and the dispatch log.
+
+Command: `cd apps/vscode && ~/.bun/bin/bun x vitest run src/sdk/__tests__/task-work-ledger.c8.w2.denial-publication-conservation.test.ts`
+Result on this subject: **1 file, 10 tests → 10 passed | 0 failed | 0 skipped.**
+
+> Note (observed, useful): the dogfood counters are gated by `if (!_state.enabled) return`, and
+> `resetCompletionContinuationUpstreamForTests()` restores `enabled: false`. A `beforeEach` that
+> enables the profile *before* the reset leaves every counter at 0. The witness therefore resets
+> first and enables after — recorded because it cost one RED round (4 failed | 6 passed → 10 passed).
+
+### 8.4 DP assertions actually observed
+
+| ID | Witness | Observed real effects |
+| --- | --- | --- |
+| **DP1** | DP1.1 | matching marker, valid epoch/task → `reason: undefined → "stalled_no_progress"`; counter `blockedOutcomeStalledNoProgress` +1; tracker runtime-error count +1 with incident source `completion-continuation-stalled`; phase → `error` under writer `session-event-bcb-blocked-stalled-no-progress`; dispatch delta 0; roster preserved; phase never `completed` |
+| **DP1** | DP1.2 (dedupe) | a second identical resolution → no re-stamp, no second publication, no second incident (counter stays 1, tracker stays 1, phase stays `error`) |
+| **DP2** | DP2.1 | `request_superseded` on a matching marker → pure no-op; marker identity + prior (undefined) reason preserved; 0 publications, 0 incidents, 0 dispatches |
+| **DP2** | DP2.2 | cross-epoch resolution (captured `enqueueEpoch` ≠ marker epoch) → refused; no stamp, no publication |
+| **DP2** | DP2.3 | withdrawn marker (no registered obligation) → refused and **not fabricated**; marker stays undefined |
+| **DP2** | DP2.4 | wrong owner (captured taskId ≠ live task) → refused; no stamp |
+| **DP3** | DP3.1 | `fail_closed(observation_unavailable)` → `reason: "observation_unavailable"`; counter `blockedOutcomeObservationUnavailable` +1; incident source `completion-continuation-observation-unavailable`; **no phase/writer write** from this helper (its own BCB writer settles it); roster preserved |
+| **DP3** | DP3.2 | `fail_closed(malformed_facts)` → log-only: no stamp, no publication, no incident, 0 dispatches |
+| **DP4** | DP4.1 | detected negative control: perturbing a genuine `no_effect` projection (claiming an unauthorized marker stamp / typed publication / phase advance) **fails** the conservation check |
+| **DP4** | DP4.2 | detected negative control: perturbing a genuine `stalled_no_progress_stamp` projection (denying the owned stamp, wrong publication count, consumed roster) **fails** the conservation check |
+
+### 8.5 The conservation quotient used (C7 observation quotient)
+
+Three effectful families cover every distinction the C7 equivalence uses — `stalled_no_progress_stamp`,
+`observation_unavailable_stamp`, `no_effect` — each with an executable mismatch function
+(`conservationMismatches`). The check is a genuinely independent comparison of the *observed
+projection* against the family contract, not an expected-row paste: DP4 proves it detects a
+perturbation. Distinct diagnostic strings are deliberately **not** asserted equal (C7 scoped
+equivalence to effects). Perturbations mutate the projection object only — no production state is
+mutated and no public diagnostic is emitted. The incumbent suites remain baseline-RED (§8.2) and no
+production file was edited.
+
