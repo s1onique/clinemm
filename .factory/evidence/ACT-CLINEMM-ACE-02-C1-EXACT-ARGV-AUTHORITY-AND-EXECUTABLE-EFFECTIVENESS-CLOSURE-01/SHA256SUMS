@@ -1,0 +1,11 @@
+1396dd43c9e499eff4b747320c6f666049c66ed15bec66489c18a4327325ecc1  sdk/packages/core/src/runtime/command-policy/command-model-hints.ts
+86c007a0bd1a07b52d7b1ef81d3f08f867116dd1bc4d25745b8c3b3177820a8e  sdk/packages/core/src/runtime/command-policy/command-safe-rules.ts
+5d5f5569adde2bd9a0e9a4e3281d9587b88ccd9b0c3c87b1d78f7de5125e1fe3  sdk/packages/core/src/runtime/command-policy/path-authority.ts
+ad0205b09c07187256ab8eff2e3ec18fad03ff2c2e7484b6827532ce9265c5c3  sdk/packages/core/src/extensions/tools/ace02c1.exact-argv-authority.witness.test.ts
+ab6f83a4631c3791e5c451b1c25850d3ca9c64210bb2ec57a767cd117f7d39a8  apps/vscode/src/sdk/__tests__/ace02c1.exact-argv-authority-receiving.witness.test.ts
+d03a6cc7b09c6c1184eb303fd0b731bf845159bf3003b7e7d8848c52f1c6ecdd  .factory/evidence/ACT-CLINEMM-ACE-02-C1-EXACT-ARGV-AUTHORITY-AND-EXECUTABLE-EFFECTIVENESS-CLOSURE-01/admission.md
+b786dad1d09fb170614e7d12f1363f389eb4d9a5d4362ea410e579198b35d610  .factory/evidence/ACT-CLINEMM-ACE-02-C1-EXACT-ARGV-AUTHORITY-AND-EXECUTABLE-EFFECTIVENESS-CLOSURE-01/terminal-report.md
+4163ba4f9a8fb103530269faf7b153ee7c58b8f142639ffc35a24f7122804245  .factory/evidence/ACT-CLINEMM-ACE-02-C1-EXACT-ARGV-AUTHORITY-AND-EXECUTABLE-EFFECTIVENESS-CLOSURE-01/w1/receipt.md
+88b53744e6ee3ff8eeb22f8955eb5ee9e48d9811348a70e4c62067039e96d36d  .factory/evidence/ACT-CLINEMM-ACE-02-C1-EXACT-ARGV-AUTHORITY-AND-EXECUTABLE-EFFECTIVENESS-CLOSURE-01/w2/measurement.md
+910ae758ca1882045952b632fd05628c6109bb9c043d2d2d2511589133154a65  .factory/evidence/ACT-CLINEMM-ACE-02-C1-EXACT-ARGV-AUTHORITY-AND-EXECUTABLE-EFFECTIVENESS-CLOSURE-01/w3/formal.md
+564f669e96d8559e01dfc9d08c3901afd637291503d221aa7fb38cc12ac76c2c  .factory/evidence/ACT-CLINEMM-ACE-02-C1-EXACT-ARGV-AUTHORITY-AND-EXECUTABLE-EFFECTIVENESS-CLOSURE-01/w4/gates.md
