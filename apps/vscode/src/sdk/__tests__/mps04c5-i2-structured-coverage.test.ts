@@ -215,13 +215,23 @@ describe("MPS-04-C5 I2 — truthful V1 route/metric coverage in the structured r
 			partial: false,
 		})
 		const section = emitted[0].skillExposureReport!
-		// A loss-downgraded window is published as UNKNOWN (unavailable), never as
-		// an exact/complete direct count and never as a fabricated zero.
-		expect(section.coverage).toBe("unavailable")
+		// ACT-CLINEMM-MPS-04-C6 (W1/R01): a loss-downgraded window is NOT erased.
+		// The lost metric is downgraded to a valid LOWER BOUND with its bounded
+		// reason, the unaffected metrics survive, and the aggregate is still
+		// NEVER claimed exact, complete or zero.
+		expect(section.coverage).toBe("observed-partial")
 		expect(section.coverage).not.toBe("complete")
-		expect(section.totals).toBeNull()
-		expect(section.metricCoverage).toEqual([])
-		expect(section.markdown).toContain("observation: unavailable")
+		expect(section.coverage).not.toBe("observed-subset")
+		const lost = section.metricCoverage.find((row) => row.route === "direct" && row.metric === "submitted-exposure")
+		expect(lost).toEqual({
+			route: "direct",
+			metric: "submitted-exposure",
+			coverage: "OBSERVED_LOWER_BOUND",
+			reason: "SUBMISSION_DIGEST_LOSS",
+		})
+		// The bounded reason survives into the rendered section.
+		expect(section.markdown).toContain("SUBMISSION_DIGEST_LOSS")
+		expect(section.markdown).toContain("observation: partial observation")
 		expect(section.markdown).not.toContain("observation: complete observed window")
 	})
 

@@ -427,6 +427,17 @@ export function cutSkillExposureReportForSession(
 		 * aggregate exposure is NOT claimed exact.
 		 */
 		readonly observedWindowExact?: boolean
+		/**
+		 * ACT-CLINEMM-MPS-04-C6 (W1/R01): the host's own coverage authority
+		 * positively established that at least one applicable (route, metric)
+		 * pair was INDEPENDENTLY OBSERVED (EXACT or a valid lower bound) while
+		 * the window is neither complete nor observed-exact. The independently
+		 * observed facts are then CONSERVED (with the per-(route, metric)
+		 * coverage rows as the only statement of what is known); an unrelated
+		 * unattached route, disabled metric or capture loss no longer erases
+		 * them.
+		 */
+		readonly observedSubsetAvailable?: boolean
 		readonly routeCoverage?: ClineSkillExposureRouteCoverage
 		/** ACT-CLINEMM-MPS-04-C5 (W1b): the per-(route, metric) coverage. */
 		readonly metricCoverage?: ReadonlyArray<ClineSkillExposureMetricCoverageRow>
@@ -441,6 +452,11 @@ export function cutSkillExposureReportForSession(
 		// host-proven OBSERVED window may only declare the narrower subset.
 		if (facts?.windowComplete === true) accumulator.declareCompleteWindow()
 		else if (facts?.observedWindowExact === true) accumulator.declareObservedSubsetWindow()
+		// ACT-CLINEMM-MPS-04-C6 (W1/R01): neither complete nor observed-exact,
+		// but the host PROVED an independently observed subset exists. Conserve
+		// it as an honestly-labelled partial observation instead of erasing it.
+		// Still NEVER promoted to complete or observed-exact.
+		else if (facts?.observedSubsetAvailable === true) accumulator.declareObservedPartialWindow()
 		const receipt = reportFromSnapshot(
 			accumulator.freeze(),
 			facts?.routeCoverage ?? EMPTY_ROUTE_COVERAGE,
@@ -579,6 +595,10 @@ export function cutHostSkillExposureReportForSession(sessionId: string | undefin
 	const receipt = cutSkillExposureReportForSession(sessionId, {
 		windowComplete: facts.windowComplete,
 		observedWindowExact: facts.observedWindowExact,
+		// ACT-CLINEMM-MPS-04-C6 (W1/R01): the host's own coverage authority
+		// positively established an independently observed subset. Conserve it
+		// instead of erasing it because an UNRELATED route/metric failed.
+		observedSubsetAvailable: facts.observedSubsetAvailable,
 		metricCoverage: facts.metricCoverage,
 		routeCoverage: {
 			applicable: facts.applicableRoutes,

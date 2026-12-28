@@ -1663,7 +1663,19 @@ export interface ClineSkillExposureReport {
 	/** Host-generated, bounded Markdown section. Never model-authored. */
 	readonly markdown: string
 	/** The observation coverage of this scope. */
-	readonly coverage: "complete" | "partial" | "unavailable" | "disabled" | "observed-subset"
+	readonly coverage:
+		| "complete"
+		| "partial"
+		| "unavailable"
+		| "disabled"
+		| "observed-subset"
+		/**
+		 * ACT-CLINEMM-MPS-04-C6 (W1/R01): at least one applicable (route, metric)
+		 * was independently observed while the window as a whole is neither
+		 * complete nor observed-exact. The per-(route, metric) coverage rows are
+		 * the only statement of what is known; nothing is erased.
+		 */
+		| "observed-partial"
 	/** The schema version of the structured snapshot. */
 	readonly schemaVersion: number
 	/** The authoritative scope identity (task/session) this snapshot describes. */

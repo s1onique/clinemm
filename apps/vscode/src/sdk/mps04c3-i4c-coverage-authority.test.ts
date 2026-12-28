@@ -58,6 +58,10 @@ describe("MPS-04-C3 I4C — coverage authority gates the terminal cut", () => {
 		expect(facts.windowComplete).toBe(false)
 		expect(facts.missingRoutes).toEqual(["user-expansion"])
 
+		// ACT-CLINEMM-MPS-04-C6 (W1/R01): no accumulator was ever OPENED for this
+		// scope (only the coverage authority was driven), so NO observation was
+		// recorded at all — there is genuinely nothing to conserve and the
+		// honest `unavailable` (no counts, never zero) is correct.
 		const receipt = cutHostSkillExposureReportForSession(id)
 		expect(receipt.coverage).toBe("unavailable")
 		expect(receipt.totals).toBeNull()

@@ -66,7 +66,25 @@ export type SkillExposureCoverage =
 	 * applicable route/metric was measured. It is also NOT `partial`, which
 	 * means the counts are unreliable (capacity/dedupe saturation).
 	 */
-	| "observed-subset";
+	| "observed-subset"
+	/**
+	 * ACT-CLINEMM-MPS-04-C6 (W1/R01): AT LEAST ONE applicable (route, metric)
+	 * was INDEPENDENTLY OBSERVED (EXACT, or a valid OBSERVED_LOWER_BOUND), but
+	 * the window is NEITHER complete NOR an observed-exact observable window —
+	 * an applicable route was never attached, a metric was positively disabled
+	 * or a metric suffered capture loss.
+	 *
+	 * The per-(route, metric) coverage rows are the ONLY statement of what is
+	 * known: a metric whose row is EXACT is measured over its attached route, a
+	 * valid lower bound stays a lower bound, and every UNAVAILABLE / DISABLED
+	 * row is UNKNOWN — never zero. The AGGREGATE exposure is NOT claimed exact.
+	 *
+	 * This is deliberately NOT `unavailable`: `unavailable` means NO metric was
+	 * independently observed and no counts may be reported at all. Erasing an
+	 * independently observed metric merely because an UNRELATED route or metric
+	 * failed is a loss of knowledge, not honesty.
+	 */
+	| "observed-partial";
 
 /** Who caused an attempt: the model's own tool call, or an explicit user. */
 export type SkillInvocationOrigin = "model" | "user";
@@ -258,6 +276,7 @@ export class SkillExposureAccumulator {
 	private positivelyDisabled = false;
 	private windowDeclared = false;
 	private observedSubsetDeclared = false;
+	private observedPartialDeclared = false;
 	private readonly modelAddressableAvailable = new Set<string>();
 	private readonly userOnlyAvailable = new Set<string>();
 	private discoveryObserved = false;
@@ -296,7 +315,12 @@ export class SkillExposureAccumulator {
 		// so the counts are trustworthy for the observed SUBSET, but the
 		// aggregate exposure is not claimed exact. It is never promoted to
 		// `complete`.
-		return this.observedSubsetDeclared ? "observed-subset" : "unavailable";
+		if (this.observedSubsetDeclared) return "observed-subset";
+		// ACT-CLINEMM-MPS-04-C6 (W1/R01): at least one applicable (route, metric)
+		// was independently observed while the window as a whole is not
+		// complete/observed-exact. The per-(route, metric) coverage rows say
+		// exactly what is known; nothing is erased and nothing is promoted.
+		return this.observedPartialDeclared ? "observed-partial" : "unavailable";
 	}
 
 	/**
@@ -318,6 +342,22 @@ export class SkillExposureAccumulator {
 	declareObservedSubsetWindow(): void {
 		if (this.positivelyDisabled || this.frozen) return;
 		this.observedSubsetDeclared = true;
+	}
+
+	/**
+	 * ACT-CLINEMM-MPS-04-C6 (W1/R01): the host-owned seam asserts that at least
+	 * one applicable (route, metric) pair was INDEPENDENTLY OBSERVED (EXACT or a
+	 * valid OBSERVED_LOWER_BOUND) while the window as a whole is neither
+	 * complete nor observed-exact — an applicable route was never attached, a
+	 * metric was positively disabled, or a metric suffered capture loss.
+	 *
+	 * It NEVER promotes a count to exact: the frozen snapshot stays
+	 * `observed-partial`, the per-(route, metric) coverage rows are the only
+	 * statement of what is known, and every unknown metric remains unknown.
+	 */
+	declareObservedPartialWindow(): void {
+		if (this.positivelyDisabled || this.frozen) return;
+		this.observedPartialDeclared = true;
 	}
 
 	/** Positively disable the observer for this scope (distinct from unknown). */
@@ -748,6 +788,10 @@ export function renderSkillExposureSection(
 	} else if (snapshot.coverage === "observed-subset") {
 		lines.push(
 			"- observation: observed subset — the OBSERVABLE window was fully observed, so the counts below are trustworthy for the observed subset; the AGGREGATE exposure is NOT claimed exact because an applicable route/metric is structurally unobservable in V1 (trusted-user submitted exposure has no user-message handoff provenance — it is UNKNOWN, not zero)",
+		);
+	} else if (snapshot.coverage === "observed-partial") {
+		lines.push(
+			"- observation: partial observation — at least one applicable route/metric WAS independently observed, so its measurement is conserved below; the window is NOT complete and the AGGREGATE exposure is NOT claimed exact. Every metric listed UNAVAILABLE or DISABLED is UNKNOWN, NOT zero",
 		);
 	} else {
 		lines.push("- observation: complete observed window");
