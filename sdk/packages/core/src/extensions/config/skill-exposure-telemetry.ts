@@ -46,7 +46,10 @@ export const SKILL_EXPOSURE_SCHEMA_VERSION = 1 as const;
 /**
  * Observation coverage for one scope. `unavailable` is never a zero, `disabled`
  * is a POSITIVE "the observer was switched off", and `partial` means the counts
- * are honest OBSERVED LOWER BOUNDS that the snapshot also marks as such.
+ * are NOT exact: a capacity overflow either dropped further observation or
+ * exhausted the de-duplication identity sets. The second case lets a REPEATED
+ * occurrence be counted again, so a partial count is NEITHER exact NOR a lower
+ * bound — and the snapshot says so in those words.
  */
 export type SkillExposureCoverage =
 	| "complete"
@@ -698,7 +701,7 @@ export function renderSkillExposureSection(
 	}
 	if (snapshot.coverage === "partial") {
 		lines.push(
-			`- observation: partial — the counts below are OBSERVED LOWER BOUNDS; ${snapshot.overflow} capacity overflow(s) omitted further observation`,
+			`- observation: partial — the counts below are NOT exact and NOT a lower bound: ${snapshot.overflow} capacity overflow(s) either omitted further observation or exhausted the de-duplication identity sets, so a repeated occurrence may have been counted again`,
 		);
 	} else {
 		lines.push("- observation: complete observed window");

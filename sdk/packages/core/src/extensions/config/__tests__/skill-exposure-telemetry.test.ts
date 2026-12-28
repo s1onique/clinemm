@@ -210,9 +210,9 @@ describe("skill-exposure accumulator — vocabulary and accounting", () => {
 		});
 		expect(tiny.project().coverage).toBe("partial");
 		expect(tiny.project().overflow).toBeGreaterThan(0);
-		expect(renderSkillExposureSection(tiny.project())).toContain(
-			"OBSERVED LOWER BOUNDS",
-		);
+		const partialSection = renderSkillExposureSection(tiny.project());
+		expect(partialSection).toContain("NOT a lower bound");
+		expect(partialSection).not.toContain("OBSERVED LOWER BOUNDS");
 
 		const off = new SkillExposureAccumulator("scope-1");
 		off.markDisabled();
@@ -223,6 +223,39 @@ describe("skill-exposure accumulator — vocabulary and accounting", () => {
 		unknown.markUnavailable();
 		expect(unknown.project().coverage).toBe("unavailable");
 		expect(renderSkillExposureSection(unknown.project())).toContain("NOT zero");
+	});
+
+	it("R02 a SATURATED de-duplication set can INFLATE a count, so a partial count is never a lower bound", () => {
+		// This is the reason the partial-coverage wording must NOT claim a lower
+		// bound: once the identity set is FULL, an identity that does not fit is
+		// never recorded, so a REPEAT of that occurrence cannot be recognised and
+		// is counted again. The count goes UP, not down.
+		const acc = new SkillExposureAccumulator("scope-1", {
+			maxAttributedAttempts: 1,
+		});
+		const mk = (attemptId: string) => ({
+			attemptId,
+			origin: "model" as const,
+			route: "direct" as const,
+			outcome: "selected" as const,
+			version: V("alpha", "repository", "A"),
+		});
+		acc.recordAttempt(mk("a1"));
+		expect(acc.project().totals.attempts).toBe(1);
+		expect(acc.project().coverage).toBe("unavailable");
+
+		// The set is full: "a2" does NOT fit, so it is counted but NOT recorded.
+		acc.recordAttempt(mk("a2"));
+		// The SAME occurrence arrives again and cannot be recognised.
+		acc.recordAttempt(mk("a2"));
+		const snapshot = acc.project();
+		expect(snapshot.totals.attempts).toBe(3);
+		expect(snapshot.coverage).toBe("partial");
+		expect(snapshot.overflow).toBeGreaterThan(0);
+
+		const section = renderSkillExposureSection(snapshot);
+		expect(section).toContain("NOT exact and NOT a lower bound");
+		expect(section).not.toContain("OBSERVED LOWER BOUNDS");
 	});
 
 	it("E07 the registry isolates scopes and never merges an evicted scope", () => {
