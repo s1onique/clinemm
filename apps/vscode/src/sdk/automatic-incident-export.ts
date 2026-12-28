@@ -63,7 +63,12 @@ import { dirname, normalize, sep } from "node:path"
 import archiver from "archiver"
 import { type AutomaticIncident, buildAutomaticIncidentSummary, utf8ByteLength } from "./automatic-incident-capture"
 import { buildCacheEvidence, type CacheEvidenceInput } from "./cache-economics-export"
-import { getEffectiveIncidentBudgetPolicy, type IncidentBudgetPolicy } from "./incident-budget-policy"
+import {
+	getEffectiveIncidentBudgetPolicy,
+	type IncidentBudgetPolicy,
+	incidentBudgetProvenance,
+	unknownIncidentBudgetProvenance,
+} from "./incident-budget-policy"
 import { type EvidenceInventory } from "./incident-evidence-inventory"
 import { buildIncidentCaptureCoverage } from "./incident-gap-report"
 
@@ -597,8 +602,15 @@ export function buildAutomaticIncidentExportBundle(input: {
 	 * complete capture.
 	 */
 	readonly cacheEvidence?: CacheEvidenceInput
+	/**
+	 * ACT-CLINEMM-IEBC-01-C3 (W2.1): the policy IN FORCE AT EXPORT TIME. It is
+	 * labelled as the export authority, separately from the provenance that
+	 * ADMITTED the captured incident.
+	 */
+	readonly budgetPolicy?: IncidentBudgetPolicy
 }): AutomaticIncidentExportBundle {
 	const { incident } = input
+	const budgetPolicy = input.budgetPolicy ?? getEffectiveIncidentBudgetPolicy()
 	const omissions: string[] = []
 	const files: ExportedFile[] = []
 
@@ -864,6 +876,16 @@ export function buildAutomaticIncidentExportBundle(input: {
 			}
 		}),
 		loss: incident.loss,
+		// ACT-CLINEMM-IEBC-01-C3 (W2.1): the budget provenance is exported
+		// TRUTHFULLY. The CAPTURED provenance is what admitted the incident
+		// (UNKNOWN when the document predates the field — no historical
+		// retrofit); the CURRENT export authority is the policy in force at
+		// EXPORT time, and it is labelled SEPARATELY because the two are
+		// different facts.
+		budgetProvenance: {
+			captured: incident.budgetProvenance ?? unknownIncidentBudgetProvenance(),
+			currentExportAuthority: incidentBudgetProvenance(budgetPolicy),
+		},
 		omissions,
 		privacy: {
 			excluded: [

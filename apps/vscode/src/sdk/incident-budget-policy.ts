@@ -175,6 +175,56 @@ export function resolveIncidentBudgetPolicy(env: Readonly<Record<string, string 
 }
 
 /**
+ * ACT-CLINEMM-IEBC-01-C3 (W2.1): the SAFE, NARROW budget provenance that
+ * travels WITH a captured incident and its export manifest.
+ *
+ * It records WHAT budget admitted this capture (the derived P/A/E, the
+ * retained count, the unit and how the value was decided). It NEVER carries
+ * the raw operator environment value, and it NEVER grants capacity: the
+ * effective policy is resolved from the environment only, so incident
+ * metadata can never authorize a larger budget.
+ *
+ * A document persisted before this field existed has NO provenance. Absence
+ * is reported as UNKNOWN — there is no historical retrofit.
+ */
+export const INCIDENT_BUDGET_PROVENANCE_SCHEMA_VERSION = 1
+
+export interface IncidentBudgetProvenance {
+	readonly schemaVersion: number
+	/** The unit every byte figure below is expressed in. */
+	readonly unit: "bytes"
+	readonly perIncidentBytes: number
+	readonly aggregateRetainedBytes: number
+	readonly exportMemberBytes: number
+	readonly retainedIncidentCount: number
+	readonly configuredMib: number
+	readonly configSource: IncidentBudgetConfigSource
+	readonly invalidReason?: IncidentBudgetInvalidReason
+	readonly envVarName: string
+}
+
+/** Build the safe provenance of ONE resolved policy. */
+export function incidentBudgetProvenance(policy: IncidentBudgetPolicy): IncidentBudgetProvenance {
+	return Object.freeze({
+		schemaVersion: INCIDENT_BUDGET_PROVENANCE_SCHEMA_VERSION,
+		unit: "bytes" as const,
+		perIncidentBytes: policy.perIncidentBytes,
+		aggregateRetainedBytes: policy.aggregateRetainedBytes,
+		exportMemberBytes: policy.exportMemberBytes,
+		retainedIncidentCount: policy.retainedIncidentCount,
+		configuredMib: policy.configuredMib,
+		configSource: policy.configSource,
+		...(policy.invalidReason ? { invalidReason: policy.invalidReason } : {}),
+		envVarName: policy.envVarName,
+	})
+}
+
+/** The truthful placeholder for a document that carries NO provenance. */
+export function unknownIncidentBudgetProvenance(): { readonly schemaVersion: number; readonly status: "UNKNOWN" } {
+	return Object.freeze({ schemaVersion: INCIDENT_BUDGET_PROVENANCE_SCHEMA_VERSION, status: "UNKNOWN" as const })
+}
+
+/**
  * The process-start stable effective policy.
  *
  * Resolved ONCE from the operator environment and cached. A later change

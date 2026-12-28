@@ -58,7 +58,7 @@ import { captureExecutionStagnationDecisionSnapshot } from "./execution-stagnati
 // ACT-CLINEMM-IEBC-01-C2: the ONE operator-configurable immutable budget
 // policy. The incumbent `MAX_INCIDENT_BYTES` becomes the DEFAULT, not the
 // alternate active policy.
-import { getEffectiveIncidentBudgetPolicy, type IncidentBudgetPolicy } from "./incident-budget-policy"
+import { getEffectiveIncidentBudgetPolicy, type IncidentBudgetPolicy, incidentBudgetProvenance } from "./incident-budget-policy"
 import {
 	DOGFOOD_FEATURE_CONFIGURATION_SOURCE_ID,
 	EXECUTION_STAGNATION_DECISION_SOURCE_ID,
@@ -1855,10 +1855,21 @@ export async function captureManualIncident(input: ManualCaptureInput): Promise<
 		identityResolution: subject.identityResolution,
 	}
 
+	// ACT-CLINEMM-IEBC-01-C3 (W2.1): the budget that ADMITS this capture is
+	// resolved ONCE here and recorded as SAFE, NARROW provenance inside the
+	// document BEFORE the bound is applied, so the measured document accounts
+	// for it and the admission, the retention and the export manifest all
+	// observe the SAME immutable policy.
+	const captureBudgetPolicy = getEffectiveIncidentBudgetPolicy()
+	const incidentWithBudget: AutomaticIncident = {
+		...incident,
+		budgetProvenance: incidentBudgetProvenance(captureBudgetPolicy),
+	}
+
 	// The sealed evidence is part of the incident, so it is accounted
 	// for in the per-incident byte bound BEFORE the incident is
 	// retained. Any dropped record is reported explicitly.
-	const bounded = enforceManualByteBound(incident, getEffectiveIncidentBudgetPolicy())
+	const bounded = enforceManualByteBound(incidentWithBudget, captureBudgetPolicy)
 
 	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W5):
 	// ONE bounded object.

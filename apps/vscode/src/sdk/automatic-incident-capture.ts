@@ -52,7 +52,7 @@
  */
 
 import type { TurnPhase } from "@shared/ExtensionMessage"
-import { getEffectiveIncidentBudgetPolicy, type IncidentBudgetPolicy } from "./incident-budget-policy"
+import { getEffectiveIncidentBudgetPolicy, type IncidentBudgetPolicy, incidentBudgetProvenance } from "./incident-budget-policy"
 import {
 	buildIncidentCaptureCoverage,
 	buildIncidentGapReport,
@@ -424,6 +424,16 @@ export interface AutomaticIncident {
 	readonly blockingSetBoundary?: AutomaticIncidentBlockingSetBoundary
 	/** The per-blocking-job coverage. */
 	readonly coverage: readonly AutomaticIncidentJobCoverage[]
+	/**
+	 * ACT-CLINEMM-IEBC-01-C3 (W2.1): the SAFE, NARROW provenance of the budget
+	 * that ADMITTED this capture (P/A/E, retained count, unit and how the value
+	 * was decided). It never carries the raw operator environment value and it
+	 * never grants capacity: the effective policy is resolved from the
+	 * environment only. A document persisted before this field existed carries
+	 * NO provenance, and absence is reported as UNKNOWN — there is no
+	 * historical retrofit.
+	 */
+	readonly budgetProvenance?: import("./incident-budget-policy").IncidentBudgetProvenance
 	readonly loss: AutomaticIncidentLoss
 	/** The observed phase, when a phase was published. */
 	readonly observedPhase: TurnPhase | "UNOBSERVED"
@@ -807,6 +817,12 @@ function openIncident(identityKey: string, input: AutomaticIncidentCaptureInput)
 		observations: [],
 		blockingJobIds: blocking,
 		coverage: blocking.map((jobId) => emptyJobCoverage(jobId)),
+		// ACT-CLINEMM-IEBC-01-C3 (W2.1): the budget that ADMITS this capture is
+		// recorded as SAFE, NARROW provenance at the capture boundary. It is
+		// inside the document BEFORE admission, so the measured document
+		// accounts for it. The effective policy is the process-start one, so
+		// this is the same immutable authority the bound uses.
+		budgetProvenance: incidentBudgetProvenance(getEffectiveIncidentBudgetPolicy()),
 		loss: emptyLoss(),
 		observedPhase: input.phase ?? "UNOBSERVED",
 		completionCommitted: input.stage === "completion_committed",
