@@ -10,8 +10,10 @@
 import { describe, expect, it } from "vitest"
 
 import {
+	acceptedAnswerCandidateFromEvent,
 	classifyAcceptedAnswerCandidate,
 	type TWLAcceptedAnswerCandidate,
+	type TWLAcceptedAnswerEvent,
 	TWLAcceptedAnswerStore,
 } from "../task-work-ledger/accepted-answer-authority"
 import { resolveAnswerOccurrenceReference } from "../task-work-ledger/answer-occurrence-evidence"
@@ -28,6 +30,79 @@ function candidate(overrides: Partial<TWLAcceptedAnswerCandidate> = {}): TWLAcce
 		...overrides,
 	}
 }
+
+describe("R02 PRODUCER — derivation from the REAL runtime assistant-message event", () => {
+	function event(parts: unknown[], finishReason: TWLAcceptedAnswerEvent["finishReason"]): TWLAcceptedAnswerEvent {
+		return { message: { content: parts as never }, finishReason }
+	}
+
+	it("concatenates the TEXT parts and detects no tool activity", () => {
+		const derived = acceptedAnswerCandidateFromEvent({
+			sessionId: SESSION,
+			occurrenceId: "occ-1",
+			event: event(
+				[
+					{ type: "reasoning", text: "hidden thinking" },
+					{ type: "text", text: "200 means OK. " },
+					{ type: "text", text: "201 means Created." },
+				],
+				"stop",
+			),
+		})
+		expect(derived.text).toBe("200 means OK. 201 means Created.")
+		expect(derived.hasToolActivity).toBe(false)
+		expect(classifyAcceptedAnswerCandidate(derived).accepted).toBe(true)
+	})
+
+	it("a message carrying a tool-call part is tool-active and therefore NOT accepted", () => {
+		const derived = acceptedAnswerCandidateFromEvent({
+			sessionId: SESSION,
+			occurrenceId: "occ-1",
+			event: event(
+				[
+					{ type: "text", text: "let me look" },
+					{ type: "tool-call", toolCallId: "c1", toolName: "read_files", input: {} },
+				],
+				"stop",
+			),
+		})
+		expect(derived.hasToolActivity).toBe(true)
+		expect(classifyAcceptedAnswerCandidate(derived).accepted).toBe(false)
+	})
+
+	it("a message carrying only a tool-result part is tool-active", () => {
+		const derived = acceptedAnswerCandidateFromEvent({
+			sessionId: SESSION,
+			occurrenceId: "occ-1",
+			event: event([{ type: "tool-result", toolCallId: "c1", toolName: "run_commands", output: "ok" }], "stop"),
+		})
+		expect(derived.hasToolActivity).toBe(true)
+		expect(classifyAcceptedAnswerCandidate(derived).accepted).toBe(false)
+	})
+
+	it("a truncated stop (max-tokens) is NOT accepted even with text", () => {
+		const derived = acceptedAnswerCandidateFromEvent({
+			sessionId: SESSION,
+			occurrenceId: "occ-1",
+			event: event([{ type: "text", text: "partial answer..." }], "max-tokens"),
+		})
+		expect(classifyAcceptedAnswerCandidate(derived)).toEqual({
+			accepted: false,
+			nonempty: true,
+			cause: "finish_reason:max-tokens",
+		})
+	})
+
+	it("a message with no text parts is empty and NOT accepted", () => {
+		const derived = acceptedAnswerCandidateFromEvent({
+			sessionId: SESSION,
+			occurrenceId: "occ-1",
+			event: event([{ type: "reasoning", text: "thinking only" }], "stop"),
+		})
+		expect(derived.text).toBe("")
+		expect(classifyAcceptedAnswerCandidate(derived).accepted).toBe(false)
+	})
+})
 
 describe("R02 PRODUCER — host acceptance from finishReason + text + tool activity", () => {
 	it("accepts a normal stop with nonempty text and no tool activity", () => {

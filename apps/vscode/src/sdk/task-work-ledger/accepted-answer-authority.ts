@@ -32,9 +32,52 @@
  * the host observation said so.
  */
 
-import type { AgentModelFinishReason } from "@cline/shared"
+import type { AgentMessage, AgentModelFinishReason } from "@cline/shared"
 
 import type { TWLAnswerOccurrenceAuthority, TWLAnswerOccurrenceObservation } from "./answer-occurrence-evidence"
+
+/**
+ * The assistant-message facts the runtime actually emits.
+ *
+ * This is exactly the `assistant-message` runtime event payload
+ * (`sdk/packages/shared/src/agent.ts`), narrowed to what acceptance needs:
+ * the message parts and the provider finish reason.
+ */
+export interface TWLAcceptedAnswerEvent {
+	readonly message: Pick<AgentMessage, "content">
+	readonly finishReason: AgentModelFinishReason
+}
+
+/**
+ * Derive a candidate answer from the REAL runtime event.
+ *
+ * The text is the concatenation of the message's TEXT parts; tool activity is
+ * the presence of a tool-call or tool-result part. Nothing is guessed: a
+ * message with no text part has empty text, and a message carrying a tool part
+ * is tool-active.
+ */
+export function acceptedAnswerCandidateFromEvent(input: {
+	readonly sessionId: string
+	readonly occurrenceId: string
+	readonly event: TWLAcceptedAnswerEvent
+}): TWLAcceptedAnswerCandidate {
+	let text = ""
+	let hasToolActivity = false
+	for (const part of input.event.message.content) {
+		if (part.type === "text") {
+			text += part.text
+		} else if (part.type === "tool-call" || part.type === "tool-result") {
+			hasToolActivity = true
+		}
+	}
+	return {
+		sessionId: input.sessionId,
+		occurrenceId: input.occurrenceId,
+		finishReason: input.event.finishReason,
+		text,
+		hasToolActivity,
+	}
+}
 
 /** ONE candidate answer as the host observed it at the runtime event. */
 export interface TWLAcceptedAnswerCandidate {
