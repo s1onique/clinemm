@@ -12833,6 +12833,50 @@ export class AgentRuntime {
 	 * never the prompt, never an argument, path or credential. Bounded and
 	 * failure-isolated.
 	 */
+	/**
+	 * ACT-CLINEMM-MPS-04-C3 (I2b4): the EXACT provider-visible TEXT of one
+	 * projected tool result, or `undefined` when the block is not fully textual.
+	 *
+	 * The provider-visible projector emits `tool_result.content` either as a
+	 * plain string OR as an ARRAY of provider blocks (structured tool outputs are
+	 * persisted as arrays — `toPersistedToolResultContent`). The first version of
+	 * this observation only digested the string form, so EVERY real tool result
+	 * was counted as `undigested` and no exposure could ever be observed at the
+	 * real handoff. A fully textual block has exactly one provider-visible text
+	 * (the string itself, or the ordered concatenation of its text blocks);
+	 * anything else (images, unknown shapes) stays `undefined` and is COUNTED as
+	 * undigested rather than guessed.
+	 */
+	private providerVisibleToolResultText(content: unknown): string | undefined {
+		if (typeof content === "string") return content;
+		if (!Array.isArray(content) || content.length === 0) return undefined;
+		let text = "";
+		for (const block of content) {
+			if (!block || typeof block !== "object") return undefined;
+			const record = block as {
+				type?: unknown;
+				text?: unknown;
+				result?: unknown;
+			};
+			// A provider text block.
+			if (record.type === "text" && typeof record.text === "string") {
+				text += record.text;
+				continue;
+			}
+			// A structured Cline tool-operation result: the shape a REAL tool
+			// result has in the provider-visible projection
+			// (`[{ query, result, success }]`). The delivered textual payload
+			// is the `result` string.
+			if (record.type === undefined && typeof record.result === "string") {
+				text += record.result;
+				continue;
+			}
+			// Anything else (images, unknown shapes) is NOT guessable.
+			return undefined;
+		}
+		return text;
+	}
+
 	private observeProviderSubmission(request: {
 		messages: readonly AgentMessage[];
 		systemPrompt?: string;
@@ -12862,11 +12906,12 @@ export class AgentRuntime {
 					if (part.type !== "tool_result") {
 						continue;
 					}
-					if (typeof part.content !== "string") {
+					const exactText = this.providerVisibleToolResultText(part.content);
+					if (exactText === undefined) {
 						undigested += 1;
 						continue;
 					}
-					const bytes = getOutputSize(part.content);
+					const bytes = getOutputSize(exactText);
 					if (
 						toolResults.length >= maxToolResults ||
 						digestBytes + bytes > maxDigestBytes
@@ -12877,7 +12922,7 @@ export class AgentRuntime {
 					digestBytes += bytes;
 					toolResults.push({
 						toolUseId: part.tool_use_id,
-						contentDigest: sha256Hex(part.content),
+						contentDigest: sha256Hex(exactText),
 						contentBytes: bytes,
 					});
 				}
