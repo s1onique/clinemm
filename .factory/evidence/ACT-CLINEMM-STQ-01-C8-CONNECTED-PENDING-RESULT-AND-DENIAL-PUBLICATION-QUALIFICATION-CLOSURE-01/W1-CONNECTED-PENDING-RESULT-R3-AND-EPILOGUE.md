@@ -375,3 +375,94 @@ equivalence to effects). Perturbations mutate the projection object only — no 
 mutated and no public diagnostic is emitted. The incumbent suites remain baseline-RED (§8.2) and no
 production file was edited.
 
+## 9. W3 — mandatory Dafny qualification, regressed subject and seal
+
+Toolchain: `dafny --version` → **4.11.0**; `~/.bun/bin/bun` 1.3.14 (`bun x vitest` = Vitest 4.1.10);
+no `node`/`npm`/`npx`. All runs executed on the committed subject `5affdaf5` (clean tree).
+
+### 9.1 `dafny verify` (fresh, per file)
+
+| Model | Result | Exit |
+| --- | --- | --- |
+| `stq01c1.stale-terminal-qualification.dfy` | **24 verified, 0 errors** | 0 |
+| `stq01c3.completion-commit-eligibility.dfy` | **12 verified, 0 errors** | 0 |
+| `stq01c5.e31-entitlement-conservation.dfy` | **22 verified, 0 errors** | 0 |
+| `stq01c5.c4-epilogue-conservation.dfy` | **20 verified, 0 errors** | 0 |
+
+Matches the C6/C7 counts exactly (C6 C1 24 / C3 12; C7 E3.1 22 / epilogue 20). No weakened proof, no
+new assumption, no model edit (`FORMAL_MODEL_DELTA = NONE`).
+
+### 9.2 `dafny audit` (fresh, per file — not multi-file)
+
+`stq01c1`, `stq01c3`, `stq01c5.e31`, `stq01c5.c4-epilogue`: **"Dafny auditor completed with 0
+findings"** for each, exit 0. Zero unapproved audit findings.
+
+### 9.3 Incumbent semantic mutants (fresh)
+
+| File | Result | Reading |
+| --- | --- | --- |
+| `stq01c1.semantic-mutants.dfy` | **8 verified, 0 errors** (exit 0) | M1–M6 mutant lemmas PROVED (each mutant refuted at the diverging row) |
+| `stq01c3.semantic-mutants.dfy` | **0 verified, 10 errors** (exit 4) | the N1–N6 expected proof failures — the mutants are killed (documented expected failure, not a syntax/timeout error) |
+
+The C5 inline rejection lemmas (E3.1 `M1Rejected`..`M8Rejected`, epilogue five) are verified inside
+the §9.1 counts — they are part of the 22 / 20 verified declarations. No new mutant family created.
+
+### 9.4 Freshly generated and executed executable oracles
+
+Canonical route (node absent): `dafny translate js --include-runtime --output <tmp> <harness>.dfy`
+then `NODE_PATH=./node_modules/.bun/bignumber.js@9.3.1/node_modules ~/.bun/bin/bun <tmp>.js`
+from the repository root; the temporary artifact is deleted immediately after the run (no scratch
+file is tracked; hygiene re-verified after, §9.5).
+
+| Oracle harness | Fresh observed output |
+| --- | --- |
+| `stq01c1.oracle-harness.dfy` | `STQ01C1_TOTAL=54` |
+| `stq01c3.oracle-harness.dfy` | `STQ01C3_RELEASES=18`, `STQ01C3_TOTAL=54` |
+| `stq01c5.e31-entitlement-conservation.oracle-harness.dfy` | `TOTAL=512`, `ADMIT=6`, `DENY_STALE=344`, `DENY_ENTITLEMENT=128`, `DENY_EMPTY_HELD=4`, `DENY_GUARD=30` |
+| `stq01c5.c4-epilogue-conservation.oracle-harness.dfy` | **12 rows** (`STQ01C5_C4_TOTAL=12`), e.g. `auth=stale;t=interruption|report=false|payload=false|resumable=false|ledger=false|completed=false|commits=0`; `auth=duplicate;t=accepted_success|...|completed=false|commits=1` |
+
+> Environment note (honest): the Dafny JS runtime imports `bignumber.js`. It is NOT resolvable from
+> the repo root or `apps/vscode` by default — it exists only at
+> `node_modules/.bun/bignumber.js@9.3.1/node_modules/bignumber.js`. Runs without `NODE_PATH` fail
+> with `Cannot find package 'bignumber.js'` (exit 1, RUN=1). Pointing `NODE_PATH` at the existing
+> bun-store path (no install, no dependency added) makes all four harnesses execute.
+
+### 9.5 Regression / gates re-run on the committed subject
+
+| Run | Result |
+| --- | --- |
+| `task-work-ledger.c5.w3.2-correspondence.test.ts` + `task-work-ledger.c8.w2.denial-publication-conservation.test.ts` (default config) | **2 files, 11 passed | 0 failed** |
+| `task-work-ledger.terminal-epilogue-conservation01.c4.w1.test.ts` with `--config vitest.config.stq01c3.ts` | **1 file, 15 passed | 1 skipped (16)** (skipped = env-gated `STQ01C3_GATE_ABLATION`) |
+| `bun factory/scripts/check-repository-hygiene.ts` | **PASS** — 29626 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths (committed tree blobs=29625, tree entries=34140) |
+| `bun run --cwd apps/vscode check-types` | **exit 0** on `5affdaf5` (observed twice: after the `RowRun.primedKind` fix, and after the W2 witness + `?? 0` coercion fix) |
+
+Biome: the accepted C6 incumbent pre-commit route ran on every commit here (`lint-staged` →
+`biome check --write --staged`); the ACT-owned files were staged and checked with 0 diagnostics,
+gitleaks reported no leaks. No nested-root biome config was changed.
+
+### 9.6 Exact-subject identity and seal
+
+| Role | Commit | Tree |
+| --- | --- | --- |
+| ENTRY | `079fb6e67819965c5f5f31f20cbb13c64d6285fb` | `1ad1e4926944dfe58f2b36b7cfd60740e2a2f33a` |
+| C8 qualification (W1 + type fix) | `e5690fe3` → `47553eef` | `d342c52c` |
+| W0 evidence | `c434ba20`, `2f8d1fb2` | evidence-only |
+| W2 witness + evidence | `8276e4ea`, `5affdaf5` | `5affdaf5` = QUALIFYING source/test subject |
+| W3 evidence-only seal | the commit that adds §9 | evidence-only — must not change source/test/model/config |
+
+`PRODUCTION_DELTA = NONE`, `FORMAL_MODEL_DELTA = NONE`. Every commit adds only test files and/or
+`.factory/evidence/ACT-CLINEMM-STQ-01-C8-…` files; no production source, model, comparator source,
+oracle row file, config or authority asset was modified.
+
+### 9.7 Residual (honest, for the terminal disposition)
+
+- **C7 512-key correspondence**: NOT executable here — the C7 comparator/commit/evidence are absent
+  from this repository (§8.0). The 512-key partition is therefore **not reproduced** by C8.
+- **C7 composed/realization harnesses and the C7 roster-swap control**: likewise absent (§8.0).
+- Fresh oracle rows were **executed and counted** (§9.4) but were **not** re-written into
+  comparator row files and the `correspondence-check.ts` comparators were not re-bound to them in
+  this round; the epilogue 12×6 comparison was re-executed through the committed comparator against
+  the existing fresh row file (§9.5).
+
+
+
