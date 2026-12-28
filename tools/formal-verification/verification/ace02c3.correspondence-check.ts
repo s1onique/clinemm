@@ -684,7 +684,10 @@ if (MODE === "controls") {
 			"duplicate_property_literal",
 			"duplicate_json_property",
 			(l) => {
-				l[0] = `${first.slice(0, -1)},"v1":"deny/host_hard_deny"}`;
+				l[0] = first.replace(
+					'"v1":',
+					'"v1":"deny/host_hard_deny","v1":',
+				);
 				return l;
 			},
 		),
@@ -700,7 +703,7 @@ if (MODE === "controls") {
 			},
 		),
 		runtimeControl("absent_vs_explicit_false", "missing_field", (l) => {
-			l[0] = first.replace('"v1":', '"v1_absent":"false","unused":"');
+			l[0] = first.replace('"v1":"allow/host_mode_safe_only_rule",', "");
 			return l;
 		}),
 		runtimeControl("wrong_field_type_bool", "wrong_field_type", (l) => {
@@ -712,7 +715,10 @@ if (MODE === "controls") {
 			return l;
 		}),
 		runtimeControl("extra_declared_shape_field", "extra_field", (l) => {
-			l[0] = `${first.slice(0, -1)},"provenance":"typed-in"}`;
+			l[0] = first.replace(
+				'"dispatch":"dispatch"',
+				'"dispatch":"dispatch","provenance":"typed-in"',
+			);
 			return l;
 		}),
 		runtimeControl("value_mismatch_v1", "value_mismatch", (l) => {
