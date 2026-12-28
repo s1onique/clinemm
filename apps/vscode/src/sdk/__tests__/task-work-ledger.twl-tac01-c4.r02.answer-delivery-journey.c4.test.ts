@@ -10,7 +10,7 @@
  * settle with unresolved children, and an unaccepted candidate does not resolve.
  */
 
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs"
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
@@ -100,5 +100,108 @@ describe("R02 JOURNEY — an answer-delivery root settles on the host-accepted a
 		expect(attested[0].disposition).toBe("committed")
 		const rootItem = binding.coordinator.model().items.find((i) => i.itemId === "root")
 		expect(rootItem?.state).toBe("attested")
+	})
+})
+
+describe("R02 E07 NEGATIVES — an answer reference cannot discharge the wrong condition", () => {
+	it("refuses an answer reference for a PROSE semantic condition that is not the typed answer-delivery condition", async () => {
+		const binding = await attach(SESSION, "explain the rounding contract")
+		if (!binding) throw new Error("negative requires an attached TWL binding")
+		recordAccepted("occ-accepted")
+		await call(binding, {
+			operation: "request_verification",
+			itemId: "root",
+			expectedRevision: binding.coordinator.engineeringRevisionValue(),
+		})
+		const attested = await call(binding, {
+			operation: "attest_completion",
+			itemId: "root",
+			account: "The answer was delivered so the rounding contract is explained.",
+			evidenceRefs: ["answer-occurrence:occ-accepted"],
+			expectedRevision: binding.coordinator.engineeringRevisionValue(),
+		})
+		expect(attested[0].disposition).toBe("refused")
+		expect(attested[0].reason).toBe("attestation_evidence_unresolved:root")
+		expect(binding.coordinator.model().items.find((i) => i.itemId === "root")?.state).toBe("awaiting_verification")
+	})
+
+	it("refuses an answer reference for an artifact condition (no transcript substitution)", async () => {
+		const artifact = join(workspace, "report.txt")
+		writeFileSync(artifact, "ok")
+		const binding = await attach(SESSION, `exists:${artifact}`)
+		if (!binding) throw new Error("negative requires an attached TWL binding")
+		recordAccepted("occ-accepted")
+		await call(binding, {
+			operation: "request_verification",
+			itemId: "root",
+			expectedRevision: binding.coordinator.engineeringRevisionValue(),
+		})
+		const attested = await call(binding, {
+			operation: "attest_completion",
+			itemId: "root",
+			account: "The answer was delivered so the artifact condition holds.",
+			evidenceRefs: ["answer-occurrence:occ-accepted"],
+			expectedRevision: binding.coordinator.engineeringRevisionValue(),
+		})
+		// The host-verification obligation is not attestable at all, and the
+		// answer reference cannot resolve for it either.
+		expect(attested[0].disposition).toBe("refused")
+	})
+
+	it("refuses with an unresolved mandatory child (answer cannot settle outstanding work)", async () => {
+		const binding = await attach(SESSION, "answer-delivery")
+		if (!binding) throw new Error("negative requires an attached TWL binding")
+		await call(binding, {
+			operation: "propose_breakdown",
+			parentItemId: "root",
+			expectedRevision: binding.coordinator.engineeringRevisionValue(),
+			items: [
+				{
+					itemId: "docs",
+					title: "explain the rounding contract",
+					verificationCondition: "the docs explain the rounding contract",
+					assuranceRequirement: "semantic_attestation",
+				},
+			],
+		})
+		recordAccepted("occ-accepted")
+		await call(binding, {
+			operation: "request_verification",
+			itemId: "root",
+			expectedRevision: binding.coordinator.engineeringRevisionValue(),
+		})
+		const attested = await call(binding, {
+			operation: "attest_completion",
+			itemId: "root",
+			account: "The answer was delivered so the whole task is complete.",
+			evidenceRefs: ["answer-occurrence:occ-accepted"],
+			expectedRevision: binding.coordinator.engineeringRevisionValue(),
+		})
+		expect(attested[0].disposition).toBe("refused")
+		expect(String(attested[0].reason)).toMatch(/^unresolved_children:root/)
+	})
+
+	it("an UNACCEPTED candidate (truncated stop) does not resolve", async () => {
+		const binding = await attach(SESSION, "answer-delivery")
+		if (!binding) throw new Error("negative requires an attached TWL binding")
+		recordAcceptedAnswerFromEvent({
+			sessionId: SESSION,
+			occurrenceId: "occ-truncated",
+			event: { message: { content: [{ type: "text", text: "partial..." }] as never }, finishReason: "max-tokens" },
+		})
+		await call(binding, {
+			operation: "request_verification",
+			itemId: "root",
+			expectedRevision: binding.coordinator.engineeringRevisionValue(),
+		})
+		const attested = await call(binding, {
+			operation: "attest_completion",
+			itemId: "root",
+			account: "A truncated answer was produced.",
+			evidenceRefs: ["answer-occurrence:occ-truncated"],
+			expectedRevision: binding.coordinator.engineeringRevisionValue(),
+		})
+		expect(attested[0].disposition).toBe("refused")
+		expect(attested[0].reason).toBe("attestation_evidence_unresolved:root")
 	})
 })
