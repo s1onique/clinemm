@@ -1,0 +1,38 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01",
+  "checker": "ace02c5.strict-comparator/1",
+  "checkerSha256": "a6d670aadad1e22b985e268a87d62a79ccd0664f5194055d80544f2e6b4b5530",
+  "mode": "selfqual",
+  "inputs": {
+    "manifest": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/selfqual.manifest.json",
+    "manifestSha256": "24a5884d8e67145ba7c56d29088598f06ba28774941960f1a597d29880a7c725",
+    "runtimes": [
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/runtime-core.rows.jsonl",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/runtime-receiving.rows.jsonl"
+    ],
+    "oracle": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/ctrl/red-empty-oracle.oracle.jsonl",
+    "receipts": null
+  },
+  "admission": {
+    "admissionErrorCount": 0,
+    "admissionErrors": []
+  },
+  "counts": {
+    "expected": 6,
+    "admittedRuntimeEntries": 6,
+    "admittedOracleEntries": 0,
+    "matched": 0,
+    "mismatched": 0
+  },
+  "families": {
+    "SQ": {
+      "expected": 6,
+      "matched": 0,
+      "mismatch": 0,
+      "typeError": 0
+    }
+  },
+  "mismatches": [],
+  "receipts": {},
+  "normalPass": true
+}

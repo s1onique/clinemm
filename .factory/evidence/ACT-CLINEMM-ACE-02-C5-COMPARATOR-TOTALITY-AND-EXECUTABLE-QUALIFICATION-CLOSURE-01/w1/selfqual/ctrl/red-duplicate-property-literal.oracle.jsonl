@@ -1,0 +1,6 @@
+{"key":"SQ_alpha","field":"kind","value":"ask"}
+{"key":"SQ_alpha","field":"flag","value":true}
+{"key":"SQ_alpha","field":"vec","value":["a","b"]}
+{"key":"SQ_alpha","field":"nested","value":[["a"],["b","c"]]}
+{"key":"SQ_beta","field":"num","value":0}
+{"key":"SQ_alpha","field":"count","value":2,"value":2}

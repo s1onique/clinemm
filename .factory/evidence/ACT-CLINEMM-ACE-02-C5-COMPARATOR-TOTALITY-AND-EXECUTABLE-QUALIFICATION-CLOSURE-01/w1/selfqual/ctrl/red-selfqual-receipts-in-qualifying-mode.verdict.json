@@ -1,0 +1,76 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01",
+  "checker": "ace02c5.strict-comparator/1",
+  "checkerSha256": "5c5394449b226855a11ef7f73aa5234a8057cf98a2a0671accf79c4bca0ba357",
+  "mode": "qualifying",
+  "inputs": {
+    "manifest": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/selfqual.manifest.json",
+    "manifestSha256": "24a5884d8e67145ba7c56d29088598f06ba28774941960f1a597d29880a7c725",
+    "runtimes": [
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/runtime-core.rows.jsonl",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/runtime-receiving.rows.jsonl"
+    ],
+    "oracle": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/oracle.rows.jsonl",
+    "receipts": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/selfqual.receipts.json"
+  },
+  "admission": {
+    "admissionErrorCount": 13,
+    "admissionErrors": [
+      "manifest: mode \"selfqual\" does not match checker mode \"qualifying\"",
+      "receipts: mode \"selfqual\" does not match checker mode \"qualifying\"",
+      "receipts: subject head \"null\" != actual HEAD \"1ade5a72c07c691980a359ed5e58d3074fb678eb\"",
+      "receipts: subject tree \"null\" != actual TREE \"ed97983f33ec2342009d161a447877689fc2c413\"",
+      "receipts: child \"selfqual-core\" qualification \"selfqualification\" != required \"qualifying\"",
+      "receipts: child \"selfqual-core\" is a selfqualification child (/Volumes/UserData/Users/chistyakov/.bun/bin/bun tools/formal-verification/verification/ace02c5.selfqual.child.ts runtime-core)",
+      "receipts: child \"selfqual-core\" source tools/formal-verification/verification/ace02c5.selfqual.child.ts is not committed at HEAD",
+      "receipts: child \"selfqual-receiving\" qualification \"selfqualification\" != required \"qualifying\"",
+      "receipts: child \"selfqual-receiving\" is a selfqualification child (/Volumes/UserData/Users/chistyakov/.bun/bin/bun tools/formal-verification/verification/ace02c5.selfqual.child.ts runtime-receiving)",
+      "receipts: child \"selfqual-receiving\" source tools/formal-verification/verification/ace02c5.selfqual.child.ts is not committed at HEAD",
+      "receipts: child \"selfqual-oracle\" qualification \"selfqualification\" != required \"qualifying\"",
+      "receipts: child \"selfqual-oracle\" is a selfqualification child (/Volumes/UserData/Users/chistyakov/.bun/bin/bun tools/formal-verification/verification/ace02c5.selfqual.child.ts oracle)",
+      "receipts: child \"selfqual-oracle\" source tools/formal-verification/verification/ace02c5.selfqual.child.ts is not committed at HEAD"
+    ]
+  },
+  "counts": {
+    "expected": 6,
+    "admittedRuntimeEntries": 6,
+    "admittedOracleEntries": 6,
+    "matched": 6,
+    "mismatched": 0
+  },
+  "families": {
+    "SQ": {
+      "expected": 6,
+      "matched": 6,
+      "mismatch": 0,
+      "typeError": 0
+    }
+  },
+  "mismatches": [],
+  "receipts": {
+    "children": [
+      {
+        "kind": "selfqual-core",
+        "qualification": "selfqualification",
+        "exit": 0,
+        "emissionCount": 1,
+        "invocationId": "runtime-core:36163:1798501571486:gud2nc8v"
+      },
+      {
+        "kind": "selfqual-receiving",
+        "qualification": "selfqualification",
+        "exit": 0,
+        "emissionCount": 1,
+        "invocationId": "runtime-receiving:36163:1798501571503:eb9z3na8"
+      },
+      {
+        "kind": "selfqual-oracle",
+        "qualification": "selfqualification",
+        "exit": 0,
+        "emissionCount": 6,
+        "invocationId": "oracle:36163:1798501571518:idwtbf28"
+      }
+    ]
+  },
+  "normalPass": false
+}

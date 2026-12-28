@@ -1,0 +1,67 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01",
+  "checker": "ace02c5.strict-comparator/1",
+  "checkerSha256": "5c5394449b226855a11ef7f73aa5234a8057cf98a2a0671accf79c4bca0ba357",
+  "mode": "selfqual",
+  "inputs": {
+    "manifest": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/selfqual.manifest.json",
+    "manifestSha256": "24a5884d8e67145ba7c56d29088598f06ba28774941960f1a597d29880a7c725",
+    "runtimes": [
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/runtime-core.rows.jsonl",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/ctrl/red-runtime-duplicate-row.recv.jsonl"
+    ],
+    "oracle": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/oracle.rows.jsonl",
+    "receipts": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/selfqual.receipts.json"
+  },
+  "admission": {
+    "admissionErrorCount": 4,
+    "admissionErrors": [
+      "runtime(/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/ctrl/red-runtime-duplicate-row.recv.jsonl):2: duplicate runtime row \"SQ_beta\"",
+      "runtime(/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/ctrl/red-runtime-duplicate-row.recv.jsonl):2: duplicate runtime entry \"SQ_beta.num\"",
+      "receipts: --runtime \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/ctrl/red-runtime-duplicate-row.recv.jsonl\" is not a receipt rows file",
+      "receipts: child rows \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/runtime-receiving.rows.jsonl\" was not admitted"
+    ]
+  },
+  "counts": {
+    "expected": 6,
+    "admittedRuntimeEntries": 6,
+    "admittedOracleEntries": 6,
+    "matched": 6,
+    "mismatched": 0
+  },
+  "families": {
+    "SQ": {
+      "expected": 6,
+      "matched": 6,
+      "mismatch": 0,
+      "typeError": 0
+    }
+  },
+  "mismatches": [],
+  "receipts": {
+    "children": [
+      {
+        "kind": "selfqual-core",
+        "qualification": "selfqualification",
+        "exit": 0,
+        "emissionCount": 1,
+        "invocationId": "runtime-core:36163:1798501571486:gud2nc8v"
+      },
+      {
+        "kind": "selfqual-receiving",
+        "qualification": "selfqualification",
+        "exit": 0,
+        "emissionCount": 1,
+        "invocationId": "runtime-receiving:36163:1798501571503:eb9z3na8"
+      },
+      {
+        "kind": "selfqual-oracle",
+        "qualification": "selfqualification",
+        "exit": 0,
+        "emissionCount": 6,
+        "invocationId": "oracle:36163:1798501571518:idwtbf28"
+      }
+    ]
+  },
+  "normalPass": false
+}

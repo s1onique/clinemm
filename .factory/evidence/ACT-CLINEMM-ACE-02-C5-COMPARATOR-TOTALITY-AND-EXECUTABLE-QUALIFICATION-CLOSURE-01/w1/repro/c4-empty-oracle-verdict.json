@@ -1,0 +1,22 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C4-EXECUTABLE-PANEL-AND-FORMAL-QUALIFICATION-CLOSURE-01",
+  "inputs": {
+    "oracle": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/repro/empty-oracle.jsonl",
+    "runtimeCore": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C4-EXECUTABLE-PANEL-AND-FORMAL-QUALIFICATION-CLOSURE-01/w1/core-panel-capture.jsonl",
+    "runtimeReceiving": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C4-EXECUTABLE-PANEL-AND-FORMAL-QUALIFICATION-CLOSURE-01/w1/receiving-panel-capture.jsonl",
+    "manifest": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification/verification/ace02c4.manifest.json"
+  },
+  "admission": {
+    "admissionErrorCount": 0,
+    "admissionErrors": []
+  },
+  "compared": {
+    "comparableFields": 0,
+    "matched": 0,
+    "mismatched": 0,
+    "absent": 0,
+    "typeDrift": 0
+  },
+  "results": [],
+  "normalPass": true
+}

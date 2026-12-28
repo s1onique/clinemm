@@ -1,0 +1,28 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01",
+  "schemaVersion": "ace02c5.manifest/1",
+  "mode": "selfqual",
+  "qualification": "selfqualification-only machinery fixture; not qualifying evidence",
+  "declaredEntryCount": 6,
+  "declaredKeyCount": 2,
+  "rows": [
+    {
+      "key": "SQ_alpha",
+      "family": "SQ",
+      "fields": {
+        "kind": "string",
+        "flag": "bool",
+        "count": "int",
+        "vec": "string[]",
+        "nested": "string[][]"
+      }
+    },
+    {
+      "key": "SQ_beta",
+      "family": "SQ",
+      "fields": {
+        "num": "int"
+      }
+    }
+  ]
+}

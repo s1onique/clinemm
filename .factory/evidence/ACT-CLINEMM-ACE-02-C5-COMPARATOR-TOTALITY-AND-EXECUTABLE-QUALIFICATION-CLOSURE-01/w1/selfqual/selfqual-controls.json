@@ -1,0 +1,291 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01",
+  "mode": "selfqualification-only",
+  "manifestSha256": "24a5884d8e67145ba7c56d29088598f06ba28774941960f1a597d29880a7c725",
+  "checkerSha256": "5c5394449b226855a11ef7f73aa5234a8057cf98a2a0671accf79c4bca0ba357",
+  "controlCount": 25,
+  "allExpectationsMet": true,
+  "green": {
+    "control": "green",
+    "exit": 0,
+    "stdout": "{\"normalPass\":true,\"admissionErrors\":0,\"expected\":6,\"matched\":6,\"mismatched\":0}",
+    "normalPass": true,
+    "firstAdmissionError": null,
+    "admissionErrorCount": 0,
+    "expectExitZero": true,
+    "exitMatchesExpectation": true
+  },
+  "controls": [
+    {
+      "control": "green",
+      "exit": 0,
+      "stdout": "{\"normalPass\":true,\"admissionErrors\":0,\"expected\":6,\"matched\":6,\"mismatched\":0}",
+      "normalPass": true,
+      "firstAdmissionError": null,
+      "admissionErrorCount": 0,
+      "expectExitZero": true,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-empty-oracle",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":7,\"expected\":6,\"matched\":0,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "totality: oracle is missing declared entry SQ_alpha.kind",
+      "admissionErrorCount": 7,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-missing-oracle-field",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":2,\"expected\":6,\"matched\":5,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "totality: oracle is missing declared entry SQ_alpha.count",
+      "admissionErrorCount": 2,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-extra-oracle-field",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":2,\"expected\":6,\"matched\":6,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "totality: oracle emits undeclared entry SQ_alpha.zzz",
+      "admissionErrorCount": 2,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-duplicate-oracle-row-identical",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":2,\"expected\":6,\"matched\":6,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "oracle(/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/ctrl/red-duplicate-oracle-row-identical.oracle.jsonl):7: duplicate oracle (key,field) row \"SQ_alpha.kind\"",
+      "admissionErrorCount": 2,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-oracle-missing-value",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":3,\"expected\":6,\"matched\":5,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "oracle(/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/ctrl/red-oracle-missing-value.oracle.jsonl):6: oracle row missing value",
+      "admissionErrorCount": 3,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-oracle-bool-as-int",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":2,\"expected\":6,\"matched\":5,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "type: SQ_alpha.count declared int runtime=ok oracle=true",
+      "admissionErrorCount": 2,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-oracle-float-as-int",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":2,\"expected\":6,\"matched\":5,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "type: SQ_alpha.count declared int runtime=ok oracle=2.0",
+      "admissionErrorCount": 2,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-oracle-vector-order",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":1,\"expected\":6,\"matched\":5,\"mismatched\":1}",
+      "normalPass": false,
+      "firstAdmissionError": "receipts: --oracle is not the oracle child rows file",
+      "admissionErrorCount": 1,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-oracle-nested-shape",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":2,\"expected\":6,\"matched\":5,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "type: SQ_alpha.nested declared string[][] runtime=ok oracle=a,b,c",
+      "admissionErrorCount": 2,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-oracle-absent-null",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":2,\"expected\":6,\"matched\":5,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "type: SQ_alpha.kind declared string runtime=ok oracle=null",
+      "admissionErrorCount": 2,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-duplicate-property-literal",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":2,\"expected\":6,\"matched\":6,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "oracle(/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/ctrl/red-duplicate-property-literal.oracle.jsonl):6: duplicate decoded property \"value\"",
+      "admissionErrorCount": 2,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-duplicate-property-escaped",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":2,\"expected\":6,\"matched\":6,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "oracle(/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/ctrl/red-duplicate-property-escaped.oracle.jsonl):6: duplicate decoded property \"value\"",
+      "admissionErrorCount": 2,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-runtime-missing-field",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":3,\"expected\":6,\"matched\":5,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "totality: runtime is missing declared entry SQ_alpha.count",
+      "admissionErrorCount": 3,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-runtime-extra-row",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":3,\"expected\":6,\"matched\":6,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "totality: runtime emits undeclared entry SQ_gamma.num",
+      "admissionErrorCount": 3,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-runtime-duplicate-row",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":4,\"expected\":6,\"matched\":6,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "runtime(/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/ctrl/red-runtime-duplicate-row.recv.jsonl):2: duplicate runtime row \"SQ_beta\"",
+      "admissionErrorCount": 4,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-runtime-wrong-type",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":3,\"expected\":6,\"matched\":5,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "type: SQ_alpha.count declared int runtime=2 oracle=ok",
+      "admissionErrorCount": 3,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-receipt-missing-child",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":1,\"expected\":6,\"matched\":6,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "receipts: exactly one \"oracle\" role child is required (found 0)",
+      "admissionErrorCount": 1,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-receipt-nonzero-exit",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":1,\"expected\":6,\"matched\":6,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "receipts: child \"selfqual-oracle\" exit 1 is not 0",
+      "admissionErrorCount": 1,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-receipt-duplicate-invocation",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":1,\"expected\":6,\"matched\":6,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "receipts: duplicate invocationId \"runtime-core:36163:1798501571486:gud2nc8v\"",
+      "admissionErrorCount": 1,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-receipt-stale-manifest-sha",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":1,\"expected\":6,\"matched\":6,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "receipts: manifest sha256 0000000000000000000000000000000000000000000000000000000000000000 != actual 24a5884d8e67145ba7c56d29088598f06ba28774941960f1a597d29880a7c725",
+      "admissionErrorCount": 1,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-receipt-stale-rows-sha",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":1,\"expected\":6,\"matched\":6,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "receipts: child \"selfqual-oracle\" rowsSha256 mismatch",
+      "admissionErrorCount": 1,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-receipt-rows-not-stdout-decode",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":3,\"expected\":6,\"matched\":6,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "receipts: child \"selfqual-core\" rows file is not the documented decode of its raw stdout",
+      "admissionErrorCount": 3,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-selfqual-receipts-in-qualifying-mode",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":13,\"expected\":6,\"matched\":6,\"mismatched\":0}",
+      "normalPass": false,
+      "firstAdmissionError": "manifest: mode \"selfqual\" does not match checker mode \"qualifying\"",
+      "admissionErrorCount": 13,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-c4-real-panel-incomplete",
+      "exit": 1,
+      "stdout": "{\"normalPass\":false,\"admissionErrors\":67,\"expected\":47,\"matched\":8,\"mismatched\":2}",
+      "normalPass": false,
+      "firstAdmissionError": "manifest: declaredEntryCount must be an exact integer",
+      "admissionErrorCount": 67,
+      "expectExitZero": false,
+      "exitMatchesExpectation": true
+    }
+  ],
+  "ablation": {
+    "site": "\tfor (const n of missingInOracle.slice(0, 20)) admissionErrors.push(`totality: oracle is missing declared entry ${n}`);",
+    "restoreByteIdentical": true,
+    "restoredSha256": "5c5394449b226855a11ef7f73aa5234a8057cf98a2a0671accf79c4bca0ba357",
+    "findings": [
+      {
+        "stage": "ablated-empty-oracle",
+        "ablationSha256": "a6d670aadad1e22b985e268a87d62a79ccd0664f5194055d80544f2e6b4b5530",
+        "exit": 0,
+        "stdout": "{\"normalPass\":true,\"admissionErrors\":0,\"expected\":6,\"matched\":0,\"mismatched\":0}",
+        "normalPass": true
+      },
+      {
+        "stage": "restored-empty-oracle",
+        "ablationSha256": "5c5394449b226855a11ef7f73aa5234a8057cf98a2a0671accf79c4bca0ba357",
+        "exit": 1,
+        "stdout": "{\"normalPass\":false,\"admissionErrors\":6,\"expected\":6,\"matched\":0,\"mismatched\":0}",
+        "normalPass": false
+      }
+    ]
+  }
+}
