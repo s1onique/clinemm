@@ -61,6 +61,14 @@ export type SkillExposureMetricReasonCode =
 	 * UNAVAILABLE (unknown) rather than a fabricated exact zero.
 	 */
 	| "DISCOVERY_NOT_OBSERVED"
+	/**
+	 * ACT-CLINEMM-MPS-05-C1 (R02/R03): a positive discovery observation was
+	 * accepted for this route, but the producer/collector BOUND omitted some
+	 * part of the effective catalogue (capacity truncation, rejected oversized
+	 * identity, or an over-budget producer traversal). The retained count is a
+	 * valid deduped LOWER BOUND — never exact and never an implied known-empty.
+	 */
+	| "DISCOVERY_OBSERVATION_OMITTED"
 
 /** One bounded per-(route, metric) coverage row. */
 export interface SkillExposureMetricCoverageRow {
@@ -111,6 +119,18 @@ function ensureScope(sessionId: string): ScopeCoverage {
 	return created
 }
 
+/** The closed set of real routes; a malformed route is never credited. */
+const SKILL_EXPOSURE_ROUTE_SET: ReadonlySet<string> = new Set(["direct", "hub", "user-expansion"])
+
+/**
+ * ACT-CLINEMM-MPS-05-C1 (R01): a route value is only a real route if it is one
+ * of the closed route set. A missing/malformed route can never be credited as
+ * a positive discovery observation.
+ */
+export function isSkillExposureRoute(value: unknown): value is SkillExposureRoute {
+	return typeof value === "string" && SKILL_EXPOSURE_ROUTE_SET.has(value)
+}
+
 /** The bounded `${route}${metric}` key used by the loss/disabled sets. */
 function metricKey(route: string, metric: SkillExposureMetric): string {
 	return `${route}\u0000${metric}`
@@ -156,7 +176,7 @@ export function recordSkillExposureMetricLoss(
 export function recordSkillExposureDiscoveryObserved(sessionId: string | undefined, route: SkillExposureRoute): void {
 	try {
 		const scope = boundedKey(sessionId)
-		if (!scope || typeof route !== "string") return
+		if (!scope || !isSkillExposureRoute(route)) return
 		const record = ensureScope(scope)
 		record.discoveryObserved.add(route)
 	} catch {

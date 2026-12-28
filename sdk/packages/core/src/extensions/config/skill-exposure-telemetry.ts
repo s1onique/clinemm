@@ -254,6 +254,24 @@ export interface SkillExposureSnapshot {
 }
 
 /**
+ * ACT-CLINEMM-MPS-05-C1 (R01/R02): the collector's own verdict for ONE
+ * discovery snapshot. The caller couples route credit and exactness to THIS
+ * validated result instead of an independent bit:
+ *
+ *   - `accepted` — the snapshot was a VALID positive observation (both buckets
+ *     were real arrays) for this scope.
+ *   - `invalid`  — the snapshot was malformed/absent; it positively observed
+ *     NOTHING and no exact empty may be implied.
+ *   - `omitted`  — capacity/identity bounds omitted part of the observation, so
+ *     the retained counts are a valid deduped LOWER BOUND, never exact.
+ */
+export interface SkillExposureDiscoveryOutcome {
+	readonly accepted: boolean;
+	readonly invalid: boolean;
+	readonly omitted: boolean;
+}
+
+/**
  * The accumulator — a per-scope bounded observation store.
  *
  * SCOPE. Every instance belongs to exactly ONE authoritative task/session
@@ -416,15 +434,42 @@ export class SkillExposureAccumulator {
 	 * Record one discovery snapshot. `modelAddressable` and `userOnly` are the
 	 * DISTINCT effective identities observed in THIS snapshot. Availability is
 	 * the SET UNION over observed snapshots (documented, not a sum).
+	 *
+	 * ACT-CLINEMM-MPS-05-C1 (R01/R02): the snapshot's SHAPE is validated BEFORE
+	 * any positive observation state is set. A missing or malformed bucket is
+	 * NOT an empty observation — it positively observes NOTHING, so
+	 * `discoveryObserved` stays unset and no exact empty is ever implied. The
+	 * return value reports the collector's own verdict so the caller couples
+	 * route credit and exactness to THIS validated result instead of an
+	 * independent bit.
 	 */
 	recordDiscovery(snapshot: {
 		readonly scopeId?: string;
 		readonly modelAddressable: ReadonlyArray<string>;
 		readonly userOnly: ReadonlyArray<string>;
-	}): void {
-		if (this.positivelyDisabled || this.frozen) return;
+	}): SkillExposureDiscoveryOutcome {
+		const rejected: SkillExposureDiscoveryOutcome = {
+			accepted: false,
+			invalid: false,
+			omitted: false,
+		};
+		if (this.positivelyDisabled || this.frozen) return rejected;
+		if (!snapshot || typeof snapshot !== "object") {
+			// A malformed snapshot cannot be credited as a positive observation.
+			this.downgrade();
+			return { accepted: false, invalid: true, omitted: false };
+		}
 		if (snapshot.scopeId !== undefined && snapshot.scopeId !== this.scopeId)
-			return;
+			return rejected;
+		if (
+			!Array.isArray(snapshot.modelAddressable) ||
+			!Array.isArray(snapshot.userOnly)
+		) {
+			// Missing/malformed arrays must never fall through as empty.
+			this.downgrade();
+			return { accepted: false, invalid: true, omitted: false };
+		}
+		let omitted = false;
 		this.discoveryObserved = true;
 		// ACT-CLINEMM-MPS-04-C3 (I4c, R02): the per-EVENT traversal is bounded
 		// too. One snapshot may carry arbitrarily long identity arrays, so each
@@ -433,16 +478,22 @@ export class SkillExposureAccumulator {
 		// the work an event can demand is bounded by the declared limits.
 		const cap = this.limits.maxAvailable;
 		const record = (bucket: Set<string>, ids: ReadonlyArray<string>): void => {
-			const list = ids ?? [];
-			if (list.length > cap) this.downgrade();
-			for (let index = 0; index < list.length && index < cap; index++) {
-				const key = this.boundedKey(list[index]);
+			if (ids.length > cap) {
+				this.downgrade();
+				omitted = true;
+			}
+			for (let index = 0; index < ids.length && index < cap; index++) {
+				const key = this.boundedKey(ids[index]);
 				if (key === null) {
 					this.downgrade();
+					omitted = true;
 					continue;
 				}
 				if (bucket.size >= cap) {
-					if (!bucket.has(key)) this.downgrade();
+					if (!bucket.has(key)) {
+						this.downgrade();
+						omitted = true;
+					}
 					continue;
 				}
 				bucket.add(key);
@@ -450,6 +501,7 @@ export class SkillExposureAccumulator {
 		};
 		record(this.modelAddressableAvailable, snapshot.modelAddressable);
 		record(this.userOnlyAvailable, snapshot.userOnly);
+		return { accepted: true, invalid: false, omitted };
 	}
 
 	private ensureVersion(version: SkillMaterialVersion): VersionRecord | null {

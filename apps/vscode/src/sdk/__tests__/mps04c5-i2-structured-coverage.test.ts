@@ -117,7 +117,8 @@ function promote(coordinator: SdkSessionEventCoordinator, row: ClineMessage): vo
 
 describe("MPS-04-C5 I2 — truthful V1 route/metric coverage in the structured receipt", () => {
 	it("carries per-(route, metric) coverage; trusted-user submitted exposure is UNAVAILABLE, never zero", () => {
-		recordSkillExposureDiscovery(SESSION_ID, { modelAddressable: ["alpha", "beta"], userOnly: ["gamma"] })
+		recordSkillExposureDiscovery(SESSION_ID, { modelAddressable: ["alpha", "beta"], userOnly: ["gamma"] }, "direct")
+		recordSkillExposureDiscovery(SESSION_ID, { modelAddressable: [], userOnly: ["gamma"] }, "user-expansion")
 		const observer = beginSessionSkillExposureObservation(SESSION_ID)
 		expect(observer).toBeDefined()
 		observer?.observedAttempt?.({

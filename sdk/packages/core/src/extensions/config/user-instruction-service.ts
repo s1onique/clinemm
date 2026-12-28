@@ -192,22 +192,20 @@ function createCombinedSkillsExecutor(
 	Object.defineProperty(executor, "configuredSkills", {
 		get: () => {
 			const entries = resolveEntries();
-			// ACT-CLINEMM-MPS-05 (W1b): observe the SAME already-produced
-			// effective catalogue as discovery metadata for the direct route.
-			// Additive and failure-isolated — the returned metadata is unchanged.
-			observeDirectCatalogueDiscovery(
-				entries.map(({ metadata }) => metadata),
-				observer,
-			);
-			return (
-				entries
-					// ACT-CLINEMM-MPS-02-C1: the model-facing projection withholds
-					// the restricted identities exactly as the child executors do.
-					.filter(
-						({ metadata }) =>
-							!isUserOnlySkillInvocation(metadata.invocationMode),
-					)
-					.map(({ metadata }) => metadata)
+			// ACT-CLINEMM-MPS-05-C1 (R03): guard the telemetry BEFORE any extra
+			// projection and REUSE the incumbent already-produced metadata — the
+			// same mapped array feeds both the observation and the returned
+			// projection, so there is no whole-list telemetry-only map even when
+			// the observer is on, and NOTHING telemetry-related runs when it is
+			// absent.
+			const metadata = entries.map((item) => item.metadata);
+			if (observer?.observedDiscovery) {
+				observeDirectCatalogueDiscovery(metadata, observer);
+			}
+			// ACT-CLINEMM-MPS-02-C1: the model-facing projection withholds the
+			// restricted identities exactly as the child executors do.
+			return metadata.filter(
+				(item) => !isUserOnlySkillInvocation(item.invocationMode),
 			);
 		},
 		enumerable: true,

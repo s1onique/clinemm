@@ -11,6 +11,7 @@ import {
 } from "./instruction-document-provenance";
 import { listAvailableRuntimeCommandsFromWatcher } from "./runtime-commands";
 import {
+	SKILL_EXPOSURE_LIMITS,
 	type SkillAttemptOutcome,
 	type SkillExposureRoute,
 	type SkillMaterialVersion,
@@ -357,6 +358,14 @@ export interface SkillInvocationObserver {
 		readonly route: SkillExposureRoute;
 		readonly modelAddressable: ReadonlyArray<string>;
 		readonly userOnly: ReadonlyArray<string>;
+		/**
+		 * ACT-CLINEMM-MPS-05-C1 (R03): the PRODUCER bounded its own traversal of
+		 * the effective catalogue and omitted some entries (over-budget length,
+		 * rejected oversized identity, or a malformed entry). The observation is
+		 * still a valid positive one, but its counts are a LOWER BOUND — never
+		 * exact and never an implied known-empty.
+		 */
+		readonly omitted?: boolean;
 	}): void;
 	observedLoad(input: {
 		readonly version: SkillMaterialVersion;
@@ -434,19 +443,43 @@ export function observeDirectCatalogueDiscovery(
 ): void {
 	if (!observer?.observedDiscovery) return;
 	try {
+		// ACT-CLINEMM-MPS-05-C1 (R03): the PRODUCER bounds its OWN telemetry
+		// work at the declared observation budget, INDEPENDENT of how large the
+		// input catalogue is. No telemetry-only traversal proportional to an
+		// arbitrary input length; the emitted identities, the temporary arrays
+		// and each identity's key length are all bounded here, and any omission
+		// is explicitly reported so the counts stay a LOWER BOUND.
+		const budget = SKILL_EXPOSURE_LIMITS.maxAvailable;
+		const maxKeyChars = SKILL_EXPOSURE_LIMITS.maxKeyChars;
 		const modelAddressable: string[] = [];
 		const userOnly: string[] = [];
-		for (const entry of configured) {
+		let omitted = false;
+		const total = configured.length;
+		if (total > budget) omitted = true;
+		const limit = total < budget ? total : budget;
+		for (let index = 0; index < limit; index++) {
+			const entry = configured[index];
+			if (!entry) {
+				omitted = true;
+				continue;
+			}
 			if (entry.disabled === true) continue;
-			const address = (entry.id.includes(":") ? entry.id : entry.name).trim();
+			const id = entry.id;
+			const raw = typeof id === "string" && id.includes(":") ? id : entry.name;
+			const address = typeof raw === "string" ? raw.trim() : "";
 			if (address.length === 0) continue;
+			if (address.length > maxKeyChars) {
+				// An oversized identity is an OMISSION, never stored or emitted.
+				omitted = true;
+				continue;
+			}
 			if (isUserOnlySkillInvocation(entry.invocationMode)) {
 				userOnly.push(address);
 			} else {
 				modelAddressable.push(address);
 			}
 		}
-		observer.observedDiscovery({ route: "direct", modelAddressable, userOnly });
+		observer.observedDiscovery({ route: "direct", modelAddressable, userOnly, omitted });
 	} catch {
 		/* observation must never change the catalogue or the outcome */
 	}

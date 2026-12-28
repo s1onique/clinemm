@@ -111,7 +111,8 @@ function promote(coordinator: SdkSessionEventCoordinator, row: ClineMessage): vo
 
 describe("MPS-04-C4 I1 — full bounded structured report survives the real terminal publication seam", () => {
 	it("publishes the full per-version record, outcome partition, availability and route coverage", () => {
-		recordSkillExposureDiscovery(SESSION_ID, { modelAddressable: ["alpha", "beta"], userOnly: ["gamma"] })
+		recordSkillExposureDiscovery(SESSION_ID, { modelAddressable: ["alpha", "beta"], userOnly: ["gamma"] }, "direct")
+		recordSkillExposureDiscovery(SESSION_ID, { modelAddressable: [], userOnly: ["gamma"] }, "user-expansion")
 		const observer = beginSessionSkillExposureObservation(SESSION_ID)
 		expect(observer).toBeDefined()
 		observer?.observedAttempt?.({
@@ -192,7 +193,8 @@ describe("MPS-04-C4 I1 — full bounded structured report survives the real term
 		// ACT-CLINEMM-MPS-05 (R01): a known-empty window is POSITIVELY observed
 		// empty on each route (an empty discovery snapshot is evidence; merely
 		// attaching the observer is not).
-		recordSkillExposureDiscovery(SESSION_ID, { modelAddressable: [], userOnly: [] })
+		recordSkillExposureDiscovery(SESSION_ID, { modelAddressable: [], userOnly: [] }, "direct")
+		recordSkillExposureDiscovery(SESSION_ID, { modelAddressable: [], userOnly: [] }, "user-expansion")
 		const emitted: ClineMessage[] = []
 		const coordinator = makeCoordinator((message) => emitted.push(message))
 		promote(coordinator, {

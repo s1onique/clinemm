@@ -36,6 +36,7 @@ import type {
 } from "@shared/ExtensionMessage"
 import {
 	declareSkillExposureRoutes,
+	isSkillExposureRoute,
 	recordSkillExposureDiscoveryObserved,
 	recordSkillExposureMetricLoss,
 	recordSkillExposureRouteAttached,
@@ -122,6 +123,24 @@ function boundedLossCount(value: unknown): number {
  * observed. An ABSENT snapshot never reaches here, so it can never credit a
  * route — attachment alone is not discovery evidence.
  */
+function creditDiscoveryRoute(
+	sessionId: string,
+	route: unknown,
+	outcome: { readonly accepted: boolean; readonly omitted: boolean },
+): void {
+	// ACT-CLINEMM-MPS-05-C1 (R01/R02): a route is credited ONLY when the
+	// collector ACCEPTED a validated positive observation for a REAL route.
+	// A malformed snapshot credits nothing (stays unknown), and an accepted
+	// observation whose producer/collector BOUND omitted part of the catalogue
+	// downgrades the discovery metric to an explicit LOWER BOUND — never exact.
+	if (!outcome.accepted) return
+	if (!isSkillExposureRoute(route)) return
+	recordSkillExposureDiscoveryObserved(sessionId, route)
+	if (outcome.omitted) {
+		recordSkillExposureMetricLoss(sessionId, route, "discovery", "DISCOVERY_OBSERVATION_OMITTED")
+	}
+}
+
 export function recordSkillExposureDiscovery(
 	sessionId: string,
 	snapshot: { readonly modelAddressable: ReadonlyArray<string>; readonly userOnly: ReadonlyArray<string> },
@@ -129,17 +148,19 @@ export function recordSkillExposureDiscovery(
 ): void {
 	try {
 		if (typeof sessionId !== "string" || sessionId.length === 0) return
-		registry.accumulatorFor(sessionId).recordDiscovery({
+		const outcome = registry.accumulatorFor(sessionId).recordDiscovery({
 			scopeId: sessionId,
-			modelAddressable: snapshot.modelAddressable,
-			userOnly: snapshot.userOnly,
+			modelAddressable: snapshot?.modelAddressable,
+			userOnly: snapshot?.userOnly,
 		})
 		if (route) {
-			recordSkillExposureDiscoveryObserved(sessionId, route)
-		} else {
-			recordSkillExposureDiscoveryObserved(sessionId, "direct")
-			recordSkillExposureDiscoveryObserved(sessionId, "user-expansion")
+			creditDiscoveryRoute(sessionId, route, outcome)
 		}
+		// ACT-CLINEMM-MPS-05-C1 (R01): a route-less legacy call supplies no
+		// route evidence, so it credits NO route's discovery metric — trusting
+		// an unnamed route (especially the trusted-user route) from empty
+		// defaults would fabricate exact trusted discovery. Only an explicit
+		// real route is credited (above).
 	} catch {
 		// Observation MUST NOT change any outcome.
 	}
@@ -153,16 +174,21 @@ export function skillExposureObserverForSession(sessionId: string): SkillInvocat
 	return {
 		observedDiscovery: (input) => {
 			try {
-				// ACT-CLINEMM-MPS-05 (W1b): feed the effective catalogue identity
-				// metadata into the session's accumulator (set-union) AND record
-				// the POSITIVE per-route discovery observation the coverage
-				// authority requires — attachment alone is never discovery.
-				registry.accumulatorFor(sessionId).recordDiscovery({
+				// ACT-CLINEMM-MPS-05-C1 (R01): a discovery snapshot must name a
+				// REAL route before ANY positive observation state is set. A
+				// missing/malformed route is not evidence for any route.
+				if (!isSkillExposureRoute(input?.route)) return
+				const outcome = registry.accumulatorFor(sessionId).recordDiscovery({
 					scopeId: sessionId,
 					modelAddressable: input.modelAddressable,
 					userOnly: input.userOnly,
 				})
-				recordSkillExposureDiscoveryObserved(sessionId, input.route)
+				// Couple route credit to the collector's OWN validated verdict,
+				// and propagate a producer-side omission (R03) into the metric.
+				creditDiscoveryRoute(sessionId, input.route, {
+					accepted: outcome.accepted,
+					omitted: outcome.omitted || input.omitted === true,
+				})
 			} catch {
 				/* isolated */
 			}
