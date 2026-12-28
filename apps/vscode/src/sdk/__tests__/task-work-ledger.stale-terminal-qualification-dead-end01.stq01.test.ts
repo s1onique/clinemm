@@ -410,4 +410,81 @@ describe("STQ-01 R02 — discriminators and necessary conditions", () => {
 		const unreadable = describeGate(await taskWorkLedgerCompletionGate(sessionId))
 		expect(unreadable.kind, unreadable.text).toBe("hold")
 	})
+
+	/**
+	 * ACT-CLINEMM-STQ-01-C6 W3 / G06 POSITIVE RECOVERY CLAUSE.
+	 *
+	 * The G06 witness above only establishes that a subject advance on a
+	 * NON-terminal ledger does not trigger the stale-terminal abort — it begins
+	 * with NO recorded PASS. The missing lifecycle is RECOVERY of a previously
+	 * qualified subject:
+	 *
+	 *   (1) a GENUINE LOCAL PASS recorded while the ledger is still
+	 *       NON-terminal (the real authorized local check runs through the real
+	 *       CommandJobManager and its receipt is consumed by the real
+	 *       qualification gate);
+	 *   (2) a REAL git subject advancement A -> B;
+	 *   (3) the recorded PASS is fail-closed (no longer current authority) and
+	 *       the run is NOT terminated by the stale-terminal veto;
+	 *   (4) the incumbent AUTHORIZED RECOVERY executes the check again and
+	 *       records a genuinely fresh executable PASS bound to B;
+	 *   (5) eventual VALID COMPLETION: once the work item is settled the gate
+	 *       permits and the kernel commits terminal completion.
+	 *
+	 * No recovery policy is changed and the terminal-ledger immutability rule
+	 * is not reopened — this trajectory never records a terminal ledger before
+	 * B is qualified.
+	 */
+	test("G06 POSITIVE RECOVERY: a real local PASS on a non-terminal subject A is recovered by a fresh executable PASS bound to B, then completes", async () => {
+		const workspace = makeWorkspace()
+		const sessionId = "session-stq01-g06-recovery"
+		const { binding } = await openHostSession({ sessionId, workspace })
+
+		// (1) THE GENUINE LOCAL PASS WHILE THE LEDGER IS NON-TERMINAL. The root
+		//     work item is NOT settled, so the ledger has not terminally
+		//     completed; the gate still executes the authorized local check and
+		//     consumes its genuine receipt.
+		const first = describeGate(await taskWorkLedgerCompletionGate(sessionId))
+		expect(first.kind, first.text).toBe("hold")
+		expect(modelOf(binding).status.kind).not.toBe("terminal")
+		expect(modelOf(binding).qualificationAuthority?.outcome).toBe("pass")
+		const subjectA = authoritySubjectDigest(binding)
+		expect(subjectA).toBeDefined()
+
+		// (2) THE REAL SUBJECT ADVANCEMENT A -> B. Every relevant file byte is
+		//     unchanged; only the repository HEAD advances.
+		const headA = gitIn(workspace, ["rev-parse", "HEAD"])
+		const addBefore = digestOf(path.join(workspace, "add.mjs"))
+		fs.writeFileSync(path.join(workspace, "integration-advance.txt"), "authorised subject advancement\n")
+		gitIn(workspace, ["add", "integration-advance.txt"])
+		gitIn(workspace, ["commit", "-qm", "authorised subject advancement"])
+		expect(digestOf(path.join(workspace, "add.mjs"))).toBe(addBefore)
+		expect(gitIn(workspace, ["rev-parse", "HEAD"])).not.toBe(headA)
+
+		// (3) FAIL-CLOSED OLD QUALIFICATION, NO STALE-TERMINAL ABORT. The gate
+		//     re-observes the live subject, withdraws the no-longer-current
+		//     recorded PASS and stays in the incumbent fail-closed HOLD. It must
+		//     NOT take the terminal-stale termination: the ledger was never
+		//     terminally completed.
+		const second = describeGate(await taskWorkLedgerCompletionGate(sessionId))
+		expect(second.kind, second.text).toBe("hold")
+		expect(second.text).not.toBe(TWL_STALE_TERMINAL_QUALIFICATION_REASON)
+		expect(modelOf(binding).status.kind).not.toBe("terminal")
+
+		// (4) THE GENUINE FRESH EXECUTABLE PASS BOUND TO B. Recovery is the
+		//     incumbent authorized route: the check really ran again against the
+		//     advanced working copy and its receipt was consumed. The subject
+		//     digest is now the advanced subject and is NOT the old one.
+		const subjectB = authoritySubjectDigest(binding)
+		expect(subjectB).toBeDefined()
+		expect(subjectB).not.toBe(subjectA)
+		expect(modelOf(binding).qualificationAuthority?.outcome).toBe("pass")
+
+		// (5) EVENTUAL VALID COMPLETION on the recovered qualification.
+		await settleRoot(binding, "g06-recovery")
+		const final = describeGate(await taskWorkLedgerCompletionGate(sessionId))
+		expect(final.kind, final.text).toBe("permitted")
+		expect(modelOf(binding).status.kind).toBe("terminal")
+		expect(modelOf(binding).status.disposition).toBe("completed")
+	})
 })
