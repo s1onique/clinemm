@@ -1,0 +1,46 @@
+{
+  "actId": "ACT-CLINEMM-OPD-01-C9-C2-C17-P-MINUS-DENIED-OUTCOME-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01",
+  "admitted": true,
+  "classifications": {
+    "serialized": "HISTORICAL_INTEGRITY_ONLY"
+  },
+  "closureCount": 16,
+  "comparatorDispatches": 1,
+  "invocationContextSha256": "c1b209b820e4a009322bece4cda8794cf30e38e4d3468bc3397a1b8f93509730",
+  "invocationId": "c17-c17-positive-replay-75c66df06447",
+  "kind": "c17-positive-replay",
+  "reasons": [],
+  "schema": "c17-admission-receipt-1",
+  "subjectHead": "b8c7fd98be7d3c4a29d2fe2b181dbf42b76adc36",
+  "subjectTree": "d6a36c2a75bc9ced81603b2fa4d867d5e4661219",
+  "verdict": {
+    "admitted": true,
+    "classification": "QUALIFYING_LIVE_INVOCATION",
+    "comparator": {
+      "argv": [
+        "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+        "run",
+        "tools/formal-verification/verification/opd01c9c2c17.p-minus-correspondence-comparator.ts",
+        "/tmp/c17-runner-lq8l443s/expected.raw",
+        "/tmp/c17-runner-lq8l443s/observed.raw"
+      ],
+      "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+      "exit": 0,
+      "recheckAfter": [],
+      "stdoutBytes": 839,
+      "stdoutSha256": "942e8ff2733ba9cba16aa72df3a0076d6834c353ab8af310896e14aeecd9ad17"
+    },
+    "comparatorDispatches": 1,
+    "info": {
+      "closureCount": 16,
+      "invocationId": "c17-c17-positive-replay-75c66df06447",
+      "participantCount": 16,
+      "subjectHead": "b8c7fd98be7d3c4a29d2fe2b181dbf42b76adc36",
+      "subjectTree": "d6a36c2a75bc9ced81603b2fa4d867d5e4661219"
+    },
+    "qualifying": false,
+    "qualifyingGreen": true,
+    "reasons": [],
+    "recheckAfter": []
+  }
+}

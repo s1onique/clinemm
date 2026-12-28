@@ -1,0 +1,57 @@
+{
+  "admitted": true,
+  "closureCount": 16,
+  "comparatorDispatches": 1,
+  "contextSha256": "c1b209b820e4a009322bece4cda8794cf30e38e4d3468bc3397a1b8f93509730",
+  "invocationId": "c17-c17-positive-replay-75c66df06447",
+  "kind": "c17-positive-replay",
+  "moduleObservation": {
+    "events": {
+      "LOADED": 2,
+      "RESOLVED": 35,
+      "TRANSFORMED": 2
+    },
+    "file": "/tmp/c17-w3e-replay-out/module-observation.jsonl",
+    "loadedIds": [
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/agents/dist/index.js",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/core/dist/index.js"
+    ],
+    "present": true,
+    "sampleKeys": [
+      "id",
+      "kind",
+      "pid"
+    ],
+    "sha256": "40a64a430e218c9702f80656619a194403b4d9a6b9e6217c30bc97fc8976526e",
+    "sizeBytes": 5975
+  },
+  "qualifyingGreen": true,
+  "reasons": [],
+  "receiptSha256": "9a10db1e9042c59e49bcf9d09589dd31cd378debb6ae2928161ecf0ea0581330",
+  "steps": [
+    [
+      "dafny_build_c17",
+      0
+    ],
+    [
+      "node_c17_oracle",
+      0
+    ],
+    [
+      "vitest_c17_witness",
+      0
+    ]
+  ],
+  "strictSerialization": {
+    "context": {
+      "keyCount": 13,
+      "parsed": true
+    },
+    "receipt": {
+      "keyCount": 13,
+      "parsed": true
+    }
+  },
+  "subjectHead": "b8c7fd98be7d3c4a29d2fe2b181dbf42b76adc36",
+  "subjectTree": "d6a36c2a75bc9ced81603b2fa4d867d5e4661219"
+}
