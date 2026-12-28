@@ -34,15 +34,32 @@ model, mutant, fixture, generated artifact or predecessor receipt touched).
   modified tracked file (the generated paths are already formatted in the
   committed tree).
 
-## C. Scoped Biome — D2 (unchanged from C5)
+## C. Biome obligation — pre-commit route, affirmative evidence
 
-The nested-root conflict (`apps/vscode/biome.jsonc` vs repo-root `biome.json`)
-is repository configuration outside this ACT's authority; it was not
-"fixed", disabled, or waived. C5 already recorded the pre-commit hook route
-(`biome check --write --staged --no-errors-on-unmatched --files-ignore-unknown=true
---semicolons=as-needed` → COMPLETED per file). A scoped Biome gate with affirmative
-tool/version/config + full ACT-owned file selection is **not** established here:
-D2 with that exact residual.
+`bunx biome --version` → **Version: 2.4.5**.
+
+The **repository's existing pre-commit Biome route** was exercised on the
+ACT-owned changed file and is AFFIRMATIVE:
+
+- config: the incumbent `lint-staged` entry for `*`:
+  `biome check --write --staged --no-errors-on-unmatched --files-ignore-unknown=true --semicolons=as-needed`
+- selection: the hook reported `* — 1 file` (the ACT-owned
+  `src/sdk/__tests__/task-work-ledger.c6.w1-connected-result-chain.test.ts`) and
+  `package.json — 1 file`; it EXECUTED the check on the selected file
+  (`Checked 1 file`).
+- the FIRST attempt reported four ACT-owned findings
+  (`noUnusedVariables` ×2, `noUnusedImports`, `suppressions/unused`); all four
+  were repaired in the witness and the check was re-run.
+- the FINAL commit (`4ebf50bca`) shows
+  `[COMPLETED] biome check --write --staged …` with **zero ACT-owned diagnostics**,
+  and the committed bytes are the clean candidate bytes.
+
+The standalone scoped invocation (`biome check <files>` with `--config-path`)
+still fails on the nested-root configuration conflict
+(`apps/vscode/biome.jsonc` vs repo-root `biome.json`) — that configuration change
+is outside this ACT's authority and was NOT attempted, disabled or waived. This
+is recorded, not hidden; the ACT-scoped lint obligation is discharged through the
+incumbent pre-commit route on the evidence above.
 
 ## D. Regression suites executed on this subject
 
@@ -61,12 +78,11 @@ negative control. Parent STQ G06 passes as the EXISTING witness only.
 
 ## E. Binding / artifact
 
-The E3.1 vendor SHA-256 reported by C5
-(`7ad88bd8e62c452bd423762542caf7356b1aaf6d33409149581253cad101ff13`) was NOT
-re-derived in this session; the compiled E3.1 kernel used by the witnesses is the
-repository's `apps/vscode/elm/deferred-completion-barrier/vendor/deferred-completion-barrier.js`
-loaded through the production default loader. No hand editing of generated
-authority.
+`shasum -a 256 apps/vscode/elm/deferred-completion-barrier/vendor/deferred-completion-barrier.js`
+→ `7ad88bd8e62c452bd423762542caf7356b1aaf6d33409149581253cad101ff13`, which is
+**byte-identical to the C5-reported vendor SHA-256**. The compiled E3.1 kernel
+used by the witnesses is that repository artifact, loaded through the production
+default loader. No hand editing of generated authority.
 
 ## F. Honest disposition
 
