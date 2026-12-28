@@ -848,6 +848,15 @@ export const COMPOSABLE_SINK_CHANNELS = [
 	// observation whenever the Round C trace was armed, which is exactly the
 	// drift this exhaustiveness gate exists to catch.
 	"onLogicalAdmission",
+	// ACT-CLINEMM-MPS-04-C3 (I2) — the PROVIDER-SUBMISSION channel.
+	//
+	// The submission-boundary observation (the actual provider-issue point,
+	// distinct from preparation-time `onProviderReady`) rides this composition
+	// like every other event channel. Omitting it would make the
+	// exhaustiveness gate below fail (which is exactly what it did) AND would
+	// silently drop the submission observation whenever the Round C trace was
+	// armed.
+	"onProviderSubmission",
 ] as const satisfies readonly (keyof ModelBehaviorTraceSink)[]
 
 /**
