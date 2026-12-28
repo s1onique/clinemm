@@ -29,7 +29,6 @@ import {
 	captureAutomaticIncident,
 	clearAutomaticIncidents,
 	getAutomaticIncidents,
-	MAX_INCIDENT_BYTES,
 	setAutomaticIncidentCaptureEnabled,
 	setAutomaticIncidentCaptureMode,
 } from "@/sdk/automatic-incident-capture"
@@ -159,9 +158,7 @@ describe("W5 — one bounded incident object", () => {
 		// the authority, not the 2 MiB low-cap compatibility constant).
 		const effectiveBound = getEffectiveIncidentBudgetPolicy().perIncidentBytes
 		expect(automaticIncidentByteLength(requireIncident(captured))).toBeLessThanOrEqual(effectiveBound)
-		expect(automaticIncidentByteLength(requireDefined(retained, "the retained incident"))).toBeLessThanOrEqual(
-			effectiveBound,
-		)
+		expect(automaticIncidentByteLength(requireDefined(retained, "the retained incident"))).toBeLessThanOrEqual(effectiveBound)
 	})
 
 	it("W5-GREEN — a truncated snapshot REPORTS the loss: it never claims durable completeness", async () => {
