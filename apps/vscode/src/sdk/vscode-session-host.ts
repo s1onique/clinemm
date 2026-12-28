@@ -143,6 +143,12 @@ import {
 import { createRuntimeObservationAuthority } from "./task-work-ledger/runtime-evidence-authority"
 import { attachTaskWorkLedgerForStartedSession, getLiveTWLEvidenceLocation } from "./task-work-ledger/session-host"
 import {
+	bindTaskApplicability,
+	isEngineeringTaskApplicability,
+	peekTaskApplicability,
+	resolveTaskApplicability,
+} from "./task-work-ledger/task-applicability"
+import {
 	createHostToolchainReadinessObservationProvider,
 	type HostToolchainReadinessObservationProvider,
 } from "./toolchain-readiness-observation-provider"
@@ -741,9 +747,32 @@ export class VscodeSessionHost implements SdkSessionHost {
 					modelId: inputWithRemoteConfig.config.modelId,
 					dogfoodEngineeringScope: dogfoodEngineeringScope.eligible,
 				})
+				// ACT-CLINEMM-TWL-TAC-01-C1 (C01) — THE TASK APPLICABILITY DECISION.
+				//
+				// THE DEFECT THIS REPLACES (R01, P0). This call site passed
+				// `engineeringTaskEligible: sessionExecutionPolicy.taskWorkLedger.enabled`
+				// — the LEDGER CARRIER, i.e. a POLICY CAPABILITY — so "the ledger is
+				// switched on" was consumed as "THIS task owes engineering evidence".
+				// Because a dogfood launch enables the carrier for every model identity
+				// it configures, every ordinary conversational task was provisioned a
+				// MANDATORY engineering obligation.
+				//
+				// The carrier is not task authority. The decision below is bound ONCE at
+				// this authoritative identity boundary — before any obligation can be
+				// committed — from the operator's own per-task scope choice or a trusted
+				// host engineering task authorization, and it is CONSERVED for the rest
+				// of this task occurrence (first binding wins, so a re-attach/restore
+				// cannot re-decide it). ONE decision feeds BOTH the local singular
+				// composition and the product singular/plural compositions, so they can
+				// never disagree again.
+				const taskApplicability = bindTaskApplicability(
+					sessionIdForMcp,
+					peekTaskApplicability(sessionIdForMcp) ?? resolveTaskApplicability(),
+				)
 				const localQualificationActivation = resolveLocalQualificationActivation({
 					workspaceRoots: inputWithRemoteConfig.config.cwd ? [inputWithRemoteConfig.config.cwd] : undefined,
-					engineeringTaskEligible: sessionExecutionPolicy.taskWorkLedger.enabled,
+					engineeringTaskEligible: isEngineeringTaskApplicability(taskApplicability),
+					taskApplicability,
 				})
 				// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1-A1
 				// (DEV-04-C1-A1, W2, F2) — THE LAST PRODUCT INGRESS.
@@ -875,6 +904,15 @@ export class VscodeSessionHost implements SdkSessionHost {
 						}
 					: resolveProductExecutableObligationsActivation({
 							workspaceRoots: verificationSubjectRoots,
+							// ACT-CLINEMM-TWL-TAC-01-C1 (C01) — THE SAME BOUND DECISION THE
+							// LOCAL SINGULAR COMPOSITION CONSUMED. Neither the singular nor the
+							// plural composition consulted any task decision before this repair,
+							// which is why a non-engineering task was provisioned
+							// `profile_default_catalog_check` / `profile_default_capability_set`.
+							// An alternate authorized pack is NOT a bypass either: it receives the
+							// same decision, and an explicit operator mandate it must honour is
+							// conserved as a truthful conflict rather than waived by task scope.
+							taskApplicability,
 							...(operatorAuthorizedPack.kind === "authorized" ? { catalog: operatorAuthorizedPack.catalog } : {}),
 							// ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3) — THE APPROVED
 							// IDENTITIES TRAVEL WITH THE CATALOG.

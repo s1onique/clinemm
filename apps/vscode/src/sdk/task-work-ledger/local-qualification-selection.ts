@@ -44,6 +44,7 @@ import {
 	policyClosureConservedExactly,
 	type TWLOperatorAuthorizedPredicateIdentity,
 } from "./operator-authorized-verification-pack"
+import { isEngineeringTaskApplicability, type TWLTaskApplicabilityDecision } from "./task-applicability"
 import {
 	composeTrustedVerificationCatalog,
 	TWL_RESERVED_SELECTION_IDENTITIES,
@@ -797,6 +798,15 @@ export type TWLLocalQualificationActivationSource =
 	| "task_not_eligible"
 	/** The dogfood default could not declare the check, so it imposed nothing. */
 	| "check_not_declarable"
+	/**
+	 * ACT-CLINEMM-TWL-TAC-01-C1 (C01) — AN EXPLICIT OR COMMITTED QUALIFICATION
+	 * REQUIREMENT MEETS A TASK SCOPE THAT PROHIBITS MACHINE WORK.
+	 *
+	 * The requirement is CONSERVED (it is not waived by task scope) and NO
+	 * engineering check is scheduled, so the activation surfaces a truthful
+	 * operator-level hold instead of running prohibited verification.
+	 */
+	| "task_scope_conflict"
 
 /** The composed activation decision: the REQUIREMENT and the CHECK travel together. */
 export interface TWLLocalQualificationActivation {
@@ -822,6 +832,25 @@ export interface TWLLocalQualificationActivationInput {
 	 * behaviour is preserved exactly.
 	 */
 	readonly engineeringTaskEligible: boolean
+	/**
+	 * ACT-CLINEMM-TWL-TAC-01-C1 (C01) — THE TRUSTED, HOST-BOUND TASK APPLICABILITY
+	 * DECISION.
+	 *
+	 * `engineeringTaskEligible` above conflated the LEDGER CARRIER with the TASK
+	 * DECISION: the one production caller passed
+	 * `sessionExecutionPolicy.taskWorkLedger.enabled`, so an enabled carrier was
+	 * read as positive engineering applicability and every ordinary conversational
+	 * task was provisioned a mandatory engineering check. This typed decision is
+	 * the ONE authority for task applicability, and it is consumed by BOTH the
+	 * local singular composition and the product singular/plural compositions.
+	 *
+	 * OPTIONAL on purpose: when it is ABSENT every incumbent caller keeps its
+	 * behaviour EXACTLY (the legacy `engineeringTaskEligible` boolean is still
+	 * honoured, so no existing fixture changes meaning). The production attach
+	 * caller ALWAYS supplies it, so the real session path can never fall back to
+	 * the legacy boolean.
+	 */
+	readonly taskApplicability?: TWLTaskApplicabilityDecision | undefined
 	/** The active feature profile; resolved from the runtime-profile authority when omitted. */
 	readonly profile?: FeatureProfile | undefined
 	/** The environment to read; `process.env` when omitted. */
@@ -833,6 +862,40 @@ function operatorRequirement(env: NodeJS.ProcessEnv): TWLQualificationRequiremen
 	return readExecutableQualificationEnvironmentOverride(env) === true
 		? TWL_QUALIFICATION_EXECUTABLE_REQUIRED
 		: TWL_QUALIFICATION_NONE
+}
+
+/**
+ * ACT-CLINEMM-TWL-TAC-01-C1 (C01) — THE TASK-SCOPE REFUSAL.
+ *
+ * A task whose scope is not positive engineering applicability never receives an
+ * engineering check. The two cases are kept strictly apart:
+ *
+ *   - NO explicit requirement — nothing is imposed, and the disclosure names the
+ *     task scope (`task_not_eligible`);
+ *   - an EXPLICIT requirement IS in force (`CLINEMM_TWL_EXECUTABLE_QUALIFICATION=1`)
+ *     — the requirement is CONSERVED (task scope may never waive the operator's
+ *     own mandate) and NO check is scheduled, so the activation is a truthful
+ *     `task_scope_conflict` that the incumbent completion gate turns into a hold.
+ *     No prohibited verification is executed and no qualified success is
+ *     produced.
+ */
+function refuseEngineeringCheckForTaskScope(
+	decision: TWLTaskApplicabilityDecision,
+	env: NodeJS.ProcessEnv,
+): TWLLocalQualificationActivation {
+	const requirement = operatorRequirement(env)
+	if (requirement === TWL_QUALIFICATION_EXECUTABLE_REQUIRED) {
+		return {
+			requirement,
+			source: "task_scope_conflict",
+			detail: `the operator mandated executable qualification, but the task scope ${decision.kind} does not authorize engineering work: the requirement is conserved and no engineering check is scheduled, so the task cannot be qualified and completion is withheld for operator resolution`,
+		}
+	}
+	return {
+		requirement: TWL_QUALIFICATION_NONE,
+		source: decision.kind === "ENGINEERING" ? "task_not_eligible" : "task_not_eligible",
+		detail: `the task scope ${decision.kind} is not positive engineering applicability, so no engineering check is imposed`,
+	}
 }
 
 /**
@@ -889,6 +952,26 @@ export function resolveLocalQualificationActivation(
 			source: "explicit_operator_disable",
 			detail: "the operator explicitly disabled the executable-qualification requirement",
 		}
+	}
+
+	// ACT-CLINEMM-TWL-TAC-01-C1 (C01) — A SELECTION IS NOT TASK AUTHORITY.
+	//
+	// The task applicability decision is the ONLY authority for whether THIS task
+	// owes engineering evidence. When the caller supplies it and it is not
+	// positive engineering applicability, NO engineering check is composed — not
+	// by the dogfood profile default and NOT by an explicit selection either.
+	// Measured before this repair: an explicit `repository-hygiene,extension-typecheck`
+	// selection bound a task-level contract for a task the host had itself
+	// declared ineligible (local-qualification-selection.ts branch 2 ignored
+	// `engineeringTaskEligible` entirely).
+	//
+	// An EXPLICIT or COMMITTED requirement is conserved, never waived: it is
+	// surfaced as `task_scope_conflict` and the completion gate then holds on an
+	// unqualified task, which is the incumbent truthful operator-level disposition.
+	// The requirement is therefore never erased and no prohibited verification is
+	// scheduled.
+	if (input.taskApplicability !== undefined && !isEngineeringTaskApplicability(input.taskApplicability)) {
+		return refuseEngineeringCheckForTaskScope(input.taskApplicability, env)
 	}
 
 	// 2. An explicit local selection / opt-out is an operator act and is respected.

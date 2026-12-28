@@ -76,6 +76,7 @@ import {
 	type TWLOperatorAuthorizedPredicateIdentity,
 } from "./operator-authorized-verification-pack"
 import type { TWLAdmittedProductExecutableObligation, TWLProductExecutableObligationSpec } from "./product-executable-obligation"
+import { isEngineeringTaskApplicability, type TWLTaskApplicabilityDecision } from "./task-applicability"
 import type { TWLTrustedVerificationCatalog, TWLTrustedVerificationCatalogEntry } from "./trusted-verification-catalog"
 
 /**
@@ -113,6 +114,24 @@ export type TWLProductExecutableObligationSource =
 	| "profile_default_catalog_check"
 	/** No executable-qualification mandate is in force: the obligation is never imposed. */
 	| "requirement_not_explicit"
+	/**
+	 * ACT-CLINEMM-TWL-TAC-01-C1 (C01) — THE TASK IS NOT POSITIVE ENGINEERING
+	 * APPLICABILITY, so no engineering obligation is provisioned.
+	 *
+	 * A matching repository, an enabled ledger carrier, a profile default, a
+	 * selected check identity, a skill invocation, model text or a mode toggle
+	 * are NOT task authority.
+	 */
+	| "task_not_engineering"
+	/**
+	 * ACT-CLINEMM-TWL-TAC-01-C1 (C01) — AN EXPLICIT OR PROFILE-DEFAULT QUALIFICATION
+	 * MANDATE MEETS A TASK SCOPE THAT PROHIBITS MACHINE WORK.
+	 *
+	 * The mandate is CONSERVED (task scope never waives it) and NO obligation is
+	 * provisioned, so no prohibited verification is scheduled and the truthfully
+	 * unqualified task is surfaced for operator resolution.
+	 */
+	| "task_scope_conflict"
 	/** The operator mandated it, but this workspace carries no catalog artifact. */
 	| "repository_not_applicable"
 	/** The catalog check has no executable runtime on this host. */
@@ -171,6 +190,26 @@ export interface TWLProductExecutableObligationInput {
 	 * legacy unpinned path.
 	 */
 	readonly approvedPredicateIdentities?: readonly TWLOperatorAuthorizedPredicateIdentity[] | undefined
+	/**
+	 * ACT-CLINEMM-TWL-TAC-01-C1 (C01) — THE TRUSTED, HOST-BOUND TASK APPLICABILITY
+	 * DECISION.
+	 *
+	 * THE DEFECT THIS CLOSES (R01). Neither the singular nor the plural
+	 * composition consulted ANY task decision: mandatory authorization came from
+	 * the operator's mandate or from the dogfood profile default alone, so a
+	 * non-engineering task obtained `profile_default_catalog_check` /
+	 * `profile_default_capability_set` and was provisioned mandatory engineering
+	 * obligations it did not owe.
+	 *
+	 * This is the SAME decision the local singular composition consumes — one
+	 * authority, both compositions. It is established by the host at the actual
+	 * task start and is never a capability bit.
+	 *
+	 * OPTIONAL on purpose: an absent decision preserves every incumbent caller
+	 * EXACTLY (no existing fixture changes meaning). The production attach caller
+	 * ALWAYS supplies it, so the real session path can never bypass it.
+	 */
+	readonly taskApplicability?: TWLTaskApplicabilityDecision | undefined
 }
 
 /**
@@ -1573,6 +1612,59 @@ function recordProductExecutableObligationSetIntentSerialized(
 }
 
 /**
+ * ACT-CLINEMM-TWL-TAC-01-C1 (C01) — THE TASK-SCOPE REFUSAL (SINGULAR).
+ *
+ * A task that is not positive engineering applicability receives NO engineering
+ * obligation. An explicit or profile-default mandate is CONSERVED, never waived:
+ * it is disclosed as `task_scope_conflict`, so no prohibited verification is
+ * scheduled and the truthfully unqualified task reaches the incumbent completion
+ * gate instead of a fake success.
+ */
+function refuseExecutableObligationForTaskScope(
+	decision: TWLTaskApplicabilityDecision,
+	mandate: { readonly mandated: boolean; readonly authority: string },
+): TWLProductExecutableObligationDecision {
+	// ONLY THE OPERATOR'S OWN EXPLICIT MANDATE IS UNWAIVABLE. A contextual
+	// dogfood profile default is NOT an explicit mandate (C01), so a
+	// non-engineering task under that default is simply not provisioned — it is
+	// not reported as a conflict.
+	if (mandate.mandated && mandate.authority === "EXPLICIT_ENVIRONMENT_OVERRIDE") {
+		return {
+			source: "task_scope_conflict",
+			detail: `the operator mandated executable qualification, but the task scope ${decision.kind} does not authorize engineering work: the mandate is conserved and no obligation is provisioned, so no prohibited verification is scheduled and completion is withheld for operator resolution`,
+		}
+	}
+	return {
+		source: "task_not_engineering",
+		detail: `the task scope ${decision.kind} is not positive engineering applicability, so no executable obligation is provisioned`,
+	}
+}
+
+/**
+ * ACT-CLINEMM-TWL-TAC-01-C1 (C01) — THE TASK-SCOPE REFUSAL (PLURAL).
+ *
+ * The same decision and the same two disclosures as the singular refusal; the
+ * plural composition is not a second authority.
+ */
+function refuseExecutableObligationsForTaskScope(
+	decision: TWLTaskApplicabilityDecision,
+	mandate: { readonly mandated: boolean; readonly authority: string },
+): TWLProductExecutableObligationsDecision {
+	if (mandate.mandated && mandate.authority === "EXPLICIT_ENVIRONMENT_OVERRIDE") {
+		return {
+			specs: [],
+			source: "task_scope_conflict",
+			detail: `the operator mandated executable qualification, but the task scope ${decision.kind} does not authorize engineering work: the mandate is conserved and no obligation is provisioned, so no prohibited verification is scheduled and completion is withheld for operator resolution`,
+		}
+	}
+	return {
+		specs: [],
+		source: "task_not_engineering",
+		detail: `the task scope ${decision.kind} is not positive engineering applicability, so no executable obligation is provisioned`,
+	}
+}
+
+/**
  * Compose the ONE authorized executable obligation, or disclose why none exists.
  *
  * Pure apart from read-only filesystem probes and the read-only Bun lookup.
@@ -1581,6 +1673,18 @@ export function resolveProductExecutableObligationActivation(
 	input: TWLProductExecutableObligationInput = {},
 ): TWLProductExecutableObligationDecision {
 	const env = input.env ?? process.env
+	// ACT-CLINEMM-TWL-TAC-01-C1 (C01) — A CAPABILITY, A MANDATE AND A PROFILE
+	// DEFAULT ARE NOT TASK AUTHORITY.
+	//
+	// Measured before this repair: a task the host had declared NOT engineering
+	// still obtained `profile_default_catalog_check` and a mandatory
+	// `repository-hygiene` obligation, because this composition consulted only
+	// the mandate and never any task decision. When the host supplies the task
+	// applicability decision and it is not positive engineering applicability,
+	// NO engineering obligation is provisioned.
+	if (input.taskApplicability !== undefined && !isEngineeringTaskApplicability(input.taskApplicability)) {
+		return refuseExecutableObligationForTaskScope(input.taskApplicability, resolveExecutableQualificationMandate(env))
+	}
 	// 1. A MANDATE IS REQUIRED — and it may come from EITHER authorized source.
 	//
 	// ACT-CLINEMM-VERIFIED-EXECUTION-DOGFOOD-DEFAULTS-01 (VEDD-01): the
@@ -1787,6 +1891,19 @@ export function resolveProductExecutableObligationsActivation(
 	// 2. A malformed selection is a REFUSAL, never a reduction of the set.
 	if (selection.kind === "malformed") {
 		return { specs: [], source: "selection_malformed", detail: selection.detail }
+	}
+	// ACT-CLINEMM-TWL-TAC-01-C1 (C01) — A SELECTION, A CARRIER AND A PROFILE
+	// DEFAULT ARE NOT TASK AUTHORITY.
+	//
+	// THE MEASURED DEFECT: with the dogfood profile default and an explicit
+	// `repository-hygiene,extension-typecheck` selection, THIS composition
+	// returned `profile_default_capability_set` with BOTH specs for a task the
+	// host itself had declared ineligible — while the local singular composition
+	// returned `task_not_eligible`. The two paths disagreed because only one of
+	// them consulted a task decision at all. They now consume the SAME bound
+	// decision.
+	if (input.taskApplicability !== undefined && !isEngineeringTaskApplicability(input.taskApplicability)) {
+		return refuseExecutableObligationsForTaskScope(input.taskApplicability, resolveExecutableQualificationMandate(env))
 	}
 	// ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3) — AN ALTERNATE AUTHORIZED PACK
 	// CANNOT REACH THE UNPINNED SINGULAR PATH.
