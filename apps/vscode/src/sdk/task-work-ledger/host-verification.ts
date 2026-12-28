@@ -30,6 +30,11 @@ import { createHash } from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
 import {
+	isAnswerOccurrenceEvidenceReference,
+	resolveAnswerOccurrenceReference,
+	type TWLAnswerOccurrenceAuthority,
+} from "./answer-occurrence-evidence"
+import {
 	TWL_ASSURANCE_EXECUTABLE_VERIFICATION,
 	TWL_ASSURANCE_HOST_VERIFICATION,
 	TWL_ASSURANCE_SEMANTIC_ATTESTATION,
@@ -419,6 +424,15 @@ export function defaultVerificationDeps(
 	 */
 	runtimeObservations?: TWLRuntimeObservationAuthority | undefined,
 	ownerSessionId?: string | undefined,
+	/**
+	 * ACT-CLINEMM-TWL-TAC-01-C4 (R02).
+	 *
+	 * The authority that owns ACCEPTED-ANSWER occurrences. Supplied ONLY by a
+	 * host that is settling an AUTHORIZED SEMANTIC ANSWER-DELIVERY condition; a
+	 * host that supplies none resolves every answer reference to nothing, exactly
+	 * as the incumbent filesystem/runtime-only behaviour does today.
+	 */
+	answerOccurrences?: TWLAnswerOccurrenceAuthority | undefined,
 ): TWLHostVerificationDeps {
 	const roots = Object.freeze(validatedDeclaredRoots(allowedRoots))
 	const scope = { allowedRoots: roots, ...(observationRoots === undefined ? {} : { observationRoots }) }
@@ -452,6 +466,16 @@ export function defaultVerificationDeps(
 		// hold resolves to NOTHING — it is never reported as valid merely
 		// because its identifier once existed.
 		resolveEvidenceRef: (ref) => {
+			// ACT-CLINEMM-TWL-TAC-01-C4 (R02): a THIRD disjoint kind — the
+			// host-accepted answer occurrence. It is resolved ONLY against the
+			// accepted-answer authority and NEVER against the filesystem or the
+			// runtime observation authority, so an answer reference cannot be
+			// re-interpreted as a path or a command job, and a path/command job
+			// reference cannot be re-interpreted as an answer. With no authority
+			// supplied it resolves to NOTHING.
+			if (isAnswerOccurrenceEvidenceReference(ref)) {
+				return resolveAnswerOccurrenceReference(ref, answerOccurrences, ownerSessionId) !== null
+			}
 			if (isRuntimeEvidenceReference(ref)) {
 				return resolveRuntimeEvidenceReference(ref, runtimeObservations, ownerSessionId) !== null
 			}
