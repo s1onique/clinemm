@@ -3,6 +3,8 @@ import { PlanActMode } from "@shared/proto/cline/state"
 import { NewTaskRequest } from "@shared/proto/cline/task"
 import { Settings } from "@shared/storage/state-keys"
 import { convertProtoToApiProvider } from "@/shared/proto-conversions/models/api-configuration-conversion"
+import { readOperatorTaskScopeToken } from "../../../sdk/task-work-ledger/task-applicability"
+import type { TWLTaskApplicabilityRequest } from "../../../sdk/task-work-ledger/task-applicability-intent"
 import { DEFAULT_BROWSER_SETTINGS } from "../../../shared/BrowserSettings"
 import { Controller } from ".."
 import { normalizeOpenaiReasoningEffort } from "../state/reasoningEffort"
@@ -79,6 +81,24 @@ export async function newTask(controller: Controller, request: NewTaskRequest): 
 		}
 		cloudTarget = { repoUrl, branch: request.cloudBranch?.trim() || undefined }
 	}
+	// ACT-CLINEMM-TWL-TAC-01-C4 (R01a) — THE REAL OPERATOR-FACING TASK-APPLICABILITY
+	// PRODUCER. `NewTaskRequest.taskApplicabilityScope` is the operator's own
+	// per-task scope choice for THIS start request. It is read through the SAME
+	// closed token vocabulary as the explicit operator environment override, so
+	// the two ingress routes agree by construction.
+	//
+	// Only an actual per-task choice becomes a positive request: an absent/blank
+	// token leaves the request EMPTY, which the shared resolver decides as
+	// UNESTABLISHED (never an engineering grant). An uninterpretable token is
+	// projected as an explicit `UNESTABLISHED` scope, which likewise grants
+	// nothing. Neither grants any execution permission.
+	const operatorTaskScope = readOperatorTaskScopeToken(request.taskApplicabilityScope)
+	const taskApplicability: TWLTaskApplicabilityRequest | undefined =
+		operatorTaskScope === undefined ? undefined : { operatorTaskScope }
+	// ABLATION-ONLY (disposable): the genuine source-to-start producer is
+	// disconnected here — the handler no longer supplies the per-request scope
+	// it derived. Ordinary controls must stay green; the positive engineering
+	// witness must fail.
 	const taskId = await controller.initTask(
 		request.text,
 		request.images,
@@ -86,6 +106,8 @@ export async function newTask(controller: Controller, request: NewTaskRequest): 
 		undefined,
 		filteredTaskSettings,
 		cloudTarget,
+		undefined,
+		taskApplicability,
 	)
 	return String.create({ value: taskId || "" })
 }

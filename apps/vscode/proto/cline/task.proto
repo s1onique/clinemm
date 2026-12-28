@@ -71,6 +71,21 @@ message NewTaskRequest {
   optional string execution_target = 6;
   optional string cloud_repo_url = 7;
   optional string cloud_branch = 8;
+  // ACT-CLINEMM-TWL-TAC-01-C4 (R01a) — THE OPERATOR'S OWN PER-TASK SCOPE CHOICE.
+  //
+  // This is the MINIMAL typed operator option for the task-applicability
+  // decision (ACT-CLINEMM-TWL-TAC-01-C1). It is a CLOSED token vocabulary —
+  // "answer-only", "read-only", "engineering" — and it describes THIS start
+  // request only. It travels with the request into `Controller.initTask` ->
+  // `SdkTaskStartCoordinator.initTask`, where the shared resolver consumes it
+  // at the authoritative session-id allocation point.
+  //
+  // An absent/blank value means "the operator made no per-task choice", which
+  // resolves to UNESTABLISHED — never to an engineering grant. A token the host
+  // cannot interpret grants nothing either. This field never derives scope from
+  // a prompt, skill, repository, capability, selection, model identity or mode,
+  // and it grants no execution permission.
+  optional string task_applicability_scope = 9;
 }
 
 // Request message for toggling task favorite status

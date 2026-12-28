@@ -4668,6 +4668,22 @@ export class Controller {
 							undefined,
 							undefined,
 							input.modelProfileId,
+							// ACT-CLINEMM-TWL-TAC-01-C4 (R01a) — THE REAL HOST/ACT
+							// ENGINEERING AUTHORITY PRODUCER.
+							//
+							// This surface is the ACT execution-control start
+							// (`clinemm_start_act`), which requires its own separate
+							// mutation grant: starting an ACT IS the host's own
+							// positive authorization that this task is engineering
+							// work. It is supplied for THIS start request only, on
+							// the request that travels to the authoritative
+							// session-id allocation point, so a cancelled, competing,
+							// delayed or replayed start can never consume it.
+							//
+							// It is NOT derivable from the prompt text, a skill, the
+							// repository, a capability, a selection, a model identity
+							// or a mode, and it grants no execution permission.
+							{ hostEngineeringAuthorization: true },
 						)
 						if (!sessionId) {
 							// `initTask` returned no session id. The start

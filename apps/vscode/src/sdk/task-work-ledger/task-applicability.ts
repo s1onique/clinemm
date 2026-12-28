@@ -119,7 +119,26 @@ const OPERATOR_SCOPE_TOKENS: Readonly<Record<string, TWLTaskApplicabilityKind>> 
  *     no engineering applicability.
  */
 export function readOperatorTaskScopeOverride(env: NodeJS.ProcessEnv = process.env): TWLTaskApplicabilityKind | undefined {
-	const raw = env.CLINEMM_TWL_TASK_SCOPE
+	return readOperatorTaskScopeToken(env.CLINEMM_TWL_TASK_SCOPE)
+}
+
+/**
+ * Read ONE raw operator scope token as a TRI-state reading.
+ *
+ * ACT-CLINEMM-TWL-TAC-01-C4 (R01a) — THE SHARED CLOSED-TOKEN READER.
+ *
+ * The SAME closed vocabulary is used by the operator's per-task request
+ * (`NewTaskRequest.taskApplicabilityScope` -> `Controller.initTask`) and by the
+ * explicit operator environment override, so both ingress routes agree by
+ * construction and neither can widen the vocabulary.
+ *
+ *   - `undefined` — ABSENT (missing or blank): the operator made NO per-task
+ *     choice, so the next authority decides (never an engineering grant);
+ *   - a closed token — that explicit per-task scope;
+ *   - anything else — `UNESTABLISHED`: a token the host cannot interpret grants
+ *     no engineering applicability.
+ */
+export function readOperatorTaskScopeToken(raw: string | undefined | null): TWLTaskApplicabilityKind | undefined {
 	if (typeof raw !== "string") return undefined
 	const value = raw.trim().toLowerCase()
 	if (value.length === 0) return undefined
