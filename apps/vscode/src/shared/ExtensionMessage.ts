@@ -1698,6 +1698,27 @@ export interface ClineSkillExposureReport {
 	readonly versions: ReadonlyArray<ClineSkillExposureVersionRow>
 	/** The host route coverage this window was judged over. */
 	readonly routeCoverage: ClineSkillExposureRouteCoverage
+	/**
+	 * ACT-CLINEMM-MPS-04-C5 (W1b): the per-(route, metric) observation coverage
+	 * of this window. A consumer can tell at a glance which metric was EXACT, a
+	 * valid OBSERVED_LOWER_BOUND, UNAVAILABLE (with the bounded reason) or
+	 * DISABLED — so an unobservable metric is visibly UNKNOWN, never read as a
+	 * measured zero.
+	 */
+	readonly metricCoverage: ReadonlyArray<ClineSkillExposureMetricCoverageRow>
+}
+/**
+ * ACT-CLINEMM-MPS-04-C5 (W1b): one bounded per-(route, metric) coverage row.
+ *
+ * `coverage` is the discriminated V1 vocabulary (EXACT / OBSERVED_LOWER_BOUND /
+ * UNAVAILABLE / DISABLED) and `reason` is a bounded code explaining a non-EXACT
+ * state. No instruction body, path or error text is ever carried here.
+ */
+export interface ClineSkillExposureMetricCoverageRow {
+	readonly route: string
+	readonly metric: string
+	readonly coverage: string
+	readonly reason: string
 }
 /**
  * ACT-CLINEMM-MPS-04-C4 (R2): one bounded per-version structured row.

@@ -29,6 +29,7 @@ import {
 	type SkillMaterialVersion,
 } from "@cline/core"
 import type {
+	ClineSkillExposureMetricCoverageRow,
 	ClineSkillExposureReport,
 	ClineSkillExposureRouteCoverage,
 	ClineSkillExposureVersionRow,
@@ -262,6 +263,9 @@ export function recordSkillExposureRequest(
 /** The empty route coverage for a scope whose window was never opened. */
 const EMPTY_ROUTE_COVERAGE: ClineSkillExposureRouteCoverage = { applicable: [], attached: [], missing: [] }
 
+/** The empty per-(route, metric) coverage for a scope never opened. */
+const EMPTY_METRIC_COVERAGE: ReadonlyArray<ClineSkillExposureMetricCoverageRow> = []
+
 /** The explicit `unavailable` report for a scope with no trustworthy observation. */
 function unavailableReport(scopeId: string): ClineSkillExposureReport {
 	const snapshot: SkillExposureSnapshot = {
@@ -297,6 +301,7 @@ function unavailableReport(scopeId: string): ClineSkillExposureReport {
 		attemptsByOutcome: {},
 		versions: [],
 		routeCoverage: EMPTY_ROUTE_COVERAGE,
+		metricCoverage: EMPTY_METRIC_COVERAGE,
 	}
 }
 
@@ -310,6 +315,7 @@ function unavailableReport(scopeId: string): ClineSkillExposureReport {
 function reportFromSnapshot(
 	snapshot: SkillExposureSnapshot,
 	routeCoverage: ClineSkillExposureRouteCoverage = EMPTY_ROUTE_COVERAGE,
+	metricCoverage: ReadonlyArray<ClineSkillExposureMetricCoverageRow> = EMPTY_METRIC_COVERAGE,
 ): ClineSkillExposureReport {
 	const unavailable = snapshot.coverage === "unavailable"
 	// ACT-CLINEMM-MPS-04-C4 (R2): preserve the FULL bounded structured record.
@@ -328,7 +334,7 @@ function reportFromSnapshot(
 				requestsExposed: row.requestsExposed,
 			}))
 	return {
-		markdown: renderSkillExposureSection(snapshot),
+		markdown: renderSkillExposureSection(snapshot, unavailable ? undefined : metricCoverage),
 		coverage: snapshot.coverage,
 		schemaVersion: snapshot.schemaVersion,
 		scopeId: snapshot.scopeId,
@@ -359,6 +365,17 @@ function reportFromSnapshot(
 					attached: [...routeCoverage.attached],
 					missing: [...routeCoverage.missing],
 				},
+		// ACT-CLINEMM-MPS-04-C5 (W1b): the per-(route, metric) coverage is carried
+		// so a consumer reads an unobservable metric as explicitly UNKNOWN, never
+		// as a measured zero. Bounded copy of the already-bounded rows.
+		metricCoverage: unavailable
+			? EMPTY_METRIC_COVERAGE
+			: (metricCoverage ?? []).map((row) => ({
+					route: row.route,
+					metric: row.metric,
+					coverage: row.coverage,
+					reason: row.reason,
+				})),
 	}
 }
 
@@ -411,6 +428,8 @@ export function cutSkillExposureReportForSession(
 		 */
 		readonly observedWindowExact?: boolean
 		readonly routeCoverage?: ClineSkillExposureRouteCoverage
+		/** ACT-CLINEMM-MPS-04-C5 (W1b): the per-(route, metric) coverage. */
+		readonly metricCoverage?: ReadonlyArray<ClineSkillExposureMetricCoverageRow>
 	},
 ): ClineSkillExposureReport {
 	const scope = typeof sessionId === "string" ? sessionId.trim() : ""
@@ -422,7 +441,11 @@ export function cutSkillExposureReportForSession(
 		// host-proven OBSERVED window may only declare the narrower subset.
 		if (facts?.windowComplete === true) accumulator.declareCompleteWindow()
 		else if (facts?.observedWindowExact === true) accumulator.declareObservedSubsetWindow()
-		const receipt = reportFromSnapshot(accumulator.freeze(), facts?.routeCoverage ?? EMPTY_ROUTE_COVERAGE)
+		const receipt = reportFromSnapshot(
+			accumulator.freeze(),
+			facts?.routeCoverage ?? EMPTY_ROUTE_COVERAGE,
+			facts?.metricCoverage ?? EMPTY_METRIC_COVERAGE,
+		)
 		registry.release(scope)
 		return receipt
 	} catch {
@@ -556,6 +579,7 @@ export function cutHostSkillExposureReportForSession(sessionId: string | undefin
 	const receipt = cutSkillExposureReportForSession(sessionId, {
 		windowComplete: facts.windowComplete,
 		observedWindowExact: facts.observedWindowExact,
+		metricCoverage: facts.metricCoverage,
 		routeCoverage: {
 			applicable: facts.applicableRoutes,
 			attached: facts.attachedRoutes,

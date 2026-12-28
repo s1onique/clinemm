@@ -708,8 +708,21 @@ export const SKILL_EXPOSURE_SECTION_HEADING = "Skill exposure";
  * a partial snapshot says so on its own line so its counts can never be read as
  * exact totals. The unavailability note explicitly says NOT zero.
  */
+/**
+ * ACT-CLINEMM-MPS-04-C5 (W1b): one bounded per-(route, metric) coverage line
+ * handed to the renderer. Structurally typed so the SDK does not depend on the
+ * extension's row type.
+ */
+export interface SkillExposureMetricCoverageLine {
+	readonly route: string;
+	readonly metric: string;
+	readonly coverage: string;
+	readonly reason: string;
+}
+
 export function renderSkillExposureSection(
 	snapshot: SkillExposureSnapshot,
+	metricCoverage?: ReadonlyArray<SkillExposureMetricCoverageLine>,
 ): string {
 	const lines: string[] = [];
 	lines.push(`---`);
@@ -742,6 +755,15 @@ export function renderSkillExposureSection(
 	lines.push(
 		"- provenance: exposure is PROVEN presence at the host request handoff, not instruction adherence",
 	);
+	// ACT-CLINEMM-MPS-04-C5 (W1b): the per-(route, metric) coverage is stated
+	// explicitly so an unobservable metric reads as UNKNOWN, never as zero.
+	if (metricCoverage && metricCoverage.length > 0) {
+		for (const row of metricCoverage) {
+			lines.push(
+				`- coverage ${row.route}/${row.metric}: ${row.coverage}${row.reason && row.reason !== "OBSERVED_COMPLETE" ? ` (${row.reason})` : ""}`,
+			);
+		}
+	}
 	if (!snapshot.discoveryObserved) {
 		lines.push(
 			"- discovery: unavailable — no discovery snapshot was observed in this window (availability is UNKNOWN, not zero)",
@@ -766,6 +788,17 @@ export function renderSkillExposureSection(
 	}
 	lines.push(
 		`- distinct exposed skill versions: ${t.distinctExposedVersions} | requests with skill material: ${t.uniqueRequestsWithSkillMaterial}`,
+	);
+	// ACT-CLINEMM-MPS-04-C5 (W1b): state the truthful V1 measurement contract.
+	// The submitted-exposure witness is the DIRECT tool-result lineage, so the
+	// counted figure above is explicitly an observed-DIRECT count; the
+	// trusted-user submitted exposure is structurally UNAVAILABLE in V1 and is
+	// reported as UNKNOWN, never as zero.
+	lines.push(
+		`- observed direct submitted exposure: ${t.uniqueRequestsWithSkillMaterial} request(s) with proven direct skill material${snapshot.coverage === "complete" ? " (exact: complete observed window)" : snapshot.coverage === "observed-subset" ? " (observed subset — aggregate exposure not exact)" : ""}`,
+	);
+	lines.push(
+		"- trusted-user submitted exposure: unavailable in V1 — no user-message handoff provenance; this is UNKNOWN, NOT zero",
 	);
 	if (snapshot.versions.length === 0) {
 		lines.push("- no skill version was resolved in this observed window");
