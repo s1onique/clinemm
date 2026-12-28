@@ -24,6 +24,7 @@ import {
 	attachTaskWorkLedgerForStartedSession,
 	createTaskWorkLedgerTool,
 	disposeTaskWorkLedgerBinding,
+	taskWorkLedgerCompletionGate,
 } from "../task-work-ledger/session-host"
 
 const SESSION = "SESSION-C4-R02-JOURNEY"
@@ -90,6 +91,9 @@ describe("R02 JOURNEY — an answer-delivery root settles on the host-accepted a
 			itemId: "root",
 			expectedRevision: binding.coordinator.engineeringRevisionValue(),
 		})
+		// BEFORE settlement the C10 completion authority still HOLDS: the answer
+		// is retained but the obligation is not yet discharged.
+		expect(await taskWorkLedgerCompletionGate(SESSION)).toBeDefined()
 		const attested = await call(binding, {
 			operation: "attest_completion",
 			itemId: "root",
@@ -100,6 +104,12 @@ describe("R02 JOURNEY — an answer-delivery root settles on the host-accepted a
 		expect(attested[0].disposition).toBe("committed")
 		const rootItem = binding.coordinator.model().items.find((i) => i.itemId === "root")
 		expect(rootItem?.state).toBe("attested")
+		// AFTER settlement the answer was the evidence that released C10 — the
+		// completion authority is now satisfied (evidence precedes C10).
+		expect(await taskWorkLedgerCompletionGate(SESSION)).toBeUndefined()
+		const ledger = binding.coordinator.model()
+		expect(ledger.status.kind).toBe("terminal")
+		expect(ledger.status.disposition).toBe("completed")
 	})
 })
 
