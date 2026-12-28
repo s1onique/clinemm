@@ -331,10 +331,28 @@ export function cutSkillExposureReportForSession(
 
 /**
  * ACT-CLINEMM-MPS-04-C3 (I4C) — the routes that can DELIVER skill material in
- * this host. The window's completeness is judged over THIS set: a scope is
+ * THIS host. The window's completeness is judged over this set: a scope is
  * complete only when every one of these routes carries attachment evidence.
+ *
+ * Applicability is a SOURCE FACT about the host, not a preference:
+ *
+ *  - `direct` — the session runtime's own `skills` tool. The extension host
+ *    builds every session runtime in-process, so this route is live here
+ *    (`vscode-session-host.ts`: the single `ClineCore.create` call passes
+ *    `backendMode: "local"`; the observer is attached at that composition).
+ *  - `user-expansion` — trusted user-only slash expansion, served by the
+ *    extension's own `SdkController` composition.
+ *  - `hub` — NOT applicable in this host. The hub-side skills route is served
+ *    only by `createHubClientContributionRuntime`, whose production call sites
+ *    are the SDK hub SERVER (`sdk/packages/core/src/hub/server/handlers/
+ *    session-handlers.ts`), i.e. a separate hub-daemon process with its own
+ *    publication path. An extension session is always `backendMode: "local"`,
+ *    so no extension-scoped terminal cut can be reached by that route.
+ *
+ * Declaring a route the host cannot serve would make completeness
+ * unattainable forever, which is a fabricated `unavailable`, not honesty.
  */
-export const SKILL_EXPOSURE_APPLICABLE_ROUTES: ReadonlyArray<SkillExposureRoute> = ["direct", "hub", "user-expansion"]
+export const SKILL_EXPOSURE_APPLICABLE_ROUTES: ReadonlyArray<SkillExposureRoute> = ["direct", "user-expansion"]
 
 /**
  * ACT-CLINEMM-MPS-04-C3 (I4C) — the host opens the observation window for one
