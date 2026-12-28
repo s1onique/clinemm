@@ -1,8 +1,8 @@
 # MPS-04-C5 W3 — Dafny verify/audit, V1 coverage correspondence, mutant campaign
 
-PRE-SEAL receipts, observed on HEAD `4cd60785c` (parent chain `44ef8643b` ->
-`92833433f` -> `358cf4a13` -> `4cd60785c`). These MUST be renewed on the sealed
-subject in W4; historical C3 receipts are not current.
+PRE-SEAL receipts, observed on HEAD `4ac2128dd` (chain `44ef8643b` ->
+`92833433f` -> `358cf4a13` -> `4cd60785c` -> `ef5fe009a` -> `4ac2128dd`). These
+MUST be renewed on the sealed subject in W4; historical C3 receipts are not current.
 
 Toolchain: `Dafny 4.11.0` at `/run/current-system/sw/bin/dafny`; Bun `1.4.4`
 (`~/.bun/bin/bun`).
@@ -10,9 +10,9 @@ Toolchain: `Dafny 4.11.0` at `/run/current-system/sw/bin/dafny`; Bun `1.4.4`
 Subject files (SHA-256):
 
 ```
-74f384ce8f454298b1fd3b2295fee7bb761dfe7778fdbdb69bc5c801f0047704  mps04.skill-exposure-accounting.dfy
-d6c8d63d3c629101f9df5c1227a63f89c887d3700a8d84df903cb6ae82b6917b  mps04c3.correspondence-harness.dfy
-13353968834c418f3d3694b47378c97bee0495dbbcf4a6d4620fa201588d5b9c  mps04c3.correspondence.ts
+a7c4773fb9db7861e81ece7eacedc12b557f16bbcd2447db66123889704b04e9  mps04.skill-exposure-accounting.dfy
+4b606ffca9b815916cbbb2032d9b578eebc4a7c99930e3ac103931bbaf7fee72  mps04c3.correspondence-harness.dfy
+338788d5571bf5a2b8fb6072789421df90dc97d0d70c0cefca295c084b988579  mps04c3.correspondence.ts
 5ee25c8ec6520547ad5e292d48bfd2972389bde8f2deb31105d25c6fe7a737ed  mps04c5.mutant-campaign.ts
 ```
 
@@ -40,9 +40,9 @@ The reduced V1 observation-coverage contract was added to
 
 | Command | Exit | Output |
 | --- | --- | --- |
-| `dafny verify <model> <harness>` | 0 | `Dafny program verifier finished with 57 verified, 0 errors` (cmd_my71x4epmf52nlqf) |
+| `dafny verify <model> <harness>` | 0 | `Dafny program verifier finished with 58 verified, 0 errors` (cmd_my729jkjo333e8ah) |
 | `dafny verify <model>` (alone) | 0 | `Dafny program verifier finished with 49 verified, 0 errors` (mutant runner clean baseline) |
-| `dafny audit <model> <harness>` | 0 | `Dafny auditor completed with 0 findings` (cmd_my7263z9507rihen) |
+| `dafny audit <model> <harness>` | 0 | `Dafny auditor completed with 0 findings` (cmd_my729wc2yti3xu3p) |
 
 No `assume`, no `{:axiom}`, no `{:verify false}`, no `expect`, no bodyless
 declaration.
@@ -81,6 +81,32 @@ V1 coverage semantics witnessed (oracle == production):
 | V04 | not complete | direct submitted-exposure LOSS -> OBSERVED_LOWER_BOUND / SUBMISSION_DIGEST_LOSS |
 | V05 | not complete; no subset | trusted-user route NOT attached -> UNAVAILABLE / ROUTE_OBSERVER_NOT_ATTACHED |
 | V06 | not complete | DISABLED dominates (ROUTE_OBSERVER_POSITIVELY_DISABLED) |
+
+### Connected RECEIVING correspondence (R01–R03)
+
+The runner drives the REAL host-owned terminal cut
+(`cutHostSkillExposureReportForSession`; the host path declares BOTH applicable
+routes) and compares the RECEIVED report's own `metricCoverage` + window facts
+against oracle rows emitted by `EmitReceiving`:
+
+| Case | host setup | received report metricCoverage |
+| --- | --- | --- |
+| R01 | both routes attached, no loss | populated: direct all EXACT; user-expansion submitted-exposure UNAVAILABLE/NO_USER_MESSAGE_HANDOFF_PROVENANCE (observed-subset) |
+| R02 | direct attached only | EMPTY (report unavailable: window neither complete nor observed-exact) |
+| R03 | both attached, direct submitted-exposure loss | EMPTY (report unavailable) |
+
+Result: `compared=28 mismatches=0`, `negative controls: all rejected
+structurally`, `CORRESPONDENCE OK` (cmd_my729sqf3hoeyqfj, Bun 1.4.4).
+
+IMPORTANT FINDING surfaced by the receiving correspondence: production
+`reportFromSnapshot` drops `metricCoverage`
+(`unavailable ? EMPTY_METRIC_COVERAGE : rows`) when the window is neither
+complete nor observed-exact. The oracle now models this via
+`ReportPublishesRows(s) = WindowComplete(s) || ObservedWindowExact(s)`, so the
+received report matches exactly. This is honest behaviour: an unavailable window
+publishes NO rows (never a fabricated zero), while the observed-subset case
+(R01/V03) DOES publish the useful direct subset with the trusted-user submitted
+exposure visibly UNAVAILABLE.
 
 ## 4. Semantic mutant campaign (M01–M08 + M03b + V1 M06b/M06c)
 
