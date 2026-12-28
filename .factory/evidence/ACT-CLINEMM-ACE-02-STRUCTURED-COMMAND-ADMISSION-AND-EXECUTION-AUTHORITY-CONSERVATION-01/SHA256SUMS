@@ -1,0 +1,12 @@
+ab6b462337bedc0b0863e0278a0dc32243e49ebb6e7f3ea93d64a9db061a938d  sdk/packages/core/src/extensions/tools/schemas.ts
+78575c45579b18775e7360c7ba8ef0188117bbd03f36a9f0b628bfb382068297  sdk/packages/core/src/extensions/tools/definitions.ts
+72878a15dece3d3a6eda4c8409fe0d6bbd7d20a5d37efa85c9d43be45f6a3c6a  apps/vscode/src/sdk/vscode-run-commands-tool.ts
+c231c525c3024c7afdbe00b7e50112a8aae5845d512999579cb10a8a1f429c91  sdk/packages/core/src/extensions/tools/ace02.direct-argv-admission.witness.test.ts
+e8c9098271fb92f13048bfb230544a0c9480f9593ff6bf49ec5b05f461c71046  tools/formal-verification/verification/aar01c1.exact-parsed-operand-authority.dfy
+27cd5bdefd54315ce9654e2903238e5c4fc807fbd2dd2fc46639cb1c5e1f3e18  tools/formal-verification/verification/aar01c3.correspondence-harness.dfy
+6b42f475523685470e480a1d1e38c04ab0d839a07f3f430208e97adce4e19992  .factory/evidence/ACT-CLINEMM-ACE-02-STRUCTURED-COMMAND-ADMISSION-AND-EXECUTION-AUTHORITY-CONSERVATION-01/admission.md
+9dc61b0b4f79dbe30dc5778492f796b74053030d379afefb2b59a54c9a6673b4  .factory/evidence/ACT-CLINEMM-ACE-02-STRUCTURED-COMMAND-ADMISSION-AND-EXECUTION-AUTHORITY-CONSERVATION-01/w1-repair/receipt.md
+03970bb4a481c5f95bc9e72d716bba4a88e7b76b1e2b5f5319d41ed9bf3bbb24  .factory/evidence/ACT-CLINEMM-ACE-02-STRUCTURED-COMMAND-ADMISSION-AND-EXECUTION-AUTHORITY-CONSERVATION-01/w2-measurement/manifest.json
+ea71b249e9b05f3072f51ee3640016910f3f0393ab772f932408b8d790dc9df2  .factory/evidence/ACT-CLINEMM-ACE-02-STRUCTURED-COMMAND-ADMISSION-AND-EXECUTION-AUTHORITY-CONSERVATION-01/w3-formal/receipt.md
+5af95a4a51922d8c1ea167869af83c713ac5a0ae5832cf769726b1fe4d4d53d5  .factory/evidence/ACT-CLINEMM-ACE-02-STRUCTURED-COMMAND-ADMISSION-AND-EXECUTION-AUTHORITY-CONSERVATION-01/w4-gates/gates.md
+98fc71dc2326a4450398eb8e3cd7fb96594f72a03e84cf29b023d345c467c98e  .factory/evidence/ACT-CLINEMM-ACE-02-STRUCTURED-COMMAND-ADMISSION-AND-EXECUTION-AUTHORITY-CONSERVATION-01/terminal-report.md

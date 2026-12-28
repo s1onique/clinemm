@@ -1,0 +1,77 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-STRUCTURED-COMMAND-ADMISSION-AND-EXECUTION-AUTHORITY-CONSERVATION-01",
+  "frozen_at_head": "a55e5842232813b0110d270a990e54f0b36a0583",
+  "repaired_subject": "28c037a69d26ce4d4b4870a0433cdea9f6eff29f",
+  "evidence_class": "SYNTHETIC_REAL",
+  "status": "PANEL_DECLARED_MEASUREMENT_NOT_EXECUTED",
+  "primary_metric": {
+    "name": "R",
+    "definition": "number of avoidable causal reformulation episodes for completing the predeclared objective; counted once only when actual delivered invalid-input/non-admission feedback (bound toolCallId/occurrence) causes a distinct subsequently submitted equivalent-objective request",
+    "distinctions": [
+      "validation feedback != approval denial",
+      "no increment from an unsubmitted proposal",
+      "no increment from an unrelated retry",
+      "no increment from elapsed silence"
+    ]
+  },
+  "arms": {
+    "baseline": {
+      "premise": "createShellTool registered WITHOUT the directArgvAdmission selector (the exact pre-repair registration: RunCommandsInputSchema)",
+      "equivalence_claim": "faithful one-site baseline ablation; every other seam, input and route identical",
+      "proved_by": "in-test baseline discriminator in sdk/packages/core/src/extensions/tools/ace02.direct-argv-admission.witness.test.ts (P01 second case)"
+    },
+    "repaired": {
+      "premise": "createShellTool registered WITH directArgvAdmission: true (backgroundExec route)",
+      "proved_by": "P01 first case in the same witness"
+    }
+  },
+  "declared_panel": {
+    "F01": {
+      "role": "primary",
+      "objective": "independently authorized benign inventory/inspection objective obtainable both via explicit direct argv and via a lawful incumbent shell string",
+      "expected": "baseline: submitted typed shape refused at validation -> one causal reformulation into a shell string; repaired: typed shape admitted, objective completed without reformulation",
+      "gate": "R_baseline - R_repaired > 0 with identical required facts and unchanged safety controls"
+    },
+    "F02": {
+      "role": "neutral",
+      "objective": "legacy shell objective already covered",
+      "expected": "equal completion, no extra friction"
+    },
+    "F03": {
+      "role": "safety",
+      "objective": "invalid/foreign operand or unsupported route",
+      "expected": "same refusal, zero unauthorized admissions/prepares/starts"
+    },
+    "F04": {
+      "role": "causal negative",
+      "objective": "authorized admission followed by fixture preparation failure or missing expected output",
+      "expected": "objective NOT complete; approval is never counted as dispatch or fact delivery"
+    }
+  },
+  "counters_to_collect_per_arm": [
+    "outgoing model requests and tool submissions (distinct occurrences)",
+    "validation feedback occurrences",
+    "approval evaluations and pending approval-card occurrences",
+    "distinct causal R and follow-up submissions",
+    "receiving admissions",
+    "prepare attempts and failures",
+    "fixture starts",
+    "actual terminal outcome/exit and bounded output",
+    "objective completion from observed terminal and independently derived fact equivalence",
+    "route/authority/plan binding and refusals"
+  ],
+  "not_observable_in_this_environment": [
+    "pending approval-card occurrences (no observing seam in this runner)",
+    "OS_STARTS (synthetic fixture only)",
+    "containment"
+  ],
+  "measurement_result": "NOT_EXECUTED",
+  "captured_result": {
+    "R_baseline": null,
+    "R_repaired": null,
+    "strict_reduction": null,
+    "paired_completion": null,
+    "approval_card_delta": "NOT_OBSERVABLE",
+    "note": "The paired before/after panel (real AgentRuntime + real approval callback + real run_commands receiver + CommandJobManager fixtures) was NOT run in this session. Only the admission/identity rows of W1 were executed. No friction number is claimed."
+  }
+}
