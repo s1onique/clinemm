@@ -223,6 +223,18 @@ export const HAA_CONTEXT_ATTRIBUTION_CAPTURE_FEATURE_ID = "haa0403-context-econo
 export const MYC_RECALL_PROVENANCE_FEATURE_ID = "myc-recall-provenance"
 
 /**
+ * ACT-CLINEMM-MPS-04-C3 (I4C) — the feature identity of the DELIVERED
+ * per-session skill-exposure observation.
+ *
+ * The capability attaches a session-scoped observer to the session runtime's
+ * own user-instruction extension. It is OBSERVATIONAL and authority-free: the
+ * observer never blocks, awaits, retries or changes a tool result, provider
+ * payload, outcome or ledger transition, and an absent observer leaves the
+ * incumbent bytes identical. This bit is REACHABILITY only.
+ */
+export const SKILL_EXPOSURE_OBSERVATION_FEATURE_ID = "skill-exposure-observation"
+
+/**
  * The activation decisions the registry produced.
  *
  * `armed` is the EFFECTIVE activation decision: true when the shadow is to
@@ -384,6 +396,12 @@ export interface DogfoodFeatureActivationState {
 	 * incumbent (absent) metadata, byte-for-byte.
 	 */
 	readonly mycRecallProvenance: boolean
+	/**
+	 * ACT-CLINEMM-MPS-04-C3 (I4C): the EFFECTIVE activation bit of the
+	 * per-session skill-exposure observation. REACHABILITY only: the observer is
+	 * observational and authority-free.
+	 */
+	readonly skillExposureObservation: boolean
 	/** The active profile the decisions were resolved against. */
 	readonly profile: FeatureProfile
 	/** The environment variables that would arm each shadow. */
@@ -516,6 +534,13 @@ export function applyDogfoodFeatureActivationProfile(env: NodeJS.ProcessEnv = pr
 		// dogfood). This bit is REACHABILITY only: recalled data authorizes
 		// nothing, and an incomplete observation is never promoted.
 		mycRecallProvenance: isDogfoodFeatureEnabled(MYC_RECALL_PROVENANCE_FEATURE_ID, env, profile),
+		// ACT-CLINEMM-MPS-04-C3 (I4C): the per-session skill-exposure observation
+		// is resolved through the SAME registry, so the dogfood profile makes it
+		// REACHABLE with no environment variable of its own while the stable
+		// profile leaves it OFF and an explicit operator override wins in either
+		// direction (including an explicit disable during dogfood). This bit is
+		// REACHABILITY only: the observer is observational and authority-free.
+		skillExposureObservation: isDogfoodFeatureEnabled(SKILL_EXPOSURE_OBSERVATION_FEATURE_ID, env, profile),
 		profile,
 		overrideEnvVars: {
 			hepCompactionShadow: HEP_COMPACTION_SHADOW_ENV_VAR,
@@ -677,6 +702,19 @@ export function resolveHaaContextAttributionCaptureEnabled(): boolean {
  */
 export function resolveMycRecallProvenanceEnabled(): boolean {
 	return activationState?.mycRecallProvenance === true
+}
+
+/**
+ * ACT-CLINEMM-MPS-04-C3 (I4C) — the EFFECTIVE activation bit of the per-session
+ * skill-exposure observation, per the resolved registry.
+ *
+ * FAIL-CLOSED WHEN THE REGISTRY HAS NOT SPOKEN: before extension activation
+ * this returns `false`, so the incumbent path (no observer at all, byte-for-byte
+ * unchanged tool results) is what runs. An explicit operator override still
+ * wins inside the registry in either direction.
+ */
+export function resolveSkillExposureObservationEnabled(): boolean {
+	return activationState?.skillExposureObservation === true
 }
 
 /**

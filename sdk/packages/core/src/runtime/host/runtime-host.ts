@@ -155,6 +155,14 @@ export interface LocalRuntimeStartOptions {
 	modelCatalogDefaults?: Partial<NonNullable<ProviderSettings["modelCatalog"]>>;
 	userInstructionService?: import("../../extensions/config").UserInstructionConfigService;
 	configExtensions?: RuntimeConfigExtensionKind[];
+	/**
+	 * ACT-CLINEMM-MPS-04-C3 (I4C): the host-supplied, PER-SESSION, OPTIONAL
+	 * skill-invocation observation sink. It is forwarded to the runtime builder
+	 * input, where it is bound into THIS runtime's own instruction extension
+	 * construction (never onto a shared workspace-scoped config service).
+	 * Absent => the incumbent observer-less path, byte-identical.
+	 */
+	skillInvocationObserver?: import("../../extensions/config").SkillInvocationObserver;
 	onTeamRestored?: () => void;
 }
 

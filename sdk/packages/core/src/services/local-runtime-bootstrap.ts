@@ -354,6 +354,10 @@ export async function prepareLocalRuntimeBootstrap(
 		userInstructionService,
 		configExtensions,
 		onTeamRestored,
+		// ACT-CLINEMM-MPS-04-C3 (I4C): the host-supplied PER-SESSION observation
+		// sink is forwarded to the runtime builder input (it is NOT a session
+		// config field), so it reaches THIS runtime's own extension construction.
+		skillInvocationObserver,
 		...localConfigFields
 	} = localRuntime ?? {};
 	const localConfig =
@@ -645,6 +649,10 @@ export async function prepareLocalRuntimeBootstrap(
 			onSubAgentStart: subAgentLifecycleCallbacks?.onSubAgentStart,
 			onSubAgentEnd: subAgentLifecycleCallbacks?.onSubAgentEnd,
 			userInstructionService: userInstructionService,
+			// ACT-CLINEMM-MPS-04-C3 (I4C): forwarded so the runtime builder binds
+			// the host-supplied PER-SESSION observer into THIS runtime's own
+			// instruction extension construction.
+			skillInvocationObserver,
 			pluginSkillDirectories,
 			agentPluginSkills: loadedAgentPluginPackages?.skills,
 			agentPluginMcpServers: loadedAgentPluginPackages?.mcpServers,

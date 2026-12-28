@@ -374,6 +374,29 @@ export function attachSkillExposureRouteObserver(sessionId: string | undefined, 
 }
 
 /**
+ * ACT-CLINEMM-MPS-04-C3 (I4C) — attach a session's observer to the DIRECT
+ * (session-runtime `skills` tool) route.
+ *
+ * Opens the observation window for the scope, records the positive attachment
+ * evidence the coverage authority needs, and returns the session-bound
+ * observer for the runtime's OWN extension construction. An absent/blank scope
+ * yields `undefined`, i.e. the incumbent observer-less path.
+ */
+export function beginSessionSkillExposureObservation(sessionId: string | undefined): SkillInvocationObserver | undefined {
+	try {
+		if (typeof sessionId !== "string") return undefined
+		const scope = sessionId.trim()
+		if (scope.length === 0) return undefined
+		beginSkillExposureWindow(scope)
+		attachSkillExposureRouteObserver(scope, "direct")
+		return skillExposureObserverForSession(scope)
+	} catch {
+		// Observation MUST NOT change any outcome.
+		return undefined
+	}
+}
+
+/**
  * ACT-CLINEMM-MPS-04-C3 (I4C) — the HOST-OWNED TERMINAL CUT with the host's
  * route-coverage authority.
  *

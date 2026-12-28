@@ -72,6 +72,7 @@ import { createProductionPendingPromptCapture } from "./continuation-cardinality
 import {
 	resolveCodeIntelligenceEnabled,
 	resolveHepCompactionShadowArmedFromProfile,
+	resolveSkillExposureObservationEnabled,
 	resolveStructuredCommandJoinMode,
 } from "./dogfood-feature-activation"
 import { createHostExecutionEnvironmentProvider } from "./execution-context-binding"
@@ -105,6 +106,9 @@ import { resolveActiveWorkspaceRootsForSandbox, resolveCompleteWorkspaceRootPopu
 import { createVscodeScopedIntegrityHost } from "./scoped-integrity-host"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import type { SdkSessionHost } from "./session-host"
+// ACT-CLINEMM-MPS-04-C3 (I4C): the host-owned skill-exposure observation for
+// THIS session's direct (`skills` tool) route.
+import { beginSessionSkillExposureObservation } from "./skill-exposure-report"
 // ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1-A1 (DEV-04-C1-A1, W2) —
 // THE ONE OPERATOR-AUTHORIZED PRODUCER of the host-owned executable obligation.
 // It composes the obligation SPEC from the operator's explicit mandate plus the
@@ -1480,6 +1484,25 @@ export class VscodeSessionHost implements SdkSessionHost {
 					configExtensions: (
 						inputWithRemoteConfig.localRuntime?.configExtensions ?? RUNTIME_CONFIG_EXTENSION_KINDS
 					).filter((kind) => kind !== "hooks"),
+					// ACT-CLINEMM-MPS-04-C3 (I4C): attach the PER-SESSION, OPTIONAL
+					// skill-invocation observer to THIS session runtime's own
+					// user-instruction extension (the SDK binds it into that
+					// runtime's `createExtension` call, never onto a shared
+					// workspace-scoped config service).
+					//
+					// Gated by the centralized dogfood feature registry (observational,
+					// authority-free; dogfood-reachable with no env var of its own, and
+					// an explicit operator override wins either way). When the registry
+					// has not spoken, or the bit is off, or the session has no id, this
+					// is `undefined` — the incumbent observer-less path, byte-identical.
+					//
+					// Attaching also OPENS the scope's coverage window for the DIRECT
+					// route, so a genuinely observed known-empty window is
+					// distinguishable from a scope that was never observed.
+					skillInvocationObserver:
+						resolveSkillExposureObservationEnabled() && sessionIdForMcp
+							? beginSessionSkillExposureObservation(sessionIdForMcp)
+							: undefined,
 				},
 				config,
 			}

@@ -402,6 +402,31 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		dogfoodOnly: false,
 	},
 	{
+		// ACT-CLINEMM-MPS-04-C3 (I4C).
+		//
+		// THE CAPABILITY: the host attaches a PER-SESSION skill-invocation
+		// observer to the session runtime's own user-instruction extension, so a
+		// skill attempt and the EXACT delivered material can be observed and a
+		// bounded, optional terminal skill-exposure section can be published on
+		// the existing completion row.
+		//
+		// WHY THE UNQUALIFIED DEFAULT-ON SET: the capability is OBSERVATIONAL and
+		// authority-free. The observer never blocks, awaits, retries, delays or
+		// changes a tool result, provider payload, outcome or ledger transition;
+		// every fault is isolated and an absent observer leaves the incumbent
+		// bytes identical. It makes the observation REACHABLE, never
+		// authoritative.
+		id: "skill-exposure-observation",
+		label: "Skill-exposure observation (observational)",
+		classification: "DOGFOOD_DEFAULT_ON",
+		behaviour: "OBSERVES",
+		authorityImpact: "NONE",
+		overrideEnvVar: "CLINEMM_EXPERIMENTAL_SKILL_EXPOSURE",
+		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+	},
+	{
 		id: "hep-twl-allocation-shadow",
 		label: "HEP TWL allocation shadow (observational)",
 		classification: "DOGFOOD_DEFAULT_ON",
