@@ -174,3 +174,55 @@ export class TWLAcceptedAnswerStore {
 		}
 	}
 }
+
+/**
+ * Per-session store registry — ONE store per session identity, in memory only.
+ *
+ * This is the production registry the runtime event seam writes into and the
+ * binding's evidence authority reads from. It holds no durable state and is
+ * consulted by nothing but the resolver.
+ */
+const storesBySession = new Map<string, TWLAcceptedAnswerStore>()
+
+function storeFor(sessionId: string): TWLAcceptedAnswerStore {
+	let store = storesBySession.get(sessionId)
+	if (store === undefined) {
+		store = new TWLAcceptedAnswerStore()
+		storesBySession.set(sessionId, store)
+	}
+	return store
+}
+
+/** The acceptance authority for a session (never null; empty until recorded). */
+export function acceptedAnswerAuthorityForSession(sessionId: string): TWLAnswerOccurrenceAuthority {
+	return storeFor(sessionId).authorityFor(sessionId)
+}
+
+/**
+ * Record a host-observed candidate for a session from the REAL runtime event.
+ *
+ * Returns the classification so a caller can log/diagnose; it never throws and
+ * never guesses a message.
+ */
+export function recordAcceptedAnswerFromEvent(input: {
+	readonly sessionId: string
+	readonly occurrenceId: string
+	readonly event: TWLAcceptedAnswerEvent
+}): TWLAcceptedAnswerClassification {
+	return storeFor(input.sessionId).record(
+		acceptedAnswerCandidateFromEvent({
+			sessionId: input.sessionId,
+			occurrenceId: input.occurrenceId,
+			event: input.event,
+		}),
+	)
+}
+
+/** Drop a session's retained candidates (session disposal / restore boundary). */
+export function clearAcceptedAnswersForSession(sessionId: string): void {
+	const store = storesBySession.get(sessionId)
+	if (store !== undefined) {
+		store.clearSession(sessionId)
+		storesBySession.delete(sessionId)
+	}
+}
