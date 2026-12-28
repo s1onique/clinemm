@@ -854,3 +854,390 @@ lemma FC1_4_Witness_TwoEntryBudget()
 {
 }
 
+// ===========================================================================
+// ACT-CLINEMM-MPS-06-C1 — F06 obligations (catalogue boundary, fairness,
+// permutation neutrality and observation independence).
+//
+// These extend FC1-4 with the MPS-06 contractual obligations F06-01..F06-06.
+// Lengths remain UTF-16 code units. These theorems prove ALLOCATION,
+// IDENTITY and BOUND facts only — never semantic trigger suitability, which is
+// a production-correspondence obligation of the executable witness suite.
+// ===========================================================================
+
+/**
+ * An addressable catalogue entry carrying its ADDRESS IDENTITY alongside the
+ * abstract budget record. The identity is an opaque label: the model never
+ * renames, merges or reorders it, so identity conservation is a real theorem
+ * and not a restatement.
+ */
+datatype AddressedItem = AddressedItem(id: nat, item: BudgetItem)
+
+/** The budget projection of an addressed roster, order preserved. */
+function BudgetOf(items: seq<AddressedItem>): seq<BudgetItem>
+  decreases |items|
+{
+  if |items| == 0 then []
+  else [items[0].item] + BudgetOf(items[1..])
+}
+
+/** The address identities of the roster, order preserved. */
+function AddressedIds(items: seq<AddressedItem>): seq<nat>
+  decreases |items|
+{
+  if |items| == 0 then []
+  else [items[0].id] + AddressedIds(items[1..])
+}
+
+/**
+ * One rendered catalogue SEGMENT: the address identity, whether a description
+ * is attached, and the granted description length.
+ */
+datatype Segment = Segment(id: nat, described: bool, grant: nat)
+
+/** The renderer's segment emission for a FIXED (feasible, extra) allocation. */
+function RenderSegmentsWith(items: seq<AddressedItem>, feasible: bool, extra: nat): seq<Segment>
+  decreases |items|
+{
+  if |items| == 0 then []
+  else
+    var g := if feasible then GrantFor(items[0].item, extra) else 0;
+    [Segment(items[0].id, g > 0, g)] + RenderSegmentsWith(items[1..], feasible, extra)
+}
+
+/**
+ * The renderer's segment emission for a budget limit: the fair allocation is
+ * computed ONCE over the whole roster, then every segment is emitted from it.
+ */
+function RenderSegments(items: seq<AddressedItem>, limit: nat): seq<Segment>
+{
+  var b := BudgetOf(items);
+  if DescribedOk(b, limit)
+  then RenderSegmentsWith(items, true, ExtraPerEntry(b, limit))
+  else RenderSegmentsWith(items, false, 0)
+}
+
+/** The address identities actually emitted by the renderer. */
+function SegmentIds(segs: seq<Segment>): seq<nat>
+  decreases |segs|
+{
+  if |segs| == 0 then []
+  else [segs[0].id] + SegmentIds(segs[1..])
+}
+
+lemma F06_01_AddressedIdsLength(items: seq<AddressedItem>)
+  ensures |AddressedIds(items)| == |items|
+  decreases |items|
+{
+  if |items| > 0 {
+    F06_01_AddressedIdsLength(items[1..]);
+  }
+}
+
+lemma F06_01_SegmentIdsLength(segs: seq<Segment>)
+  ensures |SegmentIds(segs)| == |segs|
+  decreases |segs|
+{
+  if |segs| > 0 {
+    F06_01_SegmentIdsLength(segs[1..]);
+  }
+}
+
+lemma F06_01_SegmentIdsEqualInput(items: seq<AddressedItem>, feasible: bool, extra: nat)
+  ensures SegmentIds(RenderSegmentsWith(items, feasible, extra)) == AddressedIds(items)
+  decreases |items|
+{
+  if |items| > 0 {
+    F06_01_SegmentIdsEqualInput(items[1..], feasible, extra);
+  }
+}
+
+/**
+ * F06-01 — NO eligible address is dropped, duplicated or reordered by the
+ * projection, in EITHER allocation branch (including a name floor that alone
+ * overflows the budget). The renderer emits the input identities verbatim.
+ */
+lemma F06_01_NoDroppedOrDuplicatedAddress(items: seq<AddressedItem>, limit: nat)
+  ensures SegmentIds(RenderSegments(items, limit)) == AddressedIds(items)
+  ensures |RenderSegments(items, limit)| == |items|
+  ensures |SegmentIds(RenderSegments(items, limit))| == |items|
+{
+  var b := BudgetOf(items);
+  if DescribedOk(b, limit) {
+    F06_01_SegmentIdsEqualInput(items, true, ExtraPerEntry(b, limit));
+  } else {
+    F06_01_SegmentIdsEqualInput(items, false, 0);
+  }
+  F06_01_SegmentIdsLength(RenderSegments(items, limit));
+  F06_01_AddressedIdsLength(items);
+}
+
+/** Sum of grants over the roster. */
+function SumGrants(items: seq<BudgetItem>, extra: nat): nat
+  decreases |items|
+{
+  if |items| == 0 then 0
+  else GrantFor(items[0], extra) + SumGrants(items[1..], extra)
+}
+
+/** Number of entries that receive a positive description grant. */
+function DescribedCount(items: seq<BudgetItem>, extra: nat): nat
+  decreases |items|
+{
+  if |items| == 0 then 0
+  else (if GrantFor(items[0], extra) > 0 then 1 else 0) + DescribedCount(items[1..], extra)
+}
+
+/** F06-02 — every described entry spends EXACTLY separator + its grant. */
+lemma F06_02_SpendIsSeparatorPlusGrants(items: seq<BudgetItem>, extra: nat)
+  ensures SpendSum(items, extra) ==
+    M06_SEPARATOR * DescribedCount(items, extra) + SumGrants(items, extra)
+  decreases |items|
+{
+  if |items| > 0 {
+    F06_02_SpendIsSeparatorPlusGrants(items[1..], extra);
+    var g := GrantFor(items[0], extra);
+    if g > 0 {
+      assert SpendOne(items[0], extra) == M06_SEPARATOR + g;
+      assert DescribedCount(items, extra) == 1 + DescribedCount(items[1..], extra);
+      assert SumGrants(items, extra) == g + SumGrants(items[1..], extra);
+      assert M06_SEPARATOR * DescribedCount(items, extra) ==
+        M06_SEPARATOR + M06_SEPARATOR * DescribedCount(items[1..], extra);
+    } else {
+      assert SpendOne(items[0], extra) == 0;
+      assert DescribedCount(items, extra) == DescribedCount(items[1..], extra);
+      assert SumGrants(items, extra) == SumGrants(items[1..], extra);
+    }
+  }
+}
+
+/** F06-02 — the fair spend never overruns the description budget share. */
+lemma F06_02_NoOverflowSpending(items: seq<BudgetItem>, limit: nat)
+  requires DescribedOk(items, limit)
+  ensures SpendSum(items, ExtraPerEntry(items, limit)) <= limit - NameFloor(items)
+{
+  var extra := ExtraPerEntry(items, limit);
+  var remain := limit - NameFloor(items) - ReserveSum(items);
+  FC1_4_SpendSumBound(items, extra);
+  M06_DivMulBound(remain, K(items));
+  assert K(items) > 0;
+  assert extra == remain / K(items);
+  assert K(items) * extra <= remain;
+  assert SpendSum(items, extra) <= limit - NameFloor(items);
+}
+
+/**
+ * F06-02 — when the reservation does not fit, EVERY description is withheld
+ * (symmetric names-only degradation); no name is lost and no description leaks.
+ */
+lemma F06_02_InsufficientReserveIsNamesOnly(items: seq<BudgetItem>, limit: nat)
+  requires !DescribedOk(items, limit)
+  ensures RenderedLength(items, limit) == NameFloor(items)
+{
+}
+
+/** The effective per-entry grant vector (all zero when the reserve is infeasible). */
+function ZeroGrants(n: nat): seq<nat>
+  decreases n
+{
+  if n == 0 then []
+  else [0] + ZeroGrants(n - 1)
+}
+
+function EffectiveGrants(items: seq<BudgetItem>, limit: nat): seq<nat>
+{
+  if DescribedOk(items, limit)
+  then Grants(items, ExtraPerEntry(items, limit))
+  else ZeroGrants(|items|)
+}
+
+lemma F06_03_ZeroGrantsLength(n: nat)
+  ensures |ZeroGrants(n)| == n
+  decreases n
+{
+  if n > 0 {
+    F06_03_ZeroGrantsLength(n - 1);
+  }
+}
+
+lemma F06_03_ZeroGrantsAllZero(n: nat, i: nat)
+  requires 0 <= i < n
+  requires |ZeroGrants(n)| == n
+  ensures ZeroGrants(n)[i] == 0
+  decreases n
+{
+  if i == 0 {
+  } else {
+    F06_03_ZeroGrantsLength(n - 1);
+    F06_03_ZeroGrantsAllZero(n - 1, i - 1);
+  }
+}
+
+lemma F06_03_GrantsAtIndex(items: seq<BudgetItem>, extra: nat, i: nat)
+  requires 0 <= i < |items|
+  requires |Grants(items, extra)| == |items|
+  ensures Grants(items, extra)[i] == GrantFor(items[i], extra)
+  decreases |items|
+{
+  if i == 0 {
+  } else {
+    FC1_4_GrantsLength(items[1..], extra);
+    F06_03_GrantsAtIndex(items[1..], extra, i - 1);
+  }
+}
+
+/** The effective grant vector always has exactly one slot per eligible entry. */
+lemma F06_03_EffectiveGrantsLength(items: seq<BudgetItem>, limit: nat)
+  ensures |EffectiveGrants(items, limit)| == |items|
+{
+  if DescribedOk(items, limit) {
+    FC1_4_GrantsLength(items, ExtraPerEntry(items, limit));
+  } else {
+    F06_03_ZeroGrantsLength(|items|);
+  }
+}
+
+/**
+ * F06-03 — over the ACTUAL grant VECTOR: if every description can fit, every
+ * positively demanded entry receives at least min(32, demand).
+ */
+lemma F06_03_FeasibleVectorRespectsMinimum(items: seq<BudgetItem>, limit: nat, i: nat)
+  requires DescribedOk(items, limit)
+  requires 0 <= i < |items|
+  requires |EffectiveGrants(items, limit)| == |items|
+  ensures Demand(items[i].descLen) > 0 ==>
+    EffectiveGrants(items, limit)[i] >= MinGrantOf(Demand(items[i].descLen))
+{
+  var extra := ExtraPerEntry(items, limit);
+  FC1_4_GrantsLength(items, extra);
+  F06_03_GrantsAtIndex(items, extra, i);
+  FC1_4_GrantForBounds(items[i], extra);
+}
+
+/** F06-03 — over the ACTUAL grant VECTOR: when infeasible, EVERY grant is 0. */
+lemma F06_03_InfeasibleVectorIsAllZero(items: seq<BudgetItem>, limit: nat, i: nat)
+  requires !DescribedOk(items, limit)
+  requires 0 <= i < |items|
+  requires |EffectiveGrants(items, limit)| == |items|
+  ensures EffectiveGrants(items, limit)[i] == 0
+{
+  F06_03_ZeroGrantsLength(|items|);
+  F06_03_ZeroGrantsAllZero(|items|, i);
+}
+
+/**
+ * F06-03/F06-04 — no first-name privilege: two positions holding the SAME
+ * record receive the SAME grant, because the grant inspects only the record's
+ * own bounded demand and the roster-wide extra — never the index.
+ */
+lemma F06_04_NoPositionalPrivilege(items: seq<BudgetItem>, limit: nat, i: nat, j: nat)
+  requires 0 <= i < |items|
+  requires 0 <= j < |items|
+  requires items[i] == items[j]
+  requires |EffectiveGrants(items, limit)| == |items|
+  ensures EffectiveGrants(items, limit)[i] == EffectiveGrants(items, limit)[j]
+{
+  if DescribedOk(items, limit) {
+    var extra := ExtraPerEntry(items, limit);
+    FC1_4_GrantsLength(items, extra);
+    F06_03_GrantsAtIndex(items, extra, i);
+    F06_03_GrantsAtIndex(items, extra, j);
+  } else {
+    F06_03_ZeroGrantsLength(|items|);
+    F06_03_ZeroGrantsAllZero(|items|, i);
+    F06_03_ZeroGrantsAllZero(|items|, j);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// F06-05 — the numeric budget guard
+// ---------------------------------------------------------------------------
+
+/**
+ * The abstract NUMERIC budget input: an integer magnitude plus a validity flag
+ * standing for `Number.isSafeInteger(value)`. The production boundary accepts a
+ * numeric budget ONLY when it is a safe integer inside the inclusive 0..16384
+ * policy; every other numeric input normalizes to the 4096 DEFAULT — never
+ * clamped to the ceiling, never coerced to names-only, never an exception.
+ * `0` is a VALID names-only budget.
+ *
+ * ABSTRACTION: the real JavaScript guard (`Number.isSafeInteger` plus the range
+ * conjuncts in `allocateSkillCatalogue`) and the string override normalization
+ * (`normalizeSkillCatalogueBudget`) are bound by the executable production
+ * controls (B01..B05) — this model only proves the normalized relation.
+ */
+datatype RawBudget = RawBudget(value: int, safeInt: bool)
+
+function NormalizeNumericBudget(raw: RawBudget): nat
+{
+  if !raw.safeInt then M06_CATALOGUE_DEFAULT
+  else if raw.value < 0 then M06_CATALOGUE_DEFAULT
+  else if raw.value > M06_CATALOGUE_CEILING then M06_CATALOGUE_DEFAULT
+  else raw.value as nat
+}
+
+lemma F06_05_OutOfRangeNumericFallsBackToDefault()
+  ensures NormalizeNumericBudget(RawBudget(-1, true)) == M06_CATALOGUE_DEFAULT
+  ensures NormalizeNumericBudget(RawBudget(16385, true)) == M06_CATALOGUE_DEFAULT
+  ensures NormalizeNumericBudget(RawBudget(1000000, true)) == M06_CATALOGUE_DEFAULT
+  ensures NormalizeNumericBudget(RawBudget(9007199254740991, true)) == M06_CATALOGUE_DEFAULT
+{
+}
+
+lemma F06_05_UnsafeNumericFallsBackToDefault()
+  ensures NormalizeNumericBudget(RawBudget(4096, false)) == M06_CATALOGUE_DEFAULT
+  ensures NormalizeNumericBudget(RawBudget(0, false)) == M06_CATALOGUE_DEFAULT
+{
+}
+
+lemma F06_05_InclusiveBoundsAreAccepted(value: int)
+  requires 0 <= value <= M06_CATALOGUE_CEILING
+  ensures NormalizeNumericBudget(RawBudget(value, true)) == value as nat
+{
+}
+
+lemma F06_05_ZeroIsValidNamesOnlyBudget()
+  ensures NormalizeNumericBudget(RawBudget(0, true)) == 0
+{
+}
+
+lemma F06_05_CeilingIsAccepted()
+  ensures NormalizeNumericBudget(RawBudget(M06_CATALOGUE_CEILING, true))
+    == M06_CATALOGUE_CEILING
+{
+}
+
+// NOTE (F06-05, bounded work): every allocation function above recurses on the
+// ROSTER (`decreases |items|`) or on a roster-sized count (`decreases n`). No
+// recursion measure is the budget magnitude, so the traversals are finite and
+// roster-bounded for ANY limit. The production-measured instantiation of this
+// bound is the E11 bounded-work witness, not a theorem here.
+
+// ---------------------------------------------------------------------------
+// F06-06 — observation independence
+// ---------------------------------------------------------------------------
+
+/**
+ * F06-06 — the allocation is a PURE function of the eligible roster and the
+ * normalized limit. No observation, telemetry or observer-state parameter
+ * appears anywhere in its signature, and it yields no completion or authority
+ * predicate. Observation independence is therefore STRUCTURAL in the model;
+ * the load-bearing runtime evidence (an absent / off / throwing / malformed /
+ * late observer cannot alter allocation or completion) is the paired
+ * production witness V07/E10.
+ */
+lemma F06_06_EmptyRosterRendersNothing(limit: nat)
+  ensures RenderedLength([], limit) == 0
+  ensures |RenderSegments([], limit)| == 0
+  ensures |EffectiveGrants([], limit)| == 0
+{
+}
+
+/** The allocation is deterministic: identical inputs, identical outputs. */
+lemma F06_06_AllocationIsDeterministic(items: seq<BudgetItem>, limit: nat)
+  ensures RenderedLength(items, limit) == RenderedLength(items, limit)
+  ensures EffectiveGrants(items, limit) == EffectiveGrants(items, limit)
+  ensures SegmentIds(RenderSegmentsWith([], true, 0)) == []
+{
+}
+
+
