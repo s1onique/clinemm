@@ -21,8 +21,27 @@
 //     claimed here.
 //
 // Source-bound correspondence: rct01c2c1.formal-verify.ts.
+//
+// ACT-CLINEMM-RCT-01-C2-C1-C3 — BOUNDED MODEL CORRECTION (D1/D2/D3).
+//   D1  the COMPOSED decision accepts a RAW duplicate-bearing population and
+//       normalizes it (dedupe -> deterministic ordered distinct population ->
+//       partition). The exact JS UTF-16 code-unit adapter is modelled.
+//   D2  the RETAINED observation is a BOUNDED SUMMARY (status token + ordered
+//       admitted keys + omitted count). Omitted identities are NOT retained,
+//       hence not equality evidence.
+//   D3  the re-budget non-restoration relation is a REAL two-step relation over
+//       the PREVIOUS emitted evidence (specialising the verified R05-A
+//       selection relation) — never the reflexive equation of one partition.
+// F-X1/F-X2 theorems are preserved unchanged; an endpoint PROVENANCE relation
+// makes a wrong predecessor and a restore-normalized `after` falsifiable.
+
+include "tdp02c1.evolution-timeline-contract.dfy"
 
 module Rct01C2C1AffectedReferences {
+
+  // ACT-CLINEMM-RCT-01-C2-C1-C3 / D3 — the verified R05-A selection relation is
+  // SPECIALISED here instead of duplicating the priority walk.
+  import R05A = Tdp02C1EvolutionTimelineContract
 
   type Id = string
 
@@ -552,72 +571,134 @@ module Rct01C2C1AffectedReferences {
     ensures ObservedCount(Known({})) != ObservedCount(Unavailable)
   {}
 
-  // ---- Retained-scope conflict / rebudget conservation -------------------
+  // ---- D2 — BOUNDED RETAINED-OBSERVATION SUMMARY -------------------------
+  //
+  // The PRE-RETENTION evidence is the exact `Status` (a `Known(ids)` carries
+  // the FULL identity set). The RETAINED observation is NOT that equality:
+  // the recorder retains only a BOUNDED SUMMARY — the authoritative endpoint/
+  // family/class of the committed transition, the affected STATUS TOKEN, the
+  // ORDERED ADMITTED keys and the OMITTED COUNT. Omitted identities are NOT
+  // retained, hence they are NOT equality evidence. Scope: the retained
+  // window only.
+  //
+  // ACT-CLINEMM-RCT-01-C2-C1-C3 / D2 — the previous model compared the FULL
+  // `Known(set)` and therefore reported a CONFLICT for two deliveries whose
+  // only difference lay beyond the cap (an unretained omitted identity). The
+  // actual recorder stores only the admitted keys and the omitted COUNT.
 
-  // One retained affected-evidence observation inside the bounded window.
-  datatype Retained = Retained(
-    status: Status,
-    admitted: nat,
-    omitted: nat
+  datatype StatusToken = TokenKnown | TokenUnavailable | TokenNotApplicable
+
+  function TokenOf(s: Status): StatusToken {
+    match s
+    case Known(ids) => TokenKnown
+    case Unavailable => TokenUnavailable
+    case NotApplicableStatus => TokenNotApplicable
+  }
+
+  datatype RetainedSummary = RetainedSummary(
+    before: int,
+    after: int,
+    eventClass: string,
+    family: string,
+    statusToken: StatusToken,
+    admittedKeys: seq<Id>,   // ORDERED admitted keys (bounded by MaxEventRefs)
+    omitted: nat             // COUNT only — omitted identities are NOT retained
   )
 
-  // A re-delivery is a DUPLICATE when it makes the same statement, and a
-  // CONFLICT when it differs. In BOTH cases the retained evidence is returned
+  // The bounded summary of a certified KNOWN raw supplied population.
+  function SummaryOfPopulation(
+    before: int, after: int, eventClass: string, family: string, raw: seq<Id>
+  ): RetainedSummary {
+    var r := AdmitIds(Normalize(raw), MaxEventRefs);
+    RetainedSummary(before, after, eventClass, family, TokenKnown, r.0, |r.1|)
+  }
+
+  function SummaryUnavailable(
+    before: int, after: int, eventClass: string, family: string
+  ): RetainedSummary {
+    RetainedSummary(before, after, eventClass, family, TokenUnavailable, [], 0)
+  }
+
+  function SummaryNotApplicable(
+    before: int, after: int, eventClass: string, family: string
+  ): RetainedSummary {
+    RetainedSummary(before, after, eventClass, family, TokenNotApplicable, [], 0)
+  }
+
+  // A re-delivery is a DUPLICATE when the bounded summary is equal, and a
+  // CONFLICT when it differs. In BOTH cases the retained summary is returned
   // UNCHANGED: a later delivery can never overwrite or UPGRADE an earlier
   // unavailable or omitted population.
   datatype RetainOutcome =
-    | AcceptedFresh(retained: Retained)
-    | RetainedDuplicate(retained: Retained)
-    | RetainedConflict(retained: Retained)
+    | AcceptedFresh(retained: RetainedSummary)
+    | RetainedDuplicate(retained: RetainedSummary)
+    | RetainedConflict(retained: RetainedSummary)
 
-  function Retain(seen: Option<Retained>, incoming: Retained): RetainOutcome {
+  // The ACTUAL recordCommitted comparator: authoritative endpoint/family/
+  // class, then affected status token, ordered admitted keys and omitted
+  // count. EQUAL -> duplicate; ANY difference -> conflict.
+  function Retain(seen: Option<RetainedSummary>, incoming: RetainedSummary): RetainOutcome {
     if seen.None? then AcceptedFresh(incoming)
     else if seen.value == incoming then RetainedDuplicate(seen.value)
     else RetainedConflict(seen.value)
   }
 
-  function OutcomeRetained(o: RetainOutcome): Retained {
+  function OutcomeRetained(o: RetainOutcome): RetainedSummary {
     match o
     case AcceptedFresh(r) => r
     case RetainedDuplicate(r) => r
     case RetainedConflict(r) => r
   }
 
-  // A conflicting delivery NEVER replaces the retained population.
-  lemma ConflictNeverOverwrites(seen: Retained, incoming: Retained)
+  // A differing delivery NEVER replaces the retained summary.
+  lemma ConflictNeverOverwrites(seen: RetainedSummary, incoming: RetainedSummary)
     requires seen != incoming
     ensures Retain(Some(seen), incoming) == RetainedConflict(seen)
     ensures OutcomeRetained(Retain(Some(seen), incoming)) == seen
   {}
 
-  // An earlier UNAVAILABLE population can never be upgraded to a known set by
-  // a later delivery within the retained scope.
-  lemma UnavailableNeverUpgraded(seen: Retained, incoming: Retained)
-    requires seen.status == Unavailable
+  // An earlier UNAVAILABLE observation can never be upgraded to a known one.
+  lemma UnavailableNeverUpgraded(seen: RetainedSummary, incoming: RetainedSummary)
+    requires seen.statusToken == TokenUnavailable
     requires seen != incoming
-    ensures OutcomeRetained(Retain(Some(seen), incoming)).status == Unavailable
+    ensures OutcomeRetained(Retain(Some(seen), incoming)).statusToken == TokenUnavailable
   {}
 
-  // An earlier OMITTED population can never be restored (re-opened) by a later
-  // delivery, nor can its admitted count change.
-  lemma OmittedNeverRestoredByRedelivery(seen: Retained, incoming: Retained)
+  // An earlier OMITTED count/admitted key set can never be restored (re-opened)
+  // by a later delivery.
+  lemma OmittedNeverRestoredByRedelivery(seen: RetainedSummary, incoming: RetainedSummary)
     requires seen != incoming
     ensures OutcomeRetained(Retain(Some(seen), incoming)).omitted == seen.omitted
-    ensures OutcomeRetained(Retain(Some(seen), incoming)).admitted == seen.admitted
+    ensures OutcomeRetained(Retain(Some(seen), incoming)).admittedKeys == seen.admittedKeys
   {}
 
-  // Re-budgeting is a PURE function of the same retained known set: the
-  // partition computed from the SAME ordered distinct population is IDENTICAL,
-  // so a repeated rebudget can NEVER restore an already-omitted identity. A
-  // tighter cap can only re-partition the same population, never re-admit.
-  lemma RebudgetIsDeterministic(ordered: seq<Id>)
-    ensures PartitionOf(ordered) == PartitionOf(ordered)
-    ensures PartitionOf(ordered).admitted + PartitionOf(ordered).omitted == |ordered|
-    ensures PartitionOf(ordered).admitted <= MaxEventRefs
-  {
-    PartitionConservesDistinctCount(ordered);
-    PartitionRespectsCap(ordered);
-  }
+  // SEPARATING POSITIVES — a changed admitted key, changed omitted count,
+  // changed status token or changed endpoint/family/class is a CONFLICT.
+  lemma ChangedAdmittedKeyConflicts(seen: RetainedSummary, incoming: RetainedSummary)
+    requires seen.admittedKeys != incoming.admittedKeys
+    ensures Retain(Some(seen), incoming) == RetainedConflict(seen)
+  {}
+
+  lemma ChangedOmittedCountConflicts(seen: RetainedSummary, incoming: RetainedSummary)
+    requires seen.omitted != incoming.omitted
+    ensures Retain(Some(seen), incoming) == RetainedConflict(seen)
+  {}
+
+  lemma ChangedStatusTokenConflicts(seen: RetainedSummary, incoming: RetainedSummary)
+    requires seen.statusToken != incoming.statusToken
+    ensures Retain(Some(seen), incoming) == RetainedConflict(seen)
+  {}
+
+  lemma ChangedEndpointFamilyClassConflicts(seen: RetainedSummary, incoming: RetainedSummary)
+    requires seen.before != incoming.before || seen.after != incoming.after ||
+             seen.eventClass != incoming.eventClass || seen.family != incoming.family
+    ensures Retain(Some(seen), incoming) == RetainedConflict(seen)
+  {}
+
+  lemma EqualBoundedSummaryIsDuplicate(seen: RetainedSummary, incoming: RetainedSummary)
+    requires seen == incoming
+    ensures Retain(Some(seen), incoming) == RetainedDuplicate(seen)
+  {}
 
   // The observation is a READ-ONLY projection: an affected observation cannot
   // change committed state, result, round accounting or publication authority.
@@ -630,5 +711,702 @@ module Rct01C2C1AffectedReferences {
     PartitionConservesDistinctCount(ordered);
     UnrepresentableAreOmitted(ordered);
   }
+
+  // =====================================================================
+  // D1 — COMPOSED NORMALIZATION: raw supplied population -> partition
+  // =====================================================================
+  //
+  // The EXACT JS UTF-16 code-unit adapter. `Id` is a Dafny `string` whose
+  // `|s|` counts CHARACTERS (Unicode code points); the production admission
+  // test and the default JS `Array.prototype.sort()` operate on UTF-16 CODE
+  // UNITS. This adapter maps a Dafny string to its exact UTF-16 code-unit
+  // sequence so BOTH the length model and the ordering model are exact.
+  // No claim is made about arbitrary cross-language string equality; the
+  // executable correspondence exercises astral and Unicode-separator ids.
+
+  function Utf16Units(s: Id): seq<nat>
+    decreases |s|
+  {
+    if |s| == 0 then []
+    else
+      var cp := s[0] as nat;
+      if cp < 0x10000 then [cp] + Utf16Units(s[1..])
+      else [0xD800 + (cp - 0x10000) / 0x400, 0xDC00 + (cp - 0x10000) % 0x400] + Utf16Units(s[1..])
+  }
+
+  function CodeUnitLen(s: Id): nat { |Utf16Units(s)| }
+
+  // BOUNDARY representability fact: the PRODUCTION admission test (JS length).
+  predicate RepresentableCU(x: Id) {
+    0 < CodeUnitLen(x) && CodeUnitLen(x) <= MaxRawRefChars
+  }
+
+  // ---- exact canonical ordering: lexicographic on UTF-16 code units ----
+
+  function LexLess(a: seq<nat>, b: seq<nat>): bool
+    decreases |a| + |b|
+  {
+    if |a| == 0 then |b| > 0
+    else if |b| == 0 then false
+    else if a[0] != b[0] then a[0] < b[0]
+    else LexLess(a[1..], b[1..])
+  }
+
+  function Before(a: Id, b: Id): bool { LexLess(Utf16Units(a), Utf16Units(b)) }
+
+  lemma LexLessIrreflexive(a: seq<nat>)
+    ensures !LexLess(a, a)
+  {
+    if |a| > 0 { LexLessIrreflexive(a[1..]); }
+  }
+
+  lemma LexLessAsymmetric(a: seq<nat>, b: seq<nat>)
+    requires LexLess(a, b)
+    ensures !LexLess(b, a)
+  {
+    if |a| > 0 && |b| > 0 && a[0] == b[0] { LexLessAsymmetric(a[1..], b[1..]); }
+  }
+
+  lemma LexLessTransitive(a: seq<nat>, b: seq<nat>, c: seq<nat>)
+    requires LexLess(a, b) && LexLess(b, c)
+    ensures LexLess(a, c)
+  {
+    if |a| > 0 && |b| > 0 && |c| > 0 {
+      if a[0] == b[0] && b[0] == c[0] {
+        LexLessTransitive(a[1..], b[1..], c[1..]);
+      } else if a[0] == b[0] {
+        assert a[0] < c[0];
+      } else if b[0] == c[0] {
+        assert a[0] < b[0];
+        assert a[0] < c[0];
+      } else {
+        assert a[0] < b[0] && b[0] < c[0];
+      }
+    }
+  }
+
+  lemma LexLessTotal(a: seq<nat>, b: seq<nat>)
+    requires a != b
+    ensures LexLess(a, b) || LexLess(b, a)
+  {
+    if |a| > 0 && |b| > 0 && a[0] == b[0] { LexLessTotal(a[1..], b[1..]); }
+  }
+
+  // An EXPLICIT canonical-ordering premise over a finite identity population.
+  // The executable correspondence independently checks it (Node `<`).
+  predicate OrderedOn(S: set<Id>) {
+    (forall x, y :: x in S && y in S && x != y ==> Before(x, y) || Before(y, x)) &&
+    (forall x, y, z :: x in S && y in S && z in S && Before(x, y) && Before(y, z) ==> Before(x, z)) &&
+    (forall x, y :: x in S && y in S && Before(x, y) ==> !Before(y, x))
+  }
+
+  // ---- the raw supplied population -> DISTINCT SET -----------------------
+
+  function DistinctSet(raw: seq<Id>): set<Id> { set x | x in raw :: x }
+
+  predicate NoDup(xs: seq<Id>) {
+    forall i, j :: 0 <= i < j < |xs| ==> xs[i] != xs[j]
+  }
+
+  predicate Asc(xs: seq<Id>) {
+    forall i, j :: 0 <= i < j < |xs| ==> Before(xs[i], xs[j])
+  }
+
+  // Executable dedupe (last occurrence wins; order of first appearance kept).
+  function Dedupe(raw: seq<Id>): seq<Id>
+    decreases |raw|
+  {
+    if |raw| == 0 then []
+    else if raw[0] in raw[1..] then Dedupe(raw[1..])
+    else [raw[0]] + Dedupe(raw[1..])
+  }
+
+  lemma DedupeMembership(raw: seq<Id>, x: Id)
+    ensures x in Dedupe(raw) <==> x in raw
+    decreases |raw|
+  {
+    if |raw| > 0 { DedupeMembership(raw[1..], x); }
+  }
+
+  lemma DedupeNoDuplicates(raw: seq<Id>)
+    ensures NoDup(Dedupe(raw))
+    decreases |raw|
+  {
+    if |raw| > 0 {
+      DedupeNoDuplicates(raw[1..]);
+      if raw[0] in raw[1..] {
+      } else {
+        DedupeMembership(raw[1..], raw[0]);
+      }
+    }
+  }
+
+  lemma DistinctSetMembership(raw: seq<Id>, y: Id)
+    ensures y in DistinctSet(raw) <==> y in raw
+  {}
+
+  lemma DistinctSetStep(x: Id, rest: seq<Id>)
+    ensures DistinctSet([x] + rest) == (if x in rest then DistinctSet(rest) else DistinctSet(rest) + {x})
+  {
+    var A := DistinctSet([x] + rest);
+    var B := if x in rest then DistinctSet(rest) else DistinctSet(rest) + {x};
+    forall y: Id
+      ensures y in A <==> y in B
+    {
+      DistinctSetMembership([x] + rest, y);
+      DistinctSetMembership(rest, y);
+    }
+  }
+
+  lemma DedupeLength(raw: seq<Id>)
+    ensures |Dedupe(raw)| == |DistinctSet(raw)|
+    decreases |raw|
+  {
+    if |raw| > 0 {
+      DedupeLength(raw[1..]);
+      var x := raw[0];
+      assert raw == [x] + raw[1..];
+      DistinctSetStep(x, raw[1..]);
+      if x in raw[1..] {
+        assert DistinctSet(raw) == DistinctSet(raw[1..]);
+      } else {
+        assert DistinctSet(raw) == DistinctSet(raw[1..]) + {x};
+      }
+    }
+  }
+
+  // ---- deterministic ordered distinct population ------------------------
+
+  function ElemSet(xs: seq<Id>): set<Id> { set y | y in xs :: y }
+
+  function Ins(x: Id, ys: seq<Id>): seq<Id>
+    decreases |ys|
+  {
+    if |ys| == 0 then [x]
+    else if Before(x, ys[0]) then [x] + ys
+    else [ys[0]] + Ins(x, ys[1..])
+  }
+
+  function SortAsc(xs: seq<Id>): seq<Id>
+    decreases |xs|
+  {
+    if |xs| == 0 then []
+    else Ins(xs[0], SortAsc(xs[1..]))
+  }
+
+  // THE COMPOSED NORMALIZATION: raw supplied population -> deterministic
+  // ordered distinct population (dedupe, then explicit canonical order).
+  function Normalize(raw: seq<Id>): seq<Id> { SortAsc(Dedupe(raw)) }
+
+  lemma InsMembership(x: Id, ys: seq<Id>, y: Id)
+    ensures y in Ins(x, ys) <==> (y == x || y in ys)
+    decreases |ys|
+  {
+    if |ys| > 0 && !Before(x, ys[0]) { InsMembership(x, ys[1..], y); }
+  }
+
+  lemma SortAscMembership(xs: seq<Id>, y: Id)
+    ensures y in SortAsc(xs) <==> y in xs
+    decreases |xs|
+  {
+    if |xs| > 0 {
+      SortAscMembership(xs[1..], y);
+      InsMembership(xs[0], SortAsc(xs[1..]), y);
+    }
+  }
+
+  lemma InsLength(x: Id, ys: seq<Id>)
+    ensures |Ins(x, ys)| == |ys| + 1
+    decreases |ys|
+  {
+    if |ys| > 0 && !Before(x, ys[0]) { InsLength(x, ys[1..]); }
+  }
+
+  lemma SortAscLength(xs: seq<Id>)
+    ensures |SortAsc(xs)| == |xs|
+    decreases |xs|
+  {
+    if |xs| > 0 {
+      SortAscLength(xs[1..]);
+      InsLength(xs[0], SortAsc(xs[1..]));
+    }
+  }
+
+  lemma InsNoDup(x: Id, ys: seq<Id>)
+    requires NoDup(ys)
+    requires !(x in ys)
+    ensures NoDup(Ins(x, ys))
+    decreases |ys|
+  {
+    if |ys| > 0 {
+      if Before(x, ys[0]) {
+      } else {
+        InsNoDup(x, ys[1..]);
+        InsMembership(x, ys[1..], ys[0]);
+      }
+    }
+  }
+
+  lemma SortAscNoDup(xs: seq<Id>)
+    requires NoDup(xs)
+    ensures NoDup(SortAsc(xs))
+    decreases |xs|
+  {
+    if |xs| > 0 {
+      SortAscNoDup(xs[1..]);
+      SortAscMembership(xs[1..], xs[0]);
+      InsNoDup(xs[0], SortAsc(xs[1..]));
+    }
+  }
+
+  // ---- membership / length / no-duplicates of the composed normalization
+
+  lemma NormalizeMembership(raw: seq<Id>, x: Id)
+    ensures x in Normalize(raw) <==> x in raw
+  {
+    SortAscMembership(Dedupe(raw), x);
+    DedupeMembership(raw, x);
+  }
+
+  lemma NormalizeNoDup(raw: seq<Id>)
+    ensures NoDup(Normalize(raw))
+  {
+    DedupeNoDuplicates(raw);
+    SortAscNoDup(Dedupe(raw));
+  }
+
+  lemma NormalizeMembershipEq(raw: seq<Id>)
+    ensures ElemSet(Normalize(raw)) == DistinctSet(raw)
+  {
+    forall x: Id
+      ensures x in ElemSet(Normalize(raw)) <==> x in DistinctSet(raw)
+    {
+      ElemSetMembership(Normalize(raw), x);
+      NormalizeMembership(raw, x);
+      DistinctSetMembership(raw, x);
+    }
+  }
+
+  lemma NormalizeLength(raw: seq<Id>)
+    ensures |Normalize(raw)| == |DistinctSet(raw)|
+  {
+    SortAscLength(Dedupe(raw));
+    DedupeLength(raw);
+  }
+
+  // ---- the EXACT admitted / omitted identity partition -------------------
+
+  function AdmitIds(ordered: seq<Id>, cap: nat): (seq<Id>, seq<Id>)
+    decreases |ordered|
+  {
+    if |ordered| == 0 then ([], [])
+    else if RepresentableCU(ordered[0]) && cap > 0 then
+      var r := AdmitIds(ordered[1..], cap - 1);
+      ([ordered[0]] + r.0, r.1)
+    else
+      var r := AdmitIds(ordered[1..], cap);
+      (r.0, [ordered[0]] + r.1)
+  }
+
+  lemma AdmitIdsConserves(ordered: seq<Id>, cap: nat)
+    ensures |AdmitIds(ordered, cap).0| + |AdmitIds(ordered, cap).1| == |ordered|
+    decreases |ordered|
+  {
+    if |ordered| > 0 {
+      if RepresentableCU(ordered[0]) && cap > 0 {
+        AdmitIdsConserves(ordered[1..], cap - 1);
+      } else {
+        AdmitIdsConserves(ordered[1..], cap);
+      }
+    }
+  }
+
+  lemma AdmitIdsCap(ordered: seq<Id>, cap: nat)
+    ensures |AdmitIds(ordered, cap).0| <= cap
+    decreases |ordered|
+  {
+    if |ordered| > 0 {
+      if RepresentableCU(ordered[0]) && cap > 0 {
+        AdmitIdsCap(ordered[1..], cap - 1);
+      } else {
+        AdmitIdsCap(ordered[1..], cap);
+      }
+    }
+  }
+
+  lemma AdmitIdsMembership(ordered: seq<Id>, cap: nat, x: Id)
+    ensures (x in AdmitIds(ordered, cap).0 || x in AdmitIds(ordered, cap).1) <==> x in ordered
+    decreases |ordered|
+  {
+    if |ordered| > 0 {
+      if RepresentableCU(ordered[0]) && cap > 0 {
+        AdmitIdsMembership(ordered[1..], cap - 1, x);
+      } else {
+        AdmitIdsMembership(ordered[1..], cap, x);
+      }
+    }
+  }
+
+  lemma AdmitIdsDisjoint(ordered: seq<Id>, cap: nat, x: Id)
+    requires NoDup(ordered)
+    requires x in AdmitIds(ordered, cap).0
+    ensures x !in AdmitIds(ordered, cap).1
+    decreases |ordered|
+  {
+    if |ordered| > 0 {
+      if RepresentableCU(ordered[0]) && cap > 0 {
+        if x == ordered[0] {
+          assert x !in ordered[1..];
+          AdmitIdsMembership(ordered[1..], cap - 1, x);
+        } else {
+          assert x in AdmitIds(ordered[1..], cap - 1).0;
+          AdmitIdsDisjoint(ordered[1..], cap - 1, x);
+        }
+      } else {
+        assert x in AdmitIds(ordered[1..], cap).0;
+        AdmitIdsMembership(ordered[1..], cap, x);
+        assert x in ordered[1..];
+        assert x != ordered[0];
+        AdmitIdsDisjoint(ordered[1..], cap, x);
+      }
+    }
+  }
+
+  lemma AdmitIdsRepresentable(ordered: seq<Id>, cap: nat, x: Id)
+    requires x in AdmitIds(ordered, cap).0
+    ensures RepresentableCU(x)
+    decreases |ordered|
+  {
+    if |ordered| > 0 {
+      if RepresentableCU(ordered[0]) && cap > 0 {
+        if x == ordered[0] {
+        } else {
+          AdmitIdsRepresentable(ordered[1..], cap - 1, x);
+        }
+      } else {
+        AdmitIdsRepresentable(ordered[1..], cap, x);
+      }
+    }
+  }
+
+  lemma ElemSetMembership(xs: seq<Id>, y: Id)
+    ensures y in ElemSet(xs) <==> y in xs
+  {}
+
+  // Count of NON-REPRESENTABLE identities in an ordered population.
+  function UnjoinableCount(xs: seq<Id>): nat
+    decreases |xs|
+  {
+    if |xs| == 0 then 0
+    else if RepresentableCU(xs[0]) then UnjoinableCount(xs[1..])
+    else 1 + UnjoinableCount(xs[1..])
+  }
+
+  lemma UnjoinableCountLeOmitted(ordered: seq<Id>, cap: nat)
+    ensures UnjoinableCount(ordered) <= |AdmitIds(ordered, cap).1|
+    decreases |ordered|
+  {
+    if |ordered| > 0 {
+      if RepresentableCU(ordered[0]) && cap > 0 {
+        UnjoinableCountLeOmitted(ordered[1..], cap - 1);
+      } else if RepresentableCU(ordered[0]) {
+        UnjoinableCountLeOmitted(ordered[1..], cap);
+      } else {
+        UnjoinableCountLeOmitted(ordered[1..], cap);
+      }
+    }
+  }
+
+  // The number of REPRESENTABLE identities in an ordered population.
+  function RepCountC(xs: seq<Id>): nat
+    decreases |xs|
+  {
+    if |xs| == 0 then 0
+    else if RepresentableCU(xs[0]) then 1 + RepCountC(xs[1..])
+    else RepCountC(xs[1..])
+  }
+
+  lemma AdmitIdsCount(ordered: seq<Id>, cap: nat)
+    ensures |AdmitIds(ordered, cap).0| == (if RepCountC(ordered) <= cap then RepCountC(ordered) else cap)
+    decreases |ordered|
+  {
+    if |ordered| > 0 {
+      if RepresentableCU(ordered[0]) && cap > 0 {
+        AdmitIdsCount(ordered[1..], cap - 1);
+      } else if RepresentableCU(ordered[0]) {
+      } else {
+        AdmitIdsCount(ordered[1..], cap);
+      }
+    }
+  }
+
+  // THE COMPOSED TOP-LEVEL DECISION: raw supplied sequence -> partition.
+  function ComposedPartition(raw: seq<Id>): Partition {
+    var ordd := Normalize(raw);
+    var r := AdmitIds(ordd, MaxEventRefs);
+    Partition(|DistinctSet(raw)|, |r.0|, |r.1|, |set y | y in raw && !RepresentableCU(y) :: y|)
+  }
+
+  lemma ComposedConserves(raw: seq<Id>)
+    ensures ComposedPartition(raw).admitted + ComposedPartition(raw).omitted == |DistinctSet(raw)|
+    ensures ComposedPartition(raw).distinctKnown == |DistinctSet(raw)|
+    ensures ComposedPartition(raw).admitted <= MaxEventRefs
+  {
+    var ordd := Normalize(raw);
+    AdmitIdsConserves(ordd, MaxEventRefs);
+    NormalizeLength(raw);
+    AdmitIdsCap(ordd, MaxEventRefs);
+  }
+
+  lemma UnjoinableCountEqSet(ordered: seq<Id>)
+    requires NoDup(ordered)
+    ensures UnjoinableCount(ordered) == |set y | y in ordered && !RepresentableCU(y) :: y|
+    decreases |ordered|
+  {
+    if |ordered| > 0 {
+      var x := ordered[0];
+      var rest := ordered[1..];
+      UnjoinableCountEqSet(rest);
+      if !RepresentableCU(x) {
+        assert x !in rest;
+        assert (set y | y in ordered && !RepresentableCU(y) :: y)
+             == {x} + (set y | y in rest && !RepresentableCU(y) :: y);
+      } else {
+        assert (set y | y in ordered && !RepresentableCU(y) :: y)
+             == (set y | y in rest && !RepresentableCU(y) :: y);
+      }
+    }
+  }
+
+  lemma UnjoinableSetEq(raw: seq<Id>, ordd: seq<Id>)
+    requires ElemSet(ordd) == DistinctSet(raw)
+    ensures (set y | y in ordd && !RepresentableCU(y) :: y)
+          == (set y | y in raw && !RepresentableCU(y) :: y)
+  {
+    forall y: Id
+      ensures (y in ordd && !RepresentableCU(y)) <==> (y in raw && !RepresentableCU(y))
+    {
+      ElemSetMembership(ordd, y);
+    }
+  }
+
+  lemma ComposedUnjoinableLeOmitted(raw: seq<Id>)
+    ensures ComposedPartition(raw).unjoinable <= ComposedPartition(raw).omitted
+  {
+    var ordd := Normalize(raw);
+    NormalizeNoDup(raw);
+    NormalizeMembershipEq(raw);   // ElemSet(Normalize(raw)) == DistinctSet(raw)
+    UnjoinableSetEq(raw, ordd);
+    UnjoinableCountEqSet(ordd);
+    UnjoinableCountLeOmitted(ordd, MaxEventRefs);
+  }
+
+  // Any NON-REPRESENTABLE identity present in the ordered population is
+  // OMITTED (never admitted): it can never consume a cap slot.
+  lemma ComposedUnjoinableLeOmittedTail(ordered: seq<Id>, cap: nat, u: Id)
+    requires u in ordered
+    requires !RepresentableCU(u)
+    ensures u in AdmitIds(ordered, cap).1
+    decreases |ordered|
+  {
+    if |ordered| > 0 {
+      if u == ordered[0] {
+        assert !RepresentableCU(ordered[0]);
+      } else {
+        assert u in ordered[1..];
+        if RepresentableCU(ordered[0]) && cap > 0 {
+          ComposedUnjoinableLeOmittedTail(ordered[1..], cap - 1, u);
+        } else {
+          ComposedUnjoinableLeOmittedTail(ordered[1..], cap, u);
+        }
+      }
+    }
+  }
+
+  // =====================================================================
+  // D3 — REAL TWO-STEP REBUDGET NON-RESTORATION
+  // =====================================================================
+  //
+  // The PREVIOUS EMISSION is a sequence of emitted event ORDINALS; the NEXT
+  // emission is a selection over THAT previous emission — NEVER over the
+  // original candidate population. `admissible` is the EXTERNAL BYTE-
+  // ADMISSIBILITY premise (the serialized UTF-8 envelope fit), supplied by
+  // the real serialized boundary and NEVER derived here.
+  //
+  // The priority walk is the ALREADY-VERIFIED R05-A relation, SPECIALISED
+  // here (never duplicated, never altered).
+
+  function RebudgetNext(
+    admissible: seq<nat> -> bool, priority: seq<nat>, prevEmitted: seq<nat>
+  ): seq<nat> {
+    R05A.RebudgetSelection(admissible, priority, prevEmitted)
+  }
+
+  function OrdSet(xs: seq<nat>): set<nat> { set x | x in xs :: x }
+
+  lemma SetCardLe(A: set<nat>, B: set<nat>)
+    requires A <= B
+    ensures |A| <= |B|
+  {
+    var C := B - A;
+    assert A !! C;
+    assert A + C == B;
+  }
+
+  lemma SetCardSplit(A: set<nat>, U: set<nat>)
+    requires A <= U
+    ensures |A| + |U - A| == |U|
+  {
+    var C := U - A;
+    assert A !! C;
+    assert A + C == U;
+  }
+
+  // NEXT EMITTED SET is a subset of the PREVIOUSLY EMITTED set (never the
+  // original candidate population).
+  lemma RebudgetNextSubsetOfPrev(
+    admissible: seq<nat> -> bool, priority: seq<nat>, prevEmitted: seq<nat>
+  )
+    ensures forall x :: x in RebudgetNext(admissible, priority, prevEmitted) ==> x in prevEmitted
+  {
+    R05A.RebudgetNeverRestores(admissible, priority, prevEmitted,
+      RebudgetNext(admissible, priority, prevEmitted));
+  }
+
+  // A previously OMITTED ordinal can NEVER be restored by a rebudget.
+  lemma PriorOmissionNotRestored(
+    admissible: seq<nat> -> bool, priority: seq<nat>, prevEmitted: seq<nat>, x: nat
+  )
+    requires !(x in prevEmitted)
+    ensures !(x in RebudgetNext(admissible, priority, prevEmitted))
+  {
+    RebudgetNextSubsetOfPrev(admissible, priority, prevEmitted);
+  }
+
+  // CUMULATIVE OMITTED NON-DECREASING and COUNT CONSERVATION, over the whole
+  // retained ORDINAL UNIVERSE.
+  lemma RebudgetCountConservation(
+    admissible: seq<nat> -> bool, priority: seq<nat>, prevEmitted: seq<nat>, universe: seq<nat>
+  )
+    requires forall x :: x in prevEmitted ==> x in universe
+    ensures OrdSet(RebudgetNext(admissible, priority, prevEmitted)) <= OrdSet(universe)
+    ensures |OrdSet(RebudgetNext(admissible, priority, prevEmitted))|
+          + |OrdSet(universe) - OrdSet(RebudgetNext(admissible, priority, prevEmitted))|
+          == |OrdSet(universe)|
+    ensures |OrdSet(prevEmitted)| + |OrdSet(universe) - OrdSet(prevEmitted)| == |OrdSet(universe)|
+    ensures |OrdSet(RebudgetNext(admissible, priority, prevEmitted))| <= |OrdSet(prevEmitted)|
+    ensures |OrdSet(universe) - OrdSet(prevEmitted)|
+          <= |OrdSet(universe) - OrdSet(RebudgetNext(admissible, priority, prevEmitted))|
+  {
+    RebudgetNextSubsetOfPrev(admissible, priority, prevEmitted);
+    var next := RebudgetNext(admissible, priority, prevEmitted);
+    var N := OrdSet(next);
+    var P := OrdSet(prevEmitted);
+    var U := OrdSet(universe);
+    assert N <= P;
+    assert P <= U;
+    assert N <= U;
+    SetCardSplit(N, U);
+    SetCardSplit(P, U);
+    SetCardLe(N, P);
+    assert U - P <= U - N;
+    SetCardLe(U - P, U - N);
+  }
+
+  // A TWO-STEP rebudget — including a RELAXED-AGAIN admissibility — can never
+  // restore a removed observation.
+  lemma RebudgetTwoStepNonRestoring(
+    admissible1: seq<nat> -> bool, admissible2: seq<nat> -> bool,
+    priority: seq<nat>, prevEmitted: seq<nat>
+  )
+    ensures forall x ::
+      x in RebudgetNext(admissible2, priority, RebudgetNext(admissible1, priority, prevEmitted))
+      ==> x in prevEmitted
+  {
+    RebudgetNextSubsetOfPrev(admissible1, priority, prevEmitted);
+    RebudgetNextSubsetOfPrev(admissible2, priority,
+      RebudgetNext(admissible1, priority, prevEmitted));
+  }
+
+  // MUTANT (D3/M-X6): reselect from the ORIGINAL candidate population instead
+  // of the previous emission. It MUST be rejected: it restores an omitted
+  // ordinal.
+  function MutantRebudgetFromOriginal(
+    admissible: seq<nat> -> bool, priority: seq<nat>
+  ): seq<nat> {
+    R05A.WalkByAdmissible(admissible, priority, [])
+  }
+
+  function AdmitAll(c: seq<nat>): bool { true }
+
+  lemma MutantFromOriginalRestoresOmitted()
+    ensures 2 in MutantRebudgetFromOriginal(AdmitAll, [1, 2])
+    ensures !(2 in [1])
+    ensures !(2 in RebudgetNext(AdmitAll, [1, 2], [1]))
+  {
+    assert MutantRebudgetFromOriginal(AdmitAll, [1, 2]) == [1, 2];
+    assert RebudgetNext(AdmitAll, [1, 2], [1]) == [1];
+  }
+
+  // =====================================================================
+  // F-X1/F-X2 EXECUTABLE PREMISE — ENDPOINT PROVENANCE / SELECTION
+  // =====================================================================
+  //
+  // The coordinator / kernel / store AUTHORITY (P1/P2/P3) supplies four
+  // INDEPENDENT durable facts. The AUTHORITATIVE pair passed to `Decide` is a
+  // pure SELECTION of those facts. This does NOT prove external I/O or assume
+  // the selected result: it makes a WRONG PREDECESSOR and a RESTORE-
+  // NORMALISED `after` meaningfully falsifiable.
+  //
+  //   candidateEndpoint      the exact candidate the publication attempted
+  //   priorDurable           the exact PRIOR durable committed endpoint
+  //   adoptedDurable         the exact DURABLE adopted endpoint (after)
+  //   restoreNormalizedView  the restore-normalised load-time execution view
+  //                          (NOT authoritative — may differ in active owner,
+  //                          suspension or transition identity)
+
+  datatype ProvenanceFacts = ProvenanceFacts(
+    candidateEndpoint: Endpoint,
+    priorDurable: Option<Endpoint>,
+    adoptedDurable: Endpoint,
+    restoreNormalizedView: Endpoint
+  )
+
+  function SelectedBefore(kind: AuthorityKind, f: ProvenanceFacts): Option<Endpoint> {
+    if kind == NotApplicableKind then None else f.priorDurable
+  }
+
+  function SelectedAfter(kind: AuthorityKind, f: ProvenanceFacts): Endpoint {
+    if kind == Reconciled then f.adoptedDurable else f.candidateEndpoint
+  }
+
+  predicate AuthoritativeEndpoints(
+    kind: AuthorityKind, f: ProvenanceFacts, before: Option<Endpoint>, after: Endpoint
+  ) {
+    kind == NotApplicableKind ||
+    (kind == Acknowledged && before == f.priorDurable && after == f.candidateEndpoint) ||
+    (kind == Reconciled && before == f.priorDurable && after == f.adoptedDurable)
+  }
+
+  lemma SelectionIsAuthoritative(kind: AuthorityKind, f: ProvenanceFacts)
+    ensures AuthoritativeEndpoints(kind, f, SelectedBefore(kind, f), SelectedAfter(kind, f))
+  {}
+
+  lemma WrongPredecessorIsNotAuthoritative(
+    kind: AuthorityKind, f: ProvenanceFacts, before: Option<Endpoint>, after: Endpoint
+  )
+    requires kind != NotApplicableKind
+    requires before != f.priorDurable
+    ensures !AuthoritativeEndpoints(kind, f, before, after)
+  {}
+
+  lemma RestoreNormalizedAfterIsNotAuthoritative(
+    kind: AuthorityKind, f: ProvenanceFacts, before: Option<Endpoint>
+  )
+    requires kind != NotApplicableKind
+    requires f.restoreNormalizedView !=
+      (if kind == Reconciled then f.adoptedDurable else f.candidateEndpoint)
+    ensures !AuthoritativeEndpoints(kind, f, before, f.restoreNormalizedView)
+  {}
 
 }  // module Rct01C2C1AffectedReferences
