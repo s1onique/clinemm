@@ -146,7 +146,7 @@ import { PROVIDER_FAILURE_ERROR_TYPE, PROVIDER_FAILURE_PHASE, type ProviderFailu
 import type { SdkMessageCoordinator } from "./sdk-message-coordinator"
 import type { SdkSessionLifecycle } from "./sdk-session-lifecycle"
 import type { SdkTaskHistory } from "./sdk-task-history"
-import { resolveSkillExposureReportForSession } from "./skill-exposure-report"
+import { cutSkillExposureReportForSession } from "./skill-exposure-report"
 import type { TaskProxy } from "./task-proxy"
 import { resolveTerminalTelemetryReportForSession } from "./task-work-ledger/session-host"
 // ACT-CLINEMM-OPD-01-C8-C1-C1-TERMINAL-PRODUCER-ATTRIBUTION-CAPTURE-01:
@@ -2767,7 +2767,22 @@ export class SdkSessionEventCoordinator {
 		// throws, so a broken observer can never change this task's outcome.
 		try {
 			const scope = this.options.sessions.getActiveSession()?.sessionId
-			promoted.skillExposureReport = resolveSkillExposureReportForSession(scope)
+			// ACT-CLINEMM-MPS-04-C3 (I3c): the HOST-OWNED terminal cut runs HERE,
+			// at the authorized terminal publication — not a resolve.
+			//
+			// The window completeness fact is a HOST fact and is NEVER inferred
+			// here: this ACT has no route-coverage authority yet (the alternate
+			// hub / trusted-slash routes are not instrumented), so the cut is
+			// given `false` and the published section is the honest
+			// `unavailable` state — never a fabricated zero. When the host gains
+			// that authority, this ONE fact flips and the section becomes
+			// populated.
+			//
+			// The cut freezes the snapshot ONCE and releases the scope through
+			// the owner lifecycle. It never throws, never awaits, does no I/O.
+			promoted.skillExposureReport = cutSkillExposureReportForSession(scope, {
+				windowComplete: false,
+			})
 		} catch {
 			// Observation MUST NOT change any outcome.
 		}
