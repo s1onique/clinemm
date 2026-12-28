@@ -1,0 +1,109 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C4-EXECUTABLE-PANEL-AND-FORMAL-QUALIFICATION-CLOSURE-01",
+  "inputs": {
+    "oracle": "/tmp/ace02c4-oracle.jsonl",
+    "runtimeCore": "/tmp/ace02c4-core.jsonl",
+    "runtimeReceiving": "/tmp/ace02c4-receiving.jsonl",
+    "manifest": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification/verification/ace02c4.manifest.json"
+  },
+  "admission": {
+    "admissionErrorCount": 0,
+    "admissionErrors": []
+  },
+  "compared": {
+    "comparableFields": 14,
+    "matched": 12,
+    "mismatched": 2,
+    "absent": 0,
+    "typeDrift": 0
+  },
+  "results": [
+    {
+      "key": "P01_faithful_typed",
+      "field": "decisionKind",
+      "value": "allow",
+      "status": "matched"
+    },
+    {
+      "key": "N03_missing_authority",
+      "field": "decisionKind",
+      "value": "ask",
+      "status": "matched"
+    },
+    {
+      "key": "N04Q1",
+      "field": "lossyKind",
+      "value": "ask",
+      "status": "matched"
+    },
+    {
+      "key": "N04Q1",
+      "field": "denyKind",
+      "value": "deny",
+      "status": "matched"
+    },
+    {
+      "key": "N04Q1",
+      "field": "faithfulAllKind",
+      "value": "allow",
+      "status": "matched"
+    },
+    {
+      "key": "Q2_quote_token",
+      "field": "decisionDecodedEvidence",
+      "value": "ask",
+      "status": "matched"
+    },
+    {
+      "key": "Q2_quote_token",
+      "field": "decisionTypedEvidence",
+      "oracle": "allow",
+      "runtime": "ask",
+      "status": "mismatch"
+    },
+    {
+      "key": "Q2_faithful_positive",
+      "field": "decision",
+      "value": "allow",
+      "status": "matched"
+    },
+    {
+      "key": "Q2_faithful_positive",
+      "field": "source",
+      "oracle": "promotion_gate_only",
+      "runtime": "host_mode_safe_only_rule",
+      "status": "mismatch"
+    },
+    {
+      "key": "Q2_lossy_withheld",
+      "field": "decision",
+      "value": "ask",
+      "status": "matched"
+    },
+    {
+      "key": "N09_missing_fact",
+      "field": "objectiveCompleted",
+      "value": false,
+      "status": "matched"
+    },
+    {
+      "key": "F01_causal_R",
+      "field": "baselineR",
+      "value": 1,
+      "status": "matched"
+    },
+    {
+      "key": "F01_causal_R",
+      "field": "repairedR",
+      "value": 0,
+      "status": "matched"
+    },
+    {
+      "key": "F02_neutral_legacy",
+      "field": "objectiveCompleted",
+      "value": true,
+      "status": "matched"
+    }
+  ],
+  "normalPass": false
+}

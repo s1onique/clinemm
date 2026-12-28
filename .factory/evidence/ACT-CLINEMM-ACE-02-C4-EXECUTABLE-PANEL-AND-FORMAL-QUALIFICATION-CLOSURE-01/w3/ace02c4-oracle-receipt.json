@@ -1,0 +1,24 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C4-EXECUTABLE-PANEL-AND-FORMAL-QUALIFICATION-CLOSURE-01",
+  "kind": "compiled-dafny-oracle",
+  "childCommand": "dafny run --target:py tools/formal-verification/verification/ace02c4.correspondence-harness.dfy",
+  "route": "dafny run --target:py (actual compiled Python child)",
+  "exit": 0,
+  "signal": null,
+  "timedOut": null,
+  "elapsedMs": 1150,
+  "emissionCount": 20,
+  "stdoutSha256": "bd45875598f7f553a7d00e985ed252cba73bd7c12594a6a669e762291e325b3c",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "jsonlSha256": "5e9ea3028cfa0c4960f8e8f5bfcbe504dbc0f2ff408cb42ff86d400fbed80f0e",
+  "source": [
+    {
+      "path": "tools/formal-verification/verification/ace02c4.correspondence-harness.dfy",
+      "sha256": "dd368c7975a8540db3e469c2952cf4f598afb9073c406a79eae18d7670faab7d"
+    },
+    {
+      "path": "tools/formal-verification/verification/ace02c2.argv-authorization.dfy",
+      "sha256": "664ead11d2055c9273ae48a94c9de9903d92d5ba4108ce9954ccce83a9b1b1e2"
+    }
+  ]
+}
