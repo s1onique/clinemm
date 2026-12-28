@@ -1,0 +1,15 @@
+STQ01C5_C4_ROWS_BEGIN
+STQ01C5_C4|auth=current;t=accepted_success|report=true|payload=true|resumable=false|ledger=true|completed=true|commits=1
+STQ01C5_C4|auth=current;t=accepted_non_success|report=true|payload=true|resumable=true|ledger=true|completed=false|commits=1
+STQ01C5_C4|auth=current;t=interruption|report=true|payload=true|resumable=false|ledger=true|completed=false|commits=1
+STQ01C5_C4|auth=foreign;t=accepted_success|report=false|payload=false|resumable=false|ledger=false|completed=false|commits=0
+STQ01C5_C4|auth=foreign;t=accepted_non_success|report=false|payload=false|resumable=false|ledger=false|completed=false|commits=0
+STQ01C5_C4|auth=foreign;t=interruption|report=false|payload=false|resumable=false|ledger=false|completed=false|commits=0
+STQ01C5_C4|auth=stale;t=accepted_success|report=false|payload=false|resumable=false|ledger=false|completed=false|commits=0
+STQ01C5_C4|auth=stale;t=accepted_non_success|report=false|payload=false|resumable=false|ledger=false|completed=false|commits=0
+STQ01C5_C4|auth=stale;t=interruption|report=false|payload=false|resumable=false|ledger=false|completed=false|commits=0
+STQ01C5_C4|auth=duplicate;t=accepted_success|report=true|payload=true|resumable=false|ledger=true|completed=false|commits=1
+STQ01C5_C4|auth=duplicate;t=accepted_non_success|report=true|payload=true|resumable=false|ledger=true|completed=false|commits=1
+STQ01C5_C4|auth=duplicate;t=interruption|report=true|payload=true|resumable=false|ledger=true|completed=false|commits=1
+STQ01C5_C4_TOTAL=12
+STQ01C5_C4_ROWS_END

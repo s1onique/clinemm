@@ -1,0 +1,408 @@
+{
+  "summary": {
+    "comparator": "stq01c1.correspondence-check.ts",
+    "oraclePath": ".factory/evidence/ACT-CLINEMM-STQ-01-C9-POST-INTEGRATION-EXECUTABLE-QUALIFICATION-CLOSURE-01/rows/stq01c1.oracle-rows.c9.txt",
+    "oracleSha256": "76ffe98770b53bd4e0d68b862c6b90cee2b68775698a93fcd88c534d9822ee5f",
+    "denominator": 54,
+    "expectedDenominator": 54,
+    "mismatches": 0,
+    "missingKeys": [],
+    "duplicateKeys": [],
+    "extraKeys": [],
+    "oraclePartition": {
+      "incumbent": 27,
+      "incumbent_hold": 25,
+      "terminate": 1,
+      "defer_to_drain": 1
+    },
+    "productionPartition": {
+      "incumbent": 27,
+      "incumbent_hold": 25,
+      "terminate": 1,
+      "defer_to_drain": 1
+    },
+    "error": null,
+    "negativeControlDetected": true,
+    "ok": true
+  },
+  "rows": [
+    {
+      "key": "sv=false;t=terminal_completed;r=available;d=none",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=terminal_completed;r=available;d=pending",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=terminal_completed;r=available;d=unknown",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=terminal_completed;r=unavailable;d=none",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=terminal_completed;r=unavailable;d=pending",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=terminal_completed;r=unavailable;d=unknown",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=terminal_completed;r=unknown;d=none",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=terminal_completed;r=unknown;d=pending",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=terminal_completed;r=unknown;d=unknown",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=not_terminal_completed;r=available;d=none",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=not_terminal_completed;r=available;d=pending",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=not_terminal_completed;r=available;d=unknown",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=not_terminal_completed;r=unavailable;d=none",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=not_terminal_completed;r=unavailable;d=pending",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=not_terminal_completed;r=unavailable;d=unknown",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=not_terminal_completed;r=unknown;d=none",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=not_terminal_completed;r=unknown;d=pending",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=not_terminal_completed;r=unknown;d=unknown",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=unknown;r=available;d=none",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=unknown;r=available;d=pending",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=unknown;r=available;d=unknown",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=unknown;r=unavailable;d=none",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=unknown;r=unavailable;d=pending",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=unknown;r=unavailable;d=unknown",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=unknown;r=unknown;d=none",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=unknown;r=unknown;d=pending",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=false;t=unknown;r=unknown;d=unknown",
+      "oracleDecision": "incumbent",
+      "productionDecision": "incumbent",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=terminal_completed;r=available;d=none",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=terminal_completed;r=available;d=pending",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=terminal_completed;r=available;d=unknown",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=terminal_completed;r=unavailable;d=none",
+      "oracleDecision": "terminate",
+      "productionDecision": "terminate",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=terminal_completed;r=unavailable;d=pending",
+      "oracleDecision": "defer_to_drain",
+      "productionDecision": "defer_to_drain",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=terminal_completed;r=unavailable;d=unknown",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=terminal_completed;r=unknown;d=none",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=terminal_completed;r=unknown;d=pending",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=terminal_completed;r=unknown;d=unknown",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=not_terminal_completed;r=available;d=none",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=not_terminal_completed;r=available;d=pending",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=not_terminal_completed;r=available;d=unknown",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=not_terminal_completed;r=unavailable;d=none",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=not_terminal_completed;r=unavailable;d=pending",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=not_terminal_completed;r=unavailable;d=unknown",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=not_terminal_completed;r=unknown;d=none",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=not_terminal_completed;r=unknown;d=pending",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=not_terminal_completed;r=unknown;d=unknown",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=unknown;r=available;d=none",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=unknown;r=available;d=pending",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=unknown;r=available;d=unknown",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=unknown;r=unavailable;d=none",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=unknown;r=unavailable;d=pending",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=unknown;r=unavailable;d=unknown",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=unknown;r=unknown;d=none",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=unknown;r=unknown;d=pending",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    },
+    {
+      "key": "sv=true;t=unknown;r=unknown;d=unknown",
+      "oracleDecision": "incumbent_hold",
+      "productionDecision": "incumbent_hold",
+      "reasonMatch": true,
+      "match": true
+    }
+  ]
+}
