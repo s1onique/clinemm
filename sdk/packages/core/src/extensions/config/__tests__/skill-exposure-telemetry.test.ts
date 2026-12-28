@@ -256,3 +256,69 @@ describe("skill-exposure accumulator — vocabulary and accounting", () => {
 		expect(snap.totals.uniqueRequestsWithSkillMaterial).toBe(0);
 	});
 });
+
+// ACT-CLINEMM-MPS-04-C3 (I4c, R02) — the BOUNDED-ACCOUNTING controls.
+// A single observed event must never be able to demand unbounded work, and the
+// omission counter is itself a CHECKED aggregate.
+describe("skill-exposure accumulator — bounded per-event accounting (I4c/R02)", () => {
+	it("the omission counter SATURATES at the declared ceiling instead of growing without bound", () => {
+		const acc = new SkillExposureAccumulator("scope-1", { maxCounter: 3 });
+		acc.declareCompleteWindow();
+		acc.recordLoad({ version: V("alpha", "repository", "A") });
+		for (let index = 0; index < 10; index++) {
+			acc.recordLoad({
+				version: { id: "x".repeat(400), source: "repository", digest: "d" },
+			});
+		}
+		const snap = acc.project();
+		expect(snap.coverage).toBe("partial");
+		expect(snap.overflow).toBe(3);
+		expect(Number.isSafeInteger(snap.overflow)).toBe(true);
+	});
+
+	it("a single OVER-LONG versions list is bounded and counted as an omission, never walked in full", () => {
+		const acc = new SkillExposureAccumulator("scope-1", { maxVersions: 2 });
+		acc.declareCompleteWindow();
+		const versions = Array.from({ length: 10 }, (_, index) =>
+			V(`skill-${index}`, "repository", `body-${index}`),
+		);
+		acc.recordRequestExposure({ requestId: "req-1", versions });
+		const snap = acc.project();
+		expect(snap.coverage).toBe("partial");
+		expect(snap.overflow).toBeGreaterThan(0);
+		// Only the declared per-event capacity was traversed and stored.
+		expect(snap.versions.map((row) => row.id)).toEqual(["skill-0", "skill-1"]);
+		expect(snap.totals.uniqueRequestsWithSkillMaterial).toBe(1);
+	});
+
+	it("an OVER-LONG identity inside a handoff event is never keyed, never stored, and is an omission", () => {
+		const acc = new SkillExposureAccumulator("scope-1", { maxVersions: 4 });
+		acc.declareCompleteWindow();
+		const huge = "y".repeat(400);
+		acc.recordRequestExposure({
+			requestId: "req-1",
+			versions: [
+				{ id: huge, source: "repository", digest: "d" },
+				V("alpha", "repository", "A"),
+			],
+		});
+		const snap = acc.project();
+		expect(snap.coverage).toBe("partial");
+		expect(snap.versions.map((row) => row.id)).toEqual(["alpha"]);
+	});
+
+	it("a single OVER-LONG discovery snapshot is bounded and counted as an omission", () => {
+		const acc = new SkillExposureAccumulator("scope-1", { maxAvailable: 2 });
+		acc.declareCompleteWindow();
+		acc.recordDiscovery({
+			scopeId: "scope-1",
+			modelAddressable: Array.from({ length: 25 }, (_, index) => `m-${index}`),
+			userOnly: [],
+		});
+		const snap = acc.project();
+		expect(snap.coverage).toBe("partial");
+		expect(snap.available.modelAddressable).toBe(2);
+		expect(snap.overflow).toBeGreaterThan(0);
+	});
+});
+

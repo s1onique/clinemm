@@ -293,9 +293,18 @@ export class SkillExposureAccumulator {
 		this.positivelyDisabled = true;
 	}
 
-	/** Record one OMISSION (capacity, saturation or rejected identity). */
+	/**
+	 * Record one OMISSION (capacity, saturation or rejected identity).
+	 *
+	 * ACT-CLINEMM-MPS-04-C3 (I4c, R02): the omission counter is itself a CHECKED,
+	 * SATURATING aggregate. A flood of rejected events can therefore never push
+	 * the projected `overflow` past the declared ceiling (nor into a lossy
+	 * Number), and since a non-zero overflow already downgrades the coverage to
+	 * `partial`, the clamped value stays an honest "at least this many".
+	 */
 	private downgrade(): void {
-		this.overflowCount += 1;
+		const next = saturatingIncrement(this.overflowCount, this.limits.maxCounter);
+		this.overflowCount = next.next;
 	}
 
 	/** Withdraw any declared completeness: the window is unknown again. */
@@ -345,30 +354,30 @@ export class SkillExposureAccumulator {
 		if (snapshot.scopeId !== undefined && snapshot.scopeId !== this.scopeId)
 			return;
 		this.discoveryObserved = true;
-		for (const id of snapshot.modelAddressable) {
-			const key = this.boundedKey(id);
-			if (key === null) {
-				this.downgrade();
-				continue;
+		// ACT-CLINEMM-MPS-04-C3 (I4c, R02): the per-EVENT traversal is bounded
+		// too. One snapshot may carry arbitrarily long identity arrays, so each
+		// bucket is walked at most `maxAvailable` entries (the bucket's own
+		// declared capacity). A longer array is an OMISSION, counted once, so
+		// the work an event can demand is bounded by the declared limits.
+		const cap = this.limits.maxAvailable;
+		const record = (bucket: Set<string>, ids: ReadonlyArray<string>): void => {
+			const list = ids ?? [];
+			if (list.length > cap) this.downgrade();
+			for (let index = 0; index < list.length && index < cap; index++) {
+				const key = this.boundedKey(list[index]);
+				if (key === null) {
+					this.downgrade();
+					continue;
+				}
+				if (bucket.size >= cap) {
+					if (!bucket.has(key)) this.downgrade();
+					continue;
+				}
+				bucket.add(key);
 			}
-			if (this.modelAddressableAvailable.size >= this.limits.maxAvailable) {
-				if (!this.modelAddressableAvailable.has(key)) this.downgrade();
-				continue;
-			}
-			this.modelAddressableAvailable.add(key);
-		}
-		for (const id of snapshot.userOnly) {
-			const key = this.boundedKey(id);
-			if (key === null) {
-				this.downgrade();
-				continue;
-			}
-			if (this.userOnlyAvailable.size >= this.limits.maxAvailable) {
-				if (!this.userOnlyAvailable.has(key)) this.downgrade();
-				continue;
-			}
-			this.userOnlyAvailable.add(key);
-		}
+		};
+		record(this.modelAddressableAvailable, snapshot.modelAddressable);
+		record(this.userOnlyAvailable, snapshot.userOnly);
 	}
 
 	private ensureVersion(version: SkillMaterialVersion): VersionRecord | null {
@@ -542,11 +551,31 @@ export class SkillExposureAccumulator {
 		this.requestIds.add(requestId);
 		let any = false;
 		const seen = new Set<string>();
-		for (const version of input.versions) {
-			const key = skillVersionKey(version);
+		// ACT-CLINEMM-MPS-04-C3 (I4c, R02): the per-EVENT versions list is bounded
+		// too, AND every identity is length-validated BEFORE any key is built. A
+		// single handoff event could otherwise carry an unbounded array (or one
+		// oversized identity) and drive unbounded temporary-set growth and
+		// unbounded string concatenation. The traversal (and therefore the
+		// temporary dedupe set) is capped at the declared version capacity; the
+		// excess is an OMISSION that downgrades coverage, never a silent truncation.
+		const maxPerEvent = this.limits.maxVersions;
+		const versions = input.versions ?? [];
+		if (versions.length > maxPerEvent) this.downgrade();
+		for (let index = 0; index < versions.length && index < maxPerEvent; index++) {
+			const version = versions[index];
+			if (!version) continue;
+			const id = this.boundedKey(version.id);
+			const source = this.boundedKey(version.source);
+			const digest = this.boundedKey(version.digest);
+			if (id === null || source === null || digest === null) {
+				this.downgrade();
+				continue;
+			}
+			const bounded: SkillMaterialVersion = { id, source, digest };
+			const key = skillVersionKey(bounded);
 			if (seen.has(key)) continue;
 			seen.add(key);
-			const record = this.ensureVersion(version);
+			const record = this.ensureVersion(bounded);
 			if (!record) continue;
 			record.exposedRequests.add(requestId);
 			any = true;
