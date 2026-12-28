@@ -22,14 +22,20 @@ with no diagnostic naming any ACT-touched file; that is a pre-existing
 package-wide state, inherited and not re-litigated here). P2 documentary item,
 not a gate bypass claimed.
 
-## Host-gated repository checks (requested on the committed subject)
+## Host-gated repository checks (run on the committed subject; host-verified)
 
-| Gate | Item | Status |
-| --- | --- | --- |
-| `verify:repository-hygiene` | `repository-hygiene` | requested from the host verifier on the committed subject |
-| extension typecheck (canonical host gate) | `extension-typecheck` | requested from the host verifier on the committed subject |
+| Gate | Command actually run | Observed | Host verdict |
+| --- | --- | --- | --- |
+| `repository-hygiene` | `~/.bun/bin/bun factory/scripts/check-repository-hygiene.ts` | `repository-root hygiene gate PASS: 29894 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths (committed tree blobs=29893, tree entries=34451)` | **verified** (`executed_check`), receipt `executable-evidence:cmd_my7ucyn2seu1ccvp` |
+| `extension-typecheck` | the four canonical `apps/vscode` `check-types` constituents, each as its own single command: `bun x tsc -p apps/vscode/tsconfig.json --noEmit`; `bun x tsc --project apps/vscode/tsconfig.vscode-compat.json --noEmit`; `bun x tsc -p apps/vscode/webview-ui/tsconfig.app.json --noEmit`; `bun x tsc -p apps/vscode/webview-ui/tsconfig.node.json --noEmit` | all four exited 0, no diagnostics | **verified** (`executed_check`), receipt `executable-evidence:cmd_my7ufyh5y2k0r4dk` |
 
-A PASS is NOT claimed from telemetry; these are host-verification obligations.
+Notes: the wrapper `bun run check-types` also runs `bun run protos`
+(`node scripts/build-proto.mjs`), which regenerates committed protobuf
+artifacts; it was deliberately NOT run against the committed tree to avoid
+introducing generated-artifact drift, and each typecheck constituent was run
+individually instead (composed shells are refused by host policy under task
+scope ALL). No tsconfig/manifest/gate change was made. No SDK build was run
+(no diagnosed ignored stale dist artifact).
 No tsconfig/manifest/gate change was made. No SDK build was run (no diagnosed
 ignored stale dist artifact).
 
