@@ -1,0 +1,205 @@
+{
+  "controlCount": 18,
+  "controls": [
+    {
+      "control": "K00-baseline-green",
+      "detail": "{\"ok\": true, \"mismatchFields\": 0}",
+      "exit": 0,
+      "expect": [
+        "ok",
+        ""
+      ],
+      "observedSha256": "4e39c81f101280153bd58303ca940e1819d8c35655af5b0b504995153646fa3a",
+      "pass": true
+    },
+    {
+      "control": "K01-duplicate-row-id",
+      "detail": "observed roster: observed: duplicate row id C16_NEG_03_LIVE_APPROVAL_MINTED",
+      "exit": 1,
+      "expect": [
+        "problem",
+        "duplicate row id"
+      ],
+      "observedSha256": "8a86d20b2d878e2737fcb029452f2ca27eafff1de06466b45a81e1736a9385b1",
+      "pass": true
+    },
+    {
+      "control": "K02-missing-row",
+      "detail": "observed roster: observed: missing rows C16_NEG_05_DENIED_OUTCOME",
+      "exit": 1,
+      "expect": [
+        "problem",
+        "missing rows"
+      ],
+      "observedSha256": "c48e20d262b90cd111902f9d9905d5bdb6e95c629e503739cd7dd8755be50f1a",
+      "pass": true
+    },
+    {
+      "control": "K03-extra-unknown-row",
+      "detail": "observed roster: observed: unknown row id C16_NEG_09_BOGUS",
+      "exit": 1,
+      "expect": [
+        "problem",
+        "unknown row id"
+      ],
+      "observedSha256": "796633ee9f6a77a3aadf75ce02a49f9f3c1cf3b162def4cacf12d9387d4d6e9e",
+      "pass": true
+    },
+    {
+      "control": "K04-order-permutation",
+      "detail": "observed roster: observed: chronology violated at 5: raw C16_NEG_06_SAME_RUN_CONTINUATION, required C16_NEG_05_DENIED_OUTCOME",
+      "exit": 1,
+      "expect": [
+        "problem",
+        "chronology violated"
+      ],
+      "observedSha256": "a6a7be42f5f070375ac2563d2fba338d609de50fb9d59c1e7e64b77d02a2af59",
+      "pass": true
+    },
+    {
+      "control": "K05-duplicate-field-key-same-value",
+      "detail": "observed block: duplicate field key 'normWrites' in C16_NEG_00_PRE_ACTIVATION",
+      "exit": 1,
+      "expect": [
+        "problem",
+        "duplicate field key"
+      ],
+      "observedSha256": "aec2f6f69b6c91055c918d21e179766129066062123a7e46d1c9a4ab5cce91c0",
+      "pass": true
+    },
+    {
+      "control": "K06-missing-field",
+      "detail": "{\"mismatchFields\": 0, \"problems\": [\"observed C16_NEG_08_SETTLED: field count 34, required 35\"]}",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        ""
+      ],
+      "observedSha256": "ca88a3e681808ebc4fe72b87a42782e9b387f1c6f3bc220a70bc1115553cdd30",
+      "pass": true
+    },
+    {
+      "control": "K07-wrong-type-nat",
+      "detail": "C16_NEG_01_ACTIVATED: TYPED:normWrites:observed:field 'normWrites' in observed/C16_NEG_01_ACTIVATED is not a nat: 'x'",
+      "exit": 1,
+      "expect": [
+        "problem",
+        "is not a nat"
+      ],
+      "observedSha256": "ef9cdba23cf482b964e06d578f1b823cd63cd5bc045e91243dd8948ae8ce8dc0",
+      "pass": true
+    },
+    {
+      "control": "K08-undeclared-field",
+      "detail": "observed block: undeclared field 'bogusField' in C16_NEG_02_BOUND_A_PRE_APPROVAL",
+      "exit": 1,
+      "expect": [
+        "problem",
+        "undeclared field"
+      ],
+      "observedSha256": "a60317b4a3dd178cca4458c3adbe773e48858317a6908e67834d19f1027bff8c",
+      "pass": true
+    },
+    {
+      "control": "K09-identity-collapse",
+      "detail": "RAW IDENTITY REFUSAL (zero rows consumed, zero fields compared): identity collapse: runId/approvalRequestId/toolCallId are not distinct",
+      "exit": 1,
+      "expect": [
+        "problem",
+        "identity collapse"
+      ],
+      "observedSha256": "068e6223d69f3c96df59c94cb90aaa6d4d30be26f96ae1b85d461b7048294311",
+      "pass": true
+    },
+    {
+      "control": "K10-explicit-yes-in-no-trace",
+      "detail": "RAW IDENTITY REFUSAL (zero rows consumed, zero fields compared): the resolved approval is not an EXPLICIT false",
+      "exit": 1,
+      "expect": [
+        "problem",
+        "not an EXPLICIT false"
+      ],
+      "observedSha256": "c1e8ffd109439f037acb47e3b50569c94626d82d950eebd51855e48d0809b372",
+      "pass": true
+    },
+    {
+      "control": "K10b-malformed-approval-boolean",
+      "detail": "RAW IDENTITY REFUSAL (zero rows consumed, zero fields compared): raw malformedApprovals must be empty (a missing boolean may never map to NO)",
+      "exit": 1,
+      "expect": [
+        "problem",
+        "malformedApprovals must be empty"
+      ],
+      "observedSha256": "ef3b194f86488cb79f8a58247c1b9bf28fae7cfdad618ff04c53fba6ff432e0d",
+      "pass": true
+    },
+    {
+      "control": "K11-nonzero-executor",
+      "detail": "{\"mismatchFields\": 1, \"problems\": []}",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        ""
+      ],
+      "observedSha256": "a61887fa4a82ca338e4ba3ee2f8edfdf2468920dfa54e5140668d7f362917b71",
+      "pass": true
+    },
+    {
+      "control": "K12-wrong-generation-on-continuation",
+      "detail": "{\"mismatchFields\": 1, \"problems\": []}",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        ""
+      ],
+      "observedSha256": "98322d61b81011ed9d4d513bc0ecc94435d18e6cf4312d3059b2cb4ad8ae4780",
+      "pass": true
+    },
+    {
+      "control": "K13-wrong-terminal-writer",
+      "detail": "{\"mismatchFields\": 1, \"problems\": []}",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        ""
+      ],
+      "observedSha256": "dfd1881ad66e808f082c0f29f7a2858e8adb3055ed24b5b26a3316725b1bfbc8",
+      "pass": true
+    },
+    {
+      "control": "K14a-zero-rows",
+      "detail": "observed roster: observed: zero rows",
+      "exit": 1,
+      "expect": [
+        "problem",
+        "zero rows"
+      ],
+      "observedSha256": "46b1f0927442fc8dc4682576fc46e82fb21060d90ac69ed5e3cdb0ecc1979700",
+      "pass": true
+    },
+    {
+      "control": "K14b-duplicate-effective-settlement",
+      "detail": "{\"mismatchFields\": 1, \"problems\": []}",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        ""
+      ],
+      "observedSha256": "10e53f00e3b5f4f141451705ec8d5b1f0a7ed0801d0fa051e2f32e0c2e536642",
+      "pass": true
+    },
+    {
+      "control": "K14c-inconsistent-raw-projection",
+      "detail": "RAW IDENTITY REFUSAL (zero rows consumed, zero fields compared): producer iteration is not 1",
+      "exit": 1,
+      "expect": [
+        "problem",
+        "producer iteration is not 1"
+      ],
+      "observedSha256": "0490855f7e84769b73950bd3d64fcb4a533fe0255c771ab1e6d9640832ae1e1b",
+      "pass": true
+    }
+  ],
+  "failed": [],
+  "passed": 18
+}
