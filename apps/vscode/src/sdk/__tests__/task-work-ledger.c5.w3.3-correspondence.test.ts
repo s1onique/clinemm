@@ -262,11 +262,16 @@ describe("STQ-01-C5 W3.3 — production correspondence for the E3.1 entitlement 
 		const all = parseRows()
 		expect(all.length).toBe(512)
 
-		// Compared projection: the REACHABLE denominator established by the C6
-		// W2.1 512-key inventory — the entitlement relation (entitlement positive
-		// <=> owned roster non-empty) holds by construction in production
-		// (both facts are derived from the same owner-scoped roster), and BOTH
-		// values of the duplicate/dedupe dimension are realized. 2 x 128 = 256.
+		// Compared projection: this 256-key denominator is the C6 receipt, RETAINED
+		// AS A PREDECESSOR RECEIPT ONLY. ACT-CLINEMM-STQ-01-C7 W1.1 measured that
+		// the filter below is NOT a legitimate reachability exclusion: it reads a
+		// COMMIT-time oracle label (`heldNonEmpty` applies to `now.held`) as the
+		// CAPTURE-time entitlement, and the class it drops
+		// (entCap=positive with an empty commit-time roster) is REACHABLE — an
+		// owned result consumed while the asynchronous authority is in flight
+		// (C5 R6; see task-work-ledger.c7.w1.1-two-snapshot-discriminator.test.ts).
+		// The snapshot-accurate, 512-key correspondence over the SAME frozen model
+		// is established by task-work-ledger.c7.w1.3-snapshot-accurate-correspondence.test.ts.
 		const compared = all.filter((r) => (r.entCap === "positive") === r.heldNonEmpty)
 		expect(compared.length).toBe(256)
 
