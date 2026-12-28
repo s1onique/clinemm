@@ -15,7 +15,7 @@ import type { SdkMessageCoordinator } from "./sdk-message-coordinator"
 import { isAbortError, type SdkSessionLifecycle } from "./sdk-session-lifecycle"
 import type { SdkSessionRebuildScheduler } from "./sdk-session-rebuild-scheduler"
 import type { SdkTaskHistory } from "./sdk-task-history"
-import { cutSkillExposureReportForSession } from "./skill-exposure-report"
+import { cutHostSkillExposureReportForSession } from "./skill-exposure-report"
 import { TaskOperationFence } from "./task-operation-fence"
 import { createTaskProxy, type TaskProxy } from "./task-proxy"
 import { resolveTerminalTelemetryReportForSession } from "./task-work-ledger/session-host"
@@ -386,9 +386,7 @@ export class SdkTaskControlCoordinator {
 		//
 		// A throwing or absent observer can NEVER affect the cancellation.
 		try {
-			resumeMessage.skillExposureReport = cutSkillExposureReportForSession(sessionId, {
-				windowComplete: false,
-			})
+			resumeMessage.skillExposureReport = cutHostSkillExposureReportForSession(sessionId)
 		} catch {
 			/* observation must not change the cancellation */
 		}

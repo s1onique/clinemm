@@ -23,11 +23,18 @@ import {
 	renderSkillExposureSection,
 	SKILL_EXPOSURE_SCHEMA_VERSION,
 	SkillExposureRegistry,
+	type SkillExposureRoute,
 	type SkillExposureSnapshot,
 	type SkillInvocationObserver,
 	type SkillMaterialVersion,
 } from "@cline/core"
 import type { ClineSkillExposureReport } from "@shared/ExtensionMessage"
+import {
+	declareSkillExposureRoutes,
+	recordSkillExposureRouteAttached,
+	releaseSkillExposureCoverage,
+	skillExposureWindowFacts,
+} from "./skill-exposure-coverage"
 
 /**
  * The per-session, bounded registry. It is a registry of PER-SCOPE
@@ -320,6 +327,73 @@ export function cutSkillExposureReportForSession(
 	} catch {
 		return unavailableReport(scope)
 	}
+}
+
+/**
+ * ACT-CLINEMM-MPS-04-C3 (I4C) — the routes that can DELIVER skill material in
+ * this host. The window's completeness is judged over THIS set: a scope is
+ * complete only when every one of these routes carries attachment evidence.
+ */
+export const SKILL_EXPOSURE_APPLICABLE_ROUTES: ReadonlyArray<SkillExposureRoute> = ["direct", "hub", "user-expansion"]
+
+/**
+ * ACT-CLINEMM-MPS-04-C3 (I4C) — the host opens the observation window for one
+ * scope, declaring the applicable route set. Declaring routes is NOT coverage:
+ * nothing becomes complete until every declared route is attached.
+ */
+export function beginSkillExposureWindow(sessionId: string | undefined): void {
+	try {
+		if (typeof sessionId !== "string" || sessionId.trim().length === 0) return
+		declareSkillExposureRoutes(sessionId.trim(), SKILL_EXPOSURE_APPLICABLE_ROUTES)
+	} catch {
+		/* observation must not change any outcome */
+	}
+}
+
+/**
+ * ACT-CLINEMM-MPS-04-C3 (I4C) — the host attaches a session observer to ONE
+ * route of ONE scope.
+ *
+ * Attaching OPENS the scope's accumulator, so a genuinely observed window with
+ * nothing in it is a KNOWN-EMPTY complete window — distinct from a scope that
+ * was never observed at all (which stays `unavailable`). It also records the
+ * positive attachment evidence the coverage authority requires.
+ *
+ * Called ONLY by composition that really supplies the observer on that route.
+ */
+export function attachSkillExposureRouteObserver(sessionId: string | undefined, route: SkillExposureRoute): void {
+	try {
+		if (typeof sessionId !== "string") return
+		const scope = sessionId.trim()
+		if (scope.length === 0) return
+		registry.accumulatorFor(scope)
+		recordSkillExposureRouteAttached(scope, route)
+	} catch {
+		/* observation must not change any outcome */
+	}
+}
+
+/**
+ * ACT-CLINEMM-MPS-04-C3 (I4C) — the HOST-OWNED TERMINAL CUT with the host's
+ * route-coverage authority.
+ *
+ * The completeness fact is asked of the coverage authority, which is the ONLY
+ * thing that can establish it: it is true only when every route the host
+ * declared applicable for this scope carries positive observer-attachment
+ * evidence. Without that evidence the window stays undeclared and the receipt
+ * stays honestly `unavailable` — a known-empty zero is NEVER fabricated.
+ *
+ * The frozen receipt is returned and the scope's coverage facts are released
+ * with its accumulator, so nothing accumulates tombstones. NEVER throws, NEVER
+ * awaits, performs no I/O.
+ */
+export function cutHostSkillExposureReportForSession(sessionId: string | undefined): ClineSkillExposureReport {
+	const facts = skillExposureWindowFacts(sessionId)
+	const receipt = cutSkillExposureReportForSession(sessionId, {
+		windowComplete: facts.windowComplete,
+	})
+	releaseSkillExposureCoverage(sessionId)
+	return receipt
 }
 
 /** Drop a session's accumulator once its terminal report has been cut. */
