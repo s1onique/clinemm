@@ -111,6 +111,13 @@ export type CommandDecisionSource =
 	// refused by the realpath gate (representation change that increased
 	// permission).
 	| "host_mode_all_opaque_authority_indeterminate"
+	// ACT-CLINEMM-ACE-02-C2-AUTHORIZATION-LATTICE-AND-CAUSAL-RECEIVING-QUALIFICATION-01
+	// (Q1). Mode-ALL argv-projection indeterminate-authority downgrade. A typed
+	// subject whose rendered display is NOT a token-faithful projection of the
+	// exact argv cannot establish resource-operand authority under mode ALL, so
+	// it degrades to ASK (explicit operator approval), never ALLOW. Same strict
+	// subset discipline as the opaque-authority downgrade above.
+	| "host_mode_all_argv_projection_indeterminate"
 	| "host_mode_safe_only_rule"
 	| "host_mode_safe_only_fallthrough"
 	| "host_mode_manual"

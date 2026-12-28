@@ -50,6 +50,27 @@ nonblocking, unrelated to this ACT. Note: scoring the `apps/vscode` file under
 the root config aborts on the pre-existing nested `apps/vscode/biome.jsonc`
 configuration; that is a repository condition, not an ACT finding.
 
+## Post-seal type-declaration fix (extension-typecheck failure, truthfully reported)
+
+The host-gated `extension-typecheck` first returned `unverified / fail`. Diagnosis
+(executed): `bun x tsc --project apps/vscode/tsconfig.vscode-compat.json --noEmit`
+reported **one** error:
+
+```
+sdk/packages/core/src/runtime/command-policy/command-policy.ts(629,6): error TS2322:
+  Type '"host_mode_all_argv_projection_indeterminate"' is not assignable to type
+  'CommandDecisionSource'.
+```
+
+The Q1 repair introduced a new ASK source string that was not added to the
+`CommandDecisionSource` union. Minimal type-only fix: the member was added to
+`sdk/packages/core/src/runtime/command-policy/command-policy-types.ts`
+(no behaviour change). After it: both `tsc --noEmit -p apps/vscode/tsconfig.json`
+and `tsc --project apps/vscode/tsconfig.vscode-compat.json --noEmit` exit 0, and
+the core C2/C1 witness suites still pass (11 tests). The seal was superseded for
+this affected file: `SHA256SUMS` was regenerated and re-verified against the
+worktree and committed blobs, and host verification was re-requested.
+
 ## Host-gated gates
 
 `repository-hygiene` and `extension-typecheck` are HOST-VERIFICATION ledger
