@@ -30,6 +30,7 @@ BUN = os.path.expanduser("~/.bun/bin/bun")
 FV = os.path.join(REPO, "tools", "formal-verification")
 V_REL = M.V_REL
 NODE_PATH = os.path.join(FV, "node_modules")
+NIX_CACHE = os.path.join(tempfile.gettempdir(), "c17-nix-cache")
 OUTDIR = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else os.path.join(HERE, "w3a")
 KIND = sys.argv[1] if len(sys.argv) > 1 else "c17-positive-baseline"
 
@@ -37,6 +38,9 @@ KIND = sys.argv[1] if len(sys.argv) > 1 else "c17-positive-baseline"
 def sh(argv, cwd, env=None):
     e = dict(os.environ)
     e["NODE_PATH"] = NODE_PATH
+    # writable Nix cache OUTSIDE the repo (host cache is read-only)
+    e["XDG_CACHE_HOME"] = NIX_CACHE
+    os.makedirs(NIX_CACHE, exist_ok=True)
     if env:
         e.update(env)
     p = subprocess.run(argv, cwd=cwd, env=e, capture_output=True, text=True)
