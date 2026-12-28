@@ -17,7 +17,6 @@ import {
 	type InternalExecutionCapability,
 	type ITelemetryService,
 	isAgentRuntimeControlConditionCarrier,
-	truncateSplit,
 	validateWithZod,
 	zodToJsonSchema,
 } from "@cline/shared";
@@ -1434,6 +1433,10 @@ export function createSkillsTool(
 	config: Pick<DefaultToolsConfig, "skillsTimeoutMs"> = {},
 ): AgentTool<SkillsInput, string> {
 	const timeoutMs = config.skillsTimeoutMs ?? 15000;
+	// ACT-CLINEMM-MPS-06: read and normalize the bounded operator budget ONCE at
+	// tool construction (config lifetime). An invalid/blank/out-of-range value
+	// silently falls back to the default — never throws and never gates readiness.
+	const catalogueBudget = resolveSkillCatalogueBudget();
 
 	const baseDescription =
 		"Execute a skill within the main conversation. " +
@@ -1466,7 +1469,10 @@ export function createSkillsTool(
 
 	Object.defineProperty(tool, "description", {
 		get() {
-			const catalogue = formatSkillsCatalogue(executor.configuredSkills);
+			const catalogue = formatSkillsCatalogue(
+				executor.configuredSkills,
+				catalogueBudget,
+			);
 			if (catalogue) {
 				return `${baseDescription} Available skills: ${catalogue}.`;
 			}
@@ -1480,26 +1486,286 @@ export function createSkillsTool(
 }
 
 /**
- * ACT-CLINEMM-MPS-02: compact description length and aggregate catalogue budget
- * for the MODEL-facing skills descriptor. `MAX_SKILL_DESCRIPTION_CHARS` reuses
- * the incumbent `truncateSplit` default (100) already used for runtime-command
- * descriptions; the aggregate budget bounds the whole `Available skills:` list.
+ * ACT-CLINEMM-MPS-06: FAIR, reserve-first model-facing catalogue allocation.
+ *
+ * Replaces the MPS-02 greedy alphabetical description spend. The incumbent
+ * defect was that once the FIRST description could not fit the remaining
+ * aggregate budget, EVERY later description was omitted — an alphabetical
+ * starvation that silently stripped the activation cues of the later-sorted
+ * skills while keeping the early-sorted ones.
+ *
+ * The initial parameter values below are the first qualification for this ACT;
+ * they are not previously measured optima.
  */
-const MAX_SKILL_DESCRIPTION_CHARS = 100;
-const MAX_SKILL_CATALOGUE_CHARS = 1200;
+
+/** Default aggregate catalogue description budget (UTF-16 code units). */
+export const DEFAULT_SKILL_CATALOGUE_MAX_CHARS = 4096;
+/** Hard ceiling accepted from the operator override (UTF-16 code units). */
+export const MAX_SKILL_CATALOGUE_MAX_CHARS = 16384;
+/** Maximum per nonempty compact description (UTF-16 code units, incl. ellipsis). */
+export const MAX_SKILL_DESCRIPTION_CHARS = 240;
+/** Minimum description grant, or the whole shorter description if smaller. */
+export const MIN_SKILL_DESCRIPTION_GRANT = 32;
+/** Operator override environment variable (bounded, canonical decimal). */
+export const SKILL_CATALOGUE_MAX_CHARS_ENV = "CLINE_SKILL_CATALOGUE_MAX_CHARS";
+/** Description separator cost (" — ") in UTF-16 code units. */
+const SKILL_DESCRIPTION_SEPARATOR_CHARS = 3;
+/** Per-entry bounded demand ceiling (UTF-16 code units). */
+const MAX_SKILL_DESCRIPTION_DEMAND = MAX_SKILL_DESCRIPTION_CHARS;
+
+/**
+ * Normalize the bounded operator budget override. Accepts ONLY a finite safe
+ * integer within 0..16384 written as a canonical decimal string (`0` or a
+ * non-zero-leading digit run). Blank, malformed, fractional, negative,
+ * out-of-range or unsafe input falls back to the default — never throws and
+ * never becomes a readiness prerequisite. Budget 0 means names-only, not
+ * disabled skills.
+ */
+export function normalizeSkillCatalogueBudget(
+	raw: string | undefined,
+): number {
+	if (raw === undefined) {
+		return DEFAULT_SKILL_CATALOGUE_MAX_CHARS;
+	}
+	const trimmed = raw.trim();
+	if (!/^(?:0|[1-9][0-9]*)$/.test(trimmed)) {
+		return DEFAULT_SKILL_CATALOGUE_MAX_CHARS;
+	}
+	const parsed = Number(trimmed);
+	if (!Number.isSafeInteger(parsed)) {
+		return DEFAULT_SKILL_CATALOGUE_MAX_CHARS;
+	}
+	if (parsed < 0 || parsed > MAX_SKILL_CATALOGUE_MAX_CHARS) {
+		return DEFAULT_SKILL_CATALOGUE_MAX_CHARS;
+	}
+	return parsed;
+}
+
+/** Read and normalize the operator override from the environment. */
+export function resolveSkillCatalogueBudget(
+	env: NodeJS.ProcessEnv = process.env,
+): number {
+	return normalizeSkillCatalogueBudget(env[SKILL_CATALOGUE_MAX_CHARS_ENV]);
+}
+
+/**
+ * Clip `text` to at most `capacity` UTF-16 code units, appending the ellipsis
+ * `…` when clipped. Never splits a surrogate pair and never emits a partial
+ * ellipsis: when the safe prefix would end on a lone high surrogate the prefix
+ * is shortened by one code unit so the rendered text is at most one code unit
+ * shorter than the granted capacity. Ellipsis consumes allocation.
+ */
+function clipCatalogueText(text: string, capacity: number): string {
+	if (capacity <= 0) {
+		return "";
+	}
+	if (text.length <= capacity) {
+		return text;
+	}
+	const ellipsis = "…"; // single UTF-16 code unit
+	let prefixLen = capacity - ellipsis.length;
+	if (prefixLen > 0) {
+		const last = text.charCodeAt(prefixLen - 1);
+		// High surrogate 0xD800..0xDBFF: drop it to avoid a broken pair.
+		if (last >= 0xd800 && last <= 0xdbff) {
+			prefixLen -= 1;
+		}
+	}
+	if (prefixLen <= 0) {
+		return capacity >= ellipsis.length ? ellipsis : "";
+	}
+	return `${text.slice(0, prefixLen)}${ellipsis}`;
+}
+
+/** A normalized model-facing catalogue entry (address + trimmed description). */
+interface CatalogueEntry {
+	address: string;
+	description?: string;
+}
+
+/** Per-entry allocation detail produced by the pure allocator. */
+export interface SkillCatalogueEntryAllocation {
+	address: string;
+	/** Bounded demand d_i in UTF-16 code units (0 when no description). */
+	demand: number;
+	/** Granted allocation in UTF-16 code units (0 when names-only). */
+	grant: number;
+	/** True when a description (clipped or whole) is rendered. */
+	described: boolean;
+}
+
+/** Why descriptions were withheld (or not). */
+export type SkillCatalogueDegradation =
+	| "none"
+	| "no-descriptions"
+	| "budget-names-only"
+	| "reserve-infeasible";
+
+/** Structured, observation-independent result of the pure allocator. */
+export interface SkillCatalogueAllocation {
+	budget: number;
+	nameFloor: number;
+	eligible: number;
+	demanded: number;
+	described: number;
+	degradation: SkillCatalogueDegradation;
+	/** UTF-16 code units of the rendered catalogue. */
+	utf16Length: number;
+	/** UTF-8 bytes of the rendered catalogue. */
+	utf8Bytes: number;
+	entries: SkillCatalogueEntryAllocation[];
+	/** The rendered catalogue string, or undefined when no eligible address. */
+	catalogue: string | undefined;
+}
+
+/**
+ * PURE fair reserve-first allocator/rendering seam for the model-facing
+ * catalogue. No runtime I/O, no observation state, no body reads: it depends
+ * only on `entries` and `maxChars`.
+ *
+ * Ordering is deterministic (address, then description) and presentation only —
+ * never an allocation priority. Allocation depends on the address-length
+ * multiset (through the name floor) and each entry's own bounded demand, so an
+ * input reorder or an equal-length rename cannot give earlier names a better
+ * grant.
+ */
+export function allocateSkillCatalogue(
+	entries:
+		| ReadonlyArray<{
+				id: string;
+				name: string;
+				description?: string;
+				disabled: boolean;
+		  }>
+		| undefined,
+	maxChars: number = DEFAULT_SKILL_CATALOGUE_MAX_CHARS,
+): SkillCatalogueAllocation {
+	const budget = Number.isSafeInteger(maxChars)
+		? maxChars
+		: DEFAULT_SKILL_CATALOGUE_MAX_CHARS;
+	const addressable: CatalogueEntry[] = (entries ?? [])
+		.filter((entry) => !entry.disabled)
+		.map((entry) => ({
+			address: entry.id.includes(":") ? entry.id : entry.name,
+			description: entry.description?.trim() || undefined,
+		}))
+		.filter((entry) => entry.address.length > 0)
+		.sort(
+			(a, b) =>
+				a.address.localeCompare(b.address) ||
+				(a.description ?? "").localeCompare(b.description ?? "") ||
+				0,
+		);
+
+	if (addressable.length === 0) {
+		return {
+			budget,
+			nameFloor: 0,
+			eligible: 0,
+			demanded: 0,
+			described: 0,
+			degradation: "none",
+			utf16Length: 0,
+			utf8Bytes: 0,
+			entries: [],
+			catalogue: undefined,
+		};
+	}
+	// Mandatory name floor: every eligible address, exactly once, plus ", ".
+	const nameFloor =
+		addressable.reduce((total, entry) => total + entry.address.length, 0) +
+		2 * (addressable.length - 1);
+
+	// Bounded demand per entry (0 when the entry has no description).
+	const demands = addressable.map((entry) =>
+		entry.description
+			? clipCatalogueText(entry.description, MAX_SKILL_DESCRIPTION_DEMAND)
+					.length
+			: 0,
+	);
+	const demandedIdx = demands
+		.map((d, index) => ({ d, index }))
+		.filter((x) => x.d > 0);
+	const demanded = demandedIdx.length;
+
+	// Reserve the mandatory minimum for EVERY nonempty description before any
+	// extra is allocated. This is what makes the allocation fair: an early
+	// long description can never starve an equally eligible later one.
+	let reserveSum = 0;
+	for (const { d } of demandedIdx) {
+		reserveSum +=
+			SKILL_DESCRIPTION_SEPARATOR_CHARS +
+			Math.min(MIN_SKILL_DESCRIPTION_GRANT, d);
+	}
+
+	const remaining = budget - nameFloor;
+	let degradation: SkillCatalogueDegradation = "none";
+	let grants: number[] = new Array(addressable.length).fill(0);
+	if (demanded === 0) {
+		degradation = "no-descriptions";
+	} else if (remaining < reserveSum) {
+		// Symmetric low-budget degradation: either EVERY nonempty description
+		// receives its minimum, or NO description is emitted. Never emit
+		// alphabetically-privileged descriptions while equally eligible later
+		// ones are starved. Budget 0 lands here (names-only, not disabled).
+		degradation = remaining < 0 ? "budget-names-only" : "reserve-infeasible";
+	} else {
+		const extra = remaining - reserveSum;
+		const extraPerEntry = Math.floor(extra / demanded);
+		grants = demands.map((d) => {
+			if (d <= 0) {
+				return 0;
+			}
+			const minGrant = Math.min(MIN_SKILL_DESCRIPTION_GRANT, d);
+			return Math.min(d, minGrant + extraPerEntry);
+		});
+	}
+
+	const entryAllocations: SkillCatalogueEntryAllocation[] = addressable.map(
+		(entry, index) => {
+			const demand = demands[index] ?? 0;
+			const grant = grants[index] ?? 0;
+			return {
+				address: entry.address,
+				demand,
+				grant,
+				described: demand > 0 && grant > 0,
+			};
+		},
+	);
+
+	const segments = addressable.map((entry, index) => {
+		const alloc = entryAllocations[index];
+		if (!alloc || !alloc.described) {
+			return entry.address;
+		}
+		const renderedDescription = clipCatalogueText(
+			entry.description ?? "",
+			alloc.grant,
+		);
+		return `${entry.address} — ${renderedDescription}`;
+	});
+	const catalogue = segments.join(", ");
+
+	return {
+		budget,
+		nameFloor,
+		eligible: addressable.length,
+		demanded,
+		described: entryAllocations.filter((e) => e.described).length,
+		degradation,
+		utf16Length: catalogue.length,
+		utf8Bytes: Buffer.byteLength(catalogue, "utf8"),
+		entries: entryAllocations,
+		catalogue,
+	};
+}
 
 /**
  * Render the MODEL-facing discovery catalogue for the `skills` tool.
  *
- * - Only entries that are NOT disabled are considered; a `user-only` record is
- *   already withheld from the metadata projection by its executor.
- * - Each entry is `<addressable id> — <compact description>`; the description
- *   is omitted when the skill has none.
- * - Ordering is deterministic: addressable id, then record id.
- * - Descriptions are added greedily while the aggregate budget allows. Once the
- *   budget is exhausted the remaining entries are STILL LISTED by name — adding
- *   descriptions must never silently remove an addressable ordinary skill.
- * - The body is NEVER projected; only the compact description is.
+ * Thin wrapper over the pure `allocateSkillCatalogue` seam. The body is NEVER
+ * projected; only the compact, bounded description is.
  */
 export function formatSkillsCatalogue(
 	entries:
@@ -1510,53 +1776,9 @@ export function formatSkillsCatalogue(
 				disabled: boolean;
 		  }>
 		| undefined,
+	maxChars: number = DEFAULT_SKILL_CATALOGUE_MAX_CHARS,
 ): string | undefined {
-	const addressable = (entries ?? [])
-		.filter((entry) => !entry.disabled)
-		.map((entry) => ({
-			address: entry.id.includes(":") ? entry.id : entry.name,
-			description: entry.description?.trim() || undefined,
-		}))
-		.filter((entry) => entry.address.length > 0)
-		.sort(
-			(a, b) =>
-				a.address.localeCompare(b.address) ||
-				a.description?.localeCompare(b.description ?? "") ||
-				0,
-		);
-	if (addressable.length === 0) {
-		return undefined;
-	}
-	// ACT-CLINEMM-MPS-02-C1: RESERVE the mandatory addressable names and their
-	// separators FIRST, then spend only what remains on descriptions. The name
-	// floor is never traded away for a description, and when the names alone
-	// exceed the budget every name is still listed and NO description is
-	// added (a soft name floor, not a hard total cap).
-	const nameFloor =
-		addressable.reduce((total, entry) => total + entry.address.length, 0) +
-		2 * (addressable.length - 1); // ", "
-	let remaining = MAX_SKILL_CATALOGUE_CHARS - nameFloor;
-	let descriptionsExhausted = remaining < 0;
-	const rendered = addressable.map((entry) => {
-		if (!entry.description || descriptionsExhausted) {
-			return entry.address;
-		}
-		const compact = truncateSplit(
-			entry.description,
-			".",
-			MAX_SKILL_DESCRIPTION_CHARS,
-		);
-		const cost = 3 + compact.length; // " — "
-		if (cost > remaining) {
-			// Deterministic omission policy: from this entry on, only the
-			// addressable name is listed.
-			descriptionsExhausted = true;
-			return entry.address;
-		}
-		remaining -= cost;
-		return `${entry.address} — ${compact}`;
-	});
-	return rendered.join(", ");
+	return allocateSkillCatalogue(entries, maxChars).catalogue;
 }
 
 /**

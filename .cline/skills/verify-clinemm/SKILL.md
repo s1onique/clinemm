@@ -1,6 +1,6 @@
 ---
 name: verify-clinemm
-description: Drive and verify real ClineMM behavior from a cold start — establish verification environment identity, launch or attach to an isolated instance, drive a real task and command job through production seams, retrieve task-correlated evidence (TWL sidecar, Flight Recorder incident availability), evaluate that evidence with deterministic assertions, and clean up only run-owned resources. Use when asked to prove, reproduce, regression-test or capture evidence of ClineMM application behavior (task lifecycle, command jobs, incident evidence, TWL verification) instead of merely asserting that code compiles.
+description: Verify ClineMM behavior from a cold start — establish environment identity, drive a real task and command job through production seams, capture task-correlated evidence (TWL, Flight Recorder), evaluate with deterministic assertions. Use to prove, reproduce or regression-test ClineMM behavior. Not for builds or GUI dogfood.
 ---
 
 # verify-clinemm

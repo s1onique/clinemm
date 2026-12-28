@@ -1,6 +1,6 @@
 ---
 name: clinemm-architecture
-description: Architecture and state-management guide for the ClineMM Cline extension — Core Extension (WebviewProvider → Controller → Task), Webview state (ExtensionStateContext), API provider system, Task execution loop, Plan/Act mode system, context management, MCP integration, and terminal/browser session management. Use when changing or reasoning about extension architecture, controller/task state flow, message streaming, tool execution flow, mode switching, or API request and token management. Not for release/packaging procedures, runtime toolchain setup, or general repository conventions.
+description: Reason about ClineMM extension architecture — controller/task lifecycle and state flow, message streaming, tool routing, Plan/Act mode, completion authority and terminal publication, state ownership. Use when changing extension architecture. Not for packaging or host setup.
 metadata:
   references: architecture
 ---

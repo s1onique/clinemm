@@ -618,54 +618,73 @@ describe("R4 — catalogue budget reserves the addressable names first", () => {
 		expect(rendered).not.toContain(" — ");
 	});
 
-	it("descriptions never push the catalogue past 1200 when the name floor fits", () => {
+	it("fair allocation at an explicit 1200 budget is names-only when the minimum reserve is infeasible", () => {
+		// floor 798; minimum reserve for 20 descriptions = 20*(3+32) = 700, but
+		// only 1200 - 798 = 402 remains. Symmetric degradation -> no description
+		// is emitted, and NO address is lost (name floor conserved exactly).
+		const rendered = formatSkillsCatalogue(r4Entries(true), 1200) ?? "";
+		expect(rendered.length).toBe(798);
+		expect(rendered).not.toContain(" — ");
+		expect(catalogueAddresses(rendered)).toEqual(EXPECTED_R4_ORDER);
+	});
+
+	it("fair allocation at the default 4096 budget describes every entry within budget", () => {
 		const rendered = formatSkillsCatalogue(r4Entries(true)) ?? "";
-		// TARGET (RED at 0ef43ea05): the described render was 1622 chars.
-		expect(rendered.length).toBeLessThanOrEqual(1200);
+		expect(rendered.length).toBeLessThanOrEqual(4096);
 		expect(rendered.length).toBeGreaterThanOrEqual(798);
 		// Every address is still present, exactly once, in deterministic order.
 		expect(catalogueAddresses(rendered)).toEqual(EXPECTED_R4_ORDER);
-		// At least one description survives inside the remaining budget.
-		expect(rendered).toContain(" — ");
-		// No body ever leaks and no description exceeds the per-item cap.
+		// No alphabetical starvation: EVERY entry receives a description.
+		expect(catalogueSegments(rendered).every((s) => s.includes(" — "))).toBe(
+			true,
+		);
+		// No body ever leaks and no description exceeds the new per-item cap (240).
 		for (const segment of catalogueSegments(rendered)) {
 			const [, description] = segment.split(" — ");
 			if (description !== undefined) {
-				expect(description.length).toBeLessThanOrEqual(100);
+				expect(description.length).toBeLessThanOrEqual(240);
 			}
 		}
 	});
 
-	it("a description that exactly fills the remaining budget is admitted", () => {
+	it("a description that exactly fills an explicit budget is admitted", () => {
 		const address = "z".repeat(1097);
-		const rendered = formatSkillsCatalogue([
-			{
-				id: address,
-				name: address,
-				description: "q".repeat(200),
-				disabled: false,
-			},
-		]);
+		const rendered = formatSkillsCatalogue(
+			[
+				{
+					id: address,
+					name: address,
+					description: "q".repeat(200),
+					disabled: false,
+				},
+			],
+			1200,
+		);
 		expect(rendered).toBeDefined();
-		// 1097 (address) + 3 (" — ") + 100 (compact description) == 1200.
+		// 1097 (address) + 3 (" — ") + 100 (granted description) == 1200.
 		expect((rendered ?? "").length).toBe(1200);
 		expect(rendered).toContain(" — ");
 	});
 
-	it("a description that overflows the remaining budget is omitted, not the address", () => {
+	it("a description withheld by an infeasible reserve still keeps the address", () => {
 		const address = "z".repeat(1098);
-		const rendered = formatSkillsCatalogue([
-			{
-				id: address,
-				name: address,
-				description: "q".repeat(200),
-				disabled: false,
-			},
-		]);
+		// floor 1098; reserve 3+32 = 35; budget 1132 leaves only 34 -> infeasible
+		// -> names-only, the address is never lost.
+		const rendered = formatSkillsCatalogue(
+			[
+				{
+					id: address,
+					name: address,
+					description: "q".repeat(200),
+					disabled: false,
+				},
+			],
+			1132,
+		);
 		expect(rendered).toBe(address);
 	});
 
-	it("when the name floor alone exceeds the budget every name is kept and no description is added", () => {
+	it("when the name floor alone exceeds an explicit budget every name is kept and no description is added", () => {
 		const entries: CatalogueEntry[] = Array.from({ length: 40 }, (_, index) => {
 			const name = `floor-${String(index).padStart(2, "0")}-${"x".repeat(30)}`;
 			return {
@@ -675,7 +694,8 @@ describe("R4 — catalogue budget reserves the addressable names first", () => {
 				disabled: false,
 			};
 		});
-		const rendered = formatSkillsCatalogue(entries) ?? "";
+		// floor 1638 > explicit budget 1200 -> names-only, no description.
+		const rendered = formatSkillsCatalogue(entries, 1200) ?? "";
 		expect(rendered.length).toBeGreaterThan(1200);
 		expect(rendered).not.toContain(" — ");
 		expect(catalogueAddresses(rendered)).toEqual(
