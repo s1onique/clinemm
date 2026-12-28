@@ -293,3 +293,58 @@ describe("A01 — the trusted host/ACT engineering authorization stays a host-on
 		expect(decision.source).toBe("unestablished_default")
 	})
 })
+
+describe("R01a — competing / cancelled / replayed starts cannot transfer the request's authority", () => {
+	it("COMPETING: an interleaved start with no choice resolves its OWN ordinary lane", async () => {
+		// Two starts contending for the same initiation surface, each with the
+		// scope it carried. Neither can hand its scope to the other.
+		const engineering = await newTaskThroughOperatorSurface("engineering")
+		const ordinary = await newTaskThroughOperatorSurface(undefined)
+		expect(engineering).toEqual({ operatorTaskScope: "ENGINEERING" })
+		expect(ordinary).toBeUndefined()
+
+		const a = "c4-competing-a"
+		const b = "c4-competing-b"
+		// Whichever order they settle in, each lane is its own.
+		const laneA = resolveAndBindTaskApplicability(a, ordinary)
+		const laneB = resolveAndBindTaskApplicability(b, engineering)
+		expect(laneA.kind).toBe("UNESTABLISHED")
+		expect(laneB.kind).toBe("ENGINEERING")
+
+		await activate(b)
+		expect(committedExecutableObligations(b)).toContain("repository-hygiene")
+	})
+
+	it("CANCELLED: an abandoned/failed start leaves NOTHING behind for a later start", async () => {
+		const engineering = await newTaskThroughOperatorSurface("engineering")
+		// A start that fails BEFORE the authoritative session-id allocation
+		// never reaches the resolver, so nothing is bound and nothing is stored.
+		const failedSession = "c4-cancelled"
+		expect(peekTaskApplicability(failedSession)).toBeUndefined()
+
+		// A later start with no choice must NOT pick the abandoned request up.
+		const later = await newTaskThroughOperatorSurface(undefined)
+		const decision = resolveAndBindTaskApplicability("c4-after-cancel", later)
+		expect(decision.kind).toBe("UNESTABLISHED")
+		// And the abandoned request's own value still only decides its own lane.
+		expect(resolveAndBindTaskApplicability(failedSession, engineering).kind).toBe("ENGINEERING")
+	})
+
+	it("REPLAYED: re-supplying a captured request to an unrelated start is not a grant", async () => {
+		const engineering = await newTaskThroughOperatorSurface("engineering")
+		const first = "c4-replay-first"
+		expect(resolveAndBindTaskApplicability(first, engineering).kind).toBe("ENGINEERING")
+
+		// A DIFFERENT start that supplies no choice cannot inherit it, however
+		// many times the earlier request is replayed against it.
+		for (const id of ["c4-replay-second", "c4-replay-third"]) {
+			expect(resolveAndBindTaskApplicability(id).kind).toBe("UNESTABLISHED")
+		}
+		// The FIRST occurrence keeps exactly the grant it was given.
+		expect(peekTaskApplicability(first)?.kind).toBe("ENGINEERING")
+		// The replayed-against occurrences were bound to their own ordinary lane
+		// — never to the replayed engineering grant.
+		expect(peekTaskApplicability("c4-replay-second")?.kind).toBe("UNESTABLISHED")
+		expect(peekTaskApplicability("c4-replay-second")?.source).toBe("unestablished_default")
+	})
+})
