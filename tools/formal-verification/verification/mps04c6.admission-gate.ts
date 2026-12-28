@@ -20,7 +20,8 @@
 //   bun mps04c6.admission-gate.ts [--receipt <out.json>]
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { compareRows, parseOracleRows, REGISTERED_CASES } from "./mps04c3.correspondence.ts";
 import {
 	beginSessionSkillExposureObservation,
@@ -33,7 +34,10 @@ import {
 	skillExposureWindowFacts,
 } from "../../../apps/vscode/src/sdk/skill-exposure-coverage.ts";
 
-const REPO = "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth";
+// ACT-CLINEMM-MPS-04-C7 (W1.2 #3): the qualifying subject is resolved from the
+// ACTUAL custodial checkout this gate lives in (never a hardcoded sibling path).
+// `import.meta.dir` = <repo>/tools/formal-verification/verification.
+const REPO = resolve(import.meta.dir ?? process.cwd(), "../../..");
 const MODEL = `${REPO}/tools/formal-verification/verification/mps04.skill-exposure-accounting.dfy`;
 const HARNESS = `${REPO}/tools/formal-verification/verification/mps04c3.correspondence-harness.dfy`;
 const RUNNER = `${REPO}/tools/formal-verification/verification/mps04c3.correspondence.ts`;
@@ -41,6 +45,13 @@ const PRODUCER = `${REPO}/tools/formal-verification/verification/mps04c6.product
 /** ACT-CLINEMM-MPS-04-C6 (W2/N10): the paired non-interference witness (E10). */
 const WITNESS = `${REPO}/apps/vscode/src/sdk/__tests__/mps04c3-i5-e10-paired-differential.test.ts`;
 const WITNESS_REL = "src/sdk/__tests__/mps04c3-i5-e10-paired-differential.test.ts";
+/**
+ * ACT-CLINEMM-MPS-04-C7 (W1.2 #2): the CONNECTED BOUNDARY RECEIVER witness.
+ * Drives the real producer / coordinator publication / restored-transcript
+ * seams and writes the correlated producer/handoff/receiver legs.
+ */
+const BOUNDARY_WITNESS_REL = "src/sdk/__tests__/mps04c7-connected-boundary-receiver.test.ts";
+const BOUNDARY_OUT = "/tmp/mps04c7-boundary-receiver.json";
 const DAFNY = "/run/current-system/sw/bin/dafny";
 const BUN = `${process.env.HOME}/.bun/bin/bun`;
 const ORACLE_DIR = "/tmp/mps04c6-oracle";
@@ -85,11 +96,26 @@ export interface RawNonInterference {
 	readonly failed: number;
 }
 
+/**
+ * ACT-CLINEMM-MPS-04-C7 (W1.2 #2) — ONE correlated boundary leg.
+ *
+ * A leg is no longer a bare row string: it carries the task/session identity,
+ * the FULL material version digest and the produced per-(route, metric)
+ * coverage values (including an honest unknown reason). Admission compares the
+ * three legs for VALUE + IDENTITY equality — never their lengths or nonempty
+ * presence.
+ */
+export interface BoundaryLeg {
+	readonly scopeId: string;
+	readonly versionDigest: string;
+	readonly metricCoverage: string;
+}
+
 /** The CONNECTED boundary trace: producer -> handoff -> receiver value identity. */
 export interface BoundaryTrace {
-	readonly producer: string | null;
-	readonly handoff: string | null;
-	readonly receiver: string | null;
+	readonly producer: BoundaryLeg | null;
+	readonly handoff: BoundaryLeg | null;
+	readonly receiver: BoundaryLeg | null;
 }
 
 export interface GateReceipt {
@@ -137,42 +163,47 @@ function ensureOracleDir(): void {
 	}
 }
 
-/** The CONNECTED boundary trace: a real direct observation -> host cut -> received. */
-export function collectBoundaryTrace(scope: string): BoundaryTrace {
+/**
+ * ACT-CLINEMM-MPS-04-C7 (W1.2 #2) — the CONNECTED boundary trace.
+ *
+ * PREVIOUSLY this fed the observer + submission helper directly, took a host
+ * cut and then used `JSON.parse(JSON.stringify(receipt))` as the "receiver".
+ * A direct helper call plus a serialization round-trip is NOT evidence of
+ * downstream reception, and admission only compared the three strings for
+ * nonempty presence.
+ *
+ * NOW it EXECUTES the connected boundary receiver witness (a real-seam
+ * qualification fixture over the producer / coordinator terminal publication /
+ * restored-transcript carrier) and returns the three CORRELATED legs it
+ * recorded. Each leg carries task/session identity, the FULL version digest and
+ * the per-(route, metric) coverage values (incl. honest unknown reasons). A
+ * missing/failed witness yields null legs and the admission predicate rejects.
+ */
+export function collectBoundaryTrace(): BoundaryTrace {
+	const none: BoundaryTrace = { producer: null, handoff: null, receiver: null };
 	try {
-		releaseSkillExposureCoverage(scope);
-		releaseSkillExposureScope(scope);
-		const observer = beginSessionSkillExposureObservation(scope);
-		if (!observer) return { producer: null, handoff: null, receiver: null };
-		const version = { id: "trace", source: "repository", digest: sha256("BOUNDARY-TRACE-MATERIAL") };
-		observer.observedAttempt({
-			attemptId: `${scope}\u0000call-1`,
-			origin: "model",
-			route: "direct",
-			outcome: "selected",
-			version,
-		});
-		observer.observedLoad({ loadId: `${scope}\u0000call-1`, version, materialDigest: version.digest });
-		recordSkillExposureSubmission(scope, "attempt-1", [
-			{ toolUseId: "call-1", contentDigest: version.digest },
+		rmSync(BOUNDARY_OUT, { force: true });
+		const run = runTool(BUN, [
+			"run",
+			"--cwd",
+			`${REPO}/apps/vscode`,
+			"test:vitest",
+			BOUNDARY_WITNESS_REL,
 		]);
-		const rowText = (rows: ReadonlyArray<{ route: string; metric: string; coverage: string; reason: string }>) =>
-			rows
-				.map((r) => [r.route, r.metric, r.coverage, r.reason].join("/"))
-				.join(";");
-		const facts = skillExposureWindowFacts(scope);
-		const producer = rowText(facts.metricCoverage);
-		const receipt = cutHostSkillExposureReportForSession(scope);
-		const handoff = rowText(receipt.metricCoverage);
-		const restored = JSON.parse(JSON.stringify(receipt)) as typeof receipt;
-		const receiver = rowText(restored.metricCoverage);
+		if (run.status !== 0) return none;
+		if (!existsSync(BOUNDARY_OUT)) return none;
+		const raw = JSON.parse(readFileSync(BOUNDARY_OUT, "utf8")) as {
+			producer?: BoundaryLeg;
+			handoff?: BoundaryLeg;
+			receiver?: BoundaryLeg;
+		};
 		return {
-			producer: producer.length > 0 ? producer : null,
-			handoff: handoff.length > 0 ? handoff : null,
-			receiver: receiver.length > 0 ? receiver : null,
+			producer: raw.producer ?? null,
+			handoff: raw.handoff ?? null,
+			receiver: raw.receiver ?? null,
 		};
 	} catch {
-		return { producer: null, handoff: null, receiver: null };
+		return none;
 	}
 }
 
@@ -197,7 +228,7 @@ export function buildReceipt(): { receipt: GateReceipt; oraclePath: string } {
 	const producerRows = producerRun.out.trim();
 
 	const comparator = compareRows(oracleRows);
-	const boundary = collectBoundaryTrace("MPS04C6:ADMISSION-GATE:BOUNDARY");
+	const boundary = collectBoundaryTrace();
 
 	// ACT-CLINEMM-MPS-04-C6 (W2/N10): EXECUTE the paired non-interference
 	// witness (E10, which carries the never-settling/blocked observer case).
@@ -257,6 +288,38 @@ function withRows(receipt: GateReceipt, rows: string): GateReceipt {
 		oracle: { ...receipt.oracle, rows },
 		comparator: { ok: cmp.ok, compared: cmp.compared, mismatches: cmp.mismatches.length },
 	};
+}
+
+/**
+ * ACT-CLINEMM-MPS-04-C7 (W1.2 #1) — compare the NORMALIZED typed fields of the
+ * consumed producer rows against the consumed oracle rows, per registered key.
+ *
+ * Deterministic and representation-only: the canonical row grammar is the same
+ * for both streams (`parseOracleRows` already enforces field counts), so a
+ * field-by-field comparison over the trimmed tokens is value+identity equality.
+ * Any deviation (a changed value, a changed identity token, a missing/extra
+ * field) is a mismatch.
+ */
+function compareProducerToOracle(
+	oracleRows: ReadonlyArray<{ readonly key: string; readonly fields: readonly string[] }>,
+	producerRows: ReadonlyArray<{ readonly key: string; readonly fields: readonly string[] }>,
+): string[] {
+	const out: string[] = [];
+	const byKey = new Map(producerRows.map((r) => [r.key, r]));
+	for (const o of oracleRows) {
+		const p = byKey.get(o.key);
+		if (!p) {
+			out.push(`${o.key}: missing in producer`);
+			continue;
+		}
+		const width = Math.max(o.fields.length, p.fields.length);
+		for (let i = 0; i < width; i++) {
+			const of = (o.fields[i] ?? "").trim();
+			const pf = (p.fields[i] ?? "").trim();
+			if (of !== pf) out.push(`${o.key}: field ${i} oracle=${of} producer=${pf}`);
+		}
+	}
+	return out;
 }
 
 export function runControls(receipt: GateReceipt, expected: GateExpected): ControlOutcome[] {
@@ -345,6 +408,97 @@ export function runControls(receipt: GateReceipt, expected: GateExpected): Contr
 	record("N08a", "disconnected producer boundary", "boundary-producer-missing", { ...receipt, boundary: { ...receipt.boundary, producer: null } });
 	record("N08b", "disconnected handoff boundary", "boundary-handoff-missing", { ...receipt, boundary: { ...receipt.boundary, handoff: null } });
 	record("N08c", "disconnected receiver/cut boundary", "boundary-receiver-missing", { ...receipt, boundary: { ...receipt.boundary, receiver: null } });
+
+	// -----------------------------------------------------------------------
+	// ACT-CLINEMM-MPS-04-C7 (W1.3) — the admission-integrity negative controls.
+	// These are the two independently-executed false-admission counterexamples
+	// (RED-01/RED-02) turned into permanent rejection tests, plus the
+	// same-defect variants. Each is a CONTROLLED ENVELOPE over the positive
+	// baseline (never a fabricated verifier run).
+	// -----------------------------------------------------------------------
+	const producerLines = receipt.producer.rows.trimEnd().split("\n");
+
+	// C7-N01 — missing producer rows, exit 0, STALE green comparator supplied.
+	record("C7-N01", "producer rows emptied with exit 0 and stale green comparator", "producer-rows-invalid", {
+		...receipt,
+		producer: { exit: 0, rows: "" },
+	});
+
+	// C7-N02 — valid producer roster but ONE changed value; oracle unchanged and
+	// the (stale) green comparator still claims ok.
+	record(
+		"C7-N02",
+		"producer roster valid but one value changed; oracle unchanged, green comparator supplied",
+		"producer-oracle-mismatch",
+		{
+			...receipt,
+			producer: {
+				exit: 0,
+				rows: producerLines
+					.map((l) => (l.startsWith("C06|") ? "C06|0|0|0|7|1|false" : l))
+					.join("\n"),
+			},
+		},
+	);
+
+	// C7-N03 — missing / extra / duplicate / malformed producer row (independent
+	// variants), all still exit 0 with a stale green comparator.
+	record("C7-N03a", "producer missing one registered row", "producer-rows-invalid", {
+		...receipt,
+		producer: { exit: 0, rows: producerLines.filter((l) => !l.startsWith("C07|")).join("\n") },
+	});
+	record("C7-N03b", "producer extra unbound row", "producer-rows-invalid", {
+		...receipt,
+		producer: { exit: 0, rows: `${receipt.producer.rows.trimEnd()}\nC99|0|0|0|0|0|false` },
+	});
+	record("C7-N03c", "producer duplicate row", "producer-rows-invalid", {
+		...receipt,
+		producer: { exit: 0, rows: `${receipt.producer.rows.trimEnd()}\n${producerLines[0]}` },
+	});
+	record("C7-N03d", "producer malformed row", "producer-rows-invalid", {
+		...receipt,
+		producer: {
+			exit: 0,
+			rows: producerLines.map((l) => (l.startsWith("C05|") ? "C05|0|0" : l)).join("\n"),
+		},
+	});
+
+	// C7-N04 — same-length corrupted RECEIVED value, all boundaries nonempty.
+	record("C7-N04", "same-length corrupted receiver metricCoverage value", "boundary-value-mismatch", {
+		...receipt,
+		boundary: {
+			...receipt.boundary,
+			receiver: receipt.boundary.receiver
+				? {
+						...receipt.boundary.receiver,
+						metricCoverage: "x".repeat(receipt.boundary.receiver.metricCoverage.length),
+					}
+				: null,
+		},
+	});
+
+	// C7-N05 — changed handoff identity (same-length digest corruption) with the
+	// receiver otherwise valid.
+	record("C7-N05", "changed handoff versionDigest (same length), receiver otherwise valid", "boundary-identity-mismatch", {
+		...receipt,
+		boundary: {
+			...receipt.boundary,
+			handoff: receipt.boundary.handoff
+				? {
+						...receipt.boundary.handoff,
+						versionDigest: "0".repeat(receipt.boundary.handoff.versionDigest.length),
+					}
+				: null,
+		},
+	});
+
+	// C7-N06 — the connected boundary witness is NOT actually exercised (the
+	// receiver leg disconnected), despite plausible-looking remaining output.
+	// This models a substituted JSON receipt with no real downstream reception.
+	record("C7-N06", "connected receiver leg disconnected (no real downstream reception)", "boundary-receiver-missing", {
+		...receipt,
+		boundary: { ...receipt.boundary, receiver: null },
+	});
 
 	// N09 — dropped loss flag / false complete / dropped surviving metric.
 	// The comparator compares against the REAL production rows, so a dropped
@@ -479,15 +633,43 @@ export function admit(receipt: GateReceipt, expected: GateExpected): AdmissionRe
 	// N07 — exact fixed roster, grammar, multiplicity and field comparison.
 	const parsed = parseOracleRows(receipt.oracle.rows, expected.roster);
 	if (!parsed.ok) c.push("roster-rows-invalid");
+
+	// ACT-CLINEMM-MPS-04-C7 (W1.2 #1): CONSUME the ACTUAL raw producer subprocess
+	// output. Parse it against the frozen roster and compare the normalized typed
+	// fields per key to the actual oracle rows. A stale green `comparator` flag or
+	// a value-only count can never substitute for the consumed producer bytes.
+	const parsedProducer = parseOracleRows(receipt.producer.rows, expected.roster);
+	if (!parsedProducer.ok) c.push("producer-rows-invalid");
+	if (parsed.ok && parsedProducer.ok) {
+		const producerMismatches = compareProducerToOracle(parsed.rows, parsedProducer.rows);
+		if (producerMismatches.length > 0) c.push("producer-oracle-mismatch");
+	}
+
 	// The production comparison (real seams) must be green and complete.
 	if (!receipt.comparator.ok) c.push("comparator-not-green");
 	if (receipt.comparator.mismatches !== 0) c.push("comparator-mismatch");
 	if (receipt.comparator.compared !== expected.roster.length) c.push("comparator-roster-count-mismatch");
 
-	// N08 — the CONNECTED boundary trace must be present (producer/handoff/receiver).
-	if (receipt.boundary.producer === null || receipt.boundary.producer.length === 0) c.push("boundary-producer-missing");
-	if (receipt.boundary.handoff === null || receipt.boundary.handoff.length === 0) c.push("boundary-handoff-missing");
-	if (receipt.boundary.receiver === null || receipt.boundary.receiver.length === 0) c.push("boundary-receiver-missing");
+	// N08 + C7 (W1.2 #2) — the CONNECTED boundary trace must be PRESENT and
+	// CORRELATED: identity (task/session + full version digest) and the produced
+	// metric values (incl. honest unknown reasons) must agree across the
+	// producer / handoff / receiver legs. Presence alone is never enough.
+	const bp = receipt.boundary.producer;
+	const bh = receipt.boundary.handoff;
+	const br = receipt.boundary.receiver;
+	if (bp === null || bp.scopeId.length === 0 || bp.versionDigest.length === 0 || bp.metricCoverage.length === 0)
+		c.push("boundary-producer-missing");
+	if (bh === null || bh.scopeId.length === 0 || bh.versionDigest.length === 0 || bh.metricCoverage.length === 0)
+		c.push("boundary-handoff-missing");
+	if (br === null || br.scopeId.length === 0 || br.versionDigest.length === 0 || br.metricCoverage.length === 0)
+		c.push("boundary-receiver-missing");
+	if (bp !== null && bh !== null && br !== null) {
+		if (bp.scopeId !== bh.scopeId || bh.scopeId !== br.scopeId) c.push("boundary-identity-mismatch");
+		if (bp.versionDigest !== bh.versionDigest || bh.versionDigest !== br.versionDigest)
+			c.push("boundary-identity-mismatch");
+		if (bp.metricCoverage !== bh.metricCoverage || bh.metricCoverage !== br.metricCoverage)
+			c.push("boundary-value-mismatch");
+	}
 
 	// N10 — the EXECUTED paired non-interference witness must have run green:
 	// a blocked/never-settling observer may never add a hold, remove the
@@ -532,7 +714,7 @@ function main(): number {
 		`COMPARATOR ok=${receipt.comparator.ok} compared=${receipt.comparator.compared} mismatches=${receipt.comparator.mismatches}`,
 	);
 	console.log(
-		`BOUNDARY producer=${receipt.boundary.producer ? receipt.boundary.producer.length : 0} handoff=${receipt.boundary.handoff ? receipt.boundary.handoff.length : 0} receiver=${receipt.boundary.receiver ? receipt.boundary.receiver.length : 0}`,
+		`BOUNDARY producer=${receipt.boundary.producer ? "present" : "MISSING"} handoff=${receipt.boundary.handoff ? "present" : "MISSING"} receiver=${receipt.boundary.receiver ? "present" : "MISSING"} scope=${receipt.boundary.producer?.scopeId ?? ""} digest=${receipt.boundary.producer?.versionDigest ?? ""}`,
 	);
 	console.log(
 		`NON_INTERFERENCE exit=${String(receipt.nonInterference.exit)} passed=${receipt.nonInterference.passed} failed=${receipt.nonInterference.failed}`,
@@ -562,7 +744,15 @@ function main(): number {
 						verify: receipt.verify,
 						audit: receipt.audit,
 						translate: receipt.translate,
-						oracle: { exit: receipt.oracle.exit, rowCount: receipt.oracle.rows.split("\n").filter((l) => l.length > 0).length },
+						oracle: {
+							exit: receipt.oracle.exit,
+							// ACT-CLINEMM-MPS-04-C7 (W1.2 #3): retain the RAW oracle
+							// row bytes + digest so admission can be independently
+							// replayed. rowCount alone is never sufficient.
+							rows: receipt.oracle.rows,
+							rowCount: receipt.oracle.rows.split("\n").filter((l) => l.length > 0).length,
+							rowsSha256: sha256(receipt.oracle.rows),
+						},
 						producer: receipt.producer,
 						comparator: receipt.comparator,
 						boundary: receipt.boundary,
