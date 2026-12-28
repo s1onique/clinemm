@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import type { HistoryItem } from "@shared/HistoryItem"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { StateManager } from "@/core/storage/StateManager"
@@ -5,6 +8,7 @@ import { isDirectory } from "@/utils/fs"
 import { PROVIDER_FAILURE_ERROR_TYPE, PROVIDER_FAILURE_PHASE } from "./provider-failure-telemetry"
 import { SdkTaskStartCoordinator, type SdkTaskStartCoordinatorOptions } from "./sdk-task-start-coordinator"
 import { TaskOperationFence } from "./task-operation-fence"
+import { peekTaskApplicability } from "./task-work-ledger/task-applicability"
 
 vi.mock("@/shared/services/Logger", () => ({
 	Logger: {
@@ -22,6 +26,52 @@ describe("SdkTaskStartCoordinator", () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
 		vi.mocked(isDirectory).mockResolvedValue(false)
+	})
+
+	// ACT-CLINEMM-TWL-TAC-01-C4 (R01a) — THE AUTHORITATIVE ALLOCATION POINT
+	// CONSUMES THE PER-REQUEST APPLICABILITY (THE C3 REQUEST-SCOPED TRANSPORT).
+	it("R01a: the authoritative session-id allocation point binds the per-request applicability", async () => {
+		const scratch = mkdtempSync(join(tmpdir(), "twl-tac01-c4-r01a-coordinator-"))
+		const previousClineDir = process.env.CLINE_DIR
+		process.env.CLINE_DIR = scratch
+		try {
+			const { coordinator } = makeCoordinator()
+			const sessionId = await coordinator.initTask(
+				"authorized engineering work",
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				{ operatorTaskScope: "ENGINEERING" },
+			)
+			expect(sessionId).toEqual(expect.any(String))
+			const bound = peekTaskApplicability(sessionId)
+			expect(bound?.kind).toBe("ENGINEERING")
+			expect(bound?.source).toBe("operator_task_scope")
+		} finally {
+			if (previousClineDir === undefined) delete process.env.CLINE_DIR
+			else process.env.CLINE_DIR = previousClineDir
+			rmSync(scratch, { recursive: true, force: true })
+		}
+	})
+
+	it("R01a: an ABSENT per-request applicability resolves UNESTABLISHED at the allocation point", async () => {
+		const scratch = mkdtempSync(join(tmpdir(), "twl-tac01-c4-r01a-coordinator-"))
+		const previousClineDir = process.env.CLINE_DIR
+		process.env.CLINE_DIR = scratch
+		try {
+			const { coordinator } = makeCoordinator()
+			const sessionId = await coordinator.initTask("an ordinary task")
+			expect(sessionId).toEqual(expect.any(String))
+			const bound = peekTaskApplicability(sessionId)
+			expect(bound?.kind).toBe("UNESTABLISHED")
+			expect(bound?.source).toBe("unestablished_default")
+		} finally {
+			if (previousClineDir === undefined) delete process.env.CLINE_DIR
+			else process.env.CLINE_DIR = previousClineDir
+			rmSync(scratch, { recursive: true, force: true })
+		}
 	})
 
 	it("starts the session and sends the first prompt inside one tracked session start", async () => {
