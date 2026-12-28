@@ -3102,6 +3102,30 @@ export class SdkSessionEventCoordinator {
 		if (report !== undefined) {
 			target.terminalTelemetryReport = report
 		}
+		// ACT-CLINEMM-MPS-04-C3 (I4f) — the OPTIONAL host-generated skill-exposure
+		// section on the SAME incumbent abnormal terminal row.
+		//
+		// It is an independent optional sibling of the ledger telemetry: it does
+		// NOT require TWL, it never touches the row's `text` (so the model- and
+		// host-authored failure message stays byte-identical), it is bound to
+		// `subjectSessionId` (the session the failure belongs to, not "the active
+		// session"), and it is stamped at most ONCE per row because a row that
+		// already carries a section is skipped.
+		//
+		// The window-completeness fact stays `false`: this ACT has no route
+		// coverage authority yet, so the published section is the honest
+		// `unavailable` state with NULL totals — never a fabricated zero. The cut
+		// freezes and releases the scope here, and it never throws, awaits or does
+		// I/O, so a broken observer cannot change a failed run's outcome.
+		if (target.skillExposureReport === undefined) {
+			try {
+				target.skillExposureReport = cutSkillExposureReportForSession(subjectSessionId, {
+					windowComplete: false,
+				})
+			} catch {
+				/* observation must not change the failure outcome */
+			}
+		}
 	}
 
 	private async checkElmCompletionAuthority(writerId: TurnStateWriterId): Promise<boolean> {
