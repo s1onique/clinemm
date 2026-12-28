@@ -1,0 +1,12 @@
+TAC-M09.dfy(406,2): Error: a postcondition could not be proved on this return path
+    |
+406 |   { }
+    |   ^
+
+TAC-M09.dfy(389,27): Related location: this is the postcondition that could not be proved
+    |
+389 |       M.CauseOf(M.Nothing) == 0 &&
+    |                            ^^
+
+
+Dafny program verifier finished with 20 verified, 1 error

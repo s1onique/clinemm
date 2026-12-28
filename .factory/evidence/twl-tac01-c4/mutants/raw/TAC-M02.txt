@@ -1,0 +1,32 @@
+TAC-M02.dfy(311,2): Error: a postcondition could not be proved on this return path
+    |
+311 |   { }
+    |   ^
+
+TAC-M02.dfy(296,67): Related location: this is the postcondition that could not be proved
+    |
+296 |       M.AutomaticChecks(M.Resolve(M.Request(M.Nothing, false)), 3) == 0 &&
+    |                                                                    ^^
+
+TAC-M02.dfy(329,2): Error: a postcondition could not be proved on this return path
+    |
+329 |   { }
+    |   ^
+
+TAC-M02.dfy(323,87): Related location: this is the postcondition that could not be proved
+    |
+323 |       M.AutomaticChecks(M.ApplicabilityDecision(M.AnswerOnly, M.OperatorTaskScope), 2) == 0 &&
+    |                                                                                        ^^
+
+TAC-M02.dfy(451,2): Error: a postcondition could not be proved on this return path
+    |
+451 |   { }
+    |   ^
+
+TAC-M02.dfy(450,65): Related location: this is the postcondition that could not be proved
+    |
+450 |         M.FreshInitiation, M.AnswerDelivery, true, true)).checks == 0
+    |                                                                  ^^
+
+
+Dafny program verifier finished with 17 verified, 3 errors

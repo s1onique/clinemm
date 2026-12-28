@@ -1,0 +1,12 @@
+TAC-M12.dfy(451,2): Error: a postcondition could not be proved on this return path
+    |
+451 |   { }
+    |   ^
+
+TAC-M12.dfy(436,7): Related location: this is the postcondition that could not be proved
+    |
+436 |       (forall a: M.AuthorityInputs, t1: M.Telemetry, t2: M.Telemetry ::
+    |        ^^^^^^
+
+
+Dafny program verifier finished with 20 verified, 1 error

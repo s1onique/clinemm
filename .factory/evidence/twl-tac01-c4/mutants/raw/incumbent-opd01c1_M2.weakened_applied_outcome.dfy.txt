@@ -1,0 +1,22 @@
+mutants/opd01c1_M2.weakened_applied_outcome.dfy(31,2): Error: a postcondition could not be proved on this return path
+   |
+31 |   { }
+   |   ^
+
+mutants/opd01c1_M2.weakened_applied_outcome.dfy(30,41): Related location: this is the postcondition that could not be proved
+   |
+30 |     ensures ClassifyM2(RequestOnly(run)) == Unavailable
+   |                                          ^^
+
+mutants/opd01c1_M2.weakened_applied_outcome.dfy(36,2): Error: a postcondition could not be proved on this return path
+   |
+36 |   { }
+   |   ^
+
+mutants/opd01c1_M2.weakened_applied_outcome.dfy(35,66): Related location: this is the postcondition that could not be proved
+   |
+35 |     ensures ClassifyM2(Applied(run, RuntimeControlledStop, 0, 0)) != StagnationExhausted
+   |                                                                   ^^
+
+
+Dafny program verifier finished with 1 verified, 2 errors

@@ -1,0 +1,12 @@
+TAC-M07.dfy(353,2): Error: a postcondition could not be proved on this return path
+    |
+353 |   { }
+    |   ^
+
+TAC-M07.dfy(338,7): Related location: this is the postcondition that could not be proved
+    |
+338 |       (forall o: M.AnswerObservation, refOcc: nat, reqOwner: nat, reqCondition: M.ConditionKind, reqEpoch: nat :: M.ResolveAnswerRef(M.Just(o), refOcc, reqOwner, reqCondition, reqEpoch) ==> (o.accepted && o.nonempty && o.current && o.occurrence == refOcc && o.owner == reqOwner && o.epoch == reqEpoch && o.condition == M.AnswerDelivery && reqCondition == M.AnswerDelivery)) &&
+    |        ^^^^^^
+
+
+Dafny program verifier finished with 20 verified, 1 error

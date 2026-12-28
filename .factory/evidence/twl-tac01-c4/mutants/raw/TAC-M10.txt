@@ -1,0 +1,12 @@
+TAC-M10.dfy(406,2): Error: a postcondition could not be proved on this return path
+    |
+406 |   { }
+    |   ^
+
+TAC-M10.dfy(397,97): Related location: this is the postcondition that could not be proved
+    |
+397 |       M.ComposeCause(2, M.Just(M.StopEvidence(M.RuntimeControlledStop, M.CompletionGate, true))) == 2 &&
+    |                                                                                                  ^^
+
+
+Dafny program verifier finished with 20 verified, 1 error

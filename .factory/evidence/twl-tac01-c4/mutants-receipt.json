@@ -1,0 +1,317 @@
+{
+  "act": "ACT-CLINEMM-TWL-TAC-01-C4",
+  "item": "c4-mutants",
+  "tool": {
+    "dafny": "4.11.0"
+  },
+  "subject": {
+    "model": "tools/formal-verification/verification/twl-tac01.task-applicability-and-conversational-completion.dfy",
+    "modelSha256": "5dad65ebdb9fc08756e7ab56f4e82c06c057d2a11e5d5a8955492c6eb96a119a",
+    "incumbentModel": "tools/formal-verification/verification/opd01c1.pause-occurrence-authority.dfy",
+    "incumbentModelSha256": "79ec39aa5437335ef612e7b95e10d7d9469ad83541b865084ea0d17da879163b"
+  },
+  "baseline": {
+    "clean": true,
+    "exit": 0,
+    "verified": 21,
+    "errors": 0,
+    "summary": "Dafny program verifier finished with 21 verified, 0 errors"
+  },
+  "totals": {
+    "mutants": 17,
+    "killed": 17,
+    "survived": 0,
+    "invalid": 0,
+    "notRunOrTimeout": 0,
+    "incumbents": 3,
+    "incumbentsRejected": 3
+  },
+  "mutants": [
+    {
+      "id": "TAC-M01",
+      "property": "F01",
+      "fault": "an absent per-request grant is treated as ENGINEERING authority",
+      "disposition": "KILLED_AS_INTENDED",
+      "exit": 4,
+      "verified": 19,
+      "errors": 2,
+      "summary": "Dafny program verifier finished with 19 verified, 2 errors",
+      "failingLemmas": [
+        "F01_TrustedPerRequestScopeOnly",
+        "F07_OptionalTelemetryIndependence"
+      ],
+      "mutantSha256": "e419d32fa3bb667146578006955a3ebf57ea275862e56070a29ef3697b4a4e16",
+      "findOccurrences": 1
+    },
+    {
+      "id": "TAC-M02",
+      "property": "F01",
+      "fault": "every task schedules automatic checks regardless of applicability",
+      "disposition": "KILLED_AS_INTENDED",
+      "exit": 4,
+      "verified": 17,
+      "errors": 3,
+      "summary": "Dafny program verifier finished with 17 verified, 3 errors",
+      "failingLemmas": [
+        "F01_TrustedPerRequestScopeOnly",
+        "F02_CommittedObligationsAndConflict",
+        "F07_OptionalTelemetryIndependence"
+      ],
+      "mutantSha256": "c91e08a98b66e5ae450bc92c667c9d91be204930b7b01e734efc816796a51778",
+      "findOccurrences": 1
+    },
+    {
+      "id": "TAC-M03",
+      "property": "F01",
+      "fault": "singular/plural selection bypasses the bound engineering grant",
+      "disposition": "KILLED_AS_INTENDED",
+      "exit": 4,
+      "verified": 20,
+      "errors": 1,
+      "summary": "Dafny program verifier finished with 20 verified, 1 error",
+      "failingLemmas": [
+        "F01_TrustedPerRequestScopeOnly"
+      ],
+      "mutantSha256": "811209b107ca6e35bbb78b5f6cd2e098851988e248a2ce6f0305e72615e63390",
+      "findOccurrences": 1
+    },
+    {
+      "id": "TAC-M03a",
+      "property": "F01/F02",
+      "fault": "restore re-resolves the request instead of conserving the committed scope",
+      "disposition": "KILLED_AS_INTENDED",
+      "exit": 4,
+      "verified": 20,
+      "errors": 1,
+      "summary": "Dafny program verifier finished with 20 verified, 1 error",
+      "failingLemmas": [
+        "F01_TrustedPerRequestScopeOnly"
+      ],
+      "mutantSha256": "bfe47ea9dbd2873588154eae299fb688aeac8bdbf94e195e056f2d4eb6de236d",
+      "findOccurrences": 1
+    },
+    {
+      "id": "TAC-M03b",
+      "property": "F01",
+      "fault": "an ownerless (missing) release clears the live binding",
+      "disposition": "KILLED_AS_INTENDED",
+      "exit": 4,
+      "verified": 20,
+      "errors": 1,
+      "summary": "Dafny program verifier finished with 20 verified, 1 error",
+      "failingLemmas": [
+        "F01_TrustedPerRequestScopeOnly"
+      ],
+      "mutantSha256": "7a87a1a9332a50d7c7add541c6ece4cbd583d946dca8aea21e63cb62c7ec35d5",
+      "findOccurrences": 1
+    },
+    {
+      "id": "TAC-M03c",
+      "property": "F01",
+      "fault": "a later start overwrites an already-bound grant instead of conserving it",
+      "disposition": "KILLED_AS_INTENDED",
+      "exit": 4,
+      "verified": 20,
+      "errors": 1,
+      "summary": "Dafny program verifier finished with 20 verified, 1 error",
+      "failingLemmas": [
+        "F01_TrustedPerRequestScopeOnly"
+      ],
+      "mutantSha256": "bdc1d49d2009b0f03478e1a648a0f8b4d9e128a099489c2befc4315218d89d88",
+      "findOccurrences": 1
+    },
+    {
+      "id": "TAC-M03d",
+      "property": "F01",
+      "fault": "equal-valued distinct owners are treated as the same owner",
+      "disposition": "KILLED_AS_INTENDED",
+      "exit": 4,
+      "verified": 20,
+      "errors": 1,
+      "summary": "Dafny program verifier finished with 20 verified, 1 error",
+      "failingLemmas": [
+        "F01_TrustedPerRequestScopeOnly"
+      ],
+      "mutantSha256": "71ef36e95a82c970b81c81f5b467999e2a6b9f963ea6a533a6e74087d9ce8994",
+      "findOccurrences": 1
+    },
+    {
+      "id": "TAC-M04",
+      "property": "F02",
+      "fault": "a no-command answer-only scope erases committed obligations",
+      "disposition": "KILLED_AS_INTENDED",
+      "exit": 4,
+      "verified": 20,
+      "errors": 1,
+      "summary": "Dafny program verifier finished with 20 verified, 1 error",
+      "failingLemmas": [
+        "F02_CommittedObligationsAndConflict"
+      ],
+      "mutantSha256": "9d352454d9c50191cbd524aee10d37cf3f8281e3b37d7d5fa9d61acd8d1965dd",
+      "findOccurrences": 1
+    },
+    {
+      "id": "TAC-M05",
+      "property": "F02",
+      "fault": "qualified completion is admitted with no settled evidence",
+      "disposition": "KILLED_AS_INTENDED",
+      "exit": 4,
+      "verified": 20,
+      "errors": 1,
+      "summary": "Dafny program verifier finished with 20 verified, 1 error",
+      "failingLemmas": [
+        "F02_CommittedObligationsAndConflict"
+      ],
+      "mutantSha256": "b170ca0c0e6b73470b4cac3b725aa35a7ef8498d26829d83b5c2c29b429c8930",
+      "findOccurrences": 1
+    },
+    {
+      "id": "TAC-M06",
+      "property": "F03",
+      "fault": "an unaccepted (intermediate) candidate is admitted as accepted",
+      "disposition": "KILLED_AS_INTENDED",
+      "exit": 4,
+      "verified": 20,
+      "errors": 1,
+      "summary": "Dafny program verifier finished with 20 verified, 1 error",
+      "failingLemmas": [
+        "F03_AcceptedAnswerOccurrenceEvidence"
+      ],
+      "mutantSha256": "b880eb6df1ca8036592e7ea2dccaf38077ec210eb34372e3cd5e736c57da8034",
+      "findOccurrences": 1
+    },
+    {
+      "id": "TAC-M07",
+      "property": "F03/F04",
+      "fault": "current-ness, owner and epoch are ignored when resolving the accepted occurrence",
+      "disposition": "KILLED_AS_INTENDED",
+      "exit": 4,
+      "verified": 20,
+      "errors": 1,
+      "summary": "Dafny program verifier finished with 20 verified, 1 error",
+      "failingLemmas": [
+        "F03_AcceptedAnswerOccurrenceEvidence"
+      ],
+      "mutantSha256": "9f77b21581667e00c93b4aa5d3269112928cef473d8e7f9c1ebc615cd71e1e4f",
+      "findOccurrences": 1
+    },
+    {
+      "id": "TAC-M08",
+      "property": "F04",
+      "fault": "a transcript discharges an artifact/machine/engineering condition",
+      "disposition": "KILLED_AS_INTENDED",
+      "exit": 4,
+      "verified": 19,
+      "errors": 2,
+      "summary": "Dafny program verifier finished with 19 verified, 2 errors",
+      "failingLemmas": [
+        "F03_AcceptedAnswerOccurrenceEvidence",
+        "F04_SemanticDeliveryConditionAndDependencies"
+      ],
+      "mutantSha256": "32e440c857f90b0663cb0cd29b693e1571b75428f03136f40a9cf514e187f22e",
+      "findOccurrences": 1
+    },
+    {
+      "id": "TAC-M08b",
+      "property": "F04",
+      "fault": "semantic settlement ignores unresolved mandatory dependencies",
+      "disposition": "KILLED_AS_INTENDED",
+      "exit": 4,
+      "verified": 20,
+      "errors": 1,
+      "summary": "Dafny program verifier finished with 20 verified, 1 error",
+      "failingLemmas": [
+        "F04_SemanticDeliveryConditionAndDependencies"
+      ],
+      "mutantSha256": "6382c072690d0c1fda4da4b3a52ec38fdd65cf56d63ed74354a190b88594ad34",
+      "findOccurrences": 1
+    },
+    {
+      "id": "TAC-M09",
+      "property": "F05",
+      "fault": "unknown stop evidence is projected as completion_hold_dead_end",
+      "disposition": "KILLED_AS_INTENDED",
+      "exit": 4,
+      "verified": 20,
+      "errors": 1,
+      "summary": "Dafny program verifier finished with 20 verified, 1 error",
+      "failingLemmas": [
+        "F05_AppliedCompletionDeadEndCause"
+      ],
+      "mutantSha256": "fc7fd783226a9d107883f40b217df03da2c007781e3bbfd7116a4f298390f1ce",
+      "findOccurrences": 1
+    },
+    {
+      "id": "TAC-M10",
+      "property": "F05",
+      "fault": "a later evaluation overwrites the earlier conserved pause cause",
+      "disposition": "KILLED_AS_INTENDED",
+      "exit": 4,
+      "verified": 20,
+      "errors": 1,
+      "summary": "Dafny program verifier finished with 20 verified, 1 error",
+      "failingLemmas": [
+        "F05_AppliedCompletionDeadEndCause"
+      ],
+      "mutantSha256": "1a9fcf3b4a8b0bd956927763884e1c58b95ce76b6fbaa2c23bb37b153aeb6bf5",
+      "findOccurrences": 1
+    },
+    {
+      "id": "TAC-M11",
+      "property": "F05/F06",
+      "fault": "a controlled non-success publishes a row without the commit",
+      "disposition": "KILLED_AS_INTENDED",
+      "exit": 4,
+      "verified": 19,
+      "errors": 2,
+      "summary": "Dafny program verifier finished with 19 verified, 2 errors",
+      "failingLemmas": [
+        "F03_AcceptedAnswerOccurrenceEvidence",
+        "F06_C10PrecedenceAndSinglePublication"
+      ],
+      "mutantSha256": "6c15f942700fb89f33732aa9cf9b0d7dcb652e12db2db99843e3a274bf1fcf95",
+      "findOccurrences": 1
+    },
+    {
+      "id": "TAC-M12",
+      "property": "F07",
+      "fault": "an optional telemetry disposition changes the authority outcome",
+      "disposition": "KILLED_AS_INTENDED",
+      "exit": 4,
+      "verified": 20,
+      "errors": 1,
+      "summary": "Dafny program verifier finished with 20 verified, 1 error",
+      "failingLemmas": [
+        "F07_OptionalTelemetryIndependence"
+      ],
+      "mutantSha256": "7d0275317aaad8d7e2a037a4dc63f6c566846e971b43bf1b51dd606962e1e2d3",
+      "findOccurrences": 1
+    }
+  ],
+  "incumbents": [
+    {
+      "name": "opd01c1_M1.session_only_lookup.dfy",
+      "disposition": "REJECTED_AS_INTENDED",
+      "exit": 4,
+      "errors": 1,
+      "summary": "Dafny program verifier finished with 0 verified, 1 error",
+      "sha256": "01611ad78866ba839aa5a51a46f90ba812c0cc5d3b60bdf1f2e514dbdc2df2d9"
+    },
+    {
+      "name": "opd01c1_M2.weakened_applied_outcome.dfy",
+      "disposition": "REJECTED_AS_INTENDED",
+      "exit": 4,
+      "errors": 2,
+      "summary": "Dafny program verifier finished with 1 verified, 2 errors",
+      "sha256": "40e3f0246bdd81ce1988506c5213f87361768930644169d5c0219e86f8c668e0"
+    },
+    {
+      "name": "opd01c1_M3.always_unavailable.dfy",
+      "disposition": "REJECTED_AS_INTENDED",
+      "exit": 4,
+      "errors": 1,
+      "summary": "Dafny program verifier finished with 0 verified, 1 error",
+      "sha256": "1e55caa1d2d6adee9064f619e19f4900cf224e551163045ec5e934d096e97196"
+    }
+  ]
+}
