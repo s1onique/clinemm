@@ -48,7 +48,12 @@ import {
 	isUserOnlySkillInvocation,
 	type SkillInvocationMode,
 } from "../../extensions/config/skill-invocation-mode";
-import { formatSkillInvocation } from "../../extensions/config/user-instruction-plugin";
+import {
+	formatSkillInvocation,
+	skillSourceCategory,
+	type SkillInvocationObserver,
+} from "../../extensions/config/user-instruction-plugin";
+import { sha256HexUtf8 } from "../../extensions/config/skill-exposure-telemetry";
 import type { ToolExecutors } from "../../extensions/tools";
 import {
 	createSkillsTool,
@@ -313,10 +318,29 @@ function configuredSkills(
 function createSnapshotSkillsExecutor(
 	snapshot: UserInstructionSnapshot,
 	allowedSkillNames?: ReadonlyArray<string>,
+	observer?: SkillInvocationObserver,
 ): SkillsExecutorWithMetadata {
+	// ACT-CLINEMM-MPS-04-C3 (I4j): the OPTIONAL, failure-isolated observation
+	// sink for the HUB route. Same discipline as the direct executor: with no
+	// observer attached nothing is hashed or allocated, and an observer fault
+	// can never change the text this executor returns.
+	const recordSafely = (fn: () => void): void => {
+		try {
+			fn();
+		} catch {
+			// Observation MUST NOT change the tool outcome.
+		}
+	};
 	const executor: SkillsExecutorWithMetadata = (async (skillName, args) => {
 		const normalized = normalizeSkillToken(skillName);
 		if (!normalized) {
+			recordSafely(() =>
+				observer?.observedAttempt({
+					origin: "model",
+					route: "hub",
+					outcome: "not-found",
+				}),
+			);
 			return "Missing skill name.";
 		}
 		const entries = configuredSkills(snapshot, allowedSkillNames);
@@ -342,12 +366,51 @@ function createSnapshotSkillsExecutor(
 			// ADMISSION IS EVALUATED AFTER RESOLUTION. The identity was already
 			// decided above, so an ineligible match refuses terminally.
 			if (selected.disabled) {
+				recordSafely(() =>
+					observer?.observedAttempt({
+						origin: "model",
+						route: "hub",
+						outcome: "disabled",
+					}),
+				);
 				return `Skill "${skillName}" is configured but disabled.`;
 			}
 			if (isUserOnlySkillInvocation(selected.invocationMode)) {
+				recordSafely(() =>
+					observer?.observedAttempt({
+						origin: "model",
+						route: "hub",
+						outcome: "denied-user-only",
+					}),
+				);
 				return `Skill "${skillName}" is available only through an explicit user invocation.`;
 			}
-			return formatSkillInvocation(selected.skill as SkillConfig, args);
+			const material = formatSkillInvocation(selected.skill as SkillConfig, args);
+			// ACT-CLINEMM-MPS-04-C3 (I4j): ALL telemetry-only work — the version
+			// identity, both digests and both observer calls — lives INSIDE the
+			// optional boundary, so an observer-less hub call returns the
+			// identical material without hashing anything.
+			recordSafely(() => {
+				if (!observer) return;
+				const skill = selected.skill as SkillConfig;
+				const version = {
+					id: selected.id,
+					source: skillSourceCategory(skill),
+					digest: sha256HexUtf8(skill.instructions ?? ""),
+				};
+				observer.observedAttempt({
+					origin: "model",
+					route: "hub",
+					outcome: "selected",
+					version,
+				});
+				observer.observedLoad({
+					version,
+					// the digest of the EXACT material this hub call delivered
+					materialDigest: sha256HexUtf8(material),
+				});
+			});
+			return material;
 		}
 		if (matches.length > 1) {
 			// The selection is ambiguous over the COMPLETE matched set. The
@@ -363,10 +426,24 @@ function createSnapshotSkillsExecutor(
 				)
 				.map((entry) => entry.id)
 				.sort((left, right) => left.localeCompare(right));
+			recordSafely(() =>
+				observer?.observedAttempt({
+					origin: "model",
+					route: "hub",
+					outcome: "ambiguous",
+				}),
+			);
 			return offered.length > 0
 				? `Skill "${skillName}" is ambiguous. Use one of: ${offered.join(", ")}`
 				: `Skill "${skillName}" is ambiguous.`;
 		}
+		recordSafely(() =>
+			observer?.observedAttempt({
+				origin: "model",
+				route: "hub",
+				outcome: "not-found",
+			}),
+		);
 		return `Skill "${skillName}" not found.`;
 	}) as SkillsExecutor;
 
@@ -456,8 +533,8 @@ function createUserInstructionServiceProxy(
 			configuredSkills(snapshot, allowedSkillNames).some(
 				(entry) => !entry.disabled,
 			),
-		createSkillsExecutor: (allowedSkillNames) =>
-			createSnapshotSkillsExecutor(snapshot, allowedSkillNames),
+		createSkillsExecutor: (allowedSkillNames, observer) =>
+			createSnapshotSkillsExecutor(snapshot, allowedSkillNames, observer),
 		createExtension: (options): AgentExtension => ({
 			name: "cline-hub-user-instructions",
 			manifest: {

@@ -319,7 +319,7 @@ function resolveSkillRecord(
 }
 
 /** The source category of a skill record for the material version identity. */
-function skillSourceCategory(skill: SkillConfig): string {
+export function skillSourceCategory(skill: SkillConfig): string {
 	return skill.source?.type === "agent-plugin" ? "agent-plugin" : "native";
 }
 

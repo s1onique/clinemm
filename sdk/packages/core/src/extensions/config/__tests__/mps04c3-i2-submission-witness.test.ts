@@ -85,8 +85,7 @@ async function drive(options: {
 }) {
 	const observations: SubmissionObservation[] = [];
 	const tool = createShellTool(
-		async (_command: string, _cwd: string, _context: AgentToolContext) =>
-			options.material,
+		async (_command, _cwd, _context) => options.material,
 		{ cwd: process.cwd() },
 	) as AgentTool<unknown, unknown>;
 	const model = new ScriptedModel([

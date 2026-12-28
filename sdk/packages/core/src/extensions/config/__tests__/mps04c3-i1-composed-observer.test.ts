@@ -140,13 +140,16 @@ async function buildComposed(options: {
 		skillInvocationObserver: options.observer,
 	});
 	const tools: AgentTool[] = [];
-	await extension.setup({
-		registerRule: () => {},
-		registerTool: (tool: AgentTool) => {
-			tools.push(tool);
-		},
-		registerCommand: () => {},
-	} as never);
+	await extension.setup?.(
+		{
+			registerRule: () => {},
+			registerTool: (tool: AgentTool) => {
+				tools.push(tool);
+			},
+			registerCommand: () => {},
+		} as never,
+		{} as never,
+	);
 	const skillsTool = tools.find((tool) => tool.name === "skills");
 	if (!skillsTool) {
 		throw new Error("composed extension did not register the skills tool");
@@ -226,7 +229,7 @@ describe("MPS-04-C3 I1 — composed service + real skills-tool dispatcher", () =
 			// ACT-CLINEMM-MPS-04-C3 (I2): the lineage a submission-time digest
 			// is matched against is the digest of the EXACT DELIVERED material
 			// (the string the dispatcher returned), under the occurrence key.
-			expect(collected.materialDigest).toBe(sha256HexUtf8(out));
+			expect(collected.materialDigest).toBe(sha256HexUtf8(String(out)));
 			expect(collected.loadId).toBe(`${SESSION_ID}\u0000${CALL_ID}`);
 
 			const snapshot = acc.project();
