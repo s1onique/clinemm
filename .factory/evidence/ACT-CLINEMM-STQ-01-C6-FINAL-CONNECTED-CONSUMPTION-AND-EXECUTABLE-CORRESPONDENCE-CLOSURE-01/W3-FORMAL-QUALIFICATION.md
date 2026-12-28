@@ -79,6 +79,65 @@ Rows captured verbatim through `stq01c5.oracle-capture.ts` into
 `./w3/stq01c3.correspondence-receipt.fresh.json`) — the registered production
 helper projection is compared separately from the abstract rows.
 
+## 5A. C5 SEMANTIC MUTANTS — COMMITTED INLINE AND RE-VERIFIED
+
+The C1/C3 route committed mutants in a separate `*.semantic-mutants.dfy`. C5 inlined
+them in the frozen models, which is why a case-SENSITIVE `grep -c mutant` on those two
+files returns 0. Case-insensitive measurement on the committed bytes:
+`grep -c -i mutant` = 9 (`stq01c5.e31-entitlement-conservation.dfy`) and 6
+(`stq01c5.c4-epilogue-conservation.dfy`); `grep -c Rejected` = 8 and 5.
+
+- E3.1: `DecideM1`..`DecideM6`, `SettleM7`, `GrantsCompletionM8` with the proved
+  rejection lemmas `M1Rejected`..`M8Rejected`.
+- Epilogue: MUTANT E1..E5 with five proved rejection lemmas.
+
+Fresh execution on the committed subject (single commands, `--cores 1`):
+
+| command | exit | output |
+| --- | --- | --- |
+| `dafny verify --cores 1 tools/formal-verification/verification/stq01c5.e31-entitlement-conservation.dfy` | 0 | `Dafny program verifier finished with 22 verified, 0 errors` |
+| `dafny verify --cores 1 tools/formal-verification/verification/stq01c5.c4-epilogue-conservation.dfy` | 0 | `Dafny program verifier finished with 20 verified, 0 errors` |
+
+Both counts INCLUDE the rejection lemmas, so the five epilogue and eight E3.1 mutants are
+rejected from committed, reproducible bytes. No new mutant family was authorized or used.
+
+## 5B. NATIVE STQ REGISTRATION — RE-CHECKED, STILL NOT_APPLICABLE
+
+`grep -rn 'stq01' tools/formal-verification/gate/kernels.ts` → no match (empty);
+`grep -rln 'stq01' tools/formal-verification/gate tools/formal-verification/status` → no
+files. No STQ-01 formal kernel is registered in the native roster on the current subject,
+so there is no registration/currentness to restore. No roster entry, waiver or gate policy
+change was created.
+
+## 5C. G06 POSITIVE RECOVERY CLAUSE — ADDED AND GREEN
+
+Added to the parent STQ witness (no new file, no policy change)
+`apps/vscode/src/sdk/__tests__/task-work-ledger.stale-terminal-qualification-dead-end01.stq01.test.ts`
+as the test `G06 POSITIVE RECOVERY: a real local PASS on a non-terminal subject A is
+recovered by a fresh executable PASS bound to B, then completes`. It exercises the
+lifecycle the existing G06 witness does not:
+
+1. a GENUINE LOCAL PASS while the ledger is still NON-terminal (the gate executes the
+   authorized local check through the real `CommandJobManager` and consumes the real
+   receipt; the ledger has not terminally completed because the root is unsettled);
+2. a REAL git subject advancement A → B with every relevant file byte unchanged;
+3. the recorded PASS is fail-closed and the gate stays in the incumbent HOLD — and is
+   NOT the stale-terminal termination (the ledger was never terminally completed);
+4. the incumbent AUTHORIZED RECOVERY re-executes the check and records a genuinely fresh
+   executable PASS whose subject digest is B and differs from A;
+5. eventual VALID COMPLETION once the root is settled (gate permits; kernel status
+   terminal/completed).
+
+Command:
+`~/.bun/bin/bunx vitest run --root apps/vscode --config vitest.config.stq01c3.ts src/sdk/__tests__/task-work-ledger.stale-terminal-qualification-dead-end01.stq01.test.ts`
+Result: **7 passed (7)** (the previous six plus the new clause), 3320 ms test time.
+
+Re-run after the clause landed (HEAD `249d60dd4`):
+`~/.bun/bin/bunx vitest run --root apps/vscode --config vitest.config.stq01c3.ts src/sdk/__tests__/task-work-ledger.c6.w1-connected-result-chain.test.ts src/sdk/__tests__/task-work-ledger.c5.w3.2-correspondence.test.ts src/sdk/__tests__/task-work-ledger.c5.w3.3-correspondence.test.ts`
+→ **3 files passed, 5 tests passed**; the C5 comparators still report their unchanged
+residuals (W3.2 `compared:7` with 5 documented residual rows; W3.3
+`{"oracleRows":512,"compared":128,...,"knownDivergence":[]}`).
+
 ## 6. NOT DONE in W3
 
 - W2.1 (512-row E3.1 extension) and W2.2 (12×6 epilogue comparator) were NOT
