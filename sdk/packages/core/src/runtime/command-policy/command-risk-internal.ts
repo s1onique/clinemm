@@ -55,9 +55,19 @@ export {
 	STRUCTURED_PROTO_VERSION,
 	type StructuredAnalysis,
 	type StructuredCmd,
+	type StructuredLiteralOperandInventory,
 	type StructuredProgram,
 	type StructuredRisk,
 	type StructuredStmt,
 	type StructuredStmtRisk,
 	sha256Hex,
+	collectStructuredLiteralOperandInventory,
 } from "./structured-command-risk";
+// ACT-CLINEMM-AAR-01-C1-EXACT-PARSED-OPERAND-AUTHORITY-BINDING-AND-
+// REFORMULATION-FRICTION-REDUCTION-01: internal-only host evidence producer
+// handoff. Trusted host adapters (VSCode) import this from the internal
+// barrel so the public `@cline/core` surface is unchanged.
+export {
+	buildStructuredLiteralOperandEvidence,
+	type BuildStructuredLiteralOperandEvidenceOptions,
+} from "./path-authority-evidence-builder";

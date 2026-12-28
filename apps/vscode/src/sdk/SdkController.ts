@@ -30,6 +30,10 @@ import {
 	type WorkspacePathAuthorityEvidence,
 } from "@cline/core"
 import { loadCloudModels } from "@cline/core/cloud"
+// ACT-CLINEMM-AAR-01-C1-EXACT-PARSED-OPERAND-AUTHORITY-BINDING-AND-
+// REFORMULATION-FRICTION-REDUCTION-01: internal-only host evidence producer
+// handoff (unlocks NO new public `@cline/core` API).
+import { buildStructuredLiteralOperandEvidence } from "@cline/core/internal/command-risk-internal"
 import { defaultParserHelperLocator, MvdanShHelper } from "@cline/core/internal/parser-helper-runtime"
 import type { ProviderConfig } from "@cline/llms"
 import type { CommandExecutionPlan } from "@cline/shared"
@@ -825,6 +829,15 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 	}>
 	/** Override the helper. Production uses `() => sdkControllerParserHelper`. */
 	getHelper: () => MvdanShHelper
+	/**
+	 * ACT-CLINEMM-AAR-01-C1: test-controlled dependency for the supplemental
+	 * literal-operand evidence builder. Production (and every existing caller)
+	 * uses the canonical `buildStructuredLiteralOperandEvidence`. It exists so
+	 * the qualification harness can disable ONLY this handoff (ablation) and
+	 * observe the pre-repair binding/refusal without touching any assertion or
+	 * policy input.
+	 */
+	buildStructuredOperandEvidence?: typeof buildStructuredLiteralOperandEvidence
 	/** Override cancel_command handling. Production uses `evaluateCancelCommandToolApproval`. */
 	evaluateCancel?: (
 		toolInput: unknown,
@@ -1082,8 +1095,46 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 		// the original input (frozen model: Compose(base, false) == base).
 		const authorityRevalidation = resolvedHostAuthorization.authorityRevalidation
 		const authorityLost = authorityRevalidation !== undefined && !authorityRevalidation.isStillValid()
-		const decisionHostAuthorization = authorityLost ? authorityRevalidation!.baseHostAuthorization : hostAuthorization
+		let decisionHostAuthorization = authorityLost ? authorityRevalidation!.baseHostAuthorization : hostAuthorization
 		const decisionToolInput = authorityLost ? authorityRevalidation!.baseToolInput : frozenToolInput
+		// ACT-CLINEMM-AAR-01-C1-EXACT-PARSED-OPERAND-AUTHORITY-BINDING-AND-
+		// REFORMULATION-FRICTION-REDUCTION-01: complete the host evidence
+		// producer's operand inventory for the eligible SAME-CWD LITERAL
+		// composition from the trusted constant-time-frozen parser result
+		// already obtained above for THIS request. The supplemental entries are
+		// resolved against the SAME evidence snapshot (roots / canonical cwd /
+		// temporary roots) the incumbent producer used. The policy consumer
+		// (`pathBearingOperandsBound`, promotion gates, R5 floor, explicit deny,
+		// required-consent and the foreground/Seatbelt obligation) is UNCHANGED:
+		// this only supplies the exact literal operand identities the trusted
+		// parse projects, so the existing verbatim-identity binding can decide
+		// with the canonical resolver. Applied ONLY when the bound task-scoped
+		// ALL authority is still live (never after a revocation won the ordering)
+		// and ONLY for the operator-owned mode ALL semantics. When no complete
+		// literal inventory can be derived, the authorization is passed through
+		// byte-identically (ordinary policy remains in force).
+		if (
+			!authorityLost &&
+			decisionHostAuthorization.mode === "all" &&
+			decisionHostAuthorization.pathAuthorityEvidence !== undefined
+		) {
+			const buildSupplementalEvidence =
+				options.buildStructuredOperandEvidence ?? buildStructuredLiteralOperandEvidence
+			const supplementedEvidence = buildSupplementalEvidence({
+				evidence: decisionHostAuthorization.pathAuthorityEvidence,
+				toolInput: decisionToolInput,
+				parserResult,
+			})
+			if (
+				supplementedEvidence !== undefined &&
+				supplementedEvidence !== decisionHostAuthorization.pathAuthorityEvidence
+			) {
+				decisionHostAuthorization = {
+					...decisionHostAuthorization,
+					pathAuthorityEvidence: supplementedEvidence,
+				}
+			}
+		}
 		const result = evaluateCommandToolApprovalWithPlan(decisionToolInput, decisionHostAuthorization, {
 			// The trusted parser helper is the ONLY sanctioned
 			// source of this value. We pass it through, cast only

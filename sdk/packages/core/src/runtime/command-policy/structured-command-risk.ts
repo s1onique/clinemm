@@ -1831,6 +1831,119 @@ function collectPathBearingOperands(
 	return out;
 }
 
+/**
+ * ACT-CLINEMM-AAR-01-C1-EXACT-PARSED-OPERAND-AUTHORITY-BINDING-AND-
+ * REFORMULATION-FRICTION-REDUCTION-01.
+ *
+ * Trusted-structured LITERAL operand inventory for the host evidence
+ * producer handoff.
+ *
+ * The incumbent `collectPathBearingOperands` projection already yields the
+ * exact operand identities the V2 promotion consumer validates against
+ * `pathAuthorityEvidence` (verbatim identity binding via
+ * `pathBearingOperandsBound`). This function exposes the SAME projection to
+ * the host evidence producer under a stricter, complete-inventory contract:
+ *
+ *   - protocol version is the current trusted v4 protocol (argProvenance
+ *     present — never a legacy v2/v3 projection);
+ *   - dialect is promotion-capable (bash / posix / mksh);
+ *   - the composition runs in ONE unchanged effective cwd (zero `cd`
+ *     transitions — mixed-cwd compositions stay on ordinary policy);
+ *   - every reachable leaf is a plain literal command: no wrapper, no
+ *     redirects, no assigns, complete length-matched `argProvenance`, every
+ *     argv entry `static`. A leaf with dynamic/unknown expansion makes the
+ *     whole inventory incomplete (fail closed — never an empty successful
+ *     inventory);
+ *   - no `subshell` / `opaque` node anywhere in the program.
+ *
+ * `complete === false` means "no supplemental literal evidence may be
+ * derived from this parse"; the caller must leave ordinary policy in force.
+ */
+export interface StructuredLiteralOperandInventory {
+	readonly complete: boolean
+	readonly leaves: ReadonlyArray<{
+		readonly source: string
+		readonly operands: ReadonlyArray<string>
+	}>
+}
+
+export function collectStructuredLiteralOperandInventory(args: {
+	readonly program: StructuredProgram
+	readonly dialect: ShellDialect
+	readonly protocolVersion: number
+}): StructuredLiteralOperandInventory {
+	const { program, dialect, protocolVersion } = args
+	const incomplete: StructuredLiteralOperandInventory = {
+		complete: false,
+		leaves: [],
+	}
+	if (protocolVersion !== STRUCTURED_PROTO_VERSION) {
+		return incomplete
+	}
+	if (!PROMOTION_CAPABLE_DIALECTS.has(dialect)) {
+		return incomplete
+	}
+	// Same-cwd composition only: a workspace transition changes the
+	// effective cwd mid-command, so later operands would not resolve
+	// against the host evidence cwd snapshot.
+	if (countCwdTransitions(program) > 0) {
+		return incomplete
+	}
+	const leaves: Array<{
+		source: string
+		operands: ReadonlyArray<string>
+	}> = []
+	const visit = (stmt: StructuredStmt): boolean => {
+		switch (stmt.kind) {
+			case "cmd": {
+				const cmd = stmt.cmd
+				if (cmd.isWrapper) {
+					return false
+				}
+				if (cmd.redirects.length > 0) {
+					return false
+				}
+				if (cmd.assigns.length > 0) {
+					return false
+				}
+				const provenance = cmd.argProvenance
+				if (
+					provenance === undefined ||
+					provenance.length !== cmd.args.length ||
+					!provenance.every((p) => p === "static")
+				) {
+					return false
+				}
+				const leaf = classifyCmd(cmd, 0, dialect, protocolVersion)
+				if (
+					isR0PathBearingRuleSource(leaf.source) ||
+					isWorkspaceTransitionSource(leaf.source)
+				) {
+					leaves.push({
+						source: leaf.source,
+						operands: extractPathOperandsFromStructured(cmd, leaf.source),
+					})
+				}
+				return true
+			}
+			case "and":
+			case "or":
+			case "pipe":
+				return visit(stmt.left) && visit(stmt.rhs)
+			case "subshell":
+			case "opaque":
+			default:
+				return false
+		}
+	}
+	for (const stmt of program.stmts) {
+		if (!visit(stmt)) {
+			return incomplete
+		}
+	}
+	return { complete: true, leaves }
+}
+
 function collectFromStmt(
 	stmt: StructuredStmt,
 	dialect: ShellDialect,

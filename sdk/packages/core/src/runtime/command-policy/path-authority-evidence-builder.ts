@@ -60,6 +60,13 @@ import {
 } from "./command-safe-rules";
 import type { NormalizedCommand } from "./command-policy-types";
 import { extractR0PathOperands } from "./path-authority";
+import {
+	collectStructuredLiteralOperandInventory,
+	joinRunCommandsForParse,
+	sha256Hex,
+	type ShellDialect,
+	type StructuredProgram,
+} from "./structured-command-risk";
 import type {
 	WorkspacePathAuthorityEvidence,
 	WorkspacePathOperandEvidence,
@@ -478,6 +485,155 @@ export function buildPathAuthorityEvidence(
 			operands: operandEvidence,
 			temporaryExternalCanonicalRoots: canonicalTemporaryRoots,
 		},
+	};
+}
+
+/**
+ * ACT-CLINEMM-AAR-01-C1-EXACT-PARSED-OPERAND-AUTHORITY-BINDING-AND-
+ * REFORMULATION-FRICTION-REDUCTION-01.
+ *
+ * Supplemental EXACT LITERAL OPERAND evidence for the same-cwd literal
+ * composition family.
+ *
+ * The problem this closes: for an opaque single-string composition such as
+ * `ls apps/cli; ls apps/vscode`, the lexical `extractR0PathOperands`
+ * extraction above splits on whitespace and attaches the syntax separator to
+ * the first operand (`apps/cli;`) and treats the second command word as an
+ * operand (`ls`). The V2 promotion consumer
+ * (`pathBearingOperandsBound`) validates each structured leaf operand by
+ * VERBATIM identity, so the trusted literal operand `apps/cli` has no
+ * evidence entry and the eligible composition is refused with
+ * `path-authority-unbound`.
+ *
+ * This builder adds evidence entries keyed by the EXACT literal operand
+ * identities the trusted structured parse projects
+ * (`collectStructuredLiteralOperandInventory` — the incumbent
+ * `collectPathBearingOperands` projection, restricted to a complete, literal,
+ * single-cwd inventory). Resolution and containment use the SAME canonical
+ * resolver (`safeRealpathSync`) and the SAME host snapshot (the existing
+ * evidence record's `roots`, `cwd` and `temporaryExternalCanonicalRoots`).
+ *
+ * CONSERVATIVE CONTRACT:
+ *   - no supplemental entries are produced unless the parser result is the
+ *     trusted helper's COMPLETE, SOURCE-BOUND result for the exact frozen
+ *     tool input (canonical join digest equality — the same binding the
+ *     classifier enforces), carries the current protocol version and a
+ *     promotion-capable dialect, has no command substitution, and projects a
+ *     COMPLETE literal inventory;
+ *   - a literal that does not resolve (missing / symlink-escaping / outside
+ *     roots) is recorded as unresolved/not-contained, exactly as the
+ *     incumbent producer records it — the consumer's acceptance threshold is
+ *     unchanged and still fails closed;
+ *   - entries whose operand identity is already present in the evidence are
+ *     NOT duplicated (the consumer looks up the FIRST entry per identity, so
+ *     the incumbent lexical entry keeps precedence for identities it
+ *     already supplied);
+ *   - existing entries are never removed or reordered, so the V1 per-command
+ *     slice offsets stay byte-identical.
+ *
+ * Returns `undefined` when no supplemental evidence may be derived (the
+ * caller MUST then leave ordinary policy in force). Returns the input
+ * evidence unchanged when no supplemental entry is needed.
+ */
+export interface BuildStructuredLiteralOperandEvidenceOptions {
+	/** Existing host evidence snapshot for the SAME subject. */
+	evidence: WorkspacePathAuthorityEvidence;
+	/** The frozen tool input the parser result was bound to. */
+	toolInput: unknown;
+	/** The trusted parser helper result (never model-provided). */
+	parserResult: unknown;
+}
+
+export function buildStructuredLiteralOperandEvidence(
+	options: BuildStructuredLiteralOperandEvidenceOptions,
+): WorkspacePathAuthorityEvidence | undefined {
+	const { evidence, toolInput, parserResult } = options;
+	if (parserResult === null || typeof parserResult !== "object") {
+		return undefined;
+	}
+	const candidate = parserResult as Record<string, unknown>;
+	if (candidate.parseStatus !== "complete") {
+		return undefined;
+	}
+	if (candidate.hasCommandSubstitution !== false) {
+		return undefined;
+	}
+	if (typeof candidate.sourceSha256 !== "string") {
+		return undefined;
+	}
+	if (typeof candidate.protocolVersion !== "number") {
+		return undefined;
+	}
+	if (typeof candidate.dialect !== "string") {
+		return undefined;
+	}
+	if (
+		candidate.program === null ||
+		typeof candidate.program !== "object" ||
+		!Array.isArray((candidate.program as { stmts?: unknown }).stmts)
+	) {
+		return undefined;
+	}
+	// Source binding: recompute the canonical join digest exactly as the
+	// structured classifier does. Digest equality alone is not trust — the
+	// parser result comes from the host helper invocation; this only binds
+	// the inventory to the EXACT frozen request.
+	const expectedDigest = sha256Hex(joinRunCommandsForParse(toolInput).joined);
+	if (candidate.sourceSha256 !== expectedDigest) {
+		return undefined;
+	}
+	const inventory = collectStructuredLiteralOperandInventory({
+		program: candidate.program as StructuredProgram,
+		dialect: candidate.dialect as ShellDialect,
+		protocolVersion: candidate.protocolVersion,
+	});
+	if (!inventory.complete) {
+		return undefined;
+	}
+	const canonicalRoots = evidence.roots;
+	const canonicalTemporaryRoots = evidence.temporaryExternalCanonicalRoots ?? [];
+	const containmentRoots =
+		canonicalRoots.length === 0 && canonicalTemporaryRoots.length === 0
+			? canonicalRoots
+			: [...canonicalRoots, ...canonicalTemporaryRoots];
+	const seen = new Set<string>(evidence.operands.map((entry) => entry.operand));
+	const supplemental: WorkspacePathOperandEvidence[] = [];
+	for (const leaf of inventory.leaves) {
+		for (const operand of leaf.operands) {
+			if (seen.has(operand)) {
+				continue;
+			}
+			seen.add(operand);
+			const resolved = safeRealpathSync(operand, evidence.cwd);
+			if (resolved.resolvedRealPath === null) {
+				supplemental.push({
+					operand,
+					resolvedRealPath: null,
+					contained: false,
+					reason: resolved.reason,
+				});
+				continue;
+			}
+			const contained = isCanonicalContained(
+				resolved.resolvedRealPath,
+				containmentRoots,
+			);
+			supplemental.push({
+				operand,
+				resolvedRealPath: resolved.resolvedRealPath,
+				contained,
+				reason: contained
+					? "resolved-and-contained"
+					: "resolved-but-outside-roots",
+			});
+		}
+	}
+	if (supplemental.length === 0) {
+		return evidence;
+	}
+	return {
+		...evidence,
+		operands: [...evidence.operands, ...supplemental],
 	};
 }
 
