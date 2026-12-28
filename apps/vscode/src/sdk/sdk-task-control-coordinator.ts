@@ -15,6 +15,7 @@ import type { SdkMessageCoordinator } from "./sdk-message-coordinator"
 import { isAbortError, type SdkSessionLifecycle } from "./sdk-session-lifecycle"
 import type { SdkSessionRebuildScheduler } from "./sdk-session-rebuild-scheduler"
 import type { SdkTaskHistory } from "./sdk-task-history"
+import { cutSkillExposureReportForSession } from "./skill-exposure-report"
 import { TaskOperationFence } from "./task-operation-fence"
 import { createTaskProxy, type TaskProxy } from "./task-proxy"
 import { resolveTerminalTelemetryReportForSession } from "./task-work-ledger/session-host"
@@ -366,6 +367,30 @@ export class SdkTaskControlCoordinator {
 		const cancelledTelemetry = this.resolveCancelledTerminalTelemetryReport(sessionId, cancelledRunId)
 		if (cancelledTelemetry !== undefined) {
 			resumeMessage.terminalTelemetryReport = cancelledTelemetry
+		}
+		// ACT-CLINEMM-MPS-04-C3 (I4e) — the OPTIONAL host-generated skill-exposure
+		// section at the CANCELLATION terminal publication.
+		//
+		// Same seam discipline as the ledger telemetry above, and the same three
+		// properties: it lands on the resume row's own optional field (never on
+		// `text`, so the model's bytes are untouched), it is bound to `sessionId`
+		// — the session ACTUALLY cancelled, not "the active session" — and it is
+		// FROZEN AND RELEASED HERE through the host-owned cut, so a late or
+		// duplicate observation after this publication cannot alter the receipt.
+		//
+		// The window-completeness fact stays `false`: this ACT has no route
+		// coverage authority yet (the hub / trusted-slash receiving routes are
+		// not instrumented), so declaring the window complete would assert a
+		// completeness nobody can prove. The published section is therefore the
+		// honest `unavailable` state — never a fabricated zero.
+		//
+		// A throwing or absent observer can NEVER affect the cancellation.
+		try {
+			resumeMessage.skillExposureReport = cutSkillExposureReportForSession(sessionId, {
+				windowComplete: false,
+			})
+		} catch {
+			/* observation must not change the cancellation */
 		}
 		this.options.messages.appendAndEmit([resumeMessage], { type: "status", payload: { sessionId, status: "cancelled" } })
 
