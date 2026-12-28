@@ -110,11 +110,10 @@ function KindLabel(k: CommandKind): string
   case WorkflowCommand => "workflow"
 }
 
-/** The description spend that the budget actually permits (nat-safe). */
+/** The fair description spend the budget actually grants (nat-safe). */
 function SpendFor(items: seq<BudgetItem>, limit: nat): nat
 {
-  var floor := NameFloor(items);
-  if floor > limit then 0 else DescriptionSpend(items, limit - floor)
+  if DescribedOk(items, limit) then SpendSum(items, ExtraPerEntry(items, limit)) else 0
 }
 
 /** A homogeneous budget roster of `n` identical items (executable only). */

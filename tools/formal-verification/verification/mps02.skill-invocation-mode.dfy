@@ -612,7 +612,13 @@ lemma FC1_3_ModelCannotAcquireHostAuthority(r: Record, origin: Origin)
 
 
 // ---------------------------------------------------------------------------
-// FC1-4 — abstract catalogue budget (name floor first, then descriptions)
+// FC1-4 — FAIR reserve-first model-facing catalogue allocation
+//
+// ACT-CLINEMM-MPS-06 replaces the MPS-02 greedy alphabetical DescriptionSpend
+// (which starved every description after the first that did not fit) with a
+// reserve-first fair allocation. Lengths are UTF-16 code units; the arithmetic
+// proves ALLOCATION BOUNDS, never semantic suitability (that correspondence is
+// a production obligation).
 // ---------------------------------------------------------------------------
 
 /**
@@ -620,6 +626,13 @@ lemma FC1_3_ModelCannotAcquireHostAuthority(r: Record, origin: Origin)
  * COMPACT description length (0 when there is no description).
  */
 datatype BudgetItem = BudgetItem(addressLen: nat, descLen: nat)
+
+// ACT-CLINEMM-MPS-06 bounded configuration constants.
+const M06_CATALOGUE_DEFAULT: nat := 4096
+const M06_CATALOGUE_CEILING: nat := 16384
+const M06_DESC_DEMAND_CAP: nat := 240
+const M06_MIN_GRANT: nat := 32
+const M06_SEPARATOR: nat := 3
 
 /** The mandatory name floor: addresses plus the ", " separators. */
 function NameFloor(items: seq<BudgetItem>): nat
@@ -638,26 +651,96 @@ function AddressSum(items: seq<BudgetItem>): nat
   else items[0].addressLen + AddressSum(items[1..])
 }
 
-/** Description budget actually spent, allocated in deterministic order. */
-function DescriptionSpend(items: seq<BudgetItem>, remaining: nat): nat
+/** Bounded per-entry demand (0 when the entry has no description). */
+function Demand(x: nat): nat
+{
+  if x > M06_DESC_DEMAND_CAP then M06_DESC_DEMAND_CAP else x
+}
+
+/** Minimum description grant, or the whole shorter demand if smaller. */
+function MinGrantOf(d: nat): nat
+{
+  if d > M06_MIN_GRANT then M06_MIN_GRANT else d
+}
+
+/** Number of entries with a nonempty bounded description. */
+function K(items: seq<BudgetItem>): nat
   decreases |items|
 {
   if |items| == 0 then 0
-  else if items[0].descLen == 0 then DescriptionSpend(items[1..], remaining)
-  else if 3 + items[0].descLen <= remaining then
-    3 + items[0].descLen + DescriptionSpend(items[1..], remaining - (3 + items[0].descLen))
+  else (if Demand(items[0].descLen) > 0 then 1 else 0) + K(items[1..])
+}
+
+/** Reservation for one entry: separator + minimum grant, or 0 if no desc. */
+function ReserveOne(item: BudgetItem): nat
+{
+  var d := Demand(item.descLen);
+  if d > 0 then M06_SEPARATOR + MinGrantOf(d) else 0
+}
+
+/** Total reservation for every nonempty description. */
+function ReserveSum(items: seq<BudgetItem>): nat
+  decreases |items|
+{
+  if |items| == 0 then 0
+  else ReserveOne(items[0]) + ReserveSum(items[1..])
+}
+
+/** True when EVERY nonempty description can receive its minimum. */
+predicate DescribedOk(items: seq<BudgetItem>, limit: nat)
+{
+  K(items) > 0 && NameFloor(items) <= limit &&
+    ReserveSum(items) <= limit - NameFloor(items)
+}
+
+/** Equal extra allowance per nonempty entry (integer floor); 0 if infeasible. */
+function ExtraPerEntry(items: seq<BudgetItem>, limit: nat): nat
+{
+  if DescribedOk(items, limit) then
+    (limit - NameFloor(items) - ReserveSum(items)) / K(items)
   else 0
 }
 
+/** Grant for one entry: min(demand, minimum + equal extra), capped by demand. */
+function GrantFor(item: BudgetItem, extra: nat): nat
+{
+  var d := Demand(item.descLen);
+  if d == 0 then 0
+  else if MinGrantOf(d) + extra < d then MinGrantOf(d) + extra else d
+}
+
+/** Per-entry grants in order. */
+function Grants(items: seq<BudgetItem>, extra: nat): seq<nat>
+  decreases |items|
+{
+  if |items| == 0 then []
+  else [GrantFor(items[0], extra)] + Grants(items[1..], extra)
+}
+
+/** Description spend (separator + grant) for one entry. */
+function SpendOne(item: BudgetItem, extra: nat): nat
+{
+  var g := GrantFor(item, extra);
+  if g > 0 then M06_SEPARATOR + g else 0
+}
+
+/** Description spend over all entries. */
+function SpendSum(items: seq<BudgetItem>, extra: nat): nat
+  decreases |items|
+{
+  if |items| == 0 then 0
+  else SpendOne(items[0], extra) + SpendSum(items[1..], extra)
+}
+
 /**
- * Rendered catalogue length: the name floor when the names alone exceed the
- * budget (soft floor, no hard cap), otherwise the name floor plus the bounded
- * description spend.
+ * Rendered catalogue length: the name floor under symmetric names-only
+ * degradation, otherwise the name floor plus the fair description spend.
  */
 function RenderedLength(items: seq<BudgetItem>, limit: nat): nat
 {
-  if NameFloor(items) > limit then NameFloor(items)
-  else NameFloor(items) + DescriptionSpend(items, limit - NameFloor(items))
+  if DescribedOk(items, limit)
+  then NameFloor(items) + SpendSum(items, ExtraPerEntry(items, limit))
+  else NameFloor(items)
 }
 
 /** The name floor is exactly the addresses plus their separators. */
@@ -672,46 +755,102 @@ lemma FC1_4_NameFloorIsAddressesPlusSeparators(items: seq<BudgetItem>)
   }
 }
 
-/** Descriptions never spend more than the budget that remains after the names. */
-lemma FC1_4_DescriptionSpendWithinRemaining(items: seq<BudgetItem>, remaining: nat)
-  ensures DescriptionSpend(items, remaining) <= remaining
+/** Every grant is bounded by its demand and (when nonempty) at least its minimum. */
+lemma FC1_4_GrantForBounds(item: BudgetItem, extra: nat)
+  ensures GrantFor(item, extra) <= Demand(item.descLen)
+  ensures Demand(item.descLen) > 0 ==>
+    GrantFor(item, extra) >= MinGrantOf(Demand(item.descLen))
+{
+}
+
+/** One entry's spend is bounded by its reservation plus its extra share. */
+lemma FC1_4_SpendOneBound(item: BudgetItem, extra: nat)
+  ensures SpendOne(item, extra) <=
+    ReserveOne(item) + (if Demand(item.descLen) > 0 then extra else 0)
+{
+  FC1_4_GrantForBounds(item, extra);
+}
+
+/** Total description spend is bounded by the reservation plus K*extra. */
+lemma FC1_4_SpendSumBound(items: seq<BudgetItem>, extra: nat)
+  ensures SpendSum(items, extra) <= ReserveSum(items) + K(items) * extra
   decreases |items|
 {
   if |items| == 0 {
-  } else if items[0].descLen == 0 {
-    FC1_4_DescriptionSpendWithinRemaining(items[1..], remaining);
-  } else if 3 + items[0].descLen <= remaining {
-    FC1_4_DescriptionSpendWithinRemaining(items[1..], remaining - (3 + items[0].descLen));
   } else {
+    FC1_4_SpendSumBound(items[1..], extra);
+    FC1_4_SpendOneBound(items[0], extra);
+    if Demand(items[0].descLen) > 0 {
+      assert K(items) == 1 + K(items[1..]);
+      assert K(items) * extra == extra + K(items[1..]) * extra;
+    } else {
+      assert K(items) == K(items[1..]);
+    }
+  }
+}
+
+/** Floor division: b * (a / b) <= a. */
+lemma M06_DivMulBound(a: nat, b: nat)
+  requires b > 0
+  ensures b * (a / b) <= a
+{
+  calc {
+    a;
+    == (a / b) * b + a % b;
+    >= (a / b) * b;
+    == b * (a / b);
   }
 }
 
 /**
- * When the name floor fits, the rendered catalogue stays within the limit;
- * when it does not, the render is exactly the name floor — no description is
- * added and no addressable name is lost.
+ * When EVERY nonempty description can receive its minimum, the rendered
+ * catalogue stays within the limit; otherwise the render is exactly the name
+ * floor — no description is added and no addressable name is lost.
  */
 lemma FC1_4_RenderedLengthRespectsNameFloor(items: seq<BudgetItem>, limit: nat)
-  ensures NameFloor(items) <= limit ==> RenderedLength(items, limit) <= limit
-  ensures NameFloor(items) > limit ==> RenderedLength(items, limit) == NameFloor(items)
+  ensures DescribedOk(items, limit) ==> RenderedLength(items, limit) <= limit
+  ensures !DescribedOk(items, limit) ==> RenderedLength(items, limit) == NameFloor(items)
 {
-  if NameFloor(items) <= limit {
-    FC1_4_DescriptionSpendWithinRemaining(items, limit - NameFloor(items));
+  if DescribedOk(items, limit) {
+    var extra := ExtraPerEntry(items, limit);
+    var remain := limit - NameFloor(items) - ReserveSum(items);
+    FC1_4_SpendSumBound(items, extra);
+    M06_DivMulBound(remain, K(items));
+    assert K(items) > 0;
+    assert extra == remain / K(items);
+    assert K(items) * extra <= remain;
+    assert SpendSum(items, extra) <= limit - NameFloor(items);
   }
 }
+
+/** Every entry has exactly one grant. */
+lemma FC1_4_GrantsLength(items: seq<BudgetItem>, extra: nat)
+  ensures |Grants(items, extra)| == |items|
+  decreases |items|
+{
+  if |items| > 0 {
+    FC1_4_GrantsLength(items[1..], extra);
+  }
+}
+
+// F06-03 (no alphabetical/positional starvation): FC1_4_GrantForBounds proves
+// directly that, for EVERY entry with a nonempty demand, GrantFor(item, extra)
+// is at least MinGrantOf(Demand) — the same GrantFor/ExtraPerEntry the fair
+// allocator applies to every entry independently of its address position.
+// (A quantified over-index variant was removed because it produced no
+// warning-free Dafny rendering; the per-entry bound is the load-bearing fact.)
 
 /**
  * Small concrete witnesses (the 20-entry production roster is bound through
- * the EXECUTABLE harness, which prints the model's own NameFloor /
- * DescriptionSpend / RenderedLength values for that roster, and through the
- * production correspondence runner that renders the ACTUAL catalogue string).
+ * the EXECUTABLE harness, which prints the model's own NameFloor / SpendSum /
+ * RenderedLength values for that roster, and through the production
+ * correspondence runner that renders the ACTUAL catalogue string).
  */
 lemma FC1_4_Witness_TwoEntryBudget()
   ensures NameFloor([BudgetItem(38, 100), BudgetItem(38, 100)]) == 78
-  ensures RenderedLength([BudgetItem(38, 100), BudgetItem(38, 100)], 1200) == 78 + 206
-  ensures RenderedLength([BudgetItem(38, 100), BudgetItem(38, 100)], 200) == 78 + 103
-  ensures RenderedLength([BudgetItem(38, 100), BudgetItem(38, 100)], 50)
-    == NameFloor([BudgetItem(38, 100), BudgetItem(38, 100)])
+  ensures RenderedLength([BudgetItem(38, 100), BudgetItem(38, 100)], 1200) == 284
+  ensures RenderedLength([BudgetItem(38, 100), BudgetItem(38, 100)], 200) == 200
+  ensures RenderedLength([BudgetItem(38, 100), BudgetItem(38, 100)], 50) == 78
 {
 }
 

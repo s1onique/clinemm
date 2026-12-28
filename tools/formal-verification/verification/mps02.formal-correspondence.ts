@@ -468,7 +468,11 @@ const rosterFloorRender = toolsModule.formatSkillsCatalogue(
 		description: undefined,
 		disabled: false,
 	})),
+	1200,
 );
+// ACT-CLINEMM-MPS-06: the fair contract. At an explicit 1200 budget the 20-entry
+// roster (floor 798, reserve 20*(3+32)=700 > 402) is SYMMETRICALLY names-only —
+// no alphabetical description starvation, and the model row agrees.
 const rosterRender = toolsModule.formatSkillsCatalogue(
 	rosterNames.map((name) => ({
 		id: name,
@@ -476,6 +480,7 @@ const rosterRender = toolsModule.formatSkillsCatalogue(
 		description: rosterDescription,
 		disabled: false,
 	})),
+	1200,
 );
 const rosterModel = budgetByLabel.get("roster20");
 check(
@@ -515,6 +520,7 @@ const floodRender = toolsModule.formatSkillsCatalogue(
 		description: rosterDescription,
 		disabled: false,
 	})),
+	1200,
 );
 const floodModel = budgetByLabel.get("flood40");
 check(
