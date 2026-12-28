@@ -28,7 +28,11 @@ import {
 	type SkillInvocationObserver,
 	type SkillMaterialVersion,
 } from "@cline/core"
-import type { ClineSkillExposureReport } from "@shared/ExtensionMessage"
+import type {
+	ClineSkillExposureReport,
+	ClineSkillExposureRouteCoverage,
+	ClineSkillExposureVersionRow,
+} from "@shared/ExtensionMessage"
 import {
 	declareSkillExposureRoutes,
 	recordSkillExposureRouteAttached,
@@ -215,6 +219,9 @@ export function recordSkillExposureRequest(
 	}
 }
 
+/** The empty route coverage for a scope whose window was never opened. */
+const EMPTY_ROUTE_COVERAGE: ClineSkillExposureRouteCoverage = { applicable: [], attached: [], missing: [] }
+
 /** The explicit `unavailable` report for a scope with no trustworthy observation. */
 function unavailableReport(scopeId: string): ClineSkillExposureReport {
 	const snapshot: SkillExposureSnapshot = {
@@ -243,6 +250,13 @@ function unavailableReport(scopeId: string): ClineSkillExposureReport {
 		totals: null,
 		discoveryObserved: false,
 		overflow: 0,
+		// ACT-CLINEMM-MPS-04-C4 (R2): an unavailable scope carries NO counts —
+		// honest null/empty, never a fabricated zero, and an empty route set.
+		distinctLoadedVersions: null,
+		available: null,
+		attemptsByOutcome: {},
+		versions: [],
+		routeCoverage: EMPTY_ROUTE_COVERAGE,
 	}
 }
 
@@ -253,24 +267,58 @@ function unavailableReport(scopeId: string): ClineSkillExposureReport {
  * `unavailable` — a scope whose observation window was never established can
  * never present a fabricated zero. PURE and total; never throws.
  */
-function reportFromSnapshot(snapshot: SkillExposureSnapshot): ClineSkillExposureReport {
+function reportFromSnapshot(
+	snapshot: SkillExposureSnapshot,
+	routeCoverage: ClineSkillExposureRouteCoverage = EMPTY_ROUTE_COVERAGE,
+): ClineSkillExposureReport {
+	const unavailable = snapshot.coverage === "unavailable"
+	// ACT-CLINEMM-MPS-04-C4 (R2): preserve the FULL bounded structured record.
+	// A bounded, deterministic copy of each per-version row keeps its canonical
+	// identity, FULL instruction digest and reuse; the snapshot is already
+	// bounded by the accumulator, so no extra scan or unbounded projection is
+	// introduced here.
+	const versions: ReadonlyArray<ClineSkillExposureVersionRow> = unavailable
+		? []
+		: (snapshot.versions ?? []).map((row) => ({
+				id: row.id,
+				source: row.source,
+				digest: row.digest,
+				calls: row.calls,
+				loads: row.loads,
+				requestsExposed: row.requestsExposed,
+			}))
 	return {
 		markdown: renderSkillExposureSection(snapshot),
 		coverage: snapshot.coverage,
 		schemaVersion: snapshot.schemaVersion,
 		scopeId: snapshot.scopeId,
-		totals:
-			snapshot.coverage === "unavailable"
-				? null
-				: {
-						attempts: snapshot.totals.attempts,
-						selected: snapshot.totals.selected,
-						loaded: snapshot.totals.loaded,
-						distinctExposedVersions: snapshot.totals.distinctExposedVersions,
-						uniqueRequestsWithSkillMaterial: snapshot.totals.uniqueRequestsWithSkillMaterial,
-					},
+		totals: unavailable
+			? null
+			: {
+					attempts: snapshot.totals.attempts,
+					selected: snapshot.totals.selected,
+					loaded: snapshot.totals.loaded,
+					distinctExposedVersions: snapshot.totals.distinctExposedVersions,
+					uniqueRequestsWithSkillMaterial: snapshot.totals.uniqueRequestsWithSkillMaterial,
+				},
 		discoveryObserved: snapshot.discoveryObserved,
 		overflow: snapshot.overflow,
+		distinctLoadedVersions: unavailable ? null : snapshot.totals.distinctLoadedVersions,
+		available: unavailable
+			? null
+			: {
+					modelAddressable: snapshot.available.modelAddressable,
+					userOnly: snapshot.available.userOnly,
+				},
+		attemptsByOutcome: unavailable ? {} : { ...(snapshot.attemptsByOutcome ?? {}) },
+		versions,
+		routeCoverage: unavailable
+			? EMPTY_ROUTE_COVERAGE
+			: {
+					applicable: [...routeCoverage.applicable],
+					attached: [...routeCoverage.attached],
+					missing: [...routeCoverage.missing],
+				},
 	}
 }
 
@@ -312,7 +360,7 @@ export function resolveSkillExposureReportForSession(sessionId: string | undefin
  */
 export function cutSkillExposureReportForSession(
 	sessionId: string | undefined,
-	facts: { readonly windowComplete: boolean },
+	facts: { readonly windowComplete: boolean; readonly routeCoverage?: ClineSkillExposureRouteCoverage },
 ): ClineSkillExposureReport {
 	const scope = typeof sessionId === "string" ? sessionId.trim() : ""
 	if (scope.length === 0) return unavailableReport("")
@@ -321,7 +369,7 @@ export function cutSkillExposureReportForSession(
 		if (!accumulator) return unavailableReport(scope)
 		// ONLY a host-proven complete window may declare completeness.
 		if (facts?.windowComplete === true) accumulator.declareCompleteWindow()
-		const receipt = reportFromSnapshot(accumulator.freeze())
+		const receipt = reportFromSnapshot(accumulator.freeze(), facts?.routeCoverage ?? EMPTY_ROUTE_COVERAGE)
 		registry.release(scope)
 		return receipt
 	} catch {
@@ -454,6 +502,11 @@ export function cutHostSkillExposureReportForSession(sessionId: string | undefin
 	const facts = skillExposureWindowFacts(sessionId)
 	const receipt = cutSkillExposureReportForSession(sessionId, {
 		windowComplete: facts.windowComplete,
+		routeCoverage: {
+			applicable: facts.applicableRoutes,
+			attached: facts.attachedRoutes,
+			missing: facts.missingRoutes,
+		},
 	})
 	releaseSkillExposureCoverage(sessionId)
 	return receipt

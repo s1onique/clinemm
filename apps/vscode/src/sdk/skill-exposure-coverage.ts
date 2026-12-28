@@ -102,24 +102,36 @@ export function recordSkillExposureRouteAttached(sessionId: string, route: Skill
 export function skillExposureWindowFacts(sessionId: string | undefined): {
 	readonly windowComplete: boolean
 	readonly missingRoutes: ReadonlyArray<string>
+	/**
+	 * ACT-CLINEMM-MPS-04-C4 (R2): the routes the host DECLARED applicable for
+	 * this scope, so the receipt can record its own route coverage instead of
+	 * leaving a consumer to infer it. Empty when no scope/route set exists.
+	 */
+	readonly applicableRoutes: ReadonlyArray<string>
+	/** ACT-CLINEMM-MPS-04-C4 (R2): the routes with positive attachment evidence. */
+	readonly attachedRoutes: ReadonlyArray<string>
 } {
 	try {
 		const scope = boundedKey(sessionId)
-		if (!scope) return { windowComplete: false, missingRoutes: [] }
+		if (!scope) return { windowComplete: false, missingRoutes: [], applicableRoutes: [], attachedRoutes: [] }
 		const record = scopeFor(scope)
 		if (!record || record.required.size === 0) {
-			return { windowComplete: false, missingRoutes: [] }
+			return { windowComplete: false, missingRoutes: [], applicableRoutes: [], attachedRoutes: [] }
 		}
 		const missing: string[] = []
 		for (const route of record.required) {
 			if (!record.attached.has(route)) missing.push(route)
 		}
+		const sortRoutes = (routes: Iterable<SkillExposureRoute>): string[] =>
+			[...routes].map((route) => String(route)).sort((left, right) => left.localeCompare(right))
 		return {
 			windowComplete: missing.length === 0,
 			missingRoutes: missing.sort((left, right) => left.localeCompare(right)),
+			applicableRoutes: sortRoutes(record.required),
+			attachedRoutes: sortRoutes(record.attached),
 		}
 	} catch {
-		return { windowComplete: false, missingRoutes: [] }
+		return { windowComplete: false, missingRoutes: [], applicableRoutes: [], attachedRoutes: [] }
 	}
 }
 

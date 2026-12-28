@@ -1680,6 +1680,47 @@ export interface ClineSkillExposureReport {
 	readonly discoveryObserved: boolean
 	/** Capacity overflows that downgraded the coverage to `partial`. */
 	readonly overflow: number
+	/**
+	 * ACT-CLINEMM-MPS-04-C4 (R2): the FULL bounded structured record, preserved
+	 * end-to-end so later analysis need not re-parse the rendered Markdown.
+	 *
+	 * `null` whenever the coverage is `unavailable` — a scope whose observation
+	 * window was never established carries NO counts, so these are honest
+	 * `null`, never a fabricated zero. They are additive siblings of the
+	 * incumbent fields (which stay byte-compatible).
+	 */
+	readonly distinctLoadedVersions: number | null
+	/** Availability counts (distinct effective identities), `null` if unavailable. */
+	readonly available: { readonly modelAddressable: number; readonly userOnly: number } | null
+	/** The attempt outcome partition (e.g. selected/denied/not-found/…). */
+	readonly attemptsByOutcome: Readonly<Record<string, number>>
+	/** Bounded per-version rows: canonical identity, full digest and reuse. */
+	readonly versions: ReadonlyArray<ClineSkillExposureVersionRow>
+	/** The host route coverage this window was judged over. */
+	readonly routeCoverage: ClineSkillExposureRouteCoverage
+}
+/**
+ * ACT-CLINEMM-MPS-04-C4 (R2): one bounded per-version structured row.
+ *
+ * `digest` is the FULL instruction SHA-256 (never abbreviated here; the
+ * abbreviation lives only in the rendered section). `source` is safe source
+ * identity/category when known, `"unknown"` when not known — never invented.
+ * No instruction body, description, argument, personal path or raw error is
+ * ever carried.
+ */
+export interface ClineSkillExposureVersionRow {
+	readonly id: string
+	readonly source: string
+	readonly digest: string
+	readonly calls: number
+	readonly loads: number
+	readonly requestsExposed: number
+}
+/** ACT-CLINEMM-MPS-04-C4 (R2): the route coverage a window was judged over. */
+export interface ClineSkillExposureRouteCoverage {
+	readonly applicable: ReadonlyArray<string>
+	readonly attached: ReadonlyArray<string>
+	readonly missing: ReadonlyArray<string>
 }
 export interface ClineFilesystemPermissionReport {
 	/** Host-generated, bounded Markdown section. Never model-authored. */
