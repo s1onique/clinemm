@@ -69,6 +69,14 @@ export type SkillExposureMetricReasonCode =
 	 * valid deduped LOWER BOUND — never exact and never an implied known-empty.
 	 */
 	| "DISCOVERY_OBSERVATION_OMITTED"
+	/**
+	 * ACT-CLINEMM-MPS-05-C1-C2 (R04): a discovery observation for this route
+	 * was attributable but INVALID/missed — the collector positively rejected a
+	 * malformed snapshot for THIS scope. Any retained valid identities are a
+	 * LOWER BOUND only: a later valid snapshot can never restore exact union
+	 * coverage after a missed attributable observation.
+	 */
+	| "DISCOVERY_OBSERVATION_LOST"
 
 /** One bounded per-(route, metric) coverage row. */
 export interface SkillExposureMetricCoverageRow {

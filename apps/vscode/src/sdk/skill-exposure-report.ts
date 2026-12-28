@@ -126,15 +126,29 @@ function boundedLossCount(value: unknown): number {
 function creditDiscoveryRoute(
 	sessionId: string,
 	route: unknown,
-	outcome: { readonly accepted: boolean; readonly omitted: boolean },
+	outcome: { readonly accepted: boolean; readonly invalid?: boolean; readonly omitted: boolean },
 ): void {
+	// ACT-CLINEMM-MPS-05-C1 (R01): a route is credited ONLY for a REAL route.
+	// A malformed/foreign route is not evidence for any route, so it is never
+	// credited AND never charged with a discovery loss.
+	if (!isSkillExposureRoute(route)) return
+	// ACT-CLINEMM-MPS-05-C1-C2 (R04): an ATTRIBUTABLE invalid discovery
+	// observation — the collector's own `invalid` verdict, i.e. a malformed
+	// snapshot positively rejected for THIS scope (never a disabled, frozen,
+	// foreign-scope or malformed-route rejection) — is conserved as LOSS of
+	// THIS route's discovery metric in its live window, whether or not an
+	// earlier positive snapshot exists. A later valid snapshot can establish a
+	// known observed subset but can never restore exact union coverage after a
+	// missed attributable observation.
+	if (outcome.invalid === true) {
+		recordSkillExposureMetricLoss(sessionId, route, "discovery", "DISCOVERY_OBSERVATION_LOST")
+	}
 	// ACT-CLINEMM-MPS-05-C1 (R01/R02): a route is credited ONLY when the
 	// collector ACCEPTED a validated positive observation for a REAL route.
 	// A malformed snapshot credits nothing (stays unknown), and an accepted
 	// observation whose producer/collector BOUND omitted part of the catalogue
 	// downgrades the discovery metric to an explicit LOWER BOUND — never exact.
 	if (!outcome.accepted) return
-	if (!isSkillExposureRoute(route)) return
 	recordSkillExposureDiscoveryObserved(sessionId, route)
 	if (outcome.omitted) {
 		recordSkillExposureMetricLoss(sessionId, route, "discovery", "DISCOVERY_OBSERVATION_OMITTED")
@@ -184,9 +198,12 @@ export function skillExposureObserverForSession(sessionId: string): SkillInvocat
 					userOnly: input.userOnly,
 				})
 				// Couple route credit to the collector's OWN validated verdict,
-				// and propagate a producer-side omission (R03) into the metric.
+				// propagate a producer-side omission (R03) into the metric, and
+				// conserve an attributable invalid observation as discovery LOSS
+				// (ACT-CLINEMM-MPS-05-C1-C2 R04) instead of dropping it.
 				creditDiscoveryRoute(sessionId, input.route, {
 					accepted: outcome.accepted,
+					invalid: outcome.invalid,
 					omitted: outcome.omitted || input.omitted === true,
 				})
 			} catch {
