@@ -20,6 +20,8 @@ import sys
 import tempfile
 import uuid
 
+sys.dont_write_bytecode = True  # never dirty the repo with __pycache__
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import c17_admission as M  # noqa: E402
