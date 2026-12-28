@@ -558,9 +558,18 @@ function createUserInstructionServiceProxy(
 					});
 				}
 				if (options.registerSkillsTool) {
+					// ACT-CLINEMM-MPS-04-C3 (I4C): the HUB route observes through the
+					// SAME per-runtime option the incumbent extension honours. The
+					// observer travels on the extension options (bound per runtime),
+					// never on the shared proxy, so one session's observer can never
+					// reach another session. Absent ⇒ byte-identical incumbent tool.
 					api.registerTool(
 						createSkillsTool(
-							createSnapshotSkillsExecutor(snapshot, options.allowedSkillNames),
+							createSnapshotSkillsExecutor(
+								snapshot,
+								options.allowedSkillNames,
+								options.skillInvocationObserver,
+							),
 						) as AgentTool,
 					);
 				}
