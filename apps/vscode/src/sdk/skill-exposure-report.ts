@@ -240,6 +240,34 @@ function unavailableReport(scopeId: string): ClineSkillExposureReport {
 }
 
 /**
+ * Project ONE structured snapshot onto the shared optional carrier.
+ *
+ * ACT-CLINEMM-MPS-04-C3 (I3a): `totals` is NULL whenever the coverage is
+ * `unavailable` — a scope whose observation window was never established can
+ * never present a fabricated zero. PURE and total; never throws.
+ */
+function reportFromSnapshot(snapshot: SkillExposureSnapshot): ClineSkillExposureReport {
+	return {
+		markdown: renderSkillExposureSection(snapshot),
+		coverage: snapshot.coverage,
+		schemaVersion: snapshot.schemaVersion,
+		scopeId: snapshot.scopeId,
+		totals:
+			snapshot.coverage === "unavailable"
+				? null
+				: {
+						attempts: snapshot.totals.attempts,
+						selected: snapshot.totals.selected,
+						loaded: snapshot.totals.loaded,
+						distinctExposedVersions: snapshot.totals.distinctExposedVersions,
+						uniqueRequestsWithSkillMaterial: snapshot.totals.uniqueRequestsWithSkillMaterial,
+					},
+		discoveryObserved: snapshot.discoveryObserved,
+		overflow: snapshot.overflow,
+	}
+}
+
+/**
  * Resolve the host-owned skill-exposure report for a session at the terminal
  * publication seam.
  *
@@ -253,25 +281,42 @@ export function resolveSkillExposureReportForSession(sessionId: string | undefin
 	try {
 		const accumulator = registry.peek(scope)
 		if (!accumulator) return unavailableReport(scope)
-		const snapshot = accumulator.project()
-		return {
-			markdown: renderSkillExposureSection(snapshot),
-			coverage: snapshot.coverage,
-			schemaVersion: snapshot.schemaVersion,
-			scopeId: snapshot.scopeId,
-			totals:
-				snapshot.coverage === "unavailable"
-					? null
-					: {
-							attempts: snapshot.totals.attempts,
-							selected: snapshot.totals.selected,
-							loaded: snapshot.totals.loaded,
-							distinctExposedVersions: snapshot.totals.distinctExposedVersions,
-							uniqueRequestsWithSkillMaterial: snapshot.totals.uniqueRequestsWithSkillMaterial,
-						},
-			discoveryObserved: snapshot.discoveryObserved,
-			overflow: snapshot.overflow,
-		}
+		return reportFromSnapshot(accumulator.project())
+	} catch {
+		return unavailableReport(scope)
+	}
+}
+
+/**
+ * ACT-CLINEMM-MPS-04-C3 (I3a) — the HOST-OWNED TERMINAL CUT.
+ *
+ * Called ONCE at the incumbent authorized terminal publication for a scope.
+ *
+ *  - Completeness is NEVER inferred here: the caller must pass the host's
+ *    proven-complete scope fact. Without it the window stays UNDECLARED, so the
+ *    projection stays honestly `unavailable` (never a fabricated zero).
+ *  - The snapshot is FROZEN once (`accumulator.freeze()`): a late event can
+ *    neither change the emitted receipt nor reopen the scope.
+ *  - The scope is RELEASED through the owner lifecycle after the receipt is
+ *    cut, so the bounded registry does not accumulate tombstones.
+ *
+ * NEVER throws, NEVER awaits, performs no I/O. The returned value is the same
+ * optional carrier the resolver produces, so the caller only has to attach it.
+ */
+export function cutSkillExposureReportForSession(
+	sessionId: string | undefined,
+	facts: { readonly windowComplete: boolean },
+): ClineSkillExposureReport {
+	const scope = typeof sessionId === "string" ? sessionId.trim() : ""
+	if (scope.length === 0) return unavailableReport("")
+	try {
+		const accumulator = registry.peek(scope)
+		if (!accumulator) return unavailableReport(scope)
+		// ONLY a host-proven complete window may declare completeness.
+		if (facts?.windowComplete === true) accumulator.declareCompleteWindow()
+		const receipt = reportFromSnapshot(accumulator.freeze())
+		registry.release(scope)
+		return receipt
 	} catch {
 		return unavailableReport(scope)
 	}

@@ -807,6 +807,32 @@ export async function loginOpenAICodex(): Promise<OAuthCredentials> {
 	return {}
 }
 
+export type {
+	SkillExposureCoverage,
+	SkillExposureLimits,
+	SkillExposureSnapshot,
+	SkillExposureVersionRow,
+	SkillInvocationObserver,
+	SkillMaterialVersion,
+} from "../../../../sdk/packages/core/src/extensions/config/skill-exposure-telemetry"
+// ACT-CLINEMM-MPS-04-C3 (I3b):
+// Re-export the REAL skill-exposure telemetry seam from live source so the
+// focused extension witness (apps/vscode/src/sdk/__tests__/
+// mps04c3-i3a-terminal-cut.test.ts) drives the production registry rather than
+// the stub — same pattern as the other deep-relative re-exports above. Without
+// it `new SkillExposureRegistry()` was `undefined` under the apps/vscode vitest
+// `@cline/core` stub alias.
+export {
+	isSelectedOutcome,
+	renderSkillExposureSection,
+	SKILL_EXPOSURE_LIMITS,
+	SKILL_EXPOSURE_SCHEMA_VERSION,
+	SKILL_EXPOSURE_SECTION_HEADING,
+	SkillExposureAccumulator,
+	SkillExposureRegistry,
+	sha256HexUtf8,
+	skillVersionKey,
+} from "../../../../sdk/packages/core/src/extensions/config/skill-exposure-telemetry"
 // ACT-CLINEMM-TWL-MODEL-DEFAULTS-01 (W3): the REAL host execution-progress
 // classifier, re-exported from the sdk source.
 //
