@@ -1,4 +1,5 @@
-import type { AvailableRuntimeCommand } from "@cline/core"
+import type { AvailableRuntimeCommand, SkillInvocationObserver, SkillMaterialVersion } from "@cline/core"
+import { sha256HexUtf8 } from "@cline/core"
 
 /**
  * Matches a slash-command token that is either at the start of the message or
@@ -102,6 +103,28 @@ export interface ExpandSlashCommandsOptions {
 	 * whose frontmatter `name` differs from its filename.
 	 */
 	workflowRecords?: ReadonlyArray<WorkflowRecordRef>
+	/**
+	 * ACT-CLINEMM-MPS-04-C3 (I4B): the OPTIONAL, failure-isolated observation
+	 * sink for the TRUSTED USER-ONLY expansion route.
+	 *
+	 * ONLY a user-only skill that this function actually substitutes into the
+	 * prompt produces an observation. An ordinary configured skill PASSES
+	 * THROUGH here (the SDK's `skills` tool delivers it later), and a workflow
+	 * or a builtin is a different route entirely — neither is observed here, so
+	 * nothing is double counted.
+	 *
+	 * The route records an attempt at the trusted user-command boundary and the
+	 * load of the material that was substituted. It records NO exposure: a
+	 * load is CONSTRUCTED material, while exposure needs proven presence at the
+	 * final provider handoff.
+	 */
+	skillInvocationObserver?: SkillInvocationObserver
+	/**
+	 * ACT-CLINEMM-MPS-04-C3 (I4B): the incumbent stable occurrence identity of
+	 * THIS user-command occurrence, when the host has one. Omitted rather than
+	 * invented when absent, so no arrival-order key is ever fabricated.
+	 */
+	userExpansionId?: string
 }
 
 /**
@@ -152,6 +175,47 @@ function findRuntimeCommand(
 		return commands.find((command) => canonicalWorkflowName(command.name) === recordCanonical)
 	}
 	return undefined
+}
+
+/**
+ * ACT-CLINEMM-MPS-04-C3 (I4B): observe ONE trusted user-only skill expansion.
+ *
+ * The observation is OPTIONAL and failure-isolated. Nothing here is hashed when
+ * no observer is attached, and every fault (a throwing observer, an absent
+ * occurrence identity) is swallowed: the expanded prompt text is decided by the
+ * caller and can never change.
+ *
+ * The recorded route is `user-expansion` with origin `user`. A LOAD is recorded
+ * with the digest of the EXACT instructions substituted into the prompt; no
+ * exposure is recorded, because a load is constructed material and exposure
+ * requires proven presence at the final provider handoff.
+ */
+function observeTrustedUserExpansion(options: ExpandSlashCommandsOptions, command: AvailableRuntimeCommand): void {
+	const observer = options.skillInvocationObserver
+	if (!observer) return
+	try {
+		const version: SkillMaterialVersion = {
+			id: command.id,
+			// The trusted slash route carries no source category, so the origin
+			// is reported as unknown rather than invented.
+			source: "unknown",
+			digest: sha256HexUtf8(command.instructions ?? ""),
+		}
+		observer.observedAttempt({
+			attemptId: options.userExpansionId,
+			origin: "user",
+			route: "user-expansion",
+			outcome: "selected",
+			version,
+		})
+		observer.observedLoad({
+			version,
+			loadId: options.userExpansionId,
+			materialDigest: version.digest,
+		})
+	} catch {
+		// Observation MUST NOT change the expanded prompt text.
+	}
 }
 
 /**
@@ -206,7 +270,20 @@ export function expandSlashCommands(
 		}
 		const start = (match.index ?? 0) + match[1].length
 		const end = start + token.length
-		return text.slice(0, start) + command.instructions + text.slice(end)
+		const expanded = text.slice(0, start) + command.instructions + text.slice(end)
+		// ACT-CLINEMM-MPS-04-C3 (I4B): a TRUSTED USER-ONLY skill expansion is an
+		// actual invocation at the user-command boundary. It is observed ONLY
+		// here, inside the branch that really substituted the instructions: an
+		// ordinary skill passed through, a workflow and a builtin never reach
+		// this point, so the later `skills` tool call is not double counted.
+		//
+		// The observation is OPTIONAL and failure-isolated: with no observer
+		// nothing is hashed, and an observer fault can never change the
+		// expanded text.
+		if (command.kind === "skill" && command.invocationMode === "user-only") {
+			observeTrustedUserExpansion(options, command)
+		}
+		return expanded
 	}
 	return text
 }
