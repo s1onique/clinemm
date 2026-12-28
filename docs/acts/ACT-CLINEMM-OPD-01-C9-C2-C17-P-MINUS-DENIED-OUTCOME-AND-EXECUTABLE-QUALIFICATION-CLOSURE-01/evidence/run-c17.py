@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""ACT-CLINEMM-OPD-01-C9-C2-C17 — VERSIONED C17 trusted-invocation RUNNER.
+
+One real, fresh, in-process qualification run:
+
+  scratch (runner-owned, outside repo, token) -> stage exact committed closure
+  -> dafny_build_c17 (real compiled oracle) -> node_c17_oracle (expected rows)
+  -> vitest_c17_witness (real observed rows) -> mint_invocation (C14 token)
+  -> admit_c17 -> Dispatcher.dispatch EXACTLY ONCE -> receipt + context.
+
+offline/serialized provenance is HISTORICAL_INTEGRITY_ONLY and never qualifying.
+No production, formal-model, C14/C15 or shared-registry mutation.
+QUALIFICATION-ONLY; PRODUCTION_DELTA=NONE.
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import uuid
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import c17_admission as M  # noqa: E402
+
+A = M.A
+REPO = M.ROOT
+BUN = os.path.expanduser("~/.bun/bin/bun")
+FV = os.path.join(REPO, "tools", "formal-verification")
+V_REL = M.V_REL
+NODE_PATH = os.path.join(FV, "node_modules")
+OUTDIR = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else os.path.join(HERE, "w3a")
+KIND = sys.argv[1] if len(sys.argv) > 1 else "c17-positive-baseline"
+
+
+def sh(argv, cwd, env=None):
+    e = dict(os.environ)
+    e["NODE_PATH"] = NODE_PATH
+    if env:
+        e.update(env)
+    p = subprocess.run(argv, cwd=cwd, env=e, capture_output=True, text=True)
+    return p.returncode, (p.stdout or "") + (p.stderr or ""), [str(x) for x in argv]
+
+
+def main():
+    os.makedirs(OUTDIR, exist_ok=True)
+    inv_id = "c17-" + KIND + "-" + uuid.uuid4().hex[:12]
+    scratch = tempfile.mkdtemp(prefix="c17-runner-", dir="/tmp")
+    token = os.path.join(scratch, "OWNER_TOKEN")
+    with open(token, "w", encoding="utf-8") as fh:
+        fh.write(inv_id + "\n")
+    src = os.path.join(scratch, "src")
+    build = os.path.join(scratch, "build")
+    os.makedirs(src)
+    os.makedirs(build)
+
+    head = A.git(REPO, "rev-parse", "HEAD").strip()
+    tree = A.git(REPO, "rev-parse", "HEAD^{tree}").strip()
+    roster, dreasons = M.derive_closure(os.path.join(REPO, V_REL), M.C17_INVOKED_HARNESS_ROOTS)
+    if dreasons:
+        raise SystemExit("closure derivation failed: %s" % dreasons)
+
+    staged = {}
+    for name in roster:
+        s = os.path.join(REPO, V_REL, name)
+        d = os.path.join(src, name)
+        shutil.copyfile(s, d)
+        staged[name] = {"sha256": A.sha256_file(d), "sizeBytes": os.path.getsize(d)}
+
+    steps = []
+
+    def step(name, argv, cwd, env=None):
+        rc, out, av = sh(argv, cwd, env)
+        steps.append({"name": name, "argv": av, "cwd": cwd, "exit": rc})
+        with open(os.path.join(OUTDIR, "step-%s.log" % name), "w", encoding="utf-8") as fh:
+            fh.write(out)
+        return rc, out
+
+    # 1. compiled oracle
+    js_out = os.path.join(build, "c17oracle")
+    rc, out = step("dafny_build_c17", [
+        "nix", "develop", "path:" + FV, "--command", "dafny", "build",
+        "--target:js", "--output:" + js_out, os.path.join(src, M.C17_HARNESS),
+    ], build)
+    if rc != 0:
+        raise SystemExit("dafny_build_c17 failed: %s" % out[-4000:])
+    compiled = js_out if js_out.endswith(".js") else js_out + ".js"
+    if not os.path.isfile(compiled):
+        raise SystemExit("compiled oracle absent: %s" % compiled)
+
+    # 2. expected rows from the compiled oracle
+    expected_path = os.path.join(scratch, "expected.raw")
+    rc, out = step("node_c17_oracle", ["node", compiled], build)
+    if rc != 0:
+        raise SystemExit("node_c17_oracle failed: %s" % out[-4000:])
+    with open(expected_path, "w", encoding="utf-8") as fh:
+        fh.write(out)
+
+    # 3. real witness (observed rows)
+    observed_path = os.path.join(scratch, "observed.raw")
+    rc, out = step("vitest_c17_witness", [
+        BUN, "x", "vitest", "run", "--config", os.path.basename(M.C17_CONFIG_REL),
+        "src/sdk/__tests__/" + os.path.basename(M.C17_TEST_REL),
+    ], os.path.join(REPO, "apps", "vscode"))
+    if rc != 0:
+        raise SystemExit("vitest_c17_witness failed: %s" % out[-4000:])
+    with open(observed_path, "w", encoding="utf-8") as fh:
+        fh.write(out)
+    return finish(inv_id, scratch, token, build, src, staged, steps, head, tree,
+                  expected_path, observed_path, compiled)
+
+
+def _art(raw_path, exe_path):
+    return {
+        "sha256": A.sha256_file(raw_path),
+        "sizeBytes": os.path.getsize(raw_path),
+        "executableName": os.path.basename(os.path.realpath(exe_path)),
+        "executablePath": exe_path,
+        "executableSha256": A.sha256_file(exe_path),
+        "executableSizeBytes": os.path.getsize(exe_path),
+    }
+
+
+def finish(inv_id, scratch, token, build, src, staged, steps, head, tree,
+           expected_path, observed_path, compiled):
+    core_dist = os.path.join(REPO, M.CORE_DIST_REL)
+    artefacts = {
+        "expected": _art(expected_path, compiled),
+        "observed": _art(observed_path, core_dist),
+    }
+    comparator = os.path.join(REPO, M.C17_COMP_REL)
+    comparator_argv = [BUN, "run", M.C17_COMP_REL, expected_path, observed_path]
+
+    inv = A.mint_invocation(
+        invocation_id=inv_id,
+        scratch_root=scratch,
+        scratch_token_path=token,
+        subject_head=head,
+        subject_tree=tree,
+        staged=staged,
+        steps=steps,
+        artefacts=artefacts,
+        comparator_argv=comparator_argv,
+        kind=KIND,
+        root=REPO,
+        cache={"buildDir": build, "srcDir": src},
+    )
+
+    ok, reasons, info = M.admit_c17(inv, expected_path, observed_path)
+
+    verdict = {"admitted": ok, "reasons": reasons, "info": info,
+               "comparatorDispatches": 0, "comparator": None,
+               "qualifying": False, "classification": "REFUSED"}
+    if ok and os.path.isfile(comparator):
+        disp = A.Dispatcher()
+        rec, raw, post = disp.dispatch(
+            inv, expected_path, observed_path, comparator_argv,
+            out_path=os.path.join(OUTDIR, "%s-verdict.log" % KIND))
+        verdict["comparatorDispatches"] = disp.count
+        verdict["comparator"] = rec
+        verdict["recheckAfter"] = post
+        verdict["qualifyingGreen"] = (
+            disp.count == 1 and rec["exit"] == 0 and not post
+            and '"ok":true' in raw and '"mismatchFields":0' in raw)
+        verdict["classification"] = "QUALIFYING_LIVE_INVOCATION"
+    else:
+        if not os.path.isfile(comparator):
+            verdict["reasons"] = reasons + ["C17 comparator is ABSENT"]
+
+    receipt = {
+        "schema": M.SCHEMA_RECEIPT,
+        "actId": M.ACT_ID,
+        "invocationId": inv_id,
+        "invocationContextSha256": A.sha256_file(
+            os.path.join(OUTDIR, "%s-context.json" % KIND)
+            if os.path.isfile(os.path.join(OUTDIR, "%s-context.json" % KIND)) else token),
+        "subjectHead": head,
+        "subjectTree": tree,
+        "kind": KIND,
+        "admitted": ok,
+        "reasons": reasons,
+        "closureCount": len(staged),
+        "classifications": {"serialized": "HISTORICAL_INTEGRITY_ONLY"},
+        "comparatorDispatches": verdict["comparatorDispatches"],
+        "verdict": verdict,
+    }
+    context = {
+        "schema": M.SCHEMA_CONTEXT,
+        "actId": M.ACT_ID,
+        "invocationId": inv_id,
+        "kind": KIND,
+        "scratchRoot": scratch,
+        "scratchTokenSha256": A.sha256_file(token),
+        "closure": staged,
+        "steps": steps,
+        "artefacts": artefacts,
+        "comparatorArgv": comparator_argv,
+        "subjectHead": head,
+        "subjectTree": tree,
+        "classification": "HISTORICAL_INTEGRITY_ONLY",
+        "qualifying": False,
+    }
+    ctx_p = os.path.join(OUTDIR, "%s-context.json" % KIND)
+    rec_p = os.path.join(OUTDIR, "%s-receipt.json" % KIND)
+    with open(ctx_p, "w", encoding="utf-8") as fh:
+        json.dump(context, fh, indent=2, sort_keys=True)
+    receipt["invocationContextSha256"] = A.sha256_file(ctx_p)
+    with open(rec_p, "w", encoding="utf-8") as fh:
+        json.dump(receipt, fh, indent=2, sort_keys=True)
+
+    summary = {
+        "invocationId": inv_id,
+        "kind": KIND,
+        "subjectHead": head,
+        "subjectTree": tree,
+        "admitted": ok,
+        "reasons": reasons,
+        "closureCount": len(staged),
+        "steps": [(s["name"], s["exit"]) for s in steps],
+        "comparatorDispatches": verdict["comparatorDispatches"],
+        "qualifyingGreen": verdict.get("qualifyingGreen", False),
+        "strictSerialization": M.strict_documents(rec_p, ctx_p),
+        "contextSha256": receipt["invocationContextSha256"],
+        "receiptSha256": A.sha256_file(rec_p),
+    }
+    with open(os.path.join(OUTDIR, "%s-summary.json" % KIND), "w", encoding="utf-8") as fh:
+        json.dump(summary, fh, indent=2, sort_keys=True)
+    print("OPD01C9C2C17_W3A_RUN|" + json.dumps(summary, sort_keys=True))
+    return 0 if verdict.get("qualifyingGreen") else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
