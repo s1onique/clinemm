@@ -178,6 +178,7 @@ import {
 } from "./session-binding"
 import { SidecarTWLSnapshotStore } from "./snapshot-store"
 import { clearTaskEvidenceViewGrants } from "./task-evidence-grant"
+import { releaseTaskApplicabilityBinding } from "./task-applicability-intent"
 import { buildTaskEvidenceViewTool } from "./task-evidence-tool"
 import { bindTaskTimingToSubject } from "./terminal-task-timing"
 import {
@@ -4121,6 +4122,12 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 	// never a zero.
 	const runtimeObservations = getTaskWorkLedgerRuntimeObservations(sessionId) ?? undefined
 	clearSchedulingState(sessionId)
+	// ACT-CLINEMM-TWL-TAC-01-C2 (R01b): RELEASE the live task-applicability binding
+	// at this proven disposal boundary. The durable committed record is conserved
+	// (a restore of the SAME occurrence recovers it); only the live in-memory
+	// cache is dropped, and the release is FENCED so a late cleanup of a
+	// superseded occurrence can never clear a NEW occurrence's binding.
+	releaseTaskApplicabilityBinding(sessionId)
 	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01, W1):
 	// the demonstration authorization is released WITH the session binding, so
 	// it can never transfer to another task or another subject.

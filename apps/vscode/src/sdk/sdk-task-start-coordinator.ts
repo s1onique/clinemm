@@ -36,6 +36,12 @@ import { createTaskProxy, type TaskProxy } from "./task-proxy"
 import { bindSessionExecutionPolicy, resolveEffectiveExecutionPolicy } from "./task-work-ledger/activation-policy"
 import { resolveDogfoodEngineeringScope } from "./task-work-ledger/local-qualification-selection"
 import { registerTaskWorkLedgerObjective } from "./task-work-ledger/session-host"
+// ACT-CLINEMM-TWL-TAC-01-C2 (R01a/R01b): the TRUSTED TASK-APPLICABILITY INGRESS.
+// The per-task applicability decision is resolved from the armed operator/ host
+// intent ONCE, at this authoritative session-id allocation point, bound to the
+// allocated session id and persisted — so the identity boundary consumes a real
+// decision instead of re-reading a process-global switch.
+import { resolveAndBindTaskApplicability } from "./task-work-ledger/task-applicability-intent"
 import type { VscodeSessionHost } from "./vscode-session-host"
 
 type StartInput = Parameters<VscodeSessionHost["start"]>[0]
@@ -347,6 +353,15 @@ export class SdkTaskStartCoordinator {
 				)
 
 				taskSessionId = config.sessionId?.trim() || createSessionId()
+				// ACT-CLINEMM-TWL-TAC-01-C2 (R01a/R01b) — THE REAL TRUSTED TASK
+				// APPLICABILITY INGRESS. At the authoritative session-id allocation
+				// point the armed one-shot operator/host intent for THIS task is
+				// resolved (or the committed/durable decision is conserved) and bound
+				// to the allocated id, BEFORE the identity boundary commits any
+				// mandatory obligation. An ordinary task with no armed intent and no
+				// explicit operator override resolves to UNESTABLISHED, which is NOT
+				// an engineering grant.
+				resolveAndBindTaskApplicability(taskSessionId)
 				// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01 (W2): bind the
 				// activation decision to the ALLOCATED session id and consume the
 				// policy IN FORCE — the value the binding operation returns.

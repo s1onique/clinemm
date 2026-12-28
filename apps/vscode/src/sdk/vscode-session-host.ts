@@ -148,6 +148,7 @@ import {
 	peekTaskApplicability,
 	resolveTaskApplicability,
 } from "./task-work-ledger/task-applicability"
+import { restoreTaskApplicabilityBinding } from "./task-work-ledger/task-applicability-intent"
 import {
 	createHostToolchainReadinessObservationProvider,
 	type HostToolchainReadinessObservationProvider,
@@ -767,7 +768,9 @@ export class VscodeSessionHost implements SdkSessionHost {
 				// never disagree again.
 				const taskApplicability = bindTaskApplicability(
 					sessionIdForMcp,
-					peekTaskApplicability(sessionIdForMcp) ?? resolveTaskApplicability(),
+					peekTaskApplicability(sessionIdForMcp) ??
+						restoreTaskApplicabilityBinding(sessionIdForMcp) ??
+						resolveTaskApplicability(),
 				)
 				const localQualificationActivation = resolveLocalQualificationActivation({
 					workspaceRoots: inputWithRemoteConfig.config.cwd ? [inputWithRemoteConfig.config.cwd] : undefined,
