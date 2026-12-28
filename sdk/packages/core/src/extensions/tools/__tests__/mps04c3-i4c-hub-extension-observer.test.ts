@@ -49,6 +49,7 @@ function snapshotRecord(entry: { id: string; name: string; body: string }) {
 
 async function buildHubService(
 	records: Array<{ id: string; name: string; body: string }>,
+	sessionObserver?: SkillInvocationObserver,
 ): Promise<UserInstructionConfigService> {
 	const runtime = createHubClientContributionRuntime({
 		sessionId: "mps04c3-i4c-ext-session",
@@ -59,6 +60,7 @@ async function buildHubService(
 				capabilityName: HUB_USER_INSTRUCTIONS_SNAPSHOT_CAPABILITY,
 			},
 		],
+		...(sessionObserver ? { skillInvocationObserver: sessionObserver } : {}),
 		requestCapability: async () => ({
 			snapshot: {
 				records: {
@@ -175,5 +177,50 @@ describe("MPS-04-C3 I4C — hub EXTENSION-REGISTRATION route observation", () =>
 		);
 
 		expect(withThrowing).toBe(plain);
+	});
+
+	it("observes through the PER-SESSION observer supplied by the hub runtime composition", async () => {
+		const attempts: Record<string, unknown>[] = [];
+		const loads: Record<string, unknown>[] = [];
+		// The observer arrives on the RUNTIME INPUT (the per-session
+		// composition), NOT on the extension options.
+		const sessionObserver: SkillInvocationObserver = {
+			observedAttempt: (input) => attempts.push(input as Record<string, unknown>),
+			observedLoad: (input) => loads.push(input as Record<string, unknown>),
+		};
+		const service = await buildHubService(
+			[{ id: "hub-ordinary", name: "hub-ordinary", body: BODY_ORDINARY }],
+			sessionObserver,
+		);
+
+		// The extension is built with NO observer of its own.
+		const material = await registeredSkillsTool(service).execute(
+			{ skill: "hub-ordinary", args: "ARG_I4C" },
+			TOOL_CONTEXT,
+		);
+
+		expect(material).toContain(BODY_ORDINARY);
+		expect(attempts).toHaveLength(1);
+		expect(attempts[0]!.route).toBe("hub");
+		expect(attempts[0]!.outcome).toBe("selected");
+		expect(loads).toHaveLength(1);
+		expect(loads[0]!.materialDigest).toBe(sha256HexUtf8(String(material)));
+	});
+
+	it("prefers the EXTENSION observer over the session observer, and the session one sees nothing", async () => {
+		const sessionAttempts: Record<string, unknown>[] = [];
+		const extensionAttempts: Record<string, unknown>[] = [];
+		const service = await buildHubService(
+			[{ id: "hub-ordinary", name: "hub-ordinary", body: BODY_ORDINARY }],
+			{ observedAttempt: (input) => sessionAttempts.push(input as Record<string, unknown>) },
+		);
+
+		await registeredSkillsTool(service, {
+			observedAttempt: (input) => extensionAttempts.push(input as Record<string, unknown>),
+		}).execute({ skill: "hub-ordinary", args: "ARG_I4C" }, TOOL_CONTEXT);
+
+		// ONE observer records the admission — the extension-scoped one.
+		expect(extensionAttempts).toHaveLength(1);
+		expect(sessionAttempts).toHaveLength(0);
 	});
 });

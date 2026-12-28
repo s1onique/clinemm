@@ -476,6 +476,15 @@ function createUserInstructionServiceProxy(
 	targetClientId: string,
 	contribution: HubClientContribution,
 	requestCapability: RequestCapability,
+	/**
+	 * ACT-CLINEMM-MPS-04-C3 (I4C): the OPTIONAL per-session observation sink.
+	 *
+	 * It is supplied by the hub runtime composition for THIS session only and
+	 * is used as the DEFAULT for an extension that does not carry its own
+	 * `skillInvocationObserver`. It is never stored on the shared proxy state,
+	 * so another session's observer cannot be reached from here.
+	 */
+	skillInvocationObserver?: SkillInvocationObserver,
 ): UserInstructionConfigService {
 	let snapshot: UserInstructionSnapshot = {
 		records: { skill: [], rule: [], workflow: [] },
@@ -560,15 +569,17 @@ function createUserInstructionServiceProxy(
 				if (options.registerSkillsTool) {
 					// ACT-CLINEMM-MPS-04-C3 (I4C): the HUB route observes through the
 					// SAME per-runtime option the incumbent extension honours. The
-					// observer travels on the extension options (bound per runtime),
-					// never on the shared proxy, so one session's observer can never
-					// reach another session. Absent ⇒ byte-identical incumbent tool.
+					// observer travels on the extension options (bound per runtime) or,
+					// failing that, on the per-session proxy parameter supplied by the
+					// hub runtime composition; it is never stored on shared state, so
+					// one session's observer can never reach another session. Absent
+					// ⇒ byte-identical incumbent tool.
 					api.registerTool(
 						createSkillsTool(
 							createSnapshotSkillsExecutor(
 								snapshot,
 								options.allowedSkillNames,
-								options.skillInvocationObserver,
+								options.skillInvocationObserver ?? skillInvocationObserver,
 							),
 						) as AgentTool,
 					);
@@ -711,6 +722,13 @@ export function createHubClientContributionRuntime(input: {
 	contributions: readonly HubClientContribution[];
 	sessionConfig?: Partial<RuntimeSessionConfig>;
 	requestCapability: RequestCapability;
+	/**
+	 * ACT-CLINEMM-MPS-04-C3 (I4C): the OPTIONAL per-session observation sink for
+	 * the hub user-instruction route. Supplied by the hub runtime composition for
+	 * THIS session only; absent means the hub skills tool is byte-identical to
+	 * the incumbent path and nothing is hashed or allocated.
+	 */
+	skillInvocationObserver?: SkillInvocationObserver;
 }): {
 	localRuntime: LocalRuntimeStartOptions;
 	toolExecutors?: Partial<ToolExecutors>;
@@ -837,6 +855,7 @@ export function createHubClientContributionRuntime(input: {
 							input.targetClientId,
 							userInstructionService,
 							input.requestCapability,
+							input.skillInvocationObserver,
 						),
 					}
 				: {}),
