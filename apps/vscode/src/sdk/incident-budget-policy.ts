@@ -153,9 +153,15 @@ export function resolveIncidentBudgetPolicy(env: Readonly<Record<string, string 
 		return policyForMib(INCIDENT_BUDGET_DEFAULT_MIB, "invalid_default", "empty")
 	}
 	// A CANONICAL base-10 integer: no leading '-', no '+', no whitespace, no
-	// suffix, no decimal point, no exponent. The pattern rejects every
-	// non-canonical form before any numeric parse. `0` is out of range.
-	if (!/^[0-9]+$/.test(raw)) {
+	// suffix, no decimal point, no exponent, and NO LEADING ZERO. The
+	// pattern rejects every non-canonical form before any numeric parse.
+	// `0` is out of range.
+	//
+	// ACT-CLINEMM-IEBC-01-C3 (R03): the pre-correction check accepted `"08"`
+	// and `"0008"` because `/^[0-9]+$/` matches them and `Number("08")` is 8.
+	// A canonical decimal integer has no redundant leading zero (`"0"` itself
+	// is the only form that starts with one, and it is out of range).
+	if (!/^(0|[1-9][0-9]*)$/.test(raw)) {
 		return policyForMib(INCIDENT_BUDGET_DEFAULT_MIB, "invalid_default", "non_canonical_integer")
 	}
 	const parsed = Number(raw)

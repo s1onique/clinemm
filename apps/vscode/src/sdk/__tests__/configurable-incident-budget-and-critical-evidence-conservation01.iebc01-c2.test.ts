@@ -15,6 +15,9 @@
  * one passed into the allocator.
  */
 
+import { mkdtemp, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import {
 	type AutomaticIncident,
@@ -23,6 +26,7 @@ import {
 	enforceAutomaticIncidentByteBound,
 	MAX_INCIDENT_BYTES,
 } from "../automatic-incident-capture"
+import { persistAutomaticIncident, readAutomaticIncidentIndex } from "../automatic-incident-persistence"
 import {
 	getEffectiveIncidentBudgetPolicy,
 	INCIDENT_BUDGET_MAX_MIB,
@@ -278,7 +282,7 @@ describe("IEBC-01-C2 Q02 — operator budget resolution", () => {
 })
 
 describe("IEBC-01-C2 Q03 — compact-vs-persisted byte authority", () => {
-	it("enforceAutomaticIncidentByteBound now admits on the PERSISTED measure", () => {
+	it("enforceAutomaticIncidentByteBound now admits on the PERSISTED measure", async () => {
 		const raw = incidentWith(sealedFixture(4300))
 		const compact = automaticIncidentByteLength(raw)
 		const persisted = automaticIncidentPersistedByteLength(raw)
@@ -287,11 +291,36 @@ describe("IEBC-01-C2 Q03 — compact-vs-persisted byte authority", () => {
 		expect(compact).toBeLessThanOrEqual(policy.perIncidentBytes)
 		expect(persisted).toBeGreaterThan(policy.perIncidentBytes)
 
+		// ACT-CLINEMM-IEBC-01-C3 (R05): the pre-correction witness stopped at
+		// `expect(bounded).toBeDefined()`. That assertion is satisfied by ANY
+		// object, including the pre-correction behaviour where the original
+		// loss:false document (one byte OVER the bound) was returned UNCHANGED
+		// because the bound measured a loss:true CLONE. The witness below
+		// asserts the EXACT final bytes and the REAL persistence decision.
 		const bounded = enforceAutomaticIncidentByteBound(raw, policy)
-		// The bound must NOT return a document whose persisted form exceeds P
-		// when it could trim; here the sealed payload is not observation-
-		// trimmable, so the returned document is either <= P or the capture
-		// path refuses at persist time.
-		expect(bounded).toBeDefined()
+
+		// This fixture carries ONE observation: the automatic bound's only
+		// lever is intermediate observations, so nothing can be trimmed. The
+		// result must therefore be honestly over-bound — NOT dressed up as
+		// fitting by inventing a loss disposition.
+		expect(bounded.loss.incidentSnapshotTruncations).toBe(0)
+		expect(bounded.loss.loss).toBe(false)
+		expect(automaticIncidentPersistedByteLength(bounded)).toBe(persisted)
+		expect(automaticIncidentPersistedByteLength(bounded)).toBeGreaterThan(policy.perIncidentBytes)
+
+		// The REAL persister refuses it explicitly: no successful persistence,
+		// no artifact and no durable index entry.
+		const dir = await mkdtemp(join(tmpdir(), "iebc01-c2-q03-"))
+		try {
+			const context = { globalStorageUri: { fsPath: dir } }
+			const result = await persistAutomaticIncident(context, bounded, undefined, policy)
+			expect(result.succeeded).toBe(false)
+			expect(result.bytes).toBe(persisted)
+			expect(result.error).toBe(`incident exceeds the ${policy.perIncidentBytes}-byte bound`)
+			const { index } = await readAutomaticIncidentIndex(context)
+			expect(index.entries.length).toBe(0)
+		} finally {
+			await rm(dir, { recursive: true, force: true })
+		}
 	})
 })

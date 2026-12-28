@@ -369,7 +369,12 @@ async function writeIncidentNow(
 			),
 		)
 
-		await updateIndex(context, incident)
+		// ACT-CLINEMM-IEBC-01-C3 (R02): the SAME immutable normalized policy
+		// that admitted this document governs its durable retention. The
+		// pre-correction call re-read the process default here, so an
+		// explicitly resolved 8 MiB policy admitted 4 MiB incidents and then
+		// evicted the oldest one under the 12 MiB DEFAULT aggregate bound.
+		await updateIndex(context, incident, policy)
 		return { succeeded: true, bytes }
 	} catch (err) {
 		return {

@@ -1174,21 +1174,48 @@ function enforceManualByteBound(incident: AutomaticIncident, policy: IncidentBud
 	// ACT-CLINEMM-IEBC-01-C2: the bound is the effective policy's P, and
 	// the final loss metadata is INCLUDED in the measurement so the
 	// materialized document fits AFTER the loss has been recorded.
-	const measure = (candidate: AutomaticIncident, truncs: number): number =>
-		automaticIncidentPersistedByteLength({
-			...candidate,
-			loss: {
-				...candidate.loss,
-				incidentSnapshotTruncations: candidate.loss.incidentSnapshotTruncations + truncs,
-				loss: true,
-			},
-		})
-	if (measure(incident, 0) <= policy.perIncidentBytes) {
+	// ACT-CLINEMM-IEBC-01-C3 (R01): THE EXACT FINAL REPRESENTATION GOVERNS.
+	//
+	// The pre-correction bound measured a CLONE of the candidate with
+	// `loss: true` FORCED. `"true"` is one UTF-8 byte shorter than `"false"`,
+	// so a document whose ACTUAL representation was exactly one byte OVER the
+	// bound measured as fitting — and the ORIGINAL object was then returned
+	// UNCHANGED, still carrying `loss: false`. The allocator presented as
+	// admitted a document the real persister refuses.
+	//
+	// Two corrections follow, and both are required:
+	//
+	//   - the ORIGINAL object is measured with ITS OWN loss metadata, so a
+	//     document that fits as-is is returned untouched and a document that
+	//     does NOT fit is actually trimmed; and
+	//
+	//   - once a trim has happened, the ACTUAL final candidate — the trimmed
+	//     document WITH the truncation count and the loss disposition that
+	//     are about to be recorded — is what is measured, so the admitted
+	//     document never overshoots the bound through metadata growth
+	//     (including the digit growth of the truncation counter).
+	//
+	// A document that cannot be trimmed (nothing left to yield) is returned
+	// with its HONEST metadata — no loss is invented to make it one byte
+	// smaller — and the persistence layer refuses it explicitly.
+	const withTruncationLoss = (candidate: AutomaticIncident, truncs: number): AutomaticIncident =>
+		truncs === 0
+			? candidate
+			: {
+					...candidate,
+					loss: {
+						...candidate.loss,
+						incidentSnapshotTruncations: candidate.loss.incidentSnapshotTruncations + truncs,
+						loss: true,
+					},
+				}
+	if (automaticIncidentPersistedByteLength(incident) <= policy.perIncidentBytes) {
 		return incident
 	}
 	let working = incident
 	let truncations = 0
-	while (measure(working, truncations) > policy.perIncidentBytes) {
+	let admitted = incident
+	while (true) {
 		const sealed = working.sealedEvidence
 		if (!sealed) {
 			break
@@ -1204,7 +1231,7 @@ function enforceManualByteBound(incident: AutomaticIncident, policy: IncidentBud
 		// truncated, and the loss is never hidden behind a claim of
 		// durable completeness.
 		const trimmed = trimSealedEvidenceOldestFirst(working, sealed, policy)
-		if (!trimmed) {
+		if (!trimmed || trimmed.dropped <= 0) {
 			// Nothing left to drop: the observation itself is the
 			// remainder. The persistence layer refuses an oversized
 			// artifact, and the capture is reported as failed.
@@ -1212,15 +1239,14 @@ function enforceManualByteBound(incident: AutomaticIncident, policy: IncidentBud
 		}
 		working = { ...working, sealedEvidence: trimmed.sealed }
 		truncations += trimmed.dropped
+		// Measure the ACTUAL final candidate the caller would receive: the
+		// trimmed document WITH the truncation count and loss disposition.
+		admitted = withTruncationLoss(working, truncations)
+		if (automaticIncidentPersistedByteLength(admitted) <= policy.perIncidentBytes) {
+			break
+		}
 	}
-	return {
-		...working,
-		loss: {
-			...working.loss,
-			incidentSnapshotTruncations: working.loss.incidentSnapshotTruncations + truncations,
-			loss: true,
-		},
-	}
+	return admitted
 }
 
 /**
@@ -1331,6 +1357,25 @@ function trimSealedEvidenceOldestFirst(
 		// and does NOT disable a later, smaller, feasible candidate:
 		// an oversized context record can never grandfather a too-large
 		// aggregate.
+		// ACT-CLINEMM-IEBC-01-C3 (R04): the diagnostic tier is iterated in its
+		// DECLARED PRIORITY ORDER, not in inventory entry order.
+		//
+		// The subordinate allowlist is an ORDERED set (stagnation snapshot,
+		// dogfood configuration, TWL shadow, HEP compaction shadow) and the
+		// reservation is a whole-set feasibility decision: under tight
+		// collective feasibility an earlier candidate can exclude a later one.
+		// Iterating the candidates in inventory order therefore made the
+		// retained diagnostic depend on the physical order the producers
+		// happened to seal — the motivating incident placed the TWL shadow
+		// BEFORE the dogfood configuration, so the lower-priority source was
+		// admitted first and the higher-priority one became infeasible.
+		//
+		// The declared priority is now authoritative; the inventory index is
+		// only the deterministic tie-break (two entries of the same source
+		// keep their relative acquisition order). Emitted source/record order
+		// is unchanged: `inventory.entries` is still read in its own order
+		// when the entries are materialized.
+		const diagnosticPriorityOrder = [...DIAGNOSTIC_MINIMUM_SOURCE_IDS]
 		const diagnosticCandidates = inventory.entries
 			.map((entry, index) => ({ entry, index }))
 			.filter(({ entry }) => isDiagnosticMinimumSource(entry) && (entry.records?.length ?? 0) > 0)
@@ -1339,6 +1384,11 @@ function trimSealedEvidenceOldestFirst(
 				index,
 				reserved: reservedRecordsFor(entry.sourceId, entry.records?.length ?? 0),
 			}))
+			.sort((a, b) => {
+				const rankA = diagnosticPriorityOrder.indexOf(a.entry.sourceId)
+				const rankB = diagnosticPriorityOrder.indexOf(b.entry.sourceId)
+				return rankA !== rankB ? rankA - rankB : a.index - b.index
+			})
 		for (const candidate of diagnosticCandidates) {
 			const trial = [...admittedCandidates, { entry: candidate.entry, reserved: candidate.reserved }]
 			if (criticalReservationsFit(incident, sealed, trial, policy)) {

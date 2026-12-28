@@ -2033,21 +2033,36 @@ export function enforceAutomaticIncidentByteBound(
 	// compact form. The predecessor measured the compact form here, so a
 	// snapshot that passed this bound could still be REFUSED by the
 	// persister. The measurement and the admission now use one authority.
-	const measure = (candidate: AutomaticIncident, truncs: number): number =>
-		automaticIncidentPersistedByteLength({
-			...candidate,
-			loss: {
-				...candidate.loss,
-				incidentSnapshotTruncations: candidate.loss.incidentSnapshotTruncations + truncs,
-				loss: true,
-			},
-		})
-	if (measure(incident, 0) <= policy.perIncidentBytes) {
+	//
+	// ACT-CLINEMM-IEBC-01-C3 (R01): the measured candidate must be the ACTUAL
+	// candidate. The pre-correction check measured a CLONE with `loss: true`
+	// FORCED — one UTF-8 byte shorter than the original `loss: false` — and
+	// then returned the ORIGINAL object unchanged, so a document exactly one
+	// byte over the bound was presented as admitted while the real persister
+	// refuses it. The ORIGINAL is therefore measured with its OWN loss
+	// metadata, and every trimmed candidate is measured WITH the truncation
+	// count and loss disposition it will actually carry. A document that
+	// cannot be trimmed keeps its honest metadata (no loss is invented to
+	// make it one byte smaller) and the persistence layer refuses it
+	// explicitly.
+	const withTruncationLoss = (candidate: AutomaticIncident, truncs: number): AutomaticIncident =>
+		truncs === 0
+			? candidate
+			: {
+					...candidate,
+					loss: {
+						...candidate.loss,
+						incidentSnapshotTruncations: candidate.loss.incidentSnapshotTruncations + truncs,
+						loss: true,
+					},
+				}
+	if (automaticIncidentPersistedByteLength(incident) <= policy.perIncidentBytes) {
 		return incident
 	}
 	let working = incident
 	let truncations = 0
-	while (measure(working, truncations) > policy.perIncidentBytes && working.observations.length > 2) {
+	let admitted = incident
+	while (working.observations.length > 2) {
 		// Drop the oldest INTERMEDIATE observation: index 0 is the
 		// opening (original) fact and the LAST is the terminal fact.
 		working = {
@@ -2055,13 +2070,10 @@ export function enforceAutomaticIncidentByteBound(
 			observations: working.observations.filter((_, index) => index !== 1),
 		}
 		truncations += 1
+		admitted = withTruncationLoss(working, truncations)
+		if (automaticIncidentPersistedByteLength(admitted) <= policy.perIncidentBytes) {
+			break
+		}
 	}
-	return {
-		...working,
-		loss: {
-			...working.loss,
-			incidentSnapshotTruncations: working.loss.incidentSnapshotTruncations + truncations,
-			loss: true,
-		},
-	}
+	return admitted
 }
