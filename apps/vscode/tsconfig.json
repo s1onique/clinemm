@@ -71,6 +71,13 @@
 		"src/test/e2e/**/*",
 		"src/test/scenarios/**/*",
 		"src/test/cline-core-vitest-stub.ts",
+		// ACT-CLINEMM-STQ-01-C3: the qualification-only stub for the C3
+		// witness re-exports the REAL `@cline/core` skill-exposure module,
+		// whose source tree lives outside rootDir (TS6059) — the exact same
+		// justified exclusion as the incumbent stub above. It is never part
+		// of the extension build; it is resolved only by
+		// `vitest.config.stq01c3.ts`.
+		"src/test/cline-core-vitest-stub.stq01c3.ts",
 		"src/test/bun-test-preload.ts",
 		// ACT-CLINEMM-EXTENSION-HOST-SESSION-LISTING-ALLOCATION-CAUSALITY01:
 		// session-listing causal diagnostic + dedicated vitest harness.
