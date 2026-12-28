@@ -74,6 +74,16 @@ export interface CreateUserInstructionPluginOptions {
 	registerSkillsTool?: boolean;
 	allowedSkillNames?: ReadonlyArray<string>;
 	/**
+	 * ACT-CLINEMM-MPS-04-C3 (I1): the OPTIONAL, failure-isolated observation
+	 * sink for the skills tool THIS extension registers.
+	 *
+	 * It is bound at extension-construction time — which is PER-RUNTIME — so a
+	 * host-supplied per-session observer is never attached to a shared,
+	 * workspace-scoped config service. Absent means the registered tool is
+	 * byte-identical to the incumbent path.
+	 */
+	skillInvocationObserver?: SkillInvocationObserver;
+	/**
 	 * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the session's workspace root.
 	 *
 	 * It is used ONLY to resolve instruction documents to a workspace-RELATIVE
@@ -330,7 +340,51 @@ export interface SkillInvocationObservation {
 
 export interface SkillInvocationObserver {
 	observedAttempt(input: SkillInvocationObservation): void;
-	observedLoad(input: { readonly version: SkillMaterialVersion }): void;
+	observedLoad(input: {
+		readonly version: SkillMaterialVersion;
+		/**
+		 * ACT-CLINEMM-MPS-04-C3 (I1/R06): the STABLE occurrence identity of the
+		 * load. Derived from the incumbent tool-call context, never from arrival
+		 * order, so a repeated notification for the SAME occurrence is
+		 * idempotent. Absent when no trustworthy identity exists.
+		 */
+		readonly loadId?: string;
+	}): void;
+}
+
+/**
+ * ACT-CLINEMM-MPS-04-C3 (I1): the STABLE occurrence identity of ONE skill tool
+ * invocation, derived from the incumbent tool-call context.
+ *
+ * `toolCallId` is the incumbent per-tool-call identity the runtime already
+ * binds. It is the only field that distinguishes two invocations of the SAME
+ * skill in the SAME run (an `iteration` alone does not: a model may call the
+ * tool twice in one iteration).
+ *
+ * When `toolCallId` is absent there is NO trustworthy occurrence identity, and
+ * this returns `undefined` rather than inventing an arrival-order key: a
+ * fabricated key would silently collapse two distinct invocations into one, or
+ * split one invocation into two, and would present an unverifiable count as an
+ * exact one.
+ */
+export function skillOccurrenceKey(
+	context:
+		| {
+				readonly sessionId?: string;
+				readonly runId?: string;
+				readonly toolCallId?: string;
+		  }
+		| undefined,
+): string | undefined {
+	const toolCallId = context?.toolCallId;
+	if (typeof toolCallId !== "string" || toolCallId.length === 0) {
+		return undefined;
+	}
+	const scope = context?.sessionId ?? context?.runId;
+	if (typeof scope === "string" && scope.length > 0) {
+		return `${scope}\u0000${toolCallId}`;
+	}
+	return toolCallId;
 }
 
 export function createUserInstructionSkillsExecutor(
@@ -347,8 +401,16 @@ export function createUserInstructionSkillsExecutor(
 			// Observational telemetry MUST NOT change the tool outcome.
 		}
 	};
-	const executor: SkillsExecutorWithMetadata = (async (skillName, args) => {
+	const executor: SkillsExecutorWithMetadata = (async (
+		skillName,
+		args,
+		context,
+	) => {
 		await watcherReady;
+		// ACT-CLINEMM-MPS-04-C3 (I1): the occurrence identity is derived from
+		// the INCUMBENT tool-call context and only when an observer exists —
+		// with no observer no key is built at all.
+		const occurrenceKey = observer ? skillOccurrenceKey(context) : undefined;
 		const resolved = resolveSkillRecord(watcher, skillName, allowedSkillNames);
 		if (resolved.kind === "refused") {
 			// ACT-CLINEMM-MPS-04-C1 (R05): the outcome is the TYPED refusal the
@@ -357,6 +419,7 @@ export function createUserInstructionSkillsExecutor(
 				observer?.observedAttempt({
 					origin: "model",
 					route: "direct",
+					attemptId: occurrenceKey,
 					outcome: resolved.outcome,
 				}),
 			);
@@ -369,6 +432,7 @@ export function createUserInstructionSkillsExecutor(
 				observer?.observedAttempt({
 					origin: "model",
 					route: "direct",
+					attemptId: occurrenceKey,
 					outcome: "already-running",
 				}),
 			);
@@ -395,10 +459,11 @@ export function createUserInstructionSkillsExecutor(
 				observer.observedAttempt({
 					origin: "model",
 					route: "direct",
+					attemptId: occurrenceKey,
 					outcome: "selected",
 					version,
 				});
-				observer.observedLoad({ version });
+				observer.observedLoad({ version, loadId: occurrenceKey });
 			});
 			return material;
 		} finally {
@@ -504,6 +569,11 @@ export function createUserInstructionPlugin(
 							options.watcher,
 							watcherReady,
 							options.allowedSkillNames,
+							// ACT-CLINEMM-MPS-04-C3 (I1): the host-supplied,
+							// per-runtime observer reaches the ACTUAL tool
+							// dispatcher here. Absent => byte-identical
+							// incumbent tool.
+							options.skillInvocationObserver,
 						),
 					) as AgentTool,
 				);

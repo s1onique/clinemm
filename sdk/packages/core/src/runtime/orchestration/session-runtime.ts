@@ -15,7 +15,10 @@ import type {
 	AgentPluginPackageMcpServer,
 	AgentPluginPackageSkill,
 } from "../../extensions/agent-plugin";
-import type { UserInstructionConfigService } from "../../extensions/config";
+import type {
+	UserInstructionConfigService,
+	SkillInvocationObserver,
+} from "../../extensions/config";
 import type { McpAppsRuntime } from "../../extensions/mcp";
 import type {
 	RunCommandExecutionController,
@@ -76,6 +79,17 @@ export interface RuntimeBuilderInput {
 	createSpawnTool?: () => AgentTool;
 	onTeamRestored?: () => void;
 	userInstructionService?: UserInstructionConfigService;
+	/**
+	 * ACT-CLINEMM-MPS-04-C3 (I1): host-supplied, PER-RUNTIME, OPTIONAL
+	 * skill-invocation observation sink.
+	 *
+	 * It is bound when THIS runtime's instruction extension is constructed
+	 * (`createExtension`), never stored on the config service — so a shared,
+	 * workspace-scoped service never captures a session observer, and no
+	 * process-global counter is introduced. Absent => byte-identical incumbent
+	 * behaviour.
+	 */
+	skillInvocationObserver?: SkillInvocationObserver;
 	pluginSkillDirectories?: ReadonlyArray<string>;
 	agentPluginSkills?: ReadonlyArray<AgentPluginPackageSkill>;
 	agentPluginMcpServers?: ReadonlyArray<AgentPluginPackageMcpServer>;

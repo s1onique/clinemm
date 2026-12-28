@@ -25,6 +25,8 @@ import {
 	createUserInstructionPlugin,
 	createUserInstructionSkillsExecutor,
 	getConfiguredSkillsFromWatcher,
+	type SkillInvocationObserver,
+	skillOccurrenceKey,
 } from "./user-instruction-plugin";
 
 export interface UserInstructionConfigRecord<
@@ -54,6 +56,14 @@ export interface UserInstructionConfigService {
 	hasConfiguredSkills(allowedSkillNames?: ReadonlyArray<string>): boolean;
 	createSkillsExecutor?(
 		allowedSkillNames?: ReadonlyArray<string>,
+		/**
+		 * ACT-CLINEMM-MPS-04-C3 (I1): the OPTIONAL observation sink. It is
+		 * accepted by the service only so a composing executor can hand it to
+		 * the layer that decides the outcome — it is NEVER stored on the
+		 * service, so a shared workspace-scoped service cannot capture a
+		 * session observer.
+		 */
+		observer?: SkillInvocationObserver,
 	): SkillsExecutorWithMetadata;
 	createExtension(
 		options: Omit<
@@ -70,9 +80,10 @@ function normalizeSkillToken(token: string): string {
 function createCombinedSkillsExecutor(
 	services: ReadonlyArray<UserInstructionConfigService>,
 	allowedSkillNames?: ReadonlyArray<string>,
+	observer?: SkillInvocationObserver,
 ): SkillsExecutorWithMetadata {
 	const executors = services
-		.map((service) => service.createSkillsExecutor?.(allowedSkillNames))
+		.map((service) => service.createSkillsExecutor?.(allowedSkillNames, observer))
 		.filter(
 			(executor): executor is SkillsExecutorWithMetadata =>
 				executor !== undefined,
@@ -93,7 +104,33 @@ function createCombinedSkillsExecutor(
 		context,
 	) => {
 		const normalized = normalizeSkillToken(skillName);
+		// ACT-CLINEMM-MPS-04-C3 (I1): the composing executor owns the outcome
+		// ONLY where the CHILD NEVER RUNS (its own typed refusals). A delegated
+		// selection is counted by the child that actually delivered the
+		// material, so a call is never counted twice by wrapper + child.
+		const occurrenceKey = observer ? skillOccurrenceKey(context) : undefined;
+		const recordComposedRefusal = (
+			outcome:
+				| "failed"
+				| "disabled"
+				| "denied-user-only"
+				| "ambiguous"
+				| "not-found",
+		): void => {
+			if (!observer) return;
+			try {
+				observer.observedAttempt({
+					origin: "model",
+					route: "direct",
+					attemptId: occurrenceKey,
+					outcome,
+				});
+			} catch {
+				// Observational telemetry MUST NOT change the tool outcome.
+			}
+		};
 		if (!normalized) {
+			recordComposedRefusal("failed");
 			return "Missing skill name.";
 		}
 		const entries = resolveEntries();
@@ -119,9 +156,11 @@ function createCombinedSkillsExecutor(
 		if (matches.length === 1) {
 			const selected = matches[0];
 			if (selected.metadata.disabled) {
+				recordComposedRefusal("disabled");
 				return `Skill "${skillName}" is configured but disabled.`;
 			}
 			if (isUserOnlySkillInvocation(selected.metadata.invocationMode)) {
+				recordComposedRefusal("denied-user-only");
 				return `Skill "${skillName}" is available only through an explicit user invocation.`;
 			}
 			return selected.executor(selected.metadata.id, args, context);
@@ -134,6 +173,7 @@ function createCombinedSkillsExecutor(
 			const offered = admissible
 				.map(({ metadata }) => metadata.id)
 				.sort((left, right) => left.localeCompare(right));
+			recordComposedRefusal("ambiguous");
 			return offered.length > 0
 				? `Skill "${skillName}" is ambiguous. Use one of: ${offered.join(", ")}`
 				: `Skill "${skillName}" is ambiguous.`;
@@ -142,6 +182,7 @@ function createCombinedSkillsExecutor(
 			.filter(({ metadata }) => isSkillModelAdmissible(metadata))
 			.map(({ metadata }) => metadata.id)
 			.sort((left, right) => left.localeCompare(right));
+		recordComposedRefusal("not-found");
 		return available.length > 0
 			? `Skill "${skillName}" not found. Available skills: ${available.join(", ")}`
 			: "No skills are currently available.";
@@ -241,8 +282,8 @@ export function combineUserInstructionConfigServices(
 			services.some((service) =>
 				service.hasConfiguredSkills(allowedSkillNames),
 			),
-		createSkillsExecutor: (allowedSkillNames) =>
-			createCombinedSkillsExecutor(services, allowedSkillNames),
+		createSkillsExecutor: (allowedSkillNames, observer) =>
+			createCombinedSkillsExecutor(services, allowedSkillNames, observer),
 		createExtension: (options): AgentExtension => ({
 			name: "cline-combined-user-instructions",
 			manifest: {
@@ -270,7 +311,14 @@ export function combineUserInstructionConfigServices(
 				if (options.registerSkillsTool) {
 					api.registerTool(
 						createSkillsTool(
-							createCombinedSkillsExecutor(services, options.allowedSkillNames),
+							createCombinedSkillsExecutor(
+								services,
+								options.allowedSkillNames,
+								// ACT-CLINEMM-MPS-04-C3 (I1): the per-runtime
+								// observer supplied to THIS extension reaches the
+								// composed executor and its children.
+								options.skillInvocationObserver,
+							),
 						) as AgentTool,
 					);
 				}
@@ -362,11 +410,15 @@ class DefaultUserInstructionConfigService
 
 	createSkillsExecutor(
 		allowedSkillNames?: ReadonlyArray<string>,
+		observer?: SkillInvocationObserver,
 	): SkillsExecutorWithMetadata {
 		return createUserInstructionSkillsExecutor(
 			this.watcher,
 			(this.ready ?? Promise.resolve()).catch(() => {}),
 			allowedSkillNames,
+			// ACT-CLINEMM-MPS-04-C3 (I1): the caller-owned observer is bound to
+			// the executor it creates — never retained by this service.
+			observer,
 		);
 	}
 

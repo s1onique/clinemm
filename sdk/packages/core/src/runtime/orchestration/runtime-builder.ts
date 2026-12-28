@@ -592,6 +592,11 @@ export class DefaultRuntimeBuilder implements RuntimeBuilder {
 						includeWorkflows: workflowsEnabled,
 						registerSkillsTool,
 						allowedSkillNames: config.skills,
+						// ACT-CLINEMM-MPS-04-C3 (I1): the host-supplied
+						// per-runtime observer is bound HERE — at this runtime's
+						// own extension construction — so it never lands on a
+						// shared workspace-scoped config service.
+						skillInvocationObserver: input.skillInvocationObserver,
 					})
 				: undefined;
 		// Plan mode keeps run_commands for read-only investigation; this
