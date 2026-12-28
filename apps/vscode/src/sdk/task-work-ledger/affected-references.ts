@@ -39,6 +39,17 @@ const unavailable = (basis: string): TwlAffectedExtraction => ({
 })
 
 /**
+ * R3 — PRESENCE of an authorized verification condition, using the incumbent
+ * graph-presence semantics (a null/undefined/blank condition is ABSENT). The
+ * condition's PROSE TEXT is deliberately never compared: the per-item class is
+ * not a text-change detector.
+ */
+function hasVerificationCondition(item: TWLWorkItemJson): boolean {
+	const condition = item.verificationCondition
+	return typeof condition === "string" && condition.trim().length > 0
+}
+
+/**
  * A per-item fact signature. Every field listed in the per-item class is
  * compared SEMANTICALLY: values, not JSON property order, aliases or array
  * order. `receipts` are reduced to counts by verdict, relations are compared
@@ -72,6 +83,10 @@ function itemFactSignature(item: TWLWorkItemJson): string {
 		item.updatedRevision ?? null,
 		Array.isArray(item.blockers) ? item.blockers.length : 0,
 		item.withdrawalReason === null || item.withdrawalReason === undefined ? false : true,
+		// R2: the AUTHORITATIVE yield counter is a graph-bearing per-item fact
+		counter(item.yieldCount),
+		// R3: PRESENCE of an authorized verification condition (never its prose)
+		hasVerificationCondition(item),
 		// allocation telemetry: legacy unknown is DISTINCT from a committed zero
 		counter(item.expiryCount),
 		counter(item.renewalCount),
@@ -79,27 +94,44 @@ function itemFactSignature(item: TWLWorkItemJson): string {
 	])
 }
 
-/** The bounded graph-bearing relation keys of one committed endpoint. */
-function relationKeys(items: readonly TWLWorkItemJson[]): Set<string> {
-	const keys = new Set<string>()
+/**
+ * R1/R1b — a LOSSLESS typed relation identity.
+ *
+ * The relation is a typed triple `[kind, from, to]`. Its identity is encoded
+ * STRUCTURALLY (JSON of the three strings), never by concatenating with a
+ * delimiter and never by splitting one: JSON string encoding is injective over
+ * string triples, so distinct triples can never collide and an endpoint can be
+ * recovered exactly. The relation KIND always distinguishes identities, and an
+ * identity may contain ANY character (including `|`, Unicode, escapes).
+ */
+type TwlRelationKind = "parent" | "child" | "depends"
+type TwlRelationTuple = readonly [kind: TwlRelationKind, from: string, to: string]
+
+/** Injective structured encoding of one relation triple. */
+function relationIdentity(tuple: TwlRelationTuple): string {
+	return JSON.stringify([tuple[0], tuple[1], tuple[2]])
+}
+
+/** The bounded graph-bearing relation tuples of one committed endpoint. */
+function relationTuples(items: readonly TWLWorkItemJson[]): Map<string, TwlRelationTuple> {
+	const tuples = new Map<string, TwlRelationTuple>()
+	const add = (kind: TwlRelationKind, from: string, to: string): void => {
+		const tuple: TwlRelationTuple = [kind, from, to]
+		tuples.set(relationIdentity(tuple), tuple)
+	}
 	for (const item of items) {
 		const id = item.itemId
 		if (typeof item.parentItemId === "string" && item.parentItemId.length > 0) {
-			keys.add(`parent|${id}|${item.parentItemId}`)
+			add("parent", id, item.parentItemId)
 		}
 		for (const child of Array.isArray(item.childItemIds) ? item.childItemIds : []) {
-			if (typeof child === "string" && child.length > 0) keys.add(`child|${id}|${child}`)
+			if (typeof child === "string" && child.length > 0) add("child", id, child)
 		}
 		for (const dep of Array.isArray(item.dependencies) ? item.dependencies : []) {
-			if (typeof dep === "string" && dep.length > 0) keys.add(`depends|${id}|${dep}`)
+			if (typeof dep === "string" && dep.length > 0) add("depends", id, dep)
 		}
 	}
-	return keys
-}
-
-function relationEndpoints(key: string): readonly string[] {
-	const parts = key.split("|")
-	return [parts[1] ?? "", parts[2] ?? ""]
+	return tuples
 }
 
 /** Validate one endpoint's item collection and index it by identity. */
@@ -167,15 +199,22 @@ export function extractAffectedItemIdentities(input: {
 	if (!b.ok) return unavailable(b.basis)
 	const a = indexItems(after.items, "after")
 	if (!a.ok) return unavailable(a.basis)
-	// When the authority says it MAINTAINS the allocation counters, a missing
-	// per-item counter is an UNESTABLISHED NECESSARY FACT — never a silent zero.
-	if (after.allocationTracking === true) {
-		for (const item of after.items ?? []) {
+	// R4 — When an endpoint's authority says it MAINTAINS the allocation
+	// counters, a missing per-item counter at THAT endpoint is an UNESTABLISHED
+	// NECESSARY FACT — never a silent zero. Each endpoint is validated
+	// INDEPENDENTLY against its OWN `allocationTracking` claim: a maintained
+	// BEFORE endpoint and a maintained AFTER endpoint are each sufficient to
+	// make the comparison unavailable.
+	const counterMissing = (snapshot: TWLSnapshotJson): boolean => {
+		if (snapshot.allocationTracking !== true) return false
+		for (const item of snapshot.items ?? []) {
 			if (item.expiryCount === undefined || item.renewalCount === undefined || item.renewalPending === undefined) {
-				return unavailable("allocation_counter_missing")
+				return true
 			}
 		}
+		return false
 	}
+	if (counterMissing(before) || counterMissing(after)) return unavailable("allocation_counter_missing")
 	return affectedSetOf(b.byId, a.byId, before.activeItemId ?? null, after.activeItemId ?? null)
 }
 
@@ -205,15 +244,17 @@ function affectedSetOf(
 	//    normalized identity relations; both endpoints that OCCUR in the union
 	//    of committed identities are affected (no invented nodes), so a rewire
 	//    and a removal are covered, not merely an edge count.
-	const beforeRelations = relationKeys([...b.values()])
-	const afterRelations = relationKeys([...a.values()])
-	for (const key of beforeRelations) {
-		if (afterRelations.has(key)) continue
-		for (const endpoint of relationEndpoints(key)) if (union.has(endpoint)) affected.add(endpoint)
+	const beforeRelations = relationTuples([...b.values()])
+	const afterRelations = relationTuples([...a.values()])
+	for (const [identity, tuple] of beforeRelations) {
+		if (afterRelations.has(identity)) continue
+		// Exact endpoint recovery from the typed tuple — both endpoints that
+		// OCCUR in the committed identity union are affected (no invented nodes).
+		for (const endpoint of [tuple[1], tuple[2]]) if (union.has(endpoint)) affected.add(endpoint)
 	}
-	for (const key of afterRelations) {
-		if (beforeRelations.has(key)) continue
-		for (const endpoint of relationEndpoints(key)) if (union.has(endpoint)) affected.add(endpoint)
+	for (const [identity, tuple] of afterRelations) {
+		if (beforeRelations.has(identity)) continue
+		for (const endpoint of [tuple[1], tuple[2]]) if (union.has(endpoint)) affected.add(endpoint)
 	}
 
 	// 4. Active owner: only an ACTUAL committed owner change implicates the

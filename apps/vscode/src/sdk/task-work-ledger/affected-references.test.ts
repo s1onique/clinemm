@@ -308,3 +308,109 @@ describe("ACT-CLINEMM-RCT-01-C2-C1 — X04: pure extraction table", () => {
 		expect(extract(before, zeroed)).toMatchObject({ status: "known", identities: ["a"] })
 	})
 })
+
+/**
+ * ACT-CLINEMM-RCT-01-C2-C1-C1 — the independently reproduced affected-reference
+ * defects R1b, R2, R3, R4 and R5.
+ *
+ * Every expected value below is stated from the extraction CONTRACT (and the
+ * reviewer's independently reproduced observation), never derived from the
+ * helper's own output.
+ */
+describe("ACT-CLINEMM-RCT-01-C2-C1-C1 — reproduced affected-set defects", () => {
+	it("R1b: a delimiter-colliding pair of relations is NOT a quiet change (all four incident identities affected)", () => {
+		// before relation (depends, "a|b", "c")  vs  after relation (depends, "a", "b|c")
+		const before = snapshot(1, [item("a|b", { dependencies: ["c"] }), item("c"), item("a"), item("b|c")])
+		const after = snapshot(2, [item("a|b"), item("c"), item("a", { dependencies: ["b|c"] }), item("b|c")])
+		const r = extract(before, after)
+		expect(r.status).toBe("known")
+		expect([...r.identities].sort()).toEqual(["a", "a|b", "b|c", "c"])
+	})
+
+	it("R2: a yieldCount change alone is an authoritative per-item fact delta", () => {
+		const before = snapshot(1, [item("a", { yieldCount: 0 })])
+		const after = snapshot(2, [item("a", { yieldCount: 1 })])
+		expect(extract(before, after)).toMatchObject({ status: "known", identities: ["a"] })
+		// unchanged yieldCount: certified known-empty
+		expect(extract(before, snapshot(2, [item("a", { yieldCount: 0 })]))).toMatchObject({ status: "known", identities: [] })
+	})
+
+	it("R3: verificationCondition presence is an authoritative per-item fact; presence-preserving text is not a detector", () => {
+		const before = snapshot(1, [item("a", { verificationCondition: null })])
+		const after = snapshot(2, [item("a", { verificationCondition: "check" })])
+		expect(extract(before, after)).toMatchObject({ status: "known", identities: ["a"] })
+		// presence-preserving text change alone is NOT a new text detector
+		const textBefore = snapshot(1, [item("a", { verificationCondition: "check" })])
+		const textAfter = snapshot(2, [item("a", { verificationCondition: "CHECK" })])
+		expect(extract(textBefore, textAfter)).toMatchObject({ status: "known", identities: [] })
+	})
+
+	it("R4: a MAINTAINED endpoint that lacks its required allocation facts is unavailable, never a known delta", () => {
+		// BEFORE-only missing: the before endpoint claims maintained allocationTracking but carries no counters
+		const beforeMissing = snapshot(1, [item("a")], { allocationTracking: true })
+		const afterZero = snapshot(2, [item("a", { expiryCount: 0, renewalCount: 0, renewalPending: false })], {
+			allocationTracking: true,
+		})
+		expect(extract(beforeMissing, afterZero).status).toBe("unavailable")
+		// AFTER-only missing
+		const beforeZero = snapshot(1, [item("a", { expiryCount: 0, renewalCount: 0, renewalPending: false })], {
+			allocationTracking: true,
+		})
+		const afterMissing = snapshot(2, [item("a")], { allocationTracking: true })
+		expect(extract(beforeZero, afterMissing).status).toBe("unavailable")
+		// a genuine maintained known-zero pair is truthfully compared (no delta)
+		expect(
+			extract(
+				beforeZero,
+				snapshot(2, [item("a", { expiryCount: 0, renewalCount: 0, renewalPending: false })], {
+					allocationTracking: true,
+				}),
+			),
+		).toMatchObject({ status: "known", identities: [] })
+		// legacy (NOT maintained) unknown counters stay truthfully comparable, distinct from a maintained zero
+		expect(extract(snapshot(1, [item("a")]), snapshot(2, [item("a")]))).toMatchObject({ status: "known", identities: [] })
+	})
+
+	it("R5: an explicit known status with an ABSENT reference population is downgraded unavailable; explicit [] stays known-empty", () => {
+		const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T", exportByteBudget: 128 * 1024 })
+		// explicit known + OMITTED population (undefined)
+		rec.recordCommitted({
+			reconciled: false,
+			transitionId: "tr-r5a",
+			beforeRevision: 0,
+			afterRevision: 1,
+			family: "decompose_item",
+			affectedStatus: "known",
+		})
+		// explicit known + malformed non-array population
+		rec.recordCommitted({
+			reconciled: false,
+			transitionId: "tr-r5b",
+			beforeRevision: 1,
+			afterRevision: 2,
+			family: "decompose_item",
+			affectedStatus: "known",
+			affectedRefs: null as unknown as readonly string[],
+		})
+		// explicit known + present [] is STILL certified known-empty
+		rec.recordCommitted({
+			reconciled: false,
+			transitionId: "tr-r5c",
+			beforeRevision: 2,
+			afterRevision: 3,
+			family: "decompose_item",
+			affectedStatus: "known",
+			affectedRefs: [],
+		})
+		const w = rec.freeze({ snapshotRevision: 3, snapshotOrigin: "live" })
+		if (w.available !== true) throw new Error("expected available window")
+		expect(w.events[0]!.affectedStatus).toBe("unavailable")
+		expect(w.events[0]!.affectedRefs.length).toBe(0)
+		expect(w.events[0]!.affectedRefsOmitted).toBe(0)
+		expect(w.events[1]!.affectedStatus).toBe("unavailable")
+		expect(w.events[1]!.affectedRefs.length).toBe(0)
+		expect(w.events[2]!.affectedStatus).toBe("known")
+		expect(w.events[2]!.affectedRefs.length).toBe(0)
+		expect(w.events[2]!.affectedRefsOmitted).toBe(0)
+	})
+})

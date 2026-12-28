@@ -402,6 +402,57 @@ function r05aThreeEventWindow(): TwlEvolutionTimelineWindow {
 	return asWindow(rec.freeze({ snapshotRevision: 3, snapshotOrigin: "live" }))
 }
 
+/**
+ * ACT-CLINEMM-RCT-01-C2-C1-C1 (R6) — INDEPENDENT exact-serialization candidate
+ * oracle for the R05-A separating caps.
+ *
+ * It never calls the selector and never reads selector output: it BUILDS the
+ * exact whole-record envelope the contract requires for an emitted subset
+ * (kept events + conserved counts + the REQUIRED metadata for that emission)
+ * and measures its exact UTF-8 byte size. Reused verbatim from the incumbent
+ * retention unit fixture's independent `oracleBytes` construction.
+ */
+const R05A_METADATA_TOKENS = new Set<string>([
+	...R05A_ORIGINS,
+	"priority_retention_applied",
+	"priority_anchors_not_retained",
+	"export_byte_budget_omitted",
+	"emitted_history_truncated",
+])
+function r05aOracleBytes(
+	base: TwlEvolutionTimelineWindow,
+	keepIndices: readonly number[],
+	required: { readonly origin: string; readonly priority: string | null },
+): number {
+	const events = keepIndices.map((i) => base.events[i]!).map((e) => ({ ...e, affectedRefs: [...e.affectedRefs] }))
+	const omitted = base.counts.retained - events.length
+	const carried = base.coverage.reasons.filter((r) => !R05A_METADATA_TOKENS.has(r))
+	const reasons = [
+		...new Set([
+			...carried,
+			"export_byte_budget_omitted",
+			"emitted_history_truncated",
+			...(required.priority === null ? [] : [required.priority]),
+			required.origin,
+		]),
+	]
+	const envelope: TwlEvolutionTimelineWindow = {
+		...base,
+		events,
+		lowerOrdinal: events.length > 0 ? events[0]!.ordinal : null,
+		upperOrdinal: events.length > 0 ? events[events.length - 1]!.ordinal : null,
+		counts: { ...base.counts, emittedEvents: events.length, omittedForExport: omitted },
+		coverage: {
+			...base.coverage,
+			taskHistory: omitted > 0 && base.coverage.taskHistory === "complete" ? "partial" : base.coverage.taskHistory,
+			emittedHistory: omitted > 0 && base.coverage.emittedHistory === "complete" ? "partial" : base.coverage.emittedHistory,
+			reasons,
+		},
+		truncatedForExport: omitted > 0,
+	}
+	return exactUtf8ByteLength(envelope)
+}
+
 // 12. Origin soundness R1/R2
 {
 	const gapRec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T", exportByteBudget: 128 * 1024 })
@@ -466,21 +517,65 @@ function r05aThreeEventWindow(): TwlEvolutionTimelineWindow {
 // 14. Unambiguous current priority outcome on tighter rebudget R4
 {
 	const base = r05aThreeEventWindow()
-	const first = asWindow(applyEvolutionTimelineBudget(base, 1500))
-	const rebudget = applyEvolutionTimelineBudget(first, 1000)
+	// ACT-CLINEMM-RCT-01-C2-C1-C1 (R6) — the additive affected-evidence status
+	// ENLARGED the event envelope, so the separating caps are DERIVED from the
+	// INDEPENDENT exact-serialization candidate oracle (never hunted by matching
+	// selector output, never read back from the selector):
+	//   first cap    = the exact complete candidate emitting [ordinal 1, 2] with
+	//                  the historical original still KNOWN and the current
+	//                  priority outcome APPLIED
+	//                  (origin_known_original + priority_retention_applied);
+	//   rebudget cap = the exact truthful EMPTY minimum envelope: origin
+	//                  OMITTED, current anchor NOT retained
+	//                  (origin_omitted_for_export + priority_anchors_not_retained).
+	// The asserted ordinals/reason/conservation expectations are UNCHANGED.
+	const firstCap = r05aOracleBytes(base, [0, 1], {
+		origin: "origin_known_original",
+		priority: "priority_retention_applied",
+	})
+	const first = asWindow(applyEvolutionTimelineBudget(base, firstCap))
+	const ordsOf = (r: TwlEvolutionTimelineResult): string =>
+		r.available === true ? r.events.map((e) => e.ordinal).join(",") : `unavailable:${r.reason}`
+	const belowFirst = applyEvolutionTimelineBudget(base, firstCap - 1)
+	const aboveFirst = applyEvolutionTimelineBudget(base, firstCap + 1)
+	const rebudgetCap = r05aOracleBytes(first, [], {
+		origin: "origin_omitted_for_export",
+		priority: "priority_anchors_not_retained",
+	})
+	const rebudget = applyEvolutionTimelineBudget(first, rebudgetCap)
 	const rebAvail = rebudget.available === true
 	const applied = rebAvail ? rebudget.coverage.reasons.filter((r) => r === "priority_retention_applied").length : -1
 	const notRet = rebAvail ? rebudget.coverage.reasons.filter((r) => r === "priority_anchors_not_retained").length : -1
+	const belowRebudget = applyEvolutionTimelineBudget(first, rebudgetCap - 1)
+	const aboveRebudget = applyEvolutionTimelineBudget(first, rebudgetCap + 1)
 	rows.push(
 		row(
 			"R05ACurrentPriorityOutcome",
 			"the current priority outcome is unambiguous on a tighter rebudget (exactly one appropriate token) (R4)",
 			[
-				check("cap1500_ordinals", "1,2", first.events.map((e) => e.ordinal).join(",")),
+				check(
+					"separating_cap_derived_from_two_event_candidate",
+					true,
+					firstCap > 0 && exactUtf8ByteLength(first) <= firstCap,
+				),
+				check("separating_cap_ordinals", "1,2", ordsOf(first)),
+				// the separating cap disallows a full fit of the whole observation
+				check("separating_cap_disallows_full_fit", true, exactUtf8ByteLength(base) > firstCap),
+				// cap-1 cannot admit the asserted population (exact threshold, no
+				// monotonicity assumption about non-additive selection)
+				check("separating_cap_minus_1_not_asserted_population", true, ordsOf(belowFirst) !== "1,2"),
+				check("separating_cap_plus_1_ordinals", "1,2", ordsOf(aboveFirst)),
+				check("rebudget_cap_derived_from_empty_minimum_envelope", true, rebudgetCap > 0),
 				check("rebudget_empty", 0, rebAvail ? rebudget.events.length : -1),
 				check("rebudget_stale_applied", 0, applied),
 				check("rebudget_current_not_retained", 1, notRet),
-				check("rebudget_within_cap", true, rebAvail ? exactUtf8ByteLength(rebudget) <= 1000 : false),
+				check("rebudget_within_cap", true, rebAvail ? exactUtf8ByteLength(rebudget) <= rebudgetCap : false),
+				check("rebudget_minus_1_unavailable", false, belowRebudget.available),
+				check(
+					"rebudget_plus_1_within_cap",
+					true,
+					aboveRebudget.available === true ? exactUtf8ByteLength(aboveRebudget) <= rebudgetCap + 1 : false,
+				),
 			],
 			"predecessor carried stale priority_retention_applied alongside priority_anchors_not_retained",
 		),

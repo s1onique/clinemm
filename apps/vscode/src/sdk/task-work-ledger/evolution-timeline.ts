@@ -551,16 +551,26 @@ export function createTwlEvolutionTimelineRecorder(input: {
 		const transitionId = rec.transitionId
 		const eventClass: TwlEvolutionEventClass = rec.reconciled ? "committed_reconciled" : "committed_acknowledged"
 		// ACT-CLINEMM-RCT-01-C2-C1 — truthful affected-evidence status.
-		//   explicit status         honoured as given.
+		//   explicit status         honoured as given, EXCEPT that a certified
+		//                           `known` claim REQUIRES a supplied identity
+		//                           population (R5): explicit `known` with an
+		//                           absent/undefined or malformed non-array
+		//                           population is downgraded to `unavailable`,
+		//                           never a fabricated known-empty set. An
+		//                           explicit `known` with a PRESENT [] array is
+		//                           still a certified known-empty set.
 		//   legacy caller WITH refs  incumbent presentation, certified `known`.
 		//   legacy caller WITHOUT    truthful UNKNOWN — never a zero claim.
 		const declared = rec.affectedStatus
+		const hasPopulation = Array.isArray(rec.affectedRefs)
 		const affectedStatus: TwlAffectedEvidenceStatus =
 			declared !== undefined && AFFECTED_STATUS_SET.has(declared)
-				? declared
-				: rec.affectedRefs === undefined
+				? declared === "known" && !hasPopulation
 					? "unavailable"
-					: "known"
+					: declared
+				: hasPopulation
+					? "known"
+					: "unavailable"
 		const incomingPartition = affectedStatus === "known" ? partitionAffectedRefs(rec.affectedRefs) : null
 		if (transitionId !== null) {
 			const seen = committedByIdentity.get(transitionId)

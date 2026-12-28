@@ -526,6 +526,70 @@ describe("ACT-CLINEMM-RCT-01-C2-C1 — X06: observer failure never alters author
 	})
 })
 
+/**
+ * ACT-CLINEMM-RCT-01-C2-C1-C1 — R1: the REAL acknowledged-publication seam must
+ * carry the exact incident affected identities when a kernel-admitted identity
+ * contains the relation-key delimiter. The dependency target is implicated by
+ * the committed relation itself, even though its per-item facts are unchanged.
+ *
+ * EVIDENCE CLASS: REAL_PRODUCTION_SEAM / SYNTHETIC_REAL (real coordinator +
+ * real compiled Elm kernel + real durable sidecar; synthetic stimulus).
+ */
+describe("ACT-CLINEMM-RCT-01-C2-C1-C1 — R1: pipe-bearing committed identities keep the exact incident affected set", () => {
+	it("R1: decomposing a container into an item that DEPENDS on a pipe-bearing identity includes the dependency target", async () => {
+		const store = new FaultStore(sessionsDir)
+		const ledger = await openLedger(store, "rct01c2c1c1-r1")
+		const spy = spyCommitted(ledger)
+		try {
+			// The kernel ADMITS both the pipe-bearing identity and the container.
+			const first = await ledger.decompose("root", [
+				{ itemId: "a|b", title: "A" },
+				{ itemId: "z", title: "Z" },
+			])
+			expect(first.kind).toBe("committed")
+			expect(itemIdsOf(ledger)).toContain("a|b")
+			expect(itemIdsOf(ledger)).toContain("z")
+
+			spy.clear()
+
+			// Snapshot the committed before-endpoint identities independently.
+			const beforeIds = new Set(itemIdsOf(ledger))
+			expect(new Set(["root", "a|b", "z"])).toEqual(beforeIds)
+
+			// Second commit: z is decomposed into c, which DEPENDS on the pipe-bearing a|b.
+			const second = await ledger.decompose("z", [{ itemId: "c", title: "C", dependencies: ["a|b"] }])
+			expect(second.kind).toBe("committed")
+			expect(itemIdsOf(ledger)).toContain("c")
+
+			// INDEPENDENT expected set from the committed relation contract:
+			//   z (state changed + parent/child rewire), c (added + relations),
+			//   a|b (the unchanged dependency TARGET of the committed c -> a|b relation).
+			// root is untouched: its per-item facts and its relations are unchanged.
+			const expected = new Set(["a|b", "c", "z"])
+
+			const payload = spy.payloads.find((p) => p.family === "decompose_item")
+			expect(payload).toBeDefined()
+			expect(payload?.affectedRefs).toBeDefined()
+			expect(new Set(payload?.affectedRefs ?? [])).toEqual(expected)
+			expect((payload?.affectedRefs ?? []).length).toBe(expected.size)
+
+			// The frozen committed event presents the same EXACT population as
+			// three distinct opaque aliases, known, zero omitted.
+			const w = asWindow(ledger.evolutionTimelineWindow("live"))
+			const event = w.events.find((e) => e.family === "decompose_item" && e.eventClass === "committed_acknowledged")
+			expect(event).toBeDefined()
+			expect(event?.affectedStatus).toBe("known")
+			expect((event?.affectedRefs ?? []).length).toBe(3)
+			expect(new Set(event?.affectedRefs ?? []).size).toBe(3)
+			expect(event?.affectedRefsOmitted).toBe(0)
+			for (const alias of event?.affectedRefs ?? []) expect(expected.has(alias)).toBe(false)
+		} finally {
+			spy.restore()
+			ledger.dispose()
+		}
+	})
+})
+
 describe("ACT-CLINEMM-RCT-01-C2-C1 — X-RED2: reconciliation carries the exact previous→durable delta", () => {
 	it("X-RED2: a lost acknowledgement records nothing committed until exact adoption, which records exactly one event with the exact delta", async () => {
 		const store = new FaultStore(sessionsDir)
