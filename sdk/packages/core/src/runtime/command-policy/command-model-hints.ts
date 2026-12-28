@@ -116,3 +116,63 @@ export function renderNormalizedCommand(cmd: NormalizedCommand): string {
 	}
 	return `${cmd.command} ${args.join(" ")}`;
 }
+
+/**
+ * ACT-CLINEMM-ACE-02-C1-EXACT-ARGV-AUTHORITY-AND-EXECUTABLE-EFFECTIVENESS-CLOSURE-01
+ *
+ * Whether `renderNormalizedCommand(cmd)` is a TOKEN-FAITHFUL projection of the
+ * command's EXACT argv — i.e. whether splitting the rendered display on
+ * whitespace recovers the argv's tokens, in order, with their boundaries
+ * intact.
+ *
+ * The flattened display is a lossy projection. Joining argv with single
+ * spaces erases the token boundaries:
+ *
+ *   { command: "cat", args: ["a b"] }    -> "cat a b"
+ *   { command: "cat", args: ["a", "b"] } -> "cat a b"
+ *   { command: "pwd", args: [""] }       -> "pwd "  (-> trimmed "pwd")
+ *
+ * The first and third vectors have a DIFFERENT token boundary / a DIFFERENT
+ * arity from the reviewed shape the joined display happens to spell. A
+ * classification computed from that display must never establish authority
+ * for such an argv.
+ *
+ * A plain string command is its own subject (the host shell parses it), so it
+ * is trivially faithful here.
+ *
+ * The predicate is exactly the disjointness condition the incumbent
+ * whitespace-splitting consumers need, stated as a value rather than an
+ * assumption:
+ *
+ *   faithful(command)  ==>  render(command).split(/\s+/).filter(nonEmpty)
+ *                           ===  [command, ...args]
+ *
+ * which holds iff the executable token and every argument token are non-empty
+ * and contain no whitespace. Under that condition the incumbent rule engine
+ * and the incumbent whitespace operand extractor ARE the exact-argv
+ * projection; outside it they are not, and callers MUST withhold positive
+ * promotion instead of guessing.
+ */
+export function isArgvFaithfulProjection(cmd: NormalizedCommand): boolean {
+	if (typeof cmd === "string") {
+		return true;
+	}
+	// The executable token itself must be a single unbroken token, otherwise
+	// the joined display cannot tell it apart from an argument.
+	if (cmd.command.length === 0 || /\s/u.test(cmd.command)) {
+		return false;
+	}
+	const args = cmd.args;
+	if (args === undefined) {
+		// Absent `args` renders to `cmd.command` alone; that is faithful.
+		return true;
+	}
+	for (const arg of args) {
+		// An EMPTY argument vanishes in the join and a WHITESPACE-bearing
+		// argument splits into several tokens: both lose the boundary.
+		if (arg.length === 0 || /\s/u.test(arg)) {
+			return false;
+		}
+	}
+	return true;
+}

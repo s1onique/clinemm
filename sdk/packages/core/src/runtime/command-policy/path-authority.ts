@@ -188,8 +188,7 @@ export function isPathOperandConforming(
  * of the rule engine.
  */
 export function extractPathOperands(command: NormalizedCommand): string[] {
-	const rendered = renderNormalizedCommand(command);
-	const tokens = rendered.split(/\s+/u).filter((t) => t.length > 0);
+	const tokens = commandArgvTokens(command);
 	const out: string[] = [];
 	for (let i = 1; i < tokens.length; i++) {
 		const t = tokens[i]!;
@@ -202,6 +201,46 @@ export function extractPathOperands(command: NormalizedCommand): string[] {
 		out.push(t);
 	}
 	return out;
+}
+
+/**
+ * ACT-CLINEMM-ACE-02-C1-EXACT-ARGV-AUTHORITY-AND-EXECUTABLE-EFFECTIVENESS-CLOSURE-01
+ *
+ * The token sequence the authority extractors below operate on.
+ *
+ * For a plain SHELL STRING, the subject IS the string and the host shell will
+ * split it on whitespace — so the whitespace split is the faithful model of
+ * the shell's own word splitting.
+ *
+ * For a STRUCTURED (direct-argv) command the host does NOT run a shell: the
+ * executable token and each argument token are delivered to the process
+ * verbatim. Splitting the flattened display would therefore turn ONE
+ * space-bearing operand into SEVERAL operands that the process never sees:
+ *
+ *   { command: "cat", args: ["a b"] }  ->  argv  ["cat", "a b"]
+ *   flattened "cat a b" + split        ->  ["cat", "a", "b"]   // WRONG
+ *
+ * Deriving the tokens from the TYPED argv keeps the evidence producer
+ * (`path-authority-evidence-builder.ts`) and the independent policy consumer
+ * (`extractR0PathOperands` callers in `command-policy.ts`) on the SAME
+ * positions, order and scope. For every token-faithful structured command the
+ * returned sequence is byte-identical to the previous whitespace split, so the
+ * incumbent behaviour on the admitted subset is conserved exactly.
+ */
+export function commandArgvTokens(command: NormalizedCommand): string[] {
+	if (typeof command === "string") {
+		return renderNormalizedCommand(command)
+			.split(/\s+/u)
+			.filter((t) => t.length > 0);
+	}
+	const tokens: string[] = [];
+	if (command.command.length > 0) {
+		tokens.push(command.command);
+	}
+	for (const arg of command.args ?? []) {
+		tokens.push(arg);
+	}
+	return tokens;
 }
 
 /**
@@ -257,8 +296,7 @@ export function extractR0PathOperands(
 	command: NormalizedCommand,
 	source: string,
 ): string[] {
-	const rendered = renderNormalizedCommand(command);
-	const tokens = rendered.split(/\s+/u).filter((t) => t.length > 0);
+	const tokens = commandArgvTokens(command);
 	if (tokens.length === 0) {
 		return [];
 	}

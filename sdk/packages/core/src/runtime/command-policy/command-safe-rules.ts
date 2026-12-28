@@ -40,7 +40,10 @@
  *   returns ASK for any invocation that includes it.
  */
 
-import { renderNormalizedCommand } from "./command-model-hints";
+import {
+	isArgvFaithfulProjection,
+	renderNormalizedCommand,
+} from "./command-model-hints";
 import type { NormalizedCommand } from "./command-policy-types";
 
 /**
@@ -938,6 +941,32 @@ export function findSafeRuleMatch(
 	command: NormalizedCommand,
 	rules: ReadonlyArray<{ source: string; pattern: RegExp }>,
 ): { source: string } | undefined {
+	// ACT-CLINEMM-ACE-02-C1-EXACT-ARGV-AUTHORITY-AND-EXECUTABLE-EFFECTIVENESS-CLOSURE-01
+	//
+	// POSITIVE CLASSIFICATION REQUIRES AN EXACT SUBJECT.
+	//
+	// Every rule below is a positive matcher over the RENDERED display, and
+	// the rendered display is `command + " " + args.join(" ")` — a LOSSY
+	// projection that erases token boundaries. A classification computed from
+	// it must never establish authority for an argv vector with different
+	// token boundaries or semantics:
+	//
+	//   { command: "cat", args: ["a b"] }     // ONE space-bearing operand
+	//   { command: "cat", args: ["a", "b"] }  // TWO operands
+	//
+	// both render to `cat a b`. The second is the reviewed shape; the first
+	// is not, and its real operand was never established by the path-authority
+	// gate. Likewise `{ command: "pwd", args: [""] }` renders (after trim) to
+	// the reviewed `pwd` no-args shape.
+	//
+	// When the projection is not token-faithful the rule engine CANNOT soundly
+	// apply its positive matcher, so it WITHHOLDS promotion and the command
+	// falls through to the ordinary lattice (ASK in safe-only mode). This is a
+	// strict subset gate: it only removes ALLOWs, and the hard-deny / hard-floor
+	// precedence and every applicable restriction are preserved untouched.
+	if (!isArgvFaithfulProjection(command)) {
+		return undefined;
+	}
 	const rendered = renderNormalizedCommand(command).trim();
 	if (rendered.length === 0) {
 		return undefined;
