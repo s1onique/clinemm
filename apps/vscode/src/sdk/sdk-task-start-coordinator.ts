@@ -41,7 +41,10 @@ import { registerTaskWorkLedgerObjective } from "./task-work-ledger/session-host
 // intent ONCE, at this authoritative session-id allocation point, bound to the
 // allocated session id and persisted — so the identity boundary consumes a real
 // decision instead of re-reading a process-global switch.
-import { resolveAndBindTaskApplicability, type TWLTaskApplicabilityRequest } from "./task-work-ledger/task-applicability-intent"
+import {
+	resolveAndBindTaskApplicabilityForStart,
+	type TWLTaskApplicabilityRequest,
+} from "./task-work-ledger/task-applicability-intent"
 import type { VscodeSessionHost } from "./vscode-session-host"
 
 type StartInput = Parameters<VscodeSessionHost["start"]>[0]
@@ -379,7 +382,16 @@ export class SdkTaskStartCoordinator {
 				// boundary commits any mandatory obligation. An ordinary task with
 				// no per-request scope and no explicit operator override resolves to
 				// UNESTABLISHED, which is NOT an engineering grant.
-				resolveAndBindTaskApplicability(taskSessionId, taskApplicability)
+				// ACT-CLINEMM-TWL-TAC-01-C4 (R01b-2): a start that carries an
+				// existing history item is a RESUME/RESTORE of an established
+				// occurrence, which may only RECOVER its committed scope and must
+				// never reinterpret the current environment. A start with no
+				// history item is a proven FRESH initiation that may choose its own.
+				resolveAndBindTaskApplicabilityForStart(
+					taskSessionId,
+					historyItem === undefined ? "fresh_initiation" : "restore_or_reattach",
+					taskApplicability,
+				)
 				// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01 (W2): bind the
 				// activation decision to the ALLOCATED session id and consume the
 				// policy IN FORCE — the value the binding operation returns.

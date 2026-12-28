@@ -107,6 +107,32 @@ const VALID_SOURCES: readonly TWLTaskApplicabilitySource[] = [
 ]
 
 /**
+ * ACT-CLINEMM-TWL-TAC-01-C4 (R01b-2) — THE LEGAL kind <=> source RELATION.
+ *
+ * The real resolver cannot produce every (kind, source) combination. A record
+ * that pairs a kind with a source that can never yield it is INCONSISTENT and
+ * must be rejected on restore rather than restored verbatim:
+ *
+ *   - `unestablished_default` can ONLY yield `UNESTABLISHED` — it is the "nothing
+ *     established the kind" default, so pairing it with `ENGINEERING` is exactly
+ *     the fabricated-grant shape a corrupt/forged record would carry;
+ *   - `host_task_authorization` can ONLY yield `ENGINEERING`;
+ *   - `operator_task_scope` may yield any kind (a per-task scope choice, including
+ *     an explicit ANSWER_ONLY / READ_ONLY / ENGINEERING, or an uninterpretable
+ *     token which resolves to UNESTABLISHED).
+ */
+function isLegalKindSourceRelation(kind: TWLTaskApplicabilityKind, source: TWLTaskApplicabilitySource): boolean {
+	switch (source) {
+		case "unestablished_default":
+			return kind === "UNESTABLISHED"
+		case "host_task_authorization":
+			return kind === "ENGINEERING"
+		case "operator_task_scope":
+			return true
+	}
+}
+
+/**
  * Normalise the per-request trusted scope actually supplied for ONE start.
  *
  * A malformed or partial request contributes NOTHING positive: it is projected
@@ -181,6 +207,9 @@ export function restoreTaskApplicabilityBinding(sessionId: string): TWLTaskAppli
 	if (typeof record.kind !== "string" || !VALID_KINDS.includes(record.kind)) return undefined
 	if (typeof record.source !== "string" || !VALID_SOURCES.includes(record.source)) return undefined
 	if (typeof record.detail !== "string") return undefined
+	// ACT-CLINEMM-TWL-TAC-01-C4 (R01b-2): a record whose kind and source can never
+	// co-occur is INCONSISTENT with the real resolver and restores NOTHING.
+	if (!isLegalKindSourceRelation(record.kind, record.source)) return undefined
 	return { kind: record.kind, source: record.source, detail: record.detail }
 }
 
@@ -217,8 +246,23 @@ export function forgetTaskApplicabilityBinding(sessionId: string): void {
  *      (explicit operator environment override, else UNESTABLISHED — which is
  *      NOT an engineering grant).
  */
-export function resolveAndBindTaskApplicability(
+/**
+ * ACT-CLINEMM-TWL-TAC-01-C4 (R01b-2) — PROVEN FRESH INITIATION vs RESTORE.
+ *
+ * `resolveAndBindTaskApplicability` could not tell the two apart: when the
+ * durable record was missing/invalid it fell through to a FRESH resolution that
+ * re-read the CURRENT environment, so a restore/reattach of an existing task
+ * silently reinterpreted a drifted environment as that task's scope.
+ *
+ * The caller that KNOWS which one it is now says so. A proven fresh initiation
+ * may choose its own scope; an established restore/reattach may only RECOVER the
+ * committed one.
+ */
+export type TWLTaskStartMode = "fresh_initiation" | "restore_or_reattach"
+
+export function resolveAndBindTaskApplicabilityForStart(
 	sessionId: string,
+	mode: TWLTaskStartMode,
 	request?: TWLTaskApplicabilityRequest,
 	env: NodeJS.ProcessEnv = process.env,
 ): TWLTaskApplicabilityDecision {
@@ -228,10 +272,38 @@ export function resolveAndBindTaskApplicability(
 	if (existing !== undefined) return existing
 	const restored = restoreTaskApplicabilityBinding(id)
 	if (restored !== undefined) return bindTaskApplicability(id, restored)
+	if (mode === "restore_or_reattach") {
+		// ACT-CLINEMM-TWL-TAC-01-C4 (R01b-2): an established restore whose
+		// committed scope CANNOT be recovered is an explicit, fail-closed UNKNOWN.
+		// It must NOT reinterpret the current environment, the fresh request
+		// metadata or another task's intent — and it mints no engineering grant.
+		//
+		// The prior committed engineering obligations live in the ledger binding
+		// and are NOT erased here; losing the scope proof never waives a mandatory
+		// check and never fabricates a scope.
+		return {
+			kind: "UNESTABLISHED",
+			source: "unestablished_default",
+			detail: "the committed per-task scope for this restored occurrence could not be recovered; the current environment is not reinterpreted and no engineering applicability is granted",
+		}
+	}
 	const decision = resolveTaskApplicability(requestToInput(request), env)
 	const bound = bindTaskApplicability(id, decision)
 	persistTaskApplicabilityBinding(id, bound)
 	return bound
+}
+
+/**
+ * The FRESH-initiation ingress (an explicitly new task occurrence).
+ *
+ * Delegates to the mode-aware resolver so the single decision path is shared.
+ */
+export function resolveAndBindTaskApplicability(
+	sessionId: string,
+	request?: TWLTaskApplicabilityRequest,
+	env: NodeJS.ProcessEnv = process.env,
+): TWLTaskApplicabilityDecision {
+	return resolveAndBindTaskApplicabilityForStart(sessionId, "fresh_initiation", request, env)
 }
 
 /**
