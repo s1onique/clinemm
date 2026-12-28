@@ -397,6 +397,28 @@ export function beginSessionSkillExposureObservation(sessionId: string | undefin
 }
 
 /**
+ * ACT-CLINEMM-MPS-04-C3 (I4C) — attach a session's observer to the TRUSTED
+ * USER-EXPANSION route (a user-only skill the user explicitly commands).
+ *
+ * Same discipline as the direct-route helper: opens the window, records the
+ * positive attachment evidence for THIS route, and returns the session-bound
+ * observer. An absent/blank scope yields `undefined`.
+ */
+export function beginUserExpansionSkillExposureObservation(sessionId: string | undefined): SkillInvocationObserver | undefined {
+	try {
+		if (typeof sessionId !== "string") return undefined
+		const scope = sessionId.trim()
+		if (scope.length === 0) return undefined
+		beginSkillExposureWindow(scope)
+		attachSkillExposureRouteObserver(scope, "user-expansion")
+		return skillExposureObserverForSession(scope)
+	} catch {
+		// Observation MUST NOT change any outcome.
+		return undefined
+	}
+}
+
+/**
  * ACT-CLINEMM-MPS-04-C3 (I4C) — the HOST-OWNED TERMINAL CUT with the host's
  * route-coverage authority.
  *

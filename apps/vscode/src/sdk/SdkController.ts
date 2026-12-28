@@ -179,7 +179,10 @@ import {
 // TANC-01-C1-A2 TERMINAL CLEANUP: the committed-observation SUPPRESSION lever
 // is resolved through the INCUMBENT dogfood feature profile — no second
 // configuration framework and no per-call environment read.
-import { resolveCommittedObservationCoalescenceEnabled } from "./dogfood-feature-activation"
+import {
+	resolveCommittedObservationCoalescenceEnabled,
+	resolveSkillExposureObservationEnabled,
+} from "./dogfood-feature-activation"
 import { isDogfoodRuntime } from "./dogfood-runtime-profile"
 import { filesystemPermissionObservationRuntime } from "./filesystem-permission-observation-runtime"
 import { captureFromActiveSession as captureHostOwnershipFactsAtStatePost } from "./host-ownership-capture"
@@ -257,6 +260,9 @@ import {
 } from "./session-auto-approval"
 import { readCurrentMessages } from "./session-host"
 import { SessionListingCallerClass, withListSessionsCaller } from "./session-listing-diagnostic-runtime"
+// ACT-CLINEMM-MPS-04-C3 (I4C): the host-owned TRUSTED USER-EXPANSION route
+// observation for the active session.
+import { beginUserExpansionSkillExposureObservation } from "./skill-exposure-report"
 import { buildDisabledWorkflowNames, expandSlashCommands } from "./slash-command-expansion"
 import { StatePostDebouncer } from "./state-post-debouncer"
 import { pickTaskHeaderPresentationForPublication } from "./task-header-elm-authority"
@@ -5271,6 +5277,10 @@ export class Controller {
 		if (this.isDisposed) {
 			return text
 		}
+		// ACT-CLINEMM-MPS-04-C3 (I4C): the observation scope is captured
+		// SYNCHRONOUSLY here, before any await, so a mutable "current session"
+		// is never read after an awaited gap.
+		const skillExposureScope = this.sessions?.getActiveSession()?.sessionId
 		try {
 			const workspaceRoot = await this.getWorkspaceRoot()
 			const service = await this.ensureUserInstructionService(workspaceRoot)
@@ -5287,9 +5297,19 @@ export class Controller {
 				remoteToggles: this.stateManager.getGlobalStateKey("remoteWorkflowToggles"),
 				remoteAlwaysEnabledNames: remoteWorkflows.filter((workflow) => workflow.alwaysEnabled).map((w) => w.name),
 			})
+			// ACT-CLINEMM-MPS-04-C3 (I4C): attach the TRUSTED USER-EXPANSION route
+			// observer for THIS scope. Gated by the centralized dogfood registry
+			// (observational, authority-free); when the bit is off, the registry
+			// has not spoken, or there is no scope, this is `undefined` and the
+			// incumbent expansion path is byte-identical.
+			const userExpansionObserver =
+				skillExposureScope && resolveSkillExposureObservationEnabled()
+					? beginUserExpansionSkillExposureObservation(skillExposureScope)
+					: undefined
 			return expandSlashCommands(text, [...service.listRuntimeCommands(), ...BUILTIN_SLASH_COMMANDS], {
 				disabledWorkflowNames,
 				workflowRecords,
+				skillInvocationObserver: userExpansionObserver,
 			})
 		} catch (error) {
 			Logger.warn("[SdkController] Slash command resolution failed, using raw text:", error)
