@@ -97,6 +97,36 @@ production-seam witness through the real `AgentRuntime` with a deterministic
 `ScriptedModel` adapter — positive plus all required negative paths. The
 extension-side intake has no production-seam executable witness yet.
 
+## Third committed tranche: extension sink wiring (I2b1)
+
+SINK-WIRING-COMMITTED
+EXTENSION-TSC-GREEN
+
+- `apps/vscode/src/sdk/model-behavior-trace-runtime.ts`
+  - imports `recordSkillExposureSubmission` from `./skill-exposure-report`.
+  - the production `modelBehaviorTraceSink` now implements the OPTIONAL
+    `onProviderSubmission` channel: it takes the runtime's submission-time
+    `payload.toolResults` (`{ toolUseId, contentDigest }`) and forwards them to
+    `recordSkillExposureSubmission(sessionId, modelRequestId ?? preparationRequestId, toolResults)`.
+  - synchronous, failure-isolated (try/catch), never awaited — it can neither
+    delay nor alter a provider request.
+  - when the observation carries no `sessionId` or no attempt identity it does
+    NOTHING: an unattributable observation is dropped rather than attributed to
+    a guessed scope or identity.
+  - guards `Array.isArray(payload.toolResults)` and returns early on an empty
+    list, so the no-material case costs one array check.
+
+Observed receipt:
+
+```
+~/.bun/bin/bunx tsc --project apps/vscode/tsconfig.json --noEmit   # exit 0, no diagnostics
+```
+
+NOTE (a real defect found and fixed in this tranche): the first version of the
+handler passed `observation.sessionId` directly and FAILED to compile with
+`TS2345: Argument of type 'string | undefined' is not assignable to parameter of
+type 'string'`. The guard above is the fix.
+
 ## Honest effect on the ACT
 
 I2 is an unfinished obligation. No exposure is claimed anywhere; the committed

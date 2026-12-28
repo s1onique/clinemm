@@ -62,6 +62,7 @@ import {
 	resolveRecoveryObserverBoundaryCaptureEnabledFromProfile,
 } from "./dogfood-feature-activation"
 import { isDogfoodFeatureEnabled } from "./dogfood-feature-profile"
+import { recordSkillExposureSubmission } from "./skill-exposure-report"
 
 /**
  * The dump filename under `context.globalStorageUri`.
@@ -441,6 +442,43 @@ export const modelBehaviorTraceSink: ModelBehaviorTraceSink = {
 	fingerprintToolArguments: async (toolName: string, input: unknown) => {
 		const fingerprint = await recorder.fingerprintArguments(toolName, input)
 		return fingerprint?.fingerprint
+	},
+	/**
+	 * ACT-CLINEMM-MPS-04-C3 (I2b) — the PROVIDER-SUBMISSION observation.
+	 *
+	 * Forwards the runtime's submission-time provider-visible tool-result
+	 * digests into the bounded skill-exposure intake. The intake records an
+	 * exposure ONLY when a submission digest equals the digest of material the
+	 * scope actually DELIVERED, so a rewritten, equal-length or
+	 * prepared-but-never-submitted request yields nothing.
+	 *
+	 * Purely observational: synchronous, failure-isolated and never awaited, so
+	 * it can neither delay nor alter a provider request.
+	 */
+	onProviderSubmission: (observation) => {
+		try {
+			const toolResults = Array.isArray(observation.payload.toolResults)
+				? (observation.payload.toolResults as ReadonlyArray<{
+						toolUseId: string
+						contentDigest: string
+					}>)
+				: []
+			if (toolResults.length === 0) {
+				return
+			}
+			// The scope and the request identity are BOTH optional on the
+			// observation. Without them no attributable exposure can be
+			// recorded, so this simply does nothing rather than inventing an
+			// identity or attributing the observation to the wrong scope.
+			const sessionId = observation.sessionId
+			const attemptId = observation.modelRequestId ?? observation.preparationRequestId
+			if (!sessionId || !attemptId) {
+				return
+			}
+			recordSkillExposureSubmission(sessionId, attemptId, toolResults)
+		} catch {
+			/* observation must never change an outcome */
+		}
 	},
 	onEffectiveModelConfig: (observation) => {
 		// ACT-CLINEMM-MODEL-BEHAVIOR-COMPARABILITY-AUTHORITY-REPAIR01 (R3/R4).
