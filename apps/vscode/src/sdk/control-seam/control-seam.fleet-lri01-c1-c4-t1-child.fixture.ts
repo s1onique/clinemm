@@ -1,37 +1,43 @@
 /**
- * ACT-CLINEMM-LRI-01-C1-C5 — T1 ABNORMAL TRANSPORT HANDLE-LIFETIME ORACLE.
+ * ACT-CLINEMM-LRI-01-C1-C6 (T1) — ABNORMAL TRANSPORT HANDLE-LIFETIME ORACLE
+ * over the ACTUAL FLEET PRODUCTION COMPOSITION.
  *
  * A DISPOSABLE CHILD witness (not a `*.test.ts`). It is spawned by the T1
  * oracle under the repository's Bun test runtime and under the locally
  * available extension-host runtime (Electron run as Node).
  *
- * It drives the REAL production `ControlSeamServer` start/dispose path on a
- * disposable private root, substitutes the derived parent deterministically
- * (as in O2) so disposal takes the ABNORMAL settlement branch
- * (`settleListenerWithoutPathnameUnlink`), and then measures whether the
- * runtime's TRANSPORT OWNERSHIP was actually settled:
+ * The C1-C5 child drove a bare `ControlSeamServer` whose bind pathname WAS
+ * the published discovery pathname, so substituting the discovery tree took
+ * the abnormal branch (`settleListenerWithoutPathnameUnlink`) and left the
+ * runtime listener handle live. This child drives the REAL fleet production
+ * creation/disposal (`startControlSeamFleetEndpoint`) instead:
+ *
+ *   B (bind)        the private transport bind pathname, in its OWN namespace
+ *   P (publication) `<discoveryRoot>/x-<h24>/s.sock`, a validated ALIAS to B
+ *
+ * It then substitutes the DISCOVERY tree deterministically (as in O2) and
+ * measures whether the runtime's TRANSPORT OWNERSHIP was settled through the
+ * SUPPORTED close:
  *
  *   - the runtime listener state after a PUBLIC disposal (`listening`),
  *   - the runtime handle and its descriptor reference after disposal,
  *   - the native descriptor state (fstat on the retired number),
  *   - the runtime's own `close` event for that listener,
  *   - a live ACCEPTED client connection settling across the disposal,
- *   - deterministic descriptor REUSE (open a disposable sentinel until the
- *     retired number is reused), then event-loop work, an independent new
+ *   - deterministic descriptor REUSE, then event-loop work, an independent new
  *     listener and its normal shutdown,
- *   - the disposal DIAGNOSTICS actually emitted while the abnormal branch ran,
- *   - repeated start/dispose cycles, to distinguish retained resource
- *     accumulation from settled lifetime,
- *   - the controlled-negative branches (unreachable handle, failing close),
- *     recorded as the production's OWN diagnostics rather than as asserted
- *     local booleans.
+ *   - the disposal DIAGNOSTICS actually emitted by the production,
+ *   - repeated start/dispose cycles,
+ *   - the controlled-negative legacy branches (unreachable handle, failing
+ *     close), recorded as the production's OWN diagnostics,
+ *   - the external discovery-tree sentinel bytes BEFORE and AFTER natural exit.
  *
  * The child NEVER calls `process.exit()` on the success path: it exits
- * NATURALLY so the runtime performs its own handle teardown. A forced exit
- * would hide a runtime that still owns a live handle.
+ * NATURALLY so the runtime performs its own handle teardown.
  *
  * REAL_PROC / REAL_TRANSPORT / REAL_PRODUCTION_SEAM — a real disposable child,
- * a real AF_UNIX listener and the real production disposal path.
+ * a real AF_UNIX listener bound by the production fleet endpoint, and the real
+ * production creation/disposal path.
  * SYNTHETIC_REAL — disposable private roots, synthetic sentinels and
  * test-controlled negatives.
  */
@@ -41,22 +47,25 @@ import {
 	closeSync,
 	existsSync,
 	fstatSync,
+	lstatSync,
 	mkdirSync,
 	openSync,
 	readFileSync,
+	readlinkSync,
 	readSync,
 	renameSync,
 	symlinkSync,
 	writeFileSync,
 	writeSync,
 } from "node:fs"
-import { createConnection, createServer, type Server } from "node:net"
+import { createConnection, createServer, Server } from "node:net"
 import { join } from "node:path"
 
 import { Logger } from "@shared/services/Logger"
 
 import type { ControlSeamAuthority } from "./control-seam-authority"
-import { CONTROL_SEAM_OWNER_FILE_NAME } from "./control-seam-ownership"
+import { startControlSeamFleetEndpoint } from "./control-seam-fleet-endpoint"
+import { resolveControlSeamFleetInstanceDir } from "./control-seam-fleet-paths"
 import { ControlSeamServer } from "./control-seam-server"
 
 const reportPath = process.env.LRI01C1C4_T1_REPORT
@@ -67,6 +76,20 @@ if (!reportPath || !root || !externalRoot) {
 	process.exit(2)
 }
 
+/**
+ * The real production listener instances are captured through the runtime's
+ * OWN `net.Server.prototype.listen` so the oracle observes the ACTUAL listener
+ * the fleet endpoint created — never a synthetic server and never a
+ * production-only test hook.
+ */
+const capturedListeners: Server[] = []
+const netServerPrototype = Server.prototype as unknown as { listen: (...args: unknown[]) => unknown }
+const originalListen = netServerPrototype.listen
+netServerPrototype.listen = function (this: Server, ...args: unknown[]): unknown {
+	capturedListeners.push(this)
+	return originalListen.apply(this, args)
+}
+
 /** Small bounded cycle count: enough to expose retained-resource accumulation. */
 const CYCLES = 3
 
@@ -74,6 +97,9 @@ interface CycleReport {
 	index: number
 	started: boolean
 	reachableBeforeDispose: string
+	bindPath?: string
+	publishedPath?: string
+	transport?: Record<string, unknown>
 	before: {
 		listening: boolean | null
 		handlePresent: boolean
@@ -223,21 +249,6 @@ function runtimeHandleOf(server: Server | undefined): RuntimeHandleView {
 }
 
 /** The names of the process's live handles, when the runtime exposes them. */
-function activeHandleSummary(): string[] | null {
-	const getter = (process as unknown as { _getActiveHandles?: () => unknown[] })._getActiveHandles
-	if (typeof getter !== "function") {
-		return null
-	}
-	try {
-		return getter.call(process).map((entry) => {
-			const name = (entry as { constructor?: { name?: string } })?.constructor?.name
-			return name ?? "unknown"
-		})
-	} catch {
-		return null
-	}
-}
-
 /** Connect to a fresh socket, send one line and read the echo back. */
 function echoOnce(socketPath: string, payload: string, timeoutMs = 1_500): Promise<string> {
 	return new Promise((resolve) => {
@@ -354,35 +365,33 @@ function reuseProbe(fdBefore: number | undefined, tag: string): Record<string, u
 
 async function runCycle(index: number): Promise<void> {
 	const tag = `cycle${index}`
-	const instanceId = `t1-abnormal-settlement-${tag}`
-	const instanceDir = join(root as string, `x-${String(index).repeat(24).slice(0, 24)}`)
-	mkdirSync(instanceDir, { recursive: true, mode: 0o700 })
-	chmodSync(instanceDir, 0o700)
-	const socketPath = join(instanceDir, "s.sock")
-	const tokenPath = join(instanceDir, "token")
-	const ownerPath = join(instanceDir, CONTROL_SEAM_OWNER_FILE_NAME)
+	// The DISCOVERY root is the fixture's `root`; the TRANSPORT root is a
+	// SEPARATE private tree (never nested inside the discovery root, which the
+	// production refuses) so the runtime binds its own namespace.
+	const transportRoot = join(externalRoot as string, `transport-${tag}`)
+	mkdirSync(transportRoot, { mode: 0o700 })
+	chmodSync(transportRoot, 0o700)
+	const env: NodeJS.ProcessEnv = {
+		...process.env,
+		CLINEMM_CONTROL_SEAM_FLEET_TRANSPORT_ROOT: transportRoot,
+	}
 	const externalDir = join(externalRoot as string, tag)
 	mkdirSync(externalDir, { recursive: true, mode: 0o700 })
 	chmodSync(externalDir, 0o700)
 	const externalSentinel = join(externalDir, "s.sock")
-	writeFileSync(externalSentinel, "external-socket-pathname-sentinel-c1c5\n", { mode: 0o600 })
+	writeFileSync(externalSentinel, "external-socket-pathname-sentinel-c1c6\n", { mode: 0o600 })
 	const externalBytes = readFileSync(externalSentinel)
 
-	const server = new ControlSeamServer({
+	capturedListeners.length = 0
+	const handle = await startControlSeamFleetEndpoint({
 		authority: makeAuthority(),
-		extensionVersion: "9.9.9-c1c5-t1",
+		extensionVersion: "9.9.9-c1c6-t1",
 		platform: process.platform,
-		dirPath: instanceDir,
-		socketPath,
-		tokenPath,
-		ownerPath,
-		forceEnabled: true,
-		forceMutationEnabled: false,
-		env: {},
-		instanceId,
+		root: root as string,
+		env,
+		forceActivation: { enabled: true, source: "dogfood-default", root: root as string },
 	})
-	const started = await server.start()
-	if (!started) {
+	if (!handle) {
 		report.cycles.push({
 			index,
 			started: false,
@@ -405,13 +414,23 @@ async function runCycle(index: number): Promise<void> {
 		return
 	}
 
-	// A REACHABLE listener is established before anything is substituted.
-	const reachableBeforeDispose = await tryConnect(socketPath)
+	// The ACTUAL runtime listener this production endpoint created.
+	const netServer = capturedListeners[capturedListeners.length - 1]
+	const derivedDir = resolveControlSeamFleetInstanceDir(root as string, handle.instanceId)
+	const aliasObservation = (() => {
+		try {
+			const entry = lstatSync(handle.socketPath)
+			return { isSymbolicLink: entry.isSymbolicLink(), readlink: readlinkSync(handle.socketPath) }
+		} catch {
+			return { isSymbolicLink: false, readlink: null }
+		}
+	})()
 
+	// A REACHABLE public route is established before anything is substituted.
+	const reachableBeforeDispose = await tryConnect(handle.socketPath)
 	// A REAL accepted connection is held open across the disposal.
-	const client = await holdClient(socketPath)
+	const client = await holdClient(handle.socketPath)
 
-	const netServer = (server as unknown as { server?: Server }).server
 	let closeEventObserved = false
 	netServer?.once("close", () => {
 		closeEventObserved = true
@@ -426,16 +445,16 @@ async function runCycle(index: number): Promise<void> {
 		activeHandles: activeHandleSummary(),
 	}
 
-	// DETERMINISTIC SUBSTITUTION of the derived parent (as in O2): the real
-	// directory is moved inside the fixture and the derived path becomes a
-	// symlink to the external tree. Disposal therefore takes the ABNORMAL
-	// branch (no pathname unlink, no server.close()).
+	// DETERMINISTIC SUBSTITUTION of the DISCOVERY tree (as in O2): the derived
+	// incarnation directory is moved inside the fixture and the derived path
+	// becomes a symlink to the external tree, which carries a regular file at
+	// the published socket name.
 	const movedDir = join(root as string, `moved-incarnation-${tag}`)
-	renameSync(instanceDir, movedDir)
-	symlinkSync(externalDir, instanceDir)
+	renameSync(derivedDir, movedDir)
+	symlinkSync(externalDir, derivedDir)
 
 	diagnostics.length = 0
-	await server.dispose()
+	await handle.dispose()
 	const disposalDiagnostics = [...diagnostics]
 
 	// Let the event loop observe whatever the disposal left behind.
@@ -444,10 +463,21 @@ async function runCycle(index: number): Promise<void> {
 	client.destroy()
 
 	const afterHandle = runtimeHandleOf(netServer)
-	const cycle: CycleReport = {
+	report.cycles.push({
 		index,
 		started: true,
 		reachableBeforeDispose,
+		bindPath: handle.bindPath,
+		publishedPath: handle.socketPath,
+		transport: {
+			bindPathBytes: Buffer.byteLength(handle.bindPath, "utf8"),
+			publishedPathBytes: Buffer.byteLength(handle.socketPath, "utf8"),
+			bindDiffersFromPublished: handle.bindPath !== handle.socketPath,
+			publishedIsAlias: aliasObservation.isSymbolicLink,
+			publishedAliasTargetMatchesBind: aliasObservation.readlink === handle.bindPath,
+			bindInsideTransportRoot: handle.bindPath.startsWith(`${transportRoot}/`),
+			bindPathCleanedAfterDispose: !existsSync(handle.bindPath),
+		},
 		before,
 		after: {
 			externalSentinelPreserved: existsSync(externalSentinel) && readFileSync(externalSentinel).equals(externalBytes),
@@ -461,91 +491,99 @@ async function runCycle(index: number): Promise<void> {
 			disposalDiagnostics,
 			activeHandles: activeHandleSummary(),
 		},
-	}
-	if (index === 0) {
-		// Deterministic descriptor REUSE in the SAME still-running child, then
-		// event-loop work and an independent NEW listener with its own normal
-		// shutdown.
-		const reuse = reuseProbe(fdBefore, tag)
-		cycle.reuse = reuse
-		const reusedFd = typeof reuse.reusedFd === "number" ? reuse.reusedFd : undefined
-		await delay(60)
-		const independentPath = join(movedDir, "independent.sock")
-		let independentError: string | null = null
-		const independent = createServer((socket) => {
-			socket.on("error", () => {})
-			socket.on("data", (chunk) => {
-				socket.write(chunk.toString("utf8"))
-			})
-		})
-		independent.on("error", (error) => {
-			independentError = (error as NodeJS.ErrnoException).code ?? String(error)
-		})
-		let independentListening = false
-		try {
-			await new Promise<void>((resolve) => independent.listen(independentPath, () => resolve()))
-			independentListening = true
-		} catch (error) {
-			independentError = (error as NodeJS.ErrnoException).code ?? String(error)
-		}
-		const echo = independentListening ? await echoOnce(independentPath, "independent-ping\n") : "NOT_LISTENING"
-		await new Promise<void>((resolve) => independent.close(() => resolve()))
-
-		const sentinelPath = typeof reuse.sentinelPath === "string" ? reuse.sentinelPath : undefined
-		const expected = typeof reuse.payload === "string" ? reuse.payload : ""
-		const replacementFileContent = sentinelPath !== undefined ? readFileSync(sentinelPath, "utf8") : null
-		const replacementDescriptorState = reusedFd !== undefined ? descriptorState(reusedFd) : null
-		let rereadThroughFd = ""
-		if (reusedFd !== undefined) {
-			try {
-				const raw = Buffer.alloc(expected.length)
-				readSync(reusedFd, raw, 0, raw.length, 0)
-				rereadThroughFd = raw.toString("utf8")
-			} catch (error) {
-				rereadThroughFd = `ERR:${(error as NodeJS.ErrnoException).code ?? "unknown"}`
-			}
-		}
-		record("replacement-and-independent", {
-			replacementExpected: expected,
-			replacementFileContent,
-			replacementDescriptorState,
-			rereadThroughFd,
-			independentListening,
-			independentError,
-			echo,
-			activeHandles: activeHandleSummary(),
-			uncaught: report.uncaught,
-			unhandled: report.unhandled,
-		})
-
-		// The replacement resource finishes its own lifecycle normally.
-		if (reusedFd !== undefined) {
-			try {
-				closeSync(reusedFd)
-			} catch {
-				// A descriptor the runtime closed underneath us is itself a finding.
-			}
-		}
-		record("reuse-final-descriptor-state", {
-			retiredDescriptorState: fdBefore !== undefined ? descriptorState(fdBefore) : null,
-		})
-	}
-
-	report.cycles.push(cycle)
+	})
 	flush()
+	await finishCycle(index, fdBefore, movedDir, tag)
+}
+
+/**
+ * Cycle 0 only: deterministic descriptor REUSE in the SAME still-running
+ * child, then event-loop work and an independent NEW listener with its own
+ * normal shutdown.
+ */
+async function finishCycle(index: number, fdBefore: number | undefined, movedDir: string, tag: string): Promise<void> {
+	if (index !== 0) {
+		return
+	}
+	const reuse = reuseProbe(fdBefore, tag)
+	const cycle = report.cycles[report.cycles.length - 1]
+	if (cycle !== undefined) {
+		cycle.reuse = reuse
+		flush()
+	}
+	const reusedFd = typeof reuse.reusedFd === "number" ? reuse.reusedFd : undefined
+	await delay(60)
+	const independentPath = join(movedDir, "independent.sock")
+	let independentError: string | null = null
+	const independent = createServer((socket) => {
+		socket.on("error", () => {})
+		socket.on("data", (chunk) => {
+			socket.write(chunk.toString("utf8"))
+		})
+	})
+	independent.on("error", (error) => {
+		independentError = (error as NodeJS.ErrnoException).code ?? String(error)
+	})
+	let independentListening = false
+	try {
+		await new Promise<void>((resolve) => independent.listen(independentPath, () => resolve()))
+		independentListening = true
+	} catch (error) {
+		independentError = (error as NodeJS.ErrnoException).code ?? String(error)
+	}
+	const echo = independentListening ? await echoOnce(independentPath, "independent-ping\n") : "NOT_LISTENING"
+	await new Promise<void>((resolve) => independent.close(() => resolve()))
+
+	const sentinelPath = typeof reuse.sentinelPath === "string" ? reuse.sentinelPath : undefined
+	const expected = typeof reuse.payload === "string" ? reuse.payload : ""
+	const replacementFileContent = sentinelPath !== undefined ? readFileSync(sentinelPath, "utf8") : null
+	const replacementDescriptorState = reusedFd !== undefined ? descriptorState(reusedFd) : null
+	let rereadThroughFd = ""
+	if (reusedFd !== undefined) {
+		try {
+			const raw = Buffer.alloc(expected.length)
+			readSync(reusedFd, raw, 0, raw.length, 0)
+			rereadThroughFd = raw.toString("utf8")
+		} catch (error) {
+			rereadThroughFd = `ERR:${(error as NodeJS.ErrnoException).code ?? "unknown"}`
+		}
+	}
+	record("replacement-and-independent", {
+		replacementExpected: expected,
+		replacementFileContent,
+		replacementDescriptorState,
+		rereadThroughFd,
+		independentListening,
+		independentError,
+		echo,
+		activeHandles: activeHandleSummary(),
+		uncaught: report.uncaught,
+		unhandled: report.unhandled,
+	})
+
+	if (reusedFd !== undefined) {
+		try {
+			closeSync(reusedFd)
+		} catch {
+			// A descriptor the runtime closed underneath us is itself a finding.
+		}
+	}
+	record("reuse-final-descriptor-state", {
+		retiredDescriptorState: fdBefore !== undefined ? descriptorState(fdBefore) : null,
+	})
 }
 
 /**
  * A CONTROLLED NEGATIVE: the production's OWN diagnostics for an unreachable
- * handle and for a failing close are captured verbatim, so the oracle can
- * qualify truthful reporting from observed output instead of from an asserted
- * local boolean. These are test-controlled truthfulness fixtures, NOT native
+ * handle and for a failing close are captured verbatim. These are
+ * test-controlled truthfulness fixtures for the LEGACY single-namespace
+ * abnormal branch — the fleet path no longer takes it — and are NOT native
  * lifecycle witnesses.
  */
 function controlledNegatives(): void {
 	const server = new ControlSeamServer({
 		authority: makeAuthority(),
-		extensionVersion: "9.9.9-c1c5-t1",
+		extensionVersion: "9.9.9-c1c6-t1",
 		platform: process.platform,
 		dirPath: join(root as string, "negative-dir"),
 		socketPath: join(root as string, "negative-dir", "n.sock"),
@@ -565,21 +603,28 @@ function controlledNegatives(): void {
 	const noDescriptorDiagnostics = [...diagnostics]
 
 	// (2) A `_handle` whose numeric descriptor is NOT open: the close fails.
+	// A genuinely CLOSED, in-range descriptor number is used: a negative
+	// number is rejected by the runtime's own argument validation
+	// (ERR_OUT_OF_RANGE) before any close is attempted, so it cannot exercise
+	// a failing close at all.
 	diagnostics.length = 0
+	mkdirSync(join(root as string, "negative-dir"), { recursive: true, mode: 0o700 })
+	const closedFd = openSync(join(root as string, "negative-dir", "closed-fd-probe.bin"), "w+", 0o600)
+	closeSync(closedFd)
 	let closeFailure: string | null = null
 	try {
-		closeSync(-1)
+		closeSync(closedFd)
 	} catch (error) {
 		closeFailure = String((error as NodeJS.ErrnoException).code ?? error)
 	}
-	settle({ _handle: { fd: -1 }, unref: () => {} })
+	settle({ _handle: { fd: closedFd }, unref: () => {} })
 	const closeFailureDiagnostics = [...diagnostics]
 
 	record("controlled-negative", {
 		noDescriptorDiagnostics,
 		closeFailure,
 		closeFailureDiagnostics,
-		note: "test-controlled truthfulness evidence; not a real native-lifecycle witness",
+		note: "test-controlled truthfulness evidence for the legacy abnormal branch; not a real native-lifecycle witness",
 	})
 }
 
@@ -606,3 +651,18 @@ void main()
 		flush()
 		process.exit(4)
 	})
+
+function activeHandleSummary(): string[] | null {
+	const getter = (process as unknown as { _getActiveHandles?: () => unknown[] })._getActiveHandles
+	if (typeof getter !== "function") {
+		return null
+	}
+	try {
+		return getter.call(process).map((entry) => {
+			const name = (entry as { constructor?: { name?: string } })?.constructor?.name
+			return name ?? "unknown"
+		})
+	} catch {
+		return null
+	}
+}

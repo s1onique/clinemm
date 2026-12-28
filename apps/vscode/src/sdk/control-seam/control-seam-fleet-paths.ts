@@ -56,6 +56,8 @@ import {
 	mkdirSync,
 	openSync,
 	readSync,
+	realpathSync,
+	rmdirSync,
 	statSync,
 } from "node:fs"
 import { homedir } from "node:os"
@@ -66,11 +68,25 @@ import { CONTROL_SEAM_DIR_MODE, CONTROL_SEAM_FILE_MODE, CONTROL_SEAM_MAX_SOCKET_
 /** The explicit override for the fleet discovery root (tests / non-default installs). */
 export const CONTROL_SEAM_FLEET_ROOT_ENV_VAR = "CLINEMM_CONTROL_SEAM_FLEET_ROOT"
 
+/**
+ * ACT-CLINEMM-LRI-01-C1-C6: the explicit override for the fleet TRANSPORT
+ * root — the private namespace the runtime's listener is actually BOUND in,
+ * which is INDEPENDENT of the discovery/publication tree.
+ */
+export const CONTROL_SEAM_FLEET_TRANSPORT_ROOT_ENV_VAR = "CLINEMM_CONTROL_SEAM_FLEET_TRANSPORT_ROOT"
+
 /** The directory-name prefix of one incarnation directory. */
 export const CONTROL_SEAM_FLEET_INSTANCE_DIR_PREFIX = "x-"
 
 /** The AF_UNIX socket file name inside an incarnation directory. */
 export const CONTROL_SEAM_FLEET_SOCKET_FILE_NAME = "s.sock"
+
+/**
+ * The AF_UNIX file name of the PHYSICAL bind socket inside the transport
+ * incarnation directory (ACT-CLINEMM-LRI-01-C1-C6). The published
+ * `<root>/x-<h24>/s.sock` is a validated symlink alias to this path.
+ */
+export const CONTROL_SEAM_FLEET_BIND_FILE_NAME = "b.sock"
 
 /** The read-credential file name inside an incarnation directory. */
 export const CONTROL_SEAM_FLEET_TOKEN_FILE_NAME = "token"
@@ -152,6 +168,53 @@ export function resolveControlSeamFleetInstanceDir(root: string, instanceId: str
 	return join(root, controlSeamFleetIncarnationDirName(instanceId))
 }
 
+/**
+ * ACT-CLINEMM-LRI-01-C1-C6: resolve the fleet TRANSPORT root — the private
+ * namespace the runtime's AF_UNIX listener is BOUND in.
+ *
+ * WHY A SECOND ROOT
+ * -----------------
+ * An AF_UNIX listener remembers the pathname it was bound to and unlinks THAT
+ * pathname when the runtime closes the handle. Binding inside the discovery
+ * tree therefore couples the runtime's own teardown to the publication tree:
+ * a substituted discovery root/incarnation directory redirects that unlink
+ * into a foreign tree. The transport root is a SEPARATE private namespace, so
+ * the runtime's bind and close address only a path this process owns for the
+ * lifetime of the incarnation; the discovery tree holds only a validated
+ * ALIAS to it.
+ *
+ * Precedence mirrors the discovery root exactly:
+ *   1. `CLINEMM_CONTROL_SEAM_FLEET_TRANSPORT_ROOT` (explicit override),
+ *   2. `/tmp/clinemm-fleet-transport-<uid>` on POSIX,
+ *   3. `<home>/.clinemm-fleet-transport` on Windows.
+ *
+ * The derived transport incarnation directory name is the SAME derived
+ * `<x-h24>` as the discovery incarnation (one identity, one derivation), and
+ * the bind leaf is `b.sock`, so the transport path is about 7 bytes longer
+ * than the published path and stays inside the AF_UNIX `sock_path` budget.
+ */
+export function resolveControlSeamFleetTransportRoot(env: NodeJS.ProcessEnv = process.env): string {
+	const explicit = env[CONTROL_SEAM_FLEET_TRANSPORT_ROOT_ENV_VAR]?.trim()
+	if (explicit && explicit.length > 0) {
+		return explicit
+	}
+	if (process.platform === "win32") {
+		return join(env.HOME?.trim() || homedir(), ".clinemm-fleet-transport")
+	}
+	const uid = typeof process.getuid === "function" ? process.getuid() : 0
+	return join("/tmp", `clinemm-fleet-transport-${uid}`)
+}
+
+/** The TRANSPORT incarnation directory of one validated instance identity. */
+export function resolveControlSeamFleetTransportInstanceDir(transportRoot: string, instanceId: string): string {
+	return join(transportRoot, controlSeamFleetIncarnationDirName(instanceId))
+}
+
+/** The PHYSICAL bind socket path of one incarnation inside the transport root. */
+export function resolveControlSeamFleetTransportSocketPath(transportRoot: string, instanceId: string): string {
+	return join(resolveControlSeamFleetTransportInstanceDir(transportRoot, instanceId), CONTROL_SEAM_FLEET_BIND_FILE_NAME)
+}
+
 /** The AF_UNIX socket path of one incarnation. */
 export function resolveControlSeamFleetSocketPath(root: string, instanceId: string): string {
 	return join(resolveControlSeamFleetInstanceDir(root, instanceId), CONTROL_SEAM_FLEET_SOCKET_FILE_NAME)
@@ -181,7 +244,13 @@ export function isControlSeamFleetSocketPathUsable(socketPath: string): boolean 
 }
 
 /** Why the fleet root was refused. */
-export type ControlSeamFleetRootRefusal = "not-a-directory" | "symlink-refused" | "wrong-owner" | "unsafe-mode" | "unavailable"
+export type ControlSeamFleetRootRefusal =
+	| "not-a-directory"
+	| "symlink-refused"
+	| "wrong-owner"
+	| "unsafe-mode"
+	| "unavailable"
+	| "aliased-root"
 
 export interface ControlSeamFleetRootError extends Error {
 	readonly reason: ControlSeamFleetRootRefusal
@@ -210,8 +279,23 @@ function fleetRootError(reason: ControlSeamFleetRootRefusal, message: string, co
  * Returns the root path. Throws `ControlSeamFleetRootError` otherwise.
  */
 export function ensureControlSeamFleetRoot(root: string): string {
+	return ensureControlSeamFleetPrivateRoot(root, "the fleet discovery root")
+}
+
+/**
+ * ACT-CLINEMM-LRI-01-C1-C6: create (if absent) and VERIFY the private fleet
+ * TRANSPORT root — the namespace the runtime's listener is actually bound in.
+ * The checks are the discovery root's, unchanged; only the description in the
+ * diagnostics differs, so an operator can tell WHICH namespace was refused.
+ */
+export function ensureControlSeamFleetTransportRoot(transportRoot: string): string {
+	return ensureControlSeamFleetPrivateRoot(transportRoot, "the fleet transport root")
+}
+
+/** The shared fail-closed private-root creation/verification of both roots. */
+function ensureControlSeamFleetPrivateRoot(root: string, description: string): string {
 	if (typeof root !== "string" || root.length === 0) {
-		throw fleetRootError("unavailable", "[ControlSeamFleet] the fleet discovery root is unavailable")
+		throw fleetRootError("unavailable", `[ControlSeamFleet] ${description} is unavailable`)
 	}
 	let exists = true
 	try {
@@ -223,33 +307,114 @@ export function ensureControlSeamFleetRoot(root: string): string {
 		try {
 			mkdirSync(root, { recursive: true, mode: CONTROL_SEAM_DIR_MODE })
 		} catch {
-			throw fleetRootError("unavailable", "[ControlSeamFleet] the fleet discovery root could not be created")
+			throw fleetRootError("unavailable", `[ControlSeamFleet] ${description} could not be created`)
 		}
 		// `mkdir` honours the umask, so re-assert the mode explicitly.
 		try {
 			chmodSync(root, CONTROL_SEAM_DIR_MODE)
 		} catch {
-			throw fleetRootError("unavailable", "[ControlSeamFleet] the fleet discovery root mode could not be set")
+			throw fleetRootError("unavailable", `[ControlSeamFleet] ${description} mode could not be set`)
 		}
 	}
 	const link = lstatSync(root)
 	if (link.isSymbolicLink()) {
-		throw fleetRootError("symlink-refused", "[ControlSeamFleet] the fleet discovery root is a symbolic link; refusing")
+		throw fleetRootError("symlink-refused", `[ControlSeamFleet] ${description} is a symbolic link; refusing`)
 	}
 	if (!link.isDirectory()) {
-		throw fleetRootError("not-a-directory", "[ControlSeamFleet] the fleet discovery root is not a directory; refusing")
+		throw fleetRootError("not-a-directory", `[ControlSeamFleet] ${description} is not a directory; refusing`)
 	}
 	const uid = typeof process.getuid === "function" ? process.getuid() : undefined
 	if (uid !== undefined && link.uid !== uid) {
-		throw fleetRootError("wrong-owner", "[ControlSeamFleet] the fleet discovery root is owned by another user; refusing")
+		throw fleetRootError("wrong-owner", `[ControlSeamFleet] ${description} is owned by another user; refusing`)
 	}
 	if ((link.mode & 0o777) !== CONTROL_SEAM_DIR_MODE) {
 		throw fleetRootError(
 			"unsafe-mode",
-			`[ControlSeamFleet] the fleet discovery root mode is ${(link.mode & 0o777).toString(8)}; 700 is required`,
+			`[ControlSeamFleet] ${description} mode is ${(link.mode & 0o777).toString(8)}; 700 is required`,
 		)
 	}
 	return root
+}
+
+/**
+ * ACT-CLINEMM-LRI-01-C1-C6: REFUSE a discovery/transport layout in which a
+ * substitution of the discovery tree could redirect the runtime's remembered
+ * bind pathname.
+ *
+ * The separation is only real when the two roots are CANONICALLY DISTINCT and
+ * neither contains the other: `/tmp` and `/private/tmp` are the same directory
+ * on macOS, so a textual comparison would accept an aliased layout that is
+ * physically one tree. Both roots are therefore resolved with `realpath` (they
+ * must already exist) and compared segment-wise.
+ *
+ * Fail-closed: an unresolvable root is an "unavailable" refusal, never a
+ * silent pass.
+ */
+export function assertControlSeamFleetRootSeparation(discoveryRoot: string, transportRoot: string): void {
+	let canonicalDiscovery: string
+	let canonicalTransport: string
+	try {
+		canonicalDiscovery = realpathSync(discoveryRoot)
+		canonicalTransport = realpathSync(transportRoot)
+	} catch {
+		throw fleetRootError(
+			"unavailable",
+			"[ControlSeamFleet] the discovery and transport roots could not be resolved for separation; refusing",
+		)
+	}
+	if (canonicalDiscovery === canonicalTransport) {
+		throw fleetRootError(
+			"aliased-root",
+			"[ControlSeamFleet] the discovery root and the transport root resolve to the same directory; refusing",
+		)
+	}
+	const nested = (parent: string, child: string): boolean => child.startsWith(parent.endsWith("/") ? parent : `${parent}/`)
+	if (nested(canonicalDiscovery, canonicalTransport) || nested(canonicalTransport, canonicalDiscovery)) {
+		throw fleetRootError("aliased-root", "[ControlSeamFleet] the discovery root and the transport root are nested; refusing")
+	}
+}
+
+/**
+ * ACT-CLINEMM-LRI-01-C1-C6: EXCLUSIVELY create the transport incarnation
+ * directory of this incarnation.
+ *
+ * `mkdirSync` WITHOUT `recursive` fails with `EEXIST` for an existing entry,
+ * so this can never overwrite, reclaim or re-permission a path another owner
+ * already holds — an ambiguous creation fails closed. The directory is then
+ * verified as an owned, private (0700), non-symlinked directory.
+ */
+export function createControlSeamFleetTransportInstanceDir(transportRoot: string, instanceId: string): string {
+	const dirPath = resolveControlSeamFleetTransportInstanceDir(transportRoot, instanceId)
+	try {
+		mkdirSync(dirPath, { mode: CONTROL_SEAM_DIR_MODE })
+	} catch (error) {
+		throw fleetRootError(
+			"unavailable",
+			"[ControlSeamFleet] the transport incarnation directory could not be created exclusively; refusing",
+			(error as NodeJS.ErrnoException).code,
+		)
+	}
+	try {
+		chmodSync(dirPath, CONTROL_SEAM_DIR_MODE)
+	} catch {
+		throw fleetRootError("unavailable", "[ControlSeamFleet] the transport incarnation directory mode could not be set")
+	}
+	assertControlSeamFleetPrivateDir(transportRoot, dirPath)
+	return dirPath
+}
+
+/**
+ * Remove the transport incarnation directory ONLY when it is empty: a leftover
+ * inert directory is harmless and is never another owner's, so a non-empty
+ * directory is left in place rather than recursively deleted.
+ */
+export function pruneControlSeamFleetTransportInstanceDir(transportRoot: string, instanceId: string): void {
+	const dirPath = resolveControlSeamFleetTransportInstanceDir(transportRoot, instanceId)
+	try {
+		rmdirSync(dirPath)
+	} catch {
+		// Not empty, already gone, or not removable: an inert leftover.
+	}
 }
 
 /**
@@ -401,10 +566,7 @@ export type ControlSeamFleetIncarnationBoundary = "present" | "absent"
  * adversary that already holds this account's privileges and races the
  * check-to-use window.
  */
-export function verifyControlSeamFleetIncarnationDir(
-	root: string,
-	instanceId: string,
-): ControlSeamFleetIncarnationBoundary {
+export function verifyControlSeamFleetIncarnationDir(root: string, instanceId: string): ControlSeamFleetIncarnationBoundary {
 	if (!isControlSeamFleetInstanceId(instanceId)) {
 		// A caller-supplied string is a NAME, never a path.
 		throw boundaryError("not-a-directory", "[ControlSeamFleet] invalid instance identity; refusing")

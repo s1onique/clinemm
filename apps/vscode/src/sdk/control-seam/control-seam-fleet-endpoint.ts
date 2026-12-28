@@ -37,11 +37,17 @@ import type { ControlSeamAuthority } from "./control-seam-authority"
 import type { ControlSeamEventBuffer } from "./control-seam-event-buffer"
 import { type ControlSeamFleetActivation, resolveControlSeamFleetActivation } from "./control-seam-fleet-enrollment"
 import {
+	assertControlSeamFleetRootSeparation,
+	createControlSeamFleetTransportInstanceDir,
 	ensureControlSeamFleetRoot,
+	ensureControlSeamFleetTransportRoot,
 	isControlSeamFleetSocketPathUsable,
+	pruneControlSeamFleetTransportInstanceDir,
 	resolveControlSeamFleetInstanceDir,
 	resolveControlSeamFleetSocketPath,
 	resolveControlSeamFleetTokenPath,
+	resolveControlSeamFleetTransportRoot,
+	resolveControlSeamFleetTransportSocketPath,
 	verifyControlSeamFleetIncarnationDir,
 } from "./control-seam-fleet-paths"
 import {
@@ -91,8 +97,18 @@ export interface ControlSeamFleetEndpointOptions {
 export interface ControlSeamFleetEndpointHandle {
 	/** The incarnation identity published by this endpoint. */
 	readonly instanceId: string
-	/** The derived socket path of this incarnation. */
+	/**
+	 * The PUBLIC published alias pathname of this incarnation
+	 * (`<discoveryRoot>/x-<h24>/s.sock`) — the derived discovery route a
+	 * caller resolves. It is a validated symlink alias to `bindPath`.
+	 */
 	readonly socketPath: string
+	/**
+	 * ACT-CLINEMM-LRI-01-C1-C6: the PHYSICAL bind pathname the runtime's
+	 * listener is actually bound to, inside its own independent private
+	 * transport namespace. Never published, never supplied by a descriptor.
+	 */
+	readonly bindPath: string
 	/** The publication descriptor. */
 	readonly descriptor: ControlSeamFleetDescriptor
 	/** The incumbent listener handle. */
@@ -131,18 +147,38 @@ export async function startControlSeamFleetEndpoint(
 	// live listener instead of leaking a reachable orphan with no owner.
 	let fleetServer: ControlSeamServer | undefined
 	let startedHandle: ControlSeamServerHandle | undefined
+	let transportRoot: string | undefined
 	try {
 		ensureControlSeamFleetRoot(root)
+		// ACT-CLINEMM-LRI-01-C1-C6: the runtime's listener is BOUND in its own
+		// independent private TRANSPORT namespace. The discovery root stays
+		// the PUBLICATION namespace, and a layout where the two are (or are
+		// canonically nested in) one tree is refused: a substitution of the
+		// discovery tree could otherwise redirect the pathname the runtime
+		// remembers and unlinks on close.
+		transportRoot = resolveControlSeamFleetTransportRoot(env)
+		ensureControlSeamFleetTransportRoot(transportRoot)
+		assertControlSeamFleetRootSeparation(root, transportRoot)
 		instanceId = createControlSeamInstanceId()
+		// The PUBLIC derived discovery route (a validated alias to the bind
+		// pathname) and the PHYSICAL bind pathname, which is derived from the
+		// SAME validated instance identity inside the transport namespace. No
+		// descriptor field and no caller input can select either path.
 		const socketPath = resolveControlSeamFleetSocketPath(root, instanceId)
-		if (!isControlSeamFleetSocketPathUsable(socketPath)) {
-			throw new Error(
-				`[ControlSeamFleet] the derived socket path is too long for an AF_UNIX listener (${Buffer.byteLength(socketPath, "utf8")} bytes)`,
-			)
+		const bindPath = resolveControlSeamFleetTransportSocketPath(transportRoot, instanceId)
+		for (const candidate of [socketPath, bindPath]) {
+			if (!isControlSeamFleetSocketPathUsable(candidate)) {
+				throw new Error(
+					`[ControlSeamFleet] a derived socket path is too long for an AF_UNIX listener (${Buffer.byteLength(candidate, "utf8")} bytes)`,
+				)
+			}
 		}
 		const dirPath = resolveControlSeamFleetInstanceDir(root, instanceId)
 		mkdirSync(dirPath, { recursive: true, mode: CONTROL_SEAM_DIR_MODE })
 		chmodSync(dirPath, CONTROL_SEAM_DIR_MODE)
+		// EXCLUSIVE creation of this incarnation's transport directory: an
+		// already-present entry is never overwritten or reclaimed.
+		createControlSeamFleetTransportInstanceDir(transportRoot, instanceId)
 		const tokenPath = resolveControlSeamFleetTokenPath(root, instanceId)
 		// ACT-CLINEMM-LRI-01-C1-C3 (O2): the DISPOSAL BOUNDARY of this
 		// incarnation is the WHOLE chain its paths were derived from — the
@@ -157,7 +193,11 @@ export async function startControlSeamFleetEndpoint(
 			authority: options.authority,
 			extensionVersion: options.extensionVersion,
 			platform: options.platform,
-			socketPath,
+			// ACT-CLINEMM-LRI-01-C1-C6: the runtime BINDS `bindPath` in the
+			// private transport namespace; `socketPath` is only the validated
+			// public ALIAS published after the listener is accepting.
+			socketPath: bindPath,
+			publishedSocketPath: socketPath,
 			tokenPath,
 			dirPath,
 			// The fleet endpoint is a SEPARATE, READ-ONLY listener: the
@@ -178,11 +218,17 @@ export async function startControlSeamFleetEndpoint(
 			// the SAME chain the paths were derived from. A throw refuses every
 			// pathname effect; "absent" is a genuine absence, not a refusal.
 			verifyDisposalBoundary: () => verifyControlSeamFleetIncarnationDir(root, incarnationInstanceId),
+			// ACT-CLINEMM-LRI-01-C1-C6: the LISTENER's own boundary is the
+			// private TRANSPORT chain the bind pathname was derived from. A
+			// substitution of the discovery tree therefore no longer decides
+			// whether the runtime's supported close may run.
+			verifyTransportBoundary: () => verifyControlSeamFleetIncarnationDir(transportRoot as string, incarnationInstanceId),
 		})
 		fleetServer = server
 		const handle = await server.start()
 		startedHandle = handle
 		if (!handle) {
+			pruneControlSeamFleetTransportInstanceDir(transportRoot, instanceId)
 			pruneControlSeamFleetInstanceDir(root, instanceId)
 			return undefined
 		}
@@ -202,11 +248,13 @@ export async function startControlSeamFleetEndpoint(
 		// incarnation is a reachable one.
 		publishControlSeamFleetDescriptor(root, descriptor)
 		const publishedInstanceId = instanceId
+		const publishedTransportRoot = transportRoot
 		let disposed = false
 		Logger.log(`[ControlSeamFleet] published incarnation ${publishedInstanceId} under ${root}`)
 		return {
 			instanceId: publishedInstanceId,
 			socketPath,
+			bindPath,
 			descriptor,
 			server: handle,
 			dispose: async () => {
@@ -216,11 +264,15 @@ export async function startControlSeamFleetEndpoint(
 				disposed = true
 				// 1. Withdraw ONLY this incarnation's registration.
 				withdrawControlSeamFleetDescriptor(root, publishedInstanceId)
-				// 2. Stop the listener through the incumbent dispose path
-				//    (removes its socket/token, releases ownership).
+				// 2. Stop the listener: the supported runtime close on the
+				//    PHYSICAL bind pathname, then the owned public alias, the
+				//    token and the ownership record.
 				await server.dispose()
-				// 3. Prune the now-empty derived directory.
+				// 3. Prune the now-empty derived directories — the public
+				//    incarnation directory and this incarnation's transport
+				//    directory (removed only when empty).
 				pruneControlSeamFleetInstanceDir(root, publishedInstanceId)
+				pruneControlSeamFleetTransportInstanceDir(publishedTransportRoot, publishedInstanceId)
 			},
 		}
 	} catch (error) {
@@ -249,6 +301,16 @@ export async function startControlSeamFleetEndpoint(
 				// inert directory is harmless and never another owner's.
 				pruneControlSeamFleetInstanceDir(root, instanceId)
 				removeControlSeamFleetInstanceDir(root, instanceId)
+			} catch {
+				// Best effort.
+			}
+			try {
+				// ACT-CLINEMM-LRI-01-C1-C6: this incarnation's transport
+				// directory is ours alone and is pruned only when empty. A
+				// leftover inert directory is never reclaimed.
+				if (transportRoot !== undefined) {
+					pruneControlSeamFleetTransportInstanceDir(transportRoot, instanceId)
+				}
 			} catch {
 				// Best effort.
 			}

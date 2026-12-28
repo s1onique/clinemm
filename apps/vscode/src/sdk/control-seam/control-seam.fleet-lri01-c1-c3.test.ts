@@ -25,6 +25,7 @@
 import {
 	chmodSync,
 	existsSync,
+	lstatSync,
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
@@ -378,7 +379,13 @@ describe("ACT-CLINEMM-LRI-01-C1-C3 (O2) refusal is truthful, and absence is not 
 		// Refusal is TRUTHFUL: nothing was deleted, and nothing was silently
 		// reported as cleaned up — the artifacts are still there for the owner
 		// to inspect.
-		expect(existsSync(handle.socketPath)).toBe(true)
+		//
+		// ACT-CLINEMM-LRI-01-C1-C6: the published entry is now a validated
+		// ALIAS to the private transport socket, so it is inspected with
+		// `lstat` (the entry itself, never through the link): the refusal left
+		// the published entry in place and inert, exactly as before this seam
+		// left the published socket in place.
+		expect(lstatSync(handle.socketPath).isSymbolicLink()).toBe(true)
 		expect(existsSync(resolveControlSeamFleetTokenPath(root, handle.instanceId))).toBe(true)
 		expect(existsSync(join(derivedDir, CONTROL_SEAM_OWNER_FILE_NAME))).toBe(true)
 		// The listener is still settled rather than left accepting.

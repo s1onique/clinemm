@@ -24,7 +24,19 @@
  */
 
 import { createHash, randomBytes } from "node:crypto"
-import { chmodSync, closeSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import {
+	chmodSync,
+	closeSync,
+	existsSync,
+	lstatSync,
+	mkdirSync,
+	readFileSync,
+	readlinkSync,
+	rmSync,
+	symlinkSync,
+	unlinkSync,
+	writeFileSync,
+} from "node:fs"
 import { createServer, type Server, type Socket } from "node:net"
 import { dirname } from "node:path"
 
@@ -126,6 +138,29 @@ export interface ControlSeamServerOptions {
 	 */
 	readonly verifyDisposalBoundary?: () => "present" | "absent"
 	/**
+	 * ACT-CLINEMM-LRI-01-C1-C6: the PUBLIC pathname that ALIASES the bound
+	 * socket, when the bind pathname and the published pathname live in
+	 * different namespaces.
+	 *
+	 * An AF_UNIX listener unlinks the pathname it was BOUND to when the
+	 * runtime closes the handle, so binding inside the publication tree
+	 * couples the runtime's own teardown to the discovery tree. The fleet
+	 * endpoint therefore binds in its own PRIVATE transport namespace and
+	 * publishes `<discoveryRoot>/x-<h24>/s.sock` as a validated symlink ALIAS
+	 * to it. `socketPath` remains the BIND pathname.
+	 *
+	 * When omitted the bind pathname is also the published pathname and the
+	 * incumbent behaviour is unchanged (no alias is ever published or
+	 * removed).
+	 */
+	readonly publishedSocketPath?: string
+	/**
+	 * ACT-CLINEMM-LRI-01-C1-C6: the boundary verifier of the TRANSPORT bind
+	 * pathname's OWN namespace. Falls back to `verifyDisposalBoundary`, which
+	 * is the incumbent single-namespace contract.
+	 */
+	readonly verifyTransportBoundary?: () => "present" | "absent"
+	/**
 	 * ACT-CLINEMM-MCP-EXECUTION-CONTROL-V1-01: override the mutation
 	 * opt-in record path (tests).
 	 */
@@ -214,6 +249,12 @@ export class ControlSeamServer {
 	private handle: ControlSeamServerHandle | undefined
 	private readonly sockets = new Set<Socket>()
 	private disposed = false
+	/**
+	 * ACT-CLINEMM-LRI-01-C1-C6: the published alias THIS instance created
+	 * (bind pathname + public pathname), recorded only after the alias was
+	 * actually published so disposal removes a provably owned alias only.
+	 */
+	private publishedAlias: { readonly bindPath: string; readonly publishPath: string } | undefined
 	/**
 	 * The ownership record path this instance claimed. Set only after
 	 * a successful start, so `dispose()` before a successful start
@@ -447,11 +488,23 @@ export class ControlSeamServer {
 				server.listen(socketPath)
 			})
 			chmodSync(socketPath, CONTROL_SEAM_FILE_MODE)
+			// ACT-CLINEMM-LRI-01-C1-C6: a listener that has completed `listen()`
+			// is LIVE from this point. It is recorded BEFORE the remaining
+			// start steps so a later start failure (e.g. an alias publication
+			// refusal) can settle the ACTUAL opened handle through the
+			// supported close instead of leaking a reachable orphan.
+			this.server = server
+			// PUBLISH AFTER LISTEN: the alias is created only once the real
+			// listener is accepting, so a published alias is a reachable one.
+			const publishedSocketPath = this.options.publishedSocketPath
+			if (publishedSocketPath !== undefined && publishedSocketPath !== socketPath) {
+				this.publishSocketAlias(socketPath, publishedSocketPath)
+				this.publishedAlias = { bindPath: socketPath, publishPath: publishedSocketPath }
+			}
 			server.on("connection", (socket) => {
 				this.sockets.add(socket)
 				socket.on("close", () => this.sockets.delete(socket))
 			})
-			this.server = server
 			this.handle = {
 				socketPath,
 				tokenPath,
@@ -477,6 +530,26 @@ export class ControlSeamServer {
 			// credential file must not survive a failed start.
 			if (writeToken !== undefined && resolvedWriteTokenPath !== undefined) {
 				removeControlSeamWriteTokenFile(resolvedWriteTokenPath)
+			}
+			// ACT-CLINEMM-LRI-01-C1-C6: a failure AFTER `listen()` must settle
+			// the ACTUAL opened handle through the runtime's supported close —
+			// an orphan reachable listener is never left behind, and the
+			// abnormal raw-descriptor close is never used as that settlement.
+			const liveServer = this.server
+			this.server = undefined
+			if (liveServer !== undefined) {
+				try {
+					await new Promise<void>((resolve) => liveServer.close(() => resolve()))
+				} catch {
+					// Best effort: the rollback must not mask the cause.
+				}
+			}
+			// A published alias that this start created is withdrawn BEFORE
+			// the artifacts, so no public route survives a failed start.
+			const alias = this.publishedAlias
+			this.publishedAlias = undefined
+			if (alias !== undefined) {
+				this.removeSocketAlias(alias.bindPath, alias.publishPath)
 			}
 			this.releaseOwnedArtifacts(instanceId, ownerPath, socketPath, tokenPath)
 			throw error
@@ -634,17 +707,37 @@ export class ControlSeamServer {
 		// pathname listener ALSO unlinks the bound pathname from inside the
 		// transport, and that unlink resolves through a substituted parent
 		// just as readily.
-		const boundary = ownerPath === undefined ? "safe" : this.classifyDisposalBoundary(dirname(ownerPath))
+		//
+		// ACT-CLINEMM-LRI-01-C1-C6: that unlink addresses the BIND pathname's
+		// own namespace, so the LISTENER settlement is classified against the
+		// TRANSPORT boundary while the artifact cleanup below keeps the
+		// PUBLICATION boundary. Under the fleet separation a substituted
+		// discovery tree therefore no longer blocks — or redirects — the
+		// runtime's supported close on the private transport socket.
+		const transportBoundary = this.classifyTransportBoundary(socketPath)
 		if (server) {
-			if (boundary === "unsafe") {
-				// The incumbent shutdown would unlink an unverifiable
-				// pathname. Settle the listener without that unlink.
-				this.settleListenerWithoutPathnameUnlink(server)
-				Logger.warn(
-					"[ControlSeam] disposal boundary is not verifiable; the listener was settled WITHOUT the transport pathname unlink and no pathname was addressed",
-				)
+			if (transportBoundary === "unsafe") {
+				if (this.isTransportSeparated()) {
+					// Fleet: the bind namespace itself is unverifiable, so the
+					// raw-descriptor close is NOT used and the unlink is NOT
+					// addressed. A truthful refusal, never a claimed settlement.
+					Logger.warn(
+						"[ControlSeam] the transport bind boundary is not verifiable; refusing the listener pathname unlink and refusing the abnormal descriptor close",
+					)
+				} else {
+					// The incumbent shutdown would unlink an unverifiable
+					// pathname. Settle the listener without that unlink.
+					this.settleListenerWithoutPathnameUnlink(server)
+					Logger.warn(
+						"[ControlSeam] disposal boundary is not verifiable; the listener was settled WITHOUT the transport pathname unlink and no pathname was addressed",
+					)
+				}
 			} else {
 				await new Promise<void>((resolve) => server.close(() => resolve()))
+				// ACT-CLINEMM-LRI-01-C1-C6: the settlement claim is emitted ONLY
+				// after the runtime's supported close has COMPLETED, so a
+				// diagnostic can never claim a settlement that was not awaited.
+				Logger.log("[ControlSeam] the listener was settled through the supported runtime close")
 			}
 		}
 		if (handle && ownerPath) {
@@ -689,8 +782,17 @@ export class ControlSeamServer {
 				return "unsafe"
 			}
 		}
+		return this.classifyDirectoryBoundary(artifactDirPath)
+	}
+
+	/**
+	 * ACT-CLINEMM-LRI-01-C1-C6: the DIRECTORY half of the boundary
+	 * classification — an owned, private (0700), non-symlinked directory, or
+	 * a genuine absence, or an unsafe outcome.
+	 */
+	private classifyDirectoryBoundary(dirPath: string): "safe" | "absent" | "unsafe" {
 		try {
-			const entry = lstatSync(artifactDirPath)
+			const entry = lstatSync(dirPath)
 			if (entry.isSymbolicLink() || !entry.isDirectory()) {
 				return "unsafe"
 			}
@@ -705,6 +807,109 @@ export class ControlSeamServer {
 			return (error as NodeJS.ErrnoException).code === "ENOENT" ? "absent" : "unsafe"
 		}
 		return "safe"
+	}
+
+	/**
+	 * ACT-CLINEMM-LRI-01-C1-C6: PUBLISH the public pathname as an EXACT,
+	 * VALIDATED symlink alias to the physical bind pathname.
+	 *
+	 * The alias is never created with `recursive`, never overwritten and
+	 * never followed: `symlinkSync` fails with `EEXIST` for an existing
+	 * entry, and the created link is re-read and required to name EXACTLY the
+	 * bind pathname. A refusal throws so `start()` rolls the live listener
+	 * back instead of publishing an unusable public route.
+	 *
+	 * Only a same-UID, private, non-symlinked containing directory chain may
+	 * hold the alias: the caller has already verified the publication
+	 * boundary, and the alias is created only AFTER `listen()` succeeded.
+	 */
+	private publishSocketAlias(bindPath: string, publishPath: string): void {
+		try {
+			symlinkSync(bindPath, publishPath)
+		} catch (error) {
+			throw new Error(
+				`[ControlSeam] the published socket alias could not be created (${(error as NodeJS.ErrnoException).code ?? "unknown"}); refusing`,
+			)
+		}
+		let observed: string | undefined
+		try {
+			const entry = lstatSync(publishPath)
+			if (!entry.isSymbolicLink()) {
+				throw new Error("[ControlSeam] the published socket alias is not a symbolic link; refusing")
+			}
+			observed = readlinkSync(publishPath)
+		} catch (error) {
+			this.removeSocketAlias(bindPath, publishPath)
+			throw error
+		}
+		if (observed !== bindPath) {
+			this.removeSocketAlias(bindPath, publishPath)
+			throw new Error("[ControlSeam] the published socket alias does not name the bound socket; refusing")
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-LRI-01-C1-C6: remove the published alias ONLY when it is
+	 * PROVABLY OURS — a symbolic link that names EXACTLY this bind pathname.
+	 *
+	 * An unverified entry is never followed and never removed: a substituted
+	 * publication tree leaves its leftovers inert rather than turning a
+	 * cleanup into a deletion of somebody else's path.
+	 */
+	private removeSocketAlias(bindPath: string, publishPath: string): boolean {
+		try {
+			const entry = lstatSync(publishPath)
+			if (!entry.isSymbolicLink()) {
+				return false
+			}
+			if (readlinkSync(publishPath) !== bindPath) {
+				return false
+			}
+		} catch {
+			return false
+		}
+		try {
+			unlinkSync(publishPath)
+			return true
+		} catch {
+			return false
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-LRI-01-C1-C6: classify the boundary of the TRANSPORT bind
+	 * pathname's OWN namespace — the boundary the runtime's own close unlink
+	 * addresses.
+	 *
+	 * With the fleet separation this is the private transport namespace, which
+	 * a substitution of the DISCOVERY tree cannot reach. Without it (the
+	 * incumbent single-namespace endpoint) `verifyDisposalBoundary` and the
+	 * artifact directory ARE the transport boundary, so the incumbent
+	 * behaviour is unchanged.
+	 */
+	private classifyTransportBoundary(socketPath: string): "safe" | "absent" | "unsafe" {
+		const verify = this.options.verifyTransportBoundary ?? this.options.verifyDisposalBoundary
+		if (verify !== undefined) {
+			try {
+				if (verify() === "absent") {
+					return "absent"
+				}
+			} catch {
+				return "unsafe"
+			}
+		}
+		return this.classifyDirectoryBoundary(dirname(socketPath))
+	}
+
+	/**
+	 * ACT-CLINEMM-LRI-01-C1-C6: true when the published pathname is a
+	 * SEPARATE namespace from the bind pathname (the fleet separation), which
+	 * is also what forbids the raw-descriptor abnormal close on this instance.
+	 */
+	private isTransportSeparated(): boolean {
+		const published = this.options.publishedSocketPath
+		const bind = this.options.socketPath ?? resolveControlSeamSocketPath(this.options.env ?? process.env)
+		return published !== undefined && published !== bind
 	}
 
 	/**
@@ -783,7 +988,13 @@ export class ControlSeamServer {
 		// SOMEBODY ELSE's tree — so the boundary is revalidated HERE, at the
 		// destruction boundary itself, not only at the descriptor withdrawal.
 		const artifactDirPath = dirname(ownerPath)
-		if (dirname(socketPath) !== artifactDirPath || dirname(tokenPath) !== artifactDirPath) {
+		// ACT-CLINEMM-LRI-01-C1-C6: the PUBLIC pathname this instance must
+		// remove is the published alias when the transport is separated, and
+		// the bind pathname itself otherwise. The bind pathname of a separated
+		// transport lives in its OWN namespace and is never addressed here: the
+		// runtime's supported close already unlinked it.
+		const publishedPath = this.options.publishedSocketPath ?? socketPath
+		if (dirname(publishedPath) !== artifactDirPath || dirname(tokenPath) !== artifactDirPath) {
 			Logger.warn("[ControlSeam] disposal paths do not share one directory; refusing pathname cleanup")
 			return
 		}
@@ -805,10 +1016,18 @@ export class ControlSeamServer {
 			Logger.log("[ControlSeam] ownership was lost; leaving another instance's artifacts untouched")
 			return
 		}
-		try {
-			rmSync(socketPath, { force: true })
-		} catch {
-			// Best effort.
+		if (publishedPath !== socketPath) {
+			// ACT-CLINEMM-LRI-01-C1-C6: the published entry is an ALIAS. It is
+			// removed only when it is PROVABLY OURS (a symlink naming exactly
+			// this bind pathname); an unverified entry is left inert, never
+			// followed and never deleted.
+			this.removeSocketAlias(socketPath, publishedPath)
+		} else {
+			try {
+				rmSync(socketPath, { force: true })
+			} catch {
+				// Best effort.
+			}
 		}
 		try {
 			rmSync(tokenPath, { force: true })

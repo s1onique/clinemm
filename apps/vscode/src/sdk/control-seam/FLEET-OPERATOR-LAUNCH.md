@@ -29,6 +29,44 @@ per-incarnation name. `/tmp` is world-writable, so the root is verified (real
 directory, not a symlink, owner = this uid, mode 0700) and refused otherwise.
 Override for non-default installs: `CLINEMM_CONTROL_SEAM_FLEET_ROOT`.
 
+## Transport bind namespace (independent of the discovery tree)
+
+An AF_UNIX listener remembers the pathname it was BOUND to and unlinks THAT
+pathname when the runtime closes the handle. The fleet therefore binds the
+runtime's listener in a SEPARATE private transport namespace and publishes the
+discovery leaf above as a validated ALIAS to it:
+
+```
+/tmp/clinemm-fleet-transport-<uid>/    0700  owned by this uid (verified)
+  x-<24 hex>/                          0700  ONE incarnation (exclusive create)
+    b.sock                             0600  the PHYSICAL AF_UNIX listener
+```
+
+`<discoveryRoot>/x-<24 hex>/s.sock` is now a symbolic link naming exactly the
+physical `b.sock` of the same incarnation, created only AFTER `listen()`
+succeeded and removed only when it provably names that bind pathname. Clients
+resolve the same public path as before (the same derived route, the same
+identity handshake, the same read bearer); the alias is validated against the
+expected transport location before any bearer is used, and an incompatible
+alias is refused rather than followed.
+
+Consequences an operator can observe:
+
+- a substituted discovery root or incarnation directory can no longer redirect
+  the runtime's own cleanup: the supported close only addresses the private
+  bind pathname. Unverifiable discovery leftovers stay inert on disk;
+- a leftover transport incarnation directory (or its socket, after a crash) is
+  inert and is never reclaimed, evicted or chmod-ed by another incarnation;
+- the layout is refused when the discovery and transport roots resolve to the
+  same directory or are canonically nested (including platform `/tmp` aliases);
+- override for non-default installs: `CLINEMM_CONTROL_SEAM_FLEET_TRANSPORT_ROOT`.
+
+Premise (stated honestly): the transport namespace is a process-owned private
+namespace that stays stable for the lifetime of the incarnation. Deterministic
+substitution of the DISCOVERY tree is in scope; this is NOT immunity against a
+same-UID adversary renaming or replacing the transport root or its ancestors
+after creation.
+
 ## Once-per-fleet enrollment (the ONLY manual authorization step)
 
 ```sh

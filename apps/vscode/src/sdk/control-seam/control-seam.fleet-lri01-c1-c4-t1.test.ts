@@ -1,5 +1,6 @@
 /**
- * ACT-CLINEMM-LRI-01-C1-C5 — T1 ABNORMAL TRANSPORT HANDLE-LIFETIME ORACLE.
+ * ACT-CLINEMM-LRI-01-C1-C6 — T1 ABNORMAL TRANSPORT HANDLE-LIFETIME ORACLE
+ * over the ACTUAL FLEET PRODUCTION COMPOSITION.
  *
  * Runs ONE bounded disposable child (`control-seam.fleet-lri01-c1-c4-t1-child.fixture.ts`,
  * bundled with `bun build --target=node --format=cjs`) under:
@@ -8,22 +9,27 @@
  *   2. the locally available, explicitly authorized EXTENSION-HOST runtime
  *      (an installed Electron binary run as Node via `ELECTRON_RUN_AS_NODE=1`).
  *
- * The child drives the REAL production `ControlSeamServer` start/dispose on a
- * disposable private root, substitutes the derived parent deterministically
- * (as in O2) so disposal takes the abnormal branch, and measures whether the
- * runtime's TRANSPORT OWNERSHIP was actually settled.
+ * The child drives the REAL fleet production creation/disposal
+ * (`startControlSeamFleetEndpoint`) — not a bare server and not a synthetic
+ * option — so the runtime's listener is bound in its own private transport
+ * namespace (B) while the discovery tree holds only a validated ALIAS (P).
+ * It then substitutes the DISCOVERY tree deterministically (as in O2) and
+ * measures whether the runtime's TRANSPORT OWNERSHIP was actually settled.
  *
- * THIS ORACLE REQUIRES TRUE SETTLEMENT. The previous C1-C4 witness recorded
- * the incomplete settlement as a PASS (retained handle, `listening === true`,
+ * THIS ORACLE REQUIRES TRUE SETTLEMENT. The C1-C4 witness recorded the
+ * incomplete settlement as a PASS (retained handle, `listening === true`,
  * stale descriptor number) and forced `process.exit(0)`, so a passing status
- * could not prove that runtime ownership was released. Those same
- * observations are still recorded — they are the historical discriminator —
- * but they are now required to be SETTLED, and the child exits naturally so
- * the runtime performs its own handle teardown.
+ * could not prove that runtime ownership was released. The C1-C5 witness
+ * required settlement and was RED on both runtimes because the bind pathname
+ * WAS the discovery pathname. Those same observations are still recorded —
+ * they are the historical discriminator — and they are required to be
+ * SETTLED, with the child exiting naturally so the runtime performs its own
+ * handle teardown.
  *
  * REAL_PROC        — a real disposable child under two real runtimes.
- * REAL_TRANSPORT   — a real AF_UNIX listener bound by the production server.
- * REAL_PRODUCTION_SEAM — the real `ControlSeamServer` disposal path.
+ * REAL_TRANSPORT   — a real AF_UNIX listener bound by the production fleet
+ *                    endpoint in its own namespace.
+ * REAL_PRODUCTION_SEAM — the real fleet endpoint creation/disposal path.
  * SYNTHETIC_REAL   — disposable private roots, synthetic sentinels and
  *                    test-controlled negatives only.
  * NOT EXECUTED HERE — the installed VS Code EXTENSION HOST GUI; this is the
@@ -78,6 +84,17 @@ interface ProbeCycle {
 	readonly index: number
 	readonly started: boolean
 	readonly reachableBeforeDispose: string
+	readonly bindPath?: string
+	readonly publishedPath?: string
+	readonly transport?: {
+		readonly bindPathBytes: number
+		readonly publishedPathBytes: number
+		readonly bindDiffersFromPublished: boolean
+		readonly publishedIsAlias: boolean
+		readonly publishedAliasTargetMatchesBind: boolean
+		readonly bindInsideTransportRoot: boolean
+		readonly bindPathCleanedAfterDispose: boolean
+	}
 	readonly before: {
 		readonly listening: boolean | null
 		readonly handlePresent: boolean
@@ -191,6 +208,26 @@ function assertSettled(run: ProbeRun, label: string): void {
 
 		// O2 conservation: the substituted external pathname is NEVER addressed.
 		expect(cycle.after.externalSentinelPreserved, `${at}: external sentinel bytes preserved`).toBe(true)
+		// ACT-CLINEMM-LRI-01-C1-C6 (C6): the ACTUAL creation and routing is an
+		// INDEPENDENT transport bind pathname publicised as a validated alias,
+		// and the physical listener pathname is cleaned by the runtime's own
+		// supported close without touching the discovery tree.
+		const transport = cycle.transport
+		expect(transport, `${at}: the transport separation was measured`).toBeDefined()
+		expect(transport?.bindDiffersFromPublished, `${at}: the bind pathname is independent of the publication pathname`).toBe(
+			true,
+		)
+		expect(cycle.bindPath, `${at}: the bind pathname is recorded`).toBeDefined()
+		expect(cycle.bindPath, `${at}: the bind pathname is not the published pathname`).not.toBe(cycle.publishedPath)
+		expect(transport?.bindInsideTransportRoot, `${at}: the runtime binds inside the private transport namespace`).toBe(true)
+		expect(transport?.publishedIsAlias, `${at}: the publication leaf is a validated alias`).toBe(true)
+		expect(transport?.publishedAliasTargetMatchesBind, `${at}: the alias names exactly the bound socket`).toBe(true)
+		expect(transport?.bindPathCleanedAfterDispose, `${at}: the physical listener pathname is cleaned`).toBe(true)
+		expect(transport?.bindPathBytes, `${at}: the bind pathname stays inside the AF_UNIX budget`).toBeLessThanOrEqual(104)
+		expect(
+			transport?.publishedPathBytes,
+			`${at}: the published pathname stays inside the AF_UNIX budget`,
+		).toBeLessThanOrEqual(104)
 		expect(cycle.after.movedPathnameConnect, `${at}: moved pathname refuses`).not.toBe("CONNECTED")
 		// The accepted client and the native descriptor did settle.
 		expect(cycle.after.acceptedClientClosed, `${at}: the accepted client connection settled`).toBe(true)

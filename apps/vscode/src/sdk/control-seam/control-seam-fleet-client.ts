@@ -33,6 +33,7 @@
  * as a cached "last known" payload.
  */
 
+import { lstatSync, readlinkSync } from "node:fs"
 import { createConnection, type Socket } from "node:net"
 
 import { ControlSeamClient } from "./control-seam-client"
@@ -42,11 +43,16 @@ import {
 	readControlSeamFleetEnrollmentRecord,
 } from "./control-seam-fleet-enrollment"
 import {
+	assertControlSeamFleetPrivateDir,
 	isControlSeamFleetSocketPathUsable,
 	readControlSeamFleetPrivateFile,
 	resolveControlSeamFleetRoot,
 	resolveControlSeamFleetSocketPath,
 	resolveControlSeamFleetTokenPath,
+	resolveControlSeamFleetTransportInstanceDir,
+	resolveControlSeamFleetTransportRoot,
+	resolveControlSeamFleetTransportSocketPath,
+	verifyControlSeamFleetRoot,
 } from "./control-seam-fleet-paths"
 import { type ControlSeamFleetRegistration, findControlSeamFleetRegistration } from "./control-seam-fleet-registry"
 import {
@@ -169,6 +175,53 @@ function readControlSeamFleetReadToken(tokenPath: string): string | undefined {
 		return undefined
 	}
 	return token
+}
+
+/**
+ * ACT-CLINEMM-LRI-01-C1-C6: VALIDATE the published discovery route BEFORE the
+ * bearer is used.
+ *
+ * The published leaf may be a DIRECT socket (the incumbent single-namespace
+ * layout, which is conserved unchanged) or a validated SYMLINK ALIAS to the
+ * private transport bind pathname. An alias must never become an arbitrary
+ * path selection or a credential-forwarding route, so when the leaf is a
+ * symbolic link the target is required to be EXACTLY this instance's derived
+ * transport bind pathname under its own verified private boundary, and the
+ * target itself must be a socket rather than another link. Anything else is
+ * refused — no fallback through an untrusted alias.
+ *
+ * Returns `true` when the route may be used. An ABSENT leaf is not refused
+ * here: the incumbent connect then reports an unavailable endpoint, which is a
+ * genuine absence rather than an unsafe route.
+ */
+function isPublishedFleetRouteTrusted(root: string, instanceId: string, socketPath: string, env: NodeJS.ProcessEnv): boolean {
+	let entry: ReturnType<typeof lstatSync>
+	try {
+		entry = lstatSync(socketPath)
+	} catch {
+		return true
+	}
+	if (!entry.isSymbolicLink()) {
+		return true
+	}
+	let target: string
+	try {
+		target = readlinkSync(socketPath)
+	} catch {
+		return false
+	}
+	const transportRoot = resolveControlSeamFleetTransportRoot(env)
+	const expectedTarget = resolveControlSeamFleetTransportSocketPath(transportRoot, instanceId)
+	if (target !== expectedTarget) {
+		return false
+	}
+	try {
+		verifyControlSeamFleetRoot(transportRoot)
+		assertControlSeamFleetPrivateDir(transportRoot, resolveControlSeamFleetTransportInstanceDir(transportRoot, instanceId))
+		return lstatSync(target).isSocket()
+	} catch {
+		return false
+	}
 }
 
 /**
@@ -363,6 +416,13 @@ export async function probeControlSeamFleetTarget(
 	}
 	if (!isControlSeamFleetSocketPathUsable(socketPath)) {
 		return failed("protocol-unsupported")
+	}
+	// ACT-CLINEMM-LRI-01-C1-C6: the published route is validated BEFORE the
+	// bearer is even read. A symlink alias must name exactly this instance's
+	// derived transport bind pathname under its verified private boundary; an
+	// incompatible alias is refused rather than connected to with a credential.
+	if (!isPublishedFleetRouteTrusted(options.root, options.instanceId, socketPath, process.env)) {
+		return failed("unavailable")
 	}
 	// ONLY the read credential of the TARGET incarnation, through a bounded,
 	// no-follow, mode/owner-checked read. The write credential is never loaded
