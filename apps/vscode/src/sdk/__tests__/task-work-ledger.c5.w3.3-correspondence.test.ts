@@ -282,13 +282,12 @@ describe("STQ-01-C5 W3.3 — production correspondence for the E3.1 entitlement 
 			})}\n`,
 		)
 		expect(mismatches).toEqual([])
-		// The divergence is EXACTLY the two marker-bound drift arms; if it ever
-		// grows, or disappears without a repair, this assertion fails.
-		expect(knownDivergence.map((d) => d.key).sort()).toEqual([
-			"marker_bound|positive|mp=true|mid=true|owner=false|held=false|cap=true",
-			"marker_bound|positive|mp=true|mid=true|owner=false|held=true|cap=true",
-		])
-		expect(knownDivergence.every((d) => d.model === "deny_stale" && d.production === "delivered")).toBe(true)
+		// POST-REPAIR (commit "ACTC5 W3.3 marker-bound owner-drift revalidation"):
+		// the commit-time revalidation now applies the ACTIVE OWNER / OCCURRENCE
+		// check to BOTH authority sources, so the two previously divergent
+		// marker-bound owner-drift arms are DENIED like every other drift arm.
+		// No divergence may remain; if it reappears, this assertion fails.
+		expect(knownDivergence).toEqual([])
 		expect(partition.admit).toBeGreaterThan(0)
 		expect(partition.deny_stale).toBeGreaterThan(0)
 

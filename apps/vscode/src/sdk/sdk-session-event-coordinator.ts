@@ -3563,17 +3563,29 @@ export class SdkSessionEventCoordinator {
 		// failure, or a non-directive outcome).
 		const capturedAuthoritySource = facts.authoritySource ?? "marker_bound"
 		const capturedEntitlement = facts.entitlementEvidence ?? "absent_or_unknown"
+		// ACT-CLINEMM-STQ-01-C5 — ACTIVE OWNER / OCCURRENCE REVALIDATION, re-read
+		// AFTER the asynchronous consult and applied to BOTH authority sources.
+		// The ACT's semantics table requires it for a marker-bound request too
+		// ("Marker-bound request; marker absent/changed, session/task/epoch/
+		// generation changed after capture -> Deny stale request; no fallback").
+		// This is a TIGHTENING only: no proven stale revalidation is relaxed and
+		// every still-valid marker-bound request keeps the incumbent P1-P6 gates.
+		const activeSessionNow = this.options.sessions.getActiveSession()
+		const taskIdNow = this.options.getTask?.()?.taskId
+		const epochNow = this.options.messageTranslatorState.getMinter().epoch
+		const ownerOccurrenceDrifted =
+			activeSessionNow?.sessionId !== facts.sessionId ||
+			(taskIdNow ?? undefined) !== facts.taskId ||
+			epochNow !== facts.currentEpoch
 		const markerBoundDrifted =
 			capturedAuthoritySource === "marker_bound" &&
 			(liveMarker === undefined ||
 				liveMarker.sessionId !== facts.sessionId ||
 				liveMarker.taskId !== facts.taskId ||
-				liveMarker.epoch !== facts.markerEpoch)
+				liveMarker.epoch !== facts.markerEpoch ||
+				ownerOccurrenceDrifted)
 		let independentDrainDrifted = false
 		if (capturedAuthoritySource === "independent_result_drain") {
-			const activeSessionNow = this.options.sessions.getActiveSession()
-			const taskIdNow = this.options.getTask?.()?.taskId
-			const epochNow = this.options.messageTranslatorState.getMinter().epoch
 			const heldIdsNow = (this.options.getUnconsumedOwnedTerminalJobIds?.(facts.sessionId, facts.taskId) ?? [])
 				.slice()
 				.sort()
