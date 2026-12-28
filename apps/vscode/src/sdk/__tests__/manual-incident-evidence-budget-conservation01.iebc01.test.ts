@@ -60,6 +60,14 @@ import { buildAutomaticIncidentExportBundle, sha256Hex } from "../automatic-inci
 import { buildIncidentGapReport } from "../incident-gap-report"
 import type { AutomaticIncidentSealedEvidence, SealedEvidenceSourceEntry } from "../incident-sealed-evidence"
 import { enforceManualIncidentByteBound } from "../manual-incident-capture"
+import { resolveIncidentBudgetPolicy } from "../incident-budget-policy"
+
+// ACT-CLINEMM-IEBC-01-C4: the DEFAULT incident budget is now 8 MiB. These
+// IEBC-01 C1/W2 witnesses are the 2 MiB PRESSURE regression suite, so the
+// low-budget mode is selected EXPLICITLY. `MAX_INCIDENT_BYTES` (2 MiB) is now
+// the minimum selectable per-incident bound, which is exactly this policy's
+// `perIncidentBytes`.
+const TWO_MIB_BUDGET = resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: "2" })
 
 /**
  * A production-shaped, privacy-clean model-behavior record.
@@ -441,7 +449,7 @@ describe("IEBC-01 C1 — the critical-minimum reservation feasibility discrimina
 		)
 		expect(persistedBytes(combined)).toBeGreaterThan(MAX_INCIDENT_BYTES)
 
-		const bounded = enforceManualIncidentByteBound(combined)
+		const bounded = enforceManualIncidentByteBound(combined, TWO_MIB_BUDGET)
 
 		// REQUIREMENT 1: the ACTUAL persisted-byte bound is respected.
 		expect(persistedBytes(bounded)).toBeLessThanOrEqual(MAX_INCIDENT_BYTES)
@@ -694,7 +702,7 @@ describe("IEBC-01 C1 — the critical-minimum reservation feasibility discrimina
 			const unbounded = incidentWith(sealedWithEntries(order.entries))
 			expect(persistedBytes(unbounded), order.label).toBeGreaterThan(MAX_INCIDENT_BYTES)
 
-			const bounded = enforceManualIncidentByteBound(unbounded)
+			const bounded = enforceManualIncidentByteBound(unbounded, TWO_MIB_BUDGET)
 
 			// REQUIREMENT 1: the ACTUAL persisted-byte bound is respected.
 			expect(persistedBytes(bounded), order.label).toBeLessThanOrEqual(MAX_INCIDENT_BYTES)
@@ -814,7 +822,7 @@ describe("IEBC-01 RED — the incident snapshot budget starves singleton authori
 		const singletonCost = automaticIncidentPersistedByteLength(incidentWith(sealedFixture(0)))
 		expect(singletonCost).toBeLessThan(MAX_INCIDENT_BYTES / 10)
 
-		const bounded = enforceManualIncidentByteBound(unbounded)
+		const bounded = enforceManualIncidentByteBound(unbounded, TWO_MIB_BUDGET)
 
 		// I01: the bound is conserved.
 		expect(automaticIncidentPersistedByteLength(bounded)).toBeLessThanOrEqual(MAX_INCIDENT_BYTES)
@@ -885,7 +893,7 @@ describe("IEBC-01 RED — the incident snapshot budget starves singleton authori
 describe("IEBC-01 W2 — the incident evidence budget conservation matrix", () => {
 	it("conserves the incumbent eligible evidence when there is no budget pressure", () => {
 		const sealed = sealedFixture(10)
-		const bounded = enforceManualIncidentByteBound(incidentWith(sealed))
+		const bounded = enforceManualIncidentByteBound(incidentWith(sealed), TWO_MIB_BUDGET)
 
 		// No pressure: nothing is dropped at all.
 		expect(bounded.loss.incidentSnapshotTruncations).toBe(0)
@@ -926,7 +934,7 @@ describe("IEBC-01 W2 — the incident evidence budget conservation matrix", () =
 				},
 			},
 		}
-		const bounded = enforceManualIncidentByteBound(incidentWith(withAuthority))
+		const bounded = enforceManualIncidentByteBound(incidentWith(withAuthority), TWO_MIB_BUDGET)
 
 		// No avoidable starvation: the CRITICAL MINIMUM survives even with
 		// three additional populated authority sources competing.
@@ -1001,7 +1009,7 @@ describe("IEBC-01 W2 — the incident evidence budget conservation matrix", () =
 				},
 			},
 		}
-		const bounded = enforceManualIncidentByteBound(incidentWith(withOversizedCritical))
+		const bounded = enforceManualIncidentByteBound(incidentWith(withOversizedCritical), TWO_MIB_BUDGET)
 
 		// The hard bound is conserved even when an individual record
 		// exceeds it, and the loss is disclosed.
@@ -1033,7 +1041,7 @@ describe("IEBC-01 W2 — the incident evidence budget conservation matrix", () =
 				},
 			},
 		}
-		const bounded = enforceManualIncidentByteBound(incidentWith(withBigCritical))
+		const bounded = enforceManualIncidentByteBound(incidentWith(withBigCritical), TWO_MIB_BUDGET)
 
 		expect(automaticIncidentPersistedByteLength(bounded)).toBeLessThanOrEqual(MAX_INCIDENT_BYTES)
 		expect(bounded.loss.incidentSnapshotTruncations).toBeGreaterThan(0)
@@ -1041,8 +1049,8 @@ describe("IEBC-01 W2 — the incident evidence budget conservation matrix", () =
 
 	it("is DETERMINISTIC: the same captured input yields the same selection", () => {
 		const sealed = sealedFixture(6_000)
-		const first = enforceManualIncidentByteBound(incidentWith(sealed))
-		const second = enforceManualIncidentByteBound(incidentWith(sealed))
+		const first = enforceManualIncidentByteBound(incidentWith(sealed), TWO_MIB_BUDGET)
+		const second = enforceManualIncidentByteBound(incidentWith(sealed), TWO_MIB_BUDGET)
 
 		expect(retainedRecordCount(first, "twl_allocation_telemetry")).toBe(
 			retainedRecordCount(second, "twl_allocation_telemetry"),
@@ -1056,7 +1064,7 @@ describe("IEBC-01 W2 — the incident evidence budget conservation matrix", () =
 
 	it("reports an ACQUIRED-BUT-TRUNCATED source as EVICTED, not as a source that produced no events", () => {
 		const sealed = sealedFixture(6_000)
-		const bounded = enforceManualIncidentByteBound(incidentWith(sealed))
+		const bounded = enforceManualIncidentByteBound(incidentWith(sealed), TWO_MIB_BUDGET)
 		const gaps = buildIncidentGapReport(bounded)
 
 		const modelGap = gaps.find((g) => g.sourceId === "model_behavior_trace")
@@ -1107,7 +1115,7 @@ describe("IEBC-01 W2 — the incident evidence budget conservation matrix", () =
 		const unbounded = incidentWith(sealed)
 		expect(persistedBytes(unbounded)).toBeGreaterThan(MAX_INCIDENT_BYTES)
 
-		const bounded = enforceManualIncidentByteBound(unbounded)
+		const bounded = enforceManualIncidentByteBound(unbounded, TWO_MIB_BUDGET)
 
 		// The bound is respected.
 		expect(persistedBytes(bounded)).toBeLessThanOrEqual(MAX_INCIDENT_BYTES)
@@ -1211,7 +1219,7 @@ describe("IEBC-01 W2 — the incident evidence budget conservation matrix", () =
 				{ memberPath: "evidence-model-behavior-trace.jsonl" },
 			),
 		])
-		const bounded = enforceManualIncidentByteBound(incidentWith(sealed))
+		const bounded = enforceManualIncidentByteBound(incidentWith(sealed), TWO_MIB_BUDGET)
 
 		expect(persistedBytes(bounded)).toBeLessThanOrEqual(MAX_INCIDENT_BYTES)
 
@@ -1247,7 +1255,7 @@ describe("IEBC-01 W2 — the incident evidence budget conservation matrix", () =
 				{ memberPath: "evidence-background-job-liveness.jsonl" },
 			),
 		])
-		const bounded = enforceManualIncidentByteBound(incidentWith(withEmptiedAuthority))
+		const bounded = enforceManualIncidentByteBound(incidentWith(withEmptiedAuthority), TWO_MIB_BUDGET)
 
 		// The bound is respected.
 		expect(automaticIncidentPersistedByteLength(bounded)).toBeLessThanOrEqual(MAX_INCIDENT_BYTES)
@@ -1322,7 +1330,7 @@ describe("IEBC-01 W2 — the incident evidence budget conservation matrix", () =
 				},
 			},
 		}
-		const bounded = enforceManualIncidentByteBound(incidentWith(withEmpty))
+		const bounded = enforceManualIncidentByteBound(incidentWith(withEmpty), TWO_MIB_BUDGET)
 		const gaps = buildIncidentGapReport(bounded)
 		const emptyGap = gaps.find((g) => g.sourceId === "bcb_observation_unavailable_capture")
 
@@ -1357,7 +1365,7 @@ describe("IEBC-01 W2 — the incident evidence budget conservation matrix", () =
 				},
 			},
 		}
-		const bounded = enforceManualIncidentByteBound(incidentWith(withForeign))
+		const bounded = enforceManualIncidentByteBound(incidentWith(withForeign), TWO_MIB_BUDGET)
 		const foreign = retainedEntry(bounded, "completion_authority_elm_counters")
 
 		expect(foreign).toBeDefined()
@@ -1369,7 +1377,7 @@ describe("IEBC-01 W2 — the incident evidence budget conservation matrix", () =
 
 	it("agrees between the ARCHIVE MEMBERS, the evidence index and the manifest", () => {
 		const sealed = sealedFixture(6_000)
-		const bounded = enforceManualIncidentByteBound(incidentWith(sealed))
+		const bounded = enforceManualIncidentByteBound(incidentWith(sealed), TWO_MIB_BUDGET)
 
 		// Build the REAL export bundle from the bounded incident.
 		const bundle = buildAutomaticIncidentExportBundle({

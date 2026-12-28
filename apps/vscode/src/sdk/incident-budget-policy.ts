@@ -41,15 +41,24 @@
  * A non-canonical, empty, fractional, negative, unsafe, suffixed,
  * overflowing or out-of-range value is rejected with a bounded, safe
  * diagnostic that NEVER echoes the raw environment value, and the
- * incumbent 2 MiB default applies. There is no silent clamping, and 0 is
+ * DEFAULT 8 MiB applies. There is no silent clamping, and 0 is
  * never interpreted as "unlimited".
  */
 
 /** The operator-owned environment knob. */
 export const INCIDENT_BUDGET_ENV_VAR = "CLINEMM_INCIDENT_MAX_MIB"
 
-/** The incumbent default per-incident bound, in MiB. */
-export const INCIDENT_BUDGET_DEFAULT_MIB = 2
+/**
+ * The DEFAULT per-incident bound, in MiB.
+ *
+ * ACT-CLINEMM-IEBC-01-C4: the normal incident budget is 8 MiB. The
+ * 2026-12-28 operator incident showed that the incumbent 2 MiB default
+ * evicted the incident's own diagnostically important singleton snapshots
+ * while the warranted diagnosis needed a larger bound. 8 MiB is the
+ * normal budget now; an EXPLICIT `CLINEMM_INCIDENT_MAX_MIB=2` still
+ * selects the low-budget mode with the SAME strict range and ceilings.
+ */
+export const INCIDENT_BUDGET_DEFAULT_MIB = 8
 
 /** The inclusive lower bound of the operator setting, in MiB. */
 export const INCIDENT_BUDGET_MIN_MIB = 2
@@ -74,9 +83,14 @@ export const INCIDENT_RETAINED_COUNT = 4
  * How the effective per-incident bound was decided.
  *
  * - `operator_environment` — a valid `CLINEMM_INCIDENT_MAX_MIB` was applied.
- * - `default` — the setting was absent; the incumbent 2 MiB default applies.
- * - `invalid_default` — the setting was present but INVALID; the incumbent
- *   2 MiB default applies with a bounded reason.
+ * - `default` — the setting was absent; the DEFAULT 8 MiB budget applies.
+ * - `invalid_default` — the setting was present but INVALID; the SAME
+ *   absent-setting DEFAULT 8 MiB budget applies with a bounded reason.
+ *
+ * ACT-CLINEMM-IEBC-01-C4: a valid `8` and an invalid `08` resolve to the SAME
+ * numerical quota but a DIFFERENT classification. Capacity alone therefore
+ * never discriminates them; the classification and the bounded reason are the
+ * load-bearing part of the contract.
  */
 export type IncidentBudgetConfigSource = "operator_environment" | "default" | "invalid_default"
 

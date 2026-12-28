@@ -251,7 +251,10 @@ export function incidentAtExactPersistedBytes(
 
 describe("IEBC-01-C3 R01 — exact final serialized-byte admission", () => {
 	it("the manual allocator never returns an over-bound loss:false document it measured only as a loss:true clone", () => {
-		const policy = resolveIncidentBudgetPolicy({})
+		// ACT-CLINEMM-IEBC-01-C4: the 2 MiB PRESSURE witness is preserved with an
+		// EXPLICIT low-budget selection. The DEFAULT is now 8 MiB, so an unset
+		// `{}` here would no longer exercise the 2 MiB boundary at all.
+		const policy = resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: "2" })
 		const P = policy.perIncidentBytes
 		expect(P).toBe(MAX_INCIDENT_BYTES)
 
@@ -282,7 +285,8 @@ describe("IEBC-01-C3 R01 — exact final serialized-byte admission", () => {
 	})
 
 	it("the automatic bound trims an over-bound loss:false document instead of returning it unchanged", () => {
-		const policy = resolveIncidentBudgetPolicy({})
+		// ACT-CLINEMM-IEBC-01-C4: explicit 2 MiB pressure policy (the default is 8).
+		const policy = resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: "2" })
 		const P = policy.perIncidentBytes
 
 		const raw = incidentAtExactPersistedBytes(P + 1, { observationCount: 6 })
@@ -301,7 +305,8 @@ describe("IEBC-01-C3 R01 — exact final serialized-byte admission", () => {
 	})
 
 	it("an IRREDUCIBLE over-bound automatic document fails explicitly at the real persister and is never presented as admitted", async () => {
-		const policy = resolveIncidentBudgetPolicy({})
+		// ACT-CLINEMM-IEBC-01-C4: explicit 2 MiB pressure policy (the default is 8).
+		const policy = resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: "2" })
 		const P = policy.perIncidentBytes
 
 		// ONE observation: the automatic bound's only lever is intermediate
@@ -336,7 +341,8 @@ describe("IEBC-01-C3 R01 — exact final serialized-byte admission", () => {
 	})
 
 	it("does not regress the boundary: a document that ALREADY fits is returned untouched", () => {
-		const policy = resolveIncidentBudgetPolicy({})
+		// ACT-CLINEMM-IEBC-01-C4: explicit 2 MiB pressure policy (the default is 8).
+		const policy = resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: "2" })
 		const P = policy.perIncidentBytes
 		for (const loss of [false, true]) {
 			const atBound = incidentAtExactPersistedBytes(P, { loss })
@@ -361,10 +367,14 @@ describe("IEBC-01-C3 R02 — the resolved policy governs admission, write AND du
 		expect(policy.perIncidentBytes).toBe(8 * 1048576)
 		expect(policy.aggregateRetainedBytes).toBe(32 * 1048576)
 		expect(policy.exportMemberBytes).toBe(32 * 1048576)
-		// The PROCESS default is the 2 MiB default (no CLINEMM_INCIDENT_MAX_MIB
-		// in this test process): the bug this witness catches is the durable
-		// index re-reading that default after admission.
-		expect(getEffectiveIncidentBudgetPolicy().configuredMib).toBe(2)
+		// ACT-CLINEMM-IEBC-01-C4: the DEFAULT is now 8 MiB, so the process
+		// default NO LONGER differs from the explicit 8 MiB policy: this
+		// witness can no longer discriminate a lost forwarding parameter on
+		// its own. The isolated-process witness in
+		// `eight-mib-default-and-native-qualification-closure01.iebc01-c4.test.ts`
+		// (C4 R02) restores the discriminator by pinning the effectIVE PROCESS
+		// policy to 2 MiB while the operation policy is explicitly 8 MiB.
+		expect(getEffectiveIncidentBudgetPolicy().configuredMib).toBe(8)
 
 		const dir = await mkdtemp(join(tmpdir(), "iebc01-c3-r02-"))
 		try {
@@ -405,8 +415,10 @@ describe("IEBC-01-C3 R02 — the resolved policy governs admission, write AND du
 		}
 	})
 
-	it("the DEFAULT 2 MiB policy still retains 4 incidents of 2 MiB-class size and evicts oldest-first past the count", async () => {
-		const policy = resolveIncidentBudgetPolicy({})
+	it("the explicit 2 MiB low-budget policy still retains 4 incidents of 2 MiB-class size and evicts oldest-first past the count", async () => {
+		// ACT-CLINEMM-IEBC-01-C4: the DEFAULT is now 8 MiB (A = 32 MiB); the
+		// 2 MiB LOW-BUDGET selection keeps the original aggregate A = 12 MiB.
+		const policy = resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: "2" })
 		expect(policy.aggregateRetainedBytes).toBe(12 * 1048576)
 		const dir = await mkdtemp(join(tmpdir(), "iebc01-c3-r02-default-"))
 		try {
@@ -446,13 +458,14 @@ describe("IEBC-01-C3 R03 — canonical operator configuration", () => {
 		// The unset default.
 		const unset = resolveIncidentBudgetPolicy({})
 		expect(unset.configSource).toBe("default")
-		expect(unset.configuredMib).toBe(2)
-		expect(unset.perIncidentBytes).toBe(2097152)
-		expect(unset.aggregateRetainedBytes).toBe(12582912)
-		expect(unset.exportMemberBytes).toBe(8388608)
+		expect(unset.configuredMib).toBe(8)
+		expect(unset.perIncidentBytes).toBe(8388608)
+		expect(unset.aggregateRetainedBytes).toBe(33554432)
+		expect(unset.exportMemberBytes).toBe(33554432)
 
-		// EVERY non-canonical form falls back to the 2 MiB default with a bounded
-		// reason and NEVER echoes the raw value.
+		// EVERY non-canonical form falls back to the DEFAULT 8 MiB with a bounded
+		// reason and NEVER echoes the raw value. The numeric fallback equals the
+		// valid "8" selection, so the CLASSIFICATION is the load-bearing part.
 		const rejected: readonly [string, string][] = [
 			["08", "non_canonical_integer"],
 			["0008", "non_canonical_integer"],
@@ -477,10 +490,10 @@ describe("IEBC-01-C3 R03 — canonical operator configuration", () => {
 			const policy = resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: raw })
 			const label = `raw=${JSON.stringify(raw)}`
 			expect(policy.configSource, label).toBe("invalid_default")
-			expect(policy.configuredMib, label).toBe(2)
-			expect(policy.perIncidentBytes, label).toBe(2097152)
-			expect(policy.aggregateRetainedBytes, label).toBe(12582912)
-			expect(policy.exportMemberBytes, label).toBe(8388608)
+			expect(policy.configuredMib, label).toBe(8)
+			expect(policy.perIncidentBytes, label).toBe(8388608)
+			expect(policy.aggregateRetainedBytes, label).toBe(33554432)
+			expect(policy.exportMemberBytes, label).toBe(33554432)
 			expect(policy.invalidReason, label).toBe(reason)
 			if (raw.length > 1) {
 				// The raw value is never echoed as a VALUE: the bounded
@@ -489,8 +502,12 @@ describe("IEBC-01-C3 R03 — canonical operator configuration", () => {
 				expect(Object.values(policy), `no raw value for ${label}`).not.toContain(raw)
 			}
 		}
-		// Leading zeros must NOT grant a larger capacity than the default.
-		expect(resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: "08" }).perIncidentBytes).toBe(2097152)
+		// ACT-CLINEMM-IEBC-01-C4: leading zeros NEVER grant a larger capacity,
+		// and — because the fallback is now 8 MiB — the CLASSIFICATION is what
+		// separates an invalid "08" from a valid operator "8".
+		expect(resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: "08" }).perIncidentBytes).toBe(8388608)
+		expect(resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: "08" }).configSource).toBe("invalid_default")
+		expect(resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: "8" }).configSource).toBe("operator_environment")
 	})
 
 	it("resolves one immutable process-start policy object", () => {
@@ -544,7 +561,11 @@ describe("IEBC-01-C3 R04 — deterministic subordinate diagnostic priority", () 
 	}
 
 	it("admits the HIGHER-priority diagnostic under tight collective feasibility, in BOTH physical inventory orders", () => {
-		const policy = resolveIncidentBudgetPolicy({})
+		// ACT-CLINEMM-IEBC-01-C4: the TIGHT collective feasibility fixture is a
+		// 2 MiB pressure witness (dogfood 1,000,000 + hep 1,100,000 > 2,097,152
+		// but each fits alone). The default is now 8 MiB, so the pressure
+		// policy must be selected explicitly.
+		const policy = resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: "2" })
 		const P = policy.perIncidentBytes
 
 		const dogfoodFirst = enforceManualIncidentByteBound(

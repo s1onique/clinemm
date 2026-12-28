@@ -40,6 +40,7 @@ import {
 	persistAutomaticIncident,
 	restoreAutomaticIncidents,
 } from "@/sdk/automatic-incident-persistence"
+import { getEffectiveIncidentBudgetPolicy } from "@/sdk/incident-budget-policy"
 import { deleteAllRetainedIncidents } from "@/sdk/incident-retention"
 import { captureManualIncident, clearManualIncidents, getManualIncidents } from "@/sdk/manual-incident-capture"
 
@@ -73,7 +74,11 @@ const persistToDisk = async (incident: Parameters<typeof persistAutomaticInciden
  */
 const seedOversizedEvidence = (): void => {
 	setTurnStateWriterProvenanceBufferSize(1000)
-	const longWriterId = "w".repeat(4096)
+	// ACT-CLINEMM-IEBC-01-C4: the DEFAULT incident budget is now 8 MiB (it was
+	// 2 MiB). The seeded payload is scaled so it is STILL genuinely OVERSIZED
+	// for the default bound — the witness keeps its original meaning (a real
+	// trim to fit the bound) instead of silently becoming a no-pressure case.
+	const longWriterId = "w".repeat(16384)
 	for (let i = 0; i < 700; i++) {
 		recordTurnStateWriterProvenance({
 			capturedAt: Date.now(),
@@ -149,10 +154,13 @@ describe("W5 — one bounded incident object", () => {
 		)
 		const persistedEntries = persisted.sealedEvidence?.sources?.inventory?.entries
 		expect(captured.incident?.sealedEvidence?.sources.inventory?.entries.length).toBe(persistedEntries?.length)
-		// And the object respects the documented budget.
-		expect(automaticIncidentByteLength(requireIncident(captured))).toBeLessThanOrEqual(MAX_INCIDENT_BYTES)
+		// And the object respects the EFFECTIVE budget (ACT-CLINEMM-IEBC-01-C4:
+		// the default per-incident bound is now 8 MiB — the resolved policy is
+		// the authority, not the 2 MiB low-cap compatibility constant).
+		const effectiveBound = getEffectiveIncidentBudgetPolicy().perIncidentBytes
+		expect(automaticIncidentByteLength(requireIncident(captured))).toBeLessThanOrEqual(effectiveBound)
 		expect(automaticIncidentByteLength(requireDefined(retained, "the retained incident"))).toBeLessThanOrEqual(
-			MAX_INCIDENT_BYTES,
+			effectiveBound,
 		)
 	})
 

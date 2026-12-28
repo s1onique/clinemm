@@ -191,9 +191,11 @@ function retainedEntry(incident: AutomaticIncident, sourceId: string): SealedEvi
 	return (incident.sealedEvidence?.sources.inventory?.entries ?? []).find((e) => e.sourceId === sourceId)
 }
 
-describe("IEBC-01-C2 Q01 — diagnostic singleton retention at the default 2 MiB bound", () => {
+describe("IEBC-01-C2 Q01 — diagnostic singleton retention at the explicit 2 MiB pressure bound", () => {
 	it("conserves the incumbent minima AND all four diagnostic singletons while bulk yields", () => {
-		const defaultPolicy = resolveIncidentBudgetPolicy({})
+		// ACT-CLINEMM-IEBC-01-C4: the 2 MiB PRESSURE fixture is preserved with
+		// an explicit low-budget selection — the DEFAULT is now 8 MiB.
+		const defaultPolicy = resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: "2" })
 		expect(defaultPolicy.perIncidentBytes).toBe(MAX_INCIDENT_BYTES)
 
 		const raw = incidentWith(sealedFixture(6000))
@@ -224,17 +226,20 @@ describe("IEBC-01-C2 Q01 — diagnostic singleton retention at the default 2 MiB
 
 describe("IEBC-01-C2 Q02 — operator budget resolution", () => {
 	it("maps unset/2/8 to the documented P/A/E and rejects invalid values safely", () => {
+		// ACT-CLINEMM-IEBC-01-C4: the DEFAULT budget is now 8 MiB.
 		const def = resolveIncidentBudgetPolicy({})
-		expect(def.configuredMib).toBe(2)
+		expect(def.configuredMib).toBe(8)
 		expect(def.configSource).toBe("default")
-		expect(def.perIncidentBytes).toBe(2 * 1024 * 1024)
-		expect(def.aggregateRetainedBytes).toBe(12 * 1024 * 1024)
-		expect(def.exportMemberBytes).toBe(8 * 1024 * 1024)
+		expect(def.perIncidentBytes).toBe(8 * 1024 * 1024)
+		expect(def.aggregateRetainedBytes).toBe(32 * 1024 * 1024)
+		expect(def.exportMemberBytes).toBe(32 * 1024 * 1024)
 		expect(def.retainedIncidentCount).toBe(4)
 
 		const two = resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: "2" })
 		expect(two.configSource).toBe("operator_environment")
 		expect(two.perIncidentBytes).toBe(2 * 1024 * 1024)
+		expect(two.aggregateRetainedBytes).toBe(12 * 1024 * 1024)
+		expect(two.exportMemberBytes).toBe(8 * 1024 * 1024)
 
 		const eight = resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: "8" })
 		expect(eight.configSource).toBe("operator_environment")
@@ -245,19 +250,20 @@ describe("IEBC-01-C2 Q02 — operator budget resolution", () => {
 		const intermediate = resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: "5" })
 		expect(intermediate.perIncidentBytes).toBe(5 * 1024 * 1024)
 
-		// Invalid values fall back to the 2 MiB default with a bounded reason.
+		// Invalid values fall back to the DEFAULT 8 MiB with a bounded reason.
 		for (const [raw, reason] of [
 			["", "empty"],
 			["3.5", "non_canonical_integer"],
 			["-4", "non_canonical_integer"],
 			["8MiB", "non_canonical_integer"],
+			["08", "non_canonical_integer"],
 			["0", "out_of_range"],
 			["1", "out_of_range"],
 			["9", "out_of_range"],
 			["99999999999999999999", "unsafe_integer"],
 		] as const) {
 			const p = resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: raw })
-			expect(p.configuredMib, `raw=${raw}`).toBe(2)
+			expect(p.configuredMib, `raw=${raw}`).toBe(8)
 			expect(p.configSource).toBe("invalid_default")
 			expect(p.invalidReason, `raw=${raw}`).toBe(reason)
 			// The raw value is never echoed into the policy object. (`""` is
@@ -286,7 +292,8 @@ describe("IEBC-01-C2 Q03 — compact-vs-persisted byte authority", () => {
 		const raw = incidentWith(sealedFixture(4300))
 		const compact = automaticIncidentByteLength(raw)
 		const persisted = automaticIncidentPersistedByteLength(raw)
-		const policy = resolveIncidentBudgetPolicy({})
+		// ACT-CLINEMM-IEBC-01-C4: explicit 2 MiB pressure policy (the default is 8).
+		const policy = resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: "2" })
 		// The discriminator: compact fits, persisted exceeds.
 		expect(compact).toBeLessThanOrEqual(policy.perIncidentBytes)
 		expect(persisted).toBeGreaterThan(policy.perIncidentBytes)

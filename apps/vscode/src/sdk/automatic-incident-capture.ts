@@ -86,12 +86,25 @@ export const AUTOMATIC_INCIDENT_SCHEMA_VERSION = 1
 export const MAX_RETAINED_ANOMALOUS_INCIDENTS = 4
 
 /**
- * The per-incident byte bound, measured in ACTUAL UTF-8 BYTES.
+ * ACT-CLINEMM-IEBC-01-C4: COMPATIBILITY / LOW-CAP HISTORICAL WITNESS CONSTANT,
+ * NOT a default and NOT an active bound.
+ *
+ * This is the MINIMUM selectable per-incident bound — the explicit
+ * `CLINEMM_INCIDENT_MAX_MIB=2` low-budget mode (`INCIDENT_BUDGET_MIN_MIB`).
+ * The active per-incident bound is the resolved policy's `perIncidentBytes`,
+ * whose DEFAULT is now 8 MiB. NO default guard consumes this constant: every
+ * admission / persistence / retention / export decision reads the resolved
+ * policy, never this value.
  */
 export const MAX_INCIDENT_BYTES = 2 * 1024 * 1024
 
 /**
- * The total byte bound across all retained incidents.
+ * ACT-CLINEMM-IEBC-01-C4: the aggregate retained primary-document FLOOR —
+ * the incumbent `INCIDENT_AGGREGATE_BYTES_FLOOR`. NOT a default and NOT the
+ * active aggregate bound: the effective aggregate is
+ * `max(this floor, 4 * P)` from the resolved policy (32 MiB at the 8 MiB
+ * default, 12 MiB at the explicit 2 MiB low-budget mode). NO guard consumes
+ * this constant directly.
  */
 export const MAX_TOTAL_INCIDENT_BYTES = 12 * 1024 * 1024
 

@@ -177,6 +177,23 @@ export interface AutomaticIncidentPersistenceContext {
 }
 
 /**
+ * ACT-CLINEMM-IEBC-01-C4 (W2): HOW an index entry's `bytes` was established.
+ *
+ * - `MEASURED` — `bytes` is the ACTUAL persisted (indented) UTF-8 primary
+ *   document byte count for the verified identity/revision of the entry.
+ * - `UNMEASURED` — the entry is NOT qualified: its document is missing,
+ *   unreadable, corrupt, or its identity / revision contradicts the index.
+ *   Its `bytes` value is the predecessor's RECORDED value and is NOT
+ *   evidence of the document's real size.
+ *
+ * A legacy predecessor entry carries NO measurement state at all: it is
+ * reconciled from the actual document on the next index commit, and is
+ * marked `UNMEASURED` when that is not possible. An absent state is
+ * therefore never read as `MEASURED` — it is exactly the legacy case.
+ */
+export type IncidentIndexBytesMeasurement = "MEASURED" | "UNMEASURED"
+
+/**
  * One entry in the durable index.
  */
 export interface AutomaticIncidentIndexEntry {
@@ -189,6 +206,11 @@ export interface AutomaticIncidentIndexEntry {
 	readonly revision: number
 	readonly bytes: number
 	readonly trigger: string
+	/**
+	 * ACT-CLINEMM-IEBC-01-C4: absent on predecessor-format entries (legacy).
+	 * Never defaulted to `MEASURED`.
+	 */
+	readonly bytesMeasurement?: IncidentIndexBytesMeasurement
 }
 
 /**
@@ -201,12 +223,44 @@ export interface AutomaticIncidentIndex {
 }
 
 /**
+ * The outcome of ONE durable-index commit under the resolved policy.
+ *
+ * ACT-CLINEMM-IEBC-01-C4 (W2): `retainedQuotaExact` is the HONEST
+ * qualification of the aggregate quota statement. It is `false` whenever
+ * the committed retained inventory could not be established exactly — a
+ * legacy entry whose document could not be measured, a corrupt index, or
+ * an unreadable entry. A caller must never read `retainedBytes` as an
+ * exact quota receipt when this is `false`.
+ */
+export interface AutomaticIncidentIndexCommitOutcome {
+	/** Whether the retained aggregate/count quota is EXACTLY established. */
+	readonly retainedQuotaExact: boolean
+	/** Retained incident ids, in the index's chronological order. */
+	readonly retainedIncidentIds: readonly string[]
+	/** Sum of the MEASURED retained primary-document bytes. */
+	readonly retainedMeasuredBytes: number
+	/** Ids evicted by this commit, oldest-first. */
+	readonly evictedIncidentIds: readonly string[]
+	/** Ids whose bytes could NOT be exactly established. */
+	readonly unmeasuredIncidentIds: readonly string[]
+}
+
+/**
  * The result of a persistence attempt.
  */
 export interface AutomaticIncidentPersistResult {
 	readonly succeeded: boolean
 	readonly bytes: number
 	readonly error?: string
+	/**
+	 * ACT-CLINEMM-IEBC-01-C4: the truthful durable-accounting qualification of
+	 * THIS commit. `false` means the retained aggregate/count quota is NOT
+	 * exactly established (partial/legacy/corrupt state) — the write still
+	 * succeeded, but no exact quota receipt may be claimed from it.
+	 */
+	readonly retainedQuotaExact?: boolean
+	readonly retainedIncidentIds?: readonly string[]
+	readonly retainedMeasuredBytes?: number
 }
 
 /**
@@ -374,8 +428,18 @@ async function writeIncidentNow(
 		// pre-correction call re-read the process default here, so an
 		// explicitly resolved 8 MiB policy admitted 4 MiB incidents and then
 		// evicted the oldest one under the 12 MiB DEFAULT aggregate bound.
-		await updateIndex(context, incident, policy)
-		return { succeeded: true, bytes }
+		const outcome = await updateIndex(context, incident, policy)
+		return {
+			succeeded: true,
+			bytes,
+			// ACT-CLINEMM-IEBC-01-C4 (W2): the durable-accounting qualification
+			// travels WITH the result. A successful write whose retained
+			// inventory could not be exactly established reports that honestly
+			// instead of implying an exact quota receipt.
+			retainedQuotaExact: outcome.retainedQuotaExact,
+			retainedIncidentIds: outcome.retainedIncidentIds,
+			retainedMeasuredBytes: outcome.retainedMeasuredBytes,
+		}
 	} catch (err) {
 		return {
 			succeeded: false,
@@ -405,33 +469,142 @@ export async function readAutomaticIncidentIndex(
 			return { index: empty, corrupt: true }
 		}
 		return { index: parsed, corrupt: false }
-	} catch {
-		return { index: empty, corrupt: false }
+	} catch (err) {
+		// ACT-CLINEMM-IEBC-01-C4 (W2): only an ABSENT index is "not corrupt".
+		// A present-but-unreadable index (permission, IO, decode) is CORRUPT
+		// state and must never be presented as an empty, healthy store.
+		const code = (err as { readonly code?: unknown } | undefined)?.code
+		if (code === "ENOENT") {
+			return { index: empty, corrupt: false }
+		}
+		return { index: empty, corrupt: true }
 	}
 }
+
+/**
+ * ACT-CLINEMM-IEBC-01-C4 (W2): measure the ACTUAL persisted primary document
+ * of one RETAINED index entry.
+ *
+ * The measurement is only accepted when the document exists, parses as a REAL
+ * incident, carries EXACTLY the entry's incident id, does not CONTRADICT the
+ * entry's recorded identity, and is not OLDER than the entry's recorded
+ * revision (the artifact may legitimately be newer — the write is ordered
+ * artifact-then-index). Anything else returns `undefined`: an unknown size is
+ * reported as UNKNOWN, never as zero, a compact estimate, or a fabricated
+ * receipt.
+ *
+ * The measurement reads the document that is really on disk: it is NOT a
+ * `stat` of a possibly unrelated file.
+ */
+async function measureRetainedPrimaryDocumentBytes(
+	context: AutomaticIncidentPersistenceContext,
+	entry: AutomaticIncidentIndexEntry,
+): Promise<number | undefined> {
+	try {
+		const raw = await readFile(join(automaticIncidentDirectory(context, entry.incidentId), "incident.json"), "utf8")
+		const parsed = parseAutomaticIncidentArtifact(raw, entry.incidentId)
+		if (!parsed) {
+			return undefined
+		}
+		if (!identityMatchesIndexEntry(parsed, entry)) {
+			return undefined
+		}
+		if (parsed.revision < entry.revision) {
+			return undefined
+		}
+		return utf8ByteLength(raw)
+	} catch {
+		return undefined
+	}
+}
+
+/**
+ * Serialization of the SHARED index commit.
+ *
+ * ACT-CLINEMM-IEBC-01-C4 (W2): the per-incident write tail serializes writes
+ * for the SAME incident, but two DIFFERENT incidents may persist concurrently
+ * and both commit the SHARED `index.json` (read-modify-write). Without this
+ * chain the later write overwrote the earlier one's entry — a lost update.
+ */
+let indexCommitTail: Promise<unknown> = Promise.resolve()
+
 
 /**
  * Update the durable index, applying the retention bounds.
  *
  * The oldest incident is evicted first.
+ *
+ * ACT-CLINEMM-IEBC-01-C4 (W2): the retained inventory is reconciled against
+ * the ACTUAL PERSISTED primary-document bytes of each carried-forward entry
+ * before the exact quota is asserted. A predecessor-format entry records the
+ * COMPACT byte cost while the persister writes the INDENTED document, so its
+ * recorded bytes understate the bytes the aggregate bound is defined over.
+ * Those entries are measured from their real document; an entry that cannot
+ * be measured / verified is marked UNMEASURED and the returned outcome says
+ * the quota is NOT exactly established.
  */
 async function updateIndex(
 	context: AutomaticIncidentPersistenceContext,
 	incident: AutomaticIncident,
 	policy: IncidentBudgetPolicy = getEffectiveIncidentBudgetPolicy(),
-): Promise<void> {
+): Promise<AutomaticIncidentIndexCommitOutcome> {
+	const previous = indexCommitTail
+	const chained = previous.then(() => commitIndexNow(context, incident, policy))
+	indexCommitTail = chained.catch(() => {})
+	return chained
+}
+
+async function commitIndexNow(
+	context: AutomaticIncidentPersistenceContext,
+	incident: AutomaticIncident,
+	policy: IncidentBudgetPolicy,
+): Promise<AutomaticIncidentIndexCommitOutcome> {
 	const root = automaticIncidentsRoot(context)
 	await mkdir(root, { recursive: true })
-	const { index } = await readAutomaticIncidentIndex(context)
+	const { index, corrupt } = await readAutomaticIncidentIndex(context)
 
-	const entries: AutomaticIncidentIndexEntry[] = []
+	let quotaExact = !corrupt
+
+	const carried: AutomaticIncidentIndexEntry[] = []
 	for (const entry of index.entries) {
 		if (entry.incidentId === incident.incidentId) {
 			continue
 		}
-		entries.push(entry)
+		carried.push(entry)
 	}
-	entries.push({
+
+	// Count bound FIRST: it is established from recorded metadata alone, and
+	// it bounds the reconciliation work below to at most the retained count.
+	const evicted: string[] = []
+	const evict = async (entry: AutomaticIncidentIndexEntry): Promise<void> => {
+		evicted.push(entry.incidentId)
+		await rm(automaticIncidentDirectory(context, entry.incidentId), { recursive: true, force: true }).catch(() => {})
+	}
+	while (carried.length + 1 > policy.retainedIncidentCount) {
+		const oldest = carried.shift()
+		if (!oldest) break
+		await evict(oldest)
+	}
+
+	// Reconcile the retained predecessors against their ACTUAL persisted
+	// primary documents. A `MEASURED` entry already carries its measured
+	// value; a legacy (unstated) or `UNMEASURED` entry is (re)measured here.
+	const reconciled: AutomaticIncidentIndexEntry[] = []
+	for (const entry of carried) {
+		if (entry.bytesMeasurement === "MEASURED" && Number.isSafeInteger(entry.bytes) && entry.bytes >= 0) {
+			reconciled.push(entry)
+			continue
+		}
+		const measured = await measureRetainedPrimaryDocumentBytes(context, entry)
+		if (measured === undefined) {
+			quotaExact = false
+			reconciled.push({ ...entry, bytesMeasurement: "UNMEASURED" })
+		} else {
+			reconciled.push({ ...entry, bytes: measured, bytesMeasurement: "MEASURED" })
+		}
+	}
+
+	const newest: AutomaticIncidentIndexEntry = {
 		incidentId: incident.incidentId,
 		taskId: incident.identity.taskId === "UNOBSERVED" ? undefined : incident.identity.taskId,
 		sessionId: incident.identity.sessionId,
@@ -446,27 +619,27 @@ async function updateIndex(
 		// the indented document, so the durable index understated the
 		// bytes the aggregate bound is defined over.
 		bytes: utf8ByteLength(JSON.stringify(incident, null, 2)),
+		// ACT-CLINEMM-IEBC-01-C4: this document was written in THIS commit
+		// and measured from the exact representation that was persisted.
+		bytesMeasurement: "MEASURED",
 		trigger: incident.trigger,
-	})
-
-	// Enforce the retention bound: at most
-	// `MAX_RETAINED_ANOMALOUS_INCIDENTS` incidents are retained.
-	while (entries.length > policy.retainedIncidentCount) {
-		const evicted = entries.shift()
-		if (evicted) {
-			await rm(automaticIncidentDirectory(context, evicted.incidentId), { recursive: true, force: true }).catch(() => {})
-		}
 	}
+	const entries: AutomaticIncidentIndexEntry[] = [...reconciled, newest]
 
-	// Enforce the TOTAL byte bound, oldest first.
-	// ACT-CLINEMM-IEBC-01-C2: the aggregate bound is the effective policy's
-	// A, over the recorded persisted primary-document bytes.
-	let total = entries.reduce((sum, entry) => sum + entry.bytes, 0)
+	// Enforce the TOTAL byte bound, oldest first, over the MEASURED
+	// persisted primary-document bytes. An UNMEASURED entry contributes NO
+	// invented number to the sum; its uncertainty is already carried by
+	// `quotaExact` above.
+	const measuredSum = (list: readonly AutomaticIncidentIndexEntry[]): number =>
+		list.reduce((sum, entry) => sum + (entry.bytesMeasurement === "MEASURED" ? entry.bytes : 0), 0)
+	let total = measuredSum(entries)
 	while (total > policy.aggregateRetainedBytes && entries.length > 1) {
-		const evicted = entries.shift()
-		if (!evicted) break
-		total -= evicted.bytes
-		await rm(automaticIncidentDirectory(context, evicted.incidentId), { recursive: true, force: true }).catch(() => {})
+		const oldest = entries.shift()
+		if (!oldest) break
+		if (oldest.bytesMeasurement === "MEASURED") {
+			total -= oldest.bytes
+		}
+		await evict(oldest)
 	}
 
 	const next: AutomaticIncidentIndex = {
@@ -475,6 +648,14 @@ async function updateIndex(
 		entries,
 	}
 	await writeFileAtomic(join(root, INDEX_FILE), JSON.stringify(next, null, 2))
+
+	return {
+		retainedQuotaExact: quotaExact,
+		retainedIncidentIds: entries.map((entry) => entry.incidentId),
+		retainedMeasuredBytes: total,
+		evictedIncidentIds: evicted,
+		unmeasuredIncidentIds: entries.filter((entry) => entry.bytesMeasurement !== "MEASURED").map((entry) => entry.incidentId),
+	}
 }
 
 /**
