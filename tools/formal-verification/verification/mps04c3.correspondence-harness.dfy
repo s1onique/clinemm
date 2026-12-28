@@ -164,6 +164,21 @@ method EmitV1(name: string, s: V1Scope, routesInOrder: seq<Route>)
 }
 
 /**
+ * Emit ONE canonical DISCOVERY row (ACT-CLINEMM-MPS-05 C1/C4):
+ *   name|route/discovery/STATE/REASON
+ *
+ * The row carries the model's DERIVED discovery coverage for the named route,
+ * exercised through the VERIFIED `ApplyDiscovery` transition so the executable
+ * oracle genuinely produces the discovery values the correspondence compares.
+ */
+method EmitDiscovery(name: string, s: V1Scope, route: Route)
+{
+  print name, "|", RouteName(route), "/discovery/",
+    StateName(RowState(s, route, MDiscovery)), "/",
+    ReasonName(RowReason(s, route, MDiscovery)), "\n";
+}
+
+/**
  * Emit ONE canonical RECEIVED-report coverage row: same token grammar as
  * EmitV1, but the row list is DROPPED when the received report would be
  * unavailable (neither complete nor observed-exact), mirroring production
@@ -238,6 +253,45 @@ method EmitConservation(name: string, log: seq<Event>, s: V1Scope, routesInOrder
 
 method Main()
 {
+  // ---- ACT-CLINEMM-MPS-05 C1/C4 — DISCOVERY correspondence (D01-D08) -------
+  // Base scope: DIRECT declared-applicable and attached, nothing observed.
+  EmitDiscovery("D01", V1Scope({Direct}, {Direct}, {}, map[], {}), Direct);
+  // valid (known-empty) observation -> EXACT
+  EmitDiscovery("D02",
+    ApplyDiscovery(V1Scope({Direct}, {Direct}, {}, map[], {}), DiscReal(Direct, true, false, false)),
+    Direct);
+  // omitted (bound truncation) -> LOWER BOUND / OMITTED
+  EmitDiscovery("D03",
+    ApplyDiscovery(V1Scope({Direct}, {Direct}, {}, map[], {}), DiscReal(Direct, true, false, true)),
+    Direct);
+  // valid then attributable-invalid -> LOWER BOUND / LOST (sticky)
+  EmitDiscovery("D04",
+    ApplyDiscovery(ApplyDiscovery(V1Scope({Direct}, {Direct}, {}, map[], {}), DiscReal(Direct, true, false, false)),
+                   DiscReal(Direct, false, true, false)),
+    Direct);
+  // invalid then valid -> LOWER BOUND / LOST (later valid retained, never exact)
+  EmitDiscovery("D05",
+    ApplyDiscovery(ApplyDiscovery(V1Scope({Direct}, {Direct}, {}, map[], {}), DiscReal(Direct, false, true, false)),
+                   DiscReal(Direct, true, false, false)),
+    Direct);
+  // invalid only -> UNAVAILABLE / DISCOVERY_NOT_OBSERVED (never positive empty)
+  EmitDiscovery("D06",
+    ApplyDiscovery(V1Scope({Direct}, {Direct}, {}, map[], {}), DiscReal(Direct, false, true, false)),
+    Direct);
+  // valid -> invalid -> valid -> still LOWER BOUND / LOST
+  EmitDiscovery("D07",
+    ApplyDiscovery(
+      ApplyDiscovery(
+        ApplyDiscovery(V1Scope({Direct}, {Direct}, {}, map[], {}), DiscReal(Direct, true, false, false)),
+        DiscReal(Direct, false, true, false)),
+      DiscReal(Direct, true, false, false)),
+    Direct);
+  // disabled discovery metric dominates a positive observation -> DISABLED
+  EmitDiscovery("D08",
+    ApplyDiscovery(V1Scope({Direct}, {Direct}, {MetricKey(Direct, MDiscovery)}, map[], {}),
+                   DiscReal(Direct, true, false, false)),
+    Direct);
+
   // C01 — the empty observation window: every count is zero and discovery was
   // NOT observed (an unobserved window is never a fabricated zero).
   EmitCase("C01", []);

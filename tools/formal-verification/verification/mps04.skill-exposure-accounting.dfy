@@ -828,3 +828,250 @@ function RecordLoss(s: V1Scope, route: Route, metric: Metric, reason: Reason): V
   V1Scope(s.required, s.attached, s.disabledMetrics, s.lossReasons[key := reason], s.discoveryObserved)
 }
 
+// ===========================================================================
+// ACT-CLINEMM-MPS-05 C1/C4 — DISCOVERY OBSERVATION CONTRACT (QD/QS/QL/QT/QN).
+// ===========================================================================
+
+/**
+ * ONE discovery observation signal for ONE route, as the collector classifies
+ * it. `DiscAbsent` is the route-less / no-snapshot case (no credit, no loss);
+ * `DiscReal` names a REAL route and carries the collector's own verdict:
+ *   - `accepted` — a validated positive snapshot was accepted for this scope;
+ *   - `invalid`  — an ATTRIBUTABLE invalid snapshot (malformed for this scope);
+ *   - `omitted`  — the producer/collector BOUND omitted part of the catalogue.
+ */
+datatype DiscSignal =
+  | DiscAbsent
+  | DiscReal(route: Route, accepted: bool, invalid: bool, omitted: bool)
+
+/**
+ * Apply ONE discovery signal to a scope's coverage state, mirroring
+ * `creditDiscoveryRoute`:
+ *   - absent: identity (no credit, no loss);
+ *   - invalid: sticky LOST loss on THIS route's discovery metric;
+ *   - not accepted: no positive credit (stays unknown);
+ *   - accepted: credit positive discovery for THIS route; an omission records
+ *     the explicit OMITTED loss (a valid LOWER BOUND, never exact).
+ */
+function ApplyDiscovery(s: V1Scope, e: DiscSignal): V1Scope {
+  match e
+  case DiscAbsent => s
+  case DiscReal(route, accepted, invalid, omitted) =>
+    var key := MetricKey(route, MDiscovery);
+    var losses := if invalid then s.lossReasons[key := DiscoveryObservationLost] else s.lossReasons;
+    if !accepted then
+      V1Scope(s.required, s.attached, s.disabledMetrics, losses, s.discoveryObserved)
+    else
+      var losses2 := if omitted then losses[key := DiscoveryObservationOmitted] else losses;
+      V1Scope(s.required, s.attached, s.disabledMetrics, losses2, s.discoveryObserved + {route})
+}
+
+// --- QD1 — positive route evidence -----------------------------------------
+
+/** QD1: attachment is NOT discovery observation — an attached route whose
+ *  discovery snapshot was never observed stays UNAVAILABLE, never EXACT. */
+lemma QD1_AttachmentIsNotObservation(s: V1Scope, route: Route)
+  requires route in s.attached
+  requires !(route in s.discoveryObserved)
+  requires !(MetricKey(route, MDiscovery) in s.disabledMetrics)
+  ensures RowState(s, route, MDiscovery) == V1Unavailable
+  ensures RowReason(s, route, MDiscovery) == DiscoveryNotObserved
+  ensures RowState(s, route, MDiscovery) != V1Exact
+{
+}
+
+/** QD1: a well-formed EXPLICIT observation (including a KNOWN-EMPTY one) is
+ *  EXACT for an attached, non-disabled, loss-free applicable route. */
+lemma QD1_ValidExplicitObservationCanBeExact(s: V1Scope, route: Route)
+  requires route in s.attached
+  requires route in s.discoveryObserved
+  requires !(MetricKey(route, MDiscovery) in s.disabledMetrics)
+  requires !(MetricKey(route, MDiscovery) in s.lossReasons)
+  ensures RowState(s, route, MDiscovery) == V1Exact
+  ensures RowReason(s, route, MDiscovery) == ObservedComplete
+{
+}
+
+/** QD1: an ABSENT (route-less) signal is an identity — no positive credit. */
+lemma QD1_AbsentCreditsNothing(s: V1Scope)
+  ensures ApplyDiscovery(s, DiscAbsent) == s
+{
+}
+
+/** QD1: a MALFORMED/foreign route is never credited as a positive discovery. */
+lemma QD1_InvalidDoesNotCreditObservation(s: V1Scope, route: Route)
+  requires !(route in s.discoveryObserved)
+  ensures !(route in ApplyDiscovery(s, DiscReal(route, false, true, false)).discoveryObserved)
+{
+}
+
+/** QD1: discovery is ROUTE-SCOPED — crediting one route never credits another. */
+lemma QD1_DiscoveryIsRouteScoped(s: V1Scope, routeA: Route, routeB: Route,
+                                 accepted: bool, invalid: bool, omitted: bool)
+  requires routeA != routeB
+  requires !(routeB in s.discoveryObserved)
+  ensures !(routeB in ApplyDiscovery(s, DiscReal(routeA, accepted, invalid, omitted)).discoveryObserved)
+{
+}
+
+// --- QD2 — distinct availability -------------------------------------------
+
+/** QD2: the effective catalogue identities form a DEDUPLICATED set — a
+ *  repeated positive observation of the same route does not grow it. */
+lemma QD2_RepeatedObservationIsDeduplicated(s: V1Scope, route: Route)
+  ensures ApplyDiscovery(ApplyDiscovery(s, DiscReal(route, true, false, false)),
+                         DiscReal(route, true, false, false)).discoveryObserved
+        == ApplyDiscovery(s, DiscReal(route, true, false, false)).discoveryObserved
+{
+}
+
+/** QD2: an OMITTED entry (bound truncation) is a LOWER BOUND, never EXACT. */
+lemma QD2_OmittedIsNeverExact(s: V1Scope, route: Route)
+  requires route in s.attached
+  requires !(MetricKey(route, MDiscovery) in s.disabledMetrics)
+  ensures RowState(ApplyDiscovery(s, DiscReal(route, true, false, true)), route, MDiscovery) == V1LowerBound
+  ensures RowState(ApplyDiscovery(s, DiscReal(route, true, false, true)), route, MDiscovery) != V1Exact
+  ensures RowReason(ApplyDiscovery(s, DiscReal(route, true, false, true)), route, MDiscovery) == DiscoveryObservationOmitted
+{
+}
+
+/** QD2: an unobserved (empty-defaults) discovery route is never EXACT. */
+lemma QD2_EmptyDefaultsNotExact(s: V1Scope, route: Route)
+  requires !(route in s.discoveryObserved)
+  ensures RowState(s, route, MDiscovery) != V1Exact
+{
+}
+
+// --- QD3 — bounded observation ---------------------------------------------
+
+/** QD3: a positively DISABLED discovery route is never credited — a disabled
+ *  metric dominates and does no extra traversal. */
+lemma QD3_DisabledDiscoveryIsNeverCredited(s: V1Scope, route: Route)
+  requires MetricKey(route, MDiscovery) in s.disabledMetrics
+  ensures RowState(s, route, MDiscovery) == V1Disabled
+  ensures RowState(ApplyDiscovery(s, DiscReal(route, true, false, false)), route, MDiscovery) == V1Disabled
+{
+}
+
+// --- QS1 — sequential loss -------------------------------------------------
+
+/** QS1: valid then attributable-invalid is STICKY — the row is a LOWER BOUND,
+ *  never restored to EXACT. */
+lemma QS1_ValidThenInvalidIsLowerBound(s: V1Scope, route: Route)
+  requires route in s.attached
+  requires !(MetricKey(route, MDiscovery) in s.disabledMetrics)
+  ensures RowState(
+            ApplyDiscovery(ApplyDiscovery(s, DiscReal(route, true, false, false)),
+                           DiscReal(route, false, true, false)),
+            route, MDiscovery) == V1LowerBound
+  ensures RowState(
+            ApplyDiscovery(ApplyDiscovery(s, DiscReal(route, true, false, false)),
+                           DiscReal(route, false, true, false)),
+            route, MDiscovery) != V1Exact
+{
+}
+
+/** QS1: invalid then valid retains the observed subset but NEVER restores
+ *  exact — the sticky loss keeps the row a LOWER BOUND. */
+lemma QS1_InvalidThenValidIsLowerBound(s: V1Scope, route: Route)
+  requires route in s.attached
+  requires !(MetricKey(route, MDiscovery) in s.disabledMetrics)
+  ensures route in ApplyDiscovery(ApplyDiscovery(s, DiscReal(route, false, true, false)),
+                                  DiscReal(route, true, false, false)).discoveryObserved
+  ensures RowState(
+            ApplyDiscovery(ApplyDiscovery(s, DiscReal(route, false, true, false)),
+                           DiscReal(route, true, false, false)),
+            route, MDiscovery) == V1LowerBound
+{
+}
+
+/** QS1: valid -> invalid -> valid stays a LOWER BOUND (loss is sticky). */
+lemma QS1_ValidInvalidValidIsLowerBound(s: V1Scope, route: Route)
+  requires route in s.attached
+  requires !(MetricKey(route, MDiscovery) in s.disabledMetrics)
+  ensures RowState(
+            ApplyDiscovery(
+              ApplyDiscovery(
+                ApplyDiscovery(s, DiscReal(route, true, false, false)),
+                DiscReal(route, false, true, false)),
+              DiscReal(route, true, false, false)),
+            route, MDiscovery) == V1LowerBound
+{
+}
+
+/** QS1: an INVALID-ONLY window cannot become a positive EMPTY — invalid is
+ *  conserved as loss, but with no positive observation the row stays UNKNOWN. */
+lemma QS1_InvalidOnlyIsNotPositiveEmpty(s: V1Scope, route: Route)
+  requires route in s.attached
+  requires !(route in s.discoveryObserved)
+  requires !(MetricKey(route, MDiscovery) in s.disabledMetrics)
+  ensures RowState(ApplyDiscovery(s, DiscReal(route, false, true, false)), route, MDiscovery) == V1Unavailable
+  ensures RowReason(ApplyDiscovery(s, DiscReal(route, false, true, false)), route, MDiscovery) == DiscoveryNotObserved
+{
+}
+
+// --- QS2 — isolated scope --------------------------------------------------
+
+/** QS2: a discovery signal for one route cannot certify or poison an active
+ *  UNRELATED route's discovery row. */
+lemma QS2_DiscoveryIsolatedAcrossRoutes(s: V1Scope, routeA: Route, routeB: Route,
+                                        accepted: bool, invalid: bool, omitted: bool)
+  requires routeA != routeB
+  ensures RowState(ApplyDiscovery(s, DiscReal(routeA, accepted, invalid, omitted)), routeB, MDiscovery)
+        == RowState(s, routeB, MDiscovery)
+  ensures RowReason(ApplyDiscovery(s, DiscReal(routeA, accepted, invalid, omitted)), routeB, MDiscovery)
+        == RowReason(s, routeB, MDiscovery)
+{
+}
+
+// --- QL1 — conservative loss attribution -----------------------------------
+
+/** QL1: in V1 the loss attribution is CONSERVATIVE — a recorded discovery loss
+ *  (attributable invalid or bound omission) never yields EXACT, whatever the
+ *  route state. There is no positive-unrelated narrowing in the authoritative
+ *  provenance (the W3b refinement is conditional and off by default). */
+lemma QL1_ConservativeLossNeverExact(s: V1Scope, route: Route)
+  requires MetricKey(route, MDiscovery) in s.lossReasons
+  ensures RowState(s, route, MDiscovery) != V1Exact
+{
+}
+
+// --- QT1 — truthful projection ---------------------------------------------
+
+/** QT1: a NON-EXACT applicable row keeps the GLOBAL window from claiming a
+ *  complete exact aggregate. */
+lemma QT1_NonExactRowBlocksWindowComplete(s: V1Scope, route: Route, metric: Metric)
+  requires route in s.required
+  requires RowState(s, route, metric) != V1Exact
+  ensures !WindowComplete(s)
+{
+}
+
+/** QT1: an independently observed EXACT row is conserved/published even while
+ *  another applicable route/metric is unavailable or lost. */
+lemma QT1_ExactRowIsPublished(s: V1Scope, route: Route, metric: Metric)
+  requires route in s.required
+  requires RowState(s, route, metric) == V1Exact
+  ensures ObservedSubsetAvailable(s)
+  ensures ReportPublishesRows(s)
+{
+}
+
+// --- QN1 — non-interference -------------------------------------------------
+
+/** QN1: observation is ERASED from the incumbent completion authority — the
+ *  terminal decision is the frozen authority regardless of observer status. */
+lemma QN1_ObservationErasedFromAuthority(auth: Authority, o: ObserverState)
+  ensures TerminalAuthority(auth, o) == auth
+{
+}
+
+/** QN1: attaching the optional bounded discovery report never changes the row
+ *  identity, outcome or model-authored text. */
+lemma QN1_ReportAttachConservesPresentation(row: TerminalRow, emit: bool)
+  ensures AttachReport(row, emit).ts == row.ts
+  ensures AttachReport(row, emit).outcome == row.outcome
+  ensures AttachReport(row, emit).text == row.text
+{
+}
+

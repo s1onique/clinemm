@@ -40,13 +40,23 @@ import {
 	attachSkillExposureRouteObserver,
 	cutHostSkillExposureReportForSession,
 	recordSkillExposureSubmission,
+	skillExposureObserverForSession,
 } from "../../../apps/vscode/src/sdk/skill-exposure-report.ts";
 
 /** The row family a case belongs to (each has its own exact grammar). */
-export type CaseKind = "counts" | "coverage" | "frozen" | "v1" | "conservation";
+export type CaseKind = "counts" | "coverage" | "frozen" | "v1" | "conservation" | "discovery";
 
 /** The REGISTERED case roster — frozen before execution. */
 export const REGISTERED_ROSTER: readonly { readonly key: string; readonly kind: CaseKind }[] = [
+	// ACT-CLINEMM-MPS-05 C1/C4 — DISCOVERY coverage correspondence (D01-D08).
+	{ key: "D01", kind: "discovery" },
+	{ key: "D02", kind: "discovery" },
+	{ key: "D03", kind: "discovery" },
+	{ key: "D04", kind: "discovery" },
+	{ key: "D05", kind: "discovery" },
+	{ key: "D06", kind: "discovery" },
+	{ key: "D07", kind: "discovery" },
+	{ key: "D08", kind: "discovery" },
 	{ key: "C01", kind: "counts" },
 	{ key: "C02", kind: "counts" },
 	{ key: "C03", kind: "counts" },
@@ -95,6 +105,8 @@ const FIELD_COUNT: Readonly<Record<CaseKind, number>> = {
 	// ACT-CLINEMM-MPS-04-C6 (W3/R01): values + coverage + loss + publication:
 	// name|published|attempts|selected|distinctLoadedVersions|distinctExposedVersions|uniqueRequests|windowComplete|observedWindowExact|observedSubsetAvailable|rows
 	conservation: 11,
+	// ACT-CLINEMM-MPS-05 C1/C4: name|route/discovery/STATE/REASON
+	discovery: 2,
 };
 
 const KIND_BY_KEY: ReadonlyMap<string, CaseKind> = new Map(
@@ -352,11 +364,77 @@ function productionConservationRow(name: string): string {
 	].join("|");
 }
 
+/** A MALFORMED discovery snapshot: names a real route but carries no arrays. */
+const MALFORMED_DISCOVERY = { route: "direct" } as unknown as {
+	route: "direct";
+	modelAddressable: string[];
+	userOnly: string[];
+};
+
+/** Drive the REAL production discovery ingress for one discovery case. */
+function driveDiscoveryCase(name: string, sessionId: string): void {
+	declareSkillExposureRoutes(sessionId, ["direct"]);
+	recordSkillExposureRouteAttached(sessionId, "direct");
+	const observer = skillExposureObserverForSession(sessionId);
+	const valid = (): void => observer.observedDiscovery?.({ route: "direct", modelAddressable: [], userOnly: [] });
+	const omitted = (): void =>
+		observer.observedDiscovery?.({ route: "direct", modelAddressable: [], userOnly: [], omitted: true });
+	const invalid = (): void => observer.observedDiscovery?.(MALFORMED_DISCOVERY);
+	switch (name) {
+		case "D01":
+			return;
+		case "D02":
+			valid();
+			return;
+		case "D03":
+			omitted();
+			return;
+		case "D04":
+			valid();
+			invalid();
+			return;
+		case "D05":
+			invalid();
+			valid();
+			return;
+		case "D06":
+			invalid();
+			return;
+		case "D07":
+			valid();
+			invalid();
+			valid();
+			return;
+		case "D08":
+			disableSkillExposureMetric(sessionId, "direct", "discovery");
+			valid();
+			return;
+		default:
+			throw new Error(`unregistered discovery case ${name}`);
+	}
+}
+
+/**
+ * The canonical PRODUCTION discovery row: drives the REAL production discovery
+ * ingress (the session observer's `observedDiscovery` + `creditDiscoveryRoute`)
+ * and renders the coverage authority's own discovery row in the oracle grammar.
+ */
+function productionDiscoveryRow(name: string): string {
+	const sessionId = `D:${name}`;
+	releaseSkillExposureCoverage(sessionId);
+	driveDiscoveryCase(name, sessionId);
+	const facts = skillExposureWindowFacts(sessionId);
+	const row = facts.metricCoverage.find((r) => r.route === "direct" && r.metric === "discovery");
+	const token = row ? [row.route, row.metric, row.coverage, row.reason].join("/") : "";
+	return [name, token].join("|");
+}
+
 export function productionRow(name: string): string {
 	const kind = KIND_BY_KEY.get(name);
 	if (kind === undefined) throw new Error(`unregistered case ${name}`);
 	if (kind === "v1") return name.startsWith("R") ? productionReceivingRow(name) : productionV1Row(name);
 	if (kind === "conservation") return productionConservationRow(name);
+	if (kind === "discovery") return productionDiscoveryRow(name);
 	const accumulator = new SkillExposureAccumulator(SCOPE);
 	driveCase(name, accumulator);
 	const snapshot = accumulator.project();
