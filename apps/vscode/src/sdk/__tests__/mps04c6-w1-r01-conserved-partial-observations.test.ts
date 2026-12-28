@@ -376,6 +376,14 @@ describe("MPS-04-C6 W1/R01 — independently observed metrics survive the real c
 		const observer = beginSessionSkillExposureObservation(SESSION_ID)
 		observeDirectOn(observer)
 		expect(beginUserExpansionSkillExposureObservation(SESSION_ID)).toBeDefined()
+		// ACT-CLINEMM-MPS-05 (R01): a healthy window observes DISCOVERY on each
+		// route; attachment alone is not discovery evidence.
+		observer?.observedDiscovery?.({ route: "direct", modelAddressable: ["alpha"], userOnly: [] })
+		beginUserExpansionSkillExposureObservation(SESSION_ID)?.observedDiscovery?.({
+			route: "user-expansion",
+			modelAddressable: [],
+			userOnly: [],
+		})
 
 		const facts = skillExposureWindowFacts(SESSION_ID)
 		expect(facts.observedWindowExact).toBe(true)

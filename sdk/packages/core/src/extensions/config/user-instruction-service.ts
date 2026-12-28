@@ -25,6 +25,7 @@ import {
 	createUserInstructionPlugin,
 	createUserInstructionSkillsExecutor,
 	getConfiguredSkillsFromWatcher,
+	observeDirectCatalogueDiscovery,
 	type SkillInvocationObserver,
 	skillOccurrenceKey,
 } from "./user-instruction-plugin";
@@ -189,15 +190,26 @@ function createCombinedSkillsExecutor(
 	};
 
 	Object.defineProperty(executor, "configuredSkills", {
-		get: () =>
-			resolveEntries()
-				// ACT-CLINEMM-MPS-02-C1: the model-facing projection withholds
-				// the restricted identities exactly as the child executors do.
-				.filter(
-					({ metadata }) =>
-						!isUserOnlySkillInvocation(metadata.invocationMode),
-				)
-				.map(({ metadata }) => metadata),
+		get: () => {
+			const entries = resolveEntries();
+			// ACT-CLINEMM-MPS-05 (W1b): observe the SAME already-produced
+			// effective catalogue as discovery metadata for the direct route.
+			// Additive and failure-isolated — the returned metadata is unchanged.
+			observeDirectCatalogueDiscovery(
+				entries.map(({ metadata }) => metadata),
+				observer,
+			);
+			return (
+				entries
+					// ACT-CLINEMM-MPS-02-C1: the model-facing projection withholds
+					// the restricted identities exactly as the child executors do.
+					.filter(
+						({ metadata }) =>
+							!isUserOnlySkillInvocation(metadata.invocationMode),
+					)
+					.map(({ metadata }) => metadata)
+			);
+		},
 		enumerable: true,
 		configurable: false,
 	});

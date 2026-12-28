@@ -189,6 +189,10 @@ describe("MPS-04-C4 I1 — full bounded structured report survives the real term
 	it("publishes a KNOWN-EMPTY structured record (zero, not unavailable) on the same seam", () => {
 		beginSessionSkillExposureObservation(SESSION_ID)
 		beginUserExpansionSkillExposureObservation(SESSION_ID)
+		// ACT-CLINEMM-MPS-05 (R01): a known-empty window is POSITIVELY observed
+		// empty on each route (an empty discovery snapshot is evidence; merely
+		// attaching the observer is not).
+		recordSkillExposureDiscovery(SESSION_ID, { modelAddressable: [], userOnly: [] })
 		const emitted: ClineMessage[] = []
 		const coordinator = makeCoordinator((message) => emitted.push(message))
 		promote(coordinator, {

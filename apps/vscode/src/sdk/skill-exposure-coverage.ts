@@ -54,6 +54,13 @@ export type SkillExposureMetricReasonCode =
 	| "NO_USER_MESSAGE_HANDOFF_PROVENANCE"
 	| "SUBMISSION_DIGEST_LOSS"
 	| "SUBMISSION_TOOL_RESULT_UNDIGESTED"
+	/**
+	 * ACT-CLINEMM-MPS-05 (R01): the route's observer is attached but NO positive
+	 * discovery snapshot was ever observed for THAT route. Observer attachment
+	 * is not evidence the catalogue was observed, so the discovery metric is
+	 * UNAVAILABLE (unknown) rather than a fabricated exact zero.
+	 */
+	| "DISCOVERY_NOT_OBSERVED"
 
 /** One bounded per-(route, metric) coverage row. */
 export interface SkillExposureMetricCoverageRow {
@@ -72,6 +79,12 @@ interface ScopeCoverage {
 	disabledMetrics: Set<string>
 	/** `${route}\u0000${metric}` → the bounded reason its count is a LOWER BOUND. */
 	lossReasons: Map<string, SkillExposureMetricReasonCode>
+	/**
+	 * ACT-CLINEMM-MPS-05 (R01): routes for which a POSITIVE discovery snapshot
+	 * was actually observed. Attachment alone is NOT discovery evidence, so the
+	 * discovery metric is EXACT only when its route appears here.
+	 */
+	discoveryObserved: Set<SkillExposureRoute>
 }
 
 const coverage = new Map<string, ScopeCoverage>()
@@ -92,6 +105,7 @@ function ensureScope(sessionId: string): ScopeCoverage {
 		attached: new Set(),
 		disabledMetrics: new Set(),
 		lossReasons: new Map(),
+		discoveryObserved: new Set(),
 	}
 	coverage.set(sessionId, created)
 	return created
@@ -128,6 +142,23 @@ export function recordSkillExposureMetricLoss(
 			if (!record.lossReasons.has(key)) return
 		}
 		record.lossReasons.set(metricKey(route, metric), reason)
+	} catch {
+		/* observation must not change any outcome */
+	}
+}
+
+/**
+ * ACT-CLINEMM-MPS-05 (R01) — record that a POSITIVE discovery snapshot for one
+ * route was actually observed. Only the caller that really observed the
+ * effective catalogue for that route calls this; attachment alone is never
+ * discovery evidence.
+ */
+export function recordSkillExposureDiscoveryObserved(sessionId: string | undefined, route: SkillExposureRoute): void {
+	try {
+		const scope = boundedKey(sessionId)
+		if (!scope || typeof route !== "string") return
+		const record = ensureScope(scope)
+		record.discoveryObserved.add(route)
 	} catch {
 		/* observation must not change any outcome */
 	}
@@ -196,6 +227,14 @@ function metricCoverageRows(record: ScopeCoverage): SkillExposureMetricCoverageR
 			}
 			if (isMetricStructurallyUnobservable(route, metric)) {
 				rows.push({ route, metric, coverage: "UNAVAILABLE", reason: "NO_USER_MESSAGE_HANDOFF_PROVENANCE" })
+				continue
+			}
+			// ACT-CLINEMM-MPS-05 (R01): discovery EXACT requires a POSITIVE
+			// discovery snapshot for THIS route. Attachment (or a snapshot of
+			// another route) is not evidence the route's catalogue was observed,
+			// so an unobserved discovery route stays explicitly UNAVAILABLE.
+			if (metric === "discovery" && !record.discoveryObserved.has(route as SkillExposureRoute)) {
+				rows.push({ route, metric, coverage: "UNAVAILABLE", reason: "DISCOVERY_NOT_OBSERVED" })
 				continue
 			}
 			const loss = record.lossReasons.get(key)

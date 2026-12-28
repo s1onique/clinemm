@@ -72,6 +72,25 @@ function attachHostRoutes(): void {
 	expect(beginUserExpansionSkillExposureObservation(SESSION_ID)).toBeDefined()
 }
 
+/**
+ * ACT-CLINEMM-MPS-05 (R01): a healthy window observes DISCOVERY on each route.
+ * On the C5 source these witnesses relied on a discovery metric being EXACT
+ * merely because its observer was attached — the false-EXACT defect this ACT
+ * repairs. They now feed a real per-route discovery observation (the metadata
+ * the effective catalogue actually yields) so the healthy window keeps its
+ * observed-subset result, and the observation is route-specific.
+ */
+function observeHostDiscovery(options?: { direct?: boolean; userExpansion?: boolean }): void {
+	if (options?.direct ?? true) {
+		const directObserver = beginSessionSkillExposureObservation(SESSION_ID)
+		directObserver?.observedDiscovery?.({ route: "direct", modelAddressable: ["alpha"], userOnly: [] })
+	}
+	if (options?.userExpansion ?? true) {
+		const userObserver = beginUserExpansionSkillExposureObservation(SESSION_ID)
+		userObserver?.observedDiscovery?.({ route: "user-expansion", modelAddressable: [], userOnly: [] })
+	}
+}
+
 /** Record one real observed selected attempt + delivered load + provider submission. */
 function observeOneExposure(): void {
 	const observer = beginSessionSkillExposureObservation(SESSION_ID)
@@ -154,6 +173,7 @@ describe("MPS-04-C3 I4C — the host-reachable COMPLETE window", () => {
 	it("publishes a POPULATED complete receipt at the real terminal row with exact digest and scope", () => {
 		observeOneExposure()
 		expect(beginUserExpansionSkillExposureObservation(SESSION_ID)).toBeDefined()
+		observeHostDiscovery()
 
 		// ACT-CLINEMM-MPS-04-C5 (W1a): the trusted-user route's submitted-exposure
 		// metric is structurally unobservable in V1, so the window is NOT
@@ -205,6 +225,7 @@ describe("MPS-04-C3 I4C — the host-reachable COMPLETE window", () => {
 
 	it("publishes a KNOWN-EMPTY observed SUBSET (zero, not unavailable) on the same real wiring", () => {
 		attachHostRoutes()
+		observeHostDiscovery()
 
 		// ACT-CLINEMM-MPS-04-C5 (W1a): the window is NOT complete (trusted-user
 		// submitted exposure is structurally unobservable in V1), but the
@@ -248,6 +269,10 @@ describe("MPS-04-C3 I4C — the host-reachable COMPLETE window", () => {
 		// merely because an UNRELATED route is unwired.
 		beginSkillExposureWindow(SESSION_ID)
 		attachSkillExposureRouteObserver(SESSION_ID, "direct")
+		// Only the direct route's catalogue is observed — the user-expansion
+		// route stays unattached (and unobserved), never credited by this
+		// direct snapshot.
+		observeHostDiscovery({ direct: true, userExpansion: false })
 
 		const facts = skillExposureWindowFacts(SESSION_ID)
 		expect(facts.windowComplete).toBe(false)

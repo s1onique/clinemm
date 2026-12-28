@@ -340,6 +340,24 @@ export interface SkillInvocationObservation {
 
 export interface SkillInvocationObserver {
 	observedAttempt(input: SkillInvocationObservation): void;
+	/**
+	 * ACT-CLINEMM-MPS-05 (W1b): OPTIONAL, failure-isolated observation of the
+	 * EFFECTIVE catalogue at the real composition boundary for ONE route.
+	 *
+	 * It carries only bounded identity metadata (canonical identity strings) —
+	 * never instruction text, descriptions, paths or secrets. Reading the
+	 * catalogue never mutates it: the observation is a pure side channel and
+	 * the returned metadata the model sees is unchanged.
+	 *
+	 * `modelAddressable` / `userOnly` are the effective identities for the
+	 * route's own bucket; an empty array is a POSITIVE known-empty observation
+	 * and must be distinguished from an absent call (never observed).
+	 */
+	observedDiscovery?(input: {
+		readonly route: SkillExposureRoute;
+		readonly modelAddressable: ReadonlyArray<string>;
+		readonly userOnly: ReadonlyArray<string>;
+	}): void;
 	observedLoad(input: {
 		readonly version: SkillMaterialVersion;
 		/**
@@ -395,6 +413,43 @@ export function skillOccurrenceKey(
 		return `${scope}\u0000${toolCallId}`;
 	}
 	return toolCallId;
+}
+
+/**
+ * ACT-CLINEMM-MPS-05 (W1b): observe the EFFECTIVE enabled catalogue for the
+ * DIRECT route at the real composition boundary — the metadata the model-facing
+ * `skills` descriptor is built from. Bounded identity metadata only; a pure,
+ * failure-isolated side channel that never mutates the returned metadata and
+ * never throws into the caller. `configuredSkills` is ALREADY produced here, so
+ * no extra scan is performed: the same array is observed and returned.
+ */
+export function observeDirectCatalogueDiscovery(
+	configured: ReadonlyArray<{
+		readonly id: string;
+		readonly name: string;
+		readonly disabled: boolean;
+		readonly invocationMode?: SkillInvocationMode;
+	}>,
+	observer: SkillInvocationObserver | undefined,
+): void {
+	if (!observer?.observedDiscovery) return;
+	try {
+		const modelAddressable: string[] = [];
+		const userOnly: string[] = [];
+		for (const entry of configured) {
+			if (entry.disabled === true) continue;
+			const address = (entry.id.includes(":") ? entry.id : entry.name).trim();
+			if (address.length === 0) continue;
+			if (isUserOnlySkillInvocation(entry.invocationMode)) {
+				userOnly.push(address);
+			} else {
+				modelAddressable.push(address);
+			}
+		}
+		observer.observedDiscovery({ route: "direct", modelAddressable, userOnly });
+	} catch {
+		/* observation must never change the catalogue or the outcome */
+	}
 }
 
 export function createUserInstructionSkillsExecutor(
@@ -490,14 +545,22 @@ export function createUserInstructionSkillsExecutor(
 	}) as SkillsExecutor;
 
 	Object.defineProperty(executor, "configuredSkills", {
-		get: () =>
-			getConfiguredSkillsFromWatcher(watcher, allowedSkillNames)
-				// ACT-CLINEMM-MPS-02: this metadata projection is what the
-				// model-facing skills descriptor is built from. Disabled and
-				// user-only records are withheld from it; the raw watcher
-				// snapshot and the user command list keep them intact.
-				.filter((entry) => !isUserOnlySkillInvocation(entry.invocationMode))
-				.map(({ skill: _skill, ...metadata }) => metadata),
+		get: () => {
+			const configured = getConfiguredSkillsFromWatcher(watcher, allowedSkillNames);
+			// ACT-CLINEMM-MPS-05 (W1b): observe the SAME already-produced
+			// catalogue as discovery metadata for the direct route. Additive and
+			// failure-isolated — the returned metadata below is unchanged.
+			observeDirectCatalogueDiscovery(configured, observer);
+			return (
+				configured
+					// ACT-CLINEMM-MPS-02: this metadata projection is what the
+					// model-facing skills descriptor is built from. Disabled and
+					// user-only records are withheld from it; the raw watcher
+					// snapshot and the user command list keep them intact.
+					.filter((entry) => !isUserOnlySkillInvocation(entry.invocationMode))
+					.map(({ skill: _skill, ...metadata }) => metadata)
+			);
+		},
 		enumerable: true,
 		configurable: false,
 	});

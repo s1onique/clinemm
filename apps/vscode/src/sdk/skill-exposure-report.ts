@@ -36,6 +36,7 @@ import type {
 } from "@shared/ExtensionMessage"
 import {
 	declareSkillExposureRoutes,
+	recordSkillExposureDiscoveryObserved,
 	recordSkillExposureMetricLoss,
 	recordSkillExposureRouteAttached,
 	releaseSkillExposureCoverage,
@@ -110,10 +111,21 @@ function boundedLossCount(value: unknown): number {
 	return truncated > MAX_LOSS_COUNT ? MAX_LOSS_COUNT : truncated
 }
 
-/** Feed a discovery snapshot into a session's accumulator (scope-checked). */
+/**
+ * Feed a discovery snapshot into a session's accumulator (scope-checked).
+ *
+ * ACT-CLINEMM-MPS-05 (R01): a discovery snapshot that carries the effective
+ * catalogue buckets is POSITIVE discovery evidence for the route(s) whose
+ * catalogue it observed. When `route` is named only THAT route is credited
+ * (the production `observedDiscovery` observer always names its route); the
+ * legacy no-route call supplies BOTH buckets, so both applicable routes were
+ * observed. An ABSENT snapshot never reaches here, so it can never credit a
+ * route — attachment alone is not discovery evidence.
+ */
 export function recordSkillExposureDiscovery(
 	sessionId: string,
 	snapshot: { readonly modelAddressable: ReadonlyArray<string>; readonly userOnly: ReadonlyArray<string> },
+	route?: SkillExposureRoute,
 ): void {
 	try {
 		if (typeof sessionId !== "string" || sessionId.length === 0) return
@@ -122,6 +134,12 @@ export function recordSkillExposureDiscovery(
 			modelAddressable: snapshot.modelAddressable,
 			userOnly: snapshot.userOnly,
 		})
+		if (route) {
+			recordSkillExposureDiscoveryObserved(sessionId, route)
+		} else {
+			recordSkillExposureDiscoveryObserved(sessionId, "direct")
+			recordSkillExposureDiscoveryObserved(sessionId, "user-expansion")
+		}
 	} catch {
 		// Observation MUST NOT change any outcome.
 	}
@@ -133,6 +151,22 @@ export function recordSkillExposureDiscovery(
  */
 export function skillExposureObserverForSession(sessionId: string): SkillInvocationObserver {
 	return {
+		observedDiscovery: (input) => {
+			try {
+				// ACT-CLINEMM-MPS-05 (W1b): feed the effective catalogue identity
+				// metadata into the session's accumulator (set-union) AND record
+				// the POSITIVE per-route discovery observation the coverage
+				// authority requires — attachment alone is never discovery.
+				registry.accumulatorFor(sessionId).recordDiscovery({
+					scopeId: sessionId,
+					modelAddressable: input.modelAddressable,
+					userOnly: input.userOnly,
+				})
+				recordSkillExposureDiscoveryObserved(sessionId, input.route)
+			} catch {
+				/* isolated */
+			}
+		},
 		observedAttempt: (input) => {
 			try {
 				registry.accumulatorFor(sessionId).recordAttempt({
