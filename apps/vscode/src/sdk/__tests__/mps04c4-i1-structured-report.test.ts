@@ -128,7 +128,12 @@ describe("MPS-04-C4 I1 — full bounded structured report survives the real term
 		})
 		recordSkillExposureSubmission(SESSION_ID, "attempt-1", [{ toolUseId: "call_skill", contentDigest: MATERIAL_DIGEST }])
 		expect(beginUserExpansionSkillExposureObservation(SESSION_ID)).toBeDefined()
-		expect(skillExposureWindowFacts(SESSION_ID).windowComplete).toBe(true)
+		// ACT-CLINEMM-MPS-04-C5 (W1a): attachment of every applicable route is NOT
+		// completeness. The trusted-user route's submitted-exposure metric is
+		// structurally unobservable in V1, so the window is NOT complete — but
+		// the observable window WAS fully covered, so the structured record is
+		// still published as an explicitly-labelled observed SUBSET.
+		expect(skillExposureWindowFacts(SESSION_ID).windowComplete).toBe(false)
 
 		const emitted: ClineMessage[] = []
 		const coordinator = makeCoordinator((message) => emitted.push(message))
@@ -148,7 +153,10 @@ describe("MPS-04-C4 I1 — full bounded structured report survives the real term
 
 		const section = published.skillExposureReport
 		expect(section).toBeDefined()
-		expect(section!.coverage).toBe("complete")
+		// ACT-CLINEMM-MPS-04-C5 (W1a): the observed SUBSET (not a claimed-complete
+		// aggregate) — the trusted-user submitted-exposure metric is
+		// structurally unobservable in V1.
+		expect(section!.coverage).toBe("observed-subset")
 		expect(section!.scopeId).toBe(SESSION_ID)
 		expect(section!.totals).toEqual({
 			attempts: 1,
@@ -191,7 +199,10 @@ describe("MPS-04-C4 I1 — full bounded structured report survives the real term
 			partial: false,
 		})
 		const section = emitted[0].skillExposureReport
-		expect(section!.coverage).toBe("complete")
+		// ACT-CLINEMM-MPS-04-C5 (W1a): a known-empty OBSERVED SUBSET (zero, not
+		// unavailable) — the aggregate exposure is not claimed exact while the
+		// trusted-user submitted-exposure metric is unobservable in V1.
+		expect(section!.coverage).toBe("observed-subset")
 		expect(section!.distinctLoadedVersions).toBe(0)
 		expect(section!.available).toEqual({ modelAddressable: 0, userOnly: 0 })
 		expect(section!.attemptsByOutcome).toEqual({})

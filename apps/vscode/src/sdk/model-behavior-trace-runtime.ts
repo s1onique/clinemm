@@ -463,19 +463,26 @@ export const modelBehaviorTraceSink: ModelBehaviorTraceSink = {
 						contentDigest: string
 					}>)
 				: []
-			if (toolResults.length === 0) {
+			// ACT-CLINEMM-MPS-04-C5 (W1a): the runtime's DIGEST LOSS accounting
+			// is forwarded REGARDLESS of how many tool results survived the cap.
+			// A zero result list with nonzero loss is NOT evidence of no
+			// exposure, so the loss must reach the coverage authority even when
+			// `toolResults` is empty.
+			const loss = {
+				digestTruncatedCount: observation.payload.toolResultDigestTruncatedCount,
+				undigestedCount: observation.payload.toolResultUndigestedCount,
+			}
+			const sessionId = observation.sessionId
+			if (!sessionId) {
 				return
 			}
 			// The scope and the request identity are BOTH optional on the
-			// observation. Without them no attributable exposure can be
-			// recorded, so this simply does nothing rather than inventing an
-			// identity or attributing the observation to the wrong scope.
-			const sessionId = observation.sessionId
-			const attemptId = observation.modelRequestId ?? observation.preparationRequestId
-			if (!sessionId || !attemptId) {
-				return
-			}
-			recordSkillExposureSubmission(sessionId, attemptId, toolResults)
+			// observation. Without an attempt identity no attributable exposure
+			// can be recorded, but a SCOPE-level loss still downgrades the
+			// affected coverage — so the loss is reported with whatever identity
+			// exists rather than silently dropping it.
+			const attemptId = observation.modelRequestId ?? observation.preparationRequestId ?? ""
+			recordSkillExposureSubmission(sessionId, attemptId, toolResults, loss)
 		} catch {
 			/* observation must never change an outcome */
 		}

@@ -155,7 +155,14 @@ describe("MPS-04-C3 I4C — the host-reachable COMPLETE window", () => {
 		observeOneExposure()
 		expect(beginUserExpansionSkillExposureObservation(SESSION_ID)).toBeDefined()
 
-		expect(skillExposureWindowFacts(SESSION_ID).windowComplete).toBe(true)
+		// ACT-CLINEMM-MPS-04-C5 (W1a): the trusted-user route's submitted-exposure
+		// metric is structurally unobservable in V1, so the window is NOT
+		// complete — but the observable window WAS fully covered, so a populated
+		// observed SUBSET is published.
+		const facts = skillExposureWindowFacts(SESSION_ID)
+		expect(facts.windowComplete).toBe(false)
+		expect(facts.observedWindowExact).toBe(true)
+		expect(facts.observedSubsetAvailable).toBe(true)
 
 		const emitted: ClineMessage[] = []
 		const coordinator = makeCoordinator((message) => emitted.push(message))
@@ -176,7 +183,10 @@ describe("MPS-04-C3 I4C — the host-reachable COMPLETE window", () => {
 
 		const section = published.skillExposureReport
 		expect(section).toBeDefined()
-		expect(section!.coverage).toBe("complete")
+		// ACT-CLINEMM-MPS-04-C5 (W1a): an explicitly-labelled observed SUBSET —
+		// the aggregate exposure is NOT claimed exact while the trusted-user
+		// submitted-exposure metric is structurally unobservable in V1.
+		expect(section!.coverage).toBe("observed-subset")
 		expect(section!.scopeId).toBe(SESSION_ID)
 		expect(section!.totals).toEqual({
 			attempts: 1,
@@ -189,14 +199,20 @@ describe("MPS-04-C3 I4C — the host-reachable COMPLETE window", () => {
 		// stays in the structured record); the scope is the authoritative session.
 		expect(section!.markdown).toContain("`alpha`")
 		expect(section!.markdown).toContain(VERSION.digest.slice(0, 12))
-		expect(section!.markdown).toContain("complete observed window")
-		expect(section!.markdown).not.toContain("NOT zero")
+		expect(section!.markdown).toContain("observed subset")
+		expect(section!.markdown).not.toContain("complete observed window")
 	})
 
-	it("publishes a KNOWN-EMPTY complete receipt (zero, not unavailable) on the same real wiring", () => {
+	it("publishes a KNOWN-EMPTY observed SUBSET (zero, not unavailable) on the same real wiring", () => {
 		attachHostRoutes()
 
-		expect(skillExposureWindowFacts(SESSION_ID).windowComplete).toBe(true)
+		// ACT-CLINEMM-MPS-04-C5 (W1a): the window is NOT complete (trusted-user
+		// submitted exposure is structurally unobservable in V1), but the
+		// observable window WAS fully covered, so the known-empty zero is
+		// published as an explicitly-labelled observed SUBSET.
+		const facts = skillExposureWindowFacts(SESSION_ID)
+		expect(facts.windowComplete).toBe(false)
+		expect(facts.observedWindowExact).toBe(true)
 
 		const emitted: ClineMessage[] = []
 		const coordinator = makeCoordinator((message) => emitted.push(message))
@@ -210,7 +226,7 @@ describe("MPS-04-C3 I4C — the host-reachable COMPLETE window", () => {
 
 		expect(emitted).toHaveLength(1)
 		const section = emitted[0].skillExposureReport
-		expect(section!.coverage).toBe("complete")
+		expect(section!.coverage).toBe("observed-subset")
 		expect(section!.scopeId).toBe(SESSION_ID)
 		expect(section!.totals).toEqual({
 			attempts: 0,

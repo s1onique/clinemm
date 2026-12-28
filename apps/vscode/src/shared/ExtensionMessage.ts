@@ -1663,7 +1663,7 @@ export interface ClineSkillExposureReport {
 	/** Host-generated, bounded Markdown section. Never model-authored. */
 	readonly markdown: string
 	/** The observation coverage of this scope. */
-	readonly coverage: "complete" | "partial" | "unavailable" | "disabled"
+	readonly coverage: "complete" | "partial" | "unavailable" | "disabled" | "observed-subset"
 	/** The schema version of the structured snapshot. */
 	readonly schemaVersion: number
 	/** The authoritative scope identity (task/session) this snapshot describes. */

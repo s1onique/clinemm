@@ -55,7 +55,18 @@ export type SkillExposureCoverage =
 	| "complete"
 	| "partial"
 	| "unavailable"
-	| "disabled";
+	| "disabled"
+	/**
+	 * ACT-CLINEMM-MPS-04-C5 (W1a): the OBSERVABLE window was fully observed, so
+	 * the counts below are trustworthy for the observed subset, but the AGGREGATE
+	 * exposure is NOT claimed exact because an applicable (route, metric) pair
+	 * is structurally unobservable (trusted-user submitted exposure in V1).
+	 *
+	 * This is deliberately NOT `complete`: a `complete` window claims every
+	 * applicable route/metric was measured. It is also NOT `partial`, which
+	 * means the counts are unreliable (capacity/dedupe saturation).
+	 */
+	| "observed-subset";
 
 /** Who caused an attempt: the model's own tool call, or an explicit user. */
 export type SkillInvocationOrigin = "model" | "user";
@@ -246,6 +257,7 @@ export class SkillExposureAccumulator {
 	private readonly limits: SkillExposureLimits;
 	private positivelyDisabled = false;
 	private windowDeclared = false;
+	private observedSubsetDeclared = false;
 	private readonly modelAddressableAvailable = new Set<string>();
 	private readonly userOnlyAvailable = new Set<string>();
 	private discoveryObserved = false;
@@ -279,7 +291,12 @@ export class SkillExposureAccumulator {
 	private windowCoverage(): SkillExposureCoverage {
 		if (this.positivelyDisabled) return "disabled";
 		if (this.overflowCount > 0) return "partial";
-		return this.windowDeclared ? "complete" : "unavailable";
+		if (this.windowDeclared) return "complete";
+		// ACT-CLINEMM-MPS-04-C5 (W1a): the observable window was fully observed,
+		// so the counts are trustworthy for the observed SUBSET, but the
+		// aggregate exposure is not claimed exact. It is never promoted to
+		// `complete`.
+		return this.observedSubsetDeclared ? "observed-subset" : "unavailable";
 	}
 
 	/**
@@ -289,6 +306,18 @@ export class SkillExposureAccumulator {
 	declareCompleteWindow(): void {
 		if (this.positivelyDisabled || this.frozen) return;
 		this.windowDeclared = true;
+	}
+
+	/**
+	 * ACT-CLINEMM-MPS-04-C5 (W1a): the host-owned seam asserts that the
+	 * OBSERVABLE window was fully observed, while an applicable (route, metric)
+	 * pair is structurally unobservable. The projected counts stay available as
+	 * an explicitly-labelled observed SUBSET; the aggregate exposure is NOT
+	 * claimed exact and can never be reported as zero/complete.
+	 */
+	declareObservedSubsetWindow(): void {
+		if (this.positivelyDisabled || this.frozen) return;
+		this.observedSubsetDeclared = true;
 	}
 
 	/** Positively disable the observer for this scope (distinct from unknown). */
@@ -702,6 +731,10 @@ export function renderSkillExposureSection(
 	if (snapshot.coverage === "partial") {
 		lines.push(
 			`- observation: partial — the counts below are NOT exact and NOT a lower bound: ${snapshot.overflow} capacity overflow(s) either omitted further observation or exhausted the de-duplication identity sets, so a repeated occurrence may have been counted again`,
+		);
+	} else if (snapshot.coverage === "observed-subset") {
+		lines.push(
+			"- observation: observed subset — the OBSERVABLE window was fully observed, so the counts below are trustworthy for the observed subset; the AGGREGATE exposure is NOT claimed exact because an applicable route/metric is structurally unobservable in V1 (trusted-user submitted exposure has no user-message handoff provenance — it is UNKNOWN, not zero)",
 		);
 	} else {
 		lines.push("- observation: complete observed window");

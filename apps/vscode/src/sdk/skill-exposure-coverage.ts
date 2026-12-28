@@ -24,11 +24,54 @@ const MAX_COVERAGE_SCOPES = 64
 /** The bounded number of routes remembered per scope. */
 const MAX_ROUTES_PER_SCOPE = 8
 
+/**
+ * ACT-CLINEMM-MPS-04-C5 (W1a) — the METRICS whose observation coverage is
+ * judged PER ROUTE.
+ *
+ * Attachment of an observer to a route is NOT evidence that every metric of
+ * that route was OBSERVED: a route can have a perfectly attached observer and
+ * still have no way to measure one of its metrics (the trusted-user route has
+ * no user-message handoff provenance, so its SUBMITTED EXPOSURE is
+ * unobservable in V1). The metrics are therefore tracked separately.
+ */
+export type SkillExposureMetric = "discovery" | "invocation" | "load" | "submitted-exposure"
+
+/** The closed metric set, for deterministic iteration. */
+export const SKILL_EXPOSURE_METRICS: readonly SkillExposureMetric[] = ["discovery", "invocation", "load", "submitted-exposure"]
+
+/**
+ * ACT-CLINEMM-MPS-04-C5 (W1a) — the discriminated per-(route, metric) coverage
+ * vocabulary. `EXACT` is the only state that supports an exact count; an
+ * exactly-measured zero requires `EXACT`.
+ */
+export type SkillExposureMetricCoverageState = "EXACT" | "OBSERVED_LOWER_BOUND" | "UNAVAILABLE" | "DISABLED"
+
+/** Bounded reason codes explaining a non-EXACT metric coverage. */
+export type SkillExposureMetricReasonCode =
+	| "OBSERVED_COMPLETE"
+	| "ROUTE_OBSERVER_NOT_ATTACHED"
+	| "ROUTE_OBSERVER_POSITIVELY_DISABLED"
+	| "NO_USER_MESSAGE_HANDOFF_PROVENANCE"
+	| "SUBMISSION_DIGEST_LOSS"
+	| "SUBMISSION_TOOL_RESULT_UNDIGESTED"
+
+/** One bounded per-(route, metric) coverage row. */
+export interface SkillExposureMetricCoverageRow {
+	readonly route: string
+	readonly metric: SkillExposureMetric
+	readonly coverage: SkillExposureMetricCoverageState
+	readonly reason: SkillExposureMetricReasonCode
+}
+
 interface ScopeCoverage {
 	/** Routes the host declared APPLICABLE for this scope. */
 	required: Set<SkillExposureRoute>
 	/** Routes for which an observer was ACTUALLY attached for this scope. */
 	attached: Set<SkillExposureRoute>
+	/** `${route}\u0000${metric}` keys positively DISABLED for this scope. */
+	disabledMetrics: Set<string>
+	/** `${route}\u0000${metric}` → the bounded reason its count is a LOWER BOUND. */
+	lossReasons: Map<string, SkillExposureMetricReasonCode>
 }
 
 const coverage = new Map<string, ScopeCoverage>()
@@ -44,9 +87,157 @@ function ensureScope(sessionId: string): ScopeCoverage {
 		const oldest = coverage.keys().next().value
 		if (oldest !== undefined) coverage.delete(oldest)
 	}
-	const created: ScopeCoverage = { required: new Set(), attached: new Set() }
+	const created: ScopeCoverage = {
+		required: new Set(),
+		attached: new Set(),
+		disabledMetrics: new Set(),
+		lossReasons: new Map(),
+	}
 	coverage.set(sessionId, created)
 	return created
+}
+
+/** The bounded `${route}${metric}` key used by the loss/disabled sets. */
+function metricKey(route: string, metric: SkillExposureMetric): string {
+	return `${route}\u0000${metric}`
+}
+
+/**
+ * ACT-CLINEMM-MPS-04-C5 (W1a) — record that ONE (route, metric) count is no
+ * longer EXACT because observation was LOST (a capped submission, an undigested
+ * tool result or an evicted lineage). The metric becomes an OBSERVED LOWER
+ * BOUND with the bounded reason; a later exact observation can never restore
+ * exactness for that scope.
+ *
+ * Failure-isolated and bounded: it never throws and never grows an unbounded
+ * collection.
+ */
+export function recordSkillExposureMetricLoss(
+	sessionId: string | undefined,
+	route: SkillExposureRoute,
+	metric: SkillExposureMetric,
+	reason: SkillExposureMetricReasonCode,
+): void {
+	try {
+		const scope = boundedKey(sessionId)
+		if (!scope || typeof route !== "string") return
+		const record = ensureScope(scope)
+		// A bounded map: the key space is route × metric (already bounded).
+		if (record.lossReasons.size >= MAX_ROUTES_PER_SCOPE * SKILL_EXPOSURE_METRICS.length) {
+			const key = metricKey(route, metric)
+			if (!record.lossReasons.has(key)) return
+		}
+		record.lossReasons.set(metricKey(route, metric), reason)
+	} catch {
+		/* observation must not change any outcome */
+	}
+}
+
+/**
+ * ACT-CLINEMM-MPS-04-C5 (W1a) — positively DISABLE one (route, metric) for a
+ * scope. Distinct from UNAVAILABLE: a disabled metric was switched off on
+ * purpose, an unavailable one simply cannot be observed.
+ */
+export function disableSkillExposureMetric(
+	sessionId: string | undefined,
+	route: SkillExposureRoute,
+	metric: SkillExposureMetric,
+): void {
+	try {
+		const scope = boundedKey(sessionId)
+		if (!scope || typeof route !== "string") return
+		const record = ensureScope(scope)
+		if (record.disabledMetrics.size >= MAX_ROUTES_PER_SCOPE * SKILL_EXPOSURE_METRICS.length) {
+			const key = metricKey(route, metric)
+			if (!record.disabledMetrics.has(key)) return
+		}
+		record.disabledMetrics.add(metricKey(route, metric))
+	} catch {
+		/* observation must not change any outcome */
+	}
+}
+
+/**
+ * ACT-CLINEMM-MPS-04-C5 (W1a) — the trusted-user route has NO user-message
+ * handoff provenance, so its SUBMITTED EXPOSURE metric can never be observed in
+ * V1. This is a structural fact about the route, never an inference.
+ */
+function isMetricStructurallyUnobservable(route: string, metric: SkillExposureMetric): boolean {
+	return route === "user-expansion" && metric === "submitted-exposure"
+}
+
+/**
+ * ACT-CLINEMM-MPS-04-C5 (W1a) — the per-(route, metric) observation coverage of
+ * one scope, deterministic and bounded.
+ *
+ * A route that was never attached contributes UNAVAILABLE rows (never EXACT),
+ * and a structurally unobservable metric is UNAVAILABLE with its explicit
+ * reason even when the route is perfectly attached.
+ */
+function metricCoverageRows(record: ScopeCoverage): SkillExposureMetricCoverageRow[] {
+	const rows: SkillExposureMetricCoverageRow[] = []
+	const routes = [...record.required].map((route) => String(route)).sort((left, right) => left.localeCompare(right))
+	for (const route of routes) {
+		const attached = record.attached.has(route as SkillExposureRoute)
+		for (const metric of SKILL_EXPOSURE_METRICS) {
+			const key = metricKey(route, metric)
+			if (record.disabledMetrics.has(key)) {
+				rows.push({
+					route,
+					metric,
+					coverage: "DISABLED",
+					reason: "ROUTE_OBSERVER_POSITIVELY_DISABLED",
+				})
+				continue
+			}
+			if (!attached) {
+				rows.push({ route, metric, coverage: "UNAVAILABLE", reason: "ROUTE_OBSERVER_NOT_ATTACHED" })
+				continue
+			}
+			if (isMetricStructurallyUnobservable(route, metric)) {
+				rows.push({ route, metric, coverage: "UNAVAILABLE", reason: "NO_USER_MESSAGE_HANDOFF_PROVENANCE" })
+				continue
+			}
+			const loss = record.lossReasons.get(key)
+			if (loss) {
+				rows.push({ route, metric, coverage: "OBSERVED_LOWER_BOUND", reason: loss })
+				continue
+			}
+			rows.push({ route, metric, coverage: "EXACT", reason: "OBSERVED_COMPLETE" })
+		}
+	}
+	return rows
+}
+
+/**
+ * ACT-CLINEMM-MPS-04-C5 (W1a) — the per-(route, metric) coverage of one scope,
+ * as a bounded deterministic list. Never throws.
+ */
+export function skillExposureMetricCoverage(sessionId: string | undefined): ReadonlyArray<SkillExposureMetricCoverageRow> {
+	try {
+		const scope = boundedKey(sessionId)
+		if (!scope) return []
+		const record = scopeFor(scope)
+		if (!record || record.required.size === 0) return []
+		return metricCoverageRows(record)
+	} catch {
+		return []
+	}
+}
+
+/**
+ * ACT-CLINEMM-MPS-04-C5 (W1a) — whether ANY (route, metric) of this scope was
+ * OBSERVED well enough to publish an observed SUBSET (EXACT or a valid lower
+ * bound). This is what lets a useful direct measurement survive when another
+ * applicable metric is structurally unavailable.
+ */
+export function skillExposureObservedSubsetAvailable(sessionId: string | undefined): boolean {
+	try {
+		const rows = skillExposureMetricCoverage(sessionId)
+		return rows.some((row) => row.coverage === "EXACT" || row.coverage === "OBSERVED_LOWER_BOUND")
+	} catch {
+		return false
+	}
 }
 
 function boundedKey(sessionId: unknown): string | undefined {
@@ -95,9 +286,18 @@ export function recordSkillExposureRouteAttached(sessionId: string, route: Skill
 /**
  * The window-completeness fact for the terminal cut.
  *
- * `windowComplete` is true ONLY when the host declared at least one applicable
- * route AND every applicable route carries attachment evidence. Otherwise the
- * missing routes are named so the cut stays honestly `unavailable`.
+ * ACT-CLINEMM-MPS-04-C5 (W1a) — COMPLETENESS IS NO LONGER DERIVED FROM
+ * ATTACHMENT ALONE. `windowComplete` is true ONLY when the host declared at
+ * least one applicable route AND EVERY applicable (route, metric) pair is
+ * `EXACT`. A perfectly attached route whose `submitted-exposure` metric is
+ * structurally unobservable (the trusted-user route in V1) therefore keeps the
+ * window from ever claiming a complete all-route exposure.
+ *
+ * `observedWindowExact` is the narrower, honest fact the cut may use to decide
+ * whether the scope's OBSERVABLE window was fully covered (every applicable
+ * route attached, and no observable metric lost). It never claims the aggregate
+ * exposure is exact — it only says the observable window was observed. The
+ * report labels the resulting subset accordingly.
  */
 export function skillExposureWindowFacts(sessionId: string | undefined): {
 	readonly windowComplete: boolean
@@ -110,28 +310,60 @@ export function skillExposureWindowFacts(sessionId: string | undefined): {
 	readonly applicableRoutes: ReadonlyArray<string>
 	/** ACT-CLINEMM-MPS-04-C4 (R2): the routes with positive attachment evidence. */
 	readonly attachedRoutes: ReadonlyArray<string>
+	/** ACT-CLINEMM-MPS-04-C5 (W1a): the per-(route, metric) coverage rows. */
+	readonly metricCoverage: ReadonlyArray<SkillExposureMetricCoverageRow>
+	/** ACT-CLINEMM-MPS-04-C5 (W1a): some route/metric was actually observed. */
+	readonly observedSubsetAvailable: boolean
+	/** ACT-CLINEMM-MPS-04-C5 (W1a): the OBSERVABLE window was fully covered. */
+	readonly observedWindowExact: boolean
 } {
+	const empty = {
+		windowComplete: false,
+		missingRoutes: [] as ReadonlyArray<string>,
+		applicableRoutes: [] as ReadonlyArray<string>,
+		attachedRoutes: [] as ReadonlyArray<string>,
+		metricCoverage: [] as ReadonlyArray<SkillExposureMetricCoverageRow>,
+		observedSubsetAvailable: false,
+		observedWindowExact: false,
+	}
 	try {
 		const scope = boundedKey(sessionId)
-		if (!scope) return { windowComplete: false, missingRoutes: [], applicableRoutes: [], attachedRoutes: [] }
+		if (!scope) return empty
 		const record = scopeFor(scope)
-		if (!record || record.required.size === 0) {
-			return { windowComplete: false, missingRoutes: [], applicableRoutes: [], attachedRoutes: [] }
-		}
+		if (!record || record.required.size === 0) return empty
 		const missing: string[] = []
 		for (const route of record.required) {
 			if (!record.attached.has(route)) missing.push(route)
 		}
 		const sortRoutes = (routes: Iterable<SkillExposureRoute>): string[] =>
 			[...routes].map((route) => String(route)).sort((left, right) => left.localeCompare(right))
+		const metricCoverage = metricCoverageRows(record)
+		// GLOBAL EXACT: every applicable (route, metric) is EXACT.
+		const windowComplete = metricCoverage.length > 0 && metricCoverage.every((row) => row.coverage === "EXACT")
+		// OBSERVABLE WINDOW: every applicable route attached, and no observable
+		// metric was lost or disabled (a structurally unobservable metric does
+		// not, by itself, degrade the observed window).
+		const observedWindowExact =
+			missing.length === 0 &&
+			metricCoverage.every(
+				(row) =>
+					row.coverage === "EXACT" ||
+					(row.coverage === "UNAVAILABLE" && row.reason === "NO_USER_MESSAGE_HANDOFF_PROVENANCE"),
+			)
+		const observedSubsetAvailable = metricCoverage.some(
+			(row) => row.coverage === "EXACT" || row.coverage === "OBSERVED_LOWER_BOUND",
+		)
 		return {
-			windowComplete: missing.length === 0,
+			windowComplete,
 			missingRoutes: missing.sort((left, right) => left.localeCompare(right)),
 			applicableRoutes: sortRoutes(record.required),
 			attachedRoutes: sortRoutes(record.attached),
+			metricCoverage,
+			observedSubsetAvailable,
+			observedWindowExact,
 		}
 	} catch {
-		return { windowComplete: false, missingRoutes: [], applicableRoutes: [], attachedRoutes: [] }
+		return empty
 	}
 }
 

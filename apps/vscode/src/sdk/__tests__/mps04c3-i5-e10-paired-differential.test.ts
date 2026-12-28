@@ -236,7 +236,10 @@ describe("MPS-04-C3 I5/E10 — paired observer differential at the real promotio
 		expect(off?.overflow).toBe(0)
 
 		const empty = publishUnder("known-empty").report
-		expect(empty?.coverage).toBe("complete")
+		// ACT-CLINEMM-MPS-04-C5 (W1a): an honest observed SUBSET — the aggregate
+		// exposure is NOT claimed exact while the trusted-user submitted-exposure
+		// metric is structurally unobservable in V1.
+		expect(empty?.coverage).toBe("observed-subset")
 		expect(empty?.totals).toEqual({
 			attempts: 0,
 			selected: 0,
@@ -246,7 +249,7 @@ describe("MPS-04-C3 I5/E10 — paired observer differential at the real promotio
 		})
 
 		const populated = publishUnder("populated").report
-		expect(populated?.coverage).toBe("complete")
+		expect(populated?.coverage).toBe("observed-subset")
 		expect(populated?.totals).toEqual({
 			attempts: 1,
 			selected: 1,
@@ -266,7 +269,7 @@ describe("MPS-04-C3 I5/E10 — paired observer differential at the real promotio
 		// (malformed) attempt IS counted as an unattributed attempt — an honest
 		// classification, never a fabricated dedupe and never a false load.
 		const faulted = publishUnder("faulted").report
-		expect(faulted?.coverage).toBe("complete")
+		expect(faulted?.coverage).toBe("observed-subset")
 		expect(faulted?.totals).toEqual({
 			attempts: 2,
 			selected: 2,

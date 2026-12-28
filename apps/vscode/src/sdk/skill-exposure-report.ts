@@ -35,6 +35,7 @@ import type {
 } from "@shared/ExtensionMessage"
 import {
 	declareSkillExposureRoutes,
+	recordSkillExposureMetricLoss,
 	recordSkillExposureRouteAttached,
 	releaseSkillExposureCoverage,
 	skillExposureWindowFacts,
@@ -87,6 +88,25 @@ function lineageScope(sessionId: string): Map<string, DeliveredMaterial> {
 		deliveryLineage.set(sessionId, scope)
 	}
 	return scope
+}
+
+/**
+ * ACT-CLINEMM-MPS-04-C5 (W1a) — a CHECKED, BOUNDED loss count.
+ *
+ * The runtime reports how many tool-result digests were truncated or left
+ * undigested. Only a finite non-negative integer within the declared ceiling is
+ * accepted; anything else (NaN, a float, a negative number, a string, an
+ * oversized value) is clamped to 0 so a malformed observation can neither
+ * inflate a metric nor throw.
+ */
+const MAX_SUBMISSION_RESULTS = 64
+const MAX_LOSS_COUNT = 1_000_000_000
+
+function boundedLossCount(value: unknown): number {
+	if (typeof value !== "number" || !Number.isFinite(value)) return 0
+	if (value <= 0) return 0
+	const truncated = Math.trunc(value)
+	return truncated > MAX_LOSS_COUNT ? MAX_LOSS_COUNT : truncated
 }
 
 /** Feed a discovery snapshot into a session's accumulator (scope-checked). */
@@ -174,15 +194,35 @@ export function recordSkillExposureSubmission(
 		readonly toolUseId: string
 		readonly contentDigest: string
 	}>,
+	loss?: {
+		readonly digestTruncatedCount?: unknown
+		readonly undigestedCount?: unknown
+	},
 ): void {
 	try {
 		if (typeof sessionId !== "string" || sessionId.length === 0) return
+		// ACT-CLINEMM-MPS-04-C5 (W1a): the provider-submission LOSS metadata is
+		// propagated EVEN WHEN NO TOOL RESULT SURVIVED THE CAP, so a zero result
+		// list with nonzero loss can never be read as an exact zero exposure.
+		const truncated = boundedLossCount(loss?.digestTruncatedCount)
+		const undigested = boundedLossCount(loss?.undigestedCount)
+		if (truncated > 0) {
+			recordSkillExposureMetricLoss(sessionId, "direct", "submitted-exposure", "SUBMISSION_DIGEST_LOSS")
+		}
+		if (undigested > 0) {
+			recordSkillExposureMetricLoss(sessionId, "direct", "submitted-exposure", "SUBMISSION_TOOL_RESULT_UNDIGESTED")
+		}
 		if (typeof providerAttemptId !== "string" || providerAttemptId.length === 0) return
 		const scope = deliveryLineage.get(sessionId)
 		if (!scope) return
 		const matched: SkillMaterialVersion[] = []
 		const seen = new Set<string>()
-		for (const result of toolResults ?? []) {
+		// Bounded traversal: the tool-result list is already capped by the
+		// runtime (64), and this re-checks the same bound so an unbounded list
+		// can never drive unbounded work here.
+		const list = toolResults ?? []
+		for (let index = 0; index < list.length && index < MAX_SUBMISSION_RESULTS; index++) {
+			const result = list[index]
 			if (typeof result?.toolUseId !== "string") continue
 			if (typeof result?.contentDigest !== "string") continue
 			const delivered = scope.get(result.toolUseId)
@@ -360,15 +400,28 @@ export function resolveSkillExposureReportForSession(sessionId: string | undefin
  */
 export function cutSkillExposureReportForSession(
 	sessionId: string | undefined,
-	facts: { readonly windowComplete: boolean; readonly routeCoverage?: ClineSkillExposureRouteCoverage },
+	facts: {
+		readonly windowComplete: boolean
+		/**
+		 * ACT-CLINEMM-MPS-04-C5 (W1a): the host's OBSERVABLE window was fully
+		 * observed (every applicable route attached, no observable metric lost)
+		 * while an applicable (route, metric) is structurally unobservable. The
+		 * counts are published as an explicitly-labelled observed SUBSET; the
+		 * aggregate exposure is NOT claimed exact.
+		 */
+		readonly observedWindowExact?: boolean
+		readonly routeCoverage?: ClineSkillExposureRouteCoverage
+	},
 ): ClineSkillExposureReport {
 	const scope = typeof sessionId === "string" ? sessionId.trim() : ""
 	if (scope.length === 0) return unavailableReport("")
 	try {
 		const accumulator = registry.peek(scope)
 		if (!accumulator) return unavailableReport(scope)
-		// ONLY a host-proven complete window may declare completeness.
+		// ONLY a host-proven complete window may declare completeness. A
+		// host-proven OBSERVED window may only declare the narrower subset.
 		if (facts?.windowComplete === true) accumulator.declareCompleteWindow()
+		else if (facts?.observedWindowExact === true) accumulator.declareObservedSubsetWindow()
 		const receipt = reportFromSnapshot(accumulator.freeze(), facts?.routeCoverage ?? EMPTY_ROUTE_COVERAGE)
 		registry.release(scope)
 		return receipt
@@ -502,6 +555,7 @@ export function cutHostSkillExposureReportForSession(sessionId: string | undefin
 	const facts = skillExposureWindowFacts(sessionId)
 	const receipt = cutSkillExposureReportForSession(sessionId, {
 		windowComplete: facts.windowComplete,
+		observedWindowExact: facts.observedWindowExact,
 		routeCoverage: {
 			applicable: facts.applicableRoutes,
 			attached: facts.attachedRoutes,

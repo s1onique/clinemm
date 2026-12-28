@@ -70,7 +70,7 @@ describe("MPS-04-C3 I4C — coverage authority gates the terminal cut", () => {
 		expect(cutHostSkillExposureReportForSession(id).coverage).toBe("unavailable")
 	})
 
-	it("publishes a KNOWN-EMPTY complete window once every declared route is attached", () => {
+	it("publishes a KNOWN-EMPTY observed SUBSET once every declared route is attached (never a false complete)", () => {
 		const id = scope("known-empty")
 		// A real discovery snapshot: metadata only, no attempt at all.
 		beginSkillExposureWindow(id)
@@ -78,10 +78,15 @@ describe("MPS-04-C3 I4C — coverage authority gates the terminal cut", () => {
 		attachSkillExposureRouteObserver(id, "hub")
 		attachSkillExposureRouteObserver(id, "user-expansion")
 
-		expect(skillExposureWindowFacts(id).windowComplete).toBe(true)
+		// ACT-CLINEMM-MPS-04-C5 (W1a): attachment is NOT completeness. The
+		// trusted-user route's submitted-exposure metric is structurally
+		// unobservable in V1, so the window is NOT complete — but the
+		// observable window WAS fully covered, so a usable known-empty subset
+		// is still published.
+		expect(skillExposureWindowFacts(id).windowComplete).toBe(false)
 
 		const receipt = cutHostSkillExposureReportForSession(id)
-		expect(receipt.coverage).toBe("complete")
+		expect(receipt.coverage).toBe("observed-subset")
 		expect(receipt.totals).not.toBeNull()
 		expect(receipt.totals!.attempts).toBe(0)
 		expect(receipt.totals!.loaded).toBe(0)
@@ -89,7 +94,26 @@ describe("MPS-04-C3 I4C — coverage authority gates the terminal cut", () => {
 		expect(receipt.totals!.uniqueRequestsWithSkillMaterial).toBe(0)
 	})
 
-	it("publishes the observed attempt, load and exposure of a complete window", () => {
+	it("is still COMPLETE when every applicable route/metric is measurable and observed", () => {
+		// A scope whose ONLY applicable route is the direct route (fully
+		// measurable) can legitimately be complete: no route/metric is
+		// unobservable, nothing was lost.
+		const id = scope("direct-only-complete")
+		declareSkillExposureRoutes(id, ["direct"])
+		// The real attach helper opens the scope accumulator as well as proving
+		// the attachment, so the cut has something to project.
+		attachSkillExposureRouteObserver(id, "direct")
+
+		const facts = skillExposureWindowFacts(id)
+		expect(facts.windowComplete).toBe(true)
+		expect(facts.metricCoverage.every((row) => row.coverage === "EXACT")).toBe(true)
+
+		const receipt = cutHostSkillExposureReportForSession(id)
+		expect(receipt.coverage).toBe("complete")
+		expect(receipt.totals).not.toBeNull()
+	})
+
+	it("publishes the observed attempt, load and exposure of the observed SUBSET", () => {
 		const id = scope("populated")
 		beginSkillExposureWindow(id)
 		attachSkillExposureRouteObserver(id, "direct")
@@ -113,7 +137,9 @@ describe("MPS-04-C3 I4C — coverage authority gates the terminal cut", () => {
 		recordSkillExposureRequest(id, "attempt-1", [version])
 
 		const receipt = cutHostSkillExposureReportForSession(id)
-		expect(receipt.coverage).toBe("complete")
+		// ACT-CLINEMM-MPS-04-C5 (W1a): the aggregate exposure is NOT claimed
+		// exact while the trusted-user submitted-exposure metric is unobservable.
+		expect(receipt.coverage).toBe("observed-subset")
 		expect(receipt.totals).toEqual({
 			attempts: 1,
 			selected: 1,
