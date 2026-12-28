@@ -497,3 +497,192 @@ lemma C3_RepeatedVersionOneRequestCountsOnce(a: Acc, s: ScopeId, rid: nat, v: Ve
   ensures |ApplyOne(a, s, Exposure(s, rid, [v, v])).exposedRequests| == |a.exposedRequests| + 1
 {
 }
+
+// ===========================================================================
+// ACT-CLINEMM-MPS-04-C5 (W3) — REDUCED V1 ROUTE/METRIC COVERAGE CONTRACT.
+//
+// BOUNDED EXTENSION of the same observational scope. It models ONLY the
+// per-(route, metric) observation-coverage projection of
+//   apps/vscode/src/sdk/skill-exposure-coverage.ts
+// (SkillExposureMetricCoverageState / SkillExposureMetricReasonCode /
+//  metricCoverageRows / skillExposureWindowFacts).
+//
+// The V1 contract is DELIBERATELY PARTIAL: the trusted-user route has NO
+// user-message handoff provenance, so its `submitted-exposure` metric is
+// STRUCTURALLY UNAVAILABLE. That must never be reported as a complete zero,
+// and it must never erase a useful DIRECT observation (F03/F05).
+// ===========================================================================
+
+/** A skill-exposure route applicable to the extension's local backend. */
+datatype Route = Direct | UserExpansion
+
+/** The four metrics whose observation coverage is judged PER ROUTE. */
+datatype Metric = MDiscovery | MInvocation | MLoad | MSubmittedExposure
+
+/** The bounded (route, metric) key of one coverage row. */
+datatype MetricKey = MetricKey(route: Route, metric: Metric)
+
+/**
+ * The discriminated per-(route, metric) coverage vocabulary. Prefixed to avoid
+ * colliding with the legacy `Coverage` constructors above.
+ */
+datatype CovState =
+  | V1Exact
+  | V1LowerBound
+  | V1Unavailable
+  | V1Disabled
+
+/** Bounded reason codes explaining a non-EXACT coverage row. */
+datatype Reason =
+  | ObservedComplete
+  | RouteObserverNotAttached
+  | RouteObserverPositivelyDisabled
+  | NoUserMessageHandoffProvenance
+  | SubmissionDigestLoss
+  | SubmissionToolResultUndigested
+
+/** The bounded per-scope coverage state that derives every row. */
+datatype V1Scope = V1Scope(
+  required: set<Route>,
+  attached: set<Route>,
+  disabledMetrics: set<MetricKey>,
+  lossReasons: map<MetricKey, Reason>
+)
+
+/** The trusted-user route cannot observe SUBMITTED EXPOSURE in V1. */
+function StructurallyUnobservable(route: Route, metric: Metric): bool {
+  route == UserExpansion && metric == MSubmittedExposure
+}
+
+/**
+ * DERIVED coverage state of ONE (route, metric) row, never assumed. The branch
+ * ORDER mirrors production metricCoverageRows: disabled > unattached >
+ * structurally unobservable > loss > exact.
+ */
+function RowState(s: V1Scope, route: Route, metric: Metric): CovState {
+  var key := MetricKey(route, metric);
+  if key in s.disabledMetrics then V1Disabled
+  else if !(route in s.attached) then V1Unavailable
+  else if StructurallyUnobservable(route, metric) then V1Unavailable
+  else if key in s.lossReasons then V1LowerBound
+  else V1Exact
+}
+
+/** DERIVED reason code of ONE (route, metric) row. */
+function RowReason(s: V1Scope, route: Route, metric: Metric): Reason {
+  var key := MetricKey(route, metric);
+  if key in s.disabledMetrics then RouteObserverPositivelyDisabled
+  else if !(route in s.attached) then RouteObserverNotAttached
+  else if StructurallyUnobservable(route, metric) then NoUserMessageHandoffProvenance
+  else if key in s.lossReasons then s.lossReasons[key]
+  else ObservedComplete
+}
+
+/** GLOBAL EXACT: every applicable (route, metric) is EXACT. */
+function WindowComplete(s: V1Scope): bool {
+  |s.required| > 0 &&
+  (forall route: Route, metric: Metric ::
+     route in s.required ==> RowState(s, route, metric) == V1Exact)
+}
+
+/** OBSERVABLE WINDOW: every route attached and no OBSERVABLE metric lost. */
+function ObservedWindowExact(s: V1Scope): bool {
+  (forall route: Route :: route in s.required ==> route in s.attached) &&
+  (forall route: Route, metric: Metric ::
+     route in s.required ==>
+       RowState(s, route, metric) == V1Exact ||
+       (RowState(s, route, metric) == V1Unavailable &&
+        RowReason(s, route, metric) == NoUserMessageHandoffProvenance))
+}
+
+/** A useful observed SUBSET exists (an EXACT or a valid lower-bound row). */
+function ObservedSubsetAvailable(s: V1Scope): bool {
+  exists route: Route, metric: Metric ::
+    route in s.required &&
+    (RowState(s, route, metric) == V1Exact || RowState(s, route, metric) == V1LowerBound)
+}
+
+/** F05: an EXACT-ZERO claim for a metric requires that row to be EXACT. */
+function ExactZeroPermitted(s: V1Scope, route: Route, metric: Metric): bool {
+  RowState(s, route, metric) == V1Exact
+}
+
+// --- F05 — trusted-user submitted exposure is permanently UNAVAILABLE ------
+
+/**
+ * F05: the trusted-user SUBMITTED EXPOSURE row is NEVER EXACT — whatever the
+ * attachment, disabled or loss state of the scope. This is the structural fact
+ * that closes the false-complete defect: even a perfectly attached trusted-user
+ * route cannot claim a proven submitted-exposure measurement.
+ */
+lemma V1_TrustedSubmittedExposureNeverExact(s: V1Scope)
+  ensures RowState(s, UserExpansion, MSubmittedExposure) != V1Exact
+{
+}
+
+/**
+ * F05: a trusted-user route therefore keeps the GLOBAL window from ever
+ * completing — a partial direct-only metric can never be published as a
+ * complete all-route metric.
+ */
+lemma V1_TrustedRouteBlocksGlobalComplete(s: V1Scope)
+  requires UserExpansion in s.required
+  ensures !WindowComplete(s)
+{
+  assert RowState(s, UserExpansion, MSubmittedExposure) != V1Exact;
+}
+
+/**
+ * F05: the reduced V1 contract — the OBSERVABLE window may be EXACT while the
+ * GLOBAL window is still NOT complete, because the trusted-user metric is
+ * structurally unavailable rather than lost.
+ */
+lemma V1_ObservedWindowExactIsNotGlobalComplete(s: V1Scope)
+  requires UserExpansion in s.required
+  requires ObservedWindowExact(s)
+  ensures !WindowComplete(s)
+{
+  assert RowState(s, UserExpansion, MSubmittedExposure) != V1Exact;
+}
+
+// --- F05/F03 — loss downgrades to a LOWER BOUND, never EXACT ---------------
+
+/**
+ * F05: a recorded submission loss on an attached, non-disabled, observable row
+ * makes it an OBSERVED LOWER BOUND — never EXACT, so never an exact zero.
+ */
+lemma V1_LossIsLowerBoundNeverExact(s: V1Scope, route: Route, metric: Metric)
+  requires route in s.attached
+  requires !(MetricKey(route, metric) in s.disabledMetrics)
+  requires !StructurallyUnobservable(route, metric)
+  requires MetricKey(route, metric) in s.lossReasons
+  ensures RowState(s, route, metric) == V1LowerBound
+  ensures RowReason(s, route, metric) == s.lossReasons[MetricKey(route, metric)]
+  ensures RowState(s, route, metric) != V1Exact
+{
+}
+
+/** F05: a DISABLED metric dominates every other coverage state. */
+lemma V1_DisabledMetricDominates(s: V1Scope, route: Route, metric: Metric)
+  requires MetricKey(route, metric) in s.disabledMetrics
+  ensures RowState(s, route, metric) == V1Disabled
+  ensures RowReason(s, route, metric) == RouteObserverPositivelyDisabled
+{
+}
+
+/** F05: an UNATTACHED (and non-disabled) route is UNAVAILABLE, never EXACT. */
+lemma V1_UnattachedRouteIsUnavailable(s: V1Scope, route: Route, metric: Metric)
+  requires !(route in s.attached)
+  requires !(MetricKey(route, metric) in s.disabledMetrics)
+  ensures RowState(s, route, metric) == V1Unavailable
+  ensures RowReason(s, route, metric) == RouteObserverNotAttached
+  ensures RowState(s, route, metric) != V1Exact
+{
+}
+
+/** Record ONE bounded submission-loss reason on one (route, metric) row. */
+function RecordLoss(s: V1Scope, route: Route, metric: Metric, reason: Reason): V1Scope {
+  var key := MetricKey(route, metric);
+  V1Scope(s.required, s.attached, s.disabledMetrics, s.lossReasons[key := reason])
+}
+
