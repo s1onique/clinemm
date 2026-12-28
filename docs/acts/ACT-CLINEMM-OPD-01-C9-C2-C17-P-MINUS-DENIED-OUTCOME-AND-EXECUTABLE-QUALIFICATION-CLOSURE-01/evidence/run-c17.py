@@ -95,7 +95,9 @@ def main():
 
     # 2. expected rows from the compiled oracle
     expected_path = os.path.join(scratch, "expected.raw")
-    rc, out = step("node_c17_oracle", ["node", compiled], build)
+    rc, out = step("node_c17_oracle", [
+        "nix", "develop", "path:" + FV, "--command", "node", compiled,
+    ], build)
     if rc != 0:
         raise SystemExit("node_c17_oracle failed: %s" % out[-4000:])
     with open(expected_path, "w", encoding="utf-8") as fh:
