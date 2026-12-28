@@ -123,6 +123,8 @@ function factsToInput(f: DeferredCompletionBarrierFactsJson["facts"]): DeferredC
 interface RowRun {
 	readonly kind: string | undefined
 	readonly enqueues: number
+	/** ACT-CLINEMM-STQ-01-C7 — outcome of the REAL dedupe priming request. */
+	readonly primedKind?: string | undefined
 }
 
 /** Drive the REAL coordinator for ONE oracle row. */
