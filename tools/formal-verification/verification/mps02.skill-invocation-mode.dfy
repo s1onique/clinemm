@@ -1219,11 +1219,17 @@ lemma F06_05_CeilingIsAccepted()
 /**
  * F06-06 — the allocation is a PURE function of the eligible roster and the
  * normalized limit. No observation, telemetry or observer-state parameter
- * appears anywhere in its signature, and it yields no completion or authority
- * predicate. Observation independence is therefore STRUCTURAL in the model;
- * the load-bearing runtime evidence (an absent / off / throwing / malformed /
- * late observer cannot alter allocation or completion) is the paired
- * production witness V07/E10.
+ * appears anywhere in the allocator signature itself; the load-bearing runtime
+ * evidence (an absent / off / throwing / malformed / late observer cannot
+ * alter allocation or completion) is the paired production witness V07/E10.
+ *
+ * ACT-CLINEMM-MPS-06-C2 upgrades the earlier reflexive "determinism" lemma to
+ * a genuine bounded differential over two INDEPENDENTLY chosen observation
+ * dispositions. The observation is a separate, optional report `ObservationReport`
+ * that is allowed to differ; the projected allocation view (catalogue segments,
+ * identities and grants) and the incumbent delivery/authority decision must be
+ * EQUAL across any two dispositions for the same admitted roster and authority
+ * input. This is an erasure/projection property, not a repeated pure call.
  */
 lemma F06_06_EmptyRosterRendersNothing(limit: nat)
   ensures RenderedLength([], limit) == 0
@@ -1232,11 +1238,563 @@ lemma F06_06_EmptyRosterRendersNothing(limit: nat)
 {
 }
 
-/** The allocation is deterministic: identical inputs, identical outputs. */
-lemma F06_06_AllocationIsDeterministic(items: seq<BudgetItem>, limit: nat)
-  ensures RenderedLength(items, limit) == RenderedLength(items, limit)
-  ensures EffectiveGrants(items, limit) == EffectiveGrants(items, limit)
-  ensures SegmentIds(RenderSegmentsWith([], true, 0)) == []
+/** A bounded observer disposition independently chosen for a paired run. */
+datatype ObserverDisposition = ObsHealthy | ObsAbsent | ObsDisabled | ObsFault | ObsLoss
+
+/** The optional structured telemetry report an observation may (not) produce. */
+datatype ObservationReport = NoReport | Reported(count: nat)
+
+/** Observation depends on ONLY its own disposition and an inert eligible count. */
+function Observe(d: ObserverDisposition, eligible: nat): ObservationReport
+{
+  match d
+  case ObsHealthy => Reported(eligible)
+  case _ => NoReport
+}
+
+/** The incumbent delivery/authority input — independent of any observation. */
+datatype AuthorityInput = AuthorityInput(admitted: bool)
+datatype DeliveryDecision = Deliver | Deny
+
+/** Incumbent completion/authority decision: a function of the authority input. */
+function DeliverAuthority(a: AuthorityInput): DeliveryDecision
+{
+  if a.admitted then Deliver else Deny
+}
+
+/** The observable allocation view (catalogue segments, grants and length). */
+datatype AllocationView = AllocationView(
+  segments: seq<Segment>,
+  grants: seq<nat>,
+  rendered: nat
+)
+
+function Allocate(items: seq<AddressedItem>, limit: nat): AllocationView
+{
+  var b := BudgetOf(items);
+  AllocationView(RenderSegments(items, limit), EffectiveGrants(b, limit), RenderedLength(b, limit))
+}
+
+/** A paired run result: the allocation view, the optional report and the decision. */
+datatype RunResult = RunResult(
+  view: AllocationView,
+  report: ObservationReport,
+  decision: DeliveryDecision
+)
+
+/**
+ * One run under a chosen observation disposition. The observation is genuinely
+ * wired into the result (its report is a field), so the disposition is not an
+ * ignored parameter — yet the allocation view and the authority decision do
+ * not depend on it.
+ */
+function RunObserved(
+  d: ObserverDisposition,
+  items: seq<AddressedItem>,
+  limit: nat,
+  a: AuthorityInput
+): RunResult
+{
+  RunResult(Allocate(items, limit), Observe(d, |items|), DeliverAuthority(a))
+}
+
+/**
+ * F06-06 — NON-INTERFERENCE: for ANY two independently chosen observation
+ * dispositions, the projected catalogue/identity/grants view and the incumbent
+ * delivery/authority decision are EQUAL for the same admitted roster, limit and
+ * authority input. Only the optional telemetry report may differ.
+ */
+lemma F06_06_ObservationNonInterference(
+  d1: ObserverDisposition,
+  d2: ObserverDisposition,
+  items: seq<AddressedItem>,
+  limit: nat,
+  a: AuthorityInput
+)
+  ensures RunObserved(d1, items, limit, a).view == RunObserved(d2, items, limit, a).view
+  ensures RunObserved(d1, items, limit, a).decision
+    == RunObserved(d2, items, limit, a).decision
+  ensures RunObserved(d1, items, limit, a).view.segments
+    == RenderSegments(items, limit)
+{
+}
+
+/** The observation is genuinely wired: two dispositions CAN produce different reports. */
+lemma F06_06_ObservationIsActuallyWired()
+  ensures Observe(ObsHealthy, 3) == Reported(3)
+  ensures Observe(ObsAbsent, 3) == NoReport
+  ensures Observe(ObsFault, 3) == NoReport
+  ensures Observe(ObsHealthy, 3) != Observe(ObsAbsent, 3)
+  ensures RunObserved(ObsHealthy, [], 0, AuthorityInput(true)).report
+    != RunObserved(ObsAbsent, [], 0, AuthorityInput(true)).report
+{
+}
+
+/** The authority decision depends only on the authority input, never the observer. */
+lemma F06_06_AuthorityIndependentOfObserver(a: AuthorityInput)
+  ensures forall d: ObserverDisposition :: DeliverAuthority(a) == RunObserved(d, [], 0, a).decision
+{
+}
+
+// ===========================================================================
+// ACT-CLINEMM-MPS-06-C2 — F06 proof-adequacy extension (eligibility-linked
+// identity projection, segment/spend/vector tie-together, cross-sequence
+// permutation & rename conservation, unified numeric guard relation).
+// ===========================================================================
+
+// ---------------------------------------------------------------------------
+// F06-01 — eligibility-linked identity/segment projection
+// ---------------------------------------------------------------------------
+
+/**
+ * A catalogue candidate carrying its normalized MPS02 record (the eligibility
+ * relation `InModelCatalog` is NOT assumed — it is the filter) and its budget.
+ */
+datatype CatalogueCandidate = CatalogueCandidate(record: Record, item: BudgetItem)
+
+/** The model-eligible records of a candidate roster, order preserved. */
+function EligibleRecords(cs: seq<CatalogueCandidate>): seq<Record>
+  decreases |cs|
+{
+  if |cs| == 0 then []
+  else if InModelCatalog(cs[0].record) then [cs[0].record] + EligibleRecords(cs[1..])
+  else EligibleRecords(cs[1..])
+}
+
+/** The addressed eligible projection fed to the fair allocator, order preserved. */
+function EligibleAddressed(cs: seq<CatalogueCandidate>): seq<AddressedItem>
+  decreases |cs|
+{
+  if |cs| == 0 then []
+  else if InModelCatalog(cs[0].record) then
+    [AddressedItem(cs[0].record.id, cs[0].item)] + EligibleAddressed(cs[1..])
+  else EligibleAddressed(cs[1..])
+}
+
+/** The record identities, order preserved. */
+function RecordIds(rs: seq<Record>): seq<nat>
+  decreases |rs|
+{
+  if |rs| == 0 then []
+  else [rs[0].id] + RecordIds(rs[1..])
+}
+
+lemma InModelCatalogImplies(r: Record)
+  requires InModelCatalog(r)
+  ensures r.enabled
+  ensures Normalize(r.raw) == NormMode(Ordinary)
+  ensures r.modelAdmitted
+{
+}
+
+/** Every eligible record is in the model catalogue and is enabled/ordinary/admitted. */
+lemma F06_01_EligibleRecordsAreModelCatalog(cs: seq<CatalogueCandidate>)
+  ensures forall r :: r in EligibleRecords(cs) ==> InModelCatalog(r)
+  ensures forall r :: r in EligibleRecords(cs) ==>
+    (r.enabled && Normalize(r.raw) == NormMode(Ordinary) && r.modelAdmitted)
+  decreases |cs|
+{
+  if |cs| > 0 {
+    F06_01_EligibleRecordsAreModelCatalog(cs[1..]);
+    if InModelCatalog(cs[0].record) {
+      InModelCatalogImplies(cs[0].record);
+    }
+  }
+}
+
+/** Disabled, user-only and malformed records are NOT eligible. */
+lemma F06_01_DisabledExcludedFromEligible(r: Record)
+  requires !r.enabled
+  ensures !InModelCatalog(r)
+{
+}
+
+lemma F06_01_UserOnlyExcludedFromEligible(r: Record)
+  requires r.raw == BoolTrue
+  ensures !InModelCatalog(r)
+{
+}
+
+lemma F06_01_MalformedExcludedFromEligible(r: Record)
+  requires r.raw == Malformed
+  ensures !InModelCatalog(r)
+{
+}
+
+/** The eligible-addressed identities are exactly the eligible-record identities. */
+lemma F06_01_EligibleAddressedIdsMatchRecords(cs: seq<CatalogueCandidate>)
+  ensures AddressedIds(EligibleAddressed(cs)) == RecordIds(EligibleRecords(cs))
+  decreases |cs|
+{
+  if |cs| > 0 {
+    F06_01_EligibleAddressedIdsMatchRecords(cs[1..]);
+  }
+}
+
+/**
+ * F06-01 — the emitted segment identity rows are the ELIGIBLE projection: the
+ * renderer emits the eligible identities verbatim (no drop/duplicate/reorder),
+ * in BOTH allocation branches (including a name floor that alone overflows),
+ * and every emitted identity is a model-eligible record's id.
+ */
+lemma F06_01_EmittedIdentitiesAreEligibleProjection(
+  cs: seq<CatalogueCandidate>,
+  limit: nat
+)
+  ensures SegmentIds(RenderSegments(EligibleAddressed(cs), limit))
+    == AddressedIds(EligibleAddressed(cs))
+  ensures SegmentIds(RenderSegments(EligibleAddressed(cs), limit))
+    == RecordIds(EligibleRecords(cs))
+  ensures |RenderSegments(EligibleAddressed(cs), limit)| == |EligibleAddressed(cs)|
+  ensures forall r :: r in EligibleRecords(cs) ==> InModelCatalog(r)
+{
+  F06_01_NoDroppedOrDuplicatedAddress(EligibleAddressed(cs), limit);
+  F06_01_EligibleAddressedIdsMatchRecords(cs);
+  F06_01_EligibleRecordsAreModelCatalog(cs);
+}
+
+// ---------------------------------------------------------------------------
+// F06-02 / F06-03 — segment grant vector, spend and FC1-4 functions tied
+// together at the executable entrypoint
+// ---------------------------------------------------------------------------
+
+/** Sum of a natural-number vector. */
+function SeqSum(xs: seq<nat>): nat
+  decreases |xs|
+{
+  if |xs| == 0 then 0
+  else xs[0] + SeqSum(xs[1..])
+}
+
+/** The grants a rendered segment stream actually emits, order preserved. */
+function SegmentGrants(segs: seq<Segment>): seq<nat>
+  decreases |segs|
+{
+  if |segs| == 0 then []
+  else [segs[0].grant] + SegmentGrants(segs[1..])
+}
+
+lemma BudgetOfLength(items: seq<AddressedItem>)
+  ensures |BudgetOf(items)| == |items|
+  decreases |items|
+{
+  if |items| > 0 {
+    BudgetOfLength(items[1..]);
+  }
+}
+
+lemma EffectiveGrantsFeasible(items: seq<BudgetItem>, limit: nat)
+  requires DescribedOk(items, limit)
+  ensures EffectiveGrants(items, limit) == Grants(items, ExtraPerEntry(items, limit))
+{
+}
+
+lemma EffectiveGrantsInfeasible(items: seq<BudgetItem>, limit: nat)
+  requires !DescribedOk(items, limit)
+  ensures EffectiveGrants(items, limit) == ZeroGrants(|items|)
+{
+}
+
+lemma RenderWithFeasibleMatchesGrants(items: seq<AddressedItem>, extra: nat)
+  ensures SegmentGrants(RenderSegmentsWith(items, true, extra))
+    == Grants(BudgetOf(items), extra)
+  decreases |items|
+{
+  if |items| > 0 {
+    RenderWithFeasibleMatchesGrants(items[1..], extra);
+  }
+}
+
+lemma RenderWithInfeasibleAllZero(items: seq<AddressedItem>, extra: nat)
+  ensures SegmentGrants(RenderSegmentsWith(items, false, extra)) == ZeroGrants(|items|)
+  decreases |items|
+{
+  if |items| > 0 {
+    RenderWithInfeasibleAllZero(items[1..], extra);
+  }
+}
+
+/** F06-03 — the emitted segment grant VECTOR equals the FC1-4 effective vector. */
+lemma F06_02_SegmentGrantsEqualEffective(items: seq<AddressedItem>, limit: nat)
+  ensures SegmentGrants(RenderSegments(items, limit))
+    == EffectiveGrants(BudgetOf(items), limit)
+{
+  var b := BudgetOf(items);
+  BudgetOfLength(items);
+  if DescribedOk(b, limit) {
+    RenderWithFeasibleMatchesGrants(items, ExtraPerEntry(b, limit));
+  } else {
+    RenderWithInfeasibleAllZero(items, 0);
+  }
+}
+
+lemma SeqSumGrantsMatches(items: seq<BudgetItem>, extra: nat)
+  ensures SeqSum(Grants(items, extra)) == SumGrants(items, extra)
+  decreases |items|
+{
+  if |items| > 0 {
+    SeqSumGrantsMatches(items[1..], extra);
+  }
+}
+
+lemma SeqSumZeroGrants(n: nat)
+  ensures SeqSum(ZeroGrants(n)) == 0
+  decreases n
+{
+  if n > 0 {
+    SeqSumZeroGrants(n - 1);
+  }
+}
+
+/** F06-03 — the emitted grant vector's sum equals the fair spend SumGrants. */
+lemma F06_03_EmittedGrantSumTiesToSpend(items: seq<AddressedItem>, limit: nat)
+  ensures SeqSum(SegmentGrants(RenderSegments(items, limit))) ==
+    (if DescribedOk(BudgetOf(items), limit)
+     then SumGrants(BudgetOf(items), ExtraPerEntry(BudgetOf(items), limit))
+     else 0)
+{
+  var b := BudgetOf(items);
+  F06_02_SegmentGrantsEqualEffective(items, limit);
+  if DescribedOk(b, limit) {
+    SeqSumGrantsMatches(b, ExtraPerEntry(b, limit));
+  } else {
+    SeqSumZeroGrants(|b|);
+  }
+}
+
+/** F06-02 — the rendered length ties to floor + separators + described + grants. */
+lemma F06_03_RenderedEqualsFloorPlusSpendParts(items: seq<AddressedItem>, limit: nat)
+  ensures DescribedOk(BudgetOf(items), limit) ==>
+    RenderedLength(BudgetOf(items), limit) ==
+      NameFloor(BudgetOf(items))
+      + M06_SEPARATOR * DescribedCount(BudgetOf(items), ExtraPerEntry(BudgetOf(items), limit))
+      + SumGrants(BudgetOf(items), ExtraPerEntry(BudgetOf(items), limit))
+{
+  var b := BudgetOf(items);
+  if DescribedOk(b, limit) {
+    F06_02_SpendIsSeparatorPlusGrants(b, ExtraPerEntry(b, limit));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// F06-04 — cross-sequence permutation / rename conservation
+// ---------------------------------------------------------------------------
+
+/** A generic additive fold over a per-item measure. */
+function SumF(items: seq<BudgetItem>, f: BudgetItem -> nat): nat
+  decreases |items|
+{
+  if |items| == 0 then 0
+  else f(items[0]) + SumF(items[1..], f)
+}
+
+function AddressLenOf(b: BudgetItem): nat { b.addressLen }
+function KOf(b: BudgetItem): nat { if Demand(b.descLen) > 0 then 1 else 0 }
+
+lemma SumF_EqualsAddressSum(items: seq<BudgetItem>)
+  ensures SumF(items, AddressLenOf) == AddressSum(items)
+  decreases |items|
+{
+  if |items| > 0 {
+    SumF_EqualsAddressSum(items[1..]);
+  }
+}
+
+lemma SumF_EqualsK(items: seq<BudgetItem>)
+  ensures SumF(items, KOf) == K(items)
+  decreases |items|
+{
+  if |items| > 0 {
+    SumF_EqualsK(items[1..]);
+  }
+}
+
+lemma SumF_EqualsReserveSum(items: seq<BudgetItem>)
+  ensures SumF(items, ReserveOne) == ReserveSum(items)
+  decreases |items|
+{
+  if |items| > 0 {
+    SumF_EqualsReserveSum(items[1..]);
+  }
+}
+
+/**
+ * A permutation relation over budget items, expressed by repeated occurrence
+ * removal — it allows DUPLICATE equal records and does NOT assume unique
+ * address lengths. It captures an explicit occurrence matching between the two
+ * sequences.
+ */
+predicate IsPermutation(a: seq<BudgetItem>, b: seq<BudgetItem>)
+  decreases |a|
+{
+  if |a| == 0 then |b| == 0
+  else |b| == |a| && (exists k :: 0 <= k < |b| && b[k] == a[0] && IsPermutation(a[1..], b[0..k] + b[k+1..]))
+}
+
+lemma IsPermutationLength(a: seq<BudgetItem>, b: seq<BudgetItem>)
+  requires IsPermutation(a, b)
+  ensures |a| == |b|
+{
+  if |a| == 0 {
+  } else {
+    var k :| 0 <= k < |b| && b[k] == a[0] && IsPermutation(a[1..], b[0..k] + b[k+1..]);
+  }
+}
+
+lemma SumF_RemoveAt(items: seq<BudgetItem>, k: nat, f: BudgetItem -> nat)
+  requires 0 <= k < |items|
+  ensures SumF(items, f) == f(items[k]) + SumF(items[0..k] + items[k+1..], f)
+  decreases k
+{
+  if k == 0 {
+    assert items[0..0] + items[1..] == items[1..];
+  } else {
+    assert items[0..k] + items[k+1..] == [items[0]] + (items[1..k] + items[k+1..]);
+    assert items[1..k] + items[k+1..] == items[1..][0..k-1] + items[1..][k..];
+    SumF_RemoveAt(items[1..], k - 1, f);
+  }
+}
+
+lemma SumF_IsPermutation(a: seq<BudgetItem>, b: seq<BudgetItem>, f: BudgetItem -> nat)
+  requires IsPermutation(a, b)
+  ensures SumF(a, f) == SumF(b, f)
+  decreases |a|
+{
+  if |a| == 0 {
+  } else {
+    var k :| 0 <= k < |b| && b[k] == a[0] && IsPermutation(a[1..], b[0..k] + b[k+1..]);
+    SumF_RemoveAt(b, k, f);
+    SumF_IsPermutation(a[1..], b[0..k] + b[k+1..], f);
+  }
+}
+
+lemma MemberInRemoveAt(b: seq<BudgetItem>, k: nat, x: BudgetItem)
+  requires 0 <= k < |b|
+  requires x in b
+  requires x != b[k]
+  ensures x in b[0..k] + b[k+1..]
+{
+}
+
+lemma IsPermutation_MemberOfB(a: seq<BudgetItem>, b: seq<BudgetItem>, x: BudgetItem)
+  requires IsPermutation(a, b)
+  requires x in b
+  ensures x in a
+  decreases |a|
+{
+  if |a| == 0 {
+  } else {
+    var k :| 0 <= k < |b| && b[k] == a[0] && IsPermutation(a[1..], b[0..k] + b[k+1..]);
+    if x == b[k] {
+      assert x == a[0];
+    } else {
+      MemberInRemoveAt(b, k, x);
+      IsPermutation_MemberOfB(a[1..], b[0..k] + b[k+1..], x);
+    }
+  }
+}
+
+/**
+ * F06-04 — across two sequences that are an occurrence-matched permutation of
+ * the same (address-length, bounded-demand) item multiset, the name floor, the
+ * reservation, the described count, the feasibility and the roster-wide extra
+ * are ALL equal.
+ */
+lemma F06_04_RosterWideEqualities(a: seq<BudgetItem>, b: seq<BudgetItem>, limit: nat)
+  requires IsPermutation(a, b)
+  ensures NameFloor(a) == NameFloor(b)
+  ensures ReserveSum(a) == ReserveSum(b)
+  ensures K(a) == K(b)
+  ensures AddressSum(a) == AddressSum(b)
+  ensures DescribedOk(a, limit) == DescribedOk(b, limit)
+  ensures ExtraPerEntry(a, limit) == ExtraPerEntry(b, limit)
+{
+  IsPermutationLength(a, b);
+  SumF_EqualsAddressSum(a);
+  SumF_EqualsAddressSum(b);
+  SumF_IsPermutation(a, b, AddressLenOf);
+  SumF_EqualsK(a);
+  SumF_EqualsK(b);
+  SumF_IsPermutation(a, b, KOf);
+  SumF_EqualsReserveSum(a);
+  SumF_EqualsReserveSum(b);
+  SumF_IsPermutation(a, b, ReserveOne);
+  if |a| > 0 {
+    FC1_4_NameFloorIsAddressesPlusSeparators(a);
+    FC1_4_NameFloorIsAddressesPlusSeparators(b);
+  } else {
+    assert |b| == 0;
+  }
+  assert DescribedOk(a, limit) == DescribedOk(b, limit);
+  if DescribedOk(a, limit) {
+    assert ExtraPerEntry(a, limit)
+      == (limit - NameFloor(a) - ReserveSum(a)) / K(a);
+    assert ExtraPerEntry(b, limit)
+      == (limit - NameFloor(b) - ReserveSum(b)) / K(b);
+  } else {
+    assert ExtraPerEntry(a, limit) == 0;
+    assert ExtraPerEntry(b, limit) == 0;
+  }
+}
+
+/**
+ * F06-04 — per-occurrence grant correspondence: every occurrence in the second
+ * sequence has a matched occurrence in the first with the SAME item
+ * (address-length and bounded demand) and the SAME effective grant. This relates
+ * each matched identity/occurrence, not merely sorted grant counts or lengths.
+ */
+lemma F06_04_PerOccurrenceGrantCorrespondence(
+  a: seq<BudgetItem>,
+  b: seq<BudgetItem>,
+  limit: nat,
+  j: nat
+)
+  requires IsPermutation(a, b)
+  requires 0 <= j < |b|
+  requires |EffectiveGrants(a, limit)| == |a|
+  requires |EffectiveGrants(b, limit)| == |b|
+  ensures exists i :: (0 <= i < |a| && a[i] == b[j] && EffectiveGrants(a, limit)[i] == EffectiveGrants(b, limit)[j])
+{
+  IsPermutationLength(a, b);
+  F06_04_RosterWideEqualities(a, b, limit);
+  IsPermutation_MemberOfB(a, b, b[j]);
+  var i :| 0 <= i < |a| && a[i] == b[j];
+  if DescribedOk(a, limit) {
+    var extra := ExtraPerEntry(a, limit);
+    EffectiveGrantsFeasible(a, limit);
+    EffectiveGrantsFeasible(b, limit);
+    FC1_4_GrantsLength(a, extra);
+    FC1_4_GrantsLength(b, extra);
+    F06_03_GrantsAtIndex(a, extra, i);
+    F06_03_GrantsAtIndex(b, ExtraPerEntry(b, limit), j);
+    assert EffectiveGrants(a, limit)[i] == GrantFor(a[i], extra);
+    assert EffectiveGrants(b, limit)[j] == GrantFor(b[j], ExtraPerEntry(b, limit));
+    assert ExtraPerEntry(b, limit) == extra;
+    assert GrantFor(a[i], extra) == GrantFor(b[j], extra);
+  } else {
+    EffectiveGrantsInfeasible(a, limit);
+    EffectiveGrantsInfeasible(b, limit);
+    F06_03_ZeroGrantsLength(|a|);
+    F06_03_ZeroGrantsLength(|b|);
+    F06_03_ZeroGrantsAllZero(|a|, i);
+    F06_03_ZeroGrantsAllZero(|b|, j);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// F06-05 — unified numeric guard validity relation
+// ---------------------------------------------------------------------------
+
+/**
+ * F06-05 — the complete normalized relation: a numeric budget is accepted iff it
+ * is a safe integer inside the inclusive 0..16384 policy (zero included), and
+ * every other numeric input (negative, out of range, non-safe) yields 4096.
+ */
+lemma F06_05_ValidityRelation(value: int, safeInt: bool)
+  ensures NormalizeNumericBudget(RawBudget(value, safeInt)) ==
+    (if safeInt && 0 <= value <= M06_CATALOGUE_CEILING
+     then value as nat
+     else M06_CATALOGUE_DEFAULT)
 {
 }
 
