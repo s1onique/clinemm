@@ -5,12 +5,16 @@ import {
 	type SkillsExecutor,
 	type SkillsExecutorWithMetadata,
 } from "../tools";
+import {
+	listRuleDocumentsFromWatcher,
+	observeRuleSelectionFromWatcher,
+} from "./instruction-document-provenance";
 import { listAvailableRuntimeCommandsFromWatcher } from "./runtime-commands";
 import {
-	sha256HexUtf8,
 	type SkillAttemptOutcome,
 	type SkillExposureRoute,
 	type SkillMaterialVersion,
+	sha256HexUtf8,
 } from "./skill-exposure-telemetry";
 import {
 	isSkillModelAdmissible,
@@ -21,10 +25,6 @@ import type {
 	SkillConfig,
 	UserInstructionConfigWatcher,
 } from "./user-instruction-config-loader";
-import {
-	listRuleDocumentsFromWatcher,
-	observeRuleSelectionFromWatcher,
-} from "./instruction-document-provenance";
 
 type SkillsExecutorMetadataItem = {
 	id: string;
@@ -148,13 +148,15 @@ function listAvailableSkillNames(
 	watcher: UserInstructionConfigWatcher,
 	allowedSkillNames?: ReadonlyArray<string>,
 ): string[] {
-	return getConfiguredSkillsFromWatcher(watcher, allowedSkillNames)
-		// ACT-CLINEMM-MPS-02: the suggestion list is MODEL-facing, so a
-		// disabled OR user-only record is never offered.
-		.filter((skill) => isSkillModelAdmissible(skill))
-		.map((skill) => skill.name.trim())
-		.filter((name) => name.length > 0)
-		.sort((a, b) => a.localeCompare(b));
+	return (
+		getConfiguredSkillsFromWatcher(watcher, allowedSkillNames)
+			// ACT-CLINEMM-MPS-02: the suggestion list is MODEL-facing, so a
+			// disabled OR user-only record is never offered.
+			.filter((skill) => isSkillModelAdmissible(skill))
+			.map((skill) => skill.name.trim())
+			.filter((name) => name.length > 0)
+			.sort((a, b) => a.localeCompare(b))
+	);
 }
 
 /**
@@ -166,7 +168,11 @@ function listAvailableSkillNames(
  * discloses nothing.
  */
 function describeModelChoices(
-	candidates: ReadonlyArray<{ id: string; disabled: boolean; invocationMode?: SkillInvocationMode }>,
+	candidates: ReadonlyArray<{
+		id: string;
+		disabled: boolean;
+		invocationMode?: SkillInvocationMode;
+	}>,
 ): string {
 	const offered = candidates
 		.filter((candidate) => isSkillModelAdmissible(candidate))
@@ -175,14 +181,44 @@ function describeModelChoices(
 	return offered.length > 0 ? ` Use one of: ${offered.join(", ")}` : "";
 }
 
+/**
+ * ACT-CLINEMM-MPS-04-C1 (R05): the TYPED outcome of ONE resolution.
+ *
+ * The refusal branches of `resolveSkillRecord` are the only places that know
+ * WHICH refusal they produced, so the classified outcome is carried as TYPED
+ * DATA from the branch that decided it. The incumbent public error text is
+ * produced by that same branch and is NEVER parsed: substring matching on
+ * error prose would silently reclassify an outcome the moment the prose
+ * changes, and it would misclassify a provider that returned denial-looking
+ * text successfully.
+ */
+type SkillResolution =
+	| {
+			readonly kind: "selected";
+			readonly id: string;
+			readonly skill: SkillConfig;
+	  }
+	| {
+			readonly kind: "refused";
+			readonly outcome: SkillAttemptOutcome;
+			readonly error: string;
+	  };
+
+function refusal(
+	outcome: SkillAttemptOutcome,
+	error: string,
+): Extract<SkillResolution, { kind: "refused" }> {
+	return { kind: "refused", outcome, error };
+}
+
 function resolveSkillRecord(
 	watcher: UserInstructionConfigWatcher,
 	requestedSkill: string,
 	allowedSkillNames?: ReadonlyArray<string>,
-): { id: string; skill: SkillConfig } | { error: string } {
+): SkillResolution {
 	const normalized = normalizeSkillToken(requestedSkill);
 	if (!normalized) {
-		return { error: "Missing skill name." };
+		return refusal("failed", "Missing skill name.");
 	}
 
 	const configuredSkills = getConfiguredSkillsFromWatcher(
@@ -193,19 +229,21 @@ function resolveSkillRecord(
 	if (exact) {
 		const { skill } = exact;
 		if (skill.disabled === true) {
-			return {
-				error: `Skill "${skill.name}" is configured but disabled.`,
-			};
+			return refusal(
+				"disabled",
+				`Skill "${skill.name}" is configured but disabled.`,
+			);
 		}
 		// ACT-CLINEMM-MPS-02: a user-only skill is refused on the MODEL
 		// channel. The refusal returns no body and does not fall through to a
 		// same-named record from another source.
 		if (isUserOnlySkillInvocation(exact.invocationMode)) {
-			return {
-				error: `Skill "${skill.name}" is available only through an explicit user invocation.`,
-			};
+			return refusal(
+				"denied-user-only",
+				`Skill "${skill.name}" is available only through an explicit user invocation.`,
+			);
 		}
-		return { id: exact.id, skill };
+		return { kind: "selected", id: exact.id, skill };
 	}
 
 	const bareName = normalized.includes(":")
@@ -226,11 +264,12 @@ function resolveSkillRecord(
 		// ACT-CLINEMM-MPS-02: the bare-name route must NOT redirect a denied
 		// user-only identity to a different same-name record.
 		if (!isSkillModelAdmissible(enabledSuffixMatches[0])) {
-			return {
-				error: `Skill "${skill.name}" is available only through an explicit user invocation.`,
-			};
+			return refusal(
+				"denied-user-only",
+				`Skill "${skill.name}" is available only through an explicit user invocation.`,
+			);
 		}
-		return { id, skill };
+		return { kind: "selected", id, skill };
 	}
 	if (enabledSuffixMatches.length > 1) {
 		// ACT-CLINEMM-MPS-02-C1: the ambiguity is decided over the COMPLETE
@@ -239,59 +278,34 @@ function resolveSkillRecord(
 		// restricted identity is never emitted as a candidate choice, and the
 		// result stays ambiguous — it never silently selects the ordinary
 		// alternative.
-		return {
-			error: `Skill "${requestedSkill}" is ambiguous.${describeModelChoices(enabledSuffixMatches)}`,
-		};
+		return refusal(
+			"ambiguous",
+			`Skill "${requestedSkill}" is ambiguous.${describeModelChoices(enabledSuffixMatches)}`,
+		);
 	}
 	if (suffixMatches.length === 1) {
 		const { skill } = suffixMatches[0];
-		return {
-			error: `Skill "${skill.name}" is configured but disabled.`,
-		};
+		return refusal(
+			"disabled",
+			`Skill "${skill.name}" is configured but disabled.`,
+		);
 	}
 	if (suffixMatches.length > 1) {
 		// Every enabled candidate is absent: whatever matched here is disabled
 		// and/or restricted, so no model-facing choice may be offered at all.
-		return {
-			error: `Skill "${requestedSkill}" is ambiguous, and all matches are disabled.`,
-		};
+		return refusal(
+			"ambiguous",
+			`Skill "${requestedSkill}" is ambiguous, and all matches are disabled.`,
+		);
 	}
 
 	const available = listAvailableSkillNames(watcher, allowedSkillNames);
-	return {
-		error:
-			available.length > 0
-				? `Skill "${requestedSkill}" not found. Available skills: ${available.join(", ")}`
-				: "No skills are currently available.",
-	};
-}
-
-/**
- * ACT-CLINEMM-MPS-04: classify the OUTCOME of one resolution WITHOUT touching
- * the incumbent text. Returns the canonical id on a successful resolution so a
- * caller can bind a material version, and the classified attempt outcome
- * otherwise. The error text is produced by the EXISTING path and never parsed.
- */
-function classifyResolution(
-	resolved: { id: string; skill: SkillConfig } | { error: string },
-): { outcome: SkillAttemptOutcome; id?: string; skill?: SkillConfig } {
-	if (!("error" in resolved)) {
-		return { outcome: "selected", id: resolved.id, skill: resolved.skill };
-	}
-	const text = resolved.error;
-	if (text.includes("available only through an explicit user invocation")) {
-		return { outcome: "denied-user-only" };
-	}
-	if (text.includes("is ambiguous")) {
-		return { outcome: "ambiguous" };
-	}
-	if (text.includes("is configured but disabled")) {
-		return { outcome: "disabled" };
-	}
-	if (text.includes("not found") || text.includes("No skills are currently available")) {
-		return { outcome: "not-found" };
-	}
-	return { outcome: "failed" };
+	return refusal(
+		"not-found",
+		available.length > 0
+			? `Skill "${requestedSkill}" not found. Available skills: ${available.join(", ")}`
+			: "No skills are currently available.",
+	);
 }
 
 /** The source category of a skill record for the material version identity. */
@@ -336,24 +350,20 @@ export function createUserInstructionSkillsExecutor(
 	const executor: SkillsExecutorWithMetadata = (async (skillName, args) => {
 		await watcherReady;
 		const resolved = resolveSkillRecord(watcher, skillName, allowedSkillNames);
-		const classified = classifyResolution(resolved);
-		if ("error" in resolved) {
+		if (resolved.kind === "refused") {
+			// ACT-CLINEMM-MPS-04-C1 (R05): the outcome is the TYPED refusal the
+			// deciding branch produced — never re-derived from the prose.
 			recordSafely(() =>
 				observer?.observedAttempt({
 					origin: "model",
 					route: "direct",
-					outcome: classified.outcome,
+					outcome: resolved.outcome,
 				}),
 			);
 			return resolved.error;
 		}
 
 		const { id, skill } = resolved;
-		const version: SkillMaterialVersion = {
-			id,
-			source: skillSourceCategory(skill),
-			digest: sha256HexUtf8(skill.instructions ?? ""),
-		};
 		if (runningSkills.has(id)) {
 			recordSafely(() =>
 				observer?.observedAttempt({
@@ -368,14 +378,27 @@ export function createUserInstructionSkillsExecutor(
 		runningSkills.add(id);
 		try {
 			const material = formatSkillInvocation(skill, args);
+			// ACT-CLINEMM-MPS-04-C1 (R01): ALL telemetry-only work — the
+			// SHA-256 of the instruction body, the version record and both
+			// observer calls — lives INSIDE the OPTIONAL, failure-isolated
+			// boundary. With no observer attached the material is returned
+			// without hashing, allocating observation material or doing any
+			// other telemetry-only work, and an observer or digest fault can
+			// never change the returned text.
 			recordSafely(() => {
-				observer?.observedAttempt({
+				if (!observer) return;
+				const version: SkillMaterialVersion = {
+					id,
+					source: skillSourceCategory(skill),
+					digest: sha256HexUtf8(skill.instructions ?? ""),
+				};
+				observer.observedAttempt({
 					origin: "model",
 					route: "direct",
 					outcome: "selected",
 					version,
 				});
-				observer?.observedLoad({ version });
+				observer.observedLoad({ version });
 			});
 			return material;
 		} finally {

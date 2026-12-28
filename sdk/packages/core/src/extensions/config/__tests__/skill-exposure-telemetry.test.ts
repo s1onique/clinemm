@@ -6,11 +6,11 @@ import { describe, expect, it } from "vitest";
 
 import {
 	renderSkillExposureSection,
-	sha256HexUtf8,
 	SkillExposureAccumulator,
 	SkillExposureRegistry,
-	skillVersionKey,
 	type SkillMaterialVersion,
+	sha256HexUtf8,
+	skillVersionKey,
 } from "../skill-exposure-telemetry";
 
 const V = (id: string, source: string, body: string): SkillMaterialVersion => ({
@@ -22,7 +22,15 @@ const V = (id: string, source: string, body: string): SkillMaterialVersion => ({
 describe("skill-exposure accumulator — vocabulary and accounting", () => {
 	it("E01 catalogue metadata only — no load, no exposure; a fully observed no-skill task is an explicit zero", () => {
 		const acc = new SkillExposureAccumulator("scope-1");
-		acc.recordDiscovery({ scopeId: "scope-1", modelAddressable: ["alpha", "beta"], userOnly: ["gamma"] });
+		acc.recordDiscovery({
+			scopeId: "scope-1",
+			modelAddressable: ["alpha", "beta"],
+			userOnly: ["gamma"],
+		});
+		// ACT-CLINEMM-MPS-04-C1 (R02): completeness is AN ASSERTED WINDOW, never
+		// a default. Only the host-owned seam that observed the declared window
+		// may declare it complete.
+		acc.declareCompleteWindow();
 		const snap = acc.project();
 		expect(snap.coverage).toBe("complete");
 		expect(snap.available).toEqual({ modelAddressable: 2, userOnly: 1 });
@@ -30,6 +38,71 @@ describe("skill-exposure accumulator — vocabulary and accounting", () => {
 		expect(snap.totals.loaded).toBe(0);
 		expect(snap.totals.distinctExposedVersions).toBe(0);
 		expect(snap.versions).toEqual([]);
+	});
+
+	it("R02 a FRESH scope is UNKNOWN (unavailable), never a false exact complete window", () => {
+		const acc = new SkillExposureAccumulator("scope-1");
+		acc.recordDiscovery({
+			scopeId: "scope-1",
+			modelAddressable: ["alpha"],
+			userOnly: [],
+		});
+		acc.recordLoad({ version: V("alpha", "repository", "A") });
+		const snap = acc.project();
+		// Nothing declared the observation window complete.
+		expect(snap.coverage).toBe("unavailable");
+		expect(renderSkillExposureSection(snap)).toContain("NOT zero");
+	});
+
+	it("R02 an OVERSIZED identity is an OMISSION: it is never stored and coverage degrades to partial", () => {
+		const acc = new SkillExposureAccumulator("scope-1");
+		acc.declareCompleteWindow();
+		acc.recordLoad({ version: V("alpha", "repository", "A") });
+		const huge = "x".repeat(400);
+		acc.recordLoad({
+			version: { id: huge, source: "repository", digest: huge },
+		});
+		const snap = acc.project();
+		expect(snap.coverage).toBe("partial");
+		expect(snap.overflow).toBeGreaterThan(0);
+		expect(snap.versions.map((row) => row.id)).toEqual(["alpha"]);
+	});
+
+	it("R06 a load OCCURRENCE is idempotent by its own identity and never inflates the count", () => {
+		const acc = new SkillExposureAccumulator("scope-1");
+		acc.declareCompleteWindow();
+		const version = V("alpha", "repository", "A");
+		acc.recordLoad({ loadId: "load-1", version });
+		acc.recordLoad({ loadId: "load-1", version });
+		acc.recordLoad({ loadId: "load-1", version });
+		expect(acc.project().totals.loaded).toBe(1);
+		acc.recordLoad({ loadId: "load-2", version });
+		expect(acc.project().totals.loaded).toBe(2);
+	});
+
+	it("R06 the TERMINAL CUT is frozen: a late event can neither change the emitted snapshot nor reopen the scope", () => {
+		const acc = new SkillExposureAccumulator("scope-1");
+		acc.declareCompleteWindow();
+		acc.recordLoad({ version: V("alpha", "repository", "A") });
+		const frozen = acc.freeze();
+		expect(acc.isRetired()).toBe(true);
+		const before = JSON.stringify(frozen);
+		acc.recordLoad({ version: V("alpha", "repository", "A") });
+		acc.recordRequestExposure({
+			requestId: "late",
+			versions: [V("alpha", "repository", "A")],
+		});
+		acc.recordAttempt({
+			attemptId: "late-a",
+			origin: "model",
+			route: "direct",
+			outcome: "selected",
+			version: V("alpha", "repository", "A"),
+		});
+		expect(JSON.stringify(acc.project())).toBe(before);
+		expect(JSON.stringify(acc.freeze())).toBe(before);
+		expect(acc.project().totals.loaded).toBe(1);
+		expect(acc.project().totals.uniqueRequestsWithSkillMaterial).toBe(0);
 	});
 
 	it("E06 the same skill counts ONCE in one request; the global request union is not the per-skill sum", () => {
@@ -40,10 +113,14 @@ describe("skill-exposure accumulator — vocabulary and accounting", () => {
 		acc.recordRequestExposure({ requestId: "r2", versions: [a] });
 		const snap = acc.project();
 		expect(snap.totals.uniqueRequestsWithSkillMaterial).toBe(2);
-		const rows = Object.fromEntries(snap.versions.map((v) => [v.id, v.requestsExposed]));
+		const rows = Object.fromEntries(
+			snap.versions.map((v) => [v.id, v.requestsExposed]),
+		);
 		expect(rows.alpha).toBe(2);
 		expect(rows.beta).toBe(1);
-		expect(rows.alpha + rows.beta).not.toBe(snap.totals.uniqueRequestsWithSkillMaterial);
+		expect(rows.alpha + rows.beta).not.toBe(
+			snap.totals.uniqueRequestsWithSkillMaterial,
+		);
 	});
 
 	it("E06 duplicate request delivery is idempotent", () => {
@@ -93,7 +170,11 @@ describe("skill-exposure accumulator — vocabulary and accounting", () => {
 			outcome: "selected",
 			version: V("alpha", "repository", "A"),
 		});
-		acc.recordRequestExposure({ scopeId: "scope-2", requestId: "r1", versions: [V("alpha", "repository", "A")] });
+		acc.recordRequestExposure({
+			scopeId: "scope-2",
+			requestId: "r1",
+			versions: [V("alpha", "repository", "A")],
+		});
 		expect(acc.project().totals.attempts).toBe(0);
 		expect(acc.project().totals.uniqueRequestsWithSkillMaterial).toBe(0);
 	});
@@ -119,11 +200,19 @@ describe("skill-exposure accumulator — vocabulary and accounting", () => {
 			maxRequests: 1,
 			maxAttributedAttempts: 1,
 		});
-		tiny.recordRequestExposure({ requestId: "r1", versions: [V("alpha", "repository", "A")] });
-		tiny.recordRequestExposure({ requestId: "r2", versions: [V("beta", "repository", "B")] });
+		tiny.recordRequestExposure({
+			requestId: "r1",
+			versions: [V("alpha", "repository", "A")],
+		});
+		tiny.recordRequestExposure({
+			requestId: "r2",
+			versions: [V("beta", "repository", "B")],
+		});
 		expect(tiny.project().coverage).toBe("partial");
 		expect(tiny.project().overflow).toBeGreaterThan(0);
-		expect(renderSkillExposureSection(tiny.project())).toContain("OBSERVED LOWER BOUNDS");
+		expect(renderSkillExposureSection(tiny.project())).toContain(
+			"OBSERVED LOWER BOUNDS",
+		);
 
 		const off = new SkillExposureAccumulator("scope-1");
 		off.markDisabled();
@@ -138,12 +227,23 @@ describe("skill-exposure accumulator — vocabulary and accounting", () => {
 
 	it("E07 the registry isolates scopes and never merges an evicted scope", () => {
 		const reg = new SkillExposureRegistry(2);
-		reg.accumulatorFor("scope-1").recordLoad({ version: V("alpha", "repository", "A") });
-		reg.accumulatorFor("scope-2").recordLoad({ version: V("beta", "repository", "B") });
-		reg.accumulatorFor("scope-3").recordLoad({ version: V("gamma", "repository", "C") });
+		reg
+			.accumulatorFor("scope-1")
+			.recordLoad({ version: V("alpha", "repository", "A") });
+		reg
+			.accumulatorFor("scope-2")
+			.recordLoad({ version: V("beta", "repository", "B") });
+		reg
+			.accumulatorFor("scope-3")
+			.recordLoad({ version: V("gamma", "repository", "C") });
 		const fresh = reg.accumulatorFor("scope-1");
 		expect(fresh.project().totals.loaded).toBe(0);
-		expect(reg.accumulatorFor("scope-3").project().versions.map((v) => v.id)).toEqual(["gamma"]);
+		expect(
+			reg
+				.accumulatorFor("scope-3")
+				.project()
+				.versions.map((v) => v.id),
+		).toEqual(["gamma"]);
 	});
 
 	it("E05 a load with no exposure witness reports load but zero exposure (no implicit load->exposure rule)", () => {

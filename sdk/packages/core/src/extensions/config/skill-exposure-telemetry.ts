@@ -48,7 +48,11 @@ export const SKILL_EXPOSURE_SCHEMA_VERSION = 1 as const;
  * is a POSITIVE "the observer was switched off", and `partial` means the counts
  * are honest OBSERVED LOWER BOUNDS that the snapshot also marks as such.
  */
-export type SkillExposureCoverage = "complete" | "partial" | "unavailable" | "disabled";
+export type SkillExposureCoverage =
+	| "complete"
+	| "partial"
+	| "unavailable"
+	| "disabled";
 
 /** Who caused an attempt: the model's own tool call, or an explicit user. */
 export type SkillInvocationOrigin = "model" | "user";
@@ -103,6 +107,22 @@ export const SKILL_EXPOSURE_LIMITS = {
 	maxRequests: 2048,
 	/** Per-origin attempts retained with an attributable identity. */
 	maxAttributedAttempts: 1024,
+	/** Distinct LOAD occurrences retained with an attributable identity. */
+	maxLoads: 512,
+	/**
+	 * ACT-CLINEMM-MPS-04-C1 (R02): the maximum length of any identity string
+	 * (canonical id, source category, digest). An oversized string is REJECTED
+	 * and counted as an omission — it never enters a collection, so hashing,
+	 * storage and projection work stay bounded by the declared limits.
+	 */
+	maxKeyChars: 256,
+	/**
+	 * ACT-CLINEMM-MPS-04-C1 (R02): the saturation ceiling for every counter.
+	 * Reaching it is an OMISSION (coverage downgrades to `partial`), so an
+	 * arrival-dependent arithmetic overflow can never be projected as an exact
+	 * total.
+	 */
+	maxCounter: 1_000_000_000,
 } as const;
 
 export interface SkillExposureLimits {
@@ -110,6 +130,25 @@ export interface SkillExposureLimits {
 	readonly maxVersions: number;
 	readonly maxRequests: number;
 	readonly maxAttributedAttempts: number;
+	readonly maxLoads: number;
+	readonly maxKeyChars: number;
+	readonly maxCounter: number;
+}
+
+/**
+ * ACT-CLINEMM-MPS-04-C1 (R02): a checked, saturating increment. Returns the
+ * incremented value and whether the ceiling was reached; a saturated counter is
+ * an OMISSION, never an exact total.
+ */
+function saturatingIncrement(
+	value: number,
+	cap: number,
+): { readonly next: number; readonly saturated: boolean } {
+	if (!Number.isSafeInteger(value) || value < 0) {
+		return { next: cap, saturated: true };
+	}
+	if (value >= cap) return { next: cap, saturated: true };
+	return { next: value + 1, saturated: false };
 }
 
 /** SHA-256 over the exact observed instruction content (UTF-8, lowercase hex). */
@@ -202,8 +241,8 @@ export interface SkillExposureSnapshot {
 export class SkillExposureAccumulator {
 	readonly scopeId: string;
 	private readonly limits: SkillExposureLimits;
-	private coverage: SkillExposureCoverage;
 	private positivelyDisabled = false;
+	private windowDeclared = false;
 	private readonly modelAddressableAvailable = new Set<string>();
 	private readonly userOnlyAvailable = new Set<string>();
 	private discoveryObserved = false;
@@ -212,31 +251,57 @@ export class SkillExposureAccumulator {
 	private readonly modelAttempts = emptyCounters();
 	private readonly userAttempts = emptyCounters();
 	private readonly attributedAttemptIds = new Set<string>();
+	private readonly loadIds = new Set<string>();
 	private readonly requestIds = new Set<string>();
 	private readonly requestsWithMaterial = new Set<string>();
 	private overflowCount = 0;
+	private frozen: SkillExposureSnapshot | null = null;
 
-	constructor(scopeId: string, limits: SkillExposureLimits = SKILL_EXPOSURE_LIMITS) {
+	constructor(scopeId: string, limits: Partial<SkillExposureLimits> = {}) {
 		this.scopeId = scopeId;
-		this.limits = limits;
-		this.coverage = "complete";
+		// Every declared bound falls back to the pinned default, so a caller can
+		// narrow ONE bound without having to restate the whole limit set.
+		this.limits = { ...SKILL_EXPOSURE_LIMITS, ...limits };
+	}
+
+	/**
+	 * ACT-CLINEMM-MPS-04-C1 (R02): coverage is DERIVED, never assumed.
+	 *
+	 * A freshly created scope — and any scope whose declared observation window
+	 * was never asserted COMPLETE over its declared routes — reports
+	 * `unavailable`, so a partially observed scope can never project exact
+	 * totals by default. Any saturated counter or rejected oversized identity is
+	 * an OMISSION, which downgrades the coverage to `partial` for good.
+	 */
+	private windowCoverage(): SkillExposureCoverage {
+		if (this.positivelyDisabled) return "disabled";
+		if (this.overflowCount > 0) return "partial";
+		return this.windowDeclared ? "complete" : "unavailable";
+	}
+
+	/**
+	 * ACT-CLINEMM-MPS-04-C1 (R02): the host-owned seam asserts that the DECLARED
+	 * observation window over its declared routes was covered completely.
+	 */
+	declareCompleteWindow(): void {
+		if (this.positivelyDisabled || this.frozen) return;
+		this.windowDeclared = true;
 	}
 
 	/** Positively disable the observer for this scope (distinct from unknown). */
 	markDisabled(): void {
 		this.positivelyDisabled = true;
-		this.coverage = "disabled";
 	}
 
+	/** Record one OMISSION (capacity, saturation or rejected identity). */
 	private downgrade(): void {
 		this.overflowCount += 1;
-		if (this.coverage === "complete") this.coverage = "partial";
 	}
 
-	/** Mark the scope's observation window as unavailable (not a zero). */
+	/** Withdraw any declared completeness: the window is unknown again. */
 	markUnavailable(): void {
-		if (this.positivelyDisabled) return;
-		this.coverage = "unavailable";
+		if (this.positivelyDisabled || this.frozen) return;
+		this.windowDeclared = false;
 	}
 
 	/** Whether a discovery snapshot was observed at all. */
@@ -246,7 +311,24 @@ export class SkillExposureAccumulator {
 
 	/** The effective coverage, considering positive disable first. */
 	effectiveCoverage(): SkillExposureCoverage {
-		return this.positivelyDisabled ? "disabled" : this.coverage;
+		return this.windowCoverage();
+	}
+
+	/** ACT-CLINEMM-MPS-04-C1 (R06): whether the terminal cut was already taken. */
+	isRetired(): boolean {
+		return this.frozen !== null;
+	}
+
+	/**
+	 * ACT-CLINEMM-MPS-04-C1 (R02): a bounded identity string, or `null` when the
+	 * value is not a non-empty string within `maxKeyChars`. An oversized value is
+	 * an OMISSION: it is counted and never stored.
+	 */
+	private boundedKey(value: unknown): string | null {
+		if (typeof value !== "string") return null;
+		if (value.length === 0 || value.length > this.limits.maxKeyChars)
+			return null;
+		return value;
 	}
 
 	/**
@@ -259,29 +341,48 @@ export class SkillExposureAccumulator {
 		readonly modelAddressable: ReadonlyArray<string>;
 		readonly userOnly: ReadonlyArray<string>;
 	}): void {
-		if (this.positivelyDisabled) return;
-		if (snapshot.scopeId !== undefined && snapshot.scopeId !== this.scopeId) return;
+		if (this.positivelyDisabled || this.frozen) return;
+		if (snapshot.scopeId !== undefined && snapshot.scopeId !== this.scopeId)
+			return;
 		this.discoveryObserved = true;
 		for (const id of snapshot.modelAddressable) {
-			if (id.length === 0) continue;
-			if (this.modelAddressableAvailable.size >= this.limits.maxAvailable) {
-				if (!this.modelAddressableAvailable.has(id)) this.downgrade();
+			const key = this.boundedKey(id);
+			if (key === null) {
+				this.downgrade();
 				continue;
 			}
-			this.modelAddressableAvailable.add(id);
+			if (this.modelAddressableAvailable.size >= this.limits.maxAvailable) {
+				if (!this.modelAddressableAvailable.has(key)) this.downgrade();
+				continue;
+			}
+			this.modelAddressableAvailable.add(key);
 		}
 		for (const id of snapshot.userOnly) {
-			if (id.length === 0) continue;
-			if (this.userOnlyAvailable.size >= this.limits.maxAvailable) {
-				if (!this.userOnlyAvailable.has(id)) this.downgrade();
+			const key = this.boundedKey(id);
+			if (key === null) {
+				this.downgrade();
 				continue;
 			}
-			this.userOnlyAvailable.add(id);
+			if (this.userOnlyAvailable.size >= this.limits.maxAvailable) {
+				if (!this.userOnlyAvailable.has(key)) this.downgrade();
+				continue;
+			}
+			this.userOnlyAvailable.add(key);
 		}
 	}
 
 	private ensureVersion(version: SkillMaterialVersion): VersionRecord | null {
-		const key = skillVersionKey(version);
+		// ACT-CLINEMM-MPS-04-C1 (R02): an identity outside the declared bounds is
+		// an OMISSION — it is counted and never stored.
+		const id = this.boundedKey(version.id);
+		const source = this.boundedKey(version.source);
+		const digest = this.boundedKey(version.digest);
+		if (id === null || source === null || digest === null) {
+			this.downgrade();
+			return null;
+		}
+		const bounded: SkillMaterialVersion = { id, source, digest };
+		const key = skillVersionKey(bounded);
 		const existing = this.versions.get(key);
 		if (existing) return existing;
 		if (this.versions.size >= this.limits.maxVersions) {
@@ -289,9 +390,9 @@ export class SkillExposureAccumulator {
 			return null;
 		}
 		const record: VersionRecord = {
-			id: version.id,
-			source: version.source,
-			digest: version.digest,
+			id,
+			source,
+			digest,
 			calls: 0,
 			loads: 0,
 			exposedRequests: new Set<string>(),
@@ -300,12 +401,28 @@ export class SkillExposureAccumulator {
 		return record;
 	}
 
-	private bumpOrigin(counters: AttemptCounters, origin: SkillInvocationOrigin): void {
-		counters.byOrigin.set(origin, (counters.byOrigin.get(origin) ?? 0) + 1);
+	private bumpOrigin(
+		counters: AttemptCounters,
+		origin: SkillInvocationOrigin,
+	): void {
+		const next = saturatingIncrement(
+			counters.byOrigin.get(origin) ?? 0,
+			this.limits.maxCounter,
+		);
+		if (next.saturated) this.downgrade();
+		counters.byOrigin.set(origin, next.next);
 	}
 
-	private bumpOutcome(counters: AttemptCounters, outcome: SkillAttemptOutcome): void {
-		counters.byOutcome.set(outcome, (counters.byOutcome.get(outcome) ?? 0) + 1);
+	private bumpOutcome(
+		counters: AttemptCounters,
+		outcome: SkillAttemptOutcome,
+	): void {
+		const next = saturatingIncrement(
+			counters.byOutcome.get(outcome) ?? 0,
+			this.limits.maxCounter,
+		);
+		if (next.saturated) this.downgrade();
+		counters.byOutcome.set(outcome, next.next);
 	}
 
 	/**
@@ -324,10 +441,11 @@ export class SkillExposureAccumulator {
 		readonly outcome: SkillAttemptOutcome;
 		readonly version?: SkillMaterialVersion;
 	}): void {
-		if (this.positivelyDisabled) return;
+		if (this.positivelyDisabled || this.frozen) return;
 		if (input.scopeId !== undefined && input.scopeId !== this.scopeId) return;
-		const attemptId = input.attemptId !== undefined && input.attemptId.length > 0 ? input.attemptId : undefined;
-		if (attemptId !== undefined) {
+		const attemptId =
+			input.attemptId !== undefined ? this.boundedKey(input.attemptId) : null;
+		if (attemptId !== null) {
 			if (this.attributedAttemptIds.has(attemptId)) return;
 			if (this.attributedAttemptIds.size >= this.limits.maxAttributedAttempts) {
 				this.downgrade();
@@ -347,19 +465,49 @@ export class SkillExposureAccumulator {
 			: this.unattributedAttempts;
 		this.bumpOutcome(counters, input.outcome);
 		this.bumpOrigin(counters, input.origin);
-		if (record) record.calls += 1;
+		if (record) {
+			const next = saturatingIncrement(record.calls, this.limits.maxCounter);
+			if (next.saturated) this.downgrade();
+			record.calls = next.next;
+		}
 	}
 
 	/**
 	 * Record a SUCCESSFUL material load. Distinct from a call: a load is produced
 	 * only when the instruction material was successfully resolved/formatted.
 	 * Exposure is NOT implied by a load — it has its own witness.
+	 *
+	 * ACT-CLINEMM-MPS-04-C1 (R06): a load is an OCCURRENCE, not a counter
+	 * increment. When the caller supplies the incumbent `loadId` a repeat of the
+	 * SAME identity is idempotent, so duplicate load notifications (wrapper and
+	 * executor boundaries, duplicate callbacks) never inflate the count.
 	 */
-	recordLoad(input: { readonly scopeId?: string; readonly version: SkillMaterialVersion }): void {
-		if (this.positivelyDisabled) return;
+	recordLoad(input: {
+		readonly scopeId?: string;
+		readonly loadId?: string;
+		readonly version: SkillMaterialVersion;
+	}): void {
+		if (this.positivelyDisabled || this.frozen) return;
 		if (input.scopeId !== undefined && input.scopeId !== this.scopeId) return;
+		if (input.loadId !== undefined) {
+			const loadId = this.boundedKey(input.loadId);
+			if (loadId === null) {
+				this.downgrade();
+				return;
+			}
+			if (this.loadIds.has(loadId)) return;
+			if (this.loadIds.size >= this.limits.maxLoads) {
+				this.downgrade();
+				return;
+			}
+			this.loadIds.add(loadId);
+		}
 		const record = this.ensureVersion(input.version);
-		if (record) record.loads += 1;
+		if (record) {
+			const next = saturatingIncrement(record.loads, this.limits.maxCounter);
+			if (next.saturated) this.downgrade();
+			record.loads = next.next;
+		}
 	}
 
 	/**
@@ -377,15 +525,21 @@ export class SkillExposureAccumulator {
 		readonly requestId: string;
 		readonly versions: ReadonlyArray<SkillMaterialVersion>;
 	}): void {
-		if (this.positivelyDisabled) return;
+		if (this.positivelyDisabled || this.frozen) return;
 		if (input.scopeId !== undefined && input.scopeId !== this.scopeId) return;
-		if (input.requestId.length === 0) return;
-		if (this.requestIds.has(input.requestId)) return; // idempotent re-delivery
+		const requestId = this.boundedKey(input.requestId);
+		if (requestId === null) {
+			// An empty/oversized request identity is an OMISSION, never a silent
+			// exact count.
+			this.downgrade();
+			return;
+		}
+		if (this.requestIds.has(requestId)) return; // idempotent re-delivery
 		if (this.requestIds.size >= this.limits.maxRequests) {
 			this.downgrade();
 			return;
 		}
-		this.requestIds.add(input.requestId);
+		this.requestIds.add(requestId);
 		let any = false;
 		const seen = new Set<string>();
 		for (const version of input.versions) {
@@ -394,19 +548,39 @@ export class SkillExposureAccumulator {
 			seen.add(key);
 			const record = this.ensureVersion(version);
 			if (!record) continue;
-			record.exposedRequests.add(input.requestId);
+			record.exposedRequests.add(requestId);
 			any = true;
 		}
-		if (any) this.requestsWithMaterial.add(input.requestId);
+		if (any) this.requestsWithMaterial.add(requestId);
+	}
+
+	/**
+	 * ACT-CLINEMM-MPS-04-C1 (R06): take the TERMINAL CUT.
+	 *
+	 * The projected snapshot becomes IMMUTABLE: it is emitted once at the
+	 * incumbent terminal publication cut and every later event is FENCED — it can
+	 * neither change the emitted snapshot nor reconstitute a fresh `complete`
+	 * scope. The first cut is the only cut.
+	 */
+	freeze(): SkillExposureSnapshot {
+		if (this.frozen) return this.frozen;
+		this.frozen = this.projectInternal();
+		return this.frozen;
 	}
 
 	/**
 	 * Project the observed facts into ONE canonical structured snapshot. A PURE
 	 * function of the accumulated state: iteration is sorted by a deterministic
 	 * key, so equivalent observation sets produce byte-identical snapshots
-	 * regardless of callback arrival order.
+	 * regardless of callback arrival order. After the terminal cut the FROZEN
+	 * snapshot is returned unchanged.
 	 */
 	project(): SkillExposureSnapshot {
+		if (this.frozen) return this.frozen;
+		return this.projectInternal();
+	}
+
+	private projectInternal(): SkillExposureSnapshot {
 		const coverage = this.effectiveCoverage();
 		const versions: SkillExposureVersionRow[] = [...this.versions.values()]
 			.map((record) => ({
@@ -432,7 +606,10 @@ export class SkillExposureAccumulator {
 			const count = sumOutcome(outcome);
 			if (count > 0) attemptsByOutcome[outcome] = count;
 		}
-		const totalAttempts = SKILL_ATTEMPT_OUTCOMES.reduce((sum, outcome) => sum + sumOutcome(outcome), 0);
+		const totalAttempts = SKILL_ATTEMPT_OUTCOMES.reduce(
+			(sum, outcome) => sum + sumOutcome(outcome),
+			0,
+		);
 		return {
 			schemaVersion: SKILL_EXPOSURE_SCHEMA_VERSION,
 			scopeId: this.scopeId,
@@ -448,7 +625,9 @@ export class SkillExposureAccumulator {
 				selected: sumOutcome("selected"),
 				loaded: versions.reduce((sum, row) => sum + row.loads, 0),
 				distinctLoadedVersions: versions.filter((row) => row.loads > 0).length,
-				distinctExposedVersions: versions.filter((row) => row.requestsExposed > 0).length,
+				distinctExposedVersions: versions.filter(
+					(row) => row.requestsExposed > 0,
+				).length,
 				uniqueRequestsWithSkillMaterial: this.requestsWithMaterial.size,
 			},
 			attemptsByOutcome,
@@ -468,12 +647,18 @@ export const SKILL_EXPOSURE_SECTION_HEADING = "Skill exposure";
  * a partial snapshot says so on its own line so its counts can never be read as
  * exact totals. The unavailability note explicitly says NOT zero.
  */
-export function renderSkillExposureSection(snapshot: SkillExposureSnapshot): string {
+export function renderSkillExposureSection(
+	snapshot: SkillExposureSnapshot,
+): string {
 	const lines: string[] = [];
 	lines.push(`---`);
-	lines.push(`**${SKILL_EXPOSURE_SECTION_HEADING}** (host-generated — not part of the model's report)`);
+	lines.push(
+		`**${SKILL_EXPOSURE_SECTION_HEADING}** (host-generated — not part of the model's report)`,
+	);
 	if (snapshot.coverage === "disabled") {
-		lines.push("- observation: disabled — the skill-exposure observer was positively switched off for this scope");
+		lines.push(
+			"- observation: disabled — the skill-exposure observer was positively switched off for this scope",
+		);
 		return lines.join("\n");
 	}
 	if (snapshot.coverage === "unavailable") {
@@ -489,7 +674,9 @@ export function renderSkillExposureSection(snapshot: SkillExposureSnapshot): str
 	} else {
 		lines.push("- observation: complete observed window");
 	}
-	lines.push("- provenance: exposure is PROVEN presence at the host request handoff, not instruction adherence");
+	lines.push(
+		"- provenance: exposure is PROVEN presence at the host request handoff, not instruction adherence",
+	);
 	if (!snapshot.discoveryObserved) {
 		lines.push(
 			"- discovery: unavailable — no discovery snapshot was observed in this window (availability is UNKNOWN, not zero)",
@@ -504,7 +691,9 @@ export function renderSkillExposureSection(snapshot: SkillExposureSnapshot): str
 		.filter(([outcome]) => outcome !== "selected")
 		.reduce((sum, [, count]) => sum + count, 0);
 	if (t.attempts === 0) {
-		lines.push("- calls: 0 | no skill invocation was attempted in this observed window");
+		lines.push(
+			"- calls: 0 | no skill invocation was attempted in this observed window",
+		);
 	} else {
 		lines.push(
 			`- calls: ${t.attempts} | selected: ${t.selected} | loaded: ${t.loaded} | failed/denied: ${failedAttempts}`,
@@ -519,7 +708,9 @@ export function renderSkillExposureSection(snapshot: SkillExposureSnapshot): str
 	}
 	for (const row of snapshot.versions) {
 		lines.push(`- \`${row.id}\` [${row.source}, ${row.digest.slice(0, 12)}…]`);
-		lines.push(`  calls ${row.calls} | loads ${row.loads} | requests exposed ${row.requestsExposed}`);
+		lines.push(
+			`  calls ${row.calls} | loads ${row.loads} | requests exposed ${row.requestsExposed}`,
+		);
 	}
 	lines.push(
 		"- per-skill request-exposure counts may overlap; the global requests-with-skill-material figure above is the TRUE UNION, not their sum",
@@ -538,7 +729,10 @@ export class SkillExposureRegistry {
 	private readonly maxScopes: number;
 	private readonly limits: SkillExposureLimits;
 
-	constructor(maxScopes = 64, limits: SkillExposureLimits = SKILL_EXPOSURE_LIMITS) {
+	constructor(
+		maxScopes = 64,
+		limits: SkillExposureLimits = SKILL_EXPOSURE_LIMITS,
+	) {
 		this.maxScopes = maxScopes;
 		this.limits = limits;
 	}
