@@ -3,7 +3,7 @@
  * AND DURABLE OCCURRENCE BINDING, AT THE REAL PRODUCT ATTACH SEAM.
  *
  * REAL SEAMS (nothing re-implemented):
- *   armOperatorTaskScopeForNextTask / armHostEngineeringAuthorizationForNextTask
+ *   per-request scope (operatorTaskScope | hostEngineeringAuthorization)
  *     -> resolveAndBindTaskApplicability            <-- REAL ingress
  *     -> VscodeSessionHost.create -> prepare -> applyToStartSessionInput  <-- REAL
  *          -> resolveLocalQualificationActivation   <-- REAL
@@ -86,9 +86,6 @@ vi.mock("@/hosts/host-provider", () => ({
 import { disposeTaskWorkLedgerBinding, getTaskWorkLedgerBinding } from "../task-work-ledger/session-host"
 import { peekTaskApplicability, type TWLTaskApplicabilityDecision } from "../task-work-ledger/task-applicability"
 import {
-	armHostEngineeringAuthorizationForNextTask,
-	armOperatorTaskScopeForNextTask,
-	clearTaskApplicabilityIntent,
 	releaseTaskApplicabilityBinding,
 	resolveAndBindTaskApplicability,
 	restoreTaskApplicabilityBinding,
@@ -162,12 +159,10 @@ beforeEach(async () => {
 	delete process.env.CLINEMM_TWL_LOCAL_QUALIFICATION
 	delete process.env.CLINEMM_TWL_TASK_SCOPE
 
-	clearTaskApplicabilityIntent()
 	startSeam = await installProductSeam()
 })
 
 afterEach(() => {
-	clearTaskApplicabilityIntent()
 	for (const sessionId of sessionIds) {
 		try {
 			disposeTaskWorkLedgerBinding(sessionId)
@@ -198,8 +193,7 @@ describe("A01 — the real task-start ingress reaches the actual attach seam", (
 
 	it("operator per-task ENGINEERING scope commits the dogfood default mandatory spec", async () => {
 		const sessionId = "c2-operator-engineering"
-		armOperatorTaskScopeForNextTask("ENGINEERING")
-		const decision = resolveAndBindTaskApplicability(sessionId)
+		const decision = resolveAndBindTaskApplicability(sessionId, { operatorTaskScope: "ENGINEERING" })
 		expect(decision.kind).toBe("ENGINEERING")
 		expect(decision.source).toBe("operator_task_scope")
 
@@ -212,8 +206,7 @@ describe("A01 — the real task-start ingress reaches the actual attach seam", (
 
 	it("trusted host engineering authorization commits the same mandatory spec", async () => {
 		const sessionId = "c2-host-engineering"
-		armHostEngineeringAuthorizationForNextTask("an allocated engineering task")
-		const decision = resolveAndBindTaskApplicability(sessionId)
+		const decision = resolveAndBindTaskApplicability(sessionId, { hostEngineeringAuthorization: true })
 		expect(decision.kind).toBe("ENGINEERING")
 		expect(decision.source).toBe("host_task_authorization")
 
@@ -223,8 +216,7 @@ describe("A01 — the real task-start ingress reaches the actual attach seam", (
 
 	it("operator ANSWER_ONLY scope commits no engineering obligation", async () => {
 		const sessionId = "c2-answer-only"
-		armOperatorTaskScopeForNextTask("ANSWER_ONLY")
-		expect(resolveAndBindTaskApplicability(sessionId).kind).toBe("ANSWER_ONLY")
+		expect(resolveAndBindTaskApplicability(sessionId, { operatorTaskScope: "ANSWER_ONLY" }).kind).toBe("ANSWER_ONLY")
 		await activate(sessionId)
 		expect(committedExecutableObligations(sessionId)).toEqual([])
 	})
@@ -233,8 +225,7 @@ describe("A01 — the real task-start ingress reaches the actual attach seam", (
 describe("A02 — occurrence fencing and durable conservation", () => {
 	it("conserves the committed decision across live-cache loss and env drift", () => {
 		const sessionId = "c2-restore"
-		armOperatorTaskScopeForNextTask("ENGINEERING")
-		const committed = resolveAndBindTaskApplicability(sessionId)
+		const committed = resolveAndBindTaskApplicability(sessionId, { operatorTaskScope: "ENGINEERING" })
 		expect(committed.kind).toBe("ENGINEERING")
 
 		// Live cache loss at a real disposal boundary.
@@ -252,8 +243,7 @@ describe("A02 — occurrence fencing and durable conservation", () => {
 	})
 
 	it("a NEW occurrence never inherits an old grant", () => {
-		armOperatorTaskScopeForNextTask("ENGINEERING")
-		const first = resolveAndBindTaskApplicability("c2-old-occurrence")
+		const first = resolveAndBindTaskApplicability("c2-old-occurrence", { operatorTaskScope: "ENGINEERING" })
 		expect(first.kind).toBe("ENGINEERING")
 
 		const second = resolveAndBindTaskApplicability("c2-new-occurrence")
@@ -267,8 +257,7 @@ describe("A02 — occurrence fencing and durable conservation", () => {
 			source: "operator_task_scope",
 			detail: "the operator armed the per-task scope ENGINEERING for the next task",
 		}
-		armOperatorTaskScopeForNextTask("ANSWER_ONLY")
-		const current = resolveAndBindTaskApplicability("c2-reused-id")
+		const current = resolveAndBindTaskApplicability("c2-reused-id", { operatorTaskScope: "ANSWER_ONLY" })
 		expect(current.kind).toBe("ANSWER_ONLY")
 
 		// The stale occurrence's own release is fenced by the decision it owned.
@@ -276,4 +265,3 @@ describe("A02 — occurrence fencing and durable conservation", () => {
 		expect(peekTaskApplicability("c2-reused-id")?.kind).toBe("ANSWER_ONLY")
 	})
 })
-

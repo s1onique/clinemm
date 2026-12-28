@@ -302,6 +302,7 @@ import {
 	setTaskWorkLedgerSessionEpochResolver,
 	taskWorkLedgerProgressForSession,
 } from "./task-work-ledger/session-host"
+import type { TWLTaskApplicabilityRequest } from "./task-work-ledger/task-applicability-intent"
 import { captureTerminalTaskTimingForTracker } from "./task-work-ledger/terminal-task-timing"
 import { syncTelemetrySettingFromSharedGlobalSettings } from "./telemetry-settings-sync"
 import { resolvePauseCauseForWriter } from "./turn-abort-origin"
@@ -1118,17 +1119,13 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 			decisionHostAuthorization.mode === "all" &&
 			decisionHostAuthorization.pathAuthorityEvidence !== undefined
 		) {
-			const buildSupplementalEvidence =
-				options.buildStructuredOperandEvidence ?? buildStructuredLiteralOperandEvidence
+			const buildSupplementalEvidence = options.buildStructuredOperandEvidence ?? buildStructuredLiteralOperandEvidence
 			const supplementedEvidence = buildSupplementalEvidence({
 				evidence: decisionHostAuthorization.pathAuthorityEvidence,
 				toolInput: decisionToolInput,
 				parserResult,
 			})
-			if (
-				supplementedEvidence !== undefined &&
-				supplementedEvidence !== decisionHostAuthorization.pathAuthorityEvidence
-			) {
+			if (supplementedEvidence !== undefined && supplementedEvidence !== decisionHostAuthorization.pathAuthorityEvidence) {
 				decisionHostAuthorization = {
 					...decisionHostAuthorization,
 					pathAuthorityEvidence: supplementedEvidence,
@@ -5951,6 +5948,19 @@ export class Controller {
 		 * persisted task binding, or any other run's profile.
 		 */
 		modelProfileId?: string,
+		/**
+		 * ACT-CLINEMM-TWL-TAC-01-C3 (R01a, P0) — THE TRUSTED PER-REQUEST TASK
+		 * APPLICABILITY SCOPE.
+		 *
+		 * The operator's own per-task scope choice (or an explicitly authorized
+		 * host engineering/ACT initiation) for THIS start request only, threaded
+		 * into the task-start coordinator where the shared resolver consumes it
+		 * at the authoritative session-id allocation point. It is never latched
+		 * between requests, never derived from a prompt, skill, directory,
+		 * capability, selection, model identity or mode, and it grants no
+		 * execution permission.
+		 */
+		taskApplicability?: TWLTaskApplicabilityRequest,
 	): Promise<string | undefined> {
 		// Fire-and-forget: ensure we have the latest remote config (enterprise
 		// policies like allowedMCPServers, provider lockdown, etc.) without
@@ -6010,7 +6020,15 @@ export class Controller {
 		//
 		// Clear the previous turn's completion signal so this turn's phase is computed fresh.
 		this.messageTranslatorState.clearTurnOutcome()
-		const sessionId = await this.taskStart.initTask(prompt, images, files, historyItem, taskSettings, modelProfileId)
+		const sessionId = await this.taskStart.initTask(
+			prompt,
+			images,
+			files,
+			historyItem,
+			taskSettings,
+			modelProfileId,
+			taskApplicability,
+		)
 		// ACT-CLINEMM-COMPLETION-AUTHORITY-TRACE-CAPTURE-EXTENSION01 §21-B:
 		// Emit `task_started` to CCARD immediately after the
 		// `taskStart.initTask` returns its sessionId. The

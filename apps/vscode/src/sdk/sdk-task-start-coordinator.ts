@@ -41,7 +41,7 @@ import { registerTaskWorkLedgerObjective } from "./task-work-ledger/session-host
 // intent ONCE, at this authoritative session-id allocation point, bound to the
 // allocated session id and persisted — so the identity boundary consumes a real
 // decision instead of re-reading a process-global switch.
-import { resolveAndBindTaskApplicability } from "./task-work-ledger/task-applicability-intent"
+import { resolveAndBindTaskApplicability, type TWLTaskApplicabilityRequest } from "./task-work-ledger/task-applicability-intent"
 import type { VscodeSessionHost } from "./vscode-session-host"
 
 type StartInput = Parameters<VscodeSessionHost["start"]>[0]
@@ -222,6 +222,24 @@ export class SdkTaskStartCoordinator {
 		 * override lives only in this call's scope.
 		 */
 		modelProfileId?: string,
+		/**
+		 * ACT-CLINEMM-TWL-TAC-01-C3 (R01a, P0) — THE TRUSTED PER-REQUEST TASK
+		 * APPLICABILITY SCOPE.
+		 *
+		 * This is the operator's own per-task scope choice (or an explicitly
+		 * authorized host engineering/ACT initiation) for THIS start request
+		 * only. It travels WITH the request into the authoritative session-id
+		 * allocation point below, where the shared resolver consumes it for the
+		 * allocated occurrence. Nothing is latched between requests, so a
+		 * cancelled, competing, delayed or replayed start can never consume
+		 * another request's grant, and an absent value is UNESTABLISHED — never
+		 * an engineering grant.
+		 *
+		 * It is a HOST/operator input: no model turn, tool, prompt text,
+		 * repository layout, capability bit or selection can supply it. No
+		 * execution permission arises from it.
+		 */
+		taskApplicability?: TWLTaskApplicabilityRequest,
 	): Promise<string | undefined> {
 		Logger.log(`[SdkController] initTask called: "${prompt?.substring(0, 50)}"`)
 		// ACT-CLINEMM-TASK-CONTROL-LIVENESS01-FIX01: capture the originating
@@ -353,15 +371,15 @@ export class SdkTaskStartCoordinator {
 				)
 
 				taskSessionId = config.sessionId?.trim() || createSessionId()
-				// ACT-CLINEMM-TWL-TAC-01-C2 (R01a/R01b) — THE REAL TRUSTED TASK
+				// ACT-CLINEMM-TWL-TAC-01-C3 (R01a) — THE REAL TRUSTED TASK
 				// APPLICABILITY INGRESS. At the authoritative session-id allocation
-				// point the armed one-shot operator/host intent for THIS task is
-				// resolved (or the committed/durable decision is conserved) and bound
-				// to the allocated id, BEFORE the identity boundary commits any
-				// mandatory obligation. An ordinary task with no armed intent and no
-				// explicit operator override resolves to UNESTABLISHED, which is NOT
-				// an engineering grant.
-				resolveAndBindTaskApplicability(taskSessionId)
+				// point the PER-REQUEST operator/host scope that travelled with THIS
+				// start request is resolved (or the committed/durable decision is
+				// conserved) and bound to the allocated id, BEFORE the identity
+				// boundary commits any mandatory obligation. An ordinary task with
+				// no per-request scope and no explicit operator override resolves to
+				// UNESTABLISHED, which is NOT an engineering grant.
+				resolveAndBindTaskApplicability(taskSessionId, taskApplicability)
 				// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01 (W2): bind the
 				// activation decision to the ALLOCATED session id and consume the
 				// policy IN FORCE — the value the binding operation returns.

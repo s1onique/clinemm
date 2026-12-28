@@ -56,19 +56,36 @@ import {
 	type TWLTaskApplicabilitySource,
 } from "./task-applicability"
 
-/** One armed per-task intent, with the host provenance that armed it. */
-export interface TWLTaskApplicabilityIntent {
-	readonly operatorTaskScope?: TWLTaskApplicabilityKind
-	readonly hostEngineeringAuthorization?: boolean
-	readonly detail: string
-}
-
 /**
- * The SINGLE armed intent for the next task. The extension host owns one task at
- * a time, so "the scope authorized for the next task" is exactly one value. No
- * unbounded map, no history.
+ * THE PER-REQUEST TRUSTED SCOPE for ONE task start.
+ *
+ * ACT-CLINEMM-TWL-TAC-01-C3 (R01a, P0) — THE DEFECT THIS REPLACES.
+ *
+ * C2 built `resolveAndBindTaskApplicability` to consume a module-global
+ * "next task" latch (`armedIntent`) that was armed by
+ * `armOperatorTaskScopeForNextTask` / `armHostEngineeringAuthorizationForNextTask`.
+ * Those helpers had DEFINITIONS AND TEST CALLERS ONLY: no production surface
+ * ever armed the latch, so the real ingress
+ * (`SdkTaskStartCoordinator.initTask` -> `resolveAndBindTaskApplicability`)
+ * always saw an empty latch and every task resolved to `UNESTABLISHED`. The
+ * positive engineering lane was therefore reachable only by editing the launch
+ * environment for every task, and a test that armed the latch itself was
+ * substituting for a producer that did not exist.
+ *
+ * An UNCORRELATED latch is also the wrong shape: it is not bound to the exact
+ * accepted start request, so a cancelled start, a competing initiation or a
+ * delayed/reordered start could consume another task's grant, and a restore
+ * could consume a fresh intent that belongs to a different request.
+ *
+ * The scope therefore TRAVELS WITH THE REQUEST. This interface is the only
+ * positive ingress: the trusted task-init surface (`Controller.initTask` ->
+ * `SdkTaskStartCoordinator.initTask`) receives the operator's own per-task
+ * choice (or an explicitly authorized host engineering/ACT initiation) and
+ * hands it to the shared resolver at the authoritative session-id allocation
+ * point, for THIS occurrence only. Nothing is stored between requests, so
+ * replay, transfer and delayed consumption are impossible by construction.
  */
-let armedIntent: TWLTaskApplicabilityIntent | undefined
+export type TWLTaskApplicabilityRequest = TWLTaskApplicabilityInput
 
 const TWL_TASK_APPLICABILITY_FILE_SUFFIX = ".task-applicability.json"
 
@@ -88,41 +105,21 @@ const VALID_SOURCES: readonly TWLTaskApplicabilitySource[] = [
 ]
 
 /**
- * ARM the operator's own per-task scope choice for the NEXT task. This is the
- * operator-owned per-task option: an explicit act at task start. It is never
- * reachable from a model turn — no tool, prompt text or repository content calls
- * it.
+ * Normalise the per-request trusted scope actually supplied for ONE start.
+ *
+ * A malformed or partial request contributes NOTHING positive: it is projected
+ * onto the closed `TWLTaskApplicabilityInput` shape by DATA (the two typed
+ * fields), never by trusting a caller-supplied vocabulary. An absent request (no
+ * operator choice, no host authorization) yields `{}` and therefore resolves to
+ * `UNESTABLISHED` — no engineering grant.
  */
-export function armOperatorTaskScopeForNextTask(kind: TWLTaskApplicabilityKind): void {
-	armedIntent = { operatorTaskScope: kind, detail: `the operator armed the per-task scope ${kind} for the next task` }
-}
-
-/**
- * ARM the host's own positive engineering task authorization for the NEXT task.
- * This is the trusted host lane (e.g. an allocated engineering task); it is a
- * HOST decision, never a capability, repository, selection or model value.
- */
-export function armHostEngineeringAuthorizationForNextTask(detail: string): void {
-	armedIntent = { hostEngineeringAuthorization: true, detail }
-}
-
-/** PEEK the armed intent without consuming it. */
-export function peekTaskApplicabilityIntent(): TWLTaskApplicabilityIntent | undefined {
-	return armedIntent
-}
-
-/** Drop any armed intent (operator withdrew it / task was abandoned). */
-export function clearTaskApplicabilityIntent(): void {
-	armedIntent = undefined
-}
-
-function intentToInput(intent: TWLTaskApplicabilityIntent | undefined): TWLTaskApplicabilityInput {
-	if (intent === undefined) return {}
+function requestToInput(request: TWLTaskApplicabilityRequest | undefined): TWLTaskApplicabilityInput {
+	if (request === undefined) return {}
 	return {
-		...(intent.operatorTaskScope === undefined ? {} : { operatorTaskScope: intent.operatorTaskScope }),
-		...(intent.hostEngineeringAuthorization === undefined
+		...(request.operatorTaskScope === undefined ? {} : { operatorTaskScope: request.operatorTaskScope }),
+		...(request.hostEngineeringAuthorization === undefined
 			? {}
-			: { hostEngineeringAuthorization: intent.hostEngineeringAuthorization }),
+			: { hostEngineeringAuthorization: request.hostEngineeringAuthorization }),
 	}
 }
 
@@ -202,28 +199,34 @@ export function forgetTaskApplicabilityBinding(sessionId: string): void {
  * THE REAL TASK-START INGRESS: resolve and bind this task occurrence's
  * applicability decision at the authoritative session-id allocation point.
  *
+ * `request` is the trusted per-request scope that travelled WITH this start — the
+ * operator's own per-task choice or an explicitly authorized host
+ * engineering/ACT initiation. It is used for THIS occurrence only and is never
+ * stored between requests, so nothing can be replayed, transferred to a
+ * cancelled/competing/delayed start, or consumed by a restore.
+ *
  * Precedence:
- *   1. an already-bound (or durably restored) decision for THIS session id is
- *      CONSERVED — a re-attach/restore/continuation never re-decides it, even
- *      after an environment change;
- *   2. otherwise the armed one-shot per-task intent (operator choice or trusted
- *      host engineering authorization) is CONSUMED exactly once;
- *   3. otherwise the shared resolver decides (explicit operator environment
- *      override, else UNESTABLISHED — which is NOT an engineering grant).
+ *   1. an already-bound decision for THIS session id is CONSERVED — a
+ *      re-attach/continuation never re-decides it, even after an environment
+ *      change;
+ *   2. otherwise a COMMITTED durable record for this occurrence is CONSERVED
+ *      (restored), and a missing/unreadable/malformed record restores NOTHING;
+ *   3. otherwise the shared resolver decides from THIS request's scope
+ *      (explicit operator environment override, else UNESTABLISHED — which is
+ *      NOT an engineering grant).
  */
 export function resolveAndBindTaskApplicability(
 	sessionId: string,
+	request?: TWLTaskApplicabilityRequest,
 	env: NodeJS.ProcessEnv = process.env,
 ): TWLTaskApplicabilityDecision {
 	const id = sessionId.trim()
-	if (id.length === 0) return resolveTaskApplicability({}, env)
+	if (id.length === 0) return resolveTaskApplicability(requestToInput(request), env)
 	const existing = peekTaskApplicability(id)
 	if (existing !== undefined) return existing
 	const restored = restoreTaskApplicabilityBinding(id)
 	if (restored !== undefined) return bindTaskApplicability(id, restored)
-	const intent = armedIntent
-	armedIntent = undefined
-	const decision = resolveTaskApplicability(intentToInput(intent), env)
+	const decision = resolveTaskApplicability(requestToInput(request), env)
 	const bound = bindTaskApplicability(id, decision)
 	persistTaskApplicabilityBinding(id, bound)
 	return bound
@@ -247,4 +250,3 @@ export function releaseTaskApplicabilityBinding(sessionId: string, owned?: TWLTa
 	}
 	clearTaskApplicability(id)
 }
-
