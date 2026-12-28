@@ -143,6 +143,14 @@ async function runRow(row: OracleRow, perturb?: "dropEntitlement"): Promise<RowR
 	let activeSessionId = SESSION_ID
 	const entitled = row.heldNonEmpty && perturb !== "dropEntitlement"
 	let ownedRoster: string[] = entitled ? [OWNED_JOB] : []
+	// ACT-CLINEMM-STQ-01-C6 W2.1 — the duplicate/dedupe dimension.
+	// `phase` distinguishes the REAL priming accepted enqueue (which pins the
+	// production dedupe slot through the coordinator's own accepted-enqueue
+	// transition) from the row's OWN request. The priming state is an admitted
+	// drain (no marker, positive entitlement, non-empty roster, both tools
+	// registered); it is a legitimate production state, not a fabricated permit.
+	let phase: "prime" | "row" = row.dup ? "prime" : "row"
+	let capOkForRun = row.dup ? true : row.capOk
 
 	const coordinator = new SdkSessionEventCoordinator({
 		messageTranslatorState: translatorState,
@@ -182,7 +190,7 @@ async function runRow(row: OracleRow, perturb?: "dropEntitlement"): Promise<RowR
 			enqueues += 1
 			return { kind: "delivered" as const }
 		},
-		liveTools: () => (row.capOk ? ["command_status", "submit_and_exit"] : []),
+		liveTools: () => (capOkForRun ? ["command_status", "submit_and_exit"] : []),
 		getBackgroundCommandJobStates: () => ({}),
 		getBackgroundCommandJobOwners: () => ({}),
 	} as never)
@@ -194,25 +202,51 @@ async function runRow(row: OracleRow, perturb?: "dropEntitlement"): Promise<RowR
 
 	// Commit-time state change, applied AFTER the facts were captured.
 	coordinator.setE31TestInvokeForProductionForTests(async (facts) => {
-		if (row.src === "marker_bound") {
-			if (!row.markerPresent) {
-				coordinator.setDeferredCompletionBarrierForTesting(undefined)
-			} else if (!row.markerIdMatch) {
-				coordinator.setDeferredCompletionBarrierForTesting({ sessionId: SESSION_ID, taskId: TASK_ID, epoch: 5 })
+		if (phase === "row") {
+			if (row.src === "marker_bound") {
+				if (!row.markerPresent) {
+					coordinator.setDeferredCompletionBarrierForTesting(undefined)
+				} else if (!row.markerIdMatch) {
+					coordinator.setDeferredCompletionBarrierForTesting({ sessionId: SESSION_ID, taskId: TASK_ID, epoch: 5 })
+				}
+			} else if (row.markerPresent) {
+				coordinator.setDeferredCompletionBarrierForTesting({ sessionId: SESSION_ID, taskId: TASK_ID, epoch: 0 })
 			}
-		} else if (row.markerPresent) {
-			coordinator.setDeferredCompletionBarrierForTesting({ sessionId: SESSION_ID, taskId: TASK_ID, epoch: 0 })
+			// Commit-time OWNER / ROSTER drift (after the facts were captured).
+			if (!row.ownerMatch) activeSessionId = "c5-w33-foreign-session"
+			if (!row.heldEqual) ownedRoster = [...ownedRoster, "c5-w33-job-2"]
 		}
-		// Commit-time OWNER / ROSTER drift (after the facts were captured).
-		if (!row.ownerMatch) activeSessionId = "c5-w33-foreign-session"
-		if (!row.heldEqual) ownedRoster = [...ownedRoster, "c5-w33-job-2"]
 		const inner = await consultDeferredCompletionBarrierElmKernel(factsToInput(facts.facts))
 		return inner.kind === "directive" ? { ...inner, requestId: facts.requestId } : inner
 	})
 
+	// C6 W2.1 — REAL DEDUPE PRIMING for the dup=true rows. The production
+	// dedupe slot is written ONLY by an accepted enqueue (`lastCompletion-
+	// ContinuationSessionEpoch = continuationSessionEpoch` together with the
+	// held-set snapshot), so it is pinned here by running ONE genuinely
+	// accepted request in an admitted state (no marker, positive entitlement,
+	// non-empty equal roster, both tools registered). The row's OWN request is
+	// then observed below, and only its own enqueue is counted.
+	let primedKind: string | undefined
+	if (row.dup) {
+		// The priming request is run in an admitted drain state: a non-empty,
+		// unchanged owned roster (the priming state is NOT the row's state; the
+		// row's own capture state is restored immediately afterwards).
+		ownedRoster = [OWNED_JOB]
+		const primeOutcome = await coordinator.enqueueCompletionContinuationIfHeld(SESSION_ID, 1, TASK_ID)
+		primedKind = (primeOutcome as { kind?: string }).kind
+		if (primedKind !== "delivered") {
+			throw new Error(`fixture requires the priming enqueue to be accepted, got ${String(primedKind)}`)
+		}
+		enqueues = 0
+		phase = "row"
+		capOkForRun = row.capOk
+		ownedRoster = entitled ? [OWNED_JOB] : []
+	}
+
 	const outcome = await coordinator.enqueueCompletionContinuationIfHeld(SESSION_ID, 1, TASK_ID)
 	try {
-		return { kind: (outcome as { kind?: string }).kind, enqueues }
+		return { kind: (outcome as { kind?: string }).kind, enqueues, primedKind }
 	} finally {
 		notify.dispose()
 	}
@@ -228,20 +262,33 @@ describe("STQ-01-C5 W3.3 — production correspondence for the E3.1 entitlement 
 		const all = parseRows()
 		expect(all.length).toBe(512)
 
-		// Compared projection: every row except the dedupe dim (dup=true), over the
-		// reachable entitlement relation (entitlement positive <=> owned roster non-empty).
-		// The drift dims (ownerMatch=false, heldEqual=false) AND the marker drift
-		// (markerPresent/markerIdMatch) are realized at the real commit-time revalidation.
-		const compared = all.filter((r) => !r.dup && (r.entCap === "positive") === r.heldNonEmpty)
-		expect(compared.length).toBe(128)
+		// Compared projection: the REACHABLE denominator established by the C6
+		// W2.1 512-key inventory — the entitlement relation (entitlement positive
+		// <=> owned roster non-empty) holds by construction in production
+		// (both facts are derived from the same owner-scoped roster), and BOTH
+		// values of the duplicate/dedupe dimension are realized. 2 x 128 = 256.
+		const compared = all.filter((r) => (r.entCap === "positive") === r.heldNonEmpty)
+		expect(compared.length).toBe(256)
 
 		const mismatches: string[] = []
 		const knownDivergence: { key: string; model: string; production: string }[] = []
 		const partition: Record<string, number> = {}
+		// Independently OBSERVED production kinds, split by the duplicate
+		// dimension. For dup=true the production decision is reached at the
+		// fifth-guard / pre-consult stall classifier (see the W2.1 receipt), so
+		// the denial TAG is not observable there; the observed kinds are reported
+		// honestly rather than mapped onto a model tag.
+		const observedKinds: Record<string, Record<string, number>> = { nodup: {}, dup: {} }
 		for (const row of compared) {
 			const run = await runRow(row)
 			const key = `${row.src}|${row.entCap}|mp=${row.markerPresent}|mid=${row.markerIdMatch}|owner=${row.ownerMatch}|held=${row.heldEqual}|cap=${row.capOk}`
 			partition[row.outcome] = (partition[row.outcome] ?? 0) + 1
+			const bucket = observedKinds[row.dup ? "dup" : "nodup"]
+			const observed = String(run.kind)
+			bucket[observed] = (bucket[observed] ?? 0) + 1
+			if (row.dup && row.outcome === "admit") {
+				mismatches.push(`${key}: a dup=true abstract row admits, which the reachable grid does not contain`)
+			}
 
 			// DOCUMENTED MODEL-VS-PRODUCTION DIVERGENCE (open finding, see the W3.3
 			// receipt): on the `marker_bound` path the production commit-time
@@ -277,11 +324,15 @@ describe("STQ-01-C5 W3.3 — production correspondence for the E3.1 entitlement 
 				oracleRows: all.length,
 				compared: compared.length,
 				partition,
+				observedKinds,
 				mismatches,
 				knownDivergence,
 			})}\n`,
 		)
 		expect(mismatches).toEqual([])
+		// The dup=true half is a genuine denial-only half: no observed production
+		// decision for it may be an accepted delivery.
+		expect(observedKinds.dup.delivered ?? 0).toBe(0)
 		// POST-REPAIR (commit "ACTC5 W3.3 marker-bound owner-drift revalidation"):
 		// the commit-time revalidation now applies the ACTIVE OWNER / OCCURRENCE
 		// check to BOTH authority sources, so the two previously divergent
