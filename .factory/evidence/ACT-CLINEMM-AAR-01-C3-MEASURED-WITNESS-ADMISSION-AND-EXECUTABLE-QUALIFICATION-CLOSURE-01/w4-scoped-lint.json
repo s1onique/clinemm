@@ -1,0 +1,23 @@
+{
+ "act": "ACT-CLINEMM-AAR-01-C3",
+ "scopedLint": [
+  {
+   "file": "apps/vscode/src/sdk/aar01c2.measured-receiving.witness.test.ts",
+   "command": "bun --cwd apps/vscode node_modules/.bin/biome lint --config-path ./biome.jsonc --diagnostic-level=error src/sdk/aar01c2.measured-receiving.witness.test.ts",
+   "exit": 0,
+   "observed": "Checked 1 file in 94ms. No fixes applied."
+  },
+  {
+   "file": "tools/formal-verification/verification/aar01c3.correspondence-check.ts",
+   "command": "bun x biome lint --diagnostic-level=error tools/formal-verification/verification/aar01c3.correspondence-check.ts",
+   "exit": 0,
+   "observed": "Checked 1 file in 236ms. No fixes applied."
+  }
+ ],
+ "routeNotes": [
+  "A single root-cwd biome invocation over the apps/vscode witness file fails with the pre-existing nested-root-configuration error (apps/vscode/biome.jsonc coexists with the repo-root configuration); that is a tooling configuration conflict, NOT a lint finding. The app-scoped route (the app's own --config-path ./biome.jsonc from apps/vscode) lints the file clean.",
+  "The tools/ file is linted with the repo-root configuration (no nested configuration under tools/).",
+  "No unrelated file was formatted. The W1 commit's pre-commit lint-staged hook reformatted ONLY the staged witness before the commit; the committed bytes were the fresh-capture subject."
+ ],
+ "priorFailingInvocation": "recorded honestly: the first attempted root-cwd biome invocation exited 1 with the nested-configuration error and produced no lint verdict."
+}

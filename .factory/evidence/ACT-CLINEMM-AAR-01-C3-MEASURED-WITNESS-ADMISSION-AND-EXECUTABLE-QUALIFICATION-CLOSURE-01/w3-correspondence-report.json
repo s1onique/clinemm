@@ -1,0 +1,499 @@
+{
+ "schema": "aar01c3.correspondence.v1",
+ "verdict": "PASS",
+ "declaredRoster": [
+  "P01",
+  "P03",
+  "N02",
+  "N02B",
+  "N07"
+ ],
+ "declaredArms": [
+  "baseline",
+  "repaired"
+ ],
+ "comparedFieldsPerRow": [
+  "parseState",
+  "decision",
+  "armBound",
+  "supplementObeys",
+  "inputs"
+ ],
+ "expectedMatchedFields": 50,
+ "matchedFields": 50,
+ "errorCount": 0,
+ "errors": [],
+ "children": {
+  "oracle": {
+   "command": "dafny run --target:py tools/formal-verification/verification/aar01c3.correspondence-harness.dfy",
+   "exit": 0,
+   "signal": null,
+   "error": null,
+   "stdoutSha256": "a416f7675fd18d46ae2b2cc1058b5c0dceb3a29c739887ee3d8a68b673b38ac0",
+   "stderr": ""
+  },
+  "observed": {
+   "command": "bun --cwd apps/vscode vitest run apps/vscode/src/sdk/aar01c2.measured-receiving.witness.test.ts",
+   "exit": 0,
+   "signal": null,
+   "error": null,
+   "stdoutSha256": "08ee7ce2fee6f9c743cef3ca71f1da88c04d46c38308b939dbdcb3d0fe173a2b",
+   "emissionSha256": "3377aceafdcc57da719fdd4c2d9a5f507bfaa09b8ddf6bce622b7b3e34f570e1",
+   "stderr": "(node:84633) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `bun --trace-warnings ...` to show where the warning was created)\n(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:\n  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `\"type\": \"module\"` in the closest package.json\nSet `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.\n(node:84663) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `bun --trace-warnings ...` to show where the warning was created)\n"
+  }
+ },
+ "blobBinding": {
+  "ok": true,
+  "records": [
+   {
+    "path": "apps/vscode/src/sdk/aar01c2.measured-receiving.witness.test.ts",
+    "worktreeSha256": "984c33b74893beb4d702a8f29eeb07a38a64a2997e3f56d2be21008fe6416bd8",
+    "worktreeBlob": "38bfac8c657d503344d87be3e50e370d645d2339",
+    "committedBlob": "38bfac8c657d503344d87be3e50e370d645d2339",
+    "committedBlobMatches": true
+   },
+   {
+    "path": "tools/formal-verification/verification/aar01c1.exact-parsed-operand-authority.dfy",
+    "worktreeSha256": "e8c9098271fb92f13048bfb230544a0c9480f9593ff6bf49ec5b05f461c71046",
+    "worktreeBlob": "1d7a898f1862a5ca66769b76875f4af7d03f3334",
+    "committedBlob": "1d7a898f1862a5ca66769b76875f4af7d03f3334",
+    "committedBlobMatches": true
+   },
+   {
+    "path": "tools/formal-verification/verification/aar01c3.correspondence-harness.dfy",
+    "worktreeSha256": "27cd5bdefd54315ce9654e2903238e5c4fc807fbd2dd2fc46639cb1c5e1f3e18",
+    "worktreeBlob": "10e1f7b53ba04508bc4de677091e6697f049a924",
+    "committedBlob": "10e1f7b53ba04508bc4de677091e6697f049a924",
+    "committedBlobMatches": true
+   },
+   {
+    "path": "tools/formal-verification/verification/aar01c3.correspondence-check.ts",
+    "worktreeSha256": "37dcc0f599b371e635170fa762432171c9897606730e4bcd48053754c5740eb7",
+    "worktreeBlob": "3c684dd350af8e5f4dcf8f2f88e268be61c3b8e1",
+    "committedBlob": "3c684dd350af8e5f4dcf8f2f88e268be61c3b8e1",
+    "committedBlobMatches": true
+   },
+   {
+    "path": "sdk/packages/core/src/runtime/command-policy/structured-command-risk.ts",
+    "worktreeSha256": "58e803eac24785f5cbf5a2c1ddb5fc8733a92c225bee12aa2dd5f1cd35ec390f",
+    "worktreeBlob": "e23d42918a519301161550c09935bb73bcc817d3",
+    "committedBlob": "e23d42918a519301161550c09935bb73bcc817d3",
+    "committedBlobMatches": true
+   },
+   {
+    "path": "sdk/packages/core/src/runtime/command-policy/path-authority-evidence-builder.ts",
+    "worktreeSha256": "f90f8523cc5ec45a29227912e57c66b9a121dd19d45fe2b3b983c7af1b66c659",
+    "worktreeBlob": "4607ac25eb3a82013ee4978b08098541e2f51bac",
+    "committedBlob": "4607ac25eb3a82013ee4978b08098541e2f51bac",
+    "committedBlobMatches": true
+   },
+   {
+    "path": "sdk/packages/core/src/runtime/command-policy/command-risk-internal.ts",
+    "worktreeSha256": "d7697f310f34b9c8dda5bf64e4ed079d0565dd9a1dbe66b8092c29e925569ab0",
+    "worktreeBlob": "54f569a04a6971ff76a5854601586b4e9c2c40cc",
+    "committedBlob": "54f569a04a6971ff76a5854601586b4e9c2c40cc",
+    "committedBlobMatches": true
+   },
+   {
+    "path": "apps/vscode/src/sdk/SdkController.ts",
+    "worktreeSha256": "0899179355e4eeaff6ca12697ec6582ca6c0978f1e92c8443468c96ec5cc7310",
+    "worktreeBlob": "ef1ef36d69a5527e6a033bd8683215e1d2683c69",
+    "committedBlob": "ef1ef36d69a5527e6a033bd8683215e1d2683c69",
+    "committedBlobMatches": true
+   },
+   {
+    "path": "apps/vscode/src/sdk/aar01c1.exact-parsed-operand-authority.witness.test.ts",
+    "worktreeSha256": "f9d90acd377883f10e6fbf4ecd3b142be1ae559822cbe40cf2be33a6cdf87a08",
+    "worktreeBlob": "fc4b292a78b438606b01b292d67563e1338f58a6",
+    "committedBlob": "fc4b292a78b438606b01b292d67563e1338f58a6",
+    "committedBlobMatches": true
+   },
+   {
+    "path": "apps/vscode/src/sdk/aar01c1.paired-reformulation-panel.test.ts",
+    "worktreeSha256": "af48e3636526e3b178a9540070e60196aa16eea9aebc79d92ef7e029de3ae604",
+    "worktreeBlob": "83bd6d18ca98cb5051af5160d269b36e82e71a3e",
+    "committedBlob": "83bd6d18ca98cb5051af5160d269b36e82e71a3e",
+    "committedBlobMatches": true
+   },
+   {
+    "path": "tools/formal-verification/verification/aar01c1.correspondence-harness.dfy",
+    "worktreeSha256": "0ac2a06141275fbd060a804088417c1e617cd195ae5f1300a6c0728613e1bba4",
+    "worktreeBlob": "8ec20c28e99c4726cc85e4751f0265ec64c5799f",
+    "committedBlob": "8ec20c28e99c4726cc85e4751f0265ec64c5799f",
+    "committedBlobMatches": true
+   },
+   {
+    "path": "tools/formal-verification/verification/aar01c1.correspondence-check.ts",
+    "worktreeSha256": "a0875cd08441ab672e98a7a6f11c1696a15f9c48aa9ba3a9ec4b222d2ddd4561",
+    "worktreeBlob": "b6d8ea85230718b433f5c1251878a5cf1c5cb881",
+    "committedBlob": "b6d8ea85230718b433f5c1251878a5cf1c5cb881",
+    "committedBlobMatches": true
+   }
+  ],
+  "errors": []
+ },
+ "controls": [
+  {
+   "id": "C01_MISSING_ROW",
+   "family": "C01",
+   "intended": "missing-observed-row:P01",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "missing-observed-row:P01",
+    "missing-field:P01:baseline:runId",
+    "foreign-tool-call-id:P01:baseline",
+    "missing-field:P01:repaired:runId",
+    "foreign-tool-call-id:P01:repaired"
+   ]
+  },
+  {
+   "id": "C02_EXTRA_ROW",
+   "family": "C02",
+   "intended": "extra-observed-row:ZZ9",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "extra-observed-row:ZZ9"
+   ]
+  },
+  {
+   "id": "C03_DUPLICATE_ORACLE_ROW_IDENTICAL",
+   "family": "C03",
+   "intended": "duplicate-oracle-row:P01|baseline",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "duplicate-oracle-row:P01|baseline",
+    "row-cardinality-mismatch:expected=10:actual=11"
+   ]
+  },
+  {
+   "id": "C03_DUPLICATE_ORACLE_ROW_CONFLICTING",
+   "family": "C03",
+   "intended": "duplicate-oracle-row:P01|baseline",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "duplicate-oracle-row:P01|baseline",
+    "row-cardinality-mismatch:expected=10:actual=11"
+   ]
+  },
+  {
+   "id": "C04_DUPLICATE_JSON_PROPERTY_IDENTICAL",
+   "family": "C04",
+   "intended": "duplicate-json-key",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "observed-json:duplicate-json-key:$.declaredKeys",
+    "missing-observed-model-input:P01|baseline",
+    "missing-observed-model-input:P01|repaired",
+    "missing-observed-model-input:P03|baseline",
+    "missing-observed-model-input:P03|repaired",
+    "missing-observed-model-input:N02|baseline"
+   ]
+  },
+  {
+   "id": "C04_DUPLICATE_JSON_PROPERTY_NESTED_SAME_VALUE",
+   "family": "C04",
+   "intended": "duplicate-json-key",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "observed-json:duplicate-json-key:$.rows.P01.baseline.modelInput.parseState",
+    "missing-observed-model-input:P01|baseline",
+    "missing-observed-model-input:P01|repaired",
+    "missing-observed-model-input:P03|baseline",
+    "missing-observed-model-input:P03|repaired",
+    "missing-observed-model-input:N02|baseline"
+   ]
+  },
+  {
+   "id": "C04_DUPLICATE_JSON_PROPERTY_ESCAPED_NAME",
+   "family": "C04",
+   "intended": "duplicate-json-key",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "observed-json:duplicate-json-key:$.rows.P01.baseline.modelInput.parseState",
+    "missing-observed-model-input:P01|baseline",
+    "missing-observed-model-input:P01|repaired",
+    "missing-observed-model-input:P03|baseline",
+    "missing-observed-model-input:P03|repaired",
+    "missing-observed-model-input:N02|baseline"
+   ]
+  },
+  {
+   "id": "C04_DUPLICATE_ORACLE_FIELD",
+   "family": "C04",
+   "intended": "duplicate-oracle-field:P01|baseline",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "duplicate-oracle-field:P01|baseline:decision"
+   ]
+  },
+  {
+   "id": "C05_FOREIGN_ORACLE_FAMILY",
+   "family": "C05",
+   "intended": "extra-oracle-row:ZZFAMILY|baseline",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "extra-oracle-row:ZZFAMILY|baseline",
+    "row-cardinality-mismatch:expected=10:actual=11"
+   ]
+  },
+  {
+   "id": "C05_FOREIGN_ORACLE_ARM",
+   "family": "C05",
+   "intended": "extra-oracle-row:P01|foreign",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "extra-oracle-row:P01|foreign",
+    "row-cardinality-mismatch:expected=10:actual=11"
+   ]
+  },
+  {
+   "id": "C05_FOREIGN_OBSERVED_FAMILY",
+   "family": "C05",
+   "intended": "declared-keys-mismatch",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "declared-keys-mismatch"
+   ]
+  },
+  {
+   "id": "C06_MISSING_ORACLE_FIELD",
+   "family": "C06",
+   "intended": "missing-oracle-field:P01|baseline:parseState",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "missing-oracle-field:P01|baseline:parseState"
+   ]
+  },
+  {
+   "id": "C06_MISSING_OBSERVED_FIELD",
+   "family": "C06",
+   "intended": "missing-field:P01:baseline:decisionKind",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "missing-field:P01:baseline:decisionKind",
+    "type-mismatch:P01:baseline:decision"
+   ]
+  },
+  {
+   "id": "C06_EXTRA_OBSERVED_FIELD",
+   "family": "C06",
+   "intended": "extra-field:P01:baseline:bogus",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "extra-field:P01:baseline:bogus"
+   ]
+  },
+  {
+   "id": "C06_ABSENT_VS_FALSE",
+   "family": "C06",
+   "intended": "missing-field:P03:baseline:supplementOperands",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "missing-field:P03:baseline:supplementOperands",
+    "type-mismatch:P03:baseline:supplementOperands"
+   ]
+  },
+  {
+   "id": "C07_WRONG_TYPE",
+   "family": "C07",
+   "intended": "type-mismatch:P01:baseline:decision",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "type-mismatch:P01:baseline:decision"
+   ]
+  },
+  {
+   "id": "C08_WRONG_ORACLE_DECISION",
+   "family": "C08",
+   "intended": "value-mismatch:P01:repaired:decision",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "value-mismatch:P01:repaired:decision"
+   ]
+  },
+  {
+   "id": "C08_WRONG_BINDING_PROJECTION",
+   "family": "C08",
+   "intended": "value-mismatch:P01:repaired:armBound",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "value-mismatch:P01:repaired:armBound",
+    "value-mismatch:P01:repaired:supplementObeys",
+    "value-mismatch:P01:repaired:inputs"
+   ]
+  },
+  {
+   "id": "C09_WRONG_SUBJECT",
+   "family": "C09",
+   "intended": "subject-mismatch:P03:baseline",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "subject-mismatch:P03:baseline"
+   ]
+  },
+  {
+   "id": "C09_WRONG_ORACLE_INPUT_DIGEST",
+   "family": "C09",
+   "intended": "value-mismatch:N02:repaired:inputs",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "value-mismatch:N02:repaired:inputs"
+   ]
+  },
+  {
+   "id": "C10_DUPLICATE_RUN_ID",
+   "family": "C10",
+   "intended": "duplicate-run-id",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "duplicate-run-id:9ab2f29a-47a9-4d6f-960a-b0d6317ada1f"
+   ]
+  },
+  {
+   "id": "C10_FOREIGN_TOOL_CALL_ID",
+   "family": "C10",
+   "intended": "foreign-tool-call-id",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "foreign-tool-call-id:P01:baseline",
+    "foreign-tool-call-id:P01:baseline",
+    "duplicate-tool-call-id:repaired-9ab2f29a-tc-1"
+   ]
+  },
+  {
+   "id": "C10_MISSING_OBSERVED_RECEIPT",
+   "family": "C10",
+   "intended": "child-observed-receipt-missing",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "child-observed-receipt-missing"
+   ]
+  },
+  {
+   "id": "C10_MISSING_ORACLE_RECEIPT",
+   "family": "C10",
+   "intended": "child-oracle-receipt-missing",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "child-oracle-receipt-missing"
+   ]
+  },
+  {
+   "id": "C11_TRUNCATED_EMISSION",
+   "family": "C11",
+   "intended": "malformed",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "observed-json:malformed-unterminated-string",
+    "missing-observed-model-input:P01|baseline",
+    "missing-observed-model-input:P01|repaired",
+    "missing-observed-model-input:P03|baseline",
+    "missing-observed-model-input:P03|repaired",
+    "missing-observed-model-input:N02|baseline"
+   ]
+  },
+  {
+   "id": "C11_DUPLICATE_EMISSION",
+   "family": "C11",
+   "intended": "duplicate-observed-emission",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "duplicate-observed-emission:2",
+    "missing-observed-model-input:P01|baseline",
+    "missing-observed-model-input:P01|repaired",
+    "missing-observed-model-input:P03|baseline",
+    "missing-observed-model-input:P03|repaired",
+    "missing-observed-model-input:N02|baseline"
+   ]
+  },
+  {
+   "id": "C11_MISSING_EMISSION",
+   "family": "C11",
+   "intended": "missing-observed-emission",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "missing-observed-emission",
+    "missing-observed-model-input:P01|baseline",
+    "missing-observed-model-input:P01|repaired",
+    "missing-observed-model-input:P03|baseline",
+    "missing-observed-model-input:P03|repaired",
+    "missing-observed-model-input:N02|baseline"
+   ]
+  },
+  {
+   "id": "C12_NONZERO_OBSERVED_EXIT",
+   "family": "C12",
+   "intended": "child-observed-exit:1",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "child-observed-exit:1"
+   ]
+  },
+  {
+   "id": "C12_ORACLE_SIGNAL",
+   "family": "C12",
+   "intended": "child-oracle-signal:SIGKILL",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "child-oracle-signal:SIGKILL"
+   ]
+  },
+  {
+   "id": "C12_ORACLE_SPAWN_FAILURE",
+   "family": "C12",
+   "intended": "child-oracle-spawn:ENOENT",
+   "rejected": true,
+   "rejectedByIntendedCause": true,
+   "errors": [
+    "child-oracle-spawn:ENOENT:spawn dafny ENOENT",
+    "child-oracle-exit:NULL"
+   ]
+  }
+ ],
+ "controlCount": 30,
+ "controlFamilyCount": 12,
+ "allControlsRejectedByIntendedCause": true,
+ "ablation": {
+  "guardSite": "childGate nonzero-exit guard",
+  "probeExit": 0,
+  "probe": {
+   "errorCount": 0,
+   "errors": [],
+   "matched": 50,
+   "expectedFields": 50
+  },
+  "controlSurvivesWithoutGuard": true,
+  "sourceByteIdenticalAfter": true,
+  "rerunRejectedByIntendedCause": true,
+  "ok": true
+ }
+}

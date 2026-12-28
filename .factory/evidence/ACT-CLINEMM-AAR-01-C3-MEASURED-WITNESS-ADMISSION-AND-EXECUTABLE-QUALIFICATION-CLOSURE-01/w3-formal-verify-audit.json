@@ -1,0 +1,47 @@
+{
+ "act": "ACT-CLINEMM-AAR-01-C3",
+ "tool": "dafny 4.11.0",
+ "frozenModel": {
+  "path": "tools/formal-verification/verification/aar01c1.exact-parsed-operand-authority.dfy",
+  "sha256": "e8c9098271fb92f13048bfb230544a0c9480f9593ff6bf49ec5b05f461c71046",
+  "c1FrozenSha256": "e8c9098271fb92f13048bfb230544a0c9480f9593ff6bf49ec5b05f461c71046",
+  "identicalToC1Frozen": true,
+  "verify": {
+   "command": "dafny verify tools/formal-verification/verification/aar01c1.exact-parsed-operand-authority.dfy",
+   "exit": 0,
+   "stdout": "Dafny program verifier finished with 32 verified, 0 errors"
+  },
+  "audit": {
+   "command": "dafny audit tools/formal-verification/verification/aar01c1.exact-parsed-operand-authority.dfy",
+   "exit": 0,
+   "stdout": "Dafny auditor completed with 0 findings\n\nDafny program verifier did not attempt verification"
+  }
+ },
+ "c3Harness": {
+  "path": "tools/formal-verification/verification/aar01c3.correspondence-harness.dfy",
+  "sha256": "27cd5bdefd54315ce9654e2903238e5c4fc807fbd2dd2fc46639cb1c5e1f3e18",
+  "verify": {
+   "command": "dafny verify tools/formal-verification/verification/aar01c3.correspondence-harness.dfy",
+   "exit": 0,
+   "stdout": "Dafny program verifier finished with 5 verified, 0 errors"
+  },
+  "audit": {
+   "command": "dafny audit tools/formal-verification/verification/aar01c3.correspondence-harness.dfy",
+   "exit": 0,
+   "stdout": "Dafny auditor completed with 0 findings\n\nDafny program verifier did not attempt verification"
+  },
+  "run": {
+   "command": "dafny run --target:py <harness copied to a temp dir with the frozen model>",
+   "exit": 0,
+   "stdoutSha256": "a416f7675fd18d46ae2b2cc1058b5c0dceb3a29c739887ee3d8a68b673b38ac0",
+   "verifiedInRun": "5 verified, 0 errors"
+  }
+ },
+ "semanticMutantInheritance": {
+  "status": "INHERITED_NOT_RERUN",
+  "source": ".factory/evidence/ACT-CLINEMM-AAR-01-C1-EXACT-PARSED-OPERAND-AUTHORITY-BINDING-AND-REFORMULATION-FRICTION-REDUCTION-01/w3-formal/semantic-mutants.json",
+  "basis": "the frozen model blob is byte-identical to C1 (e8c9098271fb92f13048bfb230544a0c9480f9593ff6bf49ec5b05f461c71046) and no model byte changed in C3 (PRODUCTION_DELTA=NONE, FORMAL_MODEL_DELTA=NONE); the C1 sealed 11/11 mutant kills are cited as inherited evidence, NOT as a fresh C3 receipt",
+  "freshReceipt": "NONE"
+ },
+ "wrapperDiagnostics": "The host tool wrapper intermittently reports CONTAINMENT_UNAVAILABLE alongside exit code 0 for dafny commands; that is a wrapper diagnostic, NOT containment success and NOT a verification result. The reported counts above are the actual dafny output observed."
+}

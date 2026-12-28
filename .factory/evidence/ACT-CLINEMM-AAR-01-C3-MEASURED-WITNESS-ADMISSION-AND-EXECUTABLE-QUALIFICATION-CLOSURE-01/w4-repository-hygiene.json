@@ -1,0 +1,5 @@
+{
+ "exit": 0,
+ "stdout": "repository-root hygiene gate PASS: 29854 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths (committed tree blobs=29853, tree entries=34396)\n",
+ "stderr": ""
+}

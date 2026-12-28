@@ -1,0 +1,72 @@
+{
+ "exit": 0,
+ "numTotalTests": 13,
+ "numPassedTests": 13,
+ "numFailedTests": 0,
+ "files": [
+  {
+   "name": "aar01c2.measured-receiving.witness.test.ts",
+   "status": "passed",
+   "assertions": [
+    [
+     "passed",
+     "P01 paired \u2014 measured receiving and strict CAUSAL reformulation reduction"
+    ],
+    [
+     "passed",
+     "mandatory five-key observed rows x both arms (receiving-bound) + negative zero-start controls"
+    ],
+    [
+     "passed",
+     "supporting controls \u2014 approved-but-failed-prepare and started-but-silent-output"
+    ]
+   ]
+  },
+  {
+   "name": "aar01c1.exact-parsed-operand-authority.witness.test.ts",
+   "status": "passed",
+   "assertions": [
+    [
+     "passed",
+     "P01 exact AAR literal compound with separator: baseline refused, repaired admits"
+    ],
+    [
+     "passed",
+     "P02 same eligible family with no-space parsing layout: baseline refused, repaired admits"
+    ],
+    [
+     "passed",
+     "P03 incumbent correctly bound single/structured cases are conserved"
+    ],
+    [
+     "passed",
+     "N01 quoted literal separator binds literal identity (no stripping) and conserves incumbent policy"
+    ],
+    [
+     "passed",
+     "N02 unauthorized / missing actual operand stays refused and produces no authority"
+    ],
+    [
+     "passed",
+     "N03 mixed allowed and unavailable member: no positive from partial inventory"
+    ],
+    [
+     "passed",
+     "N07 existing explicit deny/hard-floor/required-consent stay unchanged"
+    ],
+    [
+     "passed",
+     "N03b dynamic/unknown expansion stays on ordinary policy"
+    ],
+    [
+     "passed",
+     "W1c authorized compound conserves member order/effects/output (harmless inert fixture)"
+    ],
+    [
+     "passed",
+     "B01 ablation: disabling ONLY the new handoff restores the original refusal; restored baseline is byte-identical"
+    ]
+   ]
+  }
+ ]
+}
