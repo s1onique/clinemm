@@ -1,0 +1,77 @@
+{
+  "manifest": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification/verification/ace02c2.correspondence.manifest.json",
+  "oracle": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C2-AUTHORIZATION-LATTICE-AND-CAUSAL-RECEIVING-QUALIFICATION-01/w3/ace02c2-oracle-raw.txt",
+  "runtime": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C2-AUTHORIZATION-LATTICE-AND-CAUSAL-RECEIVING-QUALIFICATION-01/w3/ace02c2-runtime-capture.jsonl",
+  "ablateFieldCompare": true,
+  "normal": {
+    "admittedKeys": 5,
+    "admittedFields": 14,
+    "matchedFields": 14,
+    "failures": [],
+    "pass": true
+  },
+  "controls": [
+    {
+      "name": "missing_key",
+      "intendedCause": "missing_key",
+      "observedCause": "missing_key",
+      "rejected": true
+    },
+    {
+      "name": "extra_key",
+      "intendedCause": "extra_key",
+      "observedCause": "extra_key",
+      "rejected": true
+    },
+    {
+      "name": "duplicate_row",
+      "intendedCause": "duplicate_key",
+      "observedCause": "duplicate_key",
+      "rejected": true
+    },
+    {
+      "name": "duplicate_json_property",
+      "intendedCause": "duplicate_json_property",
+      "observedCause": "duplicate_json_property",
+      "rejected": true
+    },
+    {
+      "name": "absent_versus_explicit_false",
+      "intendedCause": "missing_field",
+      "observedCause": "missing_field",
+      "rejected": true
+    },
+    {
+      "name": "wrong_boolean_integer_type",
+      "intendedCause": "wrong_field_type",
+      "observedCause": "wrong_field_type",
+      "rejected": true
+    },
+    {
+      "name": "changed_exact_argv_same_display",
+      "intendedCause": "value_mismatch",
+      "observedCause": "ACCEPTED",
+      "rejected": false
+    },
+    {
+      "name": "q1_q2_promotion_drift",
+      "intendedCause": "value_mismatch",
+      "observedCause": "ACCEPTED",
+      "rejected": false
+    },
+    {
+      "name": "changed_start_causal_field",
+      "intendedCause": "value_mismatch",
+      "observedCause": "ACCEPTED",
+      "rejected": false
+    },
+    {
+      "name": "swapped_receiving_occurrence",
+      "intendedCause": "value_mismatch",
+      "observedCause": "ACCEPTED",
+      "rejected": false
+    }
+  ],
+  "controlsTotal": 10,
+  "controlsRejectedByIntendedCause": 6
+}

@@ -1,0 +1,14 @@
+{
+  "harness": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification/verification/ace02c2.correspondence-harness.dfy",
+  "command": [
+    "dafny",
+    "run",
+    "--target:py",
+    "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification/verification/ace02c2.correspondence-harness.dfy"
+  ],
+  "childStatus": 0,
+  "childSignal": null,
+  "childError": null,
+  "stdoutBytes": 354,
+  "stdout": "\nDafny program verifier finished with 0 verified, 0 errors\nP01|v1=allow/host_mode_safe_only_rule|dispatch=dispatch\nN04Q1|lossy=ask/host_mode_all_argv_projection_indeterminate|deny=deny/host_hard_deny\nQ3|same=dispatch|duplicate=refuse|prepareFail=refuse|ask=refuse\nF01|complete=complete|noFacts=incomplete|Rcausal=1|Runcausal=0\nP04|all=true|partial=false\n"
+}

@@ -41,6 +41,7 @@
 import { normalizeRunCommandsInput } from "../../extensions/tools/helpers";
 import type { StructuredCommandInput } from "../../extensions/tools/schemas";
 import {
+	isArgvFaithfulProjection,
 	parseCommandModelHints,
 	renderNormalizedCommand,
 } from "./command-model-hints";
@@ -115,7 +116,11 @@ export function evaluateCommandPolicy(
 	//    ASK still runs hardened (defense in depth).
 	let finalKind = aggregateKind;
 	let finalReason = aggregateReason(perCommand);
-	let finalSource = aggregateSource(perCommand, input.hostAuthorization, finalKind);
+	let finalSource = aggregateSource(
+		perCommand,
+		input.hostAuthorization,
+		finalKind,
+	);
 
 	if (modelHints.effectiveEscalation && finalKind === "allow") {
 		finalKind = "ask";
@@ -243,18 +248,18 @@ function resolvePerCommand(
 	// which returns all non-option tokens). Therefore the offset
 	// advance must use the same per-source dispatch the gate uses,
 	// not just R0-matched commands.
-	let cumulativeOffset = 0
-	const offsets: number[] = []
+	let cumulativeOffset = 0;
+	const offsets: number[] = [];
 	for (const cmd of commands) {
-		offsets.push(cumulativeOffset)
-		const match = findSafeRuleMatch(cmd, auth.explicitAllowRules ?? [])
-		const source = match?.source ?? ""
-		cumulativeOffset += extractR0PathOperands(cmd, source).length
+		offsets.push(cumulativeOffset);
+		const match = findSafeRuleMatch(cmd, auth.explicitAllowRules ?? []);
+		const source = match?.source ?? "";
+		cumulativeOffset += extractR0PathOperands(cmd, source).length;
 	}
 	return commands.map((normalized, index) => {
-		const evaluated = evaluateOne(normalized, auth, offsets[index]!)
-		return { index, normalized, ...evaluated }
-	})
+		const evaluated = evaluateOne(normalized, auth, offsets[index]!);
+		return { index, normalized, ...evaluated };
+	});
 }
 
 function evaluateOne(
@@ -352,15 +357,13 @@ function evaluateOne(
 				// generic `extractPathOperands` returns
 				// `[30, FILE]` which would fail operand identity
 				// binding on evidence `[FILE]` and force ASK.
-				const expectedOperands = extractR0PathOperands(
-					command,
-					match.source,
-				);
+				const expectedOperands = extractR0PathOperands(command, match.source);
 				if (evidence === undefined) {
 					return {
 						kind: "ask",
 						source: "host_workspace_realpath_authority",
-						reason: "workspace realpath authority: host did not supply pathAuthorityEvidence; R0 path-bearing commands cannot be ALLOW'd without realpath evidence (CORRECTION02)",
+						reason:
+							"workspace realpath authority: host did not supply pathAuthorityEvidence; R0 path-bearing commands cannot be ALLOW'd without realpath evidence (CORRECTION02)",
 					};
 				}
 				// ACT-CLINEMM-SEATBELT-ALL-WORKSPACE-REALPATH-AUTHORITY-CORRECTION02:
@@ -371,10 +374,8 @@ function evaluateOne(
 				// and fails closed (ASK with
 				// host_workspace_realpath_authority) for benign inputs.
 				const offset = evidenceOperandsOffset ?? 0;
-				const perCommandOperands: ReadonlyArray<WorkspacePathOperandEvidence> = evidence.operands.slice(
-					offset,
-					offset + expectedOperands.length,
-				);
+				const perCommandOperands: ReadonlyArray<WorkspacePathOperandEvidence> =
+					evidence.operands.slice(offset, offset + expectedOperands.length);
 				// ACT-CLINEMM-COMMAND-RISK-R0-READER-PATH-AUTHORITY-INTEGRATION01:
 				// V1 authority-context binding (the V2 binder
 				// does the same check; V1 must not be a
@@ -393,7 +394,8 @@ function evaluateOne(
 					return {
 						kind: "ask",
 						source: "host_workspace_realpath_authority",
-						reason: "workspace realpath authority: host authority workspaceRoots do not match evidence.roots; R0 path-bearing commands cannot be ALLOW'd with mismatched authority scope (CORRECTION04 invariant)",
+						reason:
+							"workspace realpath authority: host authority workspaceRoots do not match evidence.roots; R0 path-bearing commands cannot be ALLOW'd with mismatched authority scope (CORRECTION04 invariant)",
 					};
 				}
 				for (let i = 0; i < auth.workspaceRoots.length; i++) {
@@ -447,7 +449,8 @@ function evaluateOne(
 					...evidence,
 					operands: perCommandOperands,
 				};
-				const conformance = evaluateCommandRealpathConformance(perCommandEvidence);
+				const conformance =
+					evaluateCommandRealpathConformance(perCommandEvidence);
 				if (!conformance.conforming) {
 					const nonconforming = conformance.operands.find(
 						(o) => !o.result.conforming,
@@ -515,7 +518,7 @@ function evaluateOne(
 				// slash-prefixed form (/usr/bin/mktemp,
 				// /usr/bin/mktemp -d) then continues to the
 				// CORRECTION02 host-evidence gate.
-				const cmdStr = renderNormalizedCommand(command)
+				const cmdStr = renderNormalizedCommand(command);
 				if (!/^\s*\//u.test(cmdStr)) {
 					return {
 						kind: "ask",
@@ -599,6 +602,35 @@ function evaluateOne(
 	// 3. Mode-based resolution.
 	switch (auth.mode) {
 		case "all":
+			// ACT-CLINEMM-ACE-02-C2-AUTHORIZATION-LATTICE-AND-CAUSAL-RECEIVING-QUALIFICATION-01
+			//
+			// Q1: THE NON-TOKEN-FAITHFUL TYPED SUBJECT CANNOT FALL THROUGH TO ALL.
+			//
+			// Step 2 withholds the positive safe-rule match when the rendered
+			// display is not a token-faithful projection of the argv
+			// (`findSafeRuleMatch`, C1). Withholding the match also SKIPS the
+			// step-2 workspace realpath gate, which is the only place the host's
+			// resource-operand authority is consulted. An argv whose operands
+			// were therefore never established must not then be promoted by the
+			// mode-ALL fallthrough: the equal-display shell rendering of the same
+			// text IS refused by that gate, so promoting the lossy typed vector
+			// here is a representation that increases permission (the same
+			// defect class the AA-02-C2 opaque-shell gate closed).
+			//
+			// Conservative correction: an indeterminate argv projection under
+			// mode ALL degrades to ASK (explicit operator approval), NEVER
+			// ALLOW. This is a STRICT SUBSET gate — it removes ALLOWs only,
+			// preserves hard-deny precedence (step 1) and rule-matched ALLOWs
+			// (step 2), and leaves every token-faithful subject (and every shell
+			// string, which is its own subject) unchanged.
+			if (!isArgvFaithfulProjection(command)) {
+				return {
+					kind: "ask",
+					source: "host_mode_all_argv_projection_indeterminate",
+					reason:
+						"mode-all indeterminate authority: the rendered display is not a token-faithful projection of the exact argv, so resource-operand authority cannot be established under mode ALL; explicit operator approval required (ACE-02-C2 Q1)",
+				};
+			}
 			// ACT-CLINEMM-AA-02-C2-AUTHORITY-CONSERVATION-AND-POLICY-QUALIFICATION-01:
 			// FROZEN POLICY (operator option C): mode ALL authorizes automatic
 			// approval WITHIN established delegated authority. ALL is NOT an
@@ -628,7 +660,8 @@ function evaluateOne(
 			// Accepted consequence: additional prompts for opaque requests
 			// whose resource authority cannot be established.
 			{
-				const renderedForOpaqueAuthority = renderNormalizedCommand(command).trim();
+				const renderedForOpaqueAuthority =
+					renderNormalizedCommand(command).trim();
 				if (isOpaqueShellRendered(renderedForOpaqueAuthority)) {
 					return {
 						kind: "ask",
@@ -649,7 +682,8 @@ function evaluateOne(
 				return {
 					kind: "allow",
 					source: "host_mode_all_seatbelt_required",
-					reason: "user enabled execute-all-commands mode with mandatory Seatbelt obligation",
+					reason:
+						"user enabled execute-all-commands mode with mandatory Seatbelt obligation",
 				};
 			}
 			return {
@@ -750,13 +784,13 @@ function aggregateSource(
 		// (an ALLOW-class authority label must not be attached to an
 		// ASK verdict).
 		const singleSeatbeltObligationActive =
-			auth.mandatorySeatbelt === true && auth.mode === "all"
+			auth.mandatorySeatbelt === true && auth.mode === "all";
 		if (
 			singleSeatbeltObligationActive &&
 			aggregateLatticeKind === "allow" &&
 			perCommand[0]!.source === "host_mode_safe_only_rule"
 		) {
-			return "host_mode_all_seatbelt_required"
+			return "host_mode_all_seatbelt_required";
 		}
 		return perCommand[0]!.source;
 	}
@@ -855,7 +889,7 @@ function aggregateSource(
 	// (`host_mode_all_seatbelt_required`). Outside that intersection
 	// the existing behavior is byte-identical.
 	const seatbeltObligationActive =
-		auth.mandatorySeatbelt === true && auth.mode === "all"
+		auth.mandatorySeatbelt === true && auth.mode === "all";
 	// CORRECTION02: the seatbelt-OVERRIDE predicate gates the source
 	// election ONLY when the aggregate lattice is ALLOW. When the
 	// aggregate is ASK (because at least one per-command verdict
@@ -871,7 +905,7 @@ function aggregateSource(
 			// obligation is the gate. Fall through to step 7
 			// (`host_mode_all_seatbelt_required`).
 		} else {
-			return "host_workspace_realpath_authority"
+			return "host_workspace_realpath_authority";
 		}
 	}
 	// ACT-CLINEMM-COMMAND-RISK-R0-WORKSPACE-PATH-AUTHORITY01:
@@ -913,14 +947,17 @@ function aggregateSource(
 		// under ALL+mandatorySeatbelt. Outside that intersection the
 		// existing behavior is byte-identical.
 		if (!(seatbeltObligationActive && aggregateLatticeKind === "allow")) {
-			return "host_mode_safe_only_rule"
+			return "host_mode_safe_only_rule";
 		}
 	}
 	// ACT-CLINEMM-SEATBELT-ALL-R5-AUTHORITY-IMPLEMENTATION01:
 	// The conditional authority class wins over plain host_mode_all
 	// in the aggregate. If ANY command in the multi-command input
 	// requires Seatbelt, the whole aggregate requires Seatbelt.
-	if (anyAllSeatbeltRequired || (auth.mandatorySeatbelt === true && auth.mode === "all")) {
+	if (
+		anyAllSeatbeltRequired ||
+		(auth.mandatorySeatbelt === true && auth.mode === "all")
+	) {
 		return "host_mode_all_seatbelt_required";
 	}
 	if (anyAll || auth.mode === "all") {
@@ -985,9 +1022,9 @@ function isR0ReadonlyRuleSource(source: string): boolean {
 // sufficient -- the host must supply the corresponding evidence
 // (currently: tempAuthorityEvidence). Without evidence, the rule
 // falls through to ASK with the corresponding source label.
-const TEMP_AUTHORITY_HOST_EVIDENCE_BOUND_SOURCES: ReadonlySet<string> = new Set([
-	"host_safe_mktemp_default_temp",
-]);
+const TEMP_AUTHORITY_HOST_EVIDENCE_BOUND_SOURCES: ReadonlySet<string> = new Set(
+	["host_safe_mktemp_default_temp"],
+);
 
 function isTempAuthorityHostEvidenceBoundRuleSource(source: string): boolean {
 	return TEMP_AUTHORITY_HOST_EVIDENCE_BOUND_SOURCES.has(source);

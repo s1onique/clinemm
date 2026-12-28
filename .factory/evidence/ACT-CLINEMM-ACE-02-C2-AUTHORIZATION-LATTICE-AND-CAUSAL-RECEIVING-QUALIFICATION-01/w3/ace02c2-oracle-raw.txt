@@ -1,0 +1,7 @@
+
+Dafny program verifier finished with 0 verified, 0 errors
+P01|v1=allow/host_mode_safe_only_rule|dispatch=dispatch
+N04Q1|lossy=ask/host_mode_all_argv_projection_indeterminate|deny=deny/host_hard_deny
+Q3|same=dispatch|duplicate=refuse|prepareFail=refuse|ask=refuse
+F01|complete=complete|noFacts=incomplete|Rcausal=1|Runcausal=0
+P04|all=true|partial=false

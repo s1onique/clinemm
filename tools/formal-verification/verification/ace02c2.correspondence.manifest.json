@@ -1,0 +1,59 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C2-AUTHORIZATION-LATTICE-AND-CAUSAL-RECEIVING-QUALIFICATION-01",
+  "frozen_before_capture": true,
+  "scope": "finite ACE-02-C2 correspondence panel (observed production projections only; NOT universal TS equivalence)",
+  "rows": [
+    {
+      "key": "P01",
+      "family": "P01",
+      "fields": ["v1", "dispatch"],
+      "provenance": {
+        "v1": "real evaluateCommandPolicy decision kind/source on the same invocation",
+        "dispatch": "real CommandJobManager admission observed on the same invocation"
+      }
+    },
+    {
+      "key": "N04Q1",
+      "family": "N04",
+      "discriminator": "Q1 (mode-ALL lattice bypass)",
+      "fields": ["lossy", "deny"],
+      "provenance": {
+        "lossy": "real decision kind/source for a non-token-faithful typed subject under host mode all",
+        "deny": "real decision kind/source under an explicit hard-deny rule"
+      }
+    },
+    {
+      "key": "Q3",
+      "family": "P01/N08/N07/N03",
+      "discriminator": "Q3 (causal receiving/settlement)",
+      "fields": ["same", "duplicate", "prepareFail", "ask"],
+      "provenance": {
+        "same": "admission observed on the same invocation occurrence",
+        "duplicate": "real duplicate-settlement result on the same pending request",
+        "prepareFail": "fixture start counter when required prepare fails",
+        "ask": "admission counter when an ASK is declined"
+      }
+    },
+    {
+      "key": "F01",
+      "family": "F01/F03",
+      "discriminator": "W2 objective completion + causal R",
+      "fields": ["complete", "noFacts", "Rcausal", "Runcausal"],
+      "provenance": {
+        "complete": "objectiveCompleted from delivered facts + exited/0 terminal",
+        "noFacts": "objectiveCompleted without delivered facts",
+        "Rcausal": "causal reformulation episodes (baseline arm)",
+        "Runcausal": "causal reformulation episodes (repaired arm)"
+      }
+    },
+    {
+      "key": "P04",
+      "family": "P04",
+      "fields": ["all", "partial"],
+      "provenance": {
+        "all": "objective completion of a fully authorized typed batch",
+        "partial": "whether a batch containing an unauthorized member is authorized"
+      }
+    }
+  ]
+}

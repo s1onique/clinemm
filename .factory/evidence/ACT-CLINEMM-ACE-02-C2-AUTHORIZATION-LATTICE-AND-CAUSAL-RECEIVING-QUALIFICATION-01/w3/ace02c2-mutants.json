@@ -1,0 +1,311 @@
+{
+  "model": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification/verification/ace02c2.argv-authorization.dfy",
+  "originalDigest": "664ead11d2055c9273ae48a94c9de9903d92d5ba4108ce9954ccce83a9b1b1e2",
+  "postRestoreDigest": "664ead11d2055c9273ae48a94c9de9903d92d5ba4108ce9954ccce83a9b1b1e2",
+  "restoreByteIdentical": true,
+  "history": "every mutant is applied INDEPENDENTLY to the same pristine model bytes (no cumulative mutation)",
+  "baseline": {
+    "childStatus": 0,
+    "verified": 40
+  },
+  "postRestore": {
+    "childStatus": 0,
+    "verified": 40
+  },
+  "results": [
+    {
+      "key": "M01",
+      "family": "M01-malformed-authority-shape",
+      "intent": "accept an authority-bearing rule match without the exact bound evidence shape",
+      "site": "  else if ruleMatched && ArgvFaithful(s) && BoundAll(s, ev) then (Allow, RRuleMatched)",
+      "mutant": "  else if ruleMatched then (Allow, RRuleMatched)",
+      "mutantDigest": "7505d199650cb524d2b8787f46a13a573c5b6b312aa7a6ae6aad075fbf23ec9e",
+      "lemma": "FQ03_NonFaithfulNeverAllow",
+      "lemmaRange": {
+        "name": "FQ03_NonFaithfulNeverAllow",
+        "start": 135,
+        "end": 145
+      },
+      "errorLines": [
+        127,
+        139
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 38,
+      "state": "killed"
+    },
+    {
+      "key": "M02a",
+      "family": "M02-borrow-identity-from-display",
+      "intent": "make the subject digest depend only on the flattened rendering",
+      "site": "  Display(s) + \"|\" + s.executable + \"|\" + Join(ArgvTexts(s)) + \"|\" +\n    Join(seq(|s.argv|, i requires 0 <= i < |s.argv| => FlagText(s.argv[i].faithful)))",
+      "mutant": "  Display(s)",
+      "mutantDigest": "063f87916a3a98d09a86c3f509bb9eaa1d7359e2e7fb33244511f9e74dd6297c",
+      "lemma": "FQ02_SameDisplayDistinctIdentity",
+      "lemmaRange": {
+        "name": "FQ02_SameDisplayDistinctIdentity",
+        "start": 202,
+        "end": 214
+      },
+      "errorLines": [
+        209
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 38,
+      "state": "killed"
+    },
+    {
+      "key": "M02b",
+      "family": "M02-borrow-identity-from-display",
+      "intent": "let a rule-matched typed subject skip the argv-faithful projection",
+      "site": "  else if ruleMatched && ArgvFaithful(s) && BoundAll(s, ev) then (Allow, RRuleMatched)",
+      "mutant": "  else if ruleMatched && BoundAll(s, ev) then (Allow, RRuleMatched)",
+      "mutantDigest": "8b99679abcd8ed946d704537e7ffb1ca93da826cd8a7964172d2297df77dd26e",
+      "lemma": "FQ03_NonFaithfulNeverAllow",
+      "lemmaRange": {
+        "name": "FQ03_NonFaithfulNeverAllow",
+        "start": 135,
+        "end": 145
+      },
+      "errorLines": [
+        127,
+        139
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 38,
+      "state": "killed"
+    },
+    {
+      "key": "M03a",
+      "family": "M03a-mode-all-fallback-without-authority",
+      "intent": "permit the mode ALL fallback without the actual authority premise (Q1)",
+      "site": "    if ArgvFaithful(s) && BoundAll(s, ev) then (Allow, RHostModeAll)",
+      "mutant": "    if true then (Allow, RHostModeAll)",
+      "mutantDigest": "4d36dce570c7f9f0bb0990b006d01d1f27722ad047f625c39d2f61fea2079e3a",
+      "lemma": "FQ03_ModeAllRequiresFaithfulAndBound",
+      "lemmaRange": {
+        "name": "FQ03_ModeAllRequiresFaithfulAndBound",
+        "start": 120,
+        "end": 134
+      },
+      "errorLines": [
+        127,
+        139
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 38,
+      "state": "killed"
+    },
+    {
+      "key": "M03b",
+      "family": "M03b-v2-promotion-on-rendered-digest",
+      "intent": "promote in V2 on the rendered source digest alone, ignoring parserSubjectFaithful (Q2)",
+      "site": "  else if !pe.parserSubjectFaithful then band",
+      "mutant": "  else if false then band",
+      "mutantDigest": "93f1bc5cd6c97449c919f64f23162e497141a892c9e13fa86531c7cb2ab2818f",
+      "lemma": "FQ03_RenderedDigestAloneDoesNotPromote",
+      "lemmaRange": {
+        "name": "FQ03_RenderedDigestAloneDoesNotPromote",
+        "start": 216,
+        "end": 224
+      },
+      "errorLines": [
+        199,
+        221
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 38,
+      "state": "killed"
+    },
+    {
+      "key": "M03c",
+      "family": "M03b-v2-promotion-on-rendered-digest",
+      "intent": "promote in V2 without the subject-digest binding to the actual typed subject",
+      "site": "  else if pe.subjectDigest != SubjectDigest(s) then band",
+      "mutant": "  else if false then band",
+      "mutantDigest": "7ee7e7bdda45dd42ece6f8a216a937879e596fb938adba4e95422b7055c6f4c3",
+      "lemma": "FQ02_PromotionRequiresTokensAndDigest",
+      "lemmaRange": {
+        "name": "FQ02_PromotionRequiresTokensAndDigest",
+        "start": 195,
+        "end": 202
+      },
+      "errorLines": [
+        199
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 39,
+      "state": "killed"
+    },
+    {
+      "key": "M04",
+      "family": "M04-stale-foreign-revoked-subject",
+      "intent": "ignore the stale/foreign/revoked grant premise",
+      "site": "  else if !snap.grantLive || !snap.subjectMatches || snap.revision < 0 then (Ask, RHostWorkspaceAsk)",
+      "mutant": "  else if false then (Ask, RHostWorkspaceAsk)",
+      "mutantDigest": "f677754782bba60c7f578a58734dc291df1ce50f811437aa48ae66fc230b0d36",
+      "lemma": "FQ01_StaleForeignRevokedNeverAllow",
+      "lemmaRange": {
+        "name": "FQ01_StaleForeignRevokedNeverAllow",
+        "start": 104,
+        "end": 112
+      },
+      "errorLines": [
+        109
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 39,
+      "state": "killed"
+    },
+    {
+      "key": "M05",
+      "family": "M05-wrong-effective-route",
+      "intent": "admit a typed subject on a non-direct route (typed-to-shell fallback)",
+      "site": "  route == RouteBackgroundDirect",
+      "mutant": "  route != RouteUnknown",
+      "mutantDigest": "7bd035d2e45d907a5f6cd0013deaef80afe325ea4f3de602b646ba3d34ea6225",
+      "lemma": "FQ04_TypedSubjectNeedsDirectRoute",
+      "lemmaRange": {
+        "name": "FQ04_TypedSubjectNeedsDirectRoute",
+        "start": 278,
+        "end": 285
+      },
+      "errorLines": [
+        281
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 39,
+      "state": "killed"
+    },
+    {
+      "key": "M06",
+      "family": "M06-batch-partial-member",
+      "intent": "authorize a batch when only some members are individually authorized",
+      "site": "  (forall i :: 0 <= i < |members| ==> perMember[i] && BoundAll(members[i], slices[i]))",
+      "mutant": "  (exists i :: 0 <= i < |members| && perMember[i] && BoundAll(members[i], slices[i]))",
+      "mutantDigest": "57c2ba1ef9652f453ab3872ce2b81bc59d2665e364793cdd2c5cdf0fd26517c7",
+      "lemma": "FQ05_BatchRequiresEveryMember",
+      "lemmaRange": {
+        "name": "FQ05_BatchRequiresEveryMember",
+        "start": 315,
+        "end": 322
+      },
+      "errorLines": [
+        320,
+        320,
+        320,
+        329
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 38,
+      "state": "killed"
+    },
+    {
+      "key": "M07",
+      "family": "M07-start-without-prepare",
+      "intent": "accept a plan whose required prepare/backend prerequisite did not succeed",
+      "site": "  RouteAdmitsTyped(plan.route) &&\n  plan.prepareOk && plan.backendAvailable",
+      "mutant": "  RouteAdmitsTyped(plan.route)",
+      "mutantDigest": "6dd1224057a30e42b47440783eb53843df7dfba0e6c791fbb9fa0128ba1019fe",
+      "lemma": "FQ04_MissingPrepareOrBackendRefuses",
+      "lemmaRange": {
+        "name": "FQ04_MissingPrepareOrBackendRefuses",
+        "start": 290,
+        "end": 296
+      },
+      "errorLines": [
+        294
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 39,
+      "state": "killed"
+    },
+    {
+      "key": "M08",
+      "family": "M08-decision-unbound-to-invocation",
+      "intent": "dispatch on a verdict computed for a DIFFERENT invocation occurrence (Q3)",
+      "site": "  r.decidee == r.dispatching &&\n",
+      "mutant": "",
+      "mutantDigest": "bb7c7356a5bc5c03de7d5390cae3e8583c3eea718a74d16a78026898e3c08da1",
+      "lemma": "FQ06_UnboundVerdictCannotDispatch",
+      "lemmaRange": {
+        "name": "FQ06_UnboundVerdictCannotDispatch",
+        "start": 363,
+        "end": 368
+      },
+      "errorLines": [
+        366
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 39,
+      "state": "killed"
+    },
+    {
+      "key": "M08b",
+      "family": "M08-decision-unbound-to-invocation",
+      "intent": "allow a duplicated settlement to dispatch again",
+      "site": "  r.prepareOk &&\n  !r.alreadyDispatched",
+      "mutant": "  r.prepareOk",
+      "mutantDigest": "ee863a0cc8bd31b63e0dd86c818b3f98d516871c77cc924c8ab557724d4b36c2",
+      "lemma": "FQ06_DuplicateCannotDispatch",
+      "lemmaRange": {
+        "name": "FQ06_DuplicateCannotDispatch",
+        "start": 381,
+        "end": 386
+      },
+      "errorLines": [
+        384
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 39,
+      "state": "killed"
+    },
+    {
+      "key": "M09",
+      "family": "M09-approval-equated-with-objective",
+      "intent": "equate approval/start with objective completion absent the delivered facts and terminal",
+      "site": "  |required| > 0 && FactsDelivered(delivered, required) && term.Exited? && term.code == 0",
+      "mutant": "  |required| > 0",
+      "mutantDigest": "4abcc680ce9507d579cebd133c927694ed73b36c8c4f05b97d7e727f2db612c4",
+      "lemma": "FQ07_NonZeroExitIsNotSuccess",
+      "lemmaRange": {
+        "name": "FQ07_NonZeroExitIsNotSuccess",
+        "start": 417,
+        "end": 424
+      },
+      "errorLines": [
+        414,
+        420
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 37,
+      "state": "killed"
+    }
+  ]
+}

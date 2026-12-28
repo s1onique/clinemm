@@ -44,7 +44,10 @@
 
 import { normalizeRunCommandsInput } from "../../extensions/tools/helpers";
 import type { StructuredCommandInput } from "../../extensions/tools/schemas";
-import { renderNormalizedCommand } from "./command-model-hints";
+import {
+	isArgvFaithfulProjection,
+	renderNormalizedCommand,
+} from "./command-model-hints";
 import {
 	type CommandHostAuthorization,
 	evaluateCommandPolicy,
@@ -104,7 +107,8 @@ export type RiskDecision = {
  *   - path-authority-unbound    : host workspace path authority missing/unbound
  *   - indeterminate-unknown     : no structured refusal classification available
  */
-export const OPAQUE_AUTHORITY_REFUSAL_TOKEN_PREFIX = "opaque-authority-refusal:"
+export const OPAQUE_AUTHORITY_REFUSAL_TOKEN_PREFIX =
+	"opaque-authority-refusal:";
 
 export interface EvaluateCommandRiskInput {
 	/** Tool input shape (string | structured | array). */
@@ -670,6 +674,30 @@ export function evaluateCommandRiskWithParser(
 	// determination. Diagnostic-only: never consulted by any verdict/authority
 	// decision below.
 	let modeAllOpaqueRefusalClasses: string[] | null = null;
+	// ACT-CLINEMM-ACE-02-C2-AUTHORIZATION-LATTICE-AND-CAUSAL-RECEIVING-QUALIFICATION-01
+	//
+	// Q2: PARSER-DERIVED PROMOTION REQUIRES AN EXACT SUBJECT.
+	//
+	// The parser is handed `joinRunCommandsForParse(toolInput).joined`, i.e. the
+	// FLATTENED rendering (`command + " " + args.join(" ")`), and the source
+	// digest is computed over that same flattened string. Digest agreement
+	// therefore proves agreement with the RENDERING, not with the argv that will
+	// actually be dispatched. For a structured entry whose argv is not a
+	// token-faithful projection of that rendering, the parsed words belong to a
+	// DIFFERENT invocation:
+	//
+	//   { command: "echo hi", args: [] }        -> parsed as `echo` + arg `hi`
+	//   { command: "echo", args: ["a b"] }      -> parsed as `echo` + `a` + `b`
+	//
+	// So a V2 promotion computed from that parse would establish authority for an
+	// executable/operand vector the host never reviewed. Conservative
+	// correction: withhold EVERY parser-derived promotion branch unless every
+	// normalized command's rendering is token-faithful (plain shell strings are
+	// their own subject and remain faithful). This withholds promotion only — it
+	// never weakens hard-floor/deny/restriction evaluation.
+	const parserSubjectFaithful = normalized.every((cmd) =>
+		isArgvFaithfulProjection(cmd),
+	);
 	if (input.parserResult !== undefined) {
 		const v2 = evaluateStructuredCommandRisk({
 			toolInput: input.toolInput,
@@ -739,9 +767,11 @@ export function evaluateCommandRiskWithParser(
 			input.hostAuthorization.workspaceRoots,
 			input.hostAuthorization.cwd,
 		);
-		const pathBearingEvidenceMissing = v2.pathBearingOperands.length > 0 &&
+		const pathBearingEvidenceMissing =
+			v2.pathBearingOperands.length > 0 &&
 			input.hostAuthorization.pathAuthorityEvidence === undefined;
 		const isParserProvenPromotion =
+			parserSubjectFaithful &&
 			hasParserProvenLeaf &&
 			v2SourceBound &&
 			finalDisposition !== "never-auto-approve" &&
@@ -811,6 +841,7 @@ export function evaluateCommandRiskWithParser(
 		const modeAllParser = input.parserResult;
 		const modeAllOpaqueGate =
 			modeAllParser !== null &&
+			parserSubjectFaithful &&
 			finalSource === "host_mode_all_opaque_authority_indeterminate" &&
 			input.hostAuthorization?.mode === "all" &&
 			finalDecision === "ask" &&
@@ -824,7 +855,8 @@ export function evaluateCommandRiskWithParser(
 				dialect: modeAllParser.dialect,
 				protocolVersion: modeAllParser.protocolVersion,
 			});
-			const pathAuthorityCanPromote = !pathBearingEvidenceMissing && pathBearingEvidenceBound;
+			const pathAuthorityCanPromote =
+				!pathBearingEvidenceMissing && pathBearingEvidenceBound;
 			modeAllOpaqueAuthority =
 				pathAuthorityCanPromote &&
 				a.leafAuthorized &&
@@ -870,6 +902,7 @@ export function evaluateCommandRiskWithParser(
 		// guard was insufficient because the `head` leaf is parser-
 		// proven even when its sibling `ls` is path-bearing.
 		const v2StructureCausedAsk =
+			parserSubjectFaithful &&
 			v2.promoteToAllow &&
 			finalDecision === "ask" &&
 			finalDisposition !== "never-auto-approve" &&
