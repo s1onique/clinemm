@@ -1,0 +1,265 @@
+{
+  "closureCount": 16,
+  "mutantCount": 7,
+  "results": [
+    {
+      "closureCount": 16,
+      "errors": [],
+      "id": "BASELINE-model-verify",
+      "outcome": "BASELINE",
+      "result": "Dafny program verifier finished with 18 verified, 0 errors",
+      "verifyExit": 0
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "73661e9ddd9eb0c515a97e0d763dd628f213967fbc84f4e06a161aac60d40b66",
+      "changedBytes": 16,
+      "class": "N-M1",
+      "discriminator": [
+        "C17_L1_MatchedLiveNoConsumesExactlyOnce",
+        "C17_L4_SameRunContinuationConservesAuthority"
+      ],
+      "failedLemmas": [
+        "C17_L1_MatchedLiveNoConsumesExactlyOnce",
+        "C17_L4_SameRunContinuationConservesAuthority"
+      ],
+      "file": "opd01c9c2c17.p-minus-decision-terminal-successor.dfy",
+      "id": "N-M1-slot-not-consumed",
+      "intendedField": "approvalSlot",
+      "intent": "a matched live NO no longer consumes the live approval slot",
+      "mutatedSha256": "a5d7b955fbaceee05d2006599bd27784ef6fb638fae94a741f9e4afd42b5eb2d",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(347,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(425,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 16 verified, 2 errors",
+      "verifySites": [
+        {
+          "decl": "C17_L1_MatchedLiveNoConsumesExactlyOnce",
+          "line": 347,
+          "message": "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(347,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "C17_L4_SameRunContinuationConservesAuthority",
+          "line": 425,
+          "message": "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(425,2): Error: a postcondition could not be proved on this return path"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "73661e9ddd9eb0c515a97e0d763dd628f213967fbc84f4e06a161aac60d40b66",
+      "changedBytes": 1,
+      "class": "N-M2",
+      "discriminator": [
+        "C17_L1_MatchedLiveNoConsumesExactlyOnce",
+        "C17_L3_ProducerConsumerDenialCorrespondence",
+        "C17_L4_SameRunContinuationConservesAuthority",
+        "C17_L6_OneEffectiveSettlementAndPhaseOnlyDiscriminator"
+      ],
+      "failedLemmas": [
+        "C17_L1_MatchedLiveNoConsumesExactlyOnce",
+        "C17_L3_ProducerConsumerDenialCorrespondence",
+        "C17_L4_SameRunContinuationConservesAuthority",
+        "C17_L6_OneEffectiveSettlementAndPhaseOnlyDiscriminator"
+      ],
+      "file": "opd01c9c2c17.p-minus-decision-terminal-successor.dfy",
+      "id": "N-M2-resolve-affirmative",
+      "intendedField": "approved",
+      "intent": "a NO is resolved AFFIRMATIVELY (typed resolution collapses)",
+      "mutatedSha256": "4e0b54370841f1db7ebf8cab02149f36c023340a28b7495fa75bbbc5aaf2489d",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(347,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(396,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(425,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(489,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 14 verified, 4 errors",
+      "verifySites": [
+        {
+          "decl": "C17_L1_MatchedLiveNoConsumesExactlyOnce",
+          "line": 347,
+          "message": "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(347,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "C17_L3_ProducerConsumerDenialCorrespondence",
+          "line": 396,
+          "message": "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(396,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "C17_L4_SameRunContinuationConservesAuthority",
+          "line": 425,
+          "message": "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(425,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "C17_L6_OneEffectiveSettlementAndPhaseOnlyDiscriminator",
+          "line": 489,
+          "message": "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(489,2): Error: a postcondition could not be proved on this return path"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "73661e9ddd9eb0c515a97e0d763dd628f213967fbc84f4e06a161aac60d40b66",
+      "changedBytes": 68,
+      "class": "N-M3",
+      "discriminator": [
+        "C17_L2_ResolvedDenialAdmitsNoExecutor"
+      ],
+      "failedLemmas": [
+        "C17_L2_ResolvedDenialAdmitsNoExecutor"
+      ],
+      "file": "opd01c9c2c17.p-minus-decision-terminal-successor.dfy",
+      "id": "N-M3-executor-admitted-after-denial",
+      "intendedField": "executor",
+      "intent": "an attempted executor entry after a resolved denial admits an executor",
+      "mutatedSha256": "aec4ed5703a659cb44ad6aeacc601cc7d13832a847f15f33d2dbfccab6031a19",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(368,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 17 verified, 1 error",
+      "verifySites": [
+        {
+          "decl": "C17_L2_ResolvedDenialAdmitsNoExecutor",
+          "line": 368,
+          "message": "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(368,2): Error: a postcondition could not be proved on this return path"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "73661e9ddd9eb0c515a97e0d763dd628f213967fbc84f4e06a161aac60d40b66",
+      "changedBytes": -38,
+      "class": "N-M4",
+      "discriminator": [
+        "C17_L3_ProducerConsumerDenialCorrespondence",
+        "C17_L6_OneEffectiveSettlementAndPhaseOnlyDiscriminator"
+      ],
+      "failedLemmas": [
+        "C17_L3_ProducerConsumerDenialCorrespondence",
+        "C17_L6_OneEffectiveSettlementAndPhaseOnlyDiscriminator"
+      ],
+      "file": "opd01c9c2c17.p-minus-decision-terminal-successor.dfy",
+      "id": "N-M4-producer-loses-resolution-gate",
+      "intendedField": "deniedOutcome",
+      "intent": "the denial outcome is recorded without the once/iteration gate",
+      "mutatedSha256": "9b3c2a8610cc2077fe73bceb1fda9284b00c50f3ef996a5add49890ae5aa8b4a",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(396,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(458,8): Error: Verification of 'Opd01C9C2C17PMinusSuccessor.C17_L6_OneEffectiveSettlementAndPhaseOnlyDiscriminator' timed out after 30 seconds. (the limit can be increased using --verification-time-limit)"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 16 verified, 1 error, 1 time out",
+      "verifySites": [
+        {
+          "decl": "C17_L3_ProducerConsumerDenialCorrespondence",
+          "line": 396,
+          "message": "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(396,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "C17_L6_OneEffectiveSettlementAndPhaseOnlyDiscriminator",
+          "line": 458,
+          "message": "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(458,8): Error: Verification of 'Opd01C9C2C17PMinusSuccessor.C17_L6_OneEffectiveSettlementAndPhaseOnlyDiscriminator' timed out after 30 seconds. (the limit can be incre"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "73661e9ddd9eb0c515a97e0d763dd628f213967fbc84f4e06a161aac60d40b66",
+      "changedBytes": 4,
+      "class": "N-M5",
+      "discriminator": [
+        "C17_L4_SameRunContinuationConservesAuthority"
+      ],
+      "failedLemmas": [
+        "C17_L4_SameRunContinuationConservesAuthority"
+      ],
+      "file": "opd01c9c2c17.p-minus-decision-terminal-successor.dfy",
+      "id": "N-M5-new-dispatch-on-continuation",
+      "intendedField": "dispatchStart",
+      "intent": "same-run continuation advances the dispatch counter (new dispatch)",
+      "mutatedSha256": "ddd8088c718fd063379bc3df3d1e6ecde4468b3b674c6f939bd543e2cb8de36c",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(425,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 17 verified, 1 error",
+      "verifySites": [
+        {
+          "decl": "C17_L4_SameRunContinuationConservesAuthority",
+          "line": 425,
+          "message": "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(425,2): Error: a postcondition could not be proved on this return path"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "73661e9ddd9eb0c515a97e0d763dd628f213967fbc84f4e06a161aac60d40b66",
+      "changedBytes": 6,
+      "class": "N-M6",
+      "discriminator": [
+        "C17_L5_TerminalAdmitsOnlyTheAcceptedOwnerOccurrence"
+      ],
+      "failedLemmas": [
+        "C17_L5_TerminalAdmitsOnlyTheAcceptedOwnerOccurrence"
+      ],
+      "file": "opd01c9c2c17.p-minus-decision-terminal-successor.dfy",
+      "id": "N-M6-terminal-by-accepted-owner-always",
+      "intendedField": "admit",
+      "intent": "a foreign/absent terminal occurrence is admitted as the accepted owner",
+      "mutatedSha256": "1409aa245fbd2e78d5d50c18bc6cbaf867559a99af6f54cfe78e71458638dd03",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(451,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 17 verified, 1 error",
+      "verifySites": [
+        {
+          "decl": "C17_L5_TerminalAdmitsOnlyTheAcceptedOwnerOccurrence",
+          "line": 451,
+          "message": "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(451,2): Error: a postcondition could not be proved on this return path"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "73661e9ddd9eb0c515a97e0d763dd628f213967fbc84f4e06a161aac60d40b66",
+      "changedBytes": -24,
+      "class": "N-M7",
+      "discriminator": [
+        "C17_L6_OneEffectiveSettlementAndPhaseOnlyDiscriminator"
+      ],
+      "failedLemmas": [
+        "C17_L6_OneEffectiveSettlementAndPhaseOnlyDiscriminator"
+      ],
+      "file": "opd01c9c2c17.p-minus-decision-terminal-successor.dfy",
+      "id": "N-M7-duplicate-settlement-allowed",
+      "intendedField": "settlements",
+      "intent": "a duplicate effective settlement is permitted",
+      "mutatedSha256": "34af68a3d38dbb9e87bc2a1f030b2bac6e6e44a177329f909509d26552448435",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(489,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 17 verified, 1 error",
+      "verifySites": [
+        {
+          "decl": "C17_L6_OneEffectiveSettlementAndPhaseOnlyDiscriminator",
+          "line": 489,
+          "message": "opd01c9c2c17.p-minus-decision-terminal-successor.dfy(489,2): Error: a postcondition could not be proved on this return path"
+        }
+      ]
+    }
+  ],
+  "scratch": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-qqVuos/c17-w3c-70gik3ce"
+}
