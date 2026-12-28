@@ -1,0 +1,37 @@
+{
+  "admitted": true,
+  "closureCount": 16,
+  "comparatorDispatches": 1,
+  "contextSha256": "e5f2fbdc26865b2fa2c3ab52ba50ee8ac8bf772da99badad538e1ea01da3fa94",
+  "invocationId": "c17-c17-positive-baseline-2f8bd6e75738",
+  "kind": "c17-positive-baseline",
+  "qualifyingGreen": true,
+  "reasons": [],
+  "receiptSha256": "b2045092851e66b9b400b916d3b67c6d18c4f8c56ecdf20db9995117316f253e",
+  "steps": [
+    [
+      "dafny_build_c17",
+      0
+    ],
+    [
+      "node_c17_oracle",
+      0
+    ],
+    [
+      "vitest_c17_witness",
+      0
+    ]
+  ],
+  "strictSerialization": {
+    "context": {
+      "keyCount": 13,
+      "parsed": true
+    },
+    "receipt": {
+      "keyCount": 13,
+      "parsed": true
+    }
+  },
+  "subjectHead": "f88acecdeedff73d0aef8e490575709a344107e8",
+  "subjectTree": "da0a1cc675338133a8e63d0785e8af270807370e"
+}
