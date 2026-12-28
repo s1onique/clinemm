@@ -46,7 +46,7 @@ Notes:
   invocations, each as a **separate single command**. No authority was widened and no denial was routed
   around.
 - Composed shell requests (`cd X && git …`, `cmd1 | cmd2`) are **refused by host policy** ("a composed
-  form cannot establish the workspace resource authority for its members"). Two such refusals occurred
+  form cannot establish the workspace resource authority for its members"). Five such refusals occurred
   and were complied with; every fact above came from separate single commands.
 - The preparation note's HEAD `6d56b1f54f8c19da29d8a221659c33d44532266b` is **not** the observed HEAD.
   It was explicitly not a required identity; the actual checkout is `f8321dddb…`.
