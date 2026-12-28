@@ -25,6 +25,7 @@ import {
 	SkillExposureRegistry,
 	type SkillExposureSnapshot,
 	type SkillInvocationObserver,
+	type SkillMaterialVersion,
 } from "@cline/core"
 import type { ClineSkillExposureReport } from "@shared/ExtensionMessage"
 
@@ -35,6 +36,47 @@ import type { ClineSkillExposureReport } from "@shared/ExtensionMessage"
  * accumulator and an eviction never merges two scopes.
  */
 const registry = new SkillExposureRegistry()
+
+/**
+ * ACT-CLINEMM-MPS-04-C3 (I2) — the bounded DELIVERY LINEAGE.
+ *
+ * A load proves material was CONSTRUCTED. Exposure needs the SAME material
+ * proven present at the provider handoff, so a load records the digest of the
+ * EXACT delivered material bytes under its bare tool-call identity, and a
+ * submission-time tool result is matched against it BY DIGEST (never by
+ * length, never by position, never by chronology).
+ *
+ * Per-session and capacity-bounded; no cross-session lookup is possible.
+ */
+interface DeliveredMaterial {
+	readonly version: SkillMaterialVersion
+	readonly materialDigest?: string
+}
+
+const MAX_LINEAGE_SCOPES = 64
+const MAX_LINEAGE_ENTRIES = 512
+const deliveryLineage = new Map<string, Map<string, DeliveredMaterial>>()
+
+/** The BARE tool-call id from a scoped occurrence key (`<scope>\0<toolCallId>`). */
+function bareToolCallId(loadId: string | undefined): string | undefined {
+	if (typeof loadId !== "string" || loadId.length === 0) return undefined
+	const separator = loadId.lastIndexOf("\u0000")
+	const bare = separator >= 0 ? loadId.slice(separator + 1) : loadId
+	return bare.length > 0 ? bare : undefined
+}
+
+function lineageScope(sessionId: string): Map<string, DeliveredMaterial> {
+	let scope = deliveryLineage.get(sessionId)
+	if (!scope) {
+		if (deliveryLineage.size >= MAX_LINEAGE_SCOPES) {
+			const oldest = deliveryLineage.keys().next().value
+			if (oldest !== undefined) deliveryLineage.delete(oldest)
+		}
+		scope = new Map()
+		deliveryLineage.set(sessionId, scope)
+	}
+	return scope
+}
 
 /** Feed a discovery snapshot into a session's accumulator (scope-checked). */
 export function recordSkillExposureDiscovery(
@@ -63,6 +105,7 @@ export function skillExposureObserverForSession(sessionId: string): SkillInvocat
 			try {
 				registry.accumulatorFor(sessionId).recordAttempt({
 					scopeId: sessionId,
+					attemptId: input.attemptId,
 					origin: input.origin,
 					route: input.route,
 					outcome: input.outcome,
@@ -74,11 +117,81 @@ export function skillExposureObserverForSession(sessionId: string): SkillInvocat
 		},
 		observedLoad: (input) => {
 			try {
-				registry.accumulatorFor(sessionId).recordLoad({ scopeId: sessionId, version: input.version })
+				registry.accumulatorFor(sessionId).recordLoad({
+					scopeId: sessionId,
+					loadId: input.loadId,
+					version: input.version,
+				})
+				// ACT-CLINEMM-MPS-04-C3 (I2): remember the EXACT delivered
+				// material digest under its bare tool-call identity so a
+				// provider submission can be matched by digest.
+				const bare = bareToolCallId(input.loadId)
+				if (bare) {
+					const scope = lineageScope(sessionId)
+					if (scope.size < MAX_LINEAGE_ENTRIES || scope.has(bare)) {
+						scope.set(bare, {
+							version: input.version,
+							materialDigest: input.materialDigest,
+						})
+					}
+				}
 			} catch {
 				/* isolated */
 			}
 		},
+	}
+}
+
+/**
+ * ACT-CLINEMM-MPS-04-C3 (I2) — the SUBMISSION intake.
+ *
+ * Consumes the runtime's provider-SUBMISSION observation: the provider-visible
+ * tool results of ONE provider attempt, each carrying the digest of the EXACT
+ * content string bound for the provider.
+ *
+ * A version is recorded as EXPOSED only when the submission digest equals the
+ * digest of the material this scope actually DELIVERED (an exact-bytes match).
+ * An equal length, a rewritten body or a prepared-but-never-submitted request
+ * therefore yields NO exposure at all. The request identity is the provider
+ * attempt, so a genuine later attempt counts as its own request while a repeat
+ * of the same attempt is idempotent inside the accumulator.
+ */
+export function recordSkillExposureSubmission(
+	sessionId: string,
+	providerAttemptId: string,
+	toolResults: ReadonlyArray<{
+		readonly toolUseId: string
+		readonly contentDigest: string
+	}>,
+): void {
+	try {
+		if (typeof sessionId !== "string" || sessionId.length === 0) return
+		if (typeof providerAttemptId !== "string" || providerAttemptId.length === 0) return
+		const scope = deliveryLineage.get(sessionId)
+		if (!scope) return
+		const matched: SkillMaterialVersion[] = []
+		const seen = new Set<string>()
+		for (const result of toolResults ?? []) {
+			if (typeof result?.toolUseId !== "string") continue
+			if (typeof result?.contentDigest !== "string") continue
+			const delivered = scope.get(result.toolUseId)
+			// EXACT material only: the digest of the same bytes. Equal length
+			// proves nothing, so it is never accepted here.
+			if (!delivered?.materialDigest) continue
+			if (delivered.materialDigest !== result.contentDigest) continue
+			const key = `${delivered.version.id}\u0000${delivered.version.source}\u0000${delivered.version.digest}`
+			if (seen.has(key)) continue
+			seen.add(key)
+			matched.push(delivered.version)
+		}
+		if (matched.length === 0) return
+		registry.accumulatorFor(sessionId).recordRequestExposure({
+			scopeId: sessionId,
+			requestId: providerAttemptId,
+			versions: matched,
+		})
+	} catch {
+		/* isolated */
 	}
 }
 

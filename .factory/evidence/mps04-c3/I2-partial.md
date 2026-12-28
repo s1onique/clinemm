@@ -54,6 +54,49 @@ bound to the provider-ATTEMPT identity, separate from preparation:
    change, duplicate callback, genuine later request, observer off/throw).
 4. No coverage/omission classification at the handoff.
 
+## Second committed tranche: delivered-material digest lineage + submission intake
+
+SECOND-TRANCHE-COMMITTED
+LINEAGE-TEST-3-PASSED
+
+- `sdk/packages/core/src/extensions/config/user-instruction-plugin.ts`
+  - `observedLoad` now carries `materialDigest` — SHA-256 of the EXACT material
+    string the invocation DELIVERED (the string returned to the dispatcher),
+    computed INSIDE the optional observer boundary (an observer-less run hashes
+    nothing).
+- `apps/vscode/src/sdk/skill-exposure-report.ts`
+  - `skillExposureObserverForSession` now forwards `attemptId` / `loadId` to the
+    accumulator (this closes the R06 "identity dropped at the sink" gap) and
+    records a bounded PER-SESSION delivery lineage
+    (bare tool-call id -> { version, materialDigest }).
+  - NEW `recordSkillExposureSubmission(sessionId, providerAttemptId, toolResults)`:
+    an exposure is recorded ONLY when a submission-time `contentDigest` equals
+    the `materialDigest` of material this scope actually delivered (exact bytes).
+    Equal length, a rewritten body, or a prepared-but-never-submitted request
+    therefore yields NO exposure. Request identity is the provider attempt, so a
+    genuine later attempt is its own request and a repeat is idempotent.
+
+Observed receipt for the lineage assertion (extended I1 witness, same seam):
+
+```
+~/.bun/bin/bunx vitest run --root sdk/packages/core \
+  src/extensions/config/__tests__/mps04c3-i1-composed-observer.test.ts
+
+ ✓ src/extensions/config/__tests__/mps04c3-i1-composed-observer.test.ts (3 tests) 115ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+```
+
+New assertions executed there: `materialDigest === sha256HexUtf8(returnedMaterial)`
+and `loadId === "<sessionId>\u0000<toolCallId>"`.
+
+STILL NOT DONE (why I2 remains open): the PRODUCTION WIRING that connects the
+runtime's `onProviderSubmission` observation to `recordSkillExposureSubmission`
+(the session coordinator / task-control path), and the executable
+production-seam witness through the real `AgentRuntime` with a deterministic
+`ScriptedModel` adapter — positive plus all required negative paths. The
+extension-side intake has no production-seam executable witness yet.
+
 ## Honest effect on the ACT
 
 I2 is an unfinished obligation. No exposure is claimed anywhere; the committed

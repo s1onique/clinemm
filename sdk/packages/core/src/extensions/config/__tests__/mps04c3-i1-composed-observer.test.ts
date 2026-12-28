@@ -82,7 +82,10 @@ function toolContext(toolCallId = CALL_ID) {
 	};
 }
 
-function observerFor(acc: SkillExposureAccumulator): SkillInvocationObserver {
+function observerFor(
+	acc: SkillExposureAccumulator,
+	collected?: { materialDigest?: string; loadId?: string },
+): SkillInvocationObserver {
 	return {
 		observedAttempt: (input) =>
 			acc.recordAttempt({
@@ -93,12 +96,18 @@ function observerFor(acc: SkillExposureAccumulator): SkillInvocationObserver {
 				outcome: input.outcome,
 				version: input.version,
 			}),
-		observedLoad: (input) =>
+		observedLoad: (input) => {
+			// ACT-CLINEMM-MPS-04-C3 (I2): the delivered-material digest lineage.
+			if (collected) {
+				collected.materialDigest = input.materialDigest;
+				collected.loadId = input.loadId;
+			}
 			acc.recordLoad({
 				scopeId: SESSION_ID,
 				loadId: input.loadId,
 				version: input.version,
-			}),
+			});
+		},
 	};
 }
 
@@ -202,10 +211,11 @@ describe("MPS-04-C3 I1 — composed service + real skills-tool dispatcher", () =
 	it("I1.1 one ordinary invocation yields one attempt, an admitted version and a loaded material with the full digest", async () => {
 		const { nativeDir, pluginDir } = makeFixture("i1-ok");
 		const acc = new SkillExposureAccumulator(SESSION_ID);
+		const collected: { materialDigest?: string; loadId?: string } = {};
 		const harness = await buildComposed({
 			nativeDir,
 			pluginDir,
-			observer: observerFor(acc),
+			observer: observerFor(acc, collected),
 		});
 		try {
 			const out = await harness.skillsTool.execute(
@@ -213,6 +223,11 @@ describe("MPS-04-C3 I1 — composed service + real skills-tool dispatcher", () =
 				toolContext() as never,
 			);
 			expect(out).toContain("MPS04C3_BODY_ALPHA");
+			// ACT-CLINEMM-MPS-04-C3 (I2): the lineage a submission-time digest
+			// is matched against is the digest of the EXACT DELIVERED material
+			// (the string the dispatcher returned), under the occurrence key.
+			expect(collected.materialDigest).toBe(sha256HexUtf8(out));
+			expect(collected.loadId).toBe(`${SESSION_ID}\u0000${CALL_ID}`);
 
 			const snapshot = acc.project();
 			expect(snapshot.totals.attempts).toBe(1);

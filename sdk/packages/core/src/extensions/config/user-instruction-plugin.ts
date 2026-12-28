@@ -349,6 +349,16 @@ export interface SkillInvocationObserver {
 		 * idempotent. Absent when no trustworthy identity exists.
 		 */
 		readonly loadId?: string;
+		/**
+		 * ACT-CLINEMM-MPS-04-C3 (I2): SHA-256 of the EXACT material string this
+		 * invocation DELIVERED (the string returned to the tool dispatcher).
+		 *
+		 * It is what a submission-time digest must be compared against: a
+		 * provider-visible tool result carrying the same bytes proves the SAME
+		 * MATERIAL reached the handoff, whereas equal LENGTH proves nothing.
+		 * Absent when the material could not be hashed.
+		 */
+		readonly materialDigest?: string;
 	}): void;
 }
 
@@ -463,7 +473,15 @@ export function createUserInstructionSkillsExecutor(
 					outcome: "selected",
 					version,
 				});
-				observer.observedLoad({ version, loadId: occurrenceKey });
+				observer.observedLoad({
+					version,
+					loadId: occurrenceKey,
+					// ACT-CLINEMM-MPS-04-C3 (I2): the digest of the EXACT
+					// delivered material — the lineage a submission-time
+					// digest is matched against. Computed inside the optional
+					// boundary, so an observer-less run never hashes anything.
+					materialDigest: sha256HexUtf8(material),
+				});
 			});
 			return material;
 		} finally {
