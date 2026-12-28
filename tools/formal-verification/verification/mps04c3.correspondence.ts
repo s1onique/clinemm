@@ -26,22 +26,45 @@ import {
 	type SkillMaterialVersion,
 } from "../../../sdk/packages/core/src/extensions/config/skill-exposure-telemetry.ts";
 
+/** The row family a case belongs to (each has its own exact grammar). */
+export type CaseKind = "counts" | "coverage" | "frozen";
+
 /** The REGISTERED case roster — frozen before execution. */
-export const REGISTERED_CASES: readonly string[] = [
-	"C01",
-	"C02",
-	"C03",
-	"C04",
-	"C05",
-	"C06",
-	"C07",
-	"C08",
-	"C09",
-	"C10",
-	"C11",
-	"C12",
-	"C13",
+export const REGISTERED_ROSTER: readonly { readonly key: string; readonly kind: CaseKind }[] = [
+	{ key: "C01", kind: "counts" },
+	{ key: "C02", kind: "counts" },
+	{ key: "C03", kind: "counts" },
+	{ key: "C04", kind: "counts" },
+	{ key: "C05", kind: "counts" },
+	{ key: "C06", kind: "counts" },
+	{ key: "C07", kind: "counts" },
+	{ key: "C08", kind: "counts" },
+	{ key: "C09", kind: "counts" },
+	{ key: "C10", kind: "counts" },
+	{ key: "C11", kind: "counts" },
+	{ key: "C12", kind: "counts" },
+	{ key: "C13", kind: "counts" },
+	{ key: "C14", kind: "coverage" },
+	{ key: "C15", kind: "coverage" },
+	{ key: "C16", kind: "coverage" },
+	{ key: "C17", kind: "coverage" },
+	{ key: "C18", kind: "frozen" },
+	{ key: "C19", kind: "frozen" },
 ];
+
+/** The registered case keys, in roster order. */
+export const REGISTERED_CASES: readonly string[] = REGISTERED_ROSTER.map((c) => c.key);
+
+/** Exact field count per row family (case key included). */
+const FIELD_COUNT: Readonly<Record<CaseKind, number>> = {
+	counts: 7,
+	coverage: 3,
+	frozen: 5,
+};
+
+const KIND_BY_KEY: ReadonlyMap<string, CaseKind> = new Map(
+	REGISTERED_ROSTER.map((c) => [c.key, c.kind]),
+);
 
 /** Registered production identities, mirroring the model's `Version` triples. */
 const V1: SkillMaterialVersion = { id: "11", source: "1", digest: "111" };
@@ -51,18 +74,33 @@ const V3: SkillMaterialVersion = { id: "13", source: "2", digest: "333" };
 const SCOPE = "S";
 const FOREIGN_SCOPE = "FOREIGN";
 
-/** Canonical row grammar: case plus SIX fixed fields. */
-const ROW_FIELDS = 7;
+/** Canonical row grammar: case plus SIX fixed fields (see FIELD_COUNT). */
 
 function boolName(b: boolean): string {
 	return b ? "true" : "false";
 }
 
 /** The canonical projection of a production accumulator for one case. */
-function productionRow(name: string, drive: (a: SkillExposureAccumulator) => void): string {
+function productionRow(name: string): string {
+	const kind = KIND_BY_KEY.get(name);
+	if (kind === undefined) throw new Error(`unregistered case ${name}`);
 	const accumulator = new SkillExposureAccumulator(SCOPE);
-	drive(accumulator);
+	driveCase(name, accumulator);
 	const snapshot = accumulator.project();
+	if (kind === "coverage") {
+		// The coverage partition plus the loss count the seam itself reports.
+		return [name, accumulator.effectiveCoverage(), String(snapshot.overflow)].join("|");
+	}
+	if (kind === "frozen") {
+		// The frozen receipt: the SAME counts after the late stream was offered.
+		return [
+			name,
+			String(snapshot.totals.attempts),
+			String(snapshot.totals.distinctLoadedVersions),
+			String(snapshot.totals.distinctExposedVersions),
+			String(snapshot.totals.uniqueRequestsWithSkillMaterial),
+		].join("|");
+	}
 	return [
 		name,
 		String(snapshot.totals.attempts),
@@ -152,6 +190,37 @@ function driveCase(name: string, a: SkillExposureAccumulator): void {
 			load("L2", V2);
 			load("L3", V1);
 			return;
+		case "C14":
+			// A fresh scope: the window was never declared complete.
+			return;
+		case "C15":
+			a.declareCompleteWindow();
+			return;
+		case "C16":
+			a.declareCompleteWindow();
+			a.markDisabled();
+			return;
+		case "C17":
+			// ONE omitted (oversized) identity downgrades a declared window.
+			a.declareCompleteWindow();
+			expose("x".repeat(300), [V1]);
+			return;
+		case "C18":
+			// Retire the scope at the cut, then offer a LATE stream.
+			attempt("1", "selected", V1);
+			load("L1", V1);
+			expose("1", [V1]);
+			a.freeze();
+			attempt("2", "selected", V2);
+			expose("2", [V2]);
+			load("L2", V2);
+			return;
+		case "C19":
+			// Retire with NOTHING observed; a late stream cannot create facts.
+			a.freeze();
+			attempt("1", "selected", V1);
+			expose("1", [V1]);
+			return;
 		default:
 			throw new Error(`unregistered case ${name}`);
 	}
@@ -183,11 +252,13 @@ export function parseOracleRows(
 		const line = rawLine.trimEnd();
 		if (line.length === 0) continue;
 		const fields = line.split("|");
-		if (fields.length !== ROW_FIELDS) {
-			reasons.push(`malformed row (${fields.length} fields): ${line}`);
+		const key = fields[0];
+		const kind = KIND_BY_KEY.get(key);
+		const expectedFields = kind === undefined ? -1 : FIELD_COUNT[kind];
+		if (expectedFields === -1 || fields.length !== expectedFields) {
+			reasons.push(`malformed row (${fields.length} fields) for key ${key}: ${line}`);
 			continue;
 		}
-		const key = fields[0];
 		if (!roster.includes(key)) {
 			reasons.push(`unbound case key: ${key}`);
 			continue;
@@ -224,7 +295,7 @@ export function compareRows(
 	}
 	const mismatches: string[] = [];
 	for (const row of parsed.rows) {
-		const expected = productionRow(row.key, (a) => driveCase(row.key, a));
+		const expected = productionRow(row.key);
 		const actual = row.fields.join("|");
 		if (expected !== actual) {
 			mismatches.push(`${row.key}: oracle=${actual} production=${expected}`);

@@ -49,6 +49,54 @@ method EmitCase(name: string, log: seq<Event>)
     BoolName(a.discoveryObserved), "\n";
 }
 
+/**
+ * Canonical COVERAGE token. The four coverage states are a closed partition,
+ * so the correspondence can compare them by name without loss.
+ */
+function CoverageToken(c: Coverage): string
+{
+  match c
+  case CovComplete => "complete"
+  case CovPartial => "partial"
+  case CovUnavailable => "unavailable"
+  case CovDisabled => "disabled"
+}
+
+/**
+ * Emit ONE coverage row: name|coverage|omissions
+ *
+ * The omission count is the model's own omission counter, which the production
+ * seam exposes as `overflow`; equal omission counts mean the two sides
+ * classified the SAME loss, not merely the same coarse state.
+ */
+method EmitCoverage(name: string, disabled: bool, omissions: nat, declared: bool)
+{
+  print name, "|", CoverageToken(CoverageOf(disabled, omissions, declared)), "|", omissions, "\n";
+}
+
+/** Fold a LATE event stream into a frozen lifecycle (retirement is sticky). */
+function LateFold(l: Lifecycle, s: ScopeId, late: seq<Event>): Lifecycle
+  decreases |late|
+{
+  if |late| == 0 then l else LateFold(StepLifecycle(l, s, late[0]), s, late[1..])
+}
+
+/**
+ * Emit ONE frozen-receipt row: name|attempts|loadedVersions|exposedVersions|requests
+ *
+ * The scope is RETIRED before the late stream is applied, so the emitted row is
+ * the frozen receipt: a late event must not move it.
+ */
+method EmitFrozen(name: string, log: seq<Event>, late: seq<Event>)
+{
+  var l := LateFold(Retired(Fold(EmptyAcc(), S, log)), S, late);
+  var a := match l
+    case Live(x) => x
+    case Retired(x) => x;
+  print name, "|", a.attempts, "|", |a.loads|, "|", |a.exposedByVersion|, "|",
+    |a.exposedRequests|, "\n";
+}
+
 method Main()
 {
   // C01 — the empty observation window: every count is zero and discovery was
@@ -94,4 +142,22 @@ method Main()
 
   // C13 — two loads of DIFFERENT versions, then a load of the SAME version.
   EmitCase("C13", [Load(S, V1()), Load(S, V2()), Load(S, V1())]);
+
+  // C14..C17 — the coverage partition. A window that was never declared
+  // COMPLETE is `unavailable`; a declared, loss-free window is `complete`; a
+  // disabled observer is `disabled` (and dominates); one recorded omission
+  // downgrades a declared window to `partial` with a non-zero omission count.
+  EmitCoverage("C14", false, 0, false);
+  EmitCoverage("C15", false, 0, true);
+  EmitCoverage("C16", true, 0, true);
+  EmitCoverage("C17", false, 1, true);
+
+  // C18 — a RETIRED scope: the frozen receipt is immune to a late stream.
+  EmitFrozen("C18",
+    [Attempt(S, 1, Selected, SomeVersion(V1())), Load(S, V1()), Exposure(S, 1, [V1()])],
+    [Attempt(S, 2, Selected, SomeVersion(V2())), Exposure(S, 2, [V2()]), Load(S, V2())]);
+
+  // C19 — a scope retired with NO observation: a late stream cannot create one.
+  EmitFrozen("C19", [],
+    [Attempt(S, 1, Selected, SomeVersion(V1())), Exposure(S, 1, [V1()])]);
 }

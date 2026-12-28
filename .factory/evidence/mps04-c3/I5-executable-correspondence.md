@@ -62,6 +62,48 @@ These are the model's produced values; the production accumulator produced the
 byte-identical 13 rows through its own `recordAttempt` / `recordLoad` /
 `recordRequestExposure` / `recordDiscovery` / `project()` path.
 
+## Second tranche — coverage partition and frozen receipt (rows C14–C19)
+
+Re-run after extending the harness (verification still enabled):
+
+1. `dafny translate js --include-runtime ... mps04c3.correspondence-harness.dfy -o tools/formal-verification/.tmp-oracle-mps04c3/mps04oracle`
+   → exit 0, `7 verified, 0 errors`
+2. `bun .../mps04oracle.js` → exit 0, 19 rows
+3. `bun tools/formal-verification/verification/mps04c3.correspondence.ts .../mps04oracle.js`
+   → exit 0, `correspondence: compared=19 mismatches=0`,
+   `negative controls: all rejected structurally`, `CORRESPONDENCE OK`
+
+Additional oracle rows:
+
+```
+C14|unavailable|0
+C15|complete|0
+C16|disabled|0
+C17|partial|1
+C18|1|1|1|1
+C19|0|0|0|0
+```
+
+Row families (each with its own exact grammar, all registered before execution):
+
+| Kind | Fields | Production seam captured |
+| --- | --- | --- |
+| `counts` (C01–C13) | case, attempts, selected, distinctLoadedVersions, distinctExposedVersions, uniqueRequests, discoveryObserved | `project().totals` + `discoveryObserved` |
+| `coverage` (C14–C17) | case, coverage, omissions(overflow) | `effectiveCoverage()` + `project().overflow` |
+| `frozen` (C18–C19) | case, attempts, loadedVersions, exposedVersions, requests | `project().totals` after `freeze()` and a LATE event stream |
+
+- C14 fresh scope ⇒ `unavailable`, 0 omissions (never a fabricated zero).
+- C15 `declareCompleteWindow()` ⇒ `complete`.
+- C16 `markDisabled()` after a declared window ⇒ `disabled` (disabling dominates).
+- C17 ONE oversized request identity ⇒ `downgrade()` ⇒ `partial` with omission
+  count 1 — the model's omission counter and the production `overflow` agree on
+  BOTH the state and the loss count.
+- C18 the scope is RETIRED (`freeze()` / `Retired`) and then a LATE stream is
+  offered: both sides return the SAME frozen receipt `1|1|1|1` — the late
+  attempt/exposure/load move nothing.
+- C19 retired with nothing observed, then a late stream: `0|0|0|0` — a late
+  event cannot manufacture facts for a retired scope.
+
 ## What each case witnesses
 
 - C01 empty window: zero counts, `discoveryObserved=false` (unobserved ≠
