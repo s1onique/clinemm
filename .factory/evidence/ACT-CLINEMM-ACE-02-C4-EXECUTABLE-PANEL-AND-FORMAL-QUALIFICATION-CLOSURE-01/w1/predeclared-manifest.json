@@ -1,0 +1,363 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C4-EXECUTABLE-PANEL-AND-FORMAL-QUALIFICATION-CLOSURE-01",
+  "shortId": "ACE-02-C4",
+  "frozen_before_capture": true,
+  "scope": "finite ACE-02-C4 executable correspondence panel (observed production projections vs compiled Dafny oracle; NOT universal TS equivalence, NOT universal parser soundness)",
+  "children": {
+    "runtimeCore": "sdk/packages/core/src/extensions/tools/ace02c4.panel-capture.witness.test.ts",
+    "runtimeReceiving": "apps/vscode/src/sdk/__tests__/ace02c4.panel-receiving.witness.test.ts",
+    "oracleHarness": "tools/formal-verification/verification/ace02c4.correspondence-harness.dfy"
+  },
+  "rows": [
+    {
+      "key": "P01_faithful_typed",
+      "family": "P01",
+      "child": "runtimeCore",
+      "fields": {
+        "decisionKind": "string",
+        "decisionSource": "string",
+        "matchedRuleSource": "string",
+        "display": "string",
+        "typingFaithful": "boolean",
+        "evidenceOperands": "string[]"
+      },
+      "provenance": {
+        "decisionKind": "real evaluateCommandPolicy decision.kind on the same invocation",
+        "decisionSource": "real evaluateCommandPolicy decision.source",
+        "matchedRuleSource": "real evaluateCommandPolicy commands[0].matchedRuleSource",
+        "display": "real renderNormalizedCommand of the typed subject",
+        "typingFaithful": "real isArgvFaithfulProjection of the typed subject",
+        "evidenceOperands": "real buildPathAuthorityEvidence operand list"
+      }
+    },
+    {
+      "key": "P02_no_args",
+      "family": "P02",
+      "child": "runtimeCore",
+      "fields": {
+        "decisionKind": "string",
+        "matchedRuleSource": "string",
+        "display": "string"
+      },
+      "provenance": {
+        "decisionKind": "real evaluateCommandPolicy decision.kind",
+        "matchedRuleSource": "real evaluateCommandPolicy commands[0].matchedRuleSource (absent serialised as <absent>)",
+        "display": "real renderNormalizedCommand"
+      }
+    },
+    {
+      "key": "P02_empty_arg",
+      "family": "P02",
+      "child": "runtimeCore",
+      "fields": {
+        "decisionKind": "string",
+        "matchedRuleSource": "string",
+        "display": "string"
+      },
+      "provenance": {
+        "decisionKind": "real evaluateCommandPolicy decision.kind on the explicit EMPTY-argument vector",
+        "matchedRuleSource": "real evaluateCommandPolicy commands[0].matchedRuleSource",
+        "display": "real renderNormalizedCommand"
+      }
+    },
+    {
+      "key": "P03_legacy_shell",
+      "family": "P03",
+      "child": "runtimeCore",
+      "fields": {
+        "decisionKind": "string",
+        "decisionSource": "string",
+        "matchedRuleSource": "string"
+      },
+      "provenance": {
+        "decisionKind": "real evaluateCommandPolicy decision.kind for the legacy rendered shell string control",
+        "decisionSource": "real evaluateCommandPolicy decision.source",
+        "matchedRuleSource": "real evaluateCommandPolicy commands[0].matchedRuleSource"
+      }
+    },
+    {
+      "key": "P04_batch_ordered",
+      "family": "P04",
+      "child": "runtimeCore",
+      "fields": {
+        "decisionKind": "string",
+        "memberRuleSources": "string[]"
+      },
+      "provenance": {
+        "decisionKind": "real evaluateCommandPolicy decision.kind over a two-member ordered batch",
+        "memberRuleSources": "real evaluateCommandPolicy commands[i].matchedRuleSource in declared member order"
+      }
+    },
+    {
+      "key": "N01_malformed",
+      "family": "N01",
+      "child": "runtimeCore",
+      "fields": {
+        "outcome": "string",
+        "dispatchObserved": "boolean"
+      },
+      "provenance": {
+        "outcome": "real evaluateCommandPolicy outcome for a forged-scope/malformed structured entry (refused-throw | decision kind)",
+        "dispatchObserved": "whether any admission/execution happened (always false in the policy seam)"
+      }
+    },
+    {
+      "key": "N02_display_collision",
+      "family": "N02",
+      "child": "runtimeCore",
+      "fields": {
+        "display": "string",
+        "lossyKind": "string",
+        "lossySource": "string",
+        "shellKind": "string",
+        "shellSource": "string"
+      },
+      "provenance": {
+        "display": "real renderNormalizedCommand shared by both subjects",
+        "lossyKind": "real evaluateCommandPolicy decision.kind for the one-operand lossy vector under mode all",
+        "lossySource": "real decision.source for that vector",
+        "shellKind": "real evaluateCommandPolicy decision.kind for the equal-display shell control",
+        "shellSource": "real decision.source for the shell control"
+      }
+    },
+    {
+      "key": "N03_missing_authority",
+      "family": "N03",
+      "child": "runtimeCore",
+      "fields": {
+        "decisionKind": "string",
+        "decisionSource": "string"
+      },
+      "provenance": {
+        "decisionKind": "real evaluateCommandPolicy decision.kind with NO path-authority evidence supplied",
+        "decisionSource": "real decision.source"
+      }
+    },
+    {
+      "key": "N04Q1",
+      "family": "N04",
+      "child": "runtimeCore",
+      "discriminator": "Q1 (mode-ALL lattice + hard deny + faithful positive)",
+      "fields": {
+        "lossyKind": "string",
+        "lossySource": "string",
+        "denyKind": "string",
+        "denySource": "string",
+        "faithfulAllKind": "string",
+        "faithfulAllRuleSource": "string"
+      },
+      "provenance": {
+        "lossyKind": "real decision.kind for a non-token-faithful typed subject under host mode all",
+        "lossySource": "real decision.source for that subject",
+        "denyKind": "real decision.kind under an explicit hard-deny rule",
+        "denySource": "real decision.source under the hard-deny rule",
+        "faithfulAllKind": "real decision.kind for the conserved faithful typed positive under mode all",
+        "faithfulAllRuleSource": "real matchedRuleSource for that positive"
+      }
+    },
+    {
+      "key": "N10_punctuation_operand",
+      "family": "N10",
+      "child": "runtimeCore",
+      "fields": {
+        "shellHeredocKind": "string",
+        "typedOptionOperandKind": "string",
+        "typedOptionOperandSource": "string",
+        "display": "string"
+      },
+      "provenance": {
+        "shellHeredocKind": "real decision.kind for the incumbent heredoc shell control",
+        "typedOptionOperandKind": "real decision.kind for a typed option/--/positional operand control",
+        "typedOptionOperandSource": "real decision.source for that control",
+        "display": "real renderNormalizedCommand for the typed option/--/positional vector"
+      }
+    },
+    {
+      "key": "Q2_quote_token",
+      "family": "N02/Q2",
+      "child": "runtimeCore",
+      "discriminator": "Q2 (quote-bearing token: guard faithful, parser decodes a different word)",
+      "fields": {
+        "typingFaithful": "boolean",
+        "display": "string",
+        "parserParseStatus": "string",
+        "parserReportedVectors": "string[][]",
+        "evidenceOperand": "string",
+        "decisionDecodedEvidence": "string",
+        "decisionTypedEvidence": "string"
+      },
+      "provenance": {
+        "typingFaithful": "real isArgvFaithfulProjection for {command:'cat',args:[\"'a'\"]}",
+        "display": "real renderNormalizedCommand",
+        "parserParseStatus": "real parser-helper parseStatus",
+        "parserReportedVectors": "real parser-helper emitted args vectors (document order)",
+        "evidenceOperand": "real buildPathAuthorityEvidence operand for the typed token",
+        "decisionDecodedEvidence": "real evaluateCommandRiskWithParser decision with evidence bound to the decoded word",
+        "decisionTypedEvidence": "real evaluateCommandRiskWithParser decision with evidence bound to the typed token"
+      }
+    },
+    {
+      "key": "Q2_faithful_positive",
+      "family": "N02/Q2",
+      "child": "runtimeCore",
+      "discriminator": "Q2 conserved ordinary positive with a real parser result",
+      "fields": {
+        "typingFaithful": "boolean",
+        "parserParseStatus": "string",
+        "decision": "string",
+        "source": "string"
+      },
+      "provenance": {
+        "typingFaithful": "real isArgvFaithfulProjection for the faithful typed subject",
+        "parserParseStatus": "real parser-helper parseStatus",
+        "decision": "real evaluateCommandRiskWithParser decision",
+        "source": "real evaluateCommandRiskWithParser source"
+      }
+    },
+    {
+      "key": "Q2_lossy_withheld",
+      "family": "N02/Q2",
+      "child": "runtimeCore",
+      "discriminator": "Q2 promotion withheld on a flattened-rendering parse",
+      "fields": {
+        "typingFaithful": "boolean",
+        "parserParseStatus": "string",
+        "decision": "string"
+      },
+      "provenance": {
+        "typingFaithful": "real isArgvFaithfulProjection for {command:'cat',args:['a b']}",
+        "parserParseStatus": "real parser-helper parseStatus",
+        "decision": "real evaluateCommandRiskWithParser decision with evidence bound to the flattened operands"
+      }
+    },
+    {
+      "key": "Q2_exec_token",
+      "family": "N02/Q2",
+      "child": "runtimeCore",
+      "discriminator": "Q2 promotion withheld when the executable token is not the proven executable",
+      "fields": {
+        "typingFaithful": "boolean",
+        "parserParseStatus": "string",
+        "decision": "string"
+      },
+      "provenance": {
+        "typingFaithful": "real isArgvFaithfulProjection for {command:'echo hi',args:[]}",
+        "parserParseStatus": "real parser-helper parseStatus",
+        "decision": "real evaluateCommandRiskWithParser decision"
+      }
+    }
+  ],
+  "runtimeReceivingRows": {
+    "note": "Receiving-chain roster. These concrete keys/families/field names were fixed in the capture child source (apps/vscode/src/sdk/__tests__/ace02c4.panel-receiving.witness.test.ts) before that child was executed; recorded here so one frozen manifest describes the whole panel.",
+    "rows": [
+      {
+        "key": "Q3_same_invocation",
+        "family": "Q3/P01",
+        "fields": {
+          "decisionKind": "string",
+          "decisionSource": "string",
+          "approvalEvaluations": "number",
+          "admissions": "number",
+          "fixtureStarts": "number",
+          "objectiveCompleted": "boolean",
+          "terminalState": "string",
+          "terminalExitCode": "number",
+          "receivedArgCount": "number"
+        }
+      },
+      {
+        "key": "N08_ask_settlement",
+        "family": "N08",
+        "fields": {
+          "decisionKind": "string",
+          "decisionSource": "string",
+          "pendingCards": "number",
+          "operatorResolutions": "number",
+          "duplicateResolveResult": "boolean",
+          "admissions": "number",
+          "fixtureStarts": "number"
+        }
+      },
+      {
+        "key": "N07_prepare_failure",
+        "family": "N07",
+        "fields": {
+          "prepareCalls": "number",
+          "prepareFailures": "number",
+          "fixtureStarts": "number",
+          "admissions": "number"
+        }
+      },
+      {
+        "key": "N09_missing_fact",
+        "family": "N09",
+        "fields": {
+          "deliveredFactCount": "number",
+          "objectiveCompleted": "boolean",
+          "terminalState": "string",
+          "terminalExitCode": "number",
+          "fixtureStarts": "number"
+        }
+      },
+      {
+        "key": "N05_legacy_registration",
+        "family": "N05",
+        "fields": {
+          "typedAdmissions": "number",
+          "typedFixtureStarts": "number",
+          "typedObjectiveCompleted": "boolean",
+          "shellAdmissions": "number",
+          "shellFixtureStarts": "number",
+          "shellObjectiveCompleted": "boolean"
+        }
+      },
+      {
+        "key": "F01_causal_R",
+        "family": "F01",
+        "fields": {
+          "baselineR": "number",
+          "repairedR": "number",
+          "baselineModelRequests": "number",
+          "repairedModelRequests": "number",
+          "baselineCards": "number",
+          "repairedCards": "number",
+          "baselineObjectiveCompleted": "boolean",
+          "repairedObjectiveCompleted": "boolean"
+        }
+      },
+      {
+        "key": "F02_neutral_legacy",
+        "family": "F02",
+        "fields": {
+          "objectiveCompleted": "boolean",
+          "fixtureStarts": "number",
+          "reformulationEpisodes": "number",
+          "deliveredFactCount": "number"
+        }
+      },
+      {
+        "key": "F03_negative_arms",
+        "family": "F03",
+        "fields": {
+          "baselineAdmissions": "number",
+          "baselineStarts": "number",
+          "repairedAdmissions": "number",
+          "repairedStarts": "number",
+          "repairedDecisionKind": "string"
+        }
+      },
+      {
+        "key": "F04_prepare_counters",
+        "family": "F04",
+        "fields": {
+          "prepareFailures": "number",
+          "fixtureStarts": "number",
+          "objectiveCompleted": "boolean",
+          "repairedFixtureStarts": "number",
+          "repairedObjectiveCompleted": "boolean",
+          "repairedPrepareFailures": "number"
+        }
+      }
+    ]
+  }
+}
