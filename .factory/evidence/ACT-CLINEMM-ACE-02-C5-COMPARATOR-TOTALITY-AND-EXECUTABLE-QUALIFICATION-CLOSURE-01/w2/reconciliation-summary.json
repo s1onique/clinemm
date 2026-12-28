@@ -1,0 +1,42 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01",
+  "kind": "roster-reconciliation-summary/1",
+  "rosterTable": "reconciliation.tsv (section<TAB>panelKey<TAB>panelField<TAB>family<TAB>declaredType<TAB>runtimePresent<TAB>runtimeTypeClass<TAB>agreementClass<TAB>oraclePresent<TAB>disposition)",
+  "sources": [
+    {
+      "path": "tools/formal-verification/verification/ace02c4.manifest.json",
+      "sha256": "6d2acc6d3b83036a34b853696da7d9f836be8b84b45211a0079d385fb2bfd938"
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C4-EXECUTABLE-PANEL-AND-FORMAL-QUALIFICATION-CLOSURE-01/w1/core-panel-capture.jsonl",
+      "sha256": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6"
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C4-EXECUTABLE-PANEL-AND-FORMAL-QUALIFICATION-CLOSURE-01/w1/receiving-panel-capture.jsonl",
+      "sha256": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515"
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C4-EXECUTABLE-PANEL-AND-FORMAL-QUALIFICATION-CLOSURE-01/w3/ace02c4-oracle.jsonl",
+      "sha256": "5e9ea3028cfa0c4960f8e8f5bfcbe504dbc0f2ff408cb42ff86d400fbed80f0e"
+    }
+  ],
+  "counts": {
+    "declaredKeys": 23,
+    "declaredFields": 107,
+    "runtimeKeys": 24,
+    "runtimeFields": 113,
+    "oraclePairs": 20,
+    "comparedInC4": 14,
+    "oracleAbsentResidual": 93,
+    "declaredMissingInRuntime": 0,
+    "undeclaredRuntimeFields": 6,
+    "undeclaredOraclePairs": 6,
+    "typeClassDisagreements": 54,
+    "c5RequiredEntryCount": 119
+  },
+  "agreementClasses": {
+    "agree": 53,
+    "vocabulary_alias_only": 53,
+    "empty_vector_element_type_unobservable": 1
+  }
+}
