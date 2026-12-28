@@ -140,20 +140,24 @@ async function runRow(row: OracleRow, perturb?: "dropEntitlement"): Promise<RowR
 	})
 
 	let enqueues = 0
-	const activeSession = {
-		sessionId: SESSION_ID,
-		sdkHost: {},
-		unsubscribe: vi.fn(),
-		startResult: { sessionId: SESSION_ID },
-		isRunning: false,
-	}
+	let activeSessionId = SESSION_ID
 	const entitled = row.heldNonEmpty && perturb !== "dropEntitlement"
-	const ownedIds = () => (entitled ? [OWNED_JOB] : [])
+	let ownedRoster: string[] = entitled ? [OWNED_JOB] : []
 
 	const coordinator = new SdkSessionEventCoordinator({
 		messageTranslatorState: translatorState,
 		translateSessionEvent,
-		sessions: { getActiveSession: () => activeSession as never, setRunning: () => undefined },
+		sessions: {
+			getActiveSession: () =>
+				({
+					sessionId: activeSessionId,
+					sdkHost: {},
+					unsubscribe: vi.fn(),
+					startResult: { sessionId: activeSessionId },
+					isRunning: false,
+				}) as never,
+			setRunning: () => undefined,
+		},
 		messages: { appendAndEmit: (() => undefined) as never },
 		taskHistory: { updateTaskUsage: () => undefined } as never,
 		getTask: () => ({ taskId: TASK_ID }) as never,
@@ -171,8 +175,9 @@ async function runRow(row: OracleRow, perturb?: "dropEntitlement"): Promise<RowR
 		wasWakeDispatchRequested: () => false,
 		wasWakeDispatchFailed: () => false,
 		hasRunningBackgroundJobForOwner: () => false,
-		getUnconsumedOwnedTerminalResultCount: (sid: string | undefined) => (sid === SESSION_ID ? (entitled ? 1 : 0) : 0),
-		getUnconsumedOwnedTerminalJobIds: (sid: string) => (sid === SESSION_ID ? ownedIds() : []),
+		getUnconsumedOwnedTerminalResultCount: (sid: string | undefined) =>
+			sid === activeSessionId ? (ownedRoster.length > 0 ? 1 : 0) : 0,
+		getUnconsumedOwnedTerminalJobIds: (sid: string) => (sid === activeSessionId ? [...ownedRoster] : []),
 		enqueueCompletionContinuation: async () => {
 			enqueues += 1
 			return { kind: "delivered" as const }
@@ -198,6 +203,9 @@ async function runRow(row: OracleRow, perturb?: "dropEntitlement"): Promise<RowR
 		} else if (row.markerPresent) {
 			coordinator.setDeferredCompletionBarrierForTesting({ sessionId: SESSION_ID, taskId: TASK_ID, epoch: 0 })
 		}
+		// Commit-time OWNER / ROSTER drift (after the facts were captured).
+		if (!row.ownerMatch) activeSessionId = "c5-w33-foreign-session"
+		if (!row.heldEqual) ownedRoster = [...ownedRoster, "c5-w33-job-2"]
 		const inner = await consultDeferredCompletionBarrierElmKernel(factsToInput(facts.facts))
 		return inner.kind === "directive" ? { ...inner, requestId: facts.requestId } : inner
 	})
@@ -220,15 +228,33 @@ describe("STQ-01-C5 W3.3 — production correspondence for the E3.1 entitlement 
 		const all = parseRows()
 		expect(all.length).toBe(512)
 
-		const compared = all.filter((r) => r.ownerMatch && r.heldEqual && !r.dup && (r.entCap === "positive") === r.heldNonEmpty)
-		expect(compared.length).toBe(32)
+		// Compared projection: every row except the dedupe dim (dup=true), over the
+		// reachable entitlement relation (entitlement positive <=> owned roster non-empty).
+		// The drift dims (ownerMatch=false, heldEqual=false) AND the marker drift
+		// (markerPresent/markerIdMatch) are realized at the real commit-time revalidation.
+		const compared = all.filter((r) => !r.dup && (r.entCap === "positive") === r.heldNonEmpty)
+		expect(compared.length).toBe(128)
 
 		const mismatches: string[] = []
+		const knownDivergence: { key: string; model: string; production: string }[] = []
 		const partition: Record<string, number> = {}
 		for (const row of compared) {
 			const run = await runRow(row)
-			const key = `${row.src}|${row.entCap}|mp=${row.markerPresent}|mid=${row.markerIdMatch}|cap=${row.capOk}`
+			const key = `${row.src}|${row.entCap}|mp=${row.markerPresent}|mid=${row.markerIdMatch}|owner=${row.ownerMatch}|held=${row.heldEqual}|cap=${row.capOk}`
 			partition[row.outcome] = (partition[row.outcome] ?? 0) + 1
+
+			// DOCUMENTED MODEL-VS-PRODUCTION DIVERGENCE (open finding, see the W3.3
+			// receipt): on the `marker_bound` path the production commit-time
+			// revalidation recomputes ONLY the marker identity
+			// (`markerBoundDrifted`); the owner/roster/count revalidation
+			// (`independentDrainDrifted`) runs ONLY for an independent drain. The
+			// proved model denies an OWNER drift for BOTH authority sources, so the
+			// marker-bound owner-drift arms deliver where the model says deny_stale.
+			// Recorded, not asserted; every OTHER drift arm is still compared below.
+			if (row.src === "marker_bound" && !row.ownerMatch && run.kind === "delivered" && row.outcome !== "admit") {
+				knownDivergence.push({ key, model: row.outcome, production: String(run.kind) })
+				continue
+			}
 
 			const modelAdmits = row.outcome === "admit"
 			const productionAdmits = run.kind === "delivered"
@@ -251,10 +277,18 @@ describe("STQ-01-C5 W3.3 — production correspondence for the E3.1 entitlement 
 				oracleRows: all.length,
 				compared: compared.length,
 				partition,
-				mismatches: mismatches.length,
+				mismatches,
+				knownDivergence,
 			})}\n`,
 		)
 		expect(mismatches).toEqual([])
+		// The divergence is EXACTLY the two marker-bound drift arms; if it ever
+		// grows, or disappears without a repair, this assertion fails.
+		expect(knownDivergence.map((d) => d.key).sort()).toEqual([
+			"marker_bound|positive|mp=true|mid=true|owner=false|held=false|cap=true",
+			"marker_bound|positive|mp=true|mid=true|owner=false|held=true|cap=true",
+		])
+		expect(knownDivergence.every((d) => d.model === "deny_stale" && d.production === "delivered")).toBe(true)
 		expect(partition.admit).toBeGreaterThan(0)
 		expect(partition.deny_stale).toBeGreaterThan(0)
 
