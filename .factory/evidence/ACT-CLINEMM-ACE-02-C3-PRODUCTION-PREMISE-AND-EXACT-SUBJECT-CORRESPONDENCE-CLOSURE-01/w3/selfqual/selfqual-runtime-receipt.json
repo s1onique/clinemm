@@ -1,0 +1,33 @@
+{
+  "kind": "runtime",
+  "childCommand": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun tools/formal-verification/verification/ace02c3.selfqual.child.ts runtime",
+  "route": "bun-child-process (declared self-qualification; NOT the Dafny oracle, NOT a production capture)",
+  "exit": 0,
+  "signal": null,
+  "timeout": false,
+  "emissionCount": 1,
+  "invocationId": "ace02c3-selfqual-runtime-ac957ebc",
+  "subject": {
+    "commit": "ac957ebc4291cbc5279d9ae7382e9f2b8092d245",
+    "tree": "eb37ac8fe779d66b49b5e8be0c1df3de1147fb88"
+  },
+  "manifestSha256": "ea0f00a6331b6c458519c858986aacd74f71f9cd8e96038e02d6918267943049",
+  "checkerSha256": "b82f4d5ade9f706ea58547265b921b3522e554b0ffce9d8a2d72923be083c6b5",
+  "outputPath": ".factory/evidence/ACT-CLINEMM-ACE-02-C3-PRODUCTION-PREMISE-AND-EXACT-SUBJECT-CORRESPONDENCE-CLOSURE-01/w3/selfqual/selfqual-runtime.out",
+  "outputSha256": "0d53aa9ec4728baa7c826f6d6f32a8c189693328ca7c8810e78b32ba050ad5d5",
+  "elapsedMs": 21,
+  "source": [
+    {
+      "path": "tools/formal-verification/verification/ace02c3.correspondence-check.ts",
+      "sha256": "b82f4d5ade9f706ea58547265b921b3522e554b0ffce9d8a2d72923be083c6b5"
+    },
+    {
+      "path": "tools/formal-verification/verification/ace02c3.selfqual.child.ts",
+      "sha256": "d1b33c024d0d90cb8ccc699d673cc54b95b3df7ef22921a64d15ab2854bc6fd3"
+    },
+    {
+      "path": "tools/formal-verification/verification/ace02c2.argv-authorization.dfy",
+      "sha256": "664ead11d2055c9273ae48a94c9de9903d92d5ba4108ce9954ccce83a9b1b1e2"
+    }
+  ]
+}

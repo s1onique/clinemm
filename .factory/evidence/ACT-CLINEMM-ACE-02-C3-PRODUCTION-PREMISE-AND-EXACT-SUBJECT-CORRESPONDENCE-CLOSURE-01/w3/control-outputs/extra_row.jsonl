@@ -1,0 +1,6 @@
+{"key":"P01","fields":{"v1":"allow/host_mode_safe_only_rule","dispatch":"dispatch"}}
+{"key":"N04Q1","fields":{"lossy":"ask/host_mode_all_argv_projection_indeterminate","deny":"deny/host_hard_deny"}}
+{"key":"Q3","fields":{"same":"dispatch","duplicate":"refuse","prepareFail":"refuse","ask":"refuse"}}
+{"key":"F01","fields":{"complete":"complete","noFacts":"incomplete","Rcausal":"1","Runcausal":"0"}}
+{"key":"P04","fields":{"all":"true","partial":"false"}}
+{"key":"ZZ","fields":{}}

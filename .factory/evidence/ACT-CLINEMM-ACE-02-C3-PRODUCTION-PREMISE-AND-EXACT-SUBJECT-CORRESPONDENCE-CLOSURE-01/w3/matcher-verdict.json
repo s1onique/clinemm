@@ -1,0 +1,172 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C3-PRODUCTION-PREMISE-AND-EXACT-SUBJECT-CORRESPONDENCE-CLOSURE-01",
+  "comparator": "tools/formal-verification/verification/ace02c3.correspondence-check.ts",
+  "comparatorDigest": "b82f4d5ade9f706ea58547265b921b3522e554b0ffce9d8a2d72923be083c6b5",
+  "manifest": "tools/formal-verification/verification/ace02c2.correspondence.manifest.json",
+  "manifestDigest": "ea0f00a6331b6c458519c858986aacd74f71f9cd8e96038e02d6918267943049",
+  "subjectCommit": "ac957ebc4291cbc5279d9ae7382e9f2b8092d245",
+  "mode": "controls",
+  "admitted": {
+    "rows": 5,
+    "fields": 14,
+    "perFamily": {
+      "P01": 2,
+      "N04": 2,
+      "P01/N08/N07/N03": 4,
+      "F01/F03": 4,
+      "P04": 2
+    }
+  },
+  "matched": {
+    "fields": 14,
+    "failures": []
+  },
+  "controlsTotal": 24,
+  "controlsRejectedByIntendedCause": 24,
+  "controls": [
+    {
+      "name": "missing_row",
+      "intendedCause": "missing_key",
+      "observedCause": "missing_key",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "extra_row",
+      "intendedCause": "extra_key",
+      "observedCause": "extra_key",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "identical_duplicate_row",
+      "intendedCause": "duplicate_key",
+      "observedCause": "duplicate_key",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "conflicting_duplicate_row",
+      "intendedCause": "duplicate_key",
+      "observedCause": "duplicate_key",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "duplicate_property_literal",
+      "intendedCause": "duplicate_json_property",
+      "observedCause": "duplicate_json_property",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "duplicate_property_decoded_escaped",
+      "intendedCause": "duplicate_json_property",
+      "observedCause": "duplicate_json_property",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "absent_vs_explicit_false",
+      "intendedCause": "missing_field",
+      "observedCause": "missing_field",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "wrong_field_type_bool",
+      "intendedCause": "wrong_field_type",
+      "observedCause": "wrong_field_type",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "wrong_field_type_number",
+      "intendedCause": "wrong_field_type",
+      "observedCause": "wrong_field_type",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "extra_declared_shape_field",
+      "intendedCause": "extra_field",
+      "observedCause": "extra_field",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "value_mismatch_v1",
+      "intendedCause": "value_mismatch",
+      "observedCause": "value_mismatch",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "value_mismatch_objective_R",
+      "intendedCause": "value_mismatch",
+      "observedCause": "value_mismatch",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "receipt_exit_nonzero",
+      "intendedCause": "child_terminal_failure",
+      "observedCause": "child_terminal_failure",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "receipt_signal",
+      "intendedCause": "child_terminal_failure",
+      "observedCause": "child_terminal_failure",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "receipt_timeout",
+      "intendedCause": "child_terminal_failure",
+      "observedCause": "child_terminal_failure",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "receipt_multiple_emission",
+      "intendedCause": "incomplete_or_multiple_emission",
+      "observedCause": "incomplete_or_multiple_emission",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "receipt_output_digest_substituted",
+      "intendedCause": "output_digest_mismatch",
+      "observedCause": "output_digest_mismatch",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "receipt_manifest_digest_stale",
+      "intendedCause": "manifest_digest_mismatch",
+      "observedCause": "manifest_digest_mismatch",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "receipt_foreign_subject",
+      "intendedCause": "subject_mismatch",
+      "observedCause": "subject_mismatch",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "receipt_shared_invocation",
+      "intendedCause": "invocation_not_distinct",
+      "observedCause": "invocation_not_distinct",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "receipt_missing_field",
+      "intendedCause": "receipt_incomplete",
+      "observedCause": "receipt_incomplete",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "receipt_source_digest_substituted",
+      "intendedCause": "source_digest_mismatch",
+      "observedCause": "source_digest_mismatch",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "ablation_receipt_guard_disabled_foreign_subject_survives",
+      "intendedCause": "ACCEPTED",
+      "observedCause": "ACCEPTED",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "name": "ablation_value_compare_disabled_v1_mismatch_survives",
+      "intendedCause": "ACCEPTED",
+      "observedCause": "ACCEPTED",
+      "rejectedByIntendedCause": true
+    }
+  ]
+}
