@@ -1,0 +1,219 @@
+# ACT-CLINEMM-STQ-01-C8 — W0/W1 EVIDENCE (R3 connected pending-result lifecycle)
+
+ACT: `ACT-CLINEMM-STQ-01-C8-CONNECTED-PENDING-RESULT-AND-DENIAL-PUBLICATION-QUALIFICATION-CLOSURE-01`
+PRODUCTION_DELTA = **NONE**. FORMAL_MODEL_DELTA = **NONE**.
+Edit class: **test-only** (one ACT-owned qualification witness appended to the C4 connected
+fixture + read-only fixture parameters). Evidence class: `REAL_PRODUCTION_SEAM`, NOT LIVE.
+
+## 1. W0 custody (observed)
+
+| Fact | Value |
+| --- | --- |
+| Root | `/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth` |
+| Origin | `git@github.com:s1onique/clinemm.git` (fetch+push) |
+| Branch | `main` |
+| ENTRY_HEAD | `079fb6e67819965c5f5f31f20cbb13c64d6285fb` |
+| ENTRY tree | `1ad1e4926944dfe58f2b36b7cfd60740e2a2f33a` |
+| `git status --porcelain` | clean (no output) |
+| Protected stashes | 1 — `stash@{0}: On main: SEP01-baseline-vscode` (untouched) |
+| Worktrees | primary `main` @ `079fb6e67` + 3 prunable detached (`/private/tmp/*`) |
+| `.git` markers | `AUTO_MERGE`/`ORIG_HEAD`/`FETCH_HEAD` present; **no** `MERGE_HEAD`, `rebase-merge`, `rebase-apply`, `CHERRY_PICK_HEAD` |
+| Toolchain | `dafny 4.11.0`; `bun 1.3.14` (`~/.bun/bin/bun`); **no** `node`/`npm`/`npx` on PATH |
+
+### 1.1 Reported C7 references (observations, not ancestry conditions)
+
+The ACT's reported C7 commit `cfb4be50740df85468753422258af5d13a2c8a41`, its tree
+`2ffdf738c639906f5bc397bd1eba1f1bbfd27a04`, and the reported preparation HEAD
+`16f5a8b46c304fbeea73213c0d2f5696ff9b4ede` are **not present in this repository's object
+database** (`git cat-file -t` → `fatal: git cat-file: could not get object info`). No C7
+evidence directory exists under `.factory/evidence/`, and no file in `apps/vscode/src`,
+`.factory/evidence` or `docs` references `STQ-01-C7`.
+
+Recorded honestly: the C7 "512-key inventory comparison" receipt referenced by the ACT is
+**not observable on this subject**. The C5/C6 artifacts are present and are the operative
+predecessor evidence. Bounded observation, not a custody HALT: the tracked tree is clean and
+the C6 seal `e7521db83` is an ancestor of ENTRY_HEAD.
+
+## 2. W1.0 — the executable test route (observed)
+
+`cd apps/vscode && ~/.bun/bin/bun x vitest run --config vitest.config.stq01c3.ts \
+ src/sdk/__tests__/task-work-ledger.terminal-epilogue-conservation01.c4.w1.test.ts`
+
+- `./node_modules/.bin/vitest` fails (`env: node: No such file or directory`) — the host has no
+  `node`; the `bun x vitest` route is the working one. C7's missing-`bunx` obstacle is not
+  reproduced (`~/.bun/bin/bunx` exists; `bun x` resolves Vitest 4.1.10).
+- Baseline BEFORE this ACT's edit: **1 file, 14 tests → 13 passed, 1 skipped, 0 failed**
+  (`skipped` = env-gated `STQ01C3_GATE_ABLATION`). Not a zero-selection exit.
+- AFTER this ACT's edit: **1 file, 14 tests → 13 passed, 1 skipped, 0 failed** (all predecessor
+  assertions unchanged; `realOwnership` absent keeps the C4 fixture byte-for-byte identical).
+
+## 3. W1.1 — R3: genuine normal completion held by a genuinely owned pending result (GREEN)
+
+New arm appended to the same C4 connected fixture (no new parallel harness):
+`STQ-01-C8 W1.1 — R3 genuine normal completion held by an owned pending result`.
+
+Composition (nothing that decides is stubbed):
+
+- the C4 connected host: real `AgentRuntime`, real production `submit_and_exit`
+  (`createDefaultTools` + real `createVscodeSubmitExecutor`), real compiled Elm
+  completion-authority kernel, real `RuntimeEventAdapter` translation, real
+  `SdkSessionEventCoordinator`, real TWL qualification gate;
+- the **real owner registry**: the barrier's `getUnconsumedOwnedTerminalResultCount` /
+  `getUnconsumedOwnedTerminalJobIds` read a real `BackgroundNotifyCoordinator` roster holding a
+  real terminal `CommandJobManager` job (`printf 'C8-R3-OWNED-RESULT\n'`);
+- the **real production continuation callback**
+  `buildSdkControllerEnqueueCompletionContinuation(...)`, whose `sdkHost.send` really
+  DISPATCHES a real runtime turn that calls the real `createCommandStatusTool` over the SAME
+  manager and coordinator; the consuming authority is the production default
+  (`legacyConsumeTerminalPolicy` is used nowhere).
+
+Disclosed substitution: the provider transport is a scripted `AgentModel`.
+
+Because the hold must settle through the real lifecycle, `makeHarness` gained ONE optional
+parameter (`realOwnership`) supplying the real roster providers and the real `sdkHost.send`.
+With the parameter absent every predecessor assertion is unchanged (verified above).
+
+### 3.1 Observed evidence (verbatim stdout)
+
+```
+[C8-W1.1-R3-HELD] {"sessionId":"session-stq01c8-w1-r3-pending-result","jobId":"cmd_my7bmxy2hw9yohp3",
+ "submittedBeforeDrain":1,"completionRequested":true,"heldMarkerPresent":true,
+ "heldMarker":{"sessionId":"session-stq01c8-w1-r3-pending-result","taskId":"session-stq01c8-w1-r3-pending-result","epoch":0},
+ "completedWrites":0,"currentPhase":"resumable","ownedIds":["cmd_my7bmxy2hw9yohp3"],"ownedCount":1,
+ "elmDecisionKind":"failure"}
+[C8-W1.1-R3-CONSUMED] {"sessionId":"session-stq01c8-w1-r3-pending-result","jobId":"cmd_my7bmxy2hw9yohp3",
+ "dispatches":1,"dispatchDelivery":"queue","dispatchRuntimeControlKind":"completion_continuation_control",
+ "dispatchPromptCarriesJobId":true,"turns":1,"turnToolCalls":["command_status"],
+ "modelReceivedDistinctiveOutput":true,"ownedAfterRead":[],"drained":true}
+[C8-W1.1-R3-RELEASED] {"sessionId":"session-stq01c8-w1-r3-pending-result","jobId":"cmd_my7bmxy2hw9yohp3",
+ "releasedPhase":"completed","releasedCompletedWrites":1,"committedRecords":1,"markerAfterRelease":null,
+ "phaseWrites":[{"phase":"resumable","writerId":"session-event-bcb-hold-resumable"},
+                {"phase":"completed","writerId":"session-event-turn-complete-completed"}],
+ "setRunning":[false,false],"postStateCalls":3}
+```
+
+### 3.2 Ordering the ACT requires
+
+| Requirement | Observation |
+| --- | --- |
+| Before result consumption: same owned result pending | roster `["cmd_my7bmxy2hw9yohp3"]`, count 1 (real BCB) |
+| normal success requested | 1 real `submit_and_exit` invocation; `gateCalls >= 1` |
+| actual completion held | deferred marker present; `completedWrites == 0`; phase `resumable` |
+| no authoritative completed phase/commit | no `completed` write, no `task_completion_committed` record |
+| bounded result delivery: valid admission/dispatch | 1 dispatch, `delivery=queue`, `runtimeControlKind=completion_continuation_control`, prompt carries the jobId |
+| real consuming tool read with distinctive result | 1 real runtime turn, `toolCalls=[command_status]`, model received `C8-R3-OWNED-RESULT` |
+| acknowledged settlement | roster `[]`, count 0 |
+| authoritative roster drained | asserted above |
+| ordinary release | `reevaluateDeferredCompletionBarrier` → phase `completed`, `completedWrites == 1` |
+| genuine current authority permits success | real Elm authority authorized; `task_completion_committed` records == 1 |
+| single logical successful completion | a second ordinary reevaluation leaves `completedWrites == 1` and records == 1 |
+| incumbent epilogue conserved | `setRunning` contains `false`; `postStateToWebview` calls >= 1 |
+
+Note (honest): `elmDecisionKind` is `failure` at the HELD instant because the post-run
+authority record (`agent_turn_done`) is not yet flushed; the hold is the barrier's, not a
+fabricated authorization. The release is driven by the PRODUCTION post-run capture
+(`pendingPromptCapture.onAgentTurnDone` → `recordAgentTurnDone` → semantic post-run trigger →
+flush → ordinary reevaluation), which is what authorizes the genuine success.
+
+Distinction preserved: the bounded runtime occurrence that READS the result (the dispatched
+continuation turn) is not the owner of the deferred completion (the originating occurrence);
+no claim is made that an aborted occurrence resumes successfully.
+
+## 3.3 W1.2 — the 12×6 epilogue correspondence, completed
+
+Two comparator halves, one oracle (the fresh 12-row Dafny epilogue rows), zero mismatches.
+
+### (a) Light real-coordinator comparator — 10 of 12 arms
+
+`apps/vscode/src/sdk/__tests__/task-work-ledger.c5.w3.2-correspondence.test.ts` (extended):
+
+- the THREE previously-residual **stale** arms are now realized at the REAL C8 admission
+  fence — same session/owner, `acceptedOwnerRunId` bound from the independent
+  `iteration_start` identity, terminal carrying a DIFFERENT execution-run occurrence →
+  rejected before translation. A stale occurrence is therefore **not** the same shape as a
+  foreign session.
+- `logicalTerminalCommits` is no longer the "any epilogue effect → 1" approximation: it is the
+  count of DISTINCT terminal phase-commit transitions (`phase|writerId`), so a repeated
+  idempotent write and a running-state clear are **not** a new commit, and the duplicate rows
+  carry the cumulative prior accepted commit = 1.
+- `payloadRetained` ↔ `postStateToWebview` (the incumbent serialized publication boundary) and
+  `ledgerRecorded` ↔ `persistDurationAccounting` (the incumbent persisted accounting) are now
+  asserted, not merely reported.
+- `reportRetained` is reported as the honest `unobservable-here` class in this light harness
+  (its synthetic `done` carries no transcript message, so `appendAndEmit` is 0 for every arm);
+  it is observed at a REAL sink in the connected half (b).
+
+Observed (`[C5-W3.2-CORRESPONDENCE]`): `oracleRows 12, compared 10, mismatches []`, residual =
+the two connected-only `accepted_success` rows. DETECTED negative control still present
+(`current|accepted_success: completed/payload/ledger/commits` diverge in the bare harness) —
+the comparator is not vacuous.
+
+### (b) Connected C4 fixture — the remaining 2 arms
+
+new arm in the same connected file: `STQ-01-C8 W1.2 — connected accepted_success epilogue
+correspondence` (real compiled Elm authority + TWL gate + real runtime + real production
+capture):
+
+```
+[C8-W1.2-CONNECTED-12x6] {"sessionId":"session-stq01c2-c-tool-fresh-c8-w12-connected-success",
+ "reportText":"THE-C-TOOL-REPORT: the qualification was never re-established for the advanced subject.",
+ "currentObserved":{"report":true,"payload":true,"resumable":false,"ledger":true,"completed":true,"commits":1},
+ "duplicateObserved":{"report":true,"payload":true,"resumable":false,"ledger":true,"completed":false,"commits":1},
+ "phaseWrites":[{"phase":"completed","writerId":"session-event-turn-complete-completed"},
+                {"phase":"completed","writerId":"session-event-turn-complete-completed"}],
+ "mismatches":[]}
+```
+
+- `current|accepted_success` = the genuine fresh success (E3 path); `duplicate|accepted_success`
+  = replay of the SAME terminal runtime event after the authentic accepted terminal state
+  (same occurrence/runId).
+- The duplicate `completed` projection is on the DISTINCT commit identity the replay ADDED, not
+  on call counts: the replay re-writes the SAME
+  `completed|session-event-turn-complete-completed` pair, so `completedCommitted == false`
+  while `logicalTerminalCommits == 1` (cumulative) — exactly the oracle. This replaces the
+  rejected "a repeated idempotent post is a new commit" reading.
+- `reportRetained` here is a REAL sink: the distinctive terminal report is retained in the real
+  submitted report payload.
+
+### (c) Grid result
+
+| | accepted_success | accepted_non_success | interruption |
+| --- | --- | --- | --- |
+| current | connected (b) OK | light (a) OK | light (a) OK |
+| duplicate | connected (b) OK | light (a) OK | light (a) OK |
+| foreign | light (a) OK | light (a) OK | light (a) OK |
+| stale | light (a) OK | light (a) OK | light (a) OK |
+
+12/12 rows, 6 fields, 0 residual, 0 unexplained, 0 missing, 0 extra. Exit:
+`16 passed | 1 skipped (17)` across the two files (skipped = env-gated scratch arm).
+
+## 4. Formal re-observation on this subject (W3 partial)
+
+`dafny verify` (Dafny 4.11.0), per file:
+
+| Model | Result |
+| --- | --- |
+| `stq01c1.stale-terminal-qualification.dfy` | **24 verified, 0 errors** |
+| `stq01c3.completion-commit-eligibility.dfy` | **12 verified, 0 errors** |
+| `stq01c5.e31-entitlement-conservation.dfy` | **22 verified, 0 errors** |
+| `stq01c5.c4-epilogue-conservation.dfy` | **20 verified, 0 errors** |
+
+No model file was modified by this ACT (`FORMAL_MODEL_DELTA = NONE`).
+
+## 5. Gates (partial)
+
+- Repository hygiene: **PASS** — `29624 tracked paths, 0 ephemeral root fixtures, 0
+  non-portable tracked paths (committed tree blobs=29623, tree entries=34137)`.
+- `dafny audit`: **not executed** in this session.
+- Extension typecheck / scoped Biome: **not executed** in this session.
+
+## 6. Residual (W2 / W3 not closed here)
+
+1. **W2** — the DP1–DP4 downstream denial-publication conservation witnesses are **not
+   executed**.
+2. **W3** — `dafny audit`, the fresh executable oracle regeneration and the C1/C3/C7/epilogue
+   comparator re-executions, the semantic-mutant re-runs, the scoped Biome run and the canonical
+   `check-types` gate are **outstanding**.
+
+Blocked prerequisite (external, not STQ-owned): the C7 receipt referenced by the ACT is absent
+from this repository (§1.1).

@@ -40,8 +40,10 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentRuntimeEvent } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { BackgroundNotifyCoordinator } from "../background-notify-coordinator"
 import { subscribeCanonicalRuntimeEventsToShadow } from "../canonical-event-subscription"
 import { CommandJobManager } from "../command-job-manager"
+import { createCommandStatusTool } from "../command-status-tool"
 import {
 	flushElmAuthorityForSession,
 	getElmAuthorityCompletionDecision,
@@ -59,8 +61,13 @@ import {
 } from "../continuation-cardinality-authority"
 import { setAgentTurnDoneSemanticTrigger } from "../continuation-cardinality-authority.runtime-capture"
 import { createProductionPendingPromptCapture } from "../continuation-cardinality-authority.session-host-capture"
+import {
+	resetDeferredCompletionBarrierElmAuthorityForTests,
+	resetDeferredCompletionBarrierElmKernelForTests,
+} from "../deferred-completion-barrier-elm"
 import { MessageIdMinter } from "../message-id-minter"
 import { MessageTranslatorState, translateSessionEvent } from "../message-translator"
+import { buildSdkControllerEnqueueCompletionContinuation } from "../SdkController"
 import { SdkSessionEventCoordinator } from "../sdk-session-event-coordinator"
 import {
 	bindSessionExecutionPolicy,
@@ -371,7 +378,35 @@ interface HoldControls {
 	readonly continuationEnqueues: { sessionId: string; count: number }[]
 }
 
-function makeHarness(activeSessionId: string, taskId: string, holds?: Partial<HoldControls>): Harness {
+/**
+ * ACT-CLINEMM-STQ-01-C8 W1.1 (R3) — OPTIONAL REAL OWNERSHIP WIRING.
+ *
+ * The C4 predecessor fixture supplies the barrier's host predicates from the
+ * mutable `HoldControls`. R3 needs them to come from the REAL owner registry
+ * (a real `BackgroundNotifyCoordinator` holding a real terminal job), so the
+ * hold is a genuine owned obligation and can only be released by a genuine
+ * consumption acknowledgment. When absent, every C4 assertion is unchanged.
+ */
+interface RealOwnershipWiring {
+	/** The REAL owner-scoped registry (`BackgroundNotifyCoordinator`). */
+	readonly notify: BackgroundNotifyCoordinator
+	/** The REAL `sdkHost.send` transport used by the production continuation
+	 *  callback. It really DISPATCHES (runs a real runtime turn) — it is not a
+	 *  recording stub. */
+	readonly send: (input: {
+		sessionId: string
+		prompt: string
+		delivery?: string
+		runtimeControlKind?: string
+	}) => Promise<void> | void
+}
+
+function makeHarness(
+	activeSessionId: string,
+	taskId: string,
+	holds?: Partial<HoldControls>,
+	realOwnership?: RealOwnershipWiring,
+): Harness {
 	const minter = new MessageIdMinter()
 	const tracker = new TurnStateTracker(minter)
 	const translatorState = new MessageTranslatorState(minter)
@@ -390,16 +425,21 @@ function makeHarness(activeSessionId: string, taskId: string, holds?: Partial<Ho
 		unconsumedOwnedTerminalJobIds: [...(holds?.unconsumedOwnedTerminalJobIds ?? [])],
 		continuationEnqueues: [],
 	}
+	// C8 W1.1 (R3): the REAL `sdkHost.send` transport for the production
+	// continuation callback. When no real ownership is wired, the predecessor
+	// empty sink is kept byte-for-byte.
+	const activeSdkHost: Record<string, unknown> = realOwnership ? { send: realOwnership.send } : {}
+	const activeSessionObject = {
+		sessionId: activeSessionId,
+		sdkHost: activeSdkHost,
+		unsubscribe: vi.fn(),
+		startResult: { sessionId: activeSessionId },
+		isRunning: runningState,
+	}
 	const coordinator = new SdkSessionEventCoordinator({
 		messageTranslatorState: translatorState,
 		sessions: {
-			getActiveSession: () => ({
-				sessionId: activeSessionId,
-				sdkHost: {},
-				unsubscribe: vi.fn(),
-				startResult: { sessionId: activeSessionId },
-				isRunning: runningState,
-			}),
+			getActiveSession: () => activeSessionObject,
 			setRunning: ((flag: boolean) => {
 				setRunningCalls.push(flag)
 				runningState = flag
@@ -448,15 +488,34 @@ function makeHarness(activeSessionId: string, taskId: string, holds?: Partial<Ho
 		wasWakeDispatchRequested: () => false,
 		wasWakeDispatchFailed: () => false,
 		hasRunningBackgroundJobForOwner: () => false,
-		getUnconsumedOwnedTerminalResultCount: () => controls.unconsumedOwnedTerminalResultCount,
-		getUnconsumedOwnedTerminalJobIds: () => [...controls.unconsumedOwnedTerminalJobIds],
-		enqueueCompletionContinuation: async (input: { sessionId?: string }) => {
-			controls.continuationEnqueues.push({
-				sessionId: input?.sessionId ?? activeSessionId,
-				count: controls.unconsumedOwnedTerminalResultCount,
-			})
-			return { kind: "delivered" as const }
-		},
+		// C8 W1.1 (R3): the REAL owner-scoped roster when the witness supplies one.
+		getUnconsumedOwnedTerminalResultCount: (ownerSessionId: string | undefined) =>
+			realOwnership
+				? ownerSessionId === activeSessionId
+					? realOwnership.notify.unconsumedTerminalCountForOwner(activeSessionId, taskId)
+					: 0
+				: controls.unconsumedOwnedTerminalResultCount,
+		getUnconsumedOwnedTerminalJobIds: (sessionId: string, ownerTaskId: string | undefined) =>
+			realOwnership
+				? sessionId === activeSessionId
+					? realOwnership.notify.unconsumedOwnedTerminalJobIdsForOwner(activeSessionId, ownerTaskId)
+					: []
+				: [...controls.unconsumedOwnedTerminalJobIds],
+		enqueueCompletionContinuation: realOwnership
+			? // THE REAL PRODUCTION CONTINUATION CALLBACK (renders + DISPATCHES
+				// through `active.sdkHost.send`, which really runs a runtime turn).
+				buildSdkControllerEnqueueCompletionContinuation({
+					getActiveSession: () => activeSessionObject as never,
+					liveTools: () => ["command_status", "submit_and_exit"],
+					logger: { warn: () => undefined },
+				})
+			: async (input: { sessionId?: string }) => {
+					controls.continuationEnqueues.push({
+						sessionId: input?.sessionId ?? activeSessionId,
+						count: controls.unconsumedOwnedTerminalResultCount,
+					})
+					return { kind: "delivered" as const }
+				},
 		liveTools: () => ["command_status", "submit_and_exit"],
 		getBackgroundCommandJobStates: () => ({}),
 		getBackgroundCommandJobOwners: () => ({}),
@@ -1479,4 +1538,512 @@ describe("STQ-01-C4 W1 — terminal-event epilogue conservation", () => {
 		expect(delta?.setRunningFlags).toEqual([false])
 		expect(delta?.postState ?? 0).toBeGreaterThanOrEqual(1)
 	}, 180_000)
+})
+
+// ===========================================================================
+// ACT-CLINEMM-STQ-01-C8 W1.1 — R3: A GENUINE NORMAL COMPLETION HELD BY A
+// GENUINELY OWNED, UNCONSUMED TERMINAL COMMAND RESULT, RELEASED EXACTLY ONCE
+// BY THE REAL CONSUMPTION ACKNOWLEDGMENT.
+//
+// The predecessor C6 witness established the real command-result chain
+// (real CommandJobManager subprocess → real BackgroundNotifyCoordinator
+// ownership → real continuation DISPATCH → real `command_status` tool read →
+// production-default consuming authority → roster removal) but did NOT
+// establish R3: a genuine, normally AUTHORIZED completion held by that owned
+// pending result. This arm closes exactly that.
+//
+// Composition (NOTHING that decides is stubbed):
+//   - the C4 connected host (real AgentRuntime, real production
+//     `submit_and_exit`, real compiled Elm completion-authority kernel, real
+//     `RuntimeEventAdapter` translation, real `SdkSessionEventCoordinator`,
+//     real TWL qualification gate);
+//   - the REAL owner registry: the barrier's `getUnconsumedOwnedTerminal*`
+//     predicates read a real `BackgroundNotifyCoordinator` roster holding a
+//     real terminal `CommandJobManager` job with distinctive stdout;
+//   - the REAL production continuation callback
+//     (`buildSdkControllerEnqueueCompletionContinuation`), whose
+//     `sdkHost.send` really DISPATCHES a real runtime turn that calls the REAL
+//     `command_status` tool over the SAME manager and coordinator.
+//
+// Disclosure: the provider transport is a scripted `AgentModel`. Evidence
+// class: REAL_PRODUCTION_SEAM, NOT LIVE.
+// ===========================================================================
+
+interface R3ToolReadTurn {
+	readonly status: string | null
+	readonly modelRequests: number
+	readonly toolCalls: readonly string[]
+	/** The rendered `command_status` result the MODEL actually received. */
+	readonly toolResultText: string
+}
+
+function renderToolOutput(output: unknown): string {
+	if (typeof output === "string") return output
+	try {
+		return JSON.stringify(output)
+	} catch {
+		return String(output)
+	}
+}
+
+/** Run ONE real `AgentRuntime` turn that calls the REAL `command_status` tool. */
+async function runRealToolReadTurn(input: {
+	readonly tool: unknown
+	readonly prompt: string
+	readonly jobId: string
+	readonly sessionId: string
+}): Promise<R3ToolReadTurn> {
+	const { AgentRuntime } = await import("@cline/agents")
+	const model = new ScriptedModel((index) => {
+		if (index === 0) {
+			return terminalToolCall("call-c8-r3-status-1", "command_status", () => ({ jobId: input.jobId, waitMs: 0 }))
+		}
+		return textOnlyCompletion("Observed the owned terminal result.")
+	})
+	// biome-ignore lint/suspicious/noExplicitAny: dynamically imported runtime constructor
+	const runtime = new (AgentRuntime as any)({
+		model,
+		tools: [input.tool],
+		maxIterations: 8,
+		sessionId: input.sessionId,
+	})
+	let result: { status?: string } | null = null
+	try {
+		// biome-ignore lint/suspicious/noExplicitAny: run() is the runtime's public entry point
+		result = await (runtime as any).run(input.prompt)
+	} catch {
+		result = null
+	}
+	const snapshot = runtime.snapshot() as { status?: string }
+	const second = model.requests[1]
+	const toolCalls: string[] = []
+	let observed = ""
+	for (const message of second?.messages ?? []) {
+		for (const part of (message.content ?? []) as unknown as readonly Record<string, unknown>[]) {
+			if (part?.type === "tool-call" && typeof part.toolName === "string") toolCalls.push(part.toolName)
+			if (part?.type === "tool-result") observed += renderToolOutput(part.output)
+		}
+	}
+	return {
+		status: typeof result?.status === "string" ? result.status : (snapshot.status ?? null),
+		modelRequests: model.requests.length,
+		toolCalls,
+		toolResultText: observed,
+	}
+}
+
+/** Bounded wait for a REAL asynchronous production effect to land. */
+async function waitFor(predicate: () => boolean, timeoutMs: number): Promise<boolean> {
+	const deadline = Date.now() + timeoutMs
+	while (Date.now() < deadline) {
+		if (predicate()) return true
+		await new Promise((resolve) => setTimeout(resolve, 25))
+	}
+	return predicate()
+}
+
+describe("STQ-01-C8 W1.1 — R3 genuine normal completion held by an owned pending result", () => {
+	it("R3: an owned pending result holds a genuine authorized completion; real dispatch/read/consumption releases it exactly once", async () => {
+		resetDeferredCompletionBarrierElmKernelForTests()
+		resetDeferredCompletionBarrierElmAuthorityForTests()
+
+		const workspace = makeWorkspace()
+		const sessionId = "session-stq01c8-w1-r3-pending-result"
+		const { binding } = await openHostSession({ sessionId, workspace })
+		await settleRoot(binding, "c8-r3")
+
+		// (1) THE GENUINE CURRENT QUALIFICATION PASS (fresh subject).
+		const gate = await taskWorkLedgerCompletionGate(sessionId)
+		expect(gate).toBeUndefined()
+		expect(modelOf(binding).qualificationAuthority?.outcome).toBe("pass")
+		expect(modelOf(binding).status.kind).toBe("terminal")
+		expect(modelOf(binding).status.disposition).toBe("completed")
+
+		// (2) THE REAL OWNER REGISTRY + A REAL TERMINAL JOB WITH DISTINCTIVE OUTPUT.
+		const notify = new BackgroundNotifyCoordinator({
+			resolveActiveOwner: () => ({ sessionId, taskId: sessionId }),
+			enqueueTerminalWake: () => Promise.resolve({ kind: "delivered" as const }),
+			discardQueuedWake: ({ jobId }) => ({ kind: "not_found" as const, jobId }),
+			now: () => Date.now(),
+		})
+		const jobManager = manager()
+		const statusTool = createCommandStatusTool(jobManager, {
+			backgroundNotifyCoordinator: notify,
+			resolveActiveOwner: () => ({ sessionId, taskId: sessionId }),
+		})
+		const dispatches: Array<{
+			sessionId: string
+			prompt: string
+			delivery: string | undefined
+			runtimeControlKind: string | undefined
+		}> = []
+		const turns: R3ToolReadTurn[] = []
+		let observeJobId = ""
+		let sendPromise: Promise<void> | undefined
+		const send = (input: {
+			sessionId: string
+			prompt: string
+			delivery?: string
+			runtimeControlKind?: string
+		}): Promise<void> => {
+			dispatches.push({
+				sessionId: input.sessionId,
+				prompt: input.prompt,
+				delivery: input.delivery,
+				runtimeControlKind: input.runtimeControlKind,
+			})
+			sendPromise = runRealToolReadTurn({
+				tool: statusTool,
+				prompt: input.prompt,
+				jobId: observeJobId,
+				sessionId,
+			}).then((turn) => {
+				turns.push(turn)
+			})
+			return sendPromise
+		}
+
+		const h = makeHarness(sessionId, sessionId, undefined, { notify, send })
+		try {
+			// (3) A REAL BOUNDED COMMAND → REAL OWNERSHIP → REAL ROSTER.
+			const start = await jobManager.start({
+				command: "printf 'C8-R3-OWNED-RESULT\\n'",
+				cwd: process.cwd(),
+				waitBudgetMs: 5_000,
+				executionDeadlineMs: 10_000,
+			})
+			await start.terminalPromise
+			const jobStatus = await jobManager.status({ jobId: start.jobId, waitMs: 0 })
+			expect(jobStatus.ok).toBe(true)
+			if (!jobStatus.ok) throw new Error("fixture requires a readable terminal snapshot")
+			expect(jobStatus.snapshot.stdout).toContain("C8-R3-OWNED-RESULT")
+			expect(notify.recordNonNotifyTerminalObservation({ jobId: start.jobId, sessionId, taskId: sessionId }).kind).toBe(
+				"recorded",
+			)
+			notify.recordTerminalReceipt({
+				jobId: start.jobId,
+				sessionId,
+				taskId: sessionId,
+				terminalState: jobStatus.snapshot.state as never,
+				exitCode: jobStatus.snapshot.exitCode,
+				reason: undefined,
+				isContainmentFailed: false,
+			})
+			observeJobId = start.jobId
+			const ownedBefore = notify.unconsumedOwnedTerminalJobIdsForOwner(sessionId, sessionId)
+			expect(ownedBefore).toEqual([start.jobId])
+			expect(notify.unconsumedTerminalCountForOwner(sessionId, sessionId)).toBe(1)
+
+			// (4) THE REAL HOST BOUNDARY + PRODUCTION CAPTURE WIRING.
+			let pendingSemanticTrigger: Promise<void> | undefined
+			setAgentTurnDoneSemanticTrigger((sid) => {
+				pendingSemanticTrigger = h.coordinator.notifyAgentTurnDone(sid)
+				return pendingSemanticTrigger
+			})
+			captureTaskStarted({ sessionId })
+
+			// (5) DRIVE THE REAL RUNTIME: a genuine normally-authorized completion
+			// request through the REAL production completion tool.
+			const reportText = "THE-C8-R3-REPORT: the requested engineering work was carried out and the result reported."
+			const outcome = await driveConnectedRuntime({ sessionId, arm: "C-TOOL", reportText })
+
+			const submittedBeforeDrain = outcome.submitCalls.length
+			expect(outcome.submitCalls.length).toBeGreaterThanOrEqual(1)
+			expect(outcome.gateCalls).toBeGreaterThanOrEqual(1)
+
+			const delivered = await deliverRuntimeEventsMeasured(h, outcome.runtimeEvents, h.activeSessionId)
+			expect(delivered.terminalReason).not.toBeNull()
+
+			// ---- BEFORE CONSUMPTION: the terminal event has been delivered to
+			// the REAL coordinator, which deposits the deferred-completion
+			// marker and fires the bounded continuation. The owned result has
+			// NOT yet been read, so the completion is HELD. ----
+			const heldMarker = h.coordinator.getCurrentDeferredCompletionBarrier()
+			const heldCompletedWrites = h.completedWrites()
+			const heldPhase = h.tracker.currentPhase
+			const heldOwnedIds = notify.unconsumedOwnedTerminalJobIdsForOwner(sessionId, sessionId)
+			const heldCount = notify.unconsumedTerminalCountForOwner(sessionId, sessionId)
+			const elmDecisionAtHold = getElmAuthorityCompletionDecision(sessionId)
+
+			process.stdout.write(
+				`[C8-W1.1-R3-HELD] ${JSON.stringify({
+					sessionId,
+					jobId: start.jobId,
+					submittedBeforeDrain,
+					completionRequested: submittedBeforeDrain >= 1,
+					heldMarkerPresent: heldMarker !== undefined,
+					heldMarker,
+					completedWrites: heldCompletedWrites,
+					currentPhase: heldPhase,
+					ownedIds: heldOwnedIds,
+					ownedCount: heldCount,
+					elmDecisionKind: elmDecisionAtHold.kind,
+				})}\n`,
+			)
+
+			expect(heldMarker).toBeDefined()
+			expect(heldCompletedWrites).toBe(0)
+			expect(heldPhase).not.toBe("completed")
+			expect(heldOwnedIds).toEqual([start.jobId])
+			expect(heldCount).toBe(1)
+
+			// ---- BOUNDED RESULT DELIVERY: real dispatch → real tool read →
+			// real acknowledged settlement (the roster drains). ----
+			const drained = await waitFor(
+				() => notify.unconsumedTerminalCountForOwner(sessionId, sessionId) === 0 && turns.length >= 1,
+				30_000,
+			)
+			if (sendPromise) await sendPromise
+
+			const ownedAfterRead = notify.unconsumedOwnedTerminalJobIdsForOwner(sessionId, sessionId)
+			const dispatch = dispatches[0]
+			const turn = turns[0]
+
+			process.stdout.write(
+				`[C8-W1.1-R3-CONSUMED] ${JSON.stringify({
+					sessionId,
+					jobId: start.jobId,
+					dispatches: dispatches.length,
+					dispatchDelivery: dispatch?.delivery,
+					dispatchRuntimeControlKind: dispatch?.runtimeControlKind,
+					dispatchPromptCarriesJobId: dispatch?.prompt.includes(start.jobId) === true,
+					turns: turns.length,
+					turnToolCalls: turn?.toolCalls,
+					modelReceivedDistinctiveOutput: turn?.toolResultText.includes("C8-R3-OWNED-RESULT") === true,
+					ownedAfterRead,
+					drained,
+				})}\n`,
+			)
+
+			expect(dispatches.length).toBe(1)
+			expect(dispatch?.delivery).toBe("queue")
+			expect(dispatch?.runtimeControlKind).toBe("completion_continuation_control")
+			expect(dispatch?.prompt.includes(start.jobId)).toBe(true)
+			expect(turns.length).toBe(1)
+			expect(turn?.toolCalls).toContain("command_status")
+			expect(turn?.toolResultText).toContain("C8-R3-OWNED-RESULT")
+			expect(ownedAfterRead).toEqual([])
+
+			// ---- AFTER CONSUMPTION: the PRODUCTION post-run capture
+			// (`onAgentTurnDone` → `recordAgentTurnDone` → the real authority
+			// record + the semantic post-run trigger → flush → ordinary barrier
+			// reevaluation) releases the held completion through the GENUINE
+			// current authority: the REAL compiled Elm completion authority. ----
+			capturePostRunAgentTurnDone({
+				h,
+				sessionId,
+				finishReason: typeof outcome.status === "string" ? outcome.status : "unknown",
+			})
+			if (pendingSemanticTrigger) await pendingSemanticTrigger
+			await h.coordinator.reevaluateDeferredCompletionBarrier()
+
+			const releasedPhase = h.tracker.currentPhase
+			const releasedCompletedWrites = h.completedWrites()
+			const committedRecords = getContinuationCardinalityAuthorityCaptureRecords().filter(
+				(record) => record.stage === "task_completion_committed",
+			)
+
+			process.stdout.write(
+				`[C8-W1.1-R3-RELEASED] ${JSON.stringify({
+					sessionId,
+					jobId: start.jobId,
+					releasedPhase,
+					releasedCompletedWrites,
+					committedRecords: committedRecords.length,
+					markerAfterRelease: h.coordinator.getCurrentDeferredCompletionBarrier() ?? null,
+					phaseWrites: h.phaseWrites(),
+					setRunning: h.epilogue.setRunning,
+					postStateCalls: h.epilogue.postStateCalls(),
+				})}\n`,
+			)
+
+			expect(releasedPhase).toBe("completed")
+			expect(releasedCompletedWrites).toBe(1)
+			expect(committedRecords.length).toBe(1)
+			expect(h.coordinator.getCurrentDeferredCompletionBarrier()).toBeUndefined()
+
+			// ---- DUPLICATE RELEASE CONTROL: a further ordinary reevaluation
+			// cannot produce a second logical terminal commit. ----
+			await h.coordinator.reevaluateDeferredCompletionBarrier()
+			expect(h.completedWrites()).toBe(1)
+			expect(
+				getContinuationCardinalityAuthorityCaptureRecords().filter(
+					(record) => record.stage === "task_completion_committed",
+				).length,
+			).toBe(1)
+
+			// ---- The incumbent epilogue was conserved exactly as for the
+			// genuine fresh success (E3) control. ----
+			expect(h.epilogue.setRunning).toContain(false)
+			expect(h.epilogue.postStateCalls()).toBeGreaterThanOrEqual(1)
+		} finally {
+			notify.dispose()
+		}
+	}, 240_000)
+})
+
+/**
+ * ACT-CLINEMM-STQ-01-C8 W1.2 — the two remaining 12x6 epilogue rows that the bare
+ * harness provably cannot reach: `current|accepted_success` and
+ * `duplicate|accepted_success`. They need the REAL compiled Elm completion
+ * authority + TWL qualification gate, i.e. the CONNECTED C4 fixture (E3 genuine
+ * fresh success and its authentic-state replay).
+ *
+ * The SIX modeled effect fields are projected onto REAL production sinks — never a
+ * callback count and never a guessed row value:
+ *
+ *   reportRetained         <-> the owning distinctive terminal report is RETAINED
+ *                              (the real submitted report payload carries it)
+ *   payloadRetained        <-> the incumbent serialized publication boundary
+ *                              (`postStateToWebview`) fired for THIS occurrence
+ *   resumablePublished     <-> a committed `resumable` phase write
+ *   ledgerRecorded         <-> the incumbent persisted accounting / completion
+ *                              ledger record exists for THIS occurrence
+ *   completedCommitted     <-> a committed `completed` phase write for THIS arm
+ *   logicalTerminalCommits <-> DISTINCT terminal phase-commit transitions
+ *
+ * For `duplicate` the effect fields are measured on the REPLAY DELTA while
+ * `logicalTerminalCommits` is CUMULATIVE (the prior accepted terminal state
+ * already committed exactly ONE — a replay is a publication, never a new commit).
+ */
+describe("STQ-01-C8 W1.2 — connected accepted_success epilogue correspondence", () => {
+	it("compares current|accepted_success and duplicate|accepted_success with the fresh Dafny oracle rows on the REAL connected production capture", async () => {
+		const rowsPath = path.join(
+			path.dirname(HERE),
+			"..",
+			"..",
+			"..",
+			"..",
+			"..",
+			".factory/evidence/ACT-CLINEMM-STQ-01-C5-MARKER-INDEPENDENT-OWNED-RESULT-ENTITLEMENT-AND-QUALIFICATION-CLOSURE-01/w3/stq01c5.c4-epilogue.oracle-rows.fresh.txt",
+		)
+		interface Row {
+			readonly auth: string
+			readonly t: string
+			readonly report: boolean
+			readonly payload: boolean
+			readonly resumable: boolean
+			readonly ledger: boolean
+			readonly completed: boolean
+			readonly commits: number
+		}
+		const rows: Row[] = []
+		for (const raw of fs.readFileSync(rowsPath, "utf8").split("\n")) {
+			const line = raw.trim()
+			if (!line.startsWith("STQ01C5_C4|")) continue
+			const parts = line.split("|")
+			const head: Record<string, string> = {}
+			for (const seg of parts[1]!.split(";")) {
+				const eq = seg.indexOf("=")
+				head[seg.slice(0, eq)] = seg.slice(eq + 1)
+			}
+			const kv: Record<string, string> = {}
+			for (const seg of parts.slice(2)) {
+				const eq = seg.indexOf("=")
+				kv[seg.slice(0, eq)] = seg.slice(eq + 1)
+			}
+			rows.push({
+				auth: head.auth!,
+				t: head.t!,
+				report: kv.report === "true",
+				payload: kv.payload === "true",
+				resumable: kv.resumable === "true",
+				ledger: kv.ledger === "true",
+				completed: kv.completed === "true",
+				commits: Number(kv.commits),
+			})
+		}
+		expect(rows.length).toBe(12)
+		const TERMINAL_PHASES = new Set(["resumable", "completed", "awaiting_followup", "error"])
+		const terminalCommitKeys = (writes: readonly { phase: string; writerId?: string }[]) => {
+			const committed = new Set<string>()
+			for (const w of writes) {
+				if (!TERMINAL_PHASES.has(w.phase)) continue
+				committed.add(`${w.phase}|${w.writerId ?? "unknown-legacy-writer"}`)
+			}
+			return committed
+		}
+		const distinctTerminalCommits = (writes: readonly { phase: string; writerId?: string }[]) =>
+			terminalCommitKeys(writes).size
+
+		// (1) CURRENT | accepted_success — the genuine fresh success (E3).
+		const r = await runArm("C-TOOL", false, "c8-w12-connected-success")
+		expect(r.outcome.status).not.toBe("aborted")
+
+		const currentObserved = {
+			report: r.outcome.submitCalls.some((call) => call.summary.includes(r.reportText)),
+			payload: r.h.epilogue.postStateCalls() > 0,
+			resumable: r.h.phaseWrites().some((w) => w.phase === "resumable"),
+			ledger:
+				r.h.epilogue.durationPersistCalls() > 0 ||
+				r.captureRecords.some((record) => record.stage === "task_completion_committed"),
+			completed: r.h.completedWrites() === 1,
+			commits: distinctTerminalCommits(r.h.phaseWrites()),
+		}
+
+		// (2) DUPLICATE | accepted_success — replay the SAME terminal runtime event
+		// after the authentic accepted terminal state (same occurrence/runId). The
+		// replay's effects are measured on the DELTA; the logical terminal commit is
+		// CUMULATIVE.
+		const { RuntimeEventAdapter } = (await import("@cline/core")) as any
+		const adapter = new RuntimeEventAdapter()
+		const terminalEvents = r.outcome.runtimeEvents.filter((event) => {
+			const translated = adapter.translate(event) as Array<{ type: string }>
+			return translated.some((agentEvent) => agentEvent.type === "done")
+		})
+		expect(terminalEvents.length).toBeGreaterThanOrEqual(1)
+
+		const phaseWritesBefore = r.h.phaseWrites()
+		const phaseWritesBeforeCount = phaseWritesBefore.length
+		const postStateBefore = r.h.epilogue.postStateCalls()
+		const durationPersistBefore = r.h.epilogue.durationPersistCalls()
+		const completedBefore = r.h.completedWrites()
+		await deliverRuntimeEventsMeasured(r.h, terminalEvents, r.h.activeSessionId)
+		const phaseWritesAfter = r.h.phaseWrites()
+
+		const duplicateObserved = {
+			report: r.outcome.submitCalls.some((call) => call.summary.includes(r.reportText)),
+			payload: r.h.epilogue.postStateCalls() - postStateBefore > 0,
+			resumable: phaseWritesAfter.slice(phaseWritesBeforeCount).some((w) => w.phase === "resumable"),
+			ledger: r.h.epilogue.durationPersistCalls() - durationPersistBefore > 0,
+			// A repeated IDEMPOTENT write of the SAME (phase, writerId) pair is NOT a
+			// new logical terminal commit — the oracle requires
+			// `completedCommitted == false` for a duplicate while
+			// `logicalTerminalCommits == 1` (cumulative). Project on the DISTINCT
+			// commit identity the replay actually ADDED, not on call counts.
+			completed: [...terminalCommitKeys(phaseWritesAfter)].some(
+				(key) => key.startsWith("completed|") && !terminalCommitKeys(phaseWritesBefore).has(key),
+			),
+			commits: distinctTerminalCommits(phaseWritesAfter),
+		}
+
+		const mismatches: string[] = []
+		const check = (auth: string, observed: Record<string, boolean | number>) => {
+			const oracle = rows.find((row) => row.auth === auth && row.t === "accepted_success")
+			expect(oracle).toBeDefined()
+			const fields: Array<keyof Row> = ["report", "payload", "resumable", "ledger", "completed", "commits"]
+			for (const field of fields) {
+				if (observed[field] !== oracle![field]) {
+					mismatches.push(
+						`${auth}|accepted_success: ${field} oracle=${String(oracle![field])} observed=${String(observed[field])}`,
+					)
+				}
+			}
+		}
+		check("current", currentObserved)
+		check("duplicate", duplicateObserved)
+
+		process.stdout.write(
+			`[C8-W1.2-CONNECTED-12x6] ${JSON.stringify({
+				sessionId: r.sessionId,
+				reportText: r.reportText,
+				currentObserved,
+				duplicateObserved,
+				phaseWrites: phaseWritesAfter,
+				mismatches,
+			})}\n`,
+		)
+
+		expect(mismatches).toEqual([])
+	}, 240_000)
 })
