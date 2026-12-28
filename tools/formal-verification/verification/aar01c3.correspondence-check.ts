@@ -17,7 +17,7 @@
  */
 import { createHash } from "node:crypto"
 import { spawnSync } from "node:child_process"
-import { readFileSync, unlinkSync, writeFileSync } from "node:fs"
+import { mkdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -1228,9 +1228,29 @@ function reportAndExit(
 	process.exit(verdict === "PASS" ? 0 : 1)
 }
 
+function runOracleChild(): ChildReceipt {
+	// The harness + unchanged model are compiled in a TEMP directory so the
+	// dafny Python build artifacts never land in the audited repository tree.
+	const workDir = join(tmpdir(), `aar01c3-oracle-${process.pid}-${Date.now()}`)
+	const harnessName = HARNESS_REL.split("/").pop()!
+	const modelName = MODEL_REL.split("/").pop()!
+	try {
+		mkdirSync(workDir, { recursive: true })
+		writeFileSync(join(workDir, harnessName), readFileSync(join(ROOT, HARNESS_REL), "utf8"), "utf8")
+		writeFileSync(join(workDir, modelName), readFileSync(join(ROOT, MODEL_REL), "utf8"), "utf8")
+		return runChild(DAFNY, ["run", "--target:py", harnessName], workDir, CHILD_TIMEOUT_MS)
+	} finally {
+		try {
+			rmSync(workDir, { recursive: true, force: true })
+		} catch {
+			/* best effort */
+		}
+	}
+}
+
 function main(): void {
 	// FRESH capture of both children on every run.
-	const oracle = runChild(DAFNY, ["run", "--target:py", HARNESS_REL], ROOT, CHILD_TIMEOUT_MS)
+	const oracle = runOracleChild()
 	const observed = runChild(
 		BUN,
 		[
