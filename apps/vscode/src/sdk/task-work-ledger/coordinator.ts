@@ -30,6 +30,8 @@ import { resolveBaselineRelativeAdmissionMandate } from "./activation-policy"
 // extraction used at the two real committed-publication boundaries.
 import { extractAffectedItemIdentities } from "./affected-references"
 import { advisoryCandidateFor, isOpenTwlState } from "./allocation-advisory"
+import { isAuthorizedAnswerDeliveryCondition } from "./answer-delivery-condition"
+import { isAnswerOccurrenceEvidenceReference } from "./answer-occurrence-evidence"
 import type {
 	BroAuthoritySnapshot,
 	BroObligationBindingRef,
@@ -2393,10 +2395,24 @@ export class TaskWorkLedgerCoordinator {
 		}
 		const resolved: string[] = []
 		const unresolved: string[] = []
+		// ACT-CLINEMM-TWL-TAC-01-C4 (R02). The accepted-answer occurrence
+		// reference is a NARROW witness — the host accepted a nonempty current
+		// answer for this occurrence, nothing about repository facts, artifacts
+		// or engineering obligations. It is therefore admissible ONLY for the
+		// AUTHORIZED SEMANTIC ANSWER-DELIVERY condition of THIS item. For any
+		// other committed condition (machine-checkable, repository fact,
+		// engineering, or an item with no authorized condition) it resolves to
+		// NOTHING, so a transcript can never discharge a machine, engineering or
+		// artifact obligation however the model cites it.
+		const answerDeliveryAuthorized = isAuthorizedAnswerDeliveryCondition(current.verificationCondition)
 		for (const ref of input.evidenceRefs) {
 			let ok = false
 			try {
-				ok = this.verificationDeps.resolveEvidenceRef(ref)
+				if (isAnswerOccurrenceEvidenceReference(ref) && !answerDeliveryAuthorized) {
+					ok = false
+				} else {
+					ok = this.verificationDeps.resolveEvidenceRef(ref)
+				}
 			} catch {
 				ok = false
 			}
