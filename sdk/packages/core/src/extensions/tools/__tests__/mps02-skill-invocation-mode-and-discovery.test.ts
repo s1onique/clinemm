@@ -37,7 +37,7 @@ import {
 	listAvailableRuntimeCommandsFromWatcher,
 	resolveRuntimeSlashCommandFromWatcher,
 } from "../../config/runtime-commands";
-import { createSkillsTool } from "../definitions";
+import { createSkillsTool, MAX_SKILL_DESCRIPTION_CHARS } from "../definitions";
 import type { SkillsExecutorWithMetadata } from "../types";
 
 const ROOTS: string[] = [];
@@ -528,9 +528,23 @@ describe("P06 — model-facing discovery descriptor", () => {
 		try {
 			const description = harness.tool.description ?? "";
 			expect(description).toContain("mps02-ordinary");
-			// The whole unbounded description is never projected verbatim.
+			// ACT-CLINEMM-MPS-06: the whole unbounded description is never
+			// projected verbatim; the catalogue projects a BOUNDED (<=240)
+			// description while the addressable name is conserved.
 			expect(description).not.toContain(longDescription);
-			expect(description.length).toBeLessThan(longDescription.length);
+			const cataloguePart = (description.split("Available skills: ")[1] ?? "").replace(
+				/\.$/,
+				"",
+			);
+			const segment = cataloguePart
+				.split(", ")
+				.find((s) => s.startsWith("mps02-ordinary"));
+			expect(segment).toBeDefined();
+			const renderedDesc = (segment ?? "").split(" — ")[1] ?? "";
+			expect(renderedDesc.length).toBeGreaterThan(0);
+			expect(renderedDesc.length).toBeLessThanOrEqual(
+				MAX_SKILL_DESCRIPTION_CHARS,
+			);
 		} finally {
 			harness.dispose();
 		}
