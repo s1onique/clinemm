@@ -580,6 +580,33 @@ describe("CompletionOutputRow terminal telemetry footer", () => {
 		await waitFor(() => expect(writeText).toHaveBeenCalledWith("All done!"))
 	})
 
+	// ACT-CLINEMM-MPS-04-C3 (I4d): the optional section is an OPTIONAL sibling on
+	// a NON-COMPLETED presentation too. The host report renders once and is
+	// copied exactly once, the model-authored text stays byte-identical, and the
+	// telemetry never manufactures a completed framing.
+	it("a non-completed presentation renders and copies the host section exactly once with the model text unchanged", async () => {
+		render(
+			<CompletionOutputRow
+				framing={COMPLETED_FRAMING}
+				handleQuoteClick={vi.fn()}
+				presentation="pending"
+				quoteButtonState={hiddenQuoteButton}
+				skillExposureReport={SKILL_EXPOSURE_REPORT}
+				text="Stopped before finishing."
+			/>,
+		)
+
+		expect(screen.getByTestId("skill-exposure-footer")).toHaveTextContent("Skill exposure")
+		const content = document.querySelector(".completion-output-content") as HTMLElement
+		expect(content.textContent).not.toContain("Skill exposure")
+
+		fireEvent.click(screen.getByRole("button", { name: "Copy response" }))
+		await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1))
+		const exported = writeText.mock.calls[0][0] as string
+		expect(exported.startsWith("Stopped before finishing.")).toBe(true)
+		expect(exported.split("**Skill exposure**").length - 1).toBe(1)
+	})
+
 	it("renders an explicitly UNAVAILABLE footer rather than silently omitting it", () => {
 		render(
 			<CompletionOutputRow

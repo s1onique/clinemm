@@ -1328,6 +1328,13 @@ export const ChatRowContent = memo(
 									framing={framing}
 									handleQuoteClick={handleQuoteClick}
 									quoteButtonState={quoteButtonState}
+									// ACT-CLINEMM-MPS-04-C3 (I4d): the LEGACY terminal
+									// path must receive the optional host section
+									// too. Legacy tasks reach the terminal row only
+									// via this branch, so without this the report
+									// would be stamped but never rendered or copied
+									// here.
+									skillExposureReport={message.skillExposureReport}
 									text={text || ""}
 								/>
 							)
