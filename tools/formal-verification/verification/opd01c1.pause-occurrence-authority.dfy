@@ -36,7 +36,7 @@ module Opd01C1PauseOccurrenceAuthority {
   type Seq = nat            // committed publication / transition sequence
 
   // Closed-vocabulary pause cause (mirrors PauseCauseCode).
-  datatype Cause = OperatorInterruption | StagnationExhausted | Unavailable
+  datatype Cause = OperatorInterruption | StagnationExhausted | CompletionHoldDeadEnd | Unavailable
 
   // The committed transition's writer identity.
   datatype Writer = OperatorCancel | RuntimeInterruption | OtherWriter
@@ -56,6 +56,10 @@ module Opd01C1PauseOccurrenceAuthority {
   const RuntimeControlledStop: nat := 2
   const TerminalAuthority: nat := 3
   const StagnationReason: nat := 4
+  // ACT-CLINEMM-TWL-TAC-01-C1 (C03, R03) — the completion-gate authority and
+  // the canonical TWL completion-hold dead-end reason identity.
+  const CompletionGateAuthority: nat := 5
+  const CompletionHoldDeadEndReason: nat := 6
 
   // Retained abnormal-terminal snapshot for a session, keyed by its OWN
   // identity (never a foreign session / different run).
@@ -79,6 +83,10 @@ module Opd01C1PauseOccurrenceAuthority {
               authority == TerminalAuthority &&
               reason == StagnationReason then
         StagnationExhausted
+      else if origin == RuntimeControlledStop &&
+              authority == CompletionGateAuthority &&
+              reason == CompletionHoldDeadEndReason then
+        CompletionHoldDeadEnd
       else
         Unavailable
   }
@@ -347,7 +355,8 @@ module Opd01C1PauseOccurrenceAuthority {
   )
     ensures Resolve(writer, s, snaps, consumed).cause == Unavailable ||
             Resolve(writer, s, snaps, consumed).cause == OperatorInterruption ||
-            Resolve(writer, s, snaps, consumed).cause == StagnationExhausted
+            Resolve(writer, s, snaps, consumed).cause == StagnationExhausted ||
+            Resolve(writer, s, snaps, consumed).cause == CompletionHoldDeadEnd
   { }
 
   // ---------------------------------------------------------------------

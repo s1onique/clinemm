@@ -16,6 +16,8 @@ import { fileURLToPath } from "node:url"
 import {
 	classifyPauseCauseFromAppliedStop,
 	classifyPauseCauseFromWriter,
+	PAUSE_COMPLETION_GATE_STOP_AUTHORITY,
+	PAUSE_COMPLETION_HOLD_DEAD_END_STOP_REASON_PREFIX,
 	PAUSE_RUNTIME_CONTROLLED_STOP_ORIGIN,
 	PAUSE_STAGNATION_STOP_AUTHORITY,
 	PAUSE_STAGNATION_STOP_REASON,
@@ -57,7 +59,7 @@ function addRow(id: string, contract: string, checks: readonly Check[]): void {
 
 // The frozen model semantics, independently restated as an oracle (does NOT
 // import the production classifier it checks).
-type Cause = "operator_interruption" | "execution_stagnation_exhausted" | "unavailable"
+type Cause = "operator_interruption" | "execution_stagnation_exhausted" | "completion_hold_dead_end" | "unavailable"
 function oracleClassify(ev: { abortOrigin?: string; stopAuthority?: string; stopReason?: string } | undefined): Cause {
 	if (ev === undefined) return "unavailable"
 	if (ev.abortOrigin === "explicit_abort_request") return "operator_interruption"
@@ -67,6 +69,14 @@ function oracleClassify(ev: { abortOrigin?: string; stopAuthority?: string; stop
 		ev.stopReason === PAUSE_STAGNATION_STOP_REASON
 	) {
 		return "execution_stagnation_exhausted"
+	}
+	if (
+		ev.abortOrigin === PAUSE_RUNTIME_CONTROLLED_STOP_ORIGIN &&
+		ev.stopAuthority === PAUSE_COMPLETION_GATE_STOP_AUTHORITY &&
+		typeof ev.stopReason === "string" &&
+		ev.stopReason.startsWith(PAUSE_COMPLETION_HOLD_DEAD_END_STOP_REASON_PREFIX)
+	) {
+		return "completion_hold_dead_end"
 	}
 	return "unavailable"
 }
@@ -103,6 +113,19 @@ const matrix: Array<{ origin?: string; authority?: string; reason?: string }> = 
 	{ abortOrigin: PAUSE_RUNTIME_CONTROLLED_STOP_ORIGIN, stopAuthority: "x", stopReason: PAUSE_STAGNATION_STOP_REASON },
 	{ abortOrigin: PAUSE_RUNTIME_CONTROLLED_STOP_ORIGIN, stopAuthority: PAUSE_STAGNATION_STOP_AUTHORITY, stopReason: "y" },
 	{ abortOrigin: "other", stopAuthority: PAUSE_STAGNATION_STOP_AUTHORITY, stopReason: PAUSE_STAGNATION_STOP_REASON },
+	// ACT-CLINEMM-TWL-TAC-01-C1 (C03, R03) — the applied TWL completion-hold
+	// dead-end cause (positive) and its fail-closed negative controls: wrong
+	// authority, wrong origin, a forged reason with no canonical prefix, and a
+	// bare request with no applied tuple.
+	{
+		origin: PAUSE_RUNTIME_CONTROLLED_STOP_ORIGIN,
+		authority: PAUSE_COMPLETION_GATE_STOP_AUTHORITY,
+		reason: `${PAUSE_COMPLETION_HOLD_DEAD_END_STOP_REASON_PREFIX}root,repository-hygiene:blocked`,
+	},
+	{ abortOrigin: PAUSE_RUNTIME_CONTROLLED_STOP_ORIGIN, stopAuthority: "x", stopReason: `${PAUSE_COMPLETION_HOLD_DEAD_END_STOP_REASON_PREFIX}root:blocked` },
+	{ abortOrigin: "other", stopAuthority: PAUSE_COMPLETION_GATE_STOP_AUTHORITY, stopReason: `${PAUSE_COMPLETION_HOLD_DEAD_END_STOP_REASON_PREFIX}root:blocked` },
+	{ abortOrigin: PAUSE_RUNTIME_CONTROLLED_STOP_ORIGIN, stopAuthority: PAUSE_COMPLETION_GATE_STOP_AUTHORITY, stopReason: "forged-prose" },
+	{ abortOrigin: PAUSE_RUNTIME_CONTROLLED_STOP_ORIGIN, stopAuthority: PAUSE_COMPLETION_GATE_STOP_AUTHORITY },
 ]
 const matrixChecks: Check[] = []
 for (const m of matrix) {
@@ -151,6 +174,7 @@ addRow("C01", "F1/F2/F5: resolvePauseCauseForWriter — operator/writer/runtime-
 addRow("D01", "F6: pauseReasonPresentation projects the exact labels (not always-unavailable)", [
 	check("stagnation", "Paused due to stagnation", pauseReasonPresentation({ cause: "execution_stagnation_exhausted", seq: 1 }).label),
 	check("operator", "Paused manually", pauseReasonPresentation({ cause: "operator_interruption", seq: 1 }).label),
+	check("completionHoldDeadEnd", "Paused — completion blocked", pauseReasonPresentation({ cause: "completion_hold_dead_end", seq: 1 }).label),
 	check("unavailable", "Paused — reason unavailable", pauseReasonPresentation({ cause: "unavailable", seq: 1 }).label),
 	check("absent", "Paused — reason unavailable", pauseReasonPresentation(undefined).label),
 ])

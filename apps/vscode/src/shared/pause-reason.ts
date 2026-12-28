@@ -52,7 +52,11 @@
  *   - `unavailable` — the cause is absent, ambiguous or unrecognized. It is
  *     the honest fallback, not a category of failure.
  */
-export type PauseCauseCode = "operator_interruption" | "execution_stagnation_exhausted" | "unavailable"
+export type PauseCauseCode =
+	| "operator_interruption"
+	| "execution_stagnation_exhausted"
+	| "completion_hold_dead_end"
+	| "unavailable"
 
 /**
  * THE BOUNDED, AUTHORITATIVE DETAIL of a pause.
@@ -134,6 +138,7 @@ export interface PauseReasonProjection {
 export const PAUSE_CAUSE_LABELS: Readonly<Record<PauseCauseCode, string>> = {
 	operator_interruption: "Paused manually",
 	execution_stagnation_exhausted: "Paused due to stagnation",
+	completion_hold_dead_end: "Paused — completion blocked",
 	unavailable: "Paused — reason unavailable",
 }
 
@@ -217,6 +222,33 @@ export const PAUSE_STAGNATION_STOP_AUTHORITY = "terminal_authority"
 export const PAUSE_RUNTIME_CONTROLLED_STOP_ORIGIN = "runtime_controlled_stop"
 
 /**
+ * ACT-CLINEMM-TWL-TAC-01-C1 (C03, R03) — THE COMPLETION-GATE STOP AUTHORITY.
+ *
+ * Mirrors `AgentRuntimeStopAuthority`'s `completion_gate` member: the runtime
+ * seam that applies a terminal decision returned by the host completion gate
+ * (`getCompletionGateHold` -> `applyStopControl(..., "completion_gate")`).
+ */
+export const PAUSE_COMPLETION_GATE_STOP_AUTHORITY = "completion_gate"
+
+/**
+ * ACT-CLINEMM-TWL-TAC-01-C1 (C03, R03) — THE CANONICAL PREFIX OF THE TWL
+ * COMPLETION-HOLD DEAD-END STOP REASON.
+ *
+ * Mirrors `TWL_COMPLETION_HOLD_DEAD_END_PREFIX` in
+ * `task-work-ledger/completion-hold-dead-end.ts`. The exact reason is
+ * `<prefix><blockedItemIds>:<blockedPrerequisites>`, so the bounded identity is
+ * the PREFIX alone — the trailing item/prerequisite prose is NEVER projected
+ * into the operator detail (C03: no arbitrary blocker prose leak).
+ */
+export const PAUSE_COMPLETION_HOLD_DEAD_END_STOP_REASON_PREFIX = "twl_completion_hold_dead_end:"
+
+/** Whether a structured stop reason carries the TWL completion-hold dead-end prefix. */
+function isCompletionHoldDeadEndReason(reason: string | undefined): boolean {
+	if (typeof reason !== "string") return false
+	return reason.startsWith(PAUSE_COMPLETION_HOLD_DEAD_END_STOP_REASON_PREFIX)
+}
+
+/**
  * THE APPLIED-STOP EVIDENCE the classification consumes.
  *
  * Every field is read from the runtime's OWN retained abnormal-terminal
@@ -265,6 +297,28 @@ export function classifyPauseCauseFromAppliedStop(evidence: AppliedStopEvidence 
 			evidence.stopReason === PAUSE_RECONNAISSANCE_EXHAUSTED_STOP_REASON)
 	) {
 		return "execution_stagnation_exhausted"
+	}
+	// ACT-CLINEMM-TWL-TAC-01-C1 (C03, R03) — THE KNOWN, APPLIED TWL
+	// COMPLETION-HOLD DEAD-END CAUSE.
+	//
+	// The host completion gate returned a terminating decision and the runtime
+	// APPLIED it through the completion-gate authority with the canonical
+	// bounded reason prefix. Before this clause the applied stop degraded to
+	// `unavailable` even though the applied evidence was COMPLETE
+	// (origin + authority + reason), so the TaskHeader could not tell the
+	// operator WHY the run stopped.
+	//
+	// Fail-closed and structured: ALL THREE fields must match (the
+	// runtime-controlled-stop origin, the completion-gate authority AND the
+	// canonical bounded reason PREFIX). Missing, ambiguous, foreign or
+	// unrecognized evidence stays `unavailable` — never a guess from prose or
+	// counts. The trailing blocker item/prerequisite prose is never read here.
+	if (
+		evidence.abortOrigin === PAUSE_RUNTIME_CONTROLLED_STOP_ORIGIN &&
+		evidence.stopAuthority === PAUSE_COMPLETION_GATE_STOP_AUTHORITY &&
+		isCompletionHoldDeadEndReason(evidence.stopReason)
+	) {
+		return "completion_hold_dead_end"
 	}
 	return "unavailable"
 }
