@@ -97,6 +97,69 @@ method EmitFrozen(name: string, log: seq<Event>, late: seq<Event>)
     |a.exposedRequests|, "\n";
 }
 
+/** Canonical route token matching production `SkillExposureRoute`. */
+function RouteName(r: Route): string {
+  if r == Direct then "direct" else "user-expansion"
+}
+
+/** Canonical metric token matching production `SkillExposureMetric`. */
+function MetricName(m: Metric): string {
+  match m
+  case MDiscovery => "discovery"
+  case MInvocation => "invocation"
+  case MLoad => "load"
+  case MSubmittedExposure => "submitted-exposure"
+}
+
+/** Canonical coverage-state token matching production. */
+function StateName(c: CovState): string {
+  match c
+  case V1Exact => "EXACT"
+  case V1LowerBound => "OBSERVED_LOWER_BOUND"
+  case V1Unavailable => "UNAVAILABLE"
+  case V1Disabled => "DISABLED"
+}
+
+/** Canonical reason-code token matching production. */
+function ReasonName(r: Reason): string {
+  match r
+  case ObservedComplete => "OBSERVED_COMPLETE"
+  case RouteObserverNotAttached => "ROUTE_OBSERVER_NOT_ATTACHED"
+  case RouteObserverPositivelyDisabled => "ROUTE_OBSERVER_POSITIVELY_DISABLED"
+  case NoUserMessageHandoffProvenance => "NO_USER_MESSAGE_HANDOFF_PROVENANCE"
+  case SubmissionDigestLoss => "SUBMISSION_DIGEST_LOSS"
+  case SubmissionToolResultUndigested => "SUBMISSION_TOOL_RESULT_UNDIGESTED"
+}
+
+/**
+ * Emit ONE canonical V1 coverage row (C5/W3):
+ *   name|windowComplete|observedWindowExact|observedSubsetAvailable|r/m/s/re;...
+ *
+ * Routes are emitted in the SUPPLIED (production-sorted) order and the metrics
+ * in the production closed order, so the token order matches production
+ * `skillExposureMetricCoverage` EXACTLY.
+ */
+method EmitV1(name: string, s: V1Scope, routesInOrder: seq<Route>)
+{
+  var rows := "";
+  for i := 0 to |routesInOrder| {
+    var route := routesInOrder[i];
+    for j := 0 to 4 {
+      var metric: Metric :=
+        if j == 0 then MDiscovery
+        else if j == 1 then MInvocation
+        else if j == 2 then MLoad
+        else MSubmittedExposure;
+      var token := RouteName(route) + "/" + MetricName(metric) + "/" +
+        StateName(RowState(s, route, metric)) + "/" + ReasonName(RowReason(s, route, metric));
+      if rows != "" { rows := rows + ";"; }
+      rows := rows + token;
+    }
+  }
+  print name, "|", BoolName(WindowComplete(s)), "|", BoolName(ObservedWindowExact(s)), "|",
+    BoolName(ObservedSubsetAvailable(s)), "|", rows, "\n";
+}
+
 method Main()
 {
   // C01 — the empty observation window: every count is zero and discovery was
@@ -160,4 +223,32 @@ method Main()
   // C19 — a scope retired with NO observation: a late stream cannot create one.
   EmitFrozen("C19", [],
     [Attempt(S, 1, Selected, SomeVersion(V1())), Exposure(S, 1, [V1()])]);
+
+  // ---- C5/W3 — the reduced V1 route/metric coverage contract --------------
+
+  // V01 — DIRECT only, observer attached, no loss: every metric EXACT and the
+  // window is complete.
+  EmitV1("V01", V1Scope({Direct}, {Direct}, {}, map[]), [Direct]);
+
+  // V02 — trusted-user route attached: SUBMITTED EXPOSURE is UNAVAILABLE with
+  // its explicit reason, so the GLOBAL window can never complete, yet the
+  // observable window is exact and a useful subset is available.
+  EmitV1("V02", V1Scope({UserExpansion}, {UserExpansion}, {}, map[]), [UserExpansion]);
+
+  // V03 — BOTH routes attached (mixed): global window still NOT complete.
+  EmitV1("V03", V1Scope({Direct, UserExpansion}, {Direct, UserExpansion}, {}, map[]),
+    [Direct, UserExpansion]);
+
+  // V04 — DIRECT submitted-exposure LOSS: OBSERVED LOWER BOUND, never exact.
+  EmitV1("V04",
+    V1Scope({Direct}, {Direct}, {}, map[MetricKey(Direct, MSubmittedExposure) := SubmissionDigestLoss]),
+    [Direct]);
+
+  // V05 — trusted-user route NOT attached: UNAVAILABLE, no subset.
+  EmitV1("V05", V1Scope({UserExpansion}, {}, {}, map[]), [UserExpansion]);
+
+  // V06 — a positively DISABLED metric dominates.
+  EmitV1("V06",
+    V1Scope({Direct}, {Direct}, {MetricKey(Direct, MSubmittedExposure)}, map[]),
+    [Direct]);
 }

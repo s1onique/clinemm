@@ -25,9 +25,17 @@ import {
 	SkillExposureAccumulator,
 	type SkillMaterialVersion,
 } from "../../../sdk/packages/core/src/extensions/config/skill-exposure-telemetry.ts";
+import {
+	declareSkillExposureRoutes,
+	recordSkillExposureRouteAttached,
+	recordSkillExposureMetricLoss,
+	disableSkillExposureMetric,
+	skillExposureWindowFacts,
+	releaseSkillExposureCoverage,
+} from "../../../apps/vscode/src/sdk/skill-exposure-coverage.ts";
 
 /** The row family a case belongs to (each has its own exact grammar). */
-export type CaseKind = "counts" | "coverage" | "frozen";
+export type CaseKind = "counts" | "coverage" | "frozen" | "v1";
 
 /** The REGISTERED case roster — frozen before execution. */
 export const REGISTERED_ROSTER: readonly { readonly key: string; readonly kind: CaseKind }[] = [
@@ -50,6 +58,12 @@ export const REGISTERED_ROSTER: readonly { readonly key: string; readonly kind: 
 	{ key: "C17", kind: "coverage" },
 	{ key: "C18", kind: "frozen" },
 	{ key: "C19", kind: "frozen" },
+	{ key: "V01", kind: "v1" },
+	{ key: "V02", kind: "v1" },
+	{ key: "V03", kind: "v1" },
+	{ key: "V04", kind: "v1" },
+	{ key: "V05", kind: "v1" },
+	{ key: "V06", kind: "v1" },
 ];
 
 /** The registered case keys, in roster order. */
@@ -60,6 +74,7 @@ const FIELD_COUNT: Readonly<Record<CaseKind, number>> = {
 	counts: 7,
 	coverage: 3,
 	frozen: 5,
+	v1: 5,
 };
 
 const KIND_BY_KEY: ReadonlyMap<string, CaseKind> = new Map(
@@ -81,9 +96,66 @@ function boolName(b: boolean): string {
 }
 
 /** The canonical projection of a production accumulator for one case. */
+/** Drive the REAL production COVERAGE module for one registered V1 case. */
+function driveV1Case(name: string, sessionId: string): void {
+	switch (name) {
+		case "V01":
+			declareSkillExposureRoutes(sessionId, ["direct"]);
+			recordSkillExposureRouteAttached(sessionId, "direct");
+			return;
+		case "V02":
+			declareSkillExposureRoutes(sessionId, ["user-expansion"]);
+			recordSkillExposureRouteAttached(sessionId, "user-expansion");
+			return;
+		case "V03":
+			declareSkillExposureRoutes(sessionId, ["direct", "user-expansion"]);
+			recordSkillExposureRouteAttached(sessionId, "direct");
+			recordSkillExposureRouteAttached(sessionId, "user-expansion");
+			return;
+		case "V04":
+			declareSkillExposureRoutes(sessionId, ["direct"]);
+			recordSkillExposureRouteAttached(sessionId, "direct");
+			recordSkillExposureMetricLoss(sessionId, "direct", "submitted-exposure", "SUBMISSION_DIGEST_LOSS");
+			return;
+		case "V05":
+			declareSkillExposureRoutes(sessionId, ["user-expansion"]);
+			return;
+		case "V06":
+			declareSkillExposureRoutes(sessionId, ["direct"]);
+			recordSkillExposureRouteAttached(sessionId, "direct");
+			disableSkillExposureMetric(sessionId, "direct", "submitted-exposure");
+			return;
+		default:
+			throw new Error(`unregistered V1 case ${name}`);
+	}
+}
+
+/**
+ * The canonical PRODUCTION V1 coverage row: the real host-owned coverage
+ * authority's own window facts and per-(route, metric) rows, rendered in the
+ * SAME token grammar as the verified Dafny oracle.
+ */
+function productionV1Row(name: string): string {
+	const sessionId = `V1:${name}`;
+	releaseSkillExposureCoverage(sessionId);
+	driveV1Case(name, sessionId);
+	const facts = skillExposureWindowFacts(sessionId);
+	const rows = facts.metricCoverage
+		.map((row) => [row.route, row.metric, row.coverage, row.reason].join("/"))
+		.join(";");
+	return [
+		name,
+		boolName(facts.windowComplete),
+		boolName(facts.observedWindowExact),
+		boolName(facts.observedSubsetAvailable),
+		rows,
+	].join("|");
+}
+
 function productionRow(name: string): string {
 	const kind = KIND_BY_KEY.get(name);
 	if (kind === undefined) throw new Error(`unregistered case ${name}`);
+	if (kind === "v1") return productionV1Row(name);
 	const accumulator = new SkillExposureAccumulator(SCOPE);
 	driveCase(name, accumulator);
 	const snapshot = accumulator.project();
