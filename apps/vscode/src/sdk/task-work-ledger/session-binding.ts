@@ -21,15 +21,16 @@
  */
 
 import { resolveSessionDataDir } from "@cline/shared/storage"
+import type { TWLAnswerOccurrenceAuthority } from "./answer-occurrence-evidence"
 import {
 	TWL_ASSURANCE_HOST_VERIFICATION,
 	TWL_ASSURANCE_SEMANTIC_ATTESTATION,
 	TWL_POLICY_HOST_VERIFICATION_ONLY,
 	TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
 	TWL_QUALIFICATION_NONE,
+	type TWLExecutableVerificationAuthority,
 	type TWLItemSpecInput,
 	type TWLOpenOptions,
-	type TWLExecutableVerificationAuthority,
 	type TWLQualificationRequirement,
 } from "./contracts"
 import { TaskWorkLedgerCoordinator } from "./coordinator"
@@ -90,6 +91,15 @@ export interface TWLSessionBindingOptions {
 	 * execution, and it never widens the workspace roots.
 	 */
 	readonly observationRoots?: () => readonly string[]
+	/**
+	 * ACT-CLINEMM-TWL-TAC-01-C4 (R02).
+	 *
+	 * The authority that owns ACCEPTED-ANSWER occurrences. Supplied by a host
+	 * that can witness the ACCEPTED nonempty final answer of this occurrence.
+	 * Omitted means an answer reference resolves to nothing, exactly as the
+	 * incumbent filesystem/runtime-only behaviour does.
+	 */
+	readonly answerOccurrences?: TWLAnswerOccurrenceAuthority | undefined
 	/**
 	 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W2):
 	 * the HOST-OWNED executable verification authority (the incumbent manager,
@@ -312,6 +322,7 @@ export async function openTaskWorkLedgerForSession(
 				options.observationRoots,
 				options.runtimeObservations,
 				options.runtimeObservationOwnerSessionId ?? options.sessionId,
+				options.answerOccurrences,
 			),
 		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W2):
 		// the HOST-OWNED executable verification authority, forwarded verbatim.
