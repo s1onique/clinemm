@@ -107,10 +107,26 @@ def main():
 
     # 3. real witness (observed rows)
     observed_path = os.path.join(scratch, "observed.raw")
+    # incumbent AFV module-consumption observation (env-gated, DEFAULT OFF):
+    # proves the REAL test process loaded the compiled core, not the base stub,
+    # and binds the actual agents runtime module too.
+    core_real = os.path.realpath(os.path.join(REPO, M.CORE_DIST_REL))
+    core_alias = os.path.join(REPO, "apps/vscode/node_modules/@cline/core/dist/index.js")
+    agents_real = os.path.realpath(os.path.join(REPO, "sdk/packages/agents/dist/index.js"))
+    agents_alias = os.path.join(REPO, "apps/vscode/node_modules/@cline/agents/dist/index.js")
+    targets = sorted({p for p in (core_real, core_alias, agents_real, agents_alias)
+                      if os.path.exists(p)})
+    obs_file = os.path.join(OUTDIR, "module-observation.jsonl")
+    if os.path.isfile(obs_file):
+        os.remove(obs_file)
+    obs_env = {
+        "AFV_C2_MODULE_OBSERVATION_FILE": obs_file,
+        "AFV_C2_MODULE_OBSERVATION_TARGETS": json.dumps(targets),
+    }
     rc, out = step("vitest_c17_witness", [
         BUN, "x", "vitest", "run", "--config", os.path.basename(M.C17_CONFIG_REL),
         "src/sdk/__tests__/" + os.path.basename(M.C17_TEST_REL),
-    ], os.path.join(REPO, "apps", "vscode"))
+    ], os.path.join(REPO, "apps", "vscode"), env=obs_env)
     if rc != 0:
         raise SystemExit("vitest_c17_witness failed: %s" % out[-4000:])
     with open(observed_path, "w", encoding="utf-8") as fh:
@@ -127,6 +143,41 @@ def _art(raw_path, exe_path):
         "executablePath": exe_path,
         "executableSha256": A.sha256_file(exe_path),
         "executableSizeBytes": os.path.getsize(exe_path),
+    }
+
+
+def module_observation():
+    """Summarize the incumbent AFV module-consumption observation file."""
+    of = os.path.join(OUTDIR, "module-observation.jsonl")
+    if not os.path.isfile(of):
+        return {"file": of, "present": False}
+    events, loaded = {}, []
+    try:
+        with open(of, encoding="utf-8") as fh:
+            lines = fh.read().splitlines()
+    except Exception as exc:  # noqa: BLE001
+        return {"file": of, "present": True, "parseError": str(exc)}
+    for line in lines:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:  # noqa: BLE001
+            events["<unparsed>"] = events.get("<unparsed>", 0) + 1
+            continue
+        kind = rec.get("event") or rec.get("kind") or "<unknown>"
+        events[kind] = events.get(kind, 0) + 1
+        if str(kind).upper().startswith("LOADED"):
+            loaded.append(rec.get("id") or rec.get("path") or "")
+    return {
+        "file": of,
+        "present": True,
+        "sha256": A.sha256_file(of),
+        "sizeBytes": os.path.getsize(of),
+        "events": events,
+        "loadedIds": sorted({x for x in loaded if x}),
+        "sampleKeys": sorted(json.loads(lines[0]).keys()) if lines else [],
     }
 
 
@@ -221,6 +272,7 @@ def finish(inv_id, scratch, token, build, src, staged, steps, head, tree,
         "kind": KIND,
         "subjectHead": head,
         "subjectTree": tree,
+        "moduleObservation": module_observation(),
         "admitted": ok,
         "reasons": reasons,
         "closureCount": len(staged),
