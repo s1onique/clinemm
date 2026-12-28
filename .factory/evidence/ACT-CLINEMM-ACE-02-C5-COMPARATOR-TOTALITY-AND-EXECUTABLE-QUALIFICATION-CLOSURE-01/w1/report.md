@@ -96,6 +96,23 @@ Executed result (`w1/selfqual/selfqual-controls.json`):
 Raw child outputs, rows, digests, receipts: `w1/selfqual/*.stdout.txt`, `*.stderr.txt`,
 `*.rows.jsonl`, `selfqual.receipts.json`, `ctrl/*.verdict.json`, `ablation/*`.
 
+## Derived copies not committed (reproducible, gate-respecting)
+
+The repository pre-commit secret scanner (gitleaks `generic-api-key`) flags machine JSON rows whose
+`"key": "<panel-key>"` pairs carry high-entropy hyphenated values, so the following **derived
+copies** are not committed. Each is byte-reproducible from committed inputs:
+
+| Derived copy | Reproduce with |
+| --- | --- |
+| `w1/repro/oracle-missing-p01.jsonl` | `w1/repro/run-c4-red.sh` (committed) over the committed C4 oracle |
+| `w1/repro/c4-original-20-verdict.json`, `w1/repro/c4-missing-pair-verdict.json` | same script |
+| `w1/selfqual/ctrl/red-c4-real-panel-incomplete.{oracle,core,recv}.jsonl`, `.manifest.json`, `.verdict.json` | committed `ace02c5.selfqual.runner.ts` |
+
+The load-bearing facts of those runs ARE committed: the real process exit codes
+(`c4-*.exit.txt`), the comparator stdout summaries (`c4-*.stdout.txt`), and the full 25-control
+roster with per-control exit, `normalPass` and first admission error
+(`w1/selfqual/selfqual-controls.json`). No gate or scanner allowlist was modified.
+
 ## Honest limits
 
 - W1c is machinery qualification only; it establishes no correspondence for the real ACE-02 panel.
