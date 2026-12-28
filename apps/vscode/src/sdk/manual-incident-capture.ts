@@ -46,7 +46,6 @@ import {
 	type AutomaticIncidentIdentity,
 	automaticIncidentPersistedByteLength,
 	enforceCombinedRetentionBounds,
-	MAX_INCIDENT_BYTES,
 	MAX_RETAINED_ANOMALOUS_INCIDENTS,
 	nextRetentionSequence,
 	recordRetentionSequence,
@@ -56,7 +55,18 @@ import {
 // ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3):
 // the CAPTURE-TIME DECISION SNAPSHOT acquisition.
 import { captureExecutionStagnationDecisionSnapshot } from "./execution-stagnation-decision-capture"
-import { OBSERVATION_CAPACITY_SOURCE_ID, TWL_ALLOCATION_TEVIDENCE_SOURCE_ID } from "./incident-evidence-inventory"
+// ACT-CLINEMM-IEBC-01-C2: the ONE operator-configurable immutable budget
+// policy. The incumbent `MAX_INCIDENT_BYTES` becomes the DEFAULT, not the
+// alternate active policy.
+import { getEffectiveIncidentBudgetPolicy, type IncidentBudgetPolicy } from "./incident-budget-policy"
+import {
+	DOGFOOD_FEATURE_CONFIGURATION_SOURCE_ID,
+	EXECUTION_STAGNATION_DECISION_SOURCE_ID,
+	HEP_SHADOW_AVAILABILITY_SOURCE_ID,
+	HEP_TWL_ALLOCATION_SHADOW_AVAILABILITY_SOURCE_ID,
+	OBSERVATION_CAPACITY_SOURCE_ID,
+	TWL_ALLOCATION_TEVIDENCE_SOURCE_ID,
+} from "./incident-evidence-inventory"
 import { countSealedSources, sealIncidentEvidence } from "./incident-evidence-seal"
 // ACT-CLINEMM-TEL-04 (W4): the ONE authoritative gap projection. The
 // acknowledgement and the export read the same interpretation, so the
@@ -657,6 +667,56 @@ const CRITICAL_MINIMUM_SOURCE_IDS: ReadonlySet<string> = new Set([
 const CAUSAL_MINIMUM_SOURCE_IDS: ReadonlySet<string> = new Set(["background_job_liveness_authority"])
 const CAUSAL_MINIMUM_RESERVED_RECORDS = 16
 
+/**
+ * ACT-CLINEMM-IEBC-01-C2 (W3) — the SUBORDINATE DIAGNOSTIC MINIMUM.
+ *
+ * A FIXED, NARROW, ORDERED allowlist of four diagnostically essential
+ * singleton snapshots that the 2026-12-28 operator incident proved were
+ * being drained by the snapshot byte bound exactly like bulk history:
+ *
+ *   1. `execution_stagnation_decision_snapshot` — the capture-time /
+ *      session decision accounting snapshot (SESSION_SCOPED; NOT
+ *      task-authoritative);
+ *   2. `dogfood_feature_configuration` — the already-acquired ACTIVE
+ *      host/profile configuration (HOST_SCOPED; NOT per-task proof of
+ *      activation);
+ *   3. `hep_twl_allocation_shadow_availability` — the captured host
+ *      classification of the TWL allocation shadow (HOST_SCOPED);
+ *   4. `hep_compaction_shadow_availability` — the same scoped contextual
+ *      availability distinction for the compaction shadow (HOST_SCOPED).
+ *
+ * This is intentionally NOT a generic privilege for every session/host
+ * counter: a source that is not in this exact set can never be promoted by
+ * this mechanism. The reservation is a FLOOR, not a ceiling, and it is
+ * SUBORDINATE to the incumbent `CRITICAL_MINIMUM_SOURCE_IDS` tier: an
+ * incumbent feasible minimum is secured FIRST, and a diagnostic candidate
+ * is admitted only when the whole admitted set (incumbent + diagnostic)
+ * still fits. Nothing here grants task attribution to HOST_SCOPED or
+ * SESSION_SCOPED evidence: the scope reported in the archive is unchanged.
+ */
+const DIAGNOSTIC_MINIMUM_SOURCE_IDS: ReadonlySet<string> = new Set([
+	EXECUTION_STAGNATION_DECISION_SOURCE_ID,
+	DOGFOOD_FEATURE_CONFIGURATION_SOURCE_ID,
+	HEP_TWL_ALLOCATION_SHADOW_AVAILABILITY_SOURCE_ID,
+	HEP_SHADOW_AVAILABILITY_SOURCE_ID,
+])
+
+/**
+ * ACT-CLINEMM-IEBC-01-C2 (W3): whether a source is a SUBORDINATE
+ * diagnostic minimum.
+ *
+ * The predicate is deliberately a NARROW ALLOWLIST: only the four
+ * canonical source ids qualify, so no arbitrary host/session counter is
+ * ever admitted by this mechanism. `IDENTITY_UNBOUND` stays excluded (a
+ * source with no identity cannot be the authorized snapshot of anything).
+ */
+function isDiagnosticMinimumSource(entry: { readonly sourceId: string; readonly identityScope: string }): boolean {
+	if (!DIAGNOSTIC_MINIMUM_SOURCE_IDS.has(entry.sourceId)) {
+		return false
+	}
+	return entry.identityScope !== "IDENTITY_UNBOUND"
+}
+
 function reservedRecordsFor(sourceId: string, length: number): number {
 	const quota = CAUSAL_MINIMUM_SOURCE_IDS.has(sourceId) ? CAUSAL_MINIMUM_RESERVED_RECORDS : CRITICAL_MINIMUM_RESERVED_RECORDS
 	return Math.min(quota, length)
@@ -957,6 +1017,7 @@ function criticalReservationsFit(
 	incident: AutomaticIncident,
 	sealed: AutomaticIncidentSealedEvidence,
 	candidates: readonly { readonly entry: SealedEvidenceSourceEntry; readonly reserved: number }[],
+	policy: IncidentBudgetPolicy,
 ): boolean {
 	if (candidates.length === 0) {
 		return true
@@ -1028,7 +1089,7 @@ function criticalReservationsFit(
 				: sealed.sources.inventory,
 		},
 	}
-	return automaticIncidentPersistedByteLength({ ...incident, sealedEvidence: candidateSealed }) <= MAX_INCIDENT_BYTES
+	return automaticIncidentPersistedByteLength({ ...incident, sealedEvidence: candidateSealed }) <= policy.perIncidentBytes
 }
 
 /**
@@ -1093,11 +1154,14 @@ function criticalReservationsFit(
  * The seam is the allocator itself, not a stand-in: the witnesses that use
  * it exercise exactly the code the operator path runs.
  */
-export function enforceManualIncidentByteBound(incident: AutomaticIncident): AutomaticIncident {
-	return enforceManualByteBound(incident)
+export function enforceManualIncidentByteBound(
+	incident: AutomaticIncident,
+	policy: IncidentBudgetPolicy = getEffectiveIncidentBudgetPolicy(),
+): AutomaticIncident {
+	return enforceManualByteBound(incident, policy)
 }
 
-function enforceManualByteBound(incident: AutomaticIncident): AutomaticIncident {
+function enforceManualByteBound(incident: AutomaticIncident, policy: IncidentBudgetPolicy): AutomaticIncident {
 	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W5):
 	// the bound is enforced over the bytes the PERSISTER measures.
 	//
@@ -1106,12 +1170,25 @@ function enforceManualByteBound(incident: AutomaticIncident): AutomaticIncident 
 	// A snapshot that passed the bound was therefore REFUSED by the
 	// persister: the capture reported a persistence failure even
 	// though a bounded snapshot existed that would have fit.
-	if (automaticIncidentPersistedByteLength(incident) <= MAX_INCIDENT_BYTES) {
+	//
+	// ACT-CLINEMM-IEBC-01-C2: the bound is the effective policy's P, and
+	// the final loss metadata is INCLUDED in the measurement so the
+	// materialized document fits AFTER the loss has been recorded.
+	const measure = (candidate: AutomaticIncident, truncs: number): number =>
+		automaticIncidentPersistedByteLength({
+			...candidate,
+			loss: {
+				...candidate.loss,
+				incidentSnapshotTruncations: candidate.loss.incidentSnapshotTruncations + truncs,
+				loss: true,
+			},
+		})
+	if (measure(incident, 0) <= policy.perIncidentBytes) {
 		return incident
 	}
 	let working = incident
 	let truncations = 0
-	while (automaticIncidentPersistedByteLength(working) > MAX_INCIDENT_BYTES) {
+	while (measure(working, truncations) > policy.perIncidentBytes) {
 		const sealed = working.sealedEvidence
 		if (!sealed) {
 			break
@@ -1126,7 +1203,7 @@ function enforceManualByteBound(incident: AutomaticIncident): AutomaticIncident 
 		// records is reported explicitly: an array is NEVER silently
 		// truncated, and the loss is never hidden behind a claim of
 		// durable completeness.
-		const trimmed = trimSealedEvidenceOldestFirst(working, sealed)
+		const trimmed = trimSealedEvidenceOldestFirst(working, sealed, policy)
 		if (!trimmed) {
 			// Nothing left to drop: the observation itself is the
 			// remainder. The persistence layer refuses an oversized
@@ -1175,6 +1252,7 @@ function enforceManualByteBound(incident: AutomaticIncident): AutomaticIncident 
 function trimSealedEvidenceOldestFirst(
 	incident: AutomaticIncident,
 	sealed: AutomaticIncidentSealedEvidence,
+	policy: IncidentBudgetPolicy,
 ): { readonly sealed: AutomaticIncidentSealedEvidence; readonly dropped: number } | undefined {
 	let dropped = 0
 	const phaseWriters = sealed.sources.phaseWriters as readonly unknown[]
@@ -1232,7 +1310,38 @@ function trimSealedEvidenceOldestFirst(
 		let admittedCandidates: { readonly entry: SealedEvidenceSourceEntry; readonly reserved: number }[] = []
 		for (const candidate of criticalCandidates) {
 			const trial = [...admittedCandidates, { entry: candidate.entry, reserved: candidate.reserved }]
-			if (criticalReservationsFit(incident, sealed, trial)) {
+			if (criticalReservationsFit(incident, sealed, trial, policy)) {
+				admittedCandidates = trial
+				admitted.add(candidate.index)
+			}
+		}
+		// ACT-CLINEMM-IEBC-01-C2 (W3): the SUBORDINATE DIAGNOSTIC tier.
+		//
+		// The four diagnostically essential singleton snapshots (the
+		// execution-stagnation decision snapshot, the dogfood feature
+		// configuration, and the two HEP shadow availability
+		// classifications) are reserved AFTER the incumbent critical
+		// minimum above is secured. A diagnostic candidate is admitted
+		// only when the WHOLE set admitted so far — incumbent minima
+		// PLUS the diagnostic candidates admitted so far — still fits.
+		//
+		// This is a fixed, narrow, ordered allowlist (NOT a generic
+		// privilege for session/host counters). A diagnostic candidate
+		// that cannot fit is omitted with an individually correct reason
+		// and does NOT disable a later, smaller, feasible candidate:
+		// an oversized context record can never grandfather a too-large
+		// aggregate.
+		const diagnosticCandidates = inventory.entries
+			.map((entry, index) => ({ entry, index }))
+			.filter(({ entry }) => isDiagnosticMinimumSource(entry) && (entry.records?.length ?? 0) > 0)
+			.map(({ entry, index }) => ({
+				entry,
+				index,
+				reserved: reservedRecordsFor(entry.sourceId, entry.records?.length ?? 0),
+			}))
+		for (const candidate of diagnosticCandidates) {
+			const trial = [...admittedCandidates, { entry: candidate.entry, reserved: candidate.reserved }]
+			if (criticalReservationsFit(incident, sealed, trial, policy)) {
 				admittedCandidates = trial
 				admitted.add(candidate.index)
 			}
@@ -1240,7 +1349,9 @@ function trimSealedEvidenceOldestFirst(
 		// The INFEASIBLE candidates: those whose reservation does not fit
 		// in the actual incident representation. They are degraded
 		// deterministically — dropped with an explicit record-loss reason.
-		const infeasible = new Set<number>(criticalCandidates.filter((c) => !admitted.has(c.index)).map((c) => c.index))
+		const infeasible = new Set<number>(
+			[...criticalCandidates, ...diagnosticCandidates].filter((c) => !admitted.has(c.index)).map((c) => c.index),
+		)
 		const entries = inventory.entries.map((entry, index) => {
 			if (!entry.records || entry.records.length === 0) {
 				return entry
@@ -1697,7 +1808,7 @@ export async function captureManualIncident(input: ManualCaptureInput): Promise<
 	// The sealed evidence is part of the incident, so it is accounted
 	// for in the per-incident byte bound BEFORE the incident is
 	// retained. Any dropped record is reported explicitly.
-	const bounded = enforceManualByteBound(incident)
+	const bounded = enforceManualByteBound(incident, getEffectiveIncidentBudgetPolicy())
 
 	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W5):
 	// ONE bounded object.

@@ -55,13 +55,8 @@
 
 import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises"
 import { join } from "node:path"
-import {
-	type AutomaticIncident,
-	MAX_INCIDENT_BYTES,
-	MAX_RETAINED_ANOMALOUS_INCIDENTS,
-	MAX_TOTAL_INCIDENT_BYTES,
-	utf8ByteLength,
-} from "./automatic-incident-capture"
+import { type AutomaticIncident, utf8ByteLength } from "./automatic-incident-capture"
+import { getEffectiveIncidentBudgetPolicy, type IncidentBudgetPolicy } from "./incident-budget-policy"
 
 /**
  * The directory name under the extension's global storage.
@@ -280,9 +275,10 @@ export async function persistAutomaticIncident(
 	context: AutomaticIncidentPersistenceContext,
 	incident: AutomaticIncident,
 	buildIdentity?: unknown,
+	policy: IncidentBudgetPolicy = getEffectiveIncidentBudgetPolicy(),
 ): Promise<AutomaticIncidentPersistResult> {
 	const previous = writeTails.get(incident.incidentId) ?? Promise.resolve()
-	const chained = previous.then(() => writeIncidentNow(context, incident, buildIdentity))
+	const chained = previous.then(() => writeIncidentNow(context, incident, buildIdentity, policy))
 	const tail = chained.catch(() => {})
 	writeTails.set(incident.incidentId, tail)
 	try {
@@ -303,6 +299,7 @@ async function writeIncidentNow(
 	context: AutomaticIncidentPersistenceContext,
 	incident: AutomaticIncident,
 	buildIdentity?: unknown,
+	policy: IncidentBudgetPolicy = getEffectiveIncidentBudgetPolicy(),
 ): Promise<AutomaticIncidentPersistResult> {
 	try {
 		const dir = automaticIncidentDirectory(context, incident.incidentId)
@@ -329,11 +326,15 @@ async function writeIncidentNow(
 
 		const incidentJson = JSON.stringify(incident, null, 2)
 		const bytes = utf8ByteLength(incidentJson)
-		if (bytes > MAX_INCIDENT_BYTES) {
+		// ACT-CLINEMM-IEBC-01-C2: the write guard enforces the effective
+		// policy's per-incident bound P, over the EXACT persisted UTF-8
+		// document. An irreducible overbound document is refused here with
+		// an explicit, bounded error and NO successful persistence.
+		if (bytes > policy.perIncidentBytes) {
 			return {
 				succeeded: false,
 				bytes,
-				error: `incident exceeds the ${MAX_INCIDENT_BYTES}-byte bound`,
+				error: `incident exceeds the ${policy.perIncidentBytes}-byte bound`,
 			}
 		}
 
@@ -409,7 +410,11 @@ export async function readAutomaticIncidentIndex(
  *
  * The oldest incident is evicted first.
  */
-async function updateIndex(context: AutomaticIncidentPersistenceContext, incident: AutomaticIncident): Promise<void> {
+async function updateIndex(
+	context: AutomaticIncidentPersistenceContext,
+	incident: AutomaticIncident,
+	policy: IncidentBudgetPolicy = getEffectiveIncidentBudgetPolicy(),
+): Promise<void> {
 	const root = automaticIncidentsRoot(context)
 	await mkdir(root, { recursive: true })
 	const { index } = await readAutomaticIncidentIndex(context)
@@ -429,13 +434,19 @@ async function updateIndex(context: AutomaticIncidentPersistenceContext, inciden
 		openedAt: incident.openedAt,
 		updatedAt: incident.updatedAt,
 		revision: incident.revision,
-		bytes: utf8ByteLength(JSON.stringify(incident)),
+		// ACT-CLINEMM-IEBC-01-C2: the index records the EXACT PERSISTED
+		// (indented) UTF-8 byte count of the primary document that was
+		// actually written — never the smaller compact form. The
+		// predecessor recorded the compact size while the persister wrote
+		// the indented document, so the durable index understated the
+		// bytes the aggregate bound is defined over.
+		bytes: utf8ByteLength(JSON.stringify(incident, null, 2)),
 		trigger: incident.trigger,
 	})
 
 	// Enforce the retention bound: at most
 	// `MAX_RETAINED_ANOMALOUS_INCIDENTS` incidents are retained.
-	while (entries.length > MAX_RETAINED_ANOMALOUS_INCIDENTS) {
+	while (entries.length > policy.retainedIncidentCount) {
 		const evicted = entries.shift()
 		if (evicted) {
 			await rm(automaticIncidentDirectory(context, evicted.incidentId), { recursive: true, force: true }).catch(() => {})
@@ -443,8 +454,10 @@ async function updateIndex(context: AutomaticIncidentPersistenceContext, inciden
 	}
 
 	// Enforce the TOTAL byte bound, oldest first.
+	// ACT-CLINEMM-IEBC-01-C2: the aggregate bound is the effective policy's
+	// A, over the recorded persisted primary-document bytes.
 	let total = entries.reduce((sum, entry) => sum + entry.bytes, 0)
-	while (total > MAX_TOTAL_INCIDENT_BYTES && entries.length > 1) {
+	while (total > policy.aggregateRetainedBytes && entries.length > 1) {
 		const evicted = entries.shift()
 		if (!evicted) break
 		total -= evicted.bytes

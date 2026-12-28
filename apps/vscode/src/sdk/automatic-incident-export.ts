@@ -63,6 +63,7 @@ import { dirname, normalize, sep } from "node:path"
 import archiver from "archiver"
 import { type AutomaticIncident, buildAutomaticIncidentSummary, utf8ByteLength } from "./automatic-incident-capture"
 import { buildCacheEvidence, type CacheEvidenceInput } from "./cache-economics-export"
+import { getEffectiveIncidentBudgetPolicy, type IncidentBudgetPolicy } from "./incident-budget-policy"
 import { type EvidenceInventory } from "./incident-evidence-inventory"
 import { buildIncidentCaptureCoverage } from "./incident-gap-report"
 
@@ -893,9 +894,23 @@ export function buildAutomaticIncidentExportBundle(input: {
  * The archive is built with `archiver` (an EXISTING dependency). No
  * external command is invoked.
  */
-export async function writeAutomaticIncidentZip(bundle: AutomaticIncidentExportBundle, destinationPath: string): Promise<void> {
-	if (bundle.totalBytes > MAX_EXPORT_ARCHIVE_BYTES) {
-		throw new Error(`incident export exceeds the ${MAX_EXPORT_ARCHIVE_BYTES}-byte bound`)
+export async function writeAutomaticIncidentZip(
+	bundle: AutomaticIncidentExportBundle,
+	destinationPath: string,
+	policy: IncidentBudgetPolicy = getEffectiveIncidentBudgetPolicy(),
+): Promise<void> {
+	// ACT-CLINEMM-IEBC-01-C2: the export member bound E is the effective
+	// policy's `exportMemberBytes`, measured over the ACTUAL uncompressed
+	// member bodies (including manifest.json) — not P, and not the ZIP
+	// compressed size. A `bundle` whose `totalBytes` (which is an
+	// INDEPENDENT sum of the actual member bodies, computed in
+	// `buildAutomaticIncidentExportBundle`) exceeds E is REFUSED with an
+	// explicit typed budget refusal. There is no truncated-but-complete
+	// archive and no stale manifest.
+	if (bundle.totalBytes > policy.exportMemberBytes) {
+		throw new Error(
+			`incident export exceeds the ${policy.exportMemberBytes}-byte export member bound (budget class: export_member_bytes, configured ${policy.configuredMib} MiB)`,
+		)
 	}
 	await mkdir(dirname(destinationPath), { recursive: true })
 	await new Promise<void>((resolve, reject) => {

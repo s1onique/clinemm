@@ -52,6 +52,7 @@
  */
 
 import type { TurnPhase } from "@shared/ExtensionMessage"
+import { getEffectiveIncidentBudgetPolicy, type IncidentBudgetPolicy } from "./incident-budget-policy"
 import {
 	buildIncidentCaptureCoverage,
 	buildIncidentGapReport,
@@ -1364,11 +1365,11 @@ function releaseAutomaticIncident(incidentId: string): void {
  * The same contract bounds the COMBINED bytes, so the retained set
  * also honours the documented total byte bound.
  */
-export function enforceCombinedRetentionBounds(): void {
+export function enforceCombinedRetentionBounds(policy: IncidentBudgetPolicy = getEffectiveIncidentBudgetPolicy()): void {
 	// The COUNT bound, oldest first, over the combined set.
 	for (;;) {
 		const combined = combinedRetainedIncidents()
-		if (combined.length <= MAX_RETAINED_ANOMALOUS_INCIDENTS) {
+		if (combined.length <= policy.retainedIncidentCount) {
 			break
 		}
 		const oldest = combined[0]
@@ -1379,10 +1380,12 @@ export function enforceCombinedRetentionBounds(): void {
 		releaseAutomaticIncident(oldest.incidentId)
 	}
 	// The BYTE bound, oldest first, over the combined set.
+	// ACT-CLINEMM-IEBC-01-C2: the aggregate bound is the effective policy's
+	// A, measured over the PERSISTED primary-document representation.
 	for (;;) {
 		const combined = combinedRetainedIncidents()
 		const total = combined.reduce((sum, incident) => sum + automaticIncidentPersistedByteLength(incident), 0)
-		if (total <= MAX_TOTAL_INCIDENT_BYTES || combined.length <= 1) {
+		if (total <= policy.aggregateRetainedBytes || combined.length <= 1) {
 			break
 		}
 		const oldest = combined[0]
@@ -2021,13 +2024,30 @@ export function automaticIncidentPersistedByteLength(incident: AutomaticIncident
  * The dropped count is recorded explicitly - an array is NEVER
  * silently truncated.
  */
-export function enforceAutomaticIncidentByteBound(incident: AutomaticIncident): AutomaticIncident {
-	if (automaticIncidentByteLength(incident) <= MAX_INCIDENT_BYTES) {
+export function enforceAutomaticIncidentByteBound(
+	incident: AutomaticIncident,
+	policy: IncidentBudgetPolicy = getEffectiveIncidentBudgetPolicy(),
+): AutomaticIncident {
+	// ACT-CLINEMM-IEBC-01-C2: the bound is enforced over the EXACT PERSISTED
+	// (indented) UTF-8 document the durable store writes — not the smaller
+	// compact form. The predecessor measured the compact form here, so a
+	// snapshot that passed this bound could still be REFUSED by the
+	// persister. The measurement and the admission now use one authority.
+	const measure = (candidate: AutomaticIncident, truncs: number): number =>
+		automaticIncidentPersistedByteLength({
+			...candidate,
+			loss: {
+				...candidate.loss,
+				incidentSnapshotTruncations: candidate.loss.incidentSnapshotTruncations + truncs,
+				loss: true,
+			},
+		})
+	if (measure(incident, 0) <= policy.perIncidentBytes) {
 		return incident
 	}
 	let working = incident
 	let truncations = 0
-	while (automaticIncidentByteLength(working) > MAX_INCIDENT_BYTES && working.observations.length > 2) {
+	while (measure(working, truncations) > policy.perIncidentBytes && working.observations.length > 2) {
 		// Drop the oldest INTERMEDIATE observation: index 0 is the
 		// opening (original) fact and the LAST is the terminal fact.
 		working = {
