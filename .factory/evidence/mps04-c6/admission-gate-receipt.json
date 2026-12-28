@@ -1,0 +1,306 @@
+{
+  "gate": "mps04c6.admission-gate",
+  "subject": {
+    "head": "30e74c897fb10ab07bb46ac26eb106ce95db61f2",
+    "tree": "11ec208a9766d543205042f8d8698a15894f8c6c",
+    "modelSha256": "3221e5e1c5b72e56d694e43f31caad3086ee177888f581aebe6d106dd734522c",
+    "harnessSha256": "d2bbed856636188984de7a8a02131cf1a45ec7d69548e7bed77442ebab4f441f",
+    "runnerSha256": "03001d7f5a7705e1c3d349ac1336a72540cf4540ecf58cfe341866eac9957fa8",
+    "rosterSha256": "a26fabd71d974ce80c0deb9548d4434dad741c1beeb88f6ab13c2ef674be6de9",
+    "oracleArtifactSha256": "a57df6b083ae88caad85fc6d33157801db6eaca96dbf3732a1229ad2c17d29a8",
+    "dafnyVersion": "4.11.0",
+    "bunVersion": "1.4.4"
+  },
+  "raw": {
+    "verify": {
+      "exit": 0,
+      "verified": 66,
+      "errors": 0
+    },
+    "audit": {
+      "exit": 0,
+      "findings": 0
+    },
+    "translate": {
+      "exit": 0
+    },
+    "oracle": {
+      "exit": 0,
+      "rowCount": 34
+    },
+    "producer": {
+      "exit": 0,
+      "rows": "C01|0|0|0|0|0|false\nC02|1|1|0|0|0|false\nC03|1|1|1|0|0|false\nC04|1|1|0|0|0|false\nC05|0|0|0|1|1|false\nC06|0|0|0|2|1|false\nC07|0|0|0|1|2|false\nC08|0|0|0|1|1|false\nC09|0|0|0|0|0|false\nC10|0|0|0|0|0|true\nC11|1|0|0|0|0|false\nC12|0|0|1|0|0|false\nC13|0|0|2|0|0|false\nC14|unavailable|0\nC15|complete|0\nC16|disabled|0\nC17|partial|1\nC18|1|1|1|1\nC19|0|0|0|0\nV01|true|true|true|direct/discovery/EXACT/OBSERVED_COMPLETE;direct/invocation/EXACT/OBSERVED_COMPLETE;direct/load/EXACT/OBSERVED_COMPLETE;direct/submitted-exposure/EXACT/OBSERVED_COMPLETE\nV02|false|true|true|user-expansion/discovery/EXACT/OBSERVED_COMPLETE;user-expansion/invocation/EXACT/OBSERVED_COMPLETE;user-expansion/load/EXACT/OBSERVED_COMPLETE;user-expansion/submitted-exposure/UNAVAILABLE/NO_USER_MESSAGE_HANDOFF_PROVENANCE\nV03|false|true|true|direct/discovery/EXACT/OBSERVED_COMPLETE;direct/invocation/EXACT/OBSERVED_COMPLETE;direct/load/EXACT/OBSERVED_COMPLETE;direct/submitted-exposure/EXACT/OBSERVED_COMPLETE;user-expansion/discovery/EXACT/OBSERVED_COMPLETE;user-expansion/invocation/EXACT/OBSERVED_COMPLETE;user-expansion/load/EXACT/OBSERVED_COMPLETE;user-expansion/submitted-exposure/UNAVAILABLE/NO_USER_MESSAGE_HANDOFF_PROVENANCE\nV04|false|false|true|direct/discovery/EXACT/OBSERVED_COMPLETE;direct/invocation/EXACT/OBSERVED_COMPLETE;direct/load/EXACT/OBSERVED_COMPLETE;direct/submitted-exposure/OBSERVED_LOWER_BOUND/SUBMISSION_DIGEST_LOSS\nV05|false|false|false|user-expansion/discovery/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/invocation/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/load/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/submitted-exposure/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED\nV06|false|false|true|direct/discovery/EXACT/OBSERVED_COMPLETE;direct/invocation/EXACT/OBSERVED_COMPLETE;direct/load/EXACT/OBSERVED_COMPLETE;direct/submitted-exposure/DISABLED/ROUTE_OBSERVER_POSITIVELY_DISABLED\nR01|false|true|true|direct/discovery/EXACT/OBSERVED_COMPLETE;direct/invocation/EXACT/OBSERVED_COMPLETE;direct/load/EXACT/OBSERVED_COMPLETE;direct/submitted-exposure/EXACT/OBSERVED_COMPLETE;user-expansion/discovery/EXACT/OBSERVED_COMPLETE;user-expansion/invocation/EXACT/OBSERVED_COMPLETE;user-expansion/load/EXACT/OBSERVED_COMPLETE;user-expansion/submitted-exposure/UNAVAILABLE/NO_USER_MESSAGE_HANDOFF_PROVENANCE\nR02|false|false|true|direct/discovery/EXACT/OBSERVED_COMPLETE;direct/invocation/EXACT/OBSERVED_COMPLETE;direct/load/EXACT/OBSERVED_COMPLETE;direct/submitted-exposure/EXACT/OBSERVED_COMPLETE;user-expansion/discovery/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/invocation/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/load/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/submitted-exposure/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED\nR03|false|false|true|direct/discovery/EXACT/OBSERVED_COMPLETE;direct/invocation/EXACT/OBSERVED_COMPLETE;direct/load/EXACT/OBSERVED_COMPLETE;direct/submitted-exposure/OBSERVED_LOWER_BOUND/SUBMISSION_DIGEST_LOSS;user-expansion/discovery/EXACT/OBSERVED_COMPLETE;user-expansion/invocation/EXACT/OBSERVED_COMPLETE;user-expansion/load/EXACT/OBSERVED_COMPLETE;user-expansion/submitted-exposure/UNAVAILABLE/NO_USER_MESSAGE_HANDOFF_PROVENANCE\nP01|true|1|1|1|1|1|false|false|true|direct/discovery/EXACT/OBSERVED_COMPLETE;direct/invocation/EXACT/OBSERVED_COMPLETE;direct/load/EXACT/OBSERVED_COMPLETE;direct/submitted-exposure/EXACT/OBSERVED_COMPLETE;user-expansion/discovery/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/invocation/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/load/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/submitted-exposure/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED\nP02|true|1|1|1|1|1|false|false|true|direct/discovery/EXACT/OBSERVED_COMPLETE;direct/invocation/EXACT/OBSERVED_COMPLETE;direct/load/EXACT/OBSERVED_COMPLETE;direct/submitted-exposure/OBSERVED_LOWER_BOUND/SUBMISSION_DIGEST_LOSS;user-expansion/discovery/EXACT/OBSERVED_COMPLETE;user-expansion/invocation/EXACT/OBSERVED_COMPLETE;user-expansion/load/EXACT/OBSERVED_COMPLETE;user-expansion/submitted-exposure/UNAVAILABLE/NO_USER_MESSAGE_HANDOFF_PROVENANCE\nP03|true|0|0|1|1|1|false|false|true|direct/discovery/DISABLED/ROUTE_OBSERVER_POSITIVELY_DISABLED;direct/invocation/EXACT/OBSERVED_COMPLETE;direct/load/EXACT/OBSERVED_COMPLETE;direct/submitted-exposure/EXACT/OBSERVED_COMPLETE;user-expansion/discovery/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/invocation/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/load/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/submitted-exposure/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED\nP04|true|1|1|1|1|1|false|false|true|direct/discovery/EXACT/OBSERVED_COMPLETE;direct/invocation/EXACT/OBSERVED_COMPLETE;direct/load/EXACT/OBSERVED_COMPLETE;direct/submitted-exposure/EXACT/OBSERVED_COMPLETE;user-expansion/discovery/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/invocation/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/load/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/submitted-exposure/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED\nP05|false|null|null|null|null|null|false|false|false|\nP06|true|1|1|1|1|1|false|true|true|direct/discovery/EXACT/OBSERVED_COMPLETE;direct/invocation/EXACT/OBSERVED_COMPLETE;direct/load/EXACT/OBSERVED_COMPLETE;direct/submitted-exposure/EXACT/OBSERVED_COMPLETE;user-expansion/discovery/EXACT/OBSERVED_COMPLETE;user-expansion/invocation/EXACT/OBSERVED_COMPLETE;user-expansion/load/EXACT/OBSERVED_COMPLETE;user-expansion/submitted-exposure/UNAVAILABLE/NO_USER_MESSAGE_HANDOFF_PROVENANCE"
+    },
+    "comparator": {
+      "ok": true,
+      "compared": 34,
+      "mismatches": 0
+    },
+    "boundary": {
+      "producer": "direct/discovery/EXACT/OBSERVED_COMPLETE;direct/invocation/EXACT/OBSERVED_COMPLETE;direct/load/EXACT/OBSERVED_COMPLETE;direct/submitted-exposure/EXACT/OBSERVED_COMPLETE;user-expansion/discovery/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/invocation/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/load/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/submitted-exposure/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED",
+      "handoff": "direct/discovery/EXACT/OBSERVED_COMPLETE;direct/invocation/EXACT/OBSERVED_COMPLETE;direct/load/EXACT/OBSERVED_COMPLETE;direct/submitted-exposure/EXACT/OBSERVED_COMPLETE;user-expansion/discovery/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/invocation/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/load/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/submitted-exposure/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED",
+      "receiver": "direct/discovery/EXACT/OBSERVED_COMPLETE;direct/invocation/EXACT/OBSERVED_COMPLETE;direct/load/EXACT/OBSERVED_COMPLETE;direct/submitted-exposure/EXACT/OBSERVED_COMPLETE;user-expansion/discovery/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/invocation/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/load/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED;user-expansion/submitted-exposure/UNAVAILABLE/ROUTE_OBSERVER_NOT_ATTACHED"
+    },
+    "nonInterference": {
+      "exit": 0,
+      "passed": 5,
+      "failed": 0
+    }
+  },
+  "baseline": {
+    "admitted": true,
+    "conditions": []
+  },
+  "controls": [
+    {
+      "id": "N01",
+      "fault": "oracle exit 3 with valid rows",
+      "intended": "oracle-exit-nonzero",
+      "actual": [
+        "oracle-exit-nonzero"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N02",
+      "fault": "producer exit 3 with valid rows",
+      "intended": "producer-exit-nonzero",
+      "actual": [
+        "producer-exit-nonzero"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N03",
+      "fault": "audit exit 1",
+      "intended": "audit-exit-nonzero",
+      "actual": [
+        "audit-exit-nonzero"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N04a",
+      "fault": "audit findings unparseable (-1)",
+      "intended": "audit-findings-missing",
+      "actual": [
+        "audit-findings-missing"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N04b",
+      "fault": "audit findings 2 on exit 0",
+      "intended": "audit-findings-nonzero",
+      "actual": [
+        "audit-findings-nonzero"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N05a",
+      "fault": "valid rows, wrong/stale subject HEAD",
+      "intended": "subject-head-mismatch",
+      "actual": [
+        "subject-head-mismatch"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N05b",
+      "fault": "valid rows, wrong/stale subject TREE",
+      "intended": "subject-tree-mismatch",
+      "actual": [
+        "subject-tree-mismatch"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N06a",
+      "fault": "wrong model digest",
+      "intended": "model-digest-mismatch",
+      "actual": [
+        "model-digest-mismatch"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N06b",
+      "fault": "wrong harness digest",
+      "intended": "harness-digest-mismatch",
+      "actual": [
+        "harness-digest-mismatch"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N06c",
+      "fault": "wrong translated-artifact digest",
+      "intended": "oracle-artifact-digest-mismatch",
+      "actual": [
+        "oracle-artifact-digest-mismatch"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N06d",
+      "fault": "wrong tool identity (dafny version)",
+      "intended": "dafny-version-mismatch",
+      "actual": [
+        "dafny-version-mismatch"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N06e",
+      "fault": "wrong version/source/material digest in a produced row",
+      "intended": "comparator-mismatch",
+      "actual": [
+        "comparator-not-green",
+        "comparator-mismatch"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N07a",
+      "fault": "NC1 corrupted value (C06)",
+      "intended": "comparator-mismatch",
+      "actual": [
+        "comparator-not-green",
+        "comparator-mismatch"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N07b",
+      "fault": "NC2 missing case key (C07)",
+      "intended": "roster-rows-invalid",
+      "actual": [
+        "roster-rows-invalid",
+        "comparator-not-green",
+        "comparator-roster-count-mismatch"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N07c",
+      "fault": "NC3 extra unbound case key (C99)",
+      "intended": "roster-rows-invalid",
+      "actual": [
+        "roster-rows-invalid",
+        "comparator-not-green",
+        "comparator-roster-count-mismatch"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N07d",
+      "fault": "NC4 duplicate case key",
+      "intended": "roster-rows-invalid",
+      "actual": [
+        "roster-rows-invalid",
+        "comparator-not-green",
+        "comparator-roster-count-mismatch"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N07e",
+      "fault": "NC5 malformed row (C05)",
+      "intended": "roster-rows-invalid",
+      "actual": [
+        "roster-rows-invalid",
+        "comparator-not-green",
+        "comparator-roster-count-mismatch"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N07f",
+      "fault": "NC7 empty output (classified as empty output)",
+      "intended": "roster-rows-invalid",
+      "actual": [
+        "roster-rows-invalid",
+        "comparator-not-green",
+        "comparator-roster-count-mismatch"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N08a",
+      "fault": "disconnected producer boundary",
+      "intended": "boundary-producer-missing",
+      "actual": [
+        "boundary-producer-missing"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N08b",
+      "fault": "disconnected handoff boundary",
+      "intended": "boundary-handoff-missing",
+      "actual": [
+        "boundary-handoff-missing"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N08c",
+      "fault": "disconnected receiver/cut boundary",
+      "intended": "boundary-receiver-missing",
+      "actual": [
+        "boundary-receiver-missing"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N09a",
+      "fault": "drop loss flag on V04 (claim OBSERVED_COMPLETE instead of LOWER_BOUND/SUBMISSION_DIGEST_LOSS)",
+      "intended": "comparator-mismatch",
+      "actual": [
+        "comparator-not-green",
+        "comparator-mismatch"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N09b",
+      "fault": "drop a surviving metric (V01) and claim an empty row set",
+      "intended": "comparator-mismatch",
+      "actual": [
+        "comparator-not-green",
+        "comparator-mismatch"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N10a",
+      "fault": "non-interference witness exit 1 with green counts",
+      "intended": "noninterference-witness-exit-nonzero",
+      "actual": [
+        "noninterference-witness-exit-nonzero"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N10b",
+      "fault": "witness did not execute (0 passed)",
+      "intended": "noninterference-witness-not-executed",
+      "actual": [
+        "noninterference-witness-not-executed"
+      ],
+      "rejectedAtIntended": true
+    },
+    {
+      "id": "N10c",
+      "fault": "observer made a completion dependency (added HOLD / changed completion => witness failure)",
+      "intended": "noninterference-witness-failed",
+      "actual": [
+        "noninterference-witness-failed"
+      ],
+      "rejectedAtIntended": true
+    }
+  ],
+  "pass": true
+}
