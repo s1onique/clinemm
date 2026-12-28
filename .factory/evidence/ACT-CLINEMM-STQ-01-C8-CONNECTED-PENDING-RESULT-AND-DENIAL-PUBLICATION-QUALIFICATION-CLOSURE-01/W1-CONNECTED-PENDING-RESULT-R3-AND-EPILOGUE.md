@@ -217,3 +217,66 @@ No model file was modified by this ACT (`FORMAL_MODEL_DELTA = NONE`).
 
 Blocked prerequisite (external, not STQ-owned): the C7 receipt referenced by the ACT is absent
 from this repository (§1.1).
+
+## 7. W0 custody — re-observed on the final C8 subject (post-commit)
+
+Re-observed after both C8 commits (`e5690fe38`, `47553eef8`), via single uncomposed
+commands:
+
+| Fact | Observed value |
+| --- | --- |
+| Root | `/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth` |
+| Origin | `git@github.com:s1onique/clinemm.git` |
+| Branch | `main` |
+| ENTRY_HEAD | `079fb6e67819965c5f5f31f20cbb13c64d6285fb` |
+| ENTRY tree | `1ad1e4926944dfe58f2b36b7cfd60740e2a2f33a` |
+| C8 qualification commit | `e5690fe38997792391c9965be6be09b3354e365b` |
+| C8 type-only commit | `47553eef8e4694439a1df0d765cbf2258c59b1d0` — HEAD |
+| HEAD tree | `d342c52c4f96e60ae1f42964f42447b7d02af83d` |
+| `git status --porcelain` | empty (clean) |
+| Stashes | **1** — `stash@{0}: On main: SEP01-baseline-vscode` (untouched) |
+| Worktrees | primary `main` @ `47553eef8` + 4 prunable detached (`/private/tmp/acos-base-0f9`, `/private/tmp/ci03-absence`, `/private/tmp/ci03-red`, `/private/tmp/wt-bjcc04c1`) |
+| Active Git operation | none (no `MERGE_HEAD`, `rebase-merge`, `rebase-apply`, `CHERRY_PICK_HEAD`) |
+
+### 7.1 C8 delta (everything this ACT changed)
+
+`git diff --stat 079fb6e67..HEAD` → 4 files, 963 insertions, 37 deletions:
+
+- `.factory/evidence/ACT-CLINEMM-STQ-01-C8-…/W1-CONNECTED-PENDING-RESULT-R3-AND-EPILOGUE.md` (this file)
+- `apps/vscode/src/sdk/__tests__/task-work-ledger.terminal-epilogue-conservation01.c4.w1.test.ts` (R3 arm)
+- `apps/vscode/src/sdk/__tests__/task-work-ledger.c5.w3.2-correspondence.test.ts` (10/12 arms + accepted_success)
+- `apps/vscode/src/sdk/__tests__/task-work-ledger.c5.w3.3-correspondence.test.ts` (type-only `RowRun.primedKind` annotation)
+
+All four are **test-only or evidence-only**. No production source, model or config file changed.
+
+### 7.2 Preserved STQ production / model / C7-artifact bytes
+
+`git diff --stat 079fb6e67..HEAD -- tools/formal-verification <coordinator> <stq01c3 vitest
+config> <stq01c3 stub> <C5 evidence dir> <C6 evidence dir>` → **empty output** (zero changed
+paths). Selected preserved blob identities at HEAD:
+
+| Path | Blob |
+| --- | --- |
+| `apps/vscode/src/sdk/sdk-session-event-coordinator.ts` | `f84b9cbfe5e375b872e58a097d00341e391f76c0` |
+| `apps/vscode/vitest.config.stq01c3.ts` | `d6c3ffb24effb8829efebe1412601290d5136bd3` |
+| `tools/formal-verification/verification/stq01c1.stale-terminal-qualification.dfy` | `40f21b34d58bb09effacb500ad568a24e695c567` |
+| `…/stq01c1.semantic-mutants.dfy` | `1b72c6f10dd81cf1d583a8fd0d29e8ab133c14bf` |
+| `…/stq01c1.oracle-harness.dfy` | `ce812985824fb5dcdab260db69432295845072ff` |
+| `…/stq01c1.js` | `2b7e41e59914f8ce841ec0ed021c3d4efeb16142` |
+| `…/stq01c3.completion-commit-eligibility.dfy` | `93991f251d6be14244961501b017ac64ad2ed765` |
+| `…/stq01c3.semantic-mutants.dfy` | `a7b4215d43363e2b64520a113828d5758d2b992a` |
+| `…/stq01c5.e31-entitlement-conservation.dfy` | `e2a74b7ca2ec7f5aa7b6bd71185017713084bcbc` |
+| `…/stq01c5.c4-epilogue-conservation.dfy` | `93ad88df8c9c3063e035f2529f0e795e1b9f5f95` |
+| `…/stq01c5.c4-epilogue-conservation.oracle-harness.dfy` | `fff9ef41e7772a8717755c10d53c91a112ceaa22` |
+| `…/stq01c5.e31-entitlement-conservation.oracle-harness.dfy` | `8470609406dfce6cb7f7fe558c1d6ddd9176a1be` |
+| `…/stq01c5.oracle-capture.ts` | `3bbe7303eff8d1ace424edfe27cd115ac9119146` |
+
+### 7.3 C7 artifact presence (re-confirmed)
+
+No `.factory/evidence/ACT-CLINEMM-STQ-01-C7-*` directory exists on this subject, and the ACT's
+reported C7 commit `cfb4be50740df85468753422258af5d13a2c8a41` / tree
+`2ffdf738c639906f5bc397bd1eba1f1bbfd27a04` are not objects in this repository's object
+database (`git cat-file -t` → `could not get object info`). Recorded as an external,
+non-STQ-owned reference (§1.1). C5/C6 comparator, model and evidence artifacts are present
+and unchanged (§7.2).
+
