@@ -86,6 +86,7 @@ interface ProbeCycle {
 	readonly reachableBeforeDispose: string
 	readonly bindPath?: string
 	readonly publishedPath?: string
+	readonly layout?: "direct" | "bridge"
 	readonly transport?: {
 		readonly bindPathBytes: number
 		readonly publishedPathBytes: number
@@ -94,6 +95,10 @@ interface ProbeCycle {
 		readonly publishedAliasTargetMatchesBind: boolean
 		readonly bindInsideTransportRoot: boolean
 		readonly bindPathCleanedAfterDispose: boolean
+		readonly configuredTransportRoot: string
+		readonly admittedCanonicalTransportRoot: string
+		readonly bindPathTraversesDiscoveryRoot: boolean
+		readonly publishedAliasTargetIsCanonical: boolean
 	}
 	readonly before: {
 		readonly listening: boolean | null
@@ -104,6 +109,7 @@ interface ProbeCycle {
 	}
 	readonly after: {
 		readonly externalSentinelPreserved: boolean
+		readonly externalSentinelPath?: string
 		readonly movedPathnameConnect: string
 		readonly listening: boolean | null
 		readonly handlePresent: boolean
@@ -141,7 +147,11 @@ function step(report: ProbeReport, name: string): { readonly step: string; reado
 }
 
 function makeDisposable(tag: string): string {
-	const dir = mkdtempSync(join("/tmp", `lri01c1c4-t1-${tag}-`))
+	// ACT-CLINEMM-LRI-01-C1-C7: the disposable prefix is kept SHORT so that the
+	// CANONICAL transport spelling (`/private/tmp/...` on macOS) still fits the
+	// incumbent 100-byte AF_UNIX budget — the budget the production checks on
+	// the path it actually binds, never on the shorter raw spelling.
+	const dir = mkdtempSync(join("/tmp", `c1c7-${tag}-`))
 	disposables.push(dir)
 	chmodSync(dir, 0o700)
 	return dir
@@ -164,15 +174,16 @@ interface ProbeRun {
 	readonly externalRoot: string
 }
 
-function runProbe(bundlePath: string, kind: "bun" | "electron"): ProbeRun {
-	const root = makeDisposable(`root-${kind}`)
-	const external = makeDisposable(`ext-${kind}`)
+function runProbe(bundlePath: string, kind: "bun" | "electron", layout: "direct" | "bridge" = "direct"): ProbeRun {
+	const root = makeDisposable(`root-${kind}-${layout}`)
+	const external = makeDisposable(`ext-${kind}-${layout}`)
 	const reportPath = join(root, "report.json")
 	const env: NodeJS.ProcessEnv = {
 		...process.env,
 		LRI01C1C4_T1_ROOT: root,
 		LRI01C1C4_T1_EXTERNAL: external,
 		LRI01C1C4_T1_REPORT: reportPath,
+		LRI01C1C4_T1_LAYOUT: layout,
 	}
 	const command = kind === "bun" ? BUN_BIN : (HOST_RUNTIME_BIN as string)
 	if (kind === "electron") {
@@ -220,6 +231,22 @@ function assertSettled(run: ProbeRun, label: string): void {
 		expect(cycle.bindPath, `${at}: the bind pathname is recorded`).toBeDefined()
 		expect(cycle.bindPath, `${at}: the bind pathname is not the published pathname`).not.toBe(cycle.publishedPath)
 		expect(transport?.bindInsideTransportRoot, `${at}: the runtime binds inside the private transport namespace`).toBe(true)
+		// ACT-CLINEMM-LRI-01-C1-C7: the admitted CANONICAL transport identity — not
+		// the configured spelling — is what the runtime binds and what the
+		// publication alias names. A configured path that traverses the mutable
+		// discovery namespace must never remain the actual bind spelling.
+		expect(
+			transport?.bindPathTraversesDiscoveryRoot,
+			`${at}: the bind pathname does not traverse the mutable discovery root`,
+		).toBe(false)
+		expect(
+			transport?.publishedAliasTargetIsCanonical,
+			`${at}: the published alias names the admitted canonical transport identity`,
+		).toBe(true)
+		expect(
+			cycle.bindPath?.startsWith(`${transport?.admittedCanonicalTransportRoot}/`),
+			`${at}: the recorded bind pathname lies in the admitted canonical transport root`,
+		).toBe(true)
 		expect(transport?.publishedIsAlias, `${at}: the publication leaf is a validated alias`).toBe(true)
 		expect(transport?.publishedAliasTargetMatchesBind, `${at}: the alias names exactly the bound socket`).toBe(true)
 		expect(transport?.bindPathCleanedAfterDispose, `${at}: the physical listener pathname is cleaned`).toBe(true)
@@ -282,7 +309,7 @@ function assertSettled(run: ProbeRun, label: string): void {
 	// the substituted external pathname must still be untouched after the
 	// child has exited.
 	for (const cycle of report.cycles) {
-		const sentinel = join(run.externalRoot, `cycle${cycle.index}`, "s.sock")
+		const sentinel = cycle.after.externalSentinelPath ?? join(run.externalRoot, `cycle${cycle.index}`, "s.sock")
 		expect(
 			existsSync(sentinel),
 			`${label}: cycle ${cycle.index} external pathname must survive the child's natural exit`,
@@ -305,27 +332,44 @@ function assertSettled(run: ProbeRun, label: string): void {
 	expect(negative.closeFailure, `${label}: the controlled close failure is a real errno`).toBe("EBADF")
 }
 
-describe("ACT-CLINEMM-LRI-01-C1-C5 (T1) abnormal disposal settles runtime transport ownership", () => {
-	it("the repository test runtime (Bun) settles the listener handle without addressing the substituted pathname", () => {
-		const bundle = buildBundle()
-		const bunRun = runProbe(bundle, "bun")
-		expect(bunRun.report.runtime.bun).not.toBeNull()
-		expect(bunRun.report.runtime.platform).toBe(process.platform)
-		assertSettled(bunRun, "bun")
-	})
+/**
+ * ACT-CLINEMM-LRI-01-C1-C7: the TRANSPORT ROOT LAYOUT cases of the SAME T1
+ * fixture (no dedicated harness):
+ *
+ *   "direct" — the conserved C1-C6 layout: a private transport root created
+ *              directly, with the derived incarnation directory substituted.
+ *   "bridge" — the NEW DISCRIMINATOR: the configured transport root is reached
+ *              through an INTERMEDIATE SYMLINK BRIDGE inside the mutable
+ *              discovery root, and the DISCOVERY ROOT ITSELF is substituted.
+ *              The admitted canonical transport identity must survive it.
+ */
+const LAYOUTS: readonly ("direct" | "bridge")[] = ["direct", "bridge"]
 
-	// NOT_EXECUTED when the host runtime binary is genuinely absent: the row is
-	// skipped rather than faked, and the mandatory host-runtime qualification
-	// stays visibly open.
-	it.skipIf(HOST_RUNTIME_BIN === undefined)(
-		"the locally available extension-host runtime settles the listener handle without addressing the substituted pathname",
-		() => {
+describe("ACT-CLINEMM-LRI-01-C1-C5 (T1) abnormal disposal settles runtime transport ownership", () => {
+	for (const layout of LAYOUTS) {
+		it(`the repository test runtime (Bun) settles the listener handle without addressing the substituted pathname [${layout}]`, () => {
 			const bundle = buildBundle()
-			const hostRun = runProbe(bundle, "electron")
-			expect(hostRun.report.runtime.electron).not.toBeNull()
-			expect(hostRun.report.runtime.node).toBeDefined()
-			expect(hostRun.report.runtime.execPath).toBe(HOST_RUNTIME_BIN)
-			assertSettled(hostRun, "electron-as-node")
-		},
-	)
+			const bunRun = runProbe(bundle, "bun", layout)
+			expect(bunRun.report.runtime.bun).not.toBeNull()
+			expect(bunRun.report.runtime.platform).toBe(process.platform)
+			expect(bunRun.report.cycles.map((cycle) => cycle.layout)).toEqual([layout, layout, layout])
+			assertSettled(bunRun, `bun/${layout}`)
+		})
+
+		// NOT_EXECUTED when the host runtime binary is genuinely absent: the row is
+		// skipped rather than faked, and the mandatory host-runtime qualification
+		// stays visibly open.
+		it.skipIf(HOST_RUNTIME_BIN === undefined)(
+			`the locally available extension-host runtime settles the listener handle without addressing the substituted pathname [${layout}]`,
+			() => {
+				const bundle = buildBundle()
+				const hostRun = runProbe(bundle, "electron", layout)
+				expect(hostRun.report.runtime.electron).not.toBeNull()
+				expect(hostRun.report.runtime.node).toBeDefined()
+				expect(hostRun.report.runtime.execPath).toBe(HOST_RUNTIME_BIN)
+				expect(hostRun.report.cycles.map((cycle) => cycle.layout)).toEqual([layout, layout, layout])
+				assertSettled(hostRun, `electron-as-node/${layout}`)
+			},
+		)
+	}
 })

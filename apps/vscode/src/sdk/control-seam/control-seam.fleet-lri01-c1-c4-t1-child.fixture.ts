@@ -53,8 +53,10 @@ import {
 	readFileSync,
 	readlinkSync,
 	readSync,
+	realpathSync,
 	renameSync,
 	symlinkSync,
+	unlinkSync,
 	writeFileSync,
 	writeSync,
 } from "node:fs"
@@ -65,7 +67,11 @@ import { Logger } from "@shared/services/Logger"
 
 import type { ControlSeamAuthority } from "./control-seam-authority"
 import { startControlSeamFleetEndpoint } from "./control-seam-fleet-endpoint"
-import { resolveControlSeamFleetInstanceDir } from "./control-seam-fleet-paths"
+import {
+	CONTROL_SEAM_FLEET_BIND_FILE_NAME,
+	controlSeamFleetIncarnationDirName,
+	resolveControlSeamFleetInstanceDir,
+} from "./control-seam-fleet-paths"
 import { ControlSeamServer } from "./control-seam-server"
 
 const reportPath = process.env.LRI01C1C4_T1_REPORT
@@ -75,6 +81,24 @@ const externalRoot = process.env.LRI01C1C4_T1_EXTERNAL
 if (!reportPath || !root || !externalRoot) {
 	process.exit(2)
 }
+
+/**
+ * ACT-CLINEMM-LRI-01-C1-C7: the TRANSPORT ROOT LAYOUT under qualification.
+ *
+ *   "direct" — the configured transport root IS a private directory the fixture
+ *              creates directly (the C1-C6 layout, conserved).
+ *   "bridge" — the configured transport root is reached through an
+ *              INTERMEDIATE SYMLINK BRIDGE inside the mutable discovery root
+ *              (`<discovery>/bridge/b`, bridge -> stable external tree), so the
+ *              configured spelling traverses the discovery namespace while its
+ *              canonical target is an independent stable tree.
+ *
+ * With "bridge" the DISCOVERY ROOT ITSELF is substituted (deterministic
+ * replacement, as in O2): the bridge is re-pointed at a FOREIGN tree carrying a
+ * same-named sentinel at the redirected derived bind pathname. The admitted
+ * canonical transport identity must survive that substitution untouched.
+ */
+const LAYOUT: "direct" | "bridge" = process.env.LRI01C1C4_T1_LAYOUT === "bridge" ? "bridge" : "direct"
 
 /**
  * The real production listener instances are captured through the runtime's
@@ -99,6 +123,7 @@ interface CycleReport {
 	reachableBeforeDispose: string
 	bindPath?: string
 	publishedPath?: string
+	layout: "direct" | "bridge"
 	transport?: Record<string, unknown>
 	before: {
 		listening: boolean | null
@@ -109,6 +134,7 @@ interface CycleReport {
 	}
 	after: {
 		externalSentinelPreserved: boolean
+		externalSentinelPath?: string
 		movedPathnameConnect: string
 		listening: boolean | null
 		handlePresent: boolean
@@ -365,40 +391,80 @@ function reuseProbe(fdBefore: number | undefined, tag: string): Record<string, u
 
 async function runCycle(index: number): Promise<void> {
 	const tag = `cycle${index}`
-	// The DISCOVERY root is the fixture's `root`; the TRANSPORT root is a
-	// SEPARATE private tree (never nested inside the discovery root, which the
-	// production refuses) so the runtime binds its own namespace.
-	const transportRoot = join(externalRoot as string, `transport-${tag}`)
-	mkdirSync(transportRoot, { mode: 0o700 })
-	chmodSync(transportRoot, 0o700)
+	const bridge = LAYOUT === "bridge"
+	// ACT-CLINEMM-LRI-01-C1-C7: with the BRIDGE layout the DISCOVERY ROOT is a
+	// mutable subtree of the fixture root (so the report survives the root's
+	// deterministic substitution) and the configured transport root is reached
+	// THROUGH an intermediate symlink bridge inside it.
+	const discoveryRoot = bridge ? join(root as string, "discovery") : (root as string)
+	if (bridge) {
+		try {
+			mkdirSync(discoveryRoot, { mode: 0o700 })
+		} catch {
+			// Already created by an earlier cycle's deterministic restore.
+		}
+		chmodSync(discoveryRoot, 0o700)
+	}
+	// The TRANSPORT namespace is ALWAYS a separate private tree (never nested
+	// inside the discovery root, which the production refuses).
+	let physicalTransportRoot: string
+	if (bridge) {
+		// The STABLE external physical tree: the canonical target of the bridge.
+		// The name is kept SHORT so the CANONICAL transport spellings derived
+		// from it — the ones the production actually binds, not the shorter raw
+		// configured spelling — stay inside the incumbent 100-byte AF_UNIX
+		// path budget.
+		const physicalTree = join(externalRoot as string, `bp${index}`)
+		mkdirSync(physicalTree, { recursive: true, mode: 0o700 })
+		chmodSync(physicalTree, 0o700)
+		physicalTransportRoot = join(physicalTree, "b")
+		mkdirSync(physicalTransportRoot, { mode: 0o700 })
+		chmodSync(physicalTransportRoot, 0o700)
+		const bridgeLink = join(discoveryRoot, "bridge")
+		try {
+			unlinkSync(bridgeLink)
+		} catch {
+			// No previous bridge in this discovery root.
+		}
+		// The INTERMEDIATE SYMLINK BRIDGE: the configured transport spelling
+		// traverses the mutable discovery namespace.
+		symlinkSync(physicalTree, bridgeLink)
+	} else {
+		physicalTransportRoot = join(externalRoot as string, `transport-${tag}`)
+		mkdirSync(physicalTransportRoot, { mode: 0o700 })
+		chmodSync(physicalTransportRoot, 0o700)
+	}
+	const configuredTransportRoot = bridge ? join(discoveryRoot, "bridge", "b") : (physicalTransportRoot as string)
 	const env: NodeJS.ProcessEnv = {
 		...process.env,
-		CLINEMM_CONTROL_SEAM_FLEET_TRANSPORT_ROOT: transportRoot,
+		CLINEMM_CONTROL_SEAM_FLEET_TRANSPORT_ROOT: configuredTransportRoot,
 	}
 	const externalDir = join(externalRoot as string, tag)
 	mkdirSync(externalDir, { recursive: true, mode: 0o700 })
 	chmodSync(externalDir, 0o700)
-	const externalSentinel = join(externalDir, "s.sock")
+	let externalSentinel = join(externalDir, "s.sock")
 	writeFileSync(externalSentinel, "external-socket-pathname-sentinel-c1c6\n", { mode: 0o600 })
-	const externalBytes = readFileSync(externalSentinel)
+	let externalBytes = readFileSync(externalSentinel)
 
 	capturedListeners.length = 0
 	const handle = await startControlSeamFleetEndpoint({
 		authority: makeAuthority(),
 		extensionVersion: "9.9.9-c1c6-t1",
 		platform: process.platform,
-		root: root as string,
+		root: discoveryRoot,
 		env,
-		forceActivation: { enabled: true, source: "dogfood-default", root: root as string },
+		forceActivation: { enabled: true, source: "dogfood-default", root: discoveryRoot },
 	})
 	if (!handle) {
 		report.cycles.push({
 			index,
 			started: false,
 			reachableBeforeDispose: "NOT_STARTED",
+			layout: LAYOUT,
 			before: { listening: null, handlePresent: false, fd: null, descriptorState: null, activeHandles: null },
 			after: {
 				externalSentinelPreserved: existsSync(externalSentinel),
+				externalSentinelPath: externalSentinel,
 				movedPathnameConnect: "NOT_MEASURED",
 				listening: null,
 				handlePresent: false,
@@ -416,7 +482,7 @@ async function runCycle(index: number): Promise<void> {
 
 	// The ACTUAL runtime listener this production endpoint created.
 	const netServer = capturedListeners[capturedListeners.length - 1]
-	const derivedDir = resolveControlSeamFleetInstanceDir(root as string, handle.instanceId)
+	const derivedDir = resolveControlSeamFleetInstanceDir(discoveryRoot, handle.instanceId)
 	const aliasObservation = (() => {
 		try {
 			const entry = lstatSync(handle.socketPath)
@@ -445,13 +511,39 @@ async function runCycle(index: number): Promise<void> {
 		activeHandles: activeHandleSummary(),
 	}
 
-	// DETERMINISTIC SUBSTITUTION of the DISCOVERY tree (as in O2): the derived
-	// incarnation directory is moved inside the fixture and the derived path
-	// becomes a symlink to the external tree, which carries a regular file at
-	// the published socket name.
-	const movedDir = join(root as string, `moved-incarnation-${tag}`)
-	renameSync(derivedDir, movedDir)
-	symlinkSync(externalDir, derivedDir)
+	// DETERMINISTIC SUBSTITUTION of the DISCOVERY tree (as in O2).
+	let movedDir: string
+	if (bridge) {
+		// The DISCOVERY ROOT ITSELF is replaced: the bridge inside it is
+		// re-pointed at a FOREIGN tree which carries a same-named sentinel at
+		// the REDIRECTED derived bind pathname. The stable physical transport
+		// tree is untouched; only the mutable discovery namespace changes.
+		const parkedRoot = join(externalRoot as string, `parked-discovery-${tag}`)
+		renameSync(discoveryRoot, parkedRoot)
+		mkdirSync(discoveryRoot, { mode: 0o700 })
+		chmodSync(discoveryRoot, 0o700)
+		const foreignTree = join(externalRoot as string, `foreign-tree-${tag}`)
+		mkdirSync(foreignTree, { recursive: true, mode: 0o700 })
+		chmodSync(foreignTree, 0o700)
+		symlinkSync(foreignTree, join(discoveryRoot, "bridge"))
+		const foreignBase = join(foreignTree, "b")
+		mkdirSync(foreignBase, { mode: 0o700 })
+		chmodSync(foreignBase, 0o700)
+		const foreignInstanceDir = join(foreignBase, controlSeamFleetIncarnationDirName(handle.instanceId))
+		mkdirSync(foreignInstanceDir, { mode: 0o700 })
+		chmodSync(foreignInstanceDir, 0o700)
+		externalSentinel = join(foreignInstanceDir, CONTROL_SEAM_FLEET_BIND_FILE_NAME)
+		writeFileSync(externalSentinel, "foreign-bridge-redirect-sentinel-c1c7\n", { mode: 0o600 })
+		externalBytes = readFileSync(externalSentinel)
+		movedDir = parkedRoot
+	} else {
+		// The derived incarnation directory is moved inside the fixture and the
+		// derived path becomes a symlink to the external tree, which carries a
+		// regular file at the published socket name.
+		movedDir = join(root as string, `moved-incarnation-${tag}`)
+		renameSync(derivedDir, movedDir)
+		symlinkSync(externalDir, derivedDir)
+	}
 
 	diagnostics.length = 0
 	await handle.dispose()
@@ -463,24 +555,35 @@ async function runCycle(index: number): Promise<void> {
 	client.destroy()
 
 	const afterHandle = runtimeHandleOf(netServer)
+	// ACT-CLINEMM-LRI-01-C1-C7: the ADMITTED CANONICAL transport identity is the
+	// only identity the runtime may bind and the only namespace its owned
+	// lifecycle may address. It is derived here from the stable physical tree,
+	// never from the configured spelling.
+	const admittedCanonicalTransportRoot = realpathSync(physicalTransportRoot)
 	report.cycles.push({
 		index,
 		started: true,
 		reachableBeforeDispose,
 		bindPath: handle.bindPath,
 		publishedPath: handle.socketPath,
+		layout: LAYOUT,
 		transport: {
 			bindPathBytes: Buffer.byteLength(handle.bindPath, "utf8"),
 			publishedPathBytes: Buffer.byteLength(handle.socketPath, "utf8"),
 			bindDiffersFromPublished: handle.bindPath !== handle.socketPath,
 			publishedIsAlias: aliasObservation.isSymbolicLink,
 			publishedAliasTargetMatchesBind: aliasObservation.readlink === handle.bindPath,
-			bindInsideTransportRoot: handle.bindPath.startsWith(`${transportRoot}/`),
+			configuredTransportRoot,
+			admittedCanonicalTransportRoot,
+			bindInsideTransportRoot: handle.bindPath.startsWith(`${admittedCanonicalTransportRoot}/`),
+			bindPathTraversesDiscoveryRoot: handle.bindPath.startsWith(`${discoveryRoot}/`),
+			publishedAliasTargetIsCanonical: aliasObservation.readlink?.startsWith(`${admittedCanonicalTransportRoot}/`) ?? false,
 			bindPathCleanedAfterDispose: !existsSync(handle.bindPath),
 		},
 		before,
 		after: {
 			externalSentinelPreserved: existsSync(externalSentinel) && readFileSync(externalSentinel).equals(externalBytes),
+			externalSentinelPath: externalSentinel,
 			movedPathnameConnect: await tryConnect(join(movedDir, "s.sock")),
 			listening: netServer?.listening ?? null,
 			handlePresent: afterHandle.present,

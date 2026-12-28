@@ -33,7 +33,7 @@
  * as a cached "last known" payload.
  */
 
-import { lstatSync, readlinkSync } from "node:fs"
+import { lstatSync, readlinkSync, realpathSync } from "node:fs"
 import { createConnection, type Socket } from "node:net"
 
 import { ControlSeamClient } from "./control-seam-client"
@@ -210,7 +210,20 @@ function isPublishedFleetRouteTrusted(root: string, instanceId: string, socketPa
 	} catch {
 		return false
 	}
-	const transportRoot = resolveControlSeamFleetTransportRoot(env)
+	// ACT-CLINEMM-LRI-01-C1-C7: the expected target is derived from the SAME
+	// CANONICAL transport identity the producer admits — never from the raw
+	// configured spelling. The producer binds the canonical identity, so an
+	// alias naming anything else (including a raw spelling that traverses the
+	// mutable discovery namespace) is an INCOMPATIBLE alias and is refused.
+	const configuredTransportRoot = resolveControlSeamFleetTransportRoot(env)
+	let transportRoot: string
+	try {
+		transportRoot = realpathSync(configuredTransportRoot)
+	} catch {
+		// An unresolvable transport namespace cannot yield an expected identity:
+		// fail closed rather than fall back to the unresolved spelling.
+		return false
+	}
 	const expectedTarget = resolveControlSeamFleetTransportSocketPath(transportRoot, instanceId)
 	if (target !== expectedTarget) {
 		return false

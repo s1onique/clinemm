@@ -37,7 +37,7 @@ import type { ControlSeamAuthority } from "./control-seam-authority"
 import type { ControlSeamEventBuffer } from "./control-seam-event-buffer"
 import { type ControlSeamFleetActivation, resolveControlSeamFleetActivation } from "./control-seam-fleet-enrollment"
 import {
-	assertControlSeamFleetRootSeparation,
+	admitControlSeamFleetRoots,
 	createControlSeamFleetTransportInstanceDir,
 	ensureControlSeamFleetRoot,
 	ensureControlSeamFleetTransportRoot,
@@ -156,9 +156,22 @@ export async function startControlSeamFleetEndpoint(
 		// canonically nested in) one tree is refused: a substitution of the
 		// discovery tree could otherwise redirect the pathname the runtime
 		// remembers and unlinks on close.
-		transportRoot = resolveControlSeamFleetTransportRoot(env)
-		ensureControlSeamFleetTransportRoot(transportRoot)
-		assertControlSeamFleetRootSeparation(root, transportRoot)
+		//
+		// ACT-CLINEMM-LRI-01-C1-C7: the separation decision is made against the
+		// CANONICAL identities of the two roots, and the admitted CANONICAL
+		// transport root is CARRIED FORWARD from here. Every physical transport
+		// path below — the exclusive per-incarnation directory, the bind
+		// pathname the runtime remembers, the publication alias target, the
+		// transport boundary verifier and both prune paths — is derived from
+		// THAT identity, never from the configured spelling. A configured root
+		// that reaches an independent private tree through an alias (the
+		// platform `/tmp` alias, or an intermediate symlink bridge inside the
+		// mutable discovery namespace) therefore cannot leave the runtime
+		// holding a pathname that traverses the discovery tree.
+		const configuredTransportRoot = resolveControlSeamFleetTransportRoot(env)
+		ensureControlSeamFleetTransportRoot(configuredTransportRoot)
+		const admittedRoots = admitControlSeamFleetRoots(root, configuredTransportRoot)
+		transportRoot = admittedRoots.canonicalTransportRoot
 		instanceId = createControlSeamInstanceId()
 		// The PUBLIC derived discovery route (a validated alias to the bind
 		// pathname) and the PHYSICAL bind pathname, which is derived from the

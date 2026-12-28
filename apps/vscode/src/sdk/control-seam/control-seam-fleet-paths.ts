@@ -337,6 +337,17 @@ function ensureControlSeamFleetPrivateRoot(root: string, description: string): s
 }
 
 /**
+ * ACT-CLINEMM-LRI-01-C1-C7: the CANONICAL identities of the two fleet
+ * namespaces of one ADMITTED layout.
+ */
+export interface ControlSeamFleetCanonicalRoots {
+	/** The verified absolute canonical identity of the discovery namespace. */
+	readonly canonicalDiscoveryRoot: string
+	/** The verified absolute canonical identity of the transport namespace. */
+	readonly canonicalTransportRoot: string
+}
+
+/**
  * ACT-CLINEMM-LRI-01-C1-C6: REFUSE a discovery/transport layout in which a
  * substitution of the discovery tree could redirect the runtime's remembered
  * bind pathname.
@@ -351,6 +362,40 @@ function ensureControlSeamFleetPrivateRoot(root: string, description: string): s
  * silent pass.
  */
 export function assertControlSeamFleetRootSeparation(discoveryRoot: string, transportRoot: string): void {
+	admitControlSeamFleetRoots(discoveryRoot, transportRoot)
+}
+
+/**
+ * ACT-CLINEMM-LRI-01-C1-C7: ADMIT a fleet discovery/transport layout BY ITS
+ * CANONICAL IDENTITY and RETURN the admitted pair.
+ *
+ * THE INVARIANT THIS ESTABLISHES
+ * ------------------------------
+ * Validating ONE spelling of a transport root and then OPERATING THROUGH
+ * ANOTHER is the defect this admission closes. A configured transport root may
+ * legitimately name the same private directory through an alias (the platform
+ * `/tmp` -> `/private/tmp` alias, or any intermediate symlink bridge). The
+ * canonical identity that the separation decision was actually made against is
+ * therefore RETURNED, so the caller derives every physical transport path from
+ * the identity that was verified — the bind pathname the runtime remembers and
+ * unlinks on close, the publication alias target, the exclusive per-incarnation
+ * directory, and the transport boundary verifier.
+ *
+ * The admission refuses, fail-closed:
+ *   - a root that cannot be resolved canonically ("unavailable");
+ *   - two roots that are canonically the same directory ("aliased-root");
+ *   - two roots where one canonically contains the other ("aliased-root");
+ *   - an admitted canonical transport root that is NOT an owned, private
+ *     (0700), non-symlinked directory (its own `ControlSeamFleetRootError`).
+ *
+ * PREMISE: the canonical transport namespace and its ancestors remain stable
+ * for the lifetime of the incarnation, and the discovery namespace remains
+ * mutable under deterministic substitution. This admission ensures no
+ * remembered physical pathname traverses the discovery namespace merely because
+ * its configured spelling did; it is not a claim of general immunity against an
+ * adversary that already holds this account's privileges.
+ */
+export function admitControlSeamFleetRoots(discoveryRoot: string, transportRoot: string): ControlSeamFleetCanonicalRoots {
 	let canonicalDiscovery: string
 	let canonicalTransport: string
 	try {
@@ -372,6 +417,10 @@ export function assertControlSeamFleetRootSeparation(discoveryRoot: string, tran
 	if (nested(canonicalDiscovery, canonicalTransport) || nested(canonicalTransport, canonicalDiscovery)) {
 		throw fleetRootError("aliased-root", "[ControlSeamFleet] the discovery root and the transport root are nested; refusing")
 	}
+	// The identity that will actually be used is verified AT ADMISSION: the
+	// canonical transport root must be OUR OWN private, non-symlinked directory.
+	verifyControlSeamFleetRoot(canonicalTransport)
+	return { canonicalDiscoveryRoot: canonicalDiscovery, canonicalTransportRoot: canonicalTransport }
 }
 
 /**
