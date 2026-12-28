@@ -1212,6 +1212,7 @@ export const ChatRowContent = memo(
 								// host-owned filesystem permission section. It is a
 								// SEPARATE field from the model's text, so the
 								// model can neither omit nor fabricate it.
+								skillExposureReport={message.skillExposureReport}
 								telemetryReport={message.terminalTelemetryReport}
 								text={text || ""}
 							/>

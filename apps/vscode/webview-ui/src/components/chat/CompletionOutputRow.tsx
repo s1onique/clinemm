@@ -1,4 +1,8 @@
-import type { ClineFilesystemPermissionReport, ClineTerminalTelemetryReport } from "@shared/ExtensionMessage"
+import type {
+	ClineFilesystemPermissionReport,
+	ClineSkillExposureReport,
+	ClineTerminalTelemetryReport,
+} from "@shared/ExtensionMessage"
 import { EmptyRequest } from "@shared/proto/cline/common"
 import { GitCompareIcon } from "lucide-react"
 import { memo, useEffect, useId, useState } from "react"
@@ -86,6 +90,19 @@ interface CompletionOutputRowProps {
 	 * fabricate these authoritative values.
 	 */
 	filesystemPermissionReport?: ClineFilesystemPermissionReport
+	/**
+	 * ACT-CLINEMM-MPS-04-C3 (I4): the HOST-GENERATED skill-exposure report.
+	 *
+	 * An INDEPENDENT OPTIONAL sibling of the ledger telemetry — it is NOT part
+	 * of TWL and arrives whether or not TWL is enabled. Rendered as its own
+	 * visually distinct footer BELOW the model's report and carried by the copy
+	 * action, so the displayed report and its export are the same bytes.
+	 *
+	 * It is NEVER merged into `text`: the model-authored bytes stay exactly as
+	 * the model produced them. A malformed or legacy shape simply renders
+	 * nothing (`markdown` is absent), and the row is otherwise unchanged.
+	 */
+	skillExposureReport?: ClineSkillExposureReport
 }
 
 /**
@@ -112,6 +129,7 @@ export const CompletionOutputRow = memo(
 		framing,
 		telemetryReport,
 		filesystemPermissionReport,
+		skillExposureReport,
 		presentation,
 	}: CompletionOutputRowProps) => {
 		const [viewChangesPending, setViewChangesPending] = useState(false)
@@ -175,6 +193,13 @@ export const CompletionOutputRow = memo(
 		const textToCopyWithPermissions = filesystemPermissionReport?.markdown
 			? `${textToCopy}\n\n${filesystemPermissionReport.markdown}`
 			: textToCopy
+		// ACT-CLINEMM-MPS-04-C3 (I4): the host-generated skill-exposure section
+		// is exported by the SAME copy action that displays it — appended to
+		// the COPIED text only, exactly ONCE, with the model-authored `text`
+		// bytes untouched.
+		const textToCopyWithSkillExposure = skillExposureReport?.markdown
+			? `${textToCopyWithPermissions}\n\n${skillExposureReport.markdown}`
+			: textToCopyWithPermissions
 
 		// ACT-CLINEMM-EAC-08-SUPERSEDED-COMPLETION-PRESENTATION-01.
 		//
@@ -234,7 +259,7 @@ export const CompletionOutputRow = memo(
 							✓ {framing.label}
 						</span>
 					) : null}
-					<CopyButton ariaLabel="Copy response" className="text-success/70" textToCopy={textToCopyWithPermissions} />
+					<CopyButton ariaLabel="Copy response" className="text-success/70" textToCopy={textToCopyWithSkillExposure} />
 				</div>
 				<div className="completion-output-content relative p-2 w-full [&_hr]:opacity-20 [&_p:last-child]:mb-0 rounded-sm">
 					<MarkdownRow markdown={text} />
@@ -249,6 +274,15 @@ export const CompletionOutputRow = memo(
 				    filesystem permission section, rendered BELOW the model's report
 				    so the model cannot overwrite or fabricate it. */}
 				<FilesystemPermissionFooter report={filesystemPermissionReport} />
+				{/* ACT-CLINEMM-MPS-04-C3 (I4): the host-owned skill-exposure
+				    section, rendered BELOW the model's report so the model
+				    cannot overwrite or fabricate it. It is the SAME bytes the
+				    copy action exports. */}
+				{skillExposureReport?.markdown ? (
+					<div className="px-2 pb-2 text-[11px] text-foreground/60" data-testid="skill-exposure-footer">
+						<MarkdownRow markdown={skillExposureReport.markdown} />
+					</div>
+				) : null}
 				{showViewChanges && hasChanges === true && (
 					<div className="px-2 pb-2">
 						<SuccessButton

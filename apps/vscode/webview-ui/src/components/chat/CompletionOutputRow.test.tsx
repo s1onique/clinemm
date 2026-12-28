@@ -501,6 +501,85 @@ describe("CompletionOutputRow terminal telemetry footer", () => {
 		expect(exported.startsWith("All done!")).toBe(true)
 	})
 
+	// ACT-CLINEMM-MPS-04-C3 (I4) — the skill-exposure section is an INDEPENDENT
+	// optional sibling of the ledger telemetry. It renders in its own footer and
+	// is exported EXACTLY ONCE by the same copy action, with the model-authored
+	// bytes unchanged.
+	const SKILL_EXPOSURE_REPORT = {
+		markdown:
+			"---\n**Skill exposure** (host-generated — not part of the model's report)\n- observation: complete observed window",
+		coverage: "complete" as const,
+		schemaVersion: 1,
+		scopeId: "ses-skill-exposure",
+		totals: {
+			attempts: 1,
+			selected: 1,
+			loaded: 1,
+			distinctExposedVersions: 1,
+			uniqueRequestsWithSkillMaterial: 1,
+		},
+		discoveryObserved: true,
+		overflow: 0,
+	}
+
+	it("renders the skill-exposure footer outside the model text and exports it exactly once", async () => {
+		render(
+			<CompletionOutputRow
+				framing={COMPLETED_FRAMING}
+				handleQuoteClick={vi.fn()}
+				quoteButtonState={hiddenQuoteButton}
+				skillExposureReport={SKILL_EXPOSURE_REPORT}
+				text="All done!"
+			/>,
+		)
+
+		const footer = screen.getByTestId("skill-exposure-footer")
+		expect(footer).toHaveTextContent("observation: complete observed window")
+
+		// The model's report renders WITHOUT the host section inside it.
+		const content = document.querySelector(".completion-output-content") as HTMLElement
+		expect(content).toHaveTextContent("All done!")
+		expect(content.textContent).not.toContain("Skill exposure")
+
+		fireEvent.click(screen.getByRole("button", { name: "Copy response" }))
+		await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1))
+		const exported = writeText.mock.calls[0][0] as string
+		expect(exported).toBe(`All done!\n\n${SKILL_EXPOSURE_REPORT.markdown}`)
+		expect(exported.startsWith("All done!")).toBe(true)
+		// EXACTLY ONE occurrence of the section.
+		expect(exported.split("**Skill exposure**").length - 1).toBe(1)
+	})
+
+	it("absence and an empty/legacy section leave the row, the text and the copy unchanged", async () => {
+		const absent = render(
+			<CompletionOutputRow
+				framing={COMPLETED_FRAMING}
+				handleQuoteClick={vi.fn()}
+				quoteButtonState={hiddenQuoteButton}
+				text="All done!"
+			/>,
+		)
+		expect(screen.queryByTestId("skill-exposure-footer")).toBeNull()
+		fireEvent.click(screen.getByRole("button", { name: "Copy response" }))
+		await waitFor(() => expect(writeText).toHaveBeenCalledWith("All done!"))
+		absent.unmount()
+
+		// A legacy/malformed payload with no markdown must not break the row.
+		writeText.mockClear()
+		render(
+			<CompletionOutputRow
+				framing={COMPLETED_FRAMING}
+				handleQuoteClick={vi.fn()}
+				quoteButtonState={hiddenQuoteButton}
+				skillExposureReport={{ ...SKILL_EXPOSURE_REPORT, markdown: "" }}
+				text="All done!"
+			/>,
+		)
+		expect(screen.queryByTestId("skill-exposure-footer")).toBeNull()
+		fireEvent.click(screen.getByRole("button", { name: "Copy response" }))
+		await waitFor(() => expect(writeText).toHaveBeenCalledWith("All done!"))
+	})
+
 	it("renders an explicitly UNAVAILABLE footer rather than silently omitting it", () => {
 		render(
 			<CompletionOutputRow
