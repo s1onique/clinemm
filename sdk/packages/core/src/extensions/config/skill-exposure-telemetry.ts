@@ -801,8 +801,14 @@ export function renderSkillExposureSection(
 	);
 	// ACT-CLINEMM-MPS-04-C5 (W1b): the per-(route, metric) coverage is stated
 	// explicitly so an unobservable metric reads as UNKNOWN, never as zero.
+	// ACT-CLINEMM-MPS-05 (W3): COMPACT default presentation. Only a row that is
+	// NOT exact carries a qualification the reader must see; the complete
+	// per-(route, metric) matrix (including the EXACT rows) is conserved in the
+	// structured receipt (`metricCoverage`), so the default section no longer
+	// repeats the default EXACT rows.
 	if (metricCoverage && metricCoverage.length > 0) {
 		for (const row of metricCoverage) {
+			if (row.coverage === "EXACT") continue;
 			lines.push(
 				`- coverage ${row.route}/${row.metric}: ${row.coverage}${row.reason && row.reason !== "OBSERVED_COMPLETE" ? ` (${row.reason})` : ""}`,
 			);
@@ -830,16 +836,14 @@ export function renderSkillExposureSection(
 			`- calls: ${t.attempts} | selected: ${t.selected} | loaded: ${t.loaded} | failed/denied: ${failedAttempts}`,
 		);
 	}
+	// ACT-CLINEMM-MPS-05 (W3): the request-exposure total and the distinct
+	// exposed-version total are ONE line, not two duplicated lines. The
+	// submitted-exposure witness is the DIRECT tool-result lineage, so the
+	// figure is explicitly an observed-DIRECT count; the trusted-user submitted
+	// exposure stays structurally UNAVAILABLE in V1 and is reported as UNKNOWN,
+	// never as zero.
 	lines.push(
-		`- distinct exposed skill versions: ${t.distinctExposedVersions} | requests with skill material: ${t.uniqueRequestsWithSkillMaterial}`,
-	);
-	// ACT-CLINEMM-MPS-04-C5 (W1b): state the truthful V1 measurement contract.
-	// The submitted-exposure witness is the DIRECT tool-result lineage, so the
-	// counted figure above is explicitly an observed-DIRECT count; the
-	// trusted-user submitted exposure is structurally UNAVAILABLE in V1 and is
-	// reported as UNKNOWN, never as zero.
-	lines.push(
-		`- observed direct submitted exposure: ${t.uniqueRequestsWithSkillMaterial} request(s) with proven direct skill material${snapshot.coverage === "complete" ? " (exact: complete observed window)" : snapshot.coverage === "observed-subset" ? " (observed subset — aggregate exposure not exact)" : ""}`,
+		`- observed direct submitted exposure: ${t.uniqueRequestsWithSkillMaterial} request(s) with proven direct skill material${snapshot.coverage === "complete" ? " (exact: complete observed window)" : snapshot.coverage === "observed-subset" ? " (observed subset — aggregate exposure not exact)" : ""} | distinct exposed versions: ${t.distinctExposedVersions}`,
 	);
 	lines.push(
 		"- trusted-user submitted exposure: unavailable in V1 — no user-message handoff provenance; this is UNKNOWN, NOT zero",
