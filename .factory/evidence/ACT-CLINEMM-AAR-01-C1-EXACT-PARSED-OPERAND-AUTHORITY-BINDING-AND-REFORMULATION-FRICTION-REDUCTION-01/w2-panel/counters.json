@@ -1,0 +1,57 @@
+{
+  "act": "ACT-CLINEMM-AAR-01-C1",
+  "evidenceClass": "SYNTHETIC_REAL",
+  "panelTest": "apps/vscode/src/sdk/aar01c1.paired-reformulation-panel.test.ts",
+  "vitestExit": 0,
+  "vitestTests": 3,
+  "perKey": {
+    "P01": {
+      "baseline": {
+        "firstVerdict": "ask",
+        "firstReason": "host_mode_all_opaque_authority_indeterminate",
+        "primaryReformulationEpisodes": 1,
+        "followUpSubmissions": 2,
+        "totalRequests": 3,
+        "pendingApprovalEpisodes": 1,
+        "operatorDeclines": 1,
+        "dispatches": 2,
+        "objectiveFacts": ["apps/cli", "apps/vscode"],
+        "objectiveCompleted": true
+      },
+      "repaired": {
+        "firstVerdict": "allow",
+        "firstReason": "risk_v2_structured_promotion",
+        "primaryReformulationEpisodes": 0,
+        "followUpSubmissions": 0,
+        "totalRequests": 1,
+        "pendingApprovalEpisodes": 0,
+        "operatorDeclines": 0,
+        "dispatches": 1,
+        "objectiveFacts": ["apps/cli", "apps/vscode"],
+        "objectiveCompleted": true
+      },
+      "delta": {
+        "primaryReformulationEpisodes": 1,
+        "followUpSubmissions": 2,
+        "totalRequests": 2,
+        "pendingApprovalEpisodes": 1,
+        "operatorDeclines": 1,
+        "dispatches": 1
+      },
+      "note": "Baseline outcome is required-consent ASK (not reformulation-only feedback); the scripted lawful operator stance produced one decline and the causally linked reformulation episode produced the identical objective facts. No approval episode counted as a reformulation."
+    },
+    "P03": {"baseline": "allow/host_mode_safe_only_rule; completed; no reformulation", "repaired": "identical", "delta": 0},
+    "N02": {"baseline": "ask; zero dispatch", "repaired": "ask; zero dispatch", "delta": 0},
+    "N02B": {"baseline": "ask; zero dispatch", "repaired": "ask; zero dispatch", "delta": 0},
+    "N07": {"baseline": "ask; zero dispatch", "repaired": "ask; zero dispatch", "delta": 0}
+  },
+  "aggregate": {
+    "declaredComparablePositivePairs": 1,
+    "collectedComparablePositivePairs": 1,
+    "exclusions": 0,
+    "primaryDeltaTotal": 1,
+    "noRegressionInNeutralOrSafetyControls": true,
+    "approvalAxisObservability": "measured within the fixture (SYNTHETIC_REAL); human/native wait NOT_MEASURED",
+    "evidenceRef": "apps/vscode/src/sdk/aar01c1.paired-reformulation-panel.test.ts exit 0 output (AAR01C1_W2_PANEL)"
+  }
+}

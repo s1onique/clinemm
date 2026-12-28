@@ -1,0 +1,63 @@
+{
+  "act": "ACT-CLINEMM-AAR-01-C1",
+  "qualifyingHead": "a1fa1764c99bbf06b1cd4dfdd6c871c7a2833126",
+  "qualifyingTree": "32e635704160090943375597ebf2cf3298ec8228",
+  "hostGates": {
+    "extension-typecheck": {
+      "verdict": "verified",
+      "cause": "executed_check",
+      "receiptId": "executable-evidence:cmd_my7ljmlvx7zd5d13",
+      "priorAttempt": {
+        "verdict": "unverified",
+        "cause": "fail",
+        "receiptId": "executable-evidence:cmd_my7li8chzlwgc1qq",
+        "diagnostic": "src/sdk/SdkController.ts(36,10): error TS2305: Module '\"@cline/core/internal/command-risk-internal\"' has no exported member 'buildStructuredLiteralOperandEvidence' — apps/vscode typecheck resolves @cline/core through its built dist, which was stale",
+        "remedy": "rebuilt sdk/packages/core (`bun run build`), dist .d.ts now exports buildStructuredLiteralOperandEvidence; host gate re-run on the same committed subject passed"
+      }
+    },
+    "repository-hygiene": {
+      "verdict": "verified",
+      "cause": "executed_check",
+      "receiptId": "executable-evidence:cmd_my7lmayqgzx0e4pv"
+    }
+  },
+  "focusedSuites": [
+    {
+      "cwd": "sdk/packages/core",
+      "command": "bun node_modules/vitest/vitest.mjs run --config vitest.config.ts src/runtime/command-policy/path-authority.test.ts src/runtime/command-policy/path-authority-evidence-builder.test.ts",
+      "exit": 0,
+      "files": 2,
+      "tests": 58
+    },
+    {
+      "cwd": "sdk/packages/core",
+      "command": "vitest run structured-command-risk.test.ts structured-command-risk.pipeline-leaf-composition.test.ts structured-command-risk.cd-cwd-authority.test.ts reformulation-classifier.test.ts",
+      "exit": 0,
+      "files": 4,
+      "tests": 166
+    },
+    {
+      "cwd": "apps/vscode",
+      "command": "bun node_modules/vitest/vitest.mjs run --config vitest.config.ts src/sdk/aar01c1.exact-parsed-operand-authority.witness.test.ts src/sdk/aar01c1.paired-reformulation-panel.test.ts",
+      "exit": 0,
+      "files": 2,
+      "tests": 13
+    }
+  ],
+  "scopedLint": {
+    "scopeDecision": "ACT-owned changed files only; apps/vscode biome config for apps files, root biome for sdk/formal files",
+    "commandApps": "biome lint --config-path ./biome.jsonc --diagnostic-level=error src/sdk/SdkController.ts src/sdk/aar01c1.exact-parsed-operand-authority.witness.test.ts src/sdk/aar01c1.paired-reformulation-panel.test.ts",
+    "exitApps": 0,
+    "findingsApps": "0 errors (one ACT-owned error — unused test imports in the witness — was fixed before commit; pre-existing infos/warnings in SdkController.ts are unrelated residue, not reformatted)",
+    "exitSdk": 0,
+    "findingsSdk": "no errors; pre-existing infos/warnings only"
+  },
+  "formal": {
+    "dafnyVersion": "4.11.0",
+    "verify": "33 verified, 0 errors (exit 0)",
+    "audit": "0 findings (exit 0)",
+    "oracleRun": "dafny run --target:py aar01c1.correspondence-harness.dfy exit 0",
+    "mutants": "11/11 KILLED by genuine verifier errors (M01, M02, M03, M04, M04B, M05, M06, M07, M08A, M08B, M08C)",
+    "correspondence": "PASS, roster P01/P03/N02/N07, 8/8 fields matched, 0 errors; oracle-only N03/N04/N05/N07B typed ABSENT with justification; 9/9 sensitivity controls rejected by intended cause"
+  }
+}

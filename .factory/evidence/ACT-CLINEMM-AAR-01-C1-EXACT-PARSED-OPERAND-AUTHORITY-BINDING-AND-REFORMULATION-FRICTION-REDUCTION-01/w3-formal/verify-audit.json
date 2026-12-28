@@ -1,0 +1,30 @@
+{
+ "act": "ACT-CLINEMM-AAR-01-C1",
+ "tool": "4.11.0",
+ "boundFiles": {
+  "tools/formal-verification/verification/aar01c1.exact-parsed-operand-authority.dfy": "e8c9098271fb92f13048bfb230544a0c9480f9593ff6bf49ec5b05f461c71046",
+  "tools/formal-verification/verification/aar01c1.correspondence-harness.dfy": "0ac2a06141275fbd060a804088417c1e617cd195ae5f1300a6c0728613e1bba4",
+  "tools/formal-verification/verification/aar01c1.correspondence-check.ts": "a0875cd08441ab672e98a7a6f11c1696a15f9c48aa9ba3a9ec4b222d2ddd4561",
+  "sdk/packages/core/src/runtime/command-policy/structured-command-risk.ts": "58e803eac24785f5cbf5a2c1ddb5fc8733a92c225bee12aa2dd5f1cd35ec390f",
+  "sdk/packages/core/src/runtime/command-policy/path-authority-evidence-builder.ts": "f90f8523cc5ec45a29227912e57c66b9a121dd19d45fe2b3b983c7af1b66c659",
+  "sdk/packages/core/src/runtime/command-policy/command-risk-internal.ts": "d7697f310f34b9c8dda5bf64e4ed079d0565dd9a1dbe66b8092c29e925569ab0",
+  "apps/vscode/src/sdk/SdkController.ts": "0899179355e4eeaff6ca12697ec6582ca6c0978f1e92c8443468c96ec5cc7310",
+  "apps/vscode/src/sdk/aar01c1.exact-parsed-operand-authority.witness.test.ts": "f9d90acd377883f10e6fbf4ecd3b142be1ae559822cbe40cf2be33a6cdf87a08",
+  "apps/vscode/src/sdk/aar01c1.paired-reformulation-panel.test.ts": "af48e3636526e3b178a9540070e60196aa16eea9aebc79d92ef7e029de3ae604"
+ },
+ "verify": {
+  "exit": 0,
+  "stdout": "\nDafny program verifier finished with 33 verified, 0 errors\n",
+  "stderr": ""
+ },
+ "audit": {
+  "exit": 0,
+  "stdout": "Dafny auditor completed with 0 findings\n\nDafny program verifier did not attempt verification\n",
+  "stderr": ""
+ },
+ "oracle": {
+  "exit": 0,
+  "stdout": "\nDafny program verifier finished with 1 verified, 0 errors\nAAR01C1_ROW|P01|baseline=ask|repaired=allow|boundBaseline=false|boundRepaired=true|supplementObeys=true\nAAR01C1_ROW|P03|baseline=allow|repaired=allow|boundBaseline=true|boundRepaired=true|supplementObeys=true\nAAR01C1_ROW|N02|baseline=ask|repaired=ask|boundBaseline=false|boundRepaired=false|supplementObeys=false\nAAR01C1_ROW|N03|baseline=ask|repaired=ask|boundBaseline=false|boundRepaired=false|supplementObeys=false\nAAR01C1_ROW|N04|baseline=ask|repaired=ask|boundBaseline=false|boundRepaired=true|supplementObeys=false\nAAR01C1_ROW|N05|baseline=ask|repaired=ask|boundBaseline=false|boundRepaired=true|supplementObeys=true\nAAR01C1_ROW|N07|baseline=ask|repaired=ask|boundBaseline=false|boundRepaired=true|supplementObeys=true\nAAR01C1_ROW|N07B|baseline=ask|repaired=ask|boundBaseline=false|boundRepaired=true|supplementObeys=true\nAAR01C1_WITNESS|W_POSITIVE_LITERAL_FAMILY|true\nAAR01C1_WITNESS|W_BASELINE_LEXICAL_REFUSES|true\nAAR01C1_WITNESS|W_UNAUTHORIZED_STAYS_REFUSED|true\nAAR01C1_WITNESS|W_HARD_FLOOR_STAYS_REFUSED|true\nAAR01C1_WITNESS|W_REVOKED_GRANT_STAYS_REFUSED|true\nAAR01C1_IDENTITY|SEPARATOR_NOT_LITERAL|true\nAAR01C1_IDENTITY|EXACT_BINDING|true\nAAR01C1_IDENTITY|LITERAL_SEMICOLON_NOT_NEIGHBOUR|true\nAAR01C1_RECEIVE|REFUSED_NO_DISPATCH|true\nAAR01C1_RECEIVE|REVOKED_GUARD_NO_DISPATCH|true\nAAR01C1_RECEIVE|NO_FALLBACK_WITHOUT_ENFORCEMENT|true\nAAR01C1_RECEIVE|DUPLICATE_SETTLEMENT_ONCE|1\n",
+  "stderr": ""
+ }
+}

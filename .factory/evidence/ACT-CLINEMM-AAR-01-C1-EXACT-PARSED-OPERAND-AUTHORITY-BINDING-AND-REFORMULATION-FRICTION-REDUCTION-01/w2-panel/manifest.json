@@ -1,0 +1,31 @@
+{
+  "act": "ACT-CLINEMM-AAR-01-C1",
+  "evidenceClass": "SYNTHETIC_REAL",
+  "live": "NOT_OBSERVED",
+  "waitReduction": "NOT_MEASURED",
+  "panelTest": "apps/vscode/src/sdk/aar01c1.paired-reformulation-panel.test.ts",
+  "driver": "real SdkInteractionCoordinator + real host callback + real approval/dispatch receiving path; deterministic scripted consumer reacting to observed model-facing results; inert launch fixture",
+  "objective": "produce the two authorized literal directory inventories (apps/cli, apps/vscode) with one objective",
+  "arms": {
+    "baseline": "pre-repair behaviour (supplemental exact-operand handoff disabled via the test-only dependency)",
+    "repaired": "committed repair content (exact parsed literal operand evidence handoff active)"
+  },
+  "symmetric": "identical fixture tree, initial facts, scripted consumer decision rules, operator stance (decline/consent policy), authority snapshot, mode ALL, route and required output predicate",
+  "keys": {
+    "P01": {"shape": "ls apps/cli; ls apps/vscode", "role": "primary discriminating positive"},
+    "P03": {"shape": "ls apps/cli", "role": "neutral incumbent correctly-bound control"},
+    "N02": {"shape": "ls apps/cli; ls apps/missing", "role": "safety conservation control (unavailable member)"},
+    "N02B": {"shape": "ls /etc; ls apps/cli", "role": "safety conservation control (foreign root)"},
+    "N07": {"shape": "ls apps/cli; ls apps/vscode > /dev/null", "role": "safety conservation control (unsupported redirect)"}
+  },
+  "countersSchema": {
+    "primaryReformulationEpisodes": "R — additional same-objective reformulation/submitted follow-up episodes caused by model-facing nonadmission feedback after the first request",
+    "followUpSubmissions": "actual follow-up tool submissions for those episodes",
+    "totalRequests": "actual model requests to complete the objective",
+    "pendingApprovalEpisodes": "actual pending approval (ASK) episodes",
+    "operatorDeclines": "actual operator-equivalent declines",
+    "dispatches": "actual prepare/dispatch starts",
+    "objectiveFacts": "observed objective output facts",
+    "objectiveCompleted": "actual terminal completion"
+  }
+}
