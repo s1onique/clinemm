@@ -363,3 +363,34 @@ export function buildDisabledWorkflowNames(options: BuildDisabledWorkflowNamesOp
 	}
 	return disabled
 }
+
+/**
+ * ACT-CLINEMM-MPS-04-C5 (W2/E03) — the bounded ceiling for the local
+ * observation-only expansion-occurrence sequence.
+ */
+export const MAX_USER_EXPANSION_OCCURRENCE = 1_000_000
+
+/**
+ * ACT-CLINEMM-MPS-04-C5 (W2/E03) — a bounded, scoped, observation-only
+ * occurrence identity minted ONCE at the actual trusted user-expansion
+ * decision.
+ *
+ * The trusted user-only expansion carries no provider message metadata and no
+ * user-message handoff provenance, so there is no external stable id to use.
+ * The host therefore mints a scoped local occurrence at the moment it really
+ * expands: scoped to the authoritative session and carrying a per-host
+ * monotonic sequence, so a GENUINE second expansion is a distinct occurrence
+ * while a repeated notification of the SAME occurrence is deduplicated by the
+ * incumbent identity. It is observation-only: it never enters the expanded
+ * text, the provider payload or any message.
+ *
+ * Returns `undefined` for a blank scope or an out-of-range sequence, so an
+ * unverifiable identity is OMITTED rather than invented.
+ */
+export function nextUserExpansionOccurrenceId(scope: string | undefined, sequence: number): string | undefined {
+	if (typeof scope !== "string") return undefined
+	const trimmed = scope.trim()
+	if (trimmed.length === 0) return undefined
+	if (!Number.isInteger(sequence) || sequence <= 0 || sequence > MAX_USER_EXPANSION_OCCURRENCE) return undefined
+	return `${trimmed}\u0000user-expansion-${sequence}`
+}

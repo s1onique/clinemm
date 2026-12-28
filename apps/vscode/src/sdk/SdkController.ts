@@ -263,7 +263,7 @@ import { SessionListingCallerClass, withListSessionsCaller } from "./session-lis
 // ACT-CLINEMM-MPS-04-C3 (I4C): the host-owned TRUSTED USER-EXPANSION route
 // observation for the active session.
 import { beginUserExpansionSkillExposureObservation } from "./skill-exposure-report"
-import { buildDisabledWorkflowNames, expandSlashCommands } from "./slash-command-expansion"
+import { buildDisabledWorkflowNames, expandSlashCommands, nextUserExpansionOccurrenceId } from "./slash-command-expansion"
 import { StatePostDebouncer } from "./state-post-debouncer"
 import { pickTaskHeaderPresentationForPublication } from "./task-header-elm-authority"
 import { captureTaskHeaderSelectorInput } from "./task-header-selector-input-capture"
@@ -2387,6 +2387,13 @@ export class Controller {
 	// changes.
 	private userInstructionService?: Promise<UserInstructionConfigService>
 	private userInstructionServiceRoot?: string
+	/**
+	 * ACT-CLINEMM-MPS-04-C5 (W2/E03): the monotonic, bounded, observation-only
+	 * occurrence sequence for trusted user-only slash expansion. Used solely to
+	 * mint a scoped occurrence identity at the real expansion decision; it never
+	 * enters the expanded text, a provider payload or any message.
+	 */
+	private userExpansionOccurrenceSeq = 0
 	private isDisposed = false
 
 	// Synchronous snapshot of getWorkspaceRoot()'s latest result, for the message
@@ -5306,10 +5313,18 @@ export class Controller {
 				skillExposureScope && resolveSkillExposureObservationEnabled()
 					? beginUserExpansionSkillExposureObservation(skillExposureScope)
 					: undefined
+			// ACT-CLINEMM-MPS-04-C5 (W2/E03): mint a bounded, scoped, observation-only
+			// occurrence identity ONCE at this real expansion decision. Without it a
+			// trusted-user expansion would have no stable identity and a repeated
+			// notification would inflate a count that could then not be claimed exact.
+			const userExpansionId = userExpansionObserver
+				? nextUserExpansionOccurrenceId(skillExposureScope, ++this.userExpansionOccurrenceSeq)
+				: undefined
 			return expandSlashCommands(text, [...service.listRuntimeCommands(), ...BUILTIN_SLASH_COMMANDS], {
 				disabledWorkflowNames,
 				workflowRecords,
 				skillInvocationObserver: userExpansionObserver,
+				...(userExpansionId ? { userExpansionId } : {}),
 			})
 		} catch (error) {
 			Logger.warn("[SdkController] Slash command resolution failed, using raw text:", error)
