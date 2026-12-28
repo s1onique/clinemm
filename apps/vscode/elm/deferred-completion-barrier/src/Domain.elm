@@ -1,5 +1,7 @@
 module Domain exposing
     ( Facts
+    , AuthoritySource(..)
+    , EntitlementEvidence(..)
     , BarrierDirective(..)
     , BarrierDecisionReason(..)
     , factsDefaults
@@ -92,6 +94,42 @@ emits telemetry. The kernel is a pure function of `Facts`.
 -- ---------------------------------------------------------------------------
 
 
+{-| ACT-CLINEMM-STQ-01-C5 — CLOSED AUTHORITY SOURCE.
+
+The host's E3.1 request serves one of two obligations:
+
+  - `MarkerBound`: a held SUCCESSFUL-COMPLETION intent is represented by the
+    BCB deferred-completion marker. The marker identity (session/task/epoch)
+    and presence are the authority for the completion-commit barrier. The
+    incumbent P1/P2/P3 ordering applies unchanged.
+
+  - `IndependentResultDrain`: the host owns an UNCONSUMED terminal result for
+    the current owner (an independently authorized result-observation
+    obligation). This obligation exists with or without a completion marker.
+    A successful-completion marker is deliberately NOT required, but its
+    absence is NOT entitlement either: `entitlementEvidence` must be positive.
+
+The closed sum is decided ONCE by the host at capture time and carried in the
+facts. It is never inferred inside the kernel.
+-}
+type AuthoritySource
+    = MarkerBound
+    | IndependentResultDrain
+
+
+{-| ACT-CLINEMM-STQ-01-C5 — CLOSED ENTITLEMENT EVIDENCE.
+
+"Positive" means the host established, from incumbent authoritative sources
+(owner-scoped unconsumed-terminal result count AND its non-empty owned job id
+roster), that a genuinely owned terminal result is outstanding for the CURRENT
+owner/occurrence. Anything else — absent, unknown, stale, foreign — is
+`EntitlementAbsentOrUnknown` and can never authorize the drain path.
+-}
+type EntitlementEvidence
+    = EntitlementPositive
+    | EntitlementAbsentOrUnknown
+
+
 {-| The reason a `BarrierDirective` is `RejectStaleIdentity`. The TS
 adapter must REVALIDATE the live state at commit time and refuse
 the effect if any of these fired at the consult stage. This is
@@ -102,6 +140,7 @@ type BarrierDecisionReason
     | SessionIdentityMismatch
     | TaskIdentityMismatch
     | EpochMismatch
+    | EntitlementAbsent
 
 
 {-| Closed sum of post-await transitions. Maps 1:1 onto the
@@ -142,6 +181,8 @@ type alias Facts =
     , priorHeldSetSorted : Maybe (List String)
     , heldJobCount : Int
     , liveMarkerPresent : Bool
+    , authoritySource : AuthoritySource
+    , entitlementEvidence : EntitlementEvidence
     }
 
 
@@ -165,12 +206,22 @@ consult. The TS adapter surfaces the rejection as
 -}
 factsIsExpected : Facts -> Bool
 factsIsExpected f =
-    not (String.isEmpty f.sessionId)
-        && not (String.isEmpty f.markerSessionId)
-        && f.markerEpoch >= 0
-        && f.currentEpoch >= 0
-        && not (String.isEmpty f.continuationSessionEpoch)
-        && validateHeldSetSortedness f.currentHeldSetSorted == Sorted
+    case f.authoritySource of
+        MarkerBound ->
+            not (String.isEmpty f.sessionId)
+                && not (String.isEmpty f.markerSessionId)
+                && f.markerEpoch >= 0
+                && f.currentEpoch >= 0
+                && not (String.isEmpty f.continuationSessionEpoch)
+                && validateHeldSetSortedness f.currentHeldSetSorted == Sorted
+
+        IndependentResultDrain ->
+            -- No marker identity exists for an independent drain: the marker
+            -- sentinel (empty markerSessionId, markerEpoch -1) is NOT invalid.
+            not (String.isEmpty f.sessionId)
+                && f.currentEpoch >= 0
+                && not (String.isEmpty f.continuationSessionEpoch)
+                && validateHeldSetSortedness f.currentHeldSetSorted == Sorted
 
 
 {-| Closed enum used by the kernel to defend the input
@@ -236,6 +287,8 @@ factsDefaults =
     , priorHeldSetSorted = Nothing
     , heldJobCount = 0
     , liveMarkerPresent = True
+    , authoritySource = MarkerBound
+    , entitlementEvidence = EntitlementAbsentOrUnknown
     }
 
 -- C12 invariant: adding a new constructor here is a breaking

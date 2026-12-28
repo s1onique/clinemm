@@ -70,7 +70,7 @@ field).
 factsDecoder : Decoder Facts
 factsDecoder =
     Decode.succeed
-        (\sid tid msid mtid me ce cse lcse chs phs hc lmp ->
+        (\sid tid msid mtid me ce cse lcse chs phs hc lmp asrc ent ->
             { sessionId = sid
             , taskId = tid
             , markerSessionId = msid
@@ -83,6 +83,8 @@ factsDecoder =
             , priorHeldSetSorted = phs
             , heldJobCount = hc
             , liveMarkerPresent = lmp
+            , authoritySource = asrc
+            , entitlementEvidence = ent
             }
         )
         |> andThenField (Decode.field "sessionId" Decode.string)
@@ -97,6 +99,65 @@ factsDecoder =
         |> andThenField (optionalSortedStringList "priorHeldSetSorted")
         |> andThenField (Decode.field "heldJobCount" Decode.int)
         |> andThenField (Decode.field "liveMarkerPresent" Decode.bool)
+        |> andThenField authoritySourceDecoder
+        |> andThenField entitlementEvidenceDecoder
+
+
+{-| ACT-CLINEMM-STQ-01-C5 — CONSERVATIVE AUTHORITY-SOURCE DECODE.
+
+  - missing field            -> MarkerBound (incumbent semantics; NEVER an
+                                implicit independent-drain permission)
+  - "marker_bound"           -> MarkerBound
+  - "independent_result_drain" -> IndependentResultDrain
+  - anything else            -> decode failure (fail closed to the incumbent
+                                predecessor path, never to a grant)
+-}
+authoritySourceDecoder : Decoder AuthoritySource
+authoritySourceDecoder =
+    Decode.maybe (Decode.field "authoritySource" Decode.string)
+        |> Decode.andThen
+            (\raw ->
+                case raw of
+                    Nothing ->
+                        Decode.succeed MarkerBound
+
+                    Just "marker_bound" ->
+                        Decode.succeed MarkerBound
+
+                    Just "independent_result_drain" ->
+                        Decode.succeed IndependentResultDrain
+
+                    Just other ->
+                        Decode.fail ("unknown authoritySource=" ++ other)
+            )
+
+
+{-| ACT-CLINEMM-STQ-01-C5 — CONSERVATIVE ENTITLEMENT DECODE.
+
+  - missing field            -> EntitlementAbsentOrUnknown (no implicit
+                                entitlement)
+  - "positive"               -> EntitlementPositive
+  - "absent_or_unknown"      -> EntitlementAbsentOrUnknown
+  - anything else            -> decode failure
+-}
+entitlementEvidenceDecoder : Decoder EntitlementEvidence
+entitlementEvidenceDecoder =
+    Decode.maybe (Decode.field "entitlementEvidence" Decode.string)
+        |> Decode.andThen
+            (\raw ->
+                case raw of
+                    Nothing ->
+                        Decode.succeed EntitlementAbsentOrUnknown
+
+                    Just "positive" ->
+                        Decode.succeed EntitlementPositive
+
+                    Just "absent_or_unknown" ->
+                        Decode.succeed EntitlementAbsentOrUnknown
+
+                    Just other ->
+                        Decode.fail ("unknown entitlementEvidence=" ++ other)
+            )
 
 
 {-| Apply a field decoder to a curried constructor, threading
@@ -201,6 +262,9 @@ encodeReason r =
 
         EpochMismatch ->
             "epoch_mismatch"
+
+        EntitlementAbsent ->
+            "entitlement_absent"
 
 
 {-| Build the outbound `Value` with the requested `requestId`

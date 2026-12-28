@@ -36,6 +36,19 @@ import { Logger } from "@/shared/services/Logger"
  * the Elm `Facts` record 1:1 (see
  * `apps/vscode/elm/deferred-completion-barrier/src/Domain.elm`).
  */
+/**
+ * ACT-CLINEMM-STQ-01-C5 — the CLOSED authority source of the E3.1 request.
+ * Mirrors the Elm `AuthoritySource` sum.
+ */
+export type DeferredCompletionBarrierAuthoritySource = "marker_bound" | "independent_result_drain"
+
+/**
+ * ACT-CLINEMM-STQ-01-C5 — the CLOSED entitlement evidence the host established
+ * from incumbent authoritative sources (owner-scoped unconsumed terminal result
+ * count AND its non-empty owned job id roster). Mirrors Elm `EntitlementEvidence`.
+ */
+export type DeferredCompletionBarrierEntitlementEvidence = "positive" | "absent_or_unknown"
+
 export interface DeferredCompletionBarrierFactsInput {
 	readonly sessionId: string
 	readonly taskId: string | undefined
@@ -49,6 +62,19 @@ export interface DeferredCompletionBarrierFactsInput {
 	readonly priorHeldSetSorted: readonly string[] | undefined
 	readonly heldJobCount: number
 	readonly liveMarkerPresent: boolean
+	/**
+	 * ACT-CLINEMM-STQ-01-C5: the closed authority source decided ONCE by the
+	 * host at capture time. Optional for backward compatibility; ABSENT is
+	 * conservatively treated as "marker_bound" (incumbent semantics), never as
+	 * an implicit drain permission.
+	 */
+	readonly authoritySource?: DeferredCompletionBarrierAuthoritySource
+	/**
+	 * ACT-CLINEMM-STQ-01-C5: positive entitlement evidence for the CURRENT
+	 * owner/occurrence. Optional; ABSENT is conservatively treated as
+	 * "absent_or_unknown" (no implicit entitlement).
+	 */
+	readonly entitlementEvidence?: DeferredCompletionBarrierEntitlementEvidence
 }
 
 /**
@@ -60,7 +86,7 @@ export type DeferredCompletionBarrierDirective =
 	| { readonly kind: "preserve_barrier" }
 	| {
 			readonly kind: "reject_stale_identity"
-			readonly reason: "marker_absent" | "session_mismatch" | "task_mismatch" | "epoch_mismatch"
+			readonly reason: "marker_absent" | "session_mismatch" | "task_mismatch" | "epoch_mismatch" | "entitlement_absent"
 	  }
 
 /**
@@ -118,6 +144,8 @@ export interface DeferredCompletionBarrierFactsJson {
 		readonly priorHeldSetSorted: readonly string[] | null
 		readonly heldJobCount: number
 		readonly liveMarkerPresent: boolean
+		readonly authoritySource: DeferredCompletionBarrierAuthoritySource
+		readonly entitlementEvidence: DeferredCompletionBarrierEntitlementEvidence
 	}
 }
 
@@ -144,6 +172,11 @@ export function buildDeferredCompletionBarrierFactsJson(
 			priorHeldSetSorted: input.priorHeldSetSorted === undefined ? null : input.priorHeldSetSorted.slice().sort(),
 			heldJobCount: input.heldJobCount,
 			liveMarkerPresent: input.liveMarkerPresent,
+			// ACT-CLINEMM-STQ-01-C5: conservative defaults. An absent
+			// authoritySource is incumbent marker-bound semantics; an absent
+			// entitlementEvidence is never positive.
+			authoritySource: input.authoritySource ?? "marker_bound",
+			entitlementEvidence: input.entitlementEvidence ?? "absent_or_unknown",
 		},
 	}
 }
@@ -562,7 +595,8 @@ function validateConsultResult(
 				reason !== "marker_absent" &&
 				reason !== "session_mismatch" &&
 				reason !== "task_mismatch" &&
-				reason !== "epoch_mismatch"
+				reason !== "epoch_mismatch" &&
+				reason !== "entitlement_absent"
 			) {
 				_decodeErrorCounter += 1
 				return {

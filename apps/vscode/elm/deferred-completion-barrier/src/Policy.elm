@@ -37,46 +37,44 @@ import Domain exposing (..)
 -}
 decide : Facts -> BarrierDirective
 decide facts =
+    case facts.authoritySource of
+        MarkerBound ->
+            decideMarkerBound facts
+
+        IndependentResultDrain ->
+            decideIndependentResultDrain facts
+
+
+{-| ACT-CLINEMM-STQ-01-C5: the incumbent marker-bound decision, unchanged
+(P1–P6). No ordering, reason or payload was relaxed.
+-}
+decideMarkerBound : Facts -> BarrierDirective
+decideMarkerBound facts =
     -- P1: identity must match between the live session/task and
-    -- the marker's session/task. Mismatch means the obligation
-    -- is for a different session/task and must not be re-fired
-    -- against this coordinator instance.
+    -- the marker's session/task.
     if facts.sessionId /= facts.markerSessionId then
         RejectStaleIdentity { reason = SessionIdentityMismatch }
 
     else if not (sameTaskIdentity facts.taskId facts.markerTaskId) then
         RejectStaleIdentity { reason = TaskIdentityMismatch }
 
-    -- P2: marker must be present at the consult point. The TS
-    -- pre-check at L1498 already returns "not_held" when the
-    -- marker is absent; this is a defense-in-depth guard so a
-    -- future direct caller that bypasses L1498 still fails
-    -- closed.
+    -- P2: marker must be present at the consult point.
     else if not facts.liveMarkerPresent then
         RejectStaleIdentity { reason = MarkerAbsent }
 
-    -- P3: epoch must match. The TS pre-check at L1501
-    -- establishes marker.epoch == currentEpoch; this is the
-    -- C5 stale-decision guard.
+    -- P3: epoch must match.
     else if facts.markerEpoch /= facts.currentEpoch then
         RejectStaleIdentity { reason = EpochMismatch }
 
     -- P4: REARM dedupe is pinned to the current dedupe key.
-    -- Match the TS L1665 branch exactly.
     else if facts.lastContinuationSessionEpoch == Just facts.continuationSessionEpoch then
         SuppressDuplicate
 
-    -- P5: held set is empty (the count-based fallback path
-    -- produced a 0-length list). Match the TS L1678 branch
-    -- exactly.
+    -- P5: held set is empty.
     else if facts.heldJobCount <= 0 then
         PreserveBarrier
 
-    -- P6: permit. The REARM dedupe must be cleared iff the
-    -- prior sorted held set is non-null (real progress). The
-    -- TS L1633 branch clears it; the absence of a prior
-    -- snapshot (first call / cleared) means the slot is
-    -- already free.
+    -- P6: permit.
     else
         PermitEnqueue
             { mustClearRearm =
@@ -87,6 +85,44 @@ decide facts =
                     Nothing ->
                         False
             }
+
+
+{-| ACT-CLINEMM-STQ-01-C5: the independent result-drain decision.
+
+A successful-completion marker is NOT required for the host's OWN required
+result-observation obligation. Its absence is NOT entitlement either: the
+drain is admitted ONLY when the host positively established
+`entitlementEvidence == EntitlementPositive` (owner-scoped unconsumed
+terminal result count AND non-empty owned job roster for the CURRENT owner).
+All other incumbent fences are conserved: the REARM dedupe (P4) and the
+non-empty held set (P5) still apply, and the payload shape is unchanged.
+
+Fail-closed: a missing/unknown entitlement fact rejects (EntitlementAbsent).
+The drain path never authorizes a successful completion — the completion
+commit is gated by the marker, which is absent here.
+-}
+decideIndependentResultDrain : Facts -> BarrierDirective
+decideIndependentResultDrain facts =
+    if facts.entitlementEvidence /= EntitlementPositive then
+        RejectStaleIdentity { reason = EntitlementAbsent }
+
+    else if facts.lastContinuationSessionEpoch == Just facts.continuationSessionEpoch then
+        SuppressDuplicate
+
+    else if facts.heldJobCount <= 0 then
+        PreserveBarrier
+
+    else
+        PermitEnqueue
+            { mustClearRearm =
+                case facts.priorHeldSetSorted of
+                    Just _ ->
+                        True
+
+                    Nothing ->
+                        False
+            }
+
 
 
 {-| Task-identity match. Both `Nothing` (no task yet) and

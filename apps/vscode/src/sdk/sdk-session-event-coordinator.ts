@@ -3544,13 +3544,52 @@ export class SdkSessionEventCoordinator {
 		//     completion-commit barrier; this changes nothing there.
 		//   - No completion is authorized, no run is resumed, and no state,
 		//     scheduler, recorder or policy is added.
-		const markerNeverPresent = !facts.liveMarkerPresent && liveMarker === undefined
-		const liveStateDrifted =
-			!markerNeverPresent &&
+		// ACT-CLINEMM-STQ-01-C5 — COMMIT-TIME CONSERVATION.
+		//
+		// The captured request carries a CLOSED authority source decided by the
+		// host at capture time. Revalidate it AFTER the asynchronous consult:
+		//
+		//  (a) marker-bound request: the marker identity (session/task/epoch)
+		//      must still match the captured snapshot — the incumbent
+		//      obsolete-request guard, unchanged.
+		//  (b) independent result-drain request: the marker must STILL be absent,
+		//      the entitlement must STILL be positive for the CURRENT owner, the
+		//      owned result set must be IDENTICAL to the captured one, and the
+		//      owner occurrence (session/task/epoch) must be unchanged. Marker
+		//      absence at both times is NOT sufficient revalidation.
+		//
+		// A drifted request is `request_superseded` (TERMINAL: no effect, no
+		// fallback grant, even when the consult returned a directive, a kernel
+		// failure, or a non-directive outcome).
+		const capturedAuthoritySource = facts.authoritySource ?? "marker_bound"
+		const capturedEntitlement = facts.entitlementEvidence ?? "absent_or_unknown"
+		const markerBoundDrifted =
+			capturedAuthoritySource === "marker_bound" &&
 			(liveMarker === undefined ||
 				liveMarker.sessionId !== facts.sessionId ||
 				liveMarker.taskId !== facts.taskId ||
 				liveMarker.epoch !== facts.markerEpoch)
+		let independentDrainDrifted = false
+		if (capturedAuthoritySource === "independent_result_drain") {
+			const activeSessionNow = this.options.sessions.getActiveSession()
+			const taskIdNow = this.options.getTask?.()?.taskId
+			const epochNow = this.options.messageTranslatorState.getMinter().epoch
+			const heldIdsNow = (this.options.getUnconsumedOwnedTerminalJobIds?.(facts.sessionId, facts.taskId) ?? [])
+				.slice()
+				.sort()
+			const countNow = this.options.getUnconsumedOwnedTerminalResultCount?.(facts.sessionId) ?? 0
+			const idsCaptured = facts.currentHeldSetSorted.slice().sort()
+			const idsUnchanged = heldIdsNow.length === idsCaptured.length && heldIdsNow.every((id, i) => id === idsCaptured[i])
+			independentDrainDrifted =
+				liveMarker !== undefined ||
+				capturedEntitlement !== "positive" ||
+				!(countNow > 0 && heldIdsNow.length > 0) ||
+				!idsUnchanged ||
+				activeSessionNow?.sessionId !== facts.sessionId ||
+				(taskIdNow ?? undefined) !== facts.taskId ||
+				epochNow !== facts.currentEpoch
+		}
+		const liveStateDrifted = markerBoundDrifted || independentDrainDrifted
 		// OBSOLETE-REQUEST GUARD (outer). Fires for BOTH
 		// directive and non-directive consults when the
 		// live state has drifted. An Elm rejection or a
@@ -5179,6 +5218,17 @@ export class SdkSessionEventCoordinator {
 				priorHeldSetSorted: this.lastCompletionContinuationHeldSetSorted,
 				heldJobCount: heldJobIds.length,
 				liveMarkerPresent: this.deferredCompletionBarrier !== undefined,
+				// ACT-CLINEMM-STQ-01-C5 — CLOSED AUTHORITY SOURCE + ENTITLEMENT
+				// EVIDENCE. Decided ONCE here from incumbent state:
+				//   - a held completion marker => "marker_bound" (incumbent P1–P6)
+				//   - no marker => "independent_result_drain"
+				// Entitlement is POSITIVE only when the owner-scoped unconsumed
+				// terminal result count AND its owned job id roster are BOTH
+				// non-empty for the current owner. Anything else is
+				// "absent_or_unknown" (never a grant).
+				authoritySource: this.deferredCompletionBarrier !== undefined ? "marker_bound" : "independent_result_drain",
+				entitlementEvidence:
+					unconsumedOwnedTerminalResultsForC10 > 0 && heldJobIds.length > 0 ? "positive" : "absent_or_unknown",
 			})
 			if (e31Outcome === "fallthrough") {
 				// Elm authority unavailable (kernel offline /
