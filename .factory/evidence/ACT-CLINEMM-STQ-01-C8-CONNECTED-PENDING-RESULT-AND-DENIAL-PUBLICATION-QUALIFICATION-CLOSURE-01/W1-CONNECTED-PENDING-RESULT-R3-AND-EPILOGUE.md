@@ -261,6 +261,17 @@ paths). Selected preserved blob identities at HEAD:
 | `apps/vscode/vitest.config.stq01c3.ts` | `d6c3ffb24effb8829efebe1412601290d5136bd3` |
 | `tools/formal-verification/verification/stq01c1.stale-terminal-qualification.dfy` | `40f21b34d58bb09effacb500ad568a24e695c567` |
 | `…/stq01c1.semantic-mutants.dfy` | `1b72c6f10dd81cf1d583a8fd0d29e8ab133c14bf` |
+
+### 7.4 Record identity
+
+§7 was recorded in the **evidence-only** commit
+`c434ba20090697f89eccda405356f6dc6699bb60` (tree
+`196a605bb7f941bee4250a9ac3445a793d7146a1`), whose diff touches only this evidence file. The
+qualifying source/test subject recorded above is unchanged at
+`47553eef8e4694439a1df0d765cbf2258c59b1d0` / tree
+`d342c52c4f96e60ae1f42964f42447b7d02af83d` (test-only + evidence-only, `PRODUCTION_DELTA =
+NONE`, `FORMAL_MODEL_DELTA = NONE`).
+
 | `…/stq01c1.oracle-harness.dfy` | `ce812985824fb5dcdab260db69432295845072ff` |
 | `…/stq01c1.js` | `2b7e41e59914f8ce841ec0ed021c3d4efeb16142` |
 | `…/stq01c3.completion-commit-eligibility.dfy` | `93991f251d6be14244961501b017ac64ad2ed765` |
