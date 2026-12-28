@@ -77,6 +77,7 @@ import {
 	type TwlAllocationEvidence,
 	twlAllocationTimelineUnavailableReason,
 } from "./allocation-evidence"
+import type { TWLAnswerOccurrenceAuthority } from "./answer-occurrence-evidence"
 import {
 	projectCommittedDecomposition,
 	TWL_COMMITTED_DECOMPOSITION_BUDGET_UNAVAILABLE_REASON,
@@ -4715,6 +4716,18 @@ export interface TWLStartedSessionAttachInput {
 	 */
 	readonly runtimeObservations?: TWLRuntimeObservationAuthority | undefined
 	/**
+	 * ACT-CLINEMM-TWL-TAC-01-C4 (R02).
+	 *
+	 * The authority that owns ACCEPTED-ANSWER occurrences for this session — the
+	 * host's retained, host-ACCEPTED nonempty final answer of an exact
+	 * occurrence. It lets a semantic attestation cite the answer the host
+	 * actually accepted, instead of manufacturing a file or a command.
+	 *
+	 * Omitted means "no answer authority", and every `answer-occurrence:`
+	 * reference then resolves to nothing — the incumbent behaviour exactly.
+	 */
+	readonly answerOccurrences?: TWLAnswerOccurrenceAuthority | undefined
+	/**
 	 * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03,
 	 * W4): the EXECUTION AUTHORITY that can run the authorized executable
 	 * predicate.
@@ -5473,6 +5486,10 @@ export async function attachTaskWorkLedgerForStartedSession(
 			// observations. Omitted (no runtime authority) preserves the
 			// incumbent filesystem-only evidence behaviour exactly.
 			...(input.runtimeObservations === undefined ? {} : { runtimeObservations: input.runtimeObservations }),
+			// ACT-CLINEMM-TWL-TAC-01-C4 (R02): the accepted-answer occurrence
+			// authority, forwarded through the SAME identity boundary. Omitted
+			// preserves the incumbent behaviour exactly.
+			...(input.answerOccurrences === undefined ? {} : { answerOccurrences: input.answerOccurrences }),
 			enabled: true,
 			completionPolicy,
 			rootAssurance,
