@@ -314,3 +314,170 @@ lemma F07_AttachIsIdempotent(row: TerminalRow, emit: bool)
   ensures AttachReport(AttachReport(row, emit), emit) == AttachReport(row, emit)
 {
 }
+
+// ===========================================================================
+// ACT-CLINEMM-MPS-04-C3 — contract strengthening for the C3 producer/consumer
+// (R02, R03, R04, R06, R07, R08). Still bounded: the same observational scope.
+// ===========================================================================
+
+/**
+ * The coverage class of ONE scope's observation window.
+ *
+ * `Partial` is deliberately NOT a lower bound: a saturated de-duplication
+ * identity set lets a REPEATED occurrence be counted again, so a partial count
+ * can be inflated (R02/R03).
+ */
+datatype Coverage =
+  | CovComplete
+  | CovPartial
+  | CovUnavailable
+  | CovDisabled
+
+/**
+ * Coverage is DERIVED from the observation state, never assumed (R07/C3):
+ * a positive disable dominates; ANY omission (capacity saturation, counter
+ * saturation, rejected oversized identity) is `Partial` and can never be
+ * presented as exact; and a window that was never asserted complete is
+ * `Unavailable` — never a fabricated zero.
+ */
+function CoverageOf(disabled: bool, omissions: nat, declaredComplete: bool): Coverage {
+  if disabled then CovDisabled
+  else if omissions > 0 then CovPartial
+  else if declaredComplete then CovComplete
+  else CovUnavailable
+}
+
+/** F05/F07: an UNDECLARED window with no omission is `Unavailable`, not zero. */
+lemma C3_UndeclaredWindowIsUnavailable(disabled: bool)
+  ensures CoverageOf(disabled, 0, false) == CovUnavailable || CoverageOf(disabled, 0, false) == CovDisabled
+{
+}
+
+/** F03: ANY omission makes the window `Partial` — never exact. */
+lemma C3_OmissionIsNeverExact(omissions: nat, declared: bool)
+  requires omissions > 0
+  ensures CoverageOf(false, omissions, declared) == CovPartial
+{
+}
+
+/** F05: a positively disabled observer dominates every other state. */
+lemma C3_DisabledDominates(omissions: nat, declared: bool)
+  ensures CoverageOf(true, omissions, declared) == CovDisabled
+{
+}
+
+/**
+ * One bounded step: the new accumulator plus the number of OMISSIONS the step
+ * recorded. A `cap` bounds the attributed-identity sets (R02).
+ */
+datatype Step = Step(acc: Acc, omissions: nat)
+
+/** Apply ONE event under a bounded attributed-identity ceiling. */
+function ApplyOneCapped(a: Acc, s: ScopeId, e: Event, cap: nat): Step {
+  match e
+  case Attempt(es, id, outcome, version) =>
+    if es != s || id in a.seenAttemptIds then Step(a, 0)
+    else if |a.seenAttemptIds| >= cap then Step(a, 1)
+    else Step(ApplyOne(a, s, e), 0)
+  case Load(es, v) => Step(ApplyOne(a, s, e), 0)
+  case Exposure(es, rid, vs) =>
+    if es != s || rid in a.seenRequestIds then Step(a, 0)
+    else if |a.seenRequestIds| >= cap then Step(a, 1)
+    else Step(ApplyOne(a, s, e), 0)
+  case Discover(es, m, u) => Step(ApplyOne(a, s, e), 0)
+}
+
+/**
+ * F03/C3: at saturation a NEW attempt identity is OMITTED — the accumulator is
+ * untouched and one omission is recorded. A saturated set therefore never
+ * inflates a count and never silently presents the omission as exact.
+ */
+lemma C3_SaturatedAttemptIsOmitted(a: Acc, s: ScopeId, id: nat, o: Outcome, v: OptVersion, cap: nat)
+  requires !(id in a.seenAttemptIds)
+  requires |a.seenAttemptIds| >= cap
+  ensures ApplyOneCapped(a, s, Attempt(s, id, o, v), cap).omissions == 1
+  ensures ApplyOneCapped(a, s, Attempt(s, id, o, v), cap).acc == a
+{
+}
+
+/** F03/C3: that omission FORCES the coverage class to `Partial`. */
+lemma C3_SaturationDowngradesCoverage(a: Acc, s: ScopeId, id: nat, o: Outcome, v: OptVersion, cap: nat,
+                                       declared: bool)
+  requires !(id in a.seenAttemptIds)
+  requires |a.seenAttemptIds| >= cap
+  ensures CoverageOf(false, ApplyOneCapped(a, s, Attempt(s, id, o, v), cap).omissions, declared) == CovPartial
+{
+  C3_SaturatedAttemptIsOmitted(a, s, id, o, v, cap);
+}
+
+/** F03/C3: a saturated REQUEST identity set omits rather than double counting. */
+lemma C3_SaturatedRequestIsOmitted(a: Acc, s: ScopeId, rid: nat, v: Version, cap: nat)
+  requires !(rid in a.seenRequestIds)
+  requires |a.seenRequestIds| >= cap
+  ensures ApplyOneCapped(a, s, Exposure(s, rid, [v]), cap).omissions == 1
+  ensures ApplyOneCapped(a, s, Exposure(s, rid, [v]), cap).acc == a
+{
+}
+
+/** R06: a scope is either LIVE or RETIRED at its terminal cut. */
+datatype Lifecycle =
+  | Live(acc: Acc)
+  | Retired(acc: Acc)
+
+/** An event applied to a lifecycle: a RETIRED scope ignores it entirely. */
+function StepLifecycle(l: Lifecycle, s: ScopeId, e: Event): Lifecycle {
+  match l
+  case Live(a) => Live(ApplyOne(a, s, e))
+  case Retired(a) => Retired(a)
+}
+
+/** R06/F04: the terminal cut is FINAL — a late event cannot reopen the scope. */
+lemma C3_RetiredScopeIgnoresLateEvent(a: Acc, s: ScopeId, e: Event)
+  ensures StepLifecycle(Retired(a), s, e) == Retired(a)
+{
+}
+
+/** R06/F04: a frozen receipt is immutable across ANY later sequence of events. */
+lemma C3_FrozenReceiptImmutable(a: Acc, s: ScopeId, e1: Event, e2: Event)
+  ensures StepLifecycle(StepLifecycle(Retired(a), s, e1), s, e2) == Retired(a)
+{
+  C3_RetiredScopeIgnoresLateEvent(a, s, e1);
+}
+
+/**
+ * R08/F02: a DISCOVERY snapshot (the model-facing catalogue metadata) is NOT an
+ * exposure — it never touches the exposure set.
+ */
+lemma C3_DiscoveryIsNotExposure(a: Acc, s: ScopeId, m: set<SkillId>, u: set<SkillId>)
+  ensures ApplyOne(a, s, Discover(s, m, u)).exposedRequests == a.exposedRequests
+{
+}
+
+/** R08/F02: a DISCOVERY snapshot is NOT a load either. */
+lemma C3_DiscoveryIsNotLoad(a: Acc, s: ScopeId, m: set<SkillId>, u: set<SkillId>)
+  ensures ApplyOne(a, s, Discover(s, m, u)).loads == a.loads
+{
+}
+
+/**
+ * F03/R03: the global unique-request count is a TRUE UNION over requests — two
+ * DISTINCT requests carrying the same version are TWO occurrences.
+ */
+lemma C3_DistinctRequestsAreTwoOccurrences(a: Acc, s: ScopeId, r1: nat, r2: nat, v: Version)
+  requires r1 != r2
+  requires !(r1 in a.seenRequestIds)
+  requires !(r2 in a.seenRequestIds)
+  requires !(r1 in a.exposedRequests)
+  requires !(r2 in a.exposedRequests)
+  ensures |ApplyOne(ApplyOne(a, s, Exposure(s, r1, [v])), s, Exposure(s, r2, [v])).exposedRequests|
+        == |a.exposedRequests| + 2
+{
+}
+
+/** F03/R03: the SAME version twice in ONE request counts that request ONCE. */
+lemma C3_RepeatedVersionOneRequestCountsOnce(a: Acc, s: ScopeId, rid: nat, v: Version)
+  requires !(rid in a.seenRequestIds)
+  requires !(rid in a.exposedRequests)
+  ensures |ApplyOne(a, s, Exposure(s, rid, [v, v])).exposedRequests| == |a.exposedRequests| + 1
+{
+}
