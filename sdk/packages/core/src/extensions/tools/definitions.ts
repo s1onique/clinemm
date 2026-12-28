@@ -61,6 +61,8 @@ import {
 	type ReadFilesInput,
 	ReadFilesInputSchema,
 	ReadFilesInputUnionSchema,
+	type RunCommandsDirectArgvInput,
+	RunCommandsDirectArgvInputSchema,
 	type RunCommandsInput,
 	RunCommandsInputSchema,
 	type SearchCodebaseInput,
@@ -1020,8 +1022,30 @@ export function createShellTool(
 	executor: ShellExecutor,
 	config: Pick<DefaultToolsConfig, "cwd" | "bashTimeoutMs" | "telemetry"> & {
 		shell?: string | (() => string);
+		/**
+		 * ACT-CLINEMM-ACE-02-STRUCTURED-COMMAND-ADMISSION-AND-EXECUTION-AUTHORITY-CONSERVATION-01:
+		 * HOST-INTERNAL REGISTRATION SELECTOR (never model-visible, never a
+		 * request field).
+		 *
+		 * When true, the registered model-visible `run_commands` contract is
+		 * the VERSIONED direct-argv schema, which additionally admits the
+		 * explicit `{command, args}` entry shape. The HOST may set this ONLY
+		 * for a route whose receiving path consumes executable + argv directly
+		 * with NO shell rendering (the incumbent host-selected background
+		 * execution route). The default is false: every other route keeps the
+		 * unchanged shell-string contract, so a newly admitted direct-argv
+		 * submission can never be rendered to shell text by a route that only
+		 * renders shell text.
+		 *
+		 * This selector grants NO authority. Policy, execution plan, approval,
+		 * containment and receiving checks are unchanged.
+		 */
+		directArgvAdmission?: boolean;
 	} = {},
-): AgentTool<RunCommandsInput, ToolOperationResult[]> {
+): AgentTool<
+	RunCommandsInput | RunCommandsDirectArgvInput,
+	ToolOperationResult[]
+> {
 	const timeoutMs = config.bashTimeoutMs ?? 30000;
 	const timeoutSource =
 		config.bashTimeoutMs === undefined
@@ -1036,7 +1060,15 @@ export function createShellTool(
 			: () => configShell ?? getDefaultShell(process.platform);
 	const describe = () => buildRunCommandsDescription(resolveShell(), isWindows);
 
-	const tool = createTool<typeof RunCommandsInputSchema, ToolOperationResult[]>(
+	// ACT-CLINEMM-ACE-02: the host-internal registration selector decides which
+	// model-visible contract this route is registered with. The DEFAULT remains
+	// the unchanged shell-string contract.
+	const directArgvAdmission = config.directArgvAdmission === true;
+	const registeredInputSchema = directArgvAdmission
+		? RunCommandsDirectArgvInputSchema
+		: RunCommandsInputSchema;
+
+	const tool = createTool<typeof registeredInputSchema, ToolOperationResult[]>(
 		{
 			name: "run_commands",
 			description: describe(),
@@ -1047,7 +1079,7 @@ export function createShellTool(
 			// preserves the strict canonical schema for both the
 			// model-facing display (JSON schema) and the runtime
 			// input check.
-			inputSchema: RunCommandsInputSchema,
+			inputSchema: registeredInputSchema,
 			// ACT-CLINEMM-FLINT-TOOLCALL-RED-01: bounded compatibility
 			// canonicalization for the CONFIRMED Flint shape
 			// `{command: "<JSON array string>"}`. It runs BEFORE schema

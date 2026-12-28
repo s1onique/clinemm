@@ -1228,6 +1228,17 @@ function takeShellSnapshot(): ShellSnapshot {
  */
 export function createVscodeRunCommandsTool(options: VscodeRunCommandsToolOptions): AgentTool<unknown, unknown> {
 	const state = { snapshot: takeShellSnapshot() }
+	// ACT-CLINEMM-ACE-02-STRUCTURED-COMMAND-ADMISSION-AND-EXECUTION-AUTHORITY-CONSERVATION-01:
+	//
+	// The direct-argv model contract is bound to the HOST-SELECTED BACKGROUND
+	// EXECUTION ROUTE and to no other one. That route's receiving path
+	// (`CommandJobManager.start`) already consumes a structured invocation as
+	// executable + argv with NO shell rendering — the shape it has always
+	// received from internal callers. The foreground terminal route renders
+	// shell text (`formatCommandForTerminal`), so it must NOT be registered
+	// with the direct-argv contract: a newly admitted `{command, args}` entry
+	// would otherwise be silently reinterpreted as shell text.
+	const executionMode = options.vscodeTerminalExecutionMode ?? "vscodeTerminal"
 	const tool = createShellTool(createVscodeShellExecutor(options, state), {
 		cwd: options.cwd,
 		bashTimeoutMs: options.bashTimeoutMs,
@@ -1235,6 +1246,7 @@ export function createVscodeRunCommandsTool(options: VscodeRunCommandsToolOption
 			state.snapshot = takeShellSnapshot()
 			return state.snapshot.shell
 		},
+		directArgvAdmission: executionMode === "backgroundExec",
 	})
 	// ACT-CLINEMM-INVALID-TOOL-INPUT-PREAPPROVAL01: `createShellTool` now
 	// returns `AgentTool<RunCommandsInput, ToolOperationResult[]>`. The

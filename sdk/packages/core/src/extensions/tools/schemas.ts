@@ -181,6 +181,68 @@ export const RunCommandsInputSchema = z
 	// matches the `additionalProperties: false` already emitted to
 	// the JSON schema sent to the model.
 	.strict();
+
+// =============================================================================
+// ACT-CLINEMM-ACE-02-STRUCTURED-COMMAND-ADMISSION-AND-EXECUTION-AUTHORITY-CONSERVATION-01
+// — VERSIONED, STRICT, MODEL-VISIBLE DIRECT-ARGV ADMISSION
+// =============================================================================
+//
+// The model-visible `run_commands` contract above admits ONLY complete shell
+// strings (`commands: string[]`). The INTERNAL union below has always been
+// broader — it carries the `{command, args}` entry shape — and the host-owned
+// background receiving path (`CommandJobManager.start`) has always consumed
+// that shape as executable + argv with NO shell rendering. The model-facing
+// contract simply never exposed it, so a model that can already express an
+// invocation downstream had to reformulate it into a shell string, or was
+// refused.
+//
+// `DirectArgvCommandEntrySchema` is the versioned direct-argv entry for the
+// host routes whose receiving path is QUALIFIED for direct argv. It is purely
+// additive: `RunCommandsInputSchema` is untouched and remains the contract
+// every other route is registered with.
+//
+// An `args`-bearing entry is an INVOCATION REPRESENTATION ONLY. It is never a
+// capability, an approval, a shell-safety certificate, or authority to run an
+// executable that interprets its own arguments. Authorization remains the
+// incumbent policy / execution-plan / approval chain, unchanged.
+export const DirectArgvCommandEntrySchema = z
+	.object({
+		command: z
+			.string()
+			.min(1)
+			.describe("The executable to run directly without shell parsing."),
+		args: z
+			.array(z.string())
+			.describe(
+				"Exact argv list passed directly to the executable. Each element is one argument. An empty array is a valid and DISTINCT argv (not equivalent to a missing args field).",
+			),
+	})
+	// `args` is REQUIRED here (an own array, possibly empty). A command-only
+	// object is NOT newly designated direct argv and keeps its incumbent
+	// canonicalization to a shell command string. Unknown keys are rejected so
+	// a request can never smuggle an authority-bearing field (cwd, env, grant,
+	// shell, …) into the invocation.
+	.strict();
+
+export const RunCommandsDirectArgvInputSchema = z
+	.object({
+		commands: z
+			.array(z.union([CommandInputSchema, DirectArgvCommandEntrySchema]))
+			.min(1)
+			.describe(
+				"Array of commands to execute: either a complete shell command string, or an explicit {command, args} direct-argv entry that is NOT shell-parsed. argv order, empty arguments and literal punctuation are preserved exactly.",
+			),
+		notifyOnCompletion: z
+			.boolean()
+			.optional()
+			.describe(
+				"Set true to ask the runtime to queue exactly one bounded continuation prompt after this background command reaches a terminal state. Default false. Asynchronous notification only; the current turn may end before completion.",
+			),
+	})
+	// Top-level strictness is preserved: unknown siblings are rejected, exactly
+	// as for the shell-string contract.
+	.strict();
+
 const StructuredCommandsInputSchema = z.object({
 	commands: z.array(StructuredCommandEntrySchema),
 	notifyOnCompletion: z.boolean().optional(),
@@ -378,6 +440,13 @@ export type SearchCodebaseInput = z.infer<typeof SearchCodebaseInputSchema>;
  * Input for the run_commands tool
  */
 export type RunCommandsInput = z.infer<typeof RunCommandsInputSchema>;
+/**
+ * ACT-CLINEMM-ACE-02: model-visible DIRECT-ARGV input for the host routes whose
+ * receiving path is qualified for direct argv (incumbent background execution).
+ */
+export type RunCommandsDirectArgvInput = z.infer<
+	typeof RunCommandsDirectArgvInputSchema
+>;
 export type StructuredCommandInput = z.infer<
 	typeof StructuredCommandInputSchema
 >;
