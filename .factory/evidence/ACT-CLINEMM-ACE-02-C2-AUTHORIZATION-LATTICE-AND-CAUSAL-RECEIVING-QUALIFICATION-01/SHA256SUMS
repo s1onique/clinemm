@@ -1,5 +1,6 @@
 3256d7958c4e8845962e4e78b5f1bbc2dff692726da7459bc9c06ce8727f8991  sdk/packages/core/src/runtime/command-policy/command-policy.ts
 d742189b6382ecc03071ba6372806715b3454e4e1788b4e66b6910fab991c7e1  sdk/packages/core/src/runtime/command-policy/command-risk.ts
+251c4c068dd5475799d77390f528554bebf6e214a794c64c71e629f84beb03f0  sdk/packages/core/src/runtime/command-policy/command-policy-types.ts
 ff964c3cd62be0400e1a6e3d8aaec67ecb276abfb55bafdcbee76a1490bb8df0  sdk/packages/core/src/extensions/tools/ace02c2.authorization-lattice.witness.test.ts
 ad0205b09c07187256ab8eff2e3ec18fad03ff2c2e7484b6827532ce9265c5c3  sdk/packages/core/src/extensions/tools/ace02c1.exact-argv-authority.witness.test.ts
 26583657a6b2ade036ba0715600517b4ff281f47568651142182e8dffaa4f738  apps/vscode/src/sdk/__tests__/ace02c2.causal-receiving.witness.test.ts
@@ -28,4 +29,4 @@ b4be9d7d0ed7ed75f2efbe2031a7b3b66e40f871a08188292f70a114773fb922  .factory/evide
 0d53aa9ec4728baa7c826f6d6f32a8c189693328ca7c8810e78b32ba050ad5d5  .factory/evidence/ACT-CLINEMM-ACE-02-C2-AUTHORIZATION-LATTICE-AND-CAUSAL-RECEIVING-QUALIFICATION-01/w3/ace02c2-runtime-capture.jsonl
 6ca501f0732af336f8fb8f0f9249df8a06adae60aea4e7767bd565077f23bc93  .factory/evidence/ACT-CLINEMM-ACE-02-C2-AUTHORIZATION-LATTICE-AND-CAUSAL-RECEIVING-QUALIFICATION-01/w3/ace02c2-oracle-raw.txt
 0c1252adf284cc6de54433481d785f05f35566862f2559f6a170b2f4da2ad971  .factory/evidence/ACT-CLINEMM-ACE-02-C2-AUTHORIZATION-LATTICE-AND-CAUSAL-RECEIVING-QUALIFICATION-01/w3/ace02c2-oracle-run.json
-2435ff2f9ef9f1a61d9863a3f92269bf8f9351b923285cb573472c45d349e7b7  .factory/evidence/ACT-CLINEMM-ACE-02-C2-AUTHORIZATION-LATTICE-AND-CAUSAL-RECEIVING-QUALIFICATION-01/w4/w4-qualification.md
+b4ed290c81da7e6c7edaa291c4d3bd7a9ee4f6ef63d403c28b2d826f28172d99  .factory/evidence/ACT-CLINEMM-ACE-02-C2-AUTHORIZATION-LATTICE-AND-CAUSAL-RECEIVING-QUALIFICATION-01/w4/w4-qualification.md
