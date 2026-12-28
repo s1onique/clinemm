@@ -682,6 +682,16 @@ export default defineConfig({
 			// instance), the same posture as the OPD C3-C4/C3-C5/C5-C4 witnesses
 			// above.
 			"src/sdk/__tests__/opd01c9.accepted-owner-lifecycle.test.ts",
+			// ACT-CLINEMM-STQ-01-C3: the exact-production-capture qualification
+			// witness for the controlled non-success completion-commit
+			// eligibility repair. It drives the REAL coordinator/Elm authority
+			// whose import chain (`skill-exposure-report.ts`) needs the MPS-04
+			// `@cline/core` names that the BASE stub alias does not export, so
+			// it cannot load under this base config. It runs under
+			// `vitest.config.stq01c3.ts` (base config + that one alias fix).
+			// Excluded here to keep the base suite green, and mirrored in
+			// `tsconfig.json` exclude (the RBE01 invariant).
+			"src/sdk/__tests__/task-work-ledger.stale-terminal-qualification-dead-end01.c3.exact-capture.test.ts",
 		],
 		// Several suites lazily `await import()` their subject inside the first test
 		// (needed so vi.mock factories apply first). That import pulls in heavy

@@ -779,6 +779,11 @@
 		// path, so it needs the same justified incumbent deep-relative-witness
 		// exclusion (TS6059 in the base compile). Qualification domain ONLY; no
 		// production change and no assertion weakened or removed.
-		"src/sdk/aa0530c2c2c1.direct-authority-observed-rows.test.ts"
+		"src/sdk/aa0530c2c2c1.direct-authority-observed-rows.test.ts",
+		// ACT-CLINEMM-STQ-01-C3: the exact-production-capture qualification
+		// witness runs under `vitest.config.stq01c3.ts` (base config plus the
+		// MPS-04 `@cline/core` alias fix). Mirrors the BASE vitest config's
+		// exclude entry above (the RBE01 invariant keeps the two in sync).
+		"src/sdk/__tests__/task-work-ledger.stale-terminal-qualification-dead-end01.c3.exact-capture.test.ts"
 	]
 }

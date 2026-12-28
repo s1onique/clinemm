@@ -69,6 +69,7 @@ import {
 	// silent default-Authorize fallback.
 	type ElmCompletionAuthorityDecision,
 } from "./completion-authority-elm-authority"
+import { decideCompletionCommitEligibility } from "./completion-commit-eligibility"
 // ACT-CLINEMM-ELMIZE-P1-HELD-SET-PROGRESS-AUTHORITY01 (C5 / C6 / C7):
 // the held-set progress classification is a kernel concern. The
 // production seam (`enqueueCompletionContinuationIfHeld`) consults
@@ -1400,6 +1401,80 @@ export class SdkSessionEventCoordinator {
 		if (agentEvent.type !== "done") return undefined
 		const runId = (agentEvent as { runId?: unknown }).runId
 		return typeof runId === "string" && runId.length > 0 ? runId : undefined
+	}
+
+	/**
+	 * ACT-CLINEMM-STQ-01-C3 — ACCEPTED CONTROLLED NON-SUCCESS TERMINAL OUTCOME.
+	 *
+	 * TRUE iff the runtime's ACCEPTED terminal event for this turn classified the
+	 * run as ABANDONED (`done` reason "aborted"). `MessageTranslatorState`
+	 * records that classification (`setTurnInterrupted`) from the SAME accepted
+	 * terminal: the admission boundary rejects an unauthorized/stale terminal
+	 * BEFORE translation (C8 admission atomicity), and the flag is ASSIGNED per
+	 * `done` event, so it always describes THIS turn's accepted termination and
+	 * never a previous turn's.
+	 *
+	 * WHY THIS IS ELIGIBILITY AND NOT AUTHORITY: a committed completion-tool
+	 * report, a historical terminal ledger disposition and an Elm completion
+	 * authorization that sees no independent hold are NOT interchangeable with a
+	 * successful runtime outcome. An accepted controlled non-success outcome
+	 * must not acquire successful completion authority for the SAME execution
+	 * occurrence — neither at the immediate C10 commit (Site A) nor through the
+	 * deferred-completion barrier (Site B: no deposit, and no release).
+	 *
+	 * IDENTITY: the classification is turn-scoped, and the deferred barrier is
+	 * fenced on the SAME turn identity triple (`sessionId`, `taskId`, `epoch`)
+	 * that `reevaluateDeferredCompletionBarrier` already enforces, so a
+	 * superseded occurrence can neither lend its outcome to nor receive one from
+	 * another occurrence.
+	 *
+	 * NO NEW GRANT: this predicate can only WITHHOLD a completion commit; it
+	 * never authorizes one and never suppresses an incumbent hold.
+	 */
+	private acceptedControlledNonSuccessTerminalOutcome(): boolean {
+		return (
+			decideCompletionCommitEligibility({
+				acceptedControlledNonSuccessTerminalOutcome: this.options.messageTranslatorState.wasTurnInterrupted(),
+			}) === "withhold_accepted_non_success"
+		)
+	}
+
+	/**
+	 * ACT-CLINEMM-STQ-01-C3 — publish the EXISTING truthful unsuccessful phase
+	 * for an accepted interrupted (controlled non-success) terminal outcome.
+	 *
+	 * Reuses the incumbent `resumable` affordance and the incumbent writer id
+	 * (`session-event-turn-complete-interrupted-resumable`) — the exact effect
+	 * the interrupted-without-terminal-response branch publishes. The same
+	 * PHCF01 straggler posture applies: an ALREADY-COMMITTED authoritative
+	 * terminal phase is never clobbered, and the terminal occurrence must be
+	 * authorized against the accepted current owner (stale interrupted terminal
+	 * rejected). No new phase, writer, state or continuation is introduced.
+	 */
+	private publishInterruptedResumableForAcceptedOutcome(event: CoreSessionEvent): void {
+		const committedPhase = this.options.getTurnPhase?.()
+		const authoritativeTerminal =
+			committedPhase === "resumable" || committedPhase === "error" || committedPhase === "completed"
+		const interruptedOccurrence = this.options.messageTranslatorState.turnInterruptedOccurrence()
+		const occurrenceAuthorized = this.isTerminalOccurrenceAuthorized(
+			interruptedOccurrence ?? this.terminalEventOccurrence(event),
+		)
+		if (!authoritativeTerminal && occurrenceAuthorized) {
+			Logger.warn(
+				"[SdkController] accepted interrupted terminal outcome with a committed completion report; publishing resumable (not completed)",
+			)
+			this.options.setTurnPhase?.(
+				"resumable",
+				undefined,
+				"session-event-turn-complete-interrupted-resumable",
+				interruptedOccurrence,
+			)
+			this.bcbHoldResumablePublished = false
+		} else if (!authoritativeTerminal && !occurrenceAuthorized) {
+			Logger.warn(
+				"[SdkController] stale interrupted terminal rejected by accepted-owner authority; preserving current lifecycle",
+			)
+		}
 	}
 
 	/**
@@ -3737,6 +3812,29 @@ export class SdkSessionEventCoordinator {
 					epoch: currentEpoch,
 				},
 			})
+			this.deferredCompletionBarrier = undefined
+			this.bcbHoldResumablePublished = false
+			return
+		}
+		// ACT-CLINEMM-STQ-01-C3 — DEFERRED NON-RESURRECTION (Site B).
+		//
+		// The barrier marker passed the SAME turn identity fence above
+		// (`sessionId`, `taskId`, `epoch`), so the accepted terminal outcome
+		// classification describes the occurrence that OWNS this marker. An
+		// accepted controlled non-success outcome can never be released as a
+		// successful completion: the marker is DISCARDED without a phase write,
+		// a C10 capture or an authority-marker promotion. No deposit happens on
+		// the Site A path for such an occurrence either, so this is the
+		// defensive conservation fence for a marker that was deposited before
+		// the accepted outcome was classified. The incumbent owned-result
+		// consumption path is untouched: with the marker absent, the next
+		// re-evaluation reaches the existing marker-absent branch
+		// (`settleRequiredResultConsumption`).
+		if (this.acceptedControlledNonSuccessTerminalOutcome()) {
+			Logger.warn(
+				`[SdkController] held completion for session ${activeSession.sessionId} belongs to an accepted non-success terminal outcome; discarding the deferred marker (no successful completion)`,
+			)
+			this.recordCompletionAuthorityProvenance("held", "accepted_non_success_terminal_outcome")
 			this.deferredCompletionBarrier = undefined
 			this.bcbHoldResumablePublished = false
 			return
@@ -6600,6 +6698,27 @@ export class SdkSessionEventCoordinator {
 								// Monotonic, per-coordinator-instance. One C9 -> one submitId.
 								submitId: `submit-${activeSession.sessionId}-${++this.nextSubmitEventId}`,
 							})
+							// ACT-CLINEMM-STQ-01-C3 — COMPLETION-COMMIT ELIGIBILITY (Site A).
+							//
+							// The runtime's ACCEPTED terminal outcome for this turn is a
+							// controlled non-success (the run was abandoned). A committed
+							// completion-tool report, the C9 submission observation and an
+							// Elm authorization that sees no independent hold do NOT turn
+							// an abandoned run into a successful completion. For THIS
+							// occurrence: no successful phase write, no C10 commit capture,
+							// no authority-marker promotion and no deferred-completion
+							// marker (the hold predicates below are never reached, so a
+							// non-success occurrence cannot deposit a marker that could
+							// later release). The truthful existing `resumable` phase is
+							// published instead and the report content stays as
+							// non-success history. This predicate can only WITHHOLD a
+							// completion commit — genuine success and every incumbent
+							// hold are unchanged.
+							if (this.acceptedControlledNonSuccessTerminalOutcome()) {
+								this.recordCompletionAuthorityProvenance("held", "accepted_non_success_terminal_outcome")
+								this.publishInterruptedResumableForAcceptedOutcome(event)
+								return
+							}
 							// ACT-CLINEMM-LONG-HORIZON-TASK-QUIESCENCE-COMPLETION-BARRIER01:
 							// Completion-barrier guard. The completion commit is HELD iff
 							// an outstanding autonomous obligation exists for the active
