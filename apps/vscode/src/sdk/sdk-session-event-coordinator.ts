@@ -6681,7 +6681,16 @@ export class SdkSessionEventCoordinator {
 						// completion_result as the user-visible terminal content. The
 						// translator sets terminalResponseCommittedThisTurn at the completion
 						// tool's content_end; if it didn't, refuse the promotion.
-						if (this.options.messageTranslatorState.wasTerminalResponseCommittedThisTurn()) {
+						//
+						// ACT-CLINEMM-STQ-01-C4 — TERMINAL-EVENT EPILOGUE CONSERVATION.
+						// The label lets the accepted controlled non-success branch
+						// below skip ONLY the successful-completion-commit body (the
+						// C3 eligibility fence) so control still reaches the COMMON
+						// terminal-event epilogue of this method (`setRunning(false)`,
+						// usage / duration persistence and `postStateToWebview`). The
+						// C3 fence used a bare `return`, which also discarded that
+						// shared epilogue for the accepted occurrence.
+						terminalResponseCommit: if (this.options.messageTranslatorState.wasTerminalResponseCommittedThisTurn()) {
 							// ACT-CLINEMM-LONG-HORIZON-CONTINUATION-CARDINALITY-AUTHORITY01:
 							// C9 — submit_and_exit_seen capture. Fires when the
 							// completion tool's terminal response was committed
@@ -6717,7 +6726,14 @@ export class SdkSessionEventCoordinator {
 							if (this.acceptedControlledNonSuccessTerminalOutcome()) {
 								this.recordCompletionAuthorityProvenance("held", "accepted_non_success_terminal_outcome")
 								this.publishInterruptedResumableForAcceptedOutcome(event)
-								return
+								// ACT-CLINEMM-STQ-01-C4 — withhold ONLY the successful-
+								// completion-commit body below; FALL THROUGH to the COMMON
+								// terminal-event epilogue of this method so the accepted
+								// occurrence still clears running state, persists its
+								// duration accounting and publishes its state. This can
+								// never grant `completed`: the commit body is skipped and
+								// the shared epilogue itself performs no phase write.
+								break terminalResponseCommit
 							}
 							// ACT-CLINEMM-LONG-HORIZON-TASK-QUIESCENCE-COMPLETION-BARRIER01:
 							// Completion-barrier guard. The completion commit is HELD iff

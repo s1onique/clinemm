@@ -692,6 +692,20 @@ export default defineConfig({
 			// Excluded here to keep the base suite green, and mirrored in
 			// `tsconfig.json` exclude (the RBE01 invariant).
 			"src/sdk/__tests__/task-work-ledger.stale-terminal-qualification-dead-end01.c3.exact-capture.test.ts",
+			// ACT-CLINEMM-STQ-01-C4: the terminal-event epilogue conservation
+			// witness reuses the SAME real connected host as the C3
+			// exact-production-capture witness (real coordinator / compiled Elm
+			// authority whose import chain needs the MPS-04 `@cline/core` names
+			// the BASE stub alias does not export), so it runs under
+			// `vitest.config.stq01c3.ts` (base config + that one alias fix)
+			// exactly as the C3 witness does. Mirrored in `tsconfig.json`
+			// exclude (the RBE01 invariant).
+			"src/sdk/__tests__/task-work-ledger.terminal-epilogue-conservation01.c4.w1.test.ts",
+			// ACT-CLINEMM-STQ-01-C4 W2: the owned-result consumption witness
+			// consults the REAL compiled E3.1 deferred-completion-barrier Elm
+			// kernel through the same `@cline/core` alias route. Mirrored in
+			// `tsconfig.json` exclude (the RBE01 invariant).
+			"src/sdk/__tests__/task-work-ledger.owned-result-consumption01.c4.w2.test.ts",
 		],
 		// Several suites lazily `await import()` their subject inside the first test
 		// (needed so vi.mock factories apply first). That import pulls in heavy

@@ -791,6 +791,17 @@
 		// witness runs under `vitest.config.stq01c3.ts` (base config plus the
 		// MPS-04 `@cline/core` alias fix). Mirrors the BASE vitest config's
 		// exclude entry above (the RBE01 invariant keeps the two in sync).
-		"src/sdk/__tests__/task-work-ledger.stale-terminal-qualification-dead-end01.c3.exact-capture.test.ts"
+		"src/sdk/__tests__/task-work-ledger.stale-terminal-qualification-dead-end01.c3.exact-capture.test.ts",
+		// ACT-CLINEMM-STQ-01-C4: the terminal-event epilogue conservation
+		// witness runs under the same `vitest.config.stq01c3.ts` route (base
+		// config plus the MPS-04 `@cline/core` alias fix). Mirrors the BASE
+		// vitest config's exclude entry above (the RBE01 invariant keeps the
+		// two in sync).
+		"src/sdk/__tests__/task-work-ledger.terminal-epilogue-conservation01.c4.w1.test.ts",
+		// ACT-CLINEMM-STQ-01-C4 W2: the owned-result consumption witness runs
+		// under the same `vitest.config.stq01c3.ts` route. Mirrors the BASE
+		// vitest config's exclude entry above (the RBE01 invariant keeps the
+		// two in sync).
+		"src/sdk/__tests__/task-work-ledger.owned-result-consumption01.c4.w2.test.ts"
 	]
 }
