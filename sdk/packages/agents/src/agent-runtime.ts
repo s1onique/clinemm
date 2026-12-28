@@ -9675,6 +9675,12 @@ export class AgentRuntime {
 				metadata: { modelRequestId: this.modelRequestId },
 			}),
 		};
+		// ACT-CLINEMM-MPS-04-C3 (I2): the PROVIDER-SUBMISSION observation. It
+		// runs HERE — after preparation (compaction, `beforeModel` transforms,
+		// budget) and after `this.modelRequestId` bound THIS provider attempt —
+		// because a prepared request can still be discarded without ever being
+		// submitted. Failure-isolated and producer-guarded.
+		this.observeProviderSubmission(request);
 		this.captureTaskLifecycle(TASK_PROVIDER_REQUEST_STARTED_EVENT, {
 			durationMs: getTaskLifecycleDurationMs(),
 			phase: "provider_request_started",
@@ -12803,6 +12809,92 @@ export class AgentRuntime {
 			}
 		} catch {
 			// Failure isolation.
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-MPS-04-C3 (I2) — report the PROVIDER-SUBMISSION boundary.
+	 *
+	 * Called where the prepared request is ACTUALLY ISSUED: after compaction,
+	 * after every `beforeModel` transform, after the budget and after the
+	 * provider-ATTEMPT identity (`modelRequestId`) is bound. `observeProviderReady`
+	 * describes PREPARATION only; a prepared request can still be discarded
+	 * (abort, steer, throw) without the provider ever being asked to serve it,
+	 * so material exposure is observed HERE and nowhere earlier.
+	 *
+	 * For the FINAL provider-visible projection it reports, per provider-visible
+	 * tool result, the originating `tool_use_id` and the SHA-256 of the EXACT
+	 * content string bound for the provider. A digest of the exact bytes is
+	 * evidence that it is the SAME MATERIAL; an equal LENGTH is not. A body that
+	 * is not an exact string is counted as UNDIGESTED rather than serialized
+	 * into a look-alike digest.
+	 *
+	 * Only identities, counts and digests leave this method — never content,
+	 * never the prompt, never an argument, path or credential. Bounded and
+	 * failure-isolated.
+	 */
+	private observeProviderSubmission(request: {
+		messages: readonly AgentMessage[];
+		systemPrompt?: string;
+	}): void {
+		const sink = this.config.modelBehaviorTraceSink;
+		if (!sink?.onProviderSubmission) {
+			return;
+		}
+		try {
+			const maxToolResults = 64;
+			const maxDigestBytes = 1_048_576;
+			const providerMessages = toProviderVisibleMessages(request.messages);
+			const toolResults: Array<{
+				toolUseId: string;
+				contentDigest: string;
+				contentBytes: number;
+			}> = [];
+			let digestBytes = 0;
+			let truncated = 0;
+			let undigested = 0;
+			for (const message of providerMessages) {
+				const content = message.content;
+				if (typeof content === "string") {
+					continue;
+				}
+				for (const part of content) {
+					if (part.type !== "tool_result") {
+						continue;
+					}
+					if (typeof part.content !== "string") {
+						undigested += 1;
+						continue;
+					}
+					const bytes = getOutputSize(part.content);
+					if (
+						toolResults.length >= maxToolResults ||
+						digestBytes + bytes > maxDigestBytes
+					) {
+						truncated += 1;
+						continue;
+					}
+					digestBytes += bytes;
+					toolResults.push({
+						toolUseId: part.tool_use_id,
+						contentDigest: sha256Hex(part.content),
+						contentBytes: bytes,
+					});
+				}
+			}
+			// Invoked as a METHOD so a stateful adapter keeps its receiver.
+			sink.onProviderSubmission({
+				...this.modelBehaviorTraceIdentity(),
+				payload: {
+					providerMessageCount: providerMessages.length,
+					toolResults,
+					toolResultDigestTruncatedCount: truncated,
+					toolResultUndigestedCount: undigested,
+				},
+			});
+		} catch {
+			// Failure isolation: an observation fault never changes the request,
+			// the provider call, or the run.
 		}
 	}
 

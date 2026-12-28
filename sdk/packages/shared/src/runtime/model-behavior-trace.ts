@@ -2875,6 +2875,25 @@ export interface ModelBehaviorTraceSink {
 	 */
 	onProviderReady?: (observation: ModelBehaviorTraceObservation) => void;
 	/**
+	 * ACT-CLINEMM-MPS-04-C3 (I2) — the PROVIDER-SUBMISSION boundary.
+	 *
+	 * Reported where the provider request is ACTUALLY ISSUED: after preparation
+	 * (compaction, every `beforeModel` transform and the budget) AND after the
+	 * provider-ATTEMPT identity is bound, immediately before the stream is
+	 * opened.
+	 *
+	 * `onProviderReady` is PREPARATION. A prepared request can still be
+	 * discarded (a throw, a steer, an abort) without ever being submitted, so
+	 * preparation is NOT evidence that the provider was asked to serve the
+	 * material. Only this boundary is.
+	 *
+	 * The payload carries the exact-content DIGEST of each PROVIDER-VISIBLE
+	 * tool result keyed by its originating `tool_use_id`, together with the
+	 * provider-attempt and preparation identities. NEVER any content, prompt,
+	 * argument, path or credential.
+	 */
+	onProviderSubmission?: (observation: ModelBehaviorTraceObservation) => void;
+	/**
 	 * ACT-CLINEMM-MODEL-BEHAVIOR-EDIT-EFFICIENCY-TRACE01.
 	 *
 	 * A native edit was REQUESTED by the model.
