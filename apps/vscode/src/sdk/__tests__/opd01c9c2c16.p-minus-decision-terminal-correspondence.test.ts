@@ -232,7 +232,6 @@ import { StateManager } from "@/core/storage/StateManager"
 import { HostProvider } from "@/hosts/host-provider"
 import { Controller } from "../SdkController"
 
-
 const RUNTIME_EVENT_ADAPTER_SOURCE = resolveNodePath(
 	__dirname,
 	"../../../../../sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts",
@@ -405,7 +404,6 @@ function authorityListeners(): number {
 	return ids.size
 }
 
-
 class GatedScriptedModel implements AgentModel {
 	readonly requests: AgentModelRequest[] = []
 	constructor(
@@ -563,7 +561,6 @@ interface C16Snapshot {
 	phaseOnlyTerminalWrites: number
 }
 
-
 interface CaptureContext {
 	controller: Controller
 	writes: CommittedWrite[]
@@ -635,10 +632,7 @@ const EFFECTIVE_TERMINAL_BRANCHES: ReadonlyMap<string, { phase: string; branch: 
 		{ phase: "awaiting_followup", branch: "ordinary-awaiting-followup" },
 	],
 	["session-event-turn-complete-interrupted-resumable", { phase: "resumable", branch: "interrupted-resumable" }],
-	[
-		"session-event-turn-complete-containment-failed-resumable",
-		{ phase: "resumable", branch: "containment-failed-resumable" },
-	],
+	["session-event-turn-complete-containment-failed-resumable", { phase: "resumable", branch: "containment-failed-resumable" }],
 	["session-event-turn-complete-error", { phase: "error", branch: "error" }],
 ])
 
@@ -735,9 +729,7 @@ function captureSnapshot(ctx: CaptureContext): C16Snapshot {
 		deniedTool: deniedToolOf(producer),
 		admit: verdicts.length === 0 ? "none" : verdicts.some((v) => v.authorized) ? "admitted" : "rejected",
 		settlements: effective.length,
-		settledWriters: effective
-			.map((w) => w.writer)
-			.join(","),
+		settledWriters: effective.map((w) => w.writer).join(","),
 		iterationsStarted: occurrenceKnown ? emittedStartFor(occurrence) : 0,
 		dispatchStart: sessionHostDouble.start.mock.calls.length,
 		dispatchSend: sessionHostDouble.send.mock.calls.length,
@@ -850,10 +842,6 @@ const C16_ROSTER_ORDER = [
 	"C16_NEG_08_SETTLED",
 ] as const
 
-function orderedRoster(rows: Array<{ id: string; snapshot: C16Snapshot }>): Array<{ id: string; snapshot: C16Snapshot }> {
-	return C16_ROSTER_ORDER.flatMap((id) => rows.filter((row) => row.id === id))
-}
-
 /**
  * ACT-CLINEMM-OPD-01-C9-C2-C17 P1.3 — CHRONOLOGICAL, DUPLICATE-AWARE roster
  * validation. The predecessor `orderedRoster` used `flatMap`+`filter`, which
@@ -908,7 +896,6 @@ function validateChronologicalRoster(raw: {
 	// Emit the VERY SAME rows — no reordering, no filtering, no reconstruction.
 	return { ok: true, rows: [...rows] }
 }
-
 
 // =====================================================================
 // THE BOUNDED C16 P− TRACE OVER THE REAL PRODUCTION ROUTE
@@ -1099,7 +1086,7 @@ async function runC16Trace(): Promise<C16Trace> {
 			boundaryRowOrdinals.push(++captureSeq)
 			return snapshot
 		}
-		onCommittedWrite = (write) => {
+		onCommittedWrite = (_write) => {
 			// P1.3: NOT `TERMINAL_PHASES.has(phase)`. A settlement row is emitted
 			// only for a SOURCE-MAPPED effective terminal-authority publication
 			// that is bound to the occurrence the coordinator ACTUALLY admitted.
@@ -1117,7 +1104,6 @@ async function runC16Trace(): Promise<C16Trace> {
 		expect(typeof actualSessionId).toBe("string")
 
 		boundaryRow("C16_NEG_01_ACTIVATED")
-
 
 		const Adapter = await loadRuntimeEventAdapter()
 		const adapter = new Adapter()
@@ -1216,12 +1202,8 @@ async function runC16Trace(): Promise<C16Trace> {
 							approvedType: "boolean",
 							...(typeof result?.reason === "string" ? { reason: result.reason } : {}),
 							...(typeof result?.decision?.kind === "string" ? { decisionKind: result.decision.kind } : {}),
-							...(typeof result?.decision?.reason === "string"
-								? { decisionReason: result.decision.reason }
-								: {}),
-							...(typeof result?.decision?.source === "string"
-								? { decisionSource: result.decision.source }
-								: {}),
+							...(typeof result?.decision?.reason === "string" ? { decisionReason: result.decision.reason } : {}),
+							...(typeof result?.decision?.source === "string" ? { decisionSource: result.decision.source } : {}),
 							resolutionCount: approvalResults.length + 1,
 							...(mintedRef.id !== undefined ? { approvalRequestId: mintedRef.id } : {}),
 							...(typeof requestRecord.toolCallId === "string" ? { toolCallId: requestRecord.toolCallId } : {}),
@@ -1259,7 +1241,13 @@ async function runC16Trace(): Promise<C16Trace> {
 				// an unauthorized terminal binds nothing.
 				if (authorized) admittedOccurrenceRef.value = incomingOccurrence
 				boundaryRow("C16_NEG_07_TERMINAL_ADMITTED")
-				return originalObserveTerminalAdmission.call(coordinator, sessionId, incomingOccurrence, authorized, terminalEvent)
+				return originalObserveTerminalAdmission.call(
+					coordinator,
+					sessionId,
+					incomingOccurrence,
+					authorized,
+					terminalEvent,
+				)
 			}
 			restoreTerminalAdmissionObserver = () => {
 				coordinatorInternals.observeTerminalOccurrenceAdmission = originalObserveTerminalAdmission
@@ -1310,17 +1298,12 @@ async function runC16Trace(): Promise<C16Trace> {
 				const eventIteration = typeof finished.iteration === "number" ? finished.iteration : -1
 				const eventToolCallId =
 					typeof finished.toolCall?.toolCallId === "string" ? finished.toolCall.toolCallId : undefined
-				const eventToolName =
-					typeof finished.toolCall?.toolName === "string" ? finished.toolCall.toolName : undefined
+				const eventToolName = typeof finished.toolCall?.toolName === "string" ? finished.toolCall.toolName : undefined
 				const message = finished.message
-				const content = Array.isArray(message?.content)
-					? (message?.content as Array<Record<string, unknown>>)
-					: []
+				const content = Array.isArray(message?.content) ? (message?.content as Array<Record<string, unknown>>) : []
 				const toolResultParts = content.filter(
 					(part) =>
-						part?.type === "tool-result" &&
-						part?.toolCallId === eventToolCallId &&
-						part?.toolName === eventToolName,
+						part?.type === "tool-result" && part?.toolCallId === eventToolCallId && part?.toolName === eventToolName,
 				)
 				// Correlate against the tool identity the runtime ACTUALLY asked
 				// approval for (never the literal name alone), and against the
@@ -1401,10 +1384,7 @@ async function runC16Trace(): Promise<C16Trace> {
 			send: sessionHostDouble.send.mock.calls.length,
 		}
 		await controller.askResponse(undefined, undefined, undefined, mintedRef.id)
-		await waitFor(
-			() => approvalResults.length > 0 || approvalRejection !== undefined,
-			"the ACTUAL resolved approval result",
-		)
+		await waitFor(() => approvalResults.length > 0 || approvalRejection !== undefined, "the ACTUAL resolved approval result")
 		await boundedDrain()
 		hostDispatchAfter = {
 			start: sessionHostDouble.start.mock.calls.length,
@@ -1460,7 +1440,10 @@ async function runC16Trace(): Promise<C16Trace> {
 		const frozenAdmittedOccurrence = admittedOccurrenceRef.value
 		const frozenRunId = occurrenceRef.id
 		const frozenEffective = effectiveSettlements(frozenWrites, frozenRunId, frozenAdmittedOccurrence)
-		const frozenRoster = { rows: boundaryRows.map((r) => ({ id: r.id, snapshot: r.snapshot })), rawOrdinals: [...boundaryRowOrdinals] }
+		const frozenRoster = {
+			rows: boundaryRows.map((r) => ({ id: r.id, snapshot: r.snapshot })),
+			rawOrdinals: [...boundaryRowOrdinals],
+		}
 
 		// ---- CLEANUP (outside the measured window) ----
 		sessionHostDouble.deliver = ORIGINAL_DELIVER
@@ -1548,8 +1531,6 @@ async function runC16Trace(): Promise<C16Trace> {
 		sessionHostDouble.state.noOpSubscribe = false
 	}
 }
-
-
 
 let isolatedHomeDir: string
 
