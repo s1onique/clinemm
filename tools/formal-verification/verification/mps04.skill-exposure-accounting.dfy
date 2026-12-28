@@ -680,6 +680,16 @@ lemma V1_UnattachedRouteIsUnavailable(s: V1Scope, route: Route, metric: Metric)
 {
 }
 
+/**
+ * C5/W3 — the RECEIVED report publishes its per-(route, metric) rows ONLY when
+ * the window is complete OR observed-exact; an unavailable window carries NO
+ * rows (honest null, never a fabricated zero). Mirrors production
+ * reportFromSnapshot's `unavailable ? EMPTY_METRIC_COVERAGE : rows` rule.
+ */
+function ReportPublishesRows(s: V1Scope): bool {
+  WindowComplete(s) || ObservedWindowExact(s)
+}
+
 /** Record ONE bounded submission-loss reason on one (route, metric) row. */
 function RecordLoss(s: V1Scope, route: Route, metric: Metric, reason: Reason): V1Scope {
   var key := MetricKey(route, metric);

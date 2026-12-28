@@ -33,6 +33,11 @@ import {
 	skillExposureWindowFacts,
 	releaseSkillExposureCoverage,
 } from "../../../apps/vscode/src/sdk/skill-exposure-coverage.ts";
+import {
+	beginSkillExposureWindow,
+	attachSkillExposureRouteObserver,
+	cutHostSkillExposureReportForSession,
+} from "../../../apps/vscode/src/sdk/skill-exposure-report.ts";
 
 /** The row family a case belongs to (each has its own exact grammar). */
 export type CaseKind = "counts" | "coverage" | "frozen" | "v1";
@@ -64,6 +69,9 @@ export const REGISTERED_ROSTER: readonly { readonly key: string; readonly kind: 
 	{ key: "V04", kind: "v1" },
 	{ key: "V05", kind: "v1" },
 	{ key: "V06", kind: "v1" },
+	{ key: "R01", kind: "v1" },
+	{ key: "R02", kind: "v1" },
+	{ key: "R03", kind: "v1" },
 ];
 
 /** The registered case keys, in roster order. */
@@ -152,10 +160,56 @@ function productionV1Row(name: string): string {
 	].join("|");
 }
 
+/** Drive the REAL host-owned observation window for one receiving case. */
+function driveReceivingCase(name: string, sessionId: string): void {
+	beginSkillExposureWindow(sessionId);
+	switch (name) {
+		case "R01":
+			attachSkillExposureRouteObserver(sessionId, "direct");
+			attachSkillExposureRouteObserver(sessionId, "user-expansion");
+			return;
+		case "R02":
+			attachSkillExposureRouteObserver(sessionId, "direct");
+			return;
+		case "R03":
+			attachSkillExposureRouteObserver(sessionId, "direct");
+			attachSkillExposureRouteObserver(sessionId, "user-expansion");
+			recordSkillExposureMetricLoss(sessionId, "direct", "submitted-exposure", "SUBMISSION_DIGEST_LOSS");
+			return;
+		default:
+			throw new Error(`unregistered receiving case ${name}`);
+	}
+}
+
+/**
+ * The canonical CONNECTED-RECEIVING row: drives the REAL host-owned terminal
+ * cut (`cutHostSkillExposureReportForSession`) and renders the RECEIVED
+ * report's own `metricCoverage` + window facts in the SAME token grammar as the
+ * verified Dafny oracle. This links the compiled oracle to the received
+ * structured report, not merely to the coverage authority's internal projection.
+ */
+function productionReceivingRow(name: string): string {
+	const sessionId = `R:${name}`;
+	releaseSkillExposureCoverage(sessionId);
+	driveReceivingCase(name, sessionId);
+	const facts = skillExposureWindowFacts(sessionId);
+	const receipt = cutHostSkillExposureReportForSession(sessionId);
+	const rows = receipt.metricCoverage
+		.map((row) => [row.route, row.metric, row.coverage, row.reason].join("/"))
+		.join(";");
+	return [
+		name,
+		boolName(facts.windowComplete),
+		boolName(facts.observedWindowExact),
+		boolName(facts.observedSubsetAvailable),
+		rows,
+	].join("|");
+}
+
 function productionRow(name: string): string {
 	const kind = KIND_BY_KEY.get(name);
 	if (kind === undefined) throw new Error(`unregistered case ${name}`);
-	if (kind === "v1") return productionV1Row(name);
+	if (kind === "v1") return name.startsWith("R") ? productionReceivingRow(name) : productionV1Row(name);
 	const accumulator = new SkillExposureAccumulator(SCOPE);
 	driveCase(name, accumulator);
 	const snapshot = accumulator.project();

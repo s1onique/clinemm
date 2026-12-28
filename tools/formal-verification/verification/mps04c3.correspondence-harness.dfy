@@ -160,6 +160,35 @@ method EmitV1(name: string, s: V1Scope, routesInOrder: seq<Route>)
     BoolName(ObservedSubsetAvailable(s)), "|", rows, "\n";
 }
 
+/**
+ * Emit ONE canonical RECEIVED-report coverage row: same token grammar as
+ * EmitV1, but the row list is DROPPED when the received report would be
+ * unavailable (neither complete nor observed-exact), mirroring production
+ * reportFromSnapshot's honest-null rule.
+ */
+method EmitReceiving(name: string, s: V1Scope, routesInOrder: seq<Route>)
+{
+  var rows := "";
+  if ReportPublishesRows(s) {
+    for i := 0 to |routesInOrder| {
+      var route := routesInOrder[i];
+      for j := 0 to 4 {
+        var metric: Metric :=
+          if j == 0 then MDiscovery
+          else if j == 1 then MInvocation
+          else if j == 2 then MLoad
+          else MSubmittedExposure;
+        var token := RouteName(route) + "/" + MetricName(metric) + "/" +
+          StateName(RowState(s, route, metric)) + "/" + ReasonName(RowReason(s, route, metric));
+        if rows != "" { rows := rows + ";"; }
+        rows := rows + token;
+      }
+    }
+  }
+  print name, "|", BoolName(WindowComplete(s)), "|", BoolName(ObservedWindowExact(s)), "|",
+    BoolName(ObservedSubsetAvailable(s)), "|", rows, "\n";
+}
+
 method Main()
 {
   // C01 — the empty observation window: every count is zero and discovery was
@@ -251,4 +280,23 @@ method Main()
   EmitV1("V06",
     V1Scope({Direct}, {Direct}, {MetricKey(Direct, MSubmittedExposure)}, map[]),
     [Direct]);
+
+  // ---- C5/W3 — CONNECTED RECEIVING correspondence (host-owned cut) --------
+  // The host path declares BOTH applicable routes; the runner drives the REAL
+  // cutHostSkillExposureReportForSession and compares the RECEIVED report's
+  // metricCoverage against these oracle rows.
+
+  // R01 — host declares both routes, attach both, no loss.
+  EmitReceiving("R01", V1Scope({Direct, UserExpansion}, {Direct, UserExpansion}, {}, map[]),
+    [Direct, UserExpansion]);
+
+  // R02 — host declares both routes, attach DIRECT only (trusted route unattached).
+  EmitReceiving("R02", V1Scope({Direct, UserExpansion}, {Direct}, {}, map[]),
+    [Direct, UserExpansion]);
+
+  // R03 — host declares both routes, attach both, DIRECT submitted-exposure loss.
+  EmitReceiving("R03",
+    V1Scope({Direct, UserExpansion}, {Direct, UserExpansion}, {},
+      map[MetricKey(Direct, MSubmittedExposure) := SubmissionDigestLoss]),
+    [Direct, UserExpansion]);
 }
