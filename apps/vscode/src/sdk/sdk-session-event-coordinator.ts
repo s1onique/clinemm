@@ -146,6 +146,7 @@ import { PROVIDER_FAILURE_ERROR_TYPE, PROVIDER_FAILURE_PHASE, type ProviderFailu
 import type { SdkMessageCoordinator } from "./sdk-message-coordinator"
 import type { SdkSessionLifecycle } from "./sdk-session-lifecycle"
 import type { SdkTaskHistory } from "./sdk-task-history"
+import { resolveSkillExposureReportForSession } from "./skill-exposure-report"
 import type { TaskProxy } from "./task-proxy"
 import { resolveTerminalTelemetryReportForSession } from "./task-work-ledger/session-host"
 // ACT-CLINEMM-OPD-01-C8-C1-C1-TERMINAL-PRODUCER-ATTRIBUTION-CAPTURE-01:
@@ -2757,6 +2758,18 @@ export class SdkSessionEventCoordinator {
 		const telemetryReport = this.resolveTerminalTelemetryReportForPromotion()
 		if (telemetryReport !== undefined) {
 			promoted.terminalTelemetryReport = telemetryReport
+		}
+		// ACT-CLINEMM-MPS-04: the HOST-GENERATED, bounded, deterministic
+		// skill-exposure section. An INDEPENDENT OPTIONAL sibling of the ledger
+		// telemetry (it does NOT require TWL to be active) and never part of
+		// `text`, so the model's report stays byte-identical. Reading the
+		// session-keyed registry is synchronous and pure; the resolver NEVER
+		// throws, so a broken observer can never change this task's outcome.
+		try {
+			const scope = this.options.sessions.getActiveSession()?.sessionId
+			promoted.skillExposureReport = resolveSkillExposureReportForSession(scope)
+		} catch {
+			// Observation MUST NOT change any outcome.
 		}
 		// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
 		//

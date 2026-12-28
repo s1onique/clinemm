@@ -315,6 +315,28 @@ export {
 	WORKFLOWS_CONFIG_DIRECTORY_NAME,
 } from "./extensions/config";
 export {
+	createUserInstructionSkillsExecutor,
+	renderSkillExposureSection,
+	sha256HexUtf8,
+	SKILL_ATTEMPT_OUTCOMES,
+	SKILL_EXPOSURE_LIMITS,
+	SKILL_EXPOSURE_SCHEMA_VERSION,
+	SKILL_EXPOSURE_SECTION_HEADING,
+	SkillExposureAccumulator,
+	SkillExposureRegistry,
+	skillVersionKey,
+	type SkillAttemptOutcome,
+	type SkillExposureCoverage,
+	type SkillExposureLimits,
+	type SkillExposureRoute,
+	type SkillExposureSnapshot,
+	type SkillExposureVersionRow,
+	type SkillInvocationOrigin,
+	type SkillInvocationObservation,
+	type SkillInvocationObserver,
+	type SkillMaterialVersion,
+} from "./extensions/config";
+export {
 	type AuthorizeMcpServerOAuthOptions,
 	type AuthorizeMcpServerOAuthResult,
 	augmentMcpTimeoutError,

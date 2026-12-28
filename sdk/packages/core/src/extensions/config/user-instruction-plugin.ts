@@ -7,6 +7,12 @@ import {
 } from "../tools";
 import { listAvailableRuntimeCommandsFromWatcher } from "./runtime-commands";
 import {
+	sha256HexUtf8,
+	type SkillAttemptOutcome,
+	type SkillExposureRoute,
+	type SkillMaterialVersion,
+} from "./skill-exposure-telemetry";
+import {
 	isSkillModelAdmissible,
 	isUserOnlySkillInvocation,
 	type SkillInvocationMode,
@@ -260,27 +266,118 @@ function resolveSkillRecord(
 	};
 }
 
+/**
+ * ACT-CLINEMM-MPS-04: classify the OUTCOME of one resolution WITHOUT touching
+ * the incumbent text. Returns the canonical id on a successful resolution so a
+ * caller can bind a material version, and the classified attempt outcome
+ * otherwise. The error text is produced by the EXISTING path and never parsed.
+ */
+function classifyResolution(
+	resolved: { id: string; skill: SkillConfig } | { error: string },
+): { outcome: SkillAttemptOutcome; id?: string; skill?: SkillConfig } {
+	if (!("error" in resolved)) {
+		return { outcome: "selected", id: resolved.id, skill: resolved.skill };
+	}
+	const text = resolved.error;
+	if (text.includes("available only through an explicit user invocation")) {
+		return { outcome: "denied-user-only" };
+	}
+	if (text.includes("is ambiguous")) {
+		return { outcome: "ambiguous" };
+	}
+	if (text.includes("is configured but disabled")) {
+		return { outcome: "disabled" };
+	}
+	if (text.includes("not found") || text.includes("No skills are currently available")) {
+		return { outcome: "not-found" };
+	}
+	return { outcome: "failed" };
+}
+
+/** The source category of a skill record for the material version identity. */
+function skillSourceCategory(skill: SkillConfig): string {
+	return skill.source?.type === "agent-plugin" ? "agent-plugin" : "native";
+}
+
+/**
+ * ACT-CLINEMM-MPS-04: the OPTIONAL observation sink for the skills executor.
+ *
+ * It is purely additive: recording an attempt or a load NEVER changes the text
+ * the executor returns and NEVER throws into the tool call. When no observer is
+ * supplied the executive behaviour is byte-identical to the incumbent path.
+ */
+export interface SkillInvocationObservation {
+	readonly origin: "model" | "user";
+	readonly route: SkillExposureRoute;
+	readonly attemptId?: string;
+	readonly outcome: SkillAttemptOutcome;
+	readonly version?: SkillMaterialVersion;
+}
+
+export interface SkillInvocationObserver {
+	observedAttempt(input: SkillInvocationObservation): void;
+	observedLoad(input: { readonly version: SkillMaterialVersion }): void;
+}
+
 export function createUserInstructionSkillsExecutor(
 	watcher: UserInstructionConfigWatcher,
 	watcherReady: Promise<void> = Promise.resolve(),
 	allowedSkillNames?: ReadonlyArray<string>,
+	observer?: SkillInvocationObserver,
 ): SkillsExecutorWithMetadata {
 	const runningSkills = new Set<string>();
+	const recordSafely = (fn: () => void): void => {
+		try {
+			fn();
+		} catch {
+			// Observational telemetry MUST NOT change the tool outcome.
+		}
+	};
 	const executor: SkillsExecutorWithMetadata = (async (skillName, args) => {
 		await watcherReady;
 		const resolved = resolveSkillRecord(watcher, skillName, allowedSkillNames);
+		const classified = classifyResolution(resolved);
 		if ("error" in resolved) {
+			recordSafely(() =>
+				observer?.observedAttempt({
+					origin: "model",
+					route: "direct",
+					outcome: classified.outcome,
+				}),
+			);
 			return resolved.error;
 		}
 
 		const { id, skill } = resolved;
+		const version: SkillMaterialVersion = {
+			id,
+			source: skillSourceCategory(skill),
+			digest: sha256HexUtf8(skill.instructions ?? ""),
+		};
 		if (runningSkills.has(id)) {
+			recordSafely(() =>
+				observer?.observedAttempt({
+					origin: "model",
+					route: "direct",
+					outcome: "already-running",
+				}),
+			);
 			return `Skill "${skill.name}" is already running.`;
 		}
 
 		runningSkills.add(id);
 		try {
-			return formatSkillInvocation(skill, args);
+			const material = formatSkillInvocation(skill, args);
+			recordSafely(() => {
+				observer?.observedAttempt({
+					origin: "model",
+					route: "direct",
+					outcome: "selected",
+					version,
+				});
+				observer?.observedLoad({ version });
+			});
+			return material;
 		} finally {
 			runningSkills.delete(id);
 		}

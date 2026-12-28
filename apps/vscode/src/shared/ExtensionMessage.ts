@@ -1638,6 +1638,49 @@ export type ClineTerminalTelemetryRuntimeOutcome = "completed" | "aborted" | "fa
  * The model can neither omit nor fabricate these values, and the section
  * costs no additional inference.
  */
+/**
+ * ACT-CLINEMM-MPS-04-DETERMINISTIC-SKILL-EXPOSURE-AND-COMPLETION-TELEMETRY-01:
+ *
+ * The HOST-GENERATED, bounded, deterministic skill-exposure section of the task
+ * completion report.
+ *
+ * It is a SEPARATE, INDEPENDENT, OPTIONAL sibling field — NOT part of the TWL
+ * ledger report and NOT part of the model-authored `text`:
+ *
+ *   - `markdown` is produced by the HOST from a validated, deterministic
+ *     structured snapshot. It is never model-authored and never round-tripped to
+ *     the provider, so the model's report and every provider-bound message stay
+ *     byte-identical.
+ *   - it is OBSERVATIONAL, never completion authority: nothing here can block,
+ *     gate, delay or alter a completion.
+ *   - `coverage: "unavailable"` is NEVER a zero — it means no trustworthy
+ *     observation was established for this scope, and the snapshot carries no
+ *     counts.
+ *   - the section is NOT re-rendered from Markdown: the structured `snapshot`
+ *     is the single source of truth it is rendered from.
+ */
+export interface ClineSkillExposureReport {
+	/** Host-generated, bounded Markdown section. Never model-authored. */
+	readonly markdown: string
+	/** The observation coverage of this scope. */
+	readonly coverage: "complete" | "partial" | "unavailable" | "disabled"
+	/** The schema version of the structured snapshot. */
+	readonly schemaVersion: number
+	/** The authoritative scope identity (task/session) this snapshot describes. */
+	readonly scopeId: string
+	/** The conserved totals, so a consumer need not re-parse the Markdown. */
+	readonly totals: {
+		readonly attempts: number
+		readonly selected: number
+		readonly loaded: number
+		readonly distinctExposedVersions: number
+		readonly uniqueRequestsWithSkillMaterial: number
+	} | null
+	/** Availability honesty: true only when a discovery snapshot was observed. */
+	readonly discoveryObserved: boolean
+	/** Capacity overflows that downgraded the coverage to `partial`. */
+	readonly overflow: number
+}
 export interface ClineFilesystemPermissionReport {
 	/** Host-generated, bounded Markdown section. Never model-authored. */
 	readonly markdown: string
@@ -1983,6 +2026,18 @@ export interface ClineMessage {
 	 * with "a ledger that measured nothing".
 	 */
 	terminalTelemetryReport?: ClineTerminalTelemetryReport
+	/**
+	 * ACT-CLINEMM-MPS-04: the HOST-GENERATED, bounded, deterministic
+	 * skill-exposure section of the task completion report.
+	 *
+	 * A SEPARATE, INDEPENDENT, OPTIONAL sibling of `terminalTelemetryReport` —
+	 * it does NOT require TWL to be active and it is never part of the
+	 * model-authored `text`. It is OBSERVATIONAL only: attaching it can never
+	 * block, gate, delay or change a completion.
+	 *
+	 * ABSENT means no observation existed for this scope (not "zero exposure").
+	 */
+	skillExposureReport?: ClineSkillExposureReport
 	/**
 	 * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
 	 *
