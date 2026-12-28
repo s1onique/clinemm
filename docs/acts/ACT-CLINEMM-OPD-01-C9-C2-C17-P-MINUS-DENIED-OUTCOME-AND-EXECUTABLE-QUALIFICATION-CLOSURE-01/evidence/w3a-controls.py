@@ -54,12 +54,15 @@ def stage(scratch, closure):
 
 
 def mint(ctx, scratch, token, inv_id, staged):
+    # the LIVE subject, not the historical recording of it
+    head = A.git(REPO, "rev-parse", "HEAD").strip()
+    tree = A.git(REPO, "rev-parse", "HEAD^{tree}").strip()
     return A.mint_invocation(
         invocation_id=inv_id,
         scratch_root=scratch,
         scratch_token_path=token,
-        subject_head=ctx["subjectHead"],
-        subject_tree=ctx["subjectTree"],
+        subject_head=head,
+        subject_tree=tree,
         staged=staged,
         steps=[dict(s) for s in ctx["steps"]],
         artefacts=json.loads(json.dumps(ctx["artefacts"])),
@@ -75,6 +78,16 @@ def run_controls():
     ctx = load_ctx()
     scratch, token = make_scratch()
     inv_id = "c17-ctl-" + uuid.uuid4().hex[:10]
+    # the compiled oracle must live INSIDE this runner-owned scratch identity root
+    src_oracle = ctx["artefacts"]["expected"]["executablePath"]
+    obuild = os.path.join(scratch, "build")
+    os.makedirs(obuild, exist_ok=True)
+    dst = os.path.join(obuild, os.path.basename(src_oracle))
+    shutil.copyfile(src_oracle, dst)
+    ctx["artefacts"]["expected"]["executablePath"] = dst
+    ctx["artefacts"]["expected"]["executableSha256"] = A.sha256_file(dst)
+    ctx["artefacts"]["expected"]["executableSizeBytes"] = os.path.getsize(dst)
+    ctx["artefacts"]["expected"]["executableName"] = os.path.basename(dst)
     with open(token, "w", encoding="utf-8") as fh:
         fh.write(inv_id + "\n")
     staged = stage(scratch, ctx["closure"])
