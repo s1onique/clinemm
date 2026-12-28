@@ -1,0 +1,273 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C4-EXECUTABLE-PANEL-AND-FORMAL-QUALIFICATION-CLOSURE-01",
+  "model": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification/verification/ace02c2.argv-authorization.dfy",
+  "originalDigest": "664ead11d2055c9273ae48a94c9de9903d92d5ba4108ce9954ccce83a9b1b1e2",
+  "postRestoreDigest": "664ead11d2055c9273ae48a94c9de9903d92d5ba4108ce9954ccce83a9b1b1e2",
+  "restoreByteIdentical": true,
+  "classMapNote": "No adapter file added for C4; CM1/CM2/CM3 classes map onto existing frozen C2 sites (CM1->M02a/M02b/M03b/M03c, CM2->M01/M03a/M04/M05/M06/M07/M09, CM3->M08/M08b).",
+  "baseline": {
+    "childStatus": 0,
+    "verified": 40
+  },
+  "postRestore": {
+    "childStatus": 0,
+    "verified": 40
+  },
+  "results": [
+    {
+      "key": "M01",
+      "cls": "CM2",
+      "lemma": "FQ03_NonFaithfulNeverAllow",
+      "mutantDigest": "7505d199650cb524d2b8787f46a13a573c5b6b312aa7a6ae6aad075fbf23ec9e",
+      "lemmaRange": {
+        "name": "FQ03_NonFaithfulNeverAllow",
+        "start": 135,
+        "end": 145
+      },
+      "errorLines": [
+        127,
+        139
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 38,
+      "state": "killed"
+    },
+    {
+      "key": "M02a",
+      "cls": "CM1",
+      "lemma": "FQ02_SameDisplayDistinctIdentity",
+      "mutantDigest": "063f87916a3a98d09a86c3f509bb9eaa1d7359e2e7fb33244511f9e74dd6297c",
+      "lemmaRange": {
+        "name": "FQ02_SameDisplayDistinctIdentity",
+        "start": 202,
+        "end": 214
+      },
+      "errorLines": [
+        209
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 38,
+      "state": "killed"
+    },
+    {
+      "key": "M02b",
+      "cls": "CM1",
+      "lemma": "FQ03_NonFaithfulNeverAllow",
+      "mutantDigest": "8b99679abcd8ed946d704537e7ffb1ca93da826cd8a7964172d2297df77dd26e",
+      "lemmaRange": {
+        "name": "FQ03_NonFaithfulNeverAllow",
+        "start": 135,
+        "end": 145
+      },
+      "errorLines": [
+        127,
+        139
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 38,
+      "state": "killed"
+    },
+    {
+      "key": "M03a",
+      "cls": "CM2",
+      "lemma": "FQ03_ModeAllRequiresFaithfulAndBound",
+      "mutantDigest": "4d36dce570c7f9f0bb0990b006d01d1f27722ad047f625c39d2f61fea2079e3a",
+      "lemmaRange": {
+        "name": "FQ03_ModeAllRequiresFaithfulAndBound",
+        "start": 120,
+        "end": 134
+      },
+      "errorLines": [
+        127,
+        139
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 38,
+      "state": "killed"
+    },
+    {
+      "key": "M03b",
+      "cls": "CM1",
+      "lemma": "FQ03_RenderedDigestAloneDoesNotPromote",
+      "mutantDigest": "93f1bc5cd6c97449c919f64f23162e497141a892c9e13fa86531c7cb2ab2818f",
+      "lemmaRange": {
+        "name": "FQ03_RenderedDigestAloneDoesNotPromote",
+        "start": 216,
+        "end": 224
+      },
+      "errorLines": [
+        199,
+        221
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 38,
+      "state": "killed"
+    },
+    {
+      "key": "M03c",
+      "cls": "CM1",
+      "lemma": "FQ02_PromotionRequiresTokensAndDigest",
+      "mutantDigest": "7ee7e7bdda45dd42ece6f8a216a937879e596fb938adba4e95422b7055c6f4c3",
+      "lemmaRange": {
+        "name": "FQ02_PromotionRequiresTokensAndDigest",
+        "start": 195,
+        "end": 202
+      },
+      "errorLines": [
+        199
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 39,
+      "state": "killed"
+    },
+    {
+      "key": "M04",
+      "cls": "CM2",
+      "lemma": "FQ01_StaleForeignRevokedNeverAllow",
+      "mutantDigest": "f677754782bba60c7f578a58734dc291df1ce50f811437aa48ae66fc230b0d36",
+      "lemmaRange": {
+        "name": "FQ01_StaleForeignRevokedNeverAllow",
+        "start": 104,
+        "end": 112
+      },
+      "errorLines": [
+        109
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 39,
+      "state": "killed"
+    },
+    {
+      "key": "M05",
+      "cls": "CM2",
+      "lemma": "FQ04_TypedSubjectNeedsDirectRoute",
+      "mutantDigest": "7bd035d2e45d907a5f6cd0013deaef80afe325ea4f3de602b646ba3d34ea6225",
+      "lemmaRange": {
+        "name": "FQ04_TypedSubjectNeedsDirectRoute",
+        "start": 278,
+        "end": 285
+      },
+      "errorLines": [
+        281
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 39,
+      "state": "killed"
+    },
+    {
+      "key": "M06",
+      "cls": "CM2",
+      "lemma": "FQ05_BatchRequiresEveryMember",
+      "mutantDigest": "57c2ba1ef9652f453ab3872ce2b81bc59d2665e364793cdd2c5cdf0fd26517c7",
+      "lemmaRange": {
+        "name": "FQ05_BatchRequiresEveryMember",
+        "start": 315,
+        "end": 322
+      },
+      "errorLines": [
+        320,
+        320,
+        320,
+        329
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 38,
+      "state": "killed"
+    },
+    {
+      "key": "M07",
+      "cls": "CM2",
+      "lemma": "FQ04_MissingPrepareOrBackendRefuses",
+      "mutantDigest": "6dd1224057a30e42b47440783eb53843df7dfba0e6c791fbb9fa0128ba1019fe",
+      "lemmaRange": {
+        "name": "FQ04_MissingPrepareOrBackendRefuses",
+        "start": 290,
+        "end": 296
+      },
+      "errorLines": [
+        294
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 39,
+      "state": "killed"
+    },
+    {
+      "key": "M08",
+      "cls": "CM3",
+      "lemma": "FQ06_UnboundVerdictCannotDispatch",
+      "mutantDigest": "bb7c7356a5bc5c03de7d5390cae3e8583c3eea718a74d16a78026898e3c08da1",
+      "lemmaRange": {
+        "name": "FQ06_UnboundVerdictCannotDispatch",
+        "start": 363,
+        "end": 368
+      },
+      "errorLines": [
+        366
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 39,
+      "state": "killed"
+    },
+    {
+      "key": "M08b",
+      "cls": "CM3",
+      "lemma": "FQ06_DuplicateCannotDispatch",
+      "mutantDigest": "ee863a0cc8bd31b63e0dd86c818b3f98d516871c77cc924c8ab557724d4b36c2",
+      "lemmaRange": {
+        "name": "FQ06_DuplicateCannotDispatch",
+        "start": 381,
+        "end": 386
+      },
+      "errorLines": [
+        384
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 39,
+      "state": "killed"
+    },
+    {
+      "key": "M09",
+      "cls": "CM2",
+      "lemma": "FQ07_NonZeroExitIsNotSuccess",
+      "mutantDigest": "4abcc680ce9507d579cebd133c927694ed73b36c8c4f05b97d7e727f2db612c4",
+      "lemmaRange": {
+        "name": "FQ07_NonZeroExitIsNotSuccess",
+        "start": 417,
+        "end": 424
+      },
+      "errorLines": [
+        414,
+        420
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 37,
+      "state": "killed"
+    }
+  ]
+}
