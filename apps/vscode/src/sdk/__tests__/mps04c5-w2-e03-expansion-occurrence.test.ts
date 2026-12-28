@@ -65,6 +65,15 @@ describe("MPS-04-C5 W2/E03 — trusted-user expansion occurrence identity", () =
 		expect(beginSessionSkillExposureObservation(SESSION_ID)).toBeDefined()
 		const observer = beginUserExpansionSkillExposureObservation(SESSION_ID)
 		expect(observer).toBeDefined()
+		// ACT-CLINEMM-MPS-05 (R01): positive per-route discovery observation for
+		// the routes this witness attaches — the C5 source credited discovery
+		// merely because the observer was attached.
+		beginSessionSkillExposureObservation(SESSION_ID)?.observedDiscovery?.({
+			route: "direct",
+			modelAddressable: [],
+			userOnly: [],
+		})
+		observer?.observedDiscovery?.({ route: "user-expansion", modelAddressable: [], userOnly: ["alpha-only"] })
 		const commands = [userOnlySkill("alpha-only", "ALPHA-BODY")]
 		const occurrence = nextUserExpansionOccurrenceId(SESSION_ID, 1)
 		expect(occurrence).toBeDefined()

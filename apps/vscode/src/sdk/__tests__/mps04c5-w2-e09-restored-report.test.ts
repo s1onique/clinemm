@@ -127,6 +127,15 @@ function attachAndObserve(): void {
 	})
 	recordSkillExposureSubmission(SESSION_ID, "attempt-1", [{ toolUseId: "call_skill", contentDigest: MATERIAL_DIGEST }])
 	expect(beginUserExpansionSkillExposureObservation(SESSION_ID)).toBeDefined()
+	// ACT-CLINEMM-MPS-05 (R01): positive per-route discovery observation for the
+	// routes this witness attaches — the C5 source credited discovery merely
+	// because the observer was attached.
+	observer?.observedDiscovery?.({ route: "direct", modelAddressable: ["alpha"], userOnly: [] })
+	beginUserExpansionSkillExposureObservation(SESSION_ID)?.observedDiscovery?.({
+		route: "user-expansion",
+		modelAddressable: [],
+		userOnly: [],
+	})
 }
 
 function countOccurrences(haystack: string, needle: string): number {

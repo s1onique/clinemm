@@ -90,6 +90,15 @@ function prepareScope(id: string, state: ObserverState, blockedSink?: { settledA
 	attachSkillExposureRouteObserver(id, "direct")
 	attachSkillExposureRouteObserver(id, "hub")
 	attachSkillExposureRouteObserver(id, "user-expansion")
+	// ACT-CLINEMM-MPS-05 (R01): positive per-route discovery observation for the
+	// routes this witness attaches — the C5 source credited discovery merely
+	// because the observer was attached. The BLOCKED state deliberately makes no
+	// settled observation, so it is excluded here.
+	if (state !== "blocked") {
+		const discoveryObserver = skillExposureObserverForSession(id)
+		discoveryObserver.observedDiscovery?.({ route: "direct", modelAddressable: [], userOnly: [] })
+		discoveryObserver.observedDiscovery?.({ route: "user-expansion", modelAddressable: [], userOnly: [] })
+	}
 	if (state === "known-empty") return
 	if (state === "blocked") {
 		// ACT-CLINEMM-MPS-04-C6 (W2/N10) — a DELIBERATELY BLOCKED observer. The
