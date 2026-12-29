@@ -454,6 +454,14 @@ export class SessionAutoApprovalStore {
 	 * generation.
 	 */
 	private learnEnvelopeBinding: LearnEnvelopeBinding | undefined
+	/**
+	 * ACT-CLINEMM-ALM-01-C2 (W2): the host-issued Learn consent PROPOSAL the
+	 * operator is currently being shown. Non-authorizing by construction —
+	 * it selects nothing and binds nothing until an explicit confirmation
+	 * carries its exact `proposalId` back while the session and generation
+	 * are still current.
+	 */
+	private learnEnvelopeProposal: LearnEnvelopeProposal | undefined
 
 	/** Current bound-authority write generation (monotonic, starts at 0). */
 	getAuthorityGeneration(): number {
@@ -745,6 +753,74 @@ export class SessionAutoApprovalStore {
 	}
 
 	/**
+	 * ACT-CLINEMM-ALM-01-C2 (W2): mint a HOST-ISSUED, NON-AUTHORIZING Learn
+	 * consent proposal describing the exact effective envelope the operator is
+	 * being shown. Proposing authorizes NOTHING: it neither selects Learn nor
+	 * binds an envelope. It records the owner session and the bound-authority
+	 * generation the preview was rendered under, so a later explicit
+	 * confirmation can be checked against the live state.
+	 */
+	proposeLearnEnvelope(
+		sessionId: string | undefined,
+		envelopeDigest: string,
+		envelopeSummary: string,
+		proposalId: string,
+	): LearnEnvelopeProposal | undefined {
+		if (!sessionId || typeof proposalId !== "string" || proposalId.length === 0) {
+			return undefined
+		}
+		if (typeof envelopeDigest !== "string" || envelopeDigest.length === 0) {
+			return undefined
+		}
+		const proposal: LearnEnvelopeProposal = {
+			proposalId,
+			sessionId,
+			generation: this.boundAuthorityGeneration,
+			envelopeDigest,
+			envelopeSummary: typeof envelopeSummary === "string" ? envelopeSummary : "",
+		}
+		this.learnEnvelopeProposal = proposal
+		return proposal
+	}
+
+	/**
+	 * The proposal the operator is looking at, or undefined. Returned ONLY
+	 * while it is still the current one: same session, same bound-authority
+	 * generation, not consumed. Anything else fails closed.
+	 */
+	getLearnEnvelopeProposal(sessionId: string | undefined, proposalId: string | undefined): LearnEnvelopeProposal | undefined {
+		const proposal = this.learnEnvelopeProposal
+		if (!proposal || !sessionId || !proposalId) {
+			return undefined
+		}
+		if (proposal.proposalId !== proposalId) {
+			return undefined
+		}
+		if (proposal.sessionId !== sessionId) {
+			return undefined
+		}
+		if (proposal.generation !== this.boundAuthorityGeneration) {
+			return undefined
+		}
+		return proposal
+	}
+
+	/** Consume a proposal. Returns false when it is not the current one. */
+	consumeLearnEnvelopeProposal(proposalId: string | undefined): boolean {
+		const proposal = this.learnEnvelopeProposal
+		if (!proposal || !proposalId || proposal.proposalId !== proposalId) {
+			return false
+		}
+		this.learnEnvelopeProposal = undefined
+		return true
+	}
+
+	/** Invalidate any outstanding proposal (task replacement / cancel / ABA). */
+	clearLearnEnvelopeProposal(): void {
+		this.learnEnvelopeProposal = undefined
+	}
+
+	/**
 	 * The binding currently in force for `sessionId`, or undefined. It is
 	 * only returned while the same session still carries the explicit Learn
 	 * selection at the same generation — a revoked / replaced / ABA state
@@ -794,6 +870,20 @@ export class SessionAutoApprovalStore {
  * ACT-CLINEMM-ALM-01-C1 (W2): the operator's Learn selection bound to one
  * exact effective-envelope identity at one bound-authority generation.
  */
+/**
+ * ACT-CLINEMM-ALM-01-C2 (W2): a HOST-ISSUED Learn consent proposal. It is
+ * what the operator is shown before deciding; it confers no authority.
+ * It is valid only while the same session and the same bound-authority
+ * generation are still current and it has not been consumed.
+ */
+export interface LearnEnvelopeProposal {
+	readonly proposalId: string
+	readonly sessionId: string
+	readonly generation: number
+	readonly envelopeDigest: string
+	readonly envelopeSummary: string
+}
+
 export interface LearnEnvelopeBinding {
 	readonly sessionId: string
 	readonly generation: number

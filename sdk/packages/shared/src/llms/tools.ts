@@ -173,9 +173,48 @@ export type InternalExecutionCapability =
  */
 export type ToolCallExecutionCapability = FactoryBindingProbeCapability
 
+/**
+ * ACT-CLINEMM-ALM-01-C2 (W1b) — the narrow host-owned exact Learn admission
+ * binding that crosses the incumbent approval/context channel to the ACTUAL
+ * receiving seam (`CommandJobManager.start`).
+ *
+ * Provenance contract (same closed runtime-owned family as
+ * `executionCapability` / `mandatorySeatbeltExecution` /
+ * `admissionRevalidation`): stamped ONLY by the host's authorization callback
+ * on the positively-bound Learn path. Untrusted sources (model-stream
+ * metadata, MCP, webview, gRPC) cannot populate it, and it is NEVER derived
+ * from `mandatorySeatbeltExecution` — ordinary mandatory-Seatbelt paths carry
+ * NO binding at all, so their behaviour is byte-identical.
+ *
+ * It carries NO authority of its own: it is an exact CONSERVATION datum the
+ * receiver must honour. `authorizedCapabilityDigest` is the canonical
+ * projection of the operator-visible, confirmed envelope; `revalidate` is the
+ * host's synchronous live check (current consent token + generation +
+ * envelope binding + owner/epoch). The receiver compares the digest against
+ * the capability it ACTUALLY built (an independent observation, never the
+ * same copied value) and re-runs `revalidate` at the final synchronous start
+ * boundary, after every await (including `backend.prepare`).
+ */
+export interface LearnReceivingBinding {
+	/** Canonical projection digest of the confirmed authorized envelope. */
+	readonly authorizedCapabilityDigest: string;
+	/**
+	 * Host-owned synchronous live check: is the consent that authorized this
+	 * exact envelope still current (token valid, generation unchanged,
+	 * envelope binding unchanged, owner/epoch unchanged)? False ⇒ fail closed.
+	 */
+	readonly revalidate: () => boolean;
+}
+
 export interface ToolApprovalResult {
 	approved: boolean;
 	reason?: string;
+	/**
+	 * ACT-CLINEMM-ALM-01-C2 (W1b): exact Learn receiving binding. Present ONLY
+	 * when a genuinely discretionary ASK was admitted under an explicit,
+	 * envelope-bound Learn consent. See {@link LearnReceivingBinding}.
+	 */
+	learnReceivingBinding?: LearnReceivingBinding;
 	/**
 	 * Optional runtime-owned authority slot stamped by the host's
 	 * authorization callback. The runtime is the only writer; the

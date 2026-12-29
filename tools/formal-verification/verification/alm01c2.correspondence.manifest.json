@@ -1,0 +1,113 @@
+{
+  "act": "ACT-CLINEMM-ALM-01-C2-EXACT-RECEIVING-CAPABILITY-AND-INFORMED-CONSENT-CLOSURE-01",
+  "workItem": "c2-formal-correspondence",
+  "frozenBeforeResults": true,
+  "frozenAt": "2026-12-29",
+  "evidenceClass": "REAL_PRODUCTION_SEAM / SYNTHETIC_INERT (fixture backend + inert spawn); correspondence over compiled predictions and real-seam observations only",
+  "oracle": {
+    "source": "tools/formal-verification/verification/alm01c2.correspondence-harness.dfy compiled with `dafny run --target:py`",
+    "rowPrefix": "ALM01C2_ROW|",
+    "rowFields": ["key", "previewAuthority", "confirmAdmitted", "learnAdmission", "learnStarts", "cleanupRequired"]
+  },
+  "runtimeCapture": {
+    "origin": "apps/vscode/src/sdk/__tests__/alm01c2.w3.correspondence.test.ts child process stdout, tag lines `[alm01c2-w3-<tag>] <json>`",
+    "tags": {
+      "e1": "preview shown, exact current confirmation, real receiving start once",
+      "e2-enforce": "paired Enforce arm (C1 P01), asked + approved, one start",
+      "e2-learn": "paired Learn arm (C1 P01), zero cards, one start",
+      "e3-direct": "legacy direct all-learn without a proposal",
+      "e3-foreign": "foreign/unknown proposal id",
+      "e3-unconfirmed": "preview shown but NOT confirmed",
+      "e4-owner": "owner/task change between preview and confirmation",
+      "e4-generation": "generation advanced (authority write) between preview and confirmation",
+      "e4-cancel": "preview cancelled before confirmation",
+      "e4-aba": "off then on between preview and confirmation (ABA)",
+      "e5-root": "receiving cwd/roots differ from the confirmed envelope",
+      "e5-network": "receiving network policy differs from the confirmed envelope",
+      "e5-entry": "per-command plan entry expands the capability after approval",
+      "e6-revoke": "consent revoked during the real prepare await",
+      "e6-aba": "consent lost then re-enabled (ABA) during the real prepare await",
+      "e7-change": "authority/capability changed during the real prepare await",
+      "e8-backend": "unsupported/missing backend or failed prepare",
+      "e8-substitution": "prepared subject/capability substitution",
+      "e9-multi": "two-entry plan: first entry starts, second entry refused after invalidation",
+      "e10-protected": "C1 protected negative (deny / hard floor) conserved under Learn",
+      "e11-honest": "refused/suppressed occurrence evidence honest — no fabricated start"
+    }
+  },
+  "families": {
+    "E": "exact equality between the compiled oracle prediction and the independently observed real-seam fact, over the predeclared key roster below",
+    "V": "compiled relation checks over the independently observed event projections",
+    "T": "runtime-only typed/provenance measurements tested at their real seam; the oracle never predicts physical measurements"
+  },
+  "eRoster": [
+    { "key": "E1", "oracleRow": "E1", "observed": "e1" },
+    { "key": "E2.enforce", "oracleRow": "E2.enforce", "observed": "e2-enforce" },
+    { "key": "E2.learn", "oracleRow": "E2.learn", "observed": "e2-learn" },
+    { "key": "E3.direct", "oracleRow": "E3.direct", "observed": "e3-direct" },
+    { "key": "E3.foreign", "oracleRow": "E3.foreign", "observed": "e3-foreign" },
+    { "key": "E3.unconfirmed", "oracleRow": "E3.unconfirmed", "observed": "e3-unconfirmed" },
+    { "key": "E4.owner", "oracleRow": "E4.owner", "observed": "e4-owner" },
+    { "key": "E4.generation", "oracleRow": "E4.generation", "observed": "e4-generation" },
+    { "key": "E4.cancel", "oracleRow": "E4.cancel", "observed": "e4-cancel" },
+    { "key": "E4.aba", "oracleRow": "E4.aba", "observed": "e4-aba" },
+    { "key": "E5.root", "oracleRow": "E5.root", "observed": "e5-root" },
+    { "key": "E5.network", "oracleRow": "E5.network", "observed": "e5-network" },
+    { "key": "E5.entry", "oracleRow": "E5.entry", "observed": "e5-entry" },
+    { "key": "E6.revoke", "oracleRow": "E6.revoke", "observed": "e6-revoke" },
+    { "key": "E6.aba", "oracleRow": "E6.aba", "observed": "e6-aba" },
+    { "key": "E7.change", "oracleRow": "E7.change", "observed": "e7-change" },
+    { "key": "E8.backend", "oracleRow": "E8.backend", "observed": "e8-backend" },
+    { "key": "E8.substitution", "oracleRow": "E8.substitution", "observed": "e8-substitution" },
+    { "key": "E9.multi", "oracleRow": "E9.multi", "observed": "e9-multi" },
+    { "key": "E10.protected", "oracleRow": "E10.protected", "observed": "e10-protected" },
+    { "key": "E11.honest", "oracleRow": "E11.honest", "observed": "e11-honest" }
+  ],
+  "vRelations": [
+    { "id": "V1", "rule": "a Learn start implies the final guard held: learnAdmission == true && learnStarts == true ==> finalGuardRefused == false && mandatorySeatbelt == true" },
+    { "id": "V2", "rule": "at-most-once start per entry: fixtureStarts <= entries && fixtureStarts <= 1 for every single-entry row" },
+    { "id": "V3", "rule": "no Learn start after a guard refusal: learnAdmission == true && learnStarts == false ==> fixtureStarts == 0" },
+    { "id": "V4", "rule": "Learn refusal with a prepared resource implies cleanup and no start: learnAdmission == true && prepareCalls >= 1 && learnStarts == false ==> cleanupCalled == true && fixtureStarts == 0" }
+  ],
+  "tConstraints": [
+    { "id": "T1", "rule": "every observed row carries the declared numeric/boolean field types" },
+    { "id": "T2", "rule": "every row is decoded from a raw tagged emission of the real-seam capture child, whose exit status is 0" },
+    { "id": "T3", "rule": "E2.enforce cardsPublished == 1 && fixtureStarts == 1; E2.learn cardsPublished == 0 && fixtureStarts == 1" },
+    { "id": "T4", "rule": "E1 deliveredStdout == true && fixtureStarts == 1 && prepareCalls == 1" }
+  ],
+  "controlCauses": [
+    "e_confirm_admitted_drift",
+    "e_preview_authority_drift",
+    "e_learn_starts_drift",
+    "e_cleanup_required_drift",
+    "v1_final_guard",
+    "v2_at_most_once",
+    "v3_start_after_refusal",
+    "v4_cleanup_missing",
+    "duplicate_json_key",
+    "foreign_subject",
+    "missing_field",
+    "extra_field",
+    "type_mismatch",
+    "child_nonzero"
+  ],
+  "guardNecessityAblation": {
+    "disabledGuard": "V3",
+    "control": "v3_start_after_refusal",
+    "expectation": "with V3 disabled the control is NOT rejected; after byte-identical restoration it IS rejected by its intended cause"
+  },
+  "fieldMeanings": {
+    "previewAuthority": "does the host preview alone authorize Learn consent (predicted false; observed: override/binding after preview)",
+    "confirmAdmitted": "did the confirmation mint Learn consent with a binding",
+    "learnStarts": "did the real receiving seam start the fixture process at least once",
+    "cleanupRequired": "a prepared resource was released without a start",
+    "fixtureStarts": "fixture spawnFactory invocations (inert)",
+    "prepareCalls": "fixture sandbox backend prepare invocations",
+    "cleanupCalled": "fixture backend cleanup invocations",
+    "finalGuardRefused": "the final synchronous start guard refused",
+    "mandatorySeatbelt": "executor-context containment obligation observed at the receiving tool",
+    "deliveredStdout": "the fixture stdout fact was delivered in the tool result",
+    "cardsPublished": "real pending approval cards published by the coordinator",
+    "entries": "plan entries in the invocation"
+  }
+}

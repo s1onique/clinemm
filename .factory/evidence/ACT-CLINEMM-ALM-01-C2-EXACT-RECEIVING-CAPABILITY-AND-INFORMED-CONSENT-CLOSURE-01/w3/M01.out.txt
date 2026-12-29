@@ -1,0 +1,22 @@
+tools/formal-verification/verification/alm01c2.receiving-consent.dfy(112,2): Error: a postcondition could not be proved on this return path
+    |
+112 |   {
+    |   ^
+
+tools/formal-verification/verification/alm01c2.receiving-consent.dfy(109,45): Related location: this is the postcondition that could not be proved
+    |
+109 |     ensures Preview(s, id, digest).selection == s.selection
+    |                                              ^^
+
+tools/formal-verification/verification/alm01c2.receiving-consent.dfy(112,2): Error: a postcondition could not be proved on this return path
+    |
+112 |   {
+    |   ^
+
+tools/formal-verification/verification/alm01c2.receiving-consent.dfy(110,46): Related location: this is the postcondition that could not be proved
+    |
+110 |     ensures Preview(s, id, digest).hasBinding == s.hasBinding
+    |                                               ^^
+
+
+Dafny program verifier finished with 34 verified, 2 errors

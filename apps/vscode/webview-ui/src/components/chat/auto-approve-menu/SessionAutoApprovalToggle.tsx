@@ -21,8 +21,9 @@
  */
 
 import type { SessionAutoApprovalOverride } from "@shared/ExtensionMessage"
+import type { SessionLearnEnvelopePreview } from "@shared/proto/cline/state"
 import { VSCodeCheckbox } from "@vscode/webview-ui-toolkit/react"
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { StateServiceClient } from "@/services/grpc-client"
 
@@ -34,6 +35,19 @@ export const SessionAutoApprovalToggle = ({ currentTaskSessionId }: SessionAutoA
 	const { sessionAutoApproval, sessionAutonomy, sessionAutoApprovalArmed } = useExtensionState()
 	const [confirming, setConfirming] = useState(false)
 	const [busy, setBusy] = useState(false)
+	/**
+	 * ACT-CLINEMM-ALM-01-C2 (W2): the host-issued NON-AUTHORIZING preview the
+	 * operator is currently reading. Nothing is selected while this is set;
+	 * a separate explicit confirmation with its exact `proposalId` is required.
+	 */
+	const [learnPreview, setLearnPreview] = useState<SessionLearnEnvelopePreview | undefined>(undefined)
+	const [learnPreviewBusy, setLearnPreviewBusy] = useState(false)
+
+	// A pending preview is INVALIDATED when the active task changes: a
+	// proposal belongs to the task/owner it was displayed for.
+	useEffect(() => {
+		setLearnPreview(undefined)
+	}, [currentTaskSessionId])
 
 	const snapshot = sessionAutoApproval ??
 		sessionAutonomy ?? { override: "none" as SessionAutoApprovalOverride, sessionId: undefined }
@@ -50,10 +64,14 @@ export const SessionAutoApprovalToggle = ({ currentTaskSessionId }: SessionAutoA
 	// for the next task. Both flow through the same RPC.
 	const checked = isActiveForTask || isArmed
 
-	const setOverride = useCallback(async (override: SessionAutoApprovalOverride) => {
+	const setOverride = useCallback(async (override: SessionAutoApprovalOverride, learnProposalId?: string) => {
 		setBusy(true)
 		try {
-			await StateServiceClient.setSessionAutoApprovalOverride({ override })
+			// ACT-CLINEMM-ALM-01-C2 (W2): a Learn selection carries the exact
+			// host-issued proposal identity the operator explicitly confirmed.
+			await StateServiceClient.setSessionAutoApprovalOverride(
+				learnProposalId === undefined ? { override } : { override, learnProposalId },
+			)
 		} finally {
 			setBusy(false)
 		}
@@ -88,18 +106,87 @@ export const SessionAutoApprovalToggle = ({ currentTaskSessionId }: SessionAutoA
 		setConfirming(false)
 	}, [])
 
-	// ACT-CLINEMM-ALM-01 (W1): select or revert learning consent for the ACTIVE
-	// task only. Reverting posts `"all"`, so the operator falls back to
-	// Enforce-on-ALL (never to a weaker profile). There is no pre-arm branch:
-	// when no task is active this control is not rendered at all, and the host
-	// store refuses a pre-armed Learn regardless.
+	// ACT-CLINEMM-ALM-01 (W1) + ACT-CLINEMM-ALM-01-C2 (W2): select or revert
+	// learning consent for the ACTIVE task only. Reverting posts `"all"`, so the
+	// operator falls back to Enforce-on-ALL (never to a weaker profile).
+	//
+	// SELECTING Learn no longer posts the override directly: it requests the
+	// host's NON-AUTHORIZING preview of the concrete effective envelope, shows
+	// the actual scope, and only a SEPARATE explicit confirmation carrying the
+	// displayed proposal identity can admit.
 	const handleLearnClick = useCallback(
 		async (e: React.MouseEvent) => {
 			e.stopPropagation()
-			await setOverride(isLearningForTask ? "all" : "all-learn")
+			if (isLearningForTask) {
+				await setOverride("all")
+				return
+			}
+			setLearnPreviewBusy(true)
+			try {
+				const preview = await StateServiceClient.previewSessionLearnEnvelope({})
+				setLearnPreview(preview)
+			} finally {
+				setLearnPreviewBusy(false)
+			}
 		},
 		[isLearningForTask, setOverride],
 	)
+
+	const handleLearnConfirm = useCallback(async () => {
+		const preview = learnPreview
+		if (!preview || !preview.proposalId) {
+			return
+		}
+		// The explicit confirmation returns the EXACT displayed proposal identity.
+		await setOverride("all-learn", preview.proposalId)
+		setLearnPreview(undefined)
+	}, [learnPreview, setOverride])
+
+	const handleLearnCancel = useCallback(() => {
+		setLearnPreview(undefined)
+	}, [])
+
+	if (learnPreview) {
+		// ACT-CLINEMM-ALM-01-C2 (W2): the operator-visible DISCLOSURE of the
+		// actual effective envelope. Nothing is selected yet; a separate
+		// explicit confirmation is required.
+		return (
+			<div className="px-3.5 pb-3 pt-2 border-t border-[color:var(--vscode-sideBar-background)]">
+				<div className="text-xs text-foreground mb-2">Confirm Learn for this task?</div>
+				<div className="text-xs text-muted-foreground mb-2" data-testid="session-approval-learn-scope">
+					{learnPreview.scopeSummary}
+				</div>
+				{learnPreview.broadReadNotice ? (
+					<div className="text-xs text-muted-foreground mb-2" data-testid="session-approval-learn-broad-read">
+						{learnPreview.broadReadNotice}
+					</div>
+				) : null}
+				{learnPreview.containmentNotice ? (
+					<div className="text-xs text-muted-foreground mb-2" data-testid="session-approval-learn-containment">
+						{learnPreview.containmentNotice}
+					</div>
+				) : null}
+				<div className="flex gap-2">
+					<button
+						className="text-xs px-2 py-1 bg-[color:var(--vscode-button-background)] text-[color:var(--vscode-button-foreground)] rounded-sm cursor-pointer"
+						data-testid="session-approval-learn-confirm"
+						disabled={busy || !learnPreview.proposalId}
+						onClick={handleLearnConfirm}
+						type="button">
+						Confirm Learn for this task
+					</button>
+					<button
+						className="text-xs px-2 py-1 text-muted-foreground hover:text-foreground rounded-sm cursor-pointer"
+						data-testid="session-approval-learn-cancel"
+						disabled={busy}
+						onClick={handleLearnCancel}
+						type="button">
+						Cancel
+					</button>
+				</div>
+			</div>
+		)
+	}
 
 	if (confirming) {
 		return (

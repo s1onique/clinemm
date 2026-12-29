@@ -1,0 +1,12 @@
+tools/formal-verification/verification/alm01c2.receiving-consent.dfy(275,2): Error: a postcondition could not be proved on this return path
+    |
+275 |   {
+    |   ^
+
+tools/formal-verification/verification/alm01c2.receiving-consent.dfy(273,12): Related location: this is the postcondition that could not be proved
+    |
+273 |     ensures !LearnStarts(r)
+    |             ^
+
+
+Dafny program verifier finished with 34 verified, 1 error

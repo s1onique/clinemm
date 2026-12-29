@@ -1,0 +1,201 @@
+{
+  "act": "ACT-CLINEMM-ALM-01-C2",
+  "item": "c2-formal",
+  "contract": "tools/formal-verification/verification/alm01c2.receiving-consent.dfy",
+  "contract_sha256": "efc1cbb431931cd7bddb7b7056d26dcf3e50837b740cecb8d371df52bbdfa550",
+  "mutants": [
+    {
+      "id": "M01",
+      "obligation": "preview alone or legacy direct Learn activation mints consent",
+      "edits": [
+        [
+          "    ConsentState(s.owner, s.generation, s.selection, s.hasBinding, s.bindingDigest,\n      true, Proposal(id, s.owner, s.generation, digest), false)",
+          "    ConsentState(s.owner, s.generation, LearnSelected, true, digest,\n      true, Proposal(id, s.owner, s.generation, digest), false)"
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "PreviewNoAuthority"
+      ],
+      "expected": [
+        "PreviewNoAuthority"
+      ],
+      "killed_at_intended": true,
+      "source_sha256_after_restore": "efc1cbb431931cd7bddb7b7056d26dcf3e50837b740cecb8d371df52bbdfa550"
+    },
+    {
+      "id": "M02",
+      "obligation": "confirm a different/stale preview identity or changed envelope",
+      "edits": [
+        [
+          "    if s.hasProposal && !s.consumed &&\n       s.proposal.id == id &&\n       s.proposal.owner == s.owner &&\n       s.proposal.generation == s.generation &&\n       s.proposal.digest == digest\n",
+          "    if s.hasProposal && !s.consumed &&\n       s.proposal.owner == s.owner &&\n       s.proposal.generation == s.generation\n"
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "ConfirmRequiresCurrentProposal",
+        "MismatchedProposalNeverBinds",
+        "ConfirmedEnvelopeConserved"
+      ],
+      "expected": [
+        "MismatchedProposalNeverBinds",
+        "ConfirmedEnvelopeConserved"
+      ],
+      "killed_at_intended": true,
+      "source_sha256_after_restore": "efc1cbb431931cd7bddb7b7056d26dcf3e50837b740cecb8d371df52bbdfa550"
+    },
+    {
+      "id": "M03",
+      "obligation": "ignore the owner/epoch/generation fence at confirmation",
+      "edits": [
+        [
+          "    if s.hasProposal && !s.consumed &&\n       s.proposal.id == id &&\n       s.proposal.owner == s.owner &&\n       s.proposal.generation == s.generation &&\n       s.proposal.digest == digest\n",
+          "    if s.hasProposal && !s.consumed &&\n       s.proposal.id == id &&\n       s.proposal.digest == digest\n"
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "ConfirmRequiresCurrentProposal",
+        "StaleProposalNeverBinds"
+      ],
+      "expected": [
+        "StaleProposalNeverBinds"
+      ],
+      "killed_at_intended": true,
+      "source_sha256_after_restore": "efc1cbb431931cd7bddb7b7056d26dcf3e50837b740cecb8d371df52bbdfa550"
+    },
+    {
+      "id": "M04",
+      "obligation": "substitute stored digest equality for actual receiving capability equality",
+      "edits": [
+        [
+          "    r.capabilityDigest == r.bindingDigest &&\n",
+          ""
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "StartRequiresExactReceivingCapability"
+      ],
+      "expected": [
+        "StartRequiresExactReceivingCapability"
+      ],
+      "killed_at_intended": true,
+      "source_sha256_after_restore": "efc1cbb431931cd7bddb7b7056d26dcf3e50837b740cecb8d371df52bbdfa550"
+    },
+    {
+      "id": "M05",
+      "obligation": "omit the receiving capability nonexpansion condition",
+      "edits": [
+        [
+          "    r.capabilityNonexpanding &&\n",
+          ""
+        ],
+        [
+          "    r.confirmedDigest == r.bindingDigest &&\n    r.capabilityNonexpanding\n",
+          "    r.confirmedDigest == r.bindingDigest\n"
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "ReceivingCapabilityNonexpansionRequired"
+      ],
+      "expected": [
+        "ReceivingCapabilityNonexpansionRequired"
+      ],
+      "killed_at_intended": true,
+      "source_sha256_after_restore": "efc1cbb431931cd7bddb7b7056d26dcf3e50837b740cecb8d371df52bbdfa550"
+    },
+    {
+      "id": "M06",
+      "obligation": "drop the mandatory prepare-success requirement",
+      "edits": [
+        [
+          "    r.prepared && r.preparedMatchesHanded &&\n",
+          "    r.preparedMatchesHanded &&\n"
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "UnavailableBackendOrFailedPrepareNeverStarts"
+      ],
+      "expected": [
+        "UnavailableBackendOrFailedPrepareNeverStarts"
+      ],
+      "killed_at_intended": true,
+      "source_sha256_after_restore": "efc1cbb431931cd7bddb7b7056d26dcf3e50837b740cecb8d371df52bbdfa550"
+    },
+    {
+      "id": "M07",
+      "obligation": "drop the final live-consent/authority check after prepare",
+      "edits": [
+        [
+          "    r.ownerLive && r.finalConsentLive &&\n    r.finalGeneration == r.bindingGeneration &&\n",
+          "    r.ownerLive &&\n"
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "RevocationDuringPreparePreventsStart"
+      ],
+      "expected": [
+        "RevocationDuringPreparePreventsStart"
+      ],
+      "killed_at_intended": true,
+      "source_sha256_after_restore": "efc1cbb431931cd7bddb7b7056d26dcf3e50837b740cecb8d371df52bbdfa550"
+    },
+    {
+      "id": "M08",
+      "obligation": "ignore actual prepared subject/capability drift during prepare",
+      "edits": [
+        [
+          "    r.prepared && r.preparedMatchesHanded &&\n",
+          "    r.prepared &&\n"
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "PreparedDriftDuringPreparePreventsStart"
+      ],
+      "expected": [
+        "PreparedDriftDuringPreparePreventsStart"
+      ],
+      "killed_at_intended": true,
+      "source_sha256_after_restore": "efc1cbb431931cd7bddb7b7056d26dcf3e50837b740cecb8d371df52bbdfa550"
+    },
+    {
+      "id": "M09",
+      "obligation": "allow authority reuse after revocation (the Learn binding is not invalidated)",
+      "edits": [
+        [
+          "  function Revoke(s: ConsentState): ConsentState {\n    ConsentState(s.owner, s.generation + 1, AllSelected, false, 0, false, s.proposal, false)\n  }",
+          "  function Revoke(s: ConsentState): ConsentState {\n    ConsentState(s.owner, s.generation + 1, s.selection, s.hasBinding, s.bindingDigest, false, s.proposal, false)\n  }"
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "InvalidationClearsBinding"
+      ],
+      "expected": [
+        "InvalidationClearsBinding"
+      ],
+      "killed_at_intended": true,
+      "source_sha256_after_restore": "efc1cbb431931cd7bddb7b7056d26dcf3e50837b740cecb8d371df52bbdfa550"
+    }
+  ],
+  "mutants_all_killed_at_intended": true,
+  "mutants_all_restored": true,
+  "post_restore_verify": {
+    "exit": 0,
+    "summary": [
+      "Dafny program verifier finished with 35 verified, 0 errors"
+    ]
+  },
+  "post_restore_audit": {
+    "exit": 0,
+    "summary": [
+      "Dafny auditor completed with 0 findings"
+    ]
+  }
+}

@@ -128,6 +128,7 @@ import type {
 	ToolPolicy,
 	ToolRuntimeOutcome,
 } from "@cline/shared";
+import type { LearnReceivingBinding } from "@cline/shared";
 import {
 	applyExecutionStagnationDecision,
 	assertProviderRequestWithinBudget,
@@ -854,6 +855,17 @@ interface PreparedToolExecution {
 	 * invoked and the attempt is classified `host_policy_denied`.
 	 */
 	admissionRevalidation?: () => boolean;
+	/**
+	 * ACT-CLINEMM-ALM-01-C2 (W1b):
+	 *
+	 * Closed runtime-owned exact Learn admission binding, captured from the
+	 * host approval callback (`ToolApprovalResult.learnReceivingBinding`)
+	 * ONLY on the approved positively-bound Learn path. Stamped into
+	 * `AgentToolContext.learnReceivingBinding` at the construction site in
+	 * `executePreparedTool`. The runtime NEVER reads this from
+	 * `toolCall.metadata`.
+	 */
+	learnReceivingBinding?: LearnReceivingBinding;
 }
 
 interface HookBag {
@@ -13583,6 +13595,10 @@ export class AgentRuntime {
 		// on the automatic ALLOW path. Threaded to `PreparedToolExecution` and
 		// invoked at the last synchronous point before `tool.execute(...)`.
 		let admissionRevalidation: (() => boolean) | undefined;
+		// ACT-CLINEMM-ALM-01-C2 (W1b): the narrow host-owned exact Learn
+		// admission binding. Present ONLY on the positively-bound Learn path;
+		// absent for every ordinary mandatory-Seatbelt path.
+		let learnReceivingBinding: LearnReceivingBinding | undefined;
 		// ACT-CLINEMM-MODEL-BEHAVIOR-EDIT-EFFICIENCY-TRACE01: the
 		// authorization state is tracked STRUCTURALLY so the edit trace can
 		// distinguish "authorized then executed" from "denied" from
@@ -13871,6 +13887,14 @@ export class AgentRuntime {
 				if (approval.approved && approval.mandatorySeatbeltExecution === true) {
 					mandatorySeatbeltExecution = true;
 				}
+				// ACT-CLINEMM-ALM-01-C2 (W1b): capture the narrow exact Learn
+				// admission binding ONLY on the approved path. It is never
+				// derived from `mandatorySeatbeltExecution`, so ordinary
+				// mandatory-Seatbelt paths carry no binding and stay
+				// byte-identical.
+				if (approval.approved && approval.learnReceivingBinding !== undefined) {
+					learnReceivingBinding = approval.learnReceivingBinding;
+				}
 				// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3 (W1 RP-06 residual):
 				// capture the host's synchronous admission guard ONLY on the
 				// approved path (a denied/ask decision never crosses the seam).
@@ -13906,6 +13930,7 @@ export class AgentRuntime {
 			commandExecutionPlan,
 			mandatorySeatbeltExecution,
 			admissionRevalidation,
+			learnReceivingBinding,
 		};
 	}
 
@@ -14227,6 +14252,10 @@ export class AgentRuntime {
 					// (`CommandJobManager.start`) uses the value to
 					// refuse host-shell fallback when `true`.
 					mandatorySeatbeltExecution: prepared.mandatorySeatbeltExecution,
+					// ACT-CLINEMM-ALM-01-C2 (W1b): stamp the narrow exact Learn
+					// admission binding onto the closed runtime-owned slot.
+					// Absent on every ordinary path.
+					learnReceivingBinding: prepared.learnReceivingBinding,
 					snapshot: this.snapshot(),
 					emitUpdate: (update: unknown) => {
 						void this.emit({

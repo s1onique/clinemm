@@ -1,6 +1,6 @@
 import { Empty } from "@shared/proto/cline/common"
 import type { SetSessionAutoApprovalOverrideRequest } from "@shared/proto/cline/state"
-import { parseSessionAutoApprovalOverride } from "@/sdk/session-auto-approval"
+import { isLearnConsentSelected, parseSessionAutoApprovalOverride } from "@/sdk/session-auto-approval"
 import { Logger } from "@/shared/services/Logger"
 import type { Controller } from ".."
 
@@ -16,6 +16,11 @@ import type { Controller } from ".."
  *
  * Unknown `override` values are rejected and logged; this prevents a
  * webview regression from silently mutating host behavior.
+ *
+ * ACT-CLINEMM-ALM-01-C2 (W2): a Learn selection (`"all-learn"`) MUST carry the
+ * host-issued proposal identity the operator explicitly confirmed. The id is
+ * forwarded to the controller, which binds consent only against a current
+ * proposal; an absent/stale/foreign id mints nothing.
  */
 export async function setSessionAutoApprovalOverride(
 	controller: Controller,
@@ -32,6 +37,19 @@ export async function setSessionAutoApprovalOverride(
 	if (parsed === undefined) {
 		Logger.warn(`[setSessionAutoApprovalOverride] refusing invalid override=${JSON.stringify(raw)}; treating as "none"`)
 		await controller.setSessionAutoApprovalOverride("none")
+		return Empty.create()
+	}
+	if (isLearnConsentSelected(parsed)) {
+		// Only Learn carries the confirmed-proposal identity, and only when one
+		// was actually supplied. An absent id is not forwarded as an empty
+		// string; the controller refuses a Learn selection without a current
+		// proposal either way (a legacy direct all-learn mints nothing).
+		const proposalId = request.learnProposalId
+		if (typeof proposalId === "string" && proposalId.length > 0) {
+			await controller.setSessionAutoApprovalOverride(parsed, proposalId)
+		} else {
+			await controller.setSessionAutoApprovalOverride(parsed)
+		}
 		return Empty.create()
 	}
 	await controller.setSessionAutoApprovalOverride(parsed)

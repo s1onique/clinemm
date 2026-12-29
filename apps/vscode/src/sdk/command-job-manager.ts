@@ -33,6 +33,7 @@
  * read-only and does not require host command policy.
  */
 import {
+	type CommandCapability,
 	SandboxError,
 	type StructuredCommandInput,
 	type SupervisableShellProcess,
@@ -41,6 +42,7 @@ import {
 import { type AgentToolContext, getDefaultShell, getShellInvocation, type InternalExecutionCapability } from "@cline/shared"
 import type { RuntimeErrorIncident } from "@shared/ExtensionMessage"
 import { Logger } from "@/shared/services/Logger"
+import { learnReceivingCapabilityConserved } from "./alm01c2.learn-receiving"
 import { captureBackgroundJobLivenessAuthorityRecord, getDiagnosticManagerId } from "./background-job-liveness-authority"
 import { captureContinuationCardinalityAuthorityRecord } from "./continuation-cardinality-authority"
 import { captureReconciliationDiagnostic } from "./reconciliation-diagnostic-capture"
@@ -2324,6 +2326,15 @@ export class CommandJobManager {
 		// `spawn({ cwd })` is the working directory of the explicit
 		// child -- this is not cosmetic metadata.
 		let spawnCwd: string = options.cwd
+		// ACT-CLINEMM-ALM-01-C2 (W1b): the EXACT capability object this job
+		// handed to `backend.prepare` (including the typed per-command
+		// create-only addition). Retained for the final synchronous start
+		// guard so the START observes the same object it prepared with.
+		let capabilityHandedToPrepare: CommandCapability | undefined
+		// The typed per-command create-only roots, retained so the final
+		// re-observation of the CURRENT effective capability can be compared on
+		// the same footing.
+		let createOnlyRootsHandedToPrepare: readonly string[] = []
 
 		if (sandboxMode !== undefined) {
 			// Opt-in recognized: route through the sandbox abstraction.
@@ -2396,18 +2407,50 @@ export class CommandJobManager {
 					: context?.executionCapability,
 			)
 
+			// ACT-CLINEMM-ALM-01-C2 (W1b): the EXACT capability this job hands to
+			// the backend, including the typed per-command create-only addition.
+			const capabilityForPrepare = {
+				...capability,
+				...(createOnlyRootsForThisJob.length > 0 ? { createOnlyRoots: createOnlyRootsForThisJob } : {}),
+			}
+			// Retain the EXACT object + per-command addition for the final
+			// synchronous start guard below.
+			capabilityHandedToPrepare = capabilityForPrepare
+			createOnlyRootsHandedToPrepare = createOnlyRootsForThisJob
+
+			// ACT-CLINEMM-ALM-01-C2 (W1b): exact Learn admission is bound to the
+			// ACTUAL receiving capability, not to a stored digest. When the host
+			// stamped a Learn receiving binding, the capability built for THIS
+			// job must project to the authorized digest, and the consent must
+			// still be live — BEFORE any preparation.
+			const learnReceivingBinding = context?.learnReceivingBinding
+			if (learnReceivingBinding !== undefined) {
+				if (!learnReceivingBinding.revalidate()) {
+					return this.buildSandboxUnavailableResult({
+						id,
+						startedAtMs,
+						deadlineAtMs,
+						maxRetainedOutputChars,
+						maxResponseOutputChars,
+						signal: "learn-receiving-refused: consent or authority is not current",
+					})
+				}
+				if (!learnReceivingCapabilityConserved(learnReceivingBinding.authorizedCapabilityDigest, capabilityForPrepare)) {
+					return this.buildSandboxUnavailableResult({
+						id,
+						startedAtMs,
+						deadlineAtMs,
+						maxRetainedOutputChars,
+						maxResponseOutputChars,
+						signal: "learn-receiving-refused: capability is not the authorized capability",
+					})
+				}
+			}
+
 			let prepared
 			try {
 				prepared = await backend.prepare({
-					capability: {
-						...capability,
-						// ACT-CLINEMM-MACOS-SEATBELT-DARWIN-MKTEMP-CAPABILITY01-C2:
-						// attach the typed per-command create-only roots
-						// (if any) so the Seatbelt profile generator
-						// emits (allow file-write-create (subpath ...)).
-						// [] is the safe no-op (no narrowing).
-						...(createOnlyRootsForThisJob.length > 0 ? { createOnlyRoots: createOnlyRootsForThisJob } : {}),
-					},
+					capability: capabilityForPrepare,
 					command: {
 						executable,
 						args,
@@ -2460,6 +2503,57 @@ export class CommandJobManager {
 			spawnEnv = prepared.env
 			preparedEnvSemantics = prepared.envSemantics
 			sandboxCleanup = prepared.cleanup
+		}
+
+		// ACT-CLINEMM-ALM-01-C2 (W1b): FINAL SYNCHRONOUS START BOUNDARY.
+		//
+		// Every await (including the real `backend.prepare` above) has
+		// already happened at this point. When the host stamped an exact
+		// Learn receiving binding, the consent/authority must STILL be
+		// current AND the capability actually handed to prepare must still
+		// project to the authorized digest. There is NO await between this
+		// validation and `spawnFactory` below, so an invalidation that won
+		// the ordering during prepare cannot reach a spawn.
+		//
+		// A refusal starts NOTHING: the already-prepared resources are
+		// released through the incumbent cleanup hook, and the method
+		// returns the ordinary sandbox-unavailable (fail-closed) result —
+		// never an unsandboxed fallback, never an alternate execution.
+		if (context?.learnReceivingBinding !== undefined) {
+			const finalBinding = context.learnReceivingBinding
+			const stillLive = finalBinding.revalidate()
+			// The capability actually handed to prepare must still project to
+			// the authorized digest.
+			const preparedStillConserved =
+				capabilityHandedToPrepare !== undefined &&
+				learnReceivingCapabilityConserved(finalBinding.authorizedCapabilityDigest, capabilityHandedToPrepare)
+			// Re-observe the CURRENT effective capability: an authority change
+			// that won the ordering during prepare (a setting/root/network
+			// flip) invalidates the old authority even though the earlier
+			// digest/binding still appears unchanged.
+			const currentCapability = this.buildLearnFinalCapability(options.cwd, createOnlyRootsHandedToPrepare)
+			const currentConserved =
+				currentCapability !== undefined &&
+				learnReceivingCapabilityConserved(finalBinding.authorizedCapabilityDigest, currentCapability)
+			const stillConserved = preparedStillConserved && currentConserved
+			if (!stillLive || !stillConserved) {
+				if (sandboxCleanup) {
+					void sandboxCleanup().catch(() => {
+						// Swallow: cleanup is best-effort; the refusal is the
+						// load-bearing outcome.
+					})
+				}
+				return this.buildSandboxUnavailableResult({
+					id,
+					startedAtMs,
+					deadlineAtMs,
+					maxRetainedOutputChars,
+					maxResponseOutputChars,
+					signal: stillLive
+						? "learn-receiving-refused: prepared capability is not the authorized capability"
+						: "learn-receiving-refused: consent or authority invalidated before start",
+				})
+			}
 		}
 
 		// ACT-CLINEMM-COMMAND-SANDBOX-PRODUCTION-OPTIN-INTEGRATION01-C2-P2:
@@ -2876,6 +2970,45 @@ export class CommandJobManager {
 	 * whose `killTree()`/`terminateTree()` are no-ops. This is required
 	 * by the type but never invoked because `state` is already terminal.
 	 */
+	/**
+	 * ACT-CLINEMM-ALM-01-C2 (W1b): re-observe the capability that the CURRENT
+	 * effective authority would build for this job. Used ONLY by the final
+	 * synchronous Learn start guard, to detect an authority change that won the
+	 * ordering during the prepare await (a setting/root/network flip). The
+	 * incumbent builder + the incumbent injected capability source are reused
+	 * unchanged; no new capability system and no new authority.
+	 */
+	private buildLearnFinalCapability(
+		cwd: string,
+		createOnlyRoots: readonly string[],
+	): ReturnType<typeof buildExperimentalReconCapability> | undefined {
+		try {
+			let capability: ReturnType<typeof buildExperimentalReconCapability>
+			if (this.safeYoloCapabilitySource) {
+				const snap = this.safeYoloCapabilitySource()
+				const convertedSnap = resolveSafeYoloCapabilityFromState(snap)
+				capability = buildExperimentalReconCapability({
+					cwd,
+					workspaceRoots: this.experimentalSandboxWorkspaceRoots,
+					networkOverride: convertedSnap.network,
+					sshAgentOverride: convertedSnap.sshAgent,
+				})
+			} else {
+				capability = buildExperimentalReconCapability({
+					cwd,
+					workspaceRoots: this.experimentalSandboxWorkspaceRoots,
+				})
+			}
+			return {
+				...capability,
+				...(createOnlyRoots.length > 0 ? { createOnlyRoots } : {}),
+			}
+		} catch {
+			// Unknown is never a match: a failed re-observation refuses.
+			return undefined
+		}
+	}
+
 	private buildSandboxUnavailableResult(input: {
 		id: string
 		startedAtMs: number

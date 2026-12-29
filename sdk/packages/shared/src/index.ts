@@ -342,6 +342,7 @@ export type {
 	FactoryBindingProbeCapability,
 	FilesystemCreateOnlyCapability,
 	InternalExecutionCapability,
+	LearnReceivingBinding,
 	ToolApprovalRequest,
 	ToolApprovalResult,
 	ToolCallExecutionCapability,

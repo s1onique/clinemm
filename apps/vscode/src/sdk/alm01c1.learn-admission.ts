@@ -20,6 +20,7 @@
  * Evidence class of the source: production. OS enforcement is NOT claimed.
  */
 import { createHash } from "node:crypto"
+import { projectAuthorizedLearnEnvelope } from "./alm01c2.learn-receiving"
 import { buildExperimentalReconCapability } from "./sandbox-policy"
 import type { LearnConsentToken, LearnEnvelopeBinding } from "./session-auto-approval"
 
@@ -283,6 +284,14 @@ export interface ComposedLearnAdmission {
 	readonly verdict: LearnSelectorVerdict
 	readonly occurrence?: LearnOccurrenceRecord
 	readonly envelopeDigest?: string
+	/**
+	 * ACT-CLINEMM-ALM-01-C2 (W1b): canonical projection digest of the
+	 * CONFIRMED authorized envelope, in the SAME shape the receiver projects
+	 * the capability it actually hands to `backend.prepare`. This is the
+	 * authorized observation; the receiving observation is independently
+	 * computed at the receiver.
+	 */
+	readonly authorizedCapabilityDigest?: string
 	/** Synchronous revalidation the receiver composes with owner/epoch. */
 	readonly admissionRevalidation?: () => boolean
 }
@@ -355,6 +364,11 @@ export async function composeLearnAdmission(args: ComposeLearnAdmissionArgs): Pr
 	return reserveAndFinalize(args, {
 		verdict,
 		envelopeDigest,
+		// ACT-CLINEMM-ALM-01-C2 (W1b): the AUTHORIZED observation — the
+		// canonical projection of the operator-confirmed envelope, in the
+		// same shape the receiver projects its ACTUAL capability.
+		authorizedCapabilityDigest:
+			envelope?.identity === undefined ? undefined : projectAuthorizedLearnEnvelope(envelope.identity).digest,
 		generation: tokenBeforeAwait.generation,
 		shadowKind,
 		shadowSource,
@@ -371,6 +385,7 @@ function reserveAndFinalize(
 	facts: {
 		verdict: LearnSelectorVerdict
 		envelopeDigest: string
+		authorizedCapabilityDigest?: string
 		generation: number
 		shadowKind?: string
 		shadowSource?: string
@@ -422,5 +437,12 @@ function reserveAndFinalize(
 			verdict: { disposition: "no_intervention", admitted: false, reason: "binding_lost_after_await" },
 		}
 	}
-	return { admitted: true, verdict, occurrence, envelopeDigest, admissionRevalidation }
+	return {
+		admitted: true,
+		verdict,
+		occurrence,
+		envelopeDigest,
+		authorizedCapabilityDigest: facts.authorizedCapabilityDigest,
+		admissionRevalidation,
+	}
 }

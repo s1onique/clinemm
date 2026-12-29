@@ -20,6 +20,7 @@ import type { ModelInfo } from "./llms/model-info";
 import type {
 	CommandExecutionPlan,
 	InternalExecutionCapability,
+	LearnReceivingBinding,
 	ToolApprovalRequest,
 	ToolApprovalResult,
 	ToolCallExecutionCapability,
@@ -701,6 +702,22 @@ export interface AgentToolContext {
 	 * Default: `undefined` (no obligation; existing behavior).
 	 */
 	mandatorySeatbeltExecution?: boolean;
+	/**
+	 * ACT-CLINEMM-ALM-01-C2 (W1b):
+	 *
+	 * CLOSED runtime-owned exact Learn admission binding. Stamped ONLY from
+	 * `ToolApprovalResult.learnReceivingBinding`, only on the positively-bound
+	 * Learn path. Absent for every ordinary mandatory-Seatbelt path, so the
+	 * ordinary receiver behaviour is byte-identical.
+	 *
+	 * The receiver (`CommandJobManager.start`) MUST, when this slot is
+	 * present: verify the capability it actually builds projects to
+	 * `authorizedCapabilityDigest`, and re-run `revalidate()` at the final
+	 * synchronous start boundary after every await (including
+	 * `backend.prepare`). False ⇒ fail closed: no prepare, no spawn, no
+	 * unsandboxed fallback.
+	 */
+	learnReceivingBinding?: LearnReceivingBinding;
 	/**
 	 * ACT-CLINEMM-RUN-COMMAND-PER-COMMAND-AUTHORITY-BINDING01:
 	 *

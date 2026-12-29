@@ -5,6 +5,7 @@
 // cancelTask, …) to the Cline SDK (@cline/core) and bridges SDK events to
 // the webview's gRPC streams.
 
+import { randomUUID } from "node:crypto"
 import * as fs from "node:fs/promises"
 import * as path from "node:path"
 import {
@@ -72,6 +73,7 @@ import {
 	isPostTerminalAuthorityDiagnosticEnabled,
 	recordPostTerminalAuthoritySnapshot,
 } from "@shared/post-terminal-authority-diagnostic"
+import type { SessionLearnEnvelopePreview } from "@shared/proto/cline/state"
 import { DeleteAllTaskHistoryCount, type GetTaskHistoryRequest, TaskHistoryArray, TaskResponse } from "@shared/proto/cline/task"
 import type { Settings } from "@shared/storage/state-keys"
 import { resolveActiveTemporaryExternalCanonicalRootsFromBackingFile } from "@shared/storage/temporaryExternalPathAuthorities"
@@ -933,6 +935,11 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 					occurrenceId: string
 					envelopeDigest: string
 				}
+				/** ACT-CLINEMM-ALM-01-C2 (W1b): receiving-seam binding. */
+				learnReceivingBinding?: {
+					authorizedCapabilityDigest: string
+					revalidate: () => boolean
+				}
 		  }
 		| undefined
 	> => {
@@ -1263,6 +1270,20 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 						occurrenceId: composed.occurrence.occurrenceId,
 						envelopeDigest: composed.envelopeDigest ?? "",
 					},
+					// ACT-CLINEMM-ALM-01-C2 (W1b): the narrow host-owned exact
+					// Learn receiving binding. It carries the AUTHORIZED
+					// capability-projection digest (an independent observation
+					// over the operator-confirmed envelope) plus a synchronous
+					// live-consent closure, and it is the ONLY thing the
+					// receiving seam needs to conserve the grant. Absent unless a
+					// positively-bound Learn admission exists.
+					learnReceivingBinding:
+						composed.authorizedCapabilityDigest === undefined
+							? undefined
+							: {
+									authorizedCapabilityDigest: composed.authorizedCapabilityDigest,
+									revalidate: () => learnGuard() && (authorityGuard === undefined || authorityGuard()),
+								},
 				}
 			}
 		}
@@ -7142,22 +7163,109 @@ export class Controller {
 		}
 	}
 
-	async setSessionAutoApprovalOverride(override: SessionAutoApprovalOverride): Promise<void> {
+	async setSessionAutoApprovalOverride(override: SessionAutoApprovalOverride, learnProposalId?: string): Promise<void> {
 		const sessionId = this.sessions.getActiveSession()?.sessionId
 		const prev = sessionId ? this.sessionAutoApproval.getOverride(sessionId) : "none"
-		this.sessionAutoApproval.setOverride(sessionId, override)
-		// ACT-CLINEMM-ALM-01-C1 (W2): an explicit Learn selection authorizes
-		// nothing until it is bound to the exact effective envelope the
-		// operator was shown. Binding happens only here, only for a live
-		// session, and only after the explicit Learn selection is in force.
-		if (isLearnConsentSelected(override) && sessionId) {
-			const envelope = await this.resolveLearnEffectiveEnvelope()
-			if (envelope?.identity !== undefined) {
-				this.sessionAutoApproval.bindLearnEnvelope(sessionId, envelope.identity.digest, envelope.summary ?? "")
+		if (isLearnConsentSelected(override)) {
+			// ACT-CLINEMM-ALM-01-C2 (W2): a Learn selection is accepted ONLY
+			// against a host-issued proposal the operator explicitly
+			// confirmed. A legacy/direct `all-learn` (no proposal id) mints
+			// nothing: it neither selects Learn nor binds an envelope.
+			// The captured generation/subject is revalidated AFTER the awaits
+			// so a change during envelope resolution cannot bind stale consent.
+			const proposal = this.sessionAutoApproval.getLearnEnvelopeProposal(sessionId, learnProposalId)
+			if (proposal === undefined) {
+				Logger.warn(
+					"[SessionAutoApproval] refusing a Learn selection without a current confirmed proposal (stale/unknown/foreign/replayed)",
+				)
+				this.sessionAutoApprovalRebuild.handleOverrideChanged(prev)
+				await this.postStateToWebview()
+				return
 			}
+			const generationAtConfirm = proposal.generation
+			const envelope = await this.resolveLearnEffectiveEnvelope()
+			const sessionAfterAwait = this.sessions.getActiveSession()?.sessionId
+			if (
+				sessionAfterAwait !== sessionId ||
+				this.sessionAutoApproval.getAuthorityGeneration() !== generationAtConfirm ||
+				envelope?.identity === undefined ||
+				envelope.identity.digest !== proposal.envelopeDigest
+			) {
+				this.sessionAutoApprovalRebuild.handleOverrideChanged(prev)
+				await this.postStateToWebview()
+				return
+			}
+			if (!this.sessionAutoApproval.consumeLearnEnvelopeProposal(learnProposalId)) {
+				this.sessionAutoApprovalRebuild.handleOverrideChanged(prev)
+				await this.postStateToWebview()
+				return
+			}
+			this.sessionAutoApproval.setOverride(sessionId, override)
+			this.sessionAutoApproval.bindLearnEnvelope(sessionId, envelope.identity.digest, envelope.summary ?? "")
+		} else {
+			this.sessionAutoApproval.setOverride(sessionId, override)
 		}
 		this.sessionAutoApprovalRebuild.handleOverrideChanged(prev)
 		await this.postStateToWebview()
+	}
+
+	/**
+	 * ACT-CLINEMM-ALM-01-C2 (W2): NON-AUTHORIZING preview of the currently
+	 * effective Learn envelope. Resolves the concrete effective capability
+	 * through the incumbent inputs, mints a host-issued proposal identity
+	 * bound to the live session + current bound-authority generation, and
+	 * returns the operator-visible safe projection. It selects NOTHING and
+	 * binds NOTHING: only a separate explicit confirmation carrying the
+	 * proposal id while the session and generation are still current can
+	 * bind consent.
+	 */
+	async previewSessionLearnEnvelope(): Promise<SessionLearnEnvelopePreview> {
+		const sessionId = this.sessions.getActiveSession()?.sessionId
+		const generation = this.sessionAutoApproval.getAuthorityGeneration()
+		const envelope = await this.resolveLearnEffectiveEnvelope()
+		const base = {
+			proposalId: "",
+			sessionId: sessionId ?? "",
+			generation,
+			supportedRoute: envelope?.supportedRoute ?? false,
+			backendAvailable: envelope?.backendAvailable ?? false,
+			envelopeDigest: envelope?.identity?.digest ?? "",
+			scopeSummary: envelope?.summary ?? "",
+			writableRoots: [...(envelope?.identity?.writableRoots ?? [])],
+			createOnlyRoots: [...(envelope?.identity?.createOnlyRoots ?? [])],
+			readonlyRoots: [...(envelope?.identity?.readonlyRoots ?? [])],
+			denyReadSubpaths: [...(envelope?.identity?.denyReadSubpaths ?? [])],
+			network: envelope?.identity?.network ?? "deny",
+			sshAgent: envelope?.identity?.sshAgent ?? "deny",
+			environmentMode: envelope?.identity?.environmentMode ?? "unknown",
+			environmentAllow: [...(envelope?.identity?.environmentAllow ?? [])],
+			broadReadNotice:
+				"Learn only observes DISCRETIONARY approvals for this task. The background Seatbelt profile keeps a BROAD read scope; explicit denials, never-auto-approve rules, ungranted resources and mandatory containment requirements are unchanged.",
+			containmentNotice:
+				"Ordinary mandatory consents/refusals remain in force and the existing sandbox bounds execution. Nothing runs outside the sandbox.",
+		}
+		if (envelope?.identity === undefined || !sessionId) {
+			return base
+		}
+		// Only mint a proposal while the observed state is stable across the
+		// await — a change during resolution yields no proposal (fail closed).
+		if (
+			this.sessions.getActiveSession()?.sessionId !== sessionId ||
+			this.sessionAutoApproval.getAuthorityGeneration() !== generation
+		) {
+			return base
+		}
+		const proposalId = randomUUID()
+		const proposal = this.sessionAutoApproval.proposeLearnEnvelope(
+			sessionId,
+			envelope.identity.digest,
+			envelope.summary ?? "",
+			proposalId,
+		)
+		if (proposal === undefined) {
+			return base
+		}
+		return { ...base, proposalId: proposal.proposalId }
 	}
 
 	/**

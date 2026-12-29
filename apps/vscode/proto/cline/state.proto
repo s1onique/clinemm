@@ -44,6 +44,12 @@ service StateService {
   // projection over AutoApprove; hard DENY / execution_plan_invalid still DENY.
   rpc setSessionAutoApprovalOverride(SetSessionAutoApprovalOverrideRequest) returns (Empty);
 
+  // ACT-CLINEMM-ALM-01-C2 (W2): NON-AUTHORIZING preview of the currently
+  // effective Learn envelope. Returns a host-issued proposal identity the
+  // operator must explicitly confirm; calling it selects nothing and binds
+  // nothing.
+  rpc previewSessionLearnEnvelope(EmptyRequest) returns (SessionLearnEnvelopePreview);
+
   // ACT-CLINEMM-AA-05-09-OPERATOR-CONTROLLED-TASK-RESOURCE-AUTHORIZATION-01:
   // The operator-controlled READ-ONLY task-resource scope review.
   //
@@ -624,6 +630,43 @@ message TestConnectionResult {
 // rejected by the controller (treated as "none").
 message SetSessionAutoApprovalOverrideRequest {
   string override = 1;
+  // ACT-CLINEMM-ALM-01-C2 (W2): the host-issued Learn consent proposal the
+  // operator explicitly confirmed. Required for `override = "all-learn"`.
+  // An old/absent value CANNOT authorize Learn (backward compatible: a legacy
+  // direct all-learn selection mints no consent).
+  optional string learn_proposal_id = 2;
+}
+
+// ACT-CLINEMM-ALM-01-C2 (W2):
+//
+// The operator-visible, NON-AUTHORIZING preview of the currently effective
+// Learn envelope. Every field is a safe projection: scope paths/classes and
+// policy, never secret values. Possessing this response grants nothing; only
+// a separate explicit confirmation carrying `proposal_id` while the same
+// session + bound-authority generation are still current can bind consent.
+message SessionLearnEnvelopePreview {
+  // Host-issued identity of THIS displayed preview (empty when no proposal
+  // could be minted — unsupported route / no backend / unstable state).
+  string proposal_id = 1;
+  string session_id = 2;
+  int64 generation = 3;
+  bool supported_route = 4;
+  bool backend_available = 5;
+  string envelope_digest = 6;
+  string scope_summary = 7;
+  // Safe structured scope detail for an informed operator decision.
+  repeated string writable_roots = 8;
+  repeated string create_only_roots = 9;
+  repeated string readonly_roots = 10;
+  repeated string deny_read_subpaths = 11;
+  string network = 12;
+  string ssh_agent = 13;
+  string environment_mode = 14;
+  repeated string environment_allow = 15;
+  // Human-readable statements of the broad-read limitation and of the
+  // unchanged mandatory consents / sandbox bounds.
+  string broad_read_notice = 16;
+  string containment_notice = 17;
 }
 
 // ACT-CLINEMM-AA-05-09-OPERATOR-CONTROLLED-TASK-RESOURCE-AUTHORIZATION-01:

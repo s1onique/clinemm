@@ -161,6 +161,11 @@ export interface SdkInteractionCoordinatorOptions {
 							occurrenceId: string
 							envelopeDigest: string
 						}
+						/** ACT-CLINEMM-ALM-01-C2 (W1b): receiving-seam binding. */
+						learnReceivingBinding?: {
+							authorizedCapabilityDigest: string
+							revalidate: () => boolean
+						}
 				  }
 				| undefined
 		  >
@@ -182,6 +187,11 @@ export interface SdkInteractionCoordinatorOptions {
 					admitted: true
 					occurrenceId: string
 					envelopeDigest: string
+				}
+				/** ACT-CLINEMM-ALM-01-C2 (W1b): receiving-seam binding. */
+				learnReceivingBinding?: {
+					authorizedCapabilityDigest: string
+					revalidate: () => boolean
 				}
 		  }
 		| undefined
@@ -464,6 +474,11 @@ export class SdkInteractionCoordinator {
 		 * closed (`host_policy_denied`), never invoke the executor.
 		 */
 		admissionRevalidation?: () => boolean
+		/** ACT-CLINEMM-ALM-01-C2 (W1b): receiving-seam Learn binding. */
+		learnReceivingBinding?: {
+			authorizedCapabilityDigest: string
+			revalidate: () => boolean
+		}
 	}> {
 		// ACT-CLINEMM-COMMAND-RISK-CLASSIFICATION02-PARSER-HELPER-LIVE-CAPTURE01
 		// CORRECTION01 — request-scoped capture context. AsyncLocalStorage
@@ -519,6 +534,11 @@ export class SdkInteractionCoordinator {
 		 * closed (`host_policy_denied`), never invoke the executor.
 		 */
 		admissionRevalidation?: () => boolean
+		/** ACT-CLINEMM-ALM-01-C2 (W1b): receiving-seam Learn binding. */
+		learnReceivingBinding?: {
+			authorizedCapabilityDigest: string
+			revalidate: () => boolean
+		}
 	}> {
 		// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C2 (L4): capture the approval OWNER at
 		// entry (before any await below, e.g. the async `onToolApprovalAsk`
@@ -600,6 +620,18 @@ export class SdkInteractionCoordinator {
 							this.getMinter().epoch === approvalOwnerEpoch &&
 							commandEval.admissionRevalidation!()
 					: undefined
+				// ACT-CLINEMM-ALM-01-C2 (W1b): carry the narrow host-owned exact
+				// Learn admission binding to the ACTUAL receiving seam. The
+				// owner/epoch fence is composed HERE so the receiving guard sees
+				// the same owner-epoch-qualified liveness the coordinator does.
+				const sourceBinding = commandEval.learnReceivingBinding
+				const learnReceivingBinding =
+					sourceBinding !== undefined && learnAdmissionRevalidation !== undefined
+						? {
+								authorizedCapabilityDigest: sourceBinding.authorizedCapabilityDigest,
+								revalidate: () => learnAdmissionRevalidation(),
+							}
+						: undefined
 				Logger.log(
 					`[SdkController] Learn-admitted discretionary ASK for tool=${request.toolName} (occurrence=${commandEval.learnAdmission.occurrenceId}); shadow verdict preserved`,
 				)
@@ -609,6 +641,7 @@ export class SdkInteractionCoordinator {
 					executionPlan: commandEval.executionPlan,
 					mandatorySeatbeltExecution: commandEval.mandatorySeatbeltExecution,
 					admissionRevalidation: learnAdmissionRevalidation,
+					learnReceivingBinding,
 				}
 			}
 
