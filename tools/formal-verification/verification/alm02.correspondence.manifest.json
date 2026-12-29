@@ -1,0 +1,74 @@
+{
+  "act": "ACT-CLINEMM-ALM-02-PERSISTENT-GLOBAL-LEARN-AND-AUTONOMY-RECOVERY-01",
+  "workItem": "alm02-correspondence",
+  "frozenBeforeResults": true,
+  "evidenceClass": "REAL_PRODUCTION_SEAM / SYNTHETIC_INERT (fixture backend + inert supervisor); compiled oracle predictions vs independent real-seam runtime rows",
+  "oracle": {
+    "source": "tools/formal-verification/verification/alm02.correspondence-harness.dfy compiled with `dafny run --target:py`",
+    "rowPrefix": "ALM02_ROW|",
+    "grammar": ["key", "override", "binding", "confirmations", "learnAdmitted", "starts"],
+    "overrideVocabulary": ["none", "all", "all-learn"]
+  },
+  "runtimeCapture": {
+    "origin": "apps/vscode/src/sdk/__tests__/alm02.w2.panel.test.ts child process stdout, tagged lines `[alm02-w2-row] <json>`",
+    "tag": "[alm02-w2-row]",
+    "child": "bun run --cwd apps/vscode test:vitest src/sdk/__tests__/alm02.w2.panel.test.ts",
+    "requiredExitCode": 0
+  },
+  "families": {
+    "E": "exact equality between the compiled oracle prediction and the independently observed runtime row for every declared key",
+    "V": "runtime relation checks over the observed rows (conservation / implication identities)",
+    "T": "runtime-only typed observations and provenance (types, card/start counters, child exit status); the oracle never predicts physical counters"
+  },
+  "eRoster": [
+    "F01.global-learn",
+    "F01.ordinary-all",
+    "N03.off-during-resolution",
+    "N05.no-backend",
+    "N06.deny",
+    "N07",
+    "P01",
+    "P02",
+    "P03",
+    "P05"
+  ],
+  "eFields": ["override", "binding", "learnAdmitted"],
+  "oracleOnlyKeys": [
+    { "key": "P07.rebind", "reason": "observed by the W1 host-binding witness H3 (fresh generation after re-bind), not emitted by the W2 panel capture" },
+    { "key": "N01", "reason": "observed by alm02.w1.persistence.test.ts D3 (absent persisted value never enables)" },
+    { "key": "N09", "reason": "observed by alm02.w1.persistence.test.ts D5 (failed durable write)" },
+    { "key": "N03.aba", "reason": "observed by alm02.w1.host-binding.test.ts H3/H4 (stale token after re-bind/OFF) gitleaks:allow" },
+    { "key": "N05.no-route", "reason": "the W2 panel seam always resolves supportedRoute=true; no runtime row for the unsupported-route predicate" },
+    { "key": "N06.hard-floor", "reason": "the W2 panel observes the explicit-DENY protection only; hard-floor is verified in W3a and not captured at runtime gitleaks:allow" },
+    { "key": "N10", "reason": "capability drift observed by the W1 host-binding witness H3 (envelope digest change)" }
+  ],
+  "vRelations": [
+    { "id": "V1", "rule": "every key with learnAdmitted=true has cards == 0 and fixtureStarts == 1" },
+    { "id": "V2", "rule": "a refusal row WITHOUT an operator approval card never starts: learnAdmitted == false && cards == 0 ==> fixtureStarts == 0 (an ordinary-ALL row that the operator approved may legitimately start, e.g. F01.ordinary-all)" },
+    { "id": "V3", "rule": "F01.ordinary-all.cards == 1 and F01.global-learn.cards == 0 and F01.ordinary-all.fixtureStarts == F01.global-learn.fixtureStarts == 1" },
+    { "id": "V4", "rule": "fixtureStarts <= 1 for every row" }
+  ],
+  "tConstraints": [
+    { "id": "T1", "rule": "every runtime row carries key:string, override:string, binding:boolean, learnAdmitted:boolean, cards:number, fixtureStarts:number" },
+    { "id": "T2", "rule": "every runtime row is decoded from a raw tagged emission of the capture child, whose exit status is 0" }
+  ],
+  "controlCauses": [
+    "missing_row",
+    "extra_row",
+    "duplicate_row",
+    "duplicate_json_property",
+    "wrong_type",
+    "wrong_value",
+    "swapped_arm",
+    "stale_override",
+    "child_nonzero_exit",
+    "partial_emission",
+    "swapped_start_identity",
+    "fabricated_counter",
+    "failed_reservation_row"
+  ],
+  "guardNecessityAblation": {
+    "guard": "duplicate_json_property",
+    "expectedSurvivorControl": "duplicate_json_property"
+  }
+}

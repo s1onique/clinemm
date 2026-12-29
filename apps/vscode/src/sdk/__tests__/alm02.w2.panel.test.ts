@@ -106,6 +106,19 @@ const TASK_A = "session-alm02-panel-A"
 const TASK_B = "session-alm02-panel-B"
 const TASK_C = "session-alm02-panel-C"
 
+/**
+ * ACT-CLINEMM-ALM-02 (W3c) — independent runtime emission.
+ *
+ * One tagged JSON row per predeclared correspondence key, written by THIS
+ * child process from its own real-seam observation. The compiled oracle
+ * (tools/formal-verification/verification/alm02.correspondence-harness.dfy)
+ * is produced by a separate process and is never derived from these rows.
+ */
+function emitRow(key: string, row: Record<string, unknown>) {
+	// eslint-disable-next-line no-console
+	console.log(`[alm02-w2-row] ${JSON.stringify({ key, ...row })}`)
+}
+
 let WORKSPACE = ""
 let OTHER_WORKSPACE = ""
 let FIXTURE = ""
@@ -520,6 +533,13 @@ describe("ALM-02 W2 — global persistent Learn lifecycle panel", () => {
 		expect(observed.learnRecords).toBe(1)
 		// Zero per-task preview/confirm: no proposal was ever minted.
 		expect(seam.store.getLearnEnvelopeProposal(TASK_A, "anything")).toBeUndefined()
+		emitRow("P01", {
+			override: seam.store.getOverride(TASK_A),
+			binding: seam.store.getLearnEnvelopeBinding(TASK_A) !== undefined,
+			learnAdmitted: observed.learnRecords >= 1,
+			cards: observed.cardsPublished,
+			fixtureStarts: observed.fixtureStarts,
+		})
 	})
 
 	it("F01: ordinary ALL publishes 1 card; the SAME discretionary ASK under global Learn publishes 0 (delta 1)", async () => {
@@ -554,6 +574,20 @@ describe("ALM-02 W2 — global persistent Learn lifecycle panel", () => {
 		expect(rep.observed.learnRecords).toBe(1)
 		const delta = base.observed.cardsPublished - rep.observed.cardsPublished
 		expect(delta).toBeGreaterThanOrEqual(1)
+		emitRow("F01.ordinary-all", {
+			override: baseSeam.store.getOverride(TASK_A),
+			binding: baseSeam.store.getLearnEnvelopeBinding(TASK_A) !== undefined,
+			learnAdmitted: base.observed.learnRecords >= 1,
+			cards: base.observed.cardsPublished,
+			fixtureStarts: base.observed.fixtureStarts,
+		})
+		emitRow("F01.global-learn", {
+			override: repSeam.store.getOverride(TASK_A),
+			binding: repSeam.store.getLearnEnvelopeBinding(TASK_A) !== undefined,
+			learnAdmitted: rep.observed.learnRecords >= 1,
+			cards: rep.observed.cardsPublished,
+			fixtureStarts: rep.observed.fixtureStarts,
+		})
 	})
 
 	it("P02: A → B → cancel → C: every first eligible command uses global Learn with a fresh generation, zero operator activation", async () => {
@@ -564,6 +598,14 @@ describe("ALM-02 W2 — global persistent Learn lifecycle panel", () => {
 		const bindingA = seam.store.getLearnEnvelopeBinding(TASK_A)
 		const b = seam.beginTask(TASK_B)
 		const runB = await runArm({ toolCallId: "tc_w2_p02_b", seam, fixture: makeFixture(TASK_B) })
+		// P02 — observed for the SECOND task while it is still the live owner.
+		emitRow("P02", {
+			override: seam.store.getOverride(TASK_B),
+			binding: seam.store.getLearnEnvelopeBinding(TASK_B) !== undefined,
+			learnAdmitted: runB.observed.learnRecords >= 2,
+			cards: runB.observed.cardsPublished,
+			fixtureStarts: runB.observed.fixtureStarts,
+		})
 		// B is cancelled: the incumbent task-clear path (no global change).
 		seam.store.clearActiveOverride()
 		const c = seam.beginTask(TASK_C)
@@ -631,6 +673,13 @@ describe("ALM-02 W2 — global persistent Learn lifecycle panel", () => {
 		expect(second.observed.deliveredStdout).toBe(true)
 		// No new Learn record is produced after the disable.
 		expect(second.observed.learnRecords).toBe(first.observed.learnRecords)
+		emitRow("P05", {
+			override: seam.store.getOverride(TASK_A),
+			binding: seam.store.getLearnEnvelopeBinding(TASK_A) !== undefined,
+			learnAdmitted: second.observed.learnRecords >= 2,
+			cards: second.observed.cardsPublished,
+			fixtureStarts: second.observed.fixtureStarts,
+		})
 	})
 
 	it("P06: an independent ordinary one-shot ALL arm coexists with global Learn; with Learn OFF ordinary ALL-only behaviour is preserved", async () => {
@@ -692,6 +741,13 @@ describe("ALM-02 W2 — global persistent Learn lifecycle panel", () => {
 		expect(run.observed.admissions).toBe(0)
 		expect(run.observed.fixtureStarts).toBe(0)
 		expect(run.observed.learnRecords).toBe(0)
+		emitRow("N03.off-during-resolution", {
+			override: seam.store.getOverride(TASK_A),
+			binding: seam.store.getLearnEnvelopeBinding(TASK_A) !== undefined,
+			learnAdmitted: run.observed.learnRecords >= 1,
+			cards: run.observed.cardsPublished,
+			fixtureStarts: run.observed.fixtureStarts,
+		})
 	})
 
 	it("N05: missing sandbox backend ⇒ no Learn admission and no start, preference stays selected", async () => {
@@ -709,6 +765,13 @@ describe("ALM-02 W2 — global persistent Learn lifecycle panel", () => {
 		// The persistent preference survives an unsupported/unavailable state.
 		expect(seam.store.isGlobalLearnEnabled()).toBe(true)
 		expect(seam.store.getOverride(TASK_A)).toBe(LEARN_OVERRIDE)
+		emitRow("N05.no-backend", {
+			override: seam.store.getOverride(TASK_A),
+			binding: seam.store.getLearnEnvelopeBinding(TASK_A) !== undefined,
+			learnAdmitted: run.observed.learnRecords >= 1,
+			cards: run.observed.cardsPublished,
+			fixtureStarts: run.observed.fixtureStarts,
+		})
 	})
 
 	it("N06: an explicit hard-DENY rule is never promoted to a Learn admission", async () => {
@@ -723,6 +786,13 @@ describe("ALM-02 W2 — global persistent Learn lifecycle panel", () => {
 		expect(run.observed.fixtureStarts).toBe(0)
 		expect(run.observed.admissions).toBe(0)
 		expect(run.observed.learnRecords).toBe(0)
+		emitRow("N06.deny", {
+			override: seam.store.getOverride(TASK_A),
+			binding: seam.store.getLearnEnvelopeBinding(TASK_A) !== undefined,
+			learnAdmitted: run.observed.learnRecords >= 1,
+			cards: run.observed.cardsPublished,
+			fixtureStarts: run.observed.fixtureStarts,
+		})
 	})
 
 	it("N07: an unavailable evidence reservation refuses the Learn path (no unrecorded suppression)", async () => {
@@ -737,6 +807,13 @@ describe("ALM-02 W2 — global persistent Learn lifecycle panel", () => {
 		expect(run.observed.learnRecords).toBe(0)
 		expect(run.observed.cardsPublished).toBe(1)
 		expect(run.observed.fixtureStarts).toBe(0)
+		emitRow("N07", {
+			override: seam.store.getOverride(TASK_A),
+			binding: seam.store.getLearnEnvelopeBinding(TASK_A) !== undefined,
+			learnAdmitted: run.observed.learnRecords >= 1,
+			cards: run.observed.cardsPublished,
+			fixtureStarts: run.observed.fixtureStarts,
+		})
 	})
 
 	it("F03: a neutral ordinary ALLOW case is identical in both arms (one start, no Learn suppression)", async () => {
@@ -919,5 +996,12 @@ describe("ALM-02 W2 — global persistent Learn lifecycle panel", () => {
 		expect(run.observed.fixtureStarts).toBe(1)
 		expect(run.observed.deliveredStdout).toBe(true)
 		expect(run.observed.learnRecords).toBe(1)
+		emitRow("P03", {
+			override: seam.store.getOverride(TASK_A),
+			binding: seam.store.getLearnEnvelopeBinding(TASK_A) !== undefined,
+			learnAdmitted: run.observed.learnRecords >= 1,
+			cards: run.observed.cardsPublished,
+			fixtureStarts: run.observed.fixtureStarts,
+		})
 	})
 })
