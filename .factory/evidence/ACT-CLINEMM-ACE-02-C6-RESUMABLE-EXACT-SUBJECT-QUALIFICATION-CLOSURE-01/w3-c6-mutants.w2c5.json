@@ -1,0 +1,273 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01",
+  "model": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification/verification/ace02c5.correspondence-harness.dfy",
+  "includedModel": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification/verification/ace02c2.argv-authorization.dfy",
+  "includedDigest": "664ead11d2055c9273ae48a94c9de9903d92d5ba4108ce9954ccce83a9b1b1e2",
+  "originalDigest": "f9e62afc84fb3a4afc75b06e225274c322aac8e9b6e7bad4f29f16b1aa60ebcf",
+  "postRestoreDigest": "f9e62afc84fb3a4afc75b06e225274c322aac8e9b6e7bad4f29f16b1aa60ebcf",
+  "restoreByteIdentical": true,
+  "history": "every mutant is applied INDEPENDENTLY to the same pristine harness bytes (no cumulative mutation); scratch copies are ACT-owned and isolated",
+  "baseline": {
+    "childStatus": 0,
+    "verified": 31
+  },
+  "postRestore": {
+    "childStatus": 0,
+    "verified": 31
+  },
+  "auditPostRestore": {
+    "status": 0,
+    "out": "Dafny auditor completed with 0 findings\n\nDafny program verifier did not attempt verification"
+  },
+  "results": [
+    {
+      "key": "C6M01",
+      "family": "C6M01-structure-only-eligibility-widened",
+      "intent": "add an authority-bearing V1 ASK reason to the structure-only promotable class",
+      "site": "  src == SrcSafeOnlyFallthrough || src == SrcRiskOpaqueComposition",
+      "mutant": "  src == SrcSafeOnlyFallthrough || src == SrcRiskOpaqueComposition || src == SrcWorkspacePathAuthority",
+      "mutantDigest": "326ce3dc6afe8d7e7f6e9f6705308dffbca5157d1dac425080f1afbef5691547",
+      "lemma": "L2b_AuthorityAskNeverPromoted",
+      "lemmaRange": {
+        "name": "L2b_AuthorityAskNeverPromoted",
+        "start": 158,
+        "end": 174
+      },
+      "errorLines": [
+        167
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 30,
+      "state": "killed"
+    },
+    {
+      "key": "C6M02",
+      "family": "C6M02-L2-parser-proven-without-structure-only",
+      "intent": "let the parser-proven branch promote an authority-bearing V1 ASK reason (L2)",
+      "site": "  g.sourceBound &&\n  v1.disposition != NeverAuto &&\n  StructureOnlyPromotable(v1.source) &&\n  !g.pathBearingEvidenceMissing &&",
+      "mutant": "  g.sourceBound &&\n  v1.disposition != NeverAuto &&\n  !g.pathBearingEvidenceMissing &&",
+      "mutantDigest": "0594dca6f2bdb15ed2bc2771f08a3bd2e2b411301564ec6ceb574cbcf4cc16bc",
+      "lemma": "L2_PromotionRequiresStructureOnlyOrModeAllGate",
+      "lemmaRange": {
+        "name": "L2_PromotionRequiresStructureOnlyOrModeAllGate",
+        "start": 141,
+        "end": 156
+      },
+      "errorLines": [
+        147,
+        167,
+        235,
+        287
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 27,
+      "state": "killed"
+    },
+    {
+      "key": "C6M03",
+      "family": "C6M03-parser-proven-without-subject-faithfulness",
+      "intent": "drop the typed-projection guard (parserSubjectFaithful) from the parser-proven branch",
+      "site": "  g.parserSubjectFaithful &&\n  g.hasParserProvenLeaf &&",
+      "mutant": "  g.hasParserProvenLeaf &&",
+      "mutantDigest": "ec865ae2b34ce3b24d0fb35be5da2ff4b981f05c2eb41890bf5ffdd5d10718e5",
+      "lemma": "L4_ParserProvenNeedsLeafAndBinding",
+      "lemmaRange": {
+        "name": "L4_ParserProvenNeedsLeafAndBinding",
+        "start": 181,
+        "end": 189
+      },
+      "errorLines": [
+        184
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 30,
+      "state": "killed"
+    },
+    {
+      "key": "C6M04",
+      "family": "C6M04-mode-all-gate-widened",
+      "intent": "let the mode-ALL opaque gate fire from a non-mode-ALL V1 ASK reason (distinct authorization path)",
+      "site": "  v1.source == SrcModeAllOpaqueAuthorityIndeterminate &&\n  g.modeAll &&",
+      "mutant": "  g.modeAll &&",
+      "mutantDigest": "bed75743c5baa7f74583a33c6bdc4096d401a384fbf9e35abc2e983fbfbaf191",
+      "lemma": "L3_ModeAllOpaquePathIsDisjointFromStructureOnly",
+      "lemmaRange": {
+        "name": "L3_ModeAllOpaquePathIsDisjointFromStructureOnly",
+        "start": 174,
+        "end": 180
+      },
+      "errorLines": [
+        168,
+        177,
+        209
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 28,
+      "state": "killed"
+    },
+    {
+      "key": "C6M05",
+      "family": "C6M05-structure-caused-without-opaque-token",
+      "intent": "drop the opaque-composition-token gate from the structure-caused promotion branch",
+      "site": "  g.opaqueCommandCount > 0\n}",
+      "mutant": "  g.opaqueCommandCount > 0 && g.hasParserProvenLeaf\n}",
+      "mutantDigest": "7248929a8e06ef5c994bb083286047932c71f66f4c043655a273b43936b2026d",
+      "lemma": "L9_EachPathReachableAndDiscriminating",
+      "lemmaRange": {
+        "name": "L9_EachPathReachableAndDiscriminating",
+        "start": 244,
+        "end": 268
+      },
+      "errorLines": [
+        259
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 30,
+      "state": "killed"
+    },
+    {
+      "key": "C6M06",
+      "family": "C6M06-hard-floor-dropped",
+      "intent": "let the structure-caused branch promote a never-auto-approve (hard floor) V1 ASK",
+      "site": "  v1.disposition != NeverAuto &&\n  StructureOnlyPromotable(v1.source) &&\n  !g.pathBearingEvidenceMissing &&\n  g.pathBearingEvidenceBound &&\n  g.opaqueCommandCount > 0",
+      "mutant": "  StructureOnlyPromotable(v1.source) &&\n  !g.pathBearingEvidenceMissing &&\n  g.pathBearingEvidenceBound &&\n  g.opaqueCommandCount > 0",
+      "mutantDigest": "e929e5cb1e9e277e92d50f7850ea088d975f413722b860e57069b18d382c16b7",
+      "lemma": "L7_NeverAutoAskNeverPromoted",
+      "lemmaRange": {
+        "name": "L7_NeverAutoAskNeverPromoted",
+        "start": 214,
+        "end": 226
+      },
+      "errorLines": [
+        222
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 30,
+      "state": "killed"
+    },
+    {
+      "key": "C6M07",
+      "family": "C6M07-strengthen-provenance-collapsed",
+      "intent": "attribute the V2 strengthening to the promotion source constructor instead of the distinct strengthen constructor",
+      "site": "      Outcome(VAsk, NeverAuto, SrcRiskV2StructuredStrengthen)",
+      "mutant": "      Outcome(VAsk, NeverAuto, SrcRiskV2StructuredPromotion)",
+      "mutantDigest": "2eb61c7f7777f3b5e5af31c9952e3c9436eeaa272f9a98494e2f62eaa3a5af11",
+      "lemma": "L10_StrengthenSourceIsDistinctAndNeverAPromotion",
+      "lemmaRange": {
+        "name": "L10_StrengthenSourceIsDistinctAndNeverAPromotion",
+        "start": 269,
+        "end": 281
+      },
+      "errorLines": [
+        277,
+        323
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 29,
+      "state": "killed"
+    },
+    {
+      "key": "C6M08",
+      "family": "C6M08-seatbelt-obligation-dropped",
+      "intent": "let the V2 strengthen branch downgrade an ALLOW even when the Seatbelt obligation is honored",
+      "site": "    else if v1.decision == VAllow && !g.seatbeltObligationHonored then",
+      "mutant": "    else if v1.decision == VAllow then",
+      "mutantDigest": "1cf0ce4c7d605d046b84b50b4c6e2629bc90279934cc564053f6cc2f6e9ecb99",
+      "lemma": "L12_SeatbeltObligationHonoredPreventsStrengthen",
+      "lemmaRange": {
+        "name": "L12_SeatbeltObligationHonoredPreventsStrengthen",
+        "start": 302,
+        "end": 315
+      },
+      "errorLines": [
+        308,
+        323
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 29,
+      "state": "killed"
+    },
+    {
+      "key": "C6M09",
+      "family": "C6M09-promotion-source-collapsed",
+      "intent": "emit the strengthen constructor on a genuine promotion branch (destroying the distinct-source contract)",
+      "site": "    Outcome(VAllow, AutoEligible, SrcRiskV2StructuredPromotion)\n  else if ModeAllOpaqueAuthority(v1, g) then",
+      "mutant": "    Outcome(VAllow, AutoEligible, SrcRiskV2StructuredStrengthen)\n  else if ModeAllOpaqueAuthority(v1, g) then",
+      "mutantDigest": "1c19f5a306b56a24a3ac2405be6c1c3c594b0df2c034c54f5607fcbe613182f7",
+      "lemma": "L11_PromotionSourceIsThePromotionConstructor",
+      "lemmaRange": {
+        "name": "L11_PromotionSourceIsThePromotionConstructor",
+        "start": 282,
+        "end": 301
+      },
+      "errorLines": [
+        288
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 30,
+      "state": "killed"
+    },
+    {
+      "key": "C6M10",
+      "family": "C6M10-deny-monotonicity-broken",
+      "intent": "let V2 weaken a V1 DENY",
+      "site": "  if v1.decision == VDeny then v1",
+      "mutant": "  if v1.decision == VDeny then Outcome(VAsk, DispAsk, SrcRiskParseFailed)",
+      "mutantDigest": "a788a5ac72bc0a17a3b3afd244581e64e97ab52783ed4555eb279e7c547f2501",
+      "lemma": "L1_DenyNeverWeakened",
+      "lemmaRange": {
+        "name": "L1_DenyNeverWeakened",
+        "start": 133,
+        "end": 141
+      },
+      "errorLines": [
+        136
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 30,
+      "state": "killed"
+    },
+    {
+      "key": "C6M11",
+      "family": "C6M11-parser-proven-path-made-unreachable",
+      "intent": "add a gate that makes the parser-proven path unreachable (vacuity of the promotion paths)",
+      "site": "  g.pathBearingEvidenceBound &&\n  g.promoteToAllow\n}",
+      "mutant": "  g.pathBearingEvidenceBound &&\n  g.promoteToAllow &&\n  g.modeAll\n}",
+      "mutantDigest": "92ffb857f4ee7cf46fd531baad75f12e00d0eb90d55237a7db7bdf5dba5750d2",
+      "lemma": "L9_EachPathReachableAndDiscriminating",
+      "lemmaRange": {
+        "name": "L9_EachPathReachableAndDiscriminating",
+        "start": 245,
+        "end": 269
+      },
+      "errorLines": [
+        260
+      ],
+      "childStatus": 4,
+      "childSignal": null,
+      "diagnosticNamesLemma": true,
+      "verified": 30,
+      "state": "killed"
+    }
+  ]
+}

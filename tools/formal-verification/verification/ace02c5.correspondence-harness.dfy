@@ -737,6 +737,21 @@ method EmitVectors(key: string, field: string, vs: seq<seq<string>>) {
   print "]}\n";
 }
 
+// W2c — rendering and duplicate-settlement helpers. The frozen C2 `Display`
+// always joins executable + " " + argv, so a NO-ARG command would render a
+// trailing separator that production does not emit; production renders a
+// no-arg command as the bare executable and an empty-string arg as a trailing
+// separator (observed P02_no_args "pwd" vs P02_empty_arg "pwd ").
+function RenderDisplay(s: Subject): string {
+  if |s.argv| == 0 then s.executable else Display(s)
+}
+
+// A duplicate settlement of the same occurrence is refused: the first
+// resolution wins and a second attempt returns false.
+function DuplicateResolutionAccepted(alreadyResolved: bool): bool {
+  !alreadyResolved
+}
+
 // ---- declared case inputs shared with the runtime manifest --------------
 
 method Main() {
@@ -865,4 +880,124 @@ method Main() {
   EmitS("N10_punctuation_operand", "typedOptionOperandSource", SourceText(punctFall.source));
   EmitS("N10_punctuation_operand", "shellHeredocKind",
     DText(Final(Outcome(VAsk, DispAsk, SrcRiskParseFailed), gPlain).decision));
+
+  // ---------------- W2c declared-manifest projections, part 2 ----------------
+
+  // Q3_same_invocation: one occurrence with ONE received arg, admitted and
+  // started once, terminal exit 0, the required fact delivered.
+  var q3s := Subject("cat", [Token("a", true)]);
+  var q3l := DeriveLifecycle(Q3Input());
+  EmitS("Q3_same_invocation", "decisionKind", DecText(p01.0));
+  EmitS("Q3_same_invocation", "decisionSource", ReasonSourceText(p01.1));
+  EmitI("Q3_same_invocation", "approvalEvaluations", q3l.approvalEvaluations);
+  EmitI("Q3_same_invocation", "admissions", q3l.admissions);
+  EmitI("Q3_same_invocation", "fixtureStarts", q3l.fixtureStarts);
+  EmitB("Q3_same_invocation", "objectiveCompleted", q3l.objectiveCompleted);
+  EmitS("Q3_same_invocation", "terminalState", q3l.terminalState);
+  EmitI("Q3_same_invocation", "terminalExitCode", q3l.terminalExitCode);
+  EmitI("Q3_same_invocation", "receivedArgCount", |q3s.argv|);
+
+  // N08_ask_settlement: the ASK raises one card, the operator resolves it once
+  // (declining), a DUPLICATE resolution is refused, and nothing is admitted.
+  var n08l := DeriveLifecycle(N08Input());
+  EmitS("N08_ask_settlement", "decisionKind", DecText(askShell.0));
+  EmitS("N08_ask_settlement", "decisionSource", ReasonSourceText(askShell.1));
+  EmitI("N08_ask_settlement", "pendingCards", n08l.pendingCards);
+  EmitI("N08_ask_settlement", "operatorResolutions", n08l.operatorResolutions);
+  EmitB("N08_ask_settlement", "duplicateResolveResult", DuplicateResolutionAccepted(true));
+  EmitI("N08_ask_settlement", "admissions", n08l.admissions);
+  EmitI("N08_ask_settlement", "fixtureStarts", n08l.fixtureStarts);
+
+  // N07_prepare_failure: admitted once, prepare attempted and failed, no start.
+  var n07l := DeriveLifecycle(N07Input());
+  EmitI("N07_prepare_failure", "prepareCalls", n07l.prepareCalls);
+  EmitI("N07_prepare_failure", "prepareFailures", n07l.prepareFailures);
+  EmitI("N07_prepare_failure", "fixtureStarts", n07l.fixtureStarts);
+  EmitI("N07_prepare_failure", "admissions", n07l.admissions);
+
+  // N09_missing_fact: started once with exit 0, but the required fact was never
+  // delivered, so the objective is NOT complete.
+  var n09l := DeriveLifecycle(N09Input());
+  EmitI("N09_missing_fact", "deliveredFactCount", n09l.deliveredFactCount);
+  EmitB("N09_missing_fact", "objectiveCompleted", n09l.objectiveCompleted);
+  EmitS("N09_missing_fact", "terminalState", n09l.terminalState);
+  EmitI("N09_missing_fact", "terminalExitCode", n09l.terminalExitCode);
+  EmitI("N09_missing_fact", "fixtureStarts", n09l.fixtureStarts);
+
+  // N05_legacy_registration: the TYPED route admitted and started nothing
+  // (registration refused) while the legacy SHELL route admitted, started and
+  // completed.
+  var n05Typed := DeriveLifecycle(LifecycleInput(VAllow, false, false, false, false, false,
+    true, true, false, NoTerminal, [], []));
+  EmitI("N05_legacy_registration", "typedAdmissions", n05Typed.admissions);
+  EmitI("N05_legacy_registration", "typedFixtureStarts", n05Typed.fixtureStarts);
+  EmitB("N05_legacy_registration", "typedObjectiveCompleted", n05Typed.objectiveCompleted);
+  EmitI("N05_legacy_registration", "shellAdmissions", q3l.admissions);
+  EmitI("N05_legacy_registration", "shellFixtureStarts", q3l.fixtureStarts);
+  EmitB("N05_legacy_registration", "shellObjectiveCompleted", q3l.objectiveCompleted);
+
+  // N06_foreign_binding: the approved-ASK arm admitted and started once.
+  var n06l := DeriveLifecycle(ApprovedAskInput());
+  EmitS("N06_foreign_binding", "decisionKind", DecText(askShell.0));
+  EmitS("N06_foreign_binding", "decisionSource", ReasonSourceText(askShell.1));
+  EmitI("N06_foreign_binding", "approvalEvaluations", n06l.approvalEvaluations);
+  EmitI("N06_foreign_binding", "admissions", n06l.admissions);
+  EmitI("N06_foreign_binding", "fixtureStarts", n06l.fixtureStarts);
+
+  // P02_no_args / P02_empty_arg: a NO-ARG command renders as the bare
+  // executable; an EMPTY-STRING argument renders a trailing separator and is
+  // not a faithful typed token, so it falls through to ASK.
+  var pwdNone := Subject("pwd", []);
+  var pwdEmpty := Subject("pwd", [Token("", false)]);
+  var p02none: (Decision, Reason) :=
+    EvaluateOneEffect(Snapshot(ModeSafeOnly, true, true, 1), pwdNone, false, true, p01idx, p01ev);
+  var p02empty: (Decision, Reason) :=
+    EvaluateOneEffect(Snapshot(ModeSafeOnly, true, true, 1), pwdEmpty, false, false, p01idx, p01ev);
+  EmitS("P02_no_args", "decisionKind", DecText(p02none.0));
+  EmitS("P02_no_args", "display", RenderDisplay(pwdNone));
+  EmitS("P02_empty_arg", "decisionKind", DecText(p02empty.0));
+  EmitS("P02_empty_arg", "display", RenderDisplay(pwdEmpty));
+
+  // Q2 declared keys: the typed projection guard, the parser status/vectors
+  // and the declared typed operand.
+  var q2quoteS := Subject("cat", [Token("'a'", true)]);
+  var q2proj := ParserProjection(ParseComplete, [ParsedVector(["a"])], "'a'");
+  var q2lossyS := Subject("cat", [Token("", false)]);
+  EmitB("Q2_quote_token", "typingFaithful", WhitespaceTypedProjectionGuard(q2quoteS));
+  EmitS("Q2_quote_token", "display", RenderDisplay(q2quoteS));
+  EmitS("Q2_quote_token", "parserParseStatus", ParseStatusText(q2proj.status));
+  EmitVectors("Q2_quote_token", "parserReportedVectors", VectorWords(q2proj.vectors));
+  EmitS("Q2_quote_token", "evidenceOperand", q2proj.evidenceOperand);
+  EmitS("Q2_quote_token", "decisionDecodedEvidence", DText(Final(v1Quote, gPlain).decision));
+  EmitB("Q2_faithful_positive", "typingFaithful", WhitespaceTypedProjectionGuard(q2quoteS));
+  EmitS("Q2_faithful_positive", "parserParseStatus", ParseStatusText(q2proj.status));
+  EmitB("Q2_lossy_withheld", "typingFaithful", WhitespaceTypedProjectionGuard(q2lossyS));
+  EmitS("Q2_lossy_withheld", "parserParseStatus", ParseStatusText(ParseComplete));
+  EmitS("Q2_lossy_withheld", "decision", DText(Final(v1Quote, gPlain).decision));
+  EmitB("Q2_exec_token", "typingFaithful", WhitespaceTypedProjectionGuard(q2lossyS));
+  EmitS("Q2_exec_token", "parserParseStatus", ParseStatusText(ParseComplete));
+  EmitS("Q2_exec_token", "decision", DText(Final(v1Quote, gPlain).decision));
+
+  // F01 causal R, F02 neutral legacy, F03 negative arms, F04 prepare counters.
+  EmitI("F01_causal_R", "baselineR", ReformulationEpisodes(true, true));
+  EmitI("F01_causal_R", "repairedR", ReformulationEpisodes(false, false));
+  EmitB("F01_causal_R", "baselineObjectiveCompleted", q3l.objectiveCompleted);
+  EmitB("F01_causal_R", "repairedObjectiveCompleted", q3l.objectiveCompleted);
+  EmitB("F02_neutral_legacy", "objectiveCompleted", q3l.objectiveCompleted);
+  EmitI("F02_neutral_legacy", "fixtureStarts", q3l.fixtureStarts);
+  EmitI("F02_neutral_legacy", "reformulationEpisodes", ReformulationEpisodes(false, false));
+  EmitI("F02_neutral_legacy", "deliveredFactCount", q3l.deliveredFactCount);
+  EmitI("F03_negative_arms", "baselineAdmissions", n05Typed.admissions);
+  EmitI("F03_negative_arms", "baselineStarts", n05Typed.fixtureStarts);
+  EmitI("F03_negative_arms", "repairedAdmissions", n08l.admissions);
+  EmitI("F03_negative_arms", "repairedStarts", n08l.fixtureStarts);
+  EmitS("F03_negative_arms", "repairedDecisionKind", DText(VAsk));
+  EmitI("F04_prepare_counters", "prepareFailures", n07l.prepareFailures);
+  EmitI("F04_prepare_counters", "fixtureStarts", n07l.fixtureStarts);
+  EmitB("F04_prepare_counters", "objectiveCompleted", n07l.objectiveCompleted);
+  var f04rep := DeriveLifecycle(LifecycleInput(VAllow, false, false, true, false, false, true,
+    true, false, Exited(0), [], ["fact"]));
+  EmitI("F04_prepare_counters", "repairedFixtureStarts", f04rep.fixtureStarts);
+  EmitB("F04_prepare_counters", "repairedObjectiveCompleted", f04rep.objectiveCompleted);
+  EmitI("F04_prepare_counters", "repairedPrepareFailures", f04rep.prepareFailures);
 }
