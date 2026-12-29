@@ -1,0 +1,74 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01",
+  "stage": "W2c",
+  "kind": "fresh semantic mutation campaigns (C2 13-site and C5/C6 11-site)",
+  "verifier": {
+    "executable": "dafny",
+    "version": "4.11.0",
+    "resolvedPath": "/run/current-system/sw/bin/dafny",
+    "argvPattern": [
+      "dafny",
+      "verify",
+      "<mutant copy>",
+      "--cores",
+      "2"
+    ]
+  },
+  "campaigns": {
+    "c2": {
+      "receipt": "w2/mutants.c2.receipt.json",
+      "receiptSha256": "0532e1f28d6edc7f7ec13d7bf0fe13c9a3743c332e5df2755abc96233c1e59bd",
+      "roster": {
+        "total": 13,
+        "killed": 13,
+        "survived": 0,
+        "invalid": 0,
+        "notRun": 0
+      },
+      "baseline": {
+        "childStatus": 0,
+        "verified": 40
+      },
+      "postRestore": {
+        "childStatus": 0,
+        "verified": 40
+      },
+      "originalDigest": "664ead11d2055c9273ae48a94c9de9903d92d5ba4108ce9954ccce83a9b1b1e2",
+      "postRestoreDigest": "664ead11d2055c9273ae48a94c9de9903d92d5ba4108ce9954ccce83a9b1b1e2",
+      "restoreByteIdentical": true
+    },
+    "c6": {
+      "receipt": "w2/mutants.c6.receipt.json",
+      "receiptSha256": "a3c11c1744be9a3b78d866bda30d001fb46d3dcc50356a8b1b10c8223385c536",
+      "roster": {
+        "total": 11,
+        "killed": 11,
+        "survived": 0,
+        "invalid": 0,
+        "notRun": 0
+      },
+      "baseline": {
+        "childStatus": 0,
+        "verified": 32
+      },
+      "postRestore": {
+        "childStatus": 0,
+        "verified": 32
+      },
+      "auditPostRestore": {
+        "status": 0,
+        "out": "Dafny auditor completed with 0 findings\n\nDafny program verifier did not attempt verification"
+      },
+      "originalDigest": "837d3691055ddd13a2848377b7fae499a76bd3e0e8370ba367440b3e4816abc5",
+      "postRestoreDigest": "837d3691055ddd13a2848377b7fae499a76bd3e0e8370ba367440b3e4816abc5",
+      "restoreByteIdentical": true,
+      "includedDigest": "664ead11d2055c9273ae48a94c9de9903d92d5ba4108ce9954ccce83a9b1b1e2"
+    }
+  },
+  "newC7SemanticSites": {
+    "count": 0,
+    "reason": "C7 added NO new Dafny proof predicate or contract: the C7 additive work is observation/emission only (runtime capture witnesses and the C7 manifest). Per the ACT, an emission-only field is exercised by the W3 comparator perturbation control rather than being mislabelled as a Dafny semantic mutant, so no new semantic mutant is declared here."
+  },
+  "declaredRosterPreserved": true,
+  "isolatedScratch": "every mutant applied independently to pristine bytes in an ACT-owned mkdtemp scratch; frozen committed model bytes untouched"
+}
