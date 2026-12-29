@@ -478,7 +478,7 @@ export function decodeCapture(stdout: string): Capture {
 }
 
 export interface Manifest {
-	eRoster: Array<{ oracleKey: string; observed: string; arm: string | null; learnRecords: string }>;
+	eRoster: Array<{ oracleRow: string; observed: string; arm: string | null; learnRecords: string }>;
 	eShadowApplicable: string[];
 	guardNecessityAblation: { disabledGuard: string; control: string };
 	fieldMeanings: Record<string, string>;
@@ -518,13 +518,13 @@ function rowFor(capture: Capture, entry: { observed: string; arm: string | null 
 /** E family: compiled oracle prediction == independently observed real-seam fact. */
 function checkE(oracle: Map<string, OracleRow>, capture: Capture, manifest: Manifest, res: Result) {
 	for (const entry of manifest.eRoster) {
-		const oracleRow = oracle.get(entry.oracleKey);
+		const oracleRow = oracle.get(entry.oracleRow);
 		if (oracleRow === undefined) {
-			throw new Rejection("missing_field", `oracle row ${entry.oracleKey} absent`);
+			throw new Rejection("missing_field", `oracle row ${entry.oracleRow} absent`);
 		}
 		const disposition = oracleRow.fields.disposition;
 		if (disposition === undefined) {
-			throw new Rejection("oracle_malformed", `${entry.oracleKey} has no disposition`);
+			throw new Rejection("oracle_malformed", `${entry.oracleRow} has no disposition`);
 		}
 		const row = rowFor(capture, entry);
 		const predicted = disposition === "learn_admitted";
@@ -532,20 +532,20 @@ function checkE(oracle: Map<string, OracleRow>, capture: Capture, manifest: Mani
 		if (predicted !== observed) {
 			throw new Rejection(
 				"e_learn_admission_drift",
-				`${entry.oracleKey}: oracle=${disposition} observed learnRecords=${row.learnRecords}`,
+				`${entry.oracleRow}: oracle=${disposition} observed learnRecords=${row.learnRecords}`,
 			);
 		}
-		if (manifest.eShadowApplicable.includes(entry.oracleKey)) {
+		if (manifest.eShadowApplicable.includes(entry.oracleRow)) {
 			const shadow = oracleRow.fields.shadow;
 			const source = oracleRow.fields.source;
 			if (shadow !== row.decisionKind || source !== row.decisionSource) {
 				throw new Rejection(
 					"e_shadow_drift",
-					`${entry.oracleKey}: oracle ${shadow}/${source} observed ${row.decisionKind}/${row.decisionSource}`,
+					`${entry.oracleRow}: oracle ${shadow}/${source} observed ${row.decisionKind}/${row.decisionSource}`,
 				);
 			}
 		}
-		res.checked.push(`E:${entry.oracleKey}`);
+		res.checked.push(`E:${entry.oracleRow}`);
 	}
 }
 
