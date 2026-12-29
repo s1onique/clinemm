@@ -167,6 +167,7 @@ const CORPUS: ReadonlyArray<CorpusEntry> = [
 
 type AskSourceFamily =
 	| "host_mode_all_opaque_authority_indeterminate"
+	| "host_mode_all_argv_projection_indeterminate"
 	| "host_mode_safe_only_fallthrough"
 	| "model_escalation"
 	| "unknown_input"
@@ -186,6 +187,8 @@ function classifySource(source: CommandDecision["source"]): AskSourceFamily {
 		// host_mode_all ALLOW sources below.
 		case "host_mode_all_opaque_authority_indeterminate":
 			return "host_mode_all_opaque_authority_indeterminate"
+		case "host_mode_all_argv_projection_indeterminate":
+			return "host_mode_all_argv_projection_indeterminate"
 		case "host_mode_safe_only_fallthrough":
 			return "host_mode_safe_only_fallthrough"
 		case "model_escalation":
