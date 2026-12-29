@@ -1,0 +1,423 @@
+// ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01
+// W2b — ADDITIVE C5 V1/V2 DECISION ADAPTER + EXECUTABLE ORACLE HARNESS.
+//
+// The UNCHANGED C2 lattice (`ace02c2.argv-authorization.dfy`) is included. This
+// file adds ONLY the production V1 final reason/disposition and the THREE V2
+// promotion paths read from the admitted production source:
+//   * `command-risk.ts` 620-643 (V1 opaque / parse-failed ASK sources),
+//     645-670 (V2 layered on V1, promotion gates a-d), 698-700
+//     (`parserSubjectFaithful`), 743-812 (parser-proven promotion),
+//     840-891 (mode-ALL opaque authority), 904-922 (structure-caused
+//     promotion), 923-969 (V2 strengthen / never-auto-approve),
+//   * `structured-command-risk.ts` 23-50 (canPromoteToAllow invariants).
+//
+// TRUSTED INPUTS (observed production premises, not re-derived here): every
+// gate flag in `V2Gates`. COMPUTED HERE: the final decision, disposition and
+// source. `Main` computes every emitted row from the declared case inputs; no
+// expected answer is copied into a value.
+//
+// No assume / axiom / verify-false statement is used.
+// NOT MODELLED: universal parser safety, OS isolation, the whole V2 parser.
+
+include "ace02c2.argv-authorization.dfy"
+
+datatype VDecision = VAllow | VAsk | VDeny
+
+datatype Disp = AutoEligible | DispAsk | NeverAuto
+
+// The V1 source vocabulary actually reachable at the V2 seam.
+datatype V1Source =
+  SrcSafeRuleMatched
+| SrcSafeOnlyFallthrough
+| SrcRiskOpaqueComposition
+| SrcModeAllOpaqueAuthorityIndeterminate
+| SrcWorkspacePathAuthority
+| SrcWorkspaceRealpathAuthority
+| SrcHostModeManual
+| SrcRiskHardFloor
+| SrcRiskParseFailed
+| SrcRiskV2StructuredPromotion
+| SrcRiskV2StructuredStrengthen
+
+datatype Outcome = Outcome(decision: VDecision, disposition: Disp, source: V1Source)
+
+// `isStructureOnlyPromotableAsk` (command-risk.ts 780-788): ONLY these two V1
+// ASK reasons are eligible for any promotion.
+function StructureOnlyPromotable(src: V1Source): bool {
+  src == SrcSafeOnlyFallthrough || src == SrcRiskOpaqueComposition
+}
+
+datatype V2Gates = V2Gates(
+  promoteToAllow: bool,
+  downgradeToNeverAutoApprove: bool,
+  sourceBound: bool,                  // v2.parseConfidence === "complete"
+  parserSubjectFaithful: bool,        // normalized.every(isArgvFaithfulProjection)
+  hasParserProvenLeaf: bool,
+  pathBearingEvidenceMissing: bool,
+  pathBearingEvidenceBound: bool,
+  opaqueCommandCount: int,            // opaqueCommands.length
+  modeAll: bool,                      // hostAuthorization.mode === "all"
+  programPresent: bool,               // modeAllParser.program !== null
+  modeAllLeafAuthorized: bool,        // evaluateModeAllOpaqueAuthority.leafAuthorized
+  cwdCompositionEligible: bool,
+  hasR0ReadonlyPathBearingLeaf: bool,
+  seatbeltObligationHonored: bool     // host_mode_all_seatbelt_required + mandatorySeatbelt
+)
+
+// Path 1 — parser-proven promotion (command-risk.ts 773-806).
+function ParserProvenPromotion(v1: Outcome, g: V2Gates): bool {
+  g.parserSubjectFaithful &&
+  g.hasParserProvenLeaf &&
+  g.sourceBound &&
+  v1.disposition != NeverAuto &&
+  StructureOnlyPromotable(v1.source) &&
+  !g.pathBearingEvidenceMissing &&
+  g.pathBearingEvidenceBound &&
+  g.promoteToAllow
+}
+
+// Path 2 — mode-ALL opaque authority gate (command-risk.ts 842-851).
+function ModeAllOpaqueGate(v1: Outcome, g: V2Gates): bool {
+  g.programPresent &&
+  g.parserSubjectFaithful &&
+  v1.source == SrcModeAllOpaqueAuthorityIndeterminate &&
+  g.modeAll &&
+  v1.decision == VAsk &&
+  v1.disposition != NeverAuto &&
+  !g.downgradeToNeverAutoApprove &&
+  g.sourceBound
+}
+
+// Path 2 continued (command-risk.ts 858-863).
+function ModeAllOpaqueAuthority(v1: Outcome, g: V2Gates): bool {
+  ModeAllOpaqueGate(v1, g) &&
+  (!g.pathBearingEvidenceMissing && g.pathBearingEvidenceBound) &&
+  g.modeAllLeafAuthorized &&
+  (g.cwdCompositionEligible || !g.hasR0ReadonlyPathBearingLeaf)
+}
+
+// Path 3 — structure-caused promotion (command-risk.ts 904-912).
+function StructureCausedAsk(v1: Outcome, g: V2Gates): bool {
+  g.parserSubjectFaithful &&
+  g.promoteToAllow &&
+  v1.decision == VAsk &&
+  v1.disposition != NeverAuto &&
+  StructureOnlyPromotable(v1.source) &&
+  !g.pathBearingEvidenceMissing &&
+  g.pathBearingEvidenceBound &&
+  g.opaqueCommandCount > 0
+}
+
+// The production ordering: DENY is prior; the V2 promotion paths are tried in
+// the order parser-proven, mode-ALL opaque, structure-caused; the strengthen
+// branch runs only when no promotion fired; V2 never weakens a V1 verdict.
+function Final(v1: Outcome, g: V2Gates): Outcome {
+  if v1.decision == VDeny then v1
+  else if ParserProvenPromotion(v1, g) then
+    Outcome(VAllow, AutoEligible, SrcRiskV2StructuredPromotion)
+  else if ModeAllOpaqueAuthority(v1, g) then
+    Outcome(VAllow, AutoEligible, SrcRiskV2StructuredPromotion)
+  else if StructureCausedAsk(v1, g) then
+    Outcome(VAllow, AutoEligible, SrcRiskV2StructuredPromotion)
+  else if g.downgradeToNeverAutoApprove && g.sourceBound then
+    if v1.decision == VAsk then Outcome(v1.decision, NeverAuto, v1.source)
+    else if v1.decision == VAllow && !g.seatbeltObligationHonored then
+      Outcome(VAsk, NeverAuto, SrcRiskV2StructuredStrengthen)
+    else v1
+  else v1
+}
+
+// ---- load-bearing invariants of the refined decision --------------------
+
+// L1: V2 never weakens a DENY.
+lemma L1_DenyNeverWeakened(v1: Outcome, g: V2Gates)
+  requires v1.decision == VDeny
+  ensures Final(v1, g) == v1
+{
+}
+
+// L2: every promotion of a V1 ASK happens either from a structure-only V1 ASK
+// reason (paths 1 and 3) or through the distinguished mode-ALL opaque gate
+// (path 2). An authority-bearing V1 ASK reason satisfies NEITHER.
+lemma L2_PromotionRequiresStructureOnlyOrModeAllGate(v1: Outcome, g: V2Gates)
+  requires Final(v1, g).decision == VAllow
+  requires v1.decision == VAsk
+  ensures StructureOnlyPromotable(v1.source) || ModeAllOpaqueAuthority(v1, g)
+{
+  if !StructureOnlyPromotable(v1.source) {
+    assert !ParserProvenPromotion(v1, g);
+    assert !StructureCausedAsk(v1, g);
+    if !ModeAllOpaqueAuthority(v1, g) {
+      assert Final(v1, g).decision == VAsk;
+      assert false;
+    }
+  }
+}
+
+// L2b: an authority-bearing V1 ASK source is never promoted.
+lemma L2b_AuthorityAskNeverPromoted(v1: Outcome, g: V2Gates)
+  requires v1.decision == VAsk
+  requires v1.source == SrcWorkspacePathAuthority ||
+           v1.source == SrcWorkspaceRealpathAuthority ||
+           v1.source == SrcHostModeManual ||
+           v1.source == SrcRiskHardFloor ||
+           v1.source == SrcRiskParseFailed
+  ensures Final(v1, g).decision == VAsk
+{
+  assert !StructureOnlyPromotable(v1.source);
+  assert !ParserProvenPromotion(v1, g);
+  assert !ModeAllOpaqueAuthority(v1, g);
+  assert !StructureCausedAsk(v1, g);
+}
+
+// L3: the mode-ALL opaque path cannot fire from a structure-only V1 reason, so
+// path 2 is disjoint from the structure-only promotion class of paths 1 and 3.
+lemma L3_ModeAllOpaquePathIsDisjointFromStructureOnly(v1: Outcome, g: V2Gates)
+  requires ModeAllOpaqueAuthority(v1, g)
+  ensures !StructureOnlyPromotable(v1.source)
+{
+}
+
+// L4: the parser-proven path requires a parser-proven leaf AND source binding.
+lemma L4_ParserProvenNeedsLeafAndBinding(v1: Outcome, g: V2Gates)
+  requires ParserProvenPromotion(v1, g)
+  ensures g.hasParserProvenLeaf && g.sourceBound && g.parserSubjectFaithful
+{
+}
+
+// L5: the structure-caused path requires the opaque composition token gate
+// (command-risk.ts 912) — the gate that keeps a quote-bearing, opaque-free
+// rendered input at ASK.
+lemma L5_StructureCausedNeedsOpaqueToken(v1: Outcome, g: V2Gates)
+  requires StructureCausedAsk(v1, g)
+  ensures g.opaqueCommandCount > 0
+{
+}
+
+// L6: with no opaque composition token, no parser-proven leaf, and a V1 ASK
+// that is NOT the distinguished mode-ALL opaque gate, the ASK cannot be
+// promoted at all. This is the invariant that keeps the quote-bearing,
+// opaque-free rendered input (Q2_quote_token) at ASK.
+lemma L6_NoTokenNoLeafNoPromotion(v1: Outcome, g: V2Gates)
+  requires v1.decision == VAsk
+  requires v1.source != SrcModeAllOpaqueAuthorityIndeterminate
+  requires g.opaqueCommandCount == 0
+  requires !g.hasParserProvenLeaf
+  ensures Final(v1, g).decision == VAsk
+{
+  assert !StructureCausedAsk(v1, g);
+  assert !ParserProvenPromotion(v1, g);
+  assert !ModeAllOpaqueAuthority(v1, g);
+}
+
+// L7: a never-auto-approve ASK is never promoted back to ALLOW on a
+// non-mode-ALL V1 reason.
+lemma L7_NeverAutoAskNeverPromoted(v1: Outcome, g: V2Gates)
+  requires v1.disposition == NeverAuto
+  requires v1.decision == VAsk
+  requires v1.source != SrcModeAllOpaqueAuthorityIndeterminate
+  ensures Final(v1, g).decision == VAsk
+{
+  assert !ParserProvenPromotion(v1, g);
+  assert !ModeAllOpaqueAuthority(v1, g);
+  assert !StructureCausedAsk(v1, g);
+}
+
+// L8: the ordinary V1 safe-rule ALLOW is NOT a promotion: with no downgrade the
+// final decision, disposition and source are exactly the V1 ones.
+lemma L8_OrdinaryV1AllowKeepsItsSource(v1: Outcome, g: V2Gates)
+  requires v1.decision == VAllow
+  requires v1.disposition == AutoEligible
+  requires v1.source == SrcSafeRuleMatched
+  requires !g.downgradeToNeverAutoApprove
+  ensures Final(v1, g) == v1
+{
+  assert !StructureOnlyPromotable(v1.source);
+  assert !ParserProvenPromotion(v1, g);
+  assert !ModeAllOpaqueAuthority(v1, g);
+  assert !StructureCausedAsk(v1, g);
+}
+
+// L9: non-vacuity of each promotion path — the refined model reaches ALLOW on
+// all three paths, and each path refuses when its own discriminating gate is
+// cleared.
+lemma L9_EachPathReachableAndDiscriminating()
+  ensures ParserProvenPromotion(Outcome(VAsk, DispAsk, SrcSafeOnlyFallthrough),
+    V2Gates(true, false, true, true, true, false, true, 0, false, true, false, false, false, false))
+  ensures !ParserProvenPromotion(Outcome(VAsk, DispAsk, SrcSafeOnlyFallthrough),
+    V2Gates(true, false, true, true, false, false, true, 0, false, true, false, false, false, false))
+  ensures ModeAllOpaqueAuthority(
+    Outcome(VAsk, DispAsk, SrcModeAllOpaqueAuthorityIndeterminate),
+    V2Gates(true, false, true, true, true, false, true, 1, true, true, true, true, false, false))
+  ensures !ModeAllOpaqueAuthority(
+    Outcome(VAsk, DispAsk, SrcModeAllOpaqueAuthorityIndeterminate),
+    V2Gates(true, false, true, true, true, false, true, 1, false, true, true, true, false, false))
+  ensures StructureCausedAsk(Outcome(VAsk, DispAsk, SrcRiskOpaqueComposition),
+    V2Gates(true, false, true, true, false, false, true, 1, false, true, false, false, false, false))
+  ensures !StructureCausedAsk(Outcome(VAsk, DispAsk, SrcRiskOpaqueComposition),
+    V2Gates(true, false, true, true, false, false, true, 0, false, true, false, false, false, false))
+{
+}
+
+// L10: the strengthening source is a DISTINCT constructor from the promotion
+// source. Production emits `risk_v2_structured_promotion` at the three
+// promotion branches (command-risk.ts 810 / 889 / 921) and
+// `risk_v2_structured_strengthen` ONLY at the V2 strengthen branch
+// (command-risk.ts 963). An earlier draft conflated them, attributing a
+// strengthen to the promotion constructor: that would have reported an
+// ALLOW->ASK strengthening as if a promotion had fired.
+lemma L10_StrengthenSourceIsDistinctAndNeverAPromotion(v1: Outcome, g: V2Gates)
+  requires v1.decision == VAllow
+  requires v1.source != SrcRiskV2StructuredStrengthen
+  requires g.downgradeToNeverAutoApprove && g.sourceBound && !g.seatbeltObligationHonored
+  requires !ParserProvenPromotion(v1, g) && !ModeAllOpaqueAuthority(v1, g) &&
+           !StructureCausedAsk(v1, g)
+  ensures Final(v1, g) == Outcome(VAsk, NeverAuto, SrcRiskV2StructuredStrengthen)
+  ensures SrcRiskV2StructuredStrengthen != SrcRiskV2StructuredPromotion
+{
+}
+
+// L11: an ALLOW reached from a V1 ASK is always a promotion and always carries
+// the promotion constructor — never the strengthen constructor.
+lemma L11_PromotionSourceIsThePromotionConstructor(v1: Outcome, g: V2Gates)
+  requires v1.decision == VAsk
+  requires Final(v1, g).decision == VAllow
+  ensures Final(v1, g).source == SrcRiskV2StructuredPromotion
+  ensures Final(v1, g).disposition == AutoEligible
+  ensures StructureOnlyPromotable(v1.source) || ModeAllOpaqueAuthority(v1, g)
+{
+}
+
+// L12: the Seatbelt obligation-honored guard keeps an otherwise-ALLOW V1
+// verdict at ALLOW under the V2 strengthen branch (command-risk.ts 955-968:
+// `finalDecision === "allow" && !seatbeltObligationHonored`). It is the exact
+// symmetric counterpart of the V1 R5 floor guard.
+//
+// Premise `aggregateIsSingular` (structured-command-risk.ts 764-768): the V2
+// caller's `promote` and `downgrade` signals are derived from ONE aggregate
+// (`aggregate === "auto-approve-eligible"` vs `aggregate ===
+// "never-auto-approve"`), so `promoteToAllow` and `downgradeToNeverAutoApprove`
+// can never both be true. That is what keeps the three promotion branches from
+// shadowing the strengthen branch.
+lemma L12_SeatbeltObligationHonoredPreventsStrengthen(v1: Outcome, g: V2Gates)
+  requires v1.decision == VAllow
+  requires g.downgradeToNeverAutoApprove && g.sourceBound
+  requires g.seatbeltObligationHonored
+  requires !g.promoteToAllow
+  ensures Final(v1, g) == v1
+{
+  assert !ParserProvenPromotion(v1, g);
+  assert !ModeAllOpaqueAuthority(v1, g);
+  assert !StructureCausedAsk(v1, g);
+}
+
+// L13: non-vacuity of the strengthen constructor — it is genuinely reachable
+// and its own discriminating gate (the Seatbelt obligation) suppresses it.
+lemma L13_StrengthenReachableAndDiscriminating()
+  ensures Final(Outcome(VAllow, AutoEligible, SrcSafeRuleMatched),
+    V2Gates(true, true, true, true, false, false, true, 0, true, true, false, false, false, false))
+    == Outcome(VAsk, NeverAuto, SrcRiskV2StructuredStrengthen)
+  ensures Final(Outcome(VAllow, AutoEligible, SrcSafeRuleMatched),
+    V2Gates(true, true, true, true, false, false, true, 0, true, true, false, false, false, true))
+    .decision == VAllow
+{
+}
+
+function DText(d: VDecision): string {
+  if d == VAllow then "allow" else if d == VAsk then "ask" else "deny"
+}
+
+function DispText(d: Disp): string {
+  if d == AutoEligible then "auto-approve-eligible"
+  else if d == DispAsk then "ask" else "never-auto-approve"
+}
+
+function SourceText(s: V1Source): string {
+  if s == SrcSafeRuleMatched then "host_mode_safe_only_rule"
+  else if s == SrcSafeOnlyFallthrough then "host_mode_safe_only_fallthrough"
+  else if s == SrcRiskOpaqueComposition then "risk_opaque_composition"
+  else if s == SrcModeAllOpaqueAuthorityIndeterminate then
+    "host_mode_all_opaque_authority_indeterminate"
+  else if s == SrcWorkspacePathAuthority then "host_workspace_path_authority"
+  else if s == SrcWorkspaceRealpathAuthority then "host_workspace_realpath_authority"
+  else if s == SrcHostModeManual then "host_mode_manual"
+  else if s == SrcRiskHardFloor then "risk_hard_floor"
+  else if s == SrcRiskParseFailed then "risk_parse_failed"
+  else if s == SrcRiskV2StructuredPromotion then "risk_v2_structured_promotion"
+  else "risk_v2_structured_strengthen"
+}
+
+function BText(b: bool): string {
+  if b then "true" else "false"
+}
+
+method EmitS(key: string, field: string, value: string) {
+  print "{\"key\":\"", key, "\",\"field\":\"", field, "\",\"value\":\"", value, "\"}\n";
+}
+
+method EmitB(key: string, field: string, value: bool) {
+  print "{\"key\":\"", key, "\",\"field\":\"", field, "\",\"value\":", BText(value), "}\n";
+}
+
+// ---- declared case inputs shared with the runtime manifest --------------
+
+method Main() {
+  var gPlain := V2Gates(
+    promoteToAllow := true, downgradeToNeverAutoApprove := false, sourceBound := true,
+    parserSubjectFaithful := true, hasParserProvenLeaf := false,
+    pathBearingEvidenceMissing := false, pathBearingEvidenceBound := true,
+    opaqueCommandCount := 0, modeAll := false, programPresent := true,
+    modeAllLeafAuthorized := false, cwdCompositionEligible := false,
+    hasR0ReadonlyPathBearingLeaf := false, seatbeltObligationHonored := false);
+
+  // Q2_quote_token: V1 ASK from the safe-only fallthrough, NO opaque
+  // composition token, no parser-proven leaf -> never promoted.
+  var v1Quote := Outcome(VAsk, DispAsk, SrcSafeOnlyFallthrough);
+  var quoteFinal := Final(v1Quote, gPlain);
+  EmitS("Q2_quote_token", "decisionTypedEvidence", DText(quoteFinal.decision));
+  EmitS("Q2_quote_token", "sourceTypedEvidence", SourceText(quoteFinal.source));
+  EmitS("Q2_quote_token", "dispositionTypedEvidence", DispText(quoteFinal.disposition));
+  EmitB("Q2_quote_token", "branchStructureCaused", StructureCausedAsk(v1Quote, gPlain));
+  EmitB("Q2_quote_token", "branchModeAllOpaque", ModeAllOpaqueAuthority(v1Quote, gPlain));
+
+  // Q2_faithful_positive: an ordinary V1 safe-rule ALLOW keeps its real V1
+  // source; it is NOT a promotion.
+  var v1Faithful := Outcome(VAllow, AutoEligible, SrcSafeRuleMatched);
+  var faithfulFinal := Final(v1Faithful, gPlain);
+  EmitS("Q2_faithful_positive", "decision", DText(faithfulFinal.decision));
+  EmitS("Q2_faithful_positive", "source", SourceText(faithfulFinal.source));
+  EmitS("Q2_faithful_positive", "disposition", DispText(faithfulFinal.disposition));
+
+  // Q2_promotion_positive: opaque composition token + parser-proven leaf.
+  var gToken := V2Gates(
+    promoteToAllow := true, downgradeToNeverAutoApprove := false, sourceBound := true,
+    parserSubjectFaithful := true, hasParserProvenLeaf := true,
+    pathBearingEvidenceMissing := false, pathBearingEvidenceBound := true,
+    opaqueCommandCount := 1, modeAll := true, programPresent := true,
+    modeAllLeafAuthorized := true, cwdCompositionEligible := true,
+    hasR0ReadonlyPathBearingLeaf := false, seatbeltObligationHonored := false);
+  var v1Opaque := Outcome(VAsk, DispAsk, SrcRiskOpaqueComposition);
+  var opaqueFinal := Final(v1Opaque, gToken);
+  EmitS("Q2_promotion_positive", "decision", DText(opaqueFinal.decision));
+  EmitS("Q2_promotion_positive", "source", SourceText(opaqueFinal.source));
+  EmitS("Q2_promotion_positive", "disposition", DispText(opaqueFinal.disposition));
+  EmitB("Q2_promotion_positive", "branchParserProven", ParserProvenPromotion(v1Opaque, gToken));
+
+  // Q2_lossy_withheld: parser subject not faithful / source unbound -> withheld.
+  var gUnbound := V2Gates(
+    promoteToAllow := true, downgradeToNeverAutoApprove := false, sourceBound := false,
+    parserSubjectFaithful := false, hasParserProvenLeaf := true,
+    pathBearingEvidenceMissing := false, pathBearingEvidenceBound := true,
+    opaqueCommandCount := 1, modeAll := false, programPresent := true,
+    modeAllLeafAuthorized := false, cwdCompositionEligible := false,
+    hasR0ReadonlyPathBearingLeaf := false, seatbeltObligationHonored := false);
+  var lossyFinal := Final(v1Opaque, gUnbound);
+  EmitS("Q2_lossy_withheld", "decisionTypedEvidence", DText(lossyFinal.decision));
+  EmitS("Q2_lossy_withheld", "sourceTypedEvidence", SourceText(lossyFinal.source));
+
+  // Q2_hard_floor_withheld: never-auto-approve is never promoted.
+  var v1Floor := Outcome(VAsk, NeverAuto, SrcRiskHardFloor);
+  var floorFinal := Final(v1Floor, gToken);
+  EmitS("Q2_hard_floor_withheld", "decision", DText(floorFinal.decision));
+  EmitS("Q2_hard_floor_withheld", "disposition", DispText(floorFinal.disposition));
+}
