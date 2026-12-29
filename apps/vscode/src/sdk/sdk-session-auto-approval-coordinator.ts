@@ -309,6 +309,15 @@ export class SdkSessionAutoApprovalCoordinator {
 			Logger.log(
 				`[SessionAutoApprovalCoordinator] Rebuild failed; "all" intent re-armed for next task via setOverride(undefined, "all")`,
 			)
+		} else if (boundOverride === "all-learn") {
+			// ACT-CLINEMM-ALM-01 (W1): learning consent is TASK-SCOPED and is
+			// NEVER inherited by the next task. A rebuild failure ends this
+			// task's consent with it; the operator must select Learn again
+			// on the next task they actually look at.
+			this.options.sessionAutoApproval.setOverride(undefined, "none")
+			Logger.log(
+				"[SessionAutoApprovalCoordinator] Rebuild failed; learning consent is task-scoped — NOT re-armed for the next task",
+			)
 		} else {
 			// boundOverride === "none": user explicitly turned
 			// autonomy OFF — preserve that by leaving the arm clear.

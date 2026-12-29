@@ -1,5 +1,6 @@
 import { Empty } from "@shared/proto/cline/common"
 import type { SetSessionAutoApprovalOverrideRequest } from "@shared/proto/cline/state"
+import { parseSessionAutoApprovalOverride } from "@/sdk/session-auto-approval"
 import { Logger } from "@/shared/services/Logger"
 import type { Controller } from ".."
 
@@ -21,11 +22,18 @@ export async function setSessionAutoApprovalOverride(
 	request: SetSessionAutoApprovalOverrideRequest,
 ): Promise<Empty> {
 	const raw = request.override?.trim()
-	if (raw !== "none" && raw !== "all") {
+	// ACT-CLINEMM-ALM-01 (W1): the accepted override vocabulary has exactly one
+	// owner (`parseSessionAutoApprovalOverride`), so the operator RPC and the
+	// host store can never disagree about which selections exist.
+	// `"all-learn"` is the explicit, task-scoped LEARNING selection on the
+	// ALL authority basis; it is accepted here and bound — or refused — by
+	// the store (which refuses to pre-arm it).
+	const parsed = parseSessionAutoApprovalOverride(raw)
+	if (parsed === undefined) {
 		Logger.warn(`[setSessionAutoApprovalOverride] refusing invalid override=${JSON.stringify(raw)}; treating as "none"`)
 		await controller.setSessionAutoApprovalOverride("none")
 		return Empty.create()
 	}
-	await controller.setSessionAutoApprovalOverride(raw)
+	await controller.setSessionAutoApprovalOverride(parsed)
 	return Empty.create()
 }

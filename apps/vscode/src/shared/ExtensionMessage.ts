@@ -32,7 +32,7 @@ export interface ModelProfileSummary {
  * The webview MUST NOT use this as the security authority — it is a
  * read-only render target.
  */
-export type SessionAutoApprovalOverride = "none" | "all"
+export type SessionAutoApprovalOverride = "none" | "all" | "all-learn"
 
 export interface SessionAutoApprovalState {
 	override: SessionAutoApprovalOverride

@@ -38,7 +38,14 @@ export const SessionAutoApprovalToggle = ({ currentTaskSessionId }: SessionAutoA
 	const snapshot = sessionAutoApproval ??
 		sessionAutonomy ?? { override: "none" as SessionAutoApprovalOverride, sessionId: undefined }
 	const isArmed = sessionAutoApprovalArmed === "all"
-	const isActiveForTask = snapshot.override === "all" && snapshot.sessionId === currentTaskSessionId
+	// ACT-CLINEMM-ALM-01 (W1): BOTH `"all"` (Enforce) and `"all-learn"` (Learn)
+	// live on the SAME ALL authority basis and both are bound to the active
+	// task. This row stays the ALL (Enforce) control; the separate
+	// "Learn — this task" control below is the ONLY way to select learning
+	// consent, and it is never armed for a future task (the host refuses it).
+	const boundToThisTask = snapshot.sessionId === currentTaskSessionId
+	const isActiveForTask = (snapshot.override === "all" || snapshot.override === "all-learn") && boundToThisTask
+	const isLearningForTask = snapshot.override === "all-learn" && boundToThisTask
 	// The toggle is visually on when EITHER bound-active-for-this-task OR armed
 	// for the next task. Both flow through the same RPC.
 	const checked = isActiveForTask || isArmed
@@ -80,6 +87,19 @@ export const SessionAutoApprovalToggle = ({ currentTaskSessionId }: SessionAutoA
 		e.stopPropagation()
 		setConfirming(false)
 	}, [])
+
+	// ACT-CLINEMM-ALM-01 (W1): select or revert learning consent for the ACTIVE
+	// task only. Reverting posts `"all"`, so the operator falls back to
+	// Enforce-on-ALL (never to a weaker profile). There is no pre-arm branch:
+	// when no task is active this control is not rendered at all, and the host
+	// store refuses a pre-armed Learn regardless.
+	const handleLearnClick = useCallback(
+		async (e: React.MouseEvent) => {
+			e.stopPropagation()
+			await setOverride(isLearningForTask ? "all" : "all-learn")
+		},
+		[isLearningForTask, setOverride],
+	)
 
 	if (confirming) {
 		return (
@@ -124,6 +144,28 @@ export const SessionAutoApprovalToggle = ({ currentTaskSessionId }: SessionAutoA
 					<span>{labelText}</span>
 				</span>
 			</label>
+			{/*
+			 * ACT-CLINEMM-ALM-01 (W1): the explicit, task-scoped learning
+			 * consent control. Rendered ONLY when a task is active — learning
+			 * consent cannot be armed for a task the operator has not seen.
+			 * While active it is visibly ON and reverts to Enforce-on-ALL in
+			 * one click.
+			 */}
+			{currentTaskSessionId ? (
+				<button
+					className={`mt-1 text-xs px-2 py-1 rounded-sm cursor-pointer ${
+						isLearningForTask
+							? "bg-[color:var(--vscode-button-background)] text-[color:var(--vscode-button-foreground)]"
+							: "text-muted-foreground hover:text-foreground"
+					}`}
+					data-testid="session-approval-learn-toggle"
+					disabled={busy}
+					onClick={handleLearnClick}
+					title="Learning mode observes discretionary command approvals for this task only. Explicit denials, never-auto-approve rules, ungranted resources and containment requirements are unchanged."
+					type="button">
+					{isLearningForTask ? "Learning active for this task — revert to Enforce" : "Learn — this task"}
+				</button>
+			) : null}
 		</div>
 	)
 }

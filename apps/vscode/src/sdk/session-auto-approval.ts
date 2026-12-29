@@ -98,7 +98,65 @@ import { Logger } from "@/shared/services/Logger"
  *
  * Intentionally narrow. Future ACTs may add a "selected" variant; YAGNI here.
  */
-export type SessionAutoApprovalOverride = "none" | "all"
+export type SessionAutoApprovalOverride = "none" | "all" | "all-learn"
+
+/**
+ * ACT-CLINEMM-ALM-01-SCOPED-APPROVAL-LEARNING-AND-SHADOW-EVIDENCE-01 (W1)
+ *
+ * The explicit, operator-owned, task-scoped LEARNING selection.
+ *
+ * It lives ON the existing ALL authority basis (`"all-learn"`), so every
+ * authority projection is byte-identical to `"all"` — the canonical command
+ * policy still runs unchanged and its verdict is retained as the SHADOW
+ * verdict. The ONLY thing `"all-learn"` adds is an operator consent that a
+ * bounded, independently authorized discretionary ASK may be admitted as an
+ * observed learning occurrence instead of interrupting the operator.
+ *
+ * It is deliberately NOT:
+ *   - a third authority mode (there is still one ALL basis);
+ *   - a persisted setting (the store is ephemeral and in-memory);
+ *   - inheritable (it is never pre-armed, never bound to a new session, and
+ *     is destroyed by clearActiveOverride on task clear/cancel);
+ *   - a substitute for explicit DENY / R5 / ungranted-resource consent.
+ */
+export const LEARN_OVERRIDE = "all-learn" as const
+
+/**
+ * ACT-CLINEMM-ALM-01 (W1): does this override carry the ALL authority basis?
+ *
+ * BOTH `"all"` (Enforce on ALL) and `"all-learn"` (Learn on ALL) do. Every
+ * authority projection is derived from this predicate so the shadow verdict
+ * for a subject is identical in the two arms — the arms differ ONLY in the
+ * disposition of a discretionary ASK.
+ */
+export function isAllAuthorityOverride(override: SessionAutoApprovalOverride): boolean {
+	return override === "all" || override === LEARN_OVERRIDE
+}
+
+/**
+ * ACT-CLINEMM-ALM-01 (W1): was learning consent explicitly selected?
+ *
+ * This is a POSITIVE AUTHORITY FACT about the operator's selection. It is
+ * never sufficient on its own to admit anything — the consuming decision
+ * boundary must compose it with the independent resource/effect envelope,
+ * the mandatory enforcement obligation and an evidence reservation.
+ */
+export function isLearnConsentSelected(override: SessionAutoApprovalOverride): boolean {
+	return override === LEARN_OVERRIDE
+}
+
+/**
+ * ACT-CLINEMM-ALM-01 (W1): validate an untrusted wire value for the override.
+ * Used by the operator RPC ingress so an unknown value can never mutate host
+ * behaviour, and so the accepted set has exactly one owner.
+ */
+export function parseSessionAutoApprovalOverride(value: string | undefined): SessionAutoApprovalOverride | undefined {
+	const trimmed = value?.trim()
+	if (trimmed === "none" || trimmed === "all" || trimmed === LEARN_OVERRIDE) {
+		return trimmed
+	}
+	return undefined
+}
 
 /**
  * ACT-CLINEMM-SEATBELT-YOLO-COMPLETION-AUTHORITY-IMPLEMENTATION01
@@ -151,7 +209,7 @@ export interface ExplicitCompletionAuthorityInputs {
  * `executeAllCommands`) are explicitly excluded (RED a.6).
  */
 export function isYoloSessionRequested(persisted: AutoApprovalSettings, override: SessionAutoApprovalOverride): boolean {
-	if (override === "all") {
+	if (isAllAuthorityOverride(override)) {
 		return true
 	}
 	return (
@@ -256,7 +314,7 @@ export function resolveEffectiveHostMode(
 	persisted: AutoApprovalSettings,
 	override: SessionAutoApprovalOverride,
 ): "all" | "safe-only" | "manual" {
-	if (override === "all") {
+	if (isAllAuthorityOverride(override)) {
 		return "all"
 	}
 	if (persisted.actions.executeSafeCommands) {
@@ -304,7 +362,7 @@ export function resolveSessionHostAuthorization(
 	baseAuth: CommandHostAuthorization,
 	override: SessionAutoApprovalOverride,
 ): CommandHostAuthorization | undefined {
-	if (override !== "all") {
+	if (override !== "all" && override !== LEARN_OVERRIDE) {
 		return undefined
 	}
 	const allowRules = baseAuth.explicitAllowRules ?? DEFAULT_COMMAND_HOST_ALLOW_RULES
@@ -482,7 +540,19 @@ export class SessionAutoApprovalStore {
 			void sessionId // accepted for symmetry with setOverride(... , "all")
 			return
 		}
-		// override === "all"
+		// ACT-CLINEMM-ALM-01 (W1): learning consent is NEVER pre-armed.
+		//
+		// A pre-arm is an intent for a task that does not exist yet; the
+		// operator has not seen the task, its owner, its admitted context or
+		// its grants. Binding learning consent there would be inherited
+		// consent. Selection is therefore only accepted against a live
+		// session id, and this refusal is by construction (not by UI
+		// convention) so a model-shaped or restore-shaped caller cannot
+		// reach it either.
+		if (isLearnConsentSelected(override) && !sessionId) {
+			Logger.warn("[SessionAutoApproval] refusing to pre-arm learning consent; Learn must be selected on an active task")
+			return
+		}
 		if (!sessionId) {
 			// Pre-arm intent: consume exactly once when the next task
 			// obtains its session id.
@@ -583,4 +653,63 @@ export class SessionAutoApprovalStore {
 	peekArmed(): SessionAutoApprovalOverride {
 		return this.armedOverride
 	}
+
+	/**
+	 * ACT-CLINEMM-ALM-01 (W1): mint the positive authority fact for a
+	 * learning-consent decision, bound to the LIVE session incarnation and
+	 * the current bound-authority write generation.
+	 *
+	 * A previously selected Learn flag is NOT an execution token: this token
+	 * carries the generation it was minted under, and
+	 * `isLearnConsentTokenValid` refuses it after ANY effective bound-authority
+	 * write (disable, re-enable / ABA, task replacement, owner switch). The
+	 * decision boundary captures the token BEFORE its awaits and revalidates
+	 * AFTER them and again before receiving dispatch.
+	 */
+	getLearnConsentToken(sessionId: string | undefined): LearnConsentToken | undefined {
+		if (!sessionId) {
+			return undefined
+		}
+		if (this.currentSessionId !== sessionId) {
+			return undefined
+		}
+		if (!isLearnConsentSelected(this.current)) {
+			return undefined
+		}
+		return {
+			sessionId,
+			generation: this.boundAuthorityGeneration,
+			mode: LEARN_OVERRIDE,
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-ALM-01 (W1): is a captured learning-consent token still the
+	 * current authority? False on: no token, different/cleared session,
+	 * selection revoked or replaced by plain ALL (Enforce), or any ABA
+	 * disable/re-enable cycle (generation advanced).
+	 */
+	isLearnConsentTokenValid(token: LearnConsentToken | undefined): boolean {
+		if (!token) {
+			return false
+		}
+		return (
+			this.currentSessionId === token.sessionId &&
+			isLearnConsentSelected(this.current) &&
+			this.boundAuthorityGeneration === token.generation
+		)
+	}
+}
+
+/**
+ * ACT-CLINEMM-ALM-01 (W1): opaque proof of the operator's current
+ * task-scoped learning consent at the generation it was observed. Possessing
+ * one confers nothing by itself; the consuming decision boundary must
+ * revalidate it and compose it with the independent execution envelope,
+ * mandatory enforcement and evidence reservation.
+ */
+export interface LearnConsentToken {
+	readonly sessionId: string
+	readonly generation: number
+	readonly mode: typeof LEARN_OVERRIDE
 }
