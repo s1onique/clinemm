@@ -1,0 +1,13 @@
+{
+  "Q3_same_invocation.dispatchesDuplicate": ["EQUIVALENT_MEASURED", "N08_ask_settlement.duplicateResolveResult (measured duplicate settlement)", "Duplicate prevention is measured by the actual duplicate-settlement attempt, not inferred from no start on a different call."],
+  "N06_foreign_binding.dispatchesForeign": ["EXPLICITLY_SUPERSEDED", "C7 N06 additionalStarts (0 on refused foreign binding, 1 on matched control) + rejectionBoundary", "Superseded by the C7 foreign-binding refusal capture."],
+  "F02_neutral_legacy.objectiveCompleted": ["EXPLICITLY_SUPERSEDED", "C7 F02 arm-indexed objectiveCompleted (baseline + repaired)", "C6 carried a single-arm aggregate; C4 emitted only the legacy-registration arm."],
+  "F02_neutral_legacy.fixtureStarts": ["EXPLICITLY_SUPERSEDED", "C7 F02 arm-indexed fixtureStarts (baseline 1, repaired 1)", "Single-arm aggregate; superseded by per-arm measured counts."],
+  "F02_neutral_legacy.reformulationEpisodes": ["EXPLICITLY_SUPERSEDED", "C7 F02 arm-indexed reformulationEpisodes (0 in both arms)", "Single-arm aggregate; the neutrality claim requires BOTH arms."],
+  "F02_neutral_legacy.deliveredFactCount": ["EXPLICITLY_SUPERSEDED", "C7 F02 arm-indexed deliveredFactCount + delivered facts", "Single-arm aggregate; superseded by per-arm delivered facts."],
+  "F03_negative_arms.baselineAdmissions": ["EXPLICITLY_SUPERSEDED", "C7 F03 pairId/arm-indexed receivingAdmissions (F03a, F03b)", "The C6 F03 row is asymmetric (baseline typed own vs repaired typed foreign); it cannot discriminate a paired effect."],
+  "F03_negative_arms.baselineStarts": ["EXPLICITLY_SUPERSEDED", "C7 F03 pairId/arm-indexed fixtureStarts (F03a, F03b)", "Asymmetric C6 row; superseded by the two controlled pairs."],
+  "F03_negative_arms.repairedAdmissions": ["EXPLICITLY_SUPERSEDED", "C7 F03 pairId/arm-indexed receivingAdmissions", "Asymmetric C6 row; superseded."],
+  "F03_negative_arms.repairedStarts": ["EXPLICITLY_SUPERSEDED", "C7 F03 pairId/arm-indexed fixtureStarts", "Asymmetric C6 row; superseded."],
+  "F03_negative_arms.repairedDecisionKind": ["EXPLICITLY_SUPERSEDED", "C7 F03 refusalBoundary + decisionKind + decisionSource per pairId/arm", "Asymmetric C6 row with no refusal-class separation; superseded by the measured refusal boundary."]
+}

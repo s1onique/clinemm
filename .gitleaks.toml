@@ -249,8 +249,14 @@ regexes = [
   '''F03_negative_arms''',
   '''N01_forged_grant''',
   '''N01_forged_env''',
+  '''N09_missing_fact''',
+  '''N10_punctuation_operand''',
+  '''P02_empty_arg''',
+  '''Q2_faithful_positive''',
+  '''Q2_lossy_withheld''',
+  '''Q3_same_invocation''',
 ]
 paths = [
-  '''^\.factory/evidence/ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01/.*\.(json|jsonl)$''',
+  '''^\.factory/evidence/ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01/.*\.(json|jsonl|ts)$''',
 ]
 

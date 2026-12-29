@@ -1,0 +1,42 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01",
+  "stage": "W2b",
+  "kind": "fresh dafny verify + separate audit on the affected frozen model closure",
+  "verifier": "dafny 4.11.0 (/run/current-system/sw/bin/dafny)",
+  "sources": [
+    {
+      "path": "tools/formal-verification/verification/ace02c5.correspondence-harness.dfy",
+      "sha256": "837d3691055ddd13a2848377b7fae499a76bd3e0e8370ba367440b3e4816abc5"
+    },
+    {
+      "path": "tools/formal-verification/verification/ace02c2.argv-authorization.dfy",
+      "sha256": "664ead11d2055c9273ae48a94c9de9903d92d5ba4108ce9954ccce83a9b1b1e2"
+    }
+  ],
+  "verify": {
+    "argv": [
+      "dafny",
+      "verify",
+      "tools/formal-verification/verification/ace02c5.correspondence-harness.dfy",
+      "tools/formal-verification/verification/ace02c2.argv-authorization.dfy"
+    ],
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 5336,
+    "stdoutTail": "\nDafny program verifier finished with 72 verified, 0 errors\n",
+    "stderrTail": ""
+  },
+  "audit": {
+    "argv": [
+      "dafny",
+      "audit",
+      "tools/formal-verification/verification/ace02c5.correspondence-harness.dfy",
+      "tools/formal-verification/verification/ace02c2.argv-authorization.dfy"
+    ],
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 2353,
+    "stdoutTail": "Dafny auditor completed with 0 findings\n\nDafny program verifier did not attempt verification\n",
+    "stderrTail": ""
+  }
+}

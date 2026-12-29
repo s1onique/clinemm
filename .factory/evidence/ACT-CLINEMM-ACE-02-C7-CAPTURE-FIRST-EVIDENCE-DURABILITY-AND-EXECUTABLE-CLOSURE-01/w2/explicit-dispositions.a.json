@@ -1,0 +1,14 @@
+{
+  "N01_malformed.outcome": ["EXPLICITLY_SUPERSEDED", "C7 N01 rejectionClass + rejectionSource (registered-tool boundary)", "The C6 value outcome=allow came from the raw policy seam, not the advertised registration boundary; C7 measures the real boundary."],
+  "N01_malformed.dispatchObserved": ["EXPLICITLY_SUPERSEDED", "C7 N01 fixtureStarts (independently measured) + validationFeedbackEvents + authorityApprovalRequests", "The C6 dispatchObserved=false is a literal, not a measurement. It is not reintroduced as qualifying evidence."],
+  "N06_foreign_binding.decisionKind": ["EXPLICITLY_SUPERSEDED", "C7 N06 decisionKind (deny on mismatched binding, allow on matched control)", "The C6 row was an approved ASK that admitted and started once; it cannot evidence a refusal."],
+  "N06_foreign_binding.decisionSource": ["EXPLICITLY_SUPERSEDED", "C7 N06 decisionSource (command_execution_plan_correlation_failed ...)", "Same C6 historical approved-ASK row; superseded by the real receiver refusal source."],
+  "N06_foreign_binding.approvalEvaluations": ["EXPLICITLY_SUPERSEDED", "C7 N06 decision/refusal boundary capture (no approval on refuse path; matched control admits)", "C6 measured an approved ASK; the obligation is the refusal path."],
+  "N06_foreign_binding.admissions": ["EXPLICITLY_SUPERSEDED", "C7 N06 additionalAdmissions (0 on refusal, 1 on matched control)", "C6 measured an admission on an approved ASK; superseded by the refusal-path admission count."],
+  "N06_foreign_binding.fixtureStarts": ["EXPLICITLY_SUPERSEDED", "C7 N06 additionalStarts (0 on refusal, 1 on matched control)", "C6 measured one start on the approved ASK; superseded by the refusal-path start count."],
+  "N06_foreign_binding.terminalCount": ["EXPLICITLY_SUPERSEDED", "C7 N06 rejectionBoundary + additionalStarts", "Superseded with the rest of the C6 approved-ASK row."],
+  "P04_batch_ordered.batchAuthorized": ["EXPLICITLY_SUPERSEDED", "P04 decisionKind + memberRuleSources (measured per-leaf, NOT batch authorization)", "Oracle-only claim with no independent runtime measurement; batch authorization is NOT inferred from per-leaf permission alone, so the batch-level claim is withdrawn rather than reconstructed."],
+  "Q2_lossy_withheld.decisionWrongDigest": ["EQUIVALENT_MEASURED", "Q2_lossy_withheld.decision (C6 declared, measured)", "The oracle-only digest claim has no runtime counterpart; the measured runtime observable of the same decision is the declared decision field."],
+  "Q2_faithful_positive.decisionHardFloor": ["EQUIVALENT_MEASURED", "Q2_faithful_positive.decision + source (C6 declared, measured)", "The oracle-only hard-floor claim maps to the measured runtime decision/source of the same case."],
+  "Q3_same_invocation.dispatchesSame": ["EQUIVALENT_MEASURED", "Q3_same_invocation.fixtureStarts + admissions + receivedArgCount (measured)", "Same-invocation dispatch is measured once by the fixture start count on the same invocation call."]
+}
