@@ -1,0 +1,67 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01",
+  "stage": "W1",
+  "kind": "Q2_N06 binding-refusal-at-the-real-receiver capture receipt",
+  "evidenceClass": "SYNTHETIC_REAL / REAL_PRODUCTION_SEAM",
+  "measurementClass": { "FIXTURE_STARTS": "MEASURED", "OS_STARTS": "NOT_OBSERVED", "LIVE_OPERATOR_ACTIONS": "NOT_OBSERVED" },
+  "command": {
+    "runner": "vitest run --config vitest.config.ts src/extensions/tools/ace02.direct-argv-admission.witness.test.ts",
+    "cwd": "sdk/packages/core",
+    "enableHook": "ACE02C7_W1_Q2_OUT=<w1/c7-w1.q2-n06.rows.jsonl> (capture default OFF when unset)",
+    "exit": 0,
+    "testFiles": "1 passed (1)",
+    "tests": "31 passed (31) — incumbent tests unchanged plus the additive C7 capture cases"
+  },
+  "emittedRows": "w1/c7-w1.q2-n06.rows.jsonl",
+  "seam": "createShellTool (real run_commands registration, directArgvAdmission) with a REAL commandExecutionPlan attached to AgentToolContext; the receiver correlates plan.commands[i].commandIndex and hardenedCommand against the executable command before any dispatch.",
+  "observed": [
+    {
+      "caseId": "N06_stale_display_binding",
+      "bindingKind": "stale_or_foreign",
+      "planEntryCount": 1,
+      "planEntry0HardenedCommand": "git status --short (joined display string)",
+      "input": "{commands:[{command:'git',args:['status --short']}]}",
+      "decisionKind": "deny",
+      "decisionSource": "command_execution_plan_correlation_failed: commandIndex 0: structured command mismatch",
+      "rejectionBoundary": "command_execution_plan_correlation",
+      "additionalAdmissions": 0,
+      "additionalStarts": 0
+    },
+    {
+      "caseId": "N06_plan_cardinality_mismatch",
+      "bindingKind": "foreign_occurrence",
+      "planEntryCount": 0,
+      "input": "{commands:[{command:'git',args:['status']}]}",
+      "decisionKind": "deny",
+      "decisionSource": "command_execution_plan_correlation_failed: cardinality mismatch: 0 plan entries vs 1 executable commands",
+      "rejectionBoundary": "command_execution_plan_correlation",
+      "additionalAdmissions": 0,
+      "additionalStarts": 0
+    },
+    {
+      "caseId": "N06_matched_control",
+      "bindingKind": "matched",
+      "planEntryCount": 1,
+      "planEntry0HardenedCommand": "{command:'git',args:['status','--short']} (structured)",
+      "input": "{commands:[{command:'git',args:['status','--short']}]}",
+      "decisionKind": "allow",
+      "decisionSource": "<none>",
+      "rejectionBoundary": "none",
+      "additionalAdmissions": 1,
+      "additionalStarts": 1,
+      "matchedControlAdmitted": true
+    }
+  ],
+  "findings": {
+    "refusalsObserved": 2,
+    "zeroAdditionalDispatchOnRefusal": true,
+    "matchedControlAdmitted": true,
+    "controlShapeDiscovery": "The first attempt used a joined-string hardenedCommand ('git status --short') as the 'matched' control and the receiver correctly REJECTED it too (structured command mismatch): the real correlation compares a STRUCTURED hardenedCommand object for structured argv. The control was corrected to the structured form and is then admitted. That failed attempt is recorded here rather than hidden, and it is itself an additional discriminator that the binding check is real and not trivially permissive.",
+    "distinctFromC6": "The C6 N06_foreign_binding row was an approved ASK that genuinely admitted and started once and therefore could not evidence a refusal. Here both mismatched bindings are refused by the real receiver with ZERO additional admission and start, and the same route admits a matched control (one start), so the refusal is not 'no approval / no action'.",
+    "scopeOfDiscriminator": "The two refusals are a stale/foreign display binding and a foreign occurrence/cardinality mismatch. The ACT's stale/revoked members of the inherited roster are covered by the same command_execution_plan_correlation predicate; a separately revoked-receipt member was not constructed in this bounded capture and is not claimed."
+  },
+  "honestAbsences": {
+    "additionalPrepares": "null — the recording executor in this seam starts no process, so prepare/start distinction is not separately observable; additionalStarts is the recorded executor invocation count.",
+    "occurrenceOwnership": "the plan/occurrence is supplied as the real AgentToolContext.commandExecutionPlan; a separate occurrence-ownership receipt identity is not exposed by this seam and is not claimed."
+  }
+}

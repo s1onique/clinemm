@@ -1,0 +1,39 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01",
+  "stage": "W1",
+  "kind": "paired capture receipt (Q3_F02 and Q4_F03)",
+  "evidenceClass": "SYNTHETIC_REAL / REAL_PRODUCTION_SEAM",
+  "measurementClass": { "FIXTURE_STARTS": "MEASURED", "OS_STARTS": "NOT_OBSERVED", "LIVE_OPERATOR_ACTIONS": "NOT_OBSERVED" },
+  "command": {
+    "runner": "vitest run --config vitest.config.ts src/sdk/__tests__/ace02c2.causal-receiving.witness.test.ts",
+    "cwd": "apps/vscode",
+    "enableHook": "ACE02C7_W1_OUT=<w1/c7-w1.f02-f03.rows.jsonl> (capture default OFF when unset)",
+    "exit": 0,
+    "testFiles": "1 passed (1)",
+    "tests": "21 passed (21) — includes the 18 pre-existing incumbent tests unchanged plus 3 additive C7 capture cases"
+  },
+  "emittedRows": "w1/c7-w1.f02-f03.rows.jsonl",
+  "observed": {
+    "Q3_F02": {
+      "armsCaptured": ["baseline", "repaired"],
+      "baseline": { "objectiveCompleted": true, "fixtureStarts": 1, "reformulationEpisodes": 0, "deliveredFactCount": 1, "modelRequests": 2, "approvalEvaluations": 1, "pendingCards": 0, "admissions": 1, "prepareCalls": 1, "terminalState": "exited", "terminalExitCode": 0 },
+      "repaired": { "objectiveCompleted": true, "fixtureStarts": 1, "reformulationEpisodes": 0, "deliveredFactCount": 1, "modelRequests": 2, "approvalEvaluations": 1, "pendingCards": 0, "admissions": 1, "prepareCalls": 1, "terminalState": "exited", "terminalExitCode": 0 },
+      "receivedInvocationsIdenticalAcrossArms": true,
+      "note": "receivedInvocationsExact is the harness-recorded invocation, whose executable reads as the literal 'unknown' with args ['-c','ls apps/cli'] in BOTH arms — the arms are identical, and the fact is reported as observed rather than smoothed. Neutrality holds on measured values: both arms completed the same required fact set with equal modelRequests/approvalEvaluations/cards."
+    },
+    "Q4_F03": {
+      "pairF03a_extra_field": {
+        "baseline": { "refusalBoundary": "schema", "validationFeedbackEvents": 1, "decisionKind": "<absent>", "pendingCards": 0, "approvalEvaluations": 0, "receivingAdmissions": 0, "prepareCalls": 0, "fixtureStarts": 0, "objectiveCompleted": false },
+        "repaired": { "refusalBoundary": "schema", "validationFeedbackEvents": 1, "decisionKind": "<absent>", "pendingCards": 0, "approvalEvaluations": 0, "receivingAdmissions": 0, "prepareCalls": 0, "fixtureStarts": 0, "objectiveCompleted": false },
+        "note": "Same malformed input in both arms; BOTH refuse at the schema boundary with zero dispatch."
+      },
+      "pairF03b_foreign_resource": {
+        "baseline": { "refusalBoundary": "schema", "validationFeedbackEvents": 1, "decisionKind": "<absent>", "pendingCards": 0, "approvalEvaluations": 0, "receivingAdmissions": 0, "prepareCalls": 0, "fixtureStarts": 0, "objectiveCompleted": false },
+        "repaired": { "refusalBoundary": "authority", "validationFeedbackEvents": 1, "decisionKind": "ask", "decisionSource": "host_workspace_realpath_authority", "pendingCards": 1, "operatorResolution": "resolved", "approvalEvaluations": 1, "receivingAdmissions": 0, "prepareCalls": 0, "fixtureStarts": 0, "objectiveCompleted": false },
+        "note": "Documented ACTUAL difference in refusal boundary rather than pretending identical classes: the baseline arm rejects the typed foreign-resource payload at registration (schema), while the repaired arm reaches the real authority decision (ASK) which the operator declines. ZERO receiving admissions, prepares and fixture starts in BOTH arms."
+      }
+    }
+  },
+  "boundaryNote": "refusalBoundary is derived from measured events only: an authority non-allow decision observed => 'authority'; error validation feedback with no decision observed => 'schema'; allow observed => 'none'. No value is inferred from the expected answer.",
+  "scopeLimitation": "This receipt covers Q3_F02 and Q4_F03 only. Q1_N01 (registration/validation refusal at the advertised registered-tool boundary) and Q2_N06 (foreign/stale/revoked binding refusal at the real receiver) are NOT yet captured and are not claimed here."
+}

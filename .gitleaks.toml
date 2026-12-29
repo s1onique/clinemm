@@ -224,3 +224,33 @@ paths = [
   '''^\.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/.*\.(json|jsonl)$''',
 ]
 
+# ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01
+# (W1) new C7 capture evidence, SEPARATELY scoped from the C6 exception above.
+#
+# Same exact reviewed principle, restricted to the C7 ACT directory only: the
+# four inert case identifiers that the generic-api-key rule flags here are the
+# C7 panel/row key names emitted by this ACT's own capture witnesses
+# (`F02_neutral_legacy`, `F03_negative_arms`, and the two forged-shape case ids
+# `N01_forged_grant`, `N01_forged_env`). They are finite test-case names, not
+# credentials; the emitted values are the C7 observation rows, never secrets.
+#
+# The C6 exception is NOT widened: its path scope still names only the frozen
+# C6 directory. This block has its own anchored C7 path scope and its own
+# anchored exact-value set, condition = "AND", regexTarget = "secret", and
+# targetRules = ["generic-api-key"]. A credential-shaped value in a C7 evidence
+# file is a different secret and is still reported.
+[[allowlists]]
+description = "ACE-02-C7 capture evidence: four inert C7 case identifiers on JSON key fields (exact value + exact C7 path, AND)"
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = [
+  '''F02_neutral_legacy''',
+  '''F03_negative_arms''',
+  '''N01_forged_grant''',
+  '''N01_forged_env''',
+]
+paths = [
+  '''^\.factory/evidence/ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01/.*\.(json|jsonl)$''',
+]
+

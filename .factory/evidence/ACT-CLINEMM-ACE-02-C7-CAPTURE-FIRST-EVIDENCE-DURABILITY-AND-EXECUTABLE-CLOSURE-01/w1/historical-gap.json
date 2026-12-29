@@ -1,0 +1,269 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01",
+  "stage": "W1",
+  "kind": "historical-gap discriminator (measured)",
+  "inputs": {
+    "provenanceSheet": "w1/field-provenance.json",
+    "c6Manifest": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/ace02c6.manifest.json",
+    "c6RuntimeRows": [
+      ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/runtime-core.fresh.jsonl",
+      ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/runtime-receiving.fresh.jsonl"
+    ],
+    "c6DeclaredKeyCount": 24,
+    "c6DeclaredEntryCount": 113
+  },
+  "families": {
+    "Q1_N01": {
+      "c6Key": "N01_malformed",
+      "c6FamilyTag": "N01",
+      "c6DeclaredFieldCount": 2,
+      "c6DeclaredFields": [
+        "outcome",
+        "dispatchObserved"
+      ],
+      "c6ObservedRuntimeRowPresent": {
+        "runtimeCore": true,
+        "runtimeReceiving": false
+      },
+      "c6ObservedFields": [
+        "outcome",
+        "dispatchObserved"
+      ],
+      "c6ObservedValues": {
+        "runtimeCore": {
+          "outcome": "allow",
+          "dispatchObserved": false
+        },
+        "runtimeReceiving": null
+      },
+      "c7RequiredFieldCount": 14,
+      "c7RequiredFieldsAbsentFromC6Declaration": [
+        "caseId",
+        "modelSubmissions",
+        "toolCallIds",
+        "validationFeedbackEvents",
+        "rejectionClass",
+        "rejectionSource",
+        "authorityDecisionKind",
+        "approvalEvaluations",
+        "pendingCards",
+        "receivingAdmissions",
+        "prepareAttempts",
+        "fixtureStarts",
+        "terminalOutputs",
+        "validControlAdmitted"
+      ],
+      "c7RequiredFieldsAbsentFromC6ObservedRows": [
+        "caseId",
+        "modelSubmissions",
+        "toolCallIds",
+        "validationFeedbackEvents",
+        "rejectionClass",
+        "rejectionSource",
+        "authorityDecisionKind",
+        "approvalEvaluations",
+        "pendingCards",
+        "receivingAdmissions",
+        "prepareAttempts",
+        "fixtureStarts",
+        "terminalOutputs",
+        "validControlAdmitted"
+      ],
+      "coverageOfC6DeclarationByC7Requirement": []
+    },
+    "Q2_N06": {
+      "c6Key": "N06_foreign_binding",
+      "c6FamilyTag": "N06/Q3",
+      "c6DeclaredFieldCount": 6,
+      "c6DeclaredFields": [
+        "decisionKind",
+        "decisionSource",
+        "approvalEvaluations",
+        "admissions",
+        "fixtureStarts",
+        "terminalCount"
+      ],
+      "c6ObservedRuntimeRowPresent": {
+        "runtimeCore": false,
+        "runtimeReceiving": true
+      },
+      "c6ObservedFields": [
+        "decisionKind",
+        "decisionSource",
+        "approvalEvaluations",
+        "admissions",
+        "fixtureStarts",
+        "terminalCount"
+      ],
+      "c6ObservedValues": {
+        "runtimeCore": null,
+        "runtimeReceiving": {
+          "decisionKind": "ask",
+          "decisionSource": "host_workspace_realpath_authority",
+          "approvalEvaluations": 1,
+          "admissions": 1,
+          "fixtureStarts": 1,
+          "terminalCount": 1
+        }
+      },
+      "c7RequiredFieldCount": 13,
+      "c7RequiredFieldsAbsentFromC6Declaration": [
+        "caseId",
+        "bindingKind",
+        "occurrenceOwned",
+        "identityEqualityFacts",
+        "rejectionBoundary",
+        "additionalAdmissions",
+        "additionalPrepares",
+        "additionalStarts",
+        "firstLegitimateStart",
+        "terminalNotifications",
+        "matchedControlAdmitted"
+      ],
+      "c7RequiredFieldsAbsentFromC6ObservedRows": [
+        "caseId",
+        "bindingKind",
+        "occurrenceOwned",
+        "identityEqualityFacts",
+        "rejectionBoundary",
+        "additionalAdmissions",
+        "additionalPrepares",
+        "additionalStarts",
+        "firstLegitimateStart",
+        "terminalNotifications",
+        "matchedControlAdmitted"
+      ],
+      "coverageOfC6DeclarationByC7Requirement": [
+        "decisionKind",
+        "decisionSource"
+      ]
+    },
+    "Q3_F02": {
+      "c6Key": "F02_neutral_legacy",
+      "c6FamilyTag": "F02",
+      "c6DeclaredFieldCount": 4,
+      "c6DeclaredFields": [
+        "objectiveCompleted",
+        "fixtureStarts",
+        "reformulationEpisodes",
+        "deliveredFactCount"
+      ],
+      "c6ObservedRuntimeRowPresent": {
+        "runtimeCore": false,
+        "runtimeReceiving": true
+      },
+      "c6ObservedFields": [
+        "objectiveCompleted",
+        "fixtureStarts",
+        "reformulationEpisodes",
+        "deliveredFactCount"
+      ],
+      "c6ObservedValues": {
+        "runtimeCore": null,
+        "runtimeReceiving": {
+          "objectiveCompleted": true,
+          "fixtureStarts": 1,
+          "reformulationEpisodes": 0,
+          "deliveredFactCount": 1
+        }
+      },
+      "c7RequiredFieldCount": 13,
+      "c7RequiredFieldsAbsentFromC6Declaration": [
+        "arm",
+        "modelRequests",
+        "approvalEvaluations",
+        "pendingCards",
+        "admissions",
+        "prepareCalls",
+        "terminalState",
+        "terminalExitCode",
+        "receivedInvocationsExact"
+      ],
+      "c7RequiredFieldsAbsentFromC6ObservedRows": [
+        "arm",
+        "modelRequests",
+        "approvalEvaluations",
+        "pendingCards",
+        "admissions",
+        "prepareCalls",
+        "terminalState",
+        "terminalExitCode",
+        "receivedInvocationsExact"
+      ],
+      "coverageOfC6DeclarationByC7Requirement": [
+        "objectiveCompleted",
+        "fixtureStarts",
+        "reformulationEpisodes",
+        "deliveredFactCount"
+      ]
+    },
+    "Q4_F03": {
+      "c6Key": "F03_negative_arms",
+      "c6FamilyTag": "F03",
+      "c6DeclaredFieldCount": 5,
+      "c6DeclaredFields": [
+        "baselineAdmissions",
+        "baselineStarts",
+        "repairedAdmissions",
+        "repairedStarts",
+        "repairedDecisionKind"
+      ],
+      "c6ObservedRuntimeRowPresent": {
+        "runtimeCore": false,
+        "runtimeReceiving": true
+      },
+      "c6ObservedFields": [
+        "baselineAdmissions",
+        "baselineStarts",
+        "repairedAdmissions",
+        "repairedStarts",
+        "repairedDecisionKind"
+      ],
+      "c6ObservedValues": {
+        "runtimeCore": null,
+        "runtimeReceiving": {
+          "baselineAdmissions": 0,
+          "baselineStarts": 0,
+          "repairedAdmissions": 0,
+          "repairedStarts": 0,
+          "repairedDecisionKind": "ask"
+        }
+      },
+      "c7RequiredFieldCount": 14,
+      "c7RequiredFieldsAbsentFromC6Declaration": [
+        "pairId",
+        "arm",
+        "refusalBoundary",
+        "validationFeedbackEvents",
+        "decisionKind",
+        "decisionSource",
+        "pendingCards",
+        "operatorResolution",
+        "approvalEvaluations",
+        "receivingAdmissions",
+        "prepareCalls",
+        "fixtureStarts",
+        "deliveredFactCount",
+        "objectiveCompleted"
+      ],
+      "c7RequiredFieldsAbsentFromC6ObservedRows": [
+        "pairId",
+        "arm",
+        "refusalBoundary",
+        "validationFeedbackEvents",
+        "decisionKind",
+        "decisionSource",
+        "pendingCards",
+        "operatorResolution",
+        "approvalEvaluations",
+        "receivingAdmissions",
+        "prepareCalls",
+        "fixtureStarts",
+        "deliveredFactCount",
+        "objectiveCompleted"
+      ],
+      "coverageOfC6DeclarationByC7Requirement": []
+    }
+  },
+  "finding": "Each of the four families lacks the C7-required observations: N01 has no registration-boundary/refusal-class/counter fields at all, N06 has no binding-kind/refusal-boundary/additional-start fields and its single C6 row is a historical approved-ASK, F02 has no arm discriminator or per-arm facts, F03 has no pair discriminator or refusal-class separation."
+}

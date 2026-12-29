@@ -1,10 +1,10 @@
 {
   "act": "ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01",
   "stage": "W0a/W0b",
-  "generatedAt": "2026-12-29T08:02:01.812Z",
+  "generatedAt": "2026-12-29T08:02:50.229Z",
   "subject": {
-    "head": "cd4b9e58f6ef8025aaf3d10848bb05861f26f158",
-    "tree": "2cf896c66fc4a4c1be369c6a4fcbba7a310bd171"
+    "head": "e6180a5ff8ee26dc8145268946383b07e55e9637",
+    "tree": "0436b1d388133bcd9747e2e1dfb3ae41c3847563"
   },
   "seal": {
     "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/SHA256SUMS",

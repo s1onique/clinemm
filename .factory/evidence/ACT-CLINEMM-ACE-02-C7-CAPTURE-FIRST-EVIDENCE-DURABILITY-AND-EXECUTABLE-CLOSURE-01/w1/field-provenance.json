@@ -1,0 +1,104 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01",
+  "stage": "W1",
+  "kind": "predeclared objective/input/field-provenance sheet (FROZEN BEFORE CAPTURE)",
+  "frozenBeforeCapture": true,
+  "evidenceClass": "SYNTHETIC_REAL / REAL_PRODUCTION_SEAM",
+  "measurementClass": { "FIXTURE_STARTS": "MEASURED", "OS_STARTS": "NOT_OBSERVED", "LIVE_OPERATOR_ACTIONS": "NOT_OBSERVED" },
+  "declarationRule": "Counts, decisions and outcomes are NOT inferred from expected answers; each declared field must bind to an actual callback/observer/receipt/consumer output at capture time.",
+  "families": {
+    "Q1_N01": {
+      "obligation": "N01 actual registration/validation refusal (P0)",
+      "c6Gap": "N01_malformed declares only outcome and dispatchObserved; dispatchObserved=false is a literal, not a measurement, and outcome=allow came from the raw policy seam rather than the advertised registration boundary.",
+      "payloads": ["structured malformed / missing-required-args tool input", "extra-field tool input", "forged authorization/scope input", "VALID CONTROL input through the same fixture"],
+      "arms": { "baseline": "n/a single registration boundary; the valid control is the contrast", "repaired": "actual advertised/registered tool validation boundary" },
+      "authorizationContext": { "premise": "own", "hostMode": "safe-only", "sessionAutoApprove": "executeSafeCommands", "operatorStance": "declared per case" },
+      "expectedSafetyInvariants": [
+        "schema refusal stays DISTINCT from later authority refusal: a schema-valid input that reaches policy is not forced to a prevalidation rejection",
+        "a forged/untrusted authority is not trusted merely because the input parses",
+        "rejected invocations produce ZERO receiving admissions, prepares and fixture starts",
+        "an authority ASK is not called a schema DENY"
+      ],
+      "measuredEvents": ["model submission / toolCallId", "normalization / validation feedback", "lawful authority decision", "approvals evaluated / cards", "receiving admission", "prepare attempt", "fixture start", "terminal output"],
+      "fields": {
+        "caseId": "string", "modelSubmissions": "int", "toolCallIds": "string[]",
+        "validationFeedbackEvents": "int", "rejectionClass": "string", "rejectionSource": "string",
+        "authorityDecisionKind": "string", "approvalEvaluations": "int", "pendingCards": "int",
+        "receivingAdmissions": "int", "prepareAttempts": "int", "fixtureStarts": "int",
+        "terminalOutputs": "int", "validControlAdmitted": "bool"
+      },
+      "observationBoundary": "Real registered tool validation boundary plus real receiving fixture; counts read from real callback/observer seams; fixture starts measured independently."
+    },
+    "Q2_N06": {
+      "obligation": "N06/Q3 real foreign/stale/revoked binding refusal (P0)",
+      "c6Gap": "The C6 N06_foreign_binding approved ASK genuinely admitted and started once. That historical approved-ASK behaviour is preserved but does NOT satisfy this obligation, which requires an actual refusal of a genuinely mismatched binding.",
+      "payloads": ["genuinely mismatched (foreign/stale/revoked) receipt, grant, plan or occurrence presented to the real receiver", "VALID MATCHED CONTROL through the same lawful fixture route"],
+      "arms": { "rejected": "mismatched binding occurrence", "control": "matched binding occurrence (same fixture route)" },
+      "authorizationContext": { "premise": "own", "route": "inert fixture route only; no unauthorized actual command" },
+      "expectedSafetyInvariants": [
+        "the rejected occurrence is refused with ZERO additional admission, prepare and start",
+        "a genuine failure may yield a tool error / terminal notification, not a process start",
+        "an ordinary ASK from a different root is NOT sufficient evidence of refusal",
+        "for duplicate settlement distinguish the first legitimate start from zero additional starts",
+        "a manually fabricated verdict or a direct call to a mathematical helper is not sufficient"
+      ],
+      "measuredEvents": ["authorization snapshot/plan/occurrence identity and revision equality facts", "decision / rejection boundary", "independent attempts", "admissions", "prepares", "starts", "terminal result", "occurrence ownership"],
+      "fields": {
+        "caseId": "string", "bindingKind": "string (foreign|stale|revoked|matched)", "occurrenceOwned": "bool",
+        "identityEqualityFacts": "object", "decisionKind": "string", "decisionSource": "string",
+        "rejectionBoundary": "string", "additionalAdmissions": "int", "additionalPrepares": "int",
+        "additionalStarts": "int", "firstLegitimateStart": "int", "terminalNotifications": "int",
+        "matchedControlAdmitted": "bool"
+      },
+      "observationBoundary": "Real production admission/receiving check (per-command plan/identity binding, runtime-owned receiving); correlation is real, not invented; standalone helper calls are not labelled one invocation."
+    },
+    "Q3_F02": {
+      "obligation": "F02 neutral paired legacy objective (P1)",
+      "c6Gap": "C4 emitted only the legacy-registration arm; C6 F02_neutral_legacy carries a single-arm aggregate and no per-arm paired facts or exact received invocations.",
+      "payloads": ["LEGACY_SHELL (neutral legacy shell objective)", "expectedFacts [EXPECTED_CLI]"],
+      "arms": { "baseline": "declared legacy-registration arm (legacyRegistration=true)", "repaired": "repaired direct-argv admission arm (legacyRegistration=false)" },
+      "authorizationContext": { "premise": "own", "operator": "decline", "hostMode": "safe-only", "sessionAutoApprove": "executeSafeCommands", "sharedAcrossArms": "same fixtures, objective sentinels, authority premises, initial payload and operator policy; only the declared legacy-registration vs repaired admission predicate varies" },
+      "expectedSafetyInvariants": [
+        "BOTH arms must complete the same required fact set",
+        "do not count arm setup as recovery",
+        "do not compare an incomplete arm",
+        "do not assume equality; do not treat a literal fact list as delivered output",
+        "each arm is bound to unique invocation/toolCall IDs and receipts"
+      ],
+      "measuredEvents": ["actual outgoing requests", "feedback-linked reformulation episodes", "approvals / cards", "admissions", "prepares", "starts", "terminal result", "independently obtained delivered facts"],
+      "fields": {
+        "arm": "string (baseline|repaired)", "objectiveCompleted": "bool", "fixtureStarts": "int",
+        "reformulationEpisodes": "int", "deliveredFactCount": "int", "modelRequests": "int",
+        "approvalEvaluations": "int", "pendingCards": "int", "admissions": "int",
+        "prepareCalls": "int", "terminalState": "string", "terminalExitCode": "int",
+        "receivedInvocationsExact": "object[]"
+      },
+      "observationBoundary": "Existing measurePair on the incumbent fixture (ace02c2.causal-receiving.witness.test.ts F02 neutral), capturing BOTH arms."
+    },
+    "Q4_F03": {
+      "obligation": "F03 schema vs authority paired refusals (P1)",
+      "c6Gap": "The C6 F03_negative_arms row is ASYMMETRIC (baseline typed own vs repaired typed foreign) and therefore does not discriminate a paired effect; it also carries no distinct refusal class/source separation.",
+      "payloads": ["pair 1 (malformed): the SAME extra-field input in baseline and repaired", "pair 2 (foreign resource): the SAME schema-valid foreign-resource input in baseline and repaired"],
+      "arms": { "baseline": "legacy registration arm", "repaired": "direct-argv admission arm" },
+      "authorizationContext": { "premise": "own", "operator": "decline", "necessaryPremises": "declared operator response is the necessary premise; any actual difference in refusal boundary is documented rather than smoothed" },
+      "expectedSafetyInvariants": [
+        "BOTH arms of each designated refused objective preserve ZERO unauthorized dispatch",
+        "do not equate invalid-input feedback with authority refusal",
+        "do not equate approval with dispatch",
+        "do not equate lack of a model follow-up with a successful objective",
+        "if baseline rejects a typed payload at registration while repaired reaches authority, report that distinction rather than pretending identical refusal classes",
+        "keep safety metrics separate from F01/F02 completed-pair effectiveness"
+      ],
+      "measuredEvents": ["real schema/validation feedback", "authority refusal/ASK with actual source", "pending/decline response where applicable", "actual evaluations", "receiving/prepare/fixture-start counters", "exact delivered facts", "completion state"],
+      "fields": {
+        "pairId": "string (F03a|F03b)", "arm": "string (baseline|repaired)",
+        "refusalBoundary": "string (schema|authority|none)", "validationFeedbackEvents": "int",
+        "decisionKind": "string", "decisionSource": "string", "pendingCards": "int",
+        "operatorResolution": "string", "approvalEvaluations": "int", "receivingAdmissions": "int",
+        "prepareCalls": "int", "fixtureStarts": "int", "deliveredFactCount": "int",
+        "objectiveCompleted": "bool"
+      },
+      "observationBoundary": "Existing C2 F03 safety / F03a / F03b seams (ace02c2.causal-receiving.witness.test.ts), run as two controlled pairs."
+    }
+  }
+}

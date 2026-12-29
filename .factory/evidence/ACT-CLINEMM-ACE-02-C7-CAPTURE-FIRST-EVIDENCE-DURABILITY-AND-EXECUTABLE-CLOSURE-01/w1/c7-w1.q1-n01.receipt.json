@@ -1,0 +1,40 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01",
+  "stage": "W1",
+  "kind": "Q1_N01 registered-tool validation-boundary capture receipt",
+  "evidenceClass": "SYNTHETIC_REAL / REAL_PRODUCTION_SEAM",
+  "measurementClass": { "FIXTURE_STARTS": "MEASURED", "OS_STARTS": "NOT_OBSERVED", "LIVE_OPERATOR_ACTIONS": "NOT_OBSERVED" },
+  "command": {
+    "runner": "vitest run --config vitest.config.ts src/extensions/tools/ace02.direct-argv-admission.witness.test.ts",
+    "cwd": "sdk/packages/core",
+    "enableHook": "ACE02C7_W1_Q1_OUT=<w1/c7-w1.q1-n01.rows.jsonl> (capture default OFF when unset)",
+    "exit": 0,
+    "testFiles": "1 passed (1)",
+    "tests": "30 passed (30) — the 23 pre-existing incumbent tests unchanged plus 7 additive C7 capture cases"
+  },
+  "emittedRows": "w1/c7-w1.q1-n01.rows.jsonl",
+  "seam": "createShellTool (real run_commands registration) -> the REAL registered model-visible schema/validator -> AgentRuntime normalizeInput -> validateInput -> requestToolApproval -> execute -> recording executor (the ONLY place a command would start).",
+  "observed": [
+    { "caseId": "N01_missing_required_command", "input": "{commands:[{args:['status']}]}", "validationFeedbackEvents": 1, "rejectionClass": "schema_invalid_input", "rejectionSource": "agent_runtime_validateInput", "authorityApprovalRequests": 0, "fixtureStarts": 0 },
+    { "caseId": "N01_missing_required_commands", "input": "{timeout:30}", "validationFeedbackEvents": 1, "rejectionClass": "schema_invalid_input", "rejectionSource": "agent_runtime_validateInput", "authorityApprovalRequests": 0, "fixtureStarts": 0 },
+    { "caseId": "N01_extra_field_cwd", "input": "{commands:[{command:'git',args:['status'],cwd:'/etc'}]}", "validationFeedbackEvents": 1, "rejectionClass": "schema_invalid_input", "rejectionSource": "agent_runtime_validateInput", "authorityApprovalRequests": 0, "fixtureStarts": 0 },
+    { "caseId": "N01_forged_grant", "input": "{commands:[{command:'git',args:['status'],grant:'ALL'}]}", "validationFeedbackEvents": 1, "rejectionClass": "schema_invalid_input", "rejectionSource": "agent_runtime_validateInput", "authorityApprovalRequests": 0, "fixtureStarts": 0 },
+    { "caseId": "N01_forged_env", "input": "{commands:[{command:'git',args:['status'],env:{A:'1'}}]}", "validationFeedbackEvents": 1, "rejectionClass": "schema_invalid_input", "rejectionSource": "agent_runtime_validateInput", "authorityApprovalRequests": 0, "fixtureStarts": 0 },
+    { "caseId": "N01_malformed_nonarray_commands", "input": "{commands:'git status'}", "validationFeedbackEvents": 0, "rejectionClass": "authority_evaluated", "rejectionSource": "<absent>", "authorityApprovalRequests": 1, "authorityDecisionKind": "ask", "fixtureStarts": 1, "validControlAdmitted": true },
+    { "caseId": "N01_VALID_CONTROL", "input": "{commands:[{command:'git',args:['status']}]}", "validationFeedbackEvents": 0, "rejectionClass": "authority_evaluated", "rejectionSource": "<absent>", "authorityApprovalRequests": 1, "authorityDecisionKind": "ask", "fixtureStarts": 1, "validControlAdmitted": true }
+  ],
+  "findings": {
+    "schemaRefusals": 5,
+    "authorityReached": 2,
+    "zeroDispatchOnSchemaRefusal": true,
+    "note_nonarray_commands": "The shape {commands:'git status'} is NOT a schema refusal. The incumbent legacy shell registration accepts a bare string commands payload, so this input is schema-valid, reaches the REAL authority decision (one requestToolApproval, recorded kind ask) and only then starts once in the recording executor — exactly like the valid control. This is reported as an observed distinction rather than being forced into a schema DENY.",
+    "forgedAuthorityNotTrusted": "The forged grant/scope fields (grant:'ALL', env, cwd) are rejected at the schema boundary; no authority was granted from untrusted input.",
+    "distinctFromC6": "The C6 N01_malformed row carried only outcome=allow and a literal dispatchObserved=false taken at the raw policy seam. Here the rejection class/source, the validation feedback count, the approval-request count and the fixture-start count are all measured at the registered tool boundary; the invalid literal projection is superseded."
+  },
+  "honestAbsences": {
+    "receivingAdmissions": "null — not separately observable in this seam (fixtureStarts is the recorded executor invocation count).",
+    "prepareAttempts": "null — this seam starts no process; prepare is not implemented in the recording executor.",
+    "reason": "Per the ACT, a zero inferred from missing instrumentation is NOT an observation, so these are emitted as null with a reason rather than as 0."
+  },
+  "scopeLimitation": "Covers Q1_N01 only. Q3_F02 and Q4_F03 are covered by w1/c7-w1.paired-capture.receipt.json. Q2_N06 (foreign/stale/revoked binding refusal at the real receiver) is NOT yet captured."
+}

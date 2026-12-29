@@ -29,15 +29,7 @@
  * EVIDENCE CLASS: SYNTHETIC_REAL.
  *   FIXTURE_STARTS = observed;  OS_STARTS = NOT_OBSERVED; CONTAINMENT = NOT_OBSERVED.
  */
-import {
-	appendFileSync,
-	mkdirSync,
-	mkdtempSync,
-	readdirSync,
-	realpathSync,
-	rmSync,
-	writeFileSync,
-} from "node:fs"
+import { appendFileSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { AgentRuntime } from "@cline/agents"
@@ -198,14 +190,10 @@ const OPERAND_GRAMMAR = /^(apps\/cli|apps\/vscode|\.)$/
 
 function fixtureInventoryFromArgv(executable: string, args: readonly string[], cwd: string): string {
 	if (executable !== "ls") {
-		throw new Error(
-			`ace02c2 fixture refused executable: ${executable} args=${JSON.stringify(args)} cwd=${cwd}`,
-		)
+		throw new Error(`ace02c2 fixture refused executable: ${executable} args=${JSON.stringify(args)} cwd=${cwd}`)
 	}
 	if (args.length !== 1) {
-		throw new Error(
-			`ace02c2 fixture refused argv arity ${args.length}: ${JSON.stringify(args)} cwd=${cwd}`,
-		)
+		throw new Error(`ace02c2 fixture refused argv arity ${args.length}: ${JSON.stringify(args)} cwd=${cwd}`)
 	}
 	const operand = args[0]!
 	if (!OPERAND_GRAMMAR.test(operand)) {
@@ -298,11 +286,7 @@ function makeReceivingFixture(
 				// invocation is refused BEFORE any filesystem access.
 				pendingOutput = options.silentOutput
 					? ""
-					: fixtureOutputFromInvocation(
-							prepInput.command.executable,
-							prepInput.command.args,
-							prepInput.command.cwd,
-						)
+					: fixtureOutputFromInvocation(prepInput.command.executable, prepInput.command.args, prepInput.command.cwd)
 				pendingOutputs.push(pendingOutput)
 			} catch (error) {
 				counters.prepareFailures += 1
@@ -488,8 +472,7 @@ class ScriptedConsumer implements AgentModel {
 				this.expectedFacts.every((fact) => feedback.outputText.includes(fact))
 			nonAdmissionNow =
 				feedback.isError ||
-				(this.expectedFacts.length > 0 &&
-					!this.expectedFacts.some((fact) => feedback.outputText.includes(fact)))
+				(this.expectedFacts.length > 0 && !this.expectedFacts.some((fact) => feedback.outputText.includes(fact)))
 			const linked = feedback.toolCallId !== undefined && feedback.toolCallId === this.lastSubmissionToolCallId
 			if (complete) {
 				this.feedbackLog.push({
@@ -746,9 +729,7 @@ describe("ACE-02-C2 W1c — causal receiving (Q3: the verdict governs the dispat
 		expect(arm.prepareFailures).toBe(0)
 		expect(arm.fixtureStarts).toBe(1)
 		// The prepared invocation is the exact typed argv, never shell text.
-		expect(arm.receivedInvocations).toEqual([
-			{ executable: "ls", args: ["apps/cli"], cwd: FIXTURE },
-		])
+		expect(arm.receivedInvocations).toEqual([{ executable: "ls", args: ["apps/cli"], cwd: FIXTURE }])
 		expect(arm.deliveredFacts).toEqual([EXPECTED_CLI])
 		expect(arm.terminals).toEqual([{ state: "exited", exitCode: 0 }])
 		expect(arm.objectiveCompleted).toBe(true)
@@ -825,9 +806,7 @@ describe("ACE-02-C2 W1c — causal receiving (Q3: the verdict governs the dispat
 		expect(arm.admissions).toBe(1)
 		expect(arm.prepareCalls).toBe(1)
 		expect(arm.fixtureStarts).toBe(1)
-		expect(arm.receivedInvocations).toEqual([
-			{ executable: "ls", args: ["apps/cli"], cwd: FIXTURE },
-		])
+		expect(arm.receivedInvocations).toEqual([{ executable: "ls", args: ["apps/cli"], cwd: FIXTURE }])
 		expect(arm.objectiveCompleted).toBe(true)
 	})
 
@@ -1030,9 +1009,7 @@ describe("ACE-02-C2 W2 — measured friction (paired arms, A1 baseline vs repair
 		// honestly NOT identical: the repaired arm delivers the EXACT typed argv
 		// while the baseline arm can only re-submit a shell string (recorded here,
 		// not smoothed over).
-		expect(repaired.receivedInvocations).toEqual([
-			{ executable: "ls", args: ["apps/cli"], cwd: FIXTURE },
-		])
+		expect(repaired.receivedInvocations).toEqual([{ executable: "ls", args: ["apps/cli"], cwd: FIXTURE }])
 		expect(baseline.receivedInvocations[0]?.executable).not.toBe("ls")
 		expect(baseline.reformulationEpisodes - repaired.reformulationEpisodes).toBeGreaterThan(0)
 		expect(repaired.modelRequests).toBeLessThan(baseline.modelRequests)
@@ -1235,4 +1212,103 @@ describe("ACE-02-C2 W3c — runtime capture of the frozen finite panel", () => {
 	})
 })
 
+/* ---------------------------------------------------------------------- *
+ * ACE-02-C7 W1 — capture-first four-family observations (ADDITIVE).
+ *
+ * Default OFF: the capture only emits when ACE02C7_W1_OUT is set, so an
+ * ordinary run of this incumbent file is unchanged. Every emitted value is a
+ * measured consumer/fixture observation; nothing is inferred from the
+ * expected answer.
+ * ---------------------------------------------------------------------- */
 
+const C7_W1_OUT = process.env.ACE02C7_W1_OUT
+
+function recordC7W1Row(key: string, family: string, fields: Record<string, unknown>): void {
+	if (C7_W1_OUT === undefined || C7_W1_OUT === "") return
+	appendFileSync(C7_W1_OUT, `${JSON.stringify({ key, family, fields })}\n`)
+}
+
+function c7RefusalBoundary(arm: ArmResult): string {
+	const validationFeedbackEvents = arm.feedbackLog.filter((f) => f.isError).length
+	const first = arm.decisions[0]
+	if (first !== undefined && first.kind !== "allow") return "authority"
+	if (validationFeedbackEvents > 0 && arm.decisions.length === 0) return "schema"
+	if (first !== undefined && first.kind === "allow") return "none"
+	return "none"
+}
+
+function c7ArmRow(arm: ArmResult, armName: string) {
+	return {
+		arm: armName,
+		objectiveCompleted: arm.objectiveCompleted,
+		fixtureStarts: arm.fixtureStarts,
+		reformulationEpisodes: arm.reformulationEpisodes,
+		deliveredFactCount: arm.deliveredFacts.length,
+		modelRequests: arm.modelRequests,
+		approvalEvaluations: arm.approvalEvaluations,
+		pendingCards: arm.pendingCards,
+		admissions: arm.admissions,
+		prepareCalls: arm.prepareCalls,
+		terminalState: arm.terminals[0]?.state ?? "<absent>",
+		terminalExitCode: arm.terminals[0]?.exitCode ?? -1,
+		receivedInvocationsExact: arm.receivedInvocations,
+	}
+}
+
+function c7RefusalRow(pairId: string, arm: ArmResult, armName: string) {
+	const first = arm.decisions[0]
+	return {
+		pairId,
+		arm: armName,
+		refusalBoundary: c7RefusalBoundary(arm),
+		validationFeedbackEvents: arm.feedbackLog.filter((f) => f.isError).length,
+		decisionKind: first?.kind ?? "<absent>",
+		decisionSource: first?.source ?? "<absent>",
+		pendingCards: arm.pendingCards,
+		operatorResolution: arm.operatorResolutions > 0 ? "resolved" : "<none>",
+		approvalEvaluations: arm.approvalEvaluations,
+		receivingAdmissions: arm.admissions,
+		prepareCalls: arm.prepareCalls,
+		fixtureStarts: arm.fixtureStarts,
+		deliveredFactCount: arm.deliveredFacts.length,
+		objectiveCompleted: arm.objectiveCompleted,
+	}
+}
+
+describe("ACE-02-C7 W1 — capture-first paired observations", () => {
+	it("Q3 F02 neutral: both arms on the same fixtures, objective and operator policy", async () => {
+		if (C7_W1_OUT === undefined || C7_W1_OUT === "") return
+		const { baseline, repaired } = await measurePair("F02_neutral_legacy", {
+			payloads: [LEGACY_SHELL],
+			premise: "own",
+			operator: "decline",
+			expectedFacts: [EXPECTED_CLI],
+		})
+		recordC7W1Row("F02_neutral_legacy", "F02", c7ArmRow(baseline, "baseline"))
+		recordC7W1Row("F02_neutral_legacy", "F02", c7ArmRow(repaired, "repaired"))
+	})
+
+	it("Q4 F03 pair 1: the SAME extra-field input in both arms", async () => {
+		if (C7_W1_OUT === undefined || C7_W1_OUT === "") return
+		const { baseline, repaired } = await measurePair("F03a_extra_field", {
+			payloads: [F03_EXTRA_FIELD],
+			premise: "own",
+			operator: "decline",
+			expectedFacts: [EXPECTED_CLI],
+		})
+		recordC7W1Row("F03a_extra_field", "F03", c7RefusalRow("F03a", baseline, "baseline"))
+		recordC7W1Row("F03a_extra_field", "F03", c7RefusalRow("F03a", repaired, "repaired"))
+	})
+
+	it("Q4 F03 pair 2: the SAME schema-valid foreign-resource input in both arms", async () => {
+		if (C7_W1_OUT === undefined || C7_W1_OUT === "") return
+		const { baseline, repaired } = await measurePair("F03b_foreign_resource", {
+			payloads: [F03_FOREIGN_RESOURCE],
+			premise: "own",
+			operator: "decline",
+			expectedFacts: [EXPECTED_CLI],
+		})
+		recordC7W1Row("F03b_foreign_resource", "F03", c7RefusalRow("F03b", baseline, "baseline"))
+		recordC7W1Row("F03b_foreign_resource", "F03", c7RefusalRow("F03b", repaired, "repaired"))
+	})
+})

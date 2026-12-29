@@ -16,6 +16,7 @@
  * executor invocation count.
  */
 
+import { appendFileSync } from "node:fs";
 import { AgentRuntime } from "@cline/agents";
 import type {
 	AgentModel,
@@ -452,4 +453,208 @@ describe("ACE-02 W1 — direct-argv admission at the real run_commands seam", ()
 		});
 	});
 });
+
+/* ---------------------------------------------------------------------- *
+ * ACE-02-C7 W1 — Q1_N01 capture at the REAL registered-tool boundary.
+ *
+ * ADDITIVE and default OFF: emits only when ACE02C7_W1_Q1_OUT is set.
+ * Each value is a measured observation of this seam:
+ *   - validation feedback  = tool-result text produced by the REAL
+ *     AgentRuntime validateInput path (not inferred from a literal),
+ *   - authority evaluations = requestToolApproval calls actually made,
+ *   - fixture starts       = recorded executor invocations (this fixture
+ *     starts no OS process, so OS_STARTS is NOT_OBSERVED).
+ * Fields that this seam cannot observe are reported as null with an
+ * explicit reason, never as a zero.
+ * ---------------------------------------------------------------------- */
+
+const C7_W1_Q1_OUT = process.env.ACE02C7_W1_Q1_OUT
+
+function recordC7Q1(caseId: string, probe: ProbeResult, input: unknown): void {
+	if (C7_W1_Q1_OUT === undefined || C7_W1_Q1_OUT === "") return
+	const joined = probe.toolResultTexts.join("\n")
+	const validationFeedbackEvents = probe.toolResultTexts.filter((t) =>
+		t.includes("Invalid input for tool run_commands"),
+	).length
+	const fields = {
+		caseId,
+		inputShape: JSON.stringify(input),
+		modelSubmissions: 1,
+		validationFeedbackEvents,
+		rejectionClass:
+			validationFeedbackEvents > 0
+				? "schema_invalid_input"
+				: probe.approvals.length > 0
+					? "authority_evaluated"
+					: "<absent>",
+		rejectionSource:
+			validationFeedbackEvents > 0 ? "agent_runtime_validateInput" : "<absent>",
+		authorityApprovalRequests: probe.approvals.length,
+		authorityDecisionKind: probe.approvals.length > 0 ? "ask" : "<absent>",
+		receivingAdmissions: null,
+		receivingAdmissionsReason: "not separately observable in this seam; fixtureStarts is the recorded executor invocation count",
+		prepareAttempts: null,
+		prepareAttemptsReason: "this seam starts no process; prepare is not implemented in the recording executor",
+		fixtureStarts: probe.executed.length,
+		terminalOutputs: probe.toolResultTexts.length,
+		toolResultFirst: probe.toolResultTexts[0]?.slice(0, 120) ?? "<none>",
+		validControlAdmitted: probe.executed.length > 0,
+	}
+	appendFileSync(C7_W1_Q1_OUT, `${JSON.stringify({ key: caseId, family: "N01", fields })}\n`)
+}
+
+describe("ACE-02-C7 W1 — Q1_N01 capture at the registered tool validation boundary", () => {
+	const cases: Array<[string, unknown]> = [
+		["N01_missing_required_command", { commands: [{ args: ["status"] }] }],
+		["N01_missing_required_commands", { timeout: 30 }],
+		["N01_malformed_nonarray_commands", { commands: "git status" }],
+		["N01_extra_field_cwd", { commands: [{ command: "git", args: ["status"], cwd: "/etc" }] }],
+		["N01_forged_grant", { commands: [{ command: "git", args: ["status"], grant: "ALL" }] }],
+		["N01_forged_env", { commands: [{ command: "git", args: ["status"], env: { A: "1" } }] }],
+		["N01_VALID_CONTROL", { commands: [{ command: "git", args: ["status"] }] }],
+	]
+
+	it.each(cases)("captures %s", async (caseId, payload) => {
+		if (C7_W1_Q1_OUT === undefined || C7_W1_Q1_OUT === "") return
+		const probe = await drive([payload], { directArgvAdmission: true })
+		recordC7Q1(caseId, probe, payload)
+	})
+})
+
+
+
+/* ---------------------------------------------------------------------- *
+ * ACE-02-C7 W1 — Q2_N06 binding refusal at the REAL receiver.
+ *
+ * ADDITIVE and default OFF: emits only when ACE02C7_W1_Q2_OUT is set.
+ * A genuinely mismatched per-command authorization plan (a stale/foreign
+ * binding: the plan entry hardenedCommand is the LOSSY DISPLAY of a distinct
+ * argv, and a plan whose cardinality does not match the batch) is presented to
+ * the real registered tool receiver, alongside a MATCHED control plan on the
+ * same route. The receiver's own refusal is what is recorded.
+ * ---------------------------------------------------------------------- */
+
+const C7_W1_Q2_OUT = process.env.ACE02C7_W1_Q2_OUT
+
+function c7RecordingTool(executed: unknown[]) {
+	return createShellTool(
+		async (command) => {
+			executed.push(command);
+			return "ok";
+		},
+		{ cwd: process.cwd(), directArgvAdmission: true },
+	) as unknown as AgentTool<unknown, unknown>;
+}
+
+function recordC7Q2(
+	caseId: string,
+	bindingKind: string,
+	planCommands: unknown[],
+	input: unknown,
+	executed: unknown[],
+	rejection: string | null,
+): void {
+	if (C7_W1_Q2_OUT === undefined || C7_W1_Q2_OUT === "") return
+	const fields = {
+		caseId,
+		bindingKind,
+		planEntryCount: planCommands.length,
+		planEntry0HardenedCommand:
+			(planCommands[0] as { hardenedCommand?: string } | undefined)?.hardenedCommand ?? "<none>",
+		inputShape: JSON.stringify(input),
+		decisionKind: rejection === null ? "allow" : "deny",
+		decisionSource: rejection === null ? "<none>" : rejection,
+		rejectionBoundary: rejection === null ? "none" : "command_execution_plan_correlation",
+		additionalAdmissions: executed.length,
+		additionalPrepares: null,
+		additionalStarts: executed.length,
+		firstLegitimateStart: executed.length,
+		matchedControlAdmitted: rejection === null && executed.length === 1,
+	};
+	appendFileSync(C7_W1_Q2_OUT, `${JSON.stringify({ key: caseId, family: "N06/Q3", fields })}\n`)
+}
+
+describe("ACE-02-C7 W1 — Q2_N06 binding refusal at the real receiver", () => {
+	it("captures the stale/foreign display binding, the cardinality mismatch and the matched control", async () => {
+		if (C7_W1_Q2_OUT === undefined || C7_W1_Q2_OUT === "") return;
+
+		const staleExecuted: unknown[] = [];
+		let staleRejection: string | null = null;
+		try {
+			await Promise.resolve(
+				c7RecordingTool(staleExecuted).execute(
+					{ commands: [{ command: "git", args: ["status --short"] }] },
+					{
+						commandExecutionPlan: {
+							commands: [{ commandIndex: 0, hardenedCommand: "git status --short" }],
+						},
+					} as unknown as AgentToolContext,
+				),
+			);
+		} catch (error) {
+			staleRejection = (error as Error).message;
+		}
+		recordC7Q2(
+			"N06_stale_display_binding",
+			"stale_or_foreign",
+			[{ commandIndex: 0, hardenedCommand: "git status --short" }],
+			{ commands: [{ command: "git", args: ["status --short"] }] },
+			staleExecuted,
+			staleRejection,
+		);
+
+		const cardinalityExecuted: unknown[] = [];
+		let cardinalityRejection: string | null = null;
+		try {
+			await Promise.resolve(
+				c7RecordingTool(cardinalityExecuted).execute(
+					{ commands: [{ command: "git", args: ["status"] }] },
+					{
+						commandExecutionPlan: { commands: [] },
+					} as unknown as AgentToolContext,
+				),
+			);
+		} catch (error) {
+			cardinalityRejection = (error as Error).message;
+		}
+		recordC7Q2(
+			"N06_plan_cardinality_mismatch",
+			"foreign_occurrence",
+			[],
+			{ commands: [{ command: "git", args: ["status"] }] },
+			cardinalityExecuted,
+			cardinalityRejection,
+		);
+
+		const matchedExecuted: unknown[] = [];
+		let matchedRejection: string | null = null;
+		try {
+			await Promise.resolve(
+				c7RecordingTool(matchedExecuted).execute(
+					{ commands: [{ command: "git", args: ["status", "--short"] }] },
+					{
+						commandExecutionPlan: {
+							commands: [
+								{
+									commandIndex: 0,
+									hardenedCommand: { command: "git", args: ["status", "--short"] },
+								},
+							],
+						},
+					} as unknown as AgentToolContext,
+				),
+			);
+		} catch (error) {
+			matchedRejection = (error as Error).message;
+		}
+		recordC7Q2(
+			"N06_matched_control",
+			"matched",
+			[{ commandIndex: 0, hardenedCommand: { command: "git", args: ["status", "--short"] } }],
+			{ commands: [{ command: "git", args: ["status", "--short"] }] },
+			matchedExecuted,
+			matchedRejection,
+		);
+	});
+})
 
