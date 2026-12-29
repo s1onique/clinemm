@@ -19,6 +19,10 @@ const C6 = "tools/formal-verification/verification/ace02c6.qualifying-admission.
 const MANIFEST = join(".factory/evidence", ACT, "w2/ace02c6.manifest.json");
 
 const sha = (b: string | Buffer) => createHash("sha256").update(b).digest("hex");
+const git = (args: string[]) =>
+	spawnSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).stdout.trim();
+const CURRENT_HEAD = git(["rev-parse", "HEAD"]);
+const CURRENT_TREE = git(["rev-parse", "HEAD^{tree}"]);
 const ROLES = ["runtime-core", "runtime-receiving", "oracle"] as const;
 
 const ORIGINAL = {
@@ -247,7 +251,11 @@ for (const c of ctrls) {
 
 	const expectation = JSON.parse(ORIGINAL.expectation) as {
 		roles: Record<string, { rowsFile: string }>;
+		subject: { head: string; tree: string };
 	};
+	// Bind the control copy to the ACTUAL current subject so that a stale
+	// recorded HEAD does not mask the intended cause with a subject mismatch.
+	expectation.subject = { head: CURRENT_HEAD, tree: CURRENT_TREE };
 	for (const r of ROLES) expectation.roles[r].rowsFile = rowsPathByRole[r];
 	if (c.mut.expectation) c.mut.expectation(expectation);
 	const expectationPath = join(dir, "ctrl.expectation.json");
