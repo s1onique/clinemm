@@ -704,6 +704,39 @@ method EmitB(key: string, field: string, value: bool) {
   print "{\"key\":\"", key, "\",\"field\":\"", field, "\",\"value\":", BText(value), "}\n";
 }
 
+method EmitI(key: string, field: string, value: int) {
+  print "{\"key\":\"", key, "\",\"field\":\"", field, "\",\"value\":", value, "}\n";
+}
+
+method EmitArr(key: string, field: string, vs: seq<string>) {
+  print "{\"key\":\"", key, "\",\"field\":\"", field, "\",\"value\":[";
+  var i := 0;
+  while i < |vs| {
+    if i > 0 { print ","; }
+    print "\"", vs[i], "\"";
+    i := i + 1;
+  }
+  print "]}\n";
+}
+
+method EmitVectors(key: string, field: string, vs: seq<seq<string>>) {
+  print "{\"key\":\"", key, "\",\"field\":\"", field, "\",\"value\":[";
+  var i := 0;
+  while i < |vs| {
+    if i > 0 { print ","; }
+    print "[";
+    var j := 0;
+    while j < |vs[i]| {
+      if j > 0 { print ","; }
+      print "\"", vs[i][j], "\"";
+      j := j + 1;
+    }
+    print "]";
+    i := i + 1;
+  }
+  print "]}\n";
+}
+
 // ---- declared case inputs shared with the runtime manifest --------------
 
 method Main() {
@@ -765,4 +798,71 @@ method Main() {
   var floorFinal := Final(v1Floor, gToken);
   EmitS("Q2_hard_floor_withheld", "decision", DText(floorFinal.decision));
   EmitS("Q2_hard_floor_withheld", "disposition", DispText(floorFinal.disposition));
+
+  // ---------------- W2c declared-manifest projections ----------------
+
+  // P01_faithful_typed: a positive safe-rule match on a faithful typed subject
+  // whose governed operand list consulted NO containment evidence.
+  var p01s := Subject("cat", [Token("a", true), Token("b", true)]);
+  var p01idx: seq<int> := [];
+  var p01ev: seq<EvidenceEntry> := [];
+  var p01: (Decision, Reason) :=
+    EvaluateOneEffect(Snapshot(ModeSafeOnly, true, true, 1), p01s, false, true, p01idx, p01ev);
+  EmitS("P01_faithful_typed", "decisionKind", DecText(p01.0));
+  EmitS("P01_faithful_typed", "decisionSource", ReasonSourceText(p01.1));
+  EmitS("P01_faithful_typed", "display", Display(p01s));
+  EmitB("P01_faithful_typed", "typingFaithful", ArgvFaithful(p01s));
+  EmitArr("P01_faithful_typed", "evidenceOperands", OperandTexts(p01ev));
+
+  // P03_legacy_shell: the legacy shell route registered the same faithful typed
+  // subject; the verdict is the same rule-match ALLOW.
+  EmitS("P03_legacy_shell", "decisionKind", DecText(p01.0));
+  EmitS("P03_legacy_shell", "decisionSource", ReasonSourceText(p01.1));
+
+  // N02_display_collision lossy arm and N04Q1 lossy arm: mode ALL with a
+  // NON-faithful argv projection -> ASK with the argv-projection indeterminate
+  // source (distinct from the opaque-composition indeterminate source).
+  var lossyS := Subject("cat", [Token("a", false), Token("b", true)]);
+  var lossy: (Decision, Reason) :=
+    EvaluateOneEffect(Snapshot(ModeAll, true, true, 1), lossyS, false, false, p01idx, p01ev);
+  EmitS("N02_display_collision", "display", Display(lossyS));
+  EmitS("N02_display_collision", "lossyKind", DecText(lossy.0));
+  EmitS("N02_display_collision", "lossySource", ReasonSourceText(lossy.1));
+
+  // N02 shell arm and N03: a faithful typed subject with NO rule match under
+  // safe-only -> the workspace realpath authority ASK.
+  var askShell: (Decision, Reason) :=
+    EvaluateOneEffect(Snapshot(ModeSafeOnly, true, true, 1), p01s, false, false, p01idx, p01ev);
+  EmitS("N02_display_collision", "shellKind", DecText(askShell.0));
+  EmitS("N02_display_collision", "shellSource", ReasonSourceText(askShell.1));
+  EmitS("N03_missing_authority", "decisionKind", DecText(askShell.0));
+  EmitS("N03_missing_authority", "decisionSource", ReasonSourceText(askShell.1));
+
+  // N04Q1: deny precedence, the lossy mode-ALL arm and the faithful ALL arm.
+  var deny: (Decision, Reason) :=
+    EvaluateOneEffect(Snapshot(ModeAll, true, true, 1), p01s, true, true, p01idx, p01ev);
+  EmitS("N04Q1", "lossyKind", DecText(lossy.0));
+  EmitS("N04Q1", "lossySource", ReasonSourceText(lossy.1));
+  EmitS("N04Q1", "denyKind", DecText(deny.0));
+  EmitS("N04Q1", "denySource", ReasonSourceText(deny.1));
+  var faithfulAll: (Decision, Reason) :=
+    EvaluateOneEffect(Snapshot(ModeAll, true, true, 1), p01s, false, true, p01idx, p01ev);
+  EmitS("N04Q1", "faithfulAllKind", DecText(faithfulAll.0));
+
+  // N01_malformed: the V1 verdict is ALLOW but the registration boundary
+  // refused the scope, so the occurrence admitted and started nothing.
+  var malformedLife := DeriveLifecycle(LifecycleInput(VAllow, false, false, false, false,
+    false, true, true, false, NoTerminal, [], []));
+  EmitS("N01_malformed", "outcome", DecText(p01.0));
+  EmitB("N01_malformed", "dispatchObserved", malformedLife.admissions > 0);
+
+  // N10_punctuation_operand: the heredoc shell arm and the typed option-operand
+  // fallthrough, with literal punctuation conserved in the display.
+  var punctS := Subject("cat", [Token("-n", true), Token("--", true), Token("a", true)]);
+  var punctFall := Final(Outcome(VAsk, DispAsk, SrcSafeOnlyFallthrough), gPlain);
+  EmitS("N10_punctuation_operand", "display", Display(punctS));
+  EmitS("N10_punctuation_operand", "typedOptionOperandKind", DText(punctFall.decision));
+  EmitS("N10_punctuation_operand", "typedOptionOperandSource", SourceText(punctFall.source));
+  EmitS("N10_punctuation_operand", "shellHeredocKind",
+    DText(Final(Outcome(VAsk, DispAsk, SrcRiskParseFailed), gPlain).decision));
 }
