@@ -1,0 +1,202 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01",
+  "kind": "ace02c6.admission-controls/1",
+  "qualification": "ADMISSION-LAYER CONTROL FIXTURES ONLY — no qualifying production or oracle evidence",
+  "subject": {
+    "head": "9f670d3b254fe6ba74821a7fe2a5846e2e9bf2e3",
+    "tree": "ca2ef7a543fd6eb1ca92ee7a2237e92e67043c7e"
+  },
+  "manifestSha256": "e95f8c9361ab80f8f5477c8515a3f461213f863733a2dd67cb037705b6da8a99",
+  "c6EntrypointSha256": "138523f6adfb06396eafc0b54f6533c8191fe75b74dccb3580a0713c0b8bbcf1",
+  "c5CheckerSha256": "5c5394449b226855a11ef7f73aa5234a8057cf98a2a0671accf79c4bca0ba357",
+  "controlCount": 17,
+  "allExpectationsMet": true,
+  "controls": [
+    {
+      "control": "green",
+      "expectExitZero": true,
+      "exit": 0,
+      "normalPass": true,
+      "admissionErrorCount": 0,
+      "firstAdmissionError": null,
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-extra-source",
+      "expectExitZero": false,
+      "exit": 1,
+      "normalPass": false,
+      "admissionErrorCount": 2,
+      "firstAdmissionError": "receipts: child runtime-core source roster length 2 != expected 1",
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-duplicate-source",
+      "expectExitZero": false,
+      "exit": 1,
+      "normalPass": false,
+      "admissionErrorCount": 3,
+      "firstAdmissionError": "receipts: child runtime-core source roster length 2 != expected 1",
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-wrong-source-digest",
+      "expectExitZero": false,
+      "exit": 1,
+      "normalPass": false,
+      "admissionErrorCount": 4,
+      "firstAdmissionError": "receipts: child runtime-core sources[0] sha256 != the expected digest for \"tools/formal-verification/verification/ace02c6.admission-fixture.child.ts\"",
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-wrong-kind",
+      "expectExitZero": false,
+      "exit": 1,
+      "normalPass": false,
+      "admissionErrorCount": 1,
+      "firstAdmissionError": "receipts: child runtime-receiving kind \"c6-admission-fixture-core\" != expected \"c6-admission-fixture-receiving\"",
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-uncommitted-source",
+      "expectExitZero": false,
+      "exit": 1,
+      "normalPass": false,
+      "admissionErrorCount": 4,
+      "firstAdmissionError": "receipts: child runtime-core sources[0] path \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/admission.manifest.json\" != expected \"tools/formal-verification/verification/ace02c6.admission-fixture.child.ts\"",
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-stale-subject",
+      "expectExitZero": false,
+      "exit": 1,
+      "normalPass": false,
+      "admissionErrorCount": 2,
+      "firstAdmissionError": "receipts: subject head != actual HEAD",
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-wrong-occurrence",
+      "expectExitZero": false,
+      "exit": 1,
+      "normalPass": false,
+      "admissionErrorCount": 5,
+      "firstAdmissionError": "receipts: child runtime-receiving rowsPath \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/runtime-core.rows.jsonl\" is not the expected rows file",
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-child-nonzero-exit",
+      "expectExitZero": false,
+      "exit": 1,
+      "normalPass": false,
+      "admissionErrorCount": 2,
+      "firstAdmissionError": "receipts: child oracle exit 1 is not 0",
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-partial-emission",
+      "expectExitZero": false,
+      "exit": 1,
+      "normalPass": false,
+      "admissionErrorCount": 2,
+      "firstAdmissionError": "receipts: child oracle emissionCount 5 != measured rows 6",
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-duplicate-invocation",
+      "expectExitZero": false,
+      "exit": 1,
+      "normalPass": false,
+      "admissionErrorCount": 2,
+      "firstAdmissionError": "receipts: duplicate invocationId \"runtime-core:96031:1798529130846:3l5cy5zh\"",
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-stale-manifest-sha",
+      "expectExitZero": false,
+      "exit": 1,
+      "normalPass": false,
+      "admissionErrorCount": 2,
+      "firstAdmissionError": "receipts: manifest.sha256 does not match the actual manifest bytes",
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-wrong-executable",
+      "expectExitZero": false,
+      "exit": 1,
+      "normalPass": false,
+      "admissionErrorCount": 1,
+      "firstAdmissionError": "receipts: child runtime-core executable \"/bin/sh\" != expected \"/Volumes/UserData/Users/chistyakov/.bun/bin/bun\"",
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-wrong-argv",
+      "expectExitZero": false,
+      "exit": 1,
+      "normalPass": false,
+      "admissionErrorCount": 1,
+      "firstAdmissionError": "receipts: child runtime-core argv[1] \"runtime-receiving\" != expected \"runtime-core\"",
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-empty-source-roster",
+      "expectExitZero": false,
+      "exit": 1,
+      "normalPass": false,
+      "admissionErrorCount": 1,
+      "firstAdmissionError": "receipts: child runtime-core source roster is EMPTY (an empty roster never qualifies)",
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-empty-source-roster-oracle",
+      "expectExitZero": false,
+      "exit": 1,
+      "normalPass": false,
+      "admissionErrorCount": 1,
+      "firstAdmissionError": "receipts: child oracle source roster is EMPTY (an empty roster never qualifies)",
+      "exitMatchesExpectation": true
+    },
+    {
+      "control": "red-relabeled-selfqual",
+      "expectExitZero": false,
+      "exit": 1,
+      "normalPass": false,
+      "admissionErrorCount": 35,
+      "firstAdmissionError": "manifest: expectation sha256 e95f8c9361ab80f8f5477c8515a3f461213f863733a2dd67cb037705b6da8a99 != actual b24d2b7e071baa8e48314527db781e7656591403f0eb4b7cb5586604ee62f8ef",
+      "exitMatchesExpectation": true
+    }
+  ],
+  "ablations": [
+    {
+      "label": "ablate-executable-identity",
+      "necessityClass": "single-site necessary",
+      "editCount": 1,
+      "ablationSha256": "138523f6adfb06396eafc0b54f6533c8191fe75b74dccb3580a0713c0b8bbcf1",
+      "ablatedExit": 0,
+      "restoredExit": 1,
+      "restoreByteIdentical": true,
+      "necessaryIf": "ablated exit 0 and restored exit nonzero"
+    },
+    {
+      "label": "ablate-empty-source-roster-cluster",
+      "necessityClass": "guard-cluster necessary (redundant guards: neither single site suffices)",
+      "editCount": 2,
+      "ablationSha256": "138523f6adfb06396eafc0b54f6533c8191fe75b74dccb3580a0713c0b8bbcf1",
+      "ablatedExit": 0,
+      "restoredExit": 1,
+      "restoreByteIdentical": true,
+      "necessaryIf": "ablated exit 0 and restored exit nonzero"
+    },
+    {
+      "label": "ablate-argv-identity",
+      "necessityClass": "single-site necessary",
+      "editCount": 1,
+      "ablationSha256": "138523f6adfb06396eafc0b54f6533c8191fe75b74dccb3580a0713c0b8bbcf1",
+      "ablatedExit": 0,
+      "restoredExit": 1,
+      "restoreByteIdentical": true,
+      "necessaryIf": "ablated exit 0 and restored exit nonzero"
+    }
+  ],
+  "allAblationsNecessary": true
+}

@@ -1,0 +1,62 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01",
+  "checker": "ace02c5.strict-comparator/1",
+  "checkerSha256": "5c5394449b226855a11ef7f73aa5234a8057cf98a2a0671accf79c4bca0ba357",
+  "mode": "qualifying",
+  "inputs": {
+    "manifest": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/admission.manifest.json",
+    "manifestSha256": "e95f8c9361ab80f8f5477c8515a3f461213f863733a2dd67cb037705b6da8a99",
+    "runtimes": [
+      ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/runtime-core.rows.jsonl",
+      ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/runtime-receiving.rows.jsonl"
+    ],
+    "oracle": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/oracle.rows.jsonl",
+    "receipts": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-empty-source-roster.receipts.json"
+  },
+  "admission": {
+    "admissionErrorCount": 0,
+    "admissionErrors": []
+  },
+  "counts": {
+    "expected": 6,
+    "admittedRuntimeEntries": 6,
+    "admittedOracleEntries": 6,
+    "matched": 6,
+    "mismatched": 0
+  },
+  "families": {
+    "AC": {
+      "expected": 6,
+      "matched": 6,
+      "mismatch": 0,
+      "typeError": 0
+    }
+  },
+  "mismatches": [],
+  "receipts": {
+    "children": [
+      {
+        "kind": "c6-admission-fixture-core",
+        "qualification": "qualifying",
+        "exit": 0,
+        "emissionCount": 1,
+        "invocationId": "runtime-core:14148:1798526793190:57g5zx0e"
+      },
+      {
+        "kind": "c6-admission-fixture-receiving",
+        "qualification": "qualifying",
+        "exit": 0,
+        "emissionCount": 1,
+        "invocationId": "runtime-receiving:14148:1798526793202:mevqh363"
+      },
+      {
+        "kind": "c6-admission-fixture-oracle",
+        "qualification": "qualifying",
+        "exit": 0,
+        "emissionCount": 6,
+        "invocationId": "oracle:14148:1798526793214:hqn5r1dw"
+      }
+    ]
+  },
+  "normalPass": true
+}

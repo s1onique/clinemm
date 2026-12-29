@@ -1,0 +1,58 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01",
+  "entrypoint": "ace02c6.qualifying-admission/1",
+  "entrypointSha256": "138523f6adfb06396eafc0b54f6533c8191fe75b74dccb3580a0713c0b8bbcf1",
+  "c5CheckerSha256": "5c5394449b226855a11ef7f73aa5234a8057cf98a2a0671accf79c4bca0ba357",
+  "mode": "qualifying",
+  "subject": {
+    "head": "9f670d3b254fe6ba74821a7fe2a5846e2e9bf2e3",
+    "tree": "ca2ef7a543fd6eb1ca92ee7a2237e92e67043c7e"
+  },
+  "manifestSha256": "b24d2b7e071baa8e48314527db781e7656591403f0eb4b7cb5586604ee62f8ef",
+  "childCount": 3,
+  "admission": {
+    "admissionErrorCount": 35,
+    "admissionErrors": [
+      "manifest: expectation sha256 e95f8c9361ab80f8f5477c8515a3f461213f863733a2dd67cb037705b6da8a99 != actual b24d2b7e071baa8e48314527db781e7656591403f0eb4b7cb5586604ee62f8ef",
+      "expectation: declared key \"SQ_alpha\" is owned by no runtime occurrence",
+      "expectation: declared key \"SQ_beta\" is owned by no runtime occurrence",
+      "expectation: owned runtime key \"AC_alpha\" is not declared in the manifest",
+      "expectation: owned runtime key \"AC_beta\" is not declared in the manifest",
+      "expectation: oracle occurrence does not own declared key \"SQ_alpha\"",
+      "expectation: oracle occurrence does not own declared key \"SQ_beta\"",
+      "expectation: oracle owns undeclared key \"AC_alpha\"",
+      "expectation: oracle owns undeclared key \"AC_beta\"",
+      "receipts: child runtime-core kind \"relabeled-core\" != expected \"c6-admission-fixture-core\"",
+      "receipts: child runtime-core argv[0] \"tools/formal-verification/verification/ace02c5.relabeled.child.ts\" != expected \"tools/formal-verification/verification/ace02c6.admission-fixture.child.ts\"",
+      "receipts: child runtime-core route \"bun <relabeled historical selfqualification fixture>\" != expected \"bun <C6 admission-layer control fixture child>\"",
+      "receipts: child runtime-core rowsPath \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/runtime-core.rows.jsonl\" is not the expected rows file",
+      "receipts: child runtime-core sources[0] path \"tools/formal-verification/verification/ace02c5.selfqual.child.ts\" != expected \"tools/formal-verification/verification/ace02c6.admission-fixture.child.ts\"",
+      "receipts: child runtime-core sources[0] sha256 != the expected digest for \"tools/formal-verification/verification/ace02c6.admission-fixture.child.ts\"",
+      "receipts: child runtime-core emitted row key \"SQ_alpha\" is not owned by this occurrence",
+      "receipts: child runtime-core is missing its owned row key \"AC_alpha\"",
+      "receipts: child runtime-receiving kind \"relabeled-receiving\" != expected \"c6-admission-fixture-receiving\"",
+      "receipts: child runtime-receiving argv[0] \"tools/formal-verification/verification/ace02c5.relabeled.child.ts\" != expected \"tools/formal-verification/verification/ace02c6.admission-fixture.child.ts\"",
+      "receipts: child runtime-receiving route \"bun <relabeled historical selfqualification fixture>\" != expected \"bun <C6 admission-layer control fixture child>\"",
+      "receipts: child runtime-receiving rowsPath \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/runtime-receiving.rows.jsonl\" is not the expected rows file",
+      "receipts: child runtime-receiving sources[0] path \"tools/formal-verification/verification/ace02c5.selfqual.child.ts\" != expected \"tools/formal-verification/verification/ace02c6.admission-fixture.child.ts\"",
+      "receipts: child runtime-receiving sources[0] sha256 != the expected digest for \"tools/formal-verification/verification/ace02c6.admission-fixture.child.ts\"",
+      "receipts: child runtime-receiving emitted row key \"SQ_beta\" is not owned by this occurrence",
+      "receipts: child runtime-receiving is missing its owned row key \"AC_beta\"",
+      "receipts: child oracle kind \"relabeled-oracle\" != expected \"c6-admission-fixture-oracle\"",
+      "receipts: child oracle argv[0] \"tools/formal-verification/verification/ace02c5.relabeled.child.ts\" != expected \"tools/formal-verification/verification/ace02c6.admission-fixture.child.ts\"",
+      "receipts: child oracle route \"bun <relabeled historical selfqualification fixture>\" != expected \"bun <C6 admission-layer control fixture child>\"",
+      "receipts: child oracle rowsPath \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/oracle.rows.jsonl\" is not the expected rows file",
+      "receipts: child oracle sources[0] path \"tools/formal-verification/verification/ace02c5.selfqual.child.ts\" != expected \"tools/formal-verification/verification/ace02c6.admission-fixture.child.ts\"",
+      "receipts: child oracle sources[0] sha256 != the expected digest for \"tools/formal-verification/verification/ace02c6.admission-fixture.child.ts\"",
+      "receipts: child oracle emitted row key \"SQ_alpha\" is not owned by this occurrence",
+      "receipts: child oracle emitted row key \"SQ_beta\" is not owned by this occurrence",
+      "receipts: child oracle is missing its owned row key \"AC_alpha\"",
+      "receipts: child oracle is missing its owned row key \"AC_beta\""
+    ]
+  },
+  "c5": {
+    "exit": 0,
+    "stdout": "{\"normalPass\":true,\"admissionErrors\":0,\"expected\":6,\"matched\":6,\"mismatched\":0}"
+  },
+  "normalPass": false
+}

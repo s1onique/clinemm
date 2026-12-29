@@ -1,0 +1,62 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01",
+  "checker": "ace02c5.strict-comparator/1",
+  "checkerSha256": "5c5394449b226855a11ef7f73aa5234a8057cf98a2a0671accf79c4bca0ba357",
+  "mode": "qualifying",
+  "inputs": {
+    "manifest": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-relabeled-selfqual.manifest.json",
+    "manifestSha256": "b24d2b7e071baa8e48314527db781e7656591403f0eb4b7cb5586604ee62f8ef",
+    "runtimes": [
+      ".factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/runtime-core.rows.jsonl",
+      ".factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/runtime-receiving.rows.jsonl"
+    ],
+    "oracle": ".factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/oracle.rows.jsonl",
+    "receipts": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-relabeled-selfqual.receipts.json"
+  },
+  "admission": {
+    "admissionErrorCount": 0,
+    "admissionErrors": []
+  },
+  "counts": {
+    "expected": 6,
+    "admittedRuntimeEntries": 6,
+    "admittedOracleEntries": 6,
+    "matched": 6,
+    "mismatched": 0
+  },
+  "families": {
+    "SQ": {
+      "expected": 6,
+      "matched": 6,
+      "mismatch": 0,
+      "typeError": 0
+    }
+  },
+  "mismatches": [],
+  "receipts": {
+    "children": [
+      {
+        "kind": "relabeled-core",
+        "qualification": "qualifying",
+        "exit": 0,
+        "emissionCount": 1,
+        "invocationId": "runtime-core:36163:1798501571486:gud2nc8v"
+      },
+      {
+        "kind": "relabeled-receiving",
+        "qualification": "qualifying",
+        "exit": 0,
+        "emissionCount": 1,
+        "invocationId": "runtime-receiving:36163:1798501571503:eb9z3na8"
+      },
+      {
+        "kind": "relabeled-oracle",
+        "qualification": "qualifying",
+        "exit": 0,
+        "emissionCount": 6,
+        "invocationId": "oracle:36163:1798501571518:idwtbf28"
+      }
+    ]
+  },
+  "normalPass": true
+}

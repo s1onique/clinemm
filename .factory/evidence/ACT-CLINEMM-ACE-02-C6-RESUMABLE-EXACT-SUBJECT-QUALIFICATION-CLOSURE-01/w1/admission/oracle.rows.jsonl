@@ -1,0 +1,6 @@
+{"key":"AC_alpha","field":"kind","value":"ask"}
+{"key":"AC_alpha","field":"flag","value":true}
+{"key":"AC_alpha","field":"count","value":2}
+{"key":"AC_alpha","field":"vec","value":["a","b"]}
+{"key":"AC_alpha","field":"nested","value":[["a"],["b","c"]]}
+{"key":"AC_beta","field":"num","value":0}

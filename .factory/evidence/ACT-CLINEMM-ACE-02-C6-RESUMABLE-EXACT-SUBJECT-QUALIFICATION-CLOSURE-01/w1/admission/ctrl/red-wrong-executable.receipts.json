@@ -1,0 +1,116 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01",
+  "schemaVersion": "ace02c6.receipts/1",
+  "mode": "qualifying",
+  "qualification": "ADMISSION-LAYER CONTROL FIXTURE receipts",
+  "subject": {
+    "head": "9f670d3b254fe6ba74821a7fe2a5846e2e9bf2e3",
+    "tree": "ca2ef7a543fd6eb1ca92ee7a2237e92e67043c7e"
+  },
+  "manifest": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/admission.manifest.json",
+    "sha256": "e95f8c9361ab80f8f5477c8515a3f461213f863733a2dd67cb037705b6da8a99"
+  },
+  "checker": {
+    "path": "tools/formal-verification/verification/ace02c5.strict-comparator.ts",
+    "sha256": "5c5394449b226855a11ef7f73aa5234a8057cf98a2a0671accf79c4bca0ba357"
+  },
+  "children": [
+    {
+      "kind": "c6-admission-fixture-core",
+      "role": "runtime-core",
+      "qualification": "qualifying",
+      "executable": "/bin/sh",
+      "argv": [
+        "tools/formal-verification/verification/ace02c6.admission-fixture.child.ts",
+        "runtime-core"
+      ],
+      "route": "bun <C6 admission-layer control fixture child>",
+      "runId": "c6-admission-fixture-run:96031:1798529130846",
+      "invocationId": "runtime-core:96031:1798529130846:3l5cy5zh",
+      "exit": 0,
+      "signal": null,
+      "error": null,
+      "timedOut": false,
+      "elapsedMs": 13,
+      "emissionCount": 1,
+      "rowsPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/runtime-core.rows.jsonl",
+      "stdoutPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/runtime-core.stdout.txt",
+      "stderrPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/runtime-core.stderr.txt",
+      "transportDecode": "bun-jsonl-stdout",
+      "rowsSha256": "c616e9a99d361d226fe64a56e4c0bc6fdc2e570fa9e1f34fb5a8ac44da14ae5e",
+      "stdoutSha256": "c616e9a99d361d226fe64a56e4c0bc6fdc2e570fa9e1f34fb5a8ac44da14ae5e",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sources": [
+        {
+          "path": "tools/formal-verification/verification/ace02c6.admission-fixture.child.ts",
+          "sha256": "0e0116fbc91336c08c666d1f7154c7c3123fa437abbd4d257f5445085c22b67a"
+        }
+      ]
+    },
+    {
+      "kind": "c6-admission-fixture-receiving",
+      "role": "runtime-receiving",
+      "qualification": "qualifying",
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "tools/formal-verification/verification/ace02c6.admission-fixture.child.ts",
+        "runtime-receiving"
+      ],
+      "route": "bun <C6 admission-layer control fixture child>",
+      "runId": "c6-admission-fixture-run:96031:1798529130859",
+      "invocationId": "runtime-receiving:96031:1798529130859:eb5by2i4",
+      "exit": 0,
+      "signal": null,
+      "error": null,
+      "timedOut": false,
+      "elapsedMs": 12,
+      "emissionCount": 1,
+      "rowsPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/runtime-receiving.rows.jsonl",
+      "stdoutPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/runtime-receiving.stdout.txt",
+      "stderrPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/runtime-receiving.stderr.txt",
+      "transportDecode": "bun-jsonl-stdout",
+      "rowsSha256": "783c5f9a71914040747497a338af3bfa4783d2f960b8b49df44a40d6227a4d72",
+      "stdoutSha256": "783c5f9a71914040747497a338af3bfa4783d2f960b8b49df44a40d6227a4d72",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sources": [
+        {
+          "path": "tools/formal-verification/verification/ace02c6.admission-fixture.child.ts",
+          "sha256": "0e0116fbc91336c08c666d1f7154c7c3123fa437abbd4d257f5445085c22b67a"
+        }
+      ]
+    },
+    {
+      "kind": "c6-admission-fixture-oracle",
+      "role": "oracle",
+      "qualification": "qualifying",
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "tools/formal-verification/verification/ace02c6.admission-fixture.child.ts",
+        "oracle"
+      ],
+      "route": "bun <C6 admission-layer control fixture child>",
+      "runId": "c6-admission-fixture-run:96031:1798529130871",
+      "invocationId": "oracle:96031:1798529130871:n8czjh0t",
+      "exit": 0,
+      "signal": null,
+      "error": null,
+      "timedOut": false,
+      "elapsedMs": 13,
+      "emissionCount": 6,
+      "rowsPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/oracle.rows.jsonl",
+      "stdoutPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/oracle.stdout.txt",
+      "stderrPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/oracle.stderr.txt",
+      "transportDecode": "bun-jsonl-stdout",
+      "rowsSha256": "bbba88cf5800e3645960b70ed1b6bb5b51b3e9494e7095022ec7a286bc69e17f",
+      "stdoutSha256": "bbba88cf5800e3645960b70ed1b6bb5b51b3e9494e7095022ec7a286bc69e17f",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sources": [
+        {
+          "path": "tools/formal-verification/verification/ace02c6.admission-fixture.child.ts",
+          "sha256": "0e0116fbc91336c08c666d1f7154c7c3123fa437abbd4d257f5445085c22b67a"
+        }
+      ]
+    }
+  ]
+}

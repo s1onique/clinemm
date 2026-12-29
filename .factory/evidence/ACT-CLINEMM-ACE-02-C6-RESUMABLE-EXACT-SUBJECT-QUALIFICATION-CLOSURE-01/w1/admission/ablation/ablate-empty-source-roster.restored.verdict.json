@@ -1,0 +1,24 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01",
+  "entrypoint": "ace02c6.qualifying-admission/1",
+  "entrypointSha256": "010b9d60d39cbe1501f3fa0a015ef55cdd50d2bc0b904111788f51e081e50ff4",
+  "c5CheckerSha256": "5c5394449b226855a11ef7f73aa5234a8057cf98a2a0671accf79c4bca0ba357",
+  "mode": "qualifying",
+  "subject": {
+    "head": "097d10d430ddec21df7c46f7d4c088fa1dda9071",
+    "tree": "89d6c6d45055437125fda5a89f3a1cd2be8eb8c9"
+  },
+  "manifestSha256": "e95f8c9361ab80f8f5477c8515a3f461213f863733a2dd67cb037705b6da8a99",
+  "childCount": 3,
+  "admission": {
+    "admissionErrorCount": 1,
+    "admissionErrors": [
+      "receipts: child oracle source roster is EMPTY (an empty roster never qualifies)"
+    ]
+  },
+  "c5": {
+    "exit": 0,
+    "stdout": "{\"normalPass\":true,\"admissionErrors\":0,\"expected\":6,\"matched\":6,\"mismatched\":0}"
+  },
+  "normalPass": false
+}

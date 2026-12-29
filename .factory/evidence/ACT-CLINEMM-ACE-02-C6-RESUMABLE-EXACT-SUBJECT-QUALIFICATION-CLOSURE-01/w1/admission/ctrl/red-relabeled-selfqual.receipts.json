@@ -1,0 +1,116 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01",
+  "schemaVersion": "ace02c5.receipts/1",
+  "mode": "qualifying",
+  "qualification": "relabeled historical selfqualification fixture",
+  "manifest": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/selfqual.manifest.json",
+    "sha256": "b24d2b7e071baa8e48314527db781e7656591403f0eb4b7cb5586604ee62f8ef"
+  },
+  "checker": {
+    "path": "tools/formal-verification/verification/ace02c5.strict-comparator.ts",
+    "sha256": "5c5394449b226855a11ef7f73aa5234a8057cf98a2a0671accf79c4bca0ba357"
+  },
+  "children": [
+    {
+      "kind": "relabeled-core",
+      "role": "runtime-core",
+      "qualification": "qualifying",
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "tools/formal-verification/verification/ace02c5.relabeled.child.ts",
+        "runtime-core"
+      ],
+      "route": "bun <relabeled historical selfqualification fixture>",
+      "runId": "selfqual-run:36163:1798501571486",
+      "invocationId": "runtime-core:36163:1798501571486:gud2nc8v",
+      "exit": 0,
+      "signal": null,
+      "error": null,
+      "timedOut": false,
+      "elapsedMs": 17,
+      "emissionCount": 1,
+      "rowsPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/runtime-core.rows.jsonl",
+      "stdoutPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/runtime-core.stdout.txt",
+      "stderrPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/runtime-core.stderr.txt",
+      "transportDecode": "bun-jsonl-stdout",
+      "rowsSha256": "1d75383d319d09ab784c19df53bfc43e85e6c9eb512f8fea3af4261439763fef",
+      "stdoutSha256": "1d75383d319d09ab784c19df53bfc43e85e6c9eb512f8fea3af4261439763fef",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sources": [
+        {
+          "path": "tools/formal-verification/verification/ace02c5.selfqual.child.ts",
+          "sha256": "ef9b67479945a173d3837ae3f095979ff77013eb47358282225f1be7cfd35bb2"
+        }
+      ]
+    },
+    {
+      "kind": "relabeled-receiving",
+      "role": "runtime-receiving",
+      "qualification": "qualifying",
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "tools/formal-verification/verification/ace02c5.relabeled.child.ts",
+        "runtime-receiving"
+      ],
+      "route": "bun <relabeled historical selfqualification fixture>",
+      "runId": "selfqual-run:36163:1798501571503",
+      "invocationId": "runtime-receiving:36163:1798501571503:eb9z3na8",
+      "exit": 0,
+      "signal": null,
+      "error": null,
+      "timedOut": false,
+      "elapsedMs": 15,
+      "emissionCount": 1,
+      "rowsPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/runtime-receiving.rows.jsonl",
+      "stdoutPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/runtime-receiving.stdout.txt",
+      "stderrPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/runtime-receiving.stderr.txt",
+      "transportDecode": "bun-jsonl-stdout",
+      "rowsSha256": "5527cad39bfd57108b03288591a5fb2240c92270da027146eadf71876eeac116",
+      "stdoutSha256": "5527cad39bfd57108b03288591a5fb2240c92270da027146eadf71876eeac116",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sources": [
+        {
+          "path": "tools/formal-verification/verification/ace02c5.selfqual.child.ts",
+          "sha256": "ef9b67479945a173d3837ae3f095979ff77013eb47358282225f1be7cfd35bb2"
+        }
+      ]
+    },
+    {
+      "kind": "relabeled-oracle",
+      "role": "oracle",
+      "qualification": "qualifying",
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "tools/formal-verification/verification/ace02c5.relabeled.child.ts",
+        "oracle"
+      ],
+      "route": "bun <relabeled historical selfqualification fixture>",
+      "runId": "selfqual-run:36163:1798501571518",
+      "invocationId": "oracle:36163:1798501571518:idwtbf28",
+      "exit": 0,
+      "signal": null,
+      "error": null,
+      "timedOut": false,
+      "elapsedMs": 16,
+      "emissionCount": 6,
+      "rowsPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/oracle.rows.jsonl",
+      "stdoutPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/oracle.stdout.txt",
+      "stderrPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w1/selfqual/oracle.stderr.txt",
+      "transportDecode": "bun-jsonl-stdout",
+      "rowsSha256": "b6946beb4ba12cf15027ae85b533cc39e47664cf550a18e015c868d1e520eed4",
+      "stdoutSha256": "b6946beb4ba12cf15027ae85b533cc39e47664cf550a18e015c868d1e520eed4",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sources": [
+        {
+          "path": "tools/formal-verification/verification/ace02c5.selfqual.child.ts",
+          "sha256": "ef9b67479945a173d3837ae3f095979ff77013eb47358282225f1be7cfd35bb2"
+        }
+      ]
+    }
+  ],
+  "subject": {
+    "head": "9f670d3b254fe6ba74821a7fe2a5846e2e9bf2e3",
+    "tree": "ca2ef7a543fd6eb1ca92ee7a2237e92e67043c7e"
+  }
+}

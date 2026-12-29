@@ -1,0 +1,28 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01",
+  "schemaVersion": "ace02c6.manifest/1",
+  "mode": "qualifying",
+  "qualification": "ADMISSION-LAYER CONTROL FIXTURE — not qualifying production or oracle evidence",
+  "declaredEntryCount": 6,
+  "declaredKeyCount": 2,
+  "rows": [
+    {
+      "key": "AC_alpha",
+      "family": "AC",
+      "fields": {
+        "kind": "string",
+        "flag": "bool",
+        "count": "int",
+        "vec": "string[]",
+        "nested": "string[][]"
+      }
+    },
+    {
+      "key": "AC_beta",
+      "family": "AC",
+      "fields": {
+        "num": "int"
+      }
+    }
+  ]
+}

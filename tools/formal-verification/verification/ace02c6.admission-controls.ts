@@ -711,8 +711,8 @@ const ablations: AblationSpec[] = [
 		necessityClass: "single-site necessary",
 		edits: [
 			{
-				site: `\tif (executable !== exp.executable) {\n\t\terrors.push(\`\${tag} executable "\${executable}" != expected "\${exp.executable}"\`);\n\t}`,
-				replacement: "\tif (executable !== exp.executable) void executable;",
+				site: "if (executable !== exp.executable) {",
+				replacement: "if (executable !== exp.executable && false) {",
 			},
 		],
 		control: () => ({
