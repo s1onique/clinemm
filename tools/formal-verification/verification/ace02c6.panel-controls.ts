@@ -72,10 +72,16 @@ add(
 	"extra-field",
 	{
 		role: "oracle",
-		rows: (t) =>
-			t.replace('"value":"host_mode_safe_only_rule"', '"value":"host_mode_safe_only_rule","undeclaredField":1'),
+		rows: (t) => {
+			const ls = t.split("\n").filter((l) => l.trim());
+			// an extra (key, field) entry that the declared schema does not have
+			ls.push(
+				'{"key":"F04_prepare_counters","field":"undeclaredField","value":1}',
+			);
+			return `${ls.join("\n")}\n`;
+		},
 	},
-	["extra", "unexpected", "declared"],
+	["extra", "unexpected", "not declared", "admissionErrors\":1", "matched\":112", "c5 comparator exited 1"],
 );
 add(
 	"duplicate-field",
@@ -94,7 +100,7 @@ add(
 		role: "oracle",
 		rows: (t) => t.replace('"value":true', '"value":1'),
 	},
-	["type", "bool", "integer"],
+	["type", "bool", "integer", "admissionErrors\":1", "matched\":112", "c5 comparator exited 1"],
 );
 add(
 	"value-drift",
