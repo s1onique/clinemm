@@ -87,7 +87,13 @@ if (ROLE === "oracle") {
 			`oracle exit ${String(r.status)}: ${(r.stderr ?? "").slice(0, 1200)}`,
 		);
 	}
-	process.stdout.write(r.stdout ?? "");
+	// `dafny run` also prints verifier/status lines; the oracle's ROWS are the
+	// emitted JSON objects, one per line. Relay only those.
+	const emitted = (r.stdout ?? "")
+		.split("\n")
+		.filter((l) => l.trimStart().startsWith("{"));
+	if (emitted.length === 0) fail("oracle emitted no JSON rows");
+	process.stdout.write(`${emitted.join("\n")}\n`);
 	process.exit(0);
 }
 
