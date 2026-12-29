@@ -2,9 +2,13 @@ import { String } from "@shared/proto/cline/common"
 import { PlanActMode } from "@shared/proto/cline/state"
 import { NewTaskRequest } from "@shared/proto/cline/task"
 import { Settings } from "@shared/storage/state-keys"
+// ACT-CLINEMM-TWL-TAC-01-C4 (R01a) — THE OPERATOR'S OWN PER-TASK SCOPE
+// CHOICE for THIS start request, projected onto the per-request scope the
+// task-start coordinator consumes at the authoritative session-id allocation
+// point. Absent/blank projects to `undefined`, so the incumbent behaviour is
+// preserved exactly (UNESTABLISHED — never an engineering grant).
+import { operatorTaskScopeRequest } from "@/sdk/task-work-ledger/task-applicability-intent"
 import { convertProtoToApiProvider } from "@/shared/proto-conversions/models/api-configuration-conversion"
-import { readOperatorTaskScopeToken } from "../../../sdk/task-work-ledger/task-applicability"
-import type { TWLTaskApplicabilityRequest } from "../../../sdk/task-work-ledger/task-applicability-intent"
 import { DEFAULT_BROWSER_SETTINGS } from "../../../shared/BrowserSettings"
 import { Controller } from ".."
 import { normalizeOpenaiReasoningEffort } from "../state/reasoningEffort"
@@ -81,20 +85,12 @@ export async function newTask(controller: Controller, request: NewTaskRequest): 
 		}
 		cloudTarget = { repoUrl, branch: request.cloudBranch?.trim() || undefined }
 	}
-	// ACT-CLINEMM-TWL-TAC-01-C4 (R01a) — THE REAL OPERATOR-FACING TASK-APPLICABILITY
-	// PRODUCER. `NewTaskRequest.taskApplicabilityScope` is the operator's own
-	// per-task scope choice for THIS start request. It is read through the SAME
-	// closed token vocabulary as the explicit operator environment override, so
-	// the two ingress routes agree by construction.
-	//
-	// Only an actual per-task choice becomes a positive request: an absent/blank
-	// token leaves the request EMPTY, which the shared resolver decides as
-	// UNESTABLISHED (never an engineering grant). An uninterpretable token is
-	// projected as an explicit `UNESTABLISHED` scope, which likewise grants
-	// nothing. Neither grants any execution permission.
-	const operatorTaskScope = readOperatorTaskScopeToken(request.taskApplicabilityScope)
-	const taskApplicability: TWLTaskApplicabilityRequest | undefined =
-		operatorTaskScope === undefined ? undefined : { operatorTaskScope }
+	// ACT-CLINEMM-TWL-TAC-01-C4 (R01a): the operator's own per-task scope choice
+	// travels WITH this start request into the task-start coordinator, where the
+	// shared resolver consumes it at the authoritative session-id allocation
+	// point, for THIS occurrence only. It is not latched between requests and it
+	// grants no execution permission.
+	const taskApplicability = operatorTaskScopeRequest(request.taskApplicabilityScope)
 	const taskId = await controller.initTask(
 		request.text,
 		request.images,

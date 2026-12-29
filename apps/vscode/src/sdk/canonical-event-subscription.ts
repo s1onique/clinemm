@@ -43,7 +43,7 @@ import { Logger } from "@/shared/services/Logger"
 import { captureContinuationCardinalityAuthorityRecord } from "./continuation-cardinality-authority"
 import { subscribeRuntimeEventsThroughProxy } from "./runtime-events-proxy"
 import type { TaskShadowHostWiring } from "./task-state-shadow-host-wiring"
-import { recordAcceptedAnswerFromEvent } from "./task-work-ledger/accepted-answer-authority"
+import { observeAcceptedAnswerRuntimeEvent } from "./task-work-ledger/accepted-answer-occurrence"
 import { feedTaskWorkLedgerRuntimeRound, publishTaskWorkLedgerProjection } from "./task-work-ledger/session-host"
 
 export type Unsubscribe = () => void
@@ -140,29 +140,6 @@ export function subscribeCanonicalRuntimeEventsToShadow(
 		// is CONSUMED here: a `yield_to_parent` is the scheduling boundary, and the
 		// new projection is published so the task loop can regain scheduling
 		// authority while the unfinished objective stays conserved.
-		// ACT-CLINEMM-TWL-TAC-01-C4 (R02): record the FULL ASSISTANT MESSAGE the
-		// runtime actually produced — the `assistant-message` event carries the
-		// message parts and the provider finish reason, emitted BEFORE the
-		// runtime consults its completion gate. The host's own acceptance rules
-		// (normal stop, no tool activity, nonempty text) decide whether this is
-		// an ACCEPTED answer occurrence. The occurrence identity is the session
-		// + the runtime's own run/iteration boundary, so a superseding candidate
-		// replaces the current one and a stale/foreign one can never resolve.
-		if (event.type === "assistant-message") {
-			try {
-				const occurrenceRunId =
-					typeof event.snapshot?.runId === "string" ? event.snapshot.runId : runIdBySessionId.get(sessionId)
-				recordAcceptedAnswerFromEvent({
-					sessionId,
-					occurrenceId: `${sessionId}:${occurrenceRunId ?? "norun"}:${event.iteration}`,
-					event: { message: event.message, finishReason: event.finishReason },
-				})
-			} catch (error) {
-				// Observation only — a failure to record an accepted answer never
-				// blocks the run and never authorizes anything.
-				Logger.warn(`[TWL] accepted-answer observation failed: ${String(error)}`)
-			}
-		}
 		if (event.type === "turn-started" && typeof event.iteration === "number") {
 			const iteration = event.iteration
 			// ACT-CLINEMM-TWL-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01 (W4): the
@@ -191,6 +168,18 @@ export function subscribeCanonicalRuntimeEventsToShadow(
 				.catch((error) => {
 					Logger.warn(`[TWL] round ${iteration} observation failed: ${String(error)}`)
 				})
+		}
+		// ACT-CLINEMM-TWL-TAC-01-C4 (R02): THE ACCEPTED-ANSWER OBSERVATION.
+		//
+		// `assistant-message` is emitted on NONACCEPTED paths too, so this only
+		// RETAINS A CANDIDATE — the acceptance adjudication lives in ONE place
+		// (`accepted-answer-occurrence.ts`): accepted finish reason, nonempty
+		// text, no tool call. The candidate becomes the session's CURRENT
+		// accepted occurrence only at the runtime's own completion boundary
+		// (`taskWorkLedgerCompletionGate`), which an interrupted turn never
+		// reaches. No transcript copy is retained: identity and length only.
+		if (event.type === "assistant-message") {
+			observeAcceptedAnswerRuntimeEvent(sessionId, event, runIdBySessionId.get(sessionId))
 		}
 		wiring.observeCanonicalRuntimeEvent({
 			origin: "RUNTIME_CANONICAL",

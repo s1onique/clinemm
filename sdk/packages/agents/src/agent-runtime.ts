@@ -1297,6 +1297,19 @@ const RUNTIME_STOP_REASON_GRAMMARS: ReadonlyArray<{
 ];
 
 /**
+ * ACT-CLINEMM-TWL-TAC-01-C4 (R03) — THE HOST COMPLETION-GATE DEAD-END PREFIX.
+ *
+ * The host completion gate emits its canonical bounded dead-end reason as
+ * `<prefix><itemId>: <bounded prerequisite>` (the host's own
+ * `PAUSE_COMPLETION_HOLD_DEAD_END_STOP_REASON_PREFIX`). The prefix is
+ * HOST-OWNED and produced ONLY by that authority, so it is a typed token
+ * prefix in its own right. Its discriminator (item id + prerequisite) is NOT
+ * a closed-vocabulary detail, so the grammar table above cannot express it —
+ * see `classifyRuntimeStopReason`.
+ */
+const COMPLETION_HOLD_DEAD_END_STOP_REASON_PREFIX = "twl_completion_hold_dead_end:";
+
+/**
  * ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01-CORRECTION-01 (W1).
  *
  * Map a controlled stop's free-form reason onto the TYPED reason vocabulary.
@@ -1356,6 +1369,25 @@ export function classifyRuntimeStopReason(
 		if (grammar.details.has(detail)) {
 			return grammar.reason;
 		}
+	}
+	// 2b. ACT-CLINEMM-TWL-TAC-01-C4 (R03) — THE HOST COMPLETION-GATE DEAD-END
+	//     STOP REASON.
+	//
+	//     The host completion gate's canonical bounded reason is
+	//     `<prefix><itemId>: <bounded prerequisite>`; the prefix is host-owned
+	//     and emitted ONLY by that authority, and its discriminator is a
+	//     bounded item/prerequisite identity rather than a closed-vocabulary
+	//     detail, so the grammar table above cannot express it.
+	//
+	//     Recognition stays EXACT and fail-closed: the prefix must be present
+	//     VERBATIM at the start with its colon separator AND a non-empty
+	//     discriminator. A bare prefix, an embedded prefix or any other string
+	//     establishes nothing and stays `unclassified`.
+	if (
+		normalized.startsWith(COMPLETION_HOLD_DEAD_END_STOP_REASON_PREFIX) &&
+		normalized.slice(COMPLETION_HOLD_DEAD_END_STOP_REASON_PREFIX.length).trim().length > 0
+	) {
+		return "completion_hold_dead_end";
 	}
 	// 3. No known token and no grammar match: the cause is NOT KNOWN.
 	return "unclassified";
@@ -11288,20 +11320,34 @@ export class AgentRuntime {
 		// boundary, with its own reason and its own authority; re-emitting
 		// it would both duplicate the request and substitute a borrowed
 		// reason for the original one.
-		this.recordExecutionStagnationDecision({
-			kind: "terminal_application",
-			iteration: pending.iteration,
-			...(pending.terminalEvaluationSeq !== undefined
-				? { terminalEvaluationSeq: pending.terminalEvaluationSeq }
-				: {}),
-			...(pending.terminalEvaluation !== undefined
-				? { terminalEvaluation: pending.terminalEvaluation }
-				: {}),
-			...(pending.stopReason !== undefined
-				? { stopReason: pending.stopReason }
-				: {}),
-			terminalOutcome: applied,
-		});
+		//
+		// ACT-CLINEMM-TWL-TAC-01-C4 (R03).
+		//
+		// A stop authority that recorded NO stagnation terminal evaluation
+		// (the completion gate) still commits the run's disposition, so the
+		// incumbent termination channel below carries the APPLIED outcome.
+		// The stagnation decision history is NOT written for such a stop: the
+		// stagnation mechanism did not make that decision, so no stagnation
+		// fact is attributed to it (TEL-06). Its committed outcome is carried
+		// by the `run_terminated` record alone.
+		const stagnationEvaluationEstablished =
+			pending.terminalEvaluationSeq !== undefined;
+		if (stagnationEvaluationEstablished) {
+			this.recordExecutionStagnationDecision({
+				kind: "terminal_application",
+				iteration: pending.iteration,
+				...(pending.terminalEvaluationSeq !== undefined
+					? { terminalEvaluationSeq: pending.terminalEvaluationSeq }
+					: {}),
+				...(pending.terminalEvaluation !== undefined
+					? { terminalEvaluation: pending.terminalEvaluation }
+					: {}),
+				...(pending.stopReason !== undefined
+					? { stopReason: pending.stopReason }
+					: {}),
+				terminalOutcome: applied,
+			});
+		}
 		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
 		//
 		// THE COMMITTED OUTCOME, ON THE INCUMBENT DOWNSTREAM TERMINATION
@@ -11334,10 +11380,12 @@ export class AgentRuntime {
 			// the evaluation the request boundary recorded. It is the
 			// ACTUAL recorded record — including the sequence identity the
 			// history assigned it — never a reconstruction.
-			const applicationRecord = this.executionStagnationDecisionHistory
-				.records()
-				.filter((record) => record.kind === "terminal_application")
-				.at(-1);
+			const applicationRecord = !stagnationEvaluationEstablished
+				? undefined
+				: this.executionStagnationDecisionHistory
+						.records()
+						.filter((record) => record.kind === "terminal_application")
+						.at(-1);
 			sink.onRunTerminated({
 				...this.modelBehaviorTraceIdentity(),
 				payload: {
@@ -15279,6 +15327,31 @@ export class AgentRuntime {
 				iteration: this.state.iteration,
 				terminalEvaluation: evaluation.evaluation,
 				terminalEvaluationSeq: evaluation.seq,
+				stopReason,
+				stopAuthority: authority,
+			};
+		} else if (authority === "completion_gate") {
+			// ACT-CLINEMM-TWL-TAC-01-C4 (R03) — THE COMPLETION-GATE STOP IS
+			// COMMITTED BY THE RUN LOOP TOO.
+			//
+			// The completion gate raises its terminating decision inside the run
+			// loop's OWN completion-rejection point, and the ControlledStopError
+			// it throws ends the run with the terminal status `aborted` — the
+			// same terminal boundary the three authorities above are committed
+			// by. Without a pending application established here, the incumbent
+			// downstream termination channel (`run_terminated`) was NEVER
+			// emitted for such a stop, so the host's abort-cause retention held
+			// no abnormal-terminal snapshot for the run and the operator-facing
+			// pause cause degraded to `unavailable` for a stop that was really
+			// applied (R03 connected RED).
+			//
+			// NO stagnation terminal evaluation is recorded here: the
+			// stagnation mechanism did not make this decision, so no stagnation
+			// fact is attributed to it (TEL-06).
+			this.pendingExecutionStagnationTerminalApplication = {
+				iteration: this.state.iteration,
+				terminalEvaluation: undefined,
+				terminalEvaluationSeq: undefined,
 				stopReason,
 				stopAuthority: authority,
 			};

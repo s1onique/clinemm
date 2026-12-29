@@ -48,6 +48,15 @@ import {
 	publishHepTwlAllocationShadowReceiptToFlightRecorder,
 } from "../hep-twl-allocation-shadow"
 import {
+	ACCEPTED_ANSWER_OCCURRENCE_AUTHORITY,
+	confirmAcceptedAnswerAtCompletionBoundary,
+	currentAcceptedAnswerOccurrence,
+	forgetAcceptedAnswerOccurrence,
+	TWL_ACCEPTED_ANSWER_EVIDENCE_SCHEME,
+	TWL_ANSWER_DELIVERY_CONDITION,
+	type TWLAnswerOccurrenceAuthority,
+} from "./accepted-answer-occurrence"
+import {
 	isTaskQualificationAdmissionIncompatible,
 	peekSessionExecutionPolicy,
 	resolveEffectiveExecutionPolicy,
@@ -77,7 +86,6 @@ import {
 	type TwlAllocationEvidence,
 	twlAllocationTimelineUnavailableReason,
 } from "./allocation-evidence"
-import type { TWLAnswerOccurrenceAuthority } from "./answer-occurrence-evidence"
 import {
 	projectCommittedDecomposition,
 	TWL_COMMITTED_DECOMPOSITION_BUDGET_UNAVAILABLE_REASON,
@@ -178,26 +186,9 @@ import {
 	type TWLSessionBindingOptions,
 } from "./session-binding"
 import { SidecarTWLSnapshotStore } from "./snapshot-store"
-import type { TWLTaskApplicabilityOwnership } from "./task-applicability"
-import { captureTaskApplicabilityOwnership, releaseTaskApplicabilityBinding } from "./task-applicability-intent"
+import { peekTaskApplicability, peekTaskApplicabilityOwnership, type TWLTaskApplicabilityOwnership } from "./task-applicability"
+import { releaseTaskApplicabilityBinding } from "./task-applicability-intent"
 import { clearTaskEvidenceViewGrants } from "./task-evidence-grant"
-
-/**
- * ACT-CLINEMM-TWL-TAC-01-C4 (R01b-1) — THE CAPTURED TASK-APPLICABILITY OWNERSHIP
- * OF EACH LIVE LEDGER BINDING.
- *
- * Captured ONCE at the proven attach boundary (when this session's ledger binding
- * is registered for the occurrence that owns it) and carried to THIS binding's
- * own disposal. It is deliberately NOT re-read from the live applicability store
- * at disposal time: re-reading the latest binding at a late callback would let a
- * superseded occurrence claim, and clear, a NEW occurrence's binding on a reused
- * session id.
- *
- * Bounded by the live registry: an entry is deleted at the same disposal that
- * consumes it.
- */
-const applicabilityOwnership = new Map<string, TWLTaskApplicabilityOwnership>()
-
 import { buildTaskEvidenceViewTool } from "./task-evidence-tool"
 import { bindTaskTimingToSubject } from "./terminal-task-timing"
 import {
@@ -2790,14 +2781,6 @@ export async function openTaskWorkLedgerBinding(options: TWLSessionBindingOption
 			const binding = await openTaskWorkLedgerForSession(options)
 			if (binding) {
 				registry.set(options.sessionId, binding)
-				// ACT-CLINEMM-TWL-TAC-01-C4 (R01b-1): capture the ownership of THIS
-				// occurrence's applicability binding at the proven attach boundary.
-				// The handle is carried to THIS binding's disposal; it is never
-				// reconstructed from the live store at a late call.
-				{
-					const capturedOwnership = captureTaskApplicabilityOwnership(options.sessionId)
-					if (capturedOwnership !== undefined) applicabilityOwnership.set(options.sessionId, capturedOwnership)
-				}
 				// ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W0): install the
 				// DEFAULT-OFF TWL ALLOCATION shadow for THIS session.
 				//
@@ -3315,7 +3298,7 @@ async function evaluateTaskWorkLedgerCompletionHold(sessionId: string | undefine
 			return truncateHold(
 				`[TASK WORK LEDGER] Completion is HELD (${outcome.effect.kind}). The durable ledger still owes work: ` +
 					`verified=${projection.verifiedCount} attested=${projection.attestedCount} outstanding=${projection.outstandingCount} blocked=${projection.blockedCount}.${remaining} ` +
-					`${actionableHoldAdvice(outcome.effect.kind === "hold_parent_completion" ? outcome.effect.hold : null)} ` +
+					`${actionableHoldAdvice(outcome.effect.kind === "hold_parent_completion" ? outcome.effect.hold : null, sessionId)} ` +
 					"Do not claim completion. Continue with the smallest real step, or record an explicit authorized disposition.",
 			)
 		}
@@ -3356,14 +3339,26 @@ async function evaluateTaskWorkLedgerCompletionHold(sessionId: string | undefine
  *   - `blocked_items` → resolve or withdraw the named prerequisites;
  *   - anything else → the remaining mandatory items.
  */
-function actionableHoldAdvice(hold: string | null): string {
+function actionableHoldAdvice(hold: string | null, sessionId?: string): string {
 	switch (hold) {
-		case "items_awaiting_semantic_attestation":
+		case "items_awaiting_semantic_attestation": {
+			// ACT-CLINEMM-TWL-TAC-01-C4 (R02): when the host retains a CURRENT
+			// accepted answer for this session, publish its EXACT occurrence
+			// reference here — the one lawful carrier for the authorized
+			// answer-delivery condition — so the model cites the answer instead of
+			// manufacturing an artifact or inventing a command to prove it.
+			const occurrence = currentAcceptedAnswerOccurrence(sessionId)
+			const acceptedAnswerAdvice =
+				occurrence === null
+					? ""
+					: ` This task's CURRENT accepted final answer is ${TWL_ACCEPTED_ANSWER_EVIDENCE_SCHEME}${occurrence.occurrenceId} — cite it as the evidence reference for the answer-delivery condition.`
 			return (
 				`Every remaining obligation is SEMANTIC and the effective policy authorizes semantic attestation: use ` +
 				`\`${TASK_WORK_LEDGER_TOOL_NAME}\` with operation "attest_completion", a bounded completion account and the ` +
-				"evidence references that actually support it. Do not demand a host verifier for a semantic claim."
+				"evidence references that actually support it. Do not demand a host verifier for a semantic claim." +
+				acceptedAnswerAdvice
 			)
+		}
 		case "items_awaiting_verification":
 			return `Use \`${TASK_WORK_LEDGER_TOOL_NAME}\` with operation "request_verification" for the item awaiting host verification.`
 		case "blocked_items":
@@ -3416,6 +3411,15 @@ function actionableHoldAdvice(hold: string | null): string {
 export async function taskWorkLedgerCompletionGate(
 	sessionId?: string,
 ): Promise<string | { readonly terminate: true; readonly reason: string } | undefined> {
+	// ACT-CLINEMM-TWL-TAC-01-C4 (R02): THE RUNTIME'S OWN COMPLETION BOUNDARY.
+	//
+	// The runtime consults this gate exactly when it has accepted a tool-less,
+	// non-interrupted turn as its COMPLETION ATTEMPT — an interrupted/steered
+	// turn never reaches it. So this is the one place where a retained
+	// candidate becomes the session's CURRENT accepted-answer occurrence: it is
+	// thereby observable BEFORE the completion decision, and is never inferred
+	// from "the last assistant message".
+	confirmAcceptedAnswerAtCompletionBoundary(sessionId)
 	// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W4):
 	// THE AUTHORIZED QUALIFICATION IS EXECUTED HERE.
 	//
@@ -4131,8 +4135,14 @@ export function observeTaskWorkLedgerCompletionHoldDeadEnd(
  * The requirement is therefore re-recorded as `required` with the disposal
  * reason, and only an explicit, positive decision elsewhere (a session that was
  * never required, or a terminally completed ledger) can let completion proceed.
+ *
+ * ACT-CLINEMM-TWL-TAC-01-C4 (R01b-1): `ownedApplicability` is the ownership
+ * handle the disposing activation CAPTURED when its applicability binding was
+ * created. It is the ONLY thing that can release that binding: an ownerless
+ * disposal (no handle) releases nothing, and a handle that is not the live
+ * binding's own identity (stale, foreign or already released) releases nothing.
  */
-export function disposeTaskWorkLedgerBinding(sessionId: string): void {
+export function disposeTaskWorkLedgerBinding(sessionId: string, ownedApplicability?: TWLTaskApplicabilityOwnership): void {
 	const binding = registry.get(sessionId)
 	const wasRequired = requirement.get(sessionId)?.required === true
 	// ACT-CLINEMM-TEL-03: capture the RUNTIME OBSERVATIONS BEFORE the
@@ -4149,13 +4159,21 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 	// never a zero.
 	const runtimeObservations = getTaskWorkLedgerRuntimeObservations(sessionId) ?? undefined
 	clearSchedulingState(sessionId)
+	// ACT-CLINEMM-TWL-TAC-01-C4 (R02): release the retained accepted-answer
+	// occurrence of THIS session at its disposal. A disposed session can
+	// therefore never be cited again; nothing durable is touched.
+	forgetAcceptedAnswerOccurrence(sessionId)
 	// ACT-CLINEMM-TWL-TAC-01-C2 (R01b): RELEASE the live task-applicability binding
 	// at this proven disposal boundary. The durable committed record is conserved
 	// (a restore of the SAME occurrence recovers it); only the live in-memory
-	// cache is dropped, and the release is FENCED so a late cleanup of a
-	// superseded occurrence can never clear a NEW occurrence's binding.
-	releaseTaskApplicabilityBinding(sessionId, applicabilityOwnership.get(sessionId))
-	applicabilityOwnership.delete(sessionId)
+	// cache is dropped.
+	//
+	// ACT-CLINEMM-TWL-TAC-01-C4 (R01b-1): the release is FENCED BY THE CAPTURED
+	// OCCURRENCE OWNERSHIP the disposing activation holds — never by the decision
+	// value and never by "whoever is bound now". An ownerless, stale or foreign
+	// handle releases NOTHING, so a late cleanup of a superseded occurrence can
+	// never clear a NEW occurrence's equal-valued binding.
+	releaseTaskApplicabilityBinding(sessionId, ownedApplicability)
 	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01, W1):
 	// the demonstration authorization is released WITH the session binding, so
 	// it can never transfer to another task or another subject.
@@ -4716,17 +4734,11 @@ export interface TWLStartedSessionAttachInput {
 	 */
 	readonly runtimeObservations?: TWLRuntimeObservationAuthority | undefined
 	/**
-	 * ACT-CLINEMM-TWL-TAC-01-C4 (R02).
-	 *
-	 * The authority that owns ACCEPTED-ANSWER occurrences for this session — the
-	 * host's retained, host-ACCEPTED nonempty final answer of an exact
-	 * occurrence. It lets a semantic attestation cite the answer the host
-	 * actually accepted, instead of manufacturing a file or a command.
-	 *
-	 * Omitted means "no answer authority", and every `answer-occurrence:`
-	 * reference then resolves to nothing — the incumbent behaviour exactly.
+	 * ACT-CLINEMM-TWL-TAC-01-C4 (R02): the authority that owns the ACCEPTED
+	 * ANSWER occurrences the host retains for this session. Omitted means the
+	 * host supplies none and accepted-answer references resolve to nothing.
 	 */
-	readonly answerOccurrences?: TWLAnswerOccurrenceAuthority | undefined
+	readonly acceptedAnswerOccurrences?: TWLAnswerOccurrenceAuthority | undefined
 	/**
 	 * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03,
 	 * W4): the EXECUTION AUTHORITY that can run the authorized executable
@@ -5009,6 +5021,15 @@ export async function attachTaskWorkLedgerForStartedSession(
 		requirement.set(sessionId, { required: true, reason: "requested_without_objective" })
 		return null
 	}
+	// ACT-CLINEMM-TWL-TAC-01-C4 (R01b-1, P0) — CAPTURE THE OCCURRENCE OWNERSHIP
+	// THIS ACTIVATION OWNS, ONCE, AT ITS OWN BOUNDARY.
+	//
+	// The applicability binding for this session id was created (or conserved)
+	// by the authoritative session-id allocation that produced THIS activation.
+	// Its ownership handle is captured HERE and carried to every disposal this
+	// activation performs below, so a disposal can only ever end the binding it
+	// OWNS: a stale, foreign, ownerless or repeated cleanup releases nothing.
+	const applicabilityOwnership = peekTaskApplicabilityOwnership(sessionId)
 
 	try {
 		// THE HOST establishes the effective completion policy BEFORE model
@@ -5038,10 +5059,24 @@ export async function attachTaskWorkLedgerForStartedSession(
 			liveEvidenceLocations.set(sessionId, evidence.location)
 			Logger.log(`[TWL] session ${sessionId} evidence location: ${evidence.location.path}`)
 		}
+		// ACT-CLINEMM-TWL-TAC-01-C4 (R02) — THE TRUSTED OPERATOR/HOST CONDITION
+		// SEAM FOR AN EXPLICIT ANSWER-DELIVERY TASK.
+		//
+		// When the operator explicitly chose the per-task scope `answer-only`,
+		// the root's authorized completion condition IS the semantic
+		// answer-delivery condition: the ONE condition the host-retained
+		// accepted answer may discharge. Nothing else establishes it —
+		// an unspecified (UNESTABLISHED), read-only or engineering task keeps
+		// the incumbent condition, so a missing engineering grant can never by
+		// itself turn the transcript into settlement evidence, and a repository
+		// fact condition still requires its own real reference/artifact
+		// evidence. An explicit host/operator completionCondition always wins.
+		const establishedCompletionCondition =
+			input.completionCondition ??
+			(peekTaskApplicability(sessionId)?.kind === "ANSWER_ONLY" ? TWL_ANSWER_DELIVERY_CONDITION : null)
 		const rootAssurance =
 			completionPolicy === TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED &&
-			contractForItem({ itemId: "root", verificationCondition: input.completionCondition ?? null }).kind ===
-				"semantic_claim"
+			contractForItem({ itemId: "root", verificationCondition: establishedCompletionCondition }).kind === "semantic_claim"
 				? TWL_ASSURANCE_SEMANTIC_ATTESTATION
 				: TWL_ASSURANCE_HOST_VERIFICATION
 		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04 (DEV-04, W1/W2) —
@@ -5460,7 +5495,7 @@ export async function attachTaskWorkLedgerForStartedSession(
 			sessionId,
 			taskId: sessionId,
 			objective,
-			completionCondition: input.completionCondition ?? null,
+			completionCondition: establishedCompletionCondition,
 			sessionsDir,
 			workspaceRoots: input.workspaceRoots,
 			// DEV-04 W1: the composed authority travels with the ONE binding.
@@ -5486,10 +5521,12 @@ export async function attachTaskWorkLedgerForStartedSession(
 			// observations. Omitted (no runtime authority) preserves the
 			// incumbent filesystem-only evidence behaviour exactly.
 			...(input.runtimeObservations === undefined ? {} : { runtimeObservations: input.runtimeObservations }),
-			// ACT-CLINEMM-TWL-TAC-01-C4 (R02): the accepted-answer occurrence
-			// authority, forwarded through the SAME identity boundary. Omitted
-			// preserves the incumbent behaviour exactly.
-			...(input.answerOccurrences === undefined ? {} : { answerOccurrences: input.answerOccurrences }),
+			// ACT-CLINEMM-TWL-TAC-01-C4 (R02): the ACCEPTED-ANSWER occurrence
+			// authority — the host-retained answers of THIS session. The
+			// production authority is the bounded in-memory retention fed by the
+			// runtime's own `assistant-message` boundary, and it resolves only for
+			// the authorized answer-delivery condition of the root item.
+			acceptedAnswerOccurrences: input.acceptedAnswerOccurrences ?? ACCEPTED_ANSWER_OCCURRENCE_AUTHORITY,
 			enabled: true,
 			completionPolicy,
 			rootAssurance,
@@ -5660,7 +5697,7 @@ export async function attachTaskWorkLedgerForStartedSession(
 				Logger.error(
 					`[TWL] refusing to admit session ${sessionId}: the host's complete mandatory executable authorization set could not be recorded durably (${detail})`,
 				)
-				disposeTaskWorkLedgerBinding(sessionId)
+				disposeTaskWorkLedgerBinding(sessionId, applicabilityOwnership)
 				throw new Error(
 					`the host's complete mandatory executable authorization set could not be recorded durably (${detail})`,
 				)
@@ -5687,7 +5724,7 @@ export async function attachTaskWorkLedgerForStartedSession(
 					Logger.error(
 						`[TWL] refusing to admit session ${sessionId}: the durable authorization record for the host-authorized executable obligation "${admission.itemId}" could not be written (${detail}); the complete intent is durable, so the partial state must not activate`,
 					)
-					disposeTaskWorkLedgerBinding(sessionId)
+					disposeTaskWorkLedgerBinding(sessionId, applicabilityOwnership)
 					throw new Error(
 						`the host-authorized executable obligation "${admission.itemId}" could not be recorded durably (${detail})`,
 					)
@@ -5711,7 +5748,7 @@ export async function attachTaskWorkLedgerForStartedSession(
 					Logger.error(
 						`[TWL] refusing to admit session ${sessionId}: the host-authorized executable obligation "${admission.itemId}" could not be recorded durably (${detail})`,
 					)
-					disposeTaskWorkLedgerBinding(sessionId)
+					disposeTaskWorkLedgerBinding(sessionId, applicabilityOwnership)
 					throw new Error(
 						`the host-authorized executable obligation "${admission.itemId}" could not be recorded durably (${detail})`,
 					)
@@ -5750,7 +5787,7 @@ export async function attachTaskWorkLedgerForStartedSession(
 					Logger.error(
 						`[TWL] refusing to admit session ${sessionId}: the ledger commitment for the host-authorized executable obligation "${admission.itemId}" could not be attempted (${detail}); its durable authorization is recorded, so the partial state must not activate`,
 					)
-					disposeTaskWorkLedgerBinding(sessionId)
+					disposeTaskWorkLedgerBinding(sessionId, applicabilityOwnership)
 					throw new Error(
 						`the host-authorized executable obligation "${admission.itemId}" could not be committed (${detail})`,
 					)
@@ -5780,7 +5817,7 @@ export async function attachTaskWorkLedgerForStartedSession(
 					Logger.error(
 						`[TWL] refusing to admit session ${sessionId}: the host-authorized executable obligation "${admission.itemId}" could not be committed (${detail})`,
 					)
-					disposeTaskWorkLedgerBinding(sessionId)
+					disposeTaskWorkLedgerBinding(sessionId, applicabilityOwnership)
 					throw new Error(
 						`the host-authorized executable obligation "${admission.itemId}" could not be committed (${detail})`,
 					)
@@ -5832,7 +5869,7 @@ export async function attachTaskWorkLedgerForStartedSession(
 					Logger.error(
 						`[TWL] refusing to admit session ${sessionId}: the host-authorized executable obligation "${executableVerificationAdmission.itemId}" could not be recorded durably (${detail})`,
 					)
-					disposeTaskWorkLedgerBinding(sessionId)
+					disposeTaskWorkLedgerBinding(sessionId, applicabilityOwnership)
 					throw new Error(
 						`the host-authorized executable obligation "${executableVerificationAdmission.itemId}" could not be recorded durably (${detail})`,
 					)
@@ -5870,7 +5907,7 @@ export async function attachTaskWorkLedgerForStartedSession(
 						Logger.error(
 							`[TWL] refusing to admit session ${sessionId}: the host-authorized executable obligation "${executableVerificationAdmission.itemId}" could not be committed (${detail})`,
 						)
-						disposeTaskWorkLedgerBinding(sessionId)
+						disposeTaskWorkLedgerBinding(sessionId, applicabilityOwnership)
 						throw new Error(
 							`the host-authorized executable obligation "${executableVerificationAdmission.itemId}" could not be committed (${detail})`,
 						)

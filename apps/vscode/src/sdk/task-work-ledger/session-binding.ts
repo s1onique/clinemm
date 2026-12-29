@@ -21,7 +21,7 @@
  */
 
 import { resolveSessionDataDir } from "@cline/shared/storage"
-import type { TWLAnswerOccurrenceAuthority } from "./answer-occurrence-evidence"
+import type { TWLAnswerOccurrenceAuthority } from "./accepted-answer-occurrence"
 import {
 	TWL_ASSURANCE_HOST_VERIFICATION,
 	TWL_ASSURANCE_SEMANTIC_ATTESTATION,
@@ -71,6 +71,16 @@ export interface TWLSessionBindingOptions {
 	 */
 	readonly runtimeObservations?: TWLRuntimeObservationAuthority | undefined
 	/**
+	 * ACT-CLINEMM-TWL-TAC-01-C4 (R02): the authority that owns the ACCEPTED
+	 * ANSWER occurrences the host already retains for this session — the third
+	 * evidence carrier. It resolves ONLY for the authorized semantic
+	 * answer-delivery condition of the root item.
+	 *
+	 * A host that supplies no authority keeps the incumbent file/runtime
+	 * behaviour exactly.
+	 */
+	readonly acceptedAnswerOccurrences?: TWLAnswerOccurrenceAuthority | undefined
+	/**
 	 * ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01 (RER-01).
 	 *
 	 * The session that owns the runtime observations this ledger may cite.
@@ -91,15 +101,6 @@ export interface TWLSessionBindingOptions {
 	 * execution, and it never widens the workspace roots.
 	 */
 	readonly observationRoots?: () => readonly string[]
-	/**
-	 * ACT-CLINEMM-TWL-TAC-01-C4 (R02).
-	 *
-	 * The authority that owns ACCEPTED-ANSWER occurrences. Supplied by a host
-	 * that can witness the ACCEPTED nonempty final answer of this occurrence.
-	 * Omitted means an answer reference resolves to nothing, exactly as the
-	 * incumbent filesystem/runtime-only behaviour does.
-	 */
-	readonly answerOccurrences?: TWLAnswerOccurrenceAuthority | undefined
 	/**
 	 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W2):
 	 * the HOST-OWNED executable verification authority (the incumbent manager,
@@ -321,8 +322,8 @@ export async function openTaskWorkLedgerForSession(
 				options.workspaceRoots,
 				options.observationRoots,
 				options.runtimeObservations,
+				options.acceptedAnswerOccurrences,
 				options.runtimeObservationOwnerSessionId ?? options.sessionId,
-				options.answerOccurrences,
 			),
 		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W2):
 		// the HOST-OWNED executable verification authority, forwarded verbatim.

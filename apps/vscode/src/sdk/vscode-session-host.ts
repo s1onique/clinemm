@@ -109,7 +109,6 @@ import type { SdkSessionHost } from "./session-host"
 // ACT-CLINEMM-MPS-04-C3 (I4C): the host-owned skill-exposure observation for
 // THIS session's direct (`skills` tool) route.
 import { beginSessionSkillExposureObservation } from "./skill-exposure-report"
-import { acceptedAnswerAuthorityForSession } from "./task-work-ledger/accepted-answer-authority"
 // ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1-A1 (DEV-04-C1-A1, W2) —
 // THE ONE OPERATOR-AUTHORIZED PRODUCER of the host-owned executable obligation.
 // It composes the obligation SPEC from the operator's explicit mandate plus the
@@ -147,9 +146,8 @@ import {
 	bindTaskApplicability,
 	isEngineeringTaskApplicability,
 	peekTaskApplicability,
-	resolveTaskApplicability,
 } from "./task-work-ledger/task-applicability"
-import { restoreTaskApplicabilityBinding } from "./task-work-ledger/task-applicability-intent"
+import { resolveTaskApplicabilityForOccurrence } from "./task-work-ledger/task-applicability-intent"
 import {
 	createHostToolchainReadinessObservationProvider,
 	type HostToolchainReadinessObservationProvider,
@@ -769,9 +767,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 				// never disagree again.
 				const taskApplicability = bindTaskApplicability(
 					sessionIdForMcp,
-					peekTaskApplicability(sessionIdForMcp) ??
-						restoreTaskApplicabilityBinding(sessionIdForMcp) ??
-						resolveTaskApplicability(),
+					peekTaskApplicability(sessionIdForMcp) ?? resolveTaskApplicabilityForOccurrence(sessionIdForMcp),
 				)
 				const localQualificationActivation = resolveLocalQualificationActivation({
 					workspaceRoots: inputWithRemoteConfig.config.cwd ? [inputWithRemoteConfig.config.cwd] : undefined,
@@ -1015,13 +1011,6 @@ export class VscodeSessionHost implements SdkSessionHost {
 					// `commandJobManager` the run_commands tool already uses, so
 					// it adds no storage and no lifecycle.
 					runtimeObservations: createRuntimeObservationAuthority(commandJobManager),
-					// ACT-CLINEMM-TWL-TAC-01-C4 (R02): the accepted-answer
-					// occurrence authority. It is the thin read over the SAME
-					// per-session store the runtime `assistant-message` seam
-					// records into, so an answer-delivery obligation can cite the
-					// answer the host actually accepted instead of manufacturing a
-					// file or a command. No storage and no lifecycle are added.
-					answerOccurrences: acceptedAnswerAuthorityForSession(sessionIdForMcp),
 					// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01
 					// (EQI-03, W4): the AUTHORIZED EXECUTION AUTHORITY for the
 					// qualification.

@@ -86,9 +86,10 @@ vi.mock("@/hosts/host-provider", () => ({
 import { disposeTaskWorkLedgerBinding, getTaskWorkLedgerBinding } from "../task-work-ledger/session-host"
 import { peekTaskApplicability } from "../task-work-ledger/task-applicability"
 import {
-	captureTaskApplicabilityOwnership,
+	forgetTaskApplicabilityBinding,
 	releaseTaskApplicabilityBinding,
 	resolveAndBindTaskApplicability,
+	resolveAndBindTaskApplicabilityOwned,
 	restoreTaskApplicabilityBinding,
 } from "../task-work-ledger/task-applicability-intent"
 import { VscodeSessionHost } from "../vscode-session-host"
@@ -226,13 +227,14 @@ describe("A01 — the real task-start ingress reaches the actual attach seam", (
 describe("A02 — occurrence fencing and durable conservation", () => {
 	it("conserves the committed decision across live-cache loss and env drift", () => {
 		const sessionId = "c2-restore"
-		const committed = resolveAndBindTaskApplicability(sessionId, { operatorTaskScope: "ENGINEERING" })
+		// ACT-CLINEMM-TWL-TAC-01-C4 (R01b-1): the release presents the CAPTURED
+		// OCCURRENCE OWNERSHIP taken at creation, never the decision value.
+		const owned = resolveAndBindTaskApplicabilityOwned(sessionId, { operatorTaskScope: "ENGINEERING" })
+		const committed = owned.decision
 		expect(committed.kind).toBe("ENGINEERING")
-		const ownership = captureTaskApplicabilityOwnership(sessionId)
-		expect(ownership).toBeDefined()
 
 		// Live cache loss at a real disposal boundary.
-		releaseTaskApplicabilityBinding(sessionId, ownership)
+		releaseTaskApplicabilityBinding(sessionId, owned.ownership)
 		expect(peekTaskApplicability(sessionId)).toBeUndefined()
 
 		// Environment drifts to an explicit contradiction.
@@ -255,19 +257,23 @@ describe("A02 — occurrence fencing and durable conservation", () => {
 	})
 
 	it("a late release of an old occurrence cannot clear a newer binding", () => {
-		const reused = "c2-reused-id"
-		const current = resolveAndBindTaskApplicability(reused, { operatorTaskScope: "ANSWER_ONLY" })
-		expect(current.kind).toBe("ANSWER_ONLY")
-		const liveOwnership = captureTaskApplicabilityOwnership(reused)
-		expect(liveOwnership).toBeDefined()
+		// ACT-CLINEMM-TWL-TAC-01-C4 (R01b-1): the fence is the CAPTURED OWNERSHIP
+		// of the old occurrence, not the decision value it held.
+		const old = resolveAndBindTaskApplicabilityOwned("c2-reused-id", { operatorTaskScope: "ENGINEERING" })
+		expect(old.decision.kind).toBe("ENGINEERING")
+		// The old occurrence reaches its own disposal boundary and releases its
+		// own binding; its terminal release also ends its durable record, so the
+		// id is free for a NEW occurrence's own choice.
+		releaseTaskApplicabilityBinding("c2-reused-id", old.ownership)
+		expect(peekTaskApplicability("c2-reused-id")).toBeUndefined()
+		forgetTaskApplicabilityBinding("c2-reused-id")
 
-		// ACT-CLINEMM-TWL-TAC-01-C4 (R01b-1): the stale occurrence's late release
-		// carries ITS OWN captured handle — a DIFFERENT ownership token from the
-		// live owner's. Ownership, not the decision value, governs disposal.
-		releaseTaskApplicabilityBinding(reused, {
-			sessionId: reused,
-			token: (liveOwnership?.token ?? 0) + 999,
-		})
-		expect(peekTaskApplicability(reused)?.kind).toBe("ANSWER_ONLY")
+		const current = resolveAndBindTaskApplicability("c2-reused-id", { operatorTaskScope: "ANSWER_ONLY" })
+		expect(current.kind).toBe("ANSWER_ONLY")
+
+		// A LATE cleanup of the old occurrence — presenting the handle it owned —
+		// cannot clear the newer binding.
+		releaseTaskApplicabilityBinding("c2-reused-id", old.ownership)
+		expect(peekTaskApplicability("c2-reused-id")?.kind).toBe("ANSWER_ONLY")
 	})
 })

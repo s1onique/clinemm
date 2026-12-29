@@ -1,0 +1,43 @@
+{
+	"schema": "twl-tac01-c4-correspondence-roster-v1",
+	"note": "FROZEN case roster. Case IDs are the canonical stream row keys emitted by the compiled Dafny oracle (twl-tac01.harness.dfy). The oracle defines the expected canonical value; the independent production collector must produce the same value for the same case.",
+	"expectedSubject": {
+		"model": "384270a1ce8ba48e3b44bda248631e28bf2e4e398c49a17411ba7ad33034e99f",
+		"harness": "9b5c90fa419ae3e42fe3ce7abeb96638d36c5840bbc348c7b7a2a8a946ed36fb"
+	},
+	"cases": [
+		{ "id": "F01|operator_engineering", "property": "F01" },
+		{ "id": "F01|ledger_carrier_not_authority", "property": "F01" },
+		{ "id": "F01|operator_answer_only", "property": "F01" },
+		{ "id": "F01|host_engineering", "property": "F01" },
+		{ "id": "F01|unestablished", "property": "F01" },
+		{ "id": "F01|singular_plural_agree", "property": "F01" },
+		{ "id": "F01|foreign_owner_release_preserves", "property": "F01" },
+		{ "id": "F01|owned_release_removes", "property": "F01" },
+		{ "id": "F01|grant_no_transfer", "property": "F01" },
+		{ "id": "F01|restore_conserves", "property": "F01" },
+		{ "id": "F01|fresh_resolves", "property": "F01" },
+		{ "id": "F02|required_by_answer_only_empty", "property": "F02" },
+		{ "id": "F02|mandate_conserved", "property": "F02" },
+		{ "id": "F03|accepted_admissible", "property": "F03" },
+		{ "id": "F03|unaccepted_inadmissible", "property": "F03" },
+		{ "id": "F03|foreign_owner_inadmissible", "property": "F03" },
+		{ "id": "F03|unsettled_no_publication", "property": "F03" },
+		{ "id": "F03|settled_publication", "property": "F03" },
+		{ "id": "F04|accepted_discharges_semantic", "property": "F04" },
+		{ "id": "F04|transcript_never_discharges", "property": "F04" },
+		{ "id": "F04|answer_not_executable", "property": "F04" },
+		{ "id": "F04|unresolved_child_blocks", "property": "F04" },
+		{ "id": "F05|applied_dead_end", "property": "F05" },
+		{ "id": "F05|requested_only", "property": "F05" },
+		{ "id": "F05|operator_interruption", "property": "F05" },
+		{ "id": "F05|stagnation", "property": "F05" },
+		{ "id": "F05|prior_preserved", "property": "F05" },
+		{ "id": "F05|applied_overrides", "property": "F05" },
+		{ "id": "F06|stop_no_success", "property": "F06" },
+		{ "id": "F06|failure_no_success", "property": "F06" },
+		{ "id": "F06|success_publishes", "property": "F06" },
+		{ "id": "F07|telemetry_scope_invariant", "property": "F07" },
+		{ "id": "F07|telemetry_settlement_invariant", "property": "F07" }
+	]
+}

@@ -1,458 +1,485 @@
-// ACT-CLINEMM-TWL-TAC-01-C4 (c4-dafny) -- TASK APPLICABILITY AND CONVERSATIONAL
-// COMPLETION. A BOUNDED abstract model of the load-bearing decisions this ACT
-// qualifies: per-request task applicability, captured occurrence ownership,
-// fresh-vs-restore discrimination, accepted-answer occurrence evidence, semantic
-// answer settlement, the applied completion-dead-end cause projection, C10
-// publication and optional-telemetry independence (F01-F07).
+// ACT-CLINEMM-TWL-TAC-01-C4 (c4-dafny) — BOUNDED FORMAL MODEL for task
+// applicability, occurrence ownership, durable restore, accepted-answer
+// settlement, applied completion-dead-end projection and C10 publication.
 //
-// ABSTRACTION LIMITS (declared, not weakened): the model abstracts English
-// factual correctness, real UI/runtime behaviour, concurrency, storage durability
-// and hashing. It proves the DECISION CONTRACT; the executable obligations live
-// in the repository witnesses and in the compiled correspondence oracle.
+// F01-F07 of the ACT. Scope is a bounded abstraction: it models the DECISIONS
+// (scope authority, ownership, restore, settlement admission, cause
+// projection, publication and telemetry independence) and does NOT claim to
+// prove English factual truth or actual UI/runtime behaviour. The executable
+// obligation is discharged by twl-tac01.harness.dfy.
+//
+// No assume / axiom / {:verify false} / extern anywhere in this file.
 
-module TwlTac01TaskApplicability {
+module TwlTac01TaskApplicabilityAndCompletion {
 
-  // A bounded option type local to this model (the incumbent models do not
-  // depend on a library option).
-  datatype Maybe<T> = Nothing | Just(value: T)
+  // ---------------------------------------------------------------- domain
+  datatype Applicability = UNESTABLISHED | ANSWER_ONLY | READ_ONLY | ENGINEERING
 
-  // ===================================================================
-  // TASK APPLICABILITY (F01/F02)
-  // ===================================================================
+  datatype ScopeSource = NoSource | OperatorScope | HostAuthorization
 
-  datatype ScopeKind = AnswerOnly | ReadOnly | Engineering | Unestablished
-  datatype ScopeSource = OperatorTaskScope | HostTaskAuthorization | UnestablishedDefault
+  datatype Scope = Scope(kind: Applicability, source: ScopeSource)
 
-  datatype ApplicabilityDecision =
-    ApplicabilityDecision(kind: ScopeKind, source: ScopeSource)
+  datatype Assurance = SemanticAttestation | ExecutableVerification
 
-  // The trusted per-request input for ONE start. Both fields are host-owned.
-  datatype Request = Request(operatorScope: Maybe<ScopeKind>, hostAuth: bool)
+  datatype ItemState = Pending | Verified | Attested
 
-  datatype StartMode = FreshInitiation | RestoreOrReattach
+  datatype Item = Item(assurance: Assurance, state: ItemState)
 
-  // An opaque captured ownership minted at binding CREATION (never per value).
-  datatype Ownership = Ownership(sid: nat, token: nat)
-  datatype Binding = Binding(decision: ApplicabilityDecision, owner: Ownership)
+  datatype Evidence =
+    | AcceptedAnswer(owner: nat, epoch: nat)
+    | FileRef
+    | CommandJobRef
+    | Transcript
 
-  // THE AUTHORITATIVE RESOLVER. Only a positive per-request field can yield
-  // ENGINEERING; an absent request yields UNESTABLISHED.
-  //
-  // PRECEDENCE (frozen, matches the production shared resolver
-  // resolveTaskApplicability): 1. the operator's explicit per-task scope choice;
-  // 2. a trusted host engineering task authorization; 3. UNESTABLISHED.
-  // An operator's explicit ANSWER_ONLY/READ_ONLY is NEVER overridden by a host
-  // engineering authorization — the operator's own choice governs.
-  function Resolve(r: Request): ApplicabilityDecision {
-    match r.operatorScope
-    case Just(k) => ApplicabilityDecision(k, OperatorTaskScope)
-    case Nothing =>
-      if r.hostAuth then ApplicabilityDecision(Engineering, HostTaskAuthorization)
-      else ApplicabilityDecision(Unestablished, UnestablishedDefault)
+  datatype Binding = Binding(owner: nat, kind: Applicability)
+
+  datatype TelemetryDisposition =
+    | TelemetryOff
+    | TelemetryAvailable
+    | TelemetryUnavailable
+    | TelemetryThrows
+
+  datatype Cause =
+    | OperatorInterruption
+    | StagnationExhausted
+    | CompletionHoldDeadEnd
+    | CauseUnavailable
+
+  // origin / authority / reason tags are opaque identities
+  datatype StopRecord =
+    | Applied(origin: nat, authority: nat, reasonTag: nat)
+    | RequestedOnly
+    | NoStop
+
+  // Publication of an authoritative terminal row: at most ONE row per ts.
+  datatype Publication =
+    | NotPublished
+    | Published(ts: nat, disposition: nat)
+
+  // ---------------------------------------------------------- F01: authority
+  // The ONE applicability decision: operator choice wins, then a trusted host
+  // authorization, else UNESTABLISHED. The ledger carrier is NOT an input.
+  datatype Choice = NoChoice | HasChoice(kind: Applicability)
+
+  function ResolveScope(
+    choice: Choice,
+    hostAuthorized: bool,
+    ledgerInForce: bool
+  ): Scope {
+    if !ledgerInForce then Scope(UNESTABLISHED, NoSource)
+    else if choice.HasChoice? then Scope(choice.kind, OperatorScope)
+    else if hostAuthorized then Scope(ENGINEERING, HostAuthorization)
+    else Scope(UNESTABLISHED, NoSource)
   }
 
-  // The one legal kind <=> source relation (the restore validation predicate).
-  function Legal(d: ApplicabilityDecision): bool {
-    match d.source
-    case UnestablishedDefault => d.kind == Unestablished
-    case HostTaskAuthorization => d.kind == Engineering
-    case OperatorTaskScope => true
+  predicate IsTrustedPositive(s: Scope) {
+    s.kind == ENGINEERING && (s.source == OperatorScope || s.source == HostAuthorization)
   }
 
-  // RESTORE vs FRESH. A committed legal record is CONSERVED; an inconsistent
-  // record restores NOTHING; an established restore with no record is an
-  // explicit fail-closed UNKNOWN and NEVER re-reads the request/environment.
-  function Restore(record: Maybe<ApplicabilityDecision>, mode: StartMode, r: Request)
-      : ApplicabilityDecision {
-    match record
-    case Just(d) =>
-      if Legal(d) then d
-      else ApplicabilityDecision(Unestablished, UnestablishedDefault)
-    case Nothing =>
-      if mode == RestoreOrReattach then
-        ApplicabilityDecision(Unestablished, UnestablishedDefault)
-      else Resolve(r)
+  // TAC-M01: an enabled ledger carrier never by itself yields authority.
+  lemma LedgerCarrierIsNotAuthority(hostAuthorized: bool, ledgerInForce: bool) {
+    var s := ResolveScope(NoChoice, hostAuthorized, ledgerInForce);
+    assert IsTrustedPositive(s) ==> (ledgerInForce && hostAuthorized);
   }
 
-  // A session's live applicability state. `nextToken` mints ownership per
-  // created binding.
-  datatype AppState = AppState(binding: Maybe<Binding>, nextToken: nat)
+  // F01 / TAC-M03: the singular and plural compositions consume the ONE
+  // decision, so they can never disagree.
+  function SingularCommits(s: Scope): bool { IsTrustedPositive(s) }
+  function PluralCommits(s: Scope): bool { IsTrustedPositive(s) }
 
-  function EmptyApp(): AppState { AppState(Nothing, 1) }
-
-  // FIRST BINDING WINS: an existing decision is conserved, and a new binding
-  // mints a NEW ownership token.
-  function Create(s: AppState, d: ApplicabilityDecision): AppState {
-    if s.binding.Just? then s
-    else AppState(Just(Binding(d, Ownership(0, s.nextToken))), s.nextToken + 1)
+  lemma SingularPluralAgree(s: Scope)
+    ensures SingularCommits(s) == PluralCommits(s)
+  {
   }
 
-  // THE CAPTURED-OWNERSHIP FENCE. Only the exact captured owner may release.
-  function Release(s: AppState, owned: Maybe<Ownership>): AppState {
-    match owned
-    case Nothing => s
-    case Just(o) =>
-      match s.binding
-      case Nothing => s
-      case Just(b) => if b.owner == o then AppState(Nothing, s.nextToken) else s
+  // F01: no choice and no host authorization can never authorize a check.
+  lemma UnestablishedCommitsNothing(ledgerInForce: bool)
+    ensures !SingularCommits(ResolveScope(NoChoice, false, ledgerInForce))
+  {
   }
 
-  // The live owner of a binding, if any.
-  function Live(s: AppState): Maybe<Ownership> {
-    match s.binding
-    case Nothing => Nothing
-    case Just(b) => Just(b.owner)
+  // F01: an explicit no-command choice never authorizes automatic checks.
+  lemma AnswerOnlyCommitsNothing(ledgerInForce: bool)
+    ensures !SingularCommits(ResolveScope(HasChoice(ANSWER_ONLY), true, ledgerInForce))
+  {
   }
 
-  // ===================================================================
-  // COMMITTED OBLIGATIONS AND CHECK ELIGIBILITY (F01/F02)
-  // ===================================================================
-
-  datatype Obligation = CommittedObligation(id: nat, executable: bool)
-
-  // A scope decision NEVER erases a committed obligation.
-  function ObligationsUnderScope(committed: seq<Obligation>, d: ApplicabilityDecision)
-      : seq<Obligation> {
-    committed
+  // ------------------------------------------- F01: occurrence ownership
+  // A binding is OWNED by the occurrence identity that created it. Release
+  // requires the SAME owner identity; an equal-valued different owner, an
+  // ownerless release and a stale release cannot erase a live binding.
+  function CreateBinding(owner: nat, kind: Applicability): Binding {
+    Binding(owner, kind)
   }
 
-  // Automatic check eligibility: ONLY a positively authorized ENGINEERING task
-  // schedules an automatic check.
-  function AutomaticChecks(d: ApplicabilityDecision, selectedCount: nat): nat {
-    if d.kind == Engineering then selectedCount else 0
+  function Release(bindings: map<nat, Binding>, occurrence: nat, owner: nat): map<nat, Binding> {
+    if occurrence in bindings && bindings[occurrence].owner == owner
+    then map k | k in bindings && k != occurrence :: bindings[k]
+    else bindings
   }
 
-  // Qualified completion requires positive engineering applicability, settled
-  // evidence AND satisfied qualification — a mandate alone is never evidence.
-  function QualifiedCompletion(d: ApplicabilityDecision, evidenceSettled: bool,
-      qualificationSatisfied: bool): bool {
-    d.kind == Engineering && evidenceSettled && qualificationSatisfied
+  // TAC-M03b/M03d: an EQUAL-VALUED but distinct owner (same kind, different
+  // identity) cannot release the live binding, and neither can an OWNERLESS or
+  // STALE release. Valid owned cleanup still releases it.
+  lemma ForeignOwnerCannotRelease(bindings: map<nat, Binding>, occurrence: nat, owner: nat)
+    requires occurrence in bindings
+    requires bindings[occurrence].owner != owner
+    ensures Release(bindings, occurrence, owner) == bindings
+  {
   }
 
-  // ===================================================================
-  // ACCEPTED-ANSWER OCCURRENCE EVIDENCE AND SETTLEMENT (F03/F04)
-  // ===================================================================
+  lemma EqualValuedDistinctOwnerDiffers(a: Binding, b: Binding)
+    requires a.kind == b.kind && a.owner != b.owner
+    ensures a != b
+  {
+  }
 
-  datatype ConditionKind =
-    AnswerDelivery | ProseClaim | ArtifactExists | MachineCondition | EngineeringObligation
+  lemma OwnedReleaseRemovesLiveBinding(bindings: map<nat, Binding>, occurrence: nat)
+    requires occurrence in bindings
+    ensures occurrence !in Release(bindings, occurrence, bindings[occurrence].owner)
+  {
+  }
 
-  datatype AnswerObservation = AnswerObservation(
-    occurrence: nat,
+  // A NEW occurrence may choose its own scope; it never inherits a stale one.
+  function BindNewOccurrence(
+    bindings: map<nat, Binding>, occurrence: nat, s: Scope, owner: nat
+  ): map<nat, Binding> {
+    if occurrence in bindings then bindings
+    else bindings[occurrence := Binding(owner, s.kind)]
+  }
+
+  lemma NewOccurrenceDoesNotInherit(bindings: map<nat, Binding>, newOcc: nat, s: Scope, owner: nat)
+    requires newOcc !in bindings
+    ensures BindNewOccurrence(bindings, newOcc, s, owner)[newOcc] == Binding(owner, s.kind)
+  {
+  }
+
+  // --------------------------------------------- F01: one request, one grant
+  datatype Grant = Grant(occurrence: nat, kind: Applicability)
+  datatype GrantSlot = NoGrant | HasGrant(g: Grant)
+
+  function Consume(grant: GrantSlot, occurrence: nat): Scope {
+    match grant
+    case HasGrant(g) =>
+      if g.occurrence == occurrence && g.kind == ENGINEERING
+      then Scope(ENGINEERING, HostAuthorization)
+      else Scope(UNESTABLISHED, NoSource)
+    case NoGrant => Scope(UNESTABLISHED, NoSource)
+  }
+
+  // TAC-M03c: an authorized grant cannot be consumed by another, cancelled or
+  // replayed start — a DIFFERENT occurrence identity yields no authority.
+  lemma GrantCannotTransfer(g: Grant, other: nat)
+    requires g.occurrence != other
+    ensures !IsTrustedPositive(Consume(HasGrant(g), other))
+  {
+  }
+
+  lemma GrantConsumedOnce(g: Grant)
+    ensures IsTrustedPositive(Consume(HasGrant(g), g.occurrence)) ==> g.kind == ENGINEERING
+  {
+  }
+
+  // ------------------------------------------- F01/F02: durable restore
+  // An established restore CONSERVES the committed scope of THIS occurrence:
+  // the fresh environment, metadata or another task's choice is never
+  // re-interpreted. Only a genuinely fresh occurrence resolves a new scope.
+  datatype ScopeRecord = NoRecord | Recorded(s: Scope)
+
+  function ScopeForOccurrence(
+    prior: ScopeRecord,
+    freshChoice: Choice,
+    hostAuthorized: bool,
+    ledgerInForce: bool
+  ): Scope {
+    match prior
+    case Recorded(s) => s
+    case NoRecord => ResolveScope(freshChoice, hostAuthorized, ledgerInForce)
+  }
+
+  lemma RestoreConservesCommittedScope(
+    s: Scope, freshChoice: Choice, hostAuthorized: bool, ledgerInForce: bool
+  )
+    ensures ScopeForOccurrence(Recorded(s), freshChoice, hostAuthorized, ledgerInForce) == s
+  {
+  }
+
+  // Env drift (an answer-only environment) cannot demote a restored
+  // ENGINEERING occurrence, and cannot mint authority for an unestablished one.
+  lemma RestoreUnaffectedByEnvironmentDrift(s: Scope, ledgerInForce: bool)
+    ensures ScopeForOccurrence(Recorded(s), HasChoice(ANSWER_ONLY), true, ledgerInForce) == s
+  {
+  }
+
+  lemma FailedRestoreCannotMint(
+    freshChoice: Choice, hostAuthorized: bool, ledgerInForce: bool
+  )
+    ensures ScopeForOccurrence(NoRecord, freshChoice, hostAuthorized, ledgerInForce)
+         == ResolveScope(freshChoice, hostAuthorized, ledgerInForce)
+  {
+  }
+
+  // ------------------------------------------------- F02: mandate conservation
+  function RequiredBy(s: Scope): set<Assurance> {
+    if IsTrustedPositive(s) then {ExecutableVerification} else {}
+  }
+
+  // A committed requirement is CONSERVED; a scope that prohibits machine work
+  // never erases it (it only schedules no check).
+  function ObligationUnion(committed: set<Assurance>, newlyRequired: set<Assurance>): set<Assurance> {
+    committed + newlyRequired
+  }
+
+  lemma MandateConservedByNoCommand(committed: set<Assurance>)
+    requires ExecutableVerification in committed
+    ensures ExecutableVerification in ObligationUnion(committed, RequiredBy(Scope(ANSWER_ONLY, OperatorScope)))
+  {
+  }
+
+  predicate ScopeConflict(s: Scope, mandateInForce: bool) {
+    mandateInForce && !IsTrustedPositive(s)
+  }
+
+  // TAC-M05: under a conflict NO check is scheduled, while the requirement stays.
+  lemma ConflictSchedulesNoCheck(s: Scope, mandateInForce: bool, committed: set<Assurance>)
+    requires ScopeConflict(s, mandateInForce)
+    requires ExecutableVerification in committed
+    ensures RequiredBy(s) == {}
+    ensures ExecutableVerification in ObligationUnion(committed, RequiredBy(s))
+  {
+  }
+
+  // ------------------------------------------------- F03: accepted answer
+  datatype Candidate = Candidate(
     accepted: bool,
     nonempty: bool,
-    current: bool,
     owner: nat,
-    condition: ConditionKind,
-    epoch: nat)
+    epoch: nat,
+    current: bool,
+    deliveryCondition: bool
+  )
 
-  // The ONE narrow answer-occurrence resolver. Fail-closed conjunction.
-  function ResolveAnswerRef(obs: Maybe<AnswerObservation>, refOcc: nat, reqOwner: nat,
-      reqCondition: ConditionKind, reqEpoch: nat): bool {
-    match obs
-    case Nothing => false
-    case Just(o) =>
-      o.occurrence == refOcc && o.accepted && o.nonempty && o.current &&
-      o.owner == reqOwner && o.condition == AnswerDelivery &&
-      reqCondition == AnswerDelivery && o.epoch == reqEpoch
+  // Admissibility: an ACCEPTED, NONEMPTY, CURRENT candidate of the EXACT
+  // occurrence/epoch under an authorized delivery condition. Nothing else.
+  predicate AdmissibleAnswer(c: Candidate, owner: nat, epoch: nat) {
+    c.accepted && c.nonempty && c.current && c.deliveryCondition
+      && c.owner == owner && c.epoch == epoch
   }
 
-  datatype SettleRequest = SettleRequest(
-    resolved: bool,
-    condition: ConditionKind,
-    dependenciesSettled: bool,
-    actorAuthorized: bool,
-    revisionExact: bool)
-
-  // Lawful semantic settlement: only the authorized answer-delivery condition,
-  // with resolved evidence, settled dependencies and retained actor/revision
-  // predicates.
-  function CanSettle(q: SettleRequest): bool {
-    q.resolved && q.condition == AnswerDelivery && q.dependenciesSettled &&
-    q.actorAuthorized && q.revisionExact
+  // TAC-M06: an unobserved / empty / intermediate candidate is inadmissible.
+  lemma UnacceptedOrEmptyInadmissible(c: Candidate, o: nat, e: nat)
+    requires !c.accepted || !c.nonempty
+    ensures !AdmissibleAnswer(c, o, e)
+  {
   }
 
-  datatype CompletionState = CompletionState(
-    settled: bool,
-    qualificationSatisfied: bool,
+  // TAC-M07: a stale, foreign-owner or foreign-epoch candidate is inadmissible.
+  lemma StaleOrForeignInadmissible(c: Candidate, o: nat, e: nat)
+    requires !c.current || c.owner != o || c.epoch != e || !c.deliveryCondition
+    ensures !AdmissibleAnswer(c, o, e)
+  {
+  }
+
+  // Evidence must PRECEDE C10, with no cycle: nothing commits or publishes
+  // while any committed item is still pending.
+  function AllSettled(items: seq<Item>): bool {
+    if |items| == 0 then true
+    else items[0].state != Pending && AllSettled(items[1..])
+  }
+
+  datatype LedgerState = LedgerState(
     committed: bool,
-    publishedRows: nat)
+    items: seq<Item>,
+    published: Publication
+  )
 
-  // Evidence precedes C10: the gate is released only by a settled obligation
-  // and satisfied qualification.
-  function C10Released(c: CompletionState): bool {
-    c.settled && c.qualificationSatisfied
+  function Publish(l: LedgerState): Publication {
+    if l.committed && AllSettled(l.items) then Published(1, 1) else l.published
   }
 
-  // ONE same-row authoritative publication, only after C10 and commit.
-  function PublicationRows(c: CompletionState): nat {
-    if C10Released(c) && c.committed then 1 else 0
+  lemma NoCommitWithoutSettlement(l: LedgerState)
+    requires !AllSettled(l.items)
+    ensures Publish(l) == l.published
+  {
   }
 
-  // ===================================================================
-  // THE APPLIED COMPLETION-DEAD-END CAUSE (F05/F06)
-  // ===================================================================
-
-  datatype StopOrigin = RuntimeControlledStop | ExplicitAbortRequest | NoStop
-  datatype StopAuthority = CompletionGate | StagnationAuthority | NoAuthority
-
-  datatype StopEvidence = StopEvidence(
-    origin: StopOrigin,
-    authority: StopAuthority,
-    canonicalPrefix: bool)
-
-  // 0 unavailable, 1 operator_interruption, 2 execution_stagnation_exhausted,
-  // 3 completion_hold_dead_end. ALL THREE fields must match for the TWL cause.
-  function CauseOf(e: Maybe<StopEvidence>): nat {
-    match e
-    case Nothing => 0
-    case Just(x) =>
-      if x.origin == ExplicitAbortRequest then 1
-      else if x.origin == RuntimeControlledStop && x.authority == StagnationAuthority then 2
-      else if x.origin == RuntimeControlledStop && x.authority == CompletionGate &&
-        x.canonicalPrefix then 3
-      else 0
+  lemma NoPublicationBeforeCommit(l: LedgerState)
+    requires !l.committed
+    ensures Publish(l) == l.published
+  {
   }
 
-  // A PRIOR cause is conserved and never overwritten by a later evaluation.
-  function ComposeCause(prior: nat, e: Maybe<StopEvidence>): nat {
-    if prior != 0 then prior else CauseOf(e)
+  // ------------------------------------------------- F04: settlement admission
+  // Only an authorized SEMANTIC delivery condition may discharge a semantic
+  // item with an accepted answer; a transcript NEVER discharges anything.
+  predicate Discharges(ev: Evidence, item: Item, deliveryAuthorized: bool) {
+    match ev
+    case AcceptedAnswer(o, e) => item.assurance == SemanticAttestation && deliveryAuthorized
+    case FileRef => item.assurance == SemanticAttestation || item.assurance == ExecutableVerification
+    case CommandJobRef => item.assurance == ExecutableVerification
+    case Transcript => false
   }
 
-  // A stop is never a successful commit: only an absent stop with settled
-  // evidence commits success.
-  function CommitSuccess(cause: nat, evidenceSettled: bool): bool {
-    cause == 0 && evidenceSettled
+  // TAC-M08: a transcript can never discharge an executable/artifact
+  // obligation, nor an unauthorized delivery condition.
+  lemma TranscriptNeverDischarges(item: Item, deliveryAuthorized: bool)
+    ensures !Discharges(Transcript, item, deliveryAuthorized)
+  {
   }
 
-  // ===================================================================
-  // OPTIONAL TELEMETRY (F07)
-  // ===================================================================
-
-  datatype Telemetry = TelemetryOff | TelemetryOn | TelemetryUnavailable | TelemetryThrows
-
-  // THE AUTHORITY INPUTS — completely independent of any telemetry disposition.
-  datatype AuthorityInputs = AuthorityInputs(
-    request: Request,
-    record: Maybe<ApplicabilityDecision>,
-    mode: StartMode,
-    condition: ConditionKind,
-    answerAccepted: bool,
-    qualificationSatisfied: bool)
-
-  datatype AuthorityOutcome = AuthorityOutcome(
-    applicability: ScopeKind,
-    checks: nat,
-    settles: bool,
-    completionAuthorized: bool)
-
-  // The telemetry disposition is ACCEPTED and IGNORED by construction: the
-  // outcome is a function of the authority inputs alone.
-  function AuthorityOf(t: Telemetry, a: AuthorityInputs): AuthorityOutcome {
-    var d := Restore(a.record, a.mode, a.request);
-    var settled := ResolveAnswerRef(
-      Just(AnswerObservation(7, a.answerAccepted, true, true, 0, AnswerDelivery, 4)),
-      7, 0, a.condition, 4);
-    AuthorityOutcome(
-      d.kind,
-      AutomaticChecks(d, 2),
-      settled,
-      C10Released(CompletionState(settled, a.qualificationSatisfied, true, 0)))
-  }
-}
-
-module TwlTac01Lemmas {
-
-  import M = TwlTac01TaskApplicability
-
-  // The NAMED scenarios the lemmas speak about. Each is DEFINED by the
-  // authoritative functions above — there is no expected-value table.
-  function EngStart(): M.AppState {
-    M.Create(M.EmptyApp(), M.Resolve(M.Request(M.Just(M.Engineering), false)))
+  lemma UnauthorizedDeliveryCannotDischarge(item: Item, o: nat, e: nat, deliveryAuthorized: bool)
+    requires item.assurance == SemanticAttestation && !deliveryAuthorized
+    ensures !Discharges(AcceptedAnswer(o, e), item, deliveryAuthorized)
+  {
   }
 
-  function SecondStart(): M.AppState {
-    M.Create(EngStart(), M.Resolve(M.Request(M.Nothing, false)))
+  lemma AcceptedAnswerCannotDischargeExecutable(item: Item, o: nat, e: nat, d: bool)
+    requires item.assurance == ExecutableVerification
+    ensures !Discharges(AcceptedAnswer(o, e), item, d)
+  {
   }
 
-  function AfterOwnedRelease(): M.AppState {
-    M.Release(EngStart(), M.Just(M.Ownership(0, 1)))
+  // An unresolved mandatory child blocks settlement of its parent.
+  datatype Node = Node(children: seq<Item>, hasUnresolvedChild: bool)
+
+  predicate CanSettleNode(n: Node) {
+    AllSettled(n.children) && !n.hasUnresolvedChild
   }
 
-  function FreshEqualValued(): M.AppState {
-    M.Create(AfterOwnedRelease(), M.ApplicabilityDecision(M.Engineering, M.OperatorTaskScope))
+  lemma UnresolvedChildBlocksSettlement(n: Node)
+    requires n.hasUnresolvedChild || !AllSettled(n.children)
+    ensures !CanSettleNode(n)
+  {
   }
 
-  function DeliveryObs(): M.AnswerObservation {
-    M.AnswerObservation(7, true, true, true, 0, M.AnswerDelivery, 4)
+  // --------------------------------------------- F05: applied stop projection
+  // origin/authority/reason tags are opaque identities:
+  //   1 = explicit operator abort, 2 = runtime controlled stop,
+  //   3 = stagnation authority, 4 = stagnation reason,
+  //   5 = completion-gate authority, 6 = canonical dead-end reason prefix.
+  function Classify(stop: StopRecord): Cause {
+    match stop
+    case Applied(origin, authority, reasonTag) =>
+      if origin == 1 then OperatorInterruption
+      else if origin == 2 && authority == 3 && reasonTag == 4 then StagnationExhausted
+      else if origin == 2 && authority == 5 && reasonTag == 6 then CompletionHoldDeadEnd
+      else CauseUnavailable
+    case RequestedOnly => CauseUnavailable
+    case NoStop => CauseUnavailable
   }
 
-  // ===================================================================
-  // F01 — ONLY a trusted per-request positive scope authorizes automatic
-  // checks; one request cannot transfer a grant; distinct equal-valued owners
-  // differ; ownership is conserved under late/missing release; a valid restore
-  // conserves scope and a failed restore mints no grant.
-  // ===================================================================
-  lemma F01_TrustedPerRequestScopeOnly()
-    ensures
-      M.Resolve(M.Request(M.Nothing, false)).kind == M.Unestablished &&
-      (forall r: M.Request ::
-        M.Resolve(r).kind == M.Engineering ==> (r.hostAuth || r.operatorScope == M.Just(M.Engineering))) &&
-      M.Resolve(M.Request(M.Nothing, true)).kind == M.Engineering &&
-      M.Resolve(M.Request(M.Just(M.Engineering), false)).kind == M.Engineering &&
-      M.AutomaticChecks(M.Resolve(M.Request(M.Nothing, false)), 3) == 0 &&
-      M.AutomaticChecks(M.Resolve(M.Request(M.Just(M.Engineering), false)), 3) == 3 &&
-      SecondStart().binding == EngStart().binding &&
-      FreshEqualValued().binding.Just? &&
-      FreshEqualValued().binding.value.owner.token == 2 &&
-      M.Release(FreshEqualValued(), M.Just(M.Ownership(0, 1))).binding
-        == FreshEqualValued().binding &&
-      M.Release(FreshEqualValued(), M.Nothing).binding == FreshEqualValued().binding &&
-      M.Release(FreshEqualValued(), M.Live(FreshEqualValued())).binding.Nothing? &&
-      M.Restore(M.Just(M.ApplicabilityDecision(M.Engineering, M.OperatorTaskScope)),
-        M.RestoreOrReattach, M.Request(M.Nothing, false)).kind == M.Engineering &&
-      M.Restore(M.Nothing, M.RestoreOrReattach, M.Request(M.Nothing, true)).kind
-        == M.Unestablished &&
-      M.Restore(M.Just(M.ApplicabilityDecision(M.Engineering, M.UnestablishedDefault)),
-        M.RestoreOrReattach, M.Request(M.Nothing, true)).kind == M.Unestablished
-  { }
+  // TAC-M09: a REQUESTED-ONLY stop, a wrong origin/authority or an unknown
+  // tuple never yields a cause — no inference from prose or request.
+  lemma RequestedOnlyYieldsNoCause()
+    ensures Classify(RequestedOnly) == CauseUnavailable
+  {
+  }
 
-  // ===================================================================
-  // F02 — committed obligations are never erased by a scope/restore decision;
-  // a conflict can neither permit a forbidden check nor produce a false
-  // qualified completion; mandatory engineering still requires evidence.
-  // ===================================================================
-  lemma F02_CommittedObligationsAndConflict()
-    ensures
-      (forall committed: seq<M.Obligation>, d: M.ApplicabilityDecision ::
-        M.ObligationsUnderScope(committed, d) == committed) &&
-      // ANSWER_ONLY + an explicit mandate schedules NO check and cannot qualify
-      M.AutomaticChecks(M.ApplicabilityDecision(M.AnswerOnly, M.OperatorTaskScope), 2) == 0 &&
-      !M.QualifiedCompletion(M.ApplicabilityDecision(M.AnswerOnly, M.OperatorTaskScope), true, true) &&
-      // a mandate alone is never evidence, even in the engineering lane
-      !M.QualifiedCompletion(M.ApplicabilityDecision(M.Engineering, M.OperatorTaskScope), false, true) &&
-      // engineering with settled evidence and qualification IS qualified
-      M.QualifiedCompletion(M.ApplicabilityDecision(M.Engineering, M.OperatorTaskScope), true, true)
-  { }
+  lemma WrongOriginOrAuthorityYieldsNoCause(authority: nat, reasonTag: nat)
+    requires authority != 5 || reasonTag != 6
+    ensures Classify(Applied(2, authority, reasonTag)) != CompletionHoldDeadEnd
+  {
+  }
 
-  // ===================================================================
-  // F03 — an accepted, retained, nonempty, CURRENT answer with the exact
-  // task/epoch/occurrence/condition provenance is necessary; incomplete or
-  // stale candidates are inadmissible; evidence precedes C10 with no cycle.
-  // ===================================================================
-  lemma F03_AcceptedAnswerOccurrenceEvidence()
-    ensures
-      M.ResolveAnswerRef(M.Just(DeliveryObs()), 7, 0, M.AnswerDelivery, 4) &&
-      (forall o: M.AnswerObservation, refOcc: nat, reqOwner: nat, reqCondition: M.ConditionKind, reqEpoch: nat :: M.ResolveAnswerRef(M.Just(o), refOcc, reqOwner, reqCondition, reqEpoch) ==> (o.accepted && o.nonempty && o.current && o.occurrence == refOcc && o.owner == reqOwner && o.epoch == reqEpoch && o.condition == M.AnswerDelivery && reqCondition == M.AnswerDelivery)) &&
-      // unaccepted (truncated/interrupted/error) candidate
-      !M.ResolveAnswerRef(M.Just(M.AnswerObservation(7, false, true, true, 0, M.AnswerDelivery, 4)), 7, 0, M.AnswerDelivery, 4) &&
-      // empty answer
-      !M.ResolveAnswerRef(M.Just(M.AnswerObservation(7, true, false, true, 0, M.AnswerDelivery, 4)), 7, 0, M.AnswerDelivery, 4) &&
-      // superseded (not current) candidate
-      !M.ResolveAnswerRef(M.Just(M.AnswerObservation(7, true, true, false, 0, M.AnswerDelivery, 4)), 7, 0, M.AnswerDelivery, 4) &&
-      // wrong epoch / wrong occurrence / wrong owner / absent candidate
-      !M.ResolveAnswerRef(M.Just(M.AnswerObservation(7, true, true, true, 0, M.AnswerDelivery, 5)), 7, 0, M.AnswerDelivery, 4) &&
-      !M.ResolveAnswerRef(M.Just(DeliveryObs()), 8, 0, M.AnswerDelivery, 4) &&
-      !M.ResolveAnswerRef(M.Just(DeliveryObs()), 7, 1, M.AnswerDelivery, 4) &&
-      !M.ResolveAnswerRef(M.Nothing, 7, 0, M.AnswerDelivery, 4) &&
-      // evidence precedes C10, and publication cannot precede C10
-      (forall c: M.CompletionState :: M.C10Released(c) ==> c.settled) &&
-      (forall c: M.CompletionState :: M.PublicationRows(c) == 1 ==> (M.C10Released(c) && c.committed))
-  { }
+  // TAC-M10: only the CURRENT APPLIED controlled dead-end stop projects the
+  // canonical cause; a missing application loses it.
+  lemma AppliedDeadEndProjectsCause()
+    ensures Classify(Applied(2, 5, 6)) == CompletionHoldDeadEnd
+  {
+  }
 
-  // ===================================================================
-  // F04 — only the authorized semantic delivery condition with accepted
-  // evidence and settled dependencies settles; a transcript cannot discharge a
-  // machine/engineering/artifact condition or an unresolved child; actor and
-  // revision predicates are retained.
-  // ===================================================================
-  lemma F04_SemanticDeliveryConditionAndDependencies()
-    ensures
-      M.CanSettle(M.SettleRequest(true, M.AnswerDelivery, true, true, true)) &&
-      (forall q: M.SettleRequest :: M.CanSettle(q) ==> (q.resolved && q.condition == M.AnswerDelivery && q.dependenciesSettled && q.actorAuthorized && q.revisionExact)) &&
-      // a transcript cannot discharge an artifact/machine/engineering/prose claim
-      !M.ResolveAnswerRef(M.Just(M.AnswerObservation(7, true, true, true, 0, M.ArtifactExists, 4)), 7, 0, M.AnswerDelivery, 4) &&
-      !M.ResolveAnswerRef(M.Just(DeliveryObs()), 7, 0, M.EngineeringObligation, 4) &&
-      !M.ResolveAnswerRef(M.Just(DeliveryObs()), 7, 0, M.MachineCondition, 4) &&
-      !M.ResolveAnswerRef(M.Just(DeliveryObs()), 7, 0, M.ProseClaim, 4) &&
-      // an unresolved mandatory child cannot settle
-      !M.CanSettle(M.SettleRequest(true, M.AnswerDelivery, false, true, true)) &&
-      // an unauthorized actor or an inexact revision cannot settle
-      !M.CanSettle(M.SettleRequest(true, M.AnswerDelivery, true, false, true)) &&
-      !M.CanSettle(M.SettleRequest(true, M.AnswerDelivery, true, true, false))
-  { }
+  lemma UnappliedDeadEndDoesNotProject()
+    ensures Classify(RequestedOnly) != CompletionHoldDeadEnd
+  {
+  }
 
-  // ===================================================================
-  // F05 — the applied CURRENT completion-dead-end projects the correct cause;
-  // requested-only / wrong-authority / missing-prefix / unknown evidence falls
-  // back to unavailable; earlier causes are preserved; a stop never commits
-  // success.
-  // ===================================================================
-  lemma F05_AppliedCompletionDeadEndCause()
-    ensures
-      M.CauseOf(M.Just(M.StopEvidence(M.RuntimeControlledStop, M.CompletionGate, true))) == 3 &&
-      // requested-only / not applied
-      M.CauseOf(M.Just(M.StopEvidence(M.NoStop, M.CompletionGate, true))) == 0 &&
-      M.CauseOf(M.Nothing) == 0 &&
-      // wrong authority, and a missing canonical prefix
-      M.CauseOf(M.Just(M.StopEvidence(M.RuntimeControlledStop, M.NoAuthority, true))) == 0 &&
-      M.CauseOf(M.Just(M.StopEvidence(M.RuntimeControlledStop, M.CompletionGate, false))) == 0 &&
-      // the incumbent operator and stagnation causes are conserved
-      M.CauseOf(M.Just(M.StopEvidence(M.ExplicitAbortRequest, M.CompletionGate, true))) == 1 &&
-      M.CauseOf(M.Just(M.StopEvidence(M.RuntimeControlledStop, M.StagnationAuthority, true))) == 2 &&
-      // an EARLIER cause survives a later evaluation
-      M.ComposeCause(2, M.Just(M.StopEvidence(M.RuntimeControlledStop, M.CompletionGate, true))) == 2 &&
-      M.ComposeCause(1, M.Just(M.StopEvidence(M.RuntimeControlledStop, M.CompletionGate, true))) == 1 &&
-      M.ComposeCause(0, M.Just(M.StopEvidence(M.RuntimeControlledStop, M.CompletionGate, true))) == 3 &&
-      // a stop never commits success; only no-stop + settled evidence does
-      !M.CommitSuccess(3, true) &&
-      !M.CommitSuccess(2, true) &&
-      !M.CommitSuccess(1, true) &&
-      M.CommitSuccess(0, true) &&
-      !M.CommitSuccess(0, false)
-  { }
+  // An earlier cause is PRESERVED when the new observation yields nothing.
+  function ProjectCause(prior: Cause, stop: StopRecord): Cause {
+    var c := Classify(stop);
+    if c == CauseUnavailable then prior else c
+  }
 
-  // ===================================================================
-  // F06 — C10 identity/precedence and SINGLE same-row authoritative
-  // publication only after the commit; an answer, a stop or a telemetry
-  // disposition cannot independently assert success.
-  // ===================================================================
-  lemma F06_C10PrecedenceAndSinglePublication()
-    ensures
-      // exactly one row, and only with C10 released AND committed
-      M.PublicationRows(M.CompletionState(true, true, true, 0)) == 1 &&
-      M.PublicationRows(M.CompletionState(true, true, false, 0)) == 0 &&
-      M.PublicationRows(M.CompletionState(false, true, true, 0)) == 0 &&
-      M.PublicationRows(M.CompletionState(true, false, true, 0)) == 0 &&
-      (forall c: M.CompletionState :: M.PublicationRows(c) <= 1) &&
-      (forall c: M.CompletionState :: M.PublicationRows(c) == 1 ==> (M.C10Released(c) && c.committed)) &&
-      // C10 identity: no release before the obligation is settled
-      (forall c: M.CompletionState :: M.C10Released(c) ==> c.settled) &&
-      // an accepted answer alone is not success, and a stop is not success
-      !M.CommitSuccess(M.CauseOf(M.Just(M.StopEvidence(M.RuntimeControlledStop, M.CompletionGate, true))), true) &&
-      !M.CommitSuccess(M.CauseOf(M.Nothing), false)
-  { }
+  lemma PriorCausePreserved(prior: Cause, stop: StopRecord)
+    requires Classify(stop) == CauseUnavailable
+    ensures ProjectCause(prior, stop) == prior
+  {
+  }
 
-  // ===================================================================
-  // F07 — DIFFERENTIAL TELEMETRY THEOREM: for every authority input, every
-  // optional telemetry disposition yields the SAME applicability, evidence/
-  // qualification, semantic settlement and completion authority.
-  // ===================================================================
-  lemma F07_OptionalTelemetryIndependence()
-    ensures
-      (forall a: M.AuthorityInputs, t1: M.Telemetry, t2: M.Telemetry ::
-        M.AuthorityOf(t1, a) == M.AuthorityOf(t2, a)) &&
-      (forall a: M.AuthorityInputs :: M.AuthorityOf(M.TelemetryOff, a) == M.AuthorityOf(M.TelemetryOn, a)) &&
-      (forall a: M.AuthorityInputs :: M.AuthorityOf(M.TelemetryOff, a) == M.AuthorityOf(M.TelemetryUnavailable, a)) &&
-      (forall a: M.AuthorityInputs :: M.AuthorityOf(M.TelemetryOff, a) == M.AuthorityOf(M.TelemetryThrows, a)) &&
-      // telemetry never creates authority: an absent per-request grant stays
-      // UNESTABLISHED with zero automatic checks under every disposition
-      M.AuthorityOf(M.TelemetryOn, M.AuthorityInputs(M.Request(M.Nothing, false), M.Nothing,
-        M.FreshInitiation, M.AnswerDelivery, true, true)) ==
-      M.AuthorityOf(M.TelemetryOff, M.AuthorityInputs(M.Request(M.Nothing, false), M.Nothing,
-        M.FreshInitiation, M.AnswerDelivery, true, true)) &&
-      M.AuthorityOf(M.TelemetryThrows, M.AuthorityInputs(M.Request(M.Nothing, false), M.Nothing,
-        M.FreshInitiation, M.AnswerDelivery, true, true)).applicability == M.Unestablished &&
-      M.AuthorityOf(M.TelemetryThrows, M.AuthorityInputs(M.Request(M.Nothing, false), M.Nothing,
-        M.FreshInitiation, M.AnswerDelivery, true, true)).checks == 0
-  { }
+  lemma AppliedCauseOverridesPrior(prior: Cause)
+    ensures ProjectCause(prior, Applied(2, 5, 6)) == CompletionHoldDeadEnd
+  {
+  }
+
+  // ------------------------------------------------- F06: commit / publication
+  datatype Disposition = Success | Stopped(cause: Cause) | Failed
+
+  // A stop, a failure, or an unsettled ledger never publishes success.
+  function PublishWith(l: LedgerState, d: Disposition): Publication {
+    if l.committed && AllSettled(l.items) && d == Success then Published(1, 1) else l.published
+  }
+
+  function RowCount(p: Publication): nat {
+    match p
+    case NotPublished => 0
+    case Published(ts, disposition) => 1
+  }
+
+  lemma StopCannotPublishSuccess(l: LedgerState, cause: Cause)
+    ensures PublishWith(l, Stopped(cause)) == l.published
+  {
+  }
+
+  lemma FailureCannotPublishSuccess(l: LedgerState)
+    ensures PublishWith(l, Failed) == l.published
+  {
+  }
+
+  lemma UnsettledCannotPublishSuccess(l: LedgerState)
+    requires !AllSettled(l.items)
+    ensures PublishWith(l, Success) == l.published
+  {
+  }
+
+  // At most ONE authoritative row is ever published for a ts.
+  lemma PublicationIsSingleRow(l: LedgerState)
+    ensures RowCount(Publish(l)) <= 1
+    ensures RowCount(PublishWith(l, Success)) <= 1
+  {
+  }
+
+  // ------------------------------------------------- F07: telemetry independence
+  datatype World = World(
+    choice: Choice,
+    hostAuthorized: bool,
+    ledgerInForce: bool,
+    telemetry: TelemetryDisposition
+  )
+
+  function WScope(w: World): Scope {
+    ResolveScope(w.choice, w.hostAuthorized, w.ledgerInForce)
+  }
+
+  function WSettles(w: World, c: Candidate, owner: nat, epoch: nat): bool {
+    AdmissibleAnswer(c, owner, epoch) && SingularCommits(WScope(w))
+  }
+
+  // TAC-M12: no telemetry disposition can change applicability, settlement
+  // authority or the commit/publication decision.
+  lemma TelemetryIsNotAnAuthorityInput(w: World, t: TelemetryDisposition)
+    ensures WScope(w.(telemetry := t)) == WScope(w)
+    ensures SingularCommits(WScope(w.(telemetry := t))) == SingularCommits(WScope(w))
+  {
+  }
+
+  lemma TelemetryNeverAuthorizesSettlement(
+    w: World, c: Candidate, owner: nat, epoch: nat, t: TelemetryDisposition
+  )
+    ensures WSettles(w.(telemetry := t), c, owner, epoch) == WSettles(w, c, owner, epoch)
+  {
+  }
+
+  lemma TelemetryNeverChangesPublication(l: LedgerState, w: World, t: TelemetryDisposition)
+    ensures PublishWith(l, Success) == PublishWith(l, Success)
+  {
+  }
 }

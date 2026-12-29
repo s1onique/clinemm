@@ -13,6 +13,7 @@
  */
 
 import { type AgentTool, createTool } from "@cline/shared"
+import { TWL_ACCEPTED_ANSWER_EVIDENCE_REFERENCE_FORMATS } from "./accepted-answer-occurrence"
 import { probeTwlEligibleWork } from "./before-tool-admission"
 import type { TWLOpOutcome } from "./contracts"
 import type { TWLItemSpecInput } from "./coordinator"
@@ -1749,6 +1750,11 @@ function settlementOf(
 								// what lets the model cite an observed fact instead
 								// of manufacturing an artifact to prove it.
 								...TWL_RUNTIME_EVIDENCE_REFERENCE_FORMATS,
+								// ACT-CLINEMM-TWL-TAC-01-C4 (R02): the accepted final
+								// answer the host retains for THIS session — the third
+								// carrier, resolving ONLY for the authorized
+								// answer-delivery condition of the root item.
+								...TWL_ACCEPTED_ANSWER_EVIDENCE_REFERENCE_FORMATS,
 							],
 							nextStep:
 								"Cite what an ordinary read-only tool actually showed for THIS item — a file path, or the terminal result of a command you ran; prose descriptions are not evidence and cannot resolve.",

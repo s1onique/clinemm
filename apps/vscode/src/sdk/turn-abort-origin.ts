@@ -25,11 +25,20 @@
  * An absent origin stays absent: the classification is `unknown`.
  */
 import { classifyRetainedAbortOriginForSession, getSdkAbortCauseSnapshots, type TurnAbortOriginClass } from "@cline/core"
-import type { AppliedTerminalOutcomeEvidence, PauseCauseResolution, PauseReasonDetail } from "@shared/pause-reason"
+import type {
+	AppliedStopEvidence,
+	AppliedTerminalOutcomeEvidence,
+	PauseCauseCode,
+	PauseCauseResolution,
+	PauseReasonDetail,
+} from "@shared/pause-reason"
 import {
 	APPLIED_STOP_TERMINAL_OUTCOME,
+	APPLIED_STOP_TERMINAL_STATUS,
+	classifyPauseCauseFromAppliedStop,
 	classifyPauseCauseFromAppliedTerminalOutcome,
 	classifyPauseCauseFromWriter,
+	PAUSE_COMPLETION_HOLD_DEAD_END_STOP_REASON_PREFIX,
 	RUNTIME_INTERRUPTION_WRITER,
 } from "@shared/pause-reason"
 
@@ -311,7 +320,27 @@ export function resolvePauseCauseForWriter(
 		const applied = readAppliedTerminalOutcome(snapshot)
 		const cause = classifyPauseCauseFromAppliedTerminalOutcome(applied)
 		if (cause === "unavailable") {
-			return { cause: "unavailable" }
+			// ACT-CLINEMM-TWL-TAC-01-C4 (R03) — THE DECLARED APPLIED-STOP TUPLE
+			// OF THIS SAME EXECUTION OCCURRENCE.
+			//
+			// The terminal record ESTABLISHES THE APPLICATION (status `aborted`
+			// and the runtime's own `applied` terminal outcome); this only
+			// supplies the DECLARED decision facts of that same occurrence — the
+			// abort origin, the stop authority and the reason the stopping seam
+			// recorded — so a stop whose applied outcome IS established can be
+			// classified by the authority that actually stopped it (the
+			// completion gate's canonical TWL completion-hold dead end).
+			//
+			// A request alone establishes nothing: without the applied terminal
+			// outcome this classification is `unavailable`.
+			const declaredCause = classifyDeclaredAppliedStop(snapshot, applied)
+			if (declaredCause === "unavailable") {
+				return { cause: "unavailable" }
+			}
+			return {
+				cause: declaredCause,
+				...(applied?.occurrence !== undefined ? { sourceOccurrence: applied.occurrence } : {}),
+			}
 		}
 		return {
 			cause,
@@ -322,6 +351,85 @@ export function resolvePauseCauseForWriter(
 		// Failure isolation: a diagnostic read must never affect the runtime.
 		return { cause: "unavailable" }
 	}
+}
+
+/**
+ * ACT-CLINEMM-TWL-TAC-01-C4 (R03) — classify an APPLIED stop from the DECLARED
+ * decision facts of the SAME execution occurrence.
+ *
+ * TWO INDEPENDENT FACTS ARE REQUIRED, and neither may substitute for the other:
+ *
+ *   1. THE APPLICATION — established ONLY by the terminal record of this
+ *      snapshot: the terminal status must be the application of a stop
+ *      (`aborted`) and the runtime's own terminal outcome must be `applied`.
+ *      A request record alone never reaches this classification.
+ *   2. THE DECLARED DECISION FACTS — the abort origin, the stop authority and
+ *      the reason recorded by the stopping seam — read from this SAME
+ *      snapshot's `run_abort_requested` record that belongs to the SAME run.
+ *
+ * Zero or ambiguous declared records for the occurrence fail closed to
+ * `unavailable`: chronology is not identity.
+ */
+function classifyDeclaredAppliedStop(
+	snapshot: RetainedSnapshot,
+	applied: AppliedTerminalOutcomeEvidence | undefined,
+): PauseCauseCode {
+	if (applied === undefined) {
+		return "unavailable"
+	}
+	if (applied.terminalStatus !== APPLIED_STOP_TERMINAL_STATUS) {
+		return "unavailable"
+	}
+	if (applied.stagnationTerminalOutcome !== APPLIED_STOP_TERMINAL_OUTCOME) {
+		return "unavailable"
+	}
+	const snapshotRunId = snapshot.identity.runId
+	let declared: AppliedStopEvidence | undefined
+	for (const event of snapshot.events) {
+		if (event?.event !== "run_abort_requested") {
+			continue
+		}
+		// The request must belong to the SAME execution occurrence as the
+		// snapshot's terminal application.
+		if (snapshotRunId !== undefined && (event as { runId?: string }).runId !== snapshotRunId) {
+			continue
+		}
+		if (declared !== undefined) {
+			// Two requests claim this occurrence: the declared decision is
+			// ambiguous and therefore establishes nothing.
+			return "unavailable"
+		}
+		const payload = event.payload as Record<string, unknown>
+		// ACT-CLINEMM-TWL-TAC-01-C4 (R03) — THE DECLARED decision fact is the
+		// runtime's TYPED stop reason, NEVER the free-form abort prose.
+		//
+		// The request record's `abortReason` is privacy-redacted by the trace
+		// recorder (`[STRING:n]`), so prose can neither be read here nor
+		// classify anything; `abortReason` is deliberately NOT consulted. The
+		// runtime's own TYPED token (`stopReason`, classified at the stopping
+		// authority's own boundary) is the declared decision fact of this
+		// occurrence.
+		//
+		// The completion-gate dead end is re-expressed in its canonical
+		// closed form `<prefix>completion_hold_dead_end` — the form the
+		// runtime's own token grammar names — so the INSTALLED classifier (and
+		// its formal model) stay untouched and fail-closed: origin AND
+		// authority AND reason must all match.
+		const typedStopReason = typeof payload.stopReason === "string" ? payload.stopReason : undefined
+		declared = {
+			...(typeof payload.abortOrigin === "string" ? { abortOrigin: payload.abortOrigin } : {}),
+			...(typeof payload.stopAuthority === "string" ? { stopAuthority: payload.stopAuthority } : {}),
+			...(typedStopReason === "completion_hold_dead_end"
+				? { stopReason: `${PAUSE_COMPLETION_HOLD_DEAD_END_STOP_REASON_PREFIX}completion_hold_dead_end` }
+				: typedStopReason !== undefined
+					? { stopReason: typedStopReason }
+					: {}),
+		}
+	}
+	if (declared === undefined) {
+		return "unavailable"
+	}
+	return classifyPauseCauseFromAppliedStop(declared)
 }
 
 /** The optional bounded stagnation scalars, read only when present. */

@@ -72,6 +72,48 @@ export type TWLTaskApplicabilitySource =
 	| "host_task_authorization"
 	/** Nothing established the task kind: the default, which is NOT an engineering grant. */
 	| "unestablished_default"
+	/**
+	 * ACT-CLINEMM-TWL-TAC-01-C4 (R01b-2): this task occurrence has COMMITTED
+	 * durable state, but its task-applicability scope could not be established
+	 * (a missing, unreadable, malformed, stale, foreign or impossible durable
+	 * record). It is an EXPLICIT UNKNOWN — never the "nothing was established"
+	 * default, because relabelling a lost committed scope as a default would
+	 * present an unresolved occurrence as if nothing had ever been decided.
+	 */
+	| "committed_scope_unavailable"
+
+/**
+ * THE LEGAL (kind, source) PROVENANCE RELATION of one decision.
+ *
+ * ACT-CLINEMM-TWL-TAC-01-C4 (R01b-2, P0) — THE DEFECT THIS CLOSES.
+ *
+ * A restored durable record was validated by testing `kind` and `source`
+ * INDEPENDENTLY against their closed vocabularies, so a LEGAL-LOOKING but
+ * IMPOSSIBLE pair (e.g. `ENGINEERING` + `unestablished_default`) was admitted
+ * as a positive engineering grant. The producer relation is data-shaped and
+ * frozen here, and a restore accepts ONLY a decision its producer could have
+ * produced:
+ *
+ *   - `operator_task_scope`     — the operator's own per-task choice: any closed
+ *                                 kind, including `UNESTABLISHED` for a token the
+ *                                 host cannot interpret;
+ *   - `host_task_authorization` — the host authorized ENGINEERING work: ONLY
+ *                                 `ENGINEERING`;
+ *   - `unestablished_default`   — nothing established the kind: ONLY
+ *                                 `UNESTABLISHED`;
+ *   - `committed_scope_unavailable` — the explicit unknown: ONLY `UNESTABLISHED`.
+ */
+export function isLegalTaskApplicabilityKindSource(kind: TWLTaskApplicabilityKind, source: TWLTaskApplicabilitySource): boolean {
+	switch (source) {
+		case "operator_task_scope":
+			return kind === "ANSWER_ONLY" || kind === "READ_ONLY" || kind === "ENGINEERING" || kind === "UNESTABLISHED"
+		case "host_task_authorization":
+			return kind === "ENGINEERING"
+		case "unestablished_default":
+		case "committed_scope_unavailable":
+			return kind === "UNESTABLISHED"
+	}
+}
 
 /** The bound decision: the state, its provenance and its disclosure travel together. */
 export interface TWLTaskApplicabilityDecision {
@@ -110,6 +152,30 @@ const OPERATOR_SCOPE_TOKENS: Readonly<Record<string, TWLTaskApplicabilityKind>> 
 }
 
 /**
+ * Normalise ONE operator per-task scope token through the CLOSED vocabulary.
+ *
+ * ACT-CLINEMM-TWL-TAC-01-C4 (R01a) — the ONE normalisation used by BOTH the
+ * operator's own explicit environment override and the operator's explicit
+ * per-request `task_scope` on the task-start surface, so the two can never
+ * disagree about what a token means.
+ *
+ * TRI-state reading by DATA SHAPE (never by provider or surface identity):
+ *
+ *   - `undefined` — ABSENT (not a string, or blank): no per-task choice was
+ *     made, so the next authority (a trusted host engineering authorization)
+ *     decides;
+ *   - a closed token — the operator's explicit per-task scope;
+ *   - anything else — `UNESTABLISHED`: a token the host cannot interpret grants
+ *     no engineering applicability.
+ */
+export function normalizeOperatorTaskScopeToken(raw: unknown): TWLTaskApplicabilityKind | undefined {
+	if (typeof raw !== "string") return undefined
+	const value = raw.trim().toLowerCase()
+	if (value.length === 0) return undefined
+	return OPERATOR_SCOPE_TOKENS[value] ?? "UNESTABLISHED"
+}
+
+/**
  * Read the operator's per-task scope choice as a TRI-state reading.
  *
  *   - `undefined` — ABSENT (unset or blank): no per-task choice was made, so the
@@ -119,30 +185,7 @@ const OPERATOR_SCOPE_TOKENS: Readonly<Record<string, TWLTaskApplicabilityKind>> 
  *     no engineering applicability.
  */
 export function readOperatorTaskScopeOverride(env: NodeJS.ProcessEnv = process.env): TWLTaskApplicabilityKind | undefined {
-	return readOperatorTaskScopeToken(env.CLINEMM_TWL_TASK_SCOPE)
-}
-
-/**
- * Read ONE raw operator scope token as a TRI-state reading.
- *
- * ACT-CLINEMM-TWL-TAC-01-C4 (R01a) — THE SHARED CLOSED-TOKEN READER.
- *
- * The SAME closed vocabulary is used by the operator's per-task request
- * (`NewTaskRequest.taskApplicabilityScope` -> `Controller.initTask`) and by the
- * explicit operator environment override, so both ingress routes agree by
- * construction and neither can widen the vocabulary.
- *
- *   - `undefined` — ABSENT (missing or blank): the operator made NO per-task
- *     choice, so the next authority decides (never an engineering grant);
- *   - a closed token — that explicit per-task scope;
- *   - anything else — `UNESTABLISHED`: a token the host cannot interpret grants
- *     no engineering applicability.
- */
-export function readOperatorTaskScopeToken(raw: string | undefined | null): TWLTaskApplicabilityKind | undefined {
-	if (typeof raw !== "string") return undefined
-	const value = raw.trim().toLowerCase()
-	if (value.length === 0) return undefined
-	return OPERATOR_SCOPE_TOKENS[value] ?? "UNESTABLISHED"
+	return normalizeOperatorTaskScopeToken(env.CLINEMM_TWL_TASK_SCOPE)
 }
 
 /**
@@ -208,6 +251,38 @@ export function taskApplicationScopeProhibitsEngineeringCheck(decision: TWLTaskA
 }
 
 /**
+ * THE CAPTURED OCCURRENCE OWNERSHIP OF ONE BOUND APPLICABILITY DECISION.
+ *
+ * ACT-CLINEMM-TWL-TAC-01-C4 (R01b-1, P0) — THE DEFECT THIS CLOSES.
+ *
+ * The live binding used to be identified by the DECISION VALUE it held, so a
+ * fenced release compared `kind`/`source`/`detail`. Two DIFFERENT occurrences
+ * can produce an EQUAL-VALUED decision (an activation restored from the same
+ * committed durable record, or two activations under the same operator choice),
+ * so a late cleanup of occurrence A matched occurrence B's live binding and
+ * erased it. And the production disposal supplied NO owned argument at all, so
+ * an OWNERLESS release cleared whatever was bound.
+ *
+ * Ownership is therefore a HOST-MINTED OPAQUE IDENTITY taken when the binding is
+ * CREATED and carried by the caller that owns it. It is compared by identity
+ * (never by decision value), so:
+ *
+ *   - the same-valued decision of a DIFFERENT occurrence has a different owner;
+ *   - an ownerless, stale, foreign or repeated release releases NOTHING;
+ *   - only the identity that OWNS the live binding can end it.
+ *
+ * It is a handle for the in-memory binding ONLY: it is never persisted, never
+ * derived from a session id and never granted to a model turn.
+ */
+export type TWLTaskApplicabilityOwnership = string & { readonly __twlTaskApplicabilityOwnership: unique symbol }
+
+/** The bound occurrence: the decision in force AND the identity that owns it. */
+interface TWLTaskApplicabilityBinding {
+	readonly decision: TWLTaskApplicabilityDecision
+	readonly ownership: TWLTaskApplicabilityOwnership
+}
+
+/**
  * THE SESSION-KEYED BINDING OF ONE TASK'S APPLICABILITY DECISION.
  *
  * The decision is taken ONCE at the actual task start and then CONSERVED for the
@@ -221,72 +296,30 @@ export function taskApplicationScopeProhibitsEngineeringCheck(decision: TWLTaskA
  * the session reaches a terminal lifecycle event, so the next activation of that
  * id binds its own decision and can never inherit the earlier one's grant.
  */
-/**
- * ACT-CLINEMM-TWL-TAC-01-C4 (R01b-1) — THE CAPTURED OCCURRENCE OWNERSHIP.
- *
- * A task occurrence's applicability binding is created ONCE and released at a
- * disposal boundary. The release must be governed by the OWNER that captured the
- * binding, not by the VALUE of the decision:
- *
- *   - two DISTINCT occurrences whose decisions happen to be equal-valued are
- *     still distinct owners, so a late cleanup from one can never clear the
- *     other's binding;
- *   - an OWNERLESS release (no captured ownership) clears nothing — it cannot be
- *     turned into "clear whatever is live";
- *   - a stale, foreign or repeated release is a no-op.
- *
- * `TWLTaskApplicabilityOwnership` is that opaque captured identity. It is minted
- * at the moment a binding is created and is only ever carried by the code that
- * created it; it is never reconstructed from the live binding at a late call.
- */
-export interface TWLTaskApplicabilityOwnership {
-	readonly sessionId: string
-	/** Monotonic minting token: unique per CREATED binding, never per value. */
-	readonly token: number
-}
-
-interface TWLTaskApplicabilityBinding {
-	readonly decision: TWLTaskApplicabilityDecision
-	readonly ownership: TWLTaskApplicabilityOwnership
-}
-
 const boundTaskApplicability = new Map<string, TWLTaskApplicabilityBinding>()
 
-/** Monotonic ownership minter. One token per CREATED binding, never reused. */
-let nextOwnershipToken = 1
+let taskApplicabilityOwnershipSequence = 0
+
+/** Mint a fresh, opaque ownership identity for ONE bound occurrence. */
+function mintTaskApplicabilityOwnership(): TWLTaskApplicabilityOwnership {
+	taskApplicabilityOwnershipSequence += 1
+	return `twl-task-applicability-occurrence:${taskApplicabilityOwnershipSequence}` as TWLTaskApplicabilityOwnership
+}
 
 /**
  * Bind the decision to a session id. Returns the decision in force.
  *
  * FIRST BINDING WINS: an established applicability decision is never replaced by
  * a later resolution, so a re-attach, a restore or a continuation conserves it.
+ * The occurrence ownership is minted HERE, when the binding is created.
  */
 export function bindTaskApplicability(sessionId: string, decision: TWLTaskApplicabilityDecision): TWLTaskApplicabilityDecision {
 	const id = sessionId.trim()
 	if (id.length === 0) return decision
 	const existing = boundTaskApplicability.get(id)
 	if (existing !== undefined) return existing.decision
-	boundTaskApplicability.set(id, { decision, ownership: { sessionId: id, token: nextOwnershipToken++ } })
+	boundTaskApplicability.set(id, { decision, ownership: mintTaskApplicabilityOwnership() })
 	return decision
-}
-
-/**
- * Release a binding ONLY when the caller's CAPTURED ownership is the live owner.
- *
- * Ownerless (undefined), stale, foreign and repeated releases are all no-ops:
- * none of them may erase a binding that a different occurrence owns. A genuinely
- * owned release DOES clear the live state, conserving incumbent disposal.
- */
-export function releaseTaskApplicabilityOwned(sessionId: string, owned: TWLTaskApplicabilityOwnership | undefined): boolean {
-	const id = sessionId.trim()
-	if (id.length === 0) return false
-	if (owned === undefined) return false
-	if (owned.sessionId !== id) return false
-	const live = boundTaskApplicability.get(id)
-	if (live === undefined) return false
-	if (live.ownership.token !== owned.token) return false
-	boundTaskApplicability.delete(id)
-	return true
 }
 
 /** The decision bound to a session, in any state. Peek, not take. */
@@ -296,13 +329,12 @@ export function peekTaskApplicability(sessionId: string | undefined): TWLTaskApp
 }
 
 /**
- * The CAPTURED ownership of the live binding for a session, if any.
+ * The ownership identity of the binding currently in force for a session.
  *
- * ACT-CLINEMM-TWL-TAC-01-C4 (R01b-1): a READ used ONLY by the code that is
- * adopting the CURRENT occurrence at a proven boundary (for example a restore).
- * It is NOT a way to obtain ownership for a late cleanup: the fenced release is
- * `releaseTaskApplicabilityOwned`, which requires the handle captured at
- * creation.
+ * This is the identity a caller CAPTURES at creation and presents at disposal.
+ * It is never a substitute for a captured handle: a caller that only asks for
+ * it at a LATE callback is asking "who owns the binding now", which is not the
+ * same question as "which occurrence am I".
  */
 export function peekTaskApplicabilityOwnership(sessionId: string | undefined): TWLTaskApplicabilityOwnership | undefined {
 	if (!sessionId) return undefined

@@ -577,7 +577,16 @@ describe("ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01 / W7 adversari
 			const { assuranceRequirement: _a, attestations: _b, ...rest } = item
 			return rest
 		})
-		const { completionPolicy: _p, ...rest } = v3
+		// A GENUINE predecessor v2 snapshot predates the `itemAuthorityCoverage`
+		// marker, which every persisted snapshot has carried since
+		// ACT-CLINEMM-DEV-02A-C4-C1. Stripping the committed assurance class while
+		// KEEPING the marker describes a different, malformed artifact — a snapshot
+		// that declares item-authority coverage it cannot supply — which the codec
+		// refuses by design (that refusal is the subject of
+		// task-work-ledger.deterministic-execution-verification02a.dev02a-c4c1.w1-schema-authority-omission.test.ts).
+		// The predecessor shape is therefore the marker-ABSENT one, which is what
+		// the additive legacy decoders are for.
+		const { completionPolicy: _p, itemAuthorityCoverage: _c, ...rest } = v3
 		const v2 = { ...rest, schemaVersion: 2, sessionId: target, taskId: target, items }
 		writeFileSync(twlSnapshotPath(sessionsDir, target), JSON.stringify(v2))
 
