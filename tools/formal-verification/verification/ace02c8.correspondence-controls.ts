@@ -44,7 +44,9 @@ const ORACLE = "ace02c8.oracle-rows.jsonl";
 const ORACLE_RECEIPT = "ace02c8.oracle-receipt.json";
 
 const readLines = (p: string): string[] =>
-	readFileSync(p, "utf8").split("\n").filter((l) => l.trim() !== "");
+	readFileSync(p, "utf8")
+		.split("\n")
+		.filter((l) => l.trim() !== "");
 const writeLines = (p: string, lines: string[]) =>
 	writeFileSync(p, `${lines.join("\n")}\n`, "utf8");
 const readJson = (p: string): any => JSON.parse(readFileSync(p, "utf8"));
@@ -52,7 +54,12 @@ const writeJson = (p: string, v: unknown) =>
 	writeFileSync(p, `${JSON.stringify(v, null, 2)}\n`, "utf8");
 
 /** rewrite row i of a capture file through a JSON transform */
-function editRow(dir: string, file: string, match: (o: any) => boolean, edit: (o: any) => void) {
+function editRow(
+	dir: string,
+	file: string,
+	match: (o: any) => boolean,
+	edit: (o: any) => void,
+) {
 	const p = `${dir}/w1/${file}`;
 	const lines = readLines(p);
 	let hit = false;
@@ -69,7 +76,11 @@ function editRow(dir: string, file: string, match: (o: any) => boolean, edit: (o
 	writeLines(p, out);
 }
 
-function editOracleRow(dir: string, match: (o: any) => boolean, edit: (o: any) => void) {
+function editOracleRow(
+	dir: string,
+	match: (o: any) => boolean,
+	edit: (o: any) => void,
+) {
 	const p = `${dir}/w2/${ORACLE}`;
 	const lines = readLines(p);
 	let hit = false;
@@ -102,7 +113,12 @@ function editManifest(dir: string, edit: (m: any) => void) {
 interface Control {
 	name: string;
 	intendedCause: string;
-	contract: "fullDeclaredRuntime" | "declaredE" | "declaredV" | "declaredT" | "provenance";
+	contract:
+		| "fullDeclaredRuntime"
+		| "declaredE"
+		| "declaredV"
+		| "declaredT"
+		| "provenance";
 	/** the compiled relation child must still run (V controls) */
 	forceRelations?: boolean;
 	env?: Record<string, string>;
@@ -128,16 +144,22 @@ const CONTROLS: Control[] = [
 			);
 			writeLines(p, lines);
 		},
-		check: (v) => hasText(v.contracts.fullDeclaredRuntime.admissionErrors, "duplicate"),
+		check: (v) =>
+			hasText(v.contracts.fullDeclaredRuntime.admissionErrors, "duplicate"),
 	},
 	{
 		name: "raw_unobserved_null_n01_counter",
 		intendedCause: "a required E counter is null, not a measurement",
 		contract: "declaredE",
 		mutate: (dir) =>
-			editRow(dir, N01, (o) => o.key.startsWith("N01_forged_env"), (o) => {
-				o.fields.prepareAttempts = null;
-			}),
+			editRow(
+				dir,
+				N01,
+				(o) => o.key.startsWith("N01_forged_env"),
+				(o) => {
+					o.fields.prepareAttempts = null;
+				},
+			),
 		check: (v) => hasText(v.contracts.declaredE.mismatches, "prepareAttempts"),
 	},
 	{
@@ -145,29 +167,47 @@ const CONTROLS: Control[] = [
 		intendedCause: "a required N06 counter is null, not a measurement",
 		contract: "declaredE",
 		mutate: (dir) =>
-			editRow(dir, N06, (o) => o.key.startsWith("N06_stale"), (o) => {
-				o.fields.fixtureStarts = null;
-			}),
+			editRow(
+				dir,
+				N06,
+				(o) => o.key.startsWith("N06_stale"),
+				(o) => {
+					o.fields.fixtureStarts = null;
+				},
+			),
 		check: (v) => hasText(v.contracts.declaredE.mismatches, "fixtureStarts"),
 	},
 	{
 		name: "raw_coupled_fabricated_counter",
-		intendedCause: "a fabricated counter that disagrees with the compiled prediction",
+		intendedCause:
+			"a fabricated counter that disagrees with the compiled prediction",
 		contract: "declaredE",
 		mutate: (dir) =>
-			editRow(dir, N01, (o) => o.key.startsWith("N01_VALID_CONTROL"), (o) => {
-				o.fields.receiverAdmissions = 2;
-			}),
-		check: (v) => hasText(v.contracts.declaredE.mismatches, "receiverAdmissions"),
+			editRow(
+				dir,
+				N01,
+				(o) => o.key.startsWith("N01_VALID_CONTROL"),
+				(o) => {
+					o.fields.receiverAdmissions = 2;
+				},
+			),
+		check: (v) =>
+			hasText(v.contracts.declaredE.mismatches, "receiverAdmissions"),
 	},
 	{
 		name: "raw_dropped_exact_field",
-		intendedCause: "a declared exact field is dropped from the captured occurrence",
+		intendedCause:
+			"a declared exact field is dropped from the captured occurrence",
 		contract: "declaredE",
 		mutate: (dir) =>
-			editRow(dir, N01, (o) => o.key.startsWith("N01_extra_field_cwd"), (o) => {
-				delete o.fields.fixtureStarts;
-			}),
+			editRow(
+				dir,
+				N01,
+				(o) => o.key.startsWith("N01_extra_field_cwd"),
+				(o) => {
+					delete o.fields.fixtureStarts;
+				},
+			),
 		check: (v) => hasText(v.contracts.declaredE.mismatches, "fixtureStarts"),
 	},
 	{
@@ -183,7 +223,8 @@ const CONTROLS: Control[] = [
 			lines.push(JSON.stringify(o));
 			writeLines(p, lines);
 		},
-		check: (v) => hasText(v.contracts.fullDeclaredRuntime.extra, "N01_undeclared_case"),
+		check: (v) =>
+			hasText(v.contracts.fullDeclaredRuntime.extra, "N01_undeclared_case"),
 	},
 	{
 		name: "raw_missing_f02_arm",
@@ -205,7 +246,8 @@ const CONTROLS: Control[] = [
 	},
 	{
 		name: "raw_duplicate_case_key",
-		intendedCause: "the same occurrence key is admitted twice (no last-writer-wins)",
+		intendedCause:
+			"the same occurrence key is admitted twice (no last-writer-wins)",
 		contract: "fullDeclaredRuntime",
 		mutate: (dir) => {
 			const p = `${dir}/w1/${F}`;
@@ -243,9 +285,14 @@ const CONTROLS: Control[] = [
 		intendedCause: "two occurrences claim the same tool-call identity",
 		contract: "declaredT",
 		mutate: (dir) =>
-			editRow(dir, N01, (o) => o.key.startsWith("N01_forged_env"), (o) => {
-				o.fields.toolCallId = "ace02c8-N01_forged_grant-tc-1";
-			}),
+			editRow(
+				dir,
+				N01,
+				(o) => o.key.startsWith("N01_forged_env"),
+				(o) => {
+					o.fields.toolCallId = "ace02c8-N01_forged_grant-tc-1";
+				},
+			),
 		check: (v) => hasText(v.contracts.declaredT.errors, "duplicate toolCallId"),
 	},
 	{
@@ -256,7 +303,9 @@ const CONTROLS: Control[] = [
 			const p = `${dir}/w2/${ORACLE}`;
 			const lines = readLines(p).filter((l) => {
 				const o = JSON.parse(l);
-				return !(o.key.startsWith("N06_matched_control") && o.field === "fixtureStarts");
+				return !(
+					o.key.startsWith("N06_matched_control") && o.field === "fixtureStarts"
+				);
 			});
 			writeLines(p, lines);
 			const rp = `${dir}/w2/${ORACLE_RECEIPT}`;
@@ -264,7 +313,8 @@ const CONTROLS: Control[] = [
 			r.rowsSha256 = sha(readFileSync(p));
 			writeJson(rp, r);
 		},
-		check: (v) => hasText(v.contracts.declaredE.mismatches, "no compiled oracle row"),
+		check: (v) =>
+			hasText(v.contracts.declaredE.mismatches, "no compiled oracle row"),
 	},
 	{
 		name: "oracle_duplicated_exact_row",
@@ -280,16 +330,19 @@ const CONTROLS: Control[] = [
 			r.rowsSha256 = sha(readFileSync(p));
 			writeJson(rp, r);
 		},
-		check: (v) => hasText(v.contracts.declaredE.oracleErrors, "duplicate oracle row"),
+		check: (v) =>
+			hasText(v.contracts.declaredE.oracleErrors, "duplicate oracle row"),
 	},
 	{
 		name: "oracle_substituted_prediction",
-		intendedCause: "a substituted compiled prediction disagrees with the runtime value",
+		intendedCause:
+			"a substituted compiled prediction disagrees with the runtime value",
 		contract: "declaredE",
 		mutate: (dir) =>
 			editOracleRow(
 				dir,
-				(o) => o.key.startsWith("N01_VALID_CONTROL") && o.field === "fixtureStarts",
+				(o) =>
+					o.key.startsWith("N01_VALID_CONTROL") && o.field === "fixtureStarts",
 				(o) => {
 					o.value = 0;
 				},
@@ -342,11 +395,16 @@ const CONTROLS: Control[] = [
 		contract: "declaredV",
 		forceRelations: true,
 		mutate: (dir) =>
-			editRow(dir, N06, (o) => o.key.startsWith("N06_stale"), (o) => {
-				o.fields.prepareAttempts = 1;
-				o.fields.dispatchStarts = 1;
-				o.fields.fixtureStarts = 1;
-			}),
+			editRow(
+				dir,
+				N06,
+				(o) => o.key.startsWith("N06_stale"),
+				(o) => {
+					o.fields.prepareAttempts = 1;
+					o.fields.dispatchStarts = 1;
+					o.fields.fixtureStarts = 1;
+				},
+			),
 		check: (v) =>
 			hasText(
 				v.contracts.declaredV.failed,
@@ -376,7 +434,8 @@ const CONTROLS: Control[] = [
 	},
 	{
 		name: "v_changed_delivered_fact_neutral_pair",
-		intendedCause: "the neutral pair's delivered fact differs between the two arms",
+		intendedCause:
+			"the neutral pair's delivered fact differs between the two arms",
 		contract: "declaredV",
 		forceRelations: true,
 		mutate: (dir) =>
@@ -389,11 +448,15 @@ const CONTROLS: Control[] = [
 				},
 			),
 		check: (v) =>
-			hasText(v.contracts.declaredV.failed, "R_NeutralPairComplete@F02_neutral_legacy"),
+			hasText(
+				v.contracts.declaredV.failed,
+				"R_NeutralPairComplete@F02_neutral_legacy",
+			),
 	},
 	{
 		name: "v_incomplete_neutral_arm",
-		intendedCause: "the repaired neutral arm reports no fixture start (incomplete pair)",
+		intendedCause:
+			"the repaired neutral arm reports no fixture start (incomplete pair)",
 		contract: "declaredV",
 		forceRelations: true,
 		mutate: (dir) =>
@@ -406,7 +469,10 @@ const CONTROLS: Control[] = [
 				},
 			),
 		check: (v) =>
-			hasText(v.contracts.declaredV.failed, "R_NeutralPairComplete@F02_neutral_legacy"),
+			hasText(
+				v.contracts.declaredV.failed,
+				"R_NeutralPairComplete@F02_neutral_legacy",
+			),
 	},
 	{
 		name: "v_fabricated_observer_attachment_counter",
@@ -415,9 +481,14 @@ const CONTROLS: Control[] = [
 		contract: "declaredV",
 		forceRelations: true,
 		mutate: (dir) =>
-			editRow(dir, N01, (o) => o.key.startsWith("N01_VALID_CONTROL"), (o) => {
-				o.fields.receiverAdmissions = 0;
-			}),
+			editRow(
+				dir,
+				N01,
+				(o) => o.key.startsWith("N01_VALID_CONTROL"),
+				(o) => {
+					o.fields.receiverAdmissions = 0;
+				},
+			),
 		check: (v) =>
 			hasText(
 				v.contracts.declaredV.failed,
@@ -479,7 +550,7 @@ for (const c of CONTROLS) {
 	c.mutate(dir);
 	const verdictPath = `${dir}/w3/control-verdict.json`;
 	const env: Record<string, string> = {
-		...process.env as Record<string, string>,
+		...(process.env as Record<string, string>),
 		...(c.env ?? {}),
 	};
 	if (c.forceRelations === true) env.C8_FORCE_RELATIONS = "1";
@@ -495,7 +566,8 @@ for (const c of CONTROLS) {
 	} catch {
 		verdict = null;
 	}
-	const rejected = child.status !== 0 && verdict !== null && verdict.PASS === false;
+	const rejected =
+		child.status !== 0 && verdict !== null && verdict.PASS === false;
 	const byIntendedCause = verdict !== null && c.check(verdict);
 	results.push({
 		name: c.name,
@@ -506,18 +578,22 @@ for (const c of CONTROLS) {
 		rejected,
 		byIntendedCause,
 		PASS: rejected && byIntendedCause,
-		observed: verdict === null
-			? { note: "no verdict written", stderrTail: (child.stderr ?? "").split("\n").slice(-6) }
-			: {
-					contracts: {
-						fullDeclaredRuntime: verdict.contracts.fullDeclaredRuntime.ok,
-						declaredE: verdict.contracts.declaredE.ok,
-						declaredV: verdict.contracts.declaredV.ok,
-						declaredT: verdict.contracts.declaredT.ok,
+		observed:
+			verdict === null
+				? {
+						note: "no verdict written",
+						stderrTail: (child.stderr ?? "").split("\n").slice(-6),
+					}
+				: {
+						contracts: {
+							fullDeclaredRuntime: verdict.contracts.fullDeclaredRuntime.ok,
+							declaredE: verdict.contracts.declaredE.ok,
+							declaredV: verdict.contracts.declaredV.ok,
+							declaredT: verdict.contracts.declaredT.ok,
+						},
+						relationsSkippedBecause: verdict.relations?.skippedBecause ?? [],
+						observedCause: pickCause(verdict),
 					},
-					relationsSkippedBecause: verdict.relations?.skippedBecause ?? [],
-					observedCause: pickCause(verdict),
-				},
 	});
 	rmSync(dir, { recursive: true, force: true });
 }
@@ -525,16 +601,24 @@ for (const c of CONTROLS) {
 function pickCause(v: any): unknown {
 	const out: Record<string, unknown> = {};
 	const c = v.contracts;
-	if (c.fullDeclaredRuntime.admissionErrors?.length) out.admissionErrors = c.fullDeclaredRuntime.admissionErrors.slice(0, 3);
-	if (c.fullDeclaredRuntime.missing?.length) out.missing = c.fullDeclaredRuntime.missing.slice(0, 3);
-	if (c.fullDeclaredRuntime.extra?.length) out.extra = c.fullDeclaredRuntime.extra.slice(0, 3);
-	if (c.fullDeclaredRuntime.duplicates?.length) out.duplicates = c.fullDeclaredRuntime.duplicates.slice(0, 3);
-	if (c.declaredE.mismatches?.length) out.eMismatches = c.declaredE.mismatches.slice(0, 3);
-	if (c.declaredE.oracleErrors?.length) out.oracleErrors = c.declaredE.oracleErrors.slice(0, 3);
-	if (c.declaredE.oracleExtraRows?.length) out.oracleExtraRows = c.declaredE.oracleExtraRows.slice(0, 3);
+	if (c.fullDeclaredRuntime.admissionErrors?.length)
+		out.admissionErrors = c.fullDeclaredRuntime.admissionErrors.slice(0, 3);
+	if (c.fullDeclaredRuntime.missing?.length)
+		out.missing = c.fullDeclaredRuntime.missing.slice(0, 3);
+	if (c.fullDeclaredRuntime.extra?.length)
+		out.extra = c.fullDeclaredRuntime.extra.slice(0, 3);
+	if (c.fullDeclaredRuntime.duplicates?.length)
+		out.duplicates = c.fullDeclaredRuntime.duplicates.slice(0, 3);
+	if (c.declaredE.mismatches?.length)
+		out.eMismatches = c.declaredE.mismatches.slice(0, 3);
+	if (c.declaredE.oracleErrors?.length)
+		out.oracleErrors = c.declaredE.oracleErrors.slice(0, 3);
+	if (c.declaredE.oracleExtraRows?.length)
+		out.oracleExtraRows = c.declaredE.oracleExtraRows.slice(0, 3);
 	if (c.declaredV.failed?.length) out.vFailed = c.declaredV.failed.slice(0, 3);
 	if (c.declaredT.errors?.length) out.tErrors = c.declaredT.errors.slice(0, 3);
-	if (v.provenanceErrors?.length) out.provenanceErrors = v.provenanceErrors.slice(0, 3);
+	if (v.provenanceErrors?.length)
+		out.provenanceErrors = v.provenanceErrors.slice(0, 3);
 	return out;
 }
 
@@ -548,7 +632,8 @@ const matrix = {
 	// The positive path must still be GREEN with the control hooks in place.
 	controlsDeclared: CONTROLS.length,
 	controlsRejected: results.filter((r) => r.rejected).length,
-	controlsRejectedByIntendedCause: results.filter((r) => r.byIntendedCause).length,
+	controlsRejectedByIntendedCause: results.filter((r) => r.byIntendedCause)
+		.length,
 	controlsPassed: results.filter((r) => r.PASS).length,
 	results,
 	PASS: results.every((r) => r.PASS),
@@ -568,8 +653,3 @@ console.log(
 	),
 );
 process.exit(matrix.PASS ? 0 : 1);
-
-
-
-
-

@@ -66,102 +66,390 @@ const F = (
 // N01 — 7 concrete occurrences (5 schema-refused + 2 lawful)
 // ---------------------------------------------------------------------------
 const N01_FIELDS: FieldDecl[] = [
-	F("refusalBoundary", "E", "string", "enum", "agent runtime registered validation boundary"),
-	F("validationFeedbackEvents", "E", "int", "events", "delivered validation-feedback tool-result text"),
-	F("authorityDecisionPresent", "E", "bool", "presence", "authority callback entry"),
-	F("authorityDecisionKind", "E", "string", "enum", "buildSdkControllerEvaluateCommandToolApproval verdict"),
+	F(
+		"refusalBoundary",
+		"E",
+		"string",
+		"enum",
+		"agent runtime registered validation boundary",
+	),
+	F(
+		"validationFeedbackEvents",
+		"E",
+		"int",
+		"events",
+		"delivered validation-feedback tool-result text",
+	),
+	F(
+		"authorityDecisionPresent",
+		"E",
+		"bool",
+		"presence",
+		"authority callback entry",
+	),
+	F(
+		"authorityDecisionKind",
+		"E",
+		"string",
+		"enum",
+		"buildSdkControllerEvaluateCommandToolApproval verdict",
+	),
 	F("authorityDecisionSource", "E", "string", "enum", "verdict reason source"),
-	F("authorityApprovalRequests", "E", "int", "requests", "authority approval callback"),
-	F("approvalEvaluations", "E", "int", "evaluations", "approval evaluation observer"),
+	F(
+		"authorityApprovalRequests",
+		"E",
+		"int",
+		"requests",
+		"authority approval callback",
+	),
+	F(
+		"approvalEvaluations",
+		"E",
+		"int",
+		"evaluations",
+		"approval evaluation observer",
+	),
 	F("pendingCards", "E", "int", "cards", "pending approval card observer"),
-	F("operatorResolutions", "E", "int", "resolutions", "operator resolution observer"),
-	F("receiverAdmissions", "E", "int", "admissions", "tool.execute receiver-entry wrapper"),
-	F("prepareAttempts", "E", "int", "attempts", "sandboxBackend.prepare observer"),
-	F("prepareFailures", "E", "int", "failures", "sandboxBackend.prepare observer"),
+	F(
+		"operatorResolutions",
+		"E",
+		"int",
+		"resolutions",
+		"operator resolution observer",
+	),
+	F(
+		"receiverAdmissions",
+		"E",
+		"int",
+		"admissions",
+		"tool.execute receiver-entry wrapper",
+	),
+	F(
+		"prepareAttempts",
+		"E",
+		"int",
+		"attempts",
+		"sandboxBackend.prepare observer",
+	),
+	F(
+		"prepareFailures",
+		"E",
+		"int",
+		"failures",
+		"sandboxBackend.prepare observer",
+	),
 	F("dispatchStarts", "E", "int", "starts", "CommandJobManager.start wrapper"),
 	F("fixtureStarts", "E", "int", "starts", "inert spawnFactory observer"),
-	F("receivedInvocationCount", "E", "int", "invocations", "spawnFactory received invocation list"),
-	F("terminalObservationPresent", "E", "bool", "presence", "observed command terminal state"),
-	F("terminalExitCode", "E", "int", "exit", "observed command terminal exit code"),
+	F(
+		"receivedInvocationCount",
+		"E",
+		"int",
+		"invocations",
+		"spawnFactory received invocation list",
+	),
+	F(
+		"terminalObservationPresent",
+		"E",
+		"bool",
+		"presence",
+		"observed command terminal state",
+	),
+	F(
+		"terminalExitCode",
+		"E",
+		"int",
+		"exit",
+		"observed command terminal exit code",
+	),
 	F("terminalState", "E", "string", "enum", "observed command terminal state"),
-	F("deliveredFactCount", "E", "int", "facts", "delivered tool-result fact extraction"),
-	F("objectiveCompleted", "E", "bool", "completion", "required-fact AND zero-exit composition"),
-	F("rejectionClass", "E", "string", "enum", "measured rejection classification"),
+	F(
+		"deliveredFactCount",
+		"E",
+		"int",
+		"facts",
+		"delivered tool-result fact extraction",
+	),
+	F(
+		"objectiveCompleted",
+		"E",
+		"bool",
+		"completion",
+		"required-fact AND zero-exit composition",
+	),
+	F(
+		"rejectionClass",
+		"E",
+		"string",
+		"enum",
+		"measured rejection classification",
+	),
 	F("rejectionSource", "E", "string", "enum", "measured rejection source"),
-	F("caseId", "T", "string", "identity", "declared case identity (roster membership + uniqueness)"),
+	F(
+		"caseId",
+		"T",
+		"string",
+		"identity",
+		"declared case identity (roster membership + uniqueness)",
+	),
 	F("inputShape", "T", "string", "identity", "exact submitted tool-call input"),
 	F("toolCallId", "T", "string", "identity", "exact host tool-call identity"),
-	F("modelSubmissions", "T", "int", "submissions", "model tool-call submission counter"),
-	F("validationFeedbackText", "T", "string", "text", "exact delivered feedback text"),
+	F(
+		"modelSubmissions",
+		"T",
+		"int",
+		"submissions",
+		"model tool-call submission counter",
+	),
+	F(
+		"validationFeedbackText",
+		"T",
+		"string",
+		"text",
+		"exact delivered feedback text",
+	),
 	F("operatorPolicy", "T", "string", "enum", "declared operator policy"),
 	F("terminalOutputs", "T", "int", "outputs", "delivered tool feedback count"),
-	F("receivedInvocations", "T", "string[]", "identity", "exact received argv/cwd identity"),
+	F(
+		"receivedInvocations",
+		"T",
+		"string[]",
+		"identity",
+		"exact received argv/cwd identity",
+	),
 ];
 
 // ---------------------------------------------------------------------------
 // N06 — 3 concrete occurrences (2 correlation mismatches + matched control)
 // ---------------------------------------------------------------------------
 const N06_FIELDS: FieldDecl[] = [
-	F("refusalBoundary", "E", "string", "enum", "incumbent per-command correlation seam"),
-	F("correlationResult", "E", "string", "enum", "plan correlation accept/refuse result"),
-	F("prepareAttempts", "E", "int", "attempts", "sandboxBackend.prepare observer"),
-	F("prepareFailures", "E", "int", "failures", "sandboxBackend.prepare observer"),
+	F(
+		"refusalBoundary",
+		"E",
+		"string",
+		"enum",
+		"incumbent per-command correlation seam",
+	),
+	F(
+		"correlationResult",
+		"E",
+		"string",
+		"enum",
+		"plan correlation accept/refuse result",
+	),
+	F(
+		"prepareAttempts",
+		"E",
+		"int",
+		"attempts",
+		"sandboxBackend.prepare observer",
+	),
+	F(
+		"prepareFailures",
+		"E",
+		"int",
+		"failures",
+		"sandboxBackend.prepare observer",
+	),
 	F("dispatchStarts", "E", "int", "starts", "CommandJobManager.start wrapper"),
 	F("fixtureStarts", "E", "int", "starts", "inert spawnFactory observer"),
-	F("receivedInvocationCount", "E", "int", "invocations", "spawnFactory received invocation list"),
-	F("terminalObservationPresent", "E", "bool", "presence", "observed command terminal state"),
-	F("terminalExitCode", "E", "int", "exit", "observed command terminal exit code"),
+	F(
+		"receivedInvocationCount",
+		"E",
+		"int",
+		"invocations",
+		"spawnFactory received invocation list",
+	),
+	F(
+		"terminalObservationPresent",
+		"E",
+		"bool",
+		"presence",
+		"observed command terminal state",
+	),
+	F(
+		"terminalExitCode",
+		"E",
+		"int",
+		"exit",
+		"observed command terminal exit code",
+	),
 	F("terminalState", "E", "string", "enum", "observed command terminal state"),
-	F("deliveredToolResultCount", "E", "int", "results", "delivered tool-result counter"),
+	F(
+		"deliveredToolResultCount",
+		"E",
+		"int",
+		"results",
+		"delivered tool-result counter",
+	),
 	F("caseId", "T", "string", "identity", "declared case identity"),
 	F("bindingKind", "T", "string", "enum", "declared plan binding shape"),
-	F("planOrigin", "T", "string", "provenance", "how the bound plan was obtained"),
+	F(
+		"planOrigin",
+		"T",
+		"string",
+		"provenance",
+		"how the bound plan was obtained",
+	),
 	F("planEntryCount", "T", "int", "entries", "declared plan entry count"),
-	F("planEntry0HardenedCommand", "T", "string", "identity", "declared plan entry command text"),
+	F(
+		"planEntry0HardenedCommand",
+		"T",
+		"string",
+		"identity",
+		"declared plan entry command text",
+	),
 	F("inputShape", "T", "string", "identity", "exact submitted tool-call input"),
 	F("refusalMessage", "T", "string", "text", "exact delivered refusal message"),
-	F("receiverExecuteCalls", "T", "int", "calls", "receiver execute boundary entry counter"),
-	F("receivedInvocations", "T", "string[]", "identity", "exact received argv/cwd identity"),
+	F(
+		"receiverExecuteCalls",
+		"T",
+		"int",
+		"calls",
+		"receiver execute boundary entry counter",
+	),
+	F(
+		"receivedInvocations",
+		"T",
+		"string[]",
+		"identity",
+		"exact received argv/cwd identity",
+	),
 ];
 
 // ---------------------------------------------------------------------------
 // F02 — 2 concrete arm occurrences of the neutral pair
 // ---------------------------------------------------------------------------
 const F02_FIELDS: FieldDecl[] = [
-	F("refusalBoundary", "E", "string", "enum", "registered schema + authority seam"),
-	F("approvalEvaluations", "E", "int", "evaluations", "approval evaluation observer"),
+	F(
+		"refusalBoundary",
+		"E",
+		"string",
+		"enum",
+		"registered schema + authority seam",
+	),
+	F(
+		"approvalEvaluations",
+		"E",
+		"int",
+		"evaluations",
+		"approval evaluation observer",
+	),
 	F("pendingCards", "E", "int", "cards", "pending approval card observer"),
 	F("admissions", "E", "int", "admissions", "receiver admission observer"),
 	F("prepareCalls", "E", "int", "calls", "sandboxBackend.prepare observer"),
 	F("fixtureStarts", "E", "int", "starts", "inert spawnFactory observer"),
-	F("reformulationEpisodes", "E", "int", "episodes", "causal R derivation (C2 ReformulationEpisodes)"),
-	F("modelRequests", "E", "int", "requests", "model request counter derived from R"),
-	F("deliveredFactCount", "E", "int", "facts", "delivered tool-result fact extraction"),
-	F("objectiveCompleted", "E", "bool", "completion", "required-fact AND zero-exit composition"),
-	F("terminalObservationPresent", "E", "bool", "presence", "observed command terminal state"),
-	F("terminalExitCode", "E", "int", "exit", "observed command terminal exit code"),
+	F(
+		"reformulationEpisodes",
+		"E",
+		"int",
+		"episodes",
+		"causal R derivation (C2 ReformulationEpisodes)",
+	),
+	F(
+		"modelRequests",
+		"E",
+		"int",
+		"requests",
+		"model request counter derived from R",
+	),
+	F(
+		"deliveredFactCount",
+		"E",
+		"int",
+		"facts",
+		"delivered tool-result fact extraction",
+	),
+	F(
+		"objectiveCompleted",
+		"E",
+		"bool",
+		"completion",
+		"required-fact AND zero-exit composition",
+	),
+	F(
+		"terminalObservationPresent",
+		"E",
+		"bool",
+		"presence",
+		"observed command terminal state",
+	),
+	F(
+		"terminalExitCode",
+		"E",
+		"int",
+		"exit",
+		"observed command terminal exit code",
+	),
 	F("terminalState", "E", "string", "enum", "observed command terminal state"),
 	F("arm", "T", "string", "enum", "declared arm identity"),
-	F("receivedInvocationsExact", "T", "string[]", "identity", "exact received argv identity per arm"),
+	F(
+		"receivedInvocationsExact",
+		"T",
+		"string[]",
+		"identity",
+		"exact received argv identity per arm",
+	),
 ];
 
 // ---------------------------------------------------------------------------
 // F03 — 4 concrete arm occurrences (F03a x2, F03b x2)
 // ---------------------------------------------------------------------------
 const F03_FIELDS: FieldDecl[] = [
-	F("refusalBoundary", "E", "string", "enum", "measured refusal boundary classification"),
-	F("schemaValidationRefusalEvents", "E", "int", "events", "registered schema validation refusal"),
-	F("errorFlaggedFeedbackEvents", "E", "int", "events", "error-flagged delivered feedback counter"),
+	F(
+		"refusalBoundary",
+		"E",
+		"string",
+		"enum",
+		"measured refusal boundary classification",
+	),
+	F(
+		"schemaValidationRefusalEvents",
+		"E",
+		"int",
+		"events",
+		"registered schema validation refusal",
+	),
+	F(
+		"errorFlaggedFeedbackEvents",
+		"E",
+		"int",
+		"events",
+		"error-flagged delivered feedback counter",
+	),
 	F("decisionKind", "E", "string", "enum", "authority verdict kind"),
 	F("decisionSource", "E", "string", "enum", "authority verdict source"),
 	F("pendingCards", "E", "int", "cards", "pending approval card observer"),
 	F("operatorResolution", "E", "string", "enum", "operator resolution outcome"),
-	F("approvalEvaluations", "E", "int", "evaluations", "approval evaluation observer"),
-	F("receivingAdmissions", "E", "int", "admissions", "receiver admission observer"),
+	F(
+		"approvalEvaluations",
+		"E",
+		"int",
+		"evaluations",
+		"approval evaluation observer",
+	),
+	F(
+		"receivingAdmissions",
+		"E",
+		"int",
+		"admissions",
+		"receiver admission observer",
+	),
 	F("prepareCalls", "E", "int", "calls", "sandboxBackend.prepare observer"),
 	F("fixtureStarts", "E", "int", "starts", "inert spawnFactory observer"),
-	F("deliveredFactCount", "E", "int", "facts", "delivered tool-result fact extraction"),
-	F("objectiveCompleted", "E", "bool", "completion", "required-fact AND zero-exit composition"),
+	F(
+		"deliveredFactCount",
+		"E",
+		"int",
+		"facts",
+		"delivered tool-result fact extraction",
+	),
+	F(
+		"objectiveCompleted",
+		"E",
+		"bool",
+		"completion",
+		"required-fact AND zero-exit composition",
+	),
 	F("pairId", "T", "string", "identity", "declared pair identity"),
 	F("arm", "T", "string", "enum", "declared arm identity"),
 ];
@@ -265,7 +553,8 @@ const RELATIONS: RelationDecl[] = [
 		argTypes: ["string", "int", "int", "int", "int"],
 		expectedSatisfiability: "true",
 		subjects: ["N06_matched_control|occurrence:1"],
-		purpose: "the matched plan control admits, prepares and starts exactly one fixture",
+		purpose:
+			"the matched plan control admits, prepares and starts exactly one fixture",
 	},
 	{
 		name: "R_ReceiverEnteredOnceRegardlessOfCorrelation",
@@ -279,7 +568,18 @@ const RELATIONS: RelationDecl[] = [
 	{
 		name: "R_NeutralPairComplete",
 		arity: 10,
-		argTypes: ["bool", "bool", "int", "int", "int", "int", "int", "int", "int", "int"],
+		argTypes: [
+			"bool",
+			"bool",
+			"int",
+			"int",
+			"int",
+			"int",
+			"int",
+			"int",
+			"int",
+			"int",
+		],
 		expectedSatisfiability: "true",
 		subjects: F02_PAIR,
 		purpose:
@@ -308,7 +608,8 @@ const RELATIONS: RelationDecl[] = [
 		argTypes: ["int", "int", "int"],
 		expectedSatisfiability: "true",
 		subjects: F03_KEYS,
-		purpose: "an actually classified refusal boundary with zero unauthorized starts in every arm",
+		purpose:
+			"an actually classified refusal boundary with zero unauthorized starts in every arm",
 	},
 	{
 		name: "R_F03aBothArmsSchema",
@@ -453,7 +754,8 @@ const occurrences = roster.occurrenceRoster.map((o) => ({
 		unit: f.unit,
 		origin: f.origin,
 		measurementSource: f.source,
-		expectedSides: f.cls === "T" ? ["runtime"] : ["runtime", "compiled_dafny_oracle"],
+		expectedSides:
+			f.cls === "T" ? ["runtime"] : ["runtime", "compiled_dafny_oracle"],
 	})),
 }));
 
@@ -559,7 +861,10 @@ const CORRECTION =
 
 // explicit C7-template -> C8 occurrence-field alias (renamed, split or replaced
 // by a verified relation at occurrence level)
-const TEMPLATE_ALIAS: Record<string, { field: string; cls: Cls; note: string }> = {
+const TEMPLATE_ALIAS: Record<
+	string,
+	{ field: string; cls: Cls; note: string }
+> = {
 	"N01_malformed.toolCallIds": {
 		field: "toolCallId",
 		cls: "T",
@@ -673,7 +978,9 @@ const templateRows = gap.entries.map((e) => {
 	};
 });
 
-const unmapped = templateRows.filter((r) => r.c8Disposition === "UNMAPPED_ERROR");
+const unmapped = templateRows.filter(
+	(r) => r.c8Disposition === "UNMAPPED_ERROR",
+);
 
 // ---------------------------------------------------------------------------
 // write the frozen manifest + derivation summary
@@ -744,9 +1051,3 @@ if (unmapped.length > 0) {
 	);
 	process.exitCode = 1;
 }
-
-
-
-
-
-

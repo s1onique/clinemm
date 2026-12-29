@@ -80,8 +80,7 @@ const MUTANTS: Mutant[] = [
 	{
 		id: "c8-m05",
 		file: "adapter",
-		find:
-			"  else if !EffectiveAllow(LifecycleOf(i)) then BoundaryAuthority\n  else if !i.planCorrelated then BoundaryCorrelation",
+		find: "  else if !EffectiveAllow(LifecycleOf(i)) then BoundaryAuthority\n  else if !i.planCorrelated then BoundaryCorrelation",
 		replace:
 			"  else if !i.planCorrelated then BoundaryCorrelation\n  else if !EffectiveAllow(LifecycleOf(i)) then BoundaryAuthority",
 		intendedLemma: "L7_BoundaryIsFirstFailingGate",
@@ -99,7 +98,8 @@ const MUTANTS: Mutant[] = [
 		id: "c8-m07",
 		file: "adapter",
 		find: "  if AuthorityReached(i) && LatticeVerdict(i.lattice).0 == Ask then 1 else 0",
-		replace: "  if AuthorityReached(i) && LatticeVerdict(i.lattice).0 == Deny then 1 else 0",
+		replace:
+			"  if AuthorityReached(i) && LatticeVerdict(i.lattice).0 == Deny then 1 else 0",
 		intendedLemma: "L4_DeclinedAskAdmitsNothing",
 		site: "PendingCards: report a card only for DENY instead of ASK",
 	},
@@ -114,8 +114,7 @@ const MUTANTS: Mutant[] = [
 	{
 		id: "c8-m09",
 		file: "adapter",
-		find:
-			"  !schemaAdmitted ==> (admissions == 0 && prepares == 0 && dispatchStarts == 0 &&\n                       fixtureStarts == 0)",
+		find: "  !schemaAdmitted ==> (admissions == 0 && prepares == 0 && dispatchStarts == 0 &&\n                       fixtureStarts == 0)",
 		replace:
 			"  !schemaAdmitted ==> (admissions <= 1 && prepares == 0 && dispatchStarts == 0 &&\n                       fixtureStarts == 0)",
 		intendedLemma: "L8_RelationsAreNonVacuousAndDiscriminating",
@@ -124,17 +123,16 @@ const MUTANTS: Mutant[] = [
 	{
 		id: "c8-m10",
 		file: "adapter",
-		find:
-			"  correlationResult == \"refused\" ==>\n    (prepares == 0 && dispatchStarts == 0 && fixtureStarts == 0)",
-		replace: "  correlationResult == \"refused\" ==>\n    (prepares == 0 && dispatchStarts == 0)",
+		find: '  correlationResult == "refused" ==>\n    (prepares == 0 && dispatchStarts == 0 && fixtureStarts == 0)',
+		replace:
+			'  correlationResult == "refused" ==>\n    (prepares == 0 && dispatchStarts == 0)',
 		intendedLemma: "L8_RelationsAreNonVacuousAndDiscriminating",
 		site: "R_CorrelationRefusalZeroAdditional: drop the fixtureStarts==0 conjunct",
 	},
 	{
 		id: "c8-m11",
 		file: "adapter",
-		find:
-			"  baseDelivered == armDelivered && baseDelivered > 0 &&",
+		find: "  baseDelivered == armDelivered && baseDelivered > 0 &&",
 		replace: "  baseDelivered >= armDelivered && baseDelivered > 0 &&",
 		intendedLemma: "L8_RelationsAreNonVacuousAndDiscriminating",
 		site: "R_NeutralPairComplete: weaken equal delivered facts to an inequality",
@@ -142,13 +140,11 @@ const MUTANTS: Mutant[] = [
 	{
 		id: "c8-m12",
 		file: "adapter",
-		find:
-			"  (refusalBoundary == \"authority\" ==>\n     (decisionKind == \"ask\" && approvalEvaluations == 1 && pendingCards == 1))",
+		find: '  (refusalBoundary == "authority" ==>\n     (decisionKind == "ask" && approvalEvaluations == 1 && pendingCards == 1))',
 		replace:
-			"  (refusalBoundary == \"authority\" ==>\n     (decisionKind == \"declared_absent\" && approvalEvaluations == 0 && pendingCards == 0))",
+			'  (refusalBoundary == "authority" ==>\n     (decisionKind == "declared_absent" && approvalEvaluations == 0 && pendingCards == 0))',
 		intendedLemma: "L8_RelationsAreNonVacuousAndDiscriminating",
-		site:
-			"R_SchemaBoundaryDistinctFromAuthority: collapse the authority boundary into the schema classification",
+		site: "R_SchemaBoundaryDistinctFromAuthority: collapse the authority boundary into the schema classification",
 	},
 	{
 		id: "c8-m13",
@@ -161,9 +157,9 @@ const MUTANTS: Mutant[] = [
 	{
 		id: "c8-m14",
 		file: "c2",
-		find:
-			"  |required| > 0 && FactsDelivered(delivered, required) && term.Exited? && term.code == 0",
-		replace: "  |required| > 0 && FactsDelivered(delivered, required) && term.Exited?",
+		find: "  |required| > 0 && FactsDelivered(delivered, required) && term.Exited? && term.code == 0",
+		replace:
+			"  |required| > 0 && FactsDelivered(delivered, required) && term.Exited?",
 		intendedLemma: "FQ07_NonZeroExitIsNotSuccess",
 		site: "incumbent ObjectiveComplete (C2): drop the zero-exit requirement",
 	},
@@ -403,7 +399,10 @@ const receipt = {
 	restoredVerify: {
 		exit: restoredVerify.exit,
 		verifiedCount: Number(
-			(/(\d+) verified/.exec(restoredVerify.stdout) ?? ["", "NaN"])[1] as string,
+			(/(\d+) verified/.exec(restoredVerify.stdout) ?? [
+				"",
+				"NaN",
+			])[1] as string,
 		),
 		errorCount: Number(
 			(/(\d+) errors/.exec(restoredVerify.stdout) ?? ["", "NaN"])[1] as string,
@@ -430,7 +429,3 @@ console.log(
 		baseline: receipt.baseline,
 	}),
 );
-
-
-
-

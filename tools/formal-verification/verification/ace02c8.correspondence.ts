@@ -154,8 +154,7 @@ function parseStrict(text: string): StrictOk | StrictErr {
 					i += 6;
 					continue;
 				}
-				out +=
-					n === "n" ? "\n" : n === "t" ? "\t" : n === "r" ? "\r" : n;
+				out += n === "n" ? "\n" : n === "t" ? "\t" : n === "r" ? "\r" : n;
 				i += 2;
 				continue;
 			}
@@ -172,9 +171,7 @@ function parseStrict(text: string): StrictOk | StrictErr {
 }
 function isErr(x: unknown): x is StrictErr {
 	return (
-		typeof x === "object" &&
-		x !== null &&
-		(x as { ok?: unknown }).ok === false
+		typeof x === "object" && x !== null && (x as { ok?: unknown }).ok === false
 	);
 }
 
@@ -210,8 +207,14 @@ function projectN01(f: Record<string, unknown>): Record<string, unknown> {
 			refusalBoundary: boundary,
 			validationFeedbackEvents,
 			authorityDecisionPresent: presentBool(f.authorityDecisionKind),
-			authorityDecisionKind: presentValue(f.authorityDecisionKind, "declared_absent"),
-			authorityDecisionSource: presentValue(f.authorityDecisionSource, "declared_absent"),
+			authorityDecisionKind: presentValue(
+				f.authorityDecisionKind,
+				"declared_absent",
+			),
+			authorityDecisionSource: presentValue(
+				f.authorityDecisionSource,
+				"declared_absent",
+			),
 			authorityApprovalRequests: f.authorityApprovalRequests,
 			approvalEvaluations: f.approvalEvaluations,
 			pendingCards: f.pendingCards,
@@ -226,7 +229,10 @@ function projectN01(f: Record<string, unknown>): Record<string, unknown> {
 			terminalExitCode: presentBool(f.terminalExitCode)
 				? (asPresent(f.terminalExitCode).value as number)
 				: 0,
-			terminalState: presentValue(f.terminalObservationState, "declared_absent"),
+			terminalState: presentValue(
+				f.terminalObservationState,
+				"declared_absent",
+			),
 			deliveredFactCount: f.deliveredFactCount,
 			objectiveCompleted: f.objectiveCompleted,
 			rejectionClass: f.rejectionClass,
@@ -237,7 +243,10 @@ function projectN01(f: Record<string, unknown>): Record<string, unknown> {
 			inputShape: f.inputShape,
 			toolCallId: f.toolCallId,
 			modelSubmissions: f.modelSubmissions,
-			validationFeedbackText: presentValue(f.validationFeedbackText, "declared_absent"),
+			validationFeedbackText: presentValue(
+				f.validationFeedbackText,
+				"declared_absent",
+			),
 			operatorPolicy: f.operatorPolicy,
 			terminalOutputs: f.terminalOutputs,
 			receivedInvocations: (f.receivedInvocations as unknown[]).map((r) =>
@@ -251,7 +260,8 @@ function projectN06(f: Record<string, unknown>): Record<string, unknown> {
 	const correlationResult = f.correlationResult as string;
 	return {
 		E: {
-			refusalBoundary: correlationResult === "refused" ? "correlation" : "admitted",
+			refusalBoundary:
+				correlationResult === "refused" ? "correlation" : "admitted",
 			correlationResult,
 			prepareAttempts: f.prepareAttempts,
 			prepareFailures: f.prepareFailures,
@@ -262,7 +272,10 @@ function projectN06(f: Record<string, unknown>): Record<string, unknown> {
 			terminalExitCode: presentBool(f.terminalExitCode)
 				? (asPresent(f.terminalExitCode).value as number)
 				: 0,
-			terminalState: presentValue(f.terminalObservationState, "declared_absent"),
+			terminalState: presentValue(
+				f.terminalObservationState,
+				"declared_absent",
+			),
 			deliveredToolResultCount: f.deliveredToolResultCount,
 		},
 		T: {
@@ -443,9 +456,7 @@ const missingOccurrences = declared.filter((k) => !admittedSet.has(k));
 const extraOccurrences = [...admittedSet].filter((k) => !declaredSet.has(k));
 const duplicateOccurrenceKeys = [
 	...new Set(
-		rawRows
-			.map((r) => r.key)
-			.filter((k, idx, arr) => arr.indexOf(k) !== idx),
+		rawRows.map((r) => r.key).filter((k, idx, arr) => arr.indexOf(k) !== idx),
 	),
 ];
 
@@ -479,19 +490,25 @@ for (const r of rawRows) {
 		const bag = fld.class === "E" ? E : fld.class === "T" ? T : null;
 		if (bag === null) continue;
 		if (!(fld.name in bag)) {
-			projectionErrors.push(`${r.key}: declared ${fld.class} field ${fld.name} missing from the projection`);
+			projectionErrors.push(
+				`${r.key}: declared ${fld.class} field ${fld.name} missing from the projection`,
+			);
 		}
 	}
 	for (const name of Object.keys(E)) {
 		const d = decl.fields.find((x) => x.name === name);
 		if (d === undefined || d.class !== "E") {
-			projectionErrors.push(`${r.key}: projected E field ${name} is not declared E`);
+			projectionErrors.push(
+				`${r.key}: projected E field ${name} is not declared E`,
+			);
 		}
 	}
 	for (const name of Object.keys(T)) {
 		const d = decl.fields.find((x) => x.name === name);
 		if (d === undefined || d.class !== "T") {
-			projectionErrors.push(`${r.key}: projected T field ${name} is not declared T`);
+			projectionErrors.push(
+				`${r.key}: projected T field ${name} is not declared T`,
+			);
 		}
 	}
 	projected.push({ key: r.key, family: decl.family, E, T });
@@ -539,7 +556,10 @@ for (const p of projected) {
 		}
 		const oracleValue = oracle.get(id);
 		eChecked += 1;
-		if (typeof runtimeValue !== typeof oracleValue || runtimeValue !== oracleValue) {
+		if (
+			typeof runtimeValue !== typeof oracleValue ||
+			runtimeValue !== oracleValue
+		) {
 			eMismatches.push(
 				`${p.key}.${fld.name}: runtime ${JSON.stringify(runtimeValue)} != oracle ${JSON.stringify(oracleValue)}`,
 			);
@@ -553,7 +573,10 @@ const declaredECount = manifest.occurrences.reduce(
 const oracleExtraRows = [...oracle.keys()].filter((id) => {
 	const [key, field] = id.split("\u0000");
 	const decl = manifest.occurrences.find((o) => o.key === key);
-	return decl === undefined || !decl.fields.some((f) => f.name === field && f.class === "E");
+	return (
+		decl === undefined ||
+		!decl.fields.some((f) => f.name === field && f.class === "E")
+	);
 });
 
 // ---------------------------------------------------------------------------
@@ -579,11 +602,15 @@ for (const p of projected) {
 		tChecked += 1;
 		const v = p.T[fld.name];
 		if (v === undefined || v === null) {
-			tErrors.push(`${p.key}.${fld.name}: required T observation is null/absent`);
+			tErrors.push(
+				`${p.key}.${fld.name}: required T observation is null/absent`,
+			);
 			continue;
 		}
 		if (!typeOk(v, fld.type)) {
-			tErrors.push(`${p.key}.${fld.name}: type ${typeof v} != declared ${fld.type}`);
+			tErrors.push(
+				`${p.key}.${fld.name}: type ${typeof v} != declared ${fld.type}`,
+			);
 		}
 	}
 }
@@ -595,7 +622,9 @@ const toolCallIdDuplicates = toolCallIds.filter(
 	(k, idx, arr) => arr.indexOf(k) !== idx,
 );
 if (toolCallIdDuplicates.length > 0) {
-	tErrors.push(`duplicate toolCallId identities: ${toolCallIdDuplicates.join(",")}`);
+	tErrors.push(
+		`duplicate toolCallId identities: ${toolCallIdDuplicates.join(",")}`,
+	);
 }
 const declaredTCount = manifest.occurrences.reduce(
 	(n, o) => n + o.fields.filter((f) => f.class === "T").length,
@@ -643,7 +672,8 @@ function call(rel: string, subject: string, args: unknown[]) {
 }
 
 const get = (key: string, field: string): unknown => obs.get(key)?.E[field];
-const getRaw = (key: string, field: string): unknown => obs.get(key)?.raw[field];
+const getRaw = (key: string, field: string): unknown =>
+	obs.get(key)?.raw[field];
 const keysOf = (family: string): string[] =>
 	manifest.occurrences.filter((o) => o.family === family).map((o) => o.key);
 
@@ -845,11 +875,19 @@ const relStarted = Date.now();
 const relationsSkipCause: string[] = [];
 if (process.env.C8_FORCE_RELATIONS !== "1") {
 	if (admissionErrors.length > 0) relationsSkipCause.push("raw-admission");
-	if (missingOccurrences.length > 0 || extraOccurrences.length > 0 || duplicateOccurrenceKeys.length > 0) {
+	if (
+		missingOccurrences.length > 0 ||
+		extraOccurrences.length > 0 ||
+		duplicateOccurrenceKeys.length > 0
+	) {
 		relationsSkipCause.push("occurrence-roster");
 	}
 	if (projectionErrors.length > 0) relationsSkipCause.push("projection");
-	if (oracleErrors.length > 0 || eMismatches.length > 0 || oracleExtraRows.length > 0) {
+	if (
+		oracleErrors.length > 0 ||
+		eMismatches.length > 0 ||
+		oracleExtraRows.length > 0
+	) {
 		relationsSkipCause.push("declaredE");
 	}
 	if (tErrors.length > 0) relationsSkipCause.push("declaredT");
@@ -866,9 +904,7 @@ const relChild =
 const relElapsedMs = Date.now() - relStarted;
 const relStdout = relChild?.stdout ?? "";
 const relStderr = relChild?.stderr ?? "";
-const relLines = relStdout
-	.split("\n")
-	.filter((l) => l.trim().startsWith("{"));
+const relLines = relStdout.split("\n").filter((l) => l.trim().startsWith("{"));
 const relRows = new Map<string, boolean>();
 const relMalformed: string[] = [];
 for (const line of relLines) {
@@ -877,7 +913,11 @@ for (const line of relLines) {
 		relMalformed.push(`relation row malformed: ${p.error}`);
 		continue;
 	}
-	const v = p.value as { relation?: unknown; subject?: unknown; value?: unknown };
+	const v = p.value as {
+		relation?: unknown;
+		subject?: unknown;
+		value?: unknown;
+	};
 	if (
 		typeof v.relation !== "string" ||
 		typeof v.subject !== "string" ||
@@ -1016,15 +1056,8 @@ const verdict = {
 		declaredV &&
 		declaredT,
 };
-if (OUT !== undefined && OUT !== "") writeFileSync(OUT, `${JSON.stringify(verdict, null, 1)}\n`, "utf8");
+if (OUT !== undefined && OUT !== "")
+	writeFileSync(OUT, `${JSON.stringify(verdict, null, 1)}\n`, "utf8");
 console.log(JSON.stringify(verdict.contracts, null, 1));
 console.log(`PASS=${verdict.PASS}`);
 process.exit(verdict.PASS ? 0 : 1);
-
-
-
-
-
-
-
-

@@ -47,7 +47,8 @@ let malformed = 0;
 for (const line of rowLines) {
 	try {
 		const r = JSON.parse(line) as { key?: unknown; field?: unknown };
-		if (typeof r.key !== "string" || typeof r.field !== "string") malformed += 1;
+		if (typeof r.key !== "string" || typeof r.field !== "string")
+			malformed += 1;
 		else keys.add(r.key);
 	} catch {
 		malformed += 1;
@@ -58,7 +59,8 @@ const receipt = {
 	act: "ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01",
 	kind: "compiled-dafny-oracle-c8",
 	childCommand: `dafny ${argv.join(" ")}`,
-	route: "dafny run --target:py (actual compiled Python child, --main-method C8Oracle)",
+	route:
+		"dafny run --target:py (actual compiled Python child, --main-method C8Oracle)",
 	executable: "dafny",
 	argv,
 	exit: child.status,
