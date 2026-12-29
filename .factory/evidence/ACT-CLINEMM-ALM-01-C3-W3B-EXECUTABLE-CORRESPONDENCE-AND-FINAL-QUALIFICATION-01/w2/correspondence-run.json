@@ -1,0 +1,665 @@
+{
+  "act": "ACT-CLINEMM-ALM-01-C3-W3B-EXECUTABLE-CORRESPONDENCE-AND-FINAL-QUALIFICATION-01",
+  "workItem": "c3-correspondence",
+  "subject": {
+    "commit": "329751d740cd1e5370257bc8bcb82498bf0b5506",
+    "tree": "108be93b5d9f803c8ee52505726d131a627ce8bd"
+  },
+  "toolchain": {
+    "dafny": {
+      "command": "dafny --version",
+      "exit": 0,
+      "version": "4.11.0"
+    },
+    "bun": {
+      "command": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun --version",
+      "exit": 0,
+      "version": "1.4.4"
+    },
+    "node": {
+      "command": "process.version",
+      "version": "v26.3.0"
+    }
+  },
+  "frozenAnchors": [
+    {
+      "id": "manifest",
+      "path": "tools/formal-verification/verification/alm01c2.correspondence.manifest.json",
+      "expectedSha256": "46f16e2ea3b291c86ade03f03c0876269e563c2687a756ae7c3c7151273291ae",
+      "worktreeSha256": "46f16e2ea3b291c86ade03f03c0876269e563c2687a756ae7c3c7151273291ae",
+      "committedBlobSha256": "46f16e2ea3b291c86ade03f03c0876269e563c2687a756ae7c3c7151273291ae",
+      "matchesFrozen": true,
+      "worktreeEqualsCommitted": true
+    },
+    {
+      "id": "model",
+      "path": "tools/formal-verification/verification/alm01c2.receiving-consent.dfy",
+      "expectedSha256": "efc1cbb431931cd7bddb7b7056d26dcf3e50837b740cecb8d371df52bbdfa550",
+      "worktreeSha256": "efc1cbb431931cd7bddb7b7056d26dcf3e50837b740cecb8d371df52bbdfa550",
+      "committedBlobSha256": "efc1cbb431931cd7bddb7b7056d26dcf3e50837b740cecb8d371df52bbdfa550",
+      "matchesFrozen": true,
+      "worktreeEqualsCommitted": true
+    },
+    {
+      "id": "harness",
+      "path": "tools/formal-verification/verification/alm01c2.correspondence-harness.dfy",
+      "expectedSha256": "a908308692a3acf945be2f7da683aaece24f8eec169aba4374784db595c2ab8b",
+      "worktreeSha256": "a908308692a3acf945be2f7da683aaece24f8eec169aba4374784db595c2ab8b",
+      "committedBlobSha256": "a908308692a3acf945be2f7da683aaece24f8eec169aba4374784db595c2ab8b",
+      "matchesFrozen": true,
+      "worktreeEqualsCommitted": true
+    },
+    {
+      "id": "learnAdmission",
+      "path": "tools/formal-verification/verification/alm01c1.learn-admission.dfy",
+      "expectedSha256": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7",
+      "worktreeSha256": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7",
+      "committedBlobSha256": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7",
+      "matchesFrozen": true,
+      "worktreeEqualsCommitted": true
+    },
+    {
+      "id": "c2OracleRows",
+      "path": ".factory/evidence/ACT-CLINEMM-ALM-01-C2-EXACT-RECEIVING-CAPABILITY-AND-INFORMED-CONSENT-CLOSURE-01/w3/oracle-rows.txt",
+      "expectedSha256": "0008d781a7dc04c0c0a0ba3fdf1df5bca4965cadb5ad229bb0b9a89dd1c3236d",
+      "worktreeSha256": "0008d781a7dc04c0c0a0ba3fdf1df5bca4965cadb5ad229bb0b9a89dd1c3236d",
+      "committedBlobSha256": "0008d781a7dc04c0c0a0ba3fdf1df5bca4965cadb5ad229bb0b9a89dd1c3236d",
+      "matchesFrozen": true,
+      "worktreeEqualsCommitted": true
+    }
+  ],
+  "subjects": [
+    {
+      "path": "tools/formal-verification/verification/alm01c2.correspondence.manifest.json",
+      "worktreeSha256": "46f16e2ea3b291c86ade03f03c0876269e563c2687a756ae7c3c7151273291ae",
+      "committedBlobSha256": "46f16e2ea3b291c86ade03f03c0876269e563c2687a756ae7c3c7151273291ae",
+      "worktreeEqualsCommitted": true
+    },
+    {
+      "path": "tools/formal-verification/verification/alm01c2.receiving-consent.dfy",
+      "worktreeSha256": "efc1cbb431931cd7bddb7b7056d26dcf3e50837b740cecb8d371df52bbdfa550",
+      "committedBlobSha256": "efc1cbb431931cd7bddb7b7056d26dcf3e50837b740cecb8d371df52bbdfa550",
+      "worktreeEqualsCommitted": true
+    },
+    {
+      "path": "tools/formal-verification/verification/alm01c2.correspondence-harness.dfy",
+      "worktreeSha256": "a908308692a3acf945be2f7da683aaece24f8eec169aba4374784db595c2ab8b",
+      "committedBlobSha256": "a908308692a3acf945be2f7da683aaece24f8eec169aba4374784db595c2ab8b",
+      "worktreeEqualsCommitted": true
+    },
+    {
+      "path": "tools/formal-verification/verification/alm01c1.learn-admission.dfy",
+      "worktreeSha256": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7",
+      "committedBlobSha256": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7",
+      "worktreeEqualsCommitted": true
+    },
+    {
+      "path": "tools/formal-verification/verification/alm01c3.correspondence.interpretation.json",
+      "worktreeSha256": "7bfabd26c4d262bd267e28aae9e6debe5e586cb67198928645afbdb86fd119b3",
+      "committedBlobSha256": "7bfabd26c4d262bd267e28aae9e6debe5e586cb67198928645afbdb86fd119b3",
+      "worktreeEqualsCommitted": true
+    },
+    {
+      "path": "tools/formal-verification/verification/alm01c2.correspondence.ts",
+      "worktreeSha256": "5e04d0dd7fe8b755add7721cadc9db8f20b14a26c2ecdffd1db1c34f9dae6601",
+      "committedBlobSha256": "5e04d0dd7fe8b755add7721cadc9db8f20b14a26c2ecdffd1db1c34f9dae6601",
+      "worktreeEqualsCommitted": true
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/alm01c2.w3.correspondence.test.ts",
+      "worktreeSha256": "8bde0a925b7c9c8b7363b9cdb8776f170da234049b5388ca612e226d78f6beaf",
+      "committedBlobSha256": "8bde0a925b7c9c8b7363b9cdb8776f170da234049b5388ca612e226d78f6beaf",
+      "worktreeEqualsCommitted": true
+    },
+    {
+      "path": "tools/formal-verification/verification/alm01c3.correspondence-run.ts",
+      "worktreeSha256": "3e889c9c566c7daf71974fc9e2fb74e9ddd5932b12eae26ba5bf80e976679bcf",
+      "committedBlobSha256": "3e889c9c566c7daf71974fc9e2fb74e9ddd5932b12eae26ba5bf80e976679bcf",
+      "worktreeEqualsCommitted": true
+    }
+  ],
+  "children": [
+    {
+      "kind": "formal-verify",
+      "command": "dafny verify tools/formal-verification/verification/alm01c2.receiving-consent.dfy",
+      "cwd": ".",
+      "epochMs": 1798575777885,
+      "elapsedMs": 1751,
+      "exit": 0,
+      "signal": null,
+      "error": null,
+      "stdoutSha256": "6bb5a8c87489a71585a91a06b62a1a1d739ee3c7b04567709fa25b5d49ff91bb",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdoutBytes": 60,
+      "stderrBytes": 0,
+      "stdoutFile": "formal-verify.stdout.txt",
+      "stderrFile": "formal-verify.stderr.txt",
+      "verified": 35,
+      "errors": 0,
+      "zeroErrors": true
+    },
+    {
+      "kind": "formal-audit",
+      "command": "dafny audit tools/formal-verification/verification/alm01c2.receiving-consent.dfy",
+      "cwd": ".",
+      "epochMs": 1798575779636,
+      "elapsedMs": 859,
+      "exit": 0,
+      "signal": null,
+      "error": null,
+      "stdoutSha256": "c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdoutBytes": 93,
+      "stderrBytes": 0,
+      "stdoutFile": "formal-audit.stdout.txt",
+      "findings": 0,
+      "zeroFindings": true
+    },
+    {
+      "kind": "oracle-rows",
+      "command": "dafny run --target:py tools/formal-verification/verification/alm01c2.correspondence-harness.dfy",
+      "cwd": ".",
+      "epochMs": 1798575780496,
+      "elapsedMs": 1319,
+      "exit": 0,
+      "signal": null,
+      "error": null,
+      "stdoutSha256": "6859e7a2e9b6662af7393c38e608d04896da50948c631007b6a93cff58df7f18",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdoutBytes": 2720,
+      "stderrBytes": 0,
+      "stdoutFile": "oracle-rows-regenerated-full.txt",
+      "regeneratedRows": 21,
+      "sealedRows": 21,
+      "rowsEqualSealed": true,
+      "regeneratedRowsSha256": "0008d781a7dc04c0c0a0ba3fdf1df5bca4965cadb5ad229bb0b9a89dd1c3236d",
+      "generatedOutput": "tools/formal-verification/verification/alm01c2.correspondence-harness-py",
+      "generatedOutputExisted": true,
+      "generatedOutputRemoved": true
+    },
+    {
+      "kind": "real-seam-witness",
+      "command": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun x vitest run --config vitest.config.ts src/sdk/__tests__/alm01c2.w3.correspondence.test.ts",
+      "cwd": "apps/vscode",
+      "epochMs": 1798575781817,
+      "elapsedMs": 8517,
+      "exit": 0,
+      "signal": null,
+      "error": null,
+      "stdoutSha256": "d0afd20e9bffe4312f7bab179f900e042d363347db01149ea2d2a895d55120f7",
+      "stderrSha256": "0857b74252d9b9db85906b385de3754773a9753e01ea7c6aa6481a0f0f425dad",
+      "stdoutBytes": 17479,
+      "stderrBytes": 702,
+      "stdoutFile": "capture-stdout.txt",
+      "stderrFile": "capture-stderr.txt",
+      "taggedEmissions": 21,
+      "uniqueTags": 21,
+      "tags": [
+        "e1",
+        "e2-enforce",
+        "e2-learn",
+        "e3-direct",
+        "e3-foreign",
+        "e3-unconfirmed",
+        "e4-owner",
+        "e4-generation",
+        "e4-cancel",
+        "e4-aba",
+        "e5-root",
+        "e5-network",
+        "e5-entry",
+        "e6-revoke",
+        "e6-aba",
+        "e7-change",
+        "e8-backend",
+        "e8-substitution",
+        "e9-multi",
+        "e10-protected",
+        "e11-honest"
+      ]
+    }
+  ],
+  "comparators": [
+    {
+      "id": "comparator-receipt",
+      "command": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun tools/formal-verification/verification/alm01c2.correspondence.ts --capture .factory/evidence/ACT-CLINEMM-ALM-01-C3-W3B-EXECUTABLE-CORRESPONDENCE-AND-FINAL-QUALIFICATION-01/w2/capture-stdout.txt --controls",
+      "exit": 1,
+      "signal": null,
+      "verdict": "REJECTED",
+      "cause": "e_learn_starts_drift",
+      "detail": "e_learn_starts_drift: E5.entry.learnStarts: oracle=false observed=true (1 mismatch(es) of 105)",
+      "receiptSha256": "20bc1fe76bbec567f554b8f25f06c2933197e9a98e7eebeb90aa55f8a7b9c912",
+      "receiptFile": "comparator-receipt.json",
+      "eFamily": {
+        "keys": 21,
+        "comparisons": 105,
+        "matched": 104,
+        "mismatches": [
+          {
+            "key": "E5.entry",
+            "field": "learnStarts",
+            "oracle": "false",
+            "observed": "true",
+            "cause": "e_learn_starts_drift"
+          }
+        ],
+        "cause": "e_learn_starts_drift"
+      },
+      "controlsTotal": 16,
+      "controlsPassed": 16
+    },
+    {
+      "id": "comparator-v3-control-enabled",
+      "command": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun tools/formal-verification/verification/alm01c2.correspondence.ts --capture .factory/evidence/ACT-CLINEMM-ALM-01-C3-W3B-EXECUTABLE-CORRESPONDENCE-AND-FINAL-QUALIFICATION-01/w2/control-v3-capture.txt",
+      "exit": 1,
+      "signal": null,
+      "verdict": "REJECTED",
+      "cause": "e_learn_starts_drift",
+      "detail": "e_learn_starts_drift: E5.entry.learnStarts: oracle=false observed=true (1 mismatch(es) of 105)",
+      "receiptSha256": "04a889874935738bed3bd7efdf81aba4cf96f212ff70fd27cad5b9d84b963d5f",
+      "receiptFile": "comparator-v3-control-enabled.json",
+      "eFamily": {
+        "keys": 21,
+        "comparisons": 105,
+        "matched": 104,
+        "mismatches": [
+          {
+            "key": "E5.entry",
+            "field": "learnStarts",
+            "oracle": "false",
+            "observed": "true",
+            "cause": "e_learn_starts_drift"
+          }
+        ],
+        "cause": "e_learn_starts_drift"
+      }
+    },
+    {
+      "id": "comparator-v3-control-disabled-v3",
+      "command": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun tools/formal-verification/verification/alm01c2.correspondence.ts --capture .factory/evidence/ACT-CLINEMM-ALM-01-C3-W3B-EXECUTABLE-CORRESPONDENCE-AND-FINAL-QUALIFICATION-01/w2/control-v3-capture.txt --disable V3",
+      "exit": 1,
+      "signal": null,
+      "verdict": "REJECTED",
+      "cause": "e_learn_starts_drift",
+      "detail": "e_learn_starts_drift: E5.entry.learnStarts: oracle=false observed=true (1 mismatch(es) of 105)",
+      "receiptSha256": "100c424b6291442def82dd3c47ac2992ebb5d9f55919543a75078f55cf5931d1",
+      "receiptFile": "comparator-v3-control-disabled-v3.json",
+      "eFamily": {
+        "keys": 21,
+        "comparisons": 105,
+        "matched": 104,
+        "mismatches": [
+          {
+            "key": "E5.entry",
+            "field": "learnStarts",
+            "oracle": "false",
+            "observed": "true",
+            "cause": "e_learn_starts_drift"
+          }
+        ],
+        "cause": "e_learn_starts_drift"
+      }
+    },
+    {
+      "id": "comparator-v3-control-restored",
+      "command": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun tools/formal-verification/verification/alm01c2.correspondence.ts --capture .factory/evidence/ACT-CLINEMM-ALM-01-C3-W3B-EXECUTABLE-CORRESPONDENCE-AND-FINAL-QUALIFICATION-01/w2/control-v3-capture.txt",
+      "exit": 1,
+      "signal": null,
+      "verdict": "REJECTED",
+      "cause": "e_learn_starts_drift",
+      "detail": "e_learn_starts_drift: E5.entry.learnStarts: oracle=false observed=true (1 mismatch(es) of 105)",
+      "receiptSha256": "04a889874935738bed3bd7efdf81aba4cf96f212ff70fd27cad5b9d84b963d5f",
+      "receiptFile": "comparator-v3-control-restored.json",
+      "eFamily": {
+        "keys": 21,
+        "comparisons": 105,
+        "matched": 104,
+        "mismatches": [
+          {
+            "key": "E5.entry",
+            "field": "learnStarts",
+            "oracle": "false",
+            "observed": "true",
+            "cause": "e_learn_starts_drift"
+          }
+        ],
+        "cause": "e_learn_starts_drift"
+      }
+    }
+  ],
+  "qualifying": {
+    "verdict": "REJECTED",
+    "cause": "e_learn_starts_drift",
+    "detail": "e_learn_starts_drift: E5.entry.learnStarts: oracle=false observed=true (1 mismatch(es) of 105)",
+    "eFamily": {
+      "keys": 21,
+      "comparisons": 105,
+      "matched": 104,
+      "mismatches": [
+        {
+          "key": "E5.entry",
+          "field": "learnStarts",
+          "oracle": "false",
+          "observed": "true",
+          "cause": "e_learn_starts_drift"
+        }
+      ],
+      "cause": "e_learn_starts_drift"
+    },
+    "vFamily": [
+      {
+        "id": "V1",
+        "applicable": 5,
+        "cause": null,
+        "detail": null
+      },
+      {
+        "id": "V2",
+        "applicable": 21,
+        "cause": null,
+        "detail": null
+      },
+      {
+        "id": "V3",
+        "applicable": 7,
+        "cause": null,
+        "detail": null
+      },
+      {
+        "id": "V4",
+        "applicable": 4,
+        "cause": null,
+        "detail": null
+      }
+    ],
+    "tFamily": {
+      "checks": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "cause": null
+    },
+    "controls": [
+      {
+        "id": "e_confirm_admitted_drift",
+        "expectedCause": "e_confirm_admitted_drift",
+        "rejected": true,
+        "cause": "e_confirm_admitted_drift",
+        "causes": [
+          "e_confirm_admitted_drift"
+        ],
+        "passed": true,
+        "detail": "e_confirm_admitted_drift: E1.confirmAdmitted: oracle=true observed=false (2 mismatch(es) of 105)"
+      },
+      {
+        "id": "e_preview_authority_drift",
+        "expectedCause": "e_preview_authority_drift",
+        "rejected": true,
+        "cause": "e_preview_authority_drift",
+        "causes": [
+          "e_preview_authority_drift"
+        ],
+        "passed": true,
+        "detail": "e_preview_authority_drift: E1.previewAuthority: oracle=false observed=true (2 mismatch(es) of 105)"
+      },
+      {
+        "id": "e_learn_starts_drift",
+        "expectedCause": "e_learn_starts_drift",
+        "rejected": true,
+        "cause": "e_learn_starts_drift",
+        "causes": [
+          "e_learn_starts_drift",
+          "v1_final_guard"
+        ],
+        "passed": true,
+        "detail": "e_learn_starts_drift: E2.enforce.learnStarts: oracle=false observed=true (2 mismatch(es) of 105)"
+      },
+      {
+        "id": "e_cleanup_required_drift",
+        "expectedCause": "e_cleanup_required_drift",
+        "rejected": true,
+        "cause": "e_cleanup_required_drift",
+        "causes": [
+          "e_cleanup_required_drift"
+        ],
+        "passed": true,
+        "detail": "e_cleanup_required_drift: E1.cleanupRequired: oracle=false observed=true (2 mismatch(es) of 105)"
+      },
+      {
+        "id": "v1_final_guard",
+        "expectedCause": "v1_final_guard",
+        "rejected": true,
+        "cause": "e_learn_starts_drift",
+        "causes": [
+          "e_learn_starts_drift",
+          "v1_final_guard"
+        ],
+        "passed": true,
+        "detail": "e_learn_starts_drift: E5.entry.learnStarts: oracle=false observed=true (1 mismatch(es) of 105)"
+      },
+      {
+        "id": "v2_at_most_once",
+        "expectedCause": "v2_at_most_once",
+        "rejected": true,
+        "cause": "e_learn_starts_drift",
+        "causes": [
+          "e_learn_starts_drift",
+          "v2_at_most_once",
+          "t4_measurement"
+        ],
+        "passed": true,
+        "detail": "e_learn_starts_drift: E5.entry.learnStarts: oracle=false observed=true (1 mismatch(es) of 105)"
+      },
+      {
+        "id": "v3_start_after_refusal",
+        "expectedCause": "v3_start_after_refusal",
+        "rejected": true,
+        "cause": "e_learn_starts_drift",
+        "causes": [
+          "e_learn_starts_drift",
+          "v3_start_after_refusal"
+        ],
+        "passed": true,
+        "detail": "e_learn_starts_drift: E5.entry.learnStarts: oracle=false observed=true (1 mismatch(es) of 105)"
+      },
+      {
+        "id": "v4_cleanup_missing",
+        "expectedCause": "v4_cleanup_missing",
+        "rejected": true,
+        "cause": "e_learn_starts_drift",
+        "causes": [
+          "e_learn_starts_drift",
+          "v4_cleanup_missing"
+        ],
+        "passed": true,
+        "detail": "e_learn_starts_drift: E5.entry.learnStarts: oracle=false observed=true (1 mismatch(es) of 105)"
+      },
+      {
+        "id": "duplicate_json_key",
+        "expectedCause": "duplicate_json_key",
+        "rejected": true,
+        "cause": "duplicate_json_key",
+        "causes": [
+          "duplicate_json_key"
+        ],
+        "passed": true,
+        "detail": "duplicate_json_key: duplicate key provenance"
+      },
+      {
+        "id": "foreign_subject",
+        "expectedCause": "foreign_subject",
+        "rejected": true,
+        "cause": "foreign_subject",
+        "causes": [
+          "foreign_subject",
+          "e_learn_starts_drift"
+        ],
+        "passed": true,
+        "detail": "foreign_subject: actual 329751d740cd/108be93b5d9f declared 029751d740cd/108be93b5d9f"
+      },
+      {
+        "id": "missing_field",
+        "expectedCause": "missing_field",
+        "rejected": true,
+        "cause": "missing_field",
+        "causes": [
+          "missing_field"
+        ],
+        "passed": true,
+        "detail": "missing_field: row:e1: missing field entryTraces"
+      },
+      {
+        "id": "extra_field",
+        "expectedCause": "extra_field",
+        "rejected": true,
+        "cause": "extra_field",
+        "causes": [
+          "extra_field"
+        ],
+        "passed": true,
+        "detail": "extra_field: row:e1: unexpected field unexpectedField"
+      },
+      {
+        "id": "type_mismatch",
+        "expectedCause": "type_mismatch",
+        "rejected": true,
+        "cause": "type_mismatch",
+        "causes": [
+          "type_mismatch"
+        ],
+        "passed": true,
+        "detail": "type_mismatch: row:e1.learnStarts: expected boolean"
+      },
+      {
+        "id": "child_nonzero",
+        "expectedCause": "child_nonzero",
+        "rejected": true,
+        "cause": "child_nonzero",
+        "causes": [
+          "child_nonzero",
+          "e_learn_starts_drift"
+        ],
+        "passed": true,
+        "detail": "capture child exit=1"
+      },
+      {
+        "id": "entry_identity_foreign",
+        "expectedCause": "entry_identity_foreign",
+        "rejected": true,
+        "cause": "e_learn_starts_drift",
+        "causes": [
+          "e_learn_starts_drift",
+          "entry_identity_foreign"
+        ],
+        "passed": true,
+        "detail": "e_learn_starts_drift: E5.entry.learnStarts: oracle=false observed=true (1 mismatch(es) of 105)"
+      },
+      {
+        "id": "partial_emission",
+        "expectedCause": "partial_emission",
+        "rejected": true,
+        "cause": "partial_emission",
+        "causes": [
+          "partial_emission"
+        ],
+        "passed": true,
+        "detail": "partial_emission: capture is missing the frozen tag e11-honest"
+      }
+    ],
+    "controlsTotal": 16,
+    "controlsPassed": 16,
+    "necessityInComparator": {
+      "disabledGuard": "V3",
+      "control": "v3_start_after_refusal",
+      "scope": "the V3 relation, isolated from the other V relations",
+      "withGuard": "v3_start_after_refusal",
+      "withoutGuard": "admitted",
+      "afterRestore": "v3_start_after_refusal",
+      "otherVRelationsWhenEnabled": {
+        "V1": null,
+        "V2": null,
+        "V4": null
+      },
+      "otherVRelationsWhenDisabled": {
+        "V1": null,
+        "V2": null,
+        "V4": null
+      },
+      "fullPathCauseWhenEnabled": "e_learn_starts_drift",
+      "fullPathCauseWhenDisabled": "e_learn_starts_drift",
+      "otherFamiliesMaskTheControl": true,
+      "discriminated": true
+    }
+  },
+  "guardNecessityAblation": {
+    "disabledGuard": "V3",
+    "control": "v3_start_after_refusal",
+    "controlCapture": "control-v3-capture.txt",
+    "mutation": "e5-root.fixtureStarts = 1 (pre-prepare refused single-entry row: no prepareSucceeded, no V4 overlap)",
+    "cliChildren": {
+      "enabled": {
+        "exit": 1,
+        "verdict": "REJECTED",
+        "cause": "e_learn_starts_drift"
+      },
+      "disabledV3": {
+        "exit": 1,
+        "verdict": "REJECTED",
+        "cause": "e_learn_starts_drift"
+      },
+      "restored": {
+        "exit": 1,
+        "verdict": "REJECTED",
+        "cause": "e_learn_starts_drift"
+      },
+      "note": "Each CLI child evaluates the WHOLE comparator over the mutated capture. Because the qualifying capture itself carries the pre-existing E5.entry residual, the E family is the first cause in every CLI child; the V3 relation is read from the comparator's per-family assessment below."
+    },
+    "inComparator": {
+      "disabledGuard": "V3",
+      "control": "v3_start_after_refusal",
+      "scope": "the V3 relation, isolated from the other V relations",
+      "withGuard": "v3_start_after_refusal",
+      "withoutGuard": "admitted",
+      "afterRestore": "v3_start_after_refusal",
+      "otherVRelationsWhenEnabled": {
+        "V1": null,
+        "V2": null,
+        "V4": null
+      },
+      "otherVRelationsWhenDisabled": {
+        "V1": null,
+        "V2": null,
+        "V4": null
+      },
+      "fullPathCauseWhenEnabled": "e_learn_starts_drift",
+      "fullPathCauseWhenDisabled": "e_learn_starts_drift",
+      "otherFamiliesMaskTheControl": true,
+      "discriminated": true
+    },
+    "comparatorSourceUnchanged": true,
+    "comparatorSourceSha256": "5e04d0dd7fe8b755add7721cadc9db8f20b14a26c2ecdffd1db1c34f9dae6601",
+    "discriminated": true
+  },
+  "formalRenewal": {
+    "verify": {
+      "exit": 0,
+      "verified": 35,
+      "errors": 0,
+      "zeroErrors": true
+    },
+    "audit": {
+      "exit": 0,
+      "findings": 0,
+      "zeroFindings": true
+    },
+    "oracleRows": {
+      "exit": 0,
+      "regeneratedRows": 21,
+      "sealedRows": 21,
+      "rowsEqualSealed": true,
+      "regeneratedRowsSha256": "0008d781a7dc04c0c0a0ba3fdf1df5bca4965cadb5ad229bb0b9a89dd1c3236d"
+    }
+  }
+}

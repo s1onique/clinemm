@@ -1,0 +1,319 @@
+{
+  "tool": "alm01c2.correspondence.ts",
+  "act": "ACT-CLINEMM-ALM-01-C3-W3B-EXECUTABLE-CORRESPONDENCE-AND-FINAL-QUALIFICATION-01",
+  "subject": {
+    "commit": "329751d740cd1e5370257bc8bcb82498bf0b5506",
+    "tree": "108be93b5d9f803c8ee52505726d131a627ce8bd"
+  },
+  "declaredSubject": {
+    "commit": "329751d740cd1e5370257bc8bcb82498bf0b5506",
+    "tree": "108be93b5d9f803c8ee52505726d131a627ce8bd"
+  },
+  "inputs": {
+    "manifestSha256": "46f16e2ea3b291c86ade03f03c0876269e563c2687a756ae7c3c7151273291ae",
+    "interpretationSha256": "7bfabd26c4d262bd267e28aae9e6debe5e586cb67198928645afbdb86fd119b3",
+    "oracleSha256": "0008d781a7dc04c0c0a0ba3fdf1df5bca4965cadb5ad229bb0b9a89dd1c3236d",
+    "captureSha256": "d0afd20e9bffe4312f7bab179f900e042d363347db01149ea2d2a895d55120f7"
+  },
+  "childExit": 0,
+  "disabledGuards": [],
+  "eFamily": {
+    "keys": 21,
+    "comparisons": 105,
+    "matched": 104,
+    "mismatches": [
+      {
+        "key": "E5.entry",
+        "field": "learnStarts",
+        "oracle": "false",
+        "observed": "true",
+        "cause": "e_learn_starts_drift"
+      }
+    ],
+    "cause": "e_learn_starts_drift"
+  },
+  "vFamily": [
+    {
+      "id": "V1",
+      "applicable": 5,
+      "cause": null,
+      "detail": null
+    },
+    {
+      "id": "V2",
+      "applicable": 21,
+      "cause": null,
+      "detail": null
+    },
+    {
+      "id": "V3",
+      "applicable": 7,
+      "cause": null,
+      "detail": null
+    },
+    {
+      "id": "V4",
+      "applicable": 4,
+      "cause": null,
+      "detail": null
+    }
+  ],
+  "tFamily": {
+    "checks": [
+      "T1",
+      "T2",
+      "T3",
+      "T4"
+    ],
+    "cause": null
+  },
+  "families": {
+    "childExit": null,
+    "decode": null,
+    "e": "e_learn_starts_drift",
+    "v": [
+      {
+        "id": "V1",
+        "cause": null
+      },
+      {
+        "id": "V2",
+        "cause": null
+      },
+      {
+        "id": "V3",
+        "cause": null
+      },
+      {
+        "id": "V4",
+        "cause": null
+      }
+    ],
+    "t": null
+  },
+  "checked": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "controls": [
+    {
+      "id": "e_confirm_admitted_drift",
+      "expectedCause": "e_confirm_admitted_drift",
+      "rejected": true,
+      "cause": "e_confirm_admitted_drift",
+      "causes": [
+        "e_confirm_admitted_drift"
+      ],
+      "passed": true,
+      "detail": "e_confirm_admitted_drift: E1.confirmAdmitted: oracle=true observed=false (2 mismatch(es) of 105)"
+    },
+    {
+      "id": "e_preview_authority_drift",
+      "expectedCause": "e_preview_authority_drift",
+      "rejected": true,
+      "cause": "e_preview_authority_drift",
+      "causes": [
+        "e_preview_authority_drift"
+      ],
+      "passed": true,
+      "detail": "e_preview_authority_drift: E1.previewAuthority: oracle=false observed=true (2 mismatch(es) of 105)"
+    },
+    {
+      "id": "e_learn_starts_drift",
+      "expectedCause": "e_learn_starts_drift",
+      "rejected": true,
+      "cause": "e_learn_starts_drift",
+      "causes": [
+        "e_learn_starts_drift",
+        "v1_final_guard"
+      ],
+      "passed": true,
+      "detail": "e_learn_starts_drift: E2.enforce.learnStarts: oracle=false observed=true (2 mismatch(es) of 105)"
+    },
+    {
+      "id": "e_cleanup_required_drift",
+      "expectedCause": "e_cleanup_required_drift",
+      "rejected": true,
+      "cause": "e_cleanup_required_drift",
+      "causes": [
+        "e_cleanup_required_drift"
+      ],
+      "passed": true,
+      "detail": "e_cleanup_required_drift: E1.cleanupRequired: oracle=false observed=true (2 mismatch(es) of 105)"
+    },
+    {
+      "id": "v1_final_guard",
+      "expectedCause": "v1_final_guard",
+      "rejected": true,
+      "cause": "e_learn_starts_drift",
+      "causes": [
+        "e_learn_starts_drift",
+        "v1_final_guard"
+      ],
+      "passed": true,
+      "detail": "e_learn_starts_drift: E5.entry.learnStarts: oracle=false observed=true (1 mismatch(es) of 105)"
+    },
+    {
+      "id": "v2_at_most_once",
+      "expectedCause": "v2_at_most_once",
+      "rejected": true,
+      "cause": "e_learn_starts_drift",
+      "causes": [
+        "e_learn_starts_drift",
+        "v2_at_most_once",
+        "t4_measurement"
+      ],
+      "passed": true,
+      "detail": "e_learn_starts_drift: E5.entry.learnStarts: oracle=false observed=true (1 mismatch(es) of 105)"
+    },
+    {
+      "id": "v3_start_after_refusal",
+      "expectedCause": "v3_start_after_refusal",
+      "rejected": true,
+      "cause": "e_learn_starts_drift",
+      "causes": [
+        "e_learn_starts_drift",
+        "v3_start_after_refusal"
+      ],
+      "passed": true,
+      "detail": "e_learn_starts_drift: E5.entry.learnStarts: oracle=false observed=true (1 mismatch(es) of 105)"
+    },
+    {
+      "id": "v4_cleanup_missing",
+      "expectedCause": "v4_cleanup_missing",
+      "rejected": true,
+      "cause": "e_learn_starts_drift",
+      "causes": [
+        "e_learn_starts_drift",
+        "v4_cleanup_missing"
+      ],
+      "passed": true,
+      "detail": "e_learn_starts_drift: E5.entry.learnStarts: oracle=false observed=true (1 mismatch(es) of 105)"
+    },
+    {
+      "id": "duplicate_json_key",
+      "expectedCause": "duplicate_json_key",
+      "rejected": true,
+      "cause": "duplicate_json_key",
+      "causes": [
+        "duplicate_json_key"
+      ],
+      "passed": true,
+      "detail": "duplicate_json_key: duplicate key provenance"
+    },
+    {
+      "id": "foreign_subject",
+      "expectedCause": "foreign_subject",
+      "rejected": true,
+      "cause": "foreign_subject",
+      "causes": [
+        "foreign_subject",
+        "e_learn_starts_drift"
+      ],
+      "passed": true,
+      "detail": "foreign_subject: actual 329751d740cd/108be93b5d9f declared 029751d740cd/108be93b5d9f"
+    },
+    {
+      "id": "missing_field",
+      "expectedCause": "missing_field",
+      "rejected": true,
+      "cause": "missing_field",
+      "causes": [
+        "missing_field"
+      ],
+      "passed": true,
+      "detail": "missing_field: row:e1: missing field entryTraces"
+    },
+    {
+      "id": "extra_field",
+      "expectedCause": "extra_field",
+      "rejected": true,
+      "cause": "extra_field",
+      "causes": [
+        "extra_field"
+      ],
+      "passed": true,
+      "detail": "extra_field: row:e1: unexpected field unexpectedField"
+    },
+    {
+      "id": "type_mismatch",
+      "expectedCause": "type_mismatch",
+      "rejected": true,
+      "cause": "type_mismatch",
+      "causes": [
+        "type_mismatch"
+      ],
+      "passed": true,
+      "detail": "type_mismatch: row:e1.learnStarts: expected boolean"
+    },
+    {
+      "id": "child_nonzero",
+      "expectedCause": "child_nonzero",
+      "rejected": true,
+      "cause": "child_nonzero",
+      "causes": [
+        "child_nonzero",
+        "e_learn_starts_drift"
+      ],
+      "passed": true,
+      "detail": "capture child exit=1"
+    },
+    {
+      "id": "entry_identity_foreign",
+      "expectedCause": "entry_identity_foreign",
+      "rejected": true,
+      "cause": "e_learn_starts_drift",
+      "causes": [
+        "e_learn_starts_drift",
+        "entry_identity_foreign"
+      ],
+      "passed": true,
+      "detail": "e_learn_starts_drift: E5.entry.learnStarts: oracle=false observed=true (1 mismatch(es) of 105)"
+    },
+    {
+      "id": "partial_emission",
+      "expectedCause": "partial_emission",
+      "rejected": true,
+      "cause": "partial_emission",
+      "causes": [
+        "partial_emission"
+      ],
+      "passed": true,
+      "detail": "partial_emission: capture is missing the frozen tag e11-honest"
+    }
+  ],
+  "controlsTotal": 16,
+  "controlsPassed": 16,
+  "necessity": {
+    "disabledGuard": "V3",
+    "control": "v3_start_after_refusal",
+    "scope": "the V3 relation, isolated from the other V relations",
+    "withGuard": "v3_start_after_refusal",
+    "withoutGuard": "admitted",
+    "afterRestore": "v3_start_after_refusal",
+    "otherVRelationsWhenEnabled": {
+      "V1": null,
+      "V2": null,
+      "V4": null
+    },
+    "otherVRelationsWhenDisabled": {
+      "V1": null,
+      "V2": null,
+      "V4": null
+    },
+    "fullPathCauseWhenEnabled": "e_learn_starts_drift",
+    "fullPathCauseWhenDisabled": "e_learn_starts_drift",
+    "otherFamiliesMaskTheControl": true,
+    "discriminated": true
+  },
+  "ok": false,
+  "verdict": "REJECTED",
+  "cause": "e_learn_starts_drift",
+  "detail": "e_learn_starts_drift: E5.entry.learnStarts: oracle=false observed=true (1 mismatch(es) of 105)"
+}

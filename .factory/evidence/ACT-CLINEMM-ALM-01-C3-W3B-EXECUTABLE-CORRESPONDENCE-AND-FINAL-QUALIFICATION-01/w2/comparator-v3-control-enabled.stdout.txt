@@ -1,0 +1,107 @@
+{
+  "tool": "alm01c2.correspondence.ts",
+  "act": "ACT-CLINEMM-ALM-01-C3-W3B-EXECUTABLE-CORRESPONDENCE-AND-FINAL-QUALIFICATION-01",
+  "subject": {
+    "commit": "329751d740cd1e5370257bc8bcb82498bf0b5506",
+    "tree": "108be93b5d9f803c8ee52505726d131a627ce8bd"
+  },
+  "declaredSubject": {
+    "commit": "329751d740cd1e5370257bc8bcb82498bf0b5506",
+    "tree": "108be93b5d9f803c8ee52505726d131a627ce8bd"
+  },
+  "inputs": {
+    "manifestSha256": "46f16e2ea3b291c86ade03f03c0876269e563c2687a756ae7c3c7151273291ae",
+    "interpretationSha256": "7bfabd26c4d262bd267e28aae9e6debe5e586cb67198928645afbdb86fd119b3",
+    "oracleSha256": "0008d781a7dc04c0c0a0ba3fdf1df5bca4965cadb5ad229bb0b9a89dd1c3236d",
+    "captureSha256": "d2451136620069d3d3dc5b17d55f9bc93d1da5dba66250c08b6a8a7c0b02b681"
+  },
+  "childExit": 0,
+  "disabledGuards": [],
+  "eFamily": {
+    "keys": 21,
+    "comparisons": 105,
+    "matched": 104,
+    "mismatches": [
+      {
+        "key": "E5.entry",
+        "field": "learnStarts",
+        "oracle": "false",
+        "observed": "true",
+        "cause": "e_learn_starts_drift"
+      }
+    ],
+    "cause": "e_learn_starts_drift"
+  },
+  "vFamily": [
+    {
+      "id": "V1",
+      "applicable": 5,
+      "cause": null,
+      "detail": null
+    },
+    {
+      "id": "V2",
+      "applicable": 21,
+      "cause": null,
+      "detail": null
+    },
+    {
+      "id": "V3",
+      "applicable": null,
+      "cause": "v3_start_after_refusal",
+      "detail": "v3_start_after_refusal: e5-root: Learn admission without a Learn start but fixtureStarts=1"
+    },
+    {
+      "id": "V4",
+      "applicable": 4,
+      "cause": null,
+      "detail": null
+    }
+  ],
+  "tFamily": {
+    "checks": [
+      "T1",
+      "T2",
+      "T3",
+      "T4"
+    ],
+    "cause": null
+  },
+  "families": {
+    "childExit": null,
+    "decode": null,
+    "e": "e_learn_starts_drift",
+    "v": [
+      {
+        "id": "V1",
+        "cause": null
+      },
+      {
+        "id": "V2",
+        "cause": null
+      },
+      {
+        "id": "V3",
+        "cause": "v3_start_after_refusal"
+      },
+      {
+        "id": "V4",
+        "cause": null
+      }
+    ],
+    "t": null
+  },
+  "checked": [
+    "V1",
+    "V2",
+    "V4",
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "ok": false,
+  "verdict": "REJECTED",
+  "cause": "e_learn_starts_drift",
+  "detail": "e_learn_starts_drift: E5.entry.learnStarts: oracle=false observed=true (1 mismatch(es) of 105)"
+}
