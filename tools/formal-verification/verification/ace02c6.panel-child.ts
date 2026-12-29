@@ -49,7 +49,12 @@ if (ROLE === "runtime-core" || ROLE === "runtime-receiving") {
 	};
 	const args = core
 		? ["test", witness]
-		: ["test", "--preload", "./apps/vscode/src/test/bun-test-preload.ts", witness];
+		: [
+				"test",
+				"--preload",
+				"./apps/vscode/src/test/bun-test-preload.ts",
+				witness,
+			];
 	const r = spawnSync(process.execPath, args, {
 		encoding: "utf8",
 		env,
@@ -83,9 +88,7 @@ if (ROLE === "oracle") {
 	);
 	if (r.error) fail(`oracle spawn failed: ${String(r.error)}`);
 	if (r.status !== 0) {
-		fail(
-			`oracle exit ${String(r.status)}: ${(r.stderr ?? "").slice(0, 1200)}`,
-		);
+		fail(`oracle exit ${String(r.status)}: ${(r.stderr ?? "").slice(0, 1200)}`);
 	}
 	// `dafny run` also prints verifier/status lines; the oracle's ROWS are the
 	// emitted JSON objects, one per line. Relay only those.

@@ -17,15 +17,19 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-const ACT = "ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01";
+const ACT =
+	"ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01";
 const EVID = join(".factory/evidence", ACT, "w2");
 const OUT = join(EVID, "panel");
 mkdirSync(OUT, { recursive: true });
 
 const CHILD = "tools/formal-verification/verification/ace02c6.panel-child.ts";
-const C5 = "tools/formal-verification/verification/ace02c5.strict-comparator.ts";
-const C6 = "tools/formal-verification/verification/ace02c6.qualifying-admission.ts";
-const SELF = "tools/formal-verification/verification/ace02c6.panel-qualification.ts";
+const C5 =
+	"tools/formal-verification/verification/ace02c5.strict-comparator.ts";
+const C6 =
+	"tools/formal-verification/verification/ace02c6.qualifying-admission.ts";
+const SELF =
+	"tools/formal-verification/verification/ace02c6.panel-qualification.ts";
 const CORE_WITNESS =
 	"sdk/packages/core/src/extensions/tools/ace02c4.panel-capture.witness.test.ts";
 const RECV_WITNESS =
@@ -36,9 +40,13 @@ const C2INCLUDE =
 	"tools/formal-verification/verification/ace02c2.argv-authorization.dfy";
 const MANIFEST = join(EVID, "ace02c6.manifest.json");
 
-const sha = (b: string | Buffer) => createHash("sha256").update(b).digest("hex");
+const sha = (b: string | Buffer) =>
+	createHash("sha256").update(b).digest("hex");
 const git = (args: string[]) =>
-	spawnSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).stdout.trim();
+	spawnSync("git", args, {
+		encoding: "utf8",
+		maxBuffer: 64 * 1024 * 1024,
+	}).stdout.trim();
 
 const HEAD = git(["rev-parse", "HEAD"]);
 const TREE = git(["rev-parse", "HEAD^{tree}"]);
@@ -55,8 +63,30 @@ const manifestBytes = readFileSync(MANIFEST, "utf8");
 const manifest = JSON.parse(manifestBytes) as {
 	rows: Array<{ key: string; family: string }>;
 };
-const CORE_FAMILIES = ["P01", "P02", "P03", "P04", "N01", "N02", "N03", "N04", "N10", "N02/Q2"];
-const RECV_FAMILIES = ["Q3/P01", "N05", "N06/Q3", "N07", "N08", "N09", "F01", "F02", "F03", "F04"];
+const CORE_FAMILIES = [
+	"P01",
+	"P02",
+	"P03",
+	"P04",
+	"N01",
+	"N02",
+	"N03",
+	"N04",
+	"N10",
+	"N02/Q2",
+];
+const RECV_FAMILIES = [
+	"Q3/P01",
+	"N05",
+	"N06/Q3",
+	"N07",
+	"N08",
+	"N09",
+	"F01",
+	"F02",
+	"F03",
+	"F04",
+];
 const CORE_KEYS = manifest.rows
 	.filter((r) => CORE_FAMILIES.includes(r.family))
 	.map((r) => r.key);
@@ -64,7 +94,11 @@ const RECV_KEYS = manifest.rows
 	.filter((r) => RECV_FAMILIES.includes(r.family))
 	.map((r) => r.key);
 const ORACLE_KEYS = manifest.rows.map((r) => r.key);
-if (CORE_KEYS.length !== 14 || RECV_KEYS.length !== 10 || ORACLE_KEYS.length !== 24) {
+if (
+	CORE_KEYS.length !== 14 ||
+	RECV_KEYS.length !== 10 ||
+	ORACLE_KEYS.length !== 24
+) {
 	process.stderr.write(
 		`declared partition drift: core=${CORE_KEYS.length} receiving=${RECV_KEYS.length} oracle=${ORACLE_KEYS.length}\n`,
 	);
@@ -231,5 +265,3 @@ process.stdout.write(
 		.join(",")}\n`,
 );
 process.exit(q.status === 0 ? 0 : 1);
-
-

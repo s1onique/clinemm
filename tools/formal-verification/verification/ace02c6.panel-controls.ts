@@ -12,15 +12,21 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-const ACT = "ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01";
+const ACT =
+	"ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01";
 const PANEL = join(".factory/evidence", ACT, "w2/panel");
 const CTRL = join(PANEL, "ctrl");
-const C6 = "tools/formal-verification/verification/ace02c6.qualifying-admission.ts";
+const C6 =
+	"tools/formal-verification/verification/ace02c6.qualifying-admission.ts";
 const MANIFEST = join(".factory/evidence", ACT, "w2/ace02c6.manifest.json");
 
-const sha = (b: string | Buffer) => createHash("sha256").update(b).digest("hex");
+const sha = (b: string | Buffer) =>
+	createHash("sha256").update(b).digest("hex");
 const git = (args: string[]) =>
-	spawnSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).stdout.trim();
+	spawnSync("git", args, {
+		encoding: "utf8",
+		maxBuffer: 64 * 1024 * 1024,
+	}).stdout.trim();
 const CURRENT_HEAD = git(["rev-parse", "HEAD"]);
 const CURRENT_TREE = git(["rev-parse", "HEAD^{tree}"]);
 const ROLES = ["runtime-core", "runtime-receiving", "oracle"] as const;
@@ -64,7 +70,11 @@ add(
 	"omission",
 	{
 		role: "oracle",
-		rows: (t) => t.split("\n").filter((l) => l.trim() && !l.includes("F04_prepare_counters")).join("\n") + "\n",
+		rows: (t) =>
+			t
+				.split("\n")
+				.filter((l) => l.trim() && !l.includes("F04_prepare_counters"))
+				.join("\n") + "\n",
 	},
 	["missing its owned row key", "missing", "expected"],
 );
@@ -81,7 +91,14 @@ add(
 			return `${ls.join("\n")}\n`;
 		},
 	},
-	["extra", "unexpected", "not declared", "admissionErrors\":1", "matched\":112", "c5 comparator exited 1"],
+	[
+		"extra",
+		"unexpected",
+		"not declared",
+		'admissionErrors":1',
+		'matched":112',
+		"c5 comparator exited 1",
+	],
 );
 add(
 	"duplicate-field",
@@ -100,7 +117,14 @@ add(
 		role: "oracle",
 		rows: (t) => t.replace('"value":true', '"value":1'),
 	},
-	["type", "bool", "integer", "admissionErrors\":1", "matched\":112", "c5 comparator exited 1"],
+	[
+		"type",
+		"bool",
+		"integer",
+		'admissionErrors":1',
+		'matched":112',
+		"c5 comparator exited 1",
+	],
 );
 add(
 	"value-drift",
@@ -334,7 +358,9 @@ const restoredReceipts =
 	sha(readFileSync(join(PANEL, "panel.receipts.json"), "utf8")) ===
 	ORIGINAL_SHA.receipts;
 const restoredRows = ROLES.every(
-	(r) => sha(readFileSync(join(PANEL, `${r}.rows.jsonl`), "utf8")) === ORIGINAL_SHA.rows[r],
+	(r) =>
+		sha(readFileSync(join(PANEL, `${r}.rows.jsonl`), "utf8")) ===
+		ORIGINAL_SHA.rows[r],
 );
 
 const summary = {
@@ -343,10 +369,14 @@ const summary = {
 	controls: results.length,
 	allRejected: results.every((r) => r.rejected),
 	allIntendedCause: results.every((r) => r.intendedCauseMatched),
-	restoredByteIdentical: restoredExpectation && restoredReceipts && restoredRows,
+	restoredByteIdentical:
+		restoredExpectation && restoredReceipts && restoredRows,
 	results,
 };
-writeFileSync(join(CTRL, "panel-controls.json"), `${JSON.stringify(summary, null, 2)}\n`);
+writeFileSync(
+	join(CTRL, "panel-controls.json"),
+	`${JSON.stringify(summary, null, 2)}\n`,
+);
 process.stdout.write(
 	`${JSON.stringify({
 		controls: summary.controls,
@@ -360,5 +390,10 @@ for (const r of results) {
 		`  ${r.control}: exit=${String(r.exit)} admit=${String(r.admissionErrors)} cause=${String(r.intendedCauseMatched)} first=${String(r.firstAdmissionError).slice(0, 90)} c5=${String(r.c5).slice(0, 60)}\n`,
 	);
 }
-process.exit(summary.allRejected && summary.allIntendedCause && summary.restoredByteIdentical ? 0 : 1);
-
+process.exit(
+	summary.allRejected &&
+		summary.allIntendedCause &&
+		summary.restoredByteIdentical
+		? 0
+		: 1,
+);

@@ -53,12 +53,16 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const ACT = "ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01";
-const C5_CHECKER = "tools/formal-verification/verification/ace02c5.strict-comparator.ts";
-const C6_SELF = "tools/formal-verification/verification/ace02c6.qualifying-admission.ts";
+const ACT =
+	"ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01";
+const C5_CHECKER =
+	"tools/formal-verification/verification/ace02c5.strict-comparator.ts";
+const C6_SELF =
+	"tools/formal-verification/verification/ace02c6.qualifying-admission.ts";
 const ROLES = ["runtime-core", "runtime-receiving", "oracle"] as const;
 
-const sha256 = (b: Buffer | string) => createHash("sha256").update(b).digest("hex");
+const sha256 = (b: Buffer | string) =>
+	createHash("sha256").update(b).digest("hex");
 
 // ---------------------------------------------------------------- strict JSON
 
@@ -80,7 +84,11 @@ type JNode =
 
 class StrictJsonError extends Error {}
 
-function strictJson(text: string, label: string, errors: string[]): JNode | null {
+function strictJson(
+	text: string,
+	label: string,
+	errors: string[],
+): JNode | null {
 	let i = 0;
 	const n = text.length;
 	const fail = (msg: string): never => {
@@ -143,7 +151,8 @@ function strictJson(text: string, label: string, errors: string[]): JNode | null
 		for (;;) {
 			ws();
 			const key = str();
-			if (seen.has(key)) errors.push(`${label}: duplicate decoded property "${key}"`);
+			if (seen.has(key))
+				errors.push(`${label}: duplicate decoded property "${key}"`);
 			seen.add(key);
 			ws();
 			if (text[i] !== ":") fail("expected ':' after property name");
@@ -252,7 +261,9 @@ const asStrList = (v: JNode | undefined): string[] | null => {
 };
 
 /** Nullable-or-absent: the receipts schema writes JSON null for absent values. */
-const asNullableStr = (v: JNode | undefined): { present: boolean; value: string | null } => {
+const asNullableStr = (
+	v: JNode | undefined,
+): { present: boolean; value: string | null } => {
 	if (v === undefined) return { present: false, value: null };
 	if (v.k === "null") return { present: true, value: null };
 	if (v.k === "string") return { present: true, value: v.value };
@@ -330,7 +341,8 @@ function parseRoleExpectation(
 	if (executable === null) errors.push(`${label}: executable must be a string`);
 	if (argv === null) errors.push(`${label}: argv must be an array of strings`);
 	if (sourcesNode === null) errors.push(`${label}: sources must be an array`);
-	if (ownsKeys === null) errors.push(`${label}: ownsKeys must be an array of strings`);
+	if (ownsKeys === null)
+		errors.push(`${label}: ownsKeys must be an array of strings`);
 	if (ownsKeys !== null && ownsKeys.length === 0) {
 		errors.push(`${label}: ownsKeys must be nonempty`);
 	}
@@ -344,22 +356,36 @@ function parseRoleExpectation(
 			const path = asStr(prop(s, "path"));
 			const digest = asStr(prop(s, "sha256"));
 			if (path === null || digest === null) {
-				errors.push(`${label}.sources[${idx}]: each entry needs string path and sha256`);
+				errors.push(
+					`${label}.sources[${idx}]: each entry needs string path and sha256`,
+				);
 				continue;
 			}
 			if (seenPaths.has(path)) {
-				errors.push(`${label}.sources[${idx}]: duplicate expected source "${path}"`);
+				errors.push(
+					`${label}.sources[${idx}]: duplicate expected source "${path}"`,
+				);
 			}
 			seenPaths.add(path);
 			if (!existsSync(resolve(root, path))) {
-				errors.push(`${label}.sources[${idx}]: expected source missing in worktree: ${path}`);
+				errors.push(
+					`${label}.sources[${idx}]: expected source missing in worktree: ${path}`,
+				);
 			} else if (sha256(readFileSync(resolve(root, path))) !== digest) {
-				errors.push(`${label}.sources[${idx}]: declared digest is not the worktree bytes of ${path}`);
+				errors.push(
+					`${label}.sources[${idx}]: declared digest is not the worktree bytes of ${path}`,
+				);
 			}
 			sources.push({ path, sha256: digest });
 		}
 	}
-	if (kind === null || executable === null || argv === null || ownsKeys === null) return null;
+	if (
+		kind === null ||
+		executable === null ||
+		argv === null ||
+		ownsKeys === null
+	)
+		return null;
 	return { kind, executable, argv, route, sources, ownsKeys, rowsFile };
 }
 
@@ -374,7 +400,8 @@ function parseExpectation(
 		errors.push(`expectation: schemaVersion must be "ace02c6.expectation/1"`);
 	}
 	const mode = asStr(prop(node, "mode"));
-	if (mode !== "qualifying") errors.push("expectation: mode must be \"qualifying\"");
+	if (mode !== "qualifying")
+		errors.push('expectation: mode must be "qualifying"');
 	const subject = prop(node, "subject");
 	const head = asStr(prop(subject, "head"));
 	const tree = asStr(prop(subject, "tree"));
@@ -410,13 +437,21 @@ function parseExpectation(
 			errors.push(`expectation: roles.${role} is required`);
 			continue;
 		}
-		const parsed = parseRoleExpectation(roleNode, `expectation.roles.${role}`, errors, root);
+		const parsed = parseRoleExpectation(
+			roleNode,
+			`expectation.roles.${role}`,
+			errors,
+			root,
+		);
 		if (parsed !== null) roles.set(role, parsed);
 	}
 	const rolesNodeItems = asItems(prop(node, "roleOrder"));
 	if (rolesNodeItems !== null) {
 		for (const it of rolesNodeItems) {
-			if (it.k === "string" && !ROLES.includes(it.value as (typeof ROLES)[number])) {
+			if (
+				it.k === "string" &&
+				!ROLES.includes(it.value as (typeof ROLES)[number])
+			) {
 				errors.push(`expectation: unexpected role "${it.value}"`);
 			}
 		}
@@ -437,8 +472,13 @@ function parseExpectation(
 			}
 		}
 	}
-	if (mode !== "qualifying" || checkerPath === null || checkerSha256 === null ||
-		c6Path === null || c6Sha256 === null) {
+	if (
+		mode !== "qualifying" ||
+		checkerPath === null ||
+		checkerSha256 === null ||
+		c6Path === null ||
+		c6Sha256 === null
+	) {
 		return null;
 	}
 	return {
@@ -472,17 +512,29 @@ interface ChildFacts {
 	emissionCount: number;
 }
 
-function decodeTransport(text: string, transport: string): { text: string; count: number } {
+function decodeTransport(
+	text: string,
+	transport: string,
+): { text: string; count: number } {
 	const lines = text.split("\n");
 	let kept: string[];
-	if (transport === "dafny-run-py-brace-lines") kept = lines.filter((l) => l.trim().startsWith("{"));
-	else if (transport === "bun-jsonl-stdout") kept = lines.filter((l) => l.trim() !== "");
+	if (transport === "dafny-run-py-brace-lines")
+		kept = lines.filter((l) => l.trim().startsWith("{"));
+	else if (transport === "bun-jsonl-stdout")
+		kept = lines.filter((l) => l.trim() !== "");
 	else return { text: "", count: -1 };
-	return { text: kept.length === 0 ? "" : `${kept.join("\n")}\n`, count: kept.length };
+	return {
+		text: kept.length === 0 ? "" : `${kept.join("\n")}\n`,
+		count: kept.length,
+	};
 }
 
 /** Row keys measured from a JSONL rows file (string `key` property, strict). */
-function measuredRowKeys(rowsText: string, label: string, errors: string[]): Set<string> {
+function measuredRowKeys(
+	rowsText: string,
+	label: string,
+	errors: string[],
+): Set<string> {
 	const keys = new Set<string>();
 	const lines = rowsText.split("\n");
 	for (let i = 0; i < lines.length; i += 1) {
@@ -524,11 +576,23 @@ function admitChild(
 	const transportDecode = asStr(prop(childNode, "transportDecode"));
 
 	if (
-		role === null || kind === null || qualification === null || executable === null ||
-		argv === null || route === null || runId === null || invocationId === null ||
-		timedOut === null || emissionCount === null || rowsPath === null ||
-		stdoutPath === null || stderrPath === null || transportDecode === null ||
-		!(exit !== null || exitIsNull) || !signal.present || !error.present
+		role === null ||
+		kind === null ||
+		qualification === null ||
+		executable === null ||
+		argv === null ||
+		route === null ||
+		runId === null ||
+		invocationId === null ||
+		timedOut === null ||
+		emissionCount === null ||
+		rowsPath === null ||
+		stdoutPath === null ||
+		stderrPath === null ||
+		transportDecode === null ||
+		!(exit !== null || exitIsNull) ||
+		!signal.present ||
+		!error.present
 	) {
 		errors.push(`${tag0}: incomplete child receipt`);
 		return null;
@@ -540,15 +604,22 @@ function admitChild(
 		return null;
 	}
 	// --- POSITIVE identity (requirements 1 and 2) -------------------------
-	if (kind !== exp.kind) errors.push(`${tag} kind "${kind}" != expected "${exp.kind}"`);
+	if (kind !== exp.kind)
+		errors.push(`${tag} kind "${kind}" != expected "${exp.kind}"`);
 	if (qualification !== "qualifying") {
-		errors.push(`${tag} qualification "${qualification}" != required "qualifying"`);
+		errors.push(
+			`${tag} qualification "${qualification}" != required "qualifying"`,
+		);
 	}
 	if (executable !== exp.executable) {
-		errors.push(`${tag} executable "${executable}" != expected "${exp.executable}"`);
+		errors.push(
+			`${tag} executable "${executable}" != expected "${exp.executable}"`,
+		);
 	}
 	if (argv.length !== exp.argv.length) {
-		errors.push(`${tag} argv length ${argv.length} != expected ${exp.argv.length}`);
+		errors.push(
+			`${tag} argv length ${argv.length} != expected ${exp.argv.length}`,
+		);
 	}
 	for (let a = 0; a < Math.max(argv.length, exp.argv.length); a += 1) {
 		if ((argv[a] ?? null) !== (exp.argv[a] ?? null)) {
@@ -565,8 +636,10 @@ function admitChild(
 	}
 	// --- child process facts (requirement 6) ------------------------------
 	if (exit !== 0) errors.push(`${tag} exit ${String(exit)} is not 0`);
-	if (signal.value !== null) errors.push(`${tag} signal ${String(signal.value)} is not null`);
-	if (error.value !== null) errors.push(`${tag} error ${String(error.value)} is not null`);
+	if (signal.value !== null)
+		errors.push(`${tag} signal ${String(signal.value)} is not null`);
+	if (error.value !== null)
+		errors.push(`${tag} error ${String(error.value)} is not null`);
 	if (timedOut) errors.push(`${tag} timed out`);
 	return {
 		role,
@@ -607,13 +680,18 @@ function admitChildOutputs(
 	const stdoutText = readFileSync(stdoutPath, "utf8");
 	const stderrText = readFileSync(stderrPath, "utf8");
 	const decoded = decodeTransport(stdoutText, transportDecode);
-	if (decoded.count < 0) errors.push(`${tag} unknown transportDecode "${transportDecode}"`);
+	if (decoded.count < 0)
+		errors.push(`${tag} unknown transportDecode "${transportDecode}"`);
 	else if (decoded.text !== rowsText) {
-		errors.push(`${tag} rows file is not the documented decode of its raw stdout`);
+		errors.push(
+			`${tag} rows file is not the documented decode of its raw stdout`,
+		);
 	}
 	const rowCount = rowsText.split("\n").filter((l) => l.trim() !== "").length;
 	if (emissionCount !== rowCount) {
-		errors.push(`${tag} emissionCount ${emissionCount} != measured rows ${rowCount}`);
+		errors.push(
+			`${tag} emissionCount ${emissionCount} != measured rows ${rowCount}`,
+		);
 	}
 	if (asStr(prop(childNode, "rowsSha256")) !== sha256(rowsText)) {
 		errors.push(`${tag} rowsSha256 does not match the actual rows bytes`);
@@ -629,7 +707,9 @@ function admitChildOutputs(
 	if (sourcesNode === null) {
 		errors.push(`${tag} sources must be an array`);
 	} else if (sourcesNode.length === 0) {
-		errors.push(`${tag} source roster is EMPTY (an empty roster never qualifies)`);
+		errors.push(
+			`${tag} source roster is EMPTY (an empty roster never qualifies)`,
+		);
 	} else {
 		if (sourcesNode.length !== exp.sources.length) {
 			errors.push(
@@ -641,20 +721,29 @@ function admitChildOutputs(
 			const path = asStr(prop(s, "path"));
 			const digest = asStr(prop(s, "sha256"));
 			if (path === null || digest === null) {
-				errors.push(`${tag} sources[${sIdx}]: entry needs string path and sha256`);
+				errors.push(
+					`${tag} sources[${sIdx}]: entry needs string path and sha256`,
+				);
 				continue;
 			}
-			if (seen.has(path)) errors.push(`${tag} sources[${sIdx}]: duplicate source "${path}"`);
+			if (seen.has(path))
+				errors.push(`${tag} sources[${sIdx}]: duplicate source "${path}"`);
 			seen.add(path);
 			const want = exp.sources[sIdx];
 			if (want === undefined) {
-				errors.push(`${tag} sources[${sIdx}]: unexpected extra source "${path}"`);
+				errors.push(
+					`${tag} sources[${sIdx}]: unexpected extra source "${path}"`,
+				);
 			} else {
 				if (path !== want.path) {
-					errors.push(`${tag} sources[${sIdx}] path "${path}" != expected "${want.path}"`);
+					errors.push(
+						`${tag} sources[${sIdx}] path "${path}" != expected "${want.path}"`,
+					);
 				}
 				if (digest !== want.sha256) {
-					errors.push(`${tag} sources[${sIdx}] sha256 != the expected digest for "${want.path}"`);
+					errors.push(
+						`${tag} sources[${sIdx}] sha256 != the expected digest for "${want.path}"`,
+					);
 				}
 			}
 			const worktree = resolve(root, path);
@@ -663,13 +752,18 @@ function admitChildOutputs(
 			} else {
 				const actual = sha256(readFileSync(worktree));
 				if (actual !== digest) {
-					errors.push(`${tag} source ${path} worktree sha256 ${actual} != declared ${digest}`);
+					errors.push(
+						`${tag} source ${path} worktree sha256 ${actual} != declared ${digest}`,
+					);
 				}
 			}
 			const blob = committedBlobSha256(root, path);
-			if (blob === null) errors.push(`${tag} source ${path} is not committed at HEAD`);
+			if (blob === null)
+				errors.push(`${tag} source ${path} is not committed at HEAD`);
 			else if (blob !== digest) {
-				errors.push(`${tag} source ${path} committed blob sha256 ${blob} != declared ${digest}`);
+				errors.push(
+					`${tag} source ${path} committed blob sha256 ${blob} != declared ${digest}`,
+				);
 			}
 		}
 	}
@@ -678,7 +772,9 @@ function admitChildOutputs(
 	const expectedKeys = new Set(exp.ownsKeys);
 	for (const k of keys) {
 		if (!expectedKeys.has(k)) {
-			errors.push(`${tag} emitted row key "${k}" is not owned by this occurrence`);
+			errors.push(
+				`${tag} emitted row key "${k}" is not owned by this occurrence`,
+			);
 		}
 	}
 	for (const k of expectedKeys) {
@@ -726,7 +822,9 @@ function parseCli(argv: string[], errors: string[]): Cli | null {
 	if (oracle === "") errors.push("--oracle is required");
 	if (runtimes.length === 0) errors.push("at least one --runtime is required");
 	if (mode !== "qualifying") {
-		errors.push('--mode qualifying is required (C6 qualifies "qualifying" only)');
+		errors.push(
+			'--mode qualifying is required (C6 qualifies "qualifying" only)',
+		);
 	}
 	return errors.length === 0
 		? { expectation, receipts, manifest, runtimes, oracle, mode }
@@ -746,10 +844,15 @@ function main(): number {
 		if (!existsSync(cli.expectation)) {
 			c6Errors.push(`expectation: file missing: ${cli.expectation}`);
 		} else {
-			const node = strictJson(readFileSync(cli.expectation, "utf8"), "expectation", c6Errors);
+			const node = strictJson(
+				readFileSync(cli.expectation, "utf8"),
+				"expectation",
+				c6Errors,
+			);
 			expectation = parseExpectation(node, c6Errors, root);
 		}
-		if (existsSync(cli.manifest)) manifestSha = sha256(readFileSync(cli.manifest));
+		if (existsSync(cli.manifest))
+			manifestSha = sha256(readFileSync(cli.manifest));
 	}
 	// ---- subject HEAD / TREE binding (requirement 5) ----------------------
 	if (expectation !== null) {
@@ -767,35 +870,62 @@ function main(): number {
 		}
 	}
 	// ---- manifest / checker / c6Admission / runner binding (req. 5) -------
-	const checkerSha = existsSync(C5_CHECKER) ? sha256(readFileSync(C5_CHECKER)) : "";
+	const checkerSha = existsSync(C5_CHECKER)
+		? sha256(readFileSync(C5_CHECKER))
+		: "";
 	const c6Sha = existsSync(C6_SELF) ? sha256(readFileSync(C6_SELF)) : "";
 	if (expectation !== null) {
-		if (expectation.manifestSha256 !== null && expectation.manifestSha256 !== manifestSha) {
+		if (
+			expectation.manifestSha256 !== null &&
+			expectation.manifestSha256 !== manifestSha
+		) {
 			c6Errors.push(
 				`manifest: expectation sha256 ${expectation.manifestSha256} != actual ${manifestSha}`,
 			);
 		}
 		if (expectation.checkerSha256 !== checkerSha) {
-			c6Errors.push(`checker: expectation sha256 ${expectation.checkerSha256} != actual ${checkerSha}`);
+			c6Errors.push(
+				`checker: expectation sha256 ${expectation.checkerSha256} != actual ${checkerSha}`,
+			);
 		}
 		if (expectation.c6Sha256 !== c6Sha) {
-			c6Errors.push(`c6Admission: expectation sha256 ${expectation.c6Sha256} != actual ${c6Sha}`);
+			c6Errors.push(
+				`c6Admission: expectation sha256 ${expectation.c6Sha256} != actual ${c6Sha}`,
+			);
 		}
 		if (expectation.runnerPath !== null) {
 			const rp = resolve(root, expectation.runnerPath);
-			if (!existsSync(rp)) c6Errors.push(`runner: file missing: ${expectation.runnerPath}`);
+			if (!existsSync(rp))
+				c6Errors.push(`runner: file missing: ${expectation.runnerPath}`);
 			else {
 				const actual = sha256(readFileSync(rp));
-				if (expectation.runnerSha256 !== null && actual !== expectation.runnerSha256) {
-					c6Errors.push(`runner: expectation sha256 ${expectation.runnerSha256} != actual ${actual}`);
+				if (
+					expectation.runnerSha256 !== null &&
+					actual !== expectation.runnerSha256
+				) {
+					c6Errors.push(
+						`runner: expectation sha256 ${expectation.runnerSha256} != actual ${actual}`,
+					);
 				}
 				if (committedBlobSha256(root, expectation.runnerPath) === null) {
-					c6Errors.push(`runner: ${expectation.runnerPath} is not committed at HEAD`);
+					c6Errors.push(
+						`runner: ${expectation.runnerPath} is not committed at HEAD`,
+					);
 				}
 			}
 		}
 	}
-	return finish(c6Errors, cli, expectation, root, head, tree, manifestSha, checkerSha, c6Sha);
+	return finish(
+		c6Errors,
+		cli,
+		expectation,
+		root,
+		head,
+		tree,
+		manifestSha,
+		checkerSha,
+		c6Sha,
+	);
 }
 
 function admitReceipts(
@@ -812,16 +942,24 @@ function admitReceipts(
 		c6Errors.push(`receipts: file missing: ${cli.receipts}`);
 		return 0;
 	}
-	const receiptNode = strictJson(readFileSync(cli.receipts, "utf8"), "receipts", c6Errors);
+	const receiptNode = strictJson(
+		readFileSync(cli.receipts, "utf8"),
+		"receipts",
+		c6Errors,
+	);
 	const mode = asStr(prop(receiptNode, "mode"));
 	if (mode !== "qualifying") {
 		c6Errors.push(`receipts: mode "${String(mode)}" != required "qualifying"`);
 	}
 	if (asStr(prop(prop(receiptNode, "manifest"), "sha256")) !== manifestSha) {
-		c6Errors.push("receipts: manifest.sha256 does not match the actual manifest bytes");
+		c6Errors.push(
+			"receipts: manifest.sha256 does not match the actual manifest bytes",
+		);
 	}
 	if (asStr(prop(prop(receiptNode, "checker"), "sha256")) !== checkerSha) {
-		c6Errors.push("receipts: checker.sha256 does not match the actual C5 comparator bytes");
+		c6Errors.push(
+			"receipts: checker.sha256 does not match the actual C5 comparator bytes",
+		);
 	}
 	if (asStr(prop(prop(receiptNode, "subject"), "head")) !== head) {
 		c6Errors.push("receipts: subject head != actual HEAD");
@@ -880,13 +1018,20 @@ function admitReceipts(
 }
 
 /** The manifest's declared key set (strictly parsed, string `key` per row). */
-function declaredManifestKeys(manifestPath: string, errors: string[]): Set<string> {
+function declaredManifestKeys(
+	manifestPath: string,
+	errors: string[],
+): Set<string> {
 	const keys = new Set<string>();
 	if (!existsSync(manifestPath)) {
 		errors.push(`manifest: file missing: ${manifestPath}`);
 		return keys;
 	}
-	const node = strictJson(readFileSync(manifestPath, "utf8"), "manifest", errors);
+	const node = strictJson(
+		readFileSync(manifestPath, "utf8"),
+		"manifest",
+		errors,
+	);
 	const rows = asItems(prop(node, "rows"));
 	if (rows === null) {
 		errors.push("manifest: rows must be an array");
@@ -894,7 +1039,8 @@ function declaredManifestKeys(manifestPath: string, errors: string[]): Set<strin
 	}
 	for (const [idx, row] of rows.entries()) {
 		const key = asStr(prop(row, "key"));
-		if (key === null) errors.push(`manifest: rows[${idx}].key must be a string`);
+		if (key === null)
+			errors.push(`manifest: rows[${idx}].key must be a string`);
 		else keys.add(key);
 	}
 	return keys;
@@ -922,12 +1068,16 @@ function finish(
 			const covered = new Set<string>([...core.ownsKeys, ...recv.ownsKeys]);
 			for (const k of declared) {
 				if (!covered.has(k)) {
-					c6Errors.push(`expectation: declared key "${k}" is owned by no runtime occurrence`);
+					c6Errors.push(
+						`expectation: declared key "${k}" is owned by no runtime occurrence`,
+					);
 				}
 			}
 			for (const k of covered) {
 				if (!declared.has(k)) {
-					c6Errors.push(`expectation: owned runtime key "${k}" is not declared in the manifest`);
+					c6Errors.push(
+						`expectation: owned runtime key "${k}" is not declared in the manifest`,
+					);
 				}
 			}
 		}
@@ -935,7 +1085,9 @@ function finish(
 			const oracleKeys = new Set(oracleExp.ownsKeys);
 			for (const k of declared) {
 				if (!oracleKeys.has(k)) {
-					c6Errors.push(`expectation: oracle occurrence does not own declared key "${k}"`);
+					c6Errors.push(
+						`expectation: oracle occurrence does not own declared key "${k}"`,
+					);
 				}
 			}
 			for (const k of oracleKeys) {
@@ -944,7 +1096,16 @@ function finish(
 				}
 			}
 		}
-		childCount = admitReceipts(cli, expectation, root, head, tree, manifestSha, checkerSha, c6Errors);
+		childCount = admitReceipts(
+			cli,
+			expectation,
+			root,
+			head,
+			tree,
+			manifestSha,
+			checkerSha,
+			c6Errors,
+		);
 	}
 	// ---- delegate the totality + typed comparison to the UNCHANGED C5 -----
 	let c5Exit: number | null = null;
@@ -973,7 +1134,9 @@ function finish(
 		c5Exit = r.status;
 		c5Stdout = (r.stdout ?? "").trim();
 		if (r.status !== 0) {
-			c6Errors.push(`c5: the unchanged C5 comparator exited ${String(r.status)}`);
+			c6Errors.push(
+				`c5: the unchanged C5 comparator exited ${String(r.status)}`,
+			);
 		}
 	}
 	const pass = c6Errors.length === 0 && c5Exit === 0;
@@ -986,12 +1149,16 @@ function finish(
 		subject: { head, tree },
 		manifestSha256: manifestSha,
 		childCount,
-		admission: { admissionErrorCount: c6Errors.length, admissionErrors: c6Errors },
+		admission: {
+			admissionErrorCount: c6Errors.length,
+			admissionErrors: c6Errors,
+		},
 		c5: { exit: c5Exit, stdout: c5Stdout },
 		normalPass: pass,
 	};
 	const verdictIdx = process.argv.indexOf("--verdict");
-	const verdictPath = verdictIdx >= 0 ? process.argv[verdictIdx + 1] : undefined;
+	const verdictPath =
+		verdictIdx >= 0 ? process.argv[verdictIdx + 1] : undefined;
 	if (verdictPath !== undefined && verdictPath !== "") {
 		writeFileSync(verdictPath, `${JSON.stringify(verdict, null, 2)}\n`);
 	}
@@ -1007,4 +1174,3 @@ function finish(
 }
 
 process.exitCode = main();
-

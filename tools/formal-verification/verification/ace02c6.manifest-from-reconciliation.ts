@@ -32,10 +32,15 @@ const OUT_QUALIFYING = `${OUT_DIR}/ace02c6.manifest.json`;
 const OUT_DIAGNOSTIC = `${OUT_DIR}/ace02c6.manifest.selfqual-diagnostic.json`;
 const OUT_SUMMARY = `${OUT_DIR}/manifest-derivation.json`;
 
-const sha = (b: Buffer | string) => createHash("sha256").update(b).digest("hex");
+const sha = (b: Buffer | string) =>
+	createHash("sha256").update(b).digest("hex");
 
 /** canonical comparator vocabulary: string | bool | int | null (+ vectors) */
-function canonicalType(text: string, errors: string[], where: string): string | null {
+function canonicalType(
+	text: string,
+	errors: string[],
+	where: string,
+): string | null {
 	if (text.endsWith("[]")) {
 		const inner = canonicalType(text.slice(0, -2), errors, where);
 		return inner === null ? null : `${inner}[]`;
@@ -58,7 +63,9 @@ const iField = col("panelField");
 const iFamily = col("family");
 const iDeclared = col("declaredType");
 const iRuntimeClass = col("runtimeTypeClass");
-if ([iSection, iKey, iField, iFamily, iDeclared, iRuntimeClass].some((i) => i < 0)) {
+if (
+	[iSection, iKey, iField, iFamily, iDeclared, iRuntimeClass].some((i) => i < 0)
+) {
 	throw new Error("reconciliation TSV header shape is not the expected one");
 }
 
@@ -113,7 +120,10 @@ for (const line of lines.slice(1)) {
 const rowList = [...rows.values()].sort((a, b) =>
 	`${a.key}|${a.family}`.localeCompare(`${b.key}|${b.family}`),
 );
-const entryCount = rowList.reduce((n, r) => n + Object.keys(r.fields).length, 0);
+const entryCount = rowList.reduce(
+	(n, r) => n + Object.keys(r.fields).length,
+	0,
+);
 
 function buildManifest(mode: string, qualification: string) {
 	return {
@@ -165,7 +175,10 @@ const summary = {
 	},
 	typeAliasMap: aliasMap,
 	errors,
-	frozenManifest: { path: OUT_QUALIFYING, sha256: sha(readFileSync(OUT_QUALIFYING)) },
+	frozenManifest: {
+		path: OUT_QUALIFYING,
+		sha256: sha(readFileSync(OUT_QUALIFYING)),
+	},
 	diagnosticSelfqualManifest: {
 		path: OUT_DIAGNOSTIC,
 		sha256: sha(readFileSync(OUT_DIAGNOSTIC)),
@@ -174,4 +187,3 @@ const summary = {
 writeFileSync(OUT_SUMMARY, `${JSON.stringify(summary, null, 2)}\n`);
 console.log(JSON.stringify(summary.counts));
 if (errors.length > 0) process.exitCode = 1;
-

@@ -35,7 +35,8 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-const sha = (b: Buffer | string) => createHash("sha256").update(b).digest("hex");
+const sha = (b: Buffer | string) =>
+	createHash("sha256").update(b).digest("hex");
 const ACT =
 	"ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01";
 const C6 =
@@ -52,7 +53,10 @@ const CTRL = join(OUT, "ctrl");
 mkdirSync(CTRL, { recursive: true });
 
 const gitOut = (args: string[]): string => {
-	const r = spawnSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+	const r = spawnSync("git", args, {
+		encoding: "utf8",
+		maxBuffer: 64 * 1024 * 1024,
+	});
 	return (r.stdout ?? "").trim();
 };
 const HEAD = gitOut(["rev-parse", "HEAD"]);
@@ -166,7 +170,11 @@ const EXPECTATION = {
 	c6Admission: { path: C6, sha256: sha(readFileSync(C6)) },
 	runner: {
 		path: "tools/formal-verification/verification/ace02c6.admission-controls.ts",
-		sha256: sha(readFileSync("tools/formal-verification/verification/ace02c6.admission-controls.ts")),
+		sha256: sha(
+			readFileSync(
+				"tools/formal-verification/verification/ace02c6.admission-controls.ts",
+			),
+		),
 	},
 	roles: {
 		"runtime-core": {
@@ -244,14 +252,22 @@ function c6Run(
 		process.execPath,
 		[
 			c6File,
-			"--expectation", expectationFile,
-			"--receipts", receiptsFile,
-			"--manifest", manifestFile,
-			"--runtime", coreFile,
-			"--runtime", recvFile,
-			"--oracle", oracleFile,
-			"--mode", "qualifying",
-			"--verdict", verdictPath,
+			"--expectation",
+			expectationFile,
+			"--receipts",
+			receiptsFile,
+			"--manifest",
+			manifestFile,
+			"--runtime",
+			coreFile,
+			"--runtime",
+			recvFile,
+			"--oracle",
+			oracleFile,
+			"--mode",
+			"qualifying",
+			"--verdict",
+			verdictPath,
 		],
 		{ encoding: "utf8", maxBuffer: 32 * 1024 * 1024, timeout: 300000 },
 	);
@@ -262,7 +278,10 @@ function c6Run(
 		try {
 			const v = JSON.parse(readFileSync(verdictPath, "utf8")) as {
 				normalPass?: boolean;
-				admission?: { admissionErrorCount?: number; admissionErrors?: string[] };
+				admission?: {
+					admissionErrorCount?: number;
+					admissionErrors?: string[];
+				};
 			};
 			normalPass = v.normalPass ?? null;
 			admissionErrorCount = v.admission?.admissionErrorCount ?? null;
@@ -310,137 +329,294 @@ const childrenOf = (r: Record<string, unknown>) =>
 
 // ---- GREEN: the legitimate fixture must be accepted --------------------
 c6Run(
-	"green", expectationPath, receiptsPath, manifestPath,
-	corePath, recvPath, oraclePath, C6, true,
+	"green",
+	expectationPath,
+	receiptsPath,
+	manifestPath,
+	corePath,
+	recvPath,
+	oraclePath,
+	C6,
+	true,
 );
 
 // ---- further C6 admission negatives ------------------------------------
 c6Run(
-	"red-extra-source", expectationPath,
-	writeCtrl("red-extra-source", "receipts.json", mutateReceipts((r) => {
-		const c = childrenOf(r)[0]!;
-		c.sources = [
-			...(c.sources as Array<Record<string, unknown>>),
-			{ path: C5, sha256: sha(readFileSync(C5)) },
-		];
-	})),
-	manifestPath, corePath, recvPath, oraclePath, C6, false,
+	"red-extra-source",
+	expectationPath,
+	writeCtrl(
+		"red-extra-source",
+		"receipts.json",
+		mutateReceipts((r) => {
+			const c = childrenOf(r)[0]!;
+			c.sources = [
+				...(c.sources as Array<Record<string, unknown>>),
+				{ path: C5, sha256: sha(readFileSync(C5)) },
+			];
+		}),
+	),
+	manifestPath,
+	corePath,
+	recvPath,
+	oraclePath,
+	C6,
+	false,
 );
 c6Run(
-	"red-duplicate-source", expectationPath,
-	writeCtrl("red-duplicate-source", "receipts.json", mutateReceipts((r) => {
-		const c = childrenOf(r)[0]!;
-		const s = (c.sources as Array<Record<string, unknown>>)[0]!;
-		c.sources = [s, s];
-	})),
-	manifestPath, corePath, recvPath, oraclePath, C6, false,
+	"red-duplicate-source",
+	expectationPath,
+	writeCtrl(
+		"red-duplicate-source",
+		"receipts.json",
+		mutateReceipts((r) => {
+			const c = childrenOf(r)[0]!;
+			const s = (c.sources as Array<Record<string, unknown>>)[0]!;
+			c.sources = [s, s];
+		}),
+	),
+	manifestPath,
+	corePath,
+	recvPath,
+	oraclePath,
+	C6,
+	false,
 );
 c6Run(
-	"red-wrong-source-digest", expectationPath,
-	writeCtrl("red-wrong-source-digest", "receipts.json", mutateReceipts((r) => {
-		const c = childrenOf(r)[0]!;
-		(c.sources as Array<Record<string, unknown>>)[0]!.sha256 = "0".repeat(64);
-	})),
-	manifestPath, corePath, recvPath, oraclePath, C6, false,
+	"red-wrong-source-digest",
+	expectationPath,
+	writeCtrl(
+		"red-wrong-source-digest",
+		"receipts.json",
+		mutateReceipts((r) => {
+			const c = childrenOf(r)[0]!;
+			(c.sources as Array<Record<string, unknown>>)[0]!.sha256 = "0".repeat(64);
+		}),
+	),
+	manifestPath,
+	corePath,
+	recvPath,
+	oraclePath,
+	C6,
+	false,
 );
 c6Run(
-	"red-wrong-kind", expectationPath,
-	writeCtrl("red-wrong-kind", "receipts.json", mutateReceipts((r) => {
-		childrenOf(r)[1]!.kind = "c6-admission-fixture-core";
-	})),
-	manifestPath, corePath, recvPath, oraclePath, C6, false,
+	"red-wrong-kind",
+	expectationPath,
+	writeCtrl(
+		"red-wrong-kind",
+		"receipts.json",
+		mutateReceipts((r) => {
+			childrenOf(r)[1]!.kind = "c6-admission-fixture-core";
+		}),
+	),
+	manifestPath,
+	corePath,
+	recvPath,
+	oraclePath,
+	C6,
+	false,
 );
 c6Run(
-	"red-uncommitted-source", expectationPath,
-	writeCtrl("red-uncommitted-source", "receipts.json", mutateReceipts((r) => {
-		const c = childrenOf(r)[0]!;
-		c.sources = [{ path: manifestPath, sha256: manifestSha }];
-	})),
-	manifestPath, corePath, recvPath, oraclePath, C6, false,
+	"red-uncommitted-source",
+	expectationPath,
+	writeCtrl(
+		"red-uncommitted-source",
+		"receipts.json",
+		mutateReceipts((r) => {
+			const c = childrenOf(r)[0]!;
+			c.sources = [{ path: manifestPath, sha256: manifestSha }];
+		}),
+	),
+	manifestPath,
+	corePath,
+	recvPath,
+	oraclePath,
+	C6,
+	false,
 );
 c6Run(
-	"red-stale-subject", expectationPath,
-	writeCtrl("red-stale-subject", "receipts.json", mutateReceipts((r) => {
-		r.subject = { head: "0".repeat(40), tree: TREE };
-	})),
-	manifestPath, corePath, recvPath, oraclePath, C6, false,
+	"red-stale-subject",
+	expectationPath,
+	writeCtrl(
+		"red-stale-subject",
+		"receipts.json",
+		mutateReceipts((r) => {
+			r.subject = { head: "0".repeat(40), tree: TREE };
+		}),
+	),
+	manifestPath,
+	corePath,
+	recvPath,
+	oraclePath,
+	C6,
+	false,
 );
 c6Run(
-	"red-wrong-occurrence", expectationPath,
-	writeCtrl("red-wrong-occurrence", "receipts.json", mutateReceipts((r) => {
-		// the receiving child claims the CORE rows file (foreign occurrence)
-		const c = childrenOf(r)[1]!;
-		c.rowsPath = corePath;
-		c.stdoutPath = childRuns[0]!.stdoutPath;
-		c.stderrPath = childRuns[0]!.stderrPath;
-		c.rowsSha256 = sha(readFileSync(corePath));
-		c.stdoutSha256 = sha(readFileSync(childRuns[0]!.stdoutPath));
-		c.stderrSha256 = sha(readFileSync(childRuns[0]!.stderrPath));
-		c.emissionCount = 1;
-	})),
-	manifestPath, corePath, recvPath, oraclePath, C6, false,
+	"red-wrong-occurrence",
+	expectationPath,
+	writeCtrl(
+		"red-wrong-occurrence",
+		"receipts.json",
+		mutateReceipts((r) => {
+			// the receiving child claims the CORE rows file (foreign occurrence)
+			const c = childrenOf(r)[1]!;
+			c.rowsPath = corePath;
+			c.stdoutPath = childRuns[0]!.stdoutPath;
+			c.stderrPath = childRuns[0]!.stderrPath;
+			c.rowsSha256 = sha(readFileSync(corePath));
+			c.stdoutSha256 = sha(readFileSync(childRuns[0]!.stdoutPath));
+			c.stderrSha256 = sha(readFileSync(childRuns[0]!.stderrPath));
+			c.emissionCount = 1;
+		}),
+	),
+	manifestPath,
+	corePath,
+	recvPath,
+	oraclePath,
+	C6,
+	false,
 );
 c6Run(
-	"red-child-nonzero-exit", expectationPath,
-	writeCtrl("red-child-nonzero-exit", "receipts.json", mutateReceipts((r) => {
-		childrenOf(r)[2]!.exit = 1;
-	})),
-	manifestPath, corePath, recvPath, oraclePath, C6, false,
+	"red-child-nonzero-exit",
+	expectationPath,
+	writeCtrl(
+		"red-child-nonzero-exit",
+		"receipts.json",
+		mutateReceipts((r) => {
+			childrenOf(r)[2]!.exit = 1;
+		}),
+	),
+	manifestPath,
+	corePath,
+	recvPath,
+	oraclePath,
+	C6,
+	false,
 );
 c6Run(
-	"red-partial-emission", expectationPath,
-	writeCtrl("red-partial-emission", "receipts.json", mutateReceipts((r) => {
-		childrenOf(r)[2]!.emissionCount = 5;
-	})),
-	manifestPath, corePath, recvPath, oraclePath, C6, false,
+	"red-partial-emission",
+	expectationPath,
+	writeCtrl(
+		"red-partial-emission",
+		"receipts.json",
+		mutateReceipts((r) => {
+			childrenOf(r)[2]!.emissionCount = 5;
+		}),
+	),
+	manifestPath,
+	corePath,
+	recvPath,
+	oraclePath,
+	C6,
+	false,
 );
 c6Run(
-	"red-duplicate-invocation", expectationPath,
-	writeCtrl("red-duplicate-invocation", "receipts.json", mutateReceipts((r) => {
-		const cs = childrenOf(r);
-		cs[1]!.invocationId = cs[0]!.invocationId;
-	})),
-	manifestPath, corePath, recvPath, oraclePath, C6, false,
+	"red-duplicate-invocation",
+	expectationPath,
+	writeCtrl(
+		"red-duplicate-invocation",
+		"receipts.json",
+		mutateReceipts((r) => {
+			const cs = childrenOf(r);
+			cs[1]!.invocationId = cs[0]!.invocationId;
+		}),
+	),
+	manifestPath,
+	corePath,
+	recvPath,
+	oraclePath,
+	C6,
+	false,
 );
 c6Run(
-	"red-stale-manifest-sha", expectationPath,
-	writeCtrl("red-stale-manifest-sha", "receipts.json", mutateReceipts((r) => {
-		(r.manifest as Record<string, unknown>).sha256 = "0".repeat(64);
-	})),
-	manifestPath, corePath, recvPath, oraclePath, C6, false,
+	"red-stale-manifest-sha",
+	expectationPath,
+	writeCtrl(
+		"red-stale-manifest-sha",
+		"receipts.json",
+		mutateReceipts((r) => {
+			(r.manifest as Record<string, unknown>).sha256 = "0".repeat(64);
+		}),
+	),
+	manifestPath,
+	corePath,
+	recvPath,
+	oraclePath,
+	C6,
+	false,
 );
 
 // ---- W1b: the three C5 false accepts, reproduced on isolated fixtures --
 // (a) incorrect declared child executable + argv
 c6Run(
-	"red-wrong-executable", expectationPath,
-	writeCtrl("red-wrong-executable", "receipts.json", mutateReceipts((r) => {
-		childrenOf(r)[0]!.executable = "/bin/sh";
-	})),
-	manifestPath, corePath, recvPath, oraclePath, C6, false,
+	"red-wrong-executable",
+	expectationPath,
+	writeCtrl(
+		"red-wrong-executable",
+		"receipts.json",
+		mutateReceipts((r) => {
+			childrenOf(r)[0]!.executable = "/bin/sh";
+		}),
+	),
+	manifestPath,
+	corePath,
+	recvPath,
+	oraclePath,
+	C6,
+	false,
 );
 c6Run(
-	"red-wrong-argv", expectationPath,
-	writeCtrl("red-wrong-argv", "receipts.json", mutateReceipts((r) => {
-		const c = childrenOf(r)[0]!;
-		c.argv = [FIX, "runtime-receiving"]; // substituted role (order/value)
-	})),
-	manifestPath, corePath, recvPath, oraclePath, C6, false,
+	"red-wrong-argv",
+	expectationPath,
+	writeCtrl(
+		"red-wrong-argv",
+		"receipts.json",
+		mutateReceipts((r) => {
+			const c = childrenOf(r)[0]!;
+			c.argv = [FIX, "runtime-receiving"]; // substituted role (order/value)
+		}),
+	),
+	manifestPath,
+	corePath,
+	recvPath,
+	oraclePath,
+	C6,
+	false,
 );
 // (b) empty source roster
 c6Run(
-	"red-empty-source-roster", expectationPath,
-	writeCtrl("red-empty-source-roster", "receipts.json", mutateReceipts((r) => {
-		childrenOf(r)[0]!.sources = [];
-	})),
-	manifestPath, corePath, recvPath, oraclePath, C6, false,
+	"red-empty-source-roster",
+	expectationPath,
+	writeCtrl(
+		"red-empty-source-roster",
+		"receipts.json",
+		mutateReceipts((r) => {
+			childrenOf(r)[0]!.sources = [];
+		}),
+	),
+	manifestPath,
+	corePath,
+	recvPath,
+	oraclePath,
+	C6,
+	false,
 );
 c6Run(
-	"red-empty-source-roster-oracle", expectationPath,
-	writeCtrl("red-empty-source-roster-oracle", "receipts.json", mutateReceipts((r) => {
-		childrenOf(r)[2]!.sources = [];
-	})),
-	manifestPath, corePath, recvPath, oraclePath, C6, false,
+	"red-empty-source-roster-oracle",
+	expectationPath,
+	writeCtrl(
+		"red-empty-source-roster-oracle",
+		"receipts.json",
+		mutateReceipts((r) => {
+			childrenOf(r)[2]!.sources = [];
+		}),
+	),
+	manifestPath,
+	corePath,
+	recvPath,
+	oraclePath,
+	C6,
+	false,
 );
 // (c) relabeled historical C5 selfqualification fixture
 const selfqualManifest = JSON.parse(
@@ -453,15 +629,19 @@ const selfqualRelabeledManifest = {
 	declaredKeyCount: 2,
 };
 const selfqualRelabeledManifestPath = writeCtrl(
-	"red-relabeled-selfqual", "manifest.json",
+	"red-relabeled-selfqual",
+	"manifest.json",
 	`${JSON.stringify(selfqualRelabeledManifest, null, 2)}\n`,
 );
 const selfqualReceipts = JSON.parse(
 	readFileSync(join(C5SELF, "selfqual.receipts.json"), "utf8"),
 ) as Record<string, unknown>;
-const relabeledSelfqual = JSON.parse(JSON.stringify(selfqualReceipts)) as Record<string, unknown>;
+const relabeledSelfqual = JSON.parse(
+	JSON.stringify(selfqualReceipts),
+) as Record<string, unknown>;
 relabeledSelfqual.mode = "qualifying";
-relabeledSelfqual.qualification = "relabeled historical selfqualification fixture";
+relabeledSelfqual.qualification =
+	"relabeled historical selfqualification fixture";
 relabeledSelfqual.subject = { head: HEAD, tree: TREE };
 (relabeledSelfqual.manifest as Record<string, unknown>).sha256 = sha(
 	readFileSync(selfqualRelabeledManifestPath),
@@ -469,19 +649,26 @@ relabeledSelfqual.subject = { head: HEAD, tree: TREE };
 for (const c of relabeledSelfqual.children as Array<Record<string, unknown>>) {
 	c.qualification = "qualifying";
 	c.kind = String(c.kind).replace("selfqual-", "relabeled-");
-	const argv = (c.argv as string[]).map((a) => a.replace("selfqual", "relabeled"));
+	const argv = (c.argv as string[]).map((a) =>
+		a.replace("selfqual", "relabeled"),
+	);
 	c.argv = argv;
 	c.route = "bun <relabeled historical selfqualification fixture>";
 }
 c6Run(
-	"red-relabeled-selfqual", expectationPath,
-	writeCtrl("red-relabeled-selfqual", "receipts.json",
-		`${JSON.stringify(relabeledSelfqual, null, 2)}\n`),
+	"red-relabeled-selfqual",
+	expectationPath,
+	writeCtrl(
+		"red-relabeled-selfqual",
+		"receipts.json",
+		`${JSON.stringify(relabeledSelfqual, null, 2)}\n`,
+	),
 	selfqualRelabeledManifestPath,
 	join(C5SELF, "runtime-core.rows.jsonl"),
 	join(C5SELF, "runtime-receiving.rows.jsonl"),
 	join(C5SELF, "oracle.rows.jsonl"),
-	C6, false,
+	C6,
+	false,
 );
 
 // ------------------------------------------------------- necessity ablations
@@ -513,7 +700,10 @@ interface AblationSpec {
 const ablationDir = join(OUT, "ablation");
 mkdirSync(ablationDir, { recursive: true });
 const originalC6 = readFileSync(C6, "utf8");
-const ablationPath = join(ablationDir, "ace02c6.qualifying-admission.ablation.ts");
+const ablationPath = join(
+	ablationDir,
+	"ace02c6.qualifying-admission.ablation.ts",
+);
 
 const ablations: AblationSpec[] = [
 	{
@@ -568,7 +758,8 @@ const ablations: AblationSpec[] = [
 		edits: [
 			{
 				site: `\t\tif ((argv[a] ?? null) !== (exp.argv[a] ?? null)) {`,
-				replacement: "\t\tif (false && (argv[a] ?? null) !== (exp.argv[a] ?? null)) {",
+				replacement:
+					"\t\tif (false && (argv[a] ?? null) !== (exp.argv[a] ?? null)) {",
 			},
 		],
 		control: () => ({
@@ -599,10 +790,12 @@ function runAblationAt(label: string, spec: AblationSpec): AblationFinding {
 	let ablated = originalC6;
 	for (const e of spec.edits) {
 		const next = ablated.replace(e.site, e.replacement);
-		if (next === ablated) throw new Error(`ablation site not found for ${label}`);
+		if (next === ablated)
+			throw new Error(`ablation site not found for ${label}`);
 		ablated = next;
 	}
-	if (ablated === originalC6) throw new Error(`ablation made no change for ${label}`);
+	if (ablated === originalC6)
+		throw new Error(`ablation made no change for ${label}`);
 	writeFileSync(ablationPath, ablated);
 	const ctl = spec.control();
 	const runAt = (file: string, tag: string): number | null => {
@@ -610,14 +803,22 @@ function runAblationAt(label: string, spec: AblationSpec): AblationFinding {
 			process.execPath,
 			[
 				file,
-				"--expectation", ctl.expectationFile,
-				"--receipts", ctl.receiptsFile,
-				"--manifest", ctl.manifestFile,
-				"--runtime", ctl.coreFile,
-				"--runtime", ctl.recvFile,
-				"--oracle", ctl.oracleFile,
-				"--mode", "qualifying",
-				"--verdict", join(ablationDir, `${label}.${tag}.verdict.json`),
+				"--expectation",
+				ctl.expectationFile,
+				"--receipts",
+				ctl.receiptsFile,
+				"--manifest",
+				ctl.manifestFile,
+				"--runtime",
+				ctl.coreFile,
+				"--runtime",
+				ctl.recvFile,
+				"--oracle",
+				ctl.oracleFile,
+				"--mode",
+				"qualifying",
+				"--verdict",
+				join(ablationDir, `${label}.${tag}.verdict.json`),
 			],
 			{ encoding: "utf8", maxBuffer: 32 * 1024 * 1024, timeout: 300000 },
 		);
@@ -626,8 +827,10 @@ function runAblationAt(label: string, spec: AblationSpec): AblationFinding {
 	const ablatedExit = runAt(ablationPath, "ablated");
 	// restore byte-identically
 	writeFileSync(ablationPath, readFileSync(C6));
-	const restoreByteIdentical = sha(readFileSync(ablationPath)) === sha(readFileSync(C6));
-	if (!restoreByteIdentical) throw new Error(`ablation restore not byte-identical for ${label}`);
+	const restoreByteIdentical =
+		sha(readFileSync(ablationPath)) === sha(readFileSync(C6));
+	if (!restoreByteIdentical)
+		throw new Error(`ablation restore not byte-identical for ${label}`);
 	const restoredExit = runAt(ablationPath, "restored");
 	return {
 		label,
@@ -661,10 +864,14 @@ const summary = {
 	controls: results,
 	ablations: ablationFindings,
 	allAblationsNecessary: ablationFindings.every(
-		(a) => a.ablatedExit === 0 && a.restoredExit !== 0 && a.restoreByteIdentical,
+		(a) =>
+			a.ablatedExit === 0 && a.restoredExit !== 0 && a.restoreByteIdentical,
 	),
 };
-writeFileSync(join(OUT, "admission-controls.json"), `${JSON.stringify(summary, null, 2)}\n`);
+writeFileSync(
+	join(OUT, "admission-controls.json"),
+	`${JSON.stringify(summary, null, 2)}\n`,
+);
 process.stdout.write(
 	`${JSON.stringify({
 		runner: "admission-controls",
@@ -673,9 +880,12 @@ process.stdout.write(
 		allExpectationsMet: summary.allExpectationsMet,
 		greenExit: results.find((r) => r.control === "green")?.exit ?? null,
 		allAblationsNecessary: summary.allAblationsNecessary,
-		ablationExits: ablationFindings.map((a) => [a.label, a.ablatedExit, a.restoredExit]),
+		ablationExits: ablationFindings.map((a) => [
+			a.label,
+			a.ablatedExit,
+			a.restoredExit,
+		]),
 	})}\n`,
 );
-if (!summary.allExpectationsMet || !summary.allAblationsNecessary) process.exitCode = 1;
-
-
+if (!summary.allExpectationsMet || !summary.allAblationsNecessary)
+	process.exitCode = 1;

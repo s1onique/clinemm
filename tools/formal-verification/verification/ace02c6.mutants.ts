@@ -21,7 +21,12 @@
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+	copyFileSync,
+	mkdtempSync,
+	readFileSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -46,7 +51,8 @@ const MUTANTS: Mutant[] = [
 		family: "C6M01-structure-only-eligibility-widened",
 		intent:
 			"add an authority-bearing V1 ASK reason to the structure-only promotable class",
-		search: "  src == SrcSafeOnlyFallthrough || src == SrcRiskOpaqueComposition",
+		search:
+			"  src == SrcSafeOnlyFallthrough || src == SrcRiskOpaqueComposition",
 		replace:
 			"  src == SrcSafeOnlyFallthrough || src == SrcRiskOpaqueComposition || src == SrcWorkspacePathAuthority",
 		lemma: "L2b_AuthorityAskNeverPromoted",
@@ -76,7 +82,8 @@ const MUTANTS: Mutant[] = [
 		family: "C6M04-mode-all-gate-widened",
 		intent:
 			"let the mode-ALL opaque gate fire from a non-mode-ALL V1 ASK reason (distinct authorization path)",
-		search: "  v1.source == SrcModeAllOpaqueAuthorityIndeterminate &&\n  g.modeAll &&",
+		search:
+			"  v1.source == SrcModeAllOpaqueAuthorityIndeterminate &&\n  g.modeAll &&",
 		replace: "  g.modeAll &&",
 		lemma: "L3_ModeAllOpaquePathIsDisjointFromStructureOnly",
 	},
@@ -114,7 +121,8 @@ const MUTANTS: Mutant[] = [
 		family: "C6M08-seatbelt-obligation-dropped",
 		intent:
 			"let the V2 strengthen branch downgrade an ALLOW even when the Seatbelt obligation is honored",
-		search: "    else if v1.decision == VAllow && !g.seatbeltObligationHonored then",
+		search:
+			"    else if v1.decision == VAllow && !g.seatbeltObligationHonored then",
 		replace: "    else if v1.decision == VAllow then",
 		lemma: "L12_SeatbeltObligationHonoredPreventsStrengthen",
 	},
@@ -134,7 +142,8 @@ const MUTANTS: Mutant[] = [
 		family: "C6M10-deny-monotonicity-broken",
 		intent: "let V2 weaken a V1 DENY",
 		search: "  if v1.decision == VDeny then v1",
-		replace: "  if v1.decision == VDeny then Outcome(VAsk, DispAsk, SrcRiskParseFailed)",
+		replace:
+			"  if v1.decision == VDeny then Outcome(VAsk, DispAsk, SrcRiskParseFailed)",
 		lemma: "L1_DenyNeverWeakened",
 	},
 	{
@@ -143,7 +152,8 @@ const MUTANTS: Mutant[] = [
 		intent:
 			"add a gate that makes the parser-proven path unreachable (vacuity of the promotion paths)",
 		search: "  g.pathBearingEvidenceBound &&\n  g.promoteToAllow\n}",
-		replace: "  g.pathBearingEvidenceBound &&\n  g.promoteToAllow &&\n  g.modeAll\n}",
+		replace:
+			"  g.pathBearingEvidenceBound &&\n  g.promoteToAllow &&\n  g.modeAll\n}",
 		lemma: "L9_EachPathReachableAndDiscriminating",
 	},
 ];
@@ -153,7 +163,9 @@ function sha256(path: string): string {
 }
 
 function verify(path: string) {
-	const r = spawnSync("dafny", ["verify", path, "--cores", "2"], { encoding: "utf8" });
+	const r = spawnSync("dafny", ["verify", path, "--cores", "2"], {
+		encoding: "utf8",
+	});
 	return {
 		status: r.status,
 		signal: r.signal,
@@ -163,13 +175,16 @@ function verify(path: string) {
 }
 
 /** Map each declared name to its inclusive [startLine, endLine] extent. */
-function declareRanges(source: string): Array<{ name: string; start: number; end: number }> {
+function declareRanges(
+	source: string,
+): Array<{ name: string; start: number; end: number }> {
 	const lines = source.split("\n");
 	const decls: Array<{ name: string; start: number }> = [];
 	for (let i = 0; i < lines.length; i++) {
-		const m = /^\s*(?:lemma|function|predicate|datatype|method)\s+([A-Za-z0-9_]+)/.exec(
-			lines[i] ?? "",
-		);
+		const m =
+			/^\s*(?:lemma|function|predicate|datatype|method)\s+([A-Za-z0-9_]+)/.exec(
+				lines[i] ?? "",
+			);
 		if (m?.[1] !== undefined) decls.push({ name: m[1], start: i + 1 });
 	}
 	return decls.map((d, idx) => ({
@@ -195,7 +210,9 @@ function errorLines(out: string, file: string): number[] {
 const original = readFileSync(MODEL, "utf8");
 const originalDigest = sha256(MODEL);
 const baseline = verify(MODEL);
-const baseVerified = Number(/finished with (\d+) verified/.exec(baseline.out)?.[1] ?? "0");
+const baseVerified = Number(
+	/finished with (\d+) verified/.exec(baseline.out)?.[1] ?? "0",
+);
 const scratch = mkdtempSync(join(tmpdir(), "ace02c6-mutants-"));
 copyFileSync(INCLUDED, join(scratch, "ace02c2.argv-authorization.dfy"));
 const results: unknown[] = [];
@@ -222,8 +239,11 @@ for (const m of MUTANTS) {
 	const intended = ranges.find((r) => r.name === m.lemma);
 	const errs = errorLines(child.out, copy);
 	const namesIntended =
-		intended !== undefined && errs.some((l) => l >= intended.start && l <= intended.end);
-	const syntax = /parse errors|resolution errors|does not exist|error CS/i.test(child.out);
+		intended !== undefined &&
+		errs.some((l) => l >= intended.start && l <= intended.end);
+	const syntax = /parse errors|resolution errors|does not exist|error CS/i.test(
+		child.out,
+	);
 	let state: string;
 	if (child.error !== null || child.signal !== null || child.status === null)
 		state = "not-run";
@@ -244,14 +264,18 @@ for (const m of MUTANTS) {
 		childStatus: child.status,
 		childSignal: child.signal,
 		diagnosticNamesLemma: namesIntended,
-		verified: Number(/finished with (\d+) verified/.exec(child.out)?.[1] ?? "0"),
+		verified: Number(
+			/finished with (\d+) verified/.exec(child.out)?.[1] ?? "0",
+		),
 		state,
 	});
 }
 
 const afterDigest = sha256(MODEL);
 const postRestore = verify(MODEL);
-const auditBaseline = spawnSync("dafny", ["audit", MODEL], { encoding: "utf8" });
+const auditBaseline = spawnSync("dafny", ["audit", MODEL], {
+	encoding: "utf8",
+});
 const receipt = {
 	act: "ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01",
 	model: MODEL,
@@ -265,17 +289,28 @@ const receipt = {
 	baseline: { childStatus: baseline.status, verified: baseVerified },
 	postRestore: {
 		childStatus: postRestore.status,
-		verified: Number(/finished with (\d+) verified/.exec(postRestore.out)?.[1] ?? "0"),
+		verified: Number(
+			/finished with (\d+) verified/.exec(postRestore.out)?.[1] ?? "0",
+		),
 	},
-	auditPostRestore: { status: auditBaseline.status, out: (auditBaseline.stdout ?? "").trim() },
+	auditPostRestore: {
+		status: auditBaseline.status,
+		out: (auditBaseline.stdout ?? "").trim(),
+	},
 	results,
 };
 if (RECEIPT !== undefined && RECEIPT !== "") {
 	writeFileSync(RECEIPT, `${JSON.stringify(receipt, null, 2)}\n`);
 }
-const killed = results.filter((r) => (r as { state?: string }).state === "killed").length;
-const survived = results.filter((r) => (r as { state?: string }).state === "survived").length;
-const invalid = results.filter((r) => (r as { state?: string }).state === "invalid").length;
+const killed = results.filter(
+	(r) => (r as { state?: string }).state === "killed",
+).length;
+const survived = results.filter(
+	(r) => (r as { state?: string }).state === "survived",
+).length;
+const invalid = results.filter(
+	(r) => (r as { state?: string }).state === "invalid",
+).length;
 console.log(
 	JSON.stringify({
 		killed,
@@ -295,4 +330,3 @@ console.log(
 	}),
 );
 if (survived > 0 || invalid > 0) process.exitCode = 1;
-

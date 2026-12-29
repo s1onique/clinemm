@@ -19,7 +19,8 @@ const MODEL =
 const INCLUDED =
 	"tools/formal-verification/verification/ace02c2.argv-authorization.dfy";
 
-const sha = (b: Buffer | string) => createHash("sha256").update(b).digest("hex");
+const sha = (b: Buffer | string) =>
+	createHash("sha256").update(b).digest("hex");
 
 const started = Date.now();
 const child = spawnSync("dafny", ["run", "--target:py", MODEL], {

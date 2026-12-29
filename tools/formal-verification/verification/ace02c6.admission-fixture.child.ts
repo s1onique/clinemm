@@ -44,12 +44,18 @@ const role = process.argv[2];
 
 if (role === "runtime-core") {
 	const fields: Record<string, Value> = {};
-	for (const f of FIELDS.AC_alpha as string[]) fields[f] = computed("AC_alpha", f);
-	process.stdout.write(`${JSON.stringify({ key: "AC_alpha", family: "AC", fields })}\n`);
+	for (const f of FIELDS.AC_alpha as string[])
+		fields[f] = computed("AC_alpha", f);
+	process.stdout.write(
+		`${JSON.stringify({ key: "AC_alpha", family: "AC", fields })}\n`,
+	);
 } else if (role === "runtime-receiving") {
 	const fields: Record<string, Value> = {};
-	for (const f of FIELDS.AC_beta as string[]) fields[f] = computed("AC_beta", f);
-	process.stdout.write(`${JSON.stringify({ key: "AC_beta", family: "AC", fields })}\n`);
+	for (const f of FIELDS.AC_beta as string[])
+		fields[f] = computed("AC_beta", f);
+	process.stdout.write(
+		`${JSON.stringify({ key: "AC_beta", family: "AC", fields })}\n`,
+	);
 } else if (role === "oracle") {
 	for (const key of ["AC_alpha", "AC_beta"]) {
 		for (const f of FIELDS[key] as string[]) {
