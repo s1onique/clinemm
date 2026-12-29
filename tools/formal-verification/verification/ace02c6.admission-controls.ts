@@ -490,10 +490,16 @@ c6Run(
 // site is load-bearing for that rejection. The copy is restored byte-identically
 // and the control must be rejected again.
 
-interface AblationSpec {
-	label: string;
+interface AblationEdit {
 	site: string;
 	replacement: string;
+}
+
+interface AblationSpec {
+	label: string;
+	/** One site = a single-site necessity ablation; several = a guard cluster. */
+	edits: AblationEdit[];
+	necessityClass: string;
 	control: () => {
 		expectationFile: string;
 		receiptsFile: string;
@@ -512,8 +518,13 @@ const ablationPath = join(ablationDir, "ace02c6.qualifying-admission.ablation.ts
 const ablations: AblationSpec[] = [
 	{
 		label: "ablate-executable-identity",
-		site: `\tif (executable !== exp.executable) {\n\t\terrors.push(\`\${tag} executable "\${executable}" != expected "\${exp.executable}"\`);\n\t}`,
-		replacement: "\tif (executable !== exp.executable) void executable;",
+		necessityClass: "single-site necessary",
+		edits: [
+			{
+				site: `\tif (executable !== exp.executable) {\n\t\terrors.push(\`\${tag} executable "\${executable}" != expected "\${exp.executable}"\`);\n\t}`,
+				replacement: "\tif (executable !== exp.executable) void executable;",
+			},
+		],
 		control: () => ({
 			expectationFile: expectationPath,
 			receiptsFile: join(CTRL, "red-wrong-executable.receipts.json"),
@@ -524,9 +535,24 @@ const ablations: AblationSpec[] = [
 		}),
 	},
 	{
-		label: "ablate-empty-source-roster",
-		site: `\t} else if (sourcesNode.length === 0) {`,
-		replacement: "\t} else if (false) {",
+		// The empty-roster rejection is doubly guarded: the explicit
+		// `sourcesNode.length === 0` check AND the exact-roster-length check
+		// both reject an empty roster, so NEITHER single site is independently
+		// necessary. The cluster ablation removes both and reports the honest
+		// class rather than a single-site necessity claim.
+		label: "ablate-empty-source-roster-cluster",
+		necessityClass:
+			"guard-cluster necessary (redundant guards: neither single site suffices)",
+		edits: [
+			{
+				site: `\t} else if (sourcesNode.length === 0) {`,
+				replacement: "\t} else if (false) {",
+			},
+			{
+				site: `\t\tif (sourcesNode.length !== exp.sources.length) {`,
+				replacement: "\t\tif (false) {",
+			},
+		],
 		control: () => ({
 			expectationFile: expectationPath,
 			receiptsFile: join(CTRL, "red-empty-source-roster-oracle.receipts.json"),
@@ -538,8 +564,13 @@ const ablations: AblationSpec[] = [
 	},
 	{
 		label: "ablate-argv-identity",
-		site: `\t\tif ((argv[a] ?? null) !== (exp.argv[a] ?? null)) {`,
-		replacement: "\t\tif (false && (argv[a] ?? null) !== (exp.argv[a] ?? null)) {",
+		necessityClass: "single-site necessary",
+		edits: [
+			{
+				site: `\t\tif ((argv[a] ?? null) !== (exp.argv[a] ?? null)) {`,
+				replacement: "\t\tif (false && (argv[a] ?? null) !== (exp.argv[a] ?? null)) {",
+			},
+		],
 		control: () => ({
 			expectationFile: expectationPath,
 			receiptsFile: join(CTRL, "red-wrong-argv.receipts.json"),
@@ -553,6 +584,8 @@ const ablations: AblationSpec[] = [
 
 interface AblationFinding {
 	label: string;
+	necessityClass: string;
+	editCount: number;
 	ablationSha256: string;
 	ablatedExit: number | null;
 	restoredExit: number | null;
@@ -563,10 +596,13 @@ interface AblationFinding {
 const ablationFindings: AblationFinding[] = [];
 
 function runAblationAt(label: string, spec: AblationSpec): AblationFinding {
-	const ablated = originalC6.replace(spec.site, spec.replacement);
-	if (ablated === originalC6) {
-		throw new Error(`ablation site not found for ${label}`);
+	let ablated = originalC6;
+	for (const e of spec.edits) {
+		const next = ablated.replace(e.site, e.replacement);
+		if (next === ablated) throw new Error(`ablation site not found for ${label}`);
+		ablated = next;
 	}
+	if (ablated === originalC6) throw new Error(`ablation made no change for ${label}`);
 	writeFileSync(ablationPath, ablated);
 	const ctl = spec.control();
 	const runAt = (file: string, tag: string): number | null => {
@@ -595,6 +631,8 @@ function runAblationAt(label: string, spec: AblationSpec): AblationFinding {
 	const restoredExit = runAt(ablationPath, "restored");
 	return {
 		label,
+		necessityClass: spec.necessityClass,
+		editCount: spec.edits.length,
 		ablationSha256: sha(readFileSync(ablationPath)),
 		ablatedExit,
 		restoredExit,
@@ -639,4 +677,5 @@ process.stdout.write(
 	})}\n`,
 );
 if (!summary.allExpectationsMet || !summary.allAblationsNecessary) process.exitCode = 1;
+
 
