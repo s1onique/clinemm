@@ -1,0 +1,50 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01",
+  "stage": "W0",
+  "kind": "compact negative controls for the narrow C8 scanner exception",
+  "scanner": {
+    "executable": "/opt/homebrew/bin/gitleaks",
+    "mode": "git --pre-commit --staged (the repository hook mode)"
+  },
+  "config": ".gitleaks.toml (C8 block: condition=AND, targetRules=generic-api-key, regexTarget=secret, 3 exact identifiers, anchored C8 path)",
+  "controlA_baselineWithoutC8Block": {
+    "findings": 4,
+    "byRule": [
+      {
+        "rule": "generic-api-key",
+        "file": "w1/c8-w1.f02-f03.rows.jsonl",
+        "line": 1
+      },
+      {
+        "rule": "generic-api-key",
+        "file": "w1/c8-w1.f02-f03.rows.jsonl",
+        "line": 2
+      },
+      {
+        "rule": "generic-api-key",
+        "file": "w1/c8-w1.c7-defect-reproduction.n01.rows.jsonl",
+        "line": 5
+      },
+      {
+        "rule": "generic-api-key",
+        "file": "w1/c8-w1.c7-defect-reproduction.n01.rows.jsonl",
+        "line": 6
+      }
+    ]
+  },
+  "controlA_repairedWithC8Block": {
+    "findings": 0
+  },
+  "controlB_differentCredentialInSameC8Path": {
+    "findings": 1,
+    "byRule": [
+      {
+        "rule": "generic-api-key",
+        "file": "w0/c8-w0.control-transient-credential.jsonl",
+        "line": 1
+      }
+    ],
+    "note": "transient control file removed and unstaged before commit; only the counts are recorded"
+  },
+  "verdict": "PASS"
+}

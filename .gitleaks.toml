@@ -260,3 +260,37 @@ paths = [
   '''^\.factory/evidence/ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01/.*\.(json|jsonl|ts|txt)$''',
 ]
 
+
+# ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01
+# (W1) new C8 capture evidence, SEPARATELY scoped from the C6 and C7 exceptions.
+#
+# Same exact reviewed principle, restricted to the C8 ACT directory only. The
+# generic-api-key rule fires on three inert panel/row case identifiers that sit
+# next to the JSON field name `key` in the C8 capture rows:
+#   * `F02_neutral_legacy` (the two F02 arm rows),
+#   * `N01_forged_grant` and `N01_forged_env` (the two C7-schema defect
+#     reproduction rows, byte-identical to the frozen C7 inputs).
+# They are finite test-case names selecting a case inside the declared roster,
+# not credentials; nothing is concealed and the emitted values are the C8
+# observation rows.
+#
+# Neither predecessor exception is widened: the C6 and C7 path scopes still
+# name only their own frozen directories. This block has its own anchored C8
+# path scope, its own anchored exact-value set, condition = "AND",
+# regexTarget = "secret" and targetRules = ["generic-api-key"]. A
+# credential-shaped value in a C8 evidence file is a different secret and is
+# still reported.
+[[allowlists]]
+description = "ACE-02-C8 capture evidence: three inert C8 case identifiers on JSON key fields (exact value + exact C8 path, AND)"
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = [
+  '''F02_neutral_legacy''',
+  '''N01_forged_grant''',
+  '''N01_forged_env''',
+]
+paths = [
+  '''^\.factory/evidence/ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/.*\.(json|jsonl|ts|txt)$''',
+]
+

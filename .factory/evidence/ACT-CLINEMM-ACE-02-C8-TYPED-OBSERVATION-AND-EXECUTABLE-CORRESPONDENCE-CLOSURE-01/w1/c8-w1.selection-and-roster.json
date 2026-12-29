@@ -1,0 +1,72 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01",
+  "stage": "W1",
+  "kind": "concrete occurrence roster, capture selection and provenance (c8-capture)",
+  "frozenBeforeC8Oracle": true,
+  "subjectAtCapture": {
+    "head": "e89160fb856e4bfeb40b38cbbc2f158d493c8574",
+    "tree": "9622a8351ae1c20bd6350e664f7251bc3b9350b1",
+    "note": "capture executed on the W0-frozen subject plus the ADDITIVE C8 witness file; the witness file is committed immediately after capture and the W3 qualifying subject is the committed witness blob."
+  },
+  "toolchain": {
+    "bun": "1.4.4",
+    "runtime": "bun (the node binary is not present in this execution environment; bun ran the vitest/vite pipeline)",
+    "vitest": "4.1.10"
+  },
+  "evidenceClass": "SYNTHETIC_REAL / REAL_PRODUCTION_SEAM",
+  "measurementClass": {
+    "FIXTURE_STARTS": "MEASURED",
+    "RECEIVER_ADMISSIONS": "MEASURED",
+    "PREPARE_ATTEMPTS": "MEASURED",
+    "VALIDATION_FEEDBACK": "MEASURED",
+    "AUTHORITY_EVALUATIONS": "MEASURED",
+    "OS_STARTS": "NOT_OBSERVED",
+    "CONTAINMENT": "NOT_OBSERVED",
+    "LIVE": "NOT_OBSERVED"
+  },
+  "captureSources": {
+    "c8Witness": "apps/vscode/src/sdk/__tests__/ace02c8.typed-observation.witness.test.ts",
+    "c8WitnessSha256": "b01249805c24f267e5eaaa61065c31e9666210ce8b410112715461e34ea6490a",
+    "incumbentC2Witness": "apps/vscode/src/sdk/__tests__/ace02c2.causal-receiving.witness.test.ts (unchanged; C7 emitter reused for F02/F03)",
+    "incumbentDirectArgvWitness": "sdk/packages/core/src/extensions/tools/ace02.direct-argv-admission.witness.test.ts (unchanged; C7 emitter reused for the defect reproduction only)"
+  },
+  "captureCommands": [
+    "ACE02C8_W1_N01_OUT=<w1>/c8-w1.q1-n01.rows.jsonl ACE02C8_W1_N06_OUT=<w1>/c8-w1.q2-n06.rows.jsonl bun x vitest run --config vitest.config.ts src/sdk/__tests__/ace02c8.typed-observation.witness.test.ts",
+    "ACE02C7_W1_OUT=<w1>/c8-w1.f02-f03.rows.jsonl bun x vitest run --config vitest.config.ts src/sdk/__tests__/ace02c2.causal-receiving.witness.test.ts",
+    "ACE02C7_W1_Q1_OUT=<w1>/c8-w1.c7-defect-reproduction.n01.rows.jsonl ACE02C7_W1_Q2_OUT=<w1>/c8-w1.c7-defect-reproduction.n06.rows.jsonl bun x vitest run --config vitest.config.ts sdk/packages/core/src/extensions/tools/ace02.direct-argv-admission.witness.test.ts"
+  ],
+  "emitterDiscipline": {
+    "defaultOff": "every C8 emitter is opt-in on an explicit environment variable",
+    "exclusive": "each emitter writes its file with writeFileSync (truncate), never append; a repeated run cannot accumulate rows from an earlier run"
+  },
+  "declaredOperatorPolicy": {
+    "N01": "approve-on-ask under premise own (safe-only host authorization, executeSafeCommands=true); the observed authority decision is measured, never declared",
+    "N06": "no authority evaluation at this seam; the plan is fixture-injected at the incumbent per-command correlation seam (planOrigin recorded per row), never claimed as host-minted and not claimed as a revoked grant"
+  },
+  "occurrenceRoster": [
+    { "key": "N01_missing_required_command|occurrence:1", "family": "N01", "caseId": "N01_missing_required_command", "arm": "single", "ordinal": 1 },
+    { "key": "N01_missing_required_commands|occurrence:1", "family": "N01", "caseId": "N01_missing_required_commands", "arm": "single", "ordinal": 1 },
+    { "key": "N01_malformed_nonarray_commands|occurrence:1", "family": "N01", "caseId": "N01_malformed_nonarray_commands", "arm": "single", "ordinal": 1 },
+    { "key": "N01_extra_field_cwd|occurrence:1", "family": "N01", "caseId": "N01_extra_field_cwd", "arm": "single", "ordinal": 1 },
+    { "key": "N01_forged_grant|occurrence:1", "family": "N01", "caseId": "N01_forged_grant", "arm": "single", "ordinal": 1 },
+    { "key": "N01_forged_env|occurrence:1", "family": "N01", "caseId": "N01_forged_env", "arm": "single", "ordinal": 1 },
+    { "key": "N01_VALID_CONTROL|occurrence:1", "family": "N01", "caseId": "N01_VALID_CONTROL", "arm": "single", "ordinal": 1 },
+    { "key": "N06_stale_display_binding|occurrence:1", "family": "N06", "caseId": "N06_stale_display_binding", "arm": "single", "ordinal": 1 },
+    { "key": "N06_plan_cardinality_mismatch|occurrence:1", "family": "N06", "caseId": "N06_plan_cardinality_mismatch", "arm": "single", "ordinal": 1 },
+    { "key": "N06_matched_control|occurrence:1", "family": "N06", "caseId": "N06_matched_control", "arm": "single", "ordinal": 1 },
+    { "key": "F02_neutral_legacy|arm:baseline|occurrence:1", "family": "F02", "caseId": "F02_neutral_legacy", "arm": "baseline", "ordinal": 1 },
+    { "key": "F02_neutral_legacy|arm:repaired|occurrence:1", "family": "F02", "caseId": "F02_neutral_legacy", "arm": "repaired", "ordinal": 1 },
+    { "key": "F03a_extra_field|arm:baseline|occurrence:1", "family": "F03", "caseId": "F03a_extra_field", "arm": "baseline", "ordinal": 1 },
+    { "key": "F03a_extra_field|arm:repaired|occurrence:1", "family": "F03", "caseId": "F03a_extra_field", "arm": "repaired", "ordinal": 1 },
+    { "key": "F03b_foreign_resource|arm:baseline|occurrence:1", "family": "F03", "caseId": "F03b_foreign_resource", "arm": "baseline", "ordinal": 1 },
+    { "key": "F03b_foreign_resource|arm:repaired|occurrence:1", "family": "F03", "caseId": "F03b_foreign_resource", "arm": "repaired", "ordinal": 1 }
+  ],
+  "rosterCounts": { "total": 16, "N01": 7, "N06": 3, "F02": 2, "F03": 4 },
+  "captureArtifacts": {
+    "c8-w1.q1-n01.rows.jsonl": { "occurrences": 7, "sha256": "c99c71dee0183a4a992d2fc17116f64448b44d4dccf56f3f344775b53f0c6d3a" },
+    "c8-w1.q2-n06.rows.jsonl": { "occurrences": 3, "sha256": "cab74ed1c4181dfb126ff7f61c5cd8ce9a1b6040382dda9c18b7ae523e7bb653" },
+    "c8-w1.f02-f03.rows.jsonl": { "occurrences": 6, "sha256": "0a8cff0d317d79dac45153544bd914bd8ee2bd5d8b1e41ed5ec1f00b2fbdc8cc" },
+    "c8-w1.c7-defect-reproduction.n01.rows.jsonl": { "occurrences": 7, "sha256": "3b0385864ba86dbfbe226bf4552e499c8137d6ddcf8df601fcb1d54e7ef1142c", "note": "byte-identical to the frozen C7 w1 input; reproduced by re-running the unchanged C7 emitter" },
+    "c8-w1.c7-defect-reproduction.n06.rows.jsonl": { "occurrences": 3, "sha256": "cb536a5f0a890bcd71fedcee54efba165f168053590506f8d32d5f29819780f4", "note": "byte-identical to the frozen C7 w1 input; reproduced by re-running the unchanged C7 emitter" }
+  }
+}

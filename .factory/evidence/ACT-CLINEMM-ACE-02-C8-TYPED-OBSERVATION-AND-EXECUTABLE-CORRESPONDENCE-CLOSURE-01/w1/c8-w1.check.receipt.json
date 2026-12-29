@@ -1,0 +1,16 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01",
+  "stage": "W1",
+  "kind": "replayable capture check",
+  "checked": {
+    "n01Rows": 7,
+    "n06Rows": 3,
+    "f02Rows": 2,
+    "f03Rows": 4,
+    "defectN01Nulls": 7,
+    "defectN06Nulls": 3,
+    "defectN06Coupled": 3
+  },
+  "failures": [],
+  "verdict": "PASS"
+}
