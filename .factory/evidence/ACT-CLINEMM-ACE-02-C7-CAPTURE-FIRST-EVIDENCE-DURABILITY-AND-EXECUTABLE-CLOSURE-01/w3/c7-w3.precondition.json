@@ -1,0 +1,44 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01",
+  "stage": "W3",
+  "kind": "W3 precondition: sealed compiled oracle coverage of the frozen C7 manifest",
+  "child": {
+    "argv": [
+      "dafny",
+      "run",
+      "--target:py",
+      "tools/formal-verification/verification/ace02c5.correspondence-harness.dfy"
+    ],
+    "exit": 0,
+    "signal": null,
+    "stdoutSha256": "8918ded3589a1e3ebf12c238f8ab4259e9516cd021744c3bf34632c9962520fd",
+    "emittedRowCount": 113
+  },
+  "manifest": {
+    "path": "w2/ace02c7.manifest.json",
+    "declaredEntryCount": 150
+  },
+  "coverage": {
+    "declaredEntries": 150,
+    "emittedBySealedOracle": 113,
+    "declaredCoveredByOracle": 102,
+    "declaredMissingFromOracle": 48,
+    "c7NewEntries": 54,
+    "c7NewCoveredByOracle": 6,
+    "sampleMissing": [
+      "N01_malformed.caseId",
+      "N01_malformed.modelSubmissions",
+      "N01_malformed.toolCallIds",
+      "N01_malformed.validationFeedbackEvents",
+      "N01_malformed.rejectionClass",
+      "N01_malformed.rejectionSource",
+      "N01_malformed.authorityDecisionKind",
+      "N01_malformed.approvalEvaluations",
+      "N01_malformed.pendingCards",
+      "N01_malformed.receivingAdmissions",
+      "N01_malformed.prepareAttempts",
+      "N01_malformed.fixtureStarts"
+    ]
+  },
+  "verdict": "PRECONDITION_NOT_MET: the sealed C6 compiled oracle emits only the C6 projection (113 entries); it emits ZERO of the 54 new C7 observables, so an exact runtime<->oracle comparison on the frozen C7 manifest cannot pass (matched=expected=declared=runtime=oracle is unsatisfiable) without an additive C7 formal adapter that formalizes the new observables."
+}

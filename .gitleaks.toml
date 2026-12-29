@@ -257,6 +257,6 @@ regexes = [
   '''Q3_same_invocation''',
 ]
 paths = [
-  '''^\.factory/evidence/ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01/.*\.(json|jsonl|ts)$''',
+  '''^\.factory/evidence/ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01/.*\.(json|jsonl|ts|txt)$''',
 ]
 
