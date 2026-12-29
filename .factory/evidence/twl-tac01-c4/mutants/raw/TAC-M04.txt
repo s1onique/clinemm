@@ -1,11 +1,11 @@
-TAC-M04.dfy(329,2): Error: a postcondition could not be proved on this return path
+TAC-M04.dfy(335,2): Error: a postcondition could not be proved on this return path
     |
-329 |   { }
+335 |   { }
     |   ^
 
-TAC-M04.dfy(320,7): Related location: this is the postcondition that could not be proved
+TAC-M04.dfy(326,7): Related location: this is the postcondition that could not be proved
     |
-320 |       (forall committed: seq<M.Obligation>, d: M.ApplicabilityDecision ::
+326 |       (forall committed: seq<M.Obligation>, d: M.ApplicabilityDecision ::
     |        ^^^^^^
 
 

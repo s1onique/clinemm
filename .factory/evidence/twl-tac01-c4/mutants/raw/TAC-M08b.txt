@@ -1,11 +1,11 @@
-TAC-M08b.dfy(376,2): Error: a postcondition could not be proved on this return path
+TAC-M08b.dfy(382,2): Error: a postcondition could not be proved on this return path
     |
-376 |   { }
+382 |   { }
     |   ^
 
-TAC-M08b.dfy(365,7): Related location: this is the postcondition that could not be proved
+TAC-M08b.dfy(371,7): Related location: this is the postcondition that could not be proved
     |
-365 |       (forall q: M.SettleRequest :: M.CanSettle(q) ==> (q.resolved && q.condition == M.AnswerDelivery && q.dependenciesSettled && q.actorAuthorized && q.revisionExact)) &&
+371 |       (forall q: M.SettleRequest :: M.CanSettle(q) ==> (q.resolved && q.condition == M.AnswerDelivery && q.dependenciesSettled && q.actorAuthorized && q.revisionExact)) &&
     |        ^^^^^^
 
 

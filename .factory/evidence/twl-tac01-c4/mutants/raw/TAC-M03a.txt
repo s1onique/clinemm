@@ -1,11 +1,11 @@
-TAC-M03a.dfy(309,2): Error: a postcondition could not be proved on this return path
+TAC-M03a.dfy(315,2): Error: a postcondition could not be proved on this return path
     |
-309 |   { }
+315 |   { }
     |   ^
 
-TAC-M03a.dfy(304,63): Related location: this is the postcondition that could not be proved
+TAC-M03a.dfy(310,63): Related location: this is the postcondition that could not be proved
     |
-304 |         M.RestoreOrReattach, M.Request(M.Nothing, false)).kind == M.Engineering &&
+310 |         M.RestoreOrReattach, M.Request(M.Nothing, false)).kind == M.Engineering &&
     |                                                                ^^
 
 

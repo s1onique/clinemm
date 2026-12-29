@@ -1,11 +1,11 @@
-TAC-M03c.dfy(310,2): Error: a postcondition could not be proved on this return path
+TAC-M03c.dfy(316,2): Error: a postcondition could not be proved on this return path
     |
-310 |   { }
+316 |   { }
     |   ^
 
-TAC-M03c.dfy(297,28): Related location: this is the postcondition that could not be proved
+TAC-M03c.dfy(303,28): Related location: this is the postcondition that could not be proved
     |
-297 |       SecondStart().binding == EngStart().binding &&
+303 |       SecondStart().binding == EngStart().binding &&
     |                             ^^
 
 

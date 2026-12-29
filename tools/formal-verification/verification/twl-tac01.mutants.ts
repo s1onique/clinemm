@@ -44,8 +44,14 @@ const MUTATIONS: readonly Mutation[] = [
 		id: "TAC-M01",
 		property: "F01",
 		fault: "an absent per-request grant is treated as ENGINEERING authority",
-		find: "      case Nothing => ApplicabilityDecision(Unestablished, UnestablishedDefault)",
-		replace: "      case Nothing => ApplicabilityDecision(Engineering, UnestablishedDefault)",
+		find: [
+			"      if r.hostAuth then ApplicabilityDecision(Engineering, HostTaskAuthorization)",
+			"      else ApplicabilityDecision(Unestablished, UnestablishedDefault)",
+		].join("\n"),
+		replace: [
+			"      if r.hostAuth then ApplicabilityDecision(Engineering, HostTaskAuthorization)",
+			"      else ApplicabilityDecision(Engineering, UnestablishedDefault)",
+		].join("\n"),
 	},
 	{
 		id: "TAC-M02",

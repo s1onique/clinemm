@@ -1,11 +1,11 @@
-TAC-M03d.dfy(311,2): Error: a postcondition could not be proved on this return path
+TAC-M03d.dfy(317,2): Error: a postcondition could not be proved on this return path
     |
-311 |   { }
+317 |   { }
     |   ^
 
-TAC-M03d.dfy(302,8): Related location: this is the postcondition that could not be proved
+TAC-M03d.dfy(308,8): Related location: this is the postcondition that could not be proved
     |
-302 |         == FreshEqualValued().binding &&
+308 |         == FreshEqualValued().binding &&
     |         ^^
 
 

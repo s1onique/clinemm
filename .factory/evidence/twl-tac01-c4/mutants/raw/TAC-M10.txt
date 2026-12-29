@@ -1,11 +1,11 @@
-TAC-M10.dfy(406,2): Error: a postcondition could not be proved on this return path
+TAC-M10.dfy(412,2): Error: a postcondition could not be proved on this return path
     |
-406 |   { }
+412 |   { }
     |   ^
 
-TAC-M10.dfy(397,97): Related location: this is the postcondition that could not be proved
+TAC-M10.dfy(403,97): Related location: this is the postcondition that could not be proved
     |
-397 |       M.ComposeCause(2, M.Just(M.StopEvidence(M.RuntimeControlledStop, M.CompletionGate, true))) == 2 &&
+403 |       M.ComposeCause(2, M.Just(M.StopEvidence(M.RuntimeControlledStop, M.CompletionGate, true))) == 2 &&
     |                                                                                                  ^^
 
 

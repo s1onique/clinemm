@@ -1,11 +1,11 @@
-TAC-M06.dfy(354,2): Error: a postcondition could not be proved on this return path
+TAC-M06.dfy(360,2): Error: a postcondition could not be proved on this return path
     |
-354 |   { }
+360 |   { }
     |   ^
 
-TAC-M06.dfy(339,7): Related location: this is the postcondition that could not be proved
+TAC-M06.dfy(345,7): Related location: this is the postcondition that could not be proved
     |
-339 |       (forall o: M.AnswerObservation, refOcc: nat, reqOwner: nat, reqCondition: M.ConditionKind, reqEpoch: nat :: M.ResolveAnswerRef(M.Just(o), refOcc, reqOwner, reqCondition, reqEpoch) ==> (o.accepted && o.nonempty && o.current && o.occurrence == refOcc && o.owner == reqOwner && o.epoch == reqEpoch && o.condition == M.AnswerDelivery && reqCondition == M.AnswerDelivery)) &&
+345 |       (forall o: M.AnswerObservation, refOcc: nat, reqOwner: nat, reqCondition: M.ConditionKind, reqEpoch: nat :: M.ResolveAnswerRef(M.Just(o), refOcc, reqOwner, reqCondition, reqEpoch) ==> (o.accepted && o.nonempty && o.current && o.occurrence == refOcc && o.owner == reqOwner && o.epoch == reqEpoch && o.condition == M.AnswerDelivery && reqCondition == M.AnswerDelivery)) &&
     |        ^^^^^^
 
 

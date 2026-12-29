@@ -1,11 +1,11 @@
-TAC-M12.dfy(451,2): Error: a postcondition could not be proved on this return path
+TAC-M12.dfy(457,2): Error: a postcondition could not be proved on this return path
     |
-451 |   { }
+457 |   { }
     |   ^
 
-TAC-M12.dfy(436,7): Related location: this is the postcondition that could not be proved
+TAC-M12.dfy(442,7): Related location: this is the postcondition that could not be proved
     |
-436 |       (forall a: M.AuthorityInputs, t1: M.Telemetry, t2: M.Telemetry ::
+442 |       (forall a: M.AuthorityInputs, t1: M.Telemetry, t2: M.Telemetry ::
     |        ^^^^^^
 
 

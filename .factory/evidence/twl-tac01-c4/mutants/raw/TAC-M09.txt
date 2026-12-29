@@ -1,11 +1,11 @@
-TAC-M09.dfy(406,2): Error: a postcondition could not be proved on this return path
+TAC-M09.dfy(412,2): Error: a postcondition could not be proved on this return path
     |
-406 |   { }
+412 |   { }
     |   ^
 
-TAC-M09.dfy(389,27): Related location: this is the postcondition that could not be proved
+TAC-M09.dfy(395,27): Related location: this is the postcondition that could not be proved
     |
-389 |       M.CauseOf(M.Nothing) == 0 &&
+395 |       M.CauseOf(M.Nothing) == 0 &&
     |                            ^^
 
 

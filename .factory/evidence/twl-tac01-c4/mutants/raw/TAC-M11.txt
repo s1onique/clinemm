@@ -1,21 +1,21 @@
-TAC-M11.dfy(354,2): Error: a postcondition could not be proved on this return path
+TAC-M11.dfy(360,2): Error: a postcondition could not be proved on this return path
     |
-354 |   { }
+360 |   { }
     |   ^
 
-TAC-M11.dfy(353,7): Related location: this is the postcondition that could not be proved
+TAC-M11.dfy(359,7): Related location: this is the postcondition that could not be proved
     |
-353 |       (forall c: M.CompletionState :: M.PublicationRows(c) == 1 ==> (M.C10Released(c) && c.committed))
+359 |       (forall c: M.CompletionState :: M.PublicationRows(c) == 1 ==> (M.C10Released(c) && c.committed))
     |        ^^^^^^
 
-TAC-M11.dfy(427,2): Error: a postcondition could not be proved on this return path
+TAC-M11.dfy(433,2): Error: a postcondition could not be proved on this return path
     |
-427 |   { }
+433 |   { }
     |   ^
 
-TAC-M11.dfy(417,65): Related location: this is the postcondition that could not be proved
+TAC-M11.dfy(423,65): Related location: this is the postcondition that could not be proved
     |
-417 |       M.PublicationRows(M.CompletionState(true, true, false, 0)) == 0 &&
+423 |       M.PublicationRows(M.CompletionState(true, true, false, 0)) == 0 &&
     |                                                                  ^^
 
 

@@ -6,7 +6,7 @@
   },
   "subject": {
     "model": "tools/formal-verification/verification/twl-tac01.task-applicability-and-conversational-completion.dfy",
-    "modelSha256": "5dad65ebdb9fc08756e7ab56f4e82c06c057d2a11e5d5a8955492c6eb96a119a",
+    "modelSha256": "8a3abac6b8e65b547ac9f986302907acd03608fa455d68cca9c3eb77dffd19e4",
     "incumbentModel": "tools/formal-verification/verification/opd01c1.pause-occurrence-authority.dfy",
     "incumbentModelSha256": "79ec39aa5437335ef612e7b95e10d7d9469ad83541b865084ea0d17da879163b"
   },
@@ -40,7 +40,7 @@
         "F01_TrustedPerRequestScopeOnly",
         "F07_OptionalTelemetryIndependence"
       ],
-      "mutantSha256": "e419d32fa3bb667146578006955a3ebf57ea275862e56070a29ef3697b4a4e16",
+      "mutantSha256": "6ce1bb023b133152a931f3ad142ead93f5134e5de1583b29a6ef9a3f9e080045",
       "findOccurrences": 1
     },
     {
@@ -57,7 +57,7 @@
         "F02_CommittedObligationsAndConflict",
         "F07_OptionalTelemetryIndependence"
       ],
-      "mutantSha256": "c91e08a98b66e5ae450bc92c667c9d91be204930b7b01e734efc816796a51778",
+      "mutantSha256": "fa9e0527b7889f7c439e5830039bffbe09e3a64e6c96a368cfb70fdbd508f979",
       "findOccurrences": 1
     },
     {
@@ -72,7 +72,7 @@
       "failingLemmas": [
         "F01_TrustedPerRequestScopeOnly"
       ],
-      "mutantSha256": "811209b107ca6e35bbb78b5f6cd2e098851988e248a2ce6f0305e72615e63390",
+      "mutantSha256": "d692a21ca6e4d13196a01a4d291bb287ae143d27b80b2891f9b94248c9ee9836",
       "findOccurrences": 1
     },
     {
@@ -87,7 +87,7 @@
       "failingLemmas": [
         "F01_TrustedPerRequestScopeOnly"
       ],
-      "mutantSha256": "bfe47ea9dbd2873588154eae299fb688aeac8bdbf94e195e056f2d4eb6de236d",
+      "mutantSha256": "383ac27b5a33193ffb6452e92e0931357cf73a41efe0fb2ded6c9cfdd9a72811",
       "findOccurrences": 1
     },
     {
@@ -102,7 +102,7 @@
       "failingLemmas": [
         "F01_TrustedPerRequestScopeOnly"
       ],
-      "mutantSha256": "7a87a1a9332a50d7c7add541c6ece4cbd583d946dca8aea21e63cb62c7ec35d5",
+      "mutantSha256": "e3c2e42769dcb62f90b6c37213435b476a9949c216b52239babec2745c502d37",
       "findOccurrences": 1
     },
     {
@@ -117,7 +117,7 @@
       "failingLemmas": [
         "F01_TrustedPerRequestScopeOnly"
       ],
-      "mutantSha256": "bdc1d49d2009b0f03478e1a648a0f8b4d9e128a099489c2befc4315218d89d88",
+      "mutantSha256": "083289e1d5c4bfeca78d93aa6902b5491dee81b8c35d1aaaaff46c25de4c4dc6",
       "findOccurrences": 1
     },
     {
@@ -132,7 +132,7 @@
       "failingLemmas": [
         "F01_TrustedPerRequestScopeOnly"
       ],
-      "mutantSha256": "71ef36e95a82c970b81c81f5b467999e2a6b9f963ea6a533a6e74087d9ce8994",
+      "mutantSha256": "9191251bdac1549830473f151c4c1d99b7435c88f86b4896fa07a84e47c30b9e",
       "findOccurrences": 1
     },
     {
@@ -147,7 +147,7 @@
       "failingLemmas": [
         "F02_CommittedObligationsAndConflict"
       ],
-      "mutantSha256": "9d352454d9c50191cbd524aee10d37cf3f8281e3b37d7d5fa9d61acd8d1965dd",
+      "mutantSha256": "334ae3f88b3f21786f5fa3beca994caa75a0be704502424eae9c6fe102e5f94f",
       "findOccurrences": 1
     },
     {
@@ -162,7 +162,7 @@
       "failingLemmas": [
         "F02_CommittedObligationsAndConflict"
       ],
-      "mutantSha256": "b170ca0c0e6b73470b4cac3b725aa35a7ef8498d26829d83b5c2c29b429c8930",
+      "mutantSha256": "e20dbdeb9bb6b1ca50c8163804fe0891e19039abc80a069f1fd237ae18e671a2",
       "findOccurrences": 1
     },
     {
@@ -177,7 +177,7 @@
       "failingLemmas": [
         "F03_AcceptedAnswerOccurrenceEvidence"
       ],
-      "mutantSha256": "b880eb6df1ca8036592e7ea2dccaf38077ec210eb34372e3cd5e736c57da8034",
+      "mutantSha256": "b1f53fc1edbedb39c86d75401e8b54485d56132a2aa1d9aca7646307d1705bbc",
       "findOccurrences": 1
     },
     {
@@ -192,7 +192,7 @@
       "failingLemmas": [
         "F03_AcceptedAnswerOccurrenceEvidence"
       ],
-      "mutantSha256": "9f77b21581667e00c93b4aa5d3269112928cef473d8e7f9c1ebc615cd71e1e4f",
+      "mutantSha256": "3ddc95b03bdc29ac13f7b3dcb999c93c4f460605ad1ffb88f205e7f5762ba115",
       "findOccurrences": 1
     },
     {
@@ -208,7 +208,7 @@
         "F03_AcceptedAnswerOccurrenceEvidence",
         "F04_SemanticDeliveryConditionAndDependencies"
       ],
-      "mutantSha256": "32e440c857f90b0663cb0cd29b693e1571b75428f03136f40a9cf514e187f22e",
+      "mutantSha256": "09be1b5b0734fe7e654970136f06969d51882bbc851cff581fd529026bf57f00",
       "findOccurrences": 1
     },
     {
@@ -223,7 +223,7 @@
       "failingLemmas": [
         "F04_SemanticDeliveryConditionAndDependencies"
       ],
-      "mutantSha256": "6382c072690d0c1fda4da4b3a52ec38fdd65cf56d63ed74354a190b88594ad34",
+      "mutantSha256": "11e5d14b9d5855244199470aa9b5b0c26f5dee9c1b0a6db5ec245b7b645323aa",
       "findOccurrences": 1
     },
     {
@@ -238,7 +238,7 @@
       "failingLemmas": [
         "F05_AppliedCompletionDeadEndCause"
       ],
-      "mutantSha256": "fc7fd783226a9d107883f40b217df03da2c007781e3bbfd7116a4f298390f1ce",
+      "mutantSha256": "657d3f90cefcb2e13d38a3b2a2085bf3bb07308e6eb7c1eab7791d53220bede8",
       "findOccurrences": 1
     },
     {
@@ -253,7 +253,7 @@
       "failingLemmas": [
         "F05_AppliedCompletionDeadEndCause"
       ],
-      "mutantSha256": "1a9fcf3b4a8b0bd956927763884e1c58b95ce76b6fbaa2c23bb37b153aeb6bf5",
+      "mutantSha256": "913aa7fca792204ffef74cdb733a5b3b11cc8cf6cfae415ef73c5efe5c7ef155",
       "findOccurrences": 1
     },
     {
@@ -269,7 +269,7 @@
         "F03_AcceptedAnswerOccurrenceEvidence",
         "F06_C10PrecedenceAndSinglePublication"
       ],
-      "mutantSha256": "6c15f942700fb89f33732aa9cf9b0d7dcb652e12db2db99843e3a274bf1fcf95",
+      "mutantSha256": "767a2b01107acfa0283aa7a3d9b0bd4af5bb1b9d49587f23e481e680af3d0af4",
       "findOccurrences": 1
     },
     {
@@ -284,7 +284,7 @@
       "failingLemmas": [
         "F07_OptionalTelemetryIndependence"
       ],
-      "mutantSha256": "7d0275317aaad8d7e2a037a4dc63f6c566846e971b43bf1b51dd606962e1e2d3",
+      "mutantSha256": "bfd553821a5029139ac6f3d03ab9a0f35f9be261b0eb3a847d19440ddf0e3bcf",
       "findOccurrences": 1
     }
   ],
