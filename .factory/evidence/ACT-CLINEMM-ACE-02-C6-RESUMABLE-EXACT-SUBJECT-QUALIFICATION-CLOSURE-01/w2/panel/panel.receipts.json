@@ -4,8 +4,8 @@
   "mode": "qualifying",
   "qualification": "REAL PANEL receipts",
   "subject": {
-    "head": "80973a454e4a7f471942079d308b44067674ff7d",
-    "tree": "73e5eb85172c1ea0b9f9fbe7bb1747b1e388dadd"
+    "head": "c3929147476ada4d95fc3b10597d8123285f7eb6",
+    "tree": "ab7ff30559d18e049d5fe5b4b18d9a0873e567c3"
   },
   "manifest": {
     "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/ace02c6.manifest.json",
@@ -26,13 +26,13 @@
         "runtime-core"
       ],
       "route": "bun <C6 real-panel child: incumbent C4 core panel witness>",
-      "runId": "ace02c6-real-panel-run:88371:1798527747532",
-      "invocationId": "runtime-core:88371:1798527747532:9yaa83wo",
+      "runId": "ace02c6-real-panel-run:88429:1798529050833",
+      "invocationId": "runtime-core:88429:1798529050833:e2nu1hgj",
       "exit": 0,
       "signal": null,
       "error": null,
       "timedOut": false,
-      "elapsedMs": 175,
+      "elapsedMs": 178,
       "emissionCount": 14,
       "rowsPath": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/runtime-core.rows.jsonl",
       "stdoutPath": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/runtime-core.stdout.txt",
@@ -44,7 +44,7 @@
       "sources": [
         {
           "path": "tools/formal-verification/verification/ace02c6.panel-child.ts",
-          "sha256": "bc12f8fa505112bb89395c80e30f5a9bdfb30b88f46dd1596d44712163015191"
+          "sha256": "cee65f70302e981f4d1a8f241743fa5c690f0fcd43002ff606a4b6329eb7cbe3"
         },
         {
           "path": "sdk/packages/core/src/extensions/tools/ace02c4.panel-capture.witness.test.ts",
@@ -62,13 +62,13 @@
         "runtime-receiving"
       ],
       "route": "bun <C6 real-panel child: incumbent C4 receiving panel witness>",
-      "runId": "ace02c6-real-panel-run:88371:1798527747707",
-      "invocationId": "runtime-receiving:88371:1798527747707:csbicvi2",
+      "runId": "ace02c6-real-panel-run:88429:1798529051011",
+      "invocationId": "runtime-receiving:88429:1798529051011:o78bynqd",
       "exit": 0,
       "signal": null,
       "error": null,
       "timedOut": false,
-      "elapsedMs": 1451,
+      "elapsedMs": 1827,
       "emissionCount": 10,
       "rowsPath": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/runtime-receiving.rows.jsonl",
       "stdoutPath": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/runtime-receiving.stdout.txt",
@@ -80,7 +80,7 @@
       "sources": [
         {
           "path": "tools/formal-verification/verification/ace02c6.panel-child.ts",
-          "sha256": "bc12f8fa505112bb89395c80e30f5a9bdfb30b88f46dd1596d44712163015191"
+          "sha256": "cee65f70302e981f4d1a8f241743fa5c690f0fcd43002ff606a4b6329eb7cbe3"
         },
         {
           "path": "apps/vscode/src/sdk/__tests__/ace02c4.panel-receiving.witness.test.ts",
@@ -98,13 +98,13 @@
         "oracle"
       ],
       "route": "bun <C6 real-panel child: dafny run --target:py harness>",
-      "runId": "ace02c6-real-panel-run:88371:1798527749158",
-      "invocationId": "oracle:88371:1798527749158:k8bxhsm9",
+      "runId": "ace02c6-real-panel-run:88429:1798529052838",
+      "invocationId": "oracle:88429:1798529052838:fuash6uk",
       "exit": 0,
       "signal": null,
       "error": null,
       "timedOut": false,
-      "elapsedMs": 3002,
+      "elapsedMs": 2234,
       "emissionCount": 113,
       "rowsPath": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/oracle.rows.jsonl",
       "stdoutPath": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/oracle.stdout.txt",
@@ -116,7 +116,7 @@
       "sources": [
         {
           "path": "tools/formal-verification/verification/ace02c6.panel-child.ts",
-          "sha256": "bc12f8fa505112bb89395c80e30f5a9bdfb30b88f46dd1596d44712163015191"
+          "sha256": "cee65f70302e981f4d1a8f241743fa5c690f0fcd43002ff606a4b6329eb7cbe3"
         },
         {
           "path": "tools/formal-verification/verification/ace02c5.correspondence-harness.dfy",

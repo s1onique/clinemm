@@ -1,0 +1,136 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01",
+  "panel": "actual-panel intended-cause control panel",
+  "controls": 14,
+  "allRejected": true,
+  "allIntendedCause": true,
+  "restoredByteIdentical": true,
+  "results": [
+    {
+      "control": "omission",
+      "exit": 1,
+      "admissionErrors": 2,
+      "firstAdmissionError": "receipts: child oracle is missing its owned row key \"F04_prepare_counters\"",
+      "c5": "{\"normalPass\":false,\"admissionErrors\":6,\"expected\":113,\"matched\":107,\"mismatched\":0}",
+      "rejected": true,
+      "intendedCauseMatched": true
+    },
+    {
+      "control": "extra-field",
+      "exit": 1,
+      "admissionErrors": 1,
+      "firstAdmissionError": "c5: the unchanged C5 comparator exited 1",
+      "c5": "{\"normalPass\":false,\"admissionErrors\":1,\"expected\":113,\"matched\":113,\"mismatched\":0}",
+      "rejected": true,
+      "intendedCauseMatched": true
+    },
+    {
+      "control": "duplicate-field",
+      "exit": 1,
+      "admissionErrors": 1,
+      "firstAdmissionError": "c5: the unchanged C5 comparator exited 1",
+      "c5": "{\"normalPass\":false,\"admissionErrors\":1,\"expected\":113,\"matched\":113,\"mismatched\":0}",
+      "rejected": true,
+      "intendedCauseMatched": true
+    },
+    {
+      "control": "type-drift",
+      "exit": 1,
+      "admissionErrors": 1,
+      "firstAdmissionError": "c5: the unchanged C5 comparator exited 1",
+      "c5": "{\"normalPass\":false,\"admissionErrors\":1,\"expected\":113,\"matched\":112,\"mismatched\":0}",
+      "rejected": true,
+      "intendedCauseMatched": true
+    },
+    {
+      "control": "value-drift",
+      "exit": 1,
+      "admissionErrors": 1,
+      "firstAdmissionError": "c5: the unchanged C5 comparator exited 1",
+      "c5": "{\"normalPass\":false,\"admissionErrors\":0,\"expected\":113,\"matched\":112,\"mismatched\":1}",
+      "rejected": true,
+      "intendedCauseMatched": true
+    },
+    {
+      "control": "causal-R-drift",
+      "exit": 1,
+      "admissionErrors": 1,
+      "firstAdmissionError": "c5: the unchanged C5 comparator exited 1",
+      "c5": "{\"normalPass\":false,\"admissionErrors\":0,\"expected\":113,\"matched\":112,\"mismatched\":1}",
+      "rejected": true,
+      "intendedCauseMatched": true
+    },
+    {
+      "control": "prepare-start-drift",
+      "exit": 1,
+      "admissionErrors": 1,
+      "firstAdmissionError": "c5: the unchanged C5 comparator exited 1",
+      "c5": "{\"normalPass\":false,\"admissionErrors\":0,\"expected\":113,\"matched\":112,\"mismatched\":1}",
+      "rejected": true,
+      "intendedCauseMatched": true
+    },
+    {
+      "control": "argv-identity",
+      "exit": 1,
+      "admissionErrors": 1,
+      "firstAdmissionError": "receipts: child oracle argv[1] \"runtime-core\" != expected \"oracle\"",
+      "c5": "{\"normalPass\":true,\"admissionErrors\":0,\"expected\":113,\"matched\":113,\"mismatched\":0}",
+      "rejected": true,
+      "intendedCauseMatched": true
+    },
+    {
+      "control": "child-substitution",
+      "exit": 1,
+      "admissionErrors": 1,
+      "firstAdmissionError": "receipts: child oracle kind \"ace02c6-real-panel-core\" != expected \"ace02c6-compiled-dafny-oracle\"",
+      "c5": "{\"normalPass\":true,\"admissionErrors\":0,\"expected\":113,\"matched\":113,\"mismatched\":0}",
+      "rejected": true,
+      "intendedCauseMatched": true
+    },
+    {
+      "control": "source-provenance",
+      "exit": 1,
+      "admissionErrors": 4,
+      "firstAdmissionError": "receipts: child oracle sources[1] sha256 != the expected digest for \"tools/formal-verification/verification/ace02c5.correspondence-harness.dfy\"",
+      "c5": "{\"normalPass\":false,\"admissionErrors\":2,\"expected\":113,\"matched\":113,\"mismatched\":0}",
+      "rejected": true,
+      "intendedCauseMatched": true
+    },
+    {
+      "control": "source-roster-omission",
+      "exit": 1,
+      "admissionErrors": 1,
+      "firstAdmissionError": "receipts: child oracle source roster length 1 != expected 3",
+      "c5": "{\"normalPass\":true,\"admissionErrors\":0,\"expected\":113,\"matched\":113,\"mismatched\":0}",
+      "rejected": true,
+      "intendedCauseMatched": true
+    },
+    {
+      "control": "child-failure",
+      "exit": 1,
+      "admissionErrors": 2,
+      "firstAdmissionError": "receipts: child oracle exit 1 is not 0",
+      "c5": "{\"normalPass\":false,\"admissionErrors\":1,\"expected\":113,\"matched\":113,\"mismatched\":0}",
+      "rejected": true,
+      "intendedCauseMatched": true
+    },
+    {
+      "control": "partial-emission",
+      "exit": 1,
+      "admissionErrors": 2,
+      "firstAdmissionError": "receipts: child oracle emissionCount 112 != measured rows 113",
+      "c5": "{\"normalPass\":false,\"admissionErrors\":1,\"expected\":113,\"matched\":113,\"mismatched\":0}",
+      "rejected": true,
+      "intendedCauseMatched": true
+    },
+    {
+      "control": "foreign-occurrence",
+      "exit": 1,
+      "admissionErrors": 15,
+      "firstAdmissionError": "receipts: child oracle rowsPath \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/runtime-core.rows.jsonl\" is not the expected rows file",
+      "c5": "{\"normalPass\":false,\"admissionErrors\":4,\"expected\":113,\"matched\":113,\"mismatched\":0}",
+      "rejected": true,
+      "intendedCauseMatched": true
+    }
+  ]
+}
