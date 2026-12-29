@@ -1,0 +1,52 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01",
+  "kind": "dafny-verify-and-audit-receipt-c8",
+  "dafnyVersionObserved": "4.11.0",
+  "sources": [
+    {
+      "path": "tools/formal-verification/verification/ace02c8.occurrence-adapter.dfy",
+      "sha256": "50f51704c92197601637d4aa4b9a51cf96d00a344adc6d320c32d9802de3ed1b"
+    },
+    {
+      "path": "tools/formal-verification/verification/ace02c5.correspondence-harness.dfy",
+      "sha256": "837d3691055ddd13a2848377b7fae499a76bd3e0e8370ba367440b3e4816abc5"
+    },
+    {
+      "path": "tools/formal-verification/verification/ace02c2.argv-authorization.dfy",
+      "sha256": "664ead11d2055c9273ae48a94c9de9903d92d5ba4108ce9954ccce83a9b1b1e2"
+    }
+  ],
+  "verify": {
+    "executable": "dafny",
+    "argv": [
+      "verify",
+      "tools/formal-verification/verification/ace02c8.occurrence-adapter.dfy"
+    ],
+    "exit": 0,
+    "signal": null,
+    "error": null,
+    "elapsedMs": 2455,
+    "verifiedCount": 15,
+    "errorCount": 0,
+    "stdout": "\nDafny program verifier finished with 15 verified, 0 errors\n",
+    "stdoutSha256": "dc2c95052a4ddf5417e6d6e43687b074cefe2de22fc02f2aec11fc7b79a9a778",
+    "stderr": "",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "audit": {
+    "executable": "dafny",
+    "argv": [
+      "audit",
+      "tools/formal-verification/verification/ace02c8.occurrence-adapter.dfy"
+    ],
+    "exit": 0,
+    "signal": null,
+    "error": null,
+    "elapsedMs": 1384,
+    "stdout": "Dafny auditor completed with 0 findings\n\nDafny program verifier did not attempt verification\n",
+    "stdoutSha256": "c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed",
+    "stderr": "",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "note": "the wrapper containment diagnostic is a host diagnostic distinct from the verifier outcome; the verifier outcome is the exit status and the parsed verified/error counts above"
+}

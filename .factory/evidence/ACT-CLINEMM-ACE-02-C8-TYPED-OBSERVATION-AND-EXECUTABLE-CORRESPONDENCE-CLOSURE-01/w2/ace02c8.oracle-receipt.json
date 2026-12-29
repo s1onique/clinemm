@@ -1,0 +1,41 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01",
+  "kind": "compiled-dafny-oracle-c8",
+  "childCommand": "dafny run --target:py --main-method C8Oracle tools/formal-verification/verification/ace02c8.occurrence-adapter.dfy",
+  "route": "dafny run --target:py (actual compiled Python child, --main-method C8Oracle)",
+  "executable": "dafny",
+  "argv": [
+    "run",
+    "--target:py",
+    "--main-method",
+    "C8Oracle",
+    "tools/formal-verification/verification/ace02c8.occurrence-adapter.dfy"
+  ],
+  "exit": 0,
+  "signal": null,
+  "error": null,
+  "timedOut": false,
+  "elapsedMs": 1947,
+  "emissionCount": 265,
+  "distinctEmittedKeys": 16,
+  "malformedRows": 0,
+  "transportDecode": "dafny-run-py-brace-lines",
+  "rowsPath": ".factory/evidence/ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/w2/ace02c8.oracle-rows.jsonl",
+  "rowsSha256": "08533ca1669ee1fc407a1439fe8e0f7a7626484604d7433047e7fa5c1ec28bd9",
+  "stdoutSha256": "521f03d474ebb61580f592296bd2cf94809b86bcc165300dad7e7354782637c4",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "sources": [
+    {
+      "path": "tools/formal-verification/verification/ace02c8.occurrence-adapter.dfy",
+      "sha256": "50f51704c92197601637d4aa4b9a51cf96d00a344adc6d320c32d9802de3ed1b"
+    },
+    {
+      "path": "tools/formal-verification/verification/ace02c5.correspondence-harness.dfy",
+      "sha256": "837d3691055ddd13a2848377b7fae499a76bd3e0e8370ba367440b3e4816abc5"
+    },
+    {
+      "path": "tools/formal-verification/verification/ace02c2.argv-authorization.dfy",
+      "sha256": "664ead11d2055c9273ae48a94c9de9903d92d5ba4108ce9954ccce83a9b1b1e2"
+    }
+  ]
+}

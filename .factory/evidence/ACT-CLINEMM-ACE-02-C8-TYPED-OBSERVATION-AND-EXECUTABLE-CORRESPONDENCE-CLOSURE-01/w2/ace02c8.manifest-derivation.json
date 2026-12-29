@@ -1,0 +1,28 @@
+{
+  "kind": "ace02c8.manifest-derivation/1",
+  "counts": {
+    "declaredFieldCount": 360,
+    "EXACT_FORMAL": 265,
+    "FORMAL_RELATION": 0,
+    "RUNTIME_EVIDENCE": 95,
+    "distinctExactPredictions": 34,
+    "distinctRelationChecks": 12,
+    "distinctRelationEvaluations": 61,
+    "requiredRuntimeEvidenceFields": 17
+  },
+  "historicalReconciliation": {
+    "total": 119,
+    "c8Dispositions": {
+      "PRESERVED_UNCHANGED_C6_QUALIFYING_PROJECTION": 101,
+      "SUPERSEDED_BY_C8_CONCRETE_OCCURRENCES": 18
+    }
+  },
+  "templateReconciliation": {
+    "total": 54,
+    "unmapped": 0
+  },
+  "manifest": {
+    "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/w2/ace02c8.manifest.json",
+    "sha256": "aefdd96438c889c2b51a584e0a964ff248dbe54f92e26c7f0f3a9c54e9a71a7d"
+  }
+}
