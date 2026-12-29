@@ -67,6 +67,11 @@ import {
 	isCompletionIncidentFlightRecorderEnabled,
 } from "@shared/completion-incident-flight-recorder"
 import { getTurnStateWriterProvenanceRecords } from "@shared/turn-state-writer-provenance"
+import {
+	buildApprovalLearningSummary,
+	getApprovalLearningTelemetryRecords,
+	markApprovalLearningDumpObserved,
+} from "./alm01c1.learning-telemetry"
 import { getLiveObservationCapacityDiagnosticSnapshot } from "./background-notify-coordinator"
 import { getContinuationCardinalityAuthorityCaptureRecords } from "./continuation-cardinality-authority"
 import { getTaskHeaderSelectorInputRecords } from "./task-header-selector-input-capture"
@@ -129,6 +134,18 @@ export interface CompletionIncidentBundleManifest {
 		readonly status: "available" | "unavailable"
 		readonly recordCount: number
 	}[]
+	/**
+	 * ACT-CLINEMM-ALM-01-C1 (W3): the bounded Approval learning telemetry member.
+	 * Additive manifest field; it is NOT an entry in `sources`, so the incumbent
+	 * source roster is unchanged.
+	 */
+	readonly approvalLearning?: {
+		readonly file: string
+		readonly summaryFile: string
+		readonly status: "available" | "unavailable"
+		readonly recordCount: number
+		readonly coverage: "available" | "partial" | "unavailable"
+	}
 }
 
 export interface CompletionIncidentBundleSummary {
@@ -596,6 +613,20 @@ export async function dumpCompletionIncidentBundle(
 		"utf8",
 	)
 
+	// --- approval-learning.jsonl + approval-learning-summary.json ---------
+	// ACT-CLINEMM-ALM-01-C1 (W3): the bounded Approval learning telemetry
+	// member. Additive: it is built from the host-owned in-memory ring (no new
+	// diagnostics service), and it is NOT an entry in the incumbent `sources`
+	// roster. Availability is stated explicitly; the summary carries coverage
+	// and drop counts.
+	const learnRecords = getApprovalLearningTelemetryRecords()
+	const learnFile = "approval-learning.jsonl"
+	await writeFile(join(bundleDir, learnFile), toJsonl(learnRecords), "utf8")
+	markApprovalLearningDumpObserved()
+	const learnSummary = buildApprovalLearningSummary(null)
+	const learnSummaryFile = "approval-learning-summary.json"
+	await writeFile(join(bundleDir, learnSummaryFile), JSON.stringify(learnSummary, null, 2), "utf8")
+
 	// --- manifest.json ----------------------------------------------------
 	const includedSessions = [...new Set(records.map((r) => r.sessionId))].sort()
 	const includedTaskIds = [...new Set(records.map((r) => r.taskId))]
@@ -660,6 +691,13 @@ export async function dumpCompletionIncidentBundle(
 				recordCount: capacitySnapshot !== undefined ? 1 : 0,
 			},
 		],
+		approvalLearning: {
+			file: learnFile,
+			summaryFile: learnSummaryFile,
+			status: learnRecords.length > 0 ? "available" : "unavailable",
+			recordCount: learnRecords.length,
+			coverage: learnSummary.coverage,
+		},
 	}
 	await writeFile(join(bundleDir, "manifest.json"), JSON.stringify(manifest, null, 2), "utf8")
 

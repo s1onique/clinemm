@@ -446,6 +446,14 @@ export class SessionAutoApprovalStore {
 	 * current-authority decision may admit.
 	 */
 	private boundAuthorityGeneration = 0
+	/**
+	 * ACT-CLINEMM-ALM-01-C1 (W2): the operator's Learn selection bound to one
+	 * exact effective-envelope identity at one generation. Never inherited:
+	 * it is cleared with the bound override and is only honoured while the
+	 * same session still carries the explicit Learn selection at the same
+	 * generation.
+	 */
+	private learnEnvelopeBinding: LearnEnvelopeBinding | undefined
 
 	/** Current bound-authority write generation (monotonic, starts at 0). */
 	getAuthorityGeneration(): number {
@@ -699,6 +707,98 @@ export class SessionAutoApprovalStore {
 			this.boundAuthorityGeneration === token.generation
 		)
 	}
+
+	/**
+	 * ACT-CLINEMM-ALM-01-C1 (W2): bind the operator's Learn selection to the
+	 * exact EFFECTIVE envelope identity that was disclosed to them.
+	 *
+	 * W1 consent alone authorizes nothing: an admission requires the consent
+	 * token AND a binding to the exact currently-resolved envelope digest.
+	 * Binding is accepted ONLY against the live session that already carries
+	 * an explicit Learn selection, and it captures the current bound-authority
+	 * generation — so any revocation, replacement or ABA cycle invalidates it
+	 * (the generation advances on every bound-authority write).
+	 */
+	bindLearnEnvelope(
+		sessionId: string | undefined,
+		envelopeDigest: string,
+		envelopeSummary: string,
+	): LearnEnvelopeBinding | undefined {
+		if (!sessionId || this.currentSessionId !== sessionId) {
+			return undefined
+		}
+		if (!isLearnConsentSelected(this.current)) {
+			return undefined
+		}
+		if (typeof envelopeDigest !== "string" || envelopeDigest.length === 0) {
+			return undefined
+		}
+		const binding: LearnEnvelopeBinding = {
+			sessionId,
+			generation: this.boundAuthorityGeneration,
+			envelopeDigest,
+			envelopeSummary: typeof envelopeSummary === "string" ? envelopeSummary : "",
+		}
+		this.learnEnvelopeBinding = binding
+		Logger.log(`[SessionAutoApproval] Learn envelope bound (digest=${envelopeDigest.slice(0, 12)}…)`)
+		return binding
+	}
+
+	/**
+	 * The binding currently in force for `sessionId`, or undefined. It is
+	 * only returned while the same session still carries the explicit Learn
+	 * selection at the same generation — a revoked / replaced / ABA state
+	 * returns undefined (fail closed).
+	 */
+	getLearnEnvelopeBinding(sessionId: string | undefined): LearnEnvelopeBinding | undefined {
+		const binding = this.learnEnvelopeBinding
+		if (!binding || !sessionId) {
+			return undefined
+		}
+		if (this.currentSessionId !== binding.sessionId || binding.sessionId !== sessionId) {
+			return undefined
+		}
+		if (!isLearnConsentSelected(this.current)) {
+			return undefined
+		}
+		if (binding.generation !== this.boundAuthorityGeneration) {
+			return undefined
+		}
+		return binding
+	}
+
+	/**
+	 * ACT-CLINEMM-ALM-01-C1 (W2): does the CURRENT binding authorize this
+	 * exact expected envelope digest? False on: no binding, different
+	 * session, revoked/replaced consent, advanced generation, or a different
+	 * envelope (a capability/root/network/helper class change).
+	 */
+	isLearnEnvelopeBindingValid(binding: LearnEnvelopeBinding | undefined, expectedDigest: string): boolean {
+		if (!binding || typeof expectedDigest !== "string" || expectedDigest.length === 0) {
+			return false
+		}
+		if (binding.generation !== this.boundAuthorityGeneration) {
+			return false
+		}
+		if (this.currentSessionId !== binding.sessionId) {
+			return false
+		}
+		if (!isLearnConsentSelected(this.current)) {
+			return false
+		}
+		return binding.envelopeDigest === expectedDigest
+	}
+}
+
+/**
+ * ACT-CLINEMM-ALM-01-C1 (W2): the operator's Learn selection bound to one
+ * exact effective-envelope identity at one bound-authority generation.
+ */
+export interface LearnEnvelopeBinding {
+	readonly sessionId: string
+	readonly generation: number
+	readonly envelopeDigest: string
+	readonly envelopeSummary: string
 }
 
 /**

@@ -1768,6 +1768,34 @@ export interface ClineFilesystemPermissionReport {
 	/** How many observations the retention bound omitted. */
 	readonly omittedObservations: number
 }
+/**
+ * ACT-CLINEMM-ALM-01-C1 (W3) — the HOST-GENERATED, bounded Approval learning
+ * telemetry section of the task completion report.
+ *
+ * A SEPARATE, INDEPENDENT, OPTIONAL sibling of `terminalTelemetryReport` — it
+ * does NOT require TWL to be active and it is never part of the model-authored
+ * `text`. OBSERVATIONAL only: attaching it can never change a completion.
+ *
+ * ABSENT means no Learn occurrence was observed for this scope (not "zero
+ * admissions"). Values this boundary does NOT measure are stated as UNKNOWN in
+ * the Markdown, never as zero. A shadow ASK count is NOT a count of cards saved.
+ */
+export interface ClineApprovalLearningReport {
+	/** Host-generated, bounded Markdown section. Never model-authored. */
+	readonly markdown: string
+	/** The capture coverage of this scope. */
+	readonly availability: "available" | "partial" | "unavailable"
+	readonly sessionId: string | null
+	/** Distinct occurrences recorded for this scope. */
+	readonly totalRecords: number
+	/** Occurrences dropped by the bounded ring. */
+	readonly droppedRecords: number
+	/** Learn admissions recorded for this scope. */
+	readonly admissions: number
+	/** Protected refusals recorded for this scope. */
+	readonly protectedRefusals: number
+	readonly coverage: "available" | "partial" | "unavailable"
+}
 export interface ClineTerminalTelemetryReport {
 	/** Host-generated, bounded Markdown footer. Never model-authored. */
 	readonly markdown: string
@@ -2127,6 +2155,11 @@ export interface ClineMessage {
 	 * inference and changes no completion eligibility.
 	 */
 	filesystemPermissionReport?: ClineFilesystemPermissionReport
+	/**
+	 * ACT-CLINEMM-ALM-01-C1 (W3): the HOST-GENERATED Approval learning
+	 * telemetry section. Independent optional sibling; never part of `text`.
+	 */
+	approvalLearningReport?: ClineApprovalLearningReport
 	lastCheckpointHash?: string
 	isCheckpointCheckedOut?: boolean
 	isOperationOutsideWorkspace?: boolean

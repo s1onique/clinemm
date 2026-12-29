@@ -39,6 +39,7 @@ import type {
 } from "@/shared/ExtensionMessage"
 import { Logger } from "@/shared/services/Logger"
 import { isClineManagedProvider } from "@/shared/utils/cline"
+import { cutApprovalLearningTelemetryForSession } from "./alm01c1.learning-telemetry"
 import {
 	// ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01 (AICE01):
 	// the automatic, incident-scoped capture manager. It preserves
@@ -2856,6 +2857,20 @@ export class SdkSessionEventCoordinator {
 			// coverage facts) through the owner lifecycle. It never throws,
 			// never awaits, does no I/O.
 			promoted.skillExposureReport = cutHostSkillExposureReportForSession(scope)
+		} catch {
+			// Observation MUST NOT change any outcome.
+		}
+		// ACT-CLINEMM-ALM-01-C1 (W3): the host-generated bounded Approval learning
+		// telemetry section. Independent optional sibling of the telemetry
+		// reports: attached ONLY when a Learn occurrence was recorded for THIS
+		// scope; never on `text`; synchronous, pure, never throws; idempotent
+		// because the row is replaced in place by `ts`.
+		try {
+			const scope = this.options.sessions.getActiveSession()?.sessionId
+			const approvalLearningReport = cutApprovalLearningTelemetryForSession(scope)
+			if (approvalLearningReport !== undefined) {
+				promoted.approvalLearningReport = approvalLearningReport
+			}
 		} catch {
 			// Observation MUST NOT change any outcome.
 		}

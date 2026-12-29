@@ -15,8 +15,8 @@ import { approvalRequestIdentityMatches, mintApprovalRequestId } from "./approva
 
 import { resolveEffectiveDiagnosticKnobs } from "./dogfood-diagnostic-profile"
 import { isDogfoodRuntime } from "./dogfood-runtime-profile"
-import { evaluateEditAutoApprovalForRequest } from "./editor-path-authority"
 import { EDIT_SCOPE_REFUSAL_REASON, evaluateEditMutationScope } from "./editor-mutation-scope"
+import { evaluateEditAutoApprovalForRequest } from "./editor-path-authority"
 import { MessageIdMinter } from "./message-id-minter"
 import { buildToolApprovalAskMessage } from "./message-translator"
 import type { SdkMessageCoordinator } from "./sdk-message-coordinator"
@@ -152,6 +152,15 @@ export interface SdkInteractionCoordinatorOptions {
 						hostAuthorization?: CommandHostAuthorization
 						mandatorySeatbeltExecution?: boolean
 						admissionRevalidation?: () => boolean
+						/**
+						 * ACT-CLINEMM-ALM-01-C1 (W2): capability-bound Learn
+						 * admission composed at the host decision boundary.
+						 */
+						learnAdmission?: {
+							admitted: true
+							occurrenceId: string
+							envelopeDigest: string
+						}
 				  }
 				| undefined
 		  >
@@ -168,6 +177,12 @@ export interface SdkInteractionCoordinatorOptions {
 				hostAuthorization?: CommandHostAuthorization
 				mandatorySeatbeltExecution?: boolean
 				admissionRevalidation?: () => boolean
+				/** ACT-CLINEMM-ALM-01-C1 (W2): capability-bound Learn admission. */
+				learnAdmission?: {
+					admitted: true
+					occurrenceId: string
+					envelopeDigest: string
+				}
 		  }
 		| undefined
 	/** @deprecated Use `evaluateCommandToolApproval`. Ignored when that is set for command tools. */
@@ -569,6 +584,34 @@ export class SdkInteractionCoordinator {
 				Logger.log(`[SdkController] Hard DENY for tool=${request.toolName}; no approval UI`)
 				return { approved: false, reason: commandEval.decision.reason }
 			}
+			// ACT-CLINEMM-ALM-01-C1 (W2): capability-bound Learn admission,
+			// composed at the FINAL host decision boundary BEFORE one-shot
+			// reformulation and approval-card publication. The SHADOW verdict
+			// (`commandEval.decision`) is preserved verbatim and never
+			// rewritten; the mandatory containment obligation travels with the
+			// admission independently of the shadow ASK's decision source. The
+			// admission guard composes owner session+epoch liveness with the
+			// bound consent/envelope revalidation, so revocation, ABA or a
+			// capability change after an await fails closed at the receiver.
+			if (commandEval.learnAdmission?.admitted === true && commandEval.approved) {
+				const learnAdmissionRevalidation = commandEval.admissionRevalidation
+					? () =>
+							this.options.getSessionId() === approvalOwnerSessionId &&
+							this.getMinter().epoch === approvalOwnerEpoch &&
+							commandEval.admissionRevalidation!()
+					: undefined
+				Logger.log(
+					`[SdkController] Learn-admitted discretionary ASK for tool=${request.toolName} (occurrence=${commandEval.learnAdmission.occurrenceId}); shadow verdict preserved`,
+				)
+				return {
+					approved: true,
+					decision: commandEval.decision,
+					executionPlan: commandEval.executionPlan,
+					mandatorySeatbeltExecution: commandEval.mandatorySeatbeltExecution,
+					admissionRevalidation: learnAdmissionRevalidation,
+				}
+			}
+
 			// ACT-CLINEMM-COMMAND-SAFETY-REFORMULATION01:
 			// Reformulation short-circuit. The reformulation classifier
 			// (from `@cline/core/runtime/command-policy`) returns a

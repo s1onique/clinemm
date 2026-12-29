@@ -122,6 +122,16 @@ import { isClineManagedProvider } from "@/shared/utils/cline"
 import { arePathsEqual, getDesktopDir } from "@/utils/path"
 import { ClineAccountService } from "./account-service"
 import { buildActivityPublicationV1Record } from "./activity-publication-v1"
+import {
+	composeLearnAdmission,
+	computeLearnEnvelopeIdentity,
+	digestLearnSubject,
+	type LearnAdmissionProvider,
+	type LearnEnvelopeResolution,
+	LearnOccurrenceRegistry,
+	summarizeLearnEnvelopeScope,
+} from "./alm01c1.learn-admission"
+import { recordApprovalLearningOccurrence } from "./alm01c1.learning-telemetry"
 import { isBoundApprovalDecisionResponse } from "./approval-request-identity"
 import { AuthService, LogoutReason } from "./auth-service"
 // ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01 (AICE01): the
@@ -211,7 +221,12 @@ import {
 	ProviderFailureTelemetryTurnGate,
 } from "./provider-failure-telemetry"
 import { RemoteConfigRefreshCoordinator } from "./remote-config-refresh-coordinator"
-import { resolveExperimentalSandboxMode } from "./sandbox-policy"
+import {
+	defaultSandboxBackendResolver,
+	resolveActiveWorkspaceRootsForSandbox,
+	resolveExperimentalSandboxMode,
+	resolveSafeYoloCapabilityFromState,
+} from "./sandbox-policy"
 import {
 	findVisibleCheckpointUserMessageByRun,
 	getCheckpointRunCountForMessage,
@@ -256,6 +271,8 @@ import {
 	type SdkUserMessage,
 } from "./sdk-user-message-mapping"
 import {
+	isAllAuthorityOverride,
+	isLearnConsentSelected,
 	resolveEffectiveAutoApproval,
 	resolveSessionHostAuthorization,
 	type SessionAutoApprovalOverride,
@@ -684,7 +701,7 @@ export function buildSdkControllerResolveHostAuthorization(options: {
 		)
 		const baseHostAuthorization = hostAuthorization
 		let toolInput = requestInput
-		if (override === "all") {
+		if (isAllAuthorityOverride(override)) {
 			// Compose over the base auth we just computed; this preserves
 			// explicitDenyRules.
 			const sessionHostAuth = resolveSessionHostAuthorization(hostAuthorization, override)
@@ -703,7 +720,8 @@ export function buildSdkControllerResolveHostAuthorization(options: {
 				authorityRevalidation: {
 					baseHostAuthorization,
 					baseToolInput: requestInput,
-					isStillValid: () => options.getSessionId() === sessionId && options.getOverride(sessionId) === "all",
+					isStillValid: () =>
+						options.getSessionId() === sessionId && isAllAuthorityOverride(options.getOverride(sessionId)),
 					// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3 (W1 RP-06 residual):
 					// capture the live bound-ALL authority NOW (at decision
 					// composition) and return a synchronous guard the runtime
@@ -715,7 +733,7 @@ export function buildSdkControllerResolveHostAuthorization(options: {
 						const guardGeneration = options.getAuthorityGeneration?.()
 						return () =>
 							options.getSessionId() === guardSessionId &&
-							options.getOverride(guardSessionId) === "all" &&
+							isAllAuthorityOverride(options.getOverride(guardSessionId)) &&
 							(options.getAuthorityGeneration?.() ?? guardGeneration) === guardGeneration
 					},
 				},
@@ -839,6 +857,12 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 	 * policy input.
 	 */
 	buildStructuredOperandEvidence?: typeof buildStructuredLiteralOperandEvidence
+	/**
+	 * ACT-CLINEMM-ALM-01-C1 (W2): capability-bound Learn admission provider.
+	 * Optional — absent ⇒ no Learn intervention is composed and the callback
+	 * is byte-identical to its ordinary behavior.
+	 */
+	learnAdmission?: LearnAdmissionProvider
 	/** Override cancel_command handling. Production uses `evaluateCancelCommandToolApproval`. */
 	evaluateCancel?: (
 		toolInput: unknown,
@@ -861,6 +885,9 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 		 * does not change approval semantics.
 		 */
 		sessionId?: string
+		/** ACT-CLINEMM-ALM-01-C1 (W2): the occurrence identity carried by the
+		 * approval request; used only to key the reserved learning record. */
+		toolCallId?: string
 		toolName: string
 		input: unknown
 	}): Promise<
@@ -894,6 +921,18 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 				 * its owner session+epoch liveness with this scope guard.
 				 */
 				admissionRevalidation?: () => boolean
+				/**
+				 * ACT-CLINEMM-ALM-01-C1 (W2): capability-bound Learn admission.
+				 * Present ONLY when a genuinely discretionary ASK was admitted
+				 * under an explicit, envelope-bound Learn consent with a
+				 * RESERVED learning record. The shadow `decision` is preserved
+				 * verbatim beside it.
+				 */
+				learnAdmission?: {
+					admitted: true
+					occurrenceId: string
+					envelopeDigest: string
+				}
 		  }
 		| undefined
 	> => {
@@ -1152,6 +1191,81 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 				finalSource: result.decision?.source,
 			},
 		})
+		// ACT-CLINEMM-ALM-01-C1 (W2): capability-bound Learn admission at the
+		// FINAL host decision boundary, BEFORE one-shot reformulation and
+		// approval-card publication. The ordinary classifier ran ONCE above and
+		// its verdict is preserved verbatim; only a positively bound Learn
+		// admission (explicit current consent + reserved record) replaces the
+		// discretionary interruption. Every other verdict falls through
+		// byte-identically to the ordinary path below.
+		const learnProvider = options.learnAdmission
+		if (learnProvider !== undefined && result.decision?.kind === "ask" && !authorityLost) {
+			const learnToolInput = decisionToolInput as { command?: string; cwd?: string } | undefined
+			const learnSubjectDigest = digestLearnSubject({
+				toolName: request.toolName,
+				command: typeof learnToolInput?.command === "string" ? learnToolInput.command : undefined,
+				cwd: typeof learnToolInput?.cwd === "string" ? learnToolInput.cwd : undefined,
+			})
+			const composed = await composeLearnAdmission({
+				provider: learnProvider,
+				shadow: {
+					kind: result.decision.kind,
+					source: result.decision.source,
+					reason: result.decision.reason,
+					refusalClasses: (result.decision as { refusalClasses?: readonly string[] }).refusalClasses,
+				},
+				hostMode: decisionHostAuthorization.mode,
+				hostMandatorySeatbelt: decisionHostAuthorization.mandatorySeatbelt === true,
+				hasExecutionPlan: result.executionPlan !== undefined,
+				sessionId: request.sessionId,
+				toolCallId: request.toolCallId,
+				subjectDigest: learnSubjectDigest,
+			})
+			// ACT-CLINEMM-ALM-01-C1 (W3): bounded host-owned observation of this
+			// occurrence — EVERY ASK evaluated under Learn, admitted or not, so
+			// the denominator is explicit and protected refusals are preserved.
+			recordApprovalLearningOccurrence({
+				sessionId: request.sessionId ?? "",
+				toolCallId: request.toolCallId ?? "",
+				mode: decisionHostAuthorization.mode,
+				envelopeDigest: composed.envelopeDigest,
+				shadowKind: result.decision.kind,
+				shadowSource: result.decision.source,
+				shadowReason: result.decision.reason,
+				refusalClasses: (result.decision as { refusalClasses?: readonly string[] }).refusalClasses ?? [],
+				subjectDigest: learnSubjectDigest,
+				disposition: composed.verdict.disposition,
+				reason: composed.verdict.reason,
+				admitted: composed.admitted,
+			})
+			if (composed.admitted && composed.occurrence !== undefined && composed.admissionRevalidation !== undefined) {
+				const authorityGuard =
+					authorityRevalidation !== undefined && !authorityLost
+						? authorityRevalidation.captureAdmissionGuard()
+						: undefined
+				const learnGuard = composed.admissionRevalidation
+				emitV2Capture({
+					codePoint: "approval.learn-admission.v1",
+					data: { occurrenceSequence: composed.occurrence.sequence, envelopeDigest: composed.envelopeDigest ?? "" },
+				})
+				return {
+					approved: true,
+					// The SHADOW verdict is preserved verbatim beside the admission.
+					decision: result.decision,
+					executionPlan: result.executionPlan,
+					hostAuthorization: decisionHostAuthorization,
+					// Derived from the POSITIVELY ESTABLISHED envelope binding,
+					// independent of the shadow ASK's decision source.
+					mandatorySeatbeltExecution: true,
+					admissionRevalidation: () => learnGuard() && (authorityGuard === undefined || authorityGuard()),
+					learnAdmission: {
+						admitted: true,
+						occurrenceId: composed.occurrence.occurrenceId,
+						envelopeDigest: composed.envelopeDigest ?? "",
+					},
+				}
+			}
+		}
 		return {
 			approved: result.approved,
 			decision: result.decision,
@@ -2448,6 +2562,11 @@ export class Controller {
 	// translator (which runs synchronously and relativizes the tool paths shown in
 	// the chat view). Warmed in the constructor and refreshed on every call.
 	private lastKnownWorkspaceRoot?: string
+	/**
+	 * ACT-CLINEMM-ALM-01-C1 (W2): bounded host-owned registry of Learn
+	 * occurrences, reserved BEFORE any discretionary suppression.
+	 */
+	private readonly learnOccurrenceRegistry = new LearnOccurrenceRegistry()
 
 	/**
 	 * ACT-CLINEMM-LONG-HORIZON-PENDING-PROMPT-AUTHORITY-TRANSPORT01:
@@ -2999,6 +3118,22 @@ export class Controller {
 					resolveSandboxMode: resolveExperimentalSandboxMode,
 				}),
 				getHelper: () => sdkControllerParserHelper ?? buildProductionHelper(),
+				// ACT-CLINEMM-ALM-01-C1 (W2): capability-bound Learn admission
+				// provider. It exposes ONLY host-owned facts: the explicit
+				// Learn consent token, the envelope binding the operator's
+				// selection was bound to, the currently-resolved EFFECTIVE
+				// envelope (built from the SAME incumbent resolution inputs the
+				// receiving CommandJobManager uses) and the
+				// reserve-before-suppression occurrence registry.
+				learnAdmission: {
+					getLearnConsentToken: () =>
+						this.sessionAutoApproval.getLearnConsentToken(this.sessions.getActiveSession()?.sessionId),
+					isLearnConsentTokenValid: (token) => this.sessionAutoApproval.isLearnConsentTokenValid(token),
+					getLearnEnvelopeBinding: () =>
+						this.sessionAutoApproval.getLearnEnvelopeBinding(this.sessions.getActiveSession()?.sessionId),
+					resolveEffectiveEnvelope: () => this.resolveLearnEffectiveEnvelope(),
+					reserveOccurrence: (draft) => this.learnOccurrenceRegistry.reserve(draft),
+				},
 			}),
 			getCwd: () => this.lastKnownWorkspaceRoot,
 		})
@@ -6973,10 +7108,54 @@ export class Controller {
 	 * `sessionAutoApprovalRebuild` handles that path via the standard
 	 * `SdkSessionRebuildScheduler` (idle-deferred, silent).
 	 */
+	/**
+	 * ACT-CLINEMM-ALM-01-C1 (W2): resolve the currently EFFECTIVE Learn
+	 * envelope through the incumbent resolution inputs the receiving
+	 * CommandJobManager uses. Unknown ⇒ no supported route / no identity.
+	 */
+	private async resolveLearnEffectiveEnvelope(): Promise<LearnEnvelopeResolution | undefined> {
+		const sandboxMode = resolveExperimentalSandboxMode()
+		if (sandboxMode !== "seatbelt-experimental") {
+			return { supportedRoute: false, backendAvailable: false }
+		}
+		const backend = await defaultSandboxBackendResolver(sandboxMode)
+		const cwd = this.lastKnownWorkspaceRoot
+		if (typeof cwd !== "string" || cwd.length === 0) {
+			return { supportedRoute: true, backendAvailable: backend !== undefined }
+		}
+		const workspaceRoots = await resolveActiveWorkspaceRootsForSandbox()
+		const snapshot = resolveSafeYoloCapabilityFromState({
+			network: this.stateManager.getGlobalSettingsKey("clinemmSafeYoloAllowNetwork"),
+			sshAgent: this.stateManager.getGlobalSettingsKey("clinemmSafeYoloAllowSshAgent"),
+		})
+		const identity = computeLearnEnvelopeIdentity({
+			cwd,
+			workspaceRoots,
+			networkOverride: snapshot.network,
+			sshAgentOverride: snapshot.sshAgent,
+		})
+		return {
+			supportedRoute: true,
+			backendAvailable: backend !== undefined,
+			identity,
+			summary: summarizeLearnEnvelopeScope(identity),
+		}
+	}
+
 	async setSessionAutoApprovalOverride(override: SessionAutoApprovalOverride): Promise<void> {
 		const sessionId = this.sessions.getActiveSession()?.sessionId
 		const prev = sessionId ? this.sessionAutoApproval.getOverride(sessionId) : "none"
 		this.sessionAutoApproval.setOverride(sessionId, override)
+		// ACT-CLINEMM-ALM-01-C1 (W2): an explicit Learn selection authorizes
+		// nothing until it is bound to the exact effective envelope the
+		// operator was shown. Binding happens only here, only for a live
+		// session, and only after the explicit Learn selection is in force.
+		if (isLearnConsentSelected(override) && sessionId) {
+			const envelope = await this.resolveLearnEffectiveEnvelope()
+			if (envelope?.identity !== undefined) {
+				this.sessionAutoApproval.bindLearnEnvelope(sessionId, envelope.identity.digest, envelope.summary ?? "")
+			}
+		}
 		this.sessionAutoApprovalRebuild.handleOverrideChanged(prev)
 		await this.postStateToWebview()
 	}
@@ -10012,10 +10191,29 @@ export class Controller {
 				// for the UI to render "Armed for next task".
 				...(() => {
 					const snap = this.sessionAutoApproval.snapshot()
+					// ACT-CLINEMM-ALM-01-C1 (W2): when the operator's explicit Learn
+					// selection is bound to an effective envelope, publish the bounded,
+					// privacy-safe human-readable scope summary so the operator can
+					// identify what the selected envelope permits. Absent when unbound
+					// (an unbound Learn selection admits nothing).
+					// Fail closed: a partial store (or a legacy/fixture store without
+					// the binding accessor) publishes NO scope summary. Absence of the
+					// accessor is treated exactly like an absent binding — the
+					// presentation mirror can never widen authority.
+					const learnBinding =
+						typeof this.sessionAutoApproval.getLearnEnvelopeBinding === "function"
+							? this.sessionAutoApproval.getLearnEnvelopeBinding(snap.sessionId)
+							: undefined
 					return {
 						sessionAutoApproval: { override: snap.override, sessionId: snap.sessionId },
 						sessionAutonomy: { override: snap.override, sessionId: snap.sessionId },
 						sessionAutoApprovalArmed: snap.armed,
+						...(learnBinding !== undefined
+							? {
+									sessionAutoApprovalLearnScope: learnBinding.envelopeSummary,
+									sessionAutoApprovalLearnScopeDigest: learnBinding.envelopeDigest,
+								}
+							: {}),
 					}
 				})(),
 				// ACT-CLINEMM-ELM-ARCHITECTURE01-E7.1-REAL-DOGFOOD-POST-TERMINAL-AUTHORITY-SPLIT-TRIAGE01-C1-CORRECTION01:
