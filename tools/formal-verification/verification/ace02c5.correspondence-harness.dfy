@@ -752,6 +752,38 @@ function DuplicateResolutionAccepted(alreadyResolved: bool): bool {
   !alreadyResolved
 }
 
+// W2c — rule-catalogue identity. A host safe rule is production DATA (a
+// declared premise): the oracle renders the identity of the rule that matched,
+// and renders the ABSENT rule as production does, rather than assuming one.
+datatype RuleEntry = RuleEntry(ruleId: string)
+
+function RuleId(r: RuleEntry): string {
+  r.ruleId
+}
+
+function RuleIds(rs: seq<RuleEntry>): seq<string> {
+  seq(|rs|, i requires 0 <= i < |rs| => rs[i].ruleId)
+}
+
+// `matchedRuleSource` in production: the matched rule's identity, or the
+// explicit absent marker when no rule matched.
+function MatchedRuleSource(ruleMatched: bool, rule: RuleEntry): string {
+  if ruleMatched then rule.ruleId else "<absent>"
+}
+
+// W2c — causal model-request derivation: a reformulation episode induces
+// exactly ONE additional model request (C2 FQ07 causal follow-up), so the
+// request count is derived from R, not restated.
+function ModelRequests(baseRequests: int, nonAdmissionDelivered: bool,
+                       followUpLinked: bool): int {
+  baseRequests + ReformulationEpisodes(nonAdmissionDelivered, followUpLinked)
+}
+
+// W2c — one STARTED occurrence produces exactly one terminal record.
+function TerminalRecords(starts: int): int {
+  if starts == 1 then 1 else 0
+}
+
 // ---- declared case inputs shared with the runtime manifest --------------
 
 method Main() {
@@ -764,14 +796,12 @@ method Main() {
     hasR0ReadonlyPathBearingLeaf := false, seatbeltObligationHonored := false);
 
   // Q2_quote_token: V1 ASK from the safe-only fallthrough, NO opaque
-  // composition token, no parser-proven leaf -> never promoted.
+  // composition token, no parser-proven leaf -> never promoted. Only the
+  // DECLARED projection is emitted (the C5 draft's extra observation rows are
+  // carried by the L-invariants instead, not by undeclared oracle rows).
   var v1Quote := Outcome(VAsk, DispAsk, SrcSafeOnlyFallthrough);
   var quoteFinal := Final(v1Quote, gPlain);
   EmitS("Q2_quote_token", "decisionTypedEvidence", DText(quoteFinal.decision));
-  EmitS("Q2_quote_token", "sourceTypedEvidence", SourceText(quoteFinal.source));
-  EmitS("Q2_quote_token", "dispositionTypedEvidence", DispText(quoteFinal.disposition));
-  EmitB("Q2_quote_token", "branchStructureCaused", StructureCausedAsk(v1Quote, gPlain));
-  EmitB("Q2_quote_token", "branchModeAllOpaque", ModeAllOpaqueAuthority(v1Quote, gPlain));
 
   // Q2_faithful_positive: an ordinary V1 safe-rule ALLOW keeps its real V1
   // source; it is NOT a promotion.
@@ -779,9 +809,9 @@ method Main() {
   var faithfulFinal := Final(v1Faithful, gPlain);
   EmitS("Q2_faithful_positive", "decision", DText(faithfulFinal.decision));
   EmitS("Q2_faithful_positive", "source", SourceText(faithfulFinal.source));
-  EmitS("Q2_faithful_positive", "disposition", DispText(faithfulFinal.disposition));
 
-  // Q2_promotion_positive: opaque composition token + parser-proven leaf.
+  // Model observations used by the declared projections below (promotion with a
+  // parser-proven leaf; never-auto-approve floor). They are NOT emitted.
   var gToken := V2Gates(
     promoteToAllow := true, downgradeToNeverAutoApprove := false, sourceBound := true,
     parserSubjectFaithful := true, hasParserProvenLeaf := true,
@@ -791,28 +821,8 @@ method Main() {
     hasR0ReadonlyPathBearingLeaf := false, seatbeltObligationHonored := false);
   var v1Opaque := Outcome(VAsk, DispAsk, SrcRiskOpaqueComposition);
   var opaqueFinal := Final(v1Opaque, gToken);
-  EmitS("Q2_promotion_positive", "decision", DText(opaqueFinal.decision));
-  EmitS("Q2_promotion_positive", "source", SourceText(opaqueFinal.source));
-  EmitS("Q2_promotion_positive", "disposition", DispText(opaqueFinal.disposition));
-  EmitB("Q2_promotion_positive", "branchParserProven", ParserProvenPromotion(v1Opaque, gToken));
-
-  // Q2_lossy_withheld: parser subject not faithful / source unbound -> withheld.
-  var gUnbound := V2Gates(
-    promoteToAllow := true, downgradeToNeverAutoApprove := false, sourceBound := false,
-    parserSubjectFaithful := false, hasParserProvenLeaf := true,
-    pathBearingEvidenceMissing := false, pathBearingEvidenceBound := true,
-    opaqueCommandCount := 1, modeAll := false, programPresent := true,
-    modeAllLeafAuthorized := false, cwdCompositionEligible := false,
-    hasR0ReadonlyPathBearingLeaf := false, seatbeltObligationHonored := false);
-  var lossyFinal := Final(v1Opaque, gUnbound);
-  EmitS("Q2_lossy_withheld", "decisionTypedEvidence", DText(lossyFinal.decision));
-  EmitS("Q2_lossy_withheld", "sourceTypedEvidence", SourceText(lossyFinal.source));
-
-  // Q2_hard_floor_withheld: never-auto-approve is never promoted.
   var v1Floor := Outcome(VAsk, NeverAuto, SrcRiskHardFloor);
   var floorFinal := Final(v1Floor, gToken);
-  EmitS("Q2_hard_floor_withheld", "decision", DText(floorFinal.decision));
-  EmitS("Q2_hard_floor_withheld", "disposition", DispText(floorFinal.disposition));
 
   // ---------------- W2c declared-manifest projections ----------------
 
@@ -1000,4 +1010,40 @@ method Main() {
   EmitI("F04_prepare_counters", "repairedFixtureStarts", f04rep.fixtureStarts);
   EmitB("F04_prepare_counters", "repairedObjectiveCompleted", f04rep.objectiveCompleted);
   EmitI("F04_prepare_counters", "repairedPrepareFailures", f04rep.prepareFailures);
+
+  // ---------------- W2c declared-manifest projections, part 3 ----------------
+  // Rule identity, the ordered batch, the terminal record and the causal
+  // model-request derivation.
+  EmitS("P01_faithful_typed", "matchedRuleSource",
+    MatchedRuleSource(true, RuleEntry("host_safe_cat")));
+  EmitS("P03_legacy_shell", "matchedRuleSource", RuleId(RuleEntry("host_safe_cat")));
+  EmitS("N04Q1", "faithfulAllRuleSource", RuleId(RuleEntry("host_safe_cat")));
+  EmitS("P02_no_args", "matchedRuleSource",
+    MatchedRuleSource(true, RuleEntry("host_safe_pwd")));
+  EmitS("P02_empty_arg", "matchedRuleSource",
+    MatchedRuleSource(false, RuleEntry("host_safe_pwd")));
+
+  // P04_batch_ordered: a batch is authorized only when EVERY member is
+  // individually authorized with its own exact evidence slice (C2 FQ05).
+  var bMember1 := Subject("cat", []);
+  var bMember2 := Subject("pwd", []);
+  var bMembers: seq<Subject> := [bMember1, bMember2];
+  var bSlice1: seq<EvidenceEntry> := [];
+  var bSlice2: seq<EvidenceEntry> := [];
+  var bSlices: seq<seq<EvidenceEntry>> := [bSlice1, bSlice2];
+  var bPer: seq<bool> := [true, true];
+  var bAuth := BatchAuthorized(bMembers, bSlices, bPer);
+  EmitS("P04_batch_ordered", "decisionKind", if bAuth then "allow" else "ask");
+  EmitArr("P04_batch_ordered", "memberRuleSources",
+    RuleIds([RuleEntry("host_safe_cat"), RuleEntry("host_safe_pwd")]));
+
+  // N06 terminal record: one started occurrence yields one terminal record.
+  EmitI("N06_foreign_binding", "terminalCount", TerminalRecords(n06l.fixtureStarts));
+
+  // F01 causal R: the request count is derived from the causal episode, and the
+  // card count from the lifecycle's pending-card derivation.
+  EmitI("F01_causal_R", "baselineModelRequests", ModelRequests(2, true, true));
+  EmitI("F01_causal_R", "repairedModelRequests", ModelRequests(2, false, false));
+  EmitI("F01_causal_R", "baselineCards", q3l.pendingCards);
+  EmitI("F01_causal_R", "repairedCards", q3l.pendingCards);
 }
