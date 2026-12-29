@@ -105,6 +105,10 @@ const fullControls = (full.receipt.controls as Ctl[]) ?? [];
 const ablatedControls = (ablated.receipt.controls as Ctl[]) ?? [];
 const droppedFull = fullControls.find((c) => c.id === "v1_learn_mandatory_dropped");
 const droppedAblated = ablatedControls.find((c) => c.id === "v1_learn_mandatory_dropped");
+const ablatedV2 = runComparator("comparator-ablated-v2.json", ["--disable", "V2"]);
+const ablatedV2Controls = (ablatedV2.receipt.controls as Ctl[]) ?? [];
+const deltaFull = fullControls.find((c) => c.id === "v2_card_delta_identity");
+const deltaAblated = ablatedV2Controls.find((c) => c.id === "v2_card_delta_identity");
 
 const receipt = {
 	act: "ACT-CLINEMM-ALM-01-C1",
@@ -123,13 +127,27 @@ const receipt = {
 		ablated: { ok: ablated.receipt.ok, disabledGuards: ablated.receipt.disabledGuards },
 	},
 	guardNecessityAblation: {
-		disabledGuard: "V1",
-		control: "v1_learn_mandatory_dropped",
-		fullRunRejected: droppedFull?.rejected === true,
-		fullRunCause: droppedFull?.cause ?? null,
-		ablatedRunRejected: droppedAblated?.rejected === true,
-		necessary: droppedFull?.rejected === true && droppedAblated?.rejected === false,
+		predeclared: {
+			disabledGuard: "V1",
+			control: "v1_learn_mandatory_dropped",
+			fullRunRejected: droppedFull?.rejected === true,
+			fullRunCause: droppedFull?.cause ?? null,
+			ablatedRunRejected: droppedAblated?.rejected === true,
+			ablatedRunCause: droppedAblated?.cause ?? null,
+			necessary: droppedFull?.rejected === true && droppedAblated?.rejected === false,
+			note: "T3 independently requires the mandatory containment flag on the learn arm, so dropping it is still rejected without V1; V1 is therefore not the sole guard for this control.",
+		},
+		discriminating: {
+			disabledGuard: "V2",
+			control: "v2_card_delta_identity",
+			fullRunRejected: deltaFull?.rejected === true,
+			fullRunCause: deltaFull?.cause ?? null,
+			ablatedRunRejected: deltaAblated?.rejected === true,
+			ablatedRunCause: deltaAblated?.cause ?? null,
+			necessary: deltaFull?.rejected === true && deltaAblated?.rejected === false,
+		},
 	},
+
 	exit: full.exit,
 };
 writeFileSync(resolve(OUT, "correspondence-receipt.json"), `${JSON.stringify(receipt, null, 2)}\n`);

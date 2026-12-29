@@ -2,14 +2,14 @@
   "act": "ACT-CLINEMM-ALM-01-C1",
   "workItem": "c1-correspondence",
   "subject": {
-    "commit": "c7fc93a2311a5253ed6c6b3e6313f003f89e7812",
-    "tree": "a8af4e327f2c884504683ac834914aae95307409"
+    "commit": "a047b4c71bcbea0b11adcf2be31909994b05acec",
+    "tree": "f7d1c9c5130ca252ad494bf201d843a957dfd02d"
   },
   "digests": {
     "oracle": "b32d9d09aa1e9e27945d9231ed3acec8d41c5ccec8433a240fca7ef69c22d3db",
-    "capture": "057c23959081f1683f59a430421d5d1c179921c0732e5a09780af4d265ca8964",
-    "manifest": "020c8759a44dca970596bda82d72fcc0848480984431967d57f5b4f44264295a",
-    "comparator": "872ceaba86b013297ebfca8811282a1e1b0b0ca0ea786acad98ffcdc796c726d"
+    "capture": "e958a3896f0bff98fc9854df8f1bd690efad00d9bdac0ac53eda16fc9f48c52c",
+    "manifest": "bca609f8dcbaacc4c291f91261fc6b14e773d76c2e4e73c8c240430e196c1870",
+    "comparator": "f5698a24b45afd2eac30badd31df9680a1cdb92de0467d7acca743a1d2438cd7"
   },
   "disabledGuards": [],
   "verdict": {

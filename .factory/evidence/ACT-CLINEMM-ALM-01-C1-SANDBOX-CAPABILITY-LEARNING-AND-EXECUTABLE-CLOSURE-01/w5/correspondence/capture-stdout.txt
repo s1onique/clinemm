@@ -22,10 +22,10 @@ stdout | src/sdk/__tests__/alm01c1.w4.paired-panel.test.ts > W4 — N01 explicit
 stdout | src/sdk/__tests__/alm01c1.w4.paired-panel.test.ts > W4 — N02 missing/mixed independent authority never promotes > N02.independent: unbound path authority (path-authority-unbound class) stays protected under Learn
 [alm01c1-w4-n02-independent] {"observed":{"arm":"learn","cardsPublished":1,"approvals":1,"approvalReason":"This tool call was rejected by the user and not executed.","approved":false,"admissions":0,"prepareCalls":0,"startCalls":0,"fixtureStarts":0,"mandatorySeatbeltExecution":false,"deliveredStdout":false,"modelRequests":2,"learnRecords":0,"decisionKind":"ask","decisionSource":"host_mode_all_opaque_authority_indeterminate","newDecisionCount":1},"decisions":[{"kind":"ask","source":"host_mode_all_opaque_authority_indeterminate","refusalClasses":["path-authority-unbound","composition-leaf-refusal"],"approved":false}]}
 
- ✓ src/sdk/__tests__/alm01c1.w4.paired-panel.test.ts (19 tests) 287ms
+ ✓ src/sdk/__tests__/alm01c1.w4.paired-panel.test.ts (19 tests) 300ms
 
  Test Files  1 passed (1)
       Tests  19 passed (19)
-   Start at  19:11:25
-   Duration  7.46s (transform 4.51s, setup 2.82s, import 4.26s, tests 287ms, environment 0ms)
+   Start at  19:12:53
+   Duration  6.97s (transform 4.06s, setup 2.41s, import 4.21s, tests 300ms, environment 0ms)
 
