@@ -347,6 +347,128 @@ function SourceText(s: V1Source): string {
   else "risk_v2_structured_strengthen"
 }
 
+// ---------------------------------------------------------------------------
+// W2c — PRODUCTION REASON VOCABULARY (command-policy-types.ts 113-190).
+// The C2 lattice classifies the verdict; production reports it with a source
+// string. Two lattice states render with OBSERVED production strings that the
+// earlier C5 rendering got wrong:
+//   * DENY -> "host_hard_deny" (command-policy-types.ts 124). NOT
+//     "risk_hard_floor": the R5 catastrophic floor is a DOWNGRADE-only layer
+//     above the lattice (command-policy-types.ts 128-136), a distinct source.
+//   * mode-ALL argv-projection indeterminate ASK ->
+//     "host_mode_all_argv_projection_indeterminate"
+//     (command-policy-types.ts 114-120), DISTINCT from the opaque-composition
+//     indeterminate ASK "host_mode_all_opaque_authority_indeterminate" (113).
+// ---------------------------------------------------------------------------
+function ReasonSourceText(r: Reason): string {
+  if r == RDeny then "host_hard_deny"
+  else if r == RRuleMatched then "host_mode_safe_only_rule"
+  else if r == RHostModeAll then "host_mode_all"
+  else if r == RHostWorkspaceAsk then "host_workspace_realpath_authority"
+  else "host_mode_all_argv_projection_indeterminate"
+}
+
+lemma L14_ProductionReasonVocabularyIsDistinct()
+  ensures ReasonSourceText(RDeny) == "host_hard_deny"
+  ensures ReasonSourceText(RRuleMatched) == "host_mode_safe_only_rule"
+  ensures ReasonSourceText(RHostModeAllIndeterminate) !=
+          "host_mode_all_opaque_authority_indeterminate"
+  ensures ReasonSourceText(RDeny) != "risk_hard_floor"
+{
+}
+
+// ---------------------------------------------------------------------------
+// W2c — EFFECT-SPECIFIC OPERAND BINDING.
+// A host safe rule binds the GOVERNED RESOURCE OPERANDS: an ordered subset of
+// argv positions. The containment evidence list `ev` IS that operand list, not
+// the whole argv vector. `BoundAll` (ace02c2 81-88) demands evidence for EVERY
+// token, so it is a DIFFERENT and strictly stronger premise; substituting it
+// for effect-specific binding is exactly the substitution the ACT forbids, and
+// it is what made the observed positive rule-match ALLOW with
+// `evidenceOperands: []` unrepresentable by the admitted lattice.
+// ---------------------------------------------------------------------------
+function EffectOperandsBound(s: Subject, indices: seq<int>, ev: seq<EvidenceEntry>): bool
+  decreases |indices|
+{
+  |ev| == |indices| &&
+  (if |indices| == 0 then true
+   else 0 <= indices[0] < |s.argv| &&
+        ev[0].operand == s.argv[indices[0]].text &&
+        ev[0].resolved && ev[0].contained &&
+        EffectOperandsBound(s, indices[1..], ev[1..]))
+}
+
+// L15: effect binding is NOT full binding — the observed shape (positive
+// rule-match, no consulted containment evidence, non-empty argv) satisfies
+// effect binding while BoundAll fails.
+lemma L15_EffectBindingIsNotFullBinding()
+  ensures EffectOperandsBound(Subject("cat", [Token("a", true), Token("b", true)]), [], [])
+  ensures !BoundAll(Subject("cat", [Token("a", true), Token("b", true)]), [])
+{
+}
+
+// L16: effect binding is POSITIONAL and exact — it binds the named operand,
+// refuses the wrong operand, refuses unbound containment, refuses an
+// out-of-range position.
+lemma L16_EffectBindingIsPositionalAndExact()
+  ensures EffectOperandsBound(Subject("cat", [Token("a", true), Token("b", true)]), [1],
+    [EvidenceEntry("b", true, true)])
+  ensures !EffectOperandsBound(Subject("cat", [Token("a", true), Token("b", true)]), [1],
+    [EvidenceEntry("a", true, true)])
+  ensures !EffectOperandsBound(Subject("cat", [Token("a", true), Token("b", true)]), [1],
+    [EvidenceEntry("b", true, false)])
+  ensures !EffectOperandsBound(Subject("cat", [Token("a", true), Token("b", true)]), [2],
+    [EvidenceEntry("b", true, true)])
+{
+}
+
+// The lattice with the production rule-match premise: the explicit-deny,
+// stale/foreign/revoked and mode-ALL gates are IDENTICAL to C2 `EvaluateOne`;
+// only the rule-match operand premise is effect-specific.
+function EvaluateOneEffect(snap: Snapshot, s: Subject, denyMatched: bool, ruleMatched: bool,
+                           indices: seq<int>, ev: seq<EvidenceEntry>): (Decision, Reason) {
+  if denyMatched then (Deny, RDeny)
+  else if !snap.grantLive || !snap.subjectMatches || snap.revision < 0 then (Ask, RHostWorkspaceAsk)
+  else if ruleMatched && ArgvFaithful(s) && EffectOperandsBound(s, indices, ev) then
+    (Allow, RRuleMatched)
+  else if snap.mode == ModeAll then
+    if ArgvFaithful(s) && BoundAll(s, ev) then (Allow, RHostModeAll)
+    else (Ask, RHostModeAllIndeterminate)
+  else (Ask, RHostWorkspaceAsk)
+}
+
+// L17: explicit DENY precedence is conserved by the effect-binding refinement.
+lemma L17_EffectBindingConservesDenyPrecedence(snap: Snapshot, s: Subject,
+                                              indices: seq<int>, ev: seq<EvidenceEntry>,
+                                              ruleMatched: bool)
+  ensures EvaluateOneEffect(snap, s, true, ruleMatched, indices, ev) == (Deny, RDeny)
+{
+}
+
+// L17b: a stale / foreign / revoked snapshot still never allows.
+lemma L17b_EffectBindingConservesStaleRefusal(snap: Snapshot, s: Subject, indices: seq<int>,
+                                              ev: seq<EvidenceEntry>, ruleMatched: bool)
+  requires !snap.grantLive || !snap.subjectMatches || snap.revision < 0
+  ensures EvaluateOneEffect(snap, s, false, ruleMatched, indices, ev) ==
+          (Ask, RHostWorkspaceAsk)
+{
+}
+
+// L18: the observed positive rule-match ALLOW is reachable ONLY through effect
+// binding; under the admitted lattice's full binding the same case is ASK.
+lemma L18_PositiveRuleMatchAllowNeedsEffectBinding()
+  ensures EvaluateOneEffect(Snapshot(ModeSafeOnly, true, true, 1),
+    Subject("cat", [Token("a", true), Token("b", true)]), false, true, [], [])
+    == (Allow, RRuleMatched)
+  ensures EvaluateOne(Snapshot(ModeSafeOnly, true, true, 1),
+    Subject("cat", [Token("a", true), Token("b", true)]), false, true, [])
+    == (Ask, RHostWorkspaceAsk)
+  ensures ReasonSourceText(EvaluateOneEffect(Snapshot(ModeSafeOnly, true, true, 1),
+    Subject("cat", [Token("a", true), Token("b", true)]), false, true, [], []).1)
+    == "host_mode_safe_only_rule"
+{
+}
+
 function BText(b: bool): string {
   if b then "true" else "false"
 }
