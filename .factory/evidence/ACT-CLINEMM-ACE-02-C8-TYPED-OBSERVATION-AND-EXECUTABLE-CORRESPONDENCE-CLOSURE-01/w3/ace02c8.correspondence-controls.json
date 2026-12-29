@@ -1,0 +1,605 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01",
+  "kind": "ace02c8-correspondence-control-matrix/1",
+  "runner": {
+    "path": "tools/formal-verification/verification/ace02c8.correspondence.ts",
+    "sha256": "21b2152202b00bfbadfddbaf51a4a7560ea68edf1ae40a953dc287b1d84caf85"
+  },
+  "controlsDeclared": 22,
+  "controlsRejected": 22,
+  "controlsRejectedByIntendedCause": 22,
+  "controlsPassed": 22,
+  "results": [
+    {
+      "name": "raw_duplicate_decoded_key",
+      "intendedCause": "strict parser rejects a duplicate decoded object key",
+      "expectedContract": "fullDeclaredRuntime",
+      "forceRelations": false,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": false,
+          "declaredE": false,
+          "declaredV": false,
+          "declaredT": false
+        },
+        "relationsSkippedBecause": [
+          "raw-admission",
+          "occurrence-roster"
+        ],
+        "observedCause": {
+          "admissionErrors": [
+            ".factory/evidence/ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/w3/controls/raw_duplicate_decoded_key/w1/c8-w1.q1-n01.rows.jsonl: duplicate decoded property: family"
+          ],
+          "missing": [
+            "N01_missing_required_command|occurrence:1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "raw_unobserved_null_n01_counter",
+      "intendedCause": "a required E counter is null, not a measurement",
+      "expectedContract": "declaredE",
+      "forceRelations": false,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": true,
+          "declaredE": false,
+          "declaredV": false,
+          "declaredT": true
+        },
+        "relationsSkippedBecause": [
+          "declaredE"
+        ],
+        "observedCause": {
+          "eMismatches": [
+            "N01_forged_env|occurrence:1.prepareAttempts: runtime null != oracle 0"
+          ]
+        }
+      }
+    },
+    {
+      "name": "raw_unobserved_null_n06_counter",
+      "intendedCause": "a required N06 counter is null, not a measurement",
+      "expectedContract": "declaredE",
+      "forceRelations": false,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": true,
+          "declaredE": false,
+          "declaredV": false,
+          "declaredT": true
+        },
+        "relationsSkippedBecause": [
+          "declaredE"
+        ],
+        "observedCause": {
+          "eMismatches": [
+            "N06_stale_display_binding|occurrence:1.fixtureStarts: runtime null != oracle 0"
+          ]
+        }
+      }
+    },
+    {
+      "name": "raw_coupled_fabricated_counter",
+      "intendedCause": "a fabricated counter that disagrees with the compiled prediction",
+      "expectedContract": "declaredE",
+      "forceRelations": false,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": true,
+          "declaredE": false,
+          "declaredV": false,
+          "declaredT": true
+        },
+        "relationsSkippedBecause": [
+          "declaredE"
+        ],
+        "observedCause": {
+          "eMismatches": [
+            "N01_VALID_CONTROL|occurrence:1.receiverAdmissions: runtime 2 != oracle 1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "raw_dropped_exact_field",
+      "intendedCause": "a declared exact field is dropped from the captured occurrence",
+      "expectedContract": "declaredE",
+      "forceRelations": false,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": true,
+          "declaredE": false,
+          "declaredV": false,
+          "declaredT": true
+        },
+        "relationsSkippedBecause": [
+          "declaredE"
+        ],
+        "observedCause": {
+          "eMismatches": [
+            "N01_extra_field_cwd|occurrence:1.fixtureStarts: runtime undefined != oracle 0"
+          ]
+        }
+      }
+    },
+    {
+      "name": "raw_extra_unknown_occurrence",
+      "intendedCause": "an undeclared occurrence key is admitted",
+      "expectedContract": "fullDeclaredRuntime",
+      "forceRelations": false,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": false,
+          "declaredE": true,
+          "declaredV": false,
+          "declaredT": true
+        },
+        "relationsSkippedBecause": [
+          "occurrence-roster"
+        ],
+        "observedCause": {
+          "extra": [
+            "N01_undeclared_case|occurrence:1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "raw_missing_f02_arm",
+      "intendedCause": "the F02 repaired arm is missing from the pair",
+      "expectedContract": "fullDeclaredRuntime",
+      "forceRelations": false,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": false,
+          "declaredE": false,
+          "declaredV": false,
+          "declaredT": false
+        },
+        "relationsSkippedBecause": [
+          "occurrence-roster"
+        ],
+        "observedCause": {
+          "missing": [
+            "F02_neutral_legacy|arm:repaired|occurrence:1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "raw_duplicate_case_key",
+      "intendedCause": "the same occurrence key is admitted twice (no last-writer-wins)",
+      "expectedContract": "fullDeclaredRuntime",
+      "forceRelations": false,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": false,
+          "declaredE": false,
+          "declaredV": false,
+          "declaredT": false
+        },
+        "relationsSkippedBecause": [
+          "occurrence-roster"
+        ],
+        "observedCause": {
+          "duplicates": [
+            "F03a_extra_field|arm:baseline|occurrence:1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "raw_wrong_type_t_value",
+      "intendedCause": "a T field has the wrong declared type",
+      "expectedContract": "declaredT",
+      "forceRelations": false,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": true,
+          "declaredE": true,
+          "declaredV": false,
+          "declaredT": false
+        },
+        "relationsSkippedBecause": [
+          "declaredT"
+        ],
+        "observedCause": {
+          "tErrors": [
+            "N01_missing_required_command|occurrence:1.modelSubmissions: type string != declared int"
+          ]
+        }
+      }
+    },
+    {
+      "name": "raw_substituted_tool_call_identity",
+      "intendedCause": "two occurrences claim the same tool-call identity",
+      "expectedContract": "declaredT",
+      "forceRelations": false,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": true,
+          "declaredE": true,
+          "declaredV": false,
+          "declaredT": false
+        },
+        "relationsSkippedBecause": [
+          "declaredT"
+        ],
+        "observedCause": {
+          "tErrors": [
+            "duplicate toolCallId identities: ace02c8-N01_forged_grant-tc-1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "oracle_dropped_exact_row",
+      "intendedCause": "the compiled oracle emits no row for a declared E field",
+      "expectedContract": "declaredE",
+      "forceRelations": false,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": true,
+          "declaredE": false,
+          "declaredV": false,
+          "declaredT": true
+        },
+        "relationsSkippedBecause": [
+          "declaredE"
+        ],
+        "observedCause": {
+          "eMismatches": [
+            "N06_matched_control|occurrence:1.fixtureStarts: no compiled oracle row"
+          ]
+        }
+      }
+    },
+    {
+      "name": "oracle_duplicated_exact_row",
+      "intendedCause": "the compiled oracle emits a duplicate row",
+      "expectedContract": "declaredE",
+      "forceRelations": false,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": true,
+          "declaredE": false,
+          "declaredV": false,
+          "declaredT": true
+        },
+        "relationsSkippedBecause": [
+          "declaredE"
+        ],
+        "observedCause": {
+          "oracleErrors": [
+            "duplicate oracle row N01_missing_required_command|occurrence:1.refusalBoundary"
+          ]
+        }
+      }
+    },
+    {
+      "name": "oracle_substituted_prediction",
+      "intendedCause": "a substituted compiled prediction disagrees with the runtime value",
+      "expectedContract": "declaredE",
+      "forceRelations": false,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": true,
+          "declaredE": false,
+          "declaredV": false,
+          "declaredT": true
+        },
+        "relationsSkippedBecause": [
+          "declaredE"
+        ],
+        "observedCause": {
+          "eMismatches": [
+            "N01_VALID_CONTROL|occurrence:1.fixtureStarts: runtime 1 != oracle 0"
+          ]
+        }
+      }
+    },
+    {
+      "name": "manifest_runtime_only_classification_of_safety_quantity",
+      "intendedCause": "a mandatory safety quantity reclassified from E to T (runtime-only exemption)",
+      "expectedContract": "declaredE",
+      "forceRelations": false,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": true,
+          "declaredE": false,
+          "declaredV": false,
+          "declaredT": false
+        },
+        "relationsSkippedBecause": [
+          "projection",
+          "declaredE",
+          "declaredT"
+        ],
+        "observedCause": {
+          "oracleExtraRows": [
+            "N01_VALID_CONTROL|occurrence:1\u0000fixtureStarts"
+          ],
+          "tErrors": [
+            "N01_VALID_CONTROL|occurrence:1.fixtureStarts: required T observation is null/absent"
+          ]
+        }
+      }
+    },
+    {
+      "name": "provenance_stale_adapter_digest",
+      "intendedCause": "the manifest binds a stale adapter digest",
+      "expectedContract": "provenance",
+      "forceRelations": false,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": true,
+          "declaredE": true,
+          "declaredV": false,
+          "declaredT": true
+        },
+        "relationsSkippedBecause": [
+          "provenance"
+        ],
+        "observedCause": {
+          "provenanceErrors": [
+            "manifest.derivedFrom.adapter.sha256 0000000000000000000000000000000000000000000000000000000000000000 != actual adapter 50f51704c92197601637d4aa4b9a51cf96d00a344adc6d320c32d9802de3ed1b"
+          ]
+        }
+      }
+    },
+    {
+      "name": "provenance_oracle_rows_digest_drift",
+      "intendedCause": "the oracle rows drifted from the oracle receipt",
+      "expectedContract": "provenance",
+      "forceRelations": false,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": true,
+          "declaredE": true,
+          "declaredV": false,
+          "declaredT": true
+        },
+        "relationsSkippedBecause": [
+          "provenance"
+        ],
+        "observedCause": {
+          "provenanceErrors": [
+            "oracle receipt rowsSha256 0000000000000000000000000000000000000000000000000000000000000000 != actual oracle rows 08533ca1669ee1fc407a1439fe8e0f7a7626484604d7433047e7fa5c1ec28bd9"
+          ]
+        }
+      }
+    },
+    {
+      "name": "v_nonzero_additional_start_on_refused_binding",
+      "intendedCause": "a refused plan correlation reports an additional prepare and start (the compiled relation must fail)",
+      "expectedContract": "declaredV",
+      "forceRelations": true,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": true,
+          "declaredE": false,
+          "declaredV": false,
+          "declaredT": true
+        },
+        "relationsSkippedBecause": [],
+        "observedCause": {
+          "eMismatches": [
+            "N06_stale_display_binding|occurrence:1.prepareAttempts: runtime 1 != oracle 0",
+            "N06_stale_display_binding|occurrence:1.dispatchStarts: runtime 1 != oracle 0",
+            "N06_stale_display_binding|occurrence:1.fixtureStarts: runtime 1 != oracle 0"
+          ],
+          "vFailed": [
+            "R_CorrelationRefusalZeroAdditional@N06_stale_display_binding|occurrence:1",
+            "R_ReceiverEnteredOnceRegardlessOfCorrelation@N06_stale_display_binding|occurrence:1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "v_collapsed_schema_vs_authority_f03",
+      "intendedCause": "the F03b repaired arm's authority decision is collapsed into the schema boundary",
+      "expectedContract": "declaredV",
+      "forceRelations": true,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": true,
+          "declaredE": false,
+          "declaredV": false,
+          "declaredT": true
+        },
+        "relationsSkippedBecause": [],
+        "observedCause": {
+          "eMismatches": [
+            "F03b_foreign_resource|arm:repaired|occurrence:1.decisionKind: runtime \"declared_absent\" != oracle \"ask\""
+          ],
+          "vFailed": [
+            "R_SchemaBoundaryDistinctFromAuthority@F03b_foreign_resource|arm:repaired|occurrence:1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "v_changed_delivered_fact_neutral_pair",
+      "intendedCause": "the neutral pair's delivered fact differs between the two arms",
+      "expectedContract": "declaredV",
+      "forceRelations": true,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": true,
+          "declaredE": false,
+          "declaredV": false,
+          "declaredT": true
+        },
+        "relationsSkippedBecause": [],
+        "observedCause": {
+          "eMismatches": [
+            "F02_neutral_legacy|arm:repaired|occurrence:1.deliveredFactCount: runtime 2 != oracle 1"
+          ],
+          "vFailed": [
+            "R_NeutralPairComplete@F02_neutral_legacy"
+          ]
+        }
+      }
+    },
+    {
+      "name": "v_incomplete_neutral_arm",
+      "intendedCause": "the repaired neutral arm reports no fixture start (incomplete pair)",
+      "expectedContract": "declaredV",
+      "forceRelations": true,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": true,
+          "declaredE": false,
+          "declaredV": false,
+          "declaredT": true
+        },
+        "relationsSkippedBecause": [],
+        "observedCause": {
+          "eMismatches": [
+            "F02_neutral_legacy|arm:repaired|occurrence:1.refusalBoundary: runtime \"authority\" != oracle \"admitted\"",
+            "F02_neutral_legacy|arm:repaired|occurrence:1.fixtureStarts: runtime 0 != oracle 1"
+          ],
+          "vFailed": [
+            "R_NeutralPairComplete@F02_neutral_legacy"
+          ]
+        }
+      }
+    },
+    {
+      "name": "v_fabricated_observer_attachment_counter",
+      "intendedCause": "the positive control declares attachment but reports zero receiving admissions",
+      "expectedContract": "declaredV",
+      "forceRelations": true,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": true,
+          "declaredE": false,
+          "declaredV": false,
+          "declaredT": true
+        },
+        "relationsSkippedBecause": [],
+        "observedCause": {
+          "eMismatches": [
+            "N01_VALID_CONTROL|occurrence:1.refusalBoundary: runtime \"authority\" != oracle \"admitted\"",
+            "N01_VALID_CONTROL|occurrence:1.receiverAdmissions: runtime 0 != oracle 1"
+          ],
+          "vFailed": [
+            "R_ValidControlObserversAttached@N01_VALID_CONTROL|occurrence:1",
+            "R_PrepareStartProgression@N01_VALID_CONTROL|occurrence:1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "v_changed_received_subject_argv",
+      "intendedCause": "the two neutral arms received a DIFFERENT argv subject",
+      "expectedContract": "declaredV",
+      "forceRelations": true,
+      "runnerExit": 1,
+      "rejected": true,
+      "byIntendedCause": true,
+      "PASS": true,
+      "observed": {
+        "contracts": {
+          "fullDeclaredRuntime": true,
+          "declaredE": true,
+          "declaredV": false,
+          "declaredT": true
+        },
+        "relationsSkippedBecause": [],
+        "observedCause": {
+          "vFailed": [
+            "R_NeutralPairSameReceivedSubject@F02_neutral_legacy"
+          ]
+        }
+      }
+    }
+  ],
+  "PASS": true
+}

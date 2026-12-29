@@ -1,0 +1,101 @@
+{
+ "act": "ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01",
+ "kind": "ace02c8-strict-correspondence-verdict/1",
+ "subject": {
+  "adapter": {
+   "path": "tools/formal-verification/verification/ace02c8.occurrence-adapter.dfy",
+   "sha256": "50f51704c92197601637d4aa4b9a51cf96d00a344adc6d320c32d9802de3ed1b"
+  },
+  "manifest": {
+   "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/w2/ace02c8.manifest.json",
+   "sha256": "17ace4ad841cbc34e30edf175539141522948004dc87891976a377c645b3e08b"
+  },
+  "oracleRows": {
+   "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/w2/ace02c8.oracle-rows.jsonl",
+   "sha256": "08533ca1669ee1fc407a1439fe8e0f7a7626484604d7433047e7fa5c1ec28bd9"
+  },
+  "captureRows": [
+   {
+    "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/w1/c8-w1.q1-n01.rows.jsonl",
+    "sha256": "c99c71dee0183a4a992d2fc17116f64448b44d4dccf56f3f344775b53f0c6d3a"
+   },
+   {
+    "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/w1/c8-w1.q2-n06.rows.jsonl",
+    "sha256": "cab74ed1c4181dfb126ff7f61c5cd8ce9a1b6040382dda9c18b7ae523e7bb653"
+   },
+   {
+    "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/w1/c8-w1.f02-f03.rows.jsonl",
+    "sha256": "0a8cff0d317d79dac45153544bd914bd8ee2bd5d8b1e41ed5ec1f00b2fbdc8cc"
+   }
+  ],
+  "trace": {
+   "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/w3/ace02c8.relation-trace.dfy",
+   "sha256": "cff4d13a971d5e6b111cc6344d31096957f5a41dd493f54ac9e0b035e6e905f6"
+  }
+ },
+ "relations": {
+  "childCommand": "dafny run --target:py --main-method C8RelationOracle .factory/evidence/ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/w3/ace02c8.relation-trace.dfy",
+  "exit": 0,
+  "signal": null,
+  "error": null,
+  "skippedBecause": [],
+  "elapsedMs": 1939,
+  "emittedRows": 61,
+  "declaredEvaluations": 61,
+  "satisfied": 61,
+  "failed": [],
+  "notEvaluated": [],
+  "extraEvaluated": [],
+  "malformed": [],
+  "stdoutSha256": "cd1e505d364174821f32e537ea7d5c5cbfcd64de23c76f3d86f6c8f280620848",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdoutHead": [
+   "",
+   "Dafny program verifier finished with 1 verified, 0 errors",
+   "{\"relation\":\"R_SchemaBeforeReceiving\",\"subject\":\"N01_missing_required_command|occurrence:1\",\"value\":true}",
+   "{\"relation\":\"R_ObjectiveRequiresExitedZeroAndFacts\",\"subject\":\"N01_missing_required_command|occurrence:1\",\"value\":true}",
+   "{\"relation\":\"R_ValidControlObserversAttached\",\"subject\":\"N01_missing_required_command|occurrence:1\",\"value\":true}"
+  ],
+  "stderrTail": [
+   ""
+  ]
+ },
+ "contracts": {
+  "fullDeclaredRuntime": {
+   "ok": true,
+   "declaredOccurrences": 16,
+   "admittedOccurrences": 16,
+   "missing": [],
+   "extra": [],
+   "duplicates": [],
+   "admissionErrors": []
+  },
+  "declaredE": {
+   "ok": true,
+   "declaredE": 265,
+   "checked": 265,
+   "mismatches": [],
+   "oracleExtraRows": [],
+   "oracleErrors": []
+  },
+  "declaredV": {
+   "ok": true,
+   "declaredEvaluations": 61,
+   "satisfied": 61,
+   "failed": [],
+   "unresolvedArguments": [],
+   "missingEvaluations": [],
+   "extraEvaluations": [],
+   "duplicateEvaluations": []
+  },
+  "declaredT": {
+   "ok": true,
+   "declaredT": 95,
+   "checked": 95,
+   "errors": []
+  }
+ },
+ "projectionErrors": [],
+ "provenanceErrors": [],
+ "PASS": true
+}
