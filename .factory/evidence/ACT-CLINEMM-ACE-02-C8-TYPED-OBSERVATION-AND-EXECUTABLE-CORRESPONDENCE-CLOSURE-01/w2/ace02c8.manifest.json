@@ -19,7 +19,7 @@
     },
     "adapter": {
       "path": "tools/formal-verification/verification/ace02c8.occurrence-adapter.dfy",
-      "sha256": "a54f1a0843f90f1fd4e6adde06548f5e3b9f743823853d654e1ce4f85f69b4c0"
+      "sha256": "50f51704c92197601637d4aa4b9a51cf96d00a344adc6d320c32d9802de3ed1b"
     }
   },
   "classSemantics": {
@@ -46,8 +46,10 @@
       "EQUIVALENT_MEASURED": 4
     },
     "c8Dispositions": {
-      "PRESERVED_UNCHANGED_C6_QUALIFYING_PROJECTION": 101,
-      "SUPERSEDED_BY_C8_CONCRETE_OCCURRENCES": 18
+      "PRESERVED_UNCHANGED_C6_QUALIFYING_PROJECTION": 96,
+      "SUPERSEDED_BY_C8_CONCRETE_OCCURRENCES": 18,
+      "C7_SUPERSEDED_NOT_A_C8_OCCURRENCE": 1,
+      "C7_EQUIVALENT_MEASURED_ORACLE_ONLY_PROJECTION": 4
     },
     "rows": [
       {
@@ -1263,9 +1265,9 @@
         "family": "-",
         "section": "oracleOnly",
         "c7Disposition": "EXPLICITLY_SUPERSEDED",
-        "c8Disposition": "PRESERVED_UNCHANGED_C6_QUALIFYING_PROJECTION",
+        "c8Disposition": "C7_SUPERSEDED_NOT_A_C8_OCCURRENCE",
         "c8SuccessorOccurrences": [],
-        "note": "unchanged C6 qualifying field: not a C8 concrete occurrence; it stays in the executable qualifying projection with the unchanged C6 oracle and is not re-derived here"
+        "note": "already recorded superseded in C7; no C8 concrete successor is claimed for this row and it is NOT counted as a C8 requirement"
       },
       {
         "panelKey": "Q2_lossy_withheld",
@@ -1273,9 +1275,9 @@
         "family": "-",
         "section": "oracleOnly",
         "c7Disposition": "EQUIVALENT_MEASURED",
-        "c8Disposition": "PRESERVED_UNCHANGED_C6_QUALIFYING_PROJECTION",
+        "c8Disposition": "C7_EQUIVALENT_MEASURED_ORACLE_ONLY_PROJECTION",
         "c8SuccessorOccurrences": [],
-        "note": "unchanged C6 qualifying field: not a C8 concrete occurrence; it stays in the executable qualifying projection with the unchanged C6 oracle and is not re-derived here"
+        "note": "the C7 measured-equivalent oracle-only historical projection stays declared in the unchanged C6 oracle role; it is preserved, not re-derived by C8"
       },
       {
         "panelKey": "Q2_faithful_positive",
@@ -1283,9 +1285,9 @@
         "family": "-",
         "section": "oracleOnly",
         "c7Disposition": "EQUIVALENT_MEASURED",
-        "c8Disposition": "PRESERVED_UNCHANGED_C6_QUALIFYING_PROJECTION",
+        "c8Disposition": "C7_EQUIVALENT_MEASURED_ORACLE_ONLY_PROJECTION",
         "c8SuccessorOccurrences": [],
-        "note": "unchanged C6 qualifying field: not a C8 concrete occurrence; it stays in the executable qualifying projection with the unchanged C6 oracle and is not re-derived here"
+        "note": "the C7 measured-equivalent oracle-only historical projection stays declared in the unchanged C6 oracle role; it is preserved, not re-derived by C8"
       },
       {
         "panelKey": "Q3_same_invocation",
@@ -1293,9 +1295,9 @@
         "family": "-",
         "section": "oracleOnly",
         "c7Disposition": "EQUIVALENT_MEASURED",
-        "c8Disposition": "PRESERVED_UNCHANGED_C6_QUALIFYING_PROJECTION",
+        "c8Disposition": "C7_EQUIVALENT_MEASURED_ORACLE_ONLY_PROJECTION",
         "c8SuccessorOccurrences": [],
-        "note": "unchanged C6 qualifying field: not a C8 concrete occurrence; it stays in the executable qualifying projection with the unchanged C6 oracle and is not re-derived here"
+        "note": "the C7 measured-equivalent oracle-only historical projection stays declared in the unchanged C6 oracle role; it is preserved, not re-derived by C8"
       },
       {
         "panelKey": "Q3_same_invocation",
@@ -1303,9 +1305,9 @@
         "family": "-",
         "section": "oracleOnly",
         "c7Disposition": "EQUIVALENT_MEASURED",
-        "c8Disposition": "PRESERVED_UNCHANGED_C6_QUALIFYING_PROJECTION",
+        "c8Disposition": "C7_EQUIVALENT_MEASURED_ORACLE_ONLY_PROJECTION",
         "c8SuccessorOccurrences": [],
-        "note": "unchanged C6 qualifying field: not a C8 concrete occurrence; it stays in the executable qualifying projection with the unchanged C6 oracle and is not re-derived here"
+        "note": "the C7 measured-equivalent oracle-only historical projection stays declared in the unchanged C6 oracle role; it is preserved, not re-derived by C8"
       },
       {
         "panelKey": "N06_foreign_binding",

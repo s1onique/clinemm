@@ -13,8 +13,10 @@
   "historicalReconciliation": {
     "total": 119,
     "c8Dispositions": {
-      "PRESERVED_UNCHANGED_C6_QUALIFYING_PROJECTION": 101,
-      "SUPERSEDED_BY_C8_CONCRETE_OCCURRENCES": 18
+      "PRESERVED_UNCHANGED_C6_QUALIFYING_PROJECTION": 96,
+      "SUPERSEDED_BY_C8_CONCRETE_OCCURRENCES": 18,
+      "C7_SUPERSEDED_NOT_A_C8_OCCURRENCE": 1,
+      "C7_EQUIVALENT_MEASURED_ORACLE_ONLY_PROJECTION": 4
     }
   },
   "templateReconciliation": {
@@ -23,6 +25,6 @@
   },
   "manifest": {
     "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/w2/ace02c8.manifest.json",
-    "sha256": "aefdd96438c889c2b51a584e0a964ff248dbe54f92e26c7f0f3a9c54e9a71a7d"
+    "sha256": "17ace4ad841cbc34e30edf175539141522948004dc87891976a377c645b3e08b"
   }
 }

@@ -515,9 +515,19 @@ const reconRows = recon.dispositions.map((d) => {
 		family: d.family,
 		section: d.section,
 		c7Disposition: d.disposition,
-		c8Disposition: "PRESERVED_UNCHANGED_C6_QUALIFYING_PROJECTION",
+		c8Disposition:
+			d.disposition === "EXPLICITLY_SUPERSEDED"
+				? "C7_SUPERSEDED_NOT_A_C8_OCCURRENCE"
+				: d.disposition === "EQUIVALENT_MEASURED"
+					? "C7_EQUIVALENT_MEASURED_ORACLE_ONLY_PROJECTION"
+					: "PRESERVED_UNCHANGED_C6_QUALIFYING_PROJECTION",
 		c8SuccessorOccurrences: [],
-		note: "unchanged C6 qualifying field: not a C8 concrete occurrence; it stays in the executable qualifying projection with the unchanged C6 oracle and is not re-derived here",
+		note:
+			d.disposition === "EXPLICITLY_SUPERSEDED"
+				? "already recorded superseded in C7; no C8 concrete successor is claimed for this row and it is NOT counted as a C8 requirement"
+				: d.disposition === "EQUIVALENT_MEASURED"
+					? "the C7 measured-equivalent oracle-only historical projection stays declared in the unchanged C6 oracle role; it is preserved, not re-derived by C8"
+					: "unchanged C6 qualifying field: not a C8 concrete occurrence; it stays in the executable qualifying projection with the unchanged C6 oracle and is not re-derived here",
 	};
 });
 
