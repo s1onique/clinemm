@@ -1,0 +1,344 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01",
+  "stage": "W3",
+  "kind": "adapter gap justification (ACT: justify the gap before adding a formal predicate)",
+  "question": "Which of the 54 new C7 observables cannot be computed by an existing sealed predicate and therefore require an additive adapter, versus which are runtime-only measurements that an oracle can only declare absent?",
+  "classes": {
+    "MODEL_COMPUTABLE_BY_EXISTING_PREDICATE": "derivable from an existing sealed C5/C2 decision predicate over declared case inputs",
+    "MODEL_COMPUTABLE_NEEDS_NEW_ADAPTER": "requires a new additive verified predicate/functions (justified gap)",
+    "RUNTIME_ONLY_DECLARED_ABSENCE": "a runtime-measured counter/identity that no formal model computes; must be explicitly declared oracle-absent in the manifest"
+  },
+  "counts": {
+    "total": 54,
+    "RUNTIME_ONLY_DECLARED_ABSENCE": 42,
+    "MODEL_COMPUTABLE_NEEDS_NEW_ADAPTER": 7,
+    "MODEL_COMPUTABLE_BY_EXISTING_PREDICATE": 5
+  },
+  "entries": [
+    {
+      "entry": "N01_malformed.caseId",
+      "family": "N01 actual registration/validation refusal",
+      "declaredType": "string",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "N01_malformed.modelSubmissions",
+      "family": "N01 actual registration/validation refusal",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "N01_malformed.toolCallIds",
+      "family": "N01 actual registration/validation refusal",
+      "declaredType": "string[]",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "N01_malformed.validationFeedbackEvents",
+      "family": "N01 actual registration/validation refusal",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "N01_malformed.rejectionClass",
+      "family": "N01 actual registration/validation refusal",
+      "declaredType": "string",
+      "classification": "MODEL_COMPUTABLE_NEEDS_NEW_ADAPTER"
+    },
+    {
+      "entry": "N01_malformed.rejectionSource",
+      "family": "N01 actual registration/validation refusal",
+      "declaredType": "string",
+      "classification": "MODEL_COMPUTABLE_NEEDS_NEW_ADAPTER"
+    },
+    {
+      "entry": "N01_malformed.authorityDecisionKind",
+      "family": "N01 actual registration/validation refusal",
+      "declaredType": "string",
+      "classification": "MODEL_COMPUTABLE_BY_EXISTING_PREDICATE"
+    },
+    {
+      "entry": "N01_malformed.approvalEvaluations",
+      "family": "N01 actual registration/validation refusal",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "N01_malformed.pendingCards",
+      "family": "N01 actual registration/validation refusal",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "N01_malformed.receivingAdmissions",
+      "family": "N01 actual registration/validation refusal",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "N01_malformed.prepareAttempts",
+      "family": "N01 actual registration/validation refusal",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "N01_malformed.fixtureStarts",
+      "family": "N01 actual registration/validation refusal",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "N01_malformed.terminalOutputs",
+      "family": "N01 actual registration/validation refusal",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "N01_malformed.validControlAdmitted",
+      "family": "N01 actual registration/validation refusal",
+      "declaredType": "bool",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "N06_foreign_binding.caseId",
+      "family": "N06/Q3 real foreign/stale/revoked binding refusal",
+      "declaredType": "string",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "N06_foreign_binding.bindingKind",
+      "family": "N06/Q3 real foreign/stale/revoked binding refusal",
+      "declaredType": "string (foreign|stale|revoked|matched)",
+      "classification": "MODEL_COMPUTABLE_NEEDS_NEW_ADAPTER"
+    },
+    {
+      "entry": "N06_foreign_binding.occurrenceOwned",
+      "family": "N06/Q3 real foreign/stale/revoked binding refusal",
+      "declaredType": "bool",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "N06_foreign_binding.identityEqualityFacts",
+      "family": "N06/Q3 real foreign/stale/revoked binding refusal",
+      "declaredType": "object",
+      "classification": "MODEL_COMPUTABLE_NEEDS_NEW_ADAPTER"
+    },
+    {
+      "entry": "N06_foreign_binding.decisionKind",
+      "family": "N06/Q3 real foreign/stale/revoked binding refusal",
+      "declaredType": "string",
+      "classification": "MODEL_COMPUTABLE_BY_EXISTING_PREDICATE"
+    },
+    {
+      "entry": "N06_foreign_binding.decisionSource",
+      "family": "N06/Q3 real foreign/stale/revoked binding refusal",
+      "declaredType": "string",
+      "classification": "MODEL_COMPUTABLE_NEEDS_NEW_ADAPTER"
+    },
+    {
+      "entry": "N06_foreign_binding.rejectionBoundary",
+      "family": "N06/Q3 real foreign/stale/revoked binding refusal",
+      "declaredType": "string",
+      "classification": "MODEL_COMPUTABLE_NEEDS_NEW_ADAPTER"
+    },
+    {
+      "entry": "N06_foreign_binding.additionalAdmissions",
+      "family": "N06/Q3 real foreign/stale/revoked binding refusal",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "N06_foreign_binding.additionalPrepares",
+      "family": "N06/Q3 real foreign/stale/revoked binding refusal",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "N06_foreign_binding.additionalStarts",
+      "family": "N06/Q3 real foreign/stale/revoked binding refusal",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "N06_foreign_binding.firstLegitimateStart",
+      "family": "N06/Q3 real foreign/stale/revoked binding refusal",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "N06_foreign_binding.terminalNotifications",
+      "family": "N06/Q3 real foreign/stale/revoked binding refusal",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "N06_foreign_binding.matchedControlAdmitted",
+      "family": "N06/Q3 real foreign/stale/revoked binding refusal",
+      "declaredType": "bool",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F02_neutral_legacy.arm",
+      "family": "F02 neutral paired legacy objective",
+      "declaredType": "string (baseline|repaired)",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F02_neutral_legacy.objectiveCompleted",
+      "family": "F02 neutral paired legacy objective",
+      "declaredType": "bool",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F02_neutral_legacy.fixtureStarts",
+      "family": "F02 neutral paired legacy objective",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F02_neutral_legacy.reformulationEpisodes",
+      "family": "F02 neutral paired legacy objective",
+      "declaredType": "int",
+      "classification": "MODEL_COMPUTABLE_BY_EXISTING_PREDICATE"
+    },
+    {
+      "entry": "F02_neutral_legacy.deliveredFactCount",
+      "family": "F02 neutral paired legacy objective",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F02_neutral_legacy.modelRequests",
+      "family": "F02 neutral paired legacy objective",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F02_neutral_legacy.approvalEvaluations",
+      "family": "F02 neutral paired legacy objective",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F02_neutral_legacy.pendingCards",
+      "family": "F02 neutral paired legacy objective",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F02_neutral_legacy.admissions",
+      "family": "F02 neutral paired legacy objective",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F02_neutral_legacy.prepareCalls",
+      "family": "F02 neutral paired legacy objective",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F02_neutral_legacy.terminalState",
+      "family": "F02 neutral paired legacy objective",
+      "declaredType": "string",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F02_neutral_legacy.terminalExitCode",
+      "family": "F02 neutral paired legacy objective",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F02_neutral_legacy.receivedInvocationsExact",
+      "family": "F02 neutral paired legacy objective",
+      "declaredType": "object[]",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F03_negative_arms.pairId",
+      "family": "F03 schema vs authority paired refusals",
+      "declaredType": "string (F03a|F03b)",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F03_negative_arms.arm",
+      "family": "F03 schema vs authority paired refusals",
+      "declaredType": "string (baseline|repaired)",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F03_negative_arms.refusalBoundary",
+      "family": "F03 schema vs authority paired refusals",
+      "declaredType": "string (schema|authority|none)",
+      "classification": "MODEL_COMPUTABLE_NEEDS_NEW_ADAPTER"
+    },
+    {
+      "entry": "F03_negative_arms.validationFeedbackEvents",
+      "family": "F03 schema vs authority paired refusals",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F03_negative_arms.decisionKind",
+      "family": "F03 schema vs authority paired refusals",
+      "declaredType": "string",
+      "classification": "MODEL_COMPUTABLE_BY_EXISTING_PREDICATE"
+    },
+    {
+      "entry": "F03_negative_arms.decisionSource",
+      "family": "F03 schema vs authority paired refusals",
+      "declaredType": "string",
+      "classification": "MODEL_COMPUTABLE_BY_EXISTING_PREDICATE"
+    },
+    {
+      "entry": "F03_negative_arms.pendingCards",
+      "family": "F03 schema vs authority paired refusals",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F03_negative_arms.operatorResolution",
+      "family": "F03 schema vs authority paired refusals",
+      "declaredType": "string",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F03_negative_arms.approvalEvaluations",
+      "family": "F03 schema vs authority paired refusals",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F03_negative_arms.receivingAdmissions",
+      "family": "F03 schema vs authority paired refusals",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F03_negative_arms.prepareCalls",
+      "family": "F03 schema vs authority paired refusals",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F03_negative_arms.fixtureStarts",
+      "family": "F03 schema vs authority paired refusals",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F03_negative_arms.deliveredFactCount",
+      "family": "F03 schema vs authority paired refusals",
+      "declaredType": "int",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    },
+    {
+      "entry": "F03_negative_arms.objectiveCompleted",
+      "family": "F03 schema vs authority paired refusals",
+      "declaredType": "bool",
+      "classification": "RUNTIME_ONLY_DECLARED_ABSENCE"
+    }
+  ],
+  "finding": "Of the 54 new C7 observables only 5 are computable by an existing sealed predicate and 7 need a new adapter predicate; the remaining 42 are runtime-only measurements. This fixes the shape of the missing prerequisite: the C7 manifest must predeclare per-field oracle applicability, and the additive adapter can only close the 12 model-computable entries; the 42 runtime-only entries cannot be made oracle-emitted without fabricating values."
+}
