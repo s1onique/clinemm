@@ -821,6 +821,43 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 			"REQUIRES SEPARATE OPERATOR AUTHORITY. This switch is NOT a capability switch: it is the IDENTITY selector for the ONE dedicated EXPERIMENTAL qualification profile (`experimental-demonstration`), resolved by `resolveExecutableQualificationProfile` in task-work-ledger/activation-policy.ts. Selecting it authorizes the experimental demonstration predicate for one exact task and one exact subject root, so it is an authority-bearing operator act and never a profile default. A generic truthy token resolves to `none`, and the selection grants nothing without a committed task qualification requirement (see ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 F12). QAS-01 classifies it here WITHOUT activating it: no default changes, no implicit profile selection and no new demonstration-credit authority.",
 	},
 	{
+		id: "twl-operator-task-scope",
+		// ACT-CLINEMM-TWL-TAC-01-C4 (R01a) — the operator's EXPLICIT per-task
+		// applicability scope choice, read as the preserved operator
+		// environment override.
+		//
+		// WHAT IT IS. `CLINEMM_TWL_TASK_SCOPE` carries ONE closed operator
+		// scope token (`answer-only` | `read-only` | `engineering`, resolved
+		// by `readOperatorTaskScopeToken` in
+		// task-work-ledger/task-applicability.ts). It is an AUTHORITY INPUT
+		// for ONE task occurrence, not a capability bit: the positive ingress
+		// is the per-request trusted scope that travels with the accepted
+		// start (`Controller.initTask` -> `SdkTaskStartCoordinator.initTask`
+		// -> `resolveAndBindTaskApplicabilityForStart`), and this environment
+		// variable is the PRESERVED explicit operator override over the same
+		// closed vocabulary.
+		//
+		// WHY `EXPLICIT_OPT_IN` (an exclusion WITH justification). A profile
+		// default must NEVER manufacture a per-task scope: defaulting
+		// `ENGINEERING` would impose automatic engineering obligations on
+		// every dogfood task with NO operator or host act, and defaulting
+		// `ANSWER_ONLY` would silently erase a lawful operator choice.
+		// ABSENT is the neutral state — the resolver then falls through to a
+		// trusted host engineering task authorization and otherwise resolves
+		// UNESTABLISHED — and an uninterpretable token resolves
+		// UNESTABLISHED, never an engineering grant.
+		label: "TWL operator per-task applicability scope choice (task-level authority)",
+		classification: "EXPLICIT_OPT_IN",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: "CLINEMM_TWL_TASK_SCOPE",
+		stableDefault: false,
+		dogfoodDefault: false,
+		dogfoodOnly: false,
+		justification:
+			"REQUIRES SEPARATE OPERATOR AUTHORITY. This switch is NOT a capability bit: it is the operator's explicit per-task applicability scope token (`answer-only` | `read-only` | `engineering`), the preserved operator environment override over the SAME closed vocabulary as the per-request trusted scope carried with the exact accepted start request (`Controller.initTask` -> `SdkTaskStartCoordinator.initTask`). It is therefore an authority-bearing operator act and never a profile default: a dogfood default of `ENGINEERING` would grant automatic engineering applicability (and commit mandatory executable-qualification obligations) to every task in the install with no operator or host act, and a default of `ANSWER_ONLY` would silently erase a lawful operator choice. The neutral state is ABSENT — the shared resolver `resolveTaskApplicability` then consults a trusted host engineering task authorization and otherwise resolves UNESTABLISHED — and an uninterpretable token resolves UNESTABLISHED, never an engineering grant. Scope is not a tool permission, a capability bit or a repository heuristic: it is one operator decision for one exact task occurrence, conserved on restore and never re-read from a drifted environment.",
+	},
+	{
 		id: "experimental-sandbox",
 		label: "Experimental sandbox backend (behaviour-changing)",
 		classification: "EXPLICIT_OPT_IN",
