@@ -1,0 +1,64 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01",
+  "kind": "ace02c8-w4-final-gates-receipt/1",
+  "toolchain": {
+    "bun": "1.4.4 (invoked as ~/.bun/bin/bun)",
+    "vitest": "4.1.10 (observed in the runner banner)",
+    "dafny": "4.11.0 (observed via dafny --version)"
+  },
+  "focusedSuites": [
+    {
+      "command": "~/.bun/bin/bun x vitest run --root apps/vscode --config vitest.config.ts src/sdk/__tests__/ace02c8.typed-observation.witness.test.ts",
+      "files": 1,
+      "testsPassed": 2,
+      "testsFailed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "selection": "explicit single-file selection (C8 W1 witness)"
+    },
+    {
+      "command": "~/.bun/bin/bun x vitest run --root apps/vscode --config vitest.config.ts src/sdk/__tests__/ace02c2.causal-receiving.witness.test.ts src/sdk/__tests__/ace02c4.panel-receiving.witness.test.ts",
+      "files": 2,
+      "testsPassed": 22,
+      "testsFailed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "selection": "explicit two-file selection (incumbent C2 causal receiving + C4 panel receiving)"
+    },
+    {
+      "command": "~/.bun/bin/bun x vitest run --root sdk/packages/core --config vitest.config.ts src/extensions/tools/ace02.direct-argv-admission.witness.test.ts",
+      "files": 1,
+      "testsPassed": 31,
+      "testsFailed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "selection": "explicit single-file selection (core registration/plan discrimination)"
+    }
+  ],
+  "scopedBiome": {
+    "command": "~/.bun/bin/bun x @biomejs/biome check --diagnostic-level=error tools/formal-verification/verification/ace02c8.correspondence.ts tools/formal-verification/verification/ace02c8.correspondence-controls.ts tools/formal-verification/verification/ace02c8.manifest.ts tools/formal-verification/verification/ace02c8.oracle-runner.ts tools/formal-verification/verification/ace02c8.verify-receipt.ts tools/formal-verification/verification/ace02c8.mutants.ts",
+    "filesChecked": 6,
+    "observed": "Checked 6 files in 15ms. No fixes applied.",
+    "exit": 0,
+    "note": "The first pass reported formatter-only diagnostics on the six ACT-owned C8 tool files; they were formatted with --write and the re-run is clean. No repository-wide formatting was performed."
+  },
+  "renewedAfterFormatting": [
+    "The eight ACT-owned tool bytes changed (formatter only), so the bound receipts were renewed on the formatted bytes: ace02c8.correspondence.ts re-run -> PASS=true (E 265/265, V 61/61, T 95/95, 16/16 occurrences); ace02c8.correspondence-controls.ts re-run -> 22/22 controls rejected by intended cause. The frozen adapter, manifest, oracle rows, capture rows and mutants receipt were NOT modified."
+  ],
+  "conservation": {
+    "admissionCommit": "e89160fb856e4bfeb40b38cbbc2f158d493c8574",
+    "changedSinceAdmission": [
+      ".factory/evidence/ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/** (C8 evidence only)",
+      ".gitleaks.toml (narrow reviewed C8 identifier/path/rule-scoped exception with negative controls, added in W0)",
+      "apps/vscode/src/sdk/__tests__/ace02c8.typed-observation.witness.test.ts (ACT-owned additive witness)",
+      "tools/formal-verification/verification/ace02c8.* (ACT-owned additive adapter and evidence tools)"
+    ],
+    "PRODUCTION_DELTA": "NONE",
+    "CORPUS_DELTA": "NONE",
+    "EXISTING_FORMAL_MODEL_DELTA": "NONE"
+  },
+  "limitations": [
+    "The repository-hygiene and extension-typecheck obligations are separate ledger items and are not claimed by this receipt.",
+    "No packaging, installation, GUI launch, dogfood or push was performed; LIVE=NOT_OBSERVED, MODEL_ADOPTION=NOT_OBSERVED, OS_STARTS=NOT_OBSERVED, WAIT_REDUCTION=NOT_MEASURED, INSTALLED_ARTIFACT=UNBOUND."
+  ]
+}
