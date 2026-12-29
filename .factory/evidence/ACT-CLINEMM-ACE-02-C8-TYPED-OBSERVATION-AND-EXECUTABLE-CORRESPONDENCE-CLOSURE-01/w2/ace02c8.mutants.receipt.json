@@ -1,0 +1,403 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01",
+  "kind": "fresh-c8-semantic-mutation-campaign",
+  "verifier": {
+    "executable": "dafny",
+    "argvPattern": [
+      "verify",
+      "<mutant copy>"
+    ]
+  },
+  "baseline": {
+    "exit": 0,
+    "verifiedCount": 15,
+    "errorCount": 0,
+    "stdoutSha256": "dc2c95052a4ddf5417e6d6e43687b074cefe2de22fc02f2aec11fc7b79a9a778"
+  },
+  "roster": {
+    "total": 15,
+    "killed": 15,
+    "survivor": 0,
+    "invalid": 0,
+    "killedElsewhere": 0,
+    "notRun": 0
+  },
+  "originalDigests": {
+    "adapter": "50f51704c92197601637d4aa4b9a51cf96d00a344adc6d320c32d9802de3ed1b",
+    "c5": "837d3691055ddd13a2848377b7fae499a76bd3e0e8370ba367440b3e4816abc5",
+    "c2": "664ead11d2055c9273ae48a94c9de9903d92d5ba4108ce9954ccce83a9b1b1e2"
+  },
+  "postRestoreDigests": {
+    "adapter": "50f51704c92197601637d4aa4b9a51cf96d00a344adc6d320c32d9802de3ed1b",
+    "c5": "837d3691055ddd13a2848377b7fae499a76bd3e0e8370ba367440b3e4816abc5",
+    "c2": "664ead11d2055c9273ae48a94c9de9903d92d5ba4108ce9954ccce83a9b1b1e2"
+  },
+  "restoreByteIdentical": true,
+  "restoredVerify": {
+    "exit": 0,
+    "verifiedCount": 15,
+    "errorCount": 0,
+    "stdoutSha256": "dc2c95052a4ddf5417e6d6e43687b074cefe2de22fc02f2aec11fc7b79a9a778"
+  },
+  "restoredAudit": {
+    "exit": 0,
+    "stdout": "Dafny auditor completed with 0 findings\n\nDafny program verifier did not attempt verification\n",
+    "stdoutSha256": "c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed"
+  },
+  "mutants": [
+    {
+      "id": "c8-m01",
+      "site": "ReceivingEligible: drop the schema gate",
+      "file": "adapter",
+      "pristineDigest": "50f51704c92197601637d4aa4b9a51cf96d00a344adc6d320c32d9802de3ed1b",
+      "mutatedDigest": "587a1d7561b2c8da1095a95c9f7674508522bad615e68f37615ec1966fb2cc42",
+      "intendedLemma": "L1_SchemaRefusalBlocksReceiving",
+      "intendedLemmaLineRange": [
+        347,
+        360
+      ],
+      "exit": 4,
+      "elapsedMs": 2047,
+      "status": "killed",
+      "inIntendedLemma": true,
+      "firstError": "adapter: in-intended-lemma Error: a postcondition could not be proved on this return path",
+      "errorLines": [
+        359,
+        437
+      ],
+      "sawResolutionOrParseError": false,
+      "stdoutSha256": "93ac5bb22a563214ee3c481095384f5cdef423a10cadd43730866f5a1317dd0e",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "c8-m02",
+      "site": "ReceivingEligible: drop the plan-correlation gate",
+      "file": "adapter",
+      "pristineDigest": "50f51704c92197601637d4aa4b9a51cf96d00a344adc6d320c32d9802de3ed1b",
+      "mutatedDigest": "4f96637c17adf4c9ae960267f18b2be312a4afbb97c62df09efcb05bc9cbdb8f",
+      "intendedLemma": "L2_PlanMismatchBlocksAdditionalLifecycle",
+      "intendedLemmaLineRange": [
+        365,
+        374
+      ],
+      "exit": 4,
+      "elapsedMs": 2266,
+      "status": "killed",
+      "inIntendedLemma": true,
+      "firstError": "adapter: in-intended-lemma Error: a postcondition could not be proved on this return path",
+      "errorLines": [
+        373,
+        437
+      ],
+      "sawResolutionOrParseError": false,
+      "stdoutSha256": "62ae0016cb46c73bfdbd0221cf615d884811266c5b8323f3a4a72f8179e6542c",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "c8-m03",
+      "site": "ReceivingEligible: drop the effective-allow lifecycle gate",
+      "file": "adapter",
+      "pristineDigest": "50f51704c92197601637d4aa4b9a51cf96d00a344adc6d320c32d9802de3ed1b",
+      "mutatedDigest": "0dc9043d7f6a33642e0b670a7d797bd977cf0e7a9eb72ef0f139d99ad379a510",
+      "intendedLemma": "L4_DeclinedAskAdmitsNothing",
+      "intendedLemmaLineRange": [
+        398,
+        409
+      ],
+      "exit": 4,
+      "elapsedMs": 2094,
+      "status": "killed",
+      "inIntendedLemma": true,
+      "firstError": "adapter: in-intended-lemma Error: a postcondition could not be proved on this return path",
+      "errorLines": [
+        408,
+        426,
+        437
+      ],
+      "sawResolutionOrParseError": false,
+      "stdoutSha256": "bd096890a5068bdcba7ccb799e21815c17cd9fd6fd9016a073922fa7adb1825c",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "c8-m04",
+      "site": "RefusalBoundaryOf: drop the schema-first boundary classification",
+      "file": "adapter",
+      "pristineDigest": "50f51704c92197601637d4aa4b9a51cf96d00a344adc6d320c32d9802de3ed1b",
+      "mutatedDigest": "c23036b98fb096933a47a2b36e2810f144f320971721754bf473638388502814",
+      "intendedLemma": "L1_SchemaRefusalBlocksReceiving",
+      "intendedLemmaLineRange": [
+        347,
+        360
+      ],
+      "exit": 4,
+      "elapsedMs": 2083,
+      "status": "killed",
+      "inIntendedLemma": true,
+      "firstError": "adapter: in-intended-lemma Error: a postcondition could not be proved on this return path",
+      "errorLines": [
+        359,
+        437
+      ],
+      "sawResolutionOrParseError": false,
+      "stdoutSha256": "6ef6f7726d0f0326f0b4e5639f8c42728b8b1ac71bc810199aeec7e25877a469",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "c8-m05",
+      "site": "RefusalBoundaryOf: swap authority and correlation priority",
+      "file": "adapter",
+      "pristineDigest": "50f51704c92197601637d4aa4b9a51cf96d00a344adc6d320c32d9802de3ed1b",
+      "mutatedDigest": "24c35bda8efe1bb874925b87cbeb7c7bf4e0305e41b685c2ea2030e26c72141e",
+      "intendedLemma": "L7_BoundaryIsFirstFailingGate",
+      "intendedLemmaLineRange": [
+        430,
+        438
+      ],
+      "exit": 4,
+      "elapsedMs": 2041,
+      "status": "killed",
+      "inIntendedLemma": true,
+      "firstError": "adapter: in-intended-lemma Error: a postcondition could not be proved on this return path",
+      "errorLines": [
+        408,
+        437
+      ],
+      "sawResolutionOrParseError": false,
+      "stdoutSha256": "1326f896498cad5bb34dc00741ff91cc1b5787facb7fe8a2d6e4a727f8cf811e",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "c8-m06",
+      "site": "ValidationFeedbackEvents: invert the schema feedback prediction",
+      "file": "adapter",
+      "pristineDigest": "50f51704c92197601637d4aa4b9a51cf96d00a344adc6d320c32d9802de3ed1b",
+      "mutatedDigest": "5eb286a48a843a2b31e191e8951e3c2f58924fe2c5b0b3b1944a8ec3c5d50cf2",
+      "intendedLemma": "L1_SchemaRefusalBlocksReceiving",
+      "intendedLemmaLineRange": [
+        347,
+        360
+      ],
+      "exit": 4,
+      "elapsedMs": 2051,
+      "status": "killed",
+      "inIntendedLemma": true,
+      "firstError": "adapter: in-intended-lemma Error: a postcondition could not be proved on this return path",
+      "errorLines": [
+        359
+      ],
+      "sawResolutionOrParseError": false,
+      "stdoutSha256": "19d11aec91dc615faa9b44f12687a7598046d28a8a2c335ad2db4c386a3b9456",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "c8-m07",
+      "site": "PendingCards: report a card only for DENY instead of ASK",
+      "file": "adapter",
+      "pristineDigest": "50f51704c92197601637d4aa4b9a51cf96d00a344adc6d320c32d9802de3ed1b",
+      "mutatedDigest": "b57e1bc601da2c39608b824d0168013df251ce52653a0f3e65b818c8a3c94389",
+      "intendedLemma": "L4_DeclinedAskAdmitsNothing",
+      "intendedLemmaLineRange": [
+        398,
+        409
+      ],
+      "exit": 4,
+      "elapsedMs": 1975,
+      "status": "killed",
+      "inIntendedLemma": true,
+      "firstError": "adapter: in-intended-lemma Error: a postcondition could not be proved on this return path",
+      "errorLines": [
+        408,
+        426
+      ],
+      "sawResolutionOrParseError": false,
+      "stdoutSha256": "e1dd7f2ed5ca639fa073594c6e63db6e7564b3e48ec77fc4179568178acd8933",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "c8-m08",
+      "site": "PrepareFailures: report a failure even when prepare succeeded",
+      "file": "adapter",
+      "pristineDigest": "50f51704c92197601637d4aa4b9a51cf96d00a344adc6d320c32d9802de3ed1b",
+      "mutatedDigest": "edca3282bdff3a7661d68791fb98dc5c5524207b0541ced2c962322509e07907",
+      "intendedLemma": "L3_MatchedControlStartsOnce",
+      "intendedLemmaLineRange": [
+        384,
+        395
+      ],
+      "exit": 4,
+      "elapsedMs": 2012,
+      "status": "killed",
+      "inIntendedLemma": true,
+      "firstError": "adapter: in-intended-lemma Error: a postcondition could not be proved on this return path",
+      "errorLines": [
+        393
+      ],
+      "sawResolutionOrParseError": false,
+      "stdoutSha256": "e629afeaa71c69df84a2a0734517ec58b823f34260b00814337eb8fe758ea7d9",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "c8-m09",
+      "site": "R_SchemaBeforeReceiving: weaken admissions==0 to admissions<=1",
+      "file": "adapter",
+      "pristineDigest": "50f51704c92197601637d4aa4b9a51cf96d00a344adc6d320c32d9802de3ed1b",
+      "mutatedDigest": "cc10aa7056f66fc17a2be77851f9ea76c72a5da15dd1c508e7747bc41cdefb13",
+      "intendedLemma": "L8_RelationsAreNonVacuousAndDiscriminating",
+      "intendedLemmaLineRange": [
+        442,
+        473
+      ],
+      "exit": 4,
+      "elapsedMs": 2069,
+      "status": "killed",
+      "inIntendedLemma": true,
+      "firstError": "adapter: in-intended-lemma Error: a postcondition could not be proved on this return path",
+      "errorLines": [
+        472
+      ],
+      "sawResolutionOrParseError": false,
+      "stdoutSha256": "54240af84674b9e402e8f174dc591b612f452c69888338cc65137bd155f12cb2",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "c8-m10",
+      "site": "R_CorrelationRefusalZeroAdditional: drop the fixtureStarts==0 conjunct",
+      "file": "adapter",
+      "pristineDigest": "50f51704c92197601637d4aa4b9a51cf96d00a344adc6d320c32d9802de3ed1b",
+      "mutatedDigest": "03523c672c569857b8351ad7c15999002d2a4c284600b6d6ee44d5755dfef135",
+      "intendedLemma": "L8_RelationsAreNonVacuousAndDiscriminating",
+      "intendedLemmaLineRange": [
+        442,
+        473
+      ],
+      "exit": 4,
+      "elapsedMs": 2080,
+      "status": "killed",
+      "inIntendedLemma": true,
+      "firstError": "adapter: in-intended-lemma Error: a postcondition could not be proved on this return path",
+      "errorLines": [
+        472
+      ],
+      "sawResolutionOrParseError": false,
+      "stdoutSha256": "43282a24b4890e09e5daa3a2d2ee9d3d37095dbd4237b3191428f658bdb697b7",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "c8-m11",
+      "site": "R_NeutralPairComplete: weaken equal delivered facts to an inequality",
+      "file": "adapter",
+      "pristineDigest": "50f51704c92197601637d4aa4b9a51cf96d00a344adc6d320c32d9802de3ed1b",
+      "mutatedDigest": "2560192870f3205fce6710db6cd02764d5728994a3a24acb7b698f63aebd9c0e",
+      "intendedLemma": "L8_RelationsAreNonVacuousAndDiscriminating",
+      "intendedLemmaLineRange": [
+        442,
+        473
+      ],
+      "exit": 4,
+      "elapsedMs": 2139,
+      "status": "killed",
+      "inIntendedLemma": true,
+      "firstError": "adapter: in-intended-lemma Error: a postcondition could not be proved on this return path",
+      "errorLines": [
+        472
+      ],
+      "sawResolutionOrParseError": false,
+      "stdoutSha256": "5db87f7e3d09bb0822e69c96af4761935bbda14ee47c10921d8f4991f3dd0935",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "c8-m12",
+      "site": "R_SchemaBoundaryDistinctFromAuthority: collapse the authority boundary into the schema classification",
+      "file": "adapter",
+      "pristineDigest": "50f51704c92197601637d4aa4b9a51cf96d00a344adc6d320c32d9802de3ed1b",
+      "mutatedDigest": "c88eceb8a625e2a567f49f8ae78aa44d8afd6f9c24b6948a47c2e69e88fa9330",
+      "intendedLemma": "L8_RelationsAreNonVacuousAndDiscriminating",
+      "intendedLemmaLineRange": [
+        442,
+        473
+      ],
+      "exit": 4,
+      "elapsedMs": 2333,
+      "status": "killed",
+      "inIntendedLemma": true,
+      "firstError": "adapter: in-intended-lemma Error: a postcondition could not be proved on this return path",
+      "errorLines": [
+        472
+      ],
+      "sawResolutionOrParseError": false,
+      "stdoutSha256": "2eef47bb452d821c81eeec05f9ac8acf2312721995a450b0dce39cd87e27deb5",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "c8-m13",
+      "site": "incumbent EffectiveAllow (C5): drop the revocation gate",
+      "file": "c5",
+      "pristineDigest": "837d3691055ddd13a2848377b7fae499a76bd3e0e8370ba367440b3e4816abc5",
+      "mutatedDigest": "0b2c7e1ebb42f047f8c795c4da1e6fdb2b785cc82e7b4eddd1b3b8ddaa599d98",
+      "intendedLemma": "L22_RefusalPathsContributeNoAdmission",
+      "intendedLemmaLineRange": [
+        681,
+        693
+      ],
+      "exit": 4,
+      "elapsedMs": 2608,
+      "status": "killed",
+      "inIntendedLemma": true,
+      "firstError": "c5: in-intended-lemma Error: a postcondition could not be proved on this return path",
+      "errorLines": [
+        692
+      ],
+      "sawResolutionOrParseError": false,
+      "stdoutSha256": "a80d0c46b37b56bbd97b680a024f42e14ae507542e431ee6e37c751d65d9b00f",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "c8-m14",
+      "site": "incumbent ObjectiveComplete (C2): drop the zero-exit requirement",
+      "file": "c2",
+      "pristineDigest": "664ead11d2055c9273ae48a94c9de9903d92d5ba4108ce9954ccce83a9b1b1e2",
+      "mutatedDigest": "0fff000ed63eec03514cd437b82738eb9d32ee9a74a514c387f20477da8ad9ff",
+      "intendedLemma": "FQ07_NonZeroExitIsNotSuccess",
+      "intendedLemmaLineRange": [
+        417,
+        421
+      ],
+      "exit": 4,
+      "elapsedMs": 1502,
+      "status": "killed",
+      "inIntendedLemma": true,
+      "firstError": "c2: in-intended-lemma Error: a postcondition could not be proved on this return path",
+      "errorLines": [
+        414,
+        420
+      ],
+      "sawResolutionOrParseError": false,
+      "stdoutSha256": "f6b66133512b6bb894845e1fb110eb3f89f69b2137ac23ec332fef1b82b6e40f",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "c8-m15",
+      "site": "incumbent ReformulationEpisodes (C2): always count one episode",
+      "file": "c2",
+      "pristineDigest": "664ead11d2055c9273ae48a94c9de9903d92d5ba4108ce9954ccce83a9b1b1e2",
+      "mutatedDigest": "0d19fc8a057fcbfd15f7aeba3e8cbb344a8140ee71c3e03c63683d82a0c55db6",
+      "intendedLemma": "FQ07_RRequiresCausalFollowUp",
+      "intendedLemmaLineRange": [
+        429,
+        433
+      ],
+      "exit": 4,
+      "elapsedMs": 1589,
+      "status": "killed",
+      "inIntendedLemma": true,
+      "firstError": "c2: in-intended-lemma Error: a postcondition could not be proved on this return path",
+      "errorLines": [
+        432,
+        438
+      ],
+      "sawResolutionOrParseError": false,
+      "stdoutSha256": "3400605881a3690d50a1701e93b4e1f388f73a751411bc6d4e7ef473fc9744c4",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}
