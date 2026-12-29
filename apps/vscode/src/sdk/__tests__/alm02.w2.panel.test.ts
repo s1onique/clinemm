@@ -241,17 +241,13 @@ function makeFixture(owner: string, roots: string[] = [WORKSPACE], cwd: string =
 		backgroundExecutionDeadlineMs: 30_000,
 	})
 	const admissions: Array<{ toolCallId?: string; context: AgentToolContext; result: unknown }> = []
-	const countedTool = Object.create(rawTool as object) as {
-		execute: (i: unknown, c: AgentToolContext) => Promise<unknown>
-	}
-	countedTool.execute = async (toolInput: unknown, toolContext: AgentToolContext) => {
-		const result = await (rawTool as unknown as { execute: (i: unknown, c: AgentToolContext) => Promise<unknown> }).execute(
-			toolInput,
-			toolContext,
-		)
+	const rawExecute = rawTool.execute as unknown as (i: unknown, c: AgentToolContext) => Promise<unknown>
+	const countedTool = Object.create(rawTool as object) as typeof rawTool
+	countedTool.execute = (async (toolInput: unknown, toolContext: AgentToolContext) => {
+		const result = await rawExecute(toolInput, toolContext)
 		admissions.push({ toolCallId: (toolContext as { toolCallId?: string }).toolCallId, context: toolContext, result })
 		return result
-	}
+	}) as typeof rawTool.execute
 	return { manager, counters, tool: countedTool, admissions }
 }
 
@@ -883,7 +879,7 @@ describe("ALM-02 W2 — global persistent Learn lifecycle panel", () => {
 			seam.store.proposeLearnEnvelope(task, digest, "scope", proposalId)
 			baseInteractions += 1 // preview rendered to the operator
 			seam.beginTask(task)
-			seam.store.setOverride(task, LEARN_OVERRIDE, proposalId)
+			seam.store.setOverride(task, LEARN_OVERRIDE)
 			seam.store.consumeLearnEnvelopeProposal(proposalId)
 			baseInteractions += 1 // explicit operator confirmation
 			seam.store.bindLearnEnvelope(task, digest, "scope")

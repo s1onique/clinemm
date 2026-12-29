@@ -21,6 +21,7 @@
  */
 
 import type { SessionAutoApprovalOverride } from "@shared/ExtensionMessage"
+import { UpdateSettingsRequest } from "@shared/proto/index.cline"
 import { VSCodeCheckbox } from "@vscode/webview-ui-toolkit/react"
 import { useCallback, useState } from "react"
 import { useExtensionState } from "@/context/ExtensionStateContext"
@@ -39,11 +40,7 @@ interface SessionAutoApprovalToggleProps {
  * the ACKNOWLEDGED host state — there is no local shadow truth, so a failed
  * persistence never shows success. No per-task preview/confirm ritual exists.
  */
-function globalLearnStatusText(input: {
-	selected: boolean
-	hasActiveTask: boolean
-	effectiveForTask: boolean
-}): string {
+function globalLearnStatusText(input: { selected: boolean; hasActiveTask: boolean; effectiveForTask: boolean }): string {
 	if (!input.selected) {
 		return "Learn — global: OFF"
 	}
@@ -57,8 +54,7 @@ function globalLearnStatusText(input: {
 }
 
 export const SessionAutoApprovalToggle = ({ currentTaskSessionId }: SessionAutoApprovalToggleProps) => {
-	const { sessionAutoApproval, sessionAutonomy, sessionAutoApprovalArmed, clinemmApprovalLearningEnabled } =
-		useExtensionState()
+	const { sessionAutoApproval, sessionAutonomy, sessionAutoApprovalArmed, clinemmApprovalLearningEnabled } = useExtensionState()
 	const [confirming, setConfirming] = useState(false)
 	const [busy, setBusy] = useState(false)
 	const [learnBusy, setLearnBusy] = useState(false)
@@ -96,7 +92,9 @@ export const SessionAutoApprovalToggle = ({ currentTaskSessionId }: SessionAutoA
 			e.stopPropagation()
 			setLearnBusy(true)
 			try {
-				await StateServiceClient.updateSettings({ clinemmApprovalLearningEnabled: !globalLearnSelected })
+				await StateServiceClient.updateSettings(
+					UpdateSettingsRequest.create({ clinemmApprovalLearningEnabled: !globalLearnSelected }),
+				)
 			} finally {
 				setLearnBusy(false)
 			}
@@ -208,9 +206,9 @@ export const SessionAutoApprovalToggle = ({ currentTaskSessionId }: SessionAutoA
 				</div>
 				<div className="text-xs text-muted-foreground mt-1" data-testid="session-approval-learn-disclosure">
 					Global Learn uses the existing ALL authority basis and records eligible discretionary interruptions inside the
-					existing enforced capability envelope. It grants no filesystem, network or SSH-agent access and explicit denials,
-					never-auto-approve rules and independent consents are unchanged. Persisted across tasks and restarts until you
-					turn it off.
+					existing enforced capability envelope. It grants no filesystem, network or SSH-agent access and explicit
+					denials, never-auto-approve rules and independent consents are unchanged. Persisted across tasks and restarts
+					until you turn it off.
 				</div>
 			</div>
 		</div>
