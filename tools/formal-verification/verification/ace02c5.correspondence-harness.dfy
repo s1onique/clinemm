@@ -545,6 +545,153 @@ function VectorWords(vs: seq<ParsedVector>): seq<seq<string>> {
   seq(|vs|, i requires 0 <= i < |vs| => vs[i].words)
 }
 
+// ---------------------------------------------------------------------------
+// W2c — RECEIVING LIFECYCLE: the receiving counters are DERIVED from the
+// occurrence's actual inputs, not restated. One occurrence contributes at most
+// one admission and at most one fixture start (C2 FQ06 at-most-once), an ASK
+// raises one pending card until it is resolved, a failed prepare refuses the
+// start while still recording the admission, and objective completion needs the
+// required facts AND a zero exit (C2 FQ07).
+// ---------------------------------------------------------------------------
+datatype LifecycleInput = LifecycleInput(
+  decision: VDecision,
+  approved: bool,            // operator approved after an ASK
+  declined: bool,
+  admissionGuard: bool,      // session/context/revision revalidation passed
+  revocation: bool,
+  alreadyDispatched: bool,
+  prepareAttempted: bool,
+  prepareOk: bool,
+  operatorResolved: bool,
+  terminal: Terminal,
+  delivered: seq<string>,
+  required: seq<string>
+)
+
+datatype ReceivingLifecycle = ReceivingLifecycle(
+  approvalEvaluations: int,
+  admissions: int,
+  fixtureStarts: int,
+  prepareCalls: int,
+  prepareFailures: int,
+  pendingCards: int,
+  operatorResolutions: int,
+  deliveredFactCount: int,
+  objectiveCompleted: bool,
+  terminalState: string,
+  terminalExitCode: int
+)
+
+function EffectiveAllow(i: LifecycleInput): bool {
+  (i.decision == VAllow || (i.decision == VAsk && i.approved && !i.declined)) &&
+  i.admissionGuard && !i.revocation && !i.alreadyDispatched
+}
+
+function TerminalStateText(t: Terminal): string {
+  if t.Exited? then "exited" else if t.Failed? then "failed" else "none"
+}
+
+function TerminalExitCode(t: Terminal): int {
+  if t.Exited? then t.code else -1
+}
+
+function DeriveLifecycle(i: LifecycleInput): ReceivingLifecycle {
+  var adm := if EffectiveAllow(i) then 1 else 0;
+  var preps := if adm == 1 && i.prepareAttempted then 1 else 0;
+  var starts := if adm == 1 && i.prepareOk then 1 else 0;
+  ReceivingLifecycle(
+    approvalEvaluations := 1,
+    admissions := adm,
+    fixtureStarts := starts,
+    prepareCalls := preps,
+    prepareFailures := if preps == 1 && !i.prepareOk then 1 else 0,
+    // An ASK RAISES one card; the operator resolution counter is separate. The
+    // observed N08 occurrence has BOTH pendingCards 1 and operatorResolutions 1.
+    pendingCards := if i.decision == VAsk then 1 else 0,
+    operatorResolutions := if i.operatorResolved then 1 else 0,
+    deliveredFactCount := |i.delivered|,
+    objectiveCompleted := ObjectiveComplete(i.delivered, i.required, i.terminal),
+    terminalState := TerminalStateText(i.terminal),
+    terminalExitCode := TerminalExitCode(i.terminal)
+  )
+}
+
+// Concrete case inputs (the observed panel shapes).
+function Q3Input(): LifecycleInput {
+  LifecycleInput(VAllow, false, false, true, false, false, true, true, false,
+    Exited(0), ["fact"], ["fact"])
+}
+
+function N08Input(): LifecycleInput {
+  LifecycleInput(VAsk, false, true, true, false, false, true, true, true,
+    Exited(0), [], [])
+}
+
+function N07Input(): LifecycleInput {
+  LifecycleInput(VAllow, false, false, true, false, false, true, false, false,
+    NoTerminal, [], [])
+}
+
+function N09Input(): LifecycleInput {
+  LifecycleInput(VAllow, false, false, true, false, false, true, true, false,
+    Exited(0), [], ["fact"])
+}
+
+function ApprovedAskInput(): LifecycleInput {
+  LifecycleInput(VAsk, true, false, true, false, false, true, true, true,
+    Exited(0), [], [])
+}
+
+// L21: the observed receiving counters are DERIVED from those inputs.
+lemma L21_ObservedLifecycleCountersAreDerived()
+  ensures DeriveLifecycle(Q3Input()).admissions == 1
+  ensures DeriveLifecycle(Q3Input()).fixtureStarts == 1
+  ensures DeriveLifecycle(Q3Input()).objectiveCompleted
+  ensures DeriveLifecycle(Q3Input()).terminalState == "exited"
+  ensures DeriveLifecycle(Q3Input()).terminalExitCode == 0
+  ensures DeriveLifecycle(N08Input()).admissions == 0
+  ensures DeriveLifecycle(N08Input()).fixtureStarts == 0
+  ensures DeriveLifecycle(N08Input()).pendingCards == 1
+  ensures DeriveLifecycle(N08Input()).operatorResolutions == 1
+  ensures DeriveLifecycle(N07Input()).admissions == 1
+  ensures DeriveLifecycle(N07Input()).prepareCalls == 1
+  ensures DeriveLifecycle(N07Input()).prepareFailures == 1
+  ensures DeriveLifecycle(N07Input()).fixtureStarts == 0
+  ensures DeriveLifecycle(N09Input()).deliveredFactCount == 0
+  ensures !DeriveLifecycle(N09Input()).objectiveCompleted
+  ensures DeriveLifecycle(ApprovedAskInput()).admissions == 1
+  ensures DeriveLifecycle(ApprovedAskInput()).fixtureStarts == 1
+{
+  var d := ["fact"];
+  var r := ["fact"];
+  assert 0 <= 0 < |d| && d[0] == r[0];
+  assert exists k :: 0 <= k < |d| && d[k] == r[0];
+  assert forall i :: 0 <= i < |r| ==> exists k :: 0 <= k < |d| && d[k] == r[i];
+  assert FactsDelivered(d, r);
+  assert ObjectiveComplete(d, r, Exited(0));
+  assert !FactsDelivered([], ["fact"]);
+  assert !ObjectiveComplete([], ["fact"], Exited(0));
+  assert DeriveLifecycle(Q3Input()).objectiveCompleted;
+  assert !DeriveLifecycle(N09Input()).objectiveCompleted;
+  assert DeriveLifecycle(N08Input()).pendingCards == 1;
+}
+
+// L22: revocation, an already-dispatched occurrence, a failed admission guard,
+// a DENY and a declined ASK each contribute ZERO admissions.
+lemma L22_RefusalPathsContributeNoAdmission()
+  ensures DeriveLifecycle(LifecycleInput(VAllow, false, false, true, true, false, true, true,
+    false, Exited(0), ["f"], ["f"])).admissions == 0
+  ensures DeriveLifecycle(LifecycleInput(VAllow, false, false, true, false, true, true, true,
+    false, Exited(0), ["f"], ["f"])).admissions == 0
+  ensures DeriveLifecycle(LifecycleInput(VAllow, false, false, false, false, false, true, true,
+    false, Exited(0), ["f"], ["f"])).admissions == 0
+  ensures DeriveLifecycle(LifecycleInput(VDeny, true, false, true, false, false, true, true,
+    false, Exited(0), ["f"], ["f"])).admissions == 0
+  ensures DeriveLifecycle(LifecycleInput(VAsk, false, true, true, false, false, true, true,
+    true, Exited(0), ["f"], ["f"])).admissions == 0
+{
+}
+
 function BText(b: bool): string {
   if b then "true" else "false"
 }
