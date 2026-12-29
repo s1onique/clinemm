@@ -1,0 +1,2025 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01",
+  "stage": "W0a/W0b",
+  "generatedAt": "2026-12-29T08:02:01.812Z",
+  "subject": {
+    "head": "cd4b9e58f6ef8025aaf3d10848bb05861f26f158",
+    "tree": "2cf896c66fc4a4c1be369c6a4fcbba7a310bd171"
+  },
+  "seal": {
+    "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/SHA256SUMS",
+    "sha256": "4eb1b63fd1365fd5eda1ed9302d45473b2aa0f0c7108783a11a72f86e820ef9e",
+    "entryCount": 222
+  },
+  "readback": {
+    "entryCount": 222,
+    "trackedCount": 222,
+    "blobMatchCount": 222,
+    "worktreeMatchCount": 222,
+    "allTracked": true,
+    "allBlobsMatch": true,
+    "allWorktreeMatch": true,
+    "mismatchCount": 0,
+    "mismatches": []
+  },
+  "rows": [
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/terminal-report.md",
+      "expected": "f48e07b6606b379b9ec85f12e3ac129b32e9cc64217fc3dd9c0e0fe828c26c3a",
+      "blobSha": "f48e07b6606b379b9ec85f12e3ac129b32e9cc64217fc3dd9c0e0fe828c26c3a",
+      "worktreeSha": "f48e07b6606b379b9ec85f12e3ac129b32e9cc64217fc3dd9c0e0fe828c26c3a",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ablation/ablate-argv-identity.ablated.verdict.json",
+      "expected": "beee4ba39c2435040f1f07cffc7fa1ba34fd5b8b0268382503f9a8f59df26764",
+      "blobSha": "beee4ba39c2435040f1f07cffc7fa1ba34fd5b8b0268382503f9a8f59df26764",
+      "worktreeSha": "beee4ba39c2435040f1f07cffc7fa1ba34fd5b8b0268382503f9a8f59df26764",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ablation/ablate-argv-identity.restored.verdict.json",
+      "expected": "e19699dbbe069f45a7007efe3dd8dde800f07a45304d83ee1c0eb4d5fc840b2f",
+      "blobSha": "e19699dbbe069f45a7007efe3dd8dde800f07a45304d83ee1c0eb4d5fc840b2f",
+      "worktreeSha": "e19699dbbe069f45a7007efe3dd8dde800f07a45304d83ee1c0eb4d5fc840b2f",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ablation/ablate-empty-source-roster-cluster.ablated.verdict.json",
+      "expected": "beee4ba39c2435040f1f07cffc7fa1ba34fd5b8b0268382503f9a8f59df26764",
+      "blobSha": "beee4ba39c2435040f1f07cffc7fa1ba34fd5b8b0268382503f9a8f59df26764",
+      "worktreeSha": "beee4ba39c2435040f1f07cffc7fa1ba34fd5b8b0268382503f9a8f59df26764",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ablation/ablate-empty-source-roster-cluster.restored.verdict.json",
+      "expected": "3b96aaece2c20964628474ecaed0120e3ab10eadb7257b87c191a486b147aa15",
+      "blobSha": "3b96aaece2c20964628474ecaed0120e3ab10eadb7257b87c191a486b147aa15",
+      "worktreeSha": "3b96aaece2c20964628474ecaed0120e3ab10eadb7257b87c191a486b147aa15",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ablation/ablate-empty-source-roster.ablated.verdict.json",
+      "expected": "8c63316cfea926f49361deab5095663575be9f7fcaacf9b1583f0e0a695b9615",
+      "blobSha": "8c63316cfea926f49361deab5095663575be9f7fcaacf9b1583f0e0a695b9615",
+      "worktreeSha": "8c63316cfea926f49361deab5095663575be9f7fcaacf9b1583f0e0a695b9615",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ablation/ablate-empty-source-roster.restored.verdict.json",
+      "expected": "f67c2559f578215a60a3af5c471a7ce9924311f2272c86a86c053729e0f17e91",
+      "blobSha": "f67c2559f578215a60a3af5c471a7ce9924311f2272c86a86c053729e0f17e91",
+      "worktreeSha": "f67c2559f578215a60a3af5c471a7ce9924311f2272c86a86c053729e0f17e91",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ablation/ablate-executable-identity.ablated.verdict.json",
+      "expected": "beee4ba39c2435040f1f07cffc7fa1ba34fd5b8b0268382503f9a8f59df26764",
+      "blobSha": "beee4ba39c2435040f1f07cffc7fa1ba34fd5b8b0268382503f9a8f59df26764",
+      "worktreeSha": "beee4ba39c2435040f1f07cffc7fa1ba34fd5b8b0268382503f9a8f59df26764",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ablation/ablate-executable-identity.restored.verdict.json",
+      "expected": "fa553a1d9d61dd3a145f1d3d740b63764049269ac584d0ace47dc7b91ffbd7c5",
+      "blobSha": "fa553a1d9d61dd3a145f1d3d740b63764049269ac584d0ace47dc7b91ffbd7c5",
+      "worktreeSha": "fa553a1d9d61dd3a145f1d3d740b63764049269ac584d0ace47dc7b91ffbd7c5",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ablation/ace02c6.qualifying-admission.ablation.ts",
+      "expected": "138523f6adfb06396eafc0b54f6533c8191fe75b74dccb3580a0713c0b8bbcf1",
+      "blobSha": "138523f6adfb06396eafc0b54f6533c8191fe75b74dccb3580a0713c0b8bbcf1",
+      "worktreeSha": "138523f6adfb06396eafc0b54f6533c8191fe75b74dccb3580a0713c0b8bbcf1",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/admission-controls.json",
+      "expected": "82c5351e724a8f89767d709fdfca0bbdffc1cce662f412ef8163015af927a893",
+      "blobSha": "82c5351e724a8f89767d709fdfca0bbdffc1cce662f412ef8163015af927a893",
+      "worktreeSha": "82c5351e724a8f89767d709fdfca0bbdffc1cce662f412ef8163015af927a893",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/admission.expectation.json",
+      "expected": "e3c2234eff27bfffb3786c677775d24b1af3f314292514329ac1a21841b19dc1",
+      "blobSha": "e3c2234eff27bfffb3786c677775d24b1af3f314292514329ac1a21841b19dc1",
+      "worktreeSha": "e3c2234eff27bfffb3786c677775d24b1af3f314292514329ac1a21841b19dc1",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/admission.manifest.json",
+      "expected": "e95f8c9361ab80f8f5477c8515a3f461213f863733a2dd67cb037705b6da8a99",
+      "blobSha": "e95f8c9361ab80f8f5477c8515a3f461213f863733a2dd67cb037705b6da8a99",
+      "worktreeSha": "e95f8c9361ab80f8f5477c8515a3f461213f863733a2dd67cb037705b6da8a99",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/admission.receipts.json",
+      "expected": "f39bea650f7d8f95a218da58ed26e09efdc0280b902ee7e5c79ebdaa8a02a545",
+      "blobSha": "f39bea650f7d8f95a218da58ed26e09efdc0280b902ee7e5c79ebdaa8a02a545",
+      "worktreeSha": "f39bea650f7d8f95a218da58ed26e09efdc0280b902ee7e5c79ebdaa8a02a545",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/c5-only-red-empty-source-roster.verdict.json",
+      "expected": "acf0d02b326eb8cad907f4092511f2b42312ca54ebc740823fb9fbeb0994f5a8",
+      "blobSha": "acf0d02b326eb8cad907f4092511f2b42312ca54ebc740823fb9fbeb0994f5a8",
+      "worktreeSha": "acf0d02b326eb8cad907f4092511f2b42312ca54ebc740823fb9fbeb0994f5a8",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/c5-only-red-relabeled-selfqual.verdict.json",
+      "expected": "bd916f9a2040bd64598de935d32a9be6f5eb20ba07013859503164e0defbd34f",
+      "blobSha": "bd916f9a2040bd64598de935d32a9be6f5eb20ba07013859503164e0defbd34f",
+      "worktreeSha": "bd916f9a2040bd64598de935d32a9be6f5eb20ba07013859503164e0defbd34f",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/c5-only-red-wrong-executable.verdict.json",
+      "expected": "3dd55a5af19103c213709eeeabd4ff55216819363a51c3fdc7fe39313e66f8e6",
+      "blobSha": "3dd55a5af19103c213709eeeabd4ff55216819363a51c3fdc7fe39313e66f8e6",
+      "worktreeSha": "3dd55a5af19103c213709eeeabd4ff55216819363a51c3fdc7fe39313e66f8e6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/green.verdict.json",
+      "expected": "beee4ba39c2435040f1f07cffc7fa1ba34fd5b8b0268382503f9a8f59df26764",
+      "blobSha": "beee4ba39c2435040f1f07cffc7fa1ba34fd5b8b0268382503f9a8f59df26764",
+      "worktreeSha": "beee4ba39c2435040f1f07cffc7fa1ba34fd5b8b0268382503f9a8f59df26764",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-child-nonzero-exit.receipts.json",
+      "expected": "6abcd62925266db7bf68fd87743e057b60a7373f90dcaad9cd25942439f9061d",
+      "blobSha": "6abcd62925266db7bf68fd87743e057b60a7373f90dcaad9cd25942439f9061d",
+      "worktreeSha": "6abcd62925266db7bf68fd87743e057b60a7373f90dcaad9cd25942439f9061d",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-child-nonzero-exit.verdict.json",
+      "expected": "106fe7d206225e127c207a1f1be598ebfce4b899dd390b9377f6cbfdef93bdc9",
+      "blobSha": "106fe7d206225e127c207a1f1be598ebfce4b899dd390b9377f6cbfdef93bdc9",
+      "worktreeSha": "106fe7d206225e127c207a1f1be598ebfce4b899dd390b9377f6cbfdef93bdc9",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-duplicate-invocation.receipts.json",
+      "expected": "132c798d035d502779c593645ae608084e555e0e601ec065572290bad4dd822a",
+      "blobSha": "132c798d035d502779c593645ae608084e555e0e601ec065572290bad4dd822a",
+      "worktreeSha": "132c798d035d502779c593645ae608084e555e0e601ec065572290bad4dd822a",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-duplicate-invocation.verdict.json",
+      "expected": "10a961369eedf2827cf8197485010bab5b33ac2df3b61ddc717342c965b8cdfa",
+      "blobSha": "10a961369eedf2827cf8197485010bab5b33ac2df3b61ddc717342c965b8cdfa",
+      "worktreeSha": "10a961369eedf2827cf8197485010bab5b33ac2df3b61ddc717342c965b8cdfa",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-duplicate-source.receipts.json",
+      "expected": "569c248f9be851d5e9a6cc576114eb2c969f532e6f5a9d39bb8d49e3aeacd988",
+      "blobSha": "569c248f9be851d5e9a6cc576114eb2c969f532e6f5a9d39bb8d49e3aeacd988",
+      "worktreeSha": "569c248f9be851d5e9a6cc576114eb2c969f532e6f5a9d39bb8d49e3aeacd988",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-duplicate-source.verdict.json",
+      "expected": "9a87abc96ec8ab66b26b650a27077c22efc325341bc969784d6a85aece8e4e2f",
+      "blobSha": "9a87abc96ec8ab66b26b650a27077c22efc325341bc969784d6a85aece8e4e2f",
+      "worktreeSha": "9a87abc96ec8ab66b26b650a27077c22efc325341bc969784d6a85aece8e4e2f",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-empty-source-roster-oracle.receipts.json",
+      "expected": "23d7f1616da540e0361fc3e052f5f01407be0a2c451fcf5765e34a17253fc3fa",
+      "blobSha": "23d7f1616da540e0361fc3e052f5f01407be0a2c451fcf5765e34a17253fc3fa",
+      "worktreeSha": "23d7f1616da540e0361fc3e052f5f01407be0a2c451fcf5765e34a17253fc3fa",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-empty-source-roster-oracle.verdict.json",
+      "expected": "3b96aaece2c20964628474ecaed0120e3ab10eadb7257b87c191a486b147aa15",
+      "blobSha": "3b96aaece2c20964628474ecaed0120e3ab10eadb7257b87c191a486b147aa15",
+      "worktreeSha": "3b96aaece2c20964628474ecaed0120e3ab10eadb7257b87c191a486b147aa15",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-empty-source-roster.receipts.json",
+      "expected": "1506968326813e46bb47a9f9a5aad958ee26913226015a87a1331a612db1edc2",
+      "blobSha": "1506968326813e46bb47a9f9a5aad958ee26913226015a87a1331a612db1edc2",
+      "worktreeSha": "1506968326813e46bb47a9f9a5aad958ee26913226015a87a1331a612db1edc2",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-empty-source-roster.verdict.json",
+      "expected": "ca2f645d56674cf229e011c71ef1d5a4de7e4711826d9654914f0d4275ba63b5",
+      "blobSha": "ca2f645d56674cf229e011c71ef1d5a4de7e4711826d9654914f0d4275ba63b5",
+      "worktreeSha": "ca2f645d56674cf229e011c71ef1d5a4de7e4711826d9654914f0d4275ba63b5",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-extra-source.receipts.json",
+      "expected": "288283aa8769e20825c4d7b38a1c2ed5a67c737d89d5c744eab335c8529bfb44",
+      "blobSha": "288283aa8769e20825c4d7b38a1c2ed5a67c737d89d5c744eab335c8529bfb44",
+      "worktreeSha": "288283aa8769e20825c4d7b38a1c2ed5a67c737d89d5c744eab335c8529bfb44",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-extra-source.verdict.json",
+      "expected": "08d75d5b9713e67994c64bfece8fb8e2208542efaead318c18cdaf1a6f09dc29",
+      "blobSha": "08d75d5b9713e67994c64bfece8fb8e2208542efaead318c18cdaf1a6f09dc29",
+      "worktreeSha": "08d75d5b9713e67994c64bfece8fb8e2208542efaead318c18cdaf1a6f09dc29",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-partial-emission.receipts.json",
+      "expected": "f8cac7d739b2fa62af4e21e7d28b50684828dfdb994a00bb098200f7ab3d206d",
+      "blobSha": "f8cac7d739b2fa62af4e21e7d28b50684828dfdb994a00bb098200f7ab3d206d",
+      "worktreeSha": "f8cac7d739b2fa62af4e21e7d28b50684828dfdb994a00bb098200f7ab3d206d",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-partial-emission.verdict.json",
+      "expected": "bc3395944ca875a77f78f171769eb6a96817006d81bda1ed4ea3f0e8acc3513a",
+      "blobSha": "bc3395944ca875a77f78f171769eb6a96817006d81bda1ed4ea3f0e8acc3513a",
+      "worktreeSha": "bc3395944ca875a77f78f171769eb6a96817006d81bda1ed4ea3f0e8acc3513a",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-relabeled-selfqual.manifest.json",
+      "expected": "b24d2b7e071baa8e48314527db781e7656591403f0eb4b7cb5586604ee62f8ef",
+      "blobSha": "b24d2b7e071baa8e48314527db781e7656591403f0eb4b7cb5586604ee62f8ef",
+      "worktreeSha": "b24d2b7e071baa8e48314527db781e7656591403f0eb4b7cb5586604ee62f8ef",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-relabeled-selfqual.receipts.json",
+      "expected": "e28d09b2c5d6ea4532505ed1b44d76d88f382531f470a0c16cedf645665be925",
+      "blobSha": "e28d09b2c5d6ea4532505ed1b44d76d88f382531f470a0c16cedf645665be925",
+      "worktreeSha": "e28d09b2c5d6ea4532505ed1b44d76d88f382531f470a0c16cedf645665be925",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-relabeled-selfqual.verdict.json",
+      "expected": "9d18b2bd11243deff38866aa56dd0346cd246e6710a5d1043a4d1cf82cc8ca2d",
+      "blobSha": "9d18b2bd11243deff38866aa56dd0346cd246e6710a5d1043a4d1cf82cc8ca2d",
+      "worktreeSha": "9d18b2bd11243deff38866aa56dd0346cd246e6710a5d1043a4d1cf82cc8ca2d",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-stale-manifest-sha.receipts.json",
+      "expected": "4a698bd4d783810774742ea39d14588d3300d53f15a454710729dc4cb8e80c50",
+      "blobSha": "4a698bd4d783810774742ea39d14588d3300d53f15a454710729dc4cb8e80c50",
+      "worktreeSha": "4a698bd4d783810774742ea39d14588d3300d53f15a454710729dc4cb8e80c50",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-stale-manifest-sha.verdict.json",
+      "expected": "7e2df4bd134e3700e3cb1a3b89d2da204fb4c0c9192e47ddd2a4774c02c504b0",
+      "blobSha": "7e2df4bd134e3700e3cb1a3b89d2da204fb4c0c9192e47ddd2a4774c02c504b0",
+      "worktreeSha": "7e2df4bd134e3700e3cb1a3b89d2da204fb4c0c9192e47ddd2a4774c02c504b0",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-stale-subject.receipts.json",
+      "expected": "ff152263c9726d833692a2b404a5bd6fe9ce7f9928218f00b3ae265cfdb0e942",
+      "blobSha": "ff152263c9726d833692a2b404a5bd6fe9ce7f9928218f00b3ae265cfdb0e942",
+      "worktreeSha": "ff152263c9726d833692a2b404a5bd6fe9ce7f9928218f00b3ae265cfdb0e942",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-stale-subject.verdict.json",
+      "expected": "b3118b1d92c3c80d26fa54909b02d27e45a645f514f956e8b7896f75e819b767",
+      "blobSha": "b3118b1d92c3c80d26fa54909b02d27e45a645f514f956e8b7896f75e819b767",
+      "worktreeSha": "b3118b1d92c3c80d26fa54909b02d27e45a645f514f956e8b7896f75e819b767",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-uncommitted-source.receipts.json",
+      "expected": "db034211ef88c044d7b6113c5aee6a50b572647c2400392be6a4c483d3c16c89",
+      "blobSha": "db034211ef88c044d7b6113c5aee6a50b572647c2400392be6a4c483d3c16c89",
+      "worktreeSha": "db034211ef88c044d7b6113c5aee6a50b572647c2400392be6a4c483d3c16c89",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-uncommitted-source.verdict.json",
+      "expected": "fdf518a5dd9b755fb43e92d39f55d0fddb5bf4d05b95d0cda027cadf84955fe5",
+      "blobSha": "fdf518a5dd9b755fb43e92d39f55d0fddb5bf4d05b95d0cda027cadf84955fe5",
+      "worktreeSha": "fdf518a5dd9b755fb43e92d39f55d0fddb5bf4d05b95d0cda027cadf84955fe5",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-wrong-argv.receipts.json",
+      "expected": "57a28f1069789a04fbb1c3e78790cac60a12a43045f6cec9f8333359ac132f29",
+      "blobSha": "57a28f1069789a04fbb1c3e78790cac60a12a43045f6cec9f8333359ac132f29",
+      "worktreeSha": "57a28f1069789a04fbb1c3e78790cac60a12a43045f6cec9f8333359ac132f29",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-wrong-argv.verdict.json",
+      "expected": "e19699dbbe069f45a7007efe3dd8dde800f07a45304d83ee1c0eb4d5fc840b2f",
+      "blobSha": "e19699dbbe069f45a7007efe3dd8dde800f07a45304d83ee1c0eb4d5fc840b2f",
+      "worktreeSha": "e19699dbbe069f45a7007efe3dd8dde800f07a45304d83ee1c0eb4d5fc840b2f",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-wrong-executable.receipts.json",
+      "expected": "e46b07d6f84e9e731be91e9e3688ab714d69667beb6abfb1fdd6ea838220755d",
+      "blobSha": "e46b07d6f84e9e731be91e9e3688ab714d69667beb6abfb1fdd6ea838220755d",
+      "worktreeSha": "e46b07d6f84e9e731be91e9e3688ab714d69667beb6abfb1fdd6ea838220755d",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-wrong-executable.verdict.json",
+      "expected": "fa553a1d9d61dd3a145f1d3d740b63764049269ac584d0ace47dc7b91ffbd7c5",
+      "blobSha": "fa553a1d9d61dd3a145f1d3d740b63764049269ac584d0ace47dc7b91ffbd7c5",
+      "worktreeSha": "fa553a1d9d61dd3a145f1d3d740b63764049269ac584d0ace47dc7b91ffbd7c5",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-wrong-kind.receipts.json",
+      "expected": "e29e447c58d3f1f04199367958eba6b95c6c43a2fb04960aaa14fa7de6f343ff",
+      "blobSha": "e29e447c58d3f1f04199367958eba6b95c6c43a2fb04960aaa14fa7de6f343ff",
+      "worktreeSha": "e29e447c58d3f1f04199367958eba6b95c6c43a2fb04960aaa14fa7de6f343ff",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-wrong-kind.verdict.json",
+      "expected": "094bce7a5ee7618ab702504fabe81ce06ddfbe96a81b230eb1fca81f51b7b6d8",
+      "blobSha": "094bce7a5ee7618ab702504fabe81ce06ddfbe96a81b230eb1fca81f51b7b6d8",
+      "worktreeSha": "094bce7a5ee7618ab702504fabe81ce06ddfbe96a81b230eb1fca81f51b7b6d8",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-wrong-occurrence.receipts.json",
+      "expected": "17cea82cd7facebf668c107a126835c8fb157a1bbd88eba0ddd5bba2a9e84ba2",
+      "blobSha": "17cea82cd7facebf668c107a126835c8fb157a1bbd88eba0ddd5bba2a9e84ba2",
+      "worktreeSha": "17cea82cd7facebf668c107a126835c8fb157a1bbd88eba0ddd5bba2a9e84ba2",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-wrong-occurrence.verdict.json",
+      "expected": "d0057debde5c0956f6e923c1ff277e53bed66102b466db6f3b51530da5e748e9",
+      "blobSha": "d0057debde5c0956f6e923c1ff277e53bed66102b466db6f3b51530da5e748e9",
+      "worktreeSha": "d0057debde5c0956f6e923c1ff277e53bed66102b466db6f3b51530da5e748e9",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-wrong-source-digest.receipts.json",
+      "expected": "2ce8cb2889cfdefc394af305ddab4c76154b37a2ef98f4c03fecc0782eea3789",
+      "blobSha": "2ce8cb2889cfdefc394af305ddab4c76154b37a2ef98f4c03fecc0782eea3789",
+      "worktreeSha": "2ce8cb2889cfdefc394af305ddab4c76154b37a2ef98f4c03fecc0782eea3789",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/ctrl/red-wrong-source-digest.verdict.json",
+      "expected": "bb024601219dd7bdc2bfe52ba3a235618969c3c7c3e9fc8b046ef5ef96ee17d9",
+      "blobSha": "bb024601219dd7bdc2bfe52ba3a235618969c3c7c3e9fc8b046ef5ef96ee17d9",
+      "worktreeSha": "bb024601219dd7bdc2bfe52ba3a235618969c3c7c3e9fc8b046ef5ef96ee17d9",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/oracle.rows.jsonl",
+      "expected": "bbba88cf5800e3645960b70ed1b6bb5b51b3e9494e7095022ec7a286bc69e17f",
+      "blobSha": "bbba88cf5800e3645960b70ed1b6bb5b51b3e9494e7095022ec7a286bc69e17f",
+      "worktreeSha": "bbba88cf5800e3645960b70ed1b6bb5b51b3e9494e7095022ec7a286bc69e17f",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/oracle.stderr.txt",
+      "expected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blobSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "worktreeSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/oracle.stdout.txt",
+      "expected": "bbba88cf5800e3645960b70ed1b6bb5b51b3e9494e7095022ec7a286bc69e17f",
+      "blobSha": "bbba88cf5800e3645960b70ed1b6bb5b51b3e9494e7095022ec7a286bc69e17f",
+      "worktreeSha": "bbba88cf5800e3645960b70ed1b6bb5b51b3e9494e7095022ec7a286bc69e17f",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/runtime-core.rows.jsonl",
+      "expected": "c616e9a99d361d226fe64a56e4c0bc6fdc2e570fa9e1f34fb5a8ac44da14ae5e",
+      "blobSha": "c616e9a99d361d226fe64a56e4c0bc6fdc2e570fa9e1f34fb5a8ac44da14ae5e",
+      "worktreeSha": "c616e9a99d361d226fe64a56e4c0bc6fdc2e570fa9e1f34fb5a8ac44da14ae5e",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/runtime-core.stderr.txt",
+      "expected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blobSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "worktreeSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/runtime-core.stdout.txt",
+      "expected": "c616e9a99d361d226fe64a56e4c0bc6fdc2e570fa9e1f34fb5a8ac44da14ae5e",
+      "blobSha": "c616e9a99d361d226fe64a56e4c0bc6fdc2e570fa9e1f34fb5a8ac44da14ae5e",
+      "worktreeSha": "c616e9a99d361d226fe64a56e4c0bc6fdc2e570fa9e1f34fb5a8ac44da14ae5e",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/runtime-receiving.rows.jsonl",
+      "expected": "783c5f9a71914040747497a338af3bfa4783d2f960b8b49df44a40d6227a4d72",
+      "blobSha": "783c5f9a71914040747497a338af3bfa4783d2f960b8b49df44a40d6227a4d72",
+      "worktreeSha": "783c5f9a71914040747497a338af3bfa4783d2f960b8b49df44a40d6227a4d72",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/runtime-receiving.stderr.txt",
+      "expected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blobSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "worktreeSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w1/admission/runtime-receiving.stdout.txt",
+      "expected": "783c5f9a71914040747497a338af3bfa4783d2f960b8b49df44a40d6227a4d72",
+      "blobSha": "783c5f9a71914040747497a338af3bfa4783d2f960b8b49df44a40d6227a4d72",
+      "worktreeSha": "783c5f9a71914040747497a338af3bfa4783d2f960b8b49df44a40d6227a4d72",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/ace02c6.manifest.json",
+      "expected": "4a5b72b4488c096e5efd01024c7df558efeec29dd16fe0c49a558f90982dc15f",
+      "blobSha": "4a5b72b4488c096e5efd01024c7df558efeec29dd16fe0c49a558f90982dc15f",
+      "worktreeSha": "4a5b72b4488c096e5efd01024c7df558efeec29dd16fe0c49a558f90982dc15f",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/ace02c6.manifest.selfqual-diagnostic.json",
+      "expected": "2d9d5459e1c6577cc3fe44ffd02ca673202ef728aed34748854f9d6d6eb7ee25",
+      "blobSha": "2d9d5459e1c6577cc3fe44ffd02ca673202ef728aed34748854f9d6d6eb7ee25",
+      "worktreeSha": "2d9d5459e1c6577cc3fe44ffd02ca673202ef728aed34748854f9d6d6eb7ee25",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/c6-capture-measurement.json",
+      "expected": "fa5ac16963e5fe50d93c27263e1100d29fa10228796d2fbb1509aab1ad039c4a",
+      "blobSha": "fa5ac16963e5fe50d93c27263e1100d29fa10228796d2fbb1509aab1ad039c4a",
+      "worktreeSha": "fa5ac16963e5fe50d93c27263e1100d29fa10228796d2fbb1509aab1ad039c4a",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/c6-oracle.receipt.json",
+      "expected": "f18d1b16457c5ad258a96c8c781896d3c8733878d1bd18567c307f062ff17c56",
+      "blobSha": "f18d1b16457c5ad258a96c8c781896d3c8733878d1bd18567c307f062ff17c56",
+      "worktreeSha": "f18d1b16457c5ad258a96c8c781896d3c8733878d1bd18567c307f062ff17c56",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/c6-oracle.rows.jsonl",
+      "expected": "bf778c1ca67a7a3899caa64d9efc7b485aedbbd702847911a720aea7039e39f9",
+      "blobSha": "bf778c1ca67a7a3899caa64d9efc7b485aedbbd702847911a720aea7039e39f9",
+      "worktreeSha": "bf778c1ca67a7a3899caa64d9efc7b485aedbbd702847911a720aea7039e39f9",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/c6-oracle.w2c.receipt.json",
+      "expected": "a47099384c282e7b182dcd8fa68fa78d02d0da092caa026335f783e5307f23b6",
+      "blobSha": "a47099384c282e7b182dcd8fa68fa78d02d0da092caa026335f783e5307f23b6",
+      "worktreeSha": "a47099384c282e7b182dcd8fa68fa78d02d0da092caa026335f783e5307f23b6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/c6-oracle.w2c.rows.jsonl",
+      "expected": "e051c251bb0c0e5c11b872175b2914801ba4de35ba53855725b69ac8f3815d9f",
+      "blobSha": "e051c251bb0c0e5c11b872175b2914801ba4de35ba53855725b69ac8f3815d9f",
+      "worktreeSha": "e051c251bb0c0e5c11b872175b2914801ba4de35ba53855725b69ac8f3815d9f",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/c6-oracle.w2c2.receipt.json",
+      "expected": "8c582cde34d0c3f2c00330c400e77383f9d6b33e8281260c4f39ec7b764d966d",
+      "blobSha": "8c582cde34d0c3f2c00330c400e77383f9d6b33e8281260c4f39ec7b764d966d",
+      "worktreeSha": "8c582cde34d0c3f2c00330c400e77383f9d6b33e8281260c4f39ec7b764d966d",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/c6-oracle.w2c2.rows.jsonl",
+      "expected": "eca91c3dd5585174c9784688ab3c85605b399408205823cff8aa2a18242d2f86",
+      "blobSha": "eca91c3dd5585174c9784688ab3c85605b399408205823cff8aa2a18242d2f86",
+      "worktreeSha": "eca91c3dd5585174c9784688ab3c85605b399408205823cff8aa2a18242d2f86",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/c6-oracle.w2c3.receipt.json",
+      "expected": "6bbeb8fb9112b73483a891d7b8a07adad44154cfc91eee1e46c8cf22fcbc4149",
+      "blobSha": "6bbeb8fb9112b73483a891d7b8a07adad44154cfc91eee1e46c8cf22fcbc4149",
+      "worktreeSha": "6bbeb8fb9112b73483a891d7b8a07adad44154cfc91eee1e46c8cf22fcbc4149",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/c6-oracle.w2c3.rows.jsonl",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/gap-diagnostic.verdict.json",
+      "expected": "a5271ddaae7583f10b42595dffd47e7af127f299629a7fa8d5a6d76e0af15e6e",
+      "blobSha": "a5271ddaae7583f10b42595dffd47e7af127f299629a7fa8d5a6d76e0af15e6e",
+      "worktreeSha": "a5271ddaae7583f10b42595dffd47e7af127f299629a7fa8d5a6d76e0af15e6e",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/manifest-derivation.json",
+      "expected": "561d4a65891f4517c5e1fe5c21114fada1c12625f4060ad65018086cfe6bbe44",
+      "blobSha": "561d4a65891f4517c5e1fe5c21114fada1c12625f4060ad65018086cfe6bbe44",
+      "worktreeSha": "561d4a65891f4517c5e1fe5c21114fada1c12625f4060ad65018086cfe6bbe44",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/argv-identity/ctrl.expectation.json",
+      "expected": "c1e0a6514eca0aeab43256625f9e1a4828437faa65182894c612ec94308c53a3",
+      "blobSha": "c1e0a6514eca0aeab43256625f9e1a4828437faa65182894c612ec94308c53a3",
+      "worktreeSha": "c1e0a6514eca0aeab43256625f9e1a4828437faa65182894c612ec94308c53a3",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/argv-identity/ctrl.receipts.json",
+      "expected": "44b781d1a20ea45984fb07320512c7b7d8130e60e502a60a15646435af7e5b31",
+      "blobSha": "44b781d1a20ea45984fb07320512c7b7d8130e60e502a60a15646435af7e5b31",
+      "worktreeSha": "44b781d1a20ea45984fb07320512c7b7d8130e60e502a60a15646435af7e5b31",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/argv-identity/ctrl.verdict.json",
+      "expected": "12c8ab9b7f12053294a07a04426a0de67cbd2e85d1e42511ec7db7d6847c755c",
+      "blobSha": "12c8ab9b7f12053294a07a04426a0de67cbd2e85d1e42511ec7db7d6847c755c",
+      "worktreeSha": "12c8ab9b7f12053294a07a04426a0de67cbd2e85d1e42511ec7db7d6847c755c",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/argv-identity/oracle.rows.jsonl",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/argv-identity/oracle.stdout.txt",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/argv-identity/runtime-core.rows.jsonl",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/argv-identity/runtime-core.stdout.txt",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/argv-identity/runtime-receiving.rows.jsonl",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/argv-identity/runtime-receiving.stdout.txt",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/causal-R-drift/ctrl.expectation.json",
+      "expected": "7d2194102008b0635051a04edf93f1999dba8cdef4cce117f26c4f9c4912124c",
+      "blobSha": "7d2194102008b0635051a04edf93f1999dba8cdef4cce117f26c4f9c4912124c",
+      "worktreeSha": "7d2194102008b0635051a04edf93f1999dba8cdef4cce117f26c4f9c4912124c",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/causal-R-drift/ctrl.receipts.json",
+      "expected": "8ff1cb7482d0f3c687ec1edd73cac44243fb2e7a72f0bf6d1ee76b619b01b58e",
+      "blobSha": "8ff1cb7482d0f3c687ec1edd73cac44243fb2e7a72f0bf6d1ee76b619b01b58e",
+      "worktreeSha": "8ff1cb7482d0f3c687ec1edd73cac44243fb2e7a72f0bf6d1ee76b619b01b58e",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/causal-R-drift/ctrl.verdict.json",
+      "expected": "4ce35ce684792b4331c240af04595e332666f7e6f7036bc46343b267ab7be989",
+      "blobSha": "4ce35ce684792b4331c240af04595e332666f7e6f7036bc46343b267ab7be989",
+      "worktreeSha": "4ce35ce684792b4331c240af04595e332666f7e6f7036bc46343b267ab7be989",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/causal-R-drift/oracle.rows.jsonl",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/causal-R-drift/oracle.stdout.txt",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/causal-R-drift/runtime-core.rows.jsonl",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/causal-R-drift/runtime-core.stdout.txt",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/causal-R-drift/runtime-receiving.rows.jsonl",
+      "expected": "68e182e13b2b6d5243cb2df9837ae51715aa19fffdc82d10010a461b07148d01",
+      "blobSha": "68e182e13b2b6d5243cb2df9837ae51715aa19fffdc82d10010a461b07148d01",
+      "worktreeSha": "68e182e13b2b6d5243cb2df9837ae51715aa19fffdc82d10010a461b07148d01",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/causal-R-drift/runtime-receiving.stdout.txt",
+      "expected": "68e182e13b2b6d5243cb2df9837ae51715aa19fffdc82d10010a461b07148d01",
+      "blobSha": "68e182e13b2b6d5243cb2df9837ae51715aa19fffdc82d10010a461b07148d01",
+      "worktreeSha": "68e182e13b2b6d5243cb2df9837ae51715aa19fffdc82d10010a461b07148d01",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/child-failure/ctrl.expectation.json",
+      "expected": "a9e41dc86d221d7fb7a48244b60a58b3535cc7d3fdcf9f538955d7ee6f97e0c6",
+      "blobSha": "a9e41dc86d221d7fb7a48244b60a58b3535cc7d3fdcf9f538955d7ee6f97e0c6",
+      "worktreeSha": "a9e41dc86d221d7fb7a48244b60a58b3535cc7d3fdcf9f538955d7ee6f97e0c6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/child-failure/ctrl.receipts.json",
+      "expected": "bbdfd1787aa04299a1d5b7b900420d332c06f7aa9f20f8f0c8604e30b76504e6",
+      "blobSha": "bbdfd1787aa04299a1d5b7b900420d332c06f7aa9f20f8f0c8604e30b76504e6",
+      "worktreeSha": "bbdfd1787aa04299a1d5b7b900420d332c06f7aa9f20f8f0c8604e30b76504e6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/child-failure/ctrl.verdict.json",
+      "expected": "4dcfd75a5f1ded3bb9f5f2f86e8384b48021ed3eff0e9e3f579a14ab436b7cb4",
+      "blobSha": "4dcfd75a5f1ded3bb9f5f2f86e8384b48021ed3eff0e9e3f579a14ab436b7cb4",
+      "worktreeSha": "4dcfd75a5f1ded3bb9f5f2f86e8384b48021ed3eff0e9e3f579a14ab436b7cb4",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/child-failure/oracle.rows.jsonl",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/child-failure/oracle.stdout.txt",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/child-failure/runtime-core.rows.jsonl",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/child-failure/runtime-core.stdout.txt",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/child-failure/runtime-receiving.rows.jsonl",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/child-failure/runtime-receiving.stdout.txt",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/child-substitution/ctrl.expectation.json",
+      "expected": "90a11b649cbb7b90e1d6b80efad9981c3f7198623d56037d4601d2dcc2115407",
+      "blobSha": "90a11b649cbb7b90e1d6b80efad9981c3f7198623d56037d4601d2dcc2115407",
+      "worktreeSha": "90a11b649cbb7b90e1d6b80efad9981c3f7198623d56037d4601d2dcc2115407",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/child-substitution/ctrl.receipts.json",
+      "expected": "4f0d3bc182a9ba9de32aa4ed206551de70d5746070742ad9da72d1f7f350d4ed",
+      "blobSha": "4f0d3bc182a9ba9de32aa4ed206551de70d5746070742ad9da72d1f7f350d4ed",
+      "worktreeSha": "4f0d3bc182a9ba9de32aa4ed206551de70d5746070742ad9da72d1f7f350d4ed",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/child-substitution/ctrl.verdict.json",
+      "expected": "1df2f14a7120a2f1bb8e636c0a40762a9038c69bd1434600f2fdc15b0776ceeb",
+      "blobSha": "1df2f14a7120a2f1bb8e636c0a40762a9038c69bd1434600f2fdc15b0776ceeb",
+      "worktreeSha": "1df2f14a7120a2f1bb8e636c0a40762a9038c69bd1434600f2fdc15b0776ceeb",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/child-substitution/oracle.rows.jsonl",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/child-substitution/oracle.stdout.txt",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/child-substitution/runtime-core.rows.jsonl",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/child-substitution/runtime-core.stdout.txt",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/child-substitution/runtime-receiving.rows.jsonl",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/child-substitution/runtime-receiving.stdout.txt",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/duplicate-field/ctrl.expectation.json",
+      "expected": "ad9de50b092c7e2abd55ab24639f04b72f020cf160c312b43d184f825141c490",
+      "blobSha": "ad9de50b092c7e2abd55ab24639f04b72f020cf160c312b43d184f825141c490",
+      "worktreeSha": "ad9de50b092c7e2abd55ab24639f04b72f020cf160c312b43d184f825141c490",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/duplicate-field/ctrl.receipts.json",
+      "expected": "37cab6aab01af6d7e6acfe7a1ab29ee5a5b550e11f6d174cf8fe4a6c35a152f8",
+      "blobSha": "37cab6aab01af6d7e6acfe7a1ab29ee5a5b550e11f6d174cf8fe4a6c35a152f8",
+      "worktreeSha": "37cab6aab01af6d7e6acfe7a1ab29ee5a5b550e11f6d174cf8fe4a6c35a152f8",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/duplicate-field/ctrl.verdict.json",
+      "expected": "e517e98bec00d929d697ac1249c79557ab94c2947f1ca4c345644be319b8ed00",
+      "blobSha": "e517e98bec00d929d697ac1249c79557ab94c2947f1ca4c345644be319b8ed00",
+      "worktreeSha": "e517e98bec00d929d697ac1249c79557ab94c2947f1ca4c345644be319b8ed00",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/duplicate-field/oracle.rows.jsonl",
+      "expected": "c81f6051031939f2087a4e131247f3b538af25fc78bf83f3de400ce1cd0f5db6",
+      "blobSha": "c81f6051031939f2087a4e131247f3b538af25fc78bf83f3de400ce1cd0f5db6",
+      "worktreeSha": "c81f6051031939f2087a4e131247f3b538af25fc78bf83f3de400ce1cd0f5db6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/duplicate-field/oracle.stdout.txt",
+      "expected": "c81f6051031939f2087a4e131247f3b538af25fc78bf83f3de400ce1cd0f5db6",
+      "blobSha": "c81f6051031939f2087a4e131247f3b538af25fc78bf83f3de400ce1cd0f5db6",
+      "worktreeSha": "c81f6051031939f2087a4e131247f3b538af25fc78bf83f3de400ce1cd0f5db6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/duplicate-field/runtime-core.rows.jsonl",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/duplicate-field/runtime-core.stdout.txt",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/duplicate-field/runtime-receiving.rows.jsonl",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/duplicate-field/runtime-receiving.stdout.txt",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/extra-field/ctrl.expectation.json",
+      "expected": "dafeaa5cf57df20703c3c4a54b7b6e1873198d779c1dad56ee8688c4fe2089a7",
+      "blobSha": "dafeaa5cf57df20703c3c4a54b7b6e1873198d779c1dad56ee8688c4fe2089a7",
+      "worktreeSha": "dafeaa5cf57df20703c3c4a54b7b6e1873198d779c1dad56ee8688c4fe2089a7",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/extra-field/ctrl.receipts.json",
+      "expected": "fe2a3f9b10bc99687bbb9b11318f8a16a4b80e942e6575924f0fe5f34ca68159",
+      "blobSha": "fe2a3f9b10bc99687bbb9b11318f8a16a4b80e942e6575924f0fe5f34ca68159",
+      "worktreeSha": "fe2a3f9b10bc99687bbb9b11318f8a16a4b80e942e6575924f0fe5f34ca68159",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/extra-field/ctrl.verdict.json",
+      "expected": "e517e98bec00d929d697ac1249c79557ab94c2947f1ca4c345644be319b8ed00",
+      "blobSha": "e517e98bec00d929d697ac1249c79557ab94c2947f1ca4c345644be319b8ed00",
+      "worktreeSha": "e517e98bec00d929d697ac1249c79557ab94c2947f1ca4c345644be319b8ed00",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/extra-field/oracle.rows.jsonl",
+      "expected": "652e115aa07cdabb0995d5881e38634355151cb6f4155d1661fc28cac16cbd3b",
+      "blobSha": "652e115aa07cdabb0995d5881e38634355151cb6f4155d1661fc28cac16cbd3b",
+      "worktreeSha": "652e115aa07cdabb0995d5881e38634355151cb6f4155d1661fc28cac16cbd3b",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/extra-field/oracle.stdout.txt",
+      "expected": "652e115aa07cdabb0995d5881e38634355151cb6f4155d1661fc28cac16cbd3b",
+      "blobSha": "652e115aa07cdabb0995d5881e38634355151cb6f4155d1661fc28cac16cbd3b",
+      "worktreeSha": "652e115aa07cdabb0995d5881e38634355151cb6f4155d1661fc28cac16cbd3b",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/extra-field/runtime-core.rows.jsonl",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/extra-field/runtime-core.stdout.txt",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/extra-field/runtime-receiving.rows.jsonl",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/extra-field/runtime-receiving.stdout.txt",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/foreign-occurrence/ctrl.expectation.json",
+      "expected": "1ac9071df36cbafadd59a9d96e26ec671d8d9e3526880cd0d0be3eebf7e14d83",
+      "blobSha": "1ac9071df36cbafadd59a9d96e26ec671d8d9e3526880cd0d0be3eebf7e14d83",
+      "worktreeSha": "1ac9071df36cbafadd59a9d96e26ec671d8d9e3526880cd0d0be3eebf7e14d83",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/foreign-occurrence/ctrl.receipts.json",
+      "expected": "d10ac43a61177c2291dc5785751282bbdeff23018b4310d8ca779bf088576015",
+      "blobSha": "d10ac43a61177c2291dc5785751282bbdeff23018b4310d8ca779bf088576015",
+      "worktreeSha": "d10ac43a61177c2291dc5785751282bbdeff23018b4310d8ca779bf088576015",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/foreign-occurrence/ctrl.verdict.json",
+      "expected": "8054d96d744404638c95b6586cc7c4b5d35637c8cfe2a92b3b251725b3a42819",
+      "blobSha": "8054d96d744404638c95b6586cc7c4b5d35637c8cfe2a92b3b251725b3a42819",
+      "worktreeSha": "8054d96d744404638c95b6586cc7c4b5d35637c8cfe2a92b3b251725b3a42819",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/foreign-occurrence/oracle.rows.jsonl",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/foreign-occurrence/oracle.stdout.txt",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/foreign-occurrence/runtime-core.rows.jsonl",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/foreign-occurrence/runtime-core.stdout.txt",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/foreign-occurrence/runtime-receiving.rows.jsonl",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/foreign-occurrence/runtime-receiving.stdout.txt",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/omission/ctrl.expectation.json",
+      "expected": "4cb5f2545b869fb6e78748034f644e259a6639722546a1c9d3c8cb27e93638ef",
+      "blobSha": "4cb5f2545b869fb6e78748034f644e259a6639722546a1c9d3c8cb27e93638ef",
+      "worktreeSha": "4cb5f2545b869fb6e78748034f644e259a6639722546a1c9d3c8cb27e93638ef",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/omission/ctrl.receipts.json",
+      "expected": "e315f3a7715c972c87b1e3dda885b390e85e0ca22b44128cadb4e4db47c5d4b2",
+      "blobSha": "e315f3a7715c972c87b1e3dda885b390e85e0ca22b44128cadb4e4db47c5d4b2",
+      "worktreeSha": "e315f3a7715c972c87b1e3dda885b390e85e0ca22b44128cadb4e4db47c5d4b2",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/omission/ctrl.verdict.json",
+      "expected": "5f790a5a7659a1e6dc9ca805e0c4c572ab7b1da7162293f6de9b2e206fc2d220",
+      "blobSha": "5f790a5a7659a1e6dc9ca805e0c4c572ab7b1da7162293f6de9b2e206fc2d220",
+      "worktreeSha": "5f790a5a7659a1e6dc9ca805e0c4c572ab7b1da7162293f6de9b2e206fc2d220",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/omission/oracle.rows.jsonl",
+      "expected": "53e9f5a02758741bcfb1f5ef76e53c569198454777a303cc2e4652b48345bbda",
+      "blobSha": "53e9f5a02758741bcfb1f5ef76e53c569198454777a303cc2e4652b48345bbda",
+      "worktreeSha": "53e9f5a02758741bcfb1f5ef76e53c569198454777a303cc2e4652b48345bbda",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/omission/oracle.stdout.txt",
+      "expected": "53e9f5a02758741bcfb1f5ef76e53c569198454777a303cc2e4652b48345bbda",
+      "blobSha": "53e9f5a02758741bcfb1f5ef76e53c569198454777a303cc2e4652b48345bbda",
+      "worktreeSha": "53e9f5a02758741bcfb1f5ef76e53c569198454777a303cc2e4652b48345bbda",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/omission/runtime-core.rows.jsonl",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/omission/runtime-core.stdout.txt",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/omission/runtime-receiving.rows.jsonl",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/omission/runtime-receiving.stdout.txt",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/panel-controls.json",
+      "expected": "6e205f32ca1ca011a6b561caf7bba2dec8fef5768b5392ec622840fd01fe1731",
+      "blobSha": "6e205f32ca1ca011a6b561caf7bba2dec8fef5768b5392ec622840fd01fe1731",
+      "worktreeSha": "6e205f32ca1ca011a6b561caf7bba2dec8fef5768b5392ec622840fd01fe1731",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/partial-emission/ctrl.expectation.json",
+      "expected": "cceac2dae156d922aa54d74a4082ed4e9d775000f569f484b6e20d88603dfe7c",
+      "blobSha": "cceac2dae156d922aa54d74a4082ed4e9d775000f569f484b6e20d88603dfe7c",
+      "worktreeSha": "cceac2dae156d922aa54d74a4082ed4e9d775000f569f484b6e20d88603dfe7c",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/partial-emission/ctrl.receipts.json",
+      "expected": "d3f2b1ee681e017a007fefbfbacd1267722d5ff3b69f48b8a5e68dc5bc5b95b2",
+      "blobSha": "d3f2b1ee681e017a007fefbfbacd1267722d5ff3b69f48b8a5e68dc5bc5b95b2",
+      "worktreeSha": "d3f2b1ee681e017a007fefbfbacd1267722d5ff3b69f48b8a5e68dc5bc5b95b2",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/partial-emission/ctrl.verdict.json",
+      "expected": "6ec60dd152043f289ab2e4f514efc8000111094cf7b8adbf0827ea76ec103cd4",
+      "blobSha": "6ec60dd152043f289ab2e4f514efc8000111094cf7b8adbf0827ea76ec103cd4",
+      "worktreeSha": "6ec60dd152043f289ab2e4f514efc8000111094cf7b8adbf0827ea76ec103cd4",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/partial-emission/oracle.rows.jsonl",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/partial-emission/oracle.stdout.txt",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/partial-emission/runtime-core.rows.jsonl",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/partial-emission/runtime-core.stdout.txt",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/partial-emission/runtime-receiving.rows.jsonl",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/partial-emission/runtime-receiving.stdout.txt",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/prepare-start-drift/ctrl.expectation.json",
+      "expected": "d6d4c757cbdb6edb6c7c5a5a6581877c4d8c57075bfbb69f9abc41f522e138cd",
+      "blobSha": "d6d4c757cbdb6edb6c7c5a5a6581877c4d8c57075bfbb69f9abc41f522e138cd",
+      "worktreeSha": "d6d4c757cbdb6edb6c7c5a5a6581877c4d8c57075bfbb69f9abc41f522e138cd",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/prepare-start-drift/ctrl.receipts.json",
+      "expected": "96270399da7c352db7baae7f3887fc93edc0913f480b8803e10ae1a49144d2e3",
+      "blobSha": "96270399da7c352db7baae7f3887fc93edc0913f480b8803e10ae1a49144d2e3",
+      "worktreeSha": "96270399da7c352db7baae7f3887fc93edc0913f480b8803e10ae1a49144d2e3",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/prepare-start-drift/ctrl.verdict.json",
+      "expected": "4ce35ce684792b4331c240af04595e332666f7e6f7036bc46343b267ab7be989",
+      "blobSha": "4ce35ce684792b4331c240af04595e332666f7e6f7036bc46343b267ab7be989",
+      "worktreeSha": "4ce35ce684792b4331c240af04595e332666f7e6f7036bc46343b267ab7be989",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/prepare-start-drift/oracle.rows.jsonl",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/prepare-start-drift/oracle.stdout.txt",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/prepare-start-drift/runtime-core.rows.jsonl",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/prepare-start-drift/runtime-core.stdout.txt",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/prepare-start-drift/runtime-receiving.rows.jsonl",
+      "expected": "1de0e5044ab45b60e8571cb0ceea1de924c89892991bfb7875f6a49088d57053",
+      "blobSha": "1de0e5044ab45b60e8571cb0ceea1de924c89892991bfb7875f6a49088d57053",
+      "worktreeSha": "1de0e5044ab45b60e8571cb0ceea1de924c89892991bfb7875f6a49088d57053",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/prepare-start-drift/runtime-receiving.stdout.txt",
+      "expected": "1de0e5044ab45b60e8571cb0ceea1de924c89892991bfb7875f6a49088d57053",
+      "blobSha": "1de0e5044ab45b60e8571cb0ceea1de924c89892991bfb7875f6a49088d57053",
+      "worktreeSha": "1de0e5044ab45b60e8571cb0ceea1de924c89892991bfb7875f6a49088d57053",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/source-provenance/ctrl.expectation.json",
+      "expected": "96e3667fbfd0ada57d8fb8f6b57e38696da74558f89eb468f9bcaaf6523685a2",
+      "blobSha": "96e3667fbfd0ada57d8fb8f6b57e38696da74558f89eb468f9bcaaf6523685a2",
+      "worktreeSha": "96e3667fbfd0ada57d8fb8f6b57e38696da74558f89eb468f9bcaaf6523685a2",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/source-provenance/ctrl.receipts.json",
+      "expected": "8dc6f8a7defad614535380ee0972156522475f00d5dd0351cd253763bc4a393a",
+      "blobSha": "8dc6f8a7defad614535380ee0972156522475f00d5dd0351cd253763bc4a393a",
+      "worktreeSha": "8dc6f8a7defad614535380ee0972156522475f00d5dd0351cd253763bc4a393a",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/source-provenance/ctrl.verdict.json",
+      "expected": "d00bab9b3e91f448e22d49e478f96277cf9cc52d736fea842d5b5c9e630e3f13",
+      "blobSha": "d00bab9b3e91f448e22d49e478f96277cf9cc52d736fea842d5b5c9e630e3f13",
+      "worktreeSha": "d00bab9b3e91f448e22d49e478f96277cf9cc52d736fea842d5b5c9e630e3f13",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/source-provenance/oracle.rows.jsonl",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/source-provenance/oracle.stdout.txt",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/source-provenance/runtime-core.rows.jsonl",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/source-provenance/runtime-core.stdout.txt",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/source-provenance/runtime-receiving.rows.jsonl",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/source-provenance/runtime-receiving.stdout.txt",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/source-roster-omission/ctrl.expectation.json",
+      "expected": "ce81266e82ba44a4a05e4bf89c542268e034642bb30c2b2507b396746bc869f5",
+      "blobSha": "ce81266e82ba44a4a05e4bf89c542268e034642bb30c2b2507b396746bc869f5",
+      "worktreeSha": "ce81266e82ba44a4a05e4bf89c542268e034642bb30c2b2507b396746bc869f5",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/source-roster-omission/ctrl.receipts.json",
+      "expected": "53552a0b22bed20dfdea7a2d245a2c1a6f80d3f897d819cbeff382571cc7542a",
+      "blobSha": "53552a0b22bed20dfdea7a2d245a2c1a6f80d3f897d819cbeff382571cc7542a",
+      "worktreeSha": "53552a0b22bed20dfdea7a2d245a2c1a6f80d3f897d819cbeff382571cc7542a",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/source-roster-omission/ctrl.verdict.json",
+      "expected": "e7fe1caf03ac3df413247131870bd9f34804088627d6f74f01db41a1ed0bcac7",
+      "blobSha": "e7fe1caf03ac3df413247131870bd9f34804088627d6f74f01db41a1ed0bcac7",
+      "worktreeSha": "e7fe1caf03ac3df413247131870bd9f34804088627d6f74f01db41a1ed0bcac7",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/source-roster-omission/oracle.rows.jsonl",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/source-roster-omission/oracle.stdout.txt",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/source-roster-omission/runtime-core.rows.jsonl",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/source-roster-omission/runtime-core.stdout.txt",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/source-roster-omission/runtime-receiving.rows.jsonl",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/source-roster-omission/runtime-receiving.stdout.txt",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/type-drift/ctrl.expectation.json",
+      "expected": "f2e89b8c267a91dd43f5fd73cd34104ae0af840f9239a44258544d388209734e",
+      "blobSha": "f2e89b8c267a91dd43f5fd73cd34104ae0af840f9239a44258544d388209734e",
+      "worktreeSha": "f2e89b8c267a91dd43f5fd73cd34104ae0af840f9239a44258544d388209734e",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/type-drift/ctrl.receipts.json",
+      "expected": "b4d0549f69901f33e3348a87f41eef99cce72450da91561c0c9607697f4779e6",
+      "blobSha": "b4d0549f69901f33e3348a87f41eef99cce72450da91561c0c9607697f4779e6",
+      "worktreeSha": "b4d0549f69901f33e3348a87f41eef99cce72450da91561c0c9607697f4779e6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/type-drift/ctrl.verdict.json",
+      "expected": "6b717c0e9268e76807f31194da99ba73b3264ae1ca5fbfa38ffe11f09ca157b0",
+      "blobSha": "6b717c0e9268e76807f31194da99ba73b3264ae1ca5fbfa38ffe11f09ca157b0",
+      "worktreeSha": "6b717c0e9268e76807f31194da99ba73b3264ae1ca5fbfa38ffe11f09ca157b0",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/type-drift/oracle.rows.jsonl",
+      "expected": "df006b4c0ace95c57dfb7d17290facddd854b4d9b996c1408fe1583efcc5818a",
+      "blobSha": "df006b4c0ace95c57dfb7d17290facddd854b4d9b996c1408fe1583efcc5818a",
+      "worktreeSha": "df006b4c0ace95c57dfb7d17290facddd854b4d9b996c1408fe1583efcc5818a",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/type-drift/oracle.stdout.txt",
+      "expected": "df006b4c0ace95c57dfb7d17290facddd854b4d9b996c1408fe1583efcc5818a",
+      "blobSha": "df006b4c0ace95c57dfb7d17290facddd854b4d9b996c1408fe1583efcc5818a",
+      "worktreeSha": "df006b4c0ace95c57dfb7d17290facddd854b4d9b996c1408fe1583efcc5818a",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/type-drift/runtime-core.rows.jsonl",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/type-drift/runtime-core.stdout.txt",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/type-drift/runtime-receiving.rows.jsonl",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/type-drift/runtime-receiving.stdout.txt",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/value-drift/ctrl.expectation.json",
+      "expected": "354700d6bb54cd381d7d17455f0908a08a7e269c5d9fce06c9a06e8f4bc63848",
+      "blobSha": "354700d6bb54cd381d7d17455f0908a08a7e269c5d9fce06c9a06e8f4bc63848",
+      "worktreeSha": "354700d6bb54cd381d7d17455f0908a08a7e269c5d9fce06c9a06e8f4bc63848",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/value-drift/ctrl.receipts.json",
+      "expected": "e0a674366c9725131fffa5151d4bfadeb1630c783d4cef0967e85ede5e1c839f",
+      "blobSha": "e0a674366c9725131fffa5151d4bfadeb1630c783d4cef0967e85ede5e1c839f",
+      "worktreeSha": "e0a674366c9725131fffa5151d4bfadeb1630c783d4cef0967e85ede5e1c839f",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/value-drift/ctrl.verdict.json",
+      "expected": "4ce35ce684792b4331c240af04595e332666f7e6f7036bc46343b267ab7be989",
+      "blobSha": "4ce35ce684792b4331c240af04595e332666f7e6f7036bc46343b267ab7be989",
+      "worktreeSha": "4ce35ce684792b4331c240af04595e332666f7e6f7036bc46343b267ab7be989",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/value-drift/oracle.rows.jsonl",
+      "expected": "b2a1e748172ec7b37ce6b094549e7cf28df10793f25b071c3e013c48008458f0",
+      "blobSha": "b2a1e748172ec7b37ce6b094549e7cf28df10793f25b071c3e013c48008458f0",
+      "worktreeSha": "b2a1e748172ec7b37ce6b094549e7cf28df10793f25b071c3e013c48008458f0",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/value-drift/oracle.stdout.txt",
+      "expected": "b2a1e748172ec7b37ce6b094549e7cf28df10793f25b071c3e013c48008458f0",
+      "blobSha": "b2a1e748172ec7b37ce6b094549e7cf28df10793f25b071c3e013c48008458f0",
+      "worktreeSha": "b2a1e748172ec7b37ce6b094549e7cf28df10793f25b071c3e013c48008458f0",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/value-drift/runtime-core.rows.jsonl",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/value-drift/runtime-core.stdout.txt",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/value-drift/runtime-receiving.rows.jsonl",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/value-drift/runtime-receiving.stdout.txt",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/oracle.rows.jsonl",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/oracle.stderr.txt",
+      "expected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blobSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "worktreeSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/oracle.stdout.txt",
+      "expected": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "blobSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "worktreeSha": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/panel.expectation.json",
+      "expected": "2c12294386319608f85de6a3ac17f7e2f169bf12070f5663f6dd959708794439",
+      "blobSha": "2c12294386319608f85de6a3ac17f7e2f169bf12070f5663f6dd959708794439",
+      "worktreeSha": "2c12294386319608f85de6a3ac17f7e2f169bf12070f5663f6dd959708794439",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/panel.receipts.json",
+      "expected": "853b6611df5fa61b21db6d2b94190181915eb0be80ec278a045a626772893645",
+      "blobSha": "853b6611df5fa61b21db6d2b94190181915eb0be80ec278a045a626772893645",
+      "worktreeSha": "853b6611df5fa61b21db6d2b94190181915eb0be80ec278a045a626772893645",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/panel.verdict.json",
+      "expected": "7da3d21ba2d3ccafa683639b5952907b52506146eff126280fb32532e204d290",
+      "blobSha": "7da3d21ba2d3ccafa683639b5952907b52506146eff126280fb32532e204d290",
+      "worktreeSha": "7da3d21ba2d3ccafa683639b5952907b52506146eff126280fb32532e204d290",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/runtime-core.rows.jsonl",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/runtime-core.stderr.txt",
+      "expected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blobSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "worktreeSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/runtime-core.stdout.txt",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/runtime-receiving.rows.jsonl",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/runtime-receiving.stderr.txt",
+      "expected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blobSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "worktreeSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/runtime-receiving.stdout.txt",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/runtime-core.fresh.jsonl",
+      "expected": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "blobSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "worktreeSha": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/runtime-receiving.fresh.jsonl",
+      "expected": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "blobSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "worktreeSha": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w3-c2-mutants-renewal.json",
+      "expected": "0532e1f28d6edc7f7ec13d7bf0fe13c9a3743c332e5df2755abc96233c1e59bd",
+      "blobSha": "0532e1f28d6edc7f7ec13d7bf0fe13c9a3743c332e5df2755abc96233c1e59bd",
+      "worktreeSha": "0532e1f28d6edc7f7ec13d7bf0fe13c9a3743c332e5df2755abc96233c1e59bd",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w3-c6-mutants.json",
+      "expected": "ee5c37b1694ff27babe56731c73ab988090b2d010c1b74f9a208cb4fb5bbe46d",
+      "blobSha": "ee5c37b1694ff27babe56731c73ab988090b2d010c1b74f9a208cb4fb5bbe46d",
+      "worktreeSha": "ee5c37b1694ff27babe56731c73ab988090b2d010c1b74f9a208cb4fb5bbe46d",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w3-c6-mutants.w2c.json",
+      "expected": "bf5f9a07d8383cef46b84504cf389049444a8a7ccc4bc72b739ca3d9f9c87945",
+      "blobSha": "bf5f9a07d8383cef46b84504cf389049444a8a7ccc4bc72b739ca3d9f9c87945",
+      "worktreeSha": "bf5f9a07d8383cef46b84504cf389049444a8a7ccc4bc72b739ca3d9f9c87945",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w3-c6-mutants.w2c2.json",
+      "expected": "ccb3db70cd273728633ad3c648bedc91dfe9c638b13b94cccf7c6188d3a6ab13",
+      "blobSha": "ccb3db70cd273728633ad3c648bedc91dfe9c638b13b94cccf7c6188d3a6ab13",
+      "worktreeSha": "ccb3db70cd273728633ad3c648bedc91dfe9c638b13b94cccf7c6188d3a6ab13",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w3-c6-mutants.w2c3.json",
+      "expected": "65ede828ba6958d3c00d39c7ed0e70d4812ac72edb544c167c215aa27abfcef7",
+      "blobSha": "65ede828ba6958d3c00d39c7ed0e70d4812ac72edb544c167c215aa27abfcef7",
+      "worktreeSha": "65ede828ba6958d3c00d39c7ed0e70d4812ac72edb544c167c215aa27abfcef7",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w3-c6-mutants.w2c4.json",
+      "expected": "4172306520fe717534a1b7091371e9064a8c98128e656bd625cde5c783c2ea27",
+      "blobSha": "4172306520fe717534a1b7091371e9064a8c98128e656bd625cde5c783c2ea27",
+      "worktreeSha": "4172306520fe717534a1b7091371e9064a8c98128e656bd625cde5c783c2ea27",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w3-c6-mutants.w2c5.json",
+      "expected": "f825d6022acd58a6167b4bfb0ebc5d316a9021a73d914f14cca1fa98d98a5ccc",
+      "blobSha": "f825d6022acd58a6167b4bfb0ebc5d316a9021a73d914f14cca1fa98d98a5ccc",
+      "worktreeSha": "f825d6022acd58a6167b4bfb0ebc5d316a9021a73d914f14cca1fa98d98a5ccc",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w3-c6-mutants.w2c6.json",
+      "expected": "a3c11c1744be9a3b78d866bda30d001fb46d3dcc50356a8b1b10c8223385c536",
+      "blobSha": "a3c11c1744be9a3b78d866bda30d001fb46d3dcc50356a8b1b10c8223385c536",
+      "worktreeSha": "a3c11c1744be9a3b78d866bda30d001fb46d3dcc50356a8b1b10c8223385c536",
+      "tracked": true,
+      "blobMatch": true,
+      "worktreeMatch": true
+    }
+  ]
+}

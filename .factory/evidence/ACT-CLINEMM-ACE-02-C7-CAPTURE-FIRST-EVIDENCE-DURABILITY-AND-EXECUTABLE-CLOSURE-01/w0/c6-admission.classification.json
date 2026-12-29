@@ -1,0 +1,79 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01",
+  "stage": "W0b",
+  "scanner": { "binary": "/opt/homebrew/bin/gitleaks", "version": "8.30.1", "config": "<repo>/.gitleaks.toml" },
+  "redScan": {
+    "reportFile": "c6-admission.scan.redacted.json",
+    "findingCount": 795,
+    "distinctPathCount": 53,
+    "byRule": { "generic-api-key": 795 },
+    "secretMaterialStored": false
+  },
+  "identifierClassification": {
+    "distinctIdentifierCount": 9,
+    "byIdentifier": {
+      "P02_empty_arg": 68,
+      "N10_punctuation_operand": 90,
+      "Q2_faithful_positive": 93,
+      "Q2_lossy_withheld": 75,
+      "Q2_hard_floor_withheld": 6,
+      "Q3_same_invocation": 171,
+      "N09_missing_fact": 103,
+      "F02_neutral_legacy": 86,
+      "F03_negative_arms": 103
+    },
+    "declaredManifestKeyCount": 24,
+    "declaredManifestEntryCount": 113,
+    "inRosterIdentifiers": [
+      "F02_neutral_legacy",
+      "F03_negative_arms",
+      "N09_missing_fact",
+      "N10_punctuation_operand",
+      "P02_empty_arg",
+      "Q2_faithful_positive",
+      "Q2_lossy_withheld",
+      "Q3_same_invocation"
+    ],
+    "outOfRosterIdentifiers": ["Q2_hard_floor_withheld"],
+    "inRosterFindingCount": 789,
+    "outOfRosterFindingCount": 6,
+    "meaning": "Every finding is the default generic-api-key rule firing on a JSON `key` field whose value is an inert ACE-02 panel case name (uppercase/underscore entropy), not a credential."
+  },
+  "outOfRosterProvenance": {
+    "occurrences": [
+      { "identifier": "Q2_hard_floor_withheld", "file": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/c6-oracle.rows.jsonl", "count": 2 },
+      { "identifier": "Q2_hard_floor_withheld", "file": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/c6-oracle.w2c.rows.jsonl", "count": 2 },
+      { "identifier": "Q2_hard_floor_withheld", "file": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/c6-oracle.w2c2.rows.jsonl", "count": 2 }
+    ],
+    "filesAreOracleRowsFiles": true,
+    "emittingArtifact": {
+      "path": "tools/formal-verification/verification/ace02c5.correspondence-harness.dfy",
+      "receiptRecordedSha256": "1ae5039235d795ac5015f3cdca473e82f0a4edef57ed66c5714e22db49ccfbf7",
+      "currentSealedSha256": "837d3691055ddd13a2848377b7fae499a76bd3e0e8370ba367440b3e4816abc5",
+      "note": "The C6 oracle receipt (w2/c6-oracle.receipt.json) binds the harness digest that actually emitted these rows (1ae50392...), which differs from the sealed C6 harness digest (837d3691...). These rows are therefore a C5-vintage oracle emission, not a C6 declared projection."
+    },
+    "c6DiagnosticClassification": {
+      "file": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/gap-diagnostic.verdict.json",
+      "recordedErrors": [
+        "totality: oracle emits undeclared entry Q2_hard_floor_withheld.decision",
+        "totality: oracle emits undeclared entry Q2_hard_floor_withheld.disposition"
+      ],
+      "meaning": "The C6 gap diagnostic ALREADY classified these six rows as an UNDECLARED oracle emission: the C6 manifest declares 24 keys / 113 entries and does not contain Q2_hard_floor_withheld."
+    },
+    "dispositionVocabularySource": {
+      "path": "tools/formal-verification/verification/ace02c5.correspondence-harness.dfy:332",
+      "line": "else if d == DispAsk then \"ask\" else \"never-auto-approve\"",
+      "meaning": "The emitted values (ask / never-auto-approve) are the correspondence harness own disposition rendering; the flagged token is an inert case-name string on a JSON key field, not a credential."
+    },
+    "conclusion": "All six outside-roster occurrences are the inert case identifier Q2_hard_floor_withheld on the JSON `key` field of oracle row records in three frozen C6 oracle rows files, already classified undeclared by the C6 gap diagnostic. Not a credential; no revocation or redaction decision is required."
+  },
+  "controlReceipts": {
+    "repairedC6WithSpecimens": { "reportFile": "ctrl-repaired-c6.redacted.json", "findings": 2, "meaning": "specimen A (different key value in admitted path) and specimen B (credential-shaped api_key adjacent to a recognized row identifier on the same line) were BOTH still reported under the exception" },
+    "baselineC6WithSpecimens": { "reportFile": "ctrl-baseline-c6.redacted.json", "findings": 798, "meaning": "795 baseline + specimen A (1) + specimen B (2: its key identifier AND its api_key value)" },
+    "repairedControls": { "reportFile": "ctrl-repaired-controls.redacted.json", "findings": 2, "rules": ["private-key", "generic-api-key"], "meaning": "specimen C (recognized identifier OUTSIDE the allowed path scope) still reported; specimen D unrelated private-key rule still reported" },
+    "baselineControls": { "reportFile": "ctrl-baseline-controls.redacted.json", "findings": 2, "rules": ["private-key", "generic-api-key"], "meaning": "identical to repaired: the exception newly exempts nothing outside its scope" },
+    "greenFrozenSealOnly": { "reportFile": "c6-admission.green.redacted.json", "findings": 0, "meaning": "after the scoped exception all legitimate admitted C6 artifacts pass" },
+    "transientSpecimensRemoved": true,
+    "sealReverifiedAfterSpecimenRemoval": "222/222 OK (shasum -a 256 -c --status, exit 0)"
+  }
+}
