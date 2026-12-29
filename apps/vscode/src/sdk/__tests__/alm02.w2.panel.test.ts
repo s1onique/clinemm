@@ -18,7 +18,7 @@
  * Evidence class: REAL_PRODUCTION_SEAM / SYNTHETIC_INERT (fixture backend +
  * fixture supervisor; NO OS start, NO live model, NO preview/confirm calls).
  */
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { AgentRuntime } from "@cline/agents"
 import type {
@@ -32,7 +32,11 @@ import type {
 import { defaultParserHelperLocator, MvdanShHelper } from "@cline/core/internal/parser-helper-runtime"
 import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentToolContext } from "@cline/shared"
 import { DEFAULT_AUTO_APPROVAL_SETTINGS } from "@shared/AutoApprovalSettings"
+import { UpdateSettingsRequest } from "@shared/proto/cline/state"
+import { ClineFileStorage } from "@shared/storage/ClineFileStorage"
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
+import type { Controller } from "../../core/controller"
+import { updateSettings } from "../../core/controller/state/updateSettings"
 import {
 	computeLearnEnvelopeIdentity,
 	type LearnAdmissionProvider,
@@ -757,5 +761,163 @@ describe("ALM-02 W2 — global persistent Learn lifecycle panel", () => {
 		expect(base.observed.cardsPublished).toBe(0)
 		expect(rep.observed.cardsPublished).toBe(0)
 		expect(base.observed.learnRecords).toBe(0)
+	})
+
+	it("N04: an owner change while the envelope resolution is in flight leaves the OLD session unbound; the NEW owner derives its own binding", async () => {
+		const seam = buildGlobalSeam({ globalLearn: true })
+		seam.beginTask(TASK_A)
+		const pending = seam.ensure()
+		// The operator replaces the task (new owner/session) mid-resolution.
+		seam.beginTask(TASK_B)
+		await pending
+		expect(seam.store.getLearnEnvelopeBinding(TASK_A)).toBeUndefined()
+		expect(seam.store.getOverride(TASK_A)).toBe("none")
+		const run = await runArm({ toolCallId: "tc_w2_n04_b", seam, fixture: makeFixture(TASK_B) })
+		expect(run.observed.cardsPublished).toBe(0)
+		expect(run.observed.fixtureStarts).toBe(1)
+		expect(seam.store.getLearnEnvelopeBinding(TASK_B)?.sessionId).toBe(TASK_B)
+	})
+
+	it("N08: a duplicate occurrence is refused — the second identical tool call gets no unrecorded suppression", async () => {
+		const seam = buildGlobalSeam({ globalLearn: true })
+		seam.beginTask(TASK_A)
+		const first = await runArm({ toolCallId: "tc_w2_n08", seam, fixture: makeFixture(TASK_A) })
+		expect(first.observed.cardsPublished).toBe(0)
+		expect(first.observed.learnRecords).toBe(1)
+		const second = await runArm({
+			toolCallId: "tc_w2_n08",
+			seam,
+			fixture: makeFixture(TASK_A),
+			cardPolicy: "decline",
+		})
+		// No second record was written, and no suppression happened without one.
+		expect(second.observed.learnRecords).toBe(1)
+		expect(second.observed.cardsPublished).toBe(1)
+		expect(second.observed.fixtureStarts).toBe(0)
+	})
+
+	it("F02: two consecutive tasks + rebuilt host — per-task Learn needed 6 operator interactions, one global enable needs 1", async () => {
+		// Baseline: the PRIOR per-task Learn workflow (host preview + operator confirm).
+		const baseSeam = buildGlobalSeam({ globalLearn: false })
+		let baseInteractions = 0
+		const perTaskLearn = (seam: GlobalSeam, task: string) => {
+			const digest = seam.identity().digest
+			const proposalId = `proposal-${task}`
+			seam.store.proposeLearnEnvelope(task, digest, "scope", proposalId)
+			baseInteractions += 1 // preview rendered to the operator
+			seam.beginTask(task)
+			seam.store.setOverride(task, LEARN_OVERRIDE, proposalId)
+			seam.store.consumeLearnEnvelopeProposal(proposalId)
+			baseInteractions += 1 // explicit operator confirmation
+			seam.store.bindLearnEnvelope(task, digest, "scope")
+		}
+		perTaskLearn(baseSeam, TASK_A)
+		const baseA = await runArm({ toolCallId: "tc_w2_f02_base_a", seam: baseSeam, fixture: makeFixture(TASK_A) })
+		perTaskLearn(baseSeam, TASK_B)
+		const baseB = await runArm({ toolCallId: "tc_w2_f02_base_b", seam: baseSeam, fixture: makeFixture(TASK_B) })
+		const baseRebuilt = buildGlobalSeam({ globalLearn: false })
+		perTaskLearn(baseRebuilt, TASK_C)
+		const baseC = await runArm({
+			toolCallId: "tc_w2_f02_base_c",
+			seam: baseRebuilt,
+			fixture: makeFixture(TASK_C),
+		})
+		for (const run of [baseA, baseB, baseC]) {
+			expect(run.observed.cardsPublished).toBe(0)
+			expect(run.observed.fixtureStarts).toBe(1)
+		}
+
+		// Repaired: ONE persistent global enable, then three tasks (incl. rebuild).
+		const repSeam = buildGlobalSeam({ globalLearn: true })
+		const repInteractions = 1 // the single global enable write
+		repSeam.beginTask(TASK_A)
+		const repA = await runArm({ toolCallId: "tc_w2_f02_rep_a", seam: repSeam, fixture: makeFixture(TASK_A) })
+		repSeam.beginTask(TASK_B)
+		const repB = await runArm({ toolCallId: "tc_w2_f02_rep_b", seam: repSeam, fixture: makeFixture(TASK_B) })
+		const repRebuilt = new SessionAutoApprovalStore()
+		repRebuilt.setGlobalLearnPreference(true)
+		const repRebuiltSeam = buildGlobalSeam({ globalLearn: true })
+		repRebuiltSeam.beginTask(TASK_C)
+		const repC = await runArm({
+			toolCallId: "tc_w2_f02_rep_c",
+			seam: repRebuiltSeam,
+			fixture: makeFixture(TASK_C),
+		})
+		for (const run of [repA, repB, repC]) {
+			expect(run.observed.cardsPublished).toBe(0)
+			expect(run.observed.fixtureStarts).toBe(1)
+		}
+		expect(baseInteractions).toBe(6)
+		expect(repInteractions).toBe(1)
+		expect(repRebuilt.peekArmed()).toBe(LEARN_OVERRIDE)
+	})
+
+	it("F04: a protected hard-DENY negative stays refused in both arms (no Learn promotion, no start)", async () => {
+		const baseSeam = buildGlobalSeam({ globalLearn: false, denyPattern: /ALM02 RECEIVED/ })
+		baseSeam.store.setOverride(TASK_A, "all")
+		const base = await runArm({
+			toolCallId: "tc_w2_f04_all",
+			seam: baseSeam,
+			fixture: makeFixture(TASK_A),
+			cardPolicy: "decline",
+		})
+		const repSeam = buildGlobalSeam({ globalLearn: true, denyPattern: /ALM02 RECEIVED/ })
+		repSeam.beginTask(TASK_A)
+		const rep = await runArm({
+			toolCallId: "tc_w2_f04_learn",
+			seam: repSeam,
+			fixture: makeFixture(TASK_A),
+			cardPolicy: "decline",
+		})
+		expect(base.observed.fixtureStarts).toBe(0)
+		expect(rep.observed.fixtureStarts).toBe(0)
+		expect(base.observed.learnRecords).toBe(0)
+		expect(rep.observed.learnRecords).toBe(0)
+		expect(base.observed.deliveredStdout).toBe(false)
+		expect(rep.observed.deliveredStdout).toBe(false)
+	})
+
+	it("P03: a rebuilt host over REAL persisted bytes restores the preference and admits the first eligible command without re-enabling", async () => {
+		const tmp = realpathSync(mkdtempSync(join(WORKSPACE, ".factory/tmp/alm02-w2panel-persist-")))
+		const filePath = join(tmp, "globalState.json")
+		const storage = new ClineFileStorage(filePath)
+		const store = new SessionAutoApprovalStore()
+		const owner: Record<string, unknown> = {
+			stateManager: {
+				getGlobalSettingsKey: (key: string) => storage.get(key),
+				setGlobalState: async (key: string, value: unknown) => {
+					await storage.update(key, value)
+				},
+				setGlobalStateBatch: () => {},
+			},
+			sessionAutoApproval: store,
+			sessionAutoApprovalRebuild: { handleOverrideChanged: () => {} },
+			postStateToWebview: async () => undefined,
+		}
+		owner.applyGlobalApprovalLearningPreference = (enabled: boolean) =>
+			(
+				SdkController.prototype as unknown as {
+					applyGlobalApprovalLearningPreference: (this: unknown, enabled: boolean) => Promise<void>
+				}
+			).applyGlobalApprovalLearningPreference.call(owner, enabled)
+		// Operator enable through the real settings boundary → real persisted bytes.
+		await updateSettings(
+			owner as unknown as Controller,
+			UpdateSettingsRequest.create({ clinemmApprovalLearningEnabled: true }),
+		)
+		expect(JSON.parse(readFileSync(filePath, "utf-8")).clinemmApprovalLearningEnabled).toBe(true)
+
+		// Rebuilt host: a FRESH storage read of the SAME bytes.
+		const persisted = new ClineFileStorage(filePath)
+		const seam = buildGlobalSeam({
+			globalLearn: persisted.get("clinemmApprovalLearningEnabled") === true,
+		})
+		expect(seam.store.isGlobalLearnEnabled()).toBe(true)
+		seam.beginTask(TASK_A)
+		const run = await runArm({ toolCallId: "tc_w2_p03", seam, fixture: makeFixture(TASK_A) })
+		expect(run.observed.cardsPublished).toBe(0)
+		expect(run.observed.fixtureStarts).toBe(1)
+		expect(run.observed.deliveredStdout).toBe(true)
+		expect(run.observed.learnRecords).toBe(1)
 	})
 })

@@ -180,4 +180,63 @@ describe("ALM-02 W1 — durable global preference round-trip", () => {
 		second.store.setGlobalLearnPreference(second.stateManager.getGlobalSettingsKey(SETTING_KEY) === true)
 		expect(second.store.isGlobalLearnEnabled()).toBe(false)
 	})
+
+	it("D5 (W2-N09): a failed durable write never reports the preference as enabled", async () => {
+		const storage = new ClineFileStorage(filePath)
+		const store = new SessionAutoApprovalStore()
+		const stateManager = {
+			getGlobalSettingsKey: (key: string) => storage.get(key),
+			setGlobalState: vi.fn(async () => {
+				throw new Error("durable write failed")
+			}),
+			setGlobalStateBatch: vi.fn(),
+		}
+		const registered = { handleOverrideChanged: vi.fn() }
+		const owner: Record<string, unknown> = {
+			stateManager,
+			sessionAutoApproval: store,
+			sessionAutoApprovalRebuild: registered,
+			postStateToWebview: vi.fn(async () => undefined),
+		}
+		owner.applyGlobalApprovalLearningPreference = (enabled: boolean) =>
+			(
+				SdkController.prototype as unknown as {
+					applyGlobalApprovalLearningPreference: (this: unknown, enabled: boolean) => Promise<void>
+				}
+			).applyGlobalApprovalLearningPreference.call(owner, enabled)
+
+		await updateSettings(owner as unknown as Controller, UpdateSettingsRequest.create({ [SETTING_KEY]: true })).catch(
+			() => undefined,
+		)
+
+		// Fail closed: nothing persisted, the live store is NOT enabled, and a
+		// fresh owner over those bytes is also disabled.
+		expect(stateManager.setGlobalState).toHaveBeenCalled()
+		expect(storage.get(SETTING_KEY)).toBeUndefined()
+		expect(store.isGlobalLearnEnabled()).toBe(false)
+		const restored = new SessionAutoApprovalStore()
+		const fresh = new ClineFileStorage(filePath)
+		restored.setGlobalLearnPreference(fresh.get(SETTING_KEY) === true)
+		expect(restored.isGlobalLearnEnabled()).toBe(false)
+		expect(restored.peekArmed()).toBe("none")
+	})
+
+	it("D6 (W2-N02): non-boolean text never enables the preference through either ingress", async () => {
+		// Store ingress: a model-shaped truthy string is NOT boolean true.
+		const store = new SessionAutoApprovalStore()
+		store.setGlobalLearnPreference("true" as unknown as boolean)
+		expect(store.isGlobalLearnEnabled()).toBe(false)
+		store.setGlobalLearnPreference(1 as unknown as boolean)
+		expect(store.isGlobalLearnEnabled()).toBe(false)
+
+		// Settings boundary: a non-boolean wire value persists the fail-closed
+		// value (false), never an enabled preference.
+		const first = buildOwner(filePath)
+		await updateSettings(
+			first.owner as unknown as Controller,
+			UpdateSettingsRequest.create({ [SETTING_KEY]: "true" as unknown as boolean }),
+		)
+		expect(first.storage.get(SETTING_KEY)).toBe(false)
+		expect(first.store.isGlobalLearnEnabled()).toBe(false)
+	})
 })
