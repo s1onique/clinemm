@@ -1,0 +1,63 @@
+{
+  "schema": "twl-tac01-correspondence-roster/1",
+  "act": "ACT-CLINEMM-TWL-TAC-01-C4",
+  "child": "c4-correspondence",
+  "frozen": "This roster is FROZEN before execution. Both the compiled Dafny oracle and the production collector must emit EXACTLY these case ids with EXACTLY the declared canonical fields; the comparator rejects missing, extra, duplicate, reordered-identity or wrong-valued rows.",
+  "classes": {
+    "scope": ["applicability", "source", "checks"],
+    "ownership": ["applicability", "source", "bindingLive"],
+    "restore": ["applicability", "source", "checks"],
+    "answer": ["answerResolved", "conditionAuthorized"],
+    "cause": ["cause"]
+  },
+  "tokenVocabulary": {
+    "applicability": ["UNESTABLISHED", "ANSWER_ONLY", "READ_ONLY", "ENGINEERING"],
+    "source": ["operator_task_scope", "host_task_authorization", "unestablished_default"],
+    "checks": ["0", "2"],
+    "bindingLive": ["true", "false"],
+    "answerResolved": ["true", "false"],
+    "conditionAuthorized": ["true", "false"],
+    "cause": ["unavailable", "operator_interruption", "execution_stagnation_exhausted", "completion_hold_dead_end"]
+  },
+  "cases": [
+    { "id": "C4_01_ORDINARY_NO_COMMAND", "class": "scope", "covers": ["E01", "F01"] },
+    { "id": "C4_02_EXPLICIT_ANSWER_ONLY", "class": "scope", "covers": ["E02", "F01"] },
+    { "id": "C4_03_READ_ONLY_INQUIRY", "class": "scope", "covers": ["E03", "F01"] },
+    { "id": "C4_04_OPERATOR_ENGINEERING", "class": "scope", "covers": ["E04", "F01"] },
+    { "id": "C4_05_HOST_ENGINEERING", "class": "scope", "covers": ["E04", "F01"] },
+    { "id": "C4_06_UNKNOWN_TOKEN", "class": "scope", "covers": ["E06", "F01"] },
+    { "id": "C4_26_CONFLICT_ANSWER_ONLY_WITH_HOST_MANDATE", "class": "scope", "covers": ["E05", "E06", "F01"] },
+    { "id": "C4_27_CONFLICT_READ_ONLY_WITH_HOST_MANDATE", "class": "scope", "covers": ["E05", "E06", "F01"] },
+    { "id": "C4_07_ONE_GRANT_ONE_REQUEST", "class": "ownership", "covers": ["F01", "E04"] },
+    { "id": "C4_08_STALE_EQUAL_VALUED_OWNER_RELEASE", "class": "ownership", "covers": ["F01", "E11"] },
+    { "id": "C4_09_OWNERLESS_RELEASE", "class": "ownership", "covers": ["F01", "E11"] },
+    { "id": "C4_10_VALID_OWNED_RELEASE", "class": "ownership", "covers": ["F01", "E11"] },
+    { "id": "C4_11_RESTORE_CONSERVES_SCOPE", "class": "restore", "covers": ["F01", "E11"] },
+    { "id": "C4_12_RESTORE_MISSING_FAILS_CLOSED", "class": "restore", "covers": ["F01", "E11"] },
+    { "id": "C4_13_RESTORE_IMPOSSIBLE_KIND_SOURCE", "class": "restore", "covers": ["F01", "E11"] },
+    { "id": "C4_14_FRESH_NEW_OCCURRENCE_OWN_SCOPE", "class": "restore", "covers": ["F01", "E11"] },
+    { "id": "C4_15_ACCEPTED_DELIVERY", "class": "answer", "covers": ["F03", "F04", "E07"] },
+    { "id": "C4_16_UNACCEPTED_INTERMEDIATE", "class": "answer", "covers": ["F03", "E07"] },
+    { "id": "C4_17_EMPTY_ANSWER", "class": "answer", "covers": ["F03", "E07"] },
+    { "id": "C4_18_SUPERSEDED_CANDIDATE", "class": "answer", "covers": ["F03", "E07"] },
+    { "id": "C4_19_WRONG_EPOCH", "class": "answer", "covers": ["F03", "E07"] },
+    { "id": "C4_20_WRONG_OCCURRENCE", "class": "answer", "covers": ["F03", "E07"] },
+    { "id": "C4_21_FOREIGN_OWNER", "class": "answer", "covers": ["F03", "E07"] },
+    { "id": "C4_22_NO_CANDIDATE", "class": "answer", "covers": ["F03", "E07"] },
+    { "id": "C4_23_TRANSCRIPT_NOT_ARTIFACT_EVIDENCE", "class": "answer", "covers": ["F04", "E07"] },
+    { "id": "C4_24_TRANSCRIPT_NOT_MACHINE_EVIDENCE", "class": "answer", "covers": ["F04", "E07"] },
+    { "id": "C4_25_TRANSCRIPT_NOT_ENGINEERING_EVIDENCE", "class": "answer", "covers": ["F04", "E07"] },
+    { "id": "C4_29_APPLIED_TWL_COMPLETION_DEAD_END", "class": "cause", "covers": ["F05", "E08"] },
+    { "id": "C4_30_REQUESTED_ONLY_NOT_APPLIED", "class": "cause", "covers": ["F05", "E09"] },
+    { "id": "C4_31_WRONG_STOP_AUTHORITY", "class": "cause", "covers": ["F05", "E09"] },
+    { "id": "C4_32_MISSING_CANONICAL_PREFIX", "class": "cause", "covers": ["F05", "E09"] },
+    { "id": "C4_33_UNKNOWN_STOP_EVIDENCE", "class": "cause", "covers": ["F05", "E09"] },
+    { "id": "C4_34_OPERATOR_INTERRUPTION", "class": "cause", "covers": ["F05", "E09"] },
+    { "id": "C4_35_EXECUTION_STAGNATION", "class": "cause", "covers": ["F05", "E09"] }
+  ],
+  "declaredBoundary": {
+    "settlementPredicates": "CanSettle (dependenciesSettled / actorAuthorized / revisionExact), C10/PublicationRows and the telemetry differential are model-level predicates whose production counterparts are the Elm/kernel settlement authority, not a single exported TS function; they are discharged by the F04/F06/F07 lemmas, the TAC-M07..M12 mutants and the connected E01-E12 witnesses.",
+    "epoch": "The model epoch field has no separate production field on TWLAnswerOccurrenceObservation; the production occurrence identity carries it, so the production case for C4_19_WRONG_EPOCH names a different occurrence identity (occ-7@e5 vs occ-7@e4).",
+    "cause": "The model CauseOf returns 0..3; the production classifier returns the canonical tokens unavailable|operator_interruption|execution_stagnation_exhausted|completion_hold_dead_end."
+  }
+}

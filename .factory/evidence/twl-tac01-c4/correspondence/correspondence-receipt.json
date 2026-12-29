@@ -1,0 +1,481 @@
+{
+  "schema": "twl-tac01-correspondence-receipt/1",
+  "act": "ACT-CLINEMM-TWL-TAC-01-C4",
+  "child": "c4-correspondence",
+  "ok": true,
+  "identity": {
+    "model": "8a3abac6b8e65b547ac9f986302907acd03608fa455d68cca9c3eb77dffd19e4",
+    "harness": "308fd7b9a9f569c7f7926b473e6d4b23c2f10306759da38cc7c4a171dad909ba",
+    "oracle": "04eb648f76bd599836d2b45b512fd0c72ad8f9c146682e174d453d48a16a1a28",
+    "collector": "f30af8331136688bf84f36564fa1c19611011e2d3afe3f5dcf7c192cac7ffb54",
+    "comparator": "b6cb11e7a99e194d8a517f893514b0fe0dc873fa8fb2a70ac46a3597aad0ccfc",
+    "roster": "958bc2b0027660995a37065adcffc0116dc240695e643d36664338dcc2a20286",
+    "head": "5b274af03f3bf280ef9546d00ec801116cb7453a",
+    "tree": "27fa60ef045173fa25d85e7bed239578e72a7a79"
+  },
+  "identityControls": {
+    "N06_swapped": {
+      "ok": false,
+      "violations": [
+        {
+          "code": "IDENTITY_MISMATCH",
+          "detail": "model:308fd7b9a9f569c7f7926b473e6d4b23c2f10306759da38cc7c4a171dad909ba!=8a3abac6b8e65b547ac9f986302907acd03608fa455d68cca9c3eb77dffd19e4"
+        },
+        {
+          "code": "IDENTITY_MISMATCH",
+          "detail": "harness:8a3abac6b8e65b547ac9f986302907acd03608fa455d68cca9c3eb77dffd19e4!=308fd7b9a9f569c7f7926b473e6d4b23c2f10306759da38cc7c4a171dad909ba"
+        }
+      ]
+    },
+    "N06_stale": {
+      "ok": false,
+      "violations": [
+        {
+          "code": "IDENTITY_MISMATCH",
+          "detail": "oracle:0000000000000000000000000000000000000000000000000000000000000000!=04eb648f76bd599836d2b45b512fd0c72ad8f9c146682e174d453d48a16a1a28"
+        }
+      ]
+    }
+  },
+  "counts": {
+    "roster": 34,
+    "oracleRows": 34,
+    "producerRows": 34,
+    "controls": 16
+  },
+  "exitCodes": {
+    "oracle": 0,
+    "producer": 0
+  },
+  "verdict": {
+    "ok": true,
+    "violations": []
+  },
+  "controls": [
+    {
+      "id": "N01a",
+      "intent": "missing case is rejected at the roster-set predicate",
+      "mutation": "remove C4_01_ORDINARY_NO_COMMAND from the producer stream",
+      "expectedCode": "MISSING_CASE",
+      "expectedCaseId": "C4_01_ORDINARY_NO_COMMAND",
+      "rejected": true,
+      "matchedIntendedPredicate": true,
+      "violations": [
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_01_ORDINARY_NO_COMMAND",
+          "detail": "producer"
+        }
+      ]
+    },
+    {
+      "id": "N01b",
+      "intent": "extra unknown case is rejected",
+      "mutation": "append C4_99_FORGED to the producer stream",
+      "expectedCode": "EXTRA_CASE",
+      "expectedCaseId": "C4_99_FORGED",
+      "rejected": true,
+      "matchedIntendedPredicate": true,
+      "violations": [
+        {
+          "code": "EXTRA_CASE",
+          "caseId": "C4_99_FORGED",
+          "detail": "producer"
+        }
+      ]
+    },
+    {
+      "id": "N02",
+      "intent": "duplicate case identity is rejected",
+      "mutation": "duplicate the C4_01 row",
+      "expectedCode": "DUPLICATE_CASE",
+      "expectedCaseId": "C4_01_ORDINARY_NO_COMMAND",
+      "rejected": true,
+      "matchedIntendedPredicate": true,
+      "violations": [
+        {
+          "code": "DUPLICATE_CASE",
+          "caseId": "C4_01_ORDINARY_NO_COMMAND",
+          "detail": "producer"
+        }
+      ]
+    },
+    {
+      "id": "N03",
+      "intent": "same-length wrong value is rejected at the value predicate",
+      "mutation": "checks 0 -> 2 on C4_01 (identical length)",
+      "expectedCode": "VALUE_MISMATCH",
+      "expectedCaseId": "C4_01_ORDINARY_NO_COMMAND",
+      "rejected": true,
+      "matchedIntendedPredicate": true,
+      "violations": [
+        {
+          "code": "VALUE_MISMATCH",
+          "caseId": "C4_01_ORDINARY_NO_COMMAND",
+          "detail": "checks:0!=2"
+        }
+      ]
+    },
+    {
+      "id": "N04a",
+      "intent": "wrong owner admitted (foreign owner reported resolved)",
+      "mutation": "C4_21_FOREIGN_OWNER answerResolved -> true",
+      "expectedCode": "VALUE_MISMATCH",
+      "expectedCaseId": "C4_21_FOREIGN_OWNER",
+      "rejected": true,
+      "matchedIntendedPredicate": true,
+      "violations": [
+        {
+          "code": "VALUE_MISMATCH",
+          "caseId": "C4_21_FOREIGN_OWNER",
+          "detail": "answerResolved:false!=true"
+        }
+      ]
+    },
+    {
+      "id": "N04b",
+      "intent": "wrong epoch admitted",
+      "mutation": "C4_19_WRONG_EPOCH answerResolved -> true",
+      "expectedCode": "VALUE_MISMATCH",
+      "expectedCaseId": "C4_19_WRONG_EPOCH",
+      "rejected": true,
+      "matchedIntendedPredicate": true,
+      "violations": [
+        {
+          "code": "VALUE_MISMATCH",
+          "caseId": "C4_19_WRONG_EPOCH",
+          "detail": "answerResolved:false!=true"
+        }
+      ]
+    },
+    {
+      "id": "N04c",
+      "intent": "wrong condition admitted (transcript discharging an artifact condition)",
+      "mutation": "C4_23_TRANSCRIPT_NOT_ARTIFACT_EVIDENCE conditionAuthorized -> true",
+      "expectedCode": "VALUE_MISMATCH",
+      "expectedCaseId": "C4_23_TRANSCRIPT_NOT_ARTIFACT_EVIDENCE",
+      "rejected": true,
+      "matchedIntendedPredicate": true,
+      "violations": [
+        {
+          "code": "VALUE_MISMATCH",
+          "caseId": "C4_23_TRANSCRIPT_NOT_ARTIFACT_EVIDENCE",
+          "detail": "conditionAuthorized:false!=true"
+        }
+      ]
+    },
+    {
+      "id": "N05a",
+      "intent": "empty producer is rejected",
+      "mutation": "empty producer stream, exit 0",
+      "expectedCode": "EMPTY_PRODUCER",
+      "rejected": true,
+      "matchedIntendedPredicate": true,
+      "violations": [
+        {
+          "code": "EMPTY_PRODUCER"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_01_ORDINARY_NO_COMMAND",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_02_EXPLICIT_ANSWER_ONLY",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_03_READ_ONLY_INQUIRY",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_04_OPERATOR_ENGINEERING",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_05_HOST_ENGINEERING",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_06_UNKNOWN_TOKEN",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_26_CONFLICT_ANSWER_ONLY_WITH_HOST_MANDATE",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_27_CONFLICT_READ_ONLY_WITH_HOST_MANDATE",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_07_ONE_GRANT_ONE_REQUEST",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_08_STALE_EQUAL_VALUED_OWNER_RELEASE",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_09_OWNERLESS_RELEASE",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_10_VALID_OWNED_RELEASE",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_11_RESTORE_CONSERVES_SCOPE",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_12_RESTORE_MISSING_FAILS_CLOSED",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_13_RESTORE_IMPOSSIBLE_KIND_SOURCE",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_14_FRESH_NEW_OCCURRENCE_OWN_SCOPE",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_15_ACCEPTED_DELIVERY",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_16_UNACCEPTED_INTERMEDIATE",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_17_EMPTY_ANSWER",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_18_SUPERSEDED_CANDIDATE",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_19_WRONG_EPOCH",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_20_WRONG_OCCURRENCE",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_21_FOREIGN_OWNER",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_22_NO_CANDIDATE",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_23_TRANSCRIPT_NOT_ARTIFACT_EVIDENCE",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_24_TRANSCRIPT_NOT_MACHINE_EVIDENCE",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_25_TRANSCRIPT_NOT_ENGINEERING_EVIDENCE",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_29_APPLIED_TWL_COMPLETION_DEAD_END",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_30_REQUESTED_ONLY_NOT_APPLIED",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_31_WRONG_STOP_AUTHORITY",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_32_MISSING_CANONICAL_PREFIX",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_33_UNKNOWN_STOP_EVIDENCE",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_34_OPERATOR_INTERRUPTION",
+          "detail": "producer"
+        },
+        {
+          "code": "MISSING_CASE",
+          "caseId": "C4_35_EXECUTION_STAGNATION",
+          "detail": "producer"
+        }
+      ]
+    },
+    {
+      "id": "N05b",
+      "intent": "failed producer exit is rejected",
+      "mutation": "producer exit 1 with the good stream",
+      "expectedCode": "PRODUCER_FAILED",
+      "rejected": true,
+      "matchedIntendedPredicate": true,
+      "violations": [
+        {
+          "code": "PRODUCER_FAILED",
+          "detail": "1"
+        }
+      ]
+    },
+    {
+      "id": "N07a",
+      "intent": "forged engineering grant is rejected",
+      "mutation": "C4_01_ORDINARY_NO_COMMAND applicability -> ENGINEERING",
+      "expectedCode": "VALUE_MISMATCH",
+      "expectedCaseId": "C4_01_ORDINARY_NO_COMMAND",
+      "rejected": true,
+      "matchedIntendedPredicate": true,
+      "violations": [
+        {
+          "code": "VALUE_MISMATCH",
+          "caseId": "C4_01_ORDINARY_NO_COMMAND",
+          "detail": "applicability:UNESTABLISHED!=ENGINEERING"
+        }
+      ]
+    },
+    {
+      "id": "N07b",
+      "intent": "forged applied stop (wrong-authority evidence reported as the dead-end cause)",
+      "mutation": "C4_31_WRONG_STOP_AUTHORITY cause -> completion_hold_dead_end",
+      "expectedCode": "VALUE_MISMATCH",
+      "expectedCaseId": "C4_31_WRONG_STOP_AUTHORITY",
+      "rejected": true,
+      "matchedIntendedPredicate": true,
+      "violations": [
+        {
+          "code": "VALUE_MISMATCH",
+          "caseId": "C4_31_WRONG_STOP_AUTHORITY",
+          "detail": "cause:unavailable!=completion_hold_dead_end"
+        }
+      ]
+    },
+    {
+      "id": "N07c",
+      "intent": "forged accepted answer with no candidate",
+      "mutation": "C4_22_NO_CANDIDATE answerResolved -> true",
+      "expectedCode": "VALUE_MISMATCH",
+      "expectedCaseId": "C4_22_NO_CANDIDATE",
+      "rejected": true,
+      "matchedIntendedPredicate": true,
+      "violations": [
+        {
+          "code": "VALUE_MISMATCH",
+          "caseId": "C4_22_NO_CANDIDATE",
+          "detail": "answerResolved:false!=true"
+        }
+      ]
+    },
+    {
+      "id": "N07d",
+      "intent": "early qualification badge (automatic check on an answer-only conflict case)",
+      "mutation": "C4_26_CONFLICT_ANSWER_ONLY_WITH_HOST_MANDATE checks 0 -> 2",
+      "expectedCode": "VALUE_MISMATCH",
+      "expectedCaseId": "C4_26_CONFLICT_ANSWER_ONLY_WITH_HOST_MANDATE",
+      "rejected": true,
+      "matchedIntendedPredicate": true,
+      "violations": [
+        {
+          "code": "VALUE_MISMATCH",
+          "caseId": "C4_26_CONFLICT_ANSWER_ONLY_WITH_HOST_MANDATE",
+          "detail": "checks:0!=2"
+        }
+      ]
+    },
+    {
+      "id": "N08a",
+      "intent": "stale restored binding admitted (impossible kind/source record restoring a grant)",
+      "mutation": "C4_13_RESTORE_IMPOSSIBLE_KIND_SOURCE applicability -> ENGINEERING",
+      "expectedCode": "VALUE_MISMATCH",
+      "expectedCaseId": "C4_13_RESTORE_IMPOSSIBLE_KIND_SOURCE",
+      "rejected": true,
+      "matchedIntendedPredicate": true,
+      "violations": [
+        {
+          "code": "VALUE_MISMATCH",
+          "caseId": "C4_13_RESTORE_IMPOSSIBLE_KIND_SOURCE",
+          "detail": "applicability:UNESTABLISHED!=ENGINEERING"
+        }
+      ]
+    },
+    {
+      "id": "N08b",
+      "intent": "failed restore minting a fresh grant",
+      "mutation": "C4_12_RESTORE_MISSING_FAILS_CLOSED applicability -> ENGINEERING",
+      "expectedCode": "VALUE_MISMATCH",
+      "expectedCaseId": "C4_12_RESTORE_MISSING_FAILS_CLOSED",
+      "rejected": true,
+      "matchedIntendedPredicate": true,
+      "violations": [
+        {
+          "code": "VALUE_MISMATCH",
+          "caseId": "C4_12_RESTORE_MISSING_FAILS_CLOSED",
+          "detail": "applicability:UNESTABLISHED!=ENGINEERING"
+        }
+      ]
+    },
+    {
+      "id": "N08c",
+      "intent": "owned release reported as still live (stale binding admitted)",
+      "mutation": "C4_10_VALID_OWNED_RELEASE bindingLive -> true",
+      "expectedCode": "VALUE_MISMATCH",
+      "expectedCaseId": "C4_10_VALID_OWNED_RELEASE",
+      "rejected": true,
+      "matchedIntendedPredicate": true,
+      "violations": [
+        {
+          "code": "VALUE_MISMATCH",
+          "caseId": "C4_10_VALID_OWNED_RELEASE",
+          "detail": "bindingLive:false!=true"
+        }
+      ]
+    }
+  ],
+  "sha256": {
+    "oracleStream": "a023f339a88ebf18b0a05add6fa465e75ce9573932c1ef653903babdac553e72",
+    "producerStream": "a023f339a88ebf18b0a05add6fa465e75ce9573932c1ef653903babdac553e72"
+  }
+}

@@ -37,12 +37,18 @@ module TwlTac01TaskApplicability {
 
   // THE AUTHORITATIVE RESOLVER. Only a positive per-request field can yield
   // ENGINEERING; an absent request yields UNESTABLISHED.
+  //
+  // PRECEDENCE (frozen, matches the production shared resolver
+  // resolveTaskApplicability): 1. the operator's explicit per-task scope choice;
+  // 2. a trusted host engineering task authorization; 3. UNESTABLISHED.
+  // An operator's explicit ANSWER_ONLY/READ_ONLY is NEVER overridden by a host
+  // engineering authorization — the operator's own choice governs.
   function Resolve(r: Request): ApplicabilityDecision {
-    if r.hostAuth then ApplicabilityDecision(Engineering, HostTaskAuthorization)
-    else
-      match r.operatorScope
-      case Just(k) => ApplicabilityDecision(k, OperatorTaskScope)
-      case Nothing => ApplicabilityDecision(Unestablished, UnestablishedDefault)
+    match r.operatorScope
+    case Just(k) => ApplicabilityDecision(k, OperatorTaskScope)
+    case Nothing =>
+      if r.hostAuth then ApplicabilityDecision(Engineering, HostTaskAuthorization)
+      else ApplicabilityDecision(Unestablished, UnestablishedDefault)
   }
 
   // The one legal kind <=> source relation (the restore validation predicate).
