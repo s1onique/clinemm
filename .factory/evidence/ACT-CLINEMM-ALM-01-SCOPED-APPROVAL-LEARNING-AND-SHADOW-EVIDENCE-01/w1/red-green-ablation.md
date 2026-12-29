@@ -95,9 +95,16 @@ Test Files  1 passed (1)
    friction baseline.
 2. **No second one-site ablation** on the pre-arm refusal site (`setOverride`); only the
    generation-fence site was ablated with a byte-identical restore.
-3. **Typecheck / repository-hygiene gates were not run** on the committed subject
-   (`verify:sdk-artifact-freshness`, full `apps/vscode check-types` with proto regeneration,
-   `repository-hygiene`, `extension-typecheck`).
+3. **Gates — now RUN and host-verified, and one of them found a real defect in this delivery.**
+   `repository-hygiene` exit 0 (host receipt `executable-evidence:cmd_my8ru14z1u8i8sj6`) and full
+   canonical `apps/vscode check-types` exit 0 (host receipt `executable-evidence:cmd_my8ryefq0yvzntbq`)
+   on clean committed subject `241866fca`. The FIRST `check-types` run failed (exit 2) because this
+   ACT's type widening broke the shared AA-01-C3 seam fixture
+   `src/sdk/__tests__/fixtures/aa01-c3-c3-c2-host-response-seam.ts`, which re-declared the override
+   vocabulary locally as `"none" | "all"` (TS2322 at 427,4 / 437,4 / 1028,46). Repaired in commit
+   `241866fca` by pointing the fixture at the single `SessionAutoApprovalOverride` type (types only,
+   one file, 11/11 lines), then re-verified. STILL NOT RUN: `verify:sdk-artifact-freshness`
+   (`@cline/core` declaration/runtime freshness per C8-B1) — the honest residual on the freshness axis.
 
 ## Relevant incumbent fact discovered (carried into W2)
 

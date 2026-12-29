@@ -26,8 +26,33 @@ decision**: on its own it can only ever *observe*, and no observer was built eit
 | `alm-formal` (W5) | never started | No additive ALM Dafny contract (L1–L10), no `dafny verify`/`audit`/`run` receipts, no M01–M12 mutants. |
 | `alm-correspondence` (W5) | never started | No frozen manifest, no strict comparator, no E/V/T roster, no sensitivity controls or guard ablations. |
 | `alm-seal` (W6) | never started | No focused incumbent test roster, no full `apps/vscode check-types` with proto regeneration, no committed gates, no SHA256SUMS seal over a full evidence set. |
-| `repository-hygiene` | not run | Never verified on the committed subject. |
-| `extension-typecheck` | not run | Never verified on the committed subject. |
+| `repository-hygiene` | **VERIFIED (host)** | `bun factory/scripts/check-repository-hygiene.ts` exit 0: "repository-root hygiene gate PASS: 30422 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths (committed tree blobs=30421, tree entries=35044)". Host receipt `executable-evidence:cmd_my8ru14z1u8i8sj6`. |
+| `extension-typecheck` | **VERIFIED (host)** | Canonical `bun run check-types` in `apps/vscode` exit 0 (proto regeneration of 25 proto files + `bunx tsc --noEmit` + `check-types:compat` + `check-types:webview`) on clean committed subject `241866fca`. Host receipt `executable-evidence:cmd_my8ryefq0yvzntbq`. **The first run FAILED and forced a real repair** — see below. |
+
+## The typecheck gate found a real defect in the W1 delivery (repaired)
+
+The first canonical `bun run check-types` run **failed (exit 2)** on the committed W1 subject, and the
+failure was caused by this ACT's own type widening — not by pre-existing drift:
+
+```
+src/sdk/__tests__/fixtures/aa01-c3-c3-c2-host-response-seam.ts(427,4): error TS2322:
+  Type 'SessionAutoApprovalOverride' is not assignable to type '"none" | "all"'.
+    Type '"all-learn"' is not assignable to type '"none" | "all"'.
+  (the same TS2322 repeats at 437,4 and 1028,46)
+```
+
+The shared AA-01-C3 seam fixture re-declared the override vocabulary locally (`"none" | "all"` in its
+authority-write observer, its `setOverride` wrapper, its `driveSessionAutoApprovalOverride` drive
+helper, `SdkController.prototype.setSessionAutoApprovalOverride` proxy signature and its
+`boundOverride()` reader). Widening the store's type therefore broke three assignments in that
+fixture. Repaired in commit `241866fca` by making the fixture use the single authoritative
+`SessionAutoApprovalOverride` type (11 insertions / 11 deletions, one file, no behaviour change —
+types only), then `bun run check-types` was re-run on the clean committed subject and exited 0, and
+`repository-hygiene` was re-verified on the same clean tree.
+
+This is recorded because it is the ACT's own thesis in miniature: a partial type widening silently
+narrowed downstream, and only the full canonical gate (not a partial `tsc`) exposed it.
+
 
 ## Why the branch was not forced
 
@@ -73,7 +98,7 @@ the ACT and was not taken.
 
 | Axis | Status |
 | --- | --- |
-| SOURCE_QUALIFICATION | **PARTIAL** — W1 implementation committed and green on the committed subject; no typecheck/hygiene gate verdict. |
+| SOURCE_QUALIFICATION | **PARTIAL (source-qualified for W1 only)** — W1 implementation committed and green on the committed subject; `repository-hygiene` and full canonical `apps/vscode check-types` (proto regen + all legs) both exit 0 and host-verified on clean committed subject `241866fca`, after the typecheck forced a real repair of the shared seam fixture. **Not** a D1 qualification: W2–W5 do not exist, and `verify:sdk-artifact-freshness` was not run. |
 | PAIRED_EFFECTIVENESS | **NOT_MEASURED** — no Enforce/Learn pair captured. |
 | LIVE | **NO** — no live model/billing calls made. |
 | MODEL_ADOPTION | **NONE** — no model or MCP content influenced any consent decision; consent is operator-only and the store refuses the pre-arm shape. |
