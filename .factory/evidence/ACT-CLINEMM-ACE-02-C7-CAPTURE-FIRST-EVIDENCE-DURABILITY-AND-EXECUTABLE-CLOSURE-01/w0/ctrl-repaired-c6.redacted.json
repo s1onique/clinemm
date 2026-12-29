@@ -1,0 +1,42 @@
+[
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 1,
+  "EndLine": 1,
+  "StartColumn": 25,
+  "EndColumn": 63,
+  "Match": "api_key\":\"REDACTED\"",
+  "Secret": "REDACTED",
+  "File": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w0-c7-control-b.jsonl",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 4.735926,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w0-c7-control-b.jsonl:generic-api-key:1"
+ },
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 1,
+  "EndLine": 1,
+  "StartColumn": 3,
+  "EndColumn": 39,
+  "Match": "key\":\"REDACTED\"",
+  "Secret": "REDACTED",
+  "File": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w0-c7-control-a.jsonl",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 4.9068904,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w0-c7-control-a.jsonl:generic-api-key:1"
+ }
+]

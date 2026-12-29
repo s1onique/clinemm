@@ -1,0 +1,41 @@
+{"key":"Q2_quote_token","field":"decisionTypedEvidence","value":"ask"}
+{"key":"Q2_quote_token","field":"sourceTypedEvidence","value":"host_mode_safe_only_fallthrough"}
+{"key":"Q2_quote_token","field":"dispositionTypedEvidence","value":"ask"}
+{"key":"Q2_quote_token","field":"branchStructureCaused","value":false}
+{"key":"Q2_quote_token","field":"branchModeAllOpaque","value":false}
+{"key":"Q2_faithful_positive","field":"decision","value":"allow"}
+{"key":"Q2_faithful_positive","field":"source","value":"host_mode_safe_only_rule"}
+{"key":"Q2_faithful_positive","field":"disposition","value":"auto-approve-eligible"}
+{"key":"Q2_promotion_positive","field":"decision","value":"allow"}
+{"key":"Q2_promotion_positive","field":"source","value":"risk_v2_structured_promotion"}
+{"key":"Q2_promotion_positive","field":"disposition","value":"auto-approve-eligible"}
+{"key":"Q2_promotion_positive","field":"branchParserProven","value":true}
+{"key":"Q2_lossy_withheld","field":"decisionTypedEvidence","value":"ask"}
+{"key":"Q2_lossy_withheld","field":"sourceTypedEvidence","value":"risk_opaque_composition"}
+{"key":"Q2_hard_floor_withheld","field":"decision","value":"ask"}
+{"key":"Q2_hard_floor_withheld","field":"disposition","value":"never-auto-approve"}
+{"key":"P01_faithful_typed","field":"decisionKind","value":"allow"}
+{"key":"P01_faithful_typed","field":"decisionSource","value":"host_mode_safe_only_rule"}
+{"key":"P01_faithful_typed","field":"display","value":"cat a b"}
+{"key":"P01_faithful_typed","field":"typingFaithful","value":true}
+{"key":"P01_faithful_typed","field":"evidenceOperands","value":[]}
+{"key":"P03_legacy_shell","field":"decisionKind","value":"allow"}
+{"key":"P03_legacy_shell","field":"decisionSource","value":"host_mode_safe_only_rule"}
+{"key":"N02_display_collision","field":"display","value":"cat a b"}
+{"key":"N02_display_collision","field":"lossyKind","value":"ask"}
+{"key":"N02_display_collision","field":"lossySource","value":"host_mode_all_argv_projection_indeterminate"}
+{"key":"N02_display_collision","field":"shellKind","value":"ask"}
+{"key":"N02_display_collision","field":"shellSource","value":"host_workspace_realpath_authority"}
+{"key":"N03_missing_authority","field":"decisionKind","value":"ask"}
+{"key":"N03_missing_authority","field":"decisionSource","value":"host_workspace_realpath_authority"}
+{"key":"N04Q1","field":"lossyKind","value":"ask"}
+{"key":"N04Q1","field":"lossySource","value":"host_mode_all_argv_projection_indeterminate"}
+{"key":"N04Q1","field":"denyKind","value":"deny"}
+{"key":"N04Q1","field":"denySource","value":"host_hard_deny"}
+{"key":"N04Q1","field":"faithfulAllKind","value":"allow"}
+{"key":"N01_malformed","field":"outcome","value":"allow"}
+{"key":"N01_malformed","field":"dispatchObserved","value":false}
+{"key":"N10_punctuation_operand","field":"display","value":"cat -n -- a"}
+{"key":"N10_punctuation_operand","field":"typedOptionOperandKind","value":"ask"}
+{"key":"N10_punctuation_operand","field":"typedOptionOperandSource","value":"host_mode_safe_only_fallthrough"}
+{"key":"N10_punctuation_operand","field":"shellHeredocKind","value":"ask"}

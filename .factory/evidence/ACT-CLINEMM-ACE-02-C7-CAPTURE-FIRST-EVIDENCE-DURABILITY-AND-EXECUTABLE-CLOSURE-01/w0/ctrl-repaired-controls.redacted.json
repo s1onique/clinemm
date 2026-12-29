@@ -1,0 +1,42 @@
+[
+ {
+  "RuleID": "private-key",
+  "Description": "Identified a Private Key, which may compromise cryptographic security and sensitive data encryption.",
+  "StartLine": 2,
+  "EndLine": 4,
+  "StartColumn": 2,
+  "EndColumn": 30,
+  "Match": "REDACTED",
+  "Secret": "REDACTED",
+  "File": ".factory/evidence/ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01/w0/controls/control-d.unrelated-rule.txt",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 4.7840195,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": ".factory/evidence/ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01/w0/controls/control-d.unrelated-rule.txt:private-key:2"
+ },
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 1,
+  "EndLine": 1,
+  "StartColumn": 3,
+  "EndColumn": 22,
+  "Match": "key\":\"REDACTED\"",
+  "Secret": "REDACTED",
+  "File": ".factory/evidence/ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01/w0/controls/control-c.out-of-scope.jsonl",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 3.5465937,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": ".factory/evidence/ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01/w0/controls/control-c.out-of-scope.jsonl:generic-api-key:1"
+ }
+]

@@ -177,3 +177,50 @@ paths = [
   '''tools/formal-verification/verification/ace02c4\.manifest\.json$''',
   '''\.factory/evidence/ACT-CLINEMM-ACE-02-C4-EXECUTABLE-PANEL-AND-FORMAL-QUALIFICATION-CLOSURE-01/.*\.(json|jsonl)$''',
 ]
+
+# ACT-CLINEMM-ACE-02-C7-CAPTURE-FIRST-EVIDENCE-DURABILITY-AND-EXECUTABLE-CLOSURE-01
+# (W0b) durability of the frozen ACE-02-C6 evidence.
+#
+# The sealed C6 evidence contains nine inert ACE-02 panel CASE IDENTIFIERS
+# (`P02_empty_arg`, `N09_missing_fact`, `Q2_faithful_positive`, ...). They are
+# finite test-case key names that select a case inside the C6 capture/oracle
+# roster. The default generic-api-key rule fires on them only because of the
+# uppercase/underscore entropy of the identifier sitting next to the literal
+# JSON field name `key`. They are NOT credentials, they were never transmitted
+# anywhere, and they grant no authority to any remote party.
+#
+# This exception is the narrowest reviewed form available to the installed
+# scanner (gitleaks 8.30.1):
+#   * condition = "AND"      -> path scope AND exact identifier must BOTH hold
+#                               (the incumbent C4 block above is OR; this one
+#                               deliberately is not).
+#   * regexTarget = "secret" -> the exception matches the DETECTED SECRET VALUE
+#                               ONLY. A credential-shaped value in the same
+#                               file, or on the same line, is a different secret
+#                               and is still reported.
+#   * regexes                -> anchored exact alternation of the nine reviewed
+#                               identifiers; no wildcard, no generic shape.
+#   * paths                  -> anchored repository-relative scope of the single
+#                               frozen C6 ACT evidence directory.
+#   * targetRules            -> generic-api-key only. No other rule is affected
+#                               and no entropy/detection setting is weakened.
+[[allowlists]]
+description = "ACE-02-C6 frozen evidence: nine inert panel case identifiers on JSON key fields (exact value + exact path, AND)"
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = [
+  '''P02_empty_arg''',
+  '''N10_punctuation_operand''',
+  '''Q2_faithful_positive''',
+  '''Q2_lossy_withheld''',
+  '''Q2_hard_floor_withheld''',
+  '''Q3_same_invocation''',
+  '''N09_missing_fact''',
+  '''F02_neutral_legacy''',
+  '''F03_negative_arms''',
+]
+paths = [
+  '''^\.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/.*\.(json|jsonl)$''',
+]
+

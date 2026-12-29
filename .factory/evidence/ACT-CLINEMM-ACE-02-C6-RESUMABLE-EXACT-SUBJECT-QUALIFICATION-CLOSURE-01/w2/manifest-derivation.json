@@ -1,0 +1,32 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01",
+  "kind": "ace02c6.manifest-derivation/1",
+  "source": {
+    "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w2/reconciliation.tsv",
+    "sha256": "b5646dc966ad148a0b386f71bbbed7709e1bd593a507bd1defc9437de60e218e"
+  },
+  "counts": {
+    "declaredFields": 107,
+    "runtimeOnlyFieldsDeclared": 6,
+    "oracleOnlyIgnored": 6,
+    "declaredEntryCount": 113,
+    "declaredKeyCount": 24
+  },
+  "typeAliasMap": {
+    "string": "string",
+    "boolean": "bool",
+    "string[]": "string[]",
+    "string[][]": "string[][]",
+    "number": "int",
+    "int": "int"
+  },
+  "errors": [],
+  "frozenManifest": {
+    "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/ace02c6.manifest.json",
+    "sha256": "4a5b72b4488c096e5efd01024c7df558efeec29dd16fe0c49a558f90982dc15f"
+  },
+  "diagnosticSelfqualManifest": {
+    "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/ace02c6.manifest.selfqual-diagnostic.json",
+    "sha256": "2d9d5459e1c6577cc3fe44ffd02ca673202ef728aed34748854f9d6d6eb7ee25"
+  }
+}

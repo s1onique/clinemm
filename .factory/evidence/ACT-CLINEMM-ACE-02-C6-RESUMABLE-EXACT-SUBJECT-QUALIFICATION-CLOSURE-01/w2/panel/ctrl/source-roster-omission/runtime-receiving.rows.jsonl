@@ -1,0 +1,10 @@
+{"key":"Q3_same_invocation","family":"Q3/P01","fields":{"decisionKind":"allow","decisionSource":"host_mode_safe_only_rule","approvalEvaluations":1,"admissions":1,"fixtureStarts":1,"objectiveCompleted":true,"terminalState":"exited","terminalExitCode":0,"receivedArgCount":1}}
+{"key":"N08_ask_settlement","family":"N08","fields":{"decisionKind":"ask","decisionSource":"host_workspace_realpath_authority","pendingCards":1,"operatorResolutions":1,"duplicateResolveResult":false,"admissions":0,"fixtureStarts":0}}
+{"key":"N07_prepare_failure","family":"N07","fields":{"prepareCalls":1,"prepareFailures":1,"fixtureStarts":0,"admissions":1}}
+{"key":"N09_missing_fact","family":"N09","fields":{"deliveredFactCount":0,"objectiveCompleted":false,"terminalState":"exited","terminalExitCode":0,"fixtureStarts":1}}
+{"key":"N05_legacy_registration","family":"N05","fields":{"typedAdmissions":0,"typedFixtureStarts":0,"typedObjectiveCompleted":false,"shellAdmissions":1,"shellFixtureStarts":1,"shellObjectiveCompleted":true}}
+{"key":"F01_causal_R","family":"F01","fields":{"baselineR":1,"repairedR":0,"baselineModelRequests":3,"repairedModelRequests":2,"baselineCards":0,"repairedCards":0,"baselineObjectiveCompleted":true,"repairedObjectiveCompleted":true}}
+{"key":"F02_neutral_legacy","family":"F02","fields":{"objectiveCompleted":true,"fixtureStarts":1,"reformulationEpisodes":0,"deliveredFactCount":1}}
+{"key":"F03_negative_arms","family":"F03","fields":{"baselineAdmissions":0,"baselineStarts":0,"repairedAdmissions":0,"repairedStarts":0,"repairedDecisionKind":"ask"}}
+{"key":"N06_foreign_binding","family":"N06/Q3","fields":{"decisionKind":"ask","decisionSource":"host_workspace_realpath_authority","approvalEvaluations":1,"admissions":1,"fixtureStarts":1,"terminalCount":1}}
+{"key":"F04_prepare_counters","family":"F04","fields":{"prepareFailures":1,"fixtureStarts":0,"objectiveCompleted":false,"repairedFixtureStarts":1,"repairedObjectiveCompleted":false,"repairedPrepareFailures":0}}

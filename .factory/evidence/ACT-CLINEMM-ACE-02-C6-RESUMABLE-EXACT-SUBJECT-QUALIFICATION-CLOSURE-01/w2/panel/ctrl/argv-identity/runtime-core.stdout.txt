@@ -1,0 +1,14 @@
+{"key":"P01_faithful_typed","family":"P01","fields":{"decisionKind":"allow","decisionSource":"host_mode_safe_only_rule","matchedRuleSource":"host_safe_cat","display":"cat a b","typingFaithful":true,"evidenceOperands":[]}}
+{"key":"P02_no_args","family":"P02","fields":{"decisionKind":"allow","matchedRuleSource":"host_safe_pwd","display":"pwd"}}
+{"key":"P02_empty_arg","family":"P02","fields":{"decisionKind":"ask","matchedRuleSource":"<absent>","display":"pwd "}}
+{"key":"P03_legacy_shell","family":"P03","fields":{"decisionKind":"allow","decisionSource":"host_mode_safe_only_rule","matchedRuleSource":"host_safe_cat"}}
+{"key":"P04_batch_ordered","family":"P04","fields":{"decisionKind":"allow","memberRuleSources":["host_safe_cat","host_safe_pwd"]}}
+{"key":"N01_malformed","family":"N01","fields":{"outcome":"allow","dispatchObserved":false}}
+{"key":"N02_display_collision","family":"N02","fields":{"display":"cat a b","lossyKind":"ask","lossySource":"host_mode_all_argv_projection_indeterminate","shellKind":"ask","shellSource":"host_workspace_realpath_authority"}}
+{"key":"N03_missing_authority","family":"N03","fields":{"decisionKind":"ask","decisionSource":"host_workspace_realpath_authority"}}
+{"key":"N04Q1","family":"N04","fields":{"lossyKind":"ask","lossySource":"host_mode_all_argv_projection_indeterminate","denyKind":"deny","denySource":"host_hard_deny","faithfulAllKind":"allow","faithfulAllRuleSource":"host_safe_cat"}}
+{"key":"N10_punctuation_operand","family":"N10","fields":{"shellHeredocKind":"ask","typedOptionOperandKind":"ask","typedOptionOperandSource":"host_mode_safe_only_fallthrough","display":"cat -n -- a"}}
+{"key":"Q2_quote_token","family":"N02/Q2","fields":{"typingFaithful":true,"display":"cat 'a'","parserParseStatus":"complete","parserReportedVectors":[["a"]],"evidenceOperand":"'a'","decisionDecodedEvidence":"ask","decisionTypedEvidence":"ask"}}
+{"key":"Q2_faithful_positive","family":"N02/Q2","fields":{"typingFaithful":true,"parserParseStatus":"complete","decision":"allow","source":"host_mode_safe_only_rule"}}
+{"key":"Q2_lossy_withheld","family":"N02/Q2","fields":{"typingFaithful":false,"parserParseStatus":"complete","decision":"ask"}}
+{"key":"Q2_exec_token","family":"N02/Q2","fields":{"typingFaithful":false,"parserParseStatus":"complete","decision":"ask"}}

@@ -1,0 +1,132 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01",
+  "schemaVersion": "ace02c6.receipts/1",
+  "mode": "qualifying",
+  "qualification": "REAL PANEL receipts",
+  "subject": {
+    "head": "c3929147476ada4d95fc3b10597d8123285f7eb6",
+    "tree": "ab7ff30559d18e049d5fe5b4b18d9a0873e567c3"
+  },
+  "manifest": {
+    "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/ace02c6.manifest.json",
+    "sha256": "4a5b72b4488c096e5efd01024c7df558efeec29dd16fe0c49a558f90982dc15f"
+  },
+  "checker": {
+    "path": "tools/formal-verification/verification/ace02c5.strict-comparator.ts",
+    "sha256": "5c5394449b226855a11ef7f73aa5234a8057cf98a2a0671accf79c4bca0ba357"
+  },
+  "children": [
+    {
+      "kind": "ace02c6-real-panel-core",
+      "role": "runtime-core",
+      "qualification": "qualifying",
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "tools/formal-verification/verification/ace02c6.panel-child.ts",
+        "runtime-core"
+      ],
+      "route": "bun <C6 real-panel child: incumbent C4 core panel witness>",
+      "runId": "ace02c6-real-panel-run:88429:1798529050833",
+      "invocationId": "runtime-core:88429:1798529050833:e2nu1hgj",
+      "exit": 0,
+      "signal": null,
+      "error": null,
+      "timedOut": false,
+      "elapsedMs": 178,
+      "emissionCount": 14,
+      "rowsPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/argv-identity/runtime-core.rows.jsonl",
+      "stdoutPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/argv-identity/runtime-core.stdout.txt",
+      "stderrPath": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/runtime-core.stderr.txt",
+      "transportDecode": "bun-jsonl-stdout",
+      "rowsSha256": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "stdoutSha256": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sources": [
+        {
+          "path": "tools/formal-verification/verification/ace02c6.panel-child.ts",
+          "sha256": "cee65f70302e981f4d1a8f241743fa5c690f0fcd43002ff606a4b6329eb7cbe3"
+        },
+        {
+          "path": "sdk/packages/core/src/extensions/tools/ace02c4.panel-capture.witness.test.ts",
+          "sha256": "b1bc2bbf37cb6b2426945ff12dc6043937da346e7e32f0cad342e8dc7e44d6ca"
+        }
+      ]
+    },
+    {
+      "kind": "ace02c6-real-panel-receiving",
+      "role": "runtime-receiving",
+      "qualification": "qualifying",
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "tools/formal-verification/verification/ace02c6.panel-child.ts",
+        "runtime-receiving"
+      ],
+      "route": "bun <C6 real-panel child: incumbent C4 receiving panel witness>",
+      "runId": "ace02c6-real-panel-run:88429:1798529051011",
+      "invocationId": "runtime-receiving:88429:1798529051011:o78bynqd",
+      "exit": 0,
+      "signal": null,
+      "error": null,
+      "timedOut": false,
+      "elapsedMs": 1827,
+      "emissionCount": 10,
+      "rowsPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/argv-identity/runtime-receiving.rows.jsonl",
+      "stdoutPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/argv-identity/runtime-receiving.stdout.txt",
+      "stderrPath": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/runtime-receiving.stderr.txt",
+      "transportDecode": "bun-jsonl-stdout",
+      "rowsSha256": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "stdoutSha256": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sources": [
+        {
+          "path": "tools/formal-verification/verification/ace02c6.panel-child.ts",
+          "sha256": "cee65f70302e981f4d1a8f241743fa5c690f0fcd43002ff606a4b6329eb7cbe3"
+        },
+        {
+          "path": "apps/vscode/src/sdk/__tests__/ace02c4.panel-receiving.witness.test.ts",
+          "sha256": "5d6093a74a36028d65de2ae6dc6f28a698a7ff6fd32cc9db3e3b92ca23ae5381"
+        }
+      ]
+    },
+    {
+      "kind": "ace02c6-compiled-dafny-oracle",
+      "role": "oracle",
+      "qualification": "qualifying",
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "tools/formal-verification/verification/ace02c6.panel-child.ts",
+        "runtime-core"
+      ],
+      "route": "bun <C6 real-panel child: dafny run --target:py harness>",
+      "runId": "ace02c6-real-panel-run:88429:1798529052838",
+      "invocationId": "oracle:88429:1798529052838:fuash6uk",
+      "exit": 0,
+      "signal": null,
+      "error": null,
+      "timedOut": false,
+      "elapsedMs": 2234,
+      "emissionCount": 113,
+      "rowsPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/argv-identity/oracle.rows.jsonl",
+      "stdoutPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/argv-identity/oracle.stdout.txt",
+      "stderrPath": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/oracle.stderr.txt",
+      "transportDecode": "bun-jsonl-stdout",
+      "rowsSha256": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "stdoutSha256": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sources": [
+        {
+          "path": "tools/formal-verification/verification/ace02c6.panel-child.ts",
+          "sha256": "cee65f70302e981f4d1a8f241743fa5c690f0fcd43002ff606a4b6329eb7cbe3"
+        },
+        {
+          "path": "tools/formal-verification/verification/ace02c5.correspondence-harness.dfy",
+          "sha256": "837d3691055ddd13a2848377b7fae499a76bd3e0e8370ba367440b3e4816abc5"
+        },
+        {
+          "path": "tools/formal-verification/verification/ace02c2.argv-authorization.dfy",
+          "sha256": "664ead11d2055c9273ae48a94c9de9903d92d5ba4108ce9954ccce83a9b1b1e2"
+        }
+      ]
+    }
+  ]
+}

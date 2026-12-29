@@ -1,0 +1,16 @@
+{"key":"Q2_quote_token","field":"decisionTypedEvidence","value":"ask"}
+{"key":"Q2_quote_token","field":"sourceTypedEvidence","value":"host_mode_safe_only_fallthrough"}
+{"key":"Q2_quote_token","field":"dispositionTypedEvidence","value":"ask"}
+{"key":"Q2_quote_token","field":"branchStructureCaused","value":false}
+{"key":"Q2_quote_token","field":"branchModeAllOpaque","value":false}
+{"key":"Q2_faithful_positive","field":"decision","value":"allow"}
+{"key":"Q2_faithful_positive","field":"source","value":"host_mode_safe_only_rule"}
+{"key":"Q2_faithful_positive","field":"disposition","value":"auto-approve-eligible"}
+{"key":"Q2_promotion_positive","field":"decision","value":"allow"}
+{"key":"Q2_promotion_positive","field":"source","value":"risk_v2_structured_promotion"}
+{"key":"Q2_promotion_positive","field":"disposition","value":"auto-approve-eligible"}
+{"key":"Q2_promotion_positive","field":"branchParserProven","value":true}
+{"key":"Q2_lossy_withheld","field":"decisionTypedEvidence","value":"ask"}
+{"key":"Q2_lossy_withheld","field":"sourceTypedEvidence","value":"risk_opaque_composition"}
+{"key":"Q2_hard_floor_withheld","field":"decision","value":"ask"}
+{"key":"Q2_hard_floor_withheld","field":"disposition","value":"never-auto-approve"}

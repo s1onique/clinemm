@@ -1,0 +1,187 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01",
+  "checker": "ace02c5.strict-comparator/1",
+  "checkerSha256": "5c5394449b226855a11ef7f73aa5234a8057cf98a2a0671accf79c4bca0ba357",
+  "mode": "selfqual",
+  "inputs": {
+    "manifest": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/ace02c6.manifest.selfqual-diagnostic.json",
+    "manifestSha256": "2d9d5459e1c6577cc3fe44ffd02ca673202ef728aed34748854f9d6d6eb7ee25",
+    "runtimes": [
+      ".factory/evidence/ACT-CLINEMM-ACE-02-C4-EXECUTABLE-PANEL-AND-FORMAL-QUALIFICATION-CLOSURE-01/w1/core-panel-capture.jsonl",
+      ".factory/evidence/ACT-CLINEMM-ACE-02-C4-EXECUTABLE-PANEL-AND-FORMAL-QUALIFICATION-CLOSURE-01/w1/receiving-panel-capture.jsonl"
+    ],
+    "oracle": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/c6-oracle.rows.jsonl",
+    "receipts": null
+  },
+  "admission": {
+    "admissionErrorCount": 34,
+    "admissionErrors": [
+      "totality: oracle is missing declared entry F01_causal_R.baselineR",
+      "totality: oracle is missing declared entry F01_causal_R.repairedR",
+      "totality: oracle is missing declared entry F01_causal_R.baselineModelRequests",
+      "totality: oracle is missing declared entry F01_causal_R.repairedModelRequests",
+      "totality: oracle is missing declared entry F01_causal_R.baselineCards",
+      "totality: oracle is missing declared entry F01_causal_R.repairedCards",
+      "totality: oracle is missing declared entry F01_causal_R.baselineObjectiveCompleted",
+      "totality: oracle is missing declared entry F01_causal_R.repairedObjectiveCompleted",
+      "totality: oracle is missing declared entry F02_neutral_legacy.objectiveCompleted",
+      "totality: oracle is missing declared entry F02_neutral_legacy.fixtureStarts",
+      "totality: oracle is missing declared entry F02_neutral_legacy.reformulationEpisodes",
+      "totality: oracle is missing declared entry F02_neutral_legacy.deliveredFactCount",
+      "totality: oracle is missing declared entry F03_negative_arms.baselineAdmissions",
+      "totality: oracle is missing declared entry F03_negative_arms.baselineStarts",
+      "totality: oracle is missing declared entry F03_negative_arms.repairedAdmissions",
+      "totality: oracle is missing declared entry F03_negative_arms.repairedStarts",
+      "totality: oracle is missing declared entry F03_negative_arms.repairedDecisionKind",
+      "totality: oracle is missing declared entry F04_prepare_counters.prepareFailures",
+      "totality: oracle is missing declared entry F04_prepare_counters.fixtureStarts",
+      "totality: oracle is missing declared entry F04_prepare_counters.objectiveCompleted",
+      "totality: ... 90 more oracle declarations missing",
+      "totality: oracle emits undeclared entry Q2_quote_token.sourceTypedEvidence",
+      "totality: oracle emits undeclared entry Q2_quote_token.dispositionTypedEvidence",
+      "totality: oracle emits undeclared entry Q2_quote_token.branchStructureCaused",
+      "totality: oracle emits undeclared entry Q2_quote_token.branchModeAllOpaque",
+      "totality: oracle emits undeclared entry Q2_faithful_positive.disposition",
+      "totality: oracle emits undeclared entry Q2_promotion_positive.decision",
+      "totality: oracle emits undeclared entry Q2_promotion_positive.source",
+      "totality: oracle emits undeclared entry Q2_promotion_positive.disposition",
+      "totality: oracle emits undeclared entry Q2_promotion_positive.branchParserProven",
+      "totality: oracle emits undeclared entry Q2_lossy_withheld.decisionTypedEvidence",
+      "totality: oracle emits undeclared entry Q2_lossy_withheld.sourceTypedEvidence",
+      "totality: oracle emits undeclared entry Q2_hard_floor_withheld.decision",
+      "totality: oracle emits undeclared entry Q2_hard_floor_withheld.disposition"
+    ]
+  },
+  "counts": {
+    "expected": 113,
+    "admittedRuntimeEntries": 113,
+    "admittedOracleEntries": 16,
+    "matched": 3,
+    "mismatched": 0
+  },
+  "families": {
+    "F01": {
+      "expected": 8,
+      "matched": 0,
+      "mismatch": 0,
+      "typeError": 0
+    },
+    "F02": {
+      "expected": 4,
+      "matched": 0,
+      "mismatch": 0,
+      "typeError": 0
+    },
+    "F03": {
+      "expected": 5,
+      "matched": 0,
+      "mismatch": 0,
+      "typeError": 0
+    },
+    "F04": {
+      "expected": 6,
+      "matched": 0,
+      "mismatch": 0,
+      "typeError": 0
+    },
+    "N01": {
+      "expected": 2,
+      "matched": 0,
+      "mismatch": 0,
+      "typeError": 0
+    },
+    "N02": {
+      "expected": 5,
+      "matched": 0,
+      "mismatch": 0,
+      "typeError": 0
+    },
+    "N02/Q2": {
+      "expected": 17,
+      "matched": 3,
+      "mismatch": 0,
+      "typeError": 0
+    },
+    "N03": {
+      "expected": 2,
+      "matched": 0,
+      "mismatch": 0,
+      "typeError": 0
+    },
+    "N04": {
+      "expected": 6,
+      "matched": 0,
+      "mismatch": 0,
+      "typeError": 0
+    },
+    "N05": {
+      "expected": 6,
+      "matched": 0,
+      "mismatch": 0,
+      "typeError": 0
+    },
+    "N06/Q3": {
+      "expected": 6,
+      "matched": 0,
+      "mismatch": 0,
+      "typeError": 0
+    },
+    "N07": {
+      "expected": 4,
+      "matched": 0,
+      "mismatch": 0,
+      "typeError": 0
+    },
+    "N08": {
+      "expected": 7,
+      "matched": 0,
+      "mismatch": 0,
+      "typeError": 0
+    },
+    "N09": {
+      "expected": 5,
+      "matched": 0,
+      "mismatch": 0,
+      "typeError": 0
+    },
+    "N10": {
+      "expected": 4,
+      "matched": 0,
+      "mismatch": 0,
+      "typeError": 0
+    },
+    "P01": {
+      "expected": 6,
+      "matched": 0,
+      "mismatch": 0,
+      "typeError": 0
+    },
+    "P02": {
+      "expected": 6,
+      "matched": 0,
+      "mismatch": 0,
+      "typeError": 0
+    },
+    "P03": {
+      "expected": 3,
+      "matched": 0,
+      "mismatch": 0,
+      "typeError": 0
+    },
+    "P04": {
+      "expected": 2,
+      "matched": 0,
+      "mismatch": 0,
+      "typeError": 0
+    },
+    "Q3/P01": {
+      "expected": 9,
+      "matched": 0,
+      "mismatch": 0,
+      "typeError": 0
+    }
+  },
+  "mismatches": [],
+  "receipts": {},
+  "normalPass": false
+}

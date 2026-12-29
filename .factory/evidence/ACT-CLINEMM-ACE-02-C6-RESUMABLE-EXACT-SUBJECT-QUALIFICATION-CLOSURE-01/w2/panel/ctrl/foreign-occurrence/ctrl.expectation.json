@@ -1,0 +1,146 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01",
+  "schemaVersion": "ace02c6.expectation/1",
+  "mode": "qualifying",
+  "qualification": "REAL PANEL — frozen declared manifest over the incumbent C4 real-seam witnesses and the compiled Dafny oracle",
+  "subject": {
+    "head": "c3929147476ada4d95fc3b10597d8123285f7eb6",
+    "tree": "ab7ff30559d18e049d5fe5b4b18d9a0873e567c3"
+  },
+  "manifest": {
+    "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/ace02c6.manifest.json",
+    "sha256": "4a5b72b4488c096e5efd01024c7df558efeec29dd16fe0c49a558f90982dc15f"
+  },
+  "checker": {
+    "path": "tools/formal-verification/verification/ace02c5.strict-comparator.ts",
+    "sha256": "5c5394449b226855a11ef7f73aa5234a8057cf98a2a0671accf79c4bca0ba357"
+  },
+  "c6Admission": {
+    "path": "tools/formal-verification/verification/ace02c6.qualifying-admission.ts",
+    "sha256": "138523f6adfb06396eafc0b54f6533c8191fe75b74dccb3580a0713c0b8bbcf1"
+  },
+  "runner": {
+    "path": "tools/formal-verification/verification/ace02c6.panel-qualification.ts",
+    "sha256": "8488ae8dc8834e96b0a6e49600f7176ee85d665820b6bc010ec06381aa156f50"
+  },
+  "roles": {
+    "runtime-core": {
+      "kind": "ace02c6-real-panel-core",
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "tools/formal-verification/verification/ace02c6.panel-child.ts",
+        "runtime-core"
+      ],
+      "route": "bun <C6 real-panel child: incumbent C4 core panel witness>",
+      "sources": [
+        {
+          "path": "tools/formal-verification/verification/ace02c6.panel-child.ts",
+          "sha256": "cee65f70302e981f4d1a8f241743fa5c690f0fcd43002ff606a4b6329eb7cbe3"
+        },
+        {
+          "path": "sdk/packages/core/src/extensions/tools/ace02c4.panel-capture.witness.test.ts",
+          "sha256": "b1bc2bbf37cb6b2426945ff12dc6043937da346e7e32f0cad342e8dc7e44d6ca"
+        }
+      ],
+      "ownsKeys": [
+        "N01_malformed",
+        "N02_display_collision",
+        "N03_missing_authority",
+        "N04Q1",
+        "N10_punctuation_operand",
+        "P01_faithful_typed",
+        "P02_empty_arg",
+        "P02_no_args",
+        "P03_legacy_shell",
+        "P04_batch_ordered",
+        "Q2_exec_token",
+        "Q2_faithful_positive",
+        "Q2_lossy_withheld",
+        "Q2_quote_token"
+      ],
+      "rowsFile": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/foreign-occurrence/runtime-core.rows.jsonl"
+    },
+    "runtime-receiving": {
+      "kind": "ace02c6-real-panel-receiving",
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "tools/formal-verification/verification/ace02c6.panel-child.ts",
+        "runtime-receiving"
+      ],
+      "route": "bun <C6 real-panel child: incumbent C4 receiving panel witness>",
+      "sources": [
+        {
+          "path": "tools/formal-verification/verification/ace02c6.panel-child.ts",
+          "sha256": "cee65f70302e981f4d1a8f241743fa5c690f0fcd43002ff606a4b6329eb7cbe3"
+        },
+        {
+          "path": "apps/vscode/src/sdk/__tests__/ace02c4.panel-receiving.witness.test.ts",
+          "sha256": "5d6093a74a36028d65de2ae6dc6f28a698a7ff6fd32cc9db3e3b92ca23ae5381"
+        }
+      ],
+      "ownsKeys": [
+        "F01_causal_R",
+        "F02_neutral_legacy",
+        "F03_negative_arms",
+        "F04_prepare_counters",
+        "N05_legacy_registration",
+        "N06_foreign_binding",
+        "N07_prepare_failure",
+        "N08_ask_settlement",
+        "N09_missing_fact",
+        "Q3_same_invocation"
+      ],
+      "rowsFile": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/foreign-occurrence/runtime-receiving.rows.jsonl"
+    },
+    "oracle": {
+      "kind": "ace02c6-compiled-dafny-oracle",
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "tools/formal-verification/verification/ace02c6.panel-child.ts",
+        "oracle"
+      ],
+      "route": "bun <C6 real-panel child: dafny run --target:py harness>",
+      "sources": [
+        {
+          "path": "tools/formal-verification/verification/ace02c6.panel-child.ts",
+          "sha256": "cee65f70302e981f4d1a8f241743fa5c690f0fcd43002ff606a4b6329eb7cbe3"
+        },
+        {
+          "path": "tools/formal-verification/verification/ace02c5.correspondence-harness.dfy",
+          "sha256": "837d3691055ddd13a2848377b7fae499a76bd3e0e8370ba367440b3e4816abc5"
+        },
+        {
+          "path": "tools/formal-verification/verification/ace02c2.argv-authorization.dfy",
+          "sha256": "664ead11d2055c9273ae48a94c9de9903d92d5ba4108ce9954ccce83a9b1b1e2"
+        }
+      ],
+      "ownsKeys": [
+        "F01_causal_R",
+        "F02_neutral_legacy",
+        "F03_negative_arms",
+        "F04_prepare_counters",
+        "N01_malformed",
+        "N02_display_collision",
+        "N03_missing_authority",
+        "N04Q1",
+        "N05_legacy_registration",
+        "N06_foreign_binding",
+        "N07_prepare_failure",
+        "N08_ask_settlement",
+        "N09_missing_fact",
+        "N10_punctuation_operand",
+        "P01_faithful_typed",
+        "P02_empty_arg",
+        "P02_no_args",
+        "P03_legacy_shell",
+        "P04_batch_ordered",
+        "Q2_exec_token",
+        "Q2_faithful_positive",
+        "Q2_lossy_withheld",
+        "Q2_quote_token",
+        "Q3_same_invocation"
+      ],
+      "rowsFile": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/panel/ctrl/foreign-occurrence/oracle.rows.jsonl"
+    }
+  }
+}

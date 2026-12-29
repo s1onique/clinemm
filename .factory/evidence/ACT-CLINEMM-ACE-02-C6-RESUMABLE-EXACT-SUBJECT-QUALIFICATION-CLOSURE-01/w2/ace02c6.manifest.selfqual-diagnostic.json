@@ -1,0 +1,271 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01",
+  "schemaVersion": "ace02c6.manifest/1",
+  "mode": "selfqual",
+  "qualification": "DIAGNOSTIC ONLY — same declared schema in selfqual mode, used to measure the current gap; NOT qualifying evidence",
+  "derivedFrom": {
+    "path": ".factory/evidence/ACT-CLINEMM-ACE-02-C5-COMPARATOR-TOTALITY-AND-EXECUTABLE-QUALIFICATION-CLOSURE-01/w2/reconciliation.tsv",
+    "sha256": "b5646dc966ad148a0b386f71bbbed7709e1bd593a507bd1defc9437de60e218e"
+  },
+  "declaredEntryCount": 113,
+  "declaredKeyCount": 24,
+  "rows": [
+    {
+      "key": "F01_causal_R",
+      "family": "F01",
+      "fields": {
+        "baselineR": "int",
+        "repairedR": "int",
+        "baselineModelRequests": "int",
+        "repairedModelRequests": "int",
+        "baselineCards": "int",
+        "repairedCards": "int",
+        "baselineObjectiveCompleted": "bool",
+        "repairedObjectiveCompleted": "bool"
+      }
+    },
+    {
+      "key": "F02_neutral_legacy",
+      "family": "F02",
+      "fields": {
+        "objectiveCompleted": "bool",
+        "fixtureStarts": "int",
+        "reformulationEpisodes": "int",
+        "deliveredFactCount": "int"
+      }
+    },
+    {
+      "key": "F03_negative_arms",
+      "family": "F03",
+      "fields": {
+        "baselineAdmissions": "int",
+        "baselineStarts": "int",
+        "repairedAdmissions": "int",
+        "repairedStarts": "int",
+        "repairedDecisionKind": "string"
+      }
+    },
+    {
+      "key": "F04_prepare_counters",
+      "family": "F04",
+      "fields": {
+        "prepareFailures": "int",
+        "fixtureStarts": "int",
+        "objectiveCompleted": "bool",
+        "repairedFixtureStarts": "int",
+        "repairedObjectiveCompleted": "bool",
+        "repairedPrepareFailures": "int"
+      }
+    },
+    {
+      "key": "N01_malformed",
+      "family": "N01",
+      "fields": {
+        "outcome": "string",
+        "dispatchObserved": "bool"
+      }
+    },
+    {
+      "key": "N02_display_collision",
+      "family": "N02",
+      "fields": {
+        "display": "string",
+        "lossyKind": "string",
+        "lossySource": "string",
+        "shellKind": "string",
+        "shellSource": "string"
+      }
+    },
+    {
+      "key": "N03_missing_authority",
+      "family": "N03",
+      "fields": {
+        "decisionKind": "string",
+        "decisionSource": "string"
+      }
+    },
+    {
+      "key": "N04Q1",
+      "family": "N04",
+      "fields": {
+        "lossyKind": "string",
+        "lossySource": "string",
+        "denyKind": "string",
+        "denySource": "string",
+        "faithfulAllKind": "string",
+        "faithfulAllRuleSource": "string"
+      }
+    },
+    {
+      "key": "N05_legacy_registration",
+      "family": "N05",
+      "fields": {
+        "typedAdmissions": "int",
+        "typedFixtureStarts": "int",
+        "typedObjectiveCompleted": "bool",
+        "shellAdmissions": "int",
+        "shellFixtureStarts": "int",
+        "shellObjectiveCompleted": "bool"
+      }
+    },
+    {
+      "key": "N06_foreign_binding",
+      "family": "N06/Q3",
+      "fields": {
+        "decisionKind": "string",
+        "decisionSource": "string",
+        "approvalEvaluations": "int",
+        "admissions": "int",
+        "fixtureStarts": "int",
+        "terminalCount": "int"
+      }
+    },
+    {
+      "key": "N07_prepare_failure",
+      "family": "N07",
+      "fields": {
+        "prepareCalls": "int",
+        "prepareFailures": "int",
+        "fixtureStarts": "int",
+        "admissions": "int"
+      }
+    },
+    {
+      "key": "N08_ask_settlement",
+      "family": "N08",
+      "fields": {
+        "decisionKind": "string",
+        "decisionSource": "string",
+        "pendingCards": "int",
+        "operatorResolutions": "int",
+        "duplicateResolveResult": "bool",
+        "admissions": "int",
+        "fixtureStarts": "int"
+      }
+    },
+    {
+      "key": "N09_missing_fact",
+      "family": "N09",
+      "fields": {
+        "deliveredFactCount": "int",
+        "objectiveCompleted": "bool",
+        "terminalState": "string",
+        "terminalExitCode": "int",
+        "fixtureStarts": "int"
+      }
+    },
+    {
+      "key": "N10_punctuation_operand",
+      "family": "N10",
+      "fields": {
+        "shellHeredocKind": "string",
+        "typedOptionOperandKind": "string",
+        "typedOptionOperandSource": "string",
+        "display": "string"
+      }
+    },
+    {
+      "key": "P01_faithful_typed",
+      "family": "P01",
+      "fields": {
+        "decisionKind": "string",
+        "decisionSource": "string",
+        "matchedRuleSource": "string",
+        "display": "string",
+        "typingFaithful": "bool",
+        "evidenceOperands": "string[]"
+      }
+    },
+    {
+      "key": "P02_empty_arg",
+      "family": "P02",
+      "fields": {
+        "decisionKind": "string",
+        "matchedRuleSource": "string",
+        "display": "string"
+      }
+    },
+    {
+      "key": "P02_no_args",
+      "family": "P02",
+      "fields": {
+        "decisionKind": "string",
+        "matchedRuleSource": "string",
+        "display": "string"
+      }
+    },
+    {
+      "key": "P03_legacy_shell",
+      "family": "P03",
+      "fields": {
+        "decisionKind": "string",
+        "decisionSource": "string",
+        "matchedRuleSource": "string"
+      }
+    },
+    {
+      "key": "P04_batch_ordered",
+      "family": "P04",
+      "fields": {
+        "decisionKind": "string",
+        "memberRuleSources": "string[]"
+      }
+    },
+    {
+      "key": "Q2_exec_token",
+      "family": "N02/Q2",
+      "fields": {
+        "typingFaithful": "bool",
+        "parserParseStatus": "string",
+        "decision": "string"
+      }
+    },
+    {
+      "key": "Q2_faithful_positive",
+      "family": "N02/Q2",
+      "fields": {
+        "typingFaithful": "bool",
+        "parserParseStatus": "string",
+        "decision": "string",
+        "source": "string"
+      }
+    },
+    {
+      "key": "Q2_lossy_withheld",
+      "family": "N02/Q2",
+      "fields": {
+        "typingFaithful": "bool",
+        "parserParseStatus": "string",
+        "decision": "string"
+      }
+    },
+    {
+      "key": "Q2_quote_token",
+      "family": "N02/Q2",
+      "fields": {
+        "typingFaithful": "bool",
+        "display": "string",
+        "parserParseStatus": "string",
+        "parserReportedVectors": "string[][]",
+        "evidenceOperand": "string",
+        "decisionDecodedEvidence": "string",
+        "decisionTypedEvidence": "string"
+      }
+    },
+    {
+      "key": "Q3_same_invocation",
+      "family": "Q3/P01",
+      "fields": {
+        "decisionKind": "string",
+        "decisionSource": "string",
+        "approvalEvaluations": "int",
+        "admissions": "int",
+        "fixtureStarts": "int",
+        "objectiveCompleted": "bool",
+        "terminalState": "string",
+        "terminalExitCode": "int",
+        "receivedArgCount": "int"
+      }
+    }
+  ]
+}

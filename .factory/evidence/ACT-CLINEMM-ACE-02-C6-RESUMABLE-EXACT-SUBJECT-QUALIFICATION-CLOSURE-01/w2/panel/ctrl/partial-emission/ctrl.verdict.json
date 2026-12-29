@@ -1,0 +1,25 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01",
+  "entrypoint": "ace02c6.qualifying-admission/1",
+  "entrypointSha256": "138523f6adfb06396eafc0b54f6533c8191fe75b74dccb3580a0713c0b8bbcf1",
+  "c5CheckerSha256": "5c5394449b226855a11ef7f73aa5234a8057cf98a2a0671accf79c4bca0ba357",
+  "mode": "qualifying",
+  "subject": {
+    "head": "c3929147476ada4d95fc3b10597d8123285f7eb6",
+    "tree": "ab7ff30559d18e049d5fe5b4b18d9a0873e567c3"
+  },
+  "manifestSha256": "4a5b72b4488c096e5efd01024c7df558efeec29dd16fe0c49a558f90982dc15f",
+  "childCount": 3,
+  "admission": {
+    "admissionErrorCount": 2,
+    "admissionErrors": [
+      "receipts: child oracle emissionCount 112 != measured rows 113",
+      "c5: the unchanged C5 comparator exited 1"
+    ]
+  },
+  "c5": {
+    "exit": 1,
+    "stdout": "{\"normalPass\":false,\"admissionErrors\":1,\"expected\":113,\"matched\":113,\"mismatched\":0}"
+  },
+  "normalPass": false
+}

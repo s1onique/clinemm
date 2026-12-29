@@ -1,0 +1,33 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01",
+  "kind": "compiled-dafny-oracle-c6",
+  "childCommand": "dafny run --target:py tools/formal-verification/verification/ace02c5.correspondence-harness.dfy",
+  "route": "dafny run --target:py (actual compiled Python child)",
+  "executable": "dafny",
+  "argv": [
+    "run",
+    "--target:py",
+    "tools/formal-verification/verification/ace02c5.correspondence-harness.dfy"
+  ],
+  "exit": 0,
+  "signal": null,
+  "error": null,
+  "timedOut": false,
+  "elapsedMs": 1523,
+  "emissionCount": 16,
+  "transportDecode": "dafny-run-py-brace-lines",
+  "rowsPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01/w2/c6-oracle.rows.jsonl",
+  "rowsSha256": "bf778c1ca67a7a3899caa64d9efc7b485aedbbd702847911a720aea7039e39f9",
+  "stdoutSha256": "ed1640b3a050759cc12ecadbc769899b7ca59a7def25ecb0f55932232bf7d81e",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "sources": [
+    {
+      "path": "tools/formal-verification/verification/ace02c5.correspondence-harness.dfy",
+      "sha256": "1ae5039235d795ac5015f3cdca473e82f0a4edef57ed66c5714e22db49ccfbf7"
+    },
+    {
+      "path": "tools/formal-verification/verification/ace02c2.argv-authorization.dfy",
+      "sha256": "664ead11d2055c9273ae48a94c9de9903d92d5ba4108ce9954ccce83a9b1b1e2"
+    }
+  ]
+}
