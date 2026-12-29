@@ -275,6 +275,7 @@ import {
 import {
 	isAllAuthorityOverride,
 	isLearnConsentSelected,
+	LEARN_OVERRIDE,
 	resolveEffectiveAutoApproval,
 	resolveSessionHostAuthorization,
 	type SessionAutoApprovalOverride,
