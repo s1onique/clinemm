@@ -233,7 +233,11 @@ for (const c of ctrls) {
 
 	const receipts = JSON.parse(ORIGINAL.receipts) as {
 		children: Array<Record<string, unknown>>;
+		subject: { head: string; tree: string };
 	};
+	// Same reason as the expectation: bind the control receipts to the ACTUAL
+	// current subject so a stale recorded HEAD cannot mask the intended cause.
+	receipts.subject = { head: CURRENT_HEAD, tree: CURRENT_TREE };
 	for (const child of receipts.children) {
 		const r = String(child.role);
 		child.rowsPath = rowsPathByRole[r];
