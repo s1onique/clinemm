@@ -469,6 +469,82 @@ lemma L18_PositiveRuleMatchAllowNeedsEffectBinding()
 {
 }
 
+// ---------------------------------------------------------------------------
+// W2c — PARSER VECTOR / STATUS IDENTITY.
+// Production distinguishes TWO identities for the same command:
+//   * the TYPED token text the operator supplied (`cat 'a'` -> argv token
+//     "'a'"), guarded by the whitespace-based typed projection predicate
+//     isArgvFaithfulProjection (C1 `ArgvFaithful` here): nonempty and
+//     boundary-clean;
+//   * the PARSED WORDS the host parser reports for each reachable command
+//     (`cat 'a'` -> vectors [["a"]]), plus the parse status.
+// These are NOT the same string, and the typed-projection guard is NOT parsed
+// word identity. Collapsing them would report a faithful typed projection as
+// proof of a different parsed word.
+// ---------------------------------------------------------------------------
+datatype ParserStatus = ParseComplete | ParseIncomplete
+
+datatype ParsedVector = ParsedVector(words: seq<string>)
+
+datatype ParserProjection = ParserProjection(
+  status: ParserStatus,
+  vectors: seq<ParsedVector>,
+  evidenceOperand: string          // the typed operand the parser was asked about
+)
+
+function ParseStatusText(p: ParserStatus): string {
+  if p == ParseComplete then "complete" else "incomplete"
+}
+
+// The whitespace-based typed projection guard (C1 isArgvFaithfulProjection).
+function WhitespaceTypedProjectionGuard(s: Subject): bool {
+  ArgvFaithful(s)
+}
+
+// Parsed-word identity for one governed operand.
+function ParsedWordPreservesTypedToken(t: Token, word: string): bool {
+  t.text == word
+}
+
+function ParsedWordCount(p: ParserProjection): int {
+  |p.vectors|
+}
+
+// L19: the typed projection guard is NOT parsed word identity — the observed
+// quoted-operand case is faithful as a typed token while the parser reports a
+// different word, and the parse status is reported separately.
+lemma L19_TypedProjectionGuardIsNotParsedWordIdentity()
+  ensures WhitespaceTypedProjectionGuard(Subject("cat", [Token("'a'", true)]))
+  ensures !ParsedWordPreservesTypedToken(Token("'a'", true), "a")
+  ensures ParsedWordPreservesTypedToken(Token("a", true), "a")
+  ensures ParseStatusText(ParseComplete) == "complete"
+  ensures ParseStatusText(ParseIncomplete) == "incomplete"
+{
+}
+
+// L20: parser vector identity is ORDERED and per-command — a projection whose
+// reported words differ in order is a different reported shape, and the
+// declared operand is the TYPED one, never the parsed word.
+lemma L20_ParserVectorsAreOrderedAndTypedOperandIsDeclared()
+  ensures ParsedVector(["a", "b"]).words != ParsedVector(["b", "a"]).words
+  ensures ParserProjection(ParseComplete, [ParsedVector(["a"])], "'a'").evidenceOperand == "'a'"
+  ensures ParsedWordCount(ParserProjection(ParseComplete,
+    [ParsedVector(["a"]), ParsedVector(["b"])], "'a'")) == 2
+{
+}
+
+function DecText(d: Decision): string {
+  if d == Allow then "allow" else if d == Ask then "ask" else "deny"
+}
+
+function OperandTexts(ev: seq<EvidenceEntry>): seq<string> {
+  seq(|ev|, i requires 0 <= i < |ev| => ev[i].operand)
+}
+
+function VectorWords(vs: seq<ParsedVector>): seq<seq<string>> {
+  seq(|vs|, i requires 0 <= i < |vs| => vs[i].words)
+}
+
 function BText(b: bool): string {
   if b then "true" else "false"
 }
