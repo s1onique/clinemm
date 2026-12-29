@@ -1,0 +1,42 @@
+{
+  "act": "ACT-CLINEMM-ACE-02-C6-RESUMABLE-EXACT-SUBJECT-QUALIFICATION-CLOSURE-01",
+  "item": "c6-capture",
+  "measuredAt": "2026-12-29T07:00:40.425Z",
+  "freshRuntimeChildren": {
+    "core": {
+      "file": "runtime-core.fresh.jsonl",
+      "rowsEmitted": 14,
+      "sha256": "1bcac44d2f056419bf200a3d64355deb89971993e3fa14fd161525eef88c5cc6",
+      "witness": "sdk/packages/core/src/extensions/tools/ace02c4.panel-capture.witness.test.ts"
+    },
+    "receiving": {
+      "file": "runtime-receiving.fresh.jsonl",
+      "rowsEmitted": 10,
+      "sha256": "43cf29de1f10cbf3ba57d11f9a5dfefa42a2c2c51e20862fc056cf1da3687515",
+      "witness": "apps/vscode/src/sdk/__tests__/ace02c4.panel-receiving.witness.test.ts"
+    }
+  },
+  "compiledOracle": {
+    "file": "c6-oracle.w2c3.rows.jsonl",
+    "sha256": "d04bf9324b01b2af08896a82dd3fbace001c7d8854c6287bbb1cd0fb0aa7f920",
+    "receipt": "c6-oracle.w2c3.receipt.json",
+    "emissionCount": 113
+  },
+  "manifest": {
+    "file": "ace02c6.manifest.json",
+    "sha256": "4a5b72b4488c096e5efd01024c7df558efeec29dd16fe0c49a558f90982dc15f",
+    "declaredEntries": 113,
+    "declaredKeys": 24
+  },
+  "exactSetEquality": {
+    "declared": 113,
+    "runtime": 113,
+    "oracle": 113,
+    "missing": 0,
+    "extra": 0,
+    "duplicates": 0,
+    "typeMismatches": 0,
+    "valueDifferencesBetweenRuntimeAndOracle": 0
+  },
+  "note": "Fresh real-seam runtime children re-run against the committed subject; the C4 panel witnesses reproduce the same 24 keys / 113 declared entries, and every typed value agrees with the compiled Dafny oracle computed from concrete declared case inputs."
+}
