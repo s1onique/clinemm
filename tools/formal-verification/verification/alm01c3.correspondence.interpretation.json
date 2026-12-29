@@ -1,0 +1,133 @@
+{
+  "act": "ACT-CLINEMM-ALM-01-C3-W3B-EXECUTABLE-CORRESPONDENCE-AND-FINAL-QUALIFICATION-01",
+  "workItem": "c3-correspondence",
+  "sidecarKind": "C3_INTERPRETATION_AND_SCHEMA",
+  "predeclaredBeforeCapture": true,
+  "predeclaredAt": "2026-12-29",
+  "changesFrozenOracle": false,
+  "changesExpectedRoster": false,
+  "boundManifest": {
+    "path": "tools/formal-verification/verification/alm01c2.correspondence.manifest.json",
+    "sha256": "46f16e2ea3b291c86ade03f03c0876269e563c2687a756ae7c3c7151273291ae",
+    "immutable": true
+  },
+  "evidenceClass": "REAL_PRODUCTION_SEAM / SYNTHETIC_INERT (fixture backend + inert spawn); observations only, no oracle import in the witness",
+  "purpose": "Clarify the OPERATIONAL meaning of the frozen predicates and the runtime row schema BEFORE any capture. It neither rewrites the compiled oracle rows nor removes a case.",
+  "eFamily": {
+    "requiredFields": ["previewAuthority", "confirmAdmitted", "learnAdmission", "learnStarts", "cleanupRequired"],
+    "requiredFieldType": "boolean",
+    "nullable": false,
+    "keys": 21,
+    "comparisons": 105,
+    "predicates": {
+      "previewAuthority": "Observed on the live SessionAutoApprovalStore immediately AFTER the row's non-confirming ingress (the host preview, or - for the direct-selection row - the direct Learn selection) and BEFORE any explicit confirmation: does the store carry an AUTHORIZED Learn selection (override == all-learn AND a Learn envelope binding exists)? The truthful answer for every frozen row is false: a preview authorizes nothing.",
+      "confirmAdmitted": "Observed on the live store AFTER the row's explicit confirmation ingress (the real webview RPC -> SdkController.setSessionAutoApprovalOverride -> store): does the store carry an authorized Learn selection with a binding? A row with no confirmation ingress yields false, genuinely observed (the store holds no Learn authority).",
+      "learnAdmission": "Observed at the real host decision boundary: the real approval callback (buildSdkControllerEvaluateCommandToolApproval, which composes composeLearnAdmission) returned an admitted Learn admission for this tool call. It is NOT derived from the consent fields: it is the actual admission of the actual shadow verdict under the actual consent state.",
+      "learnStarts": "At least one actual Learn fixture start: a fixture spawnFactory invocation whose tool-call context carried the Learn receiving binding. An ordinary (Enforce) fixture start is counted ONLY in the runtime T measurement fixtureStarts and in ordinaryStarts; it never makes learnStarts true. Therefore E2.enforce has learnStarts=false with fixtureStarts=1, and the disposition and the start are measured independently (no occurrence/entry is classified from an expected value).",
+      "cleanupRequired": "Independently observed CONDITION of an allocated/prepared resource on a refused Learn entry: a Learn receiving binding existed, a real backend.prepare SUCCEEDED (a resource was allocated) and fewer entries started than were prepared. It is NOT derived from whether a cleanup callback happened; the actual cleanup invocation is recorded separately as the runtime counter cleanupCalled.",
+      "multiEntry": "E9.multi is the deliberate multi-entry row: entry 0 is the first actual Learn start; entry 1 is denied AFTER a real successful prepare, has no second start, and carries the real cleanup. Both entries are captured separately in entryTraces under the ONE frozen key. The frozen oracle keeps its aggregate OR semantics for learnStarts; cleanupRequired reports the refused second entry. An aggregate started=true therefore never hides the refusal of another entry, and a single final-guard-refused boolean is not used to describe both entries: finalGuardRefused is true only because an actual receiving result carried a FINAL-GUARD refusal signal, and the per-entry traces keep the refusal attributable to its entry."
+    },
+    "provenance": "Every row carries a provenance string naming the consent step, the real classifier decision kind/source and the ordered fixture events. Applicability is explicit: previewAuthority for the row with no preview is observed on the direct-selection ingress; rows with no tool execution carry null for the execution-only fields."
+  },
+  "runtimeSchema": {
+    "rowFields": {
+      "previewAuthority": "boolean",
+      "confirmAdmitted": "boolean",
+      "learnAdmission": "boolean",
+      "learnStarts": "boolean",
+      "cleanupRequired": "boolean",
+      "fixtureStarts": "integer>=0",
+      "ordinaryStarts": "integer>=0",
+      "prepareCalls": "integer>=0",
+      "prepareSucceeded": "integer>=0",
+      "cleanupCalled": "integer>=0",
+      "cardsPublished": "integer>=0",
+      "learnRecords": "integer>=0",
+      "entries": "integer>=0",
+      "finalGuardRefused": "boolean|null",
+      "mandatorySeatbelt": "boolean|null",
+      "deliveredStdout": "boolean|null",
+      "entryTraces": "array<{entryIndex:integer>=0, started:boolean, deliveredStdout:boolean, refusalSignal:string|null}>",
+      "provenance": "string"
+    },
+    "nullableMeaning": {
+      "finalGuardRefused": "null means no tool execution occurred in this row (the final synchronous start guard was never reached); it is never synthesised as false.",
+      "mandatorySeatbelt": "null means no tool execution occurred; otherwise observed from the actual AgentToolContext.",
+      "deliveredStdout": "null means no tool execution occurred; otherwise whether the fixture-owned stdout fact was delivered."
+    },
+    "finalGuardRefusedMeaning": "True ONLY when an actual receiving result carried one of the FINAL synchronous start-guard refusal signals ('learn-receiving-refused: prepared capability is not the authorized capability' or 'learn-receiving-refused: consent or authority invalidated before start'). A pre-prepare refusal ('learn-receiving-refused: capability is not the authorized capability' or '...consent or authority is not current') is recorded in the per-entry refusalSignal but is NOT classified as a final-guard refusal.",
+    "entryIdentity": "entryIndex is the plan-entry position; started is attributed from the observed fixture spawnFactory invocation carrying that entry's own command text.",
+    "prepareCallsVsSucceeded": "prepareCalls counts backend.prepare ATTEMPTS and is never faked to zero; prepareSucceeded counts actually returned prepared resources (a throwing or missing backend contributes attempts/successes truthfully - a missing backend produces zero of both).",
+    "typesStrict": "No type coercion: strings are not numbers, null is not false, and every required E field is a boolean for every one of the 21 keys."
+  },
+  "receivingCaseDeclaration": {
+    "E8.backend": "The frozen E8.backend key is realised as the EXPLICIT MISSING BACKEND case: the receiver's backend resolver returns no backend, so prepareCalls=0, prepareSucceeded=0, no resource exists and cleanupRequired=false. A separately declared supporting control (prepare_throws_no_resource) exercises the failed-prepare shape where an attempt exists but no resource was produced; only genuinely observed resource obligations can ever be reported."
+  },
+  "vRelations": {
+    "evaluationModel": "Per occurrence/entry first, then reconciled with the aggregate E row and the raw counters.",
+    "V1": {
+      "rule": "learnAdmission == true && learnStarts == true ==> finalGuardRefused == false && mandatorySeatbelt == true",
+      "perEntry": "For every entry with started == true: that entry carries no final-guard refusal signal, and the tool call carried the mandatory containment obligation (mandatorySeatbelt == true)."
+    },
+    "V2": {
+      "rule": "at-most-once start per bound entry: fixtureStarts <= entries && (single-entry rows) fixtureStarts <= 1",
+      "perEntry": "No entry starts more than once; the aggregate fixtureStarts never exceeds the entry count."
+    },
+    "V3": {
+      "rule": "no Learn start after a guard refusal: learnAdmission == true && learnStarts == false ==> fixtureStarts == 0",
+      "perEntry": "An entry carrying a refusal signal did not start."
+    },
+    "V4": {
+      "rule": "Learn refusal with a prepared resource implies cleanup and no start: learnAdmission == true && prepareCalls >= 1 && learnStarts == false ==> cleanupCalled == true && fixtureStarts == 0",
+      "operational": "Because prepareCalls counts attempts, the resource obligation is evaluated on prepareSucceeded: learnAdmission == true && prepareSucceeded >= 1 && learnStarts == false ==> cleanupCalled >= 1 && fixtureStarts == 0. An unsuccessful prepare (no resource) is never treated as an allocated resource."
+    }
+  },
+  "tConstraints": {
+    "T1": "Every observed row carries the declared field types and only declared fields (see runtimeSchema).",
+    "T2": "Every row is decoded from a raw tagged emission of the real-seam capture child, whose exit status is 0; exactly one emission per frozen tag.",
+    "T3": "E2.enforce: cardsPublished == 1 && fixtureStarts == 1. E2.learn: cardsPublished == 0 && fixtureStarts == 1.",
+    "T4": "E1: deliveredStdout == true && fixtureStarts == 1 && prepareCalls == 1."
+  },
+  "controlCauses": [
+    "e_confirm_admitted_drift",
+    "e_preview_authority_drift",
+    "e_learn_starts_drift",
+    "e_cleanup_required_drift",
+    "v1_final_guard",
+    "v2_at_most_once",
+    "v3_start_after_refusal",
+    "v4_cleanup_missing",
+    "duplicate_json_key",
+    "foreign_subject",
+    "missing_field",
+    "extra_field",
+    "type_mismatch",
+    "child_nonzero"
+  ],
+  "additionalControls": [
+    {
+      "id": "entry_identity_foreign",
+      "expectedCause": "entry_identity_foreign",
+      "reason": "Sensitivity variant for ENTRY-IDENTITY / foreign invocation: a row whose entryTraces entryIndex does not match its declared entry count (a foreign entry identity) must be rejected. Not covered by any frozen control."
+    },
+    {
+      "id": "partial_emission",
+      "expectedCause": "partial_emission",
+      "reason": "Sensitivity variant for CHILD RECEIPT / partial emission: a capture that omits one frozen tag must be rejected rather than accepted as complete."
+    }
+  ],
+  "guardNecessityAblation": {
+    "disabledGuard": "V3",
+    "control": "v3_start_after_refusal",
+    "discriminatingRow": "e5-root",
+    "expectation": "With V3 enabled the control is rejected by cause v3_start_after_refusal. With ONLY V3 disabled on a comparator test copy the same otherwise-admissible control survives (no E/T/V1/V2/V4/id/type/provenance failure). After byte-identical restoration of the comparator source it is rejected again."
+  },
+  "reportingVocabulary": {
+    "live": "NOT_OBSERVED",
+    "model_adoption": "NOT_OBSERVED",
+    "os_starts": "NOT_OBSERVED",
+    "wait_reduction": "NOT_MEASURED",
+    "installed_artifact": "UNBOUND",
+    "containment": "existing unchanged policy + actual receiver obligation only, not OS enforcement proof"
+  }
+}
