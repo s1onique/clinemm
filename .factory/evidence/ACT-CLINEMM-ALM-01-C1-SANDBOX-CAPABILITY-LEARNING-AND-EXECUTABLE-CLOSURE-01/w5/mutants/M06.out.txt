@@ -1,0 +1,44 @@
+$ dafny verify mutants/M06.dfy
+exit=4
+.factory/evidence/ACT-CLINEMM-ALM-01-C1-SANDBOX-CAPABILITY-LEARNING-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M06.dfy(97,2): Error: a postcondition could not be proved on this return path
+   |
+97 |   {
+   |   ^
+
+.factory/evidence/ACT-CLINEMM-ALM-01-C1-SANDBOX-CAPABILITY-LEARNING-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M06.dfy(95,50): Related location: this is the postcondition that could not be proved
+   |
+95 |     ensures f.shadowKind == Allow ==> Selector(f) == OrdinaryAllow
+   |                                                   ^^
+
+.factory/evidence/ACT-CLINEMM-ALM-01-C1-SANDBOX-CAPABILITY-LEARNING-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M06.dfy(104,2): Error: a postcondition could not be proved on this return path
+    |
+104 |   {
+    |   ^
+
+.factory/evidence/ACT-CLINEMM-ALM-01-C1-SANDBOX-CAPABILITY-LEARNING-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M06.dfy(101,58): Related location: this is the postcondition that could not be proved
+    |
+101 |     ensures Selector(f) == LearnAdmitted ==> f.shadowKind == Ask
+    |                                                           ^^
+
+.factory/evidence/ACT-CLINEMM-ALM-01-C1-SANDBOX-CAPABILITY-LEARNING-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M06.dfy(113,2): Error: a postcondition could not be proved on this return path
+    |
+113 |   {
+    |   ^
+
+.factory/evidence/ACT-CLINEMM-ALM-01-C1-SANDBOX-CAPABILITY-LEARNING-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M06.dfy(109,89): Related location: this is the postcondition that could not be proved
+    |
+109 |     ensures f.source == DiscretionaryOpaque && f.refusal == NonAvoidable ==> Selector(f) != LearnAdmitted
+    |                                                                                          ^^
+
+.factory/evidence/ACT-CLINEMM-ALM-01-C1-SANDBOX-CAPABILITY-LEARNING-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M06.dfy(137,36): Error: a postcondition could not be proved on this return path
+    |
+137 |     } else if f.shadowKind == Allow {
+    |                                     ^
+
+.factory/evidence/ACT-CLINEMM-ALM-01-C1-SANDBOX-CAPABILITY-LEARNING-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M06.dfy(134,41): Related location: this is the postcondition that could not be proved
+    |
+134 |     ensures Selector(f) == LearnAdmitted <==> Eligible(f)
+    |                                          ^^^^
+
+
+Dafny program verifier finished with 15 verified, 4 errors

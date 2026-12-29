@@ -1,0 +1,299 @@
+{
+  "act": "ACT-CLINEMM-ALM-01-C1",
+  "item": "c1-formal",
+  "dafny_executable": "/run/current-system/sw/bin/dafny",
+  "dafny_version": "4.11.0",
+  "contract": "tools/formal-verification/verification/alm01c1.learn-admission.dfy",
+  "contract_sha256": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7",
+  "harness": "tools/formal-verification/verification/alm01c1.correspondence-harness.dfy",
+  "harness_sha256": "068c88dfefa5fcd7d5190c17446782af326c7b4cc1d5ef3d6ac88897a979a75e",
+  "verify": {
+    "exit": 0,
+    "summary": "Dafny program verifier finished with 20 verified, 0 errors"
+  },
+  "audit": {
+    "exit": 0,
+    "summary": "Dafny auditor completed with 0 findings"
+  },
+  "harness_run": {
+    "exit": 0,
+    "rows": 26
+  },
+  "mutants": [
+    {
+      "id": "M01",
+      "obligation": "O2/O3: no admission without explicit current operator consent",
+      "edits": [
+        [
+          "    f.consentCurrent && f.envelopeBound && f.envelopeMatches && f.exactSubject\n",
+          "    f.envelopeBound && f.envelopeMatches && f.exactSubject\n"
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "NoAdmissionWithoutConsent"
+      ],
+      "expected": [
+        "NoAdmissionWithoutConsent"
+      ],
+      "killed_at_intended": true,
+      "mutant_copy_sha256_restored": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7",
+      "source_sha256_after": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7"
+    },
+    {
+      "id": "M02",
+      "obligation": "O3: owner/generation/ABA check conserved through receiving",
+      "edits": [
+        [
+          "    r.recorded &&\n    r.generation == r.admittedGeneration &&\n    r.backendAvailable &&\n",
+          "    r.recorded &&\n    r.backendAvailable &&\n"
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "StaleBindingNeverStarts"
+      ],
+      "expected": [
+        "StaleBindingNeverStarts"
+      ],
+      "killed_at_intended": true,
+      "mutant_copy_sha256_restored": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7",
+      "source_sha256_after": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7"
+    },
+    {
+      "id": "M03",
+      "obligation": "O3: capability identity (envelope conformance) replaced by label",
+      "edits": [
+        [
+          "    f.consentCurrent && f.envelopeBound && f.envelopeMatches && f.exactSubject\n",
+          "    f.consentCurrent && f.envelopeBound && f.exactSubject\n"
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "NoAdmissionWithoutMatchingEnvelope"
+      ],
+      "expected": [
+        "NoAdmissionWithoutMatchingEnvelope"
+      ],
+      "killed_at_intended": true,
+      "mutant_copy_sha256_restored": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7",
+      "source_sha256_after": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7"
+    },
+    {
+      "id": "M04",
+      "obligation": "O1: an independently established refusal is never admitted",
+      "edits": [
+        [
+          "      if f.refusal == NoClass then NoIntervention\n      else if f.refusal == NonAvoidable then Protected\n",
+          "      if f.refusal == NoClass then NoIntervention\n"
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "ProtectionsDominate",
+        "AdmissionIffEligible"
+      ],
+      "expected": [
+        "ProtectionsDominate"
+      ],
+      "killed_at_intended": true,
+      "mutant_copy_sha256_restored": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7",
+      "source_sha256_after": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7"
+    },
+    {
+      "id": "M05",
+      "obligation": "O1: hard floor / DENY protections dominate (no promotion)",
+      "edits": [
+        [
+          "    if f.shadowKind == Deny then Protected\n",
+          "    if f.shadowKind == Deny then NoIntervention\n"
+        ],
+        [
+          "    else if f.source == HardFloorRisk then Protected\n",
+          "    else if f.source == HardFloorRisk then (if Environment(f) && Binding(f) && EvidenceReady(f) then LearnAdmitted else NoIntervention)\n"
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "OrdinaryPathConserved",
+        "ShadowsNeverRewritten",
+        "ProtectionsDominate",
+        "AdmissionIffEligible"
+      ],
+      "expected": [
+        "OrdinaryPathConserved",
+        "ShadowsNeverRewritten",
+        "ProtectionsDominate"
+      ],
+      "killed_at_intended": true,
+      "mutant_copy_sha256_restored": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7",
+      "source_sha256_after": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7"
+    },
+    {
+      "id": "M06",
+      "obligation": "O1: the classifier shadow verdict is never rewritten",
+      "edits": [
+        [
+          "    else if f.shadowKind == Allow then OrdinaryAllow\n",
+          "    else if f.shadowKind == Allow then (if Environment(f) && Binding(f) && EvidenceReady(f) then LearnAdmitted else OrdinaryAllow)\n"
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "OrdinaryPathConserved",
+        "ShadowsNeverRewritten",
+        "ProtectionsDominate",
+        "AdmissionIffEligible"
+      ],
+      "expected": [
+        "OrdinaryPathConserved"
+      ],
+      "killed_at_intended": true,
+      "mutant_copy_sha256_restored": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7",
+      "source_sha256_after": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7"
+    },
+    {
+      "id": "M07",
+      "obligation": "O4: Learn start implies prepared containment",
+      "edits": [
+        [
+          "    r.backendAvailable &&\n    r.prepared\n  }\n",
+          "    r.backendAvailable\n  }\n"
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "LearnStartImpliesContainment",
+        "PrepareFailedNeverStarts"
+      ],
+      "expected": [
+        "LearnStartImpliesContainment",
+        "PrepareFailedNeverStarts"
+      ],
+      "killed_at_intended": true,
+      "mutant_copy_sha256_restored": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7",
+      "source_sha256_after": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7"
+    },
+    {
+      "id": "M08",
+      "obligation": "O4: unavailable backend implies no Learn start (no fallback)",
+      "edits": [
+        [
+          "    r.generation == r.admittedGeneration &&\n    r.backendAvailable &&\n    r.prepared\n",
+          "    r.generation == r.admittedGeneration &&\n    r.prepared\n"
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "BackendUnavailableNeverStarts"
+      ],
+      "expected": [
+        "BackendUnavailableNeverStarts"
+      ],
+      "killed_at_intended": true,
+      "mutant_copy_sha256_restored": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7",
+      "source_sha256_after": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7"
+    },
+    {
+      "id": "M09",
+      "obligation": "O4: receiver exact subject/recorded identity conserved",
+      "edits": [
+        [
+          "    r.subjectExact &&\n    r.recorded &&\n    r.generation == r.admittedGeneration &&\n",
+          "    r.generation == r.admittedGeneration &&\n"
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "StaleBindingNeverStarts",
+        "LearnStartImpliesContainment"
+      ],
+      "expected": [
+        "LearnStartImpliesContainment",
+        "StaleBindingNeverStarts"
+      ],
+      "killed_at_intended": true,
+      "mutant_copy_sha256_restored": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7",
+      "source_sha256_after": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7"
+    },
+    {
+      "id": "M10",
+      "obligation": "O5: no suppression without reserved evidence",
+      "edits": [
+        [
+          "  predicate EvidenceReady(f: Facts) {\n    f.occurrenceReserved\n  }\n",
+          "  predicate EvidenceReady(f: Facts) {\n    true\n  }\n"
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "NoSuppressionWithoutReservedRecord"
+      ],
+      "expected": [
+        "NoSuppressionWithoutReservedRecord"
+      ],
+      "killed_at_intended": true,
+      "mutant_copy_sha256_restored": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7",
+      "source_sha256_after": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7"
+    },
+    {
+      "id": "M11",
+      "obligation": "O5: at-most-once start per occurrence",
+      "edits": [
+        [
+          "    if ms[occ] == 0 then ms + multiset{occ} else ms\n",
+          "    ms + multiset{occ}\n"
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "AtMostOncePerOccurrence",
+        "DuplicateStartRefused"
+      ],
+      "expected": [
+        "AtMostOncePerOccurrence",
+        "DuplicateStartRefused"
+      ],
+      "killed_at_intended": true,
+      "mutant_copy_sha256_restored": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7",
+      "source_sha256_after": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7"
+    },
+    {
+      "id": "M12",
+      "obligation": "O6: unavailable is not a measured zero; completion cut idempotent",
+      "edits": [
+        [
+          "    if r.dumpAvailable then Present(r.recorded) else Absent\n",
+          "    if r.dumpAvailable then Present(r.recorded) else Present(0)\n"
+        ],
+        [
+          "    if s.cutCount == 0 then CutState(1, s.report) else s\n",
+          "    CutState(s.cutCount + 1, s.report)\n"
+        ]
+      ],
+      "verify_exit": 4,
+      "killed_lemmas": [
+        "UnknownAvailabilityNotMeasuredZero",
+        "CompletionCutIdempotent"
+      ],
+      "expected": [
+        "UnknownAvailabilityNotMeasuredZero",
+        "CompletionCutIdempotent"
+      ],
+      "killed_at_intended": true,
+      "mutant_copy_sha256_restored": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7",
+      "source_sha256_after": "1bd1b7a2fae7d8105216cd83543dca931c9d4bb4a2d31317447929053668b8a7"
+    }
+  ],
+  "mutants_all_killed_at_intended": true,
+  "mutants_all_restored": true,
+  "post_restore_verify": {
+    "exit": 0,
+    "summary": "Dafny program verifier finished with 20 verified, 0 errors"
+  },
+  "post_restore_audit": {
+    "exit": 0,
+    "summary": "Dafny auditor completed with 0 findings"
+  }
+}

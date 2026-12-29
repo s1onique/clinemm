@@ -1,0 +1,5 @@
+$ dafny audit tools/formal-verification/verification/alm01c1.learn-admission.dfy tools/formal-verification/verification/alm01c1.correspondence-harness.dfy
+exit=0
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification

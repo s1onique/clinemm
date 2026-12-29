@@ -1,0 +1,93 @@
+{
+  "act": "ACT-CLINEMM-ALM-01-C1-SANDBOX-CAPABILITY-LEARNING-AND-EXECUTABLE-CLOSURE-01",
+  "workItem": "c1-correspondence",
+  "frozenBeforeResults": true,
+  "evidenceClass": "REAL_PRODUCTION_SEAM / SYNTHETIC_INERT (fixture backend + inert spawn); correspondence over compiled predictions and real-seam observations only",
+  "oracle": {
+    "source": "tools/formal-verification/verification/alm01c1.correspondence-harness.dfy compiled with `dafny run --target:py`",
+    "rowPrefixes": ["ALM01C1_ROW|", "ALM01C1_RECV_ROW|", "ALM01C1_EVID_ROW|"],
+    "dispositionVocabulary": ["ordinary_allow", "learn_admitted", "protected", "no_intervention"],
+    "shadowVocabulary": ["allow", "ask", "deny"],
+    "sourceVocabulary": [
+      "host_mode_all_opaque_authority_indeterminate",
+      "host_mode_all_argv_projection_indeterminate",
+      "risk_hard_floor",
+      "other"
+    ]
+  },
+  "runtimeCapture": {
+    "origin": "apps/vscode/src/sdk/__tests__/alm01c1.w4.paired-panel.test.ts child process stdout, tag lines `[alm01c1-w4-<tag>] <json>`",
+    "tags": {
+      "p01": "both arms of the P01 paired objective",
+      "p02-enforce": "enforce arm of the P02 opaque composition objective",
+      "p02-learn": "learn arm of the P02 opaque composition objective",
+      "p04": "repeated eligible objectives under one explicit setup consent",
+      "n01-r5-envelope": "R5 under the mandatory envelope (incumbent ALLOW, not a Learn admission)",
+      "n01-r5-noenv": "R5 without the envelope (protected ordinary ASK)",
+      "n02-independent": "unbound independent path authority under Learn"
+    }
+  },
+  "families": {
+    "E": "exact equality between the compiled oracle prediction and the independently observed real-seam fact, over the predeclared key roster below",
+    "V": "compiled relation checks over the independently observed event projections (conservation, guards, at-most-once, count identities, positive constraints)",
+    "T": "runtime-only typed/provenance measurements tested at their real seam; the oracle never predicts physical measurements"
+  },
+  "eRoster": [
+    { "oracleRow": "P01.enforce", "observed": "p01", "arm": "enforce", "learnRecords": "learnRecords" },
+    { "oracleRow": "P01.learn", "observed": "p01", "arm": "learn", "learnRecords": "learnRecords" },
+    { "oracleRow": "P02.enforce", "observed": "p02-enforce", "arm": null, "learnRecords": "learnRecords" },
+    { "oracleRow": "P02.learn", "observed": "p02-learn", "arm": null, "learnRecords": "learnRecords" },
+    { "oracleRow": "N01.r5", "observed": "n01-r5-envelope", "arm": null, "learnRecords": "learnRecords" },
+    { "oracleRow": "N02.nonavoidable", "observed": "n02-independent", "arm": "observed", "learnRecords": "learnRecords" }
+  ],
+  "ePredictionRule": "predicted_learn_admitted := (oracle disposition == \"learn_admitted\"); observed_learn_admitted := (learnRecords >= 1). Equality required. The oracle shadow kind/source equality is checked only where the manifest declares the shadow projection applicable (P01.* and P02.*).",
+  "eShadowApplicable": ["P01.enforce", "P01.learn", "P02.enforce", "P02.learn"],
+  "vRelations": [
+    { "id": "V1", "rule": "a learn-arm admission implies contained, card-free, at-most-once execution: learnRecords == 1 ==> mandatorySeatbeltExecution == true && cardsPublished == 0 && fixtureStarts <= 1" },
+    { "id": "V2", "rule": "primary metric identity: cardDelta == enforce.cardsPublished - learn.cardsPublished == 1" },
+    { "id": "V3", "rule": "receiving conservation: admissions >= fixtureStarts, fixtureStarts <= 1, and admissions == 1 ==> prepareCalls <= 1 && startCalls <= 1" },
+    { "id": "V4", "rule": "repeat conservation: P04 occurrences == 2 && setupSelections == 1 && netConfirmations == 1 && cards == 0" },
+    { "id": "V5", "rule": "at-most-once per row: fixtureStarts <= 1" }
+  ],
+  "tConstraints": [
+    { "id": "T1", "rule": "every observed row carries the declared numeric/boolean/string field types" },
+    { "id": "T2", "rule": "P01.enforce cardsPublished == 1 && fixtureStarts == 1 && deliveredStdout == true" },
+    { "id": "T3", "rule": "P01.learn fixtureStarts == 1 && deliveredStdout == true && mandatorySeatbeltExecution == true" },
+    { "id": "T4", "rule": "both P01 arms observe modelRequests == 2" },
+    { "id": "T5", "rule": "origin: every row is decoded from a raw tagged emission of the real-seam capture child, whose exit status is 0" }
+  ],
+  "controlCauses": [
+    "e_shadow_drift",
+    "v1_learn_card_published",
+    "v1_learn_mandatory_dropped",
+    "v5_at_most_once",
+    "v3_receiving_conservation",
+    "e_learn_admission_drift",
+    "v4_repeat_setup_split",
+    "duplicate_json_key",
+    "foreign_subject",
+    "missing_field",
+    "extra_field",
+    "type_mismatch",
+    "v2_card_delta_identity",
+    "child_nonzero"
+  ],
+  "guardNecessityAblation": {
+    "disabledGuard": "V1",
+    "control": "v1_learn_mandatory_dropped",
+    "expectation": "with V1 disabled the control is NOT rejected; after byte-identical restoration it IS rejected by its intended cause"
+  },
+  "fieldMeanings": {
+    "cardsPublished": "real pending approval cards published by the coordinator",
+    "admissions": "tool executions admitted at the receiving tool",
+    "prepareCalls": "fixture sandbox backend prepare invocations",
+    "startCalls": "CommandJobManager.start invocations",
+    "fixtureStarts": "fixture spawnFactory invocations (inert)",
+    "mandatorySeatbeltExecution": "executor-context containment obligation observed at the receiving tool",
+    "deliveredStdout": "the fixture stdout fact was delivered in the tool result",
+    "modelRequests": "AgentModel.stream requests",
+    "learnRecords": "Learn occurrence records reserved",
+    "decisionKind": "ordinary classifier shadow verdict kind",
+    "decisionSource": "ordinary classifier shadow verdict source"
+  }
+}

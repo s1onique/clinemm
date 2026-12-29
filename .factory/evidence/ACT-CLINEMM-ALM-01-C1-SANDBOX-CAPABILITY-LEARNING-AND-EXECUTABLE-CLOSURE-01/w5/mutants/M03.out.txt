@@ -1,0 +1,14 @@
+$ dafny verify mutants/M03.dfy
+exit=4
+.factory/evidence/ACT-CLINEMM-ALM-01-C1-SANDBOX-CAPABILITY-LEARNING-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M03.dfy(124,2): Error: a postcondition could not be proved on this return path
+    |
+124 |   {
+    |   ^
+
+.factory/evidence/ACT-CLINEMM-ALM-01-C1-SANDBOX-CAPABILITY-LEARNING-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M03.dfy(123,47): Related location: this is the postcondition that could not be proved
+    |
+123 |     ensures !f.envelopeMatches ==> Selector(f) != LearnAdmitted
+    |                                                ^^
+
+
+Dafny program verifier finished with 18 verified, 1 error

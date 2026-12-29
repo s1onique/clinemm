@@ -1,0 +1,24 @@
+$ dafny verify mutants/M04.dfy
+exit=4
+.factory/evidence/ACT-CLINEMM-ALM-01-C1-SANDBOX-CAPABILITY-LEARNING-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M04.dfy(112,2): Error: a postcondition could not be proved on this return path
+    |
+112 |   {
+    |   ^
+
+.factory/evidence/ACT-CLINEMM-ALM-01-C1-SANDBOX-CAPABILITY-LEARNING-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M04.dfy(108,89): Related location: this is the postcondition that could not be proved
+    |
+108 |     ensures f.source == DiscretionaryOpaque && f.refusal == NonAvoidable ==> Selector(f) != LearnAdmitted
+    |                                                                                          ^^
+
+.factory/evidence/ACT-CLINEMM-ALM-01-C1-SANDBOX-CAPABILITY-LEARNING-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M04.dfy(142,42): Error: a postcondition could not be proved on this return path
+    |
+142 |       } else if f.refusal == NonAvoidable {
+    |                                           ^
+
+.factory/evidence/ACT-CLINEMM-ALM-01-C1-SANDBOX-CAPABILITY-LEARNING-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M04.dfy(133,41): Related location: this is the postcondition that could not be proved
+    |
+133 |     ensures Selector(f) == LearnAdmitted <==> Eligible(f)
+    |                                          ^^^^
+
+
+Dafny program verifier finished with 17 verified, 2 errors

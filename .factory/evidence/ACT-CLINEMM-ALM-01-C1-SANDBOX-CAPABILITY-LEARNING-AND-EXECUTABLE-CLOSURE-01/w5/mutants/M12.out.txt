@@ -1,0 +1,24 @@
+$ dafny verify mutants/M12.dfy
+exit=4
+.factory/evidence/ACT-CLINEMM-ALM-01-C1-SANDBOX-CAPABILITY-LEARNING-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M12.dfy(263,2): Error: a postcondition could not be proved on this return path
+    |
+263 |   {
+    |   ^
+
+.factory/evidence/ACT-CLINEMM-ALM-01-C1-SANDBOX-CAPABILITY-LEARNING-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M12.dfy(261,46): Related location: this is the postcondition that could not be proved
+    |
+261 |     ensures !r.dumpAvailable ==> DumpCount(r) == Absent
+    |                                               ^^
+
+.factory/evidence/ACT-CLINEMM-ALM-01-C1-SANDBOX-CAPABILITY-LEARNING-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M12.dfy(274,2): Error: a postcondition could not be proved on this return path
+    |
+274 |   {
+    |   ^
+
+.factory/evidence/ACT-CLINEMM-ALM-01-C1-SANDBOX-CAPABILITY-LEARNING-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M12.dfy(273,32): Related location: this is the postcondition that could not be proved
+    |
+273 |     ensures CutOnce(CutOnce(s)) == CutOnce(s)
+    |                                 ^^
+
+
+Dafny program verifier finished with 18 verified, 2 errors

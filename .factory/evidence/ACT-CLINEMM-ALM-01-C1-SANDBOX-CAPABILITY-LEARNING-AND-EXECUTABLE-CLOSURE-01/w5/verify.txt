@@ -1,0 +1,4 @@
+$ dafny verify tools/formal-verification/verification/alm01c1.learn-admission.dfy tools/formal-verification/verification/alm01c1.correspondence-harness.dfy
+exit=0
+
+Dafny program verifier finished with 20 verified, 0 errors

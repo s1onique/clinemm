@@ -1,0 +1,140 @@
+{
+  "act": "ACT-CLINEMM-ALM-01-C1",
+  "workItem": "c1-correspondence",
+  "subject": {
+    "commit": "c7fc93a2311a5253ed6c6b3e6313f003f89e7812",
+    "tree": "a8af4e327f2c884504683ac834914aae95307409"
+  },
+  "digests": {
+    "oracle": "b32d9d09aa1e9e27945d9231ed3acec8d41c5ccec8433a240fca7ef69c22d3db",
+    "capture": "057c23959081f1683f59a430421d5d1c179921c0732e5a09780af4d265ca8964",
+    "manifest": "020c8759a44dca970596bda82d72fcc0848480984431967d57f5b4f44264295a",
+    "comparator": "872ceaba86b013297ebfca8811282a1e1b0b0ca0ea786acad98ffcdc796c726d"
+  },
+  "disabledGuards": [],
+  "verdict": {
+    "ok": true,
+    "checked": [
+      "E:P01.enforce",
+      "E:P01.learn",
+      "E:P02.enforce",
+      "E:P02.learn",
+      "E:N01.r5",
+      "E:N02.nonavoidable",
+      "V5",
+      "V1",
+      "V3",
+      "V2",
+      "V4",
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5"
+    ],
+    "causes": [],
+    "detail": []
+  },
+  "controls": [
+    {
+      "id": "e_shadow_drift",
+      "expectedCause": "e_shadow_drift",
+      "rejected": true,
+      "cause": "e_shadow_drift",
+      "intended": true
+    },
+    {
+      "id": "e_learn_admission_drift",
+      "expectedCause": "e_learn_admission_drift",
+      "rejected": true,
+      "cause": "e_learn_admission_drift",
+      "intended": true
+    },
+    {
+      "id": "v1_learn_card_published",
+      "expectedCause": "v1_learn_card_published",
+      "rejected": true,
+      "cause": "v1_learn_card_published",
+      "intended": true
+    },
+    {
+      "id": "v1_learn_mandatory_dropped",
+      "expectedCause": "v1_learn_mandatory_dropped",
+      "rejected": true,
+      "cause": "v1_learn_mandatory_dropped",
+      "intended": true
+    },
+    {
+      "id": "v5_at_most_once",
+      "expectedCause": "v5_at_most_once",
+      "rejected": true,
+      "cause": "v5_at_most_once",
+      "intended": true
+    },
+    {
+      "id": "v3_receiving_conservation",
+      "expectedCause": "v3_receiving_conservation",
+      "rejected": true,
+      "cause": "v3_receiving_conservation",
+      "intended": true
+    },
+    {
+      "id": "v2_card_delta_identity",
+      "expectedCause": "v2_card_delta_identity",
+      "rejected": true,
+      "cause": "v2_card_delta_identity",
+      "intended": true
+    },
+    {
+      "id": "v4_repeat_setup_split",
+      "expectedCause": "v4_repeat_setup_split",
+      "rejected": true,
+      "cause": "v4_repeat_setup_split",
+      "intended": true
+    },
+    {
+      "id": "duplicate_json_key",
+      "expectedCause": "duplicate_json_key",
+      "rejected": true,
+      "cause": "duplicate_json_key",
+      "intended": true
+    },
+    {
+      "id": "missing_field",
+      "expectedCause": "missing_field",
+      "rejected": true,
+      "cause": "missing_field",
+      "intended": true
+    },
+    {
+      "id": "extra_field",
+      "expectedCause": "extra_field",
+      "rejected": true,
+      "cause": "extra_field",
+      "intended": true
+    },
+    {
+      "id": "type_mismatch",
+      "expectedCause": "type_mismatch",
+      "rejected": true,
+      "cause": "type_mismatch",
+      "intended": true
+    },
+    {
+      "id": "foreign_subject",
+      "expectedCause": "foreign_subject",
+      "rejected": true,
+      "cause": "foreign_subject",
+      "intended": true
+    },
+    {
+      "id": "child_nonzero",
+      "expectedCause": "child_nonzero",
+      "rejected": true,
+      "cause": "child_nonzero",
+      "intended": true
+    }
+  ],
+  "controlsAllIntended": true,
+  "ok": true
+}

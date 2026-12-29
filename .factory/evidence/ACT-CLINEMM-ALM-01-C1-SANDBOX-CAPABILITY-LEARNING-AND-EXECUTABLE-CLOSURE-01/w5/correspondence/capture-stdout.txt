@@ -1,0 +1,31 @@
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+stdout | src/sdk/__tests__/alm01c1.w4.paired-panel.test.ts > W4 — frozen paired receiving panel (P01 primary metric) > P01.primary metric: pending approval cards are reduced 1 → 0 on the comparable completed objective
+[alm01c1-w4-p01] {"enforce":{"arm":"enforce","cardsPublished":1,"approvals":1,"approvalReason":"","approved":true,"admissions":1,"prepareCalls":1,"startCalls":1,"fixtureStarts":1,"mandatorySeatbeltExecution":false,"deliveredStdout":true,"modelRequests":2,"learnRecords":0,"decisionKind":"ask","decisionSource":"host_mode_all_argv_projection_indeterminate","newDecisionCount":1},"learn":{"arm":"learn","cardsPublished":0,"approvals":1,"approvalReason":"","approved":true,"admissions":1,"prepareCalls":1,"startCalls":1,"fixtureStarts":1,"mandatorySeatbeltExecution":true,"deliveredStdout":true,"modelRequests":2,"learnRecords":1,"decisionKind":"ask","decisionSource":"host_mode_all_argv_projection_indeterminate","newDecisionCount":1},"cardDelta":1}
+
+stdout | src/sdk/__tests__/alm01c1.w4.paired-panel.test.ts > W4 — P02 opaque composition class (reformulation vs Learn) > P02.enforce: opaque composition ASK is diverted by the incumbent composition reformulation (no card, no start)
+[alm01c1-w4-p02-enforce] {"arm":"enforce","cardsPublished":0,"approvals":1,"approvalReason":"Host policy could not auto-approve this composed shell request under task-scope ALL: a composed form cannot establish the workspace resource authority for its members. Nothing was executed. Obtain the same facts through the already-authorized bounded read operations (for example read_files, inspect_json or scoped_integrity_verify) or as separate single commands; each request stays governed by the ordinary policy, and any access whose authority is not established still requires operator consent.","approved":false,"admissions":0,"prepareCalls":0,"startCalls":0,"fixtureStarts":0,"mandatorySeatbeltExecution":false,"deliveredStdout":false,"modelRequests":2,"learnRecords":0,"decisionKind":"ask","decisionSource":"host_mode_all_opaque_authority_indeterminate","newDecisionCount":1}
+
+stdout | src/sdk/__tests__/alm01c1.w4.paired-panel.test.ts > W4 — P02 opaque composition class (reformulation vs Learn) > P02.learn: the same opaque ASK is Learn-admitted with NO card, mandatory containment, ONE start
+[alm01c1-w4-p02-learn] {"arm":"learn","cardsPublished":0,"approvals":1,"approvalReason":"","approved":true,"admissions":1,"prepareCalls":1,"startCalls":1,"fixtureStarts":1,"mandatorySeatbeltExecution":true,"deliveredStdout":true,"modelRequests":2,"learnRecords":1,"decisionKind":"ask","decisionSource":"host_mode_all_opaque_authority_indeterminate","newDecisionCount":1}
+
+stdout | src/sdk/__tests__/alm01c1.w4.paired-panel.test.ts > W4 — P04 repeated eligible objectives with ONE explicit setup consent > P04.repeat: two distinct occurrences are admitted under one bound consent; setup reported separately
+[alm01c1-w4-p04] {"setupSelections":1,"netConfirmations":1,"occurrences":2,"cards":0}
+
+stdout | src/sdk/__tests__/alm01c1.w4.paired-panel.test.ts > W4 — N01 explicit DENY and R5 hard floor are never Learn-admitted > N01.r5.envelope: R5 under the mandatory Seatbelt envelope is the INCUMBENT seatbelt-honored ALLOW — NOT a Learn admission
+[alm01c1-w4-n01-r5-envelope] {"arm":"learn","cardsPublished":0,"approvals":1,"approvalReason":"","approved":true,"admissions":1,"prepareCalls":1,"startCalls":1,"fixtureStarts":1,"mandatorySeatbeltExecution":true,"deliveredStdout":true,"modelRequests":2,"learnRecords":0,"decisionKind":"allow","decisionSource":"host_mode_all_seatbelt_required","newDecisionCount":1}
+
+stdout | src/sdk/__tests__/alm01c1.w4.paired-panel.test.ts > W4 — N01 explicit DENY and R5 hard floor are never Learn-admitted > N01.r5.no-envelope: R5 without the envelope stays a protected ordinary ASK (card declined, NO start)
+[alm01c1-w4-n01-r5-noenv] {"arm":"learn","cardsPublished":1,"approvals":1,"approvalReason":"This tool call was rejected by the user and not executed.","approved":false,"admissions":0,"prepareCalls":0,"startCalls":0,"fixtureStarts":0,"mandatorySeatbeltExecution":false,"deliveredStdout":false,"modelRequests":2,"learnRecords":0,"decisionKind":"ask","decisionSource":"risk_hard_floor","newDecisionCount":1}
+
+stdout | src/sdk/__tests__/alm01c1.w4.paired-panel.test.ts > W4 — N02 missing/mixed independent authority never promotes > N02.independent: unbound path authority (path-authority-unbound class) stays protected under Learn
+[alm01c1-w4-n02-independent] {"observed":{"arm":"learn","cardsPublished":1,"approvals":1,"approvalReason":"This tool call was rejected by the user and not executed.","approved":false,"admissions":0,"prepareCalls":0,"startCalls":0,"fixtureStarts":0,"mandatorySeatbeltExecution":false,"deliveredStdout":false,"modelRequests":2,"learnRecords":0,"decisionKind":"ask","decisionSource":"host_mode_all_opaque_authority_indeterminate","newDecisionCount":1},"decisions":[{"kind":"ask","source":"host_mode_all_opaque_authority_indeterminate","refusalClasses":["path-authority-unbound","composition-leaf-refusal"],"approved":false}]}
+
+ ✓ src/sdk/__tests__/alm01c1.w4.paired-panel.test.ts (19 tests) 287ms
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  19:11:25
+   Duration  7.46s (transform 4.51s, setup 2.82s, import 4.26s, tests 287ms, environment 0ms)
+

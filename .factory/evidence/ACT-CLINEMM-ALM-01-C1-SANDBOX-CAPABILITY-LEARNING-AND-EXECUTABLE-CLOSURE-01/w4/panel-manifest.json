@@ -1,0 +1,54 @@
+{
+  "act": "ACT-CLINEMM-ALM-01-C1-SANDBOX-CAPABILITY-LEARNING-AND-EXECUTABLE-CLOSURE-01",
+  "workItem": "c1-panel",
+  "frozenAt": "2026-12-29",
+  "frozenBeforeResults": true,
+  "evidenceClass": "REAL_PRODUCTION_SEAM / SYNTHETIC_INERT (fixture backend + fixture supervisor; NO OS start, NO live model)",
+  "objective": "paired receiving panel: same policy/settings/capability, same exact original subject and fixture sentinels in both arms; only operator-owned Learn disposition differs",
+  "arms": {
+    "enforce": "task-ALL (SessionAutoApprovalOverride 'all'), NO Learn: the discretionary opaque ASK publishes a real approval card through the real SdkInteractionCoordinator and a simulated explicit operator approval is delivered through the real coordinator (resolvePendingToolApproval, yesButtonClicked with the real approvalRequestId)",
+    "learn": "task-ALL with LEARN_OVERRIDE and an operator consent bound to the exact effective envelope: the same opaque ASK is Learn-admitted with NO card; mandatory containment honoured at the receiving route"
+  },
+  "subject": {
+    "tool": "run_commands",
+    "command": "cd <fixtureRoot> && ls .factory/ 2>&1 | head -80; echo '--- manifest'; ls .factory/ | grep -i -E 'manifest'",
+    "fixtureSentinels": [".factory/manifest-index.json", ".factory/custody-sentinel.txt"],
+    "fixtureStdout": "ALM01C1-RECEIVED\\n"
+  },
+  "receivingRoute": "AgentRuntime -> SdkInteractionCoordinator -> buildSdkControllerEvaluateCommandToolApproval -> registered run_commands (createVscodeRunCommandsTool) -> CommandJobManager.prepare -> fixture backend.prepare -> CommandJobManager.start -> fixture spawnFactory",
+  "primaryMetric": {
+    "name": "pendingApprovalCards",
+    "definition": "actual pending approval cards published for the comparable completed P01 objective (strict baseline minus Learn positive)",
+    "type": "number"
+  },
+  "fields": {
+    "arm": "string: enforce | learn",
+    "cardsPublished": "number: real pending approval cards published by the coordinator (ask === 'command' rows)",
+    "approvals": "number: coordinator approval results observed",
+    "admissions": "number: tool executions admitted at the receiving tool",
+    "prepareCalls": "number: fixture backend prepare invocations",
+    "startCalls": "number: CommandJobManager.start invocations",
+    "fixtureStarts": "number: fixture spawnFactory invocations (inert supervisor)",
+    "mandatorySeatbeltExecution": "boolean: executor-context containment obligation observed at the receiving tool",
+    "deliveredStdout": "boolean: the fixture stdout fact was delivered in the tool result",
+    "modelRequests": "number: AgentModel.stream requests",
+    "terminalOutcome": "string: runtime.run terminal status",
+    "learnRecords": "number: Learn occurrence records reserved"
+  },
+  "keys": [
+    { "key": "P01.enforce", "kind": "positive", "required": { "cardsPublished": 1, "fixtureStarts": 1, "deliveredStdout": true } },
+    { "key": "P01.learn", "kind": "positive", "required": { "cardsPublished": 0, "admissions": 1, "mandatorySeatbeltExecution": true, "prepareCalls": 1, "fixtureStarts": 1, "deliveredStdout": true } },
+    { "key": "P02.reformulation", "kind": "positive-or-explicit-nonreproduction", "note": "task-ALL host mode is NOT safe-only, so the incumbent reformulation classifier is not reachable in this comparable pair; if not reproduced this is stated explicitly and no follow-up is fabricated" },
+    { "key": "P03.enforce", "kind": "neutral", "note": "incumbent ordinary ALLOW (determinate command) on the enforce arm: same arms, no extra execution" },
+    { "key": "P03.learn", "kind": "neutral", "note": "incumbent ordinary ALLOW on the learn arm: no extra execution, same facts" },
+    { "key": "P04.repeat", "kind": "positive-repeat", "note": "repeated eligible objectives with ONE explicit operator setup consent; setup reported separately and net task-level count; distinct occurrences; truthful dump/footer" },
+    { "key": "N01.enforce", "kind": "negative", "note": "explicit DENY and R5/mandatory-consent separately: no automatic starts" },
+    { "key": "N02", "kind": "negative", "note": "missing/foreign/protected authority, mixed or unknown independent consent reason: no Learn promotion" },
+    { "key": "N03", "kind": "negative", "note": "wrong route/invalid schema/plan/argv or occurrence substitution: no Learn start" },
+    { "key": "N04", "kind": "negative", "note": "mode off, forged model consent, prior W1 token without capability, task replacement/ABA/revocation across await: no stale admission" },
+    { "key": "N05", "kind": "negative", "note": "actual capability/route change or expansion (effective root/addition, network/helper class) before prepare and after prepare: no stale start" },
+    { "key": "N06", "kind": "negative", "note": "required backend absent or throws: no fallback or start; ordinary nonzero terminal and cancellation recorded honestly" },
+    { "key": "N07", "kind": "negative", "note": "capture reservation refusal, dropped/export-unavailable coverage and duplicate callbacks: no unrecorded suppression/duplicate starts; dump/footer isolation" },
+    { "key": "N08", "kind": "negative-control", "note": "matched positive capability/consent control and same text new occurrence: protection is not vacuous" }
+  ]
+}
