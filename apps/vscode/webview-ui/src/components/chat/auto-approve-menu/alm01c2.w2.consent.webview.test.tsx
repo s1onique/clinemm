@@ -25,6 +25,9 @@ vi.mock("@/services/grpc-client", () => ({
 	StateServiceClient: {
 		setSessionAutoApprovalOverride: vi.fn().mockResolvedValue({}),
 		previewSessionLearnEnvelope: vi.fn(),
+		// ACT-CLINEMM-ALM-02: the ONE persistent global Learn control writes
+		// only through the operator settings boundary.
+		updateSettings: vi.fn().mockResolvedValue({}),
 	},
 }))
 
@@ -48,11 +51,17 @@ const PREVIEW = {
 	containmentNotice: "ordinary mandatory consents remain; sandbox bounds execution",
 }
 
-function renderWithContext(opts: { override: SessionAutoApprovalOverride; sessionId?: string; currentTaskSessionId?: string }) {
+function renderWithContext(opts: {
+	override: SessionAutoApprovalOverride
+	sessionId?: string
+	currentTaskSessionId?: string
+	globalLearn?: boolean
+}) {
 	const value = {
 		sessionAutoApproval: { override: opts.override, sessionId: opts.sessionId },
 		sessionAutonomy: { override: opts.override, sessionId: opts.sessionId },
 		sessionAutoApprovalArmed: "none",
+		clinemmApprovalLearningEnabled: opts.globalLearn === true,
 		currentTaskItem: opts.currentTaskSessionId ? { id: opts.currentTaskSessionId } : undefined,
 	} as unknown as Parameters<typeof ExtensionStateContext.Provider>[0]["value"]
 	return render(
@@ -62,49 +71,57 @@ function renderWithContext(opts: { override: SessionAutoApprovalOverride; sessio
 	)
 }
 
-describe("ALM-01-C2 W2 — webview Learn consent UI→RPC witness", () => {
+/**
+ * ACT-CLINEMM-ALM-02 replaces the per-task Learn preview/confirmation UX
+ * policy. The global control is available BEFORE any task, writes ONLY through
+ * the operator settings boundary, and needs no preview/confirm ritual.
+ */
+describe("ALM-02 — persistent GLOBAL Learn control UI→RPC witness", () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
-		vi.mocked(StateServiceClient.previewSessionLearnEnvelope).mockResolvedValue(PREVIEW as never)
+		vi.mocked(StateServiceClient.updateSettings).mockResolvedValue({} as never)
 	})
 
-	it("U1: clicking Learn requests the host preview and does NOT admit anything", async () => {
+	it("G1: the global Learn control is available on the home view (no task) and OFF by default", () => {
+		renderWithContext({ override: "none" })
+		expect(screen.getByTestId("session-approval-learn-toggle")).toBeInTheDocument()
+		expect(screen.getByTestId("session-approval-learn-status").textContent).toContain("OFF")
+	})
+
+	it("G2: enabling global Learn writes through the operator settings boundary ONLY (no preview, no override RPC)", async () => {
 		renderWithContext({ override: "none", currentTaskSessionId: "task-A" })
 		await userEvent.click(screen.getByTestId("session-approval-learn-toggle"))
-		expect(StateServiceClient.previewSessionLearnEnvelope).toHaveBeenCalledTimes(1)
-		expect(StateServiceClient.setSessionAutoApprovalOverride).not.toHaveBeenCalled()
-	})
-
-	it("U2: the actual effective scope is DISPLAYED before confirmation", async () => {
-		renderWithContext({ override: "none", currentTaskSessionId: "task-A" })
-		await userEvent.click(screen.getByTestId("session-approval-learn-toggle"))
-		expect(screen.getByTestId("session-approval-learn-scope").textContent).toContain("network: deny")
-		expect(screen.getByTestId("session-approval-learn-broad-read").textContent).toContain("BROAD")
-		expect(screen.getByTestId("session-approval-learn-containment").textContent).toContain("sandbox")
-		expect(StateServiceClient.setSessionAutoApprovalOverride).not.toHaveBeenCalled()
-	})
-
-	it("U3: explicit confirmation sends the exact displayed proposal id", async () => {
-		renderWithContext({ override: "none", currentTaskSessionId: "task-A" })
-		await userEvent.click(screen.getByTestId("session-approval-learn-toggle"))
-		await userEvent.click(screen.getByTestId("session-approval-learn-confirm"))
-		expect(StateServiceClient.setSessionAutoApprovalOverride).toHaveBeenCalledWith({
-			override: "all-learn",
-			learnProposalId: "proposal-alm01c2-1",
-		})
-	})
-
-	it("U4: cancelling the preview admits nothing", async () => {
-		renderWithContext({ override: "none", currentTaskSessionId: "task-A" })
-		await userEvent.click(screen.getByTestId("session-approval-learn-toggle"))
-		await userEvent.click(screen.getByTestId("session-approval-learn-cancel"))
-		expect(StateServiceClient.setSessionAutoApprovalOverride).not.toHaveBeenCalled()
-	})
-
-	it("U6: reverting an active Learn selection posts 'all' (no proposal needed)", async () => {
-		renderWithContext({ override: "all-learn", sessionId: "task-A", currentTaskSessionId: "task-A" })
-		await userEvent.click(screen.getByTestId("session-approval-learn-toggle"))
-		expect(StateServiceClient.setSessionAutoApprovalOverride).toHaveBeenCalledWith({ override: "all" })
+		expect(StateServiceClient.updateSettings).toHaveBeenCalledWith({ clinemmApprovalLearningEnabled: true })
 		expect(StateServiceClient.previewSessionLearnEnvelope).not.toHaveBeenCalled()
+		expect(StateServiceClient.setSessionAutoApprovalOverride).not.toHaveBeenCalled()
+	})
+
+	it("G3: a selected-but-inactive global preference is disclosed truthfully for an active task", () => {
+		renderWithContext({ override: "none", currentTaskSessionId: "task-A", globalLearn: true })
+		expect(screen.getByTestId("session-approval-learn-status").textContent).toContain("INACTIVE")
+	})
+
+	it("G4: an effective global Learn task shows the active status and the ALL-basis disclosure", () => {
+		renderWithContext({
+			override: "all-learn",
+			sessionId: "task-A",
+			currentTaskSessionId: "task-A",
+			globalLearn: true,
+		})
+		expect(screen.getByTestId("session-approval-learn-status").textContent).toContain("active for this task")
+		expect(screen.getByTestId("session-approval-learn-disclosure").textContent).toContain("ALL authority basis")
+	})
+
+	it("G5: disabling global Learn writes the acknowledged OFF intent (no per-task confirmation)", async () => {
+		renderWithContext({ override: "none", globalLearn: true })
+		await userEvent.click(screen.getByTestId("session-approval-learn-toggle"))
+		expect(StateServiceClient.updateSettings).toHaveBeenCalledWith({ clinemmApprovalLearningEnabled: false })
+	})
+
+	it("G6: no per-task Learn preview/confirm control exists in the approval menu", () => {
+		renderWithContext({ override: "none", currentTaskSessionId: "task-A" })
+		expect(screen.queryByTestId("session-approval-learn-confirm")).toBeNull()
+		expect(screen.queryByTestId("session-approval-learn-scope")).toBeNull()
+		expect(screen.getByTestId("session-approval-learn-toggle").textContent).toContain("Learn — global")
 	})
 })

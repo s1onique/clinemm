@@ -2629,6 +2629,13 @@ export class Controller {
 	constructor(readonly context: ClineExtensionContext) {
 		// StateManager must be initialized before creating the Controller
 		this.stateManager = StateManager.get()
+		// ACT-CLINEMM-ALM-02 (W1c): hydrate the operator's PERSISTENT GLOBAL
+		// Learn preference from the durable global setting into the live
+		// session-approval store. Absent/false stays the incumbent ordinary
+		// behaviour; a malformed/missing value is never treated as enabled.
+		this.sessionAutoApproval.setGlobalLearnPreference(
+			this.stateManager.getGlobalSettingsKey("clinemmApprovalLearningEnabled") === true,
+		)
 		syncTelemetrySettingFromSharedGlobalSettings(this.stateManager)
 		this.sdkTelemetry = createVscodeSdkTelemetryHandle()
 		this.statePostDebouncer = new StatePostDebouncer({
@@ -3154,6 +3161,11 @@ export class Controller {
 						this.sessionAutoApproval.getLearnEnvelopeBinding(this.sessions.getActiveSession()?.sessionId),
 					resolveEffectiveEnvelope: () => this.resolveLearnEffectiveEnvelope(),
 					reserveOccurrence: (draft) => this.learnOccurrenceRegistry.reserve(draft),
+					// ACT-CLINEMM-ALM-02 (W1c): narrow host-owned bridge from the
+					// persistent global Learn consent to the per-task internal
+					// binding. Awaitable readiness boundary on the positive
+					// discretionary path only — no operator confirmation.
+					ensureCurrentLearnBinding: () => this.ensureGlobalLearnBinding(),
 				},
 			}),
 			getCwd: () => this.lastKnownWorkspaceRoot,
@@ -7163,6 +7175,72 @@ export class Controller {
 		}
 	}
 
+	/**
+	 * ACT-CLINEMM-ALM-02 (W1b): operator settings boundary for the ONE
+	 * persistent global Learn preference. Called ONLY by the operator
+	 * `updateSettings` RPC handler AFTER the durable StateManager write is
+	 * acknowledged. Mirrors the acknowledged value into the live store
+	 * (enable → next supported task binds automatically; disable → immediate
+	 * revocation of the Learn-generated binding and any stale in-flight
+	 * admission, restoring the legitimate ordinary override). Never cancels an
+	 * already-started process and never mutates category settings.
+	 */
+	async applyGlobalApprovalLearningPreference(enabled: boolean): Promise<void> {
+		const next = enabled === true
+		const confirmed = this.stateManager.getGlobalSettingsKey("clinemmApprovalLearningEnabled") === true
+		// Fail closed: mirror only the DURABLE acknowledged value.
+		this.sessionAutoApproval.setGlobalLearnPreference(confirmed === next ? next : confirmed)
+		this.sessionAutoApprovalRebuild?.handleOverrideChanged("none")
+		await this.postStateToWebview()
+	}
+
+	/**
+	 * ACT-CLINEMM-ALM-02 (W1c): automatic per-task internal binding under the
+	 * explicit persistent global Learn preference, with no per-task
+	 * confirmation. Resolves the CURRENT independently authorized envelope
+	 * (same incumbent resolver the receiver uses), revalidates owner/session/
+	 * generation across the await, and binds it to the live session. No
+	 * token/envelope ever transfers across tasks/owners/epochs: a new task
+	 * derives its own binding, and a changed scope re-binds with a fresh
+	 * generation (invalidating every captured token/plan).
+	 */
+	private async ensureGlobalLearnBinding(): Promise<void> {
+		if (!this.sessionAutoApproval.isGlobalLearnEnabled()) {
+			return
+		}
+		const sessionId = this.sessions.getActiveSession()?.sessionId
+		if (!sessionId) {
+			return
+		}
+		if (this.sessionAutoApproval.getOverride(sessionId) !== LEARN_OVERRIDE) {
+			return
+		}
+		const generation = this.sessionAutoApproval.getAuthorityGeneration()
+		const envelope = await this.resolveLearnEffectiveEnvelope()
+		// Revalidate across the await: the same session, the same generation,
+		// the same still-selected global preference. Anything else fails
+		// closed (ordinary policy).
+		if (!this.sessionAutoApproval.isGlobalLearnEnabled()) {
+			return
+		}
+		if (this.sessions.getActiveSession()?.sessionId !== sessionId) {
+			return
+		}
+		if (this.sessionAutoApproval.getAuthorityGeneration() !== generation) {
+			return
+		}
+		if (this.sessionAutoApproval.getOverride(sessionId) !== LEARN_OVERRIDE) {
+			return
+		}
+		const digest = envelope?.identity?.digest
+		if (typeof digest !== "string" || digest.length === 0) {
+			// Unsupported route / missing backend: no effective envelope, so
+			// nothing is bound (the selector falls back to ordinary policy).
+			return
+		}
+		this.sessionAutoApproval.rebindGlobalLearnEnvelope(sessionId, digest, envelope?.summary ?? "")
+	}
+
 	async setSessionAutoApprovalOverride(override: SessionAutoApprovalOverride, learnProposalId?: string): Promise<void> {
 		const sessionId = this.sessions.getActiveSession()?.sessionId
 		const prev = sessionId ? this.sessionAutoApproval.getOverride(sessionId) : "none"
@@ -10316,6 +10394,14 @@ export class Controller {
 						sessionAutoApproval: { override: snap.override, sessionId: snap.sessionId },
 						sessionAutonomy: { override: snap.override, sessionId: snap.sessionId },
 						sessionAutoApprovalArmed: snap.armed,
+						// ACT-CLINEMM-ALM-02 (W1b): the operator's persistent
+						// GLOBAL Learn preference, mirrored straight from the
+						// host-owned store (itself hydrated from the durable
+						// global setting). The webview is a pure mirror.
+						clinemmApprovalLearningEnabled:
+							typeof this.sessionAutoApproval.isGlobalLearnEnabled === "function"
+								? this.sessionAutoApproval.isGlobalLearnEnabled()
+								: false,
 						...(learnBinding !== undefined
 							? {
 									sessionAutoApprovalLearnScope: learnBinding.envelopeSummary,

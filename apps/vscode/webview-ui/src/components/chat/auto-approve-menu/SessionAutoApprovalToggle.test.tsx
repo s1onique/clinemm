@@ -27,6 +27,9 @@ import { SessionAutoApprovalToggle } from "./SessionAutoApprovalToggle"
 vi.mock("@/services/grpc-client", () => ({
 	StateServiceClient: {
 		setSessionAutoApprovalOverride: vi.fn().mockResolvedValue({}),
+		// ACT-CLINEMM-ALM-02: the persistent global Learn toggle writes
+		// through the operator settings boundary.
+		updateSettings: vi.fn().mockResolvedValue({}),
 	},
 }))
 

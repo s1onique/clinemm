@@ -259,6 +259,18 @@ export interface LearnAdmissionProvider {
 	readonly getLearnEnvelopeBinding: () => LearnEnvelopeBinding | undefined
 	readonly resolveEffectiveEnvelope: () => Promise<LearnEnvelopeResolution | undefined>
 	readonly reserveOccurrence: (draft: LearnOccurrenceDraft) => LearnOccurrenceRecord | undefined
+	/**
+	 * ACT-CLINEMM-ALM-02 (W1c): the narrow host-owned bridge from the
+	 * operator's PERSISTENT GLOBAL Learn preference to the per-task internal
+	 * binding. When supplied, it is awaited on the positive discretionary
+	 * path ONLY (after the selector's cheap pre-verdict) BEFORE the consent
+	 * token is captured, so an independently resolved CURRENT envelope can be
+	 * bound automatically with no operator confirmation. It adds no authority
+	 * of its own: the selector, the envelope match and the record-before-
+	 * suppression reservation still decide. Absent (legacy/C1/C2 fixtures)
+	 * the behaviour is byte-identical to the incumbent per-task consent flow.
+	 */
+	readonly ensureCurrentLearnBinding?: () => Promise<void>
 }
 
 export interface LearnShadowDecision {
@@ -332,6 +344,18 @@ export async function composeLearnAdmission(args: ComposeLearnAdmissionArgs): Pr
 	}
 
 	// --- positive path: capture BEFORE awaits, revalidate AFTER them -------
+	// ACT-CLINEMM-ALM-02 (W1c): automatic per-task binding under the explicit
+	// persistent global Learn preference. Awaited BEFORE the consent token is
+	// captured, so a fresh binding (including a fresh generation) is what the
+	// captured token observes. Legacy flows (no hook) are unchanged.
+	if (args.provider.ensureCurrentLearnBinding !== undefined) {
+		try {
+			await args.provider.ensureCurrentLearnBinding()
+		} catch {
+			// Fail closed: a resolution/probe failure leaves the flow to the
+			// ordinary selector, which requires a valid current binding.
+		}
+	}
 	const tokenBeforeAwait = args.provider.getLearnConsentToken()
 	const envelope = await args.provider.resolveEffectiveEnvelope()
 	const tokenValid = args.provider.isLearnConsentTokenValid(tokenBeforeAwait)

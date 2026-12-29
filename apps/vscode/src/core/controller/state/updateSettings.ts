@@ -334,6 +334,17 @@ export async function updateSettings(controller: Controller, request: UpdateSett
 			controller.stateManager.setGlobalState("clinemmSafeYoloAllowSshAgent", !!request.clinemmSafeYoloAllowSshAgent)
 		}
 
+		// ACT-CLINEMM-ALM-02: the operator's PERSISTENT GLOBAL Learn
+		// preference. This handler is the ONLY operator settings write path:
+		// the durable global setting is written through StateManager first and
+		// the live session-approval store is mirrored only afterwards, so a
+		// failed persistence never reports a successful enable/disable.
+		if (request.clinemmApprovalLearningEnabled !== undefined) {
+			const enabled = request.clinemmApprovalLearningEnabled === true
+			controller.stateManager.setGlobalState("clinemmApprovalLearningEnabled", enabled)
+			await controller.applyGlobalApprovalLearningPreference?.(enabled)
+		}
+
 		// ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01:
 		// Wire format: serialized JSON array of
 		//   { path: string, expiresAt: string } entries.

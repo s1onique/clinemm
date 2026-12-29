@@ -140,6 +140,13 @@ export interface ExtensionState {
 	 * session id read). The webview uses this to render "Armed for next task".
 	 */
 	sessionAutoApprovalArmed?: SessionAutoApprovalArmedState
+	/**
+	 * ACT-CLINEMM-ALM-02: the operator's PERSISTENT GLOBAL Learn preference.
+	 * One boolean, mirrored from the host-owned durable global setting. The
+	 * webview is a pure mirror: the toggle writes through the operator
+	 * settings RPC and reflects the acknowledged host state.
+	 */
+	clinemmApprovalLearningEnabled?: boolean
 	isNewUser: boolean
 	welcomeViewCompleted: boolean
 	onboardingModels: OnboardingModelGroup | undefined

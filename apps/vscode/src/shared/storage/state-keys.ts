@@ -371,6 +371,15 @@ const USER_SETTINGS_FIELDS = {
 	// authoritative deny.
 	clinemmSafeYoloAllowNetwork: { default: undefined as boolean | undefined },
 	clinemmSafeYoloAllowSshAgent: { default: undefined as boolean | undefined },
+	// ACT-CLINEMM-ALM-02: the operator's PERSISTENT GLOBAL Learn preference.
+	// One boolean, global (extension/profile) scope, default OFF for existing
+	// and new installations. It is an explicit persistent opt-in to the
+	// existing ALL-based Learn mode — not a resource grant, not a one-shot
+	// arm, not a task property, not an envvar and not model-writable. Written
+	// only through the incumbent operator settings boundary
+	// (updateSettings RPC -> StateManager.setGlobalState). Absent/false is
+	// exactly the incumbent ordinary behaviour.
+	clinemmApprovalLearningEnabled: { default: false as boolean },
 	// ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01:
 	// User-enabled, expiring exception to R0 workspace path authority.
 	// Default empty (the pre-ACT contract;

@@ -479,6 +479,9 @@ export const ExtensionStateContextProvider: React.FC<{
 		sessionAutonomy: { override: "none", sessionId: undefined },
 		// CORRECTION01: one-shot pre-arm intent. Default inactive.
 		sessionAutoApprovalArmed: "none",
+		// ACT-CLINEMM-ALM-02: the operator's PERSISTENT GLOBAL Learn
+		// preference, mirrored from the host-owned durable setting. Default OFF.
+		clinemmApprovalLearningEnabled: false,
 		hooksEnabled: false,
 		// ACT-CLINEMM-BEFOREMODEL-OPERATOR-CHECKPOINT-01: the operator-
 		// configurable `beforeModel` completion checkpoint. The defaults

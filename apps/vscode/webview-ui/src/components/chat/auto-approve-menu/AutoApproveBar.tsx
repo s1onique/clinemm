@@ -10,8 +10,14 @@ interface AutoApproveBarProps {
 }
 
 const AutoApproveBar = ({ style }: AutoApproveBarProps) => {
-	const { autoApprovalSettings, sessionAutoApproval, sessionAutonomy, sessionAutoApprovalArmed, currentTaskItem } =
-		useExtensionState()
+	const {
+		autoApprovalSettings,
+		sessionAutoApproval,
+		sessionAutonomy,
+		sessionAutoApprovalArmed,
+		clinemmApprovalLearningEnabled,
+		currentTaskItem,
+	} = useExtensionState()
 
 	const [isModalVisible, setIsModalVisible] = useState(false)
 	const buttonRef = useRef<HTMLDivElement>(null)
@@ -21,8 +27,21 @@ const AutoApproveBar = ({ style }: AutoApproveBarProps) => {
 	// "ALL — this task" or "Armed for next task" instead of the persisted
 	// category list while the projection is active.
 	const overrideSnapshot = sessionAutoApproval ?? sessionAutonomy
-	const isSessionAll = overrideSnapshot?.override === "all" && overrideSnapshot.sessionId === currentTaskItem?.id
-	const isArmed = sessionAutoApprovalArmed === "all" && !isSessionAll
+	// ACT-CLINEMM-ALM-02 (R3): the collapsed bar must truthfully surface the
+	// Learn projection. `"all-learn"` lives on the same ALL authority basis
+	// but is genuinely distinct from ordinary "all" — it is its own status,
+	// never reported as ordinary ALL. When the persistent global Learn
+	// preference is ON but the active task has no effective Learn binding,
+	// the bar shows the selected-but-inactive status rather than a false
+	// effective consent.
+	const isSessionLearn =
+		overrideSnapshot?.override === "all-learn" && overrideSnapshot.sessionId === currentTaskItem?.id
+	const isSessionAll =
+		overrideSnapshot?.override === "all" &&
+		overrideSnapshot.sessionId === currentTaskItem?.id &&
+		!isSessionLearn
+	const globalLearnOn = clinemmApprovalLearningEnabled === true && !isSessionLearn
+	const isArmed = sessionAutoApprovalArmed === "all" && !isSessionAll && !isSessionLearn && !globalLearnOn
 	const currentTaskSessionId = currentTaskItem?.id
 
 	const getEnabledActionsText = () => {
@@ -36,10 +55,24 @@ const AutoApproveBar = ({ style }: AutoApproveBarProps) => {
 		// pre-arm intent is set (no task yet), show "Armed for next task".
 		// We do not mutate the persisted checkboxes visually; the toggle
 		// in the modal is the single source of truth for the override.
+		if (isSessionLearn) {
+			return (
+				<span className={baseClasses}>
+					<span aria-hidden="true">🎓</span> LEARN — global (active for this task)
+				</span>
+			)
+		}
 		if (isSessionAll) {
 			return (
 				<span className={baseClasses}>
 					<span aria-hidden="true">⚡</span> ALL — this task
+				</span>
+			)
+		}
+		if (globalLearnOn) {
+			return (
+				<span className={baseClasses}>
+					<span aria-hidden="true">🎓</span> LEARN — global (selected, inactive for this task)
 				</span>
 			)
 		}

@@ -387,6 +387,9 @@ message Settings {
   optional string clinemm_temporary_external_path_authorities = 194;
   optional bool cloud_sessions_enabled = 195;
   optional string open_telemetry_traces_exporter = 196;
+  // ACT-CLINEMM-ALM-02: the operator's PERSISTENT GLOBAL Learn preference
+  // (default OFF). See the matching field on UpdateSettingsRequest.
+  optional bool clinemm_approval_learning_enabled = 197;
 }
 
 message State {
@@ -569,6 +572,12 @@ message UpdateSettingsRequest {
   optional bool before_model_checkpoint_enabled = 52;
   optional string before_model_checkpoint_text = 53;
   optional int32 before_model_checkpoint_interval = 54;
+  // ACT-CLINEMM-ALM-02: the operator's PERSISTENT GLOBAL Learn preference.
+  // One boolean. `undefined` (absent) leaves the persisted value untouched.
+  // The persisted value is a durable global setting (StateManager); the host
+  // mirrors it into the live session-approval store only after the durable
+  // write is acknowledged, so a failed persistence never shows success.
+  optional bool clinemm_approval_learning_enabled = 55;
 }
 
 message UpdateTerminalConnectionTimeoutRequest {
