@@ -52,7 +52,7 @@ import { SdkInteractionCoordinator, type ToolApprovalRequest } from "../../sdk-i
 import { SdkMessageCoordinator } from "../../sdk-message-coordinator"
 import { SdkSessionEventCoordinator, type SdkSessionEventCoordinatorOptions } from "../../sdk-session-event-coordinator"
 import { SdkTaskControlCoordinator } from "../../sdk-task-control-coordinator"
-import { SessionAutoApprovalStore } from "../../session-auto-approval"
+import { type SessionAutoApprovalOverride, SessionAutoApprovalStore } from "../../session-auto-approval"
 import { TaskOperationFence } from "../../task-operation-fence"
 import { createTaskProxy, type TaskProxy } from "../../task-proxy"
 import { TurnStateTracker } from "../../turn-state-tracker"
@@ -215,7 +215,7 @@ export interface HostSeam {
 	 * real authority closure reads (the manual base). */
 	persistedSettings: () => AutoApprovalSettings
 	/** Read the LIVE bound session override from the real SessionAutoApprovalStore. */
-	boundOverride: () => "all" | "none"
+	boundOverride: () => SessionAutoApprovalOverride
 	/**
 	 * Drive the REAL host task-mode ingress: the webview RPC handler
 	 * `core/controller/state/setSessionAutoApprovalOverride` ->
@@ -251,8 +251,8 @@ export interface HostSeam {
 			| ((info: {
 					op: "set" | "clear"
 					sessionId: string | undefined
-					requested: "none" | "all" | undefined
-					bound: "none" | "all"
+					requested: SessionAutoApprovalOverride | undefined
+					bound: SessionAutoApprovalOverride
 					generation: number
 			  }) => void)
 			| undefined,
@@ -411,8 +411,8 @@ export async function buildHostSeam(sessionId: string, seamOptions?: HostSeamOpt
 		| ((info: {
 				op: "set" | "clear"
 				sessionId: string | undefined
-				requested: "none" | "all" | undefined
-				bound: "none" | "all"
+				requested: SessionAutoApprovalOverride | undefined
+				bound: SessionAutoApprovalOverride
 				generation: number
 		  }) => void)
 		| undefined
@@ -428,7 +428,7 @@ export async function buildHostSeam(sessionId: string, seamOptions?: HostSeamOpt
 			generation: store.getAuthorityGeneration(),
 		})
 	}
-	store.setOverride = (sid: string | undefined, override: "none" | "all"): void => {
+	store.setOverride = (sid: string | undefined, override: SessionAutoApprovalOverride): void => {
 		originalSetOverride(sid, override)
 		authorityWriteObserver?.({
 			op: "set",
@@ -1014,18 +1014,18 @@ export async function buildHostSeam(sessionId: string, seamOptions?: HostSeamOpt
 		},
 		postStateToWebview,
 	}
-	const driveSessionAutoApprovalOverride = async (override: "all" | "none"): Promise<void> => {
+	const driveSessionAutoApprovalOverride = async (override: SessionAutoApprovalOverride): Promise<void> => {
 		const controllerProxy = {
-			setSessionAutoApprovalOverride: (value: "all" | "none") =>
+			setSessionAutoApprovalOverride: (value: SessionAutoApprovalOverride) =>
 				(
 					SdkController.prototype as unknown as {
-						setSessionAutoApprovalOverride: (this: unknown, value: "all" | "none") => Promise<void>
+						setSessionAutoApprovalOverride: (this: unknown, value: SessionAutoApprovalOverride) => Promise<void>
 					}
 				).setSessionAutoApprovalOverride.call(overrideIngressThis, value),
 		}
 		await rpcSetSessionAutoApprovalOverride(controllerProxy as never, { override } as never)
 	}
-	const boundOverride = (): "all" | "none" => store.getOverride(sessionId)
+	const boundOverride = (): SessionAutoApprovalOverride => store.getOverride(sessionId)
 
 	/**
 	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C3 (W2): drive the REAL host cancel ingress —
