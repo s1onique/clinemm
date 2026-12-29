@@ -88,11 +88,29 @@ Test Files  1 passed (1)
 
 ## NOT ESTABLISHED in this session — honest residuals for W1
 
-1. **The real executable baseline RED is missing.** This item's condition also requires driving the
-   actual coordinator/decision seam to observe a *genuine discretionary ASK* (or an avoidable
-   composition reformulation) under task ALL, plus the ungranted-authority ASK, the R5 ASK and the
-   DENY controls. That was not produced. What IS established here is the consent lifecycle, not the
-   friction baseline.
+1. **Baseline RED — the discretionary ASK is now witnessed; the other three controls are not.**
+   Commit `ab6b69b92`, `apps/vscode/src/sdk/alm01.baseline-red.test.ts` drives only the REAL seam
+   (`buildPathAuthorityEvidence` → `getCommandHostAuthorization` →
+   `resolveSessionHostAuthorization(…, "all")` → `MvdanShHelper` → `evaluateCommandToolApprovalWithPlan`
+   → `SdkInteractionCoordinator.handleRequestToolApproval`), SYNTHETIC_INERT (no command spawned; temp
+   workspace with two inert text files; no forged approval event, no widened policy input, no
+   historical command string).
+   Run: `env -C apps/vscode /opt/homebrew/bin/bun x vitest run --config vitest.config.ts src/sdk/alm01.baseline-red.test.ts`
+   → `✓ 1 test`, `Tests 1 passed (1)`, Start 17:04:33 (re-run after biome reformatting, i.e. on the
+   committed bytes). Asserted incumbent facts: `decision.kind === "ask"`,
+   `decision.source === "host_mode_all_opaque_authority_indeterminate"`, `approved === false`, and
+   **an approval card IS published (publications ≥ 1)** for an inert, in-workspace, independently
+   authorized compound. STILL MISSING from the RED family: the ungranted-authority ASK, the R5
+   never-auto-approve ASK, and an explicit DENY control.
+
+   Two findings recorded from writing the RED (each cost a failed run; neither was tuned to pass):
+   - `cat A && cat B` under mode ALL is **ALLOW, not ASK** — each member matches a step-2 safe rule,
+     so the aggregate is allow and the conservative mode-ALL opaque gate is never reached (the first
+     run failed `expected 'allow' to be 'ask'`). The friction-bearing shape is `cd <ws> && <pipeline>; …`,
+     which has no whole-command safe-rule match and falls through step 2.
+   - The incumbent outcome on that class is a **published card**, not a reformulation; an initial
+     card-XOR-reformulation assertion was wrong and was replaced by `publications ≥ 1` with
+     `approved === false`.
 2. **No second one-site ablation** on the pre-arm refusal site (`setOverride`); only the
    generation-fence site was ablated with a byte-identical restore.
 3. **Gates — now RUN and host-verified, and one of them found a real defect in this delivery.**

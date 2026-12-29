@@ -19,7 +19,7 @@ decision**: on its own it can only ever *observe*, and no observer was built eit
 
 | Work item | State | Exact residual |
 | --- | --- | --- |
-| `alm-consent-ownership` (W1) | checkpointed, **not attested** | Consent lifecycle GREEN (22/22) + discriminating generation-fence ablation with byte-identical restore. **Missing:** the real executable baseline RED — driving the coordinator/decision seam to observe a genuine discretionary ASK (or avoidable composition reformulation) under task ALL, plus the ungranted-authority ASK, R5 ASK and DENY controls. |
+| `alm-consent-ownership` (W1) | checkpointed, **not attested** | Consent lifecycle GREEN (22/22) + discriminating generation-fence ablation with byte-identical restore (commit `e893701a6`); **baseline RED now present** (commit `ab6b69b92`, `alm01.baseline-red.test.ts`) — real seam, inert, genuine discretionary ALL-mode ASK `host_mode_all_opaque_authority_indeterminate` with a published approval card and `approved === false`, green on committed bytes. **Still missing:** the ungranted-authority ASK, the R5 never-auto-approve ASK and an explicit DENY control; a second ablation on the pre-arm refusal site. |
 | `alm-admission` (W2) | never started | No `LEARN_ADMITTED` disposition, no typed selector/binding, no shadow-verdict retention, no real seam coverage from request → host policy → shadow verdict → disposition → admission guard → prepare/start → result, no at-most-once receiving guard. |
 | `alm-evidence` (W3) | never started | No occurrence record reservation, no incident-dump rows, no completion-footer "Approval learning telemetry" section. |
 | `alm-measured-panel` (W4) | never started | No P01–P04 / N01–N07 paired counters; no approval-card reduction measurement. |
