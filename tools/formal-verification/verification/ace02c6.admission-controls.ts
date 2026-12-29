@@ -525,8 +525,8 @@ const ablations: AblationSpec[] = [
 	},
 	{
 		label: "ablate-empty-source-roster",
-		site: `\t} else if (sourcesNode.length === 0) {\n\t\terrors.push(\`\${tag} source roster is EMPTY (an empty roster never qualifies)\`);`,
-		replacement: "\t} else if (sourcesNode.length === 0) void 0;",
+		site: `\t} else if (sourcesNode.length === 0) {`,
+		replacement: "\t} else if (false) {",
 		control: () => ({
 			expectationFile: expectationPath,
 			receiptsFile: join(CTRL, "red-empty-source-roster-oracle.receipts.json"),
