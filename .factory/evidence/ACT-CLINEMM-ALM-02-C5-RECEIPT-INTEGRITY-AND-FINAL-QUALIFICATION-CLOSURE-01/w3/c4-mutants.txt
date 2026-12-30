@@ -1,0 +1,54 @@
+=== M4.1 (interactions/handled-no treated as consent) ===
+model_exit=4
+/tmp/alm02c5-c4-mut/M4.1/alm02c4.observed-relation.dfy(106,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c4-mut/M4.1/alm02c4.observed-relation.dfy(113,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c4-mut/M4.1/alm02c4.observed-relation.dfy(120,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c4-mut/M4.1/alm02c4.observed-relation.dfy(222,69): Error: assertion might not hold
+Dafny program verifier finished with 21 verified, 4 errors
+=== M4.2 (foreign/stale occurrence accepted) ===
+model_exit=4
+/tmp/alm02c5-c4-mut/M4.2/alm02c4.observed-relation.dfy(113,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 24 verified, 1 error
+=== M4.3a (absent/failed prepare accepted) ===
+model_exit=4
+/tmp/alm02c5-c4-mut/M4.3a/alm02c4.observed-relation.dfy(126,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c4-mut/M4.3a/alm02c4.observed-relation.dfy(133,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 23 verified, 2 errors
+=== M4.3b (wrong start order accepted) ===
+model_exit=4
+/tmp/alm02c5-c4-mut/M4.3b/alm02c4.observed-relation.dfy(138,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 24 verified, 1 error
+=== M4.4a (failed Learn reservation admitted) ===
+model_exit=4
+/tmp/alm02c5-c4-mut/M4.4a/alm02c4.observed-relation.dfy(154,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 24 verified, 1 error
+=== M4.4b (missing Learn reservation admitted) ===
+model_exit=4
+/tmp/alm02c5-c4-mut/M4.4b/alm02c4.observed-relation.dfy(148,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c4-mut/M4.4b/alm02c4.observed-relation.dfy(154,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 23 verified, 2 errors
+=== M4.5 (Learn revocation guard removed) ===
+model_exit=4
+/tmp/alm02c5-c4-mut/M4.5/alm02c4.observed-relation.dfy(162,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 24 verified, 1 error
+=== M4.6 (human route conflated with Learn-only prerequisites) ===
+model_exit=4
+/tmp/alm02c5-c4-mut/M4.6/alm02c4.observed-relation.dfy(221,35): Error: assertion might not hold
+/tmp/alm02c5-c4-mut/M4.6/alm02c4.observed-relation.dfy(221,69): Error: assertion might not hold
+Dafny program verifier finished with 24 verified, 2 errors
+=== M4.7 (positive approval reuse allowed) ===
+model_exit=4
+/tmp/alm02c5-c4-mut/M4.7/alm02c4.observed-relation.dfy(175,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c4-mut/M4.7/alm02c4.observed-relation.dfy(183,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c4-mut/M4.7/alm02c4.observed-relation.dfy(189,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c4-mut/M4.7/alm02c4.observed-relation.dfy(222,35): Error: assertion might not hold
+/tmp/alm02c5-c4-mut/M4.7/alm02c4.observed-relation.dfy(222,69): Error: assertion might not hold
+Dafny program verifier finished with 21 verified, 5 errors
+=== M4.8 (trace relation disconnected from observed start) ===
+model_exit=4
+/tmp/alm02c5-c4-mut/M4.8/alm02c4.observed-relation.dfy(195,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c4-mut/M4.8/alm02c4.observed-relation.dfy(202,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 23 verified, 2 errors
+=== pristine digest ===
+570b3884673a1b272e1bf67bd4e1ed7811f995cac8b27b4226e87368a7c5953f  /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/alm02c4.observed-relation.dfy
+885c53cdd3c49946e816978714d4fe3c8ac2e28a8dc831d7063f45d99c9d7ce7  /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/alm02c4.relation-harness.dfy

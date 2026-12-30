@@ -1,0 +1,43 @@
+=== MC01 model ===
+model_exit=4
+/tmp/alm02c5-c3-mut/MC01/alm02c3.approval-relation.dfy(69,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c3-mut/MC01/alm02c3.approval-relation.dfy(74,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c3-mut/MC01/alm02c3.approval-relation.dfy(80,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c3-mut/MC01/alm02c3.approval-relation.dfy(117,69): Error: assertion might not hold
+Dafny program verifier finished with 12 verified, 4 errors
+=== MC02 model ===
+model_exit=4
+/tmp/alm02c5-c3-mut/MC02/alm02c3.approval-relation.dfy(62,13): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c3-mut/MC02/alm02c3.approval-relation.dfy(116,77): Error: assertion might not hold
+Dafny program verifier finished with 14 verified, 2 errors
+=== MC03 model ===
+model_exit=4
+/tmp/alm02c5-c3-mut/MC03/alm02c3.approval-relation.dfy(80,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c3-mut/MC03/alm02c3.approval-relation.dfy(85,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 14 verified, 2 errors
+=== MC04 model ===
+model_exit=4
+/tmp/alm02c5-c3-mut/MC04/alm02c3.approval-relation.dfy(80,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c3-mut/MC04/alm02c3.approval-relation.dfy(90,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 14 verified, 2 errors
+=== MC05 model ===
+model_exit=4
+/tmp/alm02c5-c3-mut/MC05/alm02c3.approval-relation.dfy(95,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c3-mut/MC05/alm02c3.approval-relation.dfy(101,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c3-mut/MC05/alm02c3.approval-relation.dfy(117,35): Error: assertion might not hold
+/tmp/alm02c5-c3-mut/MC05/alm02c3.approval-relation.dfy(117,69): Error: assertion might not hold
+Dafny program verifier finished with 13 verified, 4 errors
+=== MC06 model ===
+model_exit=4
+/tmp/alm02c5-c3-mut/MC06/alm02c3.approval-relation.dfy(107,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c3-mut/MC06/alm02c3.approval-relation.dfy(125,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 14 verified, 2 errors
+=== MC07 model ===
+model_exit=4
+/tmp/alm02c5-c3-mut/MC07/alm02c3.approval-relation.dfy(69,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c3-mut/MC07/alm02c3.approval-relation.dfy(74,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c3-mut/MC07/alm02c3.approval-relation.dfy(80,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c3-mut/MC07/alm02c3.approval-relation.dfy(80,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c3-mut/MC07/alm02c3.approval-relation.dfy(80,0): Error: a postcondition could not be proved on this return path
+/tmp/alm02c5-c3-mut/MC07/alm02c3.approval-relation.dfy(80,0): Error: a postcondition could not be proved on this return path
+f685b992019258489d0324ae1065e33f188ed07a49441d56cdbd624dbd318b94  /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/alm02c3.approval-relation.dfy

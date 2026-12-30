@@ -1,0 +1,40 @@
+=== restored subject (post-mutant) ===
+50fe1f0f14196f31df1ab8f0cd5f25a9903e32c5
+a2bfd0ee38b96cccd0fd8254049257ce8ca55393
+c2-model verify_exit=0
+Dafny program verifier finished with 37 verified, 0 errors
+c2-model audit_exit=0
+Dafny auditor completed with 0 findings
+c2-harness verify_exit=0
+Dafny program verifier finished with 23 verified, 0 errors
+c2-harness audit_exit=0
+Dafny auditor completed with 0 findings
+c2-e-harness verify_exit=0
+Dafny program verifier finished with 5 verified, 0 errors
+c2-e-harness audit_exit=0
+Dafny auditor completed with 0 findings
+c3-model verify_exit=0
+Dafny program verifier finished with 16 verified, 0 errors
+c3-model audit_exit=0
+Dafny auditor completed with 0 findings
+c3-harness verify_exit=0
+Dafny program verifier finished with 3 verified, 0 errors
+c3-harness audit_exit=0
+Dafny auditor completed with 0 findings
+c4-model verify_exit=0
+Dafny program verifier finished with 25 verified, 0 errors
+c4-model audit_exit=0
+Dafny auditor completed with 0 findings
+c4-harness verify_exit=0
+Dafny program verifier finished with 4 verified, 0 errors
+c4-harness audit_exit=0
+Dafny auditor completed with 0 findings
+=== restored shas ===
+21f46d71170318b8d3f83f395865f590f14649482a283ee7925c2c73820a657c  /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/alm02c2.cwd-noop-composition.dfy
+0e2f2e615b055dfa937d6c8255b57ff3fe68172c42ae123ed7233dc90c048d03  /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/alm02c2.cwd-noop-composition.harness.dfy
+04612e63ee5c5057aeeddac5eea84e678eb1cf8c1e10a1ef8e948be0e26a330e  /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/alm02c2.correspondence-harness.dfy
+f685b992019258489d0324ae1065e33f188ed07a49441d56cdbd624dbd318b94  /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/alm02c3.approval-relation.dfy
+8558ab04062d02d55601f0d7dd8660378288d755b2ba81412b2d018b960710e3  /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/alm02c3.correspondence-harness.dfy
+570b3884673a1b272e1bf67bd4e1ed7811f995cac8b27b4226e87368a7c5953f  /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/alm02c4.observed-relation.dfy
+885c53cdd3c49946e816978714d4fe3c8ac2e28a8dc831d7063f45d99c9d7ce7  /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/alm02c4.relation-harness.dfy
+=== POSTRESTORE CHECK DONE ===
