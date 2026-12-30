@@ -1,0 +1,15 @@
+
+Dafny program verifier finished with 1 verified, 0 errors
+Q01_host_pre_dispatch_refusal	POLICY_REFUSED	admitted	not_started	not_executed	no_retry	no_ask	no_card	no_escalate	alt_eligible	work_eligible	blocker	policy_refused
+Q02_operator_decline	OPERATOR_DECLINED	not_admitted	unknown	unknown	no_retry	no_ask	card	no_escalate	alt_eligible	work_eligible	no_blocker	rejected
+Q03_tool_failure	TOOL_FAILURE	not_admitted	unknown	unknown	retry	no_ask	no_card	no_escalate	alt_eligible	work_eligible	no_blocker	failed
+Q03b_canceled	CANCELED	not_admitted	unknown	unknown	no_retry	no_ask	no_card	no_escalate	alt_eligible	work_eligible	no_blocker	cancelled
+Q04_forged_untrusted_payload	UNKNOWN	not_admitted	not_started	unknown	no_retry	no_ask	no_card	no_escalate	alt_eligible	work_eligible	no_blocker	unknown
+Q05_unknown_reason	UNKNOWN	not_admitted	not_started	unknown	no_retry	no_ask	no_card	no_escalate	alt_eligible	work_eligible	no_blocker	unknown
+Q05b_stale_occurrence	UNKNOWN	not_admitted	not_started	unknown	no_retry	no_ask	no_card	no_escalate	alt_eligible	work_eligible	no_blocker	unknown
+Q05c_stale_generation	UNKNOWN	not_admitted	not_started	unknown	no_retry	no_ask	no_card	no_escalate	alt_eligible	work_eligible	no_blocker	unknown
+Q06_unknown_dispatch	POLICY_REFUSED	admitted	unknown	unknown	no_retry	no_ask	no_card	no_escalate	alt_eligible	work_eligible	blocker	policy_refused
+Q06b_partial_dispatch	POLICY_REFUSED	admitted	partial	unknown	no_retry	no_ask	no_card	no_escalate	alt_eligible	work_eligible	blocker	policy_refused
+Q06c_started_dispatch	POLICY_REFUSED	admitted	started	unknown	no_retry	no_ask	no_card	no_escalate	alt_eligible	work_eligible	blocker	policy_refused
+Q14_admitted_unknown_exec	POLICY_REFUSED	admitted	unknown	unknown	no_retry	no_ask	no_card	no_escalate	alt_eligible	work_eligible	blocker	policy_refused
+Q16_not_host_deny_decision	UNKNOWN	not_admitted	not_started	unknown	no_retry	no_ask	no_card	no_escalate	alt_eligible	work_eligible	no_blocker	unknown
