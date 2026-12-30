@@ -109,7 +109,10 @@ function assertNoDuplicateJsonKeys(raw: string, key: string): void {
 			let j = i + 1
 			let s = ""
 			while (j < raw.length && raw[j] !== '"') {
-				if (raw[j] === "\\") {
+				if (raw[j] === "\\" && raw[j + 1] === "u" && /^[0-9a-fA-F]{4}$/.test(raw.slice(j + 2, j + 6))) {
+					s += String.fromCharCode(Number.parseInt(raw.slice(j + 2, j + 6), 16))
+					j += 6
+				} else if (raw[j] === "\\") {
 					s += raw[j + 1]
 					j += 2
 				} else {
@@ -269,7 +272,13 @@ function evaluate(inp: EvalInput): EvalOutcome {
 		const key = parsed.key as string
 		let typed: ReturnType<typeof projectRow>
 		try {
-			typed = projectRow(inp.typedOverride?.get(key) === undefined ? parsed : inp.typedOverride.get(key))
+			typed = projectRow(parsed)
+			const override = inp.typedOverride?.get(key)
+			if (override !== undefined) {
+				typed = { ...typed, ...(override as Partial<ReturnType<typeof projectRow>>) } as ReturnType<
+					typeof projectRow
+				>
+			}
 		} catch (e) {
 			return fail("T_type", (e as Error).message)
 		}
@@ -494,17 +503,13 @@ if (import.meta.main) {
 	// residual: wrong projected prepare count (actual 0 mapped to 1).
 	{
 		const typedOverride = new Map<string, Record<string, unknown>>()
-		const ap2 = JSON.parse(rawLines.find((l) => l.includes('"key":"C3-AP2.decline"')) as string) as Record<string, unknown>
-		typedOverride.set("C3-AP2.decline", { ...ap2, prepareAttempts: 1 })
+		typedOverride.set("C3-AP2.decline", { prepareAttempts: 1 })
 		control("C4_wrong_projected_prepare_count", "T_projection_fidelity", evaluate({ ...base, typedOverride }))
 	}
 	// residual: literal/synthetic reserve true where no reservation was recorded.
 	{
 		const typedOverride = new Map<string, Record<string, unknown>>()
-		const ex2 = JSON.parse(
-			rawLines.find((l) => l.includes('"key":"C4-EX2.learn-reserve-refused"')) as string,
-		) as Record<string, unknown>
-		typedOverride.set("C4-EX2.learn-reserve-refused", { ...ex2, reservationSucceeded: true })
+		typedOverride.set("C4-EX2.learn-reserve-refused", { reservationSucceeded: true })
 		control("C4_synthetic_reserve_true", "T_projection_fidelity", evaluate({ ...base, typedOverride }))
 	}
 	// residual: subject / committed blob drift.
