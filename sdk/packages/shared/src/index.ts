@@ -350,10 +350,17 @@ export type {
 	ToolPolicy,
 } from "./llms/tools";
 export {
+	POLICY_REFUSAL_RECOVERY,
+	POLICY_REFUSAL_STATUS,
 	TOOL_REJECTION_SUFFIX,
 	ToolCallRecordSchema,
 	USER_REJECTED_TOOL_REASON,
+	createPolicyRefusal,
+	decodePolicyRefusal,
+	formatPolicyRefusalMessage,
+	isHostPolicyRefusalReason,
 } from "./llms/tools";
+export type { PolicyRefusal } from "./llms/tools";
 export type { StreamingAudioTranscriptionSession } from "./llms/transcription";
 export {
 	type BasicLogger,

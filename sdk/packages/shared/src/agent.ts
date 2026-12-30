@@ -117,6 +117,14 @@ export interface AgentToolResultPart {
 	evidenceHandle?: string;
 	/** Absent for ordinary AgentRuntime-executed tools. */
 	execution?: ModelToolExecution;
+	/**
+	 * ACT-CLINEMM-ALM-05-TYPED-POLICY-REFUSALS-AND-AUTONOMOUS-RECOVERY-01
+	 * (W1c): typed, host-established pre-dispatch POLICY REFUSAL for this
+	 * scoped occurrence. Written ONLY by the runtime from the host's own
+	 * policy decision; the model-facing classification of the incident path
+	 * derives from THIS typed value, never from the result text.
+	 */
+	policyRefusal?: PolicyRefusal;
 }
 
 export type ModelToolExecution = "client" | "provider";
@@ -631,6 +639,20 @@ export interface AgentToolResult<TOutput = unknown> {
 	output: TOutput;
 	isError?: boolean;
 	metadata?: Record<string, unknown>;
+	/**
+	 * ACT-CLINEMM-ALM-05-TYPED-POLICY-REFUSALS-AND-AUTONOMOUS-RECOVERY-01 (W1a):
+	 *
+	 * A HOST-ESTABLISHED, pre-dispatch POLICY REFUSAL for this scoped
+	 * occurrence. Stamped ONLY by the runtime from the host's own policy
+	 * decision (`ToolApprovalResult.decision.kind === "deny"`). Untrusted
+	 * sources (model-stream metadata, MCP payloads, webview, tool stderr) can
+	 * never populate it, and a candidate object is only ever admitted through
+	 * the strict `decodePolicyRefusal` decoder.
+	 *
+	 * It is distinct from an operator denial (`USER_REJECTED_TOOL_REASON`), a
+	 * tool failure (`isError` with a genuine error output) and cancellation.
+	 */
+	policyRefusal?: PolicyRefusal;
 }
 
 export interface AgentToolContext {

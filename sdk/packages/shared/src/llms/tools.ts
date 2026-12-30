@@ -413,6 +413,121 @@ export const USER_REJECTED_TOOL_REASON =
 export const TOOL_REJECTION_SUFFIX =
 	"NOT a tool or system failure. Clarify with user before proceeding.";
 
+/**
+ * ACT-CLINEMM-ALM-05-TYPED-POLICY-REFUSALS-AND-AUTONOMOUS-RECOVERY-01 (W1a):
+ *
+ * Closed, typed representation of a HOST-ESTABLISHED, pre-dispatch POLICY
+ * REFUSAL.
+ *
+ * A policy refusal is a normal typed non-executed result. It is NOT a tool
+ * failure, NOT a system failure and NOT an operator denial — those keep their
+ * own existing representations (`USER_REJECTED_TOOL_REASON`, `toolError`,
+ * cancellation). Provenance is the host decision boundary
+ * (`ToolApprovalResult.decision.kind === "deny"` reached through a
+ * host-authored policy path); it is never derived by matching substrings of
+ * tool stderr, model-generated text or an arbitrary MCP payload.
+ *
+ * The CLOSED shape is the trust boundary: a forged object, malformed data or
+ * an unknown stage cannot become a trusted policy refusal (see
+ * `decodePolicyRefusal`, which fails closed and never maps a rejection to an
+ * allow or to an operator denial).
+ */
+export const POLICY_REFUSAL_STATUS = "policy_refused" as const;
+
+/**
+ * The single closed recovery directive for a policy refusal.
+ *
+ * It is ADVICE. It is never authority, never a grant and never an exemption:
+ * continuing work still requires independent authorization and the unchanged
+ * receiving gate. It never asks an unspecified user for approval, never opens
+ * an approval interaction and never invites a retry of the refused action.
+ */
+export const POLICY_REFUSAL_RECOVERY = "authorized_alternative_or_report_blocker" as const;
+
+/**
+ * Closed token shape for a host-established refusal reason.
+ *
+ * The authority keeps owning the actual reason code (e.g.
+ * `authority_not_established`, `stale_owner`, `unsupported_route`). The host
+ * only accepts a bounded snake_case token — free text, argv, shell strings,
+ * paths and secret-bearing prose cannot cross this boundary.
+ */
+const POLICY_REFUSAL_REASON_PATTERN = /^[a-z][a-z0-9_]{2,63}$/;
+
+export interface PolicyRefusal {
+	/** Closed result class. Only a trusted policy refusal carries it. */
+	readonly status: typeof POLICY_REFUSAL_STATUS;
+	/** Host-established reason token, verbatim from the authority. */
+	readonly reason: string;
+	/**
+	 * `false` ONLY when pre-dispatch/no-start truth is positively established
+	 * for THIS scoped occurrence. An unknown, partial or already-started
+	 * operation must not produce it.
+	 */
+	readonly executed: false;
+	/** Closed, actor-neutral recovery directive (advice only). */
+	readonly recovery: typeof POLICY_REFUSAL_RECOVERY;
+}
+
+/** True only for a bounded host refusal-reason token. */
+export function isHostPolicyRefusalReason(value: unknown): value is string {
+	return typeof value === "string" && POLICY_REFUSAL_REASON_PATTERN.test(value) && value !== USER_REJECTED_TOOL_REASON;
+}
+
+/**
+ * Construct a typed policy refusal from a host-established reason. Returns
+ * `undefined` for anything that is not a bounded host token — an unbounded or
+ * foreign string is never promoted to a trusted policy refusal.
+ */
+export function createPolicyRefusal(reason: unknown): PolicyRefusal | undefined {
+	if (!isHostPolicyRefusalReason(reason)) return undefined;
+	return {
+		status: POLICY_REFUSAL_STATUS,
+		reason,
+		executed: false,
+		recovery: POLICY_REFUSAL_RECOVERY,
+	};
+}
+
+/**
+ * STRICT decode of a candidate typed policy refusal.
+ *
+ * Fail-closed by construction: the object must be a plain object carrying
+ * EXACTLY the closed discriminant values. Unknown status, unknown recovery,
+ * an unestablished `executed` value or a foreign reason token all yield
+ * `undefined`, which callers MUST treat as "not a trusted policy refusal" —
+ * never as an allow and never as an operator denial.
+ */
+export function decodePolicyRefusal(value: unknown): PolicyRefusal | undefined {
+	if (value === null || typeof value !== "object" || Array.isArray(value)) return undefined;
+	const candidate = value as Record<string, unknown>;
+	if (candidate.status !== POLICY_REFUSAL_STATUS) return undefined;
+	if (candidate.recovery !== POLICY_REFUSAL_RECOVERY) return undefined;
+	if (candidate.executed !== false) return undefined;
+	if (!isHostPolicyRefusalReason(candidate.reason)) return undefined;
+	return createPolicyRefusal(candidate.reason);
+}
+
+/**
+ * Deterministic, ACTOR-NEUTRAL, model-facing rendering of a typed policy
+ * refusal.
+ *
+ * It is a pure function of the typed result — no LLM call, no user identity,
+ * no lexical or paraphrase imperative to "ask"/"clarify" with an unspecified
+ * user, no approval card, no prompt to evade or disable policy. "Task owner"
+ * means the existing controlling task/parent boundary, not a guessed human and
+ * not a new message channel.
+ */
+export function formatPolicyRefusalMessage(refusal: PolicyRefusal): string {
+	const executedClause = refusal.executed === false ? " This operation was not executed." : "";
+	return (
+		`Policy refused: ${refusal.reason}.` +
+		executedClause +
+		" Continue only with independently authorized alternatives." +
+		" If the required objective remains blocked, report its missing capability to the task owner."
+	);
+}
+
 export const ToolCallRecordSchema = z.object({
 	id: z.string(),
 	name: z.string(),

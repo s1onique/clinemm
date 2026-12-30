@@ -128,7 +128,7 @@ import type {
 	ToolPolicy,
 	ToolRuntimeOutcome,
 } from "@cline/shared";
-import type { LearnReceivingBinding } from "@cline/shared";
+import type { LearnReceivingBinding, PolicyRefusal } from "@cline/shared";
 import {
 	applyExecutionStagnationDecision,
 	assertProviderRequestWithinBudget,
@@ -253,6 +253,8 @@ import {
 	TASK_PROVIDER_STREAM_STARTED_EVENT,
 	TOOL_REJECTION_SUFFIX,
 	TRUSTED_OBSERVATION_PRODUCERS,
+	createPolicyRefusal,
+	formatPolicyRefusalMessage,
 	toProviderVisibleMessages,
 	trimNonEmpty,
 	validateBoundedObjective,
@@ -753,6 +755,16 @@ interface PreparedToolExecution {
 	tool?: AgentTool;
 	input: unknown;
 	skipReason?: string;
+	/**
+	 * ACT-CLINEMM-ALM-05-TYPED-POLICY-REFUSALS-AND-AUTONOMOUS-RECOVERY-01 (W1a):
+	 *
+	 * Typed HOST-ESTABLISHED pre-dispatch POLICY REFUSAL for this scoped
+	 * tool call. Set ONLY from the host's own policy decision
+	 * (`ToolApprovalResult.decision.kind === "deny"` whose reason is a
+	 * bounded host token) — never inferred from a message string, a tool
+	 * stderr payload, model text or MCP metadata.
+	 */
+	policyRefusal?: PolicyRefusal;
 	/**
 	 * ACT-CLINEMM-MODEL-BEHAVIOR-EDIT-EFFICIENCY-TRACE01.
 	 *
@@ -13603,6 +13615,12 @@ export class AgentRuntime {
 		let input = toolCall.input;
 		let skipReason: string | undefined;
 		/**
+		 * ACT-CLINEMM-ALM-05 (W1a): typed host-established pre-dispatch policy
+		 * refusal for THIS scoped tool call, or undefined. Only ever set from
+		 * the host's own policy decision — never from text.
+		 */
+		let policyRefusal: PolicyRefusal | undefined;
+		/**
 		 * C1.2: typed control-plane signal. Set ONLY when the runtime has
 		 * STRUCTURAL evidence that the tool was not executed for a
 		 * typable control-plane reason. Generic skip paths leave this
@@ -13879,11 +13897,36 @@ export class AgentRuntime {
 					});
 					skipReason =
 						approval.reason ?? `Tool "${toolCall.toolName}" was not approved`;
-					// R3 (upstream approval-cardinality contract): the rejection
-					// marker lets the consumer recognise a rejection row. It is
-					// APPENDED, so the fork's own reason text is preserved and the
-					// host-DENY-wins classification is unchanged.
-					skipReason = `${skipReason} -- ${TOOL_REJECTION_SUFFIX}`;
+					// ACT-CLINEMM-ALM-05-TYPED-POLICY-REFUSALS-AND-AUTONOMOUS-RECOVERY-01
+					// (W1a/W1b): a host-established PRE-DISPATCH POLICY REFUSAL
+					// is NOT an operator denial and NOT a tool/system failure.
+					//
+					// The trusted discriminator is structural and host-owned:
+					// the host returned `decision.kind === "deny"` AND the
+					// reason is a bounded host reason token (never the shared
+					// operator-rejection sentence, never free text). In that
+					// case the model-facing result is the typed, actor-neutral
+					// policy refusal — the operator-directed
+					// `"Clarify with user before proceeding."` guidance is NOT
+					// appended, because no operator is being asked.
+					//
+					// Every other denial (operator card decline, timeout,
+					// missing callback, transport failure) keeps the incumbent
+					// operator-rejection rendering byte-identically.
+					const hostPolicyRefusal =
+						approval.decision?.kind === "deny"
+							? createPolicyRefusal(approval.reason)
+							: undefined;
+					if (hostPolicyRefusal !== undefined) {
+						policyRefusal = hostPolicyRefusal;
+						skipReason = formatPolicyRefusalMessage(hostPolicyRefusal);
+					} else {
+						// R3 (upstream approval-cardinality contract): the rejection
+						// marker lets the consumer recognise a rejection row. It is
+						// APPENDED, so the fork's own reason text is preserved and the
+						// host-DENY-wins classification is unchanged.
+						skipReason = `${skipReason} -- ${TOOL_REJECTION_SUFFIX}`;
+					}
 				} else if (approval.executionPlan) {
 					// CORRECTION04: structurally enforce the execution-plan
 					// contract. The classifier produces a hardened argv via
@@ -13972,6 +14015,7 @@ export class AgentRuntime {
 			tool,
 			input,
 			skipReason,
+			policyRefusal,
 			approvalOutcome,
 			controlPlaneOutcome,
 			executionCapability,
@@ -14159,6 +14203,14 @@ export class AgentRuntime {
 			result = {
 				output: { error: prepared.skipReason },
 				isError: true,
+				// ACT-CLINEMM-ALM-05 (W1a): carry the typed, host-established
+				// policy refusal on the tool result itself. `executed:false`
+				// is positively established HERE: this branch is reached only
+				// before `tool.execute(...)` (toolExecutionInvoked is still
+				// false), so no side effect can exist for this scoped
+				// occurrence. A sibling entry in the same batch keeps its own
+				// result untouched.
+				...(prepared.policyRefusal !== undefined ? { policyRefusal: prepared.policyRefusal } : {}),
 			};
 		} else if (this.isAttemptBlockedByRecovery(attemptIdentity)) {
 			// C1.3 PRE-EXECUTION BREAKER. Consulted BEFORE the
@@ -14492,6 +14544,11 @@ export class AgentRuntime {
 					prepared.toolCall.toolName,
 				),
 				isError: result.isError,
+				// ACT-CLINEMM-ALM-05 (W1a/W1c): carry the typed host
+				// policy refusal into the ACTIVE model-facing tool-result
+				// part. The typed classification survives the adapter; it is
+				// never re-derived from the text below.
+				...(result.policyRefusal !== undefined ? { policyRefusal: result.policyRefusal } : {}),
 			},
 		]);
 
