@@ -51,8 +51,17 @@ function CompleteAuthority(f: Facts): bool {
 }
 
 /**
- * The TOTAL decision projection. Every fact combination yields exactly one
- * directive — there is no partial case and no default ASK.
+ * The TOTAL decision projection, aligned to the compiled Elm kernel's TYPED
+ * outcomes (W5 E/D correspondence, 15/15 rows):
+ *
+ *   - a failed reservation, a non-current generation and a plan outside the
+ *     authorized envelope are REFUSALS with their own distinct typed reasons
+ *     (NOT a reformulation);
+ *   - the only reformulation source is a MISSING INDEPENDENT AUTHORITY, and
+ *     only while the single bounded attempt is unused;
+ *   - an unknown parser category is not by itself a refusal: with independent
+ *     authority it executes, without it it reformulates (or refuses once the
+ *     attempt is consumed) — it is never promoted to Structured.
  */
 function Decide(f: Facts): Directive {
   if f.shadow == Allow || f.shadow == Deny then
@@ -65,12 +74,18 @@ function Decide(f: Facts): Directive {
     Refuse
   else if !f.ownerCurrent then
     Refuse
-  else if f.parser == Unknown && !CompleteAuthority(f) then
+  else if !f.reserved then
     Refuse
-  else if !CompleteAuthority(f) then
-    if f.attemptUsed then Refuse else Reformulate
-  else
+  else if !f.generationCurrent then
+    Refuse
+  else if !f.inEnvelope then
+    Refuse
+  else if f.independentAuthority then
     Execute
+  else if f.attemptUsed then
+    Refuse
+  else
+    Reformulate
 }
 
 /** The decode/parser projection: an unrecognized category is Unknown, never Structured. */
