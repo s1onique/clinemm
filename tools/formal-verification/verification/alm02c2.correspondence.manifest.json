@@ -1,0 +1,63 @@
+{
+	"frozenBeforeResults": true,
+	"act": "ACT-CLINEMM-ALM-02-C2-LIVE-DOGFOOD-APPROVAL-FRICTION-RECOVERY-AND-EXECUTABLE-QUALIFICATION-01",
+	"oracle": {
+		"rowPrefix": "ALM02C2_ROW|",
+		"command": "dafny run --target:py",
+		"file": "tools/formal-verification/verification/alm02c2.correspondence-harness.dfy"
+	},
+	"runtimeCapture": {
+		"tag": "[alm02c2-w3-row]",
+		"child": "apps/vscode/src/sdk/__tests__/alm02c2.w3.paired-panel.test.ts",
+		"requiredExitCode": 0
+	},
+	"eFields": ["shadow", "admitted", "cards", "starts"],
+	"eRoster": [
+		"F01.semicolon",
+		"F01b.andand",
+		"F07b.root-exact",
+		"F07g.glob",
+		"F03",
+		"F04",
+		"F06",
+		"F05"
+	],
+	"runtimeOnlyKeys": [
+		"F07.exact",
+		"F02",
+		"F08.neutral",
+		"F09.off",
+		"F09.revoked"
+	],
+	"protectedKeys": ["F07g.glob", "F03", "F04", "F06", "F05"],
+	"avoidableZeroCardKeys": ["F01.semicolon", "F07b.root-exact"],
+	"tFields": [
+		"key",
+		"cards",
+		"starts",
+		"delivered",
+		"decisionKind",
+		"learnDisposition",
+		"refusalClasses",
+		"operatorActions",
+		"admissions",
+		"prepares",
+		"policySha"
+	],
+	"controlCauses": [
+		"child_nonzero_exit",
+		"duplicate_json_property",
+		"duplicate_row",
+		"missing_row:F01.semicolon",
+		"extra_row:ZZZ.extra",
+		"wrong_type",
+		"missing_field:delivered:F03",
+		"e_admitted_mismatch:F07b.root-exact",
+		"e_cards_mismatch:F07.exact",
+		"e_starts_mismatch:F03"
+	],
+	"guardNecessityAblation": {
+		"guard": "duplicatePropertyGuard",
+		"expectedSurvivorControl": "duplicate_json_property"
+	}
+}

@@ -1313,6 +1313,52 @@ function countCwdTransitions(program: StructuredProgram): number {
 	return n;
 }
 
+/**
+ * ACT-CLINEMM-ALM-02-C2 (W2) — the TARGETS of the parser-proven absolute
+ * static `cd` transitions this program contains.
+ *
+ * `countCwdTransitions` counts the same leaves; the literal-operand
+ * inventory needs the target strings themselves so the HOST (which alone
+ * holds the filesystem) can decide whether a transition is a no-op
+ * relative to the evidence `cwd` snapshot. This function is pure AST
+ * inspection: it performs no resolution and grants nothing.
+ */
+export function collectParserProvenCwdTransitionTargets(
+	program: StructuredProgram,
+): ReadonlyArray<string> {
+	const out: string[] = []
+	for (const stmt of program.stmts) {
+		collectCwdTargetsInStmt(stmt, out)
+	}
+	return out
+}
+
+function collectCwdTargetsInStmt(stmt: StructuredStmt, out: string[]): void {
+	switch (stmt.kind) {
+		case "cmd": {
+			if (stmt.cmd.name === "cd" && isParserProvenAbsoluteStaticCd(stmt.cmd)) {
+				const target = stmt.cmd.args[0]
+				if (typeof target === "string" && target.length > 0) {
+					out.push(target)
+				}
+			}
+			return
+		}
+		case "and":
+		case "or":
+		case "pipe":
+			collectCwdTargetsInStmt(stmt.left, out)
+			collectCwdTargetsInStmt(stmt.rhs, out)
+			return
+		case "subshell":
+			collectCwdTargetsInStmt(stmt.inner, out)
+			return
+		case "opaque":
+		default:
+			return
+	}
+}
+
 function countCwdInStmt(stmt: StructuredStmt): number {
 	switch (stmt.kind) {
 		case "cmd": {
@@ -1871,6 +1917,19 @@ export function collectStructuredLiteralOperandInventory(args: {
 	readonly program: StructuredProgram
 	readonly dialect: ShellDialect
 	readonly protocolVersion: number
+	/**
+	 * ACT-CLINEMM-ALM-02-C2 (W2): the `cd` targets the HOST has already
+	 * proven to be a NO-OP workspace transition — an absolute static cd
+	 * target whose canonical resolution equals the evidence `cwd`
+	 * snapshot. A no-op transition leaves the effective cwd UNCHANGED, so
+	 * every later relative operand still resolves against that snapshot;
+	 * the inventory contract is therefore unchanged.
+	 *
+	 * This is a host-supplied fact, never derived here: the policy layer
+	 * performs no filesystem I/O. Absent (or any non-no-op transition)
+	 * keeps the incumbent same-cwd-only restriction byte-identical.
+	 */
+	readonly noOpCwdTargets?: ReadonlyArray<string>
 }): StructuredLiteralOperandInventory {
 	const { program, dialect, protocolVersion } = args
 	const incomplete: StructuredLiteralOperandInventory = {
@@ -1885,9 +1944,18 @@ export function collectStructuredLiteralOperandInventory(args: {
 	}
 	// Same-cwd composition only: a workspace transition changes the
 	// effective cwd mid-command, so later operands would not resolve
-	// against the host evidence cwd snapshot.
+	// against the host evidence cwd snapshot. ACT-CLINEMM-ALM-02-C2:
+	// a host-proven NO-OP transition (target canonically equal to the
+	// evidence cwd) does not change the effective cwd, so it keeps the
+	// same-cwd precondition and is admitted.
 	if (countCwdTransitions(program) > 0) {
-		return incomplete
+		const targets = collectParserProvenCwdTransitionTargets(program)
+		const allowed = new Set(args.noOpCwdTargets ?? [])
+		const allNoOp =
+			targets.length > 0 && targets.every((target) => allowed.has(target))
+		if (!allNoOp) {
+			return incomplete
+		}
 	}
 	const leaves: Array<{
 		source: string

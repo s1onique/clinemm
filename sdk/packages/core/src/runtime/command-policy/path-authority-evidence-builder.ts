@@ -61,6 +61,7 @@ import {
 import type { NormalizedCommand } from "./command-policy-types";
 import { extractR0PathOperands } from "./path-authority";
 import {
+	collectParserProvenCwdTransitionTargets,
 	collectStructuredLiteralOperandInventory,
 	joinRunCommandsForParse,
 	sha256Hex,
@@ -582,10 +583,31 @@ export function buildStructuredLiteralOperandEvidence(
 	if (candidate.sourceSha256 !== expectedDigest) {
 		return undefined;
 	}
+	// ACT-CLINEMM-ALM-02-C2 (W2): the HOST resolves every parser-proven
+	// absolute static cd target against the evidence cwd snapshot. A
+	// transition whose canonical resolution EQUALS that snapshot is a
+	// NO-OP — the effective cwd is unchanged, so later relative operands
+	// still resolve against `evidence.cwd`. Only those targets are
+	// offered to the inventory; anything else keeps the incumbent
+	// same-cwd-only refusal.
+	const program = candidate.program as StructuredProgram;
+	const noOpCwdTargets: string[] = [];
+	for (const target of collectParserProvenCwdTransitionTargets(program)) {
+		const resolved = safeRealpathSync(target, evidence.cwd, {
+			expectDirectory: true,
+		});
+		if (
+			resolved.resolvedRealPath !== null &&
+			resolved.resolvedRealPath === evidence.cwd
+		) {
+			noOpCwdTargets.push(target);
+		}
+	}
 	const inventory = collectStructuredLiteralOperandInventory({
-		program: candidate.program as StructuredProgram,
+		program,
 		dialect: candidate.dialect as ShellDialect,
 		protocolVersion: candidate.protocolVersion,
+		noOpCwdTargets,
 	});
 	if (!inventory.complete) {
 		return undefined;
