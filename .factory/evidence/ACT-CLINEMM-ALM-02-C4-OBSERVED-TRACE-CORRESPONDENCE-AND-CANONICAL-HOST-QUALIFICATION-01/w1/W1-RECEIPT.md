@@ -47,3 +47,14 @@ qualifying capture is re-run on the committed subject (W5). Measured highlights:
 
 Remaining for this item: re-capture on the committed qualifying subject after the ACT-owned inputs
 are committed (W5 step 2).
+
+## Qualifying capture on the committed subject
+
+ACT-owned inputs committed (normal hooks, gitleaks reviewed false-positive dispositions only):
+- c618184ab784268a2f8cb522808bad73e7d8a40c (tree fb8560d51b35b58575a333623945ae8779596abf)
+- 007b6ef9ef9cdb0f513745da46ef517044223218 (tree 08e668869a4eae34f07fddcecd69a0183d99a21e)
+
+Witness re-run on the clean committed working tree at 007b6ef9: exit 0, 4 tests passed.
+rows-c4-w1.jsonl — 19 rows emitted exactly once; parentCoverage 16/16 (13 C2 + 3 C3),
+extrasCovered 3/3, zero duplicates, every row carries sessionId/taskId/toolCallId identity.
+

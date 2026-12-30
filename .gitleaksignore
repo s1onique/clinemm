@@ -56,3 +56,13 @@ tools/formal-verification/verification/alm02c4.relation-controls.ts:generic-api-
 .factory/evidence/ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01/w2/compiled-relation-controls.json:generic-api-key:120
 # Reviewed false positive (gitleaks generic-api-key): ALM-02-C4 row-key literal / relation-control receipt row keys only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
 .factory/evidence/ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01/w2/compiled-relation-controls.json:generic-api-key:146
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C4 W1 qualifying-capture evidence JSONL row-key record and hex digests only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01/w1/rows-c4-w1.jsonl:generic-api-key:1
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C4 W1 qualifying-capture evidence JSONL row-key record and hex digests only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01/w1/rows-c4-w1.jsonl:generic-api-key:5
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C4 W1 qualifying-capture evidence JSONL row-key record and hex digests only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01/w1/rows-c4-w1.jsonl:generic-api-key:14
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C4 W1 qualifying-capture evidence JSONL row-key record and hex digests only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01/w1/rows-c4-w1.jsonl:generic-api-key:16
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C4 W1 qualifying-capture evidence JSONL row-key record and hex digests only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01/w1/rows-c4-w1.jsonl:generic-api-key:19
