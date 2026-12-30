@@ -2,7 +2,14 @@
 
 Owner: ACT-CLINEMM-IWAD-01-C19-Q-COVERAGE-AND-NATIVE-RECEIPT-ADMISSION-INTEGRITY-01
 Date: 2026-12-30
-Verdict (C19 slice only): **D1 — IWAD01_C19_Q_COVERAGE_AND_NATIVE_RECEIPT_INTEGRITY_CLOSED**
+Terminal decision: **D2 — IWAD01_C19_BOUNDED_Q_OR_RECEIPT_INTEGRITY_RESIDUAL**
+Residual (exactly one, recorded separately, no scope creep): the mandatory external
+source gate `extension-typecheck` exits 2 with 5 PRE-EXISTING TypeScript errors in
+`apps/vscode/src/sdk/...` files that C19 never touched (`git diff --name-only
+6688dd3edffce476c0fceb292190ea961585947a..HEAD -- apps` is EMPTY). Every C19
+substantive requirement is met (Q coverage, semantic validation, native campaign,
+independent receiver agreement, negative controls, repository-hygiene PASS) and no
+promotion was performed.
 IWAD_NATIVE_CQ = THREE_PHASES_SEMANTICALLY_VALIDATED_NOT_CURRENT
 OVERALL_SOURCE_QUALIFICATION = NOT_QUALIFIED (ADVERSE deferred to C20)
 
@@ -104,11 +111,21 @@ is plan-only: `iwad01.initial-work-allocation-determinism supported=true ready=R
 (not CURRENT). No accepted index change, no mandatory policy change; C18 evidence
 and C17/C18 frozen anchors byte-identical. No final accepted receipt published.
 
-## Mandatory host gates (on committed subject last)
+## Mandatory host gates (on committed subject 139967017a47cb3dcb69cb2c56d8f32f40fcd956)
 
-`w4-host-gates/repository-hygiene.log` and `w4-host-gates/extension-typecheck.log`
-record the two mandatory gates run on the committed subject after the evidence
-seal; results are reported verbatim in the delivery summary.
+- `repository-hygiene` (`bun factory/scripts/check-repository-hygiene.ts`): **PASS, EXIT=0** —
+  `31083 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths`.
+  Log: `w4-host-gates/repository-hygiene.log`.
+- `extension-typecheck` (`cd apps/vscode && bun run check-types`): **EXIT=2 — NOT PASS**,
+  5 TypeScript errors in `apps/vscode/src/sdk/**` (command-job-manager.ts 2426/2522/2523,
+  vscode-run-commands-tool.ts 1249, darwin-seatbelt-yolo-approval-friction-recon01
+  c1-inventory.test.ts 190). `git diff --name-only ENTRY..HEAD -- apps` is EMPTY and the
+  three files are byte-identical at ENTRY_HEAD, so these errors are PRE-EXISTING and
+  unrelated to C19 (C19 source delta is confined to 5 files under
+  `tools/formal-verification/`). Recorded separately per the contract; no scope creep,
+  no repair attempted. Log: `w4-host-gates/extension-typecheck.log`.
+- The `bun run protos` step inside the gate left no tracked change (`git status --short`
+  clean afterwards).
 
 ## Honest limitations (NOT unblocked in C19)
 

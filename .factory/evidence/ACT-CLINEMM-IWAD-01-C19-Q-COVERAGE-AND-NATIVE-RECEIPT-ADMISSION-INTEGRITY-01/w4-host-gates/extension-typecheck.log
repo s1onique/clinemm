@@ -1,0 +1,24 @@
+$ cd apps/vscode && bun run check-types
+$ bun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview
+$ node scripts/build-proto.mjs
+Compiling Protocol Buffers...
+Processing 25 proto files from /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/proto
+Generated ProtoBus files at:
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/services/grpc-client.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/generated/hosts/vscode/protobus-service-types.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/generated/hosts/vscode/protobus-services.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/generated/hosts/standalone/protobus-server-setup.ts
+Generated Host Bridge client files at:
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/generated/hosts/host-bridge-client-types.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/generated/hosts/standalone/host-bridge-clients.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/generated/hosts/vscode/hostbridge-grpc-service-config.ts
+$ biome format --config-path ./biome.jsonc src/shared/proto src/core/controller src/hosts/ webview-ui/src/services src/generated --write --no-errors-on-unmatched
+Formatted 352 files in 60ms. Fixed 1 file.
+src/sdk/__tests__/darwin-seatbelt-yolo-approval-friction-recon01.c1-inventory.test.ts(190,8): error TS2678: Type '"host_mode_all_argv_projection_indeterminate"' is not comparable to type 'CommandDecisionSource'.
+src/sdk/command-job-manager.ts(2426,43): error TS2339: Property 'learnReceivingBinding' does not exist on type 'AgentToolContext'.
+src/sdk/command-job-manager.ts(2522,16): error TS2339: Property 'learnReceivingBinding' does not exist on type 'AgentToolContext'.
+src/sdk/command-job-manager.ts(2523,33): error TS2339: Property 'learnReceivingBinding' does not exist on type 'AgentToolContext'.
+src/sdk/vscode-run-commands-tool.ts(1249,3): error TS2353: Object literal may only specify known properties, and 'directArgvAdmission' does not exist in type 'Pick<DefaultToolsConfig, "cwd" | "telemetry" | "bashTimeoutMs"> & { shell?: string | (() => string) | undefined; }'.
+EXIT=2 (5 TypeScript errors; gate NOT PASS)
+PRE-EXISTING/UNRELATED: git diff --name-only 6688dd3edffce476c0fceb292190ea961585947a..HEAD -- apps/vscode/src/sdk is EMPTY (C19 changed zero files under apps/); the three failing files are byte-identical at ENTRY_HEAD and at the C19 subject.
+NOTE: the protos regeneration step left no tracked change (git status --short clean after the gate).
