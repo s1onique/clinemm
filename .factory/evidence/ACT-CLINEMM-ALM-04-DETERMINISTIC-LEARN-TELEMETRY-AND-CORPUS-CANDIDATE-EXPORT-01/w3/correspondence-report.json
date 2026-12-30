@@ -1,7 +1,7 @@
 {
   "schema": "alm04.correspondence.w3.v1",
-  "head": "5a1a6517db6f9736af48762fa6fbd3e47f1bd922",
-  "tree": "4349edccc1721941b3baf28cc243d628fd6190a8",
+  "head": "c34787b7b84f4ac9c683cd723d33187f0fd3b001",
+  "tree": "32124138bffe528befa6361fe672413f18c41b7b",
   "memberHashes": {
     "tools/formal-verification/verification/alm04.learn-corpus-telemetry.dfy": "437c989828049f074827298be32b51aa9a74247b2531792d4fc0a62e721b9e92",
     "tools/formal-verification/verification/alm04.learn-corpus-telemetry.oracle.dfy": "7ff8c78b223b29e65518860e3ba9f147e454288c53227ffea626822f5e3dae36",
@@ -21,7 +21,7 @@
     "T": {
       "command": "bun x vitest run --config vitest.config.ts <alm04 w0+w1>",
       "exit": 0,
-      "elapsedMs": 4738,
+      "elapsedMs": 3815,
       "summary": [
         " Test Files  2 passed (2)",
         "      Tests  17 passed (17)"

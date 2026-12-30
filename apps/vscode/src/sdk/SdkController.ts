@@ -134,6 +134,7 @@ import {
 	summarizeLearnEnvelopeScope,
 } from "./alm01c1.learn-admission"
 import { recordApprovalLearningOccurrence } from "./alm01c1.learning-telemetry"
+import { classifyLearnParserCategory } from "./alm03.learn-decision"
 import { composeLearnAdmissionViaElm } from "./alm03c2.learn-decision-cutover"
 import {
 	type LearnGoverningDecision,
@@ -1328,14 +1329,10 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 								: composedViaElm.decision.kind === "reformulate"
 									? "reformulate"
 									: "ordinary"
-					const governingDecision: LearnGoverningDecision =
-						result.decision.kind === "allow" ? "allow" : result.decision.kind === "deny" ? "deny" : "ask"
-					const parserCategory: LearnParserCategoryToken = classifyLearnParserCategory(
-						result.decision.source,
-					) as LearnParserCategoryToken
+					const governingDecision: LearnGoverningDecision = "ask"
+					const parserCategory: LearnParserCategoryToken = classifyLearnParserCategory(result.decision.source)
 					recordLearnCorpusObservation({
 						sessionId: request.sessionId ?? "",
-						toolCallId: request.toolCallId,
 						occurrenceId:
 							composedViaElm.occurrence?.occurrenceId ??
 							`${request.sessionId ?? ""}\u0000${request.toolCallId ?? ""}\u0000${learnSubjectDigest}`,

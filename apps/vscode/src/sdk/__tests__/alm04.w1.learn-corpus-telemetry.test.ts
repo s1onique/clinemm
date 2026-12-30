@@ -386,7 +386,7 @@ describe("ALM-04 W1 — review-only candidate export and the host terminal secti
 			hostMode: "all",
 			outcome: "execute",
 		}
-		recordLearnCorpusObservation({ ...observation("secret-1", leaky), toolCallId: ARGV })
+		recordLearnCorpusObservation(observation("secret-1", leaky))
 		const store = learnCorpusStoreCounters()
 		const summary = reduceLearnCorpusDiscovery({
 			sessionId: "s-alm04",
