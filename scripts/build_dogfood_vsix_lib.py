@@ -2037,6 +2037,21 @@ _ELM_KERNELS: list = [
         "vsix_sha_entry": "extension/runtime-assets/learn-decision-authority.js.sha256",
     },
     {
+        # ACT-CLINEMM-PAG-01-DETERMINISTIC-PROMPT-ADMISSION-01:
+        # the deterministic Prompt Admission Gate kernel, consulted at fresh
+        # local task ingress before lifecycle effects. Mirrors the other kernel
+        # rows exactly.
+        "name": "prompt-work-scope-admission",
+        "build_script": "apps/vscode/elm/prompt-work-scope-admission/scripts/build-elm.sh",
+        "source_js": "elm/prompt-work-scope-admission/vendor/prompt-work-scope-admission.js",
+        "source_sha": "elm/prompt-work-scope-admission/vendor/prompt-work-scope-admission.js.sha256",
+        "staged_dir": "runtime-assets",
+        "staged_name": "prompt-work-scope-admission.js",
+        "staged_sha_name": "prompt-work-scope-admission.js.sha256",
+        "vsix_entry": "extension/runtime-assets/prompt-work-scope-admission.js",
+        "vsix_sha_entry": "extension/runtime-assets/prompt-work-scope-admission.js.sha256",
+    },
+    {
         # ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01:
         # the Task Work Ledger transition kernel. Mirrors the other kernel rows
         # exactly; the extension pins the same `runtime-assets/` path at

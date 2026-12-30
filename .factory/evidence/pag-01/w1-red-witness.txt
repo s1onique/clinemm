@@ -1,0 +1,35 @@
+ACT-CLINEMM-PAG-01-DETERMINISTIC-PROMPT-ADMISSION-01 — W1 discriminating RED witness
+=====================================================================================
+
+Subject: apps/vscode/src/sdk/sdk-task-start-coordinator.ts (the PRIMARY fresh local
+ingress). Disposable bypass: only the primary admission call was replaced by `null`
+(the host-start boundary enforcement and all other code were left untouched).
+
+Bypass applied (exactly, in a disposable edit; reverted afterwards):
+  -  ? await evaluateFreshLocalTaskPromptAdmission(prompt)
+  +  ? null // PAG01 RED-BYSS: primary gate bypassed in disposable subject
+
+Command: bunx vitest run src/sdk/prompt-work-scope-admission.test.ts
+Result:  1 failed | 11 passed (12)
+
+RAW FAILURE:
+  × N01 connected: the real coordinator ingress refuses with ZERO lifecycle effects 9ms
+  AssertionError: expected '1798652537991_fqa3r' to be undefined
+  ❯ src/sdk/prompt-work-scope-admission.test.ts:312:21
+      310|   const harness = makeCoordinator()
+      311|   const sessionId = await harness.coordinator.initTask(N01_TEXT)
+      312|   expect(sessionId).toBeUndefined()
+         |                     ^
+
+Interpretation: with the primary gate bypassed, the raw N01 incident ACT is
+ADMITTED by the real coordinator ingress — a session id is allocated and the
+start proceeds (clearTaskForOperation / startNewSession are no longer zero).
+P01/P02/P03/P04 controls still exercise the underlying path and pass.
+
+RESTORED GREEN (bypass reverted, same command):
+  ✓ src/sdk/prompt-work-scope-admission.test.ts (12 tests) 31ms
+  Test Files  1 passed (1)
+       Tests  12 passed (12)
+
+Conclusion: the gate is NECESSARY for the N01 refusal; the refusal is not an
+artifact of the test harness, a mock gate or a preclassified flag.

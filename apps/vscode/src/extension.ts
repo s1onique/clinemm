@@ -138,6 +138,7 @@ import {
 	dumpExtensionSidePostTerminalAuthorityDiagnostic,
 	togglePostTerminalAuthorityDiagnosticWorkspaceEnabled,
 } from "@/sdk/post-terminal-authority-diagnostic-runtime"
+import { setPromptWorkScopeAdmissionKernelPath } from "@/sdk/prompt-work-scope-admission"
 // ACT-CLINEMM-ROUND-C-DOGFOOD-TRACE01: the Round C latency-trace dump
 // adapter. It serializes the bounded, session-correlated trace to
 // <globalStorageUri>/roundc-latency-trace.json.
@@ -985,6 +986,14 @@ export async function activate(context: vscode.ExtensionContext) {
 	// source-tree path.
 	setDeferredCompletionBarrierElmProductionKernelPath(
 		path.join(context.extensionUri.fsPath, "runtime-assets", "deferred-completion-barrier.js"),
+	)
+	// ACT-CLINEMM-PAG-01-DETERMINISTIC-PROMPT-ADMISSION-01: pin the production
+	// kernel path for the prompt-work-scope-admission Elm kernel (the
+	// deterministic Prompt Admission Gate consulted at fresh local task
+	// ingress). The staged runtime asset is `runtime-assets/prompt-work-scope-admission.js`
+	// (see `_ELM_KERNELS` in `scripts/build_dogfood_vsix_lib.py`).
+	setPromptWorkScopeAdmissionKernelPath(
+		path.join(context.extensionUri.fsPath, "runtime-assets", "prompt-work-scope-admission.js"),
 	)
 	// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W6): wire the PACKAGED
 	// compaction shadow assets from the INSTALLED extension.

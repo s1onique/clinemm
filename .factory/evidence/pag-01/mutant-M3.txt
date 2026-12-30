@@ -1,0 +1,18 @@
+== mutant M3 ==
+108c108
+<       case Malformed(r) => Decision(RejectInvalidAct, r, NoEffects())
+---
+>       case Malformed(r) => Decision(AdmitIncumbent, IncumbentUnclassified, AllEffects())
+/tmp/pag01-mutants/M3/pag01.prompt-work-scope-admission.dfy(198,2): Error: a postcondition could not be proved on this return path
+    |
+198 |   {
+    |   ^
+
+/tmp/pag01-mutants/M3/pag01.prompt-work-scope-admission.dfy(196,59): Related location: this is the postcondition that could not be proved
+    |
+196 |     ensures Decide(FreshLocal, Malformed(r), true).verdict == RejectInvalidAct
+    |                                                            ^^
+
+
+Dafny program verifier finished with 15 verified, 1 error
+EXIT=4
