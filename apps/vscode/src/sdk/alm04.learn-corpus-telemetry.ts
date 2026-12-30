@@ -105,14 +105,23 @@ export interface LearnSafeFacts {
  * it runs on the projection itself, so no exported form can carry free text
  * even when a caller hands over an unprojected value.
  */
+const CLOSED_GOVERNING_DECISION: ReadonlySet<string> = new Set(["allow", "ask", "deny", "unknown"])
+const CLOSED_PARSER_CATEGORY: ReadonlySet<string> = new Set(["structured", "opaque", "invalid", "unavailable", "unknown"])
+const CLOSED_ROUTE: ReadonlySet<string> = new Set(["command", "non_command", "unknown"])
+const CLOSED_OUTCOME: ReadonlySet<string> = new Set(["execute", "refuse", "reformulate", "ordinary", "unknown"])
+
+function clampEnum<T extends string>(value: unknown, allowed: ReadonlySet<string>, fallback: T): T {
+	return typeof value === "string" && allowed.has(value) ? (value as T) : fallback
+}
+
 export function normalizeSafeFacts(facts: LearnSafeFacts): LearnSafeFacts {
 	return {
-		governingDecision: facts.governingDecision,
+		governingDecision: clampEnum<LearnGoverningDecision>(facts.governingDecision, CLOSED_GOVERNING_DECISION, "unknown"),
 		governingSource: projectSafeSourceToken(facts.governingSource ?? undefined),
-		parserCategory: facts.parserCategory,
-		route: facts.route,
+		parserCategory: clampEnum<LearnParserCategoryToken>(facts.parserCategory, CLOSED_PARSER_CATEGORY, "unknown"),
+		route: clampEnum<LearnRouteToken>(facts.route, CLOSED_ROUTE, "unknown"),
 		hostMode: projectSafeHostModeToken(facts.hostMode ?? undefined),
-		outcome: facts.outcome,
+		outcome: clampEnum<LearnObservedOutcome>(facts.outcome, CLOSED_OUTCOME, "unknown"),
 	}
 }
 
@@ -135,13 +144,20 @@ export function canonicalSafeFacts(facts: LearnSafeFacts): string {
  * INCOMPARABLE — it can never be promoted to a match or to novelty.
  */
 export function safeFactsComparable(facts: LearnSafeFacts): boolean {
+	const n = normalizeSafeFacts(facts)
 	return (
-		facts.governingDecision !== "unknown" &&
-		facts.governingSource !== null &&
+		n.governingDecision !== "unknown" &&
+		n.governingSource !== null &&
 		// A source that is NOT a closed-vocabulary token can never be a safe
 		// distinguishing fact: it is treated exactly like a redacted one.
-		projectSafeSourceToken(facts.governingSource) !== null &&
-		facts.parserCategory !== "unknown"
+		projectSafeSourceToken(n.governingSource) !== null &&
+		n.parserCategory !== "unknown" &&
+		// EVERY distinguishing fact must be established before a comparison:
+		// an unknown route, a null/unestablished host mode or an unknown observed
+		// outcome makes the occurrence INCOMPARABLE (never a fabricated MATCH).
+		n.route !== "unknown" &&
+		n.hostMode !== null &&
+		n.outcome !== "unknown"
 	)
 }
 
@@ -250,9 +266,18 @@ export function verifyFrozenLearnCorpusIndex(raw: string | Buffer | undefined): 
 // Pure classifier (one occurrence -> one closed classification)
 // ---------------------------------------------------------------------------
 
+export type LearnComparisonBasis = "historical_label_fact_only" | "none"
+
 export interface LearnClassificationResult {
 	readonly classification: LearnCorpusClassification
 	readonly reasonCode: string
+	/**
+	 * What the comparison is actually a comparison OF. The frozen corpus carries
+	 * only a HISTORICAL governing-decision label (never an observed outcome), so
+	 * a MATCH/DIVERGENCE is a FACT-ONLY historical-label relation and must never
+	 * be advertised as an exact observed delivery/outcome match.
+	 */
+	readonly relationKind: LearnComparisonBasis
 	/** The frozen expected label, when a comparable corpus case defined one. */
 	readonly expectedLabel: "allow" | "ask" | "deny" | null
 	/** Stable canonical safe facts JSON (never raw command/secret text). */
@@ -272,10 +297,12 @@ export interface LearnClassificationResult {
  */
 export function classifyLearnOccurrence(facts: LearnSafeFacts, corpus: LearnCorpusIndex): LearnClassificationResult {
 	const canonical = canonicalSafeFacts(facts)
+	const n = normalizeSafeFacts(facts)
 	if (corpus.status !== "VERIFIED") {
 		return {
 			classification: "INCOMPARABLE",
 			reasonCode: corpus.status === "UNAVAILABLE" ? "corpus_unavailable" : "corpus_incompatible",
+			relationKind: "none",
 			expectedLabel: null,
 			canonicalFacts: canonical,
 		}
@@ -284,16 +311,18 @@ export function classifyLearnOccurrence(facts: LearnSafeFacts, corpus: LearnCorp
 		return {
 			classification: "INCOMPARABLE",
 			reasonCode: "projection_incomplete_or_redacted",
+			relationKind: "none",
 			expectedLabel: null,
 			canonicalFacts: canonical,
 		}
 	}
-	const source = facts.governingSource as string
+	const source = n.governingSource as string
 	const matching = corpus.cases.filter((c) => c.governingSource === source)
 	if (matching.length === 0) {
 		return {
 			classification: "NEW_FACTS",
 			reasonCode: "absent_from_verified_corpus",
+			relationKind: "none",
 			expectedLabel: null,
 			canonicalFacts: canonical,
 		}
@@ -305,22 +334,25 @@ export function classifyLearnOccurrence(facts: LearnSafeFacts, corpus: LearnCorp
 		return {
 			classification: "INCOMPARABLE",
 			reasonCode: "corpus_case_ambiguous",
+			relationKind: "none",
 			expectedLabel: null,
 			canonicalFacts: canonical,
 		}
 	}
 	const expectedLabel = matching[0]!.expectedLabel
-	if (facts.governingDecision === expectedLabel) {
+	if (n.governingDecision === expectedLabel) {
 		return {
 			classification: "MATCH",
-			reasonCode: "exact_comparable_case",
+			reasonCode: "historical_label_agrees_fact_only",
+			relationKind: "historical_label_fact_only",
 			expectedLabel,
 			canonicalFacts: canonical,
 		}
 	}
 	return {
 		classification: "DIVERGENCE",
-		reasonCode: "observed_outcome_differs_from_frozen_label",
+		reasonCode: "historical_label_differs_fact_only",
+		relationKind: "historical_label_fact_only",
 		expectedLabel,
 		canonicalFacts: canonical,
 	}
@@ -358,11 +390,12 @@ let droppedRecords = 0
 let duplicateCallbacks = 0
 let invalidRecords = 0
 
-function scopeOf(sessionId: string, _taskId: string | undefined): string {
-	// The incumbent telemetry scope is the session id (same as
-	// `cutApprovalLearningTelemetryForSession`). The task id is CARRIED on the
-	// observation and on the export, never used to widen or merge scopes.
-	return sessionId
+function scopeOf(sessionId: string, taskId: string | undefined): string {
+	// A task is the TRUSTED scope. Two tasks inside one session must never share
+	// counters or observations, and a never-observed task must inherit nothing.
+	// Only when no task identity is supplied does the session remain the scope
+	// (back-compatible with the session-scoped incumbent telemetry).
+	return taskId !== undefined && taskId.length > 0 ? `${sessionId}\u0000${taskId}` : sessionId
 }
 
 function occurrenceKey(scope: string, activationGeneration: number, occurrenceId: string): string {
@@ -401,7 +434,7 @@ export function recordLearnCorpusObservation(input: LearnCorpusObservationInput)
 		}
 		sequenceCounter += 1
 		seenOccurrences.set(key, true)
-		observations.push({ ...input, sequence: sequenceCounter, scope })
+		observations.push({ ...input, facts: normalizeSafeFacts(input.facts), sequence: sequenceCounter, scope })
 		// An observed SELECTED-Learn decision is positive Learn exposure.
 		if (input.learnSelected && modeExposureByScope.get(scope) !== "OBSERVED_LEARN") {
 			modeExposureByScope.set(scope, "OBSERVED_LEARN")
@@ -581,7 +614,7 @@ export function reduceLearnCorpusDiscovery(input: LearnCorpusReductionInput): Le
 		if (existing === undefined) {
 			buckets.set(key, {
 				classification: result.classification,
-				facts: observation.facts,
+				facts: normalizeSafeFacts(observation.facts),
 				expectedLabel: result.expectedLabel,
 				reasonCodes: [result.reasonCode],
 				refs: [observation.occurrenceId],
@@ -735,10 +768,17 @@ export function resolveLearnCorpusIndexPath(): string | null {
  * task diagnostics root; the artifact lands in `<root>/learn-corpus/`. Any
  * attempt to escape the root is refused (no arbitrary filesystem writes).
  */
-function confinedArtifactPath(root: string, sessionId: string, taskId: string | undefined): string {
-	const safe = (value: string): string => value.replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 96)
-	const name = taskId !== undefined && taskId.length > 0 ? safe(taskId) : safe(sessionId)
-	return `${root}/learn-corpus/${name}.json`
+function confinedArtifactFileName(sessionId: string, taskId: string | undefined): string {
+	const raw = taskId !== undefined && taskId.length > 0 ? taskId : sessionId
+	const cleaned = raw.replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 96)
+	if (cleaned === raw) return `${cleaned}.json`
+	// Distinct identities that sanitize to the same prefix must NOT collide.
+	const suffix = createHash("sha256").update(raw, "utf8").digest("hex").slice(0, 12)
+	return `${cleaned}-${suffix}.json`
+}
+
+function pathInsideRoot(realRoot: string, candidate: string): boolean {
+	return candidate === realRoot || candidate.startsWith(`${realRoot}/`)
 }
 
 /**
@@ -763,15 +803,46 @@ export async function exportLearnCorpusCandidateArtifact(input: {
 			return { ok: false, reason: "no_diagnostics_root" }
 		}
 		if (rootDir.includes("\u0000")) return { ok: false, reason: "disallowed_path" }
+		// TRUSTED SCOPED ADMISSION: the artifact must belong to the CALLER's scope.
+		const artifactScope = input.artifact?.scope
+		const wantedTask = taskId !== undefined && taskId.length > 0 ? taskId : null
+		if (artifactScope?.sessionId !== sessionId || (artifactScope?.taskId ?? null) !== wantedTask) {
+			return { ok: false, reason: "artifact_scope_mismatch" }
+		}
 		const bytes = serializeLearnCorpusCandidateArtifact(input.artifact)
 		const sha256 = createHash("sha256").update(bytes, "utf8").digest("hex")
-		const target = confinedArtifactPath(rootDir, sessionId, taskId)
-		const { mkdir, readFile, rename, rm, writeFile } = await import("node:fs/promises")
-		const tmp = `${target}.tmp-${process.pid}`
-		await mkdir(`${rootDir}/learn-corpus`, { recursive: true })
-		await writeFile(tmp, bytes, "utf8")
+		const { mkdir, lstat, readFile, realpath, rename, rm, writeFile } = await import("node:fs/promises")
+		// CONFINEMENT: canonicalize the trusted root and refuse a symlinked
+		// artifact directory or any directory that escapes the root.
+		let realRoot: string
+		try {
+			realRoot = await realpath(rootDir)
+		} catch {
+			return { ok: false, reason: "root_unresolvable" }
+		}
+		const dir = `${realRoot}/learn-corpus`
+		try {
+			const st = await lstat(dir)
+			if (st.isSymbolicLink() || !st.isDirectory()) {
+				return { ok: false, reason: "confinement_violation" }
+			}
+		} catch (e) {
+			if ((e as NodeJS.ErrnoException).code !== "ENOENT") {
+				return { ok: false, reason: "confinement_unverifiable" }
+			}
+			await mkdir(dir, { recursive: true })
+		}
+		const realDir = await realpath(dir)
+		if (!pathInsideRoot(realRoot, realDir)) {
+			return { ok: false, reason: "confinement_violation" }
+		}
+		const fileName = confinedArtifactFileName(sessionId, taskId)
+		const target = `${realDir}/${fileName}`
+		const tmp = `${target}.tmp-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`
+		await writeFile(tmp, bytes, { encoding: "utf8", flag: "wx" })
 		// Idempotent readback: an existing artifact with DIFFERENT bytes is a
-		// mismatch (never overwritten); equal bytes resolve the same artifact.
+		// mismatch (never overwritten); equal bytes resolve the same artifact. A
+		// genuine MISSING target is the only case that publishes.
 		try {
 			const existing = await readFile(target, "utf8")
 			if (existing !== bytes) {
@@ -779,16 +850,25 @@ export async function exportLearnCorpusCandidateArtifact(input: {
 				return { ok: false, reason: "existing_artifact_mismatch" }
 			}
 			await rm(tmp, { force: true })
-		} catch {
+		} catch (e) {
+			if ((e as NodeJS.ErrnoException).code !== "ENOENT") {
+				await rm(tmp, { force: true })
+				return { ok: false, reason: "existing_artifact_unreadable" }
+			}
 			await rename(tmp, target)
+		}
+		// POST-PUBLICATION READBACK: verify the committed bytes before a receipt.
+		const committed = await readFile(target, "utf8")
+		if (committed !== bytes) {
+			return { ok: false, reason: "postpublication_mismatch" }
 		}
 		return {
 			ok: true,
 			receipt: {
-				reference: `learn-corpus/${target.slice(target.lastIndexOf("/") + 1)}`,
+				reference: `learn-corpus/${fileName}`,
 				bytes: Buffer.byteLength(bytes, "utf8"),
 				sha256,
-				scopeId: sessionId,
+				scopeId: wantedTask !== null ? `${sessionId}#${wantedTask}` : sessionId,
 			},
 		}
 	} catch (err) {
@@ -848,11 +928,48 @@ export async function loadFrozenLearnCorpusIndex(readPath?: string): Promise<Lea
 // ---------------------------------------------------------------------------
 
 /**
+ * The ONLY authenticated comparable roster derivable from the frozen 108-entry
+ * corpus. Completion of the derivation over all 108 rows: exactly 3 rows carry
+ * BOTH a closed label (ask) and a closed-vocabulary safe source token. Every
+ * one of the other 105 rows is excluded on SOURCE SHAPE (a non-safe token such
+ * as UNAVAILABLE_FROM_TRACE / COUNTERFACTUAL_SAFE_ONLY, or an absent source),
+ * and the count of rows excluded for carrying a safe token with a non-closed
+ * label is 0 — so no observed safe token can equal ANY omitted row.
+ */
+export const EXPECTED_SHIPPED_LEARN_CORPUS_CASES: readonly LearnCorpusComparableCase[] = [
+	{ key: "DHP-I01", governingSource: "host_mode_all_opaque_authority_indeterminate", expectedLabel: "ask" },
+	{ key: "DHP-I02", governingSource: "host_mode_all_opaque_authority_indeterminate", expectedLabel: "ask" },
+	{ key: "DHP-I03", governingSource: "host_mode_all_opaque_authority_indeterminate", expectedLabel: "ask" },
+]
+
+/** Soundness of novelty: every excluded row is source-shape incomparable. */
+export const FROZEN_LEARN_CORPUS_EXCLUSION_PROOF = {
+	governingRowCount: 108,
+	comparableRowCount: 3,
+	excludedWithSafeSourceAndNonClosedLabel: 0,
+} as const
+
+function canonicalRosterKey(c: LearnCorpusComparableCase): string {
+	return `${c.key}\u0000${c.governingSource}\u0000${c.expectedLabel}`
+}
+
+function authenticatedRosterMatches(cases: readonly LearnCorpusComparableCase[]): boolean {
+	const expected = EXPECTED_SHIPPED_LEARN_CORPUS_CASES.map(canonicalRosterKey).slice().sort()
+	const actual = cases.map(canonicalRosterKey).slice().sort()
+	if (expected.length !== actual.length) return false
+	for (let i = 0; i < expected.length; i += 1) {
+		if (expected[i] !== actual[i]) return false
+	}
+	return true
+}
+
+/**
  * Verify the shipped minimal compatible index. It is NOT the corpus bytes: it
  * carries the frozen identity (schema/cardinality/digest) plus the closed
- * comparable roster derived from the frozen corpus. It is verified against the
- * SAME frozen identity constant; a mismatch is INCOMPATIBLE and establishes
- * nothing. Never writes.
+ * comparable roster derived from the frozen corpus. It is authenticated against
+ * the module's trusted EXPECTED roster — a header-retained empty index, a
+ * substituted key/label, a duplicate or a partial roster is INCOMPATIBLE and
+ * establishes nothing. Never writes.
  */
 export function verifyShippedLearnCorpusIndex(raw: string | undefined): LearnCorpusIndex {
 	try {
@@ -873,24 +990,32 @@ export function verifyShippedLearnCorpusIndex(raw: string | undefined): LearnCor
 		) {
 			return incompatibleLearnCorpusIndex("index_frozen_identity_mismatch", null)
 		}
+		if (!Array.isArray(doc.cases)) {
+			return incompatibleLearnCorpusIndex("index_cases_absent", null)
+		}
 		const cases: LearnCorpusComparableCase[] = []
-		if (Array.isArray(doc.cases)) {
-			for (const row of doc.cases as Array<Record<string, unknown>>) {
-				const label = row.expectedLabel
-				const sourceToken = projectSafeSourceToken(
-					typeof row.governingSource === "string" ? row.governingSource : undefined,
-				)
-				if (typeof label !== "string" || !CLOSED_LABELS.has(label) || sourceToken === null) {
-					return incompatibleLearnCorpusIndex("index_case_malformed", null)
-				}
-				cases.push({
-					key: typeof row.key === "string" ? row.key : "",
-					governingSource: sourceToken,
-					expectedLabel: label as "allow" | "ask" | "deny",
-				})
+		const seenKeys = new Set<string>()
+		for (const row of doc.cases as Array<Record<string, unknown>>) {
+			const label = row.expectedLabel
+			const sourceToken = projectSafeSourceToken(typeof row.governingSource === "string" ? row.governingSource : undefined)
+			const key = typeof row.key === "string" ? row.key : ""
+			if (typeof label !== "string" || !CLOSED_LABELS.has(label) || sourceToken === null || key.length === 0) {
+				return incompatibleLearnCorpusIndex("index_case_malformed", null)
 			}
+			if (seenKeys.has(key)) {
+				return incompatibleLearnCorpusIndex("index_case_duplicate", null)
+			}
+			seenKeys.add(key)
+			cases.push({
+				key,
+				governingSource: sourceToken,
+				expectedLabel: label as "allow" | "ask" | "deny",
+			})
 		}
 		cases.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+		if (!authenticatedRosterMatches(cases)) {
+			return incompatibleLearnCorpusIndex("index_roster_unauthenticated", null)
+		}
 		return {
 			status: "VERIFIED",
 			cardinality: FROZEN_LEARN_CORPUS_IDENTITY.cardinality,
@@ -1085,6 +1210,7 @@ export function renderLearnCorpusSection(
 			`exact matches: ${summary.exactMatches} | new fact occurrences: ${summary.newFactOccurrences} | divergent outcomes: ${summary.divergentOutcomes} | incomparable: ${summary.incomparable}`,
 		),
 	)
+	lines.push(line("comparison basis", "fact-only historical label relation (NOT an exact observed delivery/outcome match)"))
 	lines.push(line("duplicates / dropped / invalid", `${summary.duplicates} / ${summary.dropped} / ${summary.invalid}`))
 	lines.push(
 		line(
