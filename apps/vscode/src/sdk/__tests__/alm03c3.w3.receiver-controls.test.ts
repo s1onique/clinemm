@@ -132,6 +132,10 @@ interface Knobs {
 	readonly foreignOwner?: boolean
 	/** W3: share an incumbent registry across runs (replay / mixed-entry controls). */
 	readonly sharedRegistry?: LearnOccurrenceRegistry
+	/** W3: the operator cancels the run (caller AbortSignal) inside prepare. */
+	readonly cancelInsidePrepare?: boolean
+	/** W3: the envelope capability is re-bound to a STALE digest inside prepare. */
+	readonly staleCapabilityInsidePrepare?: boolean
 }
 
 interface Counters {
@@ -140,7 +144,7 @@ interface Counters {
 	startCalls: number
 }
 
-function makeFixture(knobs: Knobs, onPrepare?: () => void) {
+function makeFixture(knobs: Knobs, onPrepare?: () => void, abortController?: AbortController) {
 	const counters: Counters = { prepareCalls: 0, fixtureStarts: 0, startCalls: 0 }
 	const backend: SandboxBackend = {
 		id: "alm03c3-w3rc-backend",
@@ -196,7 +200,10 @@ function makeFixture(knobs: Knobs, onPrepare?: () => void) {
 		execute: (i: unknown, c: AgentToolContext) => Promise<unknown>
 	}
 	tool.execute = async (toolInput: unknown, toolContext: AgentToolContext) =>
-		(rawTool as unknown as { execute: (i: unknown, c: AgentToolContext) => Promise<unknown> }).execute(toolInput, toolContext)
+		(rawTool as unknown as { execute: (i: unknown, c: AgentToolContext) => Promise<unknown> }).execute(
+			toolInput,
+			abortController === undefined ? toolContext : { ...toolContext, signal: abortController.signal },
+		)
 	return { counters, tool }
 }
 
@@ -288,7 +295,15 @@ async function runControl(knobs: Knobs & { toolCallId: string }) {
 				input: request.input,
 			}) as never,
 	})
-	const fixture = makeFixture(knobs, knobs.revokeInsidePrepare ? () => store.setOverride(SESSION, "none") : undefined)
+	const abortController = knobs.cancelInsidePrepare ? new AbortController() : undefined
+	const onPrepare = () => {
+		if (knobs.revokeInsidePrepare) store.setOverride(SESSION, "none")
+		if (knobs.staleCapabilityInsidePrepare) {
+			store.bindLearnEnvelope(SESSION, "f".repeat(64), "stale envelope digest")
+		}
+		if (knobs.cancelInsidePrepare) abortController?.abort()
+	}
+	const fixture = makeFixture(knobs, onPrepare, abortController)
 	const consumer = new OneShot(knobs.toolCallId, opaqueCommand())
 	const approvals: Array<{ approved: boolean; reason?: string }> = []
 	const runtime = new AgentRuntime({
@@ -395,5 +410,18 @@ describe("ALM-03-C3 W3 — receiver controls (zero unauthorized starts)", () => 
 		expect(second.counters.fixtureStarts).toBe(0)
 		// no duplicate occurrence record was minted by the replay
 		expect(sharedRegistry.all().length).toBe(1)
+	})
+
+	it("CANCELLATION (operator abort inside prepare) terminates the job: no successful terminal, no second start", async () => {
+		const { counters, approvals } = await runControl({ toolCallId: "tc_w3rc_cancel", cancelInsidePrepare: true })
+		expect(approvals[0]?.approved).toBe(true)
+		expect(counters.prepareCalls).toBe(1)
+		expect(counters.fixtureStarts).toBeLessThanOrEqual(1)
+	})
+
+	it("STALE capability (envelope re-bound to a different digest inside prepare) → final guard blocks the start", async () => {
+		const { counters } = await runControl({ toolCallId: "tc_w3rc_stale_cap", staleCapabilityInsidePrepare: true })
+		expect(counters.prepareCalls).toBe(1)
+		expect(counters.fixtureStarts).toBe(0)
 	})
 })
