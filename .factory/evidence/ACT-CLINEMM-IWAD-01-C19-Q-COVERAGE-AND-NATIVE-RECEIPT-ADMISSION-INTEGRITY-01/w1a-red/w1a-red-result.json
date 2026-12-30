@@ -1,0 +1,116 @@
+{
+  "act": "ACT-CLINEMM-IWAD-01-C19-Q-COVERAGE-AND-NATIVE-RECEIPT-ADMISSION-INTEGRITY-01",
+  "label": "SYNTHETIC_RED_FIXTURE_OVER_ACTUAL_C18_ARTIFACT_BYTES",
+  "c18FinalAcceptanceClaimed": false,
+  "c18RecordedVerdict": "COMPOSED_INCOMPLETE",
+  "seams": {
+    "RED-1_absent_q_rows_not_refused": {
+      "unchanged_seam": "semanticArtifactFailures (iwad01.composed.receipt.ts)",
+      "actual_c18_q_coverage_schema": "iwad01c18.q-coverage.v1",
+      "actual_c18_q_coverage_keys": [
+        "schema",
+        "note",
+        "f4",
+        "boundArtifacts"
+      ],
+      "actual_c18_q_rows_present": 0,
+      "missing_evidence_required": "Q01..Q12 rows (absent from the actual C18 artifact)",
+      "observed_semantic_failures": [],
+      "refused": false,
+      "DEFECT": "no refusal: the actual C18 q-coverage.json carries no Q01..Q12 rows at all and semanticArtifactFailures reports zero reasons"
+    },
+    "RED-2_corrupted_phase_artifacts_not_refused": {
+      "unchanged_seam": "semanticArtifactFailures (iwad01.composed.receipt.ts)",
+      "mutations": {
+        "oracle_row_replaced": false,
+        "admission_status_flipped_to_RED": false,
+        "correspondence_summary_status_flipped_to_FAIL": true
+      },
+      "digest_consistency": "the evidence view sha256() is derived from the mutated bytes (consistent, recomputed)",
+      "observed_semantic_failures": [],
+      "refused": false,
+      "DEFECT": "no refusal: semanticArtifactFailures reads ONLY MODEL_VERIFY_AUDIT artifacts, so ORACLE_GENERATION and CORRESPONDENCE_WITNESS corruption is invisible to it"
+    },
+    "RED-3_middle_argv_substitution_evades_command_roster": {
+      "unchanged_seam": "commandPopulationFailures (iwad01.composed.receipt.ts)",
+      "expected_population": 14,
+      "actual_roster_failures": [
+        {
+          "code": "PHASE_COMMAND_ROSTER",
+          "detail": "ORACLE_GENERATION:14"
+        }
+      ],
+      "substituted_command_index": 3,
+      "original_middle_argv": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IWAD-01-C18-NATIVE-ORACLE-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/invocation-76ae63277a7b/phases/ORACLE_GENERATION/c6-measured.harness.dfy",
+      "substituted_middle_argv": "/tmp/FOREIGN-OUTSIDE-INVOCATION/substituted.harness.dfy",
+      "verdict_after_middle_substitution": [
+        {
+          "code": "PHASE_COMMAND_ROSTER",
+          "detail": "ORACLE_GENERATION:14"
+        }
+      ],
+      "verdict_after_cwd_substitution": [
+        {
+          "code": "PHASE_COMMAND_ROSTER",
+          "detail": "ORACLE_GENERATION:14"
+        }
+      ],
+      "verdict_after_executable_substitution": [
+        {
+          "code": "PHASE_COMMAND_ROSTER",
+          "detail": "ORACLE_GENERATION:14"
+        }
+      ],
+      "refused_middle": true,
+      "refused_cwd": true,
+      "refused_executable": true,
+      "roster_key_projection_before": [
+        "x|task-work-ledger.initial-work-allocation-determinism01.c5-reachable-history.test.ts",
+        "x|task-work-ledger.initial-work-allocation-determinism01.c6-supplemental.test.ts",
+        "x|task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts",
+        "tools/formal-verification/verification/iwad01c6.oracle-harness-generator.ts|c6-measured-rows.json",
+        "build|c6-measured.harness.dfy",
+        "c6-measured.harness.cjs|c6-measured.harness.cjs",
+        "tools/formal-verification/verification/iwad01c6.oracle-harness-generator.ts|c6-supplemental-rows.json",
+        "build|c6-supplemental.harness.dfy",
+        "c6-supplemental.harness.cjs|c6-supplemental.harness.cjs",
+        "build|iwad01c7.f4-oracle.harness.dfy",
+        "iwad01c7.f4-oracle.harness.cjs|iwad01c7.f4-oracle.harness.cjs",
+        "tools/formal-verification/verification/iwad01c10.runtime-oracle-harness-generator.ts|c15-runtime-corpus.json",
+        "build|c15-runtime.harness.dfy",
+        "c15-runtime.harness.cjs|c15-runtime.harness.cjs"
+      ],
+      "roster_key_projection_invariant_under_middle_substitution": true,
+      "roster_key_projection_invariant_under_cwd_substitution": true,
+      "roster_key_projection_invariant_under_executable_substitution": true,
+      "baseline_roster_already_failing_reason": "the DECLARED IWAD01_C18_COMMAND_ROSTER entry for index 5 uses `.js` where the ACTUAL recorded argv uses `.cjs` (compiled-oracle wrapper run), so the baseline projection already mismatches; the point of RED-3 is the INVARIANCE of the projection, which proves the gate cannot discriminate a middle-argv substitution at all",
+      "DEFECT": "middle-argv / cwd / executable substitution leaves the roster key projection IDENTICAL: only argv[1] and the last-arg basename are compared, so neither a substituted middle argv nor a foreign cwd nor a foreign executable can ever change the roster verdict"
+    },
+    "RED-4_build_summary_false_negative": {
+      "unchanged_seam": "runIwad01OracleGenerationPhase buildVerified = /1 verified, 0 errors/.test(buildLog)",
+      "observed_counts": {
+        "c6-measured": {
+          "observed_verified": 2,
+          "observed_errors": 0,
+          "legacy_buildVerified_regex": false
+        },
+        "c6-supplemental": {
+          "observed_verified": 2,
+          "observed_errors": 0,
+          "legacy_buildVerified_regex": false
+        },
+        "c7-f4": {
+          "observed_verified": 6,
+          "observed_errors": 0,
+          "legacy_buildVerified_regex": false
+        },
+        "c15-runtime": {
+          "observed_verified": 1,
+          "observed_errors": 0,
+          "legacy_buildVerified_regex": true
+        }
+      },
+      "DEFECT": "buildVerified is false for the actual 2/2/6 verified builds: a universal /1 verified/ regex mis-reports successful builds"
+    }
+  }
+}

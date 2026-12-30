@@ -1,0 +1,13 @@
+{
+  "act": "ACT-CLINEMM-IWAD-01-C19-Q-COVERAGE-AND-NATIVE-RECEIPT-ADMISSION-INTEGRITY-01",
+  "label": "SYNTHETIC_W1C_POSITIVE_PROBE",
+  "note": "Actual C18 oracle/correspondence bytes + C19-era summary fields; expects ZERO failures.",
+  "expected_ids": {
+    "measured": 15,
+    "supplemental": 10,
+    "c15": 21
+  },
+  "oracle_generation_failures": [],
+  "correspondence_witness_failures": [],
+  "positive_ok": true
+}

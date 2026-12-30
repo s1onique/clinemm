@@ -1,0 +1,21 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/status/selective-requalify.iwad01.test.ts:
+[0m[32m✓[0m[0m[1m IWAD01-A1 exactly ONE IWAD subject is registered with the full declared scope, unique fourth adapter, complete roster, typed binding and fixed route[0m [0m[2m[3.18ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-A2 explicit selection of the genuinely unindexed IWAD subject is admitted as RUN_CANDIDATE on the native route[0m [0m[2m[0.69ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-A3 wrong discriminator / foreign subject or scope / wrong owner or root / incomplete phase or input closure is REFUSED[0m [0m[2m[[1m45.93ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-A4 foreign / outside / historical output root and invalid argv or commit identity are REFUSED[0m [0m[2m[[1m30.16ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-A5 correctly recorded first phase PASS with remaining phases NOT_EXECUTED is readable PARTIAL evidence whose final admission is REFUSED[0m [0m[2m[[1m21.92ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-A6 a forged final PASS, an absent phase or an artifact digest mismatch is REFUSED[0m [0m[2m[[1m104.20ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-N6 a genuinely complete first-three-phase fixture validates semantically while the deferred ADVERSE keeps acceptance refused[0m [0m[2m[[1m122.83ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-N1 the Q01..Q12 map is REFUSED when absent (the ACTUAL C18 shape), incomplete, duplicated, foreign, reordered, UNMET, misattributed or backed by a failed/foreign result[0m [0m[2m[[1m260.61ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-N2 generation→correspondence binding is REFUSED for a missing/foreign/stale artifact, a mismatched corpus/oracle digest, or a duplicate/reordered/missing/extra roster even when every digest is recomputed[0m [0m[2m[[1m180.09ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-N3 a FORGED GREEN comparator or summary is REFUSED: a contradictory row outcome/count, an F4 semantic change that keeps the id, and a synthetic/model-level relabel are all independent of the claimed status[0m [0m[2m[[1m159.14ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-N4 command provenance is REFUSED for a wrong middle argument, a same-basename path outside the invocation, an omitted/extra flag, a wrong executable or cwd, a duplicate/reordered command, and a failed or timed-out child[0m [0m[2m[[1m253.99ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-N5 the real 2/2/6/1 build summaries parse correctly; an error line, a mismatched count or an absent summary is REFUSED[0m [0m[2m[[1m135.46ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-A7 the three incumbent composed families remain supported and unchanged; every historical index entry is preserved[0m [0m[2m[0.59ms[0m[2m][0m
+
+[0m[32m 13 pass[0m
+[0m[2m 0 fail[0m
+ 193 expect() calls
+Ran 13 tests across 1 file. [0m[2m[[1m52.13s[0m[2m][0m

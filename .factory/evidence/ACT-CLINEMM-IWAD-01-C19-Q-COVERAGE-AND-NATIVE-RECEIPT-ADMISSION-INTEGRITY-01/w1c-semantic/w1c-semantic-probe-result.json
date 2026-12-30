@@ -1,0 +1,92 @@
+{
+  "act": "ACT-CLINEMM-IWAD-01-C19-Q-COVERAGE-AND-NATIVE-RECEIPT-ADMISSION-INTEGRITY-01",
+  "label": "SYNTHETIC_W1C_PROBE_OVER_ACTUAL_C18_BYTES",
+  "seams": {
+    "BASELINE_actual_c18": {
+      "oracle_generation_failures": [
+        "ORACLE_BUILD_NOT_VERIFIED:c6-measured",
+        "ORACLE_BUILD_VERIFIED_COUNT:c6-measured:undefined:expected=2",
+        "ORACLE_BUILD_ERRORS:c6-measured:undefined",
+        "ORACLE_BUILD_TIMEOUTS:c6-measured:undefined",
+        "ORACLE_BUILD_NOT_VERIFIED:c6-supplemental",
+        "ORACLE_BUILD_VERIFIED_COUNT:c6-supplemental:undefined:expected=2",
+        "ORACLE_BUILD_ERRORS:c6-supplemental:undefined",
+        "ORACLE_BUILD_TIMEOUTS:c6-supplemental:undefined",
+        "ORACLE_BUILD_NOT_VERIFIED:c7-f4",
+        "ORACLE_BUILD_VERIFIED_COUNT:c7-f4:undefined:expected=6",
+        "ORACLE_BUILD_ERRORS:c7-f4:undefined",
+        "ORACLE_BUILD_TIMEOUTS:c7-f4:undefined",
+        "ORACLE_BUILD_VERIFIED_COUNT:c15-runtime:undefined:expected=1",
+        "ORACLE_BUILD_ERRORS:c15-runtime:undefined",
+        "ORACLE_BUILD_TIMEOUTS:c15-runtime:undefined",
+        "ORACLE_MODEL_BINDING_UNVERIFIABLE"
+      ],
+      "correspondence_witness_failures": [
+        "CORRESPONDENCE_SUMMARY_Q_ROWS_MET:undefined"
+      ],
+      "command_descriptor_failures": [
+        "PHASE_COMMAND_ARGS:ORACLE_GENERATION:0",
+        "PHASE_COMMAND_ARGS:ORACLE_GENERATION:1",
+        "PHASE_COMMAND_ARGS:ORACLE_GENERATION:2"
+      ]
+    },
+    "MUTATION_A_middle_argv_substitution": {
+      "command_descriptor_failures": [
+        "PHASE_COMMAND_ARGS:ORACLE_GENERATION:0",
+        "PHASE_COMMAND_ARGS:ORACLE_GENERATION:1",
+        "PHASE_COMMAND_ARGS:ORACLE_GENERATION:2",
+        "PHASE_COMMAND_ARGS:ORACLE_GENERATION:3"
+      ],
+      "refused": true
+    },
+    "MUTATION_B_cwd_and_executable": {
+      "cwd_failures": [
+        "PHASE_COMMAND_ARGS:ORACLE_GENERATION:0",
+        "PHASE_COMMAND_ARGS:ORACLE_GENERATION:1",
+        "PHASE_COMMAND_ARGS:ORACLE_GENERATION:2",
+        "PHASE_COMMAND_CWD:ORACLE_GENERATION:5"
+      ],
+      "executable_failures": [
+        "PHASE_COMMAND_ARGS:ORACLE_GENERATION:0",
+        "PHASE_COMMAND_ARGS:ORACLE_GENERATION:1",
+        "PHASE_COMMAND_ARGS:ORACLE_GENERATION:2",
+        "PHASE_COMMAND_TOOL:ORACLE_GENERATION:5:/tmp/not-node:expected=node"
+      ]
+    },
+    "MUTATION_C_corrupted_semantics_consistent_digest": {
+      "oracle_failures": [
+        "ORACLE_BUILD_NOT_VERIFIED:c6-measured",
+        "ORACLE_BUILD_VERIFIED_COUNT:c6-measured:undefined:expected=2",
+        "ORACLE_BUILD_ERRORS:c6-measured:undefined",
+        "ORACLE_BUILD_TIMEOUTS:c6-measured:undefined",
+        "ORACLE_STDOUT_DIGEST:c6-measured",
+        "ORACLE_STDOUT_ROSTER:c6-measured:15:expected=15",
+        "ORACLE_BUILD_NOT_VERIFIED:c6-supplemental",
+        "ORACLE_BUILD_VERIFIED_COUNT:c6-supplemental:undefined:expected=2",
+        "ORACLE_BUILD_ERRORS:c6-supplemental:undefined",
+        "ORACLE_BUILD_TIMEOUTS:c6-supplemental:undefined",
+        "ORACLE_BUILD_NOT_VERIFIED:c7-f4",
+        "ORACLE_BUILD_VERIFIED_COUNT:c7-f4:undefined:expected=6",
+        "ORACLE_BUILD_ERRORS:c7-f4:undefined",
+        "ORACLE_BUILD_TIMEOUTS:c7-f4:undefined",
+        "ORACLE_BUILD_VERIFIED_COUNT:c15-runtime:undefined:expected=1",
+        "ORACLE_BUILD_ERRORS:c15-runtime:undefined",
+        "ORACLE_BUILD_TIMEOUTS:c15-runtime:undefined",
+        "ORACLE_MODEL_BINDING_UNVERIFIABLE"
+      ],
+      "correspondence_failures": [
+        "CORRESPONDENCE_C7_ADMISSION_NOT_GREEN:RED",
+        "CORRESPONDENCE_C7_ORACLE_DIGEST",
+        "CORRESPONDENCE_SUMMARY_Q_ROWS_MET:undefined"
+      ],
+      "refused": true
+    },
+    "MUTATION_D_f4_value_change_same_ids": {
+      "correspondence_failures": [
+        "F4_ROW_VALUE_MISMATCH:F4A-MATCH:admits:false:expected=true",
+        "CORRESPONDENCE_SUMMARY_Q_ROWS_MET:undefined"
+      ],
+      "refused": true
+    }
+  }
+}

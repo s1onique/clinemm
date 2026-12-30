@@ -1,0 +1,8 @@
+[0m[32m✓[0m[0m[1m IWAD01-N4 command provenance is REFUSED for a wrong middle argument, a same-basename path outside the invocation, an omitted/extra flag, a wrong executable or cwd, a duplicate/reordered command, and a failed or timed-out child[0m [0m[2m[[1m466.71ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-N5 the real 2/2/6/1 build summaries parse correctly; an error line, a mismatched count or an absent summary is REFUSED[0m [0m[2m[[1m256.01ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-A7 the three incumbent composed families remain supported and unchanged; every historical index entry is preserved[0m [0m[2m[0.87ms[0m[2m][0m
+
+[0m[32m 13 pass[0m
+[0m[2m 0 fail[0m
+ 193 expect() calls
+Ran 13 tests across 1 file. [0m[2m[[1m63.40s[0m[2m][0m

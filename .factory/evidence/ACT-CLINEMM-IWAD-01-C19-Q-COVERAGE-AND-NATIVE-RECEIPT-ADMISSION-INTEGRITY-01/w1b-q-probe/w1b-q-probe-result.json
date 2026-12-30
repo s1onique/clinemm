@@ -1,0 +1,163 @@
+{
+  "probe": "SYNTHETIC_W1B_Q_PROBE",
+  "note": "canonical evidence is the W3 native campaign invocation",
+  "runs": [
+    {
+      "artifact": "q-c3-composed-first-turn.vitest.json",
+      "file": "apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c3-composed-first-turn.test.ts",
+      "exit": 0
+    },
+    {
+      "artifact": "q-iwad01.vitest.json",
+      "file": "apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.iwad01.test.ts",
+      "exit": 0
+    },
+    {
+      "artifact": "q-iwa01.vitest.json",
+      "file": "apps/vscode/src/sdk/__tests__/task-work-ledger.initial-allocation-affordance01.iwa01.test.ts",
+      "exit": 0
+    },
+    {
+      "artifact": "q-c5-reachable-history.vitest.json",
+      "file": "apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c5-reachable-history.test.ts",
+      "exit": 0
+    },
+    {
+      "artifact": "q-c6-supplemental.vitest.json",
+      "file": "apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c6-supplemental.test.ts",
+      "exit": 0
+    },
+    {
+      "artifact": "q-c8-runtime-correspondence.vitest.json",
+      "file": "apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts",
+      "exit": 0
+    }
+  ],
+  "rows": [
+    {
+      "id": "Q01",
+      "status": "MET",
+      "reason": null,
+      "caseCount": 4,
+      "evidenceClasses": [
+        "RUNTIME_SEAM_OBSERVED"
+      ],
+      "historicalEvidenceClass": null
+    },
+    {
+      "id": "Q02",
+      "status": "MET",
+      "reason": null,
+      "caseCount": 7,
+      "evidenceClasses": [
+        "RUNTIME_SEAM_OBSERVED"
+      ],
+      "historicalEvidenceClass": "HISTORICAL_CAUSAL"
+    },
+    {
+      "id": "Q03",
+      "status": "MET",
+      "reason": null,
+      "caseCount": 5,
+      "evidenceClasses": [
+        "RUNTIME_SEAM_OBSERVED"
+      ],
+      "historicalEvidenceClass": null
+    },
+    {
+      "id": "Q04",
+      "status": "MET",
+      "reason": null,
+      "caseCount": 11,
+      "evidenceClasses": [
+        "RUNTIME_SEAM_OBSERVED",
+        "SYNTHETIC_CONTROL"
+      ],
+      "historicalEvidenceClass": null
+    },
+    {
+      "id": "Q05",
+      "status": "MET",
+      "reason": null,
+      "caseCount": 10,
+      "evidenceClasses": [
+        "RUNTIME_SEAM_OBSERVED"
+      ],
+      "historicalEvidenceClass": null
+    },
+    {
+      "id": "Q06",
+      "status": "MET",
+      "reason": null,
+      "caseCount": 14,
+      "evidenceClasses": [
+        "RUNTIME_SEAM_OBSERVED"
+      ],
+      "historicalEvidenceClass": null
+    },
+    {
+      "id": "Q07",
+      "status": "MET",
+      "reason": null,
+      "caseCount": 2,
+      "evidenceClasses": [
+        "SYNTHETIC_CONTROL",
+        "RUNTIME_SEAM_OBSERVED"
+      ],
+      "historicalEvidenceClass": null
+    },
+    {
+      "id": "Q08",
+      "status": "MET",
+      "reason": null,
+      "caseCount": 4,
+      "evidenceClasses": [
+        "RUNTIME_SEAM_OBSERVED"
+      ],
+      "historicalEvidenceClass": null
+    },
+    {
+      "id": "Q09",
+      "status": "MET",
+      "reason": null,
+      "caseCount": 4,
+      "evidenceClasses": [
+        "RUNTIME_SEAM_OBSERVED"
+      ],
+      "historicalEvidenceClass": null
+    },
+    {
+      "id": "Q10",
+      "status": "MET",
+      "reason": null,
+      "caseCount": 8,
+      "evidenceClasses": [
+        "RUNTIME_SEAM_OBSERVED",
+        "SYNTHETIC_CONTROL"
+      ],
+      "historicalEvidenceClass": null
+    },
+    {
+      "id": "Q11",
+      "status": "MET",
+      "reason": null,
+      "caseCount": 5,
+      "evidenceClasses": [
+        "RUNTIME_SEAM_OBSERVED"
+      ],
+      "historicalEvidenceClass": null
+    },
+    {
+      "id": "Q12",
+      "status": "MET",
+      "reason": null,
+      "caseCount": 6,
+      "evidenceClasses": [
+        "RUNTIME_SEAM_OBSERVED"
+      ],
+      "historicalEvidenceClass": null
+    }
+  ],
+  "metCount": 12,
+  "unmet": []
+}

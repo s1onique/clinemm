@@ -58,17 +58,17 @@ export const IWAD01_COMPOSED_RECEIPT_SCHEMA_VERSION = "1.0.0" as const;
 export const IWAD01_COMPOSED_SUBJECT_ID = "iwad01.initial-work-allocation-determinism" as const;
 export const IWAD01_COMPOSED_SCOPE =
 	"IWAD-01 initial work allocation determinism — composed formal-proof qualification campaign" as const;
-/** The ACT that AUTHORED this runner revision (definition identity = C18). */
+/** The ACT that AUTHORED this runner revision (definition identity = C19). */
 export const IWAD01_COMPOSED_ACT_ID =
-	"ACT-CLINEMM-IWAD-01-C18-NATIVE-ORACLE-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01" as const;
+	"ACT-CLINEMM-IWAD-01-C19-Q-COVERAGE-AND-NATIVE-RECEIPT-ADMISSION-INTEGRITY-01" as const;
 /** Historical definition identity of the FIRST registered runner (C17). */
 export const IWAD01_COMPOSED_DEFINITION_PREDECESSOR_ACT_ID =
 	"ACT-CLINEMM-IWAD-01-C17-NATIVE-CQ-REGISTRATION-ADMISSION-AND-FIRST-PHASE-01" as const;
-/** The effective WRITE identity of THIS invocation (rebound to C18). */
+/** The effective WRITE identity of THIS invocation (rebound to C19). */
 export const IWAD01_EXECUTION_OWNER_ACT_ID =
-	"ACT-CLINEMM-IWAD-01-C18-NATIVE-ORACLE-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01" as const;
+	"ACT-CLINEMM-IWAD-01-C19-Q-COVERAGE-AND-NATIVE-RECEIPT-ADMISSION-INTEGRITY-01" as const;
 export const IWAD01_COMPOSED_EVIDENCE_ROOT =
-	".factory/evidence/ACT-CLINEMM-IWAD-01-C18-NATIVE-ORACLE-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01" as const;
+	".factory/evidence/ACT-CLINEMM-IWAD-01-C19-Q-COVERAGE-AND-NATIVE-RECEIPT-ADMISSION-INTEGRITY-01" as const;
 export const IWAD01_COMPOSED_RECEIPT_FILENAME = "campaign-receipt.json" as const;
 /** Prospective binding kind. DEFINED here — never a global mandatory subject. */
 export const IWAD01_COMPOSED_BINDING_KIND = "iwad01-composed-proof-receipt" as const;
@@ -91,6 +91,9 @@ export const IWAD01_SEALED_EXECUTION_ROOTS = [
 	// C18: the C17 sealed root joins the historical read-only custody set. A fresh
 	// C18 write is REFUSED inside it (and inside any sibling/ancestor root).
 	".factory/evidence/ACT-CLINEMM-IWAD-01-C17-NATIVE-CQ-REGISTRATION-ADMISSION-AND-FIRST-PHASE-01",
+	// C19: the C18 evidence root (COMPOSED_INCOMPLETE, never finally accepted) is
+	// SEALED read-only historical custody. A fresh C19 write is REFUSED inside it.
+	".factory/evidence/ACT-CLINEMM-IWAD-01-C18-NATIVE-ORACLE-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01",
 ] as const;
 
 /** The FOUR executable required stages. Order is fixed; the final verdict is DERIVED. */
@@ -199,6 +202,300 @@ export const IWAD01_C7_ADMISSION_REL =
 export const IWAD01_C15_COMPARISON_REL =
 	"tools/formal-verification/verification/iwad01c10.runtime-comparison.ts" as const;
 
+/** The incumbent Vitest suites whose EXISTING assertions supply Q evidence. */
+export const IWAD01_Q_TEST_FILES = {
+	c3: "apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c3-composed-first-turn.test.ts",
+	c5: "apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c5-reachable-history.test.ts",
+	c6Supplemental:
+		"apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c6-supplemental.test.ts",
+	c8: "apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts",
+	iwad01:
+		"apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.iwad01.test.ts",
+	iwa01:
+		"apps/vscode/src/sdk/__tests__/task-work-ledger.initial-allocation-affordance01.iwa01.test.ts",
+} as const;
+
+// ---------------------------------------------------------------------------
+// Q01..Q12 REQUIRED LOAD-BEARING COVERAGE (source-owned, receipt-independent)
+// ---------------------------------------------------------------------------
+
+/** The exact required coverage identity roster (complete, ordered, unique). */
+export const IWAD01_Q_REQUIRED_IDS = [
+	"Q01",
+	"Q02",
+	"Q03",
+	"Q04",
+	"Q05",
+	"Q06",
+	"Q07",
+	"Q08",
+	"Q09",
+	"Q10",
+	"Q11",
+	"Q12",
+] as const;
+export type Iwad01QId = (typeof IWAD01_Q_REQUIRED_IDS)[number];
+
+export type Iwad01QEvidenceClass =
+	| "RUNTIME_SEAM_OBSERVED"
+	| "SYNTHETIC_CONTROL"
+	| "HISTORICAL_CAUSAL";
+
+export interface Iwad01QCaseExpectation {
+	/** Incumbent test file (repo-relative). */
+	readonly file: string;
+	/** EXACT Vitest `fullName` of the existing assertion. */
+	readonly fullName: string;
+	/** EXACT Vitest `title` of the existing assertion. */
+	readonly title: string;
+	readonly evidenceClass: Iwad01QEvidenceClass;
+}
+
+export interface Iwad01QExpectation {
+	readonly id: Iwad01QId;
+	readonly requirement: string;
+	readonly cases: readonly Iwad01QCaseExpectation[];
+	/** Committed historical causal evidence bound to the exact predecessor subject. */
+	readonly historical?: {
+		readonly path: string;
+		readonly sha256: string;
+		readonly predecessorSubject: string;
+		readonly note: string;
+	};
+}
+
+const C3_P = "IWAD-01-C3 P — effective IWAD ON: composed first turn establishes the owner BEFORE dispatch";
+const C3_N = "IWAD-01-C3 N — effective IWAD OFF: the SAME composition fails closed with ownerless denial";
+const C3_OBS = "IWAD-01-C3 OBSERVED — the composed first turn characterized on the real seam";
+const C5_REACH = "IWAD-01-C5 W1 — real reachable Elm histories";
+const C5_SYN = "IWAD-01-C5 W1 — SYNTHETIC adversarial identity controls (not Elm-reachable)";
+const C8_F4A =
+	"IWAD-01-C8 R-F4A — enabled: real committed selection, independent readback agrees, owner present at first dispatch";
+const C8_F4B = "IWAD-01-C14 F4B — refusal and latch/at-most-once";
+const C8_F4C = "IWAD-01-C14 F4C — independent bindings / stale-foreign / cancel";
+const C8_F4D = "IWAD-01-C8 R-F4D-owned — already owned: no IWAD reassignment or new credit";
+const C8_N = "IWAD-01-C8 R-N1/N2 — disabled: no initial allocation, ownerless denial, zero executor";
+const C8_C15 = "IWAD-01-C15 observer-lifetime sensitivity control (measurement only)";
+const C8_F4CQ =
+	"IWAD-01-C14 R-F4CQ — invalid qualification receipt controls (SYNTHETIC_INVALID_RECEIPT)";
+const IW_INIT = "IWAD-01 isGenuineInitialLedgerState — the INITIAL-ONLY lifecycle boundary";
+const IW_SELECT = "IWAD-01 selectUniqueInitialTarget — the UNAMBIGUOUS eligibility boundary";
+const IWA_W1 = "W1 — IWA-01 the initial model-facing context is inspected";
+const IWA_W2 = "W2 — IWA-01 the allocation discriminator";
+const IWA_W4 = "W4 — IWA-01 authority conservation";
+
+const RT: Iwad01QEvidenceClass = "RUNTIME_SEAM_OBSERVED";
+const SYN: Iwad01QEvidenceClass = "SYNTHETIC_CONTROL";
+
+function qc(
+	file: string,
+	ancestor: string,
+	title: string,
+	evidenceClass: Iwad01QEvidenceClass,
+): Iwad01QCaseExpectation {
+	return { file, fullName: `${ancestor} ${title}`, title, evidenceClass };
+}
+
+const C3 = IWAD01_Q_TEST_FILES.c3;
+const C5 = IWAD01_Q_TEST_FILES.c5;
+const C8 = IWAD01_Q_TEST_FILES.c8;
+const IW = IWAD01_Q_TEST_FILES.iwad01;
+const IWA = IWAD01_Q_TEST_FILES.iwa01;
+
+const C3_P1 =
+	"P1 incident-shaped parallel batch: task_work_ledger(inspect) + inspect_git admitted and executed under the committed owner";
+const C3_P2 =
+	"P2 inspect_git only: the same composed first turn admits and executes the real repository inspection";
+const C3_N1 =
+	"N1 incident-shaped parallel batch: zero initial allocation, inspect_git refused with the ownerless denial and ZERO executor entries";
+const C3_N2 = "N2 inspect_git only: the same ownerless refusal with ZERO executor entries";
+const c3ObsOn = (variant: string): string =>
+	`OBSERVED ${variant} with effective IWAD ON: the repaired predicate accepts the real initialization image, the host commits the owner and the real executor runs`;
+const c3ObsOff = (variant: string): string =>
+	`OBSERVED ${variant} with effective IWAD OFF: the SAME fail-closed result`;
+
+/** Committed historical causal evidence (C4 repair RED → GREEN → ablation). */
+export const IWAD01_Q_HISTORICAL_C4 = {
+	path: ".factory/evidence/ACT-CLINEMM-IWAD-01-C4-INITIAL-STATE-CORRESPONDENCE-REPAIR-AND-FORMAL-QUALIFICATION-01/RECEIPT.md",
+	sha256: "188a866d36c93e37a34955287aed25cce47e251a06dfe57fdfa1f557ddd945fb",
+	predecessorSubject: "59c60cfc133099174d7598bd817b8cd001b2e994",
+	note: "C4 original causal RED (2 failed / 6 passed), bounded predicate repair and necessity ablation (4 failed / 4 passed at the named predecessor subject); historical causal evidence only — current GREEN and disabled conservation are observed in this invocation.",
+} as const;
+
+/**
+ * THE source-owned Q01..Q12 expectation map. Every case names an EXISTING
+ * incumbent assertion by its EXACT Vitest file + fullName + title. Nothing here
+ * is derived from a receipt, and no row can be satisfied by a caller-supplied
+ * PASS: the observed machine-readable run result must contain exactly these
+ * assertions, PASSED, from the committed subject.
+ */
+export const IWAD01_Q_EXPECTATIONS: readonly Iwad01QExpectation[] = [
+	{
+		id: "Q01",
+		requirement:
+			"Positive incident-shaped two-call and inspect-only first dispatch; initial owner and charge, real admission/executor.",
+		cases: [
+			qc(C3, C3_P, C3_P1, RT),
+			qc(C3, C3_P, C3_P2, RT),
+			qc(C8, C8_F4A, "R-F4A-P1 incident-shaped parallel batch: returned outcome == independent readback == committed owner, revision advanced by a real commit", RT),
+			qc(C8, C8_F4A, "R-F4A-P2 inspect_git only: the same real receiving agreement", RT),
+		],
+	},
+	{
+		id: "Q02",
+		requirement:
+			"Original causal RED, C4 repair, necessity ablation and current disabled-case conservation.",
+		cases: [
+			qc(C3, C3_OBS, c3ObsOn("parallel_control_and_git"), RT),
+			qc(C3, C3_OBS, c3ObsOn("inspect_git_only"), RT),
+			qc(C3, C3_N, C3_N1, RT),
+			qc(C3, C3_N, C3_N2, RT),
+			qc(C8, C8_N, "R-N1 incident-shaped parallel batch with IWAD OFF", RT),
+			qc(C8, C8_N, "R-N2 inspect_git only with IWAD OFF", RT),
+			qc(C5, C5_REACH, "R1 ordinary fresh initialize is genuine, ownerless, exact session:1:initialize identity", RT),
+		],
+		historical: IWAD01_Q_HISTORICAL_C4,
+	},
+	{
+		id: "Q03",
+		requirement:
+			"Actual dogfood default ON / public OFF, overrides, malformed/unset/preactivation fail closed; independent admission/inspection scope.",
+		cases: [
+			qc(C3, C3_OBS, c3ObsOn("inspect_git_only"), RT),
+			qc(C3, C3_OBS, c3ObsOff("inspect_git_only"), RT),
+			qc(C3, C3_OBS, c3ObsOff("parallel_control_and_git"), RT),
+			qc(C3, C3_P, C3_P1, RT),
+			qc(C3, C3_N, C3_N1, RT),
+		],
+	},
+	{
+		id: "Q04",
+		requirement:
+			"Genuine Elm root initialize, cardinality/eligibility and unique target; no hidden root preference; reachability distinguished from synthetic selection controls.",
+		cases: [
+			qc(C5, C5_REACH, "R1 ordinary fresh initialize is genuine, ownerless, exact session:1:initialize identity", RT),
+			qc(C5, C5_REACH, "R2 fresh initialized with admitted specs: root InProgress, specs Pending, AMBIGUOUS", RT),
+			qc(IW, IW_SELECT, "A01 selects the single eligible candidate", RT),
+			qc(IW, IW_SELECT, "A02 refuses to choose between MULTIPLE eligible candidates", RT),
+			qc(IW, IW_SELECT, "A03 reports NO eligible candidate when every item is blocked", RT),
+			qc(IW, IW_SELECT, "A23 does NOT select a root that is ineligible", RT),
+			qc(IW, IW_SELECT, "A24 shows NO name-based preference — the unique candidate need not be root", RT),
+			qc(IW, IW_INIT, "A01 accepts the GENUINE Elm initialization image (root `in_progress`, ownerless, zero rounds)", RT),
+			qc(IW, IW_INIT, "A01b accepts a fresh ledger carrying ADMITTED INITIAL SPECS (root `in_progress`, specs `pending`)", RT),
+			qc(C5, C5_SYN, "SYN-duplicate-root: two root identities are refused", SYN),
+			qc(C5, C5_SYN, "SYN-nonroot-inprogress: a non-root in_progress item is refused", SYN),
+		],
+	},
+	{
+		id: "Q05",
+		requirement: "Dependency / block / verification / suspend / terminal exclusions.",
+		cases: [
+			qc(IW, IW_SELECT, "A06/A07 refuses an item with an UNRESOLVED dependency", RT),
+			qc(IW, IW_SELECT, "A06b accepts a dependency that is already DISPOSITIONED", RT),
+			qc(IW, IW_SELECT, "A04/A09 refuses while a verification verdict is still owed", RT),
+			qc(IW, IW_INIT, "A10 refuses a SUSPENDED ledger", RT),
+			qc(IW, IW_INIT, "A11 refuses a terminal ledger", RT),
+			qc(C5, C5_REACH, "R7a suspend: suspended=true, classifier refuses", RT),
+			qc(C5, C5_REACH, "R7b cancel to terminal: status terminal, classifier refuses", RT),
+			qc(C5, C5_REACH, "R8a fresh init with an unresolved dependency: eligible=2 (dependency excludes spec-a), still AMBIGUOUS", RT),
+			qc(C5, C5_REACH, "R8c select then block: root Blocked, no eligible candidate, classifier refuses", RT),
+			qc(C5, C5_REACH, "R8d select then request verification: root AwaitingVerification, no eligible candidate, classifier refuses", RT),
+		],
+	},
+	{
+		id: "Q06",
+		requirement:
+			"Already owned; select/release/yield/expire/renew; restore revision 1 and resume/post-selection no fresh allocation, ownership preservation.",
+		cases: [
+			qc(IW, IW_INIT, "A05 refuses while an item already owns the quantum", RT),
+			qc(IW, IW_INIT, "A13 refuses a RESTORED revision-1 image — `restore_snapshot` identity, not initialization", RT),
+			qc(IW, IW_INIT, "A13b refuses a RESUMED ledger — `resume` advances above revision 1 even at zero rounds", RT),
+			qc(IW, IW_INIT, "A13c refuses a post-SELECTION relinquished image — ownerless, zero rounds, root `in_progress`", RT),
+			qc(IW, IW_INIT, "A14 refuses after a committed quantum EXPIRY", RT),
+			qc(IW, IW_INIT, "A15 refuses after an explicit YIELD", RT),
+			qc(IW, IW_INIT, "A15b refuses after a same-item RENEWAL", RT),
+			qc(IW, IW_INIT, "A25 refuses once ANY round has been charged", RT),
+			qc(C5, C5_REACH, "R3 real selectItem binds the owner and advances the revision", RT),
+			qc(C5, C5_REACH, "R4 restore at revision 1: ownerless, suspended, `session:1:restore_snapshot`, classifier refuses", RT),
+			qc(C5, C5_REACH, "R5 resume on a restored snapshot advances the revision, clears suspension, classifier refuses", RT),
+			qc(C5, C5_REACH, "R6a select then yield: ownerless root InProgress with ZERO charged rounds, classifier refuses", RT),
+			qc(C5, C5_REACH, "R6c expiry then renewal: expiryCount=1 ownerless, then renewalCount=1 on re-select", RT),
+			qc(C8, C8_F4D, "a pre-owned task: the host-owned IWAD path makes NO new initial allocation, owner conserved", RT),
+		],
+	},
+	{
+		id: "Q07",
+		requirement:
+			"Refusal: no commit, credit or executor. Synthetic receiving refusal composed with a separate real-kernel refusal premise; not naturally reachable/live.",
+		cases: [
+			qc(C8, C8_F4B, "R-F4B-refusal: real IWAD unique initial attempt refused (test-only synthetic refusal receiving control at the transparent selectItem DI wrapper); no commit/owner/credit", SYN),
+			qc(C5, C5_REACH, "R8b legitimate REFUSAL: selecting an unresolved-dependency item commits nothing", RT),
+		],
+	},
+	{
+		id: "Q08",
+		requirement:
+			"Actual attach → canonical turn → committed owner before provider dispatch and admission, existing synchronization controls.",
+		cases: [
+			qc(C3, C3_P, C3_P1, RT),
+			qc(C3, C3_P, C3_P2, RT),
+			qc(C3, C3_OBS, c3ObsOn("parallel_control_and_git"), RT),
+			qc(C8, C8_F4A, "R-F4A-P1 incident-shaped parallel batch: returned outcome == independent readback == committed owner, revision advanced by a real commit", RT),
+		],
+	},
+	{
+		id: "Q09",
+		requirement:
+			"Same-round replay and later consideration: no retry/duplicate charge, actual C15 active observer, correct later canonical identity, absent receiving receipt.",
+		cases: [
+			qc(C8, C8_F4B, "R-F4B-repeat-same-round: re-delivering the same activation/run/round identity through the production round feed makes NO second INITIAL attempt, new credit or duplicate round charge", RT),
+			qc(C8, C8_F4B, "R-F4B-repeat-next-round: the same activation's subsequent turn does NOT retry the refused initial allocation, even though the initial image remains eligible", RT),
+			qc(C8, C8_F4B, "R-F4B-positive-replay: ONE committed allocation only; replaying the same round identity adds no attempt/credit and no duplicate charge", RT),
+			qc(C8, C8_C15, "an installed observer counts a host-owned invocation, but an EARLY-RESTORED observer is blind to the same invocation", RT),
+		],
+	},
+	{
+		id: "Q10",
+		requirement:
+			"Independent bindings, stale/foreign/cancel plus separately synthetic invalid receipts.",
+		cases: [
+			qc(C8, C8_F4C, "R-F4C-independent-bindings: two distinct attached sessions; A commits and charges its OWN binding while B's ledger is untouched and the identities differ", RT),
+			qc(C8, C8_F4C, "R-F4C-stale-foreign: a genuine RESTORED revision-1 snapshot (stale restore_snapshot activation identity, suspended) refuses IWAD, and a foreign-session feed is rejected at the registry guard", RT),
+			qc(C8, C8_F4C, "R-F4C-cancel: a real kernel cancel to TERMINAL before the turn makes the ledger non-genuine; IWAD claims no owner, makes no attempt and leaks no charge", RT),
+			qc(C8, C8_F4CQ, "declares every invalid-receipt control over a REAL committed before-state projection; the receipt inputs are explicitly synthetic", SYN),
+			qc(C8, "IWAD-01-C8 R-F4C-bind — real bound identity / no cross-allocation", "the returned outcome's binding (session/task/activation/run/round) is real and the committed transition binds this session", RT),
+			qc(C5, C5_SYN, "SYN-foreign: a transition identity from ANOTHER session is refused", SYN),
+			qc(C5, C5_SYN, "SYN-missing: null / bare / wrong-revision / suffix identity is refused", SYN),
+			qc(C5, C5_SYN, "SYN-rev-only: revision 1 with a valid initialization identity but a foreign session is refused", SYN),
+		],
+	},
+	{
+		id: "Q11",
+		requirement:
+			"Ownerless inspect_git AND another ordinary work tool denied (zero executor); independently unauthorized tool/operation/path refused even with owner.",
+		cases: [
+			qc(C3, C3_N, C3_N1, RT),
+			qc(C3, C3_N, C3_N2, RT),
+			qc(C8, C8_N, "R-N1 incident-shaped parallel batch with IWAD OFF", RT),
+			qc(C8, C8_N, "R-N2 inspect_git only with IWAD OFF", RT),
+			qc(IWA, IWA_W2, "REFUSES an ownerless work-plane operation, and ADMITS it after a legitimate selection", RT),
+		],
+	},
+	{
+		id: "Q12",
+		requirement:
+			"IWA-01 ownerless fallback, grace/recovery/accounting/renewal conservation; allocation only through the incumbent kernel transition.",
+		cases: [
+			qc(IWA, IWA_W1, "the OWNERLESS first-request context now carries the prerequisite (the GREEN of the empty-context characterization)", RT),
+			qc(IWA, IWA_W1, "CHARACTERIZATION — the incumbent ALLOCATED context names select only as a handover", RT),
+			qc(IWA, IWA_W4, "the admission authority and its exemption registry are UNCHANGED", RT),
+			qc(IWA, IWA_W4, "the model-facing correction grants NO authority of its own", RT),
+			qc(C5, C5_REACH, "R6c expiry then renewal: expiryCount=1 ownerless, then renewalCount=1 on re-select", RT),
+			qc(C3, C3_OBS, c3ObsOff("parallel_control_and_git"), RT),
+		],
+	},
+];
+
 /** Declared evidence artifact population per executed phase. */
 export const IWAD01_PHASE_ARTIFACT_FILES: Readonly<Record<Iwad01ComposedPhaseId, readonly string[]>> = {
 	MODEL_VERIFY_AUDIT: [
@@ -223,15 +520,25 @@ export const IWAD01_PHASE_ARTIFACT_FILES: Readonly<Record<Iwad01ComposedPhaseId,
 		"c7-f4.oracle.txt",
 		"c15-runtime.build.log",
 		"c15-runtime.oracle.txt",
+		// machine-readable incumbent Vitest results of the SAME witness runs
+		"c6-measured.vitest.json",
+		"c6-supplemental.vitest.json",
+		"c15-runtime.vitest.json",
 		"summary.json",
 	],
 	CORRESPONDENCE_WITNESS: [
-		"c6-comparator.receipt.json",
-		"c6-comparator.log",
 		"c7-admission.receipt.json",
 		"c7-admission.log",
 		"c15-comparison.receipt.json",
 		"c15-comparison.log",
+		// Q-focused incumbent suites run inside this phase
+		"q-c3-composed-first-turn.vitest.json",
+		"q-iwad01.vitest.json",
+		"q-iwa01.vitest.json",
+		// REUSED (copied, never re-run) result bytes from the witness runs above
+		"q-c5-reachable-history.vitest.json",
+		"q-c6-supplemental.vitest.json",
+		"q-c8-runtime-correspondence.vitest.json",
 		"q-coverage.json",
 		"summary.json",
 	],
@@ -239,43 +546,201 @@ export const IWAD01_PHASE_ARTIFACT_FILES: Readonly<Record<Iwad01ComposedPhaseId,
 };
 
 /**
- * Exact ordered child-command roster per executed C18 phase. Each entry is the
- * PAIR `[firstArgument, lastArgumentBasename]` of the recorded argv, which is
- * discriminating for the fixed argv shape of every incumbent tool. Order is
- * fixed by the roster below (dependency order), never derived from a receipt.
+ * EXACT ORDERED SEMANTIC COMMAND DESCRIPTORS (source-owned).
+ *
+ * Every expected child command is identified by the invoked TOOL (which the
+ * receipt's own toolchain record must resolve to), EVERY load-bearing argv
+ * element (flags, script, input, output and receipt paths), the exact cwd and
+ * the expected exit. `${REPO}` is the repository root, `${INVOCATION}` the
+ * confined invocation root and `${SHA256:<phase>/<file>}` the ACTUAL sha256 of a
+ * digest-bound phase artifact. No wildcard middle argument, no basename-only
+ * path identity and no exit-only verdict.
  */
+export interface Iwad01CommandDescriptor {
+	readonly tool: "dafny" | "bun" | "node";
+	readonly args: readonly string[];
+	readonly cwd: string;
+	readonly exit: number;
+}
+
+const INV = "${INVOCATION}";
+const IPH = "${INVOCATION}/phases";
+const REPO_DIR = "${REPO}";
+const VITEST_OUT = "--outputFile";
+
+/** The three witness-export suites are ALSO the C5/C6S/C8 Q result source. */
+const WITNESS_SUITE_RUN = (
+	testFileBase: string,
+	resultFile: string,
+): Iwad01CommandDescriptor => ({
+	tool: "bun",
+	args: [
+		"x",
+		"vitest",
+		"run",
+		testFileBase,
+		"--reporter=json",
+		VITEST_OUT,
+		`${IPH}/ORACLE_GENERATION/${resultFile}`,
+	],
+	cwd: `${REPO_DIR}/apps/vscode`,
+	exit: 0,
+});
+
+/** The Q-focused incumbent suites run inside CORRESPONDENCE_WITNESS. */
+const Q_SUITE_RUN = (testFileBase: string, resultFile: string): Iwad01CommandDescriptor => ({
+	tool: "bun",
+	args: [
+		"x",
+		"vitest",
+		"run",
+		testFileBase,
+		"--reporter=json",
+		VITEST_OUT,
+		`${IPH}/CORRESPONDENCE_WITNESS/${resultFile}`,
+	],
+	cwd: `${REPO_DIR}/apps/vscode`,
+	exit: 0,
+});
+
+const baseName = (rel: string): string => rel.split("/").pop()!;
+
 export const IWAD01_C18_COMMAND_ROSTER: Readonly<
-	Record<Iwad01ComposedPhaseId, readonly (readonly [string, string])[]>
+	Record<Iwad01ComposedPhaseId, readonly Iwad01CommandDescriptor[]>
 > = {
-	MODEL_VERIFY_AUDIT: [],
+	MODEL_VERIFY_AUDIT: IWAD01_MODEL_EXPECTATIONS.flatMap((spec): Iwad01CommandDescriptor[] => [
+		{ tool: "dafny", args: ["verify", spec.modelRel], cwd: REPO_DIR, exit: 0 },
+		{ tool: "dafny", args: ["audit", spec.modelRel], cwd: REPO_DIR, exit: 0 },
+	]),
 	ORACLE_GENERATION: [
-		["x", "task-work-ledger.initial-work-allocation-determinism01.c5-reachable-history.test.ts"],
-		["x", "task-work-ledger.initial-work-allocation-determinism01.c6-supplemental.test.ts"],
-		["x", "task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts"],
-		["tools/formal-verification/verification/iwad01c6.oracle-harness-generator.ts", "c6-measured-rows.json"],
-		["build", "c6-measured.harness.dfy"],
-		["c6-measured.harness.js", "c6-measured.harness.js"],
-		["tools/formal-verification/verification/iwad01c6.oracle-harness-generator.ts", "c6-supplemental-rows.json"],
-		["build", "c6-supplemental.harness.dfy"],
-		["c6-supplemental.harness.js", "c6-supplemental.harness.js"],
-		["build", "iwad01c7.f4-oracle.harness.dfy"],
-		["iwad01c7.f4-oracle.harness.js", "iwad01c7.f4-oracle.harness.js"],
-		["tools/formal-verification/verification/iwad01c10.runtime-oracle-harness-generator.ts", "c15-runtime-corpus.json"],
-		["build", "c15-runtime.harness.dfy"],
-		["c15-runtime.harness.js", "c15-runtime.harness.js"],
+		WITNESS_SUITE_RUN(baseName(IWAD01_C6_MEASURED_WITNESS_REL), "c6-measured.vitest.json"),
+		WITNESS_SUITE_RUN(baseName(IWAD01_C6_SUPPLEMENTAL_WITNESS_REL), "c6-supplemental.vitest.json"),
+		WITNESS_SUITE_RUN(baseName(IWAD01_C15_RUNTIME_WITNESS_REL), "c15-runtime.vitest.json"),
+		{
+			tool: "bun",
+			args: [
+				IWAD01_C6_ORACLE_GENERATOR_REL,
+				`${IPH}/ORACLE_GENERATION/c6-measured.harness.dfy`,
+				`${IPH}/ORACLE_GENERATION/c6-measured-rows.json`,
+			],
+			cwd: REPO_DIR,
+			exit: 0,
+		},
+		{
+			tool: "dafny",
+			args: ["build", "--target:js", "c6-measured.harness.dfy"],
+			cwd: `${INV}/scratch/c6-measured`,
+			exit: 0,
+		},
+		{
+			tool: "node",
+			args: ["c6-measured.harness.cjs"],
+			cwd: `${INV}/scratch/c6-measured`,
+			exit: 0,
+		},
+		{
+			tool: "bun",
+			args: [
+				IWAD01_C6_ORACLE_GENERATOR_REL,
+				`${IPH}/ORACLE_GENERATION/c6-supplemental.harness.dfy`,
+				`${IPH}/ORACLE_GENERATION/c6-supplemental-rows.json`,
+			],
+			cwd: REPO_DIR,
+			exit: 0,
+		},
+		{
+			tool: "dafny",
+			args: ["build", "--target:js", "c6-supplemental.harness.dfy"],
+			cwd: `${INV}/scratch/c6-supplemental`,
+			exit: 0,
+		},
+		{
+			tool: "node",
+			args: ["c6-supplemental.harness.cjs"],
+			cwd: `${INV}/scratch/c6-supplemental`,
+			exit: 0,
+		},
+		{
+			tool: "dafny",
+			args: ["build", "--target:js", baseName(IWAD01_C7_F4_HARNESS_REL)],
+			cwd: `${INV}/scratch/c7-f4`,
+			exit: 0,
+		},
+		{
+			tool: "node",
+			args: ["iwad01c7.f4-oracle.harness.cjs"],
+			cwd: `${INV}/scratch/c7-f4`,
+			exit: 0,
+		},
+		{
+			tool: "bun",
+			args: [
+				IWAD01_C15_ORACLE_GENERATOR_REL,
+				`${IPH}/ORACLE_GENERATION/c15-runtime.harness.dfy`,
+				`${IPH}/ORACLE_GENERATION/c15-runtime-corpus.json`,
+			],
+			cwd: REPO_DIR,
+			exit: 0,
+		},
+		{
+			tool: "dafny",
+			args: ["build", "--target:js", "c15-runtime.harness.dfy"],
+			cwd: `${INV}/scratch/c15-runtime`,
+			exit: 0,
+		},
+		{
+			tool: "node",
+			args: ["c15-runtime.harness.cjs"],
+			cwd: `${INV}/scratch/c15-runtime`,
+			exit: 0,
+		},
 	],
 	CORRESPONDENCE_WITNESS: [
-		["tools/formal-verification/verification/iwad01c7.correspondence-admission.ts", "c7-admission.receipt.json"],
-		["tools/formal-verification/verification/iwad01c10.runtime-comparison.ts", "c15-comparison.receipt.json"],
+		{
+			tool: "bun",
+			args: [
+				IWAD01_C7_ADMISSION_REL,
+				"--corpus",
+				`${IPH}/ORACLE_GENERATION/c6-measured-rows.json`,
+				"--oracle",
+				`${IPH}/ORACLE_GENERATION/c6-measured.oracle.txt`,
+				"--supplemental",
+				`${IPH}/ORACLE_GENERATION/c6-supplemental-rows.json`,
+				"--supplemental-oracle",
+				`${IPH}/ORACLE_GENERATION/c6-supplemental.oracle.txt`,
+				"--receipt",
+				`${IPH}/CORRESPONDENCE_WITNESS/c7-admission.receipt.json`,
+			],
+			cwd: REPO_DIR,
+			exit: 0,
+		},
+		{
+			tool: "bun",
+			args: [
+				IWAD01_C15_COMPARISON_REL,
+				`${IPH}/ORACLE_GENERATION/c15-runtime-corpus.json`,
+				`${IPH}/ORACLE_GENERATION/c15-runtime.oracle.txt`,
+				`${IPH}/CORRESPONDENCE_WITNESS/c15-comparison.receipt.json`,
+				"--corpus-sha256",
+				"${SHA256:ORACLE_GENERATION/c15-runtime-corpus.json}",
+				"--oracle-sha256",
+				"${SHA256:ORACLE_GENERATION/c15-runtime.oracle.txt}",
+			],
+			cwd: REPO_DIR,
+			exit: 0,
+		},
+		Q_SUITE_RUN(baseName(IWAD01_Q_TEST_FILES.c3), "q-c3-composed-first-turn.vitest.json"),
+		Q_SUITE_RUN(baseName(IWAD01_Q_TEST_FILES.iwad01), "q-iwad01.vitest.json"),
+		Q_SUITE_RUN(baseName(IWAD01_Q_TEST_FILES.iwa01), "q-iwa01.vitest.json"),
 	],
 	ADVERSE: [],
 };
 
-/** Exact required child-command population per executed phase (C18 slice). */
+/** Exact required child-command population per executed phase (C19 slice). */
 export const IWAD01_EXPECTED_EXECUTION_COUNTS: Readonly<Record<Iwad01ComposedPhaseId, number>> = {
 	MODEL_VERIFY_AUDIT: 4,
 	ORACLE_GENERATION: 14,
-	CORRESPONDENCE_WITNESS: 2,
+	CORRESPONDENCE_WITNESS: 5,
 	ADVERSE: 0,
 };
 
@@ -1014,14 +1479,23 @@ export function runIwad01OracleGenerationPhase(ctx: Iwad01CampaignContext): Iwad
 	const measuredRows = artifactAbs("c6-measured-rows.json");
 	const supplementalRows = artifactAbs("c6-supplemental-rows.json");
 	const runtimeCorpus = artifactAbs("c15-runtime-corpus.json");
-	const witnessRuns: Array<{ tag: string; rel: string; exportVar: string; out: string }> = [
-		{ tag: "c6-measured", rel: IWAD01_C6_MEASURED_WITNESS_REL, exportVar: "IWAD_C5_HISTORY_OUT", out: measuredRows },
-		{ tag: "c6-supplemental", rel: IWAD01_C6_SUPPLEMENTAL_WITNESS_REL, exportVar: "IWAD_C6_SUPPLEMENTAL_OUT", out: supplementalRows },
-		{ tag: "c15-runtime", rel: IWAD01_C15_RUNTIME_WITNESS_REL, exportVar: "IWAD_C8_RUNTIME_OUT", out: runtimeCorpus },
+	const witnessRuns: Array<{ tag: string; rel: string; exportVar: string; out: string; vitestJson: string }> = [
+		{ tag: "c6-measured", rel: IWAD01_C6_MEASURED_WITNESS_REL, exportVar: "IWAD_C5_HISTORY_OUT", out: measuredRows, vitestJson: artifactAbs("c6-measured.vitest.json") },
+		{ tag: "c6-supplemental", rel: IWAD01_C6_SUPPLEMENTAL_WITNESS_REL, exportVar: "IWAD_C6_SUPPLEMENTAL_OUT", out: supplementalRows, vitestJson: artifactAbs("c6-supplemental.vitest.json") },
+		{ tag: "c15-runtime", rel: IWAD01_C15_RUNTIME_WITNESS_REL, exportVar: "IWAD_C8_RUNTIME_OUT", out: runtimeCorpus, vitestJson: artifactAbs("c15-runtime.vitest.json") },
 	];
 	for (const w of witnessRuns) {
 		const run = runAndRecord(
-			[bunBin, "x", "vitest", "run", w.rel.split("/").pop()!],
+			[
+				bunBin,
+				"x",
+				"vitest",
+				"run",
+				w.rel.split("/").pop()!,
+				"--reporter=json",
+				"--outputFile",
+				w.vitestJson,
+			],
 			appsVscode,
 			1_200_000,
 			{ [w.exportVar]: w.out, NODE_PATH: nodePath },
@@ -1030,6 +1504,8 @@ export function runIwad01OracleGenerationPhase(ctx: Iwad01CampaignContext): Iwad
 		if (run.timedOut) failures.push(`ORACLE_WITNESS_TIMED_OUT:${w.tag}`);
 		if (run.exit !== 0) failures.push(`ORACLE_WITNESS_NONZERO_EXIT:${w.tag}:${String(run.exit)}`);
 		if (!existsSync(w.out)) failures.push(`ORACLE_RAW_ROWS_ABSENT:${w.tag}`);
+		if (!existsSync(w.vitestJson)) failures.push(`ORACLE_WITNESS_RESULT_ABSENT:${w.tag}`);
+		else push(`${w.tag}.vitest.json`, readFileSync(w.vitestJson, "utf8"));
 	}
 	return oracleGenerationOracles(ctx, phaseId, failures, commands, artifacts, push, runAndRecord, {
 		measuredRows,
@@ -1137,12 +1613,18 @@ function oracleGenerationOracles(
 			failures.push(`ORACLE_COMPILED_JS_ABSENT:${plan.tag}`);
 		}
 		push(`${plan.tag}.oracle.txt`, oracleStdout);
+		const buildSummary = parseIwad01DafnyVerifySummary(buildLog);
 		oracleFacts[plan.tag] = {
 			generator: plan.generator,
 			harness: plan.generator === null ? IWAD01_C7_F4_HARNESS_REL : plan.harnessFile,
 			harnessSha256: existsSync(harnessAbs) ? sha256File(harnessAbs) : null,
 			buildExit: buildRun.exit,
-			buildVerified: /1 verified, 0 errors/.test(buildLog),
+			buildTimedOut: buildRun.timedOut,
+			buildSpawnFailed: buildRun.spawnFailed,
+			buildVerifiedCount: buildSummary?.verified ?? null,
+			buildErrorCount: buildSummary?.errors ?? null,
+			buildTimeoutCount: buildSummary?.timeouts ?? null,
+			buildVerified: buildOk,
 			runExit,
 			oracleRowLines: oracleStdout.split(/\r?\n/).filter((l) => l.trim().length > 0).length,
 			oracleSha256: sha256(oracleStdout),
@@ -1185,6 +1667,96 @@ function oracleGenerationOracles(
 // PHASE 3 — CORRESPONDENCE_WITNESS (unchanged comparators over fresh oracles)
 // ============================================================================
 
+/**
+ * Source-owned ORACLE row rosters. The oracle stdout envelope lines
+ * (BEGIN/END) are NOT semantic rows: the declared semantic populations are
+ * 15 measured, 10 supplemental, 10 F4 model-level and 21 runtime.
+ */
+export const IWAD01_C6_MEASURED_ORACLE_IDS: readonly string[] = [
+	"R1",
+	"R2",
+	"R3",
+	"R4",
+	"R5",
+	"R6a",
+	"R6b",
+	"R6c-expiry",
+	"R6c-renewal",
+	"R7a",
+	"R7b",
+	"R8a",
+	"R8b",
+	"R8c",
+	"R8d",
+];
+export const IWAD01_C6_SUPPLEMENTAL_ORACLE_IDS: readonly string[] = [
+	"SYN-foreign",
+	"SYN-null",
+	"SYN-bare",
+	"SYN-wrongrev",
+	"SYN-suffix",
+	"SYN-restore",
+	"SYN-empty",
+	"SYN-nonroot-inprogress",
+	"SYN-duplicate-root",
+	"SYN-tampered-session",
+];
+export const IWAD01_C15_RUNTIME_ORACLE_IDS: readonly string[] = [
+	"R-F4A-P1",
+	"R-F4A-P2",
+	"R-F4C-bind",
+	"R-F4D-owned",
+	"R-N1",
+	"R-N2",
+	"R-F4B-refusal",
+	"R-F4B-repeat-same-round",
+	"R-F4B-repeat-next-round",
+	"R-F4B-positive-replay",
+	"R-F4C-independent-bindings",
+	"R-F4C-stale-foreign",
+	"R-F4C-cancel",
+	"R-F4CQ-absent-binding",
+	"R-F4CQ-foreign-binding",
+	"R-F4CQ-stale-binding",
+	"R-F4CQ-wrong-proposed",
+	"R-F4CQ-outcome-owner-mismatch",
+	"R-F4CQ-readback-owner-mismatch",
+	"R-F4CQ-readback-revision-mismatch",
+	"R-F4CQ-refused-vs-committed",
+];
+/** The EXACT verified-count anchor of each fresh compiled-oracle build. */
+export const IWAD01_ORACLE_BUILD_EXPECTED_VERIFIED: Readonly<Record<string, number>> = {
+	"c6-measured": 2,
+	"c6-supplemental": 2,
+	"c7-f4": 6,
+	"c15-runtime": 1,
+};
+/** Envelope line prefix + row tag per oracle stdout document. */
+export const IWAD01_ORACLE_ROW_FORMATS: Readonly<
+	Record<string, { readonly begin: string; readonly end: string; readonly tag: string }>
+> = {
+	"c6-measured": {
+		begin: "IWAD01C6_ORACLE_ROWS_BEGIN",
+		end: "IWAD01C6_ORACLE_ROWS_END",
+		tag: "IWAD01C6|id=",
+	},
+	"c6-supplemental": {
+		begin: "IWAD01C6_ORACLE_ROWS_BEGIN",
+		end: "IWAD01C6_ORACLE_ROWS_END",
+		tag: "IWAD01C6|id=",
+	},
+	"c7-f4": {
+		begin: "IWAD01C7_F4_ROWS_BEGIN",
+		end: "IWAD01C7_F4_ROWS_END",
+		tag: "F4ROW|id=",
+	},
+	"c15-runtime": {
+		begin: "IWAD01C10_RUNTIME_ROWS_BEGIN",
+		end: "IWAD01C10_RUNTIME_ROWS_END",
+		tag: "IWAD01C10|id=",
+	},
+};
+
 /** Declared independently-specified C7 F4 discriminating roster (model-level). */
 export const IWAD01_C7_F4_EXPECTED_IDS: readonly string[] = [
 	"F4A-MATCH",
@@ -1199,6 +1771,218 @@ export const IWAD01_C7_F4_EXPECTED_IDS: readonly string[] = [
 	"F4D-ALREADY-OWNED",
 ] as const;
 
+/**
+ * DISCRIMINATING expected values for the 10 F4 model-level rows (source-owned,
+ * from the existing declared C7 cases). Ten matching IDs alone is NOT coverage:
+ * each row's admits/credited/attempted value must match these expectations.
+ */
+export const IWAD01_C7_F4_EXPECTED_VALUES: Readonly<
+	Record<string, { readonly admits: string; readonly credited: string; readonly attempted: string }>
+> = {
+	"F4A-MATCH": { admits: "true", credited: "owner:root", attempted: "true" },
+	"F4B-REFUSED": { admits: "false", credited: "none", attempted: "true" },
+	"F4B-DUPLICATE": { admits: "false", credited: "none", attempted: "true" },
+	"F4C-FOREIGN-BIND": { admits: "false", credited: "none", attempted: "true" },
+	"F4C-STALE-ACTIVATION": { admits: "false", credited: "none", attempted: "true" },
+	"F4C-OUTCOME-MISMATCH": { admits: "false", credited: "none", attempted: "true" },
+	"F4C-READBACK-MISMATCH": { admits: "false", credited: "none", attempted: "true" },
+	"F4C-REVISION-MISMATCH": { admits: "false", credited: "none", attempted: "true" },
+	"F4C-WRONG-CANDIDATE": { admits: "false", credited: "none", attempted: "true" },
+	"F4D-ALREADY-OWNED": { admits: "true", credited: "owner:root", attempted: "true" },
+};
+
+/** One machine-readable assertion from an incumbent Vitest JSON report. */
+export interface Iwad01VitestAssertion {
+	readonly fullName: string;
+	readonly title: string;
+	readonly status: string;
+}
+
+/** Parse a Vitest JSON reporter document (fail-closed: null on malformed). */
+export function parseIwad01VitestResult(text: string): Iwad01VitestAssertion[] | null {
+	try {
+		const parsed = JSON.parse(text) as {
+			testResults?: Array<{
+				assertionResults?: Array<{ fullName?: unknown; title?: unknown; status?: unknown }>;
+			}>;
+		};
+		if (!Array.isArray(parsed.testResults)) return null;
+		const out: Iwad01VitestAssertion[] = [];
+		for (const file of parsed.testResults) {
+			const rows = Array.isArray(file.assertionResults) ? file.assertionResults : [];
+			for (const row of rows) {
+				out.push({
+					fullName: typeof row.fullName === "string" ? row.fullName : "",
+					title: typeof row.title === "string" ? row.title : "",
+					status: typeof row.status === "string" ? row.status : "",
+				});
+			}
+		}
+		return out;
+	} catch {
+		return null;
+	}
+}
+
+/** Where each Q case's machine-readable result comes from (source-owned). */
+export interface Iwad01QResultSource {
+	/** Artifact file name inside the CORRESPONDENCE_WITNESS phase. */
+	readonly artifactFile: string;
+	readonly producedByPhase: Iwad01ComposedPhaseId;
+	readonly producedByCommandIndex: number;
+}
+
+export const IWAD01_Q_RESULT_SOURCES: Readonly<Record<string, Iwad01QResultSource>> = {
+	[IWAD01_Q_TEST_FILES.c3]: {
+		artifactFile: "q-c3-composed-first-turn.vitest.json",
+		producedByPhase: "CORRESPONDENCE_WITNESS",
+		producedByCommandIndex: 2,
+	},
+	[IWAD01_Q_TEST_FILES.iwad01]: {
+		artifactFile: "q-iwad01.vitest.json",
+		producedByPhase: "CORRESPONDENCE_WITNESS",
+		producedByCommandIndex: 3,
+	},
+	[IWAD01_Q_TEST_FILES.iwa01]: {
+		artifactFile: "q-iwa01.vitest.json",
+		producedByPhase: "CORRESPONDENCE_WITNESS",
+		producedByCommandIndex: 4,
+	},
+	[IWAD01_Q_TEST_FILES.c5]: {
+		artifactFile: "q-c5-reachable-history.vitest.json",
+		producedByPhase: "ORACLE_GENERATION",
+		producedByCommandIndex: 0,
+	},
+	[IWAD01_Q_TEST_FILES.c6Supplemental]: {
+		artifactFile: "q-c6-supplemental.vitest.json",
+		producedByPhase: "ORACLE_GENERATION",
+		producedByCommandIndex: 1,
+	},
+	[IWAD01_Q_TEST_FILES.c8]: {
+		artifactFile: "q-c8-runtime-correspondence.vitest.json",
+		producedByPhase: "ORACLE_GENERATION",
+		producedByCommandIndex: 2,
+	},
+};
+
+/** The copied (reused, never re-run) witness result artifacts of this phase. */
+export const IWAD01_Q_REUSED_RESULTS: readonly { readonly from: string; readonly to: string }[] = [
+	{ from: "c6-measured.vitest.json", to: "q-c5-reachable-history.vitest.json" },
+	{ from: "c6-supplemental.vitest.json", to: "q-c6-supplemental.vitest.json" },
+	{ from: "c15-runtime.vitest.json", to: "q-c8-runtime-correspondence.vitest.json" },
+];
+
+export interface Iwad01QRowCase {
+	readonly file: string;
+	readonly fullName: string;
+	readonly title: string;
+	readonly evidenceClass: Iwad01QEvidenceClass;
+	readonly testStatus: string;
+	readonly resultArtifact: string;
+	readonly resultArtifactSha256: string | null;
+	readonly sourceSha256: string | null;
+	readonly producedByPhase: string;
+	readonly producedByCommandIndex: number;
+}
+
+export interface Iwad01QRow {
+	readonly id: string;
+	readonly requirement: string;
+	readonly status: "MET" | "UNMET";
+	readonly reason: string | null;
+	readonly cases: readonly Iwad01QRowCase[];
+	readonly historical: Record<string, unknown> | null;
+}
+
+/**
+ * Derive the Q01..Q12 rows ONLY from observed incumbent assertion results.
+ * Any absent / skipped / failed / mismatched assertion yields UNMET with a
+ * precise reason — the runner never invents a row and never widens the roster.
+ */
+export function buildIwad01QCoverage(input: {
+	readonly repoRoot: string;
+	readonly phaseArtifactRel: (fileName: string) => string;
+	readonly phaseArtifactText: (fileName: string) => string | null;
+	readonly sha256Text: (text: string) => string;
+}): { readonly rows: Iwad01QRow[]; readonly unmet: string[] } {
+	const parsedByFile = new Map<string, Iwad01VitestAssertion[] | null>();
+	const unmet: string[] = [];
+	const rows: Iwad01QRow[] = [];
+	for (const expectation of IWAD01_Q_EXPECTATIONS) {
+		const cases: Iwad01QRowCase[] = [];
+		let reason: string | null = null;
+		for (const expected of expectation.cases) {
+			const source = IWAD01_Q_RESULT_SOURCES[expected.file];
+			if (source === undefined) {
+				reason =
+					reason ??
+					`Q_CASE_RESULT_SOURCE_UNDECLARED:${expectation.id}:${expected.file}`;
+				continue;
+			}
+			if (!parsedByFile.has(source.artifactFile)) {
+				const text = input.phaseArtifactText(source.artifactFile);
+				parsedByFile.set(source.artifactFile, text === null ? null : parseIwad01VitestResult(text));
+			}
+			const assertions = parsedByFile.get(source.artifactFile) ?? null;
+			const artifactText = input.phaseArtifactText(source.artifactFile);
+			const sourceAbs = join(input.repoRoot, expected.file);
+			const sourceSha = existsSync(sourceAbs) ? sha256File(sourceAbs) : null;
+			const match = assertions?.find(
+				(a) => a.fullName === expected.fullName && a.title === expected.title,
+			);
+			const testStatus = match === undefined ? "absent" : match.status;
+			cases.push({
+				file: expected.file,
+				fullName: expected.fullName,
+				title: expected.title,
+				evidenceClass: expected.evidenceClass,
+				testStatus,
+				resultArtifact: input.phaseArtifactRel(source.artifactFile),
+				resultArtifactSha256: artifactText === null ? null : input.sha256Text(artifactText),
+				sourceSha256: sourceSha,
+				producedByPhase: source.producedByPhase,
+				producedByCommandIndex: source.producedByCommandIndex,
+			});
+			if (reason !== null) continue;
+			if (assertions === null) {
+				reason = `Q_CASE_RESULT_ARTIFACT_UNAVAILABLE:${expectation.id}:${source.artifactFile}`;
+			} else if (match === undefined) {
+				reason = `Q_CASE_ASSERTION_ABSENT:${expectation.id}:${expected.title.slice(0, 80)}`;
+			} else if (match.status !== "passed") {
+				reason = `Q_CASE_ASSERTION_NOT_PASSED:${expectation.id}:${match.status}`;
+			} else if (sourceSha === null) {
+				reason = `Q_CASE_SOURCE_ABSENT:${expectation.id}:${expected.file}`;
+			}
+		}
+		const historical = expectation.historical
+			? {
+					...(expectation.historical as unknown as Record<string, unknown>),
+					evidenceClass: "HISTORICAL_CAUSAL",
+					observedAtSubjectSha256: existsSync(join(input.repoRoot, expectation.historical.path))
+						? sha256File(join(input.repoRoot, expectation.historical.path))
+						: null,
+				}
+			: null;
+		if (
+			historical !== null &&
+			historical.observedAtSubjectSha256 !== expectation.historical?.sha256
+		) {
+			reason = reason ?? `Q_HISTORICAL_EVIDENCE_DIGEST_MISMATCH:${expectation.id}`;
+		}
+		const status: "MET" | "UNMET" = reason === null ? "MET" : "UNMET";
+		if (status === "UNMET") unmet.push(`${expectation.id}:${reason}`);
+		rows.push({
+			id: expectation.id,
+			requirement: expectation.requirement,
+			status,
+			reason,
+			cases,
+			historical,
+		});
+	}
+	return { rows, unmet };
+}
+
 export function runIwad01CorrespondenceWitnessPhase(ctx: Iwad01CampaignContext): Iwad01PhaseResult {
 	const phaseId: Iwad01ComposedPhaseId = "CORRESPONDENCE_WITNESS";
 	const failures: string[] = [];
@@ -1210,8 +1994,13 @@ export function runIwad01CorrespondenceWitnessPhase(ctx: Iwad01CampaignContext):
 	const push = (fileName: string, content: string): void => {
 		artifacts.push(writeIwad01Artifact(ctx, phaseId, fileName, content));
 	};
-	const runAndRecord = (argv: readonly string[], timeoutMs: number): ChildRunResult => {
-		const run = runChild(argv, { cwd: ctx.repoRoot, timeoutMs });
+	const runAndRecord = (
+		argv: readonly string[],
+		timeoutMs: number,
+		cwd: string = ctx.repoRoot,
+		env?: Record<string, string>,
+	): ChildRunResult => {
+		const run = runChild(argv, { cwd, timeoutMs, env });
 		commands.push(recordCommand(run));
 		return run;
 	};
@@ -1267,6 +2056,40 @@ export function runIwad01CorrespondenceWitnessPhase(ctx: Iwad01CampaignContext):
 	if (!existsSync(c15Receipt)) failures.push("CORRESPONDENCE_C15_RECEIPT_ABSENT");
 	else push("c15-comparison.receipt.json", readFileSync(c15Receipt, "utf8"));
 
+	// ---- 2b: Q-focused incumbent suites run INSIDE this phase (machine-readable).
+	const nodePath = join(ctx.repoRoot, "tools/formal-verification/node_modules");
+	const appsVscode = join(ctx.repoRoot, "apps/vscode");
+	const qSuiteRuns: Array<{ testBase: string; resultFile: string }> = [
+		{ testBase: IWAD01_Q_TEST_FILES.c3.split("/").pop()!, resultFile: "q-c3-composed-first-turn.vitest.json" },
+		{ testBase: IWAD01_Q_TEST_FILES.iwad01.split("/").pop()!, resultFile: "q-iwad01.vitest.json" },
+		{ testBase: IWAD01_Q_TEST_FILES.iwa01.split("/").pop()!, resultFile: "q-iwa01.vitest.json" },
+	];
+	for (const q of qSuiteRuns) {
+		const outPath = artifactAbs(q.resultFile);
+		const run = runAndRecord(
+			[bunBin, "x", "vitest", "run", q.testBase, "--reporter=json", "--outputFile", outPath],
+			1_200_000,
+			appsVscode,
+			{ NODE_PATH: nodePath },
+		);
+		if (run.spawnFailed) failures.push(`CORRESPONDENCE_Q_SUITE_SPAWN_FAILED:${q.resultFile}`);
+		if (run.timedOut) failures.push(`CORRESPONDENCE_Q_SUITE_TIMED_OUT:${q.resultFile}`);
+		if (run.exit !== 0) failures.push(`CORRESPONDENCE_Q_SUITE_EXIT:${q.resultFile}:${String(run.exit)}`);
+		if (!existsSync(outPath)) failures.push(`CORRESPONDENCE_Q_SUITE_RESULT_ABSENT:${q.resultFile}`);
+		else push(q.resultFile, readFileSync(outPath, "utf8"));
+	}
+
+	// ---- 2c: REUSE (copy, never re-run) the witness result bytes of this
+	//          invocation as the C5 / C6-supplemental / C8 Q result source.
+	for (const reused of IWAD01_Q_REUSED_RESULTS) {
+		const fromPath = join(oracleDir, reused.from);
+		if (!existsSync(fromPath)) {
+			failures.push(`CORRESPONDENCE_Q_REUSED_RESULT_ABSENT:${reused.from}`);
+			continue;
+		}
+		push(reused.to, readFileSync(fromPath, "utf8"));
+	}
+
 	// ---- 3: C7 F4 model-level roster — read back from the ACTUAL oracle stdout.
 	const f4Text = existsSync(join(oracleDir, "c7-f4.oracle.txt"))
 		? readFileSync(join(oracleDir, "c7-f4.oracle.txt"), "utf8")
@@ -1287,18 +2110,40 @@ export function runIwad01CorrespondenceWitnessPhase(ctx: Iwad01CampaignContext):
 		rows: f4Rows,
 	};
 
+	// ---- 4: Q01..Q12 EXACT COVERAGE, derived ONLY from observed assertions.
+	const qCoverage = buildIwad01QCoverage({
+		repoRoot: ctx.repoRoot,
+		phaseArtifactRel: (fileName) => toPosixRelative(ctx.repoRoot, artifactAbs(fileName)),
+		phaseArtifactText: (fileName) => {
+			const abs = artifactAbs(fileName);
+			return existsSync(abs) ? readFileSync(abs, "utf8") : null;
+		},
+		sha256Text: sha256,
+	});
+	if (qCoverage.rows.length !== IWAD01_Q_REQUIRED_IDS.length) {
+		failures.push(`CORRESPONDENCE_Q_ROW_COUNT:${qCoverage.rows.length}`);
+	}
+	if (JSON.stringify(qCoverage.rows.map((r) => r.id)) !== JSON.stringify([...IWAD01_Q_REQUIRED_IDS])) {
+		failures.push("CORRESPONDENCE_Q_IDENTITY_ROSTER_MISMATCH");
+	}
+	for (const unmet of qCoverage.unmet) failures.push(`CORRESPONDENCE_Q_UNMET:${unmet}`);
+
 	push(
 		"q-coverage.json",
 		`${JSON.stringify(
 			{
-				schema: "iwad01c18.q-coverage.v1",
-				note: "Q01-Q12 rows bound to ACTUAL executed assertions; unmet rows are reported, never invented.",
+				schema: "iwad01c19.q-coverage.v1",
+				note: "Q01-Q12 rows derived ONLY from observed incumbent assertion results; unmet rows are reported with a precise reason and never invented.",
+				requiredIds: [...IWAD01_Q_REQUIRED_IDS],
+				rows: qCoverage.rows,
 				f4: f4Derived,
 				boundArtifacts: [
 					"c7-admission.receipt.json",
 					"c15-comparison.receipt.json",
 					"../ORACLE_GENERATION/c7-f4.oracle.txt",
+					...Object.values(IWAD01_Q_RESULT_SOURCES).map((s) => s.artifactFile),
 				],
+				status: qCoverage.unmet.length === 0 ? "MET" : "UNMET",
 			},
 			null,
 			2,
@@ -1311,6 +2156,8 @@ export function runIwad01CorrespondenceWitnessPhase(ctx: Iwad01CampaignContext):
 				phaseId,
 				admissionExit: admRun.exit,
 				comparisonExit: c15Run.exit,
+				qRowsMet: qCoverage.rows.filter((r) => r.status === "MET").length,
+				qRowsUnmet: qCoverage.unmet,
 				f4: f4Derived,
 				failures,
 				status: failures.length === 0 ? "PASS" : "FAIL",
@@ -1326,7 +2173,12 @@ export function runIwad01CorrespondenceWitnessPhase(ctx: Iwad01CampaignContext):
 		commands,
 		executionCount: commands.length,
 		expected: { commands: IWAD01_EXPECTED_EXECUTION_COUNTS[phaseId] },
-		actual: { commands: commands.length, f4: f4Derived },
+		actual: {
+			commands: commands.length,
+			f4: f4Derived,
+			qRowsMet: qCoverage.rows.filter((r) => r.status === "MET").length,
+			qRowsUnmet: qCoverage.unmet,
+		},
 		artifacts,
 		failureReasons: failures,
 	};

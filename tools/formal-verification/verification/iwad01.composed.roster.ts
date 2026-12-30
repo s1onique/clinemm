@@ -43,6 +43,14 @@ export const IWAD01_COMPOSED_SOURCE_INPUTS: readonly Iwad01SourceInputSpec[] = [
 	{ path: "tools/formal-verification/verification/iwad01.composed.roster.ts", role: "roster-module" },
 	{ path: "tools/formal-verification/status/iwad01.composed.receipt.ts", role: "receipt-validator" },
 	{ path: "tools/formal-verification/status/selective-requalify.iwad01.test.ts", role: "admission-test:iwad01" },
+	// C19 qualification-only closure: the incumbent Q evidence suites named by
+	// IWAD01_Q_EXPECTATIONS, plus the committed historical causal anchor (C4).
+	{ path: "apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c3-composed-first-turn.test.ts", role: "q-evidence-source:c3" },
+	{ path: "apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c5-reachable-history.test.ts", role: "q-evidence-source:c5" },
+	{ path: "apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c6-supplemental.test.ts", role: "q-evidence-source:c6-supplemental" },
+	{ path: "apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts", role: "q-evidence-source:c8" },
+	{ path: "apps/vscode/src/sdk/__tests__/task-work-ledger.initial-allocation-affordance01.iwa01.test.ts", role: "q-evidence-source:iwa01" },
+	{ path: ".factory/evidence/ACT-CLINEMM-IWAD-01-C4-INITIAL-STATE-CORRESPONDENCE-REPAIR-AND-FORMAL-QUALIFICATION-01/RECEIPT.md", role: "historical-causal-anchor:c4" },
 	{ path: "tools/formal-verification/status/composed-proof-family.ts", role: "native-gate-input:composed-proof-family" },
 	{ path: "tools/formal-verification/status/registrations.ts", role: "native-gate-input:registrations" },
 	{ path: "tools/formal-verification/status/selective-requalify.ts", role: "native-gate-input:selective-requalify" },
