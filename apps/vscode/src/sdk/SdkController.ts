@@ -3231,6 +3231,14 @@ export class Controller {
 			setTurnPhase: (phase, anchorTs, writerId) =>
 				this.turnStateTracker.setWithWriter(phase, anchorTs, this.writerIdentity(writerId ?? "unknown-legacy-writer")),
 			onToolApprovalAsk: (request) => this.diffEdits.openForApproval(request.toolCallId, request.toolName, request.input),
+			// ACT-CLINEMM-ALM-03-C3 (W3): host-owned Learn SELECTION fact for
+			// the PUBLICATION closure. A selected-Learn occurrence may never
+			// reach the card publisher; selection is resolved from the SAME
+			// host facts the effective Learn decision uses (persistent global
+			// preference or an explicit per-task Learn override).
+			isLearnSelected: () =>
+				this.sessionAutoApproval.isGlobalLearnEnabled() ||
+				isLearnConsentSelected(this.sessionAutoApproval.getOverride(this.sessions.getActiveSession()?.sessionId)),
 			recordApprovedToolMessage: (toolCallId, messageTs) =>
 				this.messageTranslatorState.recordApprovedToolMessageTs(toolCallId, messageTs),
 			recordDeniedToolApproval: (toolCallId, toolName, reason) => {

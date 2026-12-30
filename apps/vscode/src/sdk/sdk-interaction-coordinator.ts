@@ -94,6 +94,13 @@ export interface SdkInteractionCoordinatorOptions {
 	getSessionId: () => string
 	postStateToWebview: () => Promise<void>
 	/**
+	 * ACT-CLINEMM-ALM-03-C3 (W3): host-owned Learn SELECTION fact for the
+	 * PUBLICATION closure. `true` ⇒ selected, `false` ⇒ conclusively OFF, any
+	 * other value (or a throwing accessor) ⇒ unknown. Absent ⇒ legacy
+	 * behaviour with no publication fence (production supplies it).
+	 */
+	isLearnSelected?: () => boolean | undefined
+	/**
 	 * CORRECTION04 (TOCTOU fix): evaluate command-tool authority AND
 	 * execution constraints in a SINGLE atomic call. The host reads
 	 * settings ONCE and produces one immutable evaluation result that
@@ -333,6 +340,25 @@ type MistakeLimitDecision = ConsecutiveMistakeLimitDecision & { kind: "advisory"
  * Identity-gated: fires ONLY when the effective diagnostic profile's
  * `p` knob is ON. The probe is purely observational (never throws).
  */
+/**
+ * ACT-CLINEMM-ALM-03-C3 (W3): tri-state read of the host-owned Learn SELECTION
+ * fact for the publication closure. Absent accessor ⇒ legacy/"off" (ordinary
+ * publication conserved, production supplies the fact). A non-boolean value or
+ * a throwing accessor is UNKNOWN — never "conclusively OFF".
+ */
+function readLearnPublicationSelectionFact(read: (() => boolean | undefined) | undefined): "selected" | "off" | "unknown" {
+	if (read === undefined) return "off"
+	let value: unknown
+	try {
+		value = read()
+	} catch {
+		return "unknown"
+	}
+	if (value === true) return "selected"
+	if (value === false) return "off"
+	return "unknown"
+}
+
 function emitNonCommandDecisionProbe(input: {
 	request: ToolApprovalRequest
 	approved: boolean
@@ -844,6 +870,29 @@ export class SdkInteractionCoordinator {
 					})
 					return { approved: true }
 				}
+			}
+		}
+
+		// ACT-CLINEMM-ALM-03-C3 (W3): PUBLICATION CLOSURE. A SELECTED-Learn
+		// occurrence may never reach the card publisher, the pending resolver
+		// or the approval-wait scheduler. Command tools were already decided
+		// above (the compiled Elm cutover admitted them or refused them, and
+		// an ordinary ALLOW/DENY returned before this point). Every remaining
+		// route that would publish a card is refused NON-INTERACTIVELY when
+		// Learn is selected — or when the selection fact is unknown, which is
+		// never "conclusively OFF". Conclusive OFF (and the legacy absence of
+		// the fact) conserves the ordinary card unchanged.
+		const learnSelectionForPublication = readLearnPublicationSelectionFact(this.options.isLearnSelected)
+		if (learnSelectionForPublication !== "off") {
+			Logger.log(
+				`[SdkController] Learn publication closure: refusing to publish an approval card for tool=${request.toolName} (selection=${learnSelectionForPublication})`,
+			)
+			return {
+				approved: false,
+				reason:
+					learnSelectionForPublication === "selected"
+						? "learn_selected_route_unsupported_no_card"
+						: "learn_selection_unknown",
 			}
 		}
 
