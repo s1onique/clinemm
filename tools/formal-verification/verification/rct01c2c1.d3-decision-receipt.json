@@ -1,0 +1,722 @@
+{
+  "act": "ACT-CLINEMM-RCT-01-C2-C1-C5-D3-COMPILED-DECISION-CORRESPONDENCE-01",
+  "runner": "rct01c2c1.d3-decision.ts",
+  "productionDelta": "NONE",
+  "dafnyVersion": "4.11.0",
+  "dafnyBin": "/run/current-system/sw/bin/dafny",
+  "frozenHashes": [
+    {
+      "path": "apps/vscode/src/sdk/task-work-ledger/evolution-timeline.ts",
+      "expectedBlob": "8d2a113d5ea18437ce44df7d2ca3e89628f7e953",
+      "blob": "8d2a113d5ea18437ce44df7d2ca3e89628f7e953",
+      "matches": true,
+      "sha256": "b603d7a1884c61da94ada8082e6ece87a065c287046ddd9f5a1972171fa12e98"
+    },
+    {
+      "path": "apps/vscode/src/sdk/task-work-ledger/affected-references.ts",
+      "expectedBlob": "eeb23d840d47ae0fabfa24f714705de87be932ec",
+      "blob": "eeb23d840d47ae0fabfa24f714705de87be932ec",
+      "matches": true,
+      "sha256": "bda366d45a1635935f4d196be2fdd703ecd3a6672fe546221989c2dd71d0ada7"
+    },
+    {
+      "path": "tools/formal-verification/verification/tdp02c1.evolution-timeline-contract.dfy",
+      "expectedBlob": "9aa7325a9b12c72b8b35b705a26b3beaa9305219",
+      "blob": "9aa7325a9b12c72b8b35b705a26b3beaa9305219",
+      "matches": true,
+      "sha256": "aee86fc2209a5b99e4d5cf68e8d76dbc1753d5aa0617ecf72b54aaf82b955f8f"
+    },
+    {
+      "path": "tools/formal-verification/verification/tdp02c1.formal-verify.ts",
+      "expectedBlob": "9de0550d954acbe9ff9659cab8e6b3a60006e83f",
+      "blob": "9de0550d954acbe9ff9659cab8e6b3a60006e83f",
+      "matches": true,
+      "sha256": "0b80700dfd6ddf791dc4ac1ae7f1e215fd6b78653e9e32496197d8642e524310"
+    },
+    {
+      "path": "tools/formal-verification/verification/rct01c2c1.affected-references.dfy",
+      "expectedBlob": "7010f8b21e7b6d61e0729ac8888a5b10da6e9095",
+      "blob": "7010f8b21e7b6d61e0729ac8888a5b10da6e9095",
+      "matches": true,
+      "sha256": "ab8ef52a34e1a69d8ace6e8c975478d2e907bf23ab9e3369a4dfc24363bf8f9e"
+    },
+    {
+      "path": "tools/formal-verification/verification/rct01c2c1.oracle-harness.dfy",
+      "expectedBlob": "020b43afa100524a83e589b5bc59f6725e4e6581",
+      "blob": "020b43afa100524a83e589b5bc59f6725e4e6581",
+      "matches": true,
+      "sha256": "ddb5d964da152bf196078b56f6ea7b90b18369e288812a14116affe6dbf2b609"
+    },
+    {
+      "path": "tools/formal-verification/verification/rct01c2c1.formal-verify.ts",
+      "expectedBlob": "a5e9fcd300d6965c6246b67f26ac92858caceb2e",
+      "blob": "a5e9fcd300d6965c6246b67f26ac92858caceb2e",
+      "matches": true,
+      "sha256": "35521c558e1d289837f500b5aaf62c833797f9fe5f5f254dca2aab84b2d76d62"
+    },
+    {
+      "path": "tools/formal-verification/verification/rct01c2c1.mutants.ts",
+      "expectedBlob": "79feb44106d4d7b829e5b8df6d74927210b4386a",
+      "blob": "79feb44106d4d7b829e5b8df6d74927210b4386a",
+      "matches": true,
+      "sha256": "54287c69cba32e5d3028d09962971cf22c4ad8828f3cf61634205f90209cbd29"
+    }
+  ],
+  "proof": {
+    "verify": {
+      "model": {
+        "verifiedCount": 108,
+        "errorCount": 0,
+        "pass": true,
+        "tail": "Dafny program verifier finished with 108 verified, 0 errors"
+      },
+      "harness": {
+        "verifiedCount": 13,
+        "errorCount": 0,
+        "pass": true,
+        "tail": "Dafny program verifier finished with 13 verified, 0 errors"
+      },
+      "witness": {
+        "verifiedCount": 4,
+        "errorCount": 0,
+        "pass": true,
+        "tail": "Dafny program verifier finished with 4 verified, 0 errors"
+      }
+    },
+    "audit": {
+      "model": {
+        "findings": 0,
+        "pass": true,
+        "tail": "Dafny auditor completed with 0 findings |  | Dafny program verifier did not attempt verification"
+      },
+      "harness": {
+        "findings": 0,
+        "pass": true,
+        "tail": "Dafny auditor completed with 0 findings |  | Dafny program verifier did not attempt verification"
+      },
+      "witness": {
+        "findings": 0,
+        "pass": true,
+        "tail": "Dafny auditor completed with 0 findings |  | Dafny program verifier did not attempt verification"
+      }
+    },
+    "pass": true
+  },
+  "modelPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/rct01c2c1.affected-references.dfy",
+  "modelSha256": "ab8ef52a34e1a69d8ace6e8c975478d2e907bf23ab9e3369a4dfc24363bf8f9e",
+  "harnessPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/rct01c2c1.d3-decision-harness.dfy",
+  "harnessSha256": "d8b16824c2892fdd6be0c85373ca55da8857214f3e4a7535f16aef9cb969e2a5",
+  "witnessPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/rct01c2c1.d3-decision-witness.dfy",
+  "witnessSha256": "8592a33c72a911f4cdf707e378b72d0c58318a2f94bacfe7d9f450e9f1fcc25a",
+  "runnerSha256": "565dad2ead89ff30ebacef2ae49a496b4f10c09511fb1f065ef3f1b86042390d",
+  "fixture": {
+    "baseWindowSha256": "00633322ab8946d6cf943c113776bdaeb91d14cbce2f4eaea0122e31fb792ea9",
+    "baseOrdinals": [
+      1,
+      2,
+      3
+    ],
+    "baseBytes": 1701,
+    "minEnvelopeBytes": 893
+  },
+  "harness": {
+    "run1": {
+      "argv": [
+        "run",
+        "--target:js",
+        "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/rct01c2c1.d3-decision-harness.dfy",
+        "--",
+        "D3BATCH",
+        "4",
+        "D3-FIRST",
+        "1,2,3",
+        "1,2,3",
+        "-;2;3",
+        "D3-BOUNDARY:min-1",
+        "1,2,3",
+        "1,2,3",
+        "NONE",
+        "D3-BOUNDARY:min",
+        "1,2,3",
+        "1,2,3",
+        "-",
+        "D3-BOUNDARY:fit",
+        "1,2,3",
+        "1,2,3",
+        "-;1;2;1,2;3;1,3;2,3;1,2,3"
+      ],
+      "exitStatus": 0,
+      "stdoutSha256": "af667f31050d7c6c0dd36f41ca832ad1350d3c3f8e84156a4aac3285fe0b491c",
+      "rowCount": 4,
+      "parseError": null
+    },
+    "run2": {
+      "argv": [
+        "run",
+        "--target:js",
+        "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/rct01c2c1.d3-decision-harness.dfy",
+        "--",
+        "D3BATCH",
+        "2",
+        "D3-TIGHTER",
+        "2",
+        "2",
+        "-",
+        "D3-RELAXED",
+        "2",
+        "2",
+        "-;2"
+      ],
+      "exitStatus": 0,
+      "stdoutSha256": "72ce98cb26ef5373982c01dcd5419982dfa63bf63f1b8a8e0c9d871dc5db4f8d",
+      "rowCount": 2,
+      "parseError": null
+    },
+    "structurePass": true
+  },
+  "stage2Input": {
+    "expectedFromModelDecision": "d965aa735eb8208adb43f7d410eb25c29d4457e724cffde544f28d4a8d2c0163",
+    "actualProduction": "d965aa735eb8208adb43f7d410eb25c29d4457e724cffde544f28d4a8d2c0163",
+    "exactEqual": true
+  },
+  "roster": {
+    "frozenKeys": [
+      "D3-FIRST",
+      "D3-TIGHTER",
+      "D3-RELAXED",
+      "D3-BOUNDARY:min-1",
+      "D3-BOUNDARY:min",
+      "D3-BOUNDARY:fit"
+    ],
+    "modelKeys": [
+      "D3-FIRST",
+      "D3-BOUNDARY:min-1",
+      "D3-BOUNDARY:min",
+      "D3-BOUNDARY:fit",
+      "D3-TIGHTER",
+      "D3-RELAXED"
+    ],
+    "orderExact": true,
+    "pass": true,
+    "error": null
+  },
+  "rows": [
+    {
+      "key": "D3-FIRST",
+      "stage": 1,
+      "cap": 1200,
+      "inputSha": "00633322ab8946d6cf943c113776bdaeb91d14cbce2f4eaea0122e31fb792ea9",
+      "priority": [
+        1,
+        2,
+        3
+      ],
+      "prev": [
+        1,
+        2,
+        3
+      ],
+      "tableToken": "-;2;3",
+      "candidateBytes": [
+        {
+          "kept": "-",
+          "bytes": 893,
+          "admissible": true
+        },
+        {
+          "kept": "1",
+          "bytes": 1216,
+          "admissible": false
+        },
+        {
+          "kept": "2",
+          "bytes": 1168,
+          "admissible": true
+        },
+        {
+          "kept": "1,2",
+          "bytes": 1501,
+          "admissible": false
+        },
+        {
+          "kept": "3",
+          "bytes": 1169,
+          "admissible": true
+        },
+        {
+          "kept": "1,3",
+          "bytes": 1499,
+          "admissible": false
+        },
+        {
+          "kept": "2,3",
+          "bytes": 1451,
+          "admissible": false
+        },
+        {
+          "kept": "1,2,3",
+          "bytes": 1701,
+          "admissible": false
+        }
+      ],
+      "modelDecision": [
+        2
+      ],
+      "modelRaw": "2",
+      "modelValid": true,
+      "actualDecision": [
+        2
+      ],
+      "actualAvailability": "available",
+      "fieldsMatch": true,
+      "diffs": [],
+      "supplementalRelation": {
+        "subset": "true",
+        "priorOmittedNotRestored": "true",
+        "countNonIncreasing": "true",
+        "omittedNonDecreasing": "true",
+        "conservation": "true"
+      },
+      "supplementalAccepted": true,
+      "verdict": "GREEN"
+    },
+    {
+      "key": "D3-BOUNDARY:min-1",
+      "stage": 1,
+      "cap": 892,
+      "inputSha": "00633322ab8946d6cf943c113776bdaeb91d14cbce2f4eaea0122e31fb792ea9",
+      "priority": [
+        1,
+        2,
+        3
+      ],
+      "prev": [
+        1,
+        2,
+        3
+      ],
+      "tableToken": "NONE",
+      "candidateBytes": [
+        {
+          "kept": "-",
+          "bytes": 893,
+          "admissible": false
+        },
+        {
+          "kept": "1",
+          "bytes": 1216,
+          "admissible": false
+        },
+        {
+          "kept": "2",
+          "bytes": 1168,
+          "admissible": false
+        },
+        {
+          "kept": "1,2",
+          "bytes": 1501,
+          "admissible": false
+        },
+        {
+          "kept": "3",
+          "bytes": 1169,
+          "admissible": false
+        },
+        {
+          "kept": "1,3",
+          "bytes": 1499,
+          "admissible": false
+        },
+        {
+          "kept": "2,3",
+          "bytes": 1451,
+          "admissible": false
+        },
+        {
+          "kept": "1,2,3",
+          "bytes": 1701,
+          "admissible": false
+        }
+      ],
+      "modelDecision": [],
+      "modelRaw": "-",
+      "modelValid": true,
+      "actualDecision": [],
+      "actualAvailability": "unavailable",
+      "fieldsMatch": true,
+      "diffs": [],
+      "supplementalRelation": {
+        "subset": "true",
+        "priorOmittedNotRestored": "true",
+        "countNonIncreasing": "true",
+        "omittedNonDecreasing": "true",
+        "conservation": "true"
+      },
+      "supplementalAccepted": true,
+      "verdict": "GREEN"
+    },
+    {
+      "key": "D3-BOUNDARY:min",
+      "stage": 1,
+      "cap": 893,
+      "inputSha": "00633322ab8946d6cf943c113776bdaeb91d14cbce2f4eaea0122e31fb792ea9",
+      "priority": [
+        1,
+        2,
+        3
+      ],
+      "prev": [
+        1,
+        2,
+        3
+      ],
+      "tableToken": "-",
+      "candidateBytes": [
+        {
+          "kept": "-",
+          "bytes": 893,
+          "admissible": true
+        },
+        {
+          "kept": "1",
+          "bytes": 1216,
+          "admissible": false
+        },
+        {
+          "kept": "2",
+          "bytes": 1168,
+          "admissible": false
+        },
+        {
+          "kept": "1,2",
+          "bytes": 1501,
+          "admissible": false
+        },
+        {
+          "kept": "3",
+          "bytes": 1169,
+          "admissible": false
+        },
+        {
+          "kept": "1,3",
+          "bytes": 1499,
+          "admissible": false
+        },
+        {
+          "kept": "2,3",
+          "bytes": 1451,
+          "admissible": false
+        },
+        {
+          "kept": "1,2,3",
+          "bytes": 1701,
+          "admissible": false
+        }
+      ],
+      "modelDecision": [],
+      "modelRaw": "-",
+      "modelValid": true,
+      "actualDecision": [],
+      "actualAvailability": "available",
+      "fieldsMatch": true,
+      "diffs": [],
+      "supplementalRelation": {
+        "subset": "true",
+        "priorOmittedNotRestored": "true",
+        "countNonIncreasing": "true",
+        "omittedNonDecreasing": "true",
+        "conservation": "true"
+      },
+      "supplementalAccepted": true,
+      "verdict": "GREEN"
+    },
+    {
+      "key": "D3-BOUNDARY:fit",
+      "stage": 1,
+      "cap": 1701,
+      "inputSha": "00633322ab8946d6cf943c113776bdaeb91d14cbce2f4eaea0122e31fb792ea9",
+      "priority": [
+        1,
+        2,
+        3
+      ],
+      "prev": [
+        1,
+        2,
+        3
+      ],
+      "tableToken": "-;1;2;1,2;3;1,3;2,3;1,2,3",
+      "candidateBytes": [
+        {
+          "kept": "-",
+          "bytes": 893,
+          "admissible": true
+        },
+        {
+          "kept": "1",
+          "bytes": 1216,
+          "admissible": true
+        },
+        {
+          "kept": "2",
+          "bytes": 1168,
+          "admissible": true
+        },
+        {
+          "kept": "1,2",
+          "bytes": 1501,
+          "admissible": true
+        },
+        {
+          "kept": "3",
+          "bytes": 1169,
+          "admissible": true
+        },
+        {
+          "kept": "1,3",
+          "bytes": 1499,
+          "admissible": true
+        },
+        {
+          "kept": "2,3",
+          "bytes": 1451,
+          "admissible": true
+        },
+        {
+          "kept": "1,2,3",
+          "bytes": 1701,
+          "admissible": true
+        }
+      ],
+      "modelDecision": [
+        1,
+        2,
+        3
+      ],
+      "modelRaw": "1,2,3",
+      "modelValid": true,
+      "actualDecision": [
+        1,
+        2,
+        3
+      ],
+      "actualAvailability": "available",
+      "fieldsMatch": true,
+      "diffs": [],
+      "supplementalRelation": {
+        "subset": "true",
+        "priorOmittedNotRestored": "true",
+        "countNonIncreasing": "true",
+        "omittedNonDecreasing": "true",
+        "conservation": "true"
+      },
+      "supplementalAccepted": true,
+      "verdict": "GREEN"
+    },
+    {
+      "key": "D3-TIGHTER",
+      "stage": 2,
+      "cap": 1000,
+      "inputSha": "d965aa735eb8208adb43f7d410eb25c29d4457e724cffde544f28d4a8d2c0163",
+      "priority": [
+        2
+      ],
+      "prev": [
+        2
+      ],
+      "tableToken": "-",
+      "candidateBytes": [
+        {
+          "kept": "-",
+          "bytes": 893,
+          "admissible": true
+        },
+        {
+          "kept": "2",
+          "bytes": 1168,
+          "admissible": false
+        }
+      ],
+      "modelDecision": [],
+      "modelRaw": "-",
+      "modelValid": true,
+      "actualDecision": [],
+      "actualAvailability": "available",
+      "fieldsMatch": true,
+      "diffs": [],
+      "supplementalRelation": {
+        "subset": "true",
+        "priorOmittedNotRestored": "true",
+        "countNonIncreasing": "true",
+        "omittedNonDecreasing": "true",
+        "conservation": "true"
+      },
+      "supplementalAccepted": true,
+      "verdict": "GREEN"
+    },
+    {
+      "key": "D3-RELAXED",
+      "stage": 2,
+      "cap": 1500,
+      "inputSha": "d965aa735eb8208adb43f7d410eb25c29d4457e724cffde544f28d4a8d2c0163",
+      "priority": [
+        2
+      ],
+      "prev": [
+        2
+      ],
+      "tableToken": "-;2",
+      "candidateBytes": [
+        {
+          "kept": "-",
+          "bytes": 893,
+          "admissible": true
+        },
+        {
+          "kept": "2",
+          "bytes": 1168,
+          "admissible": true
+        }
+      ],
+      "modelDecision": [
+        2
+      ],
+      "modelRaw": "2",
+      "modelValid": true,
+      "actualDecision": [
+        2
+      ],
+      "actualAvailability": "available",
+      "fieldsMatch": true,
+      "diffs": [],
+      "supplementalRelation": {
+        "subset": "true",
+        "priorOmittedNotRestored": "true",
+        "countNonIncreasing": "true",
+        "omittedNonDecreasing": "true",
+        "conservation": "true"
+      },
+      "supplementalAccepted": true,
+      "verdict": "GREEN"
+    }
+  ],
+  "negativeControls": {
+    "alteredFieldDetected": true,
+    "missingKeyDetected": true,
+    "extraKeyDetected": true,
+    "duplicateKeyDetected": true,
+    "wrongButSubsetDetected": true
+  },
+  "negativeControlsPass": true,
+  "w1aRed": {
+    "controls": [
+      {
+        "wrongNext": "-",
+        "differsFromCorrect": true,
+        "oldRelation": {
+          "subset": "true",
+          "priorOmittedNotRestored": "true",
+          "countNonIncreasing": "true",
+          "omittedNonDecreasing": "true",
+          "conservation": "true"
+        },
+        "oldComparatorAccept": true,
+        "newComparatorReject": true,
+        "newDiffs": [
+          "bytes:1168!==893",
+          "emitted:2!==-",
+          "emittedCount:1!==0",
+          "lowerOrdinal:2!==-",
+          "omitted:2!==3",
+          "priorityToken:priority_retention_applied!==priority_anchors_not_retained",
+          "reasons:export_byte_budget_omitted,emitted_history_truncated,priority_retention_applied,origin_omitted_for_export!==export_byte_budget_omitted,emitted_history_truncated,priority_anchors_not_retained,origin_omitted_for_export",
+          "upperOrdinal:2!==-"
+        ]
+      },
+      {
+        "wrongNext": "3",
+        "differsFromCorrect": true,
+        "oldRelation": {
+          "subset": "true",
+          "priorOmittedNotRestored": "true",
+          "countNonIncreasing": "true",
+          "omittedNonDecreasing": "true",
+          "conservation": "true"
+        },
+        "oldComparatorAccept": true,
+        "newComparatorReject": true,
+        "newDiffs": [
+          "bytes:1168!==1169",
+          "emitted:2!==3",
+          "lowerOrdinal:2!==3",
+          "priorityToken:priority_retention_applied!==priority_anchors_not_retained",
+          "reasons:export_byte_budget_omitted,emitted_history_truncated,priority_retention_applied,origin_omitted_for_export!==export_byte_budget_omitted,emitted_history_truncated,priority_anchors_not_retained,origin_omitted_for_export",
+          "upperOrdinal:2!==3"
+        ]
+      }
+    ],
+    "pass": true
+  },
+  "inheritedD1D2": {
+    "exitStatus": 0,
+    "ok": true,
+    "summary": {
+      "runner": "rct01c2c1.formal-verify.ts",
+      "modelPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/rct01c2c1.affected-references.dfy",
+      "modelSha256": "ab8ef52a34e1a69d8ace6e8c975478d2e907bf23ab9e3369a4dfc24363bf8f9e",
+      "harnessSha256": "ddb5d964da152bf196078b56f6ea7b90b18369e288812a14116affe6dbf2b609",
+      "dafnyVersion": "4.11.0",
+      "verify": {
+        "summary": "Dafny program verifier finished with 108 verified, 0 errors",
+        "verifiedCount": 108,
+        "errorCount": 0,
+        "pass": true
+      },
+      "audit": {
+        "findings": [],
+        "pass": true
+      },
+      "oracle": {
+        "ran": true,
+        "exitStatus": 0,
+        "beginCount": 1,
+        "endCount": 1,
+        "total": 19,
+        "rowCount": 19,
+        "stdoutSha256": "dd031142d0f46c59918a67fb713b9a28ae45a24180b813cb36c8c353d278bd08",
+        "stderrTail": "",
+        "structurePass": true,
+        "parseError": null
+      },
+      "compared": 19,
+      "mismatches": 0,
+      "missingKeys": [],
+      "extraKeys": [],
+      "duplicateKeys": [],
+      "error": null,
+      "negativeControls": {
+        "alteredFieldDetected": true,
+        "missingKeyDetected": true,
+        "extraKeyDetected": true,
+        "duplicateKeyDetected": true
+      },
+      "negativeControlsPass": true,
+      "productionFacts": {
+        "observedD3": {
+          "universe": "1,2,3",
+          "firstCap": "1502",
+          "pass1": "1,2",
+          "rebudgetCap": "894",
+          "pass2": "",
+          "surviveCap": "1217",
+          "surviveOrds": "1"
+        }
+      },
+      "ok": true
+    }
+  },
+  "inheritedPass": true,
+  "frozenPass": true,
+  "rowsPass": true,
+  "ok": true
+}

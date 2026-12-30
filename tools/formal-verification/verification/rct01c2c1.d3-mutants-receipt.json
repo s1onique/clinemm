@@ -1,0 +1,141 @@
+{
+  "act": "ACT-CLINEMM-RCT-01-C2-C1-C5-D3-COMPILED-DECISION-CORRESPONDENCE-01",
+  "campaign": "rct01c2c1.d3-mutants.ts",
+  "productionDelta": "NONE",
+  "scope": "D3 fault pairs only (D3-M1, D3-M2); no other extraction mutant family requalified",
+  "dafnyVersion": "4.11.0",
+  "modelSha256": "ab8ef52a34e1a69d8ace6e8c975478d2e907bf23ab9e3369a4dfc24363bf8f9e",
+  "witnessSha256": "8592a33c72a911f4cdf707e378b72d0c58318a2f94bacfe7d9f450e9f1fcc25a",
+  "productionSha256": "b603d7a1884c61da94ada8082e6ece87a065c287046ddd9f5a1972171fa12e98",
+  "runnerSha256": "a9248954cd327f1675fb2939caa902f37face5a9be0a7f830aa776cf5f8cc19b",
+  "baseline": {
+    "verifyErrorCount": 0,
+    "verifyRan": true,
+    "green": true,
+    "d3FirstDecision": "2",
+    "d3RelaxedDecision": "2"
+  },
+  "results": [
+    {
+      "id": "D3-M1-model-prefix-stop",
+      "pair": "D3-M1",
+      "kind": "model",
+      "intent": "stop the rebudget walk at the FIRST infeasible priority candidate instead of skipping and continuing",
+      "mutationSite": "rct01c2c1.affected-references.dfy :: function RebudgetNext body",
+      "preimageSha256": "ab8ef52a34e1a69d8ace6e8c975478d2e907bf23ab9e3369a4dfc24363bf8f9e",
+      "mutantSha256": "e46d02c7b853c256fa44f3415fcf551fbf7727faa1f69c30eba848dea8b4e2f5",
+      "mappedObligation": "rct01c2c1.d3-decision-witness.dfy :: lemma D3FeasibleContinuationWitness (named feasible-continuation witness)",
+      "targetWitness": "D3FeasibleContinuationWitness",
+      "command": "/run/current-system/sw/bin/dafny verify --verification-time-limit 180 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/tmp/rct01c2c1-d3/D3-M1-model-prefix-stop/rct01c2c1.d3-decision-witness.dfy",
+      "exitStatus": 4,
+      "diagnostics": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/tmp/rct01c2c1-d3/D3-M1-model-prefix-stop/rct01c2c1.d3-decision-witness.dfy(33,2): Error: a postcondition could not be proved on this return path |    | | 33 |   { |    |   ^ |  | /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/tmp/rct01c2c1-d3/D3-M1-model-prefix-stop/rct01c2c1.d3-decision-witness.dfy(32,55): Related location: this is the postcondition that could not be proved |    | | 32 |     ensures RebudgetNext(AdmitNoFirst, [1, 2], [1, 2]) == [2] |    |                                                        ^^ |  |  | Dafny program verifier finished with 3 verified, 1 error",
+      "valid": true,
+      "killed": true,
+      "detail": "rejected at D3FeasibleContinuationWitness: errorCount=1, mapped postcondition present"
+    },
+    {
+      "id": "D3-M2-model-rebudget-unfiltered",
+      "pair": "D3-M2",
+      "kind": "model",
+      "intent": "walk the UNFILTERED original priority instead of restricting to the previous emission",
+      "mutationSite": "rct01c2c1.affected-references.dfy :: function RebudgetNext body",
+      "preimageSha256": "ab8ef52a34e1a69d8ace6e8c975478d2e907bf23ab9e3369a4dfc24363bf8f9e",
+      "mutantSha256": "882fd03ad1281fc0b3141e2dd4ab7b2ac4bb18bc56379860f3f13e67730c5ca3",
+      "mappedObligation": "rct01c2c1.d3-decision-witness.dfy :: lemma D3NoRestorationAfterOmission (named non-restoration obligation)",
+      "targetWitness": "D3NoRestorationAfterOmission",
+      "command": "/run/current-system/sw/bin/dafny verify --verification-time-limit 180 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/tmp/rct01c2c1-d3/D3-M2-model-rebudget-unfiltered/rct01c2c1.d3-decision-witness.dfy",
+      "exitStatus": 4,
+      "diagnostics": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/tmp/rct01c2c1-d3/D3-M2-model-rebudget-unfiltered/rct01c2c1.d3-decision-witness.dfy(42,2): Error: a postcondition could not be proved on this return path |    | | 42 |   { |    |   ^ |  | /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/tmp/rct01c2c1-d3/D3-M2-model-rebudget-unfiltered/rct01c2c1.d3-decision-witness.dfy(40,54): Related location: this is the postcondition that could not be proved |    | | 40 |     ensures RebudgetNext(AdmitAll, [1, 2, 3], [1, 2]) == [1, 2] |    |                                                       ^^ |  |  | Dafny program verifier finished with 3 verified, 1 error",
+      "valid": true,
+      "killed": true,
+      "detail": "rejected at D3NoRestorationAfterOmission: errorCount=1, mapped postcondition present"
+    },
+    {
+      "id": "D3-M1-ts-source-break-on-infeasible",
+      "pair": "D3-M1",
+      "kind": "ts-source",
+      "intent": "break out of the priority walk at the FIRST infeasible candidate instead of continuing to affordable lower-priority evidence",
+      "mutationSite": "evolution-timeline.ts :: applyEvolutionTimelineBudget feasibility walk (break instead of continue)",
+      "preimageSha256": "b603d7a1884c61da94ada8082e6ece87a065c287046ddd9f5a1972171fa12e98",
+      "mutantSha256": "1395b5d0ab0cb99ae4d89419318fee42df8d1f910ba9989786399def16ecbc85",
+      "mappedObligation": "D3-FIRST exact compiled-decision comparison (frozen expected emitted=2)",
+      "targetWitness": "D3-FIRST",
+      "command": "applyEvolutionTimelineBudget(<W0>, 1200) on the scratch mutant module",
+      "exitStatus": 0,
+      "diagnostics": "observed emitted=- (expected 2); subset-compatible=true",
+      "valid": true,
+      "killed": true,
+      "detail": "decided [-] instead of [2] — wrong but subset-compatible result"
+    },
+    {
+      "id": "D3-M2-receiving-input-original-window",
+      "pair": "D3-M2",
+      "kind": "receiving-input",
+      "intent": "feed the ORIGINAL window instead of the previous emitted window into the actual production rebudget call under the relaxed cap",
+      "mutationSite": "receiving input of applyEvolutionTimelineBudget previous-emission call (window argument), NOT production source",
+      "preimageSha256": "00633322ab8946d6cf943c113776bdaeb91d14cbce2f4eaea0122e31fb792ea9",
+      "mutantSha256": "d965aa735eb8208adb43f7d410eb25c29d4457e724cffde544f28d4a8d2c0163",
+      "mappedObligation": "D3-RELAXED exact compiled-decision comparison + cumulative omission + no-restoration checks",
+      "targetWitness": "D3-RELAXED",
+      "command": "applyEvolutionTimelineBudget(<W0>, 1500) instead of applyEvolutionTimelineBudget(<previous emission>, 1500)",
+      "exitStatus": 0,
+      "diagnostics": "previousEmission=[2] omitted=2; correct emitted=[2] omitted=2; mutated emitted=[1,3] omitted=1; restored=[1,3]",
+      "valid": true,
+      "killed": true,
+      "detail": "restored ordinal(s) [1,3], decision [1,3] != [2], cumulative omission 1 < 2"
+    }
+  ],
+  "pairSummary": [
+    {
+      "pair": "D3-M1",
+      "mutants": [
+        {
+          "id": "D3-M1-model-prefix-stop",
+          "kind": "model",
+          "valid": true,
+          "killed": true
+        },
+        {
+          "id": "D3-M1-ts-source-break-on-infeasible",
+          "kind": "ts-source",
+          "valid": true,
+          "killed": true
+        }
+      ],
+      "allKilled": true
+    },
+    {
+      "pair": "D3-M2",
+      "mutants": [
+        {
+          "id": "D3-M2-model-rebudget-unfiltered",
+          "kind": "model",
+          "valid": true,
+          "killed": true
+        },
+        {
+          "id": "D3-M2-receiving-input-original-window",
+          "kind": "receiving-input",
+          "valid": true,
+          "killed": true
+        }
+      ],
+      "allKilled": true
+    }
+  ],
+  "allKilled": true,
+  "restoration": {
+    "scratchRemoved": true,
+    "productionUnchanged": true,
+    "verifyErrorCount": 0,
+    "d3FirstDecision": "2",
+    "green": true
+  },
+  "m2ReceivingInput": {
+    "previousOmitted": 2,
+    "previousOrdinals": [
+      2
+    ]
+  },
+  "ok": true
+}
