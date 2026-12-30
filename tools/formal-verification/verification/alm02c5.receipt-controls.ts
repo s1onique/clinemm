@@ -106,6 +106,7 @@ const oracleChild = runChild(
 		path.join(V_DIR, "alm02c2.correspondence-harness.dfy"),
 	],
 	null,
+	"E",
 );
 const oracleRows = parseOracle(oracleChild.stdout);
 
@@ -118,6 +119,7 @@ const base: EvalInput = {
 	subject,
 	oracleRows,
 	oracleReceipt: oracleChild.receipt,
+	oracleLaunch: oracleChild.launch,
 	relation: baseRelation,
 };
 

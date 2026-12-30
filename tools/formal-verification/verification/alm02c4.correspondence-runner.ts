@@ -38,6 +38,10 @@ function sha256(text: string | Buffer): string {
 	return createHash("sha256").update(text).digest("hex");
 }
 
+function sameArgv(a: readonly string[], b: readonly string[]): boolean {
+	return a.length === b.length && a.every((x, i) => x === b[i]);
+}
+
 function git(args: string[]): { status: number | null; stdout: string } {
 	const r = spawnSync("git", args, { encoding: "utf8", timeout: 60_000 });
 	return { status: r.status, stdout: r.stdout ?? "" };
@@ -91,31 +95,66 @@ export interface ChildReceipt {
 	inputSha256: string | null;
 }
 
+/**
+ * ACT-CLINEMM-ALM-02-C5 (W1b) — parent-owned LAUNCH EXPECTATION.
+ *
+ * Allocated BEFORE the child is launched and retained independently of the
+ * returned receipt: the receipt's echoed digests/invocation are never trusted
+ * on their own. Values are the parent's own (invocation identity allocated
+ * before launch, complete argv/cwd, the independently expected input digest,
+ * and the digest + raw bytes of the stdout actually captured at the trusted
+ * emission boundary).
+ */
+export interface LaunchExpectation {
+	role: "E" | "V";
+	invocationId: string;
+	argv: string[];
+	cwd: string;
+	inputSha256: string | null;
+	stdoutSha256: string;
+	rawStdout: string;
+	generatedTraceSha256?: string;
+}
+
 export function runChild(
 	argv: string[],
 	inputSha256: string | null,
-): { receipt: ChildReceipt; stdout: string } {
+	role: "E" | "V" = "V",
+): { receipt: ChildReceipt; stdout: string; launch: LaunchExpectation } {
+	// Fresh expected invocation identity allocated BEFORE the launch.
+	const invocationId = randomUUID();
+	const cwd = process.cwd();
 	const r = spawnSync(argv[0], argv.slice(1), {
 		encoding: "utf8",
 		timeout: 1_200_000,
-		cwd: process.cwd(),
+		cwd,
 	});
 	const stdout = r.stdout ?? "";
+	const stdoutSha256 = sha256(stdout);
 	return {
 		receipt: {
-			invocationId: randomUUID(),
+			invocationId,
 			argv,
-			cwd: process.cwd(),
+			cwd,
 			exit: r.status,
 			signal: r.signal,
 			timeout:
 				r.error !== undefined &&
 				(r.error as { code?: string }).code === "ETIMEDOUT",
-			stdoutSha256: sha256(stdout),
+			stdoutSha256,
 			lineCount: stdout.split("\n").filter((l) => l.trim().length > 0).length,
 			inputSha256,
 		},
 		stdout,
+		launch: {
+			role,
+			invocationId,
+			argv,
+			cwd,
+			inputSha256,
+			stdoutSha256,
+			rawStdout: stdout,
+		},
 	};
 }
 
@@ -179,6 +218,7 @@ export interface RelRow {
 
 export interface RelationOutput {
 	receipt: ChildReceipt;
+	launch: LaunchExpectation;
 	rows: RelRow[];
 	trace: {
 		rows: number;
@@ -236,14 +276,22 @@ export function runRelation(
 	const tmp = mkdtempSync(path.join(os.tmpdir(), "alm02c4-runner-"));
 	const file = path.join(tmp, "trace.dfy");
 	writeFileSync(file, dfy, "utf8");
-	const child = runChild(["dafny", "run", "--target:py", file], inputSha);
+	// Parent-owned input binding: digest of the EXACT generated trace bytes
+	// launched, alongside the independently expected admitted input digest.
+	const generatedTraceSha256 = sha256(dfy);
+	const child = runChild(["dafny", "run", "--target:py", file], inputSha, "V");
 	try {
 		rmSync(tmp, { recursive: true, force: true });
 	} catch {
 		/* best effort */
 	}
 	const parsed = parseRelation(child.stdout);
-	return { receipt: child.receipt, rows: parsed.rows, trace: parsed.trace };
+	return {
+		receipt: child.receipt,
+		launch: { ...child.launch, generatedTraceSha256 },
+		rows: parsed.rows,
+		trace: parsed.trace,
+	};
 }
 
 const ORACLE_KEYS = [
@@ -291,6 +339,7 @@ export interface EvalInput {
 	subject: SubjectReceipt | null;
 	oracleRows: OracleRow[];
 	oracleReceipt: ChildReceipt | null;
+	oracleLaunch?: LaunchExpectation | null;
 	relation: RelationOutput | null;
 	typedOverride?: Map<string, Record<string, unknown>>;
 	objectOverride?: Map<string, Record<string, unknown>>;
@@ -409,6 +458,26 @@ function finishEval(
 	) {
 		return fail("E_child_receipt_invalid");
 	}
+	// E provenance (W1b): parent-owned launch expectation vs returned receipt.
+	const olaunch = inp.oracleLaunch;
+	if (olaunch === null || olaunch === undefined) {
+		return fail("E_launch_expectation_missing");
+	}
+	if (inp.oracleReceipt.invocationId !== olaunch.invocationId) {
+		return fail("E_current_occurrence");
+	}
+	if (inp.oracleReceipt.inputSha256 !== olaunch.inputSha256) {
+		return fail("E_input_binding");
+	}
+	if (inp.oracleReceipt.stdoutSha256 !== olaunch.stdoutSha256) {
+		return fail("E_output_binding");
+	}
+	if (
+		!sameArgv(inp.oracleReceipt.argv, olaunch.argv) ||
+		inp.oracleReceipt.cwd !== olaunch.cwd
+	) {
+		return fail("E_child_substitution");
+	}
 	const oracleRows = inp.oracleOverride ?? inp.oracleRows;
 	const oracleKeys = oracleRows.map((r) => r.key);
 	if (
@@ -443,6 +512,16 @@ function finishEval(
 			return fail(`E_starts_mismatch:${o.key}`, `${o.starts} != ${obsStarts}`);
 		}
 	}
+	// E rows must be derived from the admitted raw stdout bytes (not detached).
+	const eReparsed = parseOracle(olaunch.rawStdout);
+	if (
+		eReparsed.length !== oracleRows.length ||
+		eReparsed.some(
+			(r, i) => JSON.stringify(r) !== JSON.stringify(oracleRows[i]),
+		)
+	) {
+		return fail("E_rows_not_from_bytes");
+	}
 	checks.push({ id: "E_oracle_match", ok: true });
 
 	// V — compiled verified relation over the actual admitted trace
@@ -454,13 +533,21 @@ function finishEval(
 	const rr = relation.receipt;
 	if (rr.exit !== 0 || rr.timeout || rr.signal !== null || rr.lineCount === 0)
 		return fail("child_receipt_invalid");
-	if (
-		rr.argv.length !== 4 ||
-		rr.argv[0] !== "dafny" ||
-		rr.argv[1] !== "run" ||
-		rr.argv[2] !== "--target:py"
-	) {
+	// V provenance (W1b): parent-owned launch expectation vs returned receipt.
+	const vlaunch = relation.launch;
+	if (vlaunch === undefined) return fail("V_launch_expectation_missing");
+	if (rr.invocationId !== vlaunch.invocationId)
+		return fail("R3_current_occurrence");
+	if (rr.inputSha256 !== vlaunch.inputSha256) return fail("R1_input_binding");
+	if (rr.stdoutSha256 !== vlaunch.stdoutSha256)
+		return fail("R2_output_binding");
+	if (!sameArgv(rr.argv, vlaunch.argv) || rr.cwd !== vlaunch.cwd)
 		return fail("child_substitution");
+	if (
+		typeof vlaunch.generatedTraceSha256 !== "string" ||
+		!/^[0-9a-f]{64}$/.test(vlaunch.generatedTraceSha256)
+	) {
+		return fail("V_generated_trace_binding_missing");
 	}
 	if (relation.trace === null) return fail("V_no_trace_line");
 	if (relation.rows.length !== decoded.length)
@@ -478,6 +565,16 @@ function finishEval(
 	}
 	if (!relation.trace.inBound) return fail("V_trace_out_of_bound");
 	if (relation.trace.rows !== decoded.length) return fail("V_trace_row_count");
+	// V rows must be derived from the admitted raw stdout bytes (not detached).
+	const vReparsed = parseRelation(vlaunch.rawStdout).rows;
+	if (
+		vReparsed.length !== relation.rows.length ||
+		vReparsed.some(
+			(r, i) => JSON.stringify(r) !== JSON.stringify(relation.rows[i]),
+		)
+	) {
+		return fail("V_rows_not_from_bytes");
+	}
 	checks.push({ id: "V_relation_total", ok: true });
 	return { ok: true, cause: null, checks };
 }
@@ -549,6 +646,7 @@ if (import.meta.main) {
 			path.join(V_DIR, "alm02c2.correspondence-harness.dfy"),
 		],
 		null,
+		"E",
 	);
 	const oracleRows = parseOracle(oracleChild.stdout);
 
@@ -563,6 +661,7 @@ if (import.meta.main) {
 		subject,
 		oracleRows,
 		oracleReceipt: oracleChild.receipt,
+		oracleLaunch: oracleChild.launch,
 		relation: baseRelation,
 	};
 	const normal = evaluate(base);
