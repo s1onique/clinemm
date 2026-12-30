@@ -1,0 +1,20 @@
+
+Dafny program verifier finished with 1 verified, 0 errors
+Q04_exact_match	MATCH	ask	opaque	execute	comparable	host_mode_all_opaque_authority_indeterminate	NOT_A_CANDIDATE
+Q05_new_facts	NEW_FACTS	deny	opaque	refuse	comparable	host_hard_deny	REVIEW_REQUIRED
+Q06_divergence	DIVERGENCE	allow	opaque	execute	comparable	host_mode_all_opaque_authority_indeterminate	REVIEW_REQUIRED
+Q13_unverified	INCOMPARABLE	ask	opaque	execute	comparable	host_mode_all_opaque_authority_indeterminate	NOT_A_CANDIDATE
+Q13_incompatible	INCOMPARABLE	ask	opaque	execute	comparable	host_mode_all_opaque_authority_indeterminate	NOT_A_CANDIDATE
+Q13_ambiguous	INCOMPARABLE	ask	opaque	execute	comparable	host_mode_all_opaque_authority_indeterminate	NOT_A_CANDIDATE
+Q14_redacted	INCOMPARABLE	ask	opaque	execute	incomparable	redacted	NOT_A_CANDIDATE
+Q14_free_text	INCOMPARABLE	ask	opaque	execute	incomparable	redacted	NOT_A_CANDIDATE
+Q14_unknown_parser	INCOMPARABLE	ask	unknown_parser	execute	incomparable	host_mode_all_opaque_authority_indeterminate	NOT_A_CANDIDATE
+COVERAGE	UNAVAILABLE
+COVERAGE	OBSERVED_LOWER_BOUND
+COVERAGE	COMPLETE
+COVERAGE	OBSERVED_LOWER_BOUND
+EXPORT	NOT_ATTEMPTED
+EXPORT	AVAILABLE
+EXPORT	FAILED
+EXPORT	FAILED
+SEAL	f

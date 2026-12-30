@@ -1,0 +1,224 @@
+{
+  "schema": "alm04.correspondence.w3.v1",
+  "head": "5a1a6517db6f9736af48762fa6fbd3e47f1bd922",
+  "tree": "4349edccc1721941b3baf28cc243d628fd6190a8",
+  "memberHashes": {
+    "tools/formal-verification/verification/alm04.learn-corpus-telemetry.dfy": "437c989828049f074827298be32b51aa9a74247b2531792d4fc0a62e721b9e92",
+    "tools/formal-verification/verification/alm04.learn-corpus-telemetry.oracle.dfy": "7ff8c78b223b29e65518860e3ba9f147e454288c53227ffea626822f5e3dae36",
+    "apps/vscode/src/sdk/alm04.learn-corpus-telemetry.ts": "edf2be47afca0ee4847b8e5af0d5b76a8d0463b421c5d1d53c54d56ac24abe17",
+    "apps/vscode/src/sdk/alm04.learn-corpus-index.json": "7381c040d65970a462a7bc1687ddbb3143311edeabee02a91a3dc1e43295a498"
+  },
+  "oracle": {
+    "command": "dafny run --target:py tools/formal-verification/verification/alm04.learn-corpus-telemetry.oracle.dfy",
+    "exit": 0,
+    "rows": 9,
+    "outputSha256": "20311b1614a18cd5c8728fbcd42e39b27310bafd7f7b206e1fd31713f6377f14"
+  },
+  "arms": {
+    "D": "dafny oracle rows parsed from tools/formal-verification/verification/alm04.learn-corpus-telemetry.oracle.dfy",
+    "E": "production classifyLearnOccurrence over the same roster",
+    "V": "independent expected relation + D/E agreement",
+    "T": {
+      "command": "bun x vitest run --config vitest.config.ts <alm04 w0+w1>",
+      "exit": 0,
+      "elapsedMs": 4738,
+      "summary": [
+        " Test Files  2 passed (2)",
+        "      Tests  17 passed (17)"
+      ]
+    }
+  },
+  "vectors": [
+    {
+      "vectorId": "Q04_exact_match",
+      "d": {
+        "classification": "MATCH",
+        "comparable": "comparable",
+        "source": "host_mode_all_opaque_authority_indeterminate"
+      },
+      "e": {
+        "classification": "MATCH",
+        "comparable": "comparable",
+        "source": "host_mode_all_opaque_authority_indeterminate"
+      },
+      "expected": {
+        "classification": "MATCH",
+        "comparable": "comparable",
+        "source": "host_mode_all_opaque_authority_indeterminate"
+      },
+      "deAgree": true,
+      "expectedAgree": true,
+      "ok": true
+    },
+    {
+      "vectorId": "Q05_new_facts",
+      "d": {
+        "classification": "NEW_FACTS",
+        "comparable": "comparable",
+        "source": "host_hard_deny"
+      },
+      "e": {
+        "classification": "NEW_FACTS",
+        "comparable": "comparable",
+        "source": "host_hard_deny"
+      },
+      "expected": {
+        "classification": "NEW_FACTS",
+        "comparable": "comparable",
+        "source": "host_hard_deny"
+      },
+      "deAgree": true,
+      "expectedAgree": true,
+      "ok": true
+    },
+    {
+      "vectorId": "Q06_divergence",
+      "d": {
+        "classification": "DIVERGENCE",
+        "comparable": "comparable",
+        "source": "host_mode_all_opaque_authority_indeterminate"
+      },
+      "e": {
+        "classification": "DIVERGENCE",
+        "comparable": "comparable",
+        "source": "host_mode_all_opaque_authority_indeterminate"
+      },
+      "expected": {
+        "classification": "DIVERGENCE",
+        "comparable": "comparable",
+        "source": "host_mode_all_opaque_authority_indeterminate"
+      },
+      "deAgree": true,
+      "expectedAgree": true,
+      "ok": true
+    },
+    {
+      "vectorId": "Q13_unverified",
+      "d": {
+        "classification": "INCOMPARABLE",
+        "comparable": "comparable",
+        "source": "host_mode_all_opaque_authority_indeterminate"
+      },
+      "e": {
+        "classification": "INCOMPARABLE",
+        "comparable": "comparable",
+        "source": "host_mode_all_opaque_authority_indeterminate"
+      },
+      "expected": {
+        "classification": "INCOMPARABLE",
+        "comparable": "comparable",
+        "source": "host_mode_all_opaque_authority_indeterminate"
+      },
+      "deAgree": true,
+      "expectedAgree": true,
+      "ok": true
+    },
+    {
+      "vectorId": "Q13_incompatible",
+      "d": {
+        "classification": "INCOMPARABLE",
+        "comparable": "comparable",
+        "source": "host_mode_all_opaque_authority_indeterminate"
+      },
+      "e": {
+        "classification": "INCOMPARABLE",
+        "comparable": "comparable",
+        "source": "host_mode_all_opaque_authority_indeterminate"
+      },
+      "expected": {
+        "classification": "INCOMPARABLE",
+        "comparable": "comparable",
+        "source": "host_mode_all_opaque_authority_indeterminate"
+      },
+      "deAgree": true,
+      "expectedAgree": true,
+      "ok": true
+    },
+    {
+      "vectorId": "Q13_ambiguous",
+      "d": {
+        "classification": "INCOMPARABLE",
+        "comparable": "comparable",
+        "source": "host_mode_all_opaque_authority_indeterminate"
+      },
+      "e": {
+        "classification": "INCOMPARABLE",
+        "comparable": "comparable",
+        "source": "host_mode_all_opaque_authority_indeterminate"
+      },
+      "expected": {
+        "classification": "INCOMPARABLE",
+        "comparable": "comparable",
+        "source": "host_mode_all_opaque_authority_indeterminate"
+      },
+      "deAgree": true,
+      "expectedAgree": true,
+      "ok": true
+    },
+    {
+      "vectorId": "Q14_redacted",
+      "d": {
+        "classification": "INCOMPARABLE",
+        "comparable": "incomparable",
+        "source": "redacted"
+      },
+      "e": {
+        "classification": "INCOMPARABLE",
+        "comparable": "incomparable",
+        "source": "redacted"
+      },
+      "expected": {
+        "classification": "INCOMPARABLE",
+        "comparable": "incomparable",
+        "source": "redacted"
+      },
+      "deAgree": true,
+      "expectedAgree": true,
+      "ok": true
+    },
+    {
+      "vectorId": "Q14_free_text",
+      "d": {
+        "classification": "INCOMPARABLE",
+        "comparable": "incomparable",
+        "source": "redacted"
+      },
+      "e": {
+        "classification": "INCOMPARABLE",
+        "comparable": "incomparable",
+        "source": "redacted"
+      },
+      "expected": {
+        "classification": "INCOMPARABLE",
+        "comparable": "incomparable",
+        "source": "redacted"
+      },
+      "deAgree": true,
+      "expectedAgree": true,
+      "ok": true
+    },
+    {
+      "vectorId": "Q14_unknown_parser",
+      "d": {
+        "classification": "INCOMPARABLE",
+        "comparable": "incomparable",
+        "source": "host_mode_all_opaque_authority_indeterminate"
+      },
+      "e": {
+        "classification": "INCOMPARABLE",
+        "comparable": "incomparable",
+        "source": "host_mode_all_opaque_authority_indeterminate"
+      },
+      "expected": {
+        "classification": "INCOMPARABLE",
+        "comparable": "incomparable",
+        "source": "host_mode_all_opaque_authority_indeterminate"
+      },
+      "deAgree": true,
+      "expectedAgree": true,
+      "ok": true
+    }
+  ],
+  "mismatches": 0,
+  "verdict": "CORRESPONDENT"
+}
