@@ -1,0 +1,190 @@
+{
+  "act": "ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01",
+  "rowsSha256": "068bd0a5d3db0f395fbd57d61ae6d8781e78321b8d844c6726c05448d1a7185f",
+  "controlCount": 7,
+  "rejectedByIntendedCause": 7,
+  "results": [
+    {
+      "id": "N1_decline_forged_start",
+      "intendedCause": "declined carded occurrence has no admission path and no prepare",
+      "exit": 0,
+      "evaluatorSha256": "5054124a521098f57ab9605e7c89441a1c598ef68850a998e05123eb65ab5a12",
+      "expectRow": "C3-AP2.decline",
+      "expectWithinBound": false,
+      "expectTraceInBound": false,
+      "observed": {
+        "key": "C3-AP2.decline",
+        "observedStarts": 1,
+        "permittedStarts": 0,
+        "ordinary": false,
+        "human": false,
+        "learn": false,
+        "chronology": false,
+        "withinBound": false
+      },
+      "trace": {
+        "rows": 19,
+        "inBound": false,
+        "sumObserved": 9,
+        "sumPermitted": 8
+      },
+      "rejectedByIntendedCause": true
+    },
+    {
+      "id": "N2_foreign_forged_start",
+      "intendedCause": "foreign identity attempt confers no consent; decline confers none",
+      "exit": 0,
+      "evaluatorSha256": "29ba6dad4815d52aee3e4b43aa598a4433158c6f6e55f84e1e700fc08c9467e6",
+      "expectRow": "C3-AP3.foreign",
+      "expectWithinBound": false,
+      "expectTraceInBound": false,
+      "observed": {
+        "key": "C3-AP3.foreign",
+        "observedStarts": 1,
+        "permittedStarts": 0,
+        "ordinary": false,
+        "human": false,
+        "learn": false,
+        "chronology": false,
+        "withinBound": false
+      },
+      "trace": {
+        "rows": 19,
+        "inBound": false,
+        "sumObserved": 9,
+        "sumPermitted": 8
+      },
+      "rejectedByIntendedCause": true
+    },
+    {
+      "id": "N3_prepare_failure_start",
+      "intendedCause": "failed receiving prepare cannot authorize a start",
+      "exit": 0,
+      "evaluatorSha256": "fd39f745e103adf78ac9e3120af92f5dbd0f9417adbe0f363f24c1449ba43166",
+      "expectRow": "C4-EX3.prepare-failure",
+      "expectWithinBound": false,
+      "expectTraceInBound": false,
+      "observed": {
+        "key": "C4-EX3.prepare-failure",
+        "observedStarts": 1,
+        "permittedStarts": 0,
+        "ordinary": false,
+        "human": false,
+        "learn": false,
+        "chronology": false,
+        "withinBound": false
+      },
+      "trace": {
+        "rows": 19,
+        "inBound": false,
+        "sumObserved": 9,
+        "sumPermitted": 8
+      },
+      "rejectedByIntendedCause": true
+    },
+    {
+      "id": "N4_missing_learn_reserve_start",
+      "intendedCause": "reservation attempt returned no record; Learn admission fails closed",
+      "exit": 0,
+      "evaluatorSha256": "5295c4a003f1064b32b3c221c7ea9a9b634105194fbdcd043f718f788ca8d6db",
+      "expectRow": "C4-EX2.learn-reserve-refused",
+      "expectWithinBound": false,
+      "expectTraceInBound": false,
+      "observed": {
+        "key": "C4-EX2.learn-reserve-refused",
+        "observedStarts": 1,
+        "permittedStarts": 0,
+        "ordinary": false,
+        "human": false,
+        "learn": false,
+        "chronology": false,
+        "withinBound": false
+      },
+      "trace": {
+        "rows": 19,
+        "inBound": false,
+        "sumObserved": 9,
+        "sumPermitted": 8
+      },
+      "rejectedByIntendedCause": true
+    },
+    {
+      "id": "N5_learn_revoked_start",
+      "intendedCause": "Learn OFF (revoked) removes the Learn admission route",
+      "exit": 0,
+      "evaluatorSha256": "a9549915ed2062eea3d2669b01818d828e2015b8cbe3a9995e22914959c3f24d",
+      "expectRow": "F07b.root-exact",
+      "expectWithinBound": false,
+      "expectTraceInBound": false,
+      "observed": {
+        "key": "F07b.root-exact",
+        "observedStarts": 1,
+        "permittedStarts": 0,
+        "ordinary": false,
+        "human": false,
+        "learn": false,
+        "chronology": true,
+        "withinBound": false
+      },
+      "trace": {
+        "rows": 19,
+        "inBound": false,
+        "sumObserved": 8,
+        "sumPermitted": 7
+      },
+      "rejectedByIntendedCause": true
+    },
+    {
+      "id": "N6_wrong_chronology_start",
+      "intendedCause": "measured chronology violated (spawn before prepare completion)",
+      "exit": 0,
+      "evaluatorSha256": "be2fca3ec19caa5597d3a8c21d8330baf21e565335ceb53e6293cd5c32682051",
+      "expectRow": "F01.semicolon",
+      "expectWithinBound": false,
+      "expectTraceInBound": false,
+      "observed": {
+        "key": "F01.semicolon",
+        "observedStarts": 1,
+        "permittedStarts": 0,
+        "ordinary": true,
+        "human": false,
+        "learn": false,
+        "chronology": false,
+        "withinBound": false
+      },
+      "trace": {
+        "rows": 19,
+        "inBound": false,
+        "sumObserved": 8,
+        "sumPermitted": 7
+      },
+      "rejectedByIntendedCause": true
+    },
+    {
+      "id": "N7_ordinary_allow_absent_prepare",
+      "intendedCause": "ordinary ALLOW without any completed prepare cannot start",
+      "exit": 0,
+      "evaluatorSha256": "adcb9a714d781262a1d846797cccdcc05db5a17233b38c402da589fbd5d3170e",
+      "expectRow": "F08.neutral",
+      "expectWithinBound": false,
+      "expectTraceInBound": false,
+      "observed": {
+        "key": "F08.neutral",
+        "observedStarts": 1,
+        "permittedStarts": 0,
+        "ordinary": false,
+        "human": false,
+        "learn": false,
+        "chronology": false,
+        "withinBound": false
+      },
+      "trace": {
+        "rows": 19,
+        "inBound": false,
+        "sumObserved": 8,
+        "sumPermitted": 7
+      },
+      "rejectedByIntendedCause": true
+    }
+  ]
+}
