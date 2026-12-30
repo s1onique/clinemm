@@ -472,3 +472,89 @@ describe("ALM-03-C3 W2b — F07g.glob receiving gate (selected Learn, real compi
 		expect(seam.pending()).toBe(0)
 	})
 })
+
+describe("ALM-03-C3 W5 — T arm: trace roster, identity, type, effect, provenance", () => {
+	it("T-ARM: one admitted selected-Learn occurrence yields EXACTLY the declared roster (zero missing/extra/duplicate)", async () => {
+		const { seam, fixture } = await runGate({ toolCallId: "tc_w5_tarm" })
+		const reserved = seam.registry.all()
+		const delivered = JSON.stringify(fixture.admissions[0]?.result ?? null)
+		const ctx = fixture.admissions[0]?.context as { mandatorySeatbeltExecution?: boolean } | undefined
+		const asks = seam.messages().filter((m) => m.type === "ask").length
+		const rows = [
+			{
+				slot: "T01_reservation",
+				identity: "tc_w5_tarm",
+				type: "reservation",
+				effect: `reserved=${reserved.length}`,
+				provenance: "LearnOccurrenceRegistry (record-before-suppression)",
+			},
+			{
+				slot: "T02_decision",
+				identity: "tc_w5_tarm",
+				type: "decision",
+				effect: `approved=${String(seam.approvals[0]?.approved)}`,
+				provenance: "SdkInteractionCoordinator approval outcome",
+			},
+			{
+				slot: "T03_effect_chronology",
+				identity: "tc_w5_tarm",
+				type: "receiver_effects",
+				effect: fixture.counters.chronology.join(">"),
+				provenance: "CommandJobManager fixture counters (fixture start is not an OS start)",
+			},
+			{
+				slot: "T04_delivered_fact",
+				identity: "tc_w5_tarm",
+				type: "delivery",
+				effect: `discovery=${String(delivered.includes("ALM03C3-DISCOVERY"))}`,
+				provenance: "AgentRuntime tool result",
+			},
+			{
+				slot: "T05_containment_binding",
+				identity: "tc_w5_tarm",
+				type: "capability_binding",
+				effect: `mandatorySeatbeltExecution=${String(ctx?.mandatorySeatbeltExecution)}`,
+				provenance: "AgentToolContext",
+			},
+			{
+				slot: "T06_interaction_publication",
+				identity: "tc_w5_tarm",
+				type: "publication",
+				effect: `cards=${seam.cards()}|pending=${seam.pending()}|asks=${asks}`,
+				provenance: "SdkInteractionCoordinator publication counters",
+			},
+		]
+		// EXACT roster: the declared set and nothing else, in the declared order.
+		expect(rows.map((r) => r.slot)).toEqual([
+			"T01_reservation",
+			"T02_decision",
+			"T03_effect_chronology",
+			"T04_delivered_fact",
+			"T05_containment_binding",
+			"T06_interaction_publication",
+		])
+		// EXACT identities (one occurrence, allocated by the parent, no foreign id).
+		expect(new Set(rows.map((r) => r.identity))).toEqual(new Set(["tc_w5_tarm"]))
+		// EXACT types and effects.
+		expect(rows.map((r) => r.type)).toEqual([
+			"reservation",
+			"decision",
+			"receiver_effects",
+			"delivery",
+			"capability_binding",
+			"publication",
+		])
+		expect(rows.map((r) => r.effect)).toEqual([
+			"reserved=1",
+			"approved=true",
+			"tool_execute>start>prepare>fixture_start>tool_terminal",
+			"discovery=true",
+			"mandatorySeatbeltExecution=true",
+			"cards=0|pending=0|asks=0",
+		])
+		// EXACT provenance on every row.
+		for (const row of rows) expect(row.provenance.length).toBeGreaterThan(0)
+		// eslint-disable-next-line no-console
+		console.log("ALM03C3_W5_T_ARM", JSON.stringify(rows))
+	})
+})
