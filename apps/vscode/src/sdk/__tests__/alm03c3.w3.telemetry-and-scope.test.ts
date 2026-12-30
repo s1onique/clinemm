@@ -118,6 +118,27 @@ describe("ALM-03-C3 W3 — telemetry readback and disk-wide-search negative", ()
 		expect(section.length).toBeGreaterThan(40)
 	})
 
+	it("SCOPED repository discovery is an authorized positive under selected Learn: admitted, zero cards", async () => {
+		resetApprovalLearningTelemetryForTests()
+		const seam = buildSeam()
+		// A bounded, workspace-scoped discovery read — the deliberate POSITIVE
+		// counterpart of the disk-wide negative above.
+		const result = await seam.run("tc_w3tel_scoped_discovery", "ls .factory/ | head -20")
+		// eslint-disable-next-line no-console
+		console.log(
+			"ALM03C3_SCOPED_DISCOVERY",
+			JSON.stringify({
+				approved: result?.approved,
+				decisionKind: (result as { decision?: { kind?: string } } | undefined)?.decision?.kind,
+				hasLearnAdmission: (result as { learnAdmission?: unknown } | undefined)?.learnAdmission !== undefined,
+			}),
+		)
+		expect(result?.approved).toBe(true)
+		// ZERO approval cards: either the compiled-Elm Learn admission or the
+		// incumbent ordinary ALLOW carried it, never a card.
+		expect((result as { decision?: { kind?: string } } | undefined)?.decision?.kind).not.toBe("ask")
+	})
+
 	it("disk-wide search is MEASURED at the boundary (no broad scan, no card, no admission)", async () => {
 		resetApprovalLearningTelemetryForTests()
 		const seam = buildSeam()
