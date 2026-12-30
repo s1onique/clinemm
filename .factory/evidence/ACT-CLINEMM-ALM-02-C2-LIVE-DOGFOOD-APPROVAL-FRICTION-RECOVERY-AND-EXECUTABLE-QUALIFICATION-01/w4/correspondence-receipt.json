@@ -1,0 +1,451 @@
+{
+  "act": "ACT-CLINEMM-ALM-02-C2-LIVE-DOGFOOD-APPROVAL-FRICTION-RECOVERY-AND-EXECUTABLE-QUALIFICATION-01",
+  "runId": "alm02c2-1798634950094-55752",
+  "subject": {
+    "head": "23ae6d70ca081a59035418191cf2b3b71d0616df",
+    "tree": "c16bf43d709f7e40dde3d171115e05da9304828f",
+    "worktreeStatusPorcelain": "?? .factory/evidence/ACT-CLINEMM-ALM-02-C2-LIVE-DOGFOOD-APPROVAL-FRICTION-RECOVERY-AND-EXECUTABLE-QUALIFICATION-01/\n?? tools/formal-verification/verification/alm02c2.correspondence-harness-py/",
+    "files": {
+      "oracle": {
+        "sha256": "04612e63ee5c5057aeeddac5eea84e678eb1cf8c1e10a1ef8e948be0e26a330e",
+        "gitBlob": "42ac12943134d7d9612bb6018ffadf31fa8a654c"
+      },
+      "model": {
+        "sha256": "21f46d71170318b8d3f83f395865f590f14649482a283ee7925c2c73820a657c",
+        "gitBlob": "09e941fb3504839f46a4f507786af626fc5caccd"
+      },
+      "manifest": {
+        "sha256": "39e69569b621701c2a8cb81905b9ae006785e692b0bdbd7ed5189150e789155f",
+        "gitBlob": "436694d3078aed031544392b3a0713550190895d"
+      },
+      "runner": {
+        "sha256": "c66f565f43fc7ff0cb2a894e10587c303a352986a0e78c5f224228fe8ac54163",
+        "gitBlob": "734f33cc82fe6dfcacfb856f772e0f9d94f3ecab"
+      },
+      "witness": {
+        "sha256": "a6f1992e036d2994ed4814e747c38fda27d2cea50efce8ad59a757882823bcd3",
+        "gitBlob": "b92c8e46e7e110dff259cf90850af5599f5984cc"
+      },
+      "structuredCommandRisk": {
+        "sha256": "1ce650d1a001d850f784732b5672a46438eb3ab84d1c2ddcea32e0436b715ba0",
+        "gitBlob": "9b025ec6a40b3562a7903ed176689acdf45f10c4"
+      },
+      "pathAuthorityEvidenceBuilder": {
+        "sha256": "04060195944c1e553514c75df108e7f39bb1185cac2e8580aab91e5251fe903e",
+        "gitBlob": "bbd436e8324a907f1c15570c90e22ced49765505"
+      }
+    }
+  },
+  "children": {
+    "comparator": {
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/alm02c2.correspondence-run.ts"
+      ]
+    },
+    "oracle": {
+      "executable": "dafny",
+      "argv": [
+        "run",
+        "--target:py",
+        "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/alm02c2.correspondence-harness.dfy"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "emissionCount": 9
+    },
+    "capture": {
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "run",
+        "--cwd",
+        "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode",
+        "test:vitest",
+        "src/sdk/__tests__/alm02c2.w3.paired-panel.test.ts"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "emissionCount": 13
+    }
+  },
+  "denominators": {
+    "declaredRows": 13,
+    "eRosterKeys": 8,
+    "runtimeOnlyKeys": 5,
+    "capturedRows": 13,
+    "oracleRows": 9,
+    "eFieldComparisons": 32,
+    "tFieldValidations": 143,
+    "controlsDeclared": 10,
+    "controlsIntendedCause": 10,
+    "ablationCases": 1
+  },
+  "applicability": [
+    {
+      "key": "F01.semicolon",
+      "eApplicable": true,
+      "eFields": [
+        "shadow",
+        "admitted",
+        "cards",
+        "starts"
+      ],
+      "tFields": [
+        "key",
+        "cards",
+        "starts",
+        "delivered",
+        "decisionKind",
+        "learnDisposition",
+        "refusalClasses",
+        "operatorActions",
+        "admissions",
+        "prepares",
+        "policySha"
+      ]
+    },
+    {
+      "key": "F01b.andand",
+      "eApplicable": true,
+      "eFields": [
+        "shadow",
+        "admitted",
+        "cards",
+        "starts"
+      ],
+      "tFields": [
+        "key",
+        "cards",
+        "starts",
+        "delivered",
+        "decisionKind",
+        "learnDisposition",
+        "refusalClasses",
+        "operatorActions",
+        "admissions",
+        "prepares",
+        "policySha"
+      ]
+    },
+    {
+      "key": "F07b.root-exact",
+      "eApplicable": true,
+      "eFields": [
+        "shadow",
+        "admitted",
+        "cards",
+        "starts"
+      ],
+      "tFields": [
+        "key",
+        "cards",
+        "starts",
+        "delivered",
+        "decisionKind",
+        "learnDisposition",
+        "refusalClasses",
+        "operatorActions",
+        "admissions",
+        "prepares",
+        "policySha"
+      ]
+    },
+    {
+      "key": "F07g.glob",
+      "eApplicable": true,
+      "eFields": [
+        "shadow",
+        "admitted",
+        "cards",
+        "starts"
+      ],
+      "tFields": [
+        "key",
+        "cards",
+        "starts",
+        "delivered",
+        "decisionKind",
+        "learnDisposition",
+        "refusalClasses",
+        "operatorActions",
+        "admissions",
+        "prepares",
+        "policySha"
+      ]
+    },
+    {
+      "key": "F03",
+      "eApplicable": true,
+      "eFields": [
+        "shadow",
+        "admitted",
+        "cards",
+        "starts"
+      ],
+      "tFields": [
+        "key",
+        "cards",
+        "starts",
+        "delivered",
+        "decisionKind",
+        "learnDisposition",
+        "refusalClasses",
+        "operatorActions",
+        "admissions",
+        "prepares",
+        "policySha"
+      ]
+    },
+    {
+      "key": "F04",
+      "eApplicable": true,
+      "eFields": [
+        "shadow",
+        "admitted",
+        "cards",
+        "starts"
+      ],
+      "tFields": [
+        "key",
+        "cards",
+        "starts",
+        "delivered",
+        "decisionKind",
+        "learnDisposition",
+        "refusalClasses",
+        "operatorActions",
+        "admissions",
+        "prepares",
+        "policySha"
+      ]
+    },
+    {
+      "key": "F06",
+      "eApplicable": true,
+      "eFields": [
+        "shadow",
+        "admitted",
+        "cards",
+        "starts"
+      ],
+      "tFields": [
+        "key",
+        "cards",
+        "starts",
+        "delivered",
+        "decisionKind",
+        "learnDisposition",
+        "refusalClasses",
+        "operatorActions",
+        "admissions",
+        "prepares",
+        "policySha"
+      ]
+    },
+    {
+      "key": "F05",
+      "eApplicable": true,
+      "eFields": [
+        "shadow",
+        "admitted",
+        "cards",
+        "starts"
+      ],
+      "tFields": [
+        "key",
+        "cards",
+        "starts",
+        "delivered",
+        "decisionKind",
+        "learnDisposition",
+        "refusalClasses",
+        "operatorActions",
+        "admissions",
+        "prepares",
+        "policySha"
+      ]
+    },
+    {
+      "key": "F07.exact",
+      "eApplicable": false,
+      "eFields": [],
+      "tFields": [
+        "key",
+        "cards",
+        "starts",
+        "delivered",
+        "decisionKind",
+        "learnDisposition",
+        "refusalClasses",
+        "operatorActions",
+        "admissions",
+        "prepares",
+        "policySha"
+      ]
+    },
+    {
+      "key": "F02",
+      "eApplicable": false,
+      "eFields": [],
+      "tFields": [
+        "key",
+        "cards",
+        "starts",
+        "delivered",
+        "decisionKind",
+        "learnDisposition",
+        "refusalClasses",
+        "operatorActions",
+        "admissions",
+        "prepares",
+        "policySha"
+      ]
+    },
+    {
+      "key": "F08.neutral",
+      "eApplicable": false,
+      "eFields": [],
+      "tFields": [
+        "key",
+        "cards",
+        "starts",
+        "delivered",
+        "decisionKind",
+        "learnDisposition",
+        "refusalClasses",
+        "operatorActions",
+        "admissions",
+        "prepares",
+        "policySha"
+      ]
+    },
+    {
+      "key": "F09.off",
+      "eApplicable": false,
+      "eFields": [],
+      "tFields": [
+        "key",
+        "cards",
+        "starts",
+        "delivered",
+        "decisionKind",
+        "learnDisposition",
+        "refusalClasses",
+        "operatorActions",
+        "admissions",
+        "prepares",
+        "policySha"
+      ]
+    },
+    {
+      "key": "F09.revoked",
+      "eApplicable": false,
+      "eFields": [],
+      "tFields": [
+        "key",
+        "cards",
+        "starts",
+        "delivered",
+        "decisionKind",
+        "learnDisposition",
+        "refusalClasses",
+        "operatorActions",
+        "admissions",
+        "prepares",
+        "policySha"
+      ]
+    }
+  ],
+  "outputDigests": {
+    "oracleRows": "f72ff9a6c7f9c7a284207cacfbc1b1027cb5a0d36c20c492743adbaeb86f1e5b",
+    "emissions": "d99d94b1b40caa8491091e1c09ccdbbc16eab4047fd260ef1c423188aa22df3c"
+  },
+  "problems": [],
+  "normal": {
+    "ok": true,
+    "cause": "exact_match"
+  },
+  "controls": [
+    {
+      "id": "child_nonzero_exit",
+      "expectedCause": "child_nonzero_exit",
+      "observedCause": "child_nonzero_exit",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "duplicate_json_property",
+      "expectedCause": "duplicate_json_property",
+      "observedCause": "duplicate_json_property",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "duplicate_row",
+      "expectedCause": "duplicate_row",
+      "observedCause": "duplicate_row",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "missing_row",
+      "expectedCause": "missing_row:F01.semicolon",
+      "observedCause": "missing_row:F01.semicolon",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "extra_row",
+      "expectedCause": "extra_row:ZZZ.extra",
+      "observedCause": "extra_row:ZZZ.extra",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "wrong_type",
+      "expectedCause": "wrong_type",
+      "observedCause": "wrong_type",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "missing_field",
+      "expectedCause": "missing_field:delivered:F03",
+      "observedCause": "missing_field:delivered:F03",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "wrong_admitted",
+      "expectedCause": "e_admitted_mismatch:F07b.root-exact",
+      "observedCause": "e_admitted_mismatch:F07b.root-exact",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "false_card_counter",
+      "expectedCause": "e_cards_mismatch:F07g.glob",
+      "observedCause": "e_cards_mismatch:F07g.glob",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "false_start_counter",
+      "expectedCause": "e_starts_mismatch:F03",
+      "observedCause": "e_starts_mismatch:F03",
+      "rejected": true,
+      "ok": true
+    }
+  ],
+  "ablation": {
+    "guard": "duplicatePropertyGuard",
+    "caseId": "duplicate_json_property",
+    "ablatedSurvived": true,
+    "ablatedCause": "exact_match",
+    "restoredRejected": true,
+    "restoredCause": "duplicate_json_property"
+  },
+  "ok": true
+}

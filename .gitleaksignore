@@ -1,1 +1,16 @@
-.factory/evidence/ACT-CLINEMM-PCK-SOURCE-VISIBILITY-DISCRIMINATOR-01/01-predecessor-artifact-status.md:generic-api-key:102
+# Reviewed false positives (gitleaks generic-api-key): ALM-02-C2 evidence JSONL row-key records and hex digests only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C2-LIVE-DOGFOOD-APPROVAL-FRICTION-RECOVERY-AND-EXECUTABLE-QUALIFICATION-01/w3/rows-baseline.jsonl:generic-api-key:1
+# Reviewed false positives (gitleaks generic-api-key): ALM-02-C2 evidence JSONL row-key records and hex digests only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C2-LIVE-DOGFOOD-APPROVAL-FRICTION-RECOVERY-AND-EXECUTABLE-QUALIFICATION-01/w3/rows-baseline.jsonl:generic-api-key:5
+# Reviewed false positives (gitleaks generic-api-key): ALM-02-C2 evidence JSONL row-key records and hex digests only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C2-LIVE-DOGFOOD-APPROVAL-FRICTION-RECOVERY-AND-EXECUTABLE-QUALIFICATION-01/w3/rows-repaired-firstpass-v1.jsonl:generic-api-key:1
+# Reviewed false positives (gitleaks generic-api-key): ALM-02-C2 evidence JSONL row-key records and hex digests only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C2-LIVE-DOGFOOD-APPROVAL-FRICTION-RECOVERY-AND-EXECUTABLE-QUALIFICATION-01/w3/rows-baseline-firstpass-v1.jsonl:generic-api-key:1
+# Reviewed false positives (gitleaks generic-api-key): ALM-02-C2 evidence JSONL row-key records and hex digests only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C2-LIVE-DOGFOOD-APPROVAL-FRICTION-RECOVERY-AND-EXECUTABLE-QUALIFICATION-01/w3/rows-repaired.jsonl:generic-api-key:1
+# Reviewed false positives (gitleaks generic-api-key): ALM-02-C2 evidence JSONL row-key records and hex digests only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C2-LIVE-DOGFOOD-APPROVAL-FRICTION-RECOVERY-AND-EXECUTABLE-QUALIFICATION-01/w3/rows-repaired.jsonl:generic-api-key:5
+# Reviewed false positives (gitleaks generic-api-key): ALM-02-C2 evidence JSONL row-key records and hex digests only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C2-LIVE-DOGFOOD-APPROVAL-FRICTION-RECOVERY-AND-EXECUTABLE-QUALIFICATION-01/w4/correspondence-receipt.json:generic-api-key:87
+# Reviewed false positives (gitleaks generic-api-key): ALM-02-C2 evidence JSONL row-key records and hex digests only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C2-LIVE-DOGFOOD-APPROVAL-FRICTION-RECOVERY-AND-EXECUTABLE-QUALIFICATION-01/w4/correspondence-receipt.json:generic-api-key:133
