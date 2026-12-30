@@ -92,6 +92,12 @@ import { createNativeFormatterApprovalProducer, NativeFormatterApprovalGrantStor
 // ACT-CLINEMM-ASYNC-OBSERVATION-LOOP-DETECTION-01 (AOL-01): the
 // production-owned host eligibility predicate (single source of truth).
 import { createAuthorizedBoundedObservationEligibility } from "./observation-eligibility"
+// ACT-CLINEMM-PAG-01-DETERMINISTIC-PROMPT-ADMISSION-01: the common local
+// fresh host-start BOUNDARY enforcement. Consumes the occurrence-bound
+// admission decision produced by the primary ingress (or re-consults the same
+// Elm authority on the exact start bytes when no binding exists) BEFORE TWL
+// attach. Restore / resume / no-prompt lifecycles are `not_applicable`.
+import { consumePromptWorkScopeAdmissionForHostStart } from "./prompt-work-scope-admission-binding"
 import { createVscodeRepositoryCustodyPublicationHost } from "./repository-custody-publication-host"
 import { createVscodeRepositoryInspectionHost } from "./repository-inspection-host"
 // ACT-CLINEMM-ROUND-C-DOGFOOD-TRACE01: the Round C latency-trace
@@ -704,6 +710,34 @@ export class VscodeSessionHost implements SdkSessionHost {
 			// only registered for a session that owns a binding). A new task has
 			// no id when `buildSessionConfig` runs, so this is the first point at
 			// which a ledger can legally be bound to it.
+			// ACT-CLINEMM-PAG-01: COMMON LOCAL FRESH HOST-START BOUNDARY.
+			//
+			// The primary ingress already refused a rejected fresh prompt before
+			// any lifecycle effect. This boundary is the SECOND enforcement of
+			// the SAME authority: a fresh local start that reaches TWL attach
+			// through an alternate route cannot bypass the policy. The bound
+			// occurrence decision is consumed ONCE for this exact prompt; a
+			// stale or substituted binding does not transfer its verdict (the
+			// same Elm authority is consulted on the exact bytes). Restore,
+			// resume and prompt-less (initialMessages) starts are
+			// `not_applicable` — their lifecycles are never reclassified.
+			//
+			// Refusal happens BEFORE `attachTaskWorkLedgerForStartedSession`, so
+			// no TWL initialization, decomposition or verification-child
+			// injection can occur for a refused prompt.
+			const pagBoundaryPrompt =
+				inputWithRemoteConfig.initialMessages === undefined && inputWithRemoteConfig.sessionMetadata === undefined
+					? inputWithRemoteConfig.prompt
+					: undefined
+			const pagBoundary = await consumePromptWorkScopeAdmissionForHostStart({
+				sessionId: sessionIdForMcp,
+				prompt: pagBoundaryPrompt,
+			})
+			if (pagBoundary.kind === "refuse") {
+				// A refusal at the boundary must be explicit; do not silently
+				// continue into TWL admission.
+				throw new Error(`Prompt admission refused at host start: ${pagBoundary.reason}`)
+			}
 			if (sessionIdForMcp) {
 				const currentMode = StateManager.get().getGlobalSettingsKey("mode")
 				// ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01 (LQRA-01,

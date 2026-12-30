@@ -1,0 +1,21 @@
+== mutant M5 ==
+148,151c148
+<         if b.occurrence == occurrence && b.digest == digest && !b.consumed then
+<           Bound(b.verdict)
+<         else
+<           BoundaryEvaluated(evaluated)
+---
+>         Bound(b.verdict)
+/tmp/pag01-mutants/M5/pag01.prompt-work-scope-admission.dfy(274,2): Error: a postcondition could not be proved on this return path
+    |
+274 |   {
+    |   ^
+
+/tmp/pag01-mutants/M5/pag01.prompt-work-scope-admission.dfy(273,78): Related location: this is the postcondition that could not be proved
+    |
+273 |     ensures ResolveStart(true, SomeBinding(b), occurrence, digest, evaluated) == BoundaryEvaluated(evaluated)
+    |                                                                               ^^
+
+
+Dafny program verifier finished with 15 verified, 1 error
+EXIT=4

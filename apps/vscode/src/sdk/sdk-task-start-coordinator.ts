@@ -16,6 +16,16 @@ import { getAdjudicationTaskContractStore } from "./adjudication-task-contract"
 // ACT-CLINEMM-MODEL-BEHAVIOR-COMPARABILITY-AUTHORITY-REPAIR01 (R4): bind
 // the build-time configuration snapshot to the allocated session id.
 import { bindModelBehaviorTraceConfigToSession, type ModelBehaviorTraceConfigSnapshot } from "./model-behavior-trace-runtime"
+// ACT-CLINEMM-PAG-01-DETERMINISTIC-PROMPT-ADMISSION-01: the deterministic
+// Prompt Admission Gate (PAG). The ONLY authority is the compiled Elm kernel
+// `prompt-work-scope-admission`; this coordinator supplies the exact prompt
+// bytes and the occurrence identity, and enforces the closed verdict BEFORE
+// any task-lifecycle effect.
+import {
+	bindPromptWorkScopeAdmissionForSession,
+	evaluateFreshLocalTaskPromptAdmission,
+	type FreshLocalEvaluation,
+} from "./prompt-work-scope-admission-binding"
 import { PROVIDER_FAILURE_ERROR_TYPE, PROVIDER_FAILURE_PHASE, type ProviderFailureTelemetry } from "./provider-failure-telemetry"
 import type { SdkMessageCoordinator } from "./sdk-message-coordinator"
 import type { SdkSessionConfigBuilder } from "./sdk-session-config-builder"
@@ -53,6 +63,65 @@ type SessionConfig = Awaited<ReturnType<SdkSessionConfigBuilder["build"]>>
 
 function usesClineAccountAuth(providerId: string): boolean {
 	return getProviderAuthStorageId(providerId) === "cline"
+}
+
+/**
+ * ACT-CLINEMM-PAG-01: bounded, stable user-visible rejection text keyed ONLY
+ * by the closed reason code. No raw prompt text, no rewritten prompt.
+ */
+function promptAdmissionRejectionMessage(reasonCode: string): string {
+	switch (reasonCode) {
+		case "overscoped_formal_campaign":
+			return (
+				"This request is a narrow Git ref-alignment operation, but it also declares an unrelated formal " +
+				"verification campaign. The prompt admission gate rejected it before starting a task. Submit an " +
+				"alignment-only request, or explicitly request the independent qualification as a separate objective."
+			)
+		case "overscoped_broad_build_cohort":
+			return (
+				"This request is a narrow operation, but it also declares an unrelated broad build/cohort " +
+				"qualification. The prompt admission gate rejected it before starting a task. Submit an " +
+				"operation-only request, or explicitly request the independent qualification as a separate objective."
+			)
+		case "overscoped_mandatory_ledger":
+			return (
+				"This request is a narrow operation, but it also declares a mandatory work-ledger decomposition. " +
+				"The prompt admission gate rejected it before starting a task. Submit an operation-only request, or " +
+				"explicitly request the independent decomposition as a separate objective."
+			)
+		case "overscoped_unknown_obligation":
+			return (
+				"This request is a narrow operation, but it also declares a mandatory obligation the gate cannot " +
+				"classify. The prompt admission gate rejected it before starting a task. Correct the declarations " +
+				"or submit an operation-only request."
+			)
+		case "invalid_missing_purpose":
+			return "The ACT declaration is missing its required Purpose field. Correct the ACT fields and resubmit."
+		case "invalid_missing_delta_declaration":
+			return (
+				"The ACT declaration is missing a required delta declaration (Production delta / Formal-model delta). " +
+				"Correct the ACT fields and resubmit."
+			)
+		case "invalid_duplicate_field":
+			return "The ACT declaration repeats a field. Correct the duplicate field and resubmit."
+		case "invalid_conflicting_declaration":
+			return "The ACT declarations conflict with each other. Correct the conflicting declaration and resubmit."
+		case "invalid_unknown_field":
+			return "The ACT declaration carries an unknown field tag. Correct the field and resubmit."
+		case "invalid_invalid_disposition":
+			return "The ACT target disposition is not a recognized disposition (D1/D2/D3). Correct it and resubmit."
+		case "invalid_input_too_large":
+			return "The structured ACT prompt exceeds the bounded admission scan limit. Shrink the ACT and resubmit."
+		case "invalid_malformed_obligation_row":
+			return "The ACT declares a malformed mandatory obligation row. Correct the row and resubmit."
+		case "admission_unavailable":
+			return (
+				"The prompt admission kernel is unavailable or returned a structure the host could not trust, so " +
+				"this structured ACT request was refused rather than admitted."
+			)
+		default:
+			return `The prompt admission gate rejected this request before starting a task (reason: ${reasonCode}).`
+	}
 }
 
 export interface SdkTaskStartCoordinatorOptions {
@@ -245,6 +314,25 @@ export class SdkTaskStartCoordinator {
 		taskApplicability?: TWLTaskApplicabilityRequest,
 	): Promise<string | undefined> {
 		Logger.log(`[SdkController] initTask called: "${prompt?.substring(0, 50)}"`)
+		// ACT-CLINEMM-PAG-01-DETERMINISTIC-PROMPT-ADMISSION-01: the PRIMARY
+		// deterministic admission check at the earliest local fresh-task
+		// ingress. A FRESH initiation (`historyItem === undefined`) with a
+		// non-empty prompt is evaluated by the compiled Elm kernel BEFORE
+		// fence advance, destructive task replacement (`clearTaskForOperation`),
+		// identity allocation, provider/session start and TWL admission.
+		//
+		// A rejection has ZERO effects: no task teardown, no identity, no
+		// provider turn, no TWL, no command, and the previously active task is
+		// left untouched. It emits ONE bounded user-visible message through the
+		// incumbent task-start error route and returns `undefined`.
+		const freshPromptAdmission: FreshLocalEvaluation | null =
+			historyItem === undefined && typeof prompt === "string" && prompt.trim().length > 0
+				? await evaluateFreshLocalTaskPromptAdmission(prompt)
+				: null
+		if (freshPromptAdmission && freshPromptAdmission.kind === "refuse") {
+			this.emitPromptAdmissionRejection(freshPromptAdmission)
+			return undefined
+		}
 		// ACT-CLINEMM-TASK-CONTROL-LIVENESS01-FIX01: capture the originating
 		// task-operation token at entry. The internal `clearTask()` below
 		// inherits this token (via `clearTaskForOperation`); only the
@@ -374,6 +462,13 @@ export class SdkTaskStartCoordinator {
 				)
 
 				taskSessionId = config.sessionId?.trim() || createSessionId()
+				// ACT-CLINEMM-PAG-01: bind the PRIMARY admission decision to the
+				// allocated session id. The common local fresh host-start boundary
+				// (`VscodeSessionHost.prepareStartSessionInput`) consumes this
+				// occurrence-bound decision exactly once BEFORE TWL attach.
+				if (freshPromptAdmission && freshPromptAdmission.grant) {
+					bindPromptWorkScopeAdmissionForSession(taskSessionId, prompt ?? "", freshPromptAdmission.grant)
+				}
 				// ACT-CLINEMM-TWL-TAC-01-C3 (R01a) — THE REAL TRUSTED TASK
 				// APPLICABILITY INGRESS. At the authoritative session-id allocation
 				// point the PER-REQUEST operator/host scope that travelled with THIS
@@ -791,6 +886,29 @@ export class SdkTaskStartCoordinator {
 			type: "status",
 			payload: { sessionId, status: "running" },
 		})
+	}
+
+	/**
+	 * ACT-CLINEMM-PAG-01: one bounded user-visible rejection through the
+	 * incumbent task-start error/notification route. No WAIT/ASK-card
+	 * workflow, no rewritten prompt, no raw prompt text — only the stable
+	 * reason code.
+	 */
+	private emitPromptAdmissionRejection(evaluation: FreshLocalEvaluation): void {
+		const reason = evaluation.refusalReason ?? "admission_refused"
+		Logger.warn(`[SdkController] prompt admission rejected before lifecycle: reason=${reason}`)
+		this.options.messages.appendAndEmit(
+			[
+				{
+					ts: Date.now(),
+					type: "say",
+					say: "error",
+					text: promptAdmissionRejectionMessage(reason),
+					partial: false,
+				},
+			],
+			{ type: "status", payload: { sessionId: "", status: "error" } },
+		)
 	}
 
 	private handleInitError(error: unknown, sessionId?: string): void {

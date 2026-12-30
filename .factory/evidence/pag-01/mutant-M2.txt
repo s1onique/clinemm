@@ -1,0 +1,18 @@
+== mutant M2 ==
+96c96
+<       Decision(AdmitIncumbent, IncumbentUnclassified, AllEffects())
+---
+>       Decision(AdmitAtomic, AtomicReadOnlyRecon, AllEffects())
+/tmp/pag01-mutants/M2/pag01.prompt-work-scope-admission.dfy(191,2): Error: a postcondition could not be proved on this return path
+    |
+191 |   {
+    |   ^
+
+/tmp/pag01-mutants/M2/pag01.prompt-work-scope-admission.dfy(189,43): Related location: this is the postcondition that could not be proved
+    |
+189 |     ensures DecideStructured(f, o).verdict == AdmitIncumbent
+    |                                            ^^
+
+
+Dafny program verifier finished with 15 verified, 1 error
+EXIT=4

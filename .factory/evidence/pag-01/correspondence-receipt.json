@@ -1,0 +1,66 @@
+{
+  "check": "pag01.compiled-oracle-correspondence",
+  "oracleRowsPath": "/tmp/pag01-oracle/oracle-rows.txt",
+  "oracleRowCount": 2061,
+  "oracleDeclaredCount": 2061,
+  "rosterSize": 18,
+  "compared": 18,
+  "rows": [
+    "N01|kind=structured;fa=10000;ob=101110|REJECT_OVERSCOPED|overscoped_formal_campaign|000",
+    "P01|kind=structured;fa=10000;ob=100000|ADMIT_ATOMIC|atomic_git_ref_alignment|111",
+    "P02a|kind=structured;fa=00100;ob=100000|ADMIT_INCUMBENT|incumbent_source_change|111",
+    "P02b|kind=structured;fa=00010;ob=100000|ADMIT_INCUMBENT|incumbent_qualification|111",
+    "P03|kind=unstructured|ADMIT_INCUMBENT|incumbent_unstructured|111",
+    "RECON|kind=structured;fa=01000;ob=100000|ADMIT_ATOMIC|atomic_read_only_recon|111",
+    "BROAD|kind=structured;fa=10000;ob=101000|REJECT_OVERSCOPED|overscoped_broad_build_cohort|000",
+    "LEDGER|kind=structured;fa=10000;ob=100010|REJECT_OVERSCOPED|overscoped_mandatory_ledger|000",
+    "UNKNOWN_OBL|kind=structured;fa=10000;ob=100001|REJECT_OVERSCOPED|overscoped_unknown_obligation|000",
+    "VAGUE|kind=structured;fa=00000;ob=100000|ADMIT_INCUMBENT|incumbent_unclassified|111",
+    "N03-dup|kind=malformed;r=invalid_duplicate_field|REJECT_INVALID_ACT|invalid_duplicate_field|000",
+    "N03-nopurpose|kind=malformed;r=invalid_missing_purpose|REJECT_INVALID_ACT|invalid_missing_purpose|000",
+    "N03-conflict|kind=malformed;r=invalid_conflicting_declaration|REJECT_INVALID_ACT|invalid_conflicting_declaration|000",
+    "N03-unknown|kind=malformed;r=invalid_unknown_field|REJECT_INVALID_ACT|invalid_unknown_field|000",
+    "N03-baddisp|kind=malformed;r=invalid_invalid_disposition|REJECT_INVALID_ACT|invalid_invalid_disposition|000",
+    "N03-oversize|kind=malformed;r=invalid_input_too_large|REJECT_INVALID_ACT|invalid_input_too_large|000",
+    "N04-restore|kind=lifecycle;l=restore|ADMIT_INCUMBENT|incumbent_lifecycle_not_fresh_local|111",
+    "QUEUED|kind=lifecycle;l=queued_followup|ADMIT_INCUMBENT|incumbent_lifecycle_not_fresh_local|111"
+  ],
+  "mismatches": [],
+  "controls": [
+    {
+      "id": "C1_wrong_verdict",
+      "detected": true,
+      "detail": "N01 mismatch detected"
+    },
+    {
+      "id": "C2_missing_row",
+      "detected": true,
+      "detail": "P01 missing row detected"
+    },
+    {
+      "id": "C3_duplicate_row",
+      "detected": true,
+      "detail": "duplicate key detected"
+    },
+    {
+      "id": "C4_extra_row",
+      "detected": true,
+      "detail": "extra row changes population"
+    },
+    {
+      "id": "C5_occurrence_echo",
+      "detected": true,
+      "detail": "occurrence echoed exactly"
+    }
+  ],
+  "bridgeCounters": {
+    "kernelOffline": 0,
+    "decodeError": 0,
+    "malformedResponse": 0,
+    "duplicateResponse": 0,
+    "occurrenceMismatch": 0,
+    "timeout": 0,
+    "pendingCount": 0
+  },
+  "ok": true
+}

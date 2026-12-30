@@ -1,0 +1,40 @@
+{
+  "check": "pag01.n01-effect-cardinality",
+  "subject": "raw N01 incident ACT through the real local fresh-task ingress (SdkTaskStartCoordinator.initTask)",
+  "fixture": {
+    "path": "apps/vscode/src/sdk/__tests__/fixtures/pag01/n01-incident-act.md",
+    "bytes": 13824,
+    "sha256": "f8595403aa2aa3e8d7bd6ab5ab62ca3db61ed67418970539ebefb76cba3b39b0"
+  },
+  "before": {
+    "condition": "primary admission call bypassed in a disposable subject (RED witness)",
+    "observed": "session id allocated (1798652537991_fqa3r); clearTaskForOperation and startNewSession reached; zero-verdict assertion failed",
+    "clearTaskForOperation": ">=1",
+    "sessionAllocated": true,
+    "note": "This is the counterfactual: without the gate the raw N01 ACT is admitted and starts a task."
+  },
+  "after": {
+    "condition": "shipping implementation",
+    "verdict": "REJECT_OVERSCOPED",
+    "reasonCode": "overscoped_formal_campaign",
+    "effects": {
+      "providerTurn": 0,
+      "twlInitialization": 0,
+      "verificationObligationInjection": 0,
+      "commandExecution": 0,
+      "clearTaskForOperationCalls": 0,
+      "clearTaskCalls": 0,
+      "sessionConfigBuildCalls": 0,
+      "startNewSessionCalls": 0,
+      "fireAndForgetSendCalls": 0,
+      "setTaskCalls": 0,
+      "userVisibleMessages": 1
+    },
+    "assertedIn": "apps/vscode/src/sdk/prompt-work-scope-admission.test.ts > N01 connected: the real coordinator ingress refuses with ZERO lifecycle effects"
+  },
+  "evidence": [
+    ".factory/evidence/pag-01/w1-red-witness.txt",
+    "command-job:cmd_myaf9tsb1c2l6c8h",
+    "command-job:cmd_myafa5vhwcb6i1p6"
+  ]
+}

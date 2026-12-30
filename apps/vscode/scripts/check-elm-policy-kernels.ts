@@ -92,6 +92,7 @@ const ELM_POLICY_KERNELS = [
 	"completion-authority",
 	"completion-continuation-control",
 	"deferred-completion-barrier",
+	"prompt-work-scope-admission",
 	"task-header-orchestration",
 	"task-work-ledger",
 ] as const

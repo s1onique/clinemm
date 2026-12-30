@@ -428,14 +428,13 @@ describe("SdkTaskStartCoordinator", () => {
 
 		// Fire-and-forget the initTask so we can observe the in-flight state.
 		const initPromise = coordinator.initTask("deferred")
-		// Yield so the synchronous prefix (clearTask, appendAndEmit, postStateToWebview)
-		// has fully run before we inspect.
-		await Promise.resolve()
-		await Promise.resolve()
-		await Promise.resolve()
+		// ACT-CLINEMM-PAG-01: the fresh-task ingress now consults the
+		// deterministic prompt-admission kernel (one async Elm port round-trip)
+		// BEFORE the task-start prefix, so wait until the start actually reaches
+		// `startNewSession` instead of assuming a fixed micro-task count.
+		await vi.waitFor(() => expect(options.sessions.startNewSession).toHaveBeenCalledOnce())
 		// Session is still pending — the streaming assertion must NOT have fired.
 		expect(options.setTurnPhase.mock.calls.some((call) => call[0] === "streaming")).toBe(false)
-		expect(options.sessions.startNewSession).toHaveBeenCalledOnce()
 
 		// Resolve the session — now the canonical boundary has been crossed.
 		resolveStart({ startResult: { sessionId: "session-deferred" }, sdkHost: { send: vi.fn() } })
@@ -515,11 +514,11 @@ describe("SdkTaskStartCoordinator", () => {
 		})
 
 		const initPromise = coordinator.initTask("vis")
-		// Yield so the synchronous prefix (clearTask, appendAndEmit,
-		// the seed postStateToWebview, and the startNewSession call)
-		// all run before we inspect. The seed post is fire-and-forget
-		// (returns a promise ignored via .catch), so we need a few
-		// micro-tasks to let it tick.
+		// ACT-CLINEMM-PAG-01: wait until the start actually reaches
+		// `startNewSession` (the ingress now consults the deterministic
+		// prompt-admission kernel before the start prefix), then let the
+		// fire-and-forget seed post tick.
+		await vi.waitFor(() => expect(order).toContain("start:invoke"))
 		for (let i = 0; i < 8; i++) await Promise.resolve()
 
 		const startInvokeIdx = order.indexOf("start:invoke")
