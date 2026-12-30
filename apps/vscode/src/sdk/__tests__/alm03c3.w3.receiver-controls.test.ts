@@ -372,6 +372,36 @@ describe("ALM-03-C3 W3 — receiver controls (zero unauthorized starts)", () => 
 		}
 	})
 
+	it("kernel TIMEOUT (substituted asset never responds) refuses: zero prepare, zero start", async () => {
+		const dir = realpathSync(mkdtempSync(join(WORKSPACE, ".factory/tmp/alm03c3-w3rc-silent-")))
+		const asset = join(dir, "silent-kernel.js")
+		writeFileSync(
+			asset,
+			"this.Elm = { Main: { init: function () { return { ports: { inbound: { send: function () { /* never responds */ } }, outbound: { subscribe: function () {} } } }; } } };\n",
+			"utf8",
+		)
+		try {
+			resetLearnDecisionElmKernelForTests()
+			setLearnDecisionElmProductionKernelPath(asset)
+			const { approvals, counters } = await runControl({ toolCallId: "tc_w3rc_timeout" })
+			// eslint-disable-next-line no-console
+			console.log(
+				"ALM03C3_KERNEL_TIMEOUT",
+				JSON.stringify({ approved: approvals[0]?.approved, reason: approvals[0]?.reason }),
+			)
+			expect(approvals[0]?.approved).toBe(false)
+			// the transport's response_timeout is projected to a non-directive
+			// refusal (typed, non-interactive) — never an admission
+			expect(approvals[0]?.reason).toBe("kernel_unavailable")
+			expect(counters.prepareCalls).toBe(0)
+			expect(counters.fixtureStarts).toBe(0)
+		} finally {
+			resetLearnDecisionElmKernelForTests()
+			setLearnDecisionElmProductionKernelPath(REAL_ASSET)
+			rmSync(dir, { recursive: true, force: true })
+		}
+	}, 30_000)
+
 	it("reservation FAILURE (capacity exhausted) refuses evidence_not_reserved: zero prepare, zero start", async () => {
 		const { approvals, counters, registry } = await runControl({ toolCallId: "tc_w3rc_reserve", maxRecords: 0 })
 		expect(approvals[0]?.approved).toBe(false)
