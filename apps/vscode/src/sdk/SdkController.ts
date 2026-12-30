@@ -2053,6 +2053,7 @@ export class Controller {
 	private taskOperationFence: TaskOperationFence
 	private mode: SdkModeCoordinator
 	private mcpTools: SdkMcpCoordinator
+	private terminalExecutionMode: SdkTerminalExecutionModeCoordinator
 	private sessionAutoApprovalRebuild: SdkSessionAutoApprovalCoordinator
 
 	// ACT-CLINEMM-ELM-ARCHITECTURE01-E5-E6-CORRECTION01:
@@ -2552,6 +2553,7 @@ export class Controller {
 	 * session.
 	 */
 	private readonly reconciledBackgroundCommandJobs = new Set<string>()
+	private pendingClineAuthRetryPrompt?: string
 	private pendingStartRetry?: StartRetry
 	checkpointRestoreInput?: ExtensionState["checkpointRestoreInput"]
 

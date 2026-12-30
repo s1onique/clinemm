@@ -7,11 +7,11 @@ e6fa40d1cb93ca1a89ca32f07c32f1815f71f05aae042f4ac4025d4dd267623a  .factory/evide
 e3ef274bc000ba0c8e79fed46585aefd98b80fb634e507347c404186c9b744ba  apps/vscode/src/sdk/__tests__/alm02c1.w1.durable-preference.test.ts
 fce75670b370be2cada15c7aec1948277fc3a81b25fa76aa40b80c47559d34d2  apps/vscode/src/sdk/__tests__/alm02c1.w2.effective-activation.test.ts
 357db19bd873e8af95c5882201d9c4b6033b867df224906ca4e847917ba26e20  apps/vscode/src/sdk/__tests__/alm02c1.w3.measured-panel.test.ts
-6acd0f2841e5a732da90cb0c8b980f8acf6b841230e00a1e4f3c39cab03a6ad1  apps/vscode/src/sdk/__tests__/alm02c1.correspondence-witness.test.ts
+699137a7fa6f49bfb3e7747a504eaae29602eabe1298b19f908cf49c428cbb35  apps/vscode/src/sdk/__tests__/alm02c1.correspondence-witness.test.ts
 d353bcdc2a04594d6c5de9ad6d1af93a8bb8ef8d90e353e8ddeef441945237e4  apps/vscode/src/core/controller/state/updateSettings.ts
 6fbc8c1c8d08d733da52686c0b840e95079fb1944347ed5a417ed5c6d3bf0963  apps/vscode/src/core/storage/StateManager.ts
 74b6079762ed628782419114966973c40e4e1d1466f3c2bd684db88100adf16d  apps/vscode/src/sdk/session-auto-approval.ts
-697a1a692f85963dbd1cdf757f8756ea701b42b7ffa1adc079ed71374f7f799c  apps/vscode/src/sdk/SdkController.ts
+351e530f7f1e6ea984e86148eda3552fc8ae1e98842af228d6570bad64aa6089  apps/vscode/src/sdk/SdkController.ts
 b39672b3e8dfe215451bbb4af157a0c357e1fda738a38f3f80649714ef2b0492  apps/vscode/src/sdk/__tests__/alm02.w2.panel.test.ts
 921fa17be7c7af54d5a93b1af52b1539370b9b0b643f4cf4613dffc1e28e1b44  apps/vscode/src/sdk/__tests__/alm02.w1.global-learn.test.ts
 5d7e4850ec4baa2c216e54bae0650d266cb0222158703d6fa85b464f43fdeb56  apps/vscode/src/sdk/__tests__/alm02.w1.host-binding.test.ts

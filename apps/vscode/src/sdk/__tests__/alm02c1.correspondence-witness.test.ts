@@ -70,7 +70,7 @@ type Envelope = {
 	supportedRoute: boolean
 	backendAvailable: boolean
 	identity?: ReturnType<typeof computeLearnEnvelopeIdentity>
-	summary?: string
+	summary: string
 }
 
 function envelopeFor(seed: string, supportedRoute = true, backendAvailable = true): Envelope {
@@ -389,7 +389,7 @@ describe("ALM-02-C1 W4 — real-seam correspondence witness rows", () => {
 						applyGlobalApprovalLearningPreference: (this: unknown, enabled: boolean) => Promise<void>
 					}
 				).applyGlobalApprovalLearningPreference.call(owner2, enabled)
-			await owner2.applyGlobalApprovalLearningPreference(persisted === true)
+			await (owner2.applyGlobalApprovalLearningPreference as (enabled: boolean) => Promise<void>)(persisted === true)
 			expect(store2.isGlobalLearnEnabled()).toBe(true)
 
 			const session = "session-c1-corr-restart"
@@ -417,7 +417,7 @@ describe("ALM-02-C1 W4 — real-seam correspondence witness rows", () => {
 		store.consumePendingOverride(session)
 		await composeLearnAdmission(buildSeam(session, store, envelopeFor("p07-a")).base)
 		const second = envelopeFor("p07-b")
-		const binding = store.rebindGlobalLearnEnvelope(session, second.identity.digest, second.summary)
+		const binding = store.rebindGlobalLearnEnvelope(session, second.identity!.digest!, second.summary)
 		expect(binding).toBeDefined()
 		const composed = await composeLearnAdmission(buildSeam(session, store, second).base)
 		expect(composed.admitted).toBe(true)
@@ -545,7 +545,7 @@ describe("ALM-02-C1 W4 — real-seam correspondence witness rows", () => {
 		const session = "session-c1-corr-aba-disable"
 		store.consumePendingOverride(session)
 		const envelope = envelopeFor("n03-aba")
-		store.rebindGlobalLearnEnvelope(session, envelope.identity.digest, envelope.summary)
+		store.rebindGlobalLearnEnvelope(session, envelope.identity!.digest!, envelope.summary)
 		expect(store.getOverride(session)).toBe(LEARN_OVERRIDE)
 		store.setGlobalLearnPreference(false)
 		expect(store.getOverride(session)).toBe("none")
@@ -569,7 +569,7 @@ describe("ALM-02-C1 W4 — real-seam correspondence witness rows", () => {
 		const session = "session-c1-corr-aba-stale"
 		store.consumePendingOverride(session)
 		const envelope = envelopeFor("n09-aba")
-		store.rebindGlobalLearnEnvelope(session, envelope.identity.digest, envelope.summary)
+		store.rebindGlobalLearnEnvelope(session, envelope.identity!.digest!, envelope.summary)
 		const staleToken = store.getLearnConsentToken(session)
 		expect(staleToken).toBeDefined()
 		store.setGlobalLearnPreference(false)
@@ -612,7 +612,7 @@ describe("ALM-02-C1 W4 — real-seam correspondence witness rows", () => {
 		const session = "session-c1-corr-no-route"
 		store.consumePendingOverride(session)
 		// The real resolver returns NO identity when the route is unsupported.
-		const unsupported: Envelope = { supportedRoute: false, backendAvailable: false }
+		const unsupported: Envelope = { supportedRoute: false, backendAvailable: false, summary: "n05-no-route" }
 		const composed = await composeLearnAdmission(buildSeam(session, store, unsupported).base)
 		expect(composed.admitted).toBe(false)
 		const state = stateOf(store, session)
@@ -705,7 +705,7 @@ describe("ALM-02-C1 W4 — real-seam correspondence witness rows", () => {
 		const staleToken = store.getLearnConsentToken(session)
 		expect(staleToken).toBeDefined()
 		const second = envelopeFor("n10-b")
-		store.rebindGlobalLearnEnvelope(session, second.identity.digest, second.summary)
+		store.rebindGlobalLearnEnvelope(session, second.identity!.digest!, second.summary)
 		const seam = buildSeam(session, store, second)
 		const staleBase: ComposeLearnAdmissionArgs = {
 			...seam.base,
