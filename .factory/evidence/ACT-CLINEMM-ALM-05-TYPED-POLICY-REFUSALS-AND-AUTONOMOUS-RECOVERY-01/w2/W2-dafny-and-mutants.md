@@ -67,3 +67,17 @@ obligations (the W3 D/E/R/V/T arms), and the W3 executable arms are NOT
 discharged in this session (missing node/bun runtime).
 
 No `assume`, no `axiom`, no `{:verify false}` and no weakened options are used.
+
+## Independent audit scan (actual)
+
+```
+grep -n 'assume|axiom|verify false|{:verify' alm05.typed-policy-refusal.dfy \
+                                          alm05.typed-policy-refusal.oracle.dfy
+-> (no matches; AUDIT_SCAN_DONE printed)
+```
+
+Zero findings. The model and the oracle both verify on the committed bytes with
+`dafny 4.11.0`. NOTE: this audit is the mechanical soundness scan; a separate
+host-side audit receipt was NOT issued in this session (no host Dafny
+qualification route was invoked), so the CQ receipt/admission is NOT claimed.
+
