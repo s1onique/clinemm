@@ -1,0 +1,17 @@
+=== C4 predecessor seal verification (worktree) ===
+./w3/verify-c4-model.txt: OK
+./w4/W4-RECEIPT.md: OK
+./w4/correspondence-receipt-41200cbb.json: OK
+./w4/correspondence-receipt.json: OK
+
+=== git identity at W5 seal (pre evidence commit) ===
+4a63f242863ccf998873d9e6dba9d4effb7c63de
+51b9dbf91867266fb18d6a2bece0754418905268
+?? .factory/evidence/ACT-CLINEMM-ALM-02-C5-RECEIPT-INTEGRITY-AND-FINAL-QUALIFICATION-CLOSURE-01/w5/
+
+=== host gate receipts (task_work_ledger request_verification) ===
+repository-hygiene: verdict=verified cause=executed_check receiptId=executable-evidence:cmd_myae8za6u2xz9lvn (ledger rev 387)
+extension-typecheck: verdict=verified cause=executed_check receiptId=executable-evidence:cmd_myae94owdqm9jubh (ledger rev 391)
+
+=== host-created executable children (observed at W0 admission) ===
+repository-hygiene (executable_verification), extension-typecheck (executable_verification)
