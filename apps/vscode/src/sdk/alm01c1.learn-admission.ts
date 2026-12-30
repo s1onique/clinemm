@@ -271,6 +271,16 @@ export interface LearnAdmissionProvider {
 	 * the behaviour is byte-identical to the incumbent per-task consent flow.
 	 */
 	readonly ensureCurrentLearnBinding?: () => Promise<void>
+	/**
+	 * ACT-CLINEMM-ALM-03-C2 (W2b): host-owned fact — is Learn the SELECTED
+	 * mode for the current session (persistent global preference or an
+	 * explicit per-task Learn selection)? This is resolved SEPARATELY from
+	 * binding readiness, so the Elm kernel can distinguish "conclusively OFF"
+	 * (ordinary conserved, no Elm dependency) from "selected but unready"
+	 * (typed refusal, never an ordinary ASK fallback). Absent ⇒ the seam
+	 * treats Learn as conclusively OFF and preserves the incumbent path.
+	 */
+	readonly isLearnSelected?: () => boolean
 }
 
 export interface LearnShadowDecision {

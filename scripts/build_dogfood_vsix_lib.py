@@ -2022,6 +2022,21 @@ _ELM_KERNELS: list = [
         "vsix_sha_entry": "extension/runtime-assets/deferred-completion-barrier.js.sha256",
     },
     {
+        # ACT-CLINEMM-ALM-03-C2 (W2b): the ALM-03 learn-decision-authority Elm
+        # kernel — the authoritative Learn decision boundary. Mirrors the other
+        # kernel rows exactly; the extension pins the same `runtime-assets/`
+        # path at activation (see `apps/vscode/src/extension.ts`).
+        "name": "learn-decision-authority",
+        "build_script": "apps/vscode/elm/learn-decision-authority/scripts/build-elm.sh",
+        "source_js": "elm/learn-decision-authority/vendor/learn-decision-authority.js",
+        "source_sha": "elm/learn-decision-authority/vendor/learn-decision-authority.js.sha256",
+        "staged_dir": "runtime-assets",
+        "staged_name": "learn-decision-authority.js",
+        "staged_sha_name": "learn-decision-authority.js.sha256",
+        "vsix_entry": "extension/runtime-assets/learn-decision-authority.js",
+        "vsix_sha_entry": "extension/runtime-assets/learn-decision-authority.js.sha256",
+    },
+    {
         # ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01:
         # the Task Work Ledger transition kernel. Mirrors the other kernel rows
         # exactly; the extension pins the same `runtime-assets/` path at

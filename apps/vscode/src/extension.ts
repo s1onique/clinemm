@@ -117,6 +117,7 @@ import {
 	dumpExtensionSideHostOwnershipDiagnostic,
 	toggleHostOwnershipDiagnosticWorkspaceEnabled,
 } from "@/sdk/host-ownership-diagnostic-runtime"
+import { setLearnDecisionElmProductionKernelPath } from "@/sdk/learn-decision-authority-elm"
 import { dumpExtensionSideLifecycleClearSnapshot } from "@/sdk/lifecycle-clear-recorder-runtime-host"
 import { adoptManualIncident, captureManualIncident } from "@/sdk/manual-incident-capture"
 import {
@@ -962,6 +963,15 @@ export async function activate(context: vscode.ExtensionContext) {
 	// non-shipped source-tree path.
 	setBackgroundNotifyAuthorityElmProductionKernelPath(
 		path.join(context.extensionUri.fsPath, "runtime-assets", "background-notify-authority.js"),
+	)
+	// ACT-CLINEMM-ALM-03-C2 (W2b): pin the production kernel path for the
+	// learn-decision-authority Elm kernel (the ALM-03 authoritative Learn
+	// decision boundary). Mirrors the activation wiring of the other kernels:
+	// the loader reads the staged runtime asset, not a non-shipped source-tree
+	// path. Fail-closed: if the asset is absent the kernel reports `offline`
+	// and the seam refuses non-interactively (never an approval card).
+	setLearnDecisionElmProductionKernelPath(
+		path.join(context.extensionUri.fsPath, "runtime-assets", "learn-decision-authority.js"),
 	)
 	// ACT-CLINEMM-ELM-SEAM08.2-E3.1-PRODUCTION-CUTOVER:
 	// pin the production kernel path for the deferred-completion-

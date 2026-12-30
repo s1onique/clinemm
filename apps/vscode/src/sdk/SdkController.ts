@@ -134,6 +134,7 @@ import {
 	summarizeLearnEnvelopeScope,
 } from "./alm01c1.learn-admission"
 import { recordApprovalLearningOccurrence } from "./alm01c1.learning-telemetry"
+import { composeLearnAdmissionViaElm } from "./alm03c2.learn-decision-cutover"
 import { isBoundApprovalDecisionResponse } from "./approval-request-identity"
 import { AuthService, LogoutReason } from "./auth-service"
 // ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01 (AICE01): the
@@ -1223,6 +1224,99 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 				command: typeof learnToolInput?.command === "string" ? learnToolInput.command : undefined,
 				cwd: typeof learnToolInput?.cwd === "string" ? learnToolInput.cwd : undefined,
 			})
+			// ACT-CLINEMM-ALM-03-C2 (W2b): resolve the host-owned Learn SELECTION
+			// separately from binding readiness. `true` ⇒ the compiled Elm kernel
+			// owns the effective disposition (execute/refuse/reformulate — never a
+			// card); `false`/`undefined` ⇒ conclusively OFF or a legacy fixture
+			// without the host selection fact, so the incumbent ordinary path is
+			// conserved byte-identically with no Elm dependency.
+			const learnSelected = learnProvider.isLearnSelected === undefined ? undefined : learnProvider.isLearnSelected()
+			if (learnSelected === true) {
+				const composedViaElm = await composeLearnAdmissionViaElm({
+					provider: learnProvider,
+					shadow: {
+						kind: result.decision.kind,
+						source: result.decision.source,
+						reason: result.decision.reason,
+						refusalClasses: (result.decision as { refusalClasses?: readonly string[] }).refusalClasses,
+					},
+					hostMode: decisionHostAuthorization.mode,
+					hostMandatorySeatbelt: decisionHostAuthorization.mandatorySeatbelt === true,
+					hasExecutionPlan: result.executionPlan !== undefined,
+					sessionId: request.sessionId,
+					toolCallId: request.toolCallId,
+					subjectDigest: learnSubjectDigest,
+					learnSelected: true,
+				})
+				recordApprovalLearningOccurrence({
+					sessionId: request.sessionId ?? "",
+					toolCallId: request.toolCallId ?? "",
+					mode: decisionHostAuthorization.mode,
+					envelopeDigest: composedViaElm.envelopeDigest,
+					shadowKind: result.decision.kind,
+					shadowSource: result.decision.source,
+					shadowReason: result.decision.reason,
+					refusalClasses: (result.decision as { refusalClasses?: readonly string[] }).refusalClasses ?? [],
+					subjectDigest: learnSubjectDigest,
+					disposition: composedViaElm.admitted ? "learn_admitted" : "protected",
+					reason: composedViaElm.reason,
+					admitted: composedViaElm.admitted,
+				})
+				if (
+					composedViaElm.admitted &&
+					composedViaElm.occurrence !== undefined &&
+					composedViaElm.admissionRevalidation !== undefined
+				) {
+					const authorityGuard =
+						authorityRevalidation !== undefined && !authorityLost
+							? authorityRevalidation.captureAdmissionGuard()
+							: undefined
+					const learnGuard = composedViaElm.admissionRevalidation
+					emitV2Capture({
+						codePoint: "approval.learn-admission.v1",
+						data: {
+							occurrenceSequence: composedViaElm.occurrence.sequence,
+							envelopeDigest: composedViaElm.envelopeDigest ?? "",
+						},
+					})
+					return {
+						approved: true,
+						decision: result.decision,
+						executionPlan: result.executionPlan,
+						hostAuthorization: decisionHostAuthorization,
+						mandatorySeatbeltExecution: true,
+						admissionRevalidation: () => learnGuard() && (authorityGuard === undefined || authorityGuard()),
+						learnAdmission: {
+							admitted: true,
+							occurrenceId: composedViaElm.occurrence.occurrenceId,
+							envelopeDigest: composedViaElm.envelopeDigest ?? "",
+						},
+						learnReceivingBinding:
+							composedViaElm.authorizedCapabilityDigest === undefined
+								? undefined
+								: {
+										authorizedCapabilityDigest: composedViaElm.authorizedCapabilityDigest,
+										revalidate: () => learnGuard() && (authorityGuard === undefined || authorityGuard()),
+									},
+					}
+				}
+				// Non-execute Elm directive: typed NON-INTERACTIVE refusal. The
+				// coordinator's hard-deny short-circuit returns WITHOUT publishing
+				// any approval card; the original shadow kind/source/classes are
+				// preserved in telemetry above (never a fictitious approval).
+				return {
+					approved: false,
+					decision: {
+						kind: "deny",
+						reason: composedViaElm.reason,
+						source: result.decision.source,
+						refusalClasses: (result.decision as { refusalClasses?: readonly string[] }).refusalClasses,
+					},
+					executionPlan: result.executionPlan,
+					hostAuthorization: decisionHostAuthorization,
+					mandatorySeatbeltExecution: result.mandatorySeatbeltExecution,
+				}
+			}
 			const composed = await composeLearnAdmission({
 				provider: learnProvider,
 				shadow: {
@@ -3176,6 +3270,16 @@ export class Controller {
 					// binding. Awaitable readiness boundary on the positive
 					// discretionary path only — no operator confirmation.
 					ensureCurrentLearnBinding: () => this.ensureGlobalLearnBinding(),
+					// ACT-CLINEMM-ALM-03-C2 (W2b): host-owned SELECTION fact,
+					// resolved SEPARATELY from binding readiness. Learn is
+					// selected when the persistent global preference is on
+					// (pre-armed before task creation) or the effective
+					// override is an explicit per-task Learn selection. When
+					// false the seam conserves the incumbent ordinary path
+					// with no Elm dependency.
+					isLearnSelected: () =>
+						this.sessionAutoApproval.isGlobalLearnEnabled() ||
+						isLearnConsentSelected(this.sessionAutoApproval.getOverride(this.sessions.getActiveSession()?.sessionId)),
 				},
 			}),
 			getCwd: () => this.lastKnownWorkspaceRoot,
