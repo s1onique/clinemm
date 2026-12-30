@@ -25,8 +25,11 @@ import type {
 	AgentTool,
 } from "@cline/shared";
 import {
+	createPolicyRefusal,
 	decodePolicyRefusal,
+	HOST_POLICY_REFUSAL_REASONS,
 	formatPolicyRefusalMessage,
+	formatUnknownHostPolicyDenialMessage,
 	POLICY_REFUSAL_RECOVERY,
 	POLICY_REFUSAL_STATUS,
 	resetSdkErrorRateLimiterForTests,
@@ -105,6 +108,17 @@ async function runApprovalGatedCall(approvalResult: Record<string, unknown>): Pr
 		tools: [
 			{
 				name: "echo",
+				description: "Echo input text",
+				inputSchema: { type: "object" },
+				execute,
+			} as AgentTool,
+		],
+		// The incumbent approval-gated configuration: without this the tool is
+		// auto-approved and the approval/denial seam is never reached.
+		toolPolicies: { "*": { autoApprove: false } },
+		requestToolApproval: vi.fn(async () => approvalResult) as never,
+	});
+	await runtime.run("run the tool");
 	if (observed === undefined) throw new Error("observations not captured");
 	return { observed, execute };
 }
@@ -205,20 +219,79 @@ describe("ALM-05 typed policy refusal on the real tool-result consumer path", ()
 
 		// Fail-closed: not promoted to a trusted policy refusal.
 		expect(observed.policyRefusal).toBeUndefined();
-		// The incumbent rejection rendering is conserved (no silent reinterpretation).
+		// ACT-CLINEMM-ALM-05-C1 (R2): a TRUSTED host deny whose reason cannot be
+		// safely admitted is neither promoted to a typed refusal nor given the
+		// human-directed clarification imperative: the disposition is the
+		// truthful neutral blocked/unknown one.
 		const text = (observed.output as { error?: string }).error ?? "";
-		expect(text).toContain(TOOL_REJECTION_SUFFIX);
+		expect(text).toBe(formatUnknownHostPolicyDenialMessage());
+		expect(text).not.toContain("Clarify with user");
+		expect(text).not.toContain(TOOL_REJECTION_SUFFIX);
+		expect(text).not.toContain(USER_REJECTED_TOOL_REASON);
+		expect(text).toContain("This operation was not executed.");
+	});
+
+	it("Q05: closed SEMANTIC membership — every authoritative reason admits, invented tokens do not", () => {
+		// Every member of the authoritative closed vocabulary is admitted ...
+		for (const reason of HOST_POLICY_REFUSAL_REASONS) {
+			expect(createPolicyRefusal(reason)).toEqual({
+				status: POLICY_REFUSAL_STATUS,
+				reason,
+				executed: false,
+				recovery: POLICY_REFUSAL_RECOVERY,
+			});
+		}
+		// ... and a syntactically VALID but INVENTED token is NOT a member.
+		// A shape regex alone used to admit these (the reproduced P0-02 defect).
+		for (const invented of ["unknown_reason", "invented_reason", "totally_made_up", "not_a_real_reason"]) {
+			expect(createPolicyRefusal(invented)).toBeUndefined();
+			expect(
+				decodePolicyRefusal({
+					status: POLICY_REFUSAL_STATUS,
+					reason: invented,
+					executed: false,
+					recovery: POLICY_REFUSAL_RECOVERY,
+				}),
+			).toBeUndefined();
+		}
+		// Missing / non-token reasons fail closed too.
+		expect(createPolicyRefusal(undefined)).toBeUndefined();
+		expect(createPolicyRefusal("")).toBeUndefined();
+		expect(createPolicyRefusal(42)).toBeUndefined();
+	});
+
+	it("Q05b: an authoritative-vs-top-level reason disagreement fails closed to neutral", async () => {
+		const { observed, execute } = await runApprovalGatedCall({
+			approved: false,
+			// Top-level compatibility text disagrees with the authoritative
+			// decision reason: it may neither mint nor override the reason.
+			reason: "invented_reason",
+			decision: {
+				kind: "deny",
+				reason: "authority_not_established",
+				source: "host_policy",
+			},
+		});
+
+		// Not promoted to a trusted refusal despite the admissible decision reason.
+		expect(observed.policyRefusal).toBeUndefined();
+		expect(execute).not.toHaveBeenCalled();
+		const text = (observed.output as { error?: string }).error ?? "";
+		expect(text).toBe(formatUnknownHostPolicyDenialMessage());
+		expect(text).not.toContain("Clarify with user");
+		expect(text).not.toContain(TOOL_REJECTION_SUFFIX);
+	});
+
+	it("Q05c: an invented decision reason never becomes a trusted refusal", async () => {
+		const { observed } = await runApprovalGatedCall({
+			approved: false,
+			reason: "unknown_reason",
+			decision: { kind: "deny", reason: "unknown_reason", source: "host_policy" },
+		});
+
+		expect(observed.policyRefusal).toBeUndefined();
+		const text = (observed.output as { error?: string }).error ?? "";
+		expect(text).toBe(formatUnknownHostPolicyDenialMessage());
+		expect(text).not.toContain("Clarify with user");
 	});
 });
-
-				description: "Echo input text",
-				inputSchema: { type: "object" },
-				execute,
-			} as AgentTool,
-		],
-		requestToolApproval: vi.fn(async () => approvalResult) as never,
-	});
-	await runtime.run("run the tool");
-	if (observed === undefined) throw new Error("observations not captured");
-	return { observed, execute };
-}

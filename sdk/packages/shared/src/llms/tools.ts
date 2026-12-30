@@ -445,12 +445,48 @@ export const POLICY_REFUSAL_STATUS = "policy_refused" as const;
 export const POLICY_REFUSAL_RECOVERY = "authorized_alternative_or_report_blocker" as const;
 
 /**
- * Closed token shape for a host-established refusal reason.
+ * CLOSED SEMANTIC MEMBERSHIP of a host-established refusal reason.
  *
- * The authority keeps owning the actual reason code (e.g.
- * `authority_not_established`, `stale_owner`, `unsupported_route`). The host
- * only accepts a bounded snake_case token — free text, argv, shell strings,
- * paths and secret-bearing prose cannot cross this boundary.
+ * ACT-CLINEMM-ALM-05-C1 (R2): a token SHAPE is not membership. The closed
+ * vocabulary is the authoritative incumbent Learn refusal vocabulary, NOT a
+ * second hand-maintained parser policy: this projection is bound one-to-one
+ * to `RefusalReason` / `refusalReasonTag` in
+ * `apps/vscode/elm/learn-decision-authority/src/Domain.elm`, whose eleven
+ * tags are reproduced verbatim below. That authority stays the owner of the
+ * vocabulary; this is a read-only projection of it, and the ALM-05-C1
+ * correspondence arm proves the two agree.
+ *
+ * A syntactically valid but INVENTED token (e.g. `unknown_reason`,
+ * `invented_reason`) is NOT a member and is therefore never admitted.
+ */
+export const HOST_POLICY_REFUSAL_REASONS = [
+	"stale_owner",
+	"revoked_consent",
+	"hard_deny",
+	"explicit_prohibition",
+	"invalid_plan",
+	"unsupported_route",
+	"backend_unavailable",
+	"envelope_unbound",
+	"invalid_request",
+	"authority_not_established",
+	"evidence_not_reserved",
+] as const;
+
+/** A member of the closed authoritative refusal-reason vocabulary. */
+export type HostPolicyRefusalReason = (typeof HOST_POLICY_REFUSAL_REASONS)[number];
+
+const HOST_POLICY_REFUSAL_REASON_SET: ReadonlySet<string> = new Set<string>(
+	HOST_POLICY_REFUSAL_REASONS,
+);
+
+/**
+ * Bounded token shape — a SUPPLEMENTARY privacy bound only.
+ *
+ * It can never establish membership or provenance: it only keeps free text,
+ * argv, shell strings, paths and secret-bearing prose from crossing the
+ * boundary even if such a value were ever considered. Membership is decided
+ * by {@link HOST_POLICY_REFUSAL_REASON_SET}.
  */
 const POLICY_REFUSAL_REASON_PATTERN = /^[a-z][a-z0-9_]{2,63}$/;
 
@@ -469,9 +505,17 @@ export interface PolicyRefusal {
 	readonly recovery: typeof POLICY_REFUSAL_RECOVERY;
 }
 
-/** True only for a bounded host refusal-reason token. */
-export function isHostPolicyRefusalReason(value: unknown): value is string {
-	return typeof value === "string" && POLICY_REFUSAL_REASON_PATTERN.test(value) && value !== USER_REJECTED_TOOL_REASON;
+/**
+ * True only for a member of the CLOSED authoritative refusal-reason
+ * vocabulary (and, supplementarily, a bounded privacy-safe token).
+ */
+export function isHostPolicyRefusalReason(value: unknown): value is HostPolicyRefusalReason {
+	return (
+		typeof value === "string" &&
+		HOST_POLICY_REFUSAL_REASON_SET.has(value) &&
+		POLICY_REFUSAL_REASON_PATTERN.test(value) &&
+		value !== USER_REJECTED_TOOL_REASON
+	);
 }
 
 /**
@@ -523,6 +567,29 @@ export function formatPolicyRefusalMessage(refusal: PolicyRefusal): string {
 	return (
 		`Policy refused: ${refusal.reason}.` +
 		executedClause +
+		" Continue only with independently authorized alternatives." +
+		" If the required objective remains blocked, report its missing capability to the task owner."
+	);
+}
+
+/**
+ * Deterministic, ACTOR-NEUTRAL rendering of a TRUSTED host policy DENIAL whose
+ * reason could NOT be safely admitted (unknown, malformed, foreign or
+ * disagreeing token).
+ *
+ * ACT-CLINEMM-ALM-05-C1 (R2/P0-03): the host's own deny decision is still a
+ * policy refusal — it is not an operator decline and not a tool failure — so
+ * the human-directed `TOOL_REJECTION_SUFFIX` ("Clarify with user before
+ * proceeding.") MUST NOT be appended here: no operator is being asked. The
+ * reason is not projected (it could not be safely admitted), so the
+ * disposition is the truthful neutral "blocked / unknown" one. This function
+ * grants nothing: it is advice only.
+ */
+export function formatUnknownHostPolicyDenialMessage(): string {
+	return (
+		"Policy refused: the host declined this operation and the refusal reason" +
+		" is not a recognised policy reason token." +
+		" This operation was not executed." +
 		" Continue only with independently authorized alternatives." +
 		" If the required objective remains blocked, report its missing capability to the task owner."
 	);

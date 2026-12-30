@@ -315,6 +315,7 @@ export type {
 	ToolPolicy,
 } from "./llms/tools";
 export {
+	HOST_POLICY_REFUSAL_REASONS,
 	POLICY_REFUSAL_RECOVERY,
 	POLICY_REFUSAL_STATUS,
 	TOOL_REJECTION_SUFFIX,
@@ -323,6 +324,7 @@ export {
 	createPolicyRefusal,
 	decodePolicyRefusal,
 	formatPolicyRefusalMessage,
+	formatUnknownHostPolicyDenialMessage,
 	isHostPolicyRefusalReason,
 } from "./llms/tools";
 export type { PolicyRefusal } from "./llms/tools";

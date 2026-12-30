@@ -21,6 +21,7 @@ import type {
 	CommandExecutionPlan,
 	InternalExecutionCapability,
 	LearnReceivingBinding,
+	PolicyRefusal,
 	ToolApprovalRequest,
 	ToolApprovalResult,
 	ToolCallExecutionCapability,

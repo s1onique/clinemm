@@ -253,8 +253,10 @@ import {
 	TASK_PROVIDER_STREAM_STARTED_EVENT,
 	TOOL_REJECTION_SUFFIX,
 	TRUSTED_OBSERVATION_PRODUCERS,
+	USER_REJECTED_TOOL_REASON,
 	createPolicyRefusal,
 	formatPolicyRefusalMessage,
+	formatUnknownHostPolicyDenialMessage,
 	toProviderVisibleMessages,
 	trimNonEmpty,
 	validateBoundedObjective,
@@ -13913,13 +13915,36 @@ export class AgentRuntime {
 					// Every other denial (operator card decline, timeout,
 					// missing callback, transport failure) keeps the incumbent
 					// operator-rejection rendering byte-identically.
-					const hostPolicyRefusal =
-						approval.decision?.kind === "deny"
-							? createPolicyRefusal(approval.reason)
-							: undefined;
+					const hostDenyDecision =
+						approval.decision?.kind === "deny" ? approval.decision : undefined;
+					// A genuine OPERATOR decline keeps the incumbent rendering even
+					// when it is carried by a deny decision (source "operator" or the
+					// shared operator-rejection sentence).
+					const operatorDeclinePath =
+						hostDenyDecision !== undefined &&
+						(hostDenyDecision.source === "operator" ||
+							hostDenyDecision.reason === USER_REJECTED_TOOL_REASON);
+					// ACT-CLINEMM-ALM-05-C1 (R2): the AUTHORITATIVE reason is the host
+					// decision's OWN reason. The top-level compatibility text may not
+					// mint or override it: a present-but-disagreeing top-level value
+					// fails closed (no trusted refusal is admitted).
+					const hostDenyReasonAdmissible =
+						hostDenyDecision !== undefined &&
+						!operatorDeclinePath &&
+						(approval.reason === undefined ||
+							approval.reason === hostDenyDecision.reason);
+					const hostPolicyRefusal = hostDenyReasonAdmissible
+						? createPolicyRefusal(hostDenyDecision.reason)
+						: undefined;
 					if (hostPolicyRefusal !== undefined) {
 						policyRefusal = hostPolicyRefusal;
 						skipReason = formatPolicyRefusalMessage(hostPolicyRefusal);
+					} else if (hostDenyDecision !== undefined && !operatorDeclinePath) {
+						// Trusted host DENY whose reason cannot be safely admitted
+						// (unknown / malformed / foreign / disagreeing). Truthful
+						// neutral disposition: the human-directed clarification
+						// imperative is NOT appended, because no operator is asked.
+						skipReason = formatUnknownHostPolicyDenialMessage();
 					} else {
 						// R3 (upstream approval-cardinality contract): the rejection
 						// marker lets the consumer recognise a rejection row. It is
