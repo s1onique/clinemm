@@ -189,6 +189,21 @@ lemma NoApprovalReuse(o: TraceOccurrence)
 {
 }
 
+/** The exported per-row relation is NOT disconnected from the observed start:
+ *  holding it MEANS the observed starts are bounded by the permitted starts.
+ *  (Non-vacuity obligation: a bound that is always true is not a relation.) */
+lemma StartsWithinBoundIsTheBound(o: TraceOccurrence)
+  ensures StartsWithinBound(o) ==> o.observedStarts <= PermittedStarts(o)
+{
+}
+
+/** The trace-level relation implies the per-row aggregate bound. */
+lemma TraceInBoundImpliesBound(t: seq<TraceOccurrence>)
+  requires TraceInBound(t)
+  ensures forall i :: 0 <= i < |t| ==> t[i].observedStarts <= PermittedStarts(t[i])
+{
+}
+
 /** A carded start can only be licensed through the human-confirmed path. */
 lemma CardedStartRequiresPositiveApproval(o: TraceOccurrence)
   requires o.cardPublished && PermittedStarts(o) >= 1
