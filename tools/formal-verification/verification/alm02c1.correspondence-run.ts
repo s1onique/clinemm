@@ -19,10 +19,14 @@ import { join } from "node:path";
 
 const ROOT = process.cwd();
 const VERIFICATION = join(ROOT, "tools/formal-verification/verification");
-const MANIFEST_PATH = join(VERIFICATION, "alm02c1.correspondence.manifest.json");
+const MANIFEST_PATH = join(
+	VERIFICATION,
+	"alm02c1.correspondence.manifest.json",
+);
 const ORACLE_PATH = join(VERIFICATION, "alm02c1.correspondence-harness.dfy");
 const MODEL_PATH = join(VERIFICATION, "alm02c1.global-learn-activation.dfy");
-const WITNESS_REL = "apps/vscode/src/sdk/__tests__/alm02c1.correspondence-witness.test.ts";
+const WITNESS_REL =
+	"apps/vscode/src/sdk/__tests__/alm02c1.correspondence-witness.test.ts";
 const WITNESS_PATH = join(ROOT, WITNESS_REL);
 const RUNNER_PATH = join(VERIFICATION, "alm02c1.correspondence-run.ts");
 
@@ -112,7 +116,11 @@ function hasDuplicateJsonProperty(raw: string): boolean {
 	return new Set(keys).size !== keys.length;
 }
 
-function runOracle(): { rows: Map<string, OracleRow>; problems: string[]; exitCode: number } {
+function runOracle(): {
+	rows: Map<string, OracleRow>;
+	problems: string[];
+	exitCode: number;
+} {
 	const problems: string[] = [];
 	const proc = spawnSync("dafny", ["run", "--target:py", ORACLE_PATH], {
 		encoding: "utf-8",
@@ -155,11 +163,21 @@ interface CapturedEmission {
 	raw: string;
 }
 
-function runCapture(): { emissions: CapturedEmission[]; exitCode: number; problems: string[] } {
+function runCapture(): {
+	emissions: CapturedEmission[];
+	exitCode: number;
+	problems: string[];
+} {
 	const problems: string[] = [];
 	const proc = spawnSync(
 		process.execPath,
-		["run", "--cwd", join(ROOT, "apps/vscode"), "test:vitest", "src/sdk/__tests__/alm02c1.correspondence-witness.test.ts"],
+		[
+			"run",
+			"--cwd",
+			join(ROOT, "apps/vscode"),
+			"test:vitest",
+			"src/sdk/__tests__/alm02c1.correspondence-witness.test.ts",
+		],
 		{ encoding: "utf-8", maxBuffer: 128 * 1024 * 1024 },
 	);
 	const exitCode = proc.status ?? -1;
@@ -247,23 +265,29 @@ function evaluate(
 		if (!observed.has(key)) return { ok: false, cause: `missing_row:${key}` };
 	}
 	for (const key of observed.keys()) {
-		if (!manifest.eRoster.includes(key)) return { ok: false, cause: `extra_row:${key}` };
+		if (!manifest.eRoster.includes(key))
+			return { ok: false, cause: `extra_row:${key}` };
 	}
 
 	// E — exact equality over the declared E fields.
 	for (const key of manifest.eRoster) {
 		const o = oracle.get(key);
 		const r = observed.get(key);
-		if (o === undefined) return { ok: false, cause: `oracle_missing_key:${key}` };
+		if (o === undefined)
+			return { ok: false, cause: `oracle_missing_key:${key}` };
 		if (r === undefined) return { ok: false, cause: `missing_row:${key}` };
-		if (r.override !== o.override) return { ok: false, cause: `e_override_mismatch:${key}` };
-		if (r.binding !== o.binding) return { ok: false, cause: `e_binding_mismatch:${key}` };
-		if (r.learnAdmitted !== o.learnAdmitted) return { ok: false, cause: `e_admission_mismatch:${key}` };
+		if (r.override !== o.override)
+			return { ok: false, cause: `e_override_mismatch:${key}` };
+		if (r.binding !== o.binding)
+			return { ok: false, cause: `e_binding_mismatch:${key}` };
+		if (r.learnAdmitted !== o.learnAdmitted)
+			return { ok: false, cause: `e_admission_mismatch:${key}` };
 	}
 
 	// V — runtime relations over the observed rows.
 	for (const row of observed.values()) {
-		if (row.starts > 1) return { ok: false, cause: `v_at_most_once:${row.key}` };
+		if (row.starts > 1)
+			return { ok: false, cause: `v_at_most_once:${row.key}` };
 		if (row.learnAdmitted && row.starts !== 1) {
 			return { ok: false, cause: `v1_admitted_conservation:${row.key}` };
 		}
@@ -273,7 +297,8 @@ function evaluate(
 	}
 	const ordinary = observed.get(ORDINARY_ALL_KEY);
 	const learn = observed.get(GLOBAL_LEARN_KEY);
-	if (ordinary === undefined || learn === undefined) return { ok: false, cause: "missing_row:F01" };
+	if (ordinary === undefined || learn === undefined)
+		return { ok: false, cause: "missing_row:F01" };
 	if (!(ordinary.override === "all" && ordinary.learnAdmitted === false)) {
 		return { ok: false, cause: "v3_paired_f01_identity" };
 	}
@@ -282,7 +307,8 @@ function evaluate(
 	}
 	const notPromoted = observed.get("N14.active-enable-not-promoted");
 	const disabled = observed.get("P05.disable");
-	if (notPromoted === undefined || disabled === undefined) return { ok: false, cause: "missing_row:V4" };
+	if (notPromoted === undefined || disabled === undefined)
+		return { ok: false, cause: "missing_row:V4" };
 	if (!(notPromoted.override === "all" && notPromoted.binding === false)) {
 		return { ok: false, cause: "v4_state_identity" };
 	}
@@ -353,7 +379,8 @@ function buildControls(emissions: CapturedEmission[]): ControlSpec[] {
 				...emissions,
 				{
 					key: "U01.enabled-task1",
-					raw: emissions.find((e) => e.key === "U01.enabled-task1")?.raw ?? "{}",
+					raw:
+						emissions.find((e) => e.key === "U01.enabled-task1")?.raw ?? "{}",
 				},
 			],
 		},
@@ -361,7 +388,9 @@ function buildControls(emissions: CapturedEmission[]): ControlSpec[] {
 			id: "duplicate_json_property",
 			expected: "duplicate_json_property",
 			emissions: emissions.map((e) =>
-				e.key === "U01.enabled-task1" ? { key: e.key, raw: `${e.raw.slice(0, -1)},"seam":"dup"}` } : e,
+				e.key === "U01.enabled-task1"
+					? { key: e.key, raw: `${e.raw.slice(0, -1)},"seam":"dup"}` }
+					: e,
 			),
 		},
 		{
@@ -383,10 +412,16 @@ function buildControls(emissions: CapturedEmission[]): ControlSpec[] {
 			expected: "e_admission_mismatch:F01.global-learn",
 			emissions: emissions.map((e) => {
 				if (e.key === ORDINARY_ALL_KEY) {
-					return { key: e.key, raw: e.raw.replace('"learnAdmitted":false', '"learnAdmitted":true') };
+					return {
+						key: e.key,
+						raw: e.raw.replace('"learnAdmitted":false', '"learnAdmitted":true'),
+					};
 				}
 				if (e.key === GLOBAL_LEARN_KEY) {
-					return { key: e.key, raw: e.raw.replace('"learnAdmitted":true', '"learnAdmitted":false') };
+					return {
+						key: e.key,
+						raw: e.raw.replace('"learnAdmitted":true', '"learnAdmitted":false'),
+					};
 				}
 				return e;
 			}),
@@ -413,7 +448,9 @@ function buildControls(emissions: CapturedEmission[]): ControlSpec[] {
 			id: "swapped_start_identity",
 			expected: "v1_admitted_conservation:F01.global-learn",
 			emissions: emissions.map((e) =>
-				e.key === GLOBAL_LEARN_KEY ? { key: e.key, raw: e.raw.replace('"starts":1', '"starts":0') } : e,
+				e.key === GLOBAL_LEARN_KEY
+					? { key: e.key, raw: e.raw.replace('"starts":1', '"starts":0') }
+					: e,
 			),
 		},
 		{
@@ -497,16 +534,23 @@ interface Receipt {
 		withGuardRestored: { ok: boolean; cause: string };
 		necessityDemonstrated: boolean;
 	};
-	receiptBinding: { current: { ok: boolean; cause: string }; foreign: { ok: boolean; cause: string } };
+	receiptBinding: {
+		current: { ok: boolean; cause: string };
+		foreign: { ok: boolean; cause: string };
+	};
 	receiptDigest: string;
 }
 
 function computeSubject() {
 	const files: Record<string, string> = {
-		"tools/formal-verification/verification/alm02c1.correspondence-harness.dfy": sha256(ORACLE_PATH),
-		"tools/formal-verification/verification/alm02c1.global-learn-activation.dfy": sha256(MODEL_PATH),
-		"tools/formal-verification/verification/alm02c1.correspondence.manifest.json": sha256(MANIFEST_PATH),
-		"tools/formal-verification/verification/alm02c1.correspondence-run.ts": sha256(RUNNER_PATH),
+		"tools/formal-verification/verification/alm02c1.correspondence-harness.dfy":
+			sha256(ORACLE_PATH),
+		"tools/formal-verification/verification/alm02c1.global-learn-activation.dfy":
+			sha256(MODEL_PATH),
+		"tools/formal-verification/verification/alm02c1.correspondence.manifest.json":
+			sha256(MANIFEST_PATH),
+		"tools/formal-verification/verification/alm02c1.correspondence-run.ts":
+			sha256(RUNNER_PATH),
 		[WITNESS_REL]: sha256(WITNESS_PATH),
 	};
 	return {
@@ -527,35 +571,47 @@ function verifyReceiptBinding(
 	subject: ReturnType<typeof computeSubject>,
 ): { ok: boolean; cause: string } {
 	if (receipt.runId !== runId) return { ok: false, cause: "foreign_receipt" };
-	if (receipt.subject.head !== subject.head || receipt.subject.tree !== subject.tree) {
+	if (
+		receipt.subject.head !== subject.head ||
+		receipt.subject.tree !== subject.tree
+	) {
 		return { ok: false, cause: "foreign_receipt" };
 	}
 	for (const [path, digest] of Object.entries(subject.files)) {
-		if (receipt.subject.files[path] !== digest) return { ok: false, cause: "foreign_receipt" };
+		if (receipt.subject.files[path] !== digest)
+			return { ok: false, cause: "foreign_receipt" };
 	}
-	if (digestOf(receipt) !== receipt.receiptDigest) return { ok: false, cause: "foreign_receipt" };
+	if (digestOf(receipt) !== receipt.receiptDigest)
+		return { ok: false, cause: "foreign_receipt" };
 	return { ok: true, cause: "receipt_bound" };
 }
 
 function main() {
 	const receiptArgIndex = process.argv.indexOf("--receipt");
-	const receiptPath = receiptArgIndex >= 0 ? process.argv[receiptArgIndex + 1] : undefined;
+	const receiptPath =
+		receiptArgIndex >= 0 ? process.argv[receiptArgIndex + 1] : undefined;
 
 	const oracle = runOracle();
 	const capture = runCapture();
 	const problems = [...oracle.problems, ...capture.problems];
 
 	for (const key of oracle.rows.keys()) {
-		if (!manifest.eRoster.includes(key)) problems.push(`oracle_extra_key:${key}`);
+		if (!manifest.eRoster.includes(key))
+			problems.push(`oracle_extra_key:${key}`);
 	}
 	for (const key of manifest.eRoster) {
-		if (!oracle.rows.has(key)) problems.push(`oracle_missing_roster_key:${key}`);
+		if (!oracle.rows.has(key))
+			problems.push(`oracle_missing_roster_key:${key}`);
 	}
 
 	const normal = evaluate(capture.emissions, oracle.rows, capture.exitCode);
 	const controls: ControlResult[] = [];
 	for (const control of buildControls(capture.emissions)) {
-		const verdict = evaluate(control.emissions, oracle.rows, control.exitCode ?? capture.exitCode);
+		const verdict = evaluate(
+			control.emissions,
+			oracle.rows,
+			control.exitCode ?? capture.exitCode,
+		);
 		controls.push({
 			id: control.id,
 			expectedCause: control.expected,
@@ -569,7 +625,9 @@ function main() {
 		(c) => c.id === manifest.guardNecessityAblation.expectedSurvivorControl,
 	);
 	const ablated = dupControl
-		? evaluate(dupControl.emissions, oracle.rows, capture.exitCode, { duplicatePropertyGuard: false })
+		? evaluate(dupControl.emissions, oracle.rows, capture.exitCode, {
+				duplicatePropertyGuard: false,
+			})
 		: { ok: false, cause: "control_missing" };
 	const restored = dupControl
 		? evaluate(dupControl.emissions, oracle.rows, capture.exitCode)
@@ -593,7 +651,10 @@ function main() {
 			withGuardRestored: restored,
 			necessityDemonstrated: ablated.ok === true && restored.ok === false,
 		},
-		receiptBinding: { current: { ok: false, cause: "unbound" }, foreign: { ok: false, cause: "unbound" } },
+		receiptBinding: {
+			current: { ok: false, cause: "unbound" },
+			foreign: { ok: false, cause: "unbound" },
+		},
 		receiptDigest: "",
 	};
 	draft.receiptDigest = digestOf(draft);
@@ -609,7 +670,8 @@ function main() {
 		expectedCause: "foreign_receipt",
 		observedCause: foreignBinding.cause,
 		rejected: foreignBinding.ok === false,
-		ok: foreignBinding.ok === false && foreignBinding.cause === "foreign_receipt",
+		ok:
+			foreignBinding.ok === false && foreignBinding.cause === "foreign_receipt",
 	});
 	draft.receiptBinding = { current: currentBinding, foreign: foreignBinding };
 	draft.receiptDigest = digestOf(draft);
@@ -623,7 +685,8 @@ function main() {
 	console.log(
 		JSON.stringify(
 			{
-				manifest: "tools/formal-verification/verification/alm02c1.correspondence.manifest.json",
+				manifest:
+					"tools/formal-verification/verification/alm02c1.correspondence.manifest.json",
 				runId,
 				subject,
 				oracleKeys: oracle.rows.size,
@@ -633,7 +696,11 @@ function main() {
 				normal,
 				controls,
 				ablation: draft.ablation,
-				receiptBinding: { current: currentBinding, foreign: foreignBinding, final: finalBinding },
+				receiptBinding: {
+					current: currentBinding,
+					foreign: foreignBinding,
+					final: finalBinding,
+				},
 				receiptDigest: draft.receiptDigest,
 			},
 			null,

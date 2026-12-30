@@ -779,7 +779,11 @@ describe("ALM-02 W2 — global persistent Learn lifecycle panel", () => {
 		expect(run.observed.admissions).toBe(0)
 		// The persistent preference survives an unsupported/unavailable state.
 		expect(seam.store.isGlobalLearnEnabled()).toBe(true)
-		expect(seam.store.getOverride(TASK_A)).toBe(LEARN_OVERRIDE)
+		// C1 (P0-E): an unavailable backend never acquires implicit ALL. The
+		// preference stays selected, but the effective override is "none"
+		// (applicability not established) rather than a Learn binding.
+		expect(seam.store.getOverride(TASK_A)).toBe("none")
+		expect(seam.store.getLearnEnvelopeBinding(TASK_A)).toBeUndefined()
 		emitRow("N05.no-backend", {
 			override: seam.store.getOverride(TASK_A),
 			binding: seam.store.getLearnEnvelopeBinding(TASK_A) !== undefined,
