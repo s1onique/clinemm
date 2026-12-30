@@ -76,6 +76,15 @@ export function projectRow(raw: unknown): AdmittedTraceInput {
 	const order = r.order as Record<string, unknown>;
 	const decisionKind =
 		r.decisionKind === null ? null : str(r.decisionKind, "decisionKind", key);
+	// Strict enum: an unknown verdict must be rejected, never coerced to "not allow".
+	if (
+		decisionKind !== null &&
+		decisionKind !== "allow" &&
+		decisionKind !== "ask"
+	)
+		fail(`row ${key}: decisionKind is not an allowed verdict`);
+	// Strict type: the declared delivery marker must be a boolean (no coercion).
+	bool(r.deliveredMarker, "deliveredMarker", key);
 	const learnDisposition =
 		r.learnDisposition === undefined || r.learnDisposition === null
 			? null
