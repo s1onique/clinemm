@@ -1,0 +1,442 @@
+{
+  "rows": [
+    {
+      "rowId": "SYN-foreign",
+      "label": "foreign transition identity",
+      "transition": "synthetic_tamper",
+      "outcomeKind": "synthetic",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c6",
+        "taskId": "task-iwad-c6",
+        "revision": 1,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "other-session:1:initialize",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "unique",
+        "itemId": "root"
+      }
+    },
+    {
+      "rowId": "SYN-null",
+      "label": "identity variant SYN-null",
+      "transition": "synthetic_tamper",
+      "outcomeKind": "synthetic",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c6",
+        "taskId": "task-iwad-c6",
+        "revision": 1,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": null,
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "unique",
+        "itemId": "root"
+      }
+    },
+    {
+      "rowId": "SYN-bare",
+      "label": "identity variant SYN-bare",
+      "transition": "synthetic_tamper",
+      "outcomeKind": "synthetic",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c6",
+        "taskId": "task-iwad-c6",
+        "revision": 1,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "initialize",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "unique",
+        "itemId": "root"
+      }
+    },
+    {
+      "rowId": "SYN-wrongrev",
+      "label": "identity variant SYN-wrongrev",
+      "transition": "synthetic_tamper",
+      "outcomeKind": "synthetic",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c6",
+        "taskId": "task-iwad-c6",
+        "revision": 1,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "session-iwad-c6:2:initialize",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "unique",
+        "itemId": "root"
+      }
+    },
+    {
+      "rowId": "SYN-suffix",
+      "label": "identity variant SYN-suffix",
+      "transition": "synthetic_tamper",
+      "outcomeKind": "synthetic",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c6",
+        "taskId": "task-iwad-c6",
+        "revision": 1,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "session-iwad-c6:1:initialize:extra",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "unique",
+        "itemId": "root"
+      }
+    },
+    {
+      "rowId": "SYN-restore",
+      "label": "identity variant SYN-restore",
+      "transition": "synthetic_tamper",
+      "outcomeKind": "synthetic",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c6",
+        "taskId": "task-iwad-c6",
+        "revision": 1,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "session-iwad-c6:1:restore_snapshot",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "unique",
+        "itemId": "root"
+      }
+    },
+    {
+      "rowId": "SYN-empty",
+      "label": "identity variant SYN-empty",
+      "transition": "synthetic_tamper",
+      "outcomeKind": "synthetic",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c6",
+        "taskId": "task-iwad-c6",
+        "revision": 1,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "unique",
+        "itemId": "root"
+      }
+    },
+    {
+      "rowId": "SYN-nonroot-inprogress",
+      "label": "non-root in_progress item",
+      "transition": "synthetic_tamper",
+      "outcomeKind": "synthetic",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c6",
+        "taskId": "task-iwad-c6",
+        "revision": 1,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "session-iwad-c6:1:initialize",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          },
+          {
+            "itemId": "spec-x",
+            "parentItemId": "root",
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "ambiguous",
+        "eligible": 2
+      }
+    },
+    {
+      "rowId": "SYN-duplicate-root",
+      "label": "two root identities",
+      "transition": "synthetic_tamper",
+      "outcomeKind": "synthetic",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c6",
+        "taskId": "task-iwad-c6",
+        "revision": 1,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "session-iwad-c6:1:initialize",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          },
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "ambiguous",
+        "eligible": 2
+      }
+    },
+    {
+      "rowId": "SYN-tampered-session",
+      "label": "tampered sessionId",
+      "transition": "synthetic_tamper",
+      "outcomeKind": "synthetic",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "attacker-session",
+        "taskId": "task-iwad-c6",
+        "revision": 1,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "session-iwad-c6:1:initialize",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "unique",
+        "itemId": "root"
+      }
+    }
+  ]
+}

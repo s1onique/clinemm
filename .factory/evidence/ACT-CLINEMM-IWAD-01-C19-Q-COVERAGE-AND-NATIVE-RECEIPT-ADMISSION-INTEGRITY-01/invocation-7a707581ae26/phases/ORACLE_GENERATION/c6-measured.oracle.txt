@@ -1,0 +1,17 @@
+IWAD01C6_ORACLE_ROWS_BEGIN
+IWAD01C6|id=R1|genuine=true|sel=unique|item=root
+IWAD01C6|id=R2|genuine=true|sel=ambiguous|eligible=3
+IWAD01C6|id=R3|genuine=false|sel=unique|item=root
+IWAD01C6|id=R4|genuine=false|sel=unique|item=root
+IWAD01C6|id=R5|genuine=false|sel=unique|item=root
+IWAD01C6|id=R6a|genuine=false|sel=unique|item=root
+IWAD01C6|id=R6b|genuine=false|sel=unique|item=root
+IWAD01C6|id=R6c-expiry|genuine=false|sel=unique|item=root
+IWAD01C6|id=R6c-renewal|genuine=false|sel=unique|item=root
+IWAD01C6|id=R7a|genuine=false|sel=unique|item=root
+IWAD01C6|id=R7b|genuine=false|sel=unique|item=root
+IWAD01C6|id=R8a|genuine=true|sel=ambiguous|eligible=2
+IWAD01C6|id=R8b|genuine=true|sel=ambiguous|eligible=2
+IWAD01C6|id=R8c|genuine=false|sel=no_eligible_candidate
+IWAD01C6|id=R8d|genuine=false|sel=no_eligible_candidate
+IWAD01C6_ORACLE_ROWS_END

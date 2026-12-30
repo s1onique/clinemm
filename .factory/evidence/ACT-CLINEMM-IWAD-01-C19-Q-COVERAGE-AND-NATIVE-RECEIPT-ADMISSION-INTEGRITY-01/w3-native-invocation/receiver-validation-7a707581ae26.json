@@ -1,0 +1,107 @@
+{
+  "act": "ACT-CLINEMM-IWAD-01-C19-Q-COVERAGE-AND-NATIVE-RECEIPT-ADMISSION-INTEGRITY-01",
+  "label": "W3_INDEPENDENT_RECEIVER_VALIDATION_ACTUAL_ARTIFACTS",
+  "invocationRoot": ".factory/evidence/ACT-CLINEMM-IWAD-01-C19-Q-COVERAGE-AND-NATIVE-RECEIPT-ADMISSION-INTEGRITY-01/invocation-7a707581ae26",
+  "executionSubject": {
+    "commit": "7a707581ae26100357c42f4ff5af595341964cbd",
+    "tree": "f89165e71518742fd6f047ac6de547488e69d4b1"
+  },
+  "receiptSha256": "1f8ab65f312e1c3cf298cceb4c9274a52233bb5899d356787b222d54be678522",
+  "receiptAct": "ACT-CLINEMM-IWAD-01-C19-Q-COVERAGE-AND-NATIVE-RECEIPT-ADMISSION-INTEGRITY-01",
+  "receiptExecutionOwnerAct": "ACT-CLINEMM-IWAD-01-C19-Q-COVERAGE-AND-NATIVE-RECEIPT-ADMISSION-INTEGRITY-01",
+  "receiptVerdict": "COMPOSED_INCOMPLETE",
+  "receiptVerdictReasons": [],
+  "finalComposedQualificationStatus": "INCOMPLETE",
+  "phaseStatuses": [
+    "MODEL_VERIFY_AUDIT:PASS:4",
+    "ORACLE_GENERATION:PASS:14",
+    "CORRESPONDENCE_WITNESS:PASS:5",
+    "ADVERSE:NOT_EXECUTED:0"
+  ],
+  "receiverParseError": null,
+  "receiverAcceptanceValid": false,
+  "receiverAcceptanceReasons": [
+    "ARTIFACT_DECLARED_FILE_ABSENT:ORACLE_GENERATION:c6-measured-rows.json",
+    "ARTIFACT_DECLARED_FILE_ABSENT:ORACLE_GENERATION:c6-supplemental-rows.json",
+    "ARTIFACT_DECLARED_FILE_ABSENT:ORACLE_GENERATION:c15-runtime-corpus.json",
+    "COMPOSED_AGGREGATION_NOT_PASS:PHASE_NOT_PASS:ADVERSE:NOT_EXECUTED",
+    "ORACLE_RAW_ROWS_ABSENT:c6-measured-rows.json",
+    "ORACLE_RAW_ROWS_ABSENT:c6-supplemental-rows.json",
+    "ORACLE_RAW_ROWS_ABSENT:c15-runtime-corpus.json",
+    "CORRESPONDENCE_C7_CORPUS_DIGEST",
+    "CORRESPONDENCE_C7_SUPPLEMENTAL_DIGEST",
+    "CORRESPONDENCE_C15_CORPUS_DIGEST",
+    "FINAL_VERDICT_NOT_PASS:INCOMPLETE",
+    "FINAL_VERDICT_REASONS_PRESENT",
+    "RECEIPT_VERDICT_NOT_COMPOSED_PASS:COMPOSED_INCOMPLETE"
+  ],
+  "unexpectedReasons": [
+    "ARTIFACT_DECLARED_FILE_ABSENT:ORACLE_GENERATION:c6-measured-rows.json",
+    "ARTIFACT_DECLARED_FILE_ABSENT:ORACLE_GENERATION:c6-supplemental-rows.json",
+    "ARTIFACT_DECLARED_FILE_ABSENT:ORACLE_GENERATION:c15-runtime-corpus.json",
+    "COMPOSED_AGGREGATION_NOT_PASS:PHASE_NOT_PASS:ADVERSE:NOT_EXECUTED",
+    "ORACLE_RAW_ROWS_ABSENT:c6-measured-rows.json",
+    "ORACLE_RAW_ROWS_ABSENT:c6-supplemental-rows.json",
+    "ORACLE_RAW_ROWS_ABSENT:c15-runtime-corpus.json",
+    "CORRESPONDENCE_C7_CORPUS_DIGEST",
+    "CORRESPONDENCE_C7_SUPPLEMENTAL_DIGEST",
+    "CORRESPONDENCE_C15_CORPUS_DIGEST",
+    "FINAL_VERDICT_NOT_PASS:INCOMPLETE",
+    "FINAL_VERDICT_REASONS_PRESENT",
+    "RECEIPT_VERDICT_NOT_COMPOSED_PASS:COMPOSED_INCOMPLETE"
+  ],
+  "independentObservations": {
+    "oracleBuildVerifiedCounts": {
+      "c6-measured": 2,
+      "c6-supplemental": 2,
+      "c7-f4": 6,
+      "c15-runtime": 1
+    },
+    "oracleBuildErrorCounts": {
+      "c6-measured": 0,
+      "c6-supplemental": 0,
+      "c7-f4": 0,
+      "c15-runtime": 0
+    },
+    "oracleRowLines": {
+      "c6-measured": 17,
+      "c6-supplemental": 12,
+      "c7-f4": 12,
+      "c15-runtime": 23
+    },
+    "correspondenceQRowsMet": 12,
+    "correspondenceQRowsUnmet": [],
+    "f4": {
+      "modelLevel": true,
+      "productionCaptureClaim": false,
+      "rowCount": 10,
+      "ids": [
+        "F4A-MATCH",
+        "F4B-REFUSED",
+        "F4B-DUPLICATE",
+        "F4C-FOREIGN-BIND",
+        "F4C-STALE-ACTIVATION",
+        "F4C-OUTCOME-MISMATCH",
+        "F4C-READBACK-MISMATCH",
+        "F4C-REVISION-MISMATCH",
+        "F4C-WRONG-CANDIDATE",
+        "F4D-ALREADY-OWNED"
+      ],
+      "rows": [
+        "F4ROW|id=F4A-MATCH|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:root|outcomeRev=2|readbackRev=2|credited=owner:root|attempted=true|admits=true",
+        "F4ROW|id=F4B-REFUSED|proposed=root|outcomeOwner=none|readbackOwner=none|outcomeRev=1|readbackRev=1|credited=none|attempted=true|admits=false",
+        "F4ROW|id=F4B-DUPLICATE|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:root|outcomeRev=2|readbackRev=2|credited=none|attempted=true|admits=false",
+        "F4ROW|id=F4C-FOREIGN-BIND|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:root|outcomeRev=2|readbackRev=2|credited=none|attempted=true|admits=false",
+        "F4ROW|id=F4C-STALE-ACTIVATION|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:root|outcomeRev=2|readbackRev=2|credited=none|attempted=true|admits=false",
+        "F4ROW|id=F4C-OUTCOME-MISMATCH|proposed=root|outcomeOwner=owner:spec-a|readbackOwner=owner:root|outcomeRev=2|readbackRev=2|credited=none|attempted=true|admits=false",
+        "F4ROW|id=F4C-READBACK-MISMATCH|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:spec-a|outcomeRev=2|readbackRev=2|credited=none|attempted=true|admits=false",
+        "F4ROW|id=F4C-REVISION-MISMATCH|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:root|outcomeRev=3|readbackRev=2|credited=none|attempted=true|admits=false",
+        "F4ROW|id=F4C-WRONG-CANDIDATE|proposed=spec-a|outcomeOwner=owner:spec-a|readbackOwner=owner:spec-a|outcomeRev=2|readbackRev=2|credited=none|attempted=true|admits=false",
+        "F4ROW|id=F4D-ALREADY-OWNED|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:root|outcomeRev=2|readbackRev=2|credited=owner:root|attempted=true|admits=true"
+      ]
+    }
+  },
+  "acceptanceRefused": true,
+  "refusalIsAdverseOnly": false,
+  "registeredRosterEvidenceViewOk": true
+}

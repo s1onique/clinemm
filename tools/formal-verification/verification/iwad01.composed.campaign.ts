@@ -1504,6 +1504,13 @@ export function runIwad01OracleGenerationPhase(ctx: Iwad01CampaignContext): Iwad
 		if (run.timedOut) failures.push(`ORACLE_WITNESS_TIMED_OUT:${w.tag}`);
 		if (run.exit !== 0) failures.push(`ORACLE_WITNESS_NONZERO_EXIT:${w.tag}:${String(run.exit)}`);
 		if (!existsSync(w.out)) failures.push(`ORACLE_RAW_ROWS_ABSENT:${w.tag}`);
+		// C19 P1 — the freshly exported raw rows document is DECLARED as an
+		// artifact of this phase. The incumbent witness writes it through its own
+		// export env var; without this declaration the receipt artifact roster
+		// omitted the raw corpus and the receiver refused the real receipt with
+		// ARTIFACT_DECLARED_FILE_ABSENT / ORACLE_RAW_ROWS_ABSENT /
+		// CORRESPONDENCE_*_CORPUS_DIGEST even though the bytes existed.
+		else push(w.out.split("/").pop() as string, readFileSync(w.out, "utf8"));
 		if (!existsSync(w.vitestJson)) failures.push(`ORACLE_WITNESS_RESULT_ABSENT:${w.tag}`);
 		else push(`${w.tag}.vitest.json`, readFileSync(w.vitestJson, "utf8"));
 	}

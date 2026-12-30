@@ -1,0 +1,41 @@
+{
+  "phaseId": "MODEL_VERIFY_AUDIT",
+  "models": {
+    "c6": {
+      "model": "tools/formal-verification/verification/iwad01c6.initial-allocation-correspondence.dfy",
+      "sha256": "77c7f6d33ef1bb348d16302c7f6403ea31557e938e83018a58a263f83a7a6a4d",
+      "verified": 54,
+      "errors": 0,
+      "timeouts": 0,
+      "verifyExit": 0,
+      "auditExit": 0,
+      "auditFindings": 0
+    },
+    "c7": {
+      "model": "tools/formal-verification/verification/iwad01c7.commit-identity-binding.dfy",
+      "sha256": "8d5ef53221dc08f119c6ad128e28c2bcda5373c526d70c506a858d911b64a48c",
+      "verified": 22,
+      "errors": 0,
+      "timeouts": 0,
+      "verifyExit": 0,
+      "auditExit": 0,
+      "auditFindings": 0
+    }
+  },
+  "expected": {
+    "c6": {
+      "model": "tools/formal-verification/verification/iwad01c6.initial-allocation-correspondence.dfy",
+      "verified": 54,
+      "errors": 0,
+      "auditFindings": 0
+    },
+    "c7": {
+      "model": "tools/formal-verification/verification/iwad01c7.commit-identity-binding.dfy",
+      "verified": 22,
+      "errors": 0,
+      "auditFindings": 0
+    }
+  },
+  "failures": [],
+  "status": "PASS"
+}

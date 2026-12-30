@@ -1,0 +1,482 @@
+{
+  "schema": "iwad01c14.runtime.comparison.receipt.v1",
+  "verdict": "GREEN",
+  "declaredRoster": [
+    "R-F4A-P1",
+    "R-F4A-P2",
+    "R-F4C-bind",
+    "R-F4D-owned",
+    "R-N1",
+    "R-N2",
+    "R-F4B-refusal",
+    "R-F4B-repeat-same-round",
+    "R-F4B-repeat-next-round",
+    "R-F4B-positive-replay",
+    "R-F4C-independent-bindings",
+    "R-F4C-stale-foreign",
+    "R-F4C-cancel"
+  ],
+  "declaredSyntheticRoster": [
+    "R-F4CQ-absent-binding",
+    "R-F4CQ-foreign-binding",
+    "R-F4CQ-stale-binding",
+    "R-F4CQ-wrong-proposed",
+    "R-F4CQ-outcome-owner-mismatch",
+    "R-F4CQ-readback-owner-mismatch",
+    "R-F4CQ-readback-revision-mismatch",
+    "R-F4CQ-refused-vs-committed"
+  ],
+  "corpusSha256": "da041ed5103475c1b5680eace79082ca9a0c551683ed94cc20ca6453c73d0a21",
+  "oracleSha256": "ddc6bd8435d5c1652dd7e1622820b07624223bd2b75277c5e36e48a77a68b2fb",
+  "rowCount": 13,
+  "perRow": [
+    {
+      "rowId": "R-F4A-P1",
+      "modeled": {
+        "id": "R-F4A-P1",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "owner:root",
+        "admits": true
+      },
+      "observed": {
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "owner:root",
+        "admits": true
+      },
+      "verdict": "MATCH",
+      "failures": []
+    },
+    {
+      "rowId": "R-F4A-P2",
+      "modeled": {
+        "id": "R-F4A-P2",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "owner:root",
+        "admits": true
+      },
+      "observed": {
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "owner:root",
+        "admits": true
+      },
+      "verdict": "MATCH",
+      "failures": []
+    },
+    {
+      "rowId": "R-F4C-bind",
+      "modeled": {
+        "id": "R-F4C-bind",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "owner:root",
+        "admits": true
+      },
+      "observed": {
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "owner:root",
+        "admits": true
+      },
+      "verdict": "MATCH",
+      "failures": []
+    },
+    {
+      "rowId": "R-F4D-owned",
+      "modeled": {
+        "id": "R-F4D-owned",
+        "genuine": false,
+        "select": "unique:root",
+        "attempted": false,
+        "credited": "owner:root",
+        "admits": true
+      },
+      "observed": {
+        "genuine": false,
+        "select": "unique:root",
+        "attempted": false,
+        "credited": "owner:root",
+        "admits": true
+      },
+      "verdict": "MATCH",
+      "failures": []
+    },
+    {
+      "rowId": "R-N1",
+      "modeled": {
+        "id": "R-N1",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": false,
+        "credited": "none",
+        "admits": false
+      },
+      "observed": {
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": false,
+        "credited": "none",
+        "admits": false
+      },
+      "verdict": "MATCH",
+      "failures": []
+    },
+    {
+      "rowId": "R-N2",
+      "modeled": {
+        "id": "R-N2",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": false,
+        "credited": "none",
+        "admits": false
+      },
+      "observed": {
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": false,
+        "credited": "none",
+        "admits": false
+      },
+      "verdict": "MATCH",
+      "failures": []
+    },
+    {
+      "rowId": "R-F4B-refusal",
+      "modeled": {
+        "id": "R-F4B-refusal",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "observed": {
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "verdict": "MATCH",
+      "failures": []
+    },
+    {
+      "rowId": "R-F4B-repeat-same-round",
+      "modeled": {
+        "id": "R-F4B-repeat-same-round",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "observed": {
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "verdict": "MATCH",
+      "failures": []
+    },
+    {
+      "rowId": "R-F4B-repeat-next-round",
+      "modeled": {
+        "id": "R-F4B-repeat-next-round",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "observed": {
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "verdict": "MATCH",
+      "failures": []
+    },
+    {
+      "rowId": "R-F4B-positive-replay",
+      "modeled": {
+        "id": "R-F4B-positive-replay",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "owner:root",
+        "admits": true
+      },
+      "observed": {
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "owner:root",
+        "admits": true
+      },
+      "verdict": "MATCH",
+      "failures": []
+    },
+    {
+      "rowId": "R-F4C-independent-bindings",
+      "modeled": {
+        "id": "R-F4C-independent-bindings",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "owner:root",
+        "admits": true
+      },
+      "observed": {
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "owner:root",
+        "admits": true
+      },
+      "verdict": "MATCH",
+      "failures": []
+    },
+    {
+      "rowId": "R-F4C-stale-foreign",
+      "modeled": {
+        "id": "R-F4C-stale-foreign",
+        "genuine": false,
+        "select": "unique:root",
+        "attempted": false,
+        "credited": "none",
+        "admits": false
+      },
+      "observed": {
+        "genuine": false,
+        "select": "unique:root",
+        "attempted": false,
+        "credited": "none",
+        "admits": false
+      },
+      "verdict": "MATCH",
+      "failures": []
+    },
+    {
+      "rowId": "R-F4C-cancel",
+      "modeled": {
+        "id": "R-F4C-cancel",
+        "genuine": false,
+        "select": "unique:root",
+        "attempted": false,
+        "credited": "none",
+        "admits": false
+      },
+      "observed": {
+        "genuine": false,
+        "select": "unique:root",
+        "attempted": false,
+        "credited": "none",
+        "admits": false
+      },
+      "verdict": "MATCH",
+      "failures": []
+    }
+  ],
+  "syntheticRowCount": 8,
+  "syntheticPerRow": [
+    {
+      "rowId": "R-F4CQ-absent-binding",
+      "controlKind": "absent_binding",
+      "evidenceClass": "SYNTHETIC_INVALID_RECEIPT",
+      "modeled": {
+        "id": "R-F4CQ-absent-binding",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "expected": {
+        "id": "R-F4CQ-absent-binding",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "verdict": "MATCH",
+      "failures": []
+    },
+    {
+      "rowId": "R-F4CQ-foreign-binding",
+      "controlKind": "foreign_binding",
+      "evidenceClass": "SYNTHETIC_INVALID_RECEIPT",
+      "modeled": {
+        "id": "R-F4CQ-foreign-binding",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "expected": {
+        "id": "R-F4CQ-foreign-binding",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "verdict": "MATCH",
+      "failures": []
+    },
+    {
+      "rowId": "R-F4CQ-stale-binding",
+      "controlKind": "stale_binding",
+      "evidenceClass": "SYNTHETIC_INVALID_RECEIPT",
+      "modeled": {
+        "id": "R-F4CQ-stale-binding",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "expected": {
+        "id": "R-F4CQ-stale-binding",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "verdict": "MATCH",
+      "failures": []
+    },
+    {
+      "rowId": "R-F4CQ-wrong-proposed",
+      "controlKind": "wrong_proposed",
+      "evidenceClass": "SYNTHETIC_INVALID_RECEIPT",
+      "modeled": {
+        "id": "R-F4CQ-wrong-proposed",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "expected": {
+        "id": "R-F4CQ-wrong-proposed",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "verdict": "MATCH",
+      "failures": []
+    },
+    {
+      "rowId": "R-F4CQ-outcome-owner-mismatch",
+      "controlKind": "outcome_owner_mismatch",
+      "evidenceClass": "SYNTHETIC_INVALID_RECEIPT",
+      "modeled": {
+        "id": "R-F4CQ-outcome-owner-mismatch",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "expected": {
+        "id": "R-F4CQ-outcome-owner-mismatch",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "verdict": "MATCH",
+      "failures": []
+    },
+    {
+      "rowId": "R-F4CQ-readback-owner-mismatch",
+      "controlKind": "readback_owner_mismatch",
+      "evidenceClass": "SYNTHETIC_INVALID_RECEIPT",
+      "modeled": {
+        "id": "R-F4CQ-readback-owner-mismatch",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "expected": {
+        "id": "R-F4CQ-readback-owner-mismatch",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "verdict": "MATCH",
+      "failures": []
+    },
+    {
+      "rowId": "R-F4CQ-readback-revision-mismatch",
+      "controlKind": "readback_revision_mismatch",
+      "evidenceClass": "SYNTHETIC_INVALID_RECEIPT",
+      "modeled": {
+        "id": "R-F4CQ-readback-revision-mismatch",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "expected": {
+        "id": "R-F4CQ-readback-revision-mismatch",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "verdict": "MATCH",
+      "failures": []
+    },
+    {
+      "rowId": "R-F4CQ-refused-vs-committed",
+      "controlKind": "refused_vs_committed",
+      "evidenceClass": "SYNTHETIC_INVALID_RECEIPT",
+      "modeled": {
+        "id": "R-F4CQ-refused-vs-committed",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "expected": {
+        "id": "R-F4CQ-refused-vs-committed",
+        "genuine": true,
+        "select": "unique:root",
+        "attempted": true,
+        "credited": "none",
+        "admits": false
+      },
+      "verdict": "MATCH",
+      "failures": []
+    }
+  ],
+  "failures": []
+}
