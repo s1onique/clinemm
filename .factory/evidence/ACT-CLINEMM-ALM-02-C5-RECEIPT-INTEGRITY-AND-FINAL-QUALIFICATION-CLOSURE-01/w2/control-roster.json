@@ -1,0 +1,448 @@
+{
+  "normalPass": true,
+  "declaredIds": [
+    "X01_decline_forged_start",
+    "X02_string_count",
+    "X03_conflicting_escaped_duplicate_key",
+    "X04_extra_oracle_row",
+    "C4_control_wrong_projected_prepare_count",
+    "C4_control_synthetic_reserve_true",
+    "C4_control_input_digest_drift",
+    "C4_control_subject_or_blob_drift",
+    "C4_control_child_substitution",
+    "C4_control_partial_or_stale_child_emission.PARTIAL",
+    "C4_control_partial_or_stale_child_emission.STALE",
+    "C4_control_output_digest_tamper",
+    "C4_control_missing_extra_relation_result.MISSING",
+    "C4_control_missing_extra_relation_result.EXTRA",
+    "C4_control_foreign_owner_approval",
+    "C4_control_chronology_or_decline_start",
+    "C4_control_missing_learn_reserve",
+    "C4_child_nonzero",
+    "child_nonzero_exit",
+    "duplicate_json_property",
+    "duplicate_row",
+    "missing_row",
+    "extra_row",
+    "wrong_type",
+    "missing_field",
+    "wrong_admitted",
+    "false_card_counter",
+    "false_start_counter",
+    "C_ENUM_decision_kind",
+    "C_FRACTION_cards",
+    "C_TYPE_delivered_string",
+    "C_DUPLICATE_ROW",
+    "C_MISSING_FIELD_no_default_zero",
+    "C_EXTRA_ROW",
+    "C_MISSING_ROW",
+    "X01_decline_forged_start",
+    "X02_string_count",
+    "X03_conflicting_escaped_duplicate_key",
+    "X04_extra_oracle_row"
+  ],
+  "declaredCount": 39,
+  "physicalExecutionCount": 30,
+  "intendedCount": 39,
+  "notIntendedCount": 0,
+  "consolidations": [
+    {
+      "id": "C4_control_missing_extra_relation_result.MISSING",
+      "mappedTo": "partial_emission"
+    },
+    {
+      "id": "child_nonzero_exit",
+      "mappedTo": "child_nonzero"
+    },
+    {
+      "id": "C_DUPLICATE_ROW",
+      "mappedTo": "duplicate_row"
+    },
+    {
+      "id": "C_EXTRA_ROW",
+      "mappedTo": "extra_row"
+    },
+    {
+      "id": "C_MISSING_ROW",
+      "mappedTo": "missing_row"
+    },
+    {
+      "id": "X01_decline_forged_start",
+      "mappedTo": "decline_forged_start"
+    },
+    {
+      "id": "X02_string_count",
+      "mappedTo": "string_count"
+    },
+    {
+      "id": "X03_conflicting_escaped_duplicate_key",
+      "mappedTo": "escaped_dup_key"
+    },
+    {
+      "id": "X04_extra_oracle_row",
+      "mappedTo": "extra_oracle_row"
+    }
+  ],
+  "rows": [
+    {
+      "id": "X01_decline_forged_start",
+      "origin": "C4-manifest",
+      "physicalExecution": "decline_forged_start",
+      "expectedCause": "V_within_bound:C3-AP2.decline",
+      "actualOk": false,
+      "actualCause": "V_within_bound:C3-AP2.decline",
+      "intended": true
+    },
+    {
+      "id": "X02_string_count",
+      "origin": "C4-manifest",
+      "physicalExecution": "string_count",
+      "expectedCause": "T_type",
+      "actualOk": false,
+      "actualCause": "T_type",
+      "intended": true
+    },
+    {
+      "id": "X03_conflicting_escaped_duplicate_key",
+      "origin": "C4-manifest",
+      "physicalExecution": "escaped_dup_key",
+      "expectedCause": "T_duplicate_or_decode",
+      "actualOk": false,
+      "actualCause": "T_duplicate_or_decode",
+      "intended": true
+    },
+    {
+      "id": "X04_extra_oracle_row",
+      "origin": "C4-manifest",
+      "physicalExecution": "extra_oracle_row",
+      "expectedCause": "E_extra_oracle_row",
+      "actualOk": false,
+      "actualCause": "E_extra_oracle_row",
+      "intended": true
+    },
+    {
+      "id": "C4_control_wrong_projected_prepare_count",
+      "origin": "C4-manifest",
+      "physicalExecution": "wrong_prepare",
+      "expectedCause": "T_projection_fidelity",
+      "actualOk": false,
+      "actualCause": "T_projection_fidelity",
+      "intended": true
+    },
+    {
+      "id": "C4_control_synthetic_reserve_true",
+      "origin": "C4-manifest",
+      "physicalExecution": "synthetic_reserve",
+      "expectedCause": "T_projection_fidelity",
+      "actualOk": false,
+      "actualCause": "T_projection_fidelity",
+      "intended": true
+    },
+    {
+      "id": "C4_control_input_digest_drift",
+      "origin": "C4-manifest",
+      "physicalExecution": "input_digest_drift",
+      "expectedCause": "R1_input_binding",
+      "actualOk": false,
+      "actualCause": "R1_input_binding",
+      "intended": true
+    },
+    {
+      "id": "C4_control_subject_or_blob_drift",
+      "origin": "C4-manifest",
+      "physicalExecution": "subject_blob_drift",
+      "expectedCause": "subject_blob_drift",
+      "actualOk": false,
+      "actualCause": "subject_blob_drift",
+      "intended": true
+    },
+    {
+      "id": "C4_control_child_substitution",
+      "origin": "C4-manifest",
+      "physicalExecution": "child_substitution",
+      "expectedCause": "child_substitution",
+      "actualOk": false,
+      "actualCause": "child_substitution",
+      "intended": true
+    },
+    {
+      "id": "C4_control_partial_or_stale_child_emission.PARTIAL",
+      "origin": "C4-manifest",
+      "physicalExecution": "partial_emission",
+      "expectedCause": "V_missing_or_extra_relation_row",
+      "actualOk": false,
+      "actualCause": "V_missing_or_extra_relation_row",
+      "intended": true
+    },
+    {
+      "id": "C4_control_partial_or_stale_child_emission.STALE",
+      "origin": "C4-manifest",
+      "physicalExecution": "stale_invocation",
+      "expectedCause": "R3_current_occurrence",
+      "actualOk": false,
+      "actualCause": "R3_current_occurrence",
+      "intended": true
+    },
+    {
+      "id": "C4_control_output_digest_tamper",
+      "origin": "C4-manifest",
+      "physicalExecution": "output_digest_tamper",
+      "expectedCause": "R2_output_binding",
+      "actualOk": false,
+      "actualCause": "R2_output_binding",
+      "intended": true
+    },
+    {
+      "id": "C4_control_missing_extra_relation_result.MISSING",
+      "origin": "C4-manifest",
+      "mappedTo": "partial_emission",
+      "physicalExecution": "partial_emission",
+      "expectedCause": "V_missing_or_extra_relation_row",
+      "actualOk": false,
+      "actualCause": "V_missing_or_extra_relation_row",
+      "intended": true
+    },
+    {
+      "id": "C4_control_missing_extra_relation_result.EXTRA",
+      "origin": "C4-manifest",
+      "physicalExecution": "relation_extra_row",
+      "expectedCause": "V_missing_or_extra_relation_row",
+      "actualOk": false,
+      "actualCause": "V_missing_or_extra_relation_row",
+      "intended": true
+    },
+    {
+      "id": "C4_control_foreign_owner_approval",
+      "origin": "C4-manifest",
+      "physicalExecution": "foreign_owner",
+      "expectedCause": "T_occurrence_identity",
+      "actualOk": false,
+      "actualCause": "T_occurrence_identity",
+      "intended": true
+    },
+    {
+      "id": "C4_control_chronology_or_decline_start",
+      "origin": "C4-manifest",
+      "physicalExecution": "chronology_break",
+      "expectedCause": "V_within_bound:F01.semicolon",
+      "actualOk": false,
+      "actualCause": "V_within_bound:F01.semicolon",
+      "intended": true
+    },
+    {
+      "id": "C4_control_missing_learn_reserve",
+      "origin": "C4-manifest",
+      "physicalExecution": "missing_learn_reserve",
+      "expectedCause": "V_within_bound:C4-EX2.learn-reserve-refused",
+      "actualOk": false,
+      "actualCause": "V_within_bound:C4-EX2.learn-reserve-refused",
+      "intended": true
+    },
+    {
+      "id": "C4_child_nonzero",
+      "origin": "C4-manifest",
+      "physicalExecution": "child_nonzero",
+      "expectedCause": "child_receipt_invalid",
+      "actualOk": false,
+      "actualCause": "child_receipt_invalid",
+      "intended": true
+    },
+    {
+      "id": "child_nonzero_exit",
+      "origin": "C2",
+      "mappedTo": "child_nonzero",
+      "physicalExecution": "child_nonzero",
+      "expectedCause": "child_receipt_invalid",
+      "actualOk": false,
+      "actualCause": "child_receipt_invalid",
+      "intended": true
+    },
+    {
+      "id": "duplicate_json_property",
+      "origin": "C2",
+      "physicalExecution": "dup_json_property_c4",
+      "expectedCause": "T_duplicate_or_decode",
+      "actualOk": false,
+      "actualCause": "T_duplicate_or_decode",
+      "intended": true
+    },
+    {
+      "id": "duplicate_row",
+      "origin": "C2",
+      "physicalExecution": "duplicate_row",
+      "expectedCause": "T_duplicate_row",
+      "actualOk": false,
+      "actualCause": "T_duplicate_row",
+      "intended": true
+    },
+    {
+      "id": "missing_row",
+      "origin": "C2",
+      "physicalExecution": "missing_row",
+      "expectedCause": "T_missing_row",
+      "actualOk": false,
+      "actualCause": "T_missing_row",
+      "intended": true
+    },
+    {
+      "id": "extra_row",
+      "origin": "C2",
+      "physicalExecution": "extra_row",
+      "expectedCause": "T_extra_row",
+      "actualOk": false,
+      "actualCause": "T_extra_row",
+      "intended": true
+    },
+    {
+      "id": "wrong_type",
+      "origin": "C2",
+      "physicalExecution": "wrong_type_f03",
+      "expectedCause": "T_type",
+      "actualOk": false,
+      "actualCause": "T_type",
+      "intended": true
+    },
+    {
+      "id": "missing_field",
+      "origin": "C2",
+      "physicalExecution": "missing_field_f03",
+      "expectedCause": "T_type",
+      "actualOk": false,
+      "actualCause": "T_type",
+      "intended": true
+    },
+    {
+      "id": "wrong_admitted",
+      "origin": "C2",
+      "physicalExecution": "wrong_admitted",
+      "expectedCause": "E_admitted_mismatch:F07b.root-exact",
+      "actualOk": false,
+      "actualCause": "E_admitted_mismatch:F07b.root-exact",
+      "intended": true
+    },
+    {
+      "id": "false_card_counter",
+      "origin": "C2",
+      "physicalExecution": "false_card_counter",
+      "expectedCause": "E_cards_mismatch:F07g.glob",
+      "actualOk": false,
+      "actualCause": "E_cards_mismatch:F07g.glob",
+      "intended": true
+    },
+    {
+      "id": "false_start_counter",
+      "origin": "C2",
+      "physicalExecution": "false_start_counter",
+      "expectedCause": "E_starts_mismatch:F03",
+      "actualOk": false,
+      "actualCause": "E_starts_mismatch:F03",
+      "intended": true
+    },
+    {
+      "id": "C_ENUM_decision_kind",
+      "origin": "C3",
+      "physicalExecution": "c3_enum_decision_kind",
+      "expectedCause": "T_type",
+      "actualOk": false,
+      "actualCause": "T_type",
+      "intended": true
+    },
+    {
+      "id": "C_FRACTION_cards",
+      "origin": "C3",
+      "physicalExecution": "c3_fraction_cards",
+      "expectedCause": "T_type",
+      "actualOk": false,
+      "actualCause": "T_type",
+      "intended": true
+    },
+    {
+      "id": "C_TYPE_delivered_string",
+      "origin": "C3",
+      "physicalExecution": "c3_type_delivered_string",
+      "expectedCause": "T_type",
+      "actualOk": false,
+      "actualCause": "T_type",
+      "intended": true
+    },
+    {
+      "id": "C_DUPLICATE_ROW",
+      "origin": "C3",
+      "mappedTo": "duplicate_row",
+      "physicalExecution": "duplicate_row",
+      "expectedCause": "T_duplicate_row",
+      "actualOk": false,
+      "actualCause": "T_duplicate_row",
+      "intended": true
+    },
+    {
+      "id": "C_MISSING_FIELD_no_default_zero",
+      "origin": "C3",
+      "physicalExecution": "c3_missing_field",
+      "expectedCause": "T_type",
+      "actualOk": false,
+      "actualCause": "T_type",
+      "intended": true
+    },
+    {
+      "id": "C_EXTRA_ROW",
+      "origin": "C3",
+      "mappedTo": "extra_row",
+      "physicalExecution": "extra_row",
+      "expectedCause": "T_extra_row",
+      "actualOk": false,
+      "actualCause": "T_extra_row",
+      "intended": true
+    },
+    {
+      "id": "C_MISSING_ROW",
+      "origin": "C3",
+      "mappedTo": "missing_row",
+      "physicalExecution": "missing_row",
+      "expectedCause": "T_missing_row",
+      "actualOk": false,
+      "actualCause": "T_missing_row",
+      "intended": true
+    },
+    {
+      "id": "X01_decline_forged_start",
+      "origin": "C3-X",
+      "mappedTo": "decline_forged_start",
+      "physicalExecution": "decline_forged_start",
+      "expectedCause": "V_within_bound:C3-AP2.decline",
+      "actualOk": false,
+      "actualCause": "V_within_bound:C3-AP2.decline",
+      "intended": true
+    },
+    {
+      "id": "X02_string_count",
+      "origin": "C3-X",
+      "mappedTo": "string_count",
+      "physicalExecution": "string_count",
+      "expectedCause": "T_type",
+      "actualOk": false,
+      "actualCause": "T_type",
+      "intended": true
+    },
+    {
+      "id": "X03_conflicting_escaped_duplicate_key",
+      "origin": "C3-X",
+      "mappedTo": "escaped_dup_key",
+      "physicalExecution": "escaped_dup_key",
+      "expectedCause": "T_duplicate_or_decode",
+      "actualOk": false,
+      "actualCause": "T_duplicate_or_decode",
+      "intended": true
+    },
+    {
+      "id": "X04_extra_oracle_row",
+      "origin": "C3-X",
+      "mappedTo": "extra_oracle_row",
+      "physicalExecution": "extra_oracle_row",
+      "expectedCause": "E_extra_oracle_row",
+      "actualOk": false,
+      "actualCause": "E_extra_oracle_row",
+      "intended": true
+    }
+  ]
+}

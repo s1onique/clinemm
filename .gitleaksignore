@@ -152,3 +152,31 @@ tools/formal-verification/verification/alm02c4.correspondence-runner.ts:generic-
 .factory/evidence/ACT-CLINEMM-ALM-02-C5-RECEIPT-INTEGRITY-AND-FINAL-QUALIFICATION-CLOSURE-01/w4/runtime-capture.log:generic-api-key:57
 # Reviewed false positive (gitleaks generic-api-key): ALM-02-C5 W4 captured runtime/correspondence evidence row-key literal (inert case identifier "C4-EX3.prepare-failure", not a credential). No token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
 .factory/evidence/ACT-CLINEMM-ALM-02-C5-RECEIPT-INTEGRITY-AND-FINAL-QUALIFICATION-CLOSURE-01/w4/runtime-capture.log:generic-api-key:66
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C5 W1 receipt control evidence row-key literal (inert case identifier "F01.semicolon", not a credential). No token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C5-RECEIPT-INTEGRITY-AND-FINAL-QUALIFICATION-CLOSURE-01/w1/c4-12-controls-postrepair-v2.json:generic-api-key:121
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C5 W1 receipt control evidence row-key literal (inert case identifier "F07b.root-exact", not a credential). No token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C5-RECEIPT-INTEGRITY-AND-FINAL-QUALIFICATION-CLOSURE-01/w1/c4-12-controls-postrepair-v2.json:generic-api-key:135
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C5 W1 receipt control evidence row-key literal (inert case identifier "F01.semicolon", not a credential). No token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C5-RECEIPT-INTEGRITY-AND-FINAL-QUALIFICATION-CLOSURE-01/w1/c4-12-controls-postrepair-v2.json:generic-api-key:204
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C5 W1 receipt control evidence row-key literal (inert case identifier "F07b.root-exact", not a credential). No token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C5-RECEIPT-INTEGRITY-AND-FINAL-QUALIFICATION-CLOSURE-01/w1/c4-12-controls-postrepair-v2.json:generic-api-key:244
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C5 W1 receipt control evidence row-key literal (inert case identifier "C3-AP1.approve", not a credential). No token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C5-RECEIPT-INTEGRITY-AND-FINAL-QUALIFICATION-CLOSURE-01/w1/c4-12-controls-postrepair-v2.json:generic-api-key:334
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C5 W1 receipt control evidence row-key literal (inert case identifier "C3-AP3.foreign", not a credential). No token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C5-RECEIPT-INTEGRITY-AND-FINAL-QUALIFICATION-CLOSURE-01/w1/c4-12-controls-postrepair-v2.json:generic-api-key:354
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C5 W1 receipt control evidence row-key literal (inert case identifier "C4-EX3.prepare-failure", not a credential). No token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C5-RECEIPT-INTEGRITY-AND-FINAL-QUALIFICATION-CLOSURE-01/w1/c4-12-controls-postrepair-v2.json:generic-api-key:384
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C5 W1 receipt control evidence row-key literal (inert case identifier "F01.semicolon", not a credential). No token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C5-RECEIPT-INTEGRITY-AND-FINAL-QUALIFICATION-CLOSURE-01/w1/c4-12-controls-postrepair.json:generic-api-key:121
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C5 W1 receipt control evidence row-key literal (inert case identifier "F07b.root-exact", not a credential). No token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C5-RECEIPT-INTEGRITY-AND-FINAL-QUALIFICATION-CLOSURE-01/w1/c4-12-controls-postrepair.json:generic-api-key:135
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C5 W1 receipt control evidence row-key literal (inert case identifier "F01.semicolon", not a credential). No token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C5-RECEIPT-INTEGRITY-AND-FINAL-QUALIFICATION-CLOSURE-01/w1/c4-12-controls-postrepair.json:generic-api-key:204
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C5 W1 receipt control evidence row-key literal (inert case identifier "F07b.root-exact", not a credential). No token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C5-RECEIPT-INTEGRITY-AND-FINAL-QUALIFICATION-CLOSURE-01/w1/c4-12-controls-postrepair.json:generic-api-key:244
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C5 W1 receipt control evidence row-key literal (inert case identifier "C3-AP1.approve", not a credential). No token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C5-RECEIPT-INTEGRITY-AND-FINAL-QUALIFICATION-CLOSURE-01/w1/c4-12-controls-postrepair.json:generic-api-key:334
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C5 W1 receipt control evidence row-key literal (inert case identifier "C3-AP3.foreign", not a credential). No token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C5-RECEIPT-INTEGRITY-AND-FINAL-QUALIFICATION-CLOSURE-01/w1/c4-12-controls-postrepair.json:generic-api-key:354
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C5 W1 receipt control evidence row-key literal (inert case identifier "C4-EX3.prepare-failure", not a credential). No token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C5-RECEIPT-INTEGRITY-AND-FINAL-QUALIFICATION-CLOSURE-01/w1/c4-12-controls-postrepair.json:generic-api-key:384

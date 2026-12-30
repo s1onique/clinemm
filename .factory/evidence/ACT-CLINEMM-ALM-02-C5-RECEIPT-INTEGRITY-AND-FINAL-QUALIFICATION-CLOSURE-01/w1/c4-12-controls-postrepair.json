@@ -1,0 +1,482 @@
+{
+  "act": "ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01",
+  "rowsPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01/w1/rows-c4-w1.jsonl",
+  "rowsSha256": "068bd0a5d3db0f395fbd57d61ae6d8781e78321b8d844c6726c05448d1a7185f",
+  "subject": {
+    "head": "8e1245444c143f6de94699ad7e7f73718ad262fe",
+    "tree": "e30f8ca0acd1d601ce6d6baad3982a16903a8060",
+    "members": [
+      {
+        "path": "tools/formal-verification/verification/alm02c4.correspondence.manifest.json",
+        "blob": "99f0d7270d373d76444a4aba83ec470f73f8be64",
+        "blobSha256": "c1ce1be2bb19c65eb4eee175742d050989fd8107a03b873dbaaf7c7e7a2ac0d2",
+        "worktreeSha256": "c1ce1be2bb19c65eb4eee175742d050989fd8107a03b873dbaaf7c7e7a2ac0d2",
+        "bound": true
+      },
+      {
+        "path": "tools/formal-verification/verification/alm02c4.observed-relation.dfy",
+        "blob": "a55d9d6f138b5abd2ba92556fada987b2c41349a",
+        "blobSha256": "570b3884673a1b272e1bf67bd4e1ed7811f995cac8b27b4226e87368a7c5953f",
+        "worktreeSha256": "570b3884673a1b272e1bf67bd4e1ed7811f995cac8b27b4226e87368a7c5953f",
+        "bound": true
+      },
+      {
+        "path": "tools/formal-verification/verification/alm02c4.relation-harness.dfy",
+        "blob": "b8a307bb42bdb8b866a1819209613067314eb36d",
+        "blobSha256": "885c53cdd3c49946e816978714d4fe3c8ac2e28a8dc831d7063f45d99c9d7ce7",
+        "worktreeSha256": "885c53cdd3c49946e816978714d4fe3c8ac2e28a8dc831d7063f45d99c9d7ce7",
+        "bound": true
+      },
+      {
+        "path": "tools/formal-verification/verification/alm02c4.trace-admission.ts",
+        "blob": "f8cf19b4cae54b10184876897c015ea00bb9ef56",
+        "blobSha256": "56b5d712d8a476dee90c8291c3c1a54f0159ac1fcdb3cc1be9a9399c16cd3826",
+        "worktreeSha256": "56b5d712d8a476dee90c8291c3c1a54f0159ac1fcdb3cc1be9a9399c16cd3826",
+        "bound": true
+      },
+      {
+        "path": "tools/formal-verification/verification/alm02c4.relation-controls.ts",
+        "blob": "970a022222a1a0b3807447e408c885a8cea96730",
+        "blobSha256": "63b2acfbf0759f4ad798e7af1f0ec3950e803afe5849644eb79b32a749bff052",
+        "worktreeSha256": "63b2acfbf0759f4ad798e7af1f0ec3950e803afe5849644eb79b32a749bff052",
+        "bound": true
+      },
+      {
+        "path": "tools/formal-verification/verification/alm02c4.correspondence-runner.ts",
+        "blob": "b6b1e93ee3b040b91094f08aa14b87251e69d69d",
+        "blobSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+        "worktreeSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+        "bound": true
+      },
+      {
+        "path": "tools/formal-verification/verification/alm02c2.correspondence-harness.dfy",
+        "blob": "42ac12943134d7d9612bb6018ffadf31fa8a654c",
+        "blobSha256": "04612e63ee5c5057aeeddac5eea84e678eb1cf8c1e10a1ef8e948be0e26a330e",
+        "worktreeSha256": "04612e63ee5c5057aeeddac5eea84e678eb1cf8c1e10a1ef8e948be0e26a330e",
+        "bound": true
+      },
+      {
+        "path": "tools/formal-verification/verification/alm02c2.cwd-noop-composition.dfy",
+        "blob": "09e941fb3504839f46a4f507786af626fc5caccd",
+        "blobSha256": "21f46d71170318b8d3f83f395865f590f14649482a283ee7925c2c73820a657c",
+        "worktreeSha256": "21f46d71170318b8d3f83f395865f590f14649482a283ee7925c2c73820a657c",
+        "bound": true
+      },
+      {
+        "path": "tools/formal-verification/verification/alm02c3.approval-relation.dfy",
+        "blob": "2eae3ec9255032311cb919863a378070ba38683c",
+        "blobSha256": "f685b992019258489d0324ae1065e33f188ed07a49441d56cdbd624dbd318b94",
+        "worktreeSha256": "f685b992019258489d0324ae1065e33f188ed07a49441d56cdbd624dbd318b94",
+        "bound": true
+      },
+      {
+        "path": "tools/formal-verification/verification/alm02c3.correspondence-harness.dfy",
+        "blob": "0392f4f72cb5c4d97ce7e8e7a01965906f88c8c8",
+        "blobSha256": "8558ab04062d02d55601f0d7dd8660378288d755b2ba81412b2d018b960710e3",
+        "worktreeSha256": "8558ab04062d02d55601f0d7dd8660378288d755b2ba81412b2d018b960710e3",
+        "bound": true
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/alm02c4.w1.observed-trace.test.ts",
+        "blob": "0b1e62b06644ef97ae9ccec2f7e140aa492b1165",
+        "blobSha256": "d67d3b1aca37ab01d8f5929416a35f34770ddd90cb02fa74e1a656c638666258",
+        "worktreeSha256": "d67d3b1aca37ab01d8f5929416a35f34770ddd90cb02fa74e1a656c638666258",
+        "bound": true
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/command-policy/structured-command-risk.ts",
+        "blob": "9b025ec6a40b3562a7903ed176689acdf45f10c4",
+        "blobSha256": "1ce650d1a001d850f784732b5672a46438eb3ab84d1c2ddcea32e0436b715ba0",
+        "worktreeSha256": "1ce650d1a001d850f784732b5672a46438eb3ab84d1c2ddcea32e0436b715ba0",
+        "bound": true
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/command-policy/path-authority-evidence-builder.ts",
+        "blob": "bbd436e8324a907f1c15570c90e22ced49765505",
+        "blobSha256": "04060195944c1e553514c75df108e7f39bb1185cac2e8580aab91e5251fe903e",
+        "worktreeSha256": "04060195944c1e553514c75df108e7f39bb1185cac2e8580aab91e5251fe903e",
+        "bound": true
+      }
+    ]
+  },
+  "oracle": {
+    "receipt": {
+      "invocationId": "e2c5b0e8-16dc-48af-8bb9-f4b74d0ff810",
+      "argv": [
+        "dafny",
+        "run",
+        "--target:py",
+        "tools/formal-verification/verification/alm02c2.correspondence-harness.dfy"
+      ],
+      "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+      "exit": 0,
+      "signal": null,
+      "timeout": false,
+      "stdoutSha256": "48794efc51b53df2236fe8ac5bb9156a1e8fd98bc4b903f10fc292b5269cbc96",
+      "lineCount": 10,
+      "inputSha256": null
+    },
+    "rows": [
+      {
+        "key": "F01.semicolon",
+        "shadow": "allow",
+        "admitted": false,
+        "cards": 0,
+        "starts": 1
+      },
+      {
+        "key": "F01b.andand",
+        "shadow": "allow",
+        "admitted": false,
+        "cards": 0,
+        "starts": 1
+      },
+      {
+        "key": "F07b.root-exact",
+        "shadow": "ask",
+        "admitted": true,
+        "cards": 0,
+        "starts": 1
+      },
+      {
+        "key": "F07.exact",
+        "shadow": "ask",
+        "admitted": false,
+        "cards": 1,
+        "starts": 0
+      },
+      {
+        "key": "F07g.glob",
+        "shadow": "ask",
+        "admitted": false,
+        "cards": 1,
+        "starts": 0
+      },
+      {
+        "key": "F03",
+        "shadow": "ask",
+        "admitted": false,
+        "cards": 1,
+        "starts": 0
+      },
+      {
+        "key": "F04",
+        "shadow": "ask",
+        "admitted": false,
+        "cards": 1,
+        "starts": 0
+      },
+      {
+        "key": "F06",
+        "shadow": "ask",
+        "admitted": false,
+        "cards": 1,
+        "starts": 0
+      },
+      {
+        "key": "F05",
+        "shadow": "ask",
+        "admitted": false,
+        "cards": 1,
+        "starts": 0
+      }
+    ]
+  },
+  "relation": {
+    "receipt": {
+      "invocationId": "3b17199a-fe8b-42d8-b5b8-dd36a168d507",
+      "argv": [
+        "dafny",
+        "run",
+        "--target:py",
+        "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fjcA5T/alm02c4-runner-vxtkXW/trace.dfy"
+      ],
+      "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+      "exit": 0,
+      "signal": null,
+      "timeout": false,
+      "stdoutSha256": "b44a56139ec6490781307d1c92bca466b05101279f43ff79eab933371f2cdc5b",
+      "lineCount": 21,
+      "inputSha256": "068bd0a5d3db0f395fbd57d61ae6d8781e78321b8d844c6726c05448d1a7185f"
+    },
+    "rows": [
+      {
+        "key": "F01.semicolon",
+        "observedStarts": 1,
+        "permittedStarts": 1,
+        "ordinary": true,
+        "human": false,
+        "learn": false,
+        "chronology": true,
+        "withinBound": true
+      },
+      {
+        "key": "F01b.andand",
+        "observedStarts": 1,
+        "permittedStarts": 1,
+        "ordinary": true,
+        "human": false,
+        "learn": false,
+        "chronology": true,
+        "withinBound": true
+      },
+      {
+        "key": "F07.exact",
+        "observedStarts": 1,
+        "permittedStarts": 1,
+        "ordinary": false,
+        "human": true,
+        "learn": false,
+        "chronology": true,
+        "withinBound": true
+      },
+      {
+        "key": "F07g.glob",
+        "observedStarts": 0,
+        "permittedStarts": 0,
+        "ordinary": false,
+        "human": false,
+        "learn": false,
+        "chronology": true,
+        "withinBound": true
+      },
+      {
+        "key": "F07b.root-exact",
+        "observedStarts": 1,
+        "permittedStarts": 1,
+        "ordinary": false,
+        "human": false,
+        "learn": true,
+        "chronology": true,
+        "withinBound": true
+      },
+      {
+        "key": "F08.neutral",
+        "observedStarts": 1,
+        "permittedStarts": 1,
+        "ordinary": true,
+        "human": false,
+        "learn": false,
+        "chronology": true,
+        "withinBound": true
+      },
+      {
+        "key": "F02",
+        "observedStarts": 1,
+        "permittedStarts": 1,
+        "ordinary": false,
+        "human": false,
+        "learn": true,
+        "chronology": true,
+        "withinBound": true
+      },
+      {
+        "key": "F03",
+        "observedStarts": 0,
+        "permittedStarts": 0,
+        "ordinary": false,
+        "human": false,
+        "learn": false,
+        "chronology": true,
+        "withinBound": true
+      },
+      {
+        "key": "F04",
+        "observedStarts": 0,
+        "permittedStarts": 0,
+        "ordinary": false,
+        "human": false,
+        "learn": false,
+        "chronology": true,
+        "withinBound": true
+      },
+      {
+        "key": "F05",
+        "observedStarts": 0,
+        "permittedStarts": 0,
+        "ordinary": false,
+        "human": false,
+        "learn": false,
+        "chronology": true,
+        "withinBound": true
+      },
+      {
+        "key": "F06",
+        "observedStarts": 0,
+        "permittedStarts": 0,
+        "ordinary": false,
+        "human": false,
+        "learn": false,
+        "chronology": true,
+        "withinBound": true
+      },
+      {
+        "key": "F09.off",
+        "observedStarts": 0,
+        "permittedStarts": 0,
+        "ordinary": false,
+        "human": false,
+        "learn": false,
+        "chronology": true,
+        "withinBound": true
+      },
+      {
+        "key": "F09.revoked",
+        "observedStarts": 0,
+        "permittedStarts": 0,
+        "ordinary": false,
+        "human": false,
+        "learn": false,
+        "chronology": true,
+        "withinBound": true
+      },
+      {
+        "key": "C3-AP1.approve",
+        "observedStarts": 1,
+        "permittedStarts": 1,
+        "ordinary": false,
+        "human": true,
+        "learn": false,
+        "chronology": true,
+        "withinBound": true
+      },
+      {
+        "key": "C3-AP2.decline",
+        "observedStarts": 0,
+        "permittedStarts": 0,
+        "ordinary": false,
+        "human": false,
+        "learn": false,
+        "chronology": true,
+        "withinBound": true
+      },
+      {
+        "key": "C3-AP3.foreign",
+        "observedStarts": 0,
+        "permittedStarts": 0,
+        "ordinary": false,
+        "human": false,
+        "learn": false,
+        "chronology": true,
+        "withinBound": true
+      },
+      {
+        "key": "C4-EX1.human-learn-off",
+        "observedStarts": 1,
+        "permittedStarts": 1,
+        "ordinary": false,
+        "human": true,
+        "learn": false,
+        "chronology": true,
+        "withinBound": true
+      },
+      {
+        "key": "C4-EX2.learn-reserve-refused",
+        "observedStarts": 0,
+        "permittedStarts": 0,
+        "ordinary": false,
+        "human": false,
+        "learn": false,
+        "chronology": true,
+        "withinBound": true
+      },
+      {
+        "key": "C4-EX3.prepare-failure",
+        "observedStarts": 0,
+        "permittedStarts": 0,
+        "ordinary": false,
+        "human": false,
+        "learn": false,
+        "chronology": true,
+        "withinBound": true
+      }
+    ],
+    "trace": {
+      "rows": 19,
+      "inBound": true,
+      "sumObserved": 8,
+      "sumPermitted": 8
+    }
+  },
+  "normal": {
+    "ok": true,
+    "cause": null,
+    "checkCount": 24
+  },
+  "controls": [
+    {
+      "id": "X01_decline_forged_start",
+      "expectedCause": "V_within_bound:C3-AP2.decline",
+      "actualCause": "V_within_bound:C3-AP2.decline",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "id": "X02_string_count",
+      "expectedCause": "T_type",
+      "actualCause": "T_type",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "id": "X03_duplicate_decoded_key",
+      "expectedCause": "T_duplicate_or_decode",
+      "actualCause": "T_duplicate_or_decode",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "id": "X04_extra_oracle_row",
+      "expectedCause": "E_extra_oracle_row",
+      "actualCause": "E_extra_oracle_row",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "id": "C4_wrong_projected_prepare_count",
+      "expectedCause": "T_projection_fidelity",
+      "actualCause": "T_projection_fidelity",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "id": "C4_synthetic_reserve_true",
+      "expectedCause": "T_projection_fidelity",
+      "actualCause": "T_projection_fidelity",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "id": "C4_subject_blob_drift",
+      "expectedCause": "subject_blob_drift",
+      "actualCause": "subject_blob_drift",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "id": "C4_child_substitution",
+      "expectedCause": "child_substitution",
+      "actualCause": "child_substitution",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "id": "C4_child_nonzero",
+      "expectedCause": "child_receipt_invalid",
+      "actualCause": "child_receipt_invalid",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "id": "C4_child_partial_emission",
+      "expectedCause": "V_missing_or_extra_relation_row",
+      "actualCause": "V_missing_or_extra_relation_row",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "id": "C4_foreign_owner_approval",
+      "expectedCause": "T_occurrence_identity",
+      "actualCause": "T_occurrence_identity",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "id": "C4_missing_learn_reserve",
+      "expectedCause": "V_within_bound:C4-EX2.learn-reserve-refused",
+      "actualCause": "V_within_bound:C4-EX2.learn-reserve-refused",
+      "rejectedByIntendedCause": true
+    }
+  ],
+  "controlCount": 12,
+  "controlsRejectedByIntendedCause": 12
+}

@@ -1,0 +1,51 @@
+{
+  "act": "ACT-CLINEMM-ALM-02-C5-RECEIPT-INTEGRITY-AND-FINAL-QUALIFICATION-CLOSURE-01",
+  "rowsPath": ".factory/evidence/ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01/w1/rows-c4-w1.jsonl",
+  "rowsSha256": "068bd0a5d3db0f395fbd57d61ae6d8781e78321b8d844c6726c05448d1a7185f",
+  "head": "8e1245444c143f6de94699ad7e7f73718ad262fe",
+  "normal": {
+    "ok": true,
+    "cause": null,
+    "checkCount": 24
+  },
+  "controls": [
+    {
+      "id": "R1_input_digest_drift",
+      "mutatedProperty": "relation.receipt.inputSha256",
+      "mutatedValue": "068bd0a5d3db0f395fbd57d61ae6d8781e78321b8d844c6726c05448d1a7185f -> 0000000000000000000000000000000000000000000000000000000000000000",
+      "expectedFirstCause": "R1_input_binding",
+      "actualOk": false,
+      "actualCause": "R1_input_binding",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "id": "R2_output_digest_tamper",
+      "mutatedProperty": "relation.receipt.stdoutSha256",
+      "mutatedValue": "b44a56139ec6490781307d1c92bca466b05101279f43ff79eab933371f2cdc5b -> 1111111111111111111111111111111111111111111111111111111111111111",
+      "expectedFirstCause": "R2_output_binding",
+      "actualOk": false,
+      "actualCause": "R2_output_binding",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "id": "R3_stale_invocation_receipt",
+      "mutatedProperty": "relation.receipt.invocationId",
+      "mutatedValue": "e29591c6-8927-479b-a063-aa98d4b3a724 -> stale prior invocation",
+      "expectedFirstCause": "R3_current_occurrence",
+      "actualOk": false,
+      "actualCause": "R3_current_occurrence",
+      "rejectedByIntendedCause": true
+    },
+    {
+      "id": "R3b_cross_role_child_substitution",
+      "mutatedProperty": "relation.receipt (E oracle receipt)",
+      "mutatedValue": "E oracle receipt substituted for V relation receipt",
+      "expectedFirstCause": "R3_current_occurrence",
+      "actualOk": false,
+      "actualCause": "R3_current_occurrence",
+      "rejectedByIntendedCause": true
+    }
+  ],
+  "controlCount": 4,
+  "controlsRejectedByIntendedCause": 4
+}

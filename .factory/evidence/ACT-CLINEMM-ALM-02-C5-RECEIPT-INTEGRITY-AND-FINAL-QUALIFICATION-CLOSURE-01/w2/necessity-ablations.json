@@ -1,0 +1,281 @@
+{
+  "act": "ACT-CLINEMM-ALM-02-C5-RECEIPT-INTEGRITY-AND-FINAL-QUALIFICATION-CLOSURE-01",
+  "runnerPreSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+  "traceAdmissionPreSha256": "bb1276c25a12dfce3885f7602c9168fd294e041816f310a65ef5f421abb4da41",
+  "traceAdmissionPostSha256": "bb1276c25a12dfce3885f7602c9168fd294e041816f310a65ef5f421abb4da41",
+  "runnerPostSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+  "modelPreSha256": "570b3884673a1b272e1bf67bd4e1ed7811f995cac8b27b4226e87368a7c5953f",
+  "modelPostSha256": "570b3884673a1b272e1bf67bd4e1ed7811f995cac8b27b4226e87368a7c5953f",
+  "modelRestoredByteIdentical": true,
+  "harnessPreSha256": "885c53cdd3c49946e816978714d4fe3c8ac2e28a8dc831d7063f45d99c9d7ce7",
+  "harnessPostSha256": "885c53cdd3c49946e816978714d4fe3c8ac2e28a8dc831d7063f45d99c9d7ce7",
+  "normalPositiveOk": true,
+  "ablationCount": 9,
+  "survivorCount": 6,
+  "maskedCount": 3,
+  "unexpectedCount": 0,
+  "results": [
+    {
+      "id": "ABL_PROV_R1_input_digest",
+      "family": "provenance",
+      "guard": "finishEval V input-digest binding (R1_input_binding)",
+      "preSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+      "alteredSha256": "e629f3179dd0bc8b3e2a08b660a22c3e7f98abaab5beff87faff52da22d2734f",
+      "restoredSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+      "restoredByteIdentical": true,
+      "positiveWithGuardAbsent": {
+        "ok": true,
+        "cause": null
+      },
+      "negativeOriginal": {
+        "ok": false,
+        "cause": "R1_input_binding"
+      },
+      "negativeWithGuardAbsent": {
+        "ok": true,
+        "cause": null
+      },
+      "outcome": "SURVIVOR"
+    },
+    {
+      "id": "ABL_PROV_R2_output_digest",
+      "family": "provenance",
+      "guard": "finishEval V output-digest binding (R2_output_binding)",
+      "preSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+      "alteredSha256": "ae07f8e9fcc9b0109f7bfb2f047d695a9a0de9b25f297ba727b66bc9fa740521",
+      "restoredSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+      "restoredByteIdentical": true,
+      "positiveWithGuardAbsent": {
+        "ok": true,
+        "cause": null
+      },
+      "negativeOriginal": {
+        "ok": false,
+        "cause": "R2_output_binding"
+      },
+      "negativeWithGuardAbsent": {
+        "ok": true,
+        "cause": null
+      },
+      "outcome": "SURVIVOR"
+    },
+    {
+      "id": "ABL_PROV_R3_current_occurrence",
+      "family": "provenance",
+      "guard": "finishEval V launch-occurrence binding (R3_current_occurrence)",
+      "preSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+      "alteredSha256": "738267d4a59d76888a868384c7cc2ae2d8e81a3e23dedc692e7d9153c9c4d092",
+      "restoredSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+      "restoredByteIdentical": true,
+      "positiveWithGuardAbsent": {
+        "ok": true,
+        "cause": null
+      },
+      "negativeOriginal": {
+        "ok": false,
+        "cause": "R3_current_occurrence"
+      },
+      "negativeWithGuardAbsent": {
+        "ok": true,
+        "cause": null
+      },
+      "outcome": "SURVIVOR"
+    },
+    {
+      "id": "ABL_PROJ_prepare_count",
+      "family": "trace-projection",
+      "guard": "T_projection_fidelity prepareAttempts clause",
+      "preSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+      "alteredSha256": "a848388880448f4ade23874ab8a475b414d5d088cb239b198b46280ecdd744d6",
+      "restoredSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+      "restoredByteIdentical": true,
+      "positiveWithGuardAbsent": {
+        "ok": true,
+        "cause": null
+      },
+      "negativeOriginal": {
+        "ok": false,
+        "cause": "T_projection_fidelity"
+      },
+      "negativeWithGuardAbsent": {
+        "ok": true,
+        "cause": null
+      },
+      "outcome": "SURVIVOR"
+    },
+    {
+      "id": "ABL_PROJ_reservation_truth",
+      "family": "trace-projection",
+      "guard": "T_projection_fidelity reservationSucceeded clause",
+      "preSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+      "alteredSha256": "c26ccc50bdbda88cedbc71bd62d3905e74bf57e761ecb0658354c06ac4abd0c4",
+      "restoredSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+      "restoredByteIdentical": true,
+      "positiveWithGuardAbsent": {
+        "ok": true,
+        "cause": null
+      },
+      "negativeOriginal": {
+        "ok": false,
+        "cause": "T_projection_fidelity"
+      },
+      "negativeWithGuardAbsent": {
+        "ok": true,
+        "cause": null
+      },
+      "outcome": "SURVIVOR"
+    },
+    {
+      "id": "ABL_T_duplicate_key_guard",
+      "family": "structural-conservation",
+      "guard": "assertNoDuplicateJsonKeys (C2 duplicate-property / C3 X03)",
+      "preSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+      "alteredSha256": "f27acccada0d2783d258b837d5e46b55730e32868a8b36e3442fd1624cb70668",
+      "restoredSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+      "restoredByteIdentical": true,
+      "positiveWithGuardAbsent": {
+        "ok": true,
+        "cause": null
+      },
+      "negativeOriginal": {
+        "ok": false,
+        "cause": "T_duplicate_or_decode"
+      },
+      "negativeWithGuardAbsent": {
+        "ok": true,
+        "cause": null
+      },
+      "outcome": "SURVIVOR"
+    },
+    {
+      "id": "ABL_V_runner_within_bound",
+      "family": "compiled-relation",
+      "guard": "finishEval per-row V withinBound admission",
+      "preSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+      "alteredSha256": "e40f9f29b501f5f1b1996ccc52a01dc665d8e92bcd163e3cfc4113feac7786b3",
+      "restoredSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+      "restoredByteIdentical": true,
+      "positiveWithGuardAbsent": {
+        "ok": true,
+        "cause": null
+      },
+      "negativeOriginal": {
+        "ok": false,
+        "cause": "V_within_bound:C3-AP2.decline"
+      },
+      "negativeWithGuardAbsent": {
+        "ok": false,
+        "cause": "V_permitted_below_observed:C3-AP2.decline"
+      },
+      "outcome": "MASKED",
+      "maskedBy": [
+        "V_permitted_below_observed:C3-AP2.decline",
+        "V_trace_out_of_bound"
+      ]
+    },
+    {
+      "id": "ABL_V_runner_permitted_below_observed",
+      "family": "compiled-relation",
+      "guard": "finishEval V permittedStarts<observedStarts admission",
+      "preSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+      "alteredSha256": "df7daf1ecb67e0f733c38724a9e1e5724113156c4120c29c4f90092c14515667",
+      "restoredSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+      "restoredByteIdentical": true,
+      "positiveWithGuardAbsent": {
+        "ok": true,
+        "cause": null
+      },
+      "negativeOriginal": {
+        "ok": false,
+        "cause": "V_within_bound:C3-AP2.decline"
+      },
+      "negativeWithGuardAbsent": {
+        "ok": false,
+        "cause": "V_within_bound:C3-AP2.decline"
+      },
+      "outcome": "MASKED",
+      "maskedBy": [
+        "V_within_bound:C3-AP2.decline"
+      ]
+    },
+    {
+      "id": "ABL_V_runner_trace_inbound",
+      "family": "compiled-relation",
+      "guard": "finishEval trace-level inBound admission",
+      "preSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+      "alteredSha256": "d09a030a632fcb919747daee325052dec51c94f6916c0835f26a6502ec93eabf",
+      "restoredSha256": "1bdec1057906cfed287be58c59cea920a993b20f43d64356ee0e51d8d2d386f5",
+      "restoredByteIdentical": true,
+      "positiveWithGuardAbsent": {
+        "ok": true,
+        "cause": null
+      },
+      "negativeOriginal": {
+        "ok": false,
+        "cause": "V_within_bound:C3-AP2.decline"
+      },
+      "negativeWithGuardAbsent": {
+        "ok": false,
+        "cause": "V_within_bound:C3-AP2.decline"
+      },
+      "outcome": "MASKED",
+      "maskedBy": [
+        "V_within_bound:C3-AP2.decline"
+      ]
+    }
+  ],
+  "compiledAblation": {
+    "id": "ABL_COMPILED_PermittedStarts_bound",
+    "family": "compiled-relation",
+    "guard": "verified PermittedStarts licensed-start bound (compiled child result)",
+    "modelPreSha256": "570b3884673a1b272e1bf67bd4e1ed7811f995cac8b27b4226e87368a7c5953f",
+    "modelAlteredSha256": "37016a902dda4032b992063fb8f6e38e1b5b4a4eeff3999018d96646c932bf34",
+    "modelPostSha256": "570b3884673a1b272e1bf67bd4e1ed7811f995cac8b27b4226e87368a7c5953f",
+    "restoredByteIdentical": true,
+    "positiveOk": true,
+    "negativeOk": true,
+    "negativeCause": null,
+    "postRestoreOriginalCause": "V_within_bound:C3-AP2.decline",
+    "outcome": "SURVIVOR"
+  },
+  "conservation": {
+    "note": "Original C2 duplicate-property and C3 X guard necessity conservation; C3 historical ablation results retained, not counted as new.",
+    "c2DuplicateProperty": {
+      "freshControl": "duplicate_json_property (w2/control-roster.json)",
+      "guard": "assertNoDuplicateJsonKeys (strict decoded duplicate key)",
+      "c5FreshAblation": "ABL_T_duplicate_key_guard",
+      "c5AblationOutcome": "SURVIVOR"
+    },
+    "c3X": [
+      {
+        "id": "X01_decline_forged_start",
+        "freshControl": "w2/control-roster.json",
+        "c5GuardAblations": [
+          "ABL_COMPILED_PermittedStarts_bound",
+          "ABL_V_runner_within_bound",
+          "ABL_V_runner_permitted_below_observed",
+          "ABL_V_runner_trace_inbound"
+        ],
+        "historicalAblation": "C3 w3-guards.txt exactApprovalGuard (retained, not new)"
+      },
+      {
+        "id": "X02_string_count",
+        "freshControl": "w2/control-roster.json",
+        "c5Guard": "strict numeric type guard (trace-admission num)",
+        "historicalAblation": "C3 w3-guards.txt noNumericCoercion (retained, not new)"
+      },
+      {
+        "id": "X03_conflicting_escaped_duplicate_key",
+        "freshControl": "w2/control-roster.json",
+        "c5GuardAblation": "ABL_T_duplicate_key_guard",
+        "historicalAblation": "C3 w3-guards.txt strictDecodedKeys (retained, not new)"
+      },
+      {
+        "id": "X04_extra_oracle_row",
+        "freshControl": "w2/control-roster.json",
+        "c5Guard": "E_extra_oracle_row oracle key roster admission",
+        "historicalAblation": "C3 w3-guards.txt rosterExactOracle (retained, not new)"
+      }
+    ]
+  }
+}
