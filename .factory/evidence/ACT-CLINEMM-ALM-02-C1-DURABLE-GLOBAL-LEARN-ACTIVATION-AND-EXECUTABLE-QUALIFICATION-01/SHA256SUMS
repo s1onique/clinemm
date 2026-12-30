@@ -1,25 +1,27 @@
+a3e371b24aa9615ee25fc4f96932ea2bce3668b933253a78947d8198d3415822  .factory/evidence/ACT-CLINEMM-ALM-02-C1-DURABLE-GLOBAL-LEARN-ACTIVATION-AND-EXECUTABLE-QUALIFICATION-01/TERMINAL-REPORT.md
 c2e6963b3f2f5b9684cb64a61041d5c91747d6fff3a0c3dbc88e0ac41fef1869  .factory/evidence/ACT-CLINEMM-ALM-02-C1-DURABLE-GLOBAL-LEARN-ACTIVATION-AND-EXECUTABLE-QUALIFICATION-01/w1/W1-REPORT.md
 2613ffa19daf20ae9520741ff2738bb43f5b07aeb79f30758fcb58b966f2625a  .factory/evidence/ACT-CLINEMM-ALM-02-C1-DURABLE-GLOBAL-LEARN-ACTIVATION-AND-EXECUTABLE-QUALIFICATION-01/w2/W2-STATUS.md
 e6fa40d1cb93ca1a89ca32f07c32f1815f71f05aae042f4ac4025d4dd267623a  .factory/evidence/ACT-CLINEMM-ALM-02-C1-DURABLE-GLOBAL-LEARN-ACTIVATION-AND-EXECUTABLE-QUALIFICATION-01/w3/W3-REPORT.md
-7396cda09753bf304e0fe0c4b6cf71350b775455a33c9df0d860b127c4d8d10d  .factory/evidence/ACT-CLINEMM-ALM-02-C1-DURABLE-GLOBAL-LEARN-ACTIVATION-AND-EXECUTABLE-QUALIFICATION-01/w4/W4-STATUS.md
 29260f548a832baf44067dfb8f9577ee4974c3112dc853f3b4bb227b20aa5ea6  .factory/evidence/ACT-CLINEMM-ALM-02-C1-DURABLE-GLOBAL-LEARN-ACTIVATION-AND-EXECUTABLE-QUALIFICATION-01/w4/W4-MUTANTS.md
+7396cda09753bf304e0fe0c4b6cf71350b775455a33c9df0d860b127c4d8d10d  .factory/evidence/ACT-CLINEMM-ALM-02-C1-DURABLE-GLOBAL-LEARN-ACTIVATION-AND-EXECUTABLE-QUALIFICATION-01/w4/W4-STATUS.md
+2a1a20bb7d5342f9f31cff28ba445533dda982ea8dcce35b999ce73813173365  .factory/evidence/ACT-CLINEMM-ALM-02-C1-DURABLE-GLOBAL-LEARN-ACTIVATION-AND-EXECUTABLE-QUALIFICATION-01/w4/correspondence-receipt.json
 3888e38c6e20bea4fd10a639f9ecda30a2be08f7733a7da65ff4da2eb7434318  .factory/evidence/ACT-CLINEMM-ALM-02-C1-DURABLE-GLOBAL-LEARN-ACTIVATION-AND-EXECUTABLE-QUALIFICATION-01/w4/run-mutants-v2.sh
-e3ef274bc000ba0c8e79fed46585aefd98b80fb634e507347c404186c9b744ba  apps/vscode/src/sdk/__tests__/alm02c1.w1.durable-preference.test.ts
-fce75670b370be2cada15c7aec1948277fc3a81b25fa76aa40b80c47559d34d2  apps/vscode/src/sdk/__tests__/alm02c1.w2.effective-activation.test.ts
-357db19bd873e8af95c5882201d9c4b6033b867df224906ca4e847917ba26e20  apps/vscode/src/sdk/__tests__/alm02c1.w3.measured-panel.test.ts
-699137a7fa6f49bfb3e7747a504eaae29602eabe1298b19f908cf49c428cbb35  apps/vscode/src/sdk/__tests__/alm02c1.correspondence-witness.test.ts
+711b4b614c117baaa44a47856798760dc86de572d1df2411c593086313a6fd9e  .factory/evidence/ACT-CLINEMM-ALM-02-C1-DURABLE-GLOBAL-LEARN-ACTIVATION-AND-EXECUTABLE-QUALIFICATION-01/w5/raw/01-repository-hygiene.log
+9ab9d23f0022c9c97d303f01e5442180b89d7fedba9c6409dd085503a714a6e6  .factory/evidence/ACT-CLINEMM-ALM-02-C1-DURABLE-GLOBAL-LEARN-ACTIVATION-AND-EXECUTABLE-QUALIFICATION-01/w5/raw/02-extension-typecheck.log
 d353bcdc2a04594d6c5de9ad6d1af93a8bb8ef8d90e353e8ddeef441945237e4  apps/vscode/src/core/controller/state/updateSettings.ts
 6fbc8c1c8d08d733da52686c0b840e95079fb1944347ed5a417ed5c6d3bf0963  apps/vscode/src/core/storage/StateManager.ts
 74b6079762ed628782419114966973c40e4e1d1466f3c2bd684db88100adf16d  apps/vscode/src/sdk/session-auto-approval.ts
 351e530f7f1e6ea984e86148eda3552fc8ae1e98842af228d6570bad64aa6089  apps/vscode/src/sdk/SdkController.ts
-b39672b3e8dfe215451bbb4af157a0c357e1fda738a38f3f80649714ef2b0492  apps/vscode/src/sdk/__tests__/alm02.w2.panel.test.ts
 921fa17be7c7af54d5a93b1af52b1539370b9b0b643f4cf4613dffc1e28e1b44  apps/vscode/src/sdk/__tests__/alm02.w1.global-learn.test.ts
 5d7e4850ec4baa2c216e54bae0650d266cb0222158703d6fa85b464f43fdeb56  apps/vscode/src/sdk/__tests__/alm02.w1.host-binding.test.ts
 c931c09c3fdcc1b0c8e07afdcd4a5513ec865b3b23b054bb4abd7d65e88de101  apps/vscode/src/sdk/__tests__/alm02.w1.persistence.test.ts
+0186e10e83a974618248ba2626ff015bd0425ba16b4f4df29272a48efba81f03  apps/vscode/src/sdk/__tests__/alm02.w2.panel.test.ts
+e3ef274bc000ba0c8e79fed46585aefd98b80fb634e507347c404186c9b744ba  apps/vscode/src/sdk/__tests__/alm02c1.w1.durable-preference.test.ts
+fce75670b370be2cada15c7aec1948277fc3a81b25fa76aa40b80c47559d34d2  apps/vscode/src/sdk/__tests__/alm02c1.w2.effective-activation.test.ts
+357db19bd873e8af95c5882201d9c4b6033b867df224906ca4e847917ba26e20  apps/vscode/src/sdk/__tests__/alm02c1.w3.measured-panel.test.ts
+699137a7fa6f49bfb3e7747a504eaae29602eabe1298b19f908cf49c428cbb35  apps/vscode/src/sdk/__tests__/alm02c1.correspondence-witness.test.ts
 e348236a9631ab2acaa692b08199f9689f67facdd51d96ba057db1fd03e83354  tools/formal-verification/verification/alm02c1.global-learn-activation.dfy
 739e5846915669397682432773e193102a818b79f2d92c10b987783f107ca930  tools/formal-verification/verification/alm02c1.global-learn-activation.harness.dfy
 913aba3e447251105a1a776e71aa5c346b88bb26f5881d8dc915b1bb121792f0  tools/formal-verification/verification/alm02c1.correspondence-harness.dfy
 ca27e162a7d903794e9125a948b2792874c362d7972671cc209887d9d91e1be8  tools/formal-verification/verification/alm02c1.correspondence.manifest.json
-d2675ee3e6965a834d5b03ef529817e44725000d0fa801af0348b01ba3b22447  tools/formal-verification/verification/alm02c1.correspondence-run.ts
-
-
+88d95b8996c417f3392f9c020c84bcd14101864b7334e677a4be2628f126c28f  tools/formal-verification/verification/alm02c1.correspondence-run.ts

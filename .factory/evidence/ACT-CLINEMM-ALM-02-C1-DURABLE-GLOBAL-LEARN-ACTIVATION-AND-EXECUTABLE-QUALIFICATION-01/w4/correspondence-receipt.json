@@ -1,0 +1,195 @@
+{
+  "runId": "alm02c1-1798617786553-17727",
+  "subject": {
+    "head": "e71763ba3bcd531f86e2d9aadd8c57526bc70c60",
+    "tree": "7095116c39118cc1f1ab42decd84182b8e01186e",
+    "files": {
+      "tools/formal-verification/verification/alm02c1.correspondence-harness.dfy": "913aba3e447251105a1a776e71aa5c346b88bb26f5881d8dc915b1bb121792f0",
+      "tools/formal-verification/verification/alm02c1.global-learn-activation.dfy": "e348236a9631ab2acaa692b08199f9689f67facdd51d96ba057db1fd03e83354",
+      "tools/formal-verification/verification/alm02c1.correspondence.manifest.json": "ca27e162a7d903794e9125a948b2792874c362d7972671cc209887d9d91e1be8",
+      "tools/formal-verification/verification/alm02c1.correspondence-run.ts": "88d95b8996c417f3392f9c020c84bcd14101864b7334e677a4be2628f126c28f",
+      "apps/vscode/src/sdk/__tests__/alm02c1.correspondence-witness.test.ts": "699137a7fa6f49bfb3e7747a504eaae29602eabe1298b19f908cf49c428cbb35"
+    }
+  },
+  "oracleKeys": 22,
+  "runtimeRows": 22,
+  "captureExitCode": 0,
+  "problems": [],
+  "normal": {
+    "ok": true,
+    "cause": "exact_match"
+  },
+  "controls": [
+    {
+      "id": "missing_row",
+      "expectedCause": "missing_row:U02.task2",
+      "observedCause": "missing_row:U02.task2",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "extra_row",
+      "expectedCause": "extra_row:ZZZ.extra",
+      "observedCause": "extra_row:ZZZ.extra",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "duplicate_row",
+      "expectedCause": "duplicate_row",
+      "observedCause": "duplicate_row",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "duplicate_json_property",
+      "expectedCause": "duplicate_json_property",
+      "observedCause": "duplicate_json_property",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "wrong_type",
+      "expectedCause": "wrong_type",
+      "observedCause": "wrong_type",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "wrong_value",
+      "expectedCause": "e_admission_mismatch:U01.enabled-task1",
+      "observedCause": "e_admission_mismatch:U01.enabled-task1",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "swapped_arm",
+      "expectedCause": "e_admission_mismatch:F01.global-learn",
+      "observedCause": "e_admission_mismatch:F01.global-learn",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "stale_override",
+      "expectedCause": "e_override_mismatch:N14.active-enable-not-promoted",
+      "observedCause": "e_override_mismatch:N14.active-enable-not-promoted",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "child_nonzero_exit",
+      "expectedCause": "child_nonzero_exit",
+      "observedCause": "child_nonzero_exit",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "partial_emission",
+      "expectedCause": "missing_row:N07.no-reservation",
+      "observedCause": "missing_row:N07.no-reservation",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "swapped_start_identity",
+      "expectedCause": "v1_admitted_conservation:F01.global-learn",
+      "observedCause": "v1_admitted_conservation:F01.global-learn",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "fabricated_counter",
+      "expectedCause": "fabricated_counter",
+      "observedCause": "fabricated_counter",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "failed_reservation_row",
+      "expectedCause": "e_admission_mismatch:N07.no-reservation",
+      "observedCause": "e_admission_mismatch:N07.no-reservation",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "fabricated_persisted_ack",
+      "expectedCause": "e_admission_mismatch:N02.pending-on",
+      "observedCause": "e_admission_mismatch:N02.pending-on",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "resurrected_disable_grant",
+      "expectedCause": "e_admission_mismatch:P05.disable",
+      "observedCause": "e_admission_mismatch:P05.disable",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "unsupported_route_implicit_all",
+      "expectedCause": "e_override_mismatch:N05.no-route",
+      "observedCause": "e_override_mismatch:N05.no-route",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "stale_owner_aba",
+      "expectedCause": "e_admission_mismatch:N09.aba-stale-token",
+      "observedCause": "e_admission_mismatch:N09.aba-stale-token",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "wrong_per_entry_start",
+      "expectedCause": "v2_refusal_no_start:N06.hard-floor",
+      "observedCause": "v2_refusal_no_start:N06.hard-floor",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "missing_runtime_observation",
+      "expectedCause": "missing_row:N13.capability-drift",
+      "observedCause": "missing_row:N13.capability-drift",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "constant_counter",
+      "expectedCause": "v_at_most_once:U01.enabled-task1",
+      "observedCause": "v_at_most_once:U01.enabled-task1",
+      "rejected": true,
+      "ok": true
+    },
+    {
+      "id": "foreign_receipt_substitution",
+      "expectedCause": "foreign_receipt",
+      "observedCause": "foreign_receipt",
+      "rejected": true,
+      "ok": true
+    }
+  ],
+  "ablation": {
+    "guard": "duplicate_json_property",
+    "survivorControl": "duplicate_json_property",
+    "withGuardDisabled": {
+      "ok": true,
+      "cause": "exact_match"
+    },
+    "withGuardRestored": {
+      "ok": false,
+      "cause": "duplicate_json_property"
+    },
+    "necessityDemonstrated": true
+  },
+  "receiptBinding": {
+    "current": {
+      "ok": true,
+      "cause": "receipt_bound"
+    },
+    "foreign": {
+      "ok": false,
+      "cause": "foreign_receipt"
+    }
+  },
+  "receiptDigest": "9190d416d2e89a1c0d5a279ecdb4c775a50194de5773357ea3fd617e3b1b041e"
+}
