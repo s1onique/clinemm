@@ -558,3 +558,40 @@ describe("ALM-03-C3 W5 — T arm: trace roster, identity, type, effect, provenan
 		console.log("ALM03C3_W5_T_ARM", JSON.stringify(rows))
 	})
 })
+
+describe("ALM-03-C3 W5 — P5 persistence across three fresh tasks and OFF conservation", () => {
+	it("PERSISTENCE: ONE persistent global Learn preference selects Learn for three distinct fresh tasks, no per-task confirmation", () => {
+		const store = new SessionAutoApprovalStore()
+		store.setGlobalLearnPreference(true)
+		const identity = computeLearnEnvelopeIdentity({ cwd: WORKSPACE, workspaceRoots: [WORKSPACE] })
+		const sessions = ["task-w5-a", "task-w5-b", "task-w5-c"]
+		const rows = sessions.map((sid) => {
+			const consumed = store.consumePendingOverride(sid)
+			const selected = store.isGlobalLearnSelectedForSession(sid)
+			const binding = store.rebindGlobalLearnEnvelope(sid, identity.digest, summarizeLearnEnvelopeScope(identity))
+			return { session: sid, consumed, selected, rebound: binding !== undefined, override: store.getOverride(sid) }
+		})
+		expect(rows.map((r) => r.consumed)).toEqual([true, true, true])
+		expect(rows.map((r) => r.selected)).toEqual([true, true, true])
+		expect(rows.map((r) => r.rebound)).toEqual([true, true, true])
+		expect(rows.map((r) => r.override)).toEqual([LEARN_OVERRIDE, LEARN_OVERRIDE, LEARN_OVERRIDE])
+		// a foreign/unknown session never borrows the active selection
+		expect(store.isGlobalLearnSelectedForSession("task-w5-foreign")).toBe(false)
+		// eslint-disable-next-line no-console
+		console.log("ALM03C3_W5_PERSISTENCE", JSON.stringify({ sessions: sessions.length, rows }))
+	})
+
+	it("OFF CONSERVATION: with no persistent Learn preference the ordinary route is unchanged (nothing selected, nothing consumed)", () => {
+		const store = new SessionAutoApprovalStore()
+		expect(store.isGlobalLearnEnabled()).toBe(false)
+		const sid = "task-w5-off"
+		expect(store.consumePendingOverride(sid)).toBe(false)
+		expect(store.isGlobalLearnSelectedForSession(sid)).toBe(false)
+		expect(store.getOverride(sid)).toBe("none")
+		// eslint-disable-next-line no-console
+		console.log(
+			"ALM03C3_W5_OFF_CONSERVATION",
+			JSON.stringify({ selected: false, consumed: false, override: store.getOverride(sid) }),
+		)
+	})
+})
