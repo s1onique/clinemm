@@ -1,4 +1,4 @@
-module Policy exposing (decide, decideRequest)
+module Policy exposing (decide, decideObserved, decideRequest, Observation)
 
 {-| Deterministic-first Prompt Admission Gate policy
 (ACT-CLINEMM-PAG-01-DETERMINISTIC-PROMPT-ADMISSION-01).
@@ -41,22 +41,53 @@ import Domain exposing (..)
 -- ---------------------------------------------------------------------------
 
 
-decide : Request -> Decision
-decide request =
+{-| Bounded internal projection of the NORMALIZED parser facts, carried on the
+SAME outbound decision message and bound to the SAME occurrence identity.
+
+It exists so the executable correspondence harness can read the facts the
+shipping parser actually produced instead of being handed a hand-written
+expected key. It is NOT a second decision surface: it never feeds back into
+`decide`, and `decide` remains a pure `Request -> Decision`.
+-}
+type alias Observation =
+    { classification : String
+    , dialect : String
+    , lifecycle : String
+    , facts : Maybe ScopeFacts
+    , obligations : Maybe Obligations
+    , malformedReason : Maybe ReasonCode
+    }
+
+
+decideObserved : Request -> ( Decision, Observation )
+decideObserved request =
     if request.lifecycle /= FreshLocal then
         -- Restore/rebuild/resume, queued follow-ups, terminal wakes,
         -- automatic continuation and preexisting committed ledger items
         -- are NOT reclassified as new ACTs. The incumbent path is
         -- preserved and the gate contributes nothing.
-        { verdict = AdmitIncumbent
-        , reasonCode = ReasonIncumbentLifecycleNotFreshLocal
-        , suggestionCode = NoSuggestion
-        , structured = False
-        , effects = allEffects
-        }
+        ( { verdict = AdmitIncumbent
+          , reasonCode = ReasonIncumbentLifecycleNotFreshLocal
+          , suggestionCode = NoSuggestion
+          , structured = False
+          , effects = allEffects
+          }
+        , { classification = "lifecycle"
+          , dialect = "none"
+          , lifecycle = lifecycleTag request.lifecycle
+          , facts = Nothing
+          , obligations = Nothing
+          , malformedReason = Nothing
+          }
+        )
 
     else
-        decideFreshLocal request.prompt
+        decideFreshLocalObserved request.prompt
+
+
+decide : Request -> Decision
+decide request =
+    Tuple.first (decideObserved request)
 
 
 {-| Compatibility alias used by the Elm tests and the correspondence
@@ -69,27 +100,127 @@ decideRequest =
 
 decideFreshLocal : String -> Decision
 decideFreshLocal rawPrompt =
+    Tuple.first (decideFreshLocalObserved rawPrompt)
+
+
+decideFreshLocalObserved : String -> ( Decision, Observation )
+decideFreshLocalObserved rawPrompt =
     let
         normalized =
             normalizeNewlines rawPrompt
     in
     if String.length normalized > maxPromptChars then
         if looksStructuredEnvelope normalized then
-            rejectInvalid ReasonInvalidInputTooLarge SuggestShrinkInput True
+            ( rejectInvalid ReasonInvalidInputTooLarge SuggestShrinkInput True
+            , malformedObservation (dialectTag (envelopeDialect normalized)) ReasonInvalidInputTooLarge
+            )
 
         else
-            incumbent ReasonIncumbentUnstructured False
-
-    else if not (looksStructuredEnvelope normalized) then
-        incumbent ReasonIncumbentUnstructured False
+            ( incumbent ReasonIncumbentUnstructured False
+            , unstructuredObservation
+            )
 
     else
-        case parseAct normalized of
-            Err reason ->
-                rejectInvalid reason SuggestCorrectActFields True
+        case envelopeDialect normalized of
+            NoActEnvelope ->
+                ( incumbent ReasonIncumbentUnstructured False
+                , unstructuredObservation
+                )
 
-            Ok act ->
-                decideParsed act
+            StrictActEnvelope ->
+                case parseAct normalized of
+                    Err reason ->
+                        ( rejectInvalid reason SuggestCorrectActFields True
+                        , malformedObservation "strict" reason
+                        )
+
+                    Ok act ->
+                        structuredObservation "strict" act
+
+            LegacyActEnvelope ->
+                case parseLegacyAct normalized of
+                    Err reason ->
+                        ( rejectInvalid reason SuggestCorrectActFields True
+                        , malformedObservation "legacy" reason
+                        )
+
+                    Ok act ->
+                        structuredObservation "legacy" act
+
+
+structuredObservation : String -> ParsedAct -> ( Decision, Observation )
+structuredObservation dialect act =
+    let
+        facts =
+            factsOf act
+    in
+    ( decideParsed act
+    , { classification = "structured"
+      , dialect = dialect
+      , lifecycle = "fresh_local"
+      , facts = Just facts
+      , obligations = Just act.obligations
+      , malformedReason = Nothing
+      }
+    )
+
+
+malformedObservation : String -> ReasonCode -> Observation
+malformedObservation dialect reason =
+    { classification = "malformed"
+    , dialect = dialect
+    , lifecycle = "fresh_local"
+    , facts = Nothing
+    , obligations = Nothing
+    , malformedReason = Just reason
+    }
+
+
+unstructuredObservation : Observation
+unstructuredObservation =
+    { classification = "unstructured"
+    , dialect = "none"
+    , lifecycle = "fresh_local"
+    , facts = Nothing
+    , obligations = Nothing
+    , malformedReason = Nothing
+    }
+
+
+{-| Wire tag of the request's typed lifecycle context. The observation echoes
+the ACTUAL lifecycle the host supplied, so the correspondence harness can
+select the oracle row from observed data instead of a hand-written key.
+-}
+lifecycleTag : Lifecycle -> String
+lifecycleTag lifecycle =
+    case lifecycle of
+        FreshLocal ->
+            "fresh_local"
+
+        Restore ->
+            "restore"
+
+        QueuedFollowUp ->
+            "queued_followup"
+
+        AutomaticContinuation ->
+            "automatic_continuation"
+
+        OtherLifecycle ->
+            "other"
+
+
+dialectTag : EnvelopeDialect -> String
+dialectTag dialect =
+    case dialect of
+        NoActEnvelope ->
+            "none"
+
+        StrictActEnvelope ->
+            "strict"
+
+        LegacyActEnvelope ->
+            "legacy"
 
 
 incumbent : ReasonCode -> Bool -> Decision
@@ -144,12 +275,114 @@ normalizeNewlines text =
 
 looksStructuredEnvelope : String -> Bool
 looksStructuredEnvelope text =
-    case firstNonBlankLine text of
-        Just line ->
-            String.startsWith "# ACT-" (String.trim line)
+    envelopeDialect text /= NoActEnvelope
 
+
+{-| EXPLICIT STRUCTURAL ENVELOPE DISCRIMINATOR (deterministic, total).
+
+Two positively identified ACT envelope dialects and one absence:
+
+  * `StrictActEnvelope` - the first non-blank line is an ACT heading AND the
+    document declares at least one strict `**Field:**` declaration. This is
+    the grammar the PAG evidence was qualified on; its strict validation
+    (mandatory Purpose, mandatory delta declarations, duplicate /
+    conflicting / unknown / invalid-disposition / malformed-row rejection)
+    is UNCHANGED.
+
+  * `LegacyActEnvelope` - the first non-blank line is an ACT heading (either
+    `# ACT-...` or the historical bare `ACT-...` identifier line) AND the
+    document carries at least one historical plain `Field: value` header
+    declaration. The historical envelope has no `**Field:**` bold
+    declarations, aliases the disposition as `Disposition sought`, carries
+    `Scope` metadata and has no newer delta declarations. That absence is
+    recognized as an ABSENCE: it is never read as `NONE`, so no trusted
+    "no production change" fact is invented and no atomic verdict can
+    arise from it.
+
+  * `NoActEnvelope` - no ACT heading, or an ACT heading with neither a
+    strict declaration nor a historical declaration. Unsupported legacy
+    prose/metadata therefore stays ordinary incumbent input and is NEVER
+    reclassified as malformed merely because it starts with an ACT
+    heading.
+-}
+envelopeDialect : String -> EnvelopeDialect
+envelopeDialect text =
+    case firstNonBlankLine text of
         Nothing ->
-            False
+            NoActEnvelope
+
+        Just rawLine ->
+            let
+                line =
+                    String.trim rawLine
+            in
+            if not (isActHeadingLine line) then
+                NoActEnvelope
+
+            else if hasStrictFieldDeclaration text then
+                StrictActEnvelope
+
+            else if not (List.isEmpty (legacyHeaderPairs text)) then
+                LegacyActEnvelope
+
+            else
+                NoActEnvelope
+
+
+type EnvelopeDialect
+    = NoActEnvelope
+    | StrictActEnvelope
+    | LegacyActEnvelope
+
+
+isActHeadingLine : String -> Bool
+isActHeadingLine line =
+    String.startsWith "# ACT-" line || isBareActIdentifier line
+
+
+{-| The historical ACT title line: a bare `ACT-...` identifier at the start of
+the document, carrying only upper-case letters, digits and hyphens.
+-}
+isBareActIdentifier : String -> Bool
+isBareActIdentifier line =
+    String.startsWith "ACT-" line
+        && String.length line > 4
+        && List.all (\c -> Char.isUpper c || Char.isDigit c || c == '-') (String.toList line)
+
+
+{-| Positive identification of the STRICT dialect: at least one top-level
+(non-fenced, non-quoted) `**Name:**` declaration with a field-name-shaped
+name. Grounded in actual declarations, never in position alone.
+-}
+hasStrictFieldDeclaration : String -> Bool
+hasStrictFieldDeclaration text =
+    Tuple.second
+        (List.foldl strictFieldEvidence ( False, False ) (String.split "\n" text))
+
+
+strictFieldEvidence : String -> ( Bool, Bool ) -> ( Bool, Bool )
+strictFieldEvidence rawLine ( inFence, found ) =
+    let
+        trimmed =
+            String.trim rawLine
+    in
+    if isFenceLine rawLine then
+        ( not inFence, found )
+
+    else if inFence || found then
+        ( inFence, found )
+
+    else if String.startsWith ">" trimmed then
+        ( inFence, found )
+
+    else if String.startsWith "**" trimmed then
+        ( inFence
+        , fieldPairsFromLine trimmed
+            |> List.any (\( name, _ ) -> isFieldNameShape (String.trim name))
+        )
+
+    else
+        ( inFence, found )
 
 
 firstNonBlankLine : String -> Maybe String
@@ -308,6 +541,102 @@ parseAct text =
                     Ok act
 
 
+{-| Historical disposition validation: the strict `D1`/`D2`/`D3` prefix OR the
+historical `(D1)` marker carried anywhere in the declared disposition name.
+A declared disposition that carries neither is a recognizable malformed
+supported declaration and still fails closed.
+-}
+validateLegacyDisposition : Maybe String -> Result ReasonCode (Maybe String)
+validateLegacyDisposition maybeValue =
+    case maybeValue of
+        Nothing ->
+            Ok Nothing
+
+        Just value ->
+            let
+                upper =
+                    String.trim value |> String.toUpper
+
+                head =
+                    String.left 2 upper
+            in
+            if head == "D1" || head == "D2" || head == "D3" || containsAny [ "(D1)", "(D2)", "(D3)" ] upper then
+                Ok (Just value)
+
+            else
+                Err ReasonInvalidInvalidDisposition
+
+
+{-| Parse a positively identified LEGACY ACT envelope.
+
+Deliberate, documented differences from the strict dialect:
+
+  * the absence of `Production delta` / `Formal-model delta` is RECOGNIZED as
+    an absence (the value stays empty, which is NOT the `NONE` declaration).
+    No trusted "no production change" fact is invented, so `sourceChange`
+    stays true and an atomic verdict cannot arise from the absence;
+  * an unrecognized plain header word is ignored (unsupported legacy
+    metadata is not reclassified as malformed);
+  * `Purpose` is not mandatory.
+
+Recognizable CONTRADICTORY/MALFORMED supported declarations still fail
+closed: duplicate recognized declaration, invalid disposition, conflicting
+declaration and malformed obligation row.
+-}
+parseLegacyAct : String -> Result ReasonCode ParsedAct
+parseLegacyAct text =
+    let
+        pairs =
+            List.map (\( name, value ) -> ( canonicalLegacyField name, value )) (legacyHeaderPairs text)
+
+        scanned =
+            List.foldl scanLineLegacy emptyScan (String.split "\n" text)
+
+        getField : String -> Maybe String
+        getField name =
+            pairs
+                |> List.filter (\( n, _ ) -> n == name)
+                |> List.head
+                |> Maybe.map Tuple.second
+
+        purpose =
+            Maybe.withDefault "" (getField "Purpose")
+
+        productionDelta =
+            Maybe.withDefault "" (getField "Production delta")
+
+        formalDelta =
+            Maybe.withDefault "" (getField "Formal-model delta")
+    in
+    if hasDuplicateFieldName pairs then
+        Err ReasonInvalidDuplicateField
+
+    else if scanned.malformedRow then
+        Err ReasonInvalidMalformedObligationRow
+
+    else
+        case validateLegacyDisposition (getField "Target disposition") of
+            Err reason ->
+                Err reason
+
+            Ok disposition ->
+                let
+                    act =
+                        { purpose = purpose
+                        , productionDelta = productionDelta
+                        , formalDelta = formalDelta
+                        , disposition = disposition
+                        , obligations = scanned.obligations
+                        , bodyText = String.join "\n" (List.reverse scanned.body)
+                        }
+                in
+                if hasConflictingDeclaration act then
+                    Err ReasonInvalidConflictingDeclaration
+
+                else
+                    Ok act
+
+
 validateDisposition : Maybe String -> Result ReasonCode (Maybe String)
 validateDisposition maybeValue =
     case maybeValue of
@@ -329,12 +658,161 @@ validateDisposition maybeValue =
 
 
 -- ---------------------------------------------------------------------------
+-- Legacy (historical) ACT envelope parsing (bounded, total)
+-- ---------------------------------------------------------------------------
+
+
+{-| Recognized HISTORICAL plain header field names.
+
+`Disposition sought` is the historical alias of `Target disposition`; `Scope`
+is historical scope metadata. Both are treated EXPLICITLY here and remain
+unknown fields in the strict dialect (a `**Scope:**` declaration is still
+`invalid_unknown_field` there).
+-}
+legacyFieldNames : List String
+legacyFieldNames =
+    [ "Disposition sought"
+    , "Target disposition"
+    , "Purpose"
+    , "Date"
+    , "Scope"
+    , "Production delta"
+    , "Formal-model delta"
+    , "New commits"
+    , "Push"
+    ]
+
+
+{-| Canonical name for duplicate/alias accounting. `Disposition sought` and
+`Target disposition` are the SAME declaration, so declaring both is a
+duplicate.
+-}
+canonicalLegacyField : String -> String
+canonicalLegacyField name =
+    if name == "Disposition sought" then
+        "Target disposition"
+
+    else
+        name
+
+
+{-| A historical plain declaration line: `Name: value` where `Name` is a
+recognized historical field. Non-declaration lines (bold, heading, table,
+quote, prose) return `Nothing` so the header block ends there.
+-}
+legacyFieldPair : String -> Maybe ( String, String )
+legacyFieldPair rawLine =
+    let
+        line =
+            String.trim rawLine
+    in
+    if String.length line < 2 then
+        Nothing
+
+    else if String.startsWith "**" line || String.startsWith "#" line || String.startsWith "|" line || String.startsWith ">" line then
+        Nothing
+
+    else
+        case List.filter (\name -> String.startsWith (name ++ ":") line) legacyFieldNames of
+            name :: _ ->
+                Just ( name, String.trim (String.dropLeft (String.length name + 1) line) )
+
+            [] ->
+                Nothing
+
+
+{-| The historical header block: the contiguous run of plain `Field: value`
+declaration lines immediately after the ACT title line (leading blank lines
+tolerated). Declarations are recognized ONLY inside this block, so body prose
+of the form `Some sentence: rest` is never mistaken for a declaration.
+-}
+legacyHeaderPairs : String -> List ( String, String )
+legacyHeaderPairs text =
+    let
+        lines =
+            String.split "\n" text
+
+        afterTitle =
+            dropFirstNonBlank lines
+
+        headerLines =
+            takeWhile (\rawLine -> legacyFieldPair rawLine /= Nothing) (dropLeadingBlankLines afterTitle)
+    in
+    List.filterMap legacyFieldPair headerLines
+
+
+dropFirstNonBlank : List String -> List String
+dropFirstNonBlank lines =
+    case lines of
+        [] ->
+            []
+
+        first :: rest ->
+            if String.trim first == "" then
+                dropFirstNonBlank rest
+
+            else
+                rest
+
+
+dropLeadingBlankLines : List String -> List String
+dropLeadingBlankLines lines =
+    case lines of
+        [] ->
+            []
+
+        first :: rest ->
+            if String.trim first == "" then
+                dropLeadingBlankLines rest
+
+            else
+                lines
+
+
+takeWhile : (a -> Bool) -> List a -> List a
+takeWhile predicate list =
+    case list of
+        [] ->
+            []
+
+        first :: rest ->
+            if predicate first then
+                first :: takeWhile predicate rest
+
+            else
+                []
+
+
+hasDuplicateFieldName : List ( String, String ) -> Bool
+hasDuplicateFieldName pairs =
+    let
+        names =
+            List.map Tuple.first pairs
+    in
+    List.any (\name -> List.length (List.filter (\n -> n == name) names) > 1) names
+
+
+-- ---------------------------------------------------------------------------
 -- Line scanner
 -- ---------------------------------------------------------------------------
 
 
 scanLine : String -> Scan -> Scan
 scanLine rawLine scan =
+    scanLineWith addFieldLine rawLine scan
+
+
+{-| Legacy scanner: identical section/obligation/body handling, but it reads
+NO strict `**Field:**` declarations. The legacy dialect's declarations come
+from the bounded plain header block only.
+-}
+scanLineLegacy : String -> Scan -> Scan
+scanLineLegacy rawLine scan =
+    scanLineWith (\_ s -> s) rawLine scan
+
+
+scanLineWith : (String -> Scan -> Scan) -> String -> Scan -> Scan
+scanLineWith addField rawLine scan =
     let
         trimmed =
             String.trim rawLine
@@ -357,7 +835,7 @@ scanLine rawLine scan =
 
     else
         scan
-            |> addFieldLine trimmed
+            |> addField trimmed
             |> addTableRow trimmed
             |> addUnknownSectionModal trimmed
             |> addBodyLine trimmed

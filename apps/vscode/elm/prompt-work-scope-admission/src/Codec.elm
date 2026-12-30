@@ -2,6 +2,7 @@ module Codec exposing
     ( requestFromString
     , requestDecoder
     , decisionToOutbound
+    , decisionToOutboundObserved
     , encodeLifecycle
     , encodeVerdict
     , encodeReasonCode
@@ -14,6 +15,7 @@ module Codec exposing
 import Domain exposing (..)
 import Json.Decode as Decode exposing (Decoder)
 import Json.Encode as Encode exposing (Value)
+import Policy exposing (Observation)
 
 
 type alias Envelope =
@@ -145,6 +147,41 @@ lifecycleDecoder =
 
 decisionToOutbound : String -> Decision -> Value
 decisionToOutbound occurrenceId decision =
+    decisionToOutboundObserved occurrenceId decision Nothing
+
+
+{-| Outbound decision, optionally carrying the bounded NORMALIZED FACT
+projection produced by the SAME decision invocation and bound to the SAME
+occurrence identity. The projection is evidence-only: it never changes the
+verdict and never becomes an inbound field.
+-}
+decisionToOutboundObserved : String -> Decision -> Maybe Observation -> Value
+decisionToOutboundObserved occurrenceId decision maybeObservation =
+    case maybeObservation of
+        Nothing ->
+            baseDecisionOutbound occurrenceId decision
+
+        Just observation ->
+            Encode.object
+                [ ( "kind", Encode.string "decision" )
+                , ( "occurrenceId", Encode.string occurrenceId )
+                , ( "verdict", Encode.string (encodeVerdict decision.verdict) )
+                , ( "reasonCode", Encode.string (encodeReasonCode decision.reasonCode) )
+                , ( "suggestionCode", Encode.string (encodeSuggestionCode decision.suggestionCode) )
+                , ( "structured", Encode.bool decision.structured )
+                , ( "effects"
+                  , Encode.object
+                        [ ( "providerTurn", Encode.bool decision.effects.providerTurn )
+                        , ( "twlInitialization", Encode.bool decision.effects.twlInitialization )
+                        , ( "commandExecution", Encode.bool decision.effects.commandExecution )
+                        ]
+                  )
+                , ( "observed", encodeObservation observation )
+                ]
+
+
+baseDecisionOutbound : String -> Decision -> Value
+baseDecisionOutbound occurrenceId decision =
     Encode.object
         [ ( "kind", Encode.string "decision" )
         , ( "occurrenceId", Encode.string occurrenceId )
@@ -160,6 +197,64 @@ decisionToOutbound occurrenceId decision =
                 ]
           )
         ]
+
+
+{-| Bounded observed-fact projection. `facts` and `obligations` are `null`
+when the classification produced no well-formed fact vector.
+-}
+encodeObservation : Observation -> Value
+encodeObservation observation =
+    Encode.object
+        [ ( "classification", Encode.string observation.classification )
+        , ( "dialect", Encode.string observation.dialect )
+        , ( "lifecycle", Encode.string observation.lifecycle )
+        , ( "facts", encodeFacts observation.facts )
+        , ( "obligations", encodeObligations observation.obligations )
+        , ( "malformedReason", encodeOptionalReason observation.malformedReason )
+        ]
+
+
+encodeFacts : Maybe ScopeFacts -> Value
+encodeFacts maybeFacts =
+    case maybeFacts of
+        Nothing ->
+            Encode.null
+
+        Just facts ->
+            Encode.object
+                [ ( "gitRefAlignment", Encode.bool facts.gitRefAlignment )
+                , ( "readOnlyRecon", Encode.bool facts.readOnlyRecon )
+                , ( "sourceChange", Encode.bool facts.sourceChange )
+                , ( "formalQualification", Encode.bool facts.formalQualification )
+                , ( "unclassified", Encode.bool facts.unclassified )
+                ]
+
+
+encodeObligations : Maybe Obligations -> Value
+encodeObligations maybeObligations =
+    case maybeObligations of
+        Nothing ->
+            Encode.null
+
+        Just obligations ->
+            Encode.object
+                [ ( "gitIdentity", Encode.bool obligations.gitIdentity )
+                , ( "targetedExecCheck", Encode.bool obligations.targetedExecCheck )
+                , ( "broadBuildCohort", Encode.bool obligations.broadBuildCohort )
+                , ( "formalQualification", Encode.bool obligations.formalQualification )
+                , ( "mandatoryLedgerDecomposition", Encode.bool obligations.mandatoryLedgerDecomposition )
+                , ( "unknown", Encode.bool obligations.unknown )
+                ]
+
+
+encodeOptionalReason : Maybe ReasonCode -> Value
+encodeOptionalReason maybeReason =
+    case maybeReason of
+        Nothing ->
+            Encode.null
+
+        Just reason ->
+            Encode.string (encodeReasonCode reason)
 
 
 encodeVerdict : Verdict -> String

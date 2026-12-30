@@ -57,6 +57,13 @@ Relocate the local branch with the expected-old OID guard.
 
 const P03_TEXT = "Explain the difference between Git and Dafny."
 
+// ACT-CLINEMM-PAG-01-C1: representative LEGACY-format input (the byte-exact
+// original PAG-01 ACT, historical envelope dialect).
+const K01_TEXT = readFileSync(
+	join(__dirname, "..", "..", "..", "apps", "vscode", "src", "sdk", "__tests__", "fixtures", "pag01", "k01-original-act.md"),
+	"utf8",
+)
+
 function p95(samples: number[]): number {
 	const sorted = [...samples].sort((a, b) => a - b)
 	const idx = Math.min(sorted.length - 1, Math.ceil(sorted.length * 0.95) - 1)
@@ -123,6 +130,7 @@ async function main(): Promise<void> {
 	const results: ProbeResult[] = []
 	// Cold measurement must be the VERY FIRST kernel invocation in the process.
 	results.push(await probe("n01_incident", N01_TEXT, sampleArg, true))
+	results.push(await probe("k01_legacy_original", K01_TEXT, sampleArg, false))
 	results.push(await probe("p01_alignment_only", P01_TEXT, sampleArg, false))
 	results.push(await probe("p03_ordinary_prose", P03_TEXT, sampleArg, false))
 	results.push(await probe("oversized_input", `# ACT-OVERSIZE\n**Purpose:** x\n${"x".repeat(70_000)}`, 5, false))

@@ -1,0 +1,107 @@
+{
+  "check": "pag01.compiled-oracle-correspondence",
+  "c1": "observed-fact correspondence (oracle key derives from the shipping kernel's normalized-fact projection)",
+  "oracleRowsPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/pag-01-c1/oracle-rows.txt",
+  "oracleRowCount": 2061,
+  "oracleDeclaredCount": 2061,
+  "rosterSize": 19,
+  "compared": 19,
+  "observedKeys": {
+    "N01": "kind=structured;fa=10000;ob=101110",
+    "K01": "kind=structured;fa=00100;ob=000001",
+    "P01": "kind=structured;fa=10000;ob=100000",
+    "P02a": "kind=structured;fa=00100;ob=100000",
+    "P02b": "kind=structured;fa=00010;ob=100000",
+    "P03": "kind=unstructured",
+    "RECON": "kind=structured;fa=01000;ob=100000",
+    "BROAD": "kind=structured;fa=10000;ob=101000",
+    "LEDGER": "kind=structured;fa=10000;ob=100010",
+    "UNKNOWN_OBL": "kind=structured;fa=10000;ob=100001",
+    "VAGUE": "kind=structured;fa=00001;ob=100000",
+    "N03-dup": "kind=malformed;r=invalid_duplicate_field",
+    "N03-nopurpose": "kind=malformed;r=invalid_missing_purpose",
+    "N03-conflict": "kind=malformed;r=invalid_conflicting_declaration",
+    "N03-unknown": "kind=malformed;r=invalid_unknown_field",
+    "N03-baddisp": "kind=malformed;r=invalid_invalid_disposition",
+    "N03-oversize": "kind=malformed;r=invalid_input_too_large",
+    "N04-restore": "kind=lifecycle;l=restore",
+    "QUEUED": "kind=lifecycle;l=queued_followup"
+  },
+  "rows": [
+    "N01|kind=structured;fa=10000;ob=101110|REJECT_OVERSCOPED|overscoped_formal_campaign|000",
+    "K01|kind=structured;fa=00100;ob=000001|ADMIT_INCUMBENT|incumbent_source_change|111",
+    "P01|kind=structured;fa=10000;ob=100000|ADMIT_ATOMIC|atomic_git_ref_alignment|111",
+    "P02a|kind=structured;fa=00100;ob=100000|ADMIT_INCUMBENT|incumbent_source_change|111",
+    "P02b|kind=structured;fa=00010;ob=100000|ADMIT_INCUMBENT|incumbent_qualification|111",
+    "P03|kind=unstructured|ADMIT_INCUMBENT|incumbent_unstructured|111",
+    "RECON|kind=structured;fa=01000;ob=100000|ADMIT_ATOMIC|atomic_read_only_recon|111",
+    "BROAD|kind=structured;fa=10000;ob=101000|REJECT_OVERSCOPED|overscoped_broad_build_cohort|000",
+    "LEDGER|kind=structured;fa=10000;ob=100010|REJECT_OVERSCOPED|overscoped_mandatory_ledger|000",
+    "UNKNOWN_OBL|kind=structured;fa=10000;ob=100001|REJECT_OVERSCOPED|overscoped_unknown_obligation|000",
+    "VAGUE|kind=structured;fa=00001;ob=100000|ADMIT_INCUMBENT|incumbent_unclassified|111",
+    "N03-dup|kind=malformed;r=invalid_duplicate_field|REJECT_INVALID_ACT|invalid_duplicate_field|000",
+    "N03-nopurpose|kind=malformed;r=invalid_missing_purpose|REJECT_INVALID_ACT|invalid_missing_purpose|000",
+    "N03-conflict|kind=malformed;r=invalid_conflicting_declaration|REJECT_INVALID_ACT|invalid_conflicting_declaration|000",
+    "N03-unknown|kind=malformed;r=invalid_unknown_field|REJECT_INVALID_ACT|invalid_unknown_field|000",
+    "N03-baddisp|kind=malformed;r=invalid_invalid_disposition|REJECT_INVALID_ACT|invalid_invalid_disposition|000",
+    "N03-oversize|kind=malformed;r=invalid_input_too_large|REJECT_INVALID_ACT|invalid_input_too_large|000",
+    "N04-restore|kind=lifecycle;l=restore|ADMIT_INCUMBENT|incumbent_lifecycle_not_fresh_local|111",
+    "QUEUED|kind=lifecycle;l=queued_followup|ADMIT_INCUMBENT|incumbent_lifecycle_not_fresh_local|111"
+  ],
+  "correspondenceMismatches": [],
+  "normalizationMismatches": [],
+  "populationIssues": [],
+  "duplicateKeys": [],
+  "controls": [
+    {
+      "id": "C1_wrong_verdict",
+      "rejected": true,
+      "detail": "comparator rejected; N01"
+    },
+    {
+      "id": "C2_missing_row",
+      "rejected": true,
+      "detail": "comparator rejected; population=missing expected keys: 1 (e.g. kind=structured;fa=10000;ob=100000) declared count 2061 != parsed rows 2060 population size 2060 != expected 2061"
+    },
+    {
+      "id": "C3_duplicate_row",
+      "rejected": true,
+      "detail": "comparator rejected; duplicateKeys=1"
+    },
+    {
+      "id": "C4_extra_row",
+      "rejected": true,
+      "detail": "comparator rejected; population=unexpected keys: 1 (e.g. kind=unexpected;fa=99999;ob=999999) declared count 2061 != parsed rows 2062 population size 2062 != expected 2061"
+    },
+    {
+      "id": "C4b_replacement_equal_count",
+      "rejected": true,
+      "detail": "comparator rejected; populationSize=2061; missing expected keys: 1 (e.g. kind=structured;fa=10000;ob=100000) unexpected keys: 1 (e.g. kind=structured;fa=11111;ob=1111111)"
+    }
+  ],
+  "wireControl": {
+    "id": "C5_wire_foreign_occurrence",
+    "passed": true,
+    "injectedOccurrence": "c5-pending-occurrence:foreign-other-occurrence",
+    "pendingOccurrence": "c5-pending-occurrence",
+    "outcomeKind": "structured_failure",
+    "outcomeReason": "response_timeout",
+    "outcomeVerdict": null,
+    "occurrenceMismatchCounter": 1,
+    "pendingCountAfter": 0,
+    "positiveAccepted": true,
+    "positiveOccurrence": "c5-positive-occurrence",
+    "positiveVerdict": "ADMIT_ATOMIC",
+    "detail": "foreign-occurrence response rejected (response_timeout); mismatch counter=1; correctly correlated response accepted (true)"
+  },
+  "bridgeCounters": {
+    "kernelOffline": 0,
+    "decodeError": 0,
+    "malformedResponse": 0,
+    "duplicateResponse": 0,
+    "occurrenceMismatch": 0,
+    "timeout": 0,
+    "pendingCount": 0
+  },
+  "ok": true
+}

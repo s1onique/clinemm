@@ -1,0 +1,30 @@
+== mutant M6 ==
+        Decision(RejectOverscoped, OverscopedBroadBuildCohort, NoEffects())
+---
+        Decision(RejectOverscoped, OverscopedBroadBuildCohort, NoEffects())
+===
+        Decision(RejectOverscoped, OverscopedBroadBuildCohort, AllEffects())
+/tmp/pag01-mutants-c1/M6/pag01.prompt-work-scope-admission.dfy(215,2): Error: a postcondition could not be proved on this return path
+    |
+215 |   {
+    |   ^
+
+/tmp/pag01-mutants-c1/M6/pag01.prompt-work-scope-admission.dfy(214,43): Related location: this is the postcondition that could not be proved
+    |
+214 |     ensures DecideStructured(f, o).effects == NoEffects()
+    |                                            ^^
+
+/tmp/pag01-mutants-c1/M6/pag01.prompt-work-scope-admission.dfy(233,2): Error: a postcondition could not be proved on this return path
+    |
+233 |   {
+    |   ^
+
+/tmp/pag01-mutants-c1/M6/pag01.prompt-work-scope-admission.dfy(232,64): Related location: this is the postcondition that could not be proved
+    |
+232 |       Decide(lifecycle, structured, structuredEnvelope).effects == NoEffects()
+    |                                                                 ^^
+
+
+Dafny program verifier finished with 14 verified, 2 errors
+
+EXIT=4

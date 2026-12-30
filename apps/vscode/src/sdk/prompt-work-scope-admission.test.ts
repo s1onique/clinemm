@@ -40,6 +40,11 @@ vi.mock("@/utils/fs", () => ({
 
 const N01_FIXTURE_PATH = join(__dirname, "__tests__", "fixtures", "pag01", "n01-incident-act.md")
 const N01_TEXT = readFileSync(N01_FIXTURE_PATH, "utf8")
+// ACT-CLINEMM-PAG-01-C1: K01 — the BYTE-EXACT original PAG-01 ACT (historical
+// envelope dialect: bare ACT identifier title, plain `Field: value` header
+// declarations, no bold declarations, no newer delta declarations).
+const K01_FIXTURE_PATH = join(__dirname, "__tests__", "fixtures", "pag01", "k01-original-act.md")
+const K01_TEXT = readFileSync(K01_FIXTURE_PATH, "utf8")
 
 const ALIGNMENT_ONLY = `# ACT-CLINEMM-ALIGN-ONLY-01
 
@@ -325,6 +330,110 @@ describe("PAG-01 deterministic prompt admission gate", () => {
 		expect(sessionId).toEqual(expect.any(String))
 		expect(harness.options.clearTaskForOperation).toHaveBeenCalledOnce()
 		expect(harness.options.sessions.startNewSession).toHaveBeenCalledOnce()
+	})
+
+	it("K01: the BYTE-EXACT original PAG-01 ACT is ADMIT_INCUMBENT as a legacy envelope, never atomic", async () => {
+		const outcome = await invokePromptWorkScopeAdmission({
+			occurrenceId: "k01",
+			lifecycle: "fresh_local",
+			prompt: K01_TEXT,
+			structuredRequest: hasStructuredActEnvelope(K01_TEXT),
+		})
+		expect(outcome.kind).toBe("decision")
+		if (outcome.kind !== "decision") return
+		expect(outcome.verdict).toBe("ADMIT_INCUMBENT")
+		// Genuine source-change semantics preserved: the historical purpose says
+		// "Implement ...". The ABSENT delta declarations are an absence, never
+		// `NONE`, so no atomic verdict can arise.
+		expect(outcome.reasonCode).toBe("incumbent_source_change")
+		expect(outcome.structured).toBe(true)
+		expect(outcome.effects).toEqual({ providerTurn: true, twlInitialization: true, commandExecution: true })
+		expect(outcome.observed).toBeDefined()
+		expect(outcome.observed?.dialect).toBe("legacy")
+		expect(outcome.observed?.classification).toBe("structured")
+		expect(outcome.observed?.facts).toMatchObject({ sourceChange: true, unclassified: false })
+		expect(outcome.observed?.facts?.gitRefAlignment).toBe(false)
+		expect(hasStructuredActEnvelope(K01_TEXT)).toBe(true)
+	})
+
+	it("K01 host-start boundary: the legacy envelope is admitted with the same occurrence-bound authority", async () => {
+		const admitted = await evaluateFreshLocalTaskPromptAdmission(K01_TEXT)
+		expect(admitted.kind).toBe("admit")
+		expect(admitted.grant?.verdict).toBe("ADMIT_INCUMBENT")
+		expect(admitted.grant?.reasonCode).toBe("incumbent_source_change")
+		bindPromptWorkScopeAdmissionForSession("s-k01", K01_TEXT, admitted.grant as never)
+		const boundary = await consumePromptWorkScopeAdmissionForHostStart({ sessionId: "s-k01", prompt: K01_TEXT })
+		expect(boundary.kind).toBe("admit")
+		if (boundary.kind === "admit") expect(boundary.source).toBe("bound")
+	})
+
+	it("K01 renamed / reformatted keeps the same incumbent verdict (no title, ID, date or hash special case)", async () => {
+		const renamed = K01_TEXT.replace("ACT-CLINEMM-PAG-01-DETERMINISTIC-PROMPT-ADMISSION-01", "ACT-CLINEMM-ANOTHER-NAME-99")
+		const crlf = renamed.replace(/\n/g, "\r\n")
+		for (const [id, prompt] of [
+			["renamed", renamed],
+			["crlf", crlf],
+		] as const) {
+			const outcome = await invokePromptWorkScopeAdmission({
+				occurrenceId: `k01-${id}`,
+				lifecycle: "fresh_local",
+				prompt,
+				structuredRequest: true,
+			})
+			expect(outcome.kind, id).toBe("decision")
+			if (outcome.kind !== "decision") continue
+			expect(outcome.verdict, id).toBe("ADMIT_INCUMBENT")
+			expect(outcome.reasonCode, id).toBe("incumbent_source_change")
+		}
+	})
+
+	it("legacy dialect: recognizable malformed declarations still fail closed; unsupported legacy stays incumbent", async () => {
+		const cases = [
+			[
+				"legacy-duplicate",
+				"ACT-LEG-DUP\nDate: 2026-12-30\nPurpose: Inspect and report.\nPurpose: Inspect and report.\n\nBody text.\n",
+				"REJECT_INVALID_ACT",
+				"invalid_duplicate_field",
+			],
+			[
+				"legacy-bad-disposition",
+				"ACT-LEG-BADDISP\nDate: 2026-12-30\nPurpose: Inspect and report.\nDisposition sought: NO-MARKER.\n\nBody.\n",
+				"REJECT_INVALID_ACT",
+				"invalid_invalid_disposition",
+			],
+			[
+				"legacy-conflict",
+				"ACT-LEG-CONFLICT\nDate: 2026-12-30\nPurpose: Implement the new adapter.\nProduction delta: NONE.\nFormal-model delta: NONE.\n\nBody.\n",
+				"REJECT_INVALID_ACT",
+				"invalid_conflicting_declaration",
+			],
+			[
+				// An ACT heading with no positively identified declaration is NOT
+				// reclassified as malformed.
+				"unsupported-heading-prose",
+				"# ACT-SOMETHING\n\nJust some prose without any declaration.\n",
+				"ADMIT_INCUMBENT",
+				"incumbent_unstructured",
+			],
+			[
+				"unsupported-heading-quote",
+				"# ACT-LEGACY-PLAIN\n\n> Status: PASS\n> Some quoted legacy prose.\n",
+				"ADMIT_INCUMBENT",
+				"incumbent_unstructured",
+			],
+		] as const
+		for (const [id, prompt, verdict, reason] of cases) {
+			const outcome = await invokePromptWorkScopeAdmission({
+				occurrenceId: `legacy-${id}`,
+				lifecycle: "fresh_local",
+				prompt,
+				structuredRequest: hasStructuredActEnvelope(prompt),
+			})
+			expect(outcome.kind, id).toBe("decision")
+			if (outcome.kind !== "decision") continue
+			expect(outcome.verdict, id).toBe(verdict)
+			expect(outcome.reasonCode, id).toBe(reason)
+		}
 	})
 })
 

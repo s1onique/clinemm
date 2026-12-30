@@ -1,0 +1,20 @@
+== mutant M1 ==
+        Decision(RejectOverscoped, OverscopedFormalCampaign, NoEffects())
+---
+        Decision(RejectOverscoped, OverscopedFormalCampaign, NoEffects())
+===
+        Decision(AdmitAtomic, AtomicGitRefAlignment, AllEffects())
+/tmp/pag01-mutants-c1/M1/pag01.prompt-work-scope-admission.dfy(215,2): Error: a postcondition could not be proved on this return path
+    |
+215 |   {
+    |   ^
+
+/tmp/pag01-mutants-c1/M1/pag01.prompt-work-scope-admission.dfy(213,43): Related location: this is the postcondition that could not be proved
+    |
+213 |     ensures DecideStructured(f, o).verdict == RejectOverscoped
+    |                                            ^^
+
+
+Dafny program verifier finished with 15 verified, 1 error
+
+EXIT=4

@@ -1,35 +1,39 @@
 // ACT-CLINEMM-PAG-01-DETERMINISTIC-PROMPT-ADMISSION-01
-// EXECUTED COMPILED-ORACLE CORRESPONDENCE COMPARATOR.
+// ACT-CLINEMM-PAG-01-C1 (R3) - OBSERVED-FACT COMPILED-ORACLE CORRESPONDENCE.
 //
 // Compares the compiled Dafny oracle rows (pag01.correspondence-harness.dfy
 // built with `dafny build --target:js` and executed with node) against the
-// REAL shipping compiled Elm kernel invoked through the REAL TypeScript
-// bridge on the frozen witness roster.
+// REAL shipping compiled Elm kernel invoked through the REAL TypeScript bridge
+// on the frozen witness roster.
 //
-// Roster:
-//   - N01  real incident ACT            -> structured fa=10000 ob=101110
-//   - P01  alignment-only ACT           -> structured fa=10000 ob=100000
-//   - P02a genuine source change ACT    -> structured fa=00100 ob=100000
-//   - P02b independent formal ACT       -> structured fa=00010 ob=100000
-//   - P03  ordinary prose               -> unstructured
-//   - N03  six malformed ACT variants   -> malformed rows
-//   - N04  restore lifecycle            -> lifecycle=restore
-//   - branch rows: atomic recon, overscoped broad/ledger/unknown, unclassified,
-//     queued follow-up.
+// WHAT CHANGED IN C1 (closes review finding R3):
 //
-// The Dafny oracle prints 2061 rows over the COMPLETE closed domain; the
-// comparator asserts the referenced keys are present exactly once, distinct,
-// and that the row count matches the oracle's own count line.
+//   * The oracle key is DERIVED FROM THE OBSERVED NORMALIZED FACTS the shipping
+//     kernel emits on the same decision message (`observed` projection, bound
+//     to the same occurrence). The roster NO LONGER supplies the fact key: an
+//     `expectedKey` remains only as a SEPARATE, hand-independent NORMALIZATION
+//     WITNESS (observed key === expected key), never as the oracle lookup key.
+//   * The oracle population must be EXACTLY the complete closed-domain
+//     enumeration (2048 structured + 8 malformed + 4 lifecycle + 1
+//     unstructured = 2061 keys). A replacement that keeps the count equal is
+//     rejected too.
+//   * Controls C1-C4 are full COMPARATOR rejections: each mutation must make
+//     the whole comparator return `ok === false` (not merely a local
+//     detection boolean).
+//   * C5 is a GENUINE NEGATIVE WIRE CONTROL: a fault-injected kernel emits a
+//     valid-SHAPED decision correlated to a FOREIGN occurrence, injected
+//     through the real bridge receiving seam. No verdict may transfer: the
+//     pending call must end in a structured failure, and the occurrence-mismatch
+//     counter must record the injected response. A correctly correlated
+//     response is then shown to be accepted.
 //
-// Controls (a comparator that cannot detect a wrong claim is rejected):
-//   C1 wrong verdict in one oracle row  -> detected
-//   C2 missing row                      -> detected
-//   C3 duplicate row                    -> detected
-//   C4 extra row (unknown key)          -> detected
-//   C5 stale/mismatched occurrence echo -> detected by bridge
+// Roster: N01, K01 (legacy envelope compatibility), P01, P02a, P02b, P03,
+// RECON, BROAD, LEDGER, UNKNOWN_OBL, VAGUE, N03 (six malformed variants),
+// N04-restore, QUEUED.
 //
 // Usage: bun pag01.correspondence-check.ts <oracle-rows.txt> [--receipt out.json]
-import { readFileSync, writeFileSync, existsSync } from "node:fs"
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
 import {
 	hasStructuredActEnvelope,
@@ -37,22 +41,12 @@ import {
 	resetPromptWorkScopeAdmissionForTests,
 	setPromptWorkScopeAdmissionKernelPath,
 	getPromptWorkScopeAdmissionCounters,
+	type PromptWorkScopeDecision,
 } from "../../../apps/vscode/src/sdk/prompt-work-scope-admission"
 
-const N01_PATH = join(
-	__dirname,
-	"..",
-	"..",
-	"..",
-	"apps",
-	"vscode",
-	"src",
-	"sdk",
-	"__tests__",
-	"fixtures",
-	"pag01",
-	"n01-incident-act.md",
-)
+const FIXTURES = join(__dirname, "..", "..", "..", "apps", "vscode", "src", "sdk", "__tests__", "fixtures", "pag01")
+const N01_PATH = join(FIXTURES, "n01-incident-act.md")
+const K01_PATH = join(FIXTURES, "k01-original-act.md")
 const KERNEL_PATH = join(
 	__dirname,
 	"..",
@@ -67,6 +61,7 @@ const KERNEL_PATH = join(
 )
 
 const N01_TEXT = readFileSync(N01_PATH, "utf8")
+const K01_TEXT = readFileSync(K01_PATH, "utf8")
 
 const ALIGNMENT_ONLY = `# ACT-CLINEMM-ALIGN-ONLY-01
 
@@ -190,28 +185,30 @@ interface RosterEntry {
 	readonly id: string
 	readonly lifecycle: "fresh_local" | "restore" | "queued_followup"
 	readonly prompt: string
-	readonly oracleKey: string
+	/** NORMALIZATION WITNESS ONLY. The oracle lookup key is OBSERVED. */
+	readonly expectedKey: string
 }
 
 const ROSTER: RosterEntry[] = [
-	{ id: "N01", lifecycle: "fresh_local", prompt: N01_TEXT, oracleKey: "kind=structured;fa=10000;ob=101110" },
-	{ id: "P01", lifecycle: "fresh_local", prompt: ALIGNMENT_ONLY, oracleKey: "kind=structured;fa=10000;ob=100000" },
-	{ id: "P02a", lifecycle: "fresh_local", prompt: SOURCE_CHANGE_ACT, oracleKey: "kind=structured;fa=00100;ob=100000" },
-	{ id: "P02b", lifecycle: "fresh_local", prompt: FORMAL_QUALIFICATION_ACT, oracleKey: "kind=structured;fa=00010;ob=100000" },
-	{ id: "P03", lifecycle: "fresh_local", prompt: "Explain the difference between Git and Dafny.", oracleKey: "kind=unstructured" },
-	{ id: "RECON", lifecycle: "fresh_local", prompt: RECON_ACT, oracleKey: "kind=structured;fa=01000;ob=100000" },
-	{ id: "BROAD", lifecycle: "fresh_local", prompt: BROAD_ACT, oracleKey: "kind=structured;fa=10000;ob=101000" },
-	{ id: "LEDGER", lifecycle: "fresh_local", prompt: LEDGER_ACT, oracleKey: "kind=structured;fa=10000;ob=100010" },
-	{ id: "UNKNOWN_OBL", lifecycle: "fresh_local", prompt: UNKNOWN_OBLIGATION_ACT, oracleKey: "kind=structured;fa=10000;ob=100001" },
-	{ id: "VAGUE", lifecycle: "fresh_local", prompt: VAGUE_ACT, oracleKey: "kind=structured;fa=00000;ob=100000" },
-	{ id: "N03-dup", lifecycle: "fresh_local", prompt: MALFORMED_DUPLICATE, oracleKey: "kind=malformed;r=invalid_duplicate_field" },
-	{ id: "N03-nopurpose", lifecycle: "fresh_local", prompt: MALFORMED_NO_PURPOSE, oracleKey: "kind=malformed;r=invalid_missing_purpose" },
-	{ id: "N03-conflict", lifecycle: "fresh_local", prompt: MALFORMED_CONFLICT, oracleKey: "kind=malformed;r=invalid_conflicting_declaration" },
-	{ id: "N03-unknown", lifecycle: "fresh_local", prompt: MALFORMED_UNKNOWN_FIELD, oracleKey: "kind=malformed;r=invalid_unknown_field" },
-	{ id: "N03-baddisp", lifecycle: "fresh_local", prompt: MALFORMED_BAD_DISPOSITION, oracleKey: "kind=malformed;r=invalid_invalid_disposition" },
-	{ id: "N03-oversize", lifecycle: "fresh_local", prompt: MALFORMED_OVERSIZE, oracleKey: "kind=malformed;r=invalid_input_too_large" },
-	{ id: "N04-restore", lifecycle: "restore", prompt: N01_TEXT, oracleKey: "kind=lifecycle;l=restore" },
-	{ id: "QUEUED", lifecycle: "queued_followup", prompt: N01_TEXT, oracleKey: "kind=lifecycle;l=queued_followup" },
+	{ id: "N01", lifecycle: "fresh_local", prompt: N01_TEXT, expectedKey: "kind=structured;fa=10000;ob=101110" },
+	{ id: "K01", lifecycle: "fresh_local", prompt: K01_TEXT, expectedKey: "kind=structured;fa=00100;ob=000001" },
+	{ id: "P01", lifecycle: "fresh_local", prompt: ALIGNMENT_ONLY, expectedKey: "kind=structured;fa=10000;ob=100000" },
+	{ id: "P02a", lifecycle: "fresh_local", prompt: SOURCE_CHANGE_ACT, expectedKey: "kind=structured;fa=00100;ob=100000" },
+	{ id: "P02b", lifecycle: "fresh_local", prompt: FORMAL_QUALIFICATION_ACT, expectedKey: "kind=structured;fa=00010;ob=100000" },
+	{ id: "P03", lifecycle: "fresh_local", prompt: "Explain the difference between Git and Dafny.", expectedKey: "kind=unstructured" },
+	{ id: "RECON", lifecycle: "fresh_local", prompt: RECON_ACT, expectedKey: "kind=structured;fa=01000;ob=100000" },
+	{ id: "BROAD", lifecycle: "fresh_local", prompt: BROAD_ACT, expectedKey: "kind=structured;fa=10000;ob=101000" },
+	{ id: "LEDGER", lifecycle: "fresh_local", prompt: LEDGER_ACT, expectedKey: "kind=structured;fa=10000;ob=100010" },
+	{ id: "UNKNOWN_OBL", lifecycle: "fresh_local", prompt: UNKNOWN_OBLIGATION_ACT, expectedKey: "kind=structured;fa=10000;ob=100001" },
+	{ id: "VAGUE", lifecycle: "fresh_local", prompt: VAGUE_ACT, expectedKey: "kind=structured;fa=00001;ob=100000" },
+	{ id: "N03-dup", lifecycle: "fresh_local", prompt: MALFORMED_DUPLICATE, expectedKey: "kind=malformed;r=invalid_duplicate_field" },
+	{ id: "N03-nopurpose", lifecycle: "fresh_local", prompt: MALFORMED_NO_PURPOSE, expectedKey: "kind=malformed;r=invalid_missing_purpose" },
+	{ id: "N03-conflict", lifecycle: "fresh_local", prompt: MALFORMED_CONFLICT, expectedKey: "kind=malformed;r=invalid_conflicting_declaration" },
+	{ id: "N03-unknown", lifecycle: "fresh_local", prompt: MALFORMED_UNKNOWN_FIELD, expectedKey: "kind=malformed;r=invalid_unknown_field" },
+	{ id: "N03-baddisp", lifecycle: "fresh_local", prompt: MALFORMED_BAD_DISPOSITION, expectedKey: "kind=malformed;r=invalid_invalid_disposition" },
+	{ id: "N03-oversize", lifecycle: "fresh_local", prompt: MALFORMED_OVERSIZE, expectedKey: "kind=malformed;r=invalid_input_too_large" },
+	{ id: "N04-restore", lifecycle: "restore", prompt: N01_TEXT, expectedKey: "kind=lifecycle;l=restore" },
+	{ id: "QUEUED", lifecycle: "queued_followup", prompt: N01_TEXT, expectedKey: "kind=lifecycle;l=queued_followup" },
 ]
 
 interface OracleRow {
@@ -264,8 +261,71 @@ function parseOracle(text: string): ParsedOracle {
 	return { rows, duplicateKeys, declaredCount, beginCount, endCount }
 }
 
+// --- The COMPLETE expected closed-domain population -----------------------
+// Derived from the model's closed vocabulary (NOT from the oracle output), so
+// a replacement that keeps the row count equal is still rejected.
+const MALFORMED_REASONS = [
+	"invalid_missing_purpose",
+	"invalid_missing_delta_declaration",
+	"invalid_duplicate_field",
+	"invalid_conflicting_declaration",
+	"invalid_unknown_field",
+	"invalid_invalid_disposition",
+	"invalid_input_too_large",
+	"invalid_malformed_obligation_row",
+]
+const LIFECYCLE_TAGS = ["restore", "queued_followup", "automatic_continuation", "other"]
+
+function expectedPopulation(): Set<string> {
+	const keys = new Set<string>()
+	for (let fa = 0; fa < 32; fa++) {
+		const faTag = fa.toString(2).padStart(5, "0")
+		for (let ob = 0; ob < 64; ob++) {
+			keys.add(`kind=structured;fa=${faTag};ob=${ob.toString(2).padStart(6, "0")}`)
+		}
+	}
+	for (const r of MALFORMED_REASONS) keys.add(`kind=malformed;r=${r}`)
+	for (const l of LIFECYCLE_TAGS) keys.add(`kind=lifecycle;l=${l}`)
+	keys.add("kind=unstructured")
+	return keys
+}
+
+// --- OBSERVED key derivation (from the shipping kernel's projection) -------
+function bit(value: boolean): string {
+	return value ? "1" : "0"
+}
+
+function observedOracleKey(decision: PromptWorkScopeDecision): string | null {
+	const obs = decision.observed
+	if (!obs) return null
+	if (obs.classification === "structured") {
+		if (!obs.facts || !obs.obligations) return null
+		const fa =
+			bit(obs.facts.gitRefAlignment) +
+			bit(obs.facts.readOnlyRecon) +
+			bit(obs.facts.sourceChange) +
+			bit(obs.facts.formalQualification) +
+			bit(obs.facts.unclassified)
+		const ob =
+			bit(obs.obligations.gitIdentity) +
+			bit(obs.obligations.targetedExecCheck) +
+			bit(obs.obligations.broadBuildCohort) +
+			bit(obs.obligations.formalQualification) +
+			bit(obs.obligations.mandatoryLedgerDecomposition) +
+			bit(obs.obligations.unknown)
+		return `kind=structured;fa=${fa};ob=${ob}`
+	}
+	if (obs.classification === "malformed") {
+		return obs.malformedReason === null ? null : `kind=malformed;r=${obs.malformedReason}`
+	}
+	if (obs.classification === "lifecycle") {
+		return `kind=lifecycle;l=${obs.lifecycle}`
+	}
+	return "kind=unstructured"
+}
+
 function effectsTag(e: { providerTurn: boolean; twlInitialization: boolean; commandExecution: boolean }): string {
-	return `${e.providerTurn ? 1 : 0}${e.twlInitialization ? 1 : 0}${e.commandExecution ? 1 : 0}`
+	return `${bit(e.providerTurn)}${bit(e.twlInitialization)}${bit(e.commandExecution)}`
 }
 
 interface Mismatch {
@@ -273,21 +333,32 @@ interface Mismatch {
 	readonly detail: string
 }
 
-async function compareRoster(oracle: ParsedOracle): Promise<{ mismatches: Mismatch[]; compared: number; rows: string[] }> {
-	const mismatches: Mismatch[] = []
+interface ComparatorResult {
+	readonly ok: boolean
+	readonly compared: number
+	readonly rows: string[]
+	readonly observedKeys: Record<string, string>
+	readonly correspondenceMismatches: Mismatch[]
+	readonly normalizationMismatches: Mismatch[]
+	readonly populationIssues: string[]
+	readonly duplicateKeys: string[]
+	readonly declaredCount: number | null
+	readonly actualPopulation: number
+}
+
+async function compareRoster(oracle: ParsedOracle): Promise<{
+	correspondenceMismatches: Mismatch[]
+	normalizationMismatches: Mismatch[]
+	compared: number
+	rows: string[]
+	observedKeys: Record<string, string>
+}> {
+	const correspondenceMismatches: Mismatch[] = []
+	const normalizationMismatches: Mismatch[] = []
 	const rows: string[] = []
+	const observedKeys: Record<string, string> = {}
 	let compared = 0
-	const seenKeys = new Set<string>()
 	for (const entry of ROSTER) {
-		if (seenKeys.has(entry.oracleKey)) {
-			mismatches.push({ id: entry.id, detail: `roster key reused: ${entry.oracleKey}` })
-		}
-		seenKeys.add(entry.oracleKey)
-		const oracleRow = oracle.rows.get(entry.oracleKey)
-		if (!oracleRow) {
-			mismatches.push({ id: entry.id, detail: `oracle row missing for key ${entry.oracleKey}` })
-			continue
-		}
 		const outcome = await invokePromptWorkScopeAdmission({
 			occurrenceId: `roster:${entry.id}`,
 			lifecycle: entry.lifecycle,
@@ -295,11 +366,32 @@ async function compareRoster(oracle: ParsedOracle): Promise<{ mismatches: Mismat
 			structuredRequest: hasStructuredActEnvelope(entry.prompt),
 		})
 		if (outcome.kind !== "decision") {
-			mismatches.push({ id: entry.id, detail: `elm returned ${outcome.kind}:${outcome.reason}` })
+			correspondenceMismatches.push({ id: entry.id, detail: `elm returned ${outcome.kind}:${outcome.reason}` })
 			continue
 		}
 		if (outcome.occurrenceId !== `roster:${entry.id}`) {
-			mismatches.push({ id: entry.id, detail: `occurrence mismatch: ${outcome.occurrenceId}` })
+			correspondenceMismatches.push({ id: entry.id, detail: `occurrence mismatch: ${outcome.occurrenceId}` })
+			continue
+		}
+		const observedKey = observedOracleKey(outcome)
+		if (observedKey === null) {
+			correspondenceMismatches.push({ id: entry.id, detail: "kernel emitted no usable observed-fact projection" })
+			continue
+		}
+		observedKeys[entry.id] = observedKey
+		// Separately: the hand-independent NORMALIZATION WITNESS. This never
+		// selects the oracle row; it only asserts the parser normalized the
+		// fixture to the expected fact vector.
+		if (observedKey !== entry.expectedKey) {
+			normalizationMismatches.push({
+				id: entry.id,
+				detail: `observed=${observedKey} expected=${entry.expectedKey}`,
+			})
+		}
+		// Correspondence: the OBSERVED key selects the compiled-oracle row.
+		const oracleRow = oracle.rows.get(observedKey)
+		if (!oracleRow) {
+			correspondenceMismatches.push({ id: entry.id, detail: `oracle row missing for observed key ${observedKey}` })
 			continue
 		}
 		const elmVerdict = outcome.verdict
@@ -310,15 +402,55 @@ async function compareRoster(oracle: ParsedOracle): Promise<{ mismatches: Mismat
 			elmReason !== oracleRow.reason ||
 			elmEffects !== oracleRow.effects
 		) {
-			mismatches.push({
+			correspondenceMismatches.push({
 				id: entry.id,
 				detail: `elm=${elmVerdict}/${elmReason}/${elmEffects} oracle=${oracleRow.verdict}/${oracleRow.reason}/${oracleRow.effects}`,
 			})
 		}
 		compared++
-		rows.push(`${entry.id}|${entry.oracleKey}|${elmVerdict}|${elmReason}|${elmEffects}`)
+		rows.push(`${entry.id}|${observedKey}|${elmVerdict}|${elmReason}|${elmEffects}`)
 	}
-	return { mismatches, compared, rows }
+	return { correspondenceMismatches, normalizationMismatches, compared, rows, observedKeys }
+}
+
+async function evaluateOracle(oracleText: string): Promise<ComparatorResult> {
+	const parsed = parseOracle(oracleText)
+	const { correspondenceMismatches, normalizationMismatches, compared, rows, observedKeys } = await compareRoster(parsed)
+	const expected = expectedPopulation()
+	const populationIssues: string[] = []
+	const missing: string[] = []
+	const extra: string[] = []
+	for (const key of expected) if (!parsed.rows.has(key)) missing.push(key)
+	for (const key of parsed.rows.keys()) if (!expected.has(key)) extra.push(key)
+	if (missing.length > 0) populationIssues.push(`missing expected keys: ${missing.length} (e.g. ${missing.slice(0, 3).join(", ")})`)
+	if (extra.length > 0) populationIssues.push(`unexpected keys: ${extra.length} (e.g. ${extra.slice(0, 3).join(", ")})`)
+	if (parsed.declaredCount !== parsed.rows.size) {
+		populationIssues.push(`declared count ${parsed.declaredCount} != parsed rows ${parsed.rows.size}`)
+	}
+	if (parsed.rows.size !== expected.size) {
+		populationIssues.push(`population size ${parsed.rows.size} != expected ${expected.size}`)
+	}
+	if (parsed.beginCount !== 1 || parsed.endCount !== 1) {
+		populationIssues.push(`framing: begin=${parsed.beginCount} end=${parsed.endCount}`)
+	}
+	const ok =
+		correspondenceMismatches.length === 0 &&
+		normalizationMismatches.length === 0 &&
+		populationIssues.length === 0 &&
+		parsed.duplicateKeys.length === 0 &&
+		compared === ROSTER.length
+	return {
+		ok,
+		compared,
+		rows,
+		observedKeys,
+		correspondenceMismatches,
+		normalizationMismatches,
+		populationIssues,
+		duplicateKeys: parsed.duplicateKeys,
+		declaredCount: parsed.declaredCount,
+		actualPopulation: parsed.rows.size,
+	}
 }
 
 function optArg(name: string): string | undefined {
@@ -329,73 +461,207 @@ function optArg(name: string): string | undefined {
 
 interface ControlResult {
 	readonly id: string
-	readonly detected: boolean
+	/** True ONLY when the whole comparator REJECTED the mutated oracle. */
+	readonly rejected: boolean
 	readonly detail: string
 }
 
-async function runControls(oracleText: string, parsed: ParsedOracle): Promise<ControlResult[]> {
+async function runOracleControls(oracleText: string): Promise<ControlResult[]> {
 	const controls: ControlResult[] = []
-	// C1 wrong verdict in one oracle row.
+
+	// C1 - wrong verdict in one oracle row.
 	{
-		const lines = oracleText.split("\n").map((line) => {
-			if (line.startsWith("ROW kind=structured;fa=10000;ob=101110|REJECT_OVERSCOPED|")) {
-				return line.replace("REJECT_OVERSCOPED", "ADMIT_ATOMIC")
-			}
-			return line
+		const mutatedText = oracleText
+			.split("\n")
+			.map((line) =>
+				line.startsWith("ROW kind=structured;fa=10000;ob=101110|REJECT_OVERSCOPED|")
+					? line.replace("REJECT_OVERSCOPED", "ADMIT_ATOMIC")
+					: line,
+			)
+			.join("\n")
+		const result = await evaluateOracle(mutatedText)
+		controls.push({
+			id: "C1_wrong_verdict",
+			rejected: result.ok === false,
+			detail: result.ok === false ? `comparator rejected; ${result.correspondenceMismatches.map((m) => m.id).join(",")}` : "comparator accepted",
 		})
-		const mutated = parseOracle(lines.join("\n"))
-		const { mismatches } = await compareRoster(mutated)
-		const hit = mismatches.some((m) => m.id === "N01")
-		controls.push({ id: "C1_wrong_verdict", detected: hit, detail: hit ? "N01 mismatch detected" : "not detected" })
 	}
-	// C2 missing row.
+
+	// C2 - missing row.
 	{
-		const lines = oracleText.split("\n").filter((line) => !line.startsWith("ROW kind=structured;fa=10000;ob=100000|"))
-		const mutated = parseOracle(lines.join("\n"))
-		const { mismatches } = await compareRoster(mutated)
-		const hit = mismatches.some((m) => m.id === "P01" && m.detail.includes("missing"))
-		controls.push({ id: "C2_missing_row", detected: hit, detail: hit ? "P01 missing row detected" : "not detected" })
+		const mutatedText = oracleText
+			.split("\n")
+			.filter((line) => !line.startsWith("ROW kind=structured;fa=10000;ob=100000|"))
+			.join("\n")
+		const result = await evaluateOracle(mutatedText)
+		controls.push({
+			id: "C2_missing_row",
+			rejected: result.ok === false,
+			detail: result.ok === false ? `comparator rejected; population=${result.populationIssues.join(" ")}` : "comparator accepted",
+		})
 	}
-	// C3 duplicate row.
+
+	// C3 - duplicate row.
 	{
 		const lines: string[] = []
 		for (const line of oracleText.split("\n")) {
 			lines.push(line)
 			if (line.startsWith("ROW kind=structured;fa=10000;ob=100000|")) lines.push(line)
 		}
-		const mutated = parseOracle(lines.join("\n"))
-		const hit = mutated.duplicateKeys.some((k) => k === "kind=structured;fa=10000;ob=100000")
-		controls.push({ id: "C3_duplicate_row", detected: hit, detail: hit ? "duplicate key detected" : "not detected" })
-	}
-	// C4 extra/unknown row changes the row population.
-	{
-		const lines = oracleText.split("\n")
-		const withExtra = ["ROW kind=unexpected;fa=99999;ob=999999|ADMIT_ATOMIC|atomic_git_ref_alignment|111", ...lines].join("\n")
-		const mutated = parseOracle(withExtra)
-		const hit = mutated.rows.size !== parsed.rows.size
+		const result = await evaluateOracle(lines.join("\n"))
 		controls.push({
-			id: "C4_extra_row",
-			detected: hit,
-			detail: hit ? "extra row changes population" : "not detected",
+			id: "C3_duplicate_row",
+			rejected: result.ok === false && result.duplicateKeys.length > 0,
+			detail: result.ok === false ? `comparator rejected; duplicateKeys=${result.duplicateKeys.length}` : "comparator accepted",
 		})
 	}
-	// C5 stale/mismatched occurrence echo — the bridge only accepts the exact
-	// occurrence it dispatched; an out-of-correlation response is counted.
+
+	// C4 - extra / unknown row (count changes).
 	{
-		const outcome = await invokePromptWorkScopeAdmission({
-			occurrenceId: "control-c5",
+		const lines = [
+			"ROW kind=unexpected;fa=99999;ob=999999|ADMIT_ATOMIC|atomic_git_ref_alignment|111",
+			...oracleText.split("\n"),
+		].join("\n")
+		const result = await evaluateOracle(lines)
+		controls.push({
+			id: "C4_extra_row",
+			rejected: result.ok === false,
+			detail: result.ok === false ? `comparator rejected; population=${result.populationIssues.join(" ")}` : "comparator accepted",
+		})
+	}
+
+	// C4b - REPLACEMENT with an EQUAL row count: drop one expected row and add
+	// one different key, so the population size is unchanged.
+	{
+		// One expected row REMOVED and one OUT-OF-DOMAIN row ADDED, so the row
+		// count is UNCHANGED (2061) while the population differs.
+		const equalCount = oracleText
+			.split("\n")
+			.filter((line) => !line.startsWith("ROW kind=structured;fa=10000;ob=100000|"))
+		equalCount.push("ROW kind=structured;fa=11111;ob=1111111|ADMIT_ATOMIC|atomic_git_ref_alignment|111")
+		const result = await evaluateOracle(equalCount.join("\n"))
+		controls.push({
+			id: "C4b_replacement_equal_count",
+			rejected: result.ok === false && result.actualPopulation === 2061,
+			detail:
+				result.ok === false
+					? `comparator rejected; populationSize=${result.actualPopulation}; ${result.populationIssues.join(" ")}`
+					: "comparator accepted",
+		})
+	}
+
+	return controls
+}
+
+// --- C5: GENUINE NEGATIVE WIRE / CORRELATION CONTROL ----------------------
+// A fault-injected kernel emits a VALID-SHAPED decision correlated to a FOREIGN
+// occurrence. It is injected through the REAL bridge receiving seam (the
+// kernel's outbound port), so the SHIPPING decoder sees it. No verdict may
+// transfer: the pending call must end in a structured failure and the bridge's
+// occurrence-mismatch counter must record the foreign response. A correctly
+// correlated response is then shown to be ACCEPTED.
+const FAULT_INJECTED_KERNEL = `
+this.Elm = { Main: { init: function (flags) {
+  var subscribers = [];
+  return { ports: {
+    inbound: { send: function (wire) {
+      var parsed = JSON.parse(wire);
+      var foreign = String(parsed.occurrenceId) + ":foreign-other-occurrence";
+      subscribers.forEach(function (s) {
+        s({
+          kind: "decision",
+          occurrenceId: foreign,
+          verdict: "ADMIT_ATOMIC",
+          reasonCode: "atomic_git_ref_alignment",
+          suggestionCode: "none",
+          structured: true,
+          effects: { providerTurn: true, twlInitialization: true, commandExecution: true }
+        });
+      });
+    } },
+    outbound: { subscribe: function (cb) { subscribers.push(cb); } }
+  } };
+} } };
+`
+
+interface WireControlResult {
+	readonly id: string
+	readonly passed: boolean
+	readonly injectedOccurrence: string
+	readonly pendingOccurrence: string
+	readonly outcomeKind: string
+	readonly outcomeReason: string | null
+	readonly outcomeVerdict: string | null
+	readonly occurrenceMismatchCounter: number
+	readonly pendingCountAfter: number
+	readonly positiveAccepted: boolean
+	readonly positiveOccurrence: string | null
+	readonly positiveVerdict: string | null
+	readonly detail: string
+}
+
+async function runWireControl(): Promise<WireControlResult> {
+	const dir = mkdtempSync(join(tmpdir(), "pag01-c5-"))
+	const fakeKernelPath = join(dir, "fault-injected-kernel.js")
+	writeFileSync(fakeKernelPath, FAULT_INJECTED_KERNEL)
+	const pendingOccurrence = "c5-pending-occurrence"
+	const injectedOccurrence = `${pendingOccurrence}:foreign-other-occurrence`
+	try {
+		setPromptWorkScopeAdmissionKernelPath(fakeKernelPath)
+		resetPromptWorkScopeAdmissionForTests()
+		const negative = await invokePromptWorkScopeAdmission(
+			{
+				occurrenceId: pendingOccurrence,
+				lifecycle: "fresh_local",
+				prompt: ALIGNMENT_ONLY,
+				structuredRequest: true,
+			},
+			{ timeoutMs: 75 },
+		)
+		const counters = getPromptWorkScopeAdmissionCounters()
+		// POSITIVE: the same prompt through the REAL kernel correlates and is accepted.
+		setPromptWorkScopeAdmissionKernelPath(KERNEL_PATH)
+		resetPromptWorkScopeAdmissionForTests()
+		const positiveOccurrence = "c5-positive-occurrence"
+		const positive = await invokePromptWorkScopeAdmission({
+			occurrenceId: positiveOccurrence,
 			lifecycle: "fresh_local",
 			prompt: ALIGNMENT_ONLY,
 			structuredRequest: true,
 		})
-		const hit = outcome.kind === "decision" && outcome.occurrenceId === "control-c5"
-		controls.push({
-			id: "C5_occurrence_echo",
-			detected: hit,
-			detail: hit ? "occurrence echoed exactly" : "occurrence not echoed",
-		})
+		const outcomeReason = negative.kind === "structured_failure" ? negative.reason : null
+		const outcomeVerdict = negative.kind === "decision" ? negative.verdict : null
+		const positiveAccepted = positive.kind === "decision" && positive.occurrenceId === positiveOccurrence
+		const passed =
+			negative.kind === "structured_failure" &&
+			outcomeReason === "response_timeout" &&
+			counters.occurrenceMismatch >= 1 &&
+			counters.pendingCount === 0 &&
+			positiveAccepted &&
+			positive.kind === "decision" &&
+			positive.verdict === "ADMIT_ATOMIC"
+		return {
+			id: "C5_wire_foreign_occurrence",
+			passed,
+			injectedOccurrence,
+			pendingOccurrence,
+			outcomeKind: negative.kind,
+			outcomeReason,
+			outcomeVerdict,
+			occurrenceMismatchCounter: counters.occurrenceMismatch,
+			pendingCountAfter: counters.pendingCount,
+			positiveAccepted,
+			positiveOccurrence: positive.kind === "decision" ? positive.occurrenceId : null,
+			positiveVerdict: positive.kind === "decision" ? positive.verdict : null,
+			detail: passed
+				? `foreign-occurrence response rejected (${outcomeReason}); mismatch counter=${counters.occurrenceMismatch}; correctly correlated response accepted (${positiveAccepted})`
+				: "foreign-occurrence response was NOT rejected as required",
+		}
+	} finally {
+		rmSync(dir, { recursive: true, force: true })
+		setPromptWorkScopeAdmissionKernelPath(KERNEL_PATH)
+		resetPromptWorkScopeAdmissionForTests()
 	}
-	return controls
 }
 
 async function main(): Promise<void> {
@@ -407,34 +673,48 @@ async function main(): Promise<void> {
 	setPromptWorkScopeAdmissionKernelPath(KERNEL_PATH)
 	resetPromptWorkScopeAdmissionForTests()
 	const oracleText = readFileSync(oraclePath, "utf8")
-	const parsed = parseOracle(oracleText)
-	const { mismatches, compared, rows } = await compareRoster(parsed)
-	const controls = await runControls(oracleText, parsed)
+	const result = await evaluateOracle(oracleText)
+	const controls = await runOracleControls(oracleText)
+	const wireControl = await runWireControl()
 	const counters = getPromptWorkScopeAdmissionCounters()
-	const ok =
-		mismatches.length === 0 &&
-		parsed.duplicateKeys.length === 0 &&
-		parsed.declaredCount === parsed.rows.size &&
-		parsed.beginCount === 1 &&
-		parsed.endCount === 1 &&
-		controls.every((c) => c.detected) &&
-		compared === ROSTER.length
+	const ok = result.ok && controls.every((c) => c.rejected) && wireControl.passed
 	const receipt = {
 		check: "pag01.compiled-oracle-correspondence",
+		c1: "observed-fact correspondence (oracle key derives from the shipping kernel's normalized-fact projection)",
 		oracleRowsPath: oraclePath,
-		oracleRowCount: parsed.rows.size,
-		oracleDeclaredCount: parsed.declaredCount,
+		oracleRowCount: result.actualPopulation,
+		oracleDeclaredCount: result.declaredCount,
 		rosterSize: ROSTER.length,
-		compared,
-		rows,
-		mismatches,
+		compared: result.compared,
+		observedKeys: result.observedKeys,
+		rows: result.rows,
+		correspondenceMismatches: result.correspondenceMismatches,
+		normalizationMismatches: result.normalizationMismatches,
+		populationIssues: result.populationIssues,
+		duplicateKeys: result.duplicateKeys,
 		controls,
+		wireControl,
 		bridgeCounters: counters,
 		ok,
 	}
 	const receiptPath = optArg("receipt")
 	if (receiptPath) writeFileSync(receiptPath, `${JSON.stringify(receipt, null, 2)}\n`)
-	console.log(JSON.stringify({ ok, compared, oracleRowCount: parsed.rows.size, mismatches, controls }, null, 2))
+	console.log(
+		JSON.stringify(
+			{
+				ok,
+				compared: result.compared,
+				oracleRowCount: result.actualPopulation,
+				correspondenceMismatches: result.correspondenceMismatches,
+				normalizationMismatches: result.normalizationMismatches,
+				populationIssues: result.populationIssues,
+				controls,
+				wireControl,
+			},
+			null,
+			2,
+		),
+	)
 	if (!ok) process.exit(1)
 }
 
@@ -442,6 +722,3 @@ main().catch((err) => {
 	console.error(err)
 	process.exit(1)
 })
-
-
-

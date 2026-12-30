@@ -80,10 +80,10 @@ updateMain (Step jsonString) _ =
     case Codec.requestFromString jsonString of
         Ok request ->
             let
-                decision =
-                    Policy.decide request
+                ( decision, observation ) =
+                    Policy.decideObserved request
             in
-            ( (), outbound (Codec.decisionToOutbound request.occurrenceId decision) )
+            ( (), outbound (Codec.decisionToOutboundObserved request.occurrenceId decision (Just observation)) )
 
         Err err ->
             let

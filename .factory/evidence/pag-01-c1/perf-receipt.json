@@ -1,0 +1,69 @@
+{
+  "check": "pag01.performance-probe",
+  "runtime": "bun 1.3.14",
+  "platform": "darwin",
+  "arch": "arm64",
+  "nodeVersion": "v24.3.0",
+  "samplesPerInput": 50,
+  "inputs": [
+    {
+      "input": "n01_incident",
+      "samples": 50,
+      "coldMs": 17.313,
+      "warmP50Ms": 0.552,
+      "warmP95Ms": 1.238,
+      "warmMaxMs": 2.942,
+      "verdict": "REJECT_OVERSCOPED",
+      "reason": "overscoped_formal_campaign"
+    },
+    {
+      "input": "k01_legacy_original",
+      "samples": 50,
+      "coldMs": 3.4,
+      "warmP50Ms": 0.636,
+      "warmP95Ms": 0.929,
+      "warmMaxMs": 1.135,
+      "verdict": "ADMIT_INCUMBENT",
+      "reason": "incumbent_source_change"
+    },
+    {
+      "input": "p01_alignment_only",
+      "samples": 50,
+      "coldMs": 1.239,
+      "warmP50Ms": 0.176,
+      "warmP95Ms": 0.295,
+      "warmMaxMs": 0.638,
+      "verdict": "ADMIT_ATOMIC",
+      "reason": "atomic_git_ref_alignment"
+    },
+    {
+      "input": "p03_ordinary_prose",
+      "samples": 50,
+      "coldMs": 1.179,
+      "warmP50Ms": 0.009,
+      "warmP95Ms": 1.008,
+      "warmMaxMs": 1.092,
+      "verdict": "ADMIT_INCUMBENT",
+      "reason": "incumbent_unstructured"
+    },
+    {
+      "input": "oversized_input",
+      "samples": 5,
+      "coldMs": 1.188,
+      "warmP50Ms": 0.449,
+      "warmP95Ms": 0.52,
+      "warmMaxMs": 0.52,
+      "verdict": "REJECT_INVALID_ACT",
+      "reason": "invalid_input_too_large"
+    }
+  ],
+  "bridgeCounters": {
+    "kernelOffline": 0,
+    "decodeError": 0,
+    "malformedResponse": 0,
+    "duplicateResponse": 0,
+    "occurrenceMismatch": 0,
+    "timeout": 0,
+    "pendingCount": 0
+  }
+}

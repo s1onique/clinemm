@@ -1,0 +1,20 @@
+== mutant M4 ==
+  function ApplyDecision(d: Decision, a: Authority): Authority { a }
+---
+  function ApplyDecision(d: Decision, a: Authority): Authority { a }
+===
+  function ApplyDecision(d: Decision, a: Authority): Authority { a - {0} }
+/tmp/pag01-mutants-c1/M4/pag01.prompt-work-scope-admission.dfy(248,2): Error: a postcondition could not be proved on this return path
+    |
+248 |   {
+    |   ^
+
+/tmp/pag01-mutants-c1/M4/pag01.prompt-work-scope-admission.dfy(247,53): Related location: this is the postcondition that could not be proved
+    |
+247 |     ensures ApplyDecision(DecideStructured(f, o), a) == a
+    |                                                      ^^
+
+
+Dafny program verifier finished with 16 verified, 1 error
+
+EXIT=4

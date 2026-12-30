@@ -40,6 +40,46 @@ export interface PromptWorkScopeEffects {
 	readonly commandExecution: boolean
 }
 
+/**
+ * ACT-CLINEMM-PAG-01-C1: the bounded NORMALIZED-FACT projection the kernel
+ * emits on the SAME decision message, bound to the SAME occurrence identity.
+ *
+ * It is evidence-only: it never feeds back into any decision, and the shipping
+ * verdict/reason/effects remain the single authority. It exists so the
+ * executable correspondence harness can compare the facts the SHIPPING PARSER
+ * actually produced against the compiled Dafny oracle, instead of trusting a
+ * hand-written expected key.
+ */
+export interface PromptWorkScopeObservedFacts {
+	readonly gitRefAlignment: boolean
+	readonly readOnlyRecon: boolean
+	readonly sourceChange: boolean
+	readonly formalQualification: boolean
+	readonly unclassified: boolean
+}
+
+export interface PromptWorkScopeObservedObligations {
+	readonly gitIdentity: boolean
+	readonly targetedExecCheck: boolean
+	readonly broadBuildCohort: boolean
+	readonly formalQualification: boolean
+	readonly mandatoryLedgerDecomposition: boolean
+	readonly unknown: boolean
+}
+
+export type PromptWorkScopeObservationClassification = "structured" | "malformed" | "lifecycle" | "unstructured"
+
+export type PromptWorkScopeObservationDialect = "strict" | "legacy" | "none"
+
+export interface PromptWorkScopeObservation {
+	readonly classification: PromptWorkScopeObservationClassification
+	readonly dialect: PromptWorkScopeObservationDialect
+	readonly lifecycle: string
+	readonly facts: PromptWorkScopeObservedFacts | null
+	readonly obligations: PromptWorkScopeObservedObligations | null
+	readonly malformedReason: string | null
+}
+
 export interface PromptWorkScopeDecision {
 	readonly kind: "decision"
 	readonly occurrenceId: string
@@ -48,6 +88,8 @@ export interface PromptWorkScopeDecision {
 	readonly suggestionCode: string
 	readonly structured: boolean
 	readonly effects: PromptWorkScopeEffects
+	/** Present when the kernel emitted its normalized-fact projection. */
+	readonly observed?: PromptWorkScopeObservation
 }
 
 export type PromptWorkScopeFailureReason =
@@ -80,14 +122,143 @@ export const MAX_PROMPT_WORK_SCOPE_ADMISSION_PROMPT_BYTES = 1_048_576
 // Structural envelope presence (fail-closed routing only, never a verdict)
 // ---------------------------------------------------------------------------
 
-export function hasStructuredActEnvelope(prompt: string): boolean {
-	const lines = prompt.split("\n")
-	for (const line of lines) {
+/**
+ * ACT-CLINEMM-PAG-01-C1: the structural envelope discriminator, ALIGNED to the
+ * Elm authority (`Policy.envelopeDialect`). It answers ONLY "does this prompt
+ * positively carry an ACT envelope?" — it never decides scope, never produces a
+ * verdict and is not a second policy implementation.
+ *
+ * Two positively identified envelope dialects (mirroring Elm exactly):
+ *
+ *   - STRICT  : an ACT heading AND at least one `**Field:**` declaration;
+ *   - LEGACY  : an ACT heading (bare `ACT-...` identifier line or `# ACT-...`)
+ *               AND at least one historical plain `Field: value` header
+ *               declaration.
+ *
+ * Anything else has NO envelope, so an unavailable kernel leaves ordinary
+ * prose on the incumbent path, and unsupported legacy material is never
+ * reclassified as malformed merely because it opens with an ACT heading.
+ *
+ * The legacy field vocabulary is bounded: it is the historical envelope's
+ * plain header names (`Disposition sought` is the historical alias of
+ * `Target disposition`; `Scope` is historical scope metadata).
+ */
+const LEGACY_HEADER_FIELD_NAMES = [
+	"Disposition sought",
+	"Target disposition",
+	"Purpose",
+	"Date",
+	"Scope",
+	"Production delta",
+	"Formal-model delta",
+	"New commits",
+	"Push",
+] as const
+
+function isFenceLine(line: string): boolean {
+	return line.trim().startsWith("```")
+}
+
+function firstNonBlankLine(prompt: string): string | null {
+	for (const line of prompt.split("\n")) {
 		const trimmed = line.trim()
-		if (trimmed.length === 0) continue
-		return trimmed.startsWith("# ACT-")
+		if (trimmed.length > 0) return trimmed
+	}
+	return null
+}
+
+function isBareActIdentifier(line: string): boolean {
+	if (!line.startsWith("ACT-") || line.length <= 4) return false
+	for (const ch of line) {
+		const ok = (ch >= "A" && ch <= "Z") || (ch >= "0" && ch <= "9") || ch === "-"
+		if (!ok) return false
+	}
+	return true
+}
+
+function isActHeadingLine(line: string): boolean {
+	return line.startsWith("# ACT-") || isBareActIdentifier(line)
+}
+
+function isFieldNameShape(name: string): boolean {
+	if (name.length === 0) return false
+	const first = name[0]
+	if (!(first >= "A" && first <= "Z")) return false
+	for (const ch of name.slice(1)) {
+		const ok = (ch >= "A" && ch <= "Z") || (ch >= "a" && ch <= "z") || (ch >= "0" && ch <= "9") || ch === " " || ch === "-"
+		if (!ok) return false
+	}
+	return true
+}
+
+/** Mirrors Elm `fieldPairsFromLine`: split on `**`, alternate name/value runs. */
+function fieldPairsFromLine(line: string): Array<[string, string]> {
+	const segments = line.split("**")
+	segments.shift()
+	const pairs: Array<[string, string]> = []
+	let i = 0
+	while (i + 1 < segments.length) {
+		const nameSegment = segments[i]
+		if (nameSegment.endsWith(":")) {
+			pairs.push([nameSegment.slice(0, -1), segments[i + 1].trim()])
+			i += 2
+		} else {
+			i += 1
+		}
+	}
+	return pairs
+}
+
+function hasStrictFieldDeclaration(prompt: string): boolean {
+	let inFence = false
+	for (const rawLine of prompt.split("\n")) {
+		if (isFenceLine(rawLine)) {
+			inFence = !inFence
+			continue
+		}
+		if (inFence) continue
+		const trimmed = rawLine.trim()
+		if (trimmed.startsWith(">")) continue
+		if (trimmed.startsWith("**")) {
+			if (fieldPairsFromLine(trimmed).some(([name]) => isFieldNameShape(name.trim()))) return true
+		}
 	}
 	return false
+}
+
+function legacyFieldPair(rawLine: string): [string, string] | null {
+	const line = rawLine.trim()
+	if (line.length < 2) return null
+	if (line.startsWith("**") || line.startsWith("#") || line.startsWith("|") || line.startsWith(">")) return null
+	for (const name of LEGACY_HEADER_FIELD_NAMES) {
+		if (line.startsWith(`${name}:`)) return [name, line.slice(name.length + 1).trim()]
+	}
+	return null
+}
+
+function legacyHeaderPairs(prompt: string): Array<[string, string]> {
+	const lines = prompt.split("\n")
+	let i = 0
+	while (i < lines.length && lines[i].trim().length === 0) i++
+	if (i >= lines.length) return []
+	i++ // drop the ACT title line
+	while (i < lines.length && lines[i].trim().length === 0) i++
+	const pairs: Array<[string, string]> = []
+	while (i < lines.length) {
+		const pair = legacyFieldPair(lines[i])
+		if (pair === null) break
+		pairs.push(pair)
+		i++
+	}
+	return pairs
+}
+
+export function hasStructuredActEnvelope(prompt: string): boolean {
+	const line = firstNonBlankLine(prompt)
+	if (line === null) return false
+	if (!isActHeadingLine(line)) return false
+	if (hasStrictFieldDeclaration(prompt)) return true
+	return legacyHeaderPairs(prompt).length > 0
 }
 
 // ---------------------------------------------------------------------------
@@ -211,6 +382,98 @@ function decodeEffects(raw: unknown): PromptWorkScopeEffects | null {
 	}
 }
 
+function decodeObservedFacts(raw: unknown): PromptWorkScopeObservedFacts | null {
+	if (raw === null || typeof raw !== "object") return null
+	const facts = raw as Record<string, unknown>
+	if (
+		typeof facts.gitRefAlignment !== "boolean" ||
+		typeof facts.readOnlyRecon !== "boolean" ||
+		typeof facts.sourceChange !== "boolean" ||
+		typeof facts.formalQualification !== "boolean" ||
+		typeof facts.unclassified !== "boolean"
+	) {
+		return null
+	}
+	return {
+		gitRefAlignment: facts.gitRefAlignment,
+		readOnlyRecon: facts.readOnlyRecon,
+		sourceChange: facts.sourceChange,
+		formalQualification: facts.formalQualification,
+		unclassified: facts.unclassified,
+	}
+}
+
+function decodeObservedObligations(raw: unknown): PromptWorkScopeObservedObligations | null {
+	if (raw === null || typeof raw !== "object") return null
+	const obligations = raw as Record<string, unknown>
+	if (
+		typeof obligations.gitIdentity !== "boolean" ||
+		typeof obligations.targetedExecCheck !== "boolean" ||
+		typeof obligations.broadBuildCohort !== "boolean" ||
+		typeof obligations.formalQualification !== "boolean" ||
+		typeof obligations.mandatoryLedgerDecomposition !== "boolean" ||
+		typeof obligations.unknown !== "boolean"
+	) {
+		return null
+	}
+	return {
+		gitIdentity: obligations.gitIdentity,
+		targetedExecCheck: obligations.targetedExecCheck,
+		broadBuildCohort: obligations.broadBuildCohort,
+		formalQualification: obligations.formalQualification,
+		mandatoryLedgerDecomposition: obligations.mandatoryLedgerDecomposition,
+		unknown: obligations.unknown,
+	}
+}
+
+/**
+ * Strict decode of the optional normalized-fact projection. Returns `null` for
+ * an ABSENT projection (the kernel may omit it), and `undefined` for a
+ * PRESENT but malformed projection so the caller fails closed.
+ */
+function decodeObservation(raw: unknown): PromptWorkScopeObservation | null | undefined {
+	if (raw === undefined) return null
+	if (raw === null || typeof raw !== "object") return undefined
+	const obs = raw as Record<string, unknown>
+	const classification = obs.classification
+	if (
+		classification !== "structured" &&
+		classification !== "malformed" &&
+		classification !== "lifecycle" &&
+		classification !== "unstructured"
+	) {
+		return undefined
+	}
+	const dialect = obs.dialect
+	if (dialect !== "strict" && dialect !== "legacy" && dialect !== "none") return undefined
+	if (typeof obs.lifecycle !== "string" || obs.lifecycle.length === 0) return undefined
+	let facts: PromptWorkScopeObservedFacts | null = null
+	if (obs.facts !== null && obs.facts !== undefined) {
+		const decodedFacts = decodeObservedFacts(obs.facts)
+		if (decodedFacts === null) return undefined
+		facts = decodedFacts
+	}
+	let obligations: PromptWorkScopeObservedObligations | null = null
+	if (obs.obligations !== null && obs.obligations !== undefined) {
+		const decodedObligations = decodeObservedObligations(obs.obligations)
+		if (decodedObligations === null) return undefined
+		obligations = decodedObligations
+	}
+	let malformedReason: string | null = null
+	if (obs.malformedReason !== null && obs.malformedReason !== undefined) {
+		if (typeof obs.malformedReason !== "string") return undefined
+		malformedReason = obs.malformedReason
+	}
+	return {
+		classification,
+		dialect,
+		lifecycle: obs.lifecycle,
+		facts,
+		obligations,
+		malformedReason,
+	}
+}
+
 function decodeOutbound(raw: unknown, expectedOccurrenceId: string): PromptWorkScopeAdmissionOutcome {
 	if (raw === null || typeof raw !== "object") {
 		_malformedResponseCount++
@@ -254,6 +517,11 @@ function decodeOutbound(raw: unknown, expectedOccurrenceId: string): PromptWorkS
 		_malformedResponseCount++
 		return failure(expectedOccurrenceId, "malformed_response", false)
 	}
+	const observed = decodeObservation(msg.observed)
+	if (observed === undefined) {
+		_malformedResponseCount++
+		return failure(expectedOccurrenceId, "malformed_response", false)
+	}
 	return {
 		kind: "decision",
 		occurrenceId: expectedOccurrenceId,
@@ -262,6 +530,7 @@ function decodeOutbound(raw: unknown, expectedOccurrenceId: string): PromptWorkS
 		suggestionCode: msg.suggestionCode,
 		structured: msg.structured,
 		effects,
+		...(observed !== null ? { observed } : {}),
 	}
 }
 
