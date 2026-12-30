@@ -829,6 +829,26 @@ export async function buildSdkControllerPathAuthorityEvidence(options: {
  * coordinator's standard ToolPolicy path handles them) and a
  * `CommandDecision`-shaped result for command tools.
  */
+/**
+ * ACT-CLINEMM-ALM-03-C3 (W2b, FP06): read the host-owned Learn SELECTION fact
+ * tri-state. `selected`/`off` are conclusions the host actually established;
+ * `unknown` means the accessor exists but did not yield a strict boolean (or
+ * threw) — it is NOT "conclusively OFF" and must never fall through to an
+ * approval card or to the incumbent TS selector.
+ */
+function readLearnSelectionFact(provider: LearnAdmissionProvider): "selected" | "off" | "unknown" {
+	if (provider.isLearnSelected === undefined) return "off"
+	let value: unknown
+	try {
+		value = provider.isLearnSelected()
+	} catch {
+		return "unknown"
+	}
+	if (value === true) return "selected"
+	if (value === false) return "off"
+	return "unknown"
+}
+
 export function buildSdkControllerEvaluateCommandToolApproval(options: {
 	/**
 	 * Resolve the host authorization. Production uses the
@@ -1230,8 +1250,30 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 			// card); `false`/`undefined` ⇒ conclusively OFF or a legacy fixture
 			// without the host selection fact, so the incumbent ordinary path is
 			// conserved byte-identically with no Elm dependency.
-			const learnSelected = learnProvider.isLearnSelected === undefined ? undefined : learnProvider.isLearnSelected()
-			if (learnSelected === true) {
+			//
+			// ACT-CLINEMM-ALM-03-C3 (W2b, FP06): the selection fact is TRI-STATE.
+			// A provider that supplies the accessor but yields a non-boolean (or
+			// throws) is UNKNOWN — that is NOT "conclusively OFF": it refuses
+			// non-interactively and never falls through to a card or to the
+			// incumbent selector. The accessor is supplied unconditionally by the
+			// production provider, so its ABSENCE is restricted to legacy
+			// fixtures, where the incumbent path is conserved unchanged.
+			const learnSelectionFact = readLearnSelectionFact(learnProvider)
+			if (learnSelectionFact === "unknown") {
+				return {
+					approved: false,
+					decision: {
+						kind: "deny",
+						reason: "learn_selection_unknown",
+						source: result.decision.source,
+						refusalClasses: (result.decision as { refusalClasses?: readonly string[] }).refusalClasses,
+					},
+					executionPlan: result.executionPlan,
+					hostAuthorization: decisionHostAuthorization,
+					mandatorySeatbeltExecution: result.mandatorySeatbeltExecution,
+				}
+			}
+			if (learnSelectionFact === "selected") {
 				const composedViaElm = await composeLearnAdmissionViaElm({
 					provider: learnProvider,
 					shadow: {
@@ -1267,10 +1309,27 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 					composedViaElm.occurrence !== undefined &&
 					composedViaElm.admissionRevalidation !== undefined
 				) {
-					const authorityGuard =
-						authorityRevalidation !== undefined && !authorityLost
-							? authorityRevalidation.captureAdmissionGuard()
-							: undefined
+					// ACT-CLINEMM-ALM-03-C3 (W2b, FP03): a REQUIRED authority guard
+					// that is lost/absent is never permission. When a task-scoped
+					// bound-authority revalidation was composed and still live, its
+					// admission guard MUST exist; if it cannot be captured the
+					// decision is refused non-interactively (no dispatch, no card).
+					const authorityGuardRequired = authorityRevalidation !== undefined && !authorityLost
+					const authorityGuard = authorityGuardRequired ? authorityRevalidation?.captureAdmissionGuard() : undefined
+					if (authorityGuardRequired && authorityGuard === undefined) {
+						return {
+							approved: false,
+							decision: {
+								kind: "deny",
+								reason: "learn_authority_guard_absent",
+								source: result.decision.source,
+								refusalClasses: (result.decision as { refusalClasses?: readonly string[] }).refusalClasses,
+							},
+							executionPlan: result.executionPlan,
+							hostAuthorization: decisionHostAuthorization,
+							mandatorySeatbeltExecution: result.mandatorySeatbeltExecution,
+						}
+					}
 					const learnGuard = composedViaElm.admissionRevalidation
 					emitV2Capture({
 						codePoint: "approval.learn-admission.v1",
@@ -3280,6 +3339,16 @@ export class Controller {
 					isLearnSelected: () =>
 						this.sessionAutoApproval.isGlobalLearnEnabled() ||
 						isLearnConsentSelected(this.sessionAutoApproval.getOverride(this.sessions.getActiveSession()?.sessionId)),
+					// ACT-CLINEMM-ALM-03-C3 (W2b, FP01): the AUTHORITATIVE owner
+					// the consent token / envelope binding are read for. The
+					// effective Learn decision compares this against the
+					// request's own session, so a stale/foreign request owner
+					// never borrows the current selection.
+					getLearnOwnerSessionId: () => this.sessions.getActiveSession()?.sessionId,
+					// ACT-CLINEMM-ALM-03-C3 (W2b, FP05): read-only view of the
+					// incumbent occurrence registry for the bounded
+					// reformulation-budget truth (no new storage).
+					getLearnPriorOccurrences: () => this.learnOccurrenceRegistry.all(),
 				},
 			}),
 			getCwd: () => this.lastKnownWorkspaceRoot,

@@ -281,6 +281,23 @@ export interface LearnAdmissionProvider {
 	 * treats Learn as conclusively OFF and preserves the incumbent path.
 	 */
 	readonly isLearnSelected?: () => boolean
+	/**
+	 * ACT-CLINEMM-ALM-03-C3 (W2b, FP01): host-owned AUTHORITATIVE OWNER fact —
+	 * the session id the consent token / envelope binding are actually read
+	 * for (production: the active session). The effective Learn decision
+	 * compares THIS against the request's own session; a stale/foreign/absent
+	 * request owner never borrows the current selection. Absent ⇒ the seam
+	 * cannot establish owner currency and fails closed.
+	 */
+	readonly getLearnOwnerSessionId?: () => string | undefined
+	/**
+	 * ACT-CLINEMM-ALM-03-C3 (W2b, FP05): read-only view of the INCUMBENT
+	 * occurrence registry (the record-before-suppression ledger). It supplies
+	 * the retry truth for the bounded reformulation budget — the same
+	 * unresolved purpose attempted more than once cannot reformulate again.
+	 * It confers no authority and adds no storage.
+	 */
+	readonly getLearnPriorOccurrences?: () => readonly LearnOccurrenceRecord[]
 }
 
 export interface LearnShadowDecision {

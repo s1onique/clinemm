@@ -20,7 +20,12 @@
  * approval request.
  */
 
-import type { LearnAdmissionProvider, LearnOccurrenceDraft, LearnOccurrenceRecord } from "./alm01c1.learn-admission"
+import {
+	LEARN_AVOIDABLE_REFUSAL_CLASSES,
+	type LearnAdmissionProvider,
+	type LearnOccurrenceDraft,
+	type LearnOccurrenceRecord,
+} from "./alm01c1.learn-admission"
 import { projectAuthorizedLearnEnvelope } from "./alm01c2.learn-receiving"
 import { classifyLearnParserCategory, composeLearnDecisionViaElm } from "./alm03.learn-decision"
 import type { LearnDecisionValue, LearnShadowVerdict } from "./learn-decision-authority-elm"
@@ -66,6 +71,42 @@ function mapShadowKind(kind: string | undefined): LearnShadowVerdict["kind"] {
 }
 
 /**
+ * ACT-CLINEMM-ALM-03-C3 (W2b, FP03): exact equality of the shadow verdict the
+ * host CAPTURED with the one a directive claims to carry. A substituted or
+ * replayed response may keep the request id and the shape while changing the
+ * shadow kind/source/reason/classes; only the captured verdict may be
+ * admitted.
+ */
+function shadowVerdictsEqual(a: LearnShadowVerdict, b: LearnShadowVerdict): boolean {
+	if (a.kind !== b.kind) return false
+	if (a.source !== b.source) return false
+	if (a.reason !== b.reason) return false
+	if (a.refusalClasses.length !== b.refusalClasses.length) return false
+	for (let i = 0; i < a.refusalClasses.length; i += 1) {
+		if (a.refusalClasses[i] !== b.refusalClasses[i]) return false
+	}
+	return true
+}
+
+/**
+ * ACT-CLINEMM-ALM-03-C3 (W2b, FP02): the shadow refusal classes describe WHY
+ * the static authority analysis could not establish the exact subject. Only
+ * the AVOIDABLE representation-level classes (the incumbent Learn set,
+ * `LEARN_AVOIDABLE_REFUSAL_CLASSES`) mean "the request is fine, its
+ * representation is opaque". Any other class — `path-authority-unbound`,
+ * `indeterminate-unknown`, a mixed set, or an absent class list — is an
+ * INDEPENDENTLY ESTABLISHED restriction: it is not something a mandatory
+ * Seatbelt obligation, mode ALL or an operator selection can promote.
+ */
+function refusalClassesAreAvoidableOnly(classes: readonly string[]): boolean {
+	if (classes.length === 0) return false
+	for (const cls of classes) {
+		if (!LEARN_AVOIDABLE_REFUSAL_CLASSES.has(cls)) return false
+	}
+	return true
+}
+
+/**
  * Compose the effective Learn disposition at the FINAL host decision boundary,
  * over the ALREADY-COMPUTED ordinary (shadow) verdict. The ordinary classifier
  * is NOT re-run and its verdict is NOT rewritten.
@@ -85,6 +126,27 @@ export async function composeLearnAdmissionViaElm(args: ComposeLearnAdmissionVia
 		source: args.shadow.source ?? "",
 		reason: args.shadow.reason ?? "",
 		refusalClasses: [...(args.shadow.refusalClasses ?? [])],
+	}
+
+	// --- FP01: the request's OWNER vs the authoritative bound owner ---------
+	// The provider reads consent/binding for the host's CURRENT authoritative
+	// owner session. A request that names another (stale, foreign, absent)
+	// session must never borrow that selection: `ownerCurrent` is a host
+	// comparison, never a literal.
+	const requestSession = args.sessionId
+	const requestOwnerWellFormed = typeof requestSession === "string" && requestSession.length > 0
+	const readOwnerSession = (): string | undefined => {
+		try {
+			return args.provider.getLearnOwnerSessionId?.()
+		} catch {
+			return undefined
+		}
+	}
+	const ownerSession = readOwnerSession()
+	const ownerCurrent = requestOwnerWellFormed && ownerSession !== undefined && ownerSession === requestSession
+	const ownerStillCurrent = (): boolean => {
+		const now = readOwnerSession()
+		return requestOwnerWellFormed && now !== undefined && now === requestSession
 	}
 
 	// --- incumbent bridge: resolve the current global binding (no ritual) ---
@@ -137,13 +199,51 @@ export async function composeLearnAdmissionViaElm(args: ComposeLearnAdmissionVia
 	}
 
 	// --- invoke the compiled Elm kernel (authoritative disposition) ----------
-	// `occurrenceGeneration` is the generation captured on the token; when the
-	// token is no longer current we report a drifted `currentGeneration` so the
-	// kernel's RevokedConsent gate fires on a real, host-derived fact.
+	// FP01/FP02: `currentGeneration`, `ownerCurrent` and `independentAuthority`
+	// are HOST FACTS. No synthesis, no literal, no inference from host mode,
+	// mandatory Seatbelt, preference or approval alone.
+	//
+	// The current generation is re-read from the AUTHORITATIVE state after the
+	// awaits; when the token is no longer current (revoked / re-issued) the
+	// observed current generation is whatever the host authoritative read
+	// returns (or the captured one when the host has none), and
+	// `consentCurrent` is false — the kernel's RevokedConsent gate then fires
+	// on a real fact instead of a synthetic `occurrenceGeneration + 1`.
+	const currentToken = args.provider.getLearnConsentToken()
 	const occurrenceGeneration = tokenBeforeAwait?.generation ?? 0
-	const currentGeneration = tokenValid ? occurrenceGeneration : occurrenceGeneration + 1
+	const currentGeneration = currentToken?.generation ?? occurrenceGeneration
+	const consentCurrent = tokenValid && currentToken !== undefined && currentToken.generation === occurrenceGeneration
 
-	const independentAuthority = args.hostMode === "all" && args.hostMandatorySeatbelt === true
+	// FP02: an independently enforceable boundary for THIS exact plan requires
+	// (a) the incumbent mandatory-containment envelope (mode ALL + the
+	// mandatory Seatbelt obligation) that the receiver will actually enforce,
+	// (b) a positively established execution plan for the exact subject, and
+	// (c) NO independently established restriction in the shadow refusal
+	// classes. Mode and the Seatbelt flag alone are NOT authority.
+	const shadowClasses = shadow.refusalClasses
+	const avoidableClassesOnly = refusalClassesAreAvoidableOnly(shadowClasses)
+	const enforceableEnvelope =
+		args.hostMode === "all" &&
+		args.hostMandatorySeatbelt === true &&
+		args.hasExecutionPlan === true &&
+		typeof args.subjectDigest === "string" &&
+		args.subjectDigest.length > 0
+	const independentAuthority = enforceableEnvelope && avoidableClassesOnly
+
+	// FP05: retry truth from the incumbent occurrence registry — the same
+	// unresolved purpose (owner session + exact subject + bound envelope)
+	// already attempted once cannot reformulate again.
+	const priorOccurrences = args.provider.getLearnPriorOccurrences?.() ?? []
+	const attemptsForPurpose = priorOccurrences.filter(
+		(record) =>
+			record.sessionId === (args.sessionId ?? "") &&
+			record.subjectDigest === args.subjectDigest &&
+			record.envelopeDigest === (envelopeDigest ?? ""),
+	).length
+	const reformulationAttempted = attemptsForPurpose > 1
+
+	const parserCategory = classifyLearnParserCategory(args.shadow.source)
+	const reformulationEligible = parserCategory === "invalid" || avoidableClassesOnly
 
 	const composed = await composeLearnDecisionViaElm({
 		learnSelected: args.learnSelected,
@@ -155,16 +255,16 @@ export async function composeLearnAdmissionViaElm(args: ComposeLearnAdmissionVia
 		hasExecutionPlan: args.hasExecutionPlan,
 		occurrenceGeneration,
 		currentGeneration,
-		consentCurrent: tokenValid,
-		ownerCurrent: true,
+		consentCurrent,
+		ownerCurrent,
 		bindingReady,
 		supportedRoute: envelope?.supportedRoute === true,
 		backendAvailable: envelope?.backendAvailable === true,
 		independentAuthority,
 		reservationState,
-		parserCategory: classifyLearnParserCategory(args.shadow.source),
-		reformulationAttempted: false,
-		reformulationEligible: true,
+		parserCategory,
+		reformulationAttempted,
+		reformulationEligible,
 	})
 
 	const decision = composed.decision
@@ -190,8 +290,37 @@ export async function composeLearnAdmissionViaElm(args: ComposeLearnAdmissionVia
 		}
 	}
 
+	// --- FP03: the Execute directive must be BOUND to this exact invocation --
+	// A decision is admissible only when the response was produced by the
+	// compiled kernel for THIS request (real directive, not a fail-closed
+	// projection), names the SAME captured plan reference and carries the SAME
+	// captured shadow verdict, is backed by a positively reserved record and by
+	// an authorized capability digest the receiver can bind to.
+	const refuseBound = (reason: string): ComposedLearnAdmissionViaElm => ({
+		decision: { kind: "refuse", reason, shadow },
+		provenance: composed.provenance,
+		shadow,
+		admitted: false,
+		occurrence,
+		envelopeDigest,
+		reason,
+	})
+	const authorizedCapabilityDigest =
+		envelope?.identity === undefined ? undefined : projectAuthorizedLearnEnvelope(envelope.identity).digest
+	if (composed.provenance !== "elm_directive") return refuseBound("elm_response_not_directive")
+	if (decision.kind === "execute") {
+		if (decision.planRef !== args.subjectDigest) return refuseBound("plan_ref_mismatch")
+		if (!shadowVerdictsEqual(decision.shadow, shadow)) return refuseBound("shadow_verdict_mismatch")
+		if (occurrence === undefined) return refuseBound("evidence_not_reserved")
+		if (authorizedCapabilityDigest === undefined) return refuseBound("authorized_capability_absent")
+		if (!ownerCurrent) return refuseBound("stale_owner")
+	}
+
 	// --- execute: build the receiving/seam bindings (incumbent shape) --------
 	const admissionRevalidation = (): boolean => {
+		// FP01: the owner must still be the SAME request owner after every await
+		// and immediately before spawn — a moved/foreign owner fails closed.
+		if (!ownerStillCurrent()) return false
 		const current = args.provider.getLearnConsentToken()
 		if (!args.provider.isLearnConsentTokenValid(current)) return false
 		if (!current || current.generation !== occurrenceGeneration) return false
@@ -203,15 +332,7 @@ export async function composeLearnAdmissionViaElm(args: ComposeLearnAdmissionVia
 		)
 	}
 	if (!admissionRevalidation()) {
-		return {
-			decision: { kind: "refuse", reason: "binding_lost_after_await", shadow },
-			provenance: composed.provenance,
-			shadow,
-			admitted: false,
-			occurrence,
-			envelopeDigest,
-			reason: "binding_lost_after_await",
-		}
+		return refuseBound("binding_lost_after_await")
 	}
 
 	return {
@@ -221,8 +342,7 @@ export async function composeLearnAdmissionViaElm(args: ComposeLearnAdmissionVia
 		admitted: true,
 		occurrence,
 		envelopeDigest,
-		authorizedCapabilityDigest:
-			envelope?.identity === undefined ? undefined : projectAuthorizedLearnEnvelope(envelope.identity).digest,
+		authorizedCapabilityDigest,
 		admissionRevalidation,
 		reason: "elm_execute",
 	}
