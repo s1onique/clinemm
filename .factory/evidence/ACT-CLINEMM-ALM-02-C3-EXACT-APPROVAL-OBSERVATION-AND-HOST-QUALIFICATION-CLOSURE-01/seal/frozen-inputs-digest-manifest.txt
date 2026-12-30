@@ -1,0 +1,30 @@
+# C3 FROZEN-INPUTS DIGEST MANIFEST (subject ea25b6f910b600340c798f7cb49fa9cb8453733b)
+# C2 frozen material (must be unchanged) and C3 additive inputs.
+
+## C2 production (frozen)
+1ce650d1a001d850f784732b5672a46438eb3ab84d1c2ddcea32e0436b715ba0  sdk/packages/core/src/runtime/command-policy/structured-command-risk.ts
+04060195944c1e553514c75df108e7f39bb1185cac2e8580aab91e5251fe903e  sdk/packages/core/src/runtime/command-policy/path-authority-evidence-builder.ts
+
+## C2 formal (frozen)
+21f46d71170318b8d3f83f395865f590f14649482a283ee7925c2c73820a657c  tools/formal-verification/verification/alm02c2.cwd-noop-composition.dfy
+0e2f2e615b055dfa937d6c8255b57ff3fe68172c42ae123ed7233dc90c048d03  tools/formal-verification/verification/alm02c2.cwd-noop-composition.harness.dfy
+04612e63ee5c5057aeeddac5eea84e678eb1cf8c1e10a1ef8e948be0e26a330e  tools/formal-verification/verification/alm02c2.correspondence-harness.dfy
+c66f565f43fc7ff0cb2a894e10587c303a352986a0e78c5f224228fe8ac54163  tools/formal-verification/verification/alm02c2.correspondence-run.ts
+39e69569b621701c2a8cb81905b9ae006785e692b0bdbd7ed5189150e789155f  tools/formal-verification/verification/alm02c2.correspondence.manifest.json
+
+## C2 witnesses (frozen)
+a6f1992e036d2994ed4814e747c38fda27d2cea50efce8ad59a757882823bcd3  apps/vscode/src/sdk/__tests__/alm02c2.w3.paired-panel.test.ts
+2164fa455d2aa14a037600cc494bffffbfdae0d81f8a2de2d5b4a46ae1c5c423  apps/vscode/src/sdk/__tests__/alm02c2.w1.dogfood-discriminator.test.ts
+
+## C2 evidence anchor hashes
+e592d15cedecf4db9a337adc8a07f6343bebe70eeae22fb174cd6aeb8447e946  .factory/evidence/ACT-CLINEMM-ALM-02-C2-LIVE-DOGFOOD-APPROVAL-FRICTION-RECOVERY-AND-EXECUTABLE-QUALIFICATION-01/FINAL-REPORT.md
+1116cef1fdd25bdd72fd31ed0af0cba8afe83671f143beb43f760dcc98d6f4e2  .factory/evidence/ACT-CLINEMM-ALM-02-C2-LIVE-DOGFOOD-APPROVAL-FRICTION-RECOVERY-AND-EXECUTABLE-QUALIFICATION-01/w4/correspondence-receipt.json
+
+## C3 additive inputs
+16b32def33049bfb740c80427b9a40a3c81eff5d4f153f8e4d245691c0d927bc  apps/vscode/src/sdk/__tests__/alm02c3.w2.approval-capture.test.ts
+f685b992019258489d0324ae1065e33f188ed07a49441d56cdbd624dbd318b94  tools/formal-verification/verification/alm02c3.approval-relation.dfy
+8558ab04062d02d55601f0d7dd8660378288d755b2ba81412b2d018b960710e3  tools/formal-verification/verification/alm02c3.correspondence-harness.dfy
+6363585ab8e979c36d74aab723c444ab78ee635da23a2ef9e754261d5995a86c  tools/formal-verification/verification/alm02c3.strict-comparator.ts
+24ea91c8ece0569569eb0ede6e625bdcc5336743d7034ec7004fa0c5879ff023  tools/formal-verification/verification/alm02c3.w3-guards.ts
+ad2cab59a5013b19f11aa4dfdfe2ef0e2adf5ec48fe5490beb8056a31afd1851  tools/formal-verification/verification/alm02c3.w3-controls.ts
+030aa9d7e7addc06f300971a85a7bbd22e3277ba27447201400fc47b865a165a  tools/formal-verification/verification/alm02c3.c2-red-repro.ts

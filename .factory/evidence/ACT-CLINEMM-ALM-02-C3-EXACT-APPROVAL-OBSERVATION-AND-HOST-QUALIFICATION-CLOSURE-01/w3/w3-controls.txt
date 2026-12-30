@@ -1,0 +1,48 @@
+{
+  "controls": [
+    {
+      "id": "C_ENUM_decision_kind",
+      "rejected": true,
+      "cause": "bad_enum:decisionKind:C3-AP1.approve",
+      "expected": "bad_enum:decisionKind:C3-AP1.approve"
+    },
+    {
+      "id": "C_FRACTION_cards",
+      "rejected": true,
+      "cause": "fraction:cards:C3-AP1.approve",
+      "expected": "fraction:cards:C3-AP1.approve"
+    },
+    {
+      "id": "C_TYPE_delivered_string",
+      "rejected": true,
+      "cause": "wrong_type:delivered:C3-AP1.approve",
+      "expected": "wrong_type:delivered:C3-AP1.approve"
+    },
+    {
+      "id": "C_DUPLICATE_ROW",
+      "rejected": true,
+      "cause": "duplicate_row:C3-AP1.approve",
+      "expected": "duplicate_row:C3-AP1.approve"
+    },
+    {
+      "id": "C_MISSING_FIELD_no_default_zero",
+      "rejected": true,
+      "cause": "missing_field:explicitApprovals:C3-AP1.approve",
+      "expected": "missing_field:explicitApprovals:C3-AP1.approve"
+    },
+    {
+      "id": "C_EXTRA_ROW",
+      "rejected": true,
+      "cause": "extra_row:ZZZ.extra",
+      "expected": "extra_row:ZZZ.extra"
+    },
+    {
+      "id": "C_MISSING_ROW",
+      "rejected": true,
+      "cause": "missing_row:C3-AP1.approve",
+      "expected": "missing_row:C3-AP1.approve"
+    }
+  ],
+  "failures": 0
+}
+C3 STRUCTURAL CONTROLS: all rejected by intended cause

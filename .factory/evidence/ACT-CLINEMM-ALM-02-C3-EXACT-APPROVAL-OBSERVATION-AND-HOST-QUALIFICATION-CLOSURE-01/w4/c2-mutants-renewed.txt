@@ -1,0 +1,97 @@
+=== M01 model ===
+model_exit=4
+/tmp/alm02c2-mut/M01/alm02c2.cwd-noop-composition.dfy(146,13): Error: a precondition for this call could not be proved
+/tmp/alm02c2-mut/M01/alm02c2.cwd-noop-composition.dfy(218,2): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 35 verified, 2 errors
+=== M01 harness ===
+harness_exit=0
+Dafny program verifier finished with 23 verified, 0 errors
+=== M02 model ===
+model_exit=4
+/tmp/alm02c2-mut/M02/alm02c2.cwd-noop-composition.dfy(165,2): Error: a postcondition could not be proved on this return path
+/tmp/alm02c2-mut/M02/alm02c2.cwd-noop-composition.dfy(177,2): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 34 verified, 2 errors
+=== M02 harness ===
+harness_exit=0
+Dafny program verifier finished with 23 verified, 0 errors
+=== M03 model ===
+model_exit=4
+/tmp/alm02c2-mut/M03/alm02c2.cwd-noop-composition.dfy(231,2): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 36 verified, 1 error
+=== M03 harness ===
+harness_exit=0
+Dafny program verifier finished with 23 verified, 0 errors
+=== M04 model ===
+model_exit=4
+/tmp/alm02c2-mut/M04/alm02c2.cwd-noop-composition.dfy(177,2): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 36 verified, 1 error
+=== M04 harness ===
+harness_exit=0
+Dafny program verifier finished with 23 verified, 0 errors
+=== M05 model ===
+model_exit=4
+/tmp/alm02c2-mut/M05/alm02c2.cwd-noop-composition.dfy(190,2): Error: a postcondition could not be proved on this return path
+/tmp/alm02c2-mut/M05/alm02c2.cwd-noop-composition.dfy(218,2): Error: a postcondition could not be proved on this return path
+/tmp/alm02c2-mut/M05/alm02c2.cwd-noop-composition.dfy(231,2): Error: a postcondition could not be proved on this return path
+/tmp/alm02c2-mut/M05/alm02c2.cwd-noop-composition.dfy(240,2): Error: a postcondition could not be proved on this return path
+/tmp/alm02c2-mut/M05/alm02c2.cwd-noop-composition.dfy(240,2): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 33 verified, 5 errors
+=== M05 harness ===
+harness_exit=0
+Dafny program verifier finished with 23 verified, 0 errors
+=== M06 model ===
+model_exit=4
+/tmp/alm02c2-mut/M06/alm02c2.cwd-noop-composition.dfy(266,2): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 36 verified, 1 error
+=== M06 harness ===
+harness_exit=0
+Dafny program verifier finished with 23 verified, 0 errors
+=== M07 model ===
+model_exit=4
+/tmp/alm02c2-mut/M07/alm02c2.cwd-noop-composition.dfy(177,2): Error: a postcondition could not be proved on this return path
+/tmp/alm02c2-mut/M07/alm02c2.cwd-noop-composition.dfy(273,2): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 36 verified, 2 errors
+=== M07 harness ===
+harness_exit=0
+Dafny program verifier finished with 23 verified, 0 errors
+=== M08 model ===
+model_exit=4
+/tmp/alm02c2-mut/M08/alm02c2.cwd-noop-composition.dfy(165,2): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 36 verified, 1 error
+=== M08 harness ===
+harness_exit=0
+Dafny program verifier finished with 23 verified, 0 errors
+=== M09 model ===
+model_exit=4
+/tmp/alm02c2-mut/M09/alm02c2.cwd-noop-composition.dfy(190,2): Error: a postcondition could not be proved on this return path
+/tmp/alm02c2-mut/M09/alm02c2.cwd-noop-composition.dfy(218,2): Error: a postcondition could not be proved on this return path
+/tmp/alm02c2-mut/M09/alm02c2.cwd-noop-composition.dfy(231,2): Error: a postcondition could not be proved on this return path
+/tmp/alm02c2-mut/M09/alm02c2.cwd-noop-composition.dfy(240,2): Error: a postcondition could not be proved on this return path
+/tmp/alm02c2-mut/M09/alm02c2.cwd-noop-composition.dfy(240,2): Error: a postcondition could not be proved on this return path
+/tmp/alm02c2-mut/M09/alm02c2.cwd-noop-composition.dfy(266,2): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 32 verified, 6 errors
+=== M09 harness ===
+harness_exit=0
+Dafny program verifier finished with 23 verified, 0 errors
+=== M10 model ===
+model_exit=4
+/tmp/alm02c2-mut/M10/alm02c2.cwd-noop-composition.dfy(190,2): Error: a postcondition could not be proved on this return path
+/tmp/alm02c2-mut/M10/alm02c2.cwd-noop-composition.dfy(218,2): Error: a postcondition could not be proved on this return path
+/tmp/alm02c2-mut/M10/alm02c2.cwd-noop-composition.dfy(231,2): Error: a postcondition could not be proved on this return path
+/tmp/alm02c2-mut/M10/alm02c2.cwd-noop-composition.dfy(240,2): Error: a postcondition could not be proved on this return path
+/tmp/alm02c2-mut/M10/alm02c2.cwd-noop-composition.dfy(240,2): Error: a postcondition could not be proved on this return path
+/tmp/alm02c2-mut/M10/alm02c2.cwd-noop-composition.dfy(266,2): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 32 verified, 6 errors
+=== M10 harness ===
+harness_exit=0
+Dafny program verifier finished with 23 verified, 0 errors
+=== M11 model ===
+model_exit=4
+/tmp/alm02c2-mut/M11/alm02c2.cwd-noop-composition.dfy(177,2): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 36 verified, 1 error
+=== M11 harness ===
+harness_exit=0
+Dafny program verifier finished with 23 verified, 0 errors
+=== pristine digest ===
+21f46d71170318b8d3f83f395865f590f14649482a283ee7925c2c73820a657c  /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/alm02c2.cwd-noop-composition.dfy
+0e2f2e615b055dfa937d6c8255b57ff3fe68172c42ae123ed7233dc90c048d03  /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/alm02c2.cwd-noop-composition.harness.dfy

@@ -1,0 +1,47 @@
+{
+  "cases": [
+    {
+      "id": "NORMAL",
+      "ok": true,
+      "cause": "accepted"
+    },
+    {
+      "id": "X01_decline_carded_start",
+      "rejectedCause": "v_exact_approval_required:C3-AP2.decline",
+      "expectedCause": "v_exact_approval_required:C3-AP2.decline",
+      "rejectedAsExpected": true,
+      "ablationGuard": "exactApprovalGuard",
+      "ablatedSurvives": true,
+      "ablatedCause": "accepted"
+    },
+    {
+      "id": "X02_string_coercion",
+      "rejectedCause": "no_numeric_coercion:explicitApprovals:C3-AP1.approve",
+      "expectedCause": "no_numeric_coercion:explicitApprovals:C3-AP1.approve",
+      "rejectedAsExpected": true,
+      "ablationGuard": "noNumericCoercion",
+      "ablatedSurvives": true,
+      "ablatedCause": "accepted"
+    },
+    {
+      "id": "X03_escaped_duplicate_key",
+      "rejectedCause": "duplicate_json_property",
+      "expectedCause": "duplicate_json_property",
+      "rejectedAsExpected": true,
+      "ablationGuard": "strictDecodedKeys",
+      "ablatedSurvives": true,
+      "ablatedCause": "accepted"
+    },
+    {
+      "id": "X04_oracle_only_key",
+      "rejectedCause": "roster_oracle_only_key:ZZZ.foreign",
+      "expectedCause": "roster_oracle_only_key:ZZZ.foreign",
+      "rejectedAsExpected": true,
+      "ablationGuard": "rosterExactOracle",
+      "ablatedSurvives": true,
+      "ablatedCause": "accepted"
+    }
+  ],
+  "failures": 0
+}
+C3 STRICT COMPARATOR: normal PASS, all X rejected by intended cause, all ablations discriminating

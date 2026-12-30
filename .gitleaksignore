@@ -14,3 +14,9 @@
 .factory/evidence/ACT-CLINEMM-ALM-02-C2-LIVE-DOGFOOD-APPROVAL-FRICTION-RECOVERY-AND-EXECUTABLE-QUALIFICATION-01/w4/correspondence-receipt.json:generic-api-key:87
 # Reviewed false positives (gitleaks generic-api-key): ALM-02-C2 evidence JSONL row-key records and hex digests only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
 .factory/evidence/ACT-CLINEMM-ALM-02-C2-LIVE-DOGFOOD-APPROVAL-FRICTION-RECOVERY-AND-EXECUTABLE-QUALIFICATION-01/w4/correspondence-receipt.json:generic-api-key:133
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C3 evidence JSONL row-key records / witness string literal only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C3-EXACT-APPROVAL-OBSERVATION-AND-HOST-QUALIFICATION-CLOSURE-01/w2/rows-c3-w2.jsonl:generic-api-key:1
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C3 evidence JSONL row-key records / witness string literal only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C3-EXACT-APPROVAL-OBSERVATION-AND-HOST-QUALIFICATION-CLOSURE-01/w2/rows-c3-w2.jsonl:generic-api-key:3
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C3 evidence JSONL row-key records / witness string literal only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+tools/formal-verification/verification/alm02c3.w3-guards.ts:generic-api-key:52

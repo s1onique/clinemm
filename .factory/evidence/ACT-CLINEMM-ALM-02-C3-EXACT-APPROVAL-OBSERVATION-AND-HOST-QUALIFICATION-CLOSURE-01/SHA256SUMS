@@ -1,0 +1,16 @@
+e3679aee53d4e3a1255ff2bd4f12c6b984fe9d6347f2d7a79f067de7a2c3aed6  ./FINAL-REPORT.md
+d82b8fd4dbf5ebe94200a3cda022bc6f41d9b6755e428694fa211af59b6a7d93  ./seal/c2-retrospective-committed-blob-inventory.txt
+20170770c59ab56dac91140d3abec6a8e27d4a708de985ea9f1b9a6de1858c56  ./seal/frozen-inputs-digest-manifest.txt
+7ee6bf4d2cd1f8927517d2a8b647cb69eccadaa3163da767c5434d62d5fe8ab7  ./w1/W1-FIRST-CAUSE.md
+b047427445306f8b9f8bb4297f4740f72003b7be6a35eb10e83739338b06d4e4  ./w2/W2-CAPTURE-SCHEMA.md
+3ef9823d58c7ca0210eb755aec8994264eed44ee347fa2699eeb6a45df269ca2  ./w2/rows-c3-w2.jsonl
+7c18253b848b97f781dc5b17475b7857ef20712ae0436ff2deba92f555e18676  ./w3/W3-REPORT.md
+45b90dd371a8176ed6cce986e21f523ad00b689b13618463751eaaf6e8bc3915  ./w3/c2-red-repro.txt
+afbbdce5db89e97c953b2be3aa22835a38e320e170c4c600ea298bc948f9c79e  ./w3/w3-controls.txt
+579643a6210a1adcfcd1f0a356d70c76d278c5e21fdc0ec5bb943d855c914a99  ./w3/w3-guards.txt
+9fa5995e08866d3da798dde60c900d96da448bc98de68aa534d2b8c609a4ba88  ./w4/W4-REPORT.md
+21a147f9831b14579a6495e066ed07b14c7c362b7933d5b9757be6fc639ef332  ./w4/c2-mutants-renewed.txt
+cd307a120d15f5a99c28e722d52f56de7d76242b12c96b558a7189fef431dfd5  ./w4/c3-mutants.txt
+f6a11b7b2f90fc6b9d750a79f489cca46f3b80abf2d5444b5e70e9f8c540012b  ./w4/run-mutants-c3.sh
+b2d346984c28585e35ed00a34da3a3dc67c142d8ca47ca7f689939e8579ecfc8  ./w5/gate-extension-typecheck.local.txt
+26928b06f5d52acff583c1565f206c7bdf74790b5def60f8ccd09aa44593a68c  ./w5/gate-repository-hygiene.local.txt

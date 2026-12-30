@@ -1,0 +1,34 @@
+{
+  "subject": "ea25b6f910b600340c798f7cb49fa9cb8453733b",
+  "c2RunnerPath": "tools/formal-verification/verification/alm02c2.correspondence-run.ts",
+  "c2RunnerSha256": "c66f565f43fc7ff0cb2a894e10587c303a352986a0e78c5f224228fe8ac54163",
+  "c2RowsPath": ".factory/evidence/ACT-CLINEMM-ALM-02-C2-LIVE-DOGFOOD-APPROVAL-FRICTION-RECOVERY-AND-EXECUTABLE-QUALIFICATION-01/w3/rows-repaired.jsonl",
+  "baseRowCount": 13,
+  "results": [
+    {
+      "id": "X01_decline_counted_as_consent",
+      "ok": true,
+      "cause": "exact_match",
+      "expectedRed": "exact_match"
+    },
+    {
+      "id": "X02_operator_actions_string_coercion",
+      "ok": true,
+      "cause": "exact_match",
+      "expectedRed": "exact_match"
+    },
+    {
+      "id": "X03_escaped_duplicate_decoded_key",
+      "ok": true,
+      "cause": "exact_match",
+      "expectedRed": "exact_match"
+    },
+    {
+      "id": "X04_extra_foreign_oracle_row",
+      "ok": true,
+      "cause": "exact_match",
+      "expectedRed": "exact_match"
+    }
+  ]
+}
+RED_CONFIRMED 4/4 against the UNMODIFIED C2 evaluator
