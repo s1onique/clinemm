@@ -40,6 +40,7 @@ import type {
 import { Logger } from "@/shared/services/Logger"
 import { isClineManagedProvider } from "@/shared/utils/cline"
 import { cutApprovalLearningTelemetryForSession } from "./alm01c1.learning-telemetry"
+import { cutLearnCorpusReportForSession, getLearnCorpusIndexSync } from "./alm04.learn-corpus-telemetry"
 import {
 	// ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01 (AICE01):
 	// the automatic, incident-scoped capture manager. It preserves
@@ -2870,6 +2871,27 @@ export class SdkSessionEventCoordinator {
 			const approvalLearningReport = cutApprovalLearningTelemetryForSession(scope)
 			if (approvalLearningReport !== undefined) {
 				promoted.approvalLearningReport = approvalLearningReport
+			}
+		} catch {
+			// Observation MUST NOT change any outcome.
+		}
+		// ACT-CLINEMM-ALM-04: the HOST-GENERATED Learn-mode corpus discovery
+		// section. Independent optional sibling of the telemetry reports: never
+		// on `text` (the model's report stays byte-identical); synchronous, pure
+		// and never throws; idempotent because the row is replaced in place by
+		// `ts`. Missing evidence renders as UNKNOWN, never as zero, and a
+		// non-verified corpus establishes no match and no novelty.
+		try {
+			const scope = this.options.sessions.getActiveSession()?.sessionId
+			const taskId = this.options.getTask?.()?.taskId
+			const learnCorpusReport = cutLearnCorpusReportForSession(scope, taskId, {
+				corpus: getLearnCorpusIndexSync(),
+				// No trusted full-interval witness is supplied by this seam, so
+				// coverage stays an honest OBSERVED_LOWER_BOUND (never COMPLETE).
+				window: null,
+			})
+			if (learnCorpusReport !== undefined) {
+				promoted.learnCorpusReport = learnCorpusReport
 			}
 		} catch {
 			// Observation MUST NOT change any outcome.

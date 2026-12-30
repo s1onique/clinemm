@@ -1803,6 +1803,39 @@ export interface ClineApprovalLearningReport {
 	readonly protectedRefusals: number
 	readonly coverage: "available" | "partial" | "unavailable"
 }
+/**
+ * ACT-CLINEMM-ALM-04: the HOST-GENERATED Learn-mode corpus discovery section of
+ * the task completion report.
+ *
+ * A SEPARATE, INDEPENDENT, OPTIONAL sibling of `approvalLearningReport` — it is
+ * never part of the model-authored `text`. OBSERVATIONAL only: attaching it can
+ * never change a completion, an approval decision or an execution outcome.
+ *
+ * Missing evidence is UNKNOWN, never zero. No candidate carries an expected
+ * label; there is no automatic corpus admission.
+ */
+export interface ClineLearnCorpusReport {
+	/** Host-generated, bounded Markdown section. Never model-authored. */
+	readonly markdown: string
+	readonly coverage: "COMPLETE" | "OBSERVED_LOWER_BOUND" | "UNAVAILABLE"
+	readonly modeExposure: "OBSERVED_LEARN" | "PROVEN_OFF_ONLY" | "UNKNOWN"
+	readonly sessionId: string | null
+	readonly distinctObservedDecisions: number
+	readonly exactMatches: number
+	readonly newFactOccurrences: number
+	readonly divergentOutcomes: number
+	readonly incomparable: number
+	readonly candidateCount: number
+	readonly candidateOccurrenceCount: number
+	readonly corpusStatus: "VERIFIED" | "UNAVAILABLE" | "INCOMPATIBLE"
+	readonly corpusCardinality: number | null
+	readonly corpusSha256: string | null
+	readonly exportState: "AVAILABLE" | "NOT_ATTEMPTED" | "FAILED" | "UNAVAILABLE"
+	readonly exportReference: string | null
+	readonly exportBytes: number | null
+	readonly exportSha256: string | null
+	readonly countsAreLowerBound: boolean
+}
 export interface ClineTerminalTelemetryReport {
 	/** Host-generated, bounded Markdown footer. Never model-authored. */
 	readonly markdown: string
@@ -2167,6 +2200,11 @@ export interface ClineMessage {
 	 * telemetry section. Independent optional sibling; never part of `text`.
 	 */
 	approvalLearningReport?: ClineApprovalLearningReport
+	/**
+	 * ACT-CLINEMM-ALM-04: the HOST-GENERATED Learn-mode corpus discovery
+	 * section. Independent optional sibling; never part of `text`.
+	 */
+	learnCorpusReport?: ClineLearnCorpusReport
 	lastCheckpointHash?: string
 	isCheckpointCheckedOut?: boolean
 	isOperationOutsideWorkspace?: boolean

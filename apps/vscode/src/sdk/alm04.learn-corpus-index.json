@@ -1,0 +1,26 @@
+{
+	"schemaVersion": "alm04.learn-corpus-index.v1",
+	"note": "Minimal READ-ONLY compatible index derived from the frozen 108-entry corpus (.factory/evidence/ACT-CLINEMM-AA-05-34-C2-READINESS-DELIVERY-AND-EXECUTABLE-EFFECTIVENESS-CLOSURE-01/w0/frozen-AA05-34-workload-ledger-108.json). It preserves the frozen input identity (cardinality, schema, digest) and carries ONLY the closed-vocabulary comparable cases. It changes no approval behaviour and is never written.",
+	"source": {
+		"schema": "aa0531.workload-occurrence-ledger.v1",
+		"cardinality": 108,
+		"sha256": "bfe3fb9929478514a4e54635ed19d6373d0b4250518e4da55214521a6d477fad"
+	},
+	"cases": [
+		{
+			"key": "DHP-I01",
+			"governingSource": "host_mode_all_opaque_authority_indeterminate",
+			"expectedLabel": "ask"
+		},
+		{
+			"key": "DHP-I02",
+			"governingSource": "host_mode_all_opaque_authority_indeterminate",
+			"expectedLabel": "ask"
+		},
+		{
+			"key": "DHP-I03",
+			"governingSource": "host_mode_all_opaque_authority_indeterminate",
+			"expectedLabel": "ask"
+		}
+	]
+}

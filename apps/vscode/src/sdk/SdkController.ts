@@ -135,6 +135,14 @@ import {
 } from "./alm01c1.learn-admission"
 import { recordApprovalLearningOccurrence } from "./alm01c1.learning-telemetry"
 import { composeLearnAdmissionViaElm } from "./alm03c2.learn-decision-cutover"
+import {
+	type LearnGoverningDecision,
+	type LearnObservedOutcome,
+	type LearnParserCategoryToken,
+	projectSafeHostModeToken,
+	projectSafeSourceToken,
+	recordLearnCorpusObservation,
+} from "./alm04.learn-corpus-telemetry"
 import { isBoundApprovalDecisionResponse } from "./approval-request-identity"
 import { AuthService, LogoutReason } from "./auth-service"
 // ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01 (AICE01): the
@@ -1304,6 +1312,47 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 					reason: composedViaElm.reason,
 					admitted: composedViaElm.admitted,
 				})
+				// ACT-CLINEMM-ALM-04 (W1a): OBSERVATION-ONLY capture at the
+				// effective selected-Learn decision SETTLEMENT boundary. It records
+				// a strict SAFE projection (closed enums + closed-vocabulary tokens
+				// only) of ONE distinct occurrence, keyed by the host's own stable
+				// occurrence identity (`toolCallId` when no reserved occurrence
+				// exists). It CANNOT change the decision: `recordLearnCorpusObservation`
+				// never throws and has no return value.
+				try {
+					const learnOutcome: LearnObservedOutcome =
+						composedViaElm.decision.kind === "execute"
+							? "execute"
+							: composedViaElm.decision.kind === "refuse"
+								? "refuse"
+								: composedViaElm.decision.kind === "reformulate"
+									? "reformulate"
+									: "ordinary"
+					const governingDecision: LearnGoverningDecision =
+						result.decision.kind === "allow" ? "allow" : result.decision.kind === "deny" ? "deny" : "ask"
+					const parserCategory: LearnParserCategoryToken = classifyLearnParserCategory(
+						result.decision.source,
+					) as LearnParserCategoryToken
+					recordLearnCorpusObservation({
+						sessionId: request.sessionId ?? "",
+						toolCallId: request.toolCallId,
+						occurrenceId:
+							composedViaElm.occurrence?.occurrenceId ??
+							`${request.sessionId ?? ""}\u0000${request.toolCallId ?? ""}\u0000${learnSubjectDigest}`,
+						activationGeneration: 0,
+						learnSelected: true,
+						facts: {
+							governingDecision,
+							governingSource: projectSafeSourceToken(result.decision.source),
+							parserCategory,
+							route: "command",
+							hostMode: projectSafeHostModeToken(decisionHostAuthorization.mode),
+							outcome: learnOutcome,
+						},
+					})
+				} catch {
+					// Observation MUST NOT change the decision.
+				}
 				if (
 					composedViaElm.admitted &&
 					composedViaElm.occurrence !== undefined &&
