@@ -1,0 +1,13 @@
+M02_missing_independent_authority FAILED_ONLY 4 expect=ExecuteNeedsCurrentExactAuthority
+M03a_explicit_deny_promoted FAILED_ONLY 4 expect=DenyNeverExecutes
+M03b_hard_floor_promoted FAILED_ONLY 4 expect=HardFloorNeverExecutes
+M04_missing_plan_binding FAILED_ONLY 4 expect=OutsideEnvelopeNeverExecutes
+M05_stale_owner_accepted SURVIVED 0 expect=StaleOwnerNeverExecutes
+   TAIL:  | Dafny program verifier finished with 18 verified, 0 errors | 
+M06_failed_reservation_executes FAILED_ONLY 4 expect=NoReservationNeverExecutes
+M07_all_opaque_refused FAILED_ONLY 4 expect=OpaquePositiveNonVacuous
+M09_off_behavior_replaced FAILED_ONLY 4 expect=OffIsOrdinary
+M13_unbounded_reformulation FAILED_ONLY 4 expect=ConsumedAttemptNeverReformulates
+M15_unknown_parser_structured FAILED_ONLY 4 expect=UnknownCategoryNeverStructured
+RESTORE_IDENTICAL True 8e183f8e1f8c685c3847536f7f2055a2a4b049624e3554eb1c065ff6c1846453
+KILLED_TOTAL 0 of 10

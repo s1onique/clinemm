@@ -1,0 +1,16 @@
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+Q01_all_positive	directive	elm_directive	execute	
+Q02_stale_owner	directive	elm_directive	refuse	stale_owner
+Q03_no_authority_first	directive	elm_directive	reformulate	
+Q04_ordinary_allow	directive	elm_directive	ordinary	
+Q05_no_authority_consumed	directive	elm_directive	refuse	authority_not_established
+F01_hard_floor	directive	elm_directive	refuse	hard_deny
+D01_deny	directive	elm_directive	ordinary	
+O01_off	directive	elm_directive	ordinary	
+R01_not_ready	directive	elm_directive	refuse	envelope_unbound
+E01_no_reservation	directive	elm_directive	refuse	evidence_not_reserved
+G01_stale_generation	directive	elm_directive	refuse	revoked_consent
+V01_outside_envelope	directive	elm_directive	refuse	invalid_plan
+U01_unknown_parser_authorized	directive	elm_directive	execute	
+U02_unknown_parser_unauthorized	directive	elm_directive	reformulate	
+S01_structured_authorized	directive	elm_directive	execute	

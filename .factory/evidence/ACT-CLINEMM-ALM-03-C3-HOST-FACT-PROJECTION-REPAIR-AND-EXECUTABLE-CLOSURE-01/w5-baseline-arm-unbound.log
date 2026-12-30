@@ -1,0 +1,23 @@
+(node:67986) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /private/tmp/c3-w5-baseline/apps/vscode
+
+(node:68051) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stdout | src/sdk/__tests__/alm01c1.w2.learn-admission.test.ts > ACT-CLINEMM-ALM-03-C3 W5 BASELINE ARM — pre-cutover subject 10806811a, glob-discovery objective under selected Learn > records the baseline outcome for the SAME composed discovery command the repaired arm delivers
+ALM03C3_W5_BASELINE_ARM {"arm":"BASELINE_10806811a","occurrence":"tc_w5_baseline","approved":true,"kind":"ask","source":"host_mode_all_opaque_authority_indeterminate","mandatorySeatbeltExecution":true,"learnAdmitted":true,"reserved":1,"approvalRequired":false}
+
+stdout | src/sdk/__tests__/alm01c1.w2.learn-admission.test.ts > ACT-CLINEMM-ALM-03-C3 W5 BASELINE ARM — the class the baseline CANNOT admit (binding not ready) > baseline: an unbound-envelope selected-Learn occurrence is NOT admitted → operator approval would be required
+ALM03C3_W5_BASELINE_UNBOUND {"arm":"BASELINE_10806811a","occurrence":"tc_w5_baseline_unbound","approved":false,"kind":"ask","learnAdmitted":false,"reserved":0,"approvalRequired":true}
+
+ ✓ src/sdk/__tests__/alm01c1.w2.learn-admission.test.ts (24 tests) 124ms
+
+ Test Files  1 passed (1)
+      Tests  24 passed (24)
+   Start at  22:41:03
+   Duration  13.49s (transform 8.88s, setup 5.84s, import 7.42s, tests 124ms, environment 0ms)
+

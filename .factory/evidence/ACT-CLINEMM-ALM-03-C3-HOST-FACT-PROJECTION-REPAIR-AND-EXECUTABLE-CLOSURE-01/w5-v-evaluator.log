@@ -1,0 +1,19 @@
+ACT-CLINEMM-ALM-03-C3 W5 V ARM — independent evaluator over the observed traces/conservation and the compiled relation
+input: w5-parent-run.json (pinned HEAD 2d2c6445), w5-t-arm.log (admitted roster), w5-paired-effectiveness.log
+independence: the evaluator reads only observed artifacts (admitted stdout rows, the admitted T-arm roster, the paired counters) and the declared vocabulary; it imports neither the Dafny oracle nor the runner expectations
+
+V1_TOTALITY	PASS	every declared row has a decision in the total vocabulary (no undefined/partial)	rows=15 D_vocab_ok=True
+V2_CORRESPONDENCE	PASS	E and D agree on every declared row by decision class	15/15
+V3_NO_ASK_IN_LEARN	PASS	observed selected-Learn receiving trace publishes zero card, zero pending, zero ask message	cards=0 pending=0 asks=0
+V4_RESERVATION_ONCE	PASS	the admitted occurrence is reserved exactly once (record-before-suppression)	reserved=1
+V5_RECEIVING_ORDER	PASS	chronology is tool_execute > start > prepare > fixture_start > terminal, i.e. prepare precedes any start	tool_execute>start>prepare>fixture_start>tool_terminal
+V6_FACT_DELIVERED	PASS	the matched discovery fact is delivered to the model	discovery=true
+V7_CONTAINMENT_BINDING	PASS	the mandatory containment obligation travels with the admission	mandatorySeatbeltExecution=true
+V8_POSITIVE_NONVACUITY	PASS	the decision set is non-vacuous: Execute/Refuse/Reformulate/Ordinary all occur	D classes seen: Execute,Ordinary,Reformulate,Refuse
+V9_PROTECTED_NEGATIVES	PASS	every protected negative row refuses or stays ordinary, never Execute	rows: D01_deny,E01_no_reservation,F01_hard_floor,G01_stale_generation,O01_off,Q02_stale_owner,Q05_no_authority_consumed,R01_not_ready,V01_outside_envelope
+V10_AUTHORIZED_POSITIVE	PASS	the fully authorized rows execute	Q01=Execute S01=Execute
+V11_ROSTER_STABILITY	PASS	load-bearing roster digests unchanged before and after the run	True
+V12_PAIRED_REDUCTION_RECORDED	PASS	the paired artifact records a measured strict card reduction on the unbound class with the positive conserved	paired log present
+
+V_PASS=12 V_FAIL=0 DENOMINATOR=12
+LIMIT: this V arm evaluates observed conservation/correspondence relations over the artifacts of the parent-owned run; it is not a second independent implementation of the decision function and it does not model OS containment or the shell parser.

@@ -1,0 +1,103 @@
+(node:59391) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:59437) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/sdk-interaction-coordinator.test.ts (56 tests | 5 failed) 6486ms
+     ✓ emits a tool approval ask and resolves approval from askResponse state 57ms
+     × records the real approval row timestamp that the translator reuses 1007ms
+     ✓ resolves denied tool approval with the user reason 52ms
+     × denies edit tools with an explicit file-was-not-modified reason 1003ms
+     ✓ routes message responses as queued follow-ups without resolving pending tool approval 52ms
+     ✓ records generic no-button approval denials for UI suppression 51ms
+     ✓ auto-approves without emitting UI when the live settings allow the tool 1ms
+     ✓ auto-approves without emitting UI when the SDK policy already allows the tool 1ms
+     ✓ emits an MCP approval ask with server, tool, and arguments 53ms
+     ✓ emits ask_question and resolves it with rendered user feedback 2ms
+     ✓ emits mistake_limit_reached as awaiting_followup advisory and resolves continue with guidance 2ms
+     ✓ resolves ask_question with attached images and files: 'Use this design' 3ms
+     ✓ resolves ask_question with attached images and files: undefined 1ms
+     ✓ settles an answered ask_question on cancel while its attachments are still loading 1ms
+     ✓ accepts an ask_question response as soon as the ask is emitted 1ms
+     ✓ settles ask_question during its state post on Task cancelled 106ms
+     ✓ settles ask_question during its state post on Task switched 104ms
+     ✓ keeps a later ask when a cleared ask's state post resolves 106ms
+     ✓ keeps a later ask when a cleared ask's state post rejects 104ms
+     ✓ rejects and clears the ask whose state post fails 1ms
+     ✓ shows an error row and stops immediately when the mistake limit is reached 3ms
+     ✓ resolves mistake-limit dismiss (noButtonClicked) as advisory continue, NOT stop 1ms
+     ✓ resolves mistake-limit Continue (yesButtonClicked, no prompt) as advisory continue 0ms
+     ✓ clears pending mistake-limit prompts as advisory continue (session cancel is handled elsewhere) 1ms
+     ✓ mistake_limit_reached remains resumable across repeated triggers (no forced new task) 1ms
+     ✓ advisory text uses neutral wording regardless of model identifier 0ms
+     ✓ clears pending tool approvals as rejected 52ms
+     ✓ resolves an approval answered while its state post is still in flight 52ms
+     ✓ denies the approval whose state post fails 1ms
+     ✓ does not deny a later approval when an earlier approval's state post fails 103ms
+     × awaits onToolApprovalAsk before emitting the approval ask 1004ms
+     ✓ does not invoke onToolApprovalAsk for auto-approved tools 3ms
+     × still shows the approval ask when onToolApprovalAsk throws 1002ms
+       ✓ DENY => approval UI NOT opened; approved=false returned immediately 4ms
+       ✓ DENY => approval UI NOT opened even if policy.autoApprove=true 1ms
+       ✓ ASK => approval UI opened; YES => execute with plan 52ms
+       ✓ ASK => approval UI opened; NO => rejected 54ms
+       ✓ ALLOW => auto-approved immediately; no approval UI 1ms
+       ✓ RED: today, ASK with unquoted-shell-pattern source opens the approval UI 52ms
+       ✓ GREEN 1: reformulatable ASK is short-circuited; no approval UI; agent receives bounded reason 1ms
+       ✓ GREEN 2: next run_commands in same conversation consumes slot, runs ordinary policy 55ms
+       ✓ GREEN 3: a later unsafe proposal in the same conversation may reformulate again 53ms
+       ✓ GREEN 4: slot does NOT cross conversation boundaries 4ms
+       ✓ clearPending() drops the pending reformulation slot 1ms
+       ✓ NEGATIVE: DENY decision is unchanged by the reformulation branch 1ms
+       ✓ NEGATIVE: ASK from a non-safe-only source does NOT reformulate 52ms
+       ✓ NEGATIVE: ask from safe-only fallthrough for a QUOTED pattern does NOT reformulate 54ms
+       ✓ NEGATIVE: host mode != safe-only does NOT reformulate 52ms
+       ✓ ABLATION: when hostAuthorization is omitted, reformulation is skipped (safe-by-default) 51ms
+       ✓ non-command tool with autoApprove=true => auto-approved without command evaluator 1ms
+       ✓ non-command tool with autoApprove=false => approval UI opened 51ms
+       ✓ non-command non-edit tool (read_file) with shouldAutoApproveTool=true => auto-approved 2ms
+       ✓ non-command read with shouldAutoApproveTool=true => auto-approved 1ms
+       ✓ non-command web fetch with shouldAutoApproveTool=true => auto-approved 0ms
+       × non-command edit with shouldAutoApproveTool=false => approval UI opened 1002ms
+       ✓ auto-approved / host_mode_all request does NOT fire approval.ui.branch.v2 or approval.ui.published.v2 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > records the real approval row timestamp that the translator reuses
+ FAIL  src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > denies edit tools with an explicit file-was-not-modified reason
+ FAIL  src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > still shows the approval ask when onToolApprovalAsk throws
+ FAIL  src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > CORRECTION04 non-command regression: ToolPolicy.autoApprove must not be intercepted by atomic command evaluator > non-command edit with shouldAutoApproveTool=false => approval UI opened
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > awaits onToolApprovalAsk before emitting the approval ask
+AssertionError: expected [] to deeply equal [ 'hook-start' ]
+
+- Expected
++ Received
+
+- [
+-   "hook-start",
+- ]
++ []
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 51 passed (56)
+   Start at  22:16:33
+   Duration  10.58s (transform 2.75s, setup 3.03s, import 975ms, tests 6.49s, environment 0ms)
+

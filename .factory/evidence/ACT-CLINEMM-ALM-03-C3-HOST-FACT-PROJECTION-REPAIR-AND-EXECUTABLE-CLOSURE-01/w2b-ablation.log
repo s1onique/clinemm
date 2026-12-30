@@ -1,0 +1,61 @@
+=== ABLATION FP01_OWNER_LITERAL ===
+sha256_before=399d7605e6e5ca8ea0e09516af57a8218ae552c3f5c9492b90bae982a7808832
+ANCHOR_COUNT=1
+ABLATION_APPLIED
+--- intended-cause RED run ---
+     × a FOREIGN request owner is refused stale_owner (zero admission) with otherwise positive facts 28ms
+     × an ABSENT owner fact fails closed (no ownerCurrency inferred) 3ms
+ Test Files  1 failed (1)
+      Tests  2 failed | 16 passed (18)
+sha256_after_restore=399d7605e6e5ca8ea0e09516af57a8218ae552c3f5c9492b90bae982a7808832
+RESTORE_BYTE_IDENTICAL=yes
+--- post-restore GREEN run ---
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+
+=== ABLATION FP02_CLASS_CHECK_DROPPED ===
+sha256_before=399d7605e6e5ca8ea0e09516af57a8218ae552c3f5c9492b90bae982a7808832
+ANCHOR_COUNT=1
+ABLATION_APPLIED
+--- intended-cause RED run ---
+     × an INDEPENDENTLY ESTABLISHED restriction (indeterminate-unknown) is refused, not executed 3ms
+     × an out-of-envelope path (path-authority-unbound) is refused, not executed 4ms
+     × a NON-avoidable restriction is never reformulatable (terminal refusal on first attempt) 2ms
+ Test Files  1 failed (1)
+      Tests  3 failed | 15 passed (18)
+sha256_after_restore=399d7605e6e5ca8ea0e09516af57a8218ae552c3f5c9492b90bae982a7808832
+RESTORE_BYTE_IDENTICAL=yes
+--- post-restore GREEN run ---
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+
+=== ABLATION FP03_PLANREF_BINDING_DROPPED ===
+sha256_before=399d7605e6e5ca8ea0e09516af57a8218ae552c3f5c9492b90bae982a7808832
+ANCHOR_COUNT=1
+ABLATION_APPLIED
+--- intended-cause RED run ---
+     × a same-requestId directive naming a DIFFERENT planRef is refused (zero dispatch) 5ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+sha256_after_restore=399d7605e6e5ca8ea0e09516af57a8218ae552c3f5c9492b90bae982a7808832
+RESTORE_BYTE_IDENTICAL=yes
+--- post-restore GREEN run ---
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+
+=== ABLATION RECEIVING_DECISION_LINK_DROPPED ===
+sha256_before=399d7605e6e5ca8ea0e09516af57a8218ae552c3f5c9492b90bae982a7808832
+ANCHOR_COUNT=1
+ABLATION_APPLIED
+--- intended-cause RED run ---
+     × GREEN: reserve → decision → prepare → final guard → fixture start → terminal, ZERO card/pending/wait 26ms
+     × negative: consent revoked AFTER admission but BEFORE execution → final guard fails closed (no prepare/start) 6ms
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+sha256_after_restore=399d7605e6e5ca8ea0e09516af57a8218ae552c3f5c9492b90bae982a7808832
+RESTORE_BYTE_IDENTICAL=yes
+--- post-restore GREEN run ---
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+
+DONE

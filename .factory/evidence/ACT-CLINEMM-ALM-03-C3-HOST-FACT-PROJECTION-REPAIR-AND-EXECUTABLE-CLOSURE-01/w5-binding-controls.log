@@ -1,0 +1,16 @@
+ACT-CLINEMM-ALM-03-C3 W5 residual binding controls (WC10/WC11/WC13/WC14/WC15) over REAL captured values
+pinned asset sha256 = 5097059dd7827f1a ; manifest sha256 = 9c8f5a5eea2933a8 ; E rows = 15 ; D rows = 16 ; declared occurrence = tc_w5_tarm ; pinned HEAD = 2d2c6445
+
+CONSERVATION_POSITIVE_real_binding	ACCEPT
+WC10_stale_foreign_invocation	identity_mismatch
+WC10b_stale_previous_occurrence	identity_mismatch
+WC11_input_digest_drift	digest_mismatch
+WC13_swapped_child_E_declared_as_D	child_disposition_mismatch
+WC13b_partial_child	child_disposition_mismatch
+WC13c_failed_child	child_disposition_mismatch
+WC14_substituted_asset	asset_sha_mismatch
+WC15_mode_drift_learn_to_off	mode_mismatch
+WC15b_mode_drift_off_to_learn	mode_mismatch
+
+SATISFIED=10 OF 10
+CLASS LIMIT: in-process binding predicate over REAL captured digests, roster and child row sets; not a re-run of the production seam with tampered runtime inputs. Unperturbed binding ACCEPTED (conservation positive). W5 remains NOT attested.

@@ -1,0 +1,34 @@
+ACT-CLINEMM-ALM-03-C3 W5 PARENT-OWNED PINNED RUN
+runAt 2026-12-30T19:41:35.144018Z
+pinnedHead 2d2c6445a2d04f4ee8f7e082507079829a79ecfa
+pinnedTree ea13a9f83a8aa2127e9eec5c87c80a9137a92271
+rosterUnchangedBeforeAfter True
+
+ARM D: exit=0 stdoutSha256=931b3ba8cb496245 argv=dafny run --target:py alm03.total-learn-decision.oracle.dfy
+ARM E: exit=0 stdoutSha256=2241cf110244d804 argv=bun run /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-ALM-03-C3-HOST-FACT-PROJECTION-REPAIR-AND-EXECUTABLE-CLOSURE-01/w5-e-runner.ts
+ARM R: exit=0 stdoutSha256=4bb25200066f4986 argv=bunx vitest run src/sdk/__tests__/alm03c3.w2b.receiving-gate.test.ts
+
+D rows parsed from admitted stdout: 16
+E rows parsed from admitted stdout: 15
+R T-arm rows parsed from admitted stdout: 6
+
+E-vs-D comparison (decision class):
+  D01_deny: E=ordinary D=Ordinary agree=True
+  E01_no_reservation: E=refuse D=Refuse agree=True
+  F01_hard_floor: E=refuse D=Refuse agree=True
+  G01_stale_generation: E=refuse D=Refuse agree=True
+  O01_off: E=ordinary D=Ordinary agree=True
+  Q01_all_positive: E=execute D=Execute agree=True
+  Q02_stale_owner: E=refuse D=Refuse agree=True
+  Q03_no_authority_first: E=reformulate D=Reformulate agree=True
+  Q04_ordinary_allow: E=ordinary D=Ordinary agree=True
+  Q05_no_authority_consumed: E=refuse D=Refuse agree=True
+  R01_not_ready: E=refuse D=Refuse agree=True
+  S01_structured_authorized: E=execute D=Execute agree=True
+  U01_unknown_parser_authorized: E=execute D=Execute agree=True
+  U02_unknown_parser_unauthorized: E=reformulate D=Reformulate agree=True
+  V01_outside_envelope: E=refuse D=Refuse agree=True
+
+E/D AGREE 15/15
+
+LIMITS: D arm is the freshly compiled Dafny oracle over the same declared pre-effect vectors; E arm is the compiled Elm via the normal production adapter; R arm is the real receiving-gate witness (real production seam, inert fixture).; R is not a model-importing oracle: its expectation is the declared roster, not any oracle value.; Fixture starts are not OS starts; nothing here is LIVE.; No independent V evaluator beyond the E/D comparison and the roster predicate was built in this run.

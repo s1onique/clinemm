@@ -1,0 +1,60 @@
+=== ABLATION W3_PUBLICATION_FENCE_DISABLED ===
+sha256_before=3bf3a5e76451c1bea50858e826a73bb2e1397d2168037874393c43b05001cf88
+ANCHOR_COUNT=1
+ABLATION_APPLIED
+--- intended-cause RED run ---
+     × selected Learn: read_files publishes ZERO cards and refuses non-interactively 235ms
+     × selected Learn: fetch_web_content publishes ZERO cards and refuses non-interactively 232ms
+     × selected Learn: inspect_json publishes ZERO cards and refuses non-interactively 225ms
+     × selected Learn: filesystem__read_file publishes ZERO cards and refuses non-interactively 230ms
+     × unknown selection refuses non-interactively with zero cards 226ms
+     × a THROWING selection accessor is unknown, not OFF 225ms
+sha256_after_restore=3bf3a5e76451c1bea50858e826a73bb2e1397d2168037874393c43b05001cf88
+RESTORE_BYTE_IDENTICAL=yes
+--- post-restore GREEN run ---
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+
+=== ABLATION W3_RESERVATION_GUARD_FORGED ===
+sha256_before=b332ec3cf4d9b0ea26b774be4d057cdaf49291466eec326adc7c4c75ffc96218
+ANCHOR_COUNT=1
+ABLATION_APPLIED
+--- intended-cause RED run ---
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+sha256_after_restore=b332ec3cf4d9b0ea26b774be4d057cdaf49291466eec326adc7c4c75ffc96218
+RESTORE_BYTE_IDENTICAL=yes
+--- post-restore GREEN run ---
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+
+DONE
+=== ABLATION W3_RESERVATION_GUARD_FORGED (receiver-controls target) ===
+sha256_before=b332ec3cf4d9b0ea26b774be4d057cdaf49291466eec326adc7c4c75ffc96218
+ANCHOR_COUNT=1
+ABLATION_APPLIED
+--- intended-cause RED run ---
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+sha256_after_restore=b332ec3cf4d9b0ea26b774be4d057cdaf49291466eec326adc7c4c75ffc96218
+RESTORE_BYTE_IDENTICAL=yes
+--- post-restore GREEN run ---
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+
+=== MASKING PROBE: reservation guard has TWO sites (kernel fact + FP03 binding) ===
+sha256_before=b332ec3cf4d9b0ea26b774be4d057cdaf49291466eec326adc7c4c75ffc96218
+ANCHOR_COUNT=1
+ABLATION_APPLIED
+ANCHOR_COUNT=1
+ABLATION_APPLIED
+--- joint intended-cause RED run ---
+     × reservation FAILURE (capacity exhausted) refuses evidence_not_reserved: zero prepare, zero start 19ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+sha256_after_restore=b332ec3cf4d9b0ea26b774be4d057cdaf49291466eec326adc7c4c75ffc96218
+RESTORE_BYTE_IDENTICAL=yes
+--- post-restore GREEN run ---
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+

@@ -1,0 +1,46 @@
+{
+  "act": "ACT-CLINEMM-ALM-03-C3",
+  "kind": "frozen_paired_effectiveness_design",
+  "status": "FROZEN_BEFORE_RESULTS",
+  "frozenAt": "2026-12-30T19:37:24.432919Z",
+  "frozenAtHead": "2d2c6445a2d04f4ee8f7e082507079829a79ecfa",
+  "frozenAtTree": "ea13a9f83a8aa2127e9eec5c87c80a9137a92271",
+  "note": "Declared BEFORE any paired run. No paired arm has been executed: the pre-cutover baseline subject is NOT checked out and the counters are NOT measured. This file exists so that the reopen is unambiguous and so that no counter can be chosen after seeing a result.",
+  "arms": {
+    "BASELINE": {
+      "subject": "the original pre-cutover ALM baseline (10806811a614f1244dce963829e35f8baa10d483 era), NOT the already-cut-over C3 ENTRY f39c8c66",
+      "requirement": "must be checked out as a separate worktree with its own installed dependencies and its own compiled Elm asset digest recorded; the baseline needs the operator-approved ask path in place of the cutover receiving gate"
+    },
+    "REPAIRED": {
+      "subject": "2d2c6445a2d04f4ee8f7e082507079829a79ecfa",
+      "requirement": "identical objective, identical resource scope, identical delivered facts"
+    }
+  },
+  "objective": {
+    "kind": "glob discovery + compound custody/toolchain fact",
+    "deliveredFact": "ALM03C3-DISCOVERY",
+    "assert": "baseline objective completeness requires the fact DELIVERED, not merely declined"
+  },
+  "counters": [
+    "published_cards",
+    "pending_wait_transitions",
+    "operator_approval_actions",
+    "admissions",
+    "prepare_calls",
+    "start_calls",
+    "terminals",
+    "delivered_facts",
+    "objective_complete",
+    "reformulations",
+    "retries",
+    "model_requests_if_observed"
+  ],
+  "acceptance": [
+    "every positive conserved or improved",
+    "strict reduction of at least one baseline card",
+    "repaired arm: zero cards/pending/waits/operator approvals across every selected Learn case",
+    "three fresh tasks for persistence; OFF conservation"
+  ],
+  "not_measured": true,
+  "blocking_premise": "a separate baseline worktree at the pre-cutover subject with installed dependencies and a recorded compiled-asset digest was not established in this pass"
+}

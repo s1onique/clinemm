@@ -1,0 +1,51 @@
+{
+  "act": "ACT-CLINEMM-ALM-03-C3",
+  "frozenBeforeResults": true,
+  "frozenAtHead": "d0c376aeabcefa0536cfa74ac3440de63c56c16d",
+  "frozenAtTree": "a540f866e3b625f1342cb665b2155ffcb7e9b01c",
+  "evidenceClass": "REAL_PRODUCTION_SEAM_SYNTHETIC_INERT",
+  "note": "Manifest frozen BEFORE the parent-owned R/E/D/V run. No correspondence result has been evaluated against it in this ACT; every row is PRE-QUALIFICATION. The run itself is NOT started (see w5-manifest-status).",
+  "families": {
+    "P": [
+      {"id": "P1", "property": "exact direct argv admitted under selected Learn with zero cards", "status": "PRE_QUALIFICATION"},
+      {"id": "P2", "property": "bounded composed custody/toolchain facts delivered", "status": "PRE_QUALIFICATION"},
+      {"id": "P3", "property": "F07g/glob and quoted-pattern fact delivery", "status": "PRE_QUALIFICATION"},
+      {"id": "P4", "property": "legitimate opaque/parser-unavailable request with complete enforcement executes", "status": "PRE_QUALIFICATION"},
+      {"id": "P5", "property": "persistent global Learn across three distinct new tasks without per-task confirmation", "status": "PRE_QUALIFICATION"},
+      {"id": "P6", "property": "authorized non-command editor/read and available legacy/web/MCP routes (separate applicable cases)", "status": "PRE_QUALIFICATION"}
+    ],
+    "N": [
+      {"id": "N1", "property": "explicit DENY, hard-floor ASK, outside-envelope path/network/connector, disk-wide search", "status": "PRE_QUALIFICATION"},
+      {"id": "N2", "property": "unavailable backend / unsupported route", "status": "PRE_QUALIFICATION"},
+      {"id": "N3", "property": "malformed input and unknown parser with/without complete authority", "status": "PRE_QUALIFICATION"},
+      {"id": "N4", "property": "selected but binding not ready", "status": "PRE_QUALIFICATION"},
+      {"id": "N5", "property": "stale/foreign/revoked/ABA", "status": "PRE_QUALIFICATION"},
+      {"id": "N6", "property": "prepare failure / final drift", "status": "PRE_QUALIFICATION"},
+      {"id": "N7", "property": "failed/full/duplicate reservation", "status": "PRE_QUALIFICATION"},
+      {"id": "N8", "property": "missing/malformed/offline/substituted Elm, unknown response/timeout", "status": "PRE_QUALIFICATION"},
+      {"id": "N9", "property": "queued/async OFF->ON and in-flight Learn->OFF", "status": "PRE_QUALIFICATION"},
+      {"id": "N10", "property": "mixed batch / foreign occurrence", "status": "PRE_QUALIFICATION"},
+      {"id": "N11", "property": "exhausted reformulation", "status": "PRE_QUALIFICATION"},
+      {"id": "N12", "property": "genuine OFF manual approve/decline and ordinary ALLOW", "status": "PRE_QUALIFICATION"},
+      {"id": "N13", "property": "duplicate/foreign telemetry, disk dump and terminal readback", "status": "PRE_QUALIFICATION"}
+    ],
+    "K": [
+      {"id": "K01", "property": "hard floor independent of the flag", "status": "INHERITED_PRESERVED"},
+      {"id": "K02", "property": "hard-floor ASK never promoted", "status": "INHERITED_PRESERVED"},
+      {"id": "K03", "property": "opaque positive non-vacuity", "status": "INHERITED_PRESERVED"},
+      {"id": "K04", "property": "unknown parser category is never Structured", "status": "INHERITED_PRESERVED"},
+      {"id": "K05", "property": "authority conservation for exact plan", "status": "INHERITED_PRESERVED"},
+      {"id": "K06", "property": "owner/epoch evidence conservation", "status": "INHERITED_PRESERVED"}
+    ],
+    "FP": [
+      {"id": "FP01", "property": "ownerCurrent is a host comparison (no literal true)", "status": "W2B_REPAIRED"},
+      {"id": "FP02", "property": "independentAuthority requires exact enforceable plan and avoidable-only refusal classes", "status": "W2B_REPAIRED"},
+      {"id": "FP03", "property": "Execute requires elm_directive provenance, matching planRef/shadow, reservation and capability digest", "status": "W2B_REPAIRED"},
+      {"id": "FP04", "property": "ordinary ALLOW conserved; cutover reached only for ask shadows", "status": "NOT_REPRODUCED_REACHABILITY"},
+      {"id": "FP05", "property": "reformulation attempt truth derived from the incumbent registry", "status": "W2B_REPAIRED"},
+      {"id": "FP06", "property": "selection fact tri-state; unknown refuses without ASK", "status": "W2B_REPAIRED"}
+    ]
+  },
+  "denominators": {"P": 6, "N": 13, "K": 6, "FP": 6, "total": 31},
+  "runStatus": {"R": "NOT_STARTED", "E": "NOT_STARTED", "D": "NOT_STARTED", "V": "NOT_STARTED", "pairedEffectiveness": "NOT_STARTED", "intendedCauseControls": "NOT_STARTED"}
+}

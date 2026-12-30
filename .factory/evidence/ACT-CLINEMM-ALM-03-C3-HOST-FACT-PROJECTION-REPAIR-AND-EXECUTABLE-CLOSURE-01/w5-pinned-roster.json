@@ -1,0 +1,88 @@
+{
+  "act": "ACT-CLINEMM-ALM-03-C3",
+  "kind": "pinned_load_bearing_roster",
+  "head": "2d2c6445a2d04f4ee8f7e082507079829a79ecfa",
+  "tree": "ea13a9f83a8aa2127e9eec5c87c80a9137a92271",
+  "roster": [
+    {
+      "path": "apps/vscode/src/sdk/sdk-interaction-coordinator.ts",
+      "worktreeSha256": "f9f0065dbd4bd2662e2d13fd0292c05a2e06a2e51241d4b855634d26d489222f",
+      "gitBlobOid": "625adac60af342faa6de9c895f5b5688ec14a31c",
+      "headBlobOid": "625adac60af342faa6de9c895f5b5688ec14a31c",
+      "headMatchesWorktree": true,
+      "tracked": true
+    },
+    {
+      "path": "apps/vscode/src/sdk/alm03c2.learn-decision-cutover.ts",
+      "worktreeSha256": "b332ec3cf4d9b0ea26b774be4d057cdaf49291466eec326adc7c4c75ffc96218",
+      "gitBlobOid": "44dae64dbf55e827ffd57278eb36864d5ea9915f",
+      "headBlobOid": "44dae64dbf55e827ffd57278eb36864d5ea9915f",
+      "headMatchesWorktree": true,
+      "tracked": true
+    },
+    {
+      "path": "apps/vscode/src/sdk/alm03.learn-decision.ts",
+      "worktreeSha256": "e8b29aa62d54fb3c1143292a8fc99aec07d44e6c8740f2cd3b17c5e1eb0d2723",
+      "gitBlobOid": "070569bbca8076fbf26be7a746d9c03018286433",
+      "headBlobOid": "070569bbca8076fbf26be7a746d9c03018286433",
+      "headMatchesWorktree": true,
+      "tracked": true
+    },
+    {
+      "path": "apps/vscode/src/sdk/learn-decision-authority-elm.ts",
+      "worktreeSha256": "fc0b3f97d35acc6c44b07fa1ad684915478edd3184631d6ec4ee1dc9e5b55906",
+      "gitBlobOid": "4858e8085e9e1ac3d93c87f3fc517b025b015e76",
+      "headBlobOid": "4858e8085e9e1ac3d93c87f3fc517b025b015e76",
+      "headMatchesWorktree": true,
+      "tracked": true
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/alm03c3.w2b.receiving-gate.test.ts",
+      "worktreeSha256": "72c3cda808595a5f31ce4bb3580a48a38c1140f689fe7c626a69719f472353d7",
+      "gitBlobOid": "d236976d1cfcf79b9a339dce24a44a8a1e92a65f",
+      "headBlobOid": "d236976d1cfcf79b9a339dce24a44a8a1e92a65f",
+      "headMatchesWorktree": true,
+      "tracked": true
+    },
+    {
+      "path": "tools/formal-verification/verification/alm03.total-learn-decision.dfy",
+      "worktreeSha256": "975f9e83f46088edec87cad8c57e706e0fd15a5e8bd6d5237bfeac568ea6728f",
+      "gitBlobOid": "0eabe99127422a5b3b8860301a92f2ff4ae9de36",
+      "headBlobOid": "0eabe99127422a5b3b8860301a92f2ff4ae9de36",
+      "headMatchesWorktree": true,
+      "tracked": true
+    },
+    {
+      "path": "tools/formal-verification/verification/alm03.total-learn-decision.oracle.dfy",
+      "worktreeSha256": "bc3467e4db973fc7e875772047e3c37a3f56a8c42bee9988a0a99d448f2c2d14",
+      "gitBlobOid": "cffc14ee6ca9da171529bd5e9104c7053d884928",
+      "headBlobOid": "cffc14ee6ca9da171529bd5e9104c7053d884928",
+      "headMatchesWorktree": true,
+      "tracked": true
+    },
+    {
+      "path": "apps/vscode/elm/learn-decision-authority/vendor/learn-decision-authority.js",
+      "worktreeSha256": "5097059dd7827f1a8353c8fa6fd23865b861d89cf47dd0983267f748e9b412e1",
+      "gitBlobOid": "970d349b9dd120efa0831da61cbe4a8e97a18345",
+      "headBlobOid": "970d349b9dd120efa0831da61cbe4a8e97a18345",
+      "headMatchesWorktree": true,
+      "tracked": true
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ALM-03-C3-HOST-FACT-PROJECTION-REPAIR-AND-EXECUTABLE-CLOSURE-01/w5-manifest.json",
+      "worktreeSha256": "9c8f5a5eea2933a8fff938279f3f2a5875d5a56c9d1e9a61c63911baaf552339",
+      "gitBlobOid": "073d0caa282b36003490c4a7d06f4bc334b03f89",
+      "headBlobOid": null,
+      "headMatchesWorktree": false,
+      "tracked": false
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-ALM-03-C3-HOST-FACT-PROJECTION-REPAIR-AND-EXECUTABLE-CLOSURE-01/w5-e-runner.ts",
+      "worktreeSha256": "dd5a71baa6995c70ce8bb0b1ada665e9b9906d6af920fe0ea09a519f9409bca3",
+      "gitBlobOid": "eaf80cbde1e441b141fa2ff45c26f098efb53c10",
+      "headBlobOid": null,
+      "headMatchesWorktree": false,
+      "tracked": false
+    }
+  ]
+}

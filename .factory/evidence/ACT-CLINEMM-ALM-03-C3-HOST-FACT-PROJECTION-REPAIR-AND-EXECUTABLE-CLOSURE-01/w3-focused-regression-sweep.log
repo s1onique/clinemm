@@ -1,0 +1,78 @@
+(node:65358) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ✓ src/sdk/__tests__/alm03c3.w3.telemetry-footer.test.ts (3 tests) 4ms
+stderr | src/sdk/__tests__/alm03c1.w2.discriminators.test.ts > ALM-03-C1 K01–K06 discriminators (compiled Elm kernel) > K01 opaque ordinary ASK with complete authority EXECUTES and preserves the shadow
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/alm03c1.w2.discriminators.test.ts (9 tests) 12ms
+(node:65410) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:65405) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:65404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:65407) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:65408) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:65406) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:65409) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:65402) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:65400) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:65401) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+
+[AA0511C2-SCOREBOARD] {"kind":"PAIRED","key":"P3-INSPECTION-WORKFLOW","beforePublications":1,"beforeCommittedWaits":2,"beforeSteps":1,"afterPublications":0,"afterCommittedWaits":0,"afterSteps":2,"strictDecrease":true,"elapsedMs":"UNMEASURED"}
+ ✓ src/sdk/__tests__/alm03c3.w3.transitions.test.ts (5 tests) 150ms
+ ✓ src/sdk/aa0511c2.composed-workflow.test.ts (14 tests) 382ms
+ ✓ src/sdk/__tests__/alm03c3.w3.publication-fence.test.ts (12 tests) 970ms
+stderr | src/sdk/__tests__/alm03c3.w3.telemetry-dump.test.ts > ALM-03-C3 W3 — approval-learning telemetry disk readback > writes approval-learning.jsonl and its summary into the incident bundle and reads them back
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/alm03c3.w3.telemetry-and-scope.test.ts > ALM-03-C3 W3 — telemetry readback and disk-wide-search negative > records exactly ONE learning occurrence per admitted occurrence with the real shadow, and refuses a duplicate
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/alm03c3.w2b.fact-projection.test.ts > ALM-03-C3 W2b — FP01 owner projection (host fact, never a literal) > a FOREIGN request owner is refused stale_owner (zero admission) with otherwise positive facts
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/alm03c3.w2b.receiving-gate.test.ts > ALM-03-C3 W2b — F07g.glob receiving gate (selected Learn, real compiled Elm) > GREEN: reserve → decision → prepare → final guard → fixture start → terminal, ZERO card/pending/wait
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/alm03c3.w3.telemetry-dump.test.ts (1 test) 42ms
+stdout | src/sdk/__tests__/alm01c1.w2.receiving.test.ts > ALM-01-C1 W2 — receiving witness (AgentRuntime → coordinator → callback → run_commands → CommandJobManager) > positive: Learn admission reaches the receiving route, mandatory containment stamped, ONE fixture start
+[alm01c1-w2-recv-positive] {"admissions":1,"mandatory":true,"prepareCalls":1,"fixtureStarts":1,"records":1}
+
+stdout | src/sdk/__tests__/alm03c3.w2b.receiving-gate.test.ts > ALM-03-C3 W2b — F07g.glob receiving gate (selected Learn, real compiled Elm) > GREEN: reserve → decision → prepare → final guard → fixture start → terminal, ZERO card/pending/wait
+ALM03C3_GATE_POSITIVE {"prepare":1,"starts":1,"chronology":["tool_execute","start","prepare","fixture_start","tool_terminal"],"reserved":1,"cards":0,"pending":0,"approvalActions":1}
+
+stderr | src/sdk/__tests__/alm03c3.w3.receiver-controls.test.ts > ALM-03-C3 W3 — receiver controls (zero unauthorized starts) > reservation FAILURE (capacity exhausted) refuses evidence_not_reserved: zero prepare, zero start
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/alm03c3.w3.telemetry-and-scope.test.ts > ALM-03-C3 W3 — telemetry readback and disk-wide-search negative > disk-wide search is MEASURED at the boundary (no broad scan, no card, no admission)
+ALM03C3_DISKWIDE {"approved":true,"kind":"allow","source":"risk_v2_structured_promotion"}
+
+ ✓ src/sdk/__tests__/alm03c3.w3.telemetry-and-scope.test.ts (3 tests) 57ms
+ ✓ src/sdk/__tests__/alm01c1.w2.receiving.test.ts (3 tests) 65ms
+ ✓ src/sdk/__tests__/alm03c3.w2b.receiving-gate.test.ts (4 tests) 77ms
+stderr | src/sdk/__tests__/alm03c3.w2b.fact-projection.test.ts > ALM-03-C3 W2b — FP03 response binding (exact plan/shadow, no ID-only admission) > the ORIGINAL compiled Elm asset invocation is GREEN after the substitution control (byte-identical restore)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/alm03c3.w3.receiver-controls.test.ts (9 tests) 118ms
+ ✓ src/sdk/__tests__/alm03c3.w2b.fact-projection.test.ts (18 tests) 124ms
+ ✓ src/sdk/__tests__/alm01c1.w2.learn-admission.test.ts (22 tests) 123ms
+
+ Test Files  12 passed (12)
+      Tests  103 passed (103)
+   Start at  22:17:53
+   Duration  9.33s (transform 44.27s, setup 51.05s, import 38.27s, tests 2.13s, environment 2ms)
+

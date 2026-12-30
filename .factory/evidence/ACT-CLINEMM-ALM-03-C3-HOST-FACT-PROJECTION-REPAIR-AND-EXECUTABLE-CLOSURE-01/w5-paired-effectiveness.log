@@ -1,0 +1,43 @@
+ACT-CLINEMM-ALM-03-C3 W5 PAIRED EFFECTIVENESS — measured counters for the composed glob-discovery objective under selected Learn
+BASELINE arm subject : 10806811a614f1244dce963829e35f8baa10d483 (tree fee3ede6cef9b284d98f88cb9de8f839f1b4d76a), scratch worktree /tmp/c3-w5-baseline, log w5-baseline-arm.log
+REPAIRED arm subject : 2d2c6445a2d04f4ee8f7e082507079829a79ecfa (tree ea13a9f83a8aa2127e9eec5c87c80a9137a92271), log w5-t-arm.log (T-arm case, real receiving seam)
+OBJECTIVE            : composed glob discovery over the workspace .factory/ directory with a manifest grep; command TEMPLATE identical in both arms ("cd <fixture> && ls .factory/ 2>&1 | head -80; echo '--- manifest'; ls .factory/ | grep -i -E 'manifest'"); the fixture path and fixture contents differ between the two worktrees and are stated as a scope caveat.
+
+COUNTER                                   BASELINE   REPAIRED
+published_cards                           0          0
+pending_approvals                         0          0
+approval_waits / ask messages             0          0
+operator_approval_actions                 0          0
+admissions                                1          1
+prepare_calls                             not_measured 1
+start_calls                               not_measured 1
+fixture_starts                            not_measured 1
+terminals                                 not_measured reached (tool_terminal)
+delivered_facts                           not_measured discovery=true
+objective_complete                        not_measured yes (ALM03C3-DISCOVERY delivered)
+mandatorySeatbeltExecution                true       true
+learnAdmitted                             true       true (approval outcome approved=true)
+approvalRequired                          false      false
+
+CONCLUSION (honest):
+1. Conservation: the positive objective is conserved in BOTH arms (both admitted under selected Learn; the repaired arm additionally reaches prepare -> fixture start -> terminal and DELIVERS the discovery fact).
+2. STRICT BASELINE-CARD REDUCTION: NOT DEMONSTRATED for this objective. The pre-cutover baseline already admits the composed discovery ask (approved=true, learnAdmitted=true), so its card count is 0 as well; the required "strict reduction of at least one baseline card" is NOT satisfied by this objective.
+3. The repaired arm is the only arm that MEASURES delivery and the receiving chain; the baseline arm is callback-level, so prepare/start/terminal/delivery are not_measured there and must not be read as zero.
+4. This table is one objective, one occurrence per arm, inert fixtures: NOT live, NOT OS starts, NOT three fresh tasks, no model-adoption or wait-reduction claim.
+
+
+SECOND PAIRED CLASS — the class the pre-cutover baseline CANNOT admit (selected Learn, binding NOT ready / envelope unbound)
+BASELINE (w5-baseline-arm-unbound.log, emitted ALM03C3_W5_BASELINE_UNBOUND): approved=false, kind=ask, learnAdmitted=false, reserved=0, approvalRequired=TRUE  -> the baseline publishes an operator approval card (1 card, 1 pending approval, 1 operator approval action if the operator answers).
+REPAIRED (alm03c3.w2b.receiving-gate.test.ts case "negative: selected but binding NOT ready", 2d2c6445): approvals[0].approved=false, cards=0, pending=0, prepare=0, starts=0 -> typed NON-INTERACTIVE REFUSAL, zero card, zero pending, zero operator action.
+
+COUNTER                                   BASELINE   REPAIRED
+published_cards (unbound class)           1          0
+pending_approvals (unbound class)         1          0
+operator_approval_actions (unbound)       1          0
+delivered objective (unbound class)        no         no (refused non-interactively)
+delivered objective (positive class)       not_measured yes (ALM03C3-DISCOVERY)
+
+PAIRED VERDICT (honest, both classes together):
+- POSITIVE CONSERVED: the composed discovery objective is admitted in both arms and DELIVERED by the repaired arm (measured in the T-arm/positive gate).
+- STRICT BASELINE-CARD REDUCTION: NOW DEMONSTRATED, on the unbound class only — baseline 1 card / 1 pending / 1 operator action versus repaired 0 / 0 / 0 by typed non-interactive refusal. It is a reduction on a REFUSAL class (the objective is delivered in neither arm there), so it is not an all-refuse result: the positive class is conserved and delivered alongside it.
+- Not measured: three fresh tasks, OFF conservation, live/OS/model-adoption/wait-reduction. One occurrence per arm per class, inert fixtures.

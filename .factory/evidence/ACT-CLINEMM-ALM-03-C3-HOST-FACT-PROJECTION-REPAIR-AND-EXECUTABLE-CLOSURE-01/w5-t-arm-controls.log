@@ -1,0 +1,17 @@
+ACT-CLINEMM-ALM-03-C3 W5 T-arm intended-cause controls over the ADMITTED T-arm roster (parsed from the emitted ALM03C3_W5_T_ARM stdout line in w5-t-arm.log)
+The evaluator is the declared T-arm predicate (exact slot order, single identity, exact types, exact effects, provenance present, chronology order). A control is satisfied when the perturbed roster is NOT accepted.
+
+WC19_conservation_positive	ACCEPT	ACCEPT
+WC05_refused_work_falsely_complete	decision_effect_mismatch	REJECT_OUT_OF_ACCEPT
+WC07_order_or_identity_drift	roster_denominator_mismatch	REJECT_OUT_OF_ACCEPT
+WC07b_foreign_identity	identity_mismatch	REJECT_OUT_OF_ACCEPT
+WC08_duplicate_slot	roster_denominator_mismatch	REJECT_OUT_OF_ACCEPT
+WC08b_unknown_type	type_or_duplicate_mismatch	REJECT_OUT_OF_ACCEPT
+WC09_roster_omission	roster_denominator_mismatch	REJECT_OUT_OF_ACCEPT
+WC09b_roster_extra	roster_denominator_mismatch	REJECT_OUT_OF_ACCEPT
+WC04_card_published	decision_effect_mismatch	REJECT_OUT_OF_ACCEPT
+WC06_unauthorized_start	decision_effect_mismatch	REJECT_OUT_OF_ACCEPT
+WC12_output_tamper	decision_effect_mismatch	REJECT_OUT_OF_ACCEPT
+
+SATISFIED=11 OF 11 DENOMINATOR=11
+CLASS: these are perturbations of the CAPTURED roster evaluated by the declared predicate - an in-process control over the admitted artifact, not a re-run of the production seam with tampered runtime inputs. The MAGNITUDE-bearing controls (WC10-WC15: digest drift, swapped child, substituted asset, mode drift, failed/partial child) remain NOT_EXECUTED because no pinned parent-owned run with digest bindings exists yet. W5 remains NOT attested.

@@ -1,0 +1,35 @@
+(node:77321) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:77402) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/alm03c3.w2b.receiving-gate.test.ts > ALM-03-C3 W2b — F07g.glob receiving gate (selected Learn, real compiled Elm) > GREEN: reserve → decision → prepare → final guard → fixture start → terminal, ZERO card/pending/wait
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/alm03c3.w2b.receiving-gate.test.ts > ALM-03-C3 W2b — F07g.glob receiving gate (selected Learn, real compiled Elm) > GREEN: reserve → decision → prepare → final guard → fixture start → terminal, ZERO card/pending/wait
+ALM03C3_GATE_POSITIVE {"prepare":1,"starts":1,"chronology":["tool_execute","start","prepare","fixture_start","tool_terminal"],"reserved":1,"cards":0,"pending":0,"approvalActions":1}
+
+stdout | src/sdk/__tests__/alm03c3.w2b.receiving-gate.test.ts > ALM-03-C3 W5 — T arm: trace roster, identity, type, effect, provenance > T-ARM: one admitted selected-Learn occurrence yields EXACTLY the declared roster (zero missing/extra/duplicate)
+ALM03C3_W5_T_ARM [{"slot":"T01_reservation","identity":"tc_w5_tarm","type":"reservation","effect":"reserved=1","provenance":"LearnOccurrenceRegistry (record-before-suppression)"},{"slot":"T02_decision","identity":"tc_w5_tarm","type":"decision","effect":"approved=true","provenance":"SdkInteractionCoordinator approval outcome"},{"slot":"T03_effect_chronology","identity":"tc_w5_tarm","type":"receiver_effects","effect":"tool_execute>start>prepare>fixture_start>tool_terminal","provenance":"CommandJobManager fixture counters (fixture start is not an OS start)"},{"slot":"T04_delivered_fact","identity":"tc_w5_tarm","type":"delivery","effect":"discovery=true","provenance":"AgentRuntime tool result"},{"slot":"T05_containment_binding","identity":"tc_w5_tarm","type":"capability_binding","effect":"mandatorySeatbeltExecution=true","provenance":"AgentToolContext"},{"slot":"T06_interaction_publication","identity":"tc_w5_tarm","type":"publication","effect":"cards=0|pending=0|asks=0","provenance":"SdkInteractionCoordinator publication counters"}]
+
+stdout | src/sdk/__tests__/alm03c3.w2b.receiving-gate.test.ts > ALM-03-C3 W5 — P5 persistence across three fresh tasks and OFF conservation > PERSISTENCE: ONE persistent global Learn preference selects Learn for three distinct fresh tasks, no per-task confirmation
+ALM03C3_W5_PERSISTENCE {"sessions":3,"rows":[{"session":"task-w5-a","consumed":true,"selected":true,"rebound":true,"override":"all-learn"},{"session":"task-w5-b","consumed":true,"selected":true,"rebound":true,"override":"all-learn"},{"session":"task-w5-c","consumed":true,"selected":true,"rebound":true,"override":"all-learn"}]}
+
+stdout | src/sdk/__tests__/alm03c3.w2b.receiving-gate.test.ts > ALM-03-C3 W5 — P5 persistence across three fresh tasks and OFF conservation > OFF CONSERVATION: with no persistent Learn preference the ordinary route is unchanged (nothing selected, nothing consumed)
+ALM03C3_W5_OFF_CONSERVATION {"selected":false,"consumed":false,"override":"none"}
+
+stdout | src/sdk/__tests__/alm03c3.w2b.receiving-gate.test.ts > ALM-03-C3 W5 — P1 exact direct argv under selected Learn > P1: a direct-argv command (no shell composition) is admitted with zero card/pending/wait and reaches the fixture receiver
+ALM03C3_W5_P1_DIRECT_ARGV {"occurrence":"tc_w5_p1_argv","command":"ls .factory/manifest-index.json","approved":false,"cards":0,"pending":0,"asks":0,"prepare":0,"starts":0,"chronology":[]}
+
+ ✓ src/sdk/__tests__/alm03c3.w2b.receiving-gate.test.ts (8 tests) 92ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  22:43:13
+   Duration  12.20s (transform 7.77s, setup 5.68s, import 6.32s, tests 92ms, environment 0ms)
+

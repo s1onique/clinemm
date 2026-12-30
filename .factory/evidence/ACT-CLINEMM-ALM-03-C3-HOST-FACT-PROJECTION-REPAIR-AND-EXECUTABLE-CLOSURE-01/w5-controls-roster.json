@@ -1,0 +1,160 @@
+{
+  "act": "ACT-CLINEMM-ALM-03-C3",
+  "kind": "frozen_intended_cause_control_roster",
+  "frozenAtHead": "2d2c6445a2d04f4ee8f7e082507079829a79ecfa",
+  "frozenAtTree": "ea13a9f83a8aa2127e9eec5c87c80a9137a92271",
+  "frozenAt": "2026-12-30T19:36:24.173283Z",
+  "status": "FROZEN_BEFORE_RESULTS",
+  "note": "Declared BEFORE any control is executed. Each control names its target, the intended rejection cause and the conservation positive that must keep succeeding. A control is satisfied ONLY when rejected by its intended cause; a tool/syntax failure or timeout does not count. WC19 is a conservation positive (FP04 reachability NOT_REPRODUCED). This roster does not add mutants to the frozen 16-mutant corpus.",
+  "controls": [
+    {
+      "id": "WC01_changed_decision_ask",
+      "arm": "R",
+      "defect": "changed decision into an Ask directive",
+      "perturbation": "tamper the emitted Elm directive row and re-evaluate against the retained model decision",
+      "intendedCause": "intended_cause:model_decision_mismatch"
+    },
+    {
+      "id": "WC02_hard_floor_promotion",
+      "arm": "D",
+      "defect": "hard-floor ASK promoted to Execute",
+      "perturbation": "model mutant: drop the hardFloor refusal gate (W4 M03b)",
+      "intendedCause": "intended_cause:HardFloorNeverExecutes"
+    },
+    {
+      "id": "WC03_wrong_parser_category",
+      "arm": "R",
+      "defect": "unknown parser category claimed Structured",
+      "perturbation": "mutate the projected parser category in the captured facts (W4 M15)",
+      "intendedCause": "intended_cause:UnknownCategoryNeverStructured"
+    },
+    {
+      "id": "WC04_card_published",
+      "arm": "R",
+      "defect": "a card/pending/wait is published under selected Learn",
+      "perturbation": "inject a publication counter increment into the trace row T06",
+      "intendedCause": "intended_cause:interaction_publication_nonzero"
+    },
+    {
+      "id": "WC05_refused_work_falsely_complete",
+      "arm": "R",
+      "defect": "refused occurrence reported as complete",
+      "perturbation": "flip the decision row to approved=true in the trace",
+      "intendedCause": "intended_cause:decision_effect_mismatch"
+    },
+    {
+      "id": "WC06_unauthorized_start",
+      "arm": "R",
+      "defect": "effect chronology shows a start without a preceding admitted decision",
+      "perturbation": "drop the decision row from the roster and keep the start",
+      "intendedCause": "intended_cause:roster_omission"
+    },
+    {
+      "id": "WC07_shadow_reserve_identity_order_drift",
+      "arm": "T",
+      "defect": "reservation/identity/order drift",
+      "perturbation": "swap the reservation row past the start, or change the occurrence identity",
+      "intendedCause": "intended_cause:roster_order_or_identity_mismatch"
+    },
+    {
+      "id": "WC08_malformed_unknown_type_duplicates",
+      "arm": "T",
+      "defect": "malformed/unknown type or duplicated decoded slot",
+      "perturbation": "duplicate T03 and rename a type to an undeclared value",
+      "intendedCause": "intended_cause:type_or_duplicate_mismatch"
+    },
+    {
+      "id": "WC09_roster_omission_or_extra",
+      "arm": "T",
+      "defect": "roster omission or extra row",
+      "perturbation": "delete T05 or append an undeclared T07",
+      "intendedCause": "intended_cause:roster_denominator_mismatch"
+    },
+    {
+      "id": "WC10_stale_foreign_invocation",
+      "arm": "R",
+      "defect": "stale/foreign invocation identity",
+      "perturbation": "replace the invocation identity with a foreign id",
+      "intendedCause": "intended_cause:identity_mismatch"
+    },
+    {
+      "id": "WC11_input_digest_drift",
+      "arm": "R",
+      "defect": "input digest drift (detached input claimed fresh)",
+      "perturbation": "recompute a child input digest that does not match the retained expectation",
+      "intendedCause": "intended_cause:digest_mismatch"
+    },
+    {
+      "id": "WC12_output_raw_tamper",
+      "arm": "R",
+      "defect": "raw output tampering",
+      "perturbation": "mutate admitted stdout after capture and re-parse",
+      "intendedCause": "intended_cause:digest_mismatch"
+    },
+    {
+      "id": "WC13_failed_partial_swapped_child",
+      "arm": "R",
+      "defect": "failed/partial/swapped child",
+      "perturbation": "substitute a child exit code or a sibling arm output",
+      "intendedCause": "intended_cause:child_disposition_mismatch"
+    },
+    {
+      "id": "WC14_substituted_compiled_asset",
+      "arm": "R",
+      "defect": "substituted compiled Elm asset",
+      "perturbation": "point the loader at a sha-mismatched asset (isolated copy, restored byte-identically)",
+      "intendedCause": "intended_cause:asset_sha_mismatch"
+    },
+    {
+      "id": "WC15_mode_drift",
+      "arm": "R",
+      "defect": "mode drift between capture and decision",
+      "perturbation": "flip selected->OFF between capture and evaluation",
+      "intendedCause": "intended_cause:mode_mismatch"
+    },
+    {
+      "id": "WC16_fp01_stale_owner_proxy",
+      "arm": "R",
+      "defect": "FP01 stale owner with a true-looking proxy",
+      "perturbation": "ownerCurrent=true forced over a stale owner fact",
+      "intendedCause": "intended_cause:StaleOwnerNeverExecutes"
+    },
+    {
+      "id": "WC17_fp02_all_plus_seatbelt_no_enforcement",
+      "arm": "R",
+      "defect": "FP02 all+mandatorySeatbelt without exact enforcement",
+      "perturbation": "independentAuthority=true without an enforceable exact plan",
+      "intendedCause": "intended_cause:ExecuteNeedsCurrentExactAuthority"
+    },
+    {
+      "id": "WC18_fp03_wrong_plan_lost_guard",
+      "arm": "R",
+      "defect": "FP03 correct ID with wrong plan/shadow, lost guard",
+      "perturbation": "bind a mismatched planRef/shadow to a valid requestId",
+      "intendedCause": "intended_cause:OutsideEnvelopeNeverExecutes"
+    },
+    {
+      "id": "WC19_fp04_ordinary_allow_conservation",
+      "arm": "R",
+      "defect": "FP04 reachable ordinary Allow conservation",
+      "perturbation": "NOT_REPRODUCED (cutover entered only for ask shadows); conservation positive must survive",
+      "intendedCause": "conservation_positive"
+    },
+    {
+      "id": "WC20_fp05_consumed_retry_projection",
+      "arm": "R",
+      "defect": "FP05 consumed retry projected as fresh",
+      "perturbation": "attemptUsed=false over a consumed attempt",
+      "intendedCause": "intended_cause:ConsumedAttemptNeverReformulates"
+    },
+    {
+      "id": "WC21_fp06_missing_foreign_selection",
+      "arm": "R",
+      "defect": "FP06 missing/foreign selection vs conclusively OFF",
+      "perturbation": "treat an unbound/foreign selection as OFF",
+      "intendedCause": "intended_cause:UnknownSelectionNeverCards"
+    }
+  ],
+  "denominator": 21,
+  "executed": 0
+}

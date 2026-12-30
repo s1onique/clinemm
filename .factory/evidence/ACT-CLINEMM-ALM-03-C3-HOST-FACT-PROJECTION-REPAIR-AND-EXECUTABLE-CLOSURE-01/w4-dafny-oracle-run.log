@@ -1,0 +1,18 @@
+
+Dafny program verifier finished with 1 verified, 0 errors
+Q01_all_positive	Execute	true
+Q02_stale_owner	Refuse	true
+Q03_no_authority_first	Reformulate	false
+Q04_ordinary_allow	Ordinary	true
+Q05_no_authority_consumed	Refuse	false
+Q06_no_authority_first_again	Reformulate	false
+F01_hard_floor	Refuse	true
+D01_deny	Ordinary	true
+O01_off	Ordinary	true
+R01_not_ready	Refuse	true
+E01_no_reservation	Refuse	false
+G01_stale_generation	Refuse	false
+V01_outside_envelope	Refuse	false
+U01_unknown_parser_authorized	Execute	true
+U02_unknown_parser_unauthorized	Reformulate	false
+S01_structured_authorized	Execute	true

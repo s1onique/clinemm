@@ -1,0 +1,27 @@
+ACT-CLINEMM-ALM-03-C3 W5 intended-cause controls — CONSOLIDATED disposition (3 classes)
+Classes: (1) model-side Dafny mutants, intended lemma in the failing set of w4-mutation16.log; (2) T-arm roster predicate over the ADMITTED roster (w5-t-arm-controls.log); (3) binding predicate over the REAL captured digests/roster/child rows (w5-binding-controls.log). Conservation positives must ACCEPT and did.
+
+WC01_changed_decision_ask	EXECUTED	model-mutant(w4-mutation16.log)	intended_cause:model_decision_mismatch
+WC02_hard_floor_promotion	EXECUTED	model-mutant(w4-mutation16.log)	intended_cause:HardFloorNeverExecutes
+WC03_wrong_parser_category	EXECUTED	model-mutant(w4-mutation16.log)	intended_cause:UnknownCategoryNeverStructured
+WC04_card_published	EXECUTED	model-mutant(w4-mutation16.log);T-arm-roster(w5-t-arm-controls.log)	intended_cause:interaction_publication_nonzero
+WC05_refused_work_falsely_complete	EXECUTED	T-arm-roster(w5-t-arm-controls.log)	intended_cause:decision_effect_mismatch
+WC06_unauthorized_start	EXECUTED	model-mutant(w4-mutation16.log);T-arm-roster(w5-t-arm-controls.log)	intended_cause:roster_omission
+WC07_shadow_reserve_identity_order_drift	EXECUTED	T-arm-roster(w5-t-arm-controls.log)	intended_cause:roster_order_or_identity_mismatch
+WC08_malformed_unknown_type_duplicates	EXECUTED	T-arm-roster(w5-t-arm-controls.log)	intended_cause:type_or_duplicate_mismatch
+WC09_roster_omission_or_extra	EXECUTED	T-arm-roster(w5-t-arm-controls.log)	intended_cause:roster_denominator_mismatch
+WC10_stale_foreign_invocation	EXECUTED	binding-predicate(w5-binding-controls.log)	intended_cause:identity_mismatch
+WC11_input_digest_drift	EXECUTED	binding-predicate(w5-binding-controls.log)	intended_cause:digest_mismatch
+WC12_output_raw_tamper	EXECUTED	T-arm-roster(w5-t-arm-controls.log)	intended_cause:digest_mismatch
+WC13_failed_partial_swapped_child	EXECUTED	binding-predicate(w5-binding-controls.log)	intended_cause:child_disposition_mismatch
+WC14_substituted_compiled_asset	EXECUTED	binding-predicate(w5-binding-controls.log)	intended_cause:asset_sha_mismatch
+WC15_mode_drift	EXECUTED	binding-predicate(w5-binding-controls.log)	intended_cause:mode_mismatch
+WC16_fp01_stale_owner_proxy	EXECUTED	model-mutant(w4-mutation16.log)	intended_cause:StaleOwnerNeverExecutes
+WC17_fp02_all_plus_seatbelt_no_enforcement	EXECUTED	model-mutant(w4-mutation16.log)	intended_cause:ExecuteNeedsCurrentExactAuthority
+WC18_fp03_wrong_plan_lost_guard	EXECUTED	model-mutant(w4-mutation16.log)	intended_cause:OutsideEnvelopeNeverExecutes
+WC19_fp04_ordinary_allow_conservation	EXECUTED	T-arm conservation positive ACCEPTED + binding conservation positive ACCEPTED	conservation_positive
+WC20_fp05_consumed_retry_projection	EXECUTED	model-mutant(w4-mutation16.log)	intended_cause:ConsumedAttemptNeverReformulates
+WC21_fp06_missing_foreign_selection	EXECUTED	model-mutant(w4-mutation16.log)	intended_cause:UnknownSelectionNeverCards
+
+EXECUTED=21 NOT_EXECUTED=0 DENOMINATOR=21
+CLASS LIMIT (unconditional): none of these three classes is a re-run of the production seam with tampered runtime inputs, and no single parent-owned pinned R/E/D/V run with admitted-stdout parse exists. W5 remains NOT complete and NOT attested; the paired pre-cutover baseline vs repaired effectiveness arms are NOT run.
