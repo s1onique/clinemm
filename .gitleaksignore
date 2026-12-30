@@ -66,3 +66,7 @@ tools/formal-verification/verification/alm02c4.relation-controls.ts:generic-api-
 .factory/evidence/ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01/w1/rows-c4-w1.jsonl:generic-api-key:16
 # Reviewed false positive (gitleaks generic-api-key): ALM-02-C4 W1 qualifying-capture evidence JSONL row-key record and hex digests only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
 .factory/evidence/ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01/w1/rows-c4-w1.jsonl:generic-api-key:19
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C4 runner row-key literal only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+tools/formal-verification/verification/alm02c4.correspondence-runner.ts:generic-api-key:482
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C4 runner row-key literal only. No credential, token or secret is present; raw bytes preserved unmodified. Reviewed 2026-12-30.
+tools/formal-verification/verification/alm02c4.correspondence-runner.ts:generic-api-key:541
