@@ -509,11 +509,16 @@ describe("ALM-02 W2 — global persistent Learn lifecycle panel", () => {
 		const seam = buildGlobalSeam({ globalLearn: true })
 		// Operator write acknowledged before any task exists.
 		expect(seam.store.isGlobalLearnEnabled()).toBe(true)
-		expect(seam.store.peekArmed()).toBe(LEARN_OVERRIDE)
+		// C1 (P0-B): the persistent preference is NOT an effective ALL
+		// override pre-task; the peek reports only the ordinary arm.
+		expect(seam.store.peekArmed()).toBe("none")
 		expect(seam.store.getOverride(TASK_A)).toBe("none")
 		const begun = seam.beginTask(TASK_A)
 		expect(begun.consumed).toBe(true)
-		expect(begun.override).toBe(LEARN_OVERRIDE)
+		// Preference bound to the task; effective override awaits the
+		// route/envelope applicability that the receiving seam resolves.
+		expect(seam.store.isGlobalLearnSelectedForSession(TASK_A)).toBe(true)
+		expect(begun.override).toBe("none")
 		const fixture = makeFixture(TASK_A)
 		const { observed } = await runArm({ toolCallId: "tc_w2_p01", seam, fixture })
 		expect(observed.cardsPublished).toBe(0)
@@ -681,16 +686,27 @@ describe("ALM-02 W2 — global persistent Learn lifecycle panel", () => {
 	it("P06: an independent ordinary one-shot ALL arm coexists with global Learn; with Learn OFF ordinary ALL-only behaviour is preserved", async () => {
 		const seam = buildGlobalSeam({ globalLearn: true })
 		seam.store.setOverride(undefined, "all")
-		expect(seam.store.peekArmed()).toBe(LEARN_OVERRIDE)
+		// C1 (P0-B): the independent ordinary arm is preserved and visible
+		// pre-task; the global preference is a separate fact.
+		expect(seam.store.peekArmed()).toBe("all")
+		expect(seam.store.isGlobalLearnEnabled()).toBe(true)
 		const begun = seam.beginTask(TASK_A)
 		expect(begun.consumed).toBe(true)
-		expect(begun.override).toBe(LEARN_OVERRIDE)
+		expect(begun.override).toBe("all") // ordinary arm binds first
 		const run = await runArm({ toolCallId: "tc_w2_p06", seam, fixture: makeFixture(TASK_A) })
 		expect(run.observed.cardsPublished).toBe(0)
 		expect(run.observed.fixtureStarts).toBe(1)
+		// After applicability resolution the Learn selection is promoted
+		// over the preserved ordinary ALL arm.
+		expect(seam.store.getOverride(TASK_A)).toBe(LEARN_OVERRIDE)
 		// The persistent preference still resolves for the next task without
 		// any further operator activation.
-		expect(seam.beginTask(TASK_B).override).toBe(LEARN_OVERRIDE)
+		const begunB = seam.beginTask(TASK_B)
+		expect(begunB.consumed).toBe(true)
+		expect(begunB.override).toBe("none") // preference selected; applicability pending
+		const runB = await runArm({ toolCallId: "tc_w2_p06_b", seam, fixture: makeFixture(TASK_B) })
+		expect(runB.observed.cardsPublished).toBe(0)
+		expect(seam.store.getOverride(TASK_B)).toBe(LEARN_OVERRIDE)
 
 		// Control: global Learn OFF keeps ordinary ALL-only behaviour byte-identical.
 		const off = buildGlobalSeam({ globalLearn: false })
@@ -713,7 +729,10 @@ describe("ALM-02 W2 — global persistent Learn lifecycle panel", () => {
 		const rebuilt = new SessionAutoApprovalStore()
 		rebuilt.setGlobalLearnPreference(true)
 		expect(rebuilt.consumePendingOverride(TASK_A)).toBe(true)
-		expect(rebuilt.getOverride(TASK_A)).toBe(LEARN_OVERRIDE)
+		// C1 (P0-B): the rebuilt owner's effective override awaits ITS OWN
+		// applicability resolution; the preference is merely selected.
+		expect(rebuilt.isGlobalLearnSelectedForSession(TASK_A)).toBe(true)
+		expect(rebuilt.getOverride(TASK_A)).toBe("none")
 		expect(rebuilt.getLearnEnvelopeBinding(TASK_A)).toBeUndefined()
 		expect(rebuilt.isLearnConsentTokenValid(tokenBefore)).toBe(false)
 	})
@@ -922,7 +941,10 @@ describe("ALM-02 W2 — global persistent Learn lifecycle panel", () => {
 		}
 		expect(baseInteractions).toBe(6)
 		expect(repInteractions).toBe(1)
-		expect(repRebuilt.peekArmed()).toBe(LEARN_OVERRIDE)
+		// C1 (P0-B): the rebuilt owner's preference is visible pre-task but
+		// is not an effective ALL override until applicability resolves.
+		expect(repRebuilt.isGlobalLearnEnabled()).toBe(true)
+		expect(repRebuilt.peekArmed()).toBe("none")
 	})
 
 	it("F04: a protected hard-DENY negative stays refused in both arms (no Learn promotion, no start)", async () => {

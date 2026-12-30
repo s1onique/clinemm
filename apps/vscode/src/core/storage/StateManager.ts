@@ -761,9 +761,16 @@ export class StateManager {
 			}
 		}
 
-		// Batch write all regular keys in a single disk operation
+		// Batch write all regular keys in a single disk operation.
+		// ACT-CLINEMM-ALM-02-C1 (W1): AWAIT the backing write. The incumbent
+		// call discarded the returned thenable, so `flushPendingState()`
+		// resolved BEFORE an asynchronous backing write committed and a
+		// rejection became an unhandled rejection instead of a failed flush.
+		// Awaiting the thenable is behaviour-identical for the synchronous
+		// ClineFileStorage (the write already completed synchronously inside
+		// `setBatch`) and makes the flush boundary a real durability boundary.
 		if (Object.keys(regularEntries).length > 0) {
-			this.storage.globalStateBackingStore.setBatch(regularEntries)
+			await this.storage.globalStateBackingStore.setBatch(regularEntries)
 		}
 	}
 

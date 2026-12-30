@@ -504,6 +504,17 @@ export class SessionAutoApprovalStore {
 		this.globalLearnEnabled = next
 		if (next) {
 			Logger.log("[SessionAutoApproval] global Learn preference ENABLED (persistent operator setting)")
+			// ACT-CLINEMM-ALM-02-C1 (W2, P1-C): enabling on an ALREADY ACTIVE
+			// task selects the preference for the live session WITHOUT
+			// changing its effective override — applicability is still
+			// resolved and bound before any promotion (P0-B). The ordinary
+			// policy in force at enable time is remembered so a later
+			// disable restores it exactly. An explicit per-task Learn
+			// selection is left untouched (it is not Learn-from-global).
+			if (this.currentSessionId !== undefined && !this.boundLearnFromGlobal && this.current !== LEARN_OVERRIDE) {
+				this.boundLearnFromGlobal = true
+				this.ordinaryUnderlying = this.current
+			}
 			return
 		}
 		// Disable: revoke a Learn-generated binding, restore ordinary truth.
@@ -528,6 +539,22 @@ export class SessionAutoApprovalStore {
 	}
 
 	/**
+	 * ACT-CLINEMM-ALM-02-C1 (W2, P0-B): is the persistent global Learn
+	 * preference the pending/effective Learn selection for `sessionId`?
+	 * True from the moment the preference binds to the session (including
+	 * while applicability is still being resolved), independent of whether the
+	 * effective override has been promoted to `all-learn` yet. The binding
+	 * flow checks THIS — never `getOverride === "all-learn"`, which would
+	 * refuse to resolve the very applicability that promotion depends on.
+	 */
+	isGlobalLearnSelectedForSession(sessionId: string | undefined): boolean {
+		if (!sessionId) {
+			return false
+		}
+		return this.globalLearnEnabled === true && this.boundLearnFromGlobal === true && this.currentSessionId === sessionId
+	}
+
+	/**
 	 * ACT-CLINEMM-ALM-02 (W1): bind an independently resolved CURRENT
 	 * envelope for the active session under the persistent global consent,
 	 * with no operator confirmation ritual. The caller must have already
@@ -548,9 +575,6 @@ export class SessionAutoApprovalStore {
 		if (!this.globalLearnEnabled || !this.boundLearnFromGlobal) {
 			return undefined
 		}
-		if (!isLearnConsentSelected(this.current)) {
-			return undefined
-		}
 		if (typeof envelopeDigest !== "string" || envelopeDigest.length === 0) {
 			return undefined
 		}
@@ -563,6 +587,12 @@ export class SessionAutoApprovalStore {
 		) {
 			return existing
 		}
+		// ACT-CLINEMM-ALM-02-C1 (W2, P0-B): applicability is now established
+		// (a resolved envelope is bound). Promote the pending global Learn
+		// selection to the effective all-learn override and advance the
+		// generation so any authority captured under the ordinary policy
+		// cannot be reused.
+		this.current = LEARN_OVERRIDE
 		this.bumpAuthorityGeneration()
 		return this.bindLearnEnvelope(sessionId, envelopeDigest, envelopeSummary)
 	}
@@ -631,7 +661,13 @@ export class SessionAutoApprovalStore {
 		if (armed === "none" && !globalLearn) {
 			return false
 		}
-		this.current = globalLearn ? LEARN_OVERRIDE : armed
+		// ACT-CLINEMM-ALM-02-C1 (W2, P0-B): the persistent global Learn
+		// preference binds the PREFERENCE to this session but must NOT project
+		// ALL authority before the current route/envelope applicability is
+		// established. The bound override therefore starts as the ordinary
+		// underlying policy; `rebindGlobalLearnEnvelope` promotes it to
+		// `all-learn` only once a resolved envelope is bound for this session.
+		this.current = armed === "none" ? "none" : armed
 		this.currentSessionId = sessionId
 		this.armedOverride = "none"
 		this.boundLearnFromGlobal = globalLearn
@@ -639,9 +675,7 @@ export class SessionAutoApprovalStore {
 		this.learnEnvelopeBinding = undefined
 		this.learnEnvelopeProposal = undefined
 		this.bumpAuthorityGeneration()
-		Logger.log(
-			`[SessionAutoApproval] pre-arm/global resolved → bound override=${this.current} to sessionId=${sessionId}`,
-		)
+		Logger.log(`[SessionAutoApproval] pre-arm/global resolved → bound override=${this.current} to sessionId=${sessionId}`)
 		return true
 	}
 
@@ -800,15 +834,13 @@ export class SessionAutoApprovalStore {
 	 * Returns "none" when no arm is set. Does NOT mutate state.
 	 */
 	peekArmed(): SessionAutoApprovalOverride {
-		// ACT-CLINEMM-ALM-02 (W1): an explicit persistent global Learn
-		// preference resolves to the incumbent all-learn override for the
-		// next task, so pre-task configuration (completion authority / toolset
-		// derivation) agrees with the receiving authority bound at session
-		// allocation. With the preference OFF this is byte-identical to the
-		// incumbent one-shot arm.
-		if (this.globalLearnEnabled) {
-			return LEARN_OVERRIDE
-		}
+		// ACT-CLINEMM-ALM-02-C1 (W2, P0-B): the persistent global Learn
+		// preference is NOT an effective override before a task exists. No
+		// route/envelope applicability can be established pre-task, so the
+		// pre-arm peek reports only the incumbent one-shot ordinary arm
+		// (`"none"` when nothing was armed). The preference itself stays
+		// visible through `isGlobalLearnEnabled()`; Learn becomes effective
+		// only after the per-session envelope is bound.
 		return this.armedOverride
 	}
 

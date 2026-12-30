@@ -275,7 +275,6 @@ import {
 import {
 	isAllAuthorityOverride,
 	isLearnConsentSelected,
-	LEARN_OVERRIDE,
 	resolveEffectiveAutoApproval,
 	resolveSessionHostAuthorization,
 	type SessionAutoApprovalOverride,
@@ -965,6 +964,16 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 		if (!isCommandTool(request.toolName)) {
 			return undefined
 		}
+		// ACT-CLINEMM-ALM-02-C1 (W2, P0-B): resolve the persistent global
+		// Learn applicability for THIS request BEFORE the host authority is
+		// composed. Binding the per-session envelope is what promotes the
+		// pending Learn preference to the effective all-learn override, so
+		// `resolveHostAuthorization` must observe that promotion on a
+		// supported route; on an unsupported route nothing is promoted and the
+		// ordinary policy is composed byte-identically.
+		if (options.learnAdmission?.ensureCurrentLearnBinding !== undefined) {
+			await options.learnAdmission.ensureCurrentLearnBinding()
+		}
 		const resolvedHostAuthorization = await options.resolveHostAuthorization(request.toolName, request.input)
 		const { hostAuthorization, toolInput } = resolvedHostAuthorization
 		// ACT-CLINEMM-SEATBELT-YOLO-APPROVAL-FRICTION-RECON01-CORRECTION01
@@ -1143,8 +1152,8 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 		// the original input (frozen model: Compose(base, false) == base).
 		const authorityRevalidation = resolvedHostAuthorization.authorityRevalidation
 		const authorityLost = authorityRevalidation !== undefined && !authorityRevalidation.isStillValid()
-		let decisionHostAuthorization = authorityLost ? authorityRevalidation!.baseHostAuthorization : hostAuthorization
-		const decisionToolInput = authorityLost ? authorityRevalidation!.baseToolInput : frozenToolInput
+		let decisionHostAuthorization = authorityLost ? authorityRevalidation?.baseHostAuthorization : hostAuthorization
+		const decisionToolInput = authorityLost ? authorityRevalidation?.baseToolInput : frozenToolInput
 		// ACT-CLINEMM-AAR-01-C1-EXACT-PARSED-OPERAND-AUTHORITY-BINDING-AND-
 		// REFORMULATION-FRICTION-REDUCTION-01: complete the host evidence
 		// producer's operand inventory for the eligible SAME-CWD LITERAL
@@ -2044,7 +2053,6 @@ export class Controller {
 	private taskOperationFence: TaskOperationFence
 	private mode: SdkModeCoordinator
 	private mcpTools: SdkMcpCoordinator
-	private terminalExecutionMode: SdkTerminalExecutionModeCoordinator
 	private sessionAutoApprovalRebuild: SdkSessionAutoApprovalCoordinator
 
 	// ACT-CLINEMM-ELM-ARCHITECTURE01-E5-E6-CORRECTION01:
@@ -2544,7 +2552,6 @@ export class Controller {
 	 * session.
 	 */
 	private readonly reconciledBackgroundCommandJobs = new Set<string>()
-	private pendingClineAuthRetryPrompt?: string
 	private pendingStartRetry?: StartRetry
 	checkpointRestoreInput?: ExtensionState["checkpointRestoreInput"]
 
@@ -7213,7 +7220,7 @@ export class Controller {
 		if (!sessionId) {
 			return
 		}
-		if (this.sessionAutoApproval.getOverride(sessionId) !== LEARN_OVERRIDE) {
+		if (!this.sessionAutoApproval.isGlobalLearnSelectedForSession(sessionId)) {
 			return
 		}
 		const generation = this.sessionAutoApproval.getAuthorityGeneration()
@@ -7230,13 +7237,22 @@ export class Controller {
 		if (this.sessionAutoApproval.getAuthorityGeneration() !== generation) {
 			return
 		}
-		if (this.sessionAutoApproval.getOverride(sessionId) !== LEARN_OVERRIDE) {
+		if (!this.sessionAutoApproval.isGlobalLearnSelectedForSession(sessionId)) {
 			return
 		}
 		const digest = envelope?.identity?.digest
-		if (typeof digest !== "string" || digest.length === 0) {
-			// Unsupported route / missing backend: no effective envelope, so
-			// nothing is bound (the selector falls back to ordinary policy).
+		if (
+			envelope?.supportedRoute !== true ||
+			envelope?.backendAvailable !== true ||
+			typeof digest !== "string" ||
+			digest.length === 0
+		) {
+			// ACT-CLINEMM-ALM-02-C1 (P0-E): a NON-APPLICABLE route (unsupported
+			// route or unavailable backend) must never bind or promote the
+			// effective Learn override. The incumbent selector refuses Learn on
+			// those routes, so an effective all-learn override would grant ALL
+			// host authority with no Learn record (implicit ALL). Nothing is
+			// bound; the ordinary policy stays in force.
 			return
 		}
 		this.sessionAutoApproval.rebindGlobalLearnEnvelope(sessionId, digest, envelope?.summary ?? "")
@@ -7486,7 +7502,7 @@ export class Controller {
 			return
 		}
 
-		const turnStateBefore = this.turnStateTracker.get()
+		const _turnStateBefore = this.turnStateTracker.get()
 
 		// ACT-CLINEMM-MCP-SUPERVISION-V2-CORR01: the canonical turn-start
 		// prelude lives in ONE place now - `performCanonicalTurnStart` -
@@ -9510,7 +9526,7 @@ export class Controller {
 				// an unrelated task's incident.
 				return
 			}
-			const published = outcome === "controller_reconciliation_published"
+			const _published = outcome === "controller_reconciliation_published"
 			const captured = captureAutomaticIncident({
 				identity: {
 					sessionId: incident.identity.sessionId,

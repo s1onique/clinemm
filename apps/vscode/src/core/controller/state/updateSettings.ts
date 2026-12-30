@@ -334,14 +334,49 @@ export async function updateSettings(controller: Controller, request: UpdateSett
 			controller.stateManager.setGlobalState("clinemmSafeYoloAllowSshAgent", !!request.clinemmSafeYoloAllowSshAgent)
 		}
 
-		// ACT-CLINEMM-ALM-02: the operator's PERSISTENT GLOBAL Learn
-		// preference. This handler is the ONLY operator settings write path:
-		// the durable global setting is written through StateManager first and
-		// the live session-approval store is mirrored only afterwards, so a
-		// failed persistence never reports a successful enable/disable.
+		// ACT-CLINEMM-ALM-02-C1 (W1): the operator's PERSISTENT GLOBAL Learn
+		// preference. This handler is the ONLY operator settings write path.
+		//
+		// THE DURABLE TRANSACTION IS THE ACKNOWLEDGMENT. `setGlobalState` only
+		// updates the cache and schedules a deferred write, so the incumbent
+		// sequence acknowledged success (and enabled the live preference)
+		// BEFORE the bytes were durable, never surfaced a failed write, and
+		// left a failed ON intent pending to flush later. The repaired order is:
+		//   1. DISABLE revokes the effective preference IMMEDIATELY (before the
+		//      first await), so no new admission can be learned while OFF;
+		//   2. the preference is committed through the real backing write and
+		//      awaited (`flushPendingState`), so success is claimed only after
+		//      the bytes are durable and a failed write is reported honestly;
+		//   3. on failure the cache is reconciled back to the last durable
+		//      value so NO stale intent (a failed ON, or a failed OFF) can
+		//      flush later; a failed OFF therefore stays effectively OFF with
+		//      the durable bytes honestly still ON (NOT_PERSISTED), and a retry
+		//      through this same path persists cleanly.
 		if (request.clinemmApprovalLearningEnabled !== undefined) {
 			const enabled = request.clinemmApprovalLearningEnabled === true
+			const previous = controller.stateManager.getGlobalSettingsKey("clinemmApprovalLearningEnabled") === true
 			controller.stateManager.setGlobalState("clinemmApprovalLearningEnabled", enabled)
+			if (!enabled) {
+				// DISABLE: immediate effective revocation, before persistence.
+				await controller.applyGlobalApprovalLearningPreference?.(false)
+			}
+			try {
+				await controller.stateManager.flushPendingState?.()
+			} catch (persistenceError) {
+				// Reconcile the cache to the durable truth. The pending set now
+				// carries `previous`, so a later flush can only re-write the
+				// last acknowledged value — never the failed intent.
+				controller.stateManager.setGlobalState("clinemmApprovalLearningEnabled", previous)
+				try {
+					await controller.stateManager.flushPendingState?.()
+				} catch {
+					// The durable bytes still hold `previous`; the pending key
+					// carries `previous` too, so nothing stale can resurrect.
+				}
+				throw persistenceError
+			}
+			// Acknowledge the committed preference. ON only becomes effective
+			// after the durable write succeeded; OFF stays revoked.
 			await controller.applyGlobalApprovalLearningPreference?.(enabled)
 		}
 

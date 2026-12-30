@@ -30,7 +30,7 @@ function envelopeFor(workspace: string) {
 function buildHostSeam(options?: { readonly workspace?: () => string }) {
 	const store = new SessionAutoApprovalStore()
 	const registry = new LearnOccurrenceRegistry()
-	let activeSessionId: string | undefined = SESSION
+	const activeSessionId: string | undefined = SESSION
 	const workspace = options?.workspace ?? (() => WORKSPACE_A)
 	const thisObj = {
 		sessionAutoApproval: store,
@@ -75,13 +75,20 @@ describe("ALM-02 W1 — host-owned automatic binding and revocation", () => {
 	it("H1: global enable → next task resolves and binds the CURRENT envelope with no operator confirmation", async () => {
 		const seam = buildHostSeam()
 		seam.store.setGlobalLearnPreference(true)
-		expect(seam.store.peekArmed()).toBe(LEARN_OVERRIDE)
+		// C1 (P0-B): pre-task peek reports only the ordinary one-shot arm;
+		// the persistent preference is visible via isGlobalLearnEnabled().
+		expect(seam.store.isGlobalLearnEnabled()).toBe(true)
+		expect(seam.store.peekArmed()).toBe("none")
 		expect(seam.store.consumePendingOverride(SESSION)).toBe(true)
-		expect(seam.store.getOverride(SESSION)).toBe(LEARN_OVERRIDE)
+		// Preference selected for the session, effective override NOT ALL yet.
+		expect(seam.store.isGlobalLearnSelectedForSession(SESSION)).toBe(true)
+		expect(seam.store.getOverride(SESSION)).toBe("none")
 		// No binding exists yet and no proposal was ever issued.
 		expect(seam.store.getLearnEnvelopeBinding(SESSION)).toBeUndefined()
 		expect(seam.store.getLearnEnvelopeProposal(SESSION, "anything")).toBeUndefined()
 		await seam.ensure()
+		// Applicability established ⇒ the resolved envelope promoted Learn.
+		expect(seam.store.getOverride(SESSION)).toBe(LEARN_OVERRIDE)
 		const binding = seam.store.getLearnEnvelopeBinding(SESSION)
 		expect(binding).toBeDefined()
 		expect(binding?.envelopeDigest).toBe(envelopeFor(WORKSPACE_A).identity.digest)

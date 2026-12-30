@@ -26,7 +26,7 @@ import type { Controller } from "../../core/controller"
 import { updateSettings } from "../../core/controller/state/updateSettings"
 import { composeLearnAdmission, computeLearnEnvelopeIdentity, LearnOccurrenceRegistry } from "../alm01c1.learn-admission"
 import { Controller as SdkController } from "../SdkController"
-import { LEARN_OVERRIDE, SessionAutoApprovalStore } from "../session-auto-approval"
+import { SessionAutoApprovalStore } from "../session-auto-approval"
 
 const SETTING_KEY = "clinemmApprovalLearningEnabled"
 const SESSION = "session-alm02-persist"
@@ -94,8 +94,9 @@ describe("ALM-02 W1 — durable global preference round-trip", () => {
 		expect(first.store.isGlobalLearnEnabled()).toBe(true)
 		expect(first.registered.handleOverrideChanged).toHaveBeenCalledWith("none")
 		expect(first.owner.postStateToWebview).toHaveBeenCalled()
-		// No task exists: the persistent preference is usable before any task.
-		expect(first.store.peekArmed()).toBe(LEARN_OVERRIDE)
+		// No task exists: the persistent preference is visible before any
+		// task, and it is NOT yet an effective ALL override (C1 P0-B).
+		expect(first.store.peekArmed()).toBe("none")
 	})
 
 	it("D2: a reconstructed owner reading ONLY the persisted bytes restores the preference and admits the first eligible command", async () => {
@@ -107,9 +108,9 @@ describe("ALM-02 W1 — durable global preference round-trip", () => {
 		// Hydration is the same read the SdkController constructor performs.
 		second.store.setGlobalLearnPreference(second.stateManager.getGlobalSettingsKey(SETTING_KEY) === true)
 		expect(second.store.isGlobalLearnEnabled()).toBe(true)
-		expect(second.store.peekArmed()).toBe(LEARN_OVERRIDE)
+		expect(second.store.peekArmed()).toBe("none") // C1 P0-B: not effective pre-task
 		expect(second.store.consumePendingOverride(SESSION)).toBe(true)
-		expect(second.store.getOverride(SESSION)).toBe(LEARN_OVERRIDE)
+		expect(second.store.getOverride(SESSION)).toBe("none") // awaits applicability
 		// No proposal was ever issued for this fresh owner.
 		expect(second.store.getLearnEnvelopeProposal(SESSION, "anything")).toBeUndefined()
 
