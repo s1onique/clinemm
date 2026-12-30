@@ -2059,6 +2059,20 @@ export interface ClineMessage {
 	 */
 	commandExecutionDisposition?: "executed" | "rejected_before_execution" | "backgrounded"
 	/**
+	 * ACT-CLINEMM-ALM-05-C1 (R3): TRUSTED policy-refused presentation marker.
+	 *
+	 * Stamped ONLY from the runtime-written, strictly-decoded typed
+	 * `policyRefusal` on the tool-result part (`decodePolicyRefusal`). It is
+	 * NEVER inferred from the free-text `error` string, so a tool's own
+	 * output, an MCP payload or model text cannot produce it.
+	 *
+	 * Absent for a genuine operator decline (that keeps the existing
+	 * rejection presentation) and for a genuine tool failure/cancellation.
+	 * It is a CLASSIFICATION ONLY — it opens no approval interaction, grants
+	 * nothing and is not an action prompt.
+	 */
+	policyRefused?: boolean
+	/**
 	 * ACT-CLINEMM-TERMINAL-REPORT-COMPLETION-FRAMING01-CORRECTION01:
 	 * immutable per-message marker stamped by the runtime AT THE MOMENT a
 	 * final terminal completion_result row is published (the

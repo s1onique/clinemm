@@ -4,7 +4,13 @@ import { join } from "node:path"
 import type { ClineMessage } from "@shared/ExtensionMessage"
 import { describe, expect, it } from "vitest"
 import { readUiMessages } from "../../../../../../src/sdk/legacy-state-reader"
-import { canRestoreWorkspaceFromMessage, filterVisibleMessages, groupLowStakesTools, isToolGroup } from "./messageUtils"
+import {
+	canRestoreWorkspaceFromMessage,
+	filterVisibleMessages,
+	getPolicyRefusedStatusLabel,
+	groupLowStakesTools,
+	isToolGroup,
+} from "./messageUtils"
 
 const createTextMessage = (ts: number, text: string): ClineMessage => ({
 	type: "say",
@@ -192,5 +198,34 @@ describe("groupLowStakesTools", () => {
 		expect(grouped).toHaveLength(2)
 		expect(grouped[0]).toMatchObject({ type: "say", say: "reasoning", text: "Planning next read" })
 		expect(isToolGroup(grouped[1])).toBe(true)
+	})
+})
+
+// ACT-CLINEMM-ALM-05-C1 (R3): the UI status consumer's policy-refused label.
+// The label is derived ONLY from the host-owned trusted marker the translator
+// stamped from the strictly-decoded typed refusal.
+describe("getPolicyRefusedStatusLabel", () => {
+	it("renders 'Policy refused' only for a TRUSTED policy refusal", () => {
+		expect(getPolicyRefusedStatusLabel({ policyRefused: true })).toBe("Policy refused")
+	})
+
+	it("leaves a genuine operator decline, a failure and a cancellation unrelabeled", () => {
+		// An operator decline keeps its existing rejection label — the marker is
+		// absent, so no policy-refused status is produced.
+		expect(getPolicyRefusedStatusLabel({})).toBeUndefined()
+		// An explicit false is also not a policy refusal.
+		expect(getPolicyRefusedStatusLabel({ policyRefused: false })).toBeUndefined()
+	})
+
+	it("does NOT infer the label from the free-text error body", () => {
+		// A row whose ERROR TEXT imitates the neutral policy refusal prose, but
+		// which carries no host-owned marker, is NOT a trusted policy refusal.
+		const spoofed = {
+			type: "say" as const,
+			say: "error" as const,
+			text: "Policy refused: authority_not_established. This operation was not executed.",
+			ts: 1,
+		}
+		expect(getPolicyRefusedStatusLabel(spoofed as ClineMessage)).toBeUndefined()
 	})
 })

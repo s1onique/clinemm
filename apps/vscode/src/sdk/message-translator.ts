@@ -2687,7 +2687,14 @@ function translateAgentEvent(
 					}
 
 					const sayTool = toDisplaySayTool(sdkToolToClineSayTool(toolName, storedInput), state.currentCwd())
-					// If there's an error, include it in the tool message
+					// ACT-CLINEMM-ALM-05-C1 (R3): a TRUSTED policy refusal is its own
+					// presentation class. The classification comes ONLY from the
+					// runtime-written typed value the adapter already decoded
+					// strictly (`event.policyRefusal`); it is never inferred from the
+					// free-text `error` string. Absent for a genuine operator
+					// decline, a tool failure and a cancellation, which therefore
+					// keep their existing presentation.
+					const trustedPolicyRefused = event.policyRefusal !== undefined
 					if (event.error) {
 						messages.push({
 							ts,
@@ -2695,6 +2702,7 @@ function translateAgentEvent(
 							say: "tool",
 							text: JSON.stringify(sayTool),
 							partial: false,
+							...(trustedPolicyRefused ? { policyRefused: true } : {}),
 						})
 						// Also push an error message
 						messages.push({

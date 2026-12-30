@@ -652,6 +652,26 @@ export function groupLowStakesTools(groupedMessages: (ClineMessage | ClineMessag
 	return result
 }
 
+/**
+ * ACT-CLINEMM-ALM-05-C1 (R3): operator-visible status label for a tool row
+ * that the host TRUSTWORTHILY refused before dispatch.
+ *
+ * The classification comes ONLY from the host-owned `policyRefused` marker
+ * that the message translator stamped from the strictly-decoded typed
+ * `policyRefusal` (`decodePolicyRefusal`). It is NEVER derived from the
+ * row's free-text `error` body, so a tool's own output, an MCP payload or
+ * model text cannot produce it.
+ *
+ * `undefined` means "not a trusted policy refusal" — the row keeps the
+ * incumbent presentation: an operator decline stays its existing rejection
+ * label, a genuine failure stays a failure, a cancellation stays a
+ * cancellation. This function opens no approval interaction and grants
+ * nothing.
+ */
+export function getPolicyRefusedStatusLabel(message: Pick<ClineMessage, "policyRefused">): string | undefined {
+	return message.policyRefused === true ? "Policy refused" : undefined
+}
+
 export function getIconByToolName(toolName: string) {
 	switch (toolName) {
 		case "readFile":

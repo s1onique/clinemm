@@ -30,6 +30,7 @@ import type { HookControl } from "../hooks/contracts";
 import type { GeneratedMedia } from "../llms/media";
 import type { Message, MessageWithMetadata } from "../llms/messages";
 import type { ModelInfo } from "../llms/model-info";
+import type { PolicyRefusal } from "../llms/tools";
 import { ModelInfoSchema } from "../llms/model-info";
 import type { ModelTool } from "../llms/model-tools";
 import {
@@ -192,6 +193,22 @@ export interface AgentContentEndEvent extends AgentEventMetadata {
 	 * synthesize "executed" from absence.
 	 */
 	executionDisposition?: "executed" | "rejected_before_execution";
+	/**
+	 * ACT-CLINEMM-ALM-05-C1 (R3): the TRUSTED, host-established typed policy
+	 * refusal for THIS scoped occurrence, when the runtime stamped one on the
+	 * tool-result part.
+	 *
+	 * It is decoded here through the STRICT `decodePolicyRefusal` — a shape-
+	 * valid but untrusted payload (tool output, MCP payload, model text) never
+	 * populates it, because the runtime writes it ONLY from the host's own
+	 * deny decision. Presentation consumers MUST use THIS typed value to render
+	 * a policy-refused status and MUST NOT infer it from the free-text
+	 * `error` string.
+	 *
+	 * ABSENT for every other outcome (ordinary allow, operator decline, tool
+	 * failure, cancellation): absence means "no trusted policy refusal".
+	 */
+	policyRefusal?: PolicyRefusal;
 }
 
 export interface AgentIterationStartEvent extends AgentEventMetadata {

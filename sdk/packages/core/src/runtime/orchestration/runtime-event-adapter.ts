@@ -63,6 +63,7 @@ import type {
 	AgentUsage,
 	LegacyAgentUsage,
 } from "@cline/shared";
+import { decodePolicyRefusal } from "@cline/shared";
 
 // =============================================================================
 // Helpers
@@ -423,6 +424,11 @@ export class RuntimeEventAdapter {
 			dispositionRaw === "executed" || dispositionRaw === "rejected_before_execution"
 				? dispositionRaw
 				: undefined;
+		// ACT-CLINEMM-ALM-05-C1 (R3): the TRUSTED typed policy refusal the
+		// runtime stamped on the tool-result part. Decoded STRICTLY here so a
+		// shape-valid but untrusted payload cannot become a presentation
+		// classification; absence stays absent.
+		const policyRefusal = decodePolicyRefusal(result?.policyRefusal);
 		return [
 			{
 				type: "content_end",
@@ -436,6 +442,7 @@ export class RuntimeEventAdapter {
 				...(executionDisposition !== undefined
 					? { executionDisposition }
 					: {}),
+				...(policyRefusal !== undefined ? { policyRefusal } : {}),
 			},
 		];
 	}
