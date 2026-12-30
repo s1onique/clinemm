@@ -102,4 +102,31 @@ describe("ALM-03-C3 W3 — mode transitions", () => {
 		expect(result.approved).toBe(false)
 		expect(h.tasks()).toBe(0)
 	})
+
+	it("OFF→ON invalidates an already-pending request: an active acknowledgment settles as a refusal, never an approval", async () => {
+		const h = buildHarness(false)
+		let settled = false
+		let approved: boolean | undefined
+		let reason: string | undefined
+		void h.coordinator.handleRequestToolApproval(h.request("tc_t_invalidate") as never).then((result) => {
+			settled = true
+			approved = result.approved
+			reason = result.reason
+		})
+		for (let i = 0; i < 40 && h.tasks() === 0; i += 1) await new Promise((r) => setTimeout(r, 5))
+		expect(h.tasks()).toBe(1)
+		const pendingId = h.coordinator.capturePendingApprovalRequestId()
+		expect(pendingId).toBeDefined()
+		// The operator selects Learn while the OFF card is still pending.
+		h.setSelected(true)
+		// The operator's active acknowledgment arrives AFTER the transition.
+		const handled = h.coordinator.resolvePendingToolApproval("", "yesButtonClicked", undefined, undefined, pendingId)
+		expect(handled).toBe(true)
+		for (let i = 0; i < 40 && !settled; i += 1) await new Promise((r) => setTimeout(r, 5))
+		expect(settled).toBe(true)
+		expect(approved).toBe(false)
+		expect(reason).toBe("learn_selected_pending_superseded")
+		// no republish, no second card
+		expect(h.tasks()).toBe(1)
+	})
 })

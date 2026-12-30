@@ -1411,6 +1411,22 @@ export class SdkInteractionCoordinator {
 			return false
 		}
 
+		// ACT-CLINEMM-ALM-03-C3 (W3): OFF→ON INVALIDATION BEFORE ACTIVE
+		// ACKNOWLEDGMENT. A card published while Learn was OFF is a STALE
+		// occurrence the moment the operator selects Learn (or the selection
+		// fact becomes unknown — never "conclusively OFF"). It is settled as a
+		// REFUSAL through the incumbent denial path before the active
+		// acknowledgment can be read as an approval: no automatic human
+		// approval, no silent approval, no delayed republish.
+		const learnSelectionAtAck = readLearnPublicationSelectionFact(this.options.isLearnSelected)
+		if (learnSelectionAtAck !== "off") {
+			Logger.log(
+				`[SdkController] Learn OFF→ON invalidation: settling a pending card as a refusal (selection=${learnSelectionAtAck}, pendingToolCallId=${pendingMessage?.toolCallId ?? "<none>"})`,
+			)
+			this.denyPendingToolApproval("learn_selected_pending_superseded")
+			return true
+		}
+
 		// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1 — OCCURRENCE-BOUND CONSUME.
 		//
 		// A YES/NO decision settles the LIVE pending occurrence ONLY when the
