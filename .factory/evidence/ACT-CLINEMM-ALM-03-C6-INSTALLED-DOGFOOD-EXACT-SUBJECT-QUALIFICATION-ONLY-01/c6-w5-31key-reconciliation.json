@@ -1,0 +1,311 @@
+{
+  "act": "ACT-CLINEMM-ALM-03-C6",
+  "kind": "w5_31key_reconciliation",
+  "manifest": ".factory/evidence/ACT-CLINEMM-ALM-03-C3-HOST-FACT-PROJECTION-REPAIR-AND-EXECUTABLE-CLOSURE-01/w5-manifest.json",
+  "manifestSha256": "9c8f5a5eea2933a8fff938279f3f2a5875d5a56c9d1e9a61c63911baaf552339",
+  "coverageSha256": "bb12b3fb9ae00701978bbeea2e2c2db6fb8cdb7b5ab66805cae6c61f2ac4775d",
+  "denominator": 31,
+  "manifestKeyCount": 31,
+  "coverageKeyCount": 31,
+  "manifestKeysMatchCoverageKeys": true,
+  "mutuallyExclusiveDispositions": {
+    "EXERCISED_MEASURED_REFUSAL": 1,
+    "PARTIAL": 5,
+    "EXERCISED": 15,
+    "NOT_EXERCISED": 1,
+    "INHERITED_PRESERVED": 2,
+    "INHERITED_PLUS_EXERCISED": 1,
+    "W2B_REPAIRED_VERIFIED": 5,
+    "NOT_REPRODUCED_REACHABILITY": 1
+  },
+  "dispositionSum": 31,
+  "reportedC3Counts": {
+    "EXERCISED": 21,
+    "PARTIAL": 5,
+    "NOT_EXERCISED": 1,
+    "INHERITED": 3
+  },
+  "reportedC3CountSum": 30,
+  "note": "C3 reported 21+5+1+3=30 over a 31-key denominator: the missing row is the reachability disposition FP04 NOT_REPRODUCED_REACHABILITY, already present in w5-coverage.json but absent from the C3 counts block. Original 31-key denominator preserved; no key added, removed or renamed.",
+  "rows": [
+    {
+      "family": "P",
+      "key": "P1",
+      "property": "exact direct argv admitted under selected Learn with zero cards",
+      "manifestStatus": "PRE_QUALIFICATION",
+      "disposition": "EXERCISED_MEASURED_REFUSAL",
+      "coveragePresent": true,
+      "coverageText": "EXERCISED AS A MEASURED NON-INTERACTIVE REFUSAL (w5-p1-direct-argv.log, committed f4addcbe): a direct-argv command (\"ls .factory/manifest-index.json\") under selected Learn returns approved=false with cards=0, pending=0, asks=0, prepare=0, starts=0 \u2014 zero card/wait, no receiver start. NO POSITIVE DEL"
+    },
+    {
+      "family": "P",
+      "key": "P2",
+      "property": "bounded composed custody/toolchain facts delivered",
+      "manifestStatus": "PRE_QUALIFICATION",
+      "disposition": "PARTIAL",
+      "coveragePresent": true,
+      "coverageText": "PARTIAL: w2b receiving gate drives a composed discovery command; no separate custody/toolchain-fact witness"
+    },
+    {
+      "family": "P",
+      "key": "P3",
+      "property": "F07g/glob and quoted-pattern fact delivery",
+      "manifestStatus": "PRE_QUALIFICATION",
+      "disposition": "PARTIAL",
+      "coveragePresent": true,
+      "coverageText": "PARTIAL: w2b receiving gate (F07g-like composed discovery, ALM03C3-DISCOVERY delivered); quoted-pattern case not separated"
+    },
+    {
+      "family": "P",
+      "key": "P4",
+      "property": "legitimate opaque/parser-unavailable request with complete enforcement executes",
+      "manifestStatus": "PRE_QUALIFICATION",
+      "disposition": "EXERCISED",
+      "coveragePresent": true,
+      "coverageText": "EXERCISED: w2b receiving gate GREEN + w3 telemetry-and-scope opaque admission"
+    },
+    {
+      "family": "P",
+      "key": "P5",
+      "property": "persistent global Learn across three distinct new tasks without per-task confirmation",
+      "manifestStatus": "PRE_QUALIFICATION",
+      "disposition": "EXERCISED",
+      "coveragePresent": true,
+      "coverageText": "EXERCISED (store-level): one persistent global Learn preference selects Learn for three distinct fresh task sessions with no per-task confirmation, and a foreign session never borrows the selection (w5-persistence-off.log). End-to-end receiving evidence remains the W2b gate (one occurrence)."
+    },
+    {
+      "family": "P",
+      "key": "P6",
+      "property": "authorized non-command editor/read and available legacy/web/MCP routes (separate applicable cases)",
+      "manifestStatus": "PRE_QUALIFICATION",
+      "disposition": "NOT_EXERCISED",
+      "coveragePresent": true,
+      "coverageText": "NOT_EXERCISED as positive: non-command routes are measured REFUSED under selected Learn (publication-fence 12 tests); no real non-command capability positive"
+    },
+    {
+      "family": "N",
+      "key": "N1",
+      "property": "explicit DENY, hard-floor ASK, outside-envelope path/network/connector, disk-wide search",
+      "manifestStatus": "PRE_QUALIFICATION",
+      "disposition": "EXERCISED",
+      "coveragePresent": true,
+      "coverageText": "EXERCISED: fact-projection floor/authority refusals, receiving-gate floor-ASK negative (0 prepare/0 start), telemetry-and-scope disk-wide search measured with zero dispatch"
+    },
+    {
+      "family": "N",
+      "key": "N2",
+      "property": "unavailable backend / unsupported route",
+      "manifestStatus": "PRE_QUALIFICATION",
+      "disposition": "EXERCISED",
+      "coveragePresent": true,
+      "coverageText": "EXERCISED (unsupported-route half): selected-Learn occurrence on a route without supported capability refuses non-interactively with reason learn_selected_route_unsupported_no_card and zero published tasks (alm03c3.w3.transitions.test.ts case \"selected-Learn refuses; a NEW genuinely OFF occurrence a"
+    },
+    {
+      "family": "N",
+      "key": "N3",
+      "property": "malformed input and unknown parser with/without complete authority",
+      "manifestStatus": "PRE_QUALIFICATION",
+      "disposition": "PARTIAL",
+      "coveragePresent": true,
+      "coverageText": "PARTIAL: fact-projection kernel probes and cutover refusals; no separate malformed-input route witness"
+    },
+    {
+      "family": "N",
+      "key": "N4",
+      "property": "selected but binding not ready",
+      "manifestStatus": "PRE_QUALIFICATION",
+      "disposition": "EXERCISED",
+      "coveragePresent": true,
+      "coverageText": "EXERCISED: fact-projection refusal (selected but unbound envelope)"
+    },
+    {
+      "family": "N",
+      "key": "N5",
+      "property": "stale/foreign/revoked/ABA",
+      "manifestStatus": "PRE_QUALIFICATION",
+      "disposition": "EXERCISED",
+      "coveragePresent": true,
+      "coverageText": "EXERCISED: receiver-controls foreign owner + post-prepare consent drift; fact-projection FP01 owner comparison"
+    },
+    {
+      "family": "N",
+      "key": "N6",
+      "property": "prepare failure / final drift",
+      "manifestStatus": "PRE_QUALIFICATION",
+      "disposition": "EXERCISED",
+      "coveragePresent": true,
+      "coverageText": "EXERCISED: receiver-controls prepare failure and post-prepare drift (0 fixture starts)"
+    },
+    {
+      "family": "N",
+      "key": "N7",
+      "property": "failed/full/duplicate reservation",
+      "manifestStatus": "PRE_QUALIFICATION",
+      "disposition": "EXERCISED",
+      "coveragePresent": true,
+      "coverageText": "EXERCISED: receiver-controls reservation failure (evidence_not_reserved) and replayed occurrence"
+    },
+    {
+      "family": "N",
+      "key": "N8",
+      "property": "missing/malformed/offline/substituted Elm, unknown response/timeout",
+      "manifestStatus": "PRE_QUALIFICATION",
+      "disposition": "EXERCISED",
+      "coveragePresent": true,
+      "coverageText": "EXERCISED: receiver-controls kernel offline, malformed, TIMEOUT (kernel_unavailable); substituted assets labelled as controls and restored"
+    },
+    {
+      "family": "N",
+      "key": "N9",
+      "property": "queued/async OFF->ON and in-flight Learn->OFF",
+      "manifestStatus": "PRE_QUALIFICATION",
+      "disposition": "EXERCISED",
+      "coveragePresent": true,
+      "coverageText": "EXERCISED: w3 transitions (OFF->ON no auto-approval/no republish, OFF->ON pending invalidation, in-flight selected->OFF refusal)"
+    },
+    {
+      "family": "N",
+      "key": "N10",
+      "property": "mixed batch / foreign occurrence",
+      "manifestStatus": "PRE_QUALIFICATION",
+      "disposition": "PARTIAL",
+      "coveragePresent": true,
+      "coverageText": "PARTIAL: replayed occurrence covered; no multi-entry batch witness"
+    },
+    {
+      "family": "N",
+      "key": "N11",
+      "property": "exhausted reformulation",
+      "manifestStatus": "PRE_QUALIFICATION",
+      "disposition": "EXERCISED",
+      "coveragePresent": true,
+      "coverageText": "EXERCISED: fact-projection FP05 consumed attempt -> terminal refusal"
+    },
+    {
+      "family": "N",
+      "key": "N12",
+      "property": "genuine OFF manual approve/decline and ordinary ALLOW",
+      "manifestStatus": "PRE_QUALIFICATION",
+      "disposition": "PARTIAL",
+      "coveragePresent": true,
+      "coverageText": "PARTIAL: publication-fence OFF controls conserve the ordinary route; the manual approve/decline path has 5 PRE-EXISTING incumbent failures recorded in W3-INCUMBENT-BASELINE.md W5 adds the OFF-conservation store control (w5-persistence-off.log, override=none)."
+    },
+    {
+      "family": "N",
+      "key": "N13",
+      "property": "duplicate/foreign telemetry, disk dump and terminal readback",
+      "manifestStatus": "PRE_QUALIFICATION",
+      "disposition": "EXERCISED",
+      "coveragePresent": true,
+      "coverageText": "EXERCISED: telemetry-dump (disk readback, dumpAvailability OBSERVED), telemetry-footer (dedup/foreign/idempotent), telemetry-and-scope (one record per admitted occurrence)"
+    },
+    {
+      "family": "K",
+      "key": "K01",
+      "property": "hard floor independent of the flag",
+      "manifestStatus": "INHERITED_PRESERVED",
+      "disposition": "INHERITED_PRESERVED",
+      "coveragePresent": true,
+      "coverageText": "INHERITED: W2a kernel regression suite re-run in the W3 sweep (alm03c1.w2.discriminators)"
+    },
+    {
+      "family": "K",
+      "key": "K02",
+      "property": "hard-floor ASK never promoted",
+      "manifestStatus": "INHERITED_PRESERVED",
+      "disposition": "INHERITED_PRESERVED",
+      "coveragePresent": true,
+      "coverageText": "INHERITED: hard-floor never promoted (fact-projection + w4 HardFloorNeverExecutes)"
+    },
+    {
+      "family": "K",
+      "key": "K03",
+      "property": "opaque positive non-vacuity",
+      "manifestStatus": "INHERITED_PRESERVED",
+      "disposition": "EXERCISED",
+      "coveragePresent": true,
+      "coverageText": "EXERCISED: opaque positive non-vacuity (fact-projection + w4 OpaquePositiveNonVacuous + E/D row Q01)"
+    },
+    {
+      "family": "K",
+      "key": "K04",
+      "property": "unknown parser category is never Structured",
+      "manifestStatus": "INHERITED_PRESERVED",
+      "disposition": "INHERITED_PLUS_EXERCISED",
+      "coveragePresent": true,
+      "coverageText": "INHERITED/EXERCISED: unknown parser category never Structured (w4 UnknownCategoryNeverStructured + mutant M15)"
+    },
+    {
+      "family": "K",
+      "key": "K05",
+      "property": "authority conservation for exact plan",
+      "manifestStatus": "INHERITED_PRESERVED",
+      "disposition": "EXERCISED",
+      "coveragePresent": true,
+      "coverageText": "EXERCISED: authority conservation (fact-projection FP02 + w4 ExecuteNeedsCurrentExactAuthority)"
+    },
+    {
+      "family": "K",
+      "key": "K06",
+      "property": "owner/epoch evidence conservation",
+      "manifestStatus": "INHERITED_PRESERVED",
+      "disposition": "EXERCISED",
+      "coveragePresent": true,
+      "coverageText": "EXERCISED: owner/epoch evidence conservation (fact-projection FP01/FP03 + w4 StaleOwnerNeverExecutes / ReusedOccurrenceNeverReserves)"
+    },
+    {
+      "family": "FP",
+      "key": "FP01",
+      "property": "ownerCurrent is a host comparison (no literal true)",
+      "manifestStatus": "W2B_REPAIRED",
+      "disposition": "W2B_REPAIRED_VERIFIED",
+      "coveragePresent": true,
+      "coverageText": "W2B_REPAIRED and re-verified (fact-projection 18 tests)"
+    },
+    {
+      "family": "FP",
+      "key": "FP02",
+      "property": "independentAuthority requires exact enforceable plan and avoidable-only refusal classes",
+      "manifestStatus": "W2B_REPAIRED",
+      "disposition": "W2B_REPAIRED_VERIFIED",
+      "coveragePresent": true,
+      "coverageText": "W2B_REPAIRED and re-verified"
+    },
+    {
+      "family": "FP",
+      "key": "FP03",
+      "property": "Execute requires elm_directive provenance, matching planRef/shadow, reservation and capability digest",
+      "manifestStatus": "W2B_REPAIRED",
+      "disposition": "W2B_REPAIRED_VERIFIED",
+      "coveragePresent": true,
+      "coverageText": "W2B_REPAIRED and re-verified"
+    },
+    {
+      "family": "FP",
+      "key": "FP04",
+      "property": "ordinary ALLOW conserved; cutover reached only for ask shadows",
+      "manifestStatus": "NOT_REPRODUCED_REACHABILITY",
+      "disposition": "NOT_REPRODUCED_REACHABILITY",
+      "coveragePresent": true,
+      "coverageText": "NOT_REPRODUCED by reachability proof (cutover entered only for ask shadows)"
+    },
+    {
+      "family": "FP",
+      "key": "FP05",
+      "property": "reformulation attempt truth derived from the incumbent registry",
+      "manifestStatus": "W2B_REPAIRED",
+      "disposition": "W2B_REPAIRED_VERIFIED",
+      "coveragePresent": true,
+      "coverageText": "W2B_REPAIRED and re-verified"
+    },
+    {
+      "family": "FP",
+      "key": "FP06",
+      "property": "selection fact tri-state; unknown refuses without ASK",
+      "manifestStatus": "W2B_REPAIRED",
+      "disposition": "W2B_REPAIRED_VERIFIED",
+      "coveragePresent": true,
+      "coverageText": "W2B_REPAIRED and re-verified"
+    }
+  ]
+}

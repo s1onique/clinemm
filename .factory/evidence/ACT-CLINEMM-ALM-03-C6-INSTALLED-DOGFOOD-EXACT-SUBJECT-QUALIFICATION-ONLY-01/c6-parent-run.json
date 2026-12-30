@@ -1,0 +1,275 @@
+{
+  "act": "ACT-CLINEMM-ALM-03-C6",
+  "kind": "c6_parent_owned_correspondence_run",
+  "runAt": "2026-12-30T20:38:09.526318Z",
+  "pinnedHead": "1eea971fbdbc1ffd85afa1cf056bf76d82183c8e",
+  "pinnedTree": "8d9e7111465706a15fc69d5d1e4a02aa97cae656",
+  "rosterBefore": {
+    "apps/vscode/src/sdk/sdk-interaction-coordinator.ts": {
+      "worktreeSha256": "26d7fafdaebf11cb5cbf99103ab904ca4c5fb6e49bfa1ef750e9cdabd98f733d",
+      "gitBlobOid": "43e9970225938882831b33e76c5467f9d56647be"
+    },
+    "apps/vscode/src/sdk/alm03c2.learn-decision-cutover.ts": {
+      "worktreeSha256": "b332ec3cf4d9b0ea26b774be4d057cdaf49291466eec326adc7c4c75ffc96218",
+      "gitBlobOid": "44dae64dbf55e827ffd57278eb36864d5ea9915f"
+    },
+    "apps/vscode/src/sdk/alm03.learn-decision.ts": {
+      "worktreeSha256": "e8b29aa62d54fb3c1143292a8fc99aec07d44e6c8740f2cd3b17c5e1eb0d2723",
+      "gitBlobOid": "070569bbca8076fbf26be7a746d9c03018286433"
+    },
+    "apps/vscode/src/sdk/learn-decision-authority-elm.ts": {
+      "worktreeSha256": "fc0b3f97d35acc6c44b07fa1ad684915478edd3184631d6ec4ee1dc9e5b55906",
+      "gitBlobOid": "4858e8085e9e1ac3d93c87f3fc517b025b015e76"
+    },
+    "apps/vscode/src/sdk/__tests__/alm03c3.w2b.receiving-gate.test.ts": {
+      "worktreeSha256": "3f442bff85341ea82a2689979c490b39ba2843032a882998a346f9a5e1186199",
+      "gitBlobOid": "0c04f62b992d5b6d3309186f5c11efca885ba147"
+    },
+    "tools/formal-verification/verification/alm03.total-learn-decision.dfy": {
+      "worktreeSha256": "971bd4a10c7f4619aad54dadd645c3a8ac0b80251b3f7c6af05d9b10e678c7fa",
+      "gitBlobOid": "441206848b2522f5cb4b221e30f20c7d64def19c"
+    },
+    "tools/formal-verification/verification/alm03.total-learn-decision.oracle.dfy": {
+      "worktreeSha256": "bc3467e4db973fc7e875772047e3c37a3f56a8c42bee9988a0a99d448f2c2d14",
+      "gitBlobOid": "cffc14ee6ca9da171529bd5e9104c7053d884928"
+    },
+    "apps/vscode/elm/learn-decision-authority/vendor/learn-decision-authority.js": {
+      "worktreeSha256": "5097059dd7827f1a8353c8fa6fd23865b861d89cf47dd0983267f748e9b412e1",
+      "gitBlobOid": "970d349b9dd120efa0831da61cbe4a8e97a18345"
+    }
+  },
+  "rosterAfter": {
+    "apps/vscode/src/sdk/sdk-interaction-coordinator.ts": {
+      "worktreeSha256": "26d7fafdaebf11cb5cbf99103ab904ca4c5fb6e49bfa1ef750e9cdabd98f733d",
+      "gitBlobOid": "43e9970225938882831b33e76c5467f9d56647be"
+    },
+    "apps/vscode/src/sdk/alm03c2.learn-decision-cutover.ts": {
+      "worktreeSha256": "b332ec3cf4d9b0ea26b774be4d057cdaf49291466eec326adc7c4c75ffc96218",
+      "gitBlobOid": "44dae64dbf55e827ffd57278eb36864d5ea9915f"
+    },
+    "apps/vscode/src/sdk/alm03.learn-decision.ts": {
+      "worktreeSha256": "e8b29aa62d54fb3c1143292a8fc99aec07d44e6c8740f2cd3b17c5e1eb0d2723",
+      "gitBlobOid": "070569bbca8076fbf26be7a746d9c03018286433"
+    },
+    "apps/vscode/src/sdk/learn-decision-authority-elm.ts": {
+      "worktreeSha256": "fc0b3f97d35acc6c44b07fa1ad684915478edd3184631d6ec4ee1dc9e5b55906",
+      "gitBlobOid": "4858e8085e9e1ac3d93c87f3fc517b025b015e76"
+    },
+    "apps/vscode/src/sdk/__tests__/alm03c3.w2b.receiving-gate.test.ts": {
+      "worktreeSha256": "3f442bff85341ea82a2689979c490b39ba2843032a882998a346f9a5e1186199",
+      "gitBlobOid": "0c04f62b992d5b6d3309186f5c11efca885ba147"
+    },
+    "tools/formal-verification/verification/alm03.total-learn-decision.dfy": {
+      "worktreeSha256": "971bd4a10c7f4619aad54dadd645c3a8ac0b80251b3f7c6af05d9b10e678c7fa",
+      "gitBlobOid": "441206848b2522f5cb4b221e30f20c7d64def19c"
+    },
+    "tools/formal-verification/verification/alm03.total-learn-decision.oracle.dfy": {
+      "worktreeSha256": "bc3467e4db973fc7e875772047e3c37a3f56a8c42bee9988a0a99d448f2c2d14",
+      "gitBlobOid": "cffc14ee6ca9da171529bd5e9104c7053d884928"
+    },
+    "apps/vscode/elm/learn-decision-authority/vendor/learn-decision-authority.js": {
+      "worktreeSha256": "5097059dd7827f1a8353c8fa6fd23865b861d89cf47dd0983267f748e9b412e1",
+      "gitBlobOid": "970d349b9dd120efa0831da61cbe4a8e97a18345"
+    }
+  },
+  "rosterUnchangedBeforeAfter": true,
+  "arms": {
+    "D": {
+      "argv": [
+        "dafny",
+        "run",
+        "--target:py",
+        "alm03.total-learn-decision.oracle.dfy"
+      ],
+      "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification",
+      "exit": 0,
+      "stdoutSha256": "931b3ba8cb49624529d35f14253544f3515fb0cff02591cd882f3f520f20a720",
+      "stderrTail": ""
+    },
+    "E": {
+      "argv": [
+        "bun",
+        "run",
+        "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-ALM-03-C6-INSTALLED-DOGFOOD-EXACT-SUBJECT-QUALIFICATION-ONLY-01/c6-e-runner.ts"
+      ],
+      "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode",
+      "exit": 0,
+      "stdoutSha256": "023d8d5c612dad7cf56eda578c60c407dc5a70d1286bb32b87b53fafdb310ba9",
+      "stderrTail": "Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.\n"
+    },
+    "R": {
+      "argv": [
+        "bunx",
+        "vitest",
+        "run",
+        "--config",
+        "vitest.config.ts",
+        "src/sdk/__tests__/alm03c3.w2b.receiving-gate.test.ts"
+      ],
+      "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode",
+      "exit": 0,
+      "stdoutSha256": "afbc2d346597f6b7b6110383fa499bd00cdead13a443d112b6e6127e53eca784",
+      "stderrTail": " where the warning was created)\nstderr | src/sdk/__tests__/alm03c3.w2b.receiving-gate.test.ts > ALM-03-C3 W2b \u2014 F07g.glob receiving gate (selected Learn, real compiled Elm) > GREEN: reserve \u2192 decision \u2192 prepare \u2192 final guard \u2192 fixture start \u2192 terminal, ZERO card/pending/wait\nCompiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.\n\n"
+    }
+  },
+  "declaredVectors": 16,
+  "declaredNames": [
+    "Q01_all_positive",
+    "Q02_stale_owner",
+    "Q03_no_authority_first",
+    "Q04_ordinary_allow",
+    "Q05_no_authority_consumed",
+    "Q06_no_authority_first_again",
+    "F01_hard_floor",
+    "D01_deny",
+    "O01_off",
+    "R01_not_ready",
+    "E01_no_reservation",
+    "G01_stale_generation",
+    "V01_outside_envelope",
+    "U01_unknown_parser_authorized",
+    "U02_unknown_parser_unauthorized",
+    "S01_structured_authorized"
+  ],
+  "D_rows": 16,
+  "E_rows": 16,
+  "R_tarm_rows": 6,
+  "E_vs_D": [
+    {
+      "row": "D01_deny",
+      "declared": true,
+      "E": "ordinary",
+      "E_class": "Ordinary",
+      "D": "Ordinary",
+      "agree": true
+    },
+    {
+      "row": "E01_no_reservation",
+      "declared": true,
+      "E": "refuse",
+      "E_class": "Refuse",
+      "D": "Refuse",
+      "agree": true
+    },
+    {
+      "row": "F01_hard_floor",
+      "declared": true,
+      "E": "refuse",
+      "E_class": "Refuse",
+      "D": "Refuse",
+      "agree": true
+    },
+    {
+      "row": "G01_stale_generation",
+      "declared": true,
+      "E": "refuse",
+      "E_class": "Refuse",
+      "D": "Refuse",
+      "agree": true
+    },
+    {
+      "row": "O01_off",
+      "declared": true,
+      "E": "ordinary",
+      "E_class": "Ordinary",
+      "D": "Ordinary",
+      "agree": true
+    },
+    {
+      "row": "Q01_all_positive",
+      "declared": true,
+      "E": "execute",
+      "E_class": "Execute",
+      "D": "Execute",
+      "agree": true
+    },
+    {
+      "row": "Q02_stale_owner",
+      "declared": true,
+      "E": "refuse",
+      "E_class": "Refuse",
+      "D": "Refuse",
+      "agree": true
+    },
+    {
+      "row": "Q03_no_authority_first",
+      "declared": true,
+      "E": "reformulate",
+      "E_class": "Reformulate",
+      "D": "Reformulate",
+      "agree": true
+    },
+    {
+      "row": "Q04_ordinary_allow",
+      "declared": true,
+      "E": "ordinary",
+      "E_class": "Ordinary",
+      "D": "Ordinary",
+      "agree": true
+    },
+    {
+      "row": "Q05_no_authority_consumed",
+      "declared": true,
+      "E": "refuse",
+      "E_class": "Refuse",
+      "D": "Refuse",
+      "agree": true
+    },
+    {
+      "row": "Q06_no_authority_first_again",
+      "declared": true,
+      "E": "reformulate",
+      "E_class": "Reformulate",
+      "D": "Reformulate",
+      "agree": true
+    },
+    {
+      "row": "R01_not_ready",
+      "declared": true,
+      "E": "refuse",
+      "E_class": "Refuse",
+      "D": "Refuse",
+      "agree": true
+    },
+    {
+      "row": "S01_structured_authorized",
+      "declared": true,
+      "E": "execute",
+      "E_class": "Execute",
+      "D": "Execute",
+      "agree": true
+    },
+    {
+      "row": "U01_unknown_parser_authorized",
+      "declared": true,
+      "E": "execute",
+      "E_class": "Execute",
+      "D": "Execute",
+      "agree": true
+    },
+    {
+      "row": "U02_unknown_parser_unauthorized",
+      "declared": true,
+      "E": "reformulate",
+      "E_class": "Reformulate",
+      "D": "Reformulate",
+      "agree": true
+    },
+    {
+      "row": "V01_outside_envelope",
+      "declared": true,
+      "E": "refuse",
+      "E_class": "Refuse",
+      "D": "Refuse",
+      "agree": true
+    }
+  ],
+  "E_vs_D_agree": 16,
+  "E_vs_D_compared": 16,
+  "limits": [
+    "D arm is the freshly compiled Dafny oracle over the same declared pre-effect vectors; E arm is the compiled Elm via the normal production adapter; R arm is the real receiving-gate witness (real production seam, inert fixture).",
+    "R imports no expected/oracle value: its assertion is the declared T-arm roster, not any oracle row.",
+    "Fixture starts are not OS starts; nothing here is LIVE.",
+    "V is the retained C3 evaluator relation re-run over the observed artifacts (see c6-v-evaluator.log); it is not a second implementation of the decision function."
+  ]
+}

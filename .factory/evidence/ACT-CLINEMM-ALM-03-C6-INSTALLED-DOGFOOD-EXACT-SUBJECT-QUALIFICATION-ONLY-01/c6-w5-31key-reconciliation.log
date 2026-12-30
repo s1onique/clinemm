@@ -1,0 +1,43 @@
+ACT-CLINEMM-ALM-03-C6 W2 — 31-KEY W5 RECONCILIATION
+manifest .factory/evidence/ACT-CLINEMM-ALM-03-C3-HOST-FACT-PROJECTION-REPAIR-AND-EXECUTABLE-CLOSURE-01/w5-manifest.json sha256=9c8f5a5eea2933a8
+coverage sha256=bb12b3fb9ae00701
+denominator=31 manifestKeys=31 coverageKeys=31 keysMatch=True
+C3 reported counts={'EXERCISED': 21, 'PARTIAL': 5, 'NOT_EXERCISED': 1, 'INHERITED': 3} sum=30
+C6 recomputed dispositions={'EXERCISED_MEASURED_REFUSAL': 1, 'PARTIAL': 5, 'EXERCISED': 15, 'NOT_EXERCISED': 1, 'INHERITED_PRESERVED': 2, 'INHERITED_PLUS_EXERCISED': 1, 'W2B_REPAIRED_VERIFIED': 5, 'NOT_REPRODUCED_REACHABILITY': 1} sum=31
+
+C3 reported 21+5+1+3=30 over a 31-key denominator: the missing row is the reachability disposition FP04 NOT_REPRODUCED_REACHABILITY, already present in w5-coverage.json but absent from the C3 counts block. Original 31-key denominator preserved; no key added, removed or renamed.
+
+PER-KEY:
+P/P1	EXERCISED_MEASURED_REFUSAL	exact direct argv admitted under selected Learn with zero cards
+P/P2	PARTIAL	bounded composed custody/toolchain facts delivered
+P/P3	PARTIAL	F07g/glob and quoted-pattern fact delivery
+P/P4	EXERCISED	legitimate opaque/parser-unavailable request with complete enforcement
+P/P5	EXERCISED	persistent global Learn across three distinct new tasks without per-ta
+P/P6	NOT_EXERCISED	authorized non-command editor/read and available legacy/web/MCP routes
+N/N1	EXERCISED	explicit DENY, hard-floor ASK, outside-envelope path/network/connector
+N/N2	EXERCISED	unavailable backend / unsupported route
+N/N3	PARTIAL	malformed input and unknown parser with/without complete authority
+N/N4	EXERCISED	selected but binding not ready
+N/N5	EXERCISED	stale/foreign/revoked/ABA
+N/N6	EXERCISED	prepare failure / final drift
+N/N7	EXERCISED	failed/full/duplicate reservation
+N/N8	EXERCISED	missing/malformed/offline/substituted Elm, unknown response/timeout
+N/N9	EXERCISED	queued/async OFF->ON and in-flight Learn->OFF
+N/N10	PARTIAL	mixed batch / foreign occurrence
+N/N11	EXERCISED	exhausted reformulation
+N/N12	PARTIAL	genuine OFF manual approve/decline and ordinary ALLOW
+N/N13	EXERCISED	duplicate/foreign telemetry, disk dump and terminal readback
+K/K01	INHERITED_PRESERVED	hard floor independent of the flag
+K/K02	INHERITED_PRESERVED	hard-floor ASK never promoted
+K/K03	EXERCISED	opaque positive non-vacuity
+K/K04	INHERITED_PLUS_EXERCISED	unknown parser category is never Structured
+K/K05	EXERCISED	authority conservation for exact plan
+K/K06	EXERCISED	owner/epoch evidence conservation
+FP/FP01	W2B_REPAIRED_VERIFIED	ownerCurrent is a host comparison (no literal true)
+FP/FP02	W2B_REPAIRED_VERIFIED	independentAuthority requires exact enforceable plan and avoidable-onl
+FP/FP03	W2B_REPAIRED_VERIFIED	Execute requires elm_directive provenance, matching planRef/shadow, re
+FP/FP04	NOT_REPRODUCED_REACHABILITY	ordinary ALLOW conserved; cutover reached only for ask shadows
+FP/FP05	W2B_REPAIRED_VERIFIED	reformulation attempt truth derived from the incumbent registry
+FP/FP06	W2B_REPAIRED_VERIFIED	selection fact tri-state; unknown refuses without ASK
+
+LIMITS: dispositions are recomputed from the RETAINED C3 coverage text plus the C6-measured P1/P6/P2/P3/N2/N3/N10/N12 observations; a PARTIAL or NOT_EXERCISED key is never promoted to EXERCISED. Measured refusal is not a delivered positive.

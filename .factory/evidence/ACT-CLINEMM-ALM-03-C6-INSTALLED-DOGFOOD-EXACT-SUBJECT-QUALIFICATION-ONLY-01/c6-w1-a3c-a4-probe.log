@@ -1,0 +1,23 @@
+(node:39268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:39285) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stdout | src/sdk/__tests__/alm03c6.a3a4probe.test.ts > ALM-03-C6 W1.3 — A3c held-command-await and A4 occurrence-bound ABA > A3c: selected-Learn COMMAND held at the real authority await; Learn->OFF; stale refuses, zero card/pending
+ALM03C6_A3C {"settled":true,"approved":false,"reason":"learn_selected_route_unsupported_no_card","asks":0,"pending":null}
+
+stdout | src/sdk/__tests__/alm03c6.a3a4probe.test.ts > ALM-03-C6 W1.3 — A3c held-command-await and A4 occurrence-bound ABA > A4: OFF->ON->OFF ABA — superseded OFF card settled as typed refusal; replayed acknowledgment cannot approve
+ALM03C6_A4 {"abaOrder":"OFF>ON>OFF","settledByActivation":true,"staleId":"apv1.session-alm03c6-a3a4.0.1.tc_a4","freshId":"apv1.session-alm03c6-a3a4.0.2.tc_a4_new","replayHandled":false,"approvedAfterReplay":false,"reason":"learn_selected_pending_superseded"}
+
+ ✓ src/sdk/__tests__/alm03c6.a3a4probe.test.ts (2 tests) 29ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  23:41:20
+   Duration  2.84s (transform 1.84s, setup 1.89s, import 875ms, tests 29ms, environment 0ms)
+

@@ -1,0 +1,34 @@
+ACT-CLINEMM-ALM-03-C6 W2 PARENT-OWNED CORRESPONDENCE RUN
+runAt 2026-12-30T20:38:09.526318Z
+pinnedHead 1eea971fbdbc1ffd85afa1cf056bf76d82183c8e
+pinnedTree 8d9e7111465706a15fc69d5d1e4a02aa97cae656
+rosterUnchangedBeforeAfter True
+declaredVectors 16
+
+ARM D: exit=0 stdoutSha256=931b3ba8cb496245 argv=dafny run --target:py alm03.total-learn-decision.oracle.dfy
+ARM E: exit=0 stdoutSha256=023d8d5c612dad7c argv=bun run /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-ALM-03-C6-INSTALLED-DOGFOOD-EXACT-SUBJECT-QUALIFICATION-ONLY-01/c6-e-runner.ts
+ARM R: exit=0 stdoutSha256=afbc2d346597f6b7 argv=bunx vitest run --config vitest.config.ts src/sdk/__tests__/alm03c3.w2b.receiving-gate.test.ts
+
+declared oracle vectors: 16  D rows parsed: 16  E rows parsed: 16  R T-arm rows: 6
+
+E-vs-D comparison (decision class):
+  D01_deny: declared=True E=ordinary (Ordinary) D=Ordinary agree=True
+  E01_no_reservation: declared=True E=refuse (Refuse) D=Refuse agree=True
+  F01_hard_floor: declared=True E=refuse (Refuse) D=Refuse agree=True
+  G01_stale_generation: declared=True E=refuse (Refuse) D=Refuse agree=True
+  O01_off: declared=True E=ordinary (Ordinary) D=Ordinary agree=True
+  Q01_all_positive: declared=True E=execute (Execute) D=Execute agree=True
+  Q02_stale_owner: declared=True E=refuse (Refuse) D=Refuse agree=True
+  Q03_no_authority_first: declared=True E=reformulate (Reformulate) D=Reformulate agree=True
+  Q04_ordinary_allow: declared=True E=ordinary (Ordinary) D=Ordinary agree=True
+  Q05_no_authority_consumed: declared=True E=refuse (Refuse) D=Refuse agree=True
+  Q06_no_authority_first_again: declared=True E=reformulate (Reformulate) D=Reformulate agree=True
+  R01_not_ready: declared=True E=refuse (Refuse) D=Refuse agree=True
+  S01_structured_authorized: declared=True E=execute (Execute) D=Execute agree=True
+  U01_unknown_parser_authorized: declared=True E=execute (Execute) D=Execute agree=True
+  U02_unknown_parser_unauthorized: declared=True E=reformulate (Reformulate) D=Reformulate agree=True
+  V01_outside_envelope: declared=True E=refuse (Refuse) D=Refuse agree=True
+
+E/D AGREE 16/16 compared (roster 16)
+
+LIMITS: D arm is the freshly compiled Dafny oracle over the same declared pre-effect vectors; E arm is the compiled Elm via the normal production adapter; R arm is the real receiving-gate witness (real production seam, inert fixture).; R imports no expected/oracle value: its assertion is the declared T-arm roster, not any oracle row.; Fixture starts are not OS starts; nothing here is LIVE.; V is the retained C3 evaluator relation re-run over the observed artifacts (see c6-v-evaluator.log); it is not a second implementation of the decision function.
