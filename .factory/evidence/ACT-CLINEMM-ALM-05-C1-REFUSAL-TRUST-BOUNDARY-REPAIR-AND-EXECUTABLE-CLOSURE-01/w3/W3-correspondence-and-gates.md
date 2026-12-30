@@ -101,3 +101,21 @@ Legend: **D** = formal oracle row; **E/R** = the 12-test production suite; **V/T
 - D rows: `w3-d-arm-rows.txt` (13 rows + verifier lines).
 - W2 formal/mutant closure: `w2/mutant-results.txt` (14/14 intended kills, RESTORE_OK).
 
+
+## ALM-04 conservation disposition
+
+ALM-04 has **no artifact in this repository checkout**: `grep -rl 'ALM-04' .factory tools apps .leamas`
+returned no matches; there is no `.factory/evidence/*ALM-04*` directory, no `alm04*.test.ts`
+under `apps/vscode/src/sdk/__tests__`, and no ALM-04 act under `.leamas/ledger/acts/`
+(368 acts, none matching `alm`). Disposition: **NOT_PRESENT_IN_THIS_REPO** — this ACT
+touched no ALM-04 file and therefore cannot have weakened it. This is a precise
+absence statement, not a substituted green claim.
+
+## No oracle import by production arms
+
+The production arms (arm E/R = `sdk/packages/agents/src/alm05.policy-refusal.test.ts`;
+arm V = `apps/vscode/webview-ui/.../messageUtils.test.ts`) import only `@cline/shared`
+production symbols and the production runtime; none imports the Dafny oracle
+(`tools/formal-verification/verification/alm05.typed-policy-refusal.oracle.dfy`) or any
+expected-output fixture. The D arm is the only executable that reads the oracle.
+
