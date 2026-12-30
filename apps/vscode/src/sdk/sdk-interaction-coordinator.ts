@@ -359,6 +359,20 @@ function readLearnPublicationSelectionFact(read: (() => boolean | undefined) | u
 	return "unknown"
 }
 
+/**
+ * ACT-CLINEMM-ALM-03-C4 (W1.A): request-owned Learn selection refusal across
+ * the ENTRY and CURRENT observations. An occurrence that was SELECTED (or
+ * unknown) at entry — and later turned OFF during an await (stale-selected) —
+ * and an occurrence selected (or unknown) at a later observation — OFF → ON
+ * during an await — both refuse non-interactively and never publish a card,
+ * never fall back to the ordinary ASK, and never start.
+ */
+function learnSelectionRefusalReason(...selections: Array<"selected" | "off" | "unknown">): string | undefined {
+	if (selections.some((s) => s === "selected")) return "learn_selected_route_unsupported_no_card"
+	if (selections.some((s) => s === "unknown")) return "learn_selection_unknown"
+	return undefined
+}
+
 function emitNonCommandDecisionProbe(input: {
 	request: ToolApprovalRequest
 	approved: boolean
@@ -572,6 +586,11 @@ export class SdkInteractionCoordinator {
 		// different owner that became active while the approval was prepared.
 		const approvalOwnerSessionId = this.options.getSessionId()
 		const approvalOwnerEpoch = this.getMinter().epoch
+		// ACT-CLINEMM-ALM-03-C4 (W1.A): capture the request-owned Learn selection
+		// fact at entry (before any await). An occurrence that BEGINS selected
+		// must refuse stale even if the operator later turns Learn OFF — never
+		// an ordinary ASK fallback.
+		const learnSelectionAtEntry = readLearnPublicationSelectionFact(this.options.isLearnSelected)
 		// CORRECTION04 TOCTOU fix: evaluate authority AND constraints in ONE call.
 		// Call the atomic evaluator ONLY for command tools. Non-command tools
 		// use the standard ToolPolicy.autoApprove semantics unchanged.
@@ -883,16 +902,14 @@ export class SdkInteractionCoordinator {
 		// never "conclusively OFF". Conclusive OFF (and the legacy absence of
 		// the fact) conserves the ordinary card unchanged.
 		const learnSelectionForPublication = readLearnPublicationSelectionFact(this.options.isLearnSelected)
-		if (learnSelectionForPublication !== "off") {
+		const publicationRefusalReason = learnSelectionRefusalReason(learnSelectionAtEntry, learnSelectionForPublication)
+		if (publicationRefusalReason !== undefined) {
 			Logger.log(
-				`[SdkController] Learn publication closure: refusing to publish an approval card for tool=${request.toolName} (selection=${learnSelectionForPublication})`,
+				`[SdkController] Learn publication closure: refusing to publish an approval card for tool=${request.toolName} (entry=${learnSelectionAtEntry}, current=${learnSelectionForPublication})`,
 			)
 			return {
 				approved: false,
-				reason:
-					learnSelectionForPublication === "selected"
-						? "learn_selected_route_unsupported_no_card"
-						: "learn_selection_unknown",
+				reason: publicationRefusalReason,
 			}
 		}
 
@@ -970,6 +987,24 @@ export class SdkInteractionCoordinator {
 			await this.options.onToolApprovalAsk?.(request)
 		} catch (error) {
 			Logger.warn(`[SdkController] onToolApprovalAsk failed; showing plain approval ask: ${error}`)
+		}
+
+		// ACT-CLINEMM-ALM-03-C4 (W1.A / A2): revalidate the Learn selection fact
+		// AFTER the async preview await and BEFORE any card publication or
+		// pending commit. A selection that became Learn (or unknown) while the
+		// preview was held must never publish a new card, mint a pending
+		// occurrence or dispatch. The closure at entry (above) already refused
+		// the pre-await case; this closes the post-await window.
+		const learnSelectionAfterAwait = readLearnPublicationSelectionFact(this.options.isLearnSelected)
+		const afterAwaitRefusalReason = learnSelectionRefusalReason(learnSelectionAtEntry, learnSelectionAfterAwait)
+		if (afterAwaitRefusalReason !== undefined) {
+			Logger.log(
+				`[SdkController] Learn selection changed during preview await; refusing to publish (tool=${request.toolName}, entry=${learnSelectionAtEntry}, current=${learnSelectionAfterAwait})`,
+			)
+			return {
+				approved: false,
+				reason: afterAwaitRefusalReason,
+			}
 		}
 
 		// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C2 (L4): the owner captured at entry
@@ -1647,6 +1682,25 @@ export class SdkInteractionCoordinator {
 			return undefined
 		}
 		return this.pendingToolApprovalMessage?.approvalRequestId
+	}
+
+	/**
+	 * ACT-CLINEMM-ALM-03-C4 (W1.A / A1): settle a pending approval occurrence
+	 * as a typed refusal at a Learn SELECTION TRANSITION. Called by the host
+	 * Learn-activation path (settings boundary / per-task Learn override) when
+	 * Learn becomes selected: a card published while OFF is a STALE occurrence
+	 * the moment Learn is selected. Settlement goes through the incumbent
+	 * denial path (`denyPendingToolApproval`) — no new card, no republish, no
+	 * approval, the pending slot is cleared. Returns true iff an occurrence was
+	 * settled. Never settles when the selection is conclusively OFF (ordinary
+	 * card conserved).
+	 */
+	settlePendingToolApprovalForLearnActivation(): boolean {
+		const selection = readLearnPublicationSelectionFact(this.options.isLearnSelected)
+		if (selection === "off") {
+			return false
+		}
+		return this.denyPendingToolApproval("learn_selected_pending_superseded")
 	}
 
 	/**

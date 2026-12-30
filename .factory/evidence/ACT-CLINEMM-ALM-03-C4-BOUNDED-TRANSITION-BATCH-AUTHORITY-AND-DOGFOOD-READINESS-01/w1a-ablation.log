@@ -1,0 +1,12 @@
+     × A1: OFF pending + activate Learn (no click) settles stale occurrence as typed refusal, no active pending 355ms
+     × A2: OFF manual preview held at await; activate Learn; release => no new card, stale refusal 346ms
+     ✓ A3: selected Learn held at real await; turn OFF before release => stale refusal, never ordinary ASK; new OFF may ask 8ms
+     ✓ A4: stale acknowledgment with wrong identity refused as no-op; pending untouched 7ms
+     ✓ A5: stable OFF approve/decline intact; selected/unknown refusal zero cards 14ms
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/sdk/__tests__/alm03c4.w1.transitions.test.ts > ALM-03-C4 W1.A — transition discriminators A1–A5 > A1: OFF pending + activate Learn (no click) settles stale occurrence as typed refusal, no active pending
+ FAIL  src/sdk/__tests__/alm03c4.w1.transitions.test.ts > ALM-03-C4 W1.A — transition discriminators A1–A5 > A2: OFF manual preview held at await; activate Learn; release => no new card, stale refusal
+ABLATED_RC 1
+RESTORE_IDENTICAL True 26d7fafdaebf11cb5cbf99103ab904ca4c5fb6e49bfa1ef750e9cdabd98f733d

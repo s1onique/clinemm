@@ -7381,6 +7381,14 @@ export class Controller {
 		const confirmed = this.stateManager.getGlobalSettingsKey("clinemmApprovalLearningEnabled") === true
 		// Fail closed: mirror only the DURABLE acknowledged value.
 		this.sessionAutoApproval.setGlobalLearnPreference(confirmed === next ? next : confirmed)
+		// ACT-CLINEMM-ALM-03-C4 (W1.A / A1): on Learn ACTIVATION, settle any
+		// already-pending approval occurrence as a typed refusal through the
+		// incumbent lifecycle. A card published while OFF is a stale occurrence
+		// the moment Learn is selected — no active approval/pending/wait, no
+		// new card, no republish, no approval.
+		if (this.sessionAutoApproval.isGlobalLearnEnabled()) {
+			this.interactions.settlePendingToolApprovalForLearnActivation()
+		}
 		this.sessionAutoApprovalRebuild?.handleOverrideChanged("none")
 		await this.postStateToWebview()
 	}
@@ -7480,6 +7488,11 @@ export class Controller {
 			}
 			this.sessionAutoApproval.setOverride(sessionId, override)
 			this.sessionAutoApproval.bindLearnEnvelope(sessionId, envelope.identity.digest, envelope.summary ?? "")
+			// ACT-CLINEMM-ALM-03-C4 (W1.A / A1): Learn is now selected for this
+			// task — settle any already-pending approval occurrence as a typed
+			// refusal through the incumbent lifecycle (no active
+			// approval/pending/wait, no new card, no approval).
+			this.interactions.settlePendingToolApprovalForLearnActivation()
 		} else {
 			this.sessionAutoApproval.setOverride(sessionId, override)
 		}

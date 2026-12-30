@@ -337,13 +337,41 @@ lemma ReusedOccurrenceNeverReserves(used: set<nat>, id: nat)
 {
 }
 
-/** Cross-entry binding: EVERY entry of a batch must carry the authorized digest. */
+/**
+ * Cross-entry binding (ACT-CLINEMM-ALM-03-C4): a NON-EMPTY batch starts iff
+ * EVERY entry carries the authorized binding. Universal quantification across
+ * all valid indices — a foreign/mismatched entry at ANY index, a partial or
+ * missing binding, or an empty batch must never pass this predicate.
+ */
 function BatchStarts(digests: seq<nat>, authorized: nat): bool {
-  if |digests| == 0 then false else digests[0] == authorized
+  |digests| > 0 && (forall i :: 0 <= i < |digests| ==> digests[i] == authorized)
 }
 
-lemma ForeignBatchEntryNeverStarts(digests: seq<nat>, authorized: nat)
+/** Any-index rejection: a foreign entry at ANY valid index refuses the batch. */
+lemma ForeignBatchEntryNeverStarts(digests: seq<nat>, authorized: nat, j: nat)
+  requires |digests| > 0
+  requires 0 <= j < |digests| && digests[j] != authorized
+  ensures !BatchStarts(digests, authorized)
+{
+}
+
+/** Any-index rejection (narrowed form retained for the incumbent caller shape). */
+lemma ForeignFirstEntryNeverStarts(digests: seq<nat>, authorized: nat)
   requires |digests| > 0 && digests[0] != authorized
   ensures !BatchStarts(digests, authorized)
+{
+}
+
+/** All-entry conservation: every entry matching the authorized binding starts. */
+lemma AllMatchingBatchStarts(digests: seq<nat>, authorized: nat)
+  requires |digests| > 0
+  requires forall i :: 0 <= i < |digests| ==> digests[i] == authorized
+  ensures BatchStarts(digests, authorized)
+{
+}
+
+/** Empty batch never starts. */
+lemma EmptyBatchNeverStarts(authorized: nat)
+  ensures !BatchStarts([], authorized)
 {
 }
