@@ -1,4 +1,4 @@
-6cfc695d793ebda61e32d9972de371c566f2e3e65cf0952ea50d078a583f6ad7  ./FINAL-REPORT.md
+b7b3efd8e89eba6277f7d1ec997f0d51ae17399ba3b4f5ed5c1e622f6d7a6a55  ./FINAL-REPORT.md
 36c943f3a4cb97961b795465a093a0fa048e7890cf4c1fba5c8aefea7ea2a9a2  ./w0/admission.md
 e915d6f97f32ee4823e00773945a9342139367f5a48c1afd8aa0875d6779b35c  ./w1/c4-12-controls-postrepair-v2.json
 bc5cef5a810039c8b00f332048ae02cf634325bbba9a297d73da90c7a9061673  ./w1/c4-12-controls-postrepair-v2.log
@@ -76,5 +76,6 @@ ef749fcda468c482de48fbbaec42aaa597164b9a5cbbeac09f578f51cb7088e5  ./w5/biome-sco
 afc2f84d323ea408aa8aaee584307c618530e687cd76ef945ae9f951a5502acf  ./w5/biome-witness.log
 212e077799af92cedcd7f1093d696afa61aa550b4f49ad71e5ddc72d0bbd3874  ./w5/extension-check-types.log
 a84bf462d032390e5e85968fe77f1805ac57c8118b56fa3be0aaf985c5e030d7  ./w5/host-gates.txt
+8e155ccc416150f43bcd849658235e7c20951bc65818973268a11cdedaa0f7cd  ./w5/ledger-terminal-state.md
 7dd779d329e85693cb801afc920c11996fc0511a4df01cac6f5736b3a45fd560  ./w5/repository-hygiene.log
-be937db21cb306b58331a800caf3d53c9d2d31cfbfc963c71b01cae0d5a04e0f  ./w5/seal-readback.txt
+4339ee2b4181f0adca3e3d7b758352373fae96a0b5d5d708c8042d582e083517  ./w5/seal-readback.txt

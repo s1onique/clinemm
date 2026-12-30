@@ -76,5 +76,6 @@
 ./w5/biome-witness.log: OK
 ./w5/extension-check-types.log: OK
 ./w5/host-gates.txt: OK
+./w5/ledger-terminal-state.md: OK
 ./w5/repository-hygiene.log: OK
-worktree_check_exit=0
+note: verification over every evidence member except SHA256SUMS and this readback log; both are recorded in SHA256SUMS.

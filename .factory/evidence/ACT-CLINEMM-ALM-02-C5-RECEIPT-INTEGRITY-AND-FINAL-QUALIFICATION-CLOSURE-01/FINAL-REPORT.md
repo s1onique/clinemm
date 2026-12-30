@@ -177,3 +177,15 @@ committed Git blob at FINAL_HEAD). Clean final evidence-only HEAD.
   state is recorded below without re-opening settled children.
 - Not executed / not claimed: live dogfood, model adoption, OS process starts other than
   qualification tools, packaging/VSIX/install/push; WAIT_REDUCTION not measured.
+
+## Terminal host settlement (recorded after the seal commit)
+
+The root `attest_completion` was attempted at ledger revision 414 after all evidence was
+durable and was **refused** with `unresolved_children:root`, `blockedBy:
+["repository-hygiene", "extension-typecheck"]` — the two canonical children that are
+themselves host-verified (`verifiedCount: 2`). The same refusal recurred at the same
+revision with no state change; no further retry was made and no forced transition,
+re-open, assurance downgrade or alias was attempted. Full record:
+`w5/ledger-terminal-state.md`. Classification: SOURCE_QUALIFICATION complete;
+HOST_TERMINAL_SETTLEMENT unresolved by the host (bounded D2 residual: host TWL root
+completion contradiction, external host action required). Terminal D1 is not claimed.
