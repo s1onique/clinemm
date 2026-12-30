@@ -1,0 +1,107 @@
+{
+	"frozenBeforeResults": true,
+	"act": "ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01",
+	"witness": {
+		"tag": "[alm02c4-w1-row]",
+		"child": "apps/vscode/src/sdk/__tests__/alm02c4.w1.observed-trace.test.ts",
+		"requiredExitCode": 0
+	},
+	"frozenPredecessors": {
+		"c2Witness": "apps/vscode/src/sdk/__tests__/alm02c2.w3.paired-panel.test.ts",
+		"c3Witness": "apps/vscode/src/sdk/__tests__/alm02c3.w2.approval-capture.test.ts",
+		"c2Manifest": "tools/formal-verification/verification/alm02c2.correspondence.manifest.json",
+		"c2Model": "tools/formal-verification/verification/alm02c2.cwd-noop-composition.dfy",
+		"c2Harness": "tools/formal-verification/verification/alm02c2.correspondence-harness.dfy",
+		"c3Model": "tools/formal-verification/verification/alm02c3.approval-relation.dfy",
+		"c3Harness": "tools/formal-verification/verification/alm02c3.correspondence-harness.dfy"
+	},
+	"parentRoster": [
+		"F01.semicolon",
+		"F01b.andand",
+		"F07.exact",
+		"F07g.glob",
+		"F07b.root-exact",
+		"F08.neutral",
+		"F02",
+		"F03",
+		"F04",
+		"F05",
+		"F06",
+		"F09.off",
+		"F09.revoked",
+		"C3-AP1.approve",
+		"C3-AP2.decline",
+		"C3-AP3.foreign"
+	],
+	"extraControls": [
+		{
+			"key": "C4-EX1.human-learn-off",
+			"rationale": "manual positive approval of a carded ASK with global Learn OFF under an otherwise independently authorized operator route; discriminates a Learn-only prerequisite from ordinary operator authorization"
+		},
+		{
+			"key": "C4-EX2.learn-reserve-refused",
+			"rationale": "actually eligible Learn ASK (observed learn-eligible shadow) where the record-before-suppression reservation returns no record (capacity exhausted); discriminates reserve-before-suppression from learnOn-flag-only suppression"
+		},
+		{
+			"key": "C4-EX3.prepare-failure",
+			"rationale": "receiving-boundary prepare failure observed after an operator-approved card; discriminates completed preparation from a start attempt"
+		}
+	],
+	"predeclaredRelations": {
+		"ordinaryAllowPath": "a non-carded occurrence with independently established ordinary authority and at least one completed prepare may start without any operator card, without Learn reservation",
+		"humanConfirmedPath": "a carded occurrence with a matched current positive approval, at least one completed prepare and no approval reuse may start; Learn reservation is NOT a general prerequisite of legitimate ordinary operator approval",
+		"learnAdmittedPath": "a discretionary carded ASK held by Learn suppression may start ONLY with current bound consent, exact independent authority, and an actual successful reservation recorded before suppression",
+		"chronology": "for every occurrence with a start, the prepared invocation completed before the start; no start on a failed or absent prepare"
+	},
+	"fieldApplicability": {
+		"key": { "E": false, "V": false, "T": true, "reason": "roster identity: measured, never model-computed" },
+		"policySha": { "E": false, "V": false, "T": true, "reason": "subject binding to executed production policy bytes" },
+		"sessionId": { "E": false, "V": true, "T": true, "reason": "occurrence session identity" },
+		"taskId": { "E": false, "V": false, "T": true, "reason": "measured task identity" },
+		"toolCallId": { "E": false, "V": true, "T": true, "reason": "occurrence identity" },
+		"decisionKind": { "E": false, "V": true, "T": true, "reason": "ordinary shadow verdict" },
+		"decisionSource": { "E": false, "V": true, "T": true, "reason": "ordinary shadow source" },
+		"refusalClasses": { "E": false, "V": true, "T": true, "reason": "ordinary refusal classes" },
+		"learnDisposition": { "E": false, "V": true, "T": true, "reason": "actual Learn disposition" },
+		"learnReason": { "E": false, "V": true, "T": true, "reason": "actual Learn reason" },
+		"globalLearnPreference": { "E": false, "V": true, "T": true, "reason": "effective global Learn preference (store state at task begin)" },
+		"authorityGeneration": { "E": false, "V": false, "T": true, "reason": "measured authority generation" },
+		"consentTokenGeneration": { "E": false, "V": false, "T": true, "reason": "measured consent generation, null when absent" },
+		"learnEnvelopeBound": { "E": false, "V": false, "T": true, "reason": "measured envelope binding presence" },
+		"reservations": { "E": false, "V": true, "T": true, "reason": "actual reserve() attempts with returned record or undefined" },
+		"cards": { "E": true, "V": true, "T": true, "reason": "card publication count" },
+		"publishedApprovalRequestId": { "E": false, "V": false, "T": true, "reason": "measured card occurrence identity" },
+		"resolutions": { "E": false, "V": true, "T": true, "reason": "tagged resolution attempts with matched/foreign identity and approvals at attempt" },
+		"interactions": { "E": true, "V": true, "T": true, "reason": "interaction count O" },
+		"rejectedIdentityAttempts": { "E": false, "V": true, "T": true, "reason": "refused foreign/stale attempts" },
+		"explicitApprovals": { "E": true, "V": true, "T": true, "reason": "explicit positive approvals" },
+		"approvedAny": { "E": false, "V": true, "T": true, "reason": "any positive approval observed" },
+		"approvalOutcomes": { "E": false, "V": false, "T": true, "reason": "measured approval results" },
+		"prepareAttempts": { "E": true, "V": true, "T": true, "reason": "receiving-boundary prepare attempts" },
+		"prepareFailures": { "E": false, "V": true, "T": true, "reason": "observed prepare failures" },
+		"preparedInvocation": { "E": false, "V": false, "T": true, "reason": "measured completed prepared invocation identity/subject" },
+		"startCalls": { "E": true, "V": true, "T": true, "reason": "observed manager start calls" },
+		"starts": { "E": true, "V": true, "T": true, "reason": "fixture receiver starts" },
+		"admissions": { "E": false, "V": false, "T": true, "reason": "measured tool admission count" },
+		"deliveredMarker": { "E": false, "V": false, "T": true, "reason": "measured inert receiver delivery marker (delivery only, not shell effect)" },
+		"modelRequests": { "E": false, "V": false, "T": true, "reason": "measured single-shot model request count" },
+		"order": { "E": false, "V": true, "T": true, "reason": "measured event ordinals for reservation/prepare/start chronology" }
+	},
+	"sensitivityControlsPredeclared": [
+		"X01_decline_forged_start",
+		"X02_string_count",
+		"X03_conflicting_escaped_duplicate_key",
+		"X04_extra_oracle_row",
+		"C4_control_wrong_projected_prepare_count",
+		"C4_control_synthetic_reserve_true",
+		"C4_control_input_digest_drift",
+		"C4_control_subject_or_blob_drift",
+		"C4_control_child_substitution",
+		"C4_control_partial_or_stale_child_emission",
+		"C4_control_output_digest_tamper",
+		"C4_control_missing_extra_relation_result",
+		"C4_control_foreign_owner_approval",
+		"C4_control_chronology_or_decline_start",
+		"C4_control_missing_learn_reserve"
+	]
+}

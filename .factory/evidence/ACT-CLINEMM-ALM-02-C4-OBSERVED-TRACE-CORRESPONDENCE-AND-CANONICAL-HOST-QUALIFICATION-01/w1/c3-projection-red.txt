@@ -1,0 +1,79 @@
+{
+  "act": "ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01",
+  "c3HarnessPath": "tools/formal-verification/verification/alm02c3.correspondence-harness.dfy",
+  "c3HarnessSha256": "8558ab04062d02d55601f0d7dd8660378288d755b2ba81412b2d018b960710e3",
+  "c3RowsPath": ".factory/evidence/ACT-CLINEMM-ALM-02-C3-EXACT-APPROVAL-OBSERVATION-AND-HOST-QUALIFICATION-CLOSURE-01/w2/rows-c3-w2.jsonl",
+  "c3RowsSha256": "3ef9823d58c7ca0210eb755aec8994264eed44ee347fa2699eeb6a45df269ca2",
+  "results": [
+    {
+      "harnessKey": "AP1Approve",
+      "rowKey": "C3-AP1.approve",
+      "harnessInput": {
+        "prepares": 1,
+        "reserved": true,
+        "learnOn": true,
+        "card": true,
+        "outcome": "Approved"
+      },
+      "observedInput": {
+        "prepares": 1,
+        "starts": 1,
+        "deliveredMarker": true,
+        "reservationObserved": false
+      },
+      "prepareProjectionRed": false,
+      "reservedIsUnmeasuredConstant": true,
+      "harnessEmitsAutonomousStartReady": true
+    },
+    {
+      "harnessKey": "AP2Decline",
+      "rowKey": "C3-AP2.decline",
+      "harnessInput": {
+        "prepares": 1,
+        "reserved": true,
+        "learnOn": true,
+        "card": true,
+        "outcome": "Declined"
+      },
+      "observedInput": {
+        "prepares": 0,
+        "starts": 0,
+        "deliveredMarker": false,
+        "reservationObserved": false
+      },
+      "prepareProjectionRed": true,
+      "reservedIsUnmeasuredConstant": true,
+      "harnessEmitsAutonomousStartReady": true
+    },
+    {
+      "harnessKey": "AP3Foreign",
+      "rowKey": "C3-AP3.foreign",
+      "harnessInput": {
+        "prepares": 1,
+        "reserved": true,
+        "learnOn": true,
+        "card": true,
+        "outcome": "ForeignIdentity"
+      },
+      "observedInput": {
+        "prepares": 0,
+        "starts": 0,
+        "deliveredMarker": false,
+        "reservationObserved": false
+      },
+      "prepareProjectionRed": true,
+      "reservedIsUnmeasuredConstant": true,
+      "harnessEmitsAutonomousStartReady": true
+    }
+  ],
+  "prepareProjectionRedRows": [
+    "C3-AP2.decline",
+    "C3-AP3.foreign"
+  ],
+  "reservedUnmeasuredConstantRows": [
+    "C3-AP1.approve",
+    "C3-AP2.decline",
+    "C3-AP3.foreign"
+  ]
+}
+C3_PROJECTION_RED_CONFIRMED prepares=["C3-AP2.decline","C3-AP3.foreign"] reserved-unmeasured=["C3-AP1.approve","C3-AP2.decline","C3-AP3.foreign"]
