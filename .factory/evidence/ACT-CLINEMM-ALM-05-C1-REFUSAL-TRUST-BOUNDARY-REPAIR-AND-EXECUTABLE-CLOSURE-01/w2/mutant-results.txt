@@ -1,0 +1,40 @@
+ACT-CLINEMM-ALM-05-C1 (W2) — RENEWAL OF THE ORIGINAL 14 DECLARED ALM-05 SEMANTIC MUTANTS
+Tool: dafny 4.11.0 (`dafny --version` -> 4.11.0)
+Runner: .factory/evidence/ACT-CLINEMM-ALM-05-C1-.../w2/run-mutants.sh
+Subject model: tools/formal-verification/verification/alm05.typed-policy-refusal.dfy
+  sha256 4a63b5c18a1a510790db92eb66f86da293f13e9756ff3e3b3e9050322b64eade (BEFORE and AFTER — RESTORE_OK)
+Roster: identical to the predecessor runner (same 14 IDs, same intended causes, same source substitution). No new mutant, no new corpus, no change of the semantic denominator. The predecessor's own evidence was NOT modified.
+
+BASELINE (fresh, on the repaired committed bytes):
+  dafny verify alm05.typed-policy-refusal.dfy          -> "Dafny program verifier finished with 33 verified, 0 errors" (exit 0)
+  dafny verify alm05.typed-policy-refusal.oracle.dfy   -> "Dafny program verifier finished with 1 verified, 0 errors" (exit 0)
+  dafny audit  alm05.typed-policy-refusal.dfy          -> "Dafny auditor completed with 0 findings" (exit 0)
+  dafny audit  alm05.typed-policy-refusal.oracle.dfy   -> "Dafny auditor completed with 0 findings" (exit 0)
+
+MUTANT RESULTS — every mutant is an isolated copy with exactly one source mutation.
+Each kill is an INTENDED SEMANTIC POSTCONDITION FAILURE (not syntax, not type, not timeout).
+ID	Obligation	Exit	ErrorLines	MutatedHash	FirstDiagnostic
+M01	TrustedRefusalProvenance	4	1	8b637e69a69a6667ecc64700823fc9ff264a0ffad32cd59332bd24ac3a06fcdf	M01.dfy(171,0): Error: a postcondition could not be proved on this return path
+M02	OccurrenceIsolation	4	1	29a5e9536709b8c1db0ca8d3b6dc9233327b6cc20b908db56117037a93135894	M02.dfy(189,0): Error: a postcondition could not be proved on this return path
+M03	ClosedRefusalDecode	4	1	e1d038ab6f2629439a6c7f46cfe17cdd132bafa099b123ef230ef3612ea2b973	M03.dfy(200,0): Error: a postcondition could not be proved on this return path
+M04	ResultClassDistinct	4	1	146ea500dce0dd66257d64c128ce5e9eee7ffdddfa0a345bf9916512d2a8002c	M04.dfy(223,0): Error: a postcondition could not be proved on this return path
+M05	NoStartClaimSound	4	2	35157755600ad5fcb80ee15300226aa784a0ab41e530105b47e516843e8300c1	M05.dfy(257,0): Error: a postcondition could not be proved on this return path
+M06	OccurrenceExecutionConserved	4	2	298d045d587b21fcb2a8c661f142367609127073a382f447a34198e3560944e7	M06.dfy(282,0): Error: a postcondition could not be proved on this return path
+M07	RefusalNoAutomaticRetry	4	3	a619b20bf151f3487cb0326a51ad2bcc54f258f8bdb1393cb051b393a9fdfedb	M07.dfy(301,0): Error: a postcondition could not be proved on this return path
+M08	NoApprovalEscalation	4	1	51a0774aaca6dfc30d2cce4a814456c54754c75629b6cd5c0c03919ad1ba905e	M08.dfy(321,0): Error: a postcondition could not be proved on this return path
+M09	RecoveryCannotAuthorize	4	2	a0b1d17060ae19526d32a0ef13d8f55535a0deafe2acc5046c0fe81957bc62e9	M09.dfy(332,0): Error: a postcondition could not be proved on this return path
+M10	FreshAuthorityConserved	4	1	7f6b7496c9f8d094edbd606cd7b0ff77f21a3501907880546cb10b8a43a292c0	M10.dfy(351,0): Error: a postcondition could not be proved on this return path
+M11	EquivalenceRequiresWitness	4	1	c5b393aeb2850bf941ddcb4c691d0ab219a982a5caae6d7ef49feff20bd2003e	M11.dfy(368,0): Error: a postcondition could not be proved on this return path
+M12	ObjectiveDeliveryAndContinuation	4	1	ea508de780685f1cbbb69f2b4c64bbc149fbcb1a74c1bf44b1e7cc9de360e8ad	M12.dfy(384,0): Error: a postcondition could not be proved on this return path
+M13	RefusalProjectionConserved	4	1	21e377a23859a0d56781eec53459c228b2e15efd40b458471e1c204ad66ccce9	M13.dfy(414,0): Error: a postcondition could not be proved on this return path
+M14	PresentationClassConserved	4	3	c6b8826c4eb6d314b74c64b20c0981bb48f9dcd177890a9e00d89f8cff095f81	M14.dfy(209,0): Error: a postcondition could not be proved on this return path
+
+COUNT: 14 mutants, 14 intended kills, 0 survivals, 0 skipped IDs, 0 mutation-not-applied.
+
+RESTORE: RESTORED sha256 4a63b5c18a1a510790db92eb66f86da293f13e9756ff3e3b3e9050322b64eade == ORIGINAL -> RESTORE_OK (byte-identical).
+
+FRESH POST-RESTORE:
+  dafny verify <- 33 verified, 0 errors
+  dafny audit  <- 0 findings
+
+LIMITATION (honest): the proof model cannot attest the runtime controls; the separate real-runtime controls for trusted producer / no-start / actual serialization / presentation are covered by the W1 executable witnesses and the W3 correspondence arms, not by this model.
