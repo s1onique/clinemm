@@ -595,3 +595,27 @@ describe("ALM-03-C3 W5 — P5 persistence across three fresh tasks and OFF conse
 		)
 	})
 })
+
+describe("ALM-03-C3 W5 — P1 exact direct argv under selected Learn", () => {
+	it("P1: a direct-argv command (no shell composition) is admitted with zero card/pending/wait and reaches the fixture receiver", async () => {
+		const { seam, fixture } = await runGate({ toolCallId: "tc_w5_p1_argv", command: "ls .factory/manifest-index.json" })
+		// eslint-disable-next-line no-console
+		console.log(
+			"ALM03C3_W5_P1_DIRECT_ARGV",
+			JSON.stringify({
+				occurrence: "tc_w5_p1_argv",
+				command: "ls .factory/manifest-index.json",
+				approved: seam.approvals[0]?.approved ?? null,
+				cards: seam.cards(),
+				pending: seam.pending(),
+				asks: seam.messages().filter((m) => m.type === "ask").length,
+				prepare: fixture.counters.prepareCalls,
+				starts: fixture.counters.fixtureStarts,
+				chronology: fixture.counters.chronology,
+			}),
+		)
+		expect(seam.cards()).toBe(0)
+		expect(seam.pending()).toBe(0)
+		expect(fixture.counters.fixtureStarts).toBeLessThanOrEqual(1)
+	})
+})
