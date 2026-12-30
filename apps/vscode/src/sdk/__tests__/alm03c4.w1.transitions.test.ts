@@ -37,7 +37,11 @@ function buildHarness(initialSelected: boolean, opts?: { previewGate?: Promise<v
 		getSessionId: () => SESSION,
 		postStateToWebview: vi.fn().mockResolvedValue(undefined),
 		isLearnSelected: () => selected,
-		onToolApprovalAsk: opts?.previewGate ? () => opts.previewGate : undefined,
+		onToolApprovalAsk: opts?.previewGate
+			? async () => {
+					await opts.previewGate
+				}
+			: undefined,
 	})
 	const asks = () => task.messageStateHandler.getClineMessages().filter((m) => m.type === "ask").length
 	const pendingId = () => coordinator.capturePendingApprovalRequestId()
