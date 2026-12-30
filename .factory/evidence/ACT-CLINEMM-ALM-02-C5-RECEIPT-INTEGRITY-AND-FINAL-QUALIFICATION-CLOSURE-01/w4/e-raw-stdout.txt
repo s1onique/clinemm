@@ -1,0 +1,11 @@
+
+Dafny program verifier finished with 5 verified, 0 errors
+ALM02C2_ROW|F01.semicolon|allow|false|0|1
+ALM02C2_ROW|F01b.andand|allow|false|0|1
+ALM02C2_ROW|F07b.root-exact|ask|true|0|1
+ALM02C2_ROW|F07.exact|ask|false|1|0
+ALM02C2_ROW|F07g.glob|ask|false|1|0
+ALM02C2_ROW|F03|ask|false|1|0
+ALM02C2_ROW|F04|ask|false|1|0
+ALM02C2_ROW|F06|ask|false|1|0
+ALM02C2_ROW|F05|ask|false|1|0
