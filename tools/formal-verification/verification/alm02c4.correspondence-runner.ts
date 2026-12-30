@@ -18,7 +18,7 @@ import * as path from "node:path";
 import { generateTraceDafny, projectRow } from "./alm02c4.trace-admission";
 
 const V_DIR = "tools/formal-verification/verification";
-const LOAD_BEARING = [
+export const LOAD_BEARING = [
 	`${V_DIR}/alm02c4.correspondence.manifest.json`,
 	`${V_DIR}/alm02c4.observed-relation.dfy`,
 	`${V_DIR}/alm02c4.relation-harness.dfy`,
@@ -43,7 +43,7 @@ function git(args: string[]): { status: number | null; stdout: string } {
 	return { status: r.status, stdout: r.stdout ?? "" };
 }
 
-interface SubjectReceipt {
+export interface SubjectReceipt {
 	head: string;
 	tree: string;
 	members: Array<{
@@ -55,7 +55,7 @@ interface SubjectReceipt {
 	}>;
 }
 
-function admitSubject(paths: readonly string[]): SubjectReceipt {
+export function admitSubject(paths: readonly string[]): SubjectReceipt {
 	const head = git(["rev-parse", "HEAD"]).stdout.trim();
 	const tree = git(["rev-parse", "HEAD^{tree}"]).stdout.trim();
 	if (!/^[0-9a-f]{40}$/.test(head) || !/^[0-9a-f]{40}$/.test(tree)) {
@@ -79,7 +79,7 @@ function admitSubject(paths: readonly string[]): SubjectReceipt {
 	return { head, tree, members };
 }
 
-interface ChildReceipt {
+export interface ChildReceipt {
 	invocationId: string;
 	argv: string[];
 	cwd: string;
@@ -91,7 +91,7 @@ interface ChildReceipt {
 	inputSha256: string | null;
 }
 
-function runChild(
+export function runChild(
 	argv: string[],
 	inputSha256: string | null,
 ): { receipt: ChildReceipt; stdout: string } {
@@ -166,7 +166,7 @@ function assertNoDuplicateJsonKeys(raw: string, key: string): void {
 	}
 }
 
-interface RelRow {
+export interface RelRow {
 	key: string;
 	observedStarts: number;
 	permittedStarts: number;
@@ -177,7 +177,7 @@ interface RelRow {
 	withinBound: boolean;
 }
 
-interface RelationOutput {
+export interface RelationOutput {
 	receipt: ChildReceipt;
 	rows: RelRow[];
 	trace: {
@@ -223,7 +223,7 @@ function parseRelation(stdout: string): {
 	return { rows, trace };
 }
 
-function runRelation(
+export function runRelation(
 	typedInputs: readonly ReturnType<typeof projectRow>[],
 	inputSha: string,
 ): RelationOutput {
@@ -258,7 +258,7 @@ const ORACLE_KEYS = [
 	"F05",
 ] as const;
 
-interface OracleRow {
+export interface OracleRow {
 	key: string;
 	shadow: string;
 	admitted: boolean;
@@ -284,7 +284,7 @@ function parseOracle(stdout: string): OracleRow[] {
 	return rows;
 }
 
-interface EvalInput {
+export interface EvalInput {
 	rawLines: string[];
 	roster: { parents: string[]; extras: string[] };
 	policyPrefix: string;
@@ -298,13 +298,13 @@ interface EvalInput {
 	relationOverride?: Partial<RelationOutput>;
 }
 
-interface EvalOutcome {
+export interface EvalOutcome {
 	ok: boolean;
 	cause: string | null;
 	checks: { id: string; ok: boolean; detail?: string }[];
 }
 
-function evaluate(inp: EvalInput): EvalOutcome {
+export function evaluate(inp: EvalInput): EvalOutcome {
 	const checks: EvalOutcome["checks"] = [];
 	const fail = (cause: string, detail?: string): EvalOutcome => {
 		checks.push({ id: cause, ok: false, detail });
@@ -496,7 +496,7 @@ function mutateRowLines(
 	});
 }
 
-function typedFrom(lines: string[]): ReturnType<typeof projectRow>[] {
+export function typedFrom(lines: string[]): ReturnType<typeof projectRow>[] {
 	return lines
 		.filter((l) => l.trim().length > 0)
 		.map((l) => projectRow(JSON.parse(l)));
