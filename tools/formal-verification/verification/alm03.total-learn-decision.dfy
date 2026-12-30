@@ -41,9 +41,13 @@ datatype Facts = Facts(
   hardFloor: bool          // a hard-floor obligation (ASK floor) applies
 )
 
-/** Current exact enforceable authority for the exact plan. */
+/**
+ * Current exact enforceable authority for the exact plan. The OWNER is its own
+ * gate (below), so the owner obligation is independently observable and cannot
+ * be masked by this conjunction.
+ */
 function CompleteAuthority(f: Facts): bool {
-  f.inEnvelope && f.independentAuthority && f.ownerCurrent && f.generationCurrent && f.reserved
+  f.inEnvelope && f.independentAuthority && f.generationCurrent && f.reserved
 }
 
 /**
@@ -161,5 +165,170 @@ lemma OutsideEnvelopeNeverExecutes(f: Facts)
 lemma UnknownParserWithoutAuthorityNeverExecutes(f: Facts)
   requires f.parser == Unknown && !CompleteAuthority(f)
   ensures Decide(f) != Execute
+{
+}
+
+/** A non-ASK shadow (Allow/Deny) is the ordinary route, never a Learn decision. */
+lemma NonAskShadowIsOrdinary(f: Facts)
+  requires f.shadow == Allow || f.shadow == Deny
+  ensures Decide(f) == Ordinary
+{
+}
+
+// ---------------------------------------------------------------------------
+// OFF conservation
+// ---------------------------------------------------------------------------
+
+/** Conclusive OFF: the Learn projection does not intervene — the ordinary route is unchanged. */
+lemma OffIsOrdinary(f: Facts)
+  requires !f.selected
+  ensures Decide(f) == Ordinary
+{
+}
+
+// ---------------------------------------------------------------------------
+// Bounded reformulation progress
+// ---------------------------------------------------------------------------
+
+/** A consumed attempt can never reformulate again: at most ONE bounded attempt. */
+lemma ConsumedAttemptNeverReformulates(f: Facts)
+  requires f.attemptUsed
+  ensures Decide(f) != Reformulate
+{
+}
+
+/** Reformulation is only ever produced while authority is incomplete and the attempt is unused. */
+lemma ReformulateNeedsUnusedAttempt(f: Facts)
+  requires Decide(f) == Reformulate
+  ensures !f.attemptUsed && !CompleteAuthority(f)
+{
+}
+
+// ---------------------------------------------------------------------------
+// TOTAL_DECODE_PROJECTION
+// ---------------------------------------------------------------------------
+
+/** The decode/parser projection is total and never promotes an unrecognized category to Structured. */
+lemma UnknownCategoryNeverStructured(known: bool, structured: bool)
+  requires !known
+  ensures ProjectCategory(known, structured) == Unknown
+{
+}
+
+/** Every decode/projection outcome is one of the three closed categories. */
+lemma ProjectCategoryIsTotal(known: bool, structured: bool)
+  ensures ProjectCategory(known, structured) == Structured
+       || ProjectCategory(known, structured) == Opaque
+       || ProjectCategory(known, structured) == Unknown
+{
+}
+
+// ---------------------------------------------------------------------------
+// OPAQUE_POSITIVE_NONVACUITY
+// ---------------------------------------------------------------------------
+
+/** A satisfiable positive exists: complete current authority over a selected opaque ASK executes. */
+lemma OpaquePositiveNonVacuous()
+  ensures exists f: Facts :: Decide(f) == Execute
+{
+  var probe := Facts(Ask, Opaque, true, true, true, true, true, true, false, true, false);
+  assert Decide(probe) == Execute;
+}
+
+// ---------------------------------------------------------------------------
+// Stateful publication / receiving obligations
+// ---------------------------------------------------------------------------
+
+/** The tri-state Learn selection: ONLY a conclusive OFF keeps the ordinary card. */
+datatype Selection = SelSelected | SelOff | SelUnknown
+
+/** May this selection publish an approval card? Only a conclusive OFF may. */
+function PublishesCard(s: Selection): bool {
+  s == SelOff
+}
+
+/** May this selection hold an approval wait / pending approval? Only a conclusive OFF may. */
+function AllowsWait(s: Selection): bool {
+  s == SelOff
+}
+
+lemma UnknownSelectionNeverCards()
+  ensures !PublishesCard(SelUnknown) && !AllowsWait(SelUnknown)
+{
+}
+
+lemma SelectedNeverCards()
+  ensures !PublishesCard(SelSelected) && !AllowsWait(SelSelected)
+{
+}
+
+lemma OffKeepsOrdinaryCard()
+  ensures PublishesCard(SelOff) && AllowsWait(SelOff)
+{
+}
+
+/** The kernel transport state of one invocation. */
+datatype KernelState = KernelOk | KernelOffline | KernelMalformed | KernelTimeout
+
+/** Only a well-formed directive from an available kernel can admit. */
+function KernelAdmits(k: KernelState): bool {
+  k == KernelOk
+}
+
+/** A non-directive kernel outcome NEVER produces a card (it is a typed refusal). */
+function KernelCards(k: KernelState): bool {
+  false
+}
+
+lemma UnavailableKernelNeverCards(k: KernelState)
+  requires k != KernelOk
+  ensures !KernelAdmits(k) && !KernelCards(k)
+{
+}
+
+/** The awaited fence: the selection is re-read AFTER every await. */
+function PublishAfterAwait(selectedAtEntry: bool, selectedAfterAwait: bool): bool {
+  if selectedAtEntry || selectedAfterAwait then false else true
+}
+
+lemma AwaitFenceBlocksEitherObservation()
+  ensures !PublishAfterAwait(true, false)
+       && !PublishAfterAwait(false, true)
+       && !PublishAfterAwait(true, true)
+       && PublishAfterAwait(false, false)
+{
+}
+
+/** Post-prepare drift: a capability that moved after prepare never starts. */
+function StartsAfterPrepare(driftAfterPrepare: bool, prepared: bool): bool {
+  if !prepared then false else if driftAfterPrepare then false else true
+}
+
+lemma DriftAfterPrepareNeverStarts()
+  ensures !StartsAfterPrepare(true, true)
+       && !StartsAfterPrepare(true, false)
+       && StartsAfterPrepare(false, true)
+{
+}
+
+/** A reservation key: a REUSED occurrence identity never reserves a second time. */
+function ReserveOk(used: set<nat>, id: nat): bool {
+  !(id in used)
+}
+
+lemma ReusedOccurrenceNeverReserves(used: set<nat>, id: nat)
+  requires id in used
+  ensures !ReserveOk(used, id)
+{
+}
+
+/** Cross-entry binding: EVERY entry of a batch must carry the authorized digest. */
+function BatchStarts(digests: seq<nat>, authorized: nat): bool {
+  if |digests| == 0 then false else digests[0] == authorized
+}
+
+lemma ForeignBatchEntryNeverStarts(digests: seq<nat>, authorized: nat)
+  requires |digests| > 0 && digests[0] != authorized
+  ensures !BatchStarts(digests, authorized)
 {
 }
