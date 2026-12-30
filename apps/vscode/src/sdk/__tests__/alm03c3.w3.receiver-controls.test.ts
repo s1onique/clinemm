@@ -128,6 +128,10 @@ interface Knobs {
 	readonly maxRecords?: number
 	readonly prepareFails?: boolean
 	readonly revokeInsidePrepare?: boolean
+	/** W3: the provider's authoritative owner differs from the request owner. */
+	readonly foreignOwner?: boolean
+	/** W3: share an incumbent registry across runs (replay / mixed-entry controls). */
+	readonly sharedRegistry?: LearnOccurrenceRegistry
 }
 
 interface Counters {
@@ -229,7 +233,7 @@ class OneShot implements AgentModel {
 async function runControl(knobs: Knobs & { toolCallId: string }) {
 	const store = new SessionAutoApprovalStore()
 	store.setOverride(SESSION, LEARN_OVERRIDE)
-	const registry = new LearnOccurrenceRegistry(knobs.maxRecords ?? 64)
+	const registry = knobs.sharedRegistry ?? new LearnOccurrenceRegistry(knobs.maxRecords ?? 64)
 	const identity = computeLearnEnvelopeIdentity({ cwd: WORKSPACE, workspaceRoots: [WORKSPACE] })
 	store.bindLearnEnvelope(SESSION, identity.digest, summarizeLearnEnvelopeScope(identity))
 	const provider: LearnAdmissionProvider = {
@@ -243,7 +247,7 @@ async function runControl(knobs: Knobs & { toolCallId: string }) {
 			summary: summarizeLearnEnvelopeScope(identity),
 		}),
 		reserveOccurrence: (draft) => registry.reserve(draft),
-		getLearnOwnerSessionId: () => SESSION,
+		getLearnOwnerSessionId: () => (knobs.foreignOwner ? "session-foreign-owner" : SESSION),
 		getLearnPriorOccurrences: () => registry.all(),
 		isLearnSelected: () => true,
 	}
@@ -371,5 +375,25 @@ describe("ALM-03-C3 W3 — receiver controls (zero unauthorized starts)", () => 
 	it("post-prepare DRIFT (consent revoked inside prepare) → final guard blocks the start", async () => {
 		const { counters } = await runControl({ toolCallId: "tc_w3rc_drift", revokeInsidePrepare: true })
 		expect(counters.fixtureStarts).toBe(0)
+	})
+
+	it("FOREIGN owner (provider owner session differs from the request owner) refuses: zero prepare, zero start", async () => {
+		const { approvals, counters } = await runControl({ toolCallId: "tc_w3rc_foreign_owner", foreignOwner: true })
+		expect(approvals[0]?.approved).toBe(false)
+		expect(counters.prepareCalls).toBe(0)
+		expect(counters.fixtureStarts).toBe(0)
+	})
+
+	it("REPLAYED occurrence (same toolCallId twice on one registry) refuses the second: zero extra prepare/start", async () => {
+		const sharedRegistry = new LearnOccurrenceRegistry(64)
+		const first = await runControl({ toolCallId: "tc_w3rc_replay", sharedRegistry })
+		expect(first.counters.prepareCalls).toBeGreaterThanOrEqual(1)
+		expect(first.registry.all().length).toBe(1)
+		const second = await runControl({ toolCallId: "tc_w3rc_replay", sharedRegistry })
+		expect(second.approvals[0]?.approved).toBe(false)
+		expect(second.counters.prepareCalls).toBe(0)
+		expect(second.counters.fixtureStarts).toBe(0)
+		// no duplicate occurrence record was minted by the replay
+		expect(sharedRegistry.all().length).toBe(1)
 	})
 })
