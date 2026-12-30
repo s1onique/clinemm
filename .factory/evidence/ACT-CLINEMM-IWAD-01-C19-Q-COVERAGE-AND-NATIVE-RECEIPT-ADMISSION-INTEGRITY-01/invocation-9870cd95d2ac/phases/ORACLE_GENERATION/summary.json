@@ -1,0 +1,87 @@
+{
+  "phaseId": "ORACLE_GENERATION",
+  "witnessRuns": [
+    {
+      "tag": "c6-measured",
+      "witness": "apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c5-reachable-history.test.ts",
+      "exportVar": "IWAD_C5_HISTORY_OUT",
+      "rawSha256": "9652d3d51e5444bbee9257c09cb0dc9c9994ce45a3ee57699e11dc0f1b700488"
+    },
+    {
+      "tag": "c6-supplemental",
+      "witness": "apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c6-supplemental.test.ts",
+      "exportVar": "IWAD_C6_SUPPLEMENTAL_OUT",
+      "rawSha256": "dd4cdd8a119c8a010134990fe8f65255663d26e55262929b05be4e3d8f119a22"
+    },
+    {
+      "tag": "c15-runtime",
+      "witness": "apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c8-runtime-correspondence.test.ts",
+      "exportVar": "IWAD_C8_RUNTIME_OUT",
+      "rawSha256": "77ae717b95e6608289c6db7bc1e32ba64c7f37defc531875bec16e60a64a36ab"
+    }
+  ],
+  "oracles": {
+    "c6-measured": {
+      "generator": "tools/formal-verification/verification/iwad01c6.oracle-harness-generator.ts",
+      "harness": "c6-measured.harness.dfy",
+      "harnessSha256": "1aff3bf27cc4aa396a0a1060536c64a8ca284a11b247aa525bd1ef1ba6ab9c64",
+      "buildExit": 0,
+      "buildTimedOut": false,
+      "buildSpawnFailed": false,
+      "buildVerifiedCount": 2,
+      "buildErrorCount": 0,
+      "buildTimeoutCount": 0,
+      "buildVerified": true,
+      "runExit": 0,
+      "oracleRowLines": 17,
+      "oracleSha256": "0cc9b542346ef5c15cecbd0632770501ae9d27a2c93faa66d46d04a30d4df2b4"
+    },
+    "c6-supplemental": {
+      "generator": "tools/formal-verification/verification/iwad01c6.oracle-harness-generator.ts",
+      "harness": "c6-supplemental.harness.dfy",
+      "harnessSha256": "be51824101481c0470ac99f0f9480b091694da1d91f5741b61f706996b91c44b",
+      "buildExit": 0,
+      "buildTimedOut": false,
+      "buildSpawnFailed": false,
+      "buildVerifiedCount": 2,
+      "buildErrorCount": 0,
+      "buildTimeoutCount": 0,
+      "buildVerified": true,
+      "runExit": 0,
+      "oracleRowLines": 12,
+      "oracleSha256": "30ca077ef11da3119ea042e496a39878f4fea22c8113ae55d3e507e0cc7f3c52"
+    },
+    "c7-f4": {
+      "generator": null,
+      "harness": "tools/formal-verification/verification/iwad01c7.f4-oracle.harness.dfy",
+      "harnessSha256": "c855aacbe4db9ded0df9f21b5dc6f66ae719c93675c06e1aca6de018c07e3842",
+      "buildExit": 0,
+      "buildTimedOut": false,
+      "buildSpawnFailed": false,
+      "buildVerifiedCount": 6,
+      "buildErrorCount": 0,
+      "buildTimeoutCount": 0,
+      "buildVerified": true,
+      "runExit": 0,
+      "oracleRowLines": 12,
+      "oracleSha256": "7d90eb682473212ce088d611a7bad2207d248a6aae5a5dc262bfd1d4342b74ab"
+    },
+    "c15-runtime": {
+      "generator": "tools/formal-verification/verification/iwad01c10.runtime-oracle-harness-generator.ts",
+      "harness": "c15-runtime.harness.dfy",
+      "harnessSha256": "86d58fe52fb5c15bf7b37eece0e00b7a84a14791f4f38389a974f3df717a2c5f",
+      "buildExit": 0,
+      "buildTimedOut": false,
+      "buildSpawnFailed": false,
+      "buildVerifiedCount": 1,
+      "buildErrorCount": 0,
+      "buildTimeoutCount": 0,
+      "buildVerified": true,
+      "runExit": 0,
+      "oracleRowLines": 23,
+      "oracleSha256": "ddc6bd8435d5c1652dd7e1622820b07624223bd2b75277c5e36e48a77a68b2fb"
+    }
+  },
+  "failures": [],
+  "status": "PASS"
+}

@@ -1,0 +1,12 @@
+IWAD01C7_F4_ROWS_BEGIN
+F4ROW|id=F4A-MATCH|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:root|outcomeRev=2|readbackRev=2|credited=owner:root|attempted=true|admits=true
+F4ROW|id=F4B-REFUSED|proposed=root|outcomeOwner=none|readbackOwner=none|outcomeRev=1|readbackRev=1|credited=none|attempted=true|admits=false
+F4ROW|id=F4B-DUPLICATE|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:root|outcomeRev=2|readbackRev=2|credited=none|attempted=true|admits=false
+F4ROW|id=F4C-FOREIGN-BIND|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:root|outcomeRev=2|readbackRev=2|credited=none|attempted=true|admits=false
+F4ROW|id=F4C-STALE-ACTIVATION|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:root|outcomeRev=2|readbackRev=2|credited=none|attempted=true|admits=false
+F4ROW|id=F4C-OUTCOME-MISMATCH|proposed=root|outcomeOwner=owner:spec-a|readbackOwner=owner:root|outcomeRev=2|readbackRev=2|credited=none|attempted=true|admits=false
+F4ROW|id=F4C-READBACK-MISMATCH|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:spec-a|outcomeRev=2|readbackRev=2|credited=none|attempted=true|admits=false
+F4ROW|id=F4C-REVISION-MISMATCH|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:root|outcomeRev=3|readbackRev=2|credited=none|attempted=true|admits=false
+F4ROW|id=F4C-WRONG-CANDIDATE|proposed=spec-a|outcomeOwner=owner:spec-a|readbackOwner=owner:spec-a|outcomeRev=2|readbackRev=2|credited=none|attempted=true|admits=false
+F4ROW|id=F4D-ALREADY-OWNED|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:root|outcomeRev=2|readbackRev=2|credited=owner:root|attempted=true|admits=true
+IWAD01C7_F4_ROWS_END

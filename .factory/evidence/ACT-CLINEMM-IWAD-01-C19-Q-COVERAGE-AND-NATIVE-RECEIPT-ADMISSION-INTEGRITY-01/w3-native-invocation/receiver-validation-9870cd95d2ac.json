@@ -1,0 +1,84 @@
+{
+  "act": "ACT-CLINEMM-IWAD-01-C19-Q-COVERAGE-AND-NATIVE-RECEIPT-ADMISSION-INTEGRITY-01",
+  "label": "W3_INDEPENDENT_RECEIVER_VALIDATION_ACTUAL_ARTIFACTS",
+  "invocationRoot": ".factory/evidence/ACT-CLINEMM-IWAD-01-C19-Q-COVERAGE-AND-NATIVE-RECEIPT-ADMISSION-INTEGRITY-01/invocation-9870cd95d2ac",
+  "executionSubject": {
+    "commit": "9870cd95d2acd8d425229144fa2b39b1e8da349d",
+    "tree": "56525cdd1a58a3e408307889b46ef8a617eebf60"
+  },
+  "receiptSha256": "84ff3285ce077e393fedaa4f349a22bae16c9fef79904adda8d438ad87d7ab71",
+  "receiptAct": "ACT-CLINEMM-IWAD-01-C19-Q-COVERAGE-AND-NATIVE-RECEIPT-ADMISSION-INTEGRITY-01",
+  "receiptExecutionOwnerAct": "ACT-CLINEMM-IWAD-01-C19-Q-COVERAGE-AND-NATIVE-RECEIPT-ADMISSION-INTEGRITY-01",
+  "receiptVerdict": "COMPOSED_INCOMPLETE",
+  "receiptVerdictReasons": [],
+  "finalComposedQualificationStatus": "INCOMPLETE",
+  "phaseStatuses": [
+    "MODEL_VERIFY_AUDIT:PASS:4",
+    "ORACLE_GENERATION:PASS:14",
+    "CORRESPONDENCE_WITNESS:PASS:5",
+    "ADVERSE:NOT_EXECUTED:0"
+  ],
+  "receiverParseError": null,
+  "receiverAcceptanceValid": false,
+  "receiverAcceptanceReasons": [
+    "COMPOSED_AGGREGATION_NOT_PASS:PHASE_NOT_PASS:ADVERSE:NOT_EXECUTED",
+    "FINAL_VERDICT_NOT_PASS:INCOMPLETE",
+    "FINAL_VERDICT_REASONS_PRESENT",
+    "RECEIPT_VERDICT_NOT_COMPOSED_PASS:COMPOSED_INCOMPLETE"
+  ],
+  "unexpectedReasons": [],
+  "independentObservations": {
+    "oracleBuildVerifiedCounts": {
+      "c6-measured": 2,
+      "c6-supplemental": 2,
+      "c7-f4": 6,
+      "c15-runtime": 1
+    },
+    "oracleBuildErrorCounts": {
+      "c6-measured": 0,
+      "c6-supplemental": 0,
+      "c7-f4": 0,
+      "c15-runtime": 0
+    },
+    "oracleRowLines": {
+      "c6-measured": 17,
+      "c6-supplemental": 12,
+      "c7-f4": 12,
+      "c15-runtime": 23
+    },
+    "correspondenceQRowsMet": 12,
+    "correspondenceQRowsUnmet": [],
+    "f4": {
+      "modelLevel": true,
+      "productionCaptureClaim": false,
+      "rowCount": 10,
+      "ids": [
+        "F4A-MATCH",
+        "F4B-REFUSED",
+        "F4B-DUPLICATE",
+        "F4C-FOREIGN-BIND",
+        "F4C-STALE-ACTIVATION",
+        "F4C-OUTCOME-MISMATCH",
+        "F4C-READBACK-MISMATCH",
+        "F4C-REVISION-MISMATCH",
+        "F4C-WRONG-CANDIDATE",
+        "F4D-ALREADY-OWNED"
+      ],
+      "rows": [
+        "F4ROW|id=F4A-MATCH|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:root|outcomeRev=2|readbackRev=2|credited=owner:root|attempted=true|admits=true",
+        "F4ROW|id=F4B-REFUSED|proposed=root|outcomeOwner=none|readbackOwner=none|outcomeRev=1|readbackRev=1|credited=none|attempted=true|admits=false",
+        "F4ROW|id=F4B-DUPLICATE|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:root|outcomeRev=2|readbackRev=2|credited=none|attempted=true|admits=false",
+        "F4ROW|id=F4C-FOREIGN-BIND|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:root|outcomeRev=2|readbackRev=2|credited=none|attempted=true|admits=false",
+        "F4ROW|id=F4C-STALE-ACTIVATION|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:root|outcomeRev=2|readbackRev=2|credited=none|attempted=true|admits=false",
+        "F4ROW|id=F4C-OUTCOME-MISMATCH|proposed=root|outcomeOwner=owner:spec-a|readbackOwner=owner:root|outcomeRev=2|readbackRev=2|credited=none|attempted=true|admits=false",
+        "F4ROW|id=F4C-READBACK-MISMATCH|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:spec-a|outcomeRev=2|readbackRev=2|credited=none|attempted=true|admits=false",
+        "F4ROW|id=F4C-REVISION-MISMATCH|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:root|outcomeRev=3|readbackRev=2|credited=none|attempted=true|admits=false",
+        "F4ROW|id=F4C-WRONG-CANDIDATE|proposed=spec-a|outcomeOwner=owner:spec-a|readbackOwner=owner:spec-a|outcomeRev=2|readbackRev=2|credited=none|attempted=true|admits=false",
+        "F4ROW|id=F4D-ALREADY-OWNED|proposed=root|outcomeOwner=owner:root|readbackOwner=owner:root|outcomeRev=2|readbackRev=2|credited=owner:root|attempted=true|admits=true"
+      ]
+    }
+  },
+  "acceptanceRefused": true,
+  "refusalIsAdverseOnly": true,
+  "registeredRosterEvidenceViewOk": true
+}
