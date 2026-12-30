@@ -3,8 +3,8 @@
   "rowsPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01/w1/rows-c4-w1.jsonl",
   "rowsSha256": "068bd0a5d3db0f395fbd57d61ae6d8781e78321b8d844c6726c05448d1a7185f",
   "subject": {
-    "head": "41200cbbc01ba5c43555438feb34adf5ea80f471",
-    "tree": "9e97ab0fa6a59978023737f366ff9c13afda5f0b",
+    "head": "4f7cccbe9721d772d3289cb4f8f85382b374701f",
+    "tree": "213d8005ea649ffd631154cbf643a33a3571e34e",
     "members": [
       {
         "path": "tools/formal-verification/verification/alm02c4.correspondence.manifest.json",
@@ -29,23 +29,23 @@
       },
       {
         "path": "tools/formal-verification/verification/alm02c4.trace-admission.ts",
-        "blob": "0021d95fc4f10e6d55000c85234830f893946524",
-        "blobSha256": "6e0b59a59229b8c9d840dbec86e76d01d506ad076f15294eba3f3a82ef1057a3",
-        "worktreeSha256": "6e0b59a59229b8c9d840dbec86e76d01d506ad076f15294eba3f3a82ef1057a3",
+        "blob": "f8cf19b4cae54b10184876897c015ea00bb9ef56",
+        "blobSha256": "56b5d712d8a476dee90c8291c3c1a54f0159ac1fcdb3cc1be9a9399c16cd3826",
+        "worktreeSha256": "56b5d712d8a476dee90c8291c3c1a54f0159ac1fcdb3cc1be9a9399c16cd3826",
         "bound": true
       },
       {
         "path": "tools/formal-verification/verification/alm02c4.relation-controls.ts",
-        "blob": "0868ec8169bfb311858f2de84d3e916a86a9b710",
-        "blobSha256": "6daba8c0aa06b578dddc1ff20569494d1e2e23c434891eaa1233b523cc308eff",
-        "worktreeSha256": "6daba8c0aa06b578dddc1ff20569494d1e2e23c434891eaa1233b523cc308eff",
+        "blob": "970a022222a1a0b3807447e408c885a8cea96730",
+        "blobSha256": "63b2acfbf0759f4ad798e7af1f0ec3950e803afe5849644eb79b32a749bff052",
+        "worktreeSha256": "63b2acfbf0759f4ad798e7af1f0ec3950e803afe5849644eb79b32a749bff052",
         "bound": true
       },
       {
         "path": "tools/formal-verification/verification/alm02c4.correspondence-runner.ts",
-        "blob": "df955422a38e390bce22f35b3e8263764ca076fb",
-        "blobSha256": "08cc9eba7235f6807f81eb6023b00c9c9db183a73f8731126e121314657abdab",
-        "worktreeSha256": "08cc9eba7235f6807f81eb6023b00c9c9db183a73f8731126e121314657abdab",
+        "blob": "b328577ea46aba8d6e86a14f4042c7e7468aaeef",
+        "blobSha256": "e842a0379daf3491c294b4bba20e148dc9cc55765c8a893ab3495b1084670c5e",
+        "worktreeSha256": "e842a0379daf3491c294b4bba20e148dc9cc55765c8a893ab3495b1084670c5e",
         "bound": true
       },
       {
@@ -101,7 +101,7 @@
   },
   "oracle": {
     "receipt": {
-      "invocationId": "25d5a752-15b7-46b0-bb34-83d2d5a23547",
+      "invocationId": "21613495-c707-4927-a969-28abfaebaa8e",
       "argv": [
         "dafny",
         "run",
@@ -184,12 +184,12 @@
   },
   "relation": {
     "receipt": {
-      "invocationId": "1dc022d8-910b-4bc3-8d03-98e0dcccea61",
+      "invocationId": "2d0ec339-5207-4643-abc0-83f37cbfa6d3",
       "argv": [
         "dafny",
         "run",
         "--target:py",
-        "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-Rdh50y/alm02c4-runner-zA4pOx/trace.dfy"
+        "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-uzmb4T/alm02c4-runner-2sbQZt/trace.dfy"
       ],
       "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
       "exit": 0,

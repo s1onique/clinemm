@@ -96,3 +96,17 @@ tools/formal-verification/verification/alm02c4.relation-controls.ts:generic-api-
 tools/formal-verification/verification/alm02c4.correspondence-runner.ts:generic-api-key:617
 # Reviewed false positive (gitleaks generic-api-key): ALM-02-C4 W5 Biome reformat shifted the line of an already-reviewed non-secret literal in an ACT-owned qualification tool. No credential, token or secret is present. Reviewed 2026-12-30.
 tools/formal-verification/verification/alm02c4.correspondence-runner.ts:generic-api-key:710
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C4 W4 correspondence receipt copy preserved from commit 772986eb; row keys only, no credential/token/secret present. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01/w4/correspondence-receipt-41200cbb.json:generic-api-key:121
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C4 W4 correspondence receipt copy preserved from commit 772986eb; row keys only, no credential/token/secret present. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01/w4/correspondence-receipt-41200cbb.json:generic-api-key:135
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C4 W4 correspondence receipt copy preserved from commit 772986eb; row keys only, no credential/token/secret present. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01/w4/correspondence-receipt-41200cbb.json:generic-api-key:204
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C4 W4 correspondence receipt copy preserved from commit 772986eb; row keys only, no credential/token/secret present. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01/w4/correspondence-receipt-41200cbb.json:generic-api-key:244
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C4 W4 correspondence receipt copy preserved from commit 772986eb; row keys only, no credential/token/secret present. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01/w4/correspondence-receipt-41200cbb.json:generic-api-key:334
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C4 W4 correspondence receipt copy preserved from commit 772986eb; row keys only, no credential/token/secret present. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01/w4/correspondence-receipt-41200cbb.json:generic-api-key:354
+# Reviewed false positive (gitleaks generic-api-key): ALM-02-C4 W4 correspondence receipt copy preserved from commit 772986eb; row keys only, no credential/token/secret present. Reviewed 2026-12-30.
+.factory/evidence/ACT-CLINEMM-ALM-02-C4-OBSERVED-TRACE-CORRESPONDENCE-AND-CANONICAL-HOST-QUALIFICATION-01/w4/correspondence-receipt-41200cbb.json:generic-api-key:384
