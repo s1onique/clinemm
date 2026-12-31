@@ -406,7 +406,10 @@ export const CASE_CONTRACT: readonly CaseContractEntry[] = [
 		caseKey: "C05.failureIsolated.perTarget",
 		outcomeLiterals: [],
 		outcomeFieldEqualities: [],
-		evidence: [ev("healthyTargetResult", "string", { equals: "success" })],
+		evidence: [
+			ev("healthyTargetResult", "string", { equals: "success" }),
+			ev("failingTargetResult", "string", { equals: "failure" }),
+		],
 		frozenProse: "healthy target still success",
 	},
 	// ---- C06 observation noninterference (F07) -----------------------------

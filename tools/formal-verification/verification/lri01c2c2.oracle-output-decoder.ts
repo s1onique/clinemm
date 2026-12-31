@@ -144,6 +144,13 @@ export function parseOracleOutput(
 			if (opensNested) {
 				current = { name: token.name, fields: [] }
 				nested.push(current)
+				// The compound token carries its FIRST nested field inline:
+				// `failing=result=failure` seeds the record with result=failure.
+				const inlineEq = token.raw.indexOf("=")
+				current.fields.push({
+					name: token.raw.slice(0, inlineEq),
+					raw: token.raw.slice(inlineEq + 1),
+				})
 				continue
 			}
 			if (current !== undefined) {
@@ -346,16 +353,31 @@ export function buildOracleExpectedRow(
 	binding: OracleExpectedSideBinding,
 ): CorrespondenceRow {
 	const frozen = frozenRowOf(roster, line.caseKey)
-	if (line.nested.length > 0) {
-		throw new CorrespondenceRefusal(
-			`oracle row ${line.caseKey}: the ACTUAL output carries the nested record(s) ${line.nested.map((record) => record.name).join(", ")}, which the frozen evidence vocabulary does not yet map — refusing rather than flattening them`,
-		)
-	}
 	const outcome: Record<string, unknown> = {}
 	const caseEvidence: Record<string, unknown> = {}
 	const declared = new Map(entry.evidence.map((spec) => [spec.key, spec]))
 	const required = requiredOutcomeFieldsOf(entry)
 	const consumed = new Set<string>()
+	// NESTED records: the frozen harness renders a multi-probe row as
+	// `<record>=result=<v>|...`. Each nested record is bound to the frozen
+	// case-evidence key `<record>TargetResult`, which the contract must DECLARE.
+	// A record whose binding is not declared is refused — never flattened.
+	for (const record of line.nested) {
+		const resultField = record.fields.find((field) => field.name === "result")
+		if (resultField === undefined) {
+			throw new CorrespondenceRefusal(
+				`oracle row ${line.caseKey}: nested record ${record.name} carries no result field`,
+			)
+		}
+		const key = `${record.name}TargetResult`
+		const spec = declared.get(key)
+		if (spec === undefined) {
+			throw new CorrespondenceRefusal(
+				`oracle row ${line.caseKey}: nested record ${record.name} has no declared frozen evidence binding (${key}) — refusing rather than flattening it`,
+			)
+		}
+		caseEvidence[key] = decodeEvidenceToken(key, resultField.raw, spec.type)
+	}
 	// F07 — the frozen harness renders the protected state as
 	// `task=<v>/approval=<v>/mutation=<v>` in the `before=`/`after=` tokens. Map
 	// them to the frozen closed outcome OBJECT fields. Each call builds a FRESH
