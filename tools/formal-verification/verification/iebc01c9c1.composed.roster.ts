@@ -14,8 +14,16 @@
  * DEVELOPMENT-ONLY, READ-ONLY. No mutation, no scheduler, no runtime dependency.
  */
 
+/**
+ * ACT-CLINEMM-IEBC-01-C9-C2 — the narrow, explicitly authorized transition of
+ * the existing IEBC composed-family owner to THIS act. The subject id, scope,
+ * receipt schema, entrypoint, phases and the 27/19/3 rosters are UNCHANGED;
+ * only the execution owner / confined evidence root moved. Prior C9-C1 never
+ * produced an accepted IEBC receipt, so no historical accepted read context
+ * exists (its w0/w1 evidence stays read-only custody).
+ */
 export const IEBC01_C9_COMPOSED_ACT_ID =
-	"ACT-CLINEMM-IEBC-01-C9-C1-AUTHORIZED-CHECKOUT-NATIVE-QUALIFICATION-AND-CURRENT-CLOSURE-01" as const;
+	"ACT-CLINEMM-IEBC-01-C9-C2-EXECUTABLE-CORRESPONDENCE-INTEGRITY-AND-NATIVE-CURRENT-CLOSURE-01" as const;
 
 /** Confined ACT-owned evidence root the invocation root must stay inside. */
 export const IEBC01_C9_COMPOSED_EVIDENCE_ROOT = `.factory/evidence/${IEBC01_C9_COMPOSED_ACT_ID}` as const;

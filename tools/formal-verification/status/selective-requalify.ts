@@ -313,15 +313,20 @@ export const SELECTIVE_TWL01_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01";
 
 /**
- * ACT-CLINEMM-IEBC-01-C9-C1 — the IEBC composed family ACT-owned evidence root.
+ * ACT-CLINEMM-IEBC-01-C9-C2 — the IEBC composed family ACT-owned evidence root.
  * Admitted as the exact confined composed destination so THIS act's genuine
  * selective composed qualification of the `iebc01.c9.composed` subject writes
  * ONLY into its own newly created episodic root. Every sealed historical root
  * remains READ-ONLY custody: this act writes ONLY inside its own root, never
  * inside an older one and never through a wildcard.
+ *
+ * ACT-CLINEMM-IEBC-01-C9-C2 — NARROW transition: the predecessor C9-C1 root is
+ * no longer a fresh write destination (it never produced an accepted IEBC
+ * receipt). The admitted root MOVES to this act's own root; nothing else in
+ * the allow-list changes.
  */
 export const SELECTIVE_IEBC01_C9_EVIDENCE_ROOT =
-	".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C1-AUTHORIZED-CHECKOUT-NATIVE-QUALIFICATION-AND-CURRENT-CLOSURE-01";
+	".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C2-EXECUTABLE-CORRESPONDENCE-INTEGRITY-AND-NATIVE-CURRENT-CLOSURE-01";
 
 export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_ACT_EVIDENCE_ROOT,
