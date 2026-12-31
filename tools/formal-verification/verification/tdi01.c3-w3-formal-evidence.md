@@ -67,8 +67,21 @@ observed identity.
 
 ## Exact executed command and result
 
-Effective verifier: `dafny` /run/current-system/sw/bin/dafny, `dafny --version` = **4.11.0**
-(matches the flake pin in `tools/formal-verification/flake.nix`: `pkgs.dafny`).
+Effective toolchain observed in this host:
+
+    dafny --version                      -> 4.11.0
+    (dafny -> /nix/store/hjbzcay8rlj69la10j51x1yz37cipgnv-Dafny-4.11.0/bin/Dafny)
+    nix-store -q --references <dafny>    -> /nix/store/3zr28jvx0x53785am0q4v7xj6y09rprj-z3-4.16.0
+    /nix/store/3zr28...-z3-4.16.0/bin/z3 --version -> Z3 version 4.16.0 - 64 bit
+    /opt/homebrew/bin/node --version     -> v26.0.0
+
+Dafny 4.11.0 and Z3 4.16.0 match the pins in
+`tools/formal-verification/flake.nix` (`pkgs.dafny`, `pkgs.z3`): the Dafny
+package declares the pinned Z3-4.16.0 as its solver dependency, so the
+effective SMT solver IS the pinned one. Node was the host's
+`/opt/homebrew/bin/node` v26.0.0 — NOT the flake's `nodejs_22` pin (the pinned
+devShell could not be built; see limits). The TDI verification itself runs
+purely on `dafny verify` and does NOT depend on Node.
 
     cd tools/formal-verification/verification \
       && dafny verify tdi01.toolchain-dependency-injection.dfy
