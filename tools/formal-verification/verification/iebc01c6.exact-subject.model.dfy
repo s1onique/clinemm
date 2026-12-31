@@ -1,0 +1,309 @@
+/*
+ * ACT-CLINEMM-IEBC-01-C6 — canonical C6 successor model of the incident budget
+ * authority and the durable quota truth.
+ *
+ * Provenance: this model INCLUDES the historical C3 model verbatim (it is not a
+ * divergent fork) and extends it with the LANDED C4 policy classification and
+ * the LANDED C5 durable-quota contract that the C6 entry production source
+ * actually implements.
+ *
+ *   F01 (C4 extension)  unset => 8 MiB DEFAULT; invalid => 8 MiB INVALID_DEFAULT
+ *                       with a bounded reason; canonical 2..8 => OPERATOR_
+ *                       ENVIRONMENT. Numerically equal values MUST still carry
+ *                       DIFFERENT classification (invalid "08" vs valid "8").
+ *   F04 (C5 extension)  a MEASURED index entry is trusted ONLY when it is
+ *                       re-verified against the real primary document bound to
+ *                       its identity and revision, at the ACTUAL persisted byte
+ *                       length; an older / missing / mismatched / unmeasured
+ *                       entry is NOT exact; an UNKNOWN inventory is NEVER
+ *                       laundered into an exact one by a later write; exactness
+ *                       is realizable on a healthy store.
+ *
+ * Source correspondence (frozen entry production source):
+ *   apps/vscode/src/sdk/incident-budget-policy.ts        (F01 resolution)
+ *   apps/vscode/src/sdk/automatic-incident-persistence.ts (F04 updateIndex /
+ *     measurement / retention / index publication)
+ *   apps/vscode/src/sdk/manual-incident-capture.ts        (F02/F03)
+ *   apps/vscode/src/sdk/automatic-incident-export.ts      (F06)
+ *
+ * ABSTRACTION BOUNDARY: serialized size is modelled as an integer cost that
+ * depends on content and loss metadata (C3), and durable measurement as an
+ * integer bound to (identity, revision). The model does NOT prove JSON, ZIP or
+ * filesystem internals and does NOT prove OS-level atomicity.
+ */
+
+include "../../../.factory/evidence/ACT-CLINEMM-IEBC-01-C3-EXACT-BUDGET-AUTHORITY-AND-FORMAL-QUALIFICATION-CLOSURE-01/w4/iebc01c3.model.dfy"
+
+module IEBC01C6 {
+
+  import opened IEBC01C3
+
+  // ------------------------------------------------------------------
+  // F01 (C4) — policy classification, not merely a numeric capacity
+  // ------------------------------------------------------------------
+
+  /** The C4 default is EIGHT MiB. */
+  const DefaultMib: int := 8
+
+  datatype ConfigInput = Absent | Present(raw: seq<char>)
+
+  datatype Classification =
+    | AbsentDefault8
+    | InvalidDefaultEight(reason: string)
+    | ExplicitOperatorEnvironment
+
+  function IsCanonicalDomain(raw: seq<char>): bool {
+    IsCanonicalDigits(raw) && |raw| == 1 && '2' <= raw[0] <= '8'
+  }
+
+  /** Classification is OBSERVABLE and independent of the numeric capacity. */
+  function Classify(input: ConfigInput): Classification {
+    match input
+    case Absent => AbsentDefault8
+    case Present(raw) =>
+      if IsCanonicalDomain(raw) then ExplicitOperatorEnvironment
+      else InvalidDefaultEight("not a canonical 2..8 MiB value")
+  }
+
+  /** The resolved capacity in MiB under the LANDED C4 contract. */
+  function ResolvedMib(input: ConfigInput): int {
+    match input
+    case Absent => DefaultMib
+    case Present(raw) =>
+      if IsCanonicalDomain(raw) then raw[0] as int - '0' as int else DefaultMib
+  }
+
+  lemma AbsentIsDefaultEight()
+    ensures Classify(Absent) == AbsentDefault8
+    ensures ResolvedMib(Absent) == 8
+  {}
+
+  lemma CanonicalIsOperatorEnvironment(m: int)
+    requires MinMib <= m <= MaxMib
+    ensures Classify(Present(['0' + m as char])) == ExplicitOperatorEnvironment
+    ensures ResolvedMib(Present(['0' + m as char])) == m
+  {}
+
+  /**
+   * THE CLASSIFICATION DISCRIMINATOR (M01 class): invalid "08" and valid "8"
+   * resolve to the SAME numeric capacity, yet they MUST NOT be classified the
+   * same. A capacity-only model would hide this defect.
+   */
+  lemma LeadingZeroInvalidVersusValidEight()
+    ensures ResolvedMib(Present(['0', '8'])) == ResolvedMib(Present(['8']))
+    ensures ResolvedMib(Present(['8'])) == 8
+    ensures Classify(Present(['8'])) == ExplicitOperatorEnvironment
+    ensures Classify(Present(['0', '8'])) == InvalidDefaultEight("not a canonical 2..8 MiB value")
+    ensures Classify(Present(['0', '8'])) != Classify(Present(['8']))
+  {}
+
+  /** Any non-canonical token is INVALID_DEFAULT and still bounded by the default. */
+  lemma NonCanonicalIsInvalidDefault(raw: seq<char>)
+    requires !IsCanonicalDomain(raw)
+    ensures Classify(Present(raw)) == InvalidDefaultEight("not a canonical 2..8 MiB value")
+    ensures ResolvedMib(Present(raw)) == 8
+  {}
+
+  /** The resolved classification always lands inside the frozen domain. */
+  lemma ClassifiedPolicyBounded(input: ConfigInput)
+    ensures ValidMib(ResolvedMib(input))
+    ensures PolicyForMib(ResolvedMib(input)).perIncidentBytes <= MaxMib * MiB
+    ensures PolicyForMib(ResolvedMib(input)).perIncidentBytes >= MinMib * MiB
+  {
+    PolicyBounds(ResolvedMib(input));
+  }
+
+  /** The frozen ceilings at the C4 default: P = 8 MiB, A = E = 4P = 32 MiB. */
+  lemma DefaultCeilings()
+    ensures PolicyForMib(DefaultMib).perIncidentBytes == 8388608
+    ensures PolicyForMib(DefaultMib).aggregateRetainedBytes == 33554432
+    ensures PolicyForMib(DefaultMib).exportMemberBytes == 33554432
+    ensures PolicyForMib(DefaultMib).retainedCount == 4
+  {}
+
+  /** An explicit 2 MiB operator environment still floors the aggregate at 12 MiB. */
+  lemma ExplicitTwoFloor()
+    ensures PolicyForMib(2).perIncidentBytes == 2097152
+    ensures PolicyForMib(2).aggregateRetainedBytes == 12582912
+    ensures Classify(Present(['2'])) == ExplicitOperatorEnvironment
+  {}
+
+  // ------------------------------------------------------------------
+  // F04 (C5) — durable quota truth: measured, identity-bound, current
+  // ------------------------------------------------------------------
+
+  datatype Measured = Measured | Unmeasured
+
+  datatype QuotaEntry = QuotaEntry(
+    qid: int,
+    indexRevision: int,
+    indexBytes: int,
+    measurement: Measured)
+
+  /** The REAL primary document as independently observed on disk. */
+  datatype PrimaryDoc = PrimaryDoc(
+    pid: int,
+    revision: int,
+    bytes: int,
+    present: bool)
+
+  datatype Verdict = Verified(bytes: int) | Unverifiable
+
+  function PrimaryOf(ps: seq<PrimaryDoc>, id: int): PrimaryDoc {
+    if |ps| == 0 then PrimaryDoc(id, 0, 0, false)
+    else if ps[0].pid == id then ps[0]
+    else PrimaryOf(ps[1..], id)
+  }
+
+  /**
+   * Fresh measurement of ONE entry against the REAL primary document.
+   *
+   * The stored `MEASURED` flag is NEVER trusted on its own: the verdict binds
+   * the observed identity and revision and returns the ACTUAL persisted byte
+   * length, never the stale recorded number.
+   */
+  function Verify(e: QuotaEntry, p: PrimaryDoc): Verdict {
+    if !p.present then Unverifiable
+    else if p.pid != e.qid then Unverifiable
+    else if p.revision < e.indexRevision then Unverifiable
+    else Verified(p.bytes)
+  }
+
+  function AllVerified(es: seq<QuotaEntry>, ps: seq<PrimaryDoc>, i: int): bool
+    requires 0 <= i <= |es|
+    decreases |es| - i
+  {
+    if i == |es| then true
+    else Verify(es[i], PrimaryOf(ps, es[i].qid)).Verified? && AllVerified(es, ps, i + 1)
+  }
+
+  function VerifiedSum(es: seq<QuotaEntry>, ps: seq<PrimaryDoc>, i: int): int
+    requires 0 <= i <= |es|
+    decreases |es| - i
+  {
+    if i == |es| then 0
+    else
+      (if Verify(es[i], PrimaryOf(ps, es[i].qid)).Verified? then Verify(es[i], PrimaryOf(ps, es[i].qid)).bytes else 0) +
+      VerifiedSum(es, ps, i + 1)
+  }
+
+  datatype StoreState = StoreState(
+    entries: seq<QuotaEntry>,
+    primaries: seq<PrimaryDoc>,
+    inventoryKnown: bool,
+    evictionSucceeded: bool)
+
+  /** An EXACT receipt requires a KNOWN COMPLETE roster of VERIFIED documents. */
+  function ReceiptExact(s: StoreState, count: int, aggregate: int): bool {
+    s.inventoryKnown &&
+      s.evictionSucceeded &&
+      |s.entries| <= count &&
+      AllVerified(s.entries, s.primaries, 0) &&
+      VerifiedSum(s.entries, s.primaries, 0) <= aggregate
+  }
+
+  /** P0-1: a NEWER same-identity revision is promoted at the ACTUAL byte length. */
+  lemma StaleMeasuredRevisionIsNotTrusted(e: QuotaEntry, p: PrimaryDoc)
+    requires p.present
+    requires p.pid == e.qid
+    requires p.revision >= e.indexRevision
+    requires p.bytes != e.indexBytes
+    ensures Verify(e, p) == Verified(p.bytes)
+    ensures Verify(e, p) != Verified(e.indexBytes)
+  {}
+
+  /** An OLDER revision on disk is not a valid measurement of the entry. */
+  lemma OlderRevisionIsUnverifiable(e: QuotaEntry, p: PrimaryDoc)
+    requires p.present
+    requires p.revision < e.indexRevision
+    ensures Verify(e, p) == Unverifiable
+  {}
+
+  /** A document claiming ANOTHER identity is not this entry's measurement. */
+  lemma ForeignIdentityIsUnverifiable(e: QuotaEntry, p: PrimaryDoc)
+    requires p.present
+    requires p.pid != e.qid
+    ensures Verify(e, p) == Unverifiable
+  {}
+
+  /** A MISSING primary document is unverifiable — never a silent zero. */
+  lemma MissingPrimaryIsUnverifiable(e: QuotaEntry, p: PrimaryDoc)
+    requires !p.present
+    ensures Verify(e, p) == Unverifiable
+  {}
+
+  lemma AllVerifiedImpliesLayerVerified(es: seq<QuotaEntry>, ps: seq<PrimaryDoc>, i: int, j: int)
+    requires 0 <= i <= j < |es|
+    requires AllVerified(es, ps, i)
+    ensures Verify(es[j], PrimaryOf(ps, es[j].qid)).Verified?
+    decreases j - i
+  {
+    if i == j {
+      assert Verify(es[j], PrimaryOf(ps, es[j].qid)).Verified?;
+    } else {
+      assert Verify(es[i], PrimaryOf(ps, es[i].qid)).Verified?;
+      AllVerifiedImpliesLayerVerified(es, ps, i + 1, j);
+    }
+  }
+
+  /** P0-2: ONE unverifiable retained entry forbids an exact receipt. */
+  lemma UnverifiableEntryForbidsExactness(s: StoreState, layer: int, count: int, aggregate: int)
+    requires 0 <= layer < |s.entries|
+    requires Verify(s.entries[layer], PrimaryOf(s.primaries, s.entries[layer].qid)) == Unverifiable
+    ensures !AllVerified(s.entries, s.primaries, 0)
+    ensures !ReceiptExact(s, count, aggregate)
+  {
+    if AllVerified(s.entries, s.primaries, 0) {
+      AllVerifiedImpliesLayerVerified(s.entries, s.primaries, 0, layer);
+    }
+  }
+
+  /** One ordinary write. It NEVER launders an UNKNOWN inventory into a known one. */
+  function Persist(s: StoreState, arriving: QuotaEntry, arrivingPrimary: PrimaryDoc): StoreState {
+    StoreState(s.entries + [arriving], s.primaries + [arrivingPrimary], s.inventoryKnown, s.evictionSucceeded)
+  }
+
+  /** P0-3: inventory uncertainty is CONSERVED across ordinary writes. */
+  lemma UnknownInventorySurvivesWrite(s: StoreState, arriving: QuotaEntry, p: PrimaryDoc, count: int, aggregate: int)
+    requires !s.inventoryKnown
+    ensures !Persist(s, arriving, p).inventoryKnown
+    ensures !ReceiptExact(Persist(s, arriving, p), count, aggregate)
+  {}
+
+  /** A second / repeated write does not recover a lost inventory on its own. */
+  lemma UnknownInventorySurvivesRepeatedWrites(
+    s: StoreState,
+    a: QuotaEntry,
+    pa: PrimaryDoc,
+    b: QuotaEntry,
+    pb: PrimaryDoc,
+    count: int,
+    aggregate: int)
+    requires !s.inventoryKnown
+    ensures !ReceiptExact(Persist(Persist(s, a, pa), b, pb), count, aggregate)
+  {}
+
+  /** EXACTNESS IS REALIZABLE: a healthy fully-verified roster admits an exact receipt. */
+  lemma ExactnessIsRealizable(bytes: int, aggregate: int, count: int)
+    requires 0 <= bytes <= aggregate
+    requires count >= 1
+    ensures ReceiptExact(
+      StoreState([QuotaEntry(0, 1, bytes, Measured)], [PrimaryDoc(0, 1, bytes, true)], true, true), count,
+      aggregate)
+  {}
+
+  /** A legitimate singleton under the C4 ceilings always fits the aggregate bound. */
+  lemma SingletonFitsDefaultCeilings(bytes: int)
+    requires 0 <= bytes <= PolicyForMib(DefaultMib).perIncidentBytes
+    ensures ReceiptExact(
+      StoreState([QuotaEntry(0, 1, bytes, Measured)], [PrimaryDoc(0, 1, bytes, true)], true, true),
+      PolicyForMib(DefaultMib).retainedCount,
+      PolicyForMib(DefaultMib).aggregateRetainedBytes)
+  {}
+
+  /** A failed eviction forbids an exact receipt even over a verified roster. */
+  lemma FailedEvictionForbidsExactness(s: StoreState, count: int, aggregate: int)
+    requires !s.evictionSucceeded
+    ensures !ReceiptExact(s, count, aggregate)
+  {}
+}
