@@ -21,28 +21,14 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join, relative, resolve, sep } from "node:path";
+import { KERNELS } from "../gate/kernels.ts";
 import {
-	FixtureSnapshot,
-	GitSnapshot,
-	SUPPRESSED_OBSERVER,
-	evaluateStatus,
-	composedEvidenceView,
-	composedInvocationRootReason,
-	composedProvenance,
-	loadAcceptedReceiptIndex,
-	parseCanonicalArtifactReceipt,
-	parseGateKernelReceipt,
-	sha256Hex,
-	inputClosureFingerprint,
-	type AcceptedReceiptEntry,
-	type AcceptedReceiptIndex,
-	type ReceiptSelection,
-	type Snapshot,
-	type SnapshotOverride,
-	type StatusReport,
-	type SubjectObservation,
-	type TypedReason,
-} from "./freshness-status.ts";
+	IWAD01_COMPOSED_BINDING_KIND,
+	IWAD01_TRANSPORT_EVIDENCE_ROOT,
+	IWAD01_TRANSPORT_EVIDENCE_ROOT_ENV,
+	IWAD01_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+	IWAD01_TRANSPORT_EXECUTION_OWNER_ENV,
+} from "../verification/iwad01.composed.campaign.ts";
 import {
 	SDT02_COMPOSED_BINDING_KIND,
 	SDT02_TRANSPORT_EVIDENCE_ROOT,
@@ -56,23 +42,14 @@ import {
 	SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 	SDT05_TRANSPORT_EXECUTION_OWNER_ENV,
 } from "../verification/sdt05.composed.campaign.ts";
+import { buildCanonicalObservation } from "./canonical-artifact-binding.ts";
 import {
 	COMPOSED_PROOF_FAMILY_ADAPTERS,
+	type ComposedProofParseOutcome,
 	composedProofClosureMatches,
 	composedProofFamilyFor,
 	isComposedProofBindingKind,
-	type ComposedProofParseOutcome,
 } from "./composed-proof-family.ts";
-import { SDT05_COMPOSED_BINDING_KIND } from "./sdt05.composed.receipt.ts";
-import {
-	IWAD01_COMPOSED_BINDING_KIND,
-	IWAD01_TRANSPORT_EVIDENCE_ROOT,
-	IWAD01_TRANSPORT_EVIDENCE_ROOT_ENV,
-	IWAD01_TRANSPORT_EXECUTION_OWNER_ACT_ID,
-	IWAD01_TRANSPORT_EXECUTION_OWNER_ENV,
-} from "../verification/iwad01.composed.campaign.ts";
-import { KERNELS } from "../gate/kernels.ts";
-import { buildCanonicalObservation } from "./canonical-artifact-binding.ts";
 import {
 	ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH,
 	parseExternalDependencyCommitment,
@@ -80,41 +57,65 @@ import {
 	verifyResolverCorrespondence,
 } from "./external-dependency-commitment.ts";
 import {
+	type AcceptedReceiptEntry,
+	type AcceptedReceiptIndex,
+	composedEvidenceView,
+	composedInvocationRootReason,
+	composedProvenance,
+	evaluateStatus,
+	FixtureSnapshot,
+	GitSnapshot,
+	inputClosureFingerprint,
+	loadAcceptedReceiptIndex,
+	parseCanonicalArtifactReceipt,
+	parseGateKernelReceipt,
+	type ReceiptSelection,
+	type Snapshot,
+	type SnapshotOverride,
+	type StatusReport,
+	SUPPRESSED_OBSERVER,
+	type SubjectObservation,
+	sha256Hex,
+	type TypedReason,
+} from "./freshness-status.ts";
+import {
 	ACCEPTED_RECEIPT_INDEX_PATH,
 	ACCEPTED_RECEIPT_INDEX_SCHEMA,
+	buildRegistrations,
+	type CanonicalCompiledArtifactBinding,
 	ESPC02_CANONICAL_SCOPE,
 	ESPC02_COMPOSED_ENTRYPOINT,
 	ESPC02_COMPOSED_REQUIRED_INPUTS,
 	ESPC02_REQUIRED_PHASE_SCOPES,
 	ESPC02_SUBJECT_ID,
+	type EspcComposedProofReceiptBinding,
 	GATE_FLAKE_LOCK_PATH,
 	GATE_PINNED_DAFNY_VERSION,
 	GATE_PINNED_NODE_MAJOR,
 	GATE_PINNED_SOLVER_VERSION,
 	GATE_QUALIFY_ENTRY,
-	SDT05_CANONICAL_SCOPE,
-	SDT05_COMPOSED_ENTRYPOINT,
-	SDT05_SUBJECT_ID,
-	SDT02_CANONICAL_SCOPE,
-	SDT02_COMPOSED_ENTRYPOINT,
-	SDT02_SUBJECT_ID,
+	type GateKernelBinding,
 	IWAD01_CANONICAL_SCOPE,
 	IWAD01_COMPOSED_ENTRYPOINT,
 	IWAD01_SUBJECT_ID,
+	type Registration,
+	SDT02_CANONICAL_SCOPE,
+	SDT02_COMPOSED_ENTRYPOINT,
+	SDT02_SUBJECT_ID,
+	SDT05_CANONICAL_SCOPE,
+	SDT05_COMPOSED_ENTRYPOINT,
+	SDT05_SUBJECT_ID,
 	VTK10_CANONICAL_EVIDENCE_ROOT,
 	VTK10_CANONICAL_REPOSITORY_ENTRYPOINT,
 	VTK10_CANONICAL_SCOPE,
 	VTK10_CANONICAL_SUBJECT_ID,
-	buildRegistrations,
-	type CanonicalCompiledArtifactBinding,
-	type EspcComposedProofReceiptBinding,
-	type GateKernelBinding,
-	type Registration,
 } from "./registrations.ts";
+import { SDT05_COMPOSED_BINDING_KIND } from "./sdt05.composed.receipt.ts";
 
 export const SELECTIVE_SCHEMA = "cq03-selective-requalification-v1";
 export const SELECTIVE_POLICY_VERSION = "cq03-selective-policy-v1";
-export const SELECTIVE_ACCEPTED_BY_ACT = "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION";
+export const SELECTIVE_ACCEPTED_BY_ACT =
+	"ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION";
 
 /**
  * F2 — the designated ACT-owned evidence root for successor receipts. Every
@@ -299,6 +300,18 @@ export const SELECTIVE_CQ06_C4_C3_C2_EVIDENCE_ROOT =
 export const SELECTIVE_CQ06_C4_C3_C3_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-CQ-06-C4-C3-C3-SDT02-SDT05-INTEGRATED-DRIFT-RENEWAL-AND-ELEVEN-SUBJECT-ACTIVATION-01";
 
+/**
+ * ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01 (TL01)
+ * — the TL01 ACT-owned evidence root. Admitted as the exact confined composed
+ * destination so THIS act's genuine selective composed qualification of the
+ * TL01 terminal-liveness-and-qualification-admission subject writes ONLY into
+ * its own newly created episodic root. Every sealed historical root remains
+ * READ-ONLY custody: this act writes ONLY inside its own root, never inside an
+ * older one and never through a wildcard.
+ */
+export const SELECTIVE_TWL01_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01";
+
 export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_ACT_EVIDENCE_ROOT,
 	VTK10_CANONICAL_EVIDENCE_ROOT,
@@ -313,6 +326,7 @@ export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_CQ06_C4_C3_C2_EVIDENCE_ROOT,
 	SELECTIVE_CQ06_C4_C3_C3_EVIDENCE_ROOT,
 	SELECTIVE_IWAD01_TRANSPORT_EVIDENCE_ROOT,
+	SELECTIVE_TWL01_EVIDENCE_ROOT,
 ] as const;
 
 /**
@@ -404,7 +418,8 @@ export function supportedRouteRoster(
 	for (const reg of registrations) {
 		if (reg.kind !== "GATE_KERNEL") continue;
 		const binding = reg.binding;
-		if (binding === null || binding.kind !== "gate-canonical-receipt-json") continue;
+		if (binding === null || binding.kind !== "gate-canonical-receipt-json")
+			continue;
 		if (!hasCompleteRequiredInputClosure(binding)) continue;
 		const prefix = "vtk-kernel.";
 		if (!reg.subjectId.startsWith(prefix)) continue;
@@ -425,7 +440,8 @@ export function supportedRouteRoster(
 	for (const reg of registrations) {
 		if (reg.subjectId !== VTK10_SUBJECT_ID) continue;
 		const binding = reg.binding;
-		if (binding === null || binding.kind !== "canonical-compiled-artifact") continue;
+		if (binding === null || binding.kind !== "canonical-compiled-artifact")
+			continue;
 		if (binding.requiredInputs.length === 0) continue;
 		if (binding.qualificationScope !== reg.declaredScope) continue;
 		out.push({
@@ -480,7 +496,10 @@ function hasCompleteComposedClosure(
 	binding: NonNullable<Registration["binding"]>,
 ): boolean {
 	if (!isComposedProofBindingKind(binding.kind)) return false;
-	return composedProofClosureMatches(reg, binding as unknown as Parameters<typeof composedProofClosureMatches>[1]);
+	return composedProofClosureMatches(
+		reg,
+		binding as unknown as Parameters<typeof composedProofClosureMatches>[1],
+	);
 }
 
 /** The closure must declare the lockfile, both runners and the proof subjects. */
@@ -504,10 +523,16 @@ export function unsupportedClassReason(reg: Registration): TypedReason | null {
 	if (reg.kind === "GATE_KERNEL") {
 		const b = reg.binding;
 		if (b === null || b.kind !== "gate-canonical-receipt-json") {
-			return { code: "UNSUPPORTED_ROUTE_UNKNOWN_BINDING", detail: reg.subjectId };
+			return {
+				code: "UNSUPPORTED_ROUTE_UNKNOWN_BINDING",
+				detail: reg.subjectId,
+			};
 		}
 		if (!hasCompleteRequiredInputClosure(b)) {
-			return { code: "UNSUPPORTED_REQUIRED_INPUT_CLOSURE_INCOMPLETE", detail: reg.subjectId };
+			return {
+				code: "UNSUPPORTED_REQUIRED_INPUT_CLOSURE_INCOMPLETE",
+				detail: reg.subjectId,
+			};
 		}
 		return null;
 	}
@@ -520,8 +545,14 @@ export function unsupportedClassReason(reg: Registration): TypedReason | null {
 	if (reg.kind === "ACT_LOCAL_QUALIFICATION") {
 		const b = reg.binding;
 		if (b !== null && b.kind === "canonical-compiled-artifact") {
-			if (b.requiredInputs.length === 0 || b.qualificationScope !== reg.declaredScope) {
-				return { code: "UNSUPPORTED_REQUIRED_INPUT_CLOSURE_INCOMPLETE", detail: reg.subjectId };
+			if (
+				b.requiredInputs.length === 0 ||
+				b.qualificationScope !== reg.declaredScope
+			) {
+				return {
+					code: "UNSUPPORTED_REQUIRED_INPUT_CLOSURE_INCOMPLETE",
+					detail: reg.subjectId,
+				};
 			}
 			return null;
 		}
@@ -529,7 +560,10 @@ export function unsupportedClassReason(reg: Registration): TypedReason | null {
 			// ACT-CLINEMM-CQ-06-C3-C2 — the SAME closure contract for BOTH known
 			// composed families, dispatched by the registered binding discriminator.
 			if (!hasCompleteComposedClosure(reg, b)) {
-				return { code: "UNSUPPORTED_REQUIRED_INPUT_CLOSURE_INCOMPLETE", detail: reg.subjectId };
+				return {
+					code: "UNSUPPORTED_REQUIRED_INPUT_CLOSURE_INCOMPLETE",
+					detail: reg.subjectId,
+				};
 			}
 			return null;
 		}
@@ -665,12 +699,25 @@ function admitsUnavailableHistoricalSubject(
 	observation: SubjectObservation,
 	reg: Registration | null,
 ): boolean {
-	if (observation.subjectId !== RENEWAL_BUDGET_FRESH_CANDIDATE_ADMISSION.subjectId) return false;
-	if (observation.applicability.scope !== RENEWAL_BUDGET_FRESH_CANDIDATE_ADMISSION.scope) return false;
+	if (
+		observation.subjectId !== RENEWAL_BUDGET_FRESH_CANDIDATE_ADMISSION.subjectId
+	)
+		return false;
+	if (
+		observation.applicability.scope !==
+		RENEWAL_BUDGET_FRESH_CANDIDATE_ADMISSION.scope
+	)
+		return false;
 	if (reg === null) return false;
-	if (reg.subjectId !== RENEWAL_BUDGET_FRESH_CANDIDATE_ADMISSION.subjectId) return false;
-	if (reg.declaredScope !== RENEWAL_BUDGET_FRESH_CANDIDATE_ADMISSION.scope) return false;
-	if (reg.binding === null || reg.binding.kind !== "gate-canonical-receipt-json") return false;
+	if (reg.subjectId !== RENEWAL_BUDGET_FRESH_CANDIDATE_ADMISSION.subjectId)
+		return false;
+	if (reg.declaredScope !== RENEWAL_BUDGET_FRESH_CANDIDATE_ADMISSION.scope)
+		return false;
+	if (
+		reg.binding === null ||
+		reg.binding.kind !== "gate-canonical-receipt-json"
+	)
+		return false;
 	return true;
 }
 
@@ -725,28 +772,54 @@ function admitsBindingRepairSupersession(
 	observation: SubjectObservation,
 	reg: Registration | null,
 ): boolean {
-	if (observation.subjectId !== RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.subjectId) return false;
-	if (observation.applicability.scope !== RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.scope) {
+	if (
+		observation.subjectId !==
+		RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.subjectId
+	)
+		return false;
+	if (
+		observation.applicability.scope !==
+		RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.scope
+	) {
 		return false;
 	}
 	if (reg === null) return false;
-	if (reg.subjectId !== RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.subjectId) return false;
-	if (reg.declaredScope !== RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.scope) return false;
-	if (reg.binding === null || reg.binding.kind !== "gate-canonical-receipt-json") return false;
+	if (reg.subjectId !== RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.subjectId)
+		return false;
+	if (reg.declaredScope !== RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.scope)
+		return false;
+	if (
+		reg.binding === null ||
+		reg.binding.kind !== "gate-canonical-receipt-json"
+	)
+		return false;
 	const selection = observation.baseline.selection;
 	if (selection.source !== "REFUSED") return false;
-	if (selection.acceptanceId !== RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.incumbentAcceptanceId) {
+	if (
+		selection.acceptanceId !==
+		RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.incumbentAcceptanceId
+	) {
 		return false;
 	}
 	if (selection.reasons.length !== 1) return false;
-	if (selection.reasons[0]?.code !== "ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE") return false;
+	if (
+		selection.reasons[0]?.code !== "ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE"
+	)
+		return false;
 	const changed = observation.sourceFreshness.changed;
 	if (changed.length === 0) return false;
-	if (!changed.every((p) => p === RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.repairedGateRunner)) {
+	if (
+		!changed.every(
+			(p) =>
+				p === RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.repairedGateRunner,
+		)
+	) {
 		return false;
 	}
 	const unrecorded = [...observation.sourceFreshness.unrecordedRequired].sort();
-	const expected = [...RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.unrecordedRequiredInputs].sort();
+	const expected = [
+		...RENEWAL_BUDGET_BINDING_REPAIR_SUPERSESSION.unrecordedRequiredInputs,
+	].sort();
 	if (unrecorded.length !== expected.length) return false;
 	return unrecorded.every((p, i) => p === expected[i]);
 }
@@ -955,7 +1028,8 @@ function admitsFirstComposedCandidate(
 ): boolean {
 	if (reg === null) return false;
 	const binding = reg.binding;
-	if (binding === null || !isComposedProofBindingKind(binding.kind)) return false;
+	if (binding === null || !isComposedProofBindingKind(binding.kind))
+		return false;
 	const family = composedProofFamilyFor(binding.kind);
 	if (family === null) return false;
 	if (observation.subjectId !== family.subjectId) return false;
@@ -967,7 +1041,8 @@ function admitsFirstComposedCandidate(
 	const selection = observation.baseline.selection;
 	if (selection.source !== "REFUSED") return false;
 	return (
-		selection.reasons.length === 1 && selection.reasons[0]?.code === family.notIndexedReasonCode
+		selection.reasons.length === 1 &&
+		selection.reasons[0]?.code === family.notIndexedReasonCode
 	);
 }
 
@@ -1012,11 +1087,14 @@ const EDITOR_AUTO_APPROVAL_SUPERSESSION_ADMISSION = {
 		qualificationScope: "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
 		requestedScope: "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
 		acceptanceState: "ACCEPTED",
-		acceptedByAct: "ACT-CLINEMM-VTK-CQ-02-C1-FRESHNESS-AUTHORITY-INTEGRITY-CLOSURE",
+		acceptedByAct:
+			"ACT-CLINEMM-VTK-CQ-02-C1-FRESHNESS-AUTHORITY-INTEGRITY-CLOSURE",
 		receiptPath:
 			".factory/evidence/ACT-CLINEMM-VTK-CQ-02-C1-FRESHNESS-AUTHORITY-INTEGRITY-CLOSURE/w3/qualify-receipt.json",
-		receiptSha256: "b66afb3e1ee0a1d99701f0427df5bcacd8ba372c6bd15d0c60f8b8c7234d43ef",
-		inputFingerprint: "aad2360292ed390ba0aeba0a7b56f0af953b3547360f088b1af2cf092bfa30b0",
+		receiptSha256:
+			"b66afb3e1ee0a1d99701f0427df5bcacd8ba372c6bd15d0c60f8b8c7234d43ef",
+		inputFingerprint:
+			"aad2360292ed390ba0aeba0a7b56f0af953b3547360f088b1af2cf092bfa30b0",
 		qualifiedSubjectCommit: "56ed97478cfc0a2a56cb1973c44075e720e795a1",
 		qualifiedSubjectTree: "6c4c3aa50894448f1a600b86eebb6704207cb3a5",
 		requiredScopes: [
@@ -1039,7 +1117,10 @@ const EDITOR_AUTO_APPROVAL_SUPERSESSION_CODES = new Set([
 ]);
 
 /** Scope-set equality (order-independent, duplicate-free). */
-function sameRequiredScopeSet(a: readonly string[], b: readonly string[]): boolean {
+function sameRequiredScopeSet(
+	a: readonly string[],
+	b: readonly string[],
+): boolean {
 	if (a.length !== b.length) return false;
 	const sa = new Set(a);
 	if (sa.size !== a.length) return false;
@@ -1057,7 +1138,11 @@ function admitsEditorAutoApprovalProvenanceSupersession(
 	if (reg === null) return false;
 	if (reg.subjectId !== admission.subjectId) return false;
 	if (reg.declaredScope !== admission.scope) return false;
-	if (reg.binding === null || reg.binding.kind !== "gate-canonical-receipt-json") return false;
+	if (
+		reg.binding === null ||
+		reg.binding.kind !== "gate-canonical-receipt-json"
+	)
+		return false;
 	if (!hasCompleteRequiredInputClosure(reg.binding)) return false;
 	// The AUTHORITATIVE evaluated committed index is REQUIRED context.
 	if (acceptedIndex === undefined) return false;
@@ -1080,14 +1165,16 @@ function admitsEditorAutoApprovalProvenanceSupersession(
 	if (row.inputFingerprint !== inc.inputFingerprint) return false;
 	if (row.qualifiedSubjectCommit !== inc.qualifiedSubjectCommit) return false;
 	if (row.qualifiedSubjectTree !== inc.qualifiedSubjectTree) return false;
-	if (!sameRequiredScopeSet(row.requiredScopes, inc.requiredScopes)) return false;
+	if (!sameRequiredScopeSet(row.requiredScopes, inc.requiredScopes))
+		return false;
 	// The status authority must still REFUSE this incumbent acceptance, and the
 	// ONLY refusal must be the absent historical qualifying object.
 	const selection = observation.baseline.selection;
 	if (selection.source !== "REFUSED") return false;
 	if (selection.reasons.length !== 1) return false;
 	const refusal = selection.reasons[0];
-	if (refusal?.code !== "ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE") return false;
+	if (refusal?.code !== "ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE")
+		return false;
 	if (refusal.detail !== inc.qualifiedSubjectCommit) return false;
 	// The legacy input closure must be the observed legacy partial state exactly:
 	// no changed/missing/unobservable required input and exactly the four
@@ -1151,8 +1238,10 @@ const VTK10_SUPERSESSION_ADMISSION = {
 		acceptedByAct: "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
 		receiptPath:
 			".factory/evidence/ACT-CLINEMM-VTK-CQ-05-C6-SOURCE-DRIFT-REBINDING-AND-GENUINE-REQUALIFICATION/w2/vtk10.elm-obligation-eligibility.17d47d868d6e.qualify-receipt.json",
-		receiptSha256: "e52baf38a9272d37a18c97e9de91b0bf138ae0c595d2548f341cd58f60505826",
-		inputFingerprint: "a1090366577cd567de7e6e79af37ea566a9104826f24a8577e4076277b28bbbb",
+		receiptSha256:
+			"e52baf38a9272d37a18c97e9de91b0bf138ae0c595d2548f341cd58f60505826",
+		inputFingerprint:
+			"a1090366577cd567de7e6e79af37ea566a9104826f24a8577e4076277b28bbbb",
 		qualifiedSubjectCommit: "430d17a9f309f5c182c79d3e216421954d0045d6",
 		qualifiedSubjectTree: "66e1bc1deeb627735255aa14deecccba0d896c64",
 		requiredScopes: [
@@ -1163,7 +1252,9 @@ const VTK10_SUPERSESSION_ADMISSION = {
 	},
 } as const;
 
-const VTK10_SUPERSESSION_CODES = new Set(["ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE"]);
+const VTK10_SUPERSESSION_CODES = new Set([
+	"ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE",
+]);
 
 function admitsVtk10ProvenanceSupersession(
 	observation: SubjectObservation,
@@ -1176,7 +1267,11 @@ function admitsVtk10ProvenanceSupersession(
 	if (reg === null) return false;
 	if (reg.subjectId !== admission.subjectId) return false;
 	if (reg.declaredScope !== admission.scope) return false;
-	if (reg.binding === null || reg.binding.kind !== "canonical-compiled-artifact") return false;
+	if (
+		reg.binding === null ||
+		reg.binding.kind !== "canonical-compiled-artifact"
+	)
+		return false;
 	if (reg.binding.requiredInputs.length === 0) return false;
 	// The AUTHORITATIVE evaluated committed index is REQUIRED context.
 	if (acceptedIndex === undefined) return false;
@@ -1199,7 +1294,8 @@ function admitsVtk10ProvenanceSupersession(
 	if (row.inputFingerprint !== inc.inputFingerprint) return false;
 	if (row.qualifiedSubjectCommit !== inc.qualifiedSubjectCommit) return false;
 	if (row.qualifiedSubjectTree !== inc.qualifiedSubjectTree) return false;
-	if (!sameRequiredScopeSet(row.requiredScopes, inc.requiredScopes)) return false;
+	if (!sameRequiredScopeSet(row.requiredScopes, inc.requiredScopes))
+		return false;
 	// The status authority must still REFUSE this incumbent acceptance with the
 	// ORIGINAL typed provenance refusal (now preserved by W1a) AND the generic
 	// not-indexed reason — and NOTHING else.
@@ -1262,8 +1358,10 @@ const ESPC_SUPERSESSION_ADMISSION = {
 		acceptedByAct: "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
 		receiptPath:
 			".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1-ESPC-SELECTIVE-ROUTE-AND-ACCEPTED-CURRENT-CLOSURE-01/invocation-fc57a85f61df/campaign-receipt.json",
-		receiptSha256: "43b88ba844edf2837c5035ec7a3ddc1a2439a1311914200007790d262d6825c3",
-		inputFingerprint: "5a637fddd67e34bb2e0b6389393062af54552bb806f72f49f7d2fc595522d49c",
+		receiptSha256:
+			"43b88ba844edf2837c5035ec7a3ddc1a2439a1311914200007790d262d6825c3",
+		inputFingerprint:
+			"5a637fddd67e34bb2e0b6389393062af54552bb806f72f49f7d2fc595522d49c",
 		qualifiedSubjectCommit: "fc57a85f61df3d42b9bda6775b36f0f6a1ba1427",
 		qualifiedSubjectTree: "d267d628acf69829dd6f21862d95fbbe4bbeb91f",
 		requiredScopes: [
@@ -1297,7 +1395,8 @@ function admitsEspcProvenanceSupersession(
 	if (reg === null) return false;
 	if (reg.subjectId !== admission.subjectId) return false;
 	if (reg.declaredScope !== admission.scope) return false;
-	if (reg.binding === null || !isComposedProofBindingKind(reg.binding.kind)) return false;
+	if (reg.binding === null || !isComposedProofBindingKind(reg.binding.kind))
+		return false;
 	const family = composedProofFamilyFor(reg.binding.kind);
 	if (family === null) return false;
 	if (family.subjectId !== admission.subjectId) return false;
@@ -1323,7 +1422,8 @@ function admitsEspcProvenanceSupersession(
 	if (row.inputFingerprint !== inc.inputFingerprint) return false;
 	if (row.qualifiedSubjectCommit !== inc.qualifiedSubjectCommit) return false;
 	if (row.qualifiedSubjectTree !== inc.qualifiedSubjectTree) return false;
-	if (!sameRequiredScopeSet(row.requiredScopes, inc.requiredScopes)) return false;
+	if (!sameRequiredScopeSet(row.requiredScopes, inc.requiredScopes))
+		return false;
 	// MEASURED: the evaluated index entry carries NO `supersedesAcceptanceId` key
 	// at all (the field is absent, not null), so the supersedes slot is read as
 	// null-ish. A row that DOES supersede another acceptance never qualifies.
@@ -1362,7 +1462,13 @@ function diagnosisUnderstood(
 	if (admitsBindingRepairSupersession(observation, reg)) {
 		for (const c of RENEWAL_BUDGET_BINDING_REPAIR_CODES) allowed.add(c);
 	}
-	if (admitsEditorAutoApprovalProvenanceSupersession(observation, reg, acceptedIndex)) {
+	if (
+		admitsEditorAutoApprovalProvenanceSupersession(
+			observation,
+			reg,
+			acceptedIndex,
+		)
+	) {
 		for (const c of EDITOR_AUTO_APPROVAL_SUPERSESSION_CODES) allowed.add(c);
 	}
 	if (admitsVtk10ProvenanceSupersession(observation, reg, acceptedIndex)) {
@@ -1373,10 +1479,16 @@ function diagnosisUnderstood(
 	}
 	if (admitsFirstComposedCandidate(observation, reg)) {
 		for (const c of ESPC_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
-		if (observation.subjectId === SDT05_COMPOSED_FRESH_CANDIDATE_ADMISSION.subjectId) {
+		if (
+			observation.subjectId ===
+			SDT05_COMPOSED_FRESH_CANDIDATE_ADMISSION.subjectId
+		) {
 			for (const c of SDT05_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
 		}
-		if (observation.subjectId === SDT02_COMPOSED_FRESH_CANDIDATE_ADMISSION.subjectId) {
+		if (
+			observation.subjectId ===
+			SDT02_COMPOSED_FRESH_CANDIDATE_ADMISSION.subjectId
+		) {
 			for (const c of SDT02_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
 		}
 		// ACT-CLINEMM-IWAD-01-C17 — the IWAD first-candidate diagnostics. The
@@ -1384,7 +1496,10 @@ function diagnosisUnderstood(
 		// observed diagnostics are its own not-indexed code, the absent receipt,
 		// and the policy-snapshot baseline mismatch. Scope-local: only the one
 		// registered IWAD subject, only while genuinely unindexed.
-		if (observation.subjectId === IWAD01_COMPOSED_FRESH_CANDIDATE_ADMISSION.subjectId) {
+		if (
+			observation.subjectId ===
+			IWAD01_COMPOSED_FRESH_CANDIDATE_ADMISSION.subjectId
+		) {
 			for (const c of IWAD01_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
 		}
 	}
@@ -1403,16 +1518,22 @@ function explainBlock(input: {
 }): TypedReason[] {
 	const out: TypedReason[] = [];
 	if (!input.supported) {
-		out.push(input.supportedReason ?? { code: "UNSUPPORTED_SCOPE_NOT_IN_ROSTER" });
+		out.push(
+			input.supportedReason ?? { code: "UNSUPPORTED_SCOPE_NOT_IN_ROSTER" },
+		);
 	}
 	if (input.executionHold) out.push(input.executionHold);
 	if (input.dependencyBlocker !== null) {
-		out.push({ code: "BLOCKED_DEPENDENCY_NOT_CURRENT", detail: input.dependencyBlocker });
+		out.push({
+			code: "BLOCKED_DEPENDENCY_NOT_CURRENT",
+			detail: input.dependencyBlocker,
+		});
 	}
 	if (input.readiness !== "REGISTERED") {
 		out.push({ code: "BLOCKED_ROUTE_NOT_READY", detail: input.readiness });
 	}
-	if (!input.explicitlySelected) out.push({ code: "BLOCKED_NOT_EXPLICITLY_SELECTED" });
+	if (!input.explicitlySelected)
+		out.push({ code: "BLOCKED_NOT_EXPLICITLY_SELECTED" });
 	if (!input.execute) out.push({ code: "BLOCKED_DRY_RUN_ONLY" });
 	if (!input.environment.ok) out.push(...input.environment.reasons);
 	return out;
@@ -1435,7 +1556,9 @@ export function buildSelectivePlan(
 	const registrations = options.registrations ?? buildRegistrations();
 	const roster = supportedRouteRoster(registrations);
 	const routeBySubject = new Map(roster.map((r) => [r.subjectId, r] as const));
-	const regBySubject = new Map(registrations.map((r) => [r.subjectId, r] as const));
+	const regBySubject = new Map(
+		registrations.map((r) => [r.subjectId, r] as const),
+	);
 	const selected = [...(options.selected ?? [])];
 	const selectedSet = new Set(selected);
 	const execute = options.execute === true;
@@ -1456,10 +1579,14 @@ export function buildSelectivePlan(
 		const reg = regBySubject.get(subjectId) ?? null;
 		const route = routeBySubject.get(subjectId) ?? null;
 		const supported = route !== null;
-		const supportedReason = supported || reg === null ? null : unsupportedClassReason(reg);
+		const supportedReason =
+			supported || reg === null ? null : unsupportedClassReason(reg);
 		const dependencies = reg ? reg.dependencies : [];
-		const unresolved = dependencies.filter((d) => statusBySubject.get(d) !== "CURRENT");
-		const dependencyBlocker = unresolved.length > 0 ? unresolved.join(",") : null;
+		const unresolved = dependencies.filter(
+			(d) => statusBySubject.get(d) !== "CURRENT",
+		);
+		const dependencyBlocker =
+			unresolved.length > 0 ? unresolved.join(",") : null;
 		const readiness = observation.readiness.status;
 		const reasons: TypedReason[] = [];
 		const explicitlySelected = selectedSet.has(subjectId);
@@ -1492,7 +1619,10 @@ export function buildSelectivePlan(
 			reasons.push({ code: "SELECTION_REUSE_CURRENT", detail: subjectId });
 		} else if (status === "NOT_QUALIFIED") {
 			action = "REPORT";
-			reasons.push({ code: "SELECTION_REPORT_NOT_QUALIFIED", detail: subjectId });
+			reasons.push({
+				code: "SELECTION_REPORT_NOT_QUALIFIED",
+				detail: subjectId,
+			});
 		} else if (status === "UNKNOWN") {
 			action = "DIAGNOSE";
 			reasons.push({ code: "SELECTION_DIAGNOSE_UNKNOWN", detail: subjectId });
@@ -1509,15 +1639,26 @@ export function buildSelectivePlan(
 						executionHold,
 					}),
 				);
-			} else if (!diagnosisUnderstood(observation, reg, options.acceptedIndex)) {
-				reasons.push({ code: "SELECTION_UNKNOWN_BASELINE_NOT_UNDERSTOOD", detail: subjectId });
+			} else if (
+				!diagnosisUnderstood(observation, reg, options.acceptedIndex)
+			) {
+				reasons.push({
+					code: "SELECTION_UNKNOWN_BASELINE_NOT_UNDERSTOOD",
+					detail: subjectId,
+				});
 			} else if (budget > 0) {
 				action = "RUN_CANDIDATE";
 				willExecute = true;
 				budget -= 1;
-				reasons.push({ code: "SELECTION_RUN_SELECTED_UNKNOWN_UNDERSTOOD", detail: subjectId });
+				reasons.push({
+					code: "SELECTION_RUN_SELECTED_UNKNOWN_UNDERSTOOD",
+					detail: subjectId,
+				});
 			} else {
-				reasons.push({ code: "SELECTION_BATCH_LIMIT_REACHED", detail: subjectId });
+				reasons.push({
+					code: "SELECTION_BATCH_LIMIT_REACHED",
+					detail: subjectId,
+				});
 			}
 		} else if (status === "STALE") {
 			action = "RUN_CANDIDATE";
@@ -1538,13 +1679,22 @@ export function buildSelectivePlan(
 			} else if (budget > 0) {
 				willExecute = true;
 				budget -= 1;
-				reasons.push({ code: "SELECTION_RUN_SELECTED_STALE", detail: subjectId });
+				reasons.push({
+					code: "SELECTION_RUN_SELECTED_STALE",
+					detail: subjectId,
+				});
 			} else {
-				reasons.push({ code: "SELECTION_BATCH_LIMIT_REACHED", detail: subjectId });
+				reasons.push({
+					code: "SELECTION_BATCH_LIMIT_REACHED",
+					detail: subjectId,
+				});
 			}
 		} else {
 			action = "REPORT";
-			reasons.push({ code: "SELECTION_REPORT_OTHER_STATUS", detail: `${subjectId}:${status}` });
+			reasons.push({
+				code: "SELECTION_REPORT_OTHER_STATUS",
+				detail: `${subjectId}:${status}`,
+			});
 		}
 
 		entries.push({
@@ -1596,7 +1746,9 @@ export interface QualificationRunResult {
 	readonly receiptText: string | null;
 }
 
-export type QualificationRunner = (invocation: QualificationInvocation) => QualificationRunResult;
+export type QualificationRunner = (
+	invocation: QualificationInvocation,
+) => QualificationRunResult;
 
 /** Drift probe: proves the executed subject is the exact committed subject, clean tree. */
 export interface DriftProbeResult {
@@ -1732,8 +1884,14 @@ export function successorEvidenceIdentity(input: {
 	).slice(0, 12);
 }
 
-function successorAcceptanceId(subjectId: string, evidenceToken: string, prefix = "ACC-CQ03"): string {
-	const kernel = subjectId.startsWith("vtk-kernel.") ? subjectId.slice("vtk-kernel.".length) : subjectId;
+function successorAcceptanceId(
+	subjectId: string,
+	evidenceToken: string,
+	prefix = "ACC-CQ03",
+): string {
+	const kernel = subjectId.startsWith("vtk-kernel.")
+		? subjectId.slice("vtk-kernel.".length)
+		: subjectId;
 	return `${prefix}-${kernel.toUpperCase().replace(/[^A-Z0-9]+/g, "-")}-${evidenceToken}`;
 }
 
@@ -1764,13 +1922,21 @@ export function receiptDestinationReason(
 ): TypedReason | null {
 	const root = normalizeRelativePath(evidenceRoot);
 	if (root === null) {
-		return { code: "PUBLICATION_EVIDENCE_ROOT_UNESTABLISHED", detail: evidenceRoot };
+		return {
+			code: "PUBLICATION_EVIDENCE_ROOT_UNESTABLISHED",
+			detail: evidenceRoot,
+		};
 	}
 	const dest = normalizeRelativePath(receiptPath);
-	if (dest === null) return { code: "PUBLICATION_DESTINATION_INVALID", detail: receiptPath };
-	if (dest === root) return { code: "PUBLICATION_DESTINATION_INVALID", detail: receiptPath };
+	if (dest === null)
+		return { code: "PUBLICATION_DESTINATION_INVALID", detail: receiptPath };
+	if (dest === root)
+		return { code: "PUBLICATION_DESTINATION_INVALID", detail: receiptPath };
 	if (!dest.startsWith(`${root}/`)) {
-		return { code: "PUBLICATION_DESTINATION_OUTSIDE_EVIDENCE_ROOT", detail: receiptPath };
+		return {
+			code: "PUBLICATION_DESTINATION_OUTSIDE_EVIDENCE_ROOT",
+			detail: receiptPath,
+		};
 	}
 	return null;
 }
@@ -1827,7 +1993,10 @@ function validateCandidate(input: CandidateInput): CandidateResult {
 	for (const [path, text] of Object.entries(input.evidenceTexts ?? {})) {
 		evidenceOverrides[path] = { replaceText: text };
 	}
-	const evidenceObservedSnapshot = new FixtureSnapshot(input.snapshot, evidenceOverrides);
+	const evidenceObservedSnapshot = new FixtureSnapshot(
+		input.snapshot,
+		evidenceOverrides,
+	);
 	const canonicalObservation =
 		input.binding.kind === "canonical-compiled-artifact"
 			? buildCanonicalObservation(evidenceObservedSnapshot, {
@@ -1850,8 +2019,9 @@ function validateCandidate(input: CandidateInput): CandidateResult {
 				? composedFamily.parseReceipt(input.receiptText, {
 						evidence: composedEvidenceView(evidenceObservedSnapshot),
 						provenance: composedProvenance(input.snapshot),
-						expectedExecutionOwnerAct: (binding as unknown as { executionOwnerAct: string })
-							.executionOwnerAct,
+						expectedExecutionOwnerAct: (
+							binding as unknown as { executionOwnerAct: string }
+						).executionOwnerAct,
 						expectedExecutionSubject:
 							input.snapshot.commit === null || input.snapshot.tree === null
 								? null
@@ -1859,12 +2029,21 @@ function validateCandidate(input: CandidateInput): CandidateResult {
 										commit: input.snapshot.commit,
 										tree: input.snapshot.tree,
 									},
-						confinedEvidenceRoot: (binding as unknown as { confinedEvidenceRoot?: string })
-							.confinedEvidenceRoot ?? ".factory/evidence",
+						confinedEvidenceRoot:
+							(binding as unknown as { confinedEvidenceRoot?: string })
+								.confinedEvidenceRoot ?? ".factory/evidence",
 					})
-				: parseGateKernelReceipt(input.receiptText, binding as GateKernelBinding);
+				: parseGateKernelReceipt(
+						input.receiptText,
+						binding as GateKernelBinding,
+					);
 	if (!parsed.acceptanceValid) {
-		return { validated: false, reasons: parsed.acceptanceReasons, successor: null, indexText: null };
+		return {
+			validated: false,
+			reasons: parsed.acceptanceReasons,
+			successor: null,
+			indexText: null,
+		};
 	}
 	// ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1 — composed-proof invocation-root CUSTODY.
 	// The committed receipt is only accepted when its recorded invocation root is
@@ -1878,24 +2057,41 @@ function validateCandidate(input: CandidateInput): CandidateResult {
 			(parsed as ComposedProofParseOutcome).invocationRoot,
 		);
 		if (rootReason !== null) {
-			return { validated: false, reasons: [rootReason], successor: null, indexText: null };
+			return {
+				validated: false,
+				reasons: [rootReason],
+				successor: null,
+				indexText: null,
+			};
 		}
 	}
 	const requiredPaths = input.binding.requiredInputs.map((r) => r.path);
-	const fingerprint = inputClosureFingerprint(parsed.recordedInputs, requiredPaths);
+	const fingerprint = inputClosureFingerprint(
+		parsed.recordedInputs,
+		requiredPaths,
+	);
 	if (fingerprint === null) {
-		reasons.push({ code: "ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE", detail: input.subjectId });
+		reasons.push({
+			code: "ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE",
+			detail: input.subjectId,
+		});
 		return { validated: false, reasons, successor: null, indexText: null };
 	}
 	const commit = input.snapshot.commit;
 	const tree = input.snapshot.tree;
 	if (commit === null || tree === null) {
-		reasons.push({ code: "ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE", detail: input.subjectId });
+		reasons.push({
+			code: "ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE",
+			detail: input.subjectId,
+		});
 		return { validated: false, reasons, successor: null, indexText: null };
 	}
 	const declaredScope = input.registration.declaredScope;
 	if (declaredScope === null) {
-		reasons.push({ code: "ACCEPTED_RECEIPT_SCOPE_NOT_DECLARED", detail: input.subjectId });
+		reasons.push({
+			code: "ACCEPTED_RECEIPT_SCOPE_NOT_DECLARED",
+			detail: input.subjectId,
+		});
 		return { validated: false, reasons, successor: null, indexText: null };
 	}
 
@@ -1904,16 +2100,27 @@ function validateCandidate(input: CandidateInput): CandidateResult {
 	let schema: string = ACCEPTED_RECEIPT_INDEX_SCHEMA;
 	if (priorText !== null) {
 		try {
-			const parsedIdx = JSON.parse(priorText) as { schema?: unknown; entries?: unknown };
+			const parsedIdx = JSON.parse(priorText) as {
+				schema?: unknown;
+				entries?: unknown;
+			};
 			if (typeof parsedIdx.schema === "string") schema = parsedIdx.schema;
-			if (Array.isArray(parsedIdx.entries)) priorEntries = parsedIdx.entries as AcceptedReceiptEntry[];
+			if (Array.isArray(parsedIdx.entries))
+				priorEntries = parsedIdx.entries as AcceptedReceiptEntry[];
 		} catch {
-			reasons.push({ code: "ACCEPTED_INDEX_PARSE_ERROR", detail: ACCEPTED_RECEIPT_INDEX_PATH });
+			reasons.push({
+				code: "ACCEPTED_INDEX_PARSE_ERROR",
+				detail: ACCEPTED_RECEIPT_INDEX_PATH,
+			});
 			return { validated: false, reasons, successor: null, indexText: null };
 		}
 	}
 
-	const newId = successorAcceptanceId(input.subjectId, input.evidenceToken, input.acceptanceIdPrefix);
+	const newId = successorAcceptanceId(
+		input.subjectId,
+		input.evidenceToken,
+		input.acceptanceIdPrefix,
+	);
 	const superseded = priorEntries.find(
 		(e) => e.subjectId === input.subjectId && e.acceptanceState === "ACCEPTED",
 	);
@@ -1935,7 +2142,8 @@ function validateCandidate(input: CandidateInput): CandidateResult {
 	// One deterministic ACTIVE acceptance per subject/scope: drop the superseded
 	// ACCEPTED entry for THIS subject only, keep everything else untouched.
 	const kept = priorEntries.filter(
-		(e) => !(e.subjectId === input.subjectId && e.acceptanceState === "ACCEPTED"),
+		(e) =>
+			!(e.subjectId === input.subjectId && e.acceptanceState === "ACCEPTED"),
 	);
 	const nextEntries = [...kept, successor];
 	const indexText = `${JSON.stringify({ schema, entries: nextEntries }, null, 2)}\n`;
@@ -1950,12 +2158,20 @@ function validateCandidate(input: CandidateInput): CandidateResult {
 		observer: SUPPRESSED_OBSERVER,
 		registrations: input.registrations,
 	});
-	const obs = candidateReport.subjects.find((s) => s.subjectId === input.subjectId);
+	const obs = candidateReport.subjects.find(
+		(s) => s.subjectId === input.subjectId,
+	);
 	if (obs === undefined) {
-		reasons.push({ code: "CANDIDATE_SUBJECT_OBSERVATION_MISSING", detail: input.subjectId });
+		reasons.push({
+			code: "CANDIDATE_SUBJECT_OBSERVATION_MISSING",
+			detail: input.subjectId,
+		});
 		return { validated: false, reasons, successor: null, indexText: null };
 	}
-	if (obs.applicability.status !== "CURRENT" || obs.applicability.scope !== declaredScope) {
+	if (
+		obs.applicability.status !== "CURRENT" ||
+		obs.applicability.scope !== declaredScope
+	) {
 		reasons.push({
 			code: "CANDIDATE_NOT_CURRENT",
 			detail: `${input.subjectId}:${obs.applicability.status}:${obs.applicability.scope ?? "none"}`,
@@ -2020,7 +2236,9 @@ function publishCandidate(input: {
 			receiptPrepared: false,
 			indexPublished: false,
 			stage: "CANDIDATE_VALIDATED",
-			reasons: [{ code: "PUBLICATION_SINK_UNAVAILABLE", detail: input.receiptPath }],
+			reasons: [
+				{ code: "PUBLICATION_SINK_UNAVAILABLE", detail: input.receiptPath },
+			],
 		};
 	}
 	const custody = (input.deps.indexCustodyProbe ?? (() => OK_DRIFT))();
@@ -2065,7 +2283,12 @@ function publishCandidate(input: {
 			reasons,
 		};
 	}
-	return { receiptPrepared: true, indexPublished: true, stage: "INDEX_PUBLISHED", reasons: [] };
+	return {
+		receiptPrepared: true,
+		indexPublished: true,
+		stage: "INDEX_PUBLISHED",
+		reasons: [],
+	};
 }
 
 /** F2 — refusal outcome carrying the raw run result and the exact stage reached. */
@@ -2109,10 +2332,15 @@ function refusedOutcome(input: {
  * run AND whose evidence could be published without clobbering anything is
  * ACCEPTED. Everything else is a typed refusal that conserves the raw result.
  */
-export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): SelectiveReport {
+export function executeSelectivePlan(
+	plan: SelectivePlan,
+	deps: ExecuteDeps,
+): SelectiveReport {
 	const startedAt = deps.clock();
 	const toRun = plan.entries.filter((e) => e.willExecute).slice(0, plan.limit);
-	const regBySubject = new Map(deps.registrations.map((r) => [r.subjectId, r] as const));
+	const regBySubject = new Map(
+		deps.registrations.map((r) => [r.subjectId, r] as const),
+	);
 	const outcomes: SubjectRunOutcome[] = [];
 	let invocationCount = 0;
 
@@ -2125,16 +2353,28 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 				: route.selectorKind === "composed-proof"
 					? resolveComposedProofArgv(
 							deps.snapshot.commit,
-							composedProofInvocationOutDir(deps.evidenceRoot, deps.snapshot.commit),
+							composedProofInvocationOutDir(
+								deps.evidenceRoot,
+								deps.snapshot.commit,
+							),
 						)
 					: route.argv;
 		const invocation: QualificationInvocation | null =
 			route === null || resolvedArgv === null
 				? null
-				: { subjectId: entry.subjectId, entrypoint: route.entrypoint, argv: resolvedArgv };
+				: {
+						subjectId: entry.subjectId,
+						entrypoint: route.entrypoint,
+						argv: resolvedArgv,
+					};
 
 		const drift = (deps.driftProbe ?? (() => OK_DRIFT))();
-		if (!drift.ok || invocation === null || reg === null || reg.binding === null) {
+		if (
+			!drift.ok ||
+			invocation === null ||
+			reg === null ||
+			reg.binding === null
+		) {
 			outcomes.push({
 				subjectId: entry.subjectId,
 				invoked: false,
@@ -2142,7 +2382,12 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 				run: null,
 				acceptance: "NOT_ATTEMPTED",
 				acceptanceReasons: drift.ok
-					? [{ code: "ROUTE_OR_REGISTRATION_UNAVAILABLE", detail: entry.subjectId }]
+					? [
+							{
+								code: "ROUTE_OR_REGISTRATION_UNAVAILABLE",
+								detail: entry.subjectId,
+							},
+						]
 					: drift.reasons,
 				successor: null,
 				candidateValidated: false,
@@ -2157,16 +2402,26 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 		const run = deps.runner(invocation);
 		invocationCount += 1;
 
-		if (run.timedOut || run.signal !== null || run.exitStatus !== 0 || run.receiptText === null) {
+		if (
+			run.timedOut ||
+			run.signal !== null ||
+			run.exitStatus !== 0 ||
+			run.receiptText === null
+		) {
 			const reasons: TypedReason[] = [];
-			if (run.timedOut) reasons.push({ code: "RUNNER_TIMEOUT", detail: entry.subjectId });
+			if (run.timedOut)
+				reasons.push({ code: "RUNNER_TIMEOUT", detail: entry.subjectId });
 			if (run.signal !== null) {
 				reasons.push({ code: "RUNNER_INTERRUPTED", detail: run.signal });
 			}
 			if (run.exitStatus !== 0 && !run.timedOut && run.signal === null) {
-				reasons.push({ code: "RUNNER_NONZERO_EXIT", detail: String(run.exitStatus) });
+				reasons.push({
+					code: "RUNNER_NONZERO_EXIT",
+					detail: String(run.exitStatus),
+				});
 			}
-			if (run.receiptText === null) reasons.push({ code: "RUNNER_NO_RECEIPT_BYTES" });
+			if (run.receiptText === null)
+				reasons.push({ code: "RUNNER_NO_RECEIPT_BYTES" });
 			outcomes.push(
 				refusedOutcome({
 					subjectId: entry.subjectId,
@@ -2193,7 +2448,12 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 					subjectId: entry.subjectId,
 					invocation,
 					run,
-					reasons: [{ code: "UNSUPPORTED_ROUTE_UNKNOWN_BINDING", detail: entry.subjectId }],
+					reasons: [
+						{
+							code: "UNSUPPORTED_ROUTE_UNKNOWN_BINDING",
+							detail: entry.subjectId,
+						},
+					],
 					candidateValidated: false,
 					successor: null,
 					stage: "NONE",
@@ -2222,7 +2482,9 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 						receiptSha256,
 					});
 		const probeReceiptPath =
-			evidenceToken === null ? reg.binding.receiptPath : deps.receiptPathFor(entry.subjectId, evidenceToken);
+			evidenceToken === null
+				? reg.binding.receiptPath
+				: deps.receiptPathFor(entry.subjectId, evidenceToken);
 		const probeFamily = composedProofFamilyFor(reg.binding.kind);
 		const probeRecordedInputs: Readonly<Record<string, string>> =
 			reg.binding.kind === "gate-canonical-receipt-json"
@@ -2247,7 +2509,10 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 						}).recordedInputs
 					: parseCanonicalArtifactReceipt(
 							run.receiptText,
-							{ ...(reg.binding as CanonicalCompiledArtifactBinding), receiptPath: probeReceiptPath },
+							{
+								...(reg.binding as CanonicalCompiledArtifactBinding),
+								receiptPath: probeReceiptPath,
+							},
 							entry.subjectId,
 						).recordedInputs;
 		const requiredPaths = reg.binding.requiredInputs.map((r) => r.path);
@@ -2255,7 +2520,12 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 			probeRecordedInputs,
 			requiredPaths,
 		);
-		if (!postRun.ok || evidenceToken === null || commit === null || tree === null) {
+		if (
+			!postRun.ok ||
+			evidenceToken === null ||
+			commit === null ||
+			tree === null
+		) {
 			const reasons: TypedReason[] = [
 				{ code: "POST_RUN_CONTEXT_DRIFT", detail: entry.subjectId },
 				...postRun.reasons,
@@ -2283,7 +2553,10 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 		}
 
 		const receiptPath = deps.receiptPathFor(entry.subjectId, evidenceToken);
-		const destinationReason = receiptDestinationReason(receiptPath, deps.evidenceRoot);
+		const destinationReason = receiptDestinationReason(
+			receiptPath,
+			deps.evidenceRoot,
+		);
 		if (destinationReason !== null) {
 			outcomes.push(
 				refusedOutcome({
@@ -2313,7 +2586,9 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 				const rawArtifacts = parsedReceipt.evidence?.rawArtifacts ?? [];
 				for (const raw of rawArtifacts) {
 					if (typeof raw?.path !== "string") continue;
-					const text = deps.readFileIfExists ? deps.readFileIfExists(raw.path) : null;
+					const text = deps.readFileIfExists
+						? deps.readFileIfExists(raw.path)
+						: null;
 					if (text !== null) evidenceTexts[raw.path] = text;
 				}
 			} catch {
@@ -2333,7 +2608,9 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 						if (typeof artifact?.path !== "string") continue;
 						const path = normalizeRelativePath(artifact.path);
 						if (path === null) continue;
-						const text = deps.readFileIfExists ? deps.readFileIfExists(path) : null;
+						const text = deps.readFileIfExists
+							? deps.readFileIfExists(path)
+							: null;
 						if (text !== null) evidenceTexts[path] = text;
 					}
 				}
@@ -2430,8 +2707,12 @@ export function formatPlanHuman(plan: SelectivePlan): string {
 	const lines: string[] = [];
 	lines.push(`selective-requalification plan (${plan.schema})`);
 	lines.push(`  commit/candidate: ${plan.evaluatedCommit ?? "unresolved"}`);
-	lines.push(`  execute: ${plan.execute}   limit: ${plan.limit}   selected: [${plan.selected.join(",")}]`);
-	lines.push(`  environment: ${plan.environment.ok ? "OK" : "NOT-READY"} (${plan.environment.selectedEnvironment ?? "unset"})`);
+	lines.push(
+		`  execute: ${plan.execute}   limit: ${plan.limit}   selected: [${plan.selected.join(",")}]`,
+	);
+	lines.push(
+		`  environment: ${plan.environment.ok ? "OK" : "NOT-READY"} (${plan.environment.selectedEnvironment ?? "unset"})`,
+	);
 	lines.push("");
 	for (const e of plan.entries) {
 		const willRun = e.willExecute ? " RUN" : "";
@@ -2453,10 +2734,17 @@ export function formatReportHuman(report: SelectiveReport): string {
 	lines.push(`  window: ${report.startedAt} .. ${report.finishedAt}`);
 	lines.push("");
 	for (const o of report.outcomes) {
-		lines.push(`${o.subjectId}  invoked=${o.invoked}  acceptance=${o.acceptance}  published=${o.published}`);
-		if (o.invocation !== null) lines.push(`    - cmd: ${o.invocation.entrypoint} ${o.invocation.argv.join(" ")}`);
+		lines.push(
+			`${o.subjectId}  invoked=${o.invoked}  acceptance=${o.acceptance}  published=${o.published}`,
+		);
+		if (o.invocation !== null)
+			lines.push(
+				`    - cmd: ${o.invocation.entrypoint} ${o.invocation.argv.join(" ")}`,
+			);
 		if (o.run !== null) {
-			lines.push(`    - exit=${o.run.exitStatus} signal=${o.run.signal} timedOut=${o.run.timedOut}`);
+			lines.push(
+				`    - exit=${o.run.exitStatus} signal=${o.run.signal} timedOut=${o.run.timedOut}`,
+			);
 		}
 		for (const r of o.acceptanceReasons) {
 			lines.push(`    - ${r.code}${r.detail ? `: ${r.detail}` : ""}`);
@@ -2484,7 +2772,10 @@ function firstLine(text: string): string | null {
  * devShell). Reports the OBSERVED effective tool identities; a mismatch with a
  * declared pin is a typed NOT-READY reason, never a silent downgrade.
  */
-export function preflightPinnedEnvironment(repoRoot: string, timeoutMs = 120_000): EnvironmentPreflight {
+export function preflightPinnedEnvironment(
+	repoRoot: string,
+	timeoutMs = 120_000,
+): EnvironmentPreflight {
 	const reasons: TypedReason[] = [];
 	// ACT-CLINEMM-ESPC-03-C1-C14 — W3 (a DEMONSTRATED in-scope preflight defect).
 	//
@@ -2510,7 +2801,12 @@ export function preflightPinnedEnvironment(repoRoot: string, timeoutMs = 120_000
 			"-c",
 			`dafny --version; z3 --version; node --version; "${bunBin}" --version`,
 		],
-		{ cwd: repoRoot, encoding: "utf8", timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024 },
+		{
+			cwd: repoRoot,
+			encoding: "utf8",
+			timeout: timeoutMs,
+			maxBuffer: 8 * 1024 * 1024,
+		},
 	);
 	if (shell.error !== undefined || shell.status !== 0) {
 		reasons.push({
@@ -2525,16 +2821,25 @@ export function preflightPinnedEnvironment(repoRoot: string, timeoutMs = 120_000
 		.filter((l) => l.length > 0);
 	const dafny = lines.find((l) => /^\d+\.\d+\.\d+$/.test(l)) ?? null;
 	const z3Line = lines.find((l) => l.startsWith("Z3 version")) ?? null;
-	const z3Match = z3Line !== null ? /Z3 version (\d+\.\d+\.\d+)/.exec(z3Line) : null;
+	const z3Match =
+		z3Line !== null ? /Z3 version (\d+\.\d+\.\d+)/.exec(z3Line) : null;
 	const z3 = z3Match !== null ? z3Match[1] : null;
 	const nodeLine = lines.find((l) => l.startsWith("v")) ?? null;
-	const nodeMajor = nodeLine !== null ? /^v(\d+)\./.exec(nodeLine)?.[1] ?? null : null;
-	const bunLine = lines.find((l) => /^\d+\.\d+\.\d+$/.test(l) && l !== dafny) ?? null;
+	const nodeMajor =
+		nodeLine !== null ? (/^v(\d+)\./.exec(nodeLine)?.[1] ?? null) : null;
+	const bunLine =
+		lines.find((l) => /^\d+\.\d+\.\d+$/.test(l) && l !== dafny) ?? null;
 	if (dafny === null || dafny !== GATE_PINNED_DAFNY_VERSION) {
-		reasons.push({ code: "PINNED_DAFNY_MISMATCH", detail: `${dafny ?? "absent"}!=${GATE_PINNED_DAFNY_VERSION}` });
+		reasons.push({
+			code: "PINNED_DAFNY_MISMATCH",
+			detail: `${dafny ?? "absent"}!=${GATE_PINNED_DAFNY_VERSION}`,
+		});
 	}
 	if (z3 === null || z3 !== GATE_PINNED_SOLVER_VERSION) {
-		reasons.push({ code: "PINNED_SOLVER_MISMATCH", detail: `${z3 ?? "absent"}!=${GATE_PINNED_SOLVER_VERSION}` });
+		reasons.push({
+			code: "PINNED_SOLVER_MISMATCH",
+			detail: `${z3 ?? "absent"}!=${GATE_PINNED_SOLVER_VERSION}`,
+		});
 	}
 	if (nodeMajor === null || nodeMajor !== GATE_PINNED_NODE_MAJOR) {
 		reasons.push({
@@ -2558,18 +2863,32 @@ export function preflightPinnedEnvironment(repoRoot: string, timeoutMs = 120_000
  * wrapper, plus node and bun. A missing or drifted effective tool is a typed
  * refusal (never a silent rename), so an unready route cannot run.
  */
-export function preflightCanonicalEnvironment(repoRoot: string, timeoutMs = 120_000): EnvironmentPreflight {
+export function preflightCanonicalEnvironment(
+	repoRoot: string,
+	timeoutMs = 120_000,
+): EnvironmentPreflight {
 	const reasons: TypedReason[] = [];
 	const sh = (cmd: string, args: readonly string[]) =>
-		spawnSync(cmd, [...args], { cwd: repoRoot, encoding: "utf8", timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024 });
-	const elmBin = join(repoRoot, "apps/vscode/elm/completion-authority/vendor/elm");
+		spawnSync(cmd, [...args], {
+			cwd: repoRoot,
+			encoding: "utf8",
+			timeout: timeoutMs,
+			maxBuffer: 8 * 1024 * 1024,
+		});
+	const elmBin = join(
+		repoRoot,
+		"apps/vscode/elm/completion-authority/vendor/elm",
+	);
 	let elmVersion: string | null = null;
 	if (existsSync(elmBin)) {
 		const r = sh(elmBin, ["--version"]);
 		if (r.status === 0) elmVersion = (r.stdout ?? "").trim();
 	}
 	if (elmVersion !== "0.19.2") {
-		reasons.push({ code: "CANONICAL_ELM_COMPILER_MISMATCH", detail: `${elmVersion ?? "absent"}!=0.19.2` });
+		reasons.push({
+			code: "CANONICAL_ELM_COMPILER_MISMATCH",
+			detail: `${elmVersion ?? "absent"}!=0.19.2`,
+		});
 	}
 	const dafnyWhich = (sh("which", ["dafny"]).stdout ?? "").trim();
 	let dafnyVersion: string | null = null;
@@ -2577,10 +2896,13 @@ export function preflightCanonicalEnvironment(repoRoot: string, timeoutMs = 120_
 	if (dafnyWhich.length > 0) {
 		const r = sh(dafnyWhich, ["--version"]);
 		if (r.status === 0) dafnyVersion = (r.stdout ?? "").trim();
-		const dafnyPath = (sh("readlink", ["-f", dafnyWhich]).stdout ?? "").trim() || dafnyWhich;
+		const dafnyPath =
+			(sh("readlink", ["-f", dafnyWhich]).stdout ?? "").trim() || dafnyWhich;
 		if (existsSync(dafnyPath)) {
 			const wrapper = readFileSync(dafnyPath, "utf8");
-			const m = /\/nix\/store\/[A-Za-z0-9._+-]*z3[A-Za-z0-9._+-]*\/bin/.exec(wrapper);
+			const m = /\/nix\/store\/[A-Za-z0-9._+-]*z3[A-Za-z0-9._+-]*\/bin/.exec(
+				wrapper,
+			);
 			if (m !== null) {
 				const z3 = join(m[0], "z3");
 				if (existsSync(z3)) {
@@ -2603,19 +2925,29 @@ export function preflightCanonicalEnvironment(repoRoot: string, timeoutMs = 120_
 			detail: `${solverVersion ?? "absent"}!=${GATE_PINNED_SOLVER_VERSION}`,
 		});
 	}
-	if (sh("node", ["--version"]).status !== 0) reasons.push({ code: "CANONICAL_NODE_UNAVAILABLE" });
-	if (sh("bun", ["--version"]).status !== 0) reasons.push({ code: "CANONICAL_BUN_UNAVAILABLE" });
+	if (sh("node", ["--version"]).status !== 0)
+		reasons.push({ code: "CANONICAL_NODE_UNAVAILABLE" });
+	if (sh("bun", ["--version"]).status !== 0)
+		reasons.push({ code: "CANONICAL_BUN_UNAVAILABLE" });
 	// ACT-CLINEMM-VTK-CQ-05-C3 — EFFECTIVE DEPENDENCY PREFLIGHT. Before any
 	// qualification starts, the committed external dependency commitment must parse,
 	// correspond exactly to elm.json, and the effective ELM_HOME package content must
 	// match the committed material digests. A missing/differing/unobservable
 	// dependency is a typed refusal (no implicit repin, no silent coverage shrink).
 	{
-		const commitmentText = existsSync(join(repoRoot, ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH))
-			? readFileSync(join(repoRoot, ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH), "utf8")
+		const commitmentText = existsSync(
+			join(repoRoot, ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH),
+		)
+			? readFileSync(
+					join(repoRoot, ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH),
+					"utf8",
+				)
 			: null;
 		if (commitmentText === null) {
-			reasons.push({ code: "CANONICAL_EXTERNAL_COMMITMENT_UNOBSERVABLE", detail: ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH });
+			reasons.push({
+				code: "CANONICAL_EXTERNAL_COMMITMENT_UNOBSERVABLE",
+				detail: ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH,
+			});
 		} else {
 			const parsed = parseExternalDependencyCommitment(commitmentText);
 			if (parsed.commitment === null) {
@@ -2624,12 +2956,20 @@ export function preflightCanonicalEnvironment(repoRoot: string, timeoutMs = 120_
 					detail: parsed.reasons.map((r) => r.code).join(","),
 				});
 			} else {
-				const elmJsonPath = join(repoRoot, "apps/vscode/elm/task-work-ledger/elm.json");
-				const elmJsonText = existsSync(elmJsonPath) ? readFileSync(elmJsonPath, "utf8") : null;
+				const elmJsonPath = join(
+					repoRoot,
+					"apps/vscode/elm/task-work-ledger/elm.json",
+				);
+				const elmJsonText = existsSync(elmJsonPath)
+					? readFileSync(elmJsonPath, "utf8")
+					: null;
 				if (elmJsonText === null) {
 					reasons.push({ code: "CANONICAL_RESOLVER_ELM_JSON_UNOBSERVABLE" });
 				} else {
-					const resolveCheck = verifyResolverCorrespondence(elmJsonText, parsed.commitment);
+					const resolveCheck = verifyResolverCorrespondence(
+						elmJsonText,
+						parsed.commitment,
+					);
 					if (!resolveCheck.ok) {
 						reasons.push({
 							code: "CANONICAL_RESOLVER_DRIFT",
@@ -2637,8 +2977,13 @@ export function preflightCanonicalEnvironment(repoRoot: string, timeoutMs = 120_
 						});
 					}
 				}
-				const candidates = ["/tmp/elm-home", join(process.env.HOME ?? "", ".elm")];
-				const home = candidates.find((c) => existsSync(join(c, "0.19.2", "packages"))) ?? null;
+				const candidates = [
+					"/tmp/elm-home",
+					join(process.env.HOME ?? "", ".elm"),
+				];
+				const home =
+					candidates.find((c) => existsSync(join(c, "0.19.2", "packages"))) ??
+					null;
 				if (home === null) {
 					reasons.push({ code: "CANONICAL_EXTERNAL_CONTENT_UNOBSERVABLE" });
 				} else {
@@ -2668,22 +3013,44 @@ export function preflightCanonicalEnvironment(repoRoot: string, timeoutMs = 120_
  * a clean TRACKED tree. Untracked foreign residue may remain (it is reported by
  * the status authority separately, never promoted into proof).
  */
-export function gitDriftProbe(repoRoot: string, expectedCommit: string, expectedTree: string): DriftProbeResult {
-	const rev = spawnSync("git", ["rev-parse", "HEAD"], { cwd: repoRoot, encoding: "utf8", timeout: 15_000 });
-	const tree = spawnSync("git", ["rev-parse", "HEAD^{tree}"], { cwd: repoRoot, encoding: "utf8", timeout: 15_000 });
-	const porcelain = spawnSync("git", ["status", "--porcelain", "--untracked-files=no"], {
+export function gitDriftProbe(
+	repoRoot: string,
+	expectedCommit: string,
+	expectedTree: string,
+): DriftProbeResult {
+	const rev = spawnSync("git", ["rev-parse", "HEAD"], {
 		cwd: repoRoot,
 		encoding: "utf8",
 		timeout: 15_000,
 	});
+	const tree = spawnSync("git", ["rev-parse", "HEAD^{tree}"], {
+		cwd: repoRoot,
+		encoding: "utf8",
+		timeout: 15_000,
+	});
+	const porcelain = spawnSync(
+		"git",
+		["status", "--porcelain", "--untracked-files=no"],
+		{
+			cwd: repoRoot,
+			encoding: "utf8",
+			timeout: 15_000,
+		},
+	);
 	const reasons: TypedReason[] = [];
 	const head = (rev.stdout ?? "").trim();
 	const treeId = (tree.stdout ?? "").trim();
 	if (rev.status !== 0 || head !== expectedCommit) {
-		reasons.push({ code: "SUBJECT_COMMIT_DRIFT", detail: `${head || "unresolved"}!=${expectedCommit}` });
+		reasons.push({
+			code: "SUBJECT_COMMIT_DRIFT",
+			detail: `${head || "unresolved"}!=${expectedCommit}`,
+		});
 	}
 	if (tree.status !== 0 || treeId !== expectedTree) {
-		reasons.push({ code: "SUBJECT_TREE_DRIFT", detail: `${treeId || "unresolved"}!=${expectedTree}` });
+		reasons.push({
+			code: "SUBJECT_TREE_DRIFT",
+			detail: `${treeId || "unresolved"}!=${expectedTree}`,
+		});
 	}
 	if (porcelain.status !== 0 || (porcelain.stdout ?? "").trim().length > 0) {
 		reasons.push({
@@ -2748,7 +3115,10 @@ export function gitContextConservationProbe(
  * (the evaluated snapshot). A divergent, missing or newly created index is a
  * conflict and nothing is published.
  */
-export function gitAcceptedIndexCustodyProbe(repoRoot: string, snapshot: Snapshot): DriftProbeResult {
+export function gitAcceptedIndexCustodyProbe(
+	repoRoot: string,
+	snapshot: Snapshot,
+): DriftProbeResult {
 	const expected = snapshot.readText(ACCEPTED_RECEIPT_INDEX_PATH);
 	const abs = resolve(repoRoot, ACCEPTED_RECEIPT_INDEX_PATH);
 	let live: string | null = null;
@@ -2761,7 +3131,9 @@ export function gitAcceptedIndexCustodyProbe(repoRoot: string, snapshot: Snapsho
 	if (expected === null || live === null || live !== expected) {
 		return {
 			ok: false,
-			reasons: [{ code: "INDEX_CUSTODY_CHANGED", detail: ACCEPTED_RECEIPT_INDEX_PATH }],
+			reasons: [
+				{ code: "INDEX_CUSTODY_CHANGED", detail: ACCEPTED_RECEIPT_INDEX_PATH },
+			],
 		};
 	}
 	return { ok: true, reasons: [] };
@@ -2771,23 +3143,38 @@ export function gitAcceptedIndexCustodyProbe(repoRoot: string, snapshot: Snapsho
  * F3/F4 — the execution receipt directory must resolve INSIDE the designated
  * ACT-owned evidence root. Returns the typed reason, or null when confined.
  */
-export function evidenceDirectoryReason(repoRoot: string, receiptDir: string): TypedReason | null {
-	const rel = relative(resolve(repoRoot), resolve(receiptDir)).split(sep).join("/");
+export function evidenceDirectoryReason(
+	repoRoot: string,
+	receiptDir: string,
+): TypedReason | null {
+	const rel = relative(resolve(repoRoot), resolve(receiptDir))
+		.split(sep)
+		.join("/");
 	if (rel.length === 0) {
 		return { code: "PUBLICATION_DESTINATION_INVALID", detail: receiptDir };
 	}
 	for (const root of SELECTIVE_ALLOWED_EVIDENCE_ROOTS) {
-		if (receiptDestinationReason(`${rel}/receipt.json`, root) === null) return null;
+		if (receiptDestinationReason(`${rel}/receipt.json`, root) === null)
+			return null;
 	}
-	return receiptDestinationReason(`${rel}/receipt.json`, SELECTIVE_ACT_EVIDENCE_ROOT);
+	return receiptDestinationReason(
+		`${rel}/receipt.json`,
+		SELECTIVE_ACT_EVIDENCE_ROOT,
+	);
 }
 
 /** The ACT-owned evidence root that confines a receipt directory, if any. */
-export function evidenceRootForDirectory(repoRoot: string, receiptDir: string): string | null {
-	const rel = relative(resolve(repoRoot), resolve(receiptDir)).split(sep).join("/");
+export function evidenceRootForDirectory(
+	repoRoot: string,
+	receiptDir: string,
+): string | null {
+	const rel = relative(resolve(repoRoot), resolve(receiptDir))
+		.split(sep)
+		.join("/");
 	if (rel.length === 0) return null;
 	for (const root of SELECTIVE_ALLOWED_EVIDENCE_ROOTS) {
-		if (receiptDestinationReason(`${rel}/receipt.json`, root) === null) return root;
+		if (receiptDestinationReason(`${rel}/receipt.json`, root) === null)
+			return root;
 	}
 	return null;
 }
@@ -2799,12 +3186,13 @@ export interface SpawnRunnerOptions {
 }
 
 /** The exact composed-proof entrypoints (one per known family, never more). */
-const COMPOSED_PROOF_ENTRYPOINTS: readonly string[] = COMPOSED_PROOF_FAMILY_ADAPTERS.map(
-	(a) => a.entrypoint,
-);
+const COMPOSED_PROOF_ENTRYPOINTS: readonly string[] =
+	COMPOSED_PROOF_FAMILY_ADAPTERS.map((a) => a.entrypoint);
 
 /** Reject anything that is not an allowlisted kernel/canonical invocation. */
-function assertAllowlistedInvocation(invocation: QualificationInvocation): void {
+function assertAllowlistedInvocation(
+	invocation: QualificationInvocation,
+): void {
 	if (COMPOSED_PROOF_ENTRYPOINTS.includes(invocation.entrypoint)) {
 		// Fixed shape: --ref <40-hex> --out-dir <normalized ACT-owned subdir>.
 		if (
@@ -2815,7 +3203,8 @@ function assertAllowlistedInvocation(invocation: QualificationInvocation): void 
 			throw new Error(`unlisted argv: ${JSON.stringify(invocation.argv)}`);
 		}
 		const ref = invocation.argv[1] as string;
-		if (!/^[0-9a-f]{40}$/.test(ref)) throw new Error(`unlisted composed-proof ref: ${ref}`);
+		if (!/^[0-9a-f]{40}$/.test(ref))
+			throw new Error(`unlisted composed-proof ref: ${ref}`);
 		const outDir = invocation.argv[3] as string;
 		const normalized = normalizeRelativePath(outDir);
 		if (normalized === null || normalized !== outDir) {
@@ -2824,10 +3213,13 @@ function assertAllowlistedInvocation(invocation: QualificationInvocation): void 
 		// The invocation root must be STRICTLY INSIDE one of the exact ACT-owned
 		// evidence roots (never the root itself, never another ACT's root).
 		const confined = SELECTIVE_ALLOWED_EVIDENCE_ROOTS.some(
-			(root) => receiptDestinationReason(`${normalized}/receipt.json`, root) === null,
+			(root) =>
+				receiptDestinationReason(`${normalized}/receipt.json`, root) === null,
 		);
 		if (!confined) {
-			throw new Error(`composed-proof out-dir is not confined to an ACT evidence root: ${outDir}`);
+			throw new Error(
+				`composed-proof out-dir is not confined to an ACT evidence root: ${outDir}`,
+			);
 		}
 		// ACT-CLINEMM-CQ-06-C3-C2-C1 — the SDT-05 route writes ONLY inside THIS
 		// act's own authorized root. A sealed historical SDT-05 root (the C3-C2
@@ -2835,23 +3227,36 @@ function assertAllowlistedInvocation(invocation: QualificationInvocation): void 
 		// and never a fresh write destination, even though it is an ACT root.
 		if (
 			invocation.entrypoint === SDT05_COMPOSED_ENTRYPOINT &&
-			receiptDestinationReason(`${normalized}/receipt.json`, SDT05_TRANSPORT_EVIDENCE_ROOT) !== null
+			receiptDestinationReason(
+				`${normalized}/receipt.json`,
+				SDT05_TRANSPORT_EVIDENCE_ROOT,
+			) !== null
 		) {
-			throw new Error(`SDT-05 composed-proof out-dir is not confined to the authorized ACT root: ${outDir}`);
+			throw new Error(
+				`SDT-05 composed-proof out-dir is not confined to the authorized ACT root: ${outDir}`,
+			);
 		}
 		// ACT-CLINEMM-IWAD-01-C17 — the IWAD route writes ONLY strictly inside THIS
 		// act's own authorized root. A sibling/ancestor root (including the sealed
 		// C6/C7/C15/C16 evidence roots) is never a fresh write destination.
 		if (
 			invocation.entrypoint === IWAD01_COMPOSED_ENTRYPOINT &&
-			receiptDestinationReason(`${normalized}/receipt.json`, IWAD01_TRANSPORT_EVIDENCE_ROOT) !== null
+			receiptDestinationReason(
+				`${normalized}/receipt.json`,
+				IWAD01_TRANSPORT_EVIDENCE_ROOT,
+			) !== null
 		) {
-			throw new Error(`IWAD-01 composed-proof out-dir is not confined to the authorized ACT root: ${outDir}`);
+			throw new Error(
+				`IWAD-01 composed-proof out-dir is not confined to the authorized ACT root: ${outDir}`,
+			);
 		}
 		return;
 	}
 	if (invocation.entrypoint === VTK10_CANONICAL_REPOSITORY_ENTRYPOINT) {
-		if (invocation.argv.length !== 1 || invocation.argv[0] !== "--emit-descriptor") {
+		if (
+			invocation.argv.length !== 1 ||
+			invocation.argv[0] !== "--emit-descriptor"
+		) {
 			throw new Error(`unlisted argv: ${JSON.stringify(invocation.argv)}`);
 		}
 		return;
@@ -2879,22 +3284,27 @@ function assertAllowlistedInvocation(invocation: QualificationInvocation): void 
  * or historical pair is refused by the runner itself. An unknown / non-composed
  * kind yields no env (never a wildcard).
  */
-export function composedTransportEnvFor(bindingKind: string | undefined): Record<string, string> {
+export function composedTransportEnvFor(
+	bindingKind: string | undefined,
+): Record<string, string> {
 	if (bindingKind === SDT05_COMPOSED_BINDING_KIND) {
 		return {
-			[SDT05_TRANSPORT_EXECUTION_OWNER_ENV]: SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+			[SDT05_TRANSPORT_EXECUTION_OWNER_ENV]:
+				SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 			[SDT05_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT05_TRANSPORT_EVIDENCE_ROOT,
 		};
 	}
 	if (bindingKind === SDT02_COMPOSED_BINDING_KIND) {
 		return {
-			[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]: SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+			[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]:
+				SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 			[SDT02_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT02_TRANSPORT_EVIDENCE_ROOT,
 		};
 	}
 	if (bindingKind === IWAD01_COMPOSED_BINDING_KIND) {
 		return {
-			[IWAD01_TRANSPORT_EXECUTION_OWNER_ENV]: IWAD01_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+			[IWAD01_TRANSPORT_EXECUTION_OWNER_ENV]:
+				IWAD01_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 			[IWAD01_TRANSPORT_EVIDENCE_ROOT_ENV]: IWAD01_TRANSPORT_EVIDENCE_ROOT,
 		};
 	}
@@ -2906,7 +3316,9 @@ export function composedTransportEnvFor(bindingKind: string | undefined): Record
  * gate entrypoint for ONE allowlisted kernel selection, capturing the receipt
  * to an isolated temp file. No retry, no shell string interpolation.
  */
-export function spawnQualificationRunner(options: SpawnRunnerOptions): QualificationRunner {
+export function spawnQualificationRunner(
+	options: SpawnRunnerOptions,
+): QualificationRunner {
 	const timeoutMs = options.timeoutMs ?? 1_800_000;
 	// ACT-CLINEMM-ESPC-03-C1-C14 — W3 (a DEMONSTRATED in-scope runner defect).
 	//
@@ -2926,8 +3338,13 @@ export function spawnQualificationRunner(options: SpawnRunnerOptions): Qualifica
 			(a) => a.entrypoint === invocation.entrypoint,
 		);
 		const composed = composedFamily !== undefined;
-		const receiptPath = join(tmpdir(), `cq03-qualify-${process.pid}-${Date.now()}.receipt.json`);
-		const composedEnv: Record<string, string> = composedTransportEnvFor(composedFamily?.bindingKind);
+		const receiptPath = join(
+			tmpdir(),
+			`cq03-qualify-${process.pid}-${Date.now()}.receipt.json`,
+		);
+		const composedEnv: Record<string, string> = composedTransportEnvFor(
+			composedFamily?.bindingKind,
+		);
 		const childEnv = composed
 			? { ...process.env, ...composedEnv, ...(options.env ?? {}) }
 			: { ...process.env, ...(options.env ?? {}), RECEIPT_OUT: receiptPath };
@@ -2949,8 +3366,11 @@ export function spawnQualificationRunner(options: SpawnRunnerOptions): Qualifica
 		// identity changes, and nothing else in the child environment is altered.
 		const bunDir = dirname(bunExecutable);
 		childEnv.PATH =
-			childEnv.PATH === undefined ? bunDir : `${bunDir}${delimiter}${childEnv.PATH}`;
-		const canonical = invocation.entrypoint === VTK10_CANONICAL_REPOSITORY_ENTRYPOINT;
+			childEnv.PATH === undefined
+				? bunDir
+				: `${bunDir}${delimiter}${childEnv.PATH}`;
+		const canonical =
+			invocation.entrypoint === VTK10_CANONICAL_REPOSITORY_ENTRYPOINT;
 		const r = canonical
 			? spawnSync(bunExecutable, [invocation.entrypoint, ...invocation.argv], {
 					cwd: options.repoRoot,
@@ -3004,12 +3424,14 @@ export function spawnQualificationRunner(options: SpawnRunnerOptions): Qualifica
 			? resolve(
 					options.repoRoot,
 					invocation.argv[3] as string,
-					(composedFamily as (typeof COMPOSED_PROOF_FAMILY_ADAPTERS)[number]).receiptFilename,
+					(composedFamily as (typeof COMPOSED_PROOF_FAMILY_ADAPTERS)[number])
+						.receiptFilename,
 				)
 			: receiptPath;
 		let receiptText: string | null = null;
 		try {
-			if (existsSync(receiptReadPath)) receiptText = readFileSync(receiptReadPath, "utf8");
+			if (existsSync(receiptReadPath))
+				receiptText = readFileSync(receiptReadPath, "utf8");
 		} catch {
 			receiptText = null;
 		}
@@ -3073,17 +3495,27 @@ function parseCliArgs(argv: readonly string[]): ParsedArgs {
 		else if (a === "--human") out.human = true;
 		else if (a === "--select") {
 			const v = argv[++i] ?? "";
-			out.selected.push(...v.split(",").map((s) => s.trim()).filter((s) => s.length > 0));
+			out.selected.push(
+				...v
+					.split(",")
+					.map((s) => s.trim())
+					.filter((s) => s.length > 0),
+			);
 		} else if (a === "--limit") {
 			const n = Number(argv[++i]);
-			if (!Number.isFinite(n) || n < 1) return { ...out, error: "--limit must be a positive integer" };
+			if (!Number.isFinite(n) || n < 1)
+				return { ...out, error: "--limit must be a positive integer" };
 			out.limit = Math.floor(n);
 		} else if (a === "--out") out.out = argv[++i] ?? null;
 		else if (a === "--receipt-dir") out.receiptDir = argv[++i] ?? null;
 		else return { ...out, error: `unknown argument: ${a}` };
 	}
 	if (out.execute && out.selected.length === 0) {
-		return { ...out, error: "--execute requires an explicit --select <subjectId>; an empty selection is not success" };
+		return {
+			...out,
+			error:
+				"--execute requires an explicit --select <subjectId>; an empty selection is not success",
+		};
 	}
 	if (out.execute && out.selected.length > 1) {
 		return {
@@ -3098,7 +3530,11 @@ function parseCliArgs(argv: readonly string[]): ParsedArgs {
 		};
 	}
 	if (out.execute && out.receiptDir === null) {
-		return { ...out, error: "--execute requires --receipt-dir <act-owned-evidence-dir> for successor receipts" };
+		return {
+			...out,
+			error:
+				"--execute requires --receipt-dir <act-owned-evidence-dir> for successor receipts",
+		};
 	}
 	return out;
 }
@@ -3126,7 +3562,9 @@ export function runCli(argv: readonly string[], io: CliIo = {}): number {
 	const repoRoot = io.repoRoot ?? process.cwd();
 	const snapshot = io.snapshot ?? new GitSnapshot(repoRoot, parsed.ref);
 	if (snapshot.commit === null) {
-		emit("INVALID_ARGUMENTS", { error: `cannot resolve ref ${JSON.stringify(parsed.ref)} to a commit` });
+		emit("INVALID_ARGUMENTS", {
+			error: `cannot resolve ref ${JSON.stringify(parsed.ref)} to a commit`,
+		});
 		return SELECTIVE_EXIT_INVALID_ARGUMENTS;
 	}
 	const registrations = io.registrations ?? buildRegistrations();
@@ -3136,7 +3574,9 @@ export function runCli(argv: readonly string[], io: CliIo = {}): number {
 	});
 	const selectedRoute =
 		parsed.execute && parsed.selected.length > 0
-			? supportedRouteRoster(registrations).find((r) => r.subjectId === parsed.selected[0]) ?? null
+			? (supportedRouteRoster(registrations).find(
+					(r) => r.subjectId === parsed.selected[0],
+				) ?? null)
 			: null;
 	const environment =
 		io.environment ??
@@ -3175,12 +3615,19 @@ export function runCli(argv: readonly string[], io: CliIo = {}): number {
 	const receiptDir = parsed.receiptDir as string;
 	const dirReason = evidenceDirectoryReason(repoRoot, receiptDir);
 	if (dirReason !== null) {
-		emit("INVALID_ARGUMENTS", { reason: dirReason, receiptDir, evidenceRoot: SELECTIVE_ACT_EVIDENCE_ROOT });
+		emit("INVALID_ARGUMENTS", {
+			reason: dirReason,
+			receiptDir,
+			evidenceRoot: SELECTIVE_ACT_EVIDENCE_ROOT,
+		});
 		return SELECTIVE_EXIT_INVALID_ARGUMENTS;
 	}
-	const evidenceRoot = evidenceRootForDirectory(repoRoot, receiptDir) ?? SELECTIVE_ACT_EVIDENCE_ROOT;
+	const evidenceRoot =
+		evidenceRootForDirectory(repoRoot, receiptDir) ??
+		SELECTIVE_ACT_EVIDENCE_ROOT;
 	const selectedId = parsed.selected[0] as string;
-	const selectedEntry = plan.entries.find((e) => e.subjectId === selectedId) ?? null;
+	const selectedEntry =
+		plan.entries.find((e) => e.subjectId === selectedId) ?? null;
 
 	// CURRENT reuse: zero invocations, zero writes, success for THIS stage only.
 	if (selectedEntry !== null && selectedEntry.selectionAction === "REUSE") {
@@ -3198,9 +3645,10 @@ export function runCli(argv: readonly string[], io: CliIo = {}): number {
 			executed: false,
 			subjectId: selectedId,
 			invocations: 0,
-			reasons: selectedEntry === null
-				? [{ code: "SELECTED_SUBJECT_NOT_IN_ROSTER", detail: selectedId }]
-				: selectedEntry.reasons,
+			reasons:
+				selectedEntry === null
+					? [{ code: "SELECTED_SUBJECT_NOT_IN_ROSTER", detail: selectedId }]
+					: selectedEntry.reasons,
 		});
 		return SELECTIVE_EXIT_BLOCKED;
 	}
@@ -3211,18 +3659,26 @@ export function runCli(argv: readonly string[], io: CliIo = {}): number {
 			repoRoot,
 			// ACT-CLINEMM-VTK-CQ-05-C4 — raw phase evidence is written INSIDE the
 			// confined ACT-owned receipt directory, never in the canonical outputs.
-			env: { CANONICAL_EVIDENCE_DIR: relative(resolve(repoRoot), resolve(receiptDir)).split(sep).join("/") },
+			env: {
+				CANONICAL_EVIDENCE_DIR: relative(resolve(repoRoot), resolve(receiptDir))
+					.split(sep)
+					.join("/"),
+			},
 		});
 	// Repo-relative destination INSIDE the confined ACT-owned evidence root; a
 	// non-colliding filename derived from the actual evidence identity.
-	const receiptDirRel = relative(resolve(repoRoot), resolve(receiptDir)).split(sep).join("/");
+	const receiptDirRel = relative(resolve(repoRoot), resolve(receiptDir))
+		.split(sep)
+		.join("/");
 	const composedOutDir =
 		selectedRoute?.selectorKind === "composed-proof"
 			? composedProofInvocationOutDir(evidenceRoot, snapshot.commit)
 			: null;
 	const composedFamilyForRoute =
 		selectedRoute?.selectorKind === "composed-proof"
-			? (COMPOSED_PROOF_FAMILY_ADAPTERS.find((a) => a.entrypoint === selectedRoute.entrypoint) ?? null)
+			? (COMPOSED_PROOF_FAMILY_ADAPTERS.find(
+					(a) => a.entrypoint === selectedRoute.entrypoint,
+				) ?? null)
 			: null;
 	const receiptPathFor = (subjectId: string, evidenceToken: string): string =>
 		composedOutDir !== null
@@ -3234,13 +3690,21 @@ export function runCli(argv: readonly string[], io: CliIo = {}): number {
 				`${composedOutDir}/${(composedFamilyForRoute ?? (COMPOSED_PROOF_FAMILY_ADAPTERS[0] as (typeof COMPOSED_PROOF_FAMILY_ADAPTERS)[number])).receiptFilename}`
 			: `${receiptDirRel}/${subjectId}.${evidenceToken}.qualify-receipt.json`;
 	const driftProbe =
-		io.driftProbe ?? (() => gitDriftProbe(repoRoot, snapshot.commit as string, snapshot.tree ?? ""));
+		io.driftProbe ??
+		(() =>
+			gitDriftProbe(repoRoot, snapshot.commit as string, snapshot.tree ?? ""));
 	const postRunContextProbe =
 		io.postRunContextProbe ??
 		((recordedInputs, requiredPaths) =>
-			gitContextConservationProbe(repoRoot, snapshot, requiredPaths, recordedInputs));
+			gitContextConservationProbe(
+				repoRoot,
+				snapshot,
+				requiredPaths,
+				recordedInputs,
+			));
 	const indexCustodyProbe =
-		io.indexCustodyProbe ?? (() => gitAcceptedIndexCustodyProbe(repoRoot, snapshot));
+		io.indexCustodyProbe ??
+		(() => gitAcceptedIndexCustodyProbe(repoRoot, snapshot));
 	const readFileIfExists =
 		io.readFileIfExists ??
 		((p: string): string | null => {
@@ -3273,7 +3737,8 @@ export function runCli(argv: readonly string[], io: CliIo = {}): number {
 	});
 	write(`${JSON.stringify(result, null, 2)}\n`);
 
-	const outcome = result.outcomes.find((o) => o.subjectId === selectedId) ?? null;
+	const outcome =
+		result.outcomes.find((o) => o.subjectId === selectedId) ?? null;
 	if (outcome === null) {
 		emit("BLOCKED", {
 			executed: false,
@@ -3315,6 +3780,9 @@ export function runCli(argv: readonly string[], io: CliIo = {}): number {
 	return SELECTIVE_EXIT_QUALIFICATION_FAILURE;
 }
 
-if (typeof import.meta !== "undefined" && (import.meta as { main?: boolean }).main === true) {
+if (
+	typeof import.meta !== "undefined" &&
+	(import.meta as { main?: boolean }).main === true
+) {
 	process.exit(runCli(process.argv.slice(2)));
 }

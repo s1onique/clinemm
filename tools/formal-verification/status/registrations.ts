@@ -11,8 +11,8 @@
  */
 import {
 	KERNELS,
-	OVERLAYS,
 	OPD_TARGET,
+	OVERLAYS,
 	TOCA_COMMITTED_HANDOFF_TARGET,
 	VTK_08_COMPLETION_ADMISSION_TARGET,
 	VTK_09_PUBLICATION_FENCING_TARGET,
@@ -20,7 +20,6 @@ import {
 	VTK_RID_TARGET,
 	VTK_TOCA_TARGET,
 } from "../gate/kernels.ts";
-import { ESPC02_COMPOSED_BINDING_KIND } from "./espc02.composed.receipt.ts";
 import {
 	ESPC02_COMPOSED_PHASE_ROSTER,
 	ESPC02_COMPOSED_RECEIPT_SCHEMA,
@@ -32,8 +31,6 @@ import {
 	ESPC02_FINAL_PHASE_ID,
 	ESPC02_PREDECESSOR_EVIDENCE_ROOT,
 } from "../verification/espc02.composed.campaign.ts";
-import { SDT05_COMPOSED_BINDING_KIND } from "./sdt05.composed.receipt.ts";
-import { IWAD01_RECEIPT_BINDING_KIND as IWAD01_COMPOSED_BINDING_KIND } from "./iwad01.composed.receipt.ts";
 import {
 	IWAD01_COMPOSED_EVIDENCE_ROOT,
 	IWAD01_COMPOSED_PHASE_ROSTER,
@@ -71,8 +68,27 @@ import {
 	SDT05_TRANSPORT_EVIDENCE_ROOT,
 	SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 } from "../verification/sdt05.composed.campaign.ts";
+import {
+	TWL_TL01_COMPOSED_EVIDENCE_ROOT,
+	TWL_TL01_COMPOSED_PHASE_ROSTER,
+	TWL_TL01_COMPOSED_RECEIPT_SCHEMA,
+	TWL_TL01_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	TWL_TL01_COMPOSED_SCOPE,
+	TWL_TL01_COMPOSED_SOURCE_INPUTS,
+	TWL_TL01_COMPOSED_SUBJECT_ID,
+	TWL_TL01_EXECUTION_OWNER_ACT_ID,
+	TWL_TL01_FINAL_PHASE_ID,
+} from "../verification/twl-tl01.composed.campaign.ts";
+import { ESPC02_COMPOSED_BINDING_KIND } from "./espc02.composed.receipt.ts";
+import { IWAD01_RECEIPT_BINDING_KIND as IWAD01_COMPOSED_BINDING_KIND } from "./iwad01.composed.receipt.ts";
+import { SDT05_COMPOSED_BINDING_KIND } from "./sdt05.composed.receipt.ts";
+import { TWL_TL01_COMPOSED_BINDING_KIND } from "./twl-tl01.composed.receipt.ts";
 
-export type HistoricalDisposition = "QUALIFIED" | "PARTIAL" | "NOT_QUALIFIED" | "UNKNOWN";
+export type HistoricalDisposition =
+	| "QUALIFIED"
+	| "PARTIAL"
+	| "NOT_QUALIFIED"
+	| "UNKNOWN";
 
 export type SubjectKind =
 	| "GATE_KERNEL"
@@ -120,7 +136,11 @@ export interface ManifestAcceptance {
 	readonly requiredDispositionPrefix: string;
 	readonly requiredScopeLabel: string;
 	readonly verificationLogPath: string;
-	readonly expectedVerify: ReadonlyArray<{ readonly file: string; readonly verified: number; readonly errors: number }>;
+	readonly expectedVerify: ReadonlyArray<{
+		readonly file: string;
+		readonly verified: number;
+		readonly errors: number;
+	}>;
 }
 
 export interface ManifestBinding {
@@ -399,7 +419,8 @@ export const STATUS_POLICY_SOURCE_PATHS = [
  */
 export const ACCEPTED_RECEIPT_INDEX_PATH =
 	"tools/formal-verification/status/accepted-receipts.index.json";
-export const ACCEPTED_RECEIPT_INDEX_SCHEMA = "cq02c1-accepted-receipts-index-v1";
+export const ACCEPTED_RECEIPT_INDEX_SCHEMA =
+	"cq02c1-accepted-receipts-index-v1";
 
 export const GATE_KERNEL_RECEIPT =
 	".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json";
@@ -409,7 +430,8 @@ export const GATE_KERNEL_REQUIRED_SCOPES = [
 	"EXECUTABLE_QUALIFICATION",
 	"FINAL_COMPOSED_QUALIFICATION",
 ] as const;
-export const GATE_KERNEL_SUBJECT_MARKER = "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE";
+export const GATE_KERNEL_SUBJECT_MARKER =
+	"ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE";
 
 /**
  * ACT-CLINEMM-CQ-06-C4-C1 — incumbent-authoritative VTK-03 enrollment identities.
@@ -420,7 +442,10 @@ export const GATE_KERNEL_SUBJECT_MARKER = "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-D
  * `buildGateKernelRegistrations` uses (`vtk-kernel.<kernelId>` + `kernel.scope`).
  * No duplicated roster or hand-copied subject/scope table is introduced here.
  */
-function incumbentGateKernelIdentity(kernelId: string): { subjectId: string; scope: string } {
+function incumbentGateKernelIdentity(kernelId: string): {
+	subjectId: string;
+	scope: string;
+} {
 	const kernel = KERNELS.find((k) => k.kernelId === kernelId);
 	if (kernel === undefined) {
 		throw new Error(`incumbent gate kernel identity missing: ${kernelId}`);
@@ -428,11 +453,15 @@ function incumbentGateKernelIdentity(kernelId: string): { subjectId: string; sco
 	return { subjectId: `vtk-kernel.${kernel.kernelId}`, scope: kernel.scope };
 }
 
-const VTK03_CLASSIFICATION_KERNEL = incumbentGateKernelIdentity("renewal-classification");
+const VTK03_CLASSIFICATION_KERNEL = incumbentGateKernelIdentity(
+	"renewal-classification",
+);
 const VTK03_DECISION_KERNEL = incumbentGateKernelIdentity("renewal-decision");
 
-export const VTK03_CLASSIFICATION_SUBJECT_ID = VTK03_CLASSIFICATION_KERNEL.subjectId;
-export const VTK03_CLASSIFICATION_CANONICAL_SCOPE = VTK03_CLASSIFICATION_KERNEL.scope;
+export const VTK03_CLASSIFICATION_SUBJECT_ID =
+	VTK03_CLASSIFICATION_KERNEL.subjectId;
+export const VTK03_CLASSIFICATION_CANONICAL_SCOPE =
+	VTK03_CLASSIFICATION_KERNEL.scope;
 export const VTK03_DECISION_SUBJECT_ID = VTK03_DECISION_KERNEL.subjectId;
 export const VTK03_DECISION_CANONICAL_SCOPE = VTK03_DECISION_KERNEL.scope;
 
@@ -446,15 +475,25 @@ export const VTK03_DECISION_CANONICAL_SCOPE = VTK03_DECISION_KERNEL.scope;
  * VTK-04 is ONE scope (`editor-auto-approval`); VTK-06 is TWO distinct scopes
  * over the same overlay/harness (`local-receipt-gate`, `local-observed-subject`).
  */
-const VTK04_EDITOR_AUTO_APPROVAL_KERNEL = incumbentGateKernelIdentity("editor-auto-approval");
-const VTK06_LOCAL_RECEIPT_GATE_KERNEL = incumbentGateKernelIdentity("local-receipt-gate");
-const VTK06_LOCAL_OBSERVED_SUBJECT_KERNEL = incumbentGateKernelIdentity("local-observed-subject");
+const VTK04_EDITOR_AUTO_APPROVAL_KERNEL = incumbentGateKernelIdentity(
+	"editor-auto-approval",
+);
+const VTK06_LOCAL_RECEIPT_GATE_KERNEL =
+	incumbentGateKernelIdentity("local-receipt-gate");
+const VTK06_LOCAL_OBSERVED_SUBJECT_KERNEL = incumbentGateKernelIdentity(
+	"local-observed-subject",
+);
 
-export const VTK04_EDITOR_AUTO_APPROVAL_SUBJECT_ID = VTK04_EDITOR_AUTO_APPROVAL_KERNEL.subjectId;
-export const VTK04_EDITOR_AUTO_APPROVAL_CANONICAL_SCOPE = VTK04_EDITOR_AUTO_APPROVAL_KERNEL.scope;
-export const VTK06_LOCAL_RECEIPT_GATE_SUBJECT_ID = VTK06_LOCAL_RECEIPT_GATE_KERNEL.subjectId;
-export const VTK06_LOCAL_RECEIPT_GATE_CANONICAL_SCOPE = VTK06_LOCAL_RECEIPT_GATE_KERNEL.scope;
-export const VTK06_LOCAL_OBSERVED_SUBJECT_SUBJECT_ID = VTK06_LOCAL_OBSERVED_SUBJECT_KERNEL.subjectId;
+export const VTK04_EDITOR_AUTO_APPROVAL_SUBJECT_ID =
+	VTK04_EDITOR_AUTO_APPROVAL_KERNEL.subjectId;
+export const VTK04_EDITOR_AUTO_APPROVAL_CANONICAL_SCOPE =
+	VTK04_EDITOR_AUTO_APPROVAL_KERNEL.scope;
+export const VTK06_LOCAL_RECEIPT_GATE_SUBJECT_ID =
+	VTK06_LOCAL_RECEIPT_GATE_KERNEL.subjectId;
+export const VTK06_LOCAL_RECEIPT_GATE_CANONICAL_SCOPE =
+	VTK06_LOCAL_RECEIPT_GATE_KERNEL.scope;
+export const VTK06_LOCAL_OBSERVED_SUBJECT_SUBJECT_ID =
+	VTK06_LOCAL_OBSERVED_SUBJECT_KERNEL.subjectId;
 export const VTK06_LOCAL_OBSERVED_SUBJECT_CANONICAL_SCOPE =
 	VTK06_LOCAL_OBSERVED_SUBJECT_KERNEL.scope;
 
@@ -484,7 +523,10 @@ function dedupeInputs(inputs: readonly RequiredInput[]): RequiredInput[] {
 	return [...seen.values()];
 }
 
-const KERNEL_HISTORICAL_EVIDENCE: Record<string, { root: string; family: string }> = {
+const KERNEL_HISTORICAL_EVIDENCE: Record<
+	string,
+	{ root: string; family: string }
+> = {
 	"renewal-budget": {
 		root: ".factory/evidence/ACT-CLINEMM-VTK-02-EXECUTABLE-CORRESPONDENCE-AND-RENEWAL-POLICY",
 		family: "VTK-02",
@@ -516,13 +558,19 @@ const KERNEL_HISTORICAL_EVIDENCE: Record<string, { root: string; family: string 
 };
 
 /** Derive kernel-to-kernel dependency edges from the roster's declaration closure. */
-function deriveKernelDependencies(kernelId: string, declarationSources: readonly string[]): string[] {
+function deriveKernelDependencies(
+	kernelId: string,
+	declarationSources: readonly string[],
+): string[] {
 	if (declarationSources.length === 0) return [];
 	const deps: string[] = [];
 	for (const other of KERNELS) {
 		if (other.kernelId === kernelId) continue;
 		const otherOverlay = OVERLAYS.find((o) => o.id === other.overlay);
-		if (otherOverlay !== undefined && declarationSources.includes(otherOverlay.productionSource)) {
+		if (
+			otherOverlay !== undefined &&
+			declarationSources.includes(otherOverlay.productionSource)
+		) {
 			deps.push(`vtk-kernel.${other.kernelId}`);
 		}
 	}
@@ -563,7 +611,10 @@ function buildGateKernelRegistrations(): Registration[] {
 			{ path: overlay.path, role: "overlay" },
 			{ path: overlay.frozenContract, role: "frozen-contract" },
 			{ path: overlay.productionSource, role: "production-source" },
-			...(overlay.declarationSources ?? []).map((p) => ({ path: p, role: "declaration-source" })),
+			...(overlay.declarationSources ?? []).map((p) => ({
+				path: p,
+				role: "declaration-source",
+			})),
 			// ACT-CLINEMM-CQ-06-C4-C1-VTK03-DUAL-SCOPE-MANDATORY-CQ-ENROLLMENT-01 (W1b) —
 			// the overlay's EXECUTED harness + production differential driver are
 			// whole-file runner-bound inputs (the gate executes both). A guard
@@ -595,12 +646,20 @@ function buildGateKernelRegistrations(): Registration[] {
 				kernelSymbol: kernel.symbol,
 				requiredInputs,
 			},
-			dependencies: deriveKernelDependencies(kernel.kernelId, overlay.declarationSources ?? []),
+			dependencies: deriveKernelDependencies(
+				kernel.kernelId,
+				overlay.declarationSources ?? [],
+			),
 			requalificationEntry: `${GATE_QUALIFY_ENTRY} --kernel ${kernel.kernelId}`,
 			requiredDafnyVersion: GATE_PINNED_DAFNY_VERSION,
 			requireSolverIdentity: true,
 			selectedEnvironment: `pinned-nix-flake:${GATE_FLAKE_LOCK_PATH}`,
-			readinessPrerequisites: [GATE_QUALIFY_ENTRY, GATE_FLAKE_NIX_PATH, GATE_FLAKE_LOCK_PATH, GATE_PACKAGE_JSON_PATH],
+			readinessPrerequisites: [
+				GATE_QUALIFY_ENTRY,
+				GATE_FLAKE_NIX_PATH,
+				GATE_FLAKE_LOCK_PATH,
+				GATE_PACKAGE_JSON_PATH,
+			],
 		});
 	}
 	return out;
@@ -622,7 +681,8 @@ const TARGET_META: Record<string, TargetRegistrationMeta> = {
 	"vtk-rid-recovery-attribution": {
 		family: "VTK-RID",
 		evidenceRoot: ".factory/evidence/ACT-CLINEMM-VTK-RID-C3",
-		receiptPath: ".factory/evidence/ACT-CLINEMM-VTK-RID-C3/runs/green-scoped-rid-positive/canonical-receipt.txt",
+		receiptPath:
+			".factory/evidence/ACT-CLINEMM-VTK-RID-C3/runs/green-scoped-rid-positive/canonical-receipt.txt",
 		bindPrefix: "RID_BIND ",
 		targetIdKey: "VTK_RID_TARGET_ID",
 		modelShaKey: "RID_MODEL_SHA256",
@@ -633,7 +693,8 @@ const TARGET_META: Record<string, TargetRegistrationMeta> = {
 	"vtk-toca-terminal-authority": {
 		family: "VTK-TOCA",
 		evidenceRoot: ".factory/evidence/ACT-CLINEMM-VTK-TOCA-01-C5",
-		receiptPath: ".factory/evidence/ACT-CLINEMM-VTK-TOCA-01-C5/w4-canonical/toca-qualify-receipt.txt",
+		receiptPath:
+			".factory/evidence/ACT-CLINEMM-VTK-TOCA-01-C5/w4-canonical/toca-qualify-receipt.txt",
 		bindPrefix: "TOCA_BIND ",
 		targetIdKey: "VTK_TOCA_TARGET_ID",
 		modelShaKey: "TOCA_MODEL_SHA256",
@@ -643,7 +704,8 @@ const TARGET_META: Record<string, TargetRegistrationMeta> = {
 	},
 	"toca.committed-handoff-settlement": {
 		family: "VTK-TOCA-C5",
-		evidenceRoot: ".factory/evidence/ACT-CLINEMM-EAC-TOCA-C5-C3-C7-FINAL-CANONICAL-QUALIFICATION-01",
+		evidenceRoot:
+			".factory/evidence/ACT-CLINEMM-EAC-TOCA-C5-C3-C7-FINAL-CANONICAL-QUALIFICATION-01",
 		receiptPath:
 			".factory/evidence/ACT-CLINEMM-EAC-TOCA-C5-C3-C7-FINAL-CANONICAL-QUALIFICATION-01/raw/f07-scoped/toca-handoff-receipt.txt",
 		bindPrefix: "TOCA_HANDOFF_BIND ",
@@ -655,7 +717,8 @@ const TARGET_META: Record<string, TargetRegistrationMeta> = {
 	},
 	"vtk-08-completion-admission": {
 		family: "VTK-08",
-		evidenceRoot: ".factory/evidence/ACT-CLINEMM-VTK-08-C8-PRODUCTION-MUTATION-PRODUCER-AND-FINAL-CANONICAL-CLOSURE",
+		evidenceRoot:
+			".factory/evidence/ACT-CLINEMM-VTK-08-C8-PRODUCTION-MUTATION-PRODUCER-AND-FINAL-CANONICAL-CLOSURE",
 		receiptPath:
 			".factory/evidence/ACT-CLINEMM-VTK-08-C8-PRODUCTION-MUTATION-PRODUCER-AND-FINAL-CANONICAL-CLOSURE/logs/canonical-receipt.txt",
 		bindPrefix: "VTK08_BIND ",
@@ -667,7 +730,8 @@ const TARGET_META: Record<string, TargetRegistrationMeta> = {
 	},
 	"vtk-09-publication-fencing": {
 		family: "VTK-09",
-		evidenceRoot: ".factory/evidence/ACT-CLINEMM-VTK-09-C2-SUPERSEDED-IDENTITY-CONSERVATION-01",
+		evidenceRoot:
+			".factory/evidence/ACT-CLINEMM-VTK-09-C2-SUPERSEDED-IDENTITY-CONSERVATION-01",
 		receiptPath:
 			".factory/evidence/ACT-CLINEMM-VTK-09-C2-SUPERSEDED-IDENTITY-CONSERVATION-01/w5/canonical-qualification-receipt.txt",
 		bindPrefix: "VTK09_BIND ",
@@ -679,8 +743,10 @@ const TARGET_META: Record<string, TargetRegistrationMeta> = {
 	},
 	"vtk-aa-01-auto-approval-authority": {
 		family: "VTK-AA",
-		evidenceRoot: ".factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C5",
-		receiptPath: ".factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C5/w1-canonical-receipt2.txt",
+		evidenceRoot:
+			".factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C5",
+		receiptPath:
+			".factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C5/w1-canonical-receipt2.txt",
 		bindPrefix: "AA01_BIND ",
 		targetIdKey: "VTK_AA_TARGET_ID",
 		modelShaKey: "AA01_MODEL_SHA256",
@@ -735,7 +801,11 @@ function buildOpdTargetRegistrations(): Registration[] {
 			requiredDafnyVersion: GATE_PINNED_DAFNY_VERSION,
 			requireSolverIdentity: true,
 			selectedEnvironment: `pinned-nix-flake:${GATE_FLAKE_LOCK_PATH}`,
-			readinessPrerequisites: [GATE_QUALIFY_ENTRY, OPD_TARGET.manifest, ...OPD_TARGET.models.map((m) => m.path)],
+			readinessPrerequisites: [
+				GATE_QUALIFY_ENTRY,
+				OPD_TARGET.manifest,
+				...OPD_TARGET.models.map((m) => m.path),
+			],
 		},
 	];
 }
@@ -752,7 +822,12 @@ function buildGateTargetRegistrations(): Registration[] {
 				family: "VTK",
 				kind: "GATE_TARGET",
 				declaredScope: target.targetId,
-				historical: { disposition: "UNKNOWN", earnedLevel: null, scope: target.targetId, evidenceRoot: null },
+				historical: {
+					disposition: "UNKNOWN",
+					earnedLevel: null,
+					scope: target.targetId,
+					evidenceRoot: null,
+				},
 				binding: null,
 				dependencies: [],
 				requalificationEntry: `${GATE_QUALIFY_ENTRY} --target ${target.targetId}`,
@@ -769,7 +844,9 @@ function buildGateTargetRegistrations(): Registration[] {
 			...GATE_RUNNER_PATHS.map((p) => ({ path: p, role: "runner" })),
 			{ path: GATE_LOCKFILE_PATH, role: "lockfile" },
 		]);
-		const dafnyVersion = (target as { dafnyVersion?: string }).dafnyVersion ?? GATE_PINNED_DAFNY_VERSION;
+		const dafnyVersion =
+			(target as { dafnyVersion?: string }).dafnyVersion ??
+			GATE_PINNED_DAFNY_VERSION;
 		out.push({
 			subjectId,
 			family: meta.family,
@@ -800,7 +877,12 @@ function buildGateTargetRegistrations(): Registration[] {
 			requiredDafnyVersion: dafnyVersion,
 			requireSolverIdentity: true,
 			selectedEnvironment: `pinned-nix-flake:${GATE_FLAKE_LOCK_PATH}`,
-			readinessPrerequisites: [GATE_QUALIFY_ENTRY, GATE_FLAKE_NIX_PATH, GATE_FLAKE_LOCK_PATH, GATE_PACKAGE_JSON_PATH],
+			readinessPrerequisites: [
+				GATE_QUALIFY_ENTRY,
+				GATE_FLAKE_NIX_PATH,
+				GATE_FLAKE_LOCK_PATH,
+				GATE_PACKAGE_JSON_PATH,
+			],
 		});
 	}
 	return out;
@@ -811,7 +893,8 @@ export const VTK10_EVIDENCE_ROOT =
 export const VTK10_MANIFEST_PATH = `${VTK10_EVIDENCE_ROOT}/w5/MANIFEST.txt`;
 export const VTK10_TERMINAL_REPORT_PATH = `${VTK10_EVIDENCE_ROOT}/w5/terminal-report.md`;
 export const VTK10_VERIFICATION_LOG_PATH = `${VTK10_EVIDENCE_ROOT}/w2/verification.log`;
-export const VTK10_UNCOMMITTED_ARTIFACT = "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js";
+export const VTK10_UNCOMMITTED_ARTIFACT =
+	"apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js";
 
 /**
  * ACT-CLINEMM-VTK-CQ-05-C1 — the NARROWER canonical compiled artifact scope.
@@ -823,7 +906,8 @@ export const VTK10_UNCOMMITTED_ARTIFACT = "apps/vscode/elm/task-work-ledger/vend
  * build/proof/consumer closure and the deterministic compiled artifact derived
  * from it. It does NOT widen V3 and does NOT claim compiler correctness.
  */
-export const VTK10_CANONICAL_SCOPE = "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION";
+export const VTK10_CANONICAL_SCOPE =
+	"VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION";
 /**
  * ACT-CLINEMM-CQ-06-C4-C3 — ONE canonical VTK-10 subject id, consumed by the
  * act-local registration below AND the selective route/supersession admission.
@@ -831,14 +915,16 @@ export const VTK10_CANONICAL_SCOPE = "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFIC
  */
 export const VTK10_CANONICAL_SUBJECT_ID = "vtk10.elm-obligation-eligibility";
 /** Historical v1 descriptor schema (preserved read-only, never emitted again). */
-export const VTK10_CANONICAL_DESCRIPTOR_SCHEMA = "cq05c1-canonical-compiled-artifact-descriptor-v1";
+export const VTK10_CANONICAL_DESCRIPTOR_SCHEMA =
+	"cq05c1-canonical-compiled-artifact-descriptor-v1";
 /**
  * ACT-CLINEMM-VTK-CQ-05-C3 — frozen v2 canonical descriptor schema. This is the
  * ONLY schema the status authority may award canonical CURRENT on. v1 descriptors
  * are declined for this scope (fail closed); historical v1 receipts/index records
  * are preserved byte-for-byte.
  */
-export const VTK10_CANONICAL_DESCRIPTOR_SCHEMA_V2 = "cq05c3-canonical-compiled-artifact-descriptor-v2";
+export const VTK10_CANONICAL_DESCRIPTOR_SCHEMA_V2 =
+	"cq05c3-canonical-compiled-artifact-descriptor-v2";
 
 /**
  * ACT-CLINEMM-VTK-CQ-05-C3 — MANDATORY phase roster + FIXED counts, frozen from the
@@ -863,9 +949,27 @@ export const VTK10_CANONICAL_FROZEN_PHASES = {
 	l1: { expected: 70, observed: 70, problems: 0, mismatches: 0 },
 	l2: { expected: 70, observed: 70, problems: 0 },
 	l3: { tests: 5, passed: 5, failed: 0 },
-	adverse: { expected: 12, executed: 12, semanticKilled: 12, survived: 0, invalid: 0, notExecuted: 0 },
-	sourceBinding: { expected: 5, executed: 5, rejected: 5, notRejected: 0, invalid: 0 },
-	twoIndependentBuilds: { build1Exit: 0, build2Exit: 0, byteEqual: true, metadataEqual: true },
+	adverse: {
+		expected: 12,
+		executed: 12,
+		semanticKilled: 12,
+		survived: 0,
+		invalid: 0,
+		notExecuted: 0,
+	},
+	sourceBinding: {
+		expected: 5,
+		executed: 5,
+		rejected: 5,
+		notRejected: 0,
+		invalid: 0,
+	},
+	twoIndependentBuilds: {
+		build1Exit: 0,
+		build2Exit: 0,
+		byteEqual: true,
+		metadataEqual: true,
+	},
 } as const;
 
 /**
@@ -904,25 +1008,64 @@ export const VTK10_CANONICAL_REPOSITORY_ENTRYPOINT =
  * by the qualified campaign at build time (see the campaign entrypoint).
  */
 export const VTK10_CANONICAL_BUILD_INPUTS: readonly RequiredInput[] = [
-	{ path: "apps/vscode/elm/task-work-ledger/elm.json", role: "build-declaration" },
+	{
+		path: "apps/vscode/elm/task-work-ledger/elm.json",
+		role: "build-declaration",
+	},
 	{
 		path: "apps/vscode/elm/task-work-ledger/elm-external-packages.commitment.json",
 		role: "external-dependency-commitment",
 	},
-	{ path: "apps/vscode/elm/task-work-ledger/kernel-protocol.txt", role: "build-declaration" },
-	{ path: "apps/vscode/elm/task-work-ledger/scripts/build-elm.sh", role: "build-contract" },
-	{ path: "apps/vscode/elm/task-work-ledger/scripts/kernel-build-inputs.mjs", role: "build-contract" },
+	{
+		path: "apps/vscode/elm/task-work-ledger/kernel-protocol.txt",
+		role: "build-declaration",
+	},
+	{
+		path: "apps/vscode/elm/task-work-ledger/scripts/build-elm.sh",
+		role: "build-contract",
+	},
+	{
+		path: "apps/vscode/elm/task-work-ledger/scripts/kernel-build-inputs.mjs",
+		role: "build-contract",
+	},
 	{ path: "scripts/elm_toolchain.sh", role: "toolchain-resolver" },
-	{ path: VTK10_CANONICAL_EXTERNAL_VERIFIER_PATH, role: "external-dependency-verifier" },
-	{ path: VTK10_CANONICAL_INDEPENDENT_BINDING_PATH, role: "independent-binding-recipe" },
-	{ path: "apps/vscode/elm/task-work-ledger/src/Codec.elm", role: "elm-source" },
-	{ path: "apps/vscode/elm/task-work-ledger/src/Domain.elm", role: "elm-source" },
+	{
+		path: VTK10_CANONICAL_EXTERNAL_VERIFIER_PATH,
+		role: "external-dependency-verifier",
+	},
+	{
+		path: VTK10_CANONICAL_INDEPENDENT_BINDING_PATH,
+		role: "independent-binding-recipe",
+	},
+	{
+		path: "apps/vscode/elm/task-work-ledger/src/Codec.elm",
+		role: "elm-source",
+	},
+	{
+		path: "apps/vscode/elm/task-work-ledger/src/Domain.elm",
+		role: "elm-source",
+	},
 	{ path: "apps/vscode/elm/task-work-ledger/src/Main.elm", role: "elm-source" },
-	{ path: "apps/vscode/elm/task-work-ledger/src/Transition.elm", role: "elm-source" },
-	{ path: "apps/vscode/elm/task-work-ledger/vendor/elm.version", role: "compiler-pin" },
-	{ path: "apps/vscode/elm/completion-authority/vendor/elm.version", role: "compiler-pin" },
-	{ path: "apps/vscode/elm/completion-authority/vendor/elm.sha256", role: "compiler-pin" },
-	{ path: "apps/vscode/elm/completion-authority/vendor/elm", role: "compiler-binary" },
+	{
+		path: "apps/vscode/elm/task-work-ledger/src/Transition.elm",
+		role: "elm-source",
+	},
+	{
+		path: "apps/vscode/elm/task-work-ledger/vendor/elm.version",
+		role: "compiler-pin",
+	},
+	{
+		path: "apps/vscode/elm/completion-authority/vendor/elm.version",
+		role: "compiler-pin",
+	},
+	{
+		path: "apps/vscode/elm/completion-authority/vendor/elm.sha256",
+		role: "compiler-pin",
+	},
+	{
+		path: "apps/vscode/elm/completion-authority/vendor/elm",
+		role: "compiler-binary",
+	},
 ];
 
 /**
@@ -931,21 +1074,51 @@ export const VTK10_CANONICAL_BUILD_INPUTS: readonly RequiredInput[] = [
  * integrity/loader/coordinator closure and the production-seam tests.
  */
 export const VTK10_CANONICAL_PROOF_CONSUMER_INPUTS: readonly RequiredInput[] = [
-	{ path: "tools/formal-verification/verification/vtk10.elm-eligibility.adapter.ts", role: "proof-adapter" },
-	{ path: "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.model.dfy", role: "proof-model" },
-	{ path: "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.spec.dfy", role: "proof-spec" },
-	{ path: "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.dfy", role: "proof-census" },
+	{
+		path: "tools/formal-verification/verification/vtk10.elm-eligibility.adapter.ts",
+		role: "proof-adapter",
+	},
+	{
+		path: "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.model.dfy",
+		role: "proof-model",
+	},
+	{
+		path: "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.spec.dfy",
+		role: "proof-spec",
+	},
+	{
+		path: "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.dfy",
+		role: "proof-census",
+	},
 	{
 		path: "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.expected.tsv",
 		role: "proof-expected",
 	},
-	{ path: "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census-check.ts", role: "proof-check" },
-	{ path: "tools/formal-verification/verification/vtk10.elm-eligibility.l2-witness.ts", role: "proof-witness" },
-	{ path: "tools/formal-verification/verification/vtk10.elm-witness.L2Witness.elm", role: "proof-witness" },
-	{ path: "tools/formal-verification/verification/vtk10.elm-eligibility.adverse.ts", role: "proof-adverse" },
-	{ path: "tools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts", role: "proof-runner" },
+	{
+		path: "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census-check.ts",
+		role: "proof-check",
+	},
+	{
+		path: "tools/formal-verification/verification/vtk10.elm-eligibility.l2-witness.ts",
+		role: "proof-witness",
+	},
+	{
+		path: "tools/formal-verification/verification/vtk10.elm-witness.L2Witness.elm",
+		role: "proof-witness",
+	},
+	{
+		path: "tools/formal-verification/verification/vtk10.elm-eligibility.adverse.ts",
+		role: "proof-adverse",
+	},
+	{
+		path: "tools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts",
+		role: "proof-runner",
+	},
 	{ path: "tools/formal-verification/package.json", role: "proof-dependency" },
-	{ path: "tools/formal-verification/package-lock.json", role: "proof-dependency" },
+	{
+		path: "tools/formal-verification/package-lock.json",
+		role: "proof-dependency",
+	},
 	{
 		path: "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-10-01.obligation-eligibility.production-seam.test.ts",
 		role: "consumer-test",
@@ -954,18 +1127,31 @@ export const VTK10_CANONICAL_PROOF_CONSUMER_INPUTS: readonly RequiredInput[] = [
 		path: "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-10-02.elm-eligibility-correspondence.production-seam.test.ts",
 		role: "consumer-test",
 	},
-	{ path: "apps/vscode/src/sdk/task-work-ledger/kernel-integrity.ts", role: "consumer-integrity" },
-	{ path: "apps/vscode/src/sdk/task-work-ledger/elm-bridge.ts", role: "consumer-loader" },
-	{ path: "apps/vscode/src/sdk/task-work-ledger/kernel-path.ts", role: "consumer-path" },
-	{ path: "apps/vscode/src/sdk/task-work-ledger/coordinator.ts", role: "consumer-coordinator" },
+	{
+		path: "apps/vscode/src/sdk/task-work-ledger/kernel-integrity.ts",
+		role: "consumer-integrity",
+	},
+	{
+		path: "apps/vscode/src/sdk/task-work-ledger/elm-bridge.ts",
+		role: "consumer-loader",
+	},
+	{
+		path: "apps/vscode/src/sdk/task-work-ledger/kernel-path.ts",
+		role: "consumer-path",
+	},
+	{
+		path: "apps/vscode/src/sdk/task-work-ledger/coordinator.ts",
+		role: "consumer-coordinator",
+	},
 ];
 
 /** Historical V3 acceptance evidence — conserved, byte-checked, never mutated. */
-export const VTK10_CANONICAL_HISTORICAL_EVIDENCE_INPUTS: readonly RequiredInput[] = [
-	{ path: VTK10_MANIFEST_PATH, role: "historical-evidence" },
-	{ path: VTK10_TERMINAL_REPORT_PATH, role: "historical-evidence" },
-	{ path: VTK10_VERIFICATION_LOG_PATH, role: "historical-evidence" },
-];
+export const VTK10_CANONICAL_HISTORICAL_EVIDENCE_INPUTS: readonly RequiredInput[] =
+	[
+		{ path: VTK10_MANIFEST_PATH, role: "historical-evidence" },
+		{ path: VTK10_TERMINAL_REPORT_PATH, role: "historical-evidence" },
+		{ path: VTK10_VERIFICATION_LOG_PATH, role: "historical-evidence" },
+	];
 
 export const VTK10_CANONICAL_REQUIRED_INPUTS: readonly RequiredInput[] = [
 	...VTK10_CANONICAL_BUILD_INPUTS,
@@ -1010,7 +1196,6 @@ function buildActLocalRegistrations(): Registration[] {
 	];
 }
 
-
 /**
  * ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1 — ONE canonical ESPC-02 composed-proof subject.
  *
@@ -1029,9 +1214,8 @@ export const ESPC02_REQUIRED_PHASE_SCOPES: readonly string[] = [
 	ESPC02_FINAL_PHASE_ID,
 ];
 /** Complete committed whole-file source-input closure (imported from runner). */
-export const ESPC02_COMPOSED_REQUIRED_INPUTS: readonly RequiredInput[] = ESPC02_COMPOSED_SOURCE_INPUTS.map(
-	(s) => ({ path: s.path, role: s.role }),
-);
+export const ESPC02_COMPOSED_REQUIRED_INPUTS: readonly RequiredInput[] =
+	ESPC02_COMPOSED_SOURCE_INPUTS.map((s) => ({ path: s.path, role: s.role }));
 export const ESPC02_COMPOSED_ENTRYPOINT =
 	"tools/formal-verification/verification/espc02.composed.campaign.ts";
 
@@ -1102,13 +1286,13 @@ export const SDT05_REQUIRED_PHASE_SCOPES: readonly string[] = [
 	SDT05_FINAL_PHASE_ID,
 ];
 /** Complete committed whole-file source-input closure (imported from family). */
-export const SDT05_COMPOSED_REQUIRED_INPUTS: readonly RequiredInput[] = SDT05_COMPOSED_SOURCE_INPUTS.map(
-	(s) => ({ path: s.path, role: s.role }),
-);
+export const SDT05_COMPOSED_REQUIRED_INPUTS: readonly RequiredInput[] =
+	SDT05_COMPOSED_SOURCE_INPUTS.map((s) => ({ path: s.path, role: s.role }));
 export const SDT05_COMPOSED_ENTRYPOINT =
 	"tools/formal-verification/verification/sdt05.composed.campaign.ts";
 /** The fresh execution owner act and confined evidence root for THIS act. */
-export const SDT05_COMPOSED_EXECUTION_OWNER_ACT = SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID;
+export const SDT05_COMPOSED_EXECUTION_OWNER_ACT =
+	SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID;
 export const SDT05_COMPOSED_CONFINED_ROOT = SDT05_TRANSPORT_EVIDENCE_ROOT;
 
 function buildSdt05Registrations(): Registration[] {
@@ -1182,12 +1366,13 @@ export const SDT02_REQUIRED_PHASE_SCOPES: readonly string[] = [
 	SDT02_FINAL_PHASE_ID,
 ];
 /** Complete committed whole-file source-input closure (imported from family). */
-export const SDT02_COMPOSED_REQUIRED_INPUTS: readonly RequiredInput[] = SDT02_COMPOSED_SOURCE_INPUTS.map(
-	(s) => ({ path: s.path, role: s.role }),
-);
-export const SDT02_COMPOSED_ENTRYPOINT = "tools/formal-verification/verification/sdt02.composed.campaign.ts";
+export const SDT02_COMPOSED_REQUIRED_INPUTS: readonly RequiredInput[] =
+	SDT02_COMPOSED_SOURCE_INPUTS.map((s) => ({ path: s.path, role: s.role }));
+export const SDT02_COMPOSED_ENTRYPOINT =
+	"tools/formal-verification/verification/sdt02.composed.campaign.ts";
 /** The fresh execution owner act and confined evidence root for THIS act. */
-export const SDT02_COMPOSED_EXECUTION_OWNER_ACT = SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID;
+export const SDT02_COMPOSED_EXECUTION_OWNER_ACT =
+	SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID;
 export const SDT02_COMPOSED_CONFINED_ROOT = SDT02_TRANSPORT_EVIDENCE_ROOT;
 
 function buildSdt02Registrations(): Registration[] {
@@ -1256,12 +1441,13 @@ export const IWAD01_REQUIRED_PHASE_SCOPES_REGISTERED: readonly string[] = [
 	IWAD01_FINAL_PHASE_ID,
 ];
 /** Complete committed whole-file source-input closure (imported from family). */
-export const IWAD01_COMPOSED_REQUIRED_INPUTS: readonly RequiredInput[] = IWAD01_COMPOSED_SOURCE_INPUTS.map(
-	(s) => ({ path: s.path, role: s.role }),
-);
-export const IWAD01_COMPOSED_ENTRYPOINT = "tools/formal-verification/verification/iwad01.composed.campaign.ts";
+export const IWAD01_COMPOSED_REQUIRED_INPUTS: readonly RequiredInput[] =
+	IWAD01_COMPOSED_SOURCE_INPUTS.map((s) => ({ path: s.path, role: s.role }));
+export const IWAD01_COMPOSED_ENTRYPOINT =
+	"tools/formal-verification/verification/iwad01.composed.campaign.ts";
 /** The fresh execution owner act and confined evidence root for THIS act. */
-export const IWAD01_COMPOSED_EXECUTION_OWNER_ACT = IWAD01_TRANSPORT_EXECUTION_OWNER_ACT_ID;
+export const IWAD01_COMPOSED_EXECUTION_OWNER_ACT =
+	IWAD01_TRANSPORT_EXECUTION_OWNER_ACT_ID;
 export const IWAD01_COMPOSED_CONFINED_ROOT = IWAD01_TRANSPORT_EVIDENCE_ROOT;
 
 function buildIwad01Registrations(): Registration[] {
@@ -1308,6 +1494,82 @@ function buildIwad01Registrations(): Registration[] {
 	];
 }
 
+/**
+ * ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01 (TL01)
+ * — register the executable qualification composed family for the repaired
+ * settled-but-nonterminal terminal-liveness decision.
+ *
+ * The identity constants, four-phase required roster, final phase id and the
+ * complete source-input closure are IMPORTED from the working TL01 family
+ * module — there is no second hand-written roster. Registration increases the
+ * composed family census by ONE and does NOT enroll TL01 in the global
+ * mandatory CQ policy: no accepted index row is created and CURRENT is never
+ * claimed before independent native acceptance.
+ */
+export const TWL_TL01_SUBJECT_ID = TWL_TL01_COMPOSED_SUBJECT_ID;
+export const TWL_TL01_CANONICAL_SCOPE = TWL_TL01_COMPOSED_SCOPE;
+/** No accepted TL01 baseline exists yet: this is the fresh-candidate path only. */
+export const TWL_TL01_PREDECESSOR_RECEIPT_PATH = `${TWL_TL01_COMPOSED_EVIDENCE_ROOT}/campaign/campaign-receipt.json`;
+/** Exact required phase-scope set: the four fixed stage ids + the derived final. */
+export const TWL_TL01_REQUIRED_PHASE_SCOPES: readonly string[] = [
+	...TWL_TL01_COMPOSED_PHASE_ROSTER,
+	TWL_TL01_FINAL_PHASE_ID,
+];
+/** Complete committed whole-file source-input closure (imported from family). */
+export const TWL_TL01_COMPOSED_REQUIRED_INPUTS: readonly RequiredInput[] =
+	TWL_TL01_COMPOSED_SOURCE_INPUTS.map((s) => ({ path: s.path, role: s.role }));
+export const TWL_TL01_COMPOSED_ENTRYPOINT =
+	"tools/formal-verification/verification/twl-tl01.composed.campaign.ts";
+/** The fresh execution owner act and confined evidence root for THIS act. */
+export const TWL_TL01_COMPOSED_EXECUTION_OWNER_ACT =
+	TWL_TL01_EXECUTION_OWNER_ACT_ID;
+export const TWL_TL01_COMPOSED_CONFINED_ROOT = TWL_TL01_COMPOSED_EVIDENCE_ROOT;
+
+function buildTwlTl01Registrations(): Registration[] {
+	return [
+		{
+			subjectId: TWL_TL01_SUBJECT_ID,
+			family: "TWL-TL01",
+			kind: "ACT_LOCAL_QUALIFICATION",
+			declaredScope: TWL_TL01_CANONICAL_SCOPE,
+			historical: {
+				// The TL01 repair, formal model, mutation campaign and compiled-oracle
+				// correspondence are committed, but no native composed acceptance
+				// exists yet and CURRENT is NOT claimed.
+				disposition: "PARTIAL",
+				earnedLevel: null,
+				scope: TWL_TL01_CANONICAL_SCOPE,
+				evidenceRoot: TWL_TL01_COMPOSED_EVIDENCE_ROOT,
+			},
+			binding: {
+				kind: TWL_TL01_COMPOSED_BINDING_KIND,
+				receiptPath: TWL_TL01_PREDECESSOR_RECEIPT_PATH,
+				qualificationScope: TWL_TL01_CANONICAL_SCOPE,
+				requiredScopes: TWL_TL01_REQUIRED_PHASE_SCOPES,
+				requiredInputs: TWL_TL01_COMPOSED_REQUIRED_INPUTS,
+				subjectId: TWL_TL01_COMPOSED_SUBJECT_ID,
+				schema: TWL_TL01_COMPOSED_RECEIPT_SCHEMA,
+				schemaVersion: TWL_TL01_COMPOSED_RECEIPT_SCHEMA_VERSION,
+				requiredPhases: [...TWL_TL01_COMPOSED_PHASE_ROSTER],
+				finalPhaseId: TWL_TL01_FINAL_PHASE_ID,
+				executionOwnerAct: TWL_TL01_COMPOSED_EXECUTION_OWNER_ACT,
+				confinedEvidenceRoot: TWL_TL01_COMPOSED_CONFINED_ROOT,
+			},
+			dependencies: [],
+			requalificationEntry: `bun ${TWL_TL01_COMPOSED_ENTRYPOINT}`,
+			requiredDafnyVersion: GATE_PINNED_DAFNY_VERSION,
+			requireSolverIdentity: true,
+			selectedEnvironment: `pinned-nix-flake:${GATE_FLAKE_LOCK_PATH}`,
+			readinessPrerequisites: [
+				TWL_TL01_COMPOSED_ENTRYPOINT,
+				GATE_FLAKE_NIX_PATH,
+				GATE_FLAKE_LOCK_PATH,
+				GATE_PACKAGE_JSON_PATH,
+			],
+		},
+	];
+}
+
 interface NonGateMeta {
 	readonly kind: SubjectKind;
 	readonly family: string;
@@ -1328,7 +1590,8 @@ const NON_GATE_META: Record<string, NonGateMeta> = {
 		kind: "RESEARCH_ONLY",
 		family: "VTK-01",
 		disposition: "PARTIAL",
-		evidenceRoot: ".factory/evidence/ACT-CLINEMM-VTK-01-TYPESCRIPT-FORMAL-VERIFICATION-FEASIBILITY",
+		evidenceRoot:
+			".factory/evidence/ACT-CLINEMM-VTK-01-TYPESCRIPT-FORMAL-VERIFICATION-FEASIBILITY",
 		scope: null,
 	},
 	"vtk-family.cfp": {
@@ -1405,6 +1668,7 @@ export function buildRegistrations(): Registration[] {
 		...buildSdt05Registrations(),
 		...buildSdt02Registrations(),
 		...buildIwad01Registrations(),
+		...buildTwlTl01Registrations(),
 		...buildNonGateRegistrations(),
 	];
 }
@@ -1412,4 +1676,3 @@ export function buildRegistrations(): Registration[] {
 /** CQ-01 reconciliation baseline is read from the committed census, never fixed. */
 export const CQ01_CENSUS_PATH =
 	".factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w1/qualification-subjects.census.json";
-

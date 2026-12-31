@@ -10,36 +10,25 @@
 import { expect, test } from "bun:test";
 import { resolve } from "node:path";
 import {
-	FixtureSnapshot,
-	GitSnapshot,
-	SUPPRESSED_OBSERVER,
-	composedEvidenceView,
-	composedProvenance,
-	evaluateStatus,
-	type StatusReport,
-} from "./freshness-status.ts";
+	computeSdt02ValueImportClosure,
+	resolveSdt02CampaignIdentity,
+	SDT02_COMPOSED_BINDING_KIND,
+	SDT02_COMPOSED_EVIDENCE_ROOT,
+	SDT02_EXECUTION_OWNER_ACT_ID,
+	SDT02_TRANSPORT_EVIDENCE_ROOT,
+	SDT02_TRANSPORT_EVIDENCE_ROOT_ENV,
+	SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+	SDT02_TRANSPORT_EXECUTION_OWNER_ENV,
+	sdt02ClosureCompletenessFailures,
+} from "../verification/sdt02.composed.campaign.ts";
 import {
-	ACCEPTED_RECEIPT_INDEX_PATH,
-	ESPC02_CANONICAL_SCOPE,
-	ESPC02_SUBJECT_ID,
-	GATE_FLAKE_LOCK_PATH,
-	SDT02_CANONICAL_SCOPE,
-	SDT02_COMPOSED_ENTRYPOINT,
-	SDT02_COMPOSED_REQUIRED_INPUTS,
-	SDT02_PREDECESSOR_RECEIPT_PATH,
-	SDT02_REQUIRED_PHASE_SCOPES,
-	SDT02_SUBJECT_ID,
-	SDT05_CANONICAL_SCOPE,
-	SDT05_SUBJECT_ID,
-	IWAD01_COMPOSED_ENTRYPOINT,
-	IWAD01_SUBJECT_ID,
-	VTK03_CLASSIFICATION_CANONICAL_SCOPE,
-	VTK03_CLASSIFICATION_SUBJECT_ID,
-	VTK03_DECISION_CANONICAL_SCOPE,
-	VTK03_DECISION_SUBJECT_ID,
-	buildRegistrations,
-	type Registration,
-} from "./registrations.ts";
+	resolveSdt02HistoricalRequiredInputPaths,
+	resolveSdt02HistoricalRequiredInputSpecs,
+	resolveSdt02HistoricalRosterSpecsByExactPaths,
+	SDT02_COMPOSED_SOURCE_INPUTS,
+	SDT02_HISTORICAL_SOURCE_INPUTS_772,
+	SDT02_HISTORICAL_SOURCE_INPUTS_773,
+} from "../verification/sdt02.composed.roster.ts";
 import {
 	CI_CONSERVATION_CONTROL_SUBJECT_ID,
 	CI_MANDATORY_COHORT_POLICY,
@@ -54,38 +43,49 @@ import {
 	composedProofFamilyFor,
 	isComposedProofBindingKind,
 } from "./composed-proof-family.ts";
+import { ESPC02_COMPOSED_BINDING_KIND } from "./espc02.composed.receipt.ts";
+import {
+	composedEvidenceView,
+	composedProvenance,
+	evaluateStatus,
+	FixtureSnapshot,
+	GitSnapshot,
+	type StatusReport,
+	SUPPRESSED_OBSERVER,
+} from "./freshness-status.ts";
 import { deriveRouteAuthority } from "./proof-coverage.ts";
 import {
-	SELECTIVE_SDT02_TRANSPORT_EVIDENCE_ROOT,
-	buildSelectivePlan,
-	composedTransportEnvFor,
-	supportedRouteRoster,
-	unsupportedClassReason,
-	type EnvironmentPreflight,
-} from "./selective-requalify.ts";
-import { ESPC02_COMPOSED_BINDING_KIND } from "./espc02.composed.receipt.ts";
+	ACCEPTED_RECEIPT_INDEX_PATH,
+	buildRegistrations,
+	ESPC02_CANONICAL_SCOPE,
+	ESPC02_SUBJECT_ID,
+	GATE_FLAKE_LOCK_PATH,
+	IWAD01_COMPOSED_ENTRYPOINT,
+	IWAD01_SUBJECT_ID,
+	type Registration,
+	SDT02_CANONICAL_SCOPE,
+	SDT02_COMPOSED_ENTRYPOINT,
+	SDT02_COMPOSED_REQUIRED_INPUTS,
+	SDT02_PREDECESSOR_RECEIPT_PATH,
+	SDT02_REQUIRED_PHASE_SCOPES,
+	SDT02_SUBJECT_ID,
+	SDT05_CANONICAL_SCOPE,
+	SDT05_SUBJECT_ID,
+	VTK03_CLASSIFICATION_CANONICAL_SCOPE,
+	VTK03_CLASSIFICATION_SUBJECT_ID,
+	VTK03_DECISION_CANONICAL_SCOPE,
+	VTK03_DECISION_SUBJECT_ID,
+} from "./registrations.ts";
 import { parseSdt02ComposedReceipt } from "./sdt02.composed.receipt.ts";
 import { SDT05_COMPOSED_BINDING_KIND } from "./sdt05.composed.receipt.ts";
 import {
-	SDT02_COMPOSED_BINDING_KIND,
-	SDT02_COMPOSED_EVIDENCE_ROOT,
-	SDT02_EXECUTION_OWNER_ACT_ID,
-	SDT02_TRANSPORT_EVIDENCE_ROOT,
-	SDT02_TRANSPORT_EVIDENCE_ROOT_ENV,
-	SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
-	SDT02_TRANSPORT_EXECUTION_OWNER_ENV,
-	computeSdt02ValueImportClosure,
-	resolveSdt02CampaignIdentity,
-	sdt02ClosureCompletenessFailures,
-} from "../verification/sdt02.composed.campaign.ts";
-import {
-	SDT02_COMPOSED_SOURCE_INPUTS,
-	SDT02_HISTORICAL_SOURCE_INPUTS_772,
-	SDT02_HISTORICAL_SOURCE_INPUTS_773,
-	resolveSdt02HistoricalRequiredInputPaths,
-	resolveSdt02HistoricalRequiredInputSpecs,
-	resolveSdt02HistoricalRosterSpecsByExactPaths,
-} from "../verification/sdt02.composed.roster.ts";
+	buildSelectivePlan,
+	composedTransportEnvFor,
+	type EnvironmentPreflight,
+	SELECTIVE_SDT02_TRANSPORT_EVIDENCE_ROOT,
+	supportedRouteRoster,
+	unsupportedClassReason,
+} from "./selective-requalify.ts";
 
 const REPO_ROOT = resolve(import.meta.dir, "../../..");
 const base = new GitSnapshot(REPO_ROOT, "HEAD");
@@ -100,7 +100,9 @@ const acceptedIndexParsed = JSON.parse(acceptedIndexText) as {
 
 /** The real index with ONLY the named subject rows removed (all others kept). */
 function indexTextWithout(remove: readonly string[]): string {
-	const kept = acceptedIndexParsed.entries.filter((e) => !remove.includes(String(e.subjectId)));
+	const kept = acceptedIndexParsed.entries.filter(
+		(e) => !remove.includes(String(e.subjectId)),
+	);
 	return `${JSON.stringify({ schema: acceptedIndexParsed.schema, entries: kept }, null, 2)}\n`;
 }
 
@@ -114,7 +116,9 @@ function unindexedSdt02Report(): StatusReport {
 	if (_unindexedSdt02 === null) {
 		_unindexedSdt02 = evaluateStatus(
 			new FixtureSnapshot(base, {
-				[ACCEPTED_RECEIPT_INDEX_PATH]: { replaceText: indexTextWithout([SDT02_SUBJECT_ID]) },
+				[ACCEPTED_RECEIPT_INDEX_PATH]: {
+					replaceText: indexTextWithout([SDT02_SUBJECT_ID]),
+				},
 			}),
 			{ observer: SUPPRESSED_OBSERVER },
 		);
@@ -129,17 +133,23 @@ const ENV_OK: EnvironmentPreflight = {
 };
 
 function sdt02Registration(): Registration {
-	const reg = buildRegistrations().find((r) => r.subjectId === SDT02_SUBJECT_ID);
+	const reg = buildRegistrations().find(
+		(r) => r.subjectId === SDT02_SUBJECT_ID,
+	);
 	if (reg === undefined) throw new Error("SDT-02 registration absent");
 	return reg;
 }
-
 
 test("SDT02-W1-01 the shared composed roster admits precisely the three composed families and conserves kernel/ESPC/SDT-05 routes", () => {
 	const roster = supportedRouteRoster();
 	const composed = roster.filter((r) => r.selectorKind === "composed-proof");
 	expect(composed.map((r) => r.subjectId).sort()).toEqual(
-		[ESPC02_SUBJECT_ID, SDT05_SUBJECT_ID, SDT02_SUBJECT_ID, IWAD01_SUBJECT_ID].sort(),
+		[
+			ESPC02_SUBJECT_ID,
+			SDT05_SUBJECT_ID,
+			SDT02_SUBJECT_ID,
+			IWAD01_SUBJECT_ID,
+		].sort(),
 	);
 	// Observed incumbent 11 + the IWAD-01 composed family = 12 (no other route drift).
 	expect(roster.length).toBe(12);
@@ -171,28 +181,45 @@ test("SDT02-W1-02 the SDT-02 registration is a supported route with a closed typ
 	}
 	expect(isComposedProofBindingKind(binding.kind)).toBe(true);
 	expect(composedProofClosureMatches(reg, binding)).toBe(true);
-	expect(binding.executionOwnerAct).toBe(SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID);
+	expect(binding.executionOwnerAct).toBe(
+		SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+	);
 	expect(binding.confinedEvidenceRoot).toBe(SDT02_TRANSPORT_EVIDENCE_ROOT);
 	// The family dispatch is keyed by the registered discriminator only.
-	expect(composedProofFamilyFor(SDT02_COMPOSED_BINDING_KIND)?.subjectId).toBe(SDT02_SUBJECT_ID);
-	expect(composedProofFamilyFor(ESPC02_COMPOSED_BINDING_KIND)?.subjectId).toBe(ESPC02_SUBJECT_ID);
-	expect(composedProofFamilyFor(SDT05_COMPOSED_BINDING_KIND)?.subjectId).toBe(SDT05_SUBJECT_ID);
+	expect(composedProofFamilyFor(SDT02_COMPOSED_BINDING_KIND)?.subjectId).toBe(
+		SDT02_SUBJECT_ID,
+	);
+	expect(composedProofFamilyFor(ESPC02_COMPOSED_BINDING_KIND)?.subjectId).toBe(
+		ESPC02_SUBJECT_ID,
+	);
+	expect(composedProofFamilyFor(SDT05_COMPOSED_BINDING_KIND)?.subjectId).toBe(
+		SDT05_SUBJECT_ID,
+	);
 	expect(composedProofFamilyFor("not-a-composed-family")).toBeNull();
-	// ACT-CLINEMM-IWAD-01-C17: the closed set now holds FOUR unique registered
-	// composed families (ESPC-02, SDT-05, SDT-02, IWAD-01); an unknown kind stays null.
-	expect(COMPOSED_PROOF_FAMILY_ADAPTERS.length).toBe(4);
+	// ACT-CLINEMM-TWL-TL01: the closed set now holds FIVE unique registered
+	// composed families (ESPC-02, SDT-05, SDT-02, IWAD-01, TWL-TL01); an unknown
+	// kind stays null.
+	expect(COMPOSED_PROOF_FAMILY_ADAPTERS.length).toBe(5);
 	expect(
-		COMPOSED_PROOF_FAMILY_ADAPTERS.filter((a) => a.subjectId === IWAD01_SUBJECT_ID).length,
+		COMPOSED_PROOF_FAMILY_ADAPTERS.filter(
+			(a) => a.subjectId === IWAD01_SUBJECT_ID,
+		).length,
 	).toBe(1);
-	expect(composedProofFamilyFor("iwad01-composed-proof-receipt")?.subjectId).toBe(IWAD01_SUBJECT_ID);
+	expect(
+		composedProofFamilyFor("iwad01-composed-proof-receipt")?.subjectId,
+	).toBe(IWAD01_SUBJECT_ID);
 });
 
 test("SDT02-W1-03 the derived route authority projects the SDT-02 family from its imported closure and the closure is complete", () => {
 	const authority = deriveRouteAuthority();
-	const sdt02 = authority.supported.find((r) => r.subjectId === SDT02_SUBJECT_ID);
+	const sdt02 = authority.supported.find(
+		(r) => r.subjectId === SDT02_SUBJECT_ID,
+	);
 	expect(sdt02?.selectorKind).toBe("composed-proof");
 	expect(sdt02?.declaredScope).toBe(SDT02_CANONICAL_SCOPE);
-	expect([...(sdt02?.requiredPhases ?? [])].sort()).toEqual([...SDT02_REQUIRED_PHASE_SCOPES].sort());
+	expect([...(sdt02?.requiredPhases ?? [])].sort()).toEqual(
+		[...SDT02_REQUIRED_PHASE_SCOPES].sort(),
+	);
 	expect(sdt02?.proofInputs.length).toBe(SDT02_COMPOSED_REQUIRED_INPUTS.length);
 	// REAL closure: complete (0 missing) and no duplicate roster path.
 	const rosterPaths = SDT02_COMPOSED_SOURCE_INPUTS.map((s) => s.path);
@@ -216,23 +243,54 @@ test("SDT02-W1-03 the derived route authority projects the SDT-02 family from it
 		"apps/vscode/src/sdk/repository-custody-publication.ts",
 		"apps/vscode/src/sdk/task-work-ledger/terminal-task-timing.ts",
 	]);
-	expect(resolveSdt02HistoricalRequiredInputPaths("SDT02_HISTORICAL_SOURCE_INPUTS_772")?.length).toBe(772);
-	expect(resolveSdt02HistoricalRequiredInputPaths("SDT02_HISTORICAL_SOURCE_INPUTS_773")?.length).toBe(773);
-	expect(resolveSdt02HistoricalRequiredInputSpecs("SDT02_HISTORICAL_SOURCE_INPUTS_773")?.length).toBe(773);
+	expect(
+		resolveSdt02HistoricalRequiredInputPaths(
+			"SDT02_HISTORICAL_SOURCE_INPUTS_772",
+		)?.length,
+	).toBe(772);
+	expect(
+		resolveSdt02HistoricalRequiredInputPaths(
+			"SDT02_HISTORICAL_SOURCE_INPUTS_773",
+		)?.length,
+	).toBe(773);
+	expect(
+		resolveSdt02HistoricalRequiredInputSpecs(
+			"SDT02_HISTORICAL_SOURCE_INPUTS_773",
+		)?.length,
+	).toBe(773);
 	expect(resolveSdt02HistoricalRequiredInputPaths("UNKNOWN_ROSTER")).toBeNull();
 	// EXACT-match resolution: only the conserved ordered lists resolve. A short,
 	// reordered or merely-similar list still refuses closed.
-	expect(resolveSdt02HistoricalRosterSpecsByExactPaths(historical773)?.length).toBe(773);
-	expect(resolveSdt02HistoricalRosterSpecsByExactPaths(historicalPaths)?.length).toBe(772);
-	expect(resolveSdt02HistoricalRosterSpecsByExactPaths(historical773.slice(0, 772))?.length).toBe(772);
-	expect(resolveSdt02HistoricalRosterSpecsByExactPaths([...historical773].reverse())).toBeNull();
-	expect(resolveSdt02HistoricalRosterSpecsByExactPaths(historical773.slice(0, 773).concat("x.ts"))).toBeNull();
+	expect(
+		resolveSdt02HistoricalRosterSpecsByExactPaths(historical773)?.length,
+	).toBe(773);
+	expect(
+		resolveSdt02HistoricalRosterSpecsByExactPaths(historicalPaths)?.length,
+	).toBe(772);
+	expect(
+		resolveSdt02HistoricalRosterSpecsByExactPaths(historical773.slice(0, 772))
+			?.length,
+	).toBe(772);
+	expect(
+		resolveSdt02HistoricalRosterSpecsByExactPaths([...historical773].reverse()),
+	).toBeNull();
+	expect(
+		resolveSdt02HistoricalRosterSpecsByExactPaths(
+			historical773.slice(0, 773).concat("x.ts"),
+		),
+	).toBeNull();
 	expect(resolveSdt02HistoricalRosterSpecsByExactPaths([])).toBeNull();
 	expect(sdt02ClosureCompletenessFailures(REPO_ROOT)).toEqual([]);
 	const closure = computeSdt02ValueImportClosure(REPO_ROOT);
-	expect(closure).toContain("apps/vscode/src/sdk/workspace-read-composition-decision.ts");
-	expect(closure).toContain("apps/vscode/src/sdk/workspace-read-composition.ts");
-	expect(closure).toContain("apps/vscode/src/sdk/repository-custody-publication.ts");
+	expect(closure).toContain(
+		"apps/vscode/src/sdk/workspace-read-composition-decision.ts",
+	);
+	expect(closure).toContain(
+		"apps/vscode/src/sdk/workspace-read-composition.ts",
+	);
+	expect(closure).toContain(
+		"apps/vscode/src/sdk/repository-custody-publication.ts",
+	);
 	// The newly-bound inputs are in the roster with a real value-import role.
 	for (const p of [
 		"apps/vscode/src/sdk/workspace-read-composition-decision.ts",
@@ -249,7 +307,9 @@ test("SDT02-W1-04 the historical standalone receipt is diagnostic-only while uni
 	// removed (every other row preserved). While unindexed, the historical
 	// standalone receipt never validates as fresh and never awards CURRENT.
 	const unindexed = unindexedSdt02Report();
-	const sdt02 = unindexed.subjects.find((s) => s.subjectId === SDT02_SUBJECT_ID);
+	const sdt02 = unindexed.subjects.find(
+		(s) => s.subjectId === SDT02_SUBJECT_ID,
+	);
 	expect(sdt02?.applicability.status).not.toBe("CURRENT");
 	expect(sdt02?.baseline.selection.source).toBe("REFUSED");
 	expect(sdt02?.baseline.selection.reasons.map((r) => r.code)).toEqual([
@@ -268,7 +328,9 @@ test("SDT02-W1-04 the historical standalone receipt is diagnostic-only while uni
 	// is STALE and the plan is an honest RUN_CANDIDATE; once a fresh acceptance
 	// clears the drift it must be CURRENT and REUSEd with zero invocation. This
 	// discriminates against the live state, never a blind hard-coded status.
-	const accepted = report.subjects.find((s) => s.subjectId === SDT02_SUBJECT_ID);
+	const accepted = report.subjects.find(
+		(s) => s.subjectId === SDT02_SUBJECT_ID,
+	);
 	expect(accepted?.baseline.valid).toBe(true);
 	expect(accepted?.baseline.selection.source).toBe("ACCEPTED_INDEX_ENTRY");
 	const sdt02Rows = acceptedIndexParsed.entries.filter(
@@ -276,8 +338,12 @@ test("SDT02-W1-04 the historical standalone receipt is diagnostic-only while uni
 	);
 	// Exactly ONE accepted row for the SDT-02 subject (no duplicate enrollment).
 	expect(sdt02Rows.length).toBe(1);
-	expect(accepted?.baseline.selection.acceptanceId).toBe(String(sdt02Rows[0]?.acceptanceId));
-	expect(accepted?.baseline.selection.receiptPath).toBe(String(sdt02Rows[0]?.receiptPath));
+	expect(accepted?.baseline.selection.acceptanceId).toBe(
+		String(sdt02Rows[0]?.acceptanceId),
+	);
+	expect(accepted?.baseline.selection.receiptPath).toBe(
+		String(sdt02Rows[0]?.receiptPath),
+	);
 	const reusePlan = buildSelectivePlan(report, {
 		selected: [SDT02_SUBJECT_ID],
 		execute: true,
@@ -285,7 +351,9 @@ test("SDT02-W1-04 the historical standalone receipt is diagnostic-only while uni
 		environment: ENV_OK,
 		registrations: buildRegistrations(),
 	});
-	const reuseEntry = reusePlan.entries.find((e) => e.subjectId === SDT02_SUBJECT_ID);
+	const reuseEntry = reusePlan.entries.find(
+		(e) => e.subjectId === SDT02_SUBJECT_ID,
+	);
 	if (accepted?.applicability.status === "CURRENT") {
 		expect(reuseEntry?.selectionAction).toBe("REUSE");
 		expect(reuseEntry?.willExecute).toBe(false);
@@ -295,7 +363,6 @@ test("SDT02-W1-04 the historical standalone receipt is diagnostic-only while uni
 		expect(reuseEntry?.selectionAction).toBe("RUN_CANDIDATE");
 	}
 }, 120_000);
-
 
 test("SDT02-W1-05 the receipt tool mapping exposes the solver/lock identity in the incumbent shape from real validated bytes", () => {
 	// The historical receipt records the original qualifying commit; resolve it
@@ -320,14 +387,18 @@ test("SDT02-W1-05 the receipt tool mapping exposes the solver/lock identity in t
 	expect(r.recordedTools.solver_version).toBe("4.16.0");
 	expect(r.recordedTools.solver_kind).toBe("z3");
 	expect(r.recordedTools.dafny).toBe("4.11.0");
-	expect(r.recordedPinnedEnv.nixpkgs_rev).toBe("8c91a71d13451abc40eb9dae8910f972f979852f");
+	expect(r.recordedPinnedEnv.nixpkgs_rev).toBe(
+		"8c91a71d13451abc40eb9dae8910f972f979852f",
+	);
 	expect(r.recordedPinnedEnv.flake_lock_sha256).toBe(
 		"28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8",
 	);
 	// The historical 770-file roster does NOT validate under the current 772-file
 	// canonical roster (fresh candidate must use the full closure).
 	expect(r.acceptanceValid).toBe(false);
-	expect(r.acceptanceReasons.map((x) => x.code)).toContain("RECEIPT_ROSTER_MISMATCH");
+	expect(r.acceptanceReasons.map((x) => x.code)).toContain(
+		"RECEIPT_ROSTER_MISMATCH",
+	);
 }, 120_000); // measured real-Git provenance parse ~12s; bounded, not a semantic retry
 
 test("SDT02-W1-06 first-candidate admission is explicit and scope-local; a rejected index entry cannot bootstrap", () => {
@@ -335,12 +406,16 @@ test("SDT02-W1-06 first-candidate admission is explicit and scope-local; a rejec
 	// understood-absence condition. The registration stays supported and an
 	// explicit selection is admitted as RUN_CANDIDATE; a dry run never executes.
 	const unindexed = unindexedSdt02Report();
-	const dry = buildSelectivePlan(unindexed, { registrations: buildRegistrations() });
+	const dry = buildSelectivePlan(unindexed, {
+		registrations: buildRegistrations(),
+	});
 	const dryEntry = dry.entries.find((e) => e.subjectId === SDT02_SUBJECT_ID);
 	expect(dryEntry?.supported).toBe(true);
 	expect(dryEntry?.readiness).toBe("REGISTERED");
 	expect(dryEntry?.willExecute).toBe(false);
-	expect(dryEntry?.reasons.map((r) => r.code)).toContain("BLOCKED_DRY_RUN_ONLY");
+	expect(dryEntry?.reasons.map((r) => r.code)).toContain(
+		"BLOCKED_DRY_RUN_ONLY",
+	);
 
 	const plan = buildSelectivePlan(unindexed, {
 		selected: [SDT02_SUBJECT_ID],
@@ -357,7 +432,9 @@ test("SDT02-W1-06 first-candidate admission is explicit and scope-local; a rejec
 	// conflicting row is inserted against the unindexed fixture (SDT-02 row
 	// removed) so exactly one bogus SDT-02 row exists and no valid acceptance
 	// can bootstrap the admission.
-	const kept = acceptedIndexParsed.entries.filter((e) => String(e.subjectId) !== SDT02_SUBJECT_ID);
+	const kept = acceptedIndexParsed.entries.filter(
+		(e) => String(e.subjectId) !== SDT02_SUBJECT_ID,
+	);
 	const conflicting = new FixtureSnapshot(base, {
 		[ACCEPTED_RECEIPT_INDEX_PATH]: {
 			replaceText: `${JSON.stringify(
@@ -387,7 +464,9 @@ test("SDT02-W1-06 first-candidate admission is explicit and scope-local; a rejec
 			)}\n`,
 		},
 	});
-	const rejectedReport = evaluateStatus(conflicting, { observer: SUPPRESSED_OBSERVER });
+	const rejectedReport = evaluateStatus(conflicting, {
+		observer: SUPPRESSED_OBSERVER,
+	});
 	const rejectedPlan = buildSelectivePlan(rejectedReport, {
 		selected: [SDT02_SUBJECT_ID],
 		execute: true,
@@ -395,10 +474,11 @@ test("SDT02-W1-06 first-candidate admission is explicit and scope-local; a rejec
 		environment: ENV_OK,
 		registrations: buildRegistrations(),
 	});
-	const rejectedEntry = rejectedPlan.entries.find((e) => e.subjectId === SDT02_SUBJECT_ID);
+	const rejectedEntry = rejectedPlan.entries.find(
+		(e) => e.subjectId === SDT02_SUBJECT_ID,
+	);
 	expect(rejectedEntry?.willExecute).toBe(false);
 }, 120_000);
-
 
 test("SDT02-W1-07 mandatory membership is the explicit frozen policy (nine subjects); no auto-enrollment; duplicate/unknown/unaccepted members fail", () => {
 	// 1. The explicit, frozen authorized member set (an independent membership
@@ -418,24 +498,33 @@ test("SDT02-W1-07 mandatory membership is the explicit frozen policy (nine subje
 	]);
 	// Exact prior scopes retained; SDT-02 uses the imported registry identity.
 	expect(
-		CI_MANDATORY_COHORT_POLICY.find((m) => m.subjectId === CI_MANDATORY_SUBJECT_ID)?.scope,
+		CI_MANDATORY_COHORT_POLICY.find(
+			(m) => m.subjectId === CI_MANDATORY_SUBJECT_ID,
+		)?.scope,
 	).toBe(CI_MANDATORY_QUALIFICATION_SCOPE);
-	expect(CI_MANDATORY_COHORT_POLICY.find((m) => m.subjectId === ESPC02_SUBJECT_ID)?.scope).toBe(
-		ESPC02_CANONICAL_SCOPE,
-	);
-	expect(CI_MANDATORY_COHORT_POLICY.find((m) => m.subjectId === SDT05_SUBJECT_ID)?.scope).toBe(
-		SDT05_CANONICAL_SCOPE,
-	);
-	expect(CI_MANDATORY_COHORT_POLICY.find((m) => m.subjectId === SDT02_SUBJECT_ID)?.scope).toBe(
-		SDT02_CANONICAL_SCOPE,
-	);
+	expect(
+		CI_MANDATORY_COHORT_POLICY.find((m) => m.subjectId === ESPC02_SUBJECT_ID)
+			?.scope,
+	).toBe(ESPC02_CANONICAL_SCOPE);
+	expect(
+		CI_MANDATORY_COHORT_POLICY.find((m) => m.subjectId === SDT05_SUBJECT_ID)
+			?.scope,
+	).toBe(SDT05_CANONICAL_SCOPE);
+	expect(
+		CI_MANDATORY_COHORT_POLICY.find((m) => m.subjectId === SDT02_SUBJECT_ID)
+			?.scope,
+	).toBe(SDT02_CANONICAL_SCOPE);
 	// The two VTK-03 members carry the incumbent KERNELS-derived scopes (distinct
 	// scopes on one shared overlay/family; never one relabelled row for two scopes).
 	expect(
-		CI_MANDATORY_COHORT_POLICY.find((m) => m.subjectId === VTK03_CLASSIFICATION_SUBJECT_ID)?.scope,
+		CI_MANDATORY_COHORT_POLICY.find(
+			(m) => m.subjectId === VTK03_CLASSIFICATION_SUBJECT_ID,
+		)?.scope,
 	).toBe(VTK03_CLASSIFICATION_CANONICAL_SCOPE);
 	expect(
-		CI_MANDATORY_COHORT_POLICY.find((m) => m.subjectId === VTK03_DECISION_SUBJECT_ID)?.scope,
+		CI_MANDATORY_COHORT_POLICY.find(
+			(m) => m.subjectId === VTK03_DECISION_SUBJECT_ID,
+		)?.scope,
 	).toBe(VTK03_DECISION_CANONICAL_SCOPE);
 	// No duplicate member identity.
 	const ids = CI_MANDATORY_COHORT_POLICY.map((m) => m.subjectId);
@@ -458,44 +547,61 @@ test("SDT02-W1-07 mandatory membership is the explicit frozen policy (nine subje
 	// exemplar. Use the VTK-10 canonical subject instead: it is a supported,
 	// accepted CURRENT subject in the FULL incumbent roster yet is NOT a mandatory
 	// member — proof that resolution never auto-enrolls discovered subjects.
-	expect(regs.some((r) => r.subjectId === CI_CONSERVATION_CONTROL_SUBJECT_ID)).toBe(true);
-	expect(resolution.members.some((m) => m.subjectId === CI_CONSERVATION_CONTROL_SUBJECT_ID)).toBe(
-		true,
-	);
+	expect(
+		regs.some((r) => r.subjectId === CI_CONSERVATION_CONTROL_SUBJECT_ID),
+	).toBe(true);
+	expect(
+		resolution.members.some(
+			(m) => m.subjectId === CI_CONSERVATION_CONTROL_SUBJECT_ID,
+		),
+	).toBe(true);
 	const vtk10Subject = "vtk10.elm-obligation-eligibility";
 	expect(regs.some((r) => r.subjectId === vtk10Subject)).toBe(true);
-	expect(resolution.members.some((m) => m.subjectId === vtk10Subject)).toBe(false);
+	expect(resolution.members.some((m) => m.subjectId === vtk10Subject)).toBe(
+		false,
+	);
 
 	// 3. Duplicate / unknown / unaccepted members fail closed.
-	const sdt02Reg = regs.find((r) => r.subjectId === SDT02_SUBJECT_ID) as Registration;
+	const sdt02Reg = regs.find(
+		(r) => r.subjectId === SDT02_SUBJECT_ID,
+	) as Registration;
 	expect(sdt02Reg).toBeDefined();
 	// Unknown (missing) member registration.
 	expect(
-		resolveMandatoryCohortPolicy(regs.filter((r) => r.subjectId !== SDT02_SUBJECT_ID)).reasons.map(
-			(r) => r.code,
-		),
+		resolveMandatoryCohortPolicy(
+			regs.filter((r) => r.subjectId !== SDT02_SUBJECT_ID),
+		).reasons.map((r) => r.code),
 	).toContain("CI_COHORT_REGISTRATION_MISSING");
 	// Duplicate (ambiguous) member registration.
-	expect(resolveMandatoryCohortPolicy([...regs, sdt02Reg]).reasons.map((r) => r.code)).toContain(
-		"CI_COHORT_REGISTRATION_AMBIGUOUS",
-	);
+	expect(
+		resolveMandatoryCohortPolicy([...regs, sdt02Reg]).reasons.map(
+			(r) => r.code,
+		),
+	).toContain("CI_COHORT_REGISTRATION_AMBIGUOUS");
 	// Unaccepted scope (registration declares a wrong scope).
 	expect(
 		resolveMandatoryCohortPolicy(
-			regs.map((r) => (r.subjectId === SDT02_SUBJECT_ID ? { ...r, declaredScope: "WRONG_SCOPE" } : r)),
+			regs.map((r) =>
+				r.subjectId === SDT02_SUBJECT_ID
+					? { ...r, declaredScope: "WRONG_SCOPE" }
+					: r,
+			),
 		).reasons.map((r) => r.code),
 	).toContain("CI_COHORT_SCOPE_CHANGED");
 	// Unaccepted route (supported route unavailable).
 	expect(
 		resolveMandatoryCohortPolicy(
-			regs.map((r) => (r.subjectId === SDT02_SUBJECT_ID ? { ...r, binding: null } : r)),
+			regs.map((r) =>
+				r.subjectId === SDT02_SUBJECT_ID ? { ...r, binding: null } : r,
+			),
 		).reasons.map((r) => r.code),
 	).toContain("CI_COHORT_ROUTE_UNSUPPORTED");
 });
 
 test("SDT02-W1-08 the fresh transport identity refuses missing/foreign/mixed/sealed/historical pairs", () => {
 	const good = resolveSdt02CampaignIdentity({
-		[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]: SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+		[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]:
+			SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 		[SDT02_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT02_TRANSPORT_EVIDENCE_ROOT,
 	});
 	expect(good.ok).toBe(true);
@@ -511,15 +617,18 @@ test("SDT02-W1-08 the fresh transport identity refuses missing/foreign/mixed/sea
 	// Historical / sealed standalone root (with the fresh owner) refuses.
 	expect(
 		resolveSdt02CampaignIdentity({
-			[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]: SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+			[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]:
+				SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 			[SDT02_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT02_COMPOSED_EVIDENCE_ROOT,
 		}).ok,
 	).toBe(false);
 	// Mixed (fresh owner, foreign root) refuses.
 	expect(
 		resolveSdt02CampaignIdentity({
-			[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]: SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
-			[SDT02_TRANSPORT_EVIDENCE_ROOT_ENV]: SELECTIVE_SDT02_TRANSPORT_EVIDENCE_ROOT + "/sub",
+			[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]:
+				SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+			[SDT02_TRANSPORT_EVIDENCE_ROOT_ENV]:
+				SELECTIVE_SDT02_TRANSPORT_EVIDENCE_ROOT + "/sub",
 		}).ok,
 	).toBe(false);
 });
@@ -530,7 +639,8 @@ test("SDT02-W1-09 the spawn transport env passes exactly the SDT-02 fresh owner/
 	// a missing family constant import used to throw on the spawn path).
 	const sdt02 = composedTransportEnvFor(SDT02_COMPOSED_BINDING_KIND);
 	expect(sdt02).toEqual({
-		[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]: SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+		[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]:
+			SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 		[SDT02_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT02_TRANSPORT_EVIDENCE_ROOT,
 	});
 	const sdt05 = composedTransportEnvFor(SDT05_COMPOSED_BINDING_KIND);
@@ -542,7 +652,8 @@ test("SDT02-W1-09 the spawn transport env passes exactly the SDT-02 fresh owner/
 });
 
 /** The exact predecessor (C3-C3-C2 enrollment) accepted tuple, as data. */
-const SDT02_PREDECESSOR_ACCEPTANCE_ID = "ACC-CQ03-SDT02-REVISION-SAFE-FORMATTER-07411289433e";
+const SDT02_PREDECESSOR_ACCEPTANCE_ID =
+	"ACC-CQ03-SDT02-REVISION-SAFE-FORMATTER-07411289433e";
 const SDT02_PREDECESSOR_OWNER_ACT =
 	"ACT-CLINEMM-CQ-06-C3-C3-C2-SDT02-CQ-ENROLLMENT-AND-MANDATORY-ACTIVATION-01";
 const SDT02_PREDECESSOR_ROOT = `.factory/evidence/${SDT02_PREDECESSOR_OWNER_ACT}`;
@@ -554,7 +665,8 @@ test("SDT02-W1-10 a re-bound write identity still reads the predecessor acceptan
 	const adapter = composedProofFamilyFor(SDT02_COMPOSED_BINDING_KIND);
 	if (adapter === null) throw new Error("SDT-02 adapter absent");
 	const resolve = adapter.resolveAcceptedReadContext;
-	if (resolve === undefined) throw new Error("SDT-02 accepted-read-context resolver absent");
+	if (resolve === undefined)
+		throw new Error("SDT-02 accepted-read-context resolver absent");
 	const exactSelection = {
 		acceptanceId: SDT02_PREDECESSOR_ACCEPTANCE_ID,
 		receiptPath: SDT02_PREDECESSOR_RECEIPT,
@@ -572,29 +684,51 @@ test("SDT02-W1-10 a re-bound write identity still reads the predecessor acceptan
 	expect(exact.context.confinedEvidenceRoot).toBe(SDT02_PREDECESSOR_ROOT);
 	// The fresh write identity is a DIFFERENT, later act: the historical read is
 	// never attributed to it, and the historical root is never a write target.
-	expect(exact.context.executionOwnerAct).not.toBe(SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID);
-	expect(exact.context.confinedEvidenceRoot).not.toBe(SDT02_TRANSPORT_EVIDENCE_ROOT);
-	expect(SDT02_PREDECESSOR_ROOT).not.toBe(SELECTIVE_SDT02_TRANSPORT_EVIDENCE_ROOT);
+	expect(exact.context.executionOwnerAct).not.toBe(
+		SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+	);
+	expect(exact.context.confinedEvidenceRoot).not.toBe(
+		SDT02_TRANSPORT_EVIDENCE_ROOT,
+	);
+	expect(SDT02_PREDECESSOR_ROOT).not.toBe(
+		SELECTIVE_SDT02_TRANSPORT_EVIDENCE_ROOT,
+	);
 
 	// 2. Any altered or refused tuple refuses closed (never falls back).
 	const refused = [
 		{ ...exactSelection, qualifiedSubjectCommit: "0".repeat(40) },
 		{ ...exactSelection, qualifiedSubjectTree: "0".repeat(40) },
-		{ ...exactSelection, receiptPath: `${SDT02_TRANSPORT_EVIDENCE_ROOT}/invocation-x/campaign-receipt.json` },
-		{ ...exactSelection, receiptPath: `${SDT02_PREDECESSOR_ROOT}/../${SDT02_PREDECESSOR_OWNER_ACT}/x.json` },
+		{
+			...exactSelection,
+			receiptPath: `${SDT02_TRANSPORT_EVIDENCE_ROOT}/invocation-x/campaign-receipt.json`,
+		},
+		{
+			...exactSelection,
+			receiptPath: `${SDT02_PREDECESSOR_ROOT}/../${SDT02_PREDECESSOR_OWNER_ACT}/x.json`,
+		},
 		{ ...exactSelection, receiptPath: SDT02_PREDECESSOR_ROOT },
 		// A sibling root that merely shares the prefix (no `/` separator) is NOT
 		// inside the authorized root: confinement is segment-aware.
-		{ ...exactSelection, receiptPath: `${SDT02_PREDECESSOR_ROOT}-other/x.json` },
+		{
+			...exactSelection,
+			receiptPath: `${SDT02_PREDECESSOR_ROOT}-other/x.json`,
+		},
 		{ ...exactSelection, acceptanceId: null },
 		{ ...exactSelection, receiptPath: null },
 		{ ...exactSelection, acceptanceId: "ACC-CQ03-SDT02-UNKNOWN" },
-		{ ...exactSelection, acceptanceId: "ACC-CQ03-SDT02-UNKNOWN", receiptPath: SDT02_PREDECESSOR_RECEIPT },
+		{
+			...exactSelection,
+			acceptanceId: "ACC-CQ03-SDT02-UNKNOWN",
+			receiptPath: SDT02_PREDECESSOR_RECEIPT,
+		},
 	];
 	for (const selection of refused) {
 		const outcome = resolve(selection);
 		expect(outcome.ok).toBe(false);
-		if (!outcome.ok) expect(outcome.reason.code.startsWith("SDT02_ACCEPTED_READ_CONTEXT_")).toBe(true);
+		if (!outcome.ok)
+			expect(
+				outcome.reason.code.startsWith("SDT02_ACCEPTED_READ_CONTEXT_"),
+			).toBe(true);
 	}
 
 	// 3. A FRESH acceptance is admitted only inside THIS act's own root and is
@@ -609,8 +743,12 @@ test("SDT02-W1-10 a re-bound write identity still reads the predecessor acceptan
 	const fresh = resolve(freshSelection);
 	expect(fresh.ok).toBe(true);
 	if (fresh.ok) {
-		expect(fresh.context.executionOwnerAct).toBe(SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID);
-		expect(fresh.context.confinedEvidenceRoot).toBe(SDT02_TRANSPORT_EVIDENCE_ROOT);
+		expect(fresh.context.executionOwnerAct).toBe(
+			SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+		);
+		expect(fresh.context.confinedEvidenceRoot).toBe(
+			SDT02_TRANSPORT_EVIDENCE_ROOT,
+		);
 	}
 	// A foreign ACT root (another family's evidence root) never qualifies either.
 	for (const root of [
@@ -618,7 +756,10 @@ test("SDT02-W1-10 a re-bound write identity still reads the predecessor acceptan
 		".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C3-SDT05-POST-SDT03-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01",
 	]) {
 		expect(
-			resolve({ ...freshSelection, receiptPath: `${root}/sdt02/invocation-fresh/campaign-receipt.json` }).ok,
+			resolve({
+				...freshSelection,
+				receiptPath: `${root}/sdt02/invocation-fresh/campaign-receipt.json`,
+			}).ok,
 		).toBe(false);
 	}
 });
@@ -627,7 +768,8 @@ test("SDT02-W1-11 the predecessor enrollment root is sealed custody and the fres
 	// Fresh writes: the re-bound exact pair is the ONLY admitted identity.
 	expect(
 		resolveSdt02CampaignIdentity({
-			[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]: SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+			[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]:
+				SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 			[SDT02_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT02_TRANSPORT_EVIDENCE_ROOT,
 		}),
 	).toEqual({
@@ -637,10 +779,7 @@ test("SDT02-W1-11 the predecessor enrollment root is sealed custody and the fres
 	});
 	// The predecessor enrollment root (and the standalone definition root) are
 	// SEALED: the historical identity can never authorize a new write.
-	for (const root of [
-		SDT02_PREDECESSOR_ROOT,
-		SDT02_COMPOSED_EVIDENCE_ROOT,
-	]) {
+	for (const root of [SDT02_PREDECESSOR_ROOT, SDT02_COMPOSED_EVIDENCE_ROOT]) {
 		expect(root).not.toBe(SDT02_TRANSPORT_EVIDENCE_ROOT);
 		expect(
 			resolveSdt02CampaignIdentity({
@@ -651,15 +790,16 @@ test("SDT02-W1-11 the predecessor enrollment root is sealed custody and the fres
 		// Even paired with the fresh owner, a sealed root refuses.
 		expect(
 			resolveSdt02CampaignIdentity({
-				[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]: SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+				[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]:
+					SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 				[SDT02_TRANSPORT_EVIDENCE_ROOT_ENV]: root,
 			}).ok,
 		).toBe(false);
 	}
 	// The selective transport hands exactly the fresh pair on the spawn path.
 	expect(composedTransportEnvFor(SDT02_COMPOSED_BINDING_KIND)).toEqual({
-		[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]: SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+		[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]:
+			SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 		[SDT02_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT02_TRANSPORT_EVIDENCE_ROOT,
 	});
 });
-
