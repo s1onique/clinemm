@@ -220,6 +220,22 @@ export interface AgentUsage extends AgentTokenUsage {
 		 */
 		readonly attemptCount?: number;
 	};
+	/**
+	 * ACT-CLINEMM-CTX-01-C1 (C1-BRIDGE / R08): the request-bound attribution
+	 * carried alongside the aggregate expenditure.
+	 *
+	 * `modelId` is the identity that actually governed the request whose
+	 * usage this record reports; `effectiveCapacity` is that request's
+	 * EFFECTIVE INPUT CAPACITY (never assumed from the model window and never
+	 * defaulted); `occurrenceId` is the REAL source occurrence identity of
+	 * the request (the runtime's own preparation/request identity).
+	 *
+	 * All three are OPTIONAL and carried VERBATIM: absent means "not
+	 * established on this route", never a measured zero.
+	 */
+	modelId?: string;
+	effectiveCapacity?: number;
+	occurrenceId?: string;
 }
 
 export interface AgentMessage {

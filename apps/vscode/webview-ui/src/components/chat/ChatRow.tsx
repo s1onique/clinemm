@@ -1202,6 +1202,7 @@ export const ChatRowContent = memo(
 
 						return (
 							<CompletionOutputRow
+								contextAccountingReport={message.contextAccountingReport}
 								filesystemPermissionReport={message.filesystemPermissionReport}
 								framing={framing}
 								handleQuoteClick={handleQuoteClick}
@@ -1325,6 +1326,7 @@ export const ChatRowContent = memo(
 							const framing = resolveTerminalReportFraming({ message, turnState, mode })
 							return (
 								<CompletionOutputRow
+									contextAccountingReport={message.contextAccountingReport}
 									framing={framing}
 									handleQuoteClick={handleQuoteClick}
 									quoteButtonState={quoteButtonState}

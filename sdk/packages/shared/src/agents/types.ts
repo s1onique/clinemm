@@ -259,6 +259,59 @@ export interface AgentUsageEvent extends AgentEventMetadata {
 	totalCacheWriteTokens?: number;
 	totalOutputTokens: number;
 	totalCost?: number;
+
+	/**
+	 * ACT-CLINEMM-CTX-01-C1 (C1-BRIDGE / R08): the REQUEST-BOUND ATTRIBUTION
+	 * of the usage this event reports.
+	 *
+	 * `inputTokens`/`totalInputTokens` above are the AGGREGATE EXPENDITURE of
+	 * the turn: the production retry middleware sums every PHYSICAL ATTEMPT,
+	 * because the provider billed every one of them. They are NOT the context
+	 * occupancy of any one request, and they are never substituted for it.
+	 *
+	 * The fields below carry the incumbent CMP09 PHYSICAL-REQUEST OCCUPANCY
+	 * AUTHORITY and the request-bound model identity / capacity through the
+	 * owning SDK event seam, so the host never has to reconstruct them from
+	 * aggregate usage or from mutable current-model state.
+	 *
+	 * ALL of them are OPTIONAL and carried VERBATIM. A record that
+	 * established no authority carries none: nothing here is synthesized,
+	 * divided or clamped, and an absent field means "not established on this
+	 * route" — never a measured zero.
+	 */
+
+	/**
+	 * The CMP09 three-valued occupancy authority, verbatim.
+	 *   "single"  ONE physical attempt — the aggregate IS the occupancy;
+	 *   "known"   the SERVED attempt's own prompt size is the occupancy;
+	 *   "unknown" EXPLICIT DENIAL — the aggregate covers an unknown number
+	 *             of requests, so it establishes NO request's occupancy.
+	 * Absent when no authority was established at all.
+	 */
+	requestOccupancy?: {
+		readonly state: "single" | "known" | "unknown";
+		readonly value?: number;
+		/** Physical-attempt cardinality the aggregate covers, when known. */
+		readonly attemptCount?: number;
+		/** Usage-bearing attempt scope, when the producer established it. */
+		readonly usageAttemptCount?: number;
+	};
+	/**
+	 * The model identity that actually governed THIS request.
+	 */
+	modelId?: string;
+	/**
+	 * The EFFECTIVE INPUT CAPACITY (window/budget) of this request, when the
+	 * route establishes one. Never derived from the model window by
+	 * assumption, and never defaulted.
+	 */
+	effectiveCapacity?: number;
+	/**
+	 * The REAL source occurrence identity of this request (the runtime's
+	 * preparation/request identity). Never a delivery ordinal, a payload hash
+	 * or a timestamp.
+	 */
+	occurrenceId?: string;
 }
 
 export interface AgentNoticeEvent extends AgentEventMetadata {

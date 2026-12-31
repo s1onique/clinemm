@@ -18,9 +18,10 @@
  *   - unknown capacity means no percentage; over-window is stated, not clamped;
  *   - a late occurrence after the terminal cut cannot mutate the frozen report.
  */
-import { describe, expect, it } from "vitest"
+
 import { buildPhysicalRequestOccupancy } from "@cline/llms"
 import type { ClineContextAccountingSnapshot } from "@shared/ExtensionMessage"
+import { describe, expect, it } from "vitest"
 import {
 	cutHostContextAccountingReportForSession,
 	formatCount,
@@ -80,10 +81,12 @@ describe("ACT-CLINEMM-CTX-01 reducer: occupancy vs expenditure, unknown, idempot
 		})
 		const report = cutHostContextAccountingReportForSession(s)
 		expect(report.coverage).toBe("complete")
+		expect(report.snapshot.occupancy.finalValue).toBe(90)
 		expect(report.snapshot.occupancy.lastValue).toBe(90)
 		expect(report.snapshot.occupancy.peakValue).toBe(90)
 		expect(report.snapshot.reportedInput.inclusiveTotal).toBe(170)
-		expect(report.markdown).toContain("- last observed occupancy: 90 (18%)")
+		expect(report.markdown).toContain("- final request occupancy: 90 (18%)")
+		expect(report.markdown).toContain("- last known occupancy (historical): 90 (18%)")
 		expect(report.markdown).toContain("- reported input total (inclusive): 170")
 	})
 
@@ -97,7 +100,8 @@ describe("ACT-CLINEMM-CTX-01 reducer: occupancy vs expenditure, unknown, idempot
 		const report = cutHostContextAccountingReportForSession(s)
 		expect(report.snapshot.occupancy.coverage).toBe("unavailable")
 		expect(report.snapshot.occupancy.lastValue).toBeNull()
-		expect(report.markdown).toContain("- last observed occupancy: unavailable")
+		expect(report.markdown).toContain("- final request occupancy: unavailable")
+		expect(report.markdown).toContain("- peak observed occupancy: unavailable")
 		expect(report.markdown).not.toContain("[#")
 	})
 
@@ -130,13 +134,26 @@ describe("ACT-CLINEMM-CTX-01 reducer: occupancy vs expenditure, unknown, idempot
 		expect(report.snapshot.logicalRequests).toBe(1)
 	})
 
-	it("records committed compactions from real events", () => {
+	it("records committed compactions from real events by identity, once each", () => {
+		const s = scope()
+		recordContextAccountingObservation(s, { occurrenceKey: `${s}#1`, reportedInputTotal: 100 })
+		recordContextAccountingCompaction(s, `${s}/compaction-1`)
+		recordContextAccountingCompaction(s, `${s}/compaction-1`)
+		recordContextAccountingCompaction(s, `${s}/compaction-2`)
+		const report = cutHostContextAccountingReportForSession(s)
+		expect(report.snapshot.compaction.coverage).toBe("available")
+		expect(report.snapshot.compaction.committedCount).toBe(2)
+	})
+
+	it("reports the compaction metric unavailable when no committed identity is observable", () => {
 		const s = scope()
 		recordContextAccountingObservation(s, { occurrenceKey: `${s}#1`, reportedInputTotal: 100 })
 		recordContextAccountingCompaction(s)
 		recordContextAccountingCompaction(s)
 		const report = cutHostContextAccountingReportForSession(s)
-		expect(report.snapshot.compaction.committedCount).toBe(2)
+		expect(report.snapshot.compaction.coverage).toBe("unavailable")
+		expect(report.snapshot.compaction.committedCount).toBeNull()
+		expect(report.markdown).toContain("- committed compactions: unavailable")
 	})
 })
 
@@ -180,27 +197,29 @@ describe("ACT-CLINEMM-CTX-01 bounded registry + terminal cut", () => {
 		})
 		const report = cutHostContextAccountingReportForSession(s)
 		expect(report.markdown).toContain("- window (effective capacity): unavailable")
-		expect(report.markdown).toContain("- last observed occupancy: 400 (capacity unknown; no percentage)")
+		expect(report.markdown).toContain("- final request occupancy: 400 (capacity unknown; no percentage)")
 		expect(report.markdown).toContain("- composition estimate (separate plane): 333")
 	})
 
 	it("never throws on a malformed observation or blank scope", () => {
 		expect(() => recordContextAccountingObservation("", { occurrenceKey: "x" })).not.toThrow()
-		expect(() =>
-			recordContextAccountingObservation("  ", { occurrenceKey: "x", reportedInputTotal: 1 }),
-		).not.toThrow()
+		expect(() => recordContextAccountingObservation("  ", { occurrenceKey: "x", reportedInputTotal: 1 })).not.toThrow()
 	})
 
 	it("renderer is total over a minimal unavailable snapshot", () => {
 		const snapshot: ClineContextAccountingSnapshot = {
-			schemaVersion: 1,
+			schemaVersion: 2,
 			scopeId: "x",
 			coverage: "unavailable",
 			overflow: 0,
 			logicalRequests: 0,
+			logicalRequestsCoverage: "unavailable",
 			reportedInput: { coverage: "unavailable", inclusiveTotal: null, cacheReadTotal: null, cacheWriteTotal: null },
 			occupancy: {
 				coverage: "unavailable",
+				finalValue: null,
+				finalModelId: null,
+				finalCapacity: null,
 				lastValue: null,
 				lastModelId: null,
 				lastCapacity: null,
@@ -213,11 +232,13 @@ describe("ACT-CLINEMM-CTX-01 bounded registry + terminal cut", () => {
 			},
 			capacity: { coverage: "unavailable", value: null, modelId: null },
 			composition: { coverage: "unavailable", estimateTokens: null },
-			compaction: { coverage: "unavailable", committedCount: 0 },
+			compaction: { coverage: "unavailable", committedCount: null },
 		}
 		const markdown = renderContextAccountingSection(snapshot)
 		expect(markdown).toContain("**Context telemetry**")
-		expect(markdown).toContain("- last observed occupancy: unavailable")
+		expect(markdown).toContain("- final request occupancy: unavailable")
+		expect(markdown).toContain("- logical requests: unavailable")
+		expect(markdown).toContain("- committed compactions: unavailable")
 		expect(markdown).not.toContain("[#")
 	})
 })

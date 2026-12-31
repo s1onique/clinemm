@@ -1,0 +1,133 @@
+{
+  "baselineVerifyExit": 0,
+  "total": 14,
+  "detected": 14,
+  "rows": [
+    {
+      "id": "M01",
+      "target": "Admit: a repeat delivery/stage is charged as a NEW occurrence (fresh record)",
+      "clause": "F02 / Q04 / Q13 / Q14",
+      "modelSha256": "a45c25f8e89f582d50ffb15a0068be0832b0d4f9b0dc057ee4dfd7c5f6a412b8",
+      "outcome": "DIFFERENTIAL_DETECTED",
+      "exitCode": 1,
+      "detail": "\u001b[0m\u001b[31mMISMATCH Q14B#2: |   oracle:     Q14B|2|partial|0|1|available|false|null|unavailable|null|null|null|null|0|1|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null |   production: Q14B|2|partial|0|1|partial|true|100|partial|90|90|90|1|1|0|partial|500|false|null|unavailable|null|500|7|7|500|7|500|7\u001b[0m [oracle exit 0]"
+    },
+    {
+      "id": "M02",
+      "target": "ScopeKey: join across subject/incarnation (incarnation dropped from the subject key)",
+      "clause": "F01 / Q16",
+      "modelSha256": "eac02638ef6861b70901331bc763cb7508c6e4635db2c16838b8b3e37c34cb18",
+      "outcome": "DIFFERENTIAL_DETECTED",
+      "exitCode": 1,
+      "detail": "\u001b[0m\u001b[31mMISMATCH Q16F#0: |   oracle:     Q16F|1|complete|0|2|available|true|300|available|70|70|90|1|2|0|available|350|false|null|unavailable|null|350|8|8|350|7|500|8 |   production: Q16F|1|complete|0|1|available|true|300|available|70|70|70|3|1|0|available|350|false|null|unavailable|null|350|8|8|350|8|350|8\u001b[0m [oracle exit 0]"
+    },
+    {
+      "id": "M03",
+      "target": "Admit: distinct occurrences collapse onto ONE identity (equal-payload dedupe)",
+      "clause": "F02 / Q13",
+      "modelSha256": "4d06d0bc36cb81d50cea60c0e2a3508e38a8f519c41652874e6e7ab29d1f457c",
+      "outcome": "DIFFERENTIAL_DETECTED",
+      "exitCode": 1,
+      "detail": "\u001b[0m\u001b[31mMISMATCH Q18D#2: |   oracle:     Q18D|2|partial|0|1|available|true|100|unavailable|null|null|null|null|0|1|available|500|false|null|unavailable|null|null|null|null|null|null|null|7 |   production: Q18D|2|partial|0|2|available|true|100|partial|null|90|90|1|1|1|available|500|false|null|unavailable|null|500|7|7|500|7|500|7\u001b[0m [oracle exit 0]"
+    },
+    {
+      "id": "M04",
+      "target": "MergeOccupancy: a DENIAL falls back to the aggregate expenditure as occupancy",
+      "clause": "F03 / Q12 / Q17",
+      "modelSha256": "ffa5b0bcfded1d047442a429bdc0674e04942c52c05cf069cdd79d2e64239c6e",
+      "outcome": "DIFFERENTIAL_DETECTED",
+      "exitCode": 1,
+      "detail": "\u001b[0m\u001b[31mMISMATCH Q18D#2: |   oracle:     Q18D|2|complete|0|2|available|true|100|available|100|100|100|2|2|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7 |   production: Q18D|2|partial|0|2|available|true|100|partial|null|90|90|1|1|1|available|500|false|null|unavailable|null|500|7|7|500|7|500|7\u001b[0m [oracle exit 0]"
+    },
+    {
+      "id": "M05",
+      "target": "Project: an UNAVAILABLE compaction metric is published as a measured zero",
+      "clause": "F03 / F08 / Q05 / Q20",
+      "modelSha256": "9786c95d77ab2f10042039dd2b8c5494df1b75c7dc66abe2eb9134244a25073f",
+      "outcome": "DIFFERENTIAL_DETECTED",
+      "exitCode": 1,
+      "detail": "\u001b[0m\u001b[31mMISMATCH Q24#1: |   oracle:     Q24|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|0|500|7|7|500|7|500|7 |   production: Q24|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7\u001b[0m [oracle exit 0]"
+    },
+    {
+      "id": "M06",
+      "target": "OccCoverage: lost evidence (overflow/eviction) still promotes to EXACT",
+      "clause": "F04 / Q06 / Q15",
+      "modelSha256": "97d7b8761feeed9ed9f1627e0cbffd597bc2c38f69e60a8fa2b2041657a4c0ae",
+      "outcome": "DIFFERENTIAL_DETECTED",
+      "exitCode": 1,
+      "detail": "\u001b[0m\u001b[31mMISMATCH Q15C#0: |   oracle:     Q15C|4097|partial|1|4096|partial|true|10|available|90|90|90|1|4096|0|partial|500|false|null|unavailable|null|500|7|7|500|7|500|7 |   production: Q15C|4097|partial|1|4096|partial|true|10|partial|90|90|90|1|4096|0|partial|500|false|null|unavailable|null|500|7|7|500|7|500|7\u001b[0m [oracle exit 0]"
+    },
+    {
+      "id": "M07",
+      "target": "ScanStep: the PEAK is associated with NO capacity (wrong model/capacity association)",
+      "clause": "F05 / Q01 / Q18",
+      "modelSha256": "65a7db871f9240e9c8cf7ea49fa4bc7229f6eefd24ec5135f5b6dfd458137356",
+      "outcome": "DIFFERENTIAL_DETECTED",
+      "exitCode": 1,
+      "detail": "\u001b[0m\u001b[31mMISMATCH Q24#1: |   oracle:     Q24|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|null|7 |   production: Q24|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7\u001b[0m [oracle exit 0]"
+    },
+    {
+      "id": "M08",
+      "target": "Cut/Intake: a CUT subject is neither frozen nor retired, so late intake reopens it",
+      "clause": "F01 / F06 / Q02 / Q21",
+      "modelSha256": "85874a725aaf1e18bb1cd8d3280c7154f32a21b3a47ca81a43fa51bd1ae02a94",
+      "outcome": "DIFFERENTIAL_DETECTED",
+      "exitCode": 1,
+      "detail": "\u001b[0m\u001b[31mMISMATCH Q16E#0: |   oracle:     Q16E|1|complete|0|2|available|true|999|available|90|90|90|1|2|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7 |   production: Q16E|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7\u001b[0m [oracle exit 0]"
+    },
+    {
+      "id": "M09",
+      "target": "OccupancyPercentage: wrong rounding (CEILED instead of FLOORED)",
+      "clause": "F08 / Q19",
+      "modelSha256": "ccb9635dfdf2b6132b7fdc1cd6d21dfc0af6b272ab7e2d547b325d25c16bef4a",
+      "outcome": "DIFFERENTIAL_DETECTED",
+      "exitCode": 1,
+      "detail": "\u001b[0m\u001b[31mMISMATCH Q19I#0: |   oracle:     Q19I|500|499|101|20|true |   production: Q19I|500|499|100|20|true\u001b[0m [oracle exit 0]"
+    },
+    {
+      "id": "M10",
+      "target": "Cut: the terminal gate is bypassed (the subject stays LIVE and unfrozen)",
+      "clause": "F06 / Q02 / Q21",
+      "modelSha256": "2427c8791411b26456eb966e0434eb8d2572bb62444dc2f57960016348583acd",
+      "outcome": "DIFFERENTIAL_DETECTED",
+      "exitCode": 1,
+      "detail": "\u001b[0m\u001b[31mMISMATCH Q16E#0: |   oracle:     Q16E|1|complete|0|2|available|true|999|available|90|90|90|1|2|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7 |   production: Q16E|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7\u001b[0m [oracle exit 0]"
+    },
+    {
+      "id": "M11",
+      "target": "CompactionCoverage: coverage is claimed with NO observed committed identity (fabricated zero)",
+      "clause": "F07 / Q11 / Q20",
+      "modelSha256": "404196eb0b370bea5287385e0778990ff6204dbc064a72fab956766441c44449",
+      "outcome": "DIFFERENTIAL_DETECTED",
+      "exitCode": 1,
+      "detail": "\u001b[0m\u001b[31mMISMATCH Q24#1: |   oracle:     Q24|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|available|0|500|7|7|500|7|500|7 |   production: Q24|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7\u001b[0m [oracle exit 0]"
+    },
+    {
+      "id": "M12",
+      "target": "Peek: the preterminal read FREEZES the subject (policy mutant at the lifecycle seam: the later add is lost)",
+      "clause": "F06 / Q03",
+      "modelSha256": "4a22d936ffab152db9b57d995f9107ea1169073193f9fbf3f627ce4bb3b49c55",
+      "outcome": "DIFFERENTIAL_DETECTED",
+      "exitCode": 1,
+      "detail": "\u001b[0m\u001b[31mMISMATCH Q03#3: |   oracle:     Q03|4|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7 |   production: Q03|4|complete|0|2|available|true|999|available|90|90|90|1|2|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7\u001b[0m [oracle exit 0]"
+    },
+    {
+      "id": "M13",
+      "target": "Admit: LAWFUL same-occurrence stage enrichment is DROPPED",
+      "clause": "F02 / F04 / Q04 / Q14",
+      "modelSha256": "e6af1601378e46db5b462e25ecc5b1447524e565a6f7cde6db2c79645a34721d",
+      "outcome": "DIFFERENTIAL_DETECTED",
+      "exitCode": 1,
+      "detail": "\u001b[0m\u001b[31mMISMATCH Q14B#2: |   oracle:     Q14B|2|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7 |   production: Q14B|2|partial|0|1|partial|true|100|partial|90|90|90|1|1|0|partial|500|false|null|unavailable|null|500|7|7|500|7|500|7\u001b[0m [oracle exit 0]"
+    },
+    {
+      "id": "M14",
+      "target": "ScopeCut: a CLOSED subject is recreated with a reset (empty) accumulator",
+      "clause": "F01 / F04 / F06 / Q02 / Q06 / Q15 / Q16",
+      "modelSha256": "763f9644ee7585b1fa70cfa9c4ca188ec2af51e1511e54491da886161d4430a9",
+      "outcome": "DIFFERENTIAL_DETECTED",
+      "exitCode": 1,
+      "detail": "\u001b[0m\u001b[31mMISMATCH Q16E#0: |   oracle:     Q16E|1|complete|0|1|available|true|999|available|90|90|90|2|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7 |   production: Q16E|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7\u001b[0m [oracle exit 0]"
+    }
+  ]
+}

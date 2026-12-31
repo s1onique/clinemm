@@ -487,6 +487,23 @@ export class RuntimeEventAdapter {
 				totalCacheWriteTokens:
 					next.cacheWriteTokens === 0 ? undefined : next.cacheWriteTokens,
 				totalCost: next.totalCost,
+				// ACT-CLINEMM-CTX-01-C1 (C1-BRIDGE / R08): the REQUEST-BOUND
+				// attribution is carried VERBATIM beside the delta and
+				// cumulative counters. Those counters remain the AGGREGATE
+				// EXPENDITURE of the turn and are NEVER substituted for a
+				// request's occupancy; an absent authority stays ABSENT, an
+				// explicit "unknown" stays an explicit DENIAL, and nothing is
+				// synthesized, divided or clamped here.
+				...(next.requestOccupancy !== undefined
+					? { requestOccupancy: next.requestOccupancy }
+					: {}),
+				...(next.modelId !== undefined ? { modelId: next.modelId } : {}),
+				...(next.effectiveCapacity !== undefined
+					? { effectiveCapacity: next.effectiveCapacity }
+					: {}),
+				...(next.occurrenceId !== undefined
+					? { occurrenceId: next.occurrenceId }
+					: {}),
 			},
 		];
 	}

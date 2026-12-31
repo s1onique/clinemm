@@ -802,6 +802,18 @@
 		// under the same `vitest.config.stq01c3.ts` route. Mirrors the BASE
 		// vitest config's exclude entry above (the RBE01 invariant keeps the
 		// two in sync).
-		"src/sdk/__tests__/task-work-ledger.owned-result-consumption01.c4.w2.test.ts"
+		"src/sdk/__tests__/task-work-ledger.owned-result-consumption01.c4.w2.test.ts",
+		// ACT-CLINEMM-CTX-01-C1 (C1-BRIDGE / R08): the host bridge witness
+		// imports the REAL `RuntimeEventAdapter` source by DEEP RELATIVE PATH
+		// (`../../../../../sdk/packages/core/src/runtime/orchestration/
+		// runtime-event-adapter`) so the production translator that carries
+		// the request-bound attribution is the one under test — not a stub
+		// and not the built bundle. That source tree lives outside the
+		// extension's rootDir `.` → TS6059 in the base compile. Same
+		// justified incumbent deep-relative-witness exclusion as every
+		// entry above (e.g. the OPD-01-C8-C1 capture witness); the BASE
+		// vitest config resolves the import without any alias and runs it
+		// green. NO assertion is weakened or removed.
+		"src/sdk/__tests__/context-accounting-c1-bridge.test.ts"
 	]
 }

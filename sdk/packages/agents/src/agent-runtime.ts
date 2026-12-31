@@ -10185,7 +10185,25 @@ export class AgentRuntime {
 									: undefined;
 							this.state.lastRequestInputTokens = legacy ?? 0;
 						}
-						await this.updateUsage(event.usage);
+						// ACT-CLINEMM-CTX-01-C1 (C1-BRIDGE / R08): stamp the
+						// REQUEST-BOUND attribution at the actual request
+						// boundary. `event.usage` already carries the incumbent
+						// CMP09 `requestOccupancy` authority from the model
+						// layer; the runtime adds the model identity that
+						// governed THIS request and its own preparation/request
+						// identity as the REAL source occurrence identity.
+						// `effectiveCapacity` is NOT established at this boundary
+						// and is therefore left ABSENT — it is never assumed from
+						// the model window and never defaulted.
+						await this.updateUsage({
+							...event.usage,
+							...(this.getTelemetryModelId() !== undefined
+								? { modelId: this.getTelemetryModelId() }
+								: {}),
+							...(this.activePreparationRequestId !== undefined
+								? { occurrenceId: this.activePreparationRequestId }
+								: {}),
+						});
 						break;
 					}
 					case "finish": {
@@ -13416,6 +13434,15 @@ export class AgentRuntime {
 	}
 
 	private async updateUsage(usage: Partial<AgentUsage>): Promise<void> {
+		// ACT-CLINEMM-CTX-01-C1 (C1-BRIDGE / R08): THE REQUEST-BOUND
+		// ATTRIBUTION CARRIER.
+		//
+		// The counters below are the ACCUMULATED EXPENDITURE of the run and are
+		// unchanged. The attribution fields are NOT accumulated: they describe
+		// THIS update's request, so they are carried VERBATIM from the incoming
+		// partial and CLEARED when the producer established none — a stale
+		// occupancy/model/capacity from a previous request is never attributed
+		// to the current one. Nothing here is synthesized or defaulted.
 		this.state.usage = {
 			inputTokens: this.state.usage.inputTokens + (usage.inputTokens ?? 0),
 			outputTokens: this.state.usage.outputTokens + (usage.outputTokens ?? 0),
@@ -13427,6 +13454,16 @@ export class AgentRuntime {
 				(this.state.usage.reasoningTokenCount ?? 0) +
 				(usage.reasoningTokenCount ?? 0),
 			totalCost: (this.state.usage.totalCost ?? 0) + (usage.totalCost ?? 0),
+			...(usage.requestOccupancy !== undefined
+				? { requestOccupancy: usage.requestOccupancy }
+				: {}),
+			...(usage.modelId !== undefined ? { modelId: usage.modelId } : {}),
+			...(usage.effectiveCapacity !== undefined
+				? { effectiveCapacity: usage.effectiveCapacity }
+				: {}),
+			...(usage.occurrenceId !== undefined
+				? { occurrenceId: usage.occurrenceId }
+				: {}),
 		};
 		await this.emit({
 			type: "usage-updated",

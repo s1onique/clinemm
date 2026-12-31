@@ -1,0 +1,8 @@
+R01 {"coverage":"complete","logicalRequests":2,"inclusiveTotal":200,"occupancyCoverage":"available","lastValue":90,"peakValue":90,"knownObservations":1,"unknownObservations":0,"overflow":0}
+R02-first {"coverage":"partial","logicalRequests":1,"inclusiveTotal":100,"occupancyCoverage":"unavailable","lastValue":null,"peakValue":null,"knownObservations":0,"unknownObservations":0,"overflow":0}
+R02-second {"coverage":"partial","logicalRequests":1,"inclusiveTotal":999,"occupancyCoverage":"unavailable","lastValue":null,"peakValue":null,"knownObservations":0,"unknownObservations":0,"overflow":0}
+R03 {"coverage":"partial","logicalRequests":1,"inclusiveTotal":100,"occupancyCoverage":"unavailable","lastValue":null,"peakValue":null,"knownObservations":0,"unknownObservations":0,"overflow":0}
+R04 {"coverage":"partial","logicalRequests":1,"inclusiveTotal":100,"occupancyCoverage":"unavailable","lastValue":null,"peakValue":null,"knownObservations":0,"unknownObservations":0,"overflow":0}
+R05 {"coverage":"unavailable","logicalRequests":0,"inclusiveTotal":null,"occupancyCoverage":"unavailable","lastValue":null,"peakValue":null,"knownObservations":0,"unknownObservations":0,"overflow":0}
+R05-render-lines ["- logical requests: 0","- committed compactions: 0"]
+R06 {"coverage":"complete","logicalRequests":4096,"inclusiveTotal":1,"occupancyCoverage":"available","lastValue":90,"peakValue":90,"knownObservations":4096,"unknownObservations":0,"overflow":1}

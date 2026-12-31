@@ -121,6 +121,11 @@ import {
 	recordTaskMismatch,
 	recordUnconsumedTerminalCountRead,
 } from "./completion-continuation-upstream-runtime"
+import {
+	cutHostContextAccountingReportForSession,
+	recordContextAccountingCompaction,
+	recordContextAccountingObservation,
+} from "./context-accounting-report"
 import { captureContinuationCardinalityAuthorityRecord } from "./continuation-cardinality-authority"
 // ACT-CLINEMM-ELM-SEAM08.2-E3.1-PRODUCTION-CUTOVER:
 // the bounded E3.1 post-await transition (the dedupe-vs-permit
@@ -155,18 +160,12 @@ import {
 	recordLifecycleTransitionTrace,
 } from "./lifecycle-transition-trace"
 import type { MessageTranslatorState, TranslationResult } from "./message-translator"
-import { translateSessionEvent } from "./message-translator"
-import { parseCompactionNoticeMetadata } from "./message-translator"
+import { parseCompactionNoticeMetadata, translateSessionEvent } from "./message-translator"
 import { PROVIDER_FAILURE_ERROR_TYPE, PROVIDER_FAILURE_PHASE, type ProviderFailureTelemetry } from "./provider-failure-telemetry"
 import type { SdkMessageCoordinator } from "./sdk-message-coordinator"
 import type { SdkSessionLifecycle } from "./sdk-session-lifecycle"
 import type { SdkTaskHistory } from "./sdk-task-history"
 import { cutHostSkillExposureReportForSession } from "./skill-exposure-report"
-import {
-	cutHostContextAccountingReportForSession,
-	recordContextAccountingCompaction,
-	recordContextAccountingObservation,
-} from "./context-accounting-report"
 import type { TaskProxy } from "./task-proxy"
 import { resolveTerminalTelemetryReportForSession } from "./task-work-ledger/session-host"
 // ACT-CLINEMM-OPD-01-C8-C1-C1-TERMINAL-PRODUCER-ATTRIBUTION-CAPTURE-01:
@@ -1667,14 +1666,14 @@ export class SdkSessionEventCoordinator {
 	private nextCompletionCommitEventId = 0
 
 	/**
-	 * ACT-CLINEMM-CTX-01 — a coordinator-local monotonic counter used to mint a
-	 * correlation key for each OBSERVED logical-request usage occurrence. The
-	 * incumbent session-event usage payload carries no stable request identity,
-	 * so the occurrence key composes the subject session id with this counter.
-	 * It is used ONLY by the read-only context accounting and confers no
-	 * identity, authority or ordering on anything else.
+	 * ACT-CLINEMM-CTX-01-C1 (R09) — the session-event usage payload carries NO
+	 * source occurrence identity, so the intake must NOT mint one from
+	 * delivery order. Each delivery is admitted as an UNIDENTIFIED
+	 * observation: it contributes to the measurement planes, and the
+	 * logical-request count stays `unavailable` on this route. No counter is
+	 * kept here any more — a delivery-ordinal key would have claimed a
+	 * request identity that does not exist.
 	 */
-	private nextContextAccountingOccurrence = 0
 
 	/**
 	 * ACT-CLINEMM-P0-C9-C10-STATECHART-CAUSAL-REPAIR01-CORRECTION01
@@ -2856,16 +2855,29 @@ export class SdkSessionEventCoordinator {
 	 *     from a falling estimate).
 	 *
 	 * Every fault is isolated: observation MUST NOT change any outcome, and a
-	 * malformed event is simply ignored (never fabricated). A stable occurrence
-	 * key is minted from the subject session id and a local monotonic counter,
-	 * so a distinct usage occurrence is counted once and a repeated delivery of
-	 * the SAME key is idempotent in the accumulator.
+	 * malformed event is simply ignored (never fabricated).
+	 *
+	 * C1 (R09): the session-event usage payload carries NO source occurrence
+	 * identity, so each delivery is admitted with `identified: false` and a
+	 * per-delivery key that is NOT presented as a logical request. The
+	 * measurement planes are still observed; the logical-REQUEST count stays
+	 * `unavailable` on this route rather than counting delivery order.
+	 *
+	 * C1 (R10): the subject scope is the accepted session AND its task
+	 * incarnation, so an independent task in the same session can never read
+	 * another task's accounting.
+	 *
+	 * C1 (R11): `parseCompactionNoticeMetadata` exposes NO committed occurrence
+	 * identity (it is a PRESENTATION payload: phase/tokensBefore/tokensAfter),
+	 * so the compaction metric is recorded WITHOUT an identity and therefore
+	 * reports `unavailable` instead of a fabricated count.
 	 */
 	private observeContextAccounting(event: CoreSessionEvent): void {
 		try {
 			if (event.type !== "agent_event") return
 			const eventSessionId = event.payload.sessionId
 			if (typeof eventSessionId !== "string" || eventSessionId.trim().length === 0) return
+			const incarnationId = this.options.getTask?.()?.taskId
 			const agentEvent = event.payload.event
 			if (agentEvent.type === "usage") {
 				const usage = agentEvent as {
@@ -2873,33 +2885,49 @@ export class SdkSessionEventCoordinator {
 					totalCacheReadTokens?: unknown
 					totalCacheWriteTokens?: unknown
 					requestOccupancy?: unknown
+					modelId?: unknown
+					effectiveCapacity?: unknown
+					occurrenceId?: unknown
 				}
-				this.nextContextAccountingOccurrence += 1
-				recordContextAccountingObservation(eventSessionId, {
-					occurrenceKey: `${eventSessionId}#usage#${this.nextContextAccountingOccurrence}`,
-					reportedInputTotal: typeof usage.totalInputTokens === "number" ? usage.totalInputTokens : undefined,
-					cacheReadTotal:
-						typeof usage.totalCacheReadTokens === "number" ? usage.totalCacheReadTokens : undefined,
-					cacheWriteTotal:
-						typeof usage.totalCacheWriteTokens === "number" ? usage.totalCacheWriteTokens : undefined,
-					requestOccupancy:
-						usage.requestOccupancy !== undefined
-							? (usage.requestOccupancy as never)
-							: undefined,
-				})
+				const occurrenceId = typeof usage.occurrenceId === "string" ? usage.occurrenceId : undefined
+				recordContextAccountingObservation(
+					eventSessionId,
+					{
+						// A delivery without a source identity is admitted under a
+						// delivery-local slot and marked UNIDENTIFIED: it can never
+						// become a logical-request count.
+						occurrenceKey: occurrenceId ?? `${eventSessionId}#unidentified#${this.nextUnidentifiedContextDelivery()}`,
+						identified: occurrenceId !== undefined,
+						reportedInputTotal: typeof usage.totalInputTokens === "number" ? usage.totalInputTokens : undefined,
+						cacheReadTotal: typeof usage.totalCacheReadTokens === "number" ? usage.totalCacheReadTokens : undefined,
+						cacheWriteTotal:
+							typeof usage.totalCacheWriteTokens === "number" ? usage.totalCacheWriteTokens : undefined,
+						requestOccupancy: usage.requestOccupancy !== undefined ? (usage.requestOccupancy as never) : undefined,
+						modelId: typeof usage.modelId === "string" ? usage.modelId : undefined,
+						effectiveCapacity: typeof usage.effectiveCapacity === "number" ? usage.effectiveCapacity : undefined,
+					},
+					incarnationId,
+				)
 				return
 			}
 			if (agentEvent.type === "notice" && agentEvent.noticeType === "status") {
-				const compaction = parseCompactionNoticeMetadata(
-					(agentEvent as { metadata?: Record<string, unknown> }).metadata,
-				)
+				const compaction = parseCompactionNoticeMetadata((agentEvent as { metadata?: Record<string, unknown> }).metadata)
 				if (compaction?.status === "completed") {
-					recordContextAccountingCompaction(eventSessionId)
+					// R11: a PRESENTATION notice carries no committed occurrence
+					// identity, so no count may be claimed from it.
+					recordContextAccountingCompaction(eventSessionId, undefined, incarnationId)
 				}
 			}
 		} catch {
 			// Observation MUST NOT change any outcome.
 		}
+	}
+
+	/** A delivery-local slot for an observation with NO source identity. */
+	private contextUnidentifiedDeliveries = 0
+	private nextUnidentifiedContextDelivery(): number {
+		this.contextUnidentifiedDeliveries += 1
+		return this.contextUnidentifiedDeliveries
 	}
 
 	private promoteCompletionAuthorityMarker(event: CoreSessionEvent, heldCompletionAuthorityRow?: ClineMessage): void {
@@ -3008,7 +3036,11 @@ export class SdkSessionEventCoordinator {
 		// never change this task's outcome.
 		try {
 			const scope = this.options.sessions.getActiveSession()?.sessionId
-			promoted.contextAccountingReport = cutHostContextAccountingReportForSession(scope)
+			// C1 (R10): the cut is bound to the SUBJECT incarnation, so an
+			// independent task in the same session never reads or consumes
+			// another task's accounting.
+			const taskId = this.options.getTask?.()?.taskId
+			promoted.contextAccountingReport = cutHostContextAccountingReportForSession(scope, taskId)
 		} catch {
 			// Observation MUST NOT change any outcome.
 		}

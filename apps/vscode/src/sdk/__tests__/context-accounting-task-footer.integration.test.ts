@@ -9,9 +9,9 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { ClineMessage } from "@/shared/ExtensionMessage"
+import { releaseContextAccountingScope, resolveContextAccountingReportForSession } from "../context-accounting-report"
 import { MessageIdMinter } from "../message-id-minter"
 import { MessageTranslatorState, translateSessionEvent } from "../message-translator"
-import { releaseContextAccountingScope, resolveContextAccountingReportForSession } from "../context-accounting-report"
 import { SdkSessionEventCoordinator, type SdkSessionEventCoordinatorOptions } from "../sdk-session-event-coordinator"
 import { TurnStateTracker } from "../turn-state-tracker"
 
@@ -34,8 +34,11 @@ vi.mock("@services/telemetry", () => ({
 	telemetryService: { captureTerminalUserIntervention: () => {}, captureTerminalExecution: () => {} },
 }))
 
-const SESSION_ID = "SESSION-CTX-TASK-FOOTER"
-const TASK_ID = "TASK-CTX-TASK-FOOTER"
+// C1 (R02/R10): each test drives its OWN subject incarnation. A terminal cut
+// RETIRES its subject, so a second test must never reuse the same identity.
+let seq = 0
+let SESSION_ID = ""
+let TASK_ID = ""
 const MODEL_AUTHORED_REPORT = "Shipped the context footer.\n\n- bounded\n- additive"
 
 function makeCoordinator(sink: (message: ClineMessage) => void): SdkSessionEventCoordinator {
@@ -115,10 +118,13 @@ async function emitCommittedCompaction(coordinator: SdkSessionEventCoordinator):
 }
 
 beforeEach(() => {
-	releaseContextAccountingScope(SESSION_ID)
+	seq += 1
+	SESSION_ID = `SESSION-CTX-TASK-FOOTER-${seq}`
+	TASK_ID = `TASK-CTX-TASK-FOOTER-${seq}`
 })
 
 afterEach(() => {
+	releaseContextAccountingScope(SESSION_ID, TASK_ID)
 	releaseContextAccountingScope(SESSION_ID)
 })
 
@@ -148,17 +154,25 @@ describe("ACT-CLINEMM-CTX-01 real-seam completion footer", () => {
 
 		const report = published.contextAccountingReport
 		expect(report).toBeDefined()
-		expect(report!.scopeId).toBe(SESSION_ID)
-		expect(report!.snapshot.logicalRequests).toBe(2)
-		expect(report!.snapshot.reportedInput.inclusiveTotal).toBe(1840)
-		expect(report!.snapshot.compaction.committedCount).toBe(1)
-		expect(report!.snapshot.occupancy.coverage).toBe("unavailable")
-		expect(report!.snapshot.occupancy.lastValue).toBeNull()
-		expect(report!.markdown).toContain("- logical requests: 2")
-		expect(report!.markdown).toContain("- reported input total (inclusive): 1,840")
-		expect(report!.markdown).toContain("- committed compactions: 1")
-		expect(report!.markdown).toContain("- last observed occupancy: unavailable")
-		expect(report!.markdown).not.toContain("[#")
+		if (!report) throw new Error("expected a published context accounting report")
+		// C1 (R10): the subject scope names the SESSION and its task incarnation.
+		expect(report.scopeId).toBe(`${SESSION_ID}::${TASK_ID}`)
+		// C1 (R09): the session-event usage payload carries no source occurrence
+		// identity, so the logical-REQUEST count is NOT claimed from delivery
+		// order. The measurement planes are still observed.
+		expect(report.snapshot.logicalRequestsCoverage).toBe("unavailable")
+		expect(report.snapshot.reportedInput.inclusiveTotal).toBe(1840)
+		// C1 (R11): a PRESENTATION compaction notice carries no committed
+		// occurrence identity, so the metric is unavailable — never a count.
+		expect(report.snapshot.compaction.coverage).toBe("unavailable")
+		expect(report.snapshot.compaction.committedCount).toBeNull()
+		expect(report.snapshot.occupancy.coverage).toBe("unavailable")
+		expect(report.snapshot.occupancy.lastValue).toBeNull()
+		expect(report.markdown).toContain("- logical requests: unavailable")
+		expect(report.markdown).toContain("- reported input total (inclusive): 1,840")
+		expect(report.markdown).toContain("- committed compactions: unavailable")
+		expect(report.markdown).toContain("- final request occupancy: unavailable")
+		expect(report.markdown).not.toContain("[#")
 	})
 
 	it("a late usage event after the terminal cut cannot mutate the persisted report", async () => {
@@ -175,13 +189,14 @@ describe("ACT-CLINEMM-CTX-01 real-seam completion footer", () => {
 		})
 		const frozen = emitted[0].contextAccountingReport
 		expect(frozen).toBeDefined()
-		expect(frozen!.snapshot.reportedInput.inclusiveTotal).toBe(500)
+		if (!frozen) throw new Error("expected a persisted context accounting report")
+		expect(frozen.snapshot.reportedInput.inclusiveTotal).toBe(500)
 
 		await emitUsage(coordinator, 999999)
 
 		// The persisted (frozen) report is immutable regardless of the late event.
-		expect(frozen!.snapshot.reportedInput.inclusiveTotal).toBe(500)
-		expect(frozen!.snapshot.logicalRequests).toBe(1)
+		expect(frozen.snapshot.reportedInput.inclusiveTotal).toBe(500)
+		expect(frozen.snapshot.logicalRequests).toBe(1)
 		// A late observation may open a fresh scope, but that fresh state is a
 		// NEW observation and can never rewrite the already-persisted report.
 		expect(resolveContextAccountingReportForSession(SESSION_ID).scopeId).toBe(SESSION_ID)

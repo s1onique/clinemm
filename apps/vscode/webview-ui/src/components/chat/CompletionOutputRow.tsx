@@ -1,4 +1,5 @@
 import type {
+	ClineContextAccountingReport,
 	ClineFilesystemPermissionReport,
 	ClineSkillExposureReport,
 	ClineTerminalTelemetryReport,
@@ -103,6 +104,20 @@ interface CompletionOutputRowProps {
 	 * nothing (`markdown` is absent), and the row is otherwise unchanged.
 	 */
 	skillExposureReport?: ClineSkillExposureReport
+	/**
+	 * ACT-CLINEMM-CTX-01-C1 (C1-FOOTER / R07): the HOST-GENERATED,
+	 * deterministic ASCII context-accounting section.
+	 *
+	 * An INDEPENDENT OPTIONAL sibling of the other host footers. It is
+	 * rendered as PRE-FORMATTED ASCII (monospace, its own block) BELOW the
+	 * model's report and is carried by this row's copy action, so the
+	 * displayed report and its export are the same bytes.
+	 *
+	 * It is NEVER merged into `text`: the model-authored bytes stay exactly as
+	 * the model produced them. ABSENT (legacy rows, held/denied/provisional
+	 * rows) renders nothing and changes nothing.
+	 */
+	contextAccountingReport?: ClineContextAccountingReport
 }
 
 /**
@@ -130,6 +145,7 @@ export const CompletionOutputRow = memo(
 		telemetryReport,
 		filesystemPermissionReport,
 		skillExposureReport,
+		contextAccountingReport,
 		presentation,
 	}: CompletionOutputRowProps) => {
 		const [viewChangesPending, setViewChangesPending] = useState(false)
@@ -200,6 +216,13 @@ export const CompletionOutputRow = memo(
 		const textToCopyWithSkillExposure = skillExposureReport?.markdown
 			? `${textToCopyWithPermissions}\n\n${skillExposureReport.markdown}`
 			: textToCopyWithPermissions
+		// ACT-CLINEMM-CTX-01-C1 (C1-FOOTER / R07): the host-generated ASCII
+		// context-accounting section is exported by the SAME copy action that
+		// displays it — appended to the COPIED text only, exactly ONCE, with
+		// the model-authored `text` bytes untouched.
+		const textToCopyWithContextAccounting = contextAccountingReport?.markdown
+			? `${textToCopyWithSkillExposure}\n\n${contextAccountingReport.markdown}`
+			: textToCopyWithSkillExposure
 
 		// ACT-CLINEMM-EAC-08-SUPERSEDED-COMPLETION-PRESENTATION-01.
 		//
@@ -259,7 +282,11 @@ export const CompletionOutputRow = memo(
 							✓ {framing.label}
 						</span>
 					) : null}
-					<CopyButton ariaLabel="Copy response" className="text-success/70" textToCopy={textToCopyWithSkillExposure} />
+					<CopyButton
+						ariaLabel="Copy response"
+						className="text-success/70"
+						textToCopy={textToCopyWithContextAccounting}
+					/>
 				</div>
 				<div className="completion-output-content relative p-2 w-full [&_hr]:opacity-20 [&_p:last-child]:mb-0 rounded-sm">
 					<MarkdownRow markdown={text} />
@@ -282,6 +309,18 @@ export const CompletionOutputRow = memo(
 					<div className="px-2 pb-2 text-[11px] text-foreground/60" data-testid="skill-exposure-footer">
 						<MarkdownRow markdown={skillExposureReport.markdown} />
 					</div>
+				) : null}
+				{/* ACT-CLINEMM-CTX-01-C1 (C1-FOOTER / R07): the host-owned
+				    context-accounting section, rendered as PRE-FORMATTED ASCII
+				    (monospace, its own block) BELOW the model's report so the
+				    model cannot overwrite or fabricate it. It is the SAME bytes
+				    the copy action exports. ABSENT means no report for this row. */}
+				{contextAccountingReport?.markdown ? (
+					<pre
+						className="px-2 pb-2 text-[11px] leading-[1.35] text-foreground/60 whitespace-pre overflow-x-auto font-mono"
+						data-testid="context-accounting-footer">
+						{contextAccountingReport.markdown}
+					</pre>
 				) : null}
 				{showViewChanges && hasChanges === true && (
 					<div className="px-2 pb-2">

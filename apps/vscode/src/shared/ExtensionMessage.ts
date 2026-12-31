@@ -1777,6 +1777,13 @@ export interface ClineContextAccountingSnapshot {
 	readonly coverage: "complete" | "partial" | "unavailable"
 	readonly overflow: number
 	readonly logicalRequests: number
+	/**
+	 * ACT-CLINEMM-CTX-01-C1 (R05/R06): whether the logical-request count is a
+	 * positive observation. `unavailable` for an unobserved scope (NEVER a
+	 * measured zero), `partial` when evidence was lost (occurrence bound,
+	 * eviction or a contested occurrence).
+	 */
+	readonly logicalRequestsCoverage: "available" | "partial" | "unavailable"
 	readonly reportedInput: {
 		readonly coverage: "available" | "unavailable"
 		readonly inclusiveTotal: number | null
@@ -1785,6 +1792,15 @@ export interface ClineContextAccountingSnapshot {
 	}
 	readonly occupancy: {
 		readonly coverage: "available" | "partial" | "unavailable"
+		/**
+		 * ACT-CLINEMM-CTX-01-C1 (R01): the FINAL eligible request's OWN
+		 * occupancy. An unknown final request is NEVER back-filled from an
+		 * older request's value.
+		 */
+		readonly finalValue: number | null
+		readonly finalModelId: string | null
+		readonly finalCapacity: number | null
+		/** The last KNOWN observation, a labelled HISTORICAL fact. */
 		readonly lastValue: number | null
 		readonly lastModelId: string | null
 		readonly lastCapacity: number | null
@@ -1796,7 +1812,7 @@ export interface ClineContextAccountingSnapshot {
 		readonly unknownObservations: number
 	}
 	readonly capacity: {
-		readonly coverage: "available" | "unavailable"
+		readonly coverage: "available" | "partial" | "unavailable"
 		readonly value: number | null
 		readonly modelId: string | null
 	}
@@ -1805,8 +1821,13 @@ export interface ClineContextAccountingSnapshot {
 		readonly estimateTokens: number | null
 	}
 	readonly compaction: {
-		readonly coverage: "available" | "unavailable"
-		readonly committedCount: number
+		readonly coverage: "available" | "partial" | "unavailable"
+		/**
+		 * ACT-CLINEMM-CTX-01-C1 (R11): `null` unless the metric is `available`
+		 * — a unique committed occurrence identity was observed for every
+		 * committed compaction. Never a fabricated zero.
+		 */
+		readonly committedCount: number | null
 	}
 }
 
