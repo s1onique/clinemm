@@ -1,0 +1,276 @@
+{
+  "modelSha256": "1879288f586d285eddddc616b04a64624058e68f891053a319329a9646a1da94",
+  "total": 16,
+  "killed": 16,
+  "results": [
+    {
+      "id": "M01",
+      "f": "F01",
+      "status": "KILLED",
+      "verified": 87,
+      "errors": 5,
+      "parseFail": false,
+      "expectedTheorem": "F01_IdentityConservation",
+      "mutantSha256": "9a7543bb3b453563646f1e74695562dee6e5805b2542f9b614b56ebf342401e7",
+      "what": "registration CLAIM substitutes for the full authenticated identity echo",
+      "errorLines": [
+        "/tmp/lri01-mutants/M01.dfy(200,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M01.dfy(199,57): Related location: this is the postcondition that could not be proved",
+        "/tmp/lri01-mutants/M01.dfy(127,50): Related location: this proposition could not be proved",
+        "/tmp/lri01-mutants/M01.dfy(230,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M01.dfy(229,32): Related location: this is the postcondition that could not be proved",
+        "/tmp/lri01-mutants/M01.dfy(230,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M01.dfy(229,51): Related location: this is the postcondition that could not be proved",
+        "/tmp/lri01-mutants/M01.dfy(245,0): Error: a postcondition could not be proved on this return path"
+      ]
+    },
+    {
+      "id": "M02",
+      "f": "F01",
+      "status": "KILLED",
+      "verified": 88,
+      "errors": 4,
+      "parseFail": false,
+      "expectedTheorem": "F01_StaleIdentityNotSatisfiedByNewIncarnation",
+      "mutantSha256": "226fdb47de05fb413a8c3af3051c3ef717117c35c0299a9c04ec019c303529c6",
+      "what": "a STALE incarnation record satisfies an old identity without echo match",
+      "errorLines": [
+        "/tmp/lri01-mutants/M02.dfy(200,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M02.dfy(199,57): Related location: this is the postcondition that could not be proved",
+        "/tmp/lri01-mutants/M02.dfy(127,50): Related location: this proposition could not be proved",
+        "/tmp/lri01-mutants/M02.dfy(230,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M02.dfy(229,32): Related location: this is the postcondition that could not be proved",
+        "/tmp/lri01-mutants/M02.dfy(230,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M02.dfy(229,51): Related location: this is the postcondition that could not be proved",
+        "/tmp/lri01-mutants/M02.dfy(245,0): Error: a postcondition could not be proved on this return path"
+      ]
+    },
+    {
+      "id": "M03",
+      "f": "F02",
+      "status": "KILLED",
+      "verified": 90,
+      "errors": 1,
+      "parseFail": false,
+      "expectedTheorem": "F02_FailedStartNeverClaimsReady",
+      "mutantSha256": "a15d3254fd7f0859a4bc9de8745aa97821dddfdeeb6066572d47b9f6b3188412",
+      "what": "start claims READY before listener/alias completion",
+      "errorLines": [
+        "/tmp/lri01-mutants/M03.dfy(421,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M03.dfy(420,72): Related location: this is the postcondition that could not be proved"
+      ]
+    },
+    {
+      "id": "M04",
+      "f": "F02",
+      "status": "KILLED",
+      "verified": 90,
+      "errors": 1,
+      "parseFail": false,
+      "expectedTheorem": "F02_BindPathIndependentOfDiscoverySubstitution",
+      "mutantSha256": "921036f68f6ac669bfd582c6611f6dc0921d6c0fbe289f2d5a5d3503b559609f",
+      "what": "physical bind spelling taken from mutable discovery P instead of canonical B",
+      "errorLines": [
+        "/tmp/lri01-mutants/M04.dfy(483,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M04.dfy(482,72): Related location: this is the postcondition that could not be proved"
+      ]
+    },
+    {
+      "id": "M05",
+      "f": "F02",
+      "status": "KILLED",
+      "verified": 90,
+      "errors": 1,
+      "parseFail": false,
+      "expectedTheorem": "F02_RefusedWithdrawalLeavesForeignBytesIntact",
+      "mutantSha256": "ab1390b37c8a7a5c12d981349d2c6e045f79039e798e50411644f6ae489ab4dc",
+      "what": "withdraw unlinks WITHOUT the boundary and record-identity check",
+      "errorLines": [
+        "/tmp/lri01-mutants/M05.dfy(513,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M05.dfy(511,60): Related location: this is the postcondition that could not be proved"
+      ]
+    },
+    {
+      "id": "M06",
+      "f": "F02",
+      "status": "KILLED",
+      "verified": 90,
+      "errors": 1,
+      "parseFail": false,
+      "expectedTheorem": "F02_LateStartAfterDisposeNeverPublishes",
+      "mutantSha256": "82ac27246c29ed92e93ce282c7cc9d5a67bca0b61b5b014d1a63e4f632f6c953",
+      "what": "late start may publish after dispose / generation change",
+      "errorLines": [
+        "/tmp/lri01-mutants/M06.dfy(374,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M06.dfy(373,20): Related location: this is the postcondition that could not be proved",
+        "/tmp/lri01-mutants/M06.dfy(311,62): Related location: this proposition could not be proved"
+      ]
+    },
+    {
+      "id": "M07",
+      "f": "F03",
+      "status": "KILLED",
+      "verified": 90,
+      "errors": 1,
+      "parseFail": false,
+      "expectedTheorem": "F03_ReachabilityIsNotPermission",
+      "mutantSha256": "2c4f4b27c616fb77b1b48a08d5a251ddb006a38b0aa8e049d716929e0273ebd7",
+      "what": "explicit ON bypasses the enrollment permission gate",
+      "errorLines": [
+        "/tmp/lri01-mutants/M07.dfy(571,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M07.dfy(569,41): Related location: this is the postcondition that could not be proved"
+      ]
+    },
+    {
+      "id": "M08",
+      "f": "F03",
+      "status": "KILLED",
+      "verified": 89,
+      "errors": 2,
+      "parseFail": false,
+      "expectedTheorem": "F03_MutationNeverAdmitted",
+      "mutantSha256": "4fbc86fa3352eb16dbfc1c4b2ed258b99257dc03d1d2abe33425702a83d303cc",
+      "what": "a forbidden MUTATION route is admitted with a read bearer",
+      "errorLines": [
+        "/tmp/lri01-mutants/M08.dfy(626,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M08.dfy(625,68): Related location: this is the postcondition that could not be proved",
+        "/tmp/lri01-mutants/M08.dfy(633,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M08.dfy(631,48): Related location: this is the postcondition that could not be proved"
+      ]
+    },
+    {
+      "id": "M09",
+      "f": "F04",
+      "status": "KILLED",
+      "verified": 90,
+      "errors": 1,
+      "parseFail": false,
+      "expectedTheorem": "F04_RoutingFidelity",
+      "mutantSha256": "c15f02da1c54fd34be91895618f1c65ec2b85f665b3d71e0cd823bd6fc2960f9",
+      "what": "identity echo match is SKIPPED on routing",
+      "errorLines": [
+        "/tmp/lri01-mutants/M09.dfy(719,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M09.dfy(717,61): Related location: this is the postcondition that could not be proved"
+      ]
+    },
+    {
+      "id": "M10",
+      "f": "F04",
+      "status": "KILLED",
+      "verified": 90,
+      "errors": 2,
+      "parseFail": false,
+      "expectedTheorem": "F04_SessionMismatchRefused",
+      "mutantSha256": "d9fc6727fa43e54e8f4f53dca2c33133668b5922a4b19da53549c851ab0a6627",
+      "what": "session binding mismatch is ACCEPTED",
+      "errorLines": [
+        "/tmp/lri01-mutants/M10.dfy(746,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M10.dfy(745,32): Related location: this is the postcondition that could not be proved",
+        "/tmp/lri01-mutants/M10.dfy(746,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M10.dfy(745,56): Related location: this is the postcondition that could not be proved"
+      ]
+    },
+    {
+      "id": "M11",
+      "f": "F05",
+      "status": "KILLED",
+      "verified": 89,
+      "errors": 2,
+      "parseFail": false,
+      "expectedTheorem": "F05_AvailableFactsPreserved",
+      "mutantSha256": "dd5bdb33d7e82629babe48982aea7c02c89e0517155aa76976e3fbe57dd5aea7",
+      "what": "a COLD authenticated absence is projected as an invented active task",
+      "errorLines": [
+        "/tmp/lri01-mutants/M11.dfy(859,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M11.dfy(858,36): Related location: this is the postcondition that could not be proved",
+        "/tmp/lri01-mutants/M11.dfy(871,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M11.dfy(870,39): Related location: this is the postcondition that could not be proved"
+      ]
+    },
+    {
+      "id": "M12",
+      "f": "F05",
+      "status": "KILLED",
+      "verified": 90,
+      "errors": 1,
+      "parseFail": false,
+      "expectedTheorem": "F05_FixedFleetProjectionEqual",
+      "mutantSha256": "0f3e4c547c166d9370026b7b8d400fbd098bd93981581d3da72a4b16497e0f33",
+      "what": "the fleet view substitutes a NONAUTHORITATIVE instance identity",
+      "errorLines": [
+        "/tmp/lri01-mutants/M12.dfy(859,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M12.dfy(857,43): Related location: this is the postcondition that could not be proved"
+      ]
+    },
+    {
+      "id": "M13",
+      "f": "F06",
+      "status": "KILLED",
+      "verified": 89,
+      "errors": 1,
+      "parseFail": false,
+      "expectedTheorem": "F06_ResultLimitRespected",
+      "mutantSha256": "5914b2a712250c8077b14467bb3be089af843fe89e7d2ce867db3f6a4fcfa61d",
+      "what": "the result page OVERRUNS its limit",
+      "errorLines": [
+        "/tmp/lri01-mutants/M13.dfy(919,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M13.dfy(918,31): Related location: this is the postcondition that could not be proved"
+      ]
+    },
+    {
+      "id": "M14",
+      "f": "F06",
+      "status": "KILLED",
+      "verified": 90,
+      "errors": 1,
+      "parseFail": false,
+      "expectedTheorem": "F06_PoolWidthRespected",
+      "mutantSha256": "4e246fc37e6badc658ddbe01137fe09b0ab52bcc94d7576db635e51c8f26dc8a",
+      "what": "the scheduler EXCEEDS its pool width",
+      "errorLines": [
+        "/tmp/lri01-mutants/M14.dfy(990,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M14.dfy(989,35): Related location: this is the postcondition that could not be proved"
+      ]
+    },
+    {
+      "id": "M15",
+      "f": "F06",
+      "status": "KILLED",
+      "verified": 88,
+      "errors": 4,
+      "parseFail": false,
+      "expectedTheorem": "F06_ExpiredQueuedWorkCannotStart",
+      "mutantSha256": "eba0df26cedccbd87aecf2d6d9cae28aa8e82519546639078be63f49d35cefad",
+      "what": "EXPIRED queued work may start and yield a late successful payload",
+      "errorLines": [
+        "/tmp/lri01-mutants/M15.dfy(1010,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M15.dfy(1009,32): Related location: this is the postcondition that could not be proved",
+        "/tmp/lri01-mutants/M15.dfy(1010,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M15.dfy(1009,51): Related location: this is the postcondition that could not be proved",
+        "/tmp/lri01-mutants/M15.dfy(1023,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M15.dfy(1022,30): Related location: this is the postcondition that could not be proved",
+        "/tmp/lri01-mutants/M15.dfy(1244,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M15.dfy(1243,12): Related location: this is the postcondition that could not be proved"
+      ]
+    },
+    {
+      "id": "M16",
+      "f": "F07",
+      "status": "KILLED",
+      "verified": 88,
+      "errors": 3,
+      "parseFail": false,
+      "expectedTheorem": "F07_ObservationConservesProtectedState",
+      "mutantSha256": "8e65376749345a6ca137df77163fe73d6da8a087a1c0b953029c99b7e449d581",
+      "what": "an observation MUTATES the protected state",
+      "errorLines": [
+        "/tmp/lri01-mutants/M16.dfy(1112,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M16.dfy(1111,24): Related location: this is the postcondition that could not be proved",
+        "/tmp/lri01-mutants/M16.dfy(1124,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M16.dfy(1122,24): Related location: this is the postcondition that could not be proved",
+        "/tmp/lri01-mutants/M16.dfy(1189,0): Error: a postcondition could not be proved on this return path",
+        "/tmp/lri01-mutants/M16.dfy(1186,24): Related location: this is the postcondition that could not be proved"
+      ]
+    }
+  ]
+}
