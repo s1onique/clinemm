@@ -27,7 +27,12 @@ import type { ITelemetryService } from "@cline/core"
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
 const mockClineCoreCreate = vi.hoisted(() => vi.fn())
-const mockCreateVscodeExtraTools = vi.hoisted(() => vi.fn(async () => [] as unknown[]))
+const mockCreateVscodeExtraTools = vi.hoisted(() =>
+	// Declared with parameter positions so the witness can READ argument index 1
+	// (`createVscodeExtraTools(mcpHub, options)`); a zero-argument mock makes
+	// `mock.calls[0][1]` a tuple-index type error.
+	vi.fn(async (..._args: unknown[]) => [] as unknown[]),
+)
 
 vi.mock("@cline/core", async () => {
 	const actual = await vi.importActual<typeof import("@cline/core")>("@cline/core")
@@ -98,7 +103,9 @@ describe("ACT-CLINEMM-TDI-01-C2 R-C2-02 — ONE authoritative configured binding
 	})
 
 	it("R-C2-02: the environment provider the REAL host hands to the tool layer must carry the CONFIGURED provenance", async () => {
-		const identity = createHash("sha256").update(fs.readFileSync(path.join(binDir, "node"))).digest("hex")
+		const identity = createHash("sha256")
+			.update(fs.readFileSync(path.join(binDir, "node")))
+			.digest("hex")
 		const selection = {
 			pathProjection: [binDir],
 			required: [{ tool: "node", expectedVersion: IDENTITY, expectedIdentity: identity }],
@@ -122,16 +129,11 @@ describe("ACT-CLINEMM-TDI-01-C2 R-C2-02 — ONE authoritative configured binding
 
 		// `createVscodeExtraTools(mcpHub, options)` — the options object is the
 		// SECOND argument of the real host call.
-		const extraToolOptions = mockCreateVscodeExtraTools.mock.calls[0]?.[1] as
-			| Record<string, unknown>
-			| undefined
+		const extraToolOptions = mockCreateVscodeExtraTools.mock.calls[0]?.[1] as Record<string, unknown> | undefined
 		const provider = extraToolOptions?.toolchainExecutionEnvironmentProvider as
 			| { resolve: () => { kind: string; provenance?: string } }
 			| undefined
-		expect(
-			provider,
-			"the real host must hand the shared execution-environment provider to the tool layer",
-		).toBeDefined()
+		expect(provider, "the real host must hand the shared execution-environment provider to the tool layer").toBeDefined()
 
 		const resolution = provider?.resolve()
 		expect(resolution?.kind, "the shared provider must resolve").toBe("resolved")
@@ -141,4 +143,3 @@ describe("ACT-CLINEMM-TDI-01-C2 R-C2-02 — ONE authoritative configured binding
 		).toBe("configured")
 	})
 })
-

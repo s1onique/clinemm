@@ -324,10 +324,8 @@ export function createHostToolchainBindingProvider(selection: HostToolchainSelec
 			// requirement is refused. Pinning BOTH the exact observable version
 			// AND the exact executable content identity is what makes a
 			// configured selection QUALIFIED rather than merely declarative.
-			const pinnedVersion =
-				typeof requirement.expectedVersion === "string" && requirement.expectedVersion.length > 0
-			const pinnedIdentity =
-				typeof requirement.expectedIdentity === "string" && requirement.expectedIdentity.length > 0
+			const pinnedVersion = typeof requirement.expectedVersion === "string" && requirement.expectedVersion.length > 0
+			const pinnedIdentity = typeof requirement.expectedIdentity === "string" && requirement.expectedIdentity.length > 0
 			if (!pinnedVersion || !pinnedIdentity) {
 				return {
 					resolution: { kind: "unavailable", reason: `tool_requirement_unpinned:${requirement.tool}` },
@@ -392,10 +390,13 @@ export function createHostToolchainBindingProvider(selection: HostToolchainSelec
 			// the SAME exact content identity. Any deviation invalidates the
 			// snapshot and forces a re-resolution — which fails closed.
 			if (cached !== undefined && cached.revision === revision) {
-				const stillCurrent = cached.tools.every((tool) => {
+				// Captured in a const: `cached` is a mutable binding, so its
+				// narrowing is NOT preserved inside the `every` callback.
+				const snapshot = cached
+				const stillCurrent = snapshot.tools.every((tool) => {
 					// 1. CURRENT lookup: exactly one admitted directory still offers
 					//    the name (a removal OR an added earlier shadow both fail).
-					const matches = cached.canonical.filter((dir) => isExecutableFile(path.join(dir, tool.tool)))
+					const matches = snapshot.canonical.filter((dir) => isExecutableFile(path.join(dir, tool.tool)))
 					if (matches.length !== 1) return false
 					const lookupPath = path.join(matches[0], tool.tool)
 					if (lookupPath !== tool.lookupPath) return false
