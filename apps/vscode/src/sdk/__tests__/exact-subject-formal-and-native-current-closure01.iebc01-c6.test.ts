@@ -1,0 +1,363 @@
+/**
+ * ACT-CLINEMM-IEBC-01-C6 — EXACT SUBJECT, FORMAL AND NATIVE CURRENT CLOSURE.
+ *
+ * W1/Q — REAL-SEAM ACCEPTANCE WITNESSES. This suite RENEWS the three C5 P0
+ * discriminators against the FROZEN production source at the C6 entry and
+ * supplies the named C6 evidence correction:
+ *
+ *   (a) C5's "recovery" pruned an UNVERIFIABLE index record by hand-editing the
+ *       fixture index. That is a CONDITIONAL RECONCILIATION of a now-complete
+ *       roster, NOT autonomous production repair of a lost index. C6 therefore
+ *       also demonstrates a POSITIVE recovery through a LEGITIMATE supported
+ *       write path only, and never labels a manual fixture edit a repair.
+ *
+ *   (b) C5's "reload" was a fresh read INSIDE THE SAME PROCESS. C6 therefore
+ *       launches a SEPARATELY EXECUTED second process (see
+ *       fixtures/iebc01-c6-process-b.fixture.ts) that shares no module state and
+ *       observes only the durable store.
+ *
+ * Classification: SYNTHETIC_REAL (real persister, real temp store, real files,
+ * independently measured raw bytes). SIMULATED interruption is not a live or
+ * power-failure claim. Every byte figure is measured INDEPENDENTLY from the real
+ * persisted files (stat + Buffer.byteLength), never echoed from a report.
+ */
+
+import { execFile } from "node:child_process"
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { homedir, tmpdir } from "node:os"
+import { join } from "node:path"
+import { fileURLToPath } from "node:url"
+import { promisify } from "node:util"
+import { describe, expect, it } from "vitest"
+import { automaticIncidentPersistedByteLength } from "../automatic-incident-capture"
+import {
+	automaticIncidentDirectory,
+	automaticIncidentsRoot,
+	persistAutomaticIncident,
+	readAutomaticIncidentIndex,
+	restoreAutomaticIncidents,
+} from "../automatic-incident-persistence"
+import {
+	actualPrimaryBytes,
+	actualRetainedSum,
+	incidentWithPayload,
+	POLICY_2,
+	POLICY_8,
+	withTempStore,
+} from "./fixtures/iebc01-c6-fixtures"
+
+const execFileAsync = promisify(execFile)
+
+/**
+ * FROZEN C6 Q ROSTER (declared BEFORE execution and before any oracle output is
+ * compared; never pruned or relabelled to make a case pass).
+ */
+export const C6_Q_ROSTER = [
+	["Q04-P0-1 STALE MEASURED REVISION", "persistAutomaticIncident", "A=12582912, oldest-first eviction"],
+	["Q04-P0-2 MISSING MEASURED PRIMARY", "persistAutomaticIncident + restoreAutomaticIncidents", "UNKNOWN not exact, corrupt"],
+	["Q04-P0-3 CORRUPT INDEX UNCERTAINTY", "readAutomaticIncidentIndex + persistAutomaticIncident", "repeat write conserved"],
+	["Q04 FRESH PROCESS RESTART", "persistAutomaticIncident (separate process)", "two pids, no shared state"],
+	["Q04 POSITIVE RECOVERY LEGITIMATE", "persistAutomaticIncident", "supported write path only"],
+	["Q04 HEALTHY POSITIVE", "persistAutomaticIncident", "exact admission realizable"],
+] as const
+
+const BUN_BIN = process.env.C6_BUN_BIN ?? join(homedir(), ".bun", "bin", "bun")
+const PROCESS_B_WITNESS = fileURLToPath(new URL("./fixtures/iebc01-c6-process-b.witness.test.ts", import.meta.url))
+const VSCODE_ROOT = fileURLToPath(new URL("../../../", import.meta.url))
+
+interface ProcessBObservation {
+	processIdentity: string
+	pid: number
+	ppid: number
+	arrivingId: string
+	policyMib: string
+	beforeCorrupt: boolean
+	beforeQualification: string | null
+	beforeEntryIds: string[]
+	persistSucceeded: boolean
+	persistRetainedQuotaExact: boolean
+	reportedRetainedIncidentIds: string[]
+	reportedRetainedMeasuredBytes: number | null
+	independentlyMeasuredPrimaryBytes: Record<string, number | null>
+	independentlyMeasuredSum: number
+	restoredIncidentIds: string[]
+	restoredCorruptIncidentIds: string[]
+	afterCorrupt: boolean
+	afterQualification: string | null
+	afterEntryIds: string[]
+}
+
+/** Launch the SEPARATELY EXECUTED second process and consume its real stdout. */
+async function runProcessB(
+	storeDir: string,
+	arrivingSpecPath: string,
+	policyMib: string,
+): Promise<{ observation: ProcessBObservation; exitCode: number; pid: number; stderr: string }> {
+	const resultPath = `${arrivingSpecPath}.result.json`
+	const { stdout, stderr } = await execFileAsync(
+		BUN_BIN,
+		["x", "vitest", "run", "--config", "vitest.config.ts", PROCESS_B_WITNESS],
+		{
+			cwd: VSCODE_ROOT,
+			env: {
+				...process.env,
+				C6_STORE_DIR: storeDir,
+				C6_ARRIVING_SPEC: arrivingSpecPath,
+				C6_RESULT_PATH: resultPath,
+				C6_PROCESS_B_POLICY_MIB: policyMib,
+			},
+			timeout: 240_000,
+		},
+	)
+	const observation = JSON.parse(await readFile(resultPath, "utf8")) as ProcessBObservation
+	expect(observation.processIdentity, `process B output: ${stdout}\n${stderr}`).toBe("PROCESS_B")
+	return { observation, exitCode: 0, pid: observation.pid, stderr }
+}
+
+describe("IEBC-01-C6 W1 Q04 — renewal of the three C5 P0 discriminators", () => {
+	it("Q04-P0-1 STALE MEASURED REVISION: reports INDEPENDENTLY measured bytes and evicts oldest-first", async () => {
+		const eight = POLICY_8()
+		const two = POLICY_2()
+		expect(two.perIncidentBytes).toBe(2097152)
+		expect(two.aggregateRetainedBytes).toBe(12582912)
+
+		await withTempStore("iebc01-c6-p01-", async (dir) => {
+			const context = { globalStorageUri: { fsPath: dir } }
+			const oldA = incidentWithPayload(4_100_000, "old-a")
+			const oldB = incidentWithPayload(4_100_000, "old-b")
+			const a1 = await persistAutomaticIncident(context, oldA, undefined, eight)
+			expect(a1.succeeded).toBe(true)
+			expect(a1.retainedQuotaExact).toBe(true)
+			const b1 = await persistAutomaticIncident(context, oldB, undefined, eight)
+			expect(b1.succeeded).toBe(true)
+			expect(b1.retainedQuotaExact).toBe(true)
+
+			// A LEGITIMATELY NEWER revision of the SAME identity at the
+			// primary-document-before-index boundary (SIMULATED interruption).
+			const newerA = incidentWithPayload(7_500_000, "old-a", { revision: 2 })
+			await writeFile(
+				join(automaticIncidentDirectory(context, "old-a"), "incident.json"),
+				JSON.stringify(newerA, null, 2),
+				"utf8",
+			)
+			const newerBytes = await actualPrimaryBytes(context, "old-a")
+
+			const before = await readAutomaticIncidentIndex(context)
+			expect(before.corrupt).toBe(false)
+			const stale = before.index.entries.find((e) => e.incidentId === "old-a")
+			expect(stale?.bytesMeasurement).toBe("MEASURED")
+			expect(stale?.revision).toBe(1)
+			expect(stale?.bytes).toBeLessThan(newerBytes)
+
+			const newC = incidentWithPayload(1_500_000, "new-c")
+			const cBytes = automaticIncidentPersistedByteLength(newC)
+			const result = await persistAutomaticIncident(context, newC, undefined, two)
+			expect(result.succeeded).toBe(true)
+			expect(result.bytes).toBe(cBytes)
+
+			const ids = result.retainedIncidentIds ?? []
+			const independentSum = await actualRetainedSum(context, ids)
+			// THE DISCRIMINATOR: reported aggregate must equal the REAL bytes.
+			expect(result.retainedMeasuredBytes, `ids=${JSON.stringify(ids)}`).toBe(independentSum)
+			expect(result.retainedQuotaExact).toBe(true)
+			expect(ids).toEqual(["old-b", "new-c"])
+			expect(independentSum).toBeLessThanOrEqual(two.aggregateRetainedBytes)
+			expect(await actualPrimaryBytes(context, "old-b")).toBe(4_110_910)
+			await expect(readFile(join(automaticIncidentDirectory(context, "old-a"), "incident.json"), "utf8")).rejects.toThrow()
+		})
+	})
+
+	it("Q04-P0-2 MISSING MEASURED PRIMARY: UNKNOWN/non-exact and restore reports it corrupt", async () => {
+		const eight = POLICY_8()
+		await withTempStore("iebc01-c6-p02-", async (dir) => {
+			const context = { globalStorageUri: { fsPath: dir } }
+			for (const id of ["old-a", "old-b", "new-c"]) {
+				const r = await persistAutomaticIncident(context, incidentWithPayload(1000, id), undefined, eight)
+				expect(r.succeeded, id).toBe(true)
+				expect(r.retainedQuotaExact, id).toBe(true)
+			}
+			await rm(join(automaticIncidentDirectory(context, "old-a"), "incident.json"), { force: true })
+
+			const newD = incidentWithPayload(1000, "new-d")
+			const result = await persistAutomaticIncident(context, newD, undefined, eight)
+			expect(result.succeeded).toBe(true)
+			expect(result.bytes).toBe(automaticIncidentPersistedByteLength(newD))
+			expect(result.retainedQuotaExact).toBe(false)
+
+			const after = await readAutomaticIncidentIndex(context)
+			const entryA = after.index.entries.find((e) => e.incidentId === "old-a")
+			expect(entryA?.bytesMeasurement).toBe("UNMEASURED")
+			expect(entryA?.bytes).toBe(automaticIncidentPersistedByteLength(incidentWithPayload(1000, "old-a")))
+
+			const ids = result.retainedIncidentIds ?? []
+			expect(ids).toContain("new-d")
+			expect(result.retainedMeasuredBytes).toBe(
+				await actualRetainedSum(
+					context,
+					ids.filter((id) => id !== "old-a"),
+				),
+			)
+
+			const restored = await restoreAutomaticIncidents(context)
+			expect(restored.corruptIncidentIds).toEqual(["old-a"])
+			expect(restored.incidents.map((i) => i.incidentId).sort()).toEqual(["new-c", "new-d", "old-b"])
+		})
+	})
+
+	it("Q04-P0-3 CORRUPT INDEX UNCERTAINTY: conserved across ordinary writes and a fresh read", async () => {
+		const eight = POLICY_8()
+		await withTempStore("iebc01-c6-p03-", async (dir) => {
+			const context = { globalStorageUri: { fsPath: dir } }
+			const root = automaticIncidentsRoot(context)
+			await persistAutomaticIncident(context, incidentWithPayload(1000, "before-corruption"), undefined, eight)
+			await writeFile(join(root, "index.json"), "{ not json", "utf8")
+			expect((await readAutomaticIncidentIndex(context)).corrupt).toBe(true)
+
+			const first = await persistAutomaticIncident(context, incidentWithPayload(1000, "first-after"), undefined, eight)
+			expect(first.succeeded).toBe(true)
+			expect(first.retainedQuotaExact).toBe(false)
+
+			const second = await persistAutomaticIncident(context, incidentWithPayload(1000, "second-after"), undefined, eight)
+			expect(second.succeeded).toBe(true)
+			expect(second.retainedQuotaExact).toBe(false)
+
+			const restored = await restoreAutomaticIncidents(context)
+			expect(restored.corruptIncidentIds).toEqual([])
+			expect(restored.incidents.map((i) => i.incidentId).sort()).toEqual([
+				"before-corruption",
+				"first-after",
+				"second-after",
+			])
+
+			const reloaded = await readAutomaticIncidentIndex(context)
+			expect(reloaded.corrupt).toBe(false)
+			const persisted = (reloaded.index as unknown as { inventoryQualification?: string }).inventoryQualification
+			expect(persisted).not.toBe("COMPLETE")
+		})
+	})
+
+	it("Q04-HEALTHY-POSITIVE exact admission is realizable on a healthy store", async () => {
+		const eight = POLICY_8()
+		await withTempStore("iebc01-c6-healthy-", async (dir) => {
+			const context = { globalStorageUri: { fsPath: dir } }
+			const first = await persistAutomaticIncident(context, incidentWithPayload(1000, "first"), undefined, eight)
+			expect(first.succeeded).toBe(true)
+			expect(first.retainedQuotaExact).toBe(true)
+			expect(first.retainedIncidentIds).toEqual(["first"])
+			expect(first.retainedMeasuredBytes).toBe(await actualRetainedSum(context, ["first"]))
+		})
+	})
+})
+
+describe("IEBC-01-C6 W1 Q04 — C5 evidence correction: real restart and legitimate positive recovery", () => {
+	it("Q04-FRESH-PROCESS-RESTART: a separately launched process B observes the durable uncertainty and the real artifacts", async () => {
+		const eight = POLICY_8()
+		await withTempStore("iebc01-c6-restart-", async (dir) => {
+			const context = { globalStorageUri: { fsPath: dir } }
+			const root = automaticIncidentsRoot(context)
+
+			// PROCESS A (this vitest process): valid history, corrupt ONLY the
+			// test index, then the first ordinary write after the corruption.
+			await persistAutomaticIncident(context, incidentWithPayload(1000, "before-corruption"), undefined, eight)
+			await writeFile(join(root, "index.json"), "{ not json", "utf8")
+			const first = await persistAutomaticIncident(context, incidentWithPayload(1000, "first-after"), undefined, eight)
+			expect(first.succeeded).toBe(true)
+			expect(first.retainedQuotaExact).toBe(false)
+			const pidA = process.pid
+
+			// The arriving incident is transported as fixture INPUT to process B.
+			const specDir = await mkdtemp(join(tmpdir(), "iebc01-c6-spec-"))
+			const specPath = join(specDir, "arriving.json")
+			await writeFile(specPath, JSON.stringify(incidentWithPayload(1000, "second-after"), null, 2), "utf8")
+
+			const { observation, pid } = await runProcessB(dir, specPath, "8")
+			await rm(specDir, { recursive: true, force: true })
+
+			// TWO DISTINCT PROCESS IDENTITIES: no shared process state.
+			expect(observation.processIdentity).toBe("PROCESS_B")
+			expect(pid).not.toBe(pidA)
+			expect(observation.pid).toBe(pid)
+
+			// Process B saw the durable uncertainty BEFORE it wrote anything.
+			expect(observation.beforeCorrupt).toBe(false)
+			expect(observation.beforeQualification).not.toBe("COMPLETE")
+
+			// Process B's write succeeded, and exactness was NOT claimed.
+			expect(observation.persistSucceeded).toBe(true)
+			expect(observation.persistRetainedQuotaExact).toBe(false)
+
+			// Process B's own INDEPENDENT measurements are positive real bytes.
+			for (const id of observation.reportedRetainedIncidentIds) {
+				expect(observation.independentlyMeasuredPrimaryBytes[id], id).toBeGreaterThan(0)
+			}
+			// An UNKNOWN roster may only claim an honest subtotal, never more.
+			if (observation.reportedRetainedMeasuredBytes !== null) {
+				expect(observation.reportedRetainedMeasuredBytes).toBeLessThanOrEqual(observation.independentlyMeasuredSum)
+			}
+
+			// Process B's real restore in its own process found every artifact.
+			expect(observation.restoredCorruptIncidentIds).toEqual([])
+			expect(observation.restoredIncidentIds).toEqual(["before-corruption", "first-after", "second-after"])
+
+			// Back in process A, the write is durable and still honestly UNKNOWN.
+			const after = await readAutomaticIncidentIndex(context)
+			expect(after.corrupt).toBe(false)
+			expect(after.index.entries.map((e) => e.incidentId)).toContain("second-after")
+			const restoredA = await restoreAutomaticIncidents(context)
+			expect(restoredA.incidents.map((i) => i.incidentId).sort()).toEqual([
+				"before-corruption",
+				"first-after",
+				"second-after",
+			])
+			expect(await actualPrimaryBytes(context, "before-corruption")).toBeGreaterThan(0)
+		})
+	})
+
+	it("Q04-POSITIVE-RECOVERY-LEGITIMATE: an unverifiable entry becomes verifiable again through the supported write path only", async () => {
+		const eight = POLICY_8()
+		await withTempStore("iebc01-c6-recover-", async (dir) => {
+			const context = { globalStorageUri: { fsPath: dir } }
+			await persistAutomaticIncident(context, incidentWithPayload(1000, "old-a"), undefined, eight)
+			await persistAutomaticIncident(context, incidentWithPayload(1000, "old-b"), undefined, eight)
+
+			// PRECONDITION / FIXTURE INTERVENTION (explicitly NOT a product
+			// capability): the primary document of old-a disappears.
+			await rm(join(automaticIncidentDirectory(context, "old-a"), "incident.json"), { force: true })
+			const afterLoss = await persistAutomaticIncident(context, incidentWithPayload(1000, "new-c"), undefined, eight)
+			expect(afterLoss.succeeded).toBe(true)
+			expect(afterLoss.retainedQuotaExact).toBe(false)
+
+			// LEGITIMATE RECOVERY: the same incident is written again through the
+			// real persister. No index record is hand-edited or pruned.
+			const recovered = await persistAutomaticIncident(
+				context,
+				incidentWithPayload(1000, "old-a", { revision: 2 }),
+				undefined,
+				eight,
+			)
+			expect(recovered.succeeded).toBe(true)
+
+			// The document truthfully returned: independently measurable again.
+			const realBytes = await actualPrimaryBytes(context, "old-a")
+			expect(realBytes).toBeGreaterThan(0)
+
+			const index = await readAutomaticIncidentIndex(context)
+			const entryA = index.index.entries.find((e) => e.incidentId === "old-a")
+			// The previously unverifiable entry is verifiable against its real bytes.
+			expect(entryA?.bytesMeasurement).toBe("MEASURED")
+			expect(entryA?.bytes).toBe(realBytes)
+			expect(entryA?.revision).toBe(2)
+
+			// Every retained id's independent bytes are positive, and any exact
+			// receipt must equal the independently measured sum.
+			const ids = recovered.retainedIncidentIds ?? []
+			expect(ids).toContain("old-a")
+			const independentSum = await actualRetainedSum(context, ids)
+			if (recovered.retainedQuotaExact === true) {
+				expect(recovered.retainedMeasuredBytes).toBe(independentSum)
+			} else {
+				expect(recovered.retainedMeasuredBytes ?? 0).toBeLessThanOrEqual(independentSum)
+			}
+		})
+	})
+})
