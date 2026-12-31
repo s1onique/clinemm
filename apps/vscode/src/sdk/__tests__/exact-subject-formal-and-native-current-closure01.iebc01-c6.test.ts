@@ -672,3 +672,63 @@ describe("IEBC-01-C6 W1 Q06 — export E bound over the REAL member set", () => 
 		})
 	})
 })
+
+describe("IEBC-01-C6 W1 Q06 — 8 MiB default capture chain above the old 2 MiB boundary", () => {
+	it("Q06-CAPTURE-CHAIN: a >2 MiB incident is admitted untrimmed, persisted, reloaded and exported", async () => {
+		const eight = POLICY_8()
+		expect(eight.perIncidentBytes, "frozen default ceiling").toBe(8388608)
+		const raw = incidentWithPayload(2_500_000, "q06-capture-chain")
+		const bounded = enforceManualIncidentByteBound(raw, eight)
+
+		// The frozen 8 MiB default admits a >2 MiB incident WITHOUT any trimming.
+		expect(bounded.loss.loss, "no loss above the old 2 MiB boundary").toBe(false)
+		const boundedBytes = automaticIncidentPersistedByteLength(bounded)
+		expect(boundedBytes).toBeGreaterThan(2_097_152)
+		expect(boundedBytes).toBeLessThanOrEqual(eight.perIncidentBytes)
+
+		await withTempStore("iebc01-c6-q06-chain-", async (dir) => {
+			const context = { globalStorageUri: { fsPath: dir } }
+			await persistAutomaticIncident(context, bounded, undefined, eight)
+
+			// INDEPENDENT on-disk measurement of the real primary document.
+			const bytes = await actualPrimaryBytes(context, "q06-capture-chain")
+			expect(bytes, "real document above the old 2 MiB ceiling").toBeGreaterThan(2_097_152)
+			expect(bytes, "real document within the frozen default").toBeLessThanOrEqual(eight.perIncidentBytes)
+
+			const index = await readAutomaticIncidentIndex(context)
+			expect(index.corrupt, "healthy index").toBe(false)
+			const entry = index.index.entries.find((e) => e.incidentId === "q06-capture-chain")
+			expect(entry?.bytesMeasurement, "index records an actual measurement").toBe("MEASURED")
+			expect(entry?.bytes, "reported bytes equal the real file").toBe(bytes)
+			expect(entry?.revision).toBe(1)
+
+			const restored = await restoreAutomaticIncidents(context)
+			const incident = restored.incidents.find((i) => i.incidentId === "q06-capture-chain")
+			expect(incident, "the >2 MiB incident reloads").toBeDefined()
+			if (!incident) {
+				throw new Error("the incident was not restored")
+			}
+
+			// The export of the reloaded >2 MiB incident under the same frozen authority.
+			const bundle = buildAutomaticIncidentExportBundle({
+				incident,
+				buildIdentity: { schemaVersion: 1, status: "UNOBSERVED" } as never,
+			} as never)
+			let independent = 0
+			for (const f of bundle.files) {
+				independent += Buffer.byteLength(f.contents, "utf8")
+			}
+			expect(bundle.totalBytes, "no self-reported cost").toBe(independent)
+			expect(independent).toBeLessThanOrEqual(eight.exportMemberBytes)
+
+			const zipPath = join(dir, "q06-chain.zip")
+			await writeAutomaticIncidentZip(bundle, zipPath, eight)
+			const entries = readZipEntries(await readFile(zipPath))
+			expect(entries.length, "every member is in the archive").toBe(bundle.files.length)
+			expect(
+				entries.some((e) => e.name.endsWith("manifest.json")),
+				"manifest member",
+			).toBe(true)
+		})
+	})
+})
