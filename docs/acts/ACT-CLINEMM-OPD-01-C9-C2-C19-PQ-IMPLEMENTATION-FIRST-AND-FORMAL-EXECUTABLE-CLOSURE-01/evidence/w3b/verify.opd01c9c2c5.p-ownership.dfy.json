@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification",
+    "--command",
+    "dafny",
+    "verify",
+    "--verification-time-limit:300",
+    "opd01c9c2c5.p-ownership.dfy"
+  ],
+  "assumptionScanHits": [],
+  "closureCount": 10,
+  "closureSetSha256": "d0948ad88ac82cdfdb9a20ff7763f090f35d374522a96b79aa78c3eadb395a8c",
+  "cwd": "/tmp/c19pq-scratch/w3b/opd01c9c2c5.p-ownership",
+  "endedAtEpoch": 1798707226,
+  "errors": 0,
+  "exitCode": 0,
+  "file": "opd01c9c2c5.p-ownership.dfy",
+  "findings": null,
+  "logFile": "verify.opd01c9c2c5.p-ownership.dfy.log",
+  "resultLinePresent": true,
+  "sourceBytes": 16505,
+  "sourceGitBlob": "6730947e08e221bb282b5d2829b99a03a7a6a744",
+  "sourceSha256": "6ffc24a4424f709c77c457b670ee43ea561475943a00feb54d568e145e3e4e87",
+  "stagedIdentity": "100644 6730947e08e221bb282b5d2829b99a03a7a6a744 0\ttools/formal-verification/verification/opd01c9c2c5.p-ownership.dfy",
+  "startedAtEpoch": 1798707221,
+  "stdoutStderrDigest": "c7955398c065d57b01d9e9b99bf62adcb1e1ff4ae349fca93297e55a667be6cc",
+  "subcommand": "verify",
+  "success": true,
+  "verified": 12
+}

@@ -1,0 +1,491 @@
+{
+  "controlCount": 44,
+  "controls": [
+    {
+      "control": "K00-baseline-green",
+      "detail": "reason=all_rows_and_fields_equal consumed=11/407",
+      "exit": 0,
+      "expect": [
+        "ok",
+        ""
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K01-duplicate-row-id",
+      "detail": "reason=observed witness roster invalid: observed witness: duplicate row id PQ_03_QUESTION_PENDING reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "duplicate row id"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K02-missing-row",
+      "detail": "reason=observed witness roster invalid: observed witness: missing rows PQ_04_WAIT reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "missing rows"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K03-extra-unknown-row",
+      "detail": "reason=observed witness roster invalid: observed witness: unknown row id PQ_11_BOGUS reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "unknown row id"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K04-order-permutation",
+      "detail": "reason=observed witness roster invalid: observed witness: chronology violated at 4: raw PQ_05_RESPONSE_PRELUDE, required PQ_04_WAIT reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "chronology violated"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K05-duplicate-field-key-same-value",
+      "detail": "reason=observed witness block invalid: duplicate field key 'normWrites' in PQ_00_INITIAL reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "duplicate field key"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K06-duplicate-field-key-different-value",
+      "detail": "reason=observed witness block invalid: duplicate field key 'gen' in PQ_02_BOUND reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "duplicate field key"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K07-wrong-type-nat",
+      "detail": "reason=semantic_mismatch reference=COMPARED consumed=11/370 surface=semantic_mismatch | PQ_01_ACTIVATED: OBSERVED production row invalid: field 'normWrites' in PQ_01_ACTIVATED is not a nat: 'x'",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        "is not a nat"
+      ],
+      "mismatchCount": 1,
+      "pass": true
+    },
+    {
+      "control": "K08-undeclared-field",
+      "detail": "reason=observed witness block invalid: undeclared field 'bogusField' in PQ_02_BOUND reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "undeclared field"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K09-out-of-vocabulary-enum",
+      "detail": "reason=semantic_mismatch reference=COMPARED consumed=11/370 surface=semantic_mismatch | PQ_07_ANSWER_PRODUCED: OBSERVED production row invalid: field 'answerClass' in PQ_07_ANSWER_PRODUCED is out of vocabulary: 'banana'",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        "out of vocabulary"
+      ],
+      "mismatchCount": 1,
+      "pass": true
+    },
+    {
+      "control": "K10-zero-rows",
+      "detail": "reason=observed witness roster invalid: observed witness: zero rows reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "zero rows"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K11-wrong-owner-occ",
+      "detail": "reason=semantic_mismatch reference=COMPARED consumed=11/370 surface=semantic_mismatch | PQ_07_ANSWER_PRODUCED: OBSERVED production row invalid: PQ_07_ANSWER_PRODUCED: invariant violated for 'ownerOcc': ownerOcc == 11 (the accepted owner A) (observed '12')",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        "ownerOcc"
+      ],
+      "mismatchCount": 1,
+      "pass": true
+    },
+    {
+      "control": "K12-wrong-generation",
+      "detail": "reason=semantic_mismatch reference=COMPARED consumed=11/370 surface=semantic_mismatch | PQ_08_ANSWER_CONSUMED: OBSERVED production row invalid: PQ_08_ANSWER_CONSUMED: invariant violated for 'gen': gen == 2 (conserved across the answer) (observed '3')",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        "gen"
+      ],
+      "mismatchCount": 1,
+      "pass": true
+    },
+    {
+      "control": "K13-wrong-question-writer",
+      "detail": "reason=semantic_mismatch reference=COMPARED consumed=11/407 surface=semantic_mismatch | PQ_03_QUESTION_PENDING: field 'writer' expected 'interaction-handle-ask-question', observed 'controller-ask-response'",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        "writer"
+      ],
+      "mismatchCount": 1,
+      "pass": true
+    },
+    {
+      "control": "K14-wrong-anchor-ts",
+      "detail": "reason=semantic_mismatch reference=COMPARED consumed=11/407 surface=semantic_mismatch | PQ_03_QUESTION_PENDING: field 'anchorTsPresent' expected 'true', observed 'false'",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        "anchorTsPresent"
+      ],
+      "mismatchCount": 1,
+      "pass": true
+    },
+    {
+      "control": "K15-wait-without-live-slot",
+      "detail": "reason=semantic_mismatch reference=COMPARED consumed=11/370 surface=semantic_mismatch | PQ_04_WAIT: OBSERVED production row invalid: PQ_04_WAIT: invariant violated for 'askSlot': askSlot == 1 while the question is live (observed '0')",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        "askSlot"
+      ],
+      "mismatchCount": 1,
+      "pass": true
+    },
+    {
+      "control": "K16-double-resolution",
+      "detail": "reason=semantic_mismatch reference=COMPARED consumed=11/370 surface=semantic_mismatch | PQ_07_ANSWER_PRODUCED: OBSERVED production row invalid: PQ_07_ANSWER_PRODUCED: invariant violated for 'askResolutions': askResolutions == 1 (one resolution) (observed '2')",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        "askResolutions"
+      ],
+      "mismatchCount": 1,
+      "pass": true
+    },
+    {
+      "control": "K17-missing-resolution",
+      "detail": "reason=semantic_mismatch reference=COMPARED consumed=11/370 surface=semantic_mismatch | PQ_07_ANSWER_PRODUCED: OBSERVED production row invalid: PQ_07_ANSWER_PRODUCED: invariant violated for 'askResolutions': askResolutions == 1 (one resolution) (observed '0')",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        "askResolutions"
+      ],
+      "mismatchCount": 1,
+      "pass": true
+    },
+    {
+      "control": "K18-positive-approval-slot",
+      "detail": "reason=semantic_mismatch reference=COMPARED consumed=11/370 surface=semantic_mismatch | PQ_06_QUESTION_CONSUMED: OBSERVED production row invalid: PQ_06_QUESTION_CONSUMED: invariant violated for 'approvalSlot': approvalSlot == 0 (no command approval slot) (observed '1001')",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        "approvalSlot"
+      ],
+      "mismatchCount": 1,
+      "pass": true
+    },
+    {
+      "control": "K19-positive-executor",
+      "detail": "reason=semantic_mismatch reference=COMPARED consumed=11/370 surface=semantic_mismatch | PQ_08_ANSWER_CONSUMED: OBSERVED production row invalid: PQ_08_ANSWER_CONSUMED: invariant violated for 'executor': executor == 0 (no command executor admitted) (observed '1')",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        "executor"
+      ],
+      "mismatchCount": 1,
+      "pass": true
+    },
+    {
+      "control": "K20-extra-host-send",
+      "detail": "reason=semantic_mismatch reference=COMPARED consumed=11/370 surface=semantic_mismatch | PQ_08_ANSWER_CONSUMED: OBSERVED production row invalid: PQ_08_ANSWER_CONSUMED: invariant violated for 'dispatchSend': dispatchSend == 1 (conserved) (observed '2')",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        "dispatchSend"
+      ],
+      "mismatchCount": 1,
+      "pass": true
+    },
+    {
+      "control": "K21-wrong-answer-class",
+      "detail": "reason=semantic_mismatch reference=COMPARED consumed=11/370 surface=semantic_mismatch | PQ_07_ANSWER_PRODUCED: OBSERVED production row invalid: PQ_07_ANSWER_PRODUCED: invariant violated for 'answerClass': answerClass == matches-actual-resolved (real resolved answer) (observed 'mismatch')",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        "answerClass"
+      ],
+      "mismatchCount": 1,
+      "pass": true
+    },
+    {
+      "control": "K22-copied-or-missing-consumer",
+      "detail": "reason=semantic_mismatch reference=COMPARED consumed=11/370 surface=semantic_mismatch | PQ_08_ANSWER_CONSUMED: OBSERVED production row invalid: PQ_08_ANSWER_CONSUMED: invariant violated for 'consumerMatch': consumerMatch == correlated (independent consumption) (observed 'none')",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        "consumerMatch"
+      ],
+      "mismatchCount": 1,
+      "pass": true
+    },
+    {
+      "control": "K23-duplicate-effective-settlement",
+      "detail": "reason=semantic_mismatch reference=COMPARED consumed=11/370 surface=semantic_mismatch | PQ_10_SETTLED: OBSERVED production row invalid: PQ_10_SETTLED: invariant violated for 'settlements': settlements == 1 (ONE effective settlement) (observed '2')",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        "settlements"
+      ],
+      "mismatchCount": 1,
+      "pass": true
+    },
+    {
+      "control": "K24-wrong-terminal-writer",
+      "detail": "reason=semantic_mismatch reference=COMPARED consumed=11/407 surface=semantic_mismatch | PQ_10_SETTLED: field 'writer' expected 'session-event-turn-complete-resumable-straggler-preserve', observed 'unknown-legacy-writer'",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        "writer"
+      ],
+      "mismatchCount": 1,
+      "pass": true
+    },
+    {
+      "control": "K25-wait-counted-as-settlement",
+      "detail": "reason=semantic_mismatch reference=COMPARED consumed=11/370 surface=semantic_mismatch | PQ_03_QUESTION_PENDING: OBSERVED production row invalid: PQ_03_QUESTION_PENDING: invariant violated for 'settlements': settlements == 0 (wait is not a settlement) (observed '1')",
+      "exit": 1,
+      "expect": [
+        "mismatch",
+        "settlements"
+      ],
+      "mismatchCount": 1,
+      "pass": true
+    },
+    {
+      "control": "K26-foreign-owner-raw",
+      "detail": "reason=raw identity predicate failed: the accepted owner run was not conserved reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "accepted owner run was not conserved"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K27-foreign-terminal-occurrence",
+      "detail": "reason=raw identity predicate failed: the admitted terminal occurrence is not the accepted owner reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "admitted terminal occurrence is not the accepted owner"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K28-unauthorized-admission-verdict",
+      "detail": "reason=raw identity predicate failed: the terminal admission verdict is not the accepted owner reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "admission verdict is not the accepted owner"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K29-wrong-raw-settlement-writer",
+      "detail": "reason=raw identity predicate failed: the effective settlement writer is not the source-mapped yield writer reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "effective settlement writer is not the source-mapped yield writer"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K30-duplicate-raw-settlement",
+      "detail": "reason=raw identity predicate failed: raw effectiveSettlements must have EXACTLY ONE entry (got 2) reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "effectiveSettlements must have EXACTLY ONE entry"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K31-positive-raw-approval-resolution",
+      "detail": "reason=raw identity predicate failed: an approval request/resolution or executor admission occurred reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "approval request/resolution or executor admission occurred"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K32-extra-dispatch-send",
+      "detail": "reason=raw identity predicate failed: host dispatch changed across the answer (extra send/start) reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "host dispatch changed across the answer"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K33-outcome-payload-not-actual-answer",
+      "detail": "reason=raw identity predicate failed: outcome payload does not carry the actual resolved answer reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "outcome payload does not carry the actual resolved answer"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K34-consumer-copy-mismatch",
+      "detail": "reason=raw identity predicate failed: consumer payload differs from the produced outcome reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "consumer payload differs from the produced outcome"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K35-consumer-tool-identity",
+      "detail": "reason=raw identity predicate failed: consumer toolCallId does not correlate reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "consumer toolCallId does not correlate"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K36-wrong-prelude-writer",
+      "detail": "reason=raw identity predicate failed: committed write 3 writer is 'interaction-resolve-ask-question', not 'controller-ask-response' reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "committed write 3 writer"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K37-actual-answer-differs",
+      "detail": "reason=raw identity predicate failed: the ACTUAL resolved answer differs from the submitted text reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "ACTUAL resolved answer differs from the submitted text"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K38-slot-not-cleared",
+      "detail": "reason=raw identity predicate failed: the question slot was not cleared at the resolver return reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "slot was not cleared at the resolver return"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K39-double-raw-resolution",
+      "detail": "reason=raw identity predicate failed: raw questionResolutions must have EXACTLY ONE entry (got 2) reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "questionResolutions must have EXACTLY ONE entry"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K40-duplicate-raw-json-key-same-value",
+      "detail": "reason=raw identity predicate failed: duplicate raw JSON key 'runId' in the raw observations reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "duplicate raw JSON key"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K41-duplicate-raw-json-key-different-value",
+      "detail": "reason=raw identity predicate failed: duplicate raw JSON key 'runId' in the raw observations reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "duplicate raw JSON key"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K42-duplicate-raw-observations-record",
+      "detail": "reason=observed raw observations unavailable: duplicate RAW_OBSERVATIONS record (2) reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "duplicate RAW_OBSERVATIONS record"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    },
+    {
+      "control": "K43-missing-raw-observations-record",
+      "detail": "reason=observed raw observations unavailable: no RAW_OBSERVATIONS record in the observed log reference=PRECOMPARISON_REFUSAL consumed=0/0",
+      "exit": 1,
+      "expect": [
+        "precomparison",
+        "no RAW_OBSERVATIONS record"
+      ],
+      "mismatchCount": 0,
+      "pass": true
+    }
+  ],
+  "failed": [],
+  "passed": 44
+}

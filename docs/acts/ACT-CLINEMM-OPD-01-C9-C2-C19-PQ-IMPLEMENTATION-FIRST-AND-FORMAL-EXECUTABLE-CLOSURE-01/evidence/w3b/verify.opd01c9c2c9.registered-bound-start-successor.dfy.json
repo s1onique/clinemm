@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification",
+    "--command",
+    "dafny",
+    "verify",
+    "--verification-time-limit:300",
+    "opd01c9c2c9.registered-bound-start-successor.dfy"
+  ],
+  "assumptionScanHits": [],
+  "closureCount": 12,
+  "closureSetSha256": "3caa0552d7c806cecae6975c7fa0b7149144519a691af40af1acd107860653fd",
+  "cwd": "/tmp/c19pq-scratch/w3b/opd01c9c2c9.registered-bound-start-successor",
+  "endedAtEpoch": 1798707243,
+  "errors": 0,
+  "exitCode": 0,
+  "file": "opd01c9c2c9.registered-bound-start-successor.dfy",
+  "findings": null,
+  "logFile": "verify.opd01c9c2c9.registered-bound-start-successor.dfy.log",
+  "resultLinePresent": true,
+  "sourceBytes": 20441,
+  "sourceGitBlob": "ad40867933dae3b8b07e835c85a7bd64f7ab3abd",
+  "sourceSha256": "40966dbf8f0172fc0e3312d27d6e58c335010b0173ebf3cd166ae863fc97d1bb",
+  "stagedIdentity": "100644 ad40867933dae3b8b07e835c85a7bd64f7ab3abd 0\ttools/formal-verification/verification/opd01c9c2c9.registered-bound-start-successor.dfy",
+  "startedAtEpoch": 1798707236,
+  "stdoutStderrDigest": "f19c3f36f00b9bd010e706ce400521afb2499baf7d7bd20d98aa4e6272b33727",
+  "subcommand": "verify",
+  "success": true,
+  "verified": 17
+}

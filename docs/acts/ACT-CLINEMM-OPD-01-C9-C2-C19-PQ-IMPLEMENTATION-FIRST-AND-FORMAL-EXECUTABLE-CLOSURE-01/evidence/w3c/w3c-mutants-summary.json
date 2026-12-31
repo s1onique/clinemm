@@ -1,0 +1,824 @@
+{
+  "closureCount": 15,
+  "mutantCount": 16,
+  "results": [
+    {
+      "closureCount": 15,
+      "errors": [],
+      "id": "BASELINE-model-verify",
+      "outcome": "BASELINE",
+      "result": "Dafny program verifier finished with 12 verified, 0 errors",
+      "verifyExit": 0
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "157ea833aad611c01cb408b4689315f7782c5d6e264d177168bfbfe22a81ce67",
+      "class": "PQ-M1",
+      "discriminator": [
+        "PQ_L1_RegisteredStartBindsAndQuestionPublicationDoesNotSettle",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "failedLemmas": [
+        "PQ_L1_RegisteredStartBindsAndQuestionPublicationDoesNotSettle",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "id": "PQ-M1a-publish-before-install",
+      "intent": "the ask is published without the resolver installed",
+      "mutatedSha256": "0538e873daaebcfb8b1016dea8b605206474c98a4dfe37061d5edfb2125e2cf1",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c19.pq-question-answer-successor.dfy(498,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(763,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 10 verified, 2 errors",
+      "verifySites": [
+        {
+          "decl": "PQ_L1_RegisteredStartBindsAndQuestionPublicationDoesNotSettle",
+          "line": 498,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(498,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L1_RegisteredStartBindsAndQuestionPublicationDoesNotSettle",
+          "line": 471,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(471,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 763,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(763,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 756,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(756,46): Related location: this is the postcondition that could not be proved"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "157ea833aad611c01cb408b4689315f7782c5d6e264d177168bfbfe22a81ce67",
+      "class": "PQ-M1",
+      "discriminator": [
+        "PQ_L3_PreludeAndResolverWritesAreDistinctOrderedAndNonTerminal",
+        "PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch",
+        "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "failedLemmas": [
+        "PQ_L3_PreludeAndResolverWritesAreDistinctOrderedAndNonTerminal",
+        "PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch",
+        "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "id": "PQ-M1b-wait-counted-as-settlement",
+      "intent": "the interactive question wait is counted as an effective settlement",
+      "mutatedSha256": "5c6b6b663857272daf922e1337a3774e11e3dddf8d7c782a6d61ba3ce5cb718f",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c19.pq-question-answer-successor.dfy(593,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(599,8): Error: Verification of 'Opd01C9C2C19PqQuestionAnswerSuccessor.PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch' timed out after 300 seconds. (the limit can be increased using --verification-time-limit)",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(720,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(768,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 8 verified, 3 errors, 1 time out",
+      "verifySites": [
+        {
+          "decl": "PQ_L3_PreludeAndResolverWritesAreDistinctOrderedAndNonTerminal",
+          "line": 593,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(593,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L3_PreludeAndResolverWritesAreDistinctOrderedAndNonTerminal",
+          "line": 558,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(558,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch",
+          "line": 599,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(599,8): Error: Verification of 'Opd01C9C2C19PqQuestionAnswerSuccessor.PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch' timed out after 300 seconds. (the limit can be i"
+        },
+        {
+          "decl": "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+          "line": 720,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(720,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+          "line": 673,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(673,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 768,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(768,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 740,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(740,19): Related location: this is the postcondition that could not be proved"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "157ea833aad611c01cb408b4689315f7782c5d6e264d177168bfbfe22a81ce67",
+      "class": "PQ-M2",
+      "discriminator": [
+        "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion"
+      ],
+      "failedLemmas": [
+        "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion"
+      ],
+      "id": "PQ-M2a-resolve-without-live-question",
+      "intent": "an answer is resolved with no consumed question slot",
+      "mutatedSha256": "2b5a1b8f2656b801f92df86f36fc972fb393245265bd2c5e090806449e0042c4",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c19.pq-question-answer-successor.dfy(545,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 11 verified, 1 error",
+      "verifySites": [
+        {
+          "decl": "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion",
+          "line": 545,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(545,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion",
+          "line": 506,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(506,6): Related location: this is the postcondition that could not be proved"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "157ea833aad611c01cb408b4689315f7782c5d6e264d177168bfbfe22a81ce67",
+      "class": "PQ-M2",
+      "discriminator": [
+        "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion",
+        "PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch",
+        "PQ_L5_ToolOutcomeFollowsMatchingResolutionAndConsumerPreservesIt",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "failedLemmas": [
+        "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion",
+        "PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch",
+        "PQ_L5_ToolOutcomeFollowsMatchingResolutionAndConsumerPreservesIt",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "id": "PQ-M2b-slot-not-consumed",
+      "intent": "a consumed live question slot is NOT cleared",
+      "mutatedSha256": "74b7ea050f88a35a0f83496e11e771ea03c622175f84071d57c3f479342cc27f",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c19.pq-question-answer-successor.dfy(545,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(621,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(659,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(763,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 8 verified, 4 errors",
+      "verifySites": [
+        {
+          "decl": "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion",
+          "line": 545,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(545,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion",
+          "line": 506,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(506,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch",
+          "line": 621,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(621,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch",
+          "line": 597,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(597,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L5_ToolOutcomeFollowsMatchingResolutionAndConsumerPreservesIt",
+          "line": 659,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(659,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L5_ToolOutcomeFollowsMatchingResolutionAndConsumerPreservesIt",
+          "line": 629,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(629,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 763,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(763,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 738,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(738,39): Related location: this is the postcondition that could not be proved"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "157ea833aad611c01cb408b4689315f7782c5d6e264d177168bfbfe22a81ce67",
+      "class": "PQ-M2",
+      "discriminator": [
+        "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion"
+      ],
+      "failedLemmas": [
+        "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion"
+      ],
+      "id": "PQ-M2c-duplicate-actual-resolution",
+      "intent": "the same question can be resolved more than once",
+      "mutatedSha256": "228dc73ff21783496a0bf0c2b5ca63c58db39e1da7d32efe9158201f3c9fc3d6",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c19.pq-question-answer-successor.dfy(546,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 11 verified, 1 error",
+      "verifySites": [
+        {
+          "decl": "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion",
+          "line": 546,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(546,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion",
+          "line": 507,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(507,6): Related location: this is the postcondition that could not be proved"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "157ea833aad611c01cb408b4689315f7782c5d6e264d177168bfbfe22a81ce67",
+      "class": "PQ-M3",
+      "discriminator": [
+        "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion",
+        "PQ_L3_PreludeAndResolverWritesAreDistinctOrderedAndNonTerminal",
+        "PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch",
+        "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "failedLemmas": [
+        "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion",
+        "PQ_L3_PreludeAndResolverWritesAreDistinctOrderedAndNonTerminal",
+        "PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch",
+        "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "id": "PQ-M3a-text-answer-as-matched-approval",
+      "intent": "an ordinary text answer sets the matched command-approval decision",
+      "mutatedSha256": "fdf2e585129afffdcc4812208eed14978e97bdb32a0870afd7984f98c4d5366c",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c19.pq-question-answer-successor.dfy(545,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(588,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(621,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(715,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(763,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 7 verified, 5 errors",
+      "verifySites": [
+        {
+          "decl": "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion",
+          "line": 545,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(545,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion",
+          "line": 506,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(506,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L3_PreludeAndResolverWritesAreDistinctOrderedAndNonTerminal",
+          "line": 588,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(588,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L3_PreludeAndResolverWritesAreDistinctOrderedAndNonTerminal",
+          "line": 553,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(553,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch",
+          "line": 621,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(621,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch",
+          "line": 597,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(597,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+          "line": 715,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(715,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+          "line": 668,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(668,6): Related location: this is the postcondition that could not be proved"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "157ea833aad611c01cb408b4689315f7782c5d6e264d177168bfbfe22a81ce67",
+      "class": "PQ-M3",
+      "discriminator": [
+        "PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "failedLemmas": [
+        "PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "id": "PQ-M3b-executor-admitted-without-approval",
+      "intent": "a command executor is admitted without a matched approval",
+      "mutatedSha256": "c042dbd4b128dbbbda8614fa0db35329183ac82165be75ece7f007291697b8c8",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c19.pq-question-answer-successor.dfy(621,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(763,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 10 verified, 2 errors",
+      "verifySites": [
+        {
+          "decl": "PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch",
+          "line": 621,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(621,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch",
+          "line": 597,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(597,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 763,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(763,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 758,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(758,42): Related location: this is the postcondition that could not be proved"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "157ea833aad611c01cb408b4689315f7782c5d6e264d177168bfbfe22a81ce67",
+      "class": "PQ-M4",
+      "discriminator": [
+        "PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch"
+      ],
+      "failedLemmas": [
+        "PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch"
+      ],
+      "id": "PQ-M4a-consumed-answer-extra-send",
+      "intent": "the consumed question branch performs an extra host send",
+      "mutatedSha256": "f9fa48904692a067e19e5ca151dc392325a906d4eaa434d54eba6846bbc71f46",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c19.pq-question-answer-successor.dfy(621,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 11 verified, 1 error",
+      "verifySites": [
+        {
+          "decl": "PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch",
+          "line": 621,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(621,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L4_NoApprovalSettlementNoExecutorAndNoExtraDispatch",
+          "line": 597,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(597,6): Related location: this is the postcondition that could not be proved"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "157ea833aad611c01cb408b4689315f7782c5d6e264d177168bfbfe22a81ce67",
+      "class": "PQ-M4",
+      "discriminator": [
+        "PQ_L5_ToolOutcomeFollowsMatchingResolutionAndConsumerPreservesIt",
+        "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "failedLemmas": [
+        "PQ_L5_ToolOutcomeFollowsMatchingResolutionAndConsumerPreservesIt",
+        "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "id": "PQ-M4b-continuation-reactivates-owner",
+      "intent": "the same-run continuation re-activates the owner (generation change)",
+      "mutatedSha256": "ae05ffc23d851e8fa7b76c73d034e002c9cf7e5d113ecdca2eef6933dddc6eb4",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c19.pq-question-answer-successor.dfy(659,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(715,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(763,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 9 verified, 3 errors",
+      "verifySites": [
+        {
+          "decl": "PQ_L5_ToolOutcomeFollowsMatchingResolutionAndConsumerPreservesIt",
+          "line": 659,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(659,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L5_ToolOutcomeFollowsMatchingResolutionAndConsumerPreservesIt",
+          "line": 629,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(629,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+          "line": 715,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(715,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+          "line": 668,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(668,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 763,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(763,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 743,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(743,50): Related location: this is the postcondition that could not be proved"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "157ea833aad611c01cb408b4689315f7782c5d6e264d177168bfbfe22a81ce67",
+      "class": "PQ-M5",
+      "discriminator": [
+        "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion",
+        "PQ_L3_PreludeAndResolverWritesAreDistinctOrderedAndNonTerminal",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "failedLemmas": [
+        "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion",
+        "PQ_L3_PreludeAndResolverWritesAreDistinctOrderedAndNonTerminal",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "id": "PQ-M5a-prelude-write-dropped",
+      "intent": "the canonical controller prelude write is dropped",
+      "mutatedSha256": "bcdedf1d8e65d55ad161b90adfd97c4bd92ec2626ba04c7efd183d59459b453e",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c19.pq-question-answer-successor.dfy(545,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(588,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(763,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 9 verified, 3 errors",
+      "verifySites": [
+        {
+          "decl": "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion",
+          "line": 545,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(545,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion",
+          "line": 506,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(506,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L3_PreludeAndResolverWritesAreDistinctOrderedAndNonTerminal",
+          "line": 588,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(588,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L3_PreludeAndResolverWritesAreDistinctOrderedAndNonTerminal",
+          "line": 553,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(553,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 763,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(763,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 737,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(737,46): Related location: this is the postcondition that could not be proved"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "157ea833aad611c01cb408b4689315f7782c5d6e264d177168bfbfe22a81ce67",
+      "class": "PQ-M5",
+      "discriminator": [
+        "PQ_L1_RegisteredStartBindsAndQuestionPublicationDoesNotSettle",
+        "PQ_L3_PreludeAndResolverWritesAreDistinctOrderedAndNonTerminal",
+        "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "failedLemmas": [
+        "PQ_L1_RegisteredStartBindsAndQuestionPublicationDoesNotSettle",
+        "PQ_L3_PreludeAndResolverWritesAreDistinctOrderedAndNonTerminal",
+        "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "id": "PQ-M5b-interactive-write-terminal-authority",
+      "intent": "the interactive ask-publication write gains terminal authority",
+      "mutatedSha256": "7e36fc0fe014d942f7d0cc4c0ba842ba3df92b9389ddbc83b12e29cb4a89bc18",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c19.pq-question-answer-successor.dfy(498,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(588,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(715,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(763,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 8 verified, 4 errors",
+      "verifySites": [
+        {
+          "decl": "PQ_L1_RegisteredStartBindsAndQuestionPublicationDoesNotSettle",
+          "line": 498,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(498,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L1_RegisteredStartBindsAndQuestionPublicationDoesNotSettle",
+          "line": 471,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(471,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L3_PreludeAndResolverWritesAreDistinctOrderedAndNonTerminal",
+          "line": 588,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(588,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L3_PreludeAndResolverWritesAreDistinctOrderedAndNonTerminal",
+          "line": 553,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(553,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+          "line": 715,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(715,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+          "line": 668,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(668,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 763,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(763,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 745,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(745,38): Related location: this is the postcondition that could not be proved"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "157ea833aad611c01cb408b4689315f7782c5d6e264d177168bfbfe22a81ce67",
+      "class": "PQ-M6",
+      "discriminator": [
+        "PQ_L5_ToolOutcomeFollowsMatchingResolutionAndConsumerPreservesIt"
+      ],
+      "failedLemmas": [
+        "PQ_L5_ToolOutcomeFollowsMatchingResolutionAndConsumerPreservesIt"
+      ],
+      "id": "PQ-M6a-outcome-before-resolution",
+      "intent": "the tool outcome is produced before any matching resolution",
+      "mutatedSha256": "05834ebd9d3ad1f35f4eeec23887f99ded631887d4ee43b2a1b5ac3825c2e4f3",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c19.pq-question-answer-successor.dfy(659,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 11 verified, 1 error",
+      "verifySites": [
+        {
+          "decl": "PQ_L5_ToolOutcomeFollowsMatchingResolutionAndConsumerPreservesIt",
+          "line": 659,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(659,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L5_ToolOutcomeFollowsMatchingResolutionAndConsumerPreservesIt",
+          "line": 629,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(629,6): Related location: this is the postcondition that could not be proved"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "157ea833aad611c01cb408b4689315f7782c5d6e264d177168bfbfe22a81ce67",
+      "class": "PQ-M6",
+      "discriminator": [
+        "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion",
+        "PQ_L5_ToolOutcomeFollowsMatchingResolutionAndConsumerPreservesIt",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "failedLemmas": [
+        "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion",
+        "PQ_L5_ToolOutcomeFollowsMatchingResolutionAndConsumerPreservesIt",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "id": "PQ-M6b-answer-value-corrupted",
+      "intent": "the resolved answer value is lost/corrupted",
+      "mutatedSha256": "3e2910b2390662e5063c02deed28a5bc4a9b6f91aaf268fd6787a1fe146ed3b9",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c19.pq-question-answer-successor.dfy(545,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(659,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(763,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 9 verified, 3 errors",
+      "verifySites": [
+        {
+          "decl": "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion",
+          "line": 545,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(545,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L2_OrdinaryTextResolvesExactlyOneLiveQuestion",
+          "line": 506,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(506,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L5_ToolOutcomeFollowsMatchingResolutionAndConsumerPreservesIt",
+          "line": 659,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(659,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L5_ToolOutcomeFollowsMatchingResolutionAndConsumerPreservesIt",
+          "line": 629,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(629,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 763,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(763,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 742,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(742,43): Related location: this is the postcondition that could not be proved"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "157ea833aad611c01cb408b4689315f7782c5d6e264d177168bfbfe22a81ce67",
+      "class": "PQ-M6",
+      "discriminator": [
+        "PQ_L5_ToolOutcomeFollowsMatchingResolutionAndConsumerPreservesIt",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "failedLemmas": [
+        "PQ_L5_ToolOutcomeFollowsMatchingResolutionAndConsumerPreservesIt",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "id": "PQ-M6c-consumer-accepts-any-outcome",
+      "intent": "the consumer accepts an uncorrelated/missing outcome as correlated",
+      "mutatedSha256": "98a7afaaea4c1e2f75c39209790b007533755c7c3b1ffe0691b868577a39c1c8",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c19.pq-question-answer-successor.dfy(657,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(761,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 10 verified, 2 errors",
+      "verifySites": [
+        {
+          "decl": "PQ_L5_ToolOutcomeFollowsMatchingResolutionAndConsumerPreservesIt",
+          "line": 657,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(657,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L5_ToolOutcomeFollowsMatchingResolutionAndConsumerPreservesIt",
+          "line": 627,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(627,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 761,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(761,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 755,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(755,46): Related location: this is the postcondition that could not be proved"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "157ea833aad611c01cb408b4689315f7782c5d6e264d177168bfbfe22a81ce67",
+      "class": "PQ-M7",
+      "discriminator": [
+        "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "failedLemmas": [
+        "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "id": "PQ-M7a-foreign-terminal-admitted",
+      "intent": "a foreign terminal occurrence is admitted as the accepted owner",
+      "mutatedSha256": "7d8396b005da09ecd37afa8e3bcf2593c6c09b79dadbaa2740d9c5fedf1e71dd",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c19.pq-question-answer-successor.dfy(715,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(763,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 10 verified, 2 errors",
+      "verifySites": [
+        {
+          "decl": "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+          "line": 715,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(715,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+          "line": 668,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(668,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 763,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(763,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 759,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(759,47): Related location: this is the postcondition that could not be proved"
+        }
+      ]
+    },
+    {
+      "anchorOccurrences": 1,
+      "baselineSha256": "157ea833aad611c01cb408b4689315f7782c5d6e264d177168bfbfe22a81ce67",
+      "class": "PQ-M7",
+      "discriminator": [
+        "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "failedLemmas": [
+        "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+        "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous"
+      ],
+      "id": "PQ-M7b-duplicate-settlement-allowed",
+      "intent": "a duplicate effective terminal settlement is permitted",
+      "mutatedSha256": "1bd86ab32ac881b9c404417e554064ba51e9cf124f27e0ec4d124a485ee372af",
+      "outcome": "KILLED_AT_PROOF",
+      "verifyErrors": [
+        "opd01c9c2c19.pq-question-answer-successor.dfy(715,2): Error: a postcondition could not be proved on this return path",
+        "opd01c9c2c19.pq-question-answer-successor.dfy(763,2): Error: a postcondition could not be proved on this return path"
+      ],
+      "verifyExit": 4,
+      "verifyResult": "Dafny program verifier finished with 10 verified, 2 errors",
+      "verifySites": [
+        {
+          "decl": "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+          "line": 715,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(715,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L6_AuthenticTerminalAdmissionAndOneEffectiveSettlement",
+          "line": 668,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(668,6): Related location: this is the postcondition that could not be proved"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 763,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(763,2): Error: a postcondition could not be proved on this return path"
+        },
+        {
+          "decl": "PQ_L7_CompleteOrderedReachableTraceIsNonVacuous",
+          "line": 745,
+          "message": "opd01c9c2c19.pq-question-answer-successor.dfy(745,38): Related location: this is the postcondition that could not be proved"
+        }
+      ]
+    }
+  ],
+  "scratch": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-zbCwTb/c19-w3c-4vum8zao"
+}

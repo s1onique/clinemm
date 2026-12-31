@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification",
+    "--command",
+    "dafny",
+    "audit",
+    "opd01c3c8.terminal-admission-atomicity.dfy"
+  ],
+  "assumptionScanHits": [],
+  "closureCount": 2,
+  "closureSetSha256": "a85cb7dfba70cc089c1e3f66e1bc12ff04572c1b3a0e3f74c1b658acaf346ed9",
+  "cwd": "/tmp/c19pq-scratch/w3b/opd01c3c8.terminal-admission-atomicity",
+  "endedAtEpoch": 1798707112,
+  "errors": null,
+  "exitCode": 0,
+  "file": "opd01c3c8.terminal-admission-atomicity.dfy",
+  "findings": 0,
+  "logFile": "audit.opd01c3c8.terminal-admission-atomicity.dfy.log",
+  "resultLinePresent": true,
+  "sourceBytes": 18341,
+  "sourceGitBlob": "38e9c48d12a354285458a123e5880fdd20e3a7f1",
+  "sourceSha256": "f3eee91e0e6e3257877b444287dc6c32e2a7c3b6b569897c1274bd1e3cbf6905",
+  "stagedIdentity": "100644 38e9c48d12a354285458a123e5880fdd20e3a7f1 0\ttools/formal-verification/verification/opd01c3c8.terminal-admission-atomicity.dfy",
+  "startedAtEpoch": 1798707109,
+  "stdoutStderrDigest": "a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af",
+  "subcommand": "audit",
+  "success": true,
+  "verified": null
+}

@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification",
+    "--command",
+    "dafny",
+    "verify",
+    "--verification-time-limit:300",
+    "opd01c3c3.terminal-application-authority.dfy"
+  ],
+  "assumptionScanHits": [],
+  "closureCount": 1,
+  "closureSetSha256": "da8861504d75689180cbccaca9d13f596d64ecc0b307893f99201f0d6f073eed",
+  "cwd": "/tmp/c19pq-scratch/w3b/opd01c3c3.terminal-application-authority",
+  "endedAtEpoch": 1798707101,
+  "errors": 0,
+  "exitCode": 0,
+  "file": "opd01c3c3.terminal-application-authority.dfy",
+  "findings": null,
+  "logFile": "verify.opd01c3c3.terminal-application-authority.dfy.log",
+  "resultLinePresent": true,
+  "sourceBytes": 36261,
+  "sourceGitBlob": "e5fa4387e5abdeb3147ca68baf178f6f9f0eaceb",
+  "sourceSha256": "f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd",
+  "stagedIdentity": "100644 e5fa4387e5abdeb3147ca68baf178f6f9f0eaceb 0\ttools/formal-verification/verification/opd01c3c3.terminal-application-authority.dfy",
+  "startedAtEpoch": 1798707094,
+  "stdoutStderrDigest": "480ce5cc1da8f8642b0c642aaada34e9a4a6395caaa6ac1f3443d1e80554f233",
+  "subcommand": "verify",
+  "success": true,
+  "verified": 70
+}

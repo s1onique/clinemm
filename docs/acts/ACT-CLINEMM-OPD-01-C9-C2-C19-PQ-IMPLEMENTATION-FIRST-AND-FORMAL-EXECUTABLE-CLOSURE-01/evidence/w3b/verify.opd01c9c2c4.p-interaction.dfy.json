@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification",
+    "--command",
+    "dafny",
+    "verify",
+    "--verification-time-limit:300",
+    "opd01c9c2c4.p-interaction.dfy"
+  ],
+  "assumptionScanHits": [],
+  "closureCount": 9,
+  "closureSetSha256": "00b5d97880ad4a4c9de62df5016764ed61b39f3f25765a09f829987f6c5852a5",
+  "cwd": "/tmp/c19pq-scratch/w3b/opd01c9c2c4.p-interaction",
+  "endedAtEpoch": 1798707218,
+  "errors": 0,
+  "exitCode": 0,
+  "file": "opd01c9c2c4.p-interaction.dfy",
+  "findings": null,
+  "logFile": "verify.opd01c9c2c4.p-interaction.dfy.log",
+  "resultLinePresent": true,
+  "sourceBytes": 17494,
+  "sourceGitBlob": "f7c48bd52e33124bacb734d8d169055cb75f7ec9",
+  "sourceSha256": "413dff0dd95b8d9810a0f4a0537f4f5f0f27ec67af27e6689b236215b8d3a519",
+  "stagedIdentity": "100644 f7c48bd52e33124bacb734d8d169055cb75f7ec9 0\ttools/formal-verification/verification/opd01c9c2c4.p-interaction.dfy",
+  "startedAtEpoch": 1798707214,
+  "stdoutStderrDigest": "1553a436654a53b8f4b471ef19ec0f5a20872456b6bc5881e4c272dc5e059579",
+  "subcommand": "verify",
+  "success": true,
+  "verified": 7
+}

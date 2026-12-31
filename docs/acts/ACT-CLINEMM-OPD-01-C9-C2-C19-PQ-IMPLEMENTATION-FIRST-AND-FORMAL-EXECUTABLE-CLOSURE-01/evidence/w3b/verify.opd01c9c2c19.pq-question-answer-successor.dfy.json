@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "nix",
+    "develop",
+    "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification",
+    "--command",
+    "dafny",
+    "verify",
+    "--verification-time-limit:300",
+    "opd01c9c2c19.pq-question-answer-successor.dfy"
+  ],
+  "assumptionScanHits": [],
+  "closureCount": 14,
+  "closureSetSha256": "8ffe8cbfc87a6d660b180010ba786e13150061d5618c13ef4b7f44a5576c4c38",
+  "cwd": "/tmp/c19pq-scratch/w3b/opd01c9c2c19.pq-question-answer-successor",
+  "endedAtEpoch": 1798707201,
+  "errors": 0,
+  "exitCode": 0,
+  "file": "opd01c9c2c19.pq-question-answer-successor.dfy",
+  "findings": null,
+  "logFile": "verify.opd01c9c2c19.pq-question-answer-successor.dfy.log",
+  "resultLinePresent": true,
+  "sourceBytes": 39807,
+  "sourceGitBlob": "1da2a883b6b3c3483dcbba5ccce03077eeecb156",
+  "sourceSha256": "157ea833aad611c01cb408b4689315f7782c5d6e264d177168bfbfe22a81ce67",
+  "stagedIdentity": "100644 1da2a883b6b3c3483dcbba5ccce03077eeecb156 0\ttools/formal-verification/verification/opd01c9c2c19.pq-question-answer-successor.dfy",
+  "startedAtEpoch": 1798707168,
+  "stdoutStderrDigest": "c7955398c065d57b01d9e9b99bf62adcb1e1ff4ae349fca93297e55a667be6cc",
+  "subcommand": "verify",
+  "success": true,
+  "verified": 12
+}
