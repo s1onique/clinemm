@@ -40,7 +40,18 @@ import type {
 import { Logger } from "@/shared/services/Logger"
 import { isClineManagedProvider } from "@/shared/utils/cline"
 import { cutApprovalLearningTelemetryForSession } from "./alm01c1.learning-telemetry"
-import { cutLearnCorpusReportForSession, getLearnCorpusIndexSync } from "./alm04.learn-corpus-telemetry"
+import {
+	buildLearnCorpusCandidateArtifact,
+	cutLearnCorpusReportForSession,
+	exportLearnCorpusCandidateArtifact,
+	getLearnCorpusIndexSync,
+	getLearnCorpusObservations,
+	getLearnModeExposure,
+	learnCorpusStoreCounters,
+	reduceLearnCorpusDiscovery,
+	renderLearnCorpusSection,
+	sealLearnCorpusTaskScope,
+} from "./alm04.learn-corpus-telemetry"
 import {
 	// ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01 (AICE01):
 	// the automatic, incident-scoped capture manager. It preserves
@@ -2765,6 +2776,54 @@ export class SdkSessionEventCoordinator {
 	 *   "update a message" channel (see below), so the event is used
 	 *   for LOGGING CONTEXT only.
 	 */
+	/**
+	 * ACT-CLINEMM-ALM-04-C2 R5: the bounded async candidate-artifact export.
+	 *
+	 * Runs OFF the synchronous completion-publication seam. It is bound to the
+	 * IMMUTABLE (scope, task, summary) snapshot captured at the terminal, so a
+	 * later task switch can never re-target the write. On success it re-emits
+	 * the SAME promoted row (in place by `ts`) with the admitted receipt; on a
+	 * writer failure/absent root it re-emits with the honest failure reason.
+	 * It NEVER throws to the caller and NEVER changes the underlying outcome.
+	 */
+	private async exportLearnCorpusCandidateForTerminal(
+		scope: string,
+		taskId: string | undefined,
+		summary: ReturnType<typeof reduceLearnCorpusDiscovery>,
+		promoted: ClineMessage,
+	): Promise<void> {
+		try {
+			const artifact = buildLearnCorpusCandidateArtifact(summary, { sessionId: scope, taskId })
+			const rootDir = await this.resolveLearnCorpusDiagnosticsRoot(taskId)
+			const outcome = await exportLearnCorpusCandidateArtifact({
+				rootDir,
+				sessionId: scope,
+				taskId,
+				artifact,
+			})
+			const updated =
+				outcome.ok === true
+					? renderLearnCorpusSection(summary, outcome.receipt)
+					: renderLearnCorpusSection(summary, null, outcome.reason)
+			// Re-emit the SAME row in place (by `ts`) with the resolved section.
+			this.options.messages.emitHookMessage?.({ ...promoted, learnCorpusReport: updated })
+		} catch {
+			// Observation MUST NOT change any outcome.
+		}
+	}
+
+	/** Trusted, host-owned task diagnostics root for the Learn candidate export. */
+	private async resolveLearnCorpusDiagnosticsRoot(taskId: string | undefined): Promise<string | undefined> {
+		try {
+			if (typeof taskId === "string" && taskId.length > 0) {
+				return await this.options.taskHistory.getTaskDirPath(taskId)
+			}
+		} catch {
+			/* fall through */
+		}
+		return undefined
+	}
+
 	private promoteCompletionAuthorityMarker(event: CoreSessionEvent, heldCompletionAuthorityRow?: ClineMessage): void {
 		// ACT-CLINEMM-EAC-07-C1-CONTINUATION-02 (W1): THE COMMIT SEAM.
 		//
@@ -2884,14 +2943,41 @@ export class SdkSessionEventCoordinator {
 		try {
 			const scope = this.options.sessions.getActiveSession()?.sessionId
 			const taskId = this.options.getTask?.()?.taskId
+			const corpus = getLearnCorpusIndexSync()
 			const learnCorpusReport = cutLearnCorpusReportForSession(scope, taskId, {
-				corpus: getLearnCorpusIndexSync(),
+				corpus,
 				// No trusted full-interval witness is supplied by this seam, so
 				// coverage stays an honest OBSERVED_LOWER_BOUND (never COMPLETE).
 				window: null,
 			})
 			if (learnCorpusReport !== undefined) {
 				promoted.learnCorpusReport = learnCorpusReport
+			}
+			// ACT-CLINEMM-ALM-04-C2 R5: the LOAD-BEARING production delivery.
+			// The candidate ARTIFACT writer is INVOKED from this real completion
+			// seam (it was never reached before). Publication is synchronous but
+			// the writer is async, so we capture an IMMUTABLE (scope, task,
+			// summary) snapshot here, seal the task scope (reclaiming active
+			// storage; a repeated terminal returns the SAME snapshot), and run a
+			// bounded async export that re-emits the SAME row (in place by `ts`)
+			// with the admitted receipt or an honest failure reason. A writer
+			// failure/absent root never changes the underlying outcome.
+			if (scope !== undefined && typeof scope === "string" && scope.length > 0) {
+				const counters = learnCorpusStoreCounters(scope, taskId)
+				const summary = reduceLearnCorpusDiscovery({
+					sessionId: scope,
+					taskId,
+					observations: getLearnCorpusObservations(),
+					modeExposure: getLearnModeExposure(scope, taskId),
+					window: null,
+					duplicates: counters.duplicates,
+					dropped: counters.dropped,
+					invalid: counters.invalid,
+					corpus,
+				})
+				// Immutable terminal snapshot; repeated seal is idempotent.
+				sealLearnCorpusTaskScope(scope, taskId)
+				void this.exportLearnCorpusCandidateForTerminal(scope, taskId, summary, promoted)
 			}
 		} catch {
 			// Observation MUST NOT change any outcome.

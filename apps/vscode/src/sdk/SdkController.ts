@@ -895,6 +895,21 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 	 * is byte-identical to its ordinary behavior.
 	 */
 	learnAdmission?: LearnAdmissionProvider
+	/**
+	 * ACT-CLINEMM-ALM-04-C2 R1: host-authoritative TASK identity accessor.
+	 * Production supplies `() => this.task?.taskId`. It is the trusted scope
+	 * for the Learn corpus capture so two tasks inside one session never share
+	 * counters/observations. Absent (legacy/test seams) ⇒ no task identity is
+	 * attributed (the session-scoped fallback is conserved).
+	 */
+	getTaskId?: () => string | undefined
+	/**
+	 * ACT-CLINEMM-ALM-04-C2 R1: host-authoritative activation/mode GENERATION.
+	 * Production supplies the live session authority generation. It replaces
+	 * the hardcoded `0`, so an ABA (loss-then-re-enable) or a stale activation
+	 * is distinguished rather than conflated on one generation.
+	 */
+	getActivationGeneration?: () => number
 	/** Override cancel_command handling. Production uses `evaluateCancelCommandToolApproval`. */
 	evaluateCancel?: (
 		toolInput: unknown,
@@ -1333,10 +1348,14 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 					const parserCategory: LearnParserCategoryToken = classifyLearnParserCategory(result.decision.source)
 					recordLearnCorpusObservation({
 						sessionId: request.sessionId ?? "",
+						// ACT-CLINEMM-ALM-04-C2 R1: the host-authoritative TASK
+						// identity (never a fabricated fallback) and the live
+						// activation generation (never a hardcoded 0).
+						taskId: options.getTaskId?.(),
 						occurrenceId:
 							composedViaElm.occurrence?.occurrenceId ??
 							`${request.sessionId ?? ""}\u0000${request.toolCallId ?? ""}\u0000${learnSubjectDigest}`,
-						activationGeneration: 0,
+						activationGeneration: options.getActivationGeneration?.() ?? 0,
 						learnSelected: true,
 						facts: {
 							governingDecision,
@@ -3363,6 +3382,10 @@ export class Controller {
 					resolveSandboxMode: resolveExperimentalSandboxMode,
 				}),
 				getHelper: () => sdkControllerParserHelper ?? buildProductionHelper(),
+				// ACT-CLINEMM-ALM-04-C2 R1: host-authoritative task identity for
+				// the Learn corpus capture scope.
+				getTaskId: () => this.task?.taskId,
+				getActivationGeneration: () => this.sessionAutoApproval.getAuthorityGeneration(),
 				// ACT-CLINEMM-ALM-01-C1 (W2): capability-bound Learn admission
 				// provider. It exposes ONLY host-owned facts: the explicit
 				// Learn consent token, the envelope binding the operator's

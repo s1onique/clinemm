@@ -67,15 +67,60 @@ export type LearnRouteToken = "command" | "non_command" | "unknown"
  */
 const SAFE_TOKEN_RE = /^[a-z][a-z0-9_]{0,63}$/
 
+/**
+ * CLOSED INCUMBENT HOST-MODE ALLOWLIST (ACT-CLINEMM-ALM-04-C2 R2).
+ *
+ * Mirrors the incumbent typed vocabulary `CommandHostMode` in
+ * `sdk/packages/core/src/runtime/command-policy/command-policy-types.ts`.
+ * A lexical shape test is NOT privacy: a token-shaped secret
+ * ("synthetic_private_token_9f3a") is a valid snake_case identifier, so the
+ * data-shape rule alone admitted it. Only a CLOSED semantic enum value is a
+ * safe, comparable, distinguishing host-mode fact; everything else (including
+ * an unknown or token-shaped value) is projected to `null` and demotes the
+ * occurrence to INCOMPARABLE rather than exporting it.
+ */
+const CLOSED_HOST_MODES: ReadonlySet<string> = new Set(["manual", "safe-only", "all"])
+
+/**
+ * CLOSED INCUMBENT DECISION-SOURCE ALLOWLIST (ACT-CLINEMM-ALM-04-C2 R2).
+ *
+ * Mirrors the incumbent typed union `CommandDecisionSource` in
+ * `command-policy-types.ts`. The `SAFE_TOKEN_RE` shape gate is preserved as a
+ * SECOND (defence-in-depth) condition but is no longer the only gate: a value
+ * must be a member of the incumbent vocabulary. A token-shaped secret is not a
+ * member and is projected to `null`.
+ */
+const CLOSED_DECISION_SOURCES: ReadonlySet<string> = new Set([
+	"host_mode_all",
+	"host_mode_all_seatbelt_required",
+	"host_mode_all_opaque_authority_indeterminate",
+	"host_mode_all_argv_projection_indeterminate",
+	"host_mode_safe_only_rule",
+	"host_mode_safe_only_fallthrough",
+	"host_mode_manual",
+	"host_hard_deny",
+	"model_escalation",
+	"execution_plan_invalid",
+	"unknown_input",
+	"risk_hard_floor",
+	"risk_v2_structured_promotion",
+	"host_workspace_path_authority",
+	"host_workspace_realpath_authority",
+	"host_mktemp_temp_authority_unbound",
+	"host_mktemp_executable_identity_unbound",
+	"host_mktemp_shell_resolution_unbound",
+])
+
 export function projectSafeSourceToken(source: string | undefined): string | null {
 	if (typeof source !== "string") return null
-	return SAFE_TOKEN_RE.test(source) ? source : null
+	if (!SAFE_TOKEN_RE.test(source)) return null
+	return CLOSED_DECISION_SOURCES.has(source) ? source : null
 }
 
-/** Closed coarse host-mode token gate (the same data-shape rule). */
+/** Closed incumbent host-mode gate (semantic allowlist). */
 export function projectSafeHostModeToken(mode: string | undefined): string | null {
 	if (typeof mode !== "string") return null
-	return SAFE_TOKEN_RE.test(mode) ? mode : null
+	return CLOSED_HOST_MODES.has(mode) ? mode : null
 }
 
 // ---------------------------------------------------------------------------
@@ -386,15 +431,57 @@ const observations: StoredLearnObservation[] = []
 const seenOccurrences = new Map<string, true>()
 const modeExposureByScope = new Map<string, LearnModeExposureStatus>()
 let sequenceCounter = 0
-let droppedRecords = 0
-let duplicateCallbacks = 0
-let invalidRecords = 0
+
+/**
+ * PER-SCOPE COUNTERS (ACT-CLINEMM-ALM-04-C2 R1).
+ *
+ * The predecessor kept ONE process-wide {duplicates, dropped, invalid} triple
+ * and copied it into EVERY scope summary, so a duplicate in task A was reported
+ * as a duplicate in tasks B and C. Counters are now owner-scoped: a scope only
+ * ever sees the losses that happened TO IT.
+ */
+interface LearnScopeCounters {
+	duplicates: number
+	dropped: number
+	invalid: number
+}
+const scopeCounters = new Map<string, LearnScopeCounters>()
+
+function countersFor(scope: string): LearnScopeCounters {
+	let existing = scopeCounters.get(scope)
+	if (existing === undefined) {
+		existing = { duplicates: 0, dropped: 0, invalid: 0 }
+		scopeCounters.set(scope, existing)
+	}
+	return existing
+}
+
+function bumpCounter(scope: string, key: keyof LearnScopeCounters): void {
+	const counters = countersFor(scope)
+	counters[key] += 1
+}
+
+/**
+ * IMMUTABLE TERMINAL SNAPSHOT (ACT-CLINEMM-ALM-04-C2 R1).
+ *
+ * A sealed scope retains a frozen copy of its observation set and its counters
+ * so that a later terminal cut, a late callback or a repeated completion can
+ * never rewrite the published summary. Active per-task storage is reclaimed at
+ * seal so a new task is not saturated by an old process-wide cap.
+ */
+interface SealedLearnScope {
+	readonly observations: readonly StoredLearnObservation[]
+	readonly modeExposure: LearnModeExposureStatus
+	readonly counters: LearnScopeCounters
+}
+const sealedScopes = new Map<string, SealedLearnScope>()
 
 function scopeOf(sessionId: string, taskId: string | undefined): string {
 	// A task is the TRUSTED scope. Two tasks inside one session must never share
 	// counters or observations, and a never-observed task must inherit nothing.
 	// Only when no task identity is supplied does the session remain the scope
-	// (back-compatible with the session-scoped incumbent telemetry).
+	// (back-compatible with the session-scoped incumbent telemetry). Production
+	// always supplies the host-authoritative task identity (see SdkController).
 	return taskId !== undefined && taskId.length > 0 ? `${sessionId}\u0000${taskId}` : sessionId
 }
 
@@ -419,17 +506,24 @@ export function recordLearnCorpusObservation(input: LearnCorpusObservationInput)
 			return
 		}
 		const scope = scopeOf(input.sessionId, input.taskId)
+		// A SEALED scope is immutable: a late callback can never change the
+		// published terminal summary. The late record is counted against the
+		// scope's own counters (honest) and discarded.
+		if (sealedScopes.has(scope)) {
+			bumpCounter(scope, "dropped")
+			return
+		}
 		const key = occurrenceKey(scope, input.activationGeneration, input.occurrenceId)
 		if (seenOccurrences.has(key)) {
-			duplicateCallbacks += 1
+			bumpCounter(scope, "duplicates")
 			return
 		}
 		if (observations.length >= MAX_OBSERVATIONS) {
-			droppedRecords += 1
+			bumpCounter(scope, "dropped")
 			return
 		}
 		if (modeExposureByScope.size >= MAX_SCOPES && !modeExposureByScope.has(scope)) {
-			droppedRecords += 1
+			bumpCounter(scope, "dropped")
 			return
 		}
 		sequenceCounter += 1
@@ -463,20 +557,89 @@ export function recordLearnModeExposure(sessionId: string, taskId: string | unde
 }
 
 export function getLearnCorpusObservations(): readonly StoredLearnObservation[] {
-	return observations
+	const out: StoredLearnObservation[] = observations.slice()
+	for (const sealed of sealedScopes.values()) out.push(...sealed.observations)
+	return out
 }
 
 export function getLearnModeExposure(sessionId: string, taskId?: string): LearnModeExposureStatus {
-	return modeExposureByScope.get(scopeOf(sessionId, taskId)) ?? "UNKNOWN"
+	const scope = scopeOf(sessionId, taskId)
+	const sealed = sealedScopes.get(scope)
+	if (sealed !== undefined) return sealed.modeExposure
+	return modeExposureByScope.get(scope) ?? "UNKNOWN"
 }
 
-/** Read-only counters for the bounded store. */
-export function learnCorpusStoreCounters(): {
+/** Read-only counters for the bounded store (PER-SCOPE, see R1). */
+export function learnCorpusStoreCounters(
+	sessionId?: string,
+	taskId?: string,
+): {
 	readonly duplicates: number
 	readonly dropped: number
 	readonly invalid: number
 } {
-	return { duplicates: duplicateCallbacks, dropped: droppedRecords, invalid: invalidRecords }
+	if (typeof sessionId === "string") {
+		const scope = scopeOf(sessionId, taskId)
+		const sealed = sealedScopes.get(scope)
+		const assigned = sealed?.counters ?? scopeCounters.get(scope)
+		return {
+			duplicates: assigned?.duplicates ?? 0,
+			dropped: assigned?.dropped ?? 0,
+			invalid: assigned?.invalid ?? 0,
+		}
+	}
+	// Aggregate (diagnostic only): sum over every scope. NEVER used to build a
+	// scope summary — a scope summary reads its OWN counters.
+	let duplicates = 0
+	let dropped = 0
+	let invalid = 0
+	for (const c of scopeCounters.values()) {
+		duplicates += c.duplicates
+		dropped += c.dropped
+		invalid += c.invalid
+	}
+	return { duplicates, dropped, invalid }
+}
+
+/**
+ * SEAL + RECLAIM one task scope (ACT-CLINEMM-ALM-04-C2 R1).
+ *
+ * A task that reaches its terminal boundary seals an IMMUTABLE snapshot of its
+ * captured observations, mode exposure and counters and then releases the
+ * active per-task storage (observations, dedup keys, counters) so a fresh task
+ * begins with a clean bound and is not saturated by an old process-wide cap.
+ * Idempotent: a second seal of an already-sealed scope is a no-op and returns
+ * the SAME snapshot — a repeated terminal can never rewrite the summary.
+ */
+export function sealLearnCorpusTaskScope(sessionId: string, taskId: string | undefined): boolean {
+	try {
+		if (typeof sessionId !== "string" || sessionId.length === 0) return false
+		const scope = scopeOf(sessionId, taskId)
+		if (sealedScopes.has(scope)) return false
+		const mine = observations.filter((o) => o.scope === scope)
+		sealedScopes.set(scope, {
+			observations: mine.map((o) => ({ ...o, facts: normalizeSafeFacts(o.facts) })),
+			modeExposure: modeExposureByScope.get(scope) ?? "UNKNOWN",
+			counters: { ...countersFor(scope) },
+		})
+		// RECLAIM active per-task storage.
+		for (let i = observations.length - 1; i >= 0; i -= 1) {
+			if (observations[i]!.scope === scope) observations.splice(i, 1)
+		}
+		for (const key of [...seenOccurrences.keys()]) {
+			if (key.startsWith(`${scope}\u0000`)) seenOccurrences.delete(key)
+		}
+		modeExposureByScope.delete(scope)
+		scopeCounters.delete(scope)
+		return true
+	} catch {
+		return false
+	}
+}
+
+/** Whether a scope is sealed (its terminal summary is immutable). */
+export function isLearnCorpusScopeSealed(sessionId: string, taskId?: string): boolean {
+	return sealedScopes.has(scopeOf(sessionId, taskId))
 }
 
 /** Test seam only: reset the bounded capture store. */
@@ -484,11 +647,15 @@ export function resetLearnCorpusTelemetryForTests(): void {
 	observations.length = 0
 	seenOccurrences.clear()
 	modeExposureByScope.clear()
+	scopeCounters.clear()
+	sealedScopes.clear()
+	issuedReceipts.clear()
 	sequenceCounter = 0
-	droppedRecords = 0
-	duplicateCallbacks = 0
 	invalidRecords = 0
 }
+
+/** Aggregate invalid-record counter (a record with no usable identity). */
+let invalidRecords = 0
 
 // ---------------------------------------------------------------------------
 // Pure deterministic reducer
@@ -721,11 +888,12 @@ export function cutLearnCorpusReportForSession(
 ): LearnCorpusTerminalReport | undefined {
 	try {
 		if (typeof sessionId !== "string" || sessionId.length === 0) return undefined
-		const counters = learnCorpusStoreCounters()
+		// PER-SCOPE counters (R1): a scope's summary reports ONLY its own losses.
+		const counters = learnCorpusStoreCounters(sessionId, taskId)
 		const summary = reduceLearnCorpusDiscovery({
 			sessionId,
 			taskId,
-			observations: observations,
+			observations: getLearnCorpusObservations(),
 			modeExposure: getLearnModeExposure(sessionId, taskId),
 			window: options.window,
 			duplicates: counters.duplicates,
@@ -811,7 +979,7 @@ export async function exportLearnCorpusCandidateArtifact(input: {
 		}
 		const bytes = serializeLearnCorpusCandidateArtifact(input.artifact)
 		const sha256 = createHash("sha256").update(bytes, "utf8").digest("hex")
-		const { mkdir, lstat, readFile, realpath, rename, rm, writeFile } = await import("node:fs/promises")
+		const { mkdir, lstat, readFile, realpath, rm, writeFile, link } = await import("node:fs/promises")
 		// CONFINEMENT: canonicalize the trusted root and refuse a symlinked
 		// artifact directory or any directory that escapes the root.
 		let realRoot: string
@@ -838,39 +1006,82 @@ export async function exportLearnCorpusCandidateArtifact(input: {
 		}
 		const fileName = confinedArtifactFileName(sessionId, taskId)
 		const target = `${realDir}/${fileName}`
-		const tmp = `${target}.tmp-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`
-		await writeFile(tmp, bytes, { encoding: "utf8", flag: "wx" })
-		// Idempotent readback: an existing artifact with DIFFERENT bytes is a
-		// mismatch (never overwritten); equal bytes resolve the same artifact. A
-		// genuine MISSING target is the only case that publishes.
+		// EXISTING TARGET: must be a REGULAR non-symlink file with EXACT same
+		// bytes. A symlink target (even one pointing at an identical-byte
+		// sibling) is REFUSED — no follow of an arbitrary target.
+		let existed = false
 		try {
-			const existing = await readFile(target, "utf8")
-			if (existing !== bytes) {
-				await rm(tmp, { force: true })
-				return { ok: false, reason: "existing_artifact_mismatch" }
+			const st = await lstat(target)
+			if (st.isSymbolicLink() || !st.isFile()) {
+				return { ok: false, reason: "target_not_regular_file" }
 			}
-			await rm(tmp, { force: true })
+			existed = true
 		} catch (e) {
 			if ((e as NodeJS.ErrnoException).code !== "ENOENT") {
-				await rm(tmp, { force: true })
+				return { ok: false, reason: "target_unverifiable" }
+			}
+		}
+		if (existed) {
+			try {
+				const existing = await readFile(target, "utf8")
+				if (existing !== bytes) return { ok: false, reason: "existing_artifact_mismatch" }
+			} catch {
 				return { ok: false, reason: "existing_artifact_unreadable" }
 			}
-			await rename(tmp, target)
 		}
-		// POST-PUBLICATION READBACK: verify the committed bytes before a receipt.
-		const committed = await readFile(target, "utf8")
-		if (committed !== bytes) {
-			return { ok: false, reason: "postpublication_mismatch" }
+		// UNIQUE exclusive temp (never collides, never clobbers an existing tmp).
+		const tmp = `${target}.tmp-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`
+		await writeFile(tmp, bytes, { encoding: "utf8", flag: "wx" })
+		try {
+			if (!existed) {
+				// EXCLUSIVE ATOMIC NO-CLOBBER PUBLICATION: `link` fails with
+				// EEXIST if the destination exists, so a competing publisher
+				// can never overwrite the winning bytes. No ENOENT-then-rename
+				// window and no overwrite-then-detect.
+				try {
+					await link(tmp, target)
+				} catch (e) {
+					const code = (e as NodeJS.ErrnoException).code
+					if (code === "EEXIST") {
+						// A competing publisher won the race. Accept ONLY an
+						// exact same-bytes regular file; never overwrite.
+						try {
+							const st = await lstat(target)
+							if (st.isSymbolicLink() || !st.isFile()) {
+								return { ok: false, reason: "target_not_regular_file" }
+							}
+							const winner = await readFile(target, "utf8")
+							if (winner !== bytes) return { ok: false, reason: "publication_race_mismatch" }
+						} catch {
+							return { ok: false, reason: "publication_race_unverifiable" }
+						}
+					} else {
+						return { ok: false, reason: `publication_failed:${code ?? "unknown"}` }
+					}
+				}
+			}
+			// POST-PUBLICATION READBACK: verify the committed bytes before a receipt.
+			const committed = await readFile(target, "utf8")
+			if (committed !== bytes) {
+				return { ok: false, reason: "postpublication_mismatch" }
+			}
+		} finally {
+			// CLEAN ONLY OUR OWN TEMP on every path.
+			try {
+				await rm(tmp, { force: true })
+			} catch {
+				/* best effort */
+			}
 		}
-		return {
-			ok: true,
-			receipt: {
-				reference: `learn-corpus/${fileName}`,
-				bytes: Buffer.byteLength(bytes, "utf8"),
-				sha256,
-				scopeId: wantedTask !== null ? `${sessionId}#${wantedTask}` : sessionId,
-			},
+		const receipt: LearnCorpusArtifactReceipt = {
+			reference: `learn-corpus/${fileName}`,
+			bytes: Buffer.byteLength(bytes, "utf8"),
+			sha256,
+			scopeId: wantedTask !== null ? `${sessionId}#${wantedTask}` : sessionId,
+			snapshotDigest: receiptSnapshotDigest(sessionId, wantedTask, sha256),
 		}
+		registerIssuedReceipt(receipt)
+		return { ok: true, receipt }
 	} catch (err) {
 		return { ok: false, reason: `export_failed: ${err instanceof Error ? err.message : String(err)}` }
 	}
@@ -1065,6 +1276,20 @@ export interface LearnCorpusArtifactReceipt {
 	readonly bytes: number
 	readonly sha256: string
 	readonly scopeId: string
+	/**
+	 * ACT-CLINEMM-ALM-04-C2 R3: the writer-issued binding of this receipt to the
+	 * exact sealed summary snapshot it published (scope + bytes digest +
+	 * projection version). A receipt whose binding does not match the CURRENT
+	 * summary is foreign/stale/forged and can never be rendered AVAILABLE.
+	 */
+	readonly snapshotDigest: string
+}
+
+/** The writer-issued snapshot binding for a receipt (R3). */
+export function receiptSnapshotDigest(sessionId: string, taskId: string | null, sha256: string): string {
+	return createHash("sha256")
+		.update(JSON.stringify([sessionId, taskId, sha256, LEARN_CORPUS_PROJECTION_VERSION]), "utf8")
+		.digest("hex")
 }
 
 export interface LearnCorpusCandidateArtifact {
@@ -1166,6 +1391,52 @@ function line(label: string, value: string): string {
 	return `- ${label}: ${value}`
 }
 
+/**
+ * RECEIPT ADMISSION (ACT-CLINEMM-ALM-04-C2 R3).
+ *
+ * A receipt is admitted ONLY when: (a) it was genuinely issued by the trusted
+ * writer boundary in THIS process (registry membership), (b) its snapshot
+ * binding equals the canonical binding of the CURRENT sealed summary, and
+ * (c) its sha256/bytes/reference match the issued record. A fabricated,
+ * foreign, stale, swapped, partial or digest-mismatched receipt is refused.
+ */
+const issuedReceipts = new Map<string, { sha256: string; bytes: number; reference: string }>()
+
+function registerIssuedReceipt(receipt: LearnCorpusArtifactReceipt): void {
+	issuedReceipts.set(receipt.snapshotDigest, {
+		sha256: receipt.sha256,
+		bytes: receipt.bytes,
+		reference: receipt.reference,
+	})
+}
+
+export function admitLearnCorpusArtifactReceipt(
+	summary: LearnCorpusDiscoverySummary,
+	receipt: LearnCorpusArtifactReceipt | null | undefined,
+): boolean {
+	try {
+		if (!receipt || typeof receipt !== "object") return false
+		if (typeof receipt.snapshotDigest !== "string" || typeof receipt.sha256 !== "string") return false
+		if (typeof receipt.reference !== "string" || typeof receipt.scopeId !== "string") return false
+		const issued = issuedReceipts.get(receipt.snapshotDigest)
+		if (issued === undefined) return false
+		if (issued.sha256 !== receipt.sha256) return false
+		if (issued.bytes !== receipt.bytes) return false
+		if (issued.reference !== receipt.reference) return false
+		const sessionId = summary.scope
+		if (receipt.scopeId !== sessionId && !receipt.scopeId.startsWith(`${sessionId}#`)) return false
+		const taskId = receipt.scopeId === sessionId ? undefined : receipt.scopeId.slice(sessionId.length + 1)
+		// The CURRENT sealed summary must reproduce the exact receipt bytes.
+		const artifact = buildLearnCorpusCandidateArtifact(summary, { sessionId, taskId })
+		const expected = createHash("sha256").update(serializeLearnCorpusCandidateArtifact(artifact), "utf8").digest("hex")
+		if (expected !== receipt.sha256) return false
+		if (receiptSnapshotDigest(sessionId, taskId ?? null, receipt.sha256) !== receipt.snapshotDigest) return false
+		return true
+	} catch {
+		return false
+	}
+}
+
 /** PURE. Render the host-generated, privacy-safe terminal section. */
 export function renderLearnCorpusSection(
 	summary: LearnCorpusDiscoverySummary,
@@ -1173,9 +1444,13 @@ export function renderLearnCorpusSection(
 	exportFailureReason?: string,
 ): LearnCorpusTerminalReport {
 	const lines: string[] = []
-	const exportState: LearnCorpusTerminalReport["exportState"] = receipt
+	const admitted = admitLearnCorpusArtifactReceipt(summary, receipt)
+	const rejectedReceipt = receipt !== null && !admitted
+	const effectiveReceipt = admitted ? receipt : null
+	const effectiveFailureReason = rejectedReceipt ? "receipt_not_admitted" : exportFailureReason
+	const exportState: LearnCorpusTerminalReport["exportState"] = effectiveReceipt
 		? "AVAILABLE"
-		: exportFailureReason !== undefined
+		: effectiveFailureReason !== undefined
 			? "FAILED"
 			: summary.corpus.status === "UNAVAILABLE"
 				? "UNAVAILABLE"
@@ -1200,6 +1475,12 @@ export function renderLearnCorpusSection(
 	)
 	lines.push(
 		line(
+			"comparable domain",
+			`${summary.corpus.comparableCases} of ${summary.corpus.cardinality ?? "?"} frozen rows carry a closed label AND a safe closed-vocabulary source; the remaining rows are excluded/unavailable on source shape — this is a LIMITED historical-label projection, not a full-history or effective Learn-outcome relation`,
+		),
+	)
+	lines.push(
+		line(
 			"distinct observed decisions",
 			`${summary.distinctObservedDecisions}${summary.countsAreLowerBound ? " (lower bound)" : ""}`,
 		),
@@ -1207,10 +1488,15 @@ export function renderLearnCorpusSection(
 	lines.push(
 		line(
 			"classification",
-			`exact matches: ${summary.exactMatches} | new fact occurrences: ${summary.newFactOccurrences} | divergent outcomes: ${summary.divergentOutcomes} | incomparable: ${summary.incomparable}`,
+			`historical-label agreement: ${summary.exactMatches} | historical-label conflict: ${summary.divergentOutcomes} | review-candidate new fact occurrences: ${summary.newFactOccurrences} | incomparable: ${summary.incomparable}`,
 		),
 	)
-	lines.push(line("comparison basis", "fact-only historical label relation (NOT an exact observed delivery/outcome match)"))
+	lines.push(
+		line(
+			"comparison basis",
+			"fact-only historical-label relation over the comparable projection (NOT an exact observed delivery/outcome match)",
+		),
+	)
 	lines.push(line("duplicates / dropped / invalid", `${summary.duplicates} / ${summary.dropped} / ${summary.invalid}`))
 	lines.push(
 		line(
@@ -1218,10 +1504,15 @@ export function renderLearnCorpusSection(
 			`${summary.candidates.length} distinct (${summary.candidateOccurrenceCount} occurrences); corpus modifications: 0`,
 		),
 	)
-	if (receipt) {
-		lines.push(line("export", `AVAILABLE, ${receipt.reference}, ${receipt.bytes} bytes, sha256=${receipt.sha256}`))
+	if (effectiveReceipt) {
+		lines.push(
+			line(
+				"export",
+				`AVAILABLE, ${effectiveReceipt.reference}, ${effectiveReceipt.bytes} bytes, sha256=${effectiveReceipt.sha256}`,
+			),
+		)
 	} else if (exportState === "FAILED") {
-		lines.push(line("export", `FAILED (${exportFailureReason ?? "unknown"}) — no file is available`))
+		lines.push(line("export", `FAILED (${effectiveFailureReason ?? "unknown"}) — no file is available`))
 	} else if (exportState === "UNAVAILABLE") {
 		lines.push(line("export", "UNAVAILABLE — the frozen corpus could not be verified; no candidate file was published"))
 	} else {
