@@ -1,0 +1,20 @@
+ACT-CLINEMM-IEBC-01-C6 W2/F — CANONICAL C6 MODEL VERIFY + AUDIT RECEIPT
+captured_at_utc=2026-12-31T02:25:47Z
+entry_head=ee729d6f6201ae13878a51e2009180567d17c5b7
+qualifying_head=e104614e8939eb8bfa19c14b98923ca0e252dbb6
+model_path=tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy
+model_sha256=804fa79ef48568849c1dcf30bd4a4926c3c63a61d8b089220d6b157d500b7d21
+c3_model_path=.factory/evidence/ACT-CLINEMM-IEBC-01-C3-EXACT-BUDGET-AUTHORITY-AND-FORMAL-QUALIFICATION-CLOSURE-01/w4/iebc01c3.model.dfy
+c3_model_sha256=aa6222df3723a831c0956f599f59cad664cde953682c199142ad04e4f65696cf
+toolchain_path=/run/current-system/sw/bin/dafny
+toolchain_version=4.11.0
+toolchain_pin=tools/formal-verification/flake.nix pkgs.dafny (nix devShell)
+--- RAW dafny verify (stdout+stderr) ---
+
+Dafny program verifier finished with 52 verified, 0 errors
+verify_exit=0
+--- RAW dafny audit (stdout+stderr) ---
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+audit_exit=0
