@@ -996,6 +996,50 @@ lemma F06_Positive_ResolvedSelectionGrantsNothing(g: set<string>, dirs: seq<stri
 }
 
 // ---------------------------------------------------------------------------
+// C03 PROJECTION SAFETY — decision over EXPLICIT OBSERVED FACTS
+// ---------------------------------------------------------------------------
+// ABSTRACTION BOUNDARY: the model does NOT axiomatize filesystem immutability,
+// OS permissions, symlink resolution or version extraction. Each field below is
+// an OBSERVED fact supplied by the caller. The model proves only that a
+// projection is accepted iff EVERY observed fact holds — the production resolver
+// observes those facts itself (canonical target, separator-free, absolute,
+// no duplicate/alias target, trusted directory) and reports its own reasons.
+datatype TdiProjFacts = TdiProjFacts(
+  canonical: bool,
+  nonEmpty: bool,
+  separatorFree: bool,
+  absolute: bool,
+  noAlias: bool,
+  trusted: bool
+)
+
+predicate TdiProjectionAccepted(f: TdiProjFacts) {
+  f.canonical && f.nonEmpty && f.separatorFree && f.absolute && f.noAlias && f.trusted
+}
+
+// F05-b: acceptance is CONJUNCTIVE — an accepted projection has every fact true.
+lemma F05_ProjectionAcceptanceIsConjunctive(f: TdiProjFacts)
+  requires TdiProjectionAccepted(f)
+  ensures f.canonical && f.nonEmpty && f.separatorFree && f.absolute && f.noAlias && f.trusted
+{
+}
+
+// F05-c: NON-VACUITY (negative) — a single unsafe observed fact (here the
+// world-writable / untrusted directory case) makes the projection NOT accepted.
+lemma F05_ProjectionUntrustedIsRejected(canonical: bool, nonEmpty: bool, separatorFree: bool,
+                                        absolute: bool, noAlias: bool)
+  ensures !TdiProjectionAccepted(
+            TdiProjFacts(canonical, nonEmpty, separatorFree, absolute, noAlias, false))
+{
+}
+
+// F05-d: NON-VACUITY (positive) — the all-good observed fact set IS accepted.
+lemma F05_ProjectionAllGoodIsAccepted()
+  ensures TdiProjectionAccepted(TdiProjFacts(true, true, true, true, true, true))
+{
+}
+
+// ---------------------------------------------------------------------------
 // F01..F06 COMPOSITION SUMMARY — the whole successor conjunction in one place
 // ---------------------------------------------------------------------------
 

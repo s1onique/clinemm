@@ -168,6 +168,59 @@ try {
 		),
 	})
 
+	// --- C03 projection safety (REAL resolver decisions) -------------------
+	// ACCEPTED  == the real resolver qualified from this projection
+	// REJECTED  == the real resolver refused with a toolchain_projection_* reason
+	const projDecision = (
+		p: ReturnType<typeof createHostToolchainBindingProvider>,
+	): string => {
+		const r = p.resolve()
+		if (r.kind === "resolved") return "ACCEPTED"
+		const base = reasonBase(r.reason)
+		return base.startsWith("toolchain_projection_") ? "REJECTED" : `UNAVAILABLE:${base}`
+	}
+
+	emit("C03-CANONICAL-ACCEPTED", {
+		projection: projDecision(
+			createHostToolchainBindingProvider({ pathProjection: [admitted], required: reqPinned }),
+		),
+	})
+	emit("C03-RELATIVE-REJECTED", {
+		projection: projDecision(
+			createHostToolchainBindingProvider({
+				pathProjection: ["relative/bin"],
+				required: reqPinned,
+			}),
+		),
+	})
+	emit("C03-EMPTY-ENTRY-REJECTED", {
+		projection: projDecision(
+			createHostToolchainBindingProvider({ pathProjection: [""], required: reqPinned }),
+		),
+	})
+	emit("C03-SEPARATOR-REJECTED", {
+		projection: projDecision(
+			createHostToolchainBindingProvider({ pathProjection: ["/a:/b"], required: reqPinned }),
+		),
+	})
+	emit("C03-ALIAS-REJECTED", {
+		projection: projDecision(
+			createHostToolchainBindingProvider({
+				pathProjection: [admitted, admitted],
+				required: reqPinned,
+			}),
+		),
+	})
+	const writableDir = path.join(root, "writable")
+	require("node:fs").mkdirSync(writableDir, { recursive: true })
+	chmodSync(writableDir, 0o777)
+	writeNode(writableDir, "v22.11.0")
+	emit("C03-WRITABLE-REJECTED", {
+		projection: projDecision(
+			createHostToolchainBindingProvider({ pathProjection: [writableDir], required: reqPinned }),
+		),
+	})
+
 	const text = `${rows.join("\n")}\n`
 	if (outFile !== undefined) writeFileSync(outFile, text, "utf8")
 	process.stdout.write(text)

@@ -97,6 +97,27 @@ method EmitParity(key: string, host: TdiRoute, managed: TdiRoute)
   print "TDI01_ROW|", key, "|origin=model_only|parity=", ParityName(host, managed), "\n";
 }
 
+// C03 projection safety — decision over EXPLICIT OBSERVED FACTS (see the
+// abstraction-boundary note in tdi01.toolchain-dependency-injection.dfy).
+function ProjectionName(f: TdiProjFacts): string {
+  if TdiProjectionAccepted(f) then "ACCEPTED" else "REJECTED"
+}
+
+method EmitProjectionC1(key: string, f: TdiProjFacts)
+{
+  print "TDI01_ROW|", key, "|origin=model_only|projection=", ProjectionName(f), "\n";
+}
+
+// C06 authority — the granted set is unchanged by a projection decision.
+function AuthorityName(g: set<string>, res: TdiOutcome): string {
+  if TdiGrantsAfter(g, res) == g then "UNCHANGED" else "CHANGED"
+}
+
+method EmitAuthorityC1(key: string, g: set<string>, res: TdiOutcome)
+{
+  print "TDI01_ROW|", key, "|origin=model_only|authority=", AuthorityName(g, res), "\n";
+}
+
 method Main()
 {
   var reqs: seq<string> := ["node"];
@@ -199,4 +220,24 @@ method Main()
   EmitParity("C05-SAME-IDENTITY-PARITY", TdiRoute(true, pin), TdiRoute(true, pin));
   EmitParity("C05-HOST-ONLY-NO-PARITY", TdiRoute(true, pin), TdiRoute(false, ""));
   EmitParity("C05-DIFFERENT-IDENTITY-NO-PARITY", TdiRoute(true, pin), TdiRoute(true, otherPin));
+
+  // ---- F05 projection safety (C03) ---------------------------------------
+  // Each row supplies an EXPLICIT observed fact set; the model decides only
+  // from those facts (no axiomatized filesystem/OS property).
+  EmitProjectionC1("C03-CANONICAL-ACCEPTED", TdiProjFacts(true, true, true, true, true, true));
+  EmitProjectionC1("C03-RELATIVE-REJECTED", TdiProjFacts(true, true, true, false, true, true));
+  EmitProjectionC1("C03-EMPTY-ENTRY-REJECTED", TdiProjFacts(true, false, true, true, true, true));
+  EmitProjectionC1("C03-SEPARATOR-REJECTED", TdiProjFacts(true, true, false, true, true, true));
+  EmitProjectionC1("C03-ALIAS-REJECTED", TdiProjFacts(true, true, true, true, false, true));
+  EmitProjectionC1("C03-WRITABLE-REJECTED", TdiProjFacts(true, true, true, true, true, false));
+
+  // ---- F04/C05 descendant lookup -----------------------------------------
+  // A shell-descendant interpreter resolves in the SAME projection.
+  EmitResolveC1("C05-DESCENDANT-INTERPRETER-RESOLVED", proj,
+                {("/admitted/bin", "node"), ("/admitted/bin", "sh")}, identOk, pinned);
+
+  // ---- F06 authority (C06) ----------------------------------------------
+  var g0: set<string> := {"/admitted/bin/node"};
+  EmitAuthorityC1("C06-AUTHORITY-UNCHANGED-RESOLVED", g0, TdiResolved("tb", proj));
+  EmitAuthorityC1("C06-AUTHORITY-UNCHANGED-UNAVAILABLE", g0, TdiUnavailable("tool_missing"));
 }

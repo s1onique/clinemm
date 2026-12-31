@@ -8,12 +8,12 @@ comparator; nothing duplicated, no second TDI authority.
 
 | role | file | sha256 |
 | --- | --- | --- |
-| verified model (F01-F06) | `tdi01.toolchain-dependency-injection.dfy` | `bb044c43326a0ae04030c25ced8572f84154b991b0af380d908d1f77551bab8c` |
-| oracle harness (compiled) | `tdi01.correspondence-harness.dfy` | `947bbd267a1c9de9776863818fba48df0d829451fa81ba09e9ad141482637c61` |
-| production producer | `tdi01.observed-rows.produce.ts` | `3617e5d78f3f534a9d88bf2b6c64c7170ed0793bf5a78de0ce5d651101281473` |
-| comparator | `tdi01.correspondence-check.ts` | `a0e73a2338f9b165d720a4cb863cd195950d84f889a2d71fc4ce13e3c3b91c16` |
-| oracle rows (executed) | `/tmp/tdi01c1-oracle-rows.txt` | `fac490d566c8614568da868127ca21d63886449b141284dc607c1b0207c70420` |
-| observed rows (executed) | `/tmp/tdi01c1-observed-rows.txt` | `ff604e00106478bf9a9e33d4051bf2f3e49d7a500bf28486a43a0515aa40c14f` |
+| verified model (F01-F06) | `tdi01.toolchain-dependency-injection.dfy` | `548ebf359de23fecd65c672979e7ae87f6d0baefa81786d9b46fd567ab6414e7` |
+| oracle harness (compiled) | `tdi01.correspondence-harness.dfy` | `c7619d05aaf2d852e788b93acaae95a8afc3e733f677038760b7cdd8ddec2205` |
+| production producer | `tdi01.observed-rows.produce.ts` | `713164b6cf31f4d23eaa6b09d964a90ff2bcffddda0eb8339ace8b99eda34667` |
+| comparator | `tdi01.correspondence-check.ts` | `a00036576d16691cb628e4dd204b98f4759f834ef0ae8d3522b747213ddace6d` |
+| oracle rows (executed) | `/tmp/tdi01c1-oracle-rows.txt` | `4fc0f77e9e1910d49c44bf03bf0dca3bbf660ab16fa271146a4f8d8a0181e6c1` |
+| observed rows (executed) | `/tmp/tdi01c1-observed-rows.txt` | `b8b519443f133b44e161398f6ffda16c22cbcfcae34681e6dda21202e9be37ee` |
 
 Oracle produced by the **compiled verified model** (`dafny build --target:js`,
 run under `/opt/homebrew/bin/node`). Observed produced by driving the **real**
@@ -24,14 +24,14 @@ compiled model.
 ## Result
 
 ```
-BASELINE ok=true matchedCorrespondence=14 modelOnly=22
-RESULT baseline=PASS matchedCorrespondence=14 controlsPassed=16/16
+BASELINE ok=true matchedCorrespondence=20 modelOnly=25
+RESULT baseline=PASS matchedCorrespondence=20 controlsPassed=16/16
 ```
 
-- required production-observable keys: **14**, all present on both sides, all
+- required production-observable keys: **20**, all present on both sides, all
   fields exactly equal;
 - extra observed keys: **0**; duplicate keys: **0**; malformed rows: **0**;
-- model-only oracle rows: **22** (declared `origin=model_only`, never counted
+- model-only oracle rows: **25** (declared `origin=model_only`, never counted
   as production matched).
 
 ## Compared key roster (production-observable)
@@ -52,6 +52,12 @@ RESULT baseline=PASS matchedCorrespondence=14 controlsPassed=16/16
 | `C02-EMPTY-INVENTORY` | resolution | production_observed |
 | `C02-EMPTY-PROJECTION` | resolution | production_observed |
 | `C02-UNPINNED-LEGACY` | resolution | production_observed |
+| `C03-CANONICAL-ACCEPTED` | projection | production_observed |
+| `C03-RELATIVE-REJECTED` | projection | production_observed |
+| `C03-EMPTY-ENTRY-REJECTED` | projection | production_observed |
+| `C03-SEPARATOR-REJECTED` | projection | production_observed |
+| `C03-ALIAS-REJECTED` | projection | production_observed |
+| `C03-WRITABLE-REJECTED` | projection | production_observed |
 
 ## Model-only oracle rows (22, distinct evidence class)
 
