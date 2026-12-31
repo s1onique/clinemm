@@ -325,7 +325,9 @@ export function parseCtx01c2ComposedReceipt(
 			afterMap.set(p, entry.sha256);
 		}
 		if (afterMap.size !== seen.size) push("CTX01C2_SOURCE_CLOSURE_AFTER_SIZE_MISMATCH");
-		for (const [p, sha] of seen) {
+		// Compare the ACTUAL BEFORE path→digest pairs. (Iterating the path SET
+		// with a destructure would yield string characters, not pairs.)
+		for (const [p, sha] of Object.entries(recordedInputs)) {
 			if (afterMap.get(p) !== sha) push("CTX01C2_SOURCE_CLOSURE_AFTER_DRIFT", p);
 		}
 	}

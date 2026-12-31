@@ -426,7 +426,9 @@ export function runCtx01c2ComposedCampaign(argv: readonly string[], repoRoot: st
 	const after = ctx01c2ReadClosure(repoRoot);
 	const headAfter = gitStdout(repoRoot, ["rev-parse", "HEAD"]);
 	const treeAfter = gitStdout(repoRoot, ["rev-parse", "HEAD^{tree}"]);
-	const dirtyAfter = gitStdout(repoRoot, ["status", "--porcelain"]);
+	// Same TRACKED-only cleanliness test as the before side: the ACT evidence
+	// root is legitimately untracked and must not make the subject "dirty".
+	const dirtyAfter = gitStdout(repoRoot, ["status", "--porcelain", "--untracked-files=no"]);
 	const receipt = {
 		schema: CTX01C2_COMPOSED_RECEIPT_SCHEMA,
 		schemaVersion: CTX01C2_COMPOSED_RECEIPT_SCHEMA_VERSION,
