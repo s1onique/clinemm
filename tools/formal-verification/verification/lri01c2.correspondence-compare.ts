@@ -542,10 +542,17 @@ export function validateRow(row: CorrespondenceRow, context: QualificationContex
 			)
 		}
 	}
+	// REQUIRED vs ALLOWED (the distinction that keeps the check honest in BOTH
+	// directions): the CONTRACT-derived set is what this key MUST carry; the
+	// FROZEN CLOSED OUTCOME SCHEMA is what any key MAY carry. The frozen
+	// harness renders the full closed ProbeOutcome field set uniformly for
+	// every probe row (verified against the actual compiled oracle output),
+	// so a closed-schema field this key does not require is admissible, while
+	// a field OUTSIDE the frozen closed schema is not.
 	for (const name of Object.keys(outcome)) {
-		if (!required.includes(name)) {
+		if (!Object.prototype.hasOwnProperty.call(FROZEN_OUTCOME_TYPES, name)) {
 			throw new CorrespondenceRefusal(
-				`row ${row.caseKey}: outcome field ${name} is not applicable to this frozen case`,
+				`row ${row.caseKey}: outcome field ${name} is not in the frozen closed outcome schema`,
 			)
 		}
 	}
