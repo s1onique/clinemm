@@ -146,42 +146,57 @@ export const CASE_CONTRACT: readonly CaseContractEntry[] = [
 		caseKey: "C02.ownedSuccess.published", // gitleaks:allow
 		outcomeLiterals: [L("published", true)],
 		outcomeFieldEqualities: [],
-		evidence: [],
+		evidence: [
+			ev("listening", "boolean", { equals: true }),
+			ev("disposed", "boolean", { equals: false }),
+		],
 		frozenProse: "",
 	},
 	{
 		caseKey: "C02.failAfterListen.noReady",
 		outcomeLiterals: [L("published", false)],
 		outcomeFieldEqualities: [],
-		evidence: [],
+		evidence: [
+			ev("listening", "boolean", { equals: true }),
+			ev("disposed", "boolean", { equals: false }),
+		],
 		frozenProse: "",
 	},
 	{
 		caseKey: "C02.unsafeBoundary.noUnlink",
 		outcomeLiterals: [L("published", false)],
 		outcomeFieldEqualities: [],
-		evidence: [ev("foreignSentinelBytesUnchanged", "boolean", { equals: true })],
+		evidence: [
+			ev("own", "string", { equals: "MINE" }),
+			ev("foreign", "string", { equals: "SENTINEL" }),
+		],
 		frozenProse: "foreign sentinel bytes unchanged",
 	},
 	{
 		caseKey: "C02.siblingConserved.afterWithdraw", // gitleaks:allow
 		outcomeLiterals: [],
 		outcomeFieldEqualities: [],
-		evidence: [ev("siblingBytesUnchanged", "boolean", { equals: true })],
+		evidence: [
+			ev("own", "string", { equals: "REMOVED" }),
+			ev("sibling", "string", { equals: "SENTINEL" }),
+		],
 		frozenProse: "sibling bytes unchanged",
 	},
 	{
 		caseKey: "C02.disposeInterleave.noLatePublish", // gitleaks:allow
 		outcomeLiterals: [L("published", false)],
 		outcomeFieldEqualities: [],
-		evidence: [],
+		evidence: [
+			ev("listening", "boolean", { equals: false }),
+			ev("disposed", "boolean", { equals: true }),
+		],
 		frozenProse: "",
 	},
 	{
 		caseKey: "C02.canonicalB.direct.stable",
 		outcomeLiterals: [],
 		outcomeFieldEqualities: [],
-		evidence: [ev("bindPathnameUnchanged", "boolean", { equals: true })],
+		evidence: [ev("bindPath", "string", { equals: "/tmp/b/dir-x/sock-y" })],
 		frozenProse: "bind pathname derived from B unchanged",
 	},
 	{
@@ -189,8 +204,8 @@ export const CASE_CONTRACT: readonly CaseContractEntry[] = [
 		outcomeLiterals: [],
 		outcomeFieldEqualities: [],
 		evidence: [
-			ev("bindPathnameUnchanged", "boolean", { equals: true }),
-			ev("foreignSentinelBytesUnchanged", "boolean", { equals: true }),
+			ev("bindPath", "string", { equals: "/tmp/b/dir-x/sock-y" }),
+			ev("publishedPath", "string", { equals: "/foreign/p/dir-x/sock-y" }),
 		],
 		frozenProse: "bind pathname unchanged foreign sentinel intact",
 	},
