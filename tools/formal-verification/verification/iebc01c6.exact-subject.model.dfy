@@ -328,6 +328,156 @@ module IEBC01C6 {
     InfeasibleDoesNotPoison(cands, policy.perIncidentBytes, i, used);
   }
 
+  /**
+   * DECLARED PRIORITY NORMALIZATION (the F02 gap the ACT names).
+   *
+   * The inherited `Greedy` consumes a ALREADY-ORDERED sequence, which by itself
+   * would be "presorted input as proof of production priority". The receiving
+   * boundary therefore NORMALIZES an arbitrary inventory into the declared
+   * priority order before admission, and the normalization is proven to be
+   * deterministic, total on distinct identities, and CONSERVATIVE (it neither
+   * loses, invents nor duplicates a record).
+   */
+  datatype Tier =
+    | CriticalCapsule
+    | CausalMinima
+    | StagnationDiagnostic
+    | DogfoodDiagnostic
+    | TwlShadowDiagnostic
+    | HepCompactionDiagnostic
+
+  /** The DECLARED diagnostic priority order (critical and causal minima first). */
+  function TierRank(t: Tier): int {
+    match t
+    case CriticalCapsule => 0
+    case CausalMinima => 1
+    case StagnationDiagnostic => 2
+    case DogfoodDiagnostic => 3
+    case TwlShadowDiagnostic => 4
+    case HepCompactionDiagnostic => 5
+  }
+
+  datatype InventoryItem = InventoryItem(itemId: int, tier: Tier, bytes: int)
+
+  /** Earlier tier wins; equal tiers are broken deterministically by identity. */
+  predicate Precedes(a: InventoryItem, b: InventoryItem) {
+    TierRank(a.tier) < TierRank(b.tier) ||
+      (TierRank(a.tier) == TierRank(b.tier) && a.itemId < b.itemId)
+  }
+
+  function Insert(x: InventoryItem, s: seq<InventoryItem>): seq<InventoryItem>
+    decreases |s|
+  {
+    if |s| == 0 then [x]
+    else if Precedes(x, s[0]) then [x] + s
+    else [s[0]] + Insert(x, s[1..])
+  }
+
+  function SortInventory(s: seq<InventoryItem>): seq<InventoryItem>
+    decreases |s|
+  {
+    if |s| == 0 then []
+    else Insert(s[0], SortInventory(s[1..]))
+  }
+
+  lemma InsertLength(x: InventoryItem, s: seq<InventoryItem>)
+    ensures |Insert(x, s)| == |s| + 1
+    decreases |s|
+  {
+    if |s| == 0 {
+    } else if Precedes(x, s[0]) {
+    } else {
+      InsertLength(x, s[1..]);
+    }
+  }
+
+  lemma InsertConservesMultiset(x: InventoryItem, s: seq<InventoryItem>)
+    ensures multiset(Insert(x, s)) == multiset(s) + multiset{x}
+    decreases |s|
+  {
+    if |s| == 0 {
+      assert multiset(Insert(x, s)) == multiset{x};
+    } else if Precedes(x, s[0]) {
+      assert Insert(x, s) == [x] + s;
+      assert multiset([x] + s) == multiset{x} + multiset(s);
+    } else {
+      InsertConservesMultiset(x, s[1..]);
+      var head := s[0];
+      var tail := s[1..];
+      var r := Insert(x, tail);
+      assert s == [head] + tail;
+      assert Insert(x, s) == [head] + r;
+      assert multiset(r) == multiset(tail) + multiset{x};
+      assert multiset([head] + r) == multiset{head} + multiset(r);
+      assert multiset(s) == multiset{head} + multiset(tail);
+    }
+  }
+
+  /** NORMALIZATION IS CONSERVATIVE: no record is lost, invented or duplicated. */
+  lemma SortConservesMultiset(s: seq<InventoryItem>)
+    ensures multiset(SortInventory(s)) == multiset(s)
+    ensures |SortInventory(s)| == |s|
+    decreases |s|
+  {
+    if |s| == 0 {
+      assert SortInventory(s) == [];
+    } else {
+      var head := s[0];
+      var tail := s[1..];
+      SortConservesMultiset(tail);
+      InsertConservesMultiset(head, SortInventory(tail));
+      InsertLength(head, SortInventory(tail));
+      var r := SortInventory(tail);
+      assert multiset(r) == multiset(tail);
+      assert |r| == |tail|;
+      assert SortInventory(s) == Insert(head, r);
+      assert multiset(Insert(head, r)) == multiset(r) + multiset{head};
+      assert s == [head] + tail;
+      assert multiset(s) == multiset{head} + multiset(tail);
+    }
+  }
+
+  /** The order is TOTAL on distinct identities and STRICT (no tie is ambiguous). */
+  lemma PrecedesIsTotalOnDistinct(a: InventoryItem, b: InventoryItem)
+    requires a.itemId != b.itemId
+    ensures Precedes(a, b) || Precedes(b, a)
+  {}
+
+  lemma PrecedesIsAsymmetric(a: InventoryItem, b: InventoryItem)
+    requires a.itemId != b.itemId
+    ensures !(Precedes(a, b) && Precedes(b, a))
+  {}
+
+  /** The declared tier order is a strict total order over the six declared tiers. */
+  lemma TierRankIsStrictlyOrdered()
+    ensures TierRank(CriticalCapsule) < TierRank(CausalMinima)
+    ensures TierRank(CausalMinima) < TierRank(StagnationDiagnostic)
+    ensures TierRank(StagnationDiagnostic) < TierRank(DogfoodDiagnostic)
+    ensures TierRank(DogfoodDiagnostic) < TierRank(TwlShadowDiagnostic)
+    ensures TierRank(TwlShadowDiagnostic) < TierRank(HepCompactionDiagnostic)
+  {}
+
+  /** The bytes of a normalized inventory, in normalized order, as candidates. */
+  function CandidatesOf(s: seq<InventoryItem>): seq<Candidate> {
+    if |s| == 0 then [] else [Candidate(s[0].bytes)] + CandidatesOf(s[1..])
+  }
+
+  /**
+   * THE BRIDGE: the receiving boundary NORMALIZES the inventory and THEN admits
+   * over the normalized order, so the whole-set cost still fits the C6 P bound.
+   * The admission is therefore driven by the DECLARED priority normalization,
+   * not by an accidentally presorted caller input.
+   */
+  lemma NormalizedAdmissionFitsThePerIncidentBound(inventory: seq<InventoryItem>, policy: Policy)
+    requires policy.perIncidentBytes >= 0
+    ensures PickedCost(
+        CandidatesOf(SortInventory(inventory)),
+        Greedy(CandidatesOf(SortInventory(inventory)), policy.perIncidentBytes, 0, 0))
+      <= policy.perIncidentBytes
+  {
+    C6ReservationWholeSetCost(CandidatesOf(SortInventory(inventory)), policy);
+  }
+
   // ------------------------------------------------------------------
   // F03 (C6) — trim conservation under the C6 contract
   // ------------------------------------------------------------------
