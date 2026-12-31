@@ -221,9 +221,14 @@ describe("ACT-CLINEMM-OPD-01-C4 — composed operator surfaces", () => {
 		expect(screen.getByRole("button", { name: "Resume Task" })).not.toBeDisabled()
 	})
 
-	it("D4: a selected resumable presentation that disagrees with the reason publication seq degrades to unavailable on BOTH surfaces", () => {
+	it("D4: a selected resumable presentation that disagrees with the reason publication seq yields the PRECISE integrity diagnosis on BOTH surfaces", () => {
 		// Selected phase comes from the presentation projection at seq 21 while
 		// the turnState (and its pauseReason) still belong to publication 20.
+		//
+		// ACT-CLINEMM-OPD-02 (W3 family 9): a sequence/identity mismatch now
+		// renders the precise `publication_identity_mismatch` fault statement on
+		// BOTH surfaces instead of the generic phrase. The NEGATIVE attribution
+		// assertion is preserved: the stale stagnation detail is never borrowed.
 		const staleReason: PauseReasonProjection = {
 			cause: "execution_stagnation_exhausted",
 			seq: 20,
@@ -234,9 +239,9 @@ describe("ACT-CLINEMM-OPD-01-C4 — composed operator surfaces", () => {
 			taskHeaderPresentation: { phase: "resumable", source: "shadow", seq: 21 },
 		})
 
-		expect(headerLabel()).toContain("Paused — reason unavailable")
+		expect(headerLabel()).toContain("Paused — diagnosis fault: publication identity mismatch")
 		const panel = panelDiagnosis()
-		expect(panel?.textContent ?? "").toContain("Paused — reason unavailable")
+		expect(panel?.textContent ?? "").toContain("Paused — diagnosis fault: publication identity mismatch")
 		expect(panel?.textContent ?? "").not.toMatch(/unproductive|recovery attempts/)
 	})
 

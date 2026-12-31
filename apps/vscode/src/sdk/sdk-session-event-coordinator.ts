@@ -283,7 +283,14 @@ export interface SdkSessionEventCoordinatorOptions {
 	 * that exact occurrence. Absent when the accepted transition supplies
 	 * none — the runtime cause then degrades to `unavailable`.
 	 */
-	setTurnPhase?: (phase: TurnPhase, anchorTs?: number, writerId?: TurnStateWriterId, interruptionOccurrence?: string) => void
+	setTurnPhase?: (
+		phase: TurnPhase,
+		anchorTs?: number,
+		writerId?: TurnStateWriterId,
+		interruptionOccurrence?: string,
+		/** ACT-CLINEMM-OPD-02 — the committing route's canonical HOLD reason, when it asserts one. */
+		holdReason?: string,
+	) => void
 	/** Current authoritative UI turn phase, from the controller's TurnStateTracker. */
 	getTurnPhase?: () => TurnPhase
 	/**
@@ -7598,7 +7605,13 @@ export class SdkSessionEventCoordinator {
 											phaseWriter: "session-event-bcb-hold-resumable",
 										},
 									})
-									this.options.setTurnPhase?.("resumable", undefined, "session-event-bcb-hold-resumable")
+									this.options.setTurnPhase?.(
+										"resumable",
+										undefined,
+										"session-event-bcb-hold-resumable",
+										undefined,
+										c10HoldReason,
+									)
 								}
 								// ACT-CLINEMM-P0-COMPLETION-CONTINUATION-REARM01:
 								// Clear the completion-continuation-dedupe marker

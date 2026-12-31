@@ -92,6 +92,12 @@ const ELM_POLICY_KERNELS = [
 	"completion-authority",
 	"completion-continuation-control",
 	"deferred-completion-barrier",
+	// ACT-CLINEMM-OPD-02: the pause-authority kernel is the SOLE classification
+	// authority for the pause diagnosis published with every committed
+	// `resumable` phase. Added here because it is now a consulted production
+	// policy authority: a missing or stale bundle would otherwise degrade every
+	// pause to a fail-closed `kernel_execution_failure`.
+	"pause-authority",
 	"prompt-work-scope-admission",
 	"task-header-orchestration",
 	"task-work-ledger",

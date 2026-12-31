@@ -134,6 +134,7 @@ import {
 import { installMycEvaluationCaptureRuntime } from "@/sdk/myc-evaluation-capture-runtime"
 import { installMycPrimeLiveDiagReadoutRuntime } from "@/sdk/myc-prime-live-diag-runtime"
 import { dumpExtensionSideMycPrimeLiveDiag } from "@/sdk/myc-prime-live-diag-runtime-host"
+import { setPauseAuthorityKernelPath } from "@/sdk/pause-authority-elm"
 import {
 	dumpExtensionSidePostTerminalAuthorityDiagnostic,
 	togglePostTerminalAuthorityDiagnosticWorkspaceEnabled,
@@ -1052,6 +1053,17 @@ export async function activate(context: vscode.ExtensionContext) {
 	// TWL itself stays OFF unless the operator opts in
 	// (`CLINEMM_TASK_WORK_LEDGER`).
 	setTaskWorkLedgerProductionKernelPath(path.join(context.extensionUri.fsPath, "runtime-assets", "task-work-ledger.js"))
+	// ACT-CLINEMM-OPD-02:
+	// pin the production kernel path for the pause-authority kernel — the SOLE
+	// classification authority for the pause diagnosis published with every
+	// committed `resumable` phase. Mirrors the activation wiring of the other
+	// kernels (the last row of `_ELM_KERNELS` in
+	// `scripts/build_dogfood_vsix_lib.py` stages it into the VSIX at
+	// `extension/runtime-assets/pause-authority.js`). The pin is set BEFORE any
+	// resumable phase can be committed, so the loader reads the staged runtime
+	// asset rather than a non-shipped source-tree path. Without the pin the
+	// bridge would fail closed to `kernel_execution_failure` for every pause.
+	setPauseAuthorityKernelPath(path.join(context.extensionUri.fsPath, "runtime-assets", "pause-authority.js"))
 	if (elmAuthorityActivation.enabled) {
 		Logger.log(`[ELM-AUTHORITY] enabled=true kernelPath=${elmAuthorityActivation.kernelPath}`)
 	} else {

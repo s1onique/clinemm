@@ -54,9 +54,53 @@
  */
 export type PauseCauseCode =
 	| "operator_interruption"
+	| "operator_cancellation"
+	| "mode_switch"
+	| "containment_hold"
+	| "completion_barrier_hold"
+	| "restored_legacy_interrupted_task"
 	| "execution_stagnation_exhausted"
+	| "execution_stagnation_reconnaissance_exhausted"
+	| "execution_stagnation_undelivered"
+	| "bounded_recovery_exhausted"
+	| "observation_capacity_exhausted"
 	| "completion_hold_dead_end"
+	| "twl_control_plane_bound_exhausted"
+	| "twl_work_plane_admission_denied"
+	// ACT-CLINEMM-OPD-02 — LEGACY DECODE SENTINEL ONLY.
+	//
+	// `unavailable` is NO LONGER a producer cause. It survives ONLY as the
+	// explicit degrade for an OLD/legacy wire record that predates the typed
+	// diagnosis (see `PauseReasonProjection.diagnosis`). The Elm pause
+	// authority can never emit it: a malformed new input names a specific
+	// `PauseIntegrityFaultCode` instead.
 	| "unavailable"
+
+/**
+ * ACT-CLINEMM-OPD-02 — THE CLOSED INTEGRITY-FAULT VOCABULARY.
+ *
+ * A fault is NOT a stop cause: it says the diagnosis could NOT be established
+ * and names HOW. None of them authorises a resume.
+ */
+export type PauseIntegrityFaultCode =
+	| "missing_expected_occurrence"
+	| "no_matching_applied_terminal"
+	| "ambiguous_applied_terminal"
+	| "unrecognized_producer_token"
+	| "publication_identity_mismatch"
+	| "kernel_execution_failure"
+
+/**
+ * ACT-CLINEMM-OPD-02 — THE CLOSED, ELM-PRODUCED PAUSE DIAGNOSIS.
+ *
+ * The committed host publication is the single machine-readable source of
+ * the cause. Presentation (`pauseReasonPresentation`) and both operator
+ * surfaces read THIS, never a parallel TS taxonomy.
+ */
+export type PauseDiagnosis =
+	| { readonly kind: "caused"; readonly cause: PauseCauseCode; readonly holdReason?: string }
+	| { readonly kind: "restored_legacy_interrupted_task" }
+	| { readonly kind: "integrity_fault"; readonly fault: PauseIntegrityFaultCode }
 
 /**
  * THE BOUNDED, AUTHORITATIVE DETAIL of a pause.
@@ -103,6 +147,17 @@ export interface PauseReasonDetail {
  */
 export interface PauseReasonProjection {
 	readonly cause: PauseCauseCode
+	/**
+	 * ACT-CLINEMM-OPD-02 — THE CLOSED, ELM-PRODUCED DIAGNOSIS.
+	 *
+	 * The machine-readable authority for this pause. `cause` remains as the
+	 * compatibility projection of it; `diagnosis` distinguishes a real cause
+	 * from an explicit legacy restoration and from a specific data-integrity
+	 * fault. PRESENT on every CURRENT resumable publication; ABSENT on a
+	 * legacy wire record that predates the typed contract (which is the ONLY
+	 * path that can still render the generic phrase).
+	 */
+	readonly diagnosis?: PauseDiagnosis
 	/** The committed transition sequence this cause belongs to. */
 	readonly seq: number
 	/** The committed writer identity that published the pause. */
@@ -137,9 +192,37 @@ export interface PauseReasonProjection {
  */
 export const PAUSE_CAUSE_LABELS: Readonly<Record<PauseCauseCode, string>> = {
 	operator_interruption: "Paused manually",
+	operator_cancellation: "Paused by the runtime operator cancellation",
+	mode_switch: "Paused for a mode switch",
+	containment_hold: "Paused — background containment unresolved",
+	completion_barrier_hold: "Paused — completion barrier holding",
+	restored_legacy_interrupted_task: "Paused — restored interrupted task (no recorded cause)",
 	execution_stagnation_exhausted: "Paused due to stagnation",
+	execution_stagnation_reconnaissance_exhausted: "Paused: reconnaissance continuation limit reached",
+	execution_stagnation_undelivered: "Paused — recovery instruction not delivered",
+	bounded_recovery_exhausted: "Paused — bounded recovery exhausted",
+	observation_capacity_exhausted: "Paused — observation capacity exhausted",
 	completion_hold_dead_end: "Paused — completion blocked",
+	twl_control_plane_bound_exhausted: "Paused — work-ledger control plane bound exhausted",
+	twl_work_plane_admission_denied: "Paused — work-ledger work plane admission denied",
+	// ACT-CLINEMM-OPD-02: LEGACY decode sentinel only. No Elm-produced cause
+	// can select it; a malformed new input names a specific fault instead.
 	unavailable: "Paused — reason unavailable",
+}
+
+/**
+ * ACT-CLINEMM-OPD-02 — THE CLOSED INTEGRITY-FAULT PRESENTATION.
+ *
+ * A fault is rendered as an EXPLICIT data-integrity statement, never as the
+ * generic "reason unavailable" and never as a guessed stop cause.
+ */
+export const PAUSE_INTEGRITY_FAULT_LABELS: Readonly<Record<PauseIntegrityFaultCode, string>> = {
+	missing_expected_occurrence: "Paused — diagnosis fault: no expected execution occurrence",
+	no_matching_applied_terminal: "Paused — diagnosis fault: no matching applied terminal",
+	ambiguous_applied_terminal: "Paused — diagnosis fault: ambiguous applied terminal",
+	unrecognized_producer_token: "Paused — diagnosis fault: unrecognized producer token",
+	publication_identity_mismatch: "Paused — diagnosis fault: publication identity mismatch",
+	kernel_execution_failure: "Paused — diagnosis fault: authority kernel execution failure",
 }
 
 /**
@@ -338,6 +421,12 @@ export function classifyPauseCauseFromAppliedStop(evidence: AppliedStopEvidence 
  */
 export interface PauseCauseResolution {
 	readonly cause: PauseCauseCode
+	/**
+	 * ACT-CLINEMM-OPD-02 — the CLOSED, ELM-PRODUCED diagnosis this resolution
+	 * carries. The tracker stamps it onto the committed projection in the SAME
+	 * mutation as the phase. `cause` is the compatibility projection of it.
+	 */
+	readonly diagnosis?: PauseDiagnosis
 	readonly detail?: PauseReasonDetail
 	/**
 	 * ACT-CLINEMM-OPD-01-C1 — the SOURCE execution occurrence / application
@@ -431,7 +520,12 @@ export function classifyPauseCauseFromAppliedTerminalOutcome(
  * exact occurrence exists; the caller then degrades explicitly to
  * `unavailable`.
  */
-export type PauseCauseResolver = (writerId: string, expectedOccurrence?: string) => PauseCauseResolution | undefined
+export type PauseCauseResolver = (
+	writerId: string,
+	expectedOccurrence?: string,
+	/** ACT-CLINEMM-OPD-02 — the committing route's canonical hold reason, when it asserts one. */
+	holdReason?: string,
+) => PauseCauseResolution | undefined
 
 /**
  * THE OPERATOR PRESENTATION of a pause cause: the label both surfaces render
@@ -522,7 +616,25 @@ function formatReconnaissanceDetail(detail: PauseReasonDetail | undefined): stri
  * they cannot render different reasons for the same selected state.
  */
 export function pauseReasonPresentation(projection: PauseReasonProjection | undefined): PauseReasonPresentation {
-	const cause = projection?.cause ?? "unavailable"
+	// ACT-CLINEMM-OPD-02 — THE CLOSED TYPED DIAGNOSIS DRIVES PRESENTATION.
+	//
+	// When the committed projection carries a typed `diagnosis`, it alone
+	// selects the label: a data-integrity fault renders its SPECIFIC fault
+	// statement (never the generic phrase, never a guessed stop), a legitimate
+	// legacy restoration renders its provenance statement, and a real cause
+	// renders its closed label. The legacy `cause` string is consulted ONLY for
+	// a projection that carries no typed diagnosis (the legacy decode boundary).
+	const diagnosis = projection?.diagnosis
+	if (diagnosis !== undefined) {
+		if (diagnosis.kind === "integrity_fault") {
+			return { label: PAUSE_INTEGRITY_FAULT_LABELS[diagnosis.fault] }
+		}
+		if (diagnosis.kind === "restored_legacy_interrupted_task") {
+			return { label: PAUSE_CAUSE_LABELS.restored_legacy_interrupted_task }
+		}
+		// A real cause: reuse the cause presentation below.
+	}
+	const cause = diagnosis?.kind === "caused" ? diagnosis.cause : (projection?.cause ?? "unavailable")
 	// ACT-CLINEMM-ESPC-03-C1-C2 (F02): the independent reconnaissance cause is
 	// STILL the incumbent stagnation category (taxonomy unchanged), but its
 	// label and detail must name the ACTUAL limit rather than asserting

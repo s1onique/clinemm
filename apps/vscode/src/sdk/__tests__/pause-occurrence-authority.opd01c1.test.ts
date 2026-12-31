@@ -162,9 +162,17 @@ describe("ACT-CLINEMM-OPD-01-C1 — pause occurrence authority (RED)", () => {
 		const second = commitResumable(tracker, INTERRUPTED_WRITER)
 
 		// THE DISCRIMINATOR: Run B must NOT be labelled stagnation from Run A.
+		// ACT-CLINEMM-OPD-02: the negative attribution is preserved (the legacy
+		// sentinel cause, no source occurrence, no stagnation) and the surface
+		// now names the SPECIFIC integrity fault rather than the generic phrase.
 		expect(second.pauseReason?.cause).toBe("unavailable")
+		expect(second.pauseReason?.sourceOccurrence).toBeUndefined()
+		expect(second.pauseReason?.diagnosis).toEqual({
+			kind: "integrity_fault",
+			fault: "missing_expected_occurrence",
+		})
 		const header = taskHeaderPresentationStateLabel(undefined, second)
-		expect(header.label).toBe("Paused — reason unavailable")
+		expect(header.label).toBe("Paused — diagnosis fault: no expected execution occurrence")
 		expect(pauseReasonPresentation(second.pauseReason).label).not.toContain("stagnation")
 	})
 

@@ -2080,6 +2080,24 @@ _ELM_KERNELS: list = [
         # that declare no such contract stage bytes + checksum only, as before.
         "capability_probe": True,
     },
+    {
+        # ACT-CLINEMM-OPD-02: the pause-authority kernel — the SOLE
+        # classification authority for the pause diagnosis published with every
+        # committed `resumable` phase. Mirrors the other kernel rows exactly;
+        # the extension pins the same `runtime-assets/` path at activation
+        # (see `apps/vscode/src/extension.ts`). Without this row the packaged
+        # VSIX would carry no compiled kernel and every resumable publication
+        # would fail closed to `kernel_execution_failure`.
+        "name": "pause-authority",
+        "build_script": "apps/vscode/elm/pause-authority/scripts/build-elm.sh",
+        "source_js": "elm/pause-authority/vendor/pause-authority.js",
+        "source_sha": "elm/pause-authority/vendor/pause-authority.js.sha256",
+        "staged_dir": "runtime-assets",
+        "staged_name": "pause-authority.js",
+        "staged_sha_name": "pause-authority.js.sha256",
+        "vsix_entry": "extension/runtime-assets/pause-authority.js",
+        "vsix_sha_entry": "extension/runtime-assets/pause-authority.js.sha256",
+    },
 ]
 
 # Backwards-compatible single-kernel constants — preserved because

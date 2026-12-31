@@ -146,17 +146,30 @@ describe("ACT-CLINEMM-OPD-01-C2 — terminal application authority", () => {
 
 		const tracker = makeTracker()
 		// Run A's pause is published by a writer that does not consult applied
-		// evidence, so A's snapshot is NEVER consumed.
-		expect(commitResumable(tracker, CONTAINMENT_WRITER).pauseReason?.cause).toBe("unavailable")
+		// evidence, so A's snapshot is NEVER consumed. ACT-CLINEMM-OPD-02: that
+		// writer now carries its OWN host-owned cause — it is still NOT a
+		// stagnation claim and never attributes A's applied stop.
+		const first = commitResumable(tracker, CONTAINMENT_WRITER)
+		expect(first.pauseReason?.cause).toBe("containment_hold")
+		expect(first.pauseReason?.sourceOccurrence).toBeUndefined()
+		expect(first.pauseReason?.detail).toBeUndefined()
 
 		resumeToStreaming(tracker)
 
 		// Run B: its own expected occurrence, for which NO applied outcome exists.
+		// ACT-CLINEMM-OPD-02: negative attribution preserved (no cause, no source
+		// occurrence, no detail) with the SPECIFIC integrity fault on the surface.
 		const second = commitResumable(tracker, INTERRUPTED_WRITER, "run_B")
 		expect(second.pauseReason?.cause).toBe("unavailable")
 		expect(second.pauseReason?.sourceOccurrence).toBeUndefined()
 		expect(second.pauseReason?.detail).toBeUndefined()
-		expect(taskHeaderPresentationStateLabel(undefined, second).label).toBe("Paused — reason unavailable")
+		expect(second.pauseReason?.diagnosis).toEqual({
+			kind: "integrity_fault",
+			fault: "no_matching_applied_terminal",
+		})
+		expect(taskHeaderPresentationStateLabel(undefined, second).label).toBe(
+			"Paused — diagnosis fault: no matching applied terminal",
+		)
 	})
 
 	it("E3: applied stagnation positive control (incident-shaped accounting: 5/5, 2/2, 3/4)", () => {
@@ -304,9 +317,12 @@ describe("ACT-CLINEMM-OPD-01-C2 — terminal application authority", () => {
 
 		resumeToStreaming(tracker)
 		// A writer that is neither an operator writer nor the runtime
-		// interruption writer establishes nothing.
+		// interruption writer cannot INVENT the operator interruption. ACT-CLINEMM-
+		// OPD-02: it now carries its own host-owned cause instead of the generic
+		// phrase — and still never operator_interruption.
 		const other = commitResumable(tracker, CONTAINMENT_WRITER, "run_A")
-		expect(other.pauseReason?.cause).toBe("unavailable")
+		expect(other.pauseReason?.cause).toBe("containment_hold")
+		expect(other.pauseReason?.cause).not.toBe("operator_interruption")
 	})
 
 	it("E7a: duplicate of the SAME accepted application is idempotent for its explanation", () => {

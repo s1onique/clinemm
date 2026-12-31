@@ -217,8 +217,19 @@ describe("ACT-CLINEMM-OPD-01 — authoritative pause reason projection", () => {
 		const tracker = makeTracker()
 		const turnState = commitResumable(tracker, INTERRUPTED_WRITER)
 
+		// ACT-CLINEMM-OPD-02: the NEGATIVE ATTRIBUTION is preserved (no stop
+		// cause is attributed — the legacy sentinel and no source occurrence),
+		// and the operator surface now names the SPECIFIC integrity fault
+		// instead of the generic phrase. It is still NOT a stagnation claim.
 		expect(turnState.pauseReason?.cause).toBe("unavailable")
-		expect(taskHeaderPresentationStateLabel(undefined, turnState).label).toBe("Paused — reason unavailable")
+		expect(turnState.pauseReason?.sourceOccurrence).toBeUndefined()
+		expect(turnState.pauseReason?.diagnosis).toEqual({
+			kind: "integrity_fault",
+			fault: "missing_expected_occurrence",
+		})
+		expect(taskHeaderPresentationStateLabel(undefined, turnState).label).toBe(
+			"Paused — diagnosis fault: no expected execution occurrence",
+		)
 	})
 
 	it("R3/R6: a FOREIGN session's applied stop never attributes its cause to this session's pause", () => {
@@ -226,8 +237,17 @@ describe("ACT-CLINEMM-OPD-01 — authoritative pause reason projection", () => {
 		const tracker = makeTracker(SESSION_ID)
 		const turnState = commitResumable(tracker, INTERRUPTED_WRITER)
 
+		// ACT-CLINEMM-OPD-02: the FOREIGN session's cause is never attributed;
+		// the surface names the specific integrity fault, not a foreign reason.
 		expect(turnState.pauseReason?.cause).toBe("unavailable")
-		expect(pauseReasonPresentation(turnState.pauseReason).label).toBe("Paused — reason unavailable")
+		expect(turnState.pauseReason?.sourceOccurrence).toBeUndefined()
+		expect(turnState.pauseReason?.diagnosis).toEqual({
+			kind: "integrity_fault",
+			fault: "missing_expected_occurrence",
+		})
+		expect(pauseReasonPresentation(turnState.pauseReason).label).toBe(
+			"Paused — diagnosis fault: no expected execution occurrence",
+		)
 	})
 
 	it("R4: a legacy resumable state with no reason renders the truthful fallback and does not crash", () => {

@@ -1,0 +1,67 @@
+ACT-CLINEMM-OPD-02-TOTAL-TYPED-PAUSE-AUTHORITY-01 — W6 LIVE VALIDATION DETERMINATION
+=====================================================================================
+
+OUTCOME: LIVE_UNOBSERVABLE  (no live witness was captured; no live claim is made)
+
+EVIDENCE CLASS SEPARATION (honest classification, per L0):
+  - LIVE ............................ NOT ACHIEVED (this record)
+  - SYNTHETIC_REAL .................. W3 matrix (24 tests) + W4 correspondence (42/42 rows)
+  - PURE_ABSTRACT_SPECIFICATION ..... W4 Dafny model (47 verified, 0 errors) + 12/12 mutants killed
+  - SOURCE-ONLY ..................... W1 pre-repair RED, W2 Elm authority + producer cutover
+
+WHY NO LIVE WITNESS (observed, not assumed)
+1. NO QUALIFYING COMMITTED SUBJECT IDENTITY EXISTS.
+   HEAD = 742baf7a33be6044496f4c49fbb9316b8b081a54.
+   `git status --short` lists 51 entries: 17 modified tracked files and untracked
+   additions (apps/vscode/elm/pause-authority/, apps/vscode/src/sdk/pause-authority-elm.ts,
+   the opd02 test witnesses + vitest configs, the opd02 formal artifacts, the 21
+   opd02_mNN mutant models, and this ACT evidence directory).
+   A live observation must be bound to an exact installed artifact identity
+   (HEAD/tree/version/path/size/SHA-256). That identity does not exist yet.
+2. NO BUILT OR INSTALLED DOGFOOD ARTIFACT TO OBSERVE.
+   `ls apps/vscode | grep -ci vsix` -> 0 (no VSIX in the repository);
+   no built dogfood package was produced by this ACT.
+3. PACKAGING IS OPERATOR-ONLY (L0 protected invariant).
+   "Building, installing, or launching a VSIX requires an explicit operator
+   instruction. Do not package on your own." No such instruction was given in
+   this ACT, so the dogfood VSIX was NOT built.
+4. THE NATIVE QUALIFICATION SUBJECT IS BLOCKED (W5, reported with prerequisites).
+   The predecessor native target FAILED source admission on exactly the nine
+   production files OPD-02 changed, the OPD CQ subject is deliberately registered
+   unbound (`binding: { kind: "none" }`), and accepted-receipts.index.json holds
+   zero OPD entries. Repo-wide the freshness census reports 0 CURRENT / 28.
+
+WHAT IS CLAIMED INSTEAD (and what is NOT)
+  CLAIMED: the classification authority is total and typed on every reachable
+  producer at the real production seam (W3), the model verifies and its semantic
+  mutants are killed (W4), and the correspondence between the verified model and
+  the compiled-Elm production path diverges on zero rows (W4). None of these is
+  a live observation.
+  NOT CLAIMED: that a running dogfood extension has been observed rendering a
+  typed pause; that the reported incident is causally closed (the incident ZIP
+  remained CAPTURE_INSUFFICIENT); that any CQ subject is CURRENT.
+
+EXACT REOPEN CONDITION (all five must hold before a live witness can be taken)
+  a. The OPD-02 work is COMMITTED, producing a qualifying HEAD/tree identity
+     (and the exact commit/tree is recorded; PUSH=NONE unless authorized).
+  b. An explicit OPERATOR INSTRUCTION authorises building (and, if intended,
+     installing) the dogfood VSIX — required by the L0 operator-only packaging
+     invariant — and the built artifact is bound to that HEAD/tree with version,
+     path, byte size and SHA-256 recorded.
+  c. W5's prerequisites are resolved (a typed OPD receipt binding or equivalent
+     accepted receipt, plus the successor source-admission hash set for the nine
+     changed production files), so the subject can report native CQ CURRENT.
+  d. The installed artifact identity is verified against the qualifying
+     HEAD/tree before any observation.
+  e. A safe, authorized pause is then produced in the running extension (e.g. a
+     bounded test task manually cancelled — never an active unrelated task or
+     the ledger), and BOTH rendered surfaces (TaskHeader state label and the
+     Resume panel) are read for the same selected sequence, showing the typed
+     reason, the committed sequence/epoch and the committed source occurrence,
+     with no "Paused — reason unavailable".
+
+RESIDUALS CARRIED FORWARD
+  - incident causality: CAPTURE_INSUFFICIENT (incident ZIP never acquired; the
+    visible `twl_work_plane_admission_denied` command rejection is NOT treated as
+    an applied terminal, and no cause is inferred from transcript chronology);
+  - W5 native composed qualification: BLOCKED with the five prerequisites above.

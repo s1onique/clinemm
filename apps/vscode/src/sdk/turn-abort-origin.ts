@@ -26,21 +26,15 @@
  */
 import { classifyRetainedAbortOriginForSession, getSdkAbortCauseSnapshots, type TurnAbortOriginClass } from "@cline/core"
 import type {
-	AppliedStopEvidence,
 	AppliedTerminalOutcomeEvidence,
 	PauseCauseCode,
 	PauseCauseResolution,
+	PauseDiagnosis,
+	PauseIntegrityFaultCode,
 	PauseReasonDetail,
 } from "@shared/pause-reason"
-import {
-	APPLIED_STOP_TERMINAL_OUTCOME,
-	APPLIED_STOP_TERMINAL_STATUS,
-	classifyPauseCauseFromAppliedStop,
-	classifyPauseCauseFromAppliedTerminalOutcome,
-	classifyPauseCauseFromWriter,
-	PAUSE_COMPLETION_HOLD_DEAD_END_STOP_REASON_PREFIX,
-	RUNTIME_INTERRUPTION_WRITER,
-} from "@shared/pause-reason"
+import { APPLIED_STOP_TERMINAL_OUTCOME, RUNTIME_INTERRUPTION_WRITER } from "@shared/pause-reason"
+import { classifyPauseAuthority, type PauseAuthorityDiagnosis, type PauseAuthorityFacts } from "./pause-authority-elm"
 
 /**
  * Classify the abort ORIGIN retained for ONE session.
@@ -299,137 +293,189 @@ export function resolvePauseCauseForWriter(
 	writerId: string,
 	sessionId: string | undefined,
 	expectedOccurrence?: string,
+	holdReason?: string,
 ): PauseCauseResolution | undefined {
-	const fromWriter = classifyPauseCauseFromWriter(writerId)
-	if (fromWriter !== undefined) {
-		return { cause: fromWriter }
-	}
-	if (writerId !== RUNTIME_INTERRUPTION_WRITER) {
-		return undefined
-	}
-	if (sessionId === undefined || expectedOccurrence === undefined || expectedOccurrence.length === 0) {
-		// NO independent expected occurrence: the transition can only be
-		// explained as `unavailable`. Retained history is NOT consulted.
-		return { cause: "unavailable" }
-	}
-	try {
-		const snapshot = uniqueSnapshotForOccurrence(sessionId, expectedOccurrence)
-		if (snapshot === undefined) {
-			return { cause: "unavailable" }
-		}
-		const applied = readAppliedTerminalOutcome(snapshot)
-		const cause = classifyPauseCauseFromAppliedTerminalOutcome(applied)
-		if (cause === "unavailable") {
-			// ACT-CLINEMM-TWL-TAC-01-C4 (R03) — THE DECLARED APPLIED-STOP TUPLE
-			// OF THIS SAME EXECUTION OCCURRENCE.
-			//
-			// The terminal record ESTABLISHES THE APPLICATION (status `aborted`
-			// and the runtime's own `applied` terminal outcome); this only
-			// supplies the DECLARED decision facts of that same occurrence — the
-			// abort origin, the stop authority and the reason the stopping seam
-			// recorded — so a stop whose applied outcome IS established can be
-			// classified by the authority that actually stopped it (the
-			// completion gate's canonical TWL completion-hold dead end).
-			//
-			// A request alone establishes nothing: without the applied terminal
-			// outcome this classification is `unavailable`.
-			const declaredCause = classifyDeclaredAppliedStop(snapshot, applied)
-			if (declaredCause === "unavailable") {
-				return { cause: "unavailable" }
-			}
-			return {
-				cause: declaredCause,
-				...(applied?.occurrence !== undefined ? { sourceOccurrence: applied.occurrence } : {}),
-			}
-		}
-		return {
-			cause,
-			...(applied?.detail !== undefined ? { detail: applied.detail } : {}),
-			...(applied?.occurrence !== undefined ? { sourceOccurrence: applied.occurrence } : {}),
-		}
-	} catch {
-		// Failure isolation: a diagnostic read must never affect the runtime.
-		return { cause: "unavailable" }
-	}
+	// ACT-CLINEMM-OPD-02 — the compiled Elm pause authority is the SOLE
+	// classification authority. This function does only the strict adapter
+	// duties (acquire identity-bound facts, invoke the kernel, map the closed
+	// diagnosis). Every causal decision lives in
+	// apps/vscode/elm/pause-authority/src/Policy.elm.
+	const facts = buildPauseAuthorityFacts(writerId, sessionId, expectedOccurrence, holdReason)
+	const diagnosis = classifyPauseAuthority(facts)
+	return resolutionFromDiagnosis(writerId, sessionId, expectedOccurrence, diagnosis)
 }
 
 /**
- * ACT-CLINEMM-TWL-TAC-01-C4 (R03) — classify an APPLIED stop from the DECLARED
- * decision facts of the SAME execution occurrence.
- *
- * TWO INDEPENDENT FACTS ARE REQUIRED, and neither may substitute for the other:
- *
- *   1. THE APPLICATION — established ONLY by the terminal record of this
- *      snapshot: the terminal status must be the application of a stop
- *      (`aborted`) and the runtime's own terminal outcome must be `applied`.
- *      A request record alone never reaches this classification.
- *   2. THE DECLARED DECISION FACTS — the abort origin, the stop authority and
- *      the reason recorded by the stopping seam — read from this SAME
- *      snapshot's `run_abort_requested` record that belongs to the SAME run.
- *
- * Zero or ambiguous declared records for the occurrence fail closed to
- * `unavailable`: chronology is not identity.
+ * ACT-CLINEMM-OPD-02 — acquire the identity-bound facts for ONE accepted
+ * `resumable` transition. Every failure to bind evidence is an EXPLICIT closed
+ * evidence state; this never guesses and never substitutes "latest" for the
+ * exact expected occurrence.
  */
-function classifyDeclaredAppliedStop(
-	snapshot: RetainedSnapshot,
-	applied: AppliedTerminalOutcomeEvidence | undefined,
-): PauseCauseCode {
-	if (applied === undefined) {
-		return "unavailable"
+export function buildPauseAuthorityFacts(
+	writerId: string,
+	sessionId: string | undefined,
+	expectedOccurrence: string | undefined,
+	holdReason?: string,
+): PauseAuthorityFacts {
+	const base = {
+		writerId,
+		...(expectedOccurrence !== undefined ? { expectedOccurrence } : {}),
+		...(holdReason !== undefined ? { holdReason } : {}),
 	}
-	if (applied.terminalStatus !== APPLIED_STOP_TERMINAL_STATUS) {
-		return "unavailable"
+	if (writerId !== RUNTIME_INTERRUPTION_WRITER) {
+		// Host-owned route: the writer identity alone decides; no runtime
+		// applied-stop evidence is consulted.
+		return { ...base, evidence: { state: "identity_missing" } }
 	}
-	if (applied.stagnationTerminalOutcome !== APPLIED_STOP_TERMINAL_OUTCOME) {
-		return "unavailable"
+	if (sessionId === undefined || expectedOccurrence === undefined || expectedOccurrence.length === 0) {
+		return { ...base, evidence: { state: "identity_missing" } }
 	}
+	try {
+		const lookup = lookupSnapshotsForOccurrence(sessionId, expectedOccurrence)
+		if (lookup.kind === "ambiguous") return { ...base, evidence: { state: "ambiguous" } }
+		if (lookup.kind === "none") return { ...base, evidence: { state: "none" } }
+		const applied = readAppliedTerminalOutcome(lookup.snapshot)
+		if (applied === undefined) {
+			// Snapshot exists but carries no terminal record: the application is
+			// NOT established.
+			return { ...base, evidence: { state: "none" } }
+		}
+		const declared = readDeclaredDecisionFacts(lookup.snapshot)
+		const stopReason = declared.stopReason ?? applied.stopReason
+		return {
+			...base,
+			evidence: {
+				state: "unique",
+				...(applied.terminalStatus !== undefined ? { terminalStatus: applied.terminalStatus } : {}),
+				...(applied.stagnationTerminalOutcome !== undefined
+					? { terminalOutcome: applied.stagnationTerminalOutcome }
+					: {}),
+				...(declared.abortOrigin !== undefined ? { abortOrigin: declared.abortOrigin } : {}),
+				...(declared.stopAuthority !== undefined ? { stopAuthority: declared.stopAuthority } : {}),
+				...(stopReason !== undefined ? { stopReason } : {}),
+			},
+		}
+	} catch {
+		return { ...base, evidence: { state: "none" } }
+	}
+}
+
+/** Exact-occurrence retention lookup, with ambiguity distinguished. */
+type OccurrenceLookup =
+	| { readonly kind: "unique"; readonly snapshot: RetainedSnapshot }
+	| { readonly kind: "none" }
+	| { readonly kind: "ambiguous" }
+
+function lookupSnapshotsForOccurrence(sessionId: string, expectedOccurrence: string): OccurrenceLookup {
+	let match: RetainedSnapshot | undefined
+	for (const snapshot of getSdkAbortCauseSnapshots()) {
+		if (snapshot.identity.sessionId !== sessionId) continue
+		if (snapshot.identity.runId !== expectedOccurrence) continue
+		if (match !== undefined) return { kind: "ambiguous" }
+		match = snapshot
+	}
+	return match !== undefined ? { kind: "unique", snapshot: match } : { kind: "none" }
+}
+
+/**
+ * ACT-CLINEMM-OPD-02 — the DECLARED decision facts of the SAME execution
+ * occurrence (the `run_abort_requested` record belonging to the snapshot's own
+ * run). A request alone is never proof of application; the kernel requires the
+ * terminal application facts independently. Two competing requests make the
+ * declared decision ambiguous and establish nothing.
+ */
+function readDeclaredDecisionFacts(snapshot: RetainedSnapshot): {
+	abortOrigin?: string
+	stopAuthority?: string
+	stopReason?: string
+} {
 	const snapshotRunId = snapshot.identity.runId
-	let declared: AppliedStopEvidence | undefined
+	let found: { abortOrigin?: string; stopAuthority?: string; stopReason?: string } | undefined
 	for (const event of snapshot.events) {
-		if (event?.event !== "run_abort_requested") {
-			continue
-		}
-		// The request must belong to the SAME execution occurrence as the
-		// snapshot's terminal application.
-		if (snapshotRunId !== undefined && (event as { runId?: string }).runId !== snapshotRunId) {
-			continue
-		}
-		if (declared !== undefined) {
-			// Two requests claim this occurrence: the declared decision is
-			// ambiguous and therefore establishes nothing.
-			return "unavailable"
-		}
+		if (event?.event !== "run_abort_requested") continue
+		if (snapshotRunId !== undefined && (event as { runId?: string }).runId !== snapshotRunId) continue
+		if (found !== undefined) return {}
 		const payload = event.payload as Record<string, unknown>
-		// ACT-CLINEMM-TWL-TAC-01-C4 (R03) — THE DECLARED decision fact is the
-		// runtime's TYPED stop reason, NEVER the free-form abort prose.
-		//
-		// The request record's `abortReason` is privacy-redacted by the trace
-		// recorder (`[STRING:n]`), so prose can neither be read here nor
-		// classify anything; `abortReason` is deliberately NOT consulted. The
-		// runtime's own TYPED token (`stopReason`, classified at the stopping
-		// authority's own boundary) is the declared decision fact of this
-		// occurrence.
-		//
-		// The completion-gate dead end is re-expressed in its canonical
-		// closed form `<prefix>completion_hold_dead_end` — the form the
-		// runtime's own token grammar names — so the INSTALLED classifier (and
-		// its formal model) stay untouched and fail-closed: origin AND
-		// authority AND reason must all match.
-		const typedStopReason = typeof payload.stopReason === "string" ? payload.stopReason : undefined
-		declared = {
+		found = {
 			...(typeof payload.abortOrigin === "string" ? { abortOrigin: payload.abortOrigin } : {}),
 			...(typeof payload.stopAuthority === "string" ? { stopAuthority: payload.stopAuthority } : {}),
-			...(typedStopReason === "completion_hold_dead_end"
-				? { stopReason: `${PAUSE_COMPLETION_HOLD_DEAD_END_STOP_REASON_PREFIX}completion_hold_dead_end` }
-				: typedStopReason !== undefined
-					? { stopReason: typedStopReason }
-					: {}),
+			...(typeof payload.stopReason === "string" ? { stopReason: payload.stopReason } : {}),
 		}
 	}
-	if (declared === undefined) {
-		return "unavailable"
+	return found ?? {}
+}
+
+/**
+ * ACT-CLINEMM-OPD-02 — map the CLOSED Elm diagnosis onto the committed
+ * projection. PURE mapping: no classification.
+ */
+function resolutionFromDiagnosis(
+	writerId: string,
+	sessionId: string | undefined,
+	expectedOccurrence: string | undefined,
+	diagnosis: PauseAuthorityDiagnosis,
+): PauseCauseResolution {
+	if (diagnosis.kind === "caused") {
+		const cause = diagnosis.cause as PauseCauseCode
+		const diagnosisValue: PauseDiagnosis =
+			diagnosis.holdReason !== undefined
+				? { kind: "caused", cause, holdReason: diagnosis.holdReason }
+				: { kind: "caused", cause }
+		const detail = boundedDetailFor(writerId, sessionId, expectedOccurrence)
+		const sourceOccurrence = sourceOccurrenceFor(writerId, sessionId, expectedOccurrence)
+		return {
+			cause,
+			diagnosis: diagnosisValue,
+			...(detail !== undefined ? { detail } : {}),
+			...(sourceOccurrence !== undefined ? { sourceOccurrence } : {}),
+		}
 	}
-	return classifyPauseCauseFromAppliedStop(declared)
+	if (diagnosis.kind === "restored_legacy_interrupted_task") {
+		return {
+			cause: "restored_legacy_interrupted_task",
+			diagnosis: { kind: "restored_legacy_interrupted_task" },
+		}
+	}
+	// The EXPLICIT integrity fault. `cause` keeps the legacy sentinel; the typed
+	// `diagnosis` is what both operator surfaces render.
+	return {
+		cause: "unavailable",
+		diagnosis: { kind: "integrity_fault", fault: diagnosis.fault as PauseIntegrityFaultCode },
+	}
+}
+
+/** The bounded stagnation accounting detail of the exact occurrence, if any. */
+function boundedDetailFor(
+	writerId: string,
+	sessionId: string | undefined,
+	expectedOccurrence: string | undefined,
+): PauseReasonDetail | undefined {
+	if (writerId !== RUNTIME_INTERRUPTION_WRITER) return undefined
+	if (sessionId === undefined || expectedOccurrence === undefined) return undefined
+	try {
+		const lookup = lookupSnapshotsForOccurrence(sessionId, expectedOccurrence)
+		if (lookup.kind !== "unique") return undefined
+		return readAppliedTerminalOutcome(lookup.snapshot)?.detail
+	} catch {
+		return undefined
+	}
+}
+
+/** The exact source occurrence the applied evidence belongs to, if any. */
+function sourceOccurrenceFor(
+	writerId: string,
+	sessionId: string | undefined,
+	expectedOccurrence: string | undefined,
+): string | undefined {
+	if (writerId !== RUNTIME_INTERRUPTION_WRITER) return undefined
+	if (sessionId === undefined || expectedOccurrence === undefined) return undefined
+	try {
+		const lookup = lookupSnapshotsForOccurrence(sessionId, expectedOccurrence)
+		if (lookup.kind !== "unique") return undefined
+		return readAppliedTerminalOutcome(lookup.snapshot)?.occurrence
+	} catch {
+		return undefined
+	}
 }
 
 /** The optional bounded stagnation scalars, read only when present. */

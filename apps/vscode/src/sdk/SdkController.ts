@@ -2522,6 +2522,7 @@ export class Controller {
 		writerId: import("@shared/turn-state-writer-provenance").TurnStateWriterId,
 		overrideTaskId?: string,
 		interruptionOccurrence?: string,
+		holdReason?: string,
 	): import("@shared/turn-state-writer-provenance").TurnStateWriterIdentity {
 		const sessionId = overrideTaskId ?? this.sessions.getActiveSession()?.sessionId
 		const epoch = this.messageTranslatorState.getMinter().epoch
@@ -2532,6 +2533,9 @@ export class Controller {
 			// ACT-CLINEMM-OPD-01-C3: the accepted interruption's expected
 			// execution occurrence, when the accepted transition supplied one.
 			...(interruptionOccurrence !== undefined ? { interruptionOccurrence } : {}),
+			// ACT-CLINEMM-OPD-02: the committing route's canonical HOLD reason,
+			// when the route is a host-owned hold. Propagated as a closed token.
+			...(holdReason !== undefined ? { holdReason } : {}),
 		}
 	}
 
@@ -2996,8 +3000,10 @@ export class Controller {
 		// operator interruption short-circuits; every other `resumable`
 		// transition either resolves an APPLIED stagnation stop or degrades
 		// explicitly to `unavailable`.
-		this.turnStateTracker = new TurnStateTracker(this.messageTranslatorState.getMinter(), (writerId, expectedOccurrence) =>
-			resolvePauseCauseForWriter(writerId, this.sessions.getActiveSession()?.sessionId, expectedOccurrence),
+		this.turnStateTracker = new TurnStateTracker(
+			this.messageTranslatorState.getMinter(),
+			(writerId, expectedOccurrence, holdReason) =>
+				resolvePauseCauseForWriter(writerId, this.sessions.getActiveSession()?.sessionId, expectedOccurrence, holdReason),
 		)
 		// ACT-CLINEMM-TASK-HEADER-TELEMETRY01-A-CORRECTION01:
 		// Canonical terminal-phase observer: every transition the
@@ -4479,11 +4485,11 @@ export class Controller {
 					)
 				})
 			},
-			setTurnPhase: (phase, anchorTs, writerId, interruptionOccurrence) =>
+			setTurnPhase: (phase, anchorTs, writerId, interruptionOccurrence, holdReason) =>
 				this.turnStateTracker.setWithWriter(
 					phase,
 					anchorTs,
-					this.writerIdentity(writerId ?? "unknown-legacy-writer", undefined, interruptionOccurrence),
+					this.writerIdentity(writerId ?? "unknown-legacy-writer", undefined, interruptionOccurrence, holdReason),
 				),
 			getTurnPhase: () => this.turnStateTracker.currentPhase,
 			// ACT-CLINEMM-EAC-07-C1-CONTINUATION-02 (W1): CONNECT the coordinator's

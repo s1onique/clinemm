@@ -612,7 +612,16 @@ describe("R03 E09 — request-only, wrong identity and wrong cause never produce
 			"unavailable",
 		)
 		// The retained applied stop never classifies under a different writer.
-		expect(resolvePauseCauseForWriter("some-other-writer", sessionId, run.runId)).toBeUndefined()
+		// ACT-CLINEMM-OPD-02: the diagnosis is now TOTAL — an unrecognized
+		// writer yields the explicit unrecognized-producer-token integrity
+		// fault, and still NEVER the applied stop's completion-blocked cause.
+		{
+			const other = resolvePauseCauseForWriter("some-other-writer", sessionId, run.runId)
+			expect(other?.cause).toBe("unavailable")
+			expect(other?.diagnosis).toEqual({ kind: "integrity_fault", fault: "unrecognized_producer_token" })
+			expect(other?.cause).not.toBe("completion_hold_dead_end")
+			expect(other?.sourceOccurrence).toBeUndefined()
+		}
 
 		// The operator interruption writer remains conclusive on its own.
 		expect(resolvePauseCauseForWriter("controller-cancel-task", sessionId)?.cause).toBe("operator_interruption")
@@ -628,6 +637,16 @@ describe("R03 E09 — request-only, wrong identity and wrong cause never produce
 		})
 		const unbound = tracker.get()
 		expect(unbound.pauseReason?.cause).toBe("unavailable")
-		expect(taskHeaderPresentationStateLabel(undefined, unbound).label).toBe("Paused — reason unavailable")
+		// ACT-CLINEMM-OPD-02: negative attribution preserved (no cause, no
+		// source occurrence) with the SPECIFIC integrity fault on the surface —
+		// and still never the completion-blocked label.
+		expect(unbound.pauseReason?.sourceOccurrence).toBeUndefined()
+		expect(unbound.pauseReason?.diagnosis).toEqual({
+			kind: "integrity_fault",
+			fault: "missing_expected_occurrence",
+		})
+		expect(taskHeaderPresentationStateLabel(undefined, unbound).label).toBe(
+			"Paused — diagnosis fault: no expected execution occurrence",
+		)
 	})
 })

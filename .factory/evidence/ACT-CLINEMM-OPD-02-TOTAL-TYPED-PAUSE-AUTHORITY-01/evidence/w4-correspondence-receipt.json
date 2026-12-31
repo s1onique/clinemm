@@ -1,0 +1,311 @@
+{
+  "actId": "ACT-CLINEMM-OPD-02-TOTAL-TYPED-PAUSE-AUTHORITY-01",
+  "evidenceClass": "SYNTHETIC_REAL",
+  "model": "tools/formal-verification/verification/opd02.pause-authority.dfy",
+  "modelSha256": "7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d",
+  "dafnyBinary": "/run/current-system/sw/bin/dafny",
+  "dafnyClean": true,
+  "dafnySummary": "47 verified, 0 errors",
+  "rosterCount": 42,
+  "rowsAccountedExactly": true,
+  "rowsPassed": 42,
+  "divergences": [],
+  "zeroDivergences": true,
+  "allPass": true,
+  "rows": [
+    {
+      "id": "W4-01-controller-cancel",
+      "expected": "caused:operator_interruption",
+      "bridge": "caused:operator_interruption",
+      "committed": "caused:operator_interruption",
+      "pass": true
+    },
+    {
+      "id": "W4-02-cancel-no-active-session",
+      "expected": "caused:operator_interruption",
+      "bridge": "caused:operator_interruption",
+      "committed": "caused:operator_interruption",
+      "pass": true
+    },
+    {
+      "id": "W4-03-mode-switch",
+      "expected": "caused:mode_switch",
+      "bridge": "caused:mode_switch",
+      "committed": "caused:mode_switch",
+      "pass": true
+    },
+    {
+      "id": "W4-04-legacy-restore",
+      "expected": "restored_legacy_interrupted_task",
+      "bridge": "restored_legacy_interrupted_task",
+      "committed": "restored_legacy_interrupted_task",
+      "pass": true
+    },
+    {
+      "id": "W4-05-containment-hold",
+      "expected": "caused:containment_hold",
+      "bridge": "caused:containment_hold",
+      "committed": "caused:containment_hold",
+      "pass": true
+    },
+    {
+      "id": "W4-06-hold-suppress",
+      "expected": "caused:completion_barrier_hold|suppress_originating_completion",
+      "bridge": "caused:completion_barrier_hold|suppress_originating_completion",
+      "committed": "caused:completion_barrier_hold|suppress_originating_completion",
+      "pass": true
+    },
+    {
+      "id": "W4-07-hold-unresolved",
+      "expected": "caused:completion_barrier_hold|unresolved_containment_failure",
+      "bridge": "caused:completion_barrier_hold|unresolved_containment_failure",
+      "committed": "caused:completion_barrier_hold|unresolved_containment_failure",
+      "pass": true
+    },
+    {
+      "id": "W4-08-hold-owner-running",
+      "expected": "caused:completion_barrier_hold|owner_still_running",
+      "bridge": "caused:completion_barrier_hold|owner_still_running",
+      "committed": "caused:completion_barrier_hold|owner_still_running",
+      "pass": true
+    },
+    {
+      "id": "W4-09-hold-held-obligation",
+      "expected": "caused:completion_barrier_hold|held_obligation",
+      "bridge": "caused:completion_barrier_hold|held_obligation",
+      "committed": "caused:completion_barrier_hold|held_obligation",
+      "pass": true
+    },
+    {
+      "id": "W4-10-hold-outstanding",
+      "expected": "caused:completion_barrier_hold|outstanding_autonomous_work",
+      "bridge": "caused:completion_barrier_hold|outstanding_autonomous_work",
+      "committed": "caused:completion_barrier_hold|outstanding_autonomous_work",
+      "pass": true
+    },
+    {
+      "id": "W4-11-hold-none",
+      "expected": "caused:completion_barrier_hold|none",
+      "bridge": "caused:completion_barrier_hold|none",
+      "committed": "caused:completion_barrier_hold|none",
+      "pass": true
+    },
+    {
+      "id": "W4-12-hold-absent",
+      "expected": "caused:completion_barrier_hold|unrecognized",
+      "bridge": "caused:completion_barrier_hold|unrecognized",
+      "committed": "caused:completion_barrier_hold|unrecognized",
+      "pass": true
+    },
+    {
+      "id": "W4-13-hold-unrecognized",
+      "expected": "caused:completion_barrier_hold|unrecognized",
+      "bridge": "caused:completion_barrier_hold|unrecognized",
+      "committed": "caused:completion_barrier_hold|unrecognized",
+      "pass": true
+    },
+    {
+      "id": "W4-14-rt-explicit-abort",
+      "expected": "caused:operator_interruption",
+      "bridge": "caused:operator_interruption",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-15-rt-stagnation-recovery",
+      "expected": "caused:execution_stagnation_exhausted",
+      "bridge": "caused:execution_stagnation_exhausted",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-16-rt-reconnaissance",
+      "expected": "caused:execution_stagnation_exhausted",
+      "bridge": "caused:execution_stagnation_exhausted",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-17-rt-undelivered",
+      "expected": "caused:execution_stagnation_undelivered",
+      "bridge": "caused:execution_stagnation_undelivered",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-18-rt-operator-cancellation",
+      "expected": "caused:operator_cancellation",
+      "bridge": "caused:operator_cancellation",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-19-rt-bounded-recovery",
+      "expected": "caused:bounded_recovery_exhausted",
+      "bridge": "caused:bounded_recovery_exhausted",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-20-rt-observation-capacity",
+      "expected": "caused:observation_capacity_exhausted",
+      "bridge": "caused:observation_capacity_exhausted",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-21-rt-completion-gate-typed",
+      "expected": "caused:completion_hold_dead_end",
+      "bridge": "caused:completion_hold_dead_end",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-22-rt-completion-gate-prefixed",
+      "expected": "caused:completion_hold_dead_end",
+      "bridge": "caused:completion_hold_dead_end",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-23-rt-twl-workplane",
+      "expected": "caused:twl_work_plane_admission_denied",
+      "bridge": "caused:twl_work_plane_admission_denied",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-24-rt-twl-workplane-detail",
+      "expected": "caused:twl_work_plane_admission_denied",
+      "bridge": "caused:twl_work_plane_admission_denied",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-25-rt-twl-controlplane",
+      "expected": "caused:twl_control_plane_bound_exhausted",
+      "bridge": "caused:twl_control_plane_bound_exhausted",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-26-rt-twl-controlplane-noitem",
+      "expected": "caused:twl_control_plane_bound_exhausted",
+      "bridge": "caused:twl_control_plane_bound_exhausted",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-27-rt-twl-controlplane-nosuccessor",
+      "expected": "caused:twl_control_plane_bound_exhausted",
+      "bridge": "caused:twl_control_plane_bound_exhausted",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-28-rt-twl-completion-detail",
+      "expected": "caused:completion_hold_dead_end",
+      "bridge": "caused:completion_hold_dead_end",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-29-rt-identity-missing",
+      "expected": "integrity_fault:missing_expected_occurrence",
+      "bridge": "integrity_fault:missing_expected_occurrence",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-30-rt-no-evidence",
+      "expected": "integrity_fault:no_matching_applied_terminal",
+      "bridge": "integrity_fault:no_matching_applied_terminal",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-31-rt-ambiguous",
+      "expected": "integrity_fault:ambiguous_applied_terminal",
+      "bridge": "integrity_fault:ambiguous_applied_terminal",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-32-rt-not-applied-outcome",
+      "expected": "integrity_fault:no_matching_applied_terminal",
+      "bridge": "integrity_fault:no_matching_applied_terminal",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-33-rt-not-aborted-terminal",
+      "expected": "integrity_fault:no_matching_applied_terminal",
+      "bridge": "integrity_fault:no_matching_applied_terminal",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-34-rt-request-only",
+      "expected": "integrity_fault:no_matching_applied_terminal",
+      "bridge": "integrity_fault:no_matching_applied_terminal",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-35-rt-wrong-authority",
+      "expected": "integrity_fault:unrecognized_producer_token",
+      "bridge": "integrity_fault:unrecognized_producer_token",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-36-rt-wrong-authority-2",
+      "expected": "integrity_fault:unrecognized_producer_token",
+      "bridge": "integrity_fault:unrecognized_producer_token",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-37-rt-unsupported-token",
+      "expected": "integrity_fault:unrecognized_producer_token",
+      "bridge": "integrity_fault:unrecognized_producer_token",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-38-rt-absent-reason",
+      "expected": "integrity_fault:unrecognized_producer_token",
+      "bridge": "integrity_fault:unrecognized_producer_token",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-39-rt-wrong-origin",
+      "expected": "integrity_fault:unrecognized_producer_token",
+      "bridge": "integrity_fault:unrecognized_producer_token",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-40-rt-gate-wrong-reason",
+      "expected": "integrity_fault:unrecognized_producer_token",
+      "bridge": "integrity_fault:unrecognized_producer_token",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-41-rt-hook-wrong-reason",
+      "expected": "integrity_fault:unrecognized_producer_token",
+      "bridge": "integrity_fault:unrecognized_producer_token",
+      "committed": null,
+      "pass": true
+    },
+    {
+      "id": "W4-42-unknown-writer",
+      "expected": "integrity_fault:unrecognized_producer_token",
+      "bridge": "integrity_fault:unrecognized_producer_token",
+      "committed": "integrity_fault:unrecognized_producer_token",
+      "pass": true
+    }
+  ]
+}

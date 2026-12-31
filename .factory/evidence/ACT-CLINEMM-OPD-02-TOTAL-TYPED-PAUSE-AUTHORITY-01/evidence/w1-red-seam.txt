@@ -1,0 +1,3 @@
+[31merror[0m[2m: [0m[1mCannot find module '../../node_modules/@cline/core/dist/index.js' from '/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/tmp-opd02/w1-red-seam-witness.ts'[0m
+[0m
+[2mBun v1.4.4 (macOS arm64)[0m

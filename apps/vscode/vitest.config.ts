@@ -706,6 +706,15 @@ export default defineConfig({
 			// kernel through the same `@cline/core` alias route. Mirrored in
 			// `tsconfig.json` exclude (the RBE01 invariant).
 			"src/sdk/__tests__/task-work-ledger.owned-result-consumption01.c4.w2.test.ts",
+			// ACT-CLINEMM-OPD-02 (W1): the RED-ONLY generic-fallback witness. It
+			// ASSERTS THE DEFECT (every non-operator, non-runtime resumable writer
+			// and every unmapped applied runtime stop resolve to the generic
+			// `unavailable` cause on both operator surfaces). It is EXPECTED TO
+			// PASS against the unmodified production tree and EXPECTED TO FAIL once
+			// the repair lands, so it is NOT part of the post-repair GREEN gate; it
+			// is the retained executable RED witness and runs ONLY under its own
+			// route config `vitest.config.opd02.ts`.
+			"src/sdk/__tests__/opd02.w1-red-seam.witness.test.ts",
 		],
 		// Several suites lazily `await import()` their subject inside the first test
 		// (needed so vi.mock factories apply first). That import pulls in heavy

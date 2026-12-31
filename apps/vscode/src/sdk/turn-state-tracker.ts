@@ -1,10 +1,5 @@
 import type { TurnPhase, TurnState } from "@shared/ExtensionMessage"
-import {
-	classifyPauseCauseFromWriter,
-	type PauseCauseResolution,
-	type PauseCauseResolver,
-	type PauseReasonProjection,
-} from "@shared/pause-reason"
+import { type PauseCauseResolution, type PauseCauseResolver, type PauseReasonProjection } from "@shared/pause-reason"
 import {
 	recordTurnStateWriterProvenance,
 	type TurnStateWriterIdentity,
@@ -186,9 +181,20 @@ export class TurnStateTracker {
 		const previousAnchorTs = this.anchorTs
 		const requestedAnchorTs = anchorTs
 
+		// ACT-CLINEMM-OPD-02 — CLASSIFY BEFORE THE COMMIT.
+		//
+		// The pause diagnosis is computed for THIS transition (mint seq included)
+		// BEFORE ANY tracked field is mutated, so a kernel/bridge failure can
+		// never leave a half-committed publication (a `resumable` phase without
+		// its diagnosis, or a sequence that advanced without its reason). The
+		// kernel fails closed to its own explicit integrity fault, and the phase,
+		// the sequence and the diagnosis are then published in ONE mutation.
+		const nextSeq = this.minter.nextSeq()
+		const pauseReason = phase === "resumable" ? this.buildPauseReason(identity, previousPhase, nextSeq) : undefined
+
 		this.phase = phase
 		this.anchorTs = anchorTs
-		this.seq = this.minter.nextSeq()
+		this.seq = nextSeq
 		// ACT-CLINEMM-P0-POST-TERMINAL-WORKING-CANCEL-REPRO01-CORRECTION01-PROMPT-ORIGIN01
 		// / B2PO01: the committed writer identity travels WITH the
 		// committed phase. Any writer that replaces the phase (including
@@ -214,7 +220,7 @@ export class TurnStateTracker {
 		//   - the writer identity alone establishes an operator
 		//     interruption; every other writer must supply APPLIED stop
 		//     evidence or degrade to `unavailable`.
-		this.pauseReason = phase === "resumable" ? this.buildPauseReason(identity, previousPhase) : undefined
+		this.pauseReason = pauseReason
 
 		// ACT-CLINEMM-EXTENSION-HOST-SESSION-EVENT-HOTLOOP01:
 		// Record the EH2 discriminator witness BEFORE the diagnostic
@@ -282,32 +288,50 @@ export class TurnStateTracker {
 	 * later read, so the cause can never be attributed to a foreign
 	 * transition.
 	 */
-	private buildPauseReason(identity: TurnStateWriterIdentity, _previousPhase: TurnPhase): PauseReasonProjection {
-		const fromWriter = classifyPauseCauseFromWriter(identity.writerId)
-		const resolution: PauseCauseResolution | undefined =
-			fromWriter !== undefined
-				? { cause: fromWriter }
-				: this.resolvePauseCause?.(identity.writerId, identity.interruptionOccurrence)
+	private buildPauseReason(
+		identity: TurnStateWriterIdentity,
+		_previousPhase: TurnPhase,
+		committedSeq: number,
+	): PauseReasonProjection {
+		// ACT-CLINEMM-OPD-02 — THE COMPILED ELM AUTHORITY DECIDES THE CAUSE.
+		//
+		// The predecessor's local TS taxonomy (`classifyPauseCauseFromWriter`
+		// followed by a generic `unavailable` collapse) is GONE: the resolver
+		// now returns a CLOSED, Elm-produced diagnosis for EVERY committed
+		// `resumable` writer. A valid producer can no longer select an absent
+		// or generic diagnosis.
+		const resolution: PauseCauseResolution | undefined = this.resolvePauseCause?.(
+			identity.writerId,
+			identity.interruptionOccurrence,
+			identity.holdReason,
+		)
 
 		// ACT-CLINEMM-OPD-01-C2 — NO OCCURRENCE CACHE, NO PHASE-EQUALITY
 		// DUPLICATE HEURISTIC.
 		//
-		// The committed cause is whatever the resolver established for THIS
+		// The committed cause is whatever the Elm authority established for THIS
 		// accepted transition's OWN independently supplied expected interruption
-		// occurrence. Nothing is retained from a prior commit:
-		//   - a `resumable` that is ALREADY committed is not evidence that the
-		//     next accepted transition is the same interruption (same phase is
-		//     not the same occurrence);
-		//   - a prior cause is not carried into a later transition;
-		//   - a duplicate of the SAME accepted application is idempotent BY
-		//     CONSTRUCTION: the resolver is a pure exact-identity query, so
-		//     re-committing with the same expected occurrence yields the same
-		//     cause and any other occurrence yields its own (or `unavailable`).
+		// occurrence. Nothing is retained from a prior commit.
 		const sourceOccurrence = resolution?.cause !== "unavailable" ? resolution?.sourceOccurrence : undefined
+		// ACT-CLINEMM-OPD-02 — FAIL CLOSED, NEVER GENERIC.
+		//
+		// A tracker that has no resolver (or a resolver that returned nothing)
+		// must still publish a CLOSED diagnosis: the absence of the classifying
+		// authority is an explicit integrity fault, NOT the generic
+		// `unavailable` phrase and NOT an absent reason. Every valid production
+		// constructor supplies the compiled-Elm resolver, so this arm is only
+		// reachable when the bridge itself is missing.
+		const diagnosis = resolution?.diagnosis ?? {
+			kind: "integrity_fault",
+			fault: "kernel_execution_failure",
+		}
 
 		return {
+			// The legacy `cause` sentinel is retained for wire compatibility; the
+			// CLOSED typed `diagnosis` is the operator-facing authority.
 			cause: resolution?.cause ?? "unavailable",
-			seq: this.seq,
+			diagnosis,
+			seq: committedSeq,
 			writerId: identity.writerId,
 			...(identity.taskId !== undefined ? { taskId: identity.taskId } : {}),
 			...(identity.epoch !== undefined ? { epoch: identity.epoch } : {}),

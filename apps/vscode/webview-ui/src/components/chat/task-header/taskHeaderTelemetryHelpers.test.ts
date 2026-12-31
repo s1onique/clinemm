@@ -229,13 +229,19 @@ describe("ACT-CLINEMM-TASKHEADER-CANONICAL-PROJECTION-MIGRATION01 / taskHeaderPr
 	it("OPD01C1.C1.7: mismatched projection seq cannot borrow the turnState reason", () => {
 		// The projection selected a NEWER publication (seq 13) than the reason
 		// carries (seq 12) — the reason is stale relative to the selected phase.
+		//
+		// ACT-CLINEMM-OPD-02 (W3 family 9): the mismatch now yields the PRECISE
+		// integrity diagnosis (publication_identity_mismatch) instead of the
+		// generic phrase. The NEGATIVE attribution assertion is preserved: the
+		// stale stagnation reason is never borrowed.
 		const st = {
 			phase: "resumable" as const,
 			seq: 12,
 			pauseReason: { cause: "execution_stagnation_exhausted" as const, seq: 12 },
 		}
 		const p = projection("resumable", "shadow", 13)
-		expect(taskHeaderPresentationStateLabel(p, st).label).toBe("Paused — reason unavailable")
+		expect(taskHeaderPresentationStateLabel(p, st).label).toBe("Paused — diagnosis fault: publication identity mismatch")
+		expect(taskHeaderPresentationStateLabel(p, st).label).not.toBe("Paused due to stagnation")
 	})
 
 	it("OPD01C1.C1.7: legacy path (no projection) still projects the reason carried by the same turnState", () => {

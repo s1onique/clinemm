@@ -211,6 +211,14 @@ export interface TurnStateWriterIdentity {
 	 * retained history.
 	 */
 	readonly interruptionOccurrence?: string
+	/**
+	 * ACT-CLINEMM-OPD-02 — the CANONICAL HOLD REASON the committing route
+	 * asserted, when the route is a host-owned HOLD (the completion-barrier
+	 * hold). Carried as the coordinator's own closed token so the pause
+	 * authority can name the SPECIFIC hold rather than one anonymous bucket.
+	 * Absent for every route that asserts no hold.
+	 */
+	readonly holdReason?: string
 }
 
 /**

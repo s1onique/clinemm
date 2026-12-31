@@ -45,6 +45,26 @@ export interface PauseReasonCarrier {
 	readonly pauseReason?: PauseReasonProjection
 }
 
+/**
+ * ACT-CLINEMM-OPD-02 — a SELECTION-level publication identity mismatch is an
+ * EXPLICIT typed integrity fault, never the generic phrase and never a borrowed
+ * foreign reason.
+ *
+ * The selected phase belongs to a different committed publication than the
+ * reason carried on `turnState` (the presentation seq disagrees with the
+ * `turnState` seq or with the reason's own stamped seq). The surfaces keep the
+ * selected phase and render the SPECIFIC fault statement; the stale reason is
+ * never displayed. `seq` is the SELECTED publication's sequence — the reason is
+ * not attributed to it.
+ */
+function publicationIdentityMismatch(selectedSeq: number): PauseReasonProjection {
+	return {
+		cause: "unavailable",
+		diagnosis: { kind: "integrity_fault", fault: "publication_identity_mismatch" },
+		seq: selectedSeq,
+	}
+}
+
 export function selectSelectedPauseReason(
 	turnState: PauseReasonCarrier | undefined,
 	taskHeaderPresentation: PauseReasonPublicationRef | undefined,
@@ -56,13 +76,13 @@ export function selectSelectedPauseReason(
 		return undefined
 	}
 	if (turnState.seq !== taskHeaderPresentation.seq) {
-		return undefined
+		return publicationIdentityMismatch(taskHeaderPresentation.seq)
 	}
 	if (turnState.pauseReason === undefined) {
 		return undefined
 	}
 	if (turnState.pauseReason.seq !== taskHeaderPresentation.seq) {
-		return undefined
+		return publicationIdentityMismatch(taskHeaderPresentation.seq)
 	}
 	return turnState.pauseReason
 }
