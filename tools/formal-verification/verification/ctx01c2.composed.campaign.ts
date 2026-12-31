@@ -295,8 +295,18 @@ export function ctx01c2OracleGenerationPhase(repoRoot: string, outRoot: string):
 		{ cwd: repoRoot, encoding: "utf8" },
 	);
 	const oracleJs = `${oracleBase}.js`;
+	// The compiled Dafny runtime resolves `bignumber.js` from the gate's own
+	// node_modules. Supply that resolution root EXPLICITLY so the oracle run
+	// does not depend on the caller's ambient NODE_PATH.
 	const run = existsSync(oracleJs)
-		? spawnSync(process.execPath, [oracleJs], { cwd: repoRoot, encoding: "utf8" })
+		? spawnSync(process.execPath, [oracleJs], {
+				cwd: repoRoot,
+				encoding: "utf8",
+				env: {
+					...process.env,
+					NODE_PATH: join(repoRoot, "tools/formal-verification/node_modules"),
+				},
+			})
 		: null;
 	const artifacts: Ctx01c2PhaseArtifact[] = [
 		writeArtifact(outRoot, "oracle-build.log", `${gen.stdout ?? ""}${gen.stderr ?? ""}`),
