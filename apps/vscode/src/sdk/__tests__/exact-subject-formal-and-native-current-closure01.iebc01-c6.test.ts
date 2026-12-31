@@ -40,12 +40,18 @@ import {
 	readAutomaticIncidentIndex,
 	restoreAutomaticIncidents,
 } from "../automatic-incident-persistence"
+import type { AutomaticIncidentSealedEvidence } from "../incident-sealed-evidence"
+import { enforceManualIncidentByteBound } from "../manual-incident-capture"
 import {
 	actualPrimaryBytes,
 	actualRetainedSum,
+	diagnosticRecord,
+	entry,
+	incidentWith,
 	incidentWithPayload,
 	POLICY_2,
 	POLICY_8,
+	sealedFixture,
 	withTempStore,
 } from "./fixtures/iebc01-c6-fixtures"
 
@@ -468,6 +474,96 @@ describe("IEBC-01-C6 W1 Q07 — a reconciled index never retrofits sealed histor
 			expect(entry?.bytes).toBe(sizeBefore)
 			expect(entry?.revision).toBe(1)
 		})
+	})
+})
+
+describe("IEBC-01-C6 W1 Q05 — declared diagnostic priority under tight collective feasibility", () => {
+	/** Sealed evidence carrying exact ASCII diagnostic payloads, in a chosen PHYSICAL inventory order. */
+	function mixedDiagnosticSealed(
+		payloadChars: Readonly<Record<string, number>>,
+		order: readonly string[],
+	): AutomaticIncidentSealedEvidence {
+		const base = sealedFixture(8)
+		const inventory = base.sources.inventory
+		if (!inventory) {
+			throw new Error("fixture inventory is missing")
+		}
+		const ids = Object.keys(payloadChars)
+		const without = (inventory.entries ?? []).filter((e) => !ids.includes(e.sourceId))
+		const built = order
+			.filter((id) => id in payloadChars)
+			.map((id) => entry(id, [diagnosticRecord(id, payloadChars[id] ?? 0)]))
+		return {
+			...base,
+			sources: { ...base.sources, inventory: { ...inventory, entries: [...without, ...built] } },
+		} as AutomaticIncidentSealedEvidence
+	}
+
+	/** Reads the retained record set of one source out of the REAL bounded incident. */
+	function retained(bounded: { sealedEvidence?: unknown }, sourceId: string) {
+		const sealed = bounded.sealedEvidence as AutomaticIncidentSealedEvidence | undefined
+		return sealed?.sources.inventory?.entries?.find((e) => e.sourceId === sourceId)
+	}
+
+	it("Q05-PRIORITY: the higher-priority diagnostic is retained in BOTH physical inventory orders", () => {
+		const policy = POLICY_2()
+		const P = policy.perIncidentBytes
+		const payloads = { dogfood_feature_configuration: 1_000_000, hep_compaction_shadow_availability: 1_100_000 }
+		const orders = [
+			["dogfood-first", ["dogfood_feature_configuration", "hep_compaction_shadow_availability"]],
+			["hep-first", ["hep_compaction_shadow_availability", "dogfood_feature_configuration"]],
+		] as const
+
+		const selected: (string | undefined)[] = []
+		for (const [label, order] of orders) {
+			const bounded = enforceManualIncidentByteBound(incidentWith(mixedDiagnosticSealed(payloads, order)), policy)
+			// The exact final representation obeys the hard bound and discloses the trim.
+			expect(automaticIncidentPersistedByteLength(bounded), label).toBeLessThanOrEqual(P)
+			expect(bounded.loss.loss, label).toBe(true)
+			// Incumbent minima survive under pressure (declared priority is subordinate to them).
+			expect(retained(bounded, "twl_allocation_telemetry")?.records?.length, `${label} twl`).toBe(1)
+			expect(retained(bounded, "observation_capacity_diagnostic")?.records?.length, `${label} capacity`).toBe(1)
+			expect(retained(bounded, "execution_stagnation_decision_snapshot")?.records?.length, `${label} stagnation`).toBe(1)
+			// The higher-priority diagnostic wins the tight budget...
+			const dogfood = retained(bounded, "dogfood_feature_configuration")
+			expect(dogfood?.records?.length, `${label} dogfood retained`).toBe(1)
+			expect(dogfood?.availability, `${label} dogfood availability`).toBe("AVAILABLE")
+			// ...and the lower-priority one is honestly reported as lost, not silently dropped.
+			const hep = retained(bounded, "hep_compaction_shadow_availability")
+			expect(hep?.records?.length, `${label} hep records`).toBe(0)
+			expect(hep?.availability, `${label} hep availability`).toBe("EVICTED")
+			expect(hep?.loss, `${label} hep loss`).toBe(true)
+			selected.push(`${dogfood?.records?.length}:${hep?.records?.length}`)
+		}
+		// Physical seal order cannot change which diagnostic the budget keeps.
+		expect(selected[0], "order-independent diagnostic selection").toBe(selected[1])
+	})
+
+	it("Q05-INFEASIBLE-EARLIER: an infeasible earlier candidate does NOT poison a later feasible one", () => {
+		const policy = POLICY_2()
+		const P = policy.perIncidentBytes
+		// dogfood (declared priority 2) alone cannot fit; hep compaction (priority 4) is small.
+		const bounded = enforceManualIncidentByteBound(
+			incidentWith(
+				mixedDiagnosticSealed({ dogfood_feature_configuration: 2_200_000, hep_compaction_shadow_availability: 4_000 }, [
+					"dogfood_feature_configuration",
+					"hep_compaction_shadow_availability",
+				]),
+			),
+			policy,
+		)
+		expect(automaticIncidentPersistedByteLength(bounded)).toBeLessThanOrEqual(P)
+		// The oversized candidate is degraded deterministically with disclosed loss.
+		const dogfood = retained(bounded, "dogfood_feature_configuration")
+		expect(dogfood?.records?.length).toBe(0)
+		expect(dogfood?.availability).toBe("EVICTED")
+		expect(dogfood?.loss).toBe(true)
+		// The later, smaller, feasible candidate is still retained: no grandfathering.
+		const hep = retained(bounded, "hep_compaction_shadow_availability")
+		expect(hep?.records?.length).toBe(1)
+		expect(hep?.availability).toBe("AVAILABLE")
+		// The incident still exists (it was trimmed, not refused) and its minima survive.
+		expect(retained(bounded, "twl_allocation_telemetry")?.records?.length).toBe(1)
 	})
 })
 
