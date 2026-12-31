@@ -1,0 +1,451 @@
+// ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01
+//
+// BOUNDED, DEVELOPMENT-ONLY Dafny model for the TL01 decision seams of the
+// production completion gate:
+//
+//   observeQualificationRecovery()              apps/vscode/src/sdk/task-work-ledger/completion-hold-dead-end.ts
+//   decideCompletionHoldDeadEnd()               same file (qualification branch)
+//   hasApplicableAuthorizedQualificationRoute() apps/vscode/src/sdk/task-work-ledger/session-host.ts
+//
+// QUALIFICATION-ONLY. Not a runtime dependency, not a new formal subsystem and
+// not a rewrite of any existing subject (STQ, EQI, OPD, TAC, C9/C10 untouched).
+// No `assume`, no `{:axiom}`, no `verify false`.
+//
+// SCOPE — the DECISION only, plus the bounded conditional-liveness control
+// loop. It does NOT prove runtime scheduling, OS availability, ledger
+// persistence, observation freshness or the correctness of any model text.
+//
+// THE FROZEN PRODUCTION LOGIC (verbatim structure, after the TL01 repair):
+//
+//   observeQualificationRecovery:
+//     requirement != required          -> none
+//     no authorized executor           -> {false,false,false}
+//     otherwise, with ra := routeApplicable:
+//       authority pass                 -> {false,false,false}
+//       authority fail                 -> {ra,false,ra}
+//       observation pending            -> {ra,true,false}
+//       observation unavailable        -> {ra,false,false}
+//       else (no observation)          -> {ra,false,ra}
+//
+//   decideCompletionHoldDeadEnd (qualification branch):
+//     recovery none                    -> continue "qualification_recovery_unknown"
+//     producerAvailable                -> continue "qualification_producer_available"
+//     verificationPending              -> continue "qualification_verification_pending"
+//     repairAvailable                  -> continue "qualification_repair_available"
+//     else                             -> terminate "twl_qualification_unproven:executable_qualification_unproven"
+//
+// The TL01 defect (ENTRY): registry membership — hasAuthorizedQualificationExecutor
+// — was read as reachability, so `ra` was effectively true for every production
+// session (production always registers CommandJobManager). The repair makes `ra`
+// the SAME authorization fact the executor path requires.
+
+// ---------------------------------------------------------------------------
+// The finite, closed input domain
+// ---------------------------------------------------------------------------
+
+datatype Requirement = Required | NotRequired
+
+// The observation classes of the qualification authority / evidence the
+// observer reads. OPass is a current applicable trusted PASS; the others are
+// the non-positive classes.
+datatype Observ =
+  | OPass
+  | OFail
+  | OPending
+  | OUnavailable
+  | ONoObservation
+  | OAttested
+  | OStale
+  | OWrongSubject
+  | OUntrusted
+
+datatype Recovery = Recovery(
+  producerAvailable: bool,
+  verificationPending: bool,
+  repairAvailable: bool)
+
+// The observer's result: either NO observation (undefined recovery) or a
+// KNOWN recovery observation. This is the model's own Option (no stdlib import).
+datatype RecoveryObservation =
+  | NoRecovery
+  | Observed(recovery: Recovery)
+
+datatype Decision =
+  | Incumbent
+  | Continue(reason: string)
+  | Terminate(reason: string)
+
+// The exact stable terminating reason produced by the qualification dead end.
+const DeadEndReason: string := "twl_qualification_unproven:executable_qualification_unproven"
+
+// The typed inputs the observer/decision read (one World = one completion-rejection).
+datatype World = World(
+  holdMarker: bool,
+  requirement: Requirement,
+  executorRegistered: bool,
+  route: bool,
+  observ: Observ,
+  recoveryUnknown: bool)
+
+// ---------------------------------------------------------------------------
+// THE EXECUTABLE MODEL
+// ---------------------------------------------------------------------------
+
+// observeQualificationRecovery()
+function Observe(w: World): RecoveryObservation {
+  if w.requirement != Required then NoRecovery
+  else if !w.executorRegistered then Observed(Recovery(false, false, false))
+  else ObserveBranch(w.observ, w.route)
+}
+
+function ObserveBranch(o: Observ, ra: bool): RecoveryObservation {
+  match o
+  case OPass => Observed(Recovery(false, false, false))
+  case OFail => Observed(Recovery(ra, false, ra))
+  case OPending => Observed(Recovery(ra, true, false))
+  case OUnavailable => Observed(Recovery(ra, false, false))
+  case ONoObservation => Observed(Recovery(ra, false, ra))
+  case OAttested => Observed(Recovery(ra, false, ra))
+  case OStale => Observed(Recovery(ra, false, ra))
+  case OWrongSubject => Observed(Recovery(ra, false, ra))
+  case OUntrusted => Observed(Recovery(ra, false, ra))
+}
+
+// decideCompletionHoldDeadEnd() (qualification branch)
+function DecideQualification(o: RecoveryObservation): Decision {
+  match o
+  case NoRecovery => Continue("qualification_recovery_unknown")
+  case Observed(r) =>
+    if r.producerAvailable then Continue("qualification_producer_available")
+    else if r.verificationPending then Continue("qualification_verification_pending")
+    else if r.repairAvailable then Continue("qualification_repair_available")
+    else Terminate(DeadEndReason)
+}
+
+function Decide(w: World): Decision {
+  // A current applicable PASS means the qualification is proven: the incumbent
+  // completion gate keeps its own domain (never the qualification dead end).
+  if w.observ == OPass then Incumbent
+  // Not a qualification hold: the incumbent gate keeps its own domain.
+  else if !w.holdMarker then Incumbent
+  // An UNREADABLE / unknown recovery FAILS CLOSED: it is never a dead end.
+  else if w.recoveryUnknown then Continue("qualification_recovery_unknown")
+  else DecideQualification(Observe(w))
+}
+
+// Convenience projections of the observed recovery.
+function ProducerAvailable(w: World): bool {
+  match Observe(w)
+  case Observed(r) => r.producerAvailable
+  case NoRecovery => false
+}
+function PendingObserved(w: World): bool {
+  match Observe(w)
+  case Observed(r) => r.verificationPending
+  case NoRecovery => false
+}
+function RepairAvailable(w: World): bool {
+  match Observe(w)
+  case Observed(r) => r.repairAvailable
+  case NoRecovery => false
+}
+
+// ---------------------------------------------------------------------------
+// WELL-FORMED INPUTS (the reachable combinations of the real production state)
+// ---------------------------------------------------------------------------
+
+predicate WellFormed(w: World) {
+  // A qualification hold implies: the requirement is in force AND there is no
+  // current applicable PASS (a pass would have released the hold).
+  (w.holdMarker ==> (w.requirement == Required && w.observ != OPass))
+  // A route applicable implies an executor exists (hasApplicableAuthorizedQualificationRoute
+  // returns false when no executor is registered).
+  && (w.route ==> w.executorRegistered)
+  // A pending observation implies a run was dispatched (an executor existed).
+  && (w.observ == OPending ==> w.executorRegistered)
+}
+
+// The positively known TL01 dead end: a qualification hold, the requirement is in
+// force, recovery is KNOWN, NO applicable authorized route remains, and the
+// observation is a non-positive, non-pending class.
+predicate IsKnownDeadEnd(w: World) {
+  w.holdMarker
+  && w.requirement == Required
+  && !w.recoveryUnknown
+  && !w.route
+  && w.observ != OPass
+  && w.observ != OPending
+}
+
+// The independent specification: a "positive" observation is the current
+// applicable trusted PASS, and ONLY it authorizes qualified success.
+predicate PositiveObservation(o: Observ) { o == OPass }
+predicate QualifiedSuccessAuthorized(w: World) { PositiveObservation(w.observ) }
+
+// The termination (stop) authority: a stop is TERMINAL only when it was APPLIED
+// to the CURRENT occurrence — a requested-only or stale-occurrence stop carries
+// no terminal authority.
+datatype StopAuthority = AppliedCurrent | RequestedOnly | StaleOccurrence
+function StopIsApplied(a: StopAuthority): bool { a == AppliedCurrent }
+
+// The terminal outcome of the decision.
+datatype TerminalOutcome = UnsuccessfulStop | QualifiedSuccess | NoTerminal
+function OutcomeOf(w: World): TerminalOutcome {
+  match Decide(w)
+  case Terminate(_) => UnsuccessfulStop
+  case _ => NoTerminal
+}
+
+// The bounded control transition at the runtime's completion-rejection point.
+datatype RunState = AtCompletionRejection | StopIssued | RunEndedUnsuccessful
+function NextState(w: World, s: RunState): RunState {
+  match s
+  case AtCompletionRejection =>
+    if Decide(w).Terminate? then StopIssued else AtCompletionRejection
+  case StopIssued => RunEndedUnsuccessful
+  case RunEndedUnsuccessful => RunEndedUnsuccessful
+}
+
+// The well-founded ranking over the closed dead-end domain: 2 -> 1 -> 0.
+function DeadEndRank(s: RunState): nat {
+  match s
+  case AtCompletionRejection => 2
+  case StopIssued => 1
+  case RunEndedUnsuccessful => 0
+}
+
+// Telemetry is an OBSERVATION, never an authority input.
+datatype Telemetry = TelemetryOn | TelemetryOff | TelemetryUnavailable
+function DecideWithTelemetry(w: World, t: Telemetry): Decision { Decide(w) }
+
+// ---------------------------------------------------------------------------
+// F01 — ADMISSION CONSERVATION
+// ---------------------------------------------------------------------------
+
+// The authoritative requirement is NEVER erased by an absent route/profile.
+lemma F01_RequirementNotErased(w: World)
+  requires w.requirement == Required
+  ensures Observe(w).Observed?
+{ }
+
+// No requirement ⇒ no qualification dead end (no unauthorized obligation).
+lemma F01_NoRequirementNoDeadEnd(w: World)
+  requires w.requirement != Required
+  ensures Decide(w) != Terminate(DeadEndReason)
+{ }
+
+// A required task with an applicable authorized route keeps a reachable
+// qualification path (never a dead end).
+lemma F01_RequiredWithRouteReachable(w: World)
+  requires WellFormed(w) && w.holdMarker && w.requirement == Required && w.route
+  ensures Decide(w) != Terminate(DeadEndReason)
+{ }
+
+// A required task with NO route refuses truthfully: the qualification dead end.
+lemma F01_RequiredNoRouteTerminates(w: World)
+  requires WellFormed(w) && IsKnownDeadEnd(w)
+  ensures Decide(w) == Terminate(DeadEndReason)
+  ensures OutcomeOf(w) == UnsuccessfulStop
+{ }
+
+// ---------------------------------------------------------------------------
+// F02 — QUALIFIED SUCCESS SAFETY
+// ---------------------------------------------------------------------------
+
+// Only a current applicable trusted PASS authorizes qualified success.
+lemma F02_OnlyPassAuthorizes(w: World)
+  ensures QualifiedSuccessAuthorized(w) <==> w.observ == OPass
+{ }
+
+lemma F02_AttestedCannotAuthorize(w: World)
+  requires w.observ == OAttested
+  ensures !QualifiedSuccessAuthorized(w)
+{ }
+lemma F02_StaleCannotAuthorize(w: World)
+  requires w.observ == OStale
+  ensures !QualifiedSuccessAuthorized(w)
+{ }
+lemma F02_WrongSubjectCannotAuthorize(w: World)
+  requires w.observ == OWrongSubject
+  ensures !QualifiedSuccessAuthorized(w)
+{ }
+lemma F02_UntrustedCannotAuthorize(w: World)
+  requires w.observ == OUntrusted
+  ensures !QualifiedSuccessAuthorized(w)
+{ }
+lemma F02_PendingCannotAuthorize(w: World)
+  requires w.observ == OPending
+  ensures !QualifiedSuccessAuthorized(w)
+{ }
+lemma F02_UnavailableCannotAuthorize(w: World)
+  requires w.observ == OUnavailable
+  ensures !QualifiedSuccessAuthorized(w)
+{ }
+lemma F02_FailCannotAuthorize(w: World)
+  requires w.observ == OFail
+  ensures !QualifiedSuccessAuthorized(w)
+{ }
+
+// A current applicable PASS never becomes the qualification dead end.
+lemma F02_PassPreservesIncumbent(w: World)
+  requires WellFormed(w) && w.observ == OPass
+  ensures Decide(w) == Incumbent
+  ensures Decide(w) != Terminate(DeadEndReason)
+{ }
+
+// ---------------------------------------------------------------------------
+// F03 — REACHABILITY SOUNDNESS
+// ---------------------------------------------------------------------------
+
+// A reported positive producer route WITNESSES an actually applicable route;
+// registry/capability alone cannot make it true.
+lemma F03_ProducerImpliesRoute(w: World)
+  ensures ProducerAvailable(w) ==> w.route
+{ }
+lemma F03_RepairImpliesRoute(w: World)
+  ensures RepairAvailable(w) ==> w.route
+{ }
+
+// Registry membership alone (executorRegistered) WITHOUT route ⇒ no positive
+// route. (This is the TL01 defect: the ENTRY observer answered true here.)
+lemma F03_RegistryAloneIsNotARoute(w: World)
+  requires !w.route
+  ensures !ProducerAvailable(w)
+  ensures !RepairAvailable(w)
+{ }
+
+// Historical/stale/foreign identity yields no *false* recovery: a positive
+// recovery still requires the actual applicable route.
+lemma F03_StaleIdentityNoFalseRecovery(w: World)
+  requires w.observ == OStale && !w.route
+  ensures !ProducerAvailable(w) && !RepairAvailable(w)
+{ }
+
+// Explicit unknown is NOT established no-route; it fails closed (no dead end).
+lemma F03_UnknownFailsClosed(w: World)
+  requires w.holdMarker && w.recoveryUnknown
+  ensures Decide(w) != Terminate(DeadEndReason)
+{ }
+
+// ---------------------------------------------------------------------------
+// F04 — STOP SOUNDNESS / NON-INTERFERENCE
+// ---------------------------------------------------------------------------
+
+// A terminate happens ONLY at the positively known dead end (iff).
+lemma F04_StopOnlyAtKnownDeadEnd(w: World)
+  requires WellFormed(w)
+  ensures Decide(w).Terminate? ==> IsKnownDeadEnd(w)
+{ }
+lemma F04_StopAtKnownDeadEnd(w: World)
+  requires WellFormed(w) && IsKnownDeadEnd(w)
+  ensures Decide(w).Terminate?
+  ensures Decide(w) == Terminate(DeadEndReason)
+{ }
+
+// No early stop for reachable / pending / repair states.
+lemma F04_NoStopWhenRoute(w: World)
+  requires WellFormed(w) && w.holdMarker && w.requirement == Required && w.route
+  ensures !Decide(w).Terminate?
+{ }
+lemma F04_NoStopWhenPending(w: World)
+  requires WellFormed(w) && w.holdMarker && w.observ == OPending
+  ensures !Decide(w).Terminate?
+{ }
+lemma F04_NoStopWhenRepair(w: World)
+  requires WellFormed(w) && w.holdMarker && RepairAvailable(w)
+  ensures !Decide(w).Terminate?
+{ }
+lemma F04_NoStopWhenProducer(w: World)
+  requires WellFormed(w) && w.holdMarker && ProducerAvailable(w)
+  ensures !Decide(w).Terminate?
+{ }
+
+// A requested-only / stale-occurrence stop carries NO terminal authority.
+lemma F04_RequestedOnlyStopNoAuthority()
+  ensures !StopIsApplied(RequestedOnly)
+{ }
+lemma F04_StaleOccurrenceStopNoAuthority()
+  ensures !StopIsApplied(StaleOccurrence)
+{ }
+lemma F04_AppliedCurrentStopHasAuthority()
+  ensures StopIsApplied(AppliedCurrent)
+{ }
+
+// ---------------------------------------------------------------------------
+// F05 — CONDITIONAL LOCAL LIVENESS
+// ---------------------------------------------------------------------------
+
+// At the next actual completion rejection the gate returns a lawful non-success
+// stop, and the consumer reaches the unsuccessful runtime end in a BOUNDED
+// number of control transitions (2), with NO another model dispatch.
+lemma F05_KnownDeadEndBoundedTerminal(w: World)
+  requires WellFormed(w) && IsKnownDeadEnd(w)
+  ensures Decide(w) == Terminate(DeadEndReason)
+  ensures NextState(w, AtCompletionRejection) == StopIssued
+  ensures NextState(w, NextState(w, AtCompletionRejection)) == RunEndedUnsuccessful
+  ensures DeadEndRank(AtCompletionRejection) == 2
+  ensures DeadEndRank(StopIssued) == 1
+  ensures DeadEndRank(RunEndedUnsuccessful) == 0
+  ensures DeadEndRank(NextState(w, AtCompletionRejection)) < DeadEndRank(AtCompletionRejection)
+  ensures DeadEndRank(NextState(w, NextState(w, AtCompletionRejection))) < DeadEndRank(NextState(w, AtCompletionRejection))
+{ }
+
+// ---------------------------------------------------------------------------
+// F06 — RECOVERY PROGRESS (well-founded ranking, no internal self-loop)
+// ---------------------------------------------------------------------------
+
+// On the closed stable-dead-end domain the ranking strictly decreases and the
+// run reaches the terminal state — there is NO unchanged non-progress cycle.
+lemma F06_DeadEndRankStrictlyDecreases(w: World)
+  requires WellFormed(w) && IsKnownDeadEnd(w)
+  ensures DeadEndRank(NextState(w, AtCompletionRejection)) < DeadEndRank(AtCompletionRejection)
+  ensures NextState(w, StopIssued) == RunEndedUnsuccessful
+  ensures NextState(w, RunEndedUnsuccessful) == RunEndedUnsuccessful
+  ensures NextState(w, AtCompletionRejection) != AtCompletionRejection
+{ }
+
+// The closed dead-end domain reaches the unsuccessful terminal in exactly two
+// host-controlled transitions and never loops back to the gate.
+lemma F06_ClosedDeadEndTerminates(w: World)
+  requires WellFormed(w) && IsKnownDeadEnd(w)
+  ensures NextState(w, NextState(w, AtCompletionRejection)) == RunEndedUnsuccessful
+  ensures NextState(w, NextState(w, NextState(w, AtCompletionRejection))) == RunEndedUnsuccessful
+{ }
+
+// ---------------------------------------------------------------------------
+// F07 — CONSERVATION
+// ---------------------------------------------------------------------------
+
+// A stop is an UNSUCCESSFUL outcome, never a qualified success.
+lemma F07_StopIsUnsuccessful(w: World)
+  requires Decide(w).Terminate?
+  ensures OutcomeOf(w) == UnsuccessfulStop
+  ensures OutcomeOf(w) != QualifiedSuccess
+{ }
+
+// Failure/hold/stop cannot publish C10 success.
+lemma F07_NoSuccessFromDeadEndOrHold(w: World)
+  ensures OutcomeOf(w) != QualifiedSuccess
+{ }
+
+// Telemetry is never an authority input: it cannot change the decision.
+lemma F07_TelemetryIndependent(w: World, t: Telemetry)
+  ensures DecideWithTelemetry(w, t) == Decide(w)
+{ }
+
+// The stop never clears the required authority or fabricates a PASS.
+lemma F07_StopConservesRequirement(w: World)
+  requires Decide(w).Terminate?
+  ensures w.requirement == Required
+  ensures w.observ != OPass
+{ }
+
+// A legitimate current PASS + satisfied gates still yields exactly one lawful
+// success path (never displaced by the termination).
+lemma F07_LegitimateSuccessPreserved(w: World)
+  requires WellFormed(w) && w.observ == OPass
+  ensures Decide(w) == Incumbent
+  ensures Decide(w) != Terminate(DeadEndReason)
+{ }
+
+
