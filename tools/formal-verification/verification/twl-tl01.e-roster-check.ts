@@ -45,9 +45,12 @@ function parseRows(text: string, prefix: string): { rows: Map<string, Row>; tota
 	for (const raw of text.split("\n")) {
 		const line = raw.trim()
 		if (line.length === 0) continue
-		if (line.includes("_TOTAL=")) {
-			const m = /_TOTAL=(\d+)$/.exec(line)
-			if (m) total = Number(m[1])
+		// ACT-CLINEMM-TWL-TL01-C2 (W3): the oracle stream now carries a SECOND
+		// block (TL01C2 admission rows). The denominator must bind to THIS
+		// prefix's own total line — a bare `_TOTAL=` match let TL01C2_TOTAL=64
+		// overwrite TL01_TOTAL=288 and reported ORACLE_DENOMINATOR:64.
+		if (line.startsWith(`${prefix}_TOTAL=`)) {
+			total = Number(line.slice(`${prefix}_TOTAL=`.length))
 			continue
 		}
 		if (!line.startsWith(`${prefix}|`)) continue
