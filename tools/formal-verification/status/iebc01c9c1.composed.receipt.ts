@@ -381,6 +381,12 @@ function continueIebc01C9Parse(
 	if (dafnyVersion !== null) recordedTools.dafny = dafnyVersion;
 	if (z3Version !== null) {
 		recordedTools.z3 = z3Version;
+		// C9-C2: the shared toolchain evaluator reads the established solver
+		// identity from `solver_version` / `z3_version`; recording it only as `z3`
+		// left the solver component INCOMPLETE (TOOLCHAIN_IDENTITY_INCOMPLETE,
+		// observed on the actual acceptance of the C9-C2 candidate) even though
+		// the receipt itself already pins z3 to 4.16.0 above.
+		recordedTools.z3_version = z3Version;
 		recordedTools.solver_kind = "z3";
 	}
 	if (nodeVersion !== null) recordedTools.node = nodeVersion;
