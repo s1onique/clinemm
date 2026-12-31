@@ -983,6 +983,18 @@ lemma F06_UnobservedCannotBeReady(bindingId: string, projection: seq<string>, cw
 {
 }
 
+// F06-e: NON-VACUITY (positive) — a SUCCESSFULLY resolved selection still
+// confers no authority: the granted set is unchanged after a resolved binding.
+lemma F06_Positive_ResolvedSelectionGrantsNothing(g: set<string>, dirs: seq<string>,
+                                                   available: set<(string, string)>,
+                                                   ident: map<(string, string), string>,
+                                                   reqs: seq<TdiReq>)
+  requires TdiIsResolved(TdiCompose(TdiSelected(dirs, reqs), available, ident))
+  ensures TdiGrantsAfter(g, TdiCompose(TdiSelected(dirs, reqs), available, ident)) == g
+{
+  F4_NoAuthorityGranted(g, TdiCompose(TdiSelected(dirs, reqs), available, ident));
+}
+
 // ---------------------------------------------------------------------------
 // F01..F06 COMPOSITION SUMMARY — the whole successor conjunction in one place
 // ---------------------------------------------------------------------------

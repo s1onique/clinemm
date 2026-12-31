@@ -54,6 +54,49 @@ method EmitReadiness(key: string, res: TdiOutcome, p: TdiPrepared, currentGenera
   print "TDI01_ROW|", key, "|origin=model_only|readiness=", ReadinessName(v), "\n";
 }
 
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-TDI-01-C1 — SUCCESSOR (F01..F06) ORACLE ROWS
+// ---------------------------------------------------------------------------
+// These rows exercise the SUCCESSOR contract: exact identity, nonempty
+// inventory, freshness and parity. The predecessor rows above are kept so the
+// superseded semantics stay visible and are not silently replaced.
+
+function ComposeName(o: TdiOutcome): string {
+  match o
+    case TdiResolved(b, p) => "RESOLVED"
+    case TdiUnavailable(reason) => "UNAVAILABLE:" + reason
+}
+
+function ParityName(host: TdiRoute, managed: TdiRoute): string {
+  if TdiParity(host, managed) then "PARITY" else "NO_PARITY"
+}
+
+method EmitComposeC1(key: string, sel: TdiSelection, available: set<(string, string)>,
+                     ident: map<(string, string), string>)
+{
+  var o := TdiCompose(sel, available, ident);
+  print "TDI01_ROW|", key, "|origin=model_only|compose=", ComposeName(o), "\n";
+}
+
+method EmitResolveC1(key: string, dirs: seq<string>, available: set<(string, string)>,
+                     ident: map<(string, string), string>, reqs: seq<TdiReq>)
+{
+  var o := TdiResolveC1(dirs, available, ident, reqs);
+  print "TDI01_ROW|", key, "|origin=model_only|resolution=", ResolutionName(o), "\n";
+}
+
+method EmitReadinessC1(key: string, res: TdiOutcome, p: TdiPrepared, currentGeneration: int,
+                       observed: bool, b: TdiBound, rev: string, sigs: seq<string>)
+{
+  var v := TdiReadinessC1(res, p, currentGeneration, observed, b, rev, sigs);
+  print "TDI01_ROW|", key, "|origin=model_only|readiness=", ReadinessName(v), "\n";
+}
+
+method EmitParity(key: string, host: TdiRoute, managed: TdiRoute)
+{
+  print "TDI01_ROW|", key, "|origin=model_only|parity=", ParityName(host, managed), "\n";
+}
+
 method Main()
 {
   var reqs: seq<string> := ["node"];
@@ -105,4 +148,55 @@ method Main()
   var wrong := TdiMaterializeWrongOrder(allowList, baseline, ambient, proj);
   print "TDI01_ROW|ENV-WRONG-ORDER-LOSES-BINDING|origin=model_only|pathIsProjection=",
         if wrong[TdiPathKey] == TdiJoined(proj) then "true" else "false", "\n";
+
+  // =========================================================================
+  // C1 SUCCESSOR ROWS — F01..F06
+  // =========================================================================
+  var pin := "v22.11.0";
+  var otherPin := "v9.9.9";
+  var availOne: set<(string, string)> := {("/admitted/bin", "node")};
+  var identOk: map<(string, string), string> := map[("/admitted/bin", "node") := pin];
+  var identWrong: map<(string, string), string> := map[("/admitted/bin", "node") := otherPin];
+  var pinned: seq<TdiReq> := [TdiReq("node", pin)];
+  var unpinned: seq<TdiReq> := [TdiReq("node", "")];
+  var noReq: seq<TdiReq> := [];
+
+  // ---- F01 composition ----------------------------------------------------
+  EmitComposeC1("C01-ABSENT-SELECTION", TdiNoSelection, availOne, identOk);
+  EmitComposeC1("C01-CONFIGURED-RESOLVED", TdiSelected(proj, pinned), availOne, identOk);
+  EmitComposeC1("C01-CONFIGURED-UNAVAILABLE", TdiSelected(proj, noReq), availOne, identOk);
+
+  // ---- F02 exact identity -------------------------------------------------
+  EmitResolveC1("C02-PINNED-MATCH", proj, availOne, identOk, pinned);
+  EmitResolveC1("C02-WRONG-IDENTITY", proj, availOne, identWrong, pinned);
+  EmitResolveC1("C02-EMPTY-INVENTORY", proj, availOne, identOk, noReq);
+  EmitResolveC1("C02-EMPTY-PROJECTION", [], availOne, identOk, pinned);
+  EmitResolveC1("C02-MISSING", proj, {}, identOk, pinned);
+  EmitResolveC1("C02-AMBIGUOUS", ["/admitted/a", "/admitted/b"],
+                {("/admitted/a", "node"), ("/admitted/b", "node")},
+                map[("/admitted/a", "node") := pin, ("/admitted/b", "node") := pin], pinned);
+  EmitResolveC1("C02-UNPINNED-LEGACY", proj, availOne, identWrong, unpinned);
+
+  // ---- F03 freshness / readiness -----------------------------------------
+  var bSame := TdiBound("cfg:r1", ["sig1"]);
+  var bOtherRev := TdiBound("cfg:r2", ["sig1"]);
+  var bOtherSig := TdiBound("cfg:r1", ["sig2"]);
+  var pp := TdiPrepare("tb", proj, cwd, 7);
+  EmitReadinessC1("C04-UNCHANGED-READY", TdiResolved("tb", proj), pp, 7, true,
+                  bSame, "cfg:r1", ["sig1"]);
+  EmitReadinessC1("C04-CHANGED-REVISION-NOT-READY", TdiResolved("tb", proj), pp, 7, true,
+                  bOtherRev, "cfg:r1", ["sig1"]);
+  EmitReadinessC1("C04-CHANGED-IDENTITY-NOT-READY", TdiResolved("tb", proj), pp, 7, true,
+                  bOtherSig, "cfg:r1", ["sig1"]);
+  EmitReadinessC1("C04-STALE-GENERATION-NOT-READY", TdiResolved("tb", proj), pp, 8, true,
+                  bSame, "cfg:r1", ["sig1"]);
+  EmitReadinessC1("C04-UNOBSERVED-NOT-READY", TdiResolved("tb", proj), pp, 7, false,
+                  bSame, "cfg:r1", ["sig1"]);
+  EmitReadinessC1("C06-UNAVAILABLE-ALWAYS-KNOWN", TdiUnavailable("tool_missing"), pp, 7, true,
+                  bSame, "cfg:r1", ["sig1"]);
+
+  // ---- F04 parity ---------------------------------------------------------
+  EmitParity("C05-SAME-IDENTITY-PARITY", TdiRoute(true, pin), TdiRoute(true, pin));
+  EmitParity("C05-HOST-ONLY-NO-PARITY", TdiRoute(true, pin), TdiRoute(false, ""));
+  EmitParity("C05-DIFFERENT-IDENTITY-NO-PARITY", TdiRoute(true, pin), TdiRoute(true, otherPin));
 }
