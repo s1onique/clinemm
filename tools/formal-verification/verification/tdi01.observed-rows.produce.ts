@@ -54,10 +54,13 @@ try {
 		resolution: unique.resolve().kind === "resolved" ? "RESOLVED" : "UNEXPECTED",
 	})
 
-	const emptyReq = createHostToolchainBindingProvider({ pathProjection: [admitted], required: [] })
-	emit("RES-EMPTY-REQUIREMENTS", {
-		resolution: emptyReq.resolve().kind === "resolved" ? "RESOLVED" : "UNEXPECTED",
-	})
+	// SUPERSEDED (P0.2 / R02): the predecessor row RES-EMPTY-REQUIREMENTS recorded
+	// "an EMPTY required inventory resolves" — the very defect this ACT repaired.
+	// Production now fails closed, so the predecessor key is intentionally NO
+	// LONGER emitted and is replaced by the successor key C02-EMPTY-INVENTORY
+	// (emitted in the C1 block below). The comparator enforces the supersession
+	// EXPLICITLY rather than silently dropping the row.
+
 
 	const missing = createHostToolchainBindingProvider({ pathProjection: [admittedB], required: [{ tool: "node" }] })
 	const missingRes = missing.resolve()
@@ -118,6 +121,52 @@ try {
 	})
 	const legacy = materializeEnvironment({ mode: "sanitized", allow: allowList }, { parentEnv })
 	emit("ENV-LEGACY-AMBIENT-PATH", { pathIsAmbient: legacy.PATH === "/ambient/bin" ? "true" : "false" })
+
+	// --- C1 SUCCESSOR rows (REAL provider, REAL ephemeral fixture) ----------
+	// These are the production counterparts of the successor oracle rows added
+	// to tdi01.correspondence-harness.dfy. Each drives the real
+	// createHostToolchainBindingProvider over the real filesystem fixture.
+	const reqPinned = [{ tool: "node", expectedVersion: "v22.11.0" }]
+	const resolveOf = (p: ReturnType<typeof createHostToolchainBindingProvider>): string => {
+		const r = p.resolve()
+		return r.kind === "resolved" ? "RESOLVED" : `UNAVAILABLE:${reasonBase(r.reason)}`
+	}
+
+	// C01 composition — a CONFIGURED selection reaches the provider decision
+	emit("C01-CONFIGURED-RESOLVED", {
+		compose: resolveOf(
+			createHostToolchainBindingProvider({ pathProjection: [admitted], required: reqPinned }),
+		),
+	})
+	emit("C01-CONFIGURED-UNAVAILABLE", {
+		compose: resolveOf(createHostToolchainBindingProvider({ pathProjection: [admitted], required: [] })),
+	})
+
+	// C02 exact identity
+	emit("C02-PINNED-MATCH", {
+		resolution: resolveOf(
+			createHostToolchainBindingProvider({ pathProjection: [admitted], required: reqPinned }),
+		),
+	})
+	emit("C02-WRONG-IDENTITY", {
+		resolution: resolveOf(
+			createHostToolchainBindingProvider({ pathProjection: [admittedB], required: reqPinned }),
+		),
+	})
+	emit("C02-EMPTY-INVENTORY", {
+		resolution: resolveOf(createHostToolchainBindingProvider({ pathProjection: [admitted], required: [] })),
+	})
+	emit("C02-EMPTY-PROJECTION", {
+		resolution: resolveOf(createHostToolchainBindingProvider({ pathProjection: [], required: reqPinned })),
+	})
+	emit("C02-UNPINNED-LEGACY", {
+		resolution: resolveOf(
+			createHostToolchainBindingProvider({
+				pathProjection: [admittedB],
+				required: [{ tool: "node" }],
+			}),
+		),
+	})
 
 	const text = `${rows.join("\n")}\n`
 	if (outFile !== undefined) writeFileSync(outFile, text, "utf8")

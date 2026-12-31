@@ -29,14 +29,34 @@ const OBS_PREFIX = "TDI01_OBS|"
 /** Keys the production receiving path ACTUALLY observed. */
 const REQUIRED_OBSERVED_KEYS = [
 	"RES-UNIQUE",
-	"RES-EMPTY-REQUIREMENTS",
 	"RES-MISSING",
 	"RES-AMBIGUOUS",
 	"RES-FOREIGN-DIR-DOES-NOT-RESOLVE",
 	"ENV-PROJECTION-WINS",
 	"ENV-NO-AMBIENT-SECRET",
 	"ENV-LEGACY-AMBIENT-PATH",
+	// --- C1 successor keys (ACT-CLINEMM-TDI-01-C1 P0.2 / P0.3 repair) ------
+	"C01-CONFIGURED-RESOLVED",
+	"C01-CONFIGURED-UNAVAILABLE",
+	"C02-PINNED-MATCH",
+	"C02-WRONG-IDENTITY",
+	"C02-EMPTY-INVENTORY",
+	"C02-EMPTY-PROJECTION",
+	"C02-UNPINNED-LEGACY",
 ] as const
+
+/**
+ * SUPERSEDED predecessor keys, each with its EXPLICIT replacement.
+ *
+ * RES-EMPTY-REQUIREMENTS recorded the P0.2/R02 defect ("an empty required
+ * inventory resolves"). The repair makes production fail closed, so the
+ * predecessor key is retired and replaced by C02-EMPTY-INVENTORY. Supersession
+ * must be DECLARED, never silently dropped: the comparator rejects a run where
+ * the retired key is still observed OR its declared replacement is absent.
+ */
+const SUPERSEDED_OBSERVED_KEYS: Record<string, string> = {
+	"RES-EMPTY-REQUIREMENTS": "C02-EMPTY-INVENTORY",
+}
 
 interface Row {
 	key: string
@@ -102,6 +122,17 @@ function compare(oracleText: string, observedText: string): Analysis {
 	// every observed key must be one the model oracle also knows
 	for (const k of obsByKey.keys()) {
 		if (!oracleByKey.has(k)) failures.push(`extra-observed: ${k}`)
+	}
+
+	// SUPERSESSION must be EXPLICIT. A retired predecessor key must NOT still be
+	// observed, and its declared successor replacement MUST be observed.
+	for (const [retiredKey, replacementKey] of Object.entries(SUPERSEDED_OBSERVED_KEYS)) {
+		if (obsByKey.has(retiredKey)) {
+			failures.push(`superseded-still-observed: ${retiredKey} (replaced by ${replacementKey})`)
+		}
+		if (!obsByKey.has(replacementKey)) {
+			failures.push(`superseded-replacement-missing: ${replacementKey}`)
+		}
 	}
 
 	let matched = 0
@@ -224,6 +255,40 @@ const controls: Control[] = [
 	{
 		name: "observed-row-claims-model",
 		observed: flip(observedText, OBS_PREFIX, "RES-UNIQUE", "origin=production_observed", "origin=model_only"),
+	},
+	// --- C1 mandatory comparator negatives (W4) ---------------------------
+	// 1. duplicate FIELD inside a single observed row (not a duplicate key)
+	{
+		name: "duplicate-field",
+		observed: flip(
+			observedText,
+			OBS_PREFIX,
+			"C02-PINNED-MATCH",
+			"|resolution=RESOLVED",
+			"|resolution=RESOLVED|resolution=RESOLVED",
+		),
+	},
+	// 2. STALE binding / wrong context: re-accepting an old success where the
+	//    repaired production now fails closed (empty inventory must NOT resolve)
+	{
+		name: "stale-success-accepted",
+		observed: flip(
+			observedText,
+			OBS_PREFIX,
+			"C02-EMPTY-INVENTORY",
+			"UNAVAILABLE:toolchain_required_inventory_empty",
+			"RESOLVED",
+		),
+	},
+	// 3. SUPERSEDED predecessor key re-emitted (retired row resurrected)
+	{
+		name: "superseded-key-resurrected",
+		observed: `${observedText}TDI01_OBS|RES-EMPTY-REQUIREMENTS|origin=production_observed|resolution=RESOLVED\n`,
+	},
+	// 4. SUPERSEDED replacement missing (successor key dropped)
+	{
+		name: "superseded-replacement-dropped",
+		observed: dropKey(observedText, OBS_PREFIX, "C02-EMPTY-INVENTORY"),
 	},
 ]
 
