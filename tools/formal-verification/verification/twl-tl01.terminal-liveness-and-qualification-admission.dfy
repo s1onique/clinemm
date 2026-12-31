@@ -496,3 +496,135 @@ lemma W_StaleNoRoute()
 { }
 
 
+// ---------------------------------------------------------------------------
+// ADMISSION (TL01-C1 / C2) — the FRESH start-seam admission decision.
+//
+// EXTENDED for C2: the fresh-versus-restore distinction, the authoritative
+// requirement input, and the ACTUAL route-establishment facts the production
+// seam evaluates (session-host.ts: `freshQualificationRouteEstablishable`).
+// Nothing here is a hand-fed Boolean route=true: a route exists only when the
+// executor, the authorized workspace root AND one authorization channel are all
+// present. No `assume`, no `{:axiom}`, no `verify false`.
+// ---------------------------------------------------------------------------
+
+// The occurrence kind the start seam is serving for this activation.
+datatype Occurrence = Fresh | Restore
+
+// The trusted host composition facts of THIS activation, exactly as the
+// production seam observes them.
+datatype RouteFacts = RouteFacts(
+  executorPresent: bool,          // input.qualificationExecutor !== undefined
+  workspaceAuthorized: bool,      // input.workspaceRoots?.[0] !== undefined
+  demonstrationAuthorized: bool,  // capability available AND dedicated experimental profile
+  localContractAuthorized: bool)  // host-authorized local check contract declared
+
+// The admission decision the production seam produces.
+datatype Admission = Admitted | RefusedFreshUnroutable
+
+// The exact typed refusal reason recorded at the attachment requirement.
+const FreshUnroutableReason: string := "executable_qualification_required_without_applicable_authorized_route"
+
+// ACTUAL route establishment: every fact is read, none is assumed.
+function RouteEstablishable(f: RouteFacts): bool {
+  f.executorPresent && f.workspaceAuthorized &&
+    (f.demonstrationAuthorized || f.localContractAuthorized)
+}
+
+// The admission decision (A1).
+function Admit(o: Occurrence, r: Requirement, f: RouteFacts): Admission {
+  if o == Fresh && r == Required && !RouteEstablishable(f)
+  then RefusedFreshUnroutable
+  else Admitted
+}
+
+// The requirement is CONSERVED across the decision (never erased or downgraded).
+function RequirementAfter(r: Requirement, a: Admission): Requirement { r }
+
+// The dispatch stage: a refusal terminates BEFORE any ordinary round (A1/F05).
+datatype AdmissionStage = RefusedBeforeDispatch | Dispatched
+function StageAfter(o: Occurrence, r: Requirement, f: RouteFacts): AdmissionStage {
+  if Admit(o, r, f) == RefusedFreshUnroutable then RefusedBeforeDispatch else Dispatched
+}
+
+// --- F01 admission conservation -------------------------------------------
+
+lemma F01C2_FreshRequiredNoRouteRefused(o: Occurrence, r: Requirement, f: RouteFacts)
+  requires o == Fresh && r == Required && !RouteEstablishable(f)
+  ensures Admit(o, r, f) == RefusedFreshUnroutable
+{ }
+
+lemma F01C2_LawfulRouteAdmits(o: Occurrence, r: Requirement, f: RouteFacts)
+  requires RouteEstablishable(f)
+  ensures Admit(o, r, f) == Admitted
+{ }
+
+lemma F01C2_RestoreNotFalselyRefused(f: RouteFacts)
+  requires true
+  ensures Admit(Restore, Required, f) == Admitted
+{ }
+
+lemma F01C2_NoRequirementAdmitted(o: Occurrence, f: RouteFacts)
+  requires true
+  ensures Admit(o, NotRequired, f) == Admitted
+{ }
+
+lemma F01C2_RefusalConservesRequirement(f: RouteFacts)
+  ensures RequirementAfter(Required, Admit(Fresh, Required, f)) == Required
+{ }
+
+// --- F03 reachability soundness (no route from capability alone) ----------
+
+lemma F03C2_RegistryAloneIsNotARoute(f: RouteFacts)
+  requires !f.executorPresent || !f.workspaceAuthorized
+  ensures !RouteEstablishable(f)
+{ }
+
+lemma F03C2_NoAuthorizationChannelIsNotARoute(f: RouteFacts)
+  requires !f.demonstrationAuthorized && !f.localContractAuthorized
+  ensures !RouteEstablishable(f)
+{ }
+
+lemma F03C2_DemonstrationRequiresExecutorAndWorkspace(f: RouteFacts)
+  requires RouteEstablishable(f) && f.demonstrationAuthorized
+  ensures f.executorPresent && f.workspaceAuthorized
+{ }
+
+lemma F03C2_LocalContractRequiresExecutorAndWorkspace(f: RouteFacts)
+  requires RouteEstablishable(f) && f.localContractAuthorized
+  ensures f.executorPresent && f.workspaceAuthorized
+{ }
+
+// --- F05 fresh refusal terminates admission before dispatch ---------------
+
+lemma F05C2_FreshRefusalStopsBeforeDispatch(f: RouteFacts)
+  requires !RouteEstablishable(f)
+  ensures StageAfter(Fresh, Required, f) == RefusedBeforeDispatch
+{ }
+
+lemma F05C2_LawfulRouteReachesDispatch(f: RouteFacts)
+  requires RouteEstablishable(f)
+  ensures StageAfter(Fresh, Required, f) == Dispatched
+{ }
+
+// --- concrete inhabited worlds (non-vacuous) ------------------------------
+
+lemma W_FreshNoRouteRefused()
+  ensures Admit(Fresh, Required, RouteFacts(false, false, false, false)) == RefusedFreshUnroutable
+{ }
+
+lemma W_FreshDemonstrationAdmitted()
+  ensures Admit(Fresh, Required, RouteFacts(true, true, true, false)) == Admitted
+  ensures StageAfter(Fresh, Required, RouteFacts(true, true, true, false)) == Dispatched
+{ }
+
+lemma W_FreshLocalContractAdmitted()
+  ensures Admit(Fresh, Required, RouteFacts(true, true, false, true)) == Admitted
+{ }
+
+lemma W_FreshRegistryOnlyRefused()
+  ensures Admit(Fresh, Required, RouteFacts(true, true, false, false)) == RefusedFreshUnroutable
+{ }
+
+lemma W_RestoreWithoutRouteAdmitted()
+  ensures Admit(Restore, Required, RouteFacts(true, true, false, false)) == Admitted
+{ }

@@ -86,4 +86,67 @@ method Main() {
   }
   print "TL01_TOTAL=", count, "\n";
   print "TL01_ROWS_END\n";
+  AdmissionRows();
+}
+
+// ---------------------------------------------------------------------------
+// C2 — the FRESH-vs-RESTORE admission domain (2 x 2 x 2 x 2 x 2 x 2 = 64 rows)
+// ---------------------------------------------------------------------------
+
+function OccTag(o: Occurrence): string {
+  match o
+  case Fresh => "fresh"
+  case Restore => "restore"
+}
+function AdmissionTag(a: Admission): string {
+  match a
+  case Admitted => "admitted"
+  case RefusedFreshUnroutable => "refused_fresh_unroutable"
+}
+function StageTag(s: AdmissionStage): string {
+  match s
+  case RefusedBeforeDispatch => "refused_before_dispatch"
+  case Dispatched => "dispatched"
+}
+function AdmissionRowKey(o: Occurrence, r: Requirement, f: RouteFacts): string {
+  "occ=" + OccTag(o) +
+  ";req=" + ReqTag(r) +
+  ";exec=" + BoolTag(f.executorPresent) +
+  ";ws=" + BoolTag(f.workspaceAuthorized) +
+  ";demo=" + BoolTag(f.demonstrationAuthorized) +
+  ";local=" + BoolTag(f.localContractAuthorized)
+}
+function AdmissionReason(o: Occurrence, r: Requirement, f: RouteFacts): string {
+  if Admit(o, r, f) == RefusedFreshUnroutable then FreshUnroutableReason else ""
+}
+
+method AdmissionRows() {
+  var bools: seq<bool> := [false, true];
+  var occs: seq<Occurrence> := [Fresh, Restore];
+  var reqs: seq<Requirement> := [Required, NotRequired];
+  var count := 0;
+  print "TL01C2_ROWS_BEGIN\n";
+  for a := 0 to |occs| {
+    for b := 0 to |reqs| {
+      for c := 0 to |bools| {
+        for d := 0 to |bools| {
+          for e := 0 to |bools| {
+            for g := 0 to |bools| {
+              var f := RouteFacts(bools[c], bools[d], bools[e], bools[g]);
+              var adm := Admit(occs[a], reqs[b], f);
+              print "TL01C2|", AdmissionRowKey(occs[a], reqs[b], f),
+                "|route=", BoolTag(RouteEstablishable(f)),
+                "|admission=", AdmissionTag(adm),
+                "|stage=", StageTag(StageAfter(occs[a], reqs[b], f)),
+                "|reason=", AdmissionReason(occs[a], reqs[b], f),
+                "|requirement_after=", ReqTag(RequirementAfter(reqs[b], adm)), "\n";
+              count := count + 1;
+            }
+          }
+        }
+      }
+    }
+  }
+  print "TL01C2_TOTAL=", count, "\n";
+  print "TL01C2_ROWS_END\n";
 }
