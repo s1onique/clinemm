@@ -1,0 +1,113 @@
+{
+  "schema": "TDI01C3_COMPOSED_PROOF_RECEIPT",
+  "schemaVersion": "1.0.0",
+  "subjectId": "tdi01c3.trusted-toolchain-dependency-injection",
+  "scope": "TDI01C3_TRUSTED_TOOLCHAIN_DEPENDENCY_INJECTION_COMPOSED_QUALIFICATION",
+  "executionOwnerAct": "ACT-CLINEMM-TDI-01-C3-PRODUCTION-COMPOSITION-AND-NATIVE-QUALIFICATION-CLOSURE-01",
+  "executionSubject": {
+    "commit": "e52b5abfb319c97eefb223f8c7f5dc811f85d01e",
+    "tree": "36e350090871d20170d9795b88c4c6b1da2ca183"
+  },
+  "invocationRoot": ".factory/evidence/ACT-CLINEMM-TDI-01-C3-PRODUCTION-COMPOSITION-AND-NATIVE-QUALIFICATION-CLOSURE-01/invocation-e52b5abfb319",
+  "phases": [
+    {
+      "id": "MODEL_VERIFY",
+      "exit": 0,
+      "detail": "126 verified, 0 errors"
+    },
+    {
+      "id": "MODEL_AUDIT",
+      "exit": 0,
+      "detail": "model:exit=0,findings=0 harness:exit=0,findings=0"
+    },
+    {
+      "id": "CORRESPONDENCE",
+      "exit": 0,
+      "detail": "oracleExit=0 oracleRows=78 producerExit=0 observedRows=52 comparatorExit=0 pass=true"
+    },
+    {
+      "id": "MUTANTS",
+      "exit": 0,
+      "detail": "exit=0 modelKills=15/15 productionKills=15/15 allKilled=true hashesRestored=true"
+    }
+  ],
+  "finalPhaseId": "FINAL_COMPOSED_QUALIFICATION",
+  "finalPhase": {
+    "id": "FINAL_COMPOSED_QUALIFICATION",
+    "exit": 0
+  },
+  "verdict": "PASS",
+  "recordedInputs": {
+    "tools/formal-verification/verification/tdi01.toolchain-dependency-injection.dfy": "c5caab7a3398bd43eadcf1dbe046c04d60f1e59ac6adb8251794d21e8655c636",
+    "tools/formal-verification/verification/tdi01.correspondence-harness.dfy": "d137515baf886528e9a3569283b07f9d050843d12b05c453f2f5fd3a606c8833",
+    "tools/formal-verification/verification/tdi01.observed-rows.produce.ts": "33339de3d438779a833e2ffa6d9714bb2a22523a176e5f3d105d535186063156",
+    "tools/formal-verification/verification/tdi01.correspondence-check.ts": "bffe698856d717d743783b65adb287ebbfdc218758d0d968af11bb276cb0530b",
+    "tools/formal-verification/verification/tdi01c3.mutants.ts": "b77f61efc33def7cb04168ae3a2a12785aba2174ede1a39e5c5949ea665528a3",
+    "tools/formal-verification/verification/tdi01c1.mutants.ts": "0c38b334cbf6f1573c8aaab1117b928704e53a19140d39e6c269da23948fbf78",
+    "tools/formal-verification/verification/tdi01.c3-mutant-register.md": "0909ff1c77541d336ffe68104123ded562801a5e174a2cc733b17c712e5887d0",
+    "tools/formal-verification/verification/tdi01c3.composed.roster.ts": "3e312f5a97b9768f94d17d5d2bbaf5285b9cc0bd18f47d5148c50a41c7029213",
+    "tools/formal-verification/verification/tdi01c3.composed.campaign.ts": "468233d59b43480db8e212637bf49ba104dc9765b3c306d3309789945cf5894b",
+    "tools/formal-verification/status/tdi01c3.composed.receipt.ts": "6a50262cecdfcaa4b6ff9a532a2f8e8e8d57774bee8317330e22c7480a91bfcd",
+    "tools/formal-verification/status/composed-proof-family.ts": "15dd4deddbda80e4df433ec73a2d9aa909dc32f9fba3ae636313a4965f2d81a3",
+    "tools/formal-verification/status/registrations.ts": "9420e60271c4c5188e4ed46dcad1321c8c07870f0247cc94735bf0df361df22e",
+    "tools/formal-verification/flake.lock": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8",
+    "tools/formal-verification/flake.nix": "45dc9b93ea5c1a9abcadb8c9fe4a9ed8d1c6812c495e5329906d61955c65505b",
+    "tools/formal-verification/package.json": "bc4941ed93b4556f8a255c25e9116ca00c9290b6888ce1a29fab1063c5776df6",
+    "apps/vscode/src/sdk/toolchain-dependency-binding.ts": "fafb8a6f0db1294892a5a11f4b5785d861c16798324af95621548d4d2c0aec87",
+    "apps/vscode/src/sdk/trusted-toolchain-configuration.ts": "236d0f16a9e3706db832f0b82c0b577d7a117a177b4df038f9dbe11a1e469260",
+    "apps/vscode/src/sdk/execution-context-binding.ts": "0667fcef74a61fef2f42ac0112e02a28e26a1e67aa5ce307b5b6ff1d1360884b",
+    "apps/vscode/src/sdk/toolchain-readiness-diagnostic.ts": "56eb2db2d6b88d671dc5c692481bb81dd585f1e3279ae4ac08a49f1e91f61d76",
+    "apps/vscode/src/sdk/toolchain-readiness-observation-provider.ts": "2a411ee5901d527827732a505ba694a59cf29b12e2f0719a486808261b8b1112",
+    "apps/vscode/src/sdk/toolchain-verification-producer.ts": "3e6e95b4acca1c8a21a41bf10005626879d82b0a8f111a55d4d9366c8c481886",
+    "apps/vscode/src/sdk/vscode-session-host.ts": "87b60a12edec5b277dcac07040c6279b22cb6ffa39578bdd3261d992fd53bea5",
+    "apps/vscode/src/sdk/SdkController.ts": "731726b980154211c0df22d0de2ce59ced405fbf92b185e514208fa4eae00090",
+    "apps/vscode/src/sdk/sdk-session-lifecycle.ts": "a73f7587f8c552fb3b1767920b1bbca2f2c25794f1d0c0e861b7daf498b19665",
+    "apps/vscode/src/sdk/command-job-manager.ts": "05b389fad2a660436d640e41915c87b30dd97dee800e5978140fc92287699f47",
+    "apps/vscode/src/sdk/vscode-runtime-builder.ts": "3dd78b9b4ebd1b698e1ec96e6545dd68034c21a9ad993035d32fd57f7736ff99",
+    "apps/vscode/src/sdk/vscode-run-commands-tool.ts": "72878a15dece3d3a6eda4c8409fe0d6bbd7d20a5d37efa85c9d43be45f6a3c6a",
+    "apps/vscode/src/sdk/sandbox-policy.ts": "267fecb5e84eaf9fa8a2091a2b7a2914865ccaa71e6e7d9fbf46d50110bdf312",
+    "sdk/packages/core/src/runtime/sandbox/environment.ts": "0971285dbacd48ee12bdfb5a169b4bf9c7b6dd7ab51c70fc20fce133d9822e10",
+    "sdk/packages/core/src/runtime/sandbox/types.ts": "c56afff8dcc8124131f11fc0f8bbd19b5c0108b550619f3d89ae33be21ead8f6",
+    "sdk/packages/core/src/runtime/sandbox/macos/seatbelt-backend.ts": "d3c6d5100e597dd0f5925097a0ee3b4078ad4f8df2d7cef2cb69b7090d949806",
+    "apps/vscode/src/sdk/tdi01.deterministic-toolchain-injection.witness.test.ts": "d818f739ff0101d3ea42ad3636e32e8dfb138724d556f4e734a0bd29160527bd",
+    "apps/vscode/src/sdk/__tests__/tdi01c1.production-composition-and-identity.witness.test.ts": "e8610b11adf6a5607cd10f27e30562a325de15cf211b25a172172db9977ae30c",
+    "apps/vscode/src/sdk/__tests__/tdi01c2.composition-shared-binding.witness.test.ts": "ece257a9c88ebc12a5477e37d5ddff96c5be97a2ca4e24d3f0b541fe188204fb",
+    "apps/vscode/src/sdk/__tests__/tdi01c2.production-cutover-and-identity.witness.test.ts": "8201e81a797684a9e3cd578da70308b98a66f4ab01a5778ffd288739236c9c27",
+    "apps/vscode/src/sdk/__tests__/tdi01c3.production-origin-and-shared-binding.witness.test.ts": "970eee6dfc3d86d5125fe623b2e51de76a00bd97c1b83dd807c8ebd1cc9dc1a3",
+    "apps/vscode/src/sdk/__tests__/tdi01c3.shared-binding-receipt.witness.test.ts": "f8a2e29f9264a8581524795a00ad7745c2220ce97c050f53fa93cd9399bbe61a",
+    "apps/vscode/src/sdk/__tests__/tdi01c4.receiving-binding-freshness.witness.test.ts": "f479cea9c164fbc41d8d4d6281da3a5cc0cb86ad16dbf4a51968f483881865e0",
+    "apps/vscode/src/sdk/__tests__/tdi01c4.host-receiving-freshness.witness.test.ts": "70bdb6fa42d6e1c3b13a07ed7f49d6865fde85b3ff3da294e66f3f5038896601",
+    "tools/formal-verification/verification/tdi01c4.mutants.ts": "63c02739a39d4d8f2dac7c98a603f380b36f3926cabd9012066c3e73e151b5c8",
+    "tools/formal-verification/verification/tdi01.c4-mutant-register.md": "d1e607980ae1326cc56c43cdd84b5e61e17e24a75926068db439a7d32e35abcc",
+    "tools/formal-verification/status/selective-requalify.ts": "41df4475423eba7cd7e7467d227217c4ccfe1a07b77dc058362bf1c23cddcc05",
+    "tools/formal-verification/status/freshness-status.ts": "d895a263ebcabfd08da4db2436103087bc2f27196e3c71b1047eb23f49379b4f",
+    "package.json": "aa1497e501ca351a5d82f55a1ca44daf7a05bedd727e6c617a4b63f4e669ba06"
+  },
+  "recordedTools": {
+    "dafny": "4.11.0",
+    "solver_version": "4.16.0",
+    "solver_kind": "z3",
+    "node": "22.22.3"
+  },
+  "recordedPinnedEnv": {
+    "nixpkgs_rev": "8c91a71d13451abc40eb9dae8910f972f979852f",
+    "flake_lock_sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+  },
+  "recordedAudit": {
+    "model.command": "dafny audit tdi01.toolchain-dependency-injection.dfy",
+    "model.exit": "0",
+    "model.findings": "0",
+    "harness.command": "dafny audit tdi01.correspondence-harness.dfy",
+    "harness.exit": "0",
+    "harness.findings": "0",
+    "subcommand": "dafny audit"
+  },
+  "recordedMutants": {
+    "exit": "0",
+    "allKilled": "true",
+    "hashesRestored": "true",
+    "baselineGreen": "true",
+    "modelKills": "15/15",
+    "productionKills": "15/15"
+  }
+}

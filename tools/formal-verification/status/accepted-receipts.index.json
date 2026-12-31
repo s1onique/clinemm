@@ -263,6 +263,27 @@
       "qualifiedSubjectCommit": "b432d34a0d05772ac8b0c38791c02b50da896232",
       "qualifiedSubjectTree": "09aac68482b3a78e2f7c318d77dc95ba476b5fbb",
       "supersedesAcceptanceId": "ACC-CQ03-IEBC01-C9-COMPOSED-02ff0fb767e3"
+    },
+    {
+      "acceptanceId": "ACC-CQ03-TDI01C3-TRUSTED-TOOLCHAIN-DEPENDENCY-INJECTION-cd78aaa9ef73",
+      "subjectId": "tdi01c3.trusted-toolchain-dependency-injection",
+      "qualificationScope": "TDI01C3_TRUSTED_TOOLCHAIN_DEPENDENCY_INJECTION_COMPOSED_QUALIFICATION",
+      "requestedScope": "TDI01C3_TRUSTED_TOOLCHAIN_DEPENDENCY_INJECTION_COMPOSED_QUALIFICATION",
+      "receiptPath": ".factory/evidence/ACT-CLINEMM-TDI-01-C3-PRODUCTION-COMPOSITION-AND-NATIVE-QUALIFICATION-CLOSURE-01/invocation-e52b5abfb319/campaign-receipt.json",
+      "receiptSha256": "96a33a84545d84146d154cb37b505b3444a0eb3b518102d02c52a5574a2afbec",
+      "requiredScopes": [
+        "MODEL_VERIFY",
+        "MODEL_AUDIT",
+        "CORRESPONDENCE",
+        "MUTANTS",
+        "FINAL_COMPOSED_QUALIFICATION"
+      ],
+      "inputFingerprint": "3557869609a8d0cac2852e0bd54aac03a2eccefdab38aa88a7a0eca055436ccd",
+      "acceptanceState": "ACCEPTED",
+      "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+      "qualifiedSubjectCommit": "e52b5abfb319c97eefb223f8c7f5dc811f85d01e",
+      "qualifiedSubjectTree": "36e350090871d20170d9795b88c4c6b1da2ca183",
+      "supersedesAcceptanceId": null
     }
   ]
 }
