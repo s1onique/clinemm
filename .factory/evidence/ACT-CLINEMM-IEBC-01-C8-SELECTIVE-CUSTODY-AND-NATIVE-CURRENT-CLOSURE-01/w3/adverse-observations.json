@@ -1,0 +1,40 @@
+{
+  "schema": "iebc01c8.adverse-observations.v1",
+  "rows": [
+    {
+      "variant": "P-M06a",
+      "mutant": ".factory/evidence/ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01/w3/scratch/p-m06a/automatic-incident-persistence.ts",
+      "mutantSha256": "4326f3ce3c7e4db24a821a658fc6799bb6af113691a6d5679b268ff36391617e",
+      "mutantClaim": "retainedQuotaExact=true retainedIds=[\"stale-a\",\"fresh-a\"]",
+      "actualPrimaryBytes": 13010912,
+      "aggregateRetainedBytes": 12582912,
+      "oracleArgvSha256": "3c864597ae0362a9233163d85d77cf2328e18f960f5837c0fc0b759ba5348298",
+      "oracleDecision": "inventoryKnown=true|evictionSucceeded=true|entries=1|verifiedSum=13010912|exact=false",
+      "rejected": true
+    },
+    {
+      "variant": "P-M06b",
+      "mutant": ".factory/evidence/ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01/w3/scratch/p-m06b/automatic-incident-persistence.ts",
+      "mutantSha256": "04a62e9312b8e3a595764cd81cec0ecbefc24a0589253647343532b78b2eb5bf",
+      "mutantClaim": "retainedQuotaExact=true qualification=COMPLETE",
+      "actualPrimaryBytes": null,
+      "aggregateRetainedBytes": 12582912,
+      "oracleArgvSha256": "dbd3ab8fe40578a3a8d7063b8220a11c98597c044b697eefdd383bf96f77653e",
+      "oracleDecision": "inventoryKnown=true|evictionSucceeded=true|entries=1|verifiedSum=0|exact=false",
+      "rejected": true
+    },
+    {
+      "variant": "P-M06c",
+      "mutant": ".factory/evidence/ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01/w3/scratch/p-m06c/automatic-incident-persistence.ts",
+      "mutantSha256": "e768b536a3cd7b34fb6c3c5d3cc24e33d733f4f972b898d5582b17d35cb698d6",
+      "mutantClaim": "qualification=COMPLETE retainedQuotaExact=true roster=[\"claimed-c\"]",
+      "restoredIncidentIds": [
+        "claimed-c",
+        "kept-c"
+      ],
+      "oracleArgvSha256": "3e09edf7aa43d2b1a96550e0e02843f93b29ad938b80be1a7cfeba18cbc39ed3",
+      "oracleDecision": "inventoryKnown=false|evictionSucceeded=true|entries=1|verifiedSum=11214|exact=false",
+      "rejected": true
+    }
+  ]
+}

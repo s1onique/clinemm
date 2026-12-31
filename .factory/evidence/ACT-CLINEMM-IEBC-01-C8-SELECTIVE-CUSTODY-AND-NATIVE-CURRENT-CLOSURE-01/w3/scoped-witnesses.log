@@ -1,0 +1,59 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+src/sdk/__tests__/tdp04.real-capture.test.ts:
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mQ01 — real capture -> inventory -> ZIP -> profiler[2m >[0m[1m profiles a real current-v4 ZIP and agrees with the raw member bytes and independent facts[0m [0m[2m[[1m120.85ms[0m[2m][0m
+[0m
+src/sdk/__tests__/automatic-incident-export01.aice01.test.ts:
+[0m[32m✓[0m [0mAICE01 G13/G17 — the user-facing action and the existing commands[2m >[0m[1m G13 — the report command is contributed AND registered[0m [0m[2m[0.71ms[0m[2m][0m
+[0m[32m✓[0m [0mAICE01 G13/G17 — the user-facing action and the existing commands[2m >[0m[1m G17 — the existing developer dump commands remain compatible[0m [0m[2m[0.40ms[0m[2m][0m
+[0m[32m✓[0m [0mAICE01 G14/A1/A8 — the archive contents[2m >[0m[1m G14/A1/A8 — the ZIP contains parseable, correlated, privacy-safe evidence[0m [0m[2m[[1m48.55ms[0m[2m][0m
+[0m[32m✓[0m [0mAICE01 G14/A1/A8 — the archive contents[2m >[0m[1m A8 — the manifest declares its integrity contract and the member set matches[0m [0m[2m[[1m45.29ms[0m[2m][0m
+[0m[32m✓[0m [0mAICE01 G14/A1/A8 — the archive contents[2m >[0m[1m A8 — unsafe archive paths are REJECTED[0m [0m[2m[0.23ms[0m[2m][0m
+[0m[32m✓[0m [0mAICE01 G14/A1/A8 — the archive contents[2m >[0m[1m A8 — the exported strings and arrays are CAPPED[0m [0m[2m[0.28ms[0m[2m][0m
+[0m[32m✓[0m [0mAICE01 G12/A9 — the build identity[2m >[0m[1m G12/A9 — version disagreement is MISMATCH while bundle SHA remains independent[0m [0m[2m[0.22ms[0m[2m][0m
+[0m[32m✓[0m [0mAICE01 G12/A9 — the build identity[2m >[0m[1m G12 — an ABSENT provenance is UNOBSERVED, never VERIFIED[0m [0m[2m[0.17ms[0m[2m][0m
+[0m[32m✓[0m [0mAICE01 G12/A9 — the build identity[2m >[0m[1m A9 — a MISMATCHED provenance is classified MISMATCH[0m [0m[2m[0.13ms[0m[2m][0m
+[0m[32m✓[0m [0mAICE01 G12/A9 — the build identity[2m >[0m[1m G12 — a MATCHING provenance is VERIFIED[0m [0m[2m[0.12ms[0m[2m][0m
+[0m[32m✓[0m [0mAICE01 G12/A9 — the build identity[2m >[0m[1m G16 — the export module contains NO network call[0m [0m[2m[0.37ms[0m[2m][0m
+[0m
+src/sdk/__tests__/automatic-incident-export-gap01.aice01.test.ts:
+[0m[32m✓[0m [0mR1 - real owner-matched phase-writer records reach the REAL export path[2m >[0m[1m R1a - a REAL host-ring phase-writer record for the incident's task/epoch is exported[0m [0m[2m[[1m41.95ms[0m[2m][0m
+[0m[32m✓[0m [0mR1 - real owner-matched phase-writer records reach the REAL export path[2m >[0m[1m R1b - the manifest's source metadata is TRUTHFUL about the phase-writer availability[0m [0m[2m[[1m38.36ms[0m[2m][0m
+[0m[32m✓[0m [0mR1 - real owner-matched phase-writer records reach the REAL export path[2m >[0m[1m R1c - with NO phase-writer records the file stays explicitly unavailable (no invention)[0m [0m[2m[[1m35.40ms[0m[2m][0m
+[0m[32m✓[0m [0mR2 - the authoritative owner-matched continuation outcome reaches the ZIP[2m >[0m[1m R2a - a REAL owner-matched CCARD outcome is exported, not the constant[0m [0m[2m[[1m36.47ms[0m[2m][0m
+[0m[32m✓[0m [0mR2 - the authoritative owner-matched continuation outcome reaches the ZIP[2m >[0m[1m R2b - an UNRELATED owner's continuation outcome stays explicitly unavailable[0m [0m[2m[[1m33.77ms[0m[2m][0m
+[0m[32m✓[0m [0mR2 - the authoritative owner-matched continuation outcome reaches the ZIP[2m >[0m[1m R2c - with NO continuation authority the summary stays explicitly unavailable[0m [0m[2m[[1m33.10ms[0m[2m][0m
+[0m[32m✓[0m [0mR3 - the reconciliation timeline differentiates the arming states[2m >[0m[1m R3a - a DISARMED sink is reported as not-armed, NOT as 'no reconciliation happened'[0m [0m[2m[[1m34.58ms[0m[2m][0m
+[0m[32m✓[0m [0mR3 - the reconciliation timeline differentiates the arming states[2m >[0m[1m R3b - an ARMED sink with no matching records is distinguishable from the disarmed case[0m [0m[2m[[1m42.31ms[0m[2m][0m
+[0m[32m✓[0m [0mR4 - a foreign owner or stale phase writer never leaks into the selected incident[2m >[0m[1m R4a - a phase writer for ANOTHER task/epoch is NEVER exported[0m [0m[2m[[1m36.62ms[0m[2m][0m
+[0m[32m✓[0m [0mR4 - a foreign owner or stale phase writer never leaks into the selected incident[2m >[0m[1m R4b - a foreign owner's continuation outcome NEVER leaks into the selected incident[0m [0m[2m[[1m43.82ms[0m[2m][0m
+[0m[32m✓[0m [0mR4 - a foreign owner or stale phase writer never leaks into the selected incident[2m >[0m[1m R4c - the manifest counts, hashes and sizes stay CORRECT after the repair[0m [0m[2m[[1m39.65ms[0m[2m][0m
+[0m[32m✓[0m [0mR4 - a foreign owner or stale phase writer never leaks into the selected incident[2m >[0m[1m R4d - the privacy sentinels NEVER reach the decompressed archive[0m [0m[2m[[1m50.54ms[0m[2m][0m
+[0m[32m✓[0m [0mR5 - default-off diagnostics have ZERO state-semantic delta[2m >[0m[1m R5a - the export path adds NO new public API / protocol / MCP operation[0m [0m[2m[0.94ms[0m[2m][0m
+[0m[32m✓[0m [0mR5 - default-off diagnostics have ZERO state-semantic delta[2m >[0m[1m R5b - with the diagnostics DISARMED the export has no state-semantic delta[0m [0m[2m[[1m85.12ms[0m[2m][0m
+[0m[32m✓[0m [0mCORRECTION01 C-1 - a phase writer must match task AND epoch EXACTLY[2m >[0m[1m C-1a - a record with the MATCHING taskId but NO epoch does NOT join[0m [0m[2m[[1m69.65ms[0m[2m][0m
+[0m[32m✓[0m [0mCORRECTION01 C-1 - a phase writer must match task AND epoch EXACTLY[2m >[0m[1m C-1b - a record with the SAME task and a DIFFERENT epoch does NOT join[0m [0m[2m[[1m88.39ms[0m[2m][0m
+[0m[32m✓[0m [0mCORRECTION01 C-1 - a phase writer must match task AND epoch EXACTLY[2m >[0m[1m C-1c - the EXACT task AND epoch still joins[0m [0m[2m[[1m58.03ms[0m[2m][0m
+[0m[32m✓[0m [0mCORRECTION01 C-2 - the continuation outcome must be CORRELATED to the incident[2m >[0m[1m C-2a - a CCARD record captured BEFORE the incident opened does NOT become the outcome[0m [0m[2m[[1m42.48ms[0m[2m][0m
+[0m[32m✓[0m [0mCORRECTION01 C-2 - the continuation outcome must be CORRELATED to the incident[2m >[0m[1m C-2b - a NON-AUTHORITATIVE stage inside the window does NOT become the outcome[0m [0m[2m[[1m38.98ms[0m[2m][0m
+[0m[32m✓[0m [0mCORRECTION01 C-2 - the continuation outcome must be CORRELATED to the incident[2m >[0m[1m C-2c - an AUTHORITATIVE stage INSIDE the window IS reported as the task-level observation[0m [0m[2m[[1m37.76ms[0m[2m][0m
+[0m[32m✓[0m [0mCORRECTION01 C-2 - the continuation outcome must be CORRELATED to the incident[2m >[0m[1m C-2d - the LATEST qualifying record is the reported observation, not the first[0m [0m[2m[[1m34.41ms[0m[2m][0m
+[0m[32m✓[0m [0mCORRECTION01 C-3 - export-time arming is NOT incident-time arming[2m >[0m[1m C-3a - a DISARMED sink at export time does NOT assert 'not armed at incident time'[0m [0m[2m[[1m31.11ms[0m[2m][0m
+[0m[32m✓[0m [0mCORRECTION01 C-3 - export-time arming is NOT incident-time arming[2m >[0m[1m C-3b - an ARMED sink at export time is reported separately too[0m [0m[2m[[1m29.40ms[0m[2m][0m
+[0m[32m✓[0m [0mCORRECTION01 C-4 - the privacy sentinels are GENUINELY injected[2m >[0m[1m C-4a - the sentinels ARE present in the source records, and are ABSENT from the archive[0m [0m[2m[[1m31.40ms[0m[2m][0m
+[0m
+src/sdk/__tests__/automatic-incident-capture-export01.aice01.test.ts:
+[0m[32m✓[0m [0mAICE01 G1/G2/G3 — the automatic incident capture[2m >[0m[1m G1 — a C10 hold automatically creates ONE incident[0m [0m[2m[0.42ms[0m[2m][0m
+[0m[32m✓[0m [0mAICE01 G1/G2/G3 — the automatic incident capture[2m >[0m[1m G2 — repeated identical holds do NOT create duplicate incidents[0m [0m[2m[0.62ms[0m[2m][0m
+[0m[32m✓[0m [0mAICE01 G1/G2/G3 — the automatic incident capture[2m >[0m[1m G2 — a CHANGED blocking set is NOT coalesced away[0m [0m[2m[0.21ms[0m[2m][0m
+[0m[32m✓[0m [0mAICE01 G1/G2/G3 — the automatic incident capture[2m >[0m[1m G3 — different task / epoch / session identities NEVER merge[0m [0m[2m[0.29ms[0m[2m][0m
+[0m[32m✓[0m [0mAICE01 G5/G6 — the TCRR01 reconciliation lifecycle is observable[2m >[0m[1m G5/G6 — the REAL manager's registration, attempts and exhaustion are recoverable[0m [0m[2m[[1m311.60ms[0m[2m][0m
+[0m[32m✓[0m [0mAICE01 G5/G6 — the TCRR01 reconciliation lifecycle is observable[2m >[0m[1m G5 — a resolved reconciliation records the fresh `gone` and the restored terminal class[0m [0m[2m[[1m314.46ms[0m[2m][0m
+[0m[32m✓[0m [0mAICE01 G7/G18 — honesty and the diagnostic-off delta[2m >[0m[1m G7 — an unobserved reconciliation is never classified as successful[0m [0m[2m[3.48ms[0m[2m][0m
+[0m[32m✓[0m [0mAICE01 G7/G18 — honesty and the diagnostic-off delta[2m >[0m[1m G18 — the diagnostic being OFF produces ZERO state-semantic delta[0m [0m[2m[[1m563.51ms[0m[2m][0m
+
+[0m[32m 44 pass[0m
+[0m[2m 0 fail[0m
+ 913 expect() calls
+Ran 44 tests across 4 files. [0m[2m[[1m3.40s[0m[2m][0m

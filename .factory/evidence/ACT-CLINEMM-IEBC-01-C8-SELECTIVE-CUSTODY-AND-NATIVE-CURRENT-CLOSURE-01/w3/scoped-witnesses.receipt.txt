@@ -1,0 +1,18 @@
+ACT-CLINEMM-IEBC-01-C8 W3-b — SCOPED Q / PRIVACY / TDP-04 + >2 MiB CAPTURE CHAIN RENEWAL
+subject=unchanged production (PRODUCTION_DELTA=NONE)
+run_1_cmd=bun test tdp04.real-capture.test.ts automatic-incident-export01.aice01.test.ts automatic-incident-export-gap01.aice01.test.ts automatic-incident-capture-export01.aice01.test.ts
+run_1_exit=0
+run_1_result=44 pass / 0 fail / 913 expect() calls / 44 tests across 4 files
+run_1_log=w3/scoped-witnesses.log
+run_2_cmd=bun test configurable-incident-budget-and-critical-evidence-conservation01.iebc01-c2.test.ts exact-budget-authority-and-formal-qualification01.iebc01-c3.test.ts eight-mib-default-and-native-qualification-closure01.iebc01-c4.test.ts durable-quota-truth-and-native-qualification-closure01.iebc01-c5.test.ts
+run_2_exit=0
+run_2_result=34 pass / 0 fail / 812 expect() calls / 34 tests across 4 files
+run_2_log=w3/iebc-suite-renewal.log
+run_3_cmd=bun test tdp04.decomposition-profiler.test.ts tdp04.operator-analysis.test.ts
+run_3_exit=0
+run_3_result=70 pass / 0 fail / 407 expect() calls / 70 tests across 2 files
+run_3_log=w3/tdp04-rest.log
+capture_chain_gt2mib=covered by iebc01-c4 test "an ABSENT setting captures, persists and reloads a >2 MiB diagnostic payload the old 2 MiB default evicted" (passed in run_2)
+classification=EXECUTED_PASS_SOURCE_QUALIFIED
+residual=not a native composed receipt and not CURRENT; the >old E=8 MiB full-export producer fixture and the full native W4 composed execution remain outstanding
+recorded_utc=2026-12-31

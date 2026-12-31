@@ -1,0 +1,26 @@
+ACT-CLINEMM-IEBC-01-C8 W3 — PRODUCTION ADVERSE VARIANTS P-M06a / P-M06b / P-M06c
+isolated_scratch_copies=yes canonical_source_untouched=yes
+variants=3
+variant=P-M06a
+  mutant_module=.factory/evidence/ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01/w3/scratch/p-m06a/automatic-incident-persistence.ts
+  mutant_sha256=4326f3ce3c7e4db24a821a658fc6799bb6af113691a6d5679b268ff36391617e
+  mutant_claim=retainedQuotaExact=true retainedIds=["stale-a","fresh-a"]
+  oracle_argv_sha256=3c864597ae0362a9233163d85d77cf2328e18f960f5837c0fc0b759ba5348298
+  oracle_decision=inventoryKnown=true|evictionSucceeded=true|entries=1|verifiedSum=13010912|exact=false
+  rejected=true
+variant=P-M06b
+  mutant_module=.factory/evidence/ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01/w3/scratch/p-m06b/automatic-incident-persistence.ts
+  mutant_sha256=04a62e9312b8e3a595764cd81cec0ecbefc24a0589253647343532b78b2eb5bf
+  mutant_claim=retainedQuotaExact=true qualification=COMPLETE
+  oracle_argv_sha256=dbd3ab8fe40578a3a8d7063b8220a11c98597c044b697eefdd383bf96f77653e
+  oracle_decision=inventoryKnown=true|evictionSucceeded=true|entries=1|verifiedSum=0|exact=false
+  rejected=true
+variant=P-M06c
+  mutant_module=.factory/evidence/ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01/w3/scratch/p-m06c/automatic-incident-persistence.ts
+  mutant_sha256=e768b536a3cd7b34fb6c3c5d3cc24e33d733f4f972b898d5582b17d35cb698d6
+  mutant_claim=qualification=COMPLETE retainedQuotaExact=true roster=["claimed-c"]
+  oracle_argv_sha256=3e09edf7aa43d2b1a96550e0e02843f93b29ad938b80be1a7cfeba18cbc39ed3
+  oracle_decision=inventoryKnown=false|evictionSucceeded=true|entries=1|verifiedSum=11214|exact=false
+  rejected=true
+rejected_all=true
+aggregate_retained_bytes=12582912

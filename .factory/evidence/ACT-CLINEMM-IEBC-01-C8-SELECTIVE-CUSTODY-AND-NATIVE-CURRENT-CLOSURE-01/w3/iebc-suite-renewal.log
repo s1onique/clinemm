@@ -1,0 +1,48 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+src/sdk/__tests__/durable-quota-truth-and-native-qualification-closure01.iebc01-c5.test.ts:
+[0m[32m✓[0m [0mIEBC-01-C5 W1 P0-1 — a stale MEASURED revision cannot produce an exact quota receipt[2m >[0m[1m re-measures a newer same-identity document at the commit boundary and evicts oldest-first[0m [0m[2m[[1m47.55ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C5 W1 P0-1 — revised revision/bytes are published before retention selection[2m >[0m[1m publishes the newer same-identity revision and byte length without recapture or rewrite[0m [0m[2m[9.19ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C5 W1 P0-1 — revised revision/bytes are published before retention selection[2m >[0m[1m rejects an OLDER revision and a mismatched identity as exact measurement[0m [0m[2m[[1m11.48ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C5 W1 P0-2 — a missing or unverifiable MEASURED entry cannot be in an exact receipt[2m >[0m[1m demotes a previously MEASURED entry whose primary document is gone and never claims exactness[0m [0m[2m[9.45ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C5 W1 P0-2 — a missing or unverifiable MEASURED entry cannot be in an exact receipt[2m >[0m[1m recovers exactness once every retained document is verifiable again[0m [0m[2m[8.56ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C5 W1 P0-3 — inventory uncertainty is conserved across writes and reloads[2m >[0m[1m never claims exactness over the post-corruption roster alone[0m [0m[2m[6.31ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C5 W1 P0-3 — inventory uncertainty is conserved across writes and reloads[2m >[0m[1m classifies a genuinely empty first store as exact, but absent index plus surviving artifact as uncertain[0m [0m[2m[6.21ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C5 W1 — the durable write chain keeps ordinary chronological and concurrent writes correct[2m >[0m[1m keeps every distinct concurrent incident and reports an exact, independently measured roster[0m [0m[2m[5.74ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C5 W1 — the durable write chain keeps ordinary chronological and concurrent writes correct[2m >[0m[1m keeps the ordered roster coherent across repeated chronological writes of the same incident[0m [0m[2m[6.58ms[0m[2m][0m
+[0m
+src/sdk/__tests__/exact-budget-authority-and-formal-qualification01.iebc01-c3.test.ts:
+[0m[32m✓[0m [0mIEBC-01-C3 R01 — exact final serialized-byte admission[2m >[0m[1m the manual allocator never returns an over-bound loss:false document it measured only as a loss:true clone[0m [0m[2m[[1m52.92ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C3 R01 — exact final serialized-byte admission[2m >[0m[1m the automatic bound trims an over-bound loss:false document instead of returning it unchanged[0m [0m[2m[[1m41.73ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C3 R01 — exact final serialized-byte admission[2m >[0m[1m an IRREDUCIBLE over-bound automatic document fails explicitly at the real persister and is never presented as admitted[0m [0m[2m[[1m44.19ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C3 R01 — exact final serialized-byte admission[2m >[0m[1m does not regress the boundary: a document that ALREADY fits is returned untouched[0m [0m[2m[[1m81.11ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C3 R02 — the resolved policy governs admission, write AND durable retention[2m >[0m[1m an explicit 8 MiB policy retains all four 4.1 MiB incidents (aggregate A = 32 MiB), not three[0m [0m[2m[[1m61.26ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C3 R02 — the resolved policy governs admission, write AND durable retention[2m >[0m[1m the explicit 2 MiB low-budget policy still retains 4 incidents of 2 MiB-class size and evicts oldest-first past the count[0m [0m[2m[[1m13.40ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C3 R03 — canonical operator configuration[2m >[0m[1m accepts EXACTLY the canonical 2..8 range and rejects every non-canonical form[0m [0m[2m[0.23ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C3 R03 — canonical operator configuration[2m >[0m[1m resolves one immutable process-start policy object[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C3 R04 — deterministic subordinate diagnostic priority[2m >[0m[1m admits the HIGHER-priority diagnostic under tight collective feasibility, in BOTH physical inventory orders[0m [0m[2m[[1m16.70ms[0m[2m][0m
+[0m
+src/sdk/__tests__/eight-mib-default-and-native-qualification-closure01.iebc01-c4.test.ts:
+[0m[32m✓[0m [0mIEBC-01-C4 W1 — the normal incident budget is 8 MiB[2m >[0m[1m an ABSENT setting captures, persists and reloads a >2 MiB diagnostic payload the old 2 MiB default evicted[0m [0m[2m[[1m43.34ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C4 W1 — the normal incident budget is 8 MiB[2m >[0m[1m an explicit 2 MiB selection still enforces the prior exact limits and reservation policy[0m [0m[2m[2.68ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C4 Q02 — whole canonical domain and absent/invalid-default semantics[2m >[0m[1m resolves the full 2..8 domain, the new default and the invalid classification exactly[0m [0m[2m[0.23ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C4 Q02 — whole canonical domain and absent/invalid-default semantics[2m >[0m[1m keeps ONE immutable process-start policy object for the host lifetime[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C4 W2 — legacy compact-index accounting is reconciled to actual persisted bytes[2m >[0m[1m evicts the oldest legacy entry whose ACTUAL persisted bytes exceed the aggregate bound[0m [0m[2m[[1m152.16ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C4 W2 — legacy compact-index accounting is reconciled to actual persisted bytes[2m >[0m[1m marks an unverifiable legacy entry UNMEASURED and never claims an exact quota receipt[0m [0m[2m[7.25ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C4 W2 — legacy compact-index accounting is reconciled to actual persisted bytes[2m >[0m[1m treats a legacy entry whose recorded identity CONTRADICTS its document as UNMEASURED[0m [0m[2m[3.36ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C4 W2 — legacy compact-index accounting is reconciled to actual persisted bytes[2m >[0m[1m reports a corrupt index as non-qualifying instead of an empty healthy store[0m [0m[2m[2.92ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C4 W2 — legacy compact-index accounting is reconciled to actual persisted bytes[2m >[0m[1m serializes the shared index commit so DISTINCT concurrent incidents all survive[0m [0m[2m[5.81ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C4 Q03 — the 8 MiB default boundary is exact[2m >[0m[1m admits P-1/P and trims P+1 at the default 8 MiB bound with Unicode and indentation[0m [0m[2m[[1m611.63ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C4 Q07 — captured provenance is history, current export authority is independent[2m >[0m[1m reports UNKNOWN for a document with no captured provenance and never retrofits it[0m [0m[2m[0.11ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C4 Q07 — captured provenance is history, current export authority is independent[2m >[0m[1m keeps captured provenance separate from a lowered current export authority[0m [0m[2m[0.06ms[0m[2m][0m
+[0m
+src/sdk/__tests__/configurable-incident-budget-and-critical-evidence-conservation01.iebc01-c2.test.ts:
+[0m[32m✓[0m [0mIEBC-01-C2 Q01 — diagnostic singleton retention at the explicit 2 MiB pressure bound[2m >[0m[1m conserves the incumbent minima AND all four diagnostic singletons while bulk yields[0m [0m[2m[[1m10.06ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C2 Q02 — operator budget resolution[2m >[0m[1m maps unset/2/8 to the documented P/A/E and rejects invalid values safely[0m [0m[2m[0.25ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C2 Q02 — operator budget resolution[2m >[0m[1m resolves to one process-start stable effective policy[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mIEBC-01-C2 Q03 — compact-vs-persisted byte authority[2m >[0m[1m enforceAutomaticIncidentByteBound now admits on the PERSISTED measure[0m [0m[2m[[1m10.61ms[0m[2m][0m
+
+[0m[32m 34 pass[0m
+[0m[2m 0 fail[0m
+ 812 expect() calls
+Ran 34 tests across 4 files. [0m[2m[[1m2.39s[0m[2m][0m

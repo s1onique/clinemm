@@ -1,0 +1,81 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+src/sdk/__tests__/tdp04.decomposition-profiler.test.ts:
+[0m[32m✓[0m [0mF1 — partition conservation (correspondence)[2m >[0m[1m known+unknown=eligible and partition sums to subtotal[0m [0m[2m[3.81ms[0m[2m][0m
+[0m[32m✓[0m [0mF1 — partition conservation (correspondence)[2m >[0m[1m a non-conserved metric row is flagged[0m [0m[2m[0.33ms[0m[2m][0m
+[0m[32m✓[0m [0mF1 — partition conservation (correspondence)[2m >[0m[1m inclusive input is not augmented by the cache subset[0m [0m[2m[0.21ms[0m[2m][0m
+[0m[32m✓[0m [0mF2 — knownness and arithmetic soundness (correspondence)[2m >[0m[1m exact zero is a value; absent is null (unavailable)[0m [0m[2m[0.27ms[0m[2m][0m
+[0m[32m✓[0m [0mF2 — knownness and arithmetic soundness (correspondence)[2m >[0m[1m zero denominator yields an undefined (unavailable) share[0m [0m[2m[0.12ms[0m[2m][0m
+[0m[32m✓[0m [0mF2 — knownness and arithmetic soundness (correspondence)[2m >[0m[1m core algebra: known zero vs unavailable and exact ratio preserved[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[32m✓[0m [0mF3 — coverage monotonicity and omission soundness (correspondence)[2m >[0m[1m a truncated graph yields a lower-bound depth, not an exact one[0m [0m[2m[0.14ms[0m[2m][0m
+[0m[32m✓[0m [0mF3 — coverage monotonicity and omission soundness (correspondence)[2m >[0m[1m a complete validated graph yields an exact depth[0m [0m[2m[0.18ms[0m[2m][0m
+[0m[32m✓[0m [0mF3 — coverage monotonicity and omission soundness (correspondence)[2m >[0m[1m an unresolved root makes depth unavailable, not zero[0m [0m[2m[0.11ms[0m[2m][0m
+[0m[32m✓[0m [0mF3 — coverage monotonicity and omission soundness (correspondence)[2m >[0m[1m a cycle in the parent-child hierarchy is invalid[0m [0m[2m[0.13ms[0m[2m][0m
+[0m[32m✓[0m [0mF4 — schema / basis compatibility (correspondence)[2m >[0m[1m v1 attempt economics is non-comparable; v2 is comparable[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mF4 — schema / basis compatibility (correspondence)[2m >[0m[1m a v2-shaped legacy v1 record is not promoted[0m [0m[2m[0.16ms[0m[2m][0m
+[0m[32m✓[0m [0mF4 — schema / basis compatibility (correspondence)[2m >[0m[1m graph/timeline version classification is version-first[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mF5 — identity / no invented join (correspondence)[2m >[0m[1m graph/economics and graph/timeline joins are always typed unavailable[0m [0m[2m[0.10ms[0m[2m][0m
+[0m[32m✓[0m [0mF5 — identity / no invented join (correspondence)[2m >[0m[1m colliding alias text across namespaces is not joined[0m [0m[2m[0.12ms[0m[2m][0m
+[0m[32m✓[0m [0mF5 — identity / no invented join (correspondence)[2m >[0m[1m same revision with a mismatched task identity is not same-cut[0m [0m[2m[0.12ms[0m[2m][0m
+[0m[32m✓[0m [0mF5 — identity / no invented join (correspondence)[2m >[0m[1m a same-cut same-identity capture supports juxtaposition (but still no join)[0m [0m[2m[0.24ms[0m[2m][0m
+[0m[32m✓[0m [0mF6 — claim soundness for graph and time (correspondence)[2m >[0m[1m service duration sum is reported but wall time and cost are unavailable[0m [0m[2m[0.18ms[0m[2m][0m
+[0m[32m✓[0m [0mF6 — claim soundness for graph and time (correspondence)[2m >[0m[1m first-settlement latency is unavailable without certified clocks[0m [0m[2m[0.22ms[0m[2m][0m
+[0m[32m✓[0m [0mF6 — claim soundness for graph and time (correspondence)[2m >[0m[1m host verification and semantic attestation stay distinct[0m [0m[2m[0.24ms[0m[2m][0m
+[0m[32m✓[0m [0mQ02 — graph shape differs with identical counters[2m >[0m[1m same nodes/counters, different hierarchy: depth 1/fanout 2 vs depth 2/fanout 1[0m [0m[2m[0.32ms[0m[2m][0m
+[0m[32m✓[0m [0mQ02 — graph shape differs with identical counters[2m >[0m[1m dependency edges do not increase decomposition depth[0m [0m[2m[0.11ms[0m[2m][0m
+[0m[32m✓[0m [0mQ02 — graph shape differs with identical counters[2m >[0m[1m distinct receipt/attestation/withdrawn counters are preserved[0m [0m[2m[0.11ms[0m[2m][0m
+[0m[32m✓[0m [0mQ02 — graph shape differs with identical counters[2m >[0m[1m invalid counters: a duplicated node record makes the graph invalid (no exact depth)[0m [0m[2m[0.10ms[0m[2m][0m
+[0m[32m✓[0m [0mQ03 — evolution histories differ with the same terminal graph[2m >[0m[1m distinguishes additive vs initial breakdown and refusal / commit classes[0m [0m[2m[0.31ms[0m[2m][0m
+[0m[32m✓[0m [0mQ03 — evolution histories differ with the same terminal graph[2m >[0m[1m export omission / eviction downgrade exactHistory[0m [0m[2m[0.11ms[0m[2m][0m
+[0m[32m✓[0m [0mQ04 — allocation concentration[2m >[0m[1m total 10 charged rounds, root 8, child 2 => root share 8/10 (not requests/tokens)[0m [0m[2m[0.10ms[0m[2m][0m
+[0m[32m✓[0m [0mQ04 — allocation concentration[2m >[0m[1m ownerless residual is reported from the binding-lifetime observation[0m [0m[2m[0.38ms[0m[2m][0m
+[0m[32m✓[0m [0mQ04 — allocation concentration[2m >[0m[1m zero denominator and truncated graph give non-exact shares[0m [0m[2m[0.56ms[0m[2m][0m
+[0m[32m✓[0m [0mQ05 — attempt population and economics[2m >[0m[1m v2 eligible=2, known=1, unknown=1, subtotal=10; comparator subtotal=100 differs[0m [0m[2m[0.21ms[0m[2m][0m
+[0m[32m✓[0m [0mQ05 — attempt population and economics[2m >[0m[1m source known zero vs absent/disputed is distinguished[0m [0m[2m[0.36ms[0m[2m][0m
+[0m[32m✓[0m [0mQ05 — attempt population and economics[2m >[0m[1m adapter loss and metric omission are surfaced[0m [0m[2m[0.15ms[0m[2m][0m
+[0m[32m✓[0m [0mQ05 — attempt population and economics[2m >[0m[1m cache read/write are separate metrics and no logical total is synthesised[0m [0m[2m[0.20ms[0m[2m][0m
+[0m[32m✓[0m [0mQ05 — attempt population and economics[2m >[0m[1m owner partitions preserve the same population and sum[0m [0m[2m[0.17ms[0m[2m][0m
+[0m[32m✓[0m [0mQ06 — scope and version (via the bounded reader)[2m >[0m[1m legacy v1 receipt-covered record is read but NOT comparable/promoted[0m [0m[2m[1.86ms[0m[2m][0m
+[0m[32m✓[0m [0mQ06 — scope and version (via the bounded reader)[2m >[0m[1m an unknown future attempt-economics version is isolated as unsupported[0m [0m[2m[0.46ms[0m[2m][0m
+[0m[32m✓[0m [0mQ06 — scope and version (via the bounded reader)[2m >[0m[1m an old outer record with no economics is an explicit absence, not zero[0m [0m[2m[0.25ms[0m[2m][0m
+[0m[32m✓[0m [0mQ06 — scope and version (via the bounded reader)[2m >[0m[1m distinct captures are not added (two records require explicit ordinal selection)[0m [0m[2m[0.36ms[0m[2m][0m
+[0m[32m✓[0m [0mQ07 — timing, absence and censoring[2m >[0m[1m known service duration is reported; wall time stays unavailable[0m [0m[2m[0.11ms[0m[2m][0m
+[0m[32m✓[0m [0mQ07 — timing, absence and censoring[2m >[0m[1m zero service duration is a known value; missing endpoints are unavailable[0m [0m[2m[0.15ms[0m[2m][0m
+[0m[32m✓[0m [0mQ07 — timing, absence and censoring[2m >[0m[1m no-settlement vs unknown history is not fabricated as a first-settlement time[0m [0m[2m[0.12ms[0m[2m][0m
+[0m[32m✓[0m [0mQ08 — input integrity and privacy (bounded reader)[2m >[0m[1m malformed JSONL is refused with a typed status[0m [0m[2m[0.12ms[0m[2m][0m
+[0m[32m✓[0m [0mQ08 — input integrity and privacy (bounded reader)[2m >[0m[1m a non-object JSONL record is refused[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mQ08 — input integrity and privacy (bounded reader)[2m >[0m[1m raw UTF-8 bytes are hashed before decoding (multibyte canary)[0m [0m[2m[0.12ms[0m[2m][0m
+[0m[32m✓[0m [0mQ08 — input integrity and privacy (bounded reader)[2m >[0m[1m a free-text multibyte canary placed in a graph text field is never copied to the profile[0m [0m[2m[0.16ms[0m[2m][0m
+[0m[32m✓[0m [0mQ08 — input integrity and privacy (bounded reader)[2m >[0m[1m an oversized input is refused as a limit[0m [0m[2m[4.16ms[0m[2m][0m
+[0m[32m✓[0m [0mC1 — profiler qualification soundness (R01–R08 + positive controls)[2m >[0m[1m R01: inconsistent sample (1->2 at cut 5) is NOT exact history; complete chain and empty cut-0 ARE[0m [0m[2m[0.78ms[0m[2m][0m
+[0m[32m✓[0m [0mC1 — profiler qualification soundness (R01–R08 + positive controls)[2m >[0m[1m R02: omission and eviction separately downgrade an otherwise complete control[0m [0m[2m[1.74ms[0m[2m][0m
+[0m[32m✓[0m [0mC1 — profiler qualification soundness (R01–R08 + positive controls)[2m >[0m[1m R03: mismatched timeline scope is not attributed; unaffected valid sections survive[0m [0m[2m[0.21ms[0m[2m][0m
+[0m[32m✓[0m [0mC1 — profiler qualification soundness (R04–R08 + positive controls)[2m >[0m[1m R04: missing populationBasis removes comparable denominator and subtotal claim[0m [0m[2m[0.22ms[0m[2m][0m
+[0m[32m✓[0m [0mC1 — profiler qualification soundness (R04–R08 + positive controls)[2m >[0m[1m R05: fractional schemaVersion is not v2; integer versions only[0m [0m[2m[0.13ms[0m[2m][0m
+[0m[32m✓[0m [0mC1 — profiler qualification soundness (R04–R08 + positive controls)[2m >[0m[1m R06: broken metric population invalidates subtotal and section comparability[0m [0m[2m[0.23ms[0m[2m][0m
+[0m[32m✓[0m [0mC1 — profiler qualification soundness (R04–R08 + positive controls)[2m >[0m[1m R07: unknown root charged-round counter is NEVER zero; a known zero stays exact(0)[0m [0m[2m[0.19ms[0m[2m][0m
+[0m[32m✓[0m [0mC1 — profiler qualification soundness (R04–R08 + positive controls)[2m >[0m[1m R08: an omitted edge yields a lower-bound depth/fanout, not exact whole[0m [0m[2m[0.15ms[0m[2m][0m
+[0m[32m✓[0m [0mC2 — composed admission authority (R09–R12 + controls)[2m >[0m[1m positive control: a matching current capture admits graph, partial timeline and v2 attempt values[0m [0m[2m[0.13ms[0m[2m][0m
+[0m[32m✓[0m [0mC2 — composed admission authority (R09–R12 + controls)[2m >[0m[1m R09: graph identity mismatch withholds graph claims; admitted sections survive[0m [0m[2m[0.17ms[0m[2m][0m
+[0m[32m✓[0m [0mC2 — composed admission authority (R09–R12 + controls)[2m >[0m[1m R10: economics capture cut mismatch is typed and removes every certified attempt value[0m [0m[2m[0.16ms[0m[2m][0m
+[0m[32m✓[0m [0mC2 — composed admission authority (R11–R12 + structural controls)[2m >[0m[1m R11: unsupported outer envelope authorizes NO nested certified quantity[0m [0m[2m[0.31ms[0m[2m][0m
+[0m[32m✓[0m [0mC2 — composed admission authority (R11–R12 + structural controls)[2m >[0m[1m R12: internally conserved partition 50 vs metric 10 invalidates metric and children[0m [0m[2m[0.28ms[0m[2m][0m
+[0m[32m✓[0m [0mC2 — composed admission authority (structural controls)[2m >[0m[1m C2-F2 controls: missing cut, equal-revision other task and mismatched timeline cut are refused[0m [0m[2m[0.37ms[0m[2m][0m
+[0m[32m✓[0m [0mC2 — composed admission authority (structural controls)[2m >[0m[1m C2-F3 controls: absent, duplicate-semantics and malformed partitions never certify[0m [0m[2m[0.32ms[0m[2m][0m
+[0m
+src/sdk/__tests__/tdp04.operator-analysis.test.ts:
+[0m[32m✓[0m [0mQ02 — native selection and input binding[2m >[0m[1m invokes the native single-file dialog ONCE with ZIP/JSONL filters, and cancel is a clean no-op[0m [0m[2m[1.09ms[0m[2m][0m
+[0m[32m✓[0m [0mQ02 — native selection and input binding[2m >[0m[1m analyzes the ACTUAL chosen file — the host has no active-task substitute[0m [0m[2m[4.47ms[0m[2m][0m
+[0m[32m✓[0m [0mQ02 — native selection and input binding[2m >[0m[1m the RPC handler and the registered command use the SAME host action[0m [0m[2m[[1m15.81ms[0m[2m][0m
+[0m[32m✓[0m [0mQ02 — native selection and input binding[2m > [0mQ03 — profiler equivalence with the independently invoked CLI[2m >[0m[1m ZIP input: the displayed report is byte-identical to the current CLI report[0m [0m[2m[[1m87.69ms[0m[2m][0m
+[0m[32m✓[0m [0mQ02 — native selection and input binding[2m > [0mQ03 — profiler equivalence with the independently invoked CLI[2m >[0m[1m raw JSONL input: the displayed report is byte-identical to the current CLI report[0m [0m[2m[[1m93.16ms[0m[2m][0m
+{"status":"ambiguous_record_selection","reason":"multiple_records_require_record_index"}
+[0m[32m✓[0m [0mQ02 — native selection and input binding[2m > [0mQ03 — profiler equivalence with the independently invoked CLI[2m >[0m[1m multiple records: explicit ordinal selection; cancel opens nothing; never a silent newest choice[0m [0m[2m[[1m149.38ms[0m[2m][0m
+[0m[32m✓[0m [0mQ02 — native selection and input binding[2m > [0mQ04 — safe failure, bounds and lifecycle[2m >[0m[1m malformed / unsupported / missing-member / unreadable / over-limit inputs fail with safe typed reasons[0m [0m[2m[2.23ms[0m[2m][0m
+[0m[32m✓[0m [0mQ02 — native selection and input binding[2m > [0mQ04 — safe failure, bounds and lifecycle[2m >[0m[1m host guard: concurrent admission is refused, the own settlement releases it, and a cancel/failure never locks later work[0m [0m[2m[3.87ms[0m[2m][0m
+[0m[32m✓[0m [0mQ02 — native selection and input binding[2m > [0mQ04 — safe failure, bounds and lifecycle[2m >[0m[1m no shell/network/model/task side effect and the input bytes are preserved[0m [0m[2m[1.21ms[0m[2m][0m
+
+[0m[32m 70 pass[0m
+[0m[2m 0 fail[0m
+ 407 expect() calls
+Ran 70 tests across 2 files. [0m[2m[[1m1462.00ms[0m[2m][0m

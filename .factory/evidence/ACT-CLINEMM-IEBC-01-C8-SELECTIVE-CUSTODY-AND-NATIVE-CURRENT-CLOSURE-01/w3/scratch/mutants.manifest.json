@@ -1,0 +1,29 @@
+[
+  {
+    "id": "p-m06a",
+    "module": ".factory/evidence/ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01/w3/scratch/p-m06a/automatic-incident-persistence.ts",
+    "canonicalModule": "apps/vscode/src/sdk/automatic-incident-persistence.ts",
+    "canonicalSha256": "f89b7bba317f753e7066e298a191ab9dd617feccf280562a918d7a153196d390",
+    "mutantSha256": "4326f3ce3c7e4db24a821a658fc6799bb6af113691a6d5679b268ff36391617e",
+    "from": "\tfor (const entry of carried) {\n\t\tconst measured = await measureRetainedPrimaryDocumentBytes(context, entry)",
+    "to": "\tfor (const entry of carried) {\n\t\tconst measured =\n\t\t\tentry.bytesMeasurement === \"MEASURED\"\n\t\t\t\t? { bytes: entry.bytes, revision: entry.revision }\n\t\t\t\t: await measureRetainedPrimaryDocumentBytes(context, entry)"
+  },
+  {
+    "id": "p-m06b",
+    "module": ".factory/evidence/ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01/w3/scratch/p-m06b/automatic-incident-persistence.ts",
+    "canonicalModule": "apps/vscode/src/sdk/automatic-incident-persistence.ts",
+    "canonicalSha256": "f89b7bba317f753e7066e298a191ab9dd617feccf280562a918d7a153196d390",
+    "mutantSha256": "04a62e9312b8e3a595764cd81cec0ecbefc24a0589253647343532b78b2eb5bf",
+    "from": "\t\tif (measured === undefined) {\n\t\t\tallRetainedMeasured = false\n\t\t\treconciled.push({ ...entry, bytesMeasurement: \"UNMEASURED\" })\n\t\t\tcontinue\n\t\t}",
+    "to": "\t\tif (measured === undefined) {\n\t\t\treconciled.push({ ...entry, bytesMeasurement: \"MEASURED\" })\n\t\t\tcontinue\n\t\t}"
+  },
+  {
+    "id": "p-m06c",
+    "module": ".factory/evidence/ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01/w3/scratch/p-m06c/automatic-incident-persistence.ts",
+    "canonicalModule": "apps/vscode/src/sdk/automatic-incident-persistence.ts",
+    "canonicalSha256": "f89b7bba317f753e7066e298a191ab9dd617feccf280562a918d7a153196d390",
+    "mutantSha256": "e768b536a3cd7b34fb6c3c5d3cc24e33d733f4f972b898d5582b17d35cb698d6",
+    "from": "\tconst inventoryComplete = indexRosterTrusted && allRetainedMeasured && !evictionFailed && rosterMatchesStore",
+    "to": "\tconst inventoryComplete = true"
+  }
+]
