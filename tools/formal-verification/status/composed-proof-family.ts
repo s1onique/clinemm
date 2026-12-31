@@ -109,6 +109,22 @@ import {
 } from "./iwad01.composed.receipt.ts";
 import { parseSdt02ComposedReceipt } from "./sdt02.composed.receipt.ts";
 import {
+	CTX01C2_COMPOSED_BINDING_KIND,
+	parseCtx01c2ComposedReceipt,
+} from "./ctx01c2.composed.receipt.ts";
+import {
+	CTX01C2_COMPOSED_EVIDENCE_ROOT,
+	CTX01C2_COMPOSED_PHASE_ROSTER,
+	CTX01C2_COMPOSED_RECEIPT_FILENAME,
+	CTX01C2_COMPOSED_RECEIPT_SCHEMA,
+	CTX01C2_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	CTX01C2_COMPOSED_SCOPE,
+	CTX01C2_COMPOSED_SOURCE_INPUTS,
+	CTX01C2_COMPOSED_SUBJECT_ID,
+	CTX01C2_EXECUTION_OWNER_ACT_ID,
+	CTX01C2_FINAL_PHASE_ID,
+} from "../verification/ctx01c2.composed.campaign.ts";
+import {
 	parseSdt05ComposedReceipt,
 	SDT05_COMPOSED_BINDING_KIND,
 } from "./sdt05.composed.receipt.ts";
@@ -987,7 +1003,49 @@ const TDI01_C3_ADAPTER: ComposedProofFamilyAdapter = {
 	parseReceipt: parseTdi01C3ComposedReceipt,
 };
 
-/** The EXACT closed set of known composed families (seven, never more). */
+const CTX01C2_ADAPTER: ComposedProofFamilyAdapter = {
+	bindingKind: CTX01C2_COMPOSED_BINDING_KIND,
+	subjectId: CTX01C2_COMPOSED_SUBJECT_ID,
+	scope: CTX01C2_COMPOSED_SCOPE,
+	schema: CTX01C2_COMPOSED_RECEIPT_SCHEMA,
+	schemaVersion: CTX01C2_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	phaseRoster: CTX01C2_COMPOSED_PHASE_ROSTER,
+	finalPhaseId: CTX01C2_FINAL_PHASE_ID,
+	requiredPhaseScopes: [...CTX01C2_COMPOSED_PHASE_ROSTER, CTX01C2_FINAL_PHASE_ID],
+	requiredInputs: CTX01C2_COMPOSED_SOURCE_INPUTS.map((s) => ({
+		path: s.path,
+		role: s.role,
+	})),
+	entrypoint: "tools/formal-verification/verification/ctx01c2.composed.campaign.ts",
+	receiptFilename: CTX01C2_COMPOSED_RECEIPT_FILENAME,
+	notIndexedReasonCode: "CTX01C2_BINDING_ACCEPTANCE_NOT_INDEXED",
+	custodyCodePrefix: "CTX01C2",
+	executionOwnerAct: CTX01C2_EXECUTION_OWNER_ACT_ID,
+	confinedEvidenceRoot: CTX01C2_COMPOSED_EVIDENCE_ROOT,
+	parseReceipt: (text, options) => {
+		const parsed = parseCtx01c2ComposedReceipt(text, {
+			evidence: options.evidence,
+			provenance: options.provenance,
+			expectedExecutionOwnerAct: options.expectedExecutionOwnerAct,
+			expectedExecutionSubject: options.expectedExecutionSubject,
+			confinedEvidenceRoot: options.confinedEvidenceRoot,
+		});
+		return {
+			parseError: parsed.parseError,
+			acceptanceValid: parsed.acceptanceValid,
+			acceptanceReasons: parsed.acceptanceReasons,
+			recordedInputs: parsed.recordedInputs,
+			recordedTools: parsed.recordedTools,
+			recordedPinnedEnv: parsed.recordedPinnedEnv,
+			recordedSchemaVersion: null,
+			recordedToolPath: null,
+			scopeExclusions: [],
+			invocationRoot: parsed.invocationRoot,
+		};
+	},
+};
+
+/** The EXACT closed set of known composed families (eight, never more). */
 export const COMPOSED_PROOF_FAMILY_ADAPTERS: readonly ComposedProofFamilyAdapter[] =
 	[
 		ESPC02_ADAPTER,
@@ -997,6 +1055,7 @@ export const COMPOSED_PROOF_FAMILY_ADAPTERS: readonly ComposedProofFamilyAdapter
 		TWL_TL01_ADAPTER,
 		IEBC01_C9_ADAPTER,
 		TDI01_C3_ADAPTER,
+		CTX01C2_ADAPTER,
 	];
 
 /** Dispatch by the registered binding discriminator; unknown kind -> null. */

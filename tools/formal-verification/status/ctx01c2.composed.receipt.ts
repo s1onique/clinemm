@@ -1,0 +1,417 @@
+/**
+ * ACT-CLINEMM-CTX-01-C2-BOUNDED-LIFETIME-COVERAGE-CAPACITY-AND-NATIVE-CURRENT-01
+ * — typed CTX composed proof receipt binding.
+ *
+ * A narrow, INDEPENDENT typed parser/validator for the CTX composed campaign
+ * receipt (schema `CTX01C2_COMPOSED_PROOF_RECEIPT`, v1.0.0). It derives
+ * acceptance from the receipt's own recorded structure, the immutable Git
+ * execution subject and the ACTUAL artifact bytes: every required phase artifact
+ * is re-read from the confined invocation root and its digest re-checked, and
+ * the recorded closure is recomputed rather than trusted.
+ *
+ * SOURCE QUALIFICATION ONLY: it never writes the accepted index and never
+ * asserts CURRENT.
+ */
+import { createHash } from "node:crypto";
+import {
+	CTX01C2_COMPOSED_ACT_ID,
+	CTX01C2_COMPOSED_EVIDENCE_ROOT,
+	CTX01C2_COMPOSED_PHASE_ROSTER,
+	CTX01C2_COMPOSED_RECEIPT_SCHEMA,
+	CTX01C2_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	CTX01C2_COMPOSED_SCOPE,
+	CTX01C2_COMPOSED_SUBJECT_ID,
+	CTX01C2_EXECUTION_OWNER_ACT_ID,
+	CTX01C2_FINAL_PHASE_ID,
+	CTX01C2_ROSTER_PATHS,
+	type Ctx01c2ComposedPhaseId,
+} from "../verification/ctx01c2.composed.campaign.ts";
+
+export const CTX01C2_COMPOSED_BINDING_KIND = "ctx01c2-composed-proof-receipt" as const;
+
+export interface Ctx01c2ReceiptReason {
+	readonly code: string;
+	readonly detail?: string;
+}
+
+/** Candidate/committed evidence view confined to the invocation root. */
+export interface Ctx01c2ComposedEvidenceView {
+	readText(relPath: string): string | null;
+	sha256(relPath: string): string | null;
+}
+
+/** Independent Git-object provenance for the execution subject. */
+export interface Ctx01c2ComposedProvenance {
+	resolveTree(commit: string): string | null;
+	readBlobSha256(commit: string, path: string): string | null;
+	readBlobText(commit: string, path: string): string | null;
+}
+
+const SHA256_RE = /^[0-9a-f]{64}$/;
+const COMMIT_RE = /^[0-9a-f]{40}$/;
+
+type Json = Record<string, unknown>;
+const asObj = (v: unknown): Json | null =>
+	v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Json) : null;
+const str = (v: unknown): string | null => (typeof v === "string" && v.length > 0 ? v : null);
+const isSha = (v: unknown): v is string => typeof v === "string" && SHA256_RE.test(v);
+
+/** Expected artifact files per required phase (relative to invocation root). */
+export const CTX01C2_PHASE_ARTIFACT_FILES: Readonly<
+	Record<Ctx01c2ComposedPhaseId, readonly string[]>
+> = {
+	MODEL_VERIFY_AUDIT: [
+		"summary-model-verify-audit.json",
+		"dafny-verify-model.log",
+		"dafny-verify-harness.log",
+		"dafny-audit.log",
+	],
+	ORACLE_GENERATION: ["summary-oracle-generation.json", "oracle-build.log", "oracle-run.log"],
+	CORRESPONDENCE_WITNESS: ["summary-correspondence-witness.json", "correspondence-run.log"],
+	MUTANT_ROSTER: [
+		"summary-mutant-roster.json",
+		"c2-mutants.json",
+		"c1-production-mutants.json",
+	],
+};
+
+export const CTX01C2_EXPECTED_EXECUTION_COUNTS: Readonly<
+	Record<Ctx01c2ComposedPhaseId, number>
+> = {
+	MODEL_VERIFY_AUDIT: 4,
+	ORACLE_GENERATION: 3,
+	CORRESPONDENCE_WITNESS: 2,
+	MUTANT_ROSTER: 3,
+};
+
+export const CTX01C2_ROSTER_PATHS_: readonly string[] = CTX01C2_ROSTER_PATHS;
+
+export interface Ctx01c2ComposedParseResult {
+	readonly parseError: string | null;
+	readonly acceptanceValid: boolean;
+	readonly acceptanceReasons: readonly Ctx01c2ReceiptReason[];
+	readonly executionCommit: string | null;
+	readonly executionTree: string | null;
+	readonly invocationRoot: string | null;
+	readonly artifactCount: number;
+	readonly executionOwnerAct: string | null;
+	readonly recordedInputs: Readonly<Record<string, string>>;
+	readonly recordedTools: Readonly<Record<string, string>>;
+	readonly recordedPinnedEnv: Readonly<Record<string, string>>;
+}
+
+function failedParse(code: string, detail?: string): Ctx01c2ComposedParseResult {
+	return {
+		parseError: code,
+		acceptanceValid: false,
+		acceptanceReasons: [{ code, detail }],
+		executionCommit: null,
+		executionTree: null,
+		invocationRoot: null,
+		artifactCount: 0,
+		executionOwnerAct: null,
+		recordedInputs: {},
+		recordedTools: {},
+		recordedPinnedEnv: {},
+	};
+}
+
+export function isConfinedRepoPath(root: string, child: string): boolean {
+	const r = root.replace(/\/+$/, "");
+	if (child === r) return false;
+	return child.startsWith(`${r}/`) && !child.split("/").includes("..");
+}
+
+function closureFingerprintOf(entries: readonly Json[]): string | null {
+	const lines: string[] = [];
+	for (const entry of entries) {
+		const path = str(entry.path);
+		const sha = entry.sha256;
+		if (path === null || !isSha(sha)) return null;
+		lines.push(`${path}\0${sha}\n`);
+	}
+	return createHash("sha256").update(lines.sort().join("")).digest("hex");
+}
+
+export interface Ctx01c2ReceiptValidationOptions {
+	readonly evidence: Ctx01c2ComposedEvidenceView;
+	readonly provenance: Ctx01c2ComposedProvenance;
+	readonly expectedExecutionOwnerAct?: string;
+	readonly expectedExecutionSubject?: { readonly commit: string; readonly tree: string } | null;
+	/** ACT-owned evidence root the recorded invocation root is confined to. */
+	readonly confinedEvidenceRoot?: string;
+}
+
+export function parseCtx01c2ComposedReceipt(
+	text: string,
+	options: Ctx01c2ReceiptValidationOptions,
+): Ctx01c2ComposedParseResult {
+	let root: Json | null = null;
+	try {
+		root = asObj(JSON.parse(text));
+	} catch {
+		return failedParse("CTX01C2_RECEIPT_PARSE_ERROR");
+	}
+	if (root === null) return failedParse("CTX01C2_RECEIPT_NOT_OBJECT");
+
+	const reasons: Ctx01c2ReceiptReason[] = [];
+	const push = (code: string, detail?: string) => reasons.push({ code, detail });
+	const recordedInputs: Record<string, string> = {};
+	const recordedTools: Record<string, string> = {};
+	const recordedPinnedEnv: Record<string, string> = {};
+	let artifactCount = 0;
+
+	// ---- 1. Identity / schema / subject / scope -----------------------------
+	if (root.schema !== CTX01C2_COMPOSED_RECEIPT_SCHEMA) {
+		push("CTX01C2_SCHEMA_UNSUPPORTED", String(root.schema));
+	}
+	if (root.schemaVersion !== CTX01C2_COMPOSED_RECEIPT_SCHEMA_VERSION) {
+		push("CTX01C2_SCHEMA_VERSION_UNSUPPORTED", String(root.schemaVersion));
+	}
+	if (root.act !== CTX01C2_COMPOSED_ACT_ID) push("CTX01C2_DEFINITION_ACT_MISMATCH", String(root.act));
+	if (root.campaignDefinitionAct !== CTX01C2_COMPOSED_ACT_ID) {
+		push("CTX01C2_CAMPAIGN_DEFINITION_ACT_MISMATCH", String(root.campaignDefinitionAct));
+	}
+	const expectedOwner = options.expectedExecutionOwnerAct ?? CTX01C2_EXECUTION_OWNER_ACT_ID;
+	const executionOwnerAct = str(root.executionOwnerAct);
+	if (executionOwnerAct === null) push("CTX01C2_EXECUTION_OWNER_ACT_MISSING");
+	else if (executionOwnerAct !== expectedOwner) {
+		push("CTX01C2_EXECUTION_OWNER_ACT_MISMATCH", executionOwnerAct);
+	}
+	const subject = asObj(root.subject);
+	if (subject === null || subject.id !== CTX01C2_COMPOSED_SUBJECT_ID) {
+		push("CTX01C2_SUBJECT_ID_MISMATCH", String(subject?.id));
+	}
+	if (subject === null || subject.scope !== CTX01C2_COMPOSED_SCOPE) {
+		push("CTX01C2_SUBJECT_SCOPE_MISMATCH", String(subject?.scope));
+	}
+	if (root.acceptedCurrentClaimed !== false) push("CTX01C2_ACCEPTED_CURRENT_CLAIMED_NOT_FALSE");
+	if (root.productionRuntimeDelta !== "NONE") {
+		push("CTX01C2_PRODUCTION_RUNTIME_DELTA", String(root.productionRuntimeDelta));
+	}
+
+	// ---- 2. Invocation / bounded argv / confined invocation root -------------
+	const invocation = asObj(root.invocation);
+	let invocationRoot: string | null = null;
+	if (invocation === null) push("CTX01C2_INVOCATION_MISSING");
+	else {
+		if (invocation.runner !== "tools/formal-verification/verification/ctx01c2.composed.campaign.ts") {
+			push("CTX01C2_RUNNER_IDENTITY_UNEXPECTED", String(invocation.runner));
+		}
+		const startedAt = str(invocation.startedAt);
+		if (startedAt === null || Number.isNaN(Date.parse(startedAt))) {
+			push("CTX01C2_INVOCATION_STARTED_AT_INVALID");
+		}
+		const argv = Array.isArray(invocation.argv) ? (invocation.argv as unknown[]) : null;
+		if (
+			argv === null ||
+			argv.length !== 4 ||
+			argv[0] !== "--ref" ||
+			typeof argv[1] !== "string" ||
+			!COMMIT_RE.test(argv[1]) ||
+			argv[2] !== "--out-dir" ||
+			typeof argv[3] !== "string"
+		) {
+			push("CTX01C2_INVOCATION_ARGV_UNBOUNDED");
+		} else {
+			const rawOut = argv[3] as string;
+			if (
+				rawOut.split("/").includes("..") ||
+				!isConfinedRepoPath(options.confinedEvidenceRoot ?? CTX01C2_COMPOSED_EVIDENCE_ROOT, rawOut)
+			) {
+				push("CTX01C2_INVOCATION_ROOT_UNCONFINED", rawOut);
+			} else invocationRoot = rawOut;
+		}
+	}
+
+	// ---- 3. Execution subject + independent Git provenance -------------------
+	const qs = asObj(root.qualifyingSubject);
+	const requestedRef = qs !== null ? str(qs.requestedRef) : null;
+	const head = qs !== null ? str(qs.head) : null;
+	const tree = qs !== null ? str(qs.tree) : null;
+	const headAfter = qs !== null ? str(qs.headAfter) : null;
+	const treeAfter = qs !== null ? str(qs.treeAfter) : null;
+	if (
+		requestedRef === null ||
+		head === null ||
+		tree === null ||
+		!COMMIT_RE.test(requestedRef) ||
+		!COMMIT_RE.test(head) ||
+		!COMMIT_RE.test(tree) ||
+		requestedRef !== head ||
+		headAfter !== head ||
+		treeAfter !== tree
+	) {
+		push("CTX01C2_EXECUTION_SUBJECT_INVALID");
+	}
+	if (qs === null || qs.worktreeCleanBefore !== true || qs.worktreeCleanAfter !== true) {
+		push("CTX01C2_WORKTREE_NOT_CLEAN");
+	}
+	let executionCommit: string | null = head;
+	let executionTree: string | null = tree;
+	if (head !== null && COMMIT_RE.test(head)) {
+		const resolvedTree = options.provenance.resolveTree(head);
+		if (resolvedTree === null) {
+			push("CTX01C2_EXECUTION_SUBJECT_UNRESOLVABLE", head);
+			executionCommit = null;
+			executionTree = null;
+		} else if (tree !== null && resolvedTree !== tree) {
+			push("CTX01C2_EXECUTION_TREE_MISMATCH", `${tree}!=${resolvedTree}`);
+		}
+	}
+	if (options.expectedExecutionSubject != null) {
+		if (
+			head !== options.expectedExecutionSubject.commit ||
+			tree !== options.expectedExecutionSubject.tree
+		) {
+			push("CTX01C2_EXECUTION_SUBJECT_MISMATCH", `${String(head)}/${String(tree)}`);
+		}
+	}
+
+	// ---- 4. Source-input closure before/after -------------------------------
+	const src = asObj(root.sourceInputs);
+	const srcBefore = src !== null && Array.isArray(src.before) ? (src.before as Json[]) : null;
+	const srcAfter = src !== null && Array.isArray(src.after) ? (src.after as Json[]) : null;
+	const srcDrift = src !== null && Array.isArray(src.drift) ? (src.drift as unknown[]) : null;
+	const srcFailures =
+		src !== null && Array.isArray(src.failures) ? (src.failures as unknown[]) : null;
+	if (srcBefore === null || srcAfter === null) push("CTX01C2_SOURCE_INPUTS_ABSENT");
+	if (srcDrift === null || srcDrift.length > 0) push("CTX01C2_SOURCE_DRIFT_NONEMPTY");
+	if (srcFailures === null || srcFailures.length > 0) push("CTX01C2_SOURCE_FAILURES_NONEMPTY");
+	const fpBefore = src !== null ? str(src.closureFingerprintBefore) : null;
+	const fpAfter = src !== null ? str(src.closureFingerprintAfter) : null;
+	if (fpBefore === null || fpAfter === null || fpBefore !== fpAfter) {
+		push("CTX01C2_SOURCE_CLOSURE_FINGERPRINT_DRIFT");
+	}
+	if (srcBefore !== null && srcAfter !== null) {
+		const recomputed = closureFingerprintOf(srcBefore);
+		if (recomputed === null || recomputed !== fpBefore) {
+			push("CTX01C2_SOURCE_CLOSURE_FINGERPRINT_UNVERIFIED");
+		}
+		const seen = new Set<string>();
+		for (const entry of srcBefore) {
+			const p = str(entry.path);
+			if (p === null || !isSha(entry.sha256)) {
+				push("CTX01C2_SOURCE_INPUT_MALFORMED");
+				continue;
+			}
+			if (seen.has(p)) push("CTX01C2_SOURCE_INPUT_DUPLICATE", p);
+			seen.add(p);
+			recordedInputs[p] = entry.sha256;
+		}
+		for (const requiredPath of CTX01C2_ROSTER_PATHS) {
+			const recorded = recordedInputs[requiredPath];
+			if (recorded === undefined) {
+				push("CTX01C2_SOURCE_INPUT_REQUIRED_MISSING", requiredPath);
+				continue;
+			}
+			if (executionCommit !== null) {
+				const blobSha = options.provenance.readBlobSha256(executionCommit, requiredPath);
+				if (blobSha === null) push("CTX01C2_SOURCE_INPUT_UNRESOLVABLE", requiredPath);
+				else if (blobSha !== recorded) push("CTX01C2_SOURCE_INPUT_DIGEST_MISMATCH", requiredPath);
+			}
+		}
+		for (const p of Object.keys(recordedInputs)) {
+			if (!CTX01C2_ROSTER_PATHS.includes(p)) push("CTX01C2_SOURCE_INPUT_UNREGISTERED", p);
+		}
+		// AFTER side must conserve the pre-execution closure exactly.
+		const afterMap = new Map<string, string>();
+		for (const entry of srcAfter) {
+			const p = str(entry.path);
+			if (p === null || !isSha(entry.sha256)) {
+				push("CTX01C2_SOURCE_INPUT_MALFORMED_AFTER");
+				continue;
+			}
+			afterMap.set(p, entry.sha256);
+		}
+		if (afterMap.size !== seen.size) push("CTX01C2_SOURCE_CLOSURE_AFTER_SIZE_MISMATCH");
+		for (const [p, sha] of seen) {
+			if (afterMap.get(p) !== sha) push("CTX01C2_SOURCE_CLOSURE_AFTER_DRIFT", p);
+		}
+	}
+
+	// ---- 5. Required phase roster + recorded execution ----------------------
+	const phasesRaw = Array.isArray(root.phases) ? (root.phases as Json[]) : null;
+	if (phasesRaw === null) push("CTX01C2_PHASES_ABSENT");
+	const phaseById = new Map<string, Json>();
+	if (phasesRaw !== null) {
+		for (const entry of phasesRaw) {
+			const id = str(entry.phaseId);
+			if (id === null) {
+				push("CTX01C2_PHASE_ID_MISSING");
+				continue;
+			}
+			if (phaseById.has(id)) push("CTX01C2_PHASE_DUPLICATE", id);
+			phaseById.set(id, entry);
+		}
+		for (const id of phaseById.keys()) {
+			if (!(CTX01C2_COMPOSED_PHASE_ROSTER as readonly string[]).includes(id)) {
+				push("CTX01C2_PHASE_UNREGISTERED", id);
+			}
+		}
+	}
+	for (const phaseId of CTX01C2_COMPOSED_PHASE_ROSTER) {
+		const entry = phaseById.get(phaseId);
+		if (entry === undefined) {
+			push("CTX01C2_PHASE_MISSING", phaseId);
+			continue;
+		}
+		if (entry.status !== "PASS") push("CTX01C2_PHASE_NOT_PASS", `${phaseId}:${String(entry.status)}`);
+		if (entry.exitCode !== 0) {
+			push("CTX01C2_PHASE_EXIT_NONZERO", `${phaseId}:${String(entry.exitCode)}`);
+		}
+		const artifacts = Array.isArray(entry.artifacts) ? (entry.artifacts as Json[]) : null;
+		if (artifacts === null) {
+			push("CTX01C2_PHASE_ARTIFACTS_ABSENT", phaseId);
+			continue;
+		}
+		const recordedArtifacts = new Map<string, string>();
+		for (const art of artifacts) {
+			const p = str(art.path);
+			const sha = art.sha256;
+			if (p === null || !isSha(sha)) {
+				push("CTX01C2_PHASE_ARTIFACT_MALFORMED", phaseId);
+				continue;
+			}
+			recordedArtifacts.set(p, sha);
+		}
+		for (const requiredFile of CTX01C2_PHASE_ARTIFACT_FILES[phaseId]) {
+			const sha = recordedArtifacts.get(requiredFile);
+			if (sha === undefined) {
+				push("CTX01C2_PHASE_ARTIFACT_REQUIRED_MISSING", `${phaseId}:${requiredFile}`);
+				continue;
+			}
+			artifactCount += 1;
+			// Re-read the ACTUAL bytes from the confined invocation root: the
+			// recorded digest is never trusted on its own.
+			if (invocationRoot !== null) {
+				const viewSha = options.evidence.sha256(`${invocationRoot}/${requiredFile}`);
+				if (viewSha === null) {
+					push("CTX01C2_PHASE_ARTIFACT_UNREADABLE", `${phaseId}:${requiredFile}`);
+				} else if (viewSha !== sha) {
+					push("CTX01C2_PHASE_ARTIFACT_DIGEST_MISMATCH", `${phaseId}:${requiredFile}`);
+				}
+			}
+		}
+	}
+
+	// ---- 6. Derived final phase identity ------------------------------------
+	if (root.finalPhaseId !== undefined && root.finalPhaseId !== CTX01C2_FINAL_PHASE_ID) {
+		push("CTX01C2_FINAL_PHASE_ID_MISMATCH", String(root.finalPhaseId));
+	}
+
+	const acceptanceValid = reasons.length === 0;
+	return {
+		parseError: null,
+		acceptanceValid,
+		acceptanceReasons: reasons,
+		executionCommit,
+		executionTree,
+		invocationRoot,
+		artifactCount,
+		executionOwnerAct,
+		recordedInputs,
+		recordedTools,
+		recordedPinnedEnv,
+	};
+}

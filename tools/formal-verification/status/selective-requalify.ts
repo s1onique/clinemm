@@ -353,6 +353,15 @@ export const SELECTIVE_IEBC01_C9_C2_HISTORICAL_EVIDENCE_ROOT =
  */
 export const SELECTIVE_TDI01_C3_EVIDENCE_ROOT = TDI01_C3_COMPOSED_EVIDENCE_ROOT;
 
+/**
+ * ACT-CLINEMM-CTX-01-C2 — the CTX composed destination: this act's own
+ * evidence root. It is the ONLY admitted fresh write destination for the CTX
+ * subject and is confined to the CTX campaign's declared structure. No
+ * incumbent family root is re-interpreted, moved or removed.
+ */
+export const SELECTIVE_CTX01_C2_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-CTX-01-C2-BOUNDED-LIFETIME-COVERAGE-CAPACITY-AND-NATIVE-CURRENT-01";
+
 export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_ACT_EVIDENCE_ROOT,
 	VTK10_CANONICAL_EVIDENCE_ROOT,
@@ -370,6 +379,7 @@ export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_TWL01_EVIDENCE_ROOT,
 	SELECTIVE_IEBC01_C9_EVIDENCE_ROOT,
 	SELECTIVE_TDI01_C3_EVIDENCE_ROOT,
+	SELECTIVE_CTX01_C2_EVIDENCE_ROOT,
 ] as const;
 
 /**

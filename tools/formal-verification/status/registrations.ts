@@ -109,6 +109,18 @@ import {
 	IEBC01_C9_EXECUTION_OWNER_ACT_ID,
 	IEBC01_C9_FINAL_PHASE_ID,
 } from "../verification/iebc01c9c1.composed.campaign.ts";
+import {
+	CTX01C2_COMPOSED_EVIDENCE_ROOT,
+	CTX01C2_COMPOSED_PHASE_ROSTER,
+	CTX01C2_COMPOSED_RECEIPT_SCHEMA,
+	CTX01C2_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	CTX01C2_COMPOSED_SCOPE,
+	CTX01C2_COMPOSED_SOURCE_INPUTS,
+	CTX01C2_COMPOSED_SUBJECT_ID,
+	CTX01C2_EXECUTION_OWNER_ACT_ID,
+	CTX01C2_FINAL_PHASE_ID,
+} from "../verification/ctx01c2.composed.campaign.ts";
+import { CTX01C2_COMPOSED_BINDING_KIND } from "./ctx01c2.composed.receipt.ts";
 
 export type HistoricalDisposition =
 	| "QUALIFIED"
@@ -368,7 +380,45 @@ export type Binding =
 	| Sdt05ComposedProofReceiptBinding
 	| Iwad01ComposedProofReceiptBinding
 	| Tdi01C3ComposedProofReceiptBinding
+	| Ctx01c2ComposedProofReceiptBinding
 	| NoneBinding;
+
+/**
+ * ACT-CLINEMM-CTX-01-C2 — typed CTX composed proof receipt binding.
+ *
+ * A distinct discriminated composed binding, DISTINCT from every incumbent
+ * composed binding kind. It keeps the exact CTX subject, exact declared scope,
+ * the four-phase required scope roster (+ derived final) and the complete
+ * imported whole-file source-input closure — all IMPORTED from the CTX family
+ * module. The schema identity is a schema, never a scope. Registration raises
+ * the composed family census by one; it does NOT activate CTX as a new global
+ * mandatory subject and does NOT alter any foreign family's accepted row.
+ */
+export interface Ctx01c2ComposedProofReceiptBinding {
+	readonly kind: typeof CTX01C2_COMPOSED_BINDING_KIND;
+	/** Committed receipt path; overridden by the accepted-index entry for a
+	 * genuinely executed successor. */
+	readonly receiptPath: string;
+	/** Exact declared qualification scope the binding qualifies. */
+	readonly qualificationScope: string;
+	/** Exact required phase-scope set the accepted index entry must conserve. */
+	readonly requiredScopes: readonly string[];
+	/** Complete committed whole-file source-input closure. */
+	readonly requiredInputs: readonly RequiredInput[];
+	/** Exact receipt subject identity. */
+	readonly subjectId: string;
+	/** Receipt schema identity the authority understands. */
+	readonly schema: string;
+	readonly schemaVersion: string;
+	/** Four fixed required phase ids (order is part of the contract). */
+	readonly requiredPhases: readonly string[];
+	/** Derived final phase id (never supplied by a receipt). */
+	readonly finalPhaseId: string;
+	/** Exact execution-owner ACT the invocation must record. */
+	readonly executionOwnerAct: string;
+	/** ACT-owned evidence root the recorded invocation root is confined to. */
+	readonly confinedEvidenceRoot: string;
+}
 
 export interface HistoricalAssuranceRegistration {
 	readonly disposition: HistoricalDisposition;
@@ -1756,6 +1806,76 @@ const NON_GATE_META: Record<string, NonGateMeta> = {
 	},
 };
 
+// ============================================================================
+// ACT-CLINEMM-CTX-01-C2 — bounded context-accounting composed family
+// ============================================================================
+
+export const CTX01C2_SUBJECT_ID = CTX01C2_COMPOSED_SUBJECT_ID;
+export const CTX01C2_CANONICAL_SCOPE = CTX01C2_COMPOSED_SCOPE;
+/**
+ * Historical source-qualified standalone receipt path — DIAGNOSTIC ONLY. It is
+ * never accepted CURRENT on its own: the accepted index must select a valid
+ * fresh successor whose invocation root is confined to THIS act's own root.
+ */
+export const CTX01C2_PREDECESSOR_RECEIPT_PATH = `${CTX01C2_COMPOSED_EVIDENCE_ROOT}/campaign/campaign-receipt.json`;
+/** Exact required phase-scope set: the four fixed stage ids + the derived final. */
+export const CTX01C2_REQUIRED_PHASE_SCOPES: readonly string[] = [
+	...CTX01C2_COMPOSED_PHASE_ROSTER,
+	CTX01C2_FINAL_PHASE_ID,
+];
+/** Complete committed whole-file source-input closure (imported from family). */
+export const CTX01C2_COMPOSED_REQUIRED_INPUTS: readonly RequiredInput[] =
+	CTX01C2_COMPOSED_SOURCE_INPUTS.map((s) => ({ path: s.path, role: s.role }));
+export const CTX01C2_COMPOSED_ENTRYPOINT =
+	"tools/formal-verification/verification/ctx01c2.composed.campaign.ts";
+export const CTX01C2_COMPOSED_EXECUTION_OWNER_ACT = CTX01C2_EXECUTION_OWNER_ACT_ID;
+export const CTX01C2_COMPOSED_CONFINED_ROOT = CTX01C2_COMPOSED_EVIDENCE_ROOT;
+
+function buildCtx01c2Registrations(): Registration[] {
+	return [
+		{
+			subjectId: CTX01C2_SUBJECT_ID,
+			family: "CTX-01-C2",
+			kind: "ACT_LOCAL_QUALIFICATION",
+			declaredScope: CTX01C2_CANONICAL_SCOPE,
+			historical: {
+				// The bounded repairs are source-qualified, but that is NOT accepted
+				// CURRENT: only an accepted index entry for a genuinely executed
+				// fresh successor can award CURRENT.
+				disposition: "PARTIAL",
+				earnedLevel: null,
+				scope: CTX01C2_CANONICAL_SCOPE,
+				evidenceRoot: CTX01C2_COMPOSED_EVIDENCE_ROOT,
+			},
+			binding: {
+				kind: CTX01C2_COMPOSED_BINDING_KIND,
+				receiptPath: CTX01C2_PREDECESSOR_RECEIPT_PATH,
+				qualificationScope: CTX01C2_CANONICAL_SCOPE,
+				requiredScopes: CTX01C2_REQUIRED_PHASE_SCOPES,
+				requiredInputs: CTX01C2_COMPOSED_REQUIRED_INPUTS,
+				subjectId: CTX01C2_COMPOSED_SUBJECT_ID,
+				schema: CTX01C2_COMPOSED_RECEIPT_SCHEMA,
+				schemaVersion: CTX01C2_COMPOSED_RECEIPT_SCHEMA_VERSION,
+				requiredPhases: [...CTX01C2_COMPOSED_PHASE_ROSTER],
+				finalPhaseId: CTX01C2_FINAL_PHASE_ID,
+				executionOwnerAct: CTX01C2_COMPOSED_EXECUTION_OWNER_ACT,
+				confinedEvidenceRoot: CTX01C2_COMPOSED_CONFINED_ROOT,
+			},
+			dependencies: [],
+			requalificationEntry: `bun ${CTX01C2_COMPOSED_ENTRYPOINT}`,
+			requiredDafnyVersion: GATE_PINNED_DAFNY_VERSION,
+			requireSolverIdentity: true,
+			selectedEnvironment: `pinned-nix-flake:${GATE_FLAKE_LOCK_PATH}`,
+			readinessPrerequisites: [
+				CTX01C2_COMPOSED_ENTRYPOINT,
+				GATE_FLAKE_NIX_PATH,
+				GATE_FLAKE_LOCK_PATH,
+				GATE_PACKAGE_JSON_PATH,
+			],
+		},
+	];
+}
+
 function buildNonGateRegistrations(): Registration[] {
 	return Object.entries(NON_GATE_META).map(([subjectId, meta]) => ({
 		subjectId,
@@ -1847,6 +1967,7 @@ export function buildRegistrations(): Registration[] {
 		...buildTwlTl01Registrations(),
 		...buildIebc01C9Registrations(),
 		...buildTdi01C3Registrations(),
+		...buildCtx01c2Registrations(),
 		...buildNonGateRegistrations(),
 	];
 }
