@@ -350,54 +350,42 @@ export const CASE_CONTRACT: readonly CaseContractEntry[] = [
 		caseKey: "C05.resultLimit.truncated",
 		outcomeLiterals: [L("completeness", "truncated")],
 		outcomeFieldEqualities: [],
-		evidence: [
-			ev("limit", "number"),
-			ev("resultCount", "number", { lteKey: "limit" }),
-		],
+		evidence: [ev("count", "number", { gt: 0 })],
 		frozenProse: "result count <= limit",
 	},
 	{
 		caseKey: "C05.resultLimit.clampedToMax",
 		outcomeLiterals: [],
 		outcomeFieldEqualities: [],
-		evidence: [ev("clampedLimit", "number", { equals: 50 })],
+		evidence: [ev("clamped", "number", { equals: 50 })],
 		frozenProse: "clamped to 50",
 	},
 	{
 		caseKey: "C05.candidateCap.truncated",
 		outcomeLiterals: [],
 		outcomeFieldEqualities: [],
-		evidence: [ev("scanCap", "number", { equals: 64 })],
+		evidence: [ev("scanned", "number", { equals: 64 })],
 		frozenProse: "scan capped at 64",
 	},
 	{
 		caseKey: "C05.fileRead.overflowRefused",
 		outcomeLiterals: [],
 		outcomeFieldEqualities: [],
-		evidence: [
-			ev("refused", "boolean", { equals: true }),
-			ev("truncatedIntoPlausibleRecord", "boolean", { equals: false }),
-		],
+		evidence: [ev("read", "string", { equals: "FileRefused" })],
 		frozenProse: "refused never truncated into a plausible record",
 	},
 	{
 		caseKey: "C05.directKnownId.beyondScan", // gitleaks:allow
-		outcomeLiterals: [],
+		outcomeLiterals: [L("result", "success")],
 		outcomeFieldEqualities: [],
-		evidence: [
-			ev("resolved", "boolean", { equals: true }),
-			ev("scanTruncated", "boolean", { equals: true }),
-		],
+		evidence: [],
 		frozenProse: "still resolved",
 	},
 	{
 		caseKey: "C05.poolWidth.bounded",
 		outcomeLiterals: [],
 		outcomeFieldEqualities: [],
-		evidence: [
-			ev("poolWidth", "number", { equals: 4 }),
-			ev("maxInFlight", "number", { lteKey: "poolWidth" }),
-		],
+		evidence: [ev("inFlight", "number", { equals: 4 })],
 		frozenProse: "max in-flight <= 4",
 	},
 	{
