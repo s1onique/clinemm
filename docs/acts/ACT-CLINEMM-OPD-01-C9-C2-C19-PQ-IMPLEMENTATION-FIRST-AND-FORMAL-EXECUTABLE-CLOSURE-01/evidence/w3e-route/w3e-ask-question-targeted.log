@@ -1,0 +1,72 @@
+(node:33869) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:33893) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > emits a tool approval ask and resolves approval from askResponse state
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > records the real approval row timestamp that the translator reuses
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > resolves denied tool approval with the user reason
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > denies edit tools with an explicit file-was-not-modified reason
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > routes message responses as queued follow-ups without resolving pending tool approval
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > records generic no-button approval denials for UI suppression
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > auto-approves without emitting UI when the live settings allow the tool
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > auto-approves without emitting UI when the SDK policy already allows the tool
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > emits an MCP approval ask with server, tool, and arguments
+ ✓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > emits ask_question and resolves it with rendered user feedback 5ms
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > emits mistake_limit_reached as awaiting_followup advisory and resolves continue with guidance
+ ✓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > resolves ask_question with attached images and files: 'Use this design' 1ms
+ ✓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > resolves ask_question with attached images and files: undefined 0ms
+ ✓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > settles an answered ask_question on cancel while its attachments are still loading 0ms
+ ✓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > accepts an ask_question response as soon as the ask is emitted 0ms
+ ✓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > settles ask_question during its state post on Task cancelled 104ms
+ ✓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > settles ask_question during its state post on Task switched 102ms
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > keeps a later ask when a cleared ask's state post resolves
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > keeps a later ask when a cleared ask's state post rejects
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > rejects and clears the ask whose state post fails
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > shows an error row and stops immediately when the mistake limit is reached
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > resolves mistake-limit dismiss (noButtonClicked) as advisory continue, NOT stop
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > resolves mistake-limit Continue (yesButtonClicked, no prompt) as advisory continue
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > clears pending mistake-limit prompts as advisory continue (session cancel is handled elsewhere)
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > mistake_limit_reached remains resumable across repeated triggers (no forced new task)
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > advisory text uses neutral wording regardless of model identifier
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > clears pending tool approvals as rejected
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > resolves an approval answered while its state post is still in flight
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > denies the approval whose state post fails
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > does not deny a later approval when an earlier approval's state post fails
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > awaits onToolApprovalAsk before emitting the approval ask
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > does not invoke onToolApprovalAsk for auto-approved tools
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > still shows the approval ask when onToolApprovalAsk throws
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > CORRECTION04 DENY preservation: hard DENY must not reach approval UI > DENY => approval UI NOT opened; approved=false returned immediately
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > CORRECTION04 DENY preservation: hard DENY must not reach approval UI > DENY => approval UI NOT opened even if policy.autoApprove=true
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > CORRECTION04 DENY preservation: hard DENY must not reach approval UI > ASK => approval UI opened; YES => execute with plan
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > CORRECTION04 DENY preservation: hard DENY must not reach approval UI > ASK => approval UI opened; NO => rejected
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > CORRECTION04 DENY preservation: hard DENY must not reach approval UI > ALLOW => auto-approved immediately; no approval UI
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > ACT-CLINEMM-COMMAND-SAFETY-REFORMULATION01: REFORMULATE branch > RED: today, ASK with unquoted-shell-pattern source opens the approval UI
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > ACT-CLINEMM-COMMAND-SAFETY-REFORMULATION01: REFORMULATE branch > GREEN 1: reformulatable ASK is short-circuited; no approval UI; agent receives bounded reason
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > ACT-CLINEMM-COMMAND-SAFETY-REFORMULATION01: REFORMULATE branch > GREEN 2: next run_commands in same conversation consumes slot, runs ordinary policy
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > ACT-CLINEMM-COMMAND-SAFETY-REFORMULATION01: REFORMULATE branch > GREEN 3: a later unsafe proposal in the same conversation may reformulate again
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > ACT-CLINEMM-COMMAND-SAFETY-REFORMULATION01: REFORMULATE branch > GREEN 4: slot does NOT cross conversation boundaries
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > ACT-CLINEMM-COMMAND-SAFETY-REFORMULATION01: REFORMULATE branch > clearPending() drops the pending reformulation slot
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > ACT-CLINEMM-COMMAND-SAFETY-REFORMULATION01: REFORMULATE branch > NEGATIVE: DENY decision is unchanged by the reformulation branch
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > ACT-CLINEMM-COMMAND-SAFETY-REFORMULATION01: REFORMULATE branch > NEGATIVE: ASK from a non-safe-only source does NOT reformulate
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > ACT-CLINEMM-COMMAND-SAFETY-REFORMULATION01: REFORMULATE branch > NEGATIVE: ask from safe-only fallthrough for a QUOTED pattern does NOT reformulate
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > ACT-CLINEMM-COMMAND-SAFETY-REFORMULATION01: REFORMULATE branch > NEGATIVE: host mode != safe-only does NOT reformulate
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > ACT-CLINEMM-COMMAND-SAFETY-REFORMULATION01: REFORMULATE branch > ABLATION: when hostAuthorization is omitted, reformulation is skipped (safe-by-default)
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > CORRECTION04 non-command regression: ToolPolicy.autoApprove must not be intercepted by atomic command evaluator > non-command tool with autoApprove=true => auto-approved without command evaluator
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > CORRECTION04 non-command regression: ToolPolicy.autoApprove must not be intercepted by atomic command evaluator > non-command tool with autoApprove=false => approval UI opened
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > CORRECTION04 non-command regression: ToolPolicy.autoApprove must not be intercepted by atomic command evaluator > non-command non-edit tool (read_file) with shouldAutoApproveTool=true => auto-approved
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > CORRECTION04 non-command regression: ToolPolicy.autoApprove must not be intercepted by atomic command evaluator > non-command read with shouldAutoApproveTool=true => auto-approved
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > CORRECTION04 non-command regression: ToolPolicy.autoApprove must not be intercepted by atomic command evaluator > non-command web fetch with shouldAutoApproveTool=true => auto-approved
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > CORRECTION04 non-command regression: ToolPolicy.autoApprove must not be intercepted by atomic command evaluator > non-command edit with shouldAutoApproveTool=false => approval UI opened
+ ↓ src/sdk/sdk-interaction-coordinator.test.ts > SdkInteractionCoordinator > ACT-CLINEMM-APPROVAL-SPECIMEN-CAPTURE-TOOL02: card-publication seam probes > auto-approved / host_mode_all request does NOT fire approval.ui.branch.v2 or approval.ui.published.v2
+
+ Test Files  1 passed (1)
+      Tests  7 passed | 49 skipped (56)
+   Start at  13:02:31
+   Duration  3.92s (transform 2.49s, setup 2.77s, import 876ms, tests 216ms, environment 0ms)
+
