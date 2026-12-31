@@ -170,15 +170,46 @@ function main(): number {
 			.join("\n");
 		const hit = /\bassume\b|\baxiom\b|\bextern\b|verify\s+false/.exec(src);
 		writeFileSync(
-			join(outDirAbs, "model.audit.log"),
-			hit === null ? "audit: clean\n" : `audit: finding ${hit[0]}\n`,
+			join(outDirAbs, "model.lexical-guard.log"),
+			hit === null ? "lexical-guard: clean\n" : `lexical-guard: finding ${hit[0]}\n`,
 		);
 		if (hit !== null) {
 			modelExit = 1;
-			modelDetail = `${modelDetail}; audit finding ${hit[0]}`;
+			modelDetail = `${modelDetail}; lexical-guard finding ${hit[0]}`;
 		}
 	}
 	phases.push({ id: "MODEL_VERIFY", exit: modelExit, detail: modelDetail });
+
+	// ---- phase MODEL_AUDIT -------------------------------------------------
+	// Q2: GENUINE pinned `dafny audit` on the whole proof subject closure
+	// (model + correspondence harness). The lexical guard above is supplemental
+	// only and can never stand in for this invocation.
+	const auditFindings: Record<string, string> = {};
+	let auditExit = 1;
+	let auditDetail = "";
+	{
+		const targets: ReadonlyArray<{ key: string; file: string }> = [
+			{ key: "model", file: "tdi01.toolchain-dependency-injection.dfy" },
+			{ key: "harness", file: "tdi01.correspondence-harness.dfy" },
+		];
+		let clean = true;
+		const seen: string[] = [];
+		for (const t of targets) {
+			const r = sh("dafny", ["audit", t.file], VERIF_DIR);
+			writeFileSync(join(outDirAbs, `${t.key}.audit.log`), r.out);
+			const m = /completed with (\d+) findings?/.exec(r.out);
+			const findings = m === null ? null : Number(m[1]);
+			auditFindings[`${t.key}.command`] = `dafny audit ${t.file}`;
+			auditFindings[`${t.key}.exit`] = String(r.exit);
+			auditFindings[`${t.key}.findings`] = findings === null ? "unparsed" : String(findings);
+			if (r.exit !== 0 || findings !== 0) clean = false;
+			seen.push(`${t.key}:exit=${r.exit},findings=${findings === null ? "unparsed" : findings}`);
+		}
+		auditFindings["subcommand"] = "dafny audit";
+		auditExit = clean ? 0 : 1;
+		auditDetail = seen.join(" ");
+	}
+	phases.push({ id: "MODEL_AUDIT", exit: auditExit, detail: auditDetail });
 
 	// ---- phase CORRESPONDENCE ----------------------------------------------
 	let corrExit = 1;
@@ -240,6 +271,48 @@ function main(): number {
 	}
 	phases.push({ id: "CORRESPONDENCE", exit: corrExit, detail: corrDetail });
 
+	// ---- phase MUTANTS -----------------------------------------------------
+	// Q2: ACTUAL paired semantic mutant campaign (inherited C3 pairs + C4
+	// freshness pairs) executed on the exact committed subject, with restoration.
+	const mutantEvidence: Record<string, string> = {};
+	let mutExit = 1;
+	let mutDetail = "";
+	{
+		const r = sh(
+			process.execPath,
+			[join(VERIF_DIR, "tdi01c4.mutants.ts")],
+			REPO_ROOT,
+		);
+		writeFileSync(join(outDirAbs, "mutants.log"), r.out);
+		const res = /RESULT allKilled=(\w+) hashesRestored=(\w+) baselineGreen=(\w+)/.exec(
+			r.out,
+		);
+		const reg = /REGISTER modelKills=(\d+)\/(\d+) productionKills=(\d+)\/(\d+)/.exec(
+			r.out,
+		);
+		mutantEvidence.exit = String(r.exit);
+		mutantEvidence.allKilled = res === null ? "unparsed" : res[1];
+		mutantEvidence.hashesRestored = res === null ? "unparsed" : res[2];
+		mutantEvidence.baselineGreen = res === null ? "unparsed" : res[3];
+		mutantEvidence.modelKills = reg === null ? "unparsed" : `${reg[1]}/${reg[2]}`;
+		mutantEvidence.productionKills =
+			reg === null ? "unparsed" : `${reg[3]}/${reg[4]}`;
+		mutExit =
+			r.exit === 0 &&
+			res !== null &&
+			res[1] === "true" &&
+			res[2] === "true" &&
+			res[3] === "true" &&
+			reg !== null &&
+			Number(reg[1]) > 0 &&
+			reg[1] === reg[2] &&
+			reg[3] === reg[4]
+				? 0
+				: 1;
+		mutDetail = `exit=${r.exit} modelKills=${mutantEvidence.modelKills} productionKills=${mutantEvidence.productionKills} allKilled=${mutantEvidence.allKilled} hashesRestored=${mutantEvidence.hashesRestored}`;
+	}
+	phases.push({ id: "MUTANTS", exit: mutExit, detail: mutDetail });
+
 	const allZero = phases.every((p) => p.exit === 0);
 	const receipt = {
 		schema: TDI01_C3_COMPOSED_RECEIPT_SCHEMA,
@@ -264,6 +337,8 @@ function main(): number {
 			nixpkgs_rev: nixpkgsRev,
 			flake_lock_sha256: sha256(flakeLockText),
 		},
+		recordedAudit: auditFindings,
+		recordedMutants: mutantEvidence,
 	};
 	writeFileSync(
 		join(outDirAbs, TDI01_C3_COMPOSED_RECEIPT_FILENAME),

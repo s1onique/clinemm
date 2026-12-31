@@ -160,6 +160,79 @@ export function parseTdi01C3ComposedReceipt(
 	const recordedPinnedEnv = strMap(o.recordedPinnedEnv);
 	if (recordedPinnedEnv === null) return fail("TDI01C3_RECEIPT_PINNED_ENV_MISSING");
 
+	// Q2 — GENUINE audit invocation evidence. A lexical clean marker is NOT
+	// audit evidence: the receipt must carry the actual pinned `dafny audit`
+	// subcommand invocation, exit and finding count for BOTH proof subjects.
+	const recordedAudit = strMap(o.recordedAudit);
+	if (recordedAudit === null) {
+		return fail("TDI01C3_RECEIPT_AUDIT_EVIDENCE_MISSING");
+	}
+	if (recordedAudit["subcommand"] !== "dafny audit") {
+		return fail(
+			"TDI01C3_RECEIPT_AUDIT_INVOCATION_NOT_PROVEN",
+			String(recordedAudit["subcommand"]),
+		);
+	}
+	for (const [key, file] of [
+		["model", "tdi01.toolchain-dependency-injection.dfy"],
+		["harness", "tdi01.correspondence-harness.dfy"],
+	] as const) {
+		if (recordedAudit[`${key}.command`] !== `dafny audit ${file}`) {
+			return fail(
+				"TDI01C3_RECEIPT_AUDIT_COMMAND_MISMATCH",
+				String(recordedAudit[`${key}.command`]),
+			);
+		}
+		if (recordedAudit[`${key}.exit`] !== "0") {
+			return fail(
+				"TDI01C3_RECEIPT_AUDIT_EXIT_NOT_CLEAN",
+				String(recordedAudit[`${key}.exit`]),
+			);
+		}
+		if (recordedAudit[`${key}.findings`] !== "0") {
+			return fail(
+				"TDI01C3_RECEIPT_AUDIT_FINDINGS_NOT_ZERO",
+				String(recordedAudit[`${key}.findings`]),
+			);
+		}
+	}
+
+	// Q2 — GENUINE paired mutation/restoration evidence.
+	const recordedMutants = strMap(o.recordedMutants);
+	if (recordedMutants === null) {
+		return fail("TDI01C3_RECEIPT_MUTANT_EVIDENCE_MISSING");
+	}
+	if (recordedMutants["exit"] !== "0") {
+		return fail(
+			"TDI01C3_RECEIPT_MUTANT_EXIT_NOT_CLEAN",
+			String(recordedMutants["exit"]),
+		);
+	}
+	if (
+		recordedMutants["allKilled"] !== "true" ||
+		recordedMutants["hashesRestored"] !== "true" ||
+		recordedMutants["baselineGreen"] !== "true"
+	) {
+		return fail(
+			"TDI01C3_RECEIPT_MUTANT_RESULT_NOT_CLEAN",
+			`${String(recordedMutants["allKilled"])}/${String(recordedMutants["hashesRestored"])}/${String(recordedMutants["baselineGreen"])}`,
+		);
+	}
+	const killPair = /^([1-9]\d*)\/([1-9]\d*)$/;
+	const modelKills = killPair.exec(recordedMutants["modelKills"] ?? "");
+	const prodKills = killPair.exec(recordedMutants["productionKills"] ?? "");
+	if (
+		modelKills === null ||
+		prodKills === null ||
+		modelKills[1] !== modelKills[2] ||
+		prodKills[1] !== prodKills[2]
+	) {
+		return fail(
+			"TDI01C3_RECEIPT_MUTANT_KILLS_INCOMPLETE",
+			`${String(recordedMutants["modelKills"])}/${String(recordedMutants["productionKills"])}`,
+		);
+	}
+
 	return {
 		parseError: null,
 		acceptanceValid: true,
