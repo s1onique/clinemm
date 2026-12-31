@@ -12,7 +12,17 @@
  *  - synthetic authority leaves are fixed INPUT facts, labelled SYNTHETIC_REAL.
  *  - unusable/unavailable observations are reported honestly, never as PASS.
  */
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import {
+	chmodSync,
+	existsSync,
+	lstatSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs"
 import { createServer } from "node:net"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -41,6 +51,7 @@ import {
 import {
 	CONTROL_SEAM_FLEET_TRANSPORT_ROOT_ENV_VAR,
 	createControlSeamFleetTransportInstanceDir,
+	resolveControlSeamFleetDescriptorPath,
 	resolveControlSeamFleetInstanceDir,
 	resolveControlSeamFleetRoot,
 	resolveControlSeamFleetSocketPath,
@@ -209,6 +220,8 @@ export interface CollectedCase {
 	readonly outcome: Record<string, unknown>
 	readonly evidenceClass: "REAL_TRANSPORT" | "REAL_PRODUCTION_SEAM"
 	readonly note: string
+	/** Typed case-specific evidence measured from the real observation. */
+	readonly caseEvidence?: Record<string, unknown>
 }
 
 /**
@@ -342,7 +355,7 @@ export function toObservedRow(
 			inputFactsDigest: sha256HexOfText(frozen.inputFacts),
 		},
 		outcome: collected.outcome,
-		caseEvidence: {},
+		caseEvidence: collected.caseEvidence ?? {},
 		provenance: {
 			collector: subject.productionCollector,
 			runtimeClass,
@@ -352,6 +365,116 @@ export function toObservedRow(
 			harnessDigest: subject.harnessDigest,
 			artifactDigest: subject.collectorArtifactDigest,
 		},
+	}
+}
+
+/** True when a path exists and IS a socket (the listener is really bound). */
+function isBoundSocket(path: string): boolean {
+	try {
+		return lstatSync(path).isSocket()
+	} catch {
+		return false
+	}
+}
+
+/**
+ * Run the C02 lifecycle / ownership family against a REAL endpoint.
+ *
+ * Every field is MEASURED: `published` is the presence of the incarnation's
+ * real descriptor on disk, `listening` is a bound AF_UNIX socket at the derived
+ * bind path, `disposed` follows the real `dispose()`. The sentinel bytes are
+ * real files in the disposable discovery tree.
+ */
+export async function collectC02(): Promise<readonly CollectedCase[]> {
+	const out: CollectedCase[] = []
+	const roots = createDisposableRoots()
+	const handles: ControlSeamFleetEndpointHandle[] = []
+	try {
+		const handle = await startRealEndpoint(roots, "lri01c2c2-c02-owned")
+		handles.push(handle)
+
+		// A FOREIGN sibling sentinel: bytes this host does NOT own. Withdrawal must
+		// never remove or rewrite it. Written AFTER the endpoint established the
+		// private discovery root (creating that root beforehand would make it a
+		// non-private boundary and the production admission would refuse to start).
+		const sentinelPath = join(roots.discoveryRoot, "lri01c2c2-foreign-sentinel.txt")
+		writeFileSync(sentinelPath, "FOREIGN-SENTINEL-BYTES\n")
+		const instanceId = handle.instanceId
+		const descriptorPath = resolveControlSeamFleetDescriptorPath(roots.discoveryRoot, instanceId)
+		const derivedBind = resolveControlSeamFleetTransportSocketPath(roots.transportRoot, instanceId)
+
+		// ---- C02.canonicalB.direct.stable — measure the REAL relation --------
+		const bindIsDerivedFromRealB =
+			handle.bindPath === derivedBind &&
+			handle.bindPath.startsWith(`${roots.transportRoot}/`) &&
+			isBoundSocket(handle.bindPath)
+		const bindUnchanged =
+			resolveControlSeamFleetTransportSocketPath(roots.transportRoot, instanceId) ===
+			handle.bindPath
+		out.push({
+			caseKey: "C02.canonicalB.direct.stable", // gitleaks:allow
+			outcome: {},
+			caseEvidence: {
+				bindPath: {
+					derivedFromRealB: bindIsDerivedFromRealB,
+					unchanged: bindUnchanged,
+				},
+			},
+			evidenceClass: "REAL_PRODUCTION_SEAM",
+			note: `measured bindPath relation on real derived path ${handle.bindPath}`,
+		})
+
+		// ---- C02.ownedSuccess.published — real published/listening/disposed --
+		out.push({
+			caseKey: "C02.ownedSuccess.published", // gitleaks:allow
+			outcome: { published: existsSync(descriptorPath) },
+			caseEvidence: {
+				listening: isBoundSocket(handle.bindPath),
+				disposed: false,
+			},
+			evidenceClass: "REAL_PRODUCTION_SEAM",
+			note: `real descriptor ${descriptorPath} present and bind socket bound before dispose`,
+		})
+
+		// ---- dispose, then observe withdrawal + sentinel conservation --------
+		await handle.dispose()
+		handles.length = 0
+
+		const ownRemoved =
+			!existsSync(descriptorPath) &&
+			!existsSync(handle.socketPath) &&
+			!isBoundSocket(handle.bindPath)
+		const sentinelIntact =
+			readFileSync(sentinelPath, "utf8") === "FOREIGN-SENTINEL-BYTES\n"
+
+		out.push({
+			caseKey: "C02.siblingConserved.afterWithdraw", // gitleaks:allow
+			outcome: {},
+			caseEvidence: {
+				own: ownRemoved ? "REMOVED" : "PRESENT",
+				sibling: sentinelIntact ? "SENTINEL" : "ALTERED",
+			},
+			evidenceClass: "REAL_PRODUCTION_SEAM",
+			note: "real withdrawal removed own artifacts while foreign sentinel bytes survived",
+		})
+
+		out.push({
+			caseKey: "C02.disposeInterleave.noLatePublish", // gitleaks:allow
+			outcome: { published: existsSync(descriptorPath) },
+			caseEvidence: {
+				listening: isBoundSocket(handle.bindPath),
+				disposed: true,
+			},
+			evidenceClass: "REAL_PRODUCTION_SEAM",
+			note: "after real dispose: descriptor absent, bind socket no longer bound, disposed true",
+		})
+
+		return out
+	} finally {
+		for (const handle of handles) {
+			await handle.dispose()
+		}
+		roots.dispose()
 	}
 }
 
