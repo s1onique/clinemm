@@ -551,6 +551,24 @@ export class VscodeSessionHost implements SdkSessionHost {
 		// When a terminal manager is available, suppress the SDK's built-in run_commands
 		// tool by setting bash to undefined. Our custom run_commands (provided via
 		// extraTools) replaces it with foreground/background terminal support.
+		// ACT-CLINEMM-TDI-01-C3 (R-C2-02): ONE AUTHORITATIVE RECEIVING BINDING.
+		//
+		// The host resolves the operator's trusted selection ONCE per host
+		// instance and keeps that single provider for the whole session. It is
+		// the ONLY source of the admitted executable projection:
+		//
+		//   - the managed receiving route (`CommandJobManager`) consumes it;
+		//   - the fixed verification + readiness route derives its effective
+		//     execution environment from the SAME resolution, instead of a
+		//     separately minted `default-ambient` label that the configured
+		//     receiving identity could never match.
+		//
+		// An ABSENT selection is the intentional legacy ambient lane and
+		// preserves the incumbent behaviour exactly.
+		const hostToolchainBindingProvider =
+			options.trustedToolchainSelection !== undefined
+				? createHostToolchainBindingProvider(options.trustedToolchainSelection)
+				: undefined
 		const commandJobManager = new CommandJobManager({
 			// ACT-CLINEMM-SAFE-YOLO-WORKSPACE-WRITE01: thread the active
 			// workspace roots from the hostbridge into the Seatbelt
@@ -576,9 +594,9 @@ export class VscodeSessionHost implements SdkSessionHost {
 			// resolves it once and delivers the projection to the child; when it
 			// does not, the incumbent ambient-lookup behaviour is preserved and no
 			// pinned DI is claimed.
-			...(options.trustedToolchainSelection !== undefined
+			...(hostToolchainBindingProvider !== undefined
 				? {
-						toolchainBindingProvider: createHostToolchainBindingProvider(options.trustedToolchainSelection),
+						toolchainBindingProvider: hostToolchainBindingProvider,
 					}
 				: {}),
 			// ACT-CLINEMM-HOST-HELPER-OWNED-PGID-TERMINATION01:
@@ -1289,9 +1307,32 @@ export class VscodeSessionHost implements SdkSessionHost {
 			// THE SAME provider instance, so the two sides independently state
 			// the same host-owned effective-context identity instead of one
 			// side carrying a binding the other can never match.
-			const toolchainExecutionEnvironmentProvider = createHostExecutionEnvironmentProvider({
-				provenance: "default-ambient",
-			})
+			//
+			// ACT-CLINEMM-TDI-01-C3 (R-C2-02): when the operator configured a
+			// trusted toolchain selection, this provider is CONFIGURED and its
+			// effective environment is derived from the SAME authoritative
+			// binding resolution the managed receiving route consumes — the
+			// admitted executable projection. It is NOT a separately minted
+			// `default-ambient` label, and an unresolvable configured binding
+			// resolves to an explicit `unavailable` (fail closed, never an
+			// ambient fallback). The `default-ambient` lane survives ONLY for
+			// the intentional unconfigured (legacy) route.
+			const toolchainExecutionEnvironmentProvider =
+				hostToolchainBindingProvider !== undefined
+					? createHostExecutionEnvironmentProvider({
+							provenance: "configured",
+							resolveConfiguredEnvironment: () => {
+								const resolution = hostToolchainBindingProvider.resolve()
+								// A configured selection that does not resolve
+								// has NO effective environment: undefined here
+								// becomes the explicit `unavailable` outcome.
+								if (resolution.kind !== "resolved") return undefined
+								return { PATH: resolution.pathProjection.join(":") }
+							},
+						})
+					: createHostExecutionEnvironmentProvider({
+							provenance: "default-ambient",
+						})
 			toolchainVerificationProducer.current = createToolchainVerificationProducer({
 				provider: toolchainObservationProvider,
 				// ACT-CLINEMM-AA-05-32-C3: the host EXPLICITLY declares that the

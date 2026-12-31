@@ -334,6 +334,12 @@ import {
 import type { TWLTaskApplicabilityRequest } from "./task-work-ledger/task-applicability-intent"
 import { captureTerminalTaskTimingForTracker } from "./task-work-ledger/terminal-task-timing"
 import { syncTelemetrySettingFromSharedGlobalSettings } from "./telemetry-settings-sync"
+// ACT-CLINEMM-TDI-01-C3 (R-C2-01): the OPERATOR-OWNED trusted toolchain
+// configuration origin. The composition root reads it and forwards the
+// resulting selection to the shared lifecycle, so the LIVE primary-session
+// host's CommandJobManager receives the configured binding instead of an
+// ambient lookup (C1 delivered the wire; nothing supplied the value).
+import { resolveTrustedToolchainSelectionForHost } from "./trusted-toolchain-configuration"
 import { resolvePauseCauseForWriter } from "./turn-abort-origin"
 import { TurnStateTracker } from "./turn-state-tracker"
 import { emitV2Capture, resolveCapturePathForProfileEffective } from "./v2-capture"
@@ -3562,6 +3568,23 @@ export class Controller {
 		})
 		this.sessions = new SdkSessionLifecycle({
 			mcpHub: this.mcpHub,
+			// ACT-CLINEMM-TDI-01-C3 (R-C2-01): THE OPERATOR-OWNED TRUSTED TOOLCHAIN
+			// SELECTION from the host configuration origin.
+			//
+			// The lifecycle forwards it verbatim to `VscodeSessionHost.create`,
+			// which is the ONE place that decides whether the ordinary admitted
+			// command launch is bound to a trusted pinned toolchain.
+			//
+			//   configured   -> the pinned selection (version + exact identity)
+			//   invalid      -> the FAIL-CLOSED selection, so the receiving
+			//                   seam refuses prelaunch instead of inheriting
+			//                   ambient lookup
+			//   unconfigured -> undefined: the intentional legacy ambient lane
+			//
+			// The selection is read ONCE at composition time, so a configuration
+			// revision change is observed by a fresh composition rather than
+			// leaking a stale provider across revisions.
+			trustedToolchainSelection: resolveTrustedToolchainSelectionForHost(),
 			telemetry: this.sdkTelemetry.telemetry,
 			requestToolApproval: (request) => this.interactions.handleRequestToolApproval(request),
 			askQuestion: (question, options, context) => this.interactions.handleAskQuestion(question, options, context),
