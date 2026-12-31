@@ -25,6 +25,20 @@
  */
 
 import { readFileSync } from "node:fs"
+import {
+	type CaseContractEntry,
+	type EvidenceSpec,
+	assertCaseContractBoundToRoster,
+	contractIndex,
+	frozenProseOf,
+	requiredOutcomeFieldsOf,
+} from "./lri01c2c2.case-contract"
+import {
+	FROZEN_CORRESPONDENCE_SHA256,
+	type FrozenRoster,
+	type FrozenRosterRow,
+	extractFrozenRoster,
+} from "./lri01c2.correspondence-roster"
 
 /** The closed evidence-class vocabulary (N5). */
 export const FROZEN_EVIDENCE_CLASSES = [
@@ -49,6 +63,10 @@ export const FROZEN_OUTCOME_TYPES = {
 	published: "boolean|null",
 	completeness: "enum:complete|truncated|null",
 	settlement: "enum:settled|expired|null",
+	// FROZEN F07: the frozen closed outcome table names these two object fields
+	// as "independently observed, C06 only". They are NOT nullable.
+	protectedStateBefore: "object",
+	protectedStateAfter: "object",
 	artifactFootprint: "object|null",
 } as const
 
@@ -60,8 +78,29 @@ export interface CorrespondenceRow {
 	caseKey: string
 	side: "expected" | "observed"
 	evidenceClass: EvidenceClass
+	/**
+	 * FROZEN record shape: the F rows this key exercises. Bound to the roster.
+	 */
+	fIds: readonly string[]
+	/** FROZEN record shape: the mutant discriminators. Bound to the roster. */
+	mutantKeys: readonly string[]
+	/**
+	 * FROZEN record shape: the scenario input facts ONLY (N3 — never a model
+	 * output, never an expected production response). Bound to the roster by a
+	 * digest of the frozen input-facts prose.
+	 */
+	input: {
+		scenarioKey: string
+		inputFactsDigest: string
+	}
 	/** Closed outcome fields. A field absent from the object was NOT observed. */
 	outcome: Record<string, unknown>
+	/**
+	 * Typed CASE-SPECIFIC evidence for the frozen prose obligations that the
+	 * closed outcome schema has no field for (counts, sentinels, route/connection
+	 * identity, permission outcome, lifetime/handle facts). Closed per case.
+	 */
+	caseEvidence: Record<string, unknown>
 	/** Identity of the artifact that produced this row. */
 	provenance: {
 		collector: string
@@ -69,8 +108,53 @@ export interface CorrespondenceRow {
 		commandArgv: readonly string[]
 		sourceDigest: string
 		rosterDigest: string
-		harnessDigest?: string
+		harnessDigest: string
+		/** The compiled-oracle (expected) or collector (observed) artifact digest. */
+		artifactDigest: string
 	}
+}
+
+/**
+ * The admission route. A comparator-control fixture is NEVER
+ * qualification evidence, and a qualification row is NEVER a control fixture.
+ */
+export type AdmissionRoute = "QUALIFICATION" | "COMPARATOR_CONTROL"
+
+/**
+ * W1b.1 — THE TRUSTED SUBJECT. Every field is REQUIRED: the qualification
+ * entrypoint has no optional load-bearing binding. The values are derived from
+ * the actual admitted source/runner manifests, never from a row's own claim.
+ */
+export interface RequiredSubject {
+	/** Whole-file source-closure digest of the admitted subject. */
+	sourceDigest: string
+	/** The frozen roster document sha256 (the hash anchor). */
+	rosterDigest: string
+	/** Model + executable harness digest that entered execution. */
+	harnessDigest: string
+	/** Compiled-oracle artifact digest (expected side). */
+	oracleArtifactDigest: string
+	/** Production collector artifact digest (observed side). */
+	collectorArtifactDigest: string
+	/** Compiled-oracle collector identity (expected side). */
+	oracleCollector: string
+	/** Production collector identity (observed side). */
+	productionCollector: string
+	/** The actual admitted compiled-oracle invocation argv (expected side). */
+	oracleInvocation: readonly string[]
+	/** The actual admitted production-collector invocation argv (observed side). */
+	collectorInvocation: readonly string[]
+	/** The closed admitted runtime classes for the observed side. */
+	admittedRuntimeClasses: readonly string[]
+	/** The explicit admission route. */
+	route: AdmissionRoute
+}
+
+/** The context every validation and comparison is bound to. */
+export interface QualificationContext {
+	readonly roster: FrozenRoster
+	readonly contract: ReadonlyMap<string, CaseContractEntry>
+	readonly subject: RequiredSubject
 }
 
 export class CorrespondenceRefusal extends Error {
@@ -140,45 +224,407 @@ function outcomeFieldTypeError(name: string, value: unknown): string | undefined
 	return undefined
 }
 
-/** Validate one row's closed schema. Throws CorrespondenceRefusal on ANY defect. */
-export function validateRow(row: CorrespondenceRow, rosterKeys: ReadonlySet<string>): void {
+/** True when a value is a non-blank string. */
+function isNonBlankString(value: unknown): value is string {
+	return typeof value === "string" && value.trim().length > 0
+}
+
+/** Stable JSON for deep-equality comparison of frozen structures. */
+function stableJson(value: unknown): string {
+	return JSON.stringify(normalizeFrozen(value))
+}
+
+/** The frozen protected-state structure (frozen model `ProtectedState`). */
+const PROTECTED_STATE_FIELDS = ["taskState", "approvalState", "mutationState"] as const
+
+/**
+ * W1b.4 — validate the frozen `protectedStateBefore` / `protectedStateAfter`
+ * structure. The frozen outcome table types them `object` and states they are
+ * independently observed; an empty placeholder is NOT a valid observation.
+ */
+function protectedStateError(name: string, value: unknown): string | undefined {
+	if (!isPlainObject(value)) {
+		return `${name} must be a plain object, got ${typeof value}`
+	}
+	const keys = Object.keys(value)
+	if (keys.length === 0) {
+		return `${name} is an empty placeholder (not an independent observation)`
+	}
+	for (const field of PROTECTED_STATE_FIELDS) {
+		if (!Object.prototype.hasOwnProperty.call(value, field)) {
+			return `${name} is missing the required frozen protected-state fact ${field}`
+		}
+		if (!isNonBlankString(value[field])) {
+			return `${name}.${field} must be a non-blank string`
+		}
+	}
+	for (const key of keys) {
+		if (!(PROTECTED_STATE_FIELDS as readonly string[]).includes(key)) {
+			return `${name} carries an inappropriate field ${key}`
+		}
+	}
+	return undefined
+}
+
+/** The frozen `artifactFootprint` shape named in the frozen outcome table. */
+const ARTIFACT_FOOTPRINT_FIELDS = ["transportDirCreated", "registrationPublished"] as const
+
+function artifactFootprintError(name: string, value: unknown): string | undefined {
+	if (value === null) {
+		return undefined
+	}
+	if (!isPlainObject(value)) {
+		return `${name} must be object|null`
+	}
+	for (const field of ARTIFACT_FOOTPRINT_FIELDS) {
+		if (!Object.prototype.hasOwnProperty.call(value, field)) {
+			return `${name} is missing the frozen fact ${field}`
+		}
+		if (typeof value[field] !== "boolean") {
+			return `${name}.${field} must be boolean`
+		}
+	}
+	for (const key of Object.keys(value)) {
+		if (!(ARTIFACT_FOOTPRINT_FIELDS as readonly string[]).includes(key)) {
+			return `${name} carries an unknown fact ${key}`
+		}
+	}
+	return undefined
+}
+
+/** Validate ONE typed case-evidence observation against its frozen spec. */
+function evidenceSpecError(
+	spec: EvidenceSpec,
+	value: unknown,
+	evidence: Record<string, unknown>,
+): string | undefined {
+	if (spec.type === "string" && typeof value !== "string") {
+		return `caseEvidence.${spec.key} must be string, got ${typeof value}`
+	}
+	if (spec.type === "number" && (typeof value !== "number" || !Number.isFinite(value))) {
+		return `caseEvidence.${spec.key} must be a finite number, got ${typeof value}`
+	}
+	if (spec.type === "boolean" && typeof value !== "boolean") {
+		return `caseEvidence.${spec.key} must be boolean, got ${typeof value}`
+	}
+	if (spec.type === "object" && !isPlainObject(value)) {
+		return `caseEvidence.${spec.key} must be an object`
+	}
+	if (spec.type === "string" && typeof value === "string" && value.trim().length === 0) {
+		return `caseEvidence.${spec.key} is an empty string (not an observation)`
+	}
+	if (spec.equals !== undefined && stableJson(value) !== stableJson(spec.equals)) {
+		return `caseEvidence.${spec.key} must equal ${JSON.stringify(spec.equals)}, observed ${JSON.stringify(value)}`
+	}
+	if (spec.gt !== undefined && typeof value === "number" && !(value > spec.gt)) {
+		return `caseEvidence.${spec.key} must be > ${spec.gt}, observed ${value}`
+	}
+	if (spec.lteKey !== undefined && typeof value === "number") {
+		const other = evidence[spec.lteKey]
+		if (typeof other !== "number") {
+			return `caseEvidence.${spec.key} declares a relation to ${spec.lteKey}, which is not a number`
+		}
+		if (!(value <= other)) {
+			return `caseEvidence.${spec.key} (${value}) must be <= ${spec.lteKey} (${other})`
+		}
+	}
+	return undefined
+}
+
+/** The frozen expectations for one row, resolved from the immutable roster. */
+interface FrozenExpectation {
+	readonly row: FrozenRosterRow
+	readonly entry: CaseContractEntry
+	readonly inputFactsDigest: string
+}
+
+function sha256Hex(text: string): string {
+	const hasher = new Bun.CryptoHasher("sha256")
+	hasher.update(text)
+	return hasher.digest("hex")
+}
+
+/** Resolve the frozen expectation for a case key, refusing an unknown key. */
+function expectationFor(context: QualificationContext, caseKey: string): FrozenExpectation {
+	const row = context.roster.rows.find((candidate) => candidate.caseKey === caseKey)
+	if (row === undefined) {
+		throw new CorrespondenceRefusal(`row ${caseKey} is not a frozen roster key (extra key)`)
+	}
+	const entry = context.contract.get(caseKey)
+	if (entry === undefined) {
+		throw new CorrespondenceRefusal(`row ${caseKey} has no frozen case-contract entry`)
+	}
+	return { row, entry, inputFactsDigest: sha256Hex(row.inputFacts) }
+}
+
+/**
+ * W1b.1 — validate the row's PROVENANCE against the trusted subject.
+ *
+ * A row's own self-declared digest is never trusted: BOTH sides must match the
+ * admitted subject's identities. The compiled oracle and the production
+ * collector are DISTINCT identities and are never conflated.
+ */
+function provenanceError(
+	row: CorrespondenceRow,
+	context: QualificationContext,
+): string | undefined {
+	const subject = context.subject
+	const provenance = row.provenance
+	if (!isPlainObject(provenance)) {
+		return "provenance is missing"
+	}
+	for (const [name, value] of Object.entries(provenance)) {
+		if (typeof value === "string" && value.trim().length === 0) {
+			return `provenance.${name} is empty (fabricated/unknown)`
+		}
+	}
+	for (const required of [
+		"collector",
+		"runtimeClass",
+		"sourceDigest",
+		"rosterDigest",
+		"harnessDigest",
+		"artifactDigest",
+	]) {
+		if (!isNonBlankString((provenance as Record<string, unknown>)[required])) {
+			return `provenance.${required} is missing or blank (required binding)`
+		}
+	}
+	if (!Array.isArray(provenance.commandArgv) || provenance.commandArgv.length === 0) {
+		return "provenance.commandArgv is missing the real command"
+	}
+	for (const token of provenance.commandArgv) {
+		if (!isNonBlankString(token)) {
+			return "provenance.commandArgv carries a blank token"
+		}
+	}
+	if (subject.route === "QUALIFICATION") {
+		for (const value of [provenance.collector, provenance.runtimeClass]) {
+			if (value.toUpperCase().includes("COMPARATOR_CONTROL")) {
+				return `control-labelled provenance (${value}) cannot be admitted as real qualification evidence`
+			}
+		}
+	}
+	// Trusted subject binding — the admitted subject, NOT merely agreement.
+	if (provenance.sourceDigest !== subject.sourceDigest) {
+		return `sourceDigest ${provenance.sourceDigest} is not the admitted subject ${subject.sourceDigest}`
+	}
+	if (provenance.rosterDigest !== subject.rosterDigest) {
+		return `rosterDigest ${provenance.rosterDigest} is not the frozen roster ${subject.rosterDigest}`
+	}
+	if (provenance.harnessDigest !== subject.harnessDigest) {
+		return `harnessDigest ${provenance.harnessDigest} is not the admitted harness ${subject.harnessDigest}`
+	}
+	if (row.side === "expected") {
+		if (provenance.collector !== subject.oracleCollector) {
+			return `expected collector ${provenance.collector} is not the compiled oracle ${subject.oracleCollector}`
+		}
+		if (provenance.artifactDigest !== subject.oracleArtifactDigest) {
+			return "expected artifactDigest is not the verified compiled oracle artifact"
+		}
+		if (stableJson(provenance.commandArgv) !== stableJson(subject.oracleInvocation)) {
+			return `expected invocation ${JSON.stringify(provenance.commandArgv)} is not the admitted oracle invocation`
+		}
+	} else {
+		if (provenance.collector !== subject.productionCollector) {
+			return `observed collector ${provenance.collector} is not the admitted production collector ${subject.productionCollector}`
+		}
+		if (provenance.artifactDigest !== subject.collectorArtifactDigest) {
+			return "observed artifactDigest is not the admitted collector artifact"
+		}
+		if (!subject.admittedRuntimeClasses.includes(provenance.runtimeClass)) {
+			return `observed runtimeClass ${provenance.runtimeClass} is not an admitted runtime class`
+		}
+		if (stableJson(provenance.commandArgv) !== stableJson(subject.collectorInvocation)) {
+			return `observed invocation ${JSON.stringify(provenance.commandArgv)} is not the admitted collector invocation`
+		}
+	}
+	return undefined
+}
+
+/**
+ * Validate ONE row against the frozen roster, the frozen per-case contract and
+ * the trusted subject. Throws CorrespondenceRefusal on ANY defect.
+ *
+ * The W1b repair. It refuses: an unknown/extra key, a missing or extra closed
+ * outcome field, a missing REQUIRED per-case field, a wrong type, an empty
+ * placeholder, an incoherent result/failure pair, a missing required typed
+ * case-evidence fact, a wrong F/M/input binding, a malformed protected state and
+ * any provenance that is not the admitted subject.
+ */
+export function validateRow(row: CorrespondenceRow, context: QualificationContext): void {
 	if (row.schemaVersion !== "lri01.c2.correspondence/1") {
 		throw new CorrespondenceRefusal(
 			`row ${row.caseKey}: unexpected schemaVersion ${JSON.stringify(row.schemaVersion)}`,
 		)
 	}
-	if (!rosterKeys.has(row.caseKey)) {
-		throw new CorrespondenceRefusal(`row ${row.caseKey} is not a frozen roster key (extra key)`)
+	if (row.side !== "expected" && row.side !== "observed") {
+		throw new CorrespondenceRefusal(
+			`row ${row.caseKey}: side ${JSON.stringify(row.side)} is not expected|observed`,
+		)
 	}
+	const expectation = expectationFor(context, row.caseKey)
+	const { entry, row: frozen } = expectation
 	if (!(FROZEN_EVIDENCE_CLASSES as readonly string[]).includes(row.evidenceClass)) {
 		throw new CorrespondenceRefusal(
 			`row ${row.caseKey}: evidenceClass ${JSON.stringify(row.evidenceClass)} is not in the frozen closed set`,
 		)
 	}
-	for (const [name, value] of Object.entries(row.outcome)) {
+	const provenance = provenanceError(row, context)
+	if (provenance !== undefined) {
+		throw new CorrespondenceRefusal(`row ${row.caseKey}: ${provenance}`)
+	}
+	// ---- frozen F/M binding ------------------------------------------------
+	if (stableJson([...row.fIds]) !== stableJson([...frozen.fIds])) {
+		throw new CorrespondenceRefusal(
+			`row ${row.caseKey}: fIds ${JSON.stringify(row.fIds)} is not the frozen F binding ${JSON.stringify(frozen.fIds)}`,
+		)
+	}
+	if (stableJson([...row.mutantKeys]) !== stableJson([...frozen.mutantKeys])) {
+		throw new CorrespondenceRefusal(
+			`row ${row.caseKey}: mutantKeys ${JSON.stringify(row.mutantKeys)} is not the frozen discriminator binding ${JSON.stringify(frozen.mutantKeys)}`,
+		)
+	}
+	// ---- frozen INPUT binding (N3) ----------------------------------------
+	if (!isPlainObject(row.input)) {
+		throw new CorrespondenceRefusal(`row ${row.caseKey}: input is missing the scenario input facts`)
+	}
+	if (row.input.scenarioKey !== row.caseKey) {
+		throw new CorrespondenceRefusal(
+			`row ${row.caseKey}: input.scenarioKey ${JSON.stringify(row.input.scenarioKey)} is not this case`,
+		)
+	}
+	if (row.input.inputFactsDigest !== expectation.inputFactsDigest) {
+		throw new CorrespondenceRefusal(
+			`row ${row.caseKey}: input.inputFactsDigest is not the frozen input facts`,
+		)
+	}
+	// ---- closed outcome schema --------------------------------------------
+	const outcome = row.outcome
+	if (!isPlainObject(outcome)) {
+		throw new CorrespondenceRefusal(`row ${row.caseKey}: outcome is missing`)
+	}
+	for (const [name, value] of Object.entries(outcome)) {
 		const error = outcomeFieldTypeError(name, value)
 		if (error !== undefined) {
 			throw new CorrespondenceRefusal(`row ${row.caseKey}: ${error}`)
 		}
 	}
-	if (Object.keys(row.outcome).length === 0) {
-		throw new CorrespondenceRefusal(`row ${row.caseKey}: UNEXECUTED observation (no outcome field)`)
-	}
-	for (const [name, value] of Object.entries(row.provenance)) {
-		if (typeof value === "string" && value.trim().length === 0) {
-			throw new CorrespondenceRefusal(`row ${row.caseKey}: provenance.${name} is empty (fabricated/unknown)`)
+	if (Object.prototype.hasOwnProperty.call(outcome, "protectedStateBefore")) {
+		const error = protectedStateError("protectedStateBefore", outcome.protectedStateBefore)
+		if (error !== undefined) {
+			throw new CorrespondenceRefusal(`row ${row.caseKey}: ${error}`)
 		}
 	}
-	if (!Array.isArray(row.provenance.commandArgv) || row.provenance.commandArgv.length === 0) {
-		throw new CorrespondenceRefusal(`row ${row.caseKey}: provenance.commandArgv is missing the real command`)
+	if (Object.prototype.hasOwnProperty.call(outcome, "protectedStateAfter")) {
+		const error = protectedStateError("protectedStateAfter", outcome.protectedStateAfter)
+		if (error !== undefined) {
+			throw new CorrespondenceRefusal(`row ${row.caseKey}: ${error}`)
+		}
+	}
+	if (Object.prototype.hasOwnProperty.call(outcome, "artifactFootprint")) {
+		const error = artifactFootprintError("artifactFootprint", outcome.artifactFootprint)
+		if (error !== undefined) {
+			throw new CorrespondenceRefusal(`row ${row.caseKey}: ${error}`)
+		}
+	}
+	// ---- REQUIRED per-case outcome fields (W1b.2) -------------------------
+	//
+	// The old comparator checked only the fields that happened to be present, so
+	// two equally incomplete records agreed. The exact required set for this key
+	// is DERIVED from the frozen contract, and the closed outcome schema means no
+	// OTHER field is admissible either.
+	const required = requiredOutcomeFieldsOf(entry)
+	for (const field of required) {
+		if (!Object.prototype.hasOwnProperty.call(outcome, field)) {
+			throw new CorrespondenceRefusal(
+				`row ${row.caseKey}: required frozen outcome field ${field} is MISSING`,
+			)
+		}
+	}
+	for (const name of Object.keys(outcome)) {
+		if (!required.includes(name)) {
+			throw new CorrespondenceRefusal(
+				`row ${row.caseKey}: outcome field ${name} is not applicable to this frozen case`,
+			)
+		}
+	}
+	// ---- declared outcome relations ---------------------------------------
+	for (const literal of entry.outcomeLiterals) {
+		const observed = outcome[literal.field]
+		if (stableJson(observed) !== stableJson(literal.value)) {
+			throw new CorrespondenceRefusal(
+				`row ${row.caseKey}: outcome ${literal.field} must be ${JSON.stringify(literal.value)}, observed ${JSON.stringify(observed)}`,
+			)
+		}
+	}
+	for (const equality of entry.outcomeFieldEqualities) {
+		const left = outcome[equality.left]
+		const right = outcome[equality.right]
+		if (stableJson(left) !== stableJson(right)) {
+			throw new CorrespondenceRefusal(
+				`row ${row.caseKey}: outcome ${equality.left} != ${equality.right}`,
+			)
+		}
+		// F07: two INDEPENDENT observations. Copying one snapshot OBJECT into both
+		// slots is refused. (An equality between two identical primitives — e.g.
+		// the same identity string — is a legitimate declared relation.)
+		if (isPlainObject(left) && left === right) {
+			throw new CorrespondenceRefusal(
+				`row ${row.caseKey}: outcome ${equality.left}/${equality.right} are the SAME snapshot, not independent observations`,
+			)
+		}
+	}
+	// ---- result/failure coherence -----------------------------------------
+	if (Object.prototype.hasOwnProperty.call(outcome, "result")) {
+		const isSuccess = outcome.result === "success"
+		const hasKind = Object.prototype.hasOwnProperty.call(outcome, "failureKind")
+		if (isSuccess && hasKind && outcome.failureKind !== null) {
+			throw new CorrespondenceRefusal(
+				`row ${row.caseKey}: result=success but failureKind=${JSON.stringify(outcome.failureKind)} (must be null)`,
+			)
+		}
+		if (!isSuccess && hasKind && outcome.failureKind === null) {
+			throw new CorrespondenceRefusal(`row ${row.caseKey}: result=failure but failureKind is null`)
+		}
+	}
+	// ---- typed case evidence (W1b.3, closed per case) ---------------------
+	const evidence = row.caseEvidence
+	if (!isPlainObject(evidence)) {
+		throw new CorrespondenceRefusal(`row ${row.caseKey}: caseEvidence is missing`)
+	}
+	const declared = new Map(entry.evidence.map((spec) => [spec.key, spec]))
+	for (const name of Object.keys(evidence)) {
+		if (!declared.has(name)) {
+			throw new CorrespondenceRefusal(
+				`row ${row.caseKey}: caseEvidence.${name} is not a frozen obligation for this case`,
+			)
+		}
+	}
+	for (const spec of entry.evidence) {
+		if (!Object.prototype.hasOwnProperty.call(evidence, spec.key)) {
+			throw new CorrespondenceRefusal(
+				`row ${row.caseKey}: required frozen evidence caseEvidence.${spec.key} is MISSING`,
+			)
+		}
+		const error = evidenceSpecError(spec, evidence[spec.key], evidence)
+		if (error !== undefined) {
+			throw new CorrespondenceRefusal(`row ${row.caseKey}: ${error}`)
+		}
+	}
+	// ---- an observation must actually have been executed -------------------
+	if (required.length === 0 && entry.evidence.length === 0) {
+		throw new CorrespondenceRefusal(
+			`row ${row.caseKey}: UNEXECUTED observation (the frozen contract requires no evidence at all)`,
+		)
 	}
 }
-
 /** The exact comparison of ONE expected/observed pair. */
 export function comparePair(
 	expected: CorrespondenceRow,
 	observed: CorrespondenceRow,
 ): { agreed: boolean; reason?: string } {
+
 	const expectedOutcome = normalizeFrozen(expected.outcome) as Record<string, unknown>
 	const observedOutcome = normalizeFrozen(observed.outcome) as Record<string, unknown>
 	const names = new Set([...Object.keys(expectedOutcome), ...Object.keys(observedOutcome)])
@@ -198,6 +644,21 @@ export function comparePair(
 			return {
 				agreed: false,
 				reason: `field ${name} differs: expected=${JSON.stringify(a)} observed=${JSON.stringify(b)}`,
+			}
+		}
+	}
+	// W1b.3 — the typed case-specific evidence (the frozen prose obligations) is
+	// compared too. It is NOT metadata: it is required evidence.
+	const expectedEvidence = normalizeFrozen(expected.caseEvidence ?? {}) as Record<string, unknown>
+	const observedEvidence = normalizeFrozen(observed.caseEvidence ?? {}) as Record<string, unknown>
+	const evidenceNames = new Set([...Object.keys(expectedEvidence), ...Object.keys(observedEvidence)])
+	for (const name of [...evidenceNames].sort()) {
+		const a = expectedEvidence[name]
+		const b = observedEvidence[name]
+		if (JSON.stringify(a) !== JSON.stringify(b)) {
+			return {
+				agreed: false,
+				reason: `caseEvidence.${name} differs: expected=${JSON.stringify(a)} observed=${JSON.stringify(b)}`,
 			}
 		}
 	}
@@ -225,9 +686,9 @@ export interface ComparisonVerdict {
 export function compareRoster(
 	expectedRows: readonly CorrespondenceRow[],
 	observedRows: readonly CorrespondenceRow[],
-	rosterKeys: readonly string[],
-	requiredDigests: { rosterDigest: string; harnessDigest?: string },
+	context: QualificationContext,
 ): ComparisonVerdict {
+	const rosterKeys = context.roster.rows.map((row) => row.caseKey)
 	const keySet = new Set(rosterKeys)
 	const discrepancies: string[] = []
 	const unexecuted: string[] = []
@@ -272,33 +733,35 @@ export function compareRoster(
 			continue
 		}
 		try {
-			validateRow(expected, keySet)
-			validateRow(observed, keySet)
+			validateRow(expected, context)
+			validateRow(observed, context)
 		} catch (error) {
 			discrepancies.push(
 				`${caseKey}: ${error instanceof CorrespondenceRefusal ? error.message : String(error)}`,
 			)
 			continue
 		}
-		// Provenance integrity: the roster digest must be the frozen one, and the
-		// harness digest (when the frozen scheme names it) must be coherent.
-		if (observed.provenance.rosterDigest !== requiredDigests.rosterDigest) {
-			discrepancies.push(
-				`${caseKey}: observed rosterDigest ${observed.provenance.rosterDigest} is stale/foreign (expected ${requiredDigests.rosterDigest})`,
-			)
+		// W1b.1 — BOTH sides are already bound to the trusted subject by
+		// validateRow. These cross-checks catch a subject whose expected and
+		// observed identities were collapsed onto one another.
+		if (expected.provenance.sourceDigest !== observed.provenance.sourceDigest) {
+			discrepancies.push(`${caseKey}: expected/observed sourceDigest disagree`)
 			continue
 		}
-		if (
-			requiredDigests.harnessDigest !== undefined &&
-			observed.provenance.harnessDigest !== requiredDigests.harnessDigest
-		) {
-			discrepancies.push(
-				`${caseKey}: observed harnessDigest ${observed.provenance.harnessDigest} is stale/foreign`,
-			)
+		if (expected.provenance.rosterDigest !== observed.provenance.rosterDigest) {
+			discrepancies.push(`${caseKey}: expected/observed rosterDigest disagree`)
 			continue
 		}
 		if (expected.provenance.harnessDigest !== observed.provenance.harnessDigest) {
 			discrepancies.push(`${caseKey}: expected/observed harnessDigest disagree`)
+			continue
+		}
+		// The compiled oracle and the production collector are DISTINCT
+		// identities; a subject that makes them the same binary is refused.
+		if (expected.provenance.collector === observed.provenance.collector) {
+			discrepancies.push(
+				`${caseKey}: expected and observed collector identities are identical (${expected.provenance.collector}); the compiled oracle and the production collector must be distinguishable`,
+			)
 			continue
 		}
 		const pair = comparePair(expected, observed)
@@ -325,13 +788,64 @@ export function compareRoster(
 		pass,
 	}
 }
+
 /**
- * CLI: compare two supplied row documents.
+ * Build the qualification context from the ACTUAL frozen roster document and an
+ * admitted subject. Refuses a blank/malformed subject and a roster that is not
+ * the hash-anchored frozen document.
+ */
+export function createQualificationContext(
+	rosterAbsolutePath: string,
+	subject: RequiredSubject,
+): QualificationContext {
+	const roster = extractFrozenRoster(rosterAbsolutePath)
+	if (roster.sourceSha256 !== FROZEN_CORRESPONDENCE_SHA256) {
+		throw new CorrespondenceRefusal(
+			`roster sha256 ${roster.sourceSha256} is not the frozen anchor ${FROZEN_CORRESPONDENCE_SHA256}`,
+		)
+	}
+	if (subject.rosterDigest !== FROZEN_CORRESPONDENCE_SHA256) {
+		throw new CorrespondenceRefusal(
+			`subject rosterDigest ${subject.rosterDigest} is not the frozen anchor ${FROZEN_CORRESPONDENCE_SHA256}`,
+		)
+	}
+	for (const name of [
+		"sourceDigest",
+		"harnessDigest",
+		"oracleArtifactDigest",
+		"collectorArtifactDigest",
+		"oracleCollector",
+		"productionCollector",
+	] as const) {
+		if (!isNonBlankString(subject[name])) {
+			throw new CorrespondenceRefusal(
+				`subject.${name} is blank (a required binding may not be omitted)`,
+			)
+		}
+	}
+	if (!Array.isArray(subject.oracleInvocation) || subject.oracleInvocation.length === 0) {
+		throw new CorrespondenceRefusal("subject.oracleInvocation is missing the actual oracle command")
+	}
+	if (!Array.isArray(subject.collectorInvocation) || subject.collectorInvocation.length === 0) {
+		throw new CorrespondenceRefusal("subject.collectorInvocation is missing the actual collector command")
+	}
+	if (subject.admittedRuntimeClasses.length === 0) {
+		throw new CorrespondenceRefusal("subject.admittedRuntimeClasses is empty")
+	}
+	assertCaseContractBoundToRoster(roster)
+	return { roster, contract: contractIndex(), subject }
+}
+
+/**
+ * CLI: compare two supplied row documents under an explicitly supplied subject.
  *
  *   bun lri01c2.correspondence-compare.ts --expected <json> --observed <json> \
- *     --roster <json> [--roster-digest <sha>] [--harness-digest <sha>]
+ *     --subject <json>
  *
- * Exits 0 ONLY on a 49/49 exact admissible agreement.
+ * The subject file carries EVERY required binding (source digest, harness
+ * digest, oracle/collector identities and artifacts, invocations, runtime
+ * classes and the admission route). There is no optional binding: a missing or
+ * blank field refuses. Exits 0 ONLY on a 49/49 exact admissible agreement.
  */
 if (import.meta.main) {
 	const args = process.argv.slice(2)
@@ -341,25 +855,23 @@ if (import.meta.main) {
 	}
 	const expectedPath = flag("--expected")
 	const observedPath = flag("--observed")
-	const rosterPath = flag("--roster")
-	if (expectedPath === undefined || observedPath === undefined || rosterPath === undefined) {
+	const subjectPath = flag("--subject")
+	if (expectedPath === undefined || observedPath === undefined || subjectPath === undefined) {
 		console.error(
-			"usage: lri01c2.correspondence-compare.ts --expected <json> --observed <json> --roster <json>",
+			"usage: lri01c2.correspondence-compare.ts --expected <json> --observed <json> --subject <json>",
 		)
 		process.exit(2)
 	}
 	const load = (path: string): { rows: CorrespondenceRow[] } => JSON.parse(readFileSync(path, "utf8"))
 	const expectedDoc = load(expectedPath)
 	const observedDoc = load(observedPath)
-	const rosterDoc = JSON.parse(readFileSync(rosterPath, "utf8")) as {
-		rows: Array<{ caseKey: string }>
-		sourceSha256: string
+	const subjectDoc = JSON.parse(readFileSync(subjectPath, "utf8")) as RequiredSubject & {
+		rosterPath?: string
 	}
-	const rosterKeys = rosterDoc.rows.map((row) => row.caseKey)
-	const verdict = compareRoster(expectedDoc.rows, observedDoc.rows, rosterKeys, {
-		rosterDigest: flag("--roster-digest") ?? rosterDoc.sourceSha256,
-		...(flag("--harness-digest") !== undefined ? { harnessDigest: flag("--harness-digest") } : {}),
-	})
+	const rosterPath =
+		subjectDoc.rosterPath ?? `${process.cwd()}/${FROZEN_CORRESPONDENCE_PATH}`
+	const context = createQualificationContext(rosterPath, subjectDoc)
+	const verdict = compareRoster(expectedDoc.rows, observedDoc.rows, context)
 	console.log(JSON.stringify(verdict, null, 2))
 	if (!verdict.pass) {
 		process.exit(1)
