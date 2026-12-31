@@ -76,16 +76,30 @@ what any key MAY carry; a field OUTSIDE the closed schema still refuses.
 | C05 bound evidence aligned | 40/49 | 3e1e1ef74 |
 | F07 protected-state triple + artifact footprint mappings | 44/49 | a452b6346 |
 | C06 peer/protected-state evidence | 46/49 | 2e44c0e6d |
-| Nested-record inline field + declared binding | **47/49** | 1a0757560 |
+| Nested-record inline field + declared binding | 47/49 | 1a0757560 |
+| Bounded harness rendering adapter | **49/49** | 128ba57c2 |
 
 W1 integrity re-verified after every step: witness controls
 `witnesses=8 satisfied=8 failed=0`; adverse controls `controls=33 refused=33`.
 
-## 6. Two EXACT residuals — frozen roster vs compiled oracle
+## 6. Two EXACT residuals — frozen roster vs compiled oracle — NOW RESOLVED
 
-Both are genuine incompatibilities between the frozen roster's required field
-tokens and what the FROZEN HARNESS actually renders. They are recorded as
-residuals; the roster was NOT broadened and nothing was reinterpreted.
+Both were genuine incompatibilities between the frozen roster's required field
+tokens and what the FROZEN HARNESS rendered. The roster was NOT broadened and
+nothing was reinterpreted. Resolution (commit 128ba57c2) was a BOUNDED HARNESS
+RENDERING ADAPTER that exposes ALREADY-EXISTING modeled semantics:
+
+- `FailureKindOf(ProbeResult)` renders the model's existing probe failure kind.
+  For `C03.routeUnvalidated.beforeBearer` the model already yields
+  `Failure(Refused)` when `routeTrusted=false`, so `failureKind=Refused` is a
+  faithful serialization of a modeled field, not a constant claim.
+- `FleetResultName(FleetOutcome)` renders the closed result of the ACTUAL fleet
+  decision (a refusal is a failure; the only permitted read-only decision is a
+  success), giving `C03.writeBearer.deniedOnRead` its required `result=failure`.
+
+Re-verified after the adapter: harness `9 verified, 0 errors`; oracle re-run
+emitted 49 rows; decode accepted **49/49, refused 0**; witness controls 8/8;
+adverse controls 33/33.
 
 | Case key | Frozen roster requires | Actual compiled oracle emits |
 | --- | --- | --- |
