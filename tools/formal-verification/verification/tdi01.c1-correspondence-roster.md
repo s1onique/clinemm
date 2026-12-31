@@ -59,13 +59,17 @@ RESULT baseline=PASS matchedCorrespondence=20 controlsPassed=16/16
 | `C03-ALIAS-REJECTED` | projection | production_observed |
 | `C03-WRITABLE-REJECTED` | projection | production_observed |
 
-## Model-only oracle rows (22, distinct evidence class)
+## Model-only oracle rows (25, distinct evidence class)
 
-Predecessor model-only rows (17) plus successor C01/C02/C04/C05/C06 rows that
-observe pure-model decisions not reachable at a production boundary
-(`C01-ABSENT-SELECTION`, `C02-EMPTY-PROJECTION`-adjacent model reasoning,
-`C04-*` readiness, `C05-*` parity, `C06-UNAVAILABLE-ALWAYS-KNOWN`). These are
-pure-model decisions and are **never** counted as production matched.
+Predecessor model-only rows plus successor rows observing pure-model decisions
+not reachable at a production boundary: `C01-ABSENT-SELECTION` (no-selection
+composition), `C04-*` readiness (5), `C05-*` parity (3),
+`C05-DESCENDANT-INTERPRETER-RESOLVED` (descendant/interpreter receiving path —
+NOT observed; this is the OS_MANAGED_LAUNCH residual),
+`C02-WRONG-IDENTITY`/`C02-AMBIGUOUS` (model-only synonyms),
+`C06-AUTHORITY-UNCHANGED-RESOLVED`, `C06-AUTHORITY-UNCHANGED-UNAVAILABLE` and
+`C06-UNAVAILABLE-ALWAYS-KNOWN`. These are pure-model decisions and are
+**never** counted as production matched.
 
 ## Explicit supersession
 
