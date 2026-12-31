@@ -1,0 +1,51 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/status/selective-requalify.iwad01.test.ts:
+[0m[32m✓[0m[0m[1m IWAD01-A1 exactly ONE IWAD subject is registered with the full declared scope, unique fourth adapter, complete roster, typed binding and fixed route[0m [0m[2m[1.90ms[0m[2m][0m
+[0m[1m370 |[0m 			limit: [0m[33m1[0m,
+[0m[1m371 |[0m 			environment: ENV_OK,
+[0m[1m372 |[0m 			registrations,
+[0m[1m373 |[0m 		})[0m[2m;[0m
+[0m[1m374 |[0m 		[0m[35mconst[0m entry = plan.entries[0m[3m[1m.find[0m((e) => e.subjectId === IWAD01_SUBJECT_ID)[0m[2m;[0m
+[0m[1m375 |[0m 		expect(entry?.selectionAction)[0m[3m[1m.toBe[0m([0m[32m"RUN_CANDIDATE"[0m)[0m[2m;[0m
+                                       [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"RUN_CANDIDATE"[0m
+Received: [0m[31m"REUSE"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/[0m[36mtools/formal-verification/status/selective-requalify.iwad01.test.ts[0m[2m:[0m[33m375[0m[2m:[33m34[0m[2m)[0m
+[0m[31m✗[0m[0m[1m IWAD01-A2 explicit selection of the genuinely unindexed IWAD subject is admitted as RUN_CANDIDATE on the native route[0m [0m[2m[[1m10.05ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-A3 wrong discriminator / foreign subject or scope / wrong owner or root / incomplete phase or input closure is REFUSED[0m [0m[2m[[1m79.47ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-A4 foreign / outside / historical output root and invalid argv or commit identity are REFUSED[0m [0m[2m[[1m71.05ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-A5 correctly recorded first phase PASS with remaining phases NOT_EXECUTED is readable PARTIAL evidence whose final admission is REFUSED[0m [0m[2m[[1m41.44ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-A6 a forged final PASS, an absent phase or an artifact digest mismatch is REFUSED[0m [0m[2m[[1m219.31ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-N6 a genuinely complete first-three-phase fixture validates semantically while the deferred ADVERSE keeps acceptance refused[0m [0m[2m[[1m172.65ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-N1 the Q01..Q12 map is REFUSED when absent (the ACTUAL C18 shape), incomplete, duplicated, foreign, reordered, UNMET, misattributed or backed by a failed/foreign result[0m [0m[2m[[1m478.88ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-N2 generation→correspondence binding is REFUSED for a missing/foreign/stale artifact, a mismatched corpus/oracle digest, or a duplicate/reordered/missing/extra roster even when every digest is recomputed[0m [0m[2m[[1m297.76ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-N3 a FORGED GREEN comparator or summary is REFUSED: a contradictory row outcome/count, an F4 semantic change that keeps the id, and a synthetic/model-level relabel are all independent of the claimed status[0m [0m[2m[[1m250.03ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-N4 command provenance is REFUSED for a wrong middle argument, a same-basename path outside the invocation, an omitted/extra flag, a wrong executable or cwd, a duplicate/reordered command, and a failed or timed-out child[0m [0m[2m[[1m383.00ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-N5 the real 2/2/6/1 build summaries parse correctly; an error line, a mismatched count or an absent summary is REFUSED[0m [0m[2m[[1m224.41ms[0m[2m][0m
+[0m[1m1429 |[0m 	expect(composedProofFamilyFor([0m[32m"espc-composed-proof-receipt"[0m)?.subjectId)[0m[3m[1m.toBe[0m(ESPC02_SUBJECT_ID)[0m[2m;[0m
+[0m[1m1430 |[0m 	expect(composedProofFamilyFor([0m[32m"sdt05-composed-proof-receipt"[0m)?.subjectId)[0m[3m[1m.toBe[0m(SDT05_SUBJECT_ID)[0m[2m;[0m
+[0m[1m1431 |[0m 	expect(composedProofFamilyFor([0m[32m"sdt02-composed-proof-receipt"[0m)?.subjectId)[0m[3m[1m.toBe[0m(SDT02_SUBJECT_ID)[0m[2m;[0m
+[0m[1m1432 |[0m 	[0m[2m// The committed accepted index is byte-identical and holds NO IWAD row.[0m
+[0m[1m1433 |[0m 	[0m[35mconst[0m indexText = base[0m[3m[1m.readText[0m(ACCEPTED_RECEIPT_INDEX_PATH) [0m[34mas[0m [0m[34mstring[0m[0m[2m;[0m
+[0m[1m1434 |[0m 	expect(indexText[0m[3m[1m.includes[0m(IWAD01_SUBJECT_ID))[0m[3m[1m.toBe[0m([0m[33mfalse[0m)[0m[2m;[0m
+                                                      [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [32mfalse[0m
+Received: [31mtrue[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/[0m[36mtools/formal-verification/status/selective-requalify.iwad01.test.ts[0m[2m:[0m[33m1434[0m[2m:[33m48[0m[2m)[0m
+[0m[31m✗[0m[0m[1m IWAD01-A7 the three incumbent composed families remain supported and unchanged; every historical index entry is preserved[0m [0m[2m[1.20ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-C20-P1 a fully populated four-phase synthetic candidate is recognized (admission-test fixture only, never evidence)[0m [0m[2m[[1m46.32ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-C20-N7 a surviving/equivalent/invalid mutant or a fabricated baseline is REFUSED even when every hash is recomputed[0m [0m[2m[[1m322.23ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-C20-N8 a false control verdict, an ablated-flag mismatch, a corrupted C15 population, a foreign/duplicate/reordered ADVERSE population and an artifact digest mismatch are all REFUSED[0m [0m[2m[[1m525.56ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IWAD01-C20-N9 a Q03/Q11 subclaim dropped from the coverage map is REFUSED, and a forged final PASS with a missing/failed phase is REFUSED[0m [0m[2m[[1m164.65ms[0m[2m][0m
+
+[0m[32m 15 pass[0m
+[0m[31m 2 fail[0m
+ 212 expect() calls
+Ran 17 tests across 1 file. [0m[2m[[1m89.80s[0m[2m][0m
