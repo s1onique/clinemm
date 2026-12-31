@@ -67,8 +67,25 @@ import {
 	resolveControlSeamFleetTransportSocketPath,
 } from "../../../apps/vscode/src/sdk/control-seam/control-seam-fleet-paths.ts"
 
+/**
+ * How many times the authorization-gated authority PRODUCERS were actually
+ * invoked. The fleet's forced-off mutation grant must prevent the authorized
+ * `startAct` producer from being reached at all — this is what makes that
+ * observable rather than assumed.
+ */
+export interface AuthorityInvocationCounts {
+	startAct: number
+	sendFeedback: number
+	cancelRun: number
+}
+
 /** Test-only authority leaves: fixed INPUT facts, never a decision (SYNTHETIC_REAL). */
-function makeAuthority(): ControlSeamAuthority {
+function makeAuthority(counts?: AuthorityInvocationCounts): ControlSeamAuthority {
+	const count = (key: keyof AuthorityInvocationCounts) => {
+		if (counts !== undefined) {
+			counts[key] += 1
+		}
+	}
 	return {
 		readActiveSessionId: () => "sess-lri01c2c2",
 		readActiveTaskId: () => "task-lri01c2c2",
@@ -81,9 +98,18 @@ function makeAuthority(): ControlSeamAuthority {
 		readModelProfiles: () => [],
 		readModelIdentity: () => ({ effectiveModelId: "model-lri01c2c2" }),
 		readWorkspaceRoot: async () => "/tmp/lri01c2c2-workspace",
-		startAct: async () => ({ outcome: "rejected" as const, reason: "fixture-read-only" }),
-		sendFeedback: async () => ({ outcome: "rejected" as const, reason: "fixture-read-only" }),
-		cancelRun: async () => ({ outcome: "rejected" as const, reason: "fixture-read-only" }),
+		startAct: async () => {
+			count("startAct")
+			return { outcome: "rejected" as const, reason: "fixture-read-only" }
+		},
+		sendFeedback: async () => {
+			count("sendFeedback")
+			return { outcome: "rejected" as const, reason: "fixture-read-only" }
+		},
+		cancelRun: async () => {
+			count("cancelRun")
+			return { outcome: "rejected" as const, reason: "fixture-read-only" }
+		},
 	}
 }
 
@@ -155,13 +181,14 @@ export async function startRealEndpoint(
 	roots: DisposableRoots,
 	label: string,
 	rootOverride?: string,
+	authority: ControlSeamAuthority = makeAuthority(),
 ): Promise<ControlSeamFleetEndpointHandle> {
 	// A substituted discovery root (a symlink bridge inside the mutable discovery
 	// namespace) must be passed as the REAL configured root — setting the env var
 	// alone is NOT enough, because the endpoint option `root` wins over env.
 	const discoveryRoot = rootOverride ?? roots.discoveryRoot
 	const handle = await startControlSeamFleetEndpoint({
-		authority: makeAuthority(),
+		authority,
 		extensionVersion: "0.0.0-lri01c2c2",
 		platform: process.platform,
 		label,
@@ -703,10 +730,27 @@ export async function collectC03Authority(): Promise<readonly CollectedCase[]> {
 	const roots = createDisposableRoots()
 	const handles: ControlSeamFleetEndpointHandle[] = []
 	try {
-		const handle = await startRealEndpoint(roots, "lri01c2c2-c03-route")
+		// Counting authority: makes "the authorized producer was NOT reached"
+		// observable rather than assumed.
+		const counts: AuthorityInvocationCounts = { startAct: 0, sendFeedback: 0, cancelRun: 0 }
+		const handle = await startRealEndpoint(
+			roots,
+			"lri01c2c2-c03-route",
+			undefined,
+			makeAuthority(counts),
+		)
 		handles.push(handle)
 		const socketPath = handle.socketPath
 		const tokenPath = resolveControlSeamFleetTokenPath(roots.discoveryRoot, handle.instanceId)
+		const dirPath = resolveControlSeamFleetInstanceDir(roots.discoveryRoot, handle.instanceId)
+		// The fleet endpoint points its mutation side-files at paths that do not
+		// exist; their absence before AND after is the protected-state observation.
+		const mutationOptInPath = join(dirPath, "fleet-mutation-unused.json")
+		const writeTokenPath = join(dirPath, "fleet-write-token-unused")
+		const protectedStateBefore = JSON.stringify({
+			mutationOptInPresent: existsSync(mutationOptInPath),
+			writeTokenPresent: existsSync(writeTokenPath),
+		})
 
 		// ---- C03.forbiddenMutation.denied — REAL mutation/approval dispatch ---
 		// Dispatched with the incarnation's REAL read bearer over the REAL route.
@@ -728,6 +772,15 @@ export async function collectC03Authority(): Promise<readonly CollectedCase[]> {
 				text: "lri01c2c2 read-bearer approval probe",
 			},
 		})
+		// C03/F07 RECEIVING-SEAM WITNESS: after the refused dispatch the protected
+		// state must be unchanged and the authorization-gated producer must never
+		// have been reached.
+		const protectedStateAfter = JSON.stringify({
+			mutationOptInPresent: existsSync(mutationOptInPath),
+			writeTokenPresent: existsSync(writeTokenPath),
+		})
+		const protectedStateUnchanged = protectedStateBefore === protectedStateAfter
+		const producersInvoked = counts.startAct + counts.sendFeedback + counts.cancelRun
 		out.push({
 			caseKey: "C03.forbiddenMutation.denied", // gitleaks:allow
 			outcome: {},
@@ -736,7 +789,7 @@ export async function collectC03Authority(): Promise<readonly CollectedCase[]> {
 				approve: frozenAuthorityVerdict(approveResponse.errorCode),
 			},
 			evidenceClass: "REAL_PRODUCTION_SEAM",
-			note: `real dispatch with the read bearer: start_act ok=${mutateResponse.ok} code=${mutateResponse.errorCode}; send_feedback ok=${approveResponse.ok} code=${approveResponse.errorCode}`,
+			note: `real dispatch with the read bearer: start_act ok=${mutateResponse.ok} code=${mutateResponse.errorCode}; send_feedback ok=${approveResponse.ok} code=${approveResponse.errorCode}; producersInvoked=${producersInvoked} (startAct=${counts.startAct}, sendFeedback=${counts.sendFeedback}); protectedState=${protectedStateUnchanged ? "unchanged" : "CHANGED"} before=${protectedStateBefore} after=${protectedStateAfter}`,
 		})
 
 		// A control reading with the intact route and bearer would succeed; we now
