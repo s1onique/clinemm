@@ -1788,7 +1788,10 @@ const X_ADAPTER: PhaseAdapter = (ctx) => {
 			errors: comparison.errors,
 		}),
 	);
-	files.push(writeJsonArtifact(ctx, "X", "producer.json", { rows: {} }));
+	// C9-C2: the raw producer sequence written above IS the producer artifact. A
+	// second write of an empty placeholder object here destroyed it (duplicate
+	// artifact path, digest mismatch, PRODUCER_RAW_ROW_COUNT:0) and was refused by
+	// the independent receipt validator.
 
 	// 4 — negative controls on the SAME strict raw-sequence comparator.
 	const negatives: Array<{ name: string; rejected: boolean }> = [];
