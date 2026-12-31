@@ -1,0 +1,12 @@
+IWAD01C6_ORACLE_ROWS_BEGIN
+IWAD01C6|id=SYN-null|genuine=false|sel=unique|item=root
+IWAD01C6|id=SYN-foreign|genuine=false|sel=unique|item=root
+IWAD01C6|id=SYN-bare|genuine=false|sel=unique|item=root
+IWAD01C6|id=SYN-wrongrev|genuine=false|sel=unique|item=root
+IWAD01C6|id=SYN-suffix|genuine=false|sel=unique|item=root
+IWAD01C6|id=SYN-restore|genuine=false|sel=unique|item=root
+IWAD01C6|id=SYN-empty|genuine=false|sel=unique|item=root
+IWAD01C6|id=SYN-nonroot-inprogress|genuine=false|sel=ambiguous|eligible=2
+IWAD01C6|id=SYN-duplicate-root|genuine=false|sel=ambiguous|eligible=2
+IWAD01C6|id=SYN-tampered-session|genuine=false|sel=unique|item=root
+IWAD01C6_ORACLE_ROWS_END

@@ -1,0 +1,708 @@
+{
+  "kernelPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js",
+  "rows": [
+    {
+      "rowId": "R1",
+      "label": "ordinary fresh initialize",
+      "transition": "initialize",
+      "outcomeKind": "initialized",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c5",
+        "taskId": "task-iwad-c5",
+        "revision": 1,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "session-iwad-c5:1:initialize",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          }
+        ]
+      },
+      "classifierGenuineInitial": true,
+      "selectorDecision": {
+        "kind": "unique",
+        "itemId": "root"
+      }
+    },
+    {
+      "rowId": "R2",
+      "label": "fresh init with admitted specs",
+      "transition": "initialize",
+      "outcomeKind": "initialized",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c5",
+        "taskId": "task-iwad-c5",
+        "revision": 1,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "session-iwad-c5:1:initialize",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          },
+          {
+            "itemId": "spec-a",
+            "parentItemId": "root",
+            "state": "pending",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          },
+          {
+            "itemId": "spec-b",
+            "parentItemId": "root",
+            "state": "pending",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          }
+        ]
+      },
+      "classifierGenuineInitial": true,
+      "selectorDecision": {
+        "kind": "ambiguous",
+        "eligible": 3
+      }
+    },
+    {
+      "rowId": "R3",
+      "label": "committed selection of root",
+      "transition": "select_item",
+      "outcomeKind": "committed",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c5",
+        "taskId": "task-iwad-c5",
+        "revision": 2,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": "root",
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "session-iwad-c5:2:select_item",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 2
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "unique",
+        "itemId": "root"
+      }
+    },
+    {
+      "rowId": "R4",
+      "label": "genuine restore of the revision-1 snapshot",
+      "transition": "restore_snapshot",
+      "outcomeKind": "restored",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c5",
+        "taskId": "task-iwad-c5",
+        "revision": 1,
+        "statusKind": "initialized",
+        "suspended": true,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "session-iwad-c5:1:restore_snapshot",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "unique",
+        "itemId": "root"
+      }
+    },
+    {
+      "rowId": "R5",
+      "label": "resume after restore",
+      "transition": "resume",
+      "outcomeKind": "committed",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c5",
+        "taskId": "task-iwad-c5",
+        "revision": 2,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "session-iwad-c5:2:resume",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "unique",
+        "itemId": "root"
+      }
+    },
+    {
+      "rowId": "R6a",
+      "label": "select then yield (zero charge)",
+      "transition": "quantum_yield",
+      "outcomeKind": "committed",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c5",
+        "taskId": "task-iwad-c5",
+        "revision": 3,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "session-iwad-c5:3:quantum_yield",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 1,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 3
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "unique",
+        "itemId": "root"
+      }
+    },
+    {
+      "rowId": "R6b",
+      "label": "select then record one round",
+      "transition": "record_round",
+      "outcomeKind": "committed",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c5",
+        "taskId": "task-iwad-c5",
+        "revision": 3,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": "root",
+        "roundsUsed": 1,
+        "roundLimit": 8,
+        "lastTransitionId": "session-iwad-c5:3:record_round",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 1,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 3
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "unique",
+        "itemId": "root"
+      }
+    },
+    {
+      "rowId": "R6c-expiry",
+      "label": "record round exhausts the quantum",
+      "transition": "record_round",
+      "outcomeKind": "committed",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c5",
+        "taskId": "task-iwad-c5",
+        "revision": 3,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 1,
+        "lastTransitionId": "session-iwad-c5:3:record_round",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 1,
+            "yieldCount": 0,
+            "expiryCount": 1,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 3
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "unique",
+        "itemId": "root"
+      }
+    },
+    {
+      "rowId": "R6c-renewal",
+      "label": "re-select after expiry (same-item renewal)",
+      "transition": "select_item",
+      "outcomeKind": "committed",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c5",
+        "taskId": "task-iwad-c5",
+        "revision": 4,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": "root",
+        "roundsUsed": 0,
+        "roundLimit": 1,
+        "lastTransitionId": "session-iwad-c5:4:select_item",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 1,
+            "yieldCount": 0,
+            "expiryCount": 1,
+            "renewalCount": 1,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 4
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "unique",
+        "itemId": "root"
+      }
+    },
+    {
+      "rowId": "R7a",
+      "label": "suspend",
+      "transition": "suspend",
+      "outcomeKind": "committed",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c5",
+        "taskId": "task-iwad-c5",
+        "revision": 2,
+        "statusKind": "initialized",
+        "suspended": true,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "session-iwad-c5:2:suspend",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "unique",
+        "itemId": "root"
+      }
+    },
+    {
+      "rowId": "R7b",
+      "label": "cancel to terminal",
+      "transition": "cancel",
+      "outcomeKind": "committed",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c5",
+        "taskId": "task-iwad-c5",
+        "revision": 2,
+        "statusKind": "terminal",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "session-iwad-c5:2:cancel",
+        "terminalReason": "operator cancelled",
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "unique",
+        "itemId": "root"
+      }
+    },
+    {
+      "rowId": "R8a",
+      "label": "fresh init with a dependency",
+      "transition": "initialize",
+      "outcomeKind": "initialized",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c5",
+        "taskId": "task-iwad-c5",
+        "revision": 1,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "session-iwad-c5:1:initialize",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          },
+          {
+            "itemId": "spec-a",
+            "parentItemId": "root",
+            "state": "pending",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [
+              "spec-b"
+            ],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          },
+          {
+            "itemId": "spec-b",
+            "parentItemId": "root",
+            "state": "pending",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          }
+        ]
+      },
+      "classifierGenuineInitial": true,
+      "selectorDecision": {
+        "kind": "ambiguous",
+        "eligible": 2
+      }
+    },
+    {
+      "rowId": "R8b",
+      "label": "select refused (unresolved dependency)",
+      "transition": "select_item",
+      "outcomeKind": "refused",
+      "violation": "unresolved_blockers:spec-a",
+      "snapshot": {
+        "sessionId": "session-iwad-c5",
+        "taskId": "task-iwad-c5",
+        "revision": 1,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "session-iwad-c5:1:initialize",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "in_progress",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          },
+          {
+            "itemId": "spec-a",
+            "parentItemId": "root",
+            "state": "pending",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [
+              "spec-b"
+            ],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          },
+          {
+            "itemId": "spec-b",
+            "parentItemId": "root",
+            "state": "pending",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 1
+          }
+        ]
+      },
+      "classifierGenuineInitial": true,
+      "selectorDecision": {
+        "kind": "ambiguous",
+        "eligible": 2
+      }
+    },
+    {
+      "rowId": "R8c",
+      "label": "select then yield_quantum block",
+      "transition": "quantum_yield",
+      "outcomeKind": "committed",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c5",
+        "taskId": "task-iwad-c5",
+        "revision": 3,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "session-iwad-c5:3:quantum_yield",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "blocked",
+            "charged": 0,
+            "yieldCount": 1,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": null,
+            "dependencies": [],
+            "blockers": [
+              "external-dep"
+            ],
+            "createdRevision": 1,
+            "updatedRevision": 3
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "no_eligible_candidate"
+      }
+    },
+    {
+      "rowId": "R8d",
+      "label": "select then request verification",
+      "transition": "request_verification",
+      "outcomeKind": "committed",
+      "violation": null,
+      "snapshot": {
+        "sessionId": "session-iwad-c5",
+        "taskId": "task-iwad-c5",
+        "revision": 3,
+        "statusKind": "initialized",
+        "suspended": false,
+        "activeItemId": null,
+        "roundsUsed": 0,
+        "roundLimit": 8,
+        "lastTransitionId": "session-iwad-c5:3:request_verification",
+        "terminalReason": null,
+        "completionPolicy": "host_verification_only",
+        "items": [
+          {
+            "itemId": "root",
+            "parentItemId": null,
+            "state": "awaiting_verification",
+            "charged": 0,
+            "yieldCount": 0,
+            "expiryCount": 0,
+            "renewalCount": 0,
+            "pendingRequestRevision": 3,
+            "dependencies": [],
+            "blockers": [],
+            "createdRevision": 1,
+            "updatedRevision": 3
+          }
+        ]
+      },
+      "classifierGenuineInitial": false,
+      "selectorDecision": {
+        "kind": "no_eligible_candidate"
+      }
+    }
+  ]
+}

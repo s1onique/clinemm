@@ -220,6 +220,27 @@
       "qualifiedSubjectCommit": "7c93d0658c61f5aa92548efdba2b502039407df3",
       "qualifiedSubjectTree": "6f18cc506f25e218950c1038667df03f4505ff58",
       "supersedesAcceptanceId": "ACC-CQ03-SDT02-REVISION-SAFE-FORMATTER-ad168a93d6b5"
+    },
+    {
+      "acceptanceId": "ACC-CQ03-IWAD01-INITIAL-WORK-ALLOCATION-DETERMINISM-0883cdd982db",
+      "subjectId": "iwad01.initial-work-allocation-determinism",
+      "qualificationScope": "IWAD-01 initial work allocation determinism — composed formal-proof qualification campaign",
+      "requestedScope": "IWAD-01 initial work allocation determinism — composed formal-proof qualification campaign",
+      "receiptPath": ".factory/evidence/ACT-CLINEMM-IWAD-01-C20-Q03-Q11-ADVERSE-AND-NATIVE-CURRENT-CLOSURE-01/invocation-4008db3b0686/campaign-receipt.json",
+      "receiptSha256": "84cd743a7f89ae3b2ddd46eb4565ad2ef07a7dd90857df6f7748d1883d1750ba",
+      "requiredScopes": [
+        "MODEL_VERIFY_AUDIT",
+        "ORACLE_GENERATION",
+        "CORRESPONDENCE_WITNESS",
+        "ADVERSE",
+        "FINAL_COMPOSED_QUALIFICATION"
+      ],
+      "inputFingerprint": "030da28f84de033a10f19fbc3b2d6ed8f4337245e6c0bf0674852042e4a332a8",
+      "acceptanceState": "ACCEPTED",
+      "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+      "qualifiedSubjectCommit": "4008db3b0686d371511bf515dd11d242b6b680c6",
+      "qualifiedSubjectTree": "a3cdb2949207c611136c972b76937829fbd21cd7",
+      "supersedesAcceptanceId": null
     }
   ]
 }

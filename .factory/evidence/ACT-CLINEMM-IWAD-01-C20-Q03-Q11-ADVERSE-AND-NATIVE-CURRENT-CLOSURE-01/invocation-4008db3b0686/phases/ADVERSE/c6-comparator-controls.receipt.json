@@ -1,0 +1,43 @@
+{
+  "schema": "iwad01c6.comparator-controls.v1",
+  "verdict": "PASS",
+  "baselineGreen": true,
+  "controls": [
+    {
+      "id": "CTRL-bool-flip",
+      "exit": 1,
+      "expected": 1,
+      "detected": true
+    },
+    {
+      "id": "CTRL-candidate-count",
+      "exit": 1,
+      "expected": 1,
+      "detected": true
+    },
+    {
+      "id": "CTRL-candidate-id",
+      "exit": 1,
+      "expected": 1,
+      "detected": true
+    },
+    {
+      "id": "CTRL-missing-row",
+      "exit": 1,
+      "expected": 1,
+      "detected": true
+    },
+    {
+      "id": "CTRL-duplicate-row",
+      "exit": 1,
+      "expected": 1,
+      "detected": true
+    },
+    {
+      "id": "CTRL-foreign-row",
+      "exit": 1,
+      "expected": 1,
+      "detected": true
+    }
+  ]
+}

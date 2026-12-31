@@ -1,0 +1,32 @@
+{
+  "phaseId": "ADVERSE",
+  "adverse": {
+    "c6Mutants": [
+      "M1",
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M7"
+    ],
+    "c7Mutants": [
+      "M7a",
+      "M7b",
+      "M7c"
+    ],
+    "c6ComparatorControls": [
+      "CTRL-bool-flip",
+      "CTRL-candidate-count",
+      "CTRL-candidate-id",
+      "CTRL-missing-row",
+      "CTRL-duplicate-row",
+      "CTRL-foreign-row"
+    ],
+    "c15SensitivityCases": 21
+  },
+  "commands": 15,
+  "expectedCommands": 15,
+  "failures": [],
+  "status": "PASS"
+}

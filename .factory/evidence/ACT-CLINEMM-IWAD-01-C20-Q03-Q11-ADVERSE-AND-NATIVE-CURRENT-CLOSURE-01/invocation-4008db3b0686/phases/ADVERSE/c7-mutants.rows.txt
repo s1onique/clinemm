@@ -1,0 +1,8 @@
+IWAD01C7_MUT_ROWS_BEGIN
+MUTROW|id=F4A-MATCH|base=owner:root|m7a=owner:root|m7b=owner:root|m7c=owner:root
+MUTROW|id=F4B-REFUSED|base=none|m7a=none|m7b=owner:root|m7c=none
+MUTROW|id=F4C-OUTCOME-MISMATCH|base=none|m7a=owner:root|m7b=owner:root|m7c=none
+MUTROW|id=F4C-READBACK-MISMATCH|base=none|m7a=owner:root|m7b=owner:root|m7c=none
+MUTROW|id=F4C-FOREIGN-BIND|base=none|m7a=owner:root|m7b=owner:root|m7c=owner:root
+MUTROW|id=F4C-STALE-ACTIVATION|base=none|m7a=owner:root|m7b=owner:root|m7c=owner:root
+IWAD01C7_MUT_ROWS_END
