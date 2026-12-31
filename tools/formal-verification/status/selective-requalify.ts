@@ -315,19 +315,29 @@ export const SELECTIVE_TWL01_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01";
 
 /**
- * ACT-CLINEMM-IEBC-01-C9-C2 — the IEBC composed family ACT-owned evidence root.
+ * ACT-CLINEMM-IEBC-01-C9-C3 — the IEBC composed family ACT-owned evidence root.
  * Admitted as the exact confined composed destination so THIS act's genuine
  * selective composed qualification of the `iebc01.c9.composed` subject writes
  * ONLY into its own newly created episodic root. Every sealed historical root
  * remains READ-ONLY custody: this act writes ONLY inside its own root, never
  * inside an older one and never through a wildcard.
  *
- * ACT-CLINEMM-IEBC-01-C9-C2 — NARROW transition: the predecessor C9-C1 root is
- * no longer a fresh write destination (it never produced an accepted IEBC
- * receipt). The admitted root MOVES to this act's own root; nothing else in
- * the allow-list changes.
+ * ACT-CLINEMM-IEBC-01-C9-C3 — NARROW transition: C9-C2 is now a REAL accepted
+ * predecessor, so its root is conserved verbatim as READ-ONLY historical
+ * custody and is deliberately NO LONGER an admitted fresh write destination
+ * (it is not in the allow-list). Its receipt is read only under the exact
+ * historical read context. The admitted root MOVES to this act's own root;
+ * nothing else in the allow-list changes.
  */
 export const SELECTIVE_IEBC01_C9_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01";
+
+/**
+ * ACT-CLINEMM-IEBC-01-C9-C3 — the PREVIOUS (C9-C2) IEBC composed destination,
+ * which accepted the incumbent baseline. Conserved as READ-ONLY historical
+ * custody: deliberately NOT admitted as a write destination.
+ */
+export const SELECTIVE_IEBC01_C9_C2_HISTORICAL_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C2-EXECUTABLE-CORRESPONDENCE-INTEGRITY-AND-NATIVE-CURRENT-CLOSURE-01";
 
 export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
