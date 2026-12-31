@@ -22,6 +22,7 @@ type Family = {
 	readonly id: string
 	readonly family: string
 	readonly modeledKeys: readonly string[]
+	readonly admissionKeys?: readonly string[]
 	readonly connected: readonly string[]
 }
 type Row = {
@@ -75,6 +76,28 @@ function parseRows(text: string, prefix: string): { rows: Map<string, Row>; tota
 	return { rows, total, duplicates }
 }
 
+/**
+ * ACT-CLINEMM-TWL-TL01-C2 (W3) — admission-row parser (`TL01C2|` / `TL01C2P|`).
+ * Row shape: PREFIX|key|route=..|admission=..|stage=..|reason=..|requirement_after=..
+ */
+function parseAdmissionRows(text: string, prefix: string): Map<string, Record<string, string>> {
+	const rows = new Map<string, Record<string, string>>()
+	for (const raw of text.split("\n")) {
+		const line = raw.trim()
+		if (!line.startsWith(`${prefix}|`)) continue
+		const parts = line.split("|")
+		const key = parts[1]
+		const fields: Record<string, string> = {}
+		for (let i = 2; i < parts.length; i += 1) {
+			const eq = parts[i].indexOf("=")
+			if (eq <= 0) continue
+			fields[parts[i].slice(0, eq)] = parts[i].slice(eq + 1)
+		}
+		rows.set(key, fields)
+	}
+	return rows
+}
+
 const rosterPath = optArg("roster") ?? "tools/formal-verification/verification/twl-tl01.e-roster.json"
 const receiptPath = optArg("receipt") ?? "tools/formal-verification/verification/twl-tl01.correspondence-receipt.json"
 const oraclePath = optArg("oracle") ?? "tools/formal-verification/verification/twl-tl01.oracle-rows.txt"
@@ -84,6 +107,12 @@ const outPath = optArg("out")
 const roster = JSON.parse(readFileSync(rosterPath, "utf8")) as { families: Family[] }
 const oracle = parseRows(readFileSync(oraclePath, "utf8"), "TL01")
 const producer = parseRows(readFileSync(producerPath, "utf8"), "TL01P")
+// C2 admission streams: the compiled oracle's TL01C2 block and the INDEPENDENT
+// real-producer TL01C2P block.
+const admissionProducerPath =
+	optArg("admission-producer") ?? "tools/formal-verification/verification/twl-tl01.admission-rows.txt"
+const admissionOracle = parseAdmissionRows(readFileSync(oraclePath, "utf8"), "TL01C2")
+const admissionProducer = parseAdmissionRows(readFileSync(admissionProducerPath, "utf8"), "TL01C2P")
 const receipt = JSON.parse(readFileSync(receiptPath, "utf8")) as {
 	summary: {
 		controlsRequired: number
@@ -106,6 +135,8 @@ for (const id of ids) if (!expectedIds.includes(id)) failures.push(`ROSTER_EXTRA
 // ---- per-family resolution against BOTH streams -----------------------------
 let modeledTotal = 0
 let modeledResolved = 0
+let admissionTotal = 0
+let admissionResolved = 0
 for (const fam of roster.families) {
 	const familyFailures: string[] = []
 	// Unmodeled properties must be carried by a real connected witness.
@@ -130,6 +161,34 @@ for (const fam of roster.families) {
 				}
 			}
 			if (agree) modeledResolved += 1
+		}
+	}
+	// C2 admission subkeys: each must resolve in BOTH admission streams and every
+	// safety-relevant column must agree — except for the DECLARED
+	// production-unreachable divergence (restore, local contract, no executor or
+	// workspace registration), where EXACTLY route differs (oracle false,
+	// producer true). Any other divergence is a family failure.
+	for (const key of fam.admissionKeys ?? []) {
+		admissionTotal += 1
+		const o = admissionOracle.get(key)
+		const p = admissionProducer.get(key)
+		if (o === undefined) familyFailures.push(`ADMISSION_ORACLE_MISSING:${key}`)
+		if (p === undefined) familyFailures.push(`ADMISSION_PRODUCER_MISSING:${key}`)
+		if (o !== undefined && p !== undefined) {
+			const declared =
+				key.startsWith("occ=restore") &&
+				key.includes("local=true") &&
+				(key.includes("exec=false") || key.includes("ws=false"))
+			let agree = true
+			for (const field of ["route", "admission", "stage", "reason", "requirement_after"] as const) {
+				if (declared && field === "route") {
+					if (!(o.route === "false" && p.route === "true")) agree = false
+				} else if (o[field] !== p[field]) {
+					agree = false
+				}
+			}
+			if (agree) admissionResolved += 1
+			else familyFailures.push(`ADMISSION_DISAGREEMENT:${key}`)
 		}
 	}
 	for (const f of familyFailures) failures.push(`${fam.id}:${f}`)

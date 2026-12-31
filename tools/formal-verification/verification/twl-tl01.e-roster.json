@@ -23,18 +23,27 @@
       "id": "E03",
       "family": "executor registered but actual invocation denied/unreachable: registration is not a route (exec=true,route=false terminates); registration vs real admission distinguished",
       "modeledKeys": ["hold=true;req=required;exec=true;route=false;obs=none;unk=false"],
+      "admissionKeys": ["occ=fresh;req=required;exec=true;ws=true;demo=false;local=false"],
       "connected": ["apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts"]
     },
     {
       "id": "E04",
       "family": "fresh required with no admissible producer/contract: truthful refusal (no executor, no route)",
       "modeledKeys": ["hold=true;req=required;exec=false;route=false;obs=none;unk=false"],
+      "admissionKeys": [
+        "occ=fresh;req=required;exec=false;ws=false;demo=false;local=false",
+        "occ=fresh;req=required;exec=true;ws=false;demo=true;local=true"
+      ],
       "connected": ["apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts"]
     },
     {
       "id": "E05",
       "family": "fresh eligible engineering path: applicable authorized route present, the run continues so evidence can be obtained",
       "modeledKeys": ["hold=true;req=required;exec=true;route=true;obs=none;unk=false"],
+      "admissionKeys": [
+        "occ=fresh;req=required;exec=true;ws=true;demo=true;local=false",
+        "occ=fresh;req=required;exec=true;ws=true;demo=false;local=true"
+      ],
       "connected": [
         "apps/vscode/src/sdk/__tests__/task-work-ledger.local-qualification-connected-recovery01.lqra01.w2.test.ts",
         "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts"
@@ -88,6 +97,7 @@
       "id": "E11",
       "family": "no qualification requirement: unchanged ordinary completion (incumbent)",
       "modeledKeys": ["hold=false;req=not_required;exec=true;route=true;obs=none;unk=false"],
+      "admissionKeys": ["occ=fresh;req=not_required;exec=true;ws=true;demo=true;local=false"],
       "connected": ["apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts"]
     },
     {
@@ -118,6 +128,7 @@
       "id": "E15",
       "family": "known restore versus new occurrence, mandate conserved; stale unrevocable prior PASS on an already-terminal ledger uses the incumbent STQ semantics, not TL01",
       "modeledKeys": ["hold=true;req=required;exec=true;route=false;obs=none;unk=false"],
+      "admissionKeys": ["occ=restore;req=required;exec=true;ws=true;demo=false;local=false"],
       "connected": [
         "apps/vscode/src/sdk/__tests__/task-work-ledger.stale-terminal-qualification-dead-end01.stq01.test.ts",
         "apps/vscode/src/sdk/__tests__/task-work-ledger.twl-tac01-c4.durable-restore.c4.test.ts"
