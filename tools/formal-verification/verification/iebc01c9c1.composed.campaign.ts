@@ -869,14 +869,23 @@ export function checkGitSubject(
 	const statusRun = git(repoRoot, ["status", "--porcelain=v1", "--untracked-files=all"]);
 	if (statusRun.exit !== 0) failures.push("GIT_STATUS_UNREADABLE");
 	const unexpectedEntries: string[] = [];
-	const allowedPrefix = `${outDirRel}/`;
+	// C9-C2: the confined OUTPUT surface is the ACT-owned evidence root that this
+	// campaign writes every invocation into — not only the single out-dir of the
+	// current run. A re-run on a newly committed subject (the authorized repair
+	// path) leaves the earlier invocations of THIS ACT untracked inside exactly
+	// that root; refusing them made the authorized re-run impossible. Nothing
+	// outside the ACT-owned root is tolerated, and no confined path can become a
+	// source input because every roster input is separately required to be a
+	// TRACKED blob at the qualifying ref.
+	const confinedRoots = [outDirRel, IEBC01_C9_COMPOSED_EVIDENCE_ROOT];
+	const isConfinedOutput = (path: string): boolean =>
+		confinedRoots.some((p) => path === p || path.startsWith(`${p}/`));
 	for (const rawLine of statusRun.out.split("\n")) {
 		if (rawLine.length === 0) continue;
 		const code = rawLine.slice(0, 2);
 		const rest = rawLine.slice(3).trim();
 		const path = rest.includes(" -> ") ? rest.split(" -> ").pop()! : rest;
-		const confinedOutput =
-			code === "??" && (path === outDirRel || path.startsWith(allowedPrefix));
+		const confinedOutput = code === "??" && isConfinedOutput(path);
 		if (confinedOutput) continue;
 		unexpectedEntries.push(rawLine.trim());
 		failures.push(`WORKTREE_NOT_CLEAN:${rawLine.trim().slice(0, 120)}`);
