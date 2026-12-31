@@ -1062,3 +1062,185 @@ lemma F01_F06_Composition(dirs: seq<string>, available: set<(string, string)>,
     F5_RefusalIsNotASpawn(reason, cwd, generation, cwd, generation);
   }
 }
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-TDI-01-C3 — THE OPERATOR CONFIGURATION ORIGIN (F01)
+// ---------------------------------------------------------------------------
+// SUPERSESSION NOTE. The C1 layer above modeled a host that hands the resolver
+// a `TdiSelection` (present or absent). C3 delivers the ACTUAL production
+// origin — apps/vscode/src/sdk/trusted-toolchain-configuration.ts — whose
+// outcome is a THREE-WAY deterministic decode of the operator-owned
+// configuration (selector `CLINEMM_TRUSTED_TOOLCHAIN_CONFIGURATION` -> absolute
+// JSON path). The C1 `TdiSelection` contract is CONSERVED and REUSED below; the
+// origin only decides WHICH selection reaches it. Nothing here widens it.
+//
+//   configured    a well-formed operator selection (projection, pins, revision)
+//   unconfigured  the INTENTIONAL legacy ambient lane — no pinned injection is
+//                 claimed, and it is an explicit unavailable result, never a
+//                 resolved binding
+//   invalid       a selector was set but the configuration is unreadable,
+//                 malformed or unpinned: FAIL-CLOSED with an EMPTY required
+//                 inventory, so the receiving seam REFUSES rather than silently
+//                 inheriting ambient lookup
+datatype TdiOrigin =
+  | TdiOriginConfigured(dirs: seq<string>, reqs: seq<TdiReq>, revision: string)
+  | TdiOriginUnconfigured
+  | TdiOriginInvalid(reason: string, revision: string)
+
+function TdiComposeOrigin(o: TdiOrigin, available: set<(string, string)>,
+                          ident: map<(string, string), string>): TdiOutcome
+{
+  match o
+    case TdiOriginConfigured(dirs, reqs, revision) =>
+      TdiResolveC1(dirs, available, ident, reqs)
+    case TdiOriginUnconfigured =>
+      TdiUnavailable("not_configured")
+    case TdiOriginInvalid(reason, revision) =>
+      TdiResolveC1([], available, ident, [])
+}
+
+// F01-C3-a: an INVALID origin is FAIL-CLOSED — the empty required inventory can
+// never resolve, so a malformed operator configuration refuses instead of
+// inheriting ambient lookup.
+lemma F01C3_InvalidOriginIsFailClosed(available: set<(string, string)>,
+                                      ident: map<(string, string), string>,
+                                      reason: string, revision: string)
+  ensures TdiComposeOrigin(TdiOriginInvalid(reason, revision), available, ident)
+        == TdiUnavailable("toolchain_required_inventory_empty")
+  ensures TdiIsUnavailable(TdiComposeOrigin(TdiOriginInvalid(reason, revision), available, ident))
+{
+  F02_EmptyInventoryCannotQualify([], available, ident);
+}
+
+// F01-C3-b: the INVALID outcome is DISTINCT from the intentional unconfigured
+// lane, so no consumer can conflate "malformed configuration" with "nothing
+// provisioned".
+lemma F01C3_InvalidIsDistinctFromUnconfigured(available: set<(string, string)>,
+                                              ident: map<(string, string), string>,
+                                              reason: string, revision: string)
+  ensures TdiComposeOrigin(TdiOriginInvalid(reason, revision), available, ident)
+        != TdiComposeOrigin(TdiOriginUnconfigured, available, ident)
+{
+  F01C3_InvalidOriginIsFailClosed(available, ident, reason, revision);
+}
+
+// F01-C3-c: ABSENT configured authority never qualifies — the unconfigured lane
+// is an explicit, typed unavailable result and never a resolved binding.
+lemma F01C3_UnconfiguredNeverQualifies(available: set<(string, string)>,
+                                       ident: map<(string, string), string>)
+  ensures TdiComposeOrigin(TdiOriginUnconfigured, available, ident)
+        == TdiUnavailable("not_configured")
+  ensures !TdiIsResolved(TdiComposeOrigin(TdiOriginUnconfigured, available, ident))
+{
+}
+
+
+// F01-C3-d: a CONFIGURED origin is CARRIED verbatim to the ONE authoritative
+// resolver — the receiving decision is a function of the operator selection,
+// never of an ambient environment (no ambient input exists in this model).
+lemma F01C3_ConfiguredOriginIsCarried(dirs: seq<string>, reqs: seq<TdiReq>,
+                                      revision: string,
+                                      available: set<(string, string)>,
+                                      ident: map<(string, string), string>)
+  ensures TdiComposeOrigin(TdiOriginConfigured(dirs, reqs, revision), available, ident)
+        == TdiResolveC1(dirs, available, ident, reqs)
+{
+}
+
+// F01-C3-e: NON-VACUITY (positive) — a configured, pinned, uniquely present
+// requirement DOES resolve through the real origin.
+lemma F01C3_Positive_ConfiguredOriginResolves(d: string, t: string, v: string,
+                                              revision: string)
+  ensures TdiIsResolved(TdiComposeOrigin(TdiOriginConfigured([d], [TdiReq(t, v)], revision),
+                                         {(d, t)}, map[(d, t) := v]))
+{
+  F02_Positive_UniquePinnedCandidateResolves(d, t, v);
+}
+
+// F06-C3: the configuration origin confers NO authority.
+lemma F06C3_OriginGrantsNothing(g: set<string>, o: TdiOrigin,
+                                available: set<(string, string)>,
+                                ident: map<(string, string), string>)
+  ensures TdiGrantsAfter(g, TdiComposeOrigin(o, available, ident)) == g
+{
+  F4_NoAuthorityGranted(g, TdiComposeOrigin(o, available, ident));
+}
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-TDI-01-C3 — ONE SHARED RECEIVING BINDING (F04)
+// ---------------------------------------------------------------------------
+// A readiness observation is taken in a CONCRETE receiving binding: the opaque
+// host-minted effective-context identity, the trusted configuration revision,
+// and the identity the producer actually observed. The consumer accepts it ONLY
+// when it currently resolves the SAME binding, the SAME revision and the SAME
+// observed identity. A label, a host-only success or an older revision is never
+// accepted.
+datatype TdiReceiptC3 = TdiReceiptC3(
+  binding: string,
+  revision: string,
+  observedIdentity: string)
+
+predicate TdiReceiptAcceptedC3(r: TdiReceiptC3, currentBinding: string,
+                               currentRevision: string,
+                               currentObservedIdentity: string) {
+  r.binding == currentBinding && r.revision == currentRevision &&
+  r.observedIdentity == currentObservedIdentity
+}
+
+// F04-C3-a: a receipt taken in a DIFFERENT receiving binding (including a
+// host-only one that carries no receiving binding at all) is never accepted.
+lemma F04C3_DifferentBindingNotAccepted(r: TdiReceiptC3, currentBinding: string,
+                                        currentRevision: string,
+                                        currentObservedIdentity: string)
+  requires r.binding != currentBinding
+  ensures !TdiReceiptAcceptedC3(r, currentBinding, currentRevision, currentObservedIdentity)
+{
+}
+
+// F04-C3-b: a receipt recorded under an OLDER configuration revision is never
+// accepted by a successor.
+lemma F04C3_StaleRevisionNotAccepted(r: TdiReceiptC3, currentBinding: string,
+                                     currentRevision: string,
+                                     currentObservedIdentity: string)
+  requires r.revision != currentRevision
+  ensures !TdiReceiptAcceptedC3(r, currentBinding, currentRevision, currentObservedIdentity)
+{
+}
+
+// F04-C3-c: an observation of a DIFFERENT identity than the one the consumer
+// currently resolves is never accepted — a replaced executable cannot be
+// qualified by the observation of its predecessor.
+lemma F04C3_DifferentIdentityNotAccepted(r: TdiReceiptC3, currentBinding: string,
+                                         currentRevision: string,
+                                         currentObservedIdentity: string)
+  requires r.observedIdentity != currentObservedIdentity
+  ensures !TdiReceiptAcceptedC3(r, currentBinding, currentRevision, currentObservedIdentity)
+{
+}
+
+// F04-C3-d: NON-VACUITY (positive) — the SAME binding, revision and observed
+// identity IS accepted.
+lemma F04C3_Positive_SharedBindingAccepted(b: string, rev: string, v: string)
+  ensures TdiReceiptAcceptedC3(TdiReceiptC3(b, rev, v), b, rev, v)
+{
+}
+
+// F01-C3..F06-C3 COMPOSITION SUMMARY: whatever the origin decided, an
+// unavailable outcome yields ZERO spawns and no fallback.
+lemma F01C3_F06C3_Composition(o: TdiOrigin, available: set<(string, string)>,
+                              ident: map<(string, string), string>,
+                              cwd: string, generation: int)
+  ensures var res := TdiComposeOrigin(o, available, ident);
+          var r := TdiAttempt(res, cwd, generation, cwd, generation);
+          !r.fallback
+  ensures var res := TdiComposeOrigin(o, available, ident);
+          var r := TdiAttempt(res, cwd, generation, cwd, generation);
+          (TdiIsUnavailable(res) ==> r.spawns == 0 && !r.outcome.TdiSpawn?)
+{
+  var res := TdiComposeOrigin(o, available, ident);
+  F5_NoFallbackIsRepresentable(res, cwd, generation, cwd, generation);
+  if TdiIsUnavailable(res) {
+    var reason :| res == TdiUnavailable(reason);
+    F5_RefusalIsNotASpawn(reason, cwd, generation, cwd, generation);
+  }
+}
+
