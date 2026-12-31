@@ -2119,6 +2119,61 @@ export function hasAuthorizedQualificationExecutor(sessionId: string): boolean {
 }
 
 /**
+ * ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01 (TL01) —
+ * IS THERE AN ACTUALLY APPLICABLE AUTHORIZED QUALIFICATION ROUTE RIGHT NOW?
+ *
+ * THE DEFECT THIS DISTINGUISHES
+ * -----------------------------
+ * `hasAuthorizedQualificationExecutor` is REGISTRY MEMBERSHIP. Production ALWAYS
+ * registers the incumbent executor (`vscode-session-host.ts` —
+ * `qualificationExecutor: commandJobManager`), so membership is TRUE for every
+ * production session — including a session that compiled and requires
+ * qualification but has NO applicable authorized predicate. Registry membership
+ * therefore proves nothing about whether an authorized invocation can run.
+ *
+ * A route counts ONLY when the host can LAWFULLY EXECUTE an authorized
+ * predicate now, which is exactly the two incumbent gates the completion path
+ * already enforces:
+ *
+ *   - ISOLATED route: an executor AND an authorized workspace root AND a
+ *     recorded demonstration authorization whose profile is the DEDICATED
+ *     EXPERIMENTAL profile and whose workspace root is this session's root
+ *     (the same three facts `runAuthorizedQualificationIfRequired` requires
+ *     before it will run anything); OR
+ *   - LOCAL route: an executor AND an authorized workspace root AND a recorded
+ *     host-authorized local qualification contract (the same facts the local
+ *     producer requires).
+ *
+ * Nothing else is a route. A registered-but-unusable executor, a workspace that
+ * merely CONTAINS the predicate layout, a model instruction, a previous pass or
+ * a cached outcome each FAIL this check.
+ *
+ * This is the OBSERVATION half only: it reads the host's recorded state and
+ * mutates nothing. The decision that consumes it (the qualification dead-end
+ * liveness decision) remains the incumbent `decideCompletionHoldDeadEnd`.
+ */
+export function hasApplicableAuthorizedQualificationRoute(sessionId: string): boolean {
+	if (!qualificationExecutors.has(sessionId)) return false
+	const workspaceRoot = qualificationWorkspaceRoots.get(sessionId)
+	if (workspaceRoot === undefined) return false
+	// ISOLATED route: the dedicated experimental profile must be recorded for
+	// THIS workspace root. A generic selector token never records one.
+	const demonstration = qualificationDemonstrations.get(sessionId)
+	if (
+		demonstration !== undefined &&
+		demonstration.profile === TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE &&
+		demonstration.workspaceRoot === workspaceRoot
+	) {
+		return true
+	}
+	// LOCAL route: the host-authorized local check contract is recorded for
+	// this session (it is only recorded when the executor + workspace root were
+	// already present, so the two lines above already established them).
+	if (qualificationLocalContracts.has(sessionId)) return true
+	return false
+}
+
+/**
  * The authorized evaluation root for a session's qualification, when one is
  * registered.
  *

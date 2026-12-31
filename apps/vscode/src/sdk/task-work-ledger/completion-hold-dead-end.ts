@@ -177,6 +177,7 @@
 import { resolveTwlCapabilityEnabledFromProfile, TWL_COMPLETION_HOLD_DEAD_END_FEATURE_ID } from "@/sdk/dogfood-feature-activation"
 import {
 	getTaskWorkLedgerBinding,
+	hasApplicableAuthorizedQualificationRoute,
 	hasAuthorizedQualificationExecutor,
 	observeTaskWorkLedgerCompletionHoldDeadEnd,
 	observeTaskWorkLedgerCompletionHoldReason,
@@ -243,6 +244,29 @@ export function observeQualificationRecovery(sessionId: string | undefined): TWL
 			return { producerAvailable: false, verificationPending: false, repairAvailable: false }
 		}
 
+		// ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01
+		// (TL01) — REGISTRY MEMBERSHIP IS NOT A REACHABLE ROUTE.
+		//
+		// The check above is REGISTRY MEMBERSHIP, and production ALWAYS
+		// registers the incumbent executor, so it is true for every production
+		// session — including one that compiled the qualification REQUIREMENT but
+		// has NO applicable authorized predicate. EQI-SC-01 tightened the
+		// EXECUTION path (`runAuthorizedQualificationIfRequired`) so it now
+		// refuses to run without a recorded demonstration authorization, but
+		// THIS observer still answered "producer available" on membership alone.
+		//
+		// The result is a permanent optimistic recovery signal: the meaning of a
+		// producer registration (or a cached pass / theoretical capability) was
+		// read as reachability. So `decideCompletionHoldDeadEnd` never saw a
+		// genuine dead end and completion HELD forever with every obligation
+		// settled — the TL01 settled-but-nonterminal deadlock.
+		//
+		// The route is therefore the SAME authorization fact the executor path
+		// requires: a recorded demonstration or local contract the host can
+		// LAWURLLY EXECUTE now. `routeApplicable` is observed once and consumed
+		// below by every branch that would otherwise advertise a fresh invocation.
+		const routeApplicable = hasApplicableAuthorizedQualificationRoute(sessionId)
+
 		// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1
 		// (EQI-03-C1, W3): THE RECOVERY DECISION READS THE CURRENT AUTHORITY
 		// AND THE OBSERVED EXECUTION CLASS.
@@ -278,7 +302,10 @@ export function observeQualificationRecovery(sessionId: string | undefined): TWL
 		// so a productive repair and re-execution remain legitimate — provided
 		// the authorized invocation can still run.
 		if (authority?.outcome === "fail") {
-			return { producerAvailable: true, verificationPending: false, repairAvailable: true }
+			// TL01: a repairable failure is only a recovery route if the
+			// authorized invocation can ACTUALLY run again (the same route fact
+			// the executor path requires). Membership alone is not enough.
+			return { producerAvailable: routeApplicable, verificationPending: false, repairAvailable: routeApplicable }
 		}
 
 		// A PENDING observation means the authorized invocation is still
@@ -287,7 +314,10 @@ export function observeQualificationRecovery(sessionId: string | undefined): TWL
 		// end. The consumption path is preserved.
 		const observed = model.qualificationEvidence as { outcome?: string } | null | undefined
 		if (observed?.outcome === "pending") {
-			return { producerAvailable: true, verificationPending: true, repairAvailable: false }
+			// TL01: a PENDING observation's consumable result stays conservatively
+			// pending (verificationPending), but a FRESH producer route still
+			// requires an actually applicable authorized route.
+			return { producerAvailable: routeApplicable, verificationPending: true, repairAvailable: false }
 		}
 
 		// An UNAVAILABLE observation means the authorized execution route
@@ -298,13 +328,16 @@ export function observeQualificationRecovery(sessionId: string | undefined): TWL
 		// already established above. So the producer route remains, and no
 		// repair is advertised.
 		if (observed?.outcome === "unavailable") {
-			return { producerAvailable: true, verificationPending: false, repairAvailable: false }
+			// TL01: an unavailable execution produced no verdict. A fresh
+			// authorized invocation is a recovery route ONLY when the route is
+			// actually applicable (the executor path requires the demonstration
+			// authorization). No repair is advertised.
+			return { producerAvailable: routeApplicable, verificationPending: false, repairAvailable: false }
 		}
 
-		// NO observation yet: the authorized producer is the route, and the
-		// route really exists (the check above established it), so a fresh
-		// authorized invocation remains legitimate.
-		return { producerAvailable: true, verificationPending: false, repairAvailable: true }
+		// NO observation yet: a fresh authorized invocation is legitimate only
+		// when the route is actually applicable — NOT on registry membership.
+		return { producerAvailable: routeApplicable, verificationPending: false, repairAvailable: routeApplicable }
 	} catch {
 		// An unreadable ledger is an UNKNOWN state, which admits.
 		return undefined

@@ -1,0 +1,371 @@
+/**
+ * ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01 (TL01)
+ * — THE SETTLED-BUT-NONTERMINAL QUALIFICATION DEADLOCK (R01).
+ *
+ * THE INCIDENT CONJUNCTION THIS REPRODUCES (H01–H07)
+ * --------------------------------------------------
+ *   H01/H02  the durable ledger is initialized/nonterminal and every obligation
+ *            is SETTLED (leaf attested, root attested): no selectable owner;
+ *   H03      executable qualification is REQUIRED and UNPROVEN — qualified
+ *            success is NOT authorized;
+ *   H05      the runtime's completion-rejection gate returns a HOLD text (not a
+ *            terminating decision), so the run keeps being re-prompted;
+ *   H07      the unchanged state re-probes the same ledger and holds again.
+ *
+ * THE CAUSAL PREMISE (production, not a test-only shape)
+ * ------------------------------------------------------
+ * Production ALWAYS registers the incumbent `CommandJobManager` as the
+ * qualification executor (`vscode-session-host.ts:1056`). The executor registry
+ * membership (`hasAuthorizedQualificationExecutor`) is therefore TRUE for every
+ * production session. But the EXECUTABLE predicate is only authorized when the
+ * operator selected the DEDICATED EXPERIMENTAL PROFILE
+ * (`CLINEMM_TWL_QUALIFICATION_DEMONSTRATION=experimental-demonstration`); with no
+ * such selection the demonstration authorization is never recorded
+ * (`session-host.ts:5611-5620`), so `runAuthorizedQualificationIfRequired`
+ * returns early (`session-host.ts:3631`) and NOTHING can ever be executed.
+ *
+ * So the current recovery observer (`completion-hold-dead-end.ts`
+ * `observeQualificationRecovery`) reports `producerAvailable: true` on mere
+ * registry membership — a theoretical capability the runtime can NEVER invoke —
+ * so `decideCompletionHoldDeadEnd` (`terminate: false,
+ * reason:"qualification_producer_available"`) never produces the truthful
+ * unqualified termination, and the run HOLDS completion forever. That is TL01.
+ *
+ * EVIDENCE CLASS: REAL_PRODUCTION_SEAM.
+ */
+
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import type { AgentModel, AgentModelEvent, AgentModelRequest } from "@cline/shared"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { CommandJobManager } from "../command-job-manager"
+import { composeTaskWorkLedgerBeforeModel } from "../task-work-ledger/before-model-composition"
+import { composeTaskWorkLedgerBeforeTool } from "../task-work-ledger/before-tool-admission"
+import { observeQualificationRecovery, TWL_QUALIFICATION_DEAD_END_PREFIX } from "../task-work-ledger/completion-hold-dead-end"
+import {
+	attachTaskWorkLedgerForStartedSession,
+	createTaskWorkLedgerTool,
+	disposeTaskWorkLedgerBinding,
+	observeTaskWorkLedgerCompletionHoldReason,
+	taskWorkLedgerCompletionGate,
+} from "../task-work-ledger/session-host"
+
+vi.mock("@/shared/services/Logger", () => ({
+	Logger: { error: vi.fn(), log: vi.fn(), warn: vi.fn(), debug: vi.fn() },
+}))
+vi.mock("@/core/storage/StateManager", () => ({
+	StateManager: {
+		get: () => ({
+			getGlobalSettingsKey: () => "default",
+			getGlobalStateKey: () => undefined,
+			setGlobalState: vi.fn(),
+		}),
+	},
+}))
+
+const SESSION_ID = "1799tl01qualificationadmission"
+const OBJECTIVE = "Execute the qualification suite and report the observed result."
+const ITEM = "q1"
+const SETTLED_REPORT_FILE = "settled-report.txt"
+const SEMANTIC_ITEM_CONDITION = "the obligation under test was settled by this run"
+const FIXTURE_MAX_ITERATIONS = 12
+
+let root = ""
+let sessionsDir = ""
+let workspace = ""
+const attached = new Set<string>()
+const managers: CommandJobManager[] = []
+
+const envSnapshot = {
+	CLINE_DIR: process.env.CLINE_DIR,
+	CLINEMM_TASK_WORK_LEDGER: process.env.CLINEMM_TASK_WORK_LEDGER,
+	CLINEMM_TWL_COMPLETION_HOLD_DEAD_END: process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END,
+	CLINEMM_TWL_EXECUTABLE_QUALIFICATION: process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION,
+	CLINEMM_TWL_QUALIFICATION_DEMONSTRATION: process.env.CLINEMM_TWL_QUALIFICATION_DEMONSTRATION,
+	CLINEMM_TWL_SEMANTIC_ATTESTATION: process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION,
+}
+
+beforeEach(() => {
+	root = mkdtempSync(join(tmpdir(), "twl-tl01-qualification-"))
+	sessionsDir = join(root, "sessions")
+	workspace = join(root, "workspace")
+	mkdirSync(sessionsDir, { recursive: true })
+	mkdirSync(workspace, { recursive: true })
+	process.env.CLINE_DIR = join(root, ".cline")
+	process.env.CLINEMM_TASK_WORK_LEDGER = "1"
+	delete process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END
+	process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION = "1"
+	delete process.env.CLINEMM_TWL_QUALIFICATION_DEMONSTRATION
+	process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION = "1"
+})
+
+afterEach(() => {
+	for (const sessionId of attached) {
+		try {
+			disposeTaskWorkLedgerBinding(sessionId)
+		} catch {
+			// An already-failed fixture must not mask the assertion.
+		}
+	}
+	attached.clear()
+	while (managers.length > 0) managers.pop()?.dispose?.()
+	if (root.length > 0) rmSync(root, { recursive: true, force: true })
+	for (const [key, value] of Object.entries(envSnapshot)) {
+		if (value === undefined) delete process.env[key]
+		else process.env[key] = value
+	}
+})
+
+class ScriptedModel implements AgentModel {
+	readonly requests: AgentModelRequest[] = []
+	private index = 0
+	constructor(private readonly plan: (index: number) => AgentModelEvent[]) {}
+	async stream(request: AgentModelRequest): Promise<AsyncIterable<AgentModelEvent>> {
+		this.requests.push(request)
+		const events = this.plan(this.index)
+		this.index += 1
+		return (async function* () {
+			for (const event of events) yield event
+		})()
+	}
+}
+
+function toolCall(id: string, name: string, input: () => unknown): AgentModelEvent[] {
+	return [
+		{ type: "tool-call-delta", toolCallId: id, toolName: name, inputText: JSON.stringify(input()) },
+		{ type: "finish", reason: "tool-calls" },
+	]
+}
+function partialCompletion(text: string): AgentModelEvent[] {
+	return [
+		{ type: "text-delta", text },
+		{ type: "finish", reason: "stop" },
+	]
+}
+
+interface RuntimeOutcome {
+	readonly status: string | null
+	readonly reason: string | null
+	readonly assistantTexts: string[]
+	readonly ledgerState: string
+	readonly qualificationRequirement: string | undefined
+	readonly modelInvocations: number
+}
+
+async function attachWithExecutor(sessionId: string) {
+	const manager = new CommandJobManager({ maxExecutionDeadlineMs: 120_000, maxWaitBudgetMs: 120_000 })
+	managers.push(manager)
+	const binding = await attachTaskWorkLedgerForStartedSession({
+		sessionId,
+		objective: OBJECTIVE,
+		mode: "act",
+		completionCondition: null,
+		sessionsDir,
+		workspaceRoots: [workspace],
+		// PRODUCTION ALWAYS passes an executor (vscode-session-host.ts:1056).
+		qualificationExecutor: manager,
+	})
+	if (!binding) throw new Error("the fixture requires an attached TWL binding")
+	attached.add(sessionId)
+	return { binding, manager }
+}
+
+/** Settle the whole ledger through the REAL model-callable tool. */
+async function settleLedger(binding: NonNullable<Awaited<ReturnType<typeof attachTaskWorkLedgerForStartedSession>>>) {
+	const ledgerTool = createTaskWorkLedgerTool(binding)
+	writeFileSync(join(workspace, SETTLED_REPORT_FILE), "settled\n")
+	const rev = { value: 1 }
+	// biome-ignore lint/suspicious/noExplicitAny: structurally typed tool
+	const exec = async (input: unknown) => {
+		// biome-ignore lint/suspicious/noExplicitAny: structurally typed tool
+		const out = await (ledgerTool as any).execute(input)
+		const m = /"engineeringRevision":(\d+)/.exec(JSON.stringify(out))
+		if (m) rev.value = Number(m[1])
+		return out
+	}
+	await exec({ operation: "inspect" })
+	await exec({
+		operation: "propose_breakdown",
+		parentItemId: "root",
+		expectedRevision: rev.value,
+		items: [{ itemId: ITEM, title: "the obligation under test", verificationCondition: SEMANTIC_ITEM_CONDITION }],
+	})
+	await exec({ operation: "select", itemId: ITEM, expectedRevision: rev.value })
+	await exec({
+		operation: "attest_completion",
+		itemId: ITEM,
+		account: "settled",
+		evidenceRefs: [SETTLED_REPORT_FILE],
+		expectedRevision: rev.value,
+	})
+	await exec({
+		operation: "attest_completion",
+		itemId: "root",
+		account: "settled",
+		evidenceRefs: [SETTLED_REPORT_FILE],
+		expectedRevision: rev.value,
+	})
+}
+
+async function driveRealRuntime(sessionId: string): Promise<RuntimeOutcome> {
+	const { binding } = await attachWithExecutor(sessionId)
+	const ledgerTool = createTaskWorkLedgerTool(binding)
+	writeFileSync(join(workspace, SETTLED_REPORT_FILE), "the obligation under test was settled by this run\n")
+	const phase = { decomposed: false, selected: false, attested: false, rootAttested: false, mirrorRevision: 1 }
+	// biome-ignore lint/suspicious/noExplicitAny: structurally typed tool
+	const originalExecute = (ledgerTool as any).execute.bind(ledgerTool)
+	// biome-ignore lint/suspicious/noExplicitAny: see above
+	;(ledgerTool as any).execute = async (input: unknown) => {
+		const output = await originalExecute(input)
+		const reported = /"engineeringRevision":(\d+)/.exec(JSON.stringify(output))
+		if (reported) phase.mirrorRevision = Number(reported[1])
+		return output
+	}
+
+	const model = new ScriptedModel((index) => {
+		if (index === 0) return toolCall(`setup-inspect-${index}`, "task_work_ledger", () => ({ operation: "inspect" }))
+		if (!phase.decomposed) {
+			phase.decomposed = true
+			return toolCall(`setup-breakdown-${index}`, "task_work_ledger", () => ({
+				operation: "propose_breakdown",
+				parentItemId: "root",
+				expectedRevision: phase.mirrorRevision,
+				items: [{ itemId: ITEM, title: "the obligation under test", verificationCondition: SEMANTIC_ITEM_CONDITION }],
+			}))
+		}
+		if (!phase.selected) {
+			phase.selected = true
+			return toolCall(`select-${index}`, "task_work_ledger", () => ({
+				operation: "select",
+				itemId: ITEM,
+				expectedRevision: phase.mirrorRevision,
+			}))
+		}
+		if (!phase.attested) {
+			phase.attested = true
+			return toolCall(`attest-${index}`, "task_work_ledger", () => ({
+				operation: "attest_completion",
+				itemId: ITEM,
+				account: "The obligation under test was settled by this run; the report is retained in the transcript.",
+				evidenceRefs: [SETTLED_REPORT_FILE],
+				expectedRevision: phase.mirrorRevision,
+			}))
+		}
+		if (!phase.rootAttested) {
+			phase.rootAttested = true
+			return toolCall(`attest-root-${index}`, "task_work_ledger", () => ({
+				operation: "attest_completion",
+				itemId: "root",
+				account: "The parent objective is settled: every child obligation carries a terminal disposition.",
+				evidenceRefs: [SETTLED_REPORT_FILE],
+				expectedRevision: phase.mirrorRevision,
+			}))
+		}
+		return partialCompletion("THE-PARTIAL-REPORT: the qualification was never established.")
+	})
+
+	const { AgentRuntime } = await import("@cline/agents")
+	const productionHooks = composeTaskWorkLedgerBeforeTool(
+		composeTaskWorkLedgerBeforeModel({
+			beforeModel: async (context) => {
+				await taskWorkLedgerCompletionGate(context.snapshot.sessionId)
+				return undefined
+			},
+		}),
+	)
+	// biome-ignore lint/suspicious/noExplicitAny: dynamically imported runtime constructor
+	const runtime = new (AgentRuntime as any)({
+		model,
+		tools: [ledgerTool],
+		maxIterations: FIXTURE_MAX_ITERATIONS,
+		completionPolicy: {
+			completionGate: async (sid: string | undefined) => taskWorkLedgerCompletionGate(sid),
+		},
+		hooks: productionHooks,
+		sessionId,
+	})
+	let result: {
+		status?: string
+		error?: { message?: string }
+		messages?: Array<{ role?: string; content?: Array<{ type?: string; text?: string }> }>
+	} | null = null
+	try {
+		// biome-ignore lint/suspicious/noExplicitAny: run() is the runtime's public entry point
+		result = await (runtime as any).run(OBJECTIVE)
+	} catch {
+		result = null
+	}
+	// biome-ignore lint/suspicious/noExplicitAny: the runtime is structurally typed
+	const snapshot = runtime.snapshot() as { lastError?: string; status?: string }
+	const controlledStopReason =
+		typeof snapshot.lastError === "string" && snapshot.lastError.length > 0
+			? snapshot.lastError
+			: typeof result?.error?.message === "string"
+				? result.error.message
+				: null
+	const assistantTexts = (result?.messages ?? [])
+		.filter((message) => message.role === "assistant")
+		.flatMap((message) => (message.content ?? []).filter((part) => part.type === "text").map((part) => part.text ?? ""))
+
+	return {
+		status: typeof result?.status === "string" ? result.status : (snapshot.status ?? null),
+		reason: controlledStopReason,
+		assistantTexts,
+		ledgerState: binding.coordinator
+			.model()
+			.items.map((entry) => `${entry.itemId}=${entry.state}`)
+			.join(","),
+		qualificationRequirement: binding.coordinator.model().qualificationRequirement,
+		modelInvocations: model.requests.length,
+	}
+}
+
+describe("TL01 R01 — settled-but-nonterminal qualification deadlock", () => {
+	it("REQUIRED + executor registered but NO applicable predicate must terminate truthfully, not hold forever", async () => {
+		const sessionId = SESSION_ID
+		const { binding } = await attachWithExecutor(sessionId)
+
+		expect(binding.coordinator.model().qualificationRequirement).toBe("executable_qualification_required")
+
+		// The recovery observer must NOT treat mere executor-registry membership
+		// as a reachable route when no applicable predicate is authorized.
+		const recovery = observeQualificationRecovery(sessionId)
+		expect(recovery).toBeDefined()
+		expect(recovery?.producerAvailable).toBe(false)
+
+		await settleLedger(binding)
+		const ledgerState = binding.coordinator
+			.model()
+			.items.map((entry) => `${entry.itemId}=${entry.state}`)
+			.join(",")
+		expect(ledgerState).toContain(`${ITEM}=attested`)
+		expect(ledgerState).toContain("root=attested")
+
+		const holdReason = await observeTaskWorkLedgerCompletionHoldReason(sessionId)
+		expect(holdReason).toBe("executable_qualification_unproven")
+
+		// Two consecutive rejections on unchanged state must both TERMINATE with
+		// the same truthful reason (idempotent dead-end liveness).
+		const gate1 = await taskWorkLedgerCompletionGate(sessionId)
+		const gate2 = await taskWorkLedgerCompletionGate(sessionId)
+		expect(gate1 && typeof gate1 === "object").toBe(true)
+		expect(gate1 && typeof gate1 === "object" && gate1.terminate).toBe(true)
+		const reason1 = gate1 && typeof gate1 === "object" && "reason" in gate1 ? (gate1 as { reason: string }).reason : ""
+		expect(reason1).toContain(TWL_QUALIFICATION_DEAD_END_PREFIX)
+		expect(gate2).toEqual(gate1)
+	}, 240_000)
+
+	it("REQUIRED + executor registered, no predicate: the REAL runtime ends the run truthfully (no infinite hold)", async () => {
+		const outcome = await driveRealRuntime(`${SESSION_ID}rt`)
+
+		expect(outcome.qualificationRequirement).toBe("executable_qualification_required")
+		expect(outcome.ledgerState).toContain(`${ITEM}=attested`)
+		expect(outcome.ledgerState).toContain("root=attested")
+
+		expect(outcome.status).toBe("aborted")
+		expect(outcome.reason ?? "").toContain(TWL_QUALIFICATION_DEAD_END_PREFIX)
+		expect(outcome.assistantTexts.join("\n")).toContain("THE-PARTIAL-REPORT")
+		expect(outcome.modelInvocations).toBeLessThan(FIXTURE_MAX_ITERATIONS)
+	}, 240_000)
+})

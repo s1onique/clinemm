@@ -49,6 +49,8 @@ import {
 const QUALIFICATION_SWITCH = "CLINEMM_TWL_EXECUTABLE_QUALIFICATION"
 const LEDGER_SWITCH = "CLINEMM_TASK_WORK_LEDGER"
 const SEMANTIC_SWITCH = "CLINEMM_TWL_SEMANTIC_ATTESTATION"
+/** ACT-CLINEMM-TWL-TL01 (R02): the dedicated experimental profile — the route fact the executor path requires. */
+const DEMONSTRATION_SWITCH = "CLINEMM_TWL_QUALIFICATION_DEMONSTRATION"
 
 const SUBJECT_PATH = "src/sdk/__tests__/fixtures/eqi03.subject.v1.ts"
 const ORACLE_PATH = "src/sdk/__tests__/fixtures/eqi03.oracle.v1.ts"
@@ -78,13 +80,19 @@ const savedSwitches: Record<string, string | undefined> = {}
 const savedSandbox = process.env.CLINEMM_EXPERIMENTAL_SANDBOX
 
 beforeEach(() => {
-	for (const key of [QUALIFICATION_SWITCH, LEDGER_SWITCH, SEMANTIC_SWITCH]) {
+	for (const key of [QUALIFICATION_SWITCH, LEDGER_SWITCH, SEMANTIC_SWITCH, DEMONSTRATION_SWITCH]) {
 		savedSwitches[key] = process.env[key]
 		delete process.env[key]
 	}
 	process.env[LEDGER_SWITCH] = "1"
 	process.env[QUALIFICATION_SWITCH] = "1"
 	process.env[SEMANTIC_SWITCH] = "1"
+	// ACT-CLINEMM-TWL-TL01 (R02): this fixture asserts a PENDING AUTHORIZED
+	// invocation is not terminated. Registry membership alone does not authorize
+	// an invocation — the dedicated experimental profile is the same route fact
+	// the executor path requires. (The TL01 witness is the "registry present but
+	// no applicable predicate" arm.)
+	process.env[DEMONSTRATION_SWITCH] = "experimental-demonstration"
 	process.env.CLINEMM_EXPERIMENTAL_SANDBOX = "off"
 })
 

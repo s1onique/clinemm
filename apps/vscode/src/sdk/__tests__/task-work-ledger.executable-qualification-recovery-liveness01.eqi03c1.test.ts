@@ -53,6 +53,18 @@ import { attachTaskWorkLedgerForStartedSession, disposeTaskWorkLedgerBinding } f
 
 const QUALIFICATION_SWITCH = "CLINEMM_TWL_EXECUTABLE_QUALIFICATION"
 const LEDGER_SWITCH = "CLINEMM_TASK_WORK_LEDGER"
+/**
+ * ACT-CLINEMM-TWL-TL01 (R02): THE ACTUALLY APPLICABLE AUTHORIZED ROUTE.
+ *
+ * These witnesses assert that a QUALIFICATION RECOVERY ROUTE EXISTS — "the
+ * authorized invocation can run again". Registry membership alone does not make
+ * that true (production always registers an executor), so the fixture must
+ * establish the SAME authorization the executor path requires: the dedicated
+ * experimental profile. This is the "registry present + dispatch lawful" arm of
+ * the R02 discriminator; the TL01 witness is the "registry present + dispatch
+ * denied" arm.
+ */
+const DEMONSTRATION_SWITCH = "CLINEMM_TWL_QUALIFICATION_DEMONSTRATION"
 
 const SUBJECT_PATH = "src/sdk/__tests__/fixtures/eqi03.subject.v1.ts"
 const ORACLE_PATH = "src/sdk/__tests__/fixtures/eqi03.oracle.v1.ts"
@@ -99,12 +111,14 @@ const savedSwitches: Record<string, string | undefined> = {}
 const savedSandbox = process.env.CLINEMM_EXPERIMENTAL_SANDBOX
 
 beforeEach(() => {
-	for (const key of [QUALIFICATION_SWITCH, LEDGER_SWITCH]) {
+	for (const key of [QUALIFICATION_SWITCH, LEDGER_SWITCH, DEMONSTRATION_SWITCH]) {
 		savedSwitches[key] = process.env[key]
 		delete process.env[key]
 	}
 	process.env[LEDGER_SWITCH] = "1"
 	process.env[QUALIFICATION_SWITCH] = "1"
+	// R02 — the authorized route these recovery witnesses presuppose.
+	process.env[DEMONSTRATION_SWITCH] = "experimental-demonstration"
 	process.env.CLINEMM_EXPERIMENTAL_SANDBOX = "off"
 })
 
