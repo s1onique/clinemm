@@ -194,6 +194,13 @@ function main(): number {
 		if (b.exit !== 0) {
 			corrDetail = `harness build exit=${b.exit}`;
 		} else {
+			// The Dafny-emitted oracle is CommonJS (`require('bignumber.js')`); the
+			// repository root declares "type": "module", so the oracle directory
+			// carries its own CommonJS marker.
+			writeFileSync(
+				join(outDirAbs, "oracle", "package.json"),
+				'{"type":"commonjs"}\n',
+			);
 			const o = sh("node", [`${oracleBase}.js`], REPO_ROOT, {
 				NODE_PATH: join(REPO_ROOT, "tools/formal-verification/node_modules"),
 			});
