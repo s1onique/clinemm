@@ -312,6 +312,17 @@ export interface AgentUsageEvent extends AgentEventMetadata {
 	 * or a timestamp.
 	 */
 	occurrenceId?: string;
+	/**
+	 * ACT-CLINEMM-CTX-01-C2 (D01/D02) — the EXECUTION-RUN identity that OWNED
+	 * this usage, transported verbatim from the runtime's own snapshot exactly
+	 * as `iteration_start` already transports it (OPD-01-C3-C6).
+	 *
+	 * It is the identity of the ACCEPTED OWNER OCCURRENCE the delivery belongs
+	 * to, so the host binds an observation to its REAL owning incarnation
+	 * instead of attributing a late delivery to whatever task happens to be
+	 * current. ABSENT when the producer established none — never synthesized.
+	 */
+	runId?: string;
 }
 
 export interface AgentNoticeEvent extends AgentEventMetadata {

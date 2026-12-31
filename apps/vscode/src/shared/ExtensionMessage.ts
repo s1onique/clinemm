@@ -1793,7 +1793,12 @@ export interface ClineContextAccountingSnapshot {
 	 */
 	readonly logicalRequestsCoverage: "available" | "partial" | "unavailable"
 	readonly reportedInput: {
-		readonly coverage: "available" | "unavailable"
+		// ACT-CLINEMM-CTX-01-C2 (D04/D05): the reported-input plane now reports
+		// `partial` when the final cumulative observation is missing, the
+		// cumulative sequence decreased/reset, or evidence was lost — matching
+		// the occupancy/capacity planes, which already admit `partial`. An
+		// existing `available`/`unavailable` reader stays compatible.
+		readonly coverage: "available" | "partial" | "unavailable"
 		readonly inclusiveTotal: number | null
 		readonly cacheReadTotal: number | null
 		readonly cacheWriteTotal: number | null

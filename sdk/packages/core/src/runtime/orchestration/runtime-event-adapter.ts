@@ -256,7 +256,7 @@ export class RuntimeEventAdapter {
 			case "tool-finished":
 				return this.translateToolFinished(event);
 			case "usage-updated":
-				return this.translateUsage(event.usage);
+				return this.translateUsage(event.usage, event.snapshot.runId);
 			case "status-notice":
 				return [
 					{
@@ -447,7 +447,7 @@ export class RuntimeEventAdapter {
 		];
 	}
 
-	private translateUsage(next: AgentUsage): AgentEvent[] {
+	private translateUsage(next: AgentUsage, runId?: string): AgentEvent[] {
 		const deltaInput = next.inputTokens - this.lastUsage.inputTokens;
 		const deltaOutput = next.outputTokens - this.lastUsage.outputTokens;
 		const deltaCacheRead =
@@ -504,6 +504,11 @@ export class RuntimeEventAdapter {
 				...(next.occurrenceId !== undefined
 					? { occurrenceId: next.occurrenceId }
 					: {}),
+				// ACT-CLINEMM-CTX-01-C2 (D01/D02): the ACCEPTED OWNER
+				// OCCURRENCE this usage belongs to, transported verbatim from
+				// the runtime's own snapshot — exactly as `iteration_start`
+				// already does. ABSENT when the producer established none.
+				...(runId !== undefined && runId.length > 0 ? { runId } : {}),
 			},
 		];
 	}

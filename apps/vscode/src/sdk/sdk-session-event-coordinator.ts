@@ -2896,6 +2896,31 @@ export class SdkSessionEventCoordinator {
 					modelId?: unknown
 					effectiveCapacity?: unknown
 					occurrenceId?: unknown
+					runId?: unknown
+				}
+				// ACT-CLINEMM-CTX-01-C2 (D01/D02 / §2.1): the delivery belongs to
+				// the ACCEPTED OWNER OCCURRENCE that produced it, NOT to whatever
+				// task happens to be current when it arrives. When the producer
+				// established that owning occurrence and this coordinator has
+				// bound a DIFFERENT accepted owner, the delivery is STALE or
+				// FOREIGN: it is rejected outright and is never attributed to the
+				// current incarnation. An unidentified delivery (no owning
+				// occurrence) keeps the legacy path, and an unbound owner keeps
+				// the legacy path — no incumbent authority is weakened.
+				const owningOccurrence = typeof usage.runId === "string" && usage.runId.length > 0 ? usage.runId : undefined
+				if (owningOccurrence !== undefined) {
+					// Symmetric with `isTerminalOccurrenceAuthorized`: an
+					// IDENTIFIED delivery may only be admitted while its own
+					// occurrence is the accepted owner, or while NO owner has
+					// been bound and no supersession is pending (legacy).
+					if (this.acceptedOwnerRunId !== undefined) {
+						if (owningOccurrence !== this.acceptedOwnerRunId) return
+					} else if (this.acceptedOwnerPendingStart) {
+						// A successor activation superseded the prior owner and
+						// no successor has bound yet: a stale identified
+						// delivery cannot be attributed to the successor.
+						return
+					}
 				}
 				const occurrenceId = typeof usage.occurrenceId === "string" ? usage.occurrenceId : undefined
 				recordContextAccountingObservation(

@@ -814,6 +814,20 @@
 		// entry above (e.g. the OPD-01-C8-C1 capture witness); the BASE
 		// vitest config resolves the import without any alias and runs it
 		// green. NO assertion is weakened or removed.
-		"src/sdk/__tests__/context-accounting-c1-bridge.test.ts"
+		"src/sdk/__tests__/context-accounting-c1-bridge.test.ts",
+		// ACT-CLINEMM-CTX-01-C2 (D06 / C2-CAPACITY): the producer-to-footer
+		// capacity witness imports the REAL `RuntimeEventAdapter` and the REAL
+		// `AgentRuntime` source by DEEP RELATIVE PATH
+		// (`../../../../../sdk/packages/core/src/runtime/orchestration/
+		// runtime-event-adapter` and
+		// `../../../../../sdk/packages/agents/src/agent-runtime`) so the
+		// ORDINARY request producer that supplies the denominator is the one
+		// under test — not a stub and not the built bundle. That source tree
+		// lives outside the extension's rootDir `.` → TS6059 in the base
+		// compile (21 errors before this entry). Same justified incumbent
+		// deep-relative-witness exclusion as the C1 bridge witness directly
+		// above; the BASE vitest config resolves the imports without any alias
+		// and runs it green. NO assertion is weakened or removed.
+		"src/sdk/__tests__/context-accounting-c2-capacity.test.ts"
 	]
 }
