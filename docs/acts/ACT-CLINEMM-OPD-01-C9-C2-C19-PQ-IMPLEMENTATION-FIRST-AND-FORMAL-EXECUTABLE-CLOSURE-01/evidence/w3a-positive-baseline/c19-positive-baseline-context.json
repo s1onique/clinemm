@@ -1,0 +1,143 @@
+{
+  "actId": "ACT-CLINEMM-OPD-01-C9-C2-C19-PQ-IMPLEMENTATION-FIRST-AND-FORMAL-EXECUTABLE-CLOSURE-01",
+  "artefacts": {
+    "expected": {
+      "executableName": "c19oracle.js",
+      "executablePath": "/tmp/c19-runner-2hniui45/build/c19oracle.js",
+      "executableSha256": "542df38fe85004ffa8a78c53767c8cfbd084a2af41871c222080b93ab9bec575",
+      "executableSizeBytes": 272592,
+      "sha256": "75ab9af2c72ca3e715d7ca4cfcb2d594ed702883be1fb1f38da4485e18e6eb32",
+      "sizeBytes": 8882
+    },
+    "observed": {
+      "executableName": "index.js",
+      "executablePath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core/dist/index.js",
+      "executableSha256": "f507b80fc3e6fbabe7403147b4f702faa76d9a4593a3409859a5a1c3f2f8716a",
+      "executableSizeBytes": 1683025,
+      "sha256": "8b0f5731213faa1f44f3852dab444ed7ca74b4924603f6214e0697757c8123e8",
+      "sizeBytes": 15046
+    }
+  },
+  "classification": "HISTORICAL_INTEGRITY_ONLY",
+  "closure": {
+    "opd01c3c3.terminal-application-authority.dfy": {
+      "sha256": "f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd",
+      "sizeBytes": 36261
+    },
+    "opd01c3c8.terminal-admission-atomicity.dfy": {
+      "sha256": "f3eee91e0e6e3257877b444287dc6c32e2a7c3b6b569897c1274bd1e3cbf6905",
+      "sizeBytes": 18341
+    },
+    "opd01c9c1.accepted-owner-lifecycle.dfy": {
+      "sha256": "476ea1dac4ea7a8e27a168429c1c259ced9851af7f5f5df3744369e2f308affe",
+      "sizeBytes": 28340
+    },
+    "opd01c9c1c10.composed-owner-lifecycle.dfy": {
+      "sha256": "090c498e09bf0ec175b692254f8d3b7c305086ad5274050bcc6cd4d53d8a263f",
+      "sizeBytes": 18647
+    },
+    "opd01c9c1c4.composed-owner-lifecycle.dfy": {
+      "sha256": "07e5256cf047647331d058dbc619d66072cc712f3009ded0d15d99f840575d28",
+      "sizeBytes": 30569
+    },
+    "opd01c9c1c5.composed-owner-lifecycle.dfy": {
+      "sha256": "51743c593cb89d39358fdb349c5826a4549bcb681bfe6bc692e0cb06aacce287",
+      "sizeBytes": 22293
+    },
+    "opd01c9c1c6.composed-owner-lifecycle.dfy": {
+      "sha256": "5b4995050f2433a5d048e7530a44af0ad3a6f4c137471c67e4d324b63d91219f",
+      "sizeBytes": 16192
+    },
+    "opd01c9c1c7.composed-owner-lifecycle.dfy": {
+      "sha256": "ac31f68ddd60acdaf3fb008d6c2d5e030674966c5c91f1305180a5bf879c7893",
+      "sizeBytes": 4870
+    },
+    "opd01c9c2c11.p-plus-decision-terminal-successor.dfy": {
+      "sha256": "6f1a288693c29a9d39eb138c8beddee7454e204b3a2e01f038265a91aeaae1cc",
+      "sizeBytes": 18017
+    },
+    "opd01c9c2c19.pq-question-answer-successor.dfy": {
+      "sha256": "157ea833aad611c01cb408b4689315f7782c5d6e264d177168bfbfe22a81ce67",
+      "sizeBytes": 39807
+    },
+    "opd01c9c2c19.pq-question-answer-successor.harness.dfy": {
+      "sha256": "0ad5bbe7e024549d9c8363b5a4407a5b4d3a4e0e8acd5cf2c7793d1a813086f6",
+      "sizeBytes": 4632
+    },
+    "opd01c9c2c4.p-interaction.dfy": {
+      "sha256": "413dff0dd95b8d9810a0f4a0537f4f5f0f27ec67af27e6689b236215b8d3a519",
+      "sizeBytes": 17494
+    },
+    "opd01c9c2c5.p-ownership.dfy": {
+      "sha256": "6ffc24a4424f709c77c457b670ee43ea561475943a00feb54d568e145e3e4e87",
+      "sizeBytes": 16505
+    },
+    "opd01c9c2c8.registered-bound-start.dfy": {
+      "sha256": "0bd4f920e7d2e673deff54bb0b401d08f19d0afab2ce22466dd9c5aa72f44225",
+      "sizeBytes": 12675
+    },
+    "opd01c9c2c9.registered-bound-start-successor.dfy": {
+      "sha256": "40966dbf8f0172fc0e3312d27d6e58c335010b0173ebf3cd166ae863fc97d1bb",
+      "sizeBytes": 20441
+    }
+  },
+  "comparatorArgv": [
+    "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+    "run",
+    "tools/formal-verification/verification/opd01c9c2c19.pq-correspondence-comparator.ts",
+    "/tmp/c19-runner-2hniui45/expected.raw",
+    "/tmp/c19-runner-2hniui45/observed.raw"
+  ],
+  "invocationId": "c19-c19-positive-baseline-8491097c80d9",
+  "kind": "c19-positive-baseline",
+  "qualifying": false,
+  "schema": "c19-invocation-context-1",
+  "scratchRoot": "/tmp/c19-runner-2hniui45",
+  "steps": [
+    {
+      "argv": [
+        "nix",
+        "develop",
+        "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification",
+        "--command",
+        "dafny",
+        "build",
+        "--target:js",
+        "--output:/tmp/c19-runner-2hniui45/build/c19oracle",
+        "/tmp/c19-runner-2hniui45/src/opd01c9c2c19.pq-question-answer-successor.harness.dfy"
+      ],
+      "cwd": "/tmp/c19-runner-2hniui45/build",
+      "exit": 0,
+      "name": "dafny_build_c19"
+    },
+    {
+      "argv": [
+        "nix",
+        "develop",
+        "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification",
+        "--command",
+        "node",
+        "/tmp/c19-runner-2hniui45/build/c19oracle.js"
+      ],
+      "cwd": "/tmp/c19-runner-2hniui45/build",
+      "exit": 0,
+      "name": "node_c19_oracle"
+    },
+    {
+      "argv": [
+        "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+        "x",
+        "vitest",
+        "run",
+        "--config",
+        "vitest.config.opd01c9c2c19.ts",
+        "src/sdk/__tests__/opd01c9c2c19.pq-question-answer-correspondence.test.ts"
+      ],
+      "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+      "exit": 0,
+      "name": "vitest_c19_witness"
+    }
+  ],
+  "subjectHead": "1e93b071836dac8322a2166a66240bb4dc12c146",
+  "subjectTree": "c81b1b4288c355b45e0632521ed735238495ef28"
+}
