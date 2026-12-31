@@ -1,0 +1,282 @@
+{
+  "controlCount": 24,
+  "controls": [
+    {
+      "comparatorDispatches": 0,
+      "control": "VALID-baseline",
+      "expectedReason": "",
+      "pass": true,
+      "reasonPresent": false,
+      "reasons": [],
+      "refused": false
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "R1-coherent-relabel-serialized",
+      "expectedReason": "NO LIVE TRUSTED INVOCATION",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "NO LIVE TRUSTED INVOCATION: serialized/offline provenance (receipt, context, invocation id or digest agreement) can never qualify"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "R1b-forged-seal-object",
+      "expectedReason": "NO LIVE TRUSTED INVOCATION",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "NO LIVE TRUSTED INVOCATION: serialized/offline provenance (receipt, context, invocation id or digest agreement) can never qualify"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "R2-missing-executable",
+      "expectedReason": "is ABSENT on disk",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "expected executable is ABSENT on disk: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-tZi9tp/c19-ctl-vcfbzp3t/build/absent.js"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "R3-core-stub-escapes-root",
+      "expectedReason": "escapes the admitted root",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "observed executable realpath /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-tZi9tp/c19-ctl-vcfbzp3t/core-stub.js escapes the admitted root /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core/dist"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "S1-stale-subject",
+      "expectedReason": "subject changed since the invocation",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "subject changed since the invocation"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "C1-closure-missing-member",
+      "expectedReason": "MISSING required member",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "staged closure roster MISSING required member opd01c3c3.terminal-application-authority.dfy"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "C2-closure-extra-member",
+      "expectedReason": "UNEXPECTED extra member",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "staged closure roster has UNEXPECTED extra member opd01c9c2c19.bogus.dfy",
+        "staged closure member opd01c9c2c19.bogus.dfy is ABSENT"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "C3-closure-bytes-changed",
+      "expectedReason": "bytes CHANGED after staging",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "staged closure member opd01c3c3.terminal-application-authority.dfy bytes CHANGED after staging"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "C4-closure-member-absent",
+      "expectedReason": "is ABSENT",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "staged closure member opd01c3c3.terminal-application-authority.dfy is ABSENT"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "T1-step-reordered",
+      "expectedReason": "step roster mismatch",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "step roster mismatch: got ['node_c19_oracle', 'dafny_build_c19', 'vitest_c19_witness'] want ['dafny_build_c19', 'node_c19_oracle', 'vitest_c19_witness']"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "T2-step-missing",
+      "expectedReason": "step roster mismatch",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "step roster mismatch: got ['dafny_build_c19', 'node_c19_oracle'] want ['dafny_build_c19', 'node_c19_oracle', 'vitest_c19_witness']"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "T3-step-nonzero",
+      "expectedReason": "exited 1",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "step node_c19_oracle exited 1"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "T4-p-plus-kind-relabel",
+      "expectedReason": "unknown invocation kind",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "unknown invocation kind 'positive-baseline' (C19 kinds: ['c19-positive-baseline', 'c19-positive-replay'])",
+        "step roster mismatch: got ['dafny_build_c19', 'node_c19_oracle', 'vitest_c19_witness'] want []"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "A1-artefact-raw-sha-changed",
+      "expectedReason": "raw bytes are not the invocation artefact",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "expected raw bytes are not the invocation artefact"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "A2-artefact-executable-name",
+      "expectedReason": "ACTUAL executable name != recorded name",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "expected ACTUAL executable name != recorded name"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "A3-artefact-executable-size",
+      "expectedReason": "ACTUAL executable size != recorded size",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "observed ACTUAL executable size != recorded size"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "X1-cross-run-raw-pair",
+      "expectedReason": "raw bytes are not the invocation artefact",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "expected raw bytes are not the invocation artefact",
+        "expected raw size is not the invocation size",
+        "observed raw bytes are not the invocation artefact",
+        "observed raw size is not the invocation size"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "L1-symlink-executable",
+      "expectedReason": "executable is a symlink",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "expected executable is a symlink"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "V1-foreign-c17-comparator-argv",
+      "expectedReason": "does not invoke the C19 comparator",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "comparator argv does not invoke the C19 comparator tools/formal-verification/verification/opd01c9c2c19.pq-correspondence-comparator.ts"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "P1-duplicate-serialized-identity-key-same-value",
+      "expectedReason": "DUPLICATE_JSON_KEYS",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "DUPLICATE_JSON_KEYS=['invocationId']"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "K1-tampered-seal-claims-green-serialized",
+      "expectedReason": "HISTORICAL_INTEGRITY_ONLY + qualifying false + 0 dispatch",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "HISTORICAL_INTEGRITY_ONLY",
+        "False",
+        "0"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "M1-loaded-module-observation-real-core-and-agents",
+      "expectedReason": "module observation present with loaded core + agents",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "True",
+        "['/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/agents/dist/index.js', '/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core/dist/index.js']"
+      ],
+      "refused": true
+    },
+    {
+      "comparatorDispatches": 0,
+      "control": "D1-dirty-worktree",
+      "expectedReason": "worktree is DIRTY at admission",
+      "pass": true,
+      "reasonPresent": true,
+      "reasons": [
+        "worktree is DIRTY at admission",
+        "expected executable realpath /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-tZi9tp/c19-ctl-vcfbzp3t/build/c19oracle.js escapes the admitted root /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-tZi9tp/c19-ctl-o1ix9ceu"
+      ],
+      "refused": true
+    }
+  ],
+  "failed": [],
+  "invocationId": "c19-ctl-d4af86e79b",
+  "passed": 24,
+  "subjectHead": "1e93b071836dac8322a2166a66240bb4dc12c146",
+  "subjectTree": "c81b1b4288c355b45e0632521ed735238495ef28",
+  "totalComparatorDispatches": 0
+}
