@@ -11,6 +11,7 @@ import type { ClineContextAccountingReport } from "@shared/ExtensionMessage"
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
+	authorizeContextAccountingScope,
 	cutHostContextAccountingReportForSession,
 	recordContextAccountingObservation,
 } from "../../../../src/sdk/context-accounting-report"
@@ -160,6 +161,11 @@ describe("ACT-CLINEMM-CTX-01-C1 (R07) rendered and copied context-accounting foo
 		// handed to the real webview row exactly as the host publication path
 		// delivers it.
 		const scope = `SESSION-C1-COMPOSED-${Date.now()}`
+		// ACT-CLINEMM-CTX-01-C2 (§2.1): the REAL owner authorizes the
+		// observational scope for its LIVE subject incarnation before any
+		// observation is admitted — the admission authority is never inferred
+		// from telemetry alone.
+		expect(authorizeContextAccountingScope(scope)).toBe(true)
 		recordContextAccountingObservation(scope, {
 			occurrenceKey: "REQ-OCC-1",
 			reportedInputTotal: 170,
