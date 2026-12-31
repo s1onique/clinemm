@@ -257,6 +257,47 @@ function decodeEvidenceToken(name: string, raw: string, declaredType: string): u
 	}
 }
 
+/** Decode an emitted strict boolean token. */
+export function decodeBooleanToken(name: string, raw: string): boolean {
+	if (raw !== "true" && raw !== "false") {
+		throw new CorrespondenceRefusal(`token ${name}=${JSON.stringify(raw)} is not boolean`)
+	}
+	return raw === "true"
+}
+
+/**
+ * F07 — decode the frozen protected-state rendering `task=<v>/approval=<v>/mutation=<v>`
+ * into a FRESH object with the frozen closed outcome field names. A fresh object
+ * per call is required: the two observations must stay INDEPENDENT.
+ */
+export function parseProtectedStateTriple(
+	raw: string,
+): Record<string, string> | undefined {
+	const parts = raw.split("/")
+	if (parts.length !== 3) {
+		return undefined
+	}
+	const seen = new Map<string, string>()
+	for (const part of parts) {
+		const eq = part.indexOf("=")
+		if (eq <= 0) {
+			return undefined
+		}
+		seen.set(part.slice(0, eq), part.slice(eq + 1))
+	}
+	const taskState = seen.get("task")
+	const approvalState = seen.get("approval")
+	const mutationState = seen.get("mutation")
+	if (
+		taskState === undefined ||
+		approvalState === undefined ||
+		mutationState === undefined
+	) {
+		return undefined
+	}
+	return { taskState, approvalState, mutationState }
+}
+
 /** Per-case decode outcome — an honest report, never a silent fill. */
 export interface OracleDecodeReport {
 	readonly accepted: readonly CorrespondenceRow[]
@@ -313,7 +354,55 @@ export function buildOracleExpectedRow(
 	const outcome: Record<string, unknown> = {}
 	const caseEvidence: Record<string, unknown> = {}
 	const declared = new Map(entry.evidence.map((spec) => [spec.key, spec]))
+	const required = requiredOutcomeFieldsOf(entry)
+	const consumed = new Set<string>()
+	// F07 — the frozen harness renders the protected state as
+	// `task=<v>/approval=<v>/mutation=<v>` in the `before=`/`after=` tokens. Map
+	// them to the frozen closed outcome OBJECT fields. Each call builds a FRESH
+	// object so the two observations stay independent (a shared snapshot is
+	// exactly what the comparator's independence rule refuses).
+	for (const [field, token] of [
+		["protectedStateBefore", "before"],
+		["protectedStateAfter", "after"],
+	] as const) {
+		const emitted = line.fields.find((candidate) => candidate.name === token)
+		if (emitted === undefined) {
+			continue
+		}
+		const triple = parseProtectedStateTriple(emitted.raw)
+		if (triple === undefined) {
+			throw new CorrespondenceRefusal(
+				`oracle row ${line.caseKey}: ${token}=${JSON.stringify(emitted.raw)} is not the frozen protected-state triple`,
+			)
+		}
+		if (!required.includes(field)) {
+			throw new CorrespondenceRefusal(
+				`oracle row ${line.caseKey}: emitted ${token}= on a case that does not require ${field}`,
+			)
+		}
+		outcome[field] = triple
+		consumed.add(token)
+	}
+	// F07 — the frozen artifact footprint OBJECT is rendered as two booleans.
+	if (required.includes("artifactFootprint")) {
+		const created = line.fields.find((c) => c.name === "transportDirCreated")
+		const published = line.fields.find((c) => c.name === "registrationPublished")
+		if (created !== undefined && published !== undefined) {
+			outcome.artifactFootprint = {
+				transportDirCreated: decodeBooleanToken("transportDirCreated", created.raw),
+				registrationPublished: decodeBooleanToken(
+					"registrationPublished",
+					published.raw,
+				),
+			}
+			consumed.add("transportDirCreated")
+			consumed.add("registrationPublished")
+		}
+	}
 	for (const pair of line.fields) {
+		if (consumed.has(pair.name)) {
+			continue
+		}
 		if ((ORACLE_CLOSED_OUTCOME_FIELDS as readonly string[]).includes(pair.name)) {
 			outcome[pair.name] = decodeClosedOutcomeField(pair.name, pair.raw)
 			continue
@@ -326,7 +415,6 @@ export function buildOracleExpectedRow(
 		}
 		caseEvidence[pair.name] = decodeEvidenceToken(pair.name, pair.raw, spec.type)
 	}
-	const required = requiredOutcomeFieldsOf(entry)
 	const missing = required.filter(
 		(field) => !Object.prototype.hasOwnProperty.call(outcome, field),
 	)
