@@ -420,7 +420,78 @@ function nonEmptyString(v: unknown): v is string {
 	return typeof v === "string" && v.length > 0
 }
 
+/**
+ * DUPLICATE-AWARE raw JSON key scan. `JSON.parse` is last-write-wins, so a
+ * duplicated key in the RAW_OBSERVATIONS record would silently overwrite the
+ * first value. This minimal scanner walks the object structure and reports the
+ * FIRST duplicated key (same OR different value) so the comparator can refuse
+ * BEFORE any row/field is consumed.
+ */
+function findDuplicateJsonKey(text: string): string | undefined {
+	let i = 0
+	const n = text.length
+	const stack: Array<{ kind: "object"; keys: Set<string> } | { kind: "array" }> = []
+	const skipWs = (): void => {
+		while (i < n && /\s/.test(text[i] as string)) i++
+	}
+	const readString = (): string => {
+		i++ // opening quote
+		let out = ""
+		while (i < n) {
+			const ch = text[i] as string
+			if (ch === "\\") {
+				out += ch + (text[i + 1] ?? "")
+				i += 2
+				continue
+			}
+			if (ch === '"') {
+				i++
+				return out
+			}
+			out += ch
+			i++
+		}
+		return out
+	}
+	while (i < n) {
+		const ch = text[i] as string
+		if (ch === '"') {
+			const s = readString()
+			let j = i
+			while (j < n && /\s/.test(text[j] as string)) j++
+			const top = stack[stack.length - 1]
+			if (top !== undefined && top.kind === "object" && text[j] === ":") {
+				if (top.keys.has(s)) return s
+				top.keys.add(s)
+			}
+			continue
+		}
+		if (ch === "{") {
+			stack.push({ kind: "object", keys: new Set<string>() })
+			i++
+			continue
+		}
+		if (ch === "[") {
+			stack.push({ kind: "array" })
+			i++
+			continue
+		}
+		if (ch === "}" || ch === "]") {
+			stack.pop()
+			i++
+			continue
+		}
+		skipWs()
+		if (i < n && text[i] === ch) i++
+	}
+	return undefined
+}
+
 function validateRawIdentity(rawJson: string): RawIdentity {
+	const duplicateKey = findDuplicateJsonKey(rawJson)
+	if (duplicateKey !== undefined) {
+		return { ok: false, problem: `duplicate raw JSON key '${duplicateKey}' in the raw observations`, facts: {} }
+	}
 	let parsed: unknown
 	try {
 		parsed = JSON.parse(rawJson)
