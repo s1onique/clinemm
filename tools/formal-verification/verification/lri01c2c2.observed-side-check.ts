@@ -147,7 +147,7 @@ for (const error of collectionErrors) {
 console.log(
 	`COMPARE: expected=${verdict.expectedCount} observed=${verdict.observedCount} agreed=${verdict.agreedCount} discrepancies=${verdict.discrepancies.length} pass=${verdict.pass}`,
 )
-for (const one of verdict.discrepancies.slice(0, 30)) {
+for (const one of verdict.discrepancies) {
 	console.log(`  DISCREPANCY ${one}`)
 }
 if (!verdict.pass) {
