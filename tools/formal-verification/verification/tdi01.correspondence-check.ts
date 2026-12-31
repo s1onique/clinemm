@@ -69,6 +69,24 @@ const REQUIRED_OBSERVED_KEYS = [
 	// K05 — configured lookup, unavailable, no ambient fallback
 	"K05-DIRECT-CONFIGURED-LOOKUP",
 	"K05-CONFIGURED-UNAVAILABLE-NO-FALLBACK",
+	// --- ACT-CLINEMM-TDI-01-C4-C4: freshness of the RECEIVING binding (W4) ---
+	// C4-R01 exact retarget: current managed refusal invalidates the env
+	"C4R01-INITIAL-VALID",
+	"C4R01-RETARGET-UNAVAILABLE",
+	"C4R01-OLD-BINDING-INVALIDATED",
+	// C4-R03 unchanged validated binding keeps a STABLE effective binding
+	"C4R03-UNCHANGED-STABLE",
+	// C4-R02 actual receiving producer/consumer (invocation count + receipt)
+	"C4R02-PRODUCER-EXECUTES-WHEN-VALID",
+	"C4R02-CURRENT-BINDING-RECEIPT-ACCEPTED",
+	"C4R02-PRODUCER-REFUSES-BEFORE-INVOKING",
+	"C4R02-STALE-RECEIPT-NOT-QUALIFY-AFTER-RETARGET",
+	// C4-R04 recovery mints a NEW binding, old receipt rejected
+	"C4R04-RECOVERY-NEW-BINDING",
+	"C4R04-OLD-RECEIPT-AFTER-RECOVERY-REJECTED",
+	// C4-R05 invalid configured route distinct from intentional ambient lane
+	"C4R05-INVALID-CONFIGURED-UNAVAILABLE",
+	"C4R05-AMBIENT-UNCHANGED-LANE",
 	// --- C03 projection safety (F05) ---------------------------------------
 	"C03-CANONICAL-ACCEPTED",
 	"C03-RELATIVE-REJECTED",
@@ -374,6 +392,46 @@ const controls: Control[] = [
 	{
 		name: "c3-superseded-replacement-dropped",
 		observed: dropKey(observedText, OBS_PREFIX, "K02-UNPINNED-REFUSED"),
+	},
+	// --- C4 mandatory comparator negatives (W4) ---------------------------
+	// 1. the retarget did NOT invalidate the old effective binding
+	{
+		name: "c4-retarget-not-invalidated",
+		observed: flip(observedText, OBS_PREFIX, "C4R01-OLD-BINDING-INVALIDATED", "invalidated=true", "invalidated=false"),
+	},
+	// 2. the producer INVOKED its fixed check after the current refusal
+	{
+		name: "c4-producer-invoked-after-refusal",
+		observed: flip(observedText, OBS_PREFIX, "C4R02-PRODUCER-REFUSES-BEFORE-INVOKING", "executed=false", "executed=true"),
+	},
+	// 3. a stale receipt (taken at the invalidated binding) still qualified
+	{
+		name: "c4-stale-receipt-after-retarget-accepted",
+		observed: flip(
+			observedText,
+			OBS_PREFIX,
+			"C4R02-STALE-RECEIPT-NOT-QUALIFY-AFTER-RETARGET",
+			"receipt=REJECTED",
+			"receipt=ACCEPTED",
+		),
+	},
+	// 4. recovery REUSED the old effective binding identity
+	{
+		name: "c4-recovery-reused-old-binding",
+		observed: flip(observedText, OBS_PREFIX, "C4R04-RECOVERY-NEW-BINDING", "newBinding=true", "newBinding=false"),
+	},
+	// 5. STALE-BUT-PLAUSIBLE binding/receipt: the recovery binding has the SAME
+	//    PATH string as the initial binding (only its identity differs), yet the
+	//    old receipt must still be REJECTED — the control re-accepts it.
+	{
+		name: "c4-stale-but-plausible-equal-path-receipt-accepted",
+		observed: flip(
+			observedText,
+			OBS_PREFIX,
+			"C4R04-OLD-RECEIPT-AFTER-RECOVERY-REJECTED",
+			"receipt=REJECTED",
+			"receipt=ACCEPTED",
+		),
 	},
 ]
 

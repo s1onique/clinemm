@@ -102,8 +102,13 @@ No assume / axiom / extern / verify-false / bodyless proof / `{:axiom}`.
 ## Hashes observed
 
     sha256 c5caab7a3398bd43eadcf1dbe046c04d60f1e59ac6adb8251794d21e8655c636  tdi01.toolchain-dependency-injection.dfy
-    sha256 30b7c55633256ec7ea6169ef8e1f596d9652d3f64eaad5347a80ddeb65cf021b  tdi01.correspondence-harness.dfy
+    sha256 30b7c55633256ec7ea6169ef8e1f596d9652d3f64eaad5347a80ddeb65cf021b  tdi01.correspondence-harness.dfy  (at W3 commit ce29a9d6b)
     sha256 28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8  tools/formal-verification/flake.lock (unchanged)
+
+Note (W4): the correspondence harness was further extended by W4 (the W3 draft
+C4 emitters that emitted the opaque `ee:<n>` token were finalised to
+production-reproducible DECISION fields). The model `.dfy` is UNCHANGED by W4.
+The current harness hash is recorded in tdi01.c4-w4-correspondence-evidence.md.
 
 ## Honest limits (what this does NOT establish)
 

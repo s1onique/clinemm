@@ -39,6 +39,10 @@ import {
 	TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS,
 } from "../../../apps/vscode/src/sdk/toolchain-readiness-diagnostic"
 import { createHostToolchainReadinessObservationProvider } from "../../../apps/vscode/src/sdk/toolchain-readiness-observation-provider"
+import {
+	createToolchainVerificationProducer,
+	mintOperatorToolchainVerificationAuthorization,
+} from "../../../apps/vscode/src/sdk/toolchain-verification-producer"
 import { materializeEnvironment } from "../../../sdk/packages/core/src/runtime/sandbox/environment"
 
 const outFile = process.argv[2]
@@ -496,6 +500,225 @@ try {
 				? resolveOf(createHostToolchainBindingProvider(unavailableOrigin.selection))
 				: "UNEXPECTED",
 	})
+
+	// =========================================================================
+	// C4 ROWS — freshness of the RECEIVING effective-context binding
+	//   C4-R01 exact retarget: a CURRENT managed refusal invalidates the
+	//          previously-valid configured verification environment
+	//   C4-R02 actual receiving producer/consumer: invocation count + receipt
+	//   C4-R03 unchanged validated binding keeps a STABLE effective binding
+	//   C4-R04 recovery: a new current binding, old receipt rejected
+	//   C4-R05 intentional unconfigured ambient lane unchanged
+	// =========================================================================
+	// Every field is a REAL production decision: the real C2 resolver is
+	// re-observed through the production freshness-aware configured adapter on
+	// every resolve(), the real producer runs (or refuses BEFORE invoking) its
+	// fixed check, and the real readiness consumer decides the receipt.
+	const c4rev = "cfg:c4r1"
+	const c4base = path.join(root, "c4")
+	const c4TargetA = path.join(c4base, "target-a")
+	const c4TargetB = path.join(c4base, "target-b")
+	const c4TargetC = path.join(c4base, "target-c")
+	const c4LookupDir = path.join(c4base, "bin")
+	const c4InvocationLog = path.join(c4base, "invocations.log")
+	for (const d of [c4TargetA, c4TargetB, c4TargetC, c4LookupDir]) mkdirSync(d, { recursive: true })
+	// The C4 shims log every invocation, so the ACTUAL producer invocation count
+	// is an observed fact (not an assertion read off a result field).
+	const writeLoggingNode = (dir: string, versionLine: string): void => {
+		const p = path.join(dir, "node")
+		writeFileSync(p, `#!/bin/sh\necho x >> ${c4InvocationLog}\necho ${versionLine}\n`, "utf8")
+		chmodSync(p, 0o755)
+	}
+	writeLoggingNode(c4TargetA, "v22.11.0")
+	writeLoggingNode(c4TargetB, "v9.9.9")
+	writeLoggingNode(c4TargetC, "v22.11.0")
+	const c4DigestA = digestOf(path.join(c4TargetA, "node"))
+	const c4Lookup = path.join(c4LookupDir, "node")
+	symlinkSync(path.join(c4TargetA, "node"), c4Lookup)
+	const readInvocations = (): number => {
+		try {
+			return readFileSync(c4InvocationLog, "utf8")
+				.split("\n")
+				.filter((l) => l.length > 0).length
+		} catch {
+			return 0
+		}
+	}
+
+	// C4-R01 — the REAL C2 resolver, re-observed on every resolve() through the
+	// freshness-aware configured adapter (the exact relation the host wires).
+	const c4Resolver = createHostToolchainBindingProvider({
+		pathProjection: [c4LookupDir],
+		required: [{ tool: "node", expectedVersion: "v22.11.0", expectedIdentity: c4DigestA }],
+	})
+	const c4Observe = () => {
+		const r = c4Resolver.resolve()
+		return r.kind === "resolved"
+			? {
+					kind: "resolved" as const,
+					authoritativeIdentity: r.binding,
+					env: { PATH: r.pathProjection.join(":") },
+				}
+			: { kind: "unavailable" as const, reason: r.reason }
+	}
+	const c4Env = createHostExecutionEnvironmentProvider({
+		provenance: "configured",
+		observeConfiguredEnvironment: c4Observe,
+	})
+	const c4Initial = c4Env.resolve()
+	emit("C4R01-INITIAL-VALID", {
+		effective: c4Initial.kind === "resolved" ? "RESOLVED" : "UNEXPECTED",
+	})
+	const c4InitialBinding = c4Initial.kind === "resolved" ? c4Initial.binding : ""
+
+	// C4-R03 — repeat use of the UNCHANGED validated current binding keeps the
+	// same effective binding (no gratuitous new identity per call).
+	const c4Stable = c4Env.resolve()
+	emit("C4R03-UNCHANGED-STABLE", {
+		stable:
+			c4Initial.kind === "resolved" && c4Stable.kind === "resolved" && c4Initial.binding === c4Stable.binding
+				? "true"
+				: "false",
+	})
+
+
+	// --- C4-R02 — the ACTUAL receiving producer / consumer ------------------
+	const c4Context = {
+		environment: "backgroundExec",
+		packageIdentity: "tdi01-c4",
+		configurationRevision: c4rev,
+	}
+	const c4ObsProvider = createHostToolchainReadinessObservationProvider({
+		ownerId: "tdi01-c4-roster",
+		resolveConfigurationRevision: () => c4rev,
+	})
+	const c4Producer = createToolchainVerificationProducer({
+		provider: c4ObsProvider,
+		resolveWorkspaceTrust: () => true,
+		resolveContext: () => c4Context,
+		resolveExecutionEnvironment: c4Env,
+	})
+	const c4Readiness = (effectiveBinding: string): string => {
+		const status = deriveContextBoundToolchainReadiness({
+			tools: ["node"],
+			context: {
+				environment: c4Context.environment,
+				packageIdentity: c4Context.packageIdentity,
+				configurationRevision: c4rev,
+				effectiveBinding,
+			},
+			observations: c4ObsProvider.getObservations() ?? [],
+			now: Date.now(),
+			maxObservationAgeMs: TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS,
+		})
+		return status.entries[0]?.readiness === "KNOWN_AVAILABLE" ? "ACCEPTED" : "REJECTED"
+	}
+	const c4Authorize = () =>
+		mintOperatorToolchainVerificationAuthorization({
+			tools: ["node"],
+			context: c4Context,
+			now: Date.now(),
+		})
+
+	// valid phase: the producer runs its fixed check ONCE and records a receipt
+	// bound to the CURRENT effective binding.
+	{
+		const before = readInvocations()
+		const result = await c4Producer.verify(c4Authorize())
+		const delta = readInvocations() - before
+		emit("C4R02-PRODUCER-EXECUTES-WHEN-VALID", {
+			executed: result.executed ? "true" : "UNEXPECTED",
+			invocations: String(delta),
+		})
+	}
+	emit("C4R02-CURRENT-BINDING-RECEIPT-ACCEPTED", {
+		receipt: c4Readiness(c4InitialBinding),
+	})
+
+	// --- retarget: the managed C2 resolution now REFUSES --------------------
+	unlinkSync(c4Lookup)
+	symlinkSync(path.join(c4TargetB, "node"), c4Lookup)
+	const c4ManagedAfter = c4Resolver.resolve()
+	emit("C4R01-RETARGET-UNAVAILABLE", {
+		effective:
+			c4ManagedAfter.kind === "unavailable"
+				? `UNAVAILABLE:${reasonBase(c4ManagedAfter.reason)}`
+				: "UNEXPECTED",
+	})
+	const c4EnvAfter = c4Env.resolve()
+	emit("C4R01-OLD-BINDING-INVALIDATED", {
+		invalidated: c4EnvAfter.kind === "unavailable" ? "true" : "false",
+	})
+	// the ACTUAL producer must refuse BEFORE invoking, and the stale receipt
+	// (taken at the now-invalidated binding) must not qualify the consumer.
+	{
+		const before = readInvocations()
+		const result = await c4Producer.verify(c4Authorize())
+		const delta = readInvocations() - before
+		emit("C4R02-PRODUCER-REFUSES-BEFORE-INVOKING", {
+			executed: result.executed ? "UNEXPECTED" : "false",
+			invocations: String(delta),
+		})
+	}
+	emit("C4R02-STALE-RECEIPT-NOT-QUALIFY-AFTER-RETARGET", {
+		// the current effective context is unavailable → no binding is
+		// established, so the consumer cannot qualify the old receipt.
+		receipt: c4Readiness(""),
+	})
+
+
+	// --- C4-R04 — recovery: a NEW current valid binding ---------------------
+	unlinkSync(c4Lookup)
+	symlinkSync(path.join(c4TargetC, "node"), c4Lookup)
+	const c4Recovered = c4Env.resolve()
+	const c4RecoveredBinding = c4Recovered.kind === "resolved" ? c4Recovered.binding : ""
+	emit("C4R04-RECOVERY-NEW-BINDING", {
+		newBinding:
+			c4Recovered.kind === "resolved" &&
+			c4InitialBinding.length > 0 &&
+			c4Recovered.binding !== c4InitialBinding
+				? "true"
+				: "false",
+	})
+	emit("C4R04-OLD-RECEIPT-AFTER-RECOVERY-REJECTED", {
+		receipt: c4Readiness(c4RecoveredBinding),
+	})
+
+	// --- C4-R05 — invalid configured route distinct from intentional ambient -
+	const c4InvalidDir = path.join(c4base, "invalid-bin")
+	mkdirSync(c4InvalidDir, { recursive: true })
+	symlinkSync(path.join(c4TargetB, "node"), path.join(c4InvalidDir, "node"))
+	const c4InvalidResolver = createHostToolchainBindingProvider({
+		pathProjection: [c4InvalidDir],
+		required: [{ tool: "node", expectedVersion: "v22.11.0", expectedIdentity: c4DigestA }],
+	})
+	const c4InvalidEnv = createHostExecutionEnvironmentProvider({
+		provenance: "configured",
+		observeConfiguredEnvironment: () => {
+			const r = c4InvalidResolver.resolve()
+			return r.kind === "resolved"
+				? {
+						kind: "resolved" as const,
+						authoritativeIdentity: r.binding,
+						env: { PATH: r.pathProjection.join(":") },
+					}
+				: { kind: "unavailable" as const, reason: r.reason }
+		},
+	})
+	const c4InvalidRes = c4InvalidEnv.resolve()
+	emit("C4R05-INVALID-CONFIGURED-UNAVAILABLE", {
+		effective:
+			c4InvalidRes.kind === "unavailable"
+				? `UNAVAILABLE:${reasonBase(c4InvalidRes.reason)}`
+				: "UNEXPECTED",
+	})
+	// the intentional UNCONFIGURED ambient lane is a DIFFERENT, labelled choice.
+	const c4Ambient = createHostExecutionEnvironmentProvider({ provenance: "default-ambient" })
+	const c4AmbientRes = c4Ambient.resolve()
+	emit("C4R05-AMBIENT-UNCHANGED-LANE", {
+		provenance: c4AmbientRes.kind === "resolved" ? c4AmbientRes.provenance : "UNEXPECTED",
+	})
+
 
 	const text = `${rows.join("\n")}\n`
 	if (outFile !== undefined) writeFileSync(outFile, text, "utf8")
