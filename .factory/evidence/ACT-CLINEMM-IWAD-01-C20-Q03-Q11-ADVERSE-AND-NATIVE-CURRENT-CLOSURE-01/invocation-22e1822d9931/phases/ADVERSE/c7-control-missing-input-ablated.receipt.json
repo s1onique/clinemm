@@ -1,0 +1,48 @@
+{
+  "schema": "iwad01c7.correspondence.admission.receipt.v1",
+  "verdict": "GREEN",
+  "failureClasses": [],
+  "ablation": {
+    "independentRoster": false,
+    "mandatorySupplemental": true
+  },
+  "corpusSha256": "9652d3d51e5444bbee9257c09cb0dc9c9994ce45a3ee57699e11dc0f1b700488",
+  "oracleSha256": "0cc9b542346ef5c15cecbd0632770501ae9d27a2c93faa66d46d04a30d4df2b4",
+  "supplementalSha256": null,
+  "supplementalOracleSha256": null,
+  "provenance": [],
+  "measuredRoster": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6a",
+    "R6b",
+    "R6c-expiry",
+    "R6c-renewal",
+    "R7a",
+    "R7b",
+    "R8a",
+    "R8b",
+    "R8c",
+    "R8d"
+  ],
+  "supplementalRosterFrozen": [
+    "SYN-foreign",
+    "SYN-null",
+    "SYN-bare",
+    "SYN-wrongrev",
+    "SYN-suffix",
+    "SYN-restore",
+    "SYN-empty",
+    "SYN-nonroot-inprogress",
+    "SYN-duplicate-root",
+    "SYN-tampered-session"
+  ],
+  "measuredRowCount": 15,
+  "measuredTrueCount": 4,
+  "supplementalRowCount": 0,
+  "supplementalTrueCount": 0,
+  "errors": []
+}
