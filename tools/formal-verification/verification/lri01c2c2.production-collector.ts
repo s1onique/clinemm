@@ -19,13 +19,14 @@ import {
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
+	realpathSync,
 	rmSync,
 	symlinkSync,
 	writeFileSync,
 } from "node:fs"
 import { createServer } from "node:net"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { dirname, join } from "node:path"
 import { createControlSeamInstanceId } from "../../../apps/vscode/src/sdk/control-seam/control-seam-ownership.ts"
 import {
 	type ControlSeamFleetDescriptor,
@@ -146,15 +147,20 @@ export function createDisposableRoots(): DisposableRoots {
 export async function startRealEndpoint(
 	roots: DisposableRoots,
 	label: string,
+	rootOverride?: string,
 ): Promise<ControlSeamFleetEndpointHandle> {
+	// A substituted discovery root (a symlink bridge inside the mutable discovery
+	// namespace) must be passed as the REAL configured root — setting the env var
+	// alone is NOT enough, because the endpoint option `root` wins over env.
+	const discoveryRoot = rootOverride ?? roots.discoveryRoot
 	const handle = await startControlSeamFleetEndpoint({
 		authority: makeAuthority(),
 		extensionVersion: "0.0.0-lri01c2c2",
 		platform: process.platform,
 		label,
-		env: roots.env,
-		root: roots.discoveryRoot,
-		forceActivation: { enabled: true, source: "dogfood-default", root: roots.discoveryRoot },
+		env: { ...roots.env, CLINEMM_CONTROL_SEAM_FLEET_ROOT: discoveryRoot },
+		root: discoveryRoot,
+		forceActivation: { enabled: true, source: "dogfood-default", root: discoveryRoot },
 	})
 	if (handle === undefined) {
 		throw new Error("startControlSeamFleetEndpoint returned undefined in the collector")
@@ -467,6 +473,70 @@ export async function collectC02(): Promise<readonly CollectedCase[]> {
 			},
 			evidenceClass: "REAL_PRODUCTION_SEAM",
 			note: "after real dispose: descriptor absent, bind socket no longer bound, disposed true",
+		})
+
+		// ---- C02.discoveryP.redirected.bridgeSubstitution --------------------
+		// A symlink BRIDGE substituted inside the mutable discovery namespace: the
+		// configured discovery root P is a symlink to a real directory while the
+		// transport root B is unchanged. Measured: the bind path is STILL the
+		// derived path from canonical B (and a real bound socket), the published
+		// alias really resolves inside the substituted real P, and a foreign
+		// sentinel written there is intact.
+		// NOTE (measured): a discovery ROOT that is itself a symlink is REFUSED by
+		// production admission (start returns undefined). The supported bridge is
+		// an INTERMEDIATE substituted component ABOVE the root: here the real
+		// substituted tree is `lri01c2c2-p-real`, a symlink `lri01c2c2-p-bridge`
+		// points at it, and the configured discovery root is `…/p-bridge/d` whose
+		// leaf `d` is a REAL private directory (so the root path is not a symlink).
+		const base = dirname(roots.discoveryRoot)
+		const pReal = join(base, "lri01c2c2-p-real")
+		const pRealRoot = join(pReal, "d")
+		mkdirSync(pRealRoot, { recursive: true, mode: CONTROL_SEAM_DIR_MODE })
+		chmodSync(pReal, CONTROL_SEAM_DIR_MODE)
+		chmodSync(pRealRoot, CONTROL_SEAM_DIR_MODE)
+		const pBridge = join(base, "lri01c2c2-p-bridge")
+		symlinkSync(pReal, pBridge)
+		const bridgeRoot = join(pBridge, "d")
+		const bridgeHandle = await startRealEndpoint(roots, "lri01c2c2-c02-bridge", bridgeRoot)
+		handles.push(bridgeHandle)
+		const bridgeSentinel = join(pRealRoot, "lri01c2c2-bridge-sentinel.txt")
+		writeFileSync(bridgeSentinel, "BRIDGE-SENTINEL-BYTES\n")
+		const bridgeDerived = resolveControlSeamFleetTransportSocketPath(
+			roots.transportRoot,
+			bridgeHandle.instanceId,
+		)
+		const bridgeBindDerived =
+			bridgeHandle.bindPath === bridgeDerived &&
+			bridgeHandle.bindPath.startsWith(`${roots.transportRoot}/`) &&
+			isBoundSocket(bridgeHandle.bindPath)
+		const bridgeBindUnchanged =
+			resolveControlSeamFleetTransportSocketPath(
+				roots.transportRoot,
+				bridgeHandle.instanceId,
+			) === bridgeHandle.bindPath
+		// The alias itself is a symlink to a SOCKET; realpath on that leaf returns
+		// EOPNOTSUPP on macOS, so resolve the alias's PARENT incarnation dir: if it
+		// resolves inside the real substituted tree the publication was redirected.
+		const resolvedAliasDir = realpathSync(dirname(bridgeHandle.socketPath))
+		const aliasRedirectedIntoRealP = resolvedAliasDir.startsWith(`${realpathSync(pRealRoot)}/`)
+		const resolvedAlias = resolvedAliasDir
+		const bridgeSentinelIntact =
+			readFileSync(bridgeSentinel, "utf8") === "BRIDGE-SENTINEL-BYTES\n"
+		out.push({
+			caseKey: "C02.discoveryP.redirected.bridgeSubstitution", // gitleaks:allow
+			outcome: {},
+			caseEvidence: {
+				bindPath: {
+					derivedFromRealB: bridgeBindDerived,
+					unchanged: bridgeBindUnchanged,
+				},
+				publishedPath: {
+					redirectedIntoRealP: aliasRedirectedIntoRealP,
+					foreignSentinelIntact: bridgeSentinelIntact,
+				},
+			},
+			evidenceClass: "REAL_PRODUCTION_SEAM",
+			note: `bridge-substituted discovery root: alias resolved to ${resolvedAlias}`,
 		})
 
 		return out
