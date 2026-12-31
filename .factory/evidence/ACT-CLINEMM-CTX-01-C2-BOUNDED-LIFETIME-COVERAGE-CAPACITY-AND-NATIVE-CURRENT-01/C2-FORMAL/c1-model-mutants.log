@@ -1,0 +1,16 @@
+baseline verify: exit 0
+M01: DIFFERENTIAL_DETECTED (runner exit 1, oracle exit 0)
+M02: DIFFERENTIAL_DETECTED (runner exit 1, oracle exit 0)
+M03: DIFFERENTIAL_DETECTED (runner exit 1, oracle exit 0)
+M04: DIFFERENTIAL_DETECTED (runner exit 1, oracle exit 0)
+M05: DIFFERENTIAL_DETECTED (runner exit 1, oracle exit 0)
+M06: DIFFERENTIAL_DETECTED (runner exit 1, oracle exit 0)
+M07: DIFFERENTIAL_DETECTED (runner exit 1, oracle exit 0)
+M08: DIFFERENTIAL_DETECTED (runner exit 1, oracle exit 0)
+M09: DIFFERENTIAL_DETECTED (runner exit 1, oracle exit 0)
+M10: DIFFERENTIAL_DETECTED (runner exit 1, oracle exit 0)
+M11: DIFFERENTIAL_DETECTED (runner exit 1, oracle exit 0)
+M12: DIFFERENTIAL_DETECTED (runner exit 1, oracle exit 0)
+M13: DIFFERENTIAL_DETECTED (runner exit 1, oracle exit 0)
+M14: DIFFERENTIAL_DETECTED (runner exit 1, oracle exit 0)
+MODEL MUTANTS: 14/14 detected

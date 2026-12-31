@@ -1,0 +1,15 @@
+# ACT-CLINEMM-CTX-01-C2 d01-d05 probe
+module=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-CTX-01-C2-BOUNDED-LIFETIME-COVERAGE-CAPACITY-AND-NATIVE-CURRENT-01/context-accounting-report.c1-preimage.ts
+label=C1_PREIMAGE
+hasAdmissionAuthority=false
+D01 into={"coverage":"complete","logicalRequests":1,"logicalRequestsCoverage":"available","inputCoverage":"available","inclusiveTotal":100,"occupancyCoverage":"available","capacityCoverage":"available"}
+D01 out={"coverage":"complete","logicalRequests":1,"logicalRequestsCoverage":"available","inputCoverage":"available","inclusiveTotal":999,"occupancyCoverage":"available","capacityCoverage":"available"}
+D01 reopenedToLateValue=true
+D01 closedAccountingConserved=false
+D02 out={"coverage":"complete","logicalRequests":1,"logicalRequestsCoverage":"available","inputCoverage":"available","inclusiveTotal":999,"occupancyCoverage":"available","capacityCoverage":"available"}
+D02 resetComplete=true
+D02 lossRemembered=false
+D03 out={"coverage":"complete","logicalRequests":1,"logicalRequestsCoverage":"unavailable","inputCoverage":"available","inclusiveTotal":100,"occupancyCoverage":"available","capacityCoverage":"available"}
+D04 out={"coverage":"complete","logicalRequests":2,"logicalRequestsCoverage":"available","inputCoverage":"available","inclusiveTotal":100,"occupancyCoverage":"available","capacityCoverage":"available"}
+D05 out={"coverage":"complete","logicalRequests":2,"logicalRequestsCoverage":"available","inputCoverage":"available","inclusiveTotal":5000,"occupancyCoverage":"available","capacityCoverage":"available"}
+D05 exactMax=true

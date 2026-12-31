@@ -1,0 +1,11 @@
+# ACT-CLINEMM-CTX-01-C2 d06 producer probe
+label=C2_REPAIRED_HEAD
+configured.contextWindow=128000
+configured.maxInputTokens=500
+usage.effectiveCapacity=500
+usage.modelId=MiniMax-M3.1-Flash
+usage.requestOccupancy={"state":"single","attemptCount":1,"value":90}
+usage.occurrenceId=req_8G2ZC8WF
+translated.type=usage
+translated.contextAccounting=null
+producerSuppliesDenominator=true

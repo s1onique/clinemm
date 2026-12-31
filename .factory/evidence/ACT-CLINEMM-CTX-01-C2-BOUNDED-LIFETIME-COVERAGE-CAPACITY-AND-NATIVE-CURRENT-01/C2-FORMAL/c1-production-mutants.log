@@ -1,0 +1,23 @@
+baseline apps/vscode: exit 0
+baseline apps/vscode: exit 0
+baseline sdk/packages/core: exit 0
+baseline apps/vscode/webview-ui: exit 0
+M01: DETECTED (apps/vscode: exit 1)
+M02: DETECTED (apps/vscode: exit 1)
+M03: DETECTED (apps/vscode: exit 1)
+M04: DETECTED (apps/vscode: exit 1)
+M05: DETECTED (apps/vscode: exit 1)
+M06: DETECTED (apps/vscode: exit 1)
+M07: DETECTED (apps/vscode: exit 1)
+M08: DETECTED (apps/vscode: exit 1)
+M09: DETECTED (apps/vscode: exit 1)
+M10: DETECTED (apps/vscode: exit 1)
+M11: DETECTED (apps/vscode: exit 1)
+M12: DETECTED (apps/vscode: exit 1)
+M13: DETECTED (apps/vscode: exit 1)
+M14: DETECTED (apps/vscode: exit 1)
+P-M01: DETECTED (sdk/packages/core: exit 1; apps/vscode: exit 1)
+P-M02: DETECTED (apps/vscode: exit 1)
+P-M03: DETECTED (apps/vscode/webview-ui: exit 1)
+P-M04: DETECTED (apps/vscode: exit 1)
+PRODUCTION MUTANTS: 18/18 detected; post-restore exit 0

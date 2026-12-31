@@ -1,0 +1,15 @@
+# ACT-CLINEMM-CTX-01-C2 d01-d05 probe
+module=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/sdk/context-accounting-report.ts
+label=C2_COVERAGE_HEAD_1942ac74a
+hasAdmissionAuthority=true
+D01 into={"coverage":"complete","logicalRequests":1,"logicalRequestsCoverage":"available","inputCoverage":"available","inclusiveTotal":100,"occupancyCoverage":"available","capacityCoverage":"available"}
+D01 out={"coverage":"unavailable","logicalRequests":0,"logicalRequestsCoverage":"unavailable","inputCoverage":"unavailable","inclusiveTotal":null,"occupancyCoverage":"unavailable","capacityCoverage":"unavailable"}
+D01 reopenedToLateValue=false
+D01 closedAccountingConserved=true
+D02 out={"coverage":"partial","logicalRequests":1,"logicalRequestsCoverage":"partial","inputCoverage":"partial","inclusiveTotal":999,"occupancyCoverage":"partial","capacityCoverage":"partial"}
+D02 resetComplete=false
+D02 lossRemembered=true
+D03 out={"coverage":"partial","logicalRequests":1,"logicalRequestsCoverage":"unavailable","inputCoverage":"available","inclusiveTotal":100,"occupancyCoverage":"available","capacityCoverage":"available"}
+D04 out={"coverage":"partial","logicalRequests":2,"logicalRequestsCoverage":"available","inputCoverage":"partial","inclusiveTotal":100,"occupancyCoverage":"available","capacityCoverage":"available"}
+D05 out={"coverage":"partial","logicalRequests":2,"logicalRequestsCoverage":"available","inputCoverage":"partial","inclusiveTotal":5000,"occupancyCoverage":"available","capacityCoverage":"available"}
+D05 exactMax=false

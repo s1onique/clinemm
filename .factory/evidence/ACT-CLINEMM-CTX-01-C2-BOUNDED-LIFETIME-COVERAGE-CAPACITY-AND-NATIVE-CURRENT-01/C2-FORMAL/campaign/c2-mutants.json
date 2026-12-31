@@ -1,0 +1,104 @@
+{
+  "modelSha": "1a6d84d17b26fcdad63f14367bce39b70ef2cf90734b359226eb12b8a2ab0b0b",
+  "baseline": 0,
+  "restored": 0,
+  "variants": [
+    {
+      "id": "M15",
+      "kind": "model",
+      "status": "PROOF_DETECTED",
+      "detail": "Admit: cache absence (both caches evicted) mints admission authority — Dafny program verifier finished with 43 verified, 2 errors"
+    },
+    {
+      "id": "M16",
+      "kind": "model",
+      "status": "PROOF_DETECTED",
+      "detail": "Complete: lost-evidence authority entry is treated as complete again — Dafny program verifier finished with 44 verified, 1 error"
+    },
+    {
+      "id": "M17",
+      "kind": "model",
+      "status": "PROOF_DETECTED",
+      "detail": "Complete: completeness without any admitted observation — Dafny program verifier finished with 44 verified, 1 error"
+    },
+    {
+      "id": "M18",
+      "kind": "model",
+      "status": "PROOF_DETECTED",
+      "detail": "ReportedAvailable: a MISSING final cumulative observation still exact — Dafny program verifier finished with 44 verified, 1 error"
+    },
+    {
+      "id": "M19",
+      "kind": "model",
+      "status": "PROOF_DETECTED",
+      "detail": "ReportedAvailable: a DECREASING/reset cumulative sequence still exact — Dafny program verifier finished with 44 verified, 1 error"
+    },
+    {
+      "id": "M20",
+      "kind": "model",
+      "status": "PROOF_DETECTED",
+      "detail": "HasPercentage: a missing/zero denominator still renders a percentage — Dafny program verifier finished with 43 verified, 1 error"
+    },
+    {
+      "id": "M15",
+      "kind": "production",
+      "status": "DETECTED",
+      "detail": "admission: a scope without AUTHORITY is admitted (cache absence mints authority) —  | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯ |  | \u001b[0m\u001b[31merror\u001b[0m\u001b[2m:\u001b[0m \"\u001b[1mvitest\u001b[0m\" exited with code 1"
+    },
+    {
+      "id": "M16",
+      "kind": "production",
+      "status": "DETECTED",
+      "detail": "admission: the LOST-EVIDENCE marker on the authority entry is ignored —  | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯ |  | \u001b[0m\u001b[31merror\u001b[0m\u001b[2m:\u001b[0m \"\u001b[1mvitest\u001b[0m\" exited with code 1"
+    },
+    {
+      "id": "M17",
+      "kind": "production",
+      "status": "DETECTED",
+      "detail": "coverage: unidentified deliveries no longer prevent an overall complete result —  | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯ |  | \u001b[0m\u001b[31merror\u001b[0m\u001b[2m:\u001b[0m \"\u001b[1mvitest\u001b[0m\" exited with code 1"
+    },
+    {
+      "id": "M18",
+      "kind": "production",
+      "status": "DETECTED",
+      "detail": "coverage: a MISSING final cumulative observation still yields exact expenditure —  | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯ |  | \u001b[0m\u001b[31merror\u001b[0m\u001b[2m:\u001b[0m \"\u001b[1mvitest\u001b[0m\" exited with code 1"
+    },
+    {
+      "id": "M19",
+      "kind": "production",
+      "status": "DETECTED",
+      "detail": "coverage: a DECREASING/reset cumulative sequence still yields exact expenditure —  | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯ |  | \u001b[0m\u001b[31merror\u001b[0m\u001b[2m:\u001b[0m \"\u001b[1mvitest\u001b[0m\" exited with code 1"
+    },
+    {
+      "id": "M20",
+      "kind": "production",
+      "status": "DETECTED",
+      "detail": "capacity: the nominal WINDOW is preferred over the declared input BUDGET —  | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯ |  | \u001b[0m\u001b[31merror\u001b[0m\u001b[2m:\u001b[0m \"\u001b[1mvitest\u001b[0m\" exited with code 1"
+    },
+    {
+      "id": "P-M05",
+      "kind": "production",
+      "status": "DETECTED",
+      "detail": "producer: the request-bound window/budget observation is REMOVED —  | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯ |  | \u001b[0m\u001b[31merror\u001b[0m\u001b[2m:\u001b[0m \"\u001b[1mvitest\u001b[0m\" exited with code 1"
+    },
+    {
+      "id": "P-M06",
+      "kind": "production",
+      "status": "DETECTED",
+      "detail": "receiving: the owner/liveness fence admits a STALE identified delivery —  | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯ |  | \u001b[0m\u001b[31merror\u001b[0m\u001b[2m:\u001b[0m \"\u001b[1mvitest\u001b[0m\" exited with code 1"
+    }
+  ],
+  "problems": [],
+  "pairedIds": [
+    "M15",
+    "M16",
+    "M17",
+    "M18",
+    "M19",
+    "M20"
+  ],
+  "productionOnly": [
+    "P-M05",
+    "P-M06"
+  ]
+}

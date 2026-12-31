@@ -1,0 +1,11 @@
+# ACT-CLINEMM-CTX-01-C2 d06 producer probe
+label=C1_PREIMAGE_PRODUCER
+configured.contextWindow=128000
+configured.maxInputTokens=500
+usage.effectiveCapacity=undefined
+usage.modelId=MiniMax-M3.1-Flash
+usage.requestOccupancy={"state":"single","attemptCount":1,"value":90}
+usage.occurrenceId=req_YN7VXhLn
+translated.type=usage
+translated.contextAccounting=null
+producerSuppliesDenominator=false

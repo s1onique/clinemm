@@ -1,0 +1,8 @@
+oracle: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-CTX-01-C2-BOUNDED-LIFETIME-COVERAGE-CAPACITY-AND-NATIVE-CURRENT-01/C2-FORMAL/campaign2/ctx02oracle.js
+oracleSha256: 4e540196dc47c994b91e872b29c18e64d9b9bfa602e41b0b95f37949cde588f7
+registeredCases: 13
+registeredRows: 37
+oracleRows: 37
+productionRows: 37
+exactMatches: 37
+CORRESPONDENCE: PASS

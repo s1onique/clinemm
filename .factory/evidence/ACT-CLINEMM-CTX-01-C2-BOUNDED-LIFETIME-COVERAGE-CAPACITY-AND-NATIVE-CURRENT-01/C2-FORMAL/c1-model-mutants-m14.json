@@ -1,0 +1,16 @@
+{
+  "baselineVerifyExit": 0,
+  "total": 1,
+  "detected": 1,
+  "rows": [
+    {
+      "id": "M14",
+      "target": "ScopeCut: a CLOSED subject is recreated with a reset (empty) accumulator",
+      "clause": "F01 / F04 / F06 / Q02 / Q06 / Q15 / Q16",
+      "modelSha256": "763f9644ee7585b1fa70cfa9c4ca188ec2af51e1511e54491da886161d4430a9",
+      "outcome": "DIFFERENTIAL_DETECTED",
+      "exitCode": 1,
+      "detail": "oracle exit: 1 | oracle rows: 0 | \u001b[0m\u001b[31mORACLE GATE FAILED: oracle exit status 1; empty oracle output; missing oracle case row: Q01; missing oracle case row: Q02; missing oracle case row: Q03; missing oracle case row: Q04; missing oracle case row: Q05; missing oracle case row: Q06; missing oracle case row: Q09; missing oracle case row: Q11A; missing oracle case row: Q11B; missing oracle case ro [oracle exit 0]"
+    }
+  ]
+}

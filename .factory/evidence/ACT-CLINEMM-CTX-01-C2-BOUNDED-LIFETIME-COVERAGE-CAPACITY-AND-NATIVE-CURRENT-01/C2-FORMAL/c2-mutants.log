@@ -1,0 +1,18 @@
+baseline c2 suites: exit 0 (node:74241) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set. | (Use `bun --trace-warnings ...` to show where the warning was created) | (node:74240) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COL
+M15 model: PROOF_DETECTED (Dafny program verifier finished with 43 verified, 2 errors)
+M16 model: PROOF_DETECTED (Dafny program verifier finished with 44 verified, 1 error)
+M17 model: PROOF_DETECTED (Dafny program verifier finished with 44 verified, 1 error)
+M18 model: PROOF_DETECTED (Dafny program verifier finished with 44 verified, 1 error)
+M19 model: PROOF_DETECTED (Dafny program verifier finished with 44 verified, 1 error)
+M20 model: PROOF_DETECTED (Dafny program verifier finished with 43 verified, 1 error)
+M15 production: DETECTED (exit 1)
+M16 production: DETECTED (exit 1)
+M17 production: DETECTED (exit 1)
+M18 production: DETECTED (exit 1)
+M19 production: DETECTED (exit 1)
+M20 production: DETECTED (exit 1)
+P-M05 production: DETECTED (exit 1)
+P-M06 production: DETECTED (exit 1)
+restored baseline: exit 0
+variants: 14; survivors: 0; problems: 0
+MUTATION CAMPAIGN: PASS
