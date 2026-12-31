@@ -32,6 +32,7 @@ import {
 	type ControlSeamFleetDescriptor,
 	publishControlSeamFleetDescriptor,
 } from "../../../apps/vscode/src/sdk/control-seam/control-seam-fleet-registry.ts"
+import { resolveControlSeamFleetActivation } from "../../../apps/vscode/src/sdk/control-seam/control-seam-fleet-enrollment.ts"
 import { CONTROL_SEAM_DIR_MODE } from "../../../apps/vscode/src/sdk/control-seam/control-seam-paths.ts"
 import { CONTROL_SEAM_PROTOCOL_VERSION } from "../../../apps/vscode/src/sdk/control-seam/control-seam-protocol.ts"
 import type { ControlSeamAuthority } from "../../../apps/vscode/src/sdk/control-seam/control-seam-authority.ts"
@@ -53,6 +54,7 @@ import {
 	CONTROL_SEAM_FLEET_TRANSPORT_ROOT_ENV_VAR,
 	createControlSeamFleetTransportInstanceDir,
 	resolveControlSeamFleetDescriptorPath,
+	resolveControlSeamFleetEnrollmentPath,
 	resolveControlSeamFleetInstanceDir,
 	resolveControlSeamFleetRoot,
 	resolveControlSeamFleetSocketPath,
@@ -545,6 +547,98 @@ export async function collectC02(): Promise<readonly CollectedCase[]> {
 			await handle.dispose()
 		}
 		roots.dispose()
+	}
+}
+
+/**
+ * Map the REAL activation decision onto the frozen activation vocabulary.
+ * Derived only from what the resolver actually returned (enabled + source).
+ */
+export function frozenActivationOf(activation: {
+	readonly enabled: boolean
+	readonly source: string
+}): string {
+	if (activation.enabled) {
+		return "Enabled"
+	}
+	if (activation.source === "not-enrolled") {
+		return "ReachableNotPermitted"
+	}
+	return "NotReachable"
+}
+
+/**
+ * Run the C03 permission / activation family against the REAL resolver.
+ *
+ * `resolveControlSeamFleetActivation` is the production decision; the collector
+ * only sets the operator-facing inputs (runtime profile marker, explicit
+ * override, one-time enrollment record) and records what the resolver returned.
+ */
+export async function collectC03(): Promise<readonly CollectedCase[]> {
+	const out: CollectedCase[] = []
+	const base = mkdtempSync(join("/private/tmp", "lri01c2c2-c03-"))
+	const root = join(base, "d")
+	mkdirSync(root, { recursive: true, mode: CONTROL_SEAM_DIR_MODE })
+	chmodSync(root, CONTROL_SEAM_DIR_MODE)
+	try {
+		const baseEnv: NodeJS.ProcessEnv = { ...process.env }
+		delete baseEnv.CLINEMM_CONTROL_SEAM_FLEET
+		const dogfoodEnv: NodeJS.ProcessEnv = { ...baseEnv, CLINEMM_RUNTIME_PROFILE: "dogfood" }
+		const stableEnv: NodeJS.ProcessEnv = { ...baseEnv, CLINEMM_RUNTIME_PROFILE: "public" }
+
+		// 1. dogfood reachable, NOT enrolled => reachable but not permitted.
+		const unenrolled = resolveControlSeamFleetActivation(dogfoodEnv, { root })
+		out.push({
+			caseKey: "C03.unenrolled.dogfood.reachableNotPermitted", // gitleaks:allow
+			outcome: {},
+			caseEvidence: {
+				activation: frozenActivationOf(unenrolled),
+				permission: unenrolled.enabled,
+			},
+			evidenceClass: "REAL_PRODUCTION_SEAM",
+			note: `real activation resolver source=${unenrolled.source}`,
+		})
+
+		// 2. one-time enrollment record present, dogfood profile => enabled.
+		const enrollmentPath = resolveControlSeamFleetEnrollmentPath(root)
+		writeFileSync(enrollmentPath, '{"v":1,"enrolled":true}\n', { mode: 0o600 })
+		chmodSync(enrollmentPath, 0o600)
+		const enrolled = resolveControlSeamFleetActivation(dogfoodEnv, { root })
+		out.push({
+			caseKey: "C03.enrolled.dogfood.enabled", // gitleaks:allow
+			outcome: {},
+			caseEvidence: {
+				activation: frozenActivationOf(enrolled),
+				permission: enrolled.enabled,
+			},
+			evidenceClass: "REAL_PRODUCTION_SEAM",
+			note: `real activation resolver source=${enrolled.source} with a real enrollment record`,
+		})
+
+		// 3. explicit override OFF wins in EITHER profile.
+		const offDogfood = resolveControlSeamFleetActivation(
+			{ ...dogfoodEnv, CLINEMM_CONTROL_SEAM_FLEET: "0" },
+			{ root },
+		)
+		const offStable = resolveControlSeamFleetActivation(
+			{ ...stableEnv, CLINEMM_CONTROL_SEAM_FLEET: "0" },
+			{ root },
+		)
+		out.push({
+			caseKey: "C03.explicitOff.winsEitherProfile", // gitleaks:allow
+			outcome: {},
+			caseEvidence: {
+				dogfood: frozenActivationOf(offDogfood),
+				stable: frozenActivationOf(offStable),
+				permission: offDogfood.enabled || offStable.enabled,
+			},
+			evidenceClass: "REAL_PRODUCTION_SEAM",
+			note: `real activation resolver with explicit override off: dogfood=${offDogfood.source} stable=${offStable.source}`,
+		})
+
+		return out
+	} finally {
+		rmSync(base, { recursive: true, force: true })
 	}
 }
 
