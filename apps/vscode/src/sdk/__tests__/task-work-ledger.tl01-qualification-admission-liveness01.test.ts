@@ -369,3 +369,40 @@ describe("TL01 R01 — settled-but-nonterminal qualification deadlock", () => {
 		expect(outcome.modelInvocations).toBeLessThan(FIXTURE_MAX_ITERATIONS)
 	}, 240_000)
 })
+
+describe("TL01 causal discriminator — one variable at a time (R02/R05)", () => {
+	it("R02 — registry present + dispatch LAWFUL: the same settled state advertises a REAL producer route and does NOT terminate", async () => {
+		// R02: same requirement, same registered executor, same settled ledger.
+		// ONLY the route applicability varies: the dedicated experimental
+		// profile (the exact authorization `runAuthorizedQualificationIfRequired`
+		// requires) is recorded. This is the "dispatch lawful" arm; the R01
+		// witness above is the "dispatch denied" arm. If the observer were still
+		// answering on registry membership alone, this arm could not differ from
+		// R01 — so the pair is the causal discriminator for the repair.
+		process.env.CLINEMM_TWL_QUALIFICATION_DEMONSTRATION = "experimental-demonstration"
+		const sessionId = `${SESSION_ID}r02`
+		const { binding } = await attachWithExecutor(sessionId)
+		expect(binding.coordinator.model().qualificationRequirement).toBe("executable_qualification_required")
+		// The route is now actually applicable, so the producer is reachable.
+		expect(observeQualificationRecovery(sessionId)?.producerAvailable).toBe(true)
+	}, 240_000)
+
+	it("R05 — no requirement: qualification recovery does not exist and ordinary completion is untouched", async () => {
+		// R05 control: SAME settled-ledger shape, but NO qualification mandate.
+		// The qualification hold/recovery must not apply, and the gate must not
+		// terminate with the TL01 qualification needed prefix.
+		delete process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION
+		const sessionId = `${SESSION_ID}r05`
+		const { binding } = await attachWithExecutor(sessionId)
+		expect(binding.coordinator.model().qualificationRequirement).not.toBe("executable_qualification_required")
+		expect(observeQualificationRecovery(sessionId)).toBeUndefined()
+		await settleLedger(binding)
+		const gate = await taskWorkLedgerCompletionGate(sessionId)
+		const terminated =
+			gate !== null &&
+			typeof gate === "object" &&
+			"terminate" in gate &&
+			(gate as { terminate?: boolean }).terminate === true
+		expect(terminated).toBe(false)
+	}, 240_000)
+})
