@@ -426,6 +426,75 @@ describe("ACT-CLINEMM-TDI-01-C1 R05 — host verification PASS must not stand in
 	})
 })
 
+describe("ACT-CLINEMM-TDI-01-C1 PATH-PROJECTION SAFETY — each unsafe acceptance is refused", () => {
+	it("S01: a projection entry containing the PATH separator is refused", () => {
+		const provider = createHostToolchainBindingProvider({
+			pathProjection: [`${provisionedBinDir}:${shadowBinDir}`],
+			required: [requirement("node")],
+		})
+		const resolution = provider.resolve()
+		expect(resolution.kind).toBe("unavailable")
+		if (resolution.kind === "unavailable") {
+			expect(resolution.reason).toBe("toolchain_projection_entry_separator")
+		}
+	})
+
+	it("S02: a RELATIVE projection entry is refused", () => {
+		const provider = createHostToolchainBindingProvider({
+			pathProjection: ["provisioned-toolchain/bin"],
+			required: [requirement("node")],
+		})
+		const resolution = provider.resolve()
+		expect(resolution.kind).toBe("unavailable")
+		if (resolution.kind === "unavailable") {
+			expect(resolution.reason).toBe("toolchain_projection_entry_not_absolute")
+		}
+	})
+
+	it("S03: a DUPLICATE (aliased) projection entry is refused, not silently de-duplicated", () => {
+		const provider = createHostToolchainBindingProvider({
+			pathProjection: [provisionedBinDir, provisionedBinDir],
+			required: [requirement("node")],
+		})
+		const resolution = provider.resolve()
+		expect(resolution.kind).toBe("unavailable")
+		if (resolution.kind === "unavailable") {
+			expect(resolution.reason).toBe("toolchain_projection_entry_duplicate")
+		}
+	})
+
+	it("S04: a WORLD-WRITABLE projection directory is refused as untrusted", () => {
+		const writableDir = path.join(root, "writable-toolchain", "bin")
+		writeShim(writableDir, "node", PROVISIONED_IDENTITY)
+		fs.chmodSync(writableDir, 0o777)
+		try {
+			const provider = createHostToolchainBindingProvider({
+				pathProjection: [writableDir],
+				required: [requirement("node")],
+			})
+			const resolution = provider.resolve()
+			expect(resolution.kind).toBe("unavailable")
+			if (resolution.kind === "unavailable") {
+				expect(resolution.reason).toBe("toolchain_projection_directory_untrusted")
+			}
+		} finally {
+			fs.chmodSync(writableDir, 0o755)
+		}
+	})
+
+	it("S05-REGRESSION: a SHADOW installation (same tool in two admitted dirs) is refused as ambiguous", () => {
+		const provider = createHostToolchainBindingProvider({
+			pathProjection: [provisionedBinDir, shadowBinDir],
+			required: [requirement("node")],
+		})
+		const resolution = provider.resolve()
+		expect(resolution.kind).toBe("unavailable")
+		if (resolution.kind === "unavailable") {
+			expect(resolution.reason).toBe("tool_ambiguous:node")
+		}
+	})
+})
+
 /**
  * P0.1 — THE NORMAL SHARED-SESSION COMPOSITION.
  *
