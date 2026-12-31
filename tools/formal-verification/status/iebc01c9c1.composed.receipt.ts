@@ -95,6 +95,40 @@ const str = (v: unknown): string | null =>
 const isSha = (v: unknown): v is string =>
 	typeof v === "string" && SHA256_RE.test(v);
 
+/**
+ * C9-C2 — the pinned-environment identity the shared toolchain evaluator
+ * requires (component `pinned_environment`). Mirrors the incumbent composed
+ * families' helper: the nixpkgs rev is read from the COMMITTED flake.lock. The
+ * IEBC receipt previously recorded only the lock DIGEST, so the evaluator
+ * reported TOOLCHAIN_IDENTITY_INCOMPLETE on the actual candidate acceptance.
+ */
+function parseFlakeLockNixpkgsRev(text: string): string | null {
+	try {
+		const json = JSON.parse(text) as {
+			nodes?: Record<string, { locked?: { repo?: string; rev?: string } }>;
+		};
+		const nodes = json.nodes ?? {};
+		const direct = nodes.nixpkgs;
+		if (
+			typeof direct?.locked?.rev === "string" &&
+			direct.locked.rev.length > 0
+		) {
+			return direct.locked.rev;
+		}
+		for (const node of Object.values(nodes)) {
+			if (
+				node?.locked?.repo === "nixpkgs" &&
+				typeof node.locked.rev === "string"
+			) {
+				return node.locked.rev;
+			}
+		}
+		return null;
+	} catch {
+		return null;
+	}
+}
+
 export function isConfinedIebc01C9RepoPath(root: string, child: string): boolean {
 	const r = root.replace(/\/+$/, "");
 	if (child === r) return false;
@@ -401,6 +435,19 @@ function continueIebc01C9Parse(
 		if (lockSha === null) push("IEBC01_C9_EXECUTION_FLAKE_LOCK_UNRESOLVABLE");
 		else if (lockSha !== flakeLockSha) {
 			push("IEBC01_C9_EXECUTION_FLAKE_LOCK_DIGEST_MISMATCH", lockSha);
+		}
+		// C9-C2: record the pinned nixpkgs identity from the COMMITTED lock, so the
+		// shared toolchain evaluator can establish the pinned environment exactly as
+		// it does for the incumbent composed families.
+		const lockText = options.provenance.readBlobText(
+			executionCommit,
+			"tools/formal-verification/flake.lock",
+		);
+		if (lockText === null) push("IEBC01_C9_EXECUTION_FLAKE_LOCK_UNRESOLVABLE");
+		else {
+			const rev = parseFlakeLockNixpkgsRev(lockText);
+			if (rev === null) push("IEBC01_C9_EXECUTION_NIXPKGS_REV_ABSENT");
+			else recordedPinnedEnv.nixpkgs_rev = rev;
 		}
 	}
 
