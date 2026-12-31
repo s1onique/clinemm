@@ -1,0 +1,13 @@
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m01c/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(85,2): Error: a postcondition could not be proved on this return path
+   |
+85 |   {}
+   |   ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m01c/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(84,52): Related location: this is the postcondition that could not be proved
+   |
+84 |     ensures ResolvedMib(Present(['0' + m as char])) == m
+   |                                                     ^^
+
+
+Dafny program verifier finished with 50 verified, 1 error
+

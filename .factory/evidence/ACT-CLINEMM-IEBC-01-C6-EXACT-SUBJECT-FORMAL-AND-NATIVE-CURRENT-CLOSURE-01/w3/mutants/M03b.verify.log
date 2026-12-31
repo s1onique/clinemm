@@ -1,0 +1,13 @@
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m03b/.factory/evidence/ACT-CLINEMM-IEBC-01-C3-EXACT-BUDGET-AUTHORITY-AND-FORMAL-QUALIFICATION-CLOSURE-01/w4/iebc01c3.model.dfy(207,2): Error: a postcondition could not be proved on this return path
+    |
+207 |   {}
+    |   ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m03b/.factory/evidence/ACT-CLINEMM-IEBC-01-C3-EXACT-BUDGET-AUTHORITY-AND-FORMAL-QUALIFICATION-CLOSURE-01/w4/iebc01c3.model.dfy(206,43): Related location: this is the postcondition that could not be proved
+    |
+206 |     ensures Greedy(cands, budget, i, used) == Greedy(cands, budget, i + 1, used)
+    |                                            ^^
+
+
+Dafny program verifier finished with 41 verified, 1 error
+

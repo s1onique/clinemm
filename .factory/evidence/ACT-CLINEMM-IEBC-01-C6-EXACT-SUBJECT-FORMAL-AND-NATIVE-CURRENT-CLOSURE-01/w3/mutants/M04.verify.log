@@ -1,0 +1,23 @@
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m04/.factory/evidence/ACT-CLINEMM-IEBC-01-C3-EXACT-BUDGET-AUTHORITY-AND-FORMAL-QUALIFICATION-CLOSURE-01/w4/iebc01c3.model.dfy(254,38): Error: a postcondition could not be proved on this return path
+    |
+254 |     } else if records[0] in protected {
+    |                                       ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m04/.factory/evidence/ACT-CLINEMM-IEBC-01-C3-EXACT-BUDGET-AUTHORITY-AND-FORMAL-QUALIFICATION-CLOSURE-01/w4/iebc01c3.model.dfy(249,12): Related location: this is the postcondition that could not be proved
+    |
+249 |     ensures forall x :: x in protected && x in records ==> x in DropOldest(records, protected, n)
+    |             ^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m04/.factory/evidence/ACT-CLINEMM-IEBC-01-C3-EXACT-BUDGET-AUTHORITY-AND-FORMAL-QUALIFICATION-CLOSURE-01/w4/iebc01c3.model.dfy(272,11): Error: a postcondition could not be proved on this return path
+    |
+272 |     } else {
+    |            ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m04/.factory/evidence/ACT-CLINEMM-IEBC-01-C3-EXACT-BUDGET-AUTHORITY-AND-FORMAL-QUALIFICATION-CLOSURE-01/w4/iebc01c3.model.dfy(268,46): Related location: this is the postcondition that could not be proved
+    |
+268 |     ensures DropOldest(records, protected, n) == records
+    |                                               ^^
+
+
+Dafny program verifier finished with 40 verified, 2 errors
+

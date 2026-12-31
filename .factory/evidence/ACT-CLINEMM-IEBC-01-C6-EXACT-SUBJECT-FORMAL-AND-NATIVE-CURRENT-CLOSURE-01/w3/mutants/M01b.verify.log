@@ -1,0 +1,28 @@
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m01b/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(98,2): Error: a postcondition could not be proved on this return path
+   |
+98 |   {}
+   |   ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m01b/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(93,45): Related location: this is the postcondition that could not be proved
+   |
+93 |     ensures ResolvedMib(Present(['0', '8'])) == ResolvedMib(Present(['8']))
+   |                                              ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m01b/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(113,16): Error: a precondition for this call could not be proved
+    |
+113 |     PolicyBounds(ResolvedMib(input));
+    |                 ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m01b/.factory/evidence/ACT-CLINEMM-IEBC-01-C3-EXACT-BUDGET-AUTHORITY-AND-FORMAL-QUALIFICATION-CLOSURE-01/w4/iebc01c3.model.dfy(55,21): Related location: this is the precondition that could not be proved
+   |
+55 |     requires ValidMib(m)
+   |                      ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m01b/.factory/evidence/ACT-CLINEMM-IEBC-01-C3-EXACT-BUDGET-AUTHORITY-AND-FORMAL-QUALIFICATION-CLOSURE-01/w4/iebc01c3.model.dfy(42,38): Related location: this proposition could not be proved
+   |
+42 |   predicate ValidMib(m: int) { MinMib <= m <= MaxMib }
+   |                                       ^^
+
+
+Dafny program verifier finished with 50 verified, 2 errors
+

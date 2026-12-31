@@ -1,0 +1,23 @@
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m07/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(581,2): Error: a postcondition could not be proved on this return path
+    |
+581 |   {}
+    |   ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m07/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(580,81): Related location: this is the postcondition that could not be proved
+    |
+580 |     ensures ExportC6Decide(ArchiveComplete(members, manifestBytes), exportBound).C6ExportRefused?
+    |                                                                                  ^^^^^^^^^^^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m07/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(589,2): Error: a postcondition could not be proved on this return path
+    |
+589 |   {}
+    |   ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m07/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(587,81): Related location: this is the postcondition that could not be proved
+    |
+587 |     ensures ExportC6Decide(ArchiveComplete(members, manifestBytes), exportBound).C6ExportRefused?
+    |                                                                                  ^^^^^^^^^^^^^^^^
+
+
+Dafny program verifier finished with 50 verified, 2 errors
+

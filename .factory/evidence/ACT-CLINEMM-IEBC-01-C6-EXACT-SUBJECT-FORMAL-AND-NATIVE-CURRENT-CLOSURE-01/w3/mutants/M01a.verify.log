@@ -1,0 +1,53 @@
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m01a/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(79,2): Error: a postcondition could not be proved on this return path
+   |
+79 |   {}
+   |   ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m01a/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(78,32): Related location: this is the postcondition that could not be proved
+   |
+78 |     ensures ResolvedMib(Absent) == 8
+   |                                 ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m01a/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(98,2): Error: a postcondition could not be proved on this return path
+   |
+98 |   {}
+   |   ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m01a/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(93,45): Related location: this is the postcondition that could not be proved
+   |
+93 |     ensures ResolvedMib(Present(['0', '8'])) == ResolvedMib(Present(['8']))
+   |                                              ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m01a/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(105,2): Error: a postcondition could not be proved on this return path
+    |
+105 |   {}
+    |   ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m01a/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(104,38): Related location: this is the postcondition that could not be proved
+    |
+104 |     ensures ResolvedMib(Present(raw)) == 8
+    |                                       ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m01a/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(122,2): Error: a postcondition could not be proved on this return path
+    |
+122 |   {}
+    |   ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m01a/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(118,54): Related location: this is the postcondition that could not be proved
+    |
+118 |     ensures PolicyForMib(DefaultMib).perIncidentBytes == 8388608
+    |                                                       ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m01a/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(596,2): Error: a postcondition could not be proved on this return path
+    |
+596 |   {}
+    |   ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m01a/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(595,55): Related location: this is the postcondition that could not be proved
+    |
+595 |     ensures PolicyForMib(DefaultMib).exportMemberBytes == 33554432
+    |                                                        ^^
+
+
+Dafny program verifier finished with 47 verified, 5 errors
+

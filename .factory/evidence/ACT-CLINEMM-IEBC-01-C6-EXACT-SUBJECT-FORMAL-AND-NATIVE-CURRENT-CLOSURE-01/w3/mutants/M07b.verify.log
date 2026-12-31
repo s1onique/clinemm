@@ -1,0 +1,13 @@
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m07b/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(568,2): Error: a postcondition could not be proved on this return path
+    |
+568 |   {}
+    |   ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QyZVQ9/iebc01c6-mutants-vqufzC/m07b/tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy(567,12): Related location: this is the postcondition that could not be proved
+    |
+567 |     ensures !ExportC6Decide(state, exportBound).C6ExportAccepted?
+    |             ^
+
+
+Dafny program verifier finished with 51 verified, 1 error
+
