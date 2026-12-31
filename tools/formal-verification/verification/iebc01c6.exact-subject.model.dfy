@@ -518,28 +518,63 @@ module IEBC01C6 {
     PolicyForMib(currentMib).exportMemberBytes
   }
 
-  datatype ExportAuthority =
-    | ExportAllowed(bound: int)
-    | ExportRefusedLegacyUnknown
+  /**
+   * ACT-CLINEMM-IEBC-01-C7 (W1) — THE EXPORT AUTHORITY IS TWO SEPARATE AXES.
+   *
+   *   `capturedTag`  HISTORY ONLY. What the capture recorded: a captured MiB
+   *                  value, or `LegacyUnknown` when the document predates the
+   *                  field. It never confers authority and never removes it.
+   *   `currentBound` the CURRENT normalized policy's export bound E. This is
+   *                  the ONLY thing that decides admission.
+   *
+   * A legacy-absent capture is truthful absent history, NOT an export denial:
+   * admission is decided SEPARATELY by the F06 `ExportC6Decide` over the ACTUAL
+   * member set against `currentBound` (plus the existing scope/privacy guards).
+   * The landed producer preserves the absence truthfully
+   * (`incident.budgetProvenance ?? unknownIncidentBudgetProvenance()`) and
+   * reports the current export authority separately.
+   */
+  datatype ExportAuthority = ExportAuthority(capturedTag: Provenance, currentBound: int)
 
   function AuthorityFor(p: Provenance, currentMib: int): ExportAuthority {
-    match p
-    case LegacyUnknown => ExportRefusedLegacyUnknown
-    case CapturedMib(_) => ExportAllowed(ExportBoundFor(currentMib))
+    ExportAuthority(p, ExportBoundFor(currentMib))
   }
 
-  /** Captured 8 / current 2: the authority is the CURRENT (lowered) bound. */
+  /** Captured 8 / current 2: the CURRENT (lowered) bound governs; the captured
+   *  value survives only as a HISTORY tag and does not change the bound. */
   lemma CapturedProvenanceIsNotCurrentAuthority(capturedMib: int, currentMib: int)
     requires ValidMib(capturedMib)
     requires ValidMib(currentMib)
-    ensures AuthorityFor(CapturedMib(capturedMib), currentMib) == ExportAllowed(ExportBoundFor(currentMib))
-    ensures ExportBoundFor(currentMib) == 4 * (currentMib * MiB)
+    ensures AuthorityFor(CapturedMib(capturedMib), currentMib).currentBound == ExportBoundFor(currentMib)
+    ensures AuthorityFor(CapturedMib(capturedMib), currentMib).currentBound == 4 * (currentMib * MiB)
+    ensures AuthorityFor(CapturedMib(capturedMib), currentMib).capturedTag == CapturedMib(capturedMib)
   {}
 
-  /** A legacy-absent capture is UNKNOWN provenance and never a current authority. */
+  /** A legacy-absent capture is UNKNOWN provenance — truthful absent history,
+   *  NOT a current authority and NOT an export denial: the CURRENT normalized
+   *  policy alone supplies the export bound. */
   lemma LegacyUnknownIsNotAnAuthority(currentMib: int)
     requires ValidMib(currentMib)
-    ensures AuthorityFor(LegacyUnknown, currentMib) == ExportRefusedLegacyUnknown
+    ensures AuthorityFor(LegacyUnknown, currentMib).capturedTag == LegacyUnknown
+    ensures AuthorityFor(LegacyUnknown, currentMib).currentBound == ExportBoundFor(currentMib)
+  {}
+
+  /** The captured history never changes the current export authority: a legacy
+   *  artifact and a captured artifact are bound by the SAME current E. */
+  lemma CapturedHistoryDoesNotChangeCurrentBound(capturedMib: int, currentMib: int)
+    requires ValidMib(currentMib)
+    ensures AuthorityFor(CapturedMib(capturedMib), currentMib).currentBound ==
+      AuthorityFor(LegacyUnknown, currentMib).currentBound
+  {}
+
+  /** UNKNOWN is truthful absent history, NOT an export denial: a legacy
+   *  artifact is ADMITTED whenever its ACTUAL member set fits the current E. */
+  lemma LegacyUnknownDoesNotRefuseExport(members: seq<int>, manifestBytes: int, currentMib: int)
+    requires ValidMib(currentMib)
+    requires SumInts(members) + manifestBytes <= ExportBoundFor(currentMib)
+    ensures ExportC6Decide(
+        ArchiveComplete(members, manifestBytes),
+        AuthorityFor(LegacyUnknown, currentMib).currentBound).C6ExportAccepted?
   {}
 
   // ------------------------------------------------------------------

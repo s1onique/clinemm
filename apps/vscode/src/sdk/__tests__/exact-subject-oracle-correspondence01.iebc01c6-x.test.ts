@@ -19,7 +19,10 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { promisify } from "node:util"
 import { describe, expect, it } from "vitest"
-import { incidentBudgetProvenance, resolveIncidentBudgetPolicy, unknownIncidentBudgetProvenance } from "../incident-budget-policy"
+import type { AutomaticIncident } from "../automatic-incident-capture"
+import { buildAutomaticIncidentExportBundle, writeAutomaticIncidentZip } from "../automatic-incident-export"
+import { incidentBudgetProvenance, resolveIncidentBudgetPolicy } from "../incident-budget-policy"
+import { incidentWithPayload, withTempStore } from "./fixtures/iebc01-c6-fixtures"
 
 const execFileAsync = promisify(execFile)
 
@@ -168,22 +171,76 @@ function producerConfig(env: Record<string, string>): string {
 	return `class=${configSourceTag(policy.configSource)}|mib=${policy.configuredMib}|P=${policy.perIncidentBytes}|A=${policy.aggregateRetainedBytes}|E=${policy.exportMemberBytes}|count=${policy.retainedIncidentCount}`
 }
 
-/** Whether a real provenance fact is a captured MiB or legacy UNKNOWN. */
-function isLegacyUnknown(provenance: unknown): boolean {
-	return (provenance as { status?: string }).status === "UNKNOWN"
+/** Parse the manifest.json member out of a REAL export bundle. */
+function manifestOf(bundle: { files: ReadonlyArray<{ path: string; contents: string }> }): {
+	budgetProvenance?: { captured?: { status?: string }; currentExportAuthority?: { exportMemberBytes?: number } }
+} {
+	const member = bundle.files.find((f) => f.path.endsWith("manifest.json"))
+	if (!member) {
+		throw new Error("the export bundle has no manifest.json member")
+	}
+	return JSON.parse(member.contents) as {
+		budgetProvenance?: { captured?: { status?: string }; currentExportAuthority?: { exportMemberBytes?: number } }
+	}
 }
 
-/** The producer's observation of one F05 case: the CURRENT authority bound. */
-function producerAuthority(captured: unknown, currentEnv: Record<string, string>): string {
-	if (isLegacyUnknown(captured)) {
-		return "authority=REFUSED_LEGACY_UNKNOWN"
+/**
+ * C7 W1 — the F05 producer observation is derived from the REAL export builder
+ * manifest and the REAL archive writer, NEVER from a handwritten helper.
+ *
+ * The normalised line carries the SAME two axes as the compiled oracle:
+ *   captured=<CAPTURED|LEGACY_UNKNOWN>   the manifest's CAPTURED provenance
+ *   currentBound=<E>                     the manifest's CURRENT export authority
+ * The ACTUAL writer outcome is checked SEPARATELY against the independent UTF-8
+ * member sum (admission is the F06 axis, not the F05 history axis).
+ */
+async function producerF05Authority(captured: unknown | undefined, currentEnv: Record<string, string>): Promise<string> {
+	const base = incidentWithPayload(1000, "f05-real-seam-correspondence") as AutomaticIncident & {
+		budgetProvenance?: unknown
 	}
+	const incident = captured === undefined ? base : { ...base, budgetProvenance: captured }
 	const current = resolveIncidentBudgetPolicy(currentEnv)
-	return `authority=ALLOWED|bound=${current.exportMemberBytes}`
+
+	return await withTempStore("iebc01c7-x-f05-", async (dir) => {
+		const bundle = buildAutomaticIncidentExportBundle({
+			incident,
+			buildIdentity: { schemaVersion: 1, status: "UNOBSERVED" } as never,
+			budgetPolicy: current,
+		} as never)
+		const manifest = manifestOf(bundle as never)
+		const status = manifest.budgetProvenance?.captured?.status
+		const capturedTag = status === "UNKNOWN" ? "LEGACY_UNKNOWN" : "CAPTURED"
+		const currentBound = manifest.budgetProvenance?.currentExportAuthority?.exportMemberBytes
+		if (currentBound === undefined) {
+			throw new Error("the export manifest reports no CURRENT export authority")
+		}
+
+		// INDEPENDENT measurement of the ACTUAL member bodies (manifest included).
+		const files = (bundle as { files: ReadonlyArray<{ path: string; contents: string }> }).files
+		let independent = 0
+		for (const f of files) {
+			independent += Buffer.byteLength(f.contents, "utf8")
+		}
+		// The REAL writer outcome: admitted iff the independent sum fits the CURRENT E.
+		const zipPath = join(dir, "f05-correspondence.zip")
+		let admitted = false
+		try {
+			await writeAutomaticIncidentZip(bundle, zipPath, current)
+			admitted = true
+		} catch {
+			admitted = false
+		}
+		if (admitted !== independent <= currentBound) {
+			throw new Error(
+				`writer outcome ${admitted} disagrees with the independent sum ${independent} vs current E ${currentBound}`,
+			)
+		}
+		return `captured=${capturedTag}|currentBound=${currentBound}`
+	})
 }
 
 /** Assemble the producer side of the compared roster from REAL production calls. */
-function producerObservations(): Map<string, string> {
+async function producerObservations(): Promise<Map<string, string>> {
 	const explicit8 = resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: "8" })
 	const out = new Map<string, string>()
 	out.set("F01-absent", producerConfig({}))
@@ -191,14 +248,17 @@ function producerObservations(): Map<string, string> {
 	out.set("F01-leading-zero-08", producerConfig({ CLINEMM_INCIDENT_MAX_MIB: "08" }))
 	out.set("F01-explicit-2", producerConfig({ CLINEMM_INCIDENT_MAX_MIB: "2" }))
 	out.set("F01-out-of-domain-9", producerConfig({ CLINEMM_INCIDENT_MAX_MIB: "9" }))
-	out.set("F05-captured-8-current-2", producerAuthority(incidentBudgetProvenance(explicit8), { CLINEMM_INCIDENT_MAX_MIB: "2" }))
+	out.set(
+		"F05-captured-8-current-2",
+		await producerF05Authority(incidentBudgetProvenance(explicit8), { CLINEMM_INCIDENT_MAX_MIB: "2" }),
+	)
 	out.set(
 		"F05-captured-2-current-8",
-		producerAuthority(incidentBudgetProvenance(resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: "2" })), {
+		await producerF05Authority(incidentBudgetProvenance(resolveIncidentBudgetPolicy({ CLINEMM_INCIDENT_MAX_MIB: "2" })), {
 			CLINEMM_INCIDENT_MAX_MIB: "8",
 		}),
 	)
-	out.set("F05-legacy-unknown", producerAuthority(unknownIncidentBudgetProvenance(), { CLINEMM_INCIDENT_MAX_MIB: "8" }))
+	out.set("F05-legacy-unknown", await producerF05Authority(undefined, { CLINEMM_INCIDENT_MAX_MIB: "8" }))
 	out.set("F06-bound", `E8=${explicit8.exportMemberBytes}`)
 	return out
 }
@@ -214,7 +274,7 @@ describe("IEBC-01-C6 W4/X — compiled oracle and strict producer correspondence
 		}
 		expect(oracle.size, "no undeclared oracle case").toBe(X_ORACLE_KEYS.length)
 
-		const producer = producerObservations()
+		const producer = await producerObservations()
 		const errors = compareRoster(oracle, producer, X_ORACLE_KEYS, X_COMPARED_KEYS)
 		expect(errors, errors.join("\n")).toEqual([])
 
@@ -228,7 +288,7 @@ describe("IEBC-01-C6 W4/X — compiled oracle and strict producer correspondence
 	it("X-ADVERSE: the SAME strict checker rejects every seeded defect", async () => {
 		const { output } = await runCompiledOracle()
 		const oracle = parseOracleOutput(output)
-		const producer = producerObservations()
+		const producer = await producerObservations()
 		expect(compareRoster(oracle, producer, X_ORACLE_KEYS, X_COMPARED_KEYS)).toEqual([])
 
 		// 1. missing producer case
@@ -260,7 +320,7 @@ describe("IEBC-01-C6 W4/X — compiled oracle and strict producer correspondence
 
 		// 5. a stale/overwritten oracle value must be caught
 		const staleOracle = new Map(oracle)
-		staleOracle.set("F05-legacy-unknown", "authority=ALLOWED|bound=33554432")
+		staleOracle.set("F05-legacy-unknown", "captured=CAPTURED|currentBound=33554432")
 		expect(compareRoster(staleOracle, producer, X_ORACLE_KEYS, X_COMPARED_KEYS).join("\n")).toContain(
 			"DISAGREEMENT F05-legacy-unknown",
 		)

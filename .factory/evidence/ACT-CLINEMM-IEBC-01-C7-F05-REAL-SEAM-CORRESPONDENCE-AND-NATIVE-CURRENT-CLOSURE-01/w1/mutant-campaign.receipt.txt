@@ -1,0 +1,46 @@
+ACT-CLINEMM-IEBC-01-C7 W1/M — RENEWED SEMANTIC MUTANT CAMPAIGN RECEIPT (corrected canonical model)
+captured_at_utc=2026-12-31
+entry_head=46bedaeef6023d17b6c0eeb05a4b2edec8fd5b30
+model_path=tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy
+model_sha256_c7_corrected=af645d1f2d8dc46f73959f9e1807a47564b64c0bf2c831c1a0db41e02e85da71
+c3_model_sha256=aa6222df3723a831c0956f599f59cad664cde953682c199142ad04e4f65696cf
+runner=tools/formal-verification/verification/iebc01c6.semantic-mutants.ts
+toolchain=dafny 4.11.0.0 (/run/current-system/sw/bin/dafny)
+IEBC01C6_MUTANT_COUNT=19
+IEBC01C6_MUTANT_IDS=M01a,M01b,M01c,M01d,M02,M03,M03b,M04,M05,M05b,M05c,M05d,M06a,M06b,M06c,M06d,M07,M07b,M07c
+IEBC01C6_BASELINE_C3_EXIT=0
+IEBC01C6_BASELINE_C3_SUMMARY=Dafny program verifier finished with 42 verified, 0 errors
+IEBC01C6_BASELINE_EXIT=0
+IEBC01C6_BASELINE_SUMMARY=Dafny program verifier finished with 54 verified, 0 errors
+IEBC01C6_BASELINE_VERDICT=PASS
+IEBC01C6_M05_RESULT=KILLED
+IEBC01C6_M05b_DEFECT=legacy UNKNOWN provenance is incorrectly refused solely because it is absent
+IEBC01C6_M05b_EXPECTED_PROPERTY=AuthorityFor(LegacyUnknown, currentMib).currentBound == ExportBoundFor(currentMib)
+IEBC01C6_M05b_EXIT=4
+IEBC01C6_M05b_NON_SEMANTIC=NO
+IEBC01C6_M05b_NAMES_PROPERTY=YES
+IEBC01C6_M05b_RESULT=KILLED
+IEBC01C6_M05c_DEFECT=captured provenance overrides the CURRENT policy as the export bound
+IEBC01C6_M05c_EXPECTED_PROPERTY=AuthorityFor(CapturedMib(capturedMib), currentMib).currentBound == ExportBoundFor(currentMib)
+IEBC01C6_M05c_EXIT=4
+IEBC01C6_M05c_NON_SEMANTIC=NO
+IEBC01C6_M05c_NAMES_PROPERTY=YES
+IEBC01C6_M05c_RESULT=KILLED
+IEBC01C6_M05d_DEFECT=the CURRENT export bound is omitted from the export authority
+IEBC01C6_M05d_EXPECTED_PROPERTY=AuthorityFor(CapturedMib(capturedMib), currentMib).currentBound == ExportBoundFor(currentMib)
+IEBC01C6_M05d_EXIT=4
+IEBC01C6_M05d_NON_SEMANTIC=NO
+IEBC01C6_M05d_NAMES_PROPERTY=YES
+IEBC01C6_M05d_RESULT=KILLED
+IEBC01C6_RESTORED_C3_EXIT=0
+IEBC01C6_RESTORED_C3_SUMMARY=Dafny program verifier finished with 42 verified, 0 errors
+IEBC01C6_RESTORED_EXIT=0
+IEBC01C6_RESTORED_SUMMARY=Dafny program verifier finished with 54 verified, 0 errors
+IEBC01C6_RESTORED_VERDICT=PASS
+IEBC01C6_CANONICAL_UNCHANGED=YES
+IEBC01C6_KILLED_COUNT=19/19
+IEBC01C6_SURVIVORS=NONE
+IEBC01C6_CAMPAIGN_VERDICT=PASS
+notes=Every variant is a single minimal textual edit applied in an isolated scratch tree; canonical bytes never written to.
+notes=Kill classification strict: verify exit non-zero AND >=1 Error: line AND no parse/resolution/type marker AND diagnostics name the designated property text.
+notes=C7 renewal: M05b re-anchored to the corrected two-axis model; M05c (captured overrides current) and M05d (current bound omitted) are the two new F05 negatives. No surviving variant dropped.

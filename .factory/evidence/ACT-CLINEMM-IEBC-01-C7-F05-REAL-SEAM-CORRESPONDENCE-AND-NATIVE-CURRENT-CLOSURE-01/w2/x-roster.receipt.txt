@@ -1,0 +1,31 @@
+ACT-CLINEMM-IEBC-01-C7 W2/X — FROZEN EXTERNAL CASE ROSTER + INPUT-DRIVEN COMPILED ORACLE RECEIPT
+captured_at_utc=2026-12-31
+entry_head=46bedaeef6023d17b6c0eeb05a4b2edec8fd5b30
+roster_path=tools/formal-verification/verification/iebc01c7.x.roster.json
+roster_version=iebc01c7.x.roster.v1
+oracle_harness=tools/formal-verification/verification/iebc01c7.oracle.harness.dfy
+oracle_build=dafny build --target:py (pinned dafny 4.11.0.0) => 11 verified, 0 errors
+oracle_input_protocol=argv (args[1..]); args[0] is the compiled program path; NO hard-coded case list in Main
+roster_total_keys=27
+roster_unique_keys=27
+roster_compared=9
+roster_oracle_only=18
+roster_families={"F01":5,"F04":11,"F05":4,"F06":7}
+c6_reconciliation=declared 27 = 9 compared + 18 oracle-only; identity key map (every C6 key preserved); no key dropped/renamed/reclassified
+compared_F01=5 (real resolveIncidentBudgetPolicy)
+compared_F05=3 (real buildAutomaticIncidentExportBundle manifest + writeAutomaticIncidentZip outcome)
+compared_F06=1 (real resolved exportMemberBytes)
+x_test=apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c7-x.test.ts
+x_test_result_3_tests_passed=X-ROSTER, X-POSITIVE (real producer agreement on all 9 compared cases), X-ADVERSE
+x_positive_real_agreement=
+  F01-absent: class=ABSENT_DEFAULT_8|mib=8|P=8388608|A=33554432|E=33554432|count=4
+  F01-explicit-8: class=OPERATOR_ENVIRONMENT|mib=8|P=8388608|A=33554432|E=33554432|count=4
+  F01-leading-zero-08: class=INVALID_DEFAULT_8|mib=8|P=8388608|A=33554432|E=33554432|count=4
+  F01-explicit-2: class=OPERATOR_ENVIRONMENT|mib=2|P=2097152|A=12582912|E=8388608|count=4
+  F01-out-of-domain-9: class=INVALID_DEFAULT_8|mib=8|P=8388608|A=33554432|E=33554432|count=4
+  F05-captured-8-current-2: captured=CAPTURED|currentBound=8388608
+  F05-captured-2-current-8: captured=CAPTURED|currentBound=33554432
+  F05-legacy-unknown: captured=LEGACY_UNKNOWN|currentBound=33554432   (W1 correction: truthful history, NOT a refusal)
+  F06-bound: E=33554432
+x_adverse_rejected=missing producer, extra producer, relabelled same-numeric classification, wrong export bound, stale/overwritten oracle value, missing oracle case, extra undeclared oracle case, malformed argv (BAD_ARG)
+RESIDUAL (honest): the 18 ORACLE-ONLY keys (F04 x11, F06 x6, F05-reconcile x1) are computed by the compiled oracle from roster argv inputs but are NOT YET bound to a real production seam in this receipt; they are NOT counted as connected PASS. Real producer binding for F04 (persister/index/receipt incl. P0-1 stale MEASURED) and F06 (real writer + genuine E-1/E/E+1 member sets) remains open (W3).

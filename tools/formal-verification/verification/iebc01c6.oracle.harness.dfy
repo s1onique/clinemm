@@ -62,10 +62,17 @@ module IEBC01C6Oracle {
       "|exact=", ReceiptExact(s, count, aggregate), "\n";
   }
 
+  /**
+   * C7 W1 — the export authority is computed by the COMPILED model on TWO
+   * distinct axes and printed separately:
+   *   capturedTag  — the immutable HISTORY tag (CAPTURED / LEGACY_UNKNOWN)
+   *   currentBound — the CURRENT normalized policy's export bound E
+   * Absence of captured provenance is reported truthfully and is never printed
+   * as a refusal: admission is the separate F06 `ExportC6Decide`.
+   */
   method PrintAuthority(key: string, a: ExportAuthority) {
-    match a
-    case ExportAllowed(b) => print key, "|authority=ALLOWED|bound=", b, "\n";
-    case ExportRefusedLegacyUnknown => print key, "|authority=REFUSED_LEGACY_UNKNOWN\n";
+    print key, "|captured=", ProvenanceTag(a.capturedTag),
+      "|currentBound=", a.currentBound, "\n";
   }
 
   method PrintExport(key: string, d: C6Export) {

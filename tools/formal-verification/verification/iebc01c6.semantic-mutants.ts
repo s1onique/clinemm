@@ -139,12 +139,36 @@ const MUTANTS: readonly MutantSpec[] = [
 		expected: "ReconcileIndex(s, currentMib) == s",
 	},
 	{
+		// C7 W1 RENEWAL: the C6 anchor (a false refusal branch) no longer exists.
+		// The corrected negative in this direction: legacy UNKNOWN provenance is
+		// INCORRECTLY REFUSED solely because the captured history is absent.
 		id: "M05b",
-		defect: "legacy UNKNOWN provenance is treated as a current export authority",
+		defect: "legacy UNKNOWN provenance is incorrectly refused solely because it is absent",
 		target: "c6",
-		from: "    case LegacyUnknown => ExportRefusedLegacyUnknown",
-		to: "    case LegacyUnknown => ExportAllowed(ExportBoundFor(currentMib))",
-		expected: "AuthorityFor(LegacyUnknown, currentMib) == ExportRefusedLegacyUnknown",
+		from: "    ExportAuthority(p, ExportBoundFor(currentMib))",
+		to:
+			"    match p\n    case CapturedMib(_) => ExportAuthority(p, ExportBoundFor(currentMib))\n    case LegacyUnknown => ExportAuthority(p, 0)",
+		expected: "AuthorityFor(LegacyUnknown, currentMib).currentBound == ExportBoundFor(currentMib)",
+	},
+	{
+		// C7 W1 addition: the CAPTURED value overrides the CURRENT policy as the
+		// export bound (the opposite direction — history conferring authority).
+		id: "M05c",
+		defect: "captured provenance overrides the CURRENT policy as the export bound",
+		target: "c6",
+		from: "    ExportAuthority(p, ExportBoundFor(currentMib))",
+		to:
+			"    match p\n    case CapturedMib(m) => ExportAuthority(p, ExportBoundFor(m))\n    case LegacyUnknown => ExportAuthority(p, ExportBoundFor(currentMib))",
+		expected: "AuthorityFor(CapturedMib(capturedMib), currentMib).currentBound == ExportBoundFor(currentMib)",
+	},
+	{
+		// C7 W1 addition: the CURRENT bound is OMITTED from the authority.
+		id: "M05d",
+		defect: "the CURRENT export bound is omitted from the export authority",
+		target: "c6",
+		from: "    ExportAuthority(p, ExportBoundFor(currentMib))",
+		to: "    ExportAuthority(p, 0)",
+		expected: "AuthorityFor(CapturedMib(capturedMib), currentMib).currentBound == ExportBoundFor(currentMib)",
 	},
 	// ---------------- M06a — P0-1 cached/stale MEASURED accepted ---------------
 	{
