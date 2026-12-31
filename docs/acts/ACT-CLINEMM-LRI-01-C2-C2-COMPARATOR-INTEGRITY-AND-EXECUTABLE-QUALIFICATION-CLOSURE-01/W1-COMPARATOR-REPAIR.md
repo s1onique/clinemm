@@ -126,10 +126,22 @@ observed-runtime-class-not-admitted.
 | Path | SHA-256 |
 | --- | --- |
 | `tools/formal-verification/verification/lri01c2.correspondence-compare.ts` | `765bcfd9948ad7417528edc37a444540607de23763873a0b3a3685d316fa5c5e` |
-| `tools/formal-verification/verification/lri01c2c2.case-contract.ts` | `ccc9061f5d07379e973e84f21bce2063d6cbf78b14f15ffe68d5eb2b7ad10335` |
+| `tools/formal-verification/verification/lri01c2c2.case-contract.ts` | `e0bd4df5c4707a667021d58c8077925fddcfdcef1866254deea9f6f2333b978c` |
 | `tools/formal-verification/verification/lri01c2c2.comparator-control-fixtures.ts` | `7fd4edce4d49e25877a4b4ce46b3f98b82a6b19718482be452c1c05414ef87ec` |
 | `tools/formal-verification/verification/lri01c2c2.comparator-witness-controls.ts` | `2caff2e5201caf74dab5fd395560c4869de8d405a8888d6bec623ff2ef65fecc` |
-| `tools/formal-verification/verification/lri01c2.comparator-adverse-controls.ts` | `b64be16a7c4345f9b7dbbe12245d0a3100cdf993a6ff21c53e1128f2ac5ad0ae` |
+| `tools/formal-verification/verification/lri01c2.comparator-adverse-controls.ts` | `f40a9a3d48c2c9ee2d002f4a9d6c771c73aa09f2a71235a51918ed41beeba49a` |
+
+**Pre-commit secret scan.** The husky `pre-commit` hook runs `gitleaks git
+--pre-commit --redact --staged`, which reported 10 `generic-api-key` findings on
+frozen ROSTER CASE KEYS (`C01.sameLabel.distinctIds.positive`,
+`C02.ownedSuccess.published`, …) because a `key: "<high-entropy string>"` shape
+matches the generic heuristic. These strings are NOT secrets: they are public
+frozen case keys of the hash-locked `CORRESPONDENCE.md` that is already
+committed. They were marked with the repository's ESTABLISHED inline
+convention `// gitleaks:allow` (already used in
+`apps/examples/desktop-app/sidecar/diagnostics.test.ts`), and the commit then
+passed the hook with "no leaks found". No gate was weakened, disabled or
+bypassed: the scan ran and succeeded.
 
 Unchanged (byte-identical to their hard anchors): frozen model, frozen roster,
 frozen harness, mutant generator.
