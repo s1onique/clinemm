@@ -26,6 +26,8 @@
 
 import { readFileSync } from "node:fs"
 import {
+	OPAQUE_INCARNATION_EVIDENCE_KEYS,
+	OPAQUE_INCARNATION_OUTCOME_FIELDS,
 	type CaseContractEntry,
 	type EvidenceSpec,
 	assertCaseContractBoundToRoster,
@@ -194,6 +196,54 @@ export function normalizeFrozen(value: unknown): unknown {
 		return out
 	}
 	return value
+}
+
+/**
+ * N2 — DECLARED opaque-incarnation identity renaming, applied at COMPARISON time
+ * only.
+ *
+ * The declared identity slots (see `OPAQUE_INCARNATION_*` in the case contract)
+ * carry an opaque incarnation token: the frozen model renders its own SYNTHETIC
+ * label, a real production observation carries the real random id. The frozen
+ * semantics of those slots is the IDENTITY RELATION (which slots are the same
+ * incarnation), not the literal token.
+ *
+ * The renaming here is BIJECTIVE within one row: the first distinct token seen
+ * becomes `#id1`, the next `#id2`, and so on, in a deterministic field order.
+ * Distinct tokens therefore stay distinct, so an asserted difference is still a
+ * difference, and an asserted equality is still an equality. `null` is never
+ * renamed. The rows themselves are NOT modified — the raw observed token stays
+ * in the row (and in the collector note); only the comparison uses the slots.
+ */
+export function canonicalizeOpaqueIncarnations(
+	row: CorrespondenceRow,
+): CorrespondenceRow {
+	const slots = new Map<string, string>()
+	const rename = (value: unknown): unknown => {
+		if (typeof value !== "string" || value.length === 0) {
+			return value
+		}
+		const existing = slots.get(value)
+		if (existing !== undefined) {
+			return existing
+		}
+		const slot = `#id${slots.size + 1}`
+		slots.set(value, slot)
+		return slot
+	}
+	const outcome: Record<string, unknown> = { ...row.outcome }
+	for (const field of OPAQUE_INCARNATION_OUTCOME_FIELDS) {
+		if (Object.prototype.hasOwnProperty.call(outcome, field)) {
+			outcome[field] = rename(outcome[field])
+		}
+	}
+	const caseEvidence: Record<string, unknown> = { ...(row.caseEvidence ?? {}) }
+	for (const key of OPAQUE_INCARNATION_EVIDENCE_KEYS) {
+		if (Object.prototype.hasOwnProperty.call(caseEvidence, key)) {
+			caseEvidence[key] = rename(caseEvidence[key])
+		}
+	}
+	return { ...row, outcome, caseEvidence }
 }
 
 /** Validate ONE closed outcome field's type. Returns an error string or undefined. */
@@ -771,7 +821,14 @@ export function compareRoster(
 			)
 			continue
 		}
-		const pair = comparePair(expected, observed)
+		// N2 — the DECLARED opaque-incarnation identity renaming is applied here,
+		// at comparison time only, to BOTH sides in the same field order. The
+		// renaming is bijective per row, so an asserted identity equality is
+		// still an equality and an asserted difference is still a difference.
+		const pair = comparePair(
+			canonicalizeOpaqueIncarnations(expected),
+			canonicalizeOpaqueIncarnations(observed),
+		)
 		if (!pair.agreed) {
 			discrepancies.push(`${caseKey}: ${pair.reason}`)
 			continue

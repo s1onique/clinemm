@@ -96,6 +96,36 @@ function ev(
 const L = (field: string, value: unknown): OutcomeLiteral => ({ field, value })
 const FE = (left: string, right: string): OutcomeFieldEquality => ({ left, right })
 
+/**
+ * N2 — DECLARED OPAQUE-INCARNATION IDENTITY SLOTS.
+ *
+ * The frozen model renders an incarnation identity as its own SYNTHETIC label
+ * (`4711-aaaa`); a real production incarnation id is an opaque random string
+ * (`<pid>-<32 hex>`). The two are not the same token, and they are not supposed
+ * to be: an incarnation id is OPAQUE. N2 permits "opaque random incarnation
+ * renaming only where declared, preserving equality and inequality" — this is
+ * that declaration.
+ *
+ * It covers ONLY the frozen identity slots:
+ *   - the two frozen closed outcome identity fields, and
+ *   - the frozen `provenance` case-evidence key (declared by exactly one case,
+ *     `C04.validTarget.validSession.routed`, whose frozen prose names it
+ *     "provenance=selected").
+ *
+ * Nothing else is renamed. The renaming is BIJECTIVE within a row (distinct
+ * tokens get distinct slots), so an equality the frozen contract asserts stays
+ * asserted and a difference it asserts stays a difference: a row that claims
+ * two DIFFERENT identities against a side that claims ONE is still refused.
+ * `null` is not an identity token and is never renamed.
+ */
+export const OPAQUE_INCARNATION_OUTCOME_FIELDS = [
+	"selectedIdentity",
+	"echoedIdentity",
+] as const
+
+/** The frozen `caseEvidence` keys that carry an opaque incarnation identity. */
+export const OPAQUE_INCARNATION_EVIDENCE_KEYS = ["provenance"] as const
+
 /** The complete, reviewable 49-key case-to-field specification. */
 export const CASE_CONTRACT: readonly CaseContractEntry[] = [
 	// ---- C01 identity (F01) ------------------------------------------------
