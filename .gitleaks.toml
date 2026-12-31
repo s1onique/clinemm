@@ -294,3 +294,45 @@ paths = [
   '''^\.factory/evidence/ACT-CLINEMM-ACE-02-C8-TYPED-OBSERVATION-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01/.*\.(json|jsonl|ts|txt)$''',
 ]
 
+# ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01
+# (W0) pre-commit false positive on the C7 external qualification roster.
+#
+# tools/formal-verification/verification/iebc01c7.x.roster.json is the frozen
+# C7 external correspondence roster (27 logical case keys). The default
+# generic-api-key rule fires 14 times on seven INERT QUALIFICATION CASE
+# IDENTIFIERS that sit next to the JSON field names `key` / `c6Key`. They are
+# finite case-selection names that pick a roster row; they are not credentials,
+# they are never transmitted anywhere, and they grant no authority to any
+# remote party. The ACT requires the roster bytes preserved verbatim (digest
+# dd11a25669d219c42c2254445730b701b45b8bff206e79d6ce0e4db8c7f24eff), so the
+# artifact cannot be rewritten to silence the heuristic.
+#
+# Operator-authorized gate annotation, in the narrowest reviewed form:
+#   * condition = "AND"      -> the exact path AND the exact value must BOTH hold
+#   * regexTarget = "secret" -> the exception matches the DETECTED VALUE ONLY; a
+#                               credential-shaped value on the same line, or in
+#                               the same file, is a DIFFERENT secret and is still
+#                               reported
+#   * regexes                -> ^...$ anchored exact alternation of the seven
+#                               reviewed identifiers; no wildcard, no generic shape
+#   * paths                  -> anchored repository-relative scope of that ONE file
+#   * targetRules            -> generic-api-key only; no other rule, entropy or
+#                               detection setting is weakened
+[[allowlists]]
+description = "IEBC01C7 external roster: seven inert case identifiers on JSON key fields (exact value + exact path, AND)"
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = [
+  '''^F01-explicit-8$''',
+  '''^F01-explicit-2$''',
+  '''^F04-P0-1-stale-measured$''',
+  '''^F04-P0-2-missing-primary$''',
+  '''^F04-healthy-verified$''',
+  '''^F04-P0-3-reconciled$''',
+  '''^F05-legacy-unknown$''',
+]
+paths = [
+  '''^tools/formal-verification/verification/iebc01c7\.x\.roster\.json$''',
+]
+
