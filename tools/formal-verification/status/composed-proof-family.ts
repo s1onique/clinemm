@@ -86,6 +86,19 @@ import {
 	TWL_TL01_FINAL_PHASE_ID,
 } from "../verification/twl-tl01.composed.campaign.ts";
 import {
+	IEBC01_C9_COMPOSED_EVIDENCE_ROOT as IEBC01_C9_COMPOSED_EVIDENCE_ROOT_CONFINED,
+	IEBC01_C9_COMPOSED_ENTRYPOINT,
+	IEBC01_C9_COMPOSED_PHASE_ROSTER,
+	IEBC01_C9_COMPOSED_RECEIPT_FILENAME,
+	IEBC01_C9_COMPOSED_RECEIPT_SCHEMA,
+	IEBC01_C9_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	IEBC01_C9_COMPOSED_SCOPE,
+	IEBC01_C9_COMPOSED_SOURCE_INPUTS,
+	IEBC01_C9_COMPOSED_SUBJECT_ID,
+	IEBC01_C9_EXECUTION_OWNER_ACT_ID,
+	IEBC01_C9_FINAL_PHASE_ID,
+} from "../verification/iebc01c9c1.composed.campaign.ts";
+import {
 	ESPC02_COMPOSED_BINDING_KIND,
 	parseEspcComposedReceipt,
 } from "./espc02.composed.receipt.ts";
@@ -102,6 +115,10 @@ import {
 	parseTwlTl01ComposedReceipt,
 	TWL_TL01_COMPOSED_BINDING_KIND,
 } from "./twl-tl01.composed.receipt.ts";
+import {
+	IEBC01_C9_COMPOSED_BINDING_KIND,
+	parseIebc01C9ComposedReceipt,
+} from "./iebc01c9c1.composed.receipt.ts";
 
 /** Evidence view shared by both composed families (identical shape). */
 export interface ComposedProofEvidenceView {
@@ -788,7 +805,92 @@ const TWL_TL01_ADAPTER: ComposedProofFamilyAdapter = {
 	},
 };
 
-/** The EXACT closed set of known composed families (five, never more). */
+/**
+ * ACT-CLINEMM-IEBC-01-C9-C1 — the SIXTH native composed family: the incident
+ * evidence bounded-conservation (IEBC) composed qualification. A fresh
+ * acceptance must live strictly inside THIS act's own admitted root; no
+ * historical IEBC read context exists (no accepted IEBC baseline yet).
+ */
+const IEBC01_C9_ADAPTER: ComposedProofFamilyAdapter = {
+	bindingKind: IEBC01_C9_COMPOSED_BINDING_KIND,
+	subjectId: IEBC01_C9_COMPOSED_SUBJECT_ID,
+	scope: IEBC01_C9_COMPOSED_SCOPE,
+	schema: IEBC01_C9_COMPOSED_RECEIPT_SCHEMA,
+	schemaVersion: IEBC01_C9_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	phaseRoster: IEBC01_C9_COMPOSED_PHASE_ROSTER,
+	finalPhaseId: IEBC01_C9_FINAL_PHASE_ID,
+	requiredPhaseScopes: [
+		...IEBC01_C9_COMPOSED_PHASE_ROSTER,
+		IEBC01_C9_FINAL_PHASE_ID,
+	],
+	requiredInputs: IEBC01_C9_COMPOSED_SOURCE_INPUTS.map((s) => ({
+		path: s.path,
+		role: s.role,
+	})),
+	entrypoint: IEBC01_C9_COMPOSED_ENTRYPOINT,
+	receiptFilename: IEBC01_C9_COMPOSED_RECEIPT_FILENAME,
+	notIndexedReasonCode: "IEBC01_C9_BINDING_ACCEPTANCE_NOT_INDEXED",
+	custodyCodePrefix: "IEBC01_C9",
+	executionOwnerAct: IEBC01_C9_EXECUTION_OWNER_ACT_ID,
+	confinedEvidenceRoot: IEBC01_C9_COMPOSED_EVIDENCE_ROOT_CONFINED,
+	resolveAcceptedReadContext: (selection) => {
+		const receiptPath = selection.receiptPath;
+		const acceptanceId = selection.acceptanceId;
+		if (receiptPath === null || acceptanceId === null) {
+			return {
+				ok: false,
+				reason: {
+					code: "IEBC01_C9_ACCEPTED_READ_CONTEXT_UNRESOLVED",
+					detail: acceptanceId ?? "unknown",
+				},
+			};
+		}
+		const confinedTo = (root: string): boolean =>
+			receiptPath !== root &&
+			receiptPath.startsWith(`${root}/`) &&
+			!receiptPath.split("/").includes("..");
+		if (!confinedTo(IEBC01_C9_COMPOSED_EVIDENCE_ROOT_CONFINED)) {
+			return {
+				ok: false,
+				reason: {
+					code: "IEBC01_C9_ACCEPTED_READ_CONTEXT_UNRESOLVED",
+					detail: acceptanceId,
+				},
+			};
+		}
+		return {
+			ok: true,
+			context: {
+				executionOwnerAct: IEBC01_C9_EXECUTION_OWNER_ACT_ID,
+				confinedEvidenceRoot: IEBC01_C9_COMPOSED_EVIDENCE_ROOT_CONFINED,
+			},
+		};
+	},
+	parseReceipt: (text, options) => {
+		const parsed = parseIebc01C9ComposedReceipt(text, {
+			evidence: options.evidence,
+			provenance: options.provenance,
+			expectedExecutionOwnerAct: options.expectedExecutionOwnerAct,
+			expectedExecutionSubject: options.expectedExecutionSubject,
+			confinedEvidenceRoot: options.confinedEvidenceRoot,
+			historicalRequiredInputPaths: options.historicalRequiredInputPaths,
+		});
+		return {
+			parseError: parsed.parseError,
+			acceptanceValid: parsed.acceptanceValid,
+			acceptanceReasons: parsed.acceptanceReasons,
+			recordedInputs: parsed.recordedInputs,
+			recordedTools: parsed.recordedTools,
+			recordedPinnedEnv: parsed.recordedPinnedEnv,
+			recordedSchemaVersion: parsed.recordedSchemaVersion,
+			recordedToolPath: parsed.recordedToolPath,
+			scopeExclusions: parsed.scopeExclusions,
+			invocationRoot: parsed.invocationRoot,
+		};
+	},
+};
+
+/** The EXACT closed set of known composed families (six, never more). */
 export const COMPOSED_PROOF_FAMILY_ADAPTERS: readonly ComposedProofFamilyAdapter[] =
 	[
 		ESPC02_ADAPTER,
@@ -796,6 +898,7 @@ export const COMPOSED_PROOF_FAMILY_ADAPTERS: readonly ComposedProofFamilyAdapter
 		SDT02_ADAPTER,
 		IWAD01_ADAPTER,
 		TWL_TL01_ADAPTER,
+		IEBC01_C9_ADAPTER,
 	];
 
 /** Dispatch by the registered binding discriminator; unknown kind -> null. */

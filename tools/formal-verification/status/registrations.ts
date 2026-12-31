@@ -83,6 +83,18 @@ import { ESPC02_COMPOSED_BINDING_KIND } from "./espc02.composed.receipt.ts";
 import { IWAD01_RECEIPT_BINDING_KIND as IWAD01_COMPOSED_BINDING_KIND } from "./iwad01.composed.receipt.ts";
 import { SDT05_COMPOSED_BINDING_KIND } from "./sdt05.composed.receipt.ts";
 import { TWL_TL01_COMPOSED_BINDING_KIND } from "./twl-tl01.composed.receipt.ts";
+import { IEBC01_C9_COMPOSED_BINDING_KIND } from "./iebc01c9c1.composed.receipt.ts";
+import {
+	IEBC01_C9_COMPOSED_EVIDENCE_ROOT as IEBC01_C9_COMPOSED_EVIDENCE_ROOT_FOR_STATUS,
+	IEBC01_C9_COMPOSED_PHASE_ROSTER,
+	IEBC01_C9_COMPOSED_RECEIPT_SCHEMA,
+	IEBC01_C9_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	IEBC01_C9_COMPOSED_SCOPE,
+	IEBC01_C9_COMPOSED_SOURCE_INPUTS,
+	IEBC01_C9_COMPOSED_SUBJECT_ID,
+	IEBC01_C9_EXECUTION_OWNER_ACT_ID,
+	IEBC01_C9_FINAL_PHASE_ID,
+} from "../verification/iebc01c9c1.composed.campaign.ts";
 
 export type HistoricalDisposition =
 	| "QUALIFIED"
@@ -1570,6 +1582,82 @@ function buildTwlTl01Registrations(): Registration[] {
 	];
 }
 
+/**
+ * ACT-CLINEMM-IEBC-01-C9-C1 — register the SIXTH executable composed family:
+ * the incident evidence bounded-conservation (IEBC) composed qualification.
+ *
+ * The identity constants, five-phase required roster, final phase id and the
+ * complete source-input closure are IMPORTED from the working IEBC family
+ * module — there is no second hand-written roster. Registration increases the
+ * composed family census by ONE and does NOT enroll IEBC in the global
+ * mandatory CQ policy: no accepted index row is created and CURRENT is never
+ * claimed before independent native acceptance.
+ */
+export const IEBC01_C9_SUBJECT_ID = IEBC01_C9_COMPOSED_SUBJECT_ID;
+export const IEBC01_C9_CANONICAL_SCOPE = IEBC01_C9_COMPOSED_SCOPE;
+/** No accepted IEBC baseline exists yet: this is the fresh-candidate path only. */
+export const IEBC01_C9_PREDECESSOR_RECEIPT_PATH = `${IEBC01_C9_COMPOSED_EVIDENCE_ROOT_FOR_STATUS}/invocation/campaign-receipt.json`;
+/** Exact required phase-scope set: the five fixed stage ids + the derived final. */
+export const IEBC01_C9_REQUIRED_PHASE_SCOPES: readonly string[] = [
+	...IEBC01_C9_COMPOSED_PHASE_ROSTER,
+	IEBC01_C9_FINAL_PHASE_ID,
+];
+/** Complete committed whole-file source-input closure (imported from family). */
+export const IEBC01_C9_COMPOSED_REQUIRED_INPUTS: readonly RequiredInput[] =
+	IEBC01_C9_COMPOSED_SOURCE_INPUTS.map((s) => ({ path: s.path, role: s.role }));
+export const IEBC01_C9_COMPOSED_ENTRYPOINT =
+	"tools/formal-verification/verification/iebc01c9c1.composed.campaign.ts";
+/** The fresh execution owner act and confined evidence root for THIS act. */
+export const IEBC01_C9_COMPOSED_EXECUTION_OWNER_ACT =
+	IEBC01_C9_EXECUTION_OWNER_ACT_ID;
+export const IEBC01_C9_COMPOSED_CONFINED_ROOT =
+	IEBC01_C9_COMPOSED_EVIDENCE_ROOT_FOR_STATUS;
+
+function buildIebc01C9Registrations(): Registration[] {
+	return [
+		{
+			subjectId: IEBC01_C9_SUBJECT_ID,
+			family: "IEBC-01-C9",
+			kind: "ACT_LOCAL_QUALIFICATION",
+			declaredScope: IEBC01_C9_CANONICAL_SCOPE,
+			historical: {
+				// The IEBC repair, formal model, mutation campaign and oracle
+				// correspondence are committed, but no native composed acceptance
+				// exists yet and CURRENT is NOT claimed.
+				disposition: "PARTIAL",
+				earnedLevel: null,
+				scope: IEBC01_C9_CANONICAL_SCOPE,
+				evidenceRoot: IEBC01_C9_COMPOSED_EVIDENCE_ROOT_FOR_STATUS,
+			},
+			binding: {
+				kind: IEBC01_C9_COMPOSED_BINDING_KIND,
+				receiptPath: IEBC01_C9_PREDECESSOR_RECEIPT_PATH,
+				qualificationScope: IEBC01_C9_CANONICAL_SCOPE,
+				requiredScopes: IEBC01_C9_REQUIRED_PHASE_SCOPES,
+				requiredInputs: IEBC01_C9_COMPOSED_REQUIRED_INPUTS,
+				subjectId: IEBC01_C9_COMPOSED_SUBJECT_ID,
+				schema: IEBC01_C9_COMPOSED_RECEIPT_SCHEMA,
+				schemaVersion: IEBC01_C9_COMPOSED_RECEIPT_SCHEMA_VERSION,
+				requiredPhases: [...IEBC01_C9_COMPOSED_PHASE_ROSTER],
+				finalPhaseId: IEBC01_C9_FINAL_PHASE_ID,
+				executionOwnerAct: IEBC01_C9_COMPOSED_EXECUTION_OWNER_ACT,
+				confinedEvidenceRoot: IEBC01_C9_COMPOSED_CONFINED_ROOT,
+			},
+			dependencies: [],
+			requalificationEntry: `bun ${IEBC01_C9_COMPOSED_ENTRYPOINT}`,
+			requiredDafnyVersion: GATE_PINNED_DAFNY_VERSION,
+			requireSolverIdentity: true,
+			selectedEnvironment: `pinned-nix-flake:${GATE_FLAKE_LOCK_PATH}`,
+			readinessPrerequisites: [
+				IEBC01_C9_COMPOSED_ENTRYPOINT,
+				GATE_FLAKE_NIX_PATH,
+				GATE_FLAKE_LOCK_PATH,
+				GATE_PACKAGE_JSON_PATH,
+			],
+		},
+	];
+}
+
 interface NonGateMeta {
 	readonly kind: SubjectKind;
 	readonly family: string;
@@ -1669,6 +1757,7 @@ export function buildRegistrations(): Registration[] {
 		...buildSdt02Registrations(),
 		...buildIwad01Registrations(),
 		...buildTwlTl01Registrations(),
+		...buildIebc01C9Registrations(),
 		...buildNonGateRegistrations(),
 	];
 }
