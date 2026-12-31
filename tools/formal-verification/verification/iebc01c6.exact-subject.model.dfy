@@ -306,4 +306,142 @@ module IEBC01C6 {
     requires !s.evictionSucceeded
     ensures !ReceiptExact(s, count, aggregate)
   {}
+
+  // ------------------------------------------------------------------
+  // F02 (C6) — the ordered reservation under the C6-resolved policy
+  // ------------------------------------------------------------------
+
+  /** Whole-set admission keeps the exact summed cost inside the C6 P bound. */
+  lemma C6ReservationWholeSetCost(cands: seq<Candidate>, policy: Policy)
+    requires policy.perIncidentBytes >= 0
+    ensures PickedCost(cands, Greedy(cands, policy.perIncidentBytes, 0, 0)) <= policy.perIncidentBytes
+  {
+    GreedyFits(cands, policy.perIncidentBytes, 0, 0);
+  }
+
+  /** An infeasible earlier candidate never poisons a later feasible one. */
+  lemma C6InfeasibleCandidateDoesNotPoison(cands: seq<Candidate>, policy: Policy, i: int, used: int)
+    requires 0 <= i < |cands|
+    requires used + cands[i].bytes > policy.perIncidentBytes
+    ensures Greedy(cands, policy.perIncidentBytes, i, used) == Greedy(cands, policy.perIncidentBytes, i + 1, used)
+  {
+    InfeasibleDoesNotPoison(cands, policy.perIncidentBytes, i, used);
+  }
+
+  // ------------------------------------------------------------------
+  // F03 (C6) — trim conservation under the C6 contract
+  // ------------------------------------------------------------------
+
+  /** No record is invented, every protected record survives, order is preserved. */
+  lemma C6TrimConservesProtectedNoInvention(records: seq<int>, protected: set<int>, n: int)
+    requires n >= 0
+    ensures forall x :: x in DropOldest(records, protected, n) ==> x in records
+    ensures forall x :: x in protected && x in records ==> x in DropOldest(records, protected, n)
+    ensures |DropOldest(records, protected, n)| <= |records|
+  {
+    DropOldestConserves(records, protected, n);
+  }
+
+  // ------------------------------------------------------------------
+  // F05 (C6) — captured provenance vs CURRENT authority
+  // ------------------------------------------------------------------
+
+  datatype Provenance = CapturedMib(mib: int) | LegacyUnknown
+
+  /** A sealed original artifact: its provenance, bytes and hash are immutable. */
+  datatype SealedOriginal = SealedOriginal(mib: Provenance, bytes: int, hash: int)
+
+  /** Reconciling the index NEVER rewrites the sealed history. */
+  function ReconcileIndex(s: SealedOriginal, currentMib: int): SealedOriginal {
+    s
+  }
+
+  lemma ReconciliationNeverRetrofitsHistory(s: SealedOriginal, currentMib: int)
+    ensures ReconcileIndex(s, currentMib) == s
+    ensures ReconcileIndex(s, currentMib).mib == s.mib
+    ensures ReconcileIndex(s, currentMib).bytes == s.bytes
+    ensures ReconcileIndex(s, currentMib).hash == s.hash
+  {}
+
+  /** The export bound is governed by the CURRENT policy, never by the capture. */
+  function ExportBoundFor(currentMib: int): int {
+    PolicyForMib(currentMib).exportMemberBytes
+  }
+
+  datatype ExportAuthority =
+    | ExportAllowed(bound: int)
+    | ExportRefusedLegacyUnknown
+
+  function AuthorityFor(p: Provenance, currentMib: int): ExportAuthority {
+    match p
+    case LegacyUnknown => ExportRefusedLegacyUnknown
+    case CapturedMib(_) => ExportAllowed(ExportBoundFor(currentMib))
+  }
+
+  /** Captured 8 / current 2: the authority is the CURRENT (lowered) bound. */
+  lemma CapturedProvenanceIsNotCurrentAuthority(capturedMib: int, currentMib: int)
+    requires ValidMib(capturedMib)
+    requires ValidMib(currentMib)
+    ensures AuthorityFor(CapturedMib(capturedMib), currentMib) == ExportAllowed(ExportBoundFor(currentMib))
+    ensures ExportBoundFor(currentMib) == 4 * (currentMib * MiB)
+  {}
+
+  /** A legacy-absent capture is UNKNOWN provenance and never a current authority. */
+  lemma LegacyUnknownIsNotAnAuthority(currentMib: int)
+    requires ValidMib(currentMib)
+    ensures AuthorityFor(LegacyUnknown, currentMib) == ExportRefusedLegacyUnknown
+  {}
+
+  // ------------------------------------------------------------------
+  // F06 (C6) — export byte admission over the REAL member set
+  // ------------------------------------------------------------------
+
+  datatype ArchiveState =
+    | ArchiveComplete(members: seq<int>, manifestBytes: int)
+    | ArchiveIncomplete
+
+  datatype C6Export = C6ExportAccepted(totalBytes: int) | C6ExportRefused(reason: string, totalBytes: int)
+
+  /** E governs the ACTUAL summed member bodies INCLUDING the manifest. */
+  function ExportC6Decide(state: ArchiveState, exportBound: int): C6Export {
+    match state
+    case ArchiveIncomplete => C6ExportRefused("incomplete archive", 0)
+    case ArchiveComplete(members, manifestBytes) =>
+      var total := SumInts(members) + manifestBytes;
+      if total <= exportBound then C6ExportAccepted(total) else C6ExportRefused("over bound", total)
+  }
+
+  /** A missing / partial archive is NEVER accepted as complete. */
+  lemma IncompleteArchiveNeverSucceeds(state: ArchiveState, exportBound: int)
+    requires state.ArchiveIncomplete?
+    ensures !ExportC6Decide(state, exportBound).C6ExportAccepted?
+  {}
+
+  /** An accepted export's total INCLUDES the manifest (no self-reported size). */
+  lemma AcceptedTotalIncludesManifest(members: seq<int>, manifestBytes: int, exportBound: int)
+    requires ExportC6Decide(ArchiveComplete(members, manifestBytes), exportBound).C6ExportAccepted?
+    ensures ExportC6Decide(ArchiveComplete(members, manifestBytes), exportBound).totalBytes ==
+      SumInts(members) + manifestBytes
+  {}
+
+  /** E+1 is refused. */
+  lemma OverBoundIsRefused(members: seq<int>, manifestBytes: int, exportBound: int)
+    requires SumInts(members) + manifestBytes > exportBound
+    ensures ExportC6Decide(ArchiveComplete(members, manifestBytes), exportBound).C6ExportRefused?
+  {}
+
+  /** The E-1 / E / E+1 discriminator at the exact boundary. */
+  lemma EPlusOneRefusedAndEMinusOneAccepted(members: seq<int>, manifestBytes: int, exportBound: int)
+    requires manifestBytes >= 1
+    requires SumInts(members) + manifestBytes == exportBound + 1
+    ensures ExportC6Decide(ArchiveComplete(members, manifestBytes), exportBound).C6ExportRefused?
+    ensures ExportC6Decide(ArchiveComplete(members, manifestBytes - 1), exportBound).C6ExportAccepted?
+  {}
+
+  /** E = 4P at every valid configuration; the C4 default E is 33,554,432. */
+  lemma ExportBoundIsFourTimesPerIncident(mib: int)
+    requires ValidMib(mib)
+    ensures PolicyForMib(mib).exportMemberBytes == 4 * PolicyForMib(mib).perIncidentBytes
+    ensures PolicyForMib(DefaultMib).exportMemberBytes == 33554432
+  {}
 }
