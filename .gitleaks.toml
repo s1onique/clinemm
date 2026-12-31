@@ -383,3 +383,43 @@ paths = [
   '''^\.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C2-EXECUTABLE-CORRESPONDENCE-INTEGRITY-AND-NATIVE-CURRENT-CLOSURE-01/invocation-d837fa39c742/phases/X/producer-collector\.json$''',
 ]
 
+# ACT-CLINEMM-IEBC-01-C9-C3 — the SAME seven reviewed inert case identifiers,
+# now inside THIS act's sealed execution evidence of the composed qualification
+# campaign (the X phase writes the measured per-case correspondence rows next to
+# the JSON field name `key`, e.g. "key": "F04-P0-1-stale-measured").
+#
+# The predecessors' exceptions are NOT widened: the IEBC01C7 roster block and
+# the C9-C2 evidence block keep their own anchored path scopes. This block has
+# its own anchored scope naming ONLY this act's three X evidence artifacts. The
+# evidence bytes cannot be rewritten to silence the heuristic: the accepted
+# receipt binds each artifact by SHA-256 and the published acceptance
+# ACC-CQ03-IEBC01-C9-COMPOSED-2869d5bd798e is refused if a single byte differs.
+#
+# Same narrowest reviewed form as the two blocks above:
+#   * condition = "AND"      -> the exact path AND the exact value must BOTH hold
+#   * regexTarget = "secret" -> the exception matches the DETECTED VALUE ONLY
+#   * regexes                -> ^...$ anchored exact alternation of the SAME seven
+#                               reviewed identifiers; no wildcard, no generic shape
+#   * paths                  -> anchored repository-relative scope of ONLY this
+#                               ACT's three X evidence artifacts
+#   * targetRules            -> generic-api-key only
+[[allowlists]]
+description = "IEBC01_C9_C3 X evidence rows: the same seven inert case identifiers on JSON key fields (exact value + exact path, AND)"
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = [
+  '''^F01-explicit-8$''',
+  '''^F01-explicit-2$''',
+  '''^F04-P0-1-stale-measured$''',
+  '''^F04-P0-2-missing-primary$''',
+  '''^F04-healthy-verified$''',
+  '''^F04-P0-3-reconciled$''',
+  '''^F05-legacy-unknown$''',
+]
+paths = [
+  '''^\.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/producer\.json$''',
+  '''^\.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle\.json$''',
+  '''^\.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/producer-collector\.json$''',
+]
+

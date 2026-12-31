@@ -1,0 +1,35 @@
+{
+  "variants": [
+    "P-M06a",
+    "P-M06b",
+    "P-M06c"
+  ],
+  "variantRows": [
+    {
+      "variant": "P-M06a",
+      "rejected": true,
+      "canonicalUnchanged": true,
+      "mutantSha256": "6627c567f6b96d47562f88e93c7fc3781f993fedd209d76cfb1c8d80079f11b7",
+      "oracleDecision": "inventoryKnown=true|evictionSucceeded=true|entries=1|verifiedSum=13010912|exact=false"
+    },
+    {
+      "variant": "P-M06b",
+      "rejected": true,
+      "canonicalUnchanged": true,
+      "mutantSha256": "bb9db2ec1726bec63895630a3855e951de7126d2413d9ac3bc3da79476fe0990",
+      "oracleDecision": "inventoryKnown=true|evictionSucceeded=true|entries=1|verifiedSum=0|exact=false"
+    },
+    {
+      "variant": "P-M06c",
+      "rejected": true,
+      "canonicalUnchanged": true,
+      "mutantSha256": "fc99876dd06e1f078878c6945e1f99decc70a368f0d0108165dc703adef04045",
+      "oracleDecision": "inventoryKnown=false|evictionSucceeded=true|entries=1|verifiedSum=11214|exact=false"
+    }
+  ],
+  "regenerated": true,
+  "canonicalSha256": "f89b7bba317f753e7066e298a191ab9dd617feccf280562a918d7a153196d390",
+  "testsPassed": 1,
+  "testsFailed": 0,
+  "negativesRejected": 5
+}

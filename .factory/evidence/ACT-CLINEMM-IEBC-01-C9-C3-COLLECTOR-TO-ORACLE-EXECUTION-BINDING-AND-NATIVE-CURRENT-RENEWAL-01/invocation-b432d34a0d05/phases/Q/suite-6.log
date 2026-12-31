@@ -1,0 +1,14 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.10 [39m[90m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode[39m
+
+ [32m✓[39m src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04identity.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1980[2mms[22m[39m
+     [33m[2m✓[22m[39m binds F04-P0-2b-foreign-identity and F04-P0-2c-older-revision to the real measurement seam [33m 1979[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 20:44:50
+[2m   Duration [22m 6.76s[2m (transform 3.39s, setup 3.78s, import 906ms, tests 1.98s, environment 0ms)[22m
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.

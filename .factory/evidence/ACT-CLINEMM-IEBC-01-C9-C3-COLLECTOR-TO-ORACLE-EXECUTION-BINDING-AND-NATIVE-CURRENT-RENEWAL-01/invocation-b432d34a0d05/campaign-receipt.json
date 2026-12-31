@@ -1,0 +1,2400 @@
+{
+  "schema": "IEBC01_C9_COMPOSED_QUALIFICATION_RECEIPT",
+  "schemaVersion": "1.0.0",
+  "act": "ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01",
+  "campaignDefinitionAct": "ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01",
+  "executionOwnerAct": "ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01",
+  "subject": {
+    "id": "iebc01.c9.composed",
+    "scope": "IEBC01_C9_COMPOSED_SOURCE_QUALIFICATION"
+  },
+  "acceptedCurrentClaimed": false,
+  "evidenceLabel": "SYNTHETIC_REAL",
+  "productionRuntimeDelta": "NONE",
+  "invocation": {
+    "id": "invocation-b432d34a0d05",
+    "runner": "tools/formal-verification/verification/iebc01c9c1.composed.campaign.ts",
+    "argv": [
+      "--ref",
+      "b432d34a0d05772ac8b0c38791c02b50da896232",
+      "--out-dir",
+      ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05"
+    ],
+    "cwd": ".",
+    "startedAt": "2026-12-31T17:44:11.765Z",
+    "finishedAt": "2026-12-31T17:47:21.545Z",
+    "durationMs": 189780,
+    "executionCount": 57
+  },
+  "qualifyingSubject": {
+    "requestedRef": "b432d34a0d05772ac8b0c38791c02b50da896232",
+    "head": "b432d34a0d05772ac8b0c38791c02b50da896232",
+    "tree": "09aac68482b3a78e2f7c318d77dc95ba476b5fbb",
+    "branch": "main",
+    "headAfter": "b432d34a0d05772ac8b0c38791c02b50da896232",
+    "treeAfter": "09aac68482b3a78e2f7c318d77dc95ba476b5fbb",
+    "worktreeCleanBefore": true,
+    "worktreeCleanAfter": true,
+    "unexpectedEntries": []
+  },
+  "toolchain": {
+    "dafny": {
+      "name": "dafny",
+      "version": "4.11.0",
+      "path": "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+      "realPath": "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/Dafny"
+    },
+    "z3": {
+      "name": "z3",
+      "version": "Z3 version 4.16.0 - 64 bit",
+      "path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+      "realPath": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3"
+    },
+    "node": {
+      "name": "node",
+      "version": "v22.22.3",
+      "path": "/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node",
+      "realPath": "/nix/store/kxh0486km1qyc5xs63y0ps8d30psp7pg-nodejs-slim-22.22.3/bin/node"
+    },
+    "bun": {
+      "name": "bun",
+      "version": "1.4.4",
+      "path": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "realPath": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun"
+    },
+    "bunRuntimeVersion": "1.4.4",
+    "flakeLockSha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+  },
+  "sourceInputs": {
+    "before": [
+      {
+        "path": "tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy",
+        "role": "formal-model",
+        "sha256": "af645d1f2d8dc46f73959f9e1807a47564b64c0bf2c831c1a0db41e02e85da71"
+      },
+      {
+        "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C3-EXACT-BUDGET-AUTHORITY-AND-FORMAL-QUALIFICATION-CLOSURE-01/w4/iebc01c3.model.dfy",
+        "role": "formal-model-import",
+        "sha256": "aa6222df3723a831c0956f599f59cad664cde953682c199142ad04e4f65696cf"
+      },
+      {
+        "path": "tools/formal-verification/verification/iebc01c6.oracle.harness.dfy",
+        "role": "formal-oracle-harness",
+        "sha256": "9d53380c7845d889ad804f78ab26202ded18ca83cfbd75aafc7ea8eb467d2b6b"
+      },
+      {
+        "path": "tools/formal-verification/verification/iebc01c7.oracle.harness.dfy",
+        "role": "formal-oracle-harness",
+        "sha256": "cf5bc6fed025b939a5615727c616e56c6c0768802cdc14a31a6e8461b91cc0c6"
+      },
+      {
+        "path": "tools/formal-verification/verification/iebc01c6.semantic-mutants.ts",
+        "role": "mutation-runner",
+        "sha256": "083f28d36b30d8454445904efa9d9a904287bfe5e1d042aeb2e20c31f8863013"
+      },
+      {
+        "path": "tools/formal-verification/verification/iebc01c7.x.roster.json",
+        "role": "external-x-roster",
+        "sha256": "dd11a25669d219c42c2254445730b701b45b8bff206e79d6ce0e4db8c7f24eff"
+      },
+      {
+        "path": "tools/formal-verification/verification/iebc01c9c1.composed.roster.ts",
+        "role": "composed-roster",
+        "sha256": "c37d2a95720cf422b667071116b366a149522603a2cf1886a3720aa56df25b63"
+      },
+      {
+        "path": "tools/formal-verification/verification/iebc01c9c1.composed.campaign.ts",
+        "role": "campaign-runner",
+        "sha256": "98f4594b4d3790acc047cb42a3c40d9d24c97e295d21a1d2bf54aa7aa9999472"
+      },
+      {
+        "path": "tools/formal-verification/status/iebc01c9c1.composed.receipt.ts",
+        "role": "receipt-validator",
+        "sha256": "f04c4039c64a5ba4381f8862df5d95fd7ee02d03b1ac29a7d28d7bc469bad2a6"
+      },
+      {
+        "path": "tools/formal-verification/status/composed-proof-family.ts",
+        "role": "status-family-dispatch",
+        "sha256": "4e60c878e90683a4b2c0ceb6b814dfa4d79daac1f4ebc5c5d365ea5fea9be0f7"
+      },
+      {
+        "path": "tools/formal-verification/status/registrations.ts",
+        "role": "status-registration",
+        "sha256": "f828ad554fb84dae51dd18ebc381f0e96e0dba17be45ee7afe23a99dd7d860c3"
+      },
+      {
+        "path": "tools/formal-verification/status/selective-requalify.ts",
+        "role": "status-selector",
+        "sha256": "fa0b29bccb80cc54733aa5546995723feba552ea68e96797aa0d5794c40c2d69"
+      },
+      {
+        "path": "tools/formal-verification/status/freshness-status.ts",
+        "role": "status-authority",
+        "sha256": "d895a263ebcabfd08da4db2436103087bc2f27196e3c71b1047eb23f49379b4f"
+      },
+      {
+        "path": "tools/formal-verification/flake.lock",
+        "role": "lockfile",
+        "sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+      },
+      {
+        "path": "tools/formal-verification/flake.nix",
+        "role": "pinned-environment",
+        "sha256": "45dc9b93ea5c1a9abcadb8c9fe4a9ed8d1c6812c495e5329906d61955c65505b"
+      },
+      {
+        "path": "tools/formal-verification/package.json",
+        "role": "formal-manifest",
+        "sha256": "bc4941ed93b4556f8a255c25e9116ca00c9290b6888ce1a29fab1063c5776df6"
+      },
+      {
+        "path": "apps/vscode/src/sdk/incident-budget-policy.ts",
+        "role": "production-seam:incident-budget-policy",
+        "sha256": "4464885115adc976c4d86d9dd427790f5ca3b50aa06218ad1f8744d238970f80"
+      },
+      {
+        "path": "apps/vscode/src/sdk/automatic-incident-persistence.ts",
+        "role": "production-seam:automatic-incident-persistence",
+        "sha256": "f89b7bba317f753e7066e298a191ab9dd617feccf280562a918d7a153196d390"
+      },
+      {
+        "path": "apps/vscode/src/sdk/automatic-incident-capture.ts",
+        "role": "production-seam:automatic-incident-capture",
+        "sha256": "948ccf937cda4efe51ae365d775ae555d670296bad02acdade5f06304f0a6e32"
+      },
+      {
+        "path": "apps/vscode/src/sdk/automatic-incident-export.ts",
+        "role": "production-seam:automatic-incident-export",
+        "sha256": "6b01748d088b0dbdaae59666d6789fc8d3402bc689d7cde868fb93fbff7d68c7"
+      },
+      {
+        "path": "apps/vscode/src/sdk/automatic-incident-export-runtime.ts",
+        "role": "production-seam:automatic-incident-export-runtime",
+        "sha256": "0afc77e0e29633b1dc5dd50aab0b1fc8d807ef41b2a1b1d7d7b3228bf5396735"
+      },
+      {
+        "path": "apps/vscode/src/sdk/automatic-incident-export-sources.ts",
+        "role": "production-seam:automatic-incident-export-sources",
+        "sha256": "99a08979ff442bdc28b0a8401a00e8ba49d03e984a8906fbed4ded8b48cfe43a"
+      },
+      {
+        "path": "apps/vscode/src/sdk/automatic-incident-containment-provenance.ts",
+        "role": "production-seam:containment-provenance",
+        "sha256": "789bf3dd353edf4fe4e959f97dffcbf7deb1759ee62c3fbbc564cd6dc93e7928"
+      },
+      {
+        "path": "apps/vscode/src/sdk/automatic-incident-build-identity.ts",
+        "role": "production-seam:build-identity",
+        "sha256": "f4d60c74b2efe5050aca4b291bbb3d455c4cc6ab161cd68159ff884b5c54c73d"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/fixtures/iebc01-c6-fixtures.ts",
+        "role": "qualification-fixture",
+        "sha256": "b9dd13f2bf334e81a029fa32e3c03b656ea0ceb60ae59a5784279a1b8a9c333b"
+      },
+      {
+        "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01/w3/scratch/make-mutants.ts",
+        "role": "adverse-scratch-generator",
+        "sha256": "5fc2e4d3208ff699a24cd588e5973c73a7ff472cd789597d3538e03ba398c479"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/iebc01c9c2.producer-collector.test.ts",
+        "role": "x-producer-collector",
+        "sha256": "13b6c4295965e52c2c64af39146b18d6b9e2570b999906550871ca659a7bcf0a"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/iebc01c9c2.adverse.test.ts",
+        "role": "adverse-regenerated-witness",
+        "sha256": "30947dbdf082d7357902e4d4111b6310ac805f3c4aa06f5f91603b785566e62a"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/incident-evidence-bounded-conservation01.iebc01.test.ts",
+        "role": "connected-test:q",
+        "sha256": "f86bd5c7556050ce532625f6753d4ac88e20f3f1628be98bd665bcd5b74f04f1"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/manual-incident-evidence-budget-conservation01.iebc01.test.ts",
+        "role": "connected-test:q",
+        "sha256": "601fe7a7403c7af8c86276808c0bc8b2fed0f1a7ac75a06aeb8dfb77bac53d01"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/configurable-incident-budget-and-critical-evidence-conservation01.iebc01-c2.test.ts",
+        "role": "connected-test:q",
+        "sha256": "bb75df31c1be4bd1bc2cd0633b19b7cfc4aba4e6983c48c65170df883f71e073"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/eight-mib-default-and-native-qualification-closure01.iebc01-c4.test.ts",
+        "role": "connected-test:q",
+        "sha256": "5b2baf696cb1c32a85a2789b49cab9031603f4fe3aeed81eca8d02858515384f"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/durable-quota-truth-and-native-qualification-closure01.iebc01-c5.test.ts",
+        "role": "connected-test:q",
+        "sha256": "4d2e675162501f5293ad0c9d4552e2b90f745944f6921c82c244c4d725e7edfa"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-measured.test.ts",
+        "role": "connected-test:q",
+        "sha256": "f03362aae1bb341b5f397eb986f23e4a502d6f5cd03e7737b53cc9d5c500480f"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04identity.test.ts",
+        "role": "connected-test:q",
+        "sha256": "64462807828568b0dd8b761d653c10a2ad970e3463a1bd50b2f80fb76e8acc9e"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04stale.test.ts",
+        "role": "connected-test:q",
+        "sha256": "919bfad443148d5b736ddfad6044ee90afa131c58f2f7fa623ea8b32afbd05f7"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/exact-budget-authority-and-formal-qualification01.iebc01-c3.test.ts",
+        "role": "connected-test:q",
+        "sha256": "5116e60ad71904d9fbfe38701ee71153d4cd65542ff2d673256590a9a2aa5e83"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/exact-subject-formal-and-native-current-closure01.iebc01-c6.test.ts",
+        "role": "connected-test:q",
+        "sha256": "cc63a1145f6b19d7d9306ca6258fa6cac51177428b5708965d2bd37c524d3e29"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/exact-subject-f05-real-seam-red01.iebc01c7.test.ts",
+        "role": "connected-test:q",
+        "sha256": "071b7f49ad040f2f5d513c936a1bacfdbe8d857675126934582ea2c6a9028458"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04exact.test.ts",
+        "role": "connected-test:q",
+        "sha256": "5eeb099eefe49ea75035231a327e36bfe4a91fc7628dcb59bf980a645318ccfe"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f06boundary.test.ts",
+        "role": "connected-test:q",
+        "sha256": "00097698fbd412b7c7e09b26e7f317f5d870c6bd1075cb7628cca8497113de9e"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/tdp04.real-capture.test.ts",
+        "role": "connected-test:q",
+        "sha256": "9da17296b2c61a83306954d3261075e6b165470ba2bedd09b1ccb8c79d30896c"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/tdp04.decomposition-profiler.test.ts",
+        "role": "connected-test:q",
+        "sha256": "9282077d6c1603db7a3ddd456efb74056d6e4c7656f8b174c7d63a122c8492a8"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/tdp04.operator-analysis.test.ts",
+        "role": "connected-test:q",
+        "sha256": "096da08d6090bda2868bf2f87b32f2ebb3e655fff4e4cd77722511dc3e7bffeb"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/automatic-incident-capture-export01.aice01.test.ts",
+        "role": "connected-test:q",
+        "sha256": "44c70ad3896414bc6a02c4cdc5836c1078f74956f08b9f77d200cef62c2a5122"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/automatic-incident-export-gap01.aice01.test.ts",
+        "role": "connected-test:q",
+        "sha256": "6ce93ae13a77f0a6d6657c296b83bd81473cdc5149ac53ca5dbad0ce6ac456e2"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/automatic-incident-export01.aice01.test.ts",
+        "role": "connected-test:q",
+        "sha256": "8a6634edc2cfdc230242e8047ef6f82e77ab0a68fadb6f8a3692b037cdb43a94"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/automatic-incident-persistence01.aice01.test.ts",
+        "role": "connected-test:q",
+        "sha256": "23737a03d0a9f832fc950c460d53097f353cc981f93ca9bcf69f9d6539478d97"
+      }
+    ],
+    "after": [
+      {
+        "path": "tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy",
+        "role": "formal-model",
+        "sha256": "af645d1f2d8dc46f73959f9e1807a47564b64c0bf2c831c1a0db41e02e85da71"
+      },
+      {
+        "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C3-EXACT-BUDGET-AUTHORITY-AND-FORMAL-QUALIFICATION-CLOSURE-01/w4/iebc01c3.model.dfy",
+        "role": "formal-model-import",
+        "sha256": "aa6222df3723a831c0956f599f59cad664cde953682c199142ad04e4f65696cf"
+      },
+      {
+        "path": "tools/formal-verification/verification/iebc01c6.oracle.harness.dfy",
+        "role": "formal-oracle-harness",
+        "sha256": "9d53380c7845d889ad804f78ab26202ded18ca83cfbd75aafc7ea8eb467d2b6b"
+      },
+      {
+        "path": "tools/formal-verification/verification/iebc01c7.oracle.harness.dfy",
+        "role": "formal-oracle-harness",
+        "sha256": "cf5bc6fed025b939a5615727c616e56c6c0768802cdc14a31a6e8461b91cc0c6"
+      },
+      {
+        "path": "tools/formal-verification/verification/iebc01c6.semantic-mutants.ts",
+        "role": "mutation-runner",
+        "sha256": "083f28d36b30d8454445904efa9d9a904287bfe5e1d042aeb2e20c31f8863013"
+      },
+      {
+        "path": "tools/formal-verification/verification/iebc01c7.x.roster.json",
+        "role": "external-x-roster",
+        "sha256": "dd11a25669d219c42c2254445730b701b45b8bff206e79d6ce0e4db8c7f24eff"
+      },
+      {
+        "path": "tools/formal-verification/verification/iebc01c9c1.composed.roster.ts",
+        "role": "composed-roster",
+        "sha256": "c37d2a95720cf422b667071116b366a149522603a2cf1886a3720aa56df25b63"
+      },
+      {
+        "path": "tools/formal-verification/verification/iebc01c9c1.composed.campaign.ts",
+        "role": "campaign-runner",
+        "sha256": "98f4594b4d3790acc047cb42a3c40d9d24c97e295d21a1d2bf54aa7aa9999472"
+      },
+      {
+        "path": "tools/formal-verification/status/iebc01c9c1.composed.receipt.ts",
+        "role": "receipt-validator",
+        "sha256": "f04c4039c64a5ba4381f8862df5d95fd7ee02d03b1ac29a7d28d7bc469bad2a6"
+      },
+      {
+        "path": "tools/formal-verification/status/composed-proof-family.ts",
+        "role": "status-family-dispatch",
+        "sha256": "4e60c878e90683a4b2c0ceb6b814dfa4d79daac1f4ebc5c5d365ea5fea9be0f7"
+      },
+      {
+        "path": "tools/formal-verification/status/registrations.ts",
+        "role": "status-registration",
+        "sha256": "f828ad554fb84dae51dd18ebc381f0e96e0dba17be45ee7afe23a99dd7d860c3"
+      },
+      {
+        "path": "tools/formal-verification/status/selective-requalify.ts",
+        "role": "status-selector",
+        "sha256": "fa0b29bccb80cc54733aa5546995723feba552ea68e96797aa0d5794c40c2d69"
+      },
+      {
+        "path": "tools/formal-verification/status/freshness-status.ts",
+        "role": "status-authority",
+        "sha256": "d895a263ebcabfd08da4db2436103087bc2f27196e3c71b1047eb23f49379b4f"
+      },
+      {
+        "path": "tools/formal-verification/flake.lock",
+        "role": "lockfile",
+        "sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+      },
+      {
+        "path": "tools/formal-verification/flake.nix",
+        "role": "pinned-environment",
+        "sha256": "45dc9b93ea5c1a9abcadb8c9fe4a9ed8d1c6812c495e5329906d61955c65505b"
+      },
+      {
+        "path": "tools/formal-verification/package.json",
+        "role": "formal-manifest",
+        "sha256": "bc4941ed93b4556f8a255c25e9116ca00c9290b6888ce1a29fab1063c5776df6"
+      },
+      {
+        "path": "apps/vscode/src/sdk/incident-budget-policy.ts",
+        "role": "production-seam:incident-budget-policy",
+        "sha256": "4464885115adc976c4d86d9dd427790f5ca3b50aa06218ad1f8744d238970f80"
+      },
+      {
+        "path": "apps/vscode/src/sdk/automatic-incident-persistence.ts",
+        "role": "production-seam:automatic-incident-persistence",
+        "sha256": "f89b7bba317f753e7066e298a191ab9dd617feccf280562a918d7a153196d390"
+      },
+      {
+        "path": "apps/vscode/src/sdk/automatic-incident-capture.ts",
+        "role": "production-seam:automatic-incident-capture",
+        "sha256": "948ccf937cda4efe51ae365d775ae555d670296bad02acdade5f06304f0a6e32"
+      },
+      {
+        "path": "apps/vscode/src/sdk/automatic-incident-export.ts",
+        "role": "production-seam:automatic-incident-export",
+        "sha256": "6b01748d088b0dbdaae59666d6789fc8d3402bc689d7cde868fb93fbff7d68c7"
+      },
+      {
+        "path": "apps/vscode/src/sdk/automatic-incident-export-runtime.ts",
+        "role": "production-seam:automatic-incident-export-runtime",
+        "sha256": "0afc77e0e29633b1dc5dd50aab0b1fc8d807ef41b2a1b1d7d7b3228bf5396735"
+      },
+      {
+        "path": "apps/vscode/src/sdk/automatic-incident-export-sources.ts",
+        "role": "production-seam:automatic-incident-export-sources",
+        "sha256": "99a08979ff442bdc28b0a8401a00e8ba49d03e984a8906fbed4ded8b48cfe43a"
+      },
+      {
+        "path": "apps/vscode/src/sdk/automatic-incident-containment-provenance.ts",
+        "role": "production-seam:containment-provenance",
+        "sha256": "789bf3dd353edf4fe4e959f97dffcbf7deb1759ee62c3fbbc564cd6dc93e7928"
+      },
+      {
+        "path": "apps/vscode/src/sdk/automatic-incident-build-identity.ts",
+        "role": "production-seam:build-identity",
+        "sha256": "f4d60c74b2efe5050aca4b291bbb3d455c4cc6ab161cd68159ff884b5c54c73d"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/fixtures/iebc01-c6-fixtures.ts",
+        "role": "qualification-fixture",
+        "sha256": "b9dd13f2bf334e81a029fa32e3c03b656ea0ceb60ae59a5784279a1b8a9c333b"
+      },
+      {
+        "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01/w3/scratch/make-mutants.ts",
+        "role": "adverse-scratch-generator",
+        "sha256": "5fc2e4d3208ff699a24cd588e5973c73a7ff472cd789597d3538e03ba398c479"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/iebc01c9c2.producer-collector.test.ts",
+        "role": "x-producer-collector",
+        "sha256": "13b6c4295965e52c2c64af39146b18d6b9e2570b999906550871ca659a7bcf0a"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/iebc01c9c2.adverse.test.ts",
+        "role": "adverse-regenerated-witness",
+        "sha256": "30947dbdf082d7357902e4d4111b6310ac805f3c4aa06f5f91603b785566e62a"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/incident-evidence-bounded-conservation01.iebc01.test.ts",
+        "role": "connected-test:q",
+        "sha256": "f86bd5c7556050ce532625f6753d4ac88e20f3f1628be98bd665bcd5b74f04f1"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/manual-incident-evidence-budget-conservation01.iebc01.test.ts",
+        "role": "connected-test:q",
+        "sha256": "601fe7a7403c7af8c86276808c0bc8b2fed0f1a7ac75a06aeb8dfb77bac53d01"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/configurable-incident-budget-and-critical-evidence-conservation01.iebc01-c2.test.ts",
+        "role": "connected-test:q",
+        "sha256": "bb75df31c1be4bd1bc2cd0633b19b7cfc4aba4e6983c48c65170df883f71e073"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/eight-mib-default-and-native-qualification-closure01.iebc01-c4.test.ts",
+        "role": "connected-test:q",
+        "sha256": "5b2baf696cb1c32a85a2789b49cab9031603f4fe3aeed81eca8d02858515384f"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/durable-quota-truth-and-native-qualification-closure01.iebc01-c5.test.ts",
+        "role": "connected-test:q",
+        "sha256": "4d2e675162501f5293ad0c9d4552e2b90f745944f6921c82c244c4d725e7edfa"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-measured.test.ts",
+        "role": "connected-test:q",
+        "sha256": "f03362aae1bb341b5f397eb986f23e4a502d6f5cd03e7737b53cc9d5c500480f"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04identity.test.ts",
+        "role": "connected-test:q",
+        "sha256": "64462807828568b0dd8b761d653c10a2ad970e3463a1bd50b2f80fb76e8acc9e"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04stale.test.ts",
+        "role": "connected-test:q",
+        "sha256": "919bfad443148d5b736ddfad6044ee90afa131c58f2f7fa623ea8b32afbd05f7"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/exact-budget-authority-and-formal-qualification01.iebc01-c3.test.ts",
+        "role": "connected-test:q",
+        "sha256": "5116e60ad71904d9fbfe38701ee71153d4cd65542ff2d673256590a9a2aa5e83"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/exact-subject-formal-and-native-current-closure01.iebc01-c6.test.ts",
+        "role": "connected-test:q",
+        "sha256": "cc63a1145f6b19d7d9306ca6258fa6cac51177428b5708965d2bd37c524d3e29"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/exact-subject-f05-real-seam-red01.iebc01c7.test.ts",
+        "role": "connected-test:q",
+        "sha256": "071b7f49ad040f2f5d513c936a1bacfdbe8d857675126934582ea2c6a9028458"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04exact.test.ts",
+        "role": "connected-test:q",
+        "sha256": "5eeb099eefe49ea75035231a327e36bfe4a91fc7628dcb59bf980a645318ccfe"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f06boundary.test.ts",
+        "role": "connected-test:q",
+        "sha256": "00097698fbd412b7c7e09b26e7f317f5d870c6bd1075cb7628cca8497113de9e"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/tdp04.real-capture.test.ts",
+        "role": "connected-test:q",
+        "sha256": "9da17296b2c61a83306954d3261075e6b165470ba2bedd09b1ccb8c79d30896c"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/tdp04.decomposition-profiler.test.ts",
+        "role": "connected-test:q",
+        "sha256": "9282077d6c1603db7a3ddd456efb74056d6e4c7656f8b174c7d63a122c8492a8"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/tdp04.operator-analysis.test.ts",
+        "role": "connected-test:q",
+        "sha256": "096da08d6090bda2868bf2f87b32f2ebb3e655fff4e4cd77722511dc3e7bffeb"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/automatic-incident-capture-export01.aice01.test.ts",
+        "role": "connected-test:q",
+        "sha256": "44c70ad3896414bc6a02c4cdc5836c1078f74956f08b9f77d200cef62c2a5122"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/automatic-incident-export-gap01.aice01.test.ts",
+        "role": "connected-test:q",
+        "sha256": "6ce93ae13a77f0a6d6657c296b83bd81473cdc5149ac53ca5dbad0ce6ac456e2"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/automatic-incident-export01.aice01.test.ts",
+        "role": "connected-test:q",
+        "sha256": "8a6634edc2cfdc230242e8047ef6f82e77ab0a68fadb6f8a3692b037cdb43a94"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/automatic-incident-persistence01.aice01.test.ts",
+        "role": "connected-test:q",
+        "sha256": "23737a03d0a9f832fc950c460d53097f353cc981f93ca9bcf69f9d6539478d97"
+      }
+    ],
+    "drift": [],
+    "failures": [],
+    "closureFingerprintBefore": "fe716434edaa61181cdd38763977cb5b5f630686cf6bf6c82296c76984907f86",
+    "closureFingerprintAfter": "fe716434edaa61181cdd38763977cb5b5f630686cf6bf6c82296c76984907f86"
+  },
+  "phases": [
+    {
+      "phaseId": "Q",
+      "required": true,
+      "status": "PASS",
+      "commands": [
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/incident-evidence-bounded-conservation01.iebc01.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:44:13.075Z",
+          "finishedAt": "2026-12-31T17:44:18.114Z",
+          "durationMs": 5039,
+          "stdoutSha256": "ea4637ac0a6dbc17c4aef98c2b6cf6643227a344674824350b3c4b92a1552ce3",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/manual-incident-evidence-budget-conservation01.iebc01.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:44:18.115Z",
+          "finishedAt": "2026-12-31T17:44:24.714Z",
+          "durationMs": 6599,
+          "stdoutSha256": "d81201a299abcc7091b6ed9e96a43601c6282f257cd10c7e2ffab9fc19319009",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/configurable-incident-budget-and-critical-evidence-conservation01.iebc01-c2.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:44:24.714Z",
+          "finishedAt": "2026-12-31T17:44:30.335Z",
+          "durationMs": 5621,
+          "stdoutSha256": "2d4fe29b4c58b7545ec00a038695ba11571e1ef00fe4e8c7b9d2afc69fd3e40c",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/eight-mib-default-and-native-qualification-closure01.iebc01-c4.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:44:30.335Z",
+          "finishedAt": "2026-12-31T17:44:37.851Z",
+          "durationMs": 7516,
+          "stdoutSha256": "15b05996b0a0578dd717d693204fed41f0f34720598a15a7335f56fcf4ab7fb6",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/durable-quota-truth-and-native-qualification-closure01.iebc01-c5.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:44:37.851Z",
+          "finishedAt": "2026-12-31T17:44:43.076Z",
+          "durationMs": 5225,
+          "stdoutSha256": "4cceae2b17969bae82209597bd65cdb5568116a757fdc5323bbdccc3d15e9d62",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-measured.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:44:43.077Z",
+          "finishedAt": "2026-12-31T17:44:50.436Z",
+          "durationMs": 7359,
+          "stdoutSha256": "d7a151f997407b50f06484395aaa8d0291eb6158b6a75cf442088436ae2fa6e5",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04identity.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:44:50.436Z",
+          "finishedAt": "2026-12-31T17:44:57.527Z",
+          "durationMs": 7091,
+          "stdoutSha256": "1ec31e4bf0471bd5527d1703b16edab3f73ce340a00e352cb671c8751519a452",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04stale.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:44:57.527Z",
+          "finishedAt": "2026-12-31T17:45:04.143Z",
+          "durationMs": 6616,
+          "stdoutSha256": "5846bba88acf135bd4d2ceda41c3054c7648178907d499f27e95343c7471bafc",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/exact-budget-authority-and-formal-qualification01.iebc01-c3.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:45:04.145Z",
+          "finishedAt": "2026-12-31T17:45:10.451Z",
+          "durationMs": 6306,
+          "stdoutSha256": "6bdee4e08af2e9f0ad466028f16d62a8ae42fcfedc8edab882a824b1d1820f4a",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/exact-subject-formal-and-native-current-closure01.iebc01-c6.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:45:10.452Z",
+          "finishedAt": "2026-12-31T17:45:21.322Z",
+          "durationMs": 10870,
+          "stdoutSha256": "d86b255757790d1088de7e083429693a890a3ac7cf89e833f4b61eb88292337b",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/exact-subject-f05-real-seam-red01.iebc01c7.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:45:21.322Z",
+          "finishedAt": "2026-12-31T17:45:26.261Z",
+          "durationMs": 4939,
+          "stdoutSha256": "5a7b45336e573fe54c8fc22cdf43679b56dafa119888bb74b283f634ad8e359b",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04exact.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:45:26.262Z",
+          "finishedAt": "2026-12-31T17:45:33.209Z",
+          "durationMs": 6947,
+          "stdoutSha256": "2bc445f1244f4a5b20da2de3fff406b72b8741769be263aa9d56013a4cfd640c",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f06boundary.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:45:33.209Z",
+          "finishedAt": "2026-12-31T17:45:41.516Z",
+          "durationMs": 8307,
+          "stdoutSha256": "12dc0e8546f81ae26b6be6f504da301d3a74f0f3d043a169731313b94a69855d",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/tdp04.real-capture.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:45:41.517Z",
+          "finishedAt": "2026-12-31T17:45:47.061Z",
+          "durationMs": 5544,
+          "stdoutSha256": "65c4a582c76e6b11408b5463536555a013f038ec283e23b81308d7b6bf76ffb6",
+          "stderrSha256": "a3053ca19d6a9828cb0e6826d0ddae2a15759ad1e628c2b3fdfa2853940feac1"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/tdp04.decomposition-profiler.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:45:47.061Z",
+          "finishedAt": "2026-12-31T17:45:51.274Z",
+          "durationMs": 4213,
+          "stdoutSha256": "ec4e82ed2489f171696fa6e4743c5c6b770926d042868fffa3a1cf6cd247e493",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/tdp04.operator-analysis.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:45:51.275Z",
+          "finishedAt": "2026-12-31T17:45:56.489Z",
+          "durationMs": 5214,
+          "stdoutSha256": "1f248910b53a1305d994dd34896294276d72c1dca90a2f19e83a98765ebd6918",
+          "stderrSha256": "2856fc9dde808c622b170080118bceea248474ad418ba15f9980aa3fa6eb4c2c"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/automatic-incident-capture-export01.aice01.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:45:56.489Z",
+          "finishedAt": "2026-12-31T17:46:02.441Z",
+          "durationMs": 5952,
+          "stdoutSha256": "ae6be3b13dc6a81648e16afabacfe0a5d0ddca1cda9f139fb6a730f79d95e663",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/automatic-incident-export-gap01.aice01.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:46:02.442Z",
+          "finishedAt": "2026-12-31T17:46:07.998Z",
+          "durationMs": 5556,
+          "stdoutSha256": "d91aefb8c9ff194d4caf2a50b61fa020009935f28398cb055251417115b2f18e",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/automatic-incident-export01.aice01.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:46:07.998Z",
+          "finishedAt": "2026-12-31T17:46:13.148Z",
+          "durationMs": 5150,
+          "stdoutSha256": "97493f42a63e168cc2b8de55b90b136b6af3ff75882706796c1377bacb0f5da3",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/automatic-incident-persistence01.aice01.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:46:13.148Z",
+          "finishedAt": "2026-12-31T17:46:18.005Z",
+          "durationMs": 4857,
+          "stdoutSha256": "51eb5380a2684ffe0906ecb6a6dacd170e48971c8d7830bd5e7b67e3017e6f9b",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        }
+      ],
+      "executionCount": 20,
+      "expected": {
+        "suites": 20,
+        "failedTests": 0
+      },
+      "actual": {
+        "suiteCount": 20,
+        "suites": [
+          {
+            "suite": "apps/vscode/src/sdk/__tests__/incident-evidence-bounded-conservation01.iebc01.test.ts",
+            "exit": 0,
+            "testsPassed": 9,
+            "testsFailed": 0,
+            "filesPassed": 1,
+            "filesFailed": 0
+          },
+          {
+            "suite": "apps/vscode/src/sdk/__tests__/manual-incident-evidence-budget-conservation01.iebc01.test.ts",
+            "exit": 0,
+            "testsPassed": 15,
+            "testsFailed": 0,
+            "filesPassed": 1,
+            "filesFailed": 0
+          },
+          {
+            "suite": "apps/vscode/src/sdk/__tests__/configurable-incident-budget-and-critical-evidence-conservation01.iebc01-c2.test.ts",
+            "exit": 0,
+            "testsPassed": 4,
+            "testsFailed": 0,
+            "filesPassed": 1,
+            "filesFailed": 0
+          },
+          {
+            "suite": "apps/vscode/src/sdk/__tests__/eight-mib-default-and-native-qualification-closure01.iebc01-c4.test.ts",
+            "exit": 0,
+            "testsPassed": 12,
+            "testsFailed": 0,
+            "filesPassed": 1,
+            "filesFailed": 0
+          },
+          {
+            "suite": "apps/vscode/src/sdk/__tests__/durable-quota-truth-and-native-qualification-closure01.iebc01-c5.test.ts",
+            "exit": 0,
+            "testsPassed": 9,
+            "testsFailed": 0,
+            "filesPassed": 1,
+            "filesFailed": 0
+          },
+          {
+            "suite": "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-measured.test.ts",
+            "exit": 0,
+            "testsPassed": 1,
+            "testsFailed": 0,
+            "filesPassed": 1,
+            "filesFailed": 0
+          },
+          {
+            "suite": "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04identity.test.ts",
+            "exit": 0,
+            "testsPassed": 1,
+            "testsFailed": 0,
+            "filesPassed": 1,
+            "filesFailed": 0
+          },
+          {
+            "suite": "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04stale.test.ts",
+            "exit": 0,
+            "testsPassed": 1,
+            "testsFailed": 0,
+            "filesPassed": 1,
+            "filesFailed": 0
+          },
+          {
+            "suite": "apps/vscode/src/sdk/__tests__/exact-budget-authority-and-formal-qualification01.iebc01-c3.test.ts",
+            "exit": 0,
+            "testsPassed": 9,
+            "testsFailed": 0,
+            "filesPassed": 1,
+            "filesFailed": 0
+          },
+          {
+            "suite": "apps/vscode/src/sdk/__tests__/exact-subject-formal-and-native-current-closure01.iebc01-c6.test.ts",
+            "exit": 0,
+            "testsPassed": 13,
+            "testsFailed": 0,
+            "filesPassed": 1,
+            "filesFailed": 0
+          },
+          {
+            "suite": "apps/vscode/src/sdk/__tests__/exact-subject-f05-real-seam-red01.iebc01c7.test.ts",
+            "exit": 0,
+            "testsPassed": 1,
+            "testsFailed": 0,
+            "filesPassed": 1,
+            "filesFailed": 0
+          },
+          {
+            "suite": "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04exact.test.ts",
+            "exit": 0,
+            "testsPassed": 1,
+            "testsFailed": 0,
+            "filesPassed": 1,
+            "filesFailed": 0
+          },
+          {
+            "suite": "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f06boundary.test.ts",
+            "exit": 0,
+            "testsPassed": 1,
+            "testsFailed": 0,
+            "filesPassed": 1,
+            "filesFailed": 0
+          },
+          {
+            "suite": "apps/vscode/src/sdk/__tests__/tdp04.real-capture.test.ts",
+            "exit": 0,
+            "testsPassed": 1,
+            "testsFailed": 0,
+            "filesPassed": 1,
+            "filesFailed": 0
+          },
+          {
+            "suite": "apps/vscode/src/sdk/__tests__/tdp04.decomposition-profiler.test.ts",
+            "exit": 0,
+            "testsPassed": 61,
+            "testsFailed": 0,
+            "filesPassed": 1,
+            "filesFailed": 0
+          },
+          {
+            "suite": "apps/vscode/src/sdk/__tests__/tdp04.operator-analysis.test.ts",
+            "exit": 0,
+            "testsPassed": 9,
+            "testsFailed": 0,
+            "filesPassed": 1,
+            "filesFailed": 0
+          },
+          {
+            "suite": "apps/vscode/src/sdk/__tests__/automatic-incident-capture-export01.aice01.test.ts",
+            "exit": 0,
+            "testsPassed": 8,
+            "testsFailed": 0,
+            "filesPassed": 1,
+            "filesFailed": 0
+          },
+          {
+            "suite": "apps/vscode/src/sdk/__tests__/automatic-incident-export-gap01.aice01.test.ts",
+            "exit": 0,
+            "testsPassed": 24,
+            "testsFailed": 0,
+            "filesPassed": 1,
+            "filesFailed": 0
+          },
+          {
+            "suite": "apps/vscode/src/sdk/__tests__/automatic-incident-export01.aice01.test.ts",
+            "exit": 0,
+            "testsPassed": 11,
+            "testsFailed": 0,
+            "filesPassed": 1,
+            "filesFailed": 0
+          },
+          {
+            "suite": "apps/vscode/src/sdk/__tests__/automatic-incident-persistence01.aice01.test.ts",
+            "exit": 0,
+            "testsPassed": 10,
+            "testsFailed": 0,
+            "filesPassed": 1,
+            "filesFailed": 0
+          }
+        ],
+        "coverageMap": {
+          "budget-policy-authority": {
+            "suites": [
+              "apps/vscode/src/sdk/__tests__/configurable-incident-budget-and-critical-evidence-conservation01.iebc01-c2.test.ts",
+              "apps/vscode/src/sdk/__tests__/exact-budget-authority-and-formal-qualification01.iebc01-c3.test.ts"
+            ],
+            "phases": [
+              "X"
+            ]
+          },
+          "default-8mib-and-conservation": {
+            "suites": [
+              "apps/vscode/src/sdk/__tests__/incident-evidence-bounded-conservation01.iebc01.test.ts",
+              "apps/vscode/src/sdk/__tests__/manual-incident-evidence-budget-conservation01.iebc01.test.ts",
+              "apps/vscode/src/sdk/__tests__/eight-mib-default-and-native-qualification-closure01.iebc01-c4.test.ts"
+            ],
+            "phases": [
+              "X"
+            ]
+          },
+          "durable-quota-truth": {
+            "suites": [
+              "apps/vscode/src/sdk/__tests__/durable-quota-truth-and-native-qualification-closure01.iebc01-c5.test.ts",
+              "apps/vscode/src/sdk/__tests__/exact-subject-formal-and-native-current-closure01.iebc01-c6.test.ts"
+            ],
+            "phases": [
+              "F",
+              "M",
+              "X"
+            ]
+          },
+          "f05-real-seam": {
+            "suites": [
+              "apps/vscode/src/sdk/__tests__/exact-subject-f05-real-seam-red01.iebc01c7.test.ts"
+            ],
+            "phases": [
+              "X"
+            ]
+          },
+          "f04-exact-identity-stale-measured": {
+            "suites": [
+              "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-measured.test.ts",
+              "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04identity.test.ts",
+              "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04stale.test.ts",
+              "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04exact.test.ts"
+            ],
+            "phases": [
+              "X"
+            ]
+          },
+          "f06-member-set-boundary": {
+            "suites": [
+              "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f06boundary.test.ts"
+            ],
+            "phases": [
+              "X"
+            ]
+          },
+          "tdp04-source-scoped": {
+            "suites": [
+              "apps/vscode/src/sdk/__tests__/tdp04.real-capture.test.ts",
+              "apps/vscode/src/sdk/__tests__/tdp04.decomposition-profiler.test.ts",
+              "apps/vscode/src/sdk/__tests__/tdp04.operator-analysis.test.ts"
+            ],
+            "phases": []
+          },
+          "automatic-incident-capture-export-persistence": {
+            "suites": [
+              "apps/vscode/src/sdk/__tests__/automatic-incident-capture-export01.aice01.test.ts",
+              "apps/vscode/src/sdk/__tests__/automatic-incident-export-gap01.aice01.test.ts",
+              "apps/vscode/src/sdk/__tests__/automatic-incident-export01.aice01.test.ts",
+              "apps/vscode/src/sdk/__tests__/automatic-incident-persistence01.aice01.test.ts"
+            ],
+            "phases": [
+              "X"
+            ]
+          },
+          "regenerated-adverse-variants": {
+            "suites": [],
+            "phases": [
+              "ADVERSE"
+            ]
+          }
+        }
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/suite-0.log",
+          "sha256": "b3374b4d3741bdb47780a9b17e9e2ffd8d2f93f094c7d056574ed8d578650cc0"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/suite-1.log",
+          "sha256": "ee97d28f8868018bd67b7811b9d86d4a61bde58f8218dc2c6e1945204f4e609e"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/suite-2.log",
+          "sha256": "c93a0b4b66b9703f374c91f6a7f9b6df58c5f59f8e36ecd05fa6693849d210f2"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/suite-3.log",
+          "sha256": "1dfca5e052feeac97e30dfcfa13a1ae328852cb629ceb773ebd5d30cb1c02d27"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/suite-4.log",
+          "sha256": "7dc50d0aefeb377c5cea2616012527a4c68313c304375aabc9676311dc3b64cc"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/suite-5.log",
+          "sha256": "14618b7e87b15407382766f157986670eea2cdae0916237171ce36348c5bf0af"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/suite-6.log",
+          "sha256": "5496993cee2b2c0d6641aa28963920aa863b754dded2147492dc6ce2436b6101"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/suite-7.log",
+          "sha256": "d23eefad5297daea747380c82b4a92aca6ceb447be5136ea020614d687022bf6"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/suite-8.log",
+          "sha256": "3cb4838cc8abc5551852d3dbd1293021340bc401525eb41d0c1259746f49125a"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/suite-9.log",
+          "sha256": "e6aed44bc4255ac7b44708fdad405f208a0353f4c61adc72917651f981f4d296"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/suite-10.log",
+          "sha256": "8204a33acd75bb7995ef020915c1ec4f6317ea8ddf1a38c83ed3ad9e028393fc"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/suite-11.log",
+          "sha256": "4864942b264cb163c9dee565b6ea271a8e1e8e881659b7cc794131b517cad1fa"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/suite-12.log",
+          "sha256": "68bac78d6a738d6942f2794371e91e7a4563867ec916f7e48ad5f7a2bd8e4bc2"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/suite-13.log",
+          "sha256": "61099e1c3114b4bb42f80f8403df5dfb302517895b5bc2d8e383b195174b3f6f"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/suite-14.log",
+          "sha256": "8f62eb1b5e3c60b952f7ef593255129a1658b562a4f12a3afc66296c3eff341f"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/suite-15.log",
+          "sha256": "2f0198d79db879f3baa86f2f8d8d9da89adda84a3309d0945dd0cb75c108ff54"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/suite-16.log",
+          "sha256": "fce152a783ccc3ab5e2019c2ed649e543dd01276e6e633c94645f860e0ca5556"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/suite-17.log",
+          "sha256": "580b409e6bb13ba5f32b225149727d004cea835050b4abd8cec5e29515f2dac1"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/suite-18.log",
+          "sha256": "80aa8b394dfd88a6ed5df78ba799897713d2f08e2f63c77b4a062cd4ceecead9"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/suite-19.log",
+          "sha256": "0726ab1a88b1bd82b06becd991dd8b930a6898b63b104ad3ed3c861d8f331558"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/Q/summary.json",
+          "sha256": "987629b6d2762f7f5b689721657a121a67afd9a5d7ca0c639764ffcd609f85d5"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "F",
+      "required": true,
+      "status": "PASS",
+      "commands": [
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "verify",
+            "--verification-time-limit",
+            "60",
+            "tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:46:18.006Z",
+          "finishedAt": "2026-12-31T17:46:19.970Z",
+          "durationMs": 1964,
+          "stdoutSha256": "e7b9457287765a0c2d192ae6bc6cf86ef15bee80b380b1a3b63571db2f5b4c98",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "verify",
+            "--verification-time-limit",
+            "60",
+            ".factory/evidence/ACT-CLINEMM-IEBC-01-C3-EXACT-BUDGET-AUTHORITY-AND-FORMAL-QUALIFICATION-CLOSURE-01/w4/iebc01c3.model.dfy"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:46:19.971Z",
+          "finishedAt": "2026-12-31T17:46:21.318Z",
+          "durationMs": 1347,
+          "stdoutSha256": "05c8ecc3c95694d314debc38d9e62d82485a49b4fae0fe984c935c4c649c0811",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "verify",
+            "--verification-time-limit",
+            "60",
+            "tools/formal-verification/verification/iebc01c6.oracle.harness.dfy"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:46:21.319Z",
+          "finishedAt": "2026-12-31T17:46:22.453Z",
+          "durationMs": 1134,
+          "stdoutSha256": "8b086c8efecfd215c39cce83107b6532fd7d96e000ac491f0efadea0d3203d9c",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "verify",
+            "--verification-time-limit",
+            "60",
+            "tools/formal-verification/verification/iebc01c7.oracle.harness.dfy"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:46:22.453Z",
+          "finishedAt": "2026-12-31T17:46:23.717Z",
+          "durationMs": 1264,
+          "stdoutSha256": "e9ba43eaf2d7050f968d0d1f6bd5adb75cfb3239a26df26eab1febab1bd852a1",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "audit",
+            "tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:46:23.717Z",
+          "finishedAt": "2026-12-31T17:46:24.728Z",
+          "durationMs": 1011,
+          "stdoutSha256": "c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "build",
+            "--target:py",
+            "--output:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/F/oracle-build/oracle",
+            "tools/formal-verification/verification/iebc01c7.oracle.harness.dfy"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:46:24.728Z",
+          "finishedAt": "2026-12-31T17:46:26.363Z",
+          "durationMs": 1635,
+          "stdoutSha256": "e9ba43eaf2d7050f968d0d1f6bd5adb75cfb3239a26df26eab1febab1bd852a1",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "executionCount": 6,
+      "expected": {
+        "verifyErrors": 0,
+        "auditFindings": 0,
+        "commands": 6
+      },
+      "actual": {
+        "modelVerified": 54,
+        "modelErrors": 0,
+        "modelImportVerified": 42,
+        "modelImportErrors": 0,
+        "harnessC6Verified": 2,
+        "harnessC6Errors": 0,
+        "harnessC7Verified": 11,
+        "harnessC7Errors": 0,
+        "auditFindings": 0,
+        "oracleBuilt": true
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/F/model.verify.log",
+          "sha256": "e7b9457287765a0c2d192ae6bc6cf86ef15bee80b380b1a3b63571db2f5b4c98"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/F/model-import.verify.log",
+          "sha256": "05c8ecc3c95694d314debc38d9e62d82485a49b4fae0fe984c935c4c649c0811"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/F/harness-c6.verify.log",
+          "sha256": "8b086c8efecfd215c39cce83107b6532fd7d96e000ac491f0efadea0d3203d9c"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/F/harness-c7.verify.log",
+          "sha256": "e9ba43eaf2d7050f968d0d1f6bd5adb75cfb3239a26df26eab1febab1bd852a1"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/F/audit.log",
+          "sha256": "c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/F/oracle.build.log",
+          "sha256": "e9ba43eaf2d7050f968d0d1f6bd5adb75cfb3239a26df26eab1febab1bd852a1"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/F/summary.json",
+          "sha256": "5af710f883167854f9b6aff578fd648ada599cba64aa5c96e80a02cee9ec09b8"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "M",
+      "required": true,
+      "status": "PASS",
+      "commands": [
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "tools/formal-verification/verification/iebc01c6.semantic-mutants.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:46:26.363Z",
+          "finishedAt": "2026-12-31T17:47:05.989Z",
+          "durationMs": 39626,
+          "stdoutSha256": "59c50febf7f83a1e2528b2f6f8540f3e7bf35112c049e38689ef23afb9185901",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "executionCount": 1,
+      "expected": {
+        "variants": 19,
+        "survivors": 0,
+        "commands": 1
+      },
+      "actual": {
+        "declaredVariants": 19,
+        "killed": 19,
+        "survivors": 0,
+        "baseline": "PASS",
+        "restored": "PASS",
+        "canonicalUnchanged": "YES",
+        "killedCount": "19/19",
+        "campaignVerdict": "PASS"
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/M/mutants.log",
+          "sha256": "59c50febf7f83a1e2528b2f6f8540f3e7bf35112c049e38689ef23afb9185901"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/M/summary.json",
+          "sha256": "724d94a066cd39650f50409ee260bc521563f0a3560919bc2932268ef0d32799"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "X",
+      "required": true,
+      "status": "PASS",
+      "commands": [
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "build",
+            "--target:py",
+            "--output:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle",
+            "tools/formal-verification/verification/iebc01c7.oracle.harness.dfy"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:05.993Z",
+          "finishedAt": "2026-12-31T17:47:07.522Z",
+          "durationMs": 1529,
+          "stdoutSha256": "e9ba43eaf2d7050f968d0d1f6bd5adb75cfb3239a26df26eab1febab1bd852a1",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/iebc01c9c2.producer-collector.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:07.522Z",
+          "finishedAt": "2026-12-31T17:47:13.544Z",
+          "durationMs": 6022,
+          "stdoutSha256": "9503b9608f76bdce1715bed227fef13ea002e13fb38dffc04f301ab6e5c8e69f",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F01",
+            "ABSENT"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:13.544Z",
+          "finishedAt": "2026-12-31T17:47:13.627Z",
+          "durationMs": 83,
+          "stdoutSha256": "61a235b38468031276d565ee60d18006d8ba7059eddce36dd6a8ff29986c5463",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F01",
+            "8"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:13.627Z",
+          "finishedAt": "2026-12-31T17:47:13.662Z",
+          "durationMs": 35,
+          "stdoutSha256": "00f63ae6abbe33141b46eef0903e2269016a437b3de6941062c445b59429b62a",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F01",
+            "08"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:13.662Z",
+          "finishedAt": "2026-12-31T17:47:13.698Z",
+          "durationMs": 36,
+          "stdoutSha256": "f76a1df13d81b50a7985e5a567cb07419dd2c9240a30f5c101c56e64870da8d4",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F01",
+            "2"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:13.698Z",
+          "finishedAt": "2026-12-31T17:47:13.734Z",
+          "durationMs": 36,
+          "stdoutSha256": "cf608305ba0e4e2b5fafbd55eee04b477ab941c2f36918d3629d5ba2fe1becdb",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F01",
+            "9"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:13.734Z",
+          "finishedAt": "2026-12-31T17:47:13.769Z",
+          "durationMs": 35,
+          "stdoutSha256": "f76a1df13d81b50a7985e5a567cb07419dd2c9240a30f5c101c56e64870da8d4",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F04V",
+            "1",
+            "1",
+            "11917",
+            "1",
+            "1",
+            "1",
+            "11917",
+            "1"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:13.769Z",
+          "finishedAt": "2026-12-31T17:47:13.805Z",
+          "durationMs": 36,
+          "stdoutSha256": "52768abadd1559961d0f4e16d7b6873c166165edf4c8c5539be7e6d37e7fc7af",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F04V",
+            "1",
+            "1",
+            "11917",
+            "1",
+            "1",
+            "2",
+            "12917",
+            "1"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:13.805Z",
+          "finishedAt": "2026-12-31T17:47:13.841Z",
+          "durationMs": 36,
+          "stdoutSha256": "918164f98e6943796981ca069e4cf0d10471fe1d13f2c94ba9cfc7714a67537a",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F04V",
+            "1",
+            "1",
+            "11917",
+            "1",
+            "1",
+            "0",
+            "0",
+            "0"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:13.841Z",
+          "finishedAt": "2026-12-31T17:47:13.877Z",
+          "durationMs": 36,
+          "stdoutSha256": "c2da378ed62f00b4110105db83253f34d59c310afcbd4d439c92ae330217b4a4",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F04E",
+            "4",
+            "12582912",
+            "1",
+            "1",
+            "1",
+            "1",
+            "1",
+            "11618",
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "1",
+            "1",
+            "11618",
+            "1",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:13.877Z",
+          "finishedAt": "2026-12-31T17:47:13.914Z",
+          "durationMs": 37,
+          "stdoutSha256": "a30ef5e1778bed25adef14bb91dc27c1626879dd58a2b60d36d58c69fed58587",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F04E",
+            "4",
+            "12582912",
+            "0",
+            "1",
+            "0",
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:13.914Z",
+          "finishedAt": "2026-12-31T17:47:13.950Z",
+          "durationMs": 36,
+          "stdoutSha256": "bdb82f9385f43a21ff79a468ae309ec69188d6c861c311dc23f07c5ff1c24db1",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F04E",
+            "4",
+            "12582912",
+            "0",
+            "1",
+            "0",
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:13.950Z",
+          "finishedAt": "2026-12-31T17:47:13.986Z",
+          "durationMs": 36,
+          "stdoutSha256": "bdb82f9385f43a21ff79a468ae309ec69188d6c861c311dc23f07c5ff1c24db1",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F04E",
+            "4",
+            "12582912",
+            "0",
+            "1",
+            "0",
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:13.986Z",
+          "finishedAt": "2026-12-31T17:47:14.023Z",
+          "durationMs": 37,
+          "stdoutSha256": "bdb82f9385f43a21ff79a468ae309ec69188d6c861c311dc23f07c5ff1c24db1",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F04E",
+            "4",
+            "12582912",
+            "1",
+            "1",
+            "1",
+            "1",
+            "1",
+            "11823",
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "1",
+            "1",
+            "11823",
+            "1",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:14.023Z",
+          "finishedAt": "2026-12-31T17:47:14.060Z",
+          "durationMs": 37,
+          "stdoutSha256": "05b3394780849f7f1c3d57141357ae3075eadfb33c8f62a23555c575dd8986f7",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F04V",
+            "1",
+            "1",
+            "11721",
+            "1",
+            "2",
+            "1",
+            "11721",
+            "1"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:14.060Z",
+          "finishedAt": "2026-12-31T17:47:14.096Z",
+          "durationMs": 36,
+          "stdoutSha256": "c2da378ed62f00b4110105db83253f34d59c310afcbd4d439c92ae330217b4a4",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F04V",
+            "1",
+            "1",
+            "11721",
+            "1",
+            "1",
+            "0",
+            "11721",
+            "1"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:14.096Z",
+          "finishedAt": "2026-12-31T17:47:14.133Z",
+          "durationMs": 37,
+          "stdoutSha256": "c2da378ed62f00b4110105db83253f34d59c310afcbd4d439c92ae330217b4a4",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F04E",
+            "4",
+            "12582912",
+            "1",
+            "1",
+            "1",
+            "1",
+            "1",
+            "11918",
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "1",
+            "2",
+            "12418",
+            "1",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:14.133Z",
+          "finishedAt": "2026-12-31T17:47:14.169Z",
+          "durationMs": 36,
+          "stdoutSha256": "511c5cf9a924254d5d3048e482aba87d1dd531010a27ab5b98dd31524728bb0b",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F05",
+            "CAPTURED",
+            "8",
+            "2"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:14.169Z",
+          "finishedAt": "2026-12-31T17:47:14.206Z",
+          "durationMs": 37,
+          "stdoutSha256": "71fc650bc5dec9a9978677b0446ddb8487a287d04d9fb0fc44213eeb2202e7ae",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F05",
+            "CAPTURED",
+            "2",
+            "8"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:14.206Z",
+          "finishedAt": "2026-12-31T17:47:14.241Z",
+          "durationMs": 35,
+          "stdoutSha256": "85d00494dc60bebb495f6442d077a62ef3389c4638e189bebfa1d3eac5ec190b",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F05",
+            "LEGACY_UNKNOWN",
+            "0",
+            "8"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:14.241Z",
+          "finishedAt": "2026-12-31T17:47:14.278Z",
+          "durationMs": 37,
+          "stdoutSha256": "3f101206aa93db42e0c9971b96133541777ffa4ca3a73b80de4fc492964b9cf0",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F05R",
+            "CAPTURED",
+            "8",
+            "2",
+            "11919",
+            "1267833743"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:14.278Z",
+          "finishedAt": "2026-12-31T17:47:14.314Z",
+          "durationMs": 36,
+          "stdoutSha256": "b8899fd7091a17084ef62831eea5c4e0e0f9883cb0e995f9f43d893409156cab",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F06B",
+            "8"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:14.314Z",
+          "finishedAt": "2026-12-31T17:47:14.350Z",
+          "durationMs": 36,
+          "stdoutSha256": "1730e7a7d4966150112a31c4a36394c0bc9271bf72db0307ff644ddfc37d38bc",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F06",
+            "33554432",
+            "1",
+            "0",
+            "21519",
+            "0",
+            "0"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:14.351Z",
+          "finishedAt": "2026-12-31T17:47:14.388Z",
+          "durationMs": 37,
+          "stdoutSha256": "46703a3b0da810aaacb12c39a5255407d77cec01d09d70ec9546e1976b5bc93f",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F06",
+            "21518",
+            "1",
+            "0",
+            "21519",
+            "0",
+            "0"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:14.388Z",
+          "finishedAt": "2026-12-31T17:47:14.425Z",
+          "durationMs": 37,
+          "stdoutSha256": "14860f37a7ca865ecb8e9cf9bbb6972f52da03d9f69f206ff8ece2530ee34fa7",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F06",
+            "33554432",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:14.425Z",
+          "finishedAt": "2026-12-31T17:47:14.462Z",
+          "durationMs": 37,
+          "stdoutSha256": "131cdca504853a08771e0491b2cea39bb96de1f729aa8e39e8f57b113e250a47",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F06",
+            "33554432",
+            "1",
+            "2",
+            "13297",
+            "33538962",
+            "2172"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:14.462Z",
+          "finishedAt": "2026-12-31T17:47:14.499Z",
+          "durationMs": 37,
+          "stdoutSha256": "28d35cc5ff6abe8c12dd9cc40c28b0cdaed8c6f0f360ab20e864da84a56c41e7",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F06",
+            "33554432",
+            "1",
+            "2",
+            "13297",
+            "33538963",
+            "2172"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:14.499Z",
+          "finishedAt": "2026-12-31T17:47:14.536Z",
+          "durationMs": 37,
+          "stdoutSha256": "bbd374e35846e70e07271ddce9a9c01e9d31b25e3ba6d4c52e49d55d56dc31eb",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "python3",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+            "F06",
+            "33554432",
+            "1",
+            "2",
+            "13297",
+            "33538964",
+            "2172"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:14.536Z",
+          "finishedAt": "2026-12-31T17:47:14.573Z",
+          "durationMs": 37,
+          "stdoutSha256": "c098c934d04ca381d1c00e8a84119f6ca0da01c31f6104797329f1c9cc2abbc4",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "executionCount": 29,
+      "expected": {
+        "keys": 27,
+        "oracleOnly": 0,
+        "compared": 27,
+        "commands": 29
+      },
+      "actual": {
+        "oracleRows": 27,
+        "producerRows": 27,
+        "compared": 27,
+        "oracleRawRows": 27,
+        "producerRawRows": 27,
+        "oracleOnly": 0,
+        "negativesRejected": 6,
+        "executionBinding": {
+          "collectorArtifact": "producer-collector.json",
+          "collectorArtifactSha256": "e0334ee01358d8d69529f5f65e5906b45440bd148ed9f254d7717353873a9685",
+          "collectorArtifactSha256AtSeal": "e0334ee01358d8d69529f5f65e5906b45440bd148ed9f254d7717353873a9685",
+          "collectorCommandOrdinal": 1,
+          "oracleBuildCommandOrdinal": 0,
+          "oracleExecutable": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+          "oracleDecisionFraming": "IEBC01C7_ORACLE_V1"
+        }
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle.json",
+          "sha256": "67915921622c404f7414556f73f4cb0680ed8af90c0cbc74cf9fc36286276138"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/producer.json",
+          "sha256": "8ab24f196ce8662e4b0d692d5c5062c209af2190842a9db5c70da43961a7d314"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/comparator.json",
+          "sha256": "44fd719db046f1f17bb363d81bc67ff450f484e484e9e1b5d1d09e19b73a8f7d"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/negatives.json",
+          "sha256": "af807615ac42183206cb92d4a5c6965bafb98ce7ae2397a23c0337296b474738"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/producer-collector.json",
+          "sha256": "e0334ee01358d8d69529f5f65e5906b45440bd148ed9f254d7717353873a9685"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/summary.json",
+          "sha256": "512e880258afcbd27ad359c201d705df6bcefd4a4447d6eb3b026e75178c51d8"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "ADVERSE",
+      "required": true,
+      "status": "PASS",
+      "commands": [
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/iebc01c9c2.adverse.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2026-12-31T17:47:14.575Z",
+          "finishedAt": "2026-12-31T17:47:20.969Z",
+          "durationMs": 6394,
+          "stdoutSha256": "e939aec32e802b58672b34abb5726cc5282e1cce58d8620126a05503d949bca4",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        }
+      ],
+      "executionCount": 1,
+      "expected": {
+        "variants": 3,
+        "failedTests": 0,
+        "commands": 1
+      },
+      "actual": {
+        "variants": [
+          "P-M06a",
+          "P-M06b",
+          "P-M06c"
+        ],
+        "variantRows": [
+          {
+            "variant": "P-M06a",
+            "rejected": true,
+            "canonicalUnchanged": true,
+            "mutantSha256": "6627c567f6b96d47562f88e93c7fc3781f993fedd209d76cfb1c8d80079f11b7",
+            "oracleDecision": "inventoryKnown=true|evictionSucceeded=true|entries=1|verifiedSum=13010912|exact=false"
+          },
+          {
+            "variant": "P-M06b",
+            "rejected": true,
+            "canonicalUnchanged": true,
+            "mutantSha256": "bb9db2ec1726bec63895630a3855e951de7126d2413d9ac3bc3da79476fe0990",
+            "oracleDecision": "inventoryKnown=true|evictionSucceeded=true|entries=1|verifiedSum=0|exact=false"
+          },
+          {
+            "variant": "P-M06c",
+            "rejected": true,
+            "canonicalUnchanged": true,
+            "mutantSha256": "fc99876dd06e1f078878c6945e1f99decc70a368f0d0108165dc703adef04045",
+            "oracleDecision": "inventoryKnown=false|evictionSucceeded=true|entries=1|verifiedSum=11214|exact=false"
+          }
+        ],
+        "regenerated": true,
+        "canonicalSha256": "f89b7bba317f753e7066e298a191ab9dd617feccf280562a918d7a153196d390",
+        "testsPassed": 1,
+        "testsFailed": 0,
+        "negativesRejected": 5
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/ADVERSE/adverse.json",
+          "sha256": "8821e218c2ca0ef77baaa52e75b5b69e34a51f45ca6ca3546cfb9f994b11c619"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/ADVERSE/variants.json",
+          "sha256": "0947e7ba63e3d61c65db5abe2c7d7e7df8987fe0fdaef7b533bf63aaaa599aa9"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/ADVERSE/negatives.json",
+          "sha256": "a38b23516259421c1a4577eb8947f76557b77155967993ce7b44004e4808dd77"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/ADVERSE/summary.json",
+          "sha256": "1b07e830383c39bcd48a4698d26b2cf92be761bce41835e76dd0a07667683aab"
+        }
+      ],
+      "failureReasons": []
+    }
+  ],
+  "finalComposedQualification": {
+    "phaseId": "FINAL_COMPOSED_QUALIFICATION",
+    "status": "PASS",
+    "suppliedByUser": false,
+    "derivedFrom": [
+      "Q",
+      "F",
+      "M",
+      "X",
+      "ADVERSE"
+    ],
+    "requiredPhases": [
+      "Q",
+      "F",
+      "M",
+      "X",
+      "ADVERSE"
+    ],
+    "includedPhases": [
+      "Q",
+      "F",
+      "M",
+      "X",
+      "ADVERSE"
+    ],
+    "reasons": []
+  },
+  "preflightFailures": [],
+  "verdict": "COMPOSED_PASS",
+  "reasons": []
+}

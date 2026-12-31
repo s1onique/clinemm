@@ -243,12 +243,12 @@
       "supersedesAcceptanceId": null
     },
     {
-      "acceptanceId": "ACC-CQ03-IEBC01-C9-COMPOSED-02ff0fb767e3",
+      "acceptanceId": "ACC-CQ03-IEBC01-C9-COMPOSED-2869d5bd798e",
       "subjectId": "iebc01.c9.composed",
       "qualificationScope": "IEBC01_C9_COMPOSED_SOURCE_QUALIFICATION",
       "requestedScope": "IEBC01_C9_COMPOSED_SOURCE_QUALIFICATION",
-      "receiptPath": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C2-EXECUTABLE-CORRESPONDENCE-INTEGRITY-AND-NATIVE-CURRENT-CLOSURE-01/invocation-d837fa39c742/campaign-receipt.json",
-      "receiptSha256": "b56441cfbb45dbbcd19499b1a7add5b2869e021ec14c00d6398aa6e4da1c8673",
+      "receiptPath": ".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/campaign-receipt.json",
+      "receiptSha256": "0ae6a3f8fafa6cb94f07800b186797d9965b95273119d3204d1b00e11b10d5ad",
       "requiredScopes": [
         "Q",
         "F",
@@ -257,12 +257,12 @@
         "ADVERSE",
         "FINAL_COMPOSED_QUALIFICATION"
       ],
-      "inputFingerprint": "0b6f56a2227948647737e06051f681f414c8b65cb7753238aaece59c9d83ee3f",
+      "inputFingerprint": "c94a1f1f62f379fb2296feddbaf4be6aeda5eb4ec94d191c3ff0b260fac09af7",
       "acceptanceState": "ACCEPTED",
       "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
-      "qualifiedSubjectCommit": "d837fa39c7428b348c4e84f2b8399ae55da72e5e",
-      "qualifiedSubjectTree": "7baf065226f5aed3c1077ae103508301a2693bfd",
-      "supersedesAcceptanceId": null
+      "qualifiedSubjectCommit": "b432d34a0d05772ac8b0c38791c02b50da896232",
+      "qualifiedSubjectTree": "09aac68482b3a78e2f7c318d77dc95ba476b5fbb",
+      "supersedesAcceptanceId": "ACC-CQ03-IEBC01-C9-COMPOSED-02ff0fb767e3"
     }
   ]
 }

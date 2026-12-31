@@ -1,0 +1,16 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.10 [39m[90m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode[39m
+
+ [32m✓[39m src/sdk/__tests__/automatic-incident-capture-export01.aice01.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1164[2mms[22m[39m
+     [33m[2m✓[22m[39m G5/G6 — the REAL manager's registration, attempts and exhaustion are recoverable [33m 316[2mms[22m[39m
+     [33m[2m✓[22m[39m G5 — a resolved reconciliation records the fresh `gone` and the restored terminal class [33m 312[2mms[22m[39m
+     [33m[2m✓[22m[39m G18 — the diagnostic being OFF produces ZERO state-semantic delta [33m 526[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 20:45:56
+[2m   Duration [22m 5.61s[2m (transform 3.18s, setup 3.56s, import 790ms, tests 1.16s, environment 0ms)[22m
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.

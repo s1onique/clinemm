@@ -1,0 +1,18 @@
+{
+  "oracleRows": 27,
+  "producerRows": 27,
+  "compared": 27,
+  "oracleRawRows": 27,
+  "producerRawRows": 27,
+  "oracleOnly": 0,
+  "negativesRejected": 6,
+  "executionBinding": {
+    "collectorArtifact": "producer-collector.json",
+    "collectorArtifactSha256": "e0334ee01358d8d69529f5f65e5906b45440bd148ed9f254d7717353873a9685",
+    "collectorArtifactSha256AtSeal": "e0334ee01358d8d69529f5f65e5906b45440bd148ed9f254d7717353873a9685",
+    "collectorCommandOrdinal": 1,
+    "oracleBuildCommandOrdinal": 0,
+    "oracleExecutable": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/oracle-build/oracle-py",
+    "oracleDecisionFraming": "IEBC01C7_ORACLE_V1"
+  }
+}

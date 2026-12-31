@@ -1,0 +1,47 @@
+{
+  "schema": "iebc01c8.f04identity-observations.v1",
+  "boundKeys": 2,
+  "agreedCount": 2,
+  "rows": [
+    {
+      "scenario": "F04-P0-2b-foreign-identity",
+      "argv": [
+        "F04V",
+        "1",
+        "1",
+        "11721",
+        "1",
+        "2",
+        "1",
+        "11721",
+        "1"
+      ],
+      "argvSha256": "fd48fe53b1dcfecc7a8d8ad7ef9a7ce602ef7c7b5c811d594d0d9615e91b916c",
+      "oracleDecision": "verdict=UNVERIFIABLE",
+      "oracleSha256": "c7953ac69388fe21ebd10324794fac038f972fcd61423c5c221bf20d40594143",
+      "seamOutcome": "verdict=UNVERIFIABLE",
+      "seamSha256": "c7953ac69388fe21ebd10324794fac038f972fcd61423c5c221bf20d40594143",
+      "agreed": true
+    },
+    {
+      "scenario": "F04-P0-2c-older-revision",
+      "argv": [
+        "F04V",
+        "1",
+        "1",
+        "11721",
+        "1",
+        "1",
+        "0",
+        "11721",
+        "1"
+      ],
+      "argvSha256": "c03a406b2bd5587b425c7262e753786def8da35a13115388a4542ec98066ebf4",
+      "oracleDecision": "verdict=UNVERIFIABLE",
+      "oracleSha256": "c7953ac69388fe21ebd10324794fac038f972fcd61423c5c221bf20d40594143",
+      "seamOutcome": "verdict=UNVERIFIABLE",
+      "seamSha256": "c7953ac69388fe21ebd10324794fac038f972fcd61423c5c221bf20d40594143",
+      "agreed": true
+    }
+  ]
+}

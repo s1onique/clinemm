@@ -1,0 +1,12 @@
+{
+  "modelVerified": 54,
+  "modelErrors": 0,
+  "modelImportVerified": 42,
+  "modelImportErrors": 0,
+  "harnessC6Verified": 2,
+  "harnessC6Errors": 0,
+  "harnessC7Verified": 11,
+  "harnessC7Errors": 0,
+  "auditFindings": 0,
+  "oracleBuilt": true
+}
