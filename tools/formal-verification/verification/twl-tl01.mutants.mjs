@@ -20,8 +20,8 @@ const MUTANTS = [
 		id: "TL01-M01",
 		property: "F01",
 		fault: "fresh required without a lawful route admitted (admission decision itself)",
-		find: "  if o == Fresh && r == Required && !RouteEstablishable(f)",
-		replace: "  if false && o == Fresh && r == Required && !RouteEstablishable(f)",
+		find: "  if o == Fresh && r == Required && !RouteEstablishable(r, f)",
+		replace: "  if false && o == Fresh && r == Required && !RouteEstablishable(r, f)",
 	},
 	{
 		id: "TL01-M02",
@@ -34,8 +34,8 @@ const MUTANTS = [
 		id: "TL01-M03",
 		property: "F03",
 		fault: "executor registration alone establishes the route",
-		find: "function RouteEstablishable(f: RouteFacts): bool {\n  f.executorPresent && f.workspaceAuthorized &&\n    (f.demonstrationAuthorized || f.localContractAuthorized)\n}",
-		replace: "function RouteEstablishable(f: RouteFacts): bool {\n  f.executorPresent\n}",
+		find: "function RouteEstablishable(r: Requirement, f: RouteFacts): bool {\n  f.executorPresent && f.workspaceAuthorized &&\n    ((r == Required && f.demonstrationAuthorized) || f.localContractAuthorized)\n}",
+		replace: "function RouteEstablishable(r: Requirement, f: RouteFacts): bool {\n  f.executorPresent\n}",
 	},
 	{
 		id: "TL01-M04",

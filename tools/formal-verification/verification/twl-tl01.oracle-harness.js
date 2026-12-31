@@ -1351,6 +1351,102 @@ let _module = (function() {
       process.stdout.write(_dafny.toString(_3_count));
       process.stdout.write((_dafny.Seq.UnicodeFromString("\n")).toVerbatimString(false));
       process.stdout.write((_dafny.Seq.UnicodeFromString("TL01_ROWS_END\n")).toVerbatimString(false));
+      _module.__default.AdmissionRows();
+      return;
+    }
+    static OccTag(o) {
+      let _source0 = o;
+      {
+        if (_source0.is_Fresh) {
+          return _dafny.Seq.UnicodeFromString("fresh");
+        }
+      }
+      {
+        return _dafny.Seq.UnicodeFromString("restore");
+      }
+    };
+    static AdmissionTag(a) {
+      let _source0 = a;
+      {
+        if (_source0.is_Admitted) {
+          return _dafny.Seq.UnicodeFromString("admitted");
+        }
+      }
+      {
+        return _dafny.Seq.UnicodeFromString("refused_fresh_unroutable");
+      }
+    };
+    static StageTag(s) {
+      let _source0 = s;
+      {
+        if (_source0.is_RefusedBeforeDispatch) {
+          return _dafny.Seq.UnicodeFromString("refused_before_dispatch");
+        }
+      }
+      {
+        return _dafny.Seq.UnicodeFromString("dispatched");
+      }
+    };
+    static AdmissionRowKey(o, r, f) {
+      return _dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.UnicodeFromString("occ="), _module.__default.OccTag(o)), _dafny.Seq.UnicodeFromString(";req=")), _module.__default.ReqTag(r)), _dafny.Seq.UnicodeFromString(";exec=")), _module.__default.BoolTag((f).dtor_executorPresent)), _dafny.Seq.UnicodeFromString(";ws=")), _module.__default.BoolTag((f).dtor_workspaceAuthorized)), _dafny.Seq.UnicodeFromString(";demo=")), _module.__default.BoolTag((f).dtor_demonstrationAuthorized)), _dafny.Seq.UnicodeFromString(";local=")), _module.__default.BoolTag((f).dtor_localContractAuthorized));
+    };
+    static AdmissionReason(o, r, f) {
+      if (_dafny.areEqual(_module.__default.Admit(o, r, f), _module.Admission.create_RefusedFreshUnroutable())) {
+        return _module.__default.FreshUnroutableReason;
+      } else {
+        return _dafny.Seq.UnicodeFromString("");
+      }
+    };
+    static AdmissionRows() {
+      let _0_bools;
+      _0_bools = _dafny.Seq.of(false, true);
+      let _1_occs;
+      _1_occs = _dafny.Seq.of(_module.Occurrence.create_Fresh(), _module.Occurrence.create_Restore());
+      let _2_reqs;
+      _2_reqs = _dafny.Seq.of(_module.Requirement.create_Required(), _module.Requirement.create_NotRequired());
+      let _3_count;
+      _3_count = _dafny.ZERO;
+      process.stdout.write((_dafny.Seq.UnicodeFromString("TL01C2_ROWS_BEGIN\n")).toVerbatimString(false));
+      let _hi0 = new BigNumber((_1_occs).length);
+      for (let _4_a = _dafny.ZERO; _4_a.isLessThan(_hi0); _4_a = _4_a.plus(_dafny.ONE)) {
+        let _hi1 = new BigNumber((_2_reqs).length);
+        for (let _5_b = _dafny.ZERO; _5_b.isLessThan(_hi1); _5_b = _5_b.plus(_dafny.ONE)) {
+          let _hi2 = new BigNumber((_0_bools).length);
+          for (let _6_c = _dafny.ZERO; _6_c.isLessThan(_hi2); _6_c = _6_c.plus(_dafny.ONE)) {
+            let _hi3 = new BigNumber((_0_bools).length);
+            for (let _7_d = _dafny.ZERO; _7_d.isLessThan(_hi3); _7_d = _7_d.plus(_dafny.ONE)) {
+              let _hi4 = new BigNumber((_0_bools).length);
+              for (let _8_e = _dafny.ZERO; _8_e.isLessThan(_hi4); _8_e = _8_e.plus(_dafny.ONE)) {
+                let _hi5 = new BigNumber((_0_bools).length);
+                for (let _9_g = _dafny.ZERO; _9_g.isLessThan(_hi5); _9_g = _9_g.plus(_dafny.ONE)) {
+                  let _10_f;
+                  _10_f = _module.RouteFacts.create_RouteFacts((_0_bools)[_6_c], (_0_bools)[_7_d], (_0_bools)[_8_e], (_0_bools)[_9_g]);
+                  let _11_adm;
+                  _11_adm = _module.__default.Admit((_1_occs)[_4_a], (_2_reqs)[_5_b], _10_f);
+                  process.stdout.write((_dafny.Seq.UnicodeFromString("TL01C2|")).toVerbatimString(false));
+                  process.stdout.write((_module.__default.AdmissionRowKey((_1_occs)[_4_a], (_2_reqs)[_5_b], _10_f)).toVerbatimString(false));
+                  process.stdout.write((_dafny.Seq.UnicodeFromString("|route=")).toVerbatimString(false));
+                  process.stdout.write((_module.__default.BoolTag(_module.__default.RouteEstablishable((_2_reqs)[_5_b], _10_f))).toVerbatimString(false));
+                  process.stdout.write((_dafny.Seq.UnicodeFromString("|admission=")).toVerbatimString(false));
+                  process.stdout.write((_module.__default.AdmissionTag(_11_adm)).toVerbatimString(false));
+                  process.stdout.write((_dafny.Seq.UnicodeFromString("|stage=")).toVerbatimString(false));
+                  process.stdout.write((_module.__default.StageTag(_module.__default.StageAfter((_1_occs)[_4_a], (_2_reqs)[_5_b], _10_f))).toVerbatimString(false));
+                  process.stdout.write((_dafny.Seq.UnicodeFromString("|reason=")).toVerbatimString(false));
+                  process.stdout.write((_module.__default.AdmissionReason((_1_occs)[_4_a], (_2_reqs)[_5_b], _10_f)).toVerbatimString(false));
+                  process.stdout.write((_dafny.Seq.UnicodeFromString("|requirement_after=")).toVerbatimString(false));
+                  process.stdout.write((_module.__default.ReqTag(_module.__default.RequirementAfter((_2_reqs)[_5_b], _11_adm))).toVerbatimString(false));
+                  process.stdout.write((_dafny.Seq.UnicodeFromString("\n")).toVerbatimString(false));
+                  _3_count = (_3_count).plus(_dafny.ONE);
+                }
+              }
+            }
+          }
+        }
+      }
+      process.stdout.write((_dafny.Seq.UnicodeFromString("TL01C2_TOTAL=")).toVerbatimString(false));
+      process.stdout.write(_dafny.toString(_3_count));
+      process.stdout.write((_dafny.Seq.UnicodeFromString("\n")).toVerbatimString(false));
+      process.stdout.write((_dafny.Seq.UnicodeFromString("TL01C2_ROWS_END\n")).toVerbatimString(false));
       return;
     }
     static Observe(w) {
@@ -1540,8 +1636,31 @@ let _module = (function() {
     static DecideWithTelemetry(w, t) {
       return _module.__default.Decide(w);
     };
+    static RouteEstablishable(r, f) {
+      return (((f).dtor_executorPresent) && ((f).dtor_workspaceAuthorized)) && (((_dafny.areEqual(r, _module.Requirement.create_Required())) && ((f).dtor_demonstrationAuthorized)) || ((f).dtor_localContractAuthorized));
+    };
+    static Admit(o, r, f) {
+      if (((_dafny.areEqual(o, _module.Occurrence.create_Fresh())) && (_dafny.areEqual(r, _module.Requirement.create_Required()))) && (!(_module.__default.RouteEstablishable(r, f)))) {
+        return _module.Admission.create_RefusedFreshUnroutable();
+      } else {
+        return _module.Admission.create_Admitted();
+      }
+    };
+    static RequirementAfter(r, a) {
+      return r;
+    };
+    static StageAfter(o, r, f) {
+      if (_dafny.areEqual(_module.__default.Admit(o, r, f), _module.Admission.create_RefusedFreshUnroutable())) {
+        return _module.AdmissionStage.create_RefusedBeforeDispatch();
+      } else {
+        return _module.AdmissionStage.create_Dispatched();
+      }
+    };
     static get DeadEndReason() {
       return _dafny.Seq.UnicodeFromString("twl_qualification_unproven:executable_qualification_unproven");
+    };
+    static get FreshUnroutableReason() {
+      return _dafny.Seq.UnicodeFromString("executable_qualification_required_without_applicable_authorized_route");
     };
   };
 
@@ -2166,6 +2285,210 @@ let _module = (function() {
       return class {
         static get Default() {
           return Telemetry.Default();
+        }
+      };
+    }
+  }
+
+  $module.Occurrence = class Occurrence {
+    constructor(tag) {
+      this.$tag = tag;
+    }
+    static create_Fresh() {
+      let $dt = new Occurrence(0);
+      return $dt;
+    }
+    static create_Restore() {
+      let $dt = new Occurrence(1);
+      return $dt;
+    }
+    get is_Fresh() { return this.$tag === 0; }
+    get is_Restore() { return this.$tag === 1; }
+    static get AllSingletonConstructors() {
+      return this.AllSingletonConstructors_();
+    }
+    static *AllSingletonConstructors_() {
+      yield Occurrence.create_Fresh();
+      yield Occurrence.create_Restore();
+    }
+    toString() {
+      if (this.$tag === 0) {
+        return "Occurrence.Fresh";
+      } else if (this.$tag === 1) {
+        return "Occurrence.Restore";
+      } else  {
+        return "<unexpected>";
+      }
+    }
+    equals(other) {
+      if (this === other) {
+        return true;
+      } else if (this.$tag === 0) {
+        return other.$tag === 0;
+      } else if (this.$tag === 1) {
+        return other.$tag === 1;
+      } else  {
+        return false; // unexpected
+      }
+    }
+    static Default() {
+      return _module.Occurrence.create_Fresh();
+    }
+    static Rtd() {
+      return class {
+        static get Default() {
+          return Occurrence.Default();
+        }
+      };
+    }
+  }
+
+  $module.RouteFacts = class RouteFacts {
+    constructor(tag) {
+      this.$tag = tag;
+    }
+    static create_RouteFacts(executorPresent, workspaceAuthorized, demonstrationAuthorized, localContractAuthorized) {
+      let $dt = new RouteFacts(0);
+      $dt.executorPresent = executorPresent;
+      $dt.workspaceAuthorized = workspaceAuthorized;
+      $dt.demonstrationAuthorized = demonstrationAuthorized;
+      $dt.localContractAuthorized = localContractAuthorized;
+      return $dt;
+    }
+    get is_RouteFacts() { return this.$tag === 0; }
+    get dtor_executorPresent() { return this.executorPresent; }
+    get dtor_workspaceAuthorized() { return this.workspaceAuthorized; }
+    get dtor_demonstrationAuthorized() { return this.demonstrationAuthorized; }
+    get dtor_localContractAuthorized() { return this.localContractAuthorized; }
+    toString() {
+      if (this.$tag === 0) {
+        return "RouteFacts.RouteFacts" + "(" + _dafny.toString(this.executorPresent) + ", " + _dafny.toString(this.workspaceAuthorized) + ", " + _dafny.toString(this.demonstrationAuthorized) + ", " + _dafny.toString(this.localContractAuthorized) + ")";
+      } else  {
+        return "<unexpected>";
+      }
+    }
+    equals(other) {
+      if (this === other) {
+        return true;
+      } else if (this.$tag === 0) {
+        return other.$tag === 0 && this.executorPresent === other.executorPresent && this.workspaceAuthorized === other.workspaceAuthorized && this.demonstrationAuthorized === other.demonstrationAuthorized && this.localContractAuthorized === other.localContractAuthorized;
+      } else  {
+        return false; // unexpected
+      }
+    }
+    static Default() {
+      return _module.RouteFacts.create_RouteFacts(false, false, false, false);
+    }
+    static Rtd() {
+      return class {
+        static get Default() {
+          return RouteFacts.Default();
+        }
+      };
+    }
+  }
+
+  $module.Admission = class Admission {
+    constructor(tag) {
+      this.$tag = tag;
+    }
+    static create_Admitted() {
+      let $dt = new Admission(0);
+      return $dt;
+    }
+    static create_RefusedFreshUnroutable() {
+      let $dt = new Admission(1);
+      return $dt;
+    }
+    get is_Admitted() { return this.$tag === 0; }
+    get is_RefusedFreshUnroutable() { return this.$tag === 1; }
+    static get AllSingletonConstructors() {
+      return this.AllSingletonConstructors_();
+    }
+    static *AllSingletonConstructors_() {
+      yield Admission.create_Admitted();
+      yield Admission.create_RefusedFreshUnroutable();
+    }
+    toString() {
+      if (this.$tag === 0) {
+        return "Admission.Admitted";
+      } else if (this.$tag === 1) {
+        return "Admission.RefusedFreshUnroutable";
+      } else  {
+        return "<unexpected>";
+      }
+    }
+    equals(other) {
+      if (this === other) {
+        return true;
+      } else if (this.$tag === 0) {
+        return other.$tag === 0;
+      } else if (this.$tag === 1) {
+        return other.$tag === 1;
+      } else  {
+        return false; // unexpected
+      }
+    }
+    static Default() {
+      return _module.Admission.create_Admitted();
+    }
+    static Rtd() {
+      return class {
+        static get Default() {
+          return Admission.Default();
+        }
+      };
+    }
+  }
+
+  $module.AdmissionStage = class AdmissionStage {
+    constructor(tag) {
+      this.$tag = tag;
+    }
+    static create_RefusedBeforeDispatch() {
+      let $dt = new AdmissionStage(0);
+      return $dt;
+    }
+    static create_Dispatched() {
+      let $dt = new AdmissionStage(1);
+      return $dt;
+    }
+    get is_RefusedBeforeDispatch() { return this.$tag === 0; }
+    get is_Dispatched() { return this.$tag === 1; }
+    static get AllSingletonConstructors() {
+      return this.AllSingletonConstructors_();
+    }
+    static *AllSingletonConstructors_() {
+      yield AdmissionStage.create_RefusedBeforeDispatch();
+      yield AdmissionStage.create_Dispatched();
+    }
+    toString() {
+      if (this.$tag === 0) {
+        return "AdmissionStage.RefusedBeforeDispatch";
+      } else if (this.$tag === 1) {
+        return "AdmissionStage.Dispatched";
+      } else  {
+        return "<unexpected>";
+      }
+    }
+    equals(other) {
+      if (this === other) {
+        return true;
+      } else if (this.$tag === 0) {
+        return other.$tag === 0;
+      } else if (this.$tag === 1) {
+        return other.$tag === 1;
+      } else  {
+        return false; // unexpected
+      }
+    }
+    static Default() {
+      return _module.AdmissionStage.create_RefusedBeforeDispatch();
+    }
+    static Rtd() {
+      return class {
+        static get Default() {
+          return AdmissionStage.Default();
         }
       };
     }

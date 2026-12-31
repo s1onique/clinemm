@@ -135,7 +135,7 @@ method AdmissionRows() {
               var f := RouteFacts(bools[c], bools[d], bools[e], bools[g]);
               var adm := Admit(occs[a], reqs[b], f);
               print "TL01C2|", AdmissionRowKey(occs[a], reqs[b], f),
-                "|route=", BoolTag(RouteEstablishable(f)),
+                "|route=", BoolTag(RouteEstablishable(reqs[b], f)),
                 "|admission=", AdmissionTag(adm),
                 "|stage=", StageTag(StageAfter(occs[a], reqs[b], f)),
                 "|reason=", AdmissionReason(occs[a], reqs[b], f),

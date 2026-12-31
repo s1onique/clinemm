@@ -545,9 +545,367 @@ function runControls(oracleText: string, producerText: string): ControlResult[] 
 	return out
 }
 
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-TWL-TL01-C2 (W3) — ADMISSION-DOMAIN CORRESPONDENCE.
+//
+// The compiled oracle enumerates the fresh/restore admission domain
+// (occurrence x requirement x executor x workspace x demonstration x local
+// contract = 64 keys). This comparator INDEPENDENTLY derives that domain and
+// its reachable part from the key algebra alone (never from a stream), decodes
+// the closed vocabularies, requires exact key uniqueness, and compares every
+// safety-relevant column (route, admission, stage, reason, requirement_after).
+// ---------------------------------------------------------------------------
+const ADM_O_PREFIX = "TL01C2|"
+const ADM_P_PREFIX = "TL01C2P|"
+const ADM_O_BEGIN = "TL01C2_ROWS_BEGIN"
+const ADM_O_END = "TL01C2_ROWS_END"
+const ADM_O_TOTAL = "TL01C2_TOTAL="
+const ADM_P_BEGIN = "TL01C2P_ROWS_BEGIN"
+const ADM_P_END = "TL01C2P_ROWS_END"
+const ADM_P_TOTAL = "TL01C2P_TOTAL="
+const OCC_VALUES = ["fresh", "restore"] as const
+const ADMISSION_VALUES = new Set(["admitted", "refused_fresh_unroutable"])
+const STAGE_VALUES = new Set(["dispatched", "refused_before_dispatch"])
+const REFUSAL_REASON = "executable_qualification_required_without_applicable_authorized_route"
+
+type AdmRow = {
+	readonly key: string
+	readonly fields: Record<string, string>
+}
+
+function admKeyOf(occ: string, req: string, exec: string, ws: string, demo: string, local: string): string {
+	return `occ=${occ};req=${req};exec=${exec};ws=${ws};demo=${demo};local=${local}`
+}
+
+/**
+ * DECLARED PRODUCTION-UNREACHABLE ADMISSION PARTITION.
+ *
+ * A RESTORED occurrence claiming no executor (`exec=false`) or no authorized
+ * workspace (`ws=false`) while declaring a host-authorized LOCAL contract is
+ * not producible by the real host: the host always registers the incumbent
+ * executor for a started session, and the lawful first occurrence of a restored
+ * session had an executor and a workspace root — `disposeTaskWorkLedgerBinding`
+ * (session-host.ts:4240-4335) releases demonstrations (4260) and local
+ * contracts (4320) but NOT qualificationExecutors/qualificationWorkspaceRoots,
+ * so the registration survives the same-process re-attach.
+ * The model predicts route=false for these keys; the producer records
+ * route=true. They are NOT dropped: both streams must contain them, and the
+ * divergence must be EXACTLY that one column with exactly those two values.
+ */
+function admDeclaredDivergent(occ: string, exec: string, ws: string, local: string): boolean {
+	return occ === "restore" && local === "true" && (exec === "false" || ws === "false")
+}
+
+function buildAdmissionDomain(): { domain: Set<string>; reachable: Set<string>; divergent: Set<string> } {
+	const domain = new Set<string>()
+	const reachable = new Set<string>()
+	const divergent = new Set<string>()
+	for (const occ of OCC_VALUES) {
+		for (const req of REQ_VALUES) {
+			for (const exec of BOOL_VALUES) {
+				for (const ws of BOOL_VALUES) {
+					for (const demo of BOOL_VALUES) {
+						for (const local of BOOL_VALUES) {
+							const key = admKeyOf(occ, req, exec, ws, demo, local)
+							domain.add(key)
+							if (admDeclaredDivergent(occ, exec, ws, local)) divergent.add(key)
+							else reachable.add(key)
+						}
+					}
+				}
+			}
+		}
+	}
+	return { domain, reachable, divergent }
+}
+
+interface AdmParsed {
+	readonly rows: AdmRow[]
+	readonly beginCount: number
+	readonly endCount: number
+	readonly total: number | null
+	readonly malformed: string[]
+}
+
+function parseAdmissionStream(
+	text: string,
+	prefix: string,
+	begin: string,
+	end: string,
+	totalPrefix: string,
+): AdmParsed {
+	const rows: AdmRow[] = []
+	const malformed: string[] = []
+	let beginCount = 0
+	let endCount = 0
+	let total: number | null = null
+	for (const raw of text.split("\n")) {
+		const line = raw.trim()
+		if (line === begin) {
+			beginCount += 1
+			continue
+		}
+		if (line === end) {
+			endCount += 1
+			continue
+		}
+		if (line.startsWith(totalPrefix)) {
+			total = Number(line.slice(totalPrefix.length))
+			continue
+		}
+		if (!line.startsWith(prefix)) continue
+		const parts = line.split("|")
+		// PREFIX|key|route|admission|stage|reason|requirement_after = 7 parts
+		if (parts.length !== 7) {
+			malformed.push(`field-count(${parts.length}) ${line}`)
+			continue
+		}
+		const key = parts[1]
+		const fields: Record<string, string> = {}
+		for (let i = 2; i < 7; i += 1) {
+			const f = parts[i]
+			const eq = f.indexOf("=")
+			if (eq <= 0) {
+				malformed.push(`field-shape ${line}`)
+				continue
+			}
+			fields[f.slice(0, eq)] = f.slice(eq + 1)
+		}
+		const want = ["route", "admission", "stage", "reason", "requirement_after"]
+		if (want.some((n) => fields[n] === undefined)) {
+			malformed.push(`field-missing ${line}`)
+			continue
+		}
+		if (!ADMISSION_VALUES.has(fields.admission)) malformed.push(`vocabulary admission=${fields.admission} ${line}`)
+		if (!STAGE_VALUES.has(fields.stage)) malformed.push(`vocabulary stage=${fields.stage} ${line}`)
+		rows.push({ key, fields })
+	}
+	return { rows, beginCount, endCount, total, malformed }
+}
+
+interface AdmissionResult {
+	readonly ok: boolean
+	readonly domain: number
+	readonly reachable: number
+	readonly declaredDivergent: number
+	readonly comparedRows: number
+	readonly mismatches: Array<{ key: string; field: string; oracle: string; producer: string }>
+	readonly oracleStructural: string[]
+	readonly producerStructural: string[]
+	readonly oracleMissing: string[]
+	readonly oracleExtra: string[]
+	readonly producerMissing: string[]
+	readonly producerExtra: string[]
+	readonly duplicateKeys: string[]
+}
+
+function compareAdmission(oracleText: string, producerText: string): AdmissionResult {
+	const { domain, reachable, divergent } = buildAdmissionDomain()
+	const o = parseAdmissionStream(oracleText, ADM_O_PREFIX, ADM_O_BEGIN, ADM_O_END, ADM_O_TOTAL)
+	const p = parseAdmissionStream(producerText, ADM_P_PREFIX, ADM_P_BEGIN, ADM_P_END, ADM_P_TOTAL)
+	const oracleStructural: string[] = []
+	const producerStructural: string[] = []
+	if (o.beginCount !== 1 || o.endCount !== 1) oracleStructural.push(`markers(begin=${o.beginCount},end=${o.endCount})`)
+	if (p.beginCount !== 1 || p.endCount !== 1) producerStructural.push(`markers(begin=${p.beginCount},end=${p.endCount})`)
+	if (o.total !== o.rows.length) oracleStructural.push(`total(${o.total})!=rows(${o.rows.length})`)
+	if (p.total !== p.rows.length) producerStructural.push(`total(${p.total})!=rows(${p.rows.length})`)
+	if (o.rows.length !== domain.size) oracleStructural.push(`denominator(${o.rows.length})!=domain(${domain.size})`)
+	if (p.rows.length !== domain.size) producerStructural.push(`denominator(${p.rows.length})!=domain(${domain.size})`)
+	oracleStructural.push(...o.malformed)
+	producerStructural.push(...p.malformed)
+	// SAFETY CONSISTENCY on the oracle (model) side: a refusal MUST be a
+	// before-dispatch stop with the exact typed reason and the conserved
+	// requirement; an admitted row MUST carry no refusal reason.
+	for (const r of o.rows) {
+		if (r.fields.admission === "refused_fresh_unroutable") {
+			if (r.fields.stage !== "refused_before_dispatch") oracleStructural.push(`refusal-stage ${r.key}`)
+			if (r.fields.reason !== REFUSAL_REASON) oracleStructural.push(`refusal-reason ${r.key}=${r.fields.reason}`)
+			if (r.fields.requirement_after !== "required") oracleStructural.push(`refusal-requirement ${r.key}`)
+		} else if (r.fields.reason !== "") {
+			oracleStructural.push(`admitted-with-reason ${r.key}=${r.fields.reason}`)
+		}
+	}
+	const oMap = new Map<string, Record<string, string>>()
+	const pMap = new Map<string, Record<string, string>>()
+	const duplicateKeys: string[] = []
+	for (const r of o.rows) {
+		if (oMap.has(r.key)) duplicateKeys.push(`oracle:${r.key}`)
+		else oMap.set(r.key, r.fields)
+	}
+	for (const r of p.rows) {
+		if (pMap.has(r.key)) duplicateKeys.push(`producer:${r.key}`)
+		else pMap.set(r.key, r.fields)
+	}
+	const sortedDomain = [...domain].sort()
+	const oracleMissing = sortedDomain.filter((k) => !oMap.has(k))
+	const oracleExtra = [...oMap.keys()].filter((k) => !domain.has(k)).sort()
+	const producerMissing = sortedDomain.filter((k) => !pMap.has(k))
+	const producerExtra = [...pMap.keys()].filter((k) => !domain.has(k)).sort()
+	const columns = ["route", "admission", "stage", "reason", "requirement_after"]
+	const mismatches: Array<{ key: string; field: string; oracle: string; producer: string }> = []
+	let comparedRows = 0
+	for (const key of sortedDomain) {
+		const or = oMap.get(key)
+		const pr = pMap.get(key)
+		if (!or || !pr) continue
+		comparedRows += 1
+		if (reachable.has(key)) {
+			for (const col of columns) {
+				if (or[col] !== pr[col]) mismatches.push({ key, field: col, oracle: or[col], producer: pr[col] })
+			}
+		} else if (divergent.has(key)) {
+			// The DECLARED divergence is EXACTLY: oracle route=false, producer
+			// route=true (the surviving host-scoped registration). Every other
+			// column must still agree, and no other route pair is accepted.
+			for (const col of columns) {
+				if (col === "route") {
+					if (!(or.route === "false" && pr.route === "true")) {
+						mismatches.push({ key, field: "route(declared-divergence)", oracle: or.route, producer: pr.route })
+					}
+				} else if (or[col] !== pr[col]) {
+					mismatches.push({ key, field: col, oracle: or[col], producer: pr[col] })
+				}
+			}
+		}
+	}
+	const ok =
+		mismatches.length === 0 &&
+		oracleStructural.length === 0 &&
+		producerStructural.length === 0 &&
+		duplicateKeys.length === 0 &&
+		oracleMissing.length === 0 &&
+		oracleExtra.length === 0 &&
+		producerMissing.length === 0 &&
+		producerExtra.length === 0
+	return {
+		ok,
+		domain: domain.size,
+		reachable: reachable.size,
+		declaredDivergent: divergent.size,
+		comparedRows,
+		mismatches,
+		oracleStructural,
+		producerStructural,
+		oracleMissing,
+		oracleExtra,
+		producerMissing,
+		producerExtra,
+		duplicateKeys,
+	}
+}
+
+function admEditLine(text: string, prefix: string, key: string, fn: (line: string) => string): string {
+	return text
+		.split("\n")
+		.map((l) => (l.startsWith(`${prefix}${key}|`) ? fn(l) : l))
+		.join("\n")
+}
+
+function runAdmissionControls(
+	oracleText: string,
+	producerText: string,
+): Array<{ id: string; rejected: boolean; detail: string }> {
+	const { reachable, divergent } = buildAdmissionDomain()
+	const p = parseAdmissionStream(producerText, ADM_P_PREFIX, ADM_P_BEGIN, ADM_P_END, ADM_P_TOTAL)
+	const reachKey = p.rows.map((r) => r.key).find((k) => reachable.has(k))
+	const divKey = p.rows.map((r) => r.key).find((k) => divergent.has(k))
+	const reachFields = reachKey ? p.rows.find((r) => r.key === reachKey)?.fields : undefined
+	const out: Array<{ id: string; rejected: boolean; detail: string }> = []
+	const ctl = (id: string, oracle: string, producer: string, detail: string) =>
+		out.push({ id, rejected: !compareAdmission(oracle, producer).ok, detail })
+	if (!reachKey || !divKey || !reachFields) return out
+	const reachLine = producerText.split("\n").find((l) => l.startsWith(`${ADM_P_PREFIX}${reachKey}|`)) ?? ""
+	// ADM-C01 duplicate key
+	ctl("ADM-C01-duplicate-key", oracleText, producerText.replace(reachLine, `${reachLine}\n${reachLine}`), `duplicate ${reachKey}`)
+	// ADM-C02 missing key
+	ctl(
+		"ADM-C02-missing-key",
+		oracleText,
+		producerText
+			.split("\n")
+			.filter((l) => l !== reachLine)
+			.join("\n"),
+		`drop ${reachKey}`,
+	)
+	// ADM-C03 extra unknown key
+	ctl(
+		"ADM-C03-extra-key",
+		oracleText,
+		producerText.replace(
+			ADM_P_END,
+			`${ADM_P_PREFIX}occ=fresh;req=required;exec=true;ws=true;demo=true;local=true;extra=x|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=required\n${ADM_P_END}`,
+		),
+		"undeclared key",
+	)
+	// ADM-C04 wrong occurrence (a reachable key reported with the other occurrence)
+	ctl(
+		"ADM-C04-wrong-occurrence",
+		oracleText,
+		producerText.replace(reachLine, reachLine.replace(/occ=(fresh|restore)/, "occ=RESTORED")),
+		`occurrence swap on ${reachKey}`,
+	)
+	// ADM-C05 output mismatch (flip the admission decision)
+	ctl(
+		"ADM-C05-output-mismatch",
+		oracleText,
+		producerText.replace(
+			reachLine,
+			reachLine.replace(
+				`admission=${reachFields.admission}`,
+				`admission=${reachFields.admission === "admitted" ? "refused_fresh_unroutable" : "admitted"}`,
+			),
+		),
+		`admission flip on ${reachKey}`,
+	)
+	// ADM-C06 wrong route fact
+	ctl(
+		"ADM-C06-wrong-route",
+		oracleText,
+		producerText.replace(
+			reachLine,
+			reachLine.replace(`route=${reachFields.route}`, `route=${reachFields.route === "true" ? "false" : "true"}`),
+		),
+		`route flip on ${reachKey}`,
+	)
+	// ADM-C07 row-count/total mismatch
+	ctl("ADM-C07-total-mismatch", oracleText, producerText.replace("TL01C2P_TOTAL=64", "TL01C2P_TOTAL=63"), "total changed")
+	// ADM-C08 wrong refusal reason (a refused row loses its exact typed reason)
+	const refused = p.rows.find((r) => r.fields.admission === "refused_fresh_unroutable")
+	if (refused) {
+		ctl(
+			"ADM-C08-wrong-refusal-reason",
+			oracleText,
+			admEditLine(producerText, ADM_P_PREFIX, refused.key, (l) => l.replace(`reason=${REFUSAL_REASON}`, "reason=")),
+			`reason cleared on ${refused.key}`,
+		)
+	}
+	// ADM-C09 tamper with a DECLARED-DIVERGENT row's non-route column
+	ctl(
+		"ADM-C09-divergent-column-tamper",
+		oracleText,
+		admEditLine(producerText, ADM_P_PREFIX, divKey, (l) =>
+			l.replace("requirement_after=required", "requirement_after=not_required"),
+		),
+		`requirement tamper on ${divKey}`,
+	)
+	// ADM-C10 oracle-side tamper (a mismatching oracle stream is rejected too)
+	ctl(
+		"ADM-C10-oracle-tamper",
+		admEditLine(oracleText, ADM_O_PREFIX, reachKey, (l) =>
+			l.replace(`route=${reachFields.route}`, `route=${reachFields.route === "true" ? "false" : "true"}`),
+		),
+		producerText,
+		`oracle route flip on ${reachKey}`,
+	)
+	return out
+}
+
 function main(): void {
 	const oraclePath = optArg("oracle") ?? "tools/formal-verification/verification/twl-tl01.oracle-rows.txt"
 	const producerPath = optArg("producer") ?? "tools/formal-verification/verification/twl-tl01.producer-rows.txt"
+	const admissionProducerPath =
+		optArg("admission-producer") ??
+		"tools/formal-verification/verification/twl-tl01.admission-rows.txt"
 	const receiptPath = optArg("receipt")
 
 	const oracleText = readFileSync(oraclePath, "utf8")
@@ -558,6 +916,16 @@ function main(): void {
 	const controlsRequired = 17
 	const controlsRejected = controls.filter((c) => c.rejected).length
 	const controlsOk = controls.length === controlsRequired && controlsRejected === controlsRequired
+
+	// C2 admission-domain stream (collected independently by the real producer).
+	const admissionProducerText = readFileSync(admissionProducerPath, "utf8")
+	const admission = compareAdmission(oracleText, admissionProducerText)
+	const admissionControls = runAdmissionControls(oracleText, admissionProducerText)
+	const admissionControlsRequired = 10
+	const admissionControlsRejected = admissionControls.filter((c) => c.rejected).length
+	const admissionControlsOk =
+		admissionControls.length === admissionControlsRequired &&
+		admissionControlsRejected === admissionControlsRequired
 
 	const summary = {
 		comparator: "twl-tl01.correspondence-check.ts",
@@ -584,12 +952,32 @@ function main(): void {
 		controlsRequired,
 		controlsRejected,
 		controls,
+		// C2 admission-domain correspondence (occurrence x requirement x 4 route facts)
+		admissionPath: admissionProducerPath,
+		admissionSha256: sha256(admissionProducerText),
+		admissionDomain: admission.domain,
+		admissionReachable: admission.reachable,
+		admissionDeclaredDivergent: admission.declaredDivergent,
+		admissionComparedRows: admission.comparedRows,
+		admissionMismatches: admission.mismatches,
+		admissionOracleStructural: admission.oracleStructural,
+		admissionProducerStructural: admission.producerStructural,
+		admissionOracleMissing: admission.oracleMissing,
+		admissionOracleExtra: admission.oracleExtra,
+		admissionProducerMissing: admission.producerMissing,
+		admissionProducerExtra: admission.producerExtra,
+		admissionDuplicateKeys: admission.duplicateKeys,
+		admissionOk: admission.ok,
+		admissionControlsRequired,
+		admissionControlsRejected,
+		admissionControls,
+		admissionControlsOk,
 		error: result.error ?? null,
-		ok: result.ok && controlsOk,
+		ok: result.ok && controlsOk && admission.ok && admissionControlsOk,
 	}
 
 	if (receiptPath) {
-		writeFileSync(receiptPath, `${JSON.stringify({ summary, controls }, null, 2)}\n`)
+		writeFileSync(receiptPath, `${JSON.stringify({ summary, controls, admissionControls }, null, 2)}\n`)
 	}
 	console.log(JSON.stringify(summary))
 	if (!summary.ok) {

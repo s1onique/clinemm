@@ -525,14 +525,24 @@ datatype Admission = Admitted | RefusedFreshUnroutable
 const FreshUnroutableReason: string := "executable_qualification_required_without_applicable_authorized_route"
 
 // ACTUAL route establishment: every fact is read, none is assumed.
-function RouteEstablishable(f: RouteFacts): bool {
+//
+// C2 CORRESPONDENCE REFINEMENT (session-host.ts:5737-5746): production records
+// the DEMONSTRATION authorization ONLY when the task's requirement is EXPLICIT
+// (`requirement === executable_qualification_required`). A not-required task
+// therefore obtains NO demonstration credit even with the dedicated
+// experimental profile selected. The LOCAL contract leg carries no such
+// coupling (session-host.ts:5758-5774 records it whenever the executor, the
+// authorized workspace root and a host-authorized check are present). The
+// model carries that real coupling instead of treating the demonstration as an
+// independent fact.
+function RouteEstablishable(r: Requirement, f: RouteFacts): bool {
   f.executorPresent && f.workspaceAuthorized &&
-    (f.demonstrationAuthorized || f.localContractAuthorized)
+    ((r == Required && f.demonstrationAuthorized) || f.localContractAuthorized)
 }
 
 // The admission decision (A1).
 function Admit(o: Occurrence, r: Requirement, f: RouteFacts): Admission {
-  if o == Fresh && r == Required && !RouteEstablishable(f)
+  if o == Fresh && r == Required && !RouteEstablishable(r, f)
   then RefusedFreshUnroutable
   else Admitted
 }
@@ -549,12 +559,12 @@ function StageAfter(o: Occurrence, r: Requirement, f: RouteFacts): AdmissionStag
 // --- F01 admission conservation -------------------------------------------
 
 lemma F01C2_FreshRequiredNoRouteRefused(o: Occurrence, r: Requirement, f: RouteFacts)
-  requires o == Fresh && r == Required && !RouteEstablishable(f)
+  requires o == Fresh && r == Required && !RouteEstablishable(r, f)
   ensures Admit(o, r, f) == RefusedFreshUnroutable
 { }
 
 lemma F01C2_LawfulRouteAdmits(o: Occurrence, r: Requirement, f: RouteFacts)
-  requires RouteEstablishable(f)
+  requires RouteEstablishable(r, f)
   ensures Admit(o, r, f) == Admitted
 { }
 
@@ -574,35 +584,38 @@ lemma F01C2_RefusalConservesRequirement(f: RouteFacts)
 
 // --- F03 reachability soundness (no route from capability alone) ----------
 
-lemma F03C2_RegistryAloneIsNotARoute(f: RouteFacts)
+lemma F03C2_RegistryAloneIsNotARoute(r: Requirement, f: RouteFacts)
   requires !f.executorPresent || !f.workspaceAuthorized
-  ensures !RouteEstablishable(f)
+  ensures !RouteEstablishable(r, f)
 { }
 
-lemma F03C2_NoAuthorizationChannelIsNotARoute(f: RouteFacts)
+lemma F03C2_NoAuthorizationChannelIsNotARoute(r: Requirement, f: RouteFacts)
   requires !f.demonstrationAuthorized && !f.localContractAuthorized
-  ensures !RouteEstablishable(f)
+  ensures !RouteEstablishable(r, f)
 { }
 
-lemma F03C2_DemonstrationRequiresExecutorAndWorkspace(f: RouteFacts)
-  requires RouteEstablishable(f) && f.demonstrationAuthorized
+// NOTE (C2): `r == Required` is NOT entailed by the demonstration flag alone —
+// with a host-authorized LOCAL contract present the route is establishable for
+// a not-required task too. The route still requires executor + workspace.
+lemma F03C2_DemonstrationRequiresExecutorAndWorkspace(r: Requirement, f: RouteFacts)
+  requires RouteEstablishable(r, f) && f.demonstrationAuthorized
   ensures f.executorPresent && f.workspaceAuthorized
 { }
 
-lemma F03C2_LocalContractRequiresExecutorAndWorkspace(f: RouteFacts)
-  requires RouteEstablishable(f) && f.localContractAuthorized
+lemma F03C2_LocalContractRequiresExecutorAndWorkspace(r: Requirement, f: RouteFacts)
+  requires RouteEstablishable(r, f) && f.localContractAuthorized
   ensures f.executorPresent && f.workspaceAuthorized
 { }
 
 // --- F05 fresh refusal terminates admission before dispatch ---------------
 
 lemma F05C2_FreshRefusalStopsBeforeDispatch(f: RouteFacts)
-  requires !RouteEstablishable(f)
+  requires !RouteEstablishable(Required, f)
   ensures StageAfter(Fresh, Required, f) == RefusedBeforeDispatch
 { }
 
 lemma F05C2_LawfulRouteReachesDispatch(f: RouteFacts)
-  requires RouteEstablishable(f)
+  requires RouteEstablishable(Required, f)
   ensures StageAfter(Fresh, Required, f) == Dispatched
 { }
 
@@ -627,4 +640,12 @@ lemma W_FreshRegistryOnlyRefused()
 
 lemma W_RestoreWithoutRouteAdmitted()
   ensures Admit(Restore, Required, RouteFacts(true, true, false, false)) == Admitted
+{ }
+
+// C2: the production COUPLING, witnessed. A NOT-REQUIRED task obtains no
+// demonstration credit (session-host.ts:5737), so the dedicated experimental
+// profile alone is NOT a route for it — while an explicit requirement with the
+// same facts IS routed (W_FreshDemonstrationAdmitted).
+lemma W_NoRequirementDemonstrationIsNotARoute()
+  ensures !RouteEstablishable(NotRequired, RouteFacts(true, true, true, false))
 { }
