@@ -361,3 +361,72 @@ describe("IEBC-01-C6 W1 Q04 — C5 evidence correction: real restart and legitim
 		})
 	})
 })
+
+describe("IEBC-01-C6 W1 Q08 — deterministic finite retention and conservation of the retained set", () => {
+	it("Q08 TRIM CONSERVATION: count/order/identity conserves, no fabrication, exact receipt equals measured bytes", async () => {
+		const two = POLICY_2()
+		expect(two.perIncidentBytes).toBe(2097152)
+		expect(two.aggregateRetainedBytes).toBe(12582912)
+		expect(two.retainedIncidentCount).toBe(4)
+
+		await withTempStore("iebc01-c6-q08-", async (dir) => {
+			const context = { globalStorageUri: { fsPath: dir } }
+			const arrivalIds = ["t1", "t2", "t3", "t4", "t5", "t6", "t7"]
+			const serializedById = new Map<string, string>()
+			let last: Awaited<ReturnType<typeof persistAutomaticIncident>> | undefined
+			for (const id of arrivalIds) {
+				const incident = incidentWithPayload(2_000_000, id)
+				serializedById.set(id, JSON.stringify(incident, null, 2))
+				last = await persistAutomaticIncident(context, incident, undefined, two)
+				expect(last.succeeded, id).toBe(true)
+			}
+			expect(last).toBeDefined()
+			if (!last) {
+				throw new Error("no persist result")
+			}
+
+			const ids = last.retainedIncidentIds ?? []
+			// COUNT bound and multiplicity: no duplicate, at most the retained count.
+			expect(new Set(ids).size).toBe(ids.length)
+			expect(ids.length).toBeLessThanOrEqual(two.retainedIncidentCount)
+
+			// IDENTITY conservation: no fabricated record, and arrival order preserved.
+			for (const id of ids) {
+				expect(arrivalIds, `${id} was never written`).toContain(id)
+			}
+			const positions = ids.map((id) => arrivalIds.indexOf(id))
+			expect([...positions].sort((a, b) => a - b)).toEqual(positions)
+
+			// CONTENT/SCOPE conservation: every retained document is byte-identical
+			// to what was written (no rewrite, no recapture, no foreign record).
+			for (const id of ids) {
+				const onDisk = await readFile(join(automaticIncidentDirectory(context, id), "incident.json"), "utf8")
+				expect(onDisk, `${id} content drifted`).toBe(serializedById.get(id))
+			}
+
+			// EVICTION really happened: the non-retained arrivals are gone from disk.
+			for (const id of arrivalIds.filter((candidate) => !ids.includes(candidate))) {
+				await expect(
+					readFile(join(automaticIncidentDirectory(context, id), "incident.json"), "utf8"),
+					`${id} should be evicted`,
+				).rejects.toThrow()
+			}
+
+			// EXACT REPRESENTATION COST: the receipt equals the real measured bytes
+			// and obeys the aggregate bound A.
+			const independentSum = await actualRetainedSum(context, ids)
+			expect(last.retainedMeasuredBytes, `ids=${JSON.stringify(ids)}`).toBe(independentSum)
+			expect(last.retainedQuotaExact).toBe(true)
+			expect(independentSum).toBeLessThanOrEqual(two.aggregateRetainedBytes)
+
+			// The published index agrees with the receipt: same ids, same real bytes.
+			const index = await readAutomaticIncidentIndex(context)
+			expect(index.corrupt).toBe(false)
+			expect(index.index.entries.map((e) => e.incidentId)).toEqual(ids)
+			for (const e of index.index.entries) {
+				expect(e.bytesMeasurement, e.incidentId).toBe("MEASURED")
+				expect(e.bytes, e.incidentId).toBe(await actualPrimaryBytes(context, e.incidentId))
+			}
+		})
+	})
+})
