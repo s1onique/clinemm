@@ -1762,6 +1762,67 @@ export interface ClineSkillExposureRouteCoverage {
 	readonly attached: ReadonlyArray<string>
 	readonly missing: ReadonlyArray<string>
 }
+/**
+ * ACT-CLINEMM-CTX-01 — REQUEST-BOUND CONTEXT ACCOUNTING AND TERMINAL FOOTER.
+ *
+ * The structured, bounded, host-owned context-accounting snapshot. Every field
+ * carries its own availability/coverage so a consumer can never read an
+ * unknown as a measured zero. Distinct measurement planes (composition,
+ * occupancy, reported inclusive input, capacity) are independent and never
+ * mixed.
+ */
+export interface ClineContextAccountingSnapshot {
+	readonly schemaVersion: number
+	readonly scopeId: string
+	readonly coverage: "complete" | "partial" | "unavailable"
+	readonly overflow: number
+	readonly logicalRequests: number
+	readonly reportedInput: {
+		readonly coverage: "available" | "unavailable"
+		readonly inclusiveTotal: number | null
+		readonly cacheReadTotal: number | null
+		readonly cacheWriteTotal: number | null
+	}
+	readonly occupancy: {
+		readonly coverage: "available" | "partial" | "unavailable"
+		readonly lastValue: number | null
+		readonly lastModelId: string | null
+		readonly lastCapacity: number | null
+		readonly peakValue: number | null
+		readonly peakRequestIdentity: string | null
+		readonly peakModelId: string | null
+		readonly peakCapacity: number | null
+		readonly knownObservations: number
+		readonly unknownObservations: number
+	}
+	readonly capacity: {
+		readonly coverage: "available" | "unavailable"
+		readonly value: number | null
+		readonly modelId: string | null
+	}
+	readonly composition: {
+		readonly coverage: "available" | "unavailable"
+		readonly estimateTokens: number | null
+	}
+	readonly compaction: {
+		readonly coverage: "available" | "unavailable"
+		readonly committedCount: number
+	}
+}
+
+/**
+ * ACT-CLINEMM-CTX-01 — the OPTIONAL host-generated context footer attached as
+ * a metadata sibling of the authorized completion row. Never part of `text`
+ * and never a provider-bound conversation message; absent when no observation
+ * existed for the scope (not "zero context").
+ */
+export interface ClineContextAccountingReport {
+	readonly markdown: string
+	readonly schemaVersion: number
+	readonly scopeId: string
+	readonly coverage: "complete" | "partial" | "unavailable"
+	readonly snapshot: ClineContextAccountingSnapshot
+}
 export interface ClineFilesystemPermissionReport {
 	/** Host-generated, bounded Markdown section. Never model-authored. */
 	readonly markdown: string
@@ -2194,6 +2255,17 @@ export interface ClineMessage {
 	 * ABSENT means no observation existed for this scope (not "zero exposure").
 	 */
 	skillExposureReport?: ClineSkillExposureReport
+	/**
+	 * ACT-CLINEMM-CTX-01: the OPTIONAL, host-generated, bounded, deterministic
+	 * context-accounting footer of the authorized completion report.
+	 *
+	 * A SEPARATE, INDEPENDENT, OPTIONAL sibling of the other report sections —
+	 * it does NOT require TWL to be active and it is never part of the
+	 * model-authored `text`. It is OBSERVATIONAL only: attaching it can never
+	 * block, gate, delay or change a completion. ABSENT means no observation
+	 * existed for this scope (not "zero context").
+	 */
+	contextAccountingReport?: ClineContextAccountingReport
 	/**
 	 * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
 	 *

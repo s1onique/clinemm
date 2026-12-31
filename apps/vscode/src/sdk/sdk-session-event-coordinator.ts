@@ -156,11 +156,17 @@ import {
 } from "./lifecycle-transition-trace"
 import type { MessageTranslatorState, TranslationResult } from "./message-translator"
 import { translateSessionEvent } from "./message-translator"
+import { parseCompactionNoticeMetadata } from "./message-translator"
 import { PROVIDER_FAILURE_ERROR_TYPE, PROVIDER_FAILURE_PHASE, type ProviderFailureTelemetry } from "./provider-failure-telemetry"
 import type { SdkMessageCoordinator } from "./sdk-message-coordinator"
 import type { SdkSessionLifecycle } from "./sdk-session-lifecycle"
 import type { SdkTaskHistory } from "./sdk-task-history"
 import { cutHostSkillExposureReportForSession } from "./skill-exposure-report"
+import {
+	cutHostContextAccountingReportForSession,
+	recordContextAccountingCompaction,
+	recordContextAccountingObservation,
+} from "./context-accounting-report"
 import type { TaskProxy } from "./task-proxy"
 import { resolveTerminalTelemetryReportForSession } from "./task-work-ledger/session-host"
 // ACT-CLINEMM-OPD-01-C8-C1-C1-TERMINAL-PRODUCER-ATTRIBUTION-CAPTURE-01:
@@ -1661,6 +1667,16 @@ export class SdkSessionEventCoordinator {
 	private nextCompletionCommitEventId = 0
 
 	/**
+	 * ACT-CLINEMM-CTX-01 — a coordinator-local monotonic counter used to mint a
+	 * correlation key for each OBSERVED logical-request usage occurrence. The
+	 * incumbent session-event usage payload carries no stable request identity,
+	 * so the occurrence key composes the subject session id with this counter.
+	 * It is used ONLY by the read-only context accounting and confers no
+	 * identity, authority or ordering on anything else.
+	 */
+	private nextContextAccountingOccurrence = 0
+
+	/**
 	 * ACT-CLINEMM-P0-C9-C10-STATECHART-CAUSAL-REPAIR01-CORRECTION01
 	 * (C9C10CDAP01):
 	 *
@@ -2824,6 +2840,68 @@ export class SdkSessionEventCoordinator {
 		return undefined
 	}
 
+	/**
+	 * ACT-CLINEMM-CTX-01 — READ-ONLY context-accounting observation intake.
+	 *
+	 * Observes ONLY the two planes that are TRUSTWORTHILY observable on this
+	 * (session-event) route:
+	 *   - a `usage` agent event: the incumbent reported inclusive input (the
+	 *     cumulative `totalInputTokens`), cache counters, and — when a record
+	 *     carries one — the CMP09 physical-occupancy authority. The flat
+	 *     session-event usage payload carries NO occupancy authority, so the
+	 *     occupancy plane stays honestly `unavailable` here unless one IS
+	 *     present; it is NEVER derived from the reported aggregate.
+	 *   - a `status` notice carrying a COMPLETED compaction: one committed
+	 *     compaction is recorded from the real lifecycle event (never inferred
+	 *     from a falling estimate).
+	 *
+	 * Every fault is isolated: observation MUST NOT change any outcome, and a
+	 * malformed event is simply ignored (never fabricated). A stable occurrence
+	 * key is minted from the subject session id and a local monotonic counter,
+	 * so a distinct usage occurrence is counted once and a repeated delivery of
+	 * the SAME key is idempotent in the accumulator.
+	 */
+	private observeContextAccounting(event: CoreSessionEvent): void {
+		try {
+			if (event.type !== "agent_event") return
+			const eventSessionId = event.payload.sessionId
+			if (typeof eventSessionId !== "string" || eventSessionId.trim().length === 0) return
+			const agentEvent = event.payload.event
+			if (agentEvent.type === "usage") {
+				const usage = agentEvent as {
+					totalInputTokens?: unknown
+					totalCacheReadTokens?: unknown
+					totalCacheWriteTokens?: unknown
+					requestOccupancy?: unknown
+				}
+				this.nextContextAccountingOccurrence += 1
+				recordContextAccountingObservation(eventSessionId, {
+					occurrenceKey: `${eventSessionId}#usage#${this.nextContextAccountingOccurrence}`,
+					reportedInputTotal: typeof usage.totalInputTokens === "number" ? usage.totalInputTokens : undefined,
+					cacheReadTotal:
+						typeof usage.totalCacheReadTokens === "number" ? usage.totalCacheReadTokens : undefined,
+					cacheWriteTotal:
+						typeof usage.totalCacheWriteTokens === "number" ? usage.totalCacheWriteTokens : undefined,
+					requestOccupancy:
+						usage.requestOccupancy !== undefined
+							? (usage.requestOccupancy as never)
+							: undefined,
+				})
+				return
+			}
+			if (agentEvent.type === "notice" && agentEvent.noticeType === "status") {
+				const compaction = parseCompactionNoticeMetadata(
+					(agentEvent as { metadata?: Record<string, unknown> }).metadata,
+				)
+				if (compaction?.status === "completed") {
+					recordContextAccountingCompaction(eventSessionId)
+				}
+			}
+		} catch {
+			// Observation MUST NOT change any outcome.
+		}
+	}
+
 	private promoteCompletionAuthorityMarker(event: CoreSessionEvent, heldCompletionAuthorityRow?: ClineMessage): void {
 		// ACT-CLINEMM-EAC-07-C1-CONTINUATION-02 (W1): THE COMMIT SEAM.
 		//
@@ -2917,6 +2995,20 @@ export class SdkSessionEventCoordinator {
 			// coverage facts) through the owner lifecycle. It never throws,
 			// never awaits, does no I/O.
 			promoted.skillExposureReport = cutHostSkillExposureReportForSession(scope)
+		} catch {
+			// Observation MUST NOT change any outcome.
+		}
+		// ACT-CLINEMM-CTX-01: the HOST-GENERATED, bounded, deterministic
+		// context-accounting footer. An INDEPENDENT OPTIONAL sibling of the
+		// other report sections (it does NOT require TWL to be active) and
+		// never part of `text`, so the model's report stays byte-identical. The
+		// HOST-OWNED terminal cut runs HERE, at the authorized terminal
+		// publication; it freezes the snapshot ONCE, releases the scope, never
+		// throws, never awaits and does no I/O. A broken observer can therefore
+		// never change this task's outcome.
+		try {
+			const scope = this.options.sessions.getActiveSession()?.sessionId
+			promoted.contextAccountingReport = cutHostContextAccountingReportForSession(scope)
 		} catch {
 			// Observation MUST NOT change any outcome.
 		}
@@ -6207,6 +6299,16 @@ export class SdkSessionEventCoordinator {
 				)
 				return
 			}
+
+			// ACT-CLINEMM-CTX-01 — REQUEST-BOUND CONTEXT ACCOUNTING intake.
+			//
+			// READ-ONLY observation of the ACTIVE session's accepted events. It
+			// is failure-isolated inside the helper and never changes any
+			// lifecycle, completion authority, message text or provider-bound
+			// context. The subject is the event's OWN session id (the active
+			// session was just matched above), so a foreign subject can never
+			// leak into another scope.
+			this.observeContextAccounting(event)
 
 			if (event.type === "pending_prompts") {
 				this.options.sessions.setQueuedPromptCount(event.payload.prompts.length)
