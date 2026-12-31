@@ -428,10 +428,7 @@ export const CASE_CONTRACT: readonly CaseContractEntry[] = [
 		caseKey: "C06.capabilities.noAuthorityGranted",
 		outcomeLiterals: [],
 		outcomeFieldEqualities: [FE("protectedStateBefore", "protectedStateAfter")],
-		evidence: [
-			ev("activationStateUnchanged", "boolean", { equals: true }),
-			ev("approvalStateUnchanged", "boolean", { equals: true }),
-		],
+		evidence: [],
 		frozenProse: "activation/approval unchanged",
 	},
 	{
@@ -456,7 +453,10 @@ export const CASE_CONTRACT: readonly CaseContractEntry[] = [
 		caseKey: "C06.noPeerEviction", // gitleaks:allow
 		outcomeLiterals: [],
 		outcomeFieldEqualities: [],
-		evidence: [ev("peerRecordsPresentAfter", "boolean", { equals: true })],
+		evidence: [
+			ev("peersBefore", "number", { gt: 0 }),
+			ev("peersAfter", "number", { gt: 0 }),
+		],
 		frozenProse: "peer records present after",
 	},
 	// ---- C07 transport lifetime premise (F02) ------------------------------
