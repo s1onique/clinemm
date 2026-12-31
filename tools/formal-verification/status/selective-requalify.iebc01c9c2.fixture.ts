@@ -33,7 +33,17 @@ const sha256 = (value: string): string =>
 export const FIXTURE_HEAD = "1".repeat(40);
 export const FIXTURE_TREE = "2".repeat(40);
 export const FIXTURE_INVOCATION_ROOT = `${IEBC01_C9_COMPOSED_EVIDENCE_ROOT}/w2/inv-0001`;
-const FLAKE_LOCK_SHA = sha256("flake.lock");
+/** Absolute (synthetic) repository root the recorded X children ran against. */
+export const FIXTURE_REPO_ROOT = "/fixture/repo";
+export const FIXTURE_BUN = "/fixture/bun";
+export const FIXTURE_ORACLE_EXECUTABLE = `${FIXTURE_REPO_ROOT}/${FIXTURE_INVOCATION_ROOT}/phases/X/oracle-build/oracle-py`;
+export const FIXTURE_ORACLE_FRAMING = "IEBC01C7_ORACLE_V1";
+const FLAKE_LOCK_TEXT = JSON.stringify({
+	nodes: {
+		nixpkgs: { locked: { repo: "nixpkgs", rev: "b".repeat(40) } },
+	},
+});
+const FLAKE_LOCK_SHA = sha256(FLAKE_LOCK_TEXT);
 const SOURCE_INPUT_SHA = sha256("source-input");
 
 /** Content of every artifact the fixture emits, keyed by repo-relative path. */
@@ -147,6 +157,27 @@ export function fixturePhaseArtifacts(
 			decision: oracleDecisionFor(key),
 		}));
 		put("producer.json", JSON.stringify({ rows: producerRows }, null, 2));
+		// C9-C3 — R01: the FRESH measured collector artifact. It is a declared,
+		// hash-bound X artifact and the measured raw row sequence the oracle
+		// invocations were actually launched from.
+		const collectorRows = IEBC01_C9_X_ROSTER_KEYS.map((key) => {
+			const argv = argvFor(key);
+			const decision = oracleDecisionFor(key);
+			return {
+				key,
+				family: key.split("-")[0],
+				argv,
+				argvSha256: sha256(JSON.stringify(argv)),
+				decision,
+				decisionSha256: sha256(decision),
+				measured: { configuredMib: 8 },
+			};
+		});
+		put(
+			"producer-collector.json",
+			JSON.stringify({ rows: collectorRows }, null, 2),
+		);
+		const collectorSha = sha256(out[`${prefix}producer-collector.json`] ?? "");
 		put(
 			"comparator.json",
 			JSON.stringify({ ok: true, compared: IEBC01_C9_X_ROSTER_KEYS.length, errors: [] }),
@@ -170,6 +201,15 @@ export function fixturePhaseArtifacts(
 				oracleRows: IEBC01_C9_X_ROSTER_KEYS.length,
 				producerRows: IEBC01_C9_X_ROSTER_KEYS.length,
 				compared: IEBC01_C9_X_ROSTER_KEYS.length,
+				executionBinding: {
+					collectorArtifact: "producer-collector.json",
+					collectorArtifactSha256: collectorSha,
+					collectorArtifactSha256AtSeal: collectorSha,
+					collectorCommandOrdinal: 1,
+					oracleBuildCommandOrdinal: 0,
+					oracleExecutable: `${FIXTURE_REPO_ROOT}/${FIXTURE_INVOCATION_ROOT}/phases/X/oracle-build/oracle-py`,
+					oracleDecisionFraming: "IEBC01C7_ORACLE_V1",
+				},
 			}),
 		);
 		return out;
@@ -203,6 +243,60 @@ export function fixturePhaseArtifacts(
 		}),
 	);
 	return out;
+}
+
+const OK_COMMAND_BASE = {
+	cwd: FIXTURE_REPO_ROOT,
+	exit: 0,
+	signal: null,
+	timedOut: false,
+	spawnFailed: false,
+	startedAt: "1970-01-01T00:00:00.000Z",
+	finishedAt: "1970-01-01T00:00:00.000Z",
+	durationMs: 1,
+	stderrSha256: sha256("stderr"),
+};
+
+/**
+ * C9-C3 — R01: the 29 recorded X child invocations of the VALID-SHAPED fixture:
+ * ONE compiled-oracle build, ONE real-seam collector, and ONE oracle execution
+ * per measured collector row, in the exact order the campaign spawns them. The
+ * argv/stdout digests are derived from the BASE measured rows (never from a
+ * tampered override), so a tampered candidate cannot silently move the recorded
+ * child invocations with it.
+ */
+export function fixtureXCommands(): Array<Record<string, unknown>> {
+	const build = {
+		...OK_COMMAND_BASE,
+		argv: [
+			"/fixture/dafny",
+			"build",
+			"--target:py",
+			`--output:${FIXTURE_REPO_ROOT}/${FIXTURE_INVOCATION_ROOT}/phases/X/oracle-build/oracle`,
+			"tools/formal-verification/verification/iebc01c7.oracle.harness.dfy",
+		],
+		stdoutSha256: sha256("build-stdout"),
+	};
+	const collector = {
+		...OK_COMMAND_BASE,
+		cwd: `${FIXTURE_REPO_ROOT}/apps/vscode`,
+		argv: [
+			FIXTURE_BUN,
+			"x",
+			"vitest",
+			"run",
+			"src/sdk/__tests__/iebc01c9c2.producer-collector.test.ts",
+		],
+		stdoutSha256: sha256("collector-stdout"),
+	};
+	const oracle = IEBC01_C9_X_ROSTER_KEYS.map((key) => ({
+		...OK_COMMAND_BASE,
+		argv: ["python3", FIXTURE_ORACLE_EXECUTABLE, ...argvFor(key)],
+		stdoutSha256: sha256(
+			`${FIXTURE_ORACLE_FRAMING}\n${oracleDecisionFor(key)}\n`,
+		),
+	}));
+	return [build, collector, ...oracle];
 }
 
 function commandStub(index: number): Record<string, unknown> {
@@ -243,7 +337,10 @@ export function buildValidShapedReceipt(
 			phaseId,
 			required: true,
 			status: "PASS",
-			commands: Array.from({ length: count }, (_, i) => commandStub(i)),
+			commands:
+				phaseId === "X"
+					? fixtureXCommands()
+					: Array.from({ length: count }, (_, i) => commandStub(i)),
 			executionCount: count,
 			expected: {},
 			actual: {},
@@ -357,6 +454,8 @@ export function fixtureProvenance() {
 			commit === FIXTURE_HEAD ? FIXTURE_TREE : null,
 		readBlobSha256: (_commit: string, path: string): string | null =>
 			Object.prototype.hasOwnProperty.call(blobs, path) ? (blobs[path] as string) : null,
-		readBlobText: (): string | null => null,
+		// The committed flake.lock the pinned-environment identity is read from.
+		readBlobText: (_commit: string, path: string): string | null =>
+			path === "tools/formal-verification/flake.lock" ? FLAKE_LOCK_TEXT : null,
 	};
 }

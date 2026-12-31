@@ -98,6 +98,7 @@ import {
 	IEBC01_C9_EXECUTION_OWNER_ACT_ID,
 	IEBC01_C9_FINAL_PHASE_ID,
 } from "../verification/iebc01c9c1.composed.campaign.ts";
+import { IEBC01_C9_AUTHORIZED_HISTORICAL_READ_CONTEXTS } from "../verification/iebc01c9c1.composed.roster.ts";
 import {
 	ESPC02_COMPOSED_BINDING_KIND,
 	parseEspcComposedReceipt,
@@ -849,6 +850,45 @@ const IEBC01_C9_ADAPTER: ComposedProofFamilyAdapter = {
 			receiptPath !== root &&
 			receiptPath.startsWith(`${root}/`) &&
 			!receiptPath.split("/").includes("..");
+		// C9-C3 — the EXACT-tuple historical read context for the real accepted
+		// C9-C2 predecessor. An acceptance id naming a previously authorized
+		// tuple is read ONLY under that exact tuple (its accepting act + that
+		// act's own confined evidence root + the exact bound execution
+		// commit/tree). A mismatched or mixed context refuses; it never falls
+		// back to the fresh identity and never widens to admit an arbitrary
+		// receipt. It is READ authority only — never fresh write authority, and
+		// it cannot satisfy the collector-bound candidate schema.
+		const historical = IEBC01_C9_AUTHORIZED_HISTORICAL_READ_CONTEXTS.filter(
+			(ctx) => ctx.acceptanceId === acceptanceId,
+		);
+		if (historical.length > 0) {
+			const exact = historical.filter(
+				(ctx) =>
+					confinedTo(ctx.evidenceRoot) &&
+					selection.qualifiedSubjectCommit === ctx.qualifiedSubjectCommit &&
+					selection.qualifiedSubjectTree === ctx.qualifiedSubjectTree,
+			);
+			if (exact.length !== 1) {
+				return {
+					ok: false,
+					reason: {
+						code:
+							exact.length === 0
+								? "IEBC01_C9_ACCEPTED_READ_CONTEXT_UNRESOLVED"
+								: "IEBC01_C9_ACCEPTED_READ_CONTEXT_AMBIGUOUS",
+						detail: acceptanceId,
+					},
+				};
+			}
+			const ctx = exact[0]!;
+			return {
+				ok: true,
+				context: {
+					executionOwnerAct: ctx.executionOwnerAct,
+					confinedEvidenceRoot: ctx.evidenceRoot,
+				},
+			};
+		}
 		if (!confinedTo(IEBC01_C9_COMPOSED_EVIDENCE_ROOT_CONFINED)) {
 			return {
 				ok: false,

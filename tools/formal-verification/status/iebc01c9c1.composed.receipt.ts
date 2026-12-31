@@ -41,7 +41,8 @@ import {
 	type Iebc01C9ComposedPhaseId,
 	type Iebc01C9PhaseResult,
 } from "../verification/iebc01c9c1.composed.campaign.ts";
-import { IEBC01_C9_ADVERSE_VARIANTS } from "../verification/iebc01c9c1.composed.roster.ts";
+import { IEBC01_C9_ADVERSE_VARIANTS, IEBC01_C9_FORMAL_TARGETS } from "../verification/iebc01c9c1.composed.roster.ts";
+import { IEBC01_C9_X_PRODUCER_COLLECTOR_REL } from "../verification/iebc01c9c1.composed.campaign.ts";
 
 export {
 	IEBC01_C9_COMPOSED_EVIDENCE_ROOT,
@@ -657,6 +658,12 @@ function continueIebc01C9Parse3(
 				phaseId as Iebc01C9ComposedPhaseId,
 				read,
 				push,
+				{
+					commands: Array.isArray(phase.commands)
+						? (phase.commands as Json[])
+						: [],
+					invocationRoot: state.invocationRoot,
+				},
 			);
 		}
 	} else if (phasesRaw !== null) {
@@ -681,11 +688,18 @@ function continueIebc01C9Parse3(
 	};
 }
 
+/** Per-phase parse context handed to the independent re-derivation. */
+interface Iebc01C9PhaseParseContext {
+	readonly commands: readonly Json[];
+	readonly invocationRoot: string | null;
+}
+
 /** Independently re-derive each phase's semantics from the ACTUAL bytes. */
 function reparseIebc01C9PhaseArtifacts(
 	phaseId: Iebc01C9ComposedPhaseId,
 	read: (fileName: string) => string | null,
 	push: (code: string, detail?: string) => void,
+	ctx: Iebc01C9PhaseParseContext,
 ): void {
 	if (phaseId === "Q") {
 		for (let index = 0; index < IEBC01_C9_EXPECTED_EXECUTION_COUNTS.Q; index++) {
@@ -801,7 +815,7 @@ function reparseIebc01C9PhaseArtifacts(
 		return;
 	}
 	if (phaseId === "X") {
-		reparseIebc01C9XArtifacts(read, push);
+		reparseIebc01C9XArtifacts(read, push, ctx);
 		return;
 	}
 	if (phaseId === "ADVERSE") {
@@ -956,6 +970,31 @@ function reparseIebc01C9AdverseArtifacts(
 const hexSha256 = (value: string): string =>
 	createHash("sha256").update(value).digest("hex");
 
+/** C9-C3 — R01: strict string argv. NO `map(String)` coercion of non-strings. */
+const isStrictStringArray = (v: readonly unknown[]): v is readonly string[] =>
+	v.every((x) => typeof x === "string");
+
+/** The ONE frozen family prefix of a frozen X key (`F01-absent` -> `F01`). */
+const xFamilyOfKey = (key: string): string => key.split("-")[0] ?? "";
+
+/** The frozen per-family distribution derived from the closed 27-key roster. */
+const IEBC01_C9_X_FAMILY_DISTRIBUTION: Readonly<Record<string, number>> = (() => {
+	const counts: Record<string, number> = {};
+	for (const key of IEBC01_C9_X_ROSTER_KEYS) {
+		const family = xFamilyOfKey(key);
+		counts[family] = (counts[family] ?? 0) + 1;
+	}
+	return counts;
+})();
+
+const IEBC01_C9_X_ORACLE_FRAMING = "IEBC01C7_ORACLE_V1" as const;
+const IEBC01_C9_X_COLLECTOR_ARTIFACT_NAME = "producer-collector.json" as const;
+const IEBC01_C9_X_COLLECTOR_TEST_REL = IEBC01_C9_X_PRODUCER_COLLECTOR_REL.replace(
+	/^apps\/vscode\//,
+	"",
+);
+const IEBC01_C9_X_ORACLE_BUILD_SUFFIX = "/phases/X/oracle-build/oracle";
+
 function readXJson(
 	read: (fileName: string) => string | null,
 	file: string,
@@ -992,6 +1031,7 @@ function readXJson(
 function reparseIebc01C9XArtifacts(
 	read: (fileName: string) => string | null,
 	push: (code: string, detail?: string) => void,
+	ctx: Iebc01C9PhaseParseContext,
 ): void {
 	const oracle = readXJson(read, "oracle.json", push);
 	const producer = readXJson(read, "producer.json", push);
@@ -1011,6 +1051,11 @@ function reparseIebc01C9XArtifacts(
 	}
 
 	const oracleRaw: Array<{ key: string; decision: string }> = [];
+	const oracleKeyOrder: string[] = [];
+	const oracleBindingByKey = new Map<
+		string,
+		{ argv: readonly string[]; argvSha256: string; decision: string }
+	>();
 	for (const rawRow of oracleSeq ?? []) {
 		const row = asObj(rawRow);
 		const key = row !== null ? str(row.key) : null;
@@ -1025,14 +1070,28 @@ function reparseIebc01C9XArtifacts(
 			push("IEBC01_C9_X_ORACLE_ARGV_ABSENT", key);
 			continue;
 		}
+		// C9-C3 — R01: strict string argv. A non-string element is refused, never
+		// coerced with `map(String)` into an apparently valid digest.
+		if (!isStrictStringArray(argv)) {
+			push("IEBC01_C9_X_ORACLE_ARGV_NON_STRING", key);
+			continue;
+		}
 		if (!isSha(argvSha)) {
 			push("IEBC01_C9_X_ORACLE_ARGV_DIGEST_ABSENT", key);
 			continue;
 		}
-		if (hexSha256(JSON.stringify(argv.map(String))) !== argvSha) {
+		if (hexSha256(JSON.stringify(argv)) !== argvSha) {
 			push("IEBC01_C9_X_ORACLE_ARGV_DIGEST_MISMATCH", key);
 		}
 		oracleRaw.push({ key, decision });
+		oracleKeyOrder.push(key);
+		if (!oracleBindingByKey.has(key)) {
+			oracleBindingByKey.set(key, {
+				argv,
+				argvSha256: argvSha as string,
+				decision,
+			});
+		}
 	}
 
 	const producerRaw: Array<{ key: string; decision: string }> = [];
@@ -1152,6 +1211,441 @@ function reparseIebc01C9XArtifacts(
 		}
 		if (summary.compared === 0 && recomputed.ok) {
 			push("IEBC01_C9_X_SUMMARY_ZERO_COMPARED");
+		}
+	}
+
+	reparseIebc01C9XExecutionBinding(
+		read,
+		push,
+		ctx,
+		summary,
+		oracleKeyOrder,
+		oracleBindingByKey,
+		producerRaw,
+	);
+}
+
+/**
+ * INDEPENDENT COLLECTOR -> COMMAND -> ORACLE -> STDOUT EXECUTION BINDING (R01).
+ *
+ * The R01 defect was that the receiver bound the oracle row to its OWN declared
+ * argv digest and to the projected producer decision, but never to the measured
+ * collector row, to the recorded oracle subprocess invocation, or to the recorded
+ * child stdout. An internally consistent aggregate could therefore be sealed
+ * over a row whose oracle argv never matched the argv the oracle actually ran
+ * with. This rule closes exactly that class of input/output/occurrence edge:
+ *
+ *  1. the FRESH collector artifact is a declared, hash-bound X artifact and the
+ *     typed association names it, its sealed digest and its command occurrence;
+ *  2. collector.argv === oracle.argv === recorded oracle invocation argv for ONE
+ *     and the SAME key/occurrence (exact order, exact cardinality 27, no missing,
+ *     extra, repeated, aliased or swapped occurrence);
+ *  3. collector.decision === projected producer.decision === oracle.decision, the
+ *     recorded argv/decision digests recompute from the actual bytes, and the
+ *     recorded child stdout digest equals the exact compiled-oracle framing.
+ */
+function reparseIebc01C9XExecutionBinding(
+	read: (fileName: string) => string | null,
+	push: (code: string, detail?: string) => void,
+	ctx: Iebc01C9PhaseParseContext,
+	summary: Json | null,
+	oracleKeyOrder: readonly string[],
+	oracleBindingByKey: ReadonlyMap<
+		string,
+		{ argv: readonly string[]; argvSha256: string; decision: string }
+	>,
+	producerRaw: ReadonlyArray<{ key: string; decision: string }>,
+): void {
+	const invocationRoot = ctx.invocationRoot;
+	if (invocationRoot === null) {
+		push("IEBC01_C9_X_BINDING_ROOT_UNCONFINED");
+		return;
+	}
+	const binding = summary !== null ? asObj(summary.executionBinding) : null;
+	if (binding === null) {
+		push("IEBC01_C9_X_EXECUTION_BINDING_ABSENT");
+		return;
+	}
+	if (binding.collectorArtifact !== IEBC01_C9_X_COLLECTOR_ARTIFACT_NAME) {
+		push(
+			"IEBC01_C9_X_BINDING_COLLECTOR_ARTIFACT_NAME",
+			String(binding.collectorArtifact),
+		);
+	}
+	if (binding.oracleDecisionFraming !== IEBC01_C9_X_ORACLE_FRAMING) {
+		push("IEBC01_C9_X_BINDING_FRAMING", String(binding.oracleDecisionFraming));
+	}
+	const collectorSha = binding.collectorArtifactSha256;
+	const collectorShaAtSeal = binding.collectorArtifactSha256AtSeal;
+	if (!isSha(collectorSha)) push("IEBC01_C9_X_BINDING_COLLECTOR_SHA_ABSENT");
+	if (!isSha(collectorShaAtSeal)) {
+		push("IEBC01_C9_X_BINDING_COLLECTOR_SEAL_SHA_ABSENT");
+	} else if (isSha(collectorSha) && collectorShaAtSeal !== collectorSha) {
+		push(
+			"IEBC01_C9_X_BINDING_COLLECTOR_SEAL_DRIFT",
+			`${collectorSha}!=${collectorShaAtSeal}`,
+		);
+	}
+
+	// ---- 1. the FRESH collector artifact bytes -------------------------------
+	const collectorText = read(IEBC01_C9_X_COLLECTOR_ARTIFACT_NAME);
+	if (collectorText === null) {
+		push("IEBC01_C9_X_COLLECTOR_ARTIFACT_UNREADABLE");
+		return;
+	}
+	if (isSha(collectorSha) && hexSha256(collectorText) !== collectorSha) {
+		push(
+			"IEBC01_C9_X_BINDING_COLLECTOR_SHA_MISMATCH",
+			hexSha256(collectorText),
+		);
+	}
+	let collectorParsed: unknown = null;
+	try {
+		collectorParsed = JSON.parse(collectorText);
+	} catch {
+		push("IEBC01_C9_X_COLLECTOR_MALFORMED");
+		return;
+	}
+	const collectorObj = asObj(collectorParsed);
+	if (collectorObj === null) {
+		push("IEBC01_C9_X_COLLECTOR_NOT_OBJECT");
+		return;
+	}
+	const rowsRaw = Array.isArray(collectorObj.rows)
+		? (collectorObj.rows as unknown[])
+		: null;
+	if (rowsRaw === null) {
+		push("IEBC01_C9_X_COLLECTOR_ROWS_NOT_A_SEQUENCE");
+		return;
+	}
+	if (rowsRaw.length !== IEBC01_C9_X_ROSTER_SIZE) {
+		push("IEBC01_C9_X_COLLECTOR_RAW_ROWS", String(rowsRaw.length));
+	}
+	const expectedKeys = new Set<string>(IEBC01_C9_X_ROSTER_KEYS);
+	const seenKeys = new Set<string>();
+	const collectorKeyOrder: string[] = [];
+	const collectorByKey = new Map<
+		string,
+		{
+			argv: readonly string[];
+			argvSha256: string;
+			decision: string;
+			decisionSha256: string;
+			family: string;
+		}
+	>();
+	const familyCounts: Record<string, number> = {};
+	for (const rawRow of rowsRaw) {
+		const row = asObj(rawRow);
+		const key = row !== null ? str(row.key) : null;
+		if (row === null || key === null) {
+			push("IEBC01_C9_X_COLLECTOR_ROW_MALFORMED");
+			continue;
+		}
+		// Uniqueness and cardinality FIRST, before any Map indexing.
+		if (seenKeys.has(key)) {
+			push("IEBC01_C9_X_COLLECTOR_DUPLICATE_KEY", key);
+			continue;
+		}
+		seenKeys.add(key);
+		if (!expectedKeys.has(key)) {
+			push("IEBC01_C9_X_COLLECTOR_KEY_UNEXPECTED", key);
+			continue;
+		}
+		const family = str(row.family);
+		if (family === null) {
+			push("IEBC01_C9_X_COLLECTOR_FAMILY_ABSENT", key);
+			continue;
+		}
+		if (family !== xFamilyOfKey(key)) {
+			push("IEBC01_C9_X_COLLECTOR_FAMILY_MISMATCH", `${key}:${family}`);
+		}
+		familyCounts[family] = (familyCounts[family] ?? 0) + 1;
+		const argvRaw = Array.isArray(row.argv) ? (row.argv as unknown[]) : null;
+		if (argvRaw === null || argvRaw.length === 0) {
+			push("IEBC01_C9_X_COLLECTOR_ARGV_ABSENT", key);
+			continue;
+		}
+		const argvStrict: readonly string[] | null = argvRaw.every(
+			(x) => typeof x === "string",
+		)
+			? (argvRaw as readonly string[])
+			: null;
+		if (argvStrict === null) {
+			push("IEBC01_C9_X_COLLECTOR_ARGV_NON_STRING", key);
+			continue;
+		}
+		if (argvStrict.some((s) => s.length === 0 || s.trim() !== s)) {
+			push("IEBC01_C9_X_COLLECTOR_ARGV_UNNORMALIZED", key);
+			continue;
+		}
+		const decision = str(row.decision);
+		if (decision === null || decision.trim() !== decision) {
+			push("IEBC01_C9_X_COLLECTOR_DECISION_MALFORMED", key);
+			continue;
+		}
+		const argvSha = row.argvSha256;
+		const decisionSha = row.decisionSha256;
+		if (!isSha(argvSha)) {
+			push("IEBC01_C9_X_COLLECTOR_ARGV_DIGEST_ABSENT", key);
+			continue;
+		}
+		if (!isSha(decisionSha)) {
+			push("IEBC01_C9_X_COLLECTOR_DECISION_DIGEST_ABSENT", key);
+			continue;
+		}
+		if (hexSha256(JSON.stringify(argvRaw)) !== argvSha) {
+			push("IEBC01_C9_X_COLLECTOR_ARGV_DIGEST_MISMATCH", key);
+		}
+		if (hexSha256(decision) !== decisionSha) {
+			push("IEBC01_C9_X_COLLECTOR_DECISION_DIGEST_MISMATCH", key);
+		}
+		const measured = asObj(row.measured);
+		if (measured === null || Object.keys(measured).length === 0) {
+			push("IEBC01_C9_X_COLLECTOR_MEASURED_ABSENT", key);
+			continue;
+		}
+		collectorKeyOrder.push(key);
+		collectorByKey.set(key, {
+			argv: argvStrict,
+			argvSha256: argvSha as string,
+			decision,
+			decisionSha256: decisionSha as string,
+			family,
+		});
+	}
+	for (const key of IEBC01_C9_X_ROSTER_KEYS) {
+		if (!seenKeys.has(key)) push("IEBC01_C9_X_COLLECTOR_KEY_MISSING", key);
+	}
+	for (const [family, expectedCount] of Object.entries(
+		IEBC01_C9_X_FAMILY_DISTRIBUTION,
+	)) {
+		const observed = familyCounts[family] ?? 0;
+		if (observed !== expectedCount) {
+			push(
+				"IEBC01_C9_X_COLLECTOR_FAMILY_DISTRIBUTION",
+				`${family}:${observed}/${expectedCount}`,
+			);
+		}
+	}
+	// ---- 2. per-row joins to the oracle rows and the projected producer ------
+	if (collectorKeyOrder.length !== oracleKeyOrder.length) {
+		push(
+			"IEBC01_C9_X_COLLECTOR_ORACLE_ROW_COUNT",
+			`${collectorKeyOrder.length}/${oracleKeyOrder.length}`,
+		);
+	} else {
+		for (let i = 0; i < collectorKeyOrder.length; i++) {
+			if (collectorKeyOrder[i] !== oracleKeyOrder[i]) {
+				push(
+					"IEBC01_C9_X_COLLECTOR_ORACLE_ORDER_MISMATCH",
+					`${String(i)}:${String(collectorKeyOrder[i])}!=${String(oracleKeyOrder[i])}`,
+				);
+			}
+		}
+	}
+	const producerDecisionByKey = new Map<string, string>();
+	for (const row of producerRaw) producerDecisionByKey.set(row.key, row.decision);
+	for (const key of collectorKeyOrder) {
+		const c = collectorByKey.get(key)!;
+		const o = oracleBindingByKey.get(key);
+		const p = producerDecisionByKey.get(key);
+		if (o === undefined) {
+			push("IEBC01_C9_X_BINDING_ORACLE_ROW_MISSING", key);
+			continue;
+		}
+		if (p === undefined) {
+			push("IEBC01_C9_X_BINDING_PRODUCER_ROW_MISSING", key);
+			continue;
+		}
+		if (c.argvSha256 !== o.argvSha256) {
+			push("IEBC01_C9_X_BINDING_ARGV_DIGEST_DRIFT", key);
+		}
+		if (
+			c.argv.length !== o.argv.length ||
+			c.argv.some((s, i) => s !== o.argv[i])
+		) {
+			push("IEBC01_C9_X_BINDING_ARGV_DRIFT", key);
+		}
+		if (c.decision !== o.decision) {
+			push("IEBC01_C9_X_BINDING_ORACLE_DECISION_DRIFT", key);
+		}
+		if (c.decision !== p) {
+			push("IEBC01_C9_X_BINDING_PRODUCER_DECISION_DRIFT", key);
+		}
+	}
+
+	// ---- 3. the recorded X child-command occurrences -------------------------
+	const commands = ctx.commands;
+	const expectedCount = IEBC01_C9_EXPECTED_EXECUTION_COUNTS.X;
+	if (commands.length !== expectedCount) {
+		push(
+			"IEBC01_C9_X_BINDING_COMMAND_COUNT",
+			`${commands.length}/${expectedCount}`,
+		);
+	}
+	const commandOk = (c: Json | null): boolean => {
+		if (c === null) return false;
+		if (
+			c.exit !== 0 ||
+			c.signal !== null ||
+			c.timedOut !== false ||
+			c.spawnFailed !== false
+		) {
+			return false;
+		}
+		if (typeof c.cwd !== "string" || c.cwd.length === 0) return false;
+		if (!isSha(c.stdoutSha256)) return false;
+		const argv = Array.isArray(c.argv) ? (c.argv as unknown[]) : null;
+		return argv !== null && isStrictStringArray(argv);
+	};
+	// 3a — the fixed compiled-oracle build occurrence (ordinal 0).
+	if (binding.oracleBuildCommandOrdinal !== 0) {
+		push(
+			"IEBC01_C9_X_BINDING_BUILD_ORDINAL",
+			String(binding.oracleBuildCommandOrdinal),
+		);
+	}
+	const buildCommand = commands.length > 0 ? asObj(commands[0]!) : null;
+	if (buildCommand === null || !commandOk(buildCommand)) {
+		push("IEBC01_C9_X_BINDING_BUILD_COMMAND_INVALID");
+		return;
+	}
+	const buildArgv = buildCommand.argv as string[];
+	const buildSuffix = `/${invocationRoot}${IEBC01_C9_X_ORACLE_BUILD_SUFFIX}`;
+	let repoRoot: string | null = null;
+	if (
+		buildArgv.length !== 5 ||
+		buildArgv[1] !== "build" ||
+		buildArgv[2] !== "--target:py" ||
+		buildArgv[4] !== IEBC01_C9_FORMAL_TARGETS.harnessC7 ||
+		!(buildArgv[3] ?? "").startsWith("--output:")
+	) {
+		push("IEBC01_C9_X_BINDING_BUILD_ARGV_UNEXPECTED");
+	} else {
+		const buildOutput = (buildArgv[3] ?? "").slice("--output:".length);
+		if (!buildOutput.endsWith(buildSuffix)) {
+			push("IEBC01_C9_X_BINDING_BUILD_OUTPUT_UNCONFINED", buildOutput);
+		} else {
+			repoRoot = buildOutput.slice(0, buildOutput.length - buildSuffix.length);
+			if (repoRoot.length === 0 || !repoRoot.startsWith("/")) {
+				push("IEBC01_C9_X_BINDING_REPO_ROOT", repoRoot);
+				repoRoot = null;
+			}
+		}
+	}
+	if (repoRoot !== null && buildCommand.cwd !== repoRoot) {
+		push("IEBC01_C9_X_BINDING_BUILD_CWD", String(buildCommand.cwd));
+	}
+	// 3b — the ONE fixed real-seam collector occurrence.
+	const collectorOrdinal = binding.collectorCommandOrdinal;
+	if (
+		typeof collectorOrdinal !== "number" ||
+		!Number.isInteger(collectorOrdinal) ||
+		collectorOrdinal < 1 ||
+		collectorOrdinal >= commands.length
+	) {
+		push(
+			"IEBC01_C9_X_BINDING_COLLECTOR_ORDINAL_INVALID",
+			String(collectorOrdinal),
+		);
+		return;
+	}
+	if (collectorOrdinal !== 1) {
+		push("IEBC01_C9_X_BINDING_COLLECTOR_ORDINAL", String(collectorOrdinal));
+	}
+	const collectorCommand = asObj(commands[collectorOrdinal]!);
+	if (collectorCommand === null || !commandOk(collectorCommand)) {
+		push("IEBC01_C9_X_BINDING_COLLECTOR_COMMAND_INVALID");
+		return;
+	}
+	const collectorArgv = collectorCommand.argv as string[];
+	const bunPath = collectorArgv[0] ?? "";
+	if (
+		collectorArgv.length !== 5 ||
+		!bunPath.startsWith("/") ||
+		!bunPath.endsWith("/bun") ||
+		collectorArgv[1] !== "x" ||
+		collectorArgv[2] !== "vitest" ||
+		collectorArgv[3] !== "run" ||
+		collectorArgv[4] !== IEBC01_C9_X_COLLECTOR_TEST_REL
+	) {
+		push("IEBC01_C9_X_BINDING_COLLECTOR_ARGV_UNEXPECTED");
+	}
+	if (repoRoot !== null && collectorCommand.cwd !== `${repoRoot}/apps/vscode`) {
+		push("IEBC01_C9_X_BINDING_COLLECTOR_CWD", String(collectorCommand.cwd));
+	}
+	// 3c — ONE oracle occurrence per measured collector row, in exact order.
+	const oracleExecutable =
+		typeof binding.oracleExecutable === "string" ? binding.oracleExecutable : null;
+	if (oracleExecutable === null || oracleExecutable.length === 0) {
+		push("IEBC01_C9_X_BINDING_ORACLE_EXECUTABLE_ABSENT");
+	}
+	const expectedOracleExecutable =
+		repoRoot !== null
+			? `${repoRoot}/${invocationRoot}/phases/X/oracle-build/oracle-py`
+			: null;
+	if (
+		oracleExecutable !== null &&
+		expectedOracleExecutable !== null &&
+		oracleExecutable !== expectedOracleExecutable
+	) {
+		push("IEBC01_C9_X_BINDING_ORACLE_EXECUTABLE_MISMATCH", oracleExecutable);
+	}
+	const firstOracleOrdinal = collectorOrdinal + 1;
+	if (commands.length !== firstOracleOrdinal + IEBC01_C9_X_ROSTER_SIZE) {
+		push("IEBC01_C9_X_BINDING_ORACLE_COMMAND_TOTAL", String(commands.length));
+	}
+	const collectorFinished =
+		typeof collectorCommand.finishedAt === "string"
+			? Date.parse(collectorCommand.finishedAt)
+			: Number.NaN;
+	if (!Number.isFinite(collectorFinished)) {
+		push("IEBC01_C9_X_BINDING_COLLECTOR_TIME_INVALID");
+	}
+	for (let i = 0; i < collectorKeyOrder.length; i++) {
+		const key = collectorKeyOrder[i]!;
+		const c = collectorByKey.get(key)!;
+		const ordinal = firstOracleOrdinal + i;
+		const cmd = ordinal < commands.length ? asObj(commands[ordinal]!) : null;
+		if (cmd === null || !commandOk(cmd)) {
+			push("IEBC01_C9_X_BINDING_ORACLE_COMMAND_INVALID", `${key}@${ordinal}`);
+			continue;
+		}
+		const argv = cmd.argv as string[];
+		if (
+			argv.length !== 2 + c.argv.length ||
+			argv[0] !== "python3" ||
+			argv[1] !== oracleExecutable
+		) {
+			push("IEBC01_C9_X_BINDING_ORACLE_ARGV_PREFIX", `${key}@${ordinal}`);
+		} else {
+			for (let j = 0; j < c.argv.length; j++) {
+				if (argv[2 + j] !== c.argv[j]) {
+					push("IEBC01_C9_X_BINDING_ORACLE_ARGV_MISMATCH", `${key}@${ordinal}`);
+					break;
+				}
+			}
+		}
+		if (repoRoot !== null && cmd.cwd !== repoRoot) {
+			push("IEBC01_C9_X_BINDING_ORACLE_CWD", `${key}@${ordinal}`);
+		}
+		// The recorded child stdout digest must equal the exact compiled-oracle
+		// framing of THIS row's decision. A new hash is never manufactured in
+		// place of the recorded child result.
+		const expectedStdout = hexSha256(
+			`${IEBC01_C9_X_ORACLE_FRAMING}\n${c.decision}\n`,
+		);
+		if (cmd.stdoutSha256 !== expectedStdout) {
+			push("IEBC01_C9_X_BINDING_ORACLE_STDOUT_DIGEST", `${key}@${ordinal}`);
+		}
+		const started =
+			typeof cmd.startedAt === "string" ? Date.parse(cmd.startedAt) : Number.NaN;
+		if (
+			Number.isFinite(collectorFinished) &&
+			(!Number.isFinite(started) || started < collectorFinished)
+		) {
+			push("IEBC01_C9_X_BINDING_CHRONOLOGY", `${key}@${ordinal}`);
 		}
 	}
 }

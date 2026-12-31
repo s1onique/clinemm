@@ -23,7 +23,31 @@
  * exists (its w0/w1 evidence stays read-only custody).
  */
 export const IEBC01_C9_COMPOSED_ACT_ID =
-	"ACT-CLINEMM-IEBC-01-C9-C2-EXECUTABLE-CORRESPONDENCE-INTEGRITY-AND-NATIVE-CURRENT-CLOSURE-01" as const;
+	"ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01" as const;
+
+/**
+ * ACT-CLINEMM-IEBC-01-C9-C3 — the ONE EXACT historical accepted baseline the
+ * fresh C9-C3 execution identity supersedes.
+ *
+ * C9-C2 is now a REAL accepted predecessor (unlike C9-C1). Rebinding the fresh
+ * execution owner must not reinterpret that incumbent acceptance under the NEW
+ * write identity: it is READ, for provenance/supersession only, under its own
+ * exact tuple (acceptance id, accepting act, that act's own confined evidence
+ * root and the exact bound execution commit/tree). It is NEVER a fresh write
+ * root, NEVER satisfies the collector-bound candidate schema, and never falls
+ * back to the fresh identity. The historical receipt itself stays byte-exact.
+ */
+export const IEBC01_C9_AUTHORIZED_HISTORICAL_READ_CONTEXTS = [
+	{
+		acceptanceId: "ACC-CQ03-IEBC01-C9-COMPOSED-02ff0fb767e3",
+		evidenceRoot:
+			".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C2-EXECUTABLE-CORRESPONDENCE-INTEGRITY-AND-NATIVE-CURRENT-CLOSURE-01",
+		executionOwnerAct:
+			"ACT-CLINEMM-IEBC-01-C9-C2-EXECUTABLE-CORRESPONDENCE-INTEGRITY-AND-NATIVE-CURRENT-CLOSURE-01",
+		qualifiedSubjectCommit: "d837fa39c7428b348c4e84f2b8399ae55da72e5e",
+		qualifiedSubjectTree: "7baf065226f5aed3c1077ae103508301a2693bfd",
+	},
+] as const;
 
 /** Confined ACT-owned evidence root the invocation root must stay inside. */
 export const IEBC01_C9_COMPOSED_EVIDENCE_ROOT = `.factory/evidence/${IEBC01_C9_COMPOSED_ACT_ID}` as const;

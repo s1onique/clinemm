@@ -326,7 +326,17 @@ export const IEBC01_C9_PHASE_ARTIFACT_FILES: Readonly<
 		"summary.json",
 	],
 	M: ["mutants.log", "summary.json"],
-	X: ["oracle.json", "producer.json", "comparator.json", "negatives.json", "summary.json"],
+	// C9-C3 — R01: the FRESH measured collector artifact is one of the declared,
+	// hash-bound X artifacts. Its exact bytes are the measured raw row sequence
+	// the 27 oracle invocations were actually launched from.
+	X: [
+		"oracle.json",
+		"producer.json",
+		"producer-collector.json",
+		"comparator.json",
+		"negatives.json",
+		"summary.json",
+	],
 	ADVERSE: ["adverse.json", "variants.json", "negatives.json", "summary.json"],
 };
 
@@ -1703,6 +1713,17 @@ const X_ADAPTER: PhaseAdapter = (ctx) => {
 	if (collectorRun.exit !== 0) {
 		failures.push(`X_PRODUCER_COLLECTOR_EXIT:${String(collectorRun.exit)}`);
 	}
+	// C9-C3 — R01: seal the FRESH collector bytes immediately after its
+	// successful child completes and BEFORE the first oracle invocation. This is
+	// the exact measured raw row sequence the 27 oracle runs are launched from;
+	// it is never reconstructed from the projected producer/oracle decisions.
+	const collectorCommandOrdinal = commands.length - 1;
+	const collectorSealedSha = existsSync(producerOut)
+		? sha256File(producerOut)
+		: null;
+	if (collectorSealedSha === null) {
+		failures.push("X_COLLECTOR_SEAL_ABSENT");
+	}
 	interface Iebc01C9CollectedRow {
 		readonly key: string;
 		readonly argv: readonly string[];
@@ -1850,6 +1871,24 @@ const X_ADAPTER: PhaseAdapter = (ctx) => {
 	}
 	files.push(writeJsonArtifact(ctx, "X", "negatives.json", { negatives }));
 
+	// C9-C3 — R01: the sealed collector bytes must be byte-identical at seal time;
+	// the collector artifact is bound into the declared X artifact roster and the
+	// typed occurrence association is recorded in the X evidence.
+	const collectorShaAtSeal = existsSync(producerOut)
+		? sha256File(producerOut)
+		: null;
+	if (
+		collectorSealedSha === null ||
+		collectorShaAtSeal === null ||
+		collectorShaAtSeal !== collectorSealedSha
+	) {
+		failures.push("X_COLLECTOR_BYTES_CHANGED_BEFORE_SEAL");
+	}
+	files.push({
+		path: toPosixRelative(ctx.repoRoot, producerOut),
+		sha256: collectorShaAtSeal ?? sha256(""),
+	});
+
 	const actual = {
 		oracleRows: oracleRaw.length,
 		producerRows: producerRaw.length,
@@ -1858,6 +1897,17 @@ const X_ADAPTER: PhaseAdapter = (ctx) => {
 		producerRawRows: comparison.producerRawRows,
 		oracleOnly: comparison.oracleRawRows - comparison.compared,
 		negativesRejected: negatives.filter((n) => n.rejected).length,
+		// C9-C3 — R01: minimal typed collector occurrence -> artifact digest
+		// association. The receiver re-derives every edge independently.
+		executionBinding: {
+			collectorArtifact: "producer-collector.json",
+			collectorArtifactSha256: collectorSealedSha,
+			collectorArtifactSha256AtSeal: collectorShaAtSeal,
+			collectorCommandOrdinal,
+			oracleBuildCommandOrdinal: 0,
+			oracleExecutable: oraclePy,
+			oracleDecisionFraming: "IEBC01C7_ORACLE_V1",
+		},
 	};
 	files.push(writeJsonArtifact(ctx, "X", "summary.json", actual));
 	return {
