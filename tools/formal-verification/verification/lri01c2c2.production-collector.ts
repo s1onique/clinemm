@@ -758,6 +758,50 @@ export async function collectC02(): Promise<readonly CollectedCase[]> {
 			note: `bridge-substituted discovery root: alias resolved to ${resolvedAlias}`,
 		})
 
+		// ---- C02.unsafeBoundary.noUnlink ------------------------------------
+		// A discovery root that is NOT private (group/world readable). Production
+		// admission must refuse it WITHOUT unlinking anything already there: our
+		// own pre-existing marker and a foreign sentinel must both survive.
+		const unsafeRoot = join(dirname(roots.discoveryRoot), "lri01c2c2-unsafe-d")
+		mkdirSync(unsafeRoot, { recursive: true, mode: 0o755 })
+		chmodSync(unsafeRoot, 0o755)
+		const ownMarker = join(unsafeRoot, "lri01c2c2-own-marker.txt")
+		writeFileSync(ownMarker, "OWN-MARKER-BYTES\n")
+		const unsafeSentinel = join(unsafeRoot, "lri01c2c2-foreign-sentinel-unsafe.txt")
+		writeFileSync(unsafeSentinel, "FOREIGN-SENTINEL-BYTES\n")
+		const unsafeHandle = await startControlSeamFleetEndpoint({
+			authority: makeAuthority(),
+			extensionVersion: "0.0.0-lri01c2c2",
+			platform: process.platform,
+			label: "lri01c2c2-unsafe",
+			env: { ...roots.env, CLINEMM_CONTROL_SEAM_FLEET_ROOT: unsafeRoot },
+			root: unsafeRoot,
+			forceActivation: { enabled: true, source: "dogfood-default", root: unsafeRoot },
+		})
+		if (unsafeHandle !== undefined) {
+			handles.push(unsafeHandle)
+		}
+		const unsafePublished =
+			unsafeHandle !== undefined &&
+			existsSync(resolveControlSeamFleetDescriptorPath(unsafeRoot, unsafeHandle.instanceId))
+		const ownIntact = existsSync(ownMarker)
+		const unsafeSentinelIntact =
+			readFileSync(unsafeSentinel, "utf8") === "FOREIGN-SENTINEL-BYTES\n"
+		out.push({
+			caseKey: "C02.unsafeBoundary.noUnlink", // gitleaks:allow
+			outcome: { published: unsafePublished },
+			caseEvidence: {
+				own: ownIntact ? "MINE" : "UNLINKED",
+				foreign: unsafeSentinelIntact ? "SENTINEL" : "ALTERED",
+			},
+			evidenceClass: "REAL_PRODUCTION_SEAM",
+			note: `unsafe (mode-0755) discovery root: start returned ${
+				unsafeHandle === undefined ? "undefined (refused)" : "a handle"
+			}; own marker ${ownIntact ? "intact" : "unlinked"}; foreign sentinel ${
+				unsafeSentinelIntact ? "unchanged" : "altered"
+			}`,
+		})
+
 		return out
 	} finally {
 		for (const handle of handles) {
