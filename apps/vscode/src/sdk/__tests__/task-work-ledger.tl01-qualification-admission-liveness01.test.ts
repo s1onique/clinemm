@@ -406,3 +406,88 @@ describe("TL01 causal discriminator — one variable at a time (R02/R05)", () =>
 		expect(terminated).toBe(false)
 	}, 240_000)
 })
+
+describe("TL01 causal discriminator — admission and observation class (R03/R04)", () => {
+	it("R03 — a fresh required task conserves the committed requirement and mints NO obligation or grant when no route exists", async () => {
+		// R03: FRESH admission. The authoritative requirement is established by
+		// the host at initialization and must be CONSERVED — not erased because
+		// the route is absent, and not converted into a fabricated obligation or
+		// a grant. This is the "no executable predicate/route" arm.
+		const sessionId = `${SESSION_ID}r03`
+		const { binding } = await attachWithExecutor(sessionId)
+		const model = binding.coordinator.model()
+
+		// The host committed the requirement...
+		expect(model.qualificationRequirement).toBe("executable_qualification_required")
+		// ...and the committed scope is conserved verbatim: no obligation was
+		// invented to make the qualification look dischargeable, and nothing was
+		// granted by the absence of a route.
+		expect(model.items.map((entry) => `${entry.itemId}=${entry.state}`)).toEqual(["root=in_progress"])
+		expect(model.qualificationAuthority ?? null).toBeNull()
+	}, 240_000)
+
+	it("R04 — an observation CLASS decides the hold: pending HOLDS, unavailable TERMINATES, on the same settled state", async () => {
+		// R04: SAME qualification hold, SAME settled ledger, SAME (absent) fresh
+		// route. ONLY the observed execution CLASS varies, recorded through the
+		// real HOST-to-KERNEL transition (`recordQualificationEvidence`, which is
+		// deliberately unreachable from the model-facing tool surface).
+		//
+		// The pending arm is the legitimate progress path: a result is genuinely
+		// in flight, so the completion MUST hold and the pending result can still
+		// be consumed. The unavailable arm produced NO verdict, so no repair is
+		// advertised and the hold is a truthful dead end.
+		const evidence = {
+			predicateId: "twl.executable.predicate.v1",
+			predicateDefinitionDigest: "0".repeat(64),
+			subjectDigest: "1".repeat(64),
+			oracleDigest: "2".repeat(64),
+			invocationId: "tl01-r04-invocation",
+			producerIdentity: "twl.executable.producer.v1",
+		}
+
+		// PENDING arm.
+		const pendingSession = `${SESSION_ID}r04pending`
+		const pending = await attachWithExecutor(pendingSession)
+		await settleLedger(pending.binding)
+		await pending.binding.coordinator.recordQualificationEvidence({ ...evidence, outcome: "pending" })
+
+		const pendingRecovery = observeQualificationRecovery(pendingSession)
+		expect(pendingRecovery?.verificationPending).toBe(true)
+		// No fresh producer route exists (the R01 arm), so the ONLY recovery is
+		// the pending result — and it must keep the run alive.
+		expect(pendingRecovery?.producerAvailable).toBe(false)
+		expect(pendingRecovery?.repairAvailable).toBe(false)
+
+		const pendingGate = await taskWorkLedgerCompletionGate(pendingSession)
+		const pendingTerminated =
+			pendingGate !== null &&
+			typeof pendingGate === "object" &&
+			"terminate" in pendingGate &&
+			(pendingGate as { terminate?: boolean }).terminate === true
+		expect(pendingTerminated).toBe(false)
+
+		// UNAVAILABLE arm — same settled state, ONE variable changed.
+		const unavailableSession = `${SESSION_ID}r04unavailable`
+		const unavailable = await attachWithExecutor(unavailableSession)
+		await settleLedger(unavailable.binding)
+		await unavailable.binding.coordinator.recordQualificationEvidence({ ...evidence, outcome: "unavailable" })
+
+		const unavailableRecovery = observeQualificationRecovery(unavailableSession)
+		expect(unavailableRecovery?.verificationPending).toBe(false)
+		expect(unavailableRecovery?.repairAvailable).toBe(false)
+		expect(unavailableRecovery?.producerAvailable).toBe(false)
+
+		const unavailableGate = await taskWorkLedgerCompletionGate(unavailableSession)
+		const unavailableTerminated =
+			unavailableGate !== null &&
+			typeof unavailableGate === "object" &&
+			"terminate" in unavailableGate &&
+			(unavailableGate as { terminate?: boolean }).terminate === true
+		expect(unavailableTerminated).toBe(true)
+		const reason =
+			unavailableGate && typeof unavailableGate === "object" && "reason" in unavailableGate
+				? (unavailableGate as { reason: string }).reason
+				: ""
+		expect(reason).toContain(TWL_QUALIFICATION_DEAD_END_PREFIX)
+	}, 240_000)
+})
