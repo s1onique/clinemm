@@ -659,6 +659,30 @@ function resolveRuntimeConfig(
 	return { ...rest, model, messageModelInfo };
 }
 
+/**
+ * ACT-CLINEMM-CTX-01-C2 (D06) — the REQUEST-BOUND capacity denominator.
+ *
+ * The denominator a truthful window-occupancy view needs is, in precedence
+ * order:
+ *   1. the request-bound EFFECTIVE INPUT BUDGET (`maxInputTokens`) when the
+ *      configured model authoritatively declares one, else
+ *   2. the configured MODEL CONTEXT WINDOW (`contextWindow`).
+ *
+ * POSITIVE SAFE INTEGERS ONLY: the value is never inferred from a model family,
+ * from advertising metadata, and never derived by subtracting a guessed output
+ * reserve. An absent/invalid declaration stays ABSENT (the host then renders
+ * "capacity unknown; no percentage" and NO bar).
+ */
+function resolveRequestBoundModelCapacity(modelInfo: unknown): number | undefined {
+	const valid = (value: unknown): number | undefined =>
+		typeof value === "number" && Number.isFinite(value) && Number.isInteger(value) && value > 0
+			? value
+			: undefined
+	if (!modelInfo || typeof modelInfo !== "object") return undefined
+	const info = modelInfo as { maxInputTokens?: unknown; contextWindow?: unknown }
+	return valid(info.maxInputTokens) ?? valid(info.contextWindow)
+}
+
 function resolveToolPolicy(
 	toolName: string,
 	policies: BaseAgentRuntimeConfig["toolPolicies"],
@@ -10202,6 +10226,20 @@ export class AgentRuntime {
 								: {}),
 							...(this.activePreparationRequestId !== undefined
 								? { occurrenceId: this.activePreparationRequestId }
+								: {}),
+							// ACT-CLINEMM-CTX-01-C2 (D06): the REQUEST-BOUND capacity
+							// denominator for THIS occurrence. Taken from the
+							// configured model's own declaration (effective input
+							// budget, else model context window). ABSENT when the
+							// configured model declares neither — never inferred,
+							// never defaulted, never derived from a guessed output
+							// reserve.
+							...(resolveRequestBoundModelCapacity(this.config.messageModelInfo) !== undefined
+								? {
+										effectiveCapacity: resolveRequestBoundModelCapacity(
+											this.config.messageModelInfo,
+										) as number,
+									}
 								: {}),
 						});
 						break;

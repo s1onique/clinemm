@@ -204,6 +204,12 @@ class ContextAccountingAccumulator {
 	private admissionOrder: string[] = []
 	private overflow = 0
 	private lostPriorEvidence = false
+	/**
+	 * C2 (D05): the cumulative reported input was observed to DECREASE in
+	 * admission order — a reset / incompatible epoch. The maximum is then a
+	 * partial observation, never an exact cumulative total.
+	 */
+	private cumulativeDecreased = false
 	private lastAdmittedKey: string | undefined
 	private declaredFinalKey: string | undefined
 
@@ -324,8 +330,15 @@ class ContextAccountingAccumulator {
 		let cacheRead: number | undefined
 		let cacheWrite: number | undefined
 		let composition: number | undefined
+		// C2 (D05): a cumulative counter must be MONOTONE in admission order. A
+		// DECREASE is a reset / incompatible epoch (or out-of-order evidence),
+		// so the maximum can no longer be presented as an exact cumulative total.
+		let previousReported: number | undefined
+		let decreased = false
 		for (const record of this.occurrences.values()) {
 			if (record.reportedInputTotal !== undefined) {
+				if (previousReported !== undefined && record.reportedInputTotal < previousReported) decreased = true
+				previousReported = record.reportedInputTotal
 				reported = reported === undefined ? record.reportedInputTotal : Math.max(reported, record.reportedInputTotal)
 			}
 			if (record.cacheReadTotal !== undefined) {
@@ -341,6 +354,7 @@ class ContextAccountingAccumulator {
 						: Math.max(composition, record.compositionEstimateTokens)
 			}
 		}
+		this.cumulativeDecreased = decreased
 		this.reportedInputTotal = reported
 		this.cacheReadTotal = cacheRead
 		this.cacheWriteTotal = cacheWrite
@@ -466,6 +480,18 @@ class ContextAccountingAccumulator {
 		const compositionCoverage: "available" | "unavailable" =
 			this.compositionEstimate !== undefined ? "available" : "unavailable"
 		const hasReportedInput = this.reportedInputTotal !== undefined
+		// C2 (D04): the FINAL occurrence's OWN cumulative observation. A missing
+		// final observation can never be silently replaced by an older maximum.
+		const finalReportedInputKnown = finalRecord?.reportedInputTotal !== undefined
+		// C2 (D04/D05): reported-input coverage is `available` ONLY when the final
+		// occurrence reported its own cumulative value, the cumulative sequence
+		// did not reset/decrease, and nothing was lost. Otherwise the observed
+		// value is retained as an explicitly PARTIAL (lower-bound) figure.
+		const reportedInputCoverage: "available" | "partial" | "unavailable" = !hasReportedInput
+			? "unavailable"
+			: this.cumulativeDecreased || !finalReportedInputKnown || lostEvidence
+				? "partial"
+				: "available"
 
 		// COMPLETENESS: `complete` requires a positive observation of EVERY
 		// plane on EVERY occurrence, the final request included, with nothing
@@ -475,6 +501,11 @@ class ContextAccountingAccumulator {
 			coverage = "unavailable"
 		} else if (
 			hasReportedInput &&
+			reportedInputCoverage === "available" &&
+			// C2 (D03): overall completeness requires POSITIVE occurrence
+			// identity. An unidentified delivery can never establish an exact
+			// request scope or an overall-complete result.
+			unidentifiedDeliveries === 0 &&
 			occupancyCoverage === "available" &&
 			capacityCoverage === "available" &&
 			finalOccupancyKnown &&
@@ -503,7 +534,7 @@ class ContextAccountingAccumulator {
 			logicalRequestsCoverage:
 				total === 0 || unidentifiedDeliveries > 0 ? "unavailable" : lostEvidence ? "partial" : "available",
 			reportedInput: {
-				coverage: hasReportedInput ? "available" : "unavailable",
+				coverage: reportedInputCoverage,
 				inclusiveTotal: this.reportedInputTotal ?? null,
 				cacheReadTotal: this.cacheReadTotal ?? null,
 				cacheWriteTotal: this.cacheWriteTotal ?? null,
@@ -553,8 +584,29 @@ const registry = new Map<string, ContextAccountingAccumulator>()
 const retiredScopes = new Set<string>()
 /** Bounded store of the frozen snapshot of a retired subject (idempotent cut). */
 const terminalSnapshots = new Map<string, ClineContextAccountingSnapshot>()
-/** Bounded memory of scope keys whose live accumulator was EVICTED. */
-const lostScopes = new Set<string>()
+/**
+ * ACT-CLINEMM-CTX-01-C2 (D01/D02) — THE ADMISSION AUTHORITY.
+ *
+ * An entry exists ONLY while the OWNING accepted subject incarnation is LIVE,
+ * and only the owner lifecycle (`authorizeContextAccountingScope`) creates one.
+ * The bounded caches above are OPTIMISATIONS; this map is the AUTHORITY:
+ *
+ *   - D01: a CLOSED incarnation has no entry, so a late delivery can never
+ *     re-open it — even after every bounded cache (retirement markers,
+ *     terminal snapshots) has evicted the scope entirely.
+ *   - D02: the loss of a still-LIVE scope's accounting is carried on the
+ *     AUTHORITY entry, not in a bounded cache, so no amount of unrelated
+ *     traffic can make it forgot while the subject is live.
+ */
+const liveScopes = new Map<string, { lostEvidence: boolean }>()
+/**
+ * Bound on the number of simultaneously LIVE authorised scopes. The bound is
+ * applied to NEW authorisations only: an existing live authority is never
+ * evicted (its loss would be an unobservable gap). An overflow therefore
+ * DENIES authorisation and the subject's accounting reports `unavailable`
+ * — fail closed, never a fabricated scope.
+ */
+const MAX_LIVE_AUTHORISATIONS = 4096
 
 function boundedAddToSet(set: Set<string>, value: string, bound: number): void {
 	if (set.has(value)) return
@@ -588,26 +640,81 @@ export function contextAccountingScopeKey(sessionId: string | undefined, incarna
 	return incarnation.length === 0 ? session : `${session}::${incarnation}`
 }
 
+/**
+ * ACT-CLINEMM-CTX-01-C2 (D01/D02) — the OWNER-SIDE ADMISSION AUTHORITY.
+ *
+ * Called by the OWNING accepted-turn lifecycle (never by an observation) to
+ * declare that an observational scope exists for an actually ACCEPTED, LIVE
+ * subject incarnation. Returns whether the scope is now authorised.
+ *
+ *   - An UNKNOWN scope is authorised only while the authorisation bound has
+ *     room; overflow FAILS CLOSED (returns false) and the subject reports
+ *     `unavailable` — never a fabricated scope.
+ *   - Re-authorising a scope that still carries retirement/loss evidence
+ *     (a closed incarnation, or one whose accounting was released) is NOT a
+ *     rewind: it is authorised only INCOMPLETELY, so a new sample can never
+ *     present itself as a fresh, exact subject.
+ */
+export function authorizeContextAccountingScope(sessionId: string | undefined, incarnationId?: string): boolean {
+	try {
+		const scopeKey = contextAccountingScopeKey(sessionId, incarnationId)
+		if (scopeKey.length === 0) return false
+		const existing = liveScopes.get(scopeKey)
+		if (existing !== undefined) {
+			// Already live: an idempotent re-affirmation of liveness. Any loss
+			// recorded on the authority entry SURVIVES (never cleared here).
+			return true
+		}
+		if (liveScopes.size >= MAX_LIVE_AUTHORISATIONS) return false
+		const residualLoss = retiredScopes.has(scopeKey) || terminalSnapshots.has(scopeKey) || registry.has(scopeKey)
+		liveScopes.set(scopeKey, { lostEvidence: residualLoss })
+		return true
+	} catch {
+		return false
+	}
+}
+
+/**
+ * ACT-CLINEMM-CTX-01-C2 (D01) — close an incarnation's observational intake at
+ * its real lifecycle boundary. The AUTHORITY entry is REMOVED, so no late
+ * delivery can re-open the scope regardless of any bounded cache eviction.
+ */
+export function retireContextAccountingScope(sessionId: string | undefined, incarnationId?: string): void {
+	try {
+		const scopeKey = contextAccountingScopeKey(sessionId, incarnationId)
+		if (scopeKey.length === 0) return
+		liveScopes.delete(scopeKey)
+	} catch {
+		/* isolated */
+	}
+}
+
 function accumulatorForScope(scopeKey: string): ContextAccountingAccumulator | undefined {
 	// R02: a RETIRED incarnation can never be reopened by a late delivery.
 	if (retiredScopes.has(scopeKey)) return undefined
 	let accumulator = registry.get(scopeKey)
 	if (!accumulator) {
+		// C2 (D01/D02): ADMISSION IS AUTHORISED, NEVER INFERRED. An arbitrary
+		// telemetry delivery is not permission to create a scope: a scope may
+		// exist only for an incarnation the OWNER established as LIVE. The
+		// bounded retirement/cache memory is NOT the authority, so its
+		// eviction can no longer mint admission (D01) and its bounded loss
+		// memory can no longer be outgrown while the subject is live (D02).
+		const live = liveScopes.get(scopeKey)
+		if (live === undefined) return undefined
 		if (registry.size >= MAX_LIVE_SCOPES) {
 			const oldest = registry.keys().next().value
 			if (oldest !== undefined) {
 				registry.delete(oldest)
-				// R10: an EVICTED subject that had observations is REMEMBERED so
-				// a later re-admission cannot present itself as a fresh,
-				// apparently-complete subject.
-				boundedAddToSet(lostScopes, oldest, MAX_LOST_SCOPES)
+				// R10: an EVICTED live subject is REMEMBERED on its AUTHORITY
+				// entry — not in a bounded cache — so a later re-admission can
+				// never present itself as a fresh, apparently-complete subject.
+				const evicted = liveScopes.get(oldest)
+				if (evicted !== undefined) evicted.lostEvidence = true
 			}
 		}
 		accumulator = new ContextAccountingAccumulator()
-		if (lostScopes.has(scopeKey)) {
-			accumulator.noteLostPriorEvidence()
-			lostScopes.delete(scopeKey)
-		}
+		if (live.lostEvidence) accumulator.noteLostPriorEvidence()
 		registry.set(scopeKey, accumulator)
 	}
 	return accumulator
@@ -877,12 +984,17 @@ export function cutHostContextAccountingReportForSession(
 		if (!accumulator) {
 			// Retire the identity so a late delivery cannot create a scope.
 			boundedAddToSet(retiredScopes, scopeKey, MAX_RETIRED_SCOPES)
+			// C2 (D01): the AUTHORITY entry — not the bounded marker — is what
+			// CLOSES the incarnation. Its removal is what makes a late delivery
+			// unable to re-open the scope after every bounded cache evicted it.
+			liveScopes.delete(scopeKey)
 			return unavailableReport(scopeKey)
 		}
 		const snapshot = accumulator.freeze()
 		registry.delete(scopeKey)
 		boundedSetMap(terminalSnapshots, scopeKey, snapshot, MAX_TERMINAL_SNAPSHOTS)
 		boundedAddToSet(retiredScopes, scopeKey, MAX_RETIRED_SCOPES)
+		liveScopes.delete(scopeKey)
 		return reportFromSnapshot(snapshot, scopeKey)
 	} catch {
 		return unavailableReport(scopeKey)
@@ -902,7 +1014,13 @@ export function releaseContextAccountingScope(sessionId: string | undefined, inc
 		if (scopeKey.length === 0) return
 		const existed = registry.delete(scopeKey)
 		terminalSnapshots.delete(scopeKey)
-		if (existed) boundedAddToSet(lostScopes, scopeKey, MAX_LOST_SCOPES)
+		if (existed) {
+			// C2 (D02): the loss is carried on the AUTHORITY entry, so it
+			// cannot be forgotten by any bounded cache while the subject lives.
+			const live = liveScopes.get(scopeKey)
+			if (live !== undefined) live.lostEvidence = true
+			else liveScopes.set(scopeKey, { lostEvidence: true })
+		}
 	} catch {
 		/* isolated */
 	}

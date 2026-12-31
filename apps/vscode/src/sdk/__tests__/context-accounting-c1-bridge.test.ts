@@ -17,7 +17,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { ClineMessage } from "@/shared/ExtensionMessage"
 import { RuntimeEventAdapter } from "../../../../../sdk/packages/core/src/runtime/orchestration/runtime-event-adapter"
-import { releaseContextAccountingScope } from "../context-accounting-report"
+import { authorizeContextAccountingScope, releaseContextAccountingScope } from "../context-accounting-report"
 import { MessageIdMinter } from "../message-id-minter"
 import { MessageTranslatorState, translateSessionEvent } from "../message-translator"
 import { SdkSessionEventCoordinator, type SdkSessionEventCoordinatorOptions } from "../sdk-session-event-coordinator"
@@ -128,6 +128,11 @@ beforeEach(() => {
 	seq += 1
 	SESSION_ID = `SESSION-CTX-C1-BRIDGE-${seq}`
 	TASK_ID = `TASK-CTX-C1-BRIDGE-${seq}`
+	// ACT-CLINEMM-CTX-01-C2 (D01/D02): the accepted incarnation's observational
+	// scope is AUTHORISED by the owner lifecycle. Each test drives its own fresh
+	// accepted subject, exactly as the real receiving seam authorises an
+	// accepted turn-start occurrence for it.
+	authorizeContextAccountingScope(SESSION_ID, TASK_ID)
 })
 
 afterEach(() => {

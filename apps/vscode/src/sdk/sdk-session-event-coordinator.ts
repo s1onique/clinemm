@@ -122,6 +122,7 @@ import {
 	recordUnconsumedTerminalCountRead,
 } from "./completion-continuation-upstream-runtime"
 import {
+	authorizeContextAccountingScope,
 	cutHostContextAccountingReportForSession,
 	recordContextAccountingCompaction,
 	recordContextAccountingObservation,
@@ -6378,6 +6379,16 @@ export class SdkSessionEventCoordinator {
 				const identityEvent = event.payload.event
 				if (identityEvent.type === "iteration_start") {
 					this.bindAcceptedOwnerOccurrence((identityEvent as { runId?: unknown }).runId)
+					// ACT-CLINEMM-CTX-01-C2 (D01/D02): the accepted turn-start
+					// occurrence is the OWNER-SIDE admission authority for the
+					// observational scope of the currently accepted incarnation.
+					// An arbitrary telemetry delivery can never authorise a scope.
+					// Failure-isolated: observation never changes an outcome.
+					try {
+						authorizeContextAccountingScope(event.payload.sessionId, this.options.getTask?.()?.taskId)
+					} catch {
+						/* observation must not change any outcome */
+					}
 				} else if (identityEvent.type === "done") {
 					// ACT-CLINEMM-OPD-01-C8-C1-TERMINAL-OCCURRENCE-CAPTURE-01:
 					// ONE verdict, ONE call. The admission decision is computed

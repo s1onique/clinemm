@@ -13,6 +13,7 @@
  */
 import { describe, expect, it } from "vitest"
 import {
+	authorizeContextAccountingScope,
 	cutHostContextAccountingReportForSession,
 	formatCount,
 	occupancyPercentage,
@@ -28,7 +29,13 @@ const K = { state: "single", attemptCount: 1, value: 90 } as const
 let seq = 0
 function subject(tag: string): string {
 	seq += 1
-	return `CTXC1-${tag}-${seq}`
+	const value = `CTXC1-${tag}-${seq}`
+	// ACT-CLINEMM-CTX-01-C2 (D01/D02): an observational scope is admitted ONLY
+	// by the OWNER lifecycle, never by an observation. Each subject here is a
+	// fresh accepted incarnation, authorised exactly as the real receiving seam
+	// authorises an accepted turn-start occurrence.
+	authorizeContextAccountingScope(value)
+	return value
 }
 
 describe("Q01 (R01) the final request is reported on its own", () => {
@@ -447,6 +454,8 @@ describe("Q14 complementary out-of-order stages", () => {
 describe("Q16 subject lifetime: session x incarnation isolation", () => {
 	it("two incarnations in ONE session never share an accumulator", () => {
 		const session = subject("q16s")
+		authorizeContextAccountingScope(session, "incarnation-A")
+		authorizeContextAccountingScope(session, "incarnation-B")
 		recordContextAccountingObservation(session, { occurrenceKey: `${session}/A#1`, reportedInputTotal: 111 }, "incarnation-A")
 		recordContextAccountingObservation(session, { occurrenceKey: `${session}/B#1`, reportedInputTotal: 222 }, "incarnation-B")
 		const a = cutHostContextAccountingReportForSession(session, "incarnation-A")
@@ -459,6 +468,7 @@ describe("Q16 subject lifetime: session x incarnation isolation", () => {
 
 	it("a stale event from a RELEASED incarnation is rejected", () => {
 		const session = subject("q16r")
+		authorizeContextAccountingScope(session, "incarnation-A")
 		recordContextAccountingObservation(session, { occurrenceKey: `${session}/A#1`, reportedInputTotal: 111 }, "incarnation-A")
 		const before = cutHostContextAccountingReportForSession(session, "incarnation-A")
 		expect(before.snapshot.reportedInput.inclusiveTotal).toBe(111)
@@ -471,6 +481,10 @@ describe("Q16 subject lifetime: session x incarnation isolation", () => {
 	it("a foreign session/incarnation subject is independent", () => {
 		const mine = subject("q16m")
 		const foreign = subject("q16f")
+		// The FOREIGN subject is deliberately NOT authorised: an un-admitted
+		// incarnation stays observationally closed (unavailable), so no delivery
+		// for it can ever be admitted.
+		authorizeContextAccountingScope(mine, "inc-1")
 		recordContextAccountingObservation(mine, { occurrenceKey: `${mine}#1`, reportedInputTotal: 10 }, "inc-1")
 		const mineReport = cutHostContextAccountingReportForSession(mine, "inc-1")
 		const foreignReport = cutHostContextAccountingReportForSession(foreign, "inc-1")

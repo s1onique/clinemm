@@ -23,6 +23,7 @@ import { buildPhysicalRequestOccupancy } from "@cline/llms"
 import type { ClineContextAccountingSnapshot } from "@shared/ExtensionMessage"
 import { describe, expect, it } from "vitest"
 import {
+	authorizeContextAccountingScope,
 	cutHostContextAccountingReportForSession,
 	formatCount,
 	occupancyPercentage,
@@ -37,7 +38,13 @@ import {
 let seq = 0
 function scope(): string {
 	seq += 1
-	return `CTX-PURE-SCOPE-${seq}`
+	const value = `CTX-PURE-SCOPE-${seq}`
+	// ACT-CLINEMM-CTX-01-C2 (D01/D02): an observational scope is admitted ONLY
+	// by the OWNER lifecycle, never by an observation. Each test scope is a
+	// fresh accepted incarnation, so it is authorised here exactly as the real
+	// receiving seam authorises an accepted turn-start occurrence.
+	authorizeContextAccountingScope(value)
+	return value
 }
 
 describe("ACT-CLINEMM-CTX-01 pure renderer arithmetic", () => {
