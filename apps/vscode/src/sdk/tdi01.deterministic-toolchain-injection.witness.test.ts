@@ -241,11 +241,10 @@ async function runOrdinaryManagedChild(command: string, withBinding?: readonly s
 			state: start.state,
 			sandboxWrapperRefused: /sandbox_apply|Operation not permitted/.test(stderr),
 			stderr,
-			...(preparedChildEnv !== undefined
-				? {
-						lookup: lookupInPreparedEnv(preparedChildEnv, command),
-					}
-				: {}),
+			// When the backend prepared no environment (prelaunch refusal) there
+			// is no child env to measure: report an absent lookup, never a value.
+			lookup:
+				preparedChildEnv !== undefined ? lookupInPreparedEnv(preparedChildEnv, command) : { status: null, stdout: "" },
 		}
 	} finally {
 		await manager.dispose()
