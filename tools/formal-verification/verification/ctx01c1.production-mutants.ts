@@ -176,7 +176,7 @@ const MUTANTS: readonly ProductionMutant[] = [
 		clause: "F06 / Q02 / Q21",
 		edits: [
 			{
-				old: "\t\tconst snapshot = accumulator.freeze()\n\t\tregistry.delete(scopeKey)\n\t\tboundedSetMap(terminalSnapshots, scopeKey, snapshot, MAX_TERMINAL_SNAPSHOTS)\n\t\tboundedAddToSet(retiredScopes, scopeKey, MAX_RETIRED_SCOPES)\n\t\treturn reportFromSnapshot(snapshot, scopeKey)",
+				old: "\t\tconst snapshot = accumulator.freeze()\n\t\tregistry.delete(scopeKey)\n\t\tboundedSetMap(terminalSnapshots, scopeKey, snapshot, MAX_TERMINAL_SNAPSHOTS)\n\t\tboundedAddToSet(retiredScopes, scopeKey, MAX_RETIRED_SCOPES)\n\t\tliveScopes.delete(scopeKey)\n\t\treturn reportFromSnapshot(snapshot, scopeKey)",
 				new: "\t\tconst snapshot = accumulator.projectNow()\n\t\treturn reportFromSnapshot(snapshot, scopeKey)",
 			},
 		],
@@ -215,7 +215,7 @@ const MUTANTS: readonly ProductionMutant[] = [
 		clause: "F07 / Q11 / Q20",
 		edits: [
 			{
-				old: '\t\tconst compactionCoverage: "available" | "partial" | "unavailable" =\n\t\t\t!this.compactionObserved\n\t\t\t\t? "unavailable"\n\t\t\t\t: this.unidentifiedCompactionNotices > 0 || this.compactionIdOverflow > 0\n\t\t\t\t\t? "unavailable"\n\t\t\t\t\t: "available"',
+				old: '\t\tconst compactionCoverage: "available" | "partial" | "unavailable" = !this.compactionObserved\n\t\t\t? "unavailable"\n\t\t\t: this.unidentifiedCompactionNotices > 0 || this.compactionIdOverflow > 0\n\t\t\t\t? "unavailable"\n\t\t\t\t: "available"',
 				new: '\t\tconst compactionCoverage: "available" | "partial" | "unavailable" = "available"',
 			},
 			{
@@ -253,7 +253,7 @@ const MUTANTS: readonly ProductionMutant[] = [
 		clause: "F01 / F04 / F06 / Q02 / Q06 / Q15 / Q16",
 		edits: [
 			{
-				old: "\t\tif (lostScopes.has(scopeKey)) {\n\t\t\taccumulator.noteLostPriorEvidence()\n\t\t\tlostScopes.delete(scopeKey)\n\t\t}",
+				old: "\t\tif (live.lostEvidence) accumulator.noteLostPriorEvidence()",
 				new: "",
 			},
 		],

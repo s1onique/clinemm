@@ -96,10 +96,45 @@ function Cut(reg: Registry, s: ScopeId): Registry
        snapshots := reg.snapshots[s := frozen])
 }
 
-/** BOTH bounded caches are FORGOTTEN (the D01 eviction boundary). */
+/**
+ * Every AUTHORITY entry that is still AUTHORISED becomes a LOST-EVIDENCE entry.
+ * Mirrors production: when a live accumulator is evicted under registry
+ * pressure, `live.lostEvidence` is set on the authority entry — the evidence is
+ * lost, the admission authority SURVIVES.
+ */
+function MarkAllLost(auth: AuthorityMap): AuthorityMap
+{
+  map s | s in auth :: s := (if auth[s].Authorised? then Authorised(true) else auth[s])
+}
+
+/**
+ * ALL bounded caches AND the live registry are FORGOTTEN (the real eviction
+ * boundary, D01/D02): retired markers, retained terminal snapshots and live
+ * admitted counts are dropped. The AUTHORITY entries SURVIVE and their loss is
+ * recorded — production evicts the accumulator on bounded-registry pressure and
+ * marks `lostEvidence` on the authority entry, never the other way round.
+ */
 function EvictCaches(reg: Registry): Registry
 {
-  reg.(retired := {}, snapshots := map[])
+  reg.(retired := {}, snapshots := map[], requests := map[], auth := MarkAllLost(reg.auth))
+}
+
+/** The live count of ONE scope (0 when absent). */
+function ReadCount(reg: Registry, s: ScopeId): nat
+{
+  if s in reg.requests then reg.requests[s] else 0
+}
+
+/**
+ * The REPORTED count projection — the production RESOLUTION order: a retained
+ * TERMINAL snapshot is reported; otherwise a LIVE authorised scope reports its
+ * admitted count; otherwise the scope is observationally unavailable (0).
+ */
+function ReportedCount(reg: Registry, s: ScopeId): nat
+{
+  if s in reg.snapshots then reg.snapshots[s]
+  else if IsAuthorised(reg, s) then ReadCount(reg, s)
+  else 0
 }
 
 /** Overall completeness: authorised, not evidence-lost, at least one admitted observation. */
@@ -119,9 +154,14 @@ lemma C2_F01_ClosedCannotReopenAfterCacheEviction(reg: Registry, s: ScopeId)
   assert !IsAuthorised(EvictCaches(Cut(reg, s)), s);
 }
 
-/** D01: the admitted count of a closed incarnation is never rewritten by a late delivery. */
-lemma C2_F01_ClosedRequestCountPreserved(reg: Registry, s: ScopeId)
-  ensures Admit(EvictCaches(Cut(reg, s)), s).requests == Cut(reg, s).requests
+/**
+ * D01: after the cut AND the eviction of the bounded caches AND the live
+ * registry, a late delivery can neither restore nor rewrite the reported
+ * count of the closed incarnation (the projection stays exactly 0).
+ */
+lemma C2_F01_EvictedCountCannotBeRestored(reg: Registry, s: ScopeId)
+  ensures ReportedCount(Admit(EvictCaches(Cut(reg, s)), s), s) ==
+    ReportedCount(EvictCaches(Cut(reg, s)), s)
 {
   assert !IsAuthorised(EvictCaches(Cut(reg, s)), s);
 }
@@ -162,7 +202,7 @@ lemma C2_F02_LostEvidenceNeverComplete(reg: Registry, s: ScopeId)
 lemma C2_F02_LossSurvivesCacheEviction(reg: Registry, s: ScopeId)
   requires IsAuthorised(reg, s)
   ensures IsAuthorised(EvictCaches(reg), s)
-  ensures EvictCaches(reg).auth[s] == reg.auth[s]
+  ensures EvictCaches(reg).auth[s] == Authorised(true)
   ensures LostEvidence(reg, s) ==> LostEvidence(EvictCaches(reg), s)
 {
 }
@@ -319,12 +359,6 @@ lemma C2_F05_DenominatorAssociationDiscriminates(v: nat, m: nat, d1: nat, d2: na
 // ---------------------------------------------------------------------------
 // C2-F06 — purity, idempotent cut, bounded resources
 // ---------------------------------------------------------------------------
-
-/** A PURE pre-terminal read of the admitted count (mutates nothing). */
-function ReadCount(reg: Registry, s: ScopeId): nat
-{
-  if s in reg.requests then reg.requests[s] else 0
-}
 
 /** A terminal cut is IDEMPOTENT: a repeated cut cannot change the outcome. */
 lemma C2_F06_CutIdempotent(reg: Registry, s: ScopeId)

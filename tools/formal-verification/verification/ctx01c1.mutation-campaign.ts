@@ -208,6 +208,14 @@ interface Row {
 
 function main(): number {
 	const outPath = process.argv[2];
+	// Optional bounded roster filter (ACT-CLINEMM-CTX-01-C2 renewal): a
+	// comma-separated list of mutant ids executes only those variants. An
+	// EMPTY filter preserves the incumbent full-roster behaviour exactly.
+	const only = (process.argv[3] ?? "")
+		.split(",")
+		.map((id) => id.trim())
+		.filter((id) => id.length > 0);
+	const roster = MUTANTS.filter((m) => only.length === 0 || only.includes(m.id));
 	const modelSource = readFileSync(MODEL, "utf8");
 	const harnessSource = readFileSync(HARNESS, "utf8");
 	const baseline = spawnSync("dafny", ["verify", MODEL], { encoding: "utf8" });
@@ -221,7 +229,7 @@ function main(): number {
 	rmSync(DISPOSABLE, { recursive: true, force: true });
 	mkdirSync(DISPOSABLE, { recursive: true });
 	const rows: Row[] = [];
-	for (const mutant of MUTANTS) {
+	for (const mutant of roster) {
 		const dir = join(DISPOSABLE, mutant.id);
 		mkdirSync(dir, { recursive: true });
 		let modelText: string = modelSource;
