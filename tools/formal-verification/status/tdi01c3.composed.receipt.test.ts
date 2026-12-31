@@ -6,6 +6,8 @@
 // These controls exercise the real admission seam — not manual inspection.
 import { describe, expect, it } from "bun:test";
 import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
 	TDI01_C3_COMPOSED_EVIDENCE_ROOT,
 	TDI01_C3_COMPOSED_EXECUTION_OWNER_ACT_ID,
@@ -225,5 +227,105 @@ describe("TDI01C3 composed receipt — admission-seam controls", () => {
 		expect(parseTdi01C3ComposedReceipt(text(r), options).parseError).toBe(
 			"TDI01C3_RECEIPT_MUTANT_KILLS_INCOMPLETE",
 		);
+	});
+});
+
+// ---------------------------------------------------------------------------
+// Q1 MACHINE NEGATIVE CONTROL — the REAL committed native receipt.
+//
+// The positive case is the ACTUAL accepted receipt produced by the native
+// selective route. The negative controls prove that the NEWLY-BOUND critical
+// inputs are load-bearing at the receiving admission seam: changing or removing
+// one bound critical input's digest invalidates the receipt, so the subject can
+// no longer be CURRENT.
+// ---------------------------------------------------------------------------
+describe("TDI01C3 committed native receipt — Q1 bound-input negative controls", () => {
+	const REPO = join(import.meta.dir, "../../..");
+	const indexPath = join(
+		REPO,
+		"tools/formal-verification/status/accepted-receipts.index.json",
+	);
+	const index = JSON.parse(readFileSync(indexPath, "utf8")) as {
+		entries?: Array<Record<string, unknown>>;
+	};
+	const rows = index.entries ?? [];
+	const row = rows.find(
+		(x) => x.subjectId === TDI01_C3_COMPOSED_SUBJECT_ID,
+	) as Record<string, string> | undefined;
+
+	const liveEvidence = {
+		readText: (relPath: string): string | null => {
+			const abs = join(REPO, relPath);
+			return existsSync(abs) ? readFileSync(abs, "utf8") : null;
+		},
+		sha256: (relPath: string): string | null => {
+			const abs = join(REPO, relPath);
+			return existsSync(abs) ? sha(readFileSync(abs, "utf8")) : null;
+		},
+	};
+
+	it("has an accepted TDI row with a readable receipt", () => {
+		expect(row).toBeDefined();
+		expect(row?.receiptPath).toBeDefined();
+	});
+
+	it("accepts the real committed receipt against the evaluated snapshot", () => {
+		if (row === undefined) throw new Error("no accepted TDI row");
+		const receiptText = readFileSync(join(REPO, row.receiptPath as string), "utf8");
+		const out = parseTdi01C3ComposedReceipt(receiptText, {
+			evidence: liveEvidence,
+			provenance: {} as unknown as ComposedProofProvenance,
+			expectedExecutionOwnerAct: TDI01_C3_COMPOSED_EXECUTION_OWNER_ACT_ID,
+			expectedExecutionSubject: {
+				commit: row.qualifiedSubjectCommit as string,
+				tree: row.qualifiedSubjectTree as string,
+			},
+			confinedEvidenceRoot: TDI01_C3_COMPOSED_EVIDENCE_ROOT,
+		});
+		expect(out.parseError).toBeNull();
+		expect(out.acceptanceValid).toBe(true);
+	});
+
+	it("refuses when a NEWLY-BOUND critical input digest changed", () => {
+		if (row === undefined) throw new Error("no accepted TDI row");
+		const r = JSON.parse(
+			readFileSync(join(REPO, row.receiptPath as string), "utf8"),
+		) as Record<string, unknown>;
+		const inputs = r.recordedInputs as Record<string, string>;
+		// SdkController.ts was NOT bound by C3 — it is a C4 Q1 addition.
+		inputs["apps/vscode/src/sdk/SdkController.ts"] = "f".repeat(64);
+		expect(
+			parseTdi01C3ComposedReceipt(text(r), {
+				evidence: liveEvidence,
+				provenance: {} as unknown as ComposedProofProvenance,
+				expectedExecutionOwnerAct: TDI01_C3_COMPOSED_EXECUTION_OWNER_ACT_ID,
+				expectedExecutionSubject: {
+					commit: row.qualifiedSubjectCommit as string,
+					tree: row.qualifiedSubjectTree as string,
+				},
+				confinedEvidenceRoot: TDI01_C3_COMPOSED_EVIDENCE_ROOT,
+			}).parseError,
+		).toBe("TDI01C3_RECEIPT_INPUT_DIGEST_MISMATCH");
+	});
+
+	it("refuses when a NEWLY-BOUND critical input is REMOVED from the receipt", () => {
+		if (row === undefined) throw new Error("no accepted TDI row");
+		const r = JSON.parse(
+			readFileSync(join(REPO, row.receiptPath as string), "utf8"),
+		) as Record<string, unknown>;
+		const inputs = r.recordedInputs as Record<string, string>;
+		delete inputs["apps/vscode/src/sdk/sdk-session-lifecycle.ts"];
+		expect(
+			parseTdi01C3ComposedReceipt(text(r), {
+				evidence: liveEvidence,
+				provenance: {} as unknown as ComposedProofProvenance,
+				expectedExecutionOwnerAct: TDI01_C3_COMPOSED_EXECUTION_OWNER_ACT_ID,
+				expectedExecutionSubject: {
+					commit: row.qualifiedSubjectCommit as string,
+					tree: row.qualifiedSubjectTree as string,
+				},
+				confinedEvidenceRoot: TDI01_C3_COMPOSED_EVIDENCE_ROOT,
+			}).parseError,
+		).toBe("TDI01C3_RECEIPT_INPUT_DIGEST_INVALID");
 	});
 });
