@@ -40,6 +40,7 @@ import { join } from "node:path"
 import type { AgentModel, AgentModelEvent, AgentModelRequest } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { CommandJobManager } from "../command-job-manager"
+import { TWL_FRESH_QUALIFICATION_ADMISSION_UNROUTABLE } from "../task-work-ledger/activation-policy"
 import { composeTaskWorkLedgerBeforeModel } from "../task-work-ledger/before-model-composition"
 import { composeTaskWorkLedgerBeforeTool } from "../task-work-ledger/before-tool-admission"
 import { observeQualificationRecovery, TWL_QUALIFICATION_DEAD_END_PREFIX } from "../task-work-ledger/completion-hold-dead-end"
@@ -47,6 +48,9 @@ import {
 	attachTaskWorkLedgerForStartedSession,
 	createTaskWorkLedgerTool,
 	disposeTaskWorkLedgerBinding,
+	getTaskWorkLedgerBinding,
+	hasApplicableAuthorizedQualificationRoute,
+	observeTaskWorkLedgerAdmissionRefusal,
 	observeTaskWorkLedgerCompletionHoldReason,
 	taskWorkLedgerCompletionGate,
 } from "../task-work-ledger/session-host"
@@ -171,6 +175,31 @@ async function attachWithExecutor(sessionId: string) {
 	return { binding, manager }
 }
 
+/**
+ * ACT-CLINEMM-TWL-TL01-C1 — THE AUTHENTIC LATE-LOSS / RESTORE PATH.
+ *
+ * A FRESH required task with no applicable authorized route is now REFUSED at
+ * the start seam (A1), so the settled-but-nonterminal state can no longer be
+ * produced by admitting an impossible fresh task. It IS reachable the way the
+ * incident actually produced it: a LEGITIMATELY admitted route (the dedicated
+ * experimental profile) that has GONE by the time the session is restored.
+ *
+ * Nothing committed is rewritten and no impossible state is fabricated: the
+ * requirement stays in force and the route is simply no longer there — which is
+ * exactly the state the incumbent truthful dead-end stop exists for.
+ */
+async function attachRestoredWithoutRoute(sessionId: string) {
+	process.env.CLINEMM_TWL_QUALIFICATION_DEMONSTRATION = "experimental-demonstration"
+	await attachWithExecutor(sessionId)
+	expect(hasApplicableAuthorizedQualificationRoute(sessionId)).toBe(true)
+	disposeTaskWorkLedgerBinding(sessionId)
+	attached.delete(sessionId)
+	delete process.env.CLINEMM_TWL_QUALIFICATION_DEMONSTRATION
+	const restored = await attachWithExecutor(sessionId)
+	expect(hasApplicableAuthorizedQualificationRoute(sessionId)).toBe(false)
+	return restored
+}
+
 /** Settle the whole ledger through the REAL model-callable tool. */
 async function settleLedger(binding: NonNullable<Awaited<ReturnType<typeof attachTaskWorkLedgerForStartedSession>>>) {
 	const ledgerTool = createTaskWorkLedgerTool(binding)
@@ -208,8 +237,13 @@ async function settleLedger(binding: NonNullable<Awaited<ReturnType<typeof attac
 	})
 }
 
-async function driveRealRuntime(sessionId: string): Promise<RuntimeOutcome> {
-	const { binding } = await attachWithExecutor(sessionId)
+async function driveRealRuntime(
+	sessionId: string,
+	attach: (sessionId: string) => Promise<{
+		binding: NonNullable<Awaited<ReturnType<typeof attachTaskWorkLedgerForStartedSession>>>
+	}> = attachWithExecutor,
+): Promise<RuntimeOutcome> {
+	const { binding } = await attach(sessionId)
 	const ledgerTool = createTaskWorkLedgerTool(binding)
 	writeFileSync(join(workspace, SETTLED_REPORT_FILE), "the obligation under test was settled by this run\n")
 	const phase = { decomposed: false, selected: false, attested: false, rootAttested: false, mirrorRevision: 1 }
@@ -324,7 +358,10 @@ async function driveRealRuntime(sessionId: string): Promise<RuntimeOutcome> {
 describe("TL01 R01 — settled-but-nonterminal qualification deadlock", () => {
 	it("REQUIRED + executor registered but NO applicable predicate must terminate truthfully, not hold forever", async () => {
 		const sessionId = SESSION_ID
-		const { binding } = await attachWithExecutor(sessionId)
+		// TL01-C1: a fresh impossible admission is now refused, so the
+		// settled-but-nonterminal state is constructed the authentic way — a
+		// legitimately admitted route that is GONE at the restore.
+		const { binding } = await attachRestoredWithoutRoute(sessionId)
 
 		expect(binding.coordinator.model().qualificationRequirement).toBe("executable_qualification_required")
 
@@ -357,7 +394,7 @@ describe("TL01 R01 — settled-but-nonterminal qualification deadlock", () => {
 	}, 240_000)
 
 	it("REQUIRED + executor registered, no predicate: the REAL runtime ends the run truthfully (no infinite hold)", async () => {
-		const outcome = await driveRealRuntime(`${SESSION_ID}rt`)
+		const outcome = await driveRealRuntime(`${SESSION_ID}rt`, attachRestoredWithoutRoute)
 
 		expect(outcome.qualificationRequirement).toBe("executable_qualification_required")
 		expect(outcome.ledgerState).toContain(`${ITEM}=attested`)
@@ -408,22 +445,30 @@ describe("TL01 causal discriminator — one variable at a time (R02/R05)", () =>
 })
 
 describe("TL01 causal discriminator — admission and observation class (R03/R04)", () => {
-	it("R03 — a fresh required task conserves the committed requirement and mints NO obligation or grant when no route exists", async () => {
-		// R03: FRESH admission. The authoritative requirement is established by
-		// the host at initialization and must be CONSERVED — not erased because
-		// the route is absent, and not converted into a fabricated obligation or
-		// a grant. This is the "no executable predicate/route" arm.
+	it("R03 — a fresh required task with NO applicable authorized route is REFUSED, conserving the requirement", async () => {
+		// R03: FRESH admission. TL01-C1 (A1) — a fresh required task must not be
+		// admitted when no applicable authorized route exists: the requirement
+		// is CONSERVED (recorded as required, never erased and never downgraded)
+		// and NO binding, obligation or grant is produced. The retired shape of
+		// this arm ACCEPTED the impossible admission (`root=in_progress`); the
+		// C1 witness `task-work-ledger.tl01c1.fresh-admission-route.test.ts`
+		// carries the real-ingress refusal and its lawful-route discriminator.
 		const sessionId = `${SESSION_ID}r03`
-		const { binding } = await attachWithExecutor(sessionId)
-		const model = binding.coordinator.model()
-
-		// The host committed the requirement...
-		expect(model.qualificationRequirement).toBe("executable_qualification_required")
-		// ...and the committed scope is conserved verbatim: no obligation was
-		// invented to make the qualification look dischargeable, and nothing was
-		// granted by the absence of a route.
-		expect(model.items.map((entry) => `${entry.itemId}=${entry.state}`)).toEqual(["root=in_progress"])
-		expect(model.qualificationAuthority ?? null).toBeNull()
+		const binding = await attachTaskWorkLedgerForStartedSession({
+			sessionId,
+			objective: OBJECTIVE,
+			mode: "act",
+			completionCondition: null,
+			sessionsDir,
+			workspaceRoots: [workspace],
+			qualificationExecutor: new CommandJobManager({ maxExecutionDeadlineMs: 120_000, maxWaitBudgetMs: 120_000 }),
+		})
+		// No ledger was admitted for a task that could never be qualified...
+		expect(binding).toBeNull()
+		expect(getTaskWorkLedgerBinding(sessionId) ?? null).toBeNull()
+		// ...and the requirement is CONSERVED as an explicit required record
+		// naming exactly the missing prerequisite (never "TWL not requested").
+		expect(observeTaskWorkLedgerAdmissionRefusal(sessionId)).toBe(TWL_FRESH_QUALIFICATION_ADMISSION_UNROUTABLE)
 	}, 240_000)
 
 	it("R04 — an observation CLASS decides the hold: pending HOLDS, unavailable TERMINATES, on the same settled state", async () => {
@@ -447,7 +492,7 @@ describe("TL01 causal discriminator — admission and observation class (R03/R04
 
 		// PENDING arm.
 		const pendingSession = `${SESSION_ID}r04pending`
-		const pending = await attachWithExecutor(pendingSession)
+		const pending = await attachRestoredWithoutRoute(pendingSession)
 		await settleLedger(pending.binding)
 		await pending.binding.coordinator.recordQualificationEvidence({ ...evidence, outcome: "pending" })
 
@@ -468,7 +513,7 @@ describe("TL01 causal discriminator — admission and observation class (R03/R04
 
 		// UNAVAILABLE arm — same settled state, ONE variable changed.
 		const unavailableSession = `${SESSION_ID}r04unavailable`
-		const unavailable = await attachWithExecutor(unavailableSession)
+		const unavailable = await attachRestoredWithoutRoute(unavailableSession)
 		await settleLedger(unavailable.binding)
 		await unavailable.binding.coordinator.recordQualificationEvidence({ ...evidence, outcome: "unavailable" })
 

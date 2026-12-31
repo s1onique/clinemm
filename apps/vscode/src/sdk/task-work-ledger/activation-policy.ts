@@ -811,6 +811,39 @@ function resolveSetting(
 export const TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER = "executable_qualification_requires_twl"
 
 /**
+ * ACT-CLINEMM-TWL-TL01-C1-ADMISSION-CONSISTENCY-AND-NATIVE-EXECUTABLE-CLOSURE-01
+ * (TL01-C1, A1) — FRESH ADMISSION OF A REQUIRED TASK THAT HAS NO APPLICABLE
+ * AUTHORIZED QUALIFICATION ROUTE.
+ *
+ * THE DEFECT THIS RECORDED REFUSAL REPLACES
+ * -----------------------------------------
+ * A FRESH task could be admitted with `executable_qualification_required`
+ * committed while NO applicable authorized qualification route existed for it:
+ * the host therefore dispatched ordinary model/work rounds for a task it had
+ * itself established as impossible to qualify. Route applicability was only
+ * observed LATE, at the completion-rejection boundary (TL01's
+ * `hasApplicableAuthorizedQualificationRoute`), so the truthful dead-end stop
+ * arrived only after the impossible task had already run.
+ *
+ * THE CONTRACT (A1)
+ * -----------------
+ * A fresh required activation must either commit the required lawful,
+ * applicable, reachable route and then admit ordinary engineering dispatch, or
+ * REFUSE admission explicitly and truthfully BEFORE model/work rounds —
+ * conserving the requirement and granting nothing. This reason names that
+ * refusal. It is the SAME vocabulary the incumbent attachment-requirement
+ * mechanism already uses (`required: true` plus a lower_snake_case reason), so
+ * an observer of the attachment requirement distinguishes the refusal from
+ * "TWL was not requested".
+ *
+ * It is NOT a downgrade: the requirement is never erased, nothing is granted,
+ * and a RESTORED session (or a route lost after admission) keeps its incumbent
+ * truthful completion-rejection dead-end stop untouched.
+ */
+export const TWL_FRESH_QUALIFICATION_ADMISSION_UNROUTABLE =
+	"executable_qualification_required_without_applicable_authorized_route"
+
+/**
  * Whether the resolved policy asks for a qualification requirement that has NO
  * carrier.
  *

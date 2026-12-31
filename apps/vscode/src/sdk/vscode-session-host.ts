@@ -130,6 +130,7 @@ import { beginSessionSkillExposureObservation } from "./skill-exposure-report"
 import {
 	readExecutableQualificationEnvironmentOverride,
 	resolveSessionExecutionPolicy,
+	TWL_FRESH_QUALIFICATION_ADMISSION_UNROUTABLE,
 } from "./task-work-ledger/activation-policy"
 import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED } from "./task-work-ledger/contracts"
 import { TDP03_DISPATCH_ATTRIBUTION_SINK } from "./task-work-ledger/dispatch-attribution-runtime"
@@ -147,7 +148,11 @@ import {
 	type TWLProductExecutableObligationsDecision,
 } from "./task-work-ledger/product-executable-obligation-selection"
 import { createRuntimeObservationAuthority } from "./task-work-ledger/runtime-evidence-authority"
-import { attachTaskWorkLedgerForStartedSession, getLiveTWLEvidenceLocation } from "./task-work-ledger/session-host"
+import {
+	attachTaskWorkLedgerForStartedSession,
+	getLiveTWLEvidenceLocation,
+	observeTaskWorkLedgerAdmissionRefusal,
+} from "./task-work-ledger/session-host"
 import {
 	bindTaskApplicability,
 	isEngineeringTaskApplicability,
@@ -1111,6 +1116,24 @@ export class VscodeSessionHost implements SdkSessionHost {
 							? { executableObligation: authorizedExecutableSpecs[0] }
 							: { executableObligations: authorizedExecutableSpecs }),
 				})
+				// ACT-CLINEMM-TWL-TL01-C1-ADMISSION-CONSISTENCY-AND-NATIVE-EXECUTABLE-CLOSURE-01
+				// (TL01-C1, A1) — THE REFUSAL IS CONSUMED BY THE ACTUAL START
+				// CALLER, NOT MERELY LOGGED.
+				//
+				// `attachTaskWorkLedgerForStartedSession` returns `null` both for
+				// "TWL was not requested / PLAN owns no quantum" and for an
+				// explicit refusal. Only the recorded attachment requirement tells
+				// the two apart, and a refusal the caller ignored would let a task
+				// whose qualification is KNOWN impossible to start and dispatch
+				// ordinary work. So the start stops here, explicitly, before any
+				// model/work round — the same shape the incumbent host-start
+				// refusal uses. An admitted activation reaches this point with a
+				// different (or no) requirement record and is unaffected.
+				if (observeTaskWorkLedgerAdmissionRefusal(sessionIdForMcp) === TWL_FRESH_QUALIFICATION_ADMISSION_UNROUTABLE) {
+					throw new Error(
+						`Task work ledger admission refused at host start: ${TWL_FRESH_QUALIFICATION_ADMISSION_UNROUTABLE}`,
+					)
+				}
 			}
 			const effectiveTerminalExecutionMode = getEffectiveTerminalExecutionMode(requestedTerminalExecutionMode)
 			// ACT-CLINEMM-VTK-BWA-02-C1: the DOGFOOD FEATURE PROFILE is the

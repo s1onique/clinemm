@@ -63,6 +63,7 @@ import {
 	resolveQualificationAuthority,
 	settleSessionExecutionPolicy,
 	TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE,
+	TWL_FRESH_QUALIFICATION_ADMISSION_UNROUTABLE,
 	TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
 	type TWLExecutableQualificationProfile,
 } from "./activation-policy"
@@ -2182,6 +2183,30 @@ export function hasApplicableAuthorizedQualificationRoute(sessionId: string): bo
  */
 export function getAuthorizedQualificationWorkspaceRoot(sessionId: string): string | undefined {
 	return qualificationWorkspaceRoots.get(sessionId)
+}
+
+/**
+ * ACT-CLINEMM-TWL-TL01-C1-ADMISSION-CONSISTENCY-AND-NATIVE-EXECUTABLE-CLOSURE-01
+ * (TL01-C1, A1) — THE RECORDED ATTACHMENT REFUSAL REASON, FOR THE ACTUAL START
+ * CALLER TO CONSUME.
+ *
+ * `attachTaskWorkLedgerForStartedSession` returns `null` for several legitimate
+ * reasons (PLAN mode owns no quantum, TWL was simply not requested, a refusal).
+ * A caller that only sees `null` cannot tell an explicit refusal from "TWL is
+ * off", and a refusal that is only LOGGED is not a refusal: the start would
+ * continue as if TWL had never been requested.
+ *
+ * This is the bounded read of the incumbent attachment-requirement record, so
+ * the REAL start caller can tell the difference and stop. It reads committed
+ * host state only and mutates nothing; `null` means "no required-attachment
+ * record", never "admitted".
+ */
+export function observeTaskWorkLedgerAdmissionRefusal(sessionId: string | undefined): string | null {
+	if (typeof sessionId !== "string") return null
+	const trimmed = sessionId.trim()
+	if (trimmed.length === 0) return null
+	const decided = requirement.get(trimmed)
+	return decided?.required === true ? decided.reason : null
 }
 
 /**
@@ -5062,6 +5087,52 @@ export async function attachTaskWorkLedgerForStartedSession(
 	}
 	if (!requested && !expected) {
 		requirement.set(sessionId, { required: false, reason: "twl_not_requested_and_no_durable_ledger" })
+		return null
+	}
+
+	// ACT-CLINEMM-TWL-TL01-C1-ADMISSION-CONSISTENCY-AND-NATIVE-EXECUTABLE-CLOSURE-01
+	// (TL01-C1, A1) — A FRESH REQUIRED TASK WITH NO APPLICABLE AUTHORIZED
+	// QUALIFICATION ROUTE IS REFUSED HERE, BEFORE ANY ORDINARY MODEL/WORK ROUND.
+	//
+	// THE DEFECT THIS REPAIRS. The qualification requirement is committed from
+	// the shared host composition above (`qualificationAuthority`) and the
+	// session is then admitted. Route APPLICABILITY, however, was only observed
+	// LATE — by TL01's `hasApplicableAuthorizedQualificationRoute`, which the
+	// completion-rejection dead end consumes — so a fresh task whose mandated
+	// qualification was KNOWN to be impossible still ran ordinary model/work
+	// rounds and only stopped at its completion rejection.
+	//
+	// THE ROUTE FACTS ARE THE SAME ONES THIS SEAM ALREADY RECORDS, evaluated on
+	// this activation's own inputs: the ISOLATED route exists exactly when this
+	// seam will record a demonstration authorization (requirement REQUIRED, an
+	// available capability, the dedicated experimental profile, an executor and
+	// an authorized workspace root); the LOCAL route exists exactly when the
+	// host supplied a host-authorized local check contract it can declare. No
+	// second policy, no new authority and no fabricated obligation: a task whose
+	// route IS establishable is admitted byte-identically to before.
+	//
+	// KNOWN IMPOSSIBLE ONLY. A restored session (`expected`) is never refused
+	// here — a legitimately admitted route that later disappears, stales or
+	// fails keeps its incumbent truthful completion-rejection stop, and nothing
+	// committed is rewritten, reopened or withdrawn.
+	const freshQualificationRouteEstablishable =
+		input.qualificationExecutor !== undefined &&
+		input.workspaceRoots?.[0] !== undefined &&
+		((qualificationAuthority.capability.kind === "available" &&
+			policy.executableQualificationProfile.profile === TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE) ||
+			(input.localQualificationContract !== undefined &&
+				hasAuthorizedLocalCheckCapability(input.localQualificationContract.check)))
+	if (
+		!expected &&
+		qualificationAuthority.requirement.requirement === TWL_QUALIFICATION_EXECUTABLE_REQUIRED &&
+		!freshQualificationRouteEstablishable
+	) {
+		requirement.set(sessionId, { required: true, reason: TWL_FRESH_QUALIFICATION_ADMISSION_UNROUTABLE })
+		Logger.error(
+			`[TWL] refusing to admit session ${sessionId}: its executable qualification is REQUIRED (source: ${qualificationAuthority.requirement.source}), ` +
+				"but this activation establishes no applicable authorized qualification route — no recorded demonstration authorization for an authorized workspace root and no host-authorized local check contract. " +
+				"Ordinary work is not dispatched for a task that cannot be qualified: the requirement is conserved, nothing was granted and no obligation was invented.",
+		)
 		return null
 	}
 
