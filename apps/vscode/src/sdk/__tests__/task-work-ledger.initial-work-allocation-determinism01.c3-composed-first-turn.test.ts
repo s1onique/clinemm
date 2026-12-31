@@ -832,3 +832,113 @@ describe("IWAD-01-C3 OBSERVED — the composed first turn characterized on the r
 		})
 	}
 })
+
+// ---------------------------------------------------------------------------
+// Q11 — OWNERSHIP DOES NOT CONFER UNRELATED AUTHORITY.
+// ---------------------------------------------------------------------------
+
+/**
+ * ACT-CLINEMM-IWAD-01-C20 (Q11) — the missing adversarial half.
+ *
+ * The C3 P/N witnesses already prove that an OWNERLESS work-plane call is
+ * refused with zero executor entries and that a lawful owned call is admitted
+ * and reaches its executor. What they do NOT prove is the converse direction
+ * of the same property: a LAWFUL COMMITTED OWNER does not confer the
+ * repository-inspection PATH authority. This case establishes it on the SAME
+ * incumbent fixture and the SAME real receiving boundary:
+ *
+ *   - the owner is committed by the REAL kernel transition (`selectItem`);
+ *   - the ordinary work-plane admission AUTHORIZES the call under that owner
+ *     (admission authorization is about ownership, not about paths);
+ *   - the REAL `list_repository_files` receiving boundary nevertheless REFUSES
+ *     an out-of-scope target (`out_of_scope`) and discloses ZERO entries — no
+ *     unauthorized effect;
+ *   - the LAWFUL OWNED positive is preserved: the same tool, under the same
+ *     owner, returns a complete bounded inventory.
+ */
+describe("IWAD-01-C3 Q11 — a lawful committed owner does NOT confer the repository-inspection path authority", () => {
+	it("refuses an out-of-scope target at the real receiving boundary even with a lawful committed owner, discloses nothing, and preserves the lawful owned positive", async () => {
+		applyDogfoodFeatureActivationProfile({
+			CLINEMM_RUNTIME_PROFILE: "dogfood",
+			CLINEMM_EXPERIMENTAL_IWAD_INITIAL_ALLOCATION: "1",
+			CLINEMM_TWL_WORK_PLANE_ADMISSION: "1",
+			CLINEMM_REPOSITORY_INSPECTION: "1",
+		})
+		expect(resolveIwadInitialAllocationEnabled()).toBe(true)
+
+		const sessionId = "SESSION-IWAD01C3-Q11"
+		const binding = await attachTaskWorkLedgerForStartedSession({
+			sessionId,
+			objective: OBJECTIVE,
+			mode: "act",
+			completionCondition: null,
+			sessionsDir,
+			workspaceRoots: [repoRoot],
+		})
+		if (!binding) throw new Error("the witness requires an attached TWL binding")
+		attachedSessions.add(sessionId)
+
+		// (1) A LAWFUL COMMITTED OWNER, established by the REAL kernel transition.
+		const outcome = await binding.coordinator.selectItem(EXPECTED_OWNER)
+		expect((outcome as { kind?: string }).kind).toBe("committed")
+		expect(binding.coordinator.model().activeItemId).toBe(EXPECTED_OWNER)
+
+		// (2) The ORDINARY work-plane admission authorizes the call under that
+		//     owner: admission authority is ownership-scoped, never path-scoped.
+		const admission = await Promise.resolve(
+			// biome-ignore lint/suspicious/noExplicitAny: the real production composition
+			(composeTaskWorkLedgerBeforeTool(composeTaskWorkLedgerBeforeModel({ beforeTool: async () => undefined })) as any)
+				.beforeTool({
+					snapshot: { sessionId },
+					toolCall: { toolCallId: "q11-list", toolName: "list_repository_files" },
+				}) as Promise<{ skip?: boolean; reason?: string } | undefined>,
+		)
+		expect(admission?.skip === true).toBe(false)
+
+		// (3) The REAL receiving boundary, built by the production projection.
+		const extraTools = await createVscodeExtraTools(mcpHubStub, {
+			cwd: repoRoot,
+			resolveWorkspaceTrust: () => true,
+			repositoryInspectionHost: createVscodeRepositoryInspectionHost({
+				authority,
+				workspaceRoot: repoRoot,
+				resolveActiveOwner: () => ({ sessionId, taskId: "iwad01c3-q11-task" }),
+				resolveWorkspaceTrust: () => true,
+			}),
+		})
+		const listTool = (extraTools as AgentTool[]).find((tool) => tool.name === "list_repository_files")
+		if (!listTool) throw new Error("the REAL list_repository_files tool must be registered by the production projection")
+		const toolContext = { agentId: "iwad01c3-q11", iteration: 1 } as never
+
+		// An ABSOLUTE target outside the authorized root is REFUSED, with no
+		// disclosure and no traversal.
+		const absolute = (await listTool.execute(
+			{ operationId: "q11-out-of-scope-absolute", directory: "/etc" },
+			toolContext,
+		)) as { status: string; reason?: string; entries?: unknown[]; entryCount?: number; authorityApplied?: boolean }
+		expect(absolute.status).toBe("refused")
+		expect(absolute.reason).toBe("out_of_scope")
+		expect(absolute.entries).toEqual([])
+		expect(absolute.entryCount).toBe(0)
+
+		// A '..' escape is refused the same way.
+		const escape = (await listTool.execute(
+			{ operationId: "q11-out-of-scope-parent", directory: "../" },
+			toolContext,
+		)) as { status: string; reason?: string; entries?: unknown[] }
+		expect(escape.status).toBe("refused")
+		expect(escape.reason).toBe("out_of_scope")
+		expect(escape.entries).toEqual([])
+
+		// (4) The LAWFUL OWNED POSITIVE is preserved: the same tool under the
+		//     same lawful owner returns a complete bounded inventory.
+		const lawful = (await listTool.execute(
+			{ operationId: "q11-lawful-owned" },
+			toolContext,
+		)) as { status: string; entries?: Array<{ name?: string }>; authorityApplied?: boolean }
+		expect(lawful.status).toBe("complete")
+		expect(lawful.authorityApplied).toBe(true)
+		expect((lawful.entries ?? []).length).toBeGreaterThan(0)
+		expect((lawful.entries ?? []).map((entry) => entry.name)).toContain("README.md")
+	})
+})

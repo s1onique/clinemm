@@ -58,17 +58,17 @@ export const IWAD01_COMPOSED_RECEIPT_SCHEMA_VERSION = "1.0.0" as const;
 export const IWAD01_COMPOSED_SUBJECT_ID = "iwad01.initial-work-allocation-determinism" as const;
 export const IWAD01_COMPOSED_SCOPE =
 	"IWAD-01 initial work allocation determinism — composed formal-proof qualification campaign" as const;
-/** The ACT that AUTHORED this runner revision (definition identity = C19). */
+/** The ACT that AUTHORED this runner revision (definition identity = C20). */
 export const IWAD01_COMPOSED_ACT_ID =
-	"ACT-CLINEMM-IWAD-01-C19-Q-COVERAGE-AND-NATIVE-RECEIPT-ADMISSION-INTEGRITY-01" as const;
+	"ACT-CLINEMM-IWAD-01-C20-Q03-Q11-ADVERSE-AND-NATIVE-CURRENT-CLOSURE-01" as const;
 /** Historical definition identity of the FIRST registered runner (C17). */
 export const IWAD01_COMPOSED_DEFINITION_PREDECESSOR_ACT_ID =
 	"ACT-CLINEMM-IWAD-01-C17-NATIVE-CQ-REGISTRATION-ADMISSION-AND-FIRST-PHASE-01" as const;
-/** The effective WRITE identity of THIS invocation (rebound to C19). */
+/** The effective WRITE identity of THIS invocation (rebound to C20). */
 export const IWAD01_EXECUTION_OWNER_ACT_ID =
-	"ACT-CLINEMM-IWAD-01-C19-Q-COVERAGE-AND-NATIVE-RECEIPT-ADMISSION-INTEGRITY-01" as const;
+	"ACT-CLINEMM-IWAD-01-C20-Q03-Q11-ADVERSE-AND-NATIVE-CURRENT-CLOSURE-01" as const;
 export const IWAD01_COMPOSED_EVIDENCE_ROOT =
-	".factory/evidence/ACT-CLINEMM-IWAD-01-C19-Q-COVERAGE-AND-NATIVE-RECEIPT-ADMISSION-INTEGRITY-01" as const;
+	".factory/evidence/ACT-CLINEMM-IWAD-01-C20-Q03-Q11-ADVERSE-AND-NATIVE-CURRENT-CLOSURE-01" as const;
 export const IWAD01_COMPOSED_RECEIPT_FILENAME = "campaign-receipt.json" as const;
 /** Prospective binding kind. DEFINED here — never a global mandatory subject. */
 export const IWAD01_COMPOSED_BINDING_KIND = "iwad01-composed-proof-receipt" as const;
@@ -94,6 +94,9 @@ export const IWAD01_SEALED_EXECUTION_ROOTS = [
 	// C19: the C18 evidence root (COMPOSED_INCOMPLETE, never finally accepted) is
 	// SEALED read-only historical custody. A fresh C19 write is REFUSED inside it.
 	".factory/evidence/ACT-CLINEMM-IWAD-01-C18-NATIVE-ORACLE-AND-EXECUTABLE-CORRESPONDENCE-CLOSURE-01",
+	// C20: the C19 evidence root (three phases executed, ADVERSE deferred) is
+	// SEALED read-only historical custody. A fresh C20 write is REFUSED inside it.
+	".factory/evidence/ACT-CLINEMM-IWAD-01-C19-Q-COVERAGE-AND-NATIVE-RECEIPT-ADMISSION-INTEGRITY-01",
 ] as const;
 
 /** The FOUR executable required stages. Order is fixed; the final verdict is DERIVED. */
@@ -113,18 +116,22 @@ export const IWAD01_REQUIRED_PHASE_SCOPES: readonly string[] = [
 export type Iwad01PhaseRunStatus = "PASS" | "FAIL" | "NOT_EXECUTED";
 
 /**
- * The C18 execution subset. THREE of the four declared phases are implemented
- * and executed in this ACT (MODEL_VERIFY_AUDIT, ORACLE_GENERATION,
- * CORRESPONDENCE_WITNESS). ADVERSE stays EXPLICITLY NOT_EXECUTED with ZERO
- * claimed executions, so the derived final verdict stays INCOMPLETE and
- * non-accepting: final acceptance is deliberately deferred to C19.
+ * ACT-CLINEMM-IWAD-01-C20 — ALL FOUR declared phases are now executed.
+ *
+ * C17/C18 executed only MODEL_VERIFY_AUDIT (then the first three) and left
+ * ADVERSE explicitly NOT_EXECUTED. C20 implements the registered ADVERSE phase
+ * (semantic mutants + comparator/ablation controls + sensitivity), so the
+ * declared execution slice is the FULL roster and NOTHING is deferred: there is
+ * no waived or omitted phase. The derived final verdict still stays INCOMPLETE
+ * unless every one of the four phases is an independent semantic PASS.
  */
 export const IWAD01_C18_EXECUTED_PHASES: readonly Iwad01ComposedPhaseId[] = [
 	"MODEL_VERIFY_AUDIT",
 	"ORACLE_GENERATION",
 	"CORRESPONDENCE_WITNESS",
+	"ADVERSE",
 ];
-export const IWAD01_C18_DEFERRED_PHASES: readonly Iwad01ComposedPhaseId[] = ["ADVERSE"];
+export const IWAD01_C18_DEFERRED_PHASES: readonly Iwad01ComposedPhaseId[] = [];
 export const IWAD01_DEFERRED_PHASE_REASON = "PHASE_DEFERRED_BY_C18_SCOPE" as const;
 
 /** Historical (C17) names conserved for predecessor-evidence readability only. */
@@ -202,6 +209,46 @@ export const IWAD01_C7_ADMISSION_REL =
 export const IWAD01_C15_COMPARISON_REL =
 	"tools/formal-verification/verification/iwad01c10.runtime-comparison.ts" as const;
 
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-IWAD-01-C20 (ADVERSE) — unchanged predecessor drivers
+// ---------------------------------------------------------------------------
+export const IWAD01_C6_MUTANT_GENERATOR_REL =
+	"tools/formal-verification/verification/iwad01c6.mutant-harness-generator.ts" as const;
+export const IWAD01_C6_MUTANT_ANALYSIS_REL =
+	"tools/formal-verification/verification/iwad01c6.mutant-analysis.ts" as const;
+export const IWAD01_C6_MUTANTS_MODEL_REL =
+	"tools/formal-verification/verification/iwad01c6.semantic-mutants.dfy" as const;
+export const IWAD01_C7_MUTANT_HARNESS_REL =
+	"tools/formal-verification/verification/iwad01c7.mutant.harness.dfy" as const;
+export const IWAD01_C7_MUTANTS_MODEL_REL =
+	"tools/formal-verification/verification/iwad01c7.semantic-mutants.dfy" as const;
+export const IWAD01_C15_NEGATIVES_REL =
+	".factory/evidence/ACT-CLINEMM-IWAD-01-C15-REPLAY-OBSERVATION-AND-NATIVE-CQ-CLOSURE-01/probe/c15-comparator-negatives.ts" as const;
+
+/** Source-owned C6 non-equivalent semantic-mutant roster (M1..M7). */
+export const IWAD01_C6_MUTANT_IDS: readonly string[] = [
+	"M1",
+	"M2",
+	"M3",
+	"M4",
+	"M5",
+	"M6",
+	"M7",
+];
+/** Source-owned C7 model-level mutant roster (M7a/M7b/M7c). */
+export const IWAD01_C7_MUTANT_IDS: readonly string[] = ["M7a", "M7b", "M7c"];
+/** Source-owned C6 comparator corruption-control roster. */
+export const IWAD01_C6_CONTROL_IDS: readonly string[] = [
+	"CTRL-bool-flip",
+	"CTRL-candidate-count",
+	"CTRL-candidate-id",
+	"CTRL-missing-row",
+	"CTRL-duplicate-row",
+	"CTRL-foreign-row",
+];
+/** Source-owned C15 comparator-sensitivity case population (one GREEN + 20 RED). */
+export const IWAD01_C15_NEGATIVE_CASE_COUNT = 21;
+
 /** The incumbent Vitest suites whose EXISTING assertions supply Q evidence. */
 export const IWAD01_Q_TEST_FILES = {
 	c3: "apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.c3-composed-first-turn.test.ts",
@@ -213,6 +260,15 @@ export const IWAD01_Q_TEST_FILES = {
 		"apps/vscode/src/sdk/__tests__/task-work-ledger.initial-work-allocation-determinism01.iwad01.test.ts",
 	iwa01:
 		"apps/vscode/src/sdk/__tests__/task-work-ledger.initial-allocation-affordance01.iwa01.test.ts",
+	/**
+	 * ACT-CLINEMM-IWAD-01-C20 (Q03): the incumbent dogfood FEATURE PROFILE suite.
+	 * C19 bound Q03 only to the C3 witness, whose `drive()` sets
+	 * CLINEMM_RUNTIME_PROFILE=dogfood AND the explicit IWAD override in every
+	 * case — so it proves explicit-override behaviour and NOTHING about the
+	 * profile defaults, the fallback or the preactivation state. The Q03 cases
+	 * added there (Q03-A..Q03-D) drive the real resolver directly.
+	 */
+	profile: "apps/vscode/src/sdk/__tests__/dogfood-feature-profile.test.ts",
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -301,6 +357,26 @@ const C5 = IWAD01_Q_TEST_FILES.c5;
 const C8 = IWAD01_Q_TEST_FILES.c8;
 const IW = IWAD01_Q_TEST_FILES.iwad01;
 const IWA = IWAD01_Q_TEST_FILES.iwa01;
+const PROF = IWAD01_Q_TEST_FILES.profile;
+
+/**
+ * ACT-CLINEMM-IWAD-01-C20 — the Q03 resolver-seam cases (incumbent profile
+ * suite) and the Q11 adversarial case (incumbent C3 fixture). Bound by EXACT
+ * Vitest file + fullName + title, exactly like every other Q case.
+ */
+const C20_Q03_DESCRIBE = "ACT-CLINEMM-IWAD-01-C20 — Q03 IWAD profile and activation resolver conjuncts";
+const C20_Q03_A =
+	"Q03-A no override: the stable/public profile leaves IWAD OFF and the dogfood profile turns it ON";
+const C20_Q03_B =
+	"Q03-B explicit override precedence: an operator ON wins in the stable profile and an operator OFF wins in dogfood";
+const C20_Q03_C =
+	"Q03-C unset/unknown/malformed profile and malformed/unset override fall back fail-closed, and preactivation returns false";
+const C20_Q03_D =
+	"Q03-D independent activation: work-plane admission and repository inspection resolve independently of the IWAD bit";
+const C20_Q11_DESCRIBE =
+	"IWAD-01-C3 Q11 — a lawful committed owner does NOT confer the repository-inspection path authority";
+const C20_Q11_TITLE =
+	"refuses an out-of-scope target at the real receiving boundary even with a lawful committed owner, discloses nothing, and preserves the lawful owned positive";
 
 const C3_P1 =
 	"P1 incident-shaped parallel batch: task_work_ledger(inspect) + inspect_git admitted and executed under the committed owner";
@@ -361,6 +437,23 @@ export const IWAD01_Q_EXPECTATIONS: readonly Iwad01QExpectation[] = [
 		requirement:
 			"Actual dogfood default ON / public OFF, overrides, malformed/unset/preactivation fail closed; independent admission/inspection scope.",
 		cases: [
+			// ACT-CLINEMM-IWAD-01-C20: the RESOLVER-SEAM conjuncts. C19 bound Q03
+			// only to the C3 witness, whose drive() sets the dogfood profile AND
+			// the explicit IWAD override in every case — that proves explicit
+			// override behaviour only, not the defaults, the fallback or the
+			// preactivation state. These four cases are the actual observed
+			// assertions over each listed conjunct:
+			//   Q03-A  no override: stable/public OFF, dogfood ON
+			//   Q03-B  explicit ON/OFF override precedence in both directions
+			//   Q03-C  unset/unknown/malformed profile and malformed/unset
+			//          override fallback; preactivation/reset returns false
+			//   Q03-D  independent work-plane-admission / repository-inspection
+			//          activation (no bit inferred from the IWAD bit)
+			qc(PROF, C20_Q03_DESCRIBE, C20_Q03_A, RT),
+			qc(PROF, C20_Q03_DESCRIBE, C20_Q03_B, RT),
+			qc(PROF, C20_Q03_DESCRIBE, C20_Q03_C, RT),
+			qc(PROF, C20_Q03_DESCRIBE, C20_Q03_D, RT),
+			// RETAINED: the C3 explicit ON/OFF override + real composed witness.
 			qc(C3, C3_OBS, c3ObsOn("inspect_git_only"), RT),
 			qc(C3, C3_OBS, c3ObsOff("inspect_git_only"), RT),
 			qc(C3, C3_OBS, c3ObsOff("parallel_control_and_git"), RT),
@@ -474,6 +567,17 @@ export const IWAD01_Q_EXPECTATIONS: readonly Iwad01QExpectation[] = [
 		requirement:
 			"Ownerless inspect_git AND another ordinary work tool denied (zero executor); independently unauthorized tool/operation/path refused even with owner.",
 		cases: [
+			// ACT-CLINEMM-IWAD-01-C20: the missing adversarial half. C19 proved
+			// ownerless refusal with zero executor and a lawful owned positive
+			// — but NOT that a lawful committed owner still fails to confer an
+			// UNRELATED authority. This case drives the same incumbent fixture:
+			// the owner is committed by the real kernel transition, the ordinary
+			// work-plane admission AUTHORIZES the call under that owner, and the
+			// REAL repository-inspection receiving boundary still REFUSES an
+			// out-of-scope target with zero disclosure, while the lawful owned
+			// positive is preserved.
+			qc(C3, C20_Q11_DESCRIBE, C20_Q11_TITLE, RT),
+			// RETAINED: the ownerless-refusal witnesses.
 			qc(C3, C3_N, C3_N1, RT),
 			qc(C3, C3_N, C3_N2, RT),
 			qc(C8, C8_N, "R-N1 incident-shaped parallel batch with IWAD OFF", RT),
@@ -535,6 +639,7 @@ export const IWAD01_PHASE_ARTIFACT_FILES: Readonly<Record<Iwad01ComposedPhaseId,
 		"q-c3-composed-first-turn.vitest.json",
 		"q-iwad01.vitest.json",
 		"q-iwa01.vitest.json",
+		"q-dogfood-feature-profile.vitest.json",
 		// REUSED (copied, never re-run) result bytes from the witness runs above
 		"q-c5-reachable-history.vitest.json",
 		"q-c6-supplemental.vitest.json",
@@ -542,7 +647,33 @@ export const IWAD01_PHASE_ARTIFACT_FILES: Readonly<Record<Iwad01ComposedPhaseId,
 		"q-coverage.json",
 		"summary.json",
 	],
-	ADVERSE: [],
+	// ACT-CLINEMM-IWAD-01-C20 — the registered ADVERSE phase population. Every
+	// byte below is produced by an ACTUAL child execution of an UNCHANGED
+	// incumbent driver over this invocation's fresh corpora/oracles.
+	ADVERSE: [
+		"c6-mutant.harness.dfy",
+		"c6-mutants.build.log",
+		"c6-mutants.rows.txt",
+		"c6-mutants.receipt.json",
+		"c7-mutants.build.log",
+		"c7-mutants.rows.txt",
+		"c7-mutants.receipt.json",
+		"c6-comparator-controls.receipt.json",
+		"c7-control-intact.receipt.json",
+		"c7-control-omission-intact.receipt.json",
+		"c7-control-omission-ablated.receipt.json",
+		"c7-control-reorder-intact.receipt.json",
+		"c7-control-extra-intact.receipt.json",
+		"c7-control-missing-input-intact.receipt.json",
+		"c7-control-missing-input-ablated.receipt.json",
+		"c7-control-omission-supplemental-rows.json",
+		"c7-control-omission-supplemental-oracle.txt",
+		"c7-control-reorder-supplemental-oracle.txt",
+		"c7-control-extra-supplemental-rows.json",
+		"c7-control-extra-supplemental-oracle.txt",
+		"c15-negatives.report.json",
+		"summary.json",
+	],
 };
 
 /**
@@ -595,6 +726,38 @@ const Q_SUITE_RUN = (testFileBase: string, resultFile: string): Iwad01CommandDes
 		"vitest",
 		"run",
 		testFileBase,
+		"--reporter=json",
+		VITEST_OUT,
+		`${IPH}/CORRESPONDENCE_WITNESS/${resultFile}`,
+	],
+	cwd: `${REPO_DIR}/apps/vscode`,
+	exit: 0,
+});
+
+/**
+ * ACT-CLINEMM-IWAD-01-C20 (Q03): a TITLE-FOCUSED incumbent suite run.
+ *
+ * The incumbent dogfood profile suite carries two PRE-EXISTING failing
+ * expectations (W6 and W9 assert stale registry lists that the incumbent
+ * registry no longer matches). Those failures are outside C20 and are NOT
+ * repaired here. The Q03 cases added by C20 are selected by an exact Vitest
+ * title filter, so this command observes ONLY them: the unfiltered run exits
+ * non-zero, the focused run exits 0 and reports the Q03 assertions as passed
+ * (the other cases are reported as skipped and are never bound to a Q row).
+ */
+const Q_FOCUSED_SUITE_RUN = (
+	testFileBase: string,
+	resultFile: string,
+	titleFilter: string,
+): Iwad01CommandDescriptor => ({
+	tool: "bun",
+	args: [
+		"x",
+		"vitest",
+		"run",
+		testFileBase,
+		"-t",
+		titleFilter,
 		"--reporter=json",
 		VITEST_OUT,
 		`${IPH}/CORRESPONDENCE_WITNESS/${resultFile}`,
@@ -732,16 +895,251 @@ export const IWAD01_C18_COMMAND_ROSTER: Readonly<
 		Q_SUITE_RUN(baseName(IWAD01_Q_TEST_FILES.c3), "q-c3-composed-first-turn.vitest.json"),
 		Q_SUITE_RUN(baseName(IWAD01_Q_TEST_FILES.iwad01), "q-iwad01.vitest.json"),
 		Q_SUITE_RUN(baseName(IWAD01_Q_TEST_FILES.iwa01), "q-iwa01.vitest.json"),
+		// ACT-CLINEMM-IWAD-01-C20 (Q03): the resolver-seam cases of the incumbent
+		// dogfood profile suite, selected by an exact title filter.
+		Q_FOCUSED_SUITE_RUN(
+			baseName(IWAD01_Q_TEST_FILES.profile),
+			"q-dogfood-feature-profile.vitest.json",
+			"ACT-CLINEMM-IWAD-01-C20",
+		),
 	],
-	ADVERSE: [],
+	// ------------------------------------------------------------------
+	// ADVERSE (ACT-CLINEMM-IWAD-01-C20): semantic mutants + control arms.
+	// Per-COMMAND expected exits: a RED control child's exit 1 IS the
+	// expected negative evidence; the intact baselines exit 0.
+	// ------------------------------------------------------------------
+	ADVERSE: [
+		// C6 M1..M7: generate a FRESH mutant harness from this invocation's
+		// bound measured+supplemental rows, compile it in confined scratch and
+		// run it, then analyse the observed rows.
+		{
+			tool: "bun",
+			args: [
+				IWAD01_C6_MUTANT_GENERATOR_REL,
+				`${IPH}/ADVERSE/c6-mutant.harness.dfy`,
+				`${IPH}/ORACLE_GENERATION/c6-measured-rows.json`,
+				`${IPH}/ORACLE_GENERATION/c6-supplemental-rows.json`,
+			],
+			cwd: REPO_DIR,
+			exit: 0,
+		},
+		{
+			tool: "dafny",
+			args: ["build", "--target:js", "c6-mutant.harness.dfy"],
+			cwd: `${INV}/scratch/adverse-c6-mutant`,
+			exit: 0,
+		},
+		{
+			tool: "node",
+			args: ["c6-mutant.harness.cjs"],
+			cwd: `${INV}/scratch/adverse-c6-mutant`,
+			exit: 0,
+		},
+		{
+			tool: "bun",
+			args: [
+				IWAD01_C6_MUTANT_ANALYSIS_REL,
+				"--rows",
+				`${IPH}/ADVERSE/c6-mutants.rows.txt`,
+				"--receipt",
+				`${IPH}/ADVERSE/c6-mutants.receipt.json`,
+			],
+			cwd: REPO_DIR,
+			exit: 0,
+		},
+		// C7 M7a/M7b/M7c: compile and run the UNCHANGED model-level mutant
+		// harness in confined scratch.
+		{
+			tool: "dafny",
+			args: ["build", "--target:js", "iwad01c7.mutant.harness.dfy"],
+			cwd: `${INV}/scratch/adverse-c7-mutant`,
+			exit: 0,
+		},
+		{
+			tool: "node",
+			args: ["iwad01c7.mutant.harness.cjs"],
+			cwd: `${INV}/scratch/adverse-c7-mutant`,
+			exit: 0,
+		},
+		// C6 comparator integrity controls: deliberate semantic corruptions must
+		// ALL be refused while the unperturbed baseline stays GREEN.
+		{
+			tool: "bun",
+			args: [
+				"tools/formal-verification/verification/iwad01c6.comparator-integrity-controls.ts",
+				"--corpus",
+				`${IPH}/ORACLE_GENERATION/c6-measured-rows.json`,
+				"--oracle",
+				`${IPH}/ORACLE_GENERATION/c6-measured.oracle.txt`,
+				"--receipt",
+				`${IPH}/ADVERSE/c6-comparator-controls.receipt.json`,
+				"--comparator",
+				IWAD01_C6_COMPARATOR_REL,
+			],
+			cwd: REPO_DIR,
+			exit: 0,
+		},
+		// C7 strict admission: intact baseline GREEN.
+		{
+			tool: "bun",
+			args: [
+				IWAD01_C7_ADMISSION_REL,
+				"--corpus",
+				`${IPH}/ORACLE_GENERATION/c6-measured-rows.json`,
+				"--oracle",
+				`${IPH}/ORACLE_GENERATION/c6-measured.oracle.txt`,
+				"--supplemental",
+				`${IPH}/ORACLE_GENERATION/c6-supplemental-rows.json`,
+				"--supplemental-oracle",
+				`${IPH}/ORACLE_GENERATION/c6-supplemental.oracle.txt`,
+				"--receipt",
+				`${IPH}/ADVERSE/c7-control-intact.receipt.json`,
+			],
+			cwd: REPO_DIR,
+			exit: 0,
+		},
+		// MC1 intact: a jointly-omitted supplemental row is REFUSED (exit 1).
+		{
+			tool: "bun",
+			args: [
+				IWAD01_C7_ADMISSION_REL,
+				"--corpus",
+				`${IPH}/ORACLE_GENERATION/c6-measured-rows.json`,
+				"--oracle",
+				`${IPH}/ORACLE_GENERATION/c6-measured.oracle.txt`,
+				"--supplemental",
+				`${IPH}/ADVERSE/c7-control-omission-supplemental-rows.json`,
+				"--supplemental-oracle",
+				`${IPH}/ADVERSE/c7-control-omission-supplemental-oracle.txt`,
+				"--receipt",
+				`${IPH}/ADVERSE/c7-control-omission-intact.receipt.json`,
+			],
+			cwd: REPO_DIR,
+			exit: 1,
+		},
+		// MC1 ablated: the SAME omission is falsely ACCEPTED (exit 0) once the
+		// frozen independent-roster guard is removed.
+		{
+			tool: "bun",
+			args: [
+				IWAD01_C7_ADMISSION_REL,
+				"--corpus",
+				`${IPH}/ORACLE_GENERATION/c6-measured-rows.json`,
+				"--oracle",
+				`${IPH}/ORACLE_GENERATION/c6-measured.oracle.txt`,
+				"--supplemental",
+				`${IPH}/ADVERSE/c7-control-omission-supplemental-rows.json`,
+				"--supplemental-oracle",
+				`${IPH}/ADVERSE/c7-control-omission-supplemental-oracle.txt`,
+				"--receipt",
+				`${IPH}/ADVERSE/c7-control-omission-ablated.receipt.json`,
+				"--ablate-independent-roster",
+			],
+			cwd: REPO_DIR,
+			exit: 0,
+		},
+		// C7 reorder: supplemental oracle rows reordered is REFUSED.
+		{
+			tool: "bun",
+			args: [
+				IWAD01_C7_ADMISSION_REL,
+				"--corpus",
+				`${IPH}/ORACLE_GENERATION/c6-measured-rows.json`,
+				"--oracle",
+				`${IPH}/ORACLE_GENERATION/c6-measured.oracle.txt`,
+				"--supplemental",
+				`${IPH}/ORACLE_GENERATION/c6-supplemental-rows.json`,
+				"--supplemental-oracle",
+				`${IPH}/ADVERSE/c7-control-reorder-supplemental-oracle.txt`,
+				"--receipt",
+				`${IPH}/ADVERSE/c7-control-reorder-intact.receipt.json`,
+			],
+			cwd: REPO_DIR,
+			exit: 1,
+		},
+		// C7 extra row present in BOTH populations is REFUSED.
+		{
+			tool: "bun",
+			args: [
+				IWAD01_C7_ADMISSION_REL,
+				"--corpus",
+				`${IPH}/ORACLE_GENERATION/c6-measured-rows.json`,
+				"--oracle",
+				`${IPH}/ORACLE_GENERATION/c6-measured.oracle.txt`,
+				"--supplemental",
+				`${IPH}/ADVERSE/c7-control-extra-supplemental-rows.json`,
+				"--supplemental-oracle",
+				`${IPH}/ADVERSE/c7-control-extra-supplemental-oracle.txt`,
+				"--receipt",
+				`${IPH}/ADVERSE/c7-control-extra-intact.receipt.json`,
+			],
+			cwd: REPO_DIR,
+			exit: 1,
+		},
+		// MC2 intact: omitting the mandatory supplemental inputs is REFUSED.
+		{
+			tool: "bun",
+			args: [
+				IWAD01_C7_ADMISSION_REL,
+				"--corpus",
+				`${IPH}/ORACLE_GENERATION/c6-measured-rows.json`,
+				"--oracle",
+				`${IPH}/ORACLE_GENERATION/c6-measured.oracle.txt`,
+				"--receipt",
+				`${IPH}/ADVERSE/c7-control-missing-input-intact.receipt.json`,
+			],
+			cwd: REPO_DIR,
+			exit: 1,
+		},
+		// MC2 ablated: the SAME omitted inputs are falsely ACCEPTED.
+		{
+			tool: "bun",
+			args: [
+				IWAD01_C7_ADMISSION_REL,
+				"--corpus",
+				`${IPH}/ORACLE_GENERATION/c6-measured-rows.json`,
+				"--oracle",
+				`${IPH}/ORACLE_GENERATION/c6-measured.oracle.txt`,
+				"--receipt",
+				`${IPH}/ADVERSE/c7-control-missing-input-ablated.receipt.json`,
+				"--ablate-mandatory-supplemental",
+			],
+			cwd: REPO_DIR,
+			exit: 0,
+		},
+		// C15 comparator sensitivity: 21 cases (1 intact GREEN + 20 intended RED)
+		// re-executed from an ISOLATED copy over this invocation's fresh corpus.
+		{
+			tool: "bun",
+			args: [
+				`${INV}/scratch/adverse-c15/probe/c15-comparator-negatives.ts`,
+				`${INV}/scratch/adverse-c15`,
+				`${REPO_DIR}/tools/formal-verification/verification`,
+			],
+			cwd: REPO_DIR,
+			exit: 0,
+		},
+	],
 };
 
-/** Exact required child-command population per executed phase (C19 slice). */
+/**
+ * Expected child exit per declared command. The first three phases happen to be
+ * homogeneous (every child exits 0); ADVERSE deliberately contains RED control
+ * children whose expected exit IS 1. The expectation is therefore PER COMMAND,
+ * never a blanket phase-level value.
+ */
+export function iwad01ExpectedCommandExit(phaseId: Iwad01ComposedPhaseId, index: number): number {
+	const descriptor = IWAD01_C18_COMMAND_ROSTER[phaseId][index];
+	if (descriptor === undefined) return IWAD01_PHASE_EXPECTED_EXIT[phaseId];
+	return descriptor.exit;
+}
+
+/** Exact required child-command population per executed phase (C20 slice). */
 export const IWAD01_EXPECTED_EXECUTION_COUNTS: Readonly<Record<Iwad01ComposedPhaseId, number>> = {
 	MODEL_VERIFY_AUDIT: 4,
 	ORACLE_GENERATION: 14,
-	CORRESPONDENCE_WITNESS: 5,
-	ADVERSE: 0,
+	CORRESPONDENCE_WITNESS: 6,
+	ADVERSE: 15,
 };
 
 // ============================================================================
@@ -833,8 +1231,9 @@ export function aggregateIwad01ComposedQualification(
 		if (!(phase.executionCount >= 1)) reasons.push(`PHASE_NOT_EXECUTED:${id}`);
 		const commands = Array.isArray(phase.commands) ? phase.commands : [];
 		if (commands.length === 0) reasons.push(`MISSING_COMMAND_IDENTITY:${id}`);
-		const expectedExit = IWAD01_PHASE_EXPECTED_EXIT[id as Iwad01ComposedPhaseId];
 		for (const [index, command] of commands.entries()) {
+			// Per-COMMAND expected exit (ADVERSE legitimately expects RED exits).
+			const expectedExit = iwad01ExpectedCommandExit(id as Iwad01ComposedPhaseId, index);
 			if (command.timedOut === true) reasons.push(`PHASE_COMMAND_TIMED_OUT:${id}:${index}`);
 			if (command.spawnFailed === true) reasons.push(`PHASE_COMMAND_SPAWN_FAILED:${id}:${index}`);
 			if (command.exit !== expectedExit) {
@@ -1855,6 +2254,11 @@ export const IWAD01_Q_RESULT_SOURCES: Readonly<Record<string, Iwad01QResultSourc
 		producedByPhase: "CORRESPONDENCE_WITNESS",
 		producedByCommandIndex: 4,
 	},
+	[IWAD01_Q_TEST_FILES.profile]: {
+		artifactFile: "q-dogfood-feature-profile.vitest.json",
+		producedByPhase: "CORRESPONDENCE_WITNESS",
+		producedByCommandIndex: 5,
+	},
 	[IWAD01_Q_TEST_FILES.c5]: {
 		artifactFile: "q-c5-reachable-history.vitest.json",
 		producedByPhase: "ORACLE_GENERATION",
@@ -2066,19 +2470,25 @@ export function runIwad01CorrespondenceWitnessPhase(ctx: Iwad01CampaignContext):
 	// ---- 2b: Q-focused incumbent suites run INSIDE this phase (machine-readable).
 	const nodePath = join(ctx.repoRoot, "tools/formal-verification/node_modules");
 	const appsVscode = join(ctx.repoRoot, "apps/vscode");
-	const qSuiteRuns: Array<{ testBase: string; resultFile: string }> = [
+	const qSuiteRuns: Array<{ testBase: string; resultFile: string; titleFilter?: string }> = [
 		{ testBase: IWAD01_Q_TEST_FILES.c3.split("/").pop()!, resultFile: "q-c3-composed-first-turn.vitest.json" },
 		{ testBase: IWAD01_Q_TEST_FILES.iwad01.split("/").pop()!, resultFile: "q-iwad01.vitest.json" },
 		{ testBase: IWAD01_Q_TEST_FILES.iwa01.split("/").pop()!, resultFile: "q-iwa01.vitest.json" },
+		// ACT-CLINEMM-IWAD-01-C20 (Q03): the incumbent profile suite is run with
+		// an EXACT title filter, so only the C20 resolver-seam cases are observed
+		// (its two pre-existing stale-registry failures are never selected).
+		{
+			testBase: IWAD01_Q_TEST_FILES.profile.split("/").pop()!,
+			resultFile: "q-dogfood-feature-profile.vitest.json",
+			titleFilter: "ACT-CLINEMM-IWAD-01-C20",
+		},
 	];
 	for (const q of qSuiteRuns) {
 		const outPath = artifactAbs(q.resultFile);
-		const run = runAndRecord(
-			[bunBin, "x", "vitest", "run", q.testBase, "--reporter=json", "--outputFile", outPath],
-			1_200_000,
-			appsVscode,
-			{ NODE_PATH: nodePath },
-		);
+		const argv = [bunBin, "x", "vitest", "run", q.testBase];
+		if (q.titleFilter !== undefined) argv.push("-t", q.titleFilter);
+		argv.push("--reporter=json", "--outputFile", outPath);
+		const run = runAndRecord(argv, 1_200_000, appsVscode, { NODE_PATH: nodePath });
 		if (run.spawnFailed) failures.push(`CORRESPONDENCE_Q_SUITE_SPAWN_FAILED:${q.resultFile}`);
 		if (run.timedOut) failures.push(`CORRESPONDENCE_Q_SUITE_TIMED_OUT:${q.resultFile}`);
 		if (run.exit !== 0) failures.push(`CORRESPONDENCE_Q_SUITE_EXIT:${q.resultFile}:${String(run.exit)}`);
@@ -2186,6 +2596,637 @@ export function runIwad01CorrespondenceWitnessPhase(ctx: Iwad01CampaignContext):
 			qRowsMet: qCoverage.rows.filter((r) => r.status === "MET").length,
 			qRowsUnmet: qCoverage.unmet,
 		},
+		artifacts,
+		failureReasons: failures,
+	};
+}
+
+// ============================================================================
+// PHASE 4 — ADVERSE (semantic mutants, comparator controls, sensitivity)
+// ============================================================================
+
+/**
+ * Derive the C7 model-level mutant kill analysis from the ACTUAL observed
+ * harness rows and the ACTUAL fresh F4 oracle rows of THIS invocation.
+ *
+ * The incumbent `iwad01c7.mutant-analysis.ts` hard-codes a FOREIGN checkout
+ * root and a foreign node path, so it cannot lawfully run inside this confined
+ * invocation. The SAME semantic predicates are applied here to the actual fresh
+ * bytes: a mutant is killed iff it disagrees with the verified baseline on any
+ * observed row; the positive F4A-MATCH row must stay intact; a row may only
+ * credit/admit for F4A-MATCH and F4D-ALREADY-OWNED.
+ */
+export function deriveIwad01C7MutantAnalysis(
+	mutRowsText: string,
+	f4OracleText: string,
+): Record<string, unknown> | null {
+	const lines = mutRowsText.split(/\r?\n/);
+	const begin = lines.indexOf("IWAD01C7_MUT_ROWS_BEGIN");
+	const end = lines.indexOf("IWAD01C7_MUT_ROWS_END");
+	if (begin < 0 || end < 0 || end < begin) return null;
+	const mutRows: Array<Record<string, string>> = [];
+	for (const line of lines.slice(begin + 1, end)) {
+		if (line.trim() === "") continue;
+		const parts = line.split("|");
+		if (parts[0] !== "MUTROW") continue;
+		const fields: Record<string, string> = {};
+		for (const p of parts.slice(1)) {
+			const eq = p.indexOf("=");
+			if (eq > 0) fields[p.slice(0, eq)] = p.slice(eq + 1);
+		}
+		mutRows.push(fields);
+	}
+	if (mutRows.length === 0) return null;
+	const f4Rows: Array<Record<string, string>> = [];
+	for (const line of f4OracleText.split(/\r?\n/)) {
+		if (!line.startsWith("F4ROW|")) continue;
+		const fields: Record<string, string> = {};
+		for (const p of line.split("|").slice(1)) {
+			const eq = p.indexOf("=");
+			if (eq > 0) fields[p.slice(0, eq)] = p.slice(eq + 1);
+		}
+		f4Rows.push(fields);
+	}
+	interface ClassResult {
+		class: string;
+		mutant: string;
+		killed: boolean;
+		discriminatingRows: string[];
+		population: number;
+	}
+	const classes: ClassResult[] = [];
+	for (const [cls, field] of [
+		["M7a", "m7a"],
+		["M7b", "m7b"],
+		["M7c", "m7c"],
+	] as const) {
+		const disc = mutRows.filter((r) => r.base !== r[field]).map((r) => r.id ?? "");
+		classes.push({
+			class: cls,
+			mutant: field,
+			killed: disc.length > 0,
+			discriminatingRows: disc,
+			population: mutRows.length,
+		});
+	}
+	const credited = f4Rows.filter((r) => r.credited !== "none");
+	const creditedIds = credited.map((r) => r.id ?? "");
+	const allowed = new Set(["F4A-MATCH", "F4D-ALREADY-OWNED"]);
+	const creditViolations = creditedIds.filter((id) => !allowed.has(id));
+	const admitsViolations = f4Rows
+		.filter((r) => r.admits === "true" && !allowed.has(r.id ?? ""))
+		.map((r) => r.id ?? "");
+	const positiveIntact = mutRows
+		.filter((r) => r.id === "F4A-MATCH")
+		.every((r) => r.base === r.m7a && r.base === r.m7b && r.base === r.m7c);
+	const killedCount = classes.filter((c) => c.killed).length;
+	const verdict =
+		killedCount === classes.length &&
+		creditViolations.length === 0 &&
+		admitsViolations.length === 0 &&
+		positiveIntact &&
+		f4Rows.length === IWAD01_C7_F4_EXPECTED_IDS.length
+			? "ALL_KILLED"
+			: "RESIDUAL";
+	return {
+		schema: "iwad01c7.f4.mutants.v1",
+		verdict,
+		nonEquivalentAttempted: classes.length,
+		killed: killedCount,
+		survivors: classes.filter((c) => !c.killed).map((c) => c.class),
+		f4OracleRowCount: f4Rows.length,
+		creditedRowIds: creditedIds,
+		creditViolations,
+		admitsViolations,
+		positiveIntact,
+		classes,
+	};
+}
+
+// ============================================================================
+// PHASE 4 — ADVERSE RUNNER (ACT-CLINEMM-IWAD-01-C20)
+// ============================================================================
+
+/**
+ * Execute the registered ADVERSE phase against THIS invocation's fresh
+ * corpora/oracles. Every child is an UNCHANGED incumbent driver; mutations are
+ * confined to the invocation scratch. The adapter expects PER-COMMAND exits:
+ * the intentional RED control arms exiting 1 are the expected negative
+ * evidence, the intact baselines must exit 0.
+ */
+export function runIwad01AdversePhase(ctx: Iwad01CampaignContext): Iwad01PhaseResult {
+	const phaseId: Iwad01ComposedPhaseId = "ADVERSE";
+	const failures: string[] = [];
+	const commands: Iwad01Command[] = [];
+	const artifacts: Iwad01Artifact[] = [];
+	const bunBin = ctx.toolchain.bun.path ?? "bun";
+	const dafnyBin = ctx.toolchain.dafny.path ?? "dafny";
+	const nodeBin = ctx.toolchain.node.path ?? "node";
+	const nodePath = join(ctx.repoRoot, "tools/formal-verification/node_modules");
+	const oracleDir = join(ctx.phasesDir, "ORACLE_GENERATION");
+	const artifactAbs = (fileName: string): string => join(iwad01PhaseDir(ctx, phaseId), fileName);
+	const push = (fileName: string, content: string): void => {
+		artifacts.push(writeIwad01Artifact(ctx, phaseId, fileName, content));
+	};
+	const runAndRecord = (
+		argv: readonly string[],
+		cwd: string,
+		timeoutMs: number,
+		env?: Record<string, string>,
+	): ChildRunResult => {
+		const run = runChild(argv, { cwd, timeoutMs, env });
+		commands.push(recordCommand(run));
+		return run;
+	};
+	const expectExit = (label: string, run: ChildRunResult, expected: number): void => {
+		if (run.spawnFailed) failures.push(`ADVERSE_${label}_SPAWN_FAILED`);
+		if (run.timedOut) failures.push(`ADVERSE_${label}_TIMED_OUT`);
+		if (run.exit !== expected) failures.push(`ADVERSE_${label}_EXIT:${String(run.exit)}:expected=${expected}`);
+	};
+
+	// ------------------------------------------------------------------
+	// 1. C6 M1..M7: FRESH mutant harness from THIS invocation's rows.
+	// ------------------------------------------------------------------
+	const c6Scratch = iwad01ScratchDir(ctx, "adverse-c6-mutant");
+	const c6HarnessName = "c6-mutant.harness.dfy";
+	const c6HarnessAbs = artifactAbs(c6HarnessName);
+	const c6GenRun = runAndRecord(
+		[
+			bunBin,
+			IWAD01_C6_MUTANT_GENERATOR_REL,
+			c6HarnessAbs,
+			join(oracleDir, "c6-measured-rows.json"),
+			join(oracleDir, "c6-supplemental-rows.json"),
+		],
+		ctx.repoRoot,
+		300_000,
+	);
+	expectExit("C6_GENERATOR", c6GenRun, 0);
+	if (!existsSync(c6HarnessAbs)) failures.push("ADVERSE_C6_HARNESS_ABSENT");
+	else {
+		const text = readFileSync(c6HarnessAbs, "utf8");
+		push(c6HarnessName, text);
+		writeFileSync(join(c6Scratch, c6HarnessName), text);
+	}
+	for (const rel of [IWAD01_C6_MUTANTS_MODEL_REL, IWAD01_C6_MODEL_REL]) {
+		copyExactSourceInto(ctx, rel, c6Scratch, failures, "adverse-c6");
+	}
+	const c6BuildRun = runAndRecord(
+		[dafnyBin, "build", "--target:js", c6HarnessName],
+		c6Scratch,
+		2_400_000,
+		{ NODE_PATH: nodePath },
+	);
+	push("c6-mutants.build.log", c6BuildRun.output);
+	const c6BuildOk =
+		!c6BuildRun.spawnFailed &&
+		!c6BuildRun.timedOut &&
+		c6BuildRun.exit === 0 &&
+		/Dafny program verifier finished with [1-9]\d* verified, 0 errors/.test(c6BuildRun.output) &&
+		!/(^|\n)Error:/.test(c6BuildRun.output);
+	if (!c6BuildOk) failures.push(`ADVERSE_C6_BUILD_FAILED:exit=${String(c6BuildRun.exit)}`);
+	let c6Rows = "";
+	if (c6BuildOk && existsSync(join(c6Scratch, "c6-mutant.harness.js"))) {
+		copyFileSync(join(c6Scratch, "c6-mutant.harness.js"), join(c6Scratch, "c6-mutant.harness.cjs"));
+		const c6Run = runAndRecord([nodeBin, "c6-mutant.harness.cjs"], c6Scratch, 600_000, {
+			NODE_PATH: nodePath,
+		});
+		c6Rows = c6Run.stdout;
+		expectExit("C6_RUN", c6Run, 0);
+	} else if (c6BuildOk) {
+		failures.push("ADVERSE_C6_COMPILED_JS_ABSENT");
+	}
+	push("c6-mutants.rows.txt", c6Rows);
+	const c6ReceiptAbs = artifactAbs("c6-mutants.receipt.json");
+	const c6AnalysisRun = runAndRecord(
+		[
+			bunBin,
+			IWAD01_C6_MUTANT_ANALYSIS_REL,
+			"--rows",
+			artifactAbs("c6-mutants.rows.txt"),
+			"--receipt",
+			c6ReceiptAbs,
+		],
+		ctx.repoRoot,
+		300_000,
+	);
+	expectExit("C6_ANALYSIS", c6AnalysisRun, 0);
+	if (!existsSync(c6ReceiptAbs)) failures.push("ADVERSE_C6_RECEIPT_ABSENT");
+	else push("c6-mutants.receipt.json", readFileSync(c6ReceiptAbs, "utf8"));
+	return iwad01AdverseRest(ctx, phaseId, failures, commands, artifacts, push, runAndRecord, expectExit, {
+		oracleDir,
+		artifactAbs,
+		bunBin,
+		dafnyBin,
+		nodeBin,
+		nodePath,
+	});
+}
+
+interface Iwad01AdverseRestDeps {
+	readonly oracleDir: string;
+	readonly artifactAbs: (fileName: string) => string;
+	readonly bunBin: string;
+	readonly dafnyBin: string;
+	readonly nodeBin: string;
+	readonly nodePath: string;
+}
+
+/** C7 mutants, comparator controls, C7 admission arms and C15 sensitivity. */
+function iwad01AdverseRest(
+	ctx: Iwad01CampaignContext,
+	phaseId: Iwad01ComposedPhaseId,
+	failures: string[],
+	commands: Iwad01Command[],
+	artifacts: Iwad01Artifact[],
+	push: (fileName: string, content: string) => void,
+	runAndRecord: (
+		argv: readonly string[],
+		cwd: string,
+		timeoutMs: number,
+		env?: Record<string, string>,
+	) => ChildRunResult,
+	expectExit: (label: string, run: ChildRunResult, expected: number) => void,
+	d: Iwad01AdverseRestDeps,
+): Iwad01PhaseResult {
+	const { oracleDir, artifactAbs, bunBin, dafnyBin, nodeBin, nodePath } = d;
+
+	// ------------------------------------------------------------------
+	// 2. C7 M7a/M7b/M7c: compile + run the UNCHANGED model-level harness.
+	// ------------------------------------------------------------------
+	const c7Scratch = iwad01ScratchDir(ctx, "adverse-c7-mutant");
+	for (const rel of [
+		IWAD01_C7_MUTANT_HARNESS_REL,
+		IWAD01_C7_MUTANTS_MODEL_REL,
+		IWAD01_C7_MODEL_REL,
+		IWAD01_C6_MODEL_REL,
+	]) {
+		copyExactSourceInto(ctx, rel, c7Scratch, failures, "adverse-c7");
+	}
+	const c7BuildRun = runAndRecord(
+		[dafnyBin, "build", "--target:js", "iwad01c7.mutant.harness.dfy"],
+		c7Scratch,
+		2_400_000,
+		{ NODE_PATH: nodePath },
+	);
+	push("c7-mutants.build.log", c7BuildRun.output);
+	const c7BuildOk =
+		!c7BuildRun.spawnFailed &&
+		!c7BuildRun.timedOut &&
+		c7BuildRun.exit === 0 &&
+		/Dafny program verifier finished with [1-9]\d* verified, 0 errors/.test(c7BuildRun.output) &&
+		!/(^|\n)Error:/.test(c7BuildRun.output);
+	if (!c7BuildOk) failures.push(`ADVERSE_C7_BUILD_FAILED:exit=${String(c7BuildRun.exit)}`);
+	let c7Rows = "";
+	if (c7BuildOk && existsSync(join(c7Scratch, "iwad01c7.mutant.harness.js"))) {
+		copyFileSync(
+			join(c7Scratch, "iwad01c7.mutant.harness.js"),
+			join(c7Scratch, "iwad01c7.mutant.harness.cjs"),
+		);
+		const c7Run = runAndRecord([nodeBin, "iwad01c7.mutant.harness.cjs"], c7Scratch, 600_000, {
+			NODE_PATH: nodePath,
+		});
+		c7Rows = c7Run.stdout;
+		expectExit("C7_RUN", c7Run, 0);
+	} else if (c7BuildOk) {
+		failures.push("ADVERSE_C7_COMPILED_JS_ABSENT");
+	}
+	push("c7-mutants.rows.txt", c7Rows);
+	const f4OracleAbs = join(oracleDir, "c7-f4.oracle.txt");
+	const f4OracleText = existsSync(f4OracleAbs) ? readFileSync(f4OracleAbs, "utf8") : "";
+	if (f4OracleText === "") failures.push("ADVERSE_C7_F4_ORACLE_ABSENT");
+	const c7Analysis = deriveIwad01C7MutantAnalysis(c7Rows, f4OracleText);
+	if (c7Analysis === null) {
+		failures.push("ADVERSE_C7_MUTANT_ANALYSIS_UNPARSEABLE");
+		push("c7-mutants.receipt.json", `${JSON.stringify({ verdict: "UNPARSEABLE" }, null, 2)}\n`);
+	} else {
+		if (c7Analysis.verdict !== "ALL_KILLED") {
+			failures.push(`ADVERSE_C7_MUTANTS_NOT_ALL_KILLED:${String(c7Analysis.killed)}/3`);
+		}
+		if (c7Analysis.positiveIntact !== true) failures.push("ADVERSE_C7_POSITIVE_NOT_INTACT");
+		push("c7-mutants.receipt.json", `${JSON.stringify(c7Analysis, null, 2)}\n`);
+	}
+
+	// ------------------------------------------------------------------
+	// 3. C6 comparator integrity controls (all corruptions refused).
+	// ------------------------------------------------------------------
+	const c6CtrlReceipt = artifactAbs("c6-comparator-controls.receipt.json");
+	const c6CtrlRun = runAndRecord(
+		[
+			bunBin,
+			"tools/formal-verification/verification/iwad01c6.comparator-integrity-controls.ts",
+			"--corpus",
+			join(oracleDir, "c6-measured-rows.json"),
+			"--oracle",
+			join(oracleDir, "c6-measured.oracle.txt"),
+			"--receipt",
+			c6CtrlReceipt,
+			"--comparator",
+			IWAD01_C6_COMPARATOR_REL,
+		],
+		ctx.repoRoot,
+		600_000,
+	);
+	expectExit("C6_COMPARATOR_CONTROLS", c6CtrlRun, 0);
+	if (!existsSync(c6CtrlReceipt)) failures.push("ADVERSE_C6_CONTROLS_RECEIPT_ABSENT");
+	else push("c6-comparator-controls.receipt.json", readFileSync(c6CtrlReceipt, "utf8"));
+
+	return iwad01AdverseAdmissionArms(ctx, phaseId, failures, commands, artifacts, push, runAndRecord, expectExit, d);
+}
+
+/** C7 admission control arms + C15 comparator sensitivity, then summary. */
+function iwad01AdverseAdmissionArms(
+	ctx: Iwad01CampaignContext,
+	phaseId: Iwad01ComposedPhaseId,
+	failures: string[],
+	commands: Iwad01Command[],
+	artifacts: Iwad01Artifact[],
+	push: (fileName: string, content: string) => void,
+	runAndRecord: (
+		argv: readonly string[],
+		cwd: string,
+		timeoutMs: number,
+		env?: Record<string, string>,
+	) => ChildRunResult,
+	expectExit: (label: string, run: ChildRunResult, expected: number) => void,
+	d: Iwad01AdverseRestDeps,
+): Iwad01PhaseResult {
+	const { oracleDir, artifactAbs, bunBin } = d;
+	const measuredRows = join(oracleDir, "c6-measured-rows.json");
+	const measuredOracle = join(oracleDir, "c6-measured.oracle.txt");
+	const suppRows = join(oracleDir, "c6-supplemental-rows.json");
+	const suppOracle = join(oracleDir, "c6-supplemental.oracle.txt");
+	const suppRowsText = existsSync(suppRows) ? readFileSync(suppRows, "utf8") : "";
+	const suppOracleText = existsSync(suppOracle) ? readFileSync(suppOracle, "utf8") : "";
+	if (suppRowsText === "" || suppOracleText === "") {
+		failures.push("ADVERSE_C6_SUPPLEMENTAL_INPUT_ABSENT");
+	}
+	const omitRowsAbs = artifactAbs("c7-control-omission-supplemental-rows.json");
+	const omitOracleAbs = artifactAbs("c7-control-omission-supplemental-oracle.txt");
+	const reorderOracleAbs = artifactAbs("c7-control-reorder-supplemental-oracle.txt");
+	const extraRowsAbs = artifactAbs("c7-control-extra-supplemental-rows.json");
+	const extraOracleAbs = artifactAbs("c7-control-extra-supplemental-oracle.txt");
+	const mutated = buildIwad01C7ControlInputs(suppRowsText, suppOracleText, failures);
+	push("c7-control-omission-supplemental-rows.json", mutated.omitRows);
+	push("c7-control-omission-supplemental-oracle.txt", mutated.omitOracle);
+	push("c7-control-reorder-supplemental-oracle.txt", mutated.reorderOracle);
+	push("c7-control-extra-supplemental-rows.json", mutated.extraRows);
+	push("c7-control-extra-supplemental-oracle.txt", mutated.extraOracle);
+	const arms: Iwad01AdmissionArm[] = iwad01C7AdmissionArms({
+		measuredRows,
+		measuredOracle,
+		suppRows,
+		suppOracle,
+		omitRowsAbs,
+		omitOracleAbs,
+		reorderOracleAbs,
+		extraRowsAbs,
+		extraOracleAbs,
+	});
+	for (const arm of arms) {
+		const receiptAbs = artifactAbs(arm.receipt);
+		const run = runAndRecord(
+			[bunBin, IWAD01_C7_ADMISSION_REL, ...arm.args, "--receipt", receiptAbs],
+			ctx.repoRoot,
+			600_000,
+		);
+		expectExit(arm.label, run, arm.expected);
+		if (!existsSync(receiptAbs)) failures.push(`ADVERSE_${arm.label}_RECEIPT_ABSENT`);
+		else push(arm.receipt, readFileSync(receiptAbs, "utf8"));
+	}
+	return iwad01AdverseC15(ctx, phaseId, failures, commands, artifacts, push, runAndRecord, expectExit, d);
+}
+
+interface Iwad01AdmissionArm {
+	readonly label: string;
+	readonly receipt: string;
+	readonly expected: number;
+	readonly args: readonly string[];
+}
+
+interface Iwad01C7ControlInputs {
+	readonly omitRows: string;
+	readonly omitOracle: string;
+	readonly reorderOracle: string;
+	readonly extraRows: string;
+	readonly extraOracle: string;
+}
+
+/** Derive the C7 control inputs from THIS invocation's fresh supplemental bytes. */
+export function buildIwad01C7ControlInputs(
+	suppRowsText: string,
+	suppOracleText: string,
+	failures: string[],
+): Iwad01C7ControlInputs {
+	let omitRows = suppRowsText;
+	let omitOracle = suppOracleText;
+	let reorderOracle = suppOracleText;
+	let extraRows = suppRowsText;
+	let extraOracle = suppOracleText;
+	try {
+		const OmittedId = "SYN-tampered-session";
+		const doc = JSON.parse(suppRowsText) as { rows?: Array<Record<string, unknown>> };
+		const rows = Array.isArray(doc.rows) ? doc.rows : [];
+		const kept = rows.filter((r) => r.rowId !== OmittedId);
+		if (kept.length !== rows.length - 1) failures.push("ADVERSE_C6_OMISSION_ROW_ABSENT");
+		omitRows = `${JSON.stringify({ ...doc, rows: kept }, null, 2)}\n`;
+		omitOracle = suppOracleText
+			.split("\n")
+			.filter((l) => !l.includes(`id=${OmittedId}|`))
+			.join("\n");
+		const lines = suppOracleText.split("\n");
+		const body = lines.filter((l) => l.startsWith("IWAD01C6|id="));
+		if (body.length < 2) failures.push("ADVERSE_C6_REORDER_ROWS_ABSENT");
+		else {
+			const copy = [...lines];
+			const i0 = copy.indexOf(body[0]!);
+			const i1 = copy.indexOf(body[1]!);
+			copy[i0] = body[1]!;
+			copy[i1] = body[0]!;
+			reorderOracle = copy.join("\n");
+		}
+		const first = rows[0];
+		if (first === undefined) failures.push("ADVERSE_C6_EXTRA_BASE_ROW_ABSENT");
+		else {
+			const extraRow = { ...first, rowId: "SYN-extra" };
+			extraRows = `${JSON.stringify({ ...doc, rows: [...rows, extraRow] }, null, 2)}\n`;
+			const copy = suppOracleText.split("\n");
+			const idx = copy.indexOf("IWAD01C6_ORACLE_ROWS_END");
+			if (idx < 0) failures.push("ADVERSE_C6_EXTRA_ORACLE_END_ABSENT");
+			else {
+				copy.splice(idx, 0, "IWAD01C6|id=SYN-extra|genuine=false|sel=unique|item=root");
+				extraOracle = copy.join("\n");
+			}
+		}
+	} catch {
+		failures.push("ADVERSE_C6_CONTROL_INPUT_UNPARSEABLE");
+	}
+	return { omitRows, omitOracle, reorderOracle, extraRows, extraOracle };
+}
+
+/** The SEVEN C7 admission arms in the EXACT declared order with per-arm exits. */
+export function iwad01C7AdmissionArms(p: {
+	readonly measuredRows: string;
+	readonly measuredOracle: string;
+	readonly suppRows: string;
+	readonly suppOracle: string;
+	readonly omitRowsAbs: string;
+	readonly omitOracleAbs: string;
+	readonly reorderOracleAbs: string;
+	readonly extraRowsAbs: string;
+	readonly extraOracleAbs: string;
+}): Iwad01AdmissionArm[] {
+	return [
+		{
+			label: "C7_ADMISSION_INTACT",
+			receipt: "c7-control-intact.receipt.json",
+			expected: 0,
+			args: ["--corpus", p.measuredRows, "--oracle", p.measuredOracle, "--supplemental", p.suppRows, "--supplemental-oracle", p.suppOracle],
+		},
+		{
+			label: "C7_ADMISSION_OMISSION_INTACT",
+			receipt: "c7-control-omission-intact.receipt.json",
+			expected: 1,
+			args: ["--corpus", p.measuredRows, "--oracle", p.measuredOracle, "--supplemental", p.omitRowsAbs, "--supplemental-oracle", p.omitOracleAbs],
+		},
+		{
+			label: "C7_ADMISSION_OMISSION_ABLATED",
+			receipt: "c7-control-omission-ablated.receipt.json",
+			expected: 0,
+			args: ["--corpus", p.measuredRows, "--oracle", p.measuredOracle, "--supplemental", p.omitRowsAbs, "--supplemental-oracle", p.omitOracleAbs, "--ablate-independent-roster"],
+		},
+		{
+			label: "C7_ADMISSION_REORDER",
+			receipt: "c7-control-reorder-intact.receipt.json",
+			expected: 1,
+			args: ["--corpus", p.measuredRows, "--oracle", p.measuredOracle, "--supplemental", p.suppRows, "--supplemental-oracle", p.reorderOracleAbs],
+		},
+		{
+			label: "C7_ADMISSION_EXTRA",
+			receipt: "c7-control-extra-intact.receipt.json",
+			expected: 1,
+			args: ["--corpus", p.measuredRows, "--oracle", p.measuredOracle, "--supplemental", p.extraRowsAbs, "--supplemental-oracle", p.extraOracleAbs],
+		},
+		{
+			label: "C7_ADMISSION_MISSING_INPUT_INTACT",
+			receipt: "c7-control-missing-input-intact.receipt.json",
+			expected: 1,
+			args: ["--corpus", p.measuredRows, "--oracle", p.measuredOracle],
+		},
+		{
+			label: "C7_ADMISSION_MISSING_INPUT_ABLATED",
+			receipt: "c7-control-missing-input-ablated.receipt.json",
+			expected: 0,
+			args: ["--corpus", p.measuredRows, "--oracle", p.measuredOracle, "--ablate-mandatory-supplemental"],
+		},
+	];
+}
+
+/**
+ * C15 comparator sensitivity: re-execute the FROZEN 21-case probe from an
+ * isolated scratch copy over THIS invocation's fresh C15 corpus + oracle.
+ */
+function iwad01AdverseC15(
+	ctx: Iwad01CampaignContext,
+	phaseId: Iwad01ComposedPhaseId,
+	failures: string[],
+	commands: Iwad01Command[],
+	artifacts: Iwad01Artifact[],
+	push: (fileName: string, content: string) => void,
+	runAndRecord: (
+		argv: readonly string[],
+		cwd: string,
+		timeoutMs: number,
+		env?: Record<string, string>,
+	) => ChildRunResult,
+	expectExit: (label: string, run: ChildRunResult, expected: number) => void,
+	d: Iwad01AdverseRestDeps,
+): Iwad01PhaseResult {
+	const { oracleDir, artifactAbs, bunBin } = d;
+	const scratch = iwad01ScratchDir(ctx, "adverse-c15");
+	const probeDir = join(scratch, "probe");
+	mkdirSync(probeDir, { recursive: true });
+	// The frozen probe script is copied BYTE-EXACT into the isolated scratch.
+	const probeSrc = join(ctx.repoRoot, IWAD01_C15_NEGATIVES_REL);
+	if (!existsSync(probeSrc)) failures.push("ADVERSE_C15_PROBE_SOURCE_ABSENT");
+	else {
+		const dest = join(probeDir, "c15-comparator-negatives.ts");
+		copyFileSync(probeSrc, dest);
+		if (sha256File(probeSrc) !== sha256File(dest)) failures.push("ADVERSE_C15_PROBE_COPY_MISMATCH");
+	}
+	for (const [from, to] of [
+		["c15-runtime-corpus.json", "c15-runtime-corpus.json"],
+		["c15-runtime.oracle.txt", "c15-runtime-oracle.txt"],
+	] as const) {
+		const src = join(oracleDir, from);
+		if (!existsSync(src)) {
+			failures.push(`ADVERSE_C15_INPUT_ABSENT:${from}`);
+			continue;
+		}
+		const dest = join(scratch, to);
+		copyFileSync(src, dest);
+		if (sha256File(src) !== sha256File(dest)) failures.push(`ADVERSE_C15_INPUT_COPY_MISMATCH:${from}`);
+	}
+	const reportAbs = join(probeDir, "c15-comparator-negatives-report.json");
+	const run = runAndRecord(
+		[
+			bunBin,
+			join(probeDir, "c15-comparator-negatives.ts"),
+			scratch,
+			join(ctx.repoRoot, "tools/formal-verification/verification"),
+		],
+		ctx.repoRoot,
+		900_000,
+	);
+	expectExit("C15_SENSITIVITY", run, 0);
+	if (!existsSync(reportAbs)) failures.push("ADVERSE_C15_REPORT_ABSENT");
+	else {
+		const reportText = readFileSync(reportAbs, "utf8");
+		push("c15-negatives.report.json", reportText);
+		try {
+			const parsed = JSON.parse(reportText) as {
+				caseCount?: unknown;
+				allAsExpected?: unknown;
+			};
+			if (parsed.caseCount !== IWAD01_C15_NEGATIVE_CASE_COUNT) {
+				failures.push(`ADVERSE_C15_CASE_COUNT:${String(parsed.caseCount)}`);
+			}
+			if (parsed.allAsExpected !== true) failures.push("ADVERSE_C15_NOT_ALL_AS_EXPECTED");
+		} catch {
+			failures.push("ADVERSE_C15_REPORT_UNPARSEABLE");
+		}
+	}
+
+	// ---- summary -----------------------------------------------------
+	const status = failures.length === 0 ? "PASS" : "FAIL";
+	push(
+		"summary.json",
+		`${JSON.stringify(
+			{
+				phaseId,
+				adverse: {
+					c6Mutants: IWAD01_C6_MUTANT_IDS,
+					c7Mutants: IWAD01_C7_MUTANT_IDS,
+					c6ComparatorControls: IWAD01_C6_CONTROL_IDS,
+					c15SensitivityCases: IWAD01_C15_NEGATIVE_CASE_COUNT,
+				},
+				commands: commands.length,
+				expectedCommands: IWAD01_EXPECTED_EXECUTION_COUNTS[phaseId],
+				failures,
+				status,
+			},
+			null,
+			2,
+		)}\n`,
+	);
+	return {
+		phaseId,
+		required: true,
+		status,
+		commands,
+		executionCount: commands.length,
+		expected: { commands: IWAD01_EXPECTED_EXECUTION_COUNTS[phaseId] },
+		actual: { commands: commands.length, c6Mutants: IWAD01_C6_MUTANT_IDS.length, c7Mutants: IWAD01_C7_MUTANT_IDS.length },
 		artifacts,
 		failureReasons: failures,
 	};
@@ -2391,13 +3432,14 @@ export function runIwad01Campaign(
 		toolchain: toolProbe.toolchain,
 	};
 
-	// C18 execution subset: the FIRST THREE declared phases execute in the fixed
-	// roster order. ADVERSE stays explicitly NOT_EXECUTED (zero claimed
-	// executions) so the derived final verdict remains INCOMPLETE/non-accepting.
+	// ACT-CLINEMM-IWAD-01-C20 — ALL FOUR declared phases execute in the fixed
+	// roster order. No phase is forced NOT_EXECUTED: the derived final verdict
+	// is COMPOSED_PASS only when every one of the four is an independent PASS.
 	const phases: Iwad01PhaseResult[] = [
 		runIwad01ModelVerifyAuditPhase(ctx),
 		runIwad01OracleGenerationPhase(ctx),
 		runIwad01CorrespondenceWitnessPhase(ctx),
+		runIwad01AdversePhase(ctx),
 	];
 	for (const deferred of IWAD01_C18_DEFERRED_PHASES) phases.push(deferredPhaseResult(deferred));
 

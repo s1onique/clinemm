@@ -36,6 +36,10 @@ import {
 	resetDogfoodFeatureActivationProfile,
 	resolveHepCompactionShadowArmedFromProfile,
 	resolveHepTwlAllocationShadowArmedFromProfile,
+	resolveIwadInitialAllocationEnabled,
+	resolveRepositoryInspectionEnabled,
+	resolveTwlCapabilityEnabledFromProfile,
+	TWL_WORK_PLANE_ADMISSION_FEATURE_ID,
 } from "@/sdk/dogfood-feature-activation"
 import {
 	DOGFOOD_FEATURE_REGISTRY,
@@ -750,5 +754,168 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 				"RETIRED",
 			]).toContain(definition.classification)
 		}
+	})
+})
+
+/**
+ * ACT-CLINEMM-IWAD-01-C20 (Q03) — the IWAD activation resolver conjuncts.
+ *
+ * Q03 asks what the REAL profile/activation resolver does for the IWAD
+ * capability in states a C3 explicit-override fixture cannot show: the
+ * profile DEFAULTS with NO override, override precedence in BOTH directions,
+ * the unset/unknown/malformed fallback, the fail-closed PREACTIVATION state,
+ * and the INDEPENDENCE of the work-plane-admission and repository-inspection
+ * bits from the IWAD bit. Every assertion below drives the incumbent resolver
+ * (`resolveDogfoodFeatureStates` / `parseDogfoodFeatureOverride`) and the REAL
+ * activation seam (`applyDogfoodFeatureActivationProfile` +
+ * `resolveIwadInitialAllocationEnabled`). No production code is modified and
+ * no fixture or model is introduced.
+ */
+describe("ACT-CLINEMM-IWAD-01-C20 — Q03 IWAD profile and activation resolver conjuncts", () => {
+	const IWAD_ID = "iwad-initial-allocation-determinism"
+	beforeEach(() => {
+		resetDogfoodFeatureActivationProfile()
+	})
+	afterEach(() => {
+		resetDogfoodFeatureActivationProfile()
+	})
+
+	it("Q03-A no override: the stable/public profile leaves IWAD OFF and the dogfood profile turns it ON", () => {
+		// The registry's own declaration: stable OFF, dogfood ON.
+		const definition = getDogfoodFeatureDefinition(IWAD_ID)
+		expect(definition?.stableDefault).toBe(false)
+		expect(definition?.dogfoodDefault).toBe(true)
+		expect(definition?.overrideEnvVar).toBe("CLINEMM_EXPERIMENTAL_IWAD_INITIAL_ALLOCATION")
+
+		// Neither probe environment carries the capability's own override.
+		expect(STABLE_ENV.CLINEMM_EXPERIMENTAL_IWAD_INITIAL_ALLOCATION).toBeUndefined()
+		expect(DOGFOOD_ENV.CLINEMM_EXPERIMENTAL_IWAD_INITIAL_ALLOCATION).toBeUndefined()
+
+		const stable = resolveDogfoodFeatureStates(STABLE_ENV)
+		expect(stable.get(IWAD_ID)?.enabled).toBe(false)
+		expect(stable.get(IWAD_ID)?.source).toBe("PROFILE_DEFAULT")
+		expect(stable.get(IWAD_ID)?.profile).toBe("stable")
+
+		const dogfood = resolveDogfoodFeatureStates(DOGFOOD_ENV)
+		expect(dogfood.get(IWAD_ID)?.enabled).toBe(true)
+		expect(dogfood.get(IWAD_ID)?.source).toBe("PROFILE_DEFAULT")
+		expect(dogfood.get(IWAD_ID)?.profile).toBe("dogfood")
+
+		// The REAL activation seam resolves the SAME decision.
+		applyDogfoodFeatureActivationProfile(STABLE_ENV)
+		expect(resolveIwadInitialAllocationEnabled()).toBe(false)
+		applyDogfoodFeatureActivationProfile(DOGFOOD_ENV)
+		expect(resolveIwadInitialAllocationEnabled()).toBe(true)
+	})
+
+	it("Q03-B explicit override precedence: an operator ON wins in the stable profile and an operator OFF wins in dogfood", () => {
+		// Disable DESPITE dogfood.
+		const dogfoodOff = {
+			CLINEMM_RUNTIME_PROFILE: "dogfood",
+			CLINEMM_EXPERIMENTAL_IWAD_INITIAL_ALLOCATION: "0",
+		} as NodeJS.ProcessEnv
+		const offState = resolveDogfoodFeatureStates(dogfoodOff).get(IWAD_ID)
+		expect(offState?.enabled).toBe(false)
+		expect(offState?.source).toBe("ENV_OVERRIDE_OFF")
+		applyDogfoodFeatureActivationProfile(dogfoodOff)
+		expect(resolveIwadInitialAllocationEnabled()).toBe(false)
+
+		// Enable DESPITE stable/public.
+		const stableOn = {
+			CLINEMM_RUNTIME_PROFILE: "public",
+			CLINEMM_EXPERIMENTAL_IWAD_INITIAL_ALLOCATION: "1",
+		} as NodeJS.ProcessEnv
+		const onState = resolveDogfoodFeatureStates(stableOn).get(IWAD_ID)
+		expect(onState?.enabled).toBe(true)
+		expect(onState?.source).toBe("ENV_OVERRIDE_ON")
+		applyDogfoodFeatureActivationProfile(stableOn)
+		expect(resolveIwadInitialAllocationEnabled()).toBe(true)
+	})
+
+	it("Q03-C unset/unknown/malformed profile and malformed/unset override fall back fail-closed, and preactivation returns false", () => {
+		// UNSET profile -> public/stable -> IWAD OFF (no profile default activation).
+		expect(resolveClineMmRuntimeProfile({} as NodeJS.ProcessEnv)).toBe("public")
+		expect(resolveDogfoodFeatureStates({} as NodeJS.ProcessEnv).get(IWAD_ID)?.enabled).toBe(false)
+		applyDogfoodFeatureActivationProfile({} as NodeJS.ProcessEnv)
+		expect(resolveIwadInitialAllocationEnabled()).toBe(false)
+
+		// UNKNOWN / MALFORMED profile values -> public (exact-match, fail-closed).
+		for (const raw of ["banana", "1", "DOGFOOD", "true"] as const) {
+			const env = { CLINEMM_RUNTIME_PROFILE: raw } as NodeJS.ProcessEnv
+			expect(resolveClineMmRuntimeProfile(env)).toBe("public")
+			expect(resolveDogfoodFeatureStates(env).get(IWAD_ID)?.enabled).toBe(false)
+		}
+
+		// MALFORMED override token -> reported, ignored, profile default used:
+		// no unauthorized activation under stable, and the dogfood DEFAULT (not
+		// the malformed token) is what enables it under dogfood.
+		expect(parseDogfoodFeatureOverride("maybe")).toMatchObject({
+			override: undefined,
+			malformed: true,
+		})
+		const malformedStable = {
+			CLINEMM_RUNTIME_PROFILE: "public",
+			CLINEMM_EXPERIMENTAL_IWAD_INITIAL_ALLOCATION: "maybe",
+		} as NodeJS.ProcessEnv
+		const malformedStableState = resolveDogfoodFeatureStates(malformedStable).get(IWAD_ID)
+		expect(malformedStableState?.enabled).toBe(false)
+		expect(malformedStableState?.source).toBe("PROFILE_DEFAULT")
+		expect(malformedStableState?.malformedOverrideReason).not.toBeNull()
+		applyDogfoodFeatureActivationProfile(malformedStable)
+		expect(resolveIwadInitialAllocationEnabled()).toBe(false)
+
+		const malformedDogfood = {
+			CLINEMM_RUNTIME_PROFILE: "dogfood",
+			CLINEMM_EXPERIMENTAL_IWAD_INITIAL_ALLOCATION: "maybe",
+		} as NodeJS.ProcessEnv
+		const malformedDogfoodState = resolveDogfoodFeatureStates(malformedDogfood).get(IWAD_ID)
+		expect(malformedDogfoodState?.enabled).toBe(true)
+		expect(malformedDogfoodState?.source).toBe("PROFILE_DEFAULT")
+		expect(malformedDogfoodState?.malformedOverrideReason).not.toBeNull()
+
+		// UNSET (empty) override is ABSENT, not malformed: the profile default.
+		const emptyOverride = {
+			CLINEMM_RUNTIME_PROFILE: "public",
+			CLINEMM_EXPERIMENTAL_IWAD_INITIAL_ALLOCATION: "",
+		} as NodeJS.ProcessEnv
+		const emptyState = resolveDogfoodFeatureStates(emptyOverride).get(IWAD_ID)
+		expect(emptyState?.enabled).toBe(false)
+		expect(emptyState?.source).toBe("PROFILE_DEFAULT")
+		expect(emptyState?.malformedOverrideReason).toBeNull()
+
+		// PREACTIVATION: before the activation seam has spoken — and after a
+		// reset — the resolver returns false (never an implicit dogfood).
+		resetDogfoodFeatureActivationProfile()
+		expect(resolveIwadInitialAllocationEnabled()).toBe(false)
+		expect(resolveTwlCapabilityEnabledFromProfile(TWL_WORK_PLANE_ADMISSION_FEATURE_ID)).toBeUndefined()
+		expect(resolveRepositoryInspectionEnabled()).toBe(false)
+	})
+
+	it("Q03-D independent activation: work-plane admission and repository inspection resolve independently of the IWAD bit", () => {
+		// IWAD ON, the two OTHER capabilities explicitly OFF.
+		applyDogfoodFeatureActivationProfile({
+			CLINEMM_RUNTIME_PROFILE: "dogfood",
+			CLINEMM_EXPERIMENTAL_IWAD_INITIAL_ALLOCATION: "1",
+			CLINEMM_TWL_WORK_PLANE_ADMISSION: "0",
+			CLINEMM_REPOSITORY_INSPECTION: "0",
+		} as NodeJS.ProcessEnv)
+		expect(resolveIwadInitialAllocationEnabled()).toBe(true)
+		expect(resolveTwlCapabilityEnabledFromProfile(TWL_WORK_PLANE_ADMISSION_FEATURE_ID)).toBe(false)
+		expect(resolveRepositoryInspectionEnabled()).toBe(false)
+
+		// IWAD OFF, the two OTHER capabilities at their dogfood default ON.
+		applyDogfoodFeatureActivationProfile({
+			CLINEMM_RUNTIME_PROFILE: "dogfood",
+			CLINEMM_EXPERIMENTAL_IWAD_INITIAL_ALLOCATION: "0",
+		} as NodeJS.ProcessEnv)
+		expect(resolveIwadInitialAllocationEnabled()).toBe(false)
+		expect(resolveTwlCapabilityEnabledFromProfile(TWL_WORK_PLANE_ADMISSION_FEATURE_ID)).toBe(true)
+		expect(resolveRepositoryInspectionEnabled()).toBe(true)
+
+		// Stable profile: all three are OFF — no bit is inferred from another.
+		applyDogfoodFeatureActivationProfile(STABLE_ENV)
+		expect(resolveIwadInitialAllocationEnabled()).toBe(false)
+		expect(resolveTwlCapabilityEnabledFromProfile(TWL_WORK_PLANE_ADMISSION_FEATURE_ID)).toBe(false)
+		expect(resolveRepositoryInspectionEnabled()).toBe(false)
 	})
 })

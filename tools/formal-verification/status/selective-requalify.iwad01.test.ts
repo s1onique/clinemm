@@ -1438,3 +1438,431 @@ test("IWAD01-A7 the three incumbent composed families remain supported and uncha
 		expect(parsed.entries.some((e) => e.subjectId === id)).toBe(true);
 	}
 });
+
+// ============================================================================
+// ACT-CLINEMM-IWAD-01-C20 W2 — ADVERSE phase admission discriminators.
+// EVERYTHING below is a SYNTHETIC fixture over the REAL committed snapshot and
+// the ACTUAL native receipt/validator. None is canonical execution evidence.
+// ============================================================================
+
+/** C6 M1..M7 + F4 rows: every class discriminates against the verified baseline. */
+const C20_C6_ROWS = [
+	"IWAD01C6_MUT_ROWS_BEGIN",
+	"MUT|id=R1|base=true|baseSel=unique|item=root|m1=false|m2=true|m3=true|m4=true|m5=true|m6=unique|item=root",
+	"MUT|id=R2|base=true|baseSel=unique|item=root|m1=true|m2=false|m3=true|m4=true|m5=true|m6=ambiguous|eligible=2",
+	"MUT|id=R3|base=false|baseSel=no_eligible_candidate|m1=false|m2=false|m3=true|m4=false|m5=true|m6=no_eligible_candidate",
+	"MUT|id=R4|base=true|baseSel=unique|item=root|m1=true|m2=true|m3=true|m4=false|m5=true|m6=unique|item=root",
+	"F4|id=F4-REFUSED|baseOwner=none|m7Owner=owner:root",
+	"F4|id=F4-DISABLED|baseOwner=none|m7Owner=none",
+	"F4|id=F4-DUPLICATE|baseOwner=owner:root|m7Owner=owner:root",
+	"F4|id=F4-NONUNIQUE|baseOwner=none|m7Owner=none",
+	"F4|id=F4-COMMITTED|baseOwner=owner:root|m7Owner=owner:root",
+	"IWAD01C6_MUT_ROWS_END",
+].join("\n");
+
+const C20_C7_ROWS = [
+	"IWAD01C7_MUT_ROWS_BEGIN",
+	"MUTROW|id=F4A-MATCH|base=owner:root|m7a=owner:root|m7b=owner:root|m7c=owner:root",
+	"MUTROW|id=F4B-REFUSED|base=none|m7a=owner:root|m7b=owner:root|m7c=owner:root",
+	"MUTROW|id=F4C-OUTCOME-MISMATCH|base=none|m7a=none|m7b=none|m7c=owner:root",
+	"IWAD01C7_MUT_ROWS_END",
+].join("\n");
+
+function c20C6Receipt(): string {
+	return `${JSON.stringify(
+		{
+			schema: "iwad01c6.mutants.v1",
+			verdict: "ALL_KILLED",
+			nonEquivalentAttempted: 7,
+			killed: 7,
+			survivors: [],
+			equivalentExcluded: [],
+			invalid: [],
+			classes: ["M1", "M2", "M3", "M4", "M5", "M6", "M7"].map((cls) => ({
+				class: cls,
+				mutant: cls === "M6" ? "m6" : cls === "M7" ? "m7Ensure" : cls.toLowerCase(),
+				killed: true,
+				discriminatingRows: ["R1"],
+				population: 4,
+			})),
+		},
+		null,
+		2,
+	)}\n`;
+}
+
+function c20C7Receipt(): string {
+	return `${JSON.stringify(
+		{
+			schema: "iwad01c7.f4.mutants.v1",
+			verdict: "ALL_KILLED",
+			nonEquivalentAttempted: 3,
+			killed: 3,
+			positiveIntact: true,
+			classes: ["M7a", "M7b", "M7c"].map((cls) => ({
+				class: cls,
+				mutant: cls.toLowerCase(),
+				killed: true,
+				discriminatingRows: ["F4B-REFUSED"],
+				population: 3,
+			})),
+		},
+		null,
+		2,
+	)}\n`;
+}
+
+function c20AdmissionReceipt(verdict: string, independent: boolean, mandatory: boolean): string {
+	return `${JSON.stringify(
+		{
+			schema: "iwad01c7.correspondence.admission.receipt.v1",
+			verdict,
+			failureClasses: verdict === "GREEN" ? [] : ["semantic"],
+			ablation: { independentRoster: independent, mandatorySupplemental: mandatory },
+			errors: verdict === "GREEN" ? [] : ["[semantic] synthetic fixture refusal"],
+		},
+		null,
+		2,
+	)}\n`;
+}
+
+function c20C15Report(): string {
+	const results = Array.from({ length: 21 }, (_, i) => {
+		const green = i === 0;
+		return {
+			label: green ? "intact-baseline-GREEN" : `negative-fixture-case-${i}`,
+			expected: green ? "GREEN" : "RED",
+			actualExit: green ? 0 : 1,
+			actualVerdict: green ? "GREEN" : "RED",
+			ok: true,
+			failureCount: green ? 0 : 1,
+			sampleFailures: green ? [] : ["synthetic discriminator"],
+		};
+	});
+	return `${JSON.stringify(
+		{
+			schema: "iwad01c15.comparator.negatives.report.v1",
+			note: "SYNTHETIC fixture comparator-sensitivity report.",
+			caseCount: 21,
+			allAsExpected: true,
+			results,
+		},
+		null,
+		2,
+	)}\n`;
+}
+
+/** Populate the 22 declared ADVERSE artifacts for a POSITIVE synthetic fixture. */
+function c20AdverseFiles(f: Map<string, string>): void {
+	const put = (file: string, content: string): void => {
+		f.set(c19Path("ADVERSE", file), content);
+	};
+	put("c6-mutant.harness.dfy", "// SYNTHETIC fixture generated mutant harness\n");
+	put("c6-mutants.build.log", "Dafny program verifier finished with 1 verified, 0 errors\n");
+	put("c6-mutants.rows.txt", C20_C6_ROWS);
+	put("c6-mutants.receipt.json", c20C6Receipt());
+	put("c7-mutants.build.log", "Dafny program verifier finished with 1 verified, 0 errors\n");
+	put("c7-mutants.rows.txt", C20_C7_ROWS);
+	put("c7-mutants.receipt.json", c20C7Receipt());
+	put(
+		"c6-comparator-controls.receipt.json",
+		`${JSON.stringify(
+			{
+				schema: "iwad01c6.comparator-controls.v1",
+				verdict: "PASS",
+				baselineGreen: true,
+				controls: [
+					"CTRL-bool-flip",
+					"CTRL-candidate-count",
+					"CTRL-candidate-id",
+					"CTRL-missing-row",
+					"CTRL-duplicate-row",
+					"CTRL-foreign-row",
+				].map((id) => ({ id, exit: 1, expected: 1, detected: true })),
+			},
+			null,
+			2,
+		)}\n`,
+	);
+	put("c7-control-intact.receipt.json", c20AdmissionReceipt("GREEN", false, false));
+	put("c7-control-omission-intact.receipt.json", c20AdmissionReceipt("RED", false, false));
+	put("c7-control-omission-ablated.receipt.json", c20AdmissionReceipt("GREEN", true, false));
+	put("c7-control-reorder-intact.receipt.json", c20AdmissionReceipt("RED", false, false));
+	put("c7-control-extra-intact.receipt.json", c20AdmissionReceipt("RED", false, false));
+	put("c7-control-missing-input-intact.receipt.json", c20AdmissionReceipt("RED", false, false));
+	put("c7-control-missing-input-ablated.receipt.json", c20AdmissionReceipt("GREEN", false, true));
+	put("c7-control-omission-supplemental-rows.json", '{"note":"SYNTHETIC omission fixture"}\n');
+	put("c7-control-omission-supplemental-oracle.txt", "IWAD01C6_ORACLE_ROWS_BEGIN\nIWAD01C6_ORACLE_ROWS_END\n");
+	put("c7-control-reorder-supplemental-oracle.txt", "IWAD01C6_ORACLE_ROWS_BEGIN\nIWAD01C6_ORACLE_ROWS_END\n");
+	put("c7-control-extra-supplemental-rows.json", '{"note":"SYNTHETIC extra fixture"}\n');
+	put("c7-control-extra-supplemental-oracle.txt", "IWAD01C6_ORACLE_ROWS_BEGIN\nIWAD01C6_ORACLE_ROWS_END\n");
+	put("c15-negatives.report.json", c20C15Report());
+	put(
+		"summary.json",
+		`${JSON.stringify({ phaseId: "ADVERSE", failures: [], status: "PASS" }, null, 2)}\n`,
+	);
+}
+
+/** A COMPLETE four-phase synthetic receipt (all four phases independently PASS). */
+function c20Receipt(
+	f: Map<string, string>,
+	mutate?: (r: Record<string, unknown>) => void,
+): Record<string, unknown> {
+	const artifactsOf = (phase: Iwad01ComposedPhaseId) =>
+		IWAD01_PHASE_ARTIFACT_FILES[phase].map((file) => ({
+			path: c19Path(phase, file),
+			sha256: createSha(f.get(c19Path(phase, file)) as string),
+		}));
+	const receipt = c19Receipt(f);
+	(receipt.phases as unknown[])[3] = {
+		phaseId: "ADVERSE",
+		required: true,
+		status: "PASS",
+		commands: c19ResolvedCommands("ADVERSE", f),
+		executionCount: IWAD01_EXPECTED_EXECUTION_COUNTS.ADVERSE,
+		artifacts: artifactsOf("ADVERSE"),
+		failureReasons: [],
+	};
+	receipt.finalComposedQualification = {
+		phaseId: IWAD01_FINAL_PHASE_ID,
+		status: "PASS",
+		suppliedByUser: false,
+		derivedFrom: [...IWAD01_COMPOSED_PHASE_ROSTER],
+		requiredPhases: [...IWAD01_COMPOSED_PHASE_ROSTER],
+		includedPhases: [...IWAD01_COMPOSED_PHASE_ROSTER],
+		reasons: [],
+	};
+	receipt.verdict = "COMPOSED_PASS";
+	if (mutate !== undefined) mutate(receipt);
+	return receipt;
+}
+
+/** Positive C20 fixture: the C19 first-three-phase fixture PLUS ADVERSE. */
+function c20Fixture(): Map<string, string> {
+	const f = c19Fixture();
+	c20AdverseFiles(f);
+	return f;
+}
+
+function c20Codes(f: Map<string, string>, mutate?: (r: Record<string, unknown>) => void): string[] {
+	return parseReceipt(c20Receipt(f, mutate), c19EvidenceOf(f)).acceptanceReasons.map((r) => r.code);
+}
+
+test("IWAD01-C20-P1 a fully populated four-phase synthetic candidate is recognized (admission-test fixture only, never evidence)", () => {
+	const f = c20Fixture();
+	const parsed = parseReceipt(c20Receipt(f), c19EvidenceOf(f));
+	expect(parsed.parseError).toBeNull();
+	expect(parsed.acceptanceValid).toBe(true);
+});
+
+test("IWAD01-C20-N7 a surviving/equivalent/invalid mutant or a fabricated baseline is REFUSED even when every hash is recomputed", () => {
+	// (a) M1 no longer discriminates: the receipt still claims ALL_KILLED.
+	const fSurv = c20Fixture();
+	fSurv.set(
+		c19Path("ADVERSE", "c6-mutants.rows.txt"),
+		C20_C6_ROWS.replace("|m1=false", "|m1=true"),
+	);
+	expect(c20Codes(fSurv)).toContain("ADVERSE_C6_MUTANT_SURVIVOR");
+
+	// (b) the receipt FABRICATES a kill with no discriminating row.
+	const fFab = c20Fixture();
+	const fab = JSON.parse(c20C6Receipt()) as { classes: Array<Record<string, unknown>> };
+	for (const c of fab.classes) c.discriminatingRows = [];
+	fFab.set(c19Path("ADVERSE", "c6-mutants.receipt.json"), `${JSON.stringify(fab, null, 2)}\n`);
+	expect(c20Codes(fFab)).toContain("ADVERSE_C6_CLASS_NO_DISCRIMINATOR");
+
+	// (c) a MISSING mutant class in the receipt roster.
+	const fMiss = c20Fixture();
+	const miss = JSON.parse(c20C6Receipt()) as { classes: Array<Record<string, unknown>> };
+	miss.classes = miss.classes.filter((c) => c.class !== "M7");
+	fMiss.set(c19Path("ADVERSE", "c6-mutants.receipt.json"), `${JSON.stringify(miss, null, 2)}\n`);
+	expect(c20Codes(fMiss)).toContain("ADVERSE_C6_CLASS_ROSTER");
+
+	// (d) a DUPLICATED mutant class.
+	const fDup = c20Fixture();
+	const dup = JSON.parse(c20C6Receipt()) as { classes: Array<Record<string, unknown>> };
+	dup.classes.push({ ...(dup.classes[0] as Record<string, unknown>) });
+	fDup.set(c19Path("ADVERSE", "c6-mutants.receipt.json"), `${JSON.stringify(dup, null, 2)}\n`);
+	expect(c20Codes(fDup)).toContain("ADVERSE_C6_CLASS_ROSTER");
+
+	// (e) an EQUIVALENT-excluded population smuggled into the receipt.
+	const fEq = c20Fixture();
+	const eq = JSON.parse(c20C6Receipt()) as Record<string, unknown>;
+	eq.equivalentExcluded = ["M3"];
+	fEq.set(c19Path("ADVERSE", "c6-mutants.receipt.json"), `${JSON.stringify(eq, null, 2)}\n`);
+	expect(c20Codes(fEq)).toContain("ADVERSE_C6_EQUIVALENT_EXCLUDED");
+
+	// (f) a C7 mutant that no longer discriminates (wrong discriminator).
+	const fC7 = c20Fixture();
+	fC7.set(
+		c19Path("ADVERSE", "c7-mutants.rows.txt"),
+		C20_C7_ROWS.replace(
+			"MUTROW|id=F4B-REFUSED|base=none|m7a=owner:root|m7b=owner:root|m7c=owner:root",
+			"MUTROW|id=F4B-REFUSED|base=none|m7a=none|m7b=none|m7c=none",
+		),
+	);
+	expect(c20Codes(fC7)).toContain("ADVERSE_C7_MUTANT_SURVIVOR");
+
+	// (g) the positive F4A-MATCH row is broken in the mutant rows.
+	const fPos = c20Fixture();
+	fPos.set(
+		c19Path("ADVERSE", "c7-mutants.rows.txt"),
+		C20_C7_ROWS.replace(
+			"MUTROW|id=F4A-MATCH|base=owner:root|m7a=owner:root",
+			"MUTROW|id=F4A-MATCH|base=owner:root|m7a=none",
+		),
+	);
+	expect(c20Codes(fPos)).toContain("ADVERSE_C7_POSITIVE_NOT_INTACT");
+});
+
+test("IWAD01-C20-N8 a false control verdict, an ablated-flag mismatch, a corrupted C15 population, a foreign/duplicate/reordered ADVERSE population and an artifact digest mismatch are all REFUSED", () => {
+	// (a) a comparator control NOT detected.
+	const fCtrl = c20Fixture();
+	c19EditJson(fCtrl, "ADVERSE", "c6-comparator-controls.receipt.json", (d) => {
+		(d.controls as Array<Record<string, unknown>>)[0]!.detected = false;
+	});
+	expect(c20Codes(fCtrl)).toContain("ADVERSE_C6_CONTROL_NOT_DETECTED");
+
+	// (b) a control roster with a missing control.
+	const fCtrlRoster = c20Fixture();
+	c19EditJson(fCtrlRoster, "ADVERSE", "c6-comparator-controls.receipt.json", (d) => {
+		(d.controls as unknown[]).pop();
+	});
+	expect(c20Codes(fCtrlRoster)).toContain("ADVERSE_C6_CONTROLS_ROSTER");
+
+	// (c) a FALSE control verdict: the intact omission arm claims GREEN.
+	const fArm = c20Fixture();
+	fArm.set(
+		c19Path("ADVERSE", "c7-control-omission-intact.receipt.json"),
+		c20AdmissionReceipt("GREEN", false, false),
+	);
+	expect(c20Codes(fArm)).toContain("ADVERSE_C7_ARM_VERDICT");
+
+	// (d) a false ablation FLAG: the ablated arm omits its ablation declaration.
+	const fAbl = c20Fixture();
+	fAbl.set(
+		c19Path("ADVERSE", "c7-control-omission-ablated.receipt.json"),
+		c20AdmissionReceipt("GREEN", false, false),
+	);
+	expect(c20Codes(fAbl)).toContain("ADVERSE_C7_ARM_ABLATION_FLAG");
+
+	// (e) a RED arm with NO recorded refusal reason.
+	const fRed = c20Fixture();
+	c19EditJson(fRed, "ADVERSE", "c7-control-reorder-intact.receipt.json", (d) => {
+		d.errors = [];
+	});
+	expect(c20Codes(fRed)).toContain("ADVERSE_C7_ARM_NO_REFUSAL_REASON");
+
+	// (f) a C15 report with two GREEN cases (wrong population).
+	const fC15 = c20Fixture();
+	c19EditJson(fC15, "ADVERSE", "c15-negatives.report.json", (d) => {
+		const res = d.results as Array<Record<string, unknown>>;
+		res[1]!.expected = "GREEN";
+		res[1]!.actualExit = 0;
+		res[1]!.actualVerdict = "GREEN";
+		res[1]!.failureCount = 0;
+		res[1]!.sampleFailures = [];
+	});
+	expect(c20Codes(fC15)).toContain("ADVERSE_C15_GREEN_POPULATION");
+
+	// (g) a C15 RED case with NO actual discriminator.
+	const fC15b = c20Fixture();
+	c19EditJson(fC15b, "ADVERSE", "c15-negatives.report.json", (d) => {
+		const res = d.results as Array<Record<string, unknown>>;
+		res[5]!.failureCount = 0;
+		res[5]!.sampleFailures = [];
+	});
+	expect(c20Codes(fC15b)).toContain("ADVERSE_C15_CASE_NO_DISCRIMINATOR");
+
+	// (h) a C15 population of 20 (a case silently dropped).
+	const fC15c = c20Fixture();
+	c19EditJson(fC15c, "ADVERSE", "c15-negatives.report.json", (d) => {
+		(d.results as unknown[]).pop();
+	});
+	expect(c20Codes(fC15c)).toContain("ADVERSE_C15_RESULT_POPULATION");
+
+	// (i) a MISSING declared ADVERSE artifact.
+	const fArt = c20Fixture();
+	const cArt = c20Codes(fArt, (r) => {
+		const phase = (r.phases as Record<string, unknown>[])[3]!;
+		phase.artifacts = (phase.artifacts as { path: string }[]).filter(
+			(a) => !a.path.endsWith("/summary.json"),
+		);
+	});
+	expect(cArt).toContain("ARTIFACT_DECLARED_FILE_ABSENT");
+
+	// (j) an artifact DIGEST mismatch (stale hash for changed bytes).
+	const fDig = c20Fixture();
+	const cDig = c20Codes(fDig, (r) => {
+		const phase = (r.phases as Record<string, unknown>[])[3]!;
+		(phase.artifacts as Array<Record<string, unknown>>)[0]!.sha256 = createSha("tampered");
+	});
+	expect(cDig).toContain("ARTIFACT_DIGEST_MISMATCH");
+
+	// (k) a DUPLICATED ADVERSE command.
+	const fCmdDup = c20Fixture();
+	const cCmdDup = c20Codes(fCmdDup, (r) => {
+		const phase = (r.phases as Record<string, unknown>[])[3]!;
+		const cmds = phase.commands as unknown[];
+		phase.commands = [...cmds, cmds[0]];
+	});
+	expect(cCmdDup).toContain("PHASE_COMMAND_POPULATION");
+
+	// (l) a REORDERED ADVERSE command population (argv/semantic drift).
+	const fCmdOrd = c20Fixture();
+	const cCmdOrd = c20Codes(fCmdOrd, (r) => {
+		const phase = (r.phases as Record<string, unknown>[])[3]!;
+		const cmds = phase.commands as unknown[];
+		phase.commands = [cmds[1], cmds[0], ...cmds.slice(2)];
+	});
+	expect(cCmdOrd).toContain("PHASE_COMMAND_ARGS");
+
+	// (m) an ADVERSE command whose actual exit is NOT the per-command expected exit.
+	const fExit = c20Fixture();
+	const cExit = c20Codes(fExit, (r) => {
+		const phase = (r.phases as Record<string, unknown>[])[3]!;
+		(phase.commands as Array<Record<string, unknown>>)[8]!.exit = 0; // expected RED exit 1
+	});
+	expect(cExit).toContain("PHASE_COMMAND_EXIT");
+});
+
+
+test("IWAD01-C20-N9 a Q03/Q11 subclaim dropped from the coverage map is REFUSED, and a forged final PASS with a missing/failed phase is REFUSED", () => {
+	// (a) DROP the newly bound Q03 resolver-seam case: the map still hashes and
+	//     parses cleanly, yet the missing subclaim must refuse.
+	const fDropQ03 = c20Fixture();
+	c19EditJson(fDropQ03, "CORRESPONDENCE_WITNESS", "q-coverage.json", (d) => {
+		const rows = d.rows as Array<Record<string, unknown>>;
+		const q03 = rows.find((r) => r.id === "Q03")!;
+		(q03.cases as Array<Record<string, unknown>>).shift();
+	});
+	const dropQ03 = c20Codes(fDropQ03);
+	expect(dropQ03.includes("Q_ROW_CASE_POPULATION") || dropQ03.includes("Q_CASE_MISSING")).toBe(true);
+
+	// (b) DROP the newly bound Q11 owner-conferred-authority case.
+	const fDropQ11 = c20Fixture();
+	c19EditJson(fDropQ11, "CORRESPONDENCE_WITNESS", "q-coverage.json", (d) => {
+		const rows = d.rows as Array<Record<string, unknown>>;
+		const q11 = rows.find((r) => r.id === "Q11")!;
+		(q11.cases as Array<Record<string, unknown>>).shift();
+	});
+	const dropQ11 = c20Codes(fDropQ11);
+	expect(dropQ11.includes("Q_ROW_CASE_POPULATION") || dropQ11.includes("Q_CASE_MISSING")).toBe(true);
+
+	// (c) a forged final PASS with a FAILED ADVERSE phase.
+	const fFail = c20Fixture();
+	const failCodes = c20Codes(fFail, (r) => {
+		const phase = (r.phases as Record<string, unknown>[])[3]!;
+		phase.status = "FAIL";
+	});
+	expect(failCodes).toContain("COMPOSED_AGGREGATION_NOT_PASS");
+
+	// (d) a forged final PASS with the ADVERSE phase absent.
+	const fAbsent = c20Fixture();
+	const absentCodes = c20Codes(fAbsent, (r) => {
+		r.phases = (r.phases as unknown[]).filter(
+			(p) => (p as { phaseId: string }).phaseId !== "ADVERSE",
+		);
+	});
+	expect(absentCodes).toContain("PHASE_MISSING");
+});

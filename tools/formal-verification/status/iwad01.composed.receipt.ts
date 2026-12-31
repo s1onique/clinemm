@@ -38,6 +38,10 @@ import {
 	IWAD01_MODEL_EXPECTATIONS,
 	IWAD01_PHASE_ARTIFACT_FILES,
 	IWAD01_PHASE_EXPECTED_EXIT,
+	IWAD01_C6_MUTANT_IDS,
+	IWAD01_C7_MUTANT_IDS,
+	IWAD01_C6_CONTROL_IDS,
+	IWAD01_C15_NEGATIVE_CASE_COUNT,
 	IWAD01_C15_RUNTIME_WITNESS_REL,
 	IWAD01_C15_RUNTIME_ORACLE_IDS,
 	IWAD01_C6_MEASURED_ORACLE_IDS,
@@ -52,6 +56,7 @@ import {
 	IWAD01_Q_REQUIRED_IDS,
 	IWAD01_Q_RESULT_SOURCES,
 	aggregateIwad01ComposedQualification,
+	iwad01ExpectedCommandExit,
 	parseIwad01DafnyAuditFindings,
 	parseIwad01DafnyVerifySummary,
 	parseIwad01VitestResult,
@@ -1023,6 +1028,297 @@ export function semanticArtifactFailures(
 	return out;
 }
 
+/**
+ * INDEPENDENT ADVERSE-phase validation (ACT-CLINEMM-IWAD-01-C20).
+ *
+ * Every recorded mutant/control verdict is RE-DERIVED from the actual raw
+ * bytes; a self-consistent receipt that merely CLAIMS ALL_KILLED / GREEN /
+ * PASS without the discriminating evidence is refused.
+ */
+export function adverseFailures(
+	byPhase: ReadonlyMap<Iwad01ComposedPhaseId, ReadonlyMap<string, string>>,
+	evidence: Iwad01ComposedEvidenceView,
+): Iwad01ReceiptReason[] {
+	const out: Iwad01ReceiptReason[] = [];
+	const refuse = (code: string, detail?: string) => out.push({ code, detail });
+	const adverse = byPhase.get("ADVERSE");
+	if (adverse === undefined) return out; // deferred → aggregation already refuses
+	const read = (file: string): string | null => {
+		const p = adverse.get(file);
+		return p === undefined ? null : evidence.readText(p);
+	};
+	const parse = (text: string | null): Json | null => {
+		if (text === null) return null;
+		try {
+			return asObj(JSON.parse(text));
+		} catch {
+			return null;
+		}
+	};
+
+	// ---- C6 M1..M7 -------------------------------------------------------
+	const c6RowsText = read("c6-mutants.rows.txt");
+	if (c6RowsText === null) refuse("ADVERSE_C6_ROWS_ABSENT");
+	else {
+		const lines = c6RowsText.split(/\r?\n/);
+		const b = lines.indexOf("IWAD01C6_MUT_ROWS_BEGIN");
+		const e = lines.indexOf("IWAD01C6_MUT_ROWS_END");
+		if (b < 0 || e < 0 || e < b) refuse("ADVERSE_C6_ROWS_UNMARKED");
+		else {
+			const mutRows: Array<Record<string, string>> = [];
+			const f4Rows: Array<Record<string, string>> = [];
+			for (const line of lines.slice(b + 1, e)) {
+				if (line.trim() === "") continue;
+				const parts = line.split("|");
+				const kind = parts[0];
+				const fields: Record<string, string> = {};
+				for (const p of parts.slice(1)) {
+					const eq = p.indexOf("=");
+					if (eq > 0) fields[p.slice(0, eq)] = p.slice(eq + 1);
+				}
+				if (kind === "MUT") mutRows.push(fields);
+				else if (kind === "F4") f4Rows.push(fields);
+				else refuse("ADVERSE_C6_ROWS_UNKNOWN_KIND", String(kind));
+			}
+			if (mutRows.length === 0) refuse("ADVERSE_C6_MUT_ROWS_EMPTY");
+			if (f4Rows.length !== 5) refuse("ADVERSE_C6_F4_ROWS_POPULATION", String(f4Rows.length));
+			const derive: Record<string, string> = {
+				M1: "m1",
+				M2: "m2",
+				M3: "m3",
+				M4: "m4",
+				M5: "m5",
+				M7: "m7Owner",
+			};
+			for (const [cls, field] of Object.entries(derive)) {
+				const pool = cls === "M7" ? f4Rows : mutRows;
+				const baseField = cls === "M7" ? "baseOwner" : "base";
+				const disc = pool.filter((r) => r[baseField] !== r[field]).map((r) => r.id ?? "");
+				if (disc.length === 0) refuse("ADVERSE_C6_MUTANT_SURVIVOR", cls);
+			}
+			const m6Disc = mutRows.filter((r) => r.baseSel !== r.m6).map((r) => r.id ?? "");
+			if (m6Disc.length === 0) refuse("ADVERSE_C6_MUTANT_SURVIVOR", "M6");
+		}
+	}
+	const c6Receipt = parse(read("c6-mutants.receipt.json"));
+	if (c6Receipt === null) refuse("ADVERSE_C6_RECEIPT_ABSENT");
+	else {
+		if (c6Receipt.schema !== "iwad01c6.mutants.v1") {
+			refuse("ADVERSE_C6_RECEIPT_SCHEMA", String(c6Receipt.schema));
+		}
+		if (c6Receipt.verdict !== "ALL_KILLED") refuse("ADVERSE_C6_VERDICT", String(c6Receipt.verdict));
+		if (c6Receipt.nonEquivalentAttempted !== IWAD01_C6_MUTANT_IDS.length) {
+			refuse("ADVERSE_C6_DENOMINATOR", String(c6Receipt.nonEquivalentAttempted));
+		}
+		if (c6Receipt.killed !== IWAD01_C6_MUTANT_IDS.length) {
+			refuse("ADVERSE_C6_KILLED", String(c6Receipt.killed));
+		}
+		if (Array.isArray(c6Receipt.survivors) && (c6Receipt.survivors as unknown[]).length !== 0) {
+			refuse("ADVERSE_C6_SURVIVORS_RECORDED", JSON.stringify(c6Receipt.survivors));
+		}
+		if (
+			Array.isArray(c6Receipt.equivalentExcluded) &&
+			(c6Receipt.equivalentExcluded as unknown[]).length !== 0
+		) {
+			refuse("ADVERSE_C6_EQUIVALENT_EXCLUDED", JSON.stringify(c6Receipt.equivalentExcluded));
+		}
+		if (Array.isArray(c6Receipt.invalid) && (c6Receipt.invalid as unknown[]).length !== 0) {
+			refuse("ADVERSE_C6_INVALID_RECORDED", JSON.stringify(c6Receipt.invalid));
+		}
+		const classes = Array.isArray(c6Receipt.classes) ? (c6Receipt.classes as Json[]) : [];
+		if (!sameStringArray(classes.map((c) => String(c.class)), [...IWAD01_C6_MUTANT_IDS])) {
+			refuse("ADVERSE_C6_CLASS_ROSTER", classes.map((c) => String(c.class)).join(","));
+		}
+		for (const c of classes) {
+			if (c.killed !== true) refuse("ADVERSE_C6_CLASS_NOT_KILLED", String(c.class));
+			const disc = Array.isArray(c.discriminatingRows) ? (c.discriminatingRows as unknown[]) : [];
+			if (disc.length === 0) refuse("ADVERSE_C6_CLASS_NO_DISCRIMINATOR", String(c.class));
+		}
+	}
+	return adverseFailuresRest(out, refuse, read, parse);
+}
+
+/** C7 mutants, comparator controls, C7 admission arms and C15 sensitivity. */
+function adverseFailuresRest(
+	out: Iwad01ReceiptReason[],
+	refuse: (code: string, detail?: string) => void,
+	read: (file: string) => string | null,
+	parse: (text: string | null) => Json | null,
+): Iwad01ReceiptReason[] {
+	// ---- C7 M7a/M7b/M7c ---------------------------------------------------
+	const c7RowsText = read("c7-mutants.rows.txt");
+	if (c7RowsText === null) refuse("ADVERSE_C7_ROWS_ABSENT");
+	else {
+		const lines = c7RowsText.split(/\r?\n/);
+		const b = lines.indexOf("IWAD01C7_MUT_ROWS_BEGIN");
+		const e = lines.indexOf("IWAD01C7_MUT_ROWS_END");
+		if (b < 0 || e < 0 || e < b) refuse("ADVERSE_C7_ROWS_UNMARKED");
+		else {
+			const rows: Array<Record<string, string>> = [];
+			for (const line of lines.slice(b + 1, e)) {
+				if (line.trim() === "") continue;
+				if (!line.startsWith("MUTROW|")) continue;
+				const fields: Record<string, string> = {};
+				for (const p of line.split("|").slice(1)) {
+					const eq = p.indexOf("=");
+					if (eq > 0) fields[p.slice(0, eq)] = p.slice(eq + 1);
+				}
+				rows.push(fields);
+			}
+			if (rows.length === 0) refuse("ADVERSE_C7_MUT_ROWS_EMPTY");
+			for (const field of ["m7a", "m7b", "m7c"] as const) {
+				const disc = rows.filter((r) => r.base !== r[field]).map((r) => r.id ?? "");
+				if (disc.length === 0) refuse("ADVERSE_C7_MUTANT_SURVIVOR", field);
+			}
+			const pos = rows.filter((r) => r.id === "F4A-MATCH");
+			if (pos.length === 0) refuse("ADVERSE_C7_POSITIVE_ABSENT");
+			else if (!pos.every((r) => r.base === r.m7a && r.base === r.m7b && r.base === r.m7c)) {
+				refuse("ADVERSE_C7_POSITIVE_NOT_INTACT");
+			}
+		}
+	}
+	const c7Receipt = parse(read("c7-mutants.receipt.json"));
+	if (c7Receipt === null) refuse("ADVERSE_C7_RECEIPT_ABSENT");
+	else {
+		if (c7Receipt.verdict !== "ALL_KILLED") refuse("ADVERSE_C7_VERDICT", String(c7Receipt.verdict));
+		if (c7Receipt.nonEquivalentAttempted !== IWAD01_C7_MUTANT_IDS.length) {
+			refuse("ADVERSE_C7_DENOMINATOR", String(c7Receipt.nonEquivalentAttempted));
+		}
+		if (c7Receipt.killed !== IWAD01_C7_MUTANT_IDS.length) {
+			refuse("ADVERSE_C7_KILLED", String(c7Receipt.killed));
+		}
+		if (c7Receipt.positiveIntact !== true) refuse("ADVERSE_C7_RECEIPT_POSITIVE");
+		const classes = Array.isArray(c7Receipt.classes) ? (c7Receipt.classes as Json[]) : [];
+		if (!sameStringArray(classes.map((c) => String(c.class)), [...IWAD01_C7_MUTANT_IDS])) {
+			refuse("ADVERSE_C7_CLASS_ROSTER", classes.map((c) => String(c.class)).join(","));
+		}
+		for (const c of classes) {
+			if (c.killed !== true) refuse("ADVERSE_C7_CLASS_NOT_KILLED", String(c.class));
+		}
+	}
+	return adverseFailuresControls(out, refuse, read, parse);
+}
+
+/** C6 comparator controls, C7 admission arms and C15 sensitivity. */
+function adverseFailuresControls(
+	out: Iwad01ReceiptReason[],
+	refuse: (code: string, detail?: string) => void,
+	read: (file: string) => string | null,
+	parse: (text: string | null) => Json | null,
+): Iwad01ReceiptReason[] {
+	const c6Ctrl = parse(read("c6-comparator-controls.receipt.json"));
+	if (c6Ctrl === null) refuse("ADVERSE_C6_CONTROLS_RECEIPT_ABSENT");
+	else {
+		if (c6Ctrl.schema !== "iwad01c6.comparator-controls.v1") {
+			refuse("ADVERSE_C6_CONTROLS_SCHEMA", String(c6Ctrl.schema));
+		}
+		if (c6Ctrl.verdict !== "PASS") refuse("ADVERSE_C6_CONTROLS_VERDICT", String(c6Ctrl.verdict));
+		if (c6Ctrl.baselineGreen !== true) refuse("ADVERSE_C6_CONTROLS_BASELINE_NOT_GREEN");
+		const controls = Array.isArray(c6Ctrl.controls) ? (c6Ctrl.controls as Json[]) : [];
+		if (
+			!sameStringArray(
+				controls.map((c) => String(c.id)),
+				[...IWAD01_C6_CONTROL_IDS],
+			)
+		) {
+			refuse("ADVERSE_C6_CONTROLS_ROSTER", controls.map((c) => String(c.id)).join(","));
+		}
+		for (const c of controls) {
+			if (c.detected !== true) refuse("ADVERSE_C6_CONTROL_NOT_DETECTED", String(c.id));
+			if (c.exit !== 1) refuse("ADVERSE_C6_CONTROL_EXIT", `${String(c.id)}:${String(c.exit)}`);
+		}
+	}
+
+	const arms: ReadonlyArray<{
+		readonly file: string;
+		readonly verdict: string;
+		readonly independent?: boolean;
+		readonly mandatory?: boolean;
+	}> = [
+		{ file: "c7-control-intact.receipt.json", verdict: "GREEN" },
+		{ file: "c7-control-omission-intact.receipt.json", verdict: "RED" },
+		{ file: "c7-control-omission-ablated.receipt.json", verdict: "GREEN", independent: true },
+		{ file: "c7-control-reorder-intact.receipt.json", verdict: "RED" },
+		{ file: "c7-control-extra-intact.receipt.json", verdict: "RED" },
+		{ file: "c7-control-missing-input-intact.receipt.json", verdict: "RED" },
+		{ file: "c7-control-missing-input-ablated.receipt.json", verdict: "GREEN", mandatory: true },
+	];
+	for (const arm of arms) {
+		const r = parse(read(arm.file));
+		if (r === null) {
+			refuse("ADVERSE_C7_ARM_RECEIPT_ABSENT", arm.file);
+			continue;
+		}
+		if (r.schema !== "iwad01c7.correspondence.admission.receipt.v1") {
+			refuse("ADVERSE_C7_ARM_SCHEMA", arm.file);
+		}
+		if (r.verdict !== arm.verdict) refuse("ADVERSE_C7_ARM_VERDICT", `${arm.file}:${String(r.verdict)}`);
+		const ab = asObj(r.ablation) ?? {};
+		const independent = ab.independentRoster === true;
+		const mandatory = ab.mandatorySupplemental === true;
+		if (independent !== (arm.independent === true)) {
+			refuse("ADVERSE_C7_ARM_ABLATION_FLAG", `${arm.file}:independentRoster=${String(independent)}`);
+		}
+		if (mandatory !== (arm.mandatory === true)) {
+			refuse("ADVERSE_C7_ARM_ABLATION_FLAG", `${arm.file}:mandatorySupplemental=${String(mandatory)}`);
+		}
+		if (arm.verdict === "RED") {
+			const errors = Array.isArray(r.errors) ? (r.errors as unknown[]) : [];
+			if (errors.length === 0) refuse("ADVERSE_C7_ARM_NO_REFUSAL_REASON", arm.file);
+		}
+	}
+
+	const c15 = parse(read("c15-negatives.report.json"));
+	if (c15 === null) refuse("ADVERSE_C15_REPORT_ABSENT");
+	else {
+		if (c15.caseCount !== IWAD01_C15_NEGATIVE_CASE_COUNT) {
+			refuse("ADVERSE_C15_CASE_COUNT", String(c15.caseCount));
+		}
+		if (c15.allAsExpected !== true) refuse("ADVERSE_C15_NOT_ALL_AS_EXPECTED");
+		const results = Array.isArray(c15.results) ? (c15.results as Json[]) : [];
+		if (results.length !== IWAD01_C15_NEGATIVE_CASE_COUNT) {
+			refuse("ADVERSE_C15_RESULT_POPULATION", String(results.length));
+		}
+		let greenCount = 0;
+		for (const r of results) {
+			const expected = String(r.expected);
+			if (expected === "GREEN") greenCount += 1;
+			if (r.ok !== true) refuse("ADVERSE_C15_CASE_NOT_OK", String(r.label));
+			if (expected !== "GREEN" && expected !== "RED") {
+				refuse("ADVERSE_C15_EXPECTATION_LABEL", `${String(r.label)}:${expected}`);
+			}
+			// The frozen probe records the ACTUAL outcome, not just a claim:
+			// GREEN ⇒ exit 0 + verdict GREEN; RED ⇒ exit 1 + verdict RED AND a
+			// non-zero failure population (an actual discriminator).
+			const wantExit = expected === "GREEN" ? 0 : 1;
+			if (typeof r.actualExit !== "number" || r.actualExit !== wantExit) {
+				refuse("ADVERSE_C15_CASE_EXIT", `${String(r.label)}:${String(r.actualExit)}`);
+			}
+			if (String(r.actualVerdict) !== expected) {
+				refuse("ADVERSE_C15_CASE_VERDICT", `${String(r.label)}:${String(r.actualVerdict)}`);
+			}
+			if (expected === "RED") {
+				const failureCount = typeof r.failureCount === "number" ? r.failureCount : 0;
+				const samples = Array.isArray(r.sampleFailures) ? (r.sampleFailures as unknown[]) : [];
+				if (failureCount < 1 || samples.length === 0) {
+					refuse("ADVERSE_C15_CASE_NO_DISCRIMINATOR", String(r.label));
+				}
+			}
+		}
+		if (greenCount !== 1) refuse("ADVERSE_C15_GREEN_POPULATION", String(greenCount));
+	}
+
+	const summary = parse(read("summary.json"));
+	if (summary === null) refuse("ADVERSE_SUMMARY_ABSENT");
+	else {
+		if (summary.status !== "PASS") refuse("ADVERSE_SUMMARY_NOT_PASS", String(summary.status));
+		if (Array.isArray(summary.failures) && (summary.failures as unknown[]).length !== 0) {
+			refuse("ADVERSE_SUMMARY_FAILURES_RECORDED");
+		}
+	}
+	return out;
+}
+
 // ============================================================================
 // TYPED RECEIPT PARSER (fail-closed)
 // ============================================================================
@@ -1366,10 +1662,15 @@ function finishIwad01ReceiptPhases(
 				for (const f of commandPopulationFailures(id, commands, commandContext)) {
 					refuse(f.code, f.detail);
 				}
-				for (const c of commands) {
+				for (const [index, c] of commands.entries()) {
 					if (c.timedOut === true) refuse("PHASE_COMMAND_TIMED_OUT", id);
 					if (c.spawnFailed === true) refuse("PHASE_COMMAND_SPAWN_FAILED", id);
-					if (c.exit !== IWAD01_PHASE_EXPECTED_EXIT[id]) refuse("PHASE_COMMAND_EXIT", `${id}:${String(c.exit)}`);
+					// PER-COMMAND expected exit: ADVERSE intentionally contains RED
+					// control arms whose expected child exit IS 1.
+					const expectedExit = iwad01ExpectedCommandExit(id, index);
+					if (c.exit !== expectedExit) {
+						refuse("PHASE_COMMAND_EXIT", `${id}:${String(c.exit)}:expected=${expectedExit}`);
+					}
 				}
 				const pop = artifactPopulationFailures(id, invocationRoot, artifacts, options.evidence);
 				for (const f of pop.failures) refuse(f.code, f.detail);
@@ -1430,6 +1731,7 @@ function finishIwad01ReceiptPhases(
 		})) {
 			refuse(f.code, f.detail);
 		}
+		for (const f of adverseFailures(byPhase, options.evidence)) refuse(f.code, f.detail);
 		for (const f of qCoverageFailures({
 			byPhase,
 			evidence: options.evidence,
