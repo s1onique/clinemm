@@ -21,6 +21,7 @@ import { checkpointMycEvaluation, recordMycEvaluation } from "./myc-evaluation-r
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import { buildToolPolicies } from "./sdk-tool-policies"
 import type { SdkSessionHost } from "./session-host"
+import type { HostToolchainSelection } from "./toolchain-dependency-binding"
 import { getRetainedAbortOriginClass } from "./turn-abort-origin"
 import { VscodeSessionHost } from "./vscode-session-host"
 
@@ -285,6 +286,25 @@ export interface SdkSessionLifecycleOptions {
 	 * filed under a fabricated epoch.
 	 */
 	currentEpoch?: () => number | undefined
+	/**
+	 * ACT-CLINEMM-TDI-01-C1 (P0.1): THE HOST-OWNED TRUSTED TOOLCHAIN SELECTION.
+	 *
+	 * `SdkSessionLifecycle.getOrCreateSharedHost()` builds the LIVE
+	 * primary-session host every active task runs on. Before this option
+	 * existed the shared host never received a trusted selection, so the live
+	 * `CommandJobManager` had `toolchainBindingProvider === undefined` and the
+	 * ordinary admitted child stayed on the backend's ambient parent-env PATH
+	 * (RCT-01-C2-C1-C6: host checks PASS while the ordinary child has neither
+	 * Bun nor Node).
+	 *
+	 * The selection is supplied by the HOST (the composition root's own trusted
+	 * configuration) — never by a model argument, a command string, repository
+	 * content or an agent-inherited environment. When it is ABSENT the
+	 * incumbent ambient-lookup behaviour is preserved and NO pinned dependency
+	 * injection is claimed: an out-of-scope / unconfigured lane, which is
+	 * distinct from a configured-but-unavailable failure (which fails closed).
+	 */
+	trustedToolchainSelection?: HostToolchainSelection
 }
 
 function toSessionMode(mode: string | undefined): Mode | undefined {
@@ -1003,6 +1023,22 @@ export class SdkSessionLifecycle {
 				// network path — yielding network="deny" regardless of
 				// the persisted clinemmSafeYoloAllowNetwork=true.
 				safeYoloCapabilitySource: this.options.safeYoloCapabilitySource,
+				// ACT-CLINEMM-TDI-01-C1 (P0.1): forward the HOST-OWNED trusted
+				// toolchain selection to the LIVE primary-session host.
+				//
+				// This is the 7th host creation site — the shared host every
+				// active task runs on. Without this wire the live
+				// CommandJobManager has `toolchainBindingProvider === undefined`
+				// and the ordinary admitted child resolves tools from the
+				// backend's ambient parent-env PATH, while the fixed host
+				// verification route can still PASS (RCT-01-C2-C1-C6).
+				//
+				// ABSENT selection = intentional out-of-scope / unconfigured
+				// lane (incumbent ambient behaviour preserved, NO pinned DI
+				// claimed). A CONFIGURED selection that fails to resolve is a
+				// different state: the manager refuses prelaunch and never
+				// falls back to ambient lookup.
+				trustedToolchainSelection: this.options.trustedToolchainSelection,
 				// ACT-CLINEMM-ACTIVE-COMMAND-GAUGE-LIVE-PROJECTION-DISCRIMINATOR01:
 				// forward the CommandJob lifecycle sink. The shared host is
 				// the live primary-session host; without this wire the
