@@ -35,6 +35,7 @@ import {
 	collectC02,
 	collectC03,
 	collectC03Authority,
+	collectC04,
 	PRODUCTION_COLLECTOR_IDENTITY,
 	toObservedRow,
 	type CollectedCase,
@@ -123,6 +124,7 @@ await runFamily("C01", collectC01)
 await runFamily("C02", collectC02)
 await runFamily("C03", collectC03)
 await runFamily("C03-authority", collectC03Authority)
+await runFamily("C04", collectC04)
 
 const observedRows = collected.map((one) =>
 	toObservedRow(one, roster, subject, OBSERVED_RUNTIME_CLASS),

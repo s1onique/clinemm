@@ -360,6 +360,190 @@ export async function collectC01(): Promise<readonly CollectedCase[]> {
 	}
 }
 
+/** A COLD host authority: no active session. A fixed INPUT fact, not a decision. */
+function makeColdAuthority(): ControlSeamAuthority {
+	return {
+		...makeAuthority(),
+		readActiveSessionId: () => undefined,
+		readActiveTaskId: () => undefined,
+		readIsRunning: () => false,
+		readRuntimeSnapshot: () => undefined,
+		readPublishedTaskState: () => undefined,
+	}
+}
+
+/** A real READ on the real route, with an explicit session request. */
+async function probeWithSession(
+	roots: DisposableRoots,
+	instanceId: string,
+	sessionId?: string,
+): Promise<Awaited<ReturnType<typeof probeControlSeamFleetTarget>>> {
+	const now = Date.now()
+	return probeControlSeamFleetTarget({
+		root: roots.discoveryRoot,
+		instanceId,
+		op: "clinemm_get_run",
+		...(sessionId !== undefined ? { sessionId } : {}),
+		deadlineAt: now + 5_000,
+		requestTimeoutMs: 2_000,
+	})
+}
+
+/**
+ * C04 — routing and projection family, measured on REAL production seams.
+ *
+ * `validSession.routed` / `sessionMismatch.refused` come from the REAL
+ * production probe against a REAL endpoint whose authority holds a session
+ * (matching session routes; a foreign session is refused by the production
+ * server as a foreign-session code). `identityMismatch` / `unsupportedProtocol`
+ * come from a REAL adversarial responder answered by the REAL production
+ * client. `coldAuthenticatedAbsence` is a REAL endpoint whose authority reports
+ * no active session (identity proven, read refused). `unavailableAuthority` is
+ * an advertised-but-dead endpoint (no listener).
+ */
+export async function collectC04(): Promise<readonly CollectedCase[]> {
+	const roots = createDisposableRoots()
+	const handles: ControlSeamFleetEndpointHandle[] = []
+	const adversaries: AdversarialResponder[] = []
+	try {
+		const out: CollectedCase[] = []
+
+		// ---- warm host: real routing with the authority's own session -------
+		const warm = await startRealEndpoint(roots, "lri01c2c2-c04-warm")
+		handles.push(warm)
+		const routed = await probeWithSession(roots, warm.instanceId, "sess-lri01c2c2")
+		out.push({
+			caseKey: "C04.validTarget.validSession.routed", // gitleaks:allow
+			outcome: outcomeOfObservation(warm.instanceId, routed),
+			caseEvidence: {
+				provenance:
+					routed.status === "ok" && typeof routed.instanceId === "string"
+						? routed.instanceId
+						: `UNEXPECTED:${routed.status === "ok" ? "noEcho" : routed.failureKind}`,
+			},
+			evidenceClass: "REAL_TRANSPORT",
+			note: `real read clinemm_get_run with the authority's own session: status=${routed.status}${
+				routed.status === "ok"
+					? ""
+					: ` failureKind=${routed.failureKind} code=${routed.failureCode ?? "none"}`
+			}`,
+		})
+
+		const foreign = await probeWithSession(roots, warm.instanceId, "sess-not-the-active-one")
+		out.push({
+			caseKey: "C04.sessionMismatch.refused", // gitleaks:allow
+			outcome: outcomeOfObservation(warm.instanceId, foreign),
+			evidenceClass: "REAL_TRANSPORT",
+			note: `real read with a FOREIGN session: status=${foreign.status} failureKind=${
+				foreign.status === "ok" ? "ok" : foreign.failureKind
+			} code=${foreign.status === "ok" ? "none" : foreign.failureCode ?? "none"}`,
+		})
+
+		// ---- real adversarial responder: wrong incarnation echo --------------
+		const mismatchId = createControlSeamInstanceId()
+		const wrongIdentity = await startAdversarialResponder(
+			roots,
+			mismatchId,
+			warm.instanceId,
+			warm.descriptor,
+		)
+		adversaries.push(wrongIdentity)
+		const mismatch = await probeWithSession(roots, mismatchId, "sess-lri01c2c2")
+		out.push({
+			caseKey: "C04.identityMismatch.refused", // gitleaks:allow
+			outcome: outcomeOfObservation(mismatchId, mismatch),
+			evidenceClass: "REAL_TRANSPORT",
+			note: `real handshake answered by a responder that echoes another incarnation: failureKind=${
+				mismatch.status === "ok" ? "ok" : mismatch.failureKind
+			}`,
+		})
+
+		// ---- real adversarial responder: unsupported protocol version --------
+		const protoId = createControlSeamInstanceId()
+		const wrongProtocol = await startAdversarialResponder(
+			roots,
+			protoId,
+			protoId,
+			warm.descriptor,
+			{ protocolVersion: "lri01c2c2-unsupported-protocol" },
+		)
+		adversaries.push(wrongProtocol)
+		const proto = await probeWithSession(roots, protoId, "sess-lri01c2c2")
+		out.push({
+			caseKey: "C04.unsupportedProtocol.refused", // gitleaks:allow
+			outcome: outcomeOfObservation(protoId, proto),
+			evidenceClass: "REAL_TRANSPORT",
+			note: `real handshake answered with an incompatible capability protocolVersion: failureKind=${
+				proto.status === "ok" ? "ok" : proto.failureKind
+			}`,
+		})
+
+		// ---- cold host: authenticated absence, never an invented task --------
+		const cold = await startRealEndpoint(
+			roots,
+			"lri01c2c2-c04-cold",
+			undefined,
+			makeColdAuthority(),
+		)
+		handles.push(cold)
+		const coldRead = await probeWithSession(roots, cold.instanceId, "sess-lri01c2c2")
+		const coldState =
+			coldRead.status !== "ok" &&
+			coldRead.authenticated === true &&
+			coldRead.failureCode === CONTROL_SEAM_ERROR_CODES.noActiveRun
+				? "ColdAbsent"
+				: `UNEXPECTED:${coldRead.status === "ok" ? "ok" : `${coldRead.failureKind}/${coldRead.failureCode ?? "none"}/auth=${String(coldRead.authenticated)}`}`
+		out.push({
+			caseKey: "C04.coldAuthenticatedAbsence", // gitleaks:allow
+			outcome: {},
+			caseEvidence: { state: coldState },
+			evidenceClass: "REAL_TRANSPORT",
+			note: `real read against a host whose authority reports no active session: authenticated=${
+				coldRead.status === "ok" ? "ok" : String(coldRead.authenticated)
+			} code=${coldRead.status === "ok" ? "none" : coldRead.failureCode ?? "none"}`,
+		})
+
+		// ---- advertised-but-dead endpoint: unavailable, not cold -------------
+		const advertisedId = createControlSeamInstanceId()
+		const advertisedDir = resolveControlSeamFleetInstanceDir(roots.discoveryRoot, advertisedId)
+		mkdirSync(advertisedDir, { recursive: true, mode: CONTROL_SEAM_DIR_MODE })
+		chmodSync(advertisedDir, CONTROL_SEAM_DIR_MODE)
+		writeFileSync(
+			resolveControlSeamFleetTokenPath(roots.discoveryRoot, advertisedId),
+			"lri01c2c2-unavailable-token\n",
+			{ mode: 0o600 },
+		)
+		publishControlSeamFleetDescriptor(roots.discoveryRoot, {
+			...warm.descriptor,
+			instanceId: advertisedId,
+		})
+		const unavailable = await probeWithSession(roots, advertisedId, "sess-lri01c2c2")
+		const unavailableState =
+			unavailable.status !== "ok" && unavailable.failureKind === "unavailable"
+				? "UnavailableRes"
+				: `UNEXPECTED:${unavailable.status === "ok" ? "ok" : unavailable.failureKind}`
+		out.push({
+			caseKey: "C04.unavailableAuthority", // gitleaks:allow
+			outcome: {},
+			caseEvidence: { state: unavailableState },
+			evidenceClass: "REAL_TRANSPORT",
+			note: `real read against an advertised endpoint with no listener: failureKind=${
+				unavailable.status === "ok" ? "ok" : unavailable.failureKind
+			}`,
+		})
+
+		return out
+	} finally {
+		for (const adversary of adversaries) {
+			await adversary.dispose()
+		}
+		for (const handle of handles) {
+			await handle.dispose()
+		}
+		roots.dispose()
+	}
+}
+
 /** The production collector identity (distinct from the compiled-oracle one). */
 export const PRODUCTION_COLLECTOR_IDENTITY = "lri01c2c2.production-collector"
 
@@ -938,11 +1122,17 @@ export interface AdversarialResponder {
 	dispose(): Promise<void>
 }
 
+/** Optional capability overrides for a deliberately wrong responder. */
+export interface AdversarialCapabilitiesOverride {
+	readonly protocolVersion?: string
+}
+
 export async function startAdversarialResponder(
 	roots: DisposableRoots,
 	instanceId: string,
 	claimedInstanceId: string,
 	template: ControlSeamFleetDescriptor,
+	capabilitiesOverride?: AdversarialCapabilitiesOverride,
 ): Promise<AdversarialResponder> {
 	const dirPath = resolveControlSeamFleetInstanceDir(roots.discoveryRoot, instanceId)
 	mkdirSync(dirPath, { recursive: true, mode: CONTROL_SEAM_DIR_MODE })
@@ -984,7 +1174,8 @@ export async function startAdversarialResponder(
 							v: request.v ?? 1,
 							ok: true,
 							result: {
-								protocolVersion: CONTROL_SEAM_PROTOCOL_VERSION,
+								protocolVersion:
+									capabilitiesOverride?.protocolVersion ?? CONTROL_SEAM_PROTOCOL_VERSION,
 								instanceId: claimedInstanceId,
 								readOnly: true,
 								operations: [{ id: "clinemm_capabilities", description: "adversarial" }],
