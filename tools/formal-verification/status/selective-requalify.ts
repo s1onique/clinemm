@@ -29,7 +29,11 @@ import {
 	IWAD01_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 	IWAD01_TRANSPORT_EXECUTION_OWNER_ENV,
 } from "../verification/iwad01.composed.campaign.ts";
-import { TDI01_C3_COMPOSED_EVIDENCE_ROOT } from "../verification/tdi01c3.composed.roster.ts";
+import {
+	TDI01_C3_COMPOSED_EVIDENCE_ROOT,
+	TDI01_C3_COMPOSED_SCOPE,
+	TDI01_C3_COMPOSED_SUBJECT_ID,
+} from "../verification/tdi01c3.composed.roster.ts";
 import {
 	SDT02_COMPOSED_BINDING_KIND,
 	SDT02_TRANSPORT_EVIDENCE_ROOT,
@@ -1093,6 +1097,40 @@ const IEBC01_C9_COMPOSED_FRESH_CANDIDATE_CODES = new Set([
 	"TOOLCHAIN_IDENTITY_INCOMPLETE",
 ]);
 
+/**
+ * ACT-CLINEMM-TDI-01-C4 — SCOPE-LOCAL first-candidate admission for the TDI
+ * composed-proof subject (the SEVENTH native composed family).
+ *
+ * MEASURED, not inferred: on the committed qualifying subject the status
+ * authority reports the TDI observation UNKNOWN with exactly these applicability
+ * codes — its own not-indexed code, the absent predecessor receipt, and the two
+ * base understood codes. Without this set the first candidate was refused at
+ * selection with SELECTION_UNKNOWN_BASELINE_NOT_UNDERSTOOD (observed on the
+ * actual `--execute --select tdi01c3.trusted-toolchain-dependency-injection`
+ * run), even though the composed route itself is REGISTERED and the environment
+ * preflight resolved.
+ *
+ * The TDI subject has ZERO accepted index entries and NO committed receipt at
+ * the registered native receipt path (the C3 campaign receipt lives under its
+ * own historical invocation root and is never promoted), so these are the ONLY
+ * genuine diagnostics. Admitted ONLY while no accepted index entry exists: the
+ * selection must be the bare not-indexed refusal (admitsFirstComposedCandidate
+ * already enforces that exact single-reason shape), and no other subject, scope,
+ * registration class or binding kind ever receives it. Nothing here accepts,
+ * promotes or softens a receipt.
+ */
+const TDI01_C3_COMPOSED_FRESH_CANDIDATE_ADMISSION = {
+	subjectId: TDI01_C3_COMPOSED_SUBJECT_ID,
+	scope: TDI01_C3_COMPOSED_SCOPE,
+} as const;
+
+const TDI01_C3_COMPOSED_FRESH_CANDIDATE_CODES = new Set([
+	"TDI01_C3_BINDING_ACCEPTANCE_NOT_INDEXED",
+	"RECEIPT_MISSING",
+	"LEGACY_UNRECORDED_REQUIRED_INPUTS",
+	"TOOLCHAIN_IDENTITY_INCOMPLETE",
+]);
+
 function admitsFirstComposedCandidate(
 	observation: SubjectObservation,
 	reg: Registration | null,
@@ -1585,6 +1623,20 @@ function diagnosisUnderstood(
 				IEBC01_C9_COMPOSED_FRESH_CANDIDATE_ADMISSION.scope
 		) {
 			for (const c of IEBC01_C9_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
+		}
+		// ACT-CLINEMM-TDI-01-C4 — the TDI first-candidate diagnostics. The TDI
+		// subject has ZERO accepted index entries and NO receipt at the
+		// registered native receipt path, so the measured diagnostics are its own
+		// not-indexed code, the absent receipt and the two base understood codes.
+		// Scope-local: only the one registered TDI subject, only while genuinely
+		// unindexed.
+		if (
+			observation.subjectId ===
+				TDI01_C3_COMPOSED_FRESH_CANDIDATE_ADMISSION.subjectId &&
+			observation.applicability.scope ===
+				TDI01_C3_COMPOSED_FRESH_CANDIDATE_ADMISSION.scope
+		) {
+			for (const c of TDI01_C3_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
 		}
 	}
 	return reasons.every((r) => allowed.has(r.code));
