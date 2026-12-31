@@ -142,6 +142,33 @@ method EmitReceiptC3(key: string, r: TdiReceiptC3, cb: string, cr: string, ci: s
         (if TdiReceiptAcceptedC3(r, cb, cr, ci) then "ACCEPTED" else "REJECTED"), "\n";
 }
 
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-TDI-01-C4 — FRESHNESS ORACLE EMITTERS (F03/F04)
+// ---------------------------------------------------------------------------
+// These emit model-computed effective-binding decisions for the freshness
+// boundary: the assessed effective resolution and the receipt acceptance. They
+// are `origin=model_only` rows, compared by the strict correspondence
+// comparator against the REAL production effective-context behaviour.
+function EffectiveBindingName(e: TdiEffectiveBinding): string {
+  match e
+    case TdiEffResolved(b, identity) => "EFF_RESOLVED:" + identity
+    case TdiEffUnavailable(reason) => "EFF_UNAVAILABLE:" + reason
+}
+
+method EmitEffectiveC4(key: string, st: TdiEffState, obs: TdiAuthObs)
+{
+  var pair := TdiObserveEffective(st, obs);
+  var res := pair.1;
+  print "TDI01_ROW|", key, "|origin=model_only|effective=", EffectiveBindingName(res),
+        "|bindingId=", TdiEffBindingId(res), "\n";
+}
+
+method EmitReceiptC4(key: string, r: TdiReceiptC4, cb: nat, cr: string, ci: string)
+{
+  print "TDI01_ROW|", key, "|origin=model_only|receipt=",
+        (if TdiReceiptAcceptedC4(r, cb, cr, ci) then "ACCEPTED" else "REJECTED"), "\n";
+}
+
 method Main()
 {
   var reqs: seq<string> := ["node"];
@@ -329,4 +356,52 @@ method Main()
   // ---- K05 — configured lookup, unavailable, no ambient fallback ---------
   EmitResolveC3("K05-DIRECT-CONFIGURED-LOOKUP", proj, oneAvail, contentOk, versionOk, reqPin);
   EmitResolveC3("K05-CONFIGURED-UNAVAILABLE-NO-FALLBACK", proj, noAvail, contentOk, versionOk, reqPin);
+
+  // =========================================================================
+  // C4 ROWS — freshness of the receiving effective-context binding (F03/F04)
+  // =========================================================================
+  // The provider state is explicit: (identity, binding, nextId). An initial
+  // valid binding is (id1, 1, 1); an unavailable current observation resets it;
+  // a recovered valid identity mints a new binding.
+  var id1 := "tb:1";
+  var id2 := "tb:2";
+  var stValid := TdiEffState(id1, 1, 1);
+
+  // ---- C4-R01 — exact retarget: managed refusal invalidates the effective env
+  EmitEffectiveC4("C4R01-INITIAL-VALID", stValid, TdiAuthResolved(id1));
+  EmitEffectiveC4("C4R01-RETARGET-UNAVAILABLE", stValid, TdiAuthUnavailable("tool_content_mismatch"));
+  print "TDI01_ROW|C4R01-RETARGET-STATE-INVALIDATED|origin=model_only|bindingId=",
+        TdiStepState(stValid, TdiAuthUnavailable("tool_content_mismatch")).binding, "\n";
+
+  // ---- C4-R03 — unchanged stable current binding retains its identity ------
+  EmitEffectiveC4("C4R03-UNCHANGED-STABLE", stValid, TdiAuthResolved(id1));
+  print "TDI01_ROW|C4R03-UNCHANGED-SAME-BINDING|origin=model_only|stable=",
+        (if TdiEffBindingId(TdiStepBinding(stValid, TdiAuthResolved(id1))) == stValid.binding
+          then "true" else "false"), "\n";
+
+  // ---- C4-R04 — recovery mints a NEW effective binding, old receipt rejected
+  print "TDI01_ROW|C4R04-RECOVERY-NEW-BINDING|origin=model_only|newBinding=",
+        TdiEffBindingId(TdiRecoverBinding(stValid, id1, "tool_content_mismatch")),
+        "|differentFromOld=",
+        (if TdiEffBindingId(TdiRecoverBinding(stValid, id1, "tool_content_mismatch")) != stValid.binding
+          then "true" else "false"), "\n";
+  EmitReceiptC4("C4R04-OLD-RECEIPT-AFTER-RECOVERY-REJECTED",
+                TdiReceiptC4(stValid.binding, c3rev, verOk),
+                TdiEffBindingId(TdiRecoverBinding(stValid, id1, "tool_content_mismatch")),
+                c3rev, verOk);
+
+  // ---- C4-R02 — stale receipt vs new/current binding ----------------------
+  EmitReceiptC4("C4R02-STALE-RECEIPT-NEW-BINDING-REJECTED",
+                TdiReceiptC4(stValid.binding, c3rev, verOk),
+                TdiEffBindingId(TdiStepBinding(stValid, TdiAuthResolved(id2))),
+                c3rev, verOk);
+  EmitReceiptC4("C4R02-CURRENT-BINDING-RECEIPT-ACCEPTED",
+                TdiReceiptC4(stValid.binding, c3rev, verOk),
+                stValid.binding, c3rev, verOk);
+  EmitReceiptC4("C4R02-HOST-ONLY-STALE-OBSERVATION-REJECTED",
+                TdiReceiptC4(0, c3rev, verOk), stValid.binding, c3rev, verOk);
+
+  // ---- C4-R05 — invalid configured route distinct from intentional ambient -
+  EmitEffectiveC4("C4R05-INVALID-CONFIGURED-UNAVAILABLE", stValid,
+                  TdiAuthUnavailable("tool_content_mismatch"));
 }

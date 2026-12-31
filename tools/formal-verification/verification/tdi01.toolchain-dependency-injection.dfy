@@ -1355,3 +1355,269 @@ lemma F02C3_Positive_ExactPinsResolve(d: string, t: string, ver: string, id: str
   assert TdiObservedFact(map[(d, t) := ver], d, t) == ver;
 }
 
+// ===========================================================================
+// ACT-CLINEMM-TDI-01-C4 — RECEIVING-BINDING FRESHNESS (F03/F04)
+// ===========================================================================
+//
+// The C4 defect (P0-FRESH): the configured execution-environment provider
+// MEMOISED its first resolved-or-unavailable result and thereafter never
+// re-observed the CURRENT authoritative C2 resolution. A lookup symlink
+// retarget left the MANAGED resolution refused (`tool_content_mismatch`) while
+// the configured verification environment kept replaying the STALE effective
+// binding.
+//
+// This additive layer models the FRESHNESS-AWARE effective-context provider
+// (`execution-context-binding.ts` observeConfiguredEnvironment branch) as an
+// explicit state transition over the CURRENT authoritative observation.
+//
+// ABSTRACTION BOUNDARY (explicit): the observation `TdiAuthObs` is an EXPLICIT
+// OBSERVED INPUT — the current authoritative resolution the host's C2 resolver
+// returns. The model does NOT prove filesystem immutability, symlink-retarget
+// detection, digest matching or OS confinement (those are the C2 resolver's own
+// observed facts and the receiving-boundary witnesses). It proves ONLY that,
+// GIVEN the current observed authoritative decision, the effective binding and
+// receipt decisions are what the contract requires.
+//
+// A current authoritative observation: the C2 resolution is either a valid
+// opaque identity (`tb:<n>`) or an explicit unavailable reason.
+datatype TdiAuthObs =
+  | TdiAuthResolved(identity: string)
+  | TdiAuthUnavailable(reason: string)
+
+// The provider's effective-context state: the authoritative identity it is
+// currently KEYED to ("" = none), the effective binding id it exposes (0 =
+// none; the opaque `ee:<n>` token) and its monotone mint counter.
+datatype TdiEffState = TdiEffState(
+  identity: string,
+  binding: nat,
+  nextId: nat)
+
+// The effective-context resolution the provider returns.
+datatype TdiEffectiveBinding =
+  | TdiEffResolved(binding: nat, identity: string)
+  | TdiEffUnavailable(reason: string)
+
+// A well-formed provider state: an empty identity iff no binding is exposed,
+// and the exposed binding is never ahead of the mint counter (so a fresh mint
+// strictly exceeds the current binding).
+predicate TdiWellFormed(st: TdiEffState) {
+  (st.binding == 0 ==> st.identity == "") &&
+  st.binding <= st.nextId
+}
+
+// The effective binding id of a resolution (0 when unavailable).
+function TdiEffBindingId(e: TdiEffectiveBinding): nat {
+  match e
+    case TdiEffResolved(b, _) => b
+    case TdiEffUnavailable(_) => 0
+}
+
+// THE FRESHNESS-AWARE TRANSITION (mirrors the production observeConfiguredEnvironment
+// branch exactly):
+//   - an UNAVAILABLE current observation returns explicit unavailable AND
+//     invalidates any previously valid effective binding (state reset);
+//   - an UNCHANGED current identity keeps the SAME effective binding (stable);
+//   - a NEW (or recovered) current identity MINTS a NEW effective binding.
+function TdiObserveEffective(st: TdiEffState, obs: TdiAuthObs): (TdiEffState, TdiEffectiveBinding)
+{
+  match obs
+    case TdiAuthUnavailable(reason) =>
+      (TdiEffState("", 0, st.nextId), TdiEffUnavailable(reason))
+    case TdiAuthResolved(identity) =>
+      if st.identity == identity && st.binding != 0 then
+        (st, TdiEffResolved(st.binding, identity))
+      else
+        var b := st.nextId + 1;
+        (TdiEffState(identity, b, b), TdiEffResolved(b, identity))
+}
+
+// Convenience projections of the transition (used to keep lemmas readable).
+function TdiStepState(st: TdiEffState, obs: TdiAuthObs): TdiEffState {
+  TdiObserveEffective(st, obs).0
+}
+function TdiStepBinding(st: TdiEffState, obs: TdiAuthObs): TdiEffectiveBinding {
+  TdiObserveEffective(st, obs).1
+}
+
+// Recovery = unavailable, then the identity returns. Uses the SAME transition
+// twice, so the model states "recovery mints a NEW identity" literally.
+function TdiRecoverState(st: TdiEffState, identity: string, reason: string): TdiEffState {
+  TdiStepState(TdiStepState(st, TdiAuthUnavailable(reason)), TdiAuthResolved(identity))
+}
+function TdiRecoverBinding(st: TdiEffState, identity: string, reason: string): TdiEffectiveBinding {
+  TdiStepBinding(TdiStepState(st, TdiAuthUnavailable(reason)), TdiAuthResolved(identity))
+}
+
+// A readiness receipt bound to a concrete effective binding, revision and
+// observed identity. Accepted ONLY when the consumer currently resolves the
+// SAME binding, revision and observed identity.
+datatype TdiReceiptC4 = TdiReceiptC4(
+  binding: nat,
+  revision: string,
+  observedIdentity: string)
+
+predicate TdiReceiptAcceptedC4(r: TdiReceiptC4, currentBinding: nat,
+                               currentRevision: string,
+                               currentObservedIdentity: string) {
+  r.binding == currentBinding && r.revision == currentRevision &&
+  r.observedIdentity == currentObservedIdentity
+}
+
+// ---- F03-C4 — FRESHNESS OF THE EFFECTIVE-CONTEXT BINDING --------------------
+
+// F03-C4-a (NEGATIVE — retarget): a CURRENT unavailable observation returns an
+// explicit unavailable resolution (never a stale resolved environment) and
+// invalidates any previously valid effective binding.
+lemma F03C4_UnavailableInvalidatesEffectiveBinding(st: TdiEffState, reason: string)
+  requires TdiWellFormed(st)
+  ensures TdiStepBinding(st, TdiAuthUnavailable(reason)) == TdiEffUnavailable(reason)
+  ensures TdiStepState(st, TdiAuthUnavailable(reason)).binding == 0
+  ensures TdiStepState(st, TdiAuthUnavailable(reason)).identity == ""
+  ensures TdiEffBindingId(TdiStepBinding(st, TdiAuthUnavailable(reason))) == 0
+{
+}
+
+// F03-C4-b (NEGATIVE — superseded/new authority): a NEW authoritative identity
+// mints a NEW effective binding, so an old receipt cannot be reused.
+lemma F03C4_NewIdentityMintsNewBinding(st: TdiEffState, identity: string)
+  requires TdiWellFormed(st)
+  requires st.identity != identity || st.binding == 0
+  ensures TdiStepBinding(st, TdiAuthResolved(identity)) == TdiEffResolved(st.nextId + 1, identity)
+  ensures TdiStepState(st, TdiAuthResolved(identity)).binding == st.nextId + 1
+  ensures TdiEffBindingId(TdiStepBinding(st, TdiAuthResolved(identity))) != st.binding
+{
+}
+
+// F03-C4-c (POSITIVE — unchanged stability): the SAME valid current identity
+// keeps the SAME effective binding (no gratuitous new identity per call).
+lemma F03C4_Positive_UnchangedIdentityKeepsStableBinding(st: TdiEffState, identity: string)
+  requires TdiWellFormed(st)
+  requires st.identity == identity && st.binding != 0
+  ensures TdiStepBinding(st, TdiAuthResolved(identity)) == TdiEffResolved(st.binding, identity)
+  ensures TdiStepState(st, TdiAuthResolved(identity)) == st
+  ensures TdiEffBindingId(TdiStepBinding(st, TdiAuthResolved(identity))) == st.binding
+{
+}
+
+// F03-C4-d (NEGATIVE — recovery): after an unavailability a valid current
+// binding returning (recovery) mints a NEW effective binding, even where the
+// identity string equals the earlier value — the old receipt is NOT resurrected.
+lemma F03C4_RecoveryMintsNewBinding(st: TdiEffState, identity: string, reason: string)
+  requires TdiWellFormed(st)
+  requires identity != ""
+  requires st.identity == identity && st.binding != 0
+  ensures TdiRecoverBinding(st, identity, reason) == TdiEffResolved(st.nextId + 1, identity)
+  ensures TdiRecoverState(st, identity, reason).binding == st.nextId + 1
+  ensures TdiEffBindingId(TdiRecoverBinding(st, identity, reason)) != st.binding
+{
+  assert TdiStepState(st, TdiAuthUnavailable(reason)) == TdiEffState("", 0, st.nextId);
+  assert TdiStepBinding(st, TdiAuthUnavailable(reason)) == TdiEffUnavailable(reason);
+}
+
+// F03-C4-e (POSITIVE — recovery is reachable): the recovered resolution IS a
+// resolved effective binding (the transition does not remain unavailable).
+lemma F03C4_Positive_RecoveryIsResolved(st: TdiEffState, identity: string, reason: string)
+  requires TdiWellFormed(st)
+  requires identity != ""
+  ensures TdiRecoverBinding(st, identity, reason) == TdiEffResolved(st.nextId + 1, identity)
+{
+}
+
+// ---- F04-C4 — RECEIPT ACCEPTANCE AT THE FRESHNESS BOUNDARY ------------------
+
+// F04-C4-a (NEGATIVE — stale receipt after retarget): a receipt bound to the
+// PREVIOUS effective binding is NOT accepted against the new current binding.
+lemma F04C4_StaleReceiptNotAcceptedAfterNewBinding(r: TdiReceiptC4, currentBinding: nat,
+                                                    revision: string, observedIdentity: string)
+  requires r.binding != currentBinding
+  ensures !TdiReceiptAcceptedC4(r, currentBinding, revision, observedIdentity)
+{
+}
+
+// F04-C4-b (NEGATIVE — host-only stale observation): an observation with NO
+// receiving binding (binding 0) is never accepted against a valid current
+// binding.
+lemma F04C4_HostOnlyStaleObservationNotAccepted(currentBinding: nat,
+                                                revision: string, observedIdentity: string)
+  requires currentBinding != 0
+  ensures !TdiReceiptAcceptedC4(TdiReceiptC4(0, revision, observedIdentity),
+                               currentBinding, revision, observedIdentity)
+{
+}
+
+// F04-C4-c (NEGATIVE — a retargeted/new authority invalidates the old receipt):
+// after a new authoritative identity mints a new effective binding, a receipt
+// bound to the OLD binding is rejected.
+lemma F04C4_RetargetInvalidatesOldReceipt(st: TdiEffState, newIdentity: string,
+                                          r: TdiReceiptC4, revision: string, observedIdentity: string)
+  requires TdiWellFormed(st)
+  requires st.binding != 0 && newIdentity != st.identity
+  requires r.binding == st.binding && r.revision == revision && r.observedIdentity == observedIdentity
+  ensures !TdiReceiptAcceptedC4(r,
+              TdiEffBindingId(TdiStepBinding(st, TdiAuthResolved(newIdentity))),
+              revision, observedIdentity)
+{
+  F03C4_NewIdentityMintsNewBinding(st, newIdentity);
+}
+
+// F04-C4-d (NEGATIVE — recovery does not resurrect the old receipt): after an
+// unavailability and a recovered valid binding, a receipt bound to the old
+// binding is rejected even though the identity string is the same.
+lemma F04C4_RecoveryInvalidatesOldReceipt(st: TdiEffState, identity: string, reason: string,
+                                          r: TdiReceiptC4, revision: string, observedIdentity: string)
+  requires TdiWellFormed(st)
+  requires identity != ""
+  requires st.identity == identity && st.binding != 0
+  requires r.binding == st.binding && r.revision == revision && r.observedIdentity == observedIdentity
+  ensures !TdiReceiptAcceptedC4(r,
+              TdiEffBindingId(TdiRecoverBinding(st, identity, reason)),
+              revision, observedIdentity)
+{
+  F03C4_RecoveryMintsNewBinding(st, identity, reason);
+}
+
+// F04-C4-e (POSITIVE — non-vacuity): a receipt bound to the CURRENT effective
+// binding (same revision and observed identity) IS accepted.
+lemma F04C4_Positive_CurrentBindingReceiptAccepted(b: nat, revision: string,
+                                                   observedIdentity: string)
+  requires b != 0
+  ensures TdiReceiptAcceptedC4(TdiReceiptC4(b, revision, observedIdentity),
+                              b, revision, observedIdentity)
+{
+}
+
+// F04-C4-f (POSITIVE — operation receipt correlates with the resolved binding):
+// the effective binding the observation is recorded against is the SAME binding
+// the readiness consumer resolves from the same current observation.
+lemma F04C4_PositiveReceiptCorrelatesWithResolvedBinding(st: TdiEffState, identity: string,
+                                                         revision: string, observedIdentity: string)
+  requires TdiWellFormed(st)
+  requires identity != ""
+  requires st.identity == identity && st.binding != 0
+  ensures TdiReceiptAcceptedC4(
+            TdiReceiptC4(TdiEffBindingId(TdiStepBinding(st, TdiAuthResolved(identity))),
+                         revision, observedIdentity),
+            TdiEffBindingId(TdiStepBinding(st, TdiAuthResolved(identity))),
+            revision, observedIdentity)
+{
+  F03C4_Positive_UnchangedIdentityKeepsStableBinding(st, identity);
+}
+
+// ---- F06-C4 — CONSERVATION ------------------------------------------------
+
+// The freshness-aware effective-context observation confers NO authority: the
+// transition returns only a status/binding (a bounded observation), never a
+// grant. Expressed over the granted-set carrier the incumbent F06 uses.
+function TdiGrantsAfterC4(g: set<string>, e: TdiEffectiveBinding): set<string> { g }
+
+lemma F06C4_EffectiveBindingConfersNoAuthority(g: set<string>, e: TdiEffectiveBinding)
+  ensures TdiGrantsAfterC4(g, e) == g
+{
+}
+
+lemma F06C4_EffectiveBindingConfersNoAuthorityAfterStep(g: set<string>, st: TdiEffState,
+                                                        obs: TdiAuthObs)
+  ensures TdiGrantsAfterC4(g, TdiStepBinding(st, obs)) == g
+{
+}
+
