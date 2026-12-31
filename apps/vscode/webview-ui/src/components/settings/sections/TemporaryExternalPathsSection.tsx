@@ -54,8 +54,9 @@ function formatRemainingHours(expiresAt: string): { text: string; expired: boole
 }
 
 const TemporaryExternalPathsSection = ({ renderSectionHeader }: TemporaryExternalPathsSectionProps) => {
-	const { clinemmTemporaryExternalPathAuthorities = [] } = useExtensionState()
+	const { clinemmTemporaryExternalPathAuthorities = [], clinemmAlwaysAllowPrivateTmpR0 = false } = useExtensionState()
 	const entries = useMemo(() => clinemmTemporaryExternalPathAuthorities ?? [], [clinemmTemporaryExternalPathAuthorities])
+	const persistentEnabled = clinemmAlwaysAllowPrivateTmpR0 === true
 	const [newPath, setNewPath] = useState("")
 	const [newDurationHours, setNewDurationHours] = useState<number>(DEFAULT_DURATION_HOURS)
 
@@ -95,6 +96,15 @@ const TemporaryExternalPathsSection = ({ renderSectionHeader }: TemporaryExterna
 		]
 		persist(next)
 	}, [entries, persist])
+
+	// ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01:
+	// The distinct fixed-root persistent opt-in. This is a SEPARATE persisted
+	// strictly-boolean setting — it never touches the timed list, and the
+	// timed list writes above never touch it. Enabling/disabling is idempotent
+	// (the persisted value is a plain boolean).
+	const handleTogglePersistentPrivateTmp = useCallback(() => {
+		updateSetting("clinemmAlwaysAllowPrivateTmpR0", !persistentEnabled)
+	}, [persistentEnabled])
 
 	return (
 		<div>
@@ -198,6 +208,37 @@ const TemporaryExternalPathsSection = ({ renderSectionHeader }: TemporaryExterna
 							onClick={handleAllowPrivateTmpFor24h}>
 							Allow /private/tmp for 24h
 						</VSCodeButton>
+					</div>
+					{/* ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01:
+					    The distinct fixed-root persistent opt-in. This is the
+					    ONLY permanent grant the UI exposes, and it is bound to
+					    the single fixed canonical macOS root — there is no
+					    "Forever" chooser for arbitrary paths. Independent of
+					    the timed list above: toggling it neither cancels nor
+					    converts an existing timed lease. */}
+					<div className="flex flex-col gap-1 pt-2 border-t border-editor-widget-border/30">
+						<label className="text-xs font-medium text-foreground/80" htmlFor="temp-external-persistent-toggle">
+							Allow /private/tmp until revoked (R0 read-only)
+						</label>
+						<div className="flex items-center gap-2">
+							<input
+								checked={persistentEnabled}
+								data-testid="temp-external-persistent-private-tmp"
+								id="temp-external-persistent-toggle"
+								onChange={handleTogglePersistentPrivateTmp}
+								type="checkbox"
+							/>
+							<span className="text-sm text-muted-foreground" data-testid="temp-external-persistent-state">
+								{persistentEnabled ? "Enabled" : "Disabled"}
+							</span>
+						</div>
+						<p className="text-xs text-muted-foreground">
+							This is a shared temporary directory. Enabling this permanently adds the single fixed root{" "}
+							<code>/private/tmp</code> to the R0 read-only path-containment exception until you revoke it. It does
+							not bypass hard deny, Seatbelt, sensitive-file protections, realpath verification, or any write,
+							network, or SSH authority. A timed entry above is independent: disabling this does not cancel an
+							active timed grant, and enabling it does not convert a timed entry into permanent authority.
+						</p>
 					</div>
 				</div>
 			</Section>

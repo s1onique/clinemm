@@ -380,6 +380,22 @@ export async function updateSettings(controller: Controller, request: UpdateSett
 			await controller.applyGlobalApprovalLearningPreference?.(enabled)
 		}
 
+		// ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01:
+		// Wire format: one strictly boolean value. This is the persistent
+		// operator opt-in for the SINGLE fixed canonical macOS root
+		// `/private/tmp` until revoked. `undefined` (absent) leaves the
+		// persisted value untouched; an older client that never sends it is
+		// fail-closed. Only the literal boolean `true` grants persistent
+		// authority (see `isPersistentPrivateTmpGrantEnabled`), so we
+		// persist the strict decode rather than a truthiness coercion.
+		if (request.clinemmAlwaysAllowPrivateTmpR0 !== undefined) {
+			const { isPersistentPrivateTmpGrantEnabled } = await import("@shared/storage/temporaryExternalPathAuthorities")
+			controller.stateManager.setGlobalState(
+				"clinemmAlwaysAllowPrivateTmpR0",
+				isPersistentPrivateTmpGrantEnabled(request.clinemmAlwaysAllowPrivateTmpR0),
+			)
+		}
+
 		// ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01:
 		// Wire format: serialized JSON array of
 		//   { path: string, expiresAt: string } entries.

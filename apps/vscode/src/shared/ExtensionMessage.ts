@@ -707,6 +707,14 @@ export interface ExtensionState {
 	// evaluation time; the validator REJECTS at write time any
 	// entry whose expiresAt exceeds now + 24h.
 	clinemmTemporaryExternalPathAuthorities?: TemporaryExternalPathAuthority[]
+	// ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01:
+	// Explicit, persistent operator opt-in (strictly boolean, default
+	// false) for a bounded R0 read-only path-containment exception on the
+	// SINGLE fixed canonical macOS root `/private/tmp`, surviving the 24h
+	// lease horizon and extension restarts until revoked. Absent/false is
+	// exactly the incumbent ordinary behaviour; only a literal boolean
+	// `true` grants the fixed root at the host policy decision boundary.
+	clinemmAlwaysAllowPrivateTmpR0?: boolean
 	banners?: BannerCardData[]
 	welcomeBanners?: BannerCardData[]
 	/** Cline Cloud sessions rollout flag; shows the Settings toggle. */

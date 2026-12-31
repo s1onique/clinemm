@@ -392,6 +392,17 @@ const USER_SETTINGS_FIELDS = {
 	clinemmTemporaryExternalPathAuthorities: {
 		default: [] as TemporaryExternalPathAuthority[],
 	},
+	// ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01:
+	// Explicit, persistent operator opt-in for a bounded R0 read-only
+	// path-containment exception on the SINGLE fixed canonical macOS root
+	// `/private/tmp`, surviving the 24h lease horizon and extension
+	// restarts until revoked. Strictly boolean, default FALSE — absent or
+	// `false` is exactly the incumbent ordinary behaviour (the timed lease
+	// list above remains the only mechanism for arbitrary paths). The host
+	// reads this from the SAME single durable-file snapshot as the timed
+	// list at the policy decision boundary; only a literal boolean `true`
+	// grants the fixed root (see `isPersistentPrivateTmpGrantEnabled`).
+	clinemmAlwaysAllowPrivateTmpR0: { default: false as boolean },
 	cloudSessionsEnabled: { default: false as boolean },
 	preferredLanguage: { default: "English" as string },
 	mode: { default: "act" as Mode },

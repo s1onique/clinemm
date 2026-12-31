@@ -5,12 +5,12 @@
 // without inheriting the entire classic Controller implementation.
 
 import { isModelToolEnabledGlobally, readCompactionStrategyGlobally } from "@cline/core"
-import { resolveVscodeEffectiveMode } from "@shared/act-only-mode"
-import { getBuildDisplayIdentity } from "@/sdk/build-display-identity"
 import { getHooksEnabledSafe } from "@core/hooks/hooks-utils"
+import { resolveVscodeEffectiveMode } from "@shared/act-only-mode"
 import type { ExtensionState, Platform } from "@shared/ExtensionMessage"
 import { ClineEnv } from "@/config"
 import { ExtensionRegistryInfo, HostRegistryInfo } from "@/registry"
+import { getBuildDisplayIdentity } from "@/sdk/build-display-identity"
 import { getDiagnosticStatus } from "@/sdk/diagnostic-status"
 // ACT-CLINEMM-COMPACTION-WORKING-CONTEXT-HEADER-TRANSPORT-REPAIR01
 // (twenty-sixth-pass): optional Q1..Q4 W-carrier trace observer.
@@ -139,6 +139,12 @@ export async function getStateToPostToWebview(controller: {
 	// UI shows the raw persisted list so the user can see and remove
 	// expired entries.
 	const clinemmTemporaryExternalPathAuthorities = stateManager.getGlobalStateKey("clinemmTemporaryExternalPathAuthorities")
+	// ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01:
+	// The explicit, persistent operator opt-in for the SINGLE fixed
+	// canonical macOS root `/private/tmp` until revoked. Strictly boolean,
+	// default false. Projected as the durable value so the Settings surface
+	// shows the true persisted state (enabled/disabled).
+	const clinemmAlwaysAllowPrivateTmpR0 = stateManager.getGlobalStateKey("clinemmAlwaysAllowPrivateTmpR0")
 	const userInfo = stateManager.getGlobalStateKey("userInfo")
 	const mcpMarketplaceEnabled = stateManager.getGlobalStateKey("mcpMarketplaceEnabled")
 	const mcpDisplayMode = stateManager.getGlobalStateKey("mcpDisplayMode")
@@ -399,6 +405,8 @@ export async function getStateToPostToWebview(controller: {
 		clinemmSafeYoloAllowSshAgent,
 		// ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01
 		clinemmTemporaryExternalPathAuthorities,
+		// ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01
+		clinemmAlwaysAllowPrivateTmpR0,
 		banners,
 		welcomeBanners,
 		openAiCodexIsAuthenticated,

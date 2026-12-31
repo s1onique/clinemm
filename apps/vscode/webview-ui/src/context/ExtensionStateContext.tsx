@@ -460,6 +460,11 @@ export const ExtensionStateContextProvider: React.FC<{
 		// getStateToPostToWebview; this is the initial value used
 		// until the first state push lands.
 		clinemmTemporaryExternalPathAuthorities: [] as TemporaryExternalPathAuthority[],
+		// ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01:
+		// Default false (the pre-ACT contract). The authoritative durable
+		// value is pushed by getStateToPostToWebview; this is the initial
+		// value used until the first state push lands.
+		clinemmAlwaysAllowPrivateTmpR0: false,
 		// ACT-MYC-CLINEMM02-C: session-start prime automation.
 		// Default absent until the first state push from the host
 		// projects the active session's recorded prime result.

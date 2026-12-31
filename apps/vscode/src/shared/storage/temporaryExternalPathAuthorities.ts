@@ -47,6 +47,104 @@ export const MAX_TEMPORARY_EXTERNAL_PATH_HOURS = 24
 export const MS_PER_HOUR = 60 * 60 * 1000
 
 /**
+ * ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01
+ *
+ * The SINGLE fixed canonical macOS root that the persistent operator opt-in
+ * may add to the R0 path-containment exception.
+ *
+ * This is a CONSTANT, not a configuration input. The feature never widens to
+ * an arbitrary path, a filesystem root, a parent directory, or a dynamically
+ * trusted resolved target. At evaluation the host resolves THIS constant via
+ * `fs.realpathSync` and requires the resolved canonical identity to equal the
+ * constant — a mismatch (an attacker-planted `/private/tmp` symlink, a
+ * non-macOS host, a failed resolution) grants NO persistent authority.
+ */
+export const PRIVATE_TMP_FIXED_CANONICAL_ROOT = "/private/tmp"
+
+/**
+ * The persisted StateManager key for the persistent opt-in.
+ *
+ * Strictly boolean, default false. Distinct from the timed lease list
+ * (`clinemmTemporaryExternalPathAuthorities`) — this ACT deliberately does NOT
+ * change the lease schema or represent infinite authority as a magic expiry
+ * timestamp.
+ */
+export const PRIVATE_TMP_PERSISTENT_FLAG_KEY = "clinemmAlwaysAllowPrivateTmpR0"
+
+/**
+ * ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01
+ *
+ * Strict decoder for the persisted persistent opt-in.
+ *
+ * ONLY the literal boolean `true` grants persistent authority. Everything else
+ * — absent (undefined/null), `false`, the strings "true"/"1", the numbers 1/0,
+ * a malformed value, a corrupt backing file — returns false and therefore
+ * grants NO persistent root.
+ *
+ * Deliberately NOT a truthiness coercion (`!!raw` would accept "true" and 1):
+ * the durable value is an operator opt-in with security consequences, so the
+ * contract is an explicit, auditable, literal `true`.
+ */
+export function isPersistentPrivateTmpGrantEnabled(rawValue: unknown): boolean {
+	return rawValue === true
+}
+
+export interface ProjectPersistentPrivateTmpRootsInput {
+	/**
+	 * The already validated AND canonicalized temporary-lease roots (the
+	 * output of the existing `filterActiveTemporaryExternalPathEntries` +
+	 * realpath pipeline). This feature NEVER removes or rewrites them.
+	 */
+	readonly validatedTemporaryRoots: ReadonlyArray<string>
+	/** The raw persisted `clinemmAlwaysAllowPrivateTmpR0` value. */
+	readonly rawPersistentFlagValue: unknown
+	/** The resolved canonical identity of the fixed root, or null if resolution failed. */
+	readonly resolvedFixedRootIdentity: string | null
+	/** Runtime platform (`process.platform`). The exception is macOS-only. */
+	readonly platform: string
+}
+
+/**
+ * ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01
+ *
+ * PURE authority projection — the sole place where the persistent opt-in may
+ * add a root. No filesystem I/O, no clock, no state.
+ *
+ * Contract (formally modelled and proved in the Dafny projection proof):
+ *   - If the raw persisted flag is NOT the literal boolean `true`, the roots
+ *     are EXACTLY the existing validated temporary roots (unchanged).
+ *   - If the platform is not macOS (`darwin`), unchanged.
+ *   - If the resolved canonical identity of the fixed root does not EQUAL the
+ *     fixed canonical root (resolution failed / mismatched target), unchanged.
+ *   - Otherwise the roots are EXACTLY the validated temporary roots UNION the
+ *     singleton fixed canonical root. No other root is ever introduced.
+ *
+ * The projection is TIME-INDEPENDENT: it takes no clock input, so the
+ * persistent root cannot expire and cannot be affected by the 24h lease the
+ * way a timed entry is. The timed-list expiry predicate is untouched.
+ */
+export function projectPersistentPrivateTmpCanonicalRoots(input: ProjectPersistentPrivateTmpRootsInput): ReadonlyArray<string> {
+	const base = [...input.validatedTemporaryRoots]
+	if (!isPersistentPrivateTmpGrantEnabled(input.rawPersistentFlagValue)) {
+		return base
+	}
+	// The persistent exception is macOS-specific: `/private/tmp` is the macOS
+	// canonical temp root, and on other platforms the constant would name an
+	// unrelated directory.
+	if (input.platform !== "darwin") {
+		return base
+	}
+	// Require the RESOLVED canonical identity to equal the fixed constant.
+	if (input.resolvedFixedRootIdentity !== PRIVATE_TMP_FIXED_CANONICAL_ROOT) {
+		return base
+	}
+	if (base.includes(PRIVATE_TMP_FIXED_CANONICAL_ROOT)) {
+		return base
+	}
+	return [...base, PRIVATE_TMP_FIXED_CANONICAL_ROOT]
+}
+
+/**
  * ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01-CORRECTION04:
  *
  * Pure structural predicate that classifies a persisted
@@ -446,6 +544,13 @@ export interface ResolveActiveTemporaryExternalCanonicalRootsOptions {
 	readonly now?: number
 	/** Optional logger for realpath failures; receives (entry, error). */
 	readonly onRealpathFailure?: (entry: TemporaryExternalPathAuthority, error: unknown) => void
+	/**
+	 * ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01
+	 *
+	 * Runtime platform for the macOS-only persistent exception. Defaults to
+	 * `process.platform`; injectable so the non-macOS branch is deterministic.
+	 */
+	readonly platform?: string
 }
 
 /**
@@ -466,6 +571,7 @@ function resolveActiveTemporaryExternalCanonicalRootsFromBackingFileImpl({
 	realpathSync: realpathOverride,
 	now,
 	onRealpathFailure,
+	platform,
 }: ResolveActiveTemporaryExternalCanonicalRootsOptions): string[] {
 	// `node:fs` is required lazily so this module remains usable from
 	// browser / bundler contexts. The production VSCode host always
@@ -473,8 +579,13 @@ function resolveActiveTemporaryExternalCanonicalRootsFromBackingFileImpl({
 	// eslint-disable-next-line @typescript-eslint/no-require-imports
 	const { readFileSync, realpathSync: fsRealpathSync } = require("node:fs") as typeof import("node:fs")
 	const resolvedRealpath = realpathOverride ?? fsRealpathSync
+	const resolvedPlatform = platform ?? process.platform
 
 	let persisted: unknown
+	// ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01: the persistent
+	// opt-in is read from the SAME single durable-file read as the timed
+	// list (one backing-file read per occurrence; no second read).
+	let rawPersistentFlagValue: unknown
 	try {
 		const raw = readFileSync(backingFilePath, "utf-8")
 		// Skip empty / whitespace-only files (the persist primitive
@@ -482,6 +593,7 @@ function resolveActiveTemporaryExternalCanonicalRootsFromBackingFileImpl({
 		if (raw.trim().length > 0) {
 			const parsed = JSON.parse(raw)
 			persisted = parsed?.clinemmTemporaryExternalPathAuthorities
+			rawPersistentFlagValue = parsed?.[PRIVATE_TMP_PERSISTENT_FLAG_KEY]
 		}
 	} catch {
 		// Missing or corrupt file → treat as absent authority, never
@@ -494,9 +606,6 @@ function resolveActiveTemporaryExternalCanonicalRootsFromBackingFileImpl({
 		persisted as ReadonlyArray<TemporaryExternalPathAuthority> | undefined,
 		now,
 	)
-	if (active.length === 0) {
-		return []
-	}
 
 	const canonicalRoots: string[] = []
 	for (const entry of active) {
@@ -512,7 +621,34 @@ function resolveActiveTemporaryExternalCanonicalRootsFromBackingFileImpl({
 			// Drop entries whose realpath fails (ENOENT / EACCES / ELOOP).
 		}
 	}
-	return canonicalRoots
+
+	// ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01: the persistent
+	// fixed-root projection. Resolve the FIXED constant and require its
+	// resolved canonical identity to equal that constant; a failed or
+	// mismatched resolution yields null and grants NO persistent root. The
+	// pure projection then returns either the validated temporary roots
+	// unchanged or exactly their union with the singleton fixed root.
+	let resolvedFixedRootIdentity: string | null = null
+	if (isPersistentPrivateTmpGrantEnabled(rawPersistentFlagValue)) {
+		try {
+			const resolved = resolvedRealpath(PRIVATE_TMP_FIXED_CANONICAL_ROOT)
+			if (typeof resolved === "string" && resolved.length > 0) {
+				resolvedFixedRootIdentity = resolved
+			}
+		} catch (err) {
+			onRealpathFailure?.({ path: PRIVATE_TMP_FIXED_CANONICAL_ROOT, expiresAt: "" }, err)
+			resolvedFixedRootIdentity = null
+		}
+	}
+
+	return [
+		...projectPersistentPrivateTmpCanonicalRoots({
+			validatedTemporaryRoots: canonicalRoots,
+			rawPersistentFlagValue,
+			resolvedFixedRootIdentity,
+			platform: resolvedPlatform,
+		}),
+	]
 }
 
 /**

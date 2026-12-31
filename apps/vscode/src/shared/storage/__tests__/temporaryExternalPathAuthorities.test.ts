@@ -20,8 +20,10 @@ import { describe, expect, it } from "vitest"
 import {
 	classifyTemporaryExternalPathShape,
 	filterActiveTemporaryExternalPathEntries,
+	isPersistentPrivateTmpGrantEnabled,
 	isWithinTwentyFourHourCeiling,
 	MAX_TEMPORARY_EXTERNAL_PATH_HOURS,
+	projectPersistentPrivateTmpCanonicalRoots,
 	validateTemporaryExternalPathAuthorities,
 } from "../temporaryExternalPathAuthorities"
 
@@ -457,5 +459,95 @@ describe("ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01-CORRECTION01 — valid
 			// tests above. The filter is bound to the same
 			// predicate, so the drop follows.
 		})
+	})
+})
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01
+//
+// P01 (strict decode / default-off) + P04 (canonical-identity guard) +
+// P08 (lease conservation). These exercise the PURE projection and the strict
+// decoder directly — no filesystem, no clock. The production resolver wires
+// these into the single durable-file read (see the production-seam suite).
+// ---------------------------------------------------------------------------
+describe("ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01 — persistent projection (pure)", () => {
+	const FIXED = "/private/tmp"
+	const base = ["/var/log", "/opt/data"]
+
+	it("P01: only a LITERAL boolean true enables the persistent grant", () => {
+		expect(isPersistentPrivateTmpGrantEnabled(true)).toBe(true)
+		// Everything else is fail-closed — no truthiness coercion.
+		for (const v of [undefined, null, false, "true", "1", "yes", 1, 0, {}, [], [true], "TRUE", Number.NaN, Infinity]) {
+			expect(isPersistentPrivateTmpGrantEnabled(v), `value=${JSON.stringify(v)}`).toBe(false)
+		}
+	})
+
+	it("P01: absent / false / malformed flag leaves the roots UNCHANGED", () => {
+		for (const raw of [undefined, null, false, "true", 1, {}, []]) {
+			const out = projectPersistentPrivateTmpCanonicalRoots({
+				validatedTemporaryRoots: base,
+				rawPersistentFlagValue: raw,
+				resolvedFixedRootIdentity: FIXED,
+				platform: "darwin",
+			})
+			expect(out, `flag=${JSON.stringify(raw)}`).toEqual(base)
+			expect(out).not.toContain(FIXED)
+		}
+	})
+
+	it("P04: a mismatched / failed / null canonical fixed-root identity grants nothing", () => {
+		for (const identity of [null, "", "/private/tmp/evil", "/private/etc", "/tmp", "/"]) {
+			const out = projectPersistentPrivateTmpCanonicalRoots({
+				validatedTemporaryRoots: base,
+				rawPersistentFlagValue: true,
+				resolvedFixedRootIdentity: identity,
+				platform: "darwin",
+			})
+			expect(out, `identity=${JSON.stringify(identity)}`).toEqual(base)
+		}
+	})
+
+	it("P04: non-macOS platform grants nothing even with an explicit true", () => {
+		for (const platform of ["linux", "win32", "freebsd", "aix", ""]) {
+			const out = projectPersistentPrivateTmpCanonicalRoots({
+				validatedTemporaryRoots: base,
+				rawPersistentFlagValue: true,
+				resolvedFixedRootIdentity: FIXED,
+				platform,
+			})
+			expect(out, `platform=${platform}`).toEqual(base)
+		}
+	})
+
+	it("explicit true + darwin + matching identity is EXACTLY base ∪ {fixed} — no other root", () => {
+		const out = projectPersistentPrivateTmpCanonicalRoots({
+			validatedTemporaryRoots: base,
+			rawPersistentFlagValue: true,
+			resolvedFixedRootIdentity: FIXED,
+			platform: "darwin",
+		})
+		expect(out).toEqual([...base, FIXED])
+		// No other root was introduced by this feature.
+		expect(out.filter((r) => r === FIXED)).toHaveLength(1)
+		expect(out).toHaveLength(base.length + 1)
+		// Idempotent when the fixed root is already present (a timed lease).
+		const out2 = projectPersistentPrivateTmpCanonicalRoots({
+			validatedTemporaryRoots: [...base, FIXED],
+			rawPersistentFlagValue: true,
+			resolvedFixedRootIdentity: FIXED,
+			platform: "darwin",
+		})
+		expect(out2).toEqual([...base, FIXED])
+	})
+
+	it("P08: the timed-lease expiry predicate is CONSERVED, including the exact boundary", () => {
+		// Exact boundary: now >= expiresAt -> dropped (isWithinTwentyFourHourCeiling false).
+		expect(isWithinTwentyFourHourCeiling(NOW, NOW)).toBe(false)
+		expect(isWithinTwentyFourHourCeiling(NOW + 1, NOW)).toBe(true)
+		expect(isWithinTwentyFourHourCeiling(NOW + 24 * ONE_HOUR_MS, NOW)).toBe(true)
+		expect(isWithinTwentyFourHourCeiling(NOW + 24 * ONE_HOUR_MS + 1, NOW)).toBe(false)
+		// filterActiveTemporaryExternalPathEntries still enforces the same boundary.
+		const active = filterActiveTemporaryExternalPathEntries([{ path: FIXED, expiresAt: isoFromMs(NOW) }], NOW)
+		expect(active).toEqual([])
 	})
 })

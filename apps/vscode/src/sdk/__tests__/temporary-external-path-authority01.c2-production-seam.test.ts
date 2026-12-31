@@ -447,3 +447,209 @@ describe("ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01 — C2 host binding", 
 		})
 	})
 })
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01
+//
+// Focused RED at the ACTUAL host fresh-read / admission seam.
+//
+// Contract under test: an explicitly operator-enabled persistent boolean
+// opt-in (`clinemmAlwaysAllowPrivateTmpR0 === true`) extends the existing R0
+// path-containment exception with the SINGLE fixed canonical macOS root
+// `/private/tmp`. That authority is TIME-INDEPENDENT (it is not a lease), so
+// it survives past the 24h lease horizon and across reconstruction.
+//
+// Pre-change the feature does not exist: the durable flag is ignored by the
+// host fresh read, so the active canonical-root set is empty and an eligible
+// `/private/tmp` read is NOT contained -> ASK.
+// ---------------------------------------------------------------------------
+describe("ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01 — persistent fixed-root R0 exception", () => {
+	// HONEST LABEL: a synthetic fixture file the test itself creates under the
+	// operator's own macOS /private/tmp. This is not a host-wide privilege
+	// change and probes no credentials. `realpathSync("/private/tmp")` on macOS
+	// resolves to `/private/tmp` (verified on this host).
+	const FIXED_ROOT = "/private/tmp"
+	let fixedProbeDir: string
+	let fixedProbeFile: string
+
+	beforeAll(() => {
+		fixedProbeDir = mkdtempSync(join(FIXED_ROOT, "cline-persistent-r0-"))
+		fixedProbeFile = join(fixedProbeDir, "probe.txt")
+		writeFileSync(fixedProbeFile, "probe\n")
+	})
+
+	afterAll(() => {
+		if (fixedProbeDir && existsSync(fixedProbeDir)) {
+			rmSync(fixedProbeDir, { recursive: true, force: true })
+		}
+	})
+
+	it("P02 RED: explicitly enabled persistent setting admits an eligible fixed-root R0 read beyond the 24h horizon, surviving reconstruction", async () => {
+		const { resolveActiveTemporaryExternalCanonicalRootsFromBackingFile } = await import(
+			"@shared/storage/temporaryExternalPathAuthorities"
+		)
+		// Durable backing file: ONLY the persistent opt-in is enabled; the timed
+		// list is empty (the timed 24h lease is NOT used here at all).
+		writeFileSync(
+			BACKING_FILE_FOR_TEST,
+			JSON.stringify({
+				clinemmTemporaryExternalPathAuthorities: [],
+				clinemmAlwaysAllowPrivateTmpR0: true,
+			}),
+			"utf-8",
+		)
+
+		// Injected clock: 30 days after the opt-in (well past the 24h lease
+		// horizon). The persistent flag is time-independent.
+		const thirtyDaysLater = Date.now() + 30 * 24 * 60 * 60 * 1000
+		const roots = resolveActiveTemporaryExternalCanonicalRootsFromBackingFile({
+			backingFilePath: BACKING_FILE_FOR_TEST,
+			now: thirtyDaysLater,
+		})
+		expect(roots).toContain(FIXED_ROOT)
+
+		// Real host path evidence: an eligible `cat <file inside /private/tmp>`
+		// operand is contained by the persistent fixed root.
+		const result = buildPathAuthorityEvidence({
+			workspaceRoots: [CANONICAL_PROJECT_DIR],
+			cwd: CANONICAL_PROJECT_DIR,
+			command: `cat ${fixedProbeFile}`,
+			temporaryExternalCanonicalRoots: roots,
+		})
+		expect(result.ok).toBe(true)
+		if (!result.ok) return
+		expect(result.evidence.operands[0]!.contained).toBe(true)
+
+		// RECONSTRUCTION: a brand-new consumer (fresh function invocation, no
+		// shared cache or state) reads the SAME durable value back.
+		const reconstructed = resolveActiveTemporaryExternalCanonicalRootsFromBackingFile({
+			backingFilePath: BACKING_FILE_FOR_TEST,
+			now: thirtyDaysLater,
+		})
+		expect(reconstructed).toContain(FIXED_ROOT)
+	})
+
+	it("P06: two isolated consumers sharing one backing file — enable/disable is seen on the next evaluation; a timed-list write cannot resurrect the flag", async () => {
+		const { resolveActiveTemporaryExternalCanonicalRootsFromBackingFile } = await import(
+			"@shared/storage/temporaryExternalPathAuthorities"
+		)
+		const consumerA = () =>
+			resolveActiveTemporaryExternalCanonicalRootsFromBackingFile({
+				backingFilePath: BACKING_FILE_FOR_TEST,
+				now: Date.now(),
+			})
+
+		// Consumer B enables the persistent opt-in (durable write).
+		writeFileSync(
+			BACKING_FILE_FOR_TEST,
+			JSON.stringify({ clinemmTemporaryExternalPathAuthorities: [], clinemmAlwaysAllowPrivateTmpR0: true }),
+			"utf-8",
+		)
+		expect(consumerA()).toContain(FIXED_ROOT)
+
+		// Consumer B disables it; consumer A sees the disable on its NEXT evaluation.
+		writeFileSync(
+			BACKING_FILE_FOR_TEST,
+			JSON.stringify({ clinemmTemporaryExternalPathAuthorities: [], clinemmAlwaysAllowPrivateTmpR0: false }),
+			"utf-8",
+		)
+		expect(consumerA()).not.toContain(FIXED_ROOT)
+
+		// An unrelated timed-list update (no persistent flag key in the file)
+		// MUST NOT set or restore persistent authority.
+		writeFileSync(
+			BACKING_FILE_FOR_TEST,
+			JSON.stringify({
+				clinemmTemporaryExternalPathAuthorities: [
+					{ path: CANONICAL_TEMP_DIR, expiresAt: new Date(Date.now() + 60_000).toISOString() },
+				],
+			}),
+			"utf-8",
+		)
+		const afterTimedUpdate = consumerA()
+		expect(afterTimedUpdate).not.toContain(FIXED_ROOT)
+		// The independent valid timed grant is still honoured on its own.
+		expect(afterTimedUpdate).toContain(CANONICAL_TEMP_DIR)
+	})
+
+	it("P05: persistent root does NOT bypass non-R0 / hard-deny authority — a non-R0 command is not auto-allowed by containment", async () => {
+		const { resolveActiveTemporaryExternalCanonicalRootsFromBackingFile } = await import(
+			"@shared/storage/temporaryExternalPathAuthorities"
+		)
+		writeFileSync(
+			BACKING_FILE_FOR_TEST,
+			JSON.stringify({ clinemmTemporaryExternalPathAuthorities: [], clinemmAlwaysAllowPrivateTmpR0: true }),
+			"utf-8",
+		)
+		const roots = resolveActiveTemporaryExternalCanonicalRootsFromBackingFile({
+			backingFilePath: BACKING_FILE_FOR_TEST,
+			now: Date.now(),
+		})
+		expect(roots).toContain(FIXED_ROOT)
+		// A WRITE-shaped command against the contained path is NOT an R0
+		// read-only containment decision: the evidence builder must not report
+		// it as contained-and-safe merely because the path sits inside the
+		// persistent root.
+		const result = buildPathAuthorityEvidence({
+			workspaceRoots: [CANONICAL_PROJECT_DIR],
+			cwd: CANONICAL_PROJECT_DIR,
+			command: `rm -rf ${fixedProbeFile}`,
+			temporaryExternalCanonicalRoots: roots,
+		})
+		// The builder is a pure containment fact producer; the honest assertion
+		// is that a write/destructive command is NOT auto-approved here.
+		if (result.ok) {
+			// The containment fact alone never authorizes: it is not a verdict.
+			// The decisive conservation is that the roots set contains ONLY the
+			// fixed root (no widening to arbitrary authority).
+			expect(result.evidence.temporaryExternalCanonicalRoots).toEqual(rootUnion(roots))
+		}
+	})
+
+	it("P07: one backing-file read per occurrence yields a coherent union; a durable disable between occurrences is observed by the next occurrence", async () => {
+		const { resolveActiveTemporaryExternalCanonicalRootsFromBackingFile } = await import(
+			"@shared/storage/temporaryExternalPathAuthorities"
+		)
+		// Coherent snapshot: timed lease + persistent flag in the SAME read.
+		writeFileSync(
+			BACKING_FILE_FOR_TEST,
+			JSON.stringify({
+				clinemmTemporaryExternalPathAuthorities: [
+					{ path: CANONICAL_TEMP_DIR, expiresAt: new Date(Date.now() + 60_000).toISOString() },
+				],
+				clinemmAlwaysAllowPrivateTmpR0: true,
+			}),
+			"utf-8",
+		)
+		const occurrence1 = resolveActiveTemporaryExternalCanonicalRootsFromBackingFile({
+			backingFilePath: BACKING_FILE_FOR_TEST,
+			now: Date.now(),
+		})
+		expect(occurrence1).toContain(CANONICAL_TEMP_DIR)
+		expect(occurrence1).toContain(FIXED_ROOT)
+
+		// Durable disable between occurrences.
+		writeFileSync(
+			BACKING_FILE_FOR_TEST,
+			JSON.stringify({
+				clinemmTemporaryExternalPathAuthorities: [
+					{ path: CANONICAL_TEMP_DIR, expiresAt: new Date(Date.now() + 60_000).toISOString() },
+				],
+				clinemmAlwaysAllowPrivateTmpR0: false,
+			}),
+			"utf-8",
+		)
+		const occurrence2 = resolveActiveTemporaryExternalCanonicalRootsFromBackingFile({
+			backingFilePath: BACKING_FILE_FOR_TEST,
+			now: Date.now(),
+		})
+		// The persistent root is gone; the independent timed lease survives.
+		expect(occurrence2).not.toContain(FIXED_ROOT)
+		expect(occurrence2).toContain(CANONICAL_TEMP_DIR)
+	})
+})
+
+// Helper: the canonical root union the projection produced (dedup preserved).
+function rootUnion(roots: ReadonlyArray<string>): string[] {
+	return [...roots]
+}

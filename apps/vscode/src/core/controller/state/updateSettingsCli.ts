@@ -75,6 +75,11 @@ export async function updateSettingsCli(controller: Controller, request: UpdateS
 			// are the only authoritative source of an opinion.
 			clinemmSafeYoloAllowNetwork,
 			clinemmSafeYoloAllowSshAgent,
+			// ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01:
+			// dedicated extraction so the value goes through the strict
+			// boolean decode below rather than the generic `simpleSettings`
+			// batch (which would persist the raw wire value).
+			clinemmAlwaysAllowPrivateTmpR0,
 			// ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01:
 			// dedicated extraction: the wire-format JSON-string
 			// payload needs JSON.parse + validator before
@@ -277,6 +282,20 @@ export async function updateSettingsCli(controller: Controller, request: UpdateS
 		}
 		if (clinemmSafeYoloAllowSshAgent !== undefined) {
 			controller.stateManager.setGlobalState("clinemmSafeYoloAllowSshAgent", !!clinemmSafeYoloAllowSshAgent)
+		}
+
+		// ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01:
+		// CLI parity for the persistent fixed-root opt-in. `undefined`
+		// (absent) leaves the persisted value untouched; an older client
+		// without the field is fail-closed. The strict decode means only
+		// the literal boolean `true` grants persistent authority — a
+		// truthiness coercion would wrongly accept "true" / 1.
+		if (clinemmAlwaysAllowPrivateTmpR0 !== undefined) {
+			const { isPersistentPrivateTmpGrantEnabled } = await import("@shared/storage/temporaryExternalPathAuthorities")
+			controller.stateManager.setGlobalState(
+				"clinemmAlwaysAllowPrivateTmpR0",
+				isPersistentPrivateTmpGrantEnabled(clinemmAlwaysAllowPrivateTmpR0),
+			)
 		}
 
 		// ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01:

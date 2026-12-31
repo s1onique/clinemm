@@ -387,9 +387,8 @@ message Settings {
   optional string clinemm_temporary_external_path_authorities = 194;
   optional bool cloud_sessions_enabled = 195;
   optional string open_telemetry_traces_exporter = 196;
-  // ACT-CLINEMM-ALM-02: the operator's PERSISTENT GLOBAL Learn preference
-  // (default OFF). See the matching field on UpdateSettingsRequest.
   optional bool clinemm_approval_learning_enabled = 197;
+  optional bool clinemm_always_allow_private_tmp_r0 = 198;
 }
 
 message State {
@@ -578,6 +577,14 @@ message UpdateSettingsRequest {
   // mirrors it into the live session-approval store only after the durable
   // write is acknowledged, so a failed persistence never shows success.
   optional bool clinemm_approval_learning_enabled = 55;
+  // ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01: the operator's
+  // explicit, PERSISTENT opt-in (default OFF) to extend the R0 read-only
+  // path-containment exception to the SINGLE fixed canonical macOS root
+  // `/private/tmp` until revoked. One boolean. `undefined` (absent) leaves
+  // the persisted value untouched; an older client that does not send this
+  // field is fail-closed (no persistent authority). See the matching field
+  // on the `Settings` message.
+  optional bool clinemm_always_allow_private_tmp_r0 = 56;
 }
 
 message UpdateTerminalConnectionTimeoutRequest {
