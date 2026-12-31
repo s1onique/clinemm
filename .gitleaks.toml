@@ -423,3 +423,14 @@ paths = [
   '''^\.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C3-COLLECTOR-TO-ORACLE-EXECUTION-BINDING-AND-NATIVE-CURRENT-RENEWAL-01/invocation-b432d34a0d05/phases/X/producer-collector\.json$''',
 ]
 
+# OPD02-C1: inert compiled publication discriminator.
+[[allowlists]]
+description = "OPD02-C1 A4-01 exact publication discriminator"
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = ['''^published=resumable$''']
+paths = [
+  '''^\.factory/evidence/ACT-CLINEMM-OPD-02-C1-POST-INTEGRATION-EXECUTABLE-QUALIFICATION-AND-NATIVE-CURRENT-01/w1b/opd02c1-compiled-correspondence\.receipt\.json$''',
+  '''^\.factory/evidence/ACT-CLINEMM-OPD-02-C1-POST-INTEGRATION-EXECUTABLE-QUALIFICATION-AND-NATIVE-CURRENT-01/w2/replay/receipt/opd02c1-compiled-correspondence\.receipt\.json$''',
+]

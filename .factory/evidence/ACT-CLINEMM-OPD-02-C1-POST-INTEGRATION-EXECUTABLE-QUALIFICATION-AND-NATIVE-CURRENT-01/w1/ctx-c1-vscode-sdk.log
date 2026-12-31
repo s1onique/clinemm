@@ -1,0 +1,22 @@
+(node:70272) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+ ✓ src/sdk/__tests__/context-accounting-report.test.ts (16 tests) 14ms
+ ✓ src/sdk/__tests__/context-accounting-c1-conservation.test.ts (33 tests) 76ms
+(node:70308) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:70307) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/context-accounting-task-footer.integration.test.ts (2 tests) 29ms
+ ✓ src/sdk/__tests__/context-accounting-c1-bridge.test.ts (7 tests) 35ms
+
+ Test Files  4 passed (4)
+      Tests  58 passed (58)
+   Start at  21:11:01
+   Duration  6.95s (transform 14.91s, setup 21.05s, import 3.09s, tests 154ms, environment 1ms)
+

@@ -1,0 +1,38 @@
+(node:70820) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+stderr | src/sdk/__tests__/authoritative-pause-reason-projection.opd01.test.ts > ACT-CLINEMM-OPD-01 — authoritative pause reason projection > R2: an APPLIED stagnation stop projects 'Paused due to stagnation' on BOTH surfaces, with the budgets distinct
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/pause-occurrence-authority.opd01c1.test.ts > ACT-CLINEMM-OPD-01-C1 — pause occurrence authority (RED) > same-session successive run: Run B (no applicable evidence) must NOT inherit Run A's stagnation cause
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/pause-terminal-application-authority.opd01c2.test.ts > ACT-CLINEMM-OPD-01-C2 — terminal application authority > E1: unconsumed A retained; B interrupted with NO B application => no A cause
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/pause-occurrence-authority.opd01c1.test.ts (7 tests) 14ms
+ ✓ src/sdk/__tests__/authoritative-pause-reason-projection.opd01.test.ts (8 tests) 16ms
+ ✓ src/sdk/__tests__/pause-terminal-application-authority.opd01c2.test.ts (12 tests) 17ms
+(node:70883) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.twl-tac01-c4.r03.connected-pause.c4.test.ts > R03 E08 — the applied completion-hold dead-end stop reaches the operator receiver > E08: real ingress + real runtime + real gate termination -> truthful abort -> applied stop retained -> pause cause -> bounded TaskHeader label, same owner/epoch, no success
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.twl-tac01-c4.r03.connected-pause.c4.test.ts > R03 E08 — the applied completion-hold dead-end stop reaches the operator receiver > E08: real ingress + real runtime + real gate termination -> truthful abort -> applied stop retained -> pause cause -> bounded TaskHeader label, same owner/epoch, no success
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.twl-tac01-c4.r03.connected-pause.c4.test.ts > R03 E09 — request-only, wrong identity and wrong cause never produce the cause > E09: requested-only, unknown/stale/foreign identity and wrong writer resolve to unavailable; operator interruption stays conclusive
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.twl-tac01-c4.r03.connected-pause.c4.test.ts (2 tests) 85ms
+
+ Test Files  4 passed (4)
+      Tests  29 passed (29)
+   Start at  21:11:09
+   Duration  9.24s (transform 17.63s, setup 26.56s, import 2.66s, tests 132ms, environment 1ms)
+

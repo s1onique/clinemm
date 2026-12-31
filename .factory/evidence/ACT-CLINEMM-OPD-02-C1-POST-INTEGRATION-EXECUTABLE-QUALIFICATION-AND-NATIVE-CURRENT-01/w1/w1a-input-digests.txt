@@ -1,0 +1,6 @@
+4dab8a3e6fc87c51756c1d0d7861808209c5d996afeab29ada2ae804733e9fca  apps/vscode/vitest.config.opd02c1.ts
+2978bf3b75ff55dd54eb6edfddecd4a66258fce2beb8727b0dbc389ee0178164  apps/vscode/src/sdk/__tests__/opd02c1.bcb-hold-reason-forwarding.integrated.witness.test.ts
+3e2cfefeede0ab784d99910987c58e2d1da35ab92e3100c7a444c5a03d40cef0  apps/vscode/src/sdk/__tests__/opd02c1.ctx-c1-identified-discriminator.integrated.witness.test.ts
+9b5cffe6375a814b8959ade812e6e0b12064268929b0f08b1a7081dd449b3965  apps/vscode/vitest.config.opd02.ts
+1bbaef3968746c731a5a6c5c5cb71ea207949d705696b6c194e0e95adc2d0fd1  apps/vscode/elm/pause-authority/vendor/pause-authority.js
+7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d  tools/formal-verification/verification/opd02.pause-authority.dfy

@@ -1,0 +1,21 @@
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+oracle_scratch=/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-APvKvw/opd02c1-oracle-VeLMNI
+oracle_artifact_sha256=78ef1fe61b2447a8af8ec27929febff847ac52a13f82dade78c6318d04c28b5b size=151019
+model_sha256=7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d harness_sha256=d494a782336b08ea1ce5702ea077f6f0caf24921b443517ceaaa4e8bfd1d60c5
+admission_failures=0 refusal_reasons=none
+dispatch=56
+family=F1-operator-cancel rows required=2 executed=2 compared=2 passed=2 fields compared=4 passed=4
+family=F2-mode-switch-legacy rows required=2 executed=2 compared=2 passed=2 fields compared=4 passed=4
+family=F3a-containment-hold rows required=1 executed=1 compared=1 passed=1 fields compared=2 passed=2
+family=F3b-bcb-hold rows required=8 executed=8 compared=8 passed=8 fields compared=16 passed=16
+family=F4-applied-runtime rows required=15 executed=15 compared=15 passed=15 fields compared=15 passed=15
+family=F5-adverse-evidence rows required=6 executed=6 compared=6 passed=6 fields compared=6 passed=6
+family=F6-unadmitted-tuple rows required=7 executed=7 compared=7 passed=7 fields compared=7 passed=7
+family=F6c-unknown-writer rows required=1 executed=1 compared=1 passed=1 fields compared=2 passed=2
+family=A1-occurrence-acquisition rows required=7 executed=7 compared=7 passed=7 fields compared=7 passed=7
+family=A2-consumer-selection rows required=2 executed=2 compared=2 passed=2 fields compared=2 passed=2
+family=A3-decode-fail-closed rows required=3 executed=3 compared=3 passed=3 fields compared=3 passed=3
+family=A4-non-pause-clearing rows required=2 executed=2 compared=2 passed=2 fields compared=2 passed=2
+TOTAL rows required=56 executed=56 compared=56 passed=56
+TOTAL fields compared=70 passed=70 mismatches=0
+ALL_PASS=true

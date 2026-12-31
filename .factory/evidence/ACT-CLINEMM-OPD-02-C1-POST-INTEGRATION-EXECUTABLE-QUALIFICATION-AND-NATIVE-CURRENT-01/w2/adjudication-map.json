@@ -1,0 +1,87 @@
+{
+  "actId": "ACT-CLINEMM-OPD-02-C1-POST-INTEGRATION-EXECUTABLE-QUALIFICATION-AND-NATIVE-CURRENT-01",
+  "purpose": "Adjudication of the 21 committed adverse modules and the mutation denominator, with proof-level vs executable-level kills disclosed separately and no silent retirement of any adverse id.",
+  "frozenModel": {
+    "path": "tools/formal-verification/verification/opd02.pause-authority.dfy",
+    "sha256": "7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d",
+    "changed": false
+  },
+  "adverseModules": {
+    "glob": "tools/formal-verification/verification/mutants/opd02_m*.dfy",
+    "count": 21,
+    "executed": true,
+    "executionEvidence": ".factory/evidence/ACT-CLINEMM-OPD-02-C1-POST-INTEGRATION-EXECUTABLE-QUALIFICATION-AND-NATIVE-CURRENT-01/w2/adverse/*.log",
+    "disposition": "ALL 21 rejected (exit 4) with exactly one semantic error each: 'a postcondition could not be proved on this return path' at the module's own intended lemma. No parse/type/import/timeout error.",
+    "adjudication": "external-module adverse controls over the frozen model, not single-anchor edits of the frozen relation; not counted as 21 kills",
+    "pairedBaselineModule": ".factory/evidence/ACT-CLINEMM-OPD-02-C1-POST-INTEGRATION-EXECUTABLE-QUALIFICATION-AND-NATIVE-CURRENT-01/w2/adverse-baselines/opd02c1.adverse-baselines.dfy",
+    "pairedBaselineResult": "27 verified, 0 errors (pinned Dafny 4.11.0) — the same REQUIRED properties stated over the ORIGINAL frozen functions are GREEN",
+    "items": [
+      { "id": "m01.drop_reachable_writer", "lemma": "M1_ModeSwitchStillCaused", "semanticClass": "drop reachable writer", "pairedBaseline": "B01_ModeSwitchStillCaused", "mappedExecutedDiscriminator": "actual model mutant M1-DROP_REACHABLE_WRITER (proof-level kill, T1_OperatorCancel)", "classification": "overlaps actual mutant class" },
+      { "id": "m02.drop_reachable_sdk_cause", "lemma": "M2_WorkPlaneCausePreserved", "semanticClass": "drop reachable SDK cause", "pairedBaseline": "B02_WorkPlaneCausePreserved", "mappedExecutedDiscriminator": "actual model mutant M2-DROP_REACHABLE_SDK_CAUSE (proof-level kill, T10_AdmittedTriplePins)", "classification": "overlaps actual mutant class" },
+      { "id": "m03.conflate_causes", "lemma": "M3_ReconnaissanceNotConflated", "semanticClass": "map two independently meaningful causes together", "pairedBaseline": "B03_ReconnaissanceNotConflated", "mappedExecutedDiscriminator": "actual model mutant M3-MAP_TWO_CAUSES_TOGETHER (proof-level kill, T10_AdmittedTriplePins)", "classification": "overlaps actual mutant class" },
+      { "id": "m04.accept_request_only", "lemma": "M4_RequestOnlyStillNoCause", "semanticClass": "accept request-only", "pairedBaseline": "B04_RequestOnlyStillNoCause", "mappedExecutedDiscriminator": "actual model mutant M4-ACCEPT_REQUEST_ONLY (proof-level kill, T3_NotAppliedNoCause)", "classification": "overlaps actual mutant class" },
+      { "id": "m05.accept_wrong_authority", "lemma": "M5_WrongAuthorityRejected", "semanticClass": "accept wrong authority", "pairedBaseline": "B05_WrongAuthorityRejected", "mappedExecutedDiscriminator": "actual model mutant M5-ACCEPT_WRONG_AUTHORITY (proof-level kill, T10_UnadmittedTripleIsSpecificFault)", "classification": "overlaps actual mutant class" },
+      { "id": "m06.accept_foreign_occurrence", "lemma": "M6_ForeignOccurrenceNeverBinds", "semanticClass": "foreign occurrence / stale epoch vs occurrence", "pairedBaseline": "B06_ForeignOccurrenceNeverBinds", "mappedExecutedDiscriminator": "actual model mutant M6-ACCEPT_FOREIGN_OCCURRENCE (proof-level kill, T4_ForeignSessionSameOccurrenceNeverBinds) + executable kill E6-LATEST_NOT_EXPECTED_IDENTITY (A1-02/A1-03/A1-05)", "classification": "overlaps actual mutant class + executable-level closure" },
+      { "id": "m07.accept_foreign_owner", "lemma": "M7_ForeignOwnerNeverBinds", "semanticClass": "foreign owner", "pairedBaseline": "B07_ForeignOwnerNeverBinds", "mappedExecutedDiscriminator": "actual model mutant M6-ACCEPT_FOREIGN_OCCURRENCE (proof-level kill) + executable kill E6 (A1-03-acq-foreign-session-never-binds)", "classification": "overlaps actual mutant class + executable-level closure" },
+      { "id": "m08.use_latest_not_expected", "lemma": "M8_LatestIsNotIdentity", "semanticClass": "latest vs independent identity", "pairedBaseline": "B08_LatestIsNotIdentity", "mappedExecutedDiscriminator": "executable kill E6-LATEST_NOT_EXPECTED_IDENTITY (A1-02/03/04/05) plus its own executed adverse rejection", "classification": "class closed by executed adverse control + executable-level kill" },
+      { "id": "m09.duplicate_as_new", "lemma": "M9_TwoMatchesStillAmbiguous", "semanticClass": "duplicate / ambiguous retained evidence", "pairedBaseline": "B09_TwoMatchesStillAmbiguous", "mappedExecutedDiscriminator": "actual model mutant M7-TREAT_DUPLICATE_AS_NEW (proof-level kill, T4_TwoMatchesAmbiguous) + executable kill E6 (A1-04)", "classification": "overlaps actual mutant class + executable-level closure" },
+      { "id": "m10.foreign_as_duplicate", "lemma": "M10_ForeignNeverBinds", "semanticClass": "foreign as duplicate (zero matches reported ambiguous)", "pairedBaseline": "B10_ForeignNeverBinds", "mappedExecutedDiscriminator": "its own executed adverse rejection; zero-match vs ambiguous discrimination also exercised at executable level by E6 (A1-02/A1-03)", "classification": "class closed by executed adverse control" },
+      { "id": "m11.copy_previous_pause", "lemma": "M11_MissingOccurrenceIsSpecificFault", "semanticClass": "copy previous reason", "pairedBaseline": "B11_MissingOccurrenceIsSpecificFault", "mappedExecutedDiscriminator": "executable kill E2-COPY_PREVIOUS_REASON (W4-29-rt-identity-missing, A1-06-acq-no-expected-occurrence) plus its own executed adverse rejection", "classification": "class closed by executed adverse control + executable-level kill" },
+      { "id": "m12.missing_reason_on_valid_commit", "lemma": "M12_NoResumableWithoutDiagnosis", "semanticClass": "missing reason on valid commit", "pairedBaseline": "B12_NoResumableWithoutDiagnosis", "mappedExecutedDiscriminator": "executable kill E10-RESUMABLE_DROPS_REASON (A4-01-published-resumable-carries)", "classification": "class closed by executed adverse control + executable-level kill; CONSTRUCTED-VOCABULARY control (PublishedPhaseM12 adds ResumableNoDiagnosisM12)" },
+      { "id": "m13.retain_reason_on_non_pause", "lemma": "M13_NonResumableHasNoDiagnosis", "semanticClass": "non-pause clears reason", "pairedBaseline": "B13_NonResumableHasNoDiagnosis", "mappedExecutedDiscriminator": "actual model mutant M9-RETAIN_REASON_ON_NON_PAUSE (proof-level kill, T6_NonResumableHasNoDiagnosis) + executable kill E3-NON_PAUSE_RETAINS_REASON (A4-02)", "classification": "overlaps actual mutant class + executable-level closure" },
+      { "id": "m14.bypass_strict_decoder", "lemma": "M14_UnknownShapeFailsClosed", "semanticClass": "invalid decoder / kernel fault stays atomic fail-closed", "pairedBaseline": "B14_UnknownShapeFailsClosed", "mappedExecutedDiscriminator": "actual model mutant M10-BYPASS_STRICT_DECODER (proof-level kill, T8_UnknownWireShapeIsKernelFailure) + executable kill E5-DECODE_GUESSES_CAUSE (A3-01)", "classification": "overlaps actual mutant class + executable-level closure" },
+      { "id": "m15.generic_fallback", "lemma": "M15_NoGenericFallback", "semanticClass": "generic fallback", "pairedBaseline": "B15_NoGenericFallback", "mappedExecutedDiscriminator": "executable kill E8-GENERIC_FALLBACK_CAUSE (W4-42-unknown-writer)", "classification": "class closed by executed adverse control + executable-level kill; CONSTRUCTED-VOCABULARY control (LooseDiagnosis adds LooseGenericUnavailable)" },
+      { "id": "m16.leak_unbounded_prose", "lemma": "M16_NoUnboundedProse", "semanticClass": "unbounded prose", "pairedBaseline": "B16_NoUnboundedProse", "mappedExecutedDiscriminator": "executable kill E9-DETAIL_PROJECTION_COLLAPSED (W4-16-rt-reconnaissance detail field)", "classification": "class closed by executed adverse control + executable-level kill; CONSTRUCTED-VOCABULARY control (DetailM16 adds UnboundedProseM16(string))" },
+      { "id": "m17.publish_reason_asynchronously", "lemma": "M17_PublicationIsAtomic", "semanticClass": "asynchronous publication (placeholder then patch)", "pairedBaseline": "B17_PublicationIsAtomic", "mappedExecutedDiscriminator": "its own executed adverse rejection; the atomic-commit/consumer side is exercised by the compiled-oracle A4 family and the W1a rendered/real-seam witnesses", "classification": "class closed by executed adverse control (no placeholder constructor exists in the frozen PublishedPhase)" },
+      { "id": "m18.ignore_selector_identity", "lemma": "M18_MismatchIsSpecificFault", "semanticClass": "selector mismatched sequence", "pairedBaseline": "B18_MismatchIsSpecificFault", "mappedExecutedDiscriminator": "actual model mutant M11-IGNORE_SELECTOR_SEQUENCE (proof-level kill, T5_MismatchIsSpecificFault) + executable kill E4-SELECTOR_IDENTITY_IGNORED (A2-02)", "classification": "overlaps actual mutant class + executable-level closure" },
+      { "id": "m19.promote_rejection_to_applied", "lemma": "M19_NotAbortedIsNoCause", "semanticClass": "rejection vs applied stop", "pairedBaseline": "B19_NotAbortedIsNoCause", "mappedExecutedDiscriminator": "executable kill E7-REJECTION_PROMOTED_TO_APPLIED (W4-33-rt-not-aborted-terminal)", "classification": "class closed by executed adverse control + executable-level kill" },
+      { "id": "m20.integrity_fault_permits_recovery", "lemma": "M20_NonResumablePhaseNeverAuthorizes", "semanticClass": "permit recovery action from integrity fault", "pairedBaseline": "B20_NonResumablePhaseNeverAuthorizes", "mappedExecutedDiscriminator": "actual model mutant M12-PERMIT_RECOVERY_FROM_INTEGRITY_FAULT (proof-level kill, T7_DiagnosisCannotChangeRecoveryAuthority)", "classification": "overlaps actual mutant class" },
+      { "id": "m21.collapse_hold_reason", "lemma": "M21_HoldReasonsStayDistinct", "semanticClass": "hold reason collapse", "pairedBaseline": "B21_HoldReasonsStayDistinct", "mappedExecutedDiscriminator": "executable kill E1-HOLD_REASON_COLLAPSE (W4-09-hold-held-obligation) plus its own executed adverse rejection", "classification": "class closed by executed adverse control + executable-level kill" }
+    ]
+  },
+  "proofLevelKills": {
+    "evidenceClass": "PROOF_LEVEL",
+    "actualModelMutants": {
+      "total": 12,
+      "killed": 12,
+      "baselineClean": true,
+      "evidence": ".factory/evidence/ACT-CLINEMM-OPD-02-C1-POST-INTEGRATION-EXECUTABLE-QUALIFICATION-AND-NATIVE-CURRENT-01/w2/mutants12.summary.json"
+    },
+    "note": "the 21 adverse modules are NOT counted here; they are adverse controls whose paired baselines are GREEN"
+  },
+  "executableLevelKills": {
+    "evidenceClass": "EXECUTABLE_LEVEL_COMPILED_ORACLE_KILL",
+    "total": 10,
+    "killed": 10,
+    "baselineClean": true,
+    "baselineRows": 56,
+    "frozenModelBytesUnchanged": true,
+    "evidence": ".factory/evidence/ACT-CLINEMM-OPD-02-C1-POST-INTEGRATION-EXECUTABLE-QUALIFICATION-AND-NATIVE-CURRENT-01/w2/exec-kills.summ.json",
+    "note": "each kill is an actual compiled-oracle row/field mismatch produced by rebuilding a SINGLE-anchor scratch copy of the frozen model with the pinned dafny build --target:js and running it under the pinned Node v22.22.3"
+  },
+  "requiredSemanticClassesClosed": [
+    "drop reachable writer (M1 proof-level)",
+    "drop reachable SDK cause (M2 proof-level)",
+    "map two causes together (M3 proof-level)",
+    "accept request-only (M4 proof-level + E7)",
+    "accept wrong authority (M5 proof-level)",
+    "foreign occurrence (M6 proof-level + E6)",
+    "foreign owner (M6 proof-level + E6)",
+    "latest vs independent identity (adverse m08 + E6)",
+    "duplicate / ambiguous (M7 proof-level + E6)",
+    "foreign as duplicate (adverse m10)",
+    "copy previous reason (adverse m11 + E2)",
+    "missing reason on valid commit (adverse m12 + E10)",
+    "retain reason on non-pause (M9 proof-level + E3)",
+    "bypass strict decoder (M10 proof-level + E5)",
+    "generic fallback (adverse m15 + E8)",
+    "unbounded prose (adverse m16 + E9)",
+    "asynchronous publication (adverse m17)",
+    "ignore selector sequence (M11 proof-level + E4)",
+    "rejection vs applied stop (adverse m19 + E7)",
+    "permit recovery from integrity fault (M12 proof-level)",
+    "hold reason collapse (adverse m21 + E1)"
+  ],
+  "unresolvedSurvivors": [],
+  "silentRetirements": []
+}

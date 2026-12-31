@@ -1,0 +1,23 @@
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+PASS CTL-00-baseline-admitted kind=value dispatch=56 :: admissionFailures=0 refusal=none ok=true
+PASS CTL-R01-missing-row kind=refusal dispatch=0 :: dispatch=0 reasons=ROW_LINE_COUNT:55!=56|ROW_LINE_COUNT:55!=56
+PASS CTL-R02-extra-row kind=refusal dispatch=0 :: dispatch=0 reasons=ROW_LINE_COUNT:57!=56|ORACLE_DUPLICATE_ROW_ID:A4-02-published-terminal-clears|ROW_LINE_COUNT:57!=56|ORACLE_DUPLICATE_ROW_ID:A4-02-published-terminal-clears
+PASS CTL-R03-reordered-rows kind=refusal dispatch=0 :: dispatch=0 reasons=ORACLE_IDS_NOT_EXACT_ORDER
+PASS CTL-R04-duplicate-row-id kind=refusal dispatch=0 :: dispatch=0 reasons=ROW_LINE_COUNT:57!=56|ORACLE_DUPLICATE_ROW_ID:W4-01-controller-cancel|ROW_LINE_COUNT:57!=56|ORACLE_DUPLICATE_ROW_ID:W4-01-controller-cancel
+PASS CTL-R05-malformed-enum kind=refusal dispatch=0 :: dispatch=0 reasons=ORACLE_MALFORMED_ENUM:W4-01-controller-cancel:NOT_A_CLOSED_TOKEN|ORACLE_MALFORMED_ENUM:W4-01-controller-cancel:NOT_A_CLOSED_TOKEN
+PASS CTL-R06-empty-roster kind=refusal dispatch=0 :: dispatch=0 reasons=ROW_LINE_COUNT:0!=56|ORACLE_EMPTY_ROSTER|ROW_LINE_COUNT:0!=56|ORACLE_EMPTY_ROSTER
+PASS CTL-R07-stale-model-digest kind=refusal dispatch=0 :: dispatch=0 reasons=MODEL_DIGEST_DRIFT|MODEL_NOT_FROZEN_ANCHOR|MODEL_DIGEST_DRIFT|MODEL_NOT_FROZEN_ANCHOR
+PASS CTL-R08-roster-digest kind=refusal dispatch=0 :: dispatch=0 reasons=ROSTER_DIGEST_MISMATCH|ROSTER_DIGEST_MISMATCH
+PASS CTL-R09-missing-artifact kind=refusal dispatch=0 :: dispatch=0 reasons=ARTIFACT_ABSENT_OR_UNDIGESTED|ARTIFACT_EMPTY|ARTIFACT_ABSENT_OR_UNDIGESTED|ARTIFACT_EMPTY
+PASS CTL-R10-build-not-clean kind=refusal dispatch=0 :: dispatch=0 reasons=BUILD_NOT_CLEAN:2|BUILD_NOT_CLEAN:2
+PASS CTL-R11-run-not-clean kind=refusal dispatch=0 :: dispatch=0 reasons=RUN_NOT_CLEAN:3|RUN_NOT_CLEAN:3
+PASS CTL-V01-wrong-value-reaches-comparison kind=value dispatch=56 :: admissionFailures=0 dispatch=56 mismatches=W4-01-controller-cancel:bridge,W4-01-controller-cancel:committed
+PASS CTL-V02-additive-wrong-value kind=value dispatch=56 :: admissionFailures=0 dispatch=56 mismatches=A1-01-acq-exact-occurrence-binds:observed
+PASS CTL-J01-valid-receipt-admitted kind=receipt dispatch=56 :: none
+PASS CTL-J02-duplicate-json-key kind=receipt dispatch=0 :: JSON_DUPLICATE_KEY:allPass
+PASS CTL-J03-unknown-field kind=receipt dispatch=0 :: RECEIPT_UNKNOWN_FIELD:forgedPass
+PASS CTL-J04-altered-digest kind=receipt dispatch=0 :: RECEIPT_DIGEST_MISMATCH:artifactSha256
+PASS CTL-J05-wrong-act kind=receipt dispatch=0 :: RECEIPT_WRONG_ACT
+PASS CTL-J06-not-pass kind=receipt dispatch=0 :: RECEIPT_NOT_PASS
+PASS CTL-J07-strict-json-duplicate-discriminator kind=receipt dispatch=0 :: dup=JSON_DUPLICATE_KEY:a ok=accepted
+CONTROLS total=21 passed=21 failed=0

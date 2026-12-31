@@ -1,0 +1,208 @@
+{
+  "actId": "ACT-CLINEMM-OPD-02-C1-POST-INTEGRATION-EXECUTABLE-QUALIFICATION-AND-NATIVE-CURRENT-01",
+  "baselineOracleReceipt": {
+    "harnessPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification/verification/opd02c1.compiled-oracle.harness.dfy",
+    "harnessSha256": "d494a782336b08ea1ce5702ea077f6f0caf24921b443517ceaaa4e8bfd1d60c5",
+    "modelPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification/verification/opd02.pause-authority.dfy",
+    "modelSha256": "7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d",
+    "rosterCount": 56,
+    "rosterSha256": "908d73654975404fdaed892c81724e5b719810d5b46320f37d6c0da35084b7af",
+    "scratchDir": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-984xTC/opd02c1-oracle-vnnPqK",
+    "buildArgv": [
+      "nix",
+      "develop",
+      "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification",
+      "--command",
+      "bash",
+      "-c",
+      "cd '/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-984xTC/opd02c1-oracle-vnnPqK' && export NODE_PATH='/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification/node_modules' && dafny build --target:js '/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification/verification/opd02c1.compiled-oracle.harness.dfy' -o '/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-984xTC/opd02c1-oracle-vnnPqK/harness.js'"
+    ],
+    "buildExit": 0,
+    "buildLogSha256": "27dae75369035a4787e31fab10c133ece6199aa61838a9fec78c965b65b3adec",
+    "artifactPath": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-984xTC/opd02c1-oracle-vnnPqK/harness.js",
+    "artifactSha256": "78ef1fe61b2447a8af8ec27929febff847ac52a13f82dade78c6318d04c28b5b",
+    "artifactSize": 151019,
+    "runArgv": [
+      "nix",
+      "develop",
+      "path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification",
+      "--command",
+      "bash",
+      "-c",
+      "cd '/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-984xTC/opd02c1-oracle-vnnPqK' && export NODE_PATH='/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification/node_modules' && node harness.js"
+    ],
+    "runExit": 0,
+    "stdoutSha256": "37cf1e8ff6f895f7ad8c5a8cab187fdb5ee77ea34472993f7e7c7374267b6673",
+    "rowLineCount": 56
+  },
+  "results": [
+    {
+      "id": "CTL-00-baseline-admitted",
+      "kind": "value",
+      "expectedCondition": "admission clean, dispatch=56, ALL_PASS",
+      "observed": "admissionFailures=0 refusal=none ok=true",
+      "dispatch": 56,
+      "pass": true
+    },
+    {
+      "id": "CTL-R01-missing-row",
+      "kind": "refusal",
+      "expectedCondition": "dispatch=0, row count refused",
+      "observed": "dispatch=0 reasons=ROW_LINE_COUNT:55!=56|ROW_LINE_COUNT:55!=56",
+      "dispatch": 0,
+      "pass": true
+    },
+    {
+      "id": "CTL-R02-extra-row",
+      "kind": "refusal",
+      "expectedCondition": "dispatch=0, extra row refused",
+      "observed": "dispatch=0 reasons=ROW_LINE_COUNT:57!=56|ORACLE_DUPLICATE_ROW_ID:A4-02-published-terminal-clears|ROW_LINE_COUNT:57!=56|ORACLE_DUPLICATE_ROW_ID:A4-02-published-terminal-clears",
+      "dispatch": 0,
+      "pass": true
+    },
+    {
+      "id": "CTL-R03-reordered-rows",
+      "kind": "refusal",
+      "expectedCondition": "dispatch=0, order refused",
+      "observed": "dispatch=0 reasons=ORACLE_IDS_NOT_EXACT_ORDER",
+      "dispatch": 0,
+      "pass": true
+    },
+    {
+      "id": "CTL-R04-duplicate-row-id",
+      "kind": "refusal",
+      "expectedCondition": "dispatch=0, duplicate id refused",
+      "observed": "dispatch=0 reasons=ROW_LINE_COUNT:57!=56|ORACLE_DUPLICATE_ROW_ID:W4-01-controller-cancel|ROW_LINE_COUNT:57!=56|ORACLE_DUPLICATE_ROW_ID:W4-01-controller-cancel",
+      "dispatch": 0,
+      "pass": true
+    },
+    {
+      "id": "CTL-R05-malformed-enum",
+      "kind": "refusal",
+      "expectedCondition": "dispatch=0, closed-enum refused",
+      "observed": "dispatch=0 reasons=ORACLE_MALFORMED_ENUM:W4-01-controller-cancel:NOT_A_CLOSED_TOKEN|ORACLE_MALFORMED_ENUM:W4-01-controller-cancel:NOT_A_CLOSED_TOKEN",
+      "dispatch": 0,
+      "pass": true
+    },
+    {
+      "id": "CTL-R06-empty-roster",
+      "kind": "refusal",
+      "expectedCondition": "dispatch=0, empty roster refused",
+      "observed": "dispatch=0 reasons=ROW_LINE_COUNT:0!=56|ORACLE_EMPTY_ROSTER|ROW_LINE_COUNT:0!=56|ORACLE_EMPTY_ROSTER",
+      "dispatch": 0,
+      "pass": true
+    },
+    {
+      "id": "CTL-R07-stale-model-digest",
+      "kind": "refusal",
+      "expectedCondition": "dispatch=0, model anchor refused",
+      "observed": "dispatch=0 reasons=MODEL_DIGEST_DRIFT|MODEL_NOT_FROZEN_ANCHOR|MODEL_DIGEST_DRIFT|MODEL_NOT_FROZEN_ANCHOR",
+      "dispatch": 0,
+      "pass": true
+    },
+    {
+      "id": "CTL-R08-roster-digest",
+      "kind": "refusal",
+      "expectedCondition": "dispatch=0, roster digest refused",
+      "observed": "dispatch=0 reasons=ROSTER_DIGEST_MISMATCH|ROSTER_DIGEST_MISMATCH",
+      "dispatch": 0,
+      "pass": true
+    },
+    {
+      "id": "CTL-R09-missing-artifact",
+      "kind": "refusal",
+      "expectedCondition": "dispatch=0, artifact refused",
+      "observed": "dispatch=0 reasons=ARTIFACT_ABSENT_OR_UNDIGESTED|ARTIFACT_EMPTY|ARTIFACT_ABSENT_OR_UNDIGESTED|ARTIFACT_EMPTY",
+      "dispatch": 0,
+      "pass": true
+    },
+    {
+      "id": "CTL-R10-build-not-clean",
+      "kind": "refusal",
+      "expectedCondition": "dispatch=0, build exit refused",
+      "observed": "dispatch=0 reasons=BUILD_NOT_CLEAN:2|BUILD_NOT_CLEAN:2",
+      "dispatch": 0,
+      "pass": true
+    },
+    {
+      "id": "CTL-R11-run-not-clean",
+      "kind": "refusal",
+      "expectedCondition": "dispatch=0, run exit refused",
+      "observed": "dispatch=0 reasons=RUN_NOT_CLEAN:3|RUN_NOT_CLEAN:3",
+      "dispatch": 0,
+      "pass": true
+    },
+    {
+      "id": "CTL-V01-wrong-value-reaches-comparison",
+      "kind": "value",
+      "expectedCondition": "admission clean, dispatch=56, exact mismatch W4-01 bridge+committed",
+      "observed": "admissionFailures=0 dispatch=56 mismatches=W4-01-controller-cancel:bridge,W4-01-controller-cancel:committed",
+      "dispatch": 56,
+      "pass": true
+    },
+    {
+      "id": "CTL-V02-additive-wrong-value",
+      "kind": "value",
+      "expectedCondition": "admission clean, dispatch=56, exact mismatch A1-01 observed",
+      "observed": "admissionFailures=0 dispatch=56 mismatches=A1-01-acq-exact-occurrence-binds:observed",
+      "dispatch": 56,
+      "pass": true
+    },
+    {
+      "id": "CTL-J01-valid-receipt-admitted",
+      "kind": "receipt",
+      "expectedCondition": "no receipt admission failure",
+      "observed": "none",
+      "dispatch": 56,
+      "pass": true
+    },
+    {
+      "id": "CTL-J02-duplicate-json-key",
+      "kind": "receipt",
+      "expectedCondition": "JSON_DUPLICATE_KEY refused",
+      "observed": "JSON_DUPLICATE_KEY:allPass",
+      "dispatch": 0,
+      "pass": true
+    },
+    {
+      "id": "CTL-J03-unknown-field",
+      "kind": "receipt",
+      "expectedCondition": "RECEIPT_UNKNOWN_FIELD refused",
+      "observed": "RECEIPT_UNKNOWN_FIELD:forgedPass",
+      "dispatch": 0,
+      "pass": true
+    },
+    {
+      "id": "CTL-J04-altered-digest",
+      "kind": "receipt",
+      "expectedCondition": "RECEIPT_DIGEST_MISMATCH refused",
+      "observed": "RECEIPT_DIGEST_MISMATCH:artifactSha256",
+      "dispatch": 0,
+      "pass": true
+    },
+    {
+      "id": "CTL-J05-wrong-act",
+      "kind": "receipt",
+      "expectedCondition": "RECEIPT_WRONG_ACT refused",
+      "observed": "RECEIPT_WRONG_ACT",
+      "dispatch": 0,
+      "pass": true
+    },
+    {
+      "id": "CTL-J06-not-pass",
+      "kind": "receipt",
+      "expectedCondition": "RECEIPT_NOT_PASS refused",
+      "observed": "RECEIPT_NOT_PASS",
+      "dispatch": 0,
+      "pass": true
+    },
+    {
+      "id": "CTL-J07-strict-json-duplicate-discriminator",
+      "kind": "receipt",
+      "expectedCondition": "duplicate key refused, distinct keys accepted",
+      "observed": "dup=JSON_DUPLICATE_KEY:a ok=accepted",
+      "dispatch": 0,
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+-rw-r--r-- 1 chistyakov staff  306845 Dec 31 15:19 sdk/packages/agents/dist/index.js
+-rw-r--r-- 1 chistyakov staff 1683025 Dec 31 15:19 sdk/packages/core/dist/index.js
+-rw-r--r-- 1 chistyakov staff  303607 Dec 31 15:19 sdk/packages/shared/dist/index.js
+93daf09e89e6332530bc9af24583941369205c8510c1d0ef66b96dd4e375cfc3  sdk/packages/core/dist/index.js
+2a2ad8a6f0565a54ba17b6dca1b42c7271b493eab5bfa10734de8ec766bc1254  sdk/packages/agents/dist/index.js
+6e54f863b9347dac98e4e27c72afef57e493736f10cd9518bbf233ac6dbd871f  sdk/packages/shared/dist/index.js

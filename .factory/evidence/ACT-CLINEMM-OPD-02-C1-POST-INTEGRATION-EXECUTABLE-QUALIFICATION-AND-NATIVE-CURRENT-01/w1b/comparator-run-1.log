@@ -1,0 +1,8 @@
+oracle_scratch=/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-F8Tlzu/opd02c1-oracle-2kbvfe
+oracle_artifact_sha256=122286ac61204d6463503e15a1b11baa24b87aa41a51d47f547256e840822219 size=136554
+model_sha256=7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d harness_sha256=8c3fadebff66e912b23b485397255a91a7bac8e919a1dc7d3b6bad98a139316e
+admission_failures=1 refusal_reasons=ROW_LINE_COUNT:0!=42
+dispatch=0
+TOTAL rows required=0 executed=0 compared=0 passed=0
+TOTAL fields compared=0 passed=0 mismatches=0
+ALL_PASS=false

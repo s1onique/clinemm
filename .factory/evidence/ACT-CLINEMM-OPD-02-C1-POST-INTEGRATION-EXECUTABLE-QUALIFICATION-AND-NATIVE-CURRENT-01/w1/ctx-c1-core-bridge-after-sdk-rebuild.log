@@ -1,0 +1,13 @@
+(node:23706) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/core
+
+ ✓ src/runtime/orchestration/runtime-event-adapter.ctx01-c1-bridge.test.ts (5 tests) 3842ms
+     ✓ R08: AgentRuntime.updateUsage carries requestOccupancy verbatim and stamps modelId + occurrenceId  3833ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  21:22:37
+   Duration  5.70s (transform 4.25s, setup 0ms, import 1.71s, tests 3.84s, environment 0ms)
+
