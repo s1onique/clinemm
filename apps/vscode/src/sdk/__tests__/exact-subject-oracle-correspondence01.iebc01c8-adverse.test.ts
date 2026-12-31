@@ -99,7 +99,10 @@ function f04e(
 	]
 }
 
-const present = (v: boolean): string => (v ? "true" : "false")
+// The executable seam types `retainedQuotaExact` as OPTIONAL. A missing value
+// is NOT evidence of `false` — it renders its own marker so no unwitnessed
+// state is silently normalised into a boolean observation.
+const present = (v: boolean | undefined): string => (v === undefined ? "undefined" : v ? "true" : "false")
 
 describe("IEBC-01-C8 W3 — production adverse variants P-M06a/b/c (isolated scratch copies)", () => {
 	it("each adverse mutant produces a false exact receipt that the compiled oracle rejects", async () => {

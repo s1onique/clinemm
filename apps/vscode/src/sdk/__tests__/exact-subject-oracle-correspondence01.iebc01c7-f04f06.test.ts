@@ -230,7 +230,7 @@ describe("IEBC-01-C7 W2 — F05-reconcile-immutable REAL-SEAM binding", () => {
 			const context = { globalStorageUri: { fsPath: dir } }
 
 			// A REAL artifact captured under the 8 MiB policy (captured provenance = 8 MiB).
-			const captured = incidentWithPayload(1000, "sealed-subject") as Record<string, unknown>
+			const captured = incidentWithPayload(1000, "sealed-subject") as unknown as Record<string, unknown>
 			captured.budgetProvenance = incidentBudgetProvenance(eight)
 			await persistAutomaticIncident(context, captured as never, undefined, eight)
 

@@ -120,23 +120,24 @@ test("IEBC01_C9 — frozen rosters are exact and never output-derived", () => {
 });
 
 test("IEBC01_C9 — the strict comparator rejects missing, extra, malformed and wrong rows", () => {
-	const full = new Map<string, string>(
-		IEBC01_C9_X_ROSTER_KEYS.map((k) => [k, `row:${k}`] as const),
-	);
+	const full = IEBC01_C9_X_ROSTER_KEYS.map((k) => ({
+		key: k,
+		decision: `row:${k}`,
+	}));
 	expect(compareIebc01C9Roster(full, full).ok).toBe(true);
-	expect(compareIebc01C9Roster(new Map([...full].slice(1)), full).ok).toBe(false);
+	expect(compareIebc01C9Roster(full.slice(1), full).ok).toBe(false);
 	expect(
-		compareIebc01C9Roster(new Map([...full, ["F99-extra", "x"]]), full).ok,
+		compareIebc01C9Roster([...full, { key: "F99-extra", decision: "x" }], full).ok,
 	).toBe(false);
 	expect(
 		compareIebc01C9Roster(
-			new Map([...full].map(([k, v]) => [k, k === "F01-absent" ? "x" : v])),
+			full.map((r) => (r.key === "F01-absent" ? { key: r.key, decision: "x" } : r)),
 			full,
 		).ok,
 	).toBe(false);
 	expect(
 		compareIebc01C9Roster(
-			new Map([...full].map(([k, v]) => [k, k === "F01-absent" ? "  " : v])),
+			full.map((r) => (r.key === "F01-absent" ? { key: r.key, decision: "  " } : r)),
 			full,
 		).ok,
 	).toBe(false);

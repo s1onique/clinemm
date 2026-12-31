@@ -198,7 +198,9 @@ export const IEBC01_C9_EXPECTED_EXECUTION_COUNTS: Readonly<
 	Q: IEBC01_C9_Q_SUITE_ROSTER.length,
 	F: 6,
 	M: 1,
-	X: 1 + 1 + IEBC01_C9_X_ROSTER_SIZE + 1,
+	// Exactly the real X children: ONE compiled-oracle build plus ONE oracle
+	// execution per frozen key. The comparator and the negative controls are
+	// in-process and never spawn a child, so they add no command.
 	X: 1 + IEBC01_C9_X_ROSTER_SIZE,
 	ADVERSE: 1,
 };
@@ -888,16 +890,216 @@ export interface Iebc01C9AuditSummary {
 }
 
 /**
- * Parse the pinned `dafny audit` output. The audit reports, per target, its
- * findings; zero findings requires an explicit reported count of 0.
+ * THE SINGLE STRICT AUDIT PARSER for the real pinned Dafny auditor output.
+ *
+ * An actual `dafny audit <target>` run of Dafny 4.11.0 emits exactly one line
+ * of the form `Dafny auditor completed with N findings`. Zero findings therefore
+ * requires that explicit reported count — a missing, ambiguous or contradictory
+ * summary yields `findings: null`, and a positive count is surfaced verbatim so
+ * the caller refuses it.
  */
 export function parseIebc01C9AuditSummary(log: string): Iebc01C9AuditSummary {
 	const clean = stripAnsi(log);
-	const findingsMatch = /AUDIT\|findings=(\d+)\s*$/m.exec(clean);
+	const matches = [
+		...clean.matchAll(/Dafny auditor completed with (\d+) findings?\.?/g),
+	];
+	const distinct = new Set(matches.map((m) => Number(m[1])));
+	if (distinct.size !== 1) return { findings: null, targets: {} };
+	return { findings: [...distinct][0]!, targets: {} };
+}
+
+/** One parsed per-variant record from the REAL committed mutant campaign runner. */
+export interface Iebc01C9MutantRecord {
+	readonly variant: string;
+	readonly target: string | null;
+	readonly mutantSha256: string | null;
+	readonly expectedProperty: string | null;
+	readonly exit: number | null;
+	readonly errorCount: number | null;
+	readonly nonSemantic: string | null;
+	readonly namesProperty: string | null;
+	readonly result: string | null;
+	readonly diagnostics: readonly string[];
+}
+
+export interface Iebc01C9MutantCampaignParse {
+	readonly records: readonly Iebc01C9MutantRecord[];
+	readonly baselineExit: number | null;
+	readonly baselineSummary: string | null;
+	readonly baselineVerdict: string | null;
+	readonly restoredExit: number | null;
+	readonly restoredSummary: string | null;
+	readonly restoredVerdict: string | null;
+	readonly restoredC3Exit: number | null;
+	readonly restoredC3Summary: string | null;
+	readonly baselineC3Exit: number | null;
+	readonly baselineC3Summary: string | null;
+	readonly canonicalUnchanged: string | null;
+	readonly killedCount: string | null;
+	readonly survivors: string | null;
+	readonly campaignVerdict: string | null;
+	readonly declaredMutantCount: number | null;
+	readonly errors: readonly string[];
+}
+
+/** Read ONE `IEBC01C6_<TOKEN>=<value>` field, refusing absent/ambiguous fields. */
+function mutantField(
+	lines: readonly string[],
+	token: string,
+	errors: string[],
+): string | null {
+	const prefix = `IEBC01C6_${token}=`;
+	const hits = lines.filter((l) => l.startsWith(prefix));
+	if (hits.length === 0) {
+		errors.push(`MUTANT_FIELD_ABSENT:${token}`);
+		return null;
+	}
+	if (hits.length > 1) {
+		errors.push(`MUTANT_FIELD_AMBIGUOUS:${token}:${hits.length}`);
+		return null;
+	}
+	return (hits[0] as string).slice(prefix.length);
+}
+
+function mutantCount(raw: string | null): number | null {
+	return raw !== null && /^-?\d+$/.test(raw) ? Number(raw) : null;
+}
+
+/**
+ * THE SINGLE STRICT MUTATION-CAMPAIGN PARSER over the REAL runner framing.
+ *
+ * It never searches for a `killed` substring: the per-variant `RESULT` must be
+ * exactly `KILLED`, `NON_SEMANTIC` exactly `NO`, `NAMES_PROPERTY` exactly `YES`,
+ * `EXIT` a nonzero integer and `ERROR_COUNT` a positive integer, and each frozen
+ * variant must appear EXACTLY once with no surplus or missing variant.
+ * Baseline/restored/canonical conservation and the campaign-level killed,
+ * survivors and verdict lines are read with the same strict field discipline.
+ */
+export function parseIebc01C9MutantCampaign(
+	log: string,
+): Iebc01C9MutantCampaignParse {
+	const clean = stripAnsi(log);
+	const lines = clean
+		.split("\n")
+		.map((l) => l.trim())
+		.filter((l) => l.startsWith("IEBC01C6_"));
+	const errors: string[] = [];
+
+	const declaredRaw = mutantField(lines, "MUTANT_COUNT", errors);
+	const declaredMutantCount =
+		declaredRaw !== null && /^\d+$/.test(declaredRaw) ? Number(declaredRaw) : null;
+
+	const records: Iebc01C9MutantRecord[] = [];
+	for (const variant of IEBC01_C9_MUTANT_VARIANTS) {
+		const resultHits = lines.filter((l) =>
+			l.startsWith(`IEBC01C6_${variant}_RESULT=`),
+		);
+		if (resultHits.length === 0) {
+			errors.push(`MUTANT_RECORD_ABSENT:${variant}`);
+			continue;
+		}
+		if (resultHits.length > 1) {
+			errors.push(`MUTANT_RECORD_DUPLICATE:${variant}`);
+			continue;
+		}
+		const get = (token: string) => mutantField(lines, `${variant}_${token}`, errors);
+		records.push({
+			variant,
+			target: get("TARGET"),
+			mutantSha256: get("MUTANT_SHA256"),
+			expectedProperty: get("EXPECTED_PROPERTY"),
+			exit: mutantCount(get("EXIT")),
+			errorCount: mutantCount(get("ERROR_COUNT")),
+			nonSemantic: get("NON_SEMANTIC"),
+			namesProperty: get("NAMES_PROPERTY"),
+			result: (resultHits[0] as string).slice(
+				`IEBC01C6_${variant}_RESULT=`.length,
+			),
+			diagnostics: lines
+				.filter((l) => l.startsWith(`IEBC01C6_${variant}_DIAGNOSTIC=`))
+				.map((l) => l.slice(`IEBC01C6_${variant}_DIAGNOSTIC=`.length)),
+		});
+	}
+
+	// A per-variant RESULT record OUTSIDE the frozen 19 is a surplus and is
+	// refused: the frozen variant set is exact, never open-ended.
+	const frozenVariants = new Set<string>(IEBC01_C9_MUTANT_VARIANTS);
+	for (const line of lines) {
+		const m = /^IEBC01C6_(.+)_RESULT=/.exec(line);
+		if (m === null) continue;
+		const variant = m[1] as string;
+		if (!frozenVariants.has(variant)) {
+			errors.push(`MUTANT_SURPLUS_RECORD:${variant}`);
+		}
+	}
+
+	// A declared id OUTSIDE the frozen 19 is a surplus and is refused.
+	const declaredIdsLines = lines.filter((l) =>
+		l.startsWith("IEBC01C6_MUTANT_IDS="),
+	);
+	if (declaredIdsLines.length !== 1) {
+		errors.push("MUTANT_IDS_LINE_ABSENT_OR_AMBIGUOUS");
+	} else {
+		const declaredIds = (declaredIdsLines[0] as string)
+			.slice("IEBC01C6_MUTANT_IDS=".length)
+			.split(",")
+			.filter((s) => s.length > 0);
+		const declaredSet = new Set(declaredIds);
+		for (const id of declaredSet) {
+			if (!(IEBC01_C9_MUTANT_VARIANTS as readonly string[]).includes(id)) {
+				errors.push(`MUTANT_SURPLUS_VARIANT:${id}`);
+			}
+		}
+		for (const variant of IEBC01_C9_MUTANT_VARIANTS) {
+			if (!declaredSet.has(variant)) {
+				errors.push(`MUTANT_UNDECLARED_VARIANT:${variant}`);
+			}
+		}
+		if (declaredSet.size !== IEBC01_C9_MUTANT_VARIANTS.length) {
+			errors.push(`MUTANT_DECLARED_SET_SIZE:${declaredSet.size}`);
+		}
+	}
+	if (declaredMutantCount !== IEBC01_C9_MUTANT_VARIANT_COUNT) {
+		errors.push(`MUTANT_DECLARED_COUNT:${String(declaredRaw)}`);
+	}
+
 	return {
-		findings: findingsMatch === null ? null : Number(findingsMatch[1]),
-		targets: {},
+		records,
+		baselineExit: mutantCount(mutantField(lines, "BASELINE_EXIT", errors)),
+		baselineSummary: mutantField(lines, "BASELINE_SUMMARY", errors),
+		baselineVerdict: mutantField(lines, "BASELINE_VERDICT", errors),
+		restoredExit: mutantCount(mutantField(lines, "RESTORED_EXIT", errors)),
+		restoredSummary: mutantField(lines, "RESTORED_SUMMARY", errors),
+		restoredVerdict: mutantField(lines, "RESTORED_VERDICT", errors),
+		restoredC3Exit: mutantCount(mutantField(lines, "RESTORED_C3_EXIT", errors)),
+		restoredC3Summary: mutantField(lines, "RESTORED_C3_SUMMARY", errors),
+		baselineC3Exit: mutantCount(mutantField(lines, "BASELINE_C3_EXIT", errors)),
+		baselineC3Summary: mutantField(lines, "BASELINE_C3_SUMMARY", errors),
+		canonicalUnchanged: mutantField(lines, "CANONICAL_UNCHANGED", errors),
+		killedCount: mutantField(lines, "KILLED_COUNT", errors),
+		survivors: mutantField(lines, "SURVIVORS", errors),
+		campaignVerdict: mutantField(lines, "CAMPAIGN_VERDICT", errors),
+		declaredMutantCount,
+		errors,
 	};
+}
+
+/**
+ * Derive the strict semantic kill verdict of ONE parsed variant record: only a
+ * nonzero verifier exit with a positive property-specific error count, a
+ * semantic failure (NON_SEMANTIC=NO), the intended property actually named
+ * (NAMES_PROPERTY=YES) and RESULT exactly KILLED counts.
+ */
+export function iebc01C9MutantIsKilled(record: Iebc01C9MutantRecord): boolean {
+	return (
+		record.result === "KILLED" &&
+		record.exit !== null &&
+		record.exit !== 0 &&
+		record.errorCount !== null &&
+		record.errorCount > 0 &&
+		record.nonSemantic === "NO" &&
+		record.namesProperty === "YES"
+	);
 }
 
 export interface Iebc01C9VitestSummary {
@@ -1041,9 +1243,8 @@ const F_ADAPTER: PhaseAdapter = (ctx) => {
 		writeArtifact(ctx, "F", "audit.log", `${auditRun.stdout}${auditRun.stderr}`),
 	);
 	const auditLog = stripAnsi(`${auditRun.stdout}${auditRun.stderr}`);
-	const auditFindingsMatch = /(\d+) potential issue/.exec(auditLog);
-	const auditFindings =
-		auditFindingsMatch === null ? null : Number(auditFindingsMatch[1]);
+	const auditParse = parseIebc01C9AuditSummary(auditLog);
+	const auditFindings = auditParse.findings;
 	if (auditRun.exit !== 0) failures.push(`AUDIT_EXIT:${String(auditRun.exit)}`);
 	if (auditFindings === null) failures.push("AUDIT_FINDINGS_NOT_REPORTED");
 	else if (auditFindings !== 0) failures.push(`AUDIT_FINDINGS:${auditFindings}`);
@@ -1113,22 +1314,50 @@ const M_ADAPTER: PhaseAdapter = (ctx) => {
 	);
 	const log = stripAnsi(`${run.stdout}${run.stderr}`);
 
+	const parsed = parseIebc01C9MutantCampaign(log);
+	for (const error of parsed.errors) failures.push(`MUTANT_PARSE:${error}`);
 	const killedVariants = new Set<string>();
-	for (const variant of IEBC01_C9_MUTANT_VARIANTS) {
-		const line = new RegExp(`^${variant}\\|([a-zA-Z_]+)\\|`, "m").exec(log);
-		if (line === null) {
-			failures.push(`MUTANT_RESULT_ABSENT:${variant}`);
-			continue;
-		}
-		if (/killed/i.test(line[1]!)) killedVariants.add(variant);
-		else failures.push(`MUTANT_NOT_KILLED:${variant}:${line[1]}`);
+	for (const record of parsed.records) {
+		if (iebc01C9MutantIsKilled(record)) killedVariants.add(record.variant);
+		else failures.push(`MUTANT_NOT_KILLED:${record.variant}:${String(record.result)}`);
 	}
-	const baselineLine = /baseline[^\n]*(PASS|FAIL|clean|dirty)/i.exec(log);
+	if (parsed.baselineExit !== 0 || parsed.baselineVerdict !== "PASS") {
+		failures.push(
+			`MUTANT_BASELINE_NOT_PASS:${String(parsed.baselineExit)}:${String(parsed.baselineVerdict)}`,
+		);
+	}
+	if (parsed.baselineC3Exit !== 0) {
+		failures.push(`MUTANT_BASELINE_C3_NOT_PASS:${String(parsed.baselineC3Exit)}`);
+	}
+	if (parsed.restoredExit !== 0 || parsed.restoredVerdict !== "PASS") {
+		failures.push(
+			`MUTANT_RESTORED_NOT_PASS:${String(parsed.restoredExit)}:${String(parsed.restoredVerdict)}`,
+		);
+	}
+	if (parsed.restoredC3Exit !== 0) {
+		failures.push(`MUTANT_RESTORED_C3_NOT_PASS:${String(parsed.restoredC3Exit)}`);
+	}
+	if (parsed.canonicalUnchanged !== "YES") {
+		failures.push(`MUTANT_CANONICAL_CHANGED:${String(parsed.canonicalUnchanged)}`);
+	}
+	if (parsed.killedCount !== `${IEBC01_C9_MUTANT_VARIANT_COUNT}/${IEBC01_C9_MUTANT_VARIANT_COUNT}`) {
+		failures.push(`MUTANT_KILLED_COUNT_LINE:${String(parsed.killedCount)}`);
+	}
+	if (parsed.survivors !== "NONE") {
+		failures.push(`MUTANT_SURVIVORS:${String(parsed.survivors)}`);
+	}
+	if (parsed.campaignVerdict !== "PASS") {
+		failures.push(`MUTANT_CAMPAIGN_VERDICT:${String(parsed.campaignVerdict)}`);
+	}
 	const actual = {
 		declaredVariants: IEBC01_C9_MUTANT_VARIANTS.length,
 		killed: killedVariants.size,
 		survivors: IEBC01_C9_MUTANT_VARIANTS.length - killedVariants.size,
-		baseline: baselineLine === null ? null : baselineLine[1],
+		baseline: parsed.baselineVerdict,
+		restored: parsed.restoredVerdict,
+		canonicalUnchanged: parsed.canonicalUnchanged,
+		killedCount: parsed.killedCount,
+		campaignVerdict: parsed.campaignVerdict,
 	};
 	if (run.exit !== 0) failures.push(`MUTANTS_EXIT:${String(run.exit)}`);
 	if (killedVariants.size !== IEBC01_C9_MUTANT_VARIANT_COUNT) {
@@ -1150,23 +1379,78 @@ const M_ADAPTER: PhaseAdapter = (ctx) => {
 };
 
 /**
- * THE STRICT COMPARATOR (one authority for the roster and every negative): the
- * oracle stream and the producer stream must have EXACTLY the frozen 27-key
- * roster, exactly once each, and byte-identical normalized decisions. Missing,
- * extra, duplicate, oracle-only and malformed rows are failures.
+ * One raw, lossless correspondence observation. The raw SEQUENCE — not a Map —
+ * is the authority: a Map silently collapses a duplicate key before the
+ * comparator could see it, which is exactly the R01 integrity defect.
+ */
+export interface Iebc01C9RawObservation {
+	readonly key: string;
+	readonly decision: string;
+}
+
+export interface Iebc01C9RosterComparison {
+	readonly ok: boolean;
+	readonly errors: readonly string[];
+	readonly compared: number;
+	readonly oracleRawRows: number;
+	readonly producerRawRows: number;
+}
+
+/**
+ * Index one raw stream with EXPLICIT key uniqueness: duplicate, malformed and
+ * empty rows are rejected BEFORE the sequence is converted to an index. A
+ * duplicate is never silently collapsed and never silently dropped.
+ */
+function indexRawObservationStream(
+	stream: readonly Iebc01C9RawObservation[],
+	tag: "ORACLE" | "PRODUCER",
+	errors: string[],
+): Map<string, string> {
+	const index = new Map<string, string>();
+	const expected = new Set<string>(IEBC01_C9_X_ROSTER_KEYS);
+	if (!Array.isArray(stream)) {
+		errors.push(`${tag}_STREAM_NOT_A_SEQUENCE`);
+		return index;
+	}
+	for (const row of stream) {
+		const key = row?.key;
+		const decision = row?.decision;
+		if (typeof key !== "string" || key.length === 0) {
+			errors.push(`${tag}_RAW_ROW_MALFORMED_KEY`);
+			continue;
+		}
+		if (typeof decision !== "string" || decision.trim().length === 0) {
+			errors.push(`${tag}_RAW_ROW_MALFORMED_DECISION:${key}`);
+			continue;
+		}
+		if (index.has(key)) {
+			errors.push(`DUPLICATE_${tag}_ROW:${key}`);
+			continue;
+		}
+		if (!expected.has(key)) errors.push(`EXTRA_${tag}_ROW:${key}`);
+		index.set(key, decision);
+	}
+	if (stream.length !== IEBC01_C9_X_ROSTER_SIZE) {
+		errors.push(`${tag}_RAW_ROW_COUNT:${stream.length}`);
+	}
+	return index;
+}
+
+/**
+ * THE STRICT COMPARATOR (one authority for the roster and every negative): BOTH
+ * raw streams must carry EXACTLY the frozen 27-key roster, each key exactly
+ * once, with no duplicate, extra, missing, oracle-only or malformed row, and
+ * byte-identical decisions. Key uniqueness and cardinality are checked on the
+ * raw sequence BEFORE either stream is indexed.
  */
 export function compareIebc01C9Roster(
-	oracle: ReadonlyMap<string, string>,
-	producer: ReadonlyMap<string, string>,
-): { readonly ok: boolean; readonly errors: readonly string[] } {
+	oracleRaw: readonly Iebc01C9RawObservation[],
+	producerRaw: readonly Iebc01C9RawObservation[],
+): Iebc01C9RosterComparison {
 	const errors: string[] = [];
+	const oracle = indexRawObservationStream(oracleRaw, "ORACLE", errors);
+	const producer = indexRawObservationStream(producerRaw, "PRODUCER", errors);
 	const expected = new Set<string>(IEBC01_C9_X_ROSTER_KEYS);
-	if (oracle.size !== IEBC01_C9_X_ROSTER_SIZE) {
-		errors.push(`ORACLE_ROW_COUNT:${oracle.size}`);
-	}
-	if (producer.size !== IEBC01_C9_X_ROSTER_SIZE) {
-		errors.push(`PRODUCER_ROW_COUNT:${producer.size}`);
-	}
 	let compared = 0;
 	for (const key of expected) {
 		const o = oracle.get(key);
@@ -1179,38 +1463,81 @@ export function compareIebc01C9Roster(
 			errors.push(`MISSING_PRODUCER_ROW:${key}`);
 			continue;
 		}
-		if (o.trim().length === 0 || p.trim().length === 0) {
-			errors.push(`MALFORMED_ROW:${key}`);
-			continue;
-		}
 		compared += 1;
 		if (o !== p) errors.push(`DISAGREEMENT:${key}:oracle=${o}:producer=${p}`);
-	}
-	for (const key of oracle.keys()) {
-		if (!expected.has(key)) errors.push(`EXTRA_ORACLE_ROW:${key}`);
-	}
-	for (const key of producer.keys()) {
-		if (!expected.has(key)) errors.push(`EXTRA_PRODUCER_ROW:${key}`);
 	}
 	if (compared !== IEBC01_C9_X_ROSTER_SIZE) {
 		errors.push(`COMPARED:${compared}/${IEBC01_C9_X_ROSTER_SIZE}`);
 	}
-	return { ok: errors.length === 0, errors };
+	return {
+		ok: errors.length === 0,
+		errors,
+		compared,
+		oracleRawRows: Array.isArray(oracleRaw) ? oracleRaw.length : 0,
+		producerRawRows: Array.isArray(producerRaw) ? producerRaw.length : 0,
+	};
+}
+
+/**
+ * Oracle argv per frozen key, read from the committed external roster with
+ * STRICT validation: a missing, extra, duplicate, malformed or unexpected key
+ * is an error and is never skipped, continued past or silently dropped.
+ */
+export interface Iebc01C9FrozenArgvLoad {
+	readonly argvByKey: ReadonlyMap<string, readonly string[]>;
+	readonly errors: readonly string[];
+}
+
+export function loadFrozenXArgv(
+	text: string = readFileSync(join(REPO_ROOT, IEBC01_C9_X_ROSTER_PATH), "utf8"),
+): Iebc01C9FrozenArgvLoad {
+	const errors: string[] = [];
+	const argvByKey = new Map<string, readonly string[]>();
+	let parsed: { cases?: unknown } | null = null;
+	try {
+		parsed = JSON.parse(text) as { cases?: unknown };
+	} catch {
+		errors.push("X_ROSTER_JSON_PARSE_ERROR");
+	}
+	const cases = parsed !== null && Array.isArray(parsed.cases) ? (parsed.cases as unknown[]) : null;
+	if (cases === null) {
+		errors.push("X_ROSTER_CASES_ABSENT");
+		return { argvByKey, errors };
+	}
+	const expected = new Set<string>(IEBC01_C9_X_ROSTER_KEYS);
+	for (const rawCase of cases) {
+		const entry = rawCase as { key?: unknown; argv?: unknown } | null;
+		const key = entry !== null ? entry.key : undefined;
+		if (typeof key !== "string" || key.length === 0) {
+			errors.push("X_ROSTER_KEY_MALFORMED");
+			continue;
+		}
+		if (!expected.has(key)) {
+			errors.push(`X_ROSTER_KEY_UNEXPECTED:${key}`);
+			continue;
+		}
+		if (!Array.isArray(entry!.argv) || (entry!.argv as unknown[]).length === 0) {
+			errors.push(`X_ROSTER_ARGV_MALFORMED:${key}`);
+			continue;
+		}
+		if (argvByKey.has(key)) {
+			errors.push(`X_ROSTER_DUPLICATE_KEY:${key}`);
+			continue;
+		}
+		argvByKey.set(key, (entry!.argv as unknown[]).map(String));
+	}
+	if (cases.length !== IEBC01_C9_X_ROSTER_SIZE) {
+		errors.push(`X_ROSTER_CASE_COUNT:${cases.length}`);
+	}
+	for (const key of expected) {
+		if (!argvByKey.has(key)) errors.push(`X_ROSTER_KEY_MISSING:${key}`);
+	}
+	return { argvByKey, errors };
 }
 
 /** Oracle argv per frozen key, read from the committed external roster. */
 export function frozenXArgvByKey(): Map<string, readonly string[]> {
-	const text = readFileSync(join(REPO_ROOT, IEBC01_C9_X_ROSTER_PATH), "utf8");
-	const parsed = JSON.parse(text) as {
-		cases?: Array<{ key?: string; argv?: unknown }>;
-	};
-	const out = new Map<string, readonly string[]>();
-	for (const entry of parsed.cases ?? []) {
-		if (typeof entry.key !== "string" || !Array.isArray(entry.argv)) continue;
-		if (out.has(entry.key)) continue;
-		out.set(entry.key, entry.argv.map(String));
-	}
-	return out;
+	return new Map(loadFrozenXArgv().argvByKey);
 }
 
 const X_ADAPTER: PhaseAdapter = (ctx) => {
@@ -1289,34 +1616,56 @@ const X_ADAPTER: PhaseAdapter = (ctx) => {
 	);
 	files.push(writeJsonArtifact(ctx, "X", "producer.json", { rows: {} }));
 
-	// 4 — negative controls on the SAME strict comparator.
+	// 4 — negative controls on the SAME strict raw-sequence comparator.
 	const negatives: Array<{ name: string; rejected: boolean }> = [];
-	const full = new Map<string, string>(
-		IEBC01_C9_X_ROSTER_KEYS.map((k) => [k, `row:${k}`] as const),
+	const fullRows: readonly Iebc01C9RawObservation[] = IEBC01_C9_X_ROSTER_KEYS.map(
+		(k) => ({ key: k, decision: `row:${k}` }) as const,
 	);
+	const swapDecision = (
+		rows: readonly Iebc01C9RawObservation[],
+		key: string,
+		decision: string,
+	): Iebc01C9RawObservation[] =>
+		rows.map((r) => (r.key === key ? { key: r.key, decision } : r));
 	negatives.push({
 		name: "missing-row",
-		rejected: !compareIebc01C9Roster(
-			new Map([...full].slice(1)),
-			full,
-		).ok,
+		rejected: !compareIebc01C9Roster(fullRows.slice(1), fullRows).ok,
 	});
 	negatives.push({
 		name: "extra-row",
-		rejected: !compareIebc01C9Roster(new Map([...full, ["F99-extra", "x"]]), full).ok,
+		rejected: !compareIebc01C9Roster(
+			[...fullRows, { key: "F99-extra", decision: "x" }],
+			fullRows,
+		).ok,
 	});
 	negatives.push({
 		name: "wrong-outcome",
 		rejected: !compareIebc01C9Roster(
-			new Map([...full].map(([k, v]) => [k, k === "F01-absent" ? "different" : v])),
-			full,
+			swapDecision(fullRows, "F01-absent", "different"),
+			fullRows,
 		).ok,
 	});
 	negatives.push({
 		name: "malformed-empty-row",
 		rejected: !compareIebc01C9Roster(
-			new Map([...full].map(([k, v]) => [k, k === "F01-absent" ? "   " : v])),
-			full,
+			swapDecision(fullRows, "F01-absent", "   "),
+			fullRows,
+		).ok,
+	});
+	// R01 discriminator: a DUPLICATE raw key on either stream must reject, even
+	// though a Map would silently collapse it to 27 entries.
+	negatives.push({
+		name: "duplicate-oracle-row",
+		rejected: !compareIebc01C9Roster(
+			[...fullRows, { key: "F01-absent", decision: "row:F01-absent" }],
+			fullRows,
+		).ok,
+	});
+	negatives.push({
+		name: "duplicate-producer-row",
+		rejected: !compareIebc01C9Roster(
+			fullRows,
+			[...fullRows, { key: "F01-absent", decision: "row:F01-absent" }],
 		).ok,
 	});
 	for (const n of negatives) {

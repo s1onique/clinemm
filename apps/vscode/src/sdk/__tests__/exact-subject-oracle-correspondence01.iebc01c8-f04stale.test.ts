@@ -33,7 +33,10 @@ const OBSERVATIONS =
 	".factory/evidence/ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01/w2/c8-f04stale-observations.json"
 
 const sha256 = (s: string): string => createHash("sha256").update(s, "utf8").digest("hex")
-const present = (v: boolean): string => (v ? "true" : "false")
+// The executable seam types `retainedQuotaExact` as OPTIONAL. A missing value
+// is NOT evidence of `false` — it renders its own marker so no unwitnessed
+// state is silently normalised into a boolean observation.
+const present = (v: boolean | undefined): string => (v === undefined ? "undefined" : v ? "true" : "false")
 
 async function buildOracle(): Promise<string> {
 	const dir = await mkdtemp(join(tmpdir(), "iebc01c8-f04stale-"))

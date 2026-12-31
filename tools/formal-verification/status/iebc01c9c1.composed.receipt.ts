@@ -16,7 +16,9 @@ import { createHash } from "node:crypto";
 import {
 	aggregateIebc01C9Qualification,
 	compareIebc01C9Roster,
+	iebc01C9MutantIsKilled,
 	parseIebc01C9AuditSummary,
+	parseIebc01C9MutantCampaign,
 	parseIebc01C9VerifySummary,
 	parseIebc01C9VitestSummary,
 	IEBC01_C9_COMPOSED_ACT_ID,
@@ -686,15 +688,55 @@ function reparseIebc01C9PhaseArtifacts(
 			push("IEBC01_C9_MUTANT_LOG_UNREADABLE");
 			return;
 		}
+		const parsed = parseIebc01C9MutantCampaign(log);
+		for (const error of parsed.errors) {
+			push("IEBC01_C9_MUTANT_PARSE", error);
+		}
 		let killed = 0;
-		for (const variant of IEBC01_C9_MUTANT_VARIANTS) {
-			const line = new RegExp(`^${variant}\\|([a-zA-Z_]+)\\|`, "m").exec(log);
-			if (line === null) {
-				push("IEBC01_C9_MUTANT_RESULT_ABSENT", variant);
-				continue;
+		for (const record of parsed.records) {
+			if (iebc01C9MutantIsKilled(record)) killed += 1;
+			else {
+				push(
+					"IEBC01_C9_MUTANT_NOT_KILLED",
+					`${record.variant}:${String(record.result)}`,
+				);
 			}
-			if (/killed/i.test(line[1]!)) killed += 1;
-			else push("IEBC01_C9_MUTANT_NOT_KILLED", `${variant}:${line[1]}`);
+		}
+		if (parsed.baselineExit !== 0 || parsed.baselineVerdict !== "PASS") {
+			push(
+				"IEBC01_C9_MUTANT_BASELINE_NOT_PASS",
+				`${String(parsed.baselineExit)}:${String(parsed.baselineVerdict)}`,
+			);
+		}
+		if (parsed.baselineC3Exit !== 0) {
+			push("IEBC01_C9_MUTANT_BASELINE_C3_NOT_PASS", String(parsed.baselineC3Exit));
+		}
+		if (parsed.restoredExit !== 0 || parsed.restoredVerdict !== "PASS") {
+			push(
+				"IEBC01_C9_MUTANT_RESTORED_NOT_PASS",
+				`${String(parsed.restoredExit)}:${String(parsed.restoredVerdict)}`,
+			);
+		}
+		if (parsed.restoredC3Exit !== 0) {
+			push("IEBC01_C9_MUTANT_RESTORED_C3_NOT_PASS", String(parsed.restoredC3Exit));
+		}
+		if (parsed.canonicalUnchanged !== "YES") {
+			push(
+				"IEBC01_C9_MUTANT_CANONICAL_CHANGED",
+				String(parsed.canonicalUnchanged),
+			);
+		}
+		if (
+			parsed.killedCount !==
+			`${IEBC01_C9_MUTANT_VARIANT_COUNT}/${IEBC01_C9_MUTANT_VARIANT_COUNT}`
+		) {
+			push("IEBC01_C9_MUTANT_KILLED_COUNT_LINE", String(parsed.killedCount));
+		}
+		if (parsed.survivors !== "NONE") {
+			push("IEBC01_C9_MUTANT_SURVIVORS", String(parsed.survivors));
+		}
+		if (parsed.campaignVerdict !== "PASS") {
+			push("IEBC01_C9_MUTANT_CAMPAIGN_VERDICT", String(parsed.campaignVerdict));
 		}
 		if (killed !== IEBC01_C9_MUTANT_VARIANT_COUNT) {
 			push(
@@ -705,40 +747,7 @@ function reparseIebc01C9PhaseArtifacts(
 		return;
 	}
 	if (phaseId === "X") {
-		const oracleText = read("oracle.json");
-		const comparatorText = read("comparator.json");
-		if (oracleText === null) push("IEBC01_C9_X_ORACLE_ARTIFACT_UNREADABLE");
-		if (comparatorText === null) push("IEBC01_C9_X_COMPARATOR_ARTIFACT_UNREADABLE");
-		if (oracleText !== null) {
-			let parsed: Json | null = null;
-			try {
-				parsed = asObj(JSON.parse(oracleText));
-			} catch {
-				parsed = null;
-			}
-			const rows = parsed !== null ? asObj(parsed.rows) : null;
-			if (rows === null) push("IEBC01_C9_X_ORACLE_ROWS_ABSENT");
-			else {
-				const keys = Object.keys(rows);
-				if (keys.length !== IEBC01_C9_X_ROSTER_SIZE) {
-					push("IEBC01_C9_X_ORACLE_ROW_COUNT", String(keys.length));
-				}
-				for (const key of IEBC01_C9_X_ROSTER_KEYS) {
-					if (!(key in rows)) push("IEBC01_C9_X_ORACLE_ROW_MISSING", key);
-				}
-			}
-		}
-		if (comparatorText !== null) {
-			let parsed: Json | null = null;
-			try {
-				parsed = asObj(JSON.parse(comparatorText));
-			} catch {
-				parsed = null;
-			}
-			if (parsed === null || parsed.ok !== true) {
-				push("IEBC01_C9_X_COMPARATOR_NOT_OK");
-			}
-		}
+		reparseIebc01C9XArtifacts(read, push);
 		return;
 	}
 	if (phaseId === "ADVERSE") {
@@ -752,6 +761,209 @@ function reparseIebc01C9PhaseArtifacts(
 			push("IEBC01_C9_ADVERSE_NO_PASSING_TESTS");
 		}
 		if ((summary.testsFailed ?? 0) !== 0) push("IEBC01_C9_ADVERSE_FAILED_TESTS");
+	}
+}
+
+const hexSha256 = (value: string): string =>
+	createHash("sha256").update(value).digest("hex");
+
+function readXJson(
+	read: (fileName: string) => string | null,
+	file: string,
+	push: (code: string, detail?: string) => void,
+): Json | null {
+	const text = read(file);
+	if (text === null) {
+		push("IEBC01_C9_X_ARTIFACT_UNREADABLE", file);
+		return null;
+	}
+	let parsed: unknown = null;
+	try {
+		parsed = JSON.parse(text);
+	} catch {
+		push("IEBC01_C9_X_ARTIFACT_MALFORMED", file);
+		return null;
+	}
+	const obj = asObj(parsed);
+	if (obj === null) push("IEBC01_C9_X_ARTIFACT_NOT_OBJECT", file);
+	return obj;
+}
+
+/**
+ * INDEPENDENT X CORRESPONDENCE RE-DERIVATION (R02).
+ *
+ * The validator does not trust `comparator.json.ok`, the declared counts, the
+ * candidate phase PASS or any top-level summary. It re-reads the ACTUAL producer
+ * and oracle artifact bytes as LOSSLESS RAW SEQUENCES, independently recomputes
+ * the exact argv digest of every oracle row, runs the SAME strict raw-sequence
+ * comparator over the two streams, and then requires every recorded summary to
+ * AGREE with the recomputation. A digest-consistent tamper of producer, oracle,
+ * comparator, negatives or summary is refused.
+ */
+function reparseIebc01C9XArtifacts(
+	read: (fileName: string) => string | null,
+	push: (code: string, detail?: string) => void,
+): void {
+	const oracle = readXJson(read, "oracle.json", push);
+	const producer = readXJson(read, "producer.json", push);
+	const comparator = readXJson(read, "comparator.json", push);
+	const negatives = readXJson(read, "negatives.json", push);
+	const summary = readXJson(read, "summary.json", push);
+
+	const oracleSeq =
+		oracle !== null && Array.isArray(oracle.rows) ? (oracle.rows as unknown[]) : null;
+	const producerSeq =
+		producer !== null && Array.isArray(producer.rows) ? (producer.rows as unknown[]) : null;
+	if (oracle !== null && oracleSeq === null) {
+		push("IEBC01_C9_X_ORACLE_ROWS_NOT_A_SEQUENCE");
+	}
+	if (producer !== null && producerSeq === null) {
+		push("IEBC01_C9_X_PRODUCER_ROWS_NOT_A_SEQUENCE");
+	}
+
+	const oracleRaw: Array<{ key: string; decision: string }> = [];
+	for (const rawRow of oracleSeq ?? []) {
+		const row = asObj(rawRow);
+		const key = row !== null ? str(row.key) : null;
+		const decision = row !== null ? str(row.decision) : null;
+		const argv = row !== null && Array.isArray(row.argv) ? (row.argv as unknown[]) : null;
+		const argvSha = row !== null ? row.argvSha256 : null;
+		if (key === null || decision === null) {
+			push("IEBC01_C9_X_ORACLE_ROW_MALFORMED", String(key));
+			continue;
+		}
+		if (argv === null || argv.length === 0) {
+			push("IEBC01_C9_X_ORACLE_ARGV_ABSENT", key);
+			continue;
+		}
+		if (!isSha(argvSha)) {
+			push("IEBC01_C9_X_ORACLE_ARGV_DIGEST_ABSENT", key);
+			continue;
+		}
+		if (hexSha256(JSON.stringify(argv.map(String))) !== argvSha) {
+			push("IEBC01_C9_X_ORACLE_ARGV_DIGEST_MISMATCH", key);
+		}
+		oracleRaw.push({ key, decision });
+	}
+
+	const producerRaw: Array<{ key: string; decision: string }> = [];
+	for (const rawRow of producerSeq ?? []) {
+		const row = asObj(rawRow);
+		const key = row !== null ? str(row.key) : null;
+		const decision = row !== null ? str(row.decision) : null;
+		if (key === null || decision === null) {
+			push("IEBC01_C9_X_PRODUCER_ROW_MALFORMED", String(key));
+			continue;
+		}
+		producerRaw.push({ key, decision });
+	}
+
+	const recomputed = compareIebc01C9Roster(oracleRaw, producerRaw);
+	for (const error of recomputed.errors) push("IEBC01_C9_X_RECOMPUTED", error);
+	if (!recomputed.ok) push("IEBC01_C9_X_RECOMPUTED_NOT_OK");
+	if (recomputed.compared !== IEBC01_C9_X_ROSTER_SIZE) {
+		push("IEBC01_C9_X_RECOMPUTED_COMPARED", String(recomputed.compared));
+	}
+	if (recomputed.oracleRawRows !== IEBC01_C9_X_ROSTER_SIZE) {
+		push("IEBC01_C9_X_ORACLE_RAW_ROWS", String(recomputed.oracleRawRows));
+	}
+	if (recomputed.producerRawRows !== IEBC01_C9_X_ROSTER_SIZE) {
+		push("IEBC01_C9_X_PRODUCER_RAW_ROWS", String(recomputed.producerRawRows));
+	}
+
+	// Recorded comparator MUST AGREE with the independent recomputation.
+	if (comparator === null) {
+		push("IEBC01_C9_X_COMPARATOR_ABSENT");
+	} else {
+		if (comparator.ok !== recomputed.ok) {
+			push(
+				"IEBC01_C9_X_COMPARATOR_OK_DISAGREES",
+				`recorded=${String(comparator.ok)} recomputed=${recomputed.ok}`,
+			);
+		}
+		if (comparator.compared !== recomputed.compared) {
+			push(
+				"IEBC01_C9_X_COMPARATOR_COMPARED_DISAGREES",
+				`recorded=${String(comparator.compared)} recomputed=${recomputed.compared}`,
+			);
+		}
+		const recordedErrors = Array.isArray(comparator.errors)
+			? (comparator.errors as unknown[]).map(String)
+			: null;
+		if (recordedErrors === null) {
+			push("IEBC01_C9_X_COMPARATOR_ERRORS_ABSENT");
+		} else if (
+			recordedErrors.length !== recomputed.errors.length ||
+			recordedErrors.some((e, i) => e !== recomputed.errors[i])
+		) {
+			push("IEBC01_C9_X_COMPARATOR_ERRORS_DISAGREE");
+		}
+	}
+
+	// Recorded negatives MUST be present and every one MUST be rejected.
+	if (negatives === null) {
+		push("IEBC01_C9_X_NEGATIVES_ABSENT");
+	} else {
+		const list = Array.isArray(negatives.negatives)
+			? (negatives.negatives as unknown[])
+			: null;
+		if (list === null || list.length === 0) {
+			push("IEBC01_C9_X_NEGATIVES_EMPTY");
+		} else {
+			const seen = new Set<string>();
+			for (const rawNeg of list) {
+				const neg = asObj(rawNeg);
+				const name = neg !== null ? str(neg.name) : null;
+				if (name === null) {
+					push("IEBC01_C9_X_NEGATIVE_MALFORMED");
+					continue;
+				}
+				if (seen.has(name)) push("IEBC01_C9_X_NEGATIVE_DUPLICATE", name);
+				seen.add(name);
+				if (neg!.rejected !== true) {
+					push("IEBC01_C9_X_NEGATIVE_NOT_REJECTED", name);
+				}
+			}
+			for (const required of [
+				"missing-row",
+				"extra-row",
+				"wrong-outcome",
+				"malformed-empty-row",
+				"duplicate-oracle-row",
+				"duplicate-producer-row",
+			]) {
+				if (!seen.has(required)) {
+					push("IEBC01_C9_X_NEGATIVE_REQUIRED_ABSENT", required);
+				}
+			}
+		}
+	}
+
+	// Recorded summary MUST AGREE with the recomputation.
+	if (summary === null) {
+		push("IEBC01_C9_X_SUMMARY_ABSENT");
+	} else {
+		if (summary.compared !== recomputed.compared) {
+			push(
+				"IEBC01_C9_X_SUMMARY_COMPARED_DISAGREES",
+				`recorded=${String(summary.compared)} recomputed=${recomputed.compared}`,
+			);
+		}
+		if (summary.oracleRows !== recomputed.oracleRawRows) {
+			push(
+				"IEBC01_C9_X_SUMMARY_ORACLE_ROWS_DISAGREES",
+				`recorded=${String(summary.oracleRows)} recomputed=${recomputed.oracleRawRows}`,
+			);
+		}
+		if (summary.producerRows !== recomputed.producerRawRows) {
+			push(
+				"IEBC01_C9_X_SUMMARY_PRODUCER_ROWS_DISAGREES",
+				`recorded=${String(summary.producerRows)} recomputed=${recomputed.producerRawRows}`,
+			);
+		}
+		if (summary.compared === 0 && recomputed.ok) {
+			push("IEBC01_C9_X_SUMMARY_ZERO_COMPARED");
+		}
 	}
 }
 

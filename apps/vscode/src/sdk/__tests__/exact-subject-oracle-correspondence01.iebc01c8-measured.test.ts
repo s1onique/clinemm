@@ -59,7 +59,7 @@ async function oracleDecision(oraclePy: string, argv: readonly string[]): Promis
 }
 
 interface Row {
-	readonly key: string
+	readonly scenario: string
 	readonly family: string
 	readonly argv: readonly string[]
 	readonly argvSha256: string
