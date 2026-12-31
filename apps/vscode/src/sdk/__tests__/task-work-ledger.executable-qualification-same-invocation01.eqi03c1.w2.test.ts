@@ -143,6 +143,27 @@ async function openSession(sessionId: string, sessionsDir: string, workspace: st
 		? new CommandJobManager({ maxExecutionDeadlineMs: 120_000, maxWaitBudgetMs: 120_000 })
 		: undefined
 	if (manager) managers.push(manager)
+	// ACT-CLINEMM-TWL-TL01-C2 (W3): C1 refuses a FRESH required session with NO
+	// establishable route (A1), so the settled-no-route state this fixture needs
+	// is reached lawfully — a genuine experimental demonstration route that is
+	// GONE when the session is restored. The requirement stays in force; the
+	// original property (no producer, no repair, truthful termination) is intact.
+	if (!withExecutor) {
+		const firstManager = new CommandJobManager({ maxExecutionDeadlineMs: 120_000, maxWaitBudgetMs: 120_000 })
+		managers.push(firstManager)
+		process.env[DEMONSTRATION_SWITCH] = "experimental-demonstration"
+		const admitted = await attachTaskWorkLedgerForStartedSession({
+			sessionId,
+			objective: "Prove the change with the authorized suite.",
+			mode: "act",
+			sessionsDir,
+			workspaceRoots: [workspace],
+			qualificationExecutor: firstManager,
+		})
+		expect(admitted).not.toBeNull()
+		disposeTaskWorkLedgerBinding(sessionId)
+		delete process.env[DEMONSTRATION_SWITCH]
+	}
 	const binding = await attachTaskWorkLedgerForStartedSession({
 		sessionId,
 		objective: "Prove the change with the authorized suite.",
