@@ -24,7 +24,7 @@ import {
 	symlinkSync,
 	writeFileSync,
 } from "node:fs"
-import { createServer } from "node:net"
+import { createConnection, createServer } from "node:net"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { createControlSeamInstanceId } from "../../../apps/vscode/src/sdk/control-seam/control-seam-ownership.ts"
@@ -34,7 +34,12 @@ import {
 } from "../../../apps/vscode/src/sdk/control-seam/control-seam-fleet-registry.ts"
 import { resolveControlSeamFleetActivation } from "../../../apps/vscode/src/sdk/control-seam/control-seam-fleet-enrollment.ts"
 import { CONTROL_SEAM_DIR_MODE } from "../../../apps/vscode/src/sdk/control-seam/control-seam-paths.ts"
-import { CONTROL_SEAM_PROTOCOL_VERSION } from "../../../apps/vscode/src/sdk/control-seam/control-seam-protocol.ts"
+import {
+	CONTROL_SEAM_ERROR_CODES,
+	CONTROL_SEAM_PROTOCOL_VERSION,
+	type ControlSeamWritePayload,
+} from "../../../apps/vscode/src/sdk/control-seam/control-seam-protocol.ts"
+import { ControlSeamClient } from "../../../apps/vscode/src/sdk/control-seam/control-seam-client.ts"
 import type { ControlSeamAuthority } from "../../../apps/vscode/src/sdk/control-seam/control-seam-authority.ts"
 import {
 	CorrespondenceRefusal,
@@ -643,7 +648,48 @@ export async function collectC03(): Promise<readonly CollectedCase[]> {
 }
 
 /**
+ * Send ONE real control-seam request over a real socket to the real listener
+ * and return the server's own answer. Nothing is inferred: the response code is
+ * what the production server returned.
+ */
+async function dispatchControlSeamRequest(
+	socketPath: string,
+	readToken: string,
+	payload: ControlSeamWritePayload,
+): Promise<{ readonly ok: boolean; readonly errorCode: string | null }> {
+	const socket = createConnection(socketPath)
+	await new Promise<void>((resolve, reject) => {
+		socket.once("connect", () => resolve())
+		socket.once("error", reject)
+	})
+	const client = new ControlSeamClient(readToken, { requestTimeoutMs: 2_000 })
+	client.setWriter((text) => socket.write(text))
+	client.attach(socket)
+	try {
+		const response = await client.request(payload.op, undefined, payload)
+		return { ok: response.ok, errorCode: response.error?.code ?? null }
+	} finally {
+		client.dispose()
+		socket.destroy()
+	}
+}
+
+/** Frozen vocabulary for a real authority refusal. */
+function frozenAuthorityVerdict(errorCode: string | null): string {
+	return errorCode === CONTROL_SEAM_ERROR_CODES.mutationNotAuthorized
+		? "FleetRefusedAuthority"
+		: `UNEXPECTED:${errorCode ?? "none"}`
+}
+
+/**
  * Run the C03 ROUTE/AUTHORITY family at the REAL fleet receiving boundary.
+ *
+ * C03.forbiddenMutation.denied: the fleet listener is created with
+ * `forceMutationEnabled: false`, so `resolveMutationGrant` returns undefined and
+ * `authorizeControlSeamMutation` short-circuits to reason "mutation-disabled"
+ * BEFORE any credential is examined. The collector dispatches REAL mutation and
+ * approval requests, authenticated with the incarnation's REAL read bearer, and
+ * records the server's own refusal code.
  *
  * C03.routeUnvalidated.beforeBearer: production validates the PUBLISHED ROUTE
  * before it reads any bearer (control-seam-fleet-client.ts:433-446). The
@@ -661,6 +707,37 @@ export async function collectC03Authority(): Promise<readonly CollectedCase[]> {
 		handles.push(handle)
 		const socketPath = handle.socketPath
 		const tokenPath = resolveControlSeamFleetTokenPath(roots.discoveryRoot, handle.instanceId)
+
+		// ---- C03.forbiddenMutation.denied — REAL mutation/approval dispatch ---
+		// Dispatched with the incarnation's REAL read bearer over the REAL route.
+		const readToken = handle.server.token
+		const mutateResponse = await dispatchControlSeamRequest(socketPath, readToken, {
+			op: "clinemm_start_act",
+			input: {
+				requestId: "lri01c2c2-forbidden-mutate-1",
+				prompt: "lri01c2c2 read-bearer mutation probe",
+				expectedWorkspace: "/tmp/lri01c2c2-workspace",
+			},
+		})
+		const approveResponse = await dispatchControlSeamRequest(socketPath, readToken, {
+			op: "clinemm_send_feedback",
+			input: {
+				requestId: "lri01c2c2-forbidden-approve-1",
+				sessionId: "lri01c2c2-forbidden-session",
+				expectedEpoch: 1,
+				text: "lri01c2c2 read-bearer approval probe",
+			},
+		})
+		out.push({
+			caseKey: "C03.forbiddenMutation.denied", // gitleaks:allow
+			outcome: {},
+			caseEvidence: {
+				mutate: frozenAuthorityVerdict(mutateResponse.errorCode),
+				approve: frozenAuthorityVerdict(approveResponse.errorCode),
+			},
+			evidenceClass: "REAL_PRODUCTION_SEAM",
+			note: `real dispatch with the read bearer: start_act ok=${mutateResponse.ok} code=${mutateResponse.errorCode}; send_feedback ok=${approveResponse.ok} code=${approveResponse.errorCode}`,
+		})
 
 		// A control reading with the intact route and bearer would succeed; we now
 		// corrupt BOTH the route and the credential and see which refusal wins.
