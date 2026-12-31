@@ -517,3 +517,492 @@ lemma F1_F5_Composition(res: TdiOutcome, cwd: string, generation: int,
     case TdiResolved(bindingId, projection) =>
   }
 }
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-TDI-01-C1 — THE SUCCESSOR CONTRACT F01..F06
+// ---------------------------------------------------------------------------
+//
+// WHY A SUCCESSOR LAYER AND NOT A REWRITE
+// ---------------------------------------
+// The F1..F5 contracts above describe the PREDECESSOR (parent TDI-01) seam,
+// whose resolution was NAME-ONLY, MEMOISED-FOREVER and OPTIONAL at
+// composition. That implementation was reviewed and found defective
+// (P0.1/P0.2/P0.3), so parts of its contract are now SUPERSEDED for the
+// configured managed lane:
+//
+//   * F1-e "EmptyRequirementsResolve" — an EMPTY required inventory resolved.
+//     That is the R02 defect. It is retained above as the explicit, scoped
+//     record of the predecessor semantics and is SUPERSEDED by F02 below: in
+//     the configured managed lane an empty inventory can NEVER qualify.
+//   * resolution checked only executable EXISTENCE + UNIQUENESS; F02 now
+//     requires an EXACT observed identity match against a declared pin.
+//   * resolution was memoised once per provider instance with no
+//     revalidation; F03 now requires the bound snapshot to be invalidated by
+//     an observed change of configuration revision or tool identity.
+//
+// The predecessor lemmas remain valid for the domain they state (name-level
+// uniqueness, projection-wins-over-ambient, no-authority-granted, fail-closed
+// refusal). They are NOT deleted and NOT promoted.
+//
+// ABSTRACTION BOUNDARY (what is NOT proved here)
+// ----------------------------------------------
+// The model decides over EXPLICIT OBSERVED FACTS supplied as inputs:
+//   - `available` / `ident` : a host observation of which executables exist
+//                             and which version identity each reports.
+//   - `currentSignatures`   : a host observation of the bound executables'
+//                             current stat identity.
+//   - `host` / `managed`    : the OBSERVED outcome of each route.
+// It does NOT prove that a file is immutable, that an OS permission bit means
+// non-writability, how a version string is extracted, that a token matches the
+// bytes on disk, or that a launch actually happened. Those are EXTERNAL OS
+// PREMISES evidenced only by the receiving-boundary witnesses.
+
+// One requirement carrying an EXACT expected identity. `expectedVersion == ""`
+// denotes the explicitly UNPINNED legacy name-only lookup.
+datatype TdiReq = TdiReq(tool: string, expectedVersion: string)
+
+// An OBSERVED identity match for one candidate directory.
+predicate TdiIdentityOk(ident: map<(string, string), string>, d: string, r: TdiReq) {
+  r.expectedVersion == "" ||
+  ((d, r.tool) in ident && ident[(d, r.tool)] == r.expectedVersion)
+}
+
+// EVERY candidate for the requirement must carry the pinned identity.
+predicate TdiAllIdentitiesOk(ident: map<(string, string), string>, m: set<string>, r: TdiReq) {
+  forall d :: d in m ==> TdiIdentityOk(ident, d, r)
+}
+
+// The tool names of the requirement sequence, in order.
+function TdiNames(reqs: seq<TdiReq>): seq<string>
+  decreases |reqs|
+{
+  if |reqs| == 0 then [] else [reqs[0].tool] + TdiNames(reqs[1..])
+}
+
+// The identity gate for the whole requirement sequence.
+predicate TdiIdentitiesMatch(ident: map<(string, string), string>, dirs: seq<string>,
+                             available: set<(string, string)>, reqs: seq<TdiReq>, i: nat)
+  requires i <= |reqs|
+  decreases |reqs| - i
+{
+  i == |reqs| || (
+    var t := reqs[i];
+    var m := Matches(dirs, available, t.tool);
+    TdiAllIdentitiesOk(ident, m, t) && TdiIdentitiesMatch(ident, dirs, available, reqs, i + 1)
+  )
+}
+
+// THE C1 RESOLUTION. Order of refusal mirrors the production resolver: EMPTY
+// inventory first, then EMPTY projection, then the name-level uniqueness
+// contract, then the EXACT identity pin. The name-level loop is REUSED from the
+// predecessor (no second resolution authority).
+function TdiResolveC1(dirs: seq<string>, available: set<(string, string)>,
+                      ident: map<(string, string), string>,
+                      reqs: seq<TdiReq>): TdiOutcome
+{
+  if |reqs| == 0 then
+    TdiUnavailable("toolchain_required_inventory_empty")
+  else if |dirs| == 0 then
+    TdiUnavailable("toolchain_projection_empty")
+  else
+    match TdiResolve(dirs, available, TdiNames(reqs), 0)
+      case TdiUnavailable(reason) => TdiUnavailable(reason)
+      case TdiResolved(b, p) =>
+        if TdiIdentitiesMatch(ident, dirs, available, reqs, 0) then
+          TdiResolved(b, p)
+        else
+          TdiUnavailable("tool_identity_mismatch")
+}
+
+// F01 — THE COMPOSITION ROOT. A host may supply NO selection (an intentional
+// out-of-scope / unconfigured lane) or a CONFIGURED selection. An absent
+// selection is NEVER reported as configured success, and it is a DIFFERENT
+// state from a configured-but-unavailable failure.
+datatype TdiSelection =
+  | TdiNoSelection
+  | TdiSelected(dirs: seq<string>, reqs: seq<TdiReq>)
+
+function TdiCompose(sel: TdiSelection, available: set<(string, string)>,
+                    ident: map<(string, string), string>): TdiOutcome
+{
+  match sel
+    case TdiNoSelection => TdiUnavailable("not_configured")
+    case TdiSelected(dirs, reqs) => TdiResolveC1(dirs, available, ident, reqs)
+}
+
+// F01-a: an ABSENT selection never implies configured success.
+lemma F01_AbsentSelectionIsNotConfiguredSuccess(available: set<(string, string)>,
+                                                ident: map<(string, string), string>)
+  ensures TdiIsUnavailable(TdiCompose(TdiNoSelection, available, ident))
+  ensures !TdiIsResolved(TdiCompose(TdiNoSelection, available, ident))
+{
+}
+
+// F01-b: the unconfigured lane is DISTINGUISHED from a configured failure —
+// their outcomes differ, so a consumer cannot conflate "not configured" with
+// "configured but unavailable".
+lemma F01_UnconfiguredIsDistinctFromConfiguredFailure(available: set<(string, string)>,
+                                                      ident: map<(string, string), string>)
+  ensures TdiCompose(TdiNoSelection, available, ident)
+        != TdiResolveC1([], available, ident, [TdiReq("node", "")])
+{
+}
+
+// F01-c: a CONFIGURED selection is CARRIED to the resolution decision — the
+// decision is a function of the selection, never of an ambient environment
+// (no ambient input exists in this model at all).
+lemma F01_ConfiguredSelectionIsCarried(dirs: seq<string>, reqs: seq<TdiReq>,
+                                       available: set<(string, string)>,
+                                       ident: map<(string, string), string>)
+  ensures TdiCompose(TdiSelected(dirs, reqs), available, ident)
+        == TdiResolveC1(dirs, available, ident, reqs)
+{
+}
+
+// F02-a: an EMPTY required inventory can NEVER qualify a binding (supersedes
+// F1-e for the configured managed lane).
+lemma F02_EmptyInventoryCannotQualify(dirs: seq<string>, available: set<(string, string)>,
+                                      ident: map<(string, string), string>)
+  ensures TdiResolveC1(dirs, available, ident, [])
+        == TdiUnavailable("toolchain_required_inventory_empty")
+  ensures TdiIsUnavailable(TdiResolveC1(dirs, available, ident, []))
+{
+}
+
+// F02-b: an EMPTY projection can NEVER qualify a binding.
+lemma F02_EmptyProjectionCannotQualify(available: set<(string, string)>,
+                                       ident: map<(string, string), string>,
+                                       reqs: seq<TdiReq>)
+  requires |reqs| > 0
+  ensures TdiResolveC1([], available, ident, reqs) == TdiUnavailable("toolchain_projection_empty")
+{
+}
+
+// Lemma: TdiNames preserves length and projects the tool name at each index.
+lemma TdiNamesLength(reqs: seq<TdiReq>)
+  ensures |TdiNames(reqs)| == |reqs|
+  ensures forall k :: 0 <= k < |reqs| ==> TdiNames(reqs)[k] == reqs[k].tool
+  decreases |reqs|
+{
+  if |reqs| > 0 {
+    TdiNamesLength(reqs[1..]);
+    assert TdiNames(reqs) == [reqs[0].tool] + TdiNames(reqs[1..]);
+  }
+}
+
+// F02-c: a RESOLVED binding means the inventory was NONEMPTY, the projection
+// was NONEMPTY, every requirement matched exactly once, AND every candidate
+// carried its pinned identity.
+lemma F02_ResolvedMeansPinnedUniqueInventory(dirs: seq<string>, available: set<(string, string)>,
+                                             ident: map<(string, string), string>,
+                                             reqs: seq<TdiReq>)
+  requires TdiIsResolved(TdiResolveC1(dirs, available, ident, reqs))
+  ensures |reqs| > 0 && |dirs| > 0
+  ensures forall k :: 0 <= k < |reqs| ==> |Matches(dirs, available, reqs[k].tool)| == 1
+  ensures TdiIdentitiesMatch(ident, dirs, available, reqs, 0)
+{
+  TdiNamesLength(reqs);
+  F1_ResolvedMeansUniqueForAll(dirs, available, TdiNames(reqs), 0);
+}
+
+// F02-d: NON-VACUITY (positive) — exactly one candidate carrying the pinned
+// identity DOES resolve.
+lemma F02_Positive_UniquePinnedCandidateResolves(d: string, t: string, v: string)
+  ensures TdiIsResolved(TdiResolveC1([d], {(d, t)}, map[(d, t) := v], [TdiReq(t, v)]))
+{
+  var reqs := [TdiReq(t, v)];
+  assert TdiNames(reqs) == [t];
+  assert Matches([d], {(d, t)}, t) == {d};
+  assert TdiResolve([d], {(d, t)}, [t], 0) == TdiResolved("tb", [d]);
+  assert TdiIdentityOk(map[(d, t) := v], d, TdiReq(t, v));
+  assert TdiAllIdentitiesOk(map[(d, t) := v], {d}, TdiReq(t, v));
+  assert TdiIdentitiesMatch(map[(d, t) := v], [d], {(d, t)}, reqs, 0);
+}
+
+// F02-e: NON-VACUITY (negative) — a candidate whose OBSERVED identity differs
+// from a NONEMPTY declared pin CANNOT qualify, even though it is the unique
+// executable of that name. (An EMPTY pin means the requirement is explicitly
+// UNPINNED, so identity is deliberately not a constraint for it.)
+lemma F02_Negative_WrongIdentityCannotQualify(d: string, t: string, v: string, observed: string)
+  requires v != ""
+  requires v != observed
+  ensures TdiResolveC1([d], {(d, t)}, map[(d, t) := observed], [TdiReq(t, v)])
+        == TdiUnavailable("tool_identity_mismatch")
+{
+  var reqs := [TdiReq(t, v)];
+  assert TdiNames(reqs) == [t];
+  assert Matches([d], {(d, t)}, t) == {d};
+  assert TdiResolve([d], {(d, t)}, [t], 0) == TdiResolved("tb", [d]);
+  assert !TdiIdentityOk(map[(d, t) := observed], d, TdiReq(t, v));
+  assert !TdiAllIdentitiesOk(map[(d, t) := observed], {d}, TdiReq(t, v));
+  assert !TdiIdentitiesMatch(map[(d, t) := observed], [d], {(d, t)}, reqs, 0);
+}
+
+// F02-f: a MISSING tool cannot qualify.
+lemma F02_MissingToolCannotQualify(d: string, t: string)
+  ensures TdiResolveC1([d], {}, map[], [TdiReq(t, "")]) == TdiUnavailable("tool_missing")
+{
+  assert Matches([d], {}, t) == {};
+}
+
+// F02-g: an AMBIGUOUS (shadowed) tool cannot qualify even when BOTH candidates
+// carry the pinned identity — the shadow is refused rather than ordered.
+lemma F02_AmbiguousCannotQualify(d1: string, d2: string, t: string, v: string)
+  requires d1 != d2
+  ensures TdiResolveC1([d1, d2], {(d1, t), (d2, t)}, map[(d1, t) := v, (d2, t) := v],
+                       [TdiReq(t, v)]) == TdiUnavailable("tool_ambiguous")
+{
+  assert Matches([d1, d2], {(d1, t), (d2, t)}, t) == {d1, d2};
+}
+
+// ---------------------------------------------------------------------------
+// F03 — FRESHNESS: a bound snapshot may be reused only for the SAME revision
+// and unchanged observed identity
+// ---------------------------------------------------------------------------
+
+// A previously bound snapshot: the configuration revision it was bound under,
+// and the observed stat identity of each bound executable.
+datatype TdiBound = TdiBound(revision: string, signatures: seq<string>)
+
+function TdiReusable(b: TdiBound, currentRevision: string, currentSignatures: seq<string>): bool {
+  b.revision == currentRevision && b.signatures == currentSignatures
+}
+
+// F03-a: a changed configuration revision invalidates reuse.
+lemma F03_ChangedRevisionInvalidatesReuse(b: TdiBound, currentRevision: string,
+                                          currentSignatures: seq<string>)
+  requires b.revision != currentRevision
+  ensures !TdiReusable(b, currentRevision, currentSignatures)
+{
+}
+
+// F03-b: an observed change of tool identity invalidates reuse — this is the
+// R04 defect (a removed/replaced executable kept returning the stale binding).
+lemma F03_ChangedIdentityInvalidatesReuse(b: TdiBound, currentRevision: string,
+                                          currentSignatures: seq<string>)
+  requires b.signatures != currentSignatures
+  ensures !TdiReusable(b, currentRevision, currentSignatures)
+{
+}
+
+// F03-c: NON-VACUITY (positive) — an unchanged binding IS reusable.
+lemma F03_Positive_UnchangedBindingReusable(b: TdiBound, currentRevision: string,
+                                            currentSignatures: seq<string>)
+  requires b.revision == currentRevision && b.signatures == currentSignatures
+  ensures TdiReusable(b, currentRevision, currentSignatures)
+{
+}
+
+// The C1 readiness verdict. Positive readiness requires ALL of: a resolved
+// binding, an ACTUAL observation, a CURRENT generation AND a REUSABLE binding.
+function TdiReadinessC1(res: TdiOutcome, p: TdiPrepared, currentGeneration: int, observed: bool,
+                        b: TdiBound, currentRevision: string,
+                        currentSignatures: seq<string>): TdiReadinessVerdict
+{
+  if TdiIsUnavailable(res) then
+    TdiKnownUnavailable
+  else if observed && p.generation == currentGeneration &&
+          TdiReusable(b, currentRevision, currentSignatures) then
+    TdiReady
+  else
+    TdiUnknown
+}
+
+// F03-d: a STALE receipt cannot preserve ready authority — an observed change
+// or an invalidated revision can never yield TdiReady.
+lemma F03_StaleReceiptCannotKeepReadyAuthority(res: TdiOutcome, p: TdiPrepared, currentGeneration: int,
+                                               observed: bool, b: TdiBound, currentRevision: string,
+                                               currentSignatures: seq<string>)
+  requires p.generation != currentGeneration || !TdiReusable(b, currentRevision, currentSignatures)
+  ensures TdiReadinessC1(res, p, currentGeneration, observed, b, currentRevision, currentSignatures)
+        != TdiReady
+{
+}
+
+// F03-e: NON-VACUITY (positive) — a current, observed, reusable binding DOES
+// reach TdiReady for a resolved binding.
+lemma F03_Positive_CurrentBindingIsReady(bindingId: string, projection: seq<string>, cwd: string,
+                                         generation: int, b: TdiBound, rev: string,
+                                         sigs: seq<string>)
+  requires b.revision == rev && b.signatures == sigs
+  ensures TdiReadinessC1(TdiResolved(bindingId, projection),
+                         TdiPrepare(bindingId, projection, cwd, generation),
+                         generation, true, b, rev, sigs) == TdiReady
+{
+}
+
+// ---------------------------------------------------------------------------
+// F04 — PARITY: host verification and managed readiness correspond ONLY when
+// both routes observed the same toolchain identity
+// ---------------------------------------------------------------------------
+
+// One route's OBSERVED outcome: whether the tool was available there, and the
+// identity it observed.
+datatype TdiRoute = TdiRoute(available: bool, identity: string)
+
+// Parity requires BOTH routes to have observed an available tool AND the two
+// observed identities to be equal. It is never inferred from a path string.
+function TdiParity(host: TdiRoute, managed: TdiRoute): bool {
+  host.available && managed.available && host.identity == managed.identity
+}
+
+// F04-a: host-only success is NOT parity — a host receipt cannot certify a
+// managed route that observed nothing.
+lemma F04_HostOnlySuccessIsNotParity(host: TdiRoute, managed: TdiRoute)
+  requires host.available && !managed.available
+  ensures !TdiParity(host, managed)
+{
+}
+
+// F04-b: two observed but DIFFERENT identities are NOT parity — no false
+// readiness from a matching path or name.
+lemma F04_DifferingIdentityIsNotParity(host: TdiRoute, managed: TdiRoute)
+  requires host.identity != managed.identity
+  ensures !TdiParity(host, managed)
+{
+}
+
+// F04-c: parity implies both routes observed an available tool and agreed.
+lemma F04_ParityImpliesBothObserved(host: TdiRoute, managed: TdiRoute)
+  ensures TdiParity(host, managed) ==> (host.available && managed.available &&
+          host.identity == managed.identity)
+{
+}
+
+// F04-d: NON-VACUITY (positive) — identical observed identities ARE parity.
+lemma F04_Positive_SameIdentityIsParity(v: string)
+  ensures TdiParity(TdiRoute(true, v), TdiRoute(true, v))
+{
+}
+
+// ---------------------------------------------------------------------------
+// F05 — PROJECTION / LAUNCH: an unavailable binding prevents preparation and
+// spawn, and a denial has NO fallback
+// ---------------------------------------------------------------------------
+
+// F05-a: an identity-mismatched binding refuses BEFORE any spawn, with no
+// fallback and no ambient retry.
+lemma F05_IdentityMismatchRefusesWithoutSpawn(d: string, t: string, v: string, observed: string,
+                                              cwd: string, generation: int)
+  requires v != ""
+  requires v != observed
+  ensures var res := TdiResolveC1([d], {(d, t)}, map[(d, t) := observed], [TdiReq(t, v)]);
+          var r := TdiAttempt(res, cwd, generation, cwd, generation);
+          r.spawns == 0 && !r.fallback && !r.outcome.TdiSpawn?
+{
+  F02_Negative_WrongIdentityCannotQualify(d, t, v, observed);
+  var res := TdiResolveC1([d], {(d, t)}, map[(d, t) := observed], [TdiReq(t, v)]);
+  assert res == TdiUnavailable("tool_identity_mismatch");
+}
+
+// F05-b: an EMPTY-inventory binding refuses before any spawn.
+lemma F05_EmptyInventoryRefusesWithoutSpawn(dirs: seq<string>, available: set<(string, string)>,
+                                            ident: map<(string, string), string>,
+                                            cwd: string, generation: int)
+  ensures var res := TdiResolveC1(dirs, available, ident, []);
+          var r := TdiAttempt(res, cwd, generation, cwd, generation);
+          r.spawns == 0 && !r.fallback && !r.outcome.TdiSpawn?
+{
+}
+
+// F05-c: an invalid/unsafe projection entry refuses before any resolution, so
+// it can never reach preparation or spawn.
+lemma F05_InvalidProjectionRefusesWithoutSpawn(dirs: seq<string>, available: set<(string, string)>,
+                                               reqs: seq<string>, cwd: string, generation: int)
+  ensures var res := TdiResolveChecked(false, dirs, available, reqs);
+          var r := TdiAttempt(res, cwd, generation, cwd, generation);
+          r.spawns == 0 && !r.fallback && !r.outcome.TdiSpawn?
+{
+  F5_InvalidProjectionEntryIsUnavailable(dirs, available, reqs);
+}
+
+// F05-d: a resolved, pinned, uniquely-identified binding DOES reach exactly one
+// spawn whose prepared lookup path IS the frozen projection (conditional
+// progress — reachability of the launch, not OS execution success).
+lemma F05_Positive_PinnedBindingReachesReceiver(d: string, t: string, v: string, cwd: string,
+                                                generation: int)
+  ensures var res := TdiResolveC1([d], {(d, t)}, map[(d, t) := v], [TdiReq(t, v)]);
+          var r := TdiAttempt(res, cwd, generation, cwd, generation);
+          r.spawns == 1 && r.outcome.TdiSpawn? && r.outcome.prepared.envPath == [d] && !r.fallback
+{
+  F02_Positive_UniquePinnedCandidateResolves(d, t, v);
+  // The CONCRETE resolved value (not merely that it is resolved): the binding
+  // id is `tb` and the projection is exactly the admitted `[d]`.
+  assert TdiNames([TdiReq(t, v)]) == [t];
+  assert TdiResolve([d], {(d, t)}, [t], 0) == TdiResolved("tb", [d]);
+  assert TdiIdentitiesMatch(map[(d, t) := v], [d], {(d, t)}, [TdiReq(t, v)], 0);
+  assert TdiResolveC1([d], {(d, t)}, map[(d, t) := v], [TdiReq(t, v)]) == TdiResolved("tb", [d]);
+  // Then the single prepared launch carries that projection.
+  var res := TdiResolved("tb", [d]);
+  var r := TdiAttempt(res, cwd, generation, cwd, generation);
+  assert r.spawns == 1 && r.outcome.TdiSpawn? && r.outcome.prepared.envPath == [d] && !r.fallback;
+}
+
+// ---------------------------------------------------------------------------
+// F06 — CONSERVATION: dependency injection adds no capability, permission,
+// sandbox mode or lifecycle authority, and a receipt never turns unavailable
+// into success
+// ---------------------------------------------------------------------------
+
+// F06-a: the resolved/refused decision confers NO new authority.
+lemma F06_DiAddsNoAuthority(g: set<string>, sel: TdiSelection,
+                            available: set<(string, string)>,
+                            ident: map<(string, string), string>)
+  ensures TdiGrantsAfter(g, TdiCompose(sel, available, ident)) == g
+{
+  F4_NoAuthorityGranted(g, TdiCompose(sel, available, ident));
+}
+
+// F06-b: the sandbox mode is ORTHOGONAL to the projection: the projection
+// decision never changes the sandbox mode value it is given.
+function TdiSandboxModeAfter(mode: string, res: TdiOutcome): string { mode }
+
+lemma F06_ProjectionIsOrthogonalToSandboxMode(mode: string, res: TdiOutcome)
+  ensures TdiSandboxModeAfter(mode, res) == mode
+{
+}
+
+// F06-c: a receipt NEVER turns an unavailable binding into success — the
+// unavailable branch is always TdiKnownUnavailable, for every observation,
+// generation, revision and signature combination.
+lemma F06_ReceiptNeverTurnsUnavailableIntoSuccess(reason: string, p: TdiPrepared, generation: int,
+                                                  observed: bool, b: TdiBound, rev: string,
+                                                  sigs: seq<string>)
+  ensures TdiReadinessC1(TdiUnavailable(reason), p, generation, observed, b, rev, sigs)
+        == TdiKnownUnavailable
+{
+}
+
+// F06-d: an UNOBSERVED claim can never manufacture readiness in the C1
+// readiness either.
+lemma F06_UnobservedCannotBeReady(bindingId: string, projection: seq<string>, cwd: string,
+                                  generation: int, b: TdiBound, rev: string, sigs: seq<string>)
+  ensures TdiReadinessC1(TdiResolved(bindingId, projection),
+                         TdiPrepare(bindingId, projection, cwd, generation),
+                         generation, false, b, rev, sigs) != TdiReady
+{
+}
+
+// ---------------------------------------------------------------------------
+// F01..F06 COMPOSITION SUMMARY — the whole successor conjunction in one place
+// ---------------------------------------------------------------------------
+
+// Whatever the observed state, a configured selection NEVER acquires a
+// fallback, and an unavailable one yields a typed refusal with ZERO spawns.
+lemma F01_F06_Composition(dirs: seq<string>, available: set<(string, string)>,
+                          ident: map<(string, string), string>, reqs: seq<TdiReq>,
+                          cwd: string, generation: int)
+  ensures var res := TdiCompose(TdiSelected(dirs, reqs), available, ident);
+          var r := TdiAttempt(res, cwd, generation, cwd, generation);
+          (TdiIsUnavailable(res) ==> r.spawns == 0 && !r.outcome.TdiSpawn?)
+  ensures var res := TdiCompose(TdiSelected(dirs, reqs), available, ident);
+          var r := TdiAttempt(res, cwd, generation, cwd, generation);
+          !r.fallback
+{
+  var res := TdiCompose(TdiSelected(dirs, reqs), available, ident);
+  F5_NoFallbackIsRepresentable(res, cwd, generation, cwd, generation);
+  if TdiIsUnavailable(res) {
+    var reason :| res == TdiUnavailable(reason);
+    F5_RefusalIsNotASpawn(reason, cwd, generation, cwd, generation);
+  }
+}
