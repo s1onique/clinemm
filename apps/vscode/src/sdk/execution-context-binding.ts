@@ -89,11 +89,55 @@ function freezeEnvironmentSnapshot(source: NodeJS.ProcessEnv): NodeJS.ProcessEnv
 export interface HostExecutionEnvironmentProviderOptions {
 	/** How this provider's environment is selected. */
 	readonly provenance: ExecutionEnvironmentProvenance
-	/** REQUIRED for `configured`: the host-owned configured-environment resolver. */
+	/**
+	 * REQUIRED for `configured`: the host-owned configured-environment resolver.
+	 * LEGACY static-snapshot semantics: the effective environment is resolved
+	 * ONCE per provider instance and memoised. It is NOT freshness-aware — a
+	 * host whose configured environment can change at run time (a toolchain the
+	 * C2 resolver revalidates on every lookup) must use
+	 * `observeConfiguredEnvironment` instead.
+	 */
 	readonly resolveConfiguredEnvironment?: () => NodeJS.ProcessEnv | undefined
+	/**
+	 * ACT-CLINEMM-TDI-01-C4: the FRESHNESS-AWARE configured observer.
+	 *
+	 * When supplied (for `configured`), the effective environment is
+	 * re-observed from the CURRENT authoritative source on EVERY `resolve()`
+	 * instead of being memoised forever. The observer returns the CURRENT
+	 * authoritative identity it observed; the effective binding is keyed to
+	 * that identity so:
+	 *   - an UNCHANGED valid authoritative identity keeps a STABLE effective
+	 *     binding (no gratuitous new identity per call);
+	 *   - a CURRENT refusal returns explicit `unavailable` and invalidates any
+	 *     previously valid effective binding (never replays a cached PATH);
+	 *   - a NEW (or recovered) valid authoritative identity mints a NEW
+	 *     effective binding, so an old receipt cannot be resurrected.
+	 *
+	 * It is a bounded observation seam ONLY: no probe, no subprocess, no
+	 * filesystem read, no authority.
+	 */
+	readonly observeConfiguredEnvironment?: () => ConfiguredEnvironmentObservation
 	/** The ambient source for `default-ambient`. Defaults to the host's own. */
 	readonly ambientEnvironment?: NodeJS.ProcessEnv
 }
+
+/**
+ * ACT-CLINEMM-TDI-01-C4: one observation of the CURRENT configured environment.
+ *
+ * `resolved` carries the CURRENT authoritative identity (opaque, host-owned)
+ * the environment is derived from — NOT the environment content — so the
+ * provider can key the effective binding to identity rather than mere PATH
+ * equality or a config revision alone. `unavailable` carries a bounded,
+ * non-sensitive reason token and never a usable environment.
+ */
+export type ConfiguredEnvironmentObservation =
+	| {
+			readonly kind: "resolved"
+			/** Opaque, host-owned identity of the current authoritative source. */
+			readonly authoritativeIdentity: string
+			readonly env: NodeJS.ProcessEnv
+	  }
+	| { readonly kind: "unavailable"; readonly reason: string }
 
 /**
  * Create the host-owned execution-context provider.
@@ -106,6 +150,69 @@ export interface HostExecutionEnvironmentProviderOptions {
 export function createHostExecutionEnvironmentProvider(
 	options: HostExecutionEnvironmentProviderOptions,
 ): HostExecutionEnvironmentProvider {
+	// ACT-CLINEMM-TDI-01-C4: THE FRESHNESS-AWARE CONFIGURED ROUTE.
+	//
+	// A host whose configured environment is DERIVED from a source the C2
+	// resolver revalidates on every lookup MUST re-observe it on every
+	// `resolve()`. Memoising the first result forever would keep replaying a
+	// stale PATH after the source refused (`P0-FRESH`).
+	//
+	// The effective binding is keyed to the CURRENT authoritative IDENTITY the
+	// observer reports, so:
+	//   - the SAME unchanged identity keeps a STABLE effective binding;
+	//   - a CURRENT refusal invalidates any previously valid binding and returns
+	//     explicit `unavailable` (never a cached PATH, never ambient);
+	//   - a NEW identity (including recovery after unavailability) mints a NEW
+	//     effective binding — even when the PATH string is identical — so an old
+	//     receipt can never be reused.
+	if (options.provenance === "configured" && typeof options.observeConfiguredEnvironment === "function") {
+		const observe = options.observeConfiguredEnvironment
+		let currentIdentity: string | undefined
+		let currentMemorised: ResolvedExecutionEnvironment | undefined
+		return {
+			resolve: () => {
+				let observation: ConfiguredEnvironmentObservation
+				try {
+					observation = observe()
+				} catch {
+					currentIdentity = undefined
+					currentMemorised = undefined
+					return { kind: "unavailable", reason: "configured_execution_environment_threw" }
+				}
+				if (observation === undefined || observation === null) {
+					currentIdentity = undefined
+					currentMemorised = undefined
+					return { kind: "unavailable", reason: "configured_execution_environment_undefined" }
+				}
+				if (observation.kind !== "resolved") {
+					// Invalidate any previously valid effective binding.
+					currentIdentity = undefined
+					currentMemorised = undefined
+					return { kind: "unavailable", reason: observation.reason }
+				}
+				const identity = observation.authoritativeIdentity
+				if (
+					currentMemorised !== undefined &&
+					currentIdentity === identity &&
+					typeof identity === "string" &&
+					identity.length > 0
+				) {
+					// UNCHANGED current identity → stable effective binding.
+					return currentMemorised
+				}
+				// NEW (or first, or recovered) valid identity → NEW effective
+				// binding keyed to identity (NOT to PATH equality).
+				currentIdentity = identity
+				currentMemorised = {
+					kind: "resolved",
+					provenance: "configured",
+					env: freezeEnvironmentSnapshot(observation.env),
+					binding: mintExecutionEnvironmentBinding(),
+				}
+				return currentMemorised
+			},
+		}
+	}
 	let memo: ExecutionEnvironmentResolution | undefined
 	return {
 		resolve: () => {

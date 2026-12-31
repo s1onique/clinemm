@@ -1321,13 +1321,26 @@ export class VscodeSessionHost implements SdkSessionHost {
 				hostToolchainBindingProvider !== undefined
 					? createHostExecutionEnvironmentProvider({
 							provenance: "configured",
-							resolveConfiguredEnvironment: () => {
+							// ACT-CLINEMM-TDI-01-C4 (P0-FRESH): the FRESHNESS-AWARE
+							// configured adapter. The C2 resolver revalidates the
+							// CURRENT lookup at every `resolve()`, so the effective
+							// environment must be re-observed on every `resolve()`
+							// instead of being memoised forever. The C2 binding token
+							// (`tb:<n>`) is the opaque, host-owned authoritative
+							// IDENTITY the effective binding is keyed to: an unchanged
+							// binding keeps a stable effective identity, a current
+							// refusal returns explicit `unavailable`, and a new (or
+							// recovered) binding mints a new effective identity.
+							observeConfiguredEnvironment: () => {
 								const resolution = hostToolchainBindingProvider.resolve()
-								// A configured selection that does not resolve
-								// has NO effective environment: undefined here
-								// becomes the explicit `unavailable` outcome.
-								if (resolution.kind !== "resolved") return undefined
-								return { PATH: resolution.pathProjection.join(":") }
+								if (resolution.kind !== "resolved") {
+									return { kind: "unavailable", reason: resolution.reason }
+								}
+								return {
+									kind: "resolved",
+									authoritativeIdentity: resolution.binding,
+									env: { PATH: resolution.pathProjection.join(":") },
+								}
 							},
 						})
 					: createHostExecutionEnvironmentProvider({
