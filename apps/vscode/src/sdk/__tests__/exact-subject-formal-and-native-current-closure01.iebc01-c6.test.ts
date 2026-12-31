@@ -673,6 +673,86 @@ describe("IEBC-01-C6 W1 Q06 — export E bound over the REAL member set", () => 
 	})
 })
 
+describe("IEBC-01-C6 W1 Q07 — captured provenance vs the separate CURRENT export authority", () => {
+	/** The real manifest member of an export bundle, parsed from the actual member body. */
+	function manifestOf(bundle: { files: ReadonlyArray<{ path: string; contents: string }> }): {
+		budgetProvenance?: { captured?: unknown; currentExportAuthority?: unknown }
+	} {
+		const member = bundle.files.find((f) => f.path.endsWith("manifest.json"))
+		if (!member) {
+			throw new Error("the export bundle has no manifest.json member")
+		}
+		return JSON.parse(member.contents) as {
+			budgetProvenance?: { captured?: unknown; currentExportAuthority?: unknown }
+		}
+	}
+
+	it("Q07-EXPORT-AUTHORITY: the current export authority is reported separately and never retrofits capture history", async () => {
+		const eight = POLICY_8()
+		const two = POLICY_2()
+		let capturedUnderEight: unknown
+		let capturedUnderTwo: unknown
+		let authorityUnderEight: unknown
+		let authorityUnderTwo: unknown
+
+		await withTempStore("iebc01-c6-q07-authority-", async (dir) => {
+			const context = { globalStorageUri: { fsPath: dir } }
+			// Captured and persisted under the 8 MiB default.
+			await persistAutomaticIncident(context, incidentWithPayload(1000, "q07-authority"), undefined, eight)
+			const restored = await restoreAutomaticIncidents(context)
+			const incident = restored.incidents.find((i) => i.incidentId === "q07-authority")
+			expect(incident).toBeDefined()
+			if (!incident) {
+				throw new Error("incident was not restored")
+			}
+
+			// The SAME captured incident exported under two DIFFERENT current authorities.
+			const bundleEight = buildAutomaticIncidentExportBundle({
+				incident,
+				buildIdentity: { schemaVersion: 1, status: "UNOBSERVED" } as never,
+				budgetPolicy: eight,
+			} as never)
+			const bundleTwo = buildAutomaticIncidentExportBundle({
+				incident,
+				buildIdentity: { schemaVersion: 1, status: "UNOBSERVED" } as never,
+				budgetPolicy: two,
+			} as never)
+			const manifestEight = manifestOf(bundleEight as never)
+			const manifestTwo = manifestOf(bundleTwo as never)
+			capturedUnderEight = manifestEight.budgetProvenance?.captured
+			capturedUnderTwo = manifestTwo.budgetProvenance?.captured
+			authorityUnderEight = manifestEight.budgetProvenance?.currentExportAuthority
+			authorityUnderTwo = manifestTwo.budgetProvenance?.currentExportAuthority
+			expect(authorityUnderEight, "an export authority is reported").toBeDefined()
+			expect(authorityUnderTwo, "an export authority is reported").toBeDefined()
+
+			// The LOWERED current authority governs the export: a bundle within the
+			// lowered E is written; one above it is refused (branch chosen from the
+			// INDEPENDENT member-byte sum, never assumed).
+			let independent = 0
+			for (const f of bundleTwo.files) {
+				independent += Buffer.byteLength(f.contents, "utf8")
+			}
+			expect(bundleTwo.totalBytes).toBe(independent)
+			const zipPath = join(dir, "q07-lowered.zip")
+			if (independent <= two.exportMemberBytes) {
+				await writeAutomaticIncidentZip(bundleTwo, zipPath, two)
+				const entries = readZipEntries(await readFile(zipPath))
+				expect(entries.length, "the archive holds every member").toBe(bundleTwo.files.length)
+				expect(entries.some((e) => e.name.endsWith("manifest.json"))).toBe(true)
+			} else {
+				await expect(writeAutomaticIncidentZip(bundleTwo, zipPath, two)).rejects.toThrow(/export member bound/)
+			}
+		})
+
+		// CAPTURE HISTORY IS NOT RETROFITTED: the captured provenance is the same
+		// fact under both export authorities...
+		expect(capturedUnderTwo, "captured provenance is unchanged by the current authority").toEqual(capturedUnderEight)
+		// ...while the CURRENT export authority is a genuinely different, current fact.
+		expect(authorityUnderTwo, "the export authority is current, not historical").not.toEqual(authorityUnderEight)
+	})
+})
+
 describe("IEBC-01-C6 W1 Q06 — 8 MiB default capture chain above the old 2 MiB boundary", () => {
 	it("Q06-CAPTURE-CHAIN: a >2 MiB incident is admitted untrimmed, persisted, reloaded and exported", async () => {
 		const eight = POLICY_8()
