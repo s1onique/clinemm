@@ -2236,9 +2236,16 @@ function validateCandidate(input: CandidateInput): CandidateResult {
 		obs.applicability.status !== "CURRENT" ||
 		obs.applicability.scope !== declaredScope
 	) {
+		// ACT-CLINEMM-IEBC-01-C9-C2 — a status-only refusal is not diagnosable: the
+		// OBSERVED applicability reason codes are part of the refusal so the exact
+		// cause of a non-CURRENT candidate is observable instead of inferred. The
+		// refusal itself, its code and its acceptance semantics are unchanged.
+		const observedCodes = obs.applicability.reasons
+			.map((r) => r.code)
+			.join(",");
 		reasons.push({
 			code: "CANDIDATE_NOT_CURRENT",
-			detail: `${input.subjectId}:${obs.applicability.status}:${obs.applicability.scope ?? "none"}`,
+			detail: `${input.subjectId}:${obs.applicability.status}:${obs.applicability.scope ?? "none"}:${observedCodes}`,
 		});
 		return { validated: false, reasons, successor, indexText };
 	}
