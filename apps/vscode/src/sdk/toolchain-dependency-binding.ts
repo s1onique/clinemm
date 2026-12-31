@@ -30,6 +30,7 @@
  */
 
 import { execFileSync } from "node:child_process"
+import { createHash } from "node:crypto"
 import * as fs from "node:fs"
 import * as path from "node:path"
 
@@ -47,6 +48,20 @@ export interface ToolchainRequirement {
 	readonly tool: string
 	/** Exact required version identity (e.g. "v22.11.0", "1.4.2"). */
 	readonly expectedVersion?: string
+	/**
+	 * ACT-CLINEMM-TDI-01-C2 (P0.3): THE EXACT TRUSTED EXECUTABLE IDENTITY.
+	 *
+	 * A VERSION STRING IS NOT CONTENT IDENTITY: two different executables can
+	 * report the same version. A qualified configured requirement therefore
+	 * pins the exact bytes it trusts — a lowercase hex SHA-256 of the approved
+	 * executable file content.
+	 *
+	 * When `expectedVersion` OR `expectedIdentity` is absent the requirement is
+	 * UNPINNED and a configured selection that supplies it is REFUSED (see
+	 * `tool_requirement_unpinned`). Name-only / version-only qualification is
+	 * exactly the C1 defect this replaces.
+	 */
+	readonly expectedIdentity?: string
 }
 
 /** The HOST-OWNED trusted toolchain selection. Never model-supplied. */
@@ -178,12 +193,32 @@ function statSignature(file: string): string | undefined {
 	}
 }
 
+/**
+ * ACT-CLINEMM-TDI-01-C2 (P0.3): THE EXACT EXECUTABLE CONTENT IDENTITY.
+ *
+ * A lowercase hex SHA-256 over the executable FILE CONTENT. This is the only
+ * value a qualified configured requirement may pin: a version string, a path,
+ * a stat signature or a successful `--version` are all observable WITHOUT
+ * identifying the bytes that will actually execute.
+ */
+function executableDigest(file: string): string | undefined {
+	try {
+		return createHash("sha256").update(fs.readFileSync(file)).digest("hex")
+	} catch {
+		return undefined
+	}
+}
+
 interface BoundTool {
 	readonly tool: string
+	/** The admitted lookup path (directory entry) the name resolves through. */
+	readonly lookupPath: string
 	readonly executable: string
 	readonly observedVersion: string | undefined
 	readonly pinned: boolean
 	readonly signature: string
+	/** The exact content identity bound at admission. */
+	readonly digest: string
 }
 
 /**
@@ -219,7 +254,13 @@ export function createHostToolchainBindingProvider(selection: HostToolchainSelec
 		`derived:${frozenProjection.join("|")}#${frozenRequired.map((r) => `${r.tool}@${r.expectedVersion ?? "*"}`).join(",")}`
 
 	let cached:
-		| { readonly binding: ResolvedToolchainBinding; readonly tools: readonly BoundTool[]; readonly revision: string }
+		| {
+				readonly binding: ResolvedToolchainBinding
+				readonly tools: readonly BoundTool[]
+				readonly revision: string
+				/** The canonical admitted projection the binding was resolved against. */
+				readonly canonical: readonly string[]
+		  }
 		| undefined
 
 	const compute = (): {
@@ -277,24 +318,53 @@ export function createHostToolchainBindingProvider(selection: HostToolchainSelec
 			if (isWorldWritable(real)) {
 				return { resolution: { kind: "unavailable", reason: `tool_untrusted:${requirement.tool}` } }
 			}
-			// 5. The fixed, admitted version probe — ONLY after identity/trust.
+			// 5. ACT-CLINEMM-TDI-01-C2 (P0.3): A QUALIFIED REQUIREMENT IS PINNED.
+			//
+			// A configured selection that supplies a NAME-ONLY (or version-only)
+			// requirement is refused. Pinning BOTH the exact observable version
+			// AND the exact executable content identity is what makes a
+			// configured selection QUALIFIED rather than merely declarative.
+			const pinnedVersion =
+				typeof requirement.expectedVersion === "string" && requirement.expectedVersion.length > 0
+			const pinnedIdentity =
+				typeof requirement.expectedIdentity === "string" && requirement.expectedIdentity.length > 0
+			if (!pinnedVersion || !pinnedIdentity) {
+				return {
+					resolution: { kind: "unavailable", reason: `tool_requirement_unpinned:${requirement.tool}` },
+				}
+			}
+			// 6. THE EXACT EXECUTABLE CONTENT IDENTITY — checked BEFORE any probe,
+			//    so an unapproved executable is never executed even for its version.
+			const digest = executableDigest(real)
+			if (digest === undefined) {
+				return { resolution: { kind: "unavailable", reason: `tool_missing:${requirement.tool}` } }
+			}
+			if (digest !== requirement.expectedIdentity) {
+				return { resolution: { kind: "unavailable", reason: `tool_content_mismatch:${requirement.tool}` } }
+			}
+			// 7. The fixed, admitted version probe — ONLY after identity/trust.
 			const observed = probeVersion(real)
-			const pinned = typeof requirement.expectedVersion === "string" && requirement.expectedVersion.length > 0
-			if (pinned) {
-				if (observed === undefined) {
-					return {
-						resolution: { kind: "unavailable", reason: `tool_version_unobservable:${requirement.tool}` },
-					}
+			if (observed === undefined) {
+				return {
+					resolution: { kind: "unavailable", reason: `tool_version_unobservable:${requirement.tool}` },
 				}
-				if (observed !== requirement.expectedVersion) {
-					return { resolution: { kind: "unavailable", reason: `tool_identity_mismatch:${requirement.tool}` } }
-				}
+			}
+			if (observed !== requirement.expectedVersion) {
+				return { resolution: { kind: "unavailable", reason: `tool_identity_mismatch:${requirement.tool}` } }
 			}
 			const signature = statSignature(real)
 			if (signature === undefined) {
 				return { resolution: { kind: "unavailable", reason: `tool_missing:${requirement.tool}` } }
 			}
-			tools.push({ tool: requirement.tool, executable: real, observedVersion: observed, pinned, signature })
+			tools.push({
+				tool: requirement.tool,
+				lookupPath: path.join(matches[0], requirement.tool),
+				executable: real,
+				observedVersion: observed,
+				pinned: true,
+				signature,
+				digest,
+			})
 		}
 		return {
 			resolution: {
@@ -308,20 +378,49 @@ export function createHostToolchainBindingProvider(selection: HostToolchainSelec
 
 	return {
 		resolve: () => {
-			// FAIL-CLOSED FRESHNESS: reuse the bound snapshot only for the SAME
-			// revision AND while every bound executable still presents its
-			// recorded stat identity. Any observed change (or a missing
-			// executable) invalidates the snapshot and the selection is
-			// re-resolved — which fails closed rather than reusing stale
-			// authority.
+			// FAIL-CLOSED FRESHNESS (ACT-CLINEMM-TDI-01-C2, P0.4).
+			//
+			// The previous check re-stated the PREVIOUSLY RESOLVED CANONICAL
+			// executable, so it could not observe a change in the LOOKUP: a
+			// symlink retargeted away from an intact referent, a shadow inserted
+			// into an earlier admitted directory, or a same-path replacement that
+			// preserved the old referent all left the cached binding "current".
+			//
+			// Freshness therefore revalidates the CURRENT lookup relation for
+			// every bound name: it must still resolve UNIQUELY, through the SAME
+			// admitted directory entry, to the SAME canonical target, presenting
+			// the SAME exact content identity. Any deviation invalidates the
+			// snapshot and forces a re-resolution — which fails closed.
 			if (cached !== undefined && cached.revision === revision) {
-				const stillCurrent = cached.tools.every((tool) => statSignature(tool.executable) === tool.signature)
+				const stillCurrent = cached.tools.every((tool) => {
+					// 1. CURRENT lookup: exactly one admitted directory still offers
+					//    the name (a removal OR an added earlier shadow both fail).
+					const matches = cached.canonical.filter((dir) => isExecutableFile(path.join(dir, tool.tool)))
+					if (matches.length !== 1) return false
+					const lookupPath = path.join(matches[0], tool.tool)
+					if (lookupPath !== tool.lookupPath) return false
+					// 2. The lookup still resolves to the SAME canonical target.
+					let real: string
+					try {
+						real = fs.realpathSync(lookupPath)
+					} catch {
+						return false
+					}
+					if (real !== tool.executable) return false
+					// 3. The target still presents the SAME exact content identity.
+					return executableDigest(real) === tool.digest
+				})
 				if (stillCurrent) return cached.binding
 				cached = undefined
 			}
 			const computed = compute()
 			if (computed.resolution.kind === "resolved" && computed.tools !== undefined) {
-				cached = { binding: computed.resolution, tools: computed.tools, revision }
+				cached = {
+					binding: computed.resolution,
+					tools: computed.tools,
+					revision,
+					canonical: computed.resolution.pathProjection,
+				}
 			}
 			return computed.resolution
 		},

@@ -29,6 +29,7 @@
  */
 
 import { spawnSync } from "node:child_process"
+import { createHash } from "node:crypto"
 import * as fs from "node:fs"
 import * as os from "node:os"
 import * as path from "node:path"
@@ -217,7 +218,21 @@ async function runOrdinaryManagedChild(command: string, withBinding?: readonly s
 	const toolchainBindingProvider =
 		withBinding === undefined
 			? undefined
-			: createHostToolchainBindingProvider({ pathProjection: withBinding, required: [{ tool: "node" }] })
+			: createHostToolchainBindingProvider({
+					pathProjection: withBinding,
+					// ACT-CLINEMM-TDI-01-C2 supersession: the C1 witness pinned only
+					// the NAME. A qualified configured requirement must now pin the
+					// exact trusted executable identity as well.
+					required: [
+						{
+							tool: "node",
+							expectedVersion: provisioned.identity,
+							expectedIdentity: createHash("sha256")
+								.update(fs.readFileSync(path.join(withBinding[0], "node")))
+								.digest("hex"),
+						},
+					],
+				})
 	const manager = new CommandJobManager({
 		sandboxBackendResolver: async () => observingBackend as never,
 		experimentalSandboxWorkspaceRoots: [workspaceDir],

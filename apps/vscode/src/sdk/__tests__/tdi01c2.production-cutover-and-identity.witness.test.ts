@@ -23,11 +23,17 @@
  * fixtures. It is NOT OS launch evidence.
  */
 
+import { createHash } from "node:crypto"
 import * as fs from "node:fs"
 import * as os from "node:os"
 import * as path from "node:path"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { createHostToolchainBindingProvider } from "../toolchain-dependency-binding"
+
+/** The exact trusted executable identity (SHA-256 of the approved bytes). */
+function identityOf(file: string): string {
+	return createHash("sha256").update(fs.readFileSync(file)).digest("hex")
+}
 
 /** A requirement as ENTRY can express it, plus the identity fields C2 adds. */
 type C2Requirement = {
@@ -120,7 +126,7 @@ describe("ACT-CLINEMM-TDI-01-C2 R-C2-04 — lookup freshness, not old-referent f
 
 		const provider = createHostToolchainBindingProvider({
 			pathProjection: [binDir],
-			required: [requirement("node", { expectedVersion: "v22.1.0" })],
+			required: [requirement("node", { expectedVersion: "v22.1.0", expectedIdentity: identityOf(targetA) })],
 		})
 
 		const first = provider.resolve()
@@ -144,12 +150,12 @@ describe("ACT-CLINEMM-TDI-01-C2 adversarial regressions tied to the same defects
 		const base = path.join(root, "a1")
 		const first = path.join(base, "first", "bin")
 		const second = path.join(base, "second", "bin")
-		writeShim(second, "node", "v22.11.0", "the admitted one")
+		const admitted = writeShim(second, "node", "v22.11.0", "the admitted one")
 		fs.mkdirSync(first, { recursive: true })
 
 		const provider = createHostToolchainBindingProvider({
 			pathProjection: [first, second],
-			required: [requirement("node", { expectedVersion: "v22.11.0" })],
+			required: [requirement("node", { expectedVersion: "v22.11.0", expectedIdentity: identityOf(admitted) })],
 		})
 		expect(provider.resolve().kind, "initial admission resolves uniquely").toBe("resolved")
 
@@ -170,7 +176,7 @@ describe("ACT-CLINEMM-TDI-01-C2 adversarial regressions tied to the same defects
 
 		const provider = createHostToolchainBindingProvider({
 			pathProjection: [binDir],
-			required: [requirement("node", { expectedVersion: "v22.11.0" })],
+			required: [requirement("node", { expectedVersion: "v22.11.0", expectedIdentity: identityOf(file) })],
 		})
 		expect(provider.resolve().kind, "initial admission resolves").toBe("resolved")
 

@@ -715,20 +715,6 @@ export default defineConfig({
 			// is the retained executable RED witness and runs ONLY under its own
 			// route config `vitest.config.opd02.ts`.
 			"src/sdk/__tests__/opd02.w1-red-seam.witness.test.ts",
-			// ACT-CLINEMM-TDI-01-C2-PRODUCTION-CUTOVER-AND-IMMUTABLE-TOOLCHAIN-BINDING-01
-			// (W1): the RED-ONLY ENTRY witness for the four C2 P0 defects.
-			//
-			// It ASSERTS THE CONTRACT the C2 repair must satisfy, so it is
-			// EXPECTED TO FAIL against the UNMODIFIED ENTRY production subject
-			// (reproduced: 5 failed | 1 passed) and EXPECTED TO PASS once the
-			// repair is applied — because the repair closes the very defects it
-			// asserts. It is therefore NOT part of the post-ENTRY GREEN gate; it
-			// is retained as the executable RED witness and runs explicitly:
-			//   bun node_modules/vitest/vitest.mjs run --config vitest.config.ts \
-			//     src/sdk/__tests__/tdi01c2.production-cutover-and-identity.witness.test.ts
-			// Same disposition as the TCRR01 / TEL-02 / OPD-02 red-only witnesses
-			// retained above.
-			"src/sdk/__tests__/tdi01c2.production-cutover-and-identity.witness.test.ts",
 		],
 		// Several suites lazily `await import()` their subject inside the first test
 		// (needed so vi.mock factories apply first). That import pulls in heavy

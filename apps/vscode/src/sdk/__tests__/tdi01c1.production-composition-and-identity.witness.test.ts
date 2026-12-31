@@ -38,6 +38,7 @@
  */
 
 import { spawnSync } from "node:child_process"
+import { createHash } from "node:crypto"
 import * as fs from "node:fs"
 import * as os from "node:os"
 import * as path from "node:path"
@@ -75,6 +76,16 @@ type RequirementWithIdentity = { readonly tool: string }
 
 function requirement(tool: string, extra?: Record<string, unknown>): RequirementWithIdentity {
 	return { tool, ...(extra ?? {}) } as unknown as RequirementWithIdentity
+}
+
+/**
+ * ACT-CLINEMM-TDI-01-C2 supersession: the C1 witnesses pinned only the
+ * OBSERVABLE VERSION. The C2 contract requires the exact trusted executable
+ * identity as well (a version string is not content identity), so these
+ * call sites now pin the SHA-256 of the approved executable bytes.
+ */
+function identityOf(file: string): string {
+	return createHash("sha256").update(fs.readFileSync(file)).digest("hex")
 }
 
 let root = ""
@@ -156,7 +167,13 @@ async function observeManagedPrepare(command: string, withProjection?: readonly 
 			? undefined
 			: createHostToolchainBindingProvider({
 					pathProjection: withProjection,
-					required: [requirement("node")],
+					required: [
+						requirement("node", {
+							expectedVersion:
+								withProjection[0] === shadowBinDir ? SHADOW_IDENTITY : PROVISIONED_IDENTITY,
+							expectedIdentity: identityOf(path.join(withProjection[0], "node")),
+						}),
+					],
 				})
 	const manager = new CommandJobManager({
 		sandboxBackendResolver: async () => observingBackend as never,
@@ -280,7 +297,12 @@ describe("ACT-CLINEMM-TDI-01-C1 R01 — the REAL normal shared-session compositi
 	it("R01: VscodeSessionHost.create receives the host-owned trusted toolchain selection through the LIVE shared host", async () => {
 		const selection = {
 			pathProjection: [provisionedBinDir],
-			required: [requirement("node")],
+			required: [
+				requirement("node", {
+					expectedVersion: PROVISIONED_IDENTITY,
+					expectedIdentity: identityOf(path.join(provisionedBinDir, "node")),
+				}),
+			],
 		}
 		await driveSharedHostComposition(selection)
 
@@ -339,7 +361,12 @@ describe("ACT-CLINEMM-TDI-01-C1 R04 — the SAME provider must not keep resolvin
 		writeShim(freshDir, "node", PROVISIONED_IDENTITY)
 		const provider = createHostToolchainBindingProvider({
 			pathProjection: [freshDir],
-			required: [requirement("node")],
+			required: [
+				requirement("node", {
+					expectedVersion: PROVISIONED_IDENTITY,
+					expectedIdentity: identityOf(path.join(freshDir, "node")),
+				}),
+			],
 		})
 		const before = provider.resolve()
 		expect(before.kind, "the bound executable exists at first admission").toBe("resolved")
@@ -357,16 +384,29 @@ describe("ACT-CLINEMM-TDI-01-C1 R04 — the SAME provider must not keep resolvin
 	it("R04-REGRESSION: a NEW provider on the removed directory fails closed with a TYPED reason", () => {
 		const freshDir = path.join(root, "r04-recovery", "bin")
 		writeShim(freshDir, "node", PROVISIONED_IDENTITY)
+		// NOTE: the C1 `writeShim` helper returns void, so the admitted file is
+		// named by its path rather than by a return value.
+		const admittedIdentity = identityOf(path.join(freshDir, "node"))
 		const first = createHostToolchainBindingProvider({
 			pathProjection: [freshDir],
-			required: [requirement("node")],
+			required: [
+				requirement("node", {
+					expectedVersion: PROVISIONED_IDENTITY,
+					expectedIdentity: admittedIdentity,
+				}),
+			],
 		})
 		expect(first.resolve().kind).toBe("resolved")
 		fs.rmSync(freshDir, { recursive: true, force: true })
 		// Explicitly NEW authorized selection — not ambient fallback.
 		const second = createHostToolchainBindingProvider({
 			pathProjection: [freshDir],
-			required: [requirement("node")],
+			required: [
+				requirement("node", {
+					expectedVersion: PROVISIONED_IDENTITY,
+					expectedIdentity: admittedIdentity,
+				}),
+			],
 		})
 		const recovery = second.resolve()
 		expect(recovery.kind).toBe("unavailable")
