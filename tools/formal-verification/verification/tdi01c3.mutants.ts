@@ -21,25 +21,26 @@ import { createHash } from "node:crypto"
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import * as path from "node:path"
+import { fileURLToPath } from "node:url"
 
-const REPO = path.resolve(import.meta.dir, "../../..")
-const DAFNY = process.env.DAFNY_BIN ?? "dafny"
-const BUN = process.env.BUN_BIN ?? `${process.env.HOME}/.bun/bin/bun`
-const VERIF = path.join(REPO, "tools/formal-verification/verification")
-const MODEL = path.join(VERIF, "tdi01.toolchain-dependency-injection.dfy")
-const DEP = "apps/vscode/src/sdk/toolchain-dependency-binding.ts"
-const ORIGIN = "apps/vscode/src/sdk/trusted-toolchain-configuration.ts"
-const DIAG = "apps/vscode/src/sdk/toolchain-readiness-diagnostic.ts"
-const ENV = "sdk/packages/core/src/runtime/sandbox/environment.ts"
+export const REPO = path.resolve(import.meta.dir, "../../..")
+export const DAFNY = process.env.DAFNY_BIN ?? "dafny"
+export const BUN = process.env.BUN_BIN ?? `${process.env.HOME}/.bun/bin/bun`
+export const VERIF = path.join(REPO, "tools/formal-verification/verification")
+export const MODEL = path.join(VERIF, "tdi01.toolchain-dependency-injection.dfy")
+export const DEP = "apps/vscode/src/sdk/toolchain-dependency-binding.ts"
+export const ORIGIN = "apps/vscode/src/sdk/trusted-toolchain-configuration.ts"
+export const DIAG = "apps/vscode/src/sdk/toolchain-readiness-diagnostic.ts"
+export const ENV = "sdk/packages/core/src/runtime/sandbox/environment.ts"
 
-interface ModelMut {
+export interface ModelMut {
 	readonly from: string
 	readonly to: string
 	/** The obligation lemma the verifier error MUST fall inside. */
 	readonly obligation: string
 }
 
-type ProbeMode =
+export type ProbeMode =
 	| "origin-selection"
 	| "empty-inventory"
 	| "unpinned"
@@ -51,7 +52,7 @@ type ProbeMode =
 	| "receipt-binding"
 	| "binding-as-capability"
 
-interface ProdMut {
+export interface ProdMut {
 	readonly file: string
 	readonly from: string
 	readonly to: string
@@ -59,14 +60,14 @@ interface ProdMut {
 	readonly killedWhen: string
 }
 
-interface Fam {
+export interface Fam {
 	readonly mutant: string
 	readonly name: string
 	readonly model: ModelMut
 	readonly production: ProdMut
 }
 
-const FAMILIES: readonly Fam[] = [
+export const FAMILIES: readonly Fam[] = [
 	{
 		mutant: "M01",
 		name: "drop-configured-origin",
@@ -255,21 +256,21 @@ const FAMILIES: readonly Fam[] = [
 	},
 ]
 
-const sha256 = (t: string): string => createHash("sha256").update(t, "utf8").digest("hex")
+export const sha256 = (t: string): string => createHash("sha256").update(t, "utf8").digest("hex")
 
-function mutateSite(text: string, from: string, to: string): { text: string; count: number } | undefined {
+export function mutateSite(text: string, from: string, to: string): { text: string; count: number } | undefined {
 	const count = text.split(from).length - 1
 	if (count === 0) return undefined
 	return { text: text.split(from).join(to), count }
 }
 
-function run(cmd: string, args: string[], cwd: string, timeout = 900_000): { status: number; out: string } {
+export function run(cmd: string, args: string[], cwd: string, timeout = 900_000): { status: number; out: string } {
 	const r = spawnSync(cmd, args, { cwd, encoding: "utf8", timeout, maxBuffer: 32 * 1024 * 1024 })
 	return { status: r.status ?? -1, out: `${r.stdout ?? ""}${r.stderr ?? ""}` }
 }
 
 /** Inclusive 1-based line range of a lemma: declaration through closing brace. */
-function obligationLineRange(text: string, lemma: string): { start: number; end: number } | undefined {
+export function obligationLineRange(text: string, lemma: string): { start: number; end: number } | undefined {
 	const lines = text.split("\n")
 	let start = -1
 	for (let i = 0; i < lines.length; i++) {
@@ -289,13 +290,16 @@ function obligationLineRange(text: string, lemma: string): { start: number; end:
 	return { start, end }
 }
 
-interface ModelOutcome {
+export interface ModelOutcome {
 	readonly verdict: string
 	readonly killed: boolean
 	readonly outputDigest: string
 }
 
-function runModelMutant(family: Fam, scratch: string): ModelOutcome {
+export function runModelMutant(
+	family: { readonly model: ModelMut; readonly name: string },
+	scratch: string,
+): ModelOutcome {
 	const m = family.model
 	const original = readFileSync(MODEL, "utf8")
 	const mutated = mutateSite(original, m.from, m.to)
@@ -332,7 +336,7 @@ function runModelMutant(family: Fam, scratch: string): ModelOutcome {
 	return { verdict: "NOT-KILLED(no verifier error)", killed: false, outputDigest: digest }
 }
 
-function probeSource(file: string, mode: ProbeMode): string {
+export function probeSource(file: string, mode: ProbeMode): string {
 	if (mode === "environment") {
 		return `import { materializeEnvironment } from ${JSON.stringify(file)}
 const projected = materializeEnvironment({ mode: "sanitized", allow: ["PATH", "HOME", "LANG"] }, { parentEnv: { PATH: "/ambient/bin", HOME: "/h", LANG: "C" }, toolchainPathProjection: ["/admitted/bin"] })
@@ -441,13 +445,13 @@ try {
 `
 }
 
-interface ProdOutcome {
+export interface ProdOutcome {
 	readonly verdict: string
 	readonly killed: boolean
 	readonly outputDigest: string
 }
 
-function runProductionMutant(family: Fam, scratch: string): ProdOutcome {
+export function runProductionMutant(family: Fam, scratch: string): ProdOutcome {
 	const p = family.production
 	const source = readFileSync(path.join(REPO, p.file), "utf8")
 	const mutated = mutateSite(source, p.from, p.to)
@@ -482,33 +486,48 @@ function runProductionMutant(family: Fam, scratch: string): ProdOutcome {
 	return { verdict: `KILLED(${p.killedWhen}; baseline=${baseLine} mutated=${line})`, killed: true, outputDigest: digest }
 }
 
-const scratch = mkdtempSync(path.join(tmpdir(), "tdi01c3-mutants-"))
-const tracked = [MODEL, path.join(REPO, DEP), path.join(REPO, ORIGIN), path.join(REPO, DIAG), path.join(REPO, ENV)]
-const hashesBefore = tracked.map((f) => sha256(readFileSync(f, "utf8")))
-console.log(`SCRATCH ${scratch}`)
-console.log(`MUTATION-HASHES ${tracked.map((f, i) => `${path.basename(f)}=${hashesBefore[i]}`).join(" ")}`)
+// The C3 campaign runs only when this module is the process entry point.
+// `tdi01c4.mutants.ts` imports FAMILIES/helpers from here to REUSE the
+// inherited registry, so importing must not execute the campaign.
+const isMain =
+	process.argv[1] !== undefined &&
+	path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))
 
-let allKilled = true
-let modelKills = 0
-let prodKills = 0
-for (const family of FAMILIES) {
-	const modelOutcome = runModelMutant(family, scratch)
-	const prodOutcome = runProductionMutant(family, scratch)
-	if (!modelOutcome.killed || !prodOutcome.killed) allKilled = false
-	if (modelOutcome.killed) modelKills += 1
-	if (prodOutcome.killed) prodKills += 1
+if (isMain) {
+	const scratch = mkdtempSync(path.join(tmpdir(), "tdi01c3-mutants-"))
+	const tracked = [MODEL, path.join(REPO, DEP), path.join(REPO, ORIGIN), path.join(REPO, DIAG), path.join(REPO, ENV)]
+	const hashesBefore = tracked.map((f) => sha256(readFileSync(f, "utf8")))
+	console.log(`SCRATCH ${scratch}`)
 	console.log(
-		`MUTANT ${family.mutant} ${family.name}: model=${modelOutcome.verdict} production=${prodOutcome.verdict} modelOutputDigest=${modelOutcome.outputDigest} prodOutputDigest=${prodOutcome.outputDigest}`,
+		`MUTATION-HASHES ${tracked.map((f, i) => `${path.basename(f)}=${hashesBefore[i]}`).join(" ")}`,
 	)
-}
-console.log(`REGISTER modelKills=${modelKills}/${FAMILIES.length} productionKills=${prodKills}/${FAMILIES.length}`)
 
-const hashesAfter = tracked.map((f) => sha256(readFileSync(f, "utf8")))
-const hashesRestored = hashesAfter.every((h, i) => h === hashesBefore[i])
-const baselineVerify = run(DAFNY, ["verify", path.basename(MODEL)], VERIF)
-const baselineGreen = /finished with \d+ verified, 0 errors/.test(baselineVerify.out)
-console.log(`BASELINE hashesRestored=${hashesRestored} modelVerifyGreen=${baselineGreen}`)
-console.log(`RESULT allKilled=${allKilled} hashesRestored=${hashesRestored} baselineGreen=${baselineGreen}`)
-rmSync(scratch, { recursive: true, force: true })
-process.exit(allKilled && hashesRestored && baselineGreen ? 0 : 1)
+	let allKilled = true
+	let modelKills = 0
+	let prodKills = 0
+	for (const family of FAMILIES) {
+		const modelOutcome = runModelMutant(family, scratch)
+		const prodOutcome = runProductionMutant(family, scratch)
+		if (!modelOutcome.killed || !prodOutcome.killed) allKilled = false
+		if (modelOutcome.killed) modelKills += 1
+		if (prodOutcome.killed) prodKills += 1
+		console.log(
+			`MUTANT ${family.mutant} ${family.name}: model=${modelOutcome.verdict} production=${prodOutcome.verdict} modelOutputDigest=${modelOutcome.outputDigest} prodOutputDigest=${prodOutcome.outputDigest}`,
+		)
+	}
+	console.log(
+		`REGISTER modelKills=${modelKills}/${FAMILIES.length} productionKills=${prodKills}/${FAMILIES.length}`,
+	)
+
+	const hashesAfter = tracked.map((f) => sha256(readFileSync(f, "utf8")))
+	const hashesRestored = hashesAfter.every((h, i) => h === hashesBefore[i])
+	const baselineVerify = run(DAFNY, ["verify", path.basename(MODEL)], VERIF)
+	const baselineGreen = /finished with \d+ verified, 0 errors/.test(baselineVerify.out)
+	console.log(`BASELINE hashesRestored=${hashesRestored} modelVerifyGreen=${baselineGreen}`)
+	console.log(
+		`RESULT allKilled=${allKilled} hashesRestored=${hashesRestored} baselineGreen=${baselineGreen}`,
+	)
+	rmSync(scratch, { recursive: true, force: true })
+	process.exit(allKilled && hashesRestored && baselineGreen ? 0 : 1)
+}
 
