@@ -1,0 +1,68 @@
+ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01
+W0 — selective C7 qualification checkpoint (custody receipt)
+Date: 2026-12-31
+
+== CUSTODY ENTRY (observed, not asserted) ==
+root            : /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+origin          : git@github.com:s1onique/clinemm.git
+branch          : main
+HEAD            : 46bedaeef6023d17b6c0eeb05a4b2edec8fd5b30
+HEAD tree       : 95073e788e39b4f0c87bcbbc9cb28a3f13e7363b
+worktrees       : 1 (clinemm-review only)
+stash list      : empty
+stage (cached)  : empty
+unmerged paths  : none observed (git status --porcelain showed no unmerged rows)
+git diff --check: clean
+tracked dirt    : 4 modified files (the C6 qualification artifacts, expected)
+untracked       : 33 paths = 4 C7-evidence + 5 IEBC01C7 qualification + 22 LRI docs + 2 LRI verification
+
+== CHECKPOINT ALLOW-LIST (12 paths, sha256 / mode / size BEFORE staging) ==
+af645d1f2d8dc46f73959f9e1807a47564b64c0bf2c831c1a0db41e02e85da71  -rw-r--r-- 26335  tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy
+9d53380c7845d889ad804f78ab26202ded18ca83cfbd75aafc7ea8eb467d2b6b  -rw-r--r--  7245  tools/formal-verification/verification/iebc01c6.oracle.harness.dfy
+083f28d36b30d8454445904efa9d9a904287bfe5e1d042aeb2e20c31f8863013  -rw-r--r-- 17784  tools/formal-verification/verification/iebc01c6.semantic-mutants.ts
+d35eebfdd8b7f19b0265210c01bbd8b57d507ddb8d92aa4252819d6cfdfe7e16  -rw-r--r-- 14012  apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c6-x.test.ts
+cf5bc6fed025b939a5615727c616e56c6c0768802cdc14a31a6e8461b91cc0c6  -rw-r--r--  8697  tools/formal-verification/verification/iebc01c7.oracle.harness.dfy
+dd11a25669d219c42c2254445730b701b45b8bff206e79d6ce0e4db8c7f24eff  -rw-r--r--  8542  tools/formal-verification/verification/iebc01c7.x.roster.json
+fe96d07b60fb208777fbdb18ec07304ac038df061a582b04c70d43a163624d9c  -rw-r--r--  7918  apps/vscode/src/sdk/__tests__/exact-subject-f05-real-seam-red01.iebc01c7.test.ts
+b9c07f0615870bfeb7d3afd1fc3b0e81b283ddc76f7a98bc4e62c3bd27d79315  -rw-r--r-- 11037  apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c7-f04f06.test.ts
+75677de62554ddb3de929dc572a1497fa8ecb533f1558b8b7386d7dbf0a72284  -rw-r--r-- 15928  apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c7-x.test.ts
+dc347ed0d0a0ad4a45336465c99cd90bdd668fd2c6ce220a790cefde9932b8e1  -rw-r--r--  1882  .factory/evidence/ACT-CLINEMM-IEBC-01-C7-F05-REAL-SEAM-CORRESPONDENCE-AND-NATIVE-CURRENT-CLOSURE-01/w1/formal-verify-audit.receipt.txt
+c730d20b1e8397e44712cec952503c4ad911de33ea93b34efff1524820e3ba1f  -rw-r--r--  2818  .factory/evidence/ACT-CLINEMM-IEBC-01-C7-F05-REAL-SEAM-CORRESPONDENCE-AND-NATIVE-CURRENT-CLOSURE-01/w1/mutant-campaign.receipt.txt
+9f78df19a081575f29eb5d9f7393442e6db9c6add48bc91a56f1cfdb82202d99  -rw-r--r--  2621  .factory/evidence/ACT-CLINEMM-IEBC-01-C7-F05-REAL-SEAM-CORRESPONDENCE-AND-NATIVE-CURRENT-CLOSURE-01/w2/x-roster.receipt.txt
+
+Continuity against C7 recorded receipts: model af645d1f... and C6 harness 9d53380c... match the
+C7-recorded corrected digests; the pre-C7 C6 model digest 804fa79e... is historical only.
+
+== PROTECTED RESIDUE (before snapshot, docs/acts/ACT-CLINEMM-LRI-01-C2-.../) ==
+727689301d1506d2bc6b7425e55dde58c4e983178152b16709a75aee8d5cf9b6  CORRESPONDENCE.md
+c4bdebfbd8e948268e0545d524e5adbb9a7a02bc7791b7ccd33cb76c971c63f6  MUTANTS.md
+fd5810334b817e0dcaa190a70f9a44aff05d258f683fb3838ce336aa2f0ed0f7  TRACEABILITY.md
+9a7543bb3b453563646f1e74695562dee6e5805b2542f9b614b56ebf342401e7  evidence/M01.dfy
+226fdb47de05fb413a8c3af3051c3ef717117c35c0299a9c04ec019c303529c6  evidence/M02.dfy
+a15d3254fd7f0859a4bc9de8745aa97821dddfdeeb6066572d47b9f6b3188412  evidence/M03.dfy
+921036f68f6ac669bfd582c6611f6dc0921d6c0fbe289f2d5a5d3503b559609f  evidence/M04.dfy
+ab1390b37c8a7a5c12d981349d2c6e045f79039e798e50411644f6ae489ab4dc  evidence/M05.dfy
+82ac27246c29ed92e93ce282c7cc9d5a67bca0b61b5b014d1a63e4f632f6c953  evidence/M06.dfy
+2c4f4b27c616fb77b1b48a08d5a251ddb006a38b0aa8e049d716929e0273ebd7  evidence/M07.dfy
+4fbc86fa3352eb16dbfc1c4b2ed258b99257dc03d1d2abe33425702a83d303cc  evidence/M08.dfy
+c15f02da1c54fd34be91895618f1c65ec2b85f665b3d71e0cd823bd6fc2960f9  evidence/M09.dfy
+d9fc6727fa43e54e8f4f53dca2c33133668b5922a4b19da53549c851ab0a6627  evidence/M10.dfy
+dd5bdb33d7e82629babe48982aea7c02c89e0517155aa76976e3fbe57dd5aea7  evidence/M11.dfy
+0f3e4c547c166d9370026b7b8d400fbd098bd93981581d3da72a4b16497e0f33  evidence/M12.dfy
+5914b2a712250c8077b14467bb3be089af843fe89e7d2ce867db3f6a4fcfa61d  evidence/M13.dfy
+4e246fc37e6badc658ddbe01137fe09b0ab52bcc94d7576db635e51c8f26dc8a  evidence/M14.dfy
+eba0df26cedccbd87aecf2d6d9cae28aa8e82519546639078be63f49d35cefad  evidence/M15.dfy
+8e65376749345a6ca137df77163fe73d6da8a087a1c0b953029c99b7e449d581  evidence/M16.dfy
+a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af  evidence/w1-dafny-audit.log
+f7b93bc288b3b297a69bc1f5f06223daa65c45a2eaebd0527df7207b8cf95263  evidence/w1-dafny-verify.log
+22843c5a58c034e20a25dd16894a5cb131e8279483d11ce9ccd9f649e4a643b0  evidence/w2-mutants.json
+LRI verification files:
+1879288f586d285eddddc616b04a64624058e68f891053a319329a9646a1da94  tools/formal-verification/verification/lri01.fleet-readonly-assurance.dfy
+88b4327834e4f7b0d93ebf2a5cb03e8ee0124fc6b5d881b7b4d4bf50375d1829  tools/formal-verification/verification/lri01.fleet.mutants.mjs
+Non-qualifying scratch (left untracked, no cleanup):
+0ce423263fc32473d421bfc9ef77d9dc3dc9b611ef9fc773ac4f4a11e25ef91a  .factory/evidence/ACT-CLINEMM-IEBC-01-C7-.../w2/scratch/argvprobe.dfy
+
+== STAGING DISCIPLINE ==
+Explicit per-path git add of the 12 allow-list entries only; no add -A, no add ., no directory
+wildcard, no commit -a, no reset/clean/stash. C7 W1 receipts bind pre-commit worktree digests and
+remain historical; this receipt does not promote them to CURRENT.

@@ -1,0 +1,67 @@
+ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01
+W0 — PROPOSAL ONLY (not applied). Operator decision required.
+Gate annotation for the 14 gitleaks generic-api-key false positives on
+tools/formal-verification/verification/iebc01c7.x.roster.json (lines 18,20,22,23,26,32,35).
+
+WHY THIS IS A FALSE POSITIVE
+Each flagged line is one inert roster case record, e.g.
+  {"key":"F04-P0-1-stale-measured","c6Key":"F04-P0-1-stale-measured","family":"F04",...}
+The heuristic fires on the entropy of the CASE IDENTIFIER sitting next to the JSON field
+names `key` / `c6Key`. The 7 distinct flagged values are:
+  F01-explicit-8, F01-explicit-2, F04-P0-1-stale-measured, F04-P0-2-missing-primary,
+  F04-healthy-verified, F04-P0-3-reconciled, F05-legacy-unknown
+They are finite case-selection names, never credentials, never transmitted. The ACT requires
+the roster to be preserved verbatim (digest dd11a25669d219c42c2254445730b701b45b8bff206e79d6ce0e4db8c7f24eff).
+
+INCUMBENT PRECEDENT (same repo, same gate, same artifact class)
+- .gitleaks.toml, ACE-02-C4 block: path-scoped allowlist for
+  tools/formal-verification/verification/ace02c4.manifest.json with regexes
+  `"key"\s*:\s*"[A-Za-z0-9_/\-]+"` and `"family"\s*:\s*"[A-Za-z0-9_/\-]+"`.
+- .gitleaks.toml, ACE-02-C6/C7/C8 blocks: condition="AND", regexTarget="secret",
+  targetRules=["generic-api-key"], anchored path regex, exact inert-identifier alternation.
+- .gitleaksignore: reviewed per-line fingerprints for the ALM-02 C2-C5 families.
+- alm02.correspondence-run.ts / alm02c1.correspondence-run.ts: prior ACTs additionally avoided
+  the same heuristic in TS by joining identifier parts at runtime.
+
+OPTION 1 — append to .gitleaks.toml (narrowest reviewed form: one file, one rule, exact values)
+[[allowlists]]
+description = "IEBC01C7 external roster: inert case identifiers on JSON key fields (exact value + exact path, AND)"
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = [
+  '''F01-explicit-8''',
+  '''F01-explicit-2''',
+  '''F04-P0-1-stale-measured''',
+  '''F04-P0-2-missing-primary''',
+  '''F04-healthy-verified''',
+  '''F04-P0-3-reconciled''',
+  '''F05-legacy-unknown''',
+]
+paths = [
+  '''^tools/formal-verification/verification/iebc01c7\\.x\\.roster\\.json$''',
+]
+
+No detection rule is disabled; regexTarget="secret" limits the exception to the detected value;
+condition="AND" requires path AND exact value; no other path or rule is affected.
+
+OPTION 2 — append to .gitleaksignore (per-line fingerprints, gitleaks 8.30.1)
+tools/formal-verification/verification/iebc01c7.x.roster.json:generic-api-key:18
+tools/formal-verification/verification/iebc01c7.x.roster.json:generic-api-key:20
+tools/formal-verification/verification/iebc01c7.x.roster.json:generic-api-key:22
+tools/formal-verification/verification/iebc01c7.x.roster.json:generic-api-key:23
+tools/formal-verification/verification/iebc01c7.x.roster.json:generic-api-key:26
+tools/formal-verification/verification/iebc01c7.x.roster.json:generic-api-key:32
+tools/formal-verification/verification/iebc01c7.x.roster.json:generic-api-key:35
+
+AFTER AUTHORIZATION (nothing must be re-staged; the 12 allow-list paths are already staged)
+  1) apply the option above and commit it as its own gate-annotation commit, e.g.
+     git add -- .gitleaks.toml && git commit -m "chore(gitleaks): annotate IEBC01C7 inert roster case identifiers"
+     (keep it separate so the C7 checkpoint commit stays exactly the 12 allow-list paths)
+  2) git commit -m "qualify(iebc01c7): checkpoint F05 correction and partial measured-roster work (WIP, not CURRENT)"
+  3) prove C7_CHECKPOINT_HEAD/tree, committed path set == the 12 paths, protected LRI/scratch
+     residue equality, zero production delta; then W1.
+Revert is one commit: the gate annotation is isolated and changes no artifact byte.
+
+STATUS: NOT APPLIED. .gitleaks.toml and .gitleaksignore are untouched;
+12 staged blobs and all working bytes are unchanged.

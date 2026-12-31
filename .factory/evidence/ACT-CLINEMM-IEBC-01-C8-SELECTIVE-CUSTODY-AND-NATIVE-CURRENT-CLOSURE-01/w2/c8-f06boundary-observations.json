@@ -1,0 +1,103 @@
+{
+  "schema": "iebc01c8.f06boundary-observations.v1",
+  "policyMib": 8,
+  "exportMemberBytes": 33554432,
+  "boundKeys": 4,
+  "agreedCount": 4,
+  "rows": [
+    {
+      "scenario": "F06-member-sum-E-minus-1",
+      "target": 33554431,
+      "independent": 33554431,
+      "manifestBytes": 13302,
+      "m0": 33538957,
+      "m1": 2172,
+      "argv": [
+        "F06",
+        "33554432",
+        "1",
+        "2",
+        "13302",
+        "33538957",
+        "2172"
+      ],
+      "argvSha256": "e1abd3b1719200201256602c5d6d2989db54440edcc1a902dd444d1a8ae858b9",
+      "oracleDecision": "accepted=true|totalBytes=33554431",
+      "writerOutcome": "written",
+      "readback": {
+        "memberCount": 33,
+        "extractedSum": 33554431,
+        "manifestSha256": "a1e72fc72f86d4af5daabdc05e195f90c3384b34127f65cdc74db52d353b9532"
+      },
+      "agreed": true
+    },
+    {
+      "scenario": "F06-member-sum-E-exact",
+      "target": 33554432,
+      "independent": 33554432,
+      "manifestBytes": 13302,
+      "m0": 33538958,
+      "m1": 2172,
+      "argv": [
+        "F06",
+        "33554432",
+        "1",
+        "2",
+        "13302",
+        "33538958",
+        "2172"
+      ],
+      "argvSha256": "2f53b98cba119543a842a5396c0630fddb2580e5a4bf826c8d1d6bbba09a35a3",
+      "oracleDecision": "accepted=true|totalBytes=33554432",
+      "writerOutcome": "written",
+      "readback": {
+        "memberCount": 33,
+        "extractedSum": 33554432,
+        "manifestSha256": "b019e1155d4aa8c8e9cb36e9d7ba3f7fb6303af22292102e54dcf21895d4f64d"
+      },
+      "agreed": true
+    },
+    {
+      "scenario": "F06-member-sum-E-plus-1",
+      "target": 33554433,
+      "independent": 33554433,
+      "manifestBytes": 13302,
+      "m0": 33538959,
+      "m1": 2172,
+      "argv": [
+        "F06",
+        "33554432",
+        "1",
+        "2",
+        "13302",
+        "33538959",
+        "2172"
+      ],
+      "argvSha256": "ddffb49f0f4194bdfcff9f6890ebc3779faf8712572260707011813a82f3c9eb",
+      "oracleDecision": "accepted=false|reason=over bound|totalBytes=33554433",
+      "writerOutcome": "refused(export member bound)",
+      "readback": null,
+      "agreed": true
+    },
+    {
+      "scenario": "F06-incomplete-archive",
+      "target": 0,
+      "argv": [
+        "F06",
+        "33554432",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "argvSha256": "dec15aeade45e8465b00171a9af270d48b3b04e813f83d7292e7e8f37d5f072b",
+      "oracleDecision": "accepted=false|reason=incomplete archive|totalBytes=0",
+      "seamOutcome": {
+        "captureCoverageComplete": false,
+        "inventoryAvailable": false
+      },
+      "agreed": true
+    }
+  ]
+}

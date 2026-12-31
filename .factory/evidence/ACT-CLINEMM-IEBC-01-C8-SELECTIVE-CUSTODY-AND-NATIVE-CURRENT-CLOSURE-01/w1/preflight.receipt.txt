@@ -1,0 +1,96 @@
+ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01
+W1 — native registry / selective-route PREFLIGHT (observed discovery + IEBC phase plan)
+Date: 2026-12-31   Subject under qualification: IEBC-01 (unchanged production, PRODUCTION_DELTA=NONE)
+
+== 1. INCUMBENT NATIVE MECHANISM (observed by reading the incumbent sources) ==
+Registry: tools/formal-verification/status/registrations.ts (1415 lines). Declares
+SubjectKind ACT_LOCAL_QUALIFICATION entries with a typed binding. Composed families IMPORT
+their identity constants from the runner (no second hand-written roster):
+  ESPC02 -> tools/formal-verification/verification/espc02.composed.campaign.ts
+  IWAD01 -> tools/formal-verification/verification/iwad01.composed.campaign.ts
+  SDT02  -> tools/formal-verification/verification/sdt02.composed.campaign.ts
+  SDT05  -> tools/formal-verification/verification/sdt05.composed.campaign.ts
+Composed runner pattern (iwad01.composed.campaign.ts, observed):
+  - schema/version constants, SUBJECT_ID, SCOPE, ACT_ID, EVIDENCE_ROOT, RECEIPT_FILENAME
+  - BINDING_KIND = "<family>-composed-proof-receipt"
+  - PHASE_ROSTER (fixed order) + FINAL_PHASE_ID = "FINAL_COMPOSED_QUALIFICATION"
+  - REQUIRED_PHASE_SCOPES = [...roster, FINAL_PHASE_ID]
+  - SOURCE_INPUTS whole-file committed closure (imported from <family>.composed.roster.ts)
+  - SEALED_EXECUTION_ROOTS: predecessor evidence roots are read-only custody
+  - PHASE_EXPECTED_EXIT per phase; declared phase populations are SOURCE-owned (never receipt-supplied)
+  - fixed invocation: bun <runner> --ref <QUALIFYING_HEAD> --out-dir <fresh ACT-owned invocation dir>
+  - derived final verdict; a receipt never earns acceptance unless every declared phase is PASS
+Registration entry shape (observed ACT_LOCAL_QUALIFICATION entries: VTK10 canonical, ESPC02):
+  subjectId, family, kind:"ACT_LOCAL_QUALIFICATION", declaredScope, historical{disposition,
+  earnedLevel, scope, evidenceRoot}, binding{kind, receiptPath, qualificationScope, requiredScopes,
+  requiredInputs, subjectId, schema,...}, dependencies[], requalificationEntry,
+  requiredDafnyVersion "4.11.0", requireSolverIdentity true, selectedEnvironment,
+  readinessPrerequisites[...].
+Accepted receipts index: tools/formal-verification/status/accepted-receipts.index.json
+  (schema cq02c1-accepted-receipts-index-v1, 246 lines read in FULL): 12 entries, all
+  acceptanceState ACCEPTED. Composed entries carry requiredScopes
+  [MODEL_VERIFY_AUDIT, ORACLE_GENERATION, CORRESPONDENCE_WITNESS, ADVERSE,
+  FINAL_COMPOSED_QUALIFICATION]. NO IEBC entry exists in the index.
+
+== 2. SELECTIVE ROUTE CONTRACT (observed) ==
+Plan (default, READ-ONLY):  bun tools/formal-verification/status/selective-requalify.ts [--ref <c>] [--human]
+Bounded execution (opt-in):  ... --execute --select <subjectId> --receipt-dir <dir> [--limit 1]
+Enforced by the route: --execute REQUIRES an explicit --select (an empty selection is not success);
+EXACTLY ONE selected subject (batch refused); --execute only permits --limit 1; --execute requires
+--receipt-dir (ACT-owned evidence dir) for successor receipts.
+Observed plan header at candidate b6c4378a2e4cc44f65c427a5704506bfbf8fad7a (the C7 checkpoint):
+  selective-requalification plan (cq03-selective-requalification-v1)
+  commit/candidate: b6c4378a2e4cc44f65c427a5704506bfbf8fad7a
+  execute: false   limit: 1   selected: []
+  environment: NOT-READY (unset)
+Subject rows observed (truncated head): vtk-kernel.renewal-budget, .renewal-classification,
+.renewal-decision, .editor-auto-approval, .multi-target-aggregation, .local-receipt-gate,
+.local-observed-subject; vtk-target.opd01-canonical-adversarial-gate,
+.vtk-rid-recovery-attribution, .vtk-toca-terminal-authority, .toca.committed-handoff-settlement.
+Row shape: <subject> <CURRENT|STALE|UNKNOWN|NOT_QUALIFIED> action=<RUN_CANDIDATE|REPORT>
+supported=<bool> ready=REGISTERED, then reasons (SELECTION_STALE_CANDIDATE,
+BLOCKED_NOT_EXPLICITLY_SELECTED, BLOCKED_DRY_RUN_ONLY, ENVIRONMENT_PREFLIGHT_NOT_RUN,
+BLOCKED_DEPENDENCY_NOT_CURRENT, UNSUPPORTED_GATE_TARGET_ROUTE).
+NO IEBC subject appears. A read-only plan is NOT execution and NOT currentness.
+
+== 3. IEBC-ONLY ACT-LOCAL ROUTE — DEFINED PLAN (bound to the incumbent mechanism) ==
+Subject id      : iebc01.automatic-incident-export-budget-conservation
+Family          : IEBC-01
+Kind            : ACT_LOCAL_QUALIFICATION (prospective; NOT a global mandatory-cohort member)
+Binding kind    : "iebc01-composed-proof-receipt" (defined by the IEBC runner, never global)
+Runner/entry    : tools/formal-verification/verification/iebc01c8.composed.campaign.ts
+Roster module   : tools/formal-verification/verification/iebc01c8.composed.roster.ts (SOURCE_INPUTS)
+ACT-owned root  : .factory/evidence/ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01
+Receipt file    : <invocation-dir>/campaign-receipt.json ; invocation dir under the ACT root only
+Phase roster (fixed order) — every phase is required; FINAL is derived:
+  1 Q_WITNESS            inherited Q/R01-R05 + critical evidence/capsules + diagnostic priority +
+                         scope/loss/privacy witnesses (F02/F03 bound inputs; C6/C7 real seams)
+  2 MODEL_VERIFY_AUDIT   pinned Dafny verify + audit of iebc01c6.exact-subject.model.dfy with the
+                         C7-corrected ExportAuthority(capturedTag,currentBound); explicit
+                         0 audit findings and 0 verification errors, actual counts recorded
+  3 SEMANTIC_MUTATIONS   the 19-case roster via iebc01c6.semantic-mutants.ts; M06a/b/c individually,
+                         M05b/c/d corrected semantics; no parse/timeout/unrelated false kill;
+                         canonical baseline + restored unchanged
+  4 ORACLE_GENERATION    compiled Dafny target (dafny build --target:py) over the 27-key external
+                         roster (5 F01, 11 F04, 4 F05, 7 F06) with sealed per-case input digests
+  5 CORRESPONDENCE       real-seam comparisons for all 27 logical keys (no oracle-only/producer-only
+                         counts as PASS), measured independent inputs bound before decisions
+  6 ADVERSE              three PRODUCTION scratch variants P-M06a/P-M06b/P-M06c executed in isolated
+                         copies against the real receiving seams + the strict comparator/admission
+                         negatives + the real E-1/E/E+1 export member-set boundary
+  FINAL: FINAL_COMPOSED_QUALIFICATION (derived; PASS only if every required phase is a semantic PASS)
+Pins the registration must carry (per incumbent entries): requiredDafnyVersion "4.11.0";
+requireSolverIdentity true; selectedEnvironment pinned; readinessPrerequisites = the IEBC models,
+harness, roster, mutants, campaign runner and roster module above.
+Whole-file closure: the binding's requiredInputs must be the complete committed IEBC qualification
+closure (model, C6/C7 harnesses, roster JSON, mutants runner, campaign runner/roster, the real-seam
+test files and Q fixtures) — never a subset and never a guessed future SHA.
+
+== 4. RESIDUAL AT THIS PREFLIGHT (stated, not hidden) ==
+- No IEBC registration entry, no IEBC composed campaign runner/roster module and no accepted IEBC
+  receipt exist yet: the subject is therefore NOT YET SELECTABLE in the native planner, and the
+  environment reports "NOT-READY (unset)". Registration/runner authoring, planner-selectability proof
+  and the actual bounded native execution (--execute --select ... --receipt-dir ...) belong to the
+  W2/W3 qualification files and W4 execution of this ACT; this receipt fixes the exact contract so
+  they cannot be invented later.
+- Everything above is SOURCE-QUALIFIED discovery only. No CURRENT, no acceptance, no execution.

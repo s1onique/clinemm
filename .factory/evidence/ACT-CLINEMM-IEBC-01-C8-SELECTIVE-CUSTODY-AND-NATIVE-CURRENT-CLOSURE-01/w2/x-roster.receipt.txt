@@ -1,0 +1,88 @@
+ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01
+W2 — RENEWED FORMAL EVIDENCE ON THE COMMITTED SUBJECT (partial; measured roster still OPEN)
+Date: 2026-12-31
+subject HEAD : b6c4378a2e4cc44f65c427a5704506bfbf8fad7a (C7 checkpoint; parent 446d8cf15 gate annotation)
+production   : UNCHANGED (PRODUCTION_DELTA=NONE)
+
+== RENEWED EXECUTABLE EVIDENCE (observed this session, committed bytes) ==
+toolchain: dafny 4.11.0 at /run/current-system/sw/bin/dafny (incumbent Nix pin, as recorded in C7)
+model    : tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy
+           sha256 af645d1f2d8dc46f73959f9e1807a47564b64c0bf2c831c1a0db41e02e85da71
+VERIFY   : `dafny verify <model>` -> "Dafny program verifier finished with 54 verified, 0 errors", exit 0
+AUDIT    : `dafny audit <model>`  -> "Dafny auditor completed with 0 findings" (no verification attempted)
+MUTANTS  : `bun tools/formal-verification/verification/iebc01c6.semantic-mutants.ts`
+           IEBC01C6_RESTORED_VERDICT=PASS, IEBC01C6_CANONICAL_UNCHANGED=YES,
+           IEBC01C6_KILLED_COUNT=19/19, IEBC01C6_SURVIVORS=NONE,
+           IEBC01C6_CAMPAIGN_VERDICT=PASS
+           (isolated scratch trees under the sandbox temp root; canonical bytes never written)
+So the F05 two-axis correction is conserved and re-proved on the committed subject: 54 verified /
+0 errors, 0 audit findings, 19/19 semantic mutants killed.
+
+== BLOCKING PREREQUISITE OBSERVED FOR THE SUITE RENEWAL ==
+`bun test apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c7-x.test.ts`
+fails in the test PRELOAD, before any IEBC assertion runs:
+  1) first attempt: preload spawns `bun` and "bun" was not on PATH -> fixed by PATH=$HOME/.bun/bin:...
+  2) second attempt: "Could not read @cline/core export names: SyntaxError: Export named
+     'createPolicyRefusal' not found in module sdk/packages/shared/dist/index.js"
+i.e. the local @cline/core dist build is stale/missing relative to the workspace sources. This is a
+test-runtime/build prerequisite, NOT a subject defect, and no production source may be changed for it.
+Consequence: none of the apps/vscode real-seam suites (x-roster, f04f06, F05 real-seam red) could be
+executed in this slice; their C7 results remain historical (SYNTHETIC_REAL), not renewed.
+
+== MEASURED ROSTER — NOT CLOSED (unchanged from C7, stated plainly) ==
+roster: tools/formal-verification/verification/iebc01c7.x.roster.json (v1, 27 logical keys:
+F01 5, F04 11, F05 4, F06 7; sha256 dd11a25669d219c42c2254445730b701b45b8bff206e79d6ce0e4db8c7f24eff)
+compared: 9 (F01 x5, F05 x3, F06-bound x1). oracle-only: 18 (F04 x11, F06 x6, F05-reconcile x1).
+NOT DONE in this slice: replacing the illustrative input costs (5000/6000 primary sizes, 35/34 export
+limits) with independently measured real inputs sealed per-case before the oracle decisions; the
+compiled `dafny build --target:py` oracle re-run over the full 27 keys; the six F04 exact-receipt
+real-seam cases; the foreign-identity and older-revision F04 cases; the six F06 real member-set
+cases; the unified 27/27 comparison. These are NOT counted as PASS anywhere.
+
+== PREREQUISITE REMOVED AND REAL-SEAM SUITES RENEWED (later in this same session) ==
+The stale-dist prerequisite was removed WITHOUT touching any tracked source: `sdk/.gitignore:2:dist`
+confirms the build output is untracked, and
+  cd sdk/packages/shared && BUILD_MODE=package bun bun.mts   -> BUILD_EXIT=0
+produced a dist containing the required export (`createPolicyRefusal` now present in
+sdk/packages/shared/dist/index.js). With PATH=$HOME/.bun/bin:/opt/homebrew/bin, the C7 real-seam
+suites then EXECUTED and PASSED on the committed subject:
+  exact-subject-oracle-correspondence01.iebc01c7-x.test.ts
+      3 pass / 0 fail / 25 expect() — X-ROSTER (27/9/18 schema + key uniqueness),
+      X-POSITIVE (compiled input-driven oracle agrees with the REAL producer on every compared
+      case), X-ADVERSE (missing/extra/duplicate/malformed/digest-stale all rejected)
+  exact-subject-oracle-correspondence01.iebc01c7-f04f06.test.ts + exact-subject-f05-real-seam-red01.iebc01c7.test.ts
+      4 pass / 0 fail / 175 expect() — F04-REAL (compiled oracle verdict == real persister's
+      independent measurement), F06-REAL (oracle admission == real archive writer decision),
+      F05R-REAL (index reconciliation never rewrites the sealed original),
+      F05-LEGACY-RED (legacy artifact exports ADMITTED under current E, UNKNOWN reported separately)
+This renews the previously historical C7 real-seam evidence on the committed bytes; it does NOT
+close the measured 18-key residual (the compared set is still 9 keys, and the input costs bound in
+the roster are still the illustrative values).
+
+== C8 MEASURED-INPUT ACQUISITION AND SEALED CORRESPONDENCE (new, executed) ==
+new test: apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-measured.test.ts
+result  : bun test -> 1 pass / 0 fail / 22 expect()  [4.39s]
+order   : (1) independent measurement from the real persister/index/bundle/writer,
+          (2) normalize argv and SEAL sha256 BEFORE the oracle is consulted,
+          (3) run the COMPILED Dafny oracle, (4) compare with the RAW producer outcome.
+sealed observations: w2/c8-measured-observations.json (schema iebc01c8.measured-observations.v1)
+  rosterKeys=27  boundKeys=7  agreedCount=7  unboundCount=20 (unbound counted vs the C8 slice only)
+  bound + agreeing in this slice:
+    F04-healthy-verified                    (real MEASURED entry; bytes == independently read primary)
+    F04-P0-1-stale-measured                 (stale index rev vs NEWER primary -> actual newer bytes)
+    F04-P0-2-missing-primary                (deleted primary -> UNMEASURED, retainedQuotaExact=false)
+    F06-bound                              (real resolved exportMemberBytes)
+    F06-accepted-total-includes-manifest    (real bundle inline sum == totalBytes; real writer admits)
+    F06-over-bound-refused                  (bound = sum-1: oracle refuses AND the real writer leaves NO artifact)
+    F05-reconcile-immutable                 (bytes+hash identical across a real index reconciliation)
+  argv digest sample: F04-healthy-verified argvSha256=2843e3497bbb64eeaa6ad60fc10fa8cec078b364e2ac027dec074508737280e2
+UNION COVERAGE WITH C7: C7 real-seam/test-compared 9 keys (F01 x5, F05 x3, F06-bound) + 6 NEW keys
+from this C8 slice = 15 of 27 keys now bound to real production seams with sealed digests, all
+agreeing. STILL UNBOUND (12 keys, never counted as PASS):
+  F04-P0-2b-foreign-identity, F04-P0-2c-older-revision,
+  F04-exact-healthy, F04-exact-missing-primary, F04-exact-stale-revision,
+  F04-P0-3-unknown-inventory, F04-P0-3-after-write, F04-P0-3-reconciled,
+  F06-incomplete-archive, F06-E-minus-1, F06-E-exact, F06-E-plus-1
+The F04E exact-receipt family (6) needs the real persist/index receipt bound into the F04E argv; the
+F06 E-1/E/E+1 trio needs the real lawful member sets with independently measured UTF-8 sums
+(W3 fixture/member work, 33,554,431/33,554,432/33,554,433 bytes under the default 8 MiB policy).

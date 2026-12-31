@@ -1,0 +1,79 @@
+ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01
+W0 — C7 selective checkpoint COMMITTED (post-commit proof receipt)
+Date: 2026-12-31
+
+== COMMITS (observed) ==
+custody entry HEAD : 46bedaeef6023d17b6c0eeb05a4b2edec8fd5b30  tree 95073e788e39b4f0c87bcbbc9cb28a3f13e7363b
+gate annotation    : 446d8cf15662dd7b76202e9b9becfc3db583365d  (1 file: .gitleaks.toml, +42 lines)
+C7_CHECKPOINT_HEAD : b6c4378a2e4cc44f65c427a5704506bfbf8fad7a  tree ddbe90818b072dfd0a034a354b2bf6de8f331b1f
+                     message: qualify(iebc01c7): preserve F05 correction and partial measured-roster work (WIP, not CURRENT)
+                     12 files changed, 1372 insertions(+), 34 deletions(-)
+
+== COMMITTED PATH SET OF C7_CHECKPOINT_HEAD (exactly the 12 allow-list paths) ==
+A .factory/evidence/ACT-CLINEMM-IEBC-01-C7-.../w1/formal-verify-audit.receipt.txt
+A .factory/evidence/ACT-CLINEMM-IEBC-01-C7-.../w1/mutant-campaign.receipt.txt
+A .factory/evidence/ACT-CLINEMM-IEBC-01-C7-.../w2/x-roster.receipt.txt
+A apps/vscode/src/sdk/__tests__/exact-subject-f05-real-seam-red01.iebc01c7.test.ts
+M apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c6-x.test.ts
+A apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c7-f04f06.test.ts
+A apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c7-x.test.ts
+M tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy
+M tools/formal-verification/verification/iebc01c6.oracle.harness.dfy
+M tools/formal-verification/verification/iebc01c6.semantic-mutants.ts
+A tools/formal-verification/verification/iebc01c7.oracle.harness.dfy
+A tools/formal-verification/verification/iebc01c7.x.roster.json
+
+== PRODUCTION DELTA ==
+git diff --name-only 46bedaeef..HEAD = the 12 paths above + .gitleaks.toml. PRODUCTION_DELTA=NONE:
+no file under apps/vscode/src production paths, sdk/, TWL or any production manifest appears in the
+delta. The only non-qualification change is the operator-authorized gate annotation.
+
+== BYTE CONTINUITY ==
+git diff HEAD (worktree vs committed) is EMPTY for all 12 paths.
+committed blob digests: iebc01c7.x.roster.json = dd11a25669d219c42c2254445730b701b45b8bff206e79d6ce0e4db8c7f24eff
+                        iebc01c6.exact-subject.model.dfy = af645d1f2d8dc46f73959f9e1807a47564b64c0bf2c831c1a0db41e02e85da71
+both identical to the w0 before-snapshot and to the C7-recorded receipts. C7 W1 receipts remain
+HISTORICAL (they bind the pre-commit worktree digests); nothing is promoted to CURRENT.
+
+== PROTECTED RESIDUE — AFTER ==
+Re-hashed after both commits; byte-identical to the w0 before-snapshot:
+727689301d1506d2bc6b7425e55dde58c4e983178152b16709a75aee8d5cf9b6  LRI CORRESPONDENCE.md
+c4bdebfbd8e948268e0545d524e5adbb9a7a02bc7791b7ccd33cb76c971c63f6  LRI MUTANTS.md
+fd5810334b817e0dcaa190a70f9a44aff05d258f683fb3838ce336aa2f0ed0f7  LRI TRACEABILITY.md
+9a7543bb3b453563646f1e74695562dee6e5805b2542f9b614b56ebf342401e7  LRI evidence/M01.dfy
+4fbc86fa3352eb16dbfc1c4b2ed258b99257dc03d1d2abe33425702a83d303cc  LRI evidence/M08.dfy
+8e65376749345a6ca137df77163fe73d6da8a087a1c0b953029c99b7e449d581  LRI evidence/M16.dfy
+a0ad8231a5a6484c48399f6c5e9fe6ab842bdddd429ae3bddd58ec55f5fd71af  LRI evidence/w1-dafny-audit.log
+f7b93bc288b3b297a69bc1f5f06223daa65c45a2eaebd0527df7207b8cf95263  LRI evidence/w1-dafny-verify.log
+22843c5a58c034e20a25dd16894a5cb131e8279483d11ce9ccd9f649e4a643b0  LRI evidence/w2-mutants.json
+1879288f586d285eddddc616b04a64624058e68f891053a319329a9646a1da94  lri01.fleet-readonly-assurance.dfy
+88b4327834e4f7b0d93ebf2a5cb03e8ee0124fc6b5d881b7b4d4bf50375d1829  lri01.fleet.mutants.mjs
+0ce423263fc32473d421bfc9ef77d9dc3dc9b611ef9fc773ac4f4a11e25ef91a  C7 w2/scratch/argvprobe.dfy (left untracked, no cleanup)
+Untracked set after commit: the 22-path LRI docs subtree, the 2 LRI verification files, the
+non-qualifying scratch argv probe, and the C8 w0 ACT-evidence receipts (committed in a later C8
+commit). Tracked tree and index are clean; golden claim is scoped, not a blanket clean-tree claim.
+
+== OPERATOR-AUTHORIZED GATE ANNOTATION (commit 446d8cf15) ==
+Applied to .gitleaks.toml as its own --only commit (the 12 staged paths were NOT consumed by it;
+`git commit --only -m "chore(gitleaks): annotate IEBC roster identifiers" -- .gitleaks.toml`
+reported "1 file changed, 42 insertions(+)"; gitleaks on that commit: "no leaks found";
+lint-staged: "could not find any staged files matching configured tasks", so no C7 byte was reformatted).
+Block: condition = "AND", regexTarget = "secret", targetRules = ["generic-api-key"],
+regexes = ^F01-explicit-8$ / ^F01-explicit-2$ / ^F04-P0-1-stale-measured$ /
+^F04-P0-2-missing-primary$ / ^F04-healthy-verified$ / ^F04-P0-3-reconciled$ / ^F05-legacy-unknown$,
+paths = ^tools/formal-verification/verification/iebc01c7\.x\.roster\.json$.
+No detection rule, entropy threshold or other path is affected.
+
+== SYNTHETIC NEGATIVE CONTROL (run before the checkpoint commit) ==
+1) unrelated credential-shaped value via `gitleaks stdin --config .gitleaks.toml`:
+   RuleID generic-api-key, "leaks found: 1"  -> unrelated credentials still detectable.
+2) allowlisted identifier at a DIFFERENT path (negctl/same-value-other-path.json), scanned with
+   `gitleaks dir <negctl> --config .gitleaks.toml`:
+   2 findings -> the identifier value alone does NOT suppress; path anchoring holds.
+3) credential-shaped value AT the allowlisted path (negctl/tools/formal-verification/verification/
+   iebc01c7.x.roster.json): 2 findings -> the path alone does NOT suppress; AND + regexTarget="secret"
+   value anchoring hold.
+negctl total: 4 leaks found. Fixtures were ephemeral (created and deleted inside the ACT evidence
+directory; no synthetic value was ever staged or committed).
+Hook-scan state after annotation: `gitleaks git --pre-commit --redact --staged --verbose`
+-> "no leaks found", exit 0.

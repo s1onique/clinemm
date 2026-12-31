@@ -1,0 +1,12 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-measured.test.ts:
+[0m[32m✓[0m [0mIEBC-01-C8 W2 — measured-input correspondence (sealed argv before oracle)[2m >[0m[1m binds F04 measurement, F05 immutable history and F06 admission to real producer outcomes[0m [0m[2m[[1m2985.32ms[0m[2m][0m
+[0m
+src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f06boundary.test.ts:
+[0m[32m✓[0m [0mIEBC-01-C8 W2-c — F06 REAL member-set boundary at E-1 / E / E+1[2m >[0m[1m binds F06-incomplete-archive and the genuine E-1/E/E+1 member-sum boundary[0m [0m[2m[[1m4748.38ms[0m[2m][0m
+
+[0m[32m 2 pass[0m
+[0m[2m 0 fail[0m
+ 253 expect() calls
+Ran 2 tests across 2 files. [0m[2m[[1m8.64s[0m[2m][0m

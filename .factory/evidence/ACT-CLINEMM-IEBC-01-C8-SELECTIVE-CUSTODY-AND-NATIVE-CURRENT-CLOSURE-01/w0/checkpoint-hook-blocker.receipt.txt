@@ -1,0 +1,73 @@
+ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01
+W0 — C7 selective checkpoint BLOCKED at the incumbent pre-commit gate
+Date: 2026-12-31
+
+== STATE (observed) ==
+checkout        : /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review  branch main
+HEAD / tree     : 46bedaeef6023d17b6c0eeb05a4b2edec8fd5b30 / 95073e788e39b4f0c87bcbbc9cb28a3f13e7363b
+C7_CHECKPOINT_HEAD : NOT CREATED (commit refused by the hook; no new commit exists)
+staged set      : exactly the 12 allow-list paths (git diff --cached --name-status, git ls-files -s)
+working bytes   : unmodified since the w0 snapshot (no file edited to satisfy the gate)
+
+== STAGED BLOB IDENTITIES (git ls-files -s, mode 100644, stage 0) ==
+fc5af6f899961a60c1544705b4fb40fc0749be5a  .factory/evidence/ACT-CLINEMM-IEBC-01-C7-.../w1/formal-verify-audit.receipt.txt
+516f8a8f5632ccceb11a40f989d2b78b2966ea36  .factory/evidence/ACT-CLINEMM-IEBC-01-C7-.../w1/mutant-campaign.receipt.txt
+5964af20264e100af41946e1452a18e46c445835  .factory/evidence/ACT-CLINEMM-IEBC-01-C7-.../w2/x-roster.receipt.txt
+109e71340aa90fe235aa914cc7d18163524de98c  apps/vscode/src/sdk/__tests__/exact-subject-f05-real-seam-red01.iebc01c7.test.ts
+d2dee324237bdc758ca94e20ec9ff7fb4544b3a2  apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c6-x.test.ts
+7b80cec3eff18c811d7c45d5f3eb85d1db58f7ae  apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c7-f04f06.test.ts
+f93d4169fe11105df194263277b1f1b5f652d5b3  apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c7-x.test.ts
+0886855c04fbee8f966dc47c1283bfe00b8aa6c5  tools/formal-verification/verification/iebc01c6.exact-subject.model.dfy
+451aeb265f4442841fe1df8902f1b7d7e355e081  tools/formal-verification/verification/iebc01c6.oracle.harness.dfy
+edb191f0863ee34abb6eaeb59fd887886b052319  tools/formal-verification/verification/iebc01c6.semantic-mutants.ts
+bea954db4955c973acd202965710e13a45d21178  tools/formal-verification/verification/iebc01c7.oracle.harness.dfy
+f25486035d645e01e9b63ec7fe54d6038a2673e7  tools/formal-verification/verification/iebc01c7.x.roster.json
+
+== ACTUAL HOOK FAILURE (observed) ==
+command        : git commit -m "qualify(iebc01c7): checkpoint F05 correction and partial measured-roster work (WIP, not CURRENT)" ...
+result         : exit 1 — "husky - pre-commit script failed (code 1)"
+hook           : .husky/pre-commit = gitleaks git --pre-commit --redact --staged --verbose || exit 1
+                 (then, never reached: cd apps/vscode && bunx lint-staged)
+gitleaks       : 8.30.1
+hook summary   : "0 commits scanned / scanned ~68363 bytes (68.36 KB) in 85.4ms / leaks found: 14"
+rule           : generic-api-key
+file           : tools/formal-verification/verification/iebc01c7.x.roster.json (sole file with findings)
+lines          : 18, 20, 22, 23, 26, 32, 35 (14 findings; hook redacted the values)
+nature         : inert qualification CASE IDENTIFIERS adjacent to the JSON field names "key" /
+                 "c6Key" (F01 absent/explicit-8/08/2/9, F04 P0-1/P0-2/healthy, F05 legacy-unknown).
+                 Finite roster key names, never credentials, never transmitted; the ACT requires the
+                 27 logical keys preserved. These are FALSE POSITIVES of the generic-api-key
+                 entropy heuristic.
+
+== WHY THE CHECKPOINT CANNOT PROCEED (each remedy assessed against the ACT) ==
+(a) bypass the hook (--no-verify, GITLEAKS_* override) — explicitly forbidden: "Do not bypass hook".
+(b) edit the roster bytes (inline suppression, field rename, shortened values) — forbidden: the
+    ACT requires the C7 work preserved verbatim and the 27 logical case keys preserved; the roster
+    digest dd11a25669d219c42c2254445730b701b45b8bff206e79d6ce0e4db8c7f24eff is the observed content.
+(c) add an allowlist block to .gitleaks.toml (incumbent ACT-scoped reviewed pattern) or
+    fingerprints to .gitleaksignore — a tracked repository SECURITY-GATE configuration change,
+    outside the ACT's authorized modification surfaces (the 12 checkpoint paths, later
+    qualification-only IEBC files/registration, ACT evidence). It changes the accepted
+    secret-scanning policy for a new path; the ACT directs that policy must not be loosened
+    ("never ... modify policy", "no ... loosening accepted policy") and that a qualification
+    witness must never be made green by modifying the subject. Operator decision, not the agent's.
+(d) lint-staged (second half of the hook) never ran: it executes only after gitleaks passes.
+
+== REOPEN CONDITION (precise) ==
+Operator authorization of ONE bounded, non-production option, then re-run the same checkpoint
+commit on the already-verified staged set (no re-staging and no byte change required):
+  option 1 — authorize an ACT-scoped .gitleaks.toml allowlist block for
+             tools/formal-verification/verification/iebc01c7.x.roster.json following the incumbent
+             reviewed pattern: condition="AND", regexTarget="secret",
+             targetRules=["generic-api-key"], anchored path regex for that single file, exact
+             alternation of the inert identifiers, no detection rule disabled;
+  option 2 — authorize an ACT-scoped .gitleaksignore fingerprint set for the 7 flagged lines of
+             that single file under gitleaks 8.30.1, rule generic-api-key.
+Either option leaves all 12 C7 artifacts byte-identical. After authorization: complete the commit,
+prove C7_CHECKPOINT_HEAD/tree and the committed path set, compare the protected LRI/scratch residue
+and the frozen production delta, then proceed to W1.
+
+== PRESERVED (unchanged) ==
+12 staged blobs, all working-tree bytes, the before-snapshots (w0/c7-checkpoint.receipt.txt), the
+22-path LRI docs subtree, the 2 LRI verification files, the non-qualifying scratch argv probe.
+No reset, clean, stash, checkout, or rewrite was performed at any point.
