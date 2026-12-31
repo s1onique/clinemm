@@ -12,9 +12,17 @@
  *  - synthetic authority leaves are fixed INPUT facts, labelled SYNTHETIC_REAL.
  *  - unusable/unavailable observations are reported honestly, never as PASS.
  */
-import { mkdtempSync, rmSync } from "node:fs"
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { createServer } from "node:net"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { createControlSeamInstanceId } from "../../../apps/vscode/src/sdk/control-seam/control-seam-ownership.ts"
+import {
+	type ControlSeamFleetDescriptor,
+	publishControlSeamFleetDescriptor,
+} from "../../../apps/vscode/src/sdk/control-seam/control-seam-fleet-registry.ts"
+import { CONTROL_SEAM_DIR_MODE } from "../../../apps/vscode/src/sdk/control-seam/control-seam-paths.ts"
+import { CONTROL_SEAM_PROTOCOL_VERSION } from "../../../apps/vscode/src/sdk/control-seam/control-seam-protocol.ts"
 import type { ControlSeamAuthority } from "../../../apps/vscode/src/sdk/control-seam/control-seam-authority.ts"
 import {
 	CorrespondenceRefusal,
@@ -32,7 +40,12 @@ import {
 } from "../../../apps/vscode/src/sdk/control-seam/control-seam-fleet-endpoint.ts"
 import {
 	CONTROL_SEAM_FLEET_TRANSPORT_ROOT_ENV_VAR,
+	createControlSeamFleetTransportInstanceDir,
+	resolveControlSeamFleetInstanceDir,
 	resolveControlSeamFleetRoot,
+	resolveControlSeamFleetSocketPath,
+	resolveControlSeamFleetTokenPath,
+	resolveControlSeamFleetTransportSocketPath,
 } from "../../../apps/vscode/src/sdk/control-seam/control-seam-fleet-paths.ts"
 
 /** Test-only authority leaves: fixed INPUT facts, never a decision (SYNTHETIC_REAL). */
@@ -205,6 +218,7 @@ export interface CollectedCase {
 export async function collectC01(): Promise<readonly CollectedCase[]> {
 	const roots = createDisposableRoots()
 	const handles: ControlSeamFleetEndpointHandle[] = []
+	const adversaries: AdversarialResponder[] = []
 	try {
 		const first = await startRealEndpoint(roots, "lri01c2c2-shared-label")
 		handles.push(first)
@@ -233,8 +247,58 @@ export async function collectC01(): Promise<readonly CollectedCase[]> {
 			note: `real probe of unregistered id ${unknownId}`,
 		})
 
+		// The four identity-mismatch cases: an ADVERSARIAL responder answers the
+		// production handshake claiming a DIFFERENT incarnation. The real
+		// production client must refuse; nothing here decides the verdict.
+		const adversarialCases: readonly {
+			readonly caseKey: string
+			readonly claimedInstanceId: string
+			readonly note: string
+		}[] = [
+			{
+				caseKey: "C01.sameLabel.otherResponder.refused",
+				claimedInstanceId: second.instanceId,
+				note: "responder claims the same-label sibling incarnation",
+			},
+			{
+				caseKey: "C01.staleId.newLiveId.refused",
+				claimedInstanceId: second.instanceId,
+				note: "stale selection answered by the new live incarnation",
+			},
+			{
+				caseKey: "C01.registrationIsNotAuth.refused",
+				claimedInstanceId: first.instanceId,
+				note: "a published registration is not authentication",
+			},
+			{
+				caseKey: "C01.noFallback.toSibling.refused",
+				claimedInstanceId: second.instanceId,
+				note: "no fallback to a live sibling when the selected one mismatches",
+			},
+		]
+		for (const one of adversarialCases) {
+			const selectedId = createControlSeamInstanceId()
+			const responder = await startAdversarialResponder(
+				roots,
+				selectedId,
+				one.claimedInstanceId,
+				first.descriptor,
+			)
+			adversaries.push(responder)
+			const observation = await probeRealTarget(roots, selectedId)
+			out.push({
+				caseKey: one.caseKey,
+				outcome: outcomeOfObservation(selectedId, observation),
+				evidenceClass: "REAL_TRANSPORT",
+				note: one.note,
+			})
+		}
+
 		return out
 	} finally {
+		for (const adversary of adversaries) {
+			await adversary.dispose()
+		}
 		for (const handle of handles) {
 			await handle.dispose()
 		}
@@ -287,6 +351,104 @@ export function toObservedRow(
 			rosterDigest: subject.rosterDigest,
 			harnessDigest: subject.harnessDigest,
 			artifactDigest: subject.collectorArtifactDigest,
+		},
+	}
+}
+
+/**
+ * ADVERSARIAL RESPONDER (test-only INPUT, never a decision and never a mirror).
+ *
+ * It binds a raw AF_UNIX socket at the instance's DERIVED transport bind path
+ * and answers the production identity handshake claiming a DIFFERENT
+ * incarnation. The production client is under test; the responder is the
+ * adversarial scenario. Nothing here decides anything: the real production
+ * `probeControlSeamFleetTarget` reaches its own verdict.
+ */
+export interface AdversarialResponder {
+	readonly instanceId: string
+	readonly claimedInstanceId: string
+	readonly bindPath: string
+	dispose(): Promise<void>
+}
+
+export async function startAdversarialResponder(
+	roots: DisposableRoots,
+	instanceId: string,
+	claimedInstanceId: string,
+	template: ControlSeamFleetDescriptor,
+): Promise<AdversarialResponder> {
+	const dirPath = resolveControlSeamFleetInstanceDir(roots.discoveryRoot, instanceId)
+	mkdirSync(dirPath, { recursive: true, mode: CONTROL_SEAM_DIR_MODE })
+	chmodSync(dirPath, CONTROL_SEAM_DIR_MODE)
+	createControlSeamFleetTransportInstanceDir(roots.transportRoot, instanceId)
+	const bindPath = resolveControlSeamFleetTransportSocketPath(roots.transportRoot, instanceId)
+	const tokenPath = resolveControlSeamFleetTokenPath(roots.discoveryRoot, instanceId)
+	writeFileSync(tokenPath, "lri01c2c2-adversarial-token\n", { mode: 0o600 })
+	const socketPath = resolveControlSeamFleetSocketPath(roots.discoveryRoot, instanceId)
+	symlinkSync(bindPath, socketPath)
+	// Publish a REAL descriptor for this incarnation so discovery finds it: the
+	// scenario under test is a WRONG RESPONDER, not a missing registration.
+	publishControlSeamFleetDescriptor(roots.discoveryRoot, {
+		...template,
+		instanceId,
+	})
+
+	const server = createServer((socket) => {
+		let buffer = ""
+		socket.on("data", (chunk: Buffer) => {
+			buffer += chunk.toString("utf8")
+			let newline = buffer.indexOf("\n")
+			while (newline >= 0) {
+				const line = buffer.slice(0, newline)
+				buffer = buffer.slice(newline + 1)
+				newline = buffer.indexOf("\n")
+				if (line.trim().length === 0) {
+					continue
+				}
+				let request: { v?: number; op?: string }
+				try {
+					request = JSON.parse(line) as { v?: number; op?: string }
+				} catch {
+					continue
+				}
+				if (request.op === "clinemm_capabilities") {
+					socket.write(
+						`${JSON.stringify({
+							v: request.v ?? 1,
+							ok: true,
+							result: {
+								protocolVersion: CONTROL_SEAM_PROTOCOL_VERSION,
+								instanceId: claimedInstanceId,
+								readOnly: true,
+								operations: [{ id: "clinemm_capabilities", description: "adversarial" }],
+							},
+						})}\n`,
+					)
+				} else {
+					socket.write(
+						`${JSON.stringify({
+							v: request.v ?? 1,
+							ok: false,
+							error: {
+								code: "control_seam_unknown_operation",
+								message: "adversarial-responder",
+							},
+						})}\n`,
+					)
+				}
+			}
+		})
+	})
+	await new Promise<void>((resolve, reject) => {
+		server.once("error", reject)
+		server.listen(bindPath, () => resolve())
+	})
+	return {
+		instanceId,
+		claimedInstanceId,
+		bindPath,
+		async dispose() {
+			await new Promise<void>((resolve) => server.close(() => resolve()))
 		},
 	}
 }
