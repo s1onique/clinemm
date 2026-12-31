@@ -29,8 +29,10 @@ import { homedir, tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { promisify } from "node:util"
+import { inflateRawSync } from "node:zlib"
 import { describe, expect, it } from "vitest"
 import { automaticIncidentPersistedByteLength } from "../automatic-incident-capture"
+import { buildAutomaticIncidentExportBundle, writeAutomaticIncidentZip } from "../automatic-incident-export"
 import {
 	automaticIncidentDirectory,
 	automaticIncidentsRoot,
@@ -465,6 +467,112 @@ describe("IEBC-01-C6 W1 Q07 — a reconciled index never retrofits sealed histor
 			expect(entry?.bytesMeasurement).toBe("MEASURED")
 			expect(entry?.bytes).toBe(sizeBefore)
 			expect(entry?.revision).toBe(1)
+		})
+	})
+})
+
+interface ZipEntry {
+	readonly name: string
+	readonly size: number
+	readonly data: Buffer
+}
+
+/** INDEPENDENT minimal ZIP reader over the REAL archive bytes (central dir + inflate). */
+function readZipEntries(buf: Buffer): ZipEntry[] {
+	let eocd = -1
+	for (let i = buf.length - 22; i >= 0; i--) {
+		if (buf.readUInt32LE(i) === 0x06054b50) {
+			eocd = i
+			break
+		}
+	}
+	if (eocd < 0) {
+		throw new Error("no ZIP end-of-central-directory record")
+	}
+	const count = buf.readUInt16LE(eocd + 10)
+	let offset = buf.readUInt32LE(eocd + 16)
+	const entries: ZipEntry[] = []
+	for (let n = 0; n < count; n++) {
+		if (buf.readUInt32LE(offset) !== 0x02014b50) {
+			throw new Error("bad central directory header")
+		}
+		const method = buf.readUInt16LE(offset + 10)
+		const compSize = buf.readUInt32LE(offset + 20)
+		const size = buf.readUInt32LE(offset + 24)
+		const nameLen = buf.readUInt16LE(offset + 28)
+		const extraLen = buf.readUInt16LE(offset + 30)
+		const commentLen = buf.readUInt16LE(offset + 32)
+		const localOffset = buf.readUInt32LE(offset + 42)
+		const name = buf.subarray(offset + 46, offset + 46 + nameLen).toString("utf8")
+		const lhNameLen = buf.readUInt16LE(localOffset + 26)
+		const lhExtraLen = buf.readUInt16LE(localOffset + 28)
+		const start = localOffset + 30 + lhNameLen + lhExtraLen
+		const raw = buf.subarray(start, start + compSize)
+		const data = method === 0 ? Buffer.from(raw) : inflateRawSync(raw)
+		entries.push({ name, size, data })
+		offset += 46 + nameLen + extraLen + commentLen
+	}
+	return entries
+}
+
+describe("IEBC-01-C6 W1 Q06 — export E bound over the REAL member set", () => {
+	it("Q06 EXPORT: independent member bytes include the manifest, the real ZIP round-trips, over-bound writes no file", async () => {
+		const eight = POLICY_8()
+		expect(eight.exportMemberBytes).toBe(33554432)
+		await withTempStore("iebc01-c6-q06-", async (dir) => {
+			const context = { globalStorageUri: { fsPath: dir } }
+			await persistAutomaticIncident(context, incidentWithPayload(1000, "export-subject"), undefined, eight)
+			const restored = await restoreAutomaticIncidents(context)
+			const incident = restored.incidents.find((i) => i.incidentId === "export-subject")
+			expect(incident).toBeDefined()
+			if (!incident) {
+				throw new Error("incident was not restored")
+			}
+
+			const bundle = buildAutomaticIncidentExportBundle({
+				incident,
+				buildIdentity: { schemaVersion: 1, status: "UNOBSERVED" } as never,
+			} as never)
+
+			// INDEPENDENT sum of the real UTF-8 member bodies (manifest included).
+			let independentTotal = 0
+			for (const f of bundle.files) {
+				independentTotal += Buffer.byteLength(f.contents, "utf8")
+			}
+			expect(bundle.totalBytes, "no self-reported cost").toBe(independentTotal)
+			expect(
+				bundle.files.some((f) => f.path.endsWith("manifest.json")),
+				"manifest member",
+			).toBe(true)
+			expect(independentTotal).toBeLessThanOrEqual(eight.exportMemberBytes)
+
+			const zipPath = join(dir, "c6-export.zip")
+			await writeAutomaticIncidentZip(bundle, zipPath, eight)
+
+			// REAL reader over the REAL archive bytes.
+			const entries = readZipEntries(await readFile(zipPath))
+			expect(entries.length).toBe(bundle.files.length)
+			for (const f of bundle.files) {
+				const z = entries.find((e) => e.name === f.path)
+				expect(z, `missing archive member ${f.path}`).toBeDefined()
+				if (!z) {
+					continue
+				}
+				const expectedBytes = Buffer.byteLength(f.contents, "utf8")
+				expect(z.size, `declared size ${f.path}`).toBe(expectedBytes)
+				expect(z.data.byteLength, `inflated size ${f.path}`).toBe(expectedBytes)
+				expect(createHash("sha256").update(z.data).digest("hex")).toBe(
+					createHash("sha256").update(Buffer.from(f.contents, "utf8")).digest("hex"),
+				)
+			}
+
+			// REFUSAL PATH (guard injection, explicitly labelled): a bundle whose
+			// totalBytes exceeds E is refused with the typed budget error and leaves
+			// NO archive behind — no truncated-but-complete success.
+			const overBound = { ...bundle, totalBytes: eight.exportMemberBytes + 1 }
+			const refusedPath = join(dir, "c6-over-bound.zip")
+			await expect(writeAutomaticIncidentZip(overBound as never, refusedPath, eight)).rejects.toThrow(/export member bound/)
+			await expect(readFile(refusedPath)).rejects.toThrow()
 		})
 	})
 })
