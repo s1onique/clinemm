@@ -448,4 +448,51 @@ lemma F07_LegitimateSuccessPreserved(w: World)
   ensures Decide(w) != Terminate(DeadEndReason)
 { }
 
+// ---------------------------------------------------------------------------
+// NON-VACUOUS POSITIVE WITNESSES — each required domain is inhabited by a
+// concrete, fully-pinned World record (so the theorems above are not vacuous).
+// ---------------------------------------------------------------------------
+
+// RED-shaped: the TL01 settled-but-nonterminal dead end (required + executor
+// registered + NO applicable route + no observation yet) -> truthful stop.
+lemma W_RedShapedDeadEnd()
+  ensures Decide(World(true, Required, true, false, ONoObservation, false)) == Terminate(DeadEndReason)
+  ensures OutcomeOf(World(true, Required, true, false, ONoObservation, false)) == UnsuccessfulStop
+  ensures IsKnownDeadEnd(World(true, Required, true, false, ONoObservation, false))
+{ }
+
+// current-passing: a current applicable trusted PASS keeps the incumbent domain.
+lemma W_CurrentPassing()
+  ensures Decide(World(false, Required, true, true, OPass, false)) == Incumbent
+  ensures QualifiedSuccessAuthorized(World(false, Required, true, true, OPass, false))
+{ }
+
+// recoverable: an applicable authorized route makes the producer available.
+lemma W_RecoverableRoute()
+  ensures Decide(World(true, Required, true, true, ONoObservation, false)) == Continue("qualification_producer_available")
+  ensures ProducerAvailable(World(true, Required, true, true, ONoObservation, false))
+{ }
+
+// pending: a pending authorized verification is not a dead end.
+lemma W_Pending()
+  ensures Decide(World(true, Required, true, false, OPending, false)) == Continue("qualification_verification_pending")
+{ }
+
+// unknown: an unreadable recovery fails closed (never a dead end).
+lemma W_Unknown()
+  ensures Decide(World(true, Required, true, false, ONoObservation, true)) == Continue("qualification_recovery_unknown")
+{ }
+
+// no-check: no qualification requirement means the incumbent domain (no dead end).
+lemma W_NoQualificationRequirement()
+  ensures Decide(World(false, NotRequired, true, false, ONoObservation, false)) == Incumbent
+  ensures Decide(World(true, NotRequired, true, false, ONoObservation, false)) != Terminate(DeadEndReason)
+{ }
+
+// stale-terminal: a stale observation without a route yields no false recovery.
+lemma W_StaleNoRoute()
+  ensures !ProducerAvailable(World(true, Required, true, false, OStale, false))
+  ensures !RepairAvailable(World(true, Required, true, false, OStale, false))
+{ }
+
 
