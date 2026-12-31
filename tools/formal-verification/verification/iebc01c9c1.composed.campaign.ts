@@ -340,6 +340,23 @@ export const IEBC01_C9_PHASE_ARTIFACT_FILES: Readonly<
 	ADVERSE: ["adverse.json", "variants.json", "negatives.json", "summary.json"],
 };
 
+/**
+ * ACT-CLINEMM-IEBC-01-C9-C3 — the EXACT historical C9-C2 X artifact roster.
+ *
+ * The accepted C9-C2 baseline was qualified over these five X artifacts only
+ * (the measured collector artifact was not hash-bound). It is used ONLY when an
+ * accepted-index selection is read under the exact historical read tuple, and
+ * it can never satisfy the collector-bound candidate schema: a fresh candidate
+ * must declare and bind `producer-collector.json`.
+ */
+export const IEBC01_C9_X_ARTIFACT_FILES_HISTORICAL: readonly string[] = [
+	"oracle.json",
+	"producer.json",
+	"comparator.json",
+	"negatives.json",
+	"summary.json",
+];
+
 // ============================================================================
 // PHASE RESULT TYPES + STRICT DERIVED AGGREGATION
 // ============================================================================

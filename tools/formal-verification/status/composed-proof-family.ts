@@ -907,6 +907,15 @@ const IEBC01_C9_ADAPTER: ComposedProofFamilyAdapter = {
 		};
 	},
 	parseReceipt: (text, options) => {
+		// C9-C3 — the HISTORICAL accepted definition act is supplied ONLY when the
+		// resolved read context is the EXACT historical tuple (that act AND its own
+		// confined evidence root). A fresh candidate and a fresh post-acceptance
+		// validation therefore always read under the current collector-bound schema.
+		const historical = IEBC01_C9_AUTHORIZED_HISTORICAL_READ_CONTEXTS.find(
+			(ctx) =>
+				ctx.executionOwnerAct === options.expectedExecutionOwnerAct &&
+				ctx.evidenceRoot === options.confinedEvidenceRoot,
+		);
 		const parsed = parseIebc01C9ComposedReceipt(text, {
 			evidence: options.evidence,
 			provenance: options.provenance,
@@ -914,6 +923,7 @@ const IEBC01_C9_ADAPTER: ComposedProofFamilyAdapter = {
 			expectedExecutionSubject: options.expectedExecutionSubject,
 			confinedEvidenceRoot: options.confinedEvidenceRoot,
 			historicalRequiredInputPaths: options.historicalRequiredInputPaths,
+			historicalAcceptedActId: historical !== undefined ? historical.executionOwnerAct : null,
 		});
 		return {
 			parseError: parsed.parseError,

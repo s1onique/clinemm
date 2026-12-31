@@ -36,6 +36,7 @@ import {
 	IEBC01_C9_MUTANT_VARIANTS,
 	IEBC01_C9_MUTANT_VARIANT_COUNT,
 	IEBC01_C9_PHASE_ARTIFACT_FILES,
+	IEBC01_C9_X_ARTIFACT_FILES_HISTORICAL,
 	IEBC01_C9_X_ROSTER_KEYS,
 	IEBC01_C9_X_ROSTER_SIZE,
 	type Iebc01C9ComposedPhaseId,
@@ -146,6 +147,16 @@ export interface Iebc01C9ReceiptValidationOptions {
 	} | null;
 	readonly confinedEvidenceRoot?: string;
 	readonly historicalRequiredInputPaths?: readonly string[];
+	/**
+	 * ACT-CLINEMM-IEBC-01-C9-C3 — the EXACT historical accepted definition act
+	 * (`ACT-CLINEMM-IEBC-01-C9-C2-…`) supplied ONLY from a resolved exact-tuple
+	 * historical committed read context. When present, the receipt is read under
+	 * the HISTORICAL C9-C2 semantics (its own definition act and its five-artifact
+	 * X roster, WITHOUT the collector execution binding). It is provenance /
+	 * supersession READ authority only: it is never supplied for a fresh
+	 * candidate and it can never satisfy the collector-bound candidate schema.
+	 */
+	readonly historicalAcceptedActId?: string | null;
 }
 
 export interface Iebc01C9ComposedParseResult {
@@ -215,6 +226,8 @@ interface Iebc01C9ParseState {
 	readonly recordedPinnedEnv: Record<string, string>;
 	readonly executionOwnerAct: string | null;
 	readonly artifactCount: number;
+	/** C9-C3 — true only on an exact-tuple HISTORICAL accepted read. */
+	readonly historicalAccepted: boolean;
 }
 
 export function parseIebc01C9ComposedReceipt(
@@ -241,10 +254,16 @@ export function parseIebc01C9ComposedReceipt(
 	if (root.schemaVersion !== IEBC01_C9_COMPOSED_RECEIPT_SCHEMA_VERSION) {
 		push("IEBC01_C9_SCHEMA_VERSION_UNSUPPORTED", String(root.schemaVersion));
 	}
-	if (root.act !== IEBC01_C9_COMPOSED_ACT_ID) {
+	// C9-C3 — the definition act this receipt is read under. A fresh candidate
+	// and a fresh post-acceptance validation always use THIS act; only an
+	// exact-tuple HISTORICAL accepted read of the C9-C2 predecessor uses its own
+	// historical definition act.
+	const historicalAcceptedActId = options.historicalAcceptedActId ?? null;
+	const definitionAct = historicalAcceptedActId ?? IEBC01_C9_COMPOSED_ACT_ID;
+	if (root.act !== definitionAct) {
 		push("IEBC01_C9_DEFINITION_ACT_MISMATCH", String(root.act));
 	}
-	if (root.campaignDefinitionAct !== IEBC01_C9_COMPOSED_ACT_ID) {
+	if (root.campaignDefinitionAct !== definitionAct) {
 		push(
 			"IEBC01_C9_CAMPAIGN_DEFINITION_ACT_MISMATCH",
 			String(root.campaignDefinitionAct),
@@ -326,6 +345,7 @@ export function parseIebc01C9ComposedReceipt(
 		recordedPinnedEnv,
 		executionOwnerAct,
 		artifactCount: 0,
+		historicalAccepted: historicalAcceptedActId !== null,
 	});
 }
 
@@ -615,7 +635,10 @@ function continueIebc01C9Parse3(
 			const artifacts = Array.isArray(phase.artifacts) ? (phase.artifacts as Json[]) : [];
 			const phasePrefix = `${state.invocationRoot}/phases/${phaseId}/`;
 			const expectedPaths = new Set(
-				IEBC01_C9_PHASE_ARTIFACT_FILES[phaseId].map((f) => `${phasePrefix}${f}`),
+				(state.historicalAccepted && phaseId === "X"
+					? IEBC01_C9_X_ARTIFACT_FILES_HISTORICAL
+					: IEBC01_C9_PHASE_ARTIFACT_FILES[phaseId]
+				).map((f) => `${phasePrefix}${f}`),
 			);
 			const seen = new Map<string, string>();
 			for (const raw of artifacts) {
@@ -663,6 +686,7 @@ function continueIebc01C9Parse3(
 						? (phase.commands as Json[])
 						: [],
 					invocationRoot: state.invocationRoot,
+					historicalAccepted: state.historicalAccepted,
 				},
 			);
 		}
@@ -692,6 +716,8 @@ function continueIebc01C9Parse3(
 interface Iebc01C9PhaseParseContext {
 	readonly commands: readonly Json[];
 	readonly invocationRoot: string | null;
+	/** C9-C3 — true only on an exact-tuple HISTORICAL accepted read. */
+	readonly historicalAccepted: boolean;
 }
 
 /** Independently re-derive each phase's semantics from the ACTUAL bytes. */
@@ -1214,15 +1240,23 @@ function reparseIebc01C9XArtifacts(
 		}
 	}
 
-	reparseIebc01C9XExecutionBinding(
-		read,
-		push,
-		ctx,
-		summary,
-		oracleKeyOrder,
-		oracleBindingByKey,
-		producerRaw,
-	);
+	// C9-C3 — the collector execution binding is the FRESH candidate contract.
+	// An exact-tuple HISTORICAL accepted read of the C9-C2 predecessor is
+	// provenance/supersession READ authority only and predates the collector
+	// artifact; it therefore never enters the binding rule and can never satisfy
+	// it (its own definition act + five-artifact X roster already refuse it as a
+	// fresh candidate, and its recorded input closure no longer matches).
+	if (!ctx.historicalAccepted) {
+		reparseIebc01C9XExecutionBinding(
+			read,
+			push,
+			ctx,
+			summary,
+			oracleKeyOrder,
+			oracleBindingByKey,
+			producerRaw,
+		);
+	}
 }
 
 /**
