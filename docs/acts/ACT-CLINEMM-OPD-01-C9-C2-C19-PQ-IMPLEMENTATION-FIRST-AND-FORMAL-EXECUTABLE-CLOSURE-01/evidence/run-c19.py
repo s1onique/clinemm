@@ -221,7 +221,8 @@ def finish(inv_id, scratch, token, build, src, staged, steps, head, tree,
         verdict["recheckAfter"] = post
         verdict["qualifyingGreen"] = (
             disp.count == 1 and rec["exit"] == 0 and not post
-            and '"ok":true' in raw and '"mismatchFields":0' in raw)
+            and "OPD01C9C2C19_COMPARATOR_VERDICT|ok=true" in raw
+            and "OPD01C9C2C19_COMPARATOR_MISMATCHES|count=0" in raw)
         verdict["classification"] = "QUALIFYING_LIVE_INVOCATION"
     else:
         if not os.path.isfile(comparator):
