@@ -17,6 +17,13 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import type { ControlSeamAuthority } from "../../../apps/vscode/src/sdk/control-seam/control-seam-authority.ts"
 import {
+	CorrespondenceRefusal,
+	type CorrespondenceRow,
+	type RequiredSubject,
+} from "./lri01c2.correspondence-compare.ts"
+import type { FrozenRoster } from "./lri01c2.correspondence-roster.ts"
+import { CORRESPONDENCE_SCHEMA_VERSION } from "./lri01c2c2.oracle-output-decoder.ts"
+import {
 	probeControlSeamFleetTarget,
 } from "../../../apps/vscode/src/sdk/control-seam/control-seam-fleet-client.ts"
 import {
@@ -232,6 +239,55 @@ export async function collectC01(): Promise<readonly CollectedCase[]> {
 			await handle.dispose()
 		}
 		roots.dispose()
+	}
+}
+
+/** The production collector identity (distinct from the compiled-oracle one). */
+export const PRODUCTION_COLLECTOR_IDENTITY = "lri01c2c2.production-collector"
+
+function sha256HexOfText(text: string): string {
+	const hasher = new Bun.CryptoHasher("sha256")
+	hasher.update(text)
+	return hasher.digest("hex")
+}
+
+/**
+ * Wrap ONE collected REAL observation into a typed OBSERVED
+ * `CorrespondenceRow`, bound to the frozen roster metadata and the trusted
+ * subject. Evidence is taken ONLY from the observation (no expectation copied).
+ */
+export function toObservedRow(
+	collected: CollectedCase,
+	roster: FrozenRoster,
+	subject: RequiredSubject,
+	runtimeClass: string,
+): CorrespondenceRow {
+	const frozen = roster.rows.find((row) => row.caseKey === collected.caseKey)
+	if (frozen === undefined) {
+		throw new CorrespondenceRefusal(`no frozen roster row for ${collected.caseKey}`)
+	}
+	return {
+		schemaVersion: CORRESPONDENCE_SCHEMA_VERSION,
+		caseKey: collected.caseKey,
+		side: "observed",
+		evidenceClass: collected.evidenceClass,
+		fIds: frozen.fIds,
+		mutantKeys: frozen.mutantKeys,
+		input: {
+			scenarioKey: collected.caseKey,
+			inputFactsDigest: sha256HexOfText(frozen.inputFacts),
+		},
+		outcome: collected.outcome,
+		caseEvidence: {},
+		provenance: {
+			collector: subject.productionCollector,
+			runtimeClass,
+			commandArgv: subject.collectorInvocation,
+			sourceDigest: subject.sourceDigest,
+			rosterDigest: subject.rosterDigest,
+			harnessDigest: subject.harnessDigest,
+			artifactDigest: subject.collectorArtifactDigest,
+		},
 	}
 }
 
