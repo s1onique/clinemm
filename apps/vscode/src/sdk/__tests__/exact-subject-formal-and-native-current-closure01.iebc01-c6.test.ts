@@ -23,6 +23,7 @@
  */
 
 import { execFile } from "node:child_process"
+import { createHash } from "node:crypto"
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { homedir, tmpdir } from "node:os"
 import { join } from "node:path"
@@ -427,6 +428,43 @@ describe("IEBC-01-C6 W1 Q08 — deterministic finite retention and conservation 
 				expect(e.bytesMeasurement, e.incidentId).toBe("MEASURED")
 				expect(e.bytes, e.incidentId).toBe(await actualPrimaryBytes(context, e.incidentId))
 			}
+		})
+	})
+})
+
+describe("IEBC-01-C6 W1 Q07 — a reconciled index never retrofits sealed history", () => {
+	it("Q07 SEALED HISTORY: the captured original stays byte/hash identical across a policy change and re-index", async () => {
+		const eight = POLICY_8()
+		const two = POLICY_2()
+		await withTempStore("iebc01-c6-q07-", async (dir) => {
+			const context = { globalStorageUri: { fsPath: dir } }
+			const path = join(automaticIncidentDirectory(context, "captured-at-default"), "incident.json")
+
+			// Captured under the 8 MiB DEFAULT policy.
+			await persistAutomaticIncident(context, incidentWithPayload(1000, "captured-at-default"), undefined, eight)
+			const bytesBefore = await readFile(path)
+			const digestBefore = createHash("sha256").update(bytesBefore).digest("hex")
+			const sizeBefore = bytesBefore.byteLength
+			expect(sizeBefore).toBe(await actualPrimaryBytes(context, "captured-at-default"))
+
+			// A LOWERED current policy (2 MiB) plus a further ordinary write. The
+			// current authority changed; the SEALED ORIGINAL must not be rewritten,
+			// recaptured or retrofitted.
+			const later = await persistAutomaticIncident(context, incidentWithPayload(1000, "later-capture"), undefined, two)
+			expect(later.succeeded).toBe(true)
+
+			const bytesAfter = await readFile(path)
+			expect(createHash("sha256").update(bytesAfter).digest("hex"), "sealed original digest").toBe(digestBefore)
+			expect(bytesAfter.byteLength, "sealed original length").toBe(sizeBefore)
+
+			// The reconciled index binds the ORIGINAL artifact's real bytes; it does
+			// not restate them under the new policy.
+			const index = await readAutomaticIncidentIndex(context)
+			expect(index.corrupt).toBe(false)
+			const entry = index.index.entries.find((e) => e.incidentId === "captured-at-default")
+			expect(entry?.bytesMeasurement).toBe("MEASURED")
+			expect(entry?.bytes).toBe(sizeBefore)
+			expect(entry?.revision).toBe(1)
 		})
 	})
 })
