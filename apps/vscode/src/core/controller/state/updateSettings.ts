@@ -394,6 +394,21 @@ export async function updateSettings(controller: Controller, request: UpdateSett
 				"clinemmAlwaysAllowPrivateTmpR0",
 				isPersistentPrivateTmpGrantEnabled(request.clinemmAlwaysAllowPrivateTmpR0),
 			)
+			// ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01-C1 (R2):
+			// A durable persistent authority grant must not be acknowledged
+			// from the cache. `setGlobalState` only updates the cache and
+			// schedules a deferred write, so the incumbent sequence returned
+			// success (and the Settings surface projected "enabled") BEFORE the
+			// bytes were durable, and never surfaced a failed publication.
+			// Await the real publication boundary so a failed enable/disable is
+			// an observable rejection instead of a false acknowledgement. On
+			// failure StateManager has already reconciled the cache to the
+			// authoritative durable value and dropped the pending intent.
+			try {
+				await controller.stateManager.flushPendingState?.()
+			} catch (persistenceError) {
+				throw persistenceError
+			}
 		}
 
 		// ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01:

@@ -296,6 +296,17 @@ export async function updateSettingsCli(controller: Controller, request: UpdateS
 				"clinemmAlwaysAllowPrivateTmpR0",
 				isPersistentPrivateTmpGrantEnabled(clinemmAlwaysAllowPrivateTmpR0),
 			)
+			// ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01-C1 (R2):
+			// CLI parity for the durable acknowledgement contract. `setGlobalState`
+			// only updates the cache and schedules a deferred write, so without
+			// this await the CLI operator was told the grant/revocation was
+			// accepted before the bytes were durable and a failed publication was
+			// invisible. Await the real boundary and surface a failure.
+			try {
+				await controller.stateManager.flushPendingState?.()
+			} catch (persistenceError) {
+				throw persistenceError
+			}
 		}
 
 		// ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01:

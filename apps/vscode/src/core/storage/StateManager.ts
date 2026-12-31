@@ -769,8 +769,63 @@ export class StateManager {
 		// Awaiting the thenable is behaviour-identical for the synchronous
 		// ClineFileStorage (the write already completed synchronously inside
 		// `setBatch`) and makes the flush boundary a real durability boundary.
+		//
+		// ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01-C1 (R2):
+		// the publication boundary can now FAIL (a rejected backing write is
+		// the P0-02 defect meaning "not durable", not success). On failure the
+		// in-memory cache must be reconciled to the AUTHORITATIVE durable
+		// document for exactly the keys we tried to publish, and those keys
+		// must leave the pending set — otherwise the failed intent would sit in
+		// the cache and be replayed by the next unrelated flush (or by the
+		// debounce timer), turning a failed enable into a later unintended
+		// grant, or a failed disable into a false claim of revocation.
 		if (Object.keys(regularEntries).length > 0) {
-			await this.storage.globalStateBackingStore.setBatch(regularEntries)
+			try {
+				await this.storage.globalStateBackingStore.setBatch(regularEntries)
+			} catch (error) {
+				this.reconcileGlobalStateAfterFailedPublication(keys)
+				throw error
+			}
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01-C1 (R2)
+	 *
+	 * Reconcile the cache to the AUTHORITATIVE durable value for the global
+	 * keys whose publication just failed, and drop them from the pending set so
+	 * no later flush can replay the failed intent.
+	 *
+	 * The authoritative value is the freshly-read durable document, NOT the
+	 * stale instance cache and NOT the desired value: a failed enable must not
+	 * leave `true` in the cache, and a failed disable must not claim the old
+	 * `true` was revoked. When the durable document is unreadable the durable
+	 * state is genuinely UNKNOWN — the cache value is then dropped rather than
+	 * invented, and the caller still receives the publication failure.
+	 */
+	private reconcileGlobalStateAfterFailedPublication(attemptedKeys: Set<GlobalStateAndSettingsKey>): void {
+		const authoritative = this.storage.globalStateBackingStore.readAuthoritativeDocument()
+		for (const key of attemptedKeys) {
+			// The failed intent must never stay pending: a later unrelated flush
+			// (or the debounce) would otherwise re-publish it.
+			this.pendingGlobalState.delete(key)
+			if (!authoritative.ok) {
+				// Durable state unknown — do not present the desired value as
+				// committed. Drop the key from the cache so consumers see it as
+				// absent/unconfirmed rather than as the failed intent.
+				if (key in this.globalStateCache) {
+					delete (this.globalStateCache as Record<string, unknown>)[key as string]
+				}
+				continue
+			}
+			const durableValue = (authoritative.document as Record<string, unknown>)[key as string]
+			if (durableValue === undefined) {
+				if (key in this.globalStateCache) {
+					delete (this.globalStateCache as Record<string, unknown>)[key as string]
+				}
+			} else {
+				;(this.globalStateCache as Record<string, unknown>)[key as string] = durableValue
+			}
 		}
 	}
 
