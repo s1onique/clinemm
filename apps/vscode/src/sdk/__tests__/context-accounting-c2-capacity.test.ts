@@ -185,7 +185,14 @@ describe("C2-Q13/Q14 the ORDINARY known-model route renders a truthful occupancy
 		expect(report.snapshot.occupancy.finalValue).toBe(90)
 		expect(report.snapshot.occupancy.finalCapacity).toBe(500)
 		expect(report.snapshot.occupancy.finalModelId).toBe("MiniMax-M3.1-Flash")
-		expect(report.markdown).toContain("- window (effective capacity): 500")
+		// ACT-CLINEMM-CTX-01-C2 (D06 / §2.3): the denominator is labelled as the
+		// EFFECTIVE INPUT BUDGET, and the nominal window is reported SEPARATELY
+		// — the two are never conflated.
+		expect(report.snapshot.capacity.scope).toBe("inputBudget")
+		expect(report.snapshot.capacity.window).toBe(128_000)
+		expect(report.markdown).toContain("- effective input budget: 500")
+		expect(report.markdown).toContain("- model context window (nominal): 128,000")
+		expect(report.markdown).not.toContain("- window (effective capacity)")
 		expect(report.markdown).toContain("- final request occupancy: 90 (18%)")
 		expect(report.markdown).toContain("[####................]")
 		// The model's own text is conserved: no footer leaked into it.
@@ -230,6 +237,12 @@ describe("C2-Q13/Q14 the ORDINARY known-model route renders a truthful occupancy
 		expect(report).toBeDefined()
 		if (!report) throw new Error("expected a published report")
 		expect(report.snapshot.occupancy.finalCapacity).toBe(1000)
+		// ACT-CLINEMM-CTX-01-C2 (D06 / §2.3): with NO declared input budget the
+		// denominator is labelled as the NOMINAL WINDOW — never as a budget.
+		expect(report.snapshot.capacity.scope).toBe("modelWindow")
+		expect(report.snapshot.capacity.window).toBe(1000)
+		expect(report.markdown).toContain("- model context window (nominal): 1,000 (no separate input budget declared)")
+		expect(report.markdown).not.toContain("- effective input budget:")
 		// 90 / 1000 floored = 9%
 		expect(report.markdown).toContain("- final request occupancy: 90 (9%)")
 	})

@@ -2895,6 +2895,8 @@ export class SdkSessionEventCoordinator {
 					requestOccupancy?: unknown
 					modelId?: unknown
 					effectiveCapacity?: unknown
+					modelContextWindow?: unknown
+					effectiveCapacityScope?: unknown
 					occurrenceId?: unknown
 					runId?: unknown
 				}
@@ -2938,6 +2940,15 @@ export class SdkSessionEventCoordinator {
 						requestOccupancy: usage.requestOccupancy !== undefined ? (usage.requestOccupancy as never) : undefined,
 						modelId: typeof usage.modelId === "string" ? usage.modelId : undefined,
 						effectiveCapacity: typeof usage.effectiveCapacity === "number" ? usage.effectiveCapacity : undefined,
+						// ACT-CLINEMM-CTX-01-C2 (D06 / §2.3): the nominal window
+						// and WHICH quantity the denominator is, carried
+						// verbatim from the producer — never conflated, never
+						// inferred here.
+						modelContextWindow: typeof usage.modelContextWindow === "number" ? usage.modelContextWindow : undefined,
+						effectiveCapacityScope:
+							usage.effectiveCapacityScope === "inputBudget" || usage.effectiveCapacityScope === "modelWindow"
+								? usage.effectiveCapacityScope
+								: undefined,
 					},
 					incarnationId,
 				)

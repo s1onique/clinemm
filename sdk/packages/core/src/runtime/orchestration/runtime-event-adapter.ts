@@ -501,6 +501,15 @@ export class RuntimeEventAdapter {
 				...(next.effectiveCapacity !== undefined
 					? { effectiveCapacity: next.effectiveCapacity }
 					: {}),
+				// ACT-CLINEMM-CTX-01-C2 (D06 / §2.3): the DISTINCT quantities —
+				// the nominal model window and WHICH quantity the denominator
+				// is — carried verbatim, never conflated and never synthesized.
+				...(next.modelContextWindow !== undefined
+					? { modelContextWindow: next.modelContextWindow }
+					: {}),
+				...(next.effectiveCapacityScope !== undefined
+					? { effectiveCapacityScope: next.effectiveCapacityScope }
+					: {}),
 				...(next.occurrenceId !== undefined
 					? { occurrenceId: next.occurrenceId }
 					: {}),

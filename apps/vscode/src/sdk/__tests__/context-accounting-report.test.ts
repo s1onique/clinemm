@@ -203,7 +203,7 @@ describe("ACT-CLINEMM-CTX-01 bounded registry + terminal cut", () => {
 			compositionEstimateTokens: 333,
 		})
 		const report = cutHostContextAccountingReportForSession(s)
-		expect(report.markdown).toContain("- window (effective capacity): unavailable")
+		expect(report.markdown).toContain("- effective capacity: unavailable")
 		expect(report.markdown).toContain("- final request occupancy: 400 (capacity unknown; no percentage)")
 		expect(report.markdown).toContain("- composition estimate (separate plane): 333")
 	})

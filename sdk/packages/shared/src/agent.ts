@@ -236,6 +236,25 @@ export interface AgentUsage extends AgentTokenUsage {
 	modelId?: string;
 	effectiveCapacity?: number;
 	occurrenceId?: string;
+	/**
+	 * ACT-CLINEMM-CTX-01-C2 (D06 / §2.3) — the DISTINCT quantities a truthful
+	 * occupancy view must not conflate:
+	 *
+	 *   - `modelContextWindow` is the NOMINAL configured model context window
+	 *     the request ran against. It is a WINDOW, never an input budget.
+	 *   - `effectiveCapacityScope` says WHICH quantity `effectiveCapacity`
+	 *     actually IS: the request-bound EFFECTIVE INPUT BUDGET
+	 *     (`"inputBudget"`, e.g. an authoritative `maxInputTokens`) or the
+	 *     model context window used as the denominator (`"modelWindow"`).
+	 *
+	 * Both are OPTIONAL and carried VERBATIM. Absent means the producer did
+	 * not establish it — the host then labels the denominator as unknown and
+	 * renders NO percentage and NO bar. Neither is ever inferred from a model
+	 * family, from advertising metadata or by subtracting a guessed output
+	 * reserve.
+	 */
+	modelContextWindow?: number;
+	effectiveCapacityScope?: "inputBudget" | "modelWindow";
 }
 
 export interface AgentMessage {

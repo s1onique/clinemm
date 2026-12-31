@@ -1828,6 +1828,19 @@ export interface ClineContextAccountingSnapshot {
 		readonly coverage: "available" | "partial" | "unavailable"
 		readonly value: number | null
 		readonly modelId: string | null
+		/**
+		 * ACT-CLINEMM-CTX-01-C2 (D06 / §2.3): WHICH quantity `value` actually
+		 * IS — the request-bound effective input budget, or the model context
+		 * window used as the denominator. `null`/absent on a report that did
+		 * not establish it (older reports stay readable).
+		 */
+		readonly scope?: "inputBudget" | "modelWindow" | null
+		/**
+		 * ACT-CLINEMM-CTX-01-C2 (D06 / §2.3): the NOMINAL model context
+		 * window, kept DISTINCT from the effective input budget so a window is
+		 * never presented as an input budget.
+		 */
+		readonly window?: number | null
 	}
 	readonly composition: {
 		readonly coverage: "available" | "unavailable"

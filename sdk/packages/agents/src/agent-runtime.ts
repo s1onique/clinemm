@@ -673,14 +673,29 @@ function resolveRuntimeConfig(
  * reserve. An absent/invalid declaration stays ABSENT (the host then renders
  * "capacity unknown; no percentage" and NO bar).
  */
-function resolveRequestBoundModelCapacity(modelInfo: unknown): number | undefined {
+interface RequestBoundModelCapacity {
+	/** The denominator a truthful occupancy view may divide by. */
+	readonly value: number
+	/** WHICH quantity `value` is — never conflated with the other. */
+	readonly scope: "inputBudget" | "modelWindow"
+	/** The NOMINAL configured model context window, when declared. */
+	readonly window?: number
+}
+
+function resolveRequestBoundModelCapacity(modelInfo: unknown): RequestBoundModelCapacity | undefined {
 	const valid = (value: unknown): number | undefined =>
 		typeof value === "number" && Number.isFinite(value) && Number.isInteger(value) && value > 0
 			? value
 			: undefined
 	if (!modelInfo || typeof modelInfo !== "object") return undefined
 	const info = modelInfo as { maxInputTokens?: unknown; contextWindow?: unknown }
-	return valid(info.maxInputTokens) ?? valid(info.contextWindow)
+	const window = valid(info.contextWindow)
+	const budget = valid(info.maxInputTokens)
+	if (budget !== undefined) {
+		return { value: budget, scope: "inputBudget", ...(window !== undefined ? { window } : {}) }
+	}
+	if (window !== undefined) return { value: window, scope: "modelWindow", window }
+	return undefined
 }
 
 function resolveToolPolicy(
@@ -10219,6 +10234,9 @@ export class AgentRuntime {
 						// `effectiveCapacity` is NOT established at this boundary
 						// and is therefore left ABSENT — it is never assumed from
 						// the model window and never defaulted.
+						const requestBoundCapacity = resolveRequestBoundModelCapacity(
+							this.config.messageModelInfo,
+						)
 						await this.updateUsage({
 							...event.usage,
 							...(this.getTelemetryModelId() !== undefined
@@ -10230,15 +10248,19 @@ export class AgentRuntime {
 							// ACT-CLINEMM-CTX-01-C2 (D06): the REQUEST-BOUND capacity
 							// denominator for THIS occurrence. Taken from the
 							// configured model's own declaration (effective input
-							// budget, else model context window). ABSENT when the
+							// budget, else model context window), carrying WHICH
+							// quantity it is and the nominal window separately so
+							// the host never conflates them. ABSENT when the
 							// configured model declares neither — never inferred,
 							// never defaulted, never derived from a guessed output
 							// reserve.
-							...(resolveRequestBoundModelCapacity(this.config.messageModelInfo) !== undefined
+							...(requestBoundCapacity !== undefined
 								? {
-										effectiveCapacity: resolveRequestBoundModelCapacity(
-											this.config.messageModelInfo,
-										) as number,
+										effectiveCapacity: requestBoundCapacity.value,
+										effectiveCapacityScope: requestBoundCapacity.scope,
+										...(requestBoundCapacity.window !== undefined
+											? { modelContextWindow: requestBoundCapacity.window }
+											: {}),
 									}
 								: {}),
 						});
@@ -13498,6 +13520,15 @@ export class AgentRuntime {
 			...(usage.modelId !== undefined ? { modelId: usage.modelId } : {}),
 			...(usage.effectiveCapacity !== undefined
 				? { effectiveCapacity: usage.effectiveCapacity }
+				: {}),
+			// ACT-CLINEMM-CTX-01-C2 (D06 / §2.3): the NOMINAL model window and
+			// WHICH quantity the denominator is travel WITH the capacity and
+			// are cleared with it — never retained from a previous request.
+			...(usage.effectiveCapacityScope !== undefined
+				? { effectiveCapacityScope: usage.effectiveCapacityScope }
+				: {}),
+			...(usage.modelContextWindow !== undefined
+				? { modelContextWindow: usage.modelContextWindow }
 				: {}),
 			...(usage.occurrenceId !== undefined
 				? { occurrenceId: usage.occurrenceId }

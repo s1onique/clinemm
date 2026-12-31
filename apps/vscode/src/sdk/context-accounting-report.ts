@@ -94,6 +94,18 @@ export interface ContextAccountingObservation {
 	readonly requestOccupancy?: PhysicalRequestOccupancy
 	/** The effective request-bound capacity (window/budget), when known. */
 	readonly effectiveCapacity?: number
+	/**
+	 * ACT-CLINEMM-CTX-01-C2 (D06 / §2.3) — the NOMINAL configured model
+	 * context window, kept DISTINCT from the effective input budget. A window
+	 * is never labelled as an input budget and never substituted for one.
+	 */
+	readonly modelContextWindow?: number
+	/**
+	 * ACT-CLINEMM-CTX-01-C2 (D06 / §2.3) — WHICH quantity `effectiveCapacity`
+	 * actually IS: the request-bound effective input budget, or the model
+	 * context window used as the denominator.
+	 */
+	readonly effectiveCapacityScope?: "inputBudget" | "modelWindow"
 	/** The model identity the observation belongs to, when known. */
 	readonly modelId?: string
 	/** An estimated token footprint of this request's composition. */
@@ -173,6 +185,12 @@ interface OccurrenceRecord {
 	/** An EXPLICIT denial of occupancy (a `unknown` CMP09 record). */
 	occupancyDenied?: boolean
 	capacity?: number
+	/**
+	 * ACT-CLINEMM-CTX-01-C2 (D06 / §2.3): the NOMINAL model context window and
+	 * WHICH quantity `capacity` is. A window is never an input budget.
+	 */
+	window?: number
+	capacityScope?: "inputBudget" | "modelWindow"
 	modelId?: string
 	compositionEstimateTokens?: number
 	/** The provenance stages that contributed to this occurrence. */
@@ -281,6 +299,19 @@ class ContextAccountingAccumulator {
 		if (capacity !== undefined && capacity > 0) {
 			if (record.capacity === undefined) record.capacity = capacity
 			else if (record.capacity !== capacity) record.contested = true
+		}
+		// ACT-CLINEMM-CTX-01-C2 (D06 / §2.3): the NOMINAL window and WHICH
+		// quantity the denominator is are recorded SEPARATELY. A conflicting
+		// declaration contests the occurrence (never silently overwritten).
+		const windowValue = asBoundedCount(observation.modelContextWindow)
+		if (windowValue !== undefined && windowValue > 0) {
+			if (record.window === undefined) record.window = windowValue
+			else if (record.window !== windowValue) record.contested = true
+		}
+		const capacityScope = observation.effectiveCapacityScope
+		if (capacityScope === "inputBudget" || capacityScope === "modelWindow") {
+			if (record.capacityScope === undefined) record.capacityScope = capacityScope
+			else if (record.capacityScope !== capacityScope) record.contested = true
 		}
 		if (typeof observation.modelId === "string" && observation.modelId.length > 0) {
 			if (record.modelId === undefined) record.modelId = observation.modelId
@@ -420,7 +451,7 @@ class ContextAccountingAccumulator {
 
 		let lastKnown: { value: number; modelId?: string; capacity?: number } | undefined
 		let peak: { value: number; key: string; modelId?: string; capacity?: number } | undefined
-		let lastCapacity: { value: number; modelId?: string } | undefined
+		let lastCapacity: { value: number; modelId?: string; scope?: "inputBudget" | "modelWindow"; window?: number } | undefined
 
 		for (const [key, record] of this.occurrences) {
 			if (record.contested) contested = true
@@ -435,6 +466,8 @@ class ContextAccountingAccumulator {
 				lastCapacity = {
 					value: record.capacity,
 					...(record.modelId !== undefined ? { modelId: record.modelId } : {}),
+					...(record.capacityScope !== undefined ? { scope: record.capacityScope } : {}),
+					...(record.window !== undefined ? { window: record.window } : {}),
 				}
 			}
 			if (record.occupancy !== undefined) {
@@ -558,6 +591,10 @@ class ContextAccountingAccumulator {
 				coverage: capacityCoverage,
 				value: lastCapacity?.value ?? null,
 				modelId: lastCapacity?.modelId ?? null,
+				// ACT-CLINEMM-CTX-01-C2 (D06 / §2.3): WHICH quantity `value` is,
+				// and the NOMINAL model window kept distinct from it.
+				scope: lastCapacity?.scope ?? null,
+				window: lastCapacity?.window ?? null,
 			},
 			composition: {
 				coverage: compositionCoverage,
@@ -815,13 +852,28 @@ export function renderContextAccountingSection(snapshot: ClineContextAccountingS
 	lines.push(`- coverage: ${snapshot.coverage}`)
 
 	const capacity = snapshot.capacity.value
-	lines.push(
-		snapshot.capacity.coverage === "available" && capacity !== null
-			? `- window (effective capacity): ${formatCount(capacity)}`
-			: snapshot.capacity.coverage === "partial"
-				? "- window (effective capacity): partial coverage"
-				: "- window (effective capacity): unavailable",
-	)
+	const capacityScope = snapshot.capacity.scope ?? null
+	const capacityWindow = snapshot.capacity.window ?? null
+	if (snapshot.capacity.coverage === "available" && capacity !== null) {
+		if (capacityScope === "inputBudget") {
+			// The denominator IS the request-bound effective input budget.
+			lines.push(`- effective input budget: ${formatCount(capacity)}`)
+			if (capacityWindow !== null) {
+				// The nominal window is reported SEPARATELY, never as the budget.
+				lines.push(`- model context window (nominal): ${formatCount(capacityWindow)}`)
+			}
+		} else if (capacityScope === "modelWindow") {
+			lines.push(`- model context window (nominal): ${formatCount(capacity)} (no separate input budget declared)`)
+		} else {
+			// A report that did not establish WHICH quantity the denominator
+			// is keeps a neutral label: it is never claimed as an input budget.
+			lines.push(`- effective capacity (denominator scope unknown): ${formatCount(capacity)}`)
+		}
+	} else if (snapshot.capacity.coverage === "partial") {
+		lines.push("- effective capacity: partial coverage")
+	} else {
+		lines.push("- effective capacity: unavailable")
+	}
 
 	// R01: the FINAL request is reported on its own; its unknown occupancy is
 	// `unknown` and is NEVER back-filled from an older request.

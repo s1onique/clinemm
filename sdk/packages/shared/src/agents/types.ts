@@ -307,6 +307,18 @@ export interface AgentUsageEvent extends AgentEventMetadata {
 	 */
 	effectiveCapacity?: number;
 	/**
+	 * ACT-CLINEMM-CTX-01-C2 (D06 / §2.3) — the NOMINAL configured model
+	 * context window this request ran against. A WINDOW, never an input
+	 * budget, and never substituted for one.
+	 */
+	modelContextWindow?: number;
+	/**
+	 * ACT-CLINEMM-CTX-01-C2 (D06 / §2.3) — which quantity `effectiveCapacity`
+	 * actually IS: the request-bound EFFECTIVE INPUT BUDGET, or the model
+	 * context window used as the denominator. Absent when not established.
+	 */
+	effectiveCapacityScope?: "inputBudget" | "modelWindow";
+	/**
 	 * The REAL source occurrence identity of this request (the runtime's
 	 * preparation/request identity). Never a delivery ordinal, a payload hash
 	 * or a timestamp.
