@@ -19,23 +19,23 @@ const MUTANTS = [
 	{
 		id: "TL01-M01",
 		property: "F01",
-		fault: "required config without a lawful route admitted for engineering rounds",
-		find: "  else ObserveBranch(w.observ, w.route)",
-		replace: "  else ObserveBranch(w.observ, true)",
+		fault: "fresh required without a lawful route admitted (admission decision itself)",
+		find: "  if o == Fresh && r == Required && !RouteEstablishable(f)",
+		replace: "  if false && o == Fresh && r == Required && !RouteEstablishable(f)",
 	},
 	{
 		id: "TL01-M02",
 		property: "F01",
-		fault: "mandatory requirement dropped when route absent",
-		find: "  if w.requirement != Required then NoRecovery",
-		replace: "  if w.requirement != Required || !w.route then NoRecovery",
+		fault: "mandatory requirement dropped across the admission decision",
+		find: "function RequirementAfter(r: Requirement, a: Admission): Requirement { r }",
+		replace: "function RequirementAfter(r: Requirement, a: Admission): Requirement { NotRequired }",
 	},
 	{
 		id: "TL01-M03",
 		property: "F03",
-		fault: "executor registration alone declares producer reachable",
-		find: "  else ObserveBranch(w.observ, w.route)",
-		replace: "  else ObserveBranch(w.observ, w.executorRegistered)",
+		fault: "executor registration alone establishes the route",
+		find: "function RouteEstablishable(f: RouteFacts): bool {\n  f.executorPresent && f.workspaceAuthorized &&\n    (f.demonstrationAuthorized || f.localContractAuthorized)\n}",
+		replace: "function RouteEstablishable(f: RouteFacts): bool {\n  f.executorPresent\n}",
 	},
 	{
 		id: "TL01-M04",
@@ -177,7 +177,11 @@ function familyOf(line) {
 		else break
 	}
 	if (name === null) return null
-	const m = /^([A-Z][0-9]{2})_/.exec(name)
+	// ACT-CLINEMM-TWL-TL01-C2 (W2): the extended model names its admission-domain
+	// lemmas `F01C2_*` / `F03C2_*` / `F05C2_*` so they cannot collide with the
+	// incumbent `F01_*`..`F07_*` obligations. Attribution must reduce BOTH forms
+	// to the same family; otherwise a genuine C2 kill reads as misattributed.
+	const m = /^([A-Z][0-9]{2})(?:C2)?_/.exec(name)
 	return m ? m[1] : name
 }
 
