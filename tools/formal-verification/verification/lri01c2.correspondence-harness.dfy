@@ -84,6 +84,26 @@ function FleetOutcomeName(o: FleetOutcome): string {
   case FleetRefusedAuthority => "FleetRefusedAuthority"
 }
 
+/** RENDERING ADAPTER: the probe-level failureKind (empty when it succeeded). */
+function FailureKindOf(r: ProbeResult): string {
+  match r
+  case Failure(k) => KindName(k)
+  case Success(_, _, _) => ""
+}
+
+/**
+ * RENDERING ADAPTER: the closed `result` of a fleet decision. A refusal is a
+ * failure; the only permitted read-only decision is a success. Derived from
+ * the actual model decision, never a constant claim.
+ */
+function FleetResultName(o: FleetOutcome): string {
+  match o
+  case FleetAllowedReadOnly => "success"
+  case FleetRefusedRoute => "failure"
+  case FleetRefusedCredential => "failure"
+  case FleetRefusedAuthority => "failure"
+}
+
 function FileReadName(f: FileRead): string {
   match f
   case FileAccepted => "FileAccepted"
@@ -252,14 +272,25 @@ method EmitC03() {
       + "|stable=" + ActivationName(ResolveActivation(OverrideOff, Stable, true))
       + "|permission=" + BoolName(ResolveClientPermission(OverrideOff, true)));
 
-  // unvalidated route, read bearer
+  // unvalidated route, read bearer. The frozen row also names `failureKind`:
+  // expose the ALREADY-EXISTING modeled probe failure kind for an unvalidated
+  // route (routeTrusted=false => Failure(Refused)). Rendering adapter only.
+  var unvalidated := ProbeInput(
+    requested := "4711-aaaa", registration := Advertised, claimed := "4711-aaaa",
+    tokenAvailable := true, routeTrusted := false, socketPathUsable := true,
+    directlyResolvable := true, expired := false, sessionBound := true,
+    conn := ConnOpen(Responder("4711-aaaa")), readOk := true,
+    payload := Payload(RunProjection(map["state" := "active"])));
   Emit("C03.routeUnvalidated.beforeBearer",
-    "outcome=" + FleetOutcomeName(FleetDecide(FleetReadStatus(false, ReadBearer))));
+    "outcome=" + FleetOutcomeName(FleetDecide(FleetReadStatus(false, ReadBearer)))
+      + "|failureKind=" + FailureKindOf(Probe(unvalidated)));
 
-  // read status request with write / missing bearer
+  // read status request with write / missing bearer. The frozen row also names
+  // `result`: expose the closed result of the ACTUAL fleet decision.
   Emit("C03.writeBearer.deniedOnRead",
     "writeBearer=" + FleetOutcomeName(FleetDecide(FleetReadStatus(true, WriteBearer)))
-      + "|noCredential=" + FleetOutcomeName(FleetDecide(FleetReadStatus(true, NoCredential))));
+      + "|noCredential=" + FleetOutcomeName(FleetDecide(FleetReadStatus(true, NoCredential)))
+      + "|result=" + FleetResultName(FleetDecide(FleetReadStatus(true, WriteBearer))));
 
   // authenticated mutation / approval route
   Emit("C03.forbiddenMutation.denied",

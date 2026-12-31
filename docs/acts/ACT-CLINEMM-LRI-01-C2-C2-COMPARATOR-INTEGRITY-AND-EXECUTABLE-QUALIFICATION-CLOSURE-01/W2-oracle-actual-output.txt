@@ -14,8 +14,8 @@ LRI01C2_ORACLE|C02.discoveryP.redirected.bridgeSubstitution|bindPath=/tmp/b/dir-
 LRI01C2_ORACLE|C03.unenrolled.dogfood.reachableNotPermitted|activation=ReachableNotPermitted|permission=false
 LRI01C2_ORACLE|C03.enrolled.dogfood.enabled|activation=Enabled|permission=true
 LRI01C2_ORACLE|C03.explicitOff.winsEitherProfile|dogfood=NotReachable|stable=NotReachable|permission=false
-LRI01C2_ORACLE|C03.routeUnvalidated.beforeBearer|outcome=FleetRefusedRoute
-LRI01C2_ORACLE|C03.writeBearer.deniedOnRead|writeBearer=FleetRefusedCredential|noCredential=FleetRefusedCredential
+LRI01C2_ORACLE|C03.routeUnvalidated.beforeBearer|outcome=FleetRefusedRoute|failureKind=Refused
+LRI01C2_ORACLE|C03.writeBearer.deniedOnRead|writeBearer=FleetRefusedCredential|noCredential=FleetRefusedCredential|result=failure
 LRI01C2_ORACLE|C03.forbiddenMutation.denied|mutate=FleetRefusedAuthority|approve=FleetRefusedAuthority
 LRI01C2_ORACLE|C03.siblingInstance.denied|mutateWriteBearer=FleetRefusedAuthority|approveWriteBearer=FleetRefusedAuthority
 LRI01C2_ORACLE|C04.validTarget.validSession.routed|result=success|failureKind=|selectedIdentity=4711-aaaa|echoedIdentity=4711-aaaa|payloadPresent=true|provenance=4711-aaaa
