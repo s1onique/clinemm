@@ -84,6 +84,20 @@ import { IWAD01_RECEIPT_BINDING_KIND as IWAD01_COMPOSED_BINDING_KIND } from "./i
 import { SDT05_COMPOSED_BINDING_KIND } from "./sdt05.composed.receipt.ts";
 import { TWL_TL01_COMPOSED_BINDING_KIND } from "./twl-tl01.composed.receipt.ts";
 import { IEBC01_C9_COMPOSED_BINDING_KIND } from "./iebc01c9c1.composed.receipt.ts";
+import { TDI01_C3_COMPOSED_BINDING_KIND } from "./tdi01c3.composed.receipt.ts";
+import {
+	TDI01_C3_COMPOSED_ENTRYPOINT,
+	TDI01_C3_COMPOSED_EVIDENCE_ROOT,
+	TDI01_C3_COMPOSED_EXECUTION_OWNER_ACT_ID,
+	TDI01_C3_COMPOSED_PHASE_ROSTER,
+	TDI01_C3_COMPOSED_RECEIPT_FILENAME,
+	TDI01_C3_COMPOSED_RECEIPT_SCHEMA,
+	TDI01_C3_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	TDI01_C3_COMPOSED_SCOPE,
+	TDI01_C3_COMPOSED_SOURCE_INPUTS,
+	TDI01_C3_COMPOSED_SUBJECT_ID,
+	TDI01_C3_FINAL_PHASE_ID,
+} from "../verification/tdi01c3.composed.roster.ts";
 import {
 	IEBC01_C9_COMPOSED_EVIDENCE_ROOT as IEBC01_C9_COMPOSED_EVIDENCE_ROOT_FOR_STATUS,
 	IEBC01_C9_COMPOSED_PHASE_ROSTER,
@@ -324,6 +338,27 @@ export interface Iwad01ComposedProofReceiptBinding {
 	readonly confinedEvidenceRoot: string;
 }
 
+/**
+ * ACT-CLINEMM-TDI-01-C3 — bounded TDI composed proof receipt binding.
+ *
+ * Subject, scope, ordered phase roster, confined ACT-owned evidence root and the
+ * whole-file source-input closure are all IMPORTED from the TDI family roster.
+ */
+export interface Tdi01C3ComposedProofReceiptBinding {
+	readonly kind: typeof TDI01_C3_COMPOSED_BINDING_KIND;
+	readonly receiptPath: string;
+	readonly qualificationScope: string;
+	readonly requiredScopes: readonly string[];
+	readonly requiredInputs: readonly RequiredInput[];
+	readonly subjectId: string;
+	readonly schema: string;
+	readonly schemaVersion: string;
+	readonly requiredPhases: readonly string[];
+	readonly finalPhaseId: string;
+	readonly executionOwnerAct: string;
+	readonly confinedEvidenceRoot: string;
+}
+
 export type Binding =
 	| GateKernelBinding
 	| GateTargetBinding
@@ -332,6 +367,7 @@ export type Binding =
 	| EspcComposedProofReceiptBinding
 	| Sdt05ComposedProofReceiptBinding
 	| Iwad01ComposedProofReceiptBinding
+	| Tdi01C3ComposedProofReceiptBinding
 	| NoneBinding;
 
 export interface HistoricalAssuranceRegistration {
@@ -1747,6 +1783,58 @@ function buildNonGateRegistrations(): Registration[] {
  * order is deterministic: gate kernels, gate targets, ACT-local, then the
  * non-gate research/unregistered entries.
  */
+export const TDI01_C3_SUBJECT_ID = TDI01_C3_COMPOSED_SUBJECT_ID;
+export const TDI01_C3_CANONICAL_SCOPE = TDI01_C3_COMPOSED_SCOPE;
+export const TDI01_C3_COMPOSED_REQUIRED_INPUTS: readonly RequiredInput[] =
+	TDI01_C3_COMPOSED_SOURCE_INPUTS.map((s) => ({ path: s.path, role: s.role }));
+export const TDI01_C3_REQUIRED_PHASE_SCOPES: readonly string[] = [
+	...TDI01_C3_COMPOSED_PHASE_ROSTER,
+	TDI01_C3_FINAL_PHASE_ID,
+];
+
+function buildTdi01C3Registrations(): Registration[] {
+	return [
+		{
+			subjectId: TDI01_C3_SUBJECT_ID,
+			family: "TDI-01-C3",
+			kind: "ACT_LOCAL_QUALIFICATION",
+			declaredScope: TDI01_C3_CANONICAL_SCOPE,
+			historical: {
+				// No native composed acceptance exists yet and CURRENT is NOT claimed.
+				disposition: "NOT_QUALIFIED",
+				earnedLevel: null,
+				scope: TDI01_C3_CANONICAL_SCOPE,
+				evidenceRoot: TDI01_C3_COMPOSED_EVIDENCE_ROOT,
+			},
+			binding: {
+				kind: TDI01_C3_COMPOSED_BINDING_KIND,
+				receiptPath: `${TDI01_C3_COMPOSED_EVIDENCE_ROOT}/native/${TDI01_C3_COMPOSED_RECEIPT_FILENAME}`,
+				qualificationScope: TDI01_C3_CANONICAL_SCOPE,
+				requiredScopes: TDI01_C3_REQUIRED_PHASE_SCOPES,
+				requiredInputs: TDI01_C3_COMPOSED_REQUIRED_INPUTS,
+				subjectId: TDI01_C3_COMPOSED_SUBJECT_ID,
+				schema: TDI01_C3_COMPOSED_RECEIPT_SCHEMA,
+				schemaVersion: TDI01_C3_COMPOSED_RECEIPT_SCHEMA_VERSION,
+				requiredPhases: [...TDI01_C3_COMPOSED_PHASE_ROSTER],
+				finalPhaseId: TDI01_C3_FINAL_PHASE_ID,
+				executionOwnerAct: TDI01_C3_COMPOSED_EXECUTION_OWNER_ACT_ID,
+				confinedEvidenceRoot: TDI01_C3_COMPOSED_EVIDENCE_ROOT,
+			},
+			dependencies: [],
+			requalificationEntry: `bun ${TDI01_C3_COMPOSED_ENTRYPOINT}`,
+			requiredDafnyVersion: GATE_PINNED_DAFNY_VERSION,
+			requireSolverIdentity: true,
+			selectedEnvironment: `pinned-nix-flake:${GATE_FLAKE_LOCK_PATH}`,
+			readinessPrerequisites: [
+				TDI01_C3_COMPOSED_ENTRYPOINT,
+				GATE_FLAKE_NIX_PATH,
+				GATE_FLAKE_LOCK_PATH,
+				GATE_PACKAGE_JSON_PATH,
+			],
+		},
+	];
+}
+
 export function buildRegistrations(): Registration[] {
 	return [
 		...buildGateKernelRegistrations(),
@@ -1758,6 +1846,7 @@ export function buildRegistrations(): Registration[] {
 		...buildIwad01Registrations(),
 		...buildTwlTl01Registrations(),
 		...buildIebc01C9Registrations(),
+		...buildTdi01C3Registrations(),
 		...buildNonGateRegistrations(),
 	];
 }

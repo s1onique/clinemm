@@ -120,6 +120,23 @@ import {
 	IEBC01_C9_COMPOSED_BINDING_KIND,
 	parseIebc01C9ComposedReceipt,
 } from "./iebc01c9c1.composed.receipt.ts";
+import {
+	TDI01_C3_COMPOSED_BINDING_KIND,
+	parseTdi01C3ComposedReceipt,
+} from "./tdi01c3.composed.receipt.ts";
+import {
+	TDI01_C3_COMPOSED_ENTRYPOINT,
+	TDI01_C3_COMPOSED_EVIDENCE_ROOT,
+	TDI01_C3_COMPOSED_EXECUTION_OWNER_ACT_ID,
+	TDI01_C3_COMPOSED_PHASE_ROSTER,
+	TDI01_C3_COMPOSED_RECEIPT_FILENAME,
+	TDI01_C3_COMPOSED_RECEIPT_SCHEMA,
+	TDI01_C3_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	TDI01_C3_COMPOSED_SCOPE,
+	TDI01_C3_COMPOSED_SOURCE_INPUTS,
+	TDI01_C3_COMPOSED_SUBJECT_ID,
+	TDI01_C3_FINAL_PHASE_ID,
+} from "../verification/tdi01c3.composed.roster.ts";
 
 /** Evidence view shared by both composed families (identical shape). */
 export interface ComposedProofEvidenceView {
@@ -940,7 +957,37 @@ const IEBC01_C9_ADAPTER: ComposedProofFamilyAdapter = {
 	},
 };
 
-/** The EXACT closed set of known composed families (six, never more). */
+/**
+ * ACT-CLINEMM-TDI-01-C3 — bounded TDI composed-proof family adapter.
+ * Subject, scope, ordered phase roster, confined ACT-owned evidence root and
+ * whole-file source-input closure are all IMPORTED from the family roster.
+ */
+const TDI01_C3_ADAPTER: ComposedProofFamilyAdapter = {
+	bindingKind: TDI01_C3_COMPOSED_BINDING_KIND,
+	subjectId: TDI01_C3_COMPOSED_SUBJECT_ID,
+	scope: TDI01_C3_COMPOSED_SCOPE,
+	schema: TDI01_C3_COMPOSED_RECEIPT_SCHEMA,
+	schemaVersion: TDI01_C3_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	phaseRoster: TDI01_C3_COMPOSED_PHASE_ROSTER,
+	finalPhaseId: TDI01_C3_FINAL_PHASE_ID,
+	requiredPhaseScopes: [
+		...TDI01_C3_COMPOSED_PHASE_ROSTER,
+		TDI01_C3_FINAL_PHASE_ID,
+	],
+	requiredInputs: TDI01_C3_COMPOSED_SOURCE_INPUTS.map((s) => ({
+		path: s.path,
+		role: s.role,
+	})),
+	entrypoint: TDI01_C3_COMPOSED_ENTRYPOINT,
+	receiptFilename: TDI01_C3_COMPOSED_RECEIPT_FILENAME,
+	notIndexedReasonCode: "TDI01_C3_BINDING_ACCEPTANCE_NOT_INDEXED",
+	custodyCodePrefix: "TDI01_C3",
+	executionOwnerAct: TDI01_C3_COMPOSED_EXECUTION_OWNER_ACT_ID,
+	confinedEvidenceRoot: TDI01_C3_COMPOSED_EVIDENCE_ROOT,
+	parseReceipt: parseTdi01C3ComposedReceipt,
+};
+
+/** The EXACT closed set of known composed families (seven, never more). */
 export const COMPOSED_PROOF_FAMILY_ADAPTERS: readonly ComposedProofFamilyAdapter[] =
 	[
 		ESPC02_ADAPTER,
@@ -949,6 +996,7 @@ export const COMPOSED_PROOF_FAMILY_ADAPTERS: readonly ComposedProofFamilyAdapter
 		IWAD01_ADAPTER,
 		TWL_TL01_ADAPTER,
 		IEBC01_C9_ADAPTER,
+		TDI01_C3_ADAPTER,
 	];
 
 /** Dispatch by the registered binding discriminator; unknown kind -> null. */

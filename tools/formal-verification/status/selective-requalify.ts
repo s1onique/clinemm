@@ -29,6 +29,7 @@ import {
 	IWAD01_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 	IWAD01_TRANSPORT_EXECUTION_OWNER_ENV,
 } from "../verification/iwad01.composed.campaign.ts";
+import { TDI01_C3_COMPOSED_EVIDENCE_ROOT } from "../verification/tdi01c3.composed.roster.ts";
 import {
 	SDT02_COMPOSED_BINDING_KIND,
 	SDT02_TRANSPORT_EVIDENCE_ROOT,
@@ -340,6 +341,14 @@ export const SELECTIVE_IEBC01_C9_EVIDENCE_ROOT =
 export const SELECTIVE_IEBC01_C9_C2_HISTORICAL_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-IEBC-01-C9-C2-EXECUTABLE-CORRESPONDENCE-INTEGRITY-AND-NATIVE-CURRENT-CLOSURE-01";
 
+/**
+ * ACT-CLINEMM-TDI-01-C3 — the bounded TDI composed family ACT-owned evidence root.
+ * Admitted as the exact confined composed destination so THIS act's selective
+ * composed qualification of `tdi01c3.trusted-toolchain-dependency-injection`
+ * writes ONLY into its own root.
+ */
+export const SELECTIVE_TDI01_C3_EVIDENCE_ROOT = TDI01_C3_COMPOSED_EVIDENCE_ROOT;
+
 export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_ACT_EVIDENCE_ROOT,
 	VTK10_CANONICAL_EVIDENCE_ROOT,
@@ -356,6 +365,7 @@ export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_IWAD01_TRANSPORT_EVIDENCE_ROOT,
 	SELECTIVE_TWL01_EVIDENCE_ROOT,
 	SELECTIVE_IEBC01_C9_EVIDENCE_ROOT,
+	SELECTIVE_TDI01_C3_EVIDENCE_ROOT,
 ] as const;
 
 /**
