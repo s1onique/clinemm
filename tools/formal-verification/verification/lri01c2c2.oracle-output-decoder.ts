@@ -1,0 +1,353 @@
+/**
+ * W1b.5 — STRICT one-to-one decoder from the ACTUAL compiled-oracle output to
+ * the frozen typed EXPECTED records.
+ *
+ * The frozen Dafny harness renders exactly one line per roster key:
+ *
+ *   LRI01C2_ORACLE|<caseKey>|<name>=<value>|<name>=<value>...
+ *
+ * That text is the ONLY admitted source of expected semantics. This adapter
+ * decodes it strictly and NEVER invents a field the compiled oracle did not
+ * emit. A case whose frozen contract requires a closed outcome field that the
+ * actual compiled output does not carry is REFUSED as INCOMPLETE, never filled
+ * in from prose or from a handwritten expectation.
+ *
+ * Refusals produced here are the honest evidence for a bounded harness
+ * RENDERING adapter (which may only expose already-existing model fields with
+ * verified/audited code). They are not a licence to author an expectation.
+ *
+ * No semantic roster change, no model change, no frozen-schema widening.
+ */
+import {
+	CorrespondenceRefusal,
+	type CorrespondenceRow,
+	type QualificationContext,
+	type RequiredSubject,
+	validateRow,
+} from "./lri01c2.correspondence-compare.ts"
+import {
+	type CaseContractEntry,
+	assertCaseContractBoundToRoster,
+	contractIndex,
+	requiredOutcomeFieldsOf,
+} from "./lri01c2c2.case-contract.ts"
+import {
+	FROZEN_CORRESPONDENCE_PATH,
+	type FrozenRoster,
+	extractFrozenRoster,
+} from "./lri01c2.correspondence-roster.ts"
+
+/** The frozen oracle row prefix emitted by `Emit` in the harness. */
+export const ORACLE_ROW_PREFIX = "LRI01C2_ORACLE|"
+
+/** The frozen record schema version, identical on both sides. */
+export const CORRESPONDENCE_SCHEMA_VERSION = "lri01.c2.correspondence/1"
+
+/** Oracle-emitted names that ARE frozen CLOSED outcome fields. */
+export const ORACLE_CLOSED_OUTCOME_FIELDS = [
+	"result",
+	"failureKind",
+	"selectedIdentity",
+	"echoedIdentity",
+	"payloadPresent",
+	"published",
+] as const
+
+/** One decoded `name=raw` pair from an actual oracle row. */
+export interface OracleFieldPair {
+	readonly name: string
+	readonly raw: string
+}
+
+/** One decoded actual oracle row. */
+export interface DecodedOracleLine {
+	readonly caseKey: string
+	readonly fields: readonly OracleFieldPair[]
+}
+
+
+/**
+ * Strictly parse the ACTUAL compiled-oracle stdout text. Rejects a non-oracle
+ * line, a malformed field pair, a duplicate field name, a duplicate case key
+ * and any key-set deviation from the frozen roster.
+ */
+export function parseOracleOutput(
+	text: string,
+	roster: FrozenRoster,
+): readonly DecodedOracleLine[] {
+	const lines = text.split("\n")
+	const decoded: DecodedOracleLine[] = []
+	const seenKeys = new Set<string>()
+	lines.forEach((line, index) => {
+		const trimmed = line.trim()
+		if (trimmed.length === 0) {
+			return
+		}
+		if (!trimmed.startsWith(ORACLE_ROW_PREFIX)) {
+			throw new CorrespondenceRefusal(
+				`oracle line ${index + 1}: not an ${ORACLE_ROW_PREFIX} row`,
+			)
+		}
+		const body = trimmed.slice(ORACLE_ROW_PREFIX.length)
+		const separator = body.indexOf("|")
+		if (separator <= 0) {
+			throw new CorrespondenceRefusal(
+				`oracle line ${index + 1}: missing the case key separator`,
+			)
+		}
+		const caseKey = body.slice(0, separator)
+		if (seenKeys.has(caseKey)) {
+			throw new CorrespondenceRefusal(
+				`oracle row ${caseKey}: DUPLICATE case key in actual output`,
+			)
+		}
+		seenKeys.add(caseKey)
+		const fields: OracleFieldPair[] = []
+		const seenNames = new Set<string>()
+		for (const part of body.slice(separator + 1).split("|")) {
+			const eq = part.indexOf("=")
+			if (eq <= 0) {
+				throw new CorrespondenceRefusal(
+					`oracle row ${caseKey}: malformed field ${JSON.stringify(part)}`,
+				)
+			}
+			const name = part.slice(0, eq)
+			if (seenNames.has(name)) {
+				throw new CorrespondenceRefusal(`oracle row ${caseKey}: duplicate field ${name}`)
+			}
+			seenNames.add(name)
+			fields.push({ name, raw: part.slice(eq + 1) })
+		}
+		decoded.push({ caseKey, fields })
+	})
+	const frozenKeys = roster.rows.map((row) => row.caseKey)
+	for (const key of frozenKeys) {
+		if (!seenKeys.has(key)) {
+			throw new CorrespondenceRefusal(
+				`actual oracle output is MISSING the frozen case key ${key}`,
+			)
+		}
+	}
+	for (const key of seenKeys) {
+		if (!frozenKeys.includes(key)) {
+			throw new CorrespondenceRefusal(
+				`actual oracle output carries the UNKNOWN case key ${key}`,
+			)
+		}
+	}
+	return decoded
+}
+
+/** Decode ONE emitted CLOSED outcome field with its frozen type. */
+export function decodeClosedOutcomeField(name: string, raw: string): unknown {
+	switch (name) {
+		case "result":
+			if (raw !== "success" && raw !== "failure") {
+				throw new CorrespondenceRefusal(
+					`outcome result ${JSON.stringify(raw)} is not success|failure`,
+				)
+			}
+			return raw
+		case "failureKind":
+		case "selectedIdentity":
+		case "echoedIdentity":
+			return raw.length === 0 ? null : raw
+		case "payloadPresent":
+		case "published":
+			if (raw !== "true" && raw !== "false") {
+				throw new CorrespondenceRefusal(
+					`outcome ${name} ${JSON.stringify(raw)} is not boolean`,
+				)
+			}
+			return raw === "true"
+		default:
+			throw new CorrespondenceRefusal(
+				`outcome field ${name} is not emitted by the compiled oracle`,
+			)
+	}
+}
+
+/** Decode ONE emitted case-evidence token using its contract-declared type. */
+function decodeEvidenceToken(name: string, raw: string, declaredType: string): unknown {
+	switch (declaredType) {
+		case "boolean":
+			if (raw !== "true" && raw !== "false") {
+				throw new CorrespondenceRefusal(
+					`evidence ${name} ${JSON.stringify(raw)} is not boolean`,
+				)
+			}
+			return raw === "true"
+		case "number": {
+			const n = Number(raw)
+			if (raw.length === 0 || Number.isNaN(n)) {
+				throw new CorrespondenceRefusal(
+					`evidence ${name} ${JSON.stringify(raw)} is not a number`,
+				)
+			}
+			return n
+		}
+		case "string":
+			return raw
+		default:
+			throw new CorrespondenceRefusal(
+				`evidence ${name} has non-scalar contract type ${declaredType}`,
+			)
+	}
+}
+
+/** Per-case decode outcome — an honest report, never a silent fill. */
+export interface OracleDecodeReport {
+	readonly accepted: readonly CorrespondenceRow[]
+	readonly refusals: readonly { readonly caseKey: string; readonly reason: string }[]
+}
+
+function sha256Hex(text: string): string {
+	const hasher = new Bun.CryptoHasher("sha256")
+	hasher.update(text)
+	return hasher.digest("hex")
+}
+
+
+/** The trusted binding of the EXPECTED side (never self-declared by a row). */
+export interface OracleExpectedSideBinding {
+	readonly subject: RequiredSubject
+	/** The runtime class that actually executed the compiled oracle. */
+	readonly oracleRuntimeClass: string
+	/** The frozen evidence class of the compiled-oracle process observation. */
+	readonly evidenceClass: "REAL_PROC"
+}
+
+function contextOf(roster: FrozenRoster, subject: RequiredSubject): QualificationContext {
+	assertCaseContractBoundToRoster(roster)
+	return { roster, contract: contractIndex(), subject }
+}
+
+function frozenRowOf(roster: FrozenRoster, caseKey: string) {
+	const frozen = roster.rows.find((row) => row.caseKey === caseKey)
+	if (frozen === undefined) {
+		throw new CorrespondenceRefusal(`no frozen roster row for ${caseKey}`)
+	}
+	return frozen
+}
+
+/**
+ * Build ONE typed expected row from ONE actual oracle line. Refuses any field
+ * that is neither a closed outcome field nor a contract-declared evidence
+ * obligation, and refuses any required frozen outcome field the actual
+ * compiled output does NOT emit. Nothing is inferred or hand-authored.
+ */
+export function buildOracleExpectedRow(
+	line: DecodedOracleLine,
+	roster: FrozenRoster,
+	entry: CaseContractEntry,
+	binding: OracleExpectedSideBinding,
+): CorrespondenceRow {
+	const frozen = frozenRowOf(roster, line.caseKey)
+	const outcome: Record<string, unknown> = {}
+	const caseEvidence: Record<string, unknown> = {}
+	const declared = new Map(entry.evidence.map((spec) => [spec.key, spec]))
+	for (const pair of line.fields) {
+		if ((ORACLE_CLOSED_OUTCOME_FIELDS as readonly string[]).includes(pair.name)) {
+			outcome[pair.name] = decodeClosedOutcomeField(pair.name, pair.raw)
+			continue
+		}
+		const spec = declared.get(pair.name)
+		if (spec === undefined) {
+			throw new CorrespondenceRefusal(
+				`oracle row ${line.caseKey}: field ${pair.name} is neither a frozen closed outcome field nor a declared frozen evidence obligation`,
+			)
+		}
+		caseEvidence[pair.name] = decodeEvidenceToken(pair.name, pair.raw, spec.type)
+	}
+	const required = requiredOutcomeFieldsOf(entry)
+	const missing = required.filter(
+		(field) => !Object.prototype.hasOwnProperty.call(outcome, field),
+	)
+	if (missing.length > 0) {
+		throw new CorrespondenceRefusal(
+			`oracle row ${line.caseKey}: actual compiled output does NOT emit the required frozen outcome field(s) ${missing.join(", ")}`,
+		)
+	}
+	return {
+		schemaVersion: CORRESPONDENCE_SCHEMA_VERSION,
+		caseKey: line.caseKey,
+		side: "expected",
+		evidenceClass: binding.evidenceClass,
+		fIds: frozen.fIds,
+		mutantKeys: frozen.mutantKeys,
+		input: { scenarioKey: line.caseKey, inputFactsDigest: sha256Hex(frozen.inputFacts) },
+		outcome,
+		caseEvidence,
+		provenance: {
+			collector: binding.subject.oracleCollector,
+			runtimeClass: binding.oracleRuntimeClass,
+			commandArgv: binding.subject.oracleInvocation,
+			sourceDigest: binding.subject.sourceDigest,
+			rosterDigest: binding.subject.rosterDigest,
+			harnessDigest: binding.subject.harnessDigest,
+			artifactDigest: binding.subject.oracleArtifactDigest,
+		},
+	}
+}
+
+/**
+ * STRICT decode of the whole actual compiled-oracle output. Any refusal
+ * anywhere aborts the decode — an incomplete expectation can never be
+ * silently narrowed into a passing subset.
+ */
+export function decodeOracleExpectedRows(
+	text: string,
+	roster: FrozenRoster,
+	binding: OracleExpectedSideBinding,
+): readonly CorrespondenceRow[] {
+	const context = contextOf(roster, binding.subject)
+	const lines = parseOracleOutput(text, roster)
+	return lines.map((line) => {
+		const entry = context.contract.get(line.caseKey)
+		if (entry === undefined) {
+			throw new CorrespondenceRefusal(`no frozen case contract for ${line.caseKey}`)
+		}
+		const row = buildOracleExpectedRow(line, roster, entry, binding)
+		validateRow(row, context)
+		return row
+	})
+}
+
+/**
+ * Honest per-case decode report: accepted rows plus the exact refusal reason
+ * for every case the ACTUAL compiled output cannot yet supply. The caller must
+ * treat a non-empty `refusals` as INCOMPLETE qualification, never as coverage.
+ */
+export function decodeOracleExpectedRowsReport(
+	text: string,
+	roster: FrozenRoster,
+	binding: OracleExpectedSideBinding,
+): OracleDecodeReport {
+	const context = contextOf(roster, binding.subject)
+	const lines = parseOracleOutput(text, roster)
+	const accepted: CorrespondenceRow[] = []
+	const refusals: { caseKey: string; reason: string }[] = []
+	for (const line of lines) {
+		const entry = context.contract.get(line.caseKey)
+		if (entry === undefined) {
+			refusals.push({ caseKey: line.caseKey, reason: "no frozen case contract" })
+			continue
+		}
+		try {
+			const row = buildOracleExpectedRow(line, roster, entry, binding)
+			validateRow(row, context)
+			accepted.push(row)
+		} catch (error) {
+			if (!(error instanceof CorrespondenceRefusal)) {
+				throw error
+			}
+			refusals.push({ caseKey: line.caseKey, reason: error.message })
+		}
+	}
+	return { accepted, refusals }
+}
+
+/** The frozen roster, loaded from its hash-anchored source path. */
+export function loadFrozenRosterForDecode(root: string): FrozenRoster {
+	return extractFrozenRoster(`${root}/${FROZEN_CORRESPONDENCE_PATH}`)
+}
