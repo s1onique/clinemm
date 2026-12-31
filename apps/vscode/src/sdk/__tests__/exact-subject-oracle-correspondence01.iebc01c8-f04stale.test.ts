@@ -15,7 +15,7 @@ import { execFile } from "node:child_process"
 import { createHash } from "node:crypto"
 import { mkdtemp, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { isAbsolute, join } from "node:path"
 import { promisify } from "node:util"
 import { describe, expect, it } from "vitest"
 import {
@@ -171,7 +171,13 @@ describe("IEBC-01-C8 W2-f — F04-exact-stale-revision bound to a real stale ind
 			agreedCount: rows.filter((r) => r.agreed === true).length,
 			rows,
 		}
-		await writeFile(join(REPO_ROOT, OBSERVATIONS), JSON.stringify(out, null, 2), "utf8")
+		// C9-C2: the confined observation root may be ABSOLUTE. Resolve against
+		// REPO_ROOT only when it is relative so the artifact lands exactly once.
+		await writeFile(
+			isAbsolute(OBSERVATIONS) ? OBSERVATIONS : join(REPO_ROOT, OBSERVATIONS),
+			JSON.stringify(out, null, 2),
+			"utf8",
+		)
 		expect(out.agreedCount).toBe(1)
 		expect(out.boundKeys).toBe(1)
 	}, 300_000)

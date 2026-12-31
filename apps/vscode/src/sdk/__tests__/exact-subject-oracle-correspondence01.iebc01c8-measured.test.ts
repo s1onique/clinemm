@@ -16,7 +16,7 @@ import { createHash } from "node:crypto"
 import { existsSync } from "node:fs"
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { isAbsolute, join } from "node:path"
 import { promisify } from "node:util"
 import { describe, expect, it } from "vitest"
 import { buildAutomaticIncidentExportBundle, writeAutomaticIncidentZip } from "../automatic-incident-export"
@@ -268,7 +268,13 @@ describe("IEBC-01-C8 W2 — measured-input correspondence (sealed argv before or
 			unbound,
 			rows,
 		}
-		await writeFile(join(REPO_ROOT, OBSERVATIONS), JSON.stringify(out, null, 2), "utf8")
+		// C9-C2: the confined observation root may be ABSOLUTE. Resolve against
+		// REPO_ROOT only when it is relative so the artifact lands exactly once.
+		await writeFile(
+			isAbsolute(OBSERVATIONS) ? OBSERVATIONS : join(REPO_ROOT, OBSERVATIONS),
+			JSON.stringify(out, null, 2),
+			"utf8",
+		)
 
 		expect(agreed).toBe(rows.length)
 		expect(boundKeys.has("F04-healthy-verified")).toBe(true)
