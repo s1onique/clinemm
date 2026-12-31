@@ -95,6 +95,8 @@ import {
 	GATE_PINNED_SOLVER_VERSION,
 	GATE_QUALIFY_ENTRY,
 	type GateKernelBinding,
+	IEBC01_C9_CANONICAL_SCOPE,
+	IEBC01_C9_SUBJECT_ID,
 	IWAD01_CANONICAL_SCOPE,
 	IWAD01_COMPOSED_ENTRYPOINT,
 	IWAD01_SUBJECT_ID,
@@ -1039,6 +1041,38 @@ const IWAD01_COMPOSED_FRESH_CANDIDATE_CODES = new Set([
 	"TOOLCHAIN_IDENTITY_INCOMPLETE",
 ]);
 
+/**
+ * ACT-CLINEMM-IEBC-01-C9-C2 — SCOPE-LOCAL first-candidate admission for the IEBC
+ * composed-proof subject (the SIXTH native composed family).
+ *
+ * MEASURED, not inferred: on the committed qualifying subject the status
+ * authority reports the IEBC observation UNKNOWN with exactly these applicability
+ * codes — its own not-indexed code, the absent predecessor receipt, and the
+ * two base understood codes. Without this set the first candidate was refused at
+ * selection with SELECTION_UNKNOWN_BASELINE_NOT_UNDERSTOOD (observed on the
+ * actual `--execute --select iebc01.c9.composed` run), even though the composed
+ * route itself is REGISTERED and the environment preflight resolved.
+ *
+ * The IEBC subject has ZERO accepted index entries and NO committed predecessor
+ * receipt (prior C9-C1 never produced one), so these are the ONLY genuine
+ * diagnostics. Admitted ONLY while no accepted index entry exists: the selection
+ * must be the bare not-indexed refusal (admitsFirstComposedCandidate already
+ * enforces that exact single-reason shape), and no other subject, scope,
+ * registration class or binding kind ever receives it. Nothing here accepts,
+ * promotes or softens a receipt.
+ */
+const IEBC01_C9_COMPOSED_FRESH_CANDIDATE_ADMISSION = {
+	subjectId: IEBC01_C9_SUBJECT_ID,
+	scope: IEBC01_C9_CANONICAL_SCOPE,
+} as const;
+
+const IEBC01_C9_COMPOSED_FRESH_CANDIDATE_CODES = new Set([
+	"IEBC01_C9_BINDING_ACCEPTANCE_NOT_INDEXED",
+	"RECEIPT_MISSING",
+	"LEGACY_UNRECORDED_REQUIRED_INPUTS",
+	"TOOLCHAIN_IDENTITY_INCOMPLETE",
+]);
+
 function admitsFirstComposedCandidate(
 	observation: SubjectObservation,
 	reg: Registration | null,
@@ -1518,6 +1552,19 @@ function diagnosisUnderstood(
 			IWAD01_COMPOSED_FRESH_CANDIDATE_ADMISSION.subjectId
 		) {
 			for (const c of IWAD01_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
+		}
+		// ACT-CLINEMM-IEBC-01-C9-C2 — the IEBC first-candidate diagnostics. The
+		// IEBC subject has NO committed predecessor receipt and ZERO accepted index
+		// entries, so the measured diagnostics are its own not-indexed code, the
+		// absent receipt and the two base understood codes. Scope-local: only the
+		// one registered IEBC subject, only while genuinely unindexed.
+		if (
+			observation.subjectId ===
+				IEBC01_C9_COMPOSED_FRESH_CANDIDATE_ADMISSION.subjectId &&
+			observation.applicability.scope ===
+				IEBC01_C9_COMPOSED_FRESH_CANDIDATE_ADMISSION.scope
+		) {
+			for (const c of IEBC01_C9_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
 		}
 	}
 	return reasons.every((r) => allowed.has(r.code));
