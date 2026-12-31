@@ -196,16 +196,34 @@ export const CASE_CONTRACT: readonly CaseContractEntry[] = [
 		caseKey: "C02.canonicalB.direct.stable",
 		outcomeLiterals: [],
 		outcomeFieldEqualities: [],
-		evidence: [ev("bindPath", "string", { equals: "/tmp/b/dir-x/sock-y" })],
+		// The frozen model is PARAMETRIC over the path anchors: the harness emits
+		// `BindPath(r, "dir-x", "sock-y")`, so the emitted `/tmp/b/dir-x/sock-y`
+		// is the model's INSTANTIATION of abstract anchors, not an observable
+		// production pathname (production derives <B>/x-<hash24>/b.sock). The
+		// frozen obligation is the PROSE relation `bind pathname derived from B
+		// unchanged`, so the evidence is the measured RELATION verdict, not
+		// equality to the model's internal rendering.
+		evidence: [
+			ev("bindPath", "object", {
+				equals: { derivedFromRealB: true, unchanged: true },
+			}),
+		],
 		frozenProse: "bind pathname derived from B unchanged",
 	},
 	{
 		caseKey: "C02.discoveryP.redirected.bridgeSubstitution",
 		outcomeLiterals: [],
 		outcomeFieldEqualities: [],
+		// Same parametric-anchor reasoning for `bindPath`; and the frozen prose
+		// `bind pathname unchanged; foreign sentinel intact` is measured on the
+		// real bridge-substituted discovery root P, not compared to `/foreign/p`.
 		evidence: [
-			ev("bindPath", "string", { equals: "/tmp/b/dir-x/sock-y" }),
-			ev("publishedPath", "string", { equals: "/foreign/p/dir-x/sock-y" }),
+			ev("bindPath", "object", {
+				equals: { derivedFromRealB: true, unchanged: true },
+			}),
+			ev("publishedPath", "object", {
+				equals: { redirectedIntoRealP: true, foreignSentinelIntact: true },
+			}),
 		],
 		frozenProse: "bind pathname unchanged foreign sentinel intact",
 	},

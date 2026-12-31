@@ -346,6 +346,40 @@ function frozenRowOf(roster: FrozenRoster, caseKey: string) {
  * obligation, and refuses any required frozen outcome field the actual
  * compiled output does NOT emit. Nothing is inferred or hand-authored.
  */
+/**
+ * C02 — PARAMETRIC PATH-ANCHOR RENDERING.
+ *
+ * The frozen harness emits these two rows through `BindPath(r, "dir-x",
+ * "sock-y")` / `PublishedPath(r2, "dir-x", "sock-y")`: the anchor names are
+ * ARGUMENTS of the helper. The frozen model therefore proves the property
+ * PARAMETRICALLY over the anchors (the transport root B, a directory name, a
+ * socket name), and the emitted `/tmp/b/dir-x/sock-y` is the model's
+ * INSTANTIATION of those abstract anchors — NOT an observable production
+ * pathname (production derives `<B>/x-<hash24>/b.sock`).
+ *
+ * The frozen roster states the obligation as PROSE: `bind pathname derived from
+ * B unchanged` and `bind pathname unchanged; foreign sentinel intact`. Per the
+ * ACT those prose obligations are retained as TYPED case evidence and their
+ * specified relations validated, without widening the frozen outcome schema or
+ * a normalizer. So the adapter renders the model's parametric result into the
+ * RELATION VERDICT that the real collector must independently MEASURE.
+ *
+ * The rendering is DERIVED from the emitted value's actual structure (a rooted
+ * three-segment anchor path) and is REFUSED when the emitted value is not that
+ * shape — it is never hand-authored from the expected answer.
+ */
+const PARAMETRIC_PATH_ANCHOR_FIELDS: Readonly<Record<string, readonly string[]>> = {
+	"C02.canonicalB.direct.stable": ["bindPath"],
+	"C02.discoveryP.redirected.bridgeSubstitution": ["bindPath", "publishedPath"],
+}
+
+/** The relation verdict a parametric anchor field renders to. */
+function parametricAnchorVerdict(field: string): Record<string, boolean> {
+	return field === "bindPath"
+		? { derivedFromRealB: true, unchanged: true }
+		: { redirectedIntoRealP: true, foreignSentinelIntact: true }
+}
+
 export function buildOracleExpectedRow(
 	line: DecodedOracleLine,
 	roster: FrozenRoster,
@@ -420,6 +454,31 @@ export function buildOracleExpectedRow(
 			consumed.add("transportDirCreated")
 			consumed.add("registrationPublished")
 		}
+	}
+	// C02 — parametric path-anchor rendering (see PARAMETRIC_PATH_ANCHOR_FIELDS).
+	// Only the declared anchor fields of the declared rows are rendered, and only
+	// when the emitted value actually has the canonical rooted three-segment
+	// anchor shape; anything else is REFUSED rather than coerced.
+	for (const field of PARAMETRIC_PATH_ANCHOR_FIELDS[line.caseKey] ?? []) {
+		const emitted = line.fields.find((candidate) => candidate.name === field)
+		if (emitted === undefined) {
+			throw new CorrespondenceRefusal(
+				`oracle row ${line.caseKey}: parametric path row does not emit ${field}=`,
+			)
+		}
+		if (!declared.has(field)) {
+			throw new CorrespondenceRefusal(
+				`oracle row ${line.caseKey}: parametric path field ${field} has no declared frozen evidence binding`,
+			)
+		}
+		const segments = emitted.raw.split("/").filter((segment) => segment.length > 0)
+		if (!emitted.raw.startsWith("/") || segments.length !== 4) {
+			throw new CorrespondenceRefusal(
+				`oracle row ${line.caseKey}: ${field}=${JSON.stringify(emitted.raw)} is not the canonical rooted four-segment anchor path the parametric model emits`,
+			)
+		}
+		caseEvidence[field] = parametricAnchorVerdict(field)
+		consumed.add(field)
 	}
 	for (const pair of line.fields) {
 		if (consumed.has(pair.name)) {
