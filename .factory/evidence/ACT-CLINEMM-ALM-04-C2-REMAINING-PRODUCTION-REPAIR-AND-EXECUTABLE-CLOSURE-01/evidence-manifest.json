@@ -1,0 +1,58 @@
+{
+  "act": "ACT-CLINEMM-ALM-04-C2-REMAINING-PRODUCTION-REPAIR-AND-EXECUTABLE-CLOSURE-01",
+  "shortId": "ALM-04-C2",
+  "date": "2026-12-31",
+  "disposition": "D2",
+  "entryHead": "1c9dea341d76f18025e9e456a0f59c512a5ec079",
+  "entryTree": "9d5b5392dcc4cee24a0b5f3b0661b284b707c2a4",
+  "parentWorkBase": "6688dd3edffce476c0fceb292190ea961585947a",
+  "qualifyingHead": "9fcc9515c0c3bb5e6bb3a163a5ae334c4718e528",
+  "qualifyingTree": "b16469ffe3a28e8342168fd6fd3c3c872d575510",
+  "branch": "main",
+  "remote": "git@github.com:s1onique/clinemm.git",
+  "protectedStashes": ["stash@{0} daf01-wip", "stash@{1} WIP on main b2bf0c6c1"],
+  "frozenCorpus": {
+    "path": ".factory/evidence/ACT-CLINEMM-AA-05-34-C2-READINESS-DELIVERY-AND-EXECUTABLE-EFFECTIVENESS-CLOSURE-01/w0/frozen-AA05-34-workload-ledger-108.json",
+    "bytes": 196249,
+    "sha256": "bfe3fb9929478514a4e54635ed19d6373d0b4250518e4da55214521a6d477fad",
+    "cardinality": 108,
+    "unchangedBeforeAfter": true
+  },
+  "toolchain": { "node": "v26.0.0", "bun": "1.3.14", "dafny": "absent" },
+  "changedFiles": [
+    "apps/vscode/src/sdk/alm04.learn-corpus-telemetry.ts",
+    "apps/vscode/src/sdk/SdkController.ts",
+    "apps/vscode/src/sdk/sdk-session-event-coordinator.ts",
+    "apps/vscode/src/sdk/__tests__/alm04.c2.residual-repair.test.ts"
+  ],
+  "residualsRepaired": {
+    "R1": "per-task counters + seal/reclaim lifecycle + production taskId/activationGeneration wiring",
+    "R2": "closed incumbent host-mode and decision-source allowlists",
+    "R3": "writer-issued snapshotDigest, target-symlink rejection, exclusive atomic no-clobber link publication, exact receipt admission",
+    "R4": "truthful comparable-domain footer wording (historical-label agreement/conflict, limited projection)",
+    "R5": "terminal seam invokes the actual writer asynchronously and re-emits the row in place with the admitted receipt or honest failure"
+  },
+  "executedEvidence": {
+    "c2Witness": "5/5 PASS",
+    "c1Witness": "8/8 PASS",
+    "w1Witness": "16/16 PASS",
+    "tscNoEmit": "PASS",
+    "repositoryHygiene": "PASS (30947 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths)",
+    "canonicalCheckTypes": "BLOCKED on pre-existing ALM-05 PolicyRefusal in sdk/packages/shared/src/agent.ts"
+  },
+  "notExecuted": [
+    "W2 Dafny verification/oracle/audit (dafny absent)",
+    "W2 16 original mutants",
+    "W3 D/E/R/V/T correspondence + full Q01-Q22 subkey manifest",
+    "W4 SHA256SUMS seal (partial: terminal report only)",
+    "R5 integrated controller end-to-end renderer/file-readback witness",
+    "canonical extension-typecheck (blocked on ALM-05)"
+  ],
+  "boundariesPreserved": [
+    "ALM-03-C6 direct-argv authorized-positive residual untouched",
+    "ALM-05 shared agent.ts PolicyRefusal untouched",
+    "frozen corpus/labels/fixtures/old manifests unchanged",
+    "no corpus mutation, no extra LLM call, no human approval interaction, no push/merge"
+  ],
+  "liveBehaviorObserved": false
+}
