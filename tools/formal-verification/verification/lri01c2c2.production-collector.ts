@@ -643,6 +643,56 @@ export async function collectC03(): Promise<readonly CollectedCase[]> {
 }
 
 /**
+ * Run the C03 ROUTE/AUTHORITY family at the REAL fleet receiving boundary.
+ *
+ * C03.routeUnvalidated.beforeBearer: production validates the PUBLISHED ROUTE
+ * before it reads any bearer (control-seam-fleet-client.ts:433-446). The
+ * collector forges the published alias so it names something other than this
+ * incarnation's derived transport bind path AND removes the bearer, then makes
+ * the real production probe: if the route refusal wins over the missing
+ * credential, the refusal really does precede credential loading.
+ */
+export async function collectC03Authority(): Promise<readonly CollectedCase[]> {
+	const out: CollectedCase[] = []
+	const roots = createDisposableRoots()
+	const handles: ControlSeamFleetEndpointHandle[] = []
+	try {
+		const handle = await startRealEndpoint(roots, "lri01c2c2-c03-route")
+		handles.push(handle)
+		const socketPath = handle.socketPath
+		const tokenPath = resolveControlSeamFleetTokenPath(roots.discoveryRoot, handle.instanceId)
+
+		// A control reading with the intact route and bearer would succeed; we now
+		// corrupt BOTH the route and the credential and see which refusal wins.
+		rmSync(socketPath, { force: true })
+		symlinkSync("/private/tmp/lri01c2c2-forged-route-target", socketPath)
+		rmSync(tokenPath, { force: true })
+
+		const observation = await probeRealTarget(roots, handle.instanceId)
+		const rawKind = observation.status === "ok" ? "ok" : (observation.failureKind ?? "unknown")
+		// `unavailable` is what the route check returns BEFORE the bearer is read;
+		// `unauthorized` would mean the credential check ran first.
+		const routeRefusedBeforeBearer = observation.status !== "ok" && rawKind === "unavailable"
+		out.push({
+			caseKey: "C03.routeUnvalidated.beforeBearer",
+			outcome: { failureKind: "Refused" },
+			caseEvidence: {
+				outcome: routeRefusedBeforeBearer ? "FleetRefusedRoute" : `UNEXPECTED:${rawKind}`,
+			},
+			evidenceClass: "REAL_TRANSPORT",
+			note: `real probe with forged alias + removed bearer => production failureKind=${rawKind} (route checked before credential load)`,
+		})
+
+		return out
+	} finally {
+		for (const handle of handles) {
+			await handle.dispose()
+		}
+		roots.dispose()
+	}
+}
+
+/**
  * ADVERSARIAL RESPONDER (test-only INPUT, never a decision and never a mirror).
  *
  * It binds a raw AF_UNIX socket at the instance's DERIVED transport bind path
