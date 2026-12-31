@@ -284,6 +284,27 @@
       "qualifiedSubjectCommit": "e52b5abfb319c97eefb223f8c7f5dc811f85d01e",
       "qualifiedSubjectTree": "36e350090871d20170d9795b88c4c6b1da2ca183",
       "supersedesAcceptanceId": null
+    },
+    {
+      "acceptanceId": "ACC-CTX01C2-BOUNDED-CONTEXT-ACCOUNTING-28d4bfaf1958",
+      "subjectId": "ctx01c2.bounded-context-accounting",
+      "qualificationScope": "CTX01_C2_BOUNDED_LIFETIME_COVERAGE_CAPACITY_AND_NATIVE_CURRENT_COMPOSED_QUALIFICATION",
+      "requestedScope": "CTX01_C2_BOUNDED_LIFETIME_COVERAGE_CAPACITY_AND_NATIVE_CURRENT_COMPOSED_QUALIFICATION",
+      "receiptPath": ".factory/evidence/ACT-CLINEMM-CTX-01-C2-BOUNDED-LIFETIME-COVERAGE-CAPACITY-AND-NATIVE-CURRENT-01/C2-FORMAL/campaign3/campaign-receipt.json",
+      "receiptSha256": "28d4bfaf19585f0df5127847ab6fa0afe6b57d6ea2280d7777a6e8612d4399a6",
+      "requiredScopes": [
+        "MODEL_VERIFY_AUDIT",
+        "ORACLE_GENERATION",
+        "CORRESPONDENCE_WITNESS",
+        "MUTANT_ROSTER",
+        "FINAL_COMPOSED_QUALIFICATION"
+      ],
+      "inputFingerprint": "80598c650ba852fdac353df669c4d5336a972515f164865b1ff14ec4992eee26",
+      "acceptanceState": "ACCEPTED",
+      "acceptedByAct": "ACT-CLINEMM-CTX-01-C2-BOUNDED-LIFETIME-COVERAGE-CAPACITY-AND-NATIVE-CURRENT-01",
+      "qualifiedSubjectCommit": "5da8c6a0c379d4f4ae860e6fd6ab463d039c4120",
+      "qualifiedSubjectTree": "ef763a242dce22ae4d80fea33bef68559d715b3c",
+      "supersedesAcceptanceId": null
     }
   ]
 }
