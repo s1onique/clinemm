@@ -56,7 +56,12 @@
 import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { type AutomaticIncident, utf8ByteLength } from "./automatic-incident-capture"
-import { getEffectiveIncidentBudgetPolicy, type IncidentBudgetPolicy } from "./incident-budget-policy"
+import {
+	BYTES_PER_MIB,
+	getEffectiveIncidentBudgetPolicy,
+	INCIDENT_BUDGET_MAX_MIB,
+	type IncidentBudgetPolicy,
+} from "./incident-budget-policy"
 
 /**
  * The directory name under the extension's global storage.
@@ -214,12 +219,35 @@ export interface AutomaticIncidentIndexEntry {
 }
 
 /**
+ * ACT-CLINEMM-IEBC-01-C5 (W1): the DURABLE qualification of the retained
+ * inventory recorded WITH the index.
+ *
+ * - `COMPLETE` — at the commit boundary the retained roster was positively
+ *   established: every retained primary document was verified (identity,
+ *   revision, actual persisted UTF-8 byte length) and the store's incident
+ *   directories were exactly the retained roster.
+ * - `UNKNOWN` — the inventory could NOT be positively established (a corrupt
+ *   index, an absent index with surviving artifacts, an unaccounted artifact,
+ *   an unverifiable entry, an ambiguous chronology). It is PERSISTED so a
+ *   later ordinary write cannot mistake a freshly rewritten `index.json` for a
+ *   healthy, complete inventory.
+ */
+export type IncidentInventoryQualification = "COMPLETE" | "UNKNOWN"
+
+/**
  * The durable index.
  */
 export interface AutomaticIncidentIndex {
 	readonly schemaVersion: number
 	readonly updatedAt: string
 	readonly entries: readonly AutomaticIncidentIndexEntry[]
+	/**
+	 * ACT-CLINEMM-IEBC-01-C5: absent on predecessor-format indexes. Absence is
+	 * NEVER read as `COMPLETE` on its own — completeness is established
+	 * positively from the actual store at each commit boundary, and an
+	 * unresolved `UNKNOWN` survives ordinary subsequent writes.
+	 */
+	readonly inventoryQualification?: IncidentInventoryQualification
 }
 
 /**
@@ -243,6 +271,14 @@ export interface AutomaticIncidentIndexCommitOutcome {
 	readonly evictedIncidentIds: readonly string[]
 	/** Ids whose bytes could NOT be exactly established. */
 	readonly unmeasuredIncidentIds: readonly string[]
+	/**
+	 * ACT-CLINEMM-IEBC-01-C5 (W1): the durable qualification of the retained
+	 * inventory at this commit boundary. `COMPLETE` iff the exact-quota
+	 * invariant holds; `UNKNOWN` is written into the durable index so a later
+	 * ordinary write cannot mistake a rewritten `index.json` for a complete
+	 * inventory.
+	 */
+	readonly inventoryQualification: IncidentInventoryQualification
 }
 
 /**
@@ -261,14 +297,35 @@ export interface AutomaticIncidentPersistResult {
 	readonly retainedQuotaExact?: boolean
 	readonly retainedIncidentIds?: readonly string[]
 	readonly retainedMeasuredBytes?: number
+	/**
+	 * ACT-CLINEMM-IEBC-01-C5 (W1): the DURABLE qualification of the retained
+	 * inventory. `UNKNOWN` is also persisted into `index.json`, so inventory
+	 * uncertainty is conserved across subsequent writes and reloads until it
+	 * is positively resolved.
+	 */
+	readonly inventoryQualification?: IncidentInventoryQualification
 }
 
 /**
- * The per-incident write serialization chain. Each incident has its
- * own tail promise, so writes for DIFFERENT incidents proceed
- * concurrently while writes for the SAME incident are serialized.
+ * The ONE durable write + commit serialization chain.
+ *
+ * ACT-CLINEMM-IEBC-01-C5 (W1): the EXACT-QUOTA INVARIANT is evaluated at the
+ * commit boundary from a measurement of the ACTUAL persisted primary
+ * documents. A same-process artifact write (for another incident) or an
+ * eviction that interleaved between that measurement and the index
+ * publication would publish a receipt describing a state that never existed.
+ *
+ * The whole durable write — primary document, sibling artifacts and the
+ * shared `index.json` commit — therefore runs inside ONE serialized section,
+ * so the qualifying measurement, the retention/eviction decision and the
+ * index publication are atomic with respect to every other write in this
+ * process. The incumbent per-incident ordering is strictly subsumed by this
+ * chain: writes for the same incident still observe their emission order.
+ *
+ * No cross-process guarantee is claimed: an external mutation of the store
+ * after the receipt is outside this contract.
  */
-const writeTails = new Map<string, Promise<unknown>>()
+let durableWriteTail: Promise<unknown> = Promise.resolve()
 
 /**
  * The root directory of the incident store.
@@ -320,7 +377,7 @@ async function readPersistedRevision(incidentPath: string): Promise<number | und
 }
 
 /**
- * Persist ONE incident. The write is serialized per incident.
+ * Persist ONE incident. The write is serialized on the durable write chain.
  *
  * NEVER throws: a persistence failure is reported in the result, never
  * thrown into the production path.
@@ -331,23 +388,14 @@ export async function persistAutomaticIncident(
 	buildIdentity?: unknown,
 	policy: IncidentBudgetPolicy = getEffectiveIncidentBudgetPolicy(),
 ): Promise<AutomaticIncidentPersistResult> {
-	const previous = writeTails.get(incident.incidentId) ?? Promise.resolve()
+	const previous = durableWriteTail
 	const chained = previous.then(() => writeIncidentNow(context, incident, buildIdentity, policy))
-	const tail = chained.catch(() => {})
-	writeTails.set(incident.incidentId, tail)
-	try {
-		return await chained
-	} finally {
-		// Drop the chain entry when it is still the tail, so the map
-		// does not grow without bound.
-		if (writeTails.get(incident.incidentId) === tail) {
-			writeTails.delete(incident.incidentId)
-		}
-	}
+	durableWriteTail = chained.catch(() => {})
+	return chained
 }
 
 /**
- * The actual write. Called under the per-incident serialization.
+ * The actual write. Called under the durable write serialization.
  */
 async function writeIncidentNow(
 	context: AutomaticIncidentPersistenceContext,
@@ -439,6 +487,10 @@ async function writeIncidentNow(
 			retainedQuotaExact: outcome.retainedQuotaExact,
 			retainedIncidentIds: outcome.retainedIncidentIds,
 			retainedMeasuredBytes: outcome.retainedMeasuredBytes,
+			// ACT-CLINEMM-IEBC-01-C5 (W1): the durable qualification travels
+			// with the result as well, so a caller can distinguish an exact
+			// receipt from an honestly UNKNOWN inventory.
+			inventoryQualification: outcome.inventoryQualification,
 		}
 	} catch (err) {
 		return {
@@ -496,10 +548,39 @@ export async function readAutomaticIncidentIndex(
  * The measurement reads the document that is really on disk: it is NOT a
  * `stat` of a possibly unrelated file.
  */
+/**
+ * The hard ceiling for a primary document admitted as EXACT retained history.
+ *
+ * ACT-CLINEMM-IEBC-01-C5 (W1): a legitimate singleton document is at most the
+ * ACT's hard per-incident ceiling (8 MiB), which is strictly below the minimum
+ * aggregate bound A (12 MiB), so no lone oversized or unverifiable entry can
+ * become an exact-success exception. A document ABOVE this ceiling is not
+ * admissible exact history — it is reported as unmeasurable rather than
+ * silently admitted into an exact receipt.
+ */
+const INCIDENT_PRIMARY_DOCUMENT_HARD_CEILING_BYTES = INCIDENT_BUDGET_MAX_MIB * BYTES_PER_MIB
+
+/**
+ * How many incident directories the bounded store survey will examine.
+ *
+ * ACT-CLINEMM-IEBC-01-C5 (W1): proving that the retained roster IS the whole
+ * store requires looking at the real directory listing. The survey is bounded:
+ * a store with more incident directories than this cannot be PROVEN complete
+ * by a bounded check, so it stays non-exact instead of silently accepting a
+ * prefix of the entries.
+ */
+const INCIDENT_INVENTORY_SURVEY_MAX_DIRECTORIES = 32
+
+/** The independently measured state of one retained primary document. */
+interface RetainedPrimaryDocumentMeasurement {
+	readonly bytes: number
+	readonly revision: number
+}
+
 async function measureRetainedPrimaryDocumentBytes(
 	context: AutomaticIncidentPersistenceContext,
 	entry: AutomaticIncidentIndexEntry,
-): Promise<number | undefined> {
+): Promise<RetainedPrimaryDocumentMeasurement | undefined> {
 	try {
 		const raw = await readFile(join(automaticIncidentDirectory(context, entry.incidentId), "incident.json"), "utf8")
 		const parsed = parseAutomaticIncidentArtifact(raw, entry.incidentId)
@@ -512,22 +593,51 @@ async function measureRetainedPrimaryDocumentBytes(
 		if (parsed.revision < entry.revision) {
 			return undefined
 		}
-		return utf8ByteLength(raw)
+		const bytes = utf8ByteLength(raw)
+		if (!Number.isSafeInteger(bytes) || bytes <= 0) {
+			return undefined
+		}
+		if (bytes > INCIDENT_PRIMARY_DOCUMENT_HARD_CEILING_BYTES) {
+			return undefined
+		}
+		// ACT-CLINEMM-IEBC-01-C5 (W1): the measured REVISION travels with the
+		// measured bytes, so a legitimately newer same-identity document can be
+		// published with matching metadata (no stale revision, no recapture).
+		return { bytes, revision: parsed.revision }
 	} catch {
 		return undefined
 	}
 }
 
 /**
- * Serialization of the SHARED index commit.
+ * A bounded survey of the ACTUAL incident directories in the store.
  *
- * ACT-CLINEMM-IEBC-01-C4 (W2): the per-incident write tail serializes writes
- * for the SAME incident, but two DIFFERENT incidents may persist concurrently
- * and both commit the SHARED `index.json` (read-modify-write). Without this
- * chain the later write overwrote the earlier one's entry — a lost update.
+ * ACT-CLINEMM-IEBC-01-C5 (W1): the durable roster alone cannot prove that the
+ * retained inventory is the WHOLE inventory — an artifact whose index record
+ * was lost (corrupt index, dropped entry) is invisible to the index. The
+ * survey reads the real directory listing under a hard bound; only a complete,
+ * bounded listing can PROVE completeness. An excessive or unreadable store is
+ * reported as unproven rather than approximated.
  */
-let indexCommitTail: Promise<unknown> = Promise.resolve()
-
+async function surveyIncidentStoreDirectories(
+	context: AutomaticIncidentPersistenceContext,
+): Promise<{ readonly proven: boolean; readonly directoryNames: readonly string[] }> {
+	try {
+		const entries = await readdir(automaticIncidentsRoot(context), { withFileTypes: true })
+		const directoryNames = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name)
+		if (directoryNames.length > INCIDENT_INVENTORY_SURVEY_MAX_DIRECTORIES) {
+			return { proven: false, directoryNames }
+		}
+		return { proven: true, directoryNames }
+	} catch (err) {
+		const code = (err as { readonly code?: unknown } | undefined)?.code
+		if (code === "ENOENT") {
+			// No incident store yet: the inventory is genuinely empty.
+			return { proven: true, directoryNames: [] }
+		}
+		return { proven: false, directoryNames: [] }
+	}
+}
 
 /**
  * Update the durable index, applying the retention bounds.
@@ -539,19 +649,17 @@ let indexCommitTail: Promise<unknown> = Promise.resolve()
  * before the exact quota is asserted. A predecessor-format entry records the
  * COMPACT byte cost while the persister writes the INDENTED document, so its
  * recorded bytes understate the bytes the aggregate bound is defined over.
- * Those entries are measured from their real document; an entry that cannot
- * be measured / verified is marked UNMEASURED and the returned outcome says
- * the quota is NOT exactly established.
+ *
+ * ACT-CLINEMM-IEBC-01-C5 (W1): this runs INSIDE the durable write chain, so
+ * the qualifying measurement, the retention/eviction decision and the index
+ * publication are atomic with respect to every other write in this process.
  */
 async function updateIndex(
 	context: AutomaticIncidentPersistenceContext,
 	incident: AutomaticIncident,
 	policy: IncidentBudgetPolicy = getEffectiveIncidentBudgetPolicy(),
 ): Promise<AutomaticIncidentIndexCommitOutcome> {
-	const previous = indexCommitTail
-	const chained = previous.then(() => commitIndexNow(context, incident, policy))
-	indexCommitTail = chained.catch(() => {})
-	return chained
+	return commitIndexNow(context, incident, policy)
 }
 
 async function commitIndexNow(
@@ -563,7 +671,12 @@ async function commitIndexNow(
 	await mkdir(root, { recursive: true })
 	const { index, corrupt } = await readAutomaticIncidentIndex(context)
 
-	let quotaExact = !corrupt
+	// ACT-CLINEMM-IEBC-01-C5 (W1) P0-3: a corrupt (present but unreadable)
+	// index is NOT a healthy empty store. The roster it would have supplied is
+	// LOST, so this commit cannot claim an exact inventory, and the outcome
+	// persists `inventoryQualification: "UNKNOWN"` so a later ordinary write
+	// cannot mistake a freshly rewritten `index.json` for a complete one.
+	const indexRosterTrusted = !corrupt
 
 	const carried: AutomaticIncidentIndexEntry[] = []
 	for (const entry of index.entries) {
@@ -576,9 +689,17 @@ async function commitIndexNow(
 	// Count bound FIRST: it is established from recorded metadata alone, and
 	// it bounds the reconciliation work below to at most the retained count.
 	const evicted: string[] = []
+	let evictionFailed = false
 	const evict = async (entry: AutomaticIncidentIndexEntry): Promise<void> => {
 		evicted.push(entry.incidentId)
-		await rm(automaticIncidentDirectory(context, entry.incidentId), { recursive: true, force: true }).catch(() => {})
+		try {
+			await rm(automaticIncidentDirectory(context, entry.incidentId), { recursive: true, force: true })
+		} catch {
+			// ACT-CLINEMM-IEBC-01-C5 (W1): a failed physical deletion must never
+			// be reported as exact success while a valid retained artifact
+			// remains unaccounted on disk.
+			evictionFailed = true
+		}
 	}
 	while (carried.length + 1 > policy.retainedIncidentCount) {
 		const oldest = carried.shift()
@@ -586,22 +707,37 @@ async function commitIndexNow(
 		await evict(oldest)
 	}
 
-	// Reconcile the retained predecessors against their ACTUAL persisted
-	// primary documents. A `MEASURED` entry already carries its measured
-	// value; a legacy (unstated) or `UNMEASURED` entry is (re)measured here.
+	// ACT-CLINEMM-IEBC-01-C5 (W1) P0-1 / P0-2: RE-MEASURE every carried entry
+	// against its ACTUAL persisted primary document at THIS commit boundary.
+	//
+	// The pre-correction code trusted `bytesMeasurement === "MEASURED"` and
+	// skipped the on-disk check entirely. Two real states contradicted that:
+	//   - a legitimately NEWER same-identity document written at the
+	//     artifact-before-index boundary (P0-1), and
+	//   - a document that is now absent / unreadable / malformed /
+	//     inconsistent with its index identity or revision (P0-2).
+	// A measurement is evidence of ONE boundary, never lifelong authority: the
+	// REAL document decides, and an unverifiable entry is demoted to
+	// UNMEASURED — its recorded number is NOT replaced by zero and is NOT
+	// accepted as evidence.
 	const reconciled: AutomaticIncidentIndexEntry[] = []
+	let allRetainedMeasured = true
 	for (const entry of carried) {
-		if (entry.bytesMeasurement === "MEASURED" && Number.isSafeInteger(entry.bytes) && entry.bytes >= 0) {
-			reconciled.push(entry)
-			continue
-		}
 		const measured = await measureRetainedPrimaryDocumentBytes(context, entry)
 		if (measured === undefined) {
-			quotaExact = false
+			allRetainedMeasured = false
 			reconciled.push({ ...entry, bytesMeasurement: "UNMEASURED" })
-		} else {
-			reconciled.push({ ...entry, bytes: measured, bytesMeasurement: "MEASURED" })
+			continue
 		}
+		reconciled.push({
+			...entry,
+			// publish the CURRENT measurement and the revision it was taken
+			// from — no stale byte number, no stale revision, no recapture, no
+			// content rewrite, no identity promotion, no chronology change.
+			bytes: measured.bytes,
+			revision: measured.revision,
+			bytesMeasurement: "MEASURED",
+		})
 	}
 
 	const newest: AutomaticIncidentIndexEntry = {
@@ -628,8 +764,8 @@ async function commitIndexNow(
 
 	// Enforce the TOTAL byte bound, oldest first, over the MEASURED
 	// persisted primary-document bytes. An UNMEASURED entry contributes NO
-	// invented number to the sum; its uncertainty is already carried by
-	// `quotaExact` above.
+	// invented number to the sum; its uncertainty is carried by the
+	// qualification below.
 	const measuredSum = (list: readonly AutomaticIncidentIndexEntry[]): number =>
 		list.reduce((sum, entry) => sum + (entry.bytesMeasurement === "MEASURED" ? entry.bytes : 0), 0)
 	let total = measuredSum(entries)
@@ -642,19 +778,37 @@ async function commitIndexNow(
 		await evict(oldest)
 	}
 
+	// ACT-CLINEMM-IEBC-01-C5 (W1): PROVE the inventory is complete. The roster
+	// alone cannot establish that it is the WHOLE store: an artifact whose
+	// index record was never written, or was lost with a corrupt index, is
+	// invisible to the index. The bounded survey of the ACTUAL store
+	// directories is compared with the FINAL retained roster. Only a complete,
+	// bounded listing that matches the roster proves completeness; a
+	// missing/extra/excessive/unreadable directory leaves it UNKNOWN rather
+	// than silently accepting a prefix of the entries.
+	const survey = await surveyIncidentStoreDirectories(context)
+	const rosterIds = entries.map((entry) => entry.incidentId)
+	const storeIds = new Set(survey.directoryNames)
+	const rosterMatchesStore = survey.proven && storeIds.size === rosterIds.length && rosterIds.every((id) => storeIds.has(id))
+
+	const inventoryComplete = indexRosterTrusted && allRetainedMeasured && !evictionFailed && rosterMatchesStore
+	const inventoryQualification: IncidentInventoryQualification = inventoryComplete ? "COMPLETE" : "UNKNOWN"
+
 	const next: AutomaticIncidentIndex = {
 		schemaVersion: INCIDENT_PERSISTENCE_SCHEMA_VERSION,
 		updatedAt: new Date().toISOString(),
 		entries,
+		inventoryQualification,
 	}
 	await writeFileAtomic(join(root, INDEX_FILE), JSON.stringify(next, null, 2))
 
 	return {
-		retainedQuotaExact: quotaExact,
-		retainedIncidentIds: entries.map((entry) => entry.incidentId),
+		retainedQuotaExact: inventoryQualification === "COMPLETE",
+		retainedIncidentIds: rosterIds,
 		retainedMeasuredBytes: total,
 		evictedIncidentIds: evicted,
 		unmeasuredIncidentIds: entries.filter((entry) => entry.bytesMeasurement !== "MEASURED").map((entry) => entry.incidentId),
+		inventoryQualification,
 	}
 }
 
