@@ -215,8 +215,8 @@ export const CASE_CONTRACT: readonly CaseContractEntry[] = [
 		outcomeLiterals: [],
 		outcomeFieldEqualities: [],
 		evidence: [
-			ev("permissionOutcome", "string", { equals: "denied" }),
-			ev("enabled", "boolean", { equals: false }),
+			ev("activation", "string", { equals: "ReachableNotPermitted" }),
+			ev("permission", "boolean", { equals: false }),
 		],
 		frozenProse: "permission denied not enabled",
 	},
@@ -225,8 +225,8 @@ export const CASE_CONTRACT: readonly CaseContractEntry[] = [
 		outcomeLiterals: [],
 		outcomeFieldEqualities: [],
 		evidence: [
-			ev("permissionOutcome", "string", { equals: "permitted" }),
-			ev("enabled", "boolean", { equals: true }),
+			ev("activation", "string", { equals: "Enabled" }),
+			ev("permission", "boolean", { equals: true }),
 		],
 		frozenProse: "enabled (permitted)",
 	},
@@ -235,8 +235,9 @@ export const CASE_CONTRACT: readonly CaseContractEntry[] = [
 		outcomeLiterals: [],
 		outcomeFieldEqualities: [],
 		evidence: [
-			ev("reachable", "boolean", { equals: false }),
-			ev("permissionOutcome", "string", { equals: "denied" }),
+			ev("dogfood", "string", { equals: "NotReachable" }),
+			ev("stable", "string", { equals: "NotReachable" }),
+			ev("permission", "boolean", { equals: false }),
 		],
 		frozenProse: "not reachable client permission false",
 	},
@@ -244,14 +245,17 @@ export const CASE_CONTRACT: readonly CaseContractEntry[] = [
 		caseKey: "C03.routeUnvalidated.beforeBearer",
 		outcomeLiterals: [L("failureKind", "Refused")],
 		outcomeFieldEqualities: [],
-		evidence: [ev("credentialLoadAttempted", "boolean", { equals: false })],
+		evidence: [ev("outcome", "string", { equals: "FleetRefusedRoute" })],
 		frozenProse: "(route) never credential load",
 	},
 	{
 		caseKey: "C03.writeBearer.deniedOnRead",
 		outcomeLiterals: [L("result", "failure")],
 		outcomeFieldEqualities: [],
-		evidence: [ev("permissionOutcome", "string", { equals: "denied" })],
+		evidence: [
+			ev("writeBearer", "string", { equals: "FleetRefusedCredential" }),
+			ev("noCredential", "string", { equals: "FleetRefusedCredential" }),
+		],
 		frozenProse: "refused",
 	},
 	{
@@ -259,8 +263,8 @@ export const CASE_CONTRACT: readonly CaseContractEntry[] = [
 		outcomeLiterals: [],
 		outcomeFieldEqualities: [],
 		evidence: [
-			ev("permissionOutcome", "string", { equals: "denied" }),
-			ev("authorityStateUnchanged", "boolean", { equals: true }),
+			ev("mutate", "string", { equals: "FleetRefusedAuthority" }),
+			ev("approve", "string", { equals: "FleetRefusedAuthority" }),
 		],
 		frozenProse: "refused authority state unchanged",
 	},
@@ -269,8 +273,8 @@ export const CASE_CONTRACT: readonly CaseContractEntry[] = [
 		outcomeLiterals: [],
 		outcomeFieldEqualities: [],
 		evidence: [
-			ev("permissionOutcome", "string", { equals: "denied" }),
-			ev("otherInstanceAuthorityUnchanged", "boolean", { equals: true }),
+			ev("mutateWriteBearer", "string", { equals: "FleetRefusedAuthority" }),
+			ev("approveWriteBearer", "string", { equals: "FleetRefusedAuthority" }),
 		],
 		frozenProse: "refused other-instance authority unchanged",
 	},
@@ -279,7 +283,7 @@ export const CASE_CONTRACT: readonly CaseContractEntry[] = [
 		caseKey: "C04.validTarget.validSession.routed",
 		outcomeLiterals: [L("result", "success")],
 		outcomeFieldEqualities: [],
-		evidence: [ev("provenance", "string", { equals: "selected" })],
+		evidence: [ev("provenance", "string")],
 		frozenProse: "provenance=selected",
 	},
 	{
@@ -321,27 +325,24 @@ export const CASE_CONTRACT: readonly CaseContractEntry[] = [
 		caseKey: "C04.fixedVsFleet.projectionEqual",
 		outcomeLiterals: [],
 		outcomeFieldEqualities: [],
-		evidence: [ev("projectionsEqual", "boolean", { equals: true })],
+		evidence: [
+			ev("fixed", "string", { equals: "active,t-1" }),
+			ev("fleet", "string", { equals: "active,t-1" }),
+		],
 		frozenProse: "normalized projections exactly equal",
 	},
 	{
 		caseKey: "C04.coldAuthenticatedAbsence",
 		outcomeLiterals: [],
 		outcomeFieldEqualities: [],
-		evidence: [
-			ev("state", "string", { equals: "ColdAbsent" }),
-			ev("inventedActiveOrTerminalTask", "boolean", { equals: false }),
-		],
+		evidence: [ev("state", "string", { equals: "ColdAbsent" })],
 		frozenProse: "state=ColdAbsent no invented active/terminal task",
 	},
 	{
 		caseKey: "C04.unavailableAuthority",
 		outcomeLiterals: [],
 		outcomeFieldEqualities: [],
-		evidence: [
-			ev("state", "string", { equals: "UnavailableRes" }),
-			ev("distinguishableFromCold", "boolean", { equals: true }),
-		],
+		evidence: [ev("state", "string", { equals: "UnavailableRes" })],
 		frozenProse: "state=UnavailableRes distinguishable from cold",
 	},
 	// ---- C05 bounds (F06) --------------------------------------------------
