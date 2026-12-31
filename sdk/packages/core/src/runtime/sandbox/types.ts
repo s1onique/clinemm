@@ -200,6 +200,28 @@ export interface CommandCapability {
 	 * Default (omitted or `mode: "deny"`) = no agent authority.
 	 */
 	readonly sshAuthenticationAuthority?: SshAuthenticationAuthority;
+	/**
+	 * ACT-CLINEMM-TDI-01-DETERMINISTIC-TOOLCHAIN-INJECTION-AND-EXECUTION-CONTEXT-PARITY-01:
+	 * the HOST-OWNED TOOLCHAIN DEPENDENCY BINDING.
+	 *
+	 * When present, the environment materializer takes the child's `PATH` from
+	 * THIS list of canonical, host-admitted executable directories instead of
+	 * from the backend's own parent-env view. It is a LOOKUP projection only:
+	 * it grants no filesystem, network, socket or execution authority — the
+	 * profile that confines the child is unchanged, and a tool in the projection
+	 * is still subject to the same profile.
+	 *
+	 * ABSENT means the incumbent behaviour: `PATH` comes from the parent env
+	 * (the legacy, non-configured mode). Absence is NOT consent for a
+	 * configured toolchain, and a configured-but-unresolvable toolchain MUST be
+	 * refused BEFORE this object is ever built (prelaunch refusal, no spawn).
+	 *
+	 * Every entry MUST be an absolute, canonical directory the host admitted
+	 * from its own trusted toolchain selection. The backend re-validates that
+	 * every entry is absolute, canonical and non-world-writable, and fails
+	 * closed (`SandboxError`, reason `toolchain-projection-invalid`) otherwise.
+	 */
+	readonly toolchainPathProjection?: readonly string[];
 }
 
 /**
@@ -321,7 +343,14 @@ export class SandboxError extends Error {
 		| "canonicalization-failed"
 		| "profile-generation-failed"
 		| "profile-write-failed"
-		| "launch-prepare-failed";
+		| "launch-prepare-failed"
+		/**
+		 * ACT-CLINEMM-TDI-01: the host-owned toolchain projection the capability
+		 * carried is not a valid trusted lookup path (not absolute, not
+		 * canonical, not a directory, unreadable, or world-writable). Fail
+		 * closed: the projection is never silently replaced by the ambient PATH.
+		 */
+		| "toolchain-projection-invalid";
 	override readonly cause?: unknown;
 
 	constructor(

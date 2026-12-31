@@ -155,6 +155,19 @@ export function materializeEnvironment(
 		readonly parentEnv?: NodeJS.ProcessEnv;
 		readonly syntheticHome?: string;
 		readonly syntheticTempDir?: string;
+		/**
+		 * ACT-CLINEMM-TDI-01: the HOST-OWNED TOOLCHAIN DEPENDENCY BINDING.
+		 *
+		 * When supplied, the child's `PATH` is EXACTLY this projection — the
+		 * ambient parent `PATH` is not consulted for lookup at all. The parent
+		 * env is still used for the other safe-baseline values (TERM, LANG, ...)
+		 * and for the explicit `allow` list, so no other behaviour changes.
+		 *
+		 * An EMPTY array is a valid, explicit projection: the host admitted NO
+		 * executable directory, so the child has no lookup path. `undefined`
+		 * means "no toolchain binding" — the incumbent behaviour.
+		 */
+		readonly toolchainPathProjection?: readonly string[];
 	},
 ): Record<string, string> {
 	if (capability.mode === "inherit") {
@@ -197,6 +210,11 @@ export function materializeEnvironment(
 				: fallback;
 	}
 
+	// 1b) ACT-CLINEMM-TDI-01: the projection override is applied AFTER the
+	// allow-list step below, so a `PATH` entry in the allow list (the
+	// production capability's allow list IS `Object.keys(SAFE_ENVIRONMENT_BASELINE)`,
+	// which contains PATH) cannot re-introduce the ambient lookup path.
+
 	// 2) Synthetic HOME / TMPDIR / TMP / TEMP override the baseline
 	// when the caller has computed them.
 	//
@@ -238,6 +256,16 @@ export function materializeEnvironment(
 		if (typeof fromParent === "string" && fromParent.length > 0) {
 			out[key] = fromParent;
 		}
+	}
+
+	// 3b) ACT-CLINEMM-TDI-01: the HOST-OWNED TOOLCHAIN DEPENDENCY BINDING.
+	//
+	// Applied LAST so neither the safe baseline nor an allow-list `PATH` entry
+	// can re-introduce the ambient lookup path. The child's lookup path is
+	// EXACTLY the host-admitted projection. No other variable is touched, and
+	// no authority is granted: the confinement profile is unchanged.
+	if (options.toolchainPathProjection !== undefined) {
+		out.PATH = options.toolchainPathProjection.join(":");
 	}
 
 	// 4) Defensive: emit empty strings for any name in the blocklist

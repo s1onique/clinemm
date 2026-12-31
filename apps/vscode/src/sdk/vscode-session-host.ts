@@ -154,6 +154,7 @@ import {
 	peekTaskApplicability,
 } from "./task-work-ledger/task-applicability"
 import { resolveTaskApplicabilityForOccurrence } from "./task-work-ledger/task-applicability-intent"
+import { createHostToolchainBindingProvider, type HostToolchainSelection } from "./toolchain-dependency-binding"
 import {
 	createHostToolchainReadinessObservationProvider,
 	type HostToolchainReadinessObservationProvider,
@@ -188,6 +189,18 @@ export interface VscodeSessionHostOptions {
 		readonly network: boolean | undefined
 		readonly sshAgent: boolean | undefined
 	}
+	/**
+	 * ACT-CLINEMM-TDI-01: the HOST-OWNED trusted toolchain selection.
+	 *
+	 * When the host supplies a trusted, pinned toolchain selection, the ordinary
+	 * admitted managed command launch resolves it ONCE and delivers the resulting
+	 * projection to the child — so a bare-name or descendant lookup resolves the
+	 * tool the host gate verified instead of the backend's own parent-env PATH.
+	 *
+	 * When it is OMITTED the incumbent ambient-lookup behaviour is preserved and
+	 * readiness is reported truthfully: no pinned DI is claimed there.
+	 */
+	trustedToolchainSelection?: HostToolchainSelection
 	requestToolApproval?: (request: {
 		agentId: string
 		conversationId: string
@@ -550,6 +563,19 @@ export class VscodeSessionHost implements SdkSessionHost {
 			// Settings values. When the host does not (test paths), the
 			// builder's env-only fallback runs unchanged.
 			safeYoloCapabilitySource: options.safeYoloCapabilitySource,
+			// ACT-CLINEMM-TDI-01: the HOST-OWNED TOOLCHAIN DEPENDENCY BINDING.
+			//
+			// The composition root is the ONLY place that decides whether the
+			// ordinary admitted command launch is bound to a trusted pinned
+			// toolchain. When the host supplies a trusted selection, the manager
+			// resolves it once and delivers the projection to the child; when it
+			// does not, the incumbent ambient-lookup behaviour is preserved and no
+			// pinned DI is claimed.
+			...(options.trustedToolchainSelection !== undefined
+				? {
+						toolchainBindingProvider: createHostToolchainBindingProvider(options.trustedToolchainSelection),
+					}
+				: {}),
 			// ACT-CLINEMM-HOST-HELPER-OWNED-PGID-TERMINATION01:
 			// Wire the live EPERM-only fallback. When the env var
 			// `CLINEMM_HOST_HELPER_SOCKET` is set (the per-user

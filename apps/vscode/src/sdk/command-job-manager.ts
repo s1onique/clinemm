@@ -53,6 +53,7 @@ import {
 	resolveSafeYoloCapabilityFromState,
 	type SandboxBackendResolver,
 } from "./sandbox-policy"
+import type { HostToolchainBindingProvider } from "./toolchain-dependency-binding"
 
 /**
  * ACT-CLINEMM-TRANSIENT-CONTAINMENT-RECONCILIATION-REPAIR01
@@ -384,6 +385,21 @@ export interface CommandJobManagerOptions {
 	 * constructor never touches the Seatbelt substrate or SBPL.
 	 */
 	sandboxBackendResolver?: SandboxBackendResolver
+	/**
+	 * ACT-CLINEMM-TDI-01: the HOST-OWNED TOOLCHAIN DEPENDENCY BINDING.
+	 *
+	 * When supplied by the host composition root, the manager resolves the
+	 * effective toolchain ONCE per command start and hands the resolved
+	 * projection to the capability the sandbox backend prepares with — so the
+	 * child's bare-name and descendant lookups resolve through the host's
+	 * admitted toolchain instead of the backend's own parent-env PATH.
+	 *
+	 * Fail-closed: an `unavailable` resolution produces a TYPED PRELAUNCH
+	 * REFUSAL and NO SPAWN. It never falls back to the ambient environment and
+	 * never widens any grant. Absent means the incumbent ambient-lookup
+	 * behaviour (legacy non-configured mode).
+	 */
+	toolchainBindingProvider?: HostToolchainBindingProvider
 	/**
 	 * ACT-CLINEMM-COMMAND-SANDBOX-PRODUCTION-OPTIN-INTEGRATION01:
 	 * Canonical absolute paths treated as WRITE-allowed regions in
@@ -1585,6 +1601,12 @@ export class CommandJobManager {
 	 */
 	private readonly sandboxBackendResolver: SandboxBackendResolver
 	/**
+	 * ACT-CLINEMM-TDI-01: the host-owned toolchain dependency binding provider.
+	 * Absent = incumbent ambient-lookup behaviour.
+	 */
+	private readonly toolchainBindingProvider: HostToolchainBindingProvider | undefined
+
+	/**
 	 * ACT-CLINEMM-COMMAND-SANDBOX-PRODUCTION-OPTIN-INTEGRATION01:
 	 * Canonical workspace roots treated as write-confined regions in
 	 * the Wave-1 experimental capability. Frozen.
@@ -1676,6 +1698,7 @@ export class CommandJobManager {
 		this.maxExecutionDeadlineMs = Math.max(0, options.maxExecutionDeadlineMs ?? DEFAULT_EXECUTION_DEADLINE_MS)
 		this.maxWaitBudgetMs = Math.max(0, options.maxWaitBudgetMs ?? DEFAULT_WAIT_BUDGET_MS)
 		this.sandboxBackendResolver = options.sandboxBackendResolver ?? defaultSandboxBackendResolver
+		this.toolchainBindingProvider = options.toolchainBindingProvider
 		this.experimentalSandboxWorkspaceRoots = Object.freeze([...(options.experimentalSandboxWorkspaceRoots ?? [])])
 		this.safeYoloCapabilitySource = options.safeYoloCapabilitySource
 		this.helperOwnedPgidProvider = options.helperOwnedPgidProvider
@@ -2365,6 +2388,28 @@ export class CommandJobManager {
 			// callers and existing test suites), the builder's env-only
 			// fallback runs unchanged — every pre-existing test stays
 			// green.
+			// ACT-CLINEMM-TDI-01: the HOST-OWNED TOOLCHAIN DEPENDENCY BINDING.
+			//
+			// Resolved ONCE per command start. A configured selection that does
+			// not resolve deterministically is a TYPED PRELAUNCH REFUSAL: no
+			// spawn, no ambient fallback, no alternate backend. An ABSENT
+			// provider is the incumbent ambient-lookup behaviour.
+			let toolchainPathProjection: readonly string[] | undefined
+			if (this.toolchainBindingProvider !== undefined) {
+				const toolchainResolution = this.toolchainBindingProvider.resolve()
+				if (toolchainResolution.kind !== "resolved") {
+					return this.buildSandboxUnavailableResult({
+						id,
+						startedAtMs,
+						deadlineAtMs,
+						maxRetainedOutputChars,
+						maxResponseOutputChars,
+						signal: `toolchain-binding-unavailable: ${toolchainResolution.reason}`,
+					})
+				}
+				toolchainPathProjection = toolchainResolution.pathProjection
+			}
+
 			let capability: ReturnType<typeof buildExperimentalReconCapability>
 			if (this.safeYoloCapabilitySource) {
 				const snap = this.safeYoloCapabilitySource()
@@ -2374,11 +2419,13 @@ export class CommandJobManager {
 					workspaceRoots: this.experimentalSandboxWorkspaceRoots,
 					networkOverride: convertedSnap.network,
 					sshAgentOverride: convertedSnap.sshAgent,
+					...(toolchainPathProjection !== undefined ? { toolchainPathProjection } : {}),
 				})
 			} else {
 				capability = buildExperimentalReconCapability({
 					cwd: options.cwd,
 					workspaceRoots: this.experimentalSandboxWorkspaceRoots,
+					...(toolchainPathProjection !== undefined ? { toolchainPathProjection } : {}),
 				})
 			}
 
@@ -2983,6 +3030,15 @@ export class CommandJobManager {
 		createOnlyRoots: readonly string[],
 	): ReturnType<typeof buildExperimentalReconCapability> | undefined {
 		try {
+			// ACT-CLINEMM-TDI-01: the re-observed capability must carry the SAME
+			// host-owned toolchain projection the prepare call consumed, or the
+			// authority guard would see a spurious difference. The provider is
+			// memoised, so this is the identical resolved projection.
+			const resolvedToolchain = this.toolchainBindingProvider?.resolve()
+			const toolchainPathProjection =
+				resolvedToolchain !== undefined && resolvedToolchain.kind === "resolved"
+					? resolvedToolchain.pathProjection
+					: undefined
 			let capability: ReturnType<typeof buildExperimentalReconCapability>
 			if (this.safeYoloCapabilitySource) {
 				const snap = this.safeYoloCapabilitySource()
@@ -2992,11 +3048,13 @@ export class CommandJobManager {
 					workspaceRoots: this.experimentalSandboxWorkspaceRoots,
 					networkOverride: convertedSnap.network,
 					sshAgentOverride: convertedSnap.sshAgent,
+					...(toolchainPathProjection !== undefined ? { toolchainPathProjection } : {}),
 				})
 			} else {
 				capability = buildExperimentalReconCapability({
 					cwd,
 					workspaceRoots: this.experimentalSandboxWorkspaceRoots,
+					...(toolchainPathProjection !== undefined ? { toolchainPathProjection } : {}),
 				})
 			}
 			return {

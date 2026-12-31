@@ -1014,6 +1014,15 @@ export function buildExperimentalReconCapability(input: {
 	readonly workspaceRoots: readonly string[]
 	readonly networkOverride?: "allow" | "deny" | undefined
 	readonly sshAgentOverride?: "agent" | "deny" | undefined
+	/**
+	 * ACT-CLINEMM-TDI-01: the HOST-OWNED TOOLCHAIN DEPENDENCY BINDING.
+	 *
+	 * The resolved, canonical list of host-admitted executable directories the
+	 * child's bare-name and descendant lookups must resolve through. Absent
+	 * means the incumbent ambient-lookup behaviour (legacy non-configured
+	 * mode) — absence is never consent for a configured toolchain.
+	 */
+	readonly toolchainPathProjection?: readonly string[]
 }): CommandCapability {
 	const networkFromOverride = input.networkOverride
 	const sshAgentFromOverride = input.sshAgentOverride
@@ -1090,6 +1099,11 @@ export function buildExperimentalReconCapability(input: {
 					sshAuthenticationAuthority: { mode: "agent" as const },
 				}
 			: {}),
+		// ACT-CLINEMM-TDI-01: the host-owned toolchain dependency binding. Only
+		// present when the host actually resolved one for this effective
+		// context; its absence preserves the incumbent ambient-lookup
+		// behaviour exactly.
+		...(input.toolchainPathProjection !== undefined ? { toolchainPathProjection: [...input.toolchainPathProjection] } : {}),
 		cwd: input.cwd,
 	}
 }

@@ -33,7 +33,7 @@
  */
 
 import { createHash, randomBytes } from "node:crypto";
-import { lstatSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -672,6 +672,88 @@ export const SeatbeltSandboxBackendExperimental: SandboxBackend = Object.freeze(
 				command: cmd,
 			});
 
+			// ACT-CLINEMM-TDI-01: the HOST-OWNED TOOLCHAIN DEPENDENCY BINDING.
+			//
+			// The host may deliver a resolved toolchain projection: the list of
+			// canonical directories the child's bare-name and descendant lookups
+			// must resolve through. It is a LOOKUP projection only — no
+			// filesystem, network, socket or execution authority is granted by
+			// it, and the profile generated below is unchanged.
+			//
+			// Fail-closed validation: every entry MUST be absolute, canonical
+			// (realpath-resolved) and NOT world-writable, so an agent-writable
+			// directory can never be presented as a trusted toolchain. A
+			// malformed projection refuses the whole prepare; it never silently
+			// degrades to the ambient parent PATH.
+			let toolchainPathProjection: readonly string[] | undefined;
+			if (cap.toolchainPathProjection !== undefined) {
+				const validated: string[] = [];
+				for (const entry of cap.toolchainPathProjection) {
+					if (typeof entry !== "string" || !entry.startsWith("/")) {
+						throw new SandboxError(
+							`Seatbelt: toolchainPathProjection entry is not an absolute path`,
+							{
+								backendId: SEATBELT_BACKEND_ID,
+								reason: "toolchain-projection-invalid",
+							},
+						);
+					}
+					let canonical: string;
+					try {
+						canonical = canonicalizeSandboxRoot(entry);
+					} catch (cause) {
+						throw new SandboxError(
+							`Seatbelt: toolchainPathProjection entry failed to canonicalize`,
+							{
+								backendId: SEATBELT_BACKEND_ID,
+								reason: "toolchain-projection-invalid",
+								cause,
+							},
+						);
+					}
+					// The entry is used in its CANONICAL form: on darwin `/tmp` is a
+					// symlink to `/private/tmp`, so requiring `entry === canonical`
+					// would reject an otherwise-admitted host directory. The
+					// canonical value is what the child's lookup path carries, and
+					// the safety checks below apply to that canonical target.
+					let stats: ReturnType<typeof statSync>;
+					try {
+						stats = statSync(canonical);
+					} catch (cause) {
+						throw new SandboxError(
+							`Seatbelt: toolchainPathProjection entry is not readable`,
+							{
+								backendId: SEATBELT_BACKEND_ID,
+								reason: "toolchain-projection-invalid",
+								cause,
+							},
+						);
+					}
+					if (!stats.isDirectory()) {
+						throw new SandboxError(
+							`Seatbelt: toolchainPathProjection entry is not a directory`,
+							{
+								backendId: SEATBELT_BACKEND_ID,
+								reason: "toolchain-projection-invalid",
+							},
+						);
+					}
+					// An agent-writable (world-writable) directory must never
+					// host a "trusted" tool: a different user could shadow it.
+					if ((stats.mode & 0o002) !== 0) {
+						throw new SandboxError(
+							`Seatbelt: toolchainPathProjection entry is world-writable`,
+							{
+								backendId: SEATBELT_BACKEND_ID,
+								reason: "toolchain-projection-invalid",
+							},
+						);
+					}
+					validated.push(canonical);
+				}
+				toolchainPathProjection = Object.freeze(validated);
+			}
+
 			try {
 				// 2) Generate the SBPL profile.
 				//
@@ -764,6 +846,11 @@ export const SeatbeltSandboxBackendExperimental: SandboxBackend = Object.freeze(
 					// omitted in Wave-1 — see recon final-assessment.md
 					// ("this changes behavior; dogfood separately").
 					syntheticTempDir: tempRoot,
+					// ACT-CLINEMM-TDI-01: the host-owned toolchain dependency
+					// binding. When the host resolved a toolchain for this
+					// effective context, the child's lookup path is THAT
+					// projection and NOT this process's own parent-env PATH.
+					...(toolchainPathProjection !== undefined ? { toolchainPathProjection } : {}),
 				});
 			} catch (cause) {
 				// CORRECTION01: pre-existing profile-dir cleanup, plus
