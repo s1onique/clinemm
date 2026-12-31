@@ -51,6 +51,8 @@ export const ORACLE_CLOSED_OUTCOME_FIELDS = [
 	"echoedIdentity",
 	"payloadPresent",
 	"published",
+	"completeness",
+	"settlement",
 ] as const
 
 /** One decoded `name=raw` pair from an actual oracle row. */
@@ -206,6 +208,20 @@ export function decodeClosedOutcomeField(name: string, raw: string): unknown {
 				)
 			}
 			return raw === "true"
+		case "completeness":
+			if (raw !== "complete" && raw !== "truncated") {
+				throw new CorrespondenceRefusal(
+					`outcome completeness ${JSON.stringify(raw)} is not complete|truncated`,
+				)
+			}
+			return raw
+		case "settlement":
+			if (raw !== "settled" && raw !== "expired") {
+				throw new CorrespondenceRefusal(
+					`outcome settlement ${JSON.stringify(raw)} is not settled|expired`,
+				)
+			}
+			return raw
 		default:
 			throw new CorrespondenceRefusal(
 				`outcome field ${name} is not emitted by the compiled oracle`,
