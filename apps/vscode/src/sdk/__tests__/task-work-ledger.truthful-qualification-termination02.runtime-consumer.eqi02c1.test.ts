@@ -63,6 +63,7 @@ import { join } from "node:path"
 import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentRuntimeEvent } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { subscribeCanonicalRuntimeEventsToShadow } from "../canonical-event-subscription"
+import { CommandJobManager } from "../command-job-manager"
 import { MessageIdMinter } from "../message-id-minter"
 import { MessageTranslatorState, translateSessionEvent } from "../message-translator"
 import { SdkSessionEventCoordinator } from "../sdk-session-event-coordinator"
@@ -73,6 +74,7 @@ import {
 	attachTaskWorkLedgerForStartedSession,
 	createTaskWorkLedgerTool,
 	disposeTaskWorkLedgerBinding,
+	hasApplicableAuthorizedQualificationRoute,
 	taskWorkLedgerCompletionGate,
 } from "../task-work-ledger/session-host"
 import { TurnStateTracker } from "../turn-state-tracker"
@@ -110,12 +112,14 @@ let root = ""
 let sessionsDir = ""
 let workspace = ""
 const attached = new Set<string>()
+const managers: CommandJobManager[] = []
 
 const envSnapshot = {
 	CLINE_DIR: process.env.CLINE_DIR,
 	CLINEMM_TASK_WORK_LEDGER: process.env.CLINEMM_TASK_WORK_LEDGER,
 	CLINEMM_TWL_COMPLETION_HOLD_DEAD_END: process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END,
 	CLINEMM_TWL_EXECUTABLE_QUALIFICATION: process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION,
+	CLINEMM_TWL_QUALIFICATION_DEMONSTRATION: process.env.CLINEMM_TWL_QUALIFICATION_DEMONSTRATION,
 	CLINEMM_TWL_SEMANTIC_ATTESTATION: process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION,
 }
 
@@ -136,6 +140,7 @@ beforeEach(() => {
 	process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION = "1"
 	// The semantic attestation policy the model's `attest_completion` needs.
 	process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION = "1"
+	delete process.env.CLINEMM_TWL_QUALIFICATION_DEMONSTRATION
 })
 
 afterEach(() => {
@@ -147,6 +152,13 @@ afterEach(() => {
 		}
 	}
 	attached.clear()
+	for (const manager of managers.splice(0)) {
+		try {
+			manager.dispose()
+		} catch {
+			// The manager is already gone.
+		}
+	}
 	if (root.length > 0) rmSync(root, { recursive: true, force: true })
 	for (const [key, value] of Object.entries(envSnapshot)) {
 		if (value === undefined) delete process.env[key]
@@ -301,18 +313,69 @@ interface RuntimeOutcome {
  * discharged, because only trusted executable evidence could establish it and
  * no such producer exists.
  */
-async function driveRealRuntime(sessionId: string, options: { readonly qualificationEnabled: boolean }): Promise<RuntimeOutcome> {
-	if (!options.qualificationEnabled) {
-		delete process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION
-	}
-	const binding = await attachTaskWorkLedgerForStartedSession({
+/**
+ * ACT-CLINEMM-TWL-TL01-C1 (C2 W1) — THE AUTHENTIC ROUTE-ESTABLISHED-THEN-LOST
+ * CONSTRUCTION.
+ *
+ * A FRESH required task with NO applicable authorized qualification route is
+ * refused at admission (A1), so the truthful-dead-end state the terminal
+ * decision consumes is reached the way the incident produced it: a LAWFULLY
+ * admitted route (executor + the dedicated experimental profile for this
+ * workspace root) that is GONE at the RESTORE. Nothing committed is rewritten
+ * and no impossible state is fabricated.
+ */
+async function attachWithLateRouteLoss(sessionId: string, manager: CommandJobManager) {
+	// The LAWFUL route: the dedicated experimental profile for this workspace
+	// root, which is exactly the authorization the isolated producer requires.
+	process.env.CLINEMM_TWL_QUALIFICATION_DEMONSTRATION = "experimental-demonstration"
+	const admitted = await attachTaskWorkLedgerForStartedSession({
 		sessionId,
 		objective: OBJECTIVE,
 		mode: "act",
 		completionCondition: null,
 		sessionsDir,
 		workspaceRoots: [workspace],
+		qualificationExecutor: manager,
 	})
+	if (!admitted) throw new Error("the fixture could not establish the lawful qualification route")
+	expect(hasApplicableAuthorizedQualificationRoute(sessionId)).toBe(true)
+	disposeTaskWorkLedgerBinding(sessionId)
+	// The route is LOST: the demonstration authorization is gone for the
+	// restored activation while the executor stays registered — registry
+	// membership is NOT a route.
+	delete process.env.CLINEMM_TWL_QUALIFICATION_DEMONSTRATION
+	const restored = await attachTaskWorkLedgerForStartedSession({
+		sessionId,
+		objective: OBJECTIVE,
+		mode: "act",
+		completionCondition: null,
+		sessionsDir,
+		workspaceRoots: [workspace],
+		qualificationExecutor: manager,
+	})
+	if (!restored) throw new Error("the fixture requires an attached TWL binding")
+	expect(hasApplicableAuthorizedQualificationRoute(sessionId)).toBe(false)
+	return restored
+}
+
+async function driveRealRuntime(sessionId: string, options: { readonly qualificationEnabled: boolean }): Promise<RuntimeOutcome> {
+	if (!options.qualificationEnabled) {
+		delete process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION
+	}
+	const manager = new CommandJobManager({ maxExecutionDeadlineMs: 120_000, maxWaitBudgetMs: 120_000 })
+	managers.push(manager)
+	const binding = options.qualificationEnabled
+		? await attachWithLateRouteLoss(sessionId, manager)
+		: // LEGACY arm: NO qualification requirement is in force, so no route is
+			// needed and the incumbent admission is unchanged.
+			await attachTaskWorkLedgerForStartedSession({
+				sessionId,
+				objective: OBJECTIVE,
+				mode: "act",
+				completionCondition: null,
+				sessionsDir,
+				workspaceRoots: [workspace],
+			})
 	if (!binding) throw new Error("the fixture requires an attached TWL binding")
 	attached.add(sessionId)
 	// The artifact the attestation cites as its evidence. The evidence

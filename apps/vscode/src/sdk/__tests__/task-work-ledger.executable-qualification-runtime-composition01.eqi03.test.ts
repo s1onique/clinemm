@@ -60,6 +60,7 @@ import {
 	attachTaskWorkLedgerForStartedSession,
 	createTaskWorkLedgerTool,
 	disposeTaskWorkLedgerBinding,
+	hasApplicableAuthorizedQualificationRoute,
 	taskWorkLedgerCompletionGate,
 } from "../task-work-ledger/session-host"
 import { TurnStateTracker } from "../turn-state-tracker"
@@ -372,6 +373,50 @@ interface DriveOptions {
  * ledger holds completion for a reason that has nothing to do with unfinished
  * work. Whatever holds the run then is attributable to the qualification.
  */
+/**
+ * ACT-CLINEMM-TWL-TL01-C1 (C2 W1) — THE AUTHENTIC ROUTE-ESTABLISHED-THEN-LOST
+ * CONSTRUCTION.
+ *
+ * A FRESH required task with NO applicable authorized qualification route is
+ * refused at admission (A1), so the "genuine dead end" the runtime must stop
+ * on is no longer reachable by admitting an impossible fresh task. It IS
+ * reachable the way the incident produced it: a LEGITIMATELY admitted route
+ * (executor + the dedicated experimental profile for this workspace root) that
+ * is GONE at the RESTORE. Nothing committed is rewritten and no impossible
+ * state is fabricated — the requirement stays in force and only the route is
+ * absent, which is exactly the state the truthful dead-end stop exists for.
+ */
+async function attachWithLateRouteLoss(sessionId: string, manager: CommandJobManager) {
+	const admitted = await attachTaskWorkLedgerForStartedSession({
+		sessionId,
+		objective: OBJECTIVE,
+		mode: "act",
+		completionCondition: null,
+		sessionsDir,
+		workspaceRoots: [workspace],
+		qualificationExecutor: manager,
+	})
+	if (!admitted) throw new Error("the fixture could not establish the lawful qualification route")
+	expect(hasApplicableAuthorizedQualificationRoute(sessionId)).toBe(true)
+	disposeTaskWorkLedgerBinding(sessionId)
+	// The route is LOST: the demonstration authorization no longer exists for
+	// the restored activation. The executor stays registered (production always
+	// registers it) — registry membership is NOT a route.
+	delete process.env.CLINEMM_TWL_QUALIFICATION_DEMONSTRATION
+	const restored = await attachTaskWorkLedgerForStartedSession({
+		sessionId,
+		objective: OBJECTIVE,
+		mode: "act",
+		completionCondition: null,
+		sessionsDir,
+		workspaceRoots: [workspace],
+		qualificationExecutor: manager,
+	})
+	if (!restored) throw new Error("the fixture requires an attached TWL binding")
+	expect(hasApplicableAuthorizedQualificationRoute(sessionId)).toBe(false)
+	return restored
+}
+
 async function driveRealRuntime(sessionId: string, options: DriveOptions): Promise<RuntimeOutcome> {
 	if (!options.qualificationEnabled) {
 		delete process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION
@@ -384,19 +429,20 @@ async function driveRealRuntime(sessionId: string, options: DriveOptions): Promi
 	const manager = new CommandJobManager({ maxExecutionDeadlineMs: 120_000, maxWaitBudgetMs: 120_000 })
 	managers.push(manager)
 
-	const binding = await attachTaskWorkLedgerForStartedSession({
-		sessionId,
-		objective: OBJECTIVE,
-		mode: "act",
-		completionCondition: null,
-		sessionsDir,
-		workspaceRoots: [workspace],
-		// The EXECUTION AUTHORITY for the authorized predicate. When it is
-		// omitted the session genuinely has NO authorized execution route, so
-		// the qualification is unproducible and the runtime must terminate
-		// truthfully.
-		...(options.withExecutor ? { qualificationExecutor: manager } : {}),
-	})
+	const binding = options.withExecutor
+		? await attachTaskWorkLedgerForStartedSession({
+				sessionId,
+				objective: OBJECTIVE,
+				mode: "act",
+				completionCondition: null,
+				sessionsDir,
+				workspaceRoots: [workspace],
+				qualificationExecutor: manager,
+			})
+		: // C2 (TL01-C1 A1/A3): a fresh REQUIRED task with no route is refused,
+			// so the genuine dead end is reached by a lawful route that is GONE
+			// at the restore. The applied stop this test observes is unchanged.
+			await attachWithLateRouteLoss(sessionId, manager)
 	if (!binding) throw new Error("the fixture requires an attached TWL binding")
 	attached.add(sessionId)
 	fs.writeFileSync(path.join(workspace, SETTLED_REPORT_FILE), "the obligation under test was settled by this run\n")

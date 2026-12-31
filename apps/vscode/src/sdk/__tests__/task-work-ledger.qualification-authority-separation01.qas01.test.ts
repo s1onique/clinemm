@@ -32,6 +32,7 @@ import {
 	type QualificationAuthorityDecision,
 	resolveEffectiveExecutionPolicy,
 	resolveQualificationAuthority,
+	TWL_FRESH_QUALIFICATION_ADMISSION_UNROUTABLE,
 } from "../task-work-ledger/activation-policy"
 import {
 	TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
@@ -40,7 +41,12 @@ import {
 } from "../task-work-ledger/contracts"
 import type { TWLSnapshotJson } from "../task-work-ledger/elm-bridge"
 import { buildTaskWorkLedgerTool } from "../task-work-ledger/ledger-tool"
-import { attachTaskWorkLedgerForStartedSession, disposeTaskWorkLedgerBinding } from "../task-work-ledger/session-host"
+import {
+	attachTaskWorkLedgerForStartedSession,
+	disposeTaskWorkLedgerBinding,
+	getTaskWorkLedgerBinding,
+	observeTaskWorkLedgerAdmissionRefusal,
+} from "../task-work-ledger/session-host"
 import {
 	projectTerminalTelemetry,
 	type TWLTerminalTelemetryQualification,
@@ -169,6 +175,11 @@ describe("W1 — the capability/requirement conflation and its baselines", () =>
 		// no independent capability channel: availability and requirement are the
 		// same bit.
 		process.env[QUALIFICATION_SWITCH] = "1"
+		// C2 (TL01-C1 A1): a LAWFUL route is required for a fresh REQUIRED task
+		// to be admitted. The dedicated experimental profile is that route; it
+		// changes NOTHING about the requirement, so the conflation property
+		// under test is preserved exactly.
+		process.env[DEMONSTRATION_SWITCH] = "experimental-demonstration"
 		const binding = await attach(f, "session-w1-red", { producerComposed: true })
 		expect(binding).not.toBeNull()
 
@@ -202,6 +213,10 @@ describe("W1 — the capability/requirement conflation and its baselines", () =>
 	test("W1.3 baseline: a MANDATORY task with missing evidence stays UNPROVEN", async () => {
 		const f = fixture("w1-missing")
 		process.env[QUALIFICATION_SWITCH] = "1"
+		// C2 (TL01-C1 A1): a lawful route is required for fresh REQUIRED
+		// admission; the experimental profile supplies it without changing the
+		// requirement, so the UNPROVEN property is preserved exactly.
+		process.env[DEMONSTRATION_SWITCH] = "experimental-demonstration"
 		const binding = await attach(f, "session-w1-missing", { producerComposed: true })
 		expect(binding).not.toBeNull()
 
@@ -244,6 +259,11 @@ describe("W2.7/W3 — capability available WITHOUT a mandatory requirement", () 
 
 	test("C03: capability available + INDEPENDENT host task requirement → committed REQUIRED", async () => {
 		const f = fixture("c03")
+		// C2 (TL01-C1 A1): the host task authorization is a requirement, and a
+		// fresh REQUIRED task is admitted only with a lawful route. The
+		// experimental profile is that route and leaves the requirement's
+		// source (`host_task_authorization`) untouched.
+		process.env[DEMONSTRATION_SWITCH] = "experimental-demonstration"
 		const binding = await attach(f, "session-c03", {
 			producerComposed: true,
 			taskRequirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
@@ -277,14 +297,21 @@ describe("W3 — fail-closed behaviour and legacy compatibility", () => {
 		// The operator explicitly disabled the capability.
 		process.env[QUALIFICATION_SWITCH] = "0"
 
+		// C2 (TL01-C1 A1): the operator DISABLED the capability, so NO
+		// applicable authorized route exists for a fresh REQUIRED task. The
+		// fresh admission is therefore REFUSED — and the requirement is
+		// CONSERVED as an explicit required record, never erased (I4).
 		const binding = await attach(f, "session-c08", {
 			producerComposed: true,
 			taskRequirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
 		})
-		expect(binding).not.toBeNull()
+		expect(binding).toBeNull()
+		expect(getTaskWorkLedgerBinding("session-c08") ?? null).toBeNull()
 
-		// THE REQUIREMENT IS NOT ERASED by the missing capability (I4).
-		expect(binding?.coordinator.model().qualificationRequirement).toBe(TWL_QUALIFICATION_EXECUTABLE_REQUIRED)
+		// THE REQUIREMENT IS NOT ERASED by the missing capability (I4): it is
+		// recorded as a REQUIRED attachment naming exactly the missing route.
+		expect(observeTaskWorkLedgerAdmissionRefusal("session-c08")).toBe(TWL_FRESH_QUALIFICATION_ADMISSION_UNROUTABLE)
+
 		// And the capability is truthfully unavailable, for the operator's reason.
 		const authority = resolveQualificationAuthority(resolveEffectiveExecutionPolicy({}), {
 			producerComposed: true,
@@ -292,8 +319,7 @@ describe("W3 — fail-closed behaviour and legacy compatibility", () => {
 		})
 		expect(authority.capability).toEqual({ kind: "unavailable", cause: "operator_disabled" })
 		expect(authority.requirement.source).toBe("host_task_authorization")
-		// An unproduced requirement cannot become a success.
-		expect(qualificationOf(binding as never).qualifiedSuccessAuthorized).toBe(false)
+		expect(authority.requirement.requirement).toBe(TWL_QUALIFICATION_EXECUTABLE_REQUIRED)
 	})
 
 	test("C11: TWL unavailable, ORDINARY task → admission preserved", () => {
@@ -353,6 +379,10 @@ describe("W3 — isolation, durable conservation and model authority", () => {
 		const f = fixture("c15")
 		// Identical capability configuration for both tasks; only the trusted host
 		// task applicability differs.
+		// C2 (TL01-C1 A1): the mandatory task needs a lawful route to be
+		// admitted. The dedicated experimental profile is that route and
+		// changes no requirement, so the isolation property is preserved.
+		process.env[DEMONSTRATION_SWITCH] = "experimental-demonstration"
 		const ordinary = await attach(f, "session-c15-ordinary", { producerComposed: true })
 		const mandatory = await attach(f, "session-c15-mandatory", {
 			producerComposed: true,
@@ -372,6 +402,10 @@ describe("W3 — isolation, durable conservation and model authority", () => {
 		const f = fixture("c17")
 		// A mandatory task is initialized by the operator's mandate.
 		process.env[QUALIFICATION_SWITCH] = "1"
+		// C2 (TL01-C1 A1/A3): the FRESH admission needs a lawful route; the
+		// RESTORE afterwards is never refused and conserves the committed
+		// requirement exactly.
+		process.env[DEMONSTRATION_SWITCH] = "experimental-demonstration"
 		const first = await attach(f, "session-c17", { producerComposed: true })
 		expect(first?.coordinator.model().qualificationRequirement).toBe(TWL_QUALIFICATION_EXECUTABLE_REQUIRED)
 
@@ -383,6 +417,7 @@ describe("W3 — isolation, durable conservation and model authority", () => {
 		delete process.env[QUALIFICATION_SWITCH]
 
 		// RESUME through the incumbent durable lifecycle.
+		delete process.env[DEMONSTRATION_SWITCH]
 		const restored = await attach(f, "session-c17")
 		expect(restored).not.toBeNull()
 
@@ -398,6 +433,10 @@ describe("W3 — isolation, durable conservation and model authority", () => {
 	test("C14: model input cannot establish, remove or weaken the task requirement", async () => {
 		const f = fixture("c14")
 		process.env[QUALIFICATION_SWITCH] = "1"
+		// C2 (TL01-C1 A1): a lawful route is required for fresh REQUIRED
+		// admission; it changes nothing about the committed requirement or
+		// about the model-facing authority under test.
+		process.env[DEMONSTRATION_SWITCH] = "experimental-demonstration"
 		const binding = await attach(f, "session-c14", { producerComposed: true })
 		expect(binding).not.toBeNull()
 		expect(binding?.coordinator.model().qualificationRequirement).toBe(TWL_QUALIFICATION_EXECUTABLE_REQUIRED)
@@ -421,6 +460,7 @@ describe("W3 — isolation, durable conservation and model authority", () => {
 
 		// And the same forgery on an ORDINARY task cannot establish one.
 		delete process.env[QUALIFICATION_SWITCH]
+		delete process.env[DEMONSTRATION_SWITCH]
 		const ordinary = await attach(f, "session-c14-ordinary", { producerComposed: true })
 		const ordinaryTool = modelTool(ordinary)
 		await ordinaryTool

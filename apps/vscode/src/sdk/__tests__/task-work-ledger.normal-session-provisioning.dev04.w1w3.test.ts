@@ -52,10 +52,12 @@ import {
 } from "../task-work-ledger/session-host"
 
 const LEDGER_SWITCH = "CLINEMM_TASK_WORK_LEDGER"
+const DEMONSTRATION_SWITCH = "CLINEMM_TWL_QUALIFICATION_DEMONSTRATION"
 const SAVED_SWITCH = process.env[LEDGER_SWITCH]
 const SAVED_SANDBOX = process.env.CLINEMM_EXPERIMENTAL_SANDBOX
 const SAVED_CLINE_DIR = process.env.CLINE_DIR
 const SAVED_QUALIFICATION = process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION
+const SAVED_DEMONSTRATION = process.env[DEMONSTRATION_SWITCH]
 
 const SESSION = "session-dev04-w1w3"
 const OBLIGATION = "implement-sum"
@@ -72,6 +74,7 @@ beforeEach(() => {
 	// The task requirement is a HOST decision passed at the identity boundary;
 	// it must not depend on an operator-wide environment mandate.
 	delete process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION
+	delete process.env[DEMONSTRATION_SWITCH]
 })
 
 afterEach(() => {
@@ -98,6 +101,7 @@ afterEach(() => {
 		["CLINEMM_EXPERIMENTAL_SANDBOX", SAVED_SANDBOX],
 		["CLINE_DIR", SAVED_CLINE_DIR],
 		["CLINEMM_TWL_EXECUTABLE_QUALIFICATION", SAVED_QUALIFICATION],
+		[DEMONSTRATION_SWITCH, SAVED_DEMONSTRATION],
 	] as const) {
 		if (value === undefined) delete process.env[key]
 		else process.env[key] = value
@@ -333,6 +337,14 @@ async function requestVerification(sessionId: string): Promise<Record<string, un
 describe("DEV-04 W3/W4 — authority, admission and fail-closed boundaries", () => {
 	test("CONSERVED: an ordinary task with NO host-authorized check composes NO executable authority", async () => {
 		const workspace = makeWorkspace(REPAIRED)
+		// C2 (TL01-C1 A1): a fresh REQUIRED task is admitted only when a lawful
+		// authorized route exists. This arm supplies NO host-authorized local
+		// check, so the ONLY lawful route is the dedicated experimental profile
+		// — an isolated demonstration route, NOT a host-authorized executable
+		// check. The property under test is unchanged: with no authorized check
+		// the provisioning seam composes NO executable authority and nothing
+		// settles.
+		process.env[DEMONSTRATION_SWITCH] = "experimental-demonstration"
 		const sessionId = await attachSession(workspace, false)
 
 		// The obligation is still committed by the HOST (the task requirement is
