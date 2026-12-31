@@ -1244,3 +1244,114 @@ lemma F01C3_F06C3_Composition(o: TdiOrigin, available: set<(string, string)>,
   }
 }
 
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-TDI-01-C3 — PINNED (VERSION + CONTENT) REQUIREMENT RESOLUTION
+// ---------------------------------------------------------------------------
+// The C1 TdiResolveC1 layer pins the OBSERVABLE VERSION only. The C2 repair
+// made a configured requirement pin BOTH the exact observable version AND the
+// exact executable CONTENT identity (SHA-256), and made an UNPINNED requirement
+// an explicit refusal (`tool_requirement_unpinned`). This layer mirrors the
+// production loop order exactly and returns the SAME bounded reason tokens the
+// production resolver reports (without the `:tool` suffix, which the
+// correspondence comparator normalizes identically on both sides):
+//
+//   empty inventory -> empty projection -> (per requirement)
+//   missing -> ambiguous -> unpinned -> content mismatch -> version mismatch
+//
+// ABSTRACTION BOUNDARY: `content` and `version` are EXPLICIT OBSERVED FACTS.
+// The model does not compute a digest and does not run a probe.
+datatype TdiReqC3 = TdiReqC3(tool: string, expectedVersion: string, expectedIdentity: string)
+
+function TdiCountMatches(dirs: seq<string>, available: set<(string, string)>, tool: string): nat
+  decreases |dirs|
+{
+  if |dirs| == 0 then 0
+  else (if (dirs[0], tool) in available then 1 else 0) + TdiCountMatches(dirs[1..], available, tool)
+}
+
+function TdiFirstMatch(dirs: seq<string>, available: set<(string, string)>, tool: string): string
+  requires TdiCountMatches(dirs, available, tool) > 0
+  decreases |dirs|
+{
+  if (dirs[0], tool) in available then dirs[0] else TdiFirstMatch(dirs[1..], available, tool)
+}
+
+function TdiObservedFact(m: map<(string, string), string>, d: string, t: string): string {
+  if (d, t) in m then m[(d, t)] else ""
+}
+
+function TdiResolveC3(dirs: seq<string>, available: set<(string, string)>,
+                      content: map<(string, string), string>,
+                      version: map<(string, string), string>,
+                      reqs: seq<TdiReqC3>, i: nat): TdiOutcome
+  decreases |reqs| - i
+{
+  if |reqs| == 0 then TdiUnavailable("toolchain_required_inventory_empty")
+  else if |dirs| == 0 then TdiUnavailable("toolchain_projection_empty")
+  else if i >= |reqs| then TdiResolved("tb", dirs)
+  else
+    var r := reqs[i];
+    var n := TdiCountMatches(dirs, available, r.tool);
+    if n == 0 then TdiUnavailable("tool_missing")
+    else if n > 1 then TdiUnavailable("tool_ambiguous")
+    else if r.expectedVersion == "" || r.expectedIdentity == "" then
+      TdiUnavailable("tool_requirement_unpinned")
+    else
+      var d := TdiFirstMatch(dirs, available, r.tool);
+      if TdiObservedFact(content, d, r.tool) != r.expectedIdentity then
+        TdiUnavailable("tool_content_mismatch")
+      else if TdiObservedFact(version, d, r.tool) != r.expectedVersion then
+        TdiUnavailable("tool_identity_mismatch")
+      else TdiResolveC3(dirs, available, content, version, reqs, i + 1)
+}
+
+// F02-C3: an UNPINNED requirement is refused (the C2 supersession of the C1
+// unpinned-legacy semantics).
+lemma F02C3_UnpinnedIsRefused(d: string, t: string, verOk: string, idOk: string)
+  requires verOk != "" && idOk != ""
+  ensures TdiResolveC3([d], {(d, t)}, map[(d, t) := idOk], map[(d, t) := verOk],
+                       [TdiReqC3(t, "", idOk)], 0) == TdiUnavailable("tool_requirement_unpinned")
+  ensures TdiResolveC3([d], {(d, t)}, map[(d, t) := idOk], map[(d, t) := verOk],
+                       [TdiReqC3(t, verOk, "")], 0) == TdiUnavailable("tool_requirement_unpinned")
+{
+  assert TdiCountMatches([d], {(d, t)}, t) == 1;
+}
+
+// F02-C3: a SAME-VERSION, WRONG-CONTENT candidate cannot qualify.
+lemma F02C3_WrongContentIsRefused(d: string, t: string, ver: string, idOk: string, idWrong: string)
+  requires ver != "" && idOk != ""
+  requires idWrong != idOk
+  ensures TdiResolveC3([d], {(d, t)}, map[(d, t) := idWrong], map[(d, t) := ver],
+                       [TdiReqC3(t, ver, idOk)], 0) == TdiUnavailable("tool_content_mismatch")
+{
+  assert TdiCountMatches([d], {(d, t)}, t) == 1;
+  assert TdiFirstMatch([d], {(d, t)}, t) == d;
+  assert TdiObservedFact(map[(d, t) := idWrong], d, t) == idWrong;
+}
+
+// F02-C3: a matching content with a WRONG OBSERVED VERSION cannot qualify.
+lemma F02C3_WrongVersionIsRefused(d: string, t: string, verOk: string, verWrong: string, id: string)
+  requires verOk != "" && id != ""
+  requires verWrong != verOk
+  ensures TdiResolveC3([d], {(d, t)}, map[(d, t) := id], map[(d, t) := verWrong],
+                       [TdiReqC3(t, verOk, id)], 0) == TdiUnavailable("tool_identity_mismatch")
+{
+  assert TdiCountMatches([d], {(d, t)}, t) == 1;
+  assert TdiFirstMatch([d], {(d, t)}, t) == d;
+  assert TdiObservedFact(map[(d, t) := id], d, t) == id;
+  assert TdiObservedFact(map[(d, t) := verWrong], d, t) == verWrong;
+}
+
+// F02-C3: NON-VACUITY (positive) — an exact version AND content match resolves.
+lemma F02C3_Positive_ExactPinsResolve(d: string, t: string, ver: string, id: string)
+  requires ver != "" && id != ""
+  ensures TdiResolveC3([d], {(d, t)}, map[(d, t) := id], map[(d, t) := ver],
+                       [TdiReqC3(t, ver, id)], 0) == TdiResolved("tb", [d])
+{
+  assert TdiCountMatches([d], {(d, t)}, t) == 1;
+  assert TdiFirstMatch([d], {(d, t)}, t) == d;
+  assert TdiObservedFact(map[(d, t) := id], d, t) == id;
+  assert TdiObservedFact(map[(d, t) := ver], d, t) == ver;
+}
+

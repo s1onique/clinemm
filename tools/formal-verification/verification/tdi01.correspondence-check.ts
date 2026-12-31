@@ -42,7 +42,33 @@ const REQUIRED_OBSERVED_KEYS = [
 	"C02-WRONG-IDENTITY",
 	"C02-EMPTY-INVENTORY",
 	"C02-EMPTY-PROJECTION",
-	"C02-UNPINNED-LEGACY",
+	// --- ACT-CLINEMM-TDI-01-C3: K01..K05 (W4) -------------------------------
+	// K01 — the operator configuration origin
+	"K01-CONFIGURED-ORIGIN-RESOLVED",
+	"K01-UNCONFIGURED-LEGACY",
+	"K01-INVALID-FAILCLOSED",
+	"K01-INVALID-DISTINCT",
+	"K01-REVISION-CHANGES",
+	// K02 — pinned (version AND content) identity
+	"K02-EXACT-IDENTITY-MATCH",
+	"K02-OMITTED-VERSION",
+	"K02-OMITTED-IDENTITY",
+	"K02-UNPINNED-REFUSED",
+	"K02-WRONG-VERSION",
+	"K02-SAME-VERSION-WRONG-BYTES",
+	"K02-AMBIGUOUS",
+	"K02-MISSING",
+	// K03 — freshness: retarget / same-path replacement invalidate
+	"K03-RETARGET-INVALIDATES",
+	"K03-SAME-PATH-REPLACEMENT-INVALIDATES",
+	// K04 — the ONE shared receiving binding receipt decision
+	"K04-SAME-BINDING-ACCEPTED",
+	"K04-DIFFERENT-BINDING-REJECTED",
+	"K04-OLD-REVISION-REJECTED",
+	"K04-DIFFERENT-IDENTITY-REJECTED",
+	// K05 — configured lookup, unavailable, no ambient fallback
+	"K05-DIRECT-CONFIGURED-LOOKUP",
+	"K05-CONFIGURED-UNAVAILABLE-NO-FALLBACK",
 	// --- C03 projection safety (F05) ---------------------------------------
 	"C03-CANONICAL-ACCEPTED",
 	"C03-RELATIVE-REJECTED",
@@ -63,6 +89,11 @@ const REQUIRED_OBSERVED_KEYS = [
  */
 const SUPERSEDED_OBSERVED_KEYS: Record<string, string> = {
 	"RES-EMPTY-REQUIREMENTS": "C02-EMPTY-INVENTORY",
+	// ACT-CLINEMM-TDI-01-C2 (P0.3): the predecessor key C02-UNPINNED-LEGACY
+	// recorded that a NAME-ONLY requirement RESOLVED. The C2 repair refuses an
+	// unpinned requirement, so the C3 roster retires that key and replaces it
+	// with K02-UNPINNED-REFUSED — declared here, never silently dropped.
+	"C02-UNPINNED-LEGACY": "K02-UNPINNED-REFUSED",
 }
 
 interface Row {
@@ -296,6 +327,53 @@ const controls: Control[] = [
 	{
 		name: "superseded-replacement-dropped",
 		observed: dropKey(observedText, OBS_PREFIX, "C02-EMPTY-INVENTORY"),
+	},
+	// --- C3 mandatory comparator negatives (W4) ---------------------------
+	// 1. altered value: a same-version/wrong-content candidate is accepted
+	{
+		name: "c3-altered-value-wrong-bytes-resolved",
+		observed: flip(
+			observedText,
+			OBS_PREFIX,
+			"K02-SAME-VERSION-WRONG-BYTES",
+			"UNAVAILABLE:tool_content_mismatch",
+			"RESOLVED",
+		),
+	},
+	// 2. missing key (a required K key dropped from the observed side)
+	{
+		name: "c3-missing-observed-key",
+		observed: dropKey(observedText, OBS_PREFIX, "K03-RETARGET-INVALIDATES"),
+	},
+	// 3. extra key (an invented key on the observed side)
+	{
+		name: "c3-extra-observed-key",
+		observed: `${observedText}TDI01_OBS|K06-INVENTED-KEY|origin=production_observed|resolution=RESOLVED\n`,
+	},
+	// 4. duplicate key (a second copy of a required K key)
+	{
+		name: "c3-duplicate-observed-key",
+		observed: `${observedText}TDI01_OBS|K04-SAME-BINDING-ACCEPTED|origin=production_observed|receipt=ACCEPTED\n`,
+	},
+	// 5. plausible wrong binding: an observation taken in a DIFFERENT binding
+	{
+		name: "c3-different-binding-accepted",
+		observed: flip(observedText, OBS_PREFIX, "K04-DIFFERENT-BINDING-REJECTED", "receipt=REJECTED", "receipt=ACCEPTED"),
+	},
+	// 6. stale receipt: an observation from an OLDER revision accepted
+	{
+		name: "c3-stale-receipt-accepted",
+		observed: flip(observedText, OBS_PREFIX, "K04-OLD-REVISION-REJECTED", "receipt=REJECTED", "receipt=ACCEPTED"),
+	},
+	// 7. superseded key resurrected (C02-UNPINNED-LEGACY re-emitted)
+	{
+		name: "c3-superseded-unpinned-legacy-resurrected",
+		observed: `${observedText}TDI01_OBS|C02-UNPINNED-LEGACY|origin=production_observed|resolution=RESOLVED\n`,
+	},
+	// 8. superseded replacement missing (K02-UNPINNED-REFUSED dropped)
+	{
+		name: "c3-superseded-replacement-dropped",
+		observed: dropKey(observedText, OBS_PREFIX, "K02-UNPINNED-REFUSED"),
 	},
 ]
 
