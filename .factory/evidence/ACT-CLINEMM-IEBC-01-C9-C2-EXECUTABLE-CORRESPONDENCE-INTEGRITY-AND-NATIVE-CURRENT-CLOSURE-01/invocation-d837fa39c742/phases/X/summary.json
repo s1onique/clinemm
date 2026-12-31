@@ -1,0 +1,9 @@
+{
+  "oracleRows": 27,
+  "producerRows": 27,
+  "compared": 27,
+  "oracleRawRows": 27,
+  "producerRawRows": 27,
+  "oracleOnly": 0,
+  "negativesRejected": 6
+}

@@ -336,3 +336,50 @@ paths = [
   '''^tools/formal-verification/verification/iebc01c7\.x\.roster\.json$''',
 ]
 
+
+# ACT-CLINEMM-IEBC-01-C9-C2 — the SAME seven inert case identifiers, now inside
+# the sealed execution evidence of the composed qualification campaign.
+#
+# The X phase writes the measured per-case correspondence rows as JSON with the
+# case identifier next to the JSON field name `key`, e.g.
+#   "key": "F04-P0-1-stale-measured",
+# in phases/X/producer.json, phases/X/oracle.json and
+# phases/X/producer-collector.json. The default generic-api-key rule fires 21
+# times on those seven finite roster identifiers (which select a case row); they
+# are not credentials, are never transmitted anywhere and grant no authority.
+# The evidence bytes cannot be rewritten to silence the heuristic: the accepted
+# receipt binds each artifact by SHA-256 and the published acceptance
+# ACC-CQ03-IEBC01-C9-COMPOSED-02ff0fb767e3 is refused if a single byte differs.
+#
+# Operator-authorized gate annotation, in the same narrowest reviewed form as the
+# roster entry above:
+#   * condition = "AND"      -> the exact path AND the exact value must BOTH hold
+#   * regexTarget = "secret" -> the exception matches the DETECTED VALUE ONLY; a
+#                               credential-shaped value in the same file is a
+#                               DIFFERENT secret and is still reported
+#   * regexes                -> ^...$ anchored exact alternation of the same seven
+#                               reviewed identifiers; no wildcard, no generic shape
+#   * paths                  -> anchored repository-relative scope of ONLY this
+#                               ACT's three X evidence artifacts
+#   * targetRules            -> generic-api-key only; no other rule, entropy or
+#                               detection setting is weakened
+[[allowlists]]
+description = "IEBC01_C9_C2 X evidence rows: the same seven inert case identifiers on JSON key fields (exact value + exact path, AND)"
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = [
+  '''^F01-explicit-8$''',
+  '''^F01-explicit-2$''',
+  '''^F04-P0-1-stale-measured$''',
+  '''^F04-P0-2-missing-primary$''',
+  '''^F04-healthy-verified$''',
+  '''^F04-P0-3-reconciled$''',
+  '''^F05-legacy-unknown$''',
+]
+paths = [
+  '''^\.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C2-EXECUTABLE-CORRESPONDENCE-INTEGRITY-AND-NATIVE-CURRENT-CLOSURE-01/invocation-d837fa39c742/phases/X/producer\.json$''',
+  '''^\.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C2-EXECUTABLE-CORRESPONDENCE-INTEGRITY-AND-NATIVE-CURRENT-CLOSURE-01/invocation-d837fa39c742/phases/X/oracle\.json$''',
+  '''^\.factory/evidence/ACT-CLINEMM-IEBC-01-C9-C2-EXECUTABLE-CORRESPONDENCE-INTEGRITY-AND-NATIVE-CURRENT-CLOSURE-01/invocation-d837fa39c742/phases/X/producer-collector\.json$''',
+]
+

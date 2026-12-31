@@ -1,0 +1,112 @@
+{
+  "rows": [
+    {
+      "key": "F01-absent",
+      "decision": "class=ABSENT_DEFAULT_8|mib=8|P=8388608|A=33554432|E=33554432|count=4"
+    },
+    {
+      "key": "F01-explicit-8",
+      "decision": "class=OPERATOR_ENVIRONMENT|mib=8|P=8388608|A=33554432|E=33554432|count=4"
+    },
+    {
+      "key": "F01-leading-zero-08",
+      "decision": "class=INVALID_DEFAULT_8|mib=8|P=8388608|A=33554432|E=33554432|count=4"
+    },
+    {
+      "key": "F01-explicit-2",
+      "decision": "class=OPERATOR_ENVIRONMENT|mib=2|P=2097152|A=12582912|E=8388608|count=4"
+    },
+    {
+      "key": "F01-out-of-domain-9",
+      "decision": "class=INVALID_DEFAULT_8|mib=8|P=8388608|A=33554432|E=33554432|count=4"
+    },
+    {
+      "key": "F04-healthy-verified",
+      "decision": "verdict=VERIFIED|bytes=11917"
+    },
+    {
+      "key": "F04-P0-1-stale-measured",
+      "decision": "verdict=VERIFIED|bytes=12917"
+    },
+    {
+      "key": "F04-P0-2-missing-primary",
+      "decision": "verdict=UNVERIFIABLE"
+    },
+    {
+      "key": "F04-exact-healthy",
+      "decision": "inventoryKnown=true|evictionSucceeded=true|entries=1|verifiedSum=11618|exact=true"
+    },
+    {
+      "key": "F04-exact-missing-primary",
+      "decision": "inventoryKnown=false|evictionSucceeded=true|entries=0|verifiedSum=0|exact=false"
+    },
+    {
+      "key": "F04-P0-3-unknown-inventory",
+      "decision": "inventoryKnown=false|evictionSucceeded=true|entries=0|verifiedSum=0|exact=false"
+    },
+    {
+      "key": "F04-P0-3-after-write",
+      "decision": "inventoryKnown=false|evictionSucceeded=true|entries=0|verifiedSum=0|exact=false"
+    },
+    {
+      "key": "F04-P0-3-reconciled",
+      "decision": "inventoryKnown=true|evictionSucceeded=true|entries=1|verifiedSum=11823|exact=true"
+    },
+    {
+      "key": "F04-P0-2b-foreign-identity",
+      "decision": "verdict=UNVERIFIABLE"
+    },
+    {
+      "key": "F04-P0-2c-older-revision",
+      "decision": "verdict=UNVERIFIABLE"
+    },
+    {
+      "key": "F04-exact-stale-revision",
+      "decision": "inventoryKnown=true|evictionSucceeded=true|entries=1|verifiedSum=12418|exact=true"
+    },
+    {
+      "key": "F05-captured-8-current-2",
+      "decision": "captured=CAPTURED|currentBound=8388608"
+    },
+    {
+      "key": "F05-captured-2-current-8",
+      "decision": "captured=CAPTURED|currentBound=33554432"
+    },
+    {
+      "key": "F05-legacy-unknown",
+      "decision": "captured=LEGACY_UNKNOWN|currentBound=33554432"
+    },
+    {
+      "key": "F05-reconcile-immutable",
+      "decision": "mibTag=CAPTURED|bytes=11919|hash=1267833743|unchanged=true"
+    },
+    {
+      "key": "F06-bound",
+      "decision": "E=33554432"
+    },
+    {
+      "key": "F06-accepted-total-includes-manifest",
+      "decision": "accepted=true|totalBytes=21519"
+    },
+    {
+      "key": "F06-over-bound-refused",
+      "decision": "accepted=false|reason=over bound|totalBytes=21519"
+    },
+    {
+      "key": "F06-incomplete-archive",
+      "decision": "accepted=false|reason=incomplete archive|totalBytes=0"
+    },
+    {
+      "key": "F06-E-minus-1",
+      "decision": "accepted=true|totalBytes=33554431"
+    },
+    {
+      "key": "F06-E-exact",
+      "decision": "accepted=true|totalBytes=33554432"
+    },
+    {
+      "key": "F06-E-plus-1",
+      "decision": "accepted=false|reason=over bound|totalBytes=33554433"
+    }
+  ]
+}

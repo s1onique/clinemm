@@ -1,0 +1,28 @@
+{
+  "negatives": [
+    {
+      "name": "missing-row",
+      "rejected": true
+    },
+    {
+      "name": "extra-row",
+      "rejected": true
+    },
+    {
+      "name": "wrong-outcome",
+      "rejected": true
+    },
+    {
+      "name": "malformed-empty-row",
+      "rejected": true
+    },
+    {
+      "name": "duplicate-oracle-row",
+      "rejected": true
+    },
+    {
+      "name": "duplicate-producer-row",
+      "rejected": true
+    }
+  ]
+}

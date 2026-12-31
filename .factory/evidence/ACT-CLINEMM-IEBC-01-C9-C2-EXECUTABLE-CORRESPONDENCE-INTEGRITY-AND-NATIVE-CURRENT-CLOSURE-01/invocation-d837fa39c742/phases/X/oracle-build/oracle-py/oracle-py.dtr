@@ -1,0 +1,11 @@
+file_format_version = "1.0"
+dafny_version = "4.11.0.0"
+[options_by_module.IEBC01C3]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.IEBC01C6]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.IEBC01C7Oracle]
+legacy-module-names = false
+rust-sync = false

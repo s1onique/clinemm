@@ -1,0 +1,442 @@
+{
+  "rows": [
+    {
+      "key": "F01-absent",
+      "argv": [
+        "F01",
+        "ABSENT"
+      ],
+      "argvSha256": "65ce325f59be64de1021023c85176c611b96f1b751a0078e567e6027b06ef94f",
+      "decision": "class=ABSENT_DEFAULT_8|mib=8|P=8388608|A=33554432|E=33554432|count=4"
+    },
+    {
+      "key": "F01-explicit-8",
+      "argv": [
+        "F01",
+        "8"
+      ],
+      "argvSha256": "9150a7293eaaafdde207c86ec1803e21ff7ebab6d9c49199d28ab606213d8fe4",
+      "decision": "class=OPERATOR_ENVIRONMENT|mib=8|P=8388608|A=33554432|E=33554432|count=4"
+    },
+    {
+      "key": "F01-leading-zero-08",
+      "argv": [
+        "F01",
+        "08"
+      ],
+      "argvSha256": "1d4e8199f54b3555189d63e3da1ef3c0e320c07504d4682070152795daa144af",
+      "decision": "class=INVALID_DEFAULT_8|mib=8|P=8388608|A=33554432|E=33554432|count=4"
+    },
+    {
+      "key": "F01-explicit-2",
+      "argv": [
+        "F01",
+        "2"
+      ],
+      "argvSha256": "8da5ee314f990f646793f5695b8382e967c5c0b739a4e00007e2cdb414be72fa",
+      "decision": "class=OPERATOR_ENVIRONMENT|mib=2|P=2097152|A=12582912|E=8388608|count=4"
+    },
+    {
+      "key": "F01-out-of-domain-9",
+      "argv": [
+        "F01",
+        "9"
+      ],
+      "argvSha256": "766ca8d46d8e375023d112671cd219cd4d779df1677bbbe21da11dd8ccdd7028",
+      "decision": "class=INVALID_DEFAULT_8|mib=8|P=8388608|A=33554432|E=33554432|count=4"
+    },
+    {
+      "key": "F04-healthy-verified",
+      "argv": [
+        "F04V",
+        "1",
+        "1",
+        "11917",
+        "1",
+        "1",
+        "1",
+        "11917",
+        "1"
+      ],
+      "argvSha256": "2843e3497bbb64eeaa6ad60fc10fa8cec078b364e2ac027dec074508737280e2",
+      "decision": "verdict=VERIFIED|bytes=11917"
+    },
+    {
+      "key": "F04-P0-1-stale-measured",
+      "argv": [
+        "F04V",
+        "1",
+        "1",
+        "11917",
+        "1",
+        "1",
+        "2",
+        "12917",
+        "1"
+      ],
+      "argvSha256": "c53f049a744c08ba705658639f78a2f27a97ecf3cab4bc4227fe0ae75a77e1d8",
+      "decision": "verdict=VERIFIED|bytes=12917"
+    },
+    {
+      "key": "F04-P0-2-missing-primary",
+      "argv": [
+        "F04V",
+        "1",
+        "1",
+        "11917",
+        "1",
+        "1",
+        "0",
+        "0",
+        "0"
+      ],
+      "argvSha256": "0492e6dfda06efa9cb4c48dd9df0427a9e2630032bb32eb4b46a02bd7bfa17cb",
+      "decision": "verdict=UNVERIFIABLE"
+    },
+    {
+      "key": "F04-exact-healthy",
+      "argv": [
+        "F04E",
+        "4",
+        "12582912",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "11618",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "1",
+        "11618",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "argvSha256": "e603f98950e1cbfeb040d3dafe1c8f7ef920617673c8782f089f598727555752",
+      "decision": "inventoryKnown=true|evictionSucceeded=true|entries=1|verifiedSum=11618|exact=true"
+    },
+    {
+      "key": "F04-exact-missing-primary",
+      "argv": [
+        "F04E",
+        "4",
+        "12582912",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "argvSha256": "024f9938f7c833bb10bb6162fd89b4db52002f48c496a5170318f4351d7d39d1",
+      "decision": "inventoryKnown=false|evictionSucceeded=true|entries=0|verifiedSum=0|exact=false"
+    },
+    {
+      "key": "F04-P0-3-unknown-inventory",
+      "argv": [
+        "F04E",
+        "4",
+        "12582912",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "argvSha256": "024f9938f7c833bb10bb6162fd89b4db52002f48c496a5170318f4351d7d39d1",
+      "decision": "inventoryKnown=false|evictionSucceeded=true|entries=0|verifiedSum=0|exact=false"
+    },
+    {
+      "key": "F04-P0-3-after-write",
+      "argv": [
+        "F04E",
+        "4",
+        "12582912",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "argvSha256": "024f9938f7c833bb10bb6162fd89b4db52002f48c496a5170318f4351d7d39d1",
+      "decision": "inventoryKnown=false|evictionSucceeded=true|entries=0|verifiedSum=0|exact=false"
+    },
+    {
+      "key": "F04-P0-3-reconciled",
+      "argv": [
+        "F04E",
+        "4",
+        "12582912",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "11823",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "1",
+        "11823",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "argvSha256": "f33a0ffab9c7a10e4d58c2c6c2679d824e66dcf4555b7a9a6e23b138a9a4b15a",
+      "decision": "inventoryKnown=true|evictionSucceeded=true|entries=1|verifiedSum=11823|exact=true"
+    },
+    {
+      "key": "F04-P0-2b-foreign-identity",
+      "argv": [
+        "F04V",
+        "1",
+        "1",
+        "11721",
+        "1",
+        "2",
+        "1",
+        "11721",
+        "1"
+      ],
+      "argvSha256": "fd48fe53b1dcfecc7a8d8ad7ef9a7ce602ef7c7b5c811d594d0d9615e91b916c",
+      "decision": "verdict=UNVERIFIABLE"
+    },
+    {
+      "key": "F04-P0-2c-older-revision",
+      "argv": [
+        "F04V",
+        "1",
+        "1",
+        "11721",
+        "1",
+        "1",
+        "0",
+        "11721",
+        "1"
+      ],
+      "argvSha256": "c03a406b2bd5587b425c7262e753786def8da35a13115388a4542ec98066ebf4",
+      "decision": "verdict=UNVERIFIABLE"
+    },
+    {
+      "key": "F04-exact-stale-revision",
+      "argv": [
+        "F04E",
+        "4",
+        "12582912",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "11918",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "2",
+        "12418",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "argvSha256": "418ebe5ae87e8ab81c0d014fdb23c04ee4b4013d3b2ce272307da8035cfbec42",
+      "decision": "inventoryKnown=true|evictionSucceeded=true|entries=1|verifiedSum=12418|exact=true"
+    },
+    {
+      "key": "F05-captured-8-current-2",
+      "argv": [
+        "F05",
+        "CAPTURED",
+        "8",
+        "2"
+      ],
+      "argvSha256": "672fa4f746782cf570d022b509429425aafdcaebddc48f278d0dcb456c1d2903",
+      "decision": "captured=CAPTURED|currentBound=8388608"
+    },
+    {
+      "key": "F05-captured-2-current-8",
+      "argv": [
+        "F05",
+        "CAPTURED",
+        "2",
+        "8"
+      ],
+      "argvSha256": "9497b8d5e47c3d90490f16c337efb82f04e1918a87dc6d8e63e12c8f37cc723f",
+      "decision": "captured=CAPTURED|currentBound=33554432"
+    },
+    {
+      "key": "F05-legacy-unknown",
+      "argv": [
+        "F05",
+        "LEGACY_UNKNOWN",
+        "0",
+        "8"
+      ],
+      "argvSha256": "afe07cab4e2d40a350f43d227b0540edcfd9bd87fcc92bcce4864130e8851c47",
+      "decision": "captured=LEGACY_UNKNOWN|currentBound=33554432"
+    },
+    {
+      "key": "F05-reconcile-immutable",
+      "argv": [
+        "F05R",
+        "CAPTURED",
+        "8",
+        "2",
+        "11919",
+        "1267833743"
+      ],
+      "argvSha256": "5a4fac00797601851a922e793a3196b5617b42fd660c05f641611fe515dafd27",
+      "decision": "mibTag=CAPTURED|bytes=11919|hash=1267833743|unchanged=true"
+    },
+    {
+      "key": "F06-bound",
+      "argv": [
+        "F06B",
+        "8"
+      ],
+      "argvSha256": "12df7124ad81b1860dbb8ad589edd66e353b3595ffb4ec37a79f6fc5f2eeb514",
+      "decision": "E=33554432"
+    },
+    {
+      "key": "F06-accepted-total-includes-manifest",
+      "argv": [
+        "F06",
+        "33554432",
+        "1",
+        "0",
+        "21519",
+        "0",
+        "0"
+      ],
+      "argvSha256": "012ca2311decb88b232bd9cb58b3b3083d304dbc68c8572b852fd946bd67ccee",
+      "decision": "accepted=true|totalBytes=21519"
+    },
+    {
+      "key": "F06-over-bound-refused",
+      "argv": [
+        "F06",
+        "21518",
+        "1",
+        "0",
+        "21519",
+        "0",
+        "0"
+      ],
+      "argvSha256": "fe2ac1bfdb9194af9bea0b8169cbc66089da3721639c4a6483dae9ea63351bb7",
+      "decision": "accepted=false|reason=over bound|totalBytes=21519"
+    },
+    {
+      "key": "F06-incomplete-archive",
+      "argv": [
+        "F06",
+        "33554432",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "argvSha256": "dec15aeade45e8465b00171a9af270d48b3b04e813f83d7292e7e8f37d5f072b",
+      "decision": "accepted=false|reason=incomplete archive|totalBytes=0"
+    },
+    {
+      "key": "F06-E-minus-1",
+      "argv": [
+        "F06",
+        "33554432",
+        "1",
+        "2",
+        "13297",
+        "33538962",
+        "2172"
+      ],
+      "argvSha256": "543ff941db78e43b5900f32737625571c1b3c9c8c236f7d5e37143caf7ae63e9",
+      "decision": "accepted=true|totalBytes=33554431"
+    },
+    {
+      "key": "F06-E-exact",
+      "argv": [
+        "F06",
+        "33554432",
+        "1",
+        "2",
+        "13297",
+        "33538963",
+        "2172"
+      ],
+      "argvSha256": "4e70a964849fe88c3fe4ec0f99b48a300263e5d32f2d80c2c9f5cea6180b83f2",
+      "decision": "accepted=true|totalBytes=33554432"
+    },
+    {
+      "key": "F06-E-plus-1",
+      "argv": [
+        "F06",
+        "33554432",
+        "1",
+        "2",
+        "13297",
+        "33538964",
+        "2172"
+      ],
+      "argvSha256": "9abe142440b5dc9de53be1d46e998f059f6abbcc10c65c81b236afbaf17580f9",
+      "decision": "accepted=false|reason=over bound|totalBytes=33554433"
+    }
+  ]
+}

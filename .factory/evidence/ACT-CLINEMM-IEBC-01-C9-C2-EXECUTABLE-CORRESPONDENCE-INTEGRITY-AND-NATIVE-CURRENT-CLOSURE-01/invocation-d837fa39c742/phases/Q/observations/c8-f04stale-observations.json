@@ -1,0 +1,44 @@
+{
+  "schema": "iebc01c8.f04stale-observations.v1",
+  "boundKeys": 1,
+  "agreedCount": 1,
+  "rows": [
+    {
+      "scenario": "F04-exact-stale-revision",
+      "staleIndexRevision": 1,
+      "staleIndexBytes": 11918,
+      "primaryNewRevision": 2,
+      "primaryNewBytes": 12418,
+      "argv": [
+        "F04E",
+        "4",
+        "12582912",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "11918",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "2",
+        "12418",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "argvSha256": "418ebe5ae87e8ab81c0d014fdb23c04ee4b4013d3b2ce272307da8035cfbec42",
+      "oracleDecision": "inventoryKnown=true|evictionSucceeded=true|entries=1|verifiedSum=12418|exact=true",
+      "oracleSha256": "3c6a2af360c4ac1a00ea0d1908629151ffeaffa517196b263b8565d0b74bc2e5",
+      "producerOutcome": "inventoryKnown=true|evictionSucceeded=true|entries=1|verifiedSum=12418|exact=true",
+      "producerSha256": "3c6a2af360c4ac1a00ea0d1908629151ffeaffa517196b263b8565d0b74bc2e5",
+      "agreed": true
+    }
+  ]
+}

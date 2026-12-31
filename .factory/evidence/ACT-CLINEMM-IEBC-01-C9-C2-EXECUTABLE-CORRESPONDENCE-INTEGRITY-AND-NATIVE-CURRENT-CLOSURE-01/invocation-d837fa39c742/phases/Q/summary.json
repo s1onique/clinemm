@@ -1,0 +1,249 @@
+{
+  "suiteCount": 20,
+  "suites": [
+    {
+      "suite": "apps/vscode/src/sdk/__tests__/incident-evidence-bounded-conservation01.iebc01.test.ts",
+      "exit": 0,
+      "testsPassed": 9,
+      "testsFailed": 0,
+      "filesPassed": 1,
+      "filesFailed": 0
+    },
+    {
+      "suite": "apps/vscode/src/sdk/__tests__/manual-incident-evidence-budget-conservation01.iebc01.test.ts",
+      "exit": 0,
+      "testsPassed": 15,
+      "testsFailed": 0,
+      "filesPassed": 1,
+      "filesFailed": 0
+    },
+    {
+      "suite": "apps/vscode/src/sdk/__tests__/configurable-incident-budget-and-critical-evidence-conservation01.iebc01-c2.test.ts",
+      "exit": 0,
+      "testsPassed": 4,
+      "testsFailed": 0,
+      "filesPassed": 1,
+      "filesFailed": 0
+    },
+    {
+      "suite": "apps/vscode/src/sdk/__tests__/eight-mib-default-and-native-qualification-closure01.iebc01-c4.test.ts",
+      "exit": 0,
+      "testsPassed": 12,
+      "testsFailed": 0,
+      "filesPassed": 1,
+      "filesFailed": 0
+    },
+    {
+      "suite": "apps/vscode/src/sdk/__tests__/durable-quota-truth-and-native-qualification-closure01.iebc01-c5.test.ts",
+      "exit": 0,
+      "testsPassed": 9,
+      "testsFailed": 0,
+      "filesPassed": 1,
+      "filesFailed": 0
+    },
+    {
+      "suite": "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-measured.test.ts",
+      "exit": 0,
+      "testsPassed": 1,
+      "testsFailed": 0,
+      "filesPassed": 1,
+      "filesFailed": 0
+    },
+    {
+      "suite": "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04identity.test.ts",
+      "exit": 0,
+      "testsPassed": 1,
+      "testsFailed": 0,
+      "filesPassed": 1,
+      "filesFailed": 0
+    },
+    {
+      "suite": "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04stale.test.ts",
+      "exit": 0,
+      "testsPassed": 1,
+      "testsFailed": 0,
+      "filesPassed": 1,
+      "filesFailed": 0
+    },
+    {
+      "suite": "apps/vscode/src/sdk/__tests__/exact-budget-authority-and-formal-qualification01.iebc01-c3.test.ts",
+      "exit": 0,
+      "testsPassed": 9,
+      "testsFailed": 0,
+      "filesPassed": 1,
+      "filesFailed": 0
+    },
+    {
+      "suite": "apps/vscode/src/sdk/__tests__/exact-subject-formal-and-native-current-closure01.iebc01-c6.test.ts",
+      "exit": 0,
+      "testsPassed": 13,
+      "testsFailed": 0,
+      "filesPassed": 1,
+      "filesFailed": 0
+    },
+    {
+      "suite": "apps/vscode/src/sdk/__tests__/exact-subject-f05-real-seam-red01.iebc01c7.test.ts",
+      "exit": 0,
+      "testsPassed": 1,
+      "testsFailed": 0,
+      "filesPassed": 1,
+      "filesFailed": 0
+    },
+    {
+      "suite": "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04exact.test.ts",
+      "exit": 0,
+      "testsPassed": 1,
+      "testsFailed": 0,
+      "filesPassed": 1,
+      "filesFailed": 0
+    },
+    {
+      "suite": "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f06boundary.test.ts",
+      "exit": 0,
+      "testsPassed": 1,
+      "testsFailed": 0,
+      "filesPassed": 1,
+      "filesFailed": 0
+    },
+    {
+      "suite": "apps/vscode/src/sdk/__tests__/tdp04.real-capture.test.ts",
+      "exit": 0,
+      "testsPassed": 1,
+      "testsFailed": 0,
+      "filesPassed": 1,
+      "filesFailed": 0
+    },
+    {
+      "suite": "apps/vscode/src/sdk/__tests__/tdp04.decomposition-profiler.test.ts",
+      "exit": 0,
+      "testsPassed": 61,
+      "testsFailed": 0,
+      "filesPassed": 1,
+      "filesFailed": 0
+    },
+    {
+      "suite": "apps/vscode/src/sdk/__tests__/tdp04.operator-analysis.test.ts",
+      "exit": 0,
+      "testsPassed": 9,
+      "testsFailed": 0,
+      "filesPassed": 1,
+      "filesFailed": 0
+    },
+    {
+      "suite": "apps/vscode/src/sdk/__tests__/automatic-incident-capture-export01.aice01.test.ts",
+      "exit": 0,
+      "testsPassed": 8,
+      "testsFailed": 0,
+      "filesPassed": 1,
+      "filesFailed": 0
+    },
+    {
+      "suite": "apps/vscode/src/sdk/__tests__/automatic-incident-export-gap01.aice01.test.ts",
+      "exit": 0,
+      "testsPassed": 24,
+      "testsFailed": 0,
+      "filesPassed": 1,
+      "filesFailed": 0
+    },
+    {
+      "suite": "apps/vscode/src/sdk/__tests__/automatic-incident-export01.aice01.test.ts",
+      "exit": 0,
+      "testsPassed": 11,
+      "testsFailed": 0,
+      "filesPassed": 1,
+      "filesFailed": 0
+    },
+    {
+      "suite": "apps/vscode/src/sdk/__tests__/automatic-incident-persistence01.aice01.test.ts",
+      "exit": 0,
+      "testsPassed": 10,
+      "testsFailed": 0,
+      "filesPassed": 1,
+      "filesFailed": 0
+    }
+  ],
+  "coverageMap": {
+    "budget-policy-authority": {
+      "suites": [
+        "apps/vscode/src/sdk/__tests__/configurable-incident-budget-and-critical-evidence-conservation01.iebc01-c2.test.ts",
+        "apps/vscode/src/sdk/__tests__/exact-budget-authority-and-formal-qualification01.iebc01-c3.test.ts"
+      ],
+      "phases": [
+        "X"
+      ]
+    },
+    "default-8mib-and-conservation": {
+      "suites": [
+        "apps/vscode/src/sdk/__tests__/incident-evidence-bounded-conservation01.iebc01.test.ts",
+        "apps/vscode/src/sdk/__tests__/manual-incident-evidence-budget-conservation01.iebc01.test.ts",
+        "apps/vscode/src/sdk/__tests__/eight-mib-default-and-native-qualification-closure01.iebc01-c4.test.ts"
+      ],
+      "phases": [
+        "X"
+      ]
+    },
+    "durable-quota-truth": {
+      "suites": [
+        "apps/vscode/src/sdk/__tests__/durable-quota-truth-and-native-qualification-closure01.iebc01-c5.test.ts",
+        "apps/vscode/src/sdk/__tests__/exact-subject-formal-and-native-current-closure01.iebc01-c6.test.ts"
+      ],
+      "phases": [
+        "F",
+        "M",
+        "X"
+      ]
+    },
+    "f05-real-seam": {
+      "suites": [
+        "apps/vscode/src/sdk/__tests__/exact-subject-f05-real-seam-red01.iebc01c7.test.ts"
+      ],
+      "phases": [
+        "X"
+      ]
+    },
+    "f04-exact-identity-stale-measured": {
+      "suites": [
+        "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-measured.test.ts",
+        "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04identity.test.ts",
+        "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04stale.test.ts",
+        "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04exact.test.ts"
+      ],
+      "phases": [
+        "X"
+      ]
+    },
+    "f06-member-set-boundary": {
+      "suites": [
+        "apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f06boundary.test.ts"
+      ],
+      "phases": [
+        "X"
+      ]
+    },
+    "tdp04-source-scoped": {
+      "suites": [
+        "apps/vscode/src/sdk/__tests__/tdp04.real-capture.test.ts",
+        "apps/vscode/src/sdk/__tests__/tdp04.decomposition-profiler.test.ts",
+        "apps/vscode/src/sdk/__tests__/tdp04.operator-analysis.test.ts"
+      ],
+      "phases": []
+    },
+    "automatic-incident-capture-export-persistence": {
+      "suites": [
+        "apps/vscode/src/sdk/__tests__/automatic-incident-capture-export01.aice01.test.ts",
+        "apps/vscode/src/sdk/__tests__/automatic-incident-export-gap01.aice01.test.ts",
+        "apps/vscode/src/sdk/__tests__/automatic-incident-export01.aice01.test.ts",
+        "apps/vscode/src/sdk/__tests__/automatic-incident-persistence01.aice01.test.ts"
+      ],
+      "phases": [
+        "X"
+      ]
+    },
+    "regenerated-adverse-variants": {
+      "suites": [],
+      "phases": [
+        "ADVERSE"
+      ]
+    }
+  }
+}

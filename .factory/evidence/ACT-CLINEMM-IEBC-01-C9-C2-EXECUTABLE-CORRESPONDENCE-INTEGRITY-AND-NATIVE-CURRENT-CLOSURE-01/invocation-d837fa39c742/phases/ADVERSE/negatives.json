@@ -1,0 +1,24 @@
+{
+  "negatives": [
+    {
+      "name": "missing-phase",
+      "rejected": true
+    },
+    {
+      "name": "duplicate-phase",
+      "rejected": true
+    },
+    {
+      "name": "user-supplied-final",
+      "rejected": true
+    },
+    {
+      "name": "failing-phase",
+      "rejected": true
+    },
+    {
+      "name": "massaged-phase-pass",
+      "rejected": true
+    }
+  ]
+}

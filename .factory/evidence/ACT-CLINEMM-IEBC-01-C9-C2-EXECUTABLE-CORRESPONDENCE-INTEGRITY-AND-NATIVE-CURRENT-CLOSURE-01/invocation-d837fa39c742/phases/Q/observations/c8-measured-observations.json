@@ -1,0 +1,165 @@
+{
+  "schema": "iebc01c8.measured-observations.v1",
+  "rosterPath": "tools/formal-verification/verification/iebc01c7.x.roster.json",
+  "rosterKeys": 27,
+  "boundKeys": 7,
+  "agreedCount": 7,
+  "unboundCount": 20,
+  "unbound": [
+    "F01-absent",
+    "F01-explicit-8",
+    "F01-leading-zero-08",
+    "F01-explicit-2",
+    "F01-out-of-domain-9",
+    "F04-P0-2b-foreign-identity",
+    "F04-P0-2c-older-revision",
+    "F04-exact-healthy",
+    "F04-exact-missing-primary",
+    "F04-exact-stale-revision",
+    "F04-P0-3-unknown-inventory",
+    "F04-P0-3-after-write",
+    "F04-P0-3-reconciled",
+    "F05-captured-8-current-2",
+    "F05-captured-2-current-8",
+    "F05-legacy-unknown",
+    "F06-incomplete-archive",
+    "F06-E-minus-1",
+    "F06-E-exact",
+    "F06-E-plus-1"
+  ],
+  "rows": [
+    {
+      "scenario": "F04-healthy-verified",
+      "family": "F04",
+      "argv": [
+        "F04V",
+        "1",
+        "1",
+        "11917",
+        "1",
+        "1",
+        "1",
+        "11917",
+        "1"
+      ],
+      "argvSha256": "2843e3497bbb64eeaa6ad60fc10fa8cec078b364e2ac027dec074508737280e2",
+      "oracleDecision": "verdict=VERIFIED|bytes=11917",
+      "oracleSha256": "247e51f019983b55bbce9df5e2671e62d228f138c654dbe72a0b98f859911c2f",
+      "producerOutcome": "verdict=VERIFIED|bytes=11917",
+      "producerSha256": "247e51f019983b55bbce9df5e2671e62d228f138c654dbe72a0b98f859911c2f",
+      "agreed": true
+    },
+    {
+      "scenario": "F04-P0-1-stale-measured",
+      "family": "F04",
+      "argv": [
+        "F04V",
+        "1",
+        "1",
+        "11917",
+        "1",
+        "1",
+        "2",
+        "12917",
+        "1"
+      ],
+      "argvSha256": "c53f049a744c08ba705658639f78a2f27a97ecf3cab4bc4227fe0ae75a77e1d8",
+      "oracleDecision": "verdict=VERIFIED|bytes=12917",
+      "oracleSha256": "9af32c400f39b0217f84be64f3fbb5b5703813ffdf0ce9722fe49fbecca67729",
+      "producerOutcome": "verdict=VERIFIED|bytes=12917",
+      "producerSha256": "9af32c400f39b0217f84be64f3fbb5b5703813ffdf0ce9722fe49fbecca67729",
+      "agreed": true
+    },
+    {
+      "scenario": "F04-P0-2-missing-primary",
+      "family": "F04",
+      "argv": [
+        "F04V",
+        "1",
+        "1",
+        "11917",
+        "1",
+        "1",
+        "0",
+        "0",
+        "0"
+      ],
+      "argvSha256": "0492e6dfda06efa9cb4c48dd9df0427a9e2630032bb32eb4b46a02bd7bfa17cb",
+      "oracleDecision": "verdict=UNVERIFIABLE",
+      "oracleSha256": "c7953ac69388fe21ebd10324794fac038f972fcd61423c5c221bf20d40594143",
+      "producerOutcome": "verdict=UNVERIFIABLE",
+      "producerSha256": "c7953ac69388fe21ebd10324794fac038f972fcd61423c5c221bf20d40594143",
+      "agreed": true
+    },
+    {
+      "scenario": "F06-bound",
+      "family": "F06",
+      "argv": [
+        "F06B",
+        "8"
+      ],
+      "argvSha256": "12df7124ad81b1860dbb8ad589edd66e353b3595ffb4ec37a79f6fc5f2eeb514",
+      "oracleDecision": "E=33554432",
+      "oracleSha256": "4b242a7c2237b7989d17b94aea29cbc2c6c28bd3e55a202c7bc73898de8dc696",
+      "producerOutcome": "E=33554432",
+      "producerSha256": "4b242a7c2237b7989d17b94aea29cbc2c6c28bd3e55a202c7bc73898de8dc696",
+      "agreed": true
+    },
+    {
+      "scenario": "F06-accepted-total-includes-manifest",
+      "family": "F06",
+      "argv": [
+        "F06",
+        "33554432",
+        "1",
+        "0",
+        "21519",
+        "0",
+        "0"
+      ],
+      "argvSha256": "012ca2311decb88b232bd9cb58b3b3083d304dbc68c8572b852fd946bd67ccee",
+      "oracleDecision": "accepted=true|totalBytes=21519",
+      "oracleSha256": "85161ec691614bc22e4288bf4cac88197de10a57a7bc3a2f7616d30f94848756",
+      "producerOutcome": "accepted=true|totalBytes=21519",
+      "producerSha256": "85161ec691614bc22e4288bf4cac88197de10a57a7bc3a2f7616d30f94848756",
+      "agreed": true
+    },
+    {
+      "scenario": "F06-over-bound-refused",
+      "family": "F06",
+      "argv": [
+        "F06",
+        "21518",
+        "1",
+        "0",
+        "21519",
+        "0",
+        "0"
+      ],
+      "argvSha256": "fe2ac1bfdb9194af9bea0b8169cbc66089da3721639c4a6483dae9ea63351bb7",
+      "oracleDecision": "accepted=false|reason=over bound|totalBytes=21519",
+      "oracleSha256": "a8c88c4e245c22757c1b526b4f1e21aca688d7911f2671c6ba6886eb39afece9",
+      "producerOutcome": "accepted=false|reason=over bound|totalBytes=21519",
+      "producerSha256": "a8c88c4e245c22757c1b526b4f1e21aca688d7911f2671c6ba6886eb39afece9",
+      "agreed": true
+    },
+    {
+      "scenario": "F05-reconcile-immutable",
+      "family": "F05",
+      "argv": [
+        "F05R",
+        "CAPTURED",
+        "8",
+        "2",
+        "11919",
+        "1267833743"
+      ],
+      "argvSha256": "5a4fac00797601851a922e793a3196b5617b42fd660c05f641611fe515dafd27",
+      "oracleDecision": "mibTag=CAPTURED|bytes=11919|hash=1267833743|unchanged=true",
+      "oracleSha256": "4e0abcb611c1f7264b2faad2b79c1590b274a5292b6a72ba05de56acdef73f97",
+      "producerOutcome": "mibTag=CAPTURED|bytes=11919|hash=1267833743|unchanged=true",
+      "producerSha256": "4e0abcb611c1f7264b2faad2b79c1590b274a5292b6a72ba05de56acdef73f97",
+      "agreed": true
+    }
+  ]
+}
