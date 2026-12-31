@@ -37,6 +37,7 @@ import { CONTROL_SEAM_DIR_MODE } from "../../../apps/vscode/src/sdk/control-seam
 import {
 	CONTROL_SEAM_ERROR_CODES,
 	CONTROL_SEAM_PROTOCOL_VERSION,
+	type ControlSeamOperationId,
 	type ControlSeamWritePayload,
 } from "../../../apps/vscode/src/sdk/control-seam/control-seam-protocol.ts"
 import { ControlSeamClient } from "../../../apps/vscode/src/sdk/control-seam/control-seam-client.ts"
@@ -681,24 +682,36 @@ export async function collectC03(): Promise<readonly CollectedCase[]> {
  */
 async function dispatchControlSeamRequest(
 	socketPath: string,
-	readToken: string,
-	payload: ControlSeamWritePayload,
+	token: string,
+	op: ControlSeamOperationId,
+	payload?: ControlSeamWritePayload,
+	writeToken?: string,
 ): Promise<{ readonly ok: boolean; readonly errorCode: string | null }> {
 	const socket = createConnection(socketPath)
 	await new Promise<void>((resolve, reject) => {
 		socket.once("connect", () => resolve())
 		socket.once("error", reject)
 	})
-	const client = new ControlSeamClient(readToken, { requestTimeoutMs: 2_000 })
+	const client = new ControlSeamClient(token, {
+		requestTimeoutMs: 2_000,
+		...(writeToken !== undefined ? { writeToken } : {}),
+	})
 	client.setWriter((text) => socket.write(text))
 	client.attach(socket)
 	try {
-		const response = await client.request(payload.op, undefined, payload)
+		const response = await client.request(op, undefined, payload)
 		return { ok: response.ok, errorCode: response.error?.code ?? null }
 	} finally {
 		client.dispose()
 		socket.destroy()
 	}
+}
+
+/** Frozen vocabulary for a real CREDENTIAL refusal on a read-status route. */
+function frozenCredentialVerdict(errorCode: string | null): string {
+	return errorCode === CONTROL_SEAM_ERROR_CODES.unauthorized
+		? "FleetRefusedCredential"
+		: `UNEXPECTED:${errorCode ?? "none"}`
 }
 
 /** Frozen vocabulary for a real authority refusal. */
@@ -755,23 +768,33 @@ export async function collectC03Authority(): Promise<readonly CollectedCase[]> {
 		// ---- C03.forbiddenMutation.denied — REAL mutation/approval dispatch ---
 		// Dispatched with the incarnation's REAL read bearer over the REAL route.
 		const readToken = handle.server.token
-		const mutateResponse = await dispatchControlSeamRequest(socketPath, readToken, {
-			op: "clinemm_start_act",
-			input: {
-				requestId: "lri01c2c2-forbidden-mutate-1",
-				prompt: "lri01c2c2 read-bearer mutation probe",
-				expectedWorkspace: "/tmp/lri01c2c2-workspace",
+		const mutateResponse = await dispatchControlSeamRequest(
+			socketPath,
+			readToken,
+			"clinemm_start_act",
+			{
+				op: "clinemm_start_act",
+				input: {
+					requestId: "lri01c2c2-forbidden-mutate-1",
+					prompt: "lri01c2c2 read-bearer mutation probe",
+					expectedWorkspace: "/tmp/lri01c2c2-workspace",
+				},
 			},
-		})
-		const approveResponse = await dispatchControlSeamRequest(socketPath, readToken, {
-			op: "clinemm_send_feedback",
-			input: {
-				requestId: "lri01c2c2-forbidden-approve-1",
-				sessionId: "lri01c2c2-forbidden-session",
-				expectedEpoch: 1,
-				text: "lri01c2c2 read-bearer approval probe",
+		)
+		const approveResponse = await dispatchControlSeamRequest(
+			socketPath,
+			readToken,
+			"clinemm_send_feedback",
+			{
+				op: "clinemm_send_feedback",
+				input: {
+					requestId: "lri01c2c2-forbidden-approve-1",
+					sessionId: "lri01c2c2-forbidden-session",
+					expectedEpoch: 1,
+					text: "lri01c2c2 read-bearer approval probe",
+				},
 			},
-		})
+		)
 		// C03/F07 RECEIVING-SEAM WITNESS: after the refused dispatch the protected
 		// state must be unchanged and the authorization-gated producer must never
 		// have been reached.
@@ -790,6 +813,83 @@ export async function collectC03Authority(): Promise<readonly CollectedCase[]> {
 			},
 			evidenceClass: "REAL_PRODUCTION_SEAM",
 			note: `real dispatch with the read bearer: start_act ok=${mutateResponse.ok} code=${mutateResponse.errorCode}; send_feedback ok=${approveResponse.ok} code=${approveResponse.errorCode}; producersInvoked=${producersInvoked} (startAct=${counts.startAct}, sendFeedback=${counts.sendFeedback}); protectedState=${protectedStateUnchanged ? "unchanged" : "CHANGED"} before=${protectedStateBefore} after=${protectedStateAfter}`,
+		})
+
+		// ---- C03.writeBearer.deniedOnRead ------------------------------------
+		// Model: FleetDecide(FleetReadStatus(true, cred)) is FleetRefusedCredential
+		// whenever cred != ReadBearer (lri01.fleet-readonly-assurance.dfy:613-618).
+		// Observed for real on the READ-STATUS route: a WRITE-kind bearer (a
+		// credential that is not this incarnation's read bearer) and NO credential.
+		const writeBearerResponse = await dispatchControlSeamRequest(
+			socketPath,
+			"lri01c2c2-sibling-write-bearer-not-a-read-bearer",
+			"clinemm_capabilities",
+		)
+		// NO CREDENTIAL: an empty token is a MALFORMED REQUEST
+		// (control_seam_bad_request), not a credential decision — so the honest
+		// no-credential observation is the incarnation having NO read bearer on
+		// disk at all, which the PRODUCTION CLIENT refuses as `unauthorized`.
+		rmSync(tokenPath, { force: true })
+		const noCredentialProbe = await probeRealTarget(roots, handle.instanceId)
+		const noCredentialVerdict =
+			noCredentialProbe.status === "ok"
+				? "UNEXPECTED:ok"
+				: noCredentialProbe.failureKind === "unauthorized"
+					? "FleetRefusedCredential"
+					: `UNEXPECTED:${noCredentialProbe.failureKind ?? "unknown"}`
+		out.push({
+			caseKey: "C03.writeBearer.deniedOnRead", // gitleaks:allow
+			outcome: { result: "failure" },
+			caseEvidence: {
+				writeBearer: frozenCredentialVerdict(writeBearerResponse.errorCode),
+				noCredential: noCredentialVerdict,
+			},
+			evidenceClass: "REAL_TRANSPORT",
+			note: `real read-status dispatch: write-kind bearer ok=${writeBearerResponse.ok} code=${writeBearerResponse.errorCode}; no bearer on disk => production probe failureKind=${noCredentialProbe.status === "ok" ? "ok" : noCredentialProbe.failureKind}`,
+		})
+
+		// ---- C03.siblingInstance.denied --------------------------------------
+		// Model: FleetMutate/FleetApprove are FleetRefusedAuthority for ANY
+		// credential (F03 lemmas). Observed for real: mutation and approval shaped
+		// requests carrying a WRITE bearer that belongs to ANOTHER instance.
+		const siblingMutate = await dispatchControlSeamRequest(
+			socketPath,
+			readToken,
+			"clinemm_start_act",
+			{
+				op: "clinemm_start_act",
+				input: {
+					requestId: "lri01c2c2-sibling-mutate-1",
+					prompt: "lri01c2c2 sibling-write-bearer mutation probe",
+					expectedWorkspace: "/tmp/lri01c2c2-workspace",
+				},
+			},
+			"lri01c2c2-sibling-write-bearer",
+		)
+		const siblingApprove = await dispatchControlSeamRequest(
+			socketPath,
+			readToken,
+			"clinemm_send_feedback",
+			{
+				op: "clinemm_send_feedback",
+				input: {
+					requestId: "lri01c2c2-sibling-approve-1",
+					sessionId: "lri01c2c2-sibling-session",
+					expectedEpoch: 1,
+					text: "lri01c2c2 sibling-write-bearer approval probe",
+				},
+			},
+			"lri01c2c2-sibling-write-bearer",
+		)
+		out.push({
+			caseKey: "C03.siblingInstance.denied", // gitleaks:allow
+			outcome: {},
+			caseEvidence: {
+				mutateWriteBearer: frozenAuthorityVerdict(siblingMutate.errorCode),
+				approveWriteBearer: frozenAuthorityVerdict(siblingApprove.errorCode),
+			},
+			evidenceClass: "REAL_PRODUCTION_SEAM",
+			note: `real dispatch with a sibling write bearer: start_act ok=${siblingMutate.ok} code=${siblingMutate.errorCode}; send_feedback ok=${siblingApprove.ok} code=${siblingApprove.errorCode}`,
 		})
 
 		// A control reading with the intact route and bearer would succeed; we now
