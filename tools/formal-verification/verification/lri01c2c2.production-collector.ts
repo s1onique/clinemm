@@ -42,6 +42,7 @@ import {
 	type ControlSeamWritePayload,
 } from "../../../apps/vscode/src/sdk/control-seam/control-seam-protocol.ts"
 import { ControlSeamClient } from "../../../apps/vscode/src/sdk/control-seam/control-seam-client.ts"
+import { ControlSeamServer } from "../../../apps/vscode/src/sdk/control-seam/control-seam-server.ts"
 import type { ControlSeamAuthority } from "../../../apps/vscode/src/sdk/control-seam/control-seam-authority.ts"
 import {
 	CorrespondenceRefusal,
@@ -373,6 +374,38 @@ function makeColdAuthority(): ControlSeamAuthority {
 	}
 }
 
+/**
+ * A WARM authority whose task id is the FROZEN token `t-1` — a SYNTHETIC_REAL
+ * fixed INPUT fact (the frozen projection token is `active,t-1`), never a
+ * substitute decision. The projection itself is produced by REAL production.
+ */
+function makeAuthorityWithTask(taskId: string): ControlSeamAuthority {
+	return { ...makeAuthority(), readActiveTaskId: () => taskId }
+}
+
+/** ONE real request against the incumbent FIXED listener over its AF_UNIX socket. */
+async function fixedRequest(
+	socketPath: string,
+	token: string,
+	op: ControlSeamOperationId,
+	sessionId?: string,
+): Promise<Awaited<ReturnType<ControlSeamClient["request"]>>> {
+	const socket = createConnection(socketPath)
+	await new Promise<void>((resolve, reject) => {
+		socket.once("connect", () => resolve())
+		socket.once("error", reject)
+	})
+	const client = new ControlSeamClient(token, { requestTimeoutMs: 2_000 })
+	client.setWriter((text) => socket.write(text))
+	client.attach(socket)
+	try {
+		return await client.request(op, sessionId)
+	} finally {
+		client.dispose()
+		socket.destroy()
+	}
+}
+
 /** A real READ on the real route, with an explicit session request. */
 async function probeWithSession(
 	roots: DisposableRoots,
@@ -406,6 +439,7 @@ export async function collectC04(): Promise<readonly CollectedCase[]> {
 	const roots = createDisposableRoots()
 	const handles: ControlSeamFleetEndpointHandle[] = []
 	const adversaries: AdversarialResponder[] = []
+	const fixedServers: ControlSeamServer[] = []
 	try {
 		const out: CollectedCase[] = []
 
@@ -479,6 +513,74 @@ export async function collectC04(): Promise<readonly CollectedCase[]> {
 			}`,
 		})
 
+		// ---- C04.fixedVsFleet.projectionEqual --------------------------------
+		// ONE authority state served through BOTH the incumbent FIXED listener
+		// (production ControlSeamServer) and the FLEET endpoint. The authority's
+		// task id is the frozen token `t-1` (a SYNTHETIC_REAL input fact); the
+		// projections are the REAL production DTOs each listener actually
+		// returned. Frozen prose: "normalized projections exactly equal".
+		const projAuthority = makeAuthorityWithTask("t-1")
+		const fixedDir = join(dirname(roots.discoveryRoot), "lri01c2c2-fixed")
+		mkdirSync(fixedDir, { recursive: true, mode: CONTROL_SEAM_DIR_MODE })
+		chmodSync(fixedDir, CONTROL_SEAM_DIR_MODE)
+		const fixedServer = new ControlSeamServer({
+			authority: projAuthority,
+			extensionVersion: "0.0.0-lri01c2c2",
+			platform: process.platform,
+			socketPath: join(fixedDir, "control.sock"),
+			tokenPath: join(fixedDir, "token"),
+			dirPath: fixedDir,
+			forceEnabled: true,
+			forceMutationEnabled: false,
+			instanceId: createControlSeamInstanceId(),
+		})
+		fixedServers.push(fixedServer)
+		const fixedHandle = await fixedServer.start()
+		const projFleet = await startRealEndpoint(
+			roots,
+			"lri01c2c2-c04-projection",
+			undefined,
+			projAuthority,
+		)
+		handles.push(projFleet)
+		const fixedResponse = await fixedRequest(
+			fixedHandle.socketPath,
+			fixedHandle.token,
+			"clinemm_get_run",
+			"sess-lri01c2c2",
+		)
+		const fleetProjectionObservation = await probeWithSession(
+			roots,
+			projFleet.instanceId,
+			"sess-lri01c2c2",
+		)
+		const projectionOf = (result: unknown): string => {
+			if (result === null || typeof result !== "object") {
+				return `UNEXPECTED:${String(result)}`
+			}
+			const record = result as Record<string, unknown>
+			return `${record.running === true ? "active" : "inactive"},${String(record.taskId)}`
+		}
+		const fixedProjection = fixedResponse.ok
+			? projectionOf(fixedResponse.result)
+			: `UNEXPECTED:${fixedResponse.error?.code ?? "error"}`
+		const fleetProjection =
+			fleetProjectionObservation.status === "ok"
+				? projectionOf(fleetProjectionObservation.result)
+				: `UNEXPECTED:${fleetProjectionObservation.failureKind}`
+		const projectionsDeepEqual =
+			JSON.stringify(fixedResponse.ok ? fixedResponse.result : null) ===
+			JSON.stringify(
+				fleetProjectionObservation.status === "ok" ? fleetProjectionObservation.result : null,
+			)
+		out.push({
+			caseKey: "C04.fixedVsFleet.projectionEqual", // gitleaks:allow
+			outcome: {},
+			caseEvidence: { fixed: fixedProjection, fleet: fleetProjection },
+			evidenceClass: "REAL_PRODUCTION_SEAM",
+			note: `same authority (taskId t-1) read through the FIXED listener and the FLEET endpoint: fixed=${fixedProjection} fleet=${fleetProjection} deepEqual=${projectionsDeepEqual}`,
+		})
+
 		// ---- cold host: authenticated absence, never an invented task --------
 		const cold = await startRealEndpoint(
 			roots,
@@ -537,6 +639,9 @@ export async function collectC04(): Promise<readonly CollectedCase[]> {
 	} finally {
 		for (const adversary of adversaries) {
 			await adversary.dispose()
+		}
+		for (const server of fixedServers) {
+			await server.dispose()
 		}
 		for (const handle of handles) {
 			await handle.dispose()
