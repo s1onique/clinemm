@@ -1,0 +1,71 @@
+{
+  "act": "ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01",
+  "item": "tl01-correspondence",
+  "subjectHead": "9cbeb90dd",
+  "entryHead": "e35707c3a621fdc2d3d046a25f9f16708b43eb95",
+  "productionDeltaSinceEntry": [
+    "apps/vscode/src/sdk/task-work-ledger/session-host.ts (+55)",
+    "apps/vscode/src/sdk/task-work-ledger/completion-hold-dead-end.ts (+40/-7)"
+  ],
+  "elmAssetsChanged": false,
+  "elmRebuildRequired": false,
+  "correspondence": {
+    "comparator": "tools/formal-verification/verification/twl-tl01.correspondence-check.ts",
+    "oracleRows": "tools/formal-verification/verification/twl-tl01.oracle-rows.txt",
+    "producerRows": "tools/formal-verification/verification/twl-tl01.producer-rows.txt",
+    "receipt": "tools/formal-verification/verification/twl-tl01.correspondence-receipt.json",
+    "producerCollector": "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts",
+    "oracleSha256": "68932c9056c4b4f6abf6eb2e4439daaf90e567795c50d9378d472e1dc1cdd7bf",
+    "producerSha256": "7f108f0da0e01e769a0bbd90730df295e4abde761a9c779f69e94b8505a54228",
+    "ok": true,
+    "oracleDenominator": 288,
+    "producerDenominator": 150,
+    "reachableDenominator": 150,
+    "comparedRows": 150,
+    "mismatchCount": 0,
+    "oracleMissing": 0,
+    "producerMissing": 0,
+    "oracleExtra": 0,
+    "producerExtra": 0,
+    "oracleDuplicate": 0,
+    "producerDuplicate": 0,
+    "oracleWellformedDisagreements": 0,
+    "oracleDeadendDisagreements": 0,
+    "partition": { "incumbent": 104, "terminate": 14, "continue": 32 },
+    "controlsRequired": 17,
+    "controlsRejected": 17,
+    "controls": [
+      "oracle-missing", "oracle-extra", "oracle-duplicate",
+      "oracle-stale-foreign-identity", "oracle-empty", "oracle-wrong-decision",
+      "producer-missing", "producer-extra", "producer-duplicate",
+      "producer-stale-foreign-identity", "producer-empty", "producer-wrong-decision",
+      "causal-swapped-artifact-subject", "causal-false-summary",
+      "causal-failed-subprocess", "causal-unknown-as-no-route",
+      "causal-held-as-terminal-qualified-success"
+    ]
+  },
+  "regressionRoster": [
+    { "cohort": "A", "filesPassed": 5, "filesFailed": 0, "testsPassed": 29, "testsFailed": 0 },
+    { "cohort": "B", "filesPassed": 10, "filesFailed": 1, "testsPassed": 45, "testsFailed": 4,
+      "failedFile": "task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts",
+      "failedCause": "pre-existing TypeError: decodePolicyRefusal is not a function (sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts:431)" },
+    { "cohort": "C", "filesPassed": 14, "filesFailed": 0, "testsPassed": 67, "testsFailed": 0 },
+    { "cohort": "D", "filesPassed": 3, "filesFailed": 1, "testsPassed": 30, "testsFailed": 10,
+      "failedFile": "bcb-blocked-terminal-liveness01.bctl01.test.ts",
+      "failedCause": "PRE-EXISTING: reproduced identically with ENTRY production bytes then restored" },
+    { "cohort": "E", "filesPassed": 6, "filesFailed": 0, "testsPassed": 44, "testsFailed": 0 },
+    { "cohort": "F", "filesPassed": 4, "filesFailed": 0, "testsPassed": 43, "testsFailed": 0 }
+  ],
+  "totals": {
+    "passingFiles": 42,
+    "passingTests": 258,
+    "preExistingFailingFiles": [
+      "task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts",
+      "task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts",
+      "task-work-ledger.truthful-qualification-termination02.runtime-consumer.eqi02c1.test.ts",
+      "bcb-blocked-terminal-liveness01.bctl01.test.ts"
+    ],
+    "tl01AttributableFailures": 0
+  },
+  "nonRunnableRosterMember": "task-work-ledger.stale-terminal-qualification-dead-end01.c3.exact-capture.test.ts is in vitest exclude (red-only)"
+}
