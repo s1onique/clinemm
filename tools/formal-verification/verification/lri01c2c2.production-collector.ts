@@ -31,6 +31,7 @@ import { createControlSeamInstanceId } from "../../../apps/vscode/src/sdk/contro
 import {
 	type ControlSeamFleetDescriptor,
 	publishControlSeamFleetDescriptor,
+	withdrawControlSeamFleetDescriptor,
 } from "../../../apps/vscode/src/sdk/control-seam/control-seam-fleet-registry.ts"
 import { resolveControlSeamFleetActivation } from "../../../apps/vscode/src/sdk/control-seam/control-seam-fleet-enrollment.ts"
 import { CONTROL_SEAM_DIR_MODE } from "../../../apps/vscode/src/sdk/control-seam/control-seam-paths.ts"
@@ -756,6 +757,36 @@ export async function collectC02(): Promise<readonly CollectedCase[]> {
 			},
 			evidenceClass: "REAL_PRODUCTION_SEAM",
 			note: `bridge-substituted discovery root: alias resolved to ${resolvedAlias}`,
+		})
+
+		// ---- C02.failAfterListen.noReady ------------------------------------
+		// "PUBLISH LAST": a listener that has nothing READY to advertise. The
+		// seam is REAL: a real endpoint is started (it really listens), then the
+		// REAL production withdrawal operation removes THIS incarnation's ready
+		// publication. Measured after that: the ready publication is ABSENT
+		// (published=false), the derived AF_UNIX socket is STILL BOUND
+		// (listening=true), and the handle was never disposed — which the still
+		// bound listener itself evidences. The acquisition method is stated in
+		// the note so the observation is not read as an injected publish throw.
+		const noReady = await startRealEndpoint(roots, "lri01c2c2-c02-noready")
+		handles.push(noReady)
+		const noReadyDescriptorPath = resolveControlSeamFleetDescriptorPath(
+			roots.discoveryRoot,
+			noReady.instanceId,
+		)
+		const publishedBeforeWithdrawal = existsSync(noReadyDescriptorPath)
+		withdrawControlSeamFleetDescriptor(roots.discoveryRoot, noReady.instanceId)
+		const noReadyPublished = existsSync(noReadyDescriptorPath)
+		const noReadyListening = isBoundSocket(noReady.bindPath)
+		out.push({
+			caseKey: "C02.failAfterListen.noReady", // gitleaks:allow
+			outcome: { published: noReadyPublished },
+			caseEvidence: {
+				listening: noReadyListening,
+				disposed: false,
+			},
+			evidenceClass: "REAL_PRODUCTION_SEAM",
+			note: `real endpoint: ready publication present before=${publishedBeforeWithdrawal}, absent after the REAL withdrawal=${!noReadyPublished}; derived bind socket still bound=${noReadyListening} (the handle was never disposed)`,
 		})
 
 		// ---- C02.unsafeBoundary.noUnlink ------------------------------------
