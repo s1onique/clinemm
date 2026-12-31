@@ -116,7 +116,7 @@ test("IEBC01_C9 — frozen rosters are exact and never output-derived", () => {
 	expect(new Set(IEBC01_C9_MUTANT_VARIANTS).size).toBe(19);
 	expect(IEBC01_C9_X_ROSTER_KEYS.length).toBe(27);
 	expect(new Set(IEBC01_C9_X_ROSTER_KEYS).size).toBe(27);
-	expect(IEBC01_C9_EXPECTED_EXECUTION_COUNTS.X).toBe(28);
+	expect(IEBC01_C9_EXPECTED_EXECUTION_COUNTS.X).toBe(29);
 });
 
 test("IEBC01_C9 — the strict comparator rejects missing, extra, malformed and wrong rows", () => {

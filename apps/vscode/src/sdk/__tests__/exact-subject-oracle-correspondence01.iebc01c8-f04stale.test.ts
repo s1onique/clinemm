@@ -29,8 +29,12 @@ const execFileAsync = promisify(execFile)
 const REPO_ROOT = join(__dirname, "../../../../..")
 const ORACLE_HARNESS = "tools/formal-verification/verification/iebc01c7.oracle.harness.dfy"
 const ORACLE_HEADER = "IEBC01C7_ORACLE_V1"
-const OBSERVATIONS =
-	".factory/evidence/ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01/w2/c8-f04stale-observations.json"
+// C9-C2: the observation root is overridable so a Q re-run writes into the
+// FRESH invocation root and NEVER into the historical C8 evidence paths.
+const OBSERVATIONS_ROOT =
+	process.env.IEBC01C9C2_OBSERVATIONS_ROOT ??
+	".factory/evidence/ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01/w2"
+const OBSERVATIONS = `${OBSERVATIONS_ROOT}/c8-f04stale-observations.json`
 
 const sha256 = (s: string): string => createHash("sha256").update(s, "utf8").digest("hex")
 // The executable seam types `retainedQuotaExact` as OPTIONAL. A missing value

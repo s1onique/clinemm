@@ -22,6 +22,7 @@ import { IEBC01_C9_X_ROSTER_KEYS, IEBC01_C9_X_ROSTER_SIZE } from "../verificatio
 import { parseIebc01C9ComposedReceipt } from "./iebc01c9c1.composed.receipt.ts";
 import {
 	buildValidShapedReceipt,
+	FIXTURE_INVOCATION_ROOT,
 	fixtureEvidence,
 	fixtureProvenance,
 } from "./selective-requalify.iebc01c9c2.fixture.ts";
@@ -388,7 +389,57 @@ describe("IEBC01_C9_C2 R04 — the framing parsers match the REAL pinned tool ou
 	});
 
 	test("the X command count is ONE derived declaration matching the real children", () => {
-		expect(IEBC01_C9_EXPECTED_EXECUTION_COUNTS.X).toBe(1 + IEBC01_C9_X_ROSTER_SIZE);
-		expect(IEBC01_C9_EXPECTED_EXECUTION_COUNTS.X).toBe(28);
+		// R03: X now really spawns the compiled-oracle BUILD, the real-seam
+		// PRODUCER COLLECTOR, and ONE oracle execution per measured key row.
+		expect(IEBC01_C9_EXPECTED_EXECUTION_COUNTS.X).toBe(2 + IEBC01_C9_X_ROSTER_SIZE);
+		expect(IEBC01_C9_EXPECTED_EXECUTION_COUNTS.X).toBe(29);
 	});
+
+const ADVERSE_VARIANTS_KEY = `${FIXTURE_INVOCATION_ROOT}/phases/ADVERSE/variants.json`;
+const ADVERSE_SUMMARY_KEY = `${FIXTURE_INVOCATION_ROOT}/phases/ADVERSE/summary.json`;
+
+const baseAdverseVariants = (): {
+	rows: Array<Record<string, unknown>>;
+	canonicalSha256: string;
+	canonicalUnchanged: boolean;
+} =>
+	JSON.parse(
+		buildValidShapedReceipt().artifacts[ADVERSE_VARIANTS_KEY] ?? "{}",
+	) as {
+		rows: Array<Record<string, unknown>>;
+		canonicalSha256: string;
+		canonicalUnchanged: boolean;
+	};
+
+describe("IEBC01_C9_C2 R06 — the validator re-derives the REGENERATED ADVERSE variants", () => {
+	test("a forged ADVERSE variant set is rejected even though the summary passes", () => {
+		const parsed = validate({
+			ADVERSE: {
+				"variants.json": JSON.stringify({
+					rows: [
+						{
+							variant: "P-M06a",
+							rejected: false,
+							canonicalUnchanged: true,
+							canonicalShaBefore: "0".repeat(64),
+							canonicalShaAfter: "0".repeat(64),
+							mutantSha256: "0".repeat(64),
+							oracleArgvSha256: "0".repeat(64),
+							oracleDecision:
+								"inventoryKnown=true|evictionSucceeded=true|entries=1|verifiedSum=0|exact=true",
+						},
+					],
+					canonicalSha256: "0".repeat(64),
+					canonicalUnchanged: true,
+				}),
+			},
+		});
+		expect(parsed.acceptanceValid).toBe(false);
+		const codes = parsed.acceptanceReasons.map((r) => r.code);
+		expect(codes).toContain("IEBC01_C9_ADVERSE_VARIANT_NOT_REJECTED");
+		expect(codes).toContain("IEBC01_C9_ADVERSE_VARIANT_MISSING");
+		expect(codes).toContain("IEBC01_C9_ADVERSE_VARIANT_DECISION_NOT_REJECTING");
+	});
+});
+
 });

@@ -175,8 +175,33 @@ export function fixturePhaseArtifacts(
 		return out;
 	}
 	put("adverse.json", vitestLog(6));
+	// R06: the regenerated per-variant receipts (lossless raw sequence) plus a
+	// summary that AGREES with them.
+	const canonicalSha = sha256("canonical-production");
+	const adverseRows = ["P-M06a", "P-M06b", "P-M06c"].map((variant) => ({
+		variant,
+		rejected: true,
+		canonicalUnchanged: true,
+		canonicalShaBefore: canonicalSha,
+		canonicalShaAfter: canonicalSha,
+		mutantSha256: sha256(`mutant-${variant}`),
+		oracleArgvSha256: sha256(`argv-${variant}`),
+		oracleDecision: "inventoryKnown=true|evictionSucceeded=true|entries=1|verifiedSum=0|exact=false",
+	}));
+	put(
+		"variants.json",
+		JSON.stringify({ rows: adverseRows, canonicalSha256: canonicalSha, canonicalUnchanged: true }, null, 2),
+	);
 	put("negatives.json", JSON.stringify({ negatives: [{ name: "missing-phase", rejected: true }] }));
-	put("summary.json", JSON.stringify({ variants: 3, negativesRejected: 5 }));
+	put(
+		"summary.json",
+		JSON.stringify({
+			variants: ["P-M06a", "P-M06b", "P-M06c"],
+			regenerated: true,
+			canonicalSha256: canonicalSha,
+			negativesRejected: 5,
+		}),
+	);
 	return out;
 }
 

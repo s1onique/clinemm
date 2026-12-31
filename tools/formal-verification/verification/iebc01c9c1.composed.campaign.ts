@@ -95,13 +95,108 @@ export const IEBC01_C9_Q_SUITE_ROSTER: readonly string[] = [
 	"apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-measured.test.ts",
 	"apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04identity.test.ts",
 	"apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04stale.test.ts",
+	// R06 — the omitted C3 and C6 qualification closures.
+	"apps/vscode/src/sdk/__tests__/exact-budget-authority-and-formal-qualification01.iebc01-c3.test.ts",
+	"apps/vscode/src/sdk/__tests__/exact-subject-formal-and-native-current-closure01.iebc01-c6.test.ts",
+	// R06 — real F05 / necessary C7/C8 witnesses.
+	"apps/vscode/src/sdk/__tests__/exact-subject-f05-real-seam-red01.iebc01c7.test.ts",
+	"apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04exact.test.ts",
+	"apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f06boundary.test.ts",
+	// R06 — TDP-04 source-scoped suites.
+	"apps/vscode/src/sdk/__tests__/tdp04.real-capture.test.ts",
+	"apps/vscode/src/sdk/__tests__/tdp04.decomposition-profiler.test.ts",
+	"apps/vscode/src/sdk/__tests__/tdp04.operator-analysis.test.ts",
+	// R06 — automatic-incident capture / export / persistence suites.
+	"apps/vscode/src/sdk/__tests__/automatic-incident-capture-export01.aice01.test.ts",
+	"apps/vscode/src/sdk/__tests__/automatic-incident-export-gap01.aice01.test.ts",
+	"apps/vscode/src/sdk/__tests__/automatic-incident-export01.aice01.test.ts",
+	"apps/vscode/src/sdk/__tests__/automatic-incident-persistence01.aice01.test.ts",
 ];
+
+/**
+ * R06 — the FIXED explicit coverage→suite/phase map, frozen BEFORE execution.
+ * Every scoped obligation names the suite(s) or the campaign phase that
+ * discharges it; no coverage scope is output-driven or pruned at runtime.
+ */
+export const IEBC01_C9_Q_COVERAGE_MAP: Readonly<
+	Record<string, Readonly<{ suites: readonly string[]; phases: readonly string[] }>>
+> = {
+	"budget-policy-authority": {
+		suites: [
+			"apps/vscode/src/sdk/__tests__/configurable-incident-budget-and-critical-evidence-conservation01.iebc01-c2.test.ts",
+			"apps/vscode/src/sdk/__tests__/exact-budget-authority-and-formal-qualification01.iebc01-c3.test.ts",
+		],
+		phases: ["X"],
+	},
+	"default-8mib-and-conservation": {
+		suites: [
+			"apps/vscode/src/sdk/__tests__/incident-evidence-bounded-conservation01.iebc01.test.ts",
+			"apps/vscode/src/sdk/__tests__/manual-incident-evidence-budget-conservation01.iebc01.test.ts",
+			"apps/vscode/src/sdk/__tests__/eight-mib-default-and-native-qualification-closure01.iebc01-c4.test.ts",
+		],
+		phases: ["X"],
+	},
+	"durable-quota-truth": {
+		suites: [
+			"apps/vscode/src/sdk/__tests__/durable-quota-truth-and-native-qualification-closure01.iebc01-c5.test.ts",
+			"apps/vscode/src/sdk/__tests__/exact-subject-formal-and-native-current-closure01.iebc01-c6.test.ts",
+		],
+		phases: ["F", "M", "X"],
+	},
+	"f05-real-seam": {
+		suites: ["apps/vscode/src/sdk/__tests__/exact-subject-f05-real-seam-red01.iebc01c7.test.ts"],
+		phases: ["X"],
+	},
+	"f04-exact-identity-stale-measured": {
+		suites: [
+			"apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-measured.test.ts",
+			"apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04identity.test.ts",
+			"apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04stale.test.ts",
+			"apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f04exact.test.ts",
+		],
+		phases: ["X"],
+	},
+	"f06-member-set-boundary": {
+		suites: [
+			"apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-f06boundary.test.ts",
+		],
+		phases: ["X"],
+	},
+	"tdp04-source-scoped": {
+		suites: [
+			"apps/vscode/src/sdk/__tests__/tdp04.real-capture.test.ts",
+			"apps/vscode/src/sdk/__tests__/tdp04.decomposition-profiler.test.ts",
+			"apps/vscode/src/sdk/__tests__/tdp04.operator-analysis.test.ts",
+		],
+		phases: [],
+	},
+	"automatic-incident-capture-export-persistence": {
+		suites: [
+			"apps/vscode/src/sdk/__tests__/automatic-incident-capture-export01.aice01.test.ts",
+			"apps/vscode/src/sdk/__tests__/automatic-incident-export-gap01.aice01.test.ts",
+			"apps/vscode/src/sdk/__tests__/automatic-incident-export01.aice01.test.ts",
+			"apps/vscode/src/sdk/__tests__/automatic-incident-persistence01.aice01.test.ts",
+		],
+		phases: ["X"],
+	},
+	"regenerated-adverse-variants": {
+		suites: [],
+		phases: ["ADVERSE"],
+	},
+};
 
 /** The complete committed whole-file source-input closure of the IEBC family. */
 export interface Iebc01C9SourceInputSpec {
 	readonly path: string;
 	readonly role: string;
 }
+
+/**
+ * The committed REAL-SEAM producer collector that binds all 27 frozen keys to
+ * actual production measurements and emits the lossless raw row sequence.
+ */
+export const IEBC01_C9_X_PRODUCER_COLLECTOR_REL =
+	"apps/vscode/src/sdk/__tests__/iebc01c9c2.producer-collector.test.ts" as const;
 
 export const IEBC01_C9_COMPOSED_SOURCE_INPUTS: readonly Iebc01C9SourceInputSpec[] =
 	[
@@ -182,6 +277,16 @@ export const IEBC01_C9_COMPOSED_SOURCE_INPUTS: readonly Iebc01C9SourceInputSpec[
 			path: ".factory/evidence/ACT-CLINEMM-IEBC-01-C8-SELECTIVE-CUSTODY-AND-NATIVE-CURRENT-CLOSURE-01/w3/scratch/make-mutants.ts",
 			role: "adverse-scratch-generator",
 		},
+		// R03 — the committed REAL-SEAM producer collector that binds all 27 keys.
+		{
+			path: IEBC01_C9_X_PRODUCER_COLLECTOR_REL,
+			role: "x-producer-collector",
+		},
+		// R06 — the regenerated production adverse witness.
+		{
+			path: "apps/vscode/src/sdk/__tests__/iebc01c9c2.adverse.test.ts",
+			role: "adverse-regenerated-witness",
+		},
 		...IEBC01_C9_Q_SUITE_ROSTER.map((path) => ({
 			path,
 			role: "connected-test:q",
@@ -198,10 +303,10 @@ export const IEBC01_C9_EXPECTED_EXECUTION_COUNTS: Readonly<
 	Q: IEBC01_C9_Q_SUITE_ROSTER.length,
 	F: 6,
 	M: 1,
-	// Exactly the real X children: ONE compiled-oracle build plus ONE oracle
-	// execution per frozen key. The comparator and the negative controls are
-	// in-process and never spawn a child, so they add no command.
-	X: 1 + IEBC01_C9_X_ROSTER_SIZE,
+	// Exactly the real X children: ONE compiled-oracle build, ONE real-seam
+	// producer collector, and ONE oracle execution per MEASURED key row. The
+	// comparator and the negative controls are in-process and spawn no child.
+	X: 2 + IEBC01_C9_X_ROSTER_SIZE,
 	ADVERSE: 1,
 };
 
@@ -221,7 +326,7 @@ export const IEBC01_C9_PHASE_ARTIFACT_FILES: Readonly<
 	],
 	M: ["mutants.log", "summary.json"],
 	X: ["oracle.json", "producer.json", "comparator.json", "negatives.json", "summary.json"],
-	ADVERSE: ["adverse.json", "negatives.json", "summary.json"],
+	ADVERSE: ["adverse.json", "variants.json", "negatives.json", "summary.json"],
 };
 
 // ============================================================================
@@ -1145,10 +1250,15 @@ const Q_ADAPTER: PhaseAdapter = (ctx) => {
 	const cwd = join(ctx.repoRoot, "apps/vscode");
 	const suites: Record<string, unknown>[] = [];
 
+	// R06: the C8/C7 witnesses write their observations into the FRESH
+	// invocation root (never the historical evidence paths) via this env var.
+	const observationsRoot = join(phaseDir(ctx, "Q"), "observations");
+	mkdirSync(observationsRoot, { recursive: true });
 	for (const [index, suite] of IEBC01_C9_Q_SUITE_ROSTER.entries()) {
 		const run = runChild([bun, "x", "vitest", "run", vscodeRel(suite)], {
 			cwd,
 			timeoutMs: 900_000,
+			env: { IEBC01C9C2_OBSERVATIONS_ROOT: observationsRoot },
 		});
 		commands.push(recordCommand(run));
 		files.push(
@@ -1168,7 +1278,11 @@ const Q_ADAPTER: PhaseAdapter = (ctx) => {
 		}
 	}
 
-	const actual = { suiteCount: suites.length, suites };
+	const actual = {
+		suiteCount: suites.length,
+		suites,
+		coverageMap: IEBC01_C9_Q_COVERAGE_MAP,
+	};
 	files.push(writeJsonArtifact(ctx, "Q", "summary.json", actual));
 	return {
 		phaseId: "Q",
@@ -1564,48 +1678,98 @@ const X_ADAPTER: PhaseAdapter = (ctx) => {
 	if (buildRun.exit !== 0) failures.push(`X_ORACLE_BUILD_EXIT:${String(buildRun.exit)}`);
 	if (!existsSync(oraclePy)) failures.push("X_ORACLE_BUILD_ABSENT");
 
-	// 2 — execute the compiled oracle once per frozen key on its exact argv.
-	const argvByKey = frozenXArgvByKey();
-	const oracleRows: Record<string, { argv: readonly string[]; argvSha256: string; decision: string }> =
-		{};
-	const oracleMap = new Map<string, string>();
-	if (existsSync(oraclePy)) {
-		for (const key of IEBC01_C9_X_ROSTER_KEYS) {
-			const argv = argvByKey.get(key);
-			if (argv === undefined) {
-				failures.push(`X_FROZEN_ARGV_ABSENT:${key}`);
-				continue;
-			}
-			const run = runChild(["python3", oraclePy, ...argv], {
-				cwd: ctx.repoRoot,
-				timeoutMs: 120_000,
-			});
-			commands.push(recordCommand(run));
-			if (run.exit !== 0) {
-				failures.push(`X_ORACLE_EXIT:${key}:${String(run.exit)}`);
-				continue;
-			}
-			const lines = run.stdout.split("\n").filter((l) => l.length > 0);
-			if (lines[0] !== "IEBC01C7_ORACLE_V1" || lines.length !== 2) {
-				failures.push(`X_ORACLE_FRAMING:${key}`);
-				continue;
-			}
-			oracleRows[key] = {
-				argv,
-				argvSha256: sha256(JSON.stringify(argv)),
-				decision: lines[1]!,
+	// 2 — collect the REAL 27-case producer rows as a LOSSLESS RAW SEQUENCE.
+	const producerOut = join(phaseDir(ctx, "X"), "producer-collector.json");
+	const bun = ctx.toolchain.bun.path ?? "bun";
+	const collectorRun = runChild(
+		[bun, "x", "vitest", "run", vscodeRel(IEBC01_C9_X_PRODUCER_COLLECTOR_REL)],
+		{
+			cwd: join(ctx.repoRoot, "apps/vscode"),
+			timeoutMs: 1_800_000,
+			env: { IEBC01C9C2_PRODUCER_OUT: producerOut },
+		},
+	);
+	commands.push(recordCommand(collectorRun));
+	if (collectorRun.exit !== 0) {
+		failures.push(`X_PRODUCER_COLLECTOR_EXIT:${String(collectorRun.exit)}`);
+	}
+	interface Iebc01C9CollectedRow {
+		readonly key: string;
+		readonly argv: readonly string[];
+		readonly argvSha256: string;
+		readonly decision: string;
+	}
+	let collected: Iebc01C9CollectedRow[] = [];
+	if (!existsSync(producerOut)) {
+		failures.push("X_PRODUCER_COLLECTOR_ARTIFACT_ABSENT");
+	} else {
+		try {
+			const parsed = JSON.parse(readFileSync(producerOut, "utf8")) as {
+				rows?: unknown;
 			};
-			oracleMap.set(key, lines[1]!);
+			if (!Array.isArray(parsed.rows)) {
+				failures.push("X_PRODUCER_COLLECTOR_ROWS_NOT_A_SEQUENCE");
+			} else {
+				collected = parsed.rows as Iebc01C9CollectedRow[];
+			}
+		} catch {
+			failures.push("X_PRODUCER_COLLECTOR_MALFORMED");
 		}
+	}
+
+	// 3 — execute the compiled oracle on EACH MEASURED argv from those rows.
+	const oracleRaw: Iebc01C9RawObservation[] = [];
+	const oracleRows: Array<{
+		key: string;
+		argv: readonly string[];
+		argvSha256: string;
+		decision: string;
+	}> = [];
+	for (const row of collected) {
+		const argv = row?.argv;
+		if (!Array.isArray(argv) || argv.length === 0) {
+			failures.push(`X_MEASURED_ARGV_ABSENT:${String(row?.key)}`);
+			continue;
+		}
+		const measuredSha = sha256(JSON.stringify(argv));
+		if (measuredSha !== row.argvSha256) {
+			failures.push(`X_MEASURED_ARGV_DIGEST_MISMATCH:${row.key}`);
+		}
+		if (!existsSync(oraclePy)) {
+			failures.push(`X_ORACLE_ABSENT:${row.key}`);
+			continue;
+		}
+		const run = runChild(["python3", oraclePy, ...argv], {
+			cwd: ctx.repoRoot,
+			timeoutMs: 120_000,
+		});
+		commands.push(recordCommand(run));
+		if (run.exit !== 0) {
+			failures.push(`X_ORACLE_EXIT:${row.key}:${String(run.exit)}`);
+			continue;
+		}
+		const lines = run.stdout.split("\n").filter((l) => l.length > 0);
+		if (lines[0] !== "IEBC01C7_ORACLE_V1" || lines.length !== 2) {
+			failures.push(`X_ORACLE_FRAMING:${row.key}`);
+			continue;
+		}
+		oracleRows.push({
+			key: row.key,
+			argv,
+			argvSha256: row.argvSha256,
+			decision: lines[1]!,
+		});
+		oracleRaw.push({ key: row.key, decision: lines[1]! });
 	}
 	files.push(writeJsonArtifact(ctx, "X", "oracle.json", { rows: oracleRows }));
 
-	// 3 — producer observations are collected by the committed real-seam
-	// collector and compared by the ONE strict comparator below.
-	const producerMap = new Map<string, string>();
-	failures.push("X_PRODUCER_COLLECTOR_NOT_YET_QUALIFIED");
+	const producerRaw: Iebc01C9RawObservation[] = collected.map((row) => ({
+		key: row.key,
+		decision: row.decision,
+	}));
+	files.push(writeJsonArtifact(ctx, "X", "producer.json", { rows: producerRaw }));
 
-	const comparison = compareIebc01C9Roster(oracleMap, producerMap);
+	const comparison = compareIebc01C9Roster(oracleRaw, producerRaw);
 	for (const error of comparison.errors) failures.push(`X_COMPARATOR:${error}`);
 	files.push(
 		writeJsonArtifact(ctx, "X", "comparator.json", {
@@ -1674,10 +1838,12 @@ const X_ADAPTER: PhaseAdapter = (ctx) => {
 	files.push(writeJsonArtifact(ctx, "X", "negatives.json", { negatives }));
 
 	const actual = {
-		oracleRows: oracleMap.size,
-		producerRows: producerMap.size,
-		compared: comparison.ok ? IEBC01_C9_X_ROSTER_SIZE : 0,
-		oracleOnly: IEBC01_C9_X_ROSTER_SIZE - producerMap.size,
+		oracleRows: oracleRaw.length,
+		producerRows: producerRaw.length,
+		compared: comparison.compared,
+		oracleRawRows: comparison.oracleRawRows,
+		producerRawRows: comparison.producerRawRows,
+		oracleOnly: comparison.oracleRawRows - comparison.compared,
 		negativesRejected: negatives.filter((n) => n.rejected).length,
 	};
 	files.push(writeJsonArtifact(ctx, "X", "summary.json", actual));
@@ -1707,7 +1873,7 @@ const X_ADAPTER: PhaseAdapter = (ctx) => {
  * canonical implementation.
  */
 export const IEBC01_C9_ADVERSE_TEST_REL =
-	"apps/vscode/src/sdk/__tests__/exact-subject-oracle-correspondence01.iebc01c8-adverse.test.ts";
+	"apps/vscode/src/sdk/__tests__/iebc01c9c2.adverse.test.ts";
 
 const ADVERSE_ADAPTER: PhaseAdapter = (ctx) => {
 	const files: Iebc01C9Artifact[] = [];
@@ -1715,9 +1881,21 @@ const ADVERSE_ADAPTER: PhaseAdapter = (ctx) => {
 	const failures: string[] = [];
 	const bun = ctx.toolchain.bun.path ?? "bun";
 
+	// R06: the witness REGENERATES the three variants from the exact canonical
+	// production bytes into a FRESH CONFINED scratch dir under this phase dir
+	// and emits its per-variant receipts to variants.json.
+	const adverseOut = join(phaseDir(ctx, "ADVERSE"), "variants.json");
+	const adverseScratch = join(phaseDir(ctx, "ADVERSE"), "scratch");
 	const run = runChild(
 		[bun, "x", "vitest", "run", vscodeRel(IEBC01_C9_ADVERSE_TEST_REL)],
-		{ cwd: join(ctx.repoRoot, "apps/vscode"), timeoutMs: 1_200_000 },
+		{
+			cwd: join(ctx.repoRoot, "apps/vscode"),
+			timeoutMs: 1_200_000,
+			env: {
+				IEBC01C9C2_ADVERSE_OUT: adverseOut,
+				IEBC01C9C2_ADVERSE_SCRATCH: adverseScratch,
+			},
+		},
 	);
 	commands.push(recordCommand(run));
 	files.push(
@@ -1730,6 +1908,81 @@ const ADVERSE_ADAPTER: PhaseAdapter = (ctx) => {
 	}
 	if ((summary.testsFailed ?? 0) !== 0) {
 		failures.push(`ADVERSE_FAILED_TESTS:${String(summary.testsFailed)}`);
+	}
+
+	// Read the REGENERATED per-variant receipts (lossless raw sequence).
+	interface Iebc01C9AdverseRow {
+		readonly variant: string;
+		readonly rejected: boolean;
+		readonly canonicalUnchanged: boolean;
+		readonly canonicalShaBefore: string;
+		readonly canonicalShaAfter: string;
+		readonly mutantSha256: string;
+		readonly oracleDecision: string;
+		readonly oracleArgvSha256: string;
+	}
+	let adverseRows: Iebc01C9AdverseRow[] = [];
+	let canonicalSha: string | null = null;
+	if (!existsSync(adverseOut)) {
+		failures.push("ADVERSE_VARIANTS_ARTIFACT_ABSENT");
+	} else {
+		try {
+			const raw = readFileSync(adverseOut, "utf8");
+			const parsed = JSON.parse(raw) as { rows?: unknown; canonicalSha256?: unknown };
+			if (!Array.isArray(parsed.rows)) {
+				failures.push("ADVERSE_VARIANTS_ROWS_NOT_A_SEQUENCE");
+			} else {
+				adverseRows = parsed.rows as Iebc01C9AdverseRow[];
+			}
+			if (typeof parsed.canonicalSha256 === "string") canonicalSha = parsed.canonicalSha256;
+			else failures.push("ADVERSE_CANONICAL_SHA_ABSENT");
+			files.push(writeArtifact(ctx, "ADVERSE", "variants.json", raw));
+		} catch {
+			failures.push("ADVERSE_VARIANTS_MALFORMED");
+		}
+	}
+	const expectedVariants = IEBC01_C9_ADVERSE_VARIANTS.map((v) => v.variant);
+	const seenVariants = new Set<string>();
+	for (const row of adverseRows) {
+		if (typeof row?.variant !== "string" || row.variant.length === 0) {
+			failures.push("ADVERSE_VARIANT_ROW_MALFORMED");
+			continue;
+		}
+		if (seenVariants.has(row.variant)) failures.push(`ADVERSE_VARIANT_DUPLICATE:${row.variant}`);
+		seenVariants.add(row.variant);
+		if (!expectedVariants.includes(row.variant)) {
+			failures.push(`ADVERSE_VARIANT_UNEXPECTED:${row.variant}`);
+		}
+		if (row.rejected !== true) failures.push(`ADVERSE_VARIANT_NOT_REJECTED:${row.variant}`);
+		if (row.canonicalUnchanged !== true) {
+			failures.push(`ADVERSE_CANONICAL_CHANGED:${row.variant}`);
+		}
+		if (row.canonicalShaBefore !== row.canonicalShaAfter) {
+			failures.push(`ADVERSE_CANONICAL_SHA_DRIFT:${row.variant}`);
+		}
+		if (canonicalSha !== null && row.canonicalShaAfter !== canonicalSha) {
+			failures.push(`ADVERSE_CANONICAL_SHA_MISMATCH:${row.variant}`);
+		}
+		if (typeof row.mutantSha256 !== "string" || row.mutantSha256.length !== 64) {
+			failures.push(`ADVERSE_MUTANT_SHA_ABSENT:${row.variant}`);
+		}
+		if (
+			typeof row.oracleDecision !== "string" ||
+			!row.oracleDecision.endsWith("exact=false")
+		) {
+			failures.push(`ADVERSE_ORACLE_NOT_REJECTING:${row.variant}`);
+		}
+		if (typeof row.oracleArgvSha256 !== "string" || row.oracleArgvSha256.length !== 64) {
+			failures.push(`ADVERSE_ORACLE_ARGV_SHA_ABSENT:${row.variant}`);
+		}
+	}
+	for (const variant of expectedVariants) {
+		if (!seenVariants.has(variant)) failures.push(`ADVERSE_VARIANT_MISSING:${variant}`);
+	}
+	if (adverseRows.length !== expectedVariants.length) {
+		failures.push(
+			`ADVERSE_VARIANT_COUNT:${adverseRows.length}/${expectedVariants.length}`,
+		);
 	}
 
 	// Native admission negatives on THIS campaign's own derived aggregation: a
@@ -1802,6 +2055,15 @@ const ADVERSE_ADAPTER: PhaseAdapter = (ctx) => {
 
 	const actual = {
 		variants: IEBC01_C9_ADVERSE_VARIANTS.map((v) => v.variant),
+		variantRows: adverseRows.map((r) => ({
+			variant: r.variant,
+			rejected: r.rejected,
+			canonicalUnchanged: r.canonicalUnchanged,
+			mutantSha256: r.mutantSha256,
+			oracleDecision: r.oracleDecision,
+		})),
+		regenerated: true,
+		canonicalSha256: canonicalSha,
 		testsPassed: summary.testsPassed,
 		testsFailed: summary.testsFailed,
 		negativesRejected: negatives.filter((n) => n.rejected).length,

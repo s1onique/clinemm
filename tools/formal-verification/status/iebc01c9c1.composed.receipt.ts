@@ -41,6 +41,7 @@ import {
 	type Iebc01C9ComposedPhaseId,
 	type Iebc01C9PhaseResult,
 } from "../verification/iebc01c9c1.composed.campaign.ts";
+import { IEBC01_C9_ADVERSE_VARIANTS } from "../verification/iebc01c9c1.composed.roster.ts";
 
 export {
 	IEBC01_C9_COMPOSED_EVIDENCE_ROOT,
@@ -761,6 +762,141 @@ function reparseIebc01C9PhaseArtifacts(
 			push("IEBC01_C9_ADVERSE_NO_PASSING_TESTS");
 		}
 		if ((summary.testsFailed ?? 0) !== 0) push("IEBC01_C9_ADVERSE_FAILED_TESTS");
+		reparseIebc01C9AdverseArtifacts(read, push);
+	}
+}
+
+/**
+ * INDEPENDENT ADVERSE RE-DERIVATION (R06).
+ *
+ * The validator does not trust the vitest pass count or a summary assertion. It
+ * re-reads `variants.json` (the REGENERATED per-variant receipts, a lossless raw
+ * sequence) and requires EXACTLY the three frozen variants, each UNIQUE, each
+ * with rejected===true, canonicalUnchanged===true, canonicalShaBefore===
+ * canonicalShaAfter===the top-level canonicalSha256, a 64-hex mutant digest that
+ * DIFFERS from the canonical digest (the mutation really happened), a 64-hex
+ * oracle argv digest, and an oracle decision that a strict anchored parser
+ * re-derives as exact=false. `summary.json` must AGREE with those rows.
+ */
+function reparseIebc01C9AdverseArtifacts(
+	read: (fileName: string) => string | null,
+	push: (code: string, detail?: string) => void,
+): void {
+	const text = read("variants.json");
+	if (text === null) {
+		push("IEBC01_C9_ADVERSE_VARIANTS_UNREADABLE");
+		return;
+	}
+	let parsed: unknown = null;
+	try {
+		parsed = JSON.parse(text);
+	} catch {
+		push("IEBC01_C9_ADVERSE_VARIANTS_MALFORMED");
+		return;
+	}
+	const obj = asObj(parsed);
+	if (obj === null) {
+		push("IEBC01_C9_ADVERSE_VARIANTS_NOT_OBJECT");
+		return;
+	}
+	const canonicalSha = obj.canonicalSha256;
+	if (!isSha(canonicalSha)) {
+		push("IEBC01_C9_ADVERSE_CANONICAL_SHA_ABSENT");
+	}
+	if (obj.canonicalUnchanged !== true) {
+		push("IEBC01_C9_ADVERSE_CANONICAL_NOT_UNCHANGED");
+	}
+	const rows = Array.isArray(obj.rows) ? (obj.rows as unknown[]) : null;
+	if (rows === null) {
+		push("IEBC01_C9_ADVERSE_ROWS_NOT_A_SEQUENCE");
+		return;
+	}
+	const expected = new Set<string>(IEBC01_C9_ADVERSE_VARIANTS.map((v) => v.variant));
+	const seen = new Set<string>();
+	for (const rawRow of rows) {
+		const row = asObj(rawRow);
+		const variant = row !== null ? str(row.variant) : null;
+		if (variant === null) {
+			push("IEBC01_C9_ADVERSE_VARIANT_MALFORMED");
+			continue;
+		}
+		if (seen.has(variant)) push("IEBC01_C9_ADVERSE_VARIANT_DUPLICATE", variant);
+		seen.add(variant);
+		if (!expected.has(variant)) push("IEBC01_C9_ADVERSE_VARIANT_UNEXPECTED", variant);
+		if (row!.rejected !== true) push("IEBC01_C9_ADVERSE_VARIANT_NOT_REJECTED", variant);
+		if (row!.canonicalUnchanged !== true) {
+			push("IEBC01_C9_ADVERSE_VARIANT_CANONICAL_CHANGED", variant);
+		}
+		if (
+			!isSha(row!.canonicalShaBefore) ||
+			!isSha(row!.canonicalShaAfter) ||
+			row!.canonicalShaBefore !== row!.canonicalShaAfter
+		) {
+			push("IEBC01_C9_ADVERSE_VARIANT_CANONICAL_SHA_DRIFT", variant);
+		} else if (isSha(canonicalSha) && row!.canonicalShaAfter !== canonicalSha) {
+			push("IEBC01_C9_ADVERSE_VARIANT_CANONICAL_SHA_MISMATCH", variant);
+		}
+		const mutantSha = row!.mutantSha256;
+		if (!isSha(mutantSha)) {
+			push("IEBC01_C9_ADVERSE_VARIANT_MUTANT_SHA_ABSENT", variant);
+		} else if (isSha(canonicalSha) && mutantSha === canonicalSha) {
+			push("IEBC01_C9_ADVERSE_VARIANT_MUTANT_EQUALS_CANONICAL", variant);
+		}
+		if (!isSha(row!.oracleArgvSha256)) {
+			push("IEBC01_C9_ADVERSE_VARIANT_ORACLE_ARGV_SHA_ABSENT", variant);
+		}
+		const decision = str(row!.oracleDecision);
+		if (decision === null) {
+			push("IEBC01_C9_ADVERSE_VARIANT_DECISION_ABSENT", variant);
+		} else {
+			const m =
+				/^inventoryKnown=(true|false)\|evictionSucceeded=(true|false)\|entries=(\d+)\|verifiedSum=(\d+)\|exact=(true|false)$/.exec(
+					decision,
+				);
+			if (m === null) push("IEBC01_C9_ADVERSE_VARIANT_DECISION_MALFORMED", variant);
+			else if (m[5] !== "false") {
+				push("IEBC01_C9_ADVERSE_VARIANT_DECISION_NOT_REJECTING", variant);
+			}
+		}
+	}
+	for (const variant of expected) {
+		if (!seen.has(variant)) push("IEBC01_C9_ADVERSE_VARIANT_MISSING", variant);
+	}
+	if (rows.length !== expected.size) {
+		push("IEBC01_C9_ADVERSE_VARIANT_COUNT", `${rows.length}/${expected.size}`);
+	}
+	// summary.json MUST AGREE with the regenerated rows.
+	const summaryText = read("summary.json");
+	if (summaryText === null) {
+		push("IEBC01_C9_ADVERSE_SUMMARY_UNREADABLE");
+	} else {
+		let summaryParsed: unknown = null;
+		try {
+			summaryParsed = JSON.parse(summaryText);
+		} catch {
+			push("IEBC01_C9_ADVERSE_SUMMARY_MALFORMED");
+		}
+		const summaryObj = asObj(summaryParsed);
+		if (summaryObj !== null) {
+			const listed = Array.isArray(summaryObj.variants)
+				? (summaryObj.variants as unknown[]).map((v) => String(v))
+				: null;
+			if (listed === null || listed.length !== expected.size) {
+				push("IEBC01_C9_ADVERSE_SUMMARY_VARIANTS_DISAGREE");
+			} else {
+				for (const variant of expected) {
+					if (!listed.includes(variant)) {
+						push("IEBC01_C9_ADVERSE_SUMMARY_VARIANT_ABSENT", variant);
+					}
+				}
+			}
+			if (summaryObj.regenerated !== true) {
+				push("IEBC01_C9_ADVERSE_SUMMARY_NOT_REGENERATED");
+			}
+			if (isSha(canonicalSha) && summaryObj.canonicalSha256 !== canonicalSha) {
+				push("IEBC01_C9_ADVERSE_SUMMARY_CANONICAL_SHA_DISAGREE");
+			}
+		}
 	}
 }
 
