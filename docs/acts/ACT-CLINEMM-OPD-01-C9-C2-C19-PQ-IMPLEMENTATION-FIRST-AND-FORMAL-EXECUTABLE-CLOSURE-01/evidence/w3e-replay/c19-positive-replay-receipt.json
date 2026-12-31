@@ -1,0 +1,46 @@
+{
+  "actId": "ACT-CLINEMM-OPD-01-C9-C2-C19-PQ-IMPLEMENTATION-FIRST-AND-FORMAL-EXECUTABLE-CLOSURE-01",
+  "admitted": true,
+  "classifications": {
+    "serialized": "HISTORICAL_INTEGRITY_ONLY"
+  },
+  "closureCount": 15,
+  "comparatorDispatches": 1,
+  "invocationContextSha256": "197d0b2df73153f7eda4a391d50496ec4a436499f93a3282aa377bf1543983f5",
+  "invocationId": "c19-c19-positive-replay-ac9669a99bb5",
+  "kind": "c19-positive-replay",
+  "reasons": [],
+  "schema": "c19-admission-receipt-1",
+  "subjectHead": "08264b0eb170b65245d74ce0818262b17ee341c8",
+  "subjectTree": "39f571fec15258953f04a8c868614a0801186a2d",
+  "verdict": {
+    "admitted": true,
+    "classification": "QUALIFYING_LIVE_INVOCATION",
+    "comparator": {
+      "argv": [
+        "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+        "run",
+        "tools/formal-verification/verification/opd01c9c2c19.pq-correspondence-comparator.ts",
+        "/tmp/c19-runner-l0i60qf3/expected.raw",
+        "/tmp/c19-runner-l0i60qf3/observed.raw"
+      ],
+      "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+      "exit": 0,
+      "recheckAfter": [],
+      "stdoutBytes": 1611,
+      "stdoutSha256": "a116cf294f1dfb138619873c96925fbeb0d5abee6a5be81c7b85e8fd8762dcc2"
+    },
+    "comparatorDispatches": 1,
+    "info": {
+      "closureCount": 15,
+      "invocationId": "c19-c19-positive-replay-ac9669a99bb5",
+      "participantCount": 15,
+      "subjectHead": "08264b0eb170b65245d74ce0818262b17ee341c8",
+      "subjectTree": "39f571fec15258953f04a8c868614a0801186a2d"
+    },
+    "qualifying": false,
+    "qualifyingGreen": true,
+    "reasons": [],
+    "recheckAfter": []
+  }
+}

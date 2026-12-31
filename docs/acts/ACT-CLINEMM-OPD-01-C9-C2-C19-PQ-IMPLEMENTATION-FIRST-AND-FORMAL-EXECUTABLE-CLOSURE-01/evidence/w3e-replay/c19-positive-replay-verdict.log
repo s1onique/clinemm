@@ -1,0 +1,20 @@
+OPD01C9C2C19_COMPARATOR_VERDICT|ok=true|reason=all_rows_and_fields_equal|reference=COMPARED|consumedRows=11|consumedFields=407
+RAW_FACT|runId=run_L1V_qBBe
+RAW_FACT|activeSessionId=1798711311569_jl8c0
+RAW_FACT|toolCallId=tc_c19_pq_ask_question
+RAW_FACT|submittedAnswerText=blue — the cobalt one (nonempty ordinary text answer)
+RAW_FACT|askMessages=1
+RAW_FACT|feedbackMessages=1
+OPD01C9C2C19_COMPARATOR_COUNTS|requiredRows=11|executedRows=11|comparedRows=11|passedRows=11|requiredFields=407|comparedFields=407|passedFields=407
+OPD01C9C2C19_COMPARATOR_ROW|id=PQ_00_INITIAL|comparedFields=37|passedFields=37|problems=0
+OPD01C9C2C19_COMPARATOR_ROW|id=PQ_01_ACTIVATED|comparedFields=37|passedFields=37|problems=0
+OPD01C9C2C19_COMPARATOR_ROW|id=PQ_02_BOUND|comparedFields=37|passedFields=37|problems=0
+OPD01C9C2C19_COMPARATOR_ROW|id=PQ_03_QUESTION_PENDING|comparedFields=37|passedFields=37|problems=0
+OPD01C9C2C19_COMPARATOR_ROW|id=PQ_04_WAIT|comparedFields=37|passedFields=37|problems=0
+OPD01C9C2C19_COMPARATOR_ROW|id=PQ_05_RESPONSE_PRELUDE|comparedFields=37|passedFields=37|problems=0
+OPD01C9C2C19_COMPARATOR_ROW|id=PQ_06_QUESTION_CONSUMED|comparedFields=37|passedFields=37|problems=0
+OPD01C9C2C19_COMPARATOR_ROW|id=PQ_07_ANSWER_PRODUCED|comparedFields=37|passedFields=37|problems=0
+OPD01C9C2C19_COMPARATOR_ROW|id=PQ_08_ANSWER_CONSUMED|comparedFields=37|passedFields=37|problems=0
+OPD01C9C2C19_COMPARATOR_ROW|id=PQ_09_TERMINAL_ADMITTED|comparedFields=37|passedFields=37|problems=0
+OPD01C9C2C19_COMPARATOR_ROW|id=PQ_10_SETTLED|comparedFields=37|passedFields=37|problems=0
+OPD01C9C2C19_COMPARATOR_MISMATCHES|count=0

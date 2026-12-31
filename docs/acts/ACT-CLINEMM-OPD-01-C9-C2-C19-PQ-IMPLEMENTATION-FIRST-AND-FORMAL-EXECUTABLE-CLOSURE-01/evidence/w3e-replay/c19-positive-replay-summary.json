@@ -1,0 +1,57 @@
+{
+  "admitted": true,
+  "closureCount": 15,
+  "comparatorDispatches": 1,
+  "contextSha256": "197d0b2df73153f7eda4a391d50496ec4a436499f93a3282aa377bf1543983f5",
+  "invocationId": "c19-c19-positive-replay-ac9669a99bb5",
+  "kind": "c19-positive-replay",
+  "moduleObservation": {
+    "events": {
+      "LOADED": 2,
+      "RESOLVED": 35,
+      "TRANSFORMED": 2
+    },
+    "file": "/tmp/c19pq-scratch/w3e-replay-out/module-observation.jsonl",
+    "loadedIds": [
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/agents/dist/index.js",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core/dist/index.js"
+    ],
+    "present": true,
+    "sampleKeys": [
+      "id",
+      "kind",
+      "pid"
+    ],
+    "sha256": "7a4abab2ca39d0eecd38033dfbbdc3cc7dffbc97925cc3ac92ebe75b332f3cdf",
+    "sizeBytes": 6014
+  },
+  "qualifyingGreen": true,
+  "reasons": [],
+  "receiptSha256": "bd4303cefa592dcb20c86463f8f340de8d67a385791b3bd6c9b1a3a483a1fb6a",
+  "steps": [
+    [
+      "dafny_build_c19",
+      0
+    ],
+    [
+      "node_c19_oracle",
+      0
+    ],
+    [
+      "vitest_c19_witness",
+      0
+    ]
+  ],
+  "strictSerialization": {
+    "context": {
+      "keyCount": 13,
+      "parsed": true
+    },
+    "receipt": {
+      "keyCount": 13,
+      "parsed": true
+    }
+  },
+  "subjectHead": "08264b0eb170b65245d74ce0818262b17ee341c8",
+  "subjectTree": "39f571fec15258953f04a8c868614a0801186a2d"
+}
