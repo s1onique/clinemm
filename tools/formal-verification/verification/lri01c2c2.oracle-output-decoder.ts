@@ -59,10 +59,21 @@ export interface OracleFieldPair {
 	readonly raw: string
 }
 
+/**
+ * One decoded NESTED record. The frozen harness renders a multi-probe row as
+ * `<record>=<field>=<value>|<field>=<value>...` (e.g. C05's
+ * `failing=`/`healthy=` pair), so the actual grammar is not flat.
+ */
+export interface OracleNestedRecord {
+	readonly name: string
+	readonly fields: readonly OracleFieldPair[]
+}
+
 /** One decoded actual oracle row. */
 export interface DecodedOracleLine {
 	readonly caseKey: string
 	readonly fields: readonly OracleFieldPair[]
+	readonly nested: readonly OracleNestedRecord[]
 }
 
 
@@ -102,23 +113,58 @@ export function parseOracleOutput(
 			)
 		}
 		seenKeys.add(caseKey)
+		const tokens = body
+			.slice(separator + 1)
+			.split("|")
+			.map((part) => {
+				const eq = part.indexOf("=")
+				if (eq <= 0) {
+					throw new CorrespondenceRefusal(
+						`oracle row ${caseKey}: malformed field ${JSON.stringify(part)}`,
+					)
+				}
+				return { name: part.slice(0, eq), raw: part.slice(eq + 1) }
+			})
 		const fields: OracleFieldPair[] = []
+		const nested: OracleNestedRecord[] = []
 		const seenNames = new Set<string>()
-		for (const part of body.slice(separator + 1).split("|")) {
-			const eq = part.indexOf("=")
-			if (eq <= 0) {
-				throw new CorrespondenceRefusal(
-					`oracle row ${caseKey}: malformed field ${JSON.stringify(part)}`,
-				)
+		let current: { name: string; fields: OracleFieldPair[] } | undefined
+		for (let index = 0; index < tokens.length; index += 1) {
+			const token = tokens[index]
+			const next = tokens[index + 1]
+			// A token whose raw value itself contains `=` is a COMPOUND token.
+			// It opens a nested record only when the next token is a plain
+			// `name=value` (raw without `=`). Otherwise (e.g. the C06
+			// `before=task=active/approval=pending/mutation=owned` state text)
+			// it stays a LEAF whose value is the whole raw string.
+			const opensNested =
+				token.raw.includes("=") && next !== undefined && !next.raw.includes("=")
+			if (opensNested) {
+				current = { name: token.name, fields: [] }
+				nested.push(current)
+				continue
 			}
-			const name = part.slice(0, eq)
-			if (seenNames.has(name)) {
-				throw new CorrespondenceRefusal(`oracle row ${caseKey}: duplicate field ${name}`)
+			if (current !== undefined) {
+				if (token.raw.includes("=")) {
+					throw new CorrespondenceRefusal(
+						`oracle row ${caseKey}: AMBIGUOUS nested record ${current.name} (field ${token.name} itself carries a compound value)`,
+					)
+				}
+				if (current.fields.some((field) => field.name === token.name)) {
+					throw new CorrespondenceRefusal(
+						`oracle row ${caseKey}: duplicate field ${token.name} inside nested record ${current.name}`,
+					)
+				}
+				current.fields.push(token)
+				continue
 			}
-			seenNames.add(name)
-			fields.push({ name, raw: part.slice(eq + 1) })
+			if (seenNames.has(token.name)) {
+				throw new CorrespondenceRefusal(`oracle row ${caseKey}: duplicate field ${token.name}`)
+			}
+			seenNames.add(token.name)
+			fields.push(token)
 		}
-		decoded.push({ caseKey, fields })
+		decoded.push({ caseKey, fields, nested })
 	})
 	const frozenKeys = roster.rows.map((row) => row.caseKey)
 	for (const key of frozenKeys) {
@@ -243,6 +289,11 @@ export function buildOracleExpectedRow(
 	binding: OracleExpectedSideBinding,
 ): CorrespondenceRow {
 	const frozen = frozenRowOf(roster, line.caseKey)
+	if (line.nested.length > 0) {
+		throw new CorrespondenceRefusal(
+			`oracle row ${line.caseKey}: the ACTUAL output carries the nested record(s) ${line.nested.map((record) => record.name).join(", ")}, which the frozen evidence vocabulary does not yet map — refusing rather than flattening them`,
+		)
+	}
 	const outcome: Record<string, unknown> = {}
 	const caseEvidence: Record<string, unknown> = {}
 	const declared = new Map(entry.evidence.map((spec) => [spec.key, spec]))
