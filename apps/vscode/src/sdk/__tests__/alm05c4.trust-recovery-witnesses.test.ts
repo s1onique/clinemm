@@ -19,6 +19,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { decodePolicyRefusal, HOST_POLICY_REFUSAL_REASONS } from "@cline/shared"
 import { describe, expect, it } from "vitest"
+import { emitAlm05Observation } from "./alm05.observations.emitter"
 
 const ELM_DOMAIN = join(process.cwd(), "elm/learn-decision-authority/src/Domain.elm")
 const ELM_ASSET = join(process.cwd(), "elm/learn-decision-authority/vendor/learn-decision-authority.js")
@@ -129,6 +130,19 @@ describe("ACT-CLINEMM-ALM-05-C4 / untrusted outer result envelope is not promote
 		expect(decodePolicyRefusal({ ...VALID_REFUSAL, reason: "unknown_reason" })).toBeUndefined()
 		expect(decodePolicyRefusal({ ...VALID_REFUSAL, reason: "invented_reason" })).toBeUndefined()
 		expect(decodePolicyRefusal({ ...VALID_REFUSAL, reason: "user_rejected" })).toBeUndefined()
+
+		// ACTUAL observed strict-decoder outcome for an UNKNOWN reason token: the
+		// closed decoder admits nothing, so no trusted refusal carrier exists.
+		const unknownReasonDecoded = decodePolicyRefusal({ ...VALID_REFUSAL, reason: "unknown_reason" })
+		emitAlm05Observation({
+			arm: "R",
+			key: "Q05",
+			facts: {
+				policyRefused: unknownReasonDecoded === undefined ? "absent" : "true",
+				reasonAccepted: unknownReasonDecoded === undefined ? "false" : "true",
+			},
+			metadata: { witness: "alm05c4.trust-recovery-witnesses.test.ts" },
+		})
 		// Non-object / array / bare string / nested text carriers.
 		expect(decodePolicyRefusal("policy_refused: authority_not_established")).toBeUndefined()
 		expect(decodePolicyRefusal([VALID_REFUSAL])).toBeUndefined()

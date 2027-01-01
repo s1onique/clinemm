@@ -32,6 +32,11 @@ import { defaultParserHelperLocator, MvdanShHelper } from "@cline/core/internal/
 import type { AgentEvent, AgentModel, AgentModelEvent, AgentModelRequest, AgentTool } from "@cline/shared"
 import { DEFAULT_AUTO_APPROVAL_SETTINGS } from "@shared/AutoApprovalSettings"
 import { describe, expect, it, vi } from "vitest"
+import { emitAlm05Observation } from "./alm05.observations.emitter"
+
+// ACTUAL observed alternative executor count for the joined correspondence.
+let q10AlternativeStarts = -1
+
 import {
 	computeLearnEnvelopeIdentity,
 	type LearnAdmissionProvider,
@@ -236,6 +241,17 @@ describe("ACT-CLINEMM-ALM-05-C7 (W2c) / Q07 refusal control plane: no automatic 
 		expect(dispositionOf(emission)).toBe("rejected_before_execution")
 		expect(await policyRefusalOf(emission)).toBeDefined()
 
+		emitAlm05Observation({
+			arm: "R",
+			key: "Q07",
+			facts: {
+				modelCalls: String(emission.modelStreamCalls),
+				approvalCallbacks: String(emission.approvalCalls.length),
+				starts: String(emission.execute.mock.calls.length),
+			},
+			metadata: { witness: "alm05c7.q07-q11-recovery-controlplane.test.ts" },
+		})
+
 		// eslint-disable-next-line no-console
 		console.log(
 			"Q07 REFUSAL CONTROL PLANE",
@@ -262,6 +278,7 @@ describe("ACT-CLINEMM-ALM-05-C7 (W2c) / Q10-Q11 authorized alternative, denied f
 		expect(await policyRefusalOf(alternative)).toBeUndefined()
 		// It was decided on its OWN: one approval callback for its own occurrence.
 		expect(alternative.approvalCalls).toHaveLength(1)
+		q10AlternativeStarts = alternative.execute.mock.calls.length
 
 		// eslint-disable-next-line no-console
 		console.log(
@@ -287,6 +304,24 @@ describe("ACT-CLINEMM-ALM-05-C7 (W2c) / Q10-Q11 authorized alternative, denied f
 		// The fallback was independently decided (no grant inferred from anything).
 		expect(fallback.approvalCalls).toHaveLength(1)
 
+		// ACTUAL observed fallback refusal: zero starts, refused before execution,
+		// trusted refusal present. Joined with the alternative's own start count.
+		if (q10AlternativeStarts >= 0) {
+			emitAlm05Observation({
+				arm: "R",
+				key: "Q10",
+				facts: {
+					alternativeExecutorStarts: String(q10AlternativeStarts),
+					unauthorizedFallbackRefused: String(
+						fallback.execute.mock.calls.length === 0 &&
+							dispositionOf(fallback) === "rejected_before_execution" &&
+							(await policyRefusalOf(fallback)) !== undefined,
+					),
+				},
+				metadata: { witness: "alm05c7.q07-q11-recovery-controlplane.test.ts" },
+			})
+		}
+
 		// eslint-disable-next-line no-console
 		console.log(
 			"Q10 DENIED FALLBACK",
@@ -311,6 +346,16 @@ describe("ACT-CLINEMM-ALM-05-C7 (W2c) / Q10-Q11 authorized alternative, denied f
 		// both runs used exactly the same two ordinary model steps.
 		expect(refused.modelStreamCalls).toBe(2)
 		expect(fresh.modelStreamCalls).toBe(2)
+
+		emitAlm05Observation({
+			arm: "R",
+			key: "Q11",
+			facts: {
+				freshOccurrenceDisposition: String(dispositionOf(fresh)),
+				freshModelCalls: String(fresh.modelStreamCalls),
+			},
+			metadata: { witness: "alm05c7.q07-q11-recovery-controlplane.test.ts" },
+		})
 
 		// SCOPE (recorded, not fabricated): this route exposes tool-call control-plane
 		// handling only. The task owner/completion-blocker graph (Q12), recovery-advice

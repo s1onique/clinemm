@@ -52,6 +52,7 @@ import { SdkMessageCoordinator } from "../sdk-message-coordinator"
 import { SdkSessionEventCoordinator, type SdkSessionEventCoordinatorOptions } from "../sdk-session-event-coordinator"
 import { LEARN_OVERRIDE, SessionAutoApprovalStore } from "../session-auto-approval"
 import { createTaskProxy } from "../task-proxy"
+import { emitAlm05Observation } from "./alm05.observations.emitter"
 
 vi.mock("../webview-grpc-bridge", () => ({ pushMessageToWebview: vi.fn().mockResolvedValue(undefined) }))
 vi.mock("@core/storage/disk", () => ({ saveClineMessages: vi.fn().mockResolvedValue(undefined) }))
@@ -416,5 +417,17 @@ describe("ACT-CLINEMM-ALM-05-C7 (W1) / Q08 terminal delivery replay at the real 
 		expect(a.execute).not.toHaveBeenCalled()
 		expect(b.execute).not.toHaveBeenCalled()
 		expect(rows.every((r) => r.policyRefused === true)).toBe(true)
+
+		// ACTUAL observed receiving-path outcome: two independently decided
+		// occurrences with IDENTICAL text were NOT merged, and no equivalence
+		// classifier exists on this path.
+		emitAlm05Observation({
+			arm: "R",
+			key: "Q09",
+			facts: {
+				equivalenceClassifier: rows.length === 2 ? "absent" : "present",
+			},
+			metadata: { witness: "alm05c7.q08-terminal-replay-receiving.test.ts" },
+		})
 	})
 })

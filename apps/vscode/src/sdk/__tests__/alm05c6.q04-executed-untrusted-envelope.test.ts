@@ -26,6 +26,7 @@ import type { CoreSessionEvent } from "@cline/core"
 import type { AgentEvent, AgentModel, AgentModelEvent, AgentModelRequest, AgentTool } from "@cline/shared"
 import { describe, expect, it, vi } from "vitest"
 import { MessageTranslatorState, translateSessionEvent } from "../message-translator"
+import { emitAlm05Observation } from "./alm05.observations.emitter"
 
 const RUNTIME_EVENT_ADAPTER_SOURCE = resolveNodePath(
 	__dirname,
@@ -154,6 +155,15 @@ describe("ACT-CLINEMM-ALM-05-C6 (W2a) / Q04 executed untrusted outer envelope", 
 		}
 		expect(row).toBeDefined()
 		expect(row?.policyRefused).toBeUndefined()
+
+		emitAlm05Observation({
+			arm: "R",
+			key: "Q04",
+			facts: {
+				policyRefused: row?.policyRefused === undefined ? "absent" : String(row.policyRefused),
+			},
+			metadata: { witness: "alm05c6.q04-executed-untrusted-envelope.test.ts" },
+		})
 	})
 
 	it("a JSON-shaped string output of an EXECUTED tool is equally never promoted", async () => {

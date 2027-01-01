@@ -42,6 +42,7 @@ import { SdkMessageCoordinator } from "../sdk-message-coordinator"
 import { SdkSessionEventCoordinator, type SdkSessionEventCoordinatorOptions } from "../sdk-session-event-coordinator"
 import { LEARN_OVERRIDE, SessionAutoApprovalStore } from "../session-auto-approval"
 import { createTaskProxy } from "../task-proxy"
+import { emitAlm05Observation } from "./alm05.observations.emitter"
 
 vi.mock("../webview-grpc-bridge", () => ({ pushMessageToWebview: vi.fn().mockResolvedValue(undefined) }))
 vi.mock("@core/storage/disk", () => ({ saveClineMessages: vi.fn().mockResolvedValue(undefined) }))
@@ -303,6 +304,13 @@ describe("ACT-CLINEMM-ALM-05-C8 (R1) / Q08 replay idempotence at the real receiv
 		// EXACT idempotence at the owner.
 		expect(afterFirst).toBe(1)
 		expect(afterSecond).toBe(1)
+
+		emitAlm05Observation({
+			arm: "R",
+			key: "Q08",
+			facts: { afterFirst: String(afterFirst), afterSecond: String(afterSecond) },
+			metadata: { witness: "alm05c8.q08-replay-idempotence.test.ts" },
+		})
 
 		// The surviving row stays truthful.
 		const rows = owner.commandRows()

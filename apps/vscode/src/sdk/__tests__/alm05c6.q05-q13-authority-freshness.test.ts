@@ -40,6 +40,7 @@ import { DEFAULT_AUTO_APPROVAL_SETTINGS } from "@shared/AutoApprovalSettings"
 import { describe, expect, it, vi } from "vitest"
 import { buildSdkControllerPathAuthorityEvidence, buildSdkControllerResolveHostAuthorization } from "../SdkController"
 import { LEARN_OVERRIDE, SessionAutoApprovalStore } from "../session-auto-approval"
+import { emitAlm05Observation } from "./alm05.observations.emitter"
 
 vi.mock("../webview-grpc-bridge", () => ({ pushMessageToWebview: vi.fn().mockResolvedValue(undefined) }))
 vi.mock("@core/storage/disk", () => ({ saveClineMessages: vi.fn().mockResolvedValue(undefined) }))
@@ -107,8 +108,21 @@ describe("ACT-CLINEMM-ALM-05-C6 (W2b) / real authority owner generation", () => 
 		expect(guard?.()).toBe(true)
 
 		// Learn -> OFF: the OLD captured guard must now read false.
+		const generationBeforeOff = store.getAuthorityGeneration()
 		store.setOverride(SESSION, "none")
-		expect(guard?.()).toBe(false)
+		const generationAdvanced = store.getAuthorityGeneration() > generationBeforeOff
+		const guardAfterGenerationAdvance = guard?.()
+		expect(guardAfterGenerationAdvance).toBe(false)
+
+		emitAlm05Observation({
+			arm: "R",
+			key: "Q05c",
+			facts: {
+				generationAdvancesOnEveryWrite: String(generationAdvanced),
+				guardAfterGenerationAdvance: String(guardAfterGenerationAdvance),
+			},
+			metadata: { witness: "alm05c6.q05-q13-authority-freshness.test.ts" },
+		})
 
 		// A FRESH capture under the new OFF state is a different authority: it
 		// carries no all-authority guard at all.
@@ -147,7 +161,8 @@ describe("ACT-CLINEMM-ALM-05-C6 (W2b) / generation-bound consent artifacts", () 
 		const proposal = store.proposeLearnEnvelope(SESSION, digest, "ws:/", "proposal-1")
 		expect(proposal).toBeDefined()
 		// Current: readable.
-		expect(store.getLearnEnvelopeProposal(SESSION, "proposal-1")).toBeDefined()
+		const currentReadback = store.getLearnEnvelopeProposal(SESSION, "proposal-1") !== undefined
+		expect(currentReadback).toBe(true)
 		// FOREIGN session: never.
 		expect(store.getLearnEnvelopeProposal("some-other-session", "proposal-1")).toBeUndefined()
 		// Unknown proposal id: never.
@@ -155,7 +170,20 @@ describe("ACT-CLINEMM-ALM-05-C6 (W2b) / generation-bound consent artifacts", () 
 		// STALE: any bound-authority write advances the generation and the
 		// previously-visible proposal disappears.
 		store.setOverride(SESSION, "none")
-		expect(store.getLearnEnvelopeProposal(SESSION, "proposal-1")).toBeUndefined()
+		const staleReadback = store.getLearnEnvelopeProposal(SESSION, "proposal-1") !== undefined
+		expect(staleReadback).toBe(false)
+
+		// ACTUAL observed readback for the joined correspondence: the current
+		// proposal read back, the stale one did not.
+		emitAlm05Observation({
+			arm: "R",
+			key: "Q05b",
+			facts: {
+				staleProposalReadback: String(staleReadback),
+				currentProposalReadback: String(currentReadback),
+			},
+			metadata: { witness: "alm05c6.q05-q13-authority-freshness.test.ts" },
+		})
 	})
 
 	it("a captured Learn consent token and envelope binding are invalidated by a generation advance", () => {

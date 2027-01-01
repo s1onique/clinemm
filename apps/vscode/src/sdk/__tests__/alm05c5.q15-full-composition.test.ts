@@ -14,6 +14,7 @@ import type { AgentEvent } from "@cline/shared"
 import { describe, expect, it } from "vitest"
 import translatedRefusedCommandRow from "../../../webview-ui/src/components/chat/__tests__/alm05c5.translated-refused-command-row.json"
 import { MessageTranslatorState, translateSessionEvent } from "../message-translator"
+import { emitAlm05Observation } from "./alm05.observations.emitter"
 
 const RUNTIME_EVENT_ADAPTER_SOURCE = resolveNodePath(
 	__dirname,
@@ -88,6 +89,9 @@ function translateThrough(state: MessageTranslatorState, events: AgentEvent[]) {
 }
 
 describe("ACT-CLINEMM-ALM-05-C5 (W3b) / real adapter -> translator -> command row", () => {
+	// ACTUAL observed tool routes for the joined correspondence (one row across
+	// BOTH supported command tool names).
+	const observedRefusedToolNames: string[] = []
 	for (const toolName of ["run_commands", "execute_command"] as const) {
 		it(`composes a genuine typed runtime refusal into the exact frozen command row the component renders (${toolName})`, async () => {
 			const events = await runRealAdapter({
@@ -116,6 +120,21 @@ describe("ACT-CLINEMM-ALM-05-C5 (W3b) / real adapter -> translator -> command ro
 			// The composed serialization is EXACTLY the artifact the real command
 			// component witness renders (ts is the only per-run value).
 			expect({ ...row, ts: 1 }).toEqual(translatedRefusedCommandRow)
+
+			// ACTUAL observed trusted marker on THIS tool route. Emitted once both
+			// supported command routes have been observed (one joined row).
+			if (row?.policyRefused === true) observedRefusedToolNames.push(toolName)
+			if (observedRefusedToolNames.length === 2) {
+				emitAlm05Observation({
+					arm: "R",
+					key: "Q15",
+					facts: {
+						policyRefused: "true",
+						toolNames: observedRefusedToolNames.join(","),
+					},
+					metadata: { witness: "alm05c5.q15-full-composition.test.ts" },
+				})
+			}
 		})
 	}
 

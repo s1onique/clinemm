@@ -44,6 +44,7 @@ import { SdkInteractionCoordinator } from "../sdk-interaction-coordinator"
 import { SdkMessageCoordinator } from "../sdk-message-coordinator"
 import { LEARN_OVERRIDE, SessionAutoApprovalStore } from "../session-auto-approval"
 import { createTaskProxy } from "../task-proxy"
+import { emitAlm05Observation } from "./alm05.observations.emitter"
 
 vi.mock("../webview-grpc-bridge", () => ({ pushMessageToWebview: vi.fn().mockResolvedValue(undefined) }))
 vi.mock("@core/storage/disk", () => ({ saveClineMessages: vi.fn().mockResolvedValue(undefined) }))
@@ -179,5 +180,17 @@ describe("ACT-CLINEMM-ALM-05-C6 (W2b) / Q13 selected Learn HELD at the real host
 		expect(reason).toBe("learn_selected_route_unsupported_no_card")
 		expect(h.cards()).toBe(0)
 		expect(h.pendingId()).toBeUndefined()
+
+		// ACTUAL observed held await outcome: zero approval cards, no pending
+		// request identity — i.e. zero relevant interactive requests.
+		emitAlm05Observation({
+			arm: "R",
+			key: "Q13",
+			facts: {
+				heldLearnOffAwait:
+					h.cards() === 0 && h.pendingId() === undefined ? "zero_relevant_requests" : "relevant_requests_present",
+			},
+			metadata: { witness: "alm05c6.q13-held-learn-off.test.ts" },
+		})
 	})
 })

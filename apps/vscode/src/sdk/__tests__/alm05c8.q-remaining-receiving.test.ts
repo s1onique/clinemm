@@ -57,6 +57,7 @@ import {
 	buildSdkControllerResolveHostAuthorization,
 } from "../SdkController"
 import { LEARN_OVERRIDE, SessionAutoApprovalStore } from "../session-auto-approval"
+import { emitAlm05Observation } from "./alm05.observations.emitter"
 
 vi.mock("../webview-grpc-bridge", () => ({ pushMessageToWebview: vi.fn().mockResolvedValue(undefined) }))
 vi.mock("@core/storage/disk", () => ({ saveClineMessages: vi.fn().mockResolvedValue(undefined) }))
@@ -218,6 +219,10 @@ async function captureArrayForm(commands: string[]): Promise<ArrayEmission> {
 	return { emitted, execute, approvalCalls }
 }
 
+// ACTUAL observed counts for the joined correspondence (never the manifest's
+// expected values): the refused and the admitted array occurrence.
+let q06RefusedStarts = -1
+
 function dispositionOf(emitted: Array<Record<string, unknown>>): unknown {
 	const finished = emitted.find((e) => e.type === "tool-finished") as
 		| { toolCall?: { metadata?: Record<string, unknown> } }
@@ -238,13 +243,14 @@ describe("ACT-CLINEMM-ALM-05-C8 (W3a) / remaining Q arms", () => {
 		// The adapter carries the trusted typed refusal on the terminal event.
 		const adapter = await loadAdapter()
 		const finished = emission.emitted.find((e) => e.type === "tool-finished")
-		const end = adapter
-			.translate(finished)
-			.find((e) => (e as { type: string }).type === "content_end") as unknown as
+		const end = adapter.translate(finished).find((e) => (e as { type: string }).type === "content_end") as unknown as
 			| { policyRefusal?: { reason?: string; executed?: boolean } }
 			| undefined
 		expect(end?.policyRefusal).toBeDefined()
 		expect(end?.policyRefusal?.executed).toBe(false)
+
+		// the ACTUAL refused-occurrence executor count (consumed by the joined run)
+		q06RefusedStarts = emission.execute.mock.calls.length
 
 		// eslint-disable-next-line no-console
 		console.log(
@@ -261,6 +267,19 @@ describe("ACT-CLINEMM-ALM-05-C8 (W3a) / remaining Q arms", () => {
 		const emission = await captureArrayForm([ADMITTED_COMMAND])
 		expect(emission.execute).toHaveBeenCalledTimes(1)
 		expect(dispositionOf(emission.emitted)).toBe("executed")
+		// ACTUAL observed counts for the joined correspondence: the refused
+		// occurrence (captured above) and the admitted one (captured here).
+		if (q06RefusedStarts >= 0) {
+			emitAlm05Observation({
+				arm: "R",
+				key: "Q06",
+				facts: {
+					refusedExecutorStarts: String(q06RefusedStarts),
+					admittedExecutorStarts: String(emission.execute.mock.calls.length),
+				},
+				metadata: { witness: "alm05c8.q-remaining-receiving.test.ts", form: "command-array" },
+			})
+		}
 		// eslint-disable-next-line no-console
 		console.log(
 			"Q06 COMMAND-ARRAY (admitted)",
@@ -300,6 +319,16 @@ describe("ACT-CLINEMM-ALM-05-C8 (W3a) / remaining Q arms", () => {
 			// refusal (absence is not "not executed", and not "executed" either).
 			expect(row?.commandExecutionDisposition).toBeUndefined()
 			expect(row?.policyRefused).toBeUndefined()
+			// ACTUAL observed opaque absence: neither a dispatch claim nor a
+			// trusted refusal was synthesized from the missing disposition.
+			if (row?.commandExecutionDisposition === undefined && row?.policyRefused === undefined) {
+				emitAlm05Observation({
+					arm: "R",
+					key: toolName === "run_commands" ? "Q06b" : "Q06c",
+					facts: { dispatchKnowledge: "absent_is_opaque" },
+					metadata: { witness: "alm05c8.q-remaining-receiving.test.ts", toolName },
+				})
+			}
 		}
 	})
 
@@ -307,6 +336,12 @@ describe("ACT-CLINEMM-ALM-05-C8 (W3a) / remaining Q arms", () => {
 		const refusal = createPolicyRefusal("authority_not_established")
 		expect(refusal).toBeDefined()
 		expect(refusal?.recovery).toBe(POLICY_REFUSAL_RECOVERY)
+		emitAlm05Observation({
+			arm: "R",
+			key: "Q12",
+			facts: { recoveryDirective: String(refusal?.recovery) },
+			metadata: { witness: "alm05c8.q-remaining-receiving.test.ts" },
+		})
 		expect(POLICY_REFUSAL_RECOVERY).toBe("authorized_alternative_or_report_blocker")
 		// The model-facing rendering is neutral advice: it names the task-owner
 		// blocker report and NEVER asks an unspecified user or opens a card.

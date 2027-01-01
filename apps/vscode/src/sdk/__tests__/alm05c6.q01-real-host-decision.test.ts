@@ -43,6 +43,7 @@ import {
 	buildSdkControllerResolveHostAuthorization,
 } from "../SdkController"
 import { LEARN_OVERRIDE, SessionAutoApprovalStore } from "../session-auto-approval"
+import { emitAlm05Observation } from "./alm05.observations.emitter"
 
 vi.mock("../webview-grpc-bridge", () => ({ pushMessageToWebview: vi.fn().mockResolvedValue(undefined) }))
 vi.mock("@core/storage/disk", () => ({ saveClineMessages: vi.fn().mockResolvedValue(undefined) }))
@@ -280,6 +281,17 @@ describe("ACT-CLINEMM-ALM-05-C6 (W2a) / Q01 genuine host decision", () => {
 		expect(row).toBeDefined()
 		expect(row?.policyRefused).toBe(true)
 		expect(row?.commandExecutionDisposition).toBe("rejected_before_execution")
+
+		emitAlm05Observation({
+			arm: "R",
+			key: "Q01",
+			facts: {
+				executorStarts: String(execute.mock.calls.length),
+				policyRefused: row?.policyRefused === true ? "true" : "absent",
+				disposition: String(row?.commandExecutionDisposition),
+			},
+			metadata: { witness: "alm05c6.q01-real-host-decision.test.ts" },
+		})
 		// BIND the produced row to the shared artifact the REAL renderer witness
 		// consumes (timestamp normalization explicitly limited to `ts`).
 		const fixture = JSON.parse(

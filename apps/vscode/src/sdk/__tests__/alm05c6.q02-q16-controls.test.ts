@@ -15,6 +15,17 @@ import type { CoreSessionEvent } from "@cline/core"
 import type { AgentEvent, AgentModel, AgentModelEvent, AgentModelRequest, AgentTool } from "@cline/shared"
 import { describe, expect, it, vi } from "vitest"
 import { MessageTranslatorState, translateSessionEvent } from "../message-translator"
+import { emitAlm05Observation } from "./alm05.observations.emitter"
+
+/** ACTUAL observed token for the trusted-refusal marker on the translated row. */
+function policyRefusedToken(row: Record<string, unknown> | undefined): string {
+	return row?.policyRefused === undefined ? "absent" : String(row.policyRefused)
+}
+
+/** ACTUAL observed token for the adapter's terminal typed-refusal carrier. */
+function policyRefusalToken(end: { policyRefusal?: unknown } | undefined): string {
+	return end?.policyRefusal === undefined ? "absent" : "present"
+}
 
 const ADAPTER_PATH = resolveNodePath(
 	__dirname,
@@ -130,6 +141,17 @@ describe("ACT-CLINEMM-ALM-05-C6 (W2a) / ordinary controls are never a trusted po
 		// The operator's refusal is NOT a host policy refusal.
 		expect(end?.policyRefusal).toBeUndefined()
 		expect(row?.policyRefused).not.toBe(true)
+
+		emitAlm05Observation({
+			arm: "R",
+			key: "Q02",
+			facts: {
+				executorStarts: String(execute.mock.calls.length),
+				policyRefused: policyRefusedToken(row),
+				disposition: String(disposition),
+			},
+			metadata: { witness: "alm05c6.q02-q16-controls.test.ts" },
+		})
 	})
 
 	it("Q03: a real attempted transient failure executed and carries no policy marker", async () => {
@@ -143,6 +165,17 @@ describe("ACT-CLINEMM-ALM-05-C6 (W2a) / ordinary controls are never a trusted po
 		expect(disposition).toBe("executed")
 		expect(end?.policyRefusal).toBeUndefined()
 		expect(row?.policyRefused).not.toBe(true)
+
+		emitAlm05Observation({
+			arm: "R",
+			key: "Q03",
+			facts: {
+				executorStarts: String(execute.mock.calls.length),
+				policyRefused: policyRefusedToken(row),
+				disposition: String(disposition),
+			},
+			metadata: { witness: "alm05c6.q02-q16-controls.test.ts" },
+		})
 	})
 
 	it("Q03b: a real cancellation during the approval await is not reclassified as a policy refusal", async () => {
@@ -155,6 +188,16 @@ describe("ACT-CLINEMM-ALM-05-C6 (W2a) / ordinary controls are never a trusted po
 		expect(execute).not.toHaveBeenCalled()
 		expect(end?.policyRefusal).toBeUndefined()
 		expect(row?.policyRefused).not.toBe(true)
+
+		emitAlm05Observation({
+			arm: "R",
+			key: "Q03b",
+			facts: {
+				executorStarts: String(execute.mock.calls.length),
+				policyRefused: policyRefusedToken(row),
+			},
+			metadata: { witness: "alm05c6.q02-q16-controls.test.ts" },
+		})
 	})
 
 	it("Q14: an unknown host-DENY reason mints no typed carrier while denial text stays neutral", async () => {
@@ -169,6 +212,16 @@ describe("ACT-CLINEMM-ALM-05-C6 (W2a) / ordinary controls are never a trusted po
 		expect(disposition).toBe("rejected_before_execution")
 		expect(end?.policyRefusal).toBeUndefined()
 		expect(row?.policyRefused).not.toBe(true)
+
+		emitAlm05Observation({
+			arm: "R",
+			key: "Q14",
+			facts: {
+				policyRefusal: policyRefusalToken(end),
+				disposition: String(disposition),
+			},
+			metadata: { witness: "alm05c6.q02-q16-controls.test.ts" },
+		})
 	})
 
 	it("Q16: a legacy text-compatible non-host-deny cannot mint a refusal", async () => {
@@ -178,5 +231,12 @@ describe("ACT-CLINEMM-ALM-05-C6 (W2a) / ordinary controls are never a trusted po
 		expect(execute).not.toHaveBeenCalled()
 		expect(end?.policyRefusal).toBeUndefined()
 		expect(row?.policyRefused).not.toBe(true)
+
+		emitAlm05Observation({
+			arm: "R",
+			key: "Q16",
+			facts: { policyRefusal: policyRefusalToken(end) },
+			metadata: { witness: "alm05c6.q02-q16-controls.test.ts" },
+		})
 	})
 })
