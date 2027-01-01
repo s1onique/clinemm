@@ -34,6 +34,12 @@ import { execFileSync } from "node:child_process"
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import {
+	PAUSE_INTEGRITY_FAULT_LABELS,
+	PAUSE_RECONNAISSANCE_EXHAUSTED_LABEL,
+	pauseReasonPresentation,
+} from "../../../apps/vscode/src/shared/pause-reason.ts"
+import { selectSelectedPauseReason } from "../../../apps/vscode/webview-ui/src/components/chat/pause-reason-selection.ts"
 import { RUNTIME_INTERRUPTION_WRITER } from "../../../apps/vscode/src/shared/pause-reason.ts"
 import { MessageIdMinter } from "../../../apps/vscode/src/sdk/message-id-minter.ts"
 import {
@@ -503,7 +509,230 @@ function c6AdditiveGate(exp: CompiledExpectations): readonly C6Row[] {
 			"BOUNDED_READBACK",
 		)
 	}
+	// ── SELECTION / PUBLICATION IDENTITY (C4-04, C4-08..C4-17).
+	// A derived RELATION is only produced when the compiled oracle supplied the
+	// model fact it rests on, so a missing model fact yields PENDING, never a
+	// free pass.
+	const modelMatched = compiled("C6T_P5_MATCH")
+	const modelMismatch = compiled("C6T_P5_MISMATCH")
+	const matchedPreserves = modelMatched !== undefined && modelMatched.includes("Caused")
+	const mismatchIsFault = modelMismatch !== undefined && modelMismatch.includes("DiagnosisIntegrityFault")
+	const rel = (
+		id: string,
+		holds: boolean,
+		compiledFact: string,
+		observed: string,
+		observedSource: string,
+	): void => {
+		pushRaw(
+			id,
+			compiledFact === "" ? undefined : String(holds),
+			`MODEL_DERIVED_RELATION:${compiledFact}`,
+			observed,
+			observedSource,
+		)
+	}
+
+	const sel = w426 === undefined ? undefined : selectSelectedPauseReason(w426.state, { seq: w426.state.seq })
+	const mism =
+		w426 === undefined
+			? undefined
+			: selectSelectedPauseReason(w426.state, { seq: w426.state.seq + 1 })
+
+	// C4-04 — the committed occurrence correlates with the real run identity.
+	rel(
+		"C4-04-committed-occurrence-exact-w426",
+		w426 !== undefined && String(w426.state.pauseReason?.sourceOccurrence) === w426.runId,
+		matchedPreserves ? "C6T_P5_MATCH" : "",
+		String(w426 !== undefined && String(w426.state.pauseReason?.sourceOccurrence) === w426.runId),
+		"COMMITTED_PROJECTION",
+	)
+	// C4-08 — the selected publication IS the committed one (matching seq
+	// preserves the diagnosis, per the compiled P5 fact).
+	rel(
+		"C4-08-selected-is-committed",
+		sel !== undefined && w426 !== undefined && sel === w426.state.pauseReason,
+		matchedPreserves ? "C6T_P5_MATCH" : "",
+		String(sel !== undefined && w426 !== undefined && sel === w426.state.pauseReason),
+		"SELECTED_PROJECTION",
+	)
+	// C4-09 — the selected publication seq equals the committed seq.
+	rel(
+		"C4-09-selected-seq-is-commit",
+		w426 !== undefined && String(sel?.seq) === String(w426.state.seq),
+		matchedPreserves ? "C6T_P5_MATCH" : "",
+		String(w426 !== undefined && String(sel?.seq) === String(w426.state.seq)),
+		"SELECTED_PROJECTION",
+	)
+	// C4-10 — the selected detail is the EXACT compiled admitted token.
+	push(
+		"C4-10-selected-detail-exact",
+		"C6T_TOKEN_W426",
+		String(sel?.detail?.stopReasonCode),
+		"SELECTED_PROJECTION",
+	)
+	// C4-11 — the selected occurrence is the real run identity.
+	rel(
+		"C4-11-selected-occurrence-exact",
+		w426 !== undefined && String(sel?.sourceOccurrence) === w426.runId,
+		matchedPreserves ? "C6T_P5_MATCH" : "",
+		String(w426 !== undefined && String(sel?.sourceOccurrence) === w426.runId),
+		"SELECTED_PROJECTION",
+	)
+	// C4-12 — a WRONG publication selection renders the SPECIFIC typed fault
+	// the compiled model names (versioned tag -> presentation fault kind).
+	const compiledFaultTag = mismatchIsFault
+		? /PauseIntegrityFault\.(\w+)\)/.exec(modelMismatch ?? "")?.[1]
+		: undefined
+	const expectedFaultKindByModelTag: Record<string, string> = {
+		PublicationIdentityMismatch: "publication_identity_mismatch",
+		UnrecognizedProducerToken: "unrecognized_producer_token",
+	}
+	const expectedFaultKind =
+		compiledFaultTag === undefined ? undefined : expectedFaultKindByModelTag[compiledFaultTag]
+	pushRaw(
+		"C4-12-mismatch-fault-typed",
+		expectedFaultKind,
+		"MODEL_FAULT_TAG_TOTAL_MAP:C6T_P5_MISMATCH",
+		String((mism?.diagnosis as { fault?: string } | undefined)?.fault),
+		"SELECTED_PROJECTION",
+	)
+	// C4-13/14 — a mismatch borrows NO detail and NO occurrence (the compiled
+	// model's T_C4_5_SelectedCannotBorrow: the selection is a fault ONLY).
+	rel(
+		"C4-13-mismatch-no-borrowed-detail",
+		mism !== undefined && mism.detail?.stopReasonCode === undefined,
+		mismatchIsFault ? "C6T_P5_MISMATCH" : "",
+		String(mism !== undefined && mism.detail?.stopReasonCode === undefined),
+		"SELECTED_PROJECTION",
+	)
+	rel(
+		"C4-14-mismatch-no-borrowed-occurrence",
+		mism !== undefined && mism.sourceOccurrence === undefined,
+		mismatchIsFault ? "C6T_P5_MISMATCH" : "",
+		String(mism !== undefined && mism.sourceOccurrence === undefined),
+		"SELECTED_PROJECTION",
+	)
+	// C4-15 — the mismatch carries the SELECTED publication identity, not the
+	// committed one.
+	rel(
+		"C4-15-mismatch-seq-is-selected",
+		w426 !== undefined && String(mism?.seq) === String(w426.state.seq + 1),
+		mismatchIsFault ? "C6T_P5_MISMATCH" : "",
+		String(w426 !== undefined && String(mism?.seq) === String(w426.state.seq + 1)),
+		"SELECTED_PROJECTION",
+	)
+	// C4-16 — the real formatter's mismatch label is the representation of the
+	// compiled fault tag (never formatter output on both sides).
+	const expectedMismatchLabel =
+		expectedFaultKind === undefined
+			? undefined
+			: (PAUSE_INTEGRITY_FAULT_LABELS as Record<string, string>)[expectedFaultKind]
+	pushRaw(
+		"C4-16-mismatch-label",
+		expectedMismatchLabel,
+		"MODEL_FAULT_TAG_X_PAUSE_INTEGRITY_FAULT_LABELS:C6T_P5_MISMATCH",
+		pauseReasonPresentation(mism).label,
+		"PANEL_FORMATTER",
+	)
+	// C4-17 — a VALID diagnosis is not the generic fallback (compiled P5 shows
+	// the matching case is Caused, not a fault).
+	rel(
+		"C4-17-matched-label-not-generic",
+		pauseReasonPresentation(sel).label !== "Paused — reason unavailable",
+		matchedPreserves ? "C6T_P5_MATCH" : "",
+		String(pauseReasonPresentation(sel).label !== "Paused — reason unavailable"),
+		"PANEL_FORMATTER",
+	)
+	// C4-22 — a LOST raw value cannot lend a detail: the compiled loss read-back
+	// is a fault, so the committed detail must be absent.
+	const lossIsFault =
+		compiled("C6T_LOSS_READBACK")?.includes("DiagnosisIntegrityFault") ?? false
+	const elidedDrive =
+		tokenW426 === undefined ? undefined : c6Drive("runtime_hook", overlongOrFallback(tokenW426))
+	rel(
+		"C4-22-elided-no-detail",
+		elidedDrive !== undefined && elidedDrive.state.pauseReason?.detail?.stopReasonCode === undefined,
+		lossIsFault ? "C6T_LOSS_READBACK" : "",
+		String(
+			elidedDrive !== undefined &&
+				elidedDrive.state.pauseReason?.detail?.stopReasonCode === undefined,
+		),
+		"COMMITTED_PROJECTION",
+	)
+
+	// ── C4-23/24/25 — the UNCHANGED privacy boundary on the REAL recorder.
+	// The EXPECTED side is the representation the COMPILED model value names:
+	// ShortPassthrough keeps the value verbatim, Elided(n) renders
+	// `[STRING:n]`, Redacted renders the redaction marker. The real sanitizer
+	// payload is the OBSERVED side.
+	const rec = new ModelBehaviorTraceRecorder()
+	rec.setEnabled(true)
+	const boundary = rec.record(
+		"run_terminated",
+		{ sessionId: C6_SESSION, runId: "run_c6_boundary", modelRequestId: "req_c6_boundary" },
+		{
+			exactly64: "B".repeat(64),
+			exactly65: "C".repeat(65),
+			token: "sk-syntheticvalue0000000000",
+		},
+	)
+	const payload = (boundary?.payload ?? {}) as Record<string, unknown>
+	const model64 = compiled("C6T_BOUNDARY_64")
+	const model65 = compiled("C6T_BOUNDARY_65")
+	const modelForbidden = compiled("C6T_FORBIDDEN")
+	const expected64 =
+		model64 === undefined
+			? undefined
+			: model64.includes("ShortPassthrough")
+				? "B".repeat(64)
+				: (() => {
+						const m = /Elided\((\d+)\)/.exec(model64)
+						return m === null ? undefined : `[STRING:${m[1]}]`
+					})()
+	const expected65 =
+		model65 === undefined
+			? undefined
+			: (() => {
+					const m = /Elided\((\d+)\)/.exec(model65)
+					return m === null ? (model65.includes("Redacted") ? "[REDACTED_BY_TRACE_SCHEMA]" : undefined) : `[STRING:${m[1]}]`
+				})()
+	const expectedForbidden =
+		modelForbidden === undefined
+			? undefined
+			: modelForbidden.includes("Redacted")
+				? "[REDACTED_BY_TRACE_SCHEMA]"
+				: undefined
+	pushRaw(
+		"C4-23-boundary-64-survives",
+		expected64,
+		"MODEL_REPRESENTATION:C6T_BOUNDARY_64",
+		String(payload.exactly64),
+		"SANITIZER",
+	)
+	pushRaw(
+		"C4-24-boundary-65-elides",
+		expected65,
+		"MODEL_REPRESENTATION:C6T_BOUNDARY_65",
+		String(payload.exactly65),
+		"SANITIZER",
+	)
+	pushRaw(
+		"C4-25-forbidden-key-redacted",
+		expectedForbidden,
+		"MODEL_REPRESENTATION:C6T_FORBIDDEN",
+		String(payload.token),
+		"SANITIZER",
+	)
 	return rows
+}
+
+/**
+ * The NON-member input used for the elision drive. It is the compiled admitted
+ * token plus a genuine suffix — a REAL measured input length, not a literal.
+ */
+function overlongOrFallback(token: string): string {
+	return `${token}${OVERLONG_NON_MEMBER_EXTRA}`
 }
 
 function main(): void {
