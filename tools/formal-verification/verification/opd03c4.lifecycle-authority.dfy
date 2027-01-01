@@ -462,4 +462,98 @@ module OPD03C4LifecycleAuthority {
   {
   }
 
+  // ==================================================================
+  // I03 — THE PRODUCTION INPUT CONTRACT: PROVENANCE -> DIAGNOSIS
+  // ==================================================================
+  //
+  // The production bridge does NOT receive a ready-made Diagnosis: it
+  // receives the committed applied-stop PROVENANCE of an occurrence and the
+  // accepted occurrence identity, and the kernel DERIVES the diagnosis. This
+  // section models that derivation so the model's input space matches the
+  // production contract instead of assuming the diagnosis.
+
+  ghost predicate IsAppliedDiagnosis(d: Diagnosis)
+  {
+    match d
+    case Applied(_) => true
+    case _ => false
+  }
+
+  // The provenance of the terminal stop as committed by the producing
+  // boundary. A merely REQUESTED stop is its own provenance and is NEVER an
+  // applied committed terminal (I03).
+  datatype Provenance =
+    | PRequestedOnly
+    | PAppliedCommitted(occurrence: nat)
+    | PMissing
+    | PAmbiguous
+
+  datatype KernelRequest = KernelRequest(
+    acceptedOccurrence: nat,
+    provenance: Provenance
+  )
+
+  function DeriveDiagnosis(r: KernelRequest): Diagnosis
+  {
+    match r.provenance
+    case PRequestedOnly => MissingExpectedOccurrence
+    case PAppliedCommitted(occ) =>
+      if occ == r.acceptedOccurrence then Applied(occ) else NoMatchingAppliedTerminal
+    case PMissing => MissingExpectedOccurrence
+    case PAmbiguous => AmbiguousAppliedTerminal
+  }
+
+  // A REQUESTED-ONLY stop never establishes an applied terminal, so it can
+  // never reach a terminal claim (E03).
+  lemma RequestedOnlyNeverEstablishesAppliedStop(r: KernelRequest, h: HostFacts, t: Trace)
+    requires r.provenance == PRequestedOnly
+    ensures !IsAppliedDiagnosis(DeriveDiagnosis(r))
+    ensures !IsTerminalEffect(DecideWithTrace(DeriveDiagnosis(r), h, t))
+  {
+  }
+
+  // A committed applied stop for a DIFFERENT occurrence never counts for the
+  // accepted one (I03/I05 — foreign attribution).
+  lemma ForeignProvenanceNeverEstablishesAppliedStop(
+    occ: nat,
+    r: KernelRequest,
+    h: HostFacts,
+    t: Trace
+  )
+    requires r.provenance == PAppliedCommitted(occ)
+    requires occ != r.acceptedOccurrence
+    ensures DeriveDiagnosis(r) == NoMatchingAppliedTerminal
+    ensures !IsAppliedDiagnosis(DeriveDiagnosis(r))
+    ensures !IsTerminalEffect(DecideWithTrace(DeriveDiagnosis(r), h, t))
+  {
+  }
+
+  // Only a committed applied stop for the ACCEPTED occurrence establishes the
+  // applied fact.
+  lemma MatchingAppliedProvenanceEstablishesAppliedStop(r: KernelRequest)
+    requires r.provenance == PAppliedCommitted(r.acceptedOccurrence)
+    ensures DeriveDiagnosis(r) == Applied(r.acceptedOccurrence)
+    ensures IsAppliedDiagnosis(DeriveDiagnosis(r))
+  {
+  }
+
+  // Missing and ambiguous provenance are faults: neither can reach a terminal
+  // claim nor an actionable pause without independent operator authority.
+  lemma MissingOrAmbiguousProvenanceIsAFault(r: KernelRequest)
+    requires r.provenance == PMissing || r.provenance == PAmbiguous
+    ensures IsFault(DeriveDiagnosis(r))
+    ensures !IsAppliedDiagnosis(DeriveDiagnosis(r))
+  {
+  }
+
+  // The derived diagnosis of ANY provenance is total and lands in the closed
+  // Diagnosis vocabulary — there is no fourth outcome and no default-success.
+  lemma DerivationIsClosedAndTotal(r: KernelRequest)
+    ensures DeriveDiagnosis(r) == MissingExpectedOccurrence
+         || DeriveDiagnosis(r) == NoMatchingAppliedTerminal
+         || DeriveDiagnosis(r) == AmbiguousAppliedTerminal
+         || (exists occ :: DeriveDiagnosis(r) == Applied(occ))
+  {
+  }
+
 } // module
