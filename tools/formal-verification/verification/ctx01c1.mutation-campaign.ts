@@ -18,7 +18,7 @@
 //   ~/.bun/bin/bun tools/formal-verification/verification/ctx01c1.mutation-campaign.ts <out.json>
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = "tools/formal-verification";
