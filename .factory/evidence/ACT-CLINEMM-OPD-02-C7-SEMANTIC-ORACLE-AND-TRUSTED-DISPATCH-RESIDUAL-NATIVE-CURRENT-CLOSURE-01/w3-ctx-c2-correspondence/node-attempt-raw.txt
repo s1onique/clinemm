@@ -1,0 +1,31 @@
+clinemm formal-verification shell
+  dafny: /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny (4.11.0)
+  z3   : /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3 (Z3 version 4.16.0 - 64 bit)
+  node : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node (v22.22.3)
+  npm  : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/npm (10.9.8)
++ cd tools/formal-verification/verification
++ dafny build --target:js ctx01c2.correspondence-harness.dfy --output /tmp/c7-clinemm/w3-ctx-c2/ctx02oracle
+
+Dafny program verifier finished with 6 verified, 0 errors
++ echo build_exit=0
+build_exit=0
++ cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
++ NODE_PATH=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/node_modules/.bun/bignumber.js@9.3.1/node_modules
++ node tools/formal-verification/verification/ctx01c2.correspondence.ts /tmp/c7-clinemm/w3-ctx-c2/ctx02oracle.js
+node:path:1272
+      validateString(path, `paths[${i}]`);
+      ^
+
+TypeError [ERR_INVALID_ARG_TYPE]: The "paths[0]" argument must be of type string. Received undefined
+[90m    at resolve (node:path:1272:7)[39m
+    at [90mfile:///Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/[39mtools/formal-verification/verification/ctx01c2.correspondence.ts:93:36
+[90m    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)[39m
+[90m    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)[39m
+[90m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)[39m {
+  code: [32m'ERR_INVALID_ARG_TYPE'[39m
+}
+
+Node.js v22.22.3
++ echo correspondence_exit=1
+correspondence_exit=1
+job_done=0
