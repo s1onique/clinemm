@@ -598,4 +598,87 @@ describe("ACT-CLINEMM-OPD-03-C6 predecessor overlap — the 30 production rows a
 		// The agreement check would reject it: the tokens differ.
 		expect(forged.effect === p.agreementToken).toBe(false)
 	})
+
+	// ==================================================================
+	// C6 SUCCESSOR ORACLE — the B0 residual, closed in the MODEL.
+	// ==================================================================
+	// The C4 model was CAUSE-BLIND: `TerminalOutcomeFor(h)` produced
+	// Blocked(0) for every applied dead end, so the exhausted bounded-recovery
+	// latch (production: publish_terminal:internal_execution_error) could not
+	// correspond. The C6 successor adds AppliedCause and makes the outcome
+	// cause-sensitive. Both rosters are frozen compiled-model output: the C4
+	// 78 rows stay byte-exact history, the C6 102 rows are the successor.
+	const SUCCESSOR_ROWS_PATH = resolveNodePath(
+		__dirname,
+		"../../../../../tools/formal-verification/verification/opd03c6.oracle-rows.txt",
+	)
+
+	// The DOCUMENTED token correspondence between the model's own outcome
+	// vocabulary and the production effect vocabulary. This is a NAMING
+	// table only — it never asserts a decision, and every entry maps one
+	// model token to one production token.
+	const MODEL_OUTCOME_TO_PRODUCTION: Readonly<Record<string, string>> = {
+		"publish_terminal:failed": "publish_terminal:internal_execution_error",
+		"publish_terminal:blocked": "publish_terminal:blocked",
+		"publish_terminal:partially_delivered": "publish_terminal:partially_delivered",
+	}
+
+	it("SUCCESSOR — the 102-row cause-axis roster is well-formed and cause-qualified", () => {
+		const rows = parseRows(readFileSync(SUCCESSOR_ROWS_PATH, "utf8"))
+		expect(rows.length).toBe(102)
+		expect(rows.filter((r) => r.block === "A").length).toBe(60)
+		expect(rows.filter((r) => r.block === "B").length).toBe(42)
+		const keys = rows.map((r) => `${r.inputTag}||${r.factsTag}`)
+		expect(new Set(keys).size).toBe(keys.length)
+		// The applied cause axis is really present: both causes on the
+		// accepted occurrence, in block A.
+		expect(keys.some((k) => k.startsWith("diagnosis:applied:accepted:hold||"))).toBe(true)
+		expect(keys.some((k) => k.startsWith("diagnosis:applied:accepted:exhausted||"))).toBe(true)
+		// And the exhausted arm really publishes the failure outcome.
+		expect(rows.filter((r) => r.effect === "publish_terminal:failed").length).toBeGreaterThan(0)
+	})
+
+	it("SUCCESSOR — the B0 row now CORRESPONDS: exhausted applied dead end publishes the failure", () => {
+		const B0_FACTS = "occ=accepted|owner=idle|held=no|recon=spent|operatorPause=no|delivery=no"
+		const successor = parseRows(readFileSync(SUCCESSOR_ROWS_PATH, "utf8"))
+		const c4 = parseOracleRows()
+
+		// The successor row for the exhausted applied dead end under B0's
+		// exact host facts.
+		const succRow = successor.find((r) => r.inputTag === "diagnosis:applied:accepted:exhausted" && r.factsTag === B0_FACTS)
+		expect(succRow).toBeDefined()
+		expect(succRow!.effect).toBe("publish_terminal:failed")
+
+		// The SAME facts under the completion-hold cause still yield blocked —
+		// the two applied causes are genuinely distinguished by the model.
+		const holdRow = successor.find((r) => r.inputTag === "diagnosis:applied:accepted:hold" && r.factsTag === B0_FACTS)
+		expect(holdRow).toBeDefined()
+		expect(holdRow!.effect).toBe("publish_terminal:blocked")
+		expect(succRow!.effect).not.toBe(holdRow!.effect)
+
+		// THE C4 MODEL COULD NOT EXPRESS THIS: under the same facts its
+		// (cause-blind) applied row published blocked — which is exactly the
+		// divergence I reported. Its row is preserved, not rewritten.
+		const c4Row = c4.find((r) => r.inputTag === "diagnosis:applied:accepted" && r.factsTag === B0_FACTS)
+		expect(c4Row).toBeDefined()
+		expect(c4Row!.effect).toBe("publish_terminal:blocked")
+		expect(c4Row!.effect).not.toBe(succRow!.effect)
+
+		// PRODUCTION'S B0 EXPECTATION, read from the predecessor row itself
+		// (not retyped here): it publishes internal_execution_error.
+		const b0 = PREDECESSOR.find((p) => p.row.id === "B0-exhausted-no-held")
+		expect(b0).toBeDefined()
+		expect(b0!.row.expect.effect).toBe("publish_terminal:internal_execution_error")
+
+		// AND THE CORRESPONDENCE HOLDS through the documented naming table:
+		// the model's failure outcome IS production's internal_execution_error.
+		expect(MODEL_OUTCOME_TO_PRODUCTION[succRow!.effect]).toBe(b0!.row.expect.effect)
+
+		// ADVERSARIAL CONTROL: the naming table is closed — an unknown model
+		// token has no production counterpart and cannot be silently accepted.
+		expect(MODEL_OUTCOME_TO_PRODUCTION["publish_terminal:completed"]).toBeUndefined()
+		// A success token is not mapped, so a success can never be smuggled
+		// through the correspondence.
+		expect(Object.values(MODEL_OUTCOME_TO_PRODUCTION)).not.toContain("publish_terminal:succeeded")
+	})
 })
