@@ -99,6 +99,31 @@ export const ALM05_SOURCE_CLOSURE: readonly Alm05SourceClosureEntry[] = [
 	{ path: "tools/formal-verification/status/alm05.correspondence.validator.test.ts", role: "correspondence-controls:validator" },
 	{ path: "tools/formal-verification/status/alm05.composed.receipt.test.ts", role: "receipt-controls" },
 	{ path: "tools/formal-verification/status/alm05.composed.collector.test.ts", role: "receipt-collector-controls" },
+
+	// ---- C10/R1 — the C9 omissions: the ACTUAL campaign execution children -----
+	{ path: "tools/formal-verification/verification/alm05.composed.driver.ts", role: "campaign-driver" },
+	{ path: "tools/formal-verification/verification/alm05.mutation.roster.ts", role: "mutant-roster-runner" },
+	{ path: "tools/formal-verification/verification/alm05.oracle.runner.ts", role: "oracle-runner" },
+	{ path: "tools/formal-verification/verification/alm05.adverse.controls.ts", role: "adverse-control-runner" },
+	{ path: "tools/formal-verification/verification/alm05.model.summary.ts", role: "model-verify-audit-summary" },
+	{ path: "tools/formal-verification/verification/alm05.correspondence.witness.ts", role: "correspondence-witness-child" },
+	{ path: "tools/formal-verification/status/alm05.composed.content.ts", role: "receipt-content-validator" },
+	{ path: "tools/formal-verification/verification/alm05.composed.driver.test.ts", role: "driver-controls" },
+	{ path: "tools/formal-verification/status/alm05.composed.content.test.ts", role: "content-controls" },
+	{ path: "tools/formal-verification/status/alm05.source.closure.test.ts", role: "closure-controls" },
+
+	// ---- C10/R1 — remaining registered ALM-05 receiving/renderer witnesses -----
+	{ path: "apps/vscode/src/sdk/__tests__/alm05c9.q08-replay-lifecycle.test.ts", role: "receiving-witness:c9-q08-lifecycle" },
+	{ path: "apps/vscode/src/sdk/__tests__/alm05c4.trust-recovery-witnesses.test.ts", role: "receiving-witness:c4-trust-recovery" },
+	{ path: "apps/vscode/src/sdk/__tests__/alm05c4.q15-command-route.red-witness.ts", role: "red-witness:c4-q15-command-route" },
+	{ path: "apps/vscode/src/sdk/__tests__/alm05c6.q08-q09-replay.probe.ts", role: "red-witness:c6-q08-q09-replay" },
+	{ path: "apps/vscode/webview-ui/src/components/chat/__tests__/alm05c3.policy-refused-presentation.test.tsx", role: "renderer-witness:c3-presentation" },
+	{ path: "apps/vscode/webview-ui/src/components/chat/__tests__/alm05c4.renderer-expansion-conservation.test.tsx", role: "renderer-witness:c4-expansion-conservation" },
+	{ path: "apps/vscode/webview-ui/src/components/chat/__tests__/alm05c5.command-row-policy-refusal.test.tsx", role: "renderer-witness:c5-command-row" },
+	{ path: "apps/vscode/webview-ui/src/components/chat/__tests__/alm05c5.translated-refused-command-row.json", role: "renderer-fixture:c5-translated-row" },
+	{ path: "apps/vscode/webview-ui/src/components/chat/__tests__/alm05c6.genuine-host-decision-refused-row.json", role: "renderer-fixture:c6-genuine-row" },
+	{ path: "apps/vscode/webview-ui/src/components/chat/__tests__/alm05c6.genuine-host-decision-renderer.test.tsx", role: "renderer-witness:c6-genuine-renderer" },
+	{ path: "sdk/packages/agents/src/alm05.policy-refusal.test.ts", role: "shared-runtime-witness:policy-refusal" },
 ] as const
 
 /** The canonical closure paths, in order. */

@@ -60,6 +60,31 @@ const PREVIOUSLY_OMITTED = [
 	"apps/vscode/src/sdk/__tests__/alm05.observations.emitter.ts",
 ] as const
 
+/** C10/R1 — the load-bearing inputs the C9 closure still omitted (VERIFIED to exist). */
+const C10_ADDED = [
+	"tools/formal-verification/verification/alm05.composed.driver.ts",
+	"tools/formal-verification/verification/alm05.mutation.roster.ts",
+	"tools/formal-verification/verification/alm05.oracle.runner.ts",
+	"tools/formal-verification/verification/alm05.adverse.controls.ts",
+	"tools/formal-verification/verification/alm05.model.summary.ts",
+	"tools/formal-verification/verification/alm05.correspondence.witness.ts",
+	"tools/formal-verification/status/alm05.composed.content.ts",
+	"tools/formal-verification/verification/alm05.composed.driver.test.ts",
+	"tools/formal-verification/status/alm05.composed.content.test.ts",
+	"tools/formal-verification/status/alm05.source.closure.test.ts",
+	"apps/vscode/src/sdk/__tests__/alm05c9.q08-replay-lifecycle.test.ts",
+	"apps/vscode/webview-ui/src/components/chat/__tests__/alm05c3.policy-refused-presentation.test.tsx",
+	"apps/vscode/webview-ui/src/components/chat/__tests__/alm05c4.renderer-expansion-conservation.test.tsx",
+	"apps/vscode/webview-ui/src/components/chat/__tests__/alm05c5.command-row-policy-refusal.test.tsx",
+	"apps/vscode/webview-ui/src/components/chat/__tests__/alm05c6.genuine-host-decision-renderer.test.tsx",
+	"apps/vscode/webview-ui/src/components/chat/__tests__/alm05c5.translated-refused-command-row.json",
+	"apps/vscode/webview-ui/src/components/chat/__tests__/alm05c6.genuine-host-decision-refused-row.json",
+	"sdk/packages/agents/src/alm05.policy-refusal.test.ts",
+	"apps/vscode/src/sdk/__tests__/alm05c4.trust-recovery-witnesses.test.ts",
+	"apps/vscode/src/sdk/__tests__/alm05c4.q15-command-route.red-witness.ts",
+	"apps/vscode/src/sdk/__tests__/alm05c6.q08-q09-replay.probe.ts",
+] as const
+
 describe("ALM-05 C9 W4/R3 — canonical closure and roster consistency", () => {
 	it("both rosters derive from the ONE canonical closure (no inconsistent digests)", () => {
 		expect(ALM05_COMPOSED_SOURCE_INPUTS.map((entry) => entry.path)).toEqual([...ALM05_SOURCE_CLOSURE_PATHS])
@@ -79,11 +104,23 @@ describe("ALM-05 C9 W4/R3 — canonical closure and roster consistency", () => {
 		for (const entry of ALM05_SOURCE_CLOSURE) {
 			expect(entry.role.length).toBeGreaterThan(0)
 		}
-		expect(ALM05_SOURCE_CLOSURE_PATHS.length).toBe(55)
+		// C10/R1: the closure now spans the ACTUAL campaign execution children
+		// (driver, mutation roster, oracle runner, adverse controls, model
+		// summary, correspondence witness, content validator) and the remaining
+		// registered ALM-05 receiving/renderer witnesses — 21 further load-bearing
+		// paths beyond the C9 closure of 55.
+		expect(ALM05_SOURCE_CLOSURE_PATHS.length).toBe(76)
 		expect(ALM05_C8_COMPOSED_ROSTER_PATHS.length).toBe(35)
 		expect(ALM05_C8_CORRESPONDENCE_ROSTER_PATHS.length).toBe(6)
-		expect(alm05AddedSinceC8ComposedRoster().length).toBe(20)
-		expect(alm05AddedSinceC8CorrespondenceRoster().length).toBe(49)
+		expect(alm05AddedSinceC8ComposedRoster().length).toBe(41)
+		expect(alm05AddedSinceC8CorrespondenceRoster().length).toBe(70)
+	})
+
+	it("every C10-added load-bearing input is present exactly once", () => {
+		const closure = ALM05_SOURCE_CLOSURE_PATHS
+		for (const path of C10_ADDED) {
+			expect(closure.filter((p) => p === path).length).toBe(1)
+		}
 	})
 
 	it("no C8 roster path was dropped (superset, not a relabelled subset)", () => {
@@ -142,5 +179,35 @@ describe("ALM-05 C9 W4/R3 — omitted-input drift discrimination (per-path, inde
 		const shuffled: Record<string, string> = {}
 		for (const path of [...ALM05_SOURCE_CLOSURE_PATHS].reverse()) shuffled[path] = baseline[path]!
 		expect(alm05ClosureFingerprint(shuffled)).toBe(alm05ClosureFingerprint(baseline))
+	})
+})
+
+describe("ALM-05 C10 W1c — C10-added load-bearing input drift discrimination", () => {
+	for (const added of C10_ADDED) {
+		it(`drift on C10-added ${added} rejects the canonical closure, restore accepts`, () => {
+			const baseline = digestsFor(ALM05_SOURCE_CLOSURE_PATHS)
+			const baselineFingerprint = alm05ClosureFingerprint(baseline)
+			const drifted = digestsFor(ALM05_SOURCE_CLOSURE_PATHS, {
+				path: added,
+				text: `${readRepo(added)}\n/* c10-drift-control */\n`,
+			})
+			expect(alm05ClosureFingerprint(drifted)).not.toBe(baselineFingerprint)
+			const changed = ALM05_SOURCE_CLOSURE_PATHS.filter((p) => drifted[p] !== baseline[p])
+			expect(changed).toEqual([added])
+			const restored = digestsFor(ALM05_SOURCE_CLOSURE_PATHS, {
+				path: added,
+				text: readRepo(added),
+			})
+			expect(alm05ClosureFingerprint(restored)).toBe(baselineFingerprint)
+		})
+	}
+
+	it("a MISSING C10-added load-bearing file is refused by the fingerprint", () => {
+		const baseline = digestsFor(ALM05_SOURCE_CLOSURE_PATHS)
+		for (const added of C10_ADDED) {
+			const partial = { ...baseline }
+			delete partial[added]
+			expect(alm05ClosureFingerprint(partial)).toBe(`MISSING_CLOSURE_MEMBER:${added}`)
+		}
 	})
 })
