@@ -35,9 +35,17 @@ import {
 	admitC2,
 	compareRowsC2,
 	invokeTrustedInvocation,
+	observeDetail as observeDetailC2,
 	parseOracleRowsC2,
 	postCompareReverify,
 } from "./opd02c2.compiled-correspondence.ts"
+import { observeDetailStrict, strictDetailQualifies } from "./opd02c4.strict-correspondence.ts"
+import {
+	ADDITIVE_ROSTER_C6,
+	FROZEN_ROSTER_SHA256_C6,
+	ROSTER_C6,
+	rosterDigestC6,
+} from "./opd02c6.frozen-roster.ts"
 import { execFileSync } from "node:child_process"
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -796,6 +804,90 @@ function conservedBaseline(): readonly string[] {
 	return failures
 }
 
+/**
+ * THE 19 C4 STRICT READBACK OBLIGATIONS, ROUTED THROUGH C6.
+ *
+ * Requires ACTUAL read-back for every detail-required row: `observeDetailStrict`
+ * must answer OBSERVED from BOUNDED_READBACK and `strictDetailQualifies` must
+ * accept it. Any refused row is a HARD FAILURE (RED) — it is never replaced by a
+ * classifier projection. The incumbent `observeDetail` is ALSO consulted, so a
+ * regression of the `CLASSIFIER_PROJECTION:` fallback fails the run.
+ *
+ * The roster is the re-transcribed frozen roster, bound to the frozen anchor by
+ * the digest assertion below: a transcription error REFUSES the run.
+ */
+function isDetailRequiredC6(row: (typeof ROSTER_C6)[number]): boolean {
+	if (row.writerId !== RT || row.evidence.state !== "unique") return false
+	const ev = row.evidence as {
+		terminalStatus?: string
+		terminalOutcome?: string
+		abortOrigin?: string
+		stopAuthority?: string
+		stopReason?: string
+	}
+	return (
+		ev.terminalStatus === "aborted" &&
+		ev.terminalOutcome === "applied" &&
+		ev.abortOrigin === "runtime_controlled_stop" &&
+		typeof ev.stopAuthority === "string" &&
+		typeof ev.stopReason === "string"
+	)
+}
+
+function strictGateC6(): readonly string[] {
+	const failures: string[] = []
+	const digest = rosterDigestC6()
+	line(`strict_roster_digest=${digest}`)
+	line(`strict_frozen_roster_digest=${FROZEN_ROSTER_SHA256_C6}`)
+	if (digest !== FROZEN_ROSTER_SHA256_C6) {
+		failures.push(`ROSTER_DIGEST_MISMATCH:${digest}!=${FROZEN_ROSTER_SHA256_C6}`)
+	}
+	line(`strict_roster_rows=${ROSTER_C6.length} strict_additive_rows=${ADDITIVE_ROSTER_C6.length}`)
+
+	let required = 0
+	let observed = 0
+	let refused = 0
+	let substituted = 0
+	const refusals: string[] = []
+	const substitutions: string[] = []
+
+	for (const row of ROSTER_C6) {
+		if (!isDetailRequiredC6(row)) continue
+		required += 1
+		const strict = observeDetailStrict(row as never)
+		const verdict = strictDetailQualifies(strict)
+		if (strict.status !== "OBSERVED") {
+			refused += 1
+			refusals.push(`${row.id}:${strict.refusal ?? "UNNAMED"}`)
+			failures.push(`STRICT_DETAIL_REFUSED:${row.id}:${strict.refusal ?? "UNNAMED"}`)
+		} else if (!verdict.ok) {
+			refused += 1
+			refusals.push(`${row.id}:${verdict.reason}`)
+			failures.push(`STRICT_DETAIL_NOT_QUALIFYING:${row.id}:${verdict.reason}`)
+		} else {
+			observed += 1
+		}
+		const incumbent = observeDetailC2(row as never)
+		if (incumbent.source.startsWith("CLASSIFIER_PROJECTION:")) {
+			substituted += 1
+			substitutions.push(`${row.id}:${incumbent.source}`)
+			failures.push(
+				`INCUMBENT_SUBSTITUTED_CLASSIFIER_FOR_REQUIRED_DETAIL:${row.id}:${incumbent.source}`,
+			)
+		}
+	}
+	line(
+		`strict_required=${required} observed=${observed} refused=${refused} substituted=${substituted}`,
+	)
+	for (const r of refusals) line(`strict_refusal=${r}`)
+	for (const s of substitutions) line(`incumbent_substitution=${s}`)
+	if (required !== 19) failures.push(`STRICT_REQUIRED:${required}!=19`)
+	if (observed !== 19) failures.push(`STRICT_OBSERVED:${observed}!=19`)
+	if (refused !== 0) failures.push(`STRICT_REFUSED:${refused}!=0`)
+	if (substituted !== 0) failures.push(`STRICT_SUBSTITUTED:${substituted}!=0`)
+	return failures
+}
+
 function main(): void {
 	const failures: string[] = []
 	line("# stage=C6-compiled-transport-expected-side")
@@ -834,6 +926,8 @@ function main(): void {
 		line("# stage=C6-conserved-frozen-baseline")
 		for (const f of conservedBaseline()) failures.push(f)
 	}
+	line("# stage=C6-strict-readback-obligations")
+	for (const f of strictGateC6()) failures.push(f)
 	line(`FAILURES=${failures.length}`)
 	for (const f of failures) console.error(`FAILURE ${f}`)
 	const allPass = failures.length === 0
