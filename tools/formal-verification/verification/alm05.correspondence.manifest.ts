@@ -21,6 +21,7 @@
  * C5-C8 witnesses establish. A key whose arm is not listed is NOT applicable
  * on that arm — a collected row for it is FOREIGN.
  */
+import { ALM05_SOURCE_CLOSURE_PATHS } from "./alm05.source.closure.ts"
 
 export const ALM05_CORRESPONDENCE_MANIFEST_SCHEMA = "ALM05_Q_CORRESPONDENCE_MANIFEST" as const
 export const ALM05_CORRESPONDENCE_MANIFEST_VERSION = "1.0.0" as const
@@ -487,12 +488,12 @@ export const ALM05_CORRESPONDENCE_KEYS: readonly Alm05CorrespondenceKeySpec[] = 
 	},
 ]
 
-/** Frozen source/qualification input roster identity (paths; digests bound at run time). */
-export const ALM05_CORRESPONDENCE_INPUT_ROSTER = [
-	"tools/formal-verification/verification/alm05.typed-policy-refusal.dfy",
-	"tools/formal-verification/verification/alm05.typed-policy-refusal.oracle.dfy",
-	"tools/formal-verification/verification/alm05.correspondence.manifest.ts",
-	"tools/formal-verification/verification/alm05.correspondence.collectors.ts",
-	"tools/formal-verification/status/alm05.correspondence.validator.ts",
-	"apps/vscode/elm/learn-decision-authority/src/Domain.elm",
-] as const
+/**
+ * Frozen source/qualification input roster identity (paths; digests bound at
+ * run time).
+ *
+ * C9/R3: derived from the ONE canonical closure (`alm05.source.closure.ts`), the
+ * same list the native composed roster uses, so the two rosters can never
+ * disagree and no observation is relabelled across a different digest.
+ */
+export const ALM05_CORRESPONDENCE_INPUT_ROSTER = ALM05_SOURCE_CLOSURE_PATHS

@@ -16,6 +16,7 @@
  */
 
 import { createHash } from "node:crypto";
+import { ALM05_SOURCE_CLOSURE } from "./alm05.source.closure.ts";
 
 /** Receipt schema identity (a schema, never a scope). */
 export const ALM05_COMPOSED_RECEIPT_SCHEMA = "ALM05_COMPOSED_PROOF_RECEIPT" as const;
@@ -88,43 +89,7 @@ export interface Alm05SourceInputSpec {
  * frozen corpus ledger; and the toolchain pin. Digest drift on ANY entry
  * refuses a stale receipt.
  */
-export const ALM05_COMPOSED_SOURCE_INPUTS: readonly Alm05SourceInputSpec[] = [
-	{ path: "tools/formal-verification/verification/alm05.typed-policy-refusal.dfy", role: "dafny-model:typed-policy-refusal" },
-	{ path: "tools/formal-verification/verification/alm05.typed-policy-refusal.oracle.dfy", role: "dafny-oracle:typed-policy-refusal" },
-	{ path: "tools/formal-verification/verification/alm05.composed.campaign.ts", role: "campaign-declaration" },
-	{ path: "tools/formal-verification/status/alm05.composed.receipt.ts", role: "receipt-parser" },
-	{ path: "tools/formal-verification/status/composed-proof-family.ts", role: "composed-family-dispatch" },
-	{ path: "tools/formal-verification/status/registrations.ts", role: "canonical-registration" },
-	{ path: "tools/formal-verification/status/selective-requalify.ts", role: "native-selector" },
-	{ path: "tools/formal-verification/flake.lock", role: "toolchain-pin" },
-	{ path: "apps/vscode/src/sdk/message-translator.ts", role: "receiving-settlement-owner" },
-	{ path: "apps/vscode/src/sdk/sdk-session-event-coordinator.ts", role: "receiving-coordinator" },
-	{ path: "apps/vscode/src/sdk/sdk-message-coordinator.ts", role: "message-coordinator" },
-	{ path: "apps/vscode/src/sdk/message-id-minter.ts", role: "identity-minter" },
-	{ path: "apps/vscode/elm/learn-decision-authority/vendor/learn-decision-authority.js", role: "elm-compiled-asset" },
-	{ path: "apps/vscode/elm/learn-decision-authority/vendor/learn-decision-authority.js.sha256", role: "elm-asset-checksum" },
-	{ path: "apps/vscode/elm/learn-decision-authority/src/Domain.elm", role: "elm-source:domain" },
-	{ path: "apps/vscode/elm/learn-decision-authority/src/Policy.elm", role: "elm-source:policy" },
-	{ path: "apps/vscode/elm/learn-decision-authority/src/Codec.elm", role: "elm-source:codec" },
-	{ path: "apps/vscode/elm/learn-decision-authority/src/Main.elm", role: "elm-source:main" },
-	{ path: "sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts", role: "shared-runtime-event-adapter" },
-	{ path: ".factory/evidence/ACT-CLINEMM-AA-05-34-TASK-ADMISSION-AND-PREREQUISITE-FRICTION-REDUCTION-01/w0/workload-ledger.json", role: "frozen-corpus" },
-	{ path: "apps/vscode/src/sdk/__tests__/alm05c8.q08-replay-idempotence.test.ts", role: "receiving-witness:c8-q08" },
-	{ path: "apps/vscode/src/sdk/__tests__/alm05c7.q08-terminal-replay-receiving.test.ts", role: "receiving-witness:c7-q08" },
-	{ path: "apps/vscode/src/sdk/__tests__/alm05c7.q06-mixed-batch-dispatch.test.ts", role: "receiving-witness:c7-q06" },
-	{ path: "apps/vscode/src/sdk/__tests__/alm05c7.q07-q11-recovery-controlplane.test.ts", role: "receiving-witness:c7-q07-q11" },
-	{ path: "apps/vscode/src/sdk/__tests__/alm05c6.q01-real-host-decision.test.ts", role: "receiving-witness:c6-q01" },
-	{ path: "apps/vscode/src/sdk/__tests__/alm05c6.q02-q16-controls.test.ts", role: "receiving-witness:c6-q02-q16" },
-	{ path: "apps/vscode/src/sdk/__tests__/alm05c6.q04-executed-untrusted-envelope.test.ts", role: "receiving-witness:c6-q04" },
-	{ path: "apps/vscode/src/sdk/__tests__/alm05c6.q05-q13-authority-freshness.test.ts", role: "receiving-witness:c6-q05-q13" },
-	{ path: "apps/vscode/src/sdk/__tests__/alm05c6.q13-admission-guard-aba.test.ts", role: "receiving-witness:c6-q13-aba" },
-	{ path: "apps/vscode/src/sdk/__tests__/alm05c6.q13-held-learn-off.test.ts", role: "receiving-witness:c6-q13-held" },
-	{ path: "apps/vscode/src/sdk/__tests__/alm05c6.q13-stale-receiving.test.ts", role: "receiving-witness:c6-q13-stale" },
-	{ path: "apps/vscode/src/sdk/__tests__/alm05c5.authority-vocabulary.test.ts", role: "receiving-witness:c5-vocabulary" },
-	{ path: "apps/vscode/src/sdk/__tests__/alm05c5.command-refusal-presentation.test.ts", role: "receiving-witness:c5-presentation" },
-	{ path: "apps/vscode/src/sdk/__tests__/alm05c5.q15-full-composition.test.ts", role: "receiving-witness:c5-q15-full" },
-	{ path: "apps/vscode/src/sdk/__tests__/alm05c5.q15-host-gate-composition.test.ts", role: "receiving-witness:c5-q15-host-gate" },
-] as const;
+export const ALM05_COMPOSED_SOURCE_INPUTS: readonly Alm05SourceInputSpec[] = ALM05_SOURCE_CLOSURE;
 
 export const ALM05_ROSTER_PATHS: readonly string[] = ALM05_COMPOSED_SOURCE_INPUTS.map(
 	(s) => s.path,
