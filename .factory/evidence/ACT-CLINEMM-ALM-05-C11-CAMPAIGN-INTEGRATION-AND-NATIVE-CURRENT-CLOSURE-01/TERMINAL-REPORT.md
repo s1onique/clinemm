@@ -166,9 +166,15 @@ Not started in this session — each remains an unsettled mandatory ledger child
 | `c11-correspondence` (W5) | unreached | no joined D/E/R/V/T run; **0 of 36 cells validated** in C11 |
 | `c11-native-current` (W6) | unreached | no native campaign, no accepted receipt, no index entry, no `CURRENT` |
 | `c11-seal` (W7) | unreached | no seal; this file is a PARTIAL/D2 account |
-| `repository-hygiene` | unreached | host-issued executable verification not obtained |
-| `extension-typecheck` | unreached | host-issued executable verification not obtained |
+| `repository-hygiene` | **HOST VERIFIED** | local exits 0 (`repository-root hygiene gate PASS: 33702 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths`); host receipt `executable-evidence:cmd_mydktupp7cyf4920`, verdict `verified`, cause `executed_check` |
+| `extension-typecheck` | **HOST VERIFIED** | local exits 0 (`bun run --cwd apps/vscode check-types` — protos, `tsc --noEmit`, compat, webview all 0); tracked tree still 0 porcelain lines afterwards; host receipt `executable-evidence:cmd_mydkw8m1u52okhsf`, verdict `verified`, cause `executed_check` |
 | `root` | UNATTESTED | D1 conjunction not met |
+
+Both canonical host gates are therefore **verified on the committed subject**
+`472295842b2673293d4f31f91bdbc907cfaf76f8` (tree `ec1f0a99d628c255f953ca001a4e664dd0a6b688`),
+but they are the **only** D1 preconditions satisfied beyond custody and the
+evidence account — the qualification items above remain outstanding, so the D1
+conjunction still fails and no seal is claimed.
 
 `c11-custody` is the **only** settled item. `c11-campaign-producer` is **blocked**
 (exact premises recorded in the ledger).
