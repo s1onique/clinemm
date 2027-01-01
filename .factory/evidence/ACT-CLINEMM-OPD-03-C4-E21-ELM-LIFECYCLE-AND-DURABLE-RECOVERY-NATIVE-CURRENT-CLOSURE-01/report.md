@@ -747,3 +747,59 @@ because the FORMAL and NATIVE predicates in A.6 are unmet. No root attestation.
 No `CURRENT` claim. `PUSH=NONE`.
 
 
+
+## A.8 FORMAL progress in this pass (partial — obligation NOT discharged)
+
+Toolchain bound by execution: `dafny 4.11.0` at `/run/current-system/sw/bin/dafny`
+(bundled solver; `z3` is NOT on PATH — `which z3` fails), `elm` at
+`/run/current-system/sw/bin/elm`, bun `1.4.4`, node `v26.0.0`. Decisive
+pre-check: the incumbent `opd02.pause-authority.dfy` verified green (47
+verified, 0 errors), proving the verifier works in this environment despite z3
+being absent from PATH.
+
+No OPD-03 model existed. A NEW versioned model was authored at the incumbent
+location: `tools/formal-verification/verification/opd03c4.lifecycle-authority.dfy`
+(module `OPD03C4LifecycleAuthority`), then extended.
+
+| Gate | Command | Observed |
+| --- | --- | --- |
+| verify (v1, 286 lines) | `dafny verify …/opd03c4.lifecycle-authority.dfy` | exit 0 — 17 verified, 0 errors |
+| audit (v1) | `dafny audit …` | 0 findings |
+| verify (v2, 464 lines) | `dafny verify …` | exit 0 — **32 verified, 0 errors** |
+| audit (v2) | `dafny audit …` | **0 findings** (no unsound escapes) |
+
+Commits: `58d10b2b1` (model v1, file SHA-256
+`da1fcc6a471eef165e359588675e4db210034c6abe7a58952818f58a2f24e31d`) and
+`12bb85226` (extension, file SHA-256
+`6418f2fb7356d56ca37bbbee92741d7af4d441dd8202239d4e7e4df3c1f017a4`).
+
+Proved (32 obligations): closed lifecycle/outcome algebra (terminal is not
+success); the six I11 faults as separate typed diagnosis; trace
+non-interference (identical decision for trace OFF/ON); a fault ALONE never
+admits an actionable pause while a genuine operator pause is never erased;
+no forged success; foreign occurrence rejected; a fault never terminalises;
+at-most-one reconciliation attempt; at-most-one recovery-triggered dispatch as
+a bound distinct from the attempt bound; durable-time high-water so a regressed
+clock cannot undo expiry; restart preserves the allowance; success authority
+conservation; pending drain is never terminal; the ordered E19 release path
+(finalization strictly precedes terminal, terminal is absorbing); a synchronous
+same-job re-read cannot reveal a new fact (the E21 atomicity discriminator);
+eviction never renews an allowance and an unknown durable record never grants
+one.
+
+STILL NOT EXECUTED for this item: the 24 frozen semantic mutants M01–M24; the
+strict compiled-oracle/Elm correspondence roster and every mandatory adverse
+comparator control; a transitive include closure (the model currently has no
+includes, so that gate is trivially one file and must be re-run once a harness
+is added); and model coverage of E22 fencing/residual, E23 foreign-result
+versus drain, E26 census and a concrete finite-deadline binding.
+
+FORMAL is therefore PARTIAL, not delivered; it is NOT attested.
+
+NOTE ON THE HOST TOOLCHAIN DIAGNOSTIC: every `dafny` invocation in this pass was
+accompanied by a host line
+`outcome=CONTAINMENT_UNAVAILABLE reported=OTHER_COMMAND_FAILURE readiness=UNKNOWN`,
+while the command itself reported exit code 0 and the verifier's own output. The
+same diagnostic attaches to the incumbent `opd02` model, so it is environmental
+rather than model-specific. It is recorded here as unresolved, not suppressed.
+
