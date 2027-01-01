@@ -1,0 +1,286 @@
+// ACT-CLINEMM-OPD-03-C4 — VERSIONED OPD-03 LIFECYCLE AUTHORITY MODEL.
+//
+// SCOPE (honest): this model covers the CLOSED lifecycle/outcome/effect
+// algebra that the COMPILED Elm authority owns (I01, I02, I05, I07, I10, I11,
+// I12), plus the DURABLE monotone recovery allowance (I08/I12). It does NOT
+// model persistent IO, the React presentation or the runtime transport; those
+// remain refinement obligations discharged by executable witnesses.
+//
+// MODEL DOMAIN. `Decide` is the decision the compiled kernel performs: a
+// function of the TYPED DIAGNOSIS and INDEPENDENTLY PRODUCED HOST FACTS only.
+
+module OPD03C4LifecycleAuthority {
+
+  // ------------------------------------------------------------------
+  // Closed lifecycle / outcome algebra (I01: terminal is NOT success).
+  // ------------------------------------------------------------------
+
+  datatype TerminalOutcome =
+    | Succeeded(successAuthority: bool)
+    | PartiallyDelivered(residual: nat)
+    | Blocked(residual: nat)
+    | Failed(reason: nat)
+    | Cancelled(reason: nat)
+
+  datatype Lifecycle =
+    | Running
+    | Recovering
+    | Finalizing
+    | Paused(cause: nat)
+    | Terminal(outcome: TerminalOutcome)
+
+  // ------------------------------------------------------------------
+  // Diagnosis is SEPARATE typed data — never a member of `Paused`.
+  // The six integrity faults of I11 plus the positive applied fact.
+  // ------------------------------------------------------------------
+
+  datatype Diagnosis =
+    | Applied(occurrence: nat)
+    | MissingExpectedOccurrence
+    | NoMatchingAppliedTerminal
+    | AmbiguousAppliedTerminal
+    | UnrecognizedProducerToken
+    | PublicationIdentityMismatch
+    | KernelExecutionFailure
+
+  ghost predicate IsFault(d: Diagnosis)
+  {
+    match d
+    case Applied(_) => false
+    case _ => true
+  }
+
+  // ------------------------------------------------------------------
+  // The explicit permitted effect (I10 C4 refinement).
+  // ------------------------------------------------------------------
+
+  datatype Effect =
+    | FailClosed
+    | NoOp
+    | AdmitReconciliation
+    | HoldFinalization
+    | AdmitActionablePause(cause: nat)
+    | PublishTerminal(outcome: TerminalOutcome)
+
+  ghost predicate IsActionablePauseEffect(e: Effect)
+  {
+    match e
+    case AdmitActionablePause(_) => true
+    case _ => false
+  }
+
+  ghost predicate IsSucceededEffect(e: Effect)
+  {
+    match e
+    case PublishTerminal(Succeeded(_)) => true
+    case _ => false
+  }
+
+  ghost predicate IsTerminalEffect(e: Effect)
+  {
+    match e
+    case PublishTerminal(_) => true
+    case _ => false
+  }
+
+  // ------------------------------------------------------------------
+  // Independently produced host facts. NOT one of them is a precomputed
+  // disposition (the C4 refinement forbids hiding TS's decision in a
+  // boolean): each is an externally observable operational fact.
+  // ------------------------------------------------------------------
+
+  datatype HostFacts = HostFacts(
+    acceptedOccurrence: nat,
+    ownerStillActive: bool,
+    heldOwnerResultConsumable: bool,
+    reconciliationAvailable: bool,
+    independentlyActionableOperatorPause: bool,
+    deliveryEstablished: bool
+  )
+
+  // The diagnostic trace flag. It is a NON-AUTHORIZING input (I10/I11).
+  datatype Trace = Trace(enabled: bool)
+
+  // I04: partial delivery is chosen ONLY on an actual supported delivery
+  // fact — never on the presence of prose.
+  function TerminalOutcomeFor(h: HostFacts): TerminalOutcome
+  {
+    if h.deliveryEstablished then PartiallyDelivered(0) else Blocked(0)
+  }
+
+  // ------------------------------------------------------------------
+  // ONE decision function. Totality is structural (every case covered).
+  // ------------------------------------------------------------------
+
+  function Decide(d: Diagnosis, h: HostFacts): Effect
+  {
+    match d
+    case Applied(occ) =>
+      if occ != h.acceptedOccurrence then FailClosed
+      else if h.heldOwnerResultConsumable then HoldFinalization
+      else PublishTerminal(TerminalOutcomeFor(h))
+    case _ =>
+      // A FAULT establishes no applied stop. It can therefore authorise
+      // NEITHER an actionable pause NOR a terminal claim. It may only
+      // admit the bounded reconciliation (I12) when that allowance exists,
+      // or preserve a genuinely independent operator authority (I05).
+      if h.independentlyActionableOperatorPause then AdmitActionablePause(0)
+      else if h.reconciliationAvailable then AdmitReconciliation
+      else FailClosed
+  }
+
+  // I10: the trace flag is threaded through but NEVER consulted.
+  function DecideWithTrace(d: Diagnosis, h: HostFacts, t: Trace): Effect
+  {
+    Decide(d, h)
+  }
+
+  // ---- I10 / trace non-interference ---------------------------------
+  lemma TraceNonInterference(d: Diagnosis, h: HostFacts, t1: Trace, t2: Trace)
+    ensures DecideWithTrace(d, h, t1) == DecideWithTrace(d, h, t2)
+  {
+  }
+
+  // ---- I05 / I11: a fault ALONE never admits an actionable pause ----
+  lemma FaultAloneNeverAdmitsActionablePause(d: Diagnosis, h: HostFacts, t: Trace)
+    requires IsFault(d)
+    requires !h.independentlyActionableOperatorPause
+    ensures !IsActionablePauseEffect(DecideWithTrace(d, h, t))
+  {
+  }
+
+  // ---- I05 conservation: a genuine operator pause is NOT erased -----
+  lemma LegitimateOperatorPauseConserved(d: Diagnosis, h: HostFacts, t: Trace)
+    requires IsFault(d)
+    requires h.independentlyActionableOperatorPause
+    ensures DecideWithTrace(d, h, t) == AdmitActionablePause(0)
+  {
+  }
+
+  // ---- I02: this authority can never forge success ------------------
+  lemma NoForgedSuccess(d: Diagnosis, h: HostFacts, t: Trace)
+    ensures !IsSucceededEffect(DecideWithTrace(d, h, t))
+  {
+  }
+
+  // ---- I03: a foreign / stale occurrence is rejected ----------------
+  lemma ForeignOccurrenceRejected(occ: nat, h: HostFacts, t: Trace)
+    requires occ != h.acceptedOccurrence
+    ensures DecideWithTrace(Applied(occ), h, t) == FailClosed
+  {
+  }
+
+  // ---- I12: a fault never by itself yields a terminal claim ---------
+  lemma FaultNeverTerminalises(d: Diagnosis, h: HostFacts, t: Trace)
+    requires IsFault(d)
+    ensures !IsTerminalEffect(DecideWithTrace(d, h, t))
+  {
+  }
+
+  // ==================================================================
+  // I08 / I12 — THE DURABLE MONOTONE RECOVERY ALLOWANCE (R3)
+  // ==================================================================
+  //
+  // The durable record is a versioned ENVELOPE: `retained` identities plus a
+  // MONOTONE `retiredCount` of identities ever dropped. `unknown` models an
+  // unreadable / corrupt durable record.
+
+  datatype RecoveryState = RecoveryState(
+    retained: seq<nat>,
+    retiredCount: nat,
+    unknown: bool
+  )
+
+  // An occurrence's reconciliation allowance is SPENT when the durable record
+  // is unknown, when the occurrence is retained, or when ANYTHING was ever
+  // retired (an identity that is not retained may have been evicted, so the
+  // allowance fails CLOSED — eviction can never renew it).
+  predicate AttemptSpent(r: RecoveryState, occ: nat)
+  {
+    r.unknown || (occ in r.retained) || r.retiredCount > 0
+  }
+
+  // The reservation is recorded BEFORE the observation effect.
+  function Reserve(r: RecoveryState, occ: nat): RecoveryState
+  {
+    RecoveryState([occ] + r.retained, r.retiredCount, r.unknown)
+  }
+
+  // At most ONE reconciliation per accepted occurrence.
+  lemma AtMostOneReservation(r: RecoveryState, occ: nat)
+    requires !AttemptSpent(r, occ)
+    ensures AttemptSpent(Reserve(r, occ), occ)
+  {
+  }
+
+  // Reservation never advances the retirement high-water mark.
+  lemma ReservationPreservesRetirement(r: RecoveryState, occ: nat)
+    ensures Reserve(r, occ).retiredCount == r.retiredCount
+  {
+  }
+
+  // Bounded eviction: keep a suffix of the retained identities and count
+  // everything dropped into the MONOTONE retirement counter.
+  function Evict(r: RecoveryState, keep: nat): RecoveryState
+  {
+    var trimmed := if |r.retained| > keep then r.retained[|r.retained| - keep..] else r.retained;
+    var dropped := |r.retained| - |trimmed|;
+    RecoveryState(trimmed, r.retiredCount + dropped, r.unknown)
+  }
+
+  // EVICTION CAN NEVER RENEW AN ALLOWANCE (R3). Either the identity survives
+  // in `retained`, or at least one identity was dropped so `retiredCount > 0`
+  // and the allowance fails closed.
+  lemma EvictionNeverRenews(r: RecoveryState, keep: nat, occ: nat)
+    requires occ in r.retained
+    ensures AttemptSpent(Evict(r, keep), occ)
+  {
+    var e := Evict(r, keep);
+    if occ in e.retained {
+    } else {
+      assert |e.retained| < |r.retained|;
+      assert e.retiredCount > 0;
+    }
+  }
+
+  // A CORRUPT / UNREADABLE durable record never grants a fresh allowance.
+  lemma UnknownDurableRecordNeverGrants(occ: nat)
+    ensures AttemptSpent(RecoveryState([], 0, true), occ)
+  {
+  }
+
+  // ==================================================================
+  // I12 / E21 — THE DISTINCT OPERATIONAL OBSERVATION BOUNDARY
+  // ==================================================================
+  //
+  // An observation is the value of the retained operational fact at a given
+  // step. JavaScript runs a job to completion, so a re-read inside the SAME
+  // job re-observes the SAME value: a synchronous double read can never be a
+  // positive availability witness.
+
+  datatype Observation = Observation(step: nat, value: Diagnosis)
+
+  function SynchronousReread(o: Observation): Observation
+  {
+    o
+  }
+
+  lemma SynchronousRereadCannotRevealNewFact(o: Observation)
+    ensures SynchronousReread(o).value == o.value
+  {
+  }
+
+  // A genuinely LATER observation (a distinct boundary) may differ, and the
+  // decision is re-run on what was actually observed.
+  lemma LaterObservationReEntersDecision(
+    o1: Observation,
+    o2: Observation,
+    h: HostFacts,
+    t: Trace
+  )
+    requires o2.step > o1.step
+    ensures DecideWithTrace(o2.value, h, t) == Decide(o2.value, h)
+  {
+  }
+
+} // module
