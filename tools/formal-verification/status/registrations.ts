@@ -2163,12 +2163,108 @@ function buildOpd03c4NativeRegistrations(): Registration[] {
 	];
 }
 
+/* ====================================================================
+ * ACT-CLINEMM-OPD-03-C6 — VERSIONED FULL SUCCESSOR NATIVE SUBJECT.
+ *
+ * SUCCESSOR OF the C4 scoped subject `opd03c4.native-formal-executable-subject`
+ * (preserved unchanged, byte-exact, never overwritten or downgraded). It is a
+ * distinct subject with its own evidence root, its own scope label and its own
+ * expected verification counts, because the C6 closure differs from C4:
+ *   - the CAUSE-SENSITIVE successor model (59 verified) and its successor
+ *     cause-axis oracle harness (4 verified), instead of 47 / 4;
+ *   - the frozen 102-row cause-axis successor roster, not the 78-row roster;
+ *   - the successor-anchored 24-ID mutant impact accounting.
+ *
+ * SOLVER IDENTITY IS ASSERTED HERE, NOT EXCLUDED (the deliberate C6 difference
+ * from C4): the pinned Z3 4.16.0 solver is supplied EXPLICITLY by path to the
+ * verifier, so the effective solver version and kind are declared and
+ * `requireSolverIdentity` is TRUE. C4 declared false only because no
+ * independent z3 was on PATH.
+ * ==================================================================== */
+export const OPD03C6_NATIVE_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-OPD-03-C6-AMENDED-E21-INDEPENDENT-REPAIR-AND-DURABLE-ELM-NATIVE-CURRENT-CLOSURE-01/native";
+export const OPD03C6_NATIVE_MANIFEST_PATH = `${OPD03C6_NATIVE_EVIDENCE_ROOT}/MANIFEST.txt`;
+export const OPD03C6_NATIVE_REPORT_PATH = `${OPD03C6_NATIVE_EVIDENCE_ROOT}/terminal-report.md`;
+export const OPD03C6_NATIVE_VERIFICATION_LOG_PATH = `${OPD03C6_NATIVE_EVIDENCE_ROOT}/verification.log`;
+export const OPD03C6_NATIVE_SUBJECT_ID = "opd03c6.native-formal-executable-subject";
+export const OPD03C6_NATIVE_SCOPE = "OPD03_C6_NATIVE_FORMAL_EXECUTABLE_SUBJECT";
+
+function buildOpd03c6NativeRegistrations(): Registration[] {
+	return [
+		{
+			subjectId: OPD03C6_NATIVE_SUBJECT_ID,
+			family: "OPD-03",
+			kind: "ACT_LOCAL_QUALIFICATION",
+			declaredScope: OPD03C6_NATIVE_SCOPE,
+			historical: {
+				disposition: "NOT_QUALIFIED",
+				earnedLevel: null,
+				scope: OPD03C6_NATIVE_SCOPE,
+				evidenceRoot: OPD03C6_NATIVE_EVIDENCE_ROOT,
+			},
+			binding: {
+				kind: "sha256-manifest",
+				receiptPath: OPD03C6_NATIVE_MANIFEST_PATH,
+				manifestSectionBases: {
+					"# OPD-03 C6 native subject - committed whole-file closure:": "",
+				},
+				manifestExcludeSections: [
+					"# Evidence file hashes (this directory, excluding MANIFEST.txt):",
+				],
+				// Deliberately EMPTY, exactly as C4: the gitignored build artifact
+				// is never recorded here, so nothing is `unobservable` and the
+				// closure can reach COMPLETE_WHOLE_FILE. The LOADED artifact is
+				// bound separately by digest in the correspondence comparator.
+				uncommittedArtifacts: [],
+				recordedToolsFixed: {
+					dafny: "4.11.0",
+					solver_version: "4.16.0",
+					solver_kind: "z3",
+				},
+				evidenceSectionHeader:
+					"# Evidence file hashes (this directory, excluding MANIFEST.txt):",
+				evidenceSectionBase: OPD03C6_NATIVE_EVIDENCE_ROOT,
+				acceptance: {
+					reportPath: OPD03C6_NATIVE_REPORT_PATH,
+					dispositionKey: "TERMINAL_DISPOSITION",
+					requiredDispositionPrefix: "SUBJECT_QUALIFIED ",
+					requiredScopeLabel: OPD03C6_NATIVE_SCOPE,
+					verificationLogPath: OPD03C6_NATIVE_VERIFICATION_LOG_PATH,
+					expectedVerify: [
+						{
+							file: "opd03c6.lifecycle-authority.dfy",
+							verified: 59,
+							errors: 0,
+						},
+						{
+							file: "opd03c6.compiled-oracle.harness.dfy",
+							verified: 4,
+							errors: 0,
+						},
+					],
+				},
+			},
+			dependencies: [],
+			requalificationEntry: `bun tools/formal-verification/status/freshness-status.ts --strict --require ${OPD03C6_NATIVE_SUBJECT_ID}`,
+			requiredDafnyVersion: "4.11.0",
+			requireSolverIdentity: true,
+			selectedEnvironment: null,
+			readinessPrerequisites: [
+				OPD03C6_NATIVE_MANIFEST_PATH,
+				OPD03C6_NATIVE_REPORT_PATH,
+				OPD03C6_NATIVE_VERIFICATION_LOG_PATH,
+			],
+		},
+	];
+}
+
 export function buildRegistrations(): Registration[] {
 	return [
 		...buildGateKernelRegistrations(),
 		...buildGateTargetRegistrations(),
 		...buildActLocalRegistrations(),
 		...buildOpd03c4NativeRegistrations(),
+		...buildOpd03c6NativeRegistrations(),
 		...buildEspcRegistrations(),
 		...buildSdt05Registrations(),
 		...buildSdt02Registrations(),

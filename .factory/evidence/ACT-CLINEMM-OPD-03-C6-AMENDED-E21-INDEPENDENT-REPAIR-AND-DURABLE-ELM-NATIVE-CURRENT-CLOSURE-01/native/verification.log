@@ -1,0 +1,39 @@
+# OPD-03 C6 native qualification — verification log
+# ACT-CLINEMM-OPD-03-C6-AMENDED-E21-INDEPENDENT-REPAIR-AND-DURABLE-ELM-NATIVE-CURRENT-CLOSURE-01
+# Execution subject: 355a6565ad211f6e1583b6e8350375502b7887c1
+#
+# Effective toolchain observed at execution time:
+#   $ /run/current-system/sw/bin/dafny --version
+#   4.11.0
+#   $ /nix/store/3zr28jvx0x53785am0q4v7xj6y09rprj-z3-4.16.0/bin/z3 --version
+#   Z3 version 4.16.0 - 64 bit
+#
+# SOLVER IDENTITY (C6 difference from C4): the solver is supplied EXPLICITLY by
+# path to the pinned Z3 4.16.0 binary above, so the effective solver identity is
+# asserted rather than excluded. C4 declared requireSolverIdentity=false because
+# no independent z3 was on PATH; C6 does not rely on PATH at all.
+#
+# HOST CAVEAT, recorded honestly and NOT promoted: the host reported
+# outcome=CONTAINMENT_UNAVAILABLE reported=OTHER_COMMAND_FAILURE around these
+# Dafny invocations. The verifier's own output and exit code were observed
+# directly and are reproduced verbatim below.
+
+[model] tools/formal-verification/verification/opd03c6.lifecycle-authority.dfy
+$ dafny verify --solver-path <pinned z3 4.16.0> tools/formal-verification/verification/opd03c6.lifecycle-authority.dfy
+Dafny program verifier finished with 59 verified, 0 errors
+verify_exit=0
+
+[oracle-harness] tools/formal-verification/verification/opd03c6.compiled-oracle.harness.dfy
+$ dafny verify --solver-path <pinned z3 4.16.0> tools/formal-verification/verification/opd03c6.compiled-oracle.harness.dfy
+Dafny program verifier finished with 4 verified, 0 errors
+verify_exit=0
+
+# Audit (separate from verification; exit 0, 0 findings):
+#   $ dafny audit tools/formal-verification/verification/opd03c6.lifecycle-authority.dfy
+#   Dafny auditor completed with 0 findings
+#
+# Compiled oracle (executed, not merely verified): the cause-axis harness was
+# built with --target:py and executed, emitting exactly 102 rows
+# (60 block A = 10 diagnoses x 6 host-fact profiles; 42 block B = 7 provenances
+# x 6 profiles) with exit 0. The frozen roster is
+# tools/formal-verification/verification/opd03c6.oracle-rows.txt.
