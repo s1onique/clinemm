@@ -189,12 +189,58 @@ fail-closed recovery allowance* (tree
 - Committed-state re-verification: `opd03-c4-r3-...` (4) +
   `opd03-c4-e21-...` (4) → **8 passed (8)**, `git status --short` empty.
 
-## 6. NOT EXECUTED — the honest residual
+## 6. R2 — the compiled Elm does NOT own the lifecycle (RED reproduced, repair NOT implemented)
+
+### 6.1 Executed causal RED
+
+Witness: `apps/vscode/src/sdk/__tests__/opd03-c4-r2-lifecycle-authority.test.ts`
+(real coordinator receiving boundary, real translator/turn state, real
+compiled Elm kernel through the real bridge in `operational_only` mode,
+diagnostics OFF). Committed at `a11dec453669189450ed5bc888481b92c4d96b98`
+(tree `36e654f055cfe7789379ec61ba9f711ef5527e79`); the fixture is excluded
+from the default suite through the repo's RED-only convention
+(`apps/vscode/vitest.config.ts` exclude list, documented), so no failing test
+is left in the default gate.
+
+Observed output (verbatim):
+
+```
+R2_EXHAUSTED [{"phase":"resumable","writerId":"session-event-turn-complete-interrupted-resumable"}]
+R2_LIFECYCLE_CENSUS {"plainPhases":["terminal_non_success"],"heldPhases":["finalizing"]}
+2 failed (2)
+```
+
+1. **EXHAUSTED BUDGET REACHES IMPLICIT RESUME.** An applied stop whose
+   `stopAuthority` is `bounded_recovery_latch` with stopReason
+   `bounded_recovery_exhausted` classifies (compiled Elm) as the closed cause
+   `BoundedRecoveryExhausted`; the incumbent TS coordinator publishes the
+   ACTIONABLE `resumable` phase for it. I05 states an exhausted budget may not
+   by itself authorise Pause/Resume.
+2. **THE SAME ELM DIAGNOSIS YIELDS TWO DIFFERENT LIFECYCLES.** With the
+   identical diagnosed cause (`completion_hold_dead_end` from the same
+   committed applied-stop record) the TS branch publishes
+   `terminal_non_success` without a held owner result and the NONTERMINAL
+   `finalizing` when one exists — a lifecycle/effect choice made in TS from
+   host facts the compiled Elm never saw.
+
+This is the executed census evidence that Elm is currently DIAGNOSE-ONLY: the
+compiled kernel returns only `PauseDiagnosis`, never a closed
+Lifecycle/TerminalOutcome/Effect, and the three receiving writers branch on
+the diagnosis in TypeScript.
+
+### 6.2 Repair status
+
+**NOT IMPLEMENTED.** The compiled Elm (`Domain`/`Policy`/`Codec`/`Main`) still
+exposes only the diagnosis; no closed lifecycle/outcome/effect decision, no
+regenerated artifact, no writer cutover. The composite effect is that the R2
+obligation is a reproduced RED without a GREEN.
+
+## 7. NOT EXECUTED — the honest residual
 
 | Obligation | State |
 | --- | --- |
-| **R2** compiled Elm owning the closed lifecycle/outcome/effect decision | **NOT STARTED** — the coordinator still selects the lifecycle in TS from the Elm *diagnosis* (Elm remains diagnose-only); the C4 refinement requiring a closed lifecycle + explicit permitted effect, consumed by every affected writer with the TS conditional lifecycle decisions removed, is unmet |
-| R2 receiving-writer bypass / authority-bypass discriminator | NOT EXECUTED |
+| **R2** compiled Elm owning the closed lifecycle/outcome/effect decision | **RED REPRODUCED, REPAIR NOT IMPLEMENTED** (section 6) |
+| R2 receiving-writer bypass / authority-bypass discriminator | EXECUTED (RED reproduced, section 6.1) |
 | E01–E19, E22–E26 on a C4 qualifying subject | NOT EXECUTED (no inherited credit claimed; only the four E21 rows ran) |
 | E01 OFF/ON re-run on C4 | NOT EXECUTED |
 | R1/R3 causal ablations (revert the deferred observation; restore rolling eviction + permissive read) | NOT EXECUTED |
