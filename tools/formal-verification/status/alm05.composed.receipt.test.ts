@@ -364,13 +364,24 @@ describe("ALM-05 composed receipt — SYNTHETIC positive fixture (NOT accepted e
 		// C10/W1b: the native parser now also re-validates CONTENT with the same
 		// confined evidence reader. The fixture is structurally complete, so the
 		// only remaining refusals are the frozen manifest's own capture_insufficient
-		// cells (E:Q05, R:Q06b, R:Q06c, R:Q09, R:Q12, R:Q14, R:Q15) — the exact
-		// seven W2 witnesses that do not yet exist.
+		// cells. The expected SET is DERIVED from the frozen manifest, never
+		// hardcoded: a hardcoded count goes stale whenever a cell's relation is
+		// legitimately re-established (C11 re-established E:Q05, R:Q06b, R:Q09 and
+		// R:Q14). The emitted cell set must match the manifest's set EXACTLY.
+		const expectedInsufficientCells = Object.entries(ALM05_CELL_RELATIONS)
+			.filter(([, kind]) => kind === "capture_insufficient")
+			.map(([cell]) => cell)
+			.sort();
+		const emittedInsufficientCells = result.acceptanceReasons
+			.filter((r) => r.code === "ALM05_CONTENT_REFUSED:ALM05_CONTENT_CORRESPONDENCE_CAPTURE_INSUFFICIENT")
+			.map((r) => r.detail ?? "")
+			.sort();
 		const codes = result.acceptanceReasons.map((r) => r.code);
 		expect(
 			codes.every((c) => c === "ALM05_CONTENT_REFUSED:ALM05_CONTENT_CORRESPONDENCE_CAPTURE_INSUFFICIENT"),
 		).toBe(true);
-		expect(codes.length).toBe(7);
+		expect(emittedInsufficientCells).toEqual(expectedInsufficientCells);
+		expect(codes.length).toBe(expectedInsufficientCells.length);
 		expect(result.acceptanceValid).toBe(false);
 		expect(result.executionCommit).toBe(COMMIT);
 		expect(result.executionTree).toBe(TREE);

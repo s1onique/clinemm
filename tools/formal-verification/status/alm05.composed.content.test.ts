@@ -166,10 +166,22 @@ describe("ALM-05 C9 W5/R4b — content-derived receipt validation", () => {
 	it("POSITIVE (SYNTHETIC contract-shaped fixture): only the manifest-declared capture-insufficient cells refuse", () => {
 		const result = validate(positiveArtifacts())
 		const codes = result.reasons.map((r) => r.code)
-		// every reason is the FROZEN manifest's own capture_insufficient declaration
-		// (E:Q05, R:Q06b, R:Q06c, R:Q09, R:Q12, R:Q14, R:Q15) — no other refusal exists
+		// The expected capture-insufficient SET is DERIVED from the FROZEN manifest,
+		// never hardcoded: a hardcoded count goes stale the moment a cell's relation is
+		// legitimately re-established (C11 re-established E:Q05, R:Q06b, R:Q09 and
+		// R:Q14). Every reason must still be the manifest's OWN capture_insufficient
+		// declaration and nothing else, and the emitted cell set must match exactly.
+		const expectedInsufficientCells = Object.entries(ALM05_CELL_RELATIONS)
+			.filter(([, kind]) => kind === "capture_insufficient")
+			.map(([cell]) => cell)
+			.sort()
+		const emittedInsufficientCells = result.reasons
+			.filter((r) => r.code === "ALM05_CONTENT_CORRESPONDENCE_CAPTURE_INSUFFICIENT")
+			.map((r) => r.detail ?? "")
+			.sort()
 		expect(codes.every((c) => c === "ALM05_CONTENT_CORRESPONDENCE_CAPTURE_INSUFFICIENT")).toBe(true)
-		expect(codes.length).toBe(7)
+		expect(emittedInsufficientCells).toEqual(expectedInsufficientCells)
+		expect(codes.length).toBe(expectedInsufficientCells.length)
 		expect(result.accepted).toBe(false)
 		expect(result.derived.oracleEmitted.length).toBe(13)
 		expect(result.derived.mutantKills.length).toBe(14)
