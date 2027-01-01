@@ -33,6 +33,8 @@ import {
 	type Alm05CollectedRow,
 } from "../verification/alm05.correspondence.collectors.ts"
 import { validateAlm05Correspondence } from "./alm05.correspondence.validator.ts"
+import { buildAlm05ExpectedIndex } from "./alm05.correspondence.validator.ts"
+import { ALM05_CELL_RELATIONS } from "../verification/alm05.correspondence.manifest.ts"
 
 const ELM_DOMAIN = "apps/vscode/elm/learn-decision-authority/src/Domain.elm"
 const TS_TOOLS = "sdk/packages/shared/src/llms/tools.ts"
@@ -132,6 +134,42 @@ function main(): number {
 
 	reasons.push(...artifact.reasons, ...dResult.reasons, ...eResult.reasons, ...rtResult.reasons, ...verdict.reasons)
 
+	// C10/W1d — OBSERVATION-DERIVED per-cell disposition (no substring inference,
+	// no expectation-derived absent rows). One entry per required cell, derived
+	// from the ACTUAL joined rows and the EXACT verdict reasons.
+	const acceptedAll = verdict.accepted && reasons.length === 0
+	const expectedCells = buildAlm05ExpectedIndex().map((cell) => `${cell.arm}:${cell.key}`)
+	const observedKeys = new Set(rows.map((row) => `${row.arm}:${row.key}`))
+	const cellReason = new Map<string, string>()
+	for (const reason of reasons) {
+		for (const cellId of expectedCells) {
+			if (reason.endsWith(`:${cellId}`) || reason.includes(`:${cellId}:`) || reason.includes(`:${cellId}<-`)) {
+				if (!cellReason.has(cellId)) cellReason.set(cellId, reason)
+			}
+		}
+	}
+	const cells = buildAlm05ExpectedIndex().map((cell) => {
+		const cellId = `${cell.arm}:${cell.key}`
+		const relation = ALM05_CELL_RELATIONS[cellId]
+		const observed = observedKeys.has(cellId)
+		const reason = cellReason.get(cellId)
+		let disposition: string
+		if (relation === "capture_insufficient") disposition = "capture_insufficient"
+		else if (reason !== undefined) disposition = "mismatch"
+		else if (!observed) disposition = "missing"
+		else disposition = acceptedAll ? "validated" : "unvalidated"
+		return { arm: cell.arm, key: cell.key, relation, observed, disposition }
+	})
+	const validatedSemanticCount = cells.filter(
+		(c) => c.disposition === "validated" && c.relation === "semantic_equality",
+	).length
+	const validatedStructuralCount = cells.filter(
+		(c) => c.disposition === "validated" && c.relation === "structural_applicability",
+	).length
+	const captureInsufficientCount = cells.filter((c) => c.disposition === "capture_insufficient").length
+	const missingCount = cells.filter((c) => c.disposition === "missing").length
+	const mismatchCount = cells.filter((c) => c.disposition === "mismatch").length
+
 	const report = {
 		schema: "ALM05_JOINED_CORRESPONDENCE_RUN",
 		version: "2.0.0",
@@ -146,9 +184,14 @@ function main(): number {
 		// declared relation is capture-insufficient.
 		cellCount: verdict.cellCount,
 		comparableCount: verdict.comparableCount,
+		validatedSemanticCount,
+		validatedStructuralCount,
+		captureInsufficientCount,
+		missingCount,
+		cells,
 		relations: verdict.relations,
 		mismatchCount: reasons.length,
-		accepted: verdict.accepted && reasons.length === 0,
+		accepted: acceptedAll,
 		reasons,
 	}
 	if (outPath !== undefined) writeFileSync(outPath, `${JSON.stringify(report, null, 2)}\n`, "utf8")

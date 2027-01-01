@@ -18,7 +18,9 @@ import { createHash } from "node:crypto"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { ALM05_CORRESPONDENCE_INPUT_ROSTER } from "./alm05.correspondence.manifest.ts"
-import { buildAlm05ExpectedIndex } from "../status/alm05.correspondence.validator.ts"
+import {
+	buildAlm05RelationCoverage,
+} from "../status/alm05.correspondence.validator.ts"
 
 const ELM_DOMAIN = "apps/vscode/elm/learn-decision-authority/src/Domain.elm"
 const TS_TOOLS = "sdk/packages/shared/src/llms/tools.ts"
@@ -107,15 +109,54 @@ function main(): number {
 	}
 	const report = JSON.parse(readFileSync(comparatorPath, "utf8")) as Record<string, unknown>
 	const reasons = Array.isArray(report.reasons) ? (report.reasons as string[]) : []
-	const comparisons = buildAlm05ExpectedIndex().map((cell) => {
-		const cellId = `${cell.arm}:${cell.key}`
-		const equal = !reasons.some((reason) => reason.includes(cellId))
-		return { arm: cell.arm, key: cell.key, equal }
-	})
 	const accepted = report.accepted === true && reasons.length === 0 && child.status === 0
+	// C10/W1d — OBSERVATION-DERIVED per-cell verdicts. The joined run reports one
+	// disposition per required cell derived from the ACTUAL joined rows and the
+	// exact verdict reasons; equality is NEVER inferred from a substring of a
+	// reason string, and a global failure can never project a positive cell.
+	const reportCells = Array.isArray(report.cells)
+		? (report.cells as Record<string, unknown>[])
+		: []
+	if (reportCells.length === 0) {
+		writeFileSync(
+			comparatorPath,
+			`${JSON.stringify({
+				accepted: false,
+				reasons: ["cell_dispositions_absent"],
+				sourceDigest: report.sourceDigest,
+				comparisons: [],
+			}, null, 2)}\n`,
+			"utf8",
+		)
+		writeFileSync(
+			summaryPath,
+			`${JSON.stringify({ accepted: false, cause: "cell_dispositions_absent", runId }, null, 2)}\n`,
+			"utf8",
+		)
+		return 1
+	}
+	const comparisons = reportCells.map((cell) => ({
+		arm: String(cell.arm),
+		key: String(cell.key),
+		relation: String(cell.relation),
+		equal: cell.disposition === "validated",
+	}))
+	const coverage = buildAlm05RelationCoverage()
 	writeFileSync(
 		comparatorPath,
-		`${JSON.stringify({ accepted, sourceDigest: report.sourceDigest, comparisons, reasons }, null, 2)}\n`,
+		`${JSON.stringify(
+			{
+				accepted,
+				sourceDigest: report.sourceDigest,
+				cellCount: comparisons.length,
+				comparableCount: coverage.comparableRelations,
+				mismatchCount: comparisons.filter((c) => !c.equal).length,
+				reasons,
+				comparisons,
+			},
+			null,
+			2,
+		)}\n`,
 		"utf8",
 	)
 	writeFileSync(
