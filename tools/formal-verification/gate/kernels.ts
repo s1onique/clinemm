@@ -3670,6 +3670,10 @@ export const OPD_C7_TARGET: OpdTargetSpec = {
 	expectedCorpRows: OPD_CORP_ROW_COUNT,
 	expectedSeamWitnesses: OPD_SEAM_WITNESS_COUNT,
 	externalGates: [
+		// INHERITED COVERAGE IS CONSERVED, not replaced: the incumbent
+		// correspondence gate still runs and its exact CORP/SEAM identity rosters
+		// are still required. The C7 native phase is ADDED alongside it.
+		...OPD_TARGET.externalGates,
 		{
 			gateId: "c7-native-phase",
 			gate: `${OPD_HERE}/opd02c7.native-phase.ts`,

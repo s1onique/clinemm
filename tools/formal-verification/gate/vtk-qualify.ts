@@ -10928,7 +10928,11 @@ export function validateOpdGateReceipt(gate: OpdExternalGateSpec, target: OpdTar
 			map,
 			gate.gateId,
 			"A02_CHECKED",
-			String(validateOpdSourceManifest(canonicalManifestText, ROOT).checked),
+			// The native stage admitted THIS canonical manifest with the PER-TARGET
+			// validator; the child must report the SAME admitted count from the SAME
+			// validator. For the incumbent target this is the incumbent validator,
+			// unchanged.
+			String(opdManifestValidatorFor(target)(canonicalManifestText, ROOT).checked),
 		)
 	}
 	// ACT-CLINEMM-OPD-01-C5-C1 — EXACT IDENTITY-SET CONSERVATION (not cardinality).
@@ -10946,19 +10950,28 @@ export function validateOpdGateReceipt(gate: OpdExternalGateSpec, target: OpdTar
 			"OPD target registration disagrees with the authoritative identity sets",
 		)
 	}
-	const seamSet = validateExactIdentitySet(OPD_EXPECTED_SEAM_WITNESS_IDS, parseIdentityList(map.get("SEAM_WITNESS_IDS")))
-	if (!seamSet.ok) {
-		throw new GateFailure(
-			"OPD_EXTERNAL_GATE_RECEIPT",
-			`receipt SEAM_WITNESS_IDS does not conserve the exact ${OPD_EXPECTED_SEAM_WITNESS_IDS.length}-witness roster: ${seamSet.reasons.join("; ")}`,
-		)
-	}
-	const corpSet = validateExactIdentitySet(OPD_CORP_EXPECTED_ROW_IDS, parseIdentityList(map.get("CORP_ROW_IDS")))
-	if (!corpSet.ok) {
-		throw new GateFailure(
-			"OPD_EXTERNAL_GATE_RECEIPT",
-			`receipt CORP_ROW_IDS does not conserve the exact ${OPD_CORP_EXPECTED_ROW_IDS.length}-row roster: ${corpSet.reasons.join("; ")}`,
-		)
+	// The exact CORP/SEAM identity rosters belong to the INCUMBENT correspondence
+	// authority: they are required of every gate whose markers claim that
+	// verdict. An additive gate (the C7 native phase) reports its OWN row families
+	// and conserves the incumbent coverage by the retained correspondence gate in
+	// the SAME target's gate list — it must NOT be asked to attest rosters it did
+	// not observe. For the incumbent target this branch is unchanged.
+	const conservesCorrespondence = gate.markers.some((m) => m.startsWith("OPD_C5_CORRESPONDENCE="))
+	if (conservesCorrespondence) {
+		const seamSet = validateExactIdentitySet(OPD_EXPECTED_SEAM_WITNESS_IDS, parseIdentityList(map.get("SEAM_WITNESS_IDS")))
+		if (!seamSet.ok) {
+			throw new GateFailure(
+				"OPD_EXTERNAL_GATE_RECEIPT",
+				`receipt SEAM_WITNESS_IDS does not conserve the exact ${OPD_EXPECTED_SEAM_WITNESS_IDS.length}-witness roster: ${seamSet.reasons.join("; ")}`,
+			)
+		}
+		const corpSet = validateExactIdentitySet(OPD_CORP_EXPECTED_ROW_IDS, parseIdentityList(map.get("CORP_ROW_IDS")))
+		if (!corpSet.ok) {
+			throw new GateFailure(
+				"OPD_EXTERNAL_GATE_RECEIPT",
+				`receipt CORP_ROW_IDS does not conserve the exact ${OPD_CORP_EXPECTED_ROW_IDS.length}-row roster: ${corpSet.reasons.join("; ")}`,
+			)
+		}
 	}
 	return sha256(text)
 }

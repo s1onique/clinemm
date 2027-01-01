@@ -11,7 +11,9 @@
 //
 // Usage: bun tools/formal-verification/verification/opd02c7.native-phase.ts
 import { runC7QualifyingInvocation } from "./opd02c7.trusted-invocation.ts"
-import { writeFileSync } from "node:fs"
+import { validateOpdC7SourceManifest } from "./opd02c7.source-admission.ts"
+import { createHash } from "node:crypto"
+import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 /** The native gate spawns this driver with OPD_EVIDENCE_OUT pointing at the
@@ -20,6 +22,10 @@ import { join } from "node:path"
  *  admissible receipt behind. */
 const EVIDENCE_OUT = process.env.OPD_EVIDENCE_OUT
 const RECEIPT_NAME = "opd02c7-native-phase-receipt.txt"
+/** The gate passes the CANONICAL manifest this native stage admitted. The receipt
+ *  reports its ACTUAL digest and the ACTUAL admitted subject count — computed
+ *  here from the file, never restated. */
+const MANIFEST_PATH = process.env.OPD_MANIFEST_PATH
 
 const out: string[] = []
 let exit = 0
@@ -46,9 +52,25 @@ try {
 	out.push(`OPD_C7_POLICY_ARTIFACT_SHA256=${r.policyArtifactSha256}`)
 	out.push(`OPD_C7_FAMILY_COUNT=${r.families.length}`)
 	for (const f of r.families) {
-		out.push(
-			`OPD_C7_FAMILY ${f.family} required=${f.required} executed=${f.executed} compared=${f.compared} passed=${f.passed} mismatches=${f.mismatches}`,
-		)
+		// Receipt lines are STRICT `KEY=VALUE` (no spaces): the native gate parses
+		// them with parseRidReceiptStrict and rejects any other shape.
+		const tag = f.family.replace(/[^A-Za-z0-9]/g, "_").toUpperCase()
+		out.push(`OPD_C7_FAMILY_${tag}_REQUIRED=${f.required}`)
+		out.push(`OPD_C7_FAMILY_${tag}_EXECUTED=${f.executed}`)
+		out.push(`OPD_C7_FAMILY_${tag}_COMPARED=${f.compared}`)
+		out.push(`OPD_C7_FAMILY_${tag}_PASSED=${f.passed}`)
+		out.push(`OPD_C7_FAMILY_${tag}_MISMATCHES=${f.mismatches}`)
+	}
+	// A02 identity: the ACTUAL canonical manifest this native stage admitted.
+	if (MANIFEST_PATH !== undefined && MANIFEST_PATH.length > 0) {
+		const manifestText = readFileSync(MANIFEST_PATH, "utf8")
+		const admitted = validateOpdC7SourceManifest(manifestText, process.cwd())
+		out.push(`A02_MANIFEST_SHA256=${createHash("sha256").update(manifestText).digest("hex")}`)
+		out.push(`A02_CHECKED=${admitted.checked}`)
+		if (!admitted.ok) {
+			out.push(`A02_REFUSED=${admitted.reasons.join("|")}`)
+			exit = 1
+		}
 	}
 	out.push(`OPD_C7_FAILURES=${failures.length}`)
 	for (const f of failures) out.push(`OPD_C7_FAILURE=${f}`)
