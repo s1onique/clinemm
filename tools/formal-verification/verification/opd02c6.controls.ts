@@ -103,7 +103,7 @@ for (const arm of ARMS) {
 	const ok = result.exitCode === arm.expectExit && missing.length === 0
 	if (!ok) failed += 1
 	lines.push(
-		`control=${arm.id} exit=${result.exitCode} expect_exit=${arm.expectExit} matched=${arm.expectLines.length - missing.length}/${arm.expectLines.length} verdict=${ok ? "PASS" : "FAIL"}`,
+		`control=${arm.id} exit=${result.exitCode} expect_exit=${arm.expectExit} matched=${arm.expectLines.length - missing.length}/${arm.expectLines.length} raw_out_sha=${sha256Hex(result.raw)} raw_out_bytes=${result.raw.length} verdict=${ok ? "PASS" : "FAIL"}`,
 	)
 	if (missing.length > 0) lines.push(`control=${arm.id} missing_assertions=${missing.join("|")}`)
 	lines.push(`control=${arm.id} intent=${arm.intent}`)
