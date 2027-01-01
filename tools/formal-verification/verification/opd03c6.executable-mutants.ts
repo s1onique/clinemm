@@ -39,6 +39,26 @@ interface ExecMutant {
 
 const MUTANTS: readonly ExecMutant[] = [
 	{
+		id: "M22",
+		property: "C6 ELIMINATION LANE: reintroducing a false actionable Resume write on the no-evidence path must be rejected (no resumable, no fabricated cause)",
+		file: COORD,
+		find: "",
+		replace: '\tasync handleSessionEvent(event: CoreSessionEvent): Promise<void> {\n\t\t;this.options.setTurnPhase?.("resumable" as never)',
+		line: 6886,
+		expectLine: '\tasync handleSessionEvent(event: CoreSessionEvent): Promise<void> {',
+		witness: "src/sdk/__tests__/opd03-c4-e21.transient-availability.test.ts",
+	},
+	{
+		id: "M23",
+		property: "C6 ELIMINATION LANE: reintroducing the REMOVED unacknowledged durable recovery budget (setGlobalStateBatch on the ingress path) must be rejected (zero durable writes)",
+		file: COORD,
+		find: "",
+		replace: '\tasync handleSessionEvent(event: CoreSessionEvent): Promise<void> {\n\t\t;(this.options as never as { stateManager?: { setGlobalStateBatch?: (u: Record<string, unknown>) => void } }).stateManager?.setGlobalStateBatch?.({ "cline.opd03c6.reconciliationAttempts": ["reintroduced"] })',
+		line: 6886,
+		expectLine: '\tasync handleSessionEvent(event: CoreSessionEvent): Promise<void> {',
+		witness: "src/sdk/__tests__/opd03-c4-e21.transient-availability.test.ts",
+	},
+	{
 		id: "M21",
 		property: "C6 ELIMINATION LANE: reintroducing a read of the REMOVED applied-stop supplier must be rejected at the receiving boundary (zero reads)",
 		file: COORD,
