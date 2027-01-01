@@ -34,8 +34,8 @@ const MUTANTS = [
 		id: "TL01-M03",
 		property: "F03",
 		fault: "executor registration alone establishes the route",
-		find: "function RouteEstablishable(r: Requirement, f: RouteFacts): bool {\n  f.executorPresent && f.workspaceAuthorized &&\n    ((r == Required && f.demonstrationAuthorized) || f.localContractAuthorized)\n}",
-		replace: "function RouteEstablishable(r: Requirement, f: RouteFacts): bool {\n  f.executorPresent\n}",
+		find: "function RouteEstablishable(r: Requirement, f: RouteFacts): bool {\n  EffectiveExecutor(f) && EffectiveWorkspace(f) &&\n    (DemonstrationRecorded(r, f) || f.localContractAuthorized)\n}",
+		replace: "function RouteEstablishable(r: Requirement, f: RouteFacts): bool {\n  EffectiveExecutor(f)\n}",
 	},
 	{
 		id: "TL01-M04",
