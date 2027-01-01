@@ -1,0 +1,13 @@
+Building webview for vscode
+(node:95101) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v3.2.7 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui
+
+ ✓ src/components/chat/chat-view/__tests__/opd02.w3.rendered-consumers.test.tsx (7 tests) 108ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  12:04:31
+   Duration  3.77s (transform 1.48s, setup 162ms, collect 2.51s, tests 108ms, environment 550ms, prepare 111ms)
+
