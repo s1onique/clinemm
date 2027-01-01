@@ -1,0 +1,34 @@
+### OPD02 route (vitest.config.opd02.ts)
+
+ Test Files  2 passed (2)
+      Tests  24 passed (24)
+   Start at  19:13:12
+   Duration  4.42s (transform 4.74s, setup 0ms, import 7.37s, tests 30ms, environment 0ms)
+
+opd02_route_exit=0
+### C1 successor route (vitest.config.opd02c7c1.ts)
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  19:13:17
+   Duration  3.97s (transform 5.19s, setup 0ms, import 7.67s, tests 22ms, environment 0ms)
+
+c1_successor_exit=0
+### CTX C1 owning (4 files)
+
+ Test Files  4 passed (4)
+      Tests  58 passed (58)
+   Start at  19:13:21
+   Duration  7.35s (transform 16.55s, setup 21.61s, import 3.67s, tests 164ms, environment 0ms)
+
+ctx_c1_owning_exit=0
+### CTX C2 suites (4 files)
+
+ Test Files  4 passed (4)
+      Tests  19 passed (19)
+   Start at  19:13:29
+   Duration  7.90s (transform 19.09s, setup 22.42s, import 5.33s, tests 417ms, environment 1ms)
+
+ctx_c2_suites_exit=0
+ROUTES_DONE
+routes_job_done=0
