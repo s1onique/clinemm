@@ -39,7 +39,7 @@ export const CTX01C2_COMPOSED_ACT_ID =
  * stays diagnosable instead of being reinterpreted under the new write identity.
  */
 export const CTX01C2_EXECUTION_OWNER_ACT_ID =
-	"ACT-CLINEMM-CTX-01-C7-SOURCE-BOUND-SEGMENT-AND-NATIVE-CURRENT-CLOSURE-01" as const;
+	"ACT-CLINEMM-CTX-01-C8-EMPTY-DIAGNOSTIC-ARTIFACT-AND-NATIVE-CURRENT-CLOSURE-01" as const;
 
 /** ACT-owned evidence root the recorded invocation root is confined to. */
 export const CTX01C2_COMPOSED_EVIDENCE_ROOT =
@@ -59,6 +59,16 @@ export const CTX01C2_HISTORICAL_C6_EXECUTION_OWNER_ACT_ID =
 	"ACT-CLINEMM-CTX-01-C6-EXECUTABLE-SEGMENT-EVIDENCE-AND-NATIVE-CURRENT-CLOSURE-01" as const;
 export const CTX01C2_HISTORICAL_C6_COMPOSED_EVIDENCE_ROOT =
 	`.factory/evidence/${CTX01C2_HISTORICAL_C6_EXECUTION_OWNER_ACT_ID}` as const;
+/**
+ * ACT-CLINEMM-CTX-01-C8: the C7 execution root is SEALED historical diagnostics.
+ * Its segment plan and its failed attempt back the OLD qualifying subject and
+ * are never fresh C8 evidence: a C7 plan may not be rebound, promoted or
+ * manually migrated, and no fresh C8 write may land in this root.
+ */
+export const CTX01C2_HISTORICAL_C7_EXECUTION_OWNER_ACT_ID =
+	"ACT-CLINEMM-CTX-01-C7-SOURCE-BOUND-SEGMENT-AND-NATIVE-CURRENT-CLOSURE-01" as const;
+export const CTX01C2_HISTORICAL_C7_COMPOSED_EVIDENCE_ROOT =
+	`.factory/evidence/${CTX01C2_HISTORICAL_C7_EXECUTION_OWNER_ACT_ID}` as const;
 
 /**
  * HISTORICAL (C2) execution identity. The C2 evidence root is SEALED: no fresh

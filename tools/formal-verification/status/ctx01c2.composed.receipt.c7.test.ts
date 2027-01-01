@@ -27,6 +27,8 @@ import {
 	CTX01C2_EXECUTION_OWNER_ACT_ID,
 	CTX01C2_FINAL_PHASE_ID,
 	CTX01C2_FLAKE_LOCK_PATH,
+	CTX01C2_HISTORICAL_C7_COMPOSED_EVIDENCE_ROOT,
+	CTX01C2_HISTORICAL_C7_EXECUTION_OWNER_ACT_ID,
 	CTX01C2_ROSTER_PATHS,
 	CTX01C2_TOOLCHAIN_PROBE_ARTIFACT,
 } from "../verification/ctx01c2.composed.campaign.ts";
@@ -54,6 +56,9 @@ import {
 const C7_OWNER_ACT =
 	"ACT-CLINEMM-CTX-01-C7-SOURCE-BOUND-SEGMENT-AND-NATIVE-CURRENT-CLOSURE-01";
 const C7_EVIDENCE_ROOT = `.factory/evidence/${C7_OWNER_ACT}`;
+const C8_OWNER_ACT =
+	"ACT-CLINEMM-CTX-01-C8-EMPTY-DIAGNOSTIC-ARTIFACT-AND-NATIVE-CURRENT-CLOSURE-01";
+const C8_EVIDENCE_ROOT = `.factory/evidence/${C8_OWNER_ACT}`;
 const C6_OWNER_ACT =
 	"ACT-CLINEMM-CTX-01-C6-EXECUTABLE-SEGMENT-EVIDENCE-AND-NATIVE-CURRENT-CLOSURE-01";
 const C6_EVIDENCE_ROOT = `.factory/evidence/${C6_OWNER_ACT}`;
@@ -170,7 +175,7 @@ const IDENTITY_A: Identity = {
 	subjectId: CTX01C2_COMPOSED_SUBJECT_ID,
 	scope: CTX01C2_COMPOSED_SCOPE,
 	closure: closureFingerprint(),
-	owner: C7_OWNER_ACT,
+	owner: C8_OWNER_ACT,
 };
 
 // A FOREIGN identity whose plan/manifests are internally coherent (they agree
@@ -181,7 +186,7 @@ const IDENTITY_B: Identity = {
 	subjectId: CTX01C2_COMPOSED_SUBJECT_ID,
 	scope: CTX01C2_COMPOSED_SCOPE,
 	closure: "6".repeat(64),
-	owner: C7_OWNER_ACT,
+	owner: C8_OWNER_ACT,
 };
 
 /** Build a coherent plan for an identity. */
@@ -375,7 +380,7 @@ function parse(
 		evidence: viewOf(files),
 		provenance: provenanceFor(id),
 		expectedExecutionOwnerAct: expectedOwner,
-		confinedEvidenceRoot: C7_EVIDENCE_ROOT,
+		confinedEvidenceRoot: C8_EVIDENCE_ROOT,
 	});
 }
 
@@ -390,10 +395,10 @@ function coherentCandidate(segIdentity: Identity): {
 	text: string;
 	files: Map<string, string>;
 } {
-	const outDir = `${C7_EVIDENCE_ROOT}/native/invocation-fixture`;
+	const outDir = `${C8_EVIDENCE_ROOT}/native/invocation-fixture`;
 	const { text, files } = receiptFor(IDENTITY_A, outDir);
 	const plan = planFor(segIdentity);
-	for (const [k, v] of segmentFiles(plan, C7_EVIDENCE_ROOT)) files.set(k, v);
+	for (const [k, v] of segmentFiles(plan, C8_EVIDENCE_ROOT)) files.set(k, v);
 	// The recorded c1-model-mutants.json as the native MUTANT_ROSTER writes it
 	// from the validated aggregate: 14 total, 14 detected.
 	files.set(
@@ -428,7 +433,7 @@ describe("CTX01-C7 Q02 — plan identity is bound to the enclosing receipt", () 
 		const { text, files } = coherentCandidate(IDENTITY_A);
 		const plan = planFor(IDENTITY_A);
 		const seg = plan.segments[0]!;
-		const manifestPath = `${C7_EVIDENCE_ROOT}/segments/${seg.segmentId}/attempt-1/manifest.json`;
+		const manifestPath = `${C8_EVIDENCE_ROOT}/segments/${seg.segmentId}/attempt-1/manifest.json`;
 		const manifest = JSON.parse(files.get(manifestPath)!) as Record<string, unknown>;
 		manifest.toolchainBefore = { ...TOOLCHAIN, dafny: "9.9.9" };
 		manifest.toolchainAfter = { ...TOOLCHAIN, dafny: "9.9.9" };
@@ -439,18 +444,31 @@ describe("CTX01-C7 Q02 — plan identity is bound to the enclosing receipt", () 
 	});
 });
 
-describe("CTX01-C7 Q03 — one fresh C7 execution identity", () => {
-	it("Q03/A — the writer, the receiver and the family share ONE C7 owner/root", () => {
-		expect(CTX01C2_EXECUTION_OWNER_ACT_ID).toBe(C7_OWNER_ACT);
-		expect(CTX01C2_COMPOSED_EVIDENCE_ROOT).toBe(C7_EVIDENCE_ROOT);
+describe("CTX01-C8 Q03 — one fresh C8 execution identity (C7 sealed historical)", () => {
+	it("Q03/A — the writer, the receiver and the family share ONE fresh C8 owner/root", () => {
+		expect(CTX01C2_EXECUTION_OWNER_ACT_ID).toBe(C8_OWNER_ACT);
+		expect(CTX01C2_COMPOSED_EVIDENCE_ROOT).toBe(C8_EVIDENCE_ROOT);
 		expect(ctx01c6ExecutionOwnerAct()).toBe(CTX01C2_EXECUTION_OWNER_ACT_ID);
 		expect(ctx01c6EvidenceRoot()).toBe(CTX01C2_COMPOSED_EVIDENCE_ROOT);
 		expect(ctx01c6SubjectId()).toBe(CTX01C2_COMPOSED_SUBJECT_ID);
 		expect(ctx01c6Scope()).toBe(CTX01C2_COMPOSED_SCOPE);
 	});
 
-	it("Q03/B — the fresh C7 root is NOT a historical C6 destination", () => {
+	it("Q03/B — the fresh C8 root is NOT a historical C7/C6 destination", () => {
+		expect(ctx01c6EvidenceRoot()).not.toBe(C7_EVIDENCE_ROOT);
+		expect(CTX01C2_COMPOSED_EVIDENCE_ROOT).not.toBe(C7_EVIDENCE_ROOT);
 		expect(ctx01c6EvidenceRoot()).not.toBe(C6_EVIDENCE_ROOT);
 		expect(CTX01C2_COMPOSED_EVIDENCE_ROOT).not.toBe(C6_EVIDENCE_ROOT);
+	});
+
+	it("Q03/C — the C7 execution identity is retained as a SEALED historical root", () => {
+		// The C7 context stays diagnosable but is never the fresh write root:
+		// its failed plan binds the OLD qualifying subject and cannot be
+		// rebound, promoted or manually migrated into fresh C8 acceptance.
+		expect(CTX01C2_HISTORICAL_C7_EXECUTION_OWNER_ACT_ID).toBe(C7_OWNER_ACT);
+		expect(CTX01C2_HISTORICAL_C7_COMPOSED_EVIDENCE_ROOT).toBe(C7_EVIDENCE_ROOT);
+		expect(CTX01C2_HISTORICAL_C7_EXECUTION_OWNER_ACT_ID).not.toBe(
+			CTX01C2_EXECUTION_OWNER_ACT_ID,
+		);
 	});
 });

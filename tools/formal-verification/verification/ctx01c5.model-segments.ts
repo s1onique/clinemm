@@ -252,8 +252,35 @@ export function ctx01c6IsConfinedRelativePath(value: unknown): value is string {
 	return segments.every((s) => s.length > 0 && s !== "." && s !== "..");
 }
 
-/** Structural check of ONE artifact binding (no filesystem access). */
-export function ctx01c6ValidateArtifactBinding(binding: unknown, label: string): string[] {
+/**
+ * ACT-CLINEMM-CTX-01-C8 (E01) — the ARTIFACT ROLE of a bound stream.
+ *
+ * A DIAGNOSTIC stderr stream may legitimately be EMPTY: a child that succeeds
+ * and writes nothing to stderr is normal, and the empty stream is REAL
+ * evidence — not an absence and not a failure. Every SUBSTANTIVE stream (a
+ * segment's or an arm's stdout, an oracle payload, a semantic proof) keeps its
+ * POSITIVE-length requirement.
+ *
+ * The role is supplied EXPLICITLY by the typed receiving call sites. It is
+ * never inferred from a label string, never granted by a caller-supplied
+ * escape, and never a blanket permission to bind zero bytes.
+ */
+export type Ctx01c6ArtifactRole = "substantive" | "diagnostic-stderr";
+
+/** The digest of the EMPTY byte stream, DERIVED from the hash itself. */
+const CTX01C6_EMPTY_STREAM_SHA256 = ctx01c6Sha256Bytes(new Uint8Array(0));
+
+/**
+ * Structural check of ONE artifact binding (no filesystem access).
+ *
+ * `role` defaults to "substantive", so every caller that does not name a
+ * diagnostic role keeps the incumbent positive-length requirement unchanged.
+ */
+export function ctx01c6ValidateArtifactBinding(
+	binding: unknown,
+	label: string,
+	role: Ctx01c6ArtifactRole = "substantive",
+): string[] {
 	const reasons: string[] = [];
 	if (binding === null || typeof binding !== "object") {
 		reasons.push(`ARTIFACT_MISSING:${label}`);
@@ -264,12 +291,22 @@ export function ctx01c6ValidateArtifactBinding(binding: unknown, label: string):
 		reasons.push(`ARTIFACT_PATH_NOT_CONFINED:${label}:${String(b.relativePath)}`);
 	}
 	if (!ctx01c6IsSha256Hex(b.sha256)) reasons.push(`ARTIFACT_SHA_INVALID:${label}`);
+	const minBytes = role === "diagnostic-stderr" ? 0 : 1;
 	if (
 		typeof b.byteLength !== "number" ||
 		!Number.isInteger(b.byteLength) ||
-		b.byteLength <= 0
+		b.byteLength < minBytes
 	) {
 		reasons.push(`ARTIFACT_BYTES_INVALID:${label}`);
+	}
+	// An EMPTY diagnostic stream is admissible only with the ACTUAL digest of
+	// the empty byte stream — never a missing, default or fabricated hash.
+	if (
+		role === "diagnostic-stderr" &&
+		b.byteLength === 0 &&
+		b.sha256 !== CTX01C6_EMPTY_STREAM_SHA256
+	) {
+		reasons.push(`ARTIFACT_EMPTY_DIGEST_MISMATCH:${label}`);
 	}
 	return reasons;
 }
@@ -507,8 +544,16 @@ export function ctx01c5ValidateSegmentManifest(
 	if (v2.sourceClosureBefore !== v2.sourceClosureAfter) reasons.push("CLOSURE_PRE_POST_DRIFT");
 
 	// ---- RAW ARTIFACT BYTES: the segment's own child output, as retained ----
-	reasons.push(...ctx01c6ValidateArtifactBinding(v2.rawStdout, "segment.rawStdout"));
-	reasons.push(...ctx01c6ValidateArtifactBinding(v2.rawStderr, "segment.rawStderr"));
+	reasons.push(
+		...ctx01c6ValidateArtifactBinding(v2.rawStdout, "segment.rawStdout", "substantive"),
+	);
+	reasons.push(
+		...ctx01c6ValidateArtifactBinding(
+			v2.rawStderr,
+			"segment.rawStderr",
+			"diagnostic-stderr",
+		),
+	);
 
 	// ---- COMMAND + ATTEMPT: what actually ran, and which attempt it was ----
 	if (!Array.isArray(v2.command?.argv) || v2.command.argv.length === 0) {
@@ -558,8 +603,16 @@ export function ctx01c5ValidateSegmentManifest(
 		// ---- per-arm EVIDENCE: the outcome must be bound to the arm's own raw
 		// subprocess bytes, its frozen mutation clause and its mutated source.
 		const ev = arm as Partial<Ctx01c6SegmentArmEvidence> | undefined;
-		reasons.push(...ctx01c6ValidateArtifactBinding(ev?.rawStdout, `${id}.rawStdout`));
-		reasons.push(...ctx01c6ValidateArtifactBinding(ev?.rawStderr, `${id}.rawStderr`));
+		reasons.push(
+			...ctx01c6ValidateArtifactBinding(ev?.rawStdout, `${id}.rawStdout`, "substantive"),
+		);
+		reasons.push(
+			...ctx01c6ValidateArtifactBinding(
+				ev?.rawStderr,
+				`${id}.rawStderr`,
+				"diagnostic-stderr",
+			),
+		);
 		if (typeof ev?.mutationTarget !== "string" || ev.mutationTarget.length === 0) {
 			reasons.push(`ARM_MUTATION_TARGET_ABSENT:${id}`);
 		}
@@ -735,8 +788,9 @@ export function ctx01c6ReadArtifactBinding(
 	binding: unknown,
 	receivingRoot: string,
 	label: string,
+	role: Ctx01c6ArtifactRole = "substantive",
 ): Ctx01c6RawArtifactRead {
-	const structural = ctx01c6ValidateArtifactBinding(binding, label);
+	const structural = ctx01c6ValidateArtifactBinding(binding, label, role);
 	if (structural.length > 0) {
 		return {
 			ok: false,
@@ -787,7 +841,13 @@ export function ctx01c6ReadArtifactBinding(
 	if (bytes.length !== b.byteLength) {
 		reasons.push(`ARTIFACT_BYTE_LENGTH_MISMATCH:${label}:${b.relativePath}`);
 	}
-	if (bytes.length === 0) reasons.push(`ARTIFACT_EMPTY:${label}:${b.relativePath}`);
+	// ACT-CLINEMM-CTX-01-C8 (E01): the blanket empty-stream refusal is lifted
+	// ONLY for a permitted DIAGNOSTIC stderr role. The digest comparison above
+	// and the byte-length comparison above it remain the enforcing checks, so an
+	// empty stream is accepted only when it is EXACTLY the empty byte stream.
+	if (bytes.length === 0 && role !== "diagnostic-stderr") {
+		reasons.push(`ARTIFACT_EMPTY:${label}:${b.relativePath}`);
+	}
 	return {
 		ok: reasons.length === 0,
 		reasons,
@@ -827,7 +887,7 @@ export function ctx01c6ValidateSegmentEvidenceFromDisk(
 	const seenPaths = new Map<string, string>();
 	const m = manifest as Partial<Ctx01c6SegmentManifest> | null;
 
-	const check = (binding: unknown, label: string): void => {
+	const check = (binding: unknown, label: string, role: Ctx01c6ArtifactRole): void => {
 		const b = binding as Partial<Ctx01c6ArtifactBinding> | null;
 		if (b != null && typeof b.relativePath === "string") {
 			const prior = seenPaths.get(b.relativePath);
@@ -837,7 +897,7 @@ export function ctx01c6ValidateSegmentEvidenceFromDisk(
 				seenPaths.set(b.relativePath, label);
 			}
 		}
-		const read = ctx01c6ReadArtifactBinding(binding, receivingRoot, label);
+		const read = ctx01c6ReadArtifactBinding(binding, receivingRoot, label, role);
 		for (const r of read.reasons) reasons.push(r);
 		artifacts.push({
 			label,
@@ -846,14 +906,14 @@ export function ctx01c6ValidateSegmentEvidenceFromDisk(
 		});
 	};
 
-	check(m?.rawStdout, "segment.rawStdout");
-	check(m?.rawStderr, "segment.rawStderr");
+	check(m?.rawStdout, "segment.rawStdout", "substantive");
+	check(m?.rawStderr, "segment.rawStderr", "diagnostic-stderr");
 	const arms = Array.isArray(m?.arms) ? m!.arms : [];
 	for (const arm of arms) {
 		const armRec = arm as { id?: unknown; rawStdout?: unknown; rawStderr?: unknown };
 		const id = String(armRec?.id);
-		check(armRec?.rawStdout, `${id}.rawStdout`);
-		check(armRec?.rawStderr, `${id}.rawStderr`);
+		check(armRec?.rawStdout, `${id}.rawStdout`, "substantive");
+		check(armRec?.rawStderr, `${id}.rawStderr`, "diagnostic-stderr");
 	}
 
 	return {
@@ -883,8 +943,9 @@ export function ctx01c6ReadArtifactBindingFromView(
 	view: Ctx01c6EvidenceView,
 	pathPrefix: string,
 	label: string,
+	role: Ctx01c6ArtifactRole = "substantive",
 ): Ctx01c6RawArtifactRead {
-	const structural = ctx01c6ValidateArtifactBinding(binding, label);
+	const structural = ctx01c6ValidateArtifactBinding(binding, label, role);
 	if (structural.length > 0) {
 		return {
 			ok: false,
@@ -909,6 +970,21 @@ export function ctx01c6ReadArtifactBindingFromView(
 	const reasons: string[] = [];
 	if (observedSha256 !== b.sha256) {
 		reasons.push(`ARTIFACT_SHA_MISMATCH:${label}:${b.relativePath}`);
+	}
+	// ACT-CLINEMM-CTX-01-C8 (E01): the view must PROVE the empty stream rather
+	// than infer it, and must refuse a length claim its own bytes contradict.
+	// Only consulted when the view's own digest IS the empty-stream digest, so
+	// an ordinary artifact pays no extra read and no reader is redesigned.
+	if (observedSha256 === CTX01C6_EMPTY_STREAM_SHA256) {
+		if (b.byteLength !== 0) {
+			reasons.push(`ARTIFACT_BYTE_LENGTH_MISMATCH:${label}:${b.relativePath}`);
+		}
+		const text = view.readText(abs);
+		if (text === null) {
+			reasons.push(`ARTIFACT_UNREADABLE:${label}:${b.relativePath}`);
+		} else if (text.length !== 0) {
+			reasons.push(`ARTIFACT_NOT_EMPTY:${label}:${b.relativePath}`);
+		}
 	}
 	return {
 		ok: reasons.length === 0,
@@ -935,7 +1011,7 @@ export function ctx01c6ValidateSegmentEvidenceFromView(
 	const seenPaths = new Map<string, string>();
 	const m = manifest as Partial<Ctx01c6SegmentManifest> | null;
 
-	const check = (binding: unknown, label: string): void => {
+	const check = (binding: unknown, label: string, role: Ctx01c6ArtifactRole): void => {
 		const b = binding as Partial<Ctx01c6ArtifactBinding> | null;
 		if (b != null && typeof b.relativePath === "string") {
 			const prior = seenPaths.get(b.relativePath);
@@ -945,7 +1021,7 @@ export function ctx01c6ValidateSegmentEvidenceFromView(
 				seenPaths.set(b.relativePath, label);
 			}
 		}
-		const read = ctx01c6ReadArtifactBindingFromView(binding, view, pathPrefix, label);
+		const read = ctx01c6ReadArtifactBindingFromView(binding, view, pathPrefix, label, role);
 		for (const r of read.reasons) reasons.push(r);
 		artifacts.push({
 			label,
@@ -954,14 +1030,14 @@ export function ctx01c6ValidateSegmentEvidenceFromView(
 		});
 	};
 
-	check(m?.rawStdout, "segment.rawStdout");
-	check(m?.rawStderr, "segment.rawStderr");
+	check(m?.rawStdout, "segment.rawStdout", "substantive");
+	check(m?.rawStderr, "segment.rawStderr", "diagnostic-stderr");
 	const arms = Array.isArray(m?.arms) ? m!.arms : [];
 	for (const arm of arms) {
 		const armRec = arm as { id?: unknown; rawStdout?: unknown; rawStderr?: unknown };
 		const id = String(armRec?.id);
-		check(armRec?.rawStdout, `${id}.rawStdout`);
-		check(armRec?.rawStderr, `${id}.rawStderr`);
+		check(armRec?.rawStdout, `${id}.rawStdout`, "substantive");
+		check(armRec?.rawStderr, `${id}.rawStderr`, "diagnostic-stderr");
 	}
 
 	return {
