@@ -1,11 +1,21 @@
 /**
  * ACT-CLINEMM-WTR-01 — Q04..Q09 WITNESS FAMILIES.
  *
+ * CORRECTED by ACT-CLINEMM-WTR-01-C1. The WTR-01 families assumed that a
+ * workspace DECLARATION was itself authorization and that the resolver was
+ * synchronous. Both were review P0 findings:
+ *
+ *   R1 — a declaration is now a REQUEST. The operator must have approved the
+ *        exact tool identity (pinned version + pinned content identity) through
+ *        the incumbent TDI-01 trusted toolchain configuration, and the editor's
+ *        Workspace Trust must be granted.
+ *   R5 — the resolver is asynchronous.
+ *
  * Each family is bound to a real seam:
  *   Q04 cardinality ........ the resolver's own snapshot store + real counters
  *   Q05 isolation/concurrency  two distinct canonical workspace roots
  *   Q06 typed failures ..... every bounded failure code, deterministically
- *   Q07 authority .......... untrusted/relative/symlink/denied candidates
+ *   Q07 trust/authority .... untrusted/relative/symlink/unauthorized candidates
  *   Q08 conservation ....... unconfigured workspace + unrelated command lookup
  *   Q09 no global effects .. ambient PATH untouched, no tracked machine paths
  *
@@ -13,10 +23,12 @@
  * the launch seam calls); the toolchain candidates are INERT shell shims.
  */
 
+import { createHash } from "node:crypto"
 import * as fs from "node:fs"
 import * as os from "node:os"
 import * as path from "node:path"
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
+import type { HostToolchainSelection, ToolchainRequirement } from "./toolchain-dependency-binding"
 import {
 	composeWorkspaceToolchainPath,
 	refreshWorkspaceToolchain,
@@ -24,6 +36,7 @@ import {
 	resetWorkspaceToolchainSnapshots,
 	resolveWorkspaceToolchain,
 	WORKSPACE_TOOLCHAIN_CONFIGURATION_FILENAME,
+	type WorkspaceToolchainAuthorityContext,
 	workspaceToolchainDiagnostics,
 } from "./workspace-toolchain-resolution"
 
@@ -34,6 +47,7 @@ let binDir = ""
 let workspaceA = ""
 let workspaceB = ""
 let plainWorkspace = ""
+let readyAuthority: WorkspaceToolchainAuthorityContext
 
 function writeShim(dir: string, name: string, identity: string, mode = 0o755): string {
 	fs.mkdirSync(dir, { recursive: true })
@@ -54,14 +68,32 @@ function declare(workspace: string, configuration: unknown): void {
 	)
 }
 
+/** The operator-approved authority context for the fixture toolchain. */
+function approve(
+	admittedDirectories: readonly string[],
+	pins: readonly { readonly tool: string; readonly executable: string; readonly expectedVersion: string }[],
+): WorkspaceToolchainAuthorityContext {
+	const required: ToolchainRequirement[] = pins.map((pin) => ({
+		tool: pin.tool,
+		expectedVersion: pin.expectedVersion,
+		expectedIdentity: createHash("sha256").update(fs.readFileSync(pin.executable)).digest("hex"),
+	}))
+	const selection: HostToolchainSelection = {
+		configurationRevision: "cfg:families",
+		pathProjection: admittedDirectories.map((dir) => fs.realpathSync(dir)),
+		required,
+	}
+	return { workspaceTrusted: true, operator: { kind: "configured", selection, revision: "cfg:families" } }
+}
+
 beforeAll(() => {
 	root = fs.mkdtempSync(path.join(os.tmpdir(), "wtr01-families-"))
 	binDir = path.join(root, "operator-toolchain", "bin")
 	workspaceA = path.join(root, "workspace-a")
 	workspaceB = path.join(root, "workspace-b")
 	plainWorkspace = path.join(root, "workspace-plain")
-	writeShim(binDir, "node", NODE_IDENTITY)
-	READY_DECLARATION.tools[0].executable = path.join(binDir, "node")
+	const node = writeShim(binDir, "node", NODE_IDENTITY)
+	readyAuthority = approve([binDir], [{ tool: "node", executable: node, expectedVersion: NODE_IDENTITY }])
 	fs.mkdirSync(plainWorkspace, { recursive: true })
 })
 
@@ -79,20 +111,27 @@ const READY_DECLARATION = {
 	tools: [{ tool: "node", executable: "", expectedVersion: NODE_IDENTITY }],
 }
 
+function readyDeclaration(): unknown {
+	return {
+		...READY_DECLARATION,
+		tools: [{ tool: "node", executable: path.join(binDir, "node"), expectedVersion: NODE_IDENTITY }],
+	}
+}
+
 describe("ACT-CLINEMM-WTR-01 Q04: multiple invocations reuse ONE resolution per valid context", () => {
-	it("twenty repeated resolutions of the same context compute exactly one resolution and one version probe", () => {
-		declare(workspaceA, READY_DECLARATION)
+	it("twenty repeated resolutions of the same context compute exactly one resolution and one version probe", async () => {
+		declare(workspaceA, readyDeclaration())
 		resetWorkspaceToolchainSnapshots()
 		resetWorkspaceToolchainDiagnostics()
 
-		const first = resolveWorkspaceToolchain(workspaceA)
+		const first = await resolveWorkspaceToolchain(workspaceA, { authority: readyAuthority })
 		expect(first.kind).toBe("ready")
 		const afterFirst = workspaceToolchainDiagnostics()
 		expect(afterFirst.resolutions).toBe(1)
 		expect(afterFirst.versionProbes).toBe(1)
 
 		for (let i = 0; i < 20; i += 1) {
-			const again = resolveWorkspaceToolchain(workspaceA)
+			const again = await resolveWorkspaceToolchain(workspaceA, { authority: readyAuthority })
 			expect(again.kind).toBe("ready")
 			if (again.kind === "ready" && first.kind === "ready") {
 				expect(again.snapshot).toBe(first.snapshot)
@@ -108,17 +147,19 @@ describe("ACT-CLINEMM-WTR-01 Q04: multiple invocations reuse ONE resolution per 
 })
 
 describe("ACT-CLINEMM-WTR-01 Q05: two contexts do not leak, invalidation is typed", () => {
-	it("two distinct workspaces with different selections keep their own snapshot identity", () => {
+	it("two distinct workspaces with different selections keep their own snapshot identity", async () => {
 		const otherBin = path.join(root, "other-toolchain", "bin")
-		writeShim(otherBin, "node", "v22.11.0")
-		declare(workspaceA, READY_DECLARATION)
+		const otherNode = writeShim(otherBin, "node", "v22.11.0")
+		declare(workspaceA, readyDeclaration())
 		declare(workspaceB, {
 			configurationRevision: "local:families-2",
-			tools: [{ tool: "node", executable: path.join(otherBin, "node"), expectedVersion: "v22.11.0" }],
+			tools: [{ tool: "node", executable: otherNode, expectedVersion: "v22.11.0" }],
 		})
 
-		const a = resolveWorkspaceToolchain(workspaceA)
-		const b = resolveWorkspaceToolchain(workspaceB)
+		const a = await resolveWorkspaceToolchain(workspaceA, { authority: readyAuthority })
+		const b = await resolveWorkspaceToolchain(workspaceB, {
+			authority: approve([otherBin], [{ tool: "node", executable: otherNode, expectedVersion: "v22.11.0" }]),
+		})
 		expect(a.kind).toBe("ready")
 		expect(b.kind).toBe("ready")
 		if (a.kind !== "ready" || b.kind !== "ready") return
@@ -130,27 +171,28 @@ describe("ACT-CLINEMM-WTR-01 Q05: two contexts do not leak, invalidation is type
 		expect(b.tools[0].observedVersion).toBe("v22.11.0")
 	})
 
-	it("a workspace with no declaration is not configured, and never borrows another workspace's selection", () => {
-		declare(workspaceA, READY_DECLARATION)
-		expect(resolveWorkspaceToolchain(workspaceA).kind).toBe("ready")
-		expect(resolveWorkspaceToolchain(plainWorkspace).kind).toBe("not_configured")
+	it("a workspace with no declaration is not configured, and never borrows another workspace's selection", async () => {
+		declare(workspaceA, readyDeclaration())
+		expect((await resolveWorkspaceToolchain(workspaceA, { authority: readyAuthority })).kind).toBe("ready")
+		expect((await resolveWorkspaceToolchain(plainWorkspace, { authority: readyAuthority })).kind).toBe("not_configured")
 	})
 
-	it("an observable change invalidates the snapshot with a typed STALE outcome, and refresh recovers", () => {
+	it("an observable change invalidates the snapshot with a typed STALE outcome, and refresh recovers", async () => {
 		const volatileBin = path.join(root, "volatile-toolchain", "bin")
 		const volatileWorkspace = path.join(root, "workspace-volatile")
 		const shim = writeShim(volatileBin, "node", NODE_IDENTITY)
+		const authority = approve([volatileBin], [{ tool: "node", executable: shim, expectedVersion: NODE_IDENTITY }])
 		declare(volatileWorkspace, {
 			configurationRevision: "local:families-3",
 			tools: [{ tool: "node", executable: shim, expectedVersion: NODE_IDENTITY }],
 		})
 
-		const ready = resolveWorkspaceToolchain(volatileWorkspace)
+		const ready = await resolveWorkspaceToolchain(volatileWorkspace, { authority })
 		expect(ready.kind).toBe("ready")
 
 		// OBSERVABLE invalidation: the validated executable disappears.
 		fs.rmSync(shim, { force: true })
-		const stale = resolveWorkspaceToolchain(volatileWorkspace)
+		const stale = await resolveWorkspaceToolchain(volatileWorkspace, { authority })
 		expect(stale.kind).toBe("unavailable")
 		if (stale.kind === "unavailable") {
 			expect(stale.code).toBe("STALE")
@@ -159,7 +201,7 @@ describe("ACT-CLINEMM-WTR-01 Q05: two contexts do not leak, invalidation is type
 
 		// EXPLICIT refresh after the operator restores the toolchain.
 		writeShim(volatileBin, "node", NODE_IDENTITY)
-		const refreshed = refreshWorkspaceToolchain(volatileWorkspace)
+		const refreshed = await refreshWorkspaceToolchain(volatileWorkspace, { authority })
 		expect(refreshed.kind).toBe("ready")
 	})
 })
@@ -173,11 +215,15 @@ interface FailureShape {
 	readonly reopen: string
 }
 
-function failureFor(configuration: unknown, name: string): FailureShape {
+async function failureFor(
+	configuration: unknown,
+	name: string,
+	authority: WorkspaceToolchainAuthorityContext = readyAuthority,
+): Promise<FailureShape> {
 	const ws = path.join(root, `ws-${name}`)
 	declare(ws, configuration)
 	resetWorkspaceToolchainSnapshots()
-	const resolution = resolveWorkspaceToolchain(ws)
+	const resolution = await resolveWorkspaceToolchain(ws, { authority })
 	expect(resolution.kind).toBe("unavailable")
 	if (resolution.kind !== "unavailable") {
 		throw new Error(`expected unavailable for ${name}`)
@@ -193,8 +239,8 @@ function failureFor(configuration: unknown, name: string): FailureShape {
 }
 
 describe("ACT-CLINEMM-WTR-01 Q06: missing, non-executable, wrong-version, malformed and ambiguous fail deterministically", () => {
-	it("NOT_FOUND when the declared absolute executable does not exist", () => {
-		const failure = failureFor(
+	it("NOT_FOUND when the declared absolute executable does not exist", async () => {
+		const failure = await failureFor(
 			{
 				tools: [{ tool: "node", executable: path.join(root, "does-not-exist", "node"), expectedVersion: NODE_IDENTITY }],
 			},
@@ -206,7 +252,7 @@ describe("ACT-CLINEMM-WTR-01 Q06: missing, non-executable, wrong-version, malfor
 		expect(failure.reopen.length).toBeGreaterThan(0)
 	})
 
-	it("NOT_EXECUTABLE when the candidate is not executable by this user", () => {
+	it("NOT_EXECUTABLE when the candidate is not executable by this user", async () => {
 		const nonExecBin = path.join(root, "non-exec-toolchain", "bin")
 		const shim = writeShim(nonExecBin, "node", NODE_IDENTITY, 0o644)
 		const ws = path.join(root, "ws-nonexec")
@@ -214,7 +260,7 @@ describe("ACT-CLINEMM-WTR-01 Q06: missing, non-executable, wrong-version, malfor
 			tools: [{ tool: "node", executable: shim, expectedVersion: NODE_IDENTITY }],
 		})
 		resetWorkspaceToolchainSnapshots()
-		const resolution = resolveWorkspaceToolchain(ws)
+		const resolution = await resolveWorkspaceToolchain(ws, { authority: readyAuthority })
 		expect(resolution.kind).toBe("unavailable")
 		if (resolution.kind === "unavailable") {
 			expect(resolution.code).toBe("NOT_EXECUTABLE")
@@ -222,38 +268,40 @@ describe("ACT-CLINEMM-WTR-01 Q06: missing, non-executable, wrong-version, malfor
 		}
 	})
 
-	it("VERSION_OR_IDENTITY_MISMATCH reports the required pin and the observed version", () => {
-		const failure = failureFor(
+	it("VERSION_OR_IDENTITY_MISMATCH reports the required pin and the observed version", async () => {
+		const failure = await failureFor(
 			{
 				tools: [{ tool: "node", executable: path.join(binDir, "node"), expectedVersion: "v99.0.0" }],
 			},
 			"wrong-version",
 		)
-		expect(failure.code).toBe("VERSION_OR_IDENTITY_MISMATCH")
-		expect(failure.reason).toBe("tool_identity_mismatch:node")
-		expect(failure.required).toBe("v99.0.0")
-		expect(failure.observed).toBe(NODE_IDENTITY)
+		// The OPERATOR pin is authoritative: a declaration asking for an
+		// unapproved version is refused as NOT_AUTHORIZED before any probe.
+		expect(failure.code).toBe("NOT_AUTHORIZED")
+		expect(failure.reason).toBe("tool_version_not_authorized:node")
+		expect(failure.required).toBe(NODE_IDENTITY)
+		expect(failure.observed).toBe("v99.0.0")
 	})
 
-	it("CONFIG_INVALID for malformed, non-object and unpinned declarations", () => {
+	it("CONFIG_INVALID for malformed, non-object and unpinned declarations", async () => {
 		const malformed = path.join(root, "ws-malformed")
 		fs.mkdirSync(malformed, { recursive: true })
 		fs.writeFileSync(path.join(malformed, WORKSPACE_TOOLCHAIN_CONFIGURATION_FILENAME), "{ not json", "utf8")
 		resetWorkspaceToolchainSnapshots()
-		const parsed = resolveWorkspaceToolchain(malformed)
+		const parsed = await resolveWorkspaceToolchain(malformed, { authority: readyAuthority })
 		expect(parsed.kind).toBe("unavailable")
 		if (parsed.kind === "unavailable") {
 			expect(parsed.code).toBe("CONFIG_INVALID")
 			expect(parsed.reason).toBe("toolchain_configuration_malformed")
 		}
 
-		const unpinned = failureFor({ tools: [{ tool: "node", executable: path.join(binDir, "node") }] }, "unpinned")
+		const unpinned = await failureFor({ tools: [{ tool: "node", executable: path.join(binDir, "node") }] }, "unpinned")
 		expect(unpinned.code).toBe("CONFIG_INVALID")
 		expect(unpinned.reason).toBe("tool_requirement_unpinned:node")
 	})
 
-	it("AMBIGUOUS when the same tool is declared twice", () => {
-		const failure = failureFor(
+	it("AMBIGUOUS when the same tool is declared twice", async () => {
+		const failure = await failureFor(
 			{
 				tools: [
 					{ tool: "node", executable: path.join(binDir, "node"), expectedVersion: NODE_IDENTITY },
@@ -266,8 +314,8 @@ describe("ACT-CLINEMM-WTR-01 Q06: missing, non-executable, wrong-version, malfor
 		expect(failure.reason).toBe("tool_declared_twice:node")
 	})
 
-	it("REQUIRED_TOOL_NOT_CONFIGURED when a required tool is not declared", () => {
-		const failure = failureFor(
+	it("REQUIRED_TOOL_NOT_CONFIGURED when a required tool is not declared", async () => {
+		const failure = await failureFor(
 			{
 				required: ["node", "dafny"],
 				tools: [{ tool: "node", executable: path.join(binDir, "node"), expectedVersion: NODE_IDENTITY }],
@@ -279,7 +327,7 @@ describe("ACT-CLINEMM-WTR-01 Q06: missing, non-executable, wrong-version, malfor
 		expect(failure.tool).toBe("dafny")
 	})
 
-	it("a typed failure is NOT re-attempted on subsequent launches (no rediscovery loop)", () => {
+	it("a typed failure is NOT re-attempted on subsequent launches (no rediscovery loop)", async () => {
 		const ws = path.join(root, "ws-no-loop")
 		declare(ws, {
 			tools: [{ tool: "node", executable: path.join(root, "absent", "node"), expectedVersion: NODE_IDENTITY }],
@@ -287,7 +335,7 @@ describe("ACT-CLINEMM-WTR-01 Q06: missing, non-executable, wrong-version, malfor
 		resetWorkspaceToolchainSnapshots()
 		resetWorkspaceToolchainDiagnostics()
 		for (let i = 0; i < 10; i += 1) {
-			expect(resolveWorkspaceToolchain(ws).kind).toBe("unavailable")
+			expect((await resolveWorkspaceToolchain(ws, { authority: readyAuthority })).kind).toBe("unavailable")
 		}
 		const diagnostics = workspaceToolchainDiagnostics()
 		expect(diagnostics.resolutions).toBe(1)
@@ -296,24 +344,25 @@ describe("ACT-CLINEMM-WTR-01 Q06: missing, non-executable, wrong-version, malfor
 })
 
 describe("ACT-CLINEMM-WTR-01 Q07: untrusted, relative and symlinked candidates gain no new authority", () => {
-	it("UNTRUSTED when the declared tool lives in a world-writable directory", () => {
+	it("UNTRUSTED when the declared tool lives in a world-writable directory", async () => {
 		const openBin = path.join(root, "open-toolchain", "bin")
 		const shim = writeShim(openBin, "node", NODE_IDENTITY)
+		const authority = approve([openBin], [{ tool: "node", executable: shim, expectedVersion: NODE_IDENTITY }])
 		fs.chmodSync(openBin, 0o777)
 		const ws = path.join(root, "ws-untrusted")
 		declare(ws, { tools: [{ tool: "node", executable: shim, expectedVersion: NODE_IDENTITY }] })
 		resetWorkspaceToolchainSnapshots()
-		const resolution = resolveWorkspaceToolchain(ws)
+		const resolution = await resolveWorkspaceToolchain(ws, { authority })
+		fs.chmodSync(openBin, 0o755)
 		expect(resolution.kind).toBe("unavailable")
 		if (resolution.kind === "unavailable") {
 			expect(resolution.code).toBe("UNTRUSTED")
-			expect(resolution.reason).toBe("tool_directory_untrusted:node")
+			expect(resolution.reason).toBe("tool_untrusted:node")
 		}
-		fs.chmodSync(openBin, 0o755)
 	})
 
-	it("a RELATIVE executable path is refused as CONFIG_INVALID, never resolved against a cwd", () => {
-		const failure = failureFor(
+	it("a RELATIVE executable path is refused as CONFIG_INVALID, never resolved against a cwd", async () => {
+		const failure = await failureFor(
 			{ tools: [{ tool: "node", executable: "./bin/node", expectedVersion: NODE_IDENTITY }] },
 			"relative",
 		)
@@ -321,8 +370,8 @@ describe("ACT-CLINEMM-WTR-01 Q07: untrusted, relative and symlinked candidates g
 		expect(failure.reason).toBe("tool_executable_entry_not_absolute:node")
 	})
 
-	it("a PATH-separator in the declaration is refused", () => {
-		const failure = failureFor(
+	it("a PATH-separator in the declaration is refused", async () => {
+		const failure = await failureFor(
 			{ tools: [{ tool: "node", executable: `${binDir}:${binDir}`, expectedVersion: NODE_IDENTITY }] },
 			"separator",
 		)
@@ -330,7 +379,7 @@ describe("ACT-CLINEMM-WTR-01 Q07: untrusted, relative and symlinked candidates g
 		expect(failure.reason).toBe("tool_executable_entry_separator:node")
 	})
 
-	it("a SYMLINKED candidate resolves to its canonical identity and records that provenance", () => {
+	it("a SYMLINKED candidate resolves to its canonical identity and records that provenance", async () => {
 		const linkDir = path.join(root, "symlink-toolchain", "bin")
 		fs.mkdirSync(linkDir, { recursive: true })
 		const link = path.join(linkDir, "node")
@@ -339,16 +388,15 @@ describe("ACT-CLINEMM-WTR-01 Q07: untrusted, relative and symlinked candidates g
 		declare(ws, { tools: [{ tool: "node", executable: link, expectedVersion: NODE_IDENTITY }] })
 
 		resetWorkspaceToolchainSnapshots()
-		const resolution = resolveWorkspaceToolchain(ws)
+		const resolution = await resolveWorkspaceToolchain(ws, { authority: readyAuthority })
 		expect(resolution.kind).toBe("ready")
 		if (resolution.kind !== "ready") return
-		// The provenance is the CANONICAL target, and the lookup delta is the
-		// directory that actually holds it.
+		// The provenance is the CANONICAL target.
 		expect(resolution.tools[0].executable).toBe(fs.realpathSync(path.join(binDir, "node")))
 		expect(resolution.tools[0].directory).toBe(fs.realpathSync(binDir))
 	})
 
-	it("validation confers no authority: an unvalidated candidate is never executed", () => {
+	it("validation confers no authority: an unvalidated candidate is never executed", async () => {
 		const marker = path.join(root, "should-not-exist.marker")
 		const trapBin = path.join(root, "trap-toolchain", "bin")
 		fs.mkdirSync(trapBin, { recursive: true })
@@ -359,52 +407,54 @@ describe("ACT-CLINEMM-WTR-01 Q07: untrusted, relative and symlinked candidates g
 		// Unpinned: refused BEFORE any probe, so the trap must never execute.
 		declare(ws, { tools: [{ tool: "node", executable: trap }] })
 		resetWorkspaceToolchainSnapshots()
-		expect(resolveWorkspaceToolchain(ws).kind).toBe("unavailable")
+		expect((await resolveWorkspaceToolchain(ws, { authority: readyAuthority })).kind).toBe("unavailable")
 		expect(fs.existsSync(marker)).toBe(false)
 	})
 })
 
 describe("ACT-CLINEMM-WTR-01 Q08: unrelated commands, environment keys and unconfigured workspaces are conserved", () => {
-	it("an unconfigured workspace resolves to not_configured and injects nothing", () => {
+	it("an unconfigured workspace resolves to not_configured and injects nothing", async () => {
 		resetWorkspaceToolchainSnapshots()
-		expect(resolveWorkspaceToolchain(plainWorkspace).kind).toBe("not_configured")
-		expect(resolveWorkspaceToolchain(undefined).kind).toBe("not_configured")
-		expect(resolveWorkspaceToolchain("").kind).toBe("not_configured")
+		expect((await resolveWorkspaceToolchain(plainWorkspace, { authority: readyAuthority })).kind).toBe("not_configured")
+		expect((await resolveWorkspaceToolchain(undefined)).kind).toBe("not_configured")
+		expect((await resolveWorkspaceToolchain("")).kind).toBe("not_configured")
 	})
 
-	it("the composed lookup path keeps inherited entries AFTER the validated delta and drops empty entries", () => {
-		declare(workspaceA, READY_DECLARATION)
+	it("the composed lookup path keeps inherited entries AFTER the validated delta and drops empty entries", async () => {
+		declare(workspaceA, readyDeclaration())
 		resetWorkspaceToolchainSnapshots()
-		const resolution = resolveWorkspaceToolchain(workspaceA)
+		const resolution = await resolveWorkspaceToolchain(workspaceA, { authority: readyAuthority })
 		expect(resolution.kind).toBe("ready")
 		if (resolution.kind !== "ready") return
 
 		const composed = composeWorkspaceToolchainPath(resolution.pathProjection, "/usr/bin::/bin")
 		const entries = composed.split(path.delimiter)
-		expect(entries[0]).toBe(fs.realpathSync(binDir))
-		expect(entries).toContain("/usr/bin")
+		// R3: the delta is the confined FACADE directory (exact executable
+		// identity), never the whole validated directory.
+		expect(entries[0]).toBe(resolution.pathProjection[0])
+		expect(entries[1]).toBe("/usr/bin")
 		expect(entries).toContain("/bin")
 		// An EMPTY inherited element ("current directory") is never trusted.
 		expect(entries).not.toContain("")
 	})
 
-	it("declaration order is preserved and duplicate directories are collapsed", () => {
+	it("declaration order is preserved and duplicate directories are collapsed", async () => {
 		const composed = composeWorkspaceToolchainPath(["/opt/a", "/opt/b", "/opt/a"], "/usr/bin")
 		expect(composed.split(path.delimiter)).toEqual(["/opt/a", "/opt/b", "/usr/bin"])
 	})
 })
 
 describe("ACT-CLINEMM-WTR-01 Q09: no global PATH mutation and no tracked machine-local paths", () => {
-	it("resolution never mutates the ambient process.env.PATH", () => {
-		declare(workspaceA, READY_DECLARATION)
+	it("resolution never mutates the ambient process.env.PATH", async () => {
+		declare(workspaceA, readyDeclaration())
 		const before = process.env.PATH
 		resetWorkspaceToolchainSnapshots()
-		expect(resolveWorkspaceToolchain(workspaceA).kind).toBe("ready")
-		expect(resolveWorkspaceToolchain(workspaceA).kind).toBe("ready")
+		expect((await resolveWorkspaceToolchain(workspaceA, { authority: readyAuthority })).kind).toBe("ready")
+		expect((await resolveWorkspaceToolchain(workspaceA, { authority: readyAuthority })).kind).toBe("ready")
 		expect(process.env.PATH).toBe(before)
 	})
 
-	it("the machine-local declaration name is the git-ignored contract file", () => {
+	it("the machine-local declaration name is the git-ignored contract file", async () => {
 		expect(WORKSPACE_TOOLCHAIN_CONFIGURATION_FILENAME).toBe(".cline-toolchain.local.json")
 		expect(fs.existsSync(path.join(plainWorkspace, WORKSPACE_TOOLCHAIN_CONFIGURATION_FILENAME))).toBe(false)
 	})

@@ -46,11 +46,14 @@
  */
 
 import { spawnSync } from "node:child_process"
+import { createHash } from "node:crypto"
 import * as fs from "node:fs"
 import * as os from "node:os"
 import * as path from "node:path"
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest"
 import { CommandJobManager } from "./command-job-manager"
+import type { HostToolchainSelection, ToolchainRequirement } from "./toolchain-dependency-binding"
+import type { WorkspaceToolchainAuthorityContext } from "./workspace-toolchain-resolution"
 
 /** The workspace-local, machine-specific, GIT-IGNORED toolchain declaration. */
 const WORKSPACE_TOOLCHAIN_CONFIGURATION_FILENAME = ".cline-toolchain.local.json"
@@ -101,6 +104,33 @@ function writeWorkspaceToolchainConfiguration(tools: readonly { tool: string }[]
 	)
 }
 
+/**
+ * ACT-CLINEMM-WTR-01-C1 (R1) — THE OPERATOR APPROVAL.
+ *
+ * The WTR-01 witness asserted that a workspace DECLARATION alone produced a
+ * ready toolchain. That is exactly the P0-1 defect: a declaration is a REQUEST.
+ * The positive control now provisions the INCUMBENT operator-owned authority
+ * (exact version pin + exact content identity pin + admitted directory
+ * projection) plus the editor's Workspace Trust fact, and the unaffected
+ * negative control (R1 discriminator) proves the unapproved lane is refused.
+ */
+function approveToolchain(): WorkspaceToolchainAuthorityContext {
+	const required: ToolchainRequirement[] = [
+		{ tool: "node", expectedVersion: NODE_IDENTITY, expectedIdentity: contentIdentity(path.join(toolchainBinDir, "node")) },
+		{ tool: "bun", expectedVersion: BUN_IDENTITY, expectedIdentity: contentIdentity(path.join(toolchainBinDir, "bun")) },
+	]
+	const selection: HostToolchainSelection = {
+		configurationRevision: "cfg:wtr01-witness",
+		pathProjection: [fs.realpathSync(toolchainBinDir)],
+		required,
+	}
+	return { workspaceTrusted: true, operator: { kind: "configured", selection, revision: "cfg:wtr01-witness" } }
+}
+
+function contentIdentity(file: string): string {
+	return createHash("sha256").update(fs.readFileSync(file)).digest("hex")
+}
+
 interface ManagedOutcome {
 	readonly state: string
 	readonly stdout: string
@@ -114,7 +144,10 @@ interface ManagedOutcome {
  * `buildShellProcess` performs — the seam the incident occurs at.
  */
 async function runOrdinaryManagedCommand(command: string): Promise<ManagedOutcome> {
-	const manager = new CommandJobManager({ experimentalSandboxWorkspaceRoots: [workspaceDir] })
+	const manager = new CommandJobManager({
+		experimentalSandboxWorkspaceRoots: [workspaceDir],
+		workspaceToolchainAuthority: approveToolchain(),
+	})
 	try {
 		const start = await manager.start({
 			command,

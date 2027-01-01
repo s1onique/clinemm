@@ -1,0 +1,114 @@
+(node:89562) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+ ❯ src/sdk/wtr01c1.authority-identity-async.witness.test.ts (7 tests | 6 failed) 3394ms
+     × R1 RED: an unauthorized, exactly version-declaring inert candidate executes ZERO times and is not ready 415ms
+     × R2 RED: a mismatched declared executable is REJECTED at the real managed call; the ambient substitute never runs 680ms
+     × R3 RED: an unintended executable shadowing a later validated candidate is never the launched identity 869ms
+     × R4a RED: a SAME-REVISION configuration content edit does not reuse a stale validation 242ms
+     × R4c RED: replacing the validated executable at the SAME path invalidates the snapshot 282ms
+     × R5 RED: a bounded delayed approved probe does not block the host event loop 646ms
+     ✓ R5 cardinality: stable repeated resolutions add zero discovery or version probes 247ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/wtr01c1.authority-identity-async.witness.test.ts > ACT-CLINEMM-WTR-01-C1 R1 / P0-1: authority precedes any executable probe or projection > R1 RED: an unauthorized, exactly version-declaring inert candidate executes ZERO times and is not ready
+AssertionError: expected [ 'v26.0.0' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "v26.0.0",
++ ]
+
+ ❯ src/sdk/wtr01c1.authority-identity-async.witness.test.ts:168:31
+    166|
+    167|   // ZERO unauthorized invocations — proven by the fixture's own marke…
+    168|   expect(invocations(marker)).toEqual([])
+       |                               ^
+    169|   // And an unapproved candidate must never become a projection.
+    170|   expect(resolution.kind).not.toBe("ready")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/sdk/wtr01c1.authority-identity-async.witness.test.ts > ACT-CLINEMM-WTR-01-C1 R2 / P0-2: typed failure at actual launch, no ambient fallback > R2 RED: a mismatched declared executable is REJECTED at the real managed call; the ambient substitute never runs
+AssertionError: expected 'exited' to be 'spawn_failed' // Object.is equality
+
+Expected: "spawn_failed"
+Received: "exited"
+
+ ❯ src/sdk/wtr01c1.authority-identity-async.witness.test.ts:198:25
+    196|
+    197|   // The launch is REJECTED with a typed outcome at the real managed c…
+    198|   expect(outcome.state).toBe("spawn_failed")
+       |                         ^
+    199|   // The ambient substitute executed ZERO times.
+    200|   expect(invocations(ambientMarker)).toEqual([])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/sdk/wtr01c1.authority-identity-async.witness.test.ts > ACT-CLINEMM-WTR-01-C1 R3 / P0-3: actual selected executable identity, not directory identity > R3 RED: an unintended executable shadowing a later validated candidate is never the launched identity
+AssertionError: expected 'v0.0.0-unintended' to be 'v26.0.0' // Object.is equality
+
+Expected: "v26.0.0"
+Received: "v0.0.0-unintended"
+
+ ❯ src/sdk/wtr01c1.authority-identity-async.witness.test.ts:233:26
+    231|   // The LAUNCHED identity is the validated candidate, proven by stdou…
+    232|   // by which fixture actually recorded an invocation.
+    233|   expect(outcome.stdout).toBe(NODE_IDENTITY)
+       |                          ^
+    234|   expect(invocations(shadowMarker)).toEqual([])
+    235|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/sdk/wtr01c1.authority-identity-async.witness.test.ts > ACT-CLINEMM-WTR-01-C1 R4 / P0-4: freshness and context isolation > R4a RED: a SAME-REVISION configuration content edit does not reuse a stale validation
+AssertionError: expected 'ready' not to be 'ready' // Object.is equality
+ ❯ src/sdk/wtr01c1.authority-identity-async.witness.test.ts:262:27
+    260|   const second = await Promise.resolve(resolveWorkspaceToolchain(ws))
+    261|   // The stale validation must NOT be reused as ready.
+    262|   expect(second.kind).not.toBe("ready")
+       |                           ^
+    263|
+    264|   // And a supported authorized refresh establishes the new approved i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/sdk/wtr01c1.authority-identity-async.witness.test.ts > ACT-CLINEMM-WTR-01-C1 R4 / P0-4: freshness and context isolation > R4c RED: replacing the validated executable at the SAME path invalidates the snapshot
+AssertionError: expected 'ready' not to be 'ready' // Object.is equality
+ ❯ src/sdk/wtr01c1.authority-identity-async.witness.test.ts:287:27
+    285|
+    286|   const second = await Promise.resolve(resolveWorkspaceToolchain(ws))
+    287|   expect(second.kind).not.toBe("ready")
+       |                           ^
+    288|  })
+    289| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/sdk/wtr01c1.authority-identity-async.witness.test.ts > ACT-CLINEMM-WTR-01-C1 R5 / P1: asynchronous, single-flight, bounded resolution > R5 RED: a bounded delayed approved probe does not block the host event loop
+AssertionError: expected 0 to be greater than 3
+ ❯ src/sdk/wtr01c1.authority-identity-async.witness.test.ts:314:28
+    312|   expect(elapsedMs).toBeGreaterThan(200)
+    313|   // …and the host event loop kept making progress while it did.
+    314|   expect(ticksDuringProbe).toBeGreaterThan(3)
+       |                            ^
+    315|   expect(resolution).toBeDefined()
+    316|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 1 passed (7)
+   Start at  01:00:21
+   Duration  10.83s (transform 5.13s, setup 7.04s, import 278ms, tests 3.39s, environment 0ms)
+

@@ -1,61 +1,74 @@
 /**
- * ACT-CLINEMM-WTR-01-DETERMINISTIC-WORKSPACE-TOOLCHAIN-RESOLUTION-01
+ * ACT-CLINEMM-WTR-01-C1 — AUTHORITY, IDENTITY, ASYNC RESOLUTION AND LATENCY CLOSURE.
  *
- * THE WORKSPACE-SCOPED TOOLCHAIN SNAPSHOT.
+ * THE WORKSPACE-SCOPED TOOLCHAIN SNAPSHOT (corrected contract).
  *
- * WHY IT EXISTS
- * -------------
- * W1 established the causal seam: `buildShellProcess`
- * (`sdk/packages/core/src/extensions/tools/executors/bash.ts`) hands an ordinary
- * managed child `{ ...stripBashStartupEnvFromParent(process.env), ...config.env }`,
- * so the child's ONLY lookup path is the extension host's own `PATH`. Nothing on
- * that route resolved a WORKSPACE-scoped toolchain, so when the host `PATH`
- * omitted the operator's tool directories every managed command lost the
- * toolchain and the MODEL was forced to become the toolchain resolver.
+ * WHAT CHANGED FROM WTR-01
+ * ------------------------
+ * Four review P0s and one P1 were established against the WTR-01 implementation
+ * and are repaired here. None of them is a tuning change:
  *
- * The incumbent TDI-01 resolver (`toolchain-dependency-binding.ts`) is
- * fail-closed and identity-pinned, but it is gated behind a HOST-level,
- * workspace-agnostic selector and its projection never reaches the ordinary
- * overlay lane. This module REUSES the incumbent semantics — explicit trusted
- * selection, absolute-path validation, trust checks, fail-closed typed outcomes,
- * one memoised resolution per context, fail-closed freshness — and adds the two
- * things that were missing: WORKSPACE SCOPING and an explicit receiving
- * environment delta for the launch seam.
+ *   R1 — AUTHORITY PRECEDES EXECUTION. WTR-01 treated a workspace declaration
+ *        as authorization and probed a candidate it had only inspected on the
+ *        filesystem. A declaration is now a REQUEST. Authorization comes from
+ *        the incumbent TDI-01 operator-owned authority
+ *        (`trusted-toolchain-configuration.ts`) plus the editor's own
+ *        Workspace Trust fact. Nothing is probed and nothing is projected
+ *        before that authority approves the exact candidate identity.
  *
- * THE CONTRACT (declarative, machine-local, GIT-IGNORED)
- * ------------------------------------------------------
- * `<workspaceRoot>/.cline-toolchain.local.json`
+ *   R2 — NO AMBIENT FALLBACK. WTR-01 logged a typed failure and returned the
+ *        original environment, so an ambient executable of the same name could
+ *        run. The receiving seam now consumes the failure through the existing
+ *        managed lifecycle and refuses the launch before `spawn()`.
  *
- *   {
- *     "configurationRevision": "local:my-host-1",           // optional
- *     "required": ["node", "bun"],                          // optional
- *     "tools": [
- *       { "tool": "node", "executable": "/abs/path/node", "expectedVersion": "v26.0.0" }
- *     ]
- *   }
+ *   R3 — EXACT EXECUTABLE IDENTITY. WTR-01 projected whole DIRECTORIES in
+ *        declaration order, so an earlier directory could supply an unintended
+ *        executable of a later validated tool's name. The projection is now a
+ *        confined, per-snapshot FACADE directory containing one entry per
+ *        declared tool name bound to the exact validated canonical executable.
  *
- * Every declared tool MUST name an ABSOLUTE `executable` and an exact
- * `expectedVersion`. There is NO PATH search, NO default location, NO globbing
- * and NO package installation: an undeclared or unvalidated tool is never
- * injected, and a malformed, inaccessible or mismatched selection is an explicit
- * typed failure rather than a silent substitution.
+ *   R4 — FRESHNESS AND CONTEXT ISOLATION. WTR-01 keyed the snapshot by the
+ *        canonical workspace root alone and validated freshness against an
+ *        optional caller-declared revision. The snapshot identity is now bound
+ *        to the canonical workspace, the CONTENT-derived configuration digest,
+ *        the approved executable identities, the authority context and a
+ *        context generation.
  *
- * WHAT IT IS NOT
- * --------------
- * No execution authority, no sandbox grant, no trust decision, no PATH scan, no
- * download, no ambient `process.env.PATH` mutation and no global state. It
- * states WHICH validated directories a workspace-declared toolchain occupies.
+ *   R5 — ASYNC, SINGLE-FLIGHT, BOUNDED. WTR-01 ran `execFileSync`, synchronous
+ *        reads and synchronous digests on the launch route. Resolution is now
+ *        asynchronous, single-flight per context, and free of synchronous
+ *        blocking I/O and synchronous subprocess probes.
+ *
+ * WHAT IT IS STILL NOT
+ * --------------------
+ * No execution authority, no sandbox grant, no new trust policy, no PATH scan,
+ * no download, no install, no ambient `process.env.PATH` mutation and no
+ * unbounded global mutable store. It computes WHICH exact executable each
+ * declared tool name must resolve to, and it states that as a lookup delta the
+ * receiving seam composes with the authorized effective lookup path.
  */
 
-import { execFileSync } from "node:child_process"
+import { execFile } from "node:child_process"
 import { createHash } from "node:crypto"
 import * as fs from "node:fs"
+import { createReadStream } from "node:fs"
+import * as fsp from "node:fs/promises"
+import * as os from "node:os"
 import * as path from "node:path"
+import {
+	resolveTrustedToolchainConfigurationAsync,
+	type TrustedToolchainConfigurationResolution,
+} from "./trusted-toolchain-configuration"
 
 /** The workspace-local, machine-specific, git-ignored declaration file. */
 export const WORKSPACE_TOOLCHAIN_CONFIGURATION_FILENAME = ".cline-toolchain.local.json"
 
-/** Bounded, non-sensitive failure codes (the R5 semantic outcomes). */
+/** A version/identity probe deadline (bounded; mirrors the incumbent TDI-01 bound). */
+const VERSION_PROBE_TIMEOUT_MS = 5_000
+/** Bounded probe stdout so a chatty `--version` cannot grow without limit. */
+const VERSION_PROBE_MAX_BUFFER = 64 * 1024
+
+/** Bounded, non-sensitive failure codes (the semantic outcomes). */
 export type WorkspaceToolchainFailureCode =
 	| "CONFIG_INVALID"
 	| "AMBIGUOUS"
@@ -64,6 +77,9 @@ export type WorkspaceToolchainFailureCode =
 	| "NOT_EXECUTABLE"
 	| "VERSION_OR_IDENTITY_MISMATCH"
 	| "UNTRUSTED"
+	| "NOT_AUTHORIZED"
+	| "PROBE_FAILED"
+	| "CANCELLED"
 	| "STALE"
 
 /** One VALIDATED tool identity. */
@@ -71,7 +87,7 @@ export interface ResolvedWorkspaceTool {
 	readonly tool: string
 	/** The canonical (realpath) executable that was validated. */
 	readonly executable: string
-	/** The canonical directory this tool occupies — the lookup delta. */
+	/** The canonical directory this tool occupies. */
 	readonly directory: string
 	readonly observedVersion: string
 	/** Lowercase hex SHA-256 of the validated executable content. */
@@ -97,16 +113,17 @@ export interface WorkspaceToolchainReady {
 	readonly kind: "ready"
 	/** Canonical workspace root — part of the snapshot identity. */
 	readonly workspaceRoot: string
-	/** Deterministic revision of the configuration content. */
+	/** Deterministic CONTENT-derived revision of the configuration. */
 	readonly revision: string
 	/**
-	 * The ORDERED, de-duplicated canonical tool directories: the lookup delta.
-	 * It is a DELTA only — the receiving seam composes it with the authorized
-	 * effective lookup path, so unrelated commands keep working.
+	 * The lookup delta the receiving seam composes ahead of the authorized
+	 * effective lookup path. It contains the confined per-snapshot FACADE
+	 * directory only: ONE entry per declared tool name bound to the exact
+	 * validated canonical executable (R3).
 	 */
 	readonly pathProjection: readonly string[]
 	readonly tools: readonly ResolvedWorkspaceTool[]
-	/** Opaque identity of this snapshot (workspace + revision). */
+	/** Opaque identity of this snapshot (workspace + content + authority + identity). */
 	readonly snapshot: string
 }
 
@@ -115,7 +132,57 @@ export type WorkspaceToolchainResolution =
 	| WorkspaceToolchainReady
 	| WorkspaceToolchainUnavailable
 
-/** Observable resolver work — the Q04 cardinality seam. */
+/**
+ * R1 — THE AUTHORITY CONTEXT.
+ *
+ * Two facts, and neither is authored by the workspace:
+ *
+ *   - `workspaceTrusted` is the EDITOR'S OWN Workspace Trust decision. It is
+ *     read through the same fact the editor already governs; `undefined` (the
+ *     fact could not be observed) is treated exactly like UNTRUSTED, because
+ *     absence of a trust decision never authorizes execution.
+ *   - `operator` is the incumbent TDI-01 operator-owned trusted toolchain
+ *     configuration (`trusted-toolchain-configuration.ts`). NO second trust
+ *     policy is implemented here: the incumbent decoder is the only decoder.
+ */
+export interface WorkspaceToolchainAuthorityContext {
+	readonly workspaceTrusted: boolean | undefined
+	readonly operator: TrustedToolchainConfigurationResolution
+}
+
+/** Reads the editor's Workspace Trust fact. `undefined` == unobservable. */
+export type WorkspaceToolchainTrustReader = () => boolean | undefined
+
+/**
+ * The production trust reader. It reads the SAME editor fact the session-start
+ * composition reads (`vscode.workspace.isTrusted`), lazily so module-level
+ * evaluation does not require the `vscode` module. It creates no trust policy.
+ */
+function readEditorWorkspaceTrust(): boolean | undefined {
+	try {
+		// eslint-disable-next-line @typescript-eslint/no-require-imports
+		const vscode = require("vscode") as { workspace?: { isTrusted?: unknown } }
+		const trusted = vscode?.workspace?.isTrusted
+		return typeof trusted === "boolean" ? trusted : undefined
+	} catch {
+		return undefined
+	}
+}
+
+/**
+ * Read the CURRENT authority context (R1). The operator configuration is read
+ * through the incumbent async twin so the launch route performs no blocking
+ * file read; the decoder is the incumbent's own.
+ */
+export async function readWorkspaceToolchainAuthority(
+	trustReader: WorkspaceToolchainTrustReader = readEditorWorkspaceTrust,
+): Promise<WorkspaceToolchainAuthorityContext> {
+	const workspaceTrusted = trustReader()
+	const operator = await resolveTrustedToolchainConfigurationAsync()
+	return { workspaceTrusted, operator }
+}
+
+/** Observable resolver work — the cardinality seam. */
 export interface WorkspaceToolchainDiagnostics {
 	/** Cold resolutions actually computed (cache misses). */
 	readonly resolutions: number
@@ -129,9 +196,6 @@ let resolutionCount = 0
 let versionProbeCount = 0
 let cacheHitCount = 0
 
-/** Snapshot store, keyed by canonical workspace root. */
-const snapshotStore = new Map<string, WorkspaceToolchainResolution>()
-
 const REOPEN_BY_CODE: Readonly<Record<WorkspaceToolchainFailureCode, string>> = Object.freeze({
 	CONFIG_INVALID: "correct the workspace-local toolchain declaration and refresh the workspace runtime",
 	AMBIGUOUS: "declare each tool exactly once with one unambiguous absolute executable",
@@ -139,7 +203,11 @@ const REOPEN_BY_CODE: Readonly<Record<WorkspaceToolchainFailureCode, string>> = 
 	NOT_FOUND: "correct the declared absolute executable path (the file does not exist)",
 	NOT_EXECUTABLE: "point the declaration at an executable regular file for this user",
 	VERSION_OR_IDENTITY_MISMATCH: "select the declared tool version or update the pinned expectedVersion",
-	UNTRUSTED: "select a tool that is not world-writable",
+	UNTRUSTED: "select a tool that is not world-writable and lives in a trusted directory",
+	NOT_AUTHORIZED:
+		"trust the workspace and have the operator approve this exact tool identity in the trusted toolchain configuration",
+	PROBE_FAILED: "make the declared executable answer `--version` within the bounded probe deadline",
+	CANCELLED: "retry the command launch (the resolution was cancelled by this caller)",
 	STALE: "refresh the workspace runtime (the validated snapshot is no longer current)",
 })
 
@@ -176,53 +244,76 @@ function projectionEntryProblem(entry: string): string | undefined {
 	return undefined
 }
 
-function isWorldWritable(target: string): boolean {
-	try {
-		return (fs.statSync(target).mode & 0o002) !== 0
-	} catch {
-		return true
+/** Whether the path or any ancestor is world-writable (incumbent TDI-01 rule). */
+async function hasWorldWritableAncestor(start: string): Promise<boolean> {
+	let current = path.resolve(start)
+	for (;;) {
+		try {
+			const stats = await fsp.stat(current)
+			if ((stats.mode & 0o002) !== 0) return true
+		} catch {
+			return true
+		}
+		const parent = path.dirname(current)
+		if (parent === current) return false
+		current = parent
 	}
 }
 
-function isExecutableRegularFile(file: string): boolean {
+/** The observed (dev, ino, size, mtime, mode) identity of an executable. */
+async function statSignature(file: string): Promise<string | undefined> {
 	try {
-		const stats = fs.statSync(file)
-		if (!stats.isFile()) return false
-		fs.accessSync(file, fs.constants.X_OK)
-		return true
+		const stats = await fsp.stat(file)
+		return `${stats.dev}:${stats.ino}:${stats.size}:${stats.mtimeMs}:${stats.mode}`
 	} catch {
-		return false
+		return undefined
 	}
 }
 
-/** The FIXED version probe, executed ONLY after the candidate passed validation. */
-function probeVersion(executable: string): string | undefined {
+/**
+ * R5 — the content identity, computed with an ASYNC STREAM so a large binary is
+ * never materialized in one blocking read on the host event loop.
+ */
+function executableDigest(file: string): Promise<string | undefined> {
+	return new Promise((resolve) => {
+		const hash = createHash("sha256")
+		const stream = createReadStream(file)
+		stream.on("data", (chunk) => hash.update(chunk))
+		stream.once("error", () => resolve(undefined))
+		stream.once("end", () => resolve(hash.digest("hex")))
+	})
+}
+
+/** The FIXED, ADMITTED version probe — ASYNCHRONOUS and BOUNDED (R5). */
+function probeVersion(executable: string): Promise<string | undefined> {
 	versionProbeCount += 1
-	try {
-		const out = execFileSync(executable, ["--version"], {
-			timeout: 5_000,
-			encoding: "utf8",
-			stdio: ["ignore", "pipe", "ignore"],
-		})
-		const first = `${out}`.split("\n")[0]?.trim() ?? ""
-		return first.length > 0 ? first : undefined
-	} catch {
-		return undefined
-	}
-}
-
-function executableDigest(file: string): string | undefined {
-	try {
-		return createHash("sha256").update(fs.readFileSync(file)).digest("hex")
-	} catch {
-		return undefined
-	}
+	return new Promise((resolve) => {
+		let settled = false
+		const done = (value: string | undefined) => {
+			if (settled) return
+			settled = true
+			resolve(value)
+		}
+		try {
+			execFile(
+				executable,
+				["--version"],
+				{ timeout: VERSION_PROBE_TIMEOUT_MS, encoding: "utf8", maxBuffer: VERSION_PROBE_MAX_BUFFER },
+				(_error, stdout) => {
+					const first = `${stdout ?? ""}`.split("\n")[0]?.trim() ?? ""
+					done(first.length > 0 ? first : undefined)
+				},
+			)
+		} catch {
+			done(undefined)
+		}
+	})
 }
 
 /** The canonical workspace identity this snapshot belongs to. */
-function canonicalWorkspaceRoot(workspaceRoot: string): string {
+async function canonicalWorkspaceRoot(workspaceRoot: string): Promise<string> {
 	try {
-		return fs.realpathSync(workspaceRoot)
+		return await fsp.realpath(workspaceRoot)
 	} catch {
 		return path.resolve(workspaceRoot)
 	}
@@ -234,247 +325,723 @@ interface DeclaredTool {
 	readonly expectedVersion: string
 }
 
+/** One operator-approved tool identity (from the incumbent TDI-01 authority). */
+interface ApprovedTool {
+	readonly expectedVersion: string
+	readonly expectedIdentity: string
+}
+
 /**
- * Resolve ONE workspace context from its declaration. Deterministic, synchronous
- * and free of ambient lookup: the declared absolute paths are the only
- * candidates.
+ * R1 — THE AUTHORITY GATE. It answers ONE question: has the OPERATOR approved
+ * this exact tool identity through the incumbent TDI-01 authority?
+ *
+ * A workspace DECLARATION never approves anything. It only names a candidate;
+ * the operator's trusted configuration pins the exact version AND the exact
+ * content identity, and the editor's Workspace Trust must be granted — absence
+ * of a trust decision is treated as UNTRUSTED.
+ *
+ * Returns the approved map, or a typed refusal that performs ZERO invocations.
  */
-function computeResolution(workspaceRoot: string): WorkspaceToolchainResolution {
-	const canonicalRoot = canonicalWorkspaceRoot(workspaceRoot)
-	const configPath = path.join(canonicalRoot, WORKSPACE_TOOLCHAIN_CONFIGURATION_FILENAME)
-
-	let text: string
-	try {
-		text = fs.readFileSync(configPath, "utf8")
-	} catch {
-		// NO declaration is the intentional legacy lane: nothing is injected and
-		// the incumbent ambient behaviour is preserved exactly (Q08).
-		return { kind: "not_configured" }
+async function authorizeDeclarations(
+	declared: readonly DeclaredTool[],
+	authority: WorkspaceToolchainAuthorityContext,
+): Promise<{ readonly approved: ReadonlyMap<string, ApprovedTool> } | { readonly refusal: WorkspaceToolchainUnavailable }> {
+	// 1. The editor's own Workspace Trust decision. `undefined` == unobservable
+	//    == NOT trusted: absence of a trust decision never authorizes execution.
+	if (authority.workspaceTrusted !== true) {
+		return { refusal: unavailable("UNTRUSTED", "workspace_untrusted") }
 	}
+	// 2. The operator-owned trusted toolchain configuration (INCUMBENT TDI-01).
+	const operator = authority.operator
+	if (operator.kind === "unconfigured") {
+		return { refusal: unavailable("NOT_AUTHORIZED", "operator_toolchain_authority_unconfigured") }
+	}
+	if (operator.kind === "invalid") {
+		return { refusal: unavailable("NOT_AUTHORIZED", `operator_toolchain_authority_invalid:${operator.reason}`) }
+	}
+	// 3. The approved inventory: every declared tool must be pinned by the
+	//    operator to an exact version AND an exact content identity.
+	const approved = new Map<string, ApprovedTool>()
+	for (const requirement of operator.selection.required) {
+		const expectedVersion = nonEmptyString(requirement.expectedVersion)
+		const expectedIdentity = nonEmptyString(requirement.expectedIdentity)
+		if (expectedVersion === undefined || expectedIdentity === undefined) continue
+		approved.set(requirement.tool, { expectedVersion, expectedIdentity })
+	}
+	for (const entry of declared) {
+		const approvedTool = approved.get(entry.tool)
+		if (approvedTool === undefined) {
+			return { refusal: unavailable("NOT_AUTHORIZED", `tool_not_authorized:${entry.tool}`, { tool: entry.tool }) }
+		}
+		// The operator pin is authoritative: a declaration asking for a
+		// different version than the operator approved is refused, never
+		// silently downgraded to the operator's version.
+		if (entry.expectedVersion !== approvedTool.expectedVersion) {
+			return {
+				refusal: unavailable("NOT_AUTHORIZED", `tool_version_not_authorized:${entry.tool}`, {
+					tool: entry.tool,
+					required: approvedTool.expectedVersion,
+					observed: entry.expectedVersion,
+				}),
+			}
+		}
+	}
+	return { approved }
+}
 
+/** The canonical operator-admitted directories (the incumbent admission contract). */
+async function admittedDirectories(authority: WorkspaceToolchainAuthorityContext): Promise<readonly string[]> {
+	if (authority.operator.kind !== "configured") return []
+	const admitted: string[] = []
+	for (const entry of authority.operator.selection.pathProjection) {
+		try {
+			const real = await fsp.realpath(entry)
+			const stats = await fsp.stat(real)
+			if (stats.isDirectory() && !admitted.includes(real)) admitted.push(real)
+		} catch {
+			// An admitted directory that no longer exists admits nothing.
+		}
+	}
+	return admitted
+}
+
+/** Whether `dir` IS one of the canonical admitted directories. */
+function directoryIsAdmitted(dir: string, admitted: readonly string[]): boolean {
+	return admitted.includes(dir)
+}
+
+/**
+ * R3 — THE EXACT-IDENTITY FACADE.
+ *
+ * A directory projection cannot bind a tool NAME to a validated EXECUTABLE:
+ * an earlier directory can hold an unintended executable of the same name, and
+ * a canonical target's basename may differ from the requested command.
+ *
+ * The facade is a confined, per-snapshot directory holding ONE entry per
+ * declared tool name, each bound to the exact validated canonical executable.
+ * It adds no unrelated executable, so no unrelated command is shadowed, and it
+ * is created under the workspace-private toolchain facade root so it is
+ * collision-free and lifecycle-managed.
+ */
+interface FacadeEntry {
+	readonly tool: string
+	readonly executable: string
+}
+
+const FACADE_ROOT_PREFIX = "clinemm-wtr-facade-"
+/** Facade roots created by this process, so reset/dispose can reclaim them. */
+const liveFacadeRoots = new Set<string>()
+
+async function createFacade(entries: readonly FacadeEntry[]): Promise<string | undefined> {
+	let root: string
+	try {
+		root = await fsp.mkdtemp(path.join(os.tmpdir(), FACADE_ROOT_PREFIX))
+		// The facade root must not be world-writable: it is a lookup path.
+		await fsp.chmod(root, 0o700)
+	} catch {
+		return undefined
+	}
+	for (const entry of entries) {
+		const link = path.join(root, entry.tool)
+		try {
+			await fsp.symlink(entry.executable, link)
+		} catch {
+			await fsp.rm(root, { recursive: true, force: true }).catch(() => {})
+			return undefined
+		}
+	}
+	liveFacadeRoots.add(root)
+	return root
+}
+
+async function disposeFacade(root: string | undefined): Promise<void> {
+	if (root === undefined) return
+	liveFacadeRoots.delete(root)
+	await fsp.rm(root, { recursive: true, force: true }).catch(() => {})
+}
+
+/** R5/async — read the declaration file without blocking the event loop. */
+async function readDeclaration(canonicalRoot: string): Promise<{ readonly text: string } | { readonly missing: true }> {
+	const configPath = path.join(canonicalRoot, WORKSPACE_TOOLCHAIN_CONFIGURATION_FILENAME)
+	try {
+		return { text: await fsp.readFile(configPath, "utf8") }
+	} catch {
+		return { missing: true }
+	}
+}
+
+/** The parse/validate stage — synchronous on already-read text, no I/O. */
+function parseDeclaration(
+	text: string,
+):
+	| { readonly declared: readonly DeclaredTool[]; readonly requiredTools: readonly string[] }
+	| { readonly refusal: WorkspaceToolchainUnavailable } {
 	let parsed: unknown
 	try {
 		parsed = JSON.parse(text) as unknown
 	} catch {
-		return unavailable("CONFIG_INVALID", "toolchain_configuration_malformed")
+		return { refusal: unavailable("CONFIG_INVALID", "toolchain_configuration_malformed") }
 	}
 	if (!isRecord(parsed)) {
-		return unavailable("CONFIG_INVALID", "toolchain_configuration_not_an_object")
+		return { refusal: unavailable("CONFIG_INVALID", "toolchain_configuration_not_an_object") }
 	}
-
 	const toolsRaw = parsed.tools
 	if (!Array.isArray(toolsRaw) || toolsRaw.length === 0) {
-		return unavailable("CONFIG_INVALID", "toolchain_tools_invalid")
+		return { refusal: unavailable("CONFIG_INVALID", "toolchain_tools_invalid") }
 	}
-
 	const declared: DeclaredTool[] = []
 	const seenTools = new Set<string>()
 	for (const entry of toolsRaw) {
 		if (!isRecord(entry)) {
-			return unavailable("CONFIG_INVALID", "toolchain_tool_entry_invalid")
+			return { refusal: unavailable("CONFIG_INVALID", "toolchain_tool_entry_invalid") }
 		}
 		const tool = nonEmptyString(entry.tool)
 		if (tool === undefined) {
-			return unavailable("CONFIG_INVALID", "toolchain_tool_name_invalid")
+			return { refusal: unavailable("CONFIG_INVALID", "toolchain_tool_name_invalid") }
+		}
+		// A tool NAME becomes a facade entry name, so it must be a single safe
+		// basename — no separator, no traversal, no control byte.
+		if (tool.includes("/") || tool.includes("\\") || tool.includes("\0") || tool === "." || tool === "..") {
+			return { refusal: unavailable("CONFIG_INVALID", `toolchain_tool_name_invalid:${tool}`, { tool }) }
 		}
 		if (seenTools.has(tool)) {
-			return unavailable("AMBIGUOUS", `tool_declared_twice:${tool}`, { tool })
+			return { refusal: unavailable("AMBIGUOUS", `tool_declared_twice:${tool}`, { tool }) }
 		}
 		seenTools.add(tool)
-
 		const executable = nonEmptyString(entry.executable)
 		if (executable === undefined) {
-			return unavailable("CONFIG_INVALID", `tool_executable_invalid:${tool}`, { tool })
+			return { refusal: unavailable("CONFIG_INVALID", `tool_executable_invalid:${tool}`, { tool }) }
 		}
 		const entryProblem = projectionEntryProblem(executable)
 		if (entryProblem !== undefined) {
-			return unavailable("CONFIG_INVALID", `tool_executable_${entryProblem}:${tool}`, { tool })
+			return { refusal: unavailable("CONFIG_INVALID", `tool_executable_${entryProblem}:${tool}`, { tool }) }
 		}
 		// FAIL CLOSED: an unpinned declaration is refused rather than handed to
 		// the launch as a merely declarative (unverified) requirement.
 		const expectedVersion = nonEmptyString(entry.expectedVersion)
 		if (expectedVersion === undefined) {
-			return unavailable("CONFIG_INVALID", `tool_requirement_unpinned:${tool}`, { tool })
+			return { refusal: unavailable("CONFIG_INVALID", `tool_requirement_unpinned:${tool}`, { tool }) }
 		}
 		declared.push({ tool, executable, expectedVersion })
 	}
-
 	const requiredRaw = parsed.required
 	const requiredTools: string[] = []
 	if (requiredRaw !== undefined) {
 		if (!Array.isArray(requiredRaw)) {
-			return unavailable("CONFIG_INVALID", "toolchain_required_invalid")
+			return { refusal: unavailable("CONFIG_INVALID", "toolchain_required_invalid") }
 		}
 		for (const entry of requiredRaw) {
 			const tool = nonEmptyString(entry)
 			if (tool === undefined) {
-				return unavailable("CONFIG_INVALID", "toolchain_required_entry_invalid")
+				return { refusal: unavailable("CONFIG_INVALID", "toolchain_required_entry_invalid") }
 			}
 			requiredTools.push(tool)
 		}
 	}
 	for (const tool of requiredTools) {
 		if (!seenTools.has(tool)) {
-			return unavailable("REQUIRED_TOOL_NOT_CONFIGURED", `required_tool_not_configured:${tool}`, { tool })
+			return { refusal: unavailable("REQUIRED_TOOL_NOT_CONFIGURED", `required_tool_not_configured:${tool}`, { tool }) }
 		}
 	}
+	return { declared, requiredTools }
+}
 
-	// VALIDATE every declared tool. No candidate substitution is ever attempted.
-	const tools: ResolvedWorkspaceTool[] = []
-	const seenExecutables = new Set<string>()
-	for (const entry of declared) {
-		let real: string
-		try {
-			real = fs.realpathSync(entry.executable)
-		} catch {
-			return unavailable("NOT_FOUND", `tool_not_found:${entry.tool}`, {
-				tool: entry.tool,
-				required: entry.expectedVersion,
-			})
-		}
-		if (!isExecutableRegularFile(real)) {
-			return unavailable("NOT_EXECUTABLE", `tool_not_executable:${entry.tool}`, {
-				tool: entry.tool,
-				required: entry.expectedVersion,
-			})
-		}
-		if (isWorldWritable(real)) {
-			return unavailable("UNTRUSTED", `tool_untrusted:${entry.tool}`, { tool: entry.tool })
-		}
-		const directory = path.dirname(real)
-		if (isWorldWritable(directory)) {
-			return unavailable("UNTRUSTED", `tool_directory_untrusted:${entry.tool}`, { tool: entry.tool })
-		}
-		if (seenExecutables.has(real)) {
-			return unavailable("AMBIGUOUS", `tool_executable_duplicate:${entry.tool}`, { tool: entry.tool })
-		}
-		seenExecutables.add(real)
+/** One validated tool BINDING: the exact executable a declared NAME resolves to. */
+interface ToolBinding {
+	readonly tool: string
+	/** The declared absolute path as written in the request. */
+	readonly declaredExecutable: string
+	/** The canonical executable that was validated and will actually run. */
+	readonly canonicalExecutable: string
+	/** Its observed stat identity, for cheap warm-path freshness. */
+	readonly signature: string
+}
 
-		// The FIXED probe, only after the candidate passed every static check.
-		const observed = probeVersion(real)
-		if (observed === undefined) {
-			return unavailable("VERSION_OR_IDENTITY_MISMATCH", `tool_version_unobservable:${entry.tool}`, {
+interface SnapshotEntry {
+	readonly resolution: WorkspaceToolchainResolution
+	/** Content digest of the declaration text ("missing" when absent). */
+	readonly configDigest: string
+	/** Digest of the authority context the snapshot was resolved under. */
+	readonly authorityDigest: string
+	readonly bindings: readonly ToolBinding[]
+	readonly facadeRoot: string | undefined
+	/** Observed staleness — kept rejected until an authorized refresh. */
+	stale: boolean
+	/** The context generation this entry was computed for. */
+	readonly generation: number
+}
+
+/** Snapshot store, keyed by canonical workspace root. */
+const snapshotStore = new Map<string, SnapshotEntry>()
+/** In-flight resolutions, keyed by canonical workspace root (single-flight, R5). */
+const inFlightStore = new Map<string, Promise<WorkspaceToolchainResolution>>()
+/** Per-context generation, so an obsolete completion cannot republish (R4). */
+const contextGenerations = new Map<string, number>()
+
+function sha256(value: string): string {
+	return createHash("sha256").update(value).digest("hex")
+}
+
+function authorityDigestOf(authority: WorkspaceToolchainAuthorityContext): string {
+	const operator = authority.operator
+	const material = JSON.stringify({
+		workspaceTrusted: authority.workspaceTrusted === true,
+		kind: operator.kind,
+		revision: operator.kind === "unconfigured" ? "" : operator.revision,
+		...(operator.kind === "configured"
+			? {
+					projection: [...operator.selection.pathProjection],
+					required: operator.selection.required.map((r) => ({
+						tool: r.tool,
+						expectedVersion: r.expectedVersion ?? null,
+						expectedIdentity: r.expectedIdentity ?? null,
+					})),
+				}
+			: {}),
+	})
+	return sha256(material).slice(0, 32)
+}
+
+function declarationsDigestOf(text: string | undefined): string {
+	return text === undefined ? "missing" : sha256(text).slice(0, 32)
+}
+
+function currentGeneration(key: string): number {
+	return contextGenerations.get(key) ?? 0
+}
+
+function bumpGeneration(key: string): number {
+	const next = currentGeneration(key) + 1
+	contextGenerations.set(key, next)
+	return next
+}
+
+/** One validated candidate, after authorization and identity checks. */
+interface ValidatedCandidate {
+	readonly tool: string
+	readonly executable: string
+	readonly directory: string
+	readonly observedVersion: string
+	readonly digest: string
+	readonly signature: string
+	readonly declaredExecutable: string
+}
+
+/**
+ * Validate ONE declared candidate — R1 (authority BEFORE any probe),
+ * R3 (exact executable identity) and the incumbent trust checks.
+ *
+ * ORDER IS LOAD-BEARING: every check that can refuse runs BEFORE
+ * `probeVersion`. An unapproved candidate therefore executes ZERO times.
+ */
+async function validateCandidate(
+	entry: DeclaredTool,
+	approved: ApprovedTool,
+	admitted: readonly string[],
+): Promise<{ readonly candidate: ValidatedCandidate } | { readonly refusal: WorkspaceToolchainUnavailable }> {
+	// 1. Canonical identity. A missing path is a typed NOT_FOUND.
+	let real: string
+	try {
+		real = await fsp.realpath(entry.executable)
+	} catch {
+		return {
+			refusal: unavailable("NOT_FOUND", `tool_not_found:${entry.tool}`, {
 				tool: entry.tool,
 				required: entry.expectedVersion,
-			})
+			}),
 		}
-		if (observed !== entry.expectedVersion) {
-			return unavailable("VERSION_OR_IDENTITY_MISMATCH", `tool_identity_mismatch:${entry.tool}`, {
+	}
+	// 2. Executable regular file for this user.
+	try {
+		const stats = await fsp.stat(real)
+		if (!stats.isFile()) throw new Error("not a file")
+		await fsp.access(real, fs.constants.X_OK)
+	} catch {
+		return {
+			refusal: unavailable("NOT_EXECUTABLE", `tool_not_executable:${entry.tool}`, {
 				tool: entry.tool,
 				required: entry.expectedVersion,
+			}),
+		}
+	}
+	// 3. Trust: the executable and its ancestors must not be world-writable.
+	if (await hasWorldWritableAncestor(real)) {
+		return { refusal: unavailable("UNTRUSTED", `tool_untrusted:${entry.tool}`, { tool: entry.tool }) }
+	}
+	const directory = path.dirname(real)
+	// 4. Admission: the canonical directory must be one the OPERATOR admitted.
+	//    A workspace declaration cannot widen the admitted directory set.
+	if (!directoryIsAdmitted(directory, admitted)) {
+		return {
+			refusal: unavailable("NOT_AUTHORIZED", `tool_directory_not_admitted:${entry.tool}`, { tool: entry.tool }),
+		}
+	}
+	// 5. CONTENT IDENTITY — the exact bytes the operator approved. This is the
+	//    only value that binds "this name" to "this installation"; a version
+	//    string self-reported by the candidate is NOT a provenance proof.
+	const digest = await executableDigest(real)
+	if (digest === undefined) {
+		return { refusal: unavailable("NOT_FOUND", `tool_unreadable:${entry.tool}`, { tool: entry.tool }) }
+	}
+	if (digest !== approved.expectedIdentity) {
+		return {
+			refusal: unavailable("NOT_AUTHORIZED", `tool_identity_not_authorized:${entry.tool}`, {
+				tool: entry.tool,
+				required: approved.expectedIdentity,
+				observed: digest,
+			}),
+		}
+	}
+	const signature = await statSignature(real)
+	if (signature === undefined) {
+		return { refusal: unavailable("NOT_FOUND", `tool_unreadable:${entry.tool}`, { tool: entry.tool }) }
+	}
+	// 6. ONLY NOW — authorized, identity-pinned — run the bounded probe.
+	const observed = await probeVersion(real)
+	if (observed === undefined) {
+		return {
+			refusal: unavailable("PROBE_FAILED", `tool_version_unobservable:${entry.tool}`, {
+				tool: entry.tool,
+				required: approved.expectedVersion,
+			}),
+		}
+	}
+	if (observed !== approved.expectedVersion) {
+		return {
+			refusal: unavailable("VERSION_OR_IDENTITY_MISMATCH", `tool_identity_mismatch:${entry.tool}`, {
+				tool: entry.tool,
+				required: approved.expectedVersion,
 				observed,
-			})
+			}),
 		}
-		const digest = executableDigest(real)
-		if (digest === undefined) {
-			return unavailable("NOT_FOUND", `tool_unreadable:${entry.tool}`, { tool: entry.tool })
-		}
-		tools.push({ tool: entry.tool, executable: real, directory, observedVersion: observed, digest })
 	}
-
-	// DETERMINISTIC, de-duplicated lookup delta in DECLARATION order.
-	const projection: string[] = []
-	for (const tool of tools) {
-		if (!projection.includes(tool.directory)) projection.push(tool.directory)
-	}
-
-	const declaredRevision = nonEmptyString(parsed.configurationRevision)
-	const material = JSON.stringify({ tools: declared, required: requiredTools })
-	const revision = declaredRevision ?? `cfg:${createHash("sha256").update(material).digest("hex").slice(0, 16)}`
-	const snapshot = `wtr:${createHash("sha256").update(`${canonicalRoot}\u0000${revision}`).digest("hex").slice(0, 16)}`
-
 	return {
-		kind: "ready",
+		candidate: {
+			tool: entry.tool,
+			executable: real,
+			directory,
+			observedVersion: observed,
+			digest,
+			signature,
+			declaredExecutable: entry.executable,
+		},
+	}
+}
+
+interface ComputedSnapshot {
+	readonly resolution: WorkspaceToolchainResolution
+	readonly configDigest: string
+	readonly authorityDigest: string
+	readonly bindings: readonly ToolBinding[]
+	readonly facadeRoot: string | undefined
+}
+
+/**
+ * Compute ONE resolution for ONE workspace context. Asynchronous throughout
+ * (R5): no blocking file read, no blocking digest, no blocking subprocess.
+ */
+async function computeResolution(
+	canonicalRoot: string,
+	authority: WorkspaceToolchainAuthorityContext,
+	configDigestFromRead: string,
+	declaration: string | undefined,
+	authorityDigest: string,
+): Promise<ComputedSnapshot> {
+	const base = { configDigest: configDigestFromRead, authorityDigest, bindings: [] as ToolBinding[], facadeRoot: undefined }
+
+	if (declaration === undefined) {
+		// NO declaration is the intentional legacy lane: nothing is injected and
+		// the incumbent ambient behaviour is preserved exactly.
+		return { ...base, resolution: { kind: "not_configured" } }
+	}
+	const parsed = parseDeclaration(declaration)
+	if ("refusal" in parsed) return { ...base, resolution: parsed.refusal }
+
+	// R1 — AUTHORITY FIRST. No probe, no digest, no projection before this.
+	const authorized = await authorizeDeclarations(parsed.declared, authority)
+	if ("refusal" in authorized) return { ...base, resolution: authorized.refusal }
+
+	const admitted = await admittedDirectories(authority)
+	const candidates: ValidatedCandidate[] = []
+	const seenExecutables = new Set<string>()
+	for (const entry of parsed.declared) {
+		const approved = authorized.approved.get(entry.tool)
+		if (approved === undefined) {
+			return {
+				...base,
+				resolution: unavailable("NOT_AUTHORIZED", `tool_not_authorized:${entry.tool}`, { tool: entry.tool }),
+			}
+		}
+		const validated = await validateCandidate(entry, approved, admitted)
+		if ("refusal" in validated) return { ...base, resolution: validated.refusal }
+		if (seenExecutables.has(validated.candidate.executable)) {
+			return {
+				...base,
+				resolution: unavailable("AMBIGUOUS", `tool_executable_duplicate:${entry.tool}`, { tool: entry.tool }),
+			}
+		}
+		seenExecutables.add(validated.candidate.executable)
+		candidates.push(validated.candidate)
+	}
+
+	// R3 — the exact executable identity reaches the command receiver through a
+	// confined per-snapshot facade. A directory projection would let an earlier
+	// directory supply an unintended executable of a later validated name.
+	const facadeRoot = await createFacade(candidates.map((c) => ({ tool: c.tool, executable: c.executable })))
+	if (facadeRoot === undefined) {
+		return { ...base, resolution: unavailable("CONFIG_INVALID", "toolchain_facade_unavailable") }
+	}
+	const bindings: ToolBinding[] = candidates.map((c) => ({
+		tool: c.tool,
+		declaredExecutable: c.declaredExecutable,
+		canonicalExecutable: c.executable,
+		signature: c.signature,
+	}))
+	const tools: ResolvedWorkspaceTool[] = candidates.map((c) => ({
+		tool: c.tool,
+		executable: c.executable,
+		directory: c.directory,
+		observedVersion: c.observedVersion,
+		digest: c.digest,
+	}))
+	// R4 — the snapshot identity binds the CANONICAL WORKSPACE, the CONTENT of
+	// the declaration, the AUTHORITY context and the approved EXECUTABLE
+	// identities. A caller-declared revision is annotation only.
+	const identityMaterial = JSON.stringify({
 		workspaceRoot: canonicalRoot,
-		revision,
-		pathProjection: Object.freeze(projection),
-		tools: Object.freeze(tools),
-		snapshot,
+		configDigest: configDigestFromRead,
+		authorityDigest,
+		tools: tools
+			.map((t) => ({ tool: t.tool, executable: t.executable, digest: t.digest }))
+			.sort((a, b) => a.tool.localeCompare(b.tool)),
+	})
+	return {
+		resolution: {
+			kind: "ready",
+			workspaceRoot: canonicalRoot,
+			revision: `cfg:${configDigestFromRead}`,
+			pathProjection: Object.freeze([facadeRoot]),
+			tools: Object.freeze(tools),
+			snapshot: `wtr:${sha256(identityMaterial).slice(0, 16)}`,
+		},
+		configDigest: configDigestFromRead,
+		authorityDigest,
+		bindings,
+		facadeRoot,
 	}
 }
 
 /**
- * Bounded freshness (R4). A frozen snapshot stays valid while the declaration
- * revision is unchanged AND every validated executable still exists and is
- * executable at its canonical path. No hashing and no version probe on the warm
- * path — an observed change invalidates the snapshot instead of being silently
- * reused.
+ * R4 — FRESHNESS. Cheap, asynchronous and BOUNDED: no whole-binary hashing and
+ * no version probe on the warm path.
+ *
+ * The snapshot is current only while:
+ *   - the declaration CONTENT digest is unchanged (a same-revision edit or an
+ *     absent-revision edit both change it);
+ *   - the AUTHORITY context digest is unchanged (trust revoked or the operator
+ *     configuration edited invalidates readiness);
+ *   - every validated binding still resolves its declared path to the SAME
+ *     canonical executable presenting the SAME stat identity (in-place
+ *     replacement and symlink retargeting both fail).
  */
-function snapshotStillCurrent(entry: WorkspaceToolchainReady): boolean {
-	const configPath = path.join(entry.workspaceRoot, WORKSPACE_TOOLCHAIN_CONFIGURATION_FILENAME)
-	let text: string
-	try {
-		text = fs.readFileSync(configPath, "utf8")
-	} catch {
-		return false
+async function snapshotStillCurrent(entry: SnapshotEntry, configDigest: string, authorityDigest: string): Promise<boolean> {
+	if (entry.configDigest !== configDigest) return false
+	if (entry.authorityDigest !== authorityDigest) return false
+	for (const binding of entry.bindings) {
+		let real: string
+		try {
+			real = await fsp.realpath(binding.declaredExecutable)
+		} catch {
+			return false
+		}
+		if (real !== binding.canonicalExecutable) return false
+		const signature = await statSignature(real)
+		if (signature !== binding.signature) return false
 	}
-	let parsed: unknown
-	try {
-		parsed = JSON.parse(text) as unknown
-	} catch {
-		return false
+	return true
+}
+
+export interface ResolveWorkspaceToolchainOptions {
+	/** Force a fresh resolution (the authorized refresh path). */
+	readonly refresh?: boolean
+	/** Explicit authority context. Defaults to the production readers. */
+	readonly authority?: WorkspaceToolchainAuthorityContext
+	/** Caller cancellation. Cancels ONLY this caller's wait, never the shared work. */
+	readonly signal?: AbortSignal
+}
+
+/** Publish a computed snapshot unless its generation was superseded meanwhile (R4). */
+function publish(key: string, generation: number, computed: ComputedSnapshot): WorkspaceToolchainResolution {
+	if (currentGeneration(key) !== generation) {
+		// An obsolete completion must not republish into a newer context.
+		void disposeFacade(computed.facadeRoot)
+		return unavailable("STALE", "toolchain_resolution_superseded")
 	}
-	if (!isRecord(parsed)) return false
-	const declaredRevision = nonEmptyString(parsed.configurationRevision)
-	if (declaredRevision !== undefined && declaredRevision !== entry.revision) return false
-	return entry.tools.every((tool) => isExecutableRegularFile(tool.executable))
+	const previous = snapshotStore.get(key)
+	if (previous !== undefined && previous.facadeRoot !== computed.facadeRoot) {
+		void disposeFacade(previous.facadeRoot)
+	}
+	snapshotStore.set(key, {
+		resolution: computed.resolution,
+		configDigest: computed.configDigest,
+		authorityDigest: computed.authorityDigest,
+		bindings: computed.bindings,
+		facadeRoot: computed.facadeRoot,
+		stale: false,
+		generation,
+	})
+	return computed.resolution
+}
+
+/**
+ * R5 — SINGLE-FLIGHT. One resolution per valid context/generation, shared by
+ * every concurrent first use.
+ */
+function singleFlight(
+	key: string,
+	generation: number,
+	work: () => Promise<ComputedSnapshot>,
+): Promise<WorkspaceToolchainResolution> {
+	const inFlight = inFlightStore.get(key)
+	if (inFlight !== undefined) return inFlight
+	const promise = (async () => {
+		try {
+			const computed = await work()
+			return publish(key, generation, computed)
+		} catch {
+			return unavailable("PROBE_FAILED", "toolchain_resolution_failed")
+		} finally {
+			inFlightStore.delete(key)
+		}
+	})()
+	inFlightStore.set(key, promise)
+	return promise
+}
+
+/** Resolve ONE workspace context, honouring a caller cancellation (R5). */
+function raceCancel(
+	signal: AbortSignal | undefined,
+	work: Promise<WorkspaceToolchainResolution>,
+): Promise<WorkspaceToolchainResolution> {
+	if (signal === undefined) return work
+	if (signal.aborted) return Promise.resolve(unavailable("CANCELLED", "toolchain_resolution_cancelled"))
+	return new Promise((resolve) => {
+		let settled = false
+		const onAbort = () => {
+			if (settled) return
+			settled = true
+			// The SHARED resolution keeps running for other waiters; only this
+			// caller's wait is cancelled.
+			resolve(unavailable("CANCELLED", "toolchain_resolution_cancelled"))
+		}
+		signal.addEventListener("abort", onAbort, { once: true })
+		work.then(
+			(value) => {
+				if (settled) return
+				settled = true
+				signal.removeEventListener("abort", onAbort)
+				resolve(value)
+			},
+			() => {
+				if (settled) return
+				settled = true
+				signal.removeEventListener("abort", onAbort)
+				resolve(unavailable("PROBE_FAILED", "toolchain_resolution_failed"))
+			},
+		)
+	})
 }
 
 /**
  * Resolve the workspace-scoped toolchain for ONE workspace context.
  *
  * ONE resolution per valid context: a frozen snapshot is reused for subsequent
- * calls and is invalidated only by an observable change (declaration revision
- * change or a validated executable disappearing). An invalidated snapshot never
- * falls back to ambient lookup — it yields the typed `STALE` outcome.
+ * calls and is invalidated only by an observable change (declaration content
+ * change, authority change, executable replacement or symlink retargeting). An
+ * invalidated snapshot never falls back to ambient lookup — it yields the typed
+ * `STALE` outcome and STAYS rejected until an authorized refresh.
  */
-export function resolveWorkspaceToolchain(
+export async function resolveWorkspaceToolchain(
 	workspaceRoot: string | undefined,
-	options: { readonly refresh?: boolean } = {},
-): WorkspaceToolchainResolution {
+	options: ResolveWorkspaceToolchainOptions = {},
+): Promise<WorkspaceToolchainResolution> {
 	if (workspaceRoot === undefined || workspaceRoot.length === 0) {
 		return { kind: "not_configured" }
 	}
-	const key = canonicalWorkspaceRoot(workspaceRoot)
+	const key = await canonicalWorkspaceRoot(workspaceRoot)
+	const authority = options.authority ?? (await readWorkspaceToolchainAuthority())
+	const authorityDigest = authorityDigestOf(authority)
+
+	// R4 — the declaration CONTENT is read to detect an edit that keeps or
+	// omits the caller-declared revision. Small, bounded, asynchronous.
+	const declarationRead = await readDeclaration(key)
+	const declaration = "text" in declarationRead ? declarationRead.text : undefined
+	const configDigest = declarationsDigestOf(declaration)
+
 	const cached = snapshotStore.get(key)
-	if (cached !== undefined && options.refresh !== true) {
-		if (cached.kind === "unavailable") {
-			// A typed failure is NOT re-attempted on every launch: it stays the
-			// bounded, actionable outcome until an explicit refresh.
+	if (options.refresh !== true && cached !== undefined) {
+		if (cached.stale) {
+			// Once stale is observed it stays rejected until the authorized refresh.
 			cacheHitCount += 1
-			return cached
+			return unavailable("STALE", "toolchain_snapshot_stale:awaiting_refresh")
 		}
-		if (cached.kind === "not_configured") {
+		if (await snapshotStillCurrent(cached, configDigest, authorityDigest)) {
 			cacheHitCount += 1
-			return cached
+			return cached.resolution
 		}
-		if (snapshotStillCurrent(cached)) {
-			cacheHitCount += 1
-			return cached
-		}
-		// OBSERVABLE invalidation: never reuse a stale validation silently.
-		snapshotStore.delete(key)
-		return unavailable("STALE", `toolchain_snapshot_stale:${cached.snapshot}`)
+		// OBSERVABLE invalidation: never reuse a stale validation silently, and
+		// never fall back to ambient lookup.
+		cached.stale = true
+		const staleSnapshot = cached.resolution.kind === "ready" ? cached.resolution.snapshot : "unvalidated"
+		return unavailable("STALE", `toolchain_snapshot_stale:${staleSnapshot}`)
 	}
 
-	resolutionCount += 1
-	const resolution = computeResolution(key)
-	snapshotStore.set(key, resolution)
-	return resolution
+	if (cached !== undefined && options.refresh !== true && cached.stale) {
+		return unavailable("STALE", "toolchain_snapshot_stale:awaiting_refresh")
+	}
+
+	const generation = options.refresh === true ? bumpGeneration(key) : currentGeneration(key)
+	const work = singleFlight(key, generation, () =>
+		computeResolution(key, authority, configDigest, declaration, authorityDigest).then((computed) => {
+			resolutionCount += 1
+			return computed
+		}),
+	)
+	return raceCancel(options.signal, work)
 }
 
-/** Explicit refresh for one workspace context (the bounded invalidation path). */
-export function refreshWorkspaceToolchain(workspaceRoot: string): WorkspaceToolchainResolution {
-	snapshotStore.delete(canonicalWorkspaceRoot(workspaceRoot))
-	return resolveWorkspaceToolchain(workspaceRoot, { refresh: true })
+/** Explicit authorized refresh for one workspace context (the bounded invalidation path). */
+export async function refreshWorkspaceToolchain(
+	workspaceRoot: string,
+	options: { readonly authority?: WorkspaceToolchainAuthorityContext } = {},
+): Promise<WorkspaceToolchainResolution> {
+	const key = await canonicalWorkspaceRoot(workspaceRoot)
+	bumpGeneration(key)
+	const previous = snapshotStore.get(key)
+	if (previous !== undefined) {
+		snapshotStore.delete(key)
+		await disposeFacade(previous.facadeRoot)
+	}
+	return resolveWorkspaceToolchain(workspaceRoot, {
+		refresh: true,
+		...(options.authority !== undefined ? { authority: options.authority } : {}),
+	})
 }
 
 /** Test/diagnostic reset of the snapshot store. Never used on a launch path. */
 export function resetWorkspaceToolchainSnapshots(): void {
+	for (const entry of snapshotStore.values()) {
+		void disposeFacade(entry.facadeRoot)
+	}
 	snapshotStore.clear()
+	inFlightStore.clear()
+	contextGenerations.clear()
+	for (const root of [...liveFacadeRoots]) {
+		void disposeFacade(root)
+	}
 }
 
-/** The observable cardinality counters (Q04). */
+/** The observable cardinality counters. */
 export function workspaceToolchainDiagnostics(): WorkspaceToolchainDiagnostics {
 	return { resolutions: resolutionCount, versionProbes: versionProbeCount, cacheHits: cacheHitCount }
 }
@@ -489,10 +1056,10 @@ export function resetWorkspaceToolchainDiagnostics(): void {
 /**
  * Compose the receiving lookup path for a launch.
  *
- * The validated workspace delta comes FIRST, in declaration order; the
- * authorized effective lookup path is preserved AFTER it so unrelated commands
- * keep resolving (Q08). Empty inherited entries are dropped — an empty PATH
- * element means "current directory" and is never trusted.
+ * The validated workspace delta comes FIRST; the authorized effective lookup
+ * path is preserved AFTER it so unrelated commands keep resolving. Empty
+ * inherited entries are dropped — an empty PATH element means "current
+ * directory" and is never trusted.
  */
 export function composeWorkspaceToolchainPath(projection: readonly string[], inheritedPath: string | undefined): string {
 	const inherited = `${inheritedPath ?? ""}`.split(path.delimiter).filter((entry) => entry.length > 0)

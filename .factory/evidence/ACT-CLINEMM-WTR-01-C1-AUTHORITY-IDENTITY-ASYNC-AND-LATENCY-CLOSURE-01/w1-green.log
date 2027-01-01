@@ -1,0 +1,17 @@
+(node:22957) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+ ✓ src/sdk/wtr01c1.authority-identity-async.witness.test.ts (7 tests) 1598ms
+     ✓ R3 RED: an unintended executable shadowing a later validated candidate is never the launched identity  490ms
+     ✓ R5 RED: a bounded delayed approved probe does not block the host event loop  614ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  01:05:35
+   Duration  5.29s (transform 2.50s, setup 3.46s, import 158ms, tests 1.60s, environment 0ms)
+

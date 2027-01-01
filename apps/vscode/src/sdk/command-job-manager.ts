@@ -54,7 +54,12 @@ import {
 	type SandboxBackendResolver,
 } from "./sandbox-policy"
 import type { HostToolchainBindingProvider } from "./toolchain-dependency-binding"
-import { composeWorkspaceToolchainPath, resolveWorkspaceToolchain } from "./workspace-toolchain-resolution"
+import {
+	composeWorkspaceToolchainPath,
+	resolveWorkspaceToolchain,
+	type WorkspaceToolchainAuthorityContext,
+	type WorkspaceToolchainUnavailable,
+} from "./workspace-toolchain-resolution"
 
 /**
  * ACT-CLINEMM-TRANSIENT-CONTAINMENT-RECONCILIATION-REPAIR01
@@ -401,6 +406,16 @@ export interface CommandJobManagerOptions {
 	 * behaviour (legacy non-configured mode).
 	 */
 	toolchainBindingProvider?: HostToolchainBindingProvider
+	/**
+	 * ACT-CLINEMM-WTR-01-C1 (R1/R4) — THE AUTHORITY CONTEXT for the
+	 * workspace-scoped toolchain receiver.
+	 *
+	 * Optional test/qualification seam: when omitted the production readers are
+	 * used (the editor's own Workspace Trust fact + the incumbent operator-owned
+	 * trusted toolchain configuration). It NEVER grants authority — it is the
+	 * route by which the ALREADY-authorized facts reach the receiver.
+	 */
+	workspaceToolchainAuthority?: WorkspaceToolchainAuthorityContext
 	/**
 	 * ACT-CLINEMM-COMMAND-SANDBOX-PRODUCTION-OPTIN-INTEGRATION01:
 	 * Canonical absolute paths treated as WRITE-allowed regions in
@@ -1606,6 +1621,8 @@ export class CommandJobManager {
 	 * Absent = incumbent ambient-lookup behaviour.
 	 */
 	private readonly toolchainBindingProvider: HostToolchainBindingProvider | undefined
+	/** ACT-CLINEMM-WTR-01-C1 — the authority context handed to the receiver. */
+	private readonly workspaceToolchainAuthority: WorkspaceToolchainAuthorityContext | undefined
 
 	/**
 	 * ACT-CLINEMM-COMMAND-SANDBOX-PRODUCTION-OPTIN-INTEGRATION01:
@@ -1700,6 +1717,7 @@ export class CommandJobManager {
 		this.maxWaitBudgetMs = Math.max(0, options.maxWaitBudgetMs ?? DEFAULT_WAIT_BUDGET_MS)
 		this.sandboxBackendResolver = options.sandboxBackendResolver ?? defaultSandboxBackendResolver
 		this.toolchainBindingProvider = options.toolchainBindingProvider
+		this.workspaceToolchainAuthority = options.workspaceToolchainAuthority
 		this.experimentalSandboxWorkspaceRoots = Object.freeze([...(options.experimentalSandboxWorkspaceRoots ?? [])])
 		this.safeYoloCapabilitySource = options.safeYoloCapabilitySource
 		this.helperOwnedPgidProvider = options.helperOwnedPgidProvider
@@ -2611,17 +2629,40 @@ export class CommandJobManager {
 		// hook still runs. Without this, a profile temp dir from a
 		// successful prepare() could leak because cleanup was attached
 		// to the job only after this line.
-		// ACT-CLINEMM-WTR-01 (R3): THE WORKSPACE-SCOPED TOOLCHAIN RECEIVING SEAM.
+		// ACT-CLINEMM-WTR-01-C1 (R2) — THE WORKSPACE-SCOPED TOOLCHAIN RECEIVING
+		// SEAM. The validated workspace delta is composed AHEAD of the authorized
+		// effective lookup path so unrelated commands keep resolving.
 		//
-		// The launch receives `spawnEnv` as `config.env`, and `buildShellProcess`
-		// merges it over the extension host's own `process.env`. Without this
-		// step the child's ONLY lookup path is the host PATH — the exact W1
-		// causal defect. The validated workspace delta is composed AHEAD of the
-		// authorized effective lookup path so unrelated commands keep resolving;
-		// NOTHING is injected when the workspace declares no toolchain, and a
-		// typed failure injects nothing rather than substituting another
-		// installation.
-		spawnEnv = applyWorkspaceToolchainToSpawnEnv(spawnEnv, this.experimentalSandboxWorkspaceRoots[0] ?? options.cwd)
+		// A TYPED FAILURE IS NOW A REFUSAL, NOT A LOG LINE. WTR-01 logged the
+		// failure and returned the original `spawnEnv`, so an ambient executable
+		// of the same name could run after the declared identity was rejected.
+		// The failure is now consumed through the EXISTING managed lifecycle: the
+		// already-prepared sandbox resources are released and the launch is
+		// refused BEFORE `spawn()`, with the typed code and reason in the signal.
+		// `not_configured` (no workspace declaration) still leaves the incumbent
+		// environment byte-identical.
+		const toolchainOutcome = await applyWorkspaceToolchainToSpawnEnv(
+			spawnEnv,
+			this.experimentalSandboxWorkspaceRoots[0] ?? options.cwd,
+			this.workspaceToolchainAuthority,
+		)
+		if (toolchainOutcome.kind === "refused") {
+			if (sandboxCleanup) {
+				await sandboxCleanup().catch(() => {
+					// Swallow: cleanup is best-effort; the refusal is the
+					// load-bearing outcome.
+				})
+			}
+			return this.buildSandboxUnavailableResult({
+				id,
+				startedAtMs,
+				deadlineAtMs,
+				maxRetainedOutputChars,
+				maxResponseOutputChars,
+				signal: `workspace-toolchain-unavailable: code=${toolchainOutcome.failure.code} reason=${toolchainOutcome.failure.reason}`,
+			})
+		}
+		spawnEnv = toolchainOutcome.env
 
 		let childProcess
 		try {
@@ -5028,45 +5069,52 @@ function assertNeverExhaustiveCapabilityKind(x: never): never {
 }
 
 /**
- * ACT-CLINEMM-WTR-01 (R3) — the workspace-scoped toolchain receiving seam.
+ * ACT-CLINEMM-WTR-01-C1 — the workspace-scoped toolchain receiving seam.
  *
- * Composes the validated workspace toolchain delta AHEAD of the authorized
- * effective lookup path in the environment this launch will actually receive.
  * It is deliberately:
  *
- *   - SCOPED: the resolution is keyed by the canonical workspace root, so one
- *     workspace's selection never leaks into another workspace or worktree;
- *   - MEMOISED: `resolveWorkspaceToolchain` returns the one frozen snapshot for
- *     the context, so repeated launches do no rediscovery and no version probe;
- *   - CONSERVATIVE: `not_configured` (no workspace declaration) leaves the
- *     incumbent environment byte-identical, and a typed failure injects
- *     NOTHING — it never substitutes another installation for a declared one;
- *   - AUTHORITY-FREE: it changes the LOOKUP path only. Sandbox and approval
- *     filtering stay authoritative (a policy-denied tool stays denied), the
+ *   - AUTHORITY-GATED (R1): the resolution consults the editor's Workspace Trust
+ *     fact and the incumbent operator-owned trusted toolchain configuration
+ *     BEFORE any probe or projection. A workspace declaration is a request.
+ *   - EXACT-IDENTITY (R3): the projection is a confined per-snapshot facade
+ *     binding each declared tool NAME to its validated canonical EXECUTABLE, so
+ *     an earlier directory can never supply an unintended executable.
+ *   - CONSERVATIVE (R2): `not_configured` (no workspace declaration) leaves the
+ *     incumbent environment byte-identical, while a typed failure is RETURNED to
+ *     the managed lifecycle and REFUSES the launch — never a silent fallback to
+ *     an ambient executable of the same name.
+ *   - LOOKUP-ONLY: sandbox and approval filtering stay authoritative, the
  *     sensitive-environment exclusions are untouched, and no ambient state is
  *     changed.
  */
-function applyWorkspaceToolchainToSpawnEnv(
+type WorkspaceToolchainReceivingOutcome =
+	| { readonly kind: "applied"; readonly env: Record<string, string> }
+	| { readonly kind: "refused"; readonly failure: WorkspaceToolchainUnavailable }
+
+async function applyWorkspaceToolchainToSpawnEnv(
 	spawnEnv: Record<string, string>,
 	workspaceRoot: string | undefined,
-): Record<string, string> {
-	const resolution = resolveWorkspaceToolchain(workspaceRoot)
-	if (resolution.kind !== "ready") {
-		if (resolution.kind === "unavailable") {
-			// Bounded, actionable, non-sensitive: a typed token plus the operator
-			// prerequisite. Never environment contents.
-			Logger.warn(
-				`[CommandJobManager] workspace toolchain unavailable: code=${resolution.code} reason=${resolution.reason}` +
-					`${resolution.tool !== undefined ? ` tool=${resolution.tool}` : ""}` +
-					`${resolution.required !== undefined ? ` required=${resolution.required}` : ""}` +
-					`${resolution.observed !== undefined ? ` observed=${resolution.observed}` : ""}` +
-					` reopen="${resolution.reopen}"`,
-			)
-		}
-		return spawnEnv
+	authority: WorkspaceToolchainAuthorityContext | undefined,
+): Promise<WorkspaceToolchainReceivingOutcome> {
+	const resolution = await resolveWorkspaceToolchain(workspaceRoot, authority !== undefined ? { authority } : {})
+	if (resolution.kind === "not_configured") {
+		// NO declaration: the intentional legacy lane, byte-identical env.
+		return { kind: "applied", env: spawnEnv }
+	}
+	if (resolution.kind === "unavailable") {
+		// Bounded, actionable, non-sensitive diagnostics. The REFUSAL is the
+		// load-bearing outcome and is carried to the managed lifecycle.
+		Logger.warn(
+			`[CommandJobManager] workspace toolchain unavailable: code=${resolution.code} reason=${resolution.reason}` +
+				`${resolution.tool !== undefined ? ` tool=${resolution.tool}` : ""}` +
+				`${resolution.required !== undefined ? ` required=${resolution.required}` : ""}` +
+				`${resolution.observed !== undefined ? ` observed=${resolution.observed}` : ""}` +
+				` reopen="${resolution.reopen}"`,
+		)
+		return { kind: "refused", failure: resolution }
 	}
 	const inheritedPath = spawnEnv.PATH ?? process.env.PATH
 	const composed = composeWorkspaceToolchainPath(resolution.pathProjection, inheritedPath)
-	if (composed === inheritedPath) return spawnEnv
-	return { ...spawnEnv, PATH: composed }
+	if (composed === inheritedPath) return { kind: "applied", env: spawnEnv }
+	return { kind: "applied", env: { ...spawnEnv, PATH: composed } }
 }

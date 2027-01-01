@@ -239,3 +239,38 @@ export function resolveTrustedToolchainSelectionForHost(
 	if (resolution.kind === "unconfigured") return undefined
 	return resolution.selection
 }
+
+/**
+ * ACT-CLINEMM-WTR-01-C1 (R5) — the ASYNCHRONOUS twin of
+ * `resolveTrustedToolchainConfiguration`.
+ *
+ * It is the SAME authority: the SAME selector, the SAME absolute-path rule and
+ * the SAME incumbent decoder (`decodeTrustedToolchainConfiguration`). It exists
+ * only so a launch-path caller can read the operator configuration without a
+ * blocking `readFileSync` on the host event loop. No second trust policy and no
+ * second decoder is introduced.
+ */
+export async function resolveTrustedToolchainConfigurationAsync(
+	selector: string | undefined = process.env[TRUSTED_TOOLCHAIN_CONFIGURATION_ENV],
+): Promise<TrustedToolchainConfigurationResolution> {
+	const configuredPath = nonEmptyString(selector)
+	if (configuredPath === undefined) {
+		return { kind: "unconfigured" }
+	}
+	if (!path.isAbsolute(configuredPath)) {
+		return invalidResolution("configuration_path_not_absolute", configuredPath)
+	}
+	let text: string
+	try {
+		text = await fs.promises.readFile(configuredPath, "utf8")
+	} catch {
+		return invalidResolution("configuration_unreadable", configuredPath)
+	}
+	let parsed: unknown
+	try {
+		parsed = JSON.parse(text) as unknown
+	} catch {
+		return invalidResolution("configuration_malformed", text)
+	}
+	return decodeTrustedToolchainConfiguration(parsed)
+}

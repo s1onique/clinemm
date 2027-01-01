@@ -1,0 +1,98 @@
+{
+  "subject": "B:b98b06a2ce0ffe2a3f99d3aebde579028739fa73",
+  "coldResolveMs": [
+    895.2003329999998,
+    11.606833000000734,
+    10.823959000000286,
+    11.589625000000524,
+    12.724041000000398
+  ],
+  "coldCardinality": [
+    {
+      "resolutions": 1,
+      "versionProbes": 2
+    },
+    {
+      "resolutions": 1,
+      "versionProbes": 2
+    },
+    {
+      "resolutions": 1,
+      "versionProbes": 2
+    },
+    {
+      "resolutions": 1,
+      "versionProbes": 2
+    },
+    {
+      "resolutions": 1,
+      "versionProbes": 2
+    }
+  ],
+  "warmResolveMs": [
+    0.30379199999970297,
+    0.10558299999956944,
+    0.197917000000416,
+    0.08358300000054442,
+    0.07874999999967258,
+    0.14016700000047422,
+    0.10579099999995378,
+    0.08270799999991141,
+    0.13208300000042072,
+    0.09166699999968841,
+    0.0829169999997248,
+    0.08558300000004238,
+    0.09912499999973079,
+    0.2232080000003407,
+    0.09929199999987759,
+    0.07983299999978044,
+    0.12058300000080635,
+    0.10316600000078324,
+    0.15004100000078324,
+    0.08320800000001327
+  ],
+  "warmResolveCardinality": {
+    "resolutions": 0,
+    "versionProbes": 0
+  },
+  "warmLaunchMs": [
+    15.004582999999911,
+    14.546125000000757,
+    11.198708999999326,
+    11.998916999999892,
+    17.06158400000004,
+    17.57708300000013,
+    19.154207999999926,
+    16.75341599999956,
+    13.892958999999792,
+    19.915874999999687,
+    12.541832999999315,
+    12.828959000000395,
+    11.55041699999947,
+    12.642791000000216,
+    13.113458000000719,
+    18.337499999999636,
+    13.065207999999984,
+    14.873916999999892,
+    16.839584000000286,
+    13.0484579999993
+  ],
+  "warmLaunchOutcomes": {
+    "ok": 20,
+    "failed": 0
+  },
+  "warmLaunchCardinality": {
+    "resolutions": 0,
+    "versionProbes": 0
+  },
+  "eventLoop": {
+    "delaySeconds": 0.4,
+    "ticksDuringResolve": 0
+  },
+  "notes": [
+    "subject B is the C1 entry commit (WTR-01 as delivered)",
+    "fixtures are inert shell shims; identities are synthetic",
+    "timer: performance.now (monotonic)",
+    "cold = a fresh canonical workspace root per sample (snapshot store is per canonical root)"
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "subject": "C:corrected working tree on b98b06a2c",
+  "coldResolveMs": [
+    433.2792079999999,
+    16.59795800000029,
+    13.608707999999751,
+    13.360790999999153,
+    14.490582999999788
+  ],
+  "coldCardinality": [
+    {
+      "resolutions": 1,
+      "versionProbes": 2
+    },
+    {
+      "resolutions": 1,
+      "versionProbes": 2
+    },
+    {
+      "resolutions": 1,
+      "versionProbes": 2
+    },
+    {
+      "resolutions": 1,
+      "versionProbes": 2
+    },
+    {
+      "resolutions": 1,
+      "versionProbes": 2
+    }
+  ],
+  "warmResolveMs": [
+    0.6500409999998737,
+    0.37212499999986903,
+    0.6632920000001832,
+    0.29787499999929423,
+    0.3077499999999418,
+    0.21624999999949068,
+    0.2057909999994081,
+    0.2233330000008209,
+    0.2176659999995536,
+    0.18966700000055425,
+    0.2220420000003287,
+    0.22062499999992724,
+    0.20654199999989942,
+    0.19870799999989686,
+    0.1994169999998121,
+    0.20258299999932206,
+    0.1950830000005226,
+    0.203125,
+    0.17795900000055553,
+    0.420165999999881
+  ],
+  "warmResolveCardinality": {
+    "resolutions": 0,
+    "versionProbes": 0
+  },
+  "warmLaunchMs": [
+    14.123459000000366,
+    16.479708000000755,
+    16.024332999999388,
+    14.087875000000167,
+    12.713166000000456,
+    12.014541000000463,
+    10.752124999999978,
+    11.270957999999155,
+    11.087625000000116,
+    15.418999999999869,
+    10.43708400000014,
+    11.532624999999825,
+    11.810457999999926,
+    11.766500000000633,
+    11.143417000000227,
+    13.361291000000165,
+    14.26299999999992,
+    11.507207999999991,
+    10.789832999999817,
+    10.466290999999728
+  ],
+  "warmLaunchOutcomes": {
+    "ok": 20,
+    "failed": 0
+  },
+  "warmLaunchCardinality": {
+    "resolutions": 0,
+    "versionProbes": 0
+  },
+  "eventLoop": {
+    "delaySeconds": 0.4,
+    "ticksDuringResolve": 31
+  },
+  "notes": [
+    "subject C is the corrected working tree (async single-flight resolver + operator authority + exact-identity facade)",
+    "fixtures are inert shell shims; identities are synthetic",
+    "timer: performance.now (monotonic)",
+    "cold = a fresh canonical workspace root per sample (snapshot store is per canonical root)",
+    "matched to subject B: same shim shape, same commands, same n=5/n=20, same boundaries, same reduced PATH"
+  ]
+}
