@@ -30,6 +30,8 @@ interface ExecMutant {
 	readonly find?: string
 	readonly replace: string
 	readonly witness: string
+	/** Optional relative path to a build script that must run after the edit (Elm recompile). */
+	readonly rebuild?: string
 	/** Default 'bun'; 'vitest' runs from apps/vscode/webview-ui. */
 	readonly runner?: "bun" | "vitest"
 	/** Optional LINE-INDEXED mutation, used when the text anchor is not unique. */
@@ -38,6 +40,17 @@ interface ExecMutant {
 }
 
 const MUTANTS: readonly ExecMutant[] = [
+	{
+		id: "M24",
+		property: "I11: a PublicationIdentityMismatch diagnosis fault must NOT be reported as an operator-interruption cause",
+		file: "apps/vscode/elm/pause-authority/src/Policy.elm",
+		find: "",
+		replace: '            "operator_interruption"',
+		line: 415,
+		expectLine: '            "publication_identity_mismatch"',
+		witness: "src/sdk/__tests__/opd03-c3-e20.integrity-fault-admission.test.ts",
+		rebuild: "apps/vscode/elm/pause-authority/scripts/build-elm.sh",
+	},
 	{
 		id: "M22",
 		property: "C6 ELIMINATION LANE: reintroducing a false actionable Resume write on the no-evidence path must be rejected (no resumable, no fabricated cause)",
@@ -148,7 +161,19 @@ for (const m of MUTANTS) {
 		}
 		mutated = base.replace(m.find ?? "\u0000", m.replace)
 	}
+	const rebuild = () => {
+		if (!m.rebuild) return
+		execFileSync("bash", [join(REPO, m.rebuild)], {
+			cwd: REPO,
+			env: { ...process.env, PATH: `/opt/homebrew/bin:${process.env.HOME}/.bun/bin:${process.env.PATH}` },
+			encoding: "utf8",
+			stdio: ["ignore", "pipe", "pipe"],
+		})
+	}
+	const artifact = m.rebuild ? join(REPO, "apps/vscode/elm/pause-authority/vendor/pause-authority.js") : undefined
+	const artifactBase = artifact ? sha(readFileSync(artifact, "utf8")) : undefined
 	writeFileSync(path, mutated, "utf8")
+	rebuild()
 	let verdict = "SURVIVED"
 	let detail = ""
 	try {
@@ -173,6 +198,11 @@ for (const m of MUTANTS) {
 	}
 	writeFileSync(path, base, "utf8")
 	const restored = sha(readFileSync(path, "utf8")) === baseHash
+	if (artifact) {
+		rebuild()
+		const artifactBack = sha(readFileSync(artifact, "utf8")) === artifactBase
+		console.log(`${m.id}  artifact restored=${artifactBack}`)
+	}
 	console.log(`${m.id}  ${verdict}  restored=${restored}  base=${baseHash.slice(0, 12)}  ${detail}`)
 	if (!restored) {
 		console.log("ABORT: base not restored")
