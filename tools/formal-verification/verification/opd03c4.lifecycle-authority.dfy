@@ -659,4 +659,129 @@ module OPD03C4LifecycleAuthority {
   {
   }
 
+  // ==================================================================
+  // ACT-CLINEMM-OPD-03-C6 — ELIMINATION LANE: FORMAL NON-ADMISSION OF THE
+  // REMOVED APPLIED-STOP RECONCILIATION RETRY (amended E21, I12)
+  // ==================================================================
+  //
+  // The bounded applied-stop reconciliation retry was REMOVED (5926668b7)
+  // because NO supported production path supplies a delayed applied-stop
+  // reader: the single real production construction supplies none, so the
+  // reserve + deferred setTimeout observation were dead code.
+  //
+  // HYPOTHESIS (explicit, not universal). `SupportedProductionHostFacts`
+  // records the independently observed production capability fact: with no
+  // applied-stop supplier wired, no legitimate distinct observation
+  // opportunity exists, so no reconciliation allowance can be established.
+  // The theorems below prove NON-ADMISSION ON THAT DOMAIN ONLY — not a claim
+  // about arbitrary hypothetical transports.
+
+  ghost predicate SupportedProductionHostFacts(h: HostFacts)
+  {
+    !h.reconciliationAvailable
+  }
+
+  // NON-ADMISSION. On the supported production domain NO diagnosis and NO
+  // host-fact valuation reaches the removed reconciliation effect. This is
+  // the formal counterpart of the executable E21_C6_REINTRODUCTION reads:0
+  // control: the decision closed by the compiled Elm authority never selects
+  // the effect, so nothing can be reserved, scheduled or dispatched.
+  lemma EliminatedRecoveryIsNonAdmissible(d: Diagnosis, h: HostFacts)
+    requires SupportedProductionHostFacts(h)
+    ensures Decide(d, h) != AdmitReconciliation
+  {
+    match d
+    case Applied(occ) =>
+      if occ != h.acceptedOccurrence {
+        assert Decide(d, h) == FailClosed;
+      } else if h.heldOwnerResultConsumable {
+        assert Decide(d, h) == HoldFinalization;
+      } else {
+        assert Decide(d, h) == PublishTerminal(TerminalOutcomeFor(h));
+      }
+    case MissingExpectedOccurrence =>
+      if h.independentlyActionableOperatorPause {
+        assert Decide(d, h) == AdmitActionablePause(0);
+      } else {
+        assert Decide(d, h) == FailClosed;
+      }
+    case NoMatchingAppliedTerminal =>
+      if h.independentlyActionableOperatorPause {
+        assert Decide(d, h) == AdmitActionablePause(0);
+      } else {
+        assert Decide(d, h) == FailClosed;
+      }
+    case AmbiguousAppliedTerminal =>
+      if h.independentlyActionableOperatorPause {
+        assert Decide(d, h) == AdmitActionablePause(0);
+      } else {
+        assert Decide(d, h) == FailClosed;
+      }
+    case UnrecognizedProducerToken =>
+      if h.independentlyActionableOperatorPause {
+        assert Decide(d, h) == AdmitActionablePause(0);
+      } else {
+        assert Decide(d, h) == FailClosed;
+      }
+    case PublicationIdentityMismatch =>
+      if h.independentlyActionableOperatorPause {
+        assert Decide(d, h) == AdmitActionablePause(0);
+      } else {
+        assert Decide(d, h) == FailClosed;
+      }
+    case KernelExecutionFailure =>
+      if h.independentlyActionableOperatorPause {
+        assert Decide(d, h) == AdmitActionablePause(0);
+      } else {
+        assert Decide(d, h) == FailClosed;
+      }
+  }
+
+  // NON-VACUITY — the LEGITIMATE DIRECT decision survives elimination: a
+  // genuinely committed, matching applied-stop fact still yields the lawful
+  // typed terminal non-success with NO recovery attempt on this domain.
+  lemma DirectAppliedDecisionIsReachableOnSupportedDomain()
+    ensures exists d: Diagnosis, h: HostFacts ::
+      SupportedProductionHostFacts(h)
+      && Decide(d, h) == PublishTerminal(Blocked(0))
+  {
+    var h := HostFacts(7, false, false, false, false, false);
+    assert SupportedProductionHostFacts(h);
+    assert Decide(Applied(7), h) == PublishTerminal(Blocked(0));
+  }
+
+  // NON-VACUITY — the INDEPENDENTLY AUTHORIZED DRAIN (E19 / Path C
+  // finalization) survives elimination: a genuinely consumable held owner
+  // result still yields HoldFinalization on this domain.
+  lemma IndependentDrainIsReachableOnSupportedDomain()
+    ensures exists d: Diagnosis, h: HostFacts ::
+      SupportedProductionHostFacts(h) && Decide(d, h) == HoldFinalization
+  {
+    var h := HostFacts(7, true, true, false, false, false);
+    assert SupportedProductionHostFacts(h);
+    assert Decide(Applied(7), h) == HoldFinalization;
+  }
+
+  // NON-VACUITY — an independently actionable operator pause is NOT erased by
+  // the elimination: its own authority still admits the actionable pause.
+  lemma IndependentOperatorActionIsReachableOnSupportedDomain()
+    ensures exists d: Diagnosis, h: HostFacts ::
+      SupportedProductionHostFacts(h) && Decide(d, h) == AdmitActionablePause(0)
+  {
+    var h := HostFacts(7, true, false, false, true, false);
+    assert SupportedProductionHostFacts(h);
+    assert Decide(MissingExpectedOccurrence, h) == AdmitActionablePause(0);
+  }
+
+  // GENUINELY ABSENT FACT FAILS CLOSED on the supported domain: with no
+  // applied fact and no independent operator authority the decision admits
+  // nothing — it never grants a false cause, Resume or success.
+  lemma AbsentFactFailsClosedOnSupportedDomain(d: Diagnosis, h: HostFacts)
+    requires IsFault(d)
+    requires SupportedProductionHostFacts(h)
+    requires !h.independentlyActionableOperatorPause
+    ensures Decide(d, h) == FailClosed
+  {
+  }
+
 } // module
