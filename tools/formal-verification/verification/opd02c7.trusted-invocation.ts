@@ -222,6 +222,10 @@ export interface C7InvocationReceipt {
 	readonly expectedPolicyRawBytes: number
 	readonly observedRawSha256: string
 	readonly observedRawBytes: number
+	/** The canonical observed rows this invocation actually acquired. Bound to
+	 * `observedRawSha256`; a fresh independent replay compares these SEMANTIC
+	 * rows (with volatile identities normalized), never a stdout aggregate. */
+	readonly observedRows: readonly ObservedRow[]
 	readonly transportArtifactSha256: string
 	readonly transportDriverSha256: string
 	readonly policyArtifactSha256: string
@@ -447,6 +451,7 @@ async function completeInvocation(input: CompleteInput): Promise<C7Qualification
 				expectedPolicyRawBytes: Buffer.byteLength(policyRaw),
 				observedRawSha256: "",
 				observedRawBytes: 0,
+				observedRows: [],
 				transportArtifactSha256: input.transportArtifactSha256,
 				transportDriverSha256: input.transportDriverSha256,
 				policyArtifactSha256: policyArtifactSha,
@@ -501,6 +506,7 @@ async function completeInvocation(input: CompleteInput): Promise<C7Qualification
 				expectedPolicyRawBytes: Buffer.byteLength(policyRaw),
 				observedRawSha256: sha256(observedRaw),
 				observedRawBytes: Buffer.byteLength(observedRaw),
+				observedRows,
 				transportArtifactSha256: input.transportArtifactSha256,
 				transportDriverSha256: input.transportDriverSha256,
 				policyArtifactSha256: policyArtifactSha,
@@ -582,6 +588,7 @@ async function completeInvocation(input: CompleteInput): Promise<C7Qualification
 			expectedPolicyRawBytes: Buffer.byteLength(policyRaw),
 			observedRawSha256: sha256(observedRaw),
 			observedRawBytes: Buffer.byteLength(observedRaw),
+			observedRows,
 			transportArtifactSha256: input.transportArtifactSha256,
 			transportDriverSha256: input.transportDriverSha256,
 			policyArtifactSha256: policyArtifactSha,
