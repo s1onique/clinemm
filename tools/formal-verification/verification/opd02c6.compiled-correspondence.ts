@@ -30,6 +30,14 @@
  * versioned successor.
  */
 import { createHash } from "node:crypto"
+import {
+	EXPECTED_ROW_COUNT,
+	admitC2,
+	compareRowsC2,
+	invokeTrustedInvocation,
+	parseOracleRowsC2,
+	postCompareReverify,
+} from "./opd02c2.compiled-correspondence.ts"
 import { execFileSync } from "node:child_process"
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -735,6 +743,59 @@ function overlongOrFallback(token: string): string {
 	return `${token}${OVERLONG_NON_MEMBER_EXTRA}`
 }
 
+/**
+ * THE CONSERVED FROZEN BASELINE, ROUTED THROUGH C6.
+ *
+ * The frozen C1/C2 56-row / 137-comparison baseline (70 diagnosis + 25 detail
+ * + 42 input-identity fields) is RE-DRIVEN here — not assumed from the frozen
+ * route — using the frozen C2 process-owned invocation, fail-closed admission,
+ * strict ordered parse, the frozen comparator and post-compare re-verification.
+ * The frozen modules are IMPORTED, never edited.
+ */
+function conservedBaseline(): readonly string[] {
+	const failures: string[] = []
+	const inv = invokeTrustedInvocation()
+	line(`baseline_subject_head=${inv.receipt.subjectHead} baseline_subject_tree=${inv.receipt.subjectTree}`)
+	line(`baseline_model_sha256=${inv.receipt.modelSha256} baseline_harness_sha256=${inv.receipt.harnessSha256}`)
+	line(`baseline_artifact_sha256=${inv.receipt.artifactSha256} baseline_roster_count=${inv.receipt.rosterCount}`)
+
+	const admissionFailures = admitC2(inv)
+	line(`baseline_admission_failures=${admissionFailures.length}`)
+	for (const f of admissionFailures) failures.push(`BASELINE_ADMISSION:${f}`)
+
+	const parsed = parseOracleRowsC2(inv.rawStdout)
+	if (!parsed.ok) {
+		failures.push(`BASELINE_ORACLE_PARSE:${parsed.reason}`)
+		line(`baseline_oracle_parse=FAILED:${parsed.reason}`)
+		return failures
+	}
+	line(`baseline_oracle_rows=${parsed.rows.length}`)
+
+	const comparison = compareRowsC2(parsed.rows)
+	line(`baseline_dispatch=${comparison.dispatch}`)
+	for (const r of comparison.refusalReasons ?? []) failures.push(`BASELINE_COMPARE_REFUSAL:${r}`)
+	const t = comparison.total as unknown as Record<string, number>
+	line(
+		`BASELINE_TOTAL rows required=${t.required} executed=${t.executed} compared=${t.compared} passed=${t.passed} diag=${t.diagnosisFieldsPassed}/${t.diagnosisFieldsCompared} detail=${t.detailFieldsPassed}/${t.detailFieldsCompared} inputKey=${t.inputKeyFieldsPassed}/${t.inputKeyFieldsCompared} mismatches=${comparison.mismatches.length}`,
+	)
+	for (const m of comparison.mismatches) failures.push(`BASELINE_MISMATCH:${m.id}:${m.field}`)
+	if (t.required !== EXPECTED_ROW_COUNT) failures.push(`BASELINE_REQUIRED:${t.required}!=${EXPECTED_ROW_COUNT}`)
+	if (t.compared !== t.required) failures.push(`BASELINE_COMPARED:${t.compared}!=${t.required}`)
+	if (t.passed !== t.required) failures.push(`BASELINE_PASSED:${t.passed}!=${t.required}`)
+	// The conserved 137 comparisons: 70 diagnosis + 25 detail + 42 inputKey.
+	const fieldsCompared =
+		(t.diagnosisFieldsCompared ?? 0) + (t.detailFieldsCompared ?? 0) + (t.inputKeyFieldsCompared ?? 0)
+	line(
+		`BASELINE_FIELDS compared=${fieldsCompared} passed=${(t.diagnosisFieldsPassed ?? 0) + (t.detailFieldsPassed ?? 0) + (t.inputKeyFieldsPassed ?? 0)}`,
+	)
+	if (fieldsCompared !== 137) failures.push(`BASELINE_FIELDS:${fieldsCompared}!=137`)
+
+	const post = postCompareReverify(inv)
+	line(`baseline_post_compare_failures=${post.length}`)
+	for (const p of post) failures.push(`BASELINE_POST:${p}`)
+	return failures
+}
+
 function main(): void {
 	const failures: string[] = []
 	line("# stage=C6-compiled-transport-expected-side")
@@ -769,6 +830,10 @@ function main(): void {
 		}
 	}
 
+	if (process.env.OPD02C6_SKIP_BASELINE !== "1") {
+		line("# stage=C6-conserved-frozen-baseline")
+		for (const f of conservedBaseline()) failures.push(f)
+	}
 	line(`FAILURES=${failures.length}`)
 	for (const f of failures) console.error(`FAILURE ${f}`)
 	const allPass = failures.length === 0
