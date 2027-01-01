@@ -115,14 +115,27 @@ export const ALM05_PHASE_CHILD_ROSTER: Readonly<
 			args: ["audit", "tools/formal-verification/verification/alm05.typed-policy-refusal.dfy"],
 			stdoutArtifact: "restore.audit.log",
 		},
+		{
+			id: "model-summary",
+			command: process.env.VTK_BUN_BIN?.trim() || "bun",
+			args: [
+				"tools/formal-verification/verification/alm05.model.summary.ts",
+				"--out-dir",
+				ALM05_INVOCATION_ROOT_PLACEHOLDER,
+			],
+			writesArtifacts: ["summary-model-verify-audit.json"],
+		},
 	],
 	ORACLE_GENERATION: [
 		{
 			id: "oracle-run",
-			command: "dafny",
-			args: ["run", "tools/formal-verification/verification/alm05.typed-policy-refusal.oracle.dfy"],
-			stdoutArtifact: "oracle.stdout.log",
-			stderrArtifact: "oracle.stderr.log",
+			command: process.env.VTK_BUN_BIN?.trim() || "bun",
+			args: [
+				"tools/formal-verification/verification/alm05.oracle.runner.ts",
+				"--out-dir",
+				ALM05_INVOCATION_ROOT_PLACEHOLDER,
+			],
+			writesArtifacts: ALM05_PHASE_ARTIFACT_FILES.ORACLE_GENERATION,
 		},
 	],
 	MUTANT_ROSTER: [

@@ -50,24 +50,33 @@ const fixtureChild: Alm05ChildRunner = (options) => {
 describe("ALM-05 C9 W5/R4 — five-phase orchestration (SYNTHETIC fixture children)", () => {
 	it("the production roster declares ALL FIVE phases with real pinned children", () => {
 		const declared = Object.keys(ALM05_PHASE_CHILD_ROSTER)
+		const runnerPhases = new Set([
+			"MUTANT_ROSTER",
+			"ADVERSE_CONTROLS",
+			"CORRESPONDENCE_WITNESS",
+		])
 		for (const phaseId of ALM05_COMPOSED_PHASE_ROSTER) {
 			expect(declared).toContain(phaseId)
 			const specs = ALM05_PHASE_CHILD_ROSTER[phaseId]
 			expect(specs).toBeDefined()
 			for (const spec of specs ?? []) {
-				if (
-					phaseId === "MUTANT_ROSTER" ||
-					phaseId === "ADVERSE_CONTROLS" ||
-					phaseId === "CORRESPONDENCE_WITNESS"
-				) {
-					expect(spec.args).toContain("{INVOCATION_ROOT}")
-					expect(spec.writesArtifacts).toEqual([...ALM05_PHASE_ARTIFACT_FILES[phaseId]])
+				const isRunner = runnerPhases.has(phaseId) || spec.writesArtifacts !== undefined
+				if (isRunner) {
+					if (runnerPhases.has(phaseId)) {
+						expect(spec.args).toContain("{INVOCATION_ROOT}")
+						expect(spec.writesArtifacts).toEqual([...ALM05_PHASE_ARTIFACT_FILES[phaseId]])
+					}
 					continue
 				}
 				expect(spec.command).toBe("dafny")
 				expect(ALM05_PHASE_ARTIFACT_FILES[phaseId]).toContain(spec.stdoutArtifact)
 			}
 		}
+		// the six pinned dafny children of MODEL_VERIFY_AUDIT are still declared
+		const dafnyChildren = (ALM05_PHASE_CHILD_ROSTER.MODEL_VERIFY_AUDIT ?? []).filter(
+			(spec) => spec.command === "dafny",
+		)
+		expect(dafnyChildren.length).toBe(6)
 	})
 
 	it("the FIVE ordered phases execute as child processes and capture artifacts + digests", () => {

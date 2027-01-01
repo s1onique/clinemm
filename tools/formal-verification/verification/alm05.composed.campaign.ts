@@ -203,7 +203,7 @@ export const ALM05_PHASE_ARTIFACT_FILES: Readonly<
  *  ADVERSE_CONTROLS (each runner executes its own inner population and records
  *  the derived per-mutant / per-control facts). */
 export const ALM05_EXPECTED_EXECUTION_COUNTS: Readonly<Record<Alm05ComposedPhaseId, number>> = {
-	MODEL_VERIFY_AUDIT: 6,
+	MODEL_VERIFY_AUDIT: 7,
 	ORACLE_GENERATION: 1,
 	MUTANT_ROSTER: 1,
 	CORRESPONDENCE_WITNESS: 1,
