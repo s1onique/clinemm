@@ -1,0 +1,48 @@
+{
+  "schema": "ALM05_C11_C10_HISTORICAL_CHECKPOINT_INVENTORY",
+  "version": "1.0.0",
+  "act": "ACT-CLINEMM-ALM-05-C11-CAMPAIGN-INTEGRATION-AND-NATIVE-CURRENT-CLOSURE-01",
+  "checkedAtCommit": "91d0e4c7fd283b92df2ed435d4a481fe959fe7a7",
+  "c10EvidenceRoot": ".factory/evidence/ACT-CLINEMM-ALM-05-C10-NATIVE-ACCEPTANCE-INTEGRITY-AND-CORRESPONDENCE-CLOSURE-01",
+  "c10Designation": "PARTIAL / D2 — not a D1 seal, root UNATTESTED",
+  "provenanceNote": "Every member below is a C10-COMMITTED document/source file conserved byte-for-byte in place. C11 did NOT relabel, edit or re-seal any C10 artifact. These are C10 DOCUMENTS, not C10 raw execution outputs — see absentArtifacts.",
+  "members": [
+    { "path": "MANIFEST.md", "sha256": "2df0fcd06bc241f2ba6344fdfbecf9635539363c003fa832455434f1bfb3e3b0", "bytes": 2646, "classification": "c10-manifest-declaration", "partialSumVerdict": "OK" },
+    { "path": "SHA256SUMS.partial", "sha256": "1ba00601f6ddb4c4e0ba42e77fa6a81015499ebbdd37aeed95c8417a5033a326", "bytes": 1681, "classification": "c10-checksums-partial-self-excluding", "partialSumVerdict": "self-excluded" },
+    { "path": "TERMINAL-REPORT.md", "sha256": "3ddccf2c1f639e8987884b532c78e87be92a889db241b62201bbb639e407a35d", "bytes": 8888, "classification": "c10-terminal-report", "partialSumVerdict": "FAILED" },
+    { "path": "w0/ADMISSION.md", "sha256": "f4e014b667af41eef000bb0d9d772744dbcd967db7f2b078a543f326ff4c8c75", "bytes": 7826, "classification": "c10-w0-admission-prose", "partialSumVerdict": "OK" },
+    { "path": "w0/repro-c9-defects.ts", "sha256": "453444965654670c01eec1e9b3cc86c810c898f8cede594dbbfd5894e97b7052", "bytes": 11804, "classification": "c10-w0-defect-probe-source", "partialSumVerdict": "OK" },
+    { "path": "w1/W1A-CONTENT-EXACTNESS.md", "sha256": "502c000faedf0a1a4a6b0448089df7790ad5137dd49df48705b8e78e720f3a30", "bytes": 5992, "classification": "c10-w1-document", "partialSumVerdict": "OK" },
+    { "path": "w1/W1B-NATIVE-GATE.md", "sha256": "157573522f467b70737b745ed2169dffbb4479bbc11e3749b78a9cac994922ae", "bytes": 3994, "classification": "c10-w1-document", "partialSumVerdict": "OK" },
+    { "path": "w1/W1C-CLOSURE-WIDENING-85.md", "sha256": "dd42e354c8f54534f634fe1778074e9307d83a666c3e1367667c20bca7c3f901", "bytes": 5648, "classification": "c10-w1-document", "partialSumVerdict": "not-listed" },
+    { "path": "w1/W1C-SOURCE-CLOSURE.md", "sha256": "2eeb4fc5bfcae2a41b08bba1739b15db00cb6365b9929914aa470958cdd7b7c0", "bytes": 5038, "classification": "c10-w1-document", "partialSumVerdict": "OK" },
+    { "path": "w1/W1D-OBSERVATION-RUNNER.md", "sha256": "05388630e99d3adc3f3a6ac5ea74d320a547e722645f404369ec7b28ffcb5c63", "bytes": 7577, "classification": "c10-w1-document", "partialSumVerdict": "not-listed" },
+    { "path": "w1/W1D-PARTIAL.md", "sha256": "6c838cbdfd6d00cc7bac7e36bd79c88c7b708fd0d6453ce82107d607d0bf109b", "bytes": 3302, "classification": "c10-w1-document", "partialSumVerdict": "not-listed" },
+    { "path": "w1/content.c10.repaired.ts", "sha256": "cd37e80470cf7b22f4c7b1e74d3d74e39d5449677e9d25999108e1e450fe881e", "bytes": 21915, "classification": "c10-w1-repaired-source-snapshot", "partialSumVerdict": "OK" }
+    ,{ "path": "w2/W2A-E-Q05.md", "sha256": "91d9956f564b4ed0180e5bd0007ae2c7be28d5d1f9eb9f0444b91b5fab41cd1c", "bytes": 5527, "classification": "c10-w2-document", "partialSumVerdict": "not-listed" }
+    ,{ "path": "w2/W2B-Q06B-Q06C.md", "sha256": "0f0420c33ead2f96808ce623e3342b5db2ed92e1095cad3837988fdb5a7f43e0", "bytes": 5887, "classification": "c10-w2-document", "partialSumVerdict": "not-listed" }
+    ,{ "path": "w2/W2C-R-Q09.md", "sha256": "0032ff8873434d1cbe6ded770b99f552b23d019a3c172080a439cb63ff81d0a6", "bytes": 2795, "classification": "c10-w2-document", "partialSumVerdict": "not-listed" }
+    ,{ "path": "w2/W2D-R-Q12.md", "sha256": "37123f80f3cc450989a0097fbacf9f8046790b2c613b9090452ab44ad9819496", "bytes": 3345, "classification": "c10-w2-document", "partialSumVerdict": "not-listed" }
+    ,{ "path": "w2/W2E-R-Q14.md", "sha256": "8d2085a017f4875e25ce72b43d1ce63e1bbe3c29283263d5beb0db0e28035f34", "bytes": 7367, "classification": "c10-w2-document", "partialSumVerdict": "not-listed" }
+    ,{ "path": "w2/W2F-R-Q15.md", "sha256": "2f79b8333ac54ccb10f86dac3393b714bf57638f13d9f23217b939e8e1b34095", "bytes": 9574, "classification": "c10-w2-document", "partialSumVerdict": "not-listed" }
+    ,{ "path": "w2/W2G-REPLAY-CONSERVATION.md", "sha256": "6e244c8349a894e719ec2487f87cd4b67d3e6b76406f8956cb04dd81fee172ad", "bytes": 5970, "classification": "c10-w2-document", "partialSumVerdict": "not-listed" }
+    ,{ "path": "w3/PIN-AND-READINESS.md", "sha256": "1c949363c0760ce482976a01c9a8f91dabf0e8485b24b0de24a398e4fdd852eb", "bytes": 3578, "classification": "c10-w3-pin-document", "partialSumVerdict": "not-listed" }
+    ,{ "path": "w7/make-partial-sums.ts", "sha256": "419f24475193b95b86b38b3bcefc498a918ffab83dbf964dfaa764713fe4883d", "bytes": 1428, "classification": "c10-w7-sums-script", "partialSumVerdict": "OK" }
+  ],
+  "membersTotal": 21,
+  "absentArtifacts": [
+    { "path": "w4/", "classification": "c10-raw-formal-output", "disposition": "MISSING - never committed by C10; unrecoverable from this checkout", "residual": "model/oracle verify, separate audits, oracle stdout/stderr/exit, 14 per-ID mutant diagnostics/exits/hashes and restoration. NOT fabricated." },
+    { "path": "w5/", "classification": "c10-raw-joined-run", "disposition": "MISSING - never committed by C10; unrecoverable from this checkout", "residual": "w5/joined-run.json refused comparator with exact missing/insufficient rows and source/run. NOT fabricated." }
+  ],
+  "generatedExemptNotCommitted": [
+    "w0/probe-witness-root/ (C10 untracked generated probe fixture - absent from this checkout)",
+    "w0/probe-witness-root-global/ (C10 untracked generated probe fixture - absent from this checkout)"
+  ],
+  "checksumSetDefect": {
+    "finding": "C10 SHA256SUMS.partial records TERMINAL-REPORT.md digest b4d4eff557e5451cd0726a5410d8dd1ef03d00c8da0a0d65196f35c012497272 which does NOT match the committed bytes 3ddccf2c1f639e8987884b532c78e87be92a889db241b62201bbb639e407a35d.",
+    "cause": "the C10 terminal report was edited after the partial sums were written (the diff C10 QUALIFYING 571d3807 -> HEAD over the C10 evidence root touches exactly TERMINAL-REPORT.md, +66/-76 lines) and the sums file was never regenerated.",
+    "c11Disposition": "recorded, NOT repaired - re-sealing would rewrite C10 history. Original report, manifest and checksums conserved byte-for-byte; the honest old NOT RUN values remain.",
+    "verdict": "8 of 9 listed entries verify; TERMINAL-REPORT.md FAILED."
+  },
+  "c11QualificationStatusOfThisMaterial": "Historical only. C10 partial formal evidence is NOT native qualification and does NOT discharge W4/W5/W6 in C11. C11 validated 0 of 36 correspondence cells."
+}
