@@ -184,10 +184,18 @@ function main(): number {
 		// declared relation is capture-insufficient.
 		cellCount: verdict.cellCount,
 		comparableCount: verdict.comparableCount,
+		// C10/W1d — SEPARATE, unambiguous counts: the frozen required population,
+		// the declared comparable (non-capture-insufficient) population, what was
+		// ACTUALLY observed, and what was actually validated (by relation kind).
+		requiredCellCount: cells.length,
+		declaredComparableCount: verdict.comparableCount,
+		observedCellCount: cells.filter((c) => c.observed).length,
 		validatedSemanticCount,
 		validatedStructuralCount,
 		captureInsufficientCount,
 		missingCount,
+		unvalidatedCount: cells.filter((c) => c.disposition === "unvalidated").length,
+		mismatchedCellCount: mismatchCount,
 		cells,
 		relations: verdict.relations,
 		mismatchCount: reasons.length,
