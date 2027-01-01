@@ -1281,6 +1281,28 @@ interface DeferredCompletionBarrier {
  */
 type CompletionProposalIdentity = Pick<CompletionProvenance, "sessionId" | "taskId" | "completionId" | "episodeEpoch">
 
+/**
+ * ACT-CLINEMM-OPD-03-C3 — THE CLOSED DECISION of the accepted applied-stop
+ * assessment.
+ *
+ *   `caused`     — the compiled Elm kernel established a closed cause.
+ *   `fault`      — a diagnosis integrity fault: the diagnosis is NOT
+ *                  established, so it establishes no cause, no applied stop,
+ *                  no terminality and NO resume permission (I11). It carries
+ *                  its reconciliation state so a caller can distinguish an
+ *                  attempt that is still available from an EXHAUSTED budget.
+ *   `unresolved` — the assessment could not be bound to an accepted
+ *                  occurrence at all (no actionable pause, no terminal).
+ */
+export type AcceptedAppliedStopDecision =
+	| { readonly kind: "caused"; readonly cause: string }
+	| {
+			readonly kind: "fault"
+			readonly fault: string
+			readonly reconciliation: "pending" | "no_owner" | "exhausted"
+	  }
+	| { readonly kind: "unresolved" }
+
 export class SdkSessionEventCoordinator {
 	private readonly translateSessionEvent: (event: CoreSessionEvent, state: MessageTranslatorState) => TranslationResult
 	/**
@@ -1531,9 +1553,28 @@ export class SdkSessionEventCoordinator {
 			// NO label-based decision, NO default-to-success, NO duplicated
 			// decision table in TS (I10).
 			const appliedDiagnosis = this.classifyAcceptedAppliedStop(interruptedOccurrence)
-			if (appliedDiagnosis?.cause === "completion_hold_dead_end") {
+			if (appliedDiagnosis.kind === "fault" && appliedDiagnosis.reconciliation === "no_owner") {
+				// I12: the event cannot be tied to the current owner, so it is
+				// rejected as a NO-OP — no pause, no terminal, no owner mutation.
 				Logger.warn(
-					"[SdkController] applied completion dead end with no eligible continuation; publishing terminal non-success (not the actionable pause)",
+					"[SdkController] accepted interrupted terminal outcome with NO bound occurrence; rejecting as no-op (no actionable pause admitted)",
+				)
+				return
+			}
+			if (
+				(appliedDiagnosis.kind === "caused" && appliedDiagnosis.cause === "completion_hold_dead_end") ||
+				(appliedDiagnosis.kind === "fault" && appliedDiagnosis.reconciliation === "exhausted")
+			) {
+				// I03/I04 — a positively established applied completion dead end
+				// with no eligible continuation. I12 — or the honest non-success
+				// after the single bound reconciliation attempt was exhausted.
+				// No diagnosis is ever turned into an actionable pause (I11).
+				const isExhaustedFault = appliedDiagnosis.kind === "fault"
+				const cause = isExhaustedFault ? appliedDiagnosis.fault : "completion_hold_dead_end"
+				Logger.warn(
+					isExhaustedFault
+						? "[SdkController] bounded owner-bound reconciliation exhausted without an established applied-stop cause; publishing terminal non-success internal execution error (not the actionable pause)"
+						: "[SdkController] applied completion dead end with no eligible continuation; publishing terminal non-success (not the actionable pause)",
 				)
 				// The typed terminal outcome travels WITH the committed phase in
 				// ONE mutation. `setTurnPhase` accepts the optional typed outcome
@@ -1546,8 +1587,8 @@ export class SdkSessionEventCoordinator {
 					undefined,
 					{
 						kind: "terminal_non_success",
-						disposition: "blocked",
-						cause: "completion_hold_dead_end",
+						disposition: isExhaustedFault ? "internal_execution_error" : "blocked",
+						cause,
 						...(interruptedOccurrence !== undefined ? { occurrence: interruptedOccurrence } : {}),
 					},
 				)
@@ -1581,10 +1622,59 @@ export class SdkSessionEventCoordinator {
 	 * returns the closed diagnosis. A missing occurrence or a foreign session
 	 * yields the kernel's own explicit integrity fault — never a guessed cause.
 	 */
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — I12 BOUNDED OWNER-BOUND RECONCILIATION STATE.
+	 *
+	 * At most ONE bounded, read-only reconciliation attempt per ACCEPTED
+	 * OCCURRENCE. The attempt is recorded BEFORE the re-read, so a duplicate
+	 * event cannot re-open it and the budget is monotone for that occurrence.
+	 * Keyed by the accepted occurrence identity — never by session, elapsed
+	 * time or a recency window.
+	 */
+	private readonly lifecycleReconciliationAttempts = new Set<string>()
+
 	private classifyAcceptedAppliedStop(
 		expectedOccurrence: string | undefined,
 		markerAppliedStop?: import("@cline/shared").AgentAppliedStopRecord,
-	): { readonly cause: string } | undefined {
+	): AcceptedAppliedStopDecision {
+		const first = this.evaluateAcceptedAppliedStop(expectedOccurrence, markerAppliedStop)
+		if (first.kind !== "fault") return first
+		// ACT-CLINEMM-OPD-03-C3 — I12 BOUNDED OWNER-BOUND RECONCILIATION.
+		//
+		// A diagnosis integrity fault is NOT a stop cause: it establishes no
+		// applied stop, no terminality and NO actionable pause (I11). Before
+		// any terminal fallback the accepted owner gets at most ONE bounded,
+		// read-only reconciliation attempt — re-reading the authoritative
+		// retained facts and re-running the ACTUAL decision.
+		//
+		// The attempt is counted BEFORE the re-read, keyed by the accepted
+		// occurrence, so a duplicate event cannot re-open it and the budget
+		// is monotone for that occurrence.
+		if (expectedOccurrence === undefined || expectedOccurrence.length === 0) {
+			// No accepted occurrence: the event cannot be tied to the current
+			// owner, so it is rejected as a NO-OP rather than reconciled.
+			return { kind: "fault", fault: first.fault, reconciliation: "no_owner" }
+		}
+		if (this.lifecycleReconciliationAttempts.has(expectedOccurrence)) {
+			return { kind: "fault", fault: first.fault, reconciliation: "exhausted" }
+		}
+		this.lifecycleReconciliationAttempts.add(expectedOccurrence)
+		const recheck = this.evaluateAcceptedAppliedStop(expectedOccurrence, markerAppliedStop)
+		if (recheck.kind !== "fault") return recheck
+		return { kind: "fault", fault: recheck.fault, reconciliation: "exhausted" }
+	}
+
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — THE BOUNDED, READ-ONLY RECONCILIATION.
+	 *
+	 * Re-reads the authoritative retained facts for the accepted occurrence
+	 * and re-runs the ACTUAL compiled Elm decision. It reads; it never
+	 * synthesises evidence and never substitutes another occurrence.
+	 */
+	private evaluateAcceptedAppliedStop(
+		expectedOccurrence: string | undefined,
+		markerAppliedStop?: import("@cline/shared").AgentAppliedStopRecord,
+	): AcceptedAppliedStopDecision {
 		try {
 			const sessionId = this.options.sessions.getActiveSession?.()?.sessionId
 			// ACT-CLINEMM-OPD-03-C3 — the runtime's OWN committed applied-stop
@@ -1606,15 +1696,20 @@ export class SdkSessionEventCoordinator {
 				undefined,
 				operationalAppliedStop,
 			)
-			if (resolution === undefined) return undefined
+			if (resolution === undefined) return { kind: "unresolved" }
 			// An integrity fault keeps `cause: "unavailable"` — it establishes no
 			// stop cause and authorizes nothing (I11).
-			if (resolution.diagnosis?.kind !== "caused") return undefined
-			return { cause: resolution.cause }
+			if (resolution.diagnosis?.kind === "integrity_fault") {
+				return { kind: "fault", fault: resolution.diagnosis.fault, reconciliation: "pending" }
+			}
+			if (resolution.diagnosis?.kind !== "caused") return { kind: "unresolved" }
+			return { kind: "caused", cause: resolution.cause }
 		} catch {
 			// A failed bridge invocation cannot admit success, resume or a forged
-			// applied terminal outcome: fail closed by returning no cause.
-			return undefined
+			// applied terminal outcome: fail closed. It is reported as a
+			// kernel/bridge fault so the bounded reconciliation can arbitrate it
+			// (I11/I12) instead of the fault admitting a pause.
+			return { kind: "fault", fault: "KernelExecutionFailure", reconciliation: "pending" }
 		}
 	}
 
@@ -2812,9 +2907,22 @@ export class SdkSessionEventCoordinator {
 				marker.interruptionOccurrence,
 				marker.interruptionAppliedStop,
 			)
-			if (deferredAppliedDiagnosis?.cause === "completion_hold_dead_end") {
+			if (deferredAppliedDiagnosis.kind === "fault" && deferredAppliedDiagnosis.reconciliation === "no_owner") {
+				// I12: the deferred record cannot be tied to an accepted owner, so
+				// it authorises NOTHING here — no actionable pause is admitted.
 				Logger.warn(
-					`[SdkController] background job terminal idle releasing deferred Q5 completion for session ${activeSession.sessionId} (epoch=${marker.epoch}): the deferred turn was an APPLIED completion dead end; publishing terminal non-success (not the actionable pause)`,
+					`[SdkController] background job terminal idle releasing deferred Q5 completion for session ${activeSession.sessionId} (epoch=${marker.epoch}): no bound occurrence; no lifecycle transition admitted`,
+				)
+			} else if (
+				(deferredAppliedDiagnosis.kind === "caused" && deferredAppliedDiagnosis.cause === "completion_hold_dead_end") ||
+				(deferredAppliedDiagnosis.kind === "fault" && deferredAppliedDiagnosis.reconciliation === "exhausted")
+			) {
+				const isExhaustedFault = deferredAppliedDiagnosis.kind === "fault"
+				const cause = isExhaustedFault ? deferredAppliedDiagnosis.fault : "completion_hold_dead_end"
+				Logger.warn(
+					isExhaustedFault
+						? `[SdkController] background job terminal idle releasing deferred Q5 completion for session ${activeSession.sessionId} (epoch=${marker.epoch}): bounded owner-bound reconciliation exhausted; publishing terminal non-success internal execution error (not the actionable pause)`
+						: `[SdkController] background job terminal idle releasing deferred Q5 completion for session ${activeSession.sessionId} (epoch=${marker.epoch}): the deferred turn was an APPLIED completion dead end; publishing terminal non-success (not the actionable pause)`,
 				)
 				this.options.setTurnPhase?.(
 					"terminal_non_success",
@@ -2824,8 +2932,8 @@ export class SdkSessionEventCoordinator {
 					undefined,
 					{
 						kind: "terminal_non_success",
-						disposition: "blocked",
-						cause: "completion_hold_dead_end",
+						disposition: isExhaustedFault ? "internal_execution_error" : "blocked",
+						cause,
 						...(marker.interruptionOccurrence !== undefined ? { occurrence: marker.interruptionOccurrence } : {}),
 					},
 				)
@@ -8750,9 +8858,17 @@ export class SdkSessionEventCoordinator {
 									// (I11), so the conservative incumbent
 									// behaviour is kept.
 									const appliedDiagnosis = this.classifyAcceptedAppliedStop(interruptedOccurrence)
-									if (appliedDiagnosis?.cause === "completion_hold_dead_end") {
+									if (
+										(appliedDiagnosis.kind === "caused" &&
+											appliedDiagnosis.cause === "completion_hold_dead_end") ||
+										(appliedDiagnosis.kind === "fault" && appliedDiagnosis.reconciliation === "exhausted")
+									) {
+										const isExhaustedFault = appliedDiagnosis.kind === "fault"
+										const cause = isExhaustedFault ? appliedDiagnosis.fault : "completion_hold_dead_end"
 										Logger.warn(
-											"[SdkController] applied completion dead end with no eligible continuation; publishing terminal non-success (not the actionable pause)",
+											isExhaustedFault
+												? "[SdkController] bounded owner-bound reconciliation exhausted without an established applied-stop cause; publishing terminal non-success internal execution error (not the actionable pause)"
+												: "[SdkController] applied completion dead end with no eligible continuation; publishing terminal non-success (not the actionable pause)",
 										)
 										this.options.setTurnPhase?.(
 											"terminal_non_success",
@@ -8762,8 +8878,8 @@ export class SdkSessionEventCoordinator {
 											undefined,
 											{
 												kind: "terminal_non_success",
-												disposition: "blocked",
-												cause: "completion_hold_dead_end",
+												disposition: isExhaustedFault ? "internal_execution_error" : "blocked",
+												cause,
 												...(interruptedOccurrence !== undefined
 													? { occurrence: interruptedOccurrence }
 													: {}),

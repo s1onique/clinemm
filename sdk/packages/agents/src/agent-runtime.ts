@@ -15600,6 +15600,35 @@ export class AgentRuntime {
 				stopAuthority: authority,
 				abortOrigin: "runtime_controlled_stop",
 			};
+		} else if (authority === "runtime_hook") {
+			// ACT-CLINEMM-OPD-03-C3 — THE HOOK-AUTHORITY APPLIED-STOP FACT.
+			//
+			// A hook-initiated stop (`stop: true` from `beforeRun`/`beforeModel`
+			// — the TWL control-plane bound, the work-plane admission denial and
+			// the host completion-gate hook all take this path) terminates the
+			// run with the SAME committed terminal status `aborted` at the SAME
+			// run-loop terminal boundary as the authorities above.
+			//
+			// Without a pending application established HERE, no applied-stop
+			// operational fact was ever emitted for a hook stop, so the host saw
+			// NO evidence at all and the compiled Elm lifecycle authority
+			// returned the integrity fault `NoMatchingAppliedTerminal` for a stop
+			// that was really applied — and the kernel's own CLOSED hook-reason
+			// branch (`runtime_hook` -> `decideRuntimeHook`) was unreachable.
+			//
+			// NO stagnation terminal evaluation is recorded here: the stagnation
+			// mechanism did not make this decision, so no stagnation fact is
+			// attributed to it (TEL-06). The stop AUTHORITY and the TYPED reason
+			// are carried, and the kernel still decides: a reason outside its
+			// closed hook vocabulary stays an explicit integrity fault.
+			this.pendingExecutionStagnationTerminalApplication = {
+				iteration: this.state.iteration,
+				terminalEvaluation: undefined,
+				terminalEvaluationSeq: undefined,
+				stopReason,
+				stopAuthority: authority,
+				abortOrigin: "runtime_controlled_stop",
+			};
 		}
 		// ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01 (W1):
 		// the STOP AUTHORITY and the TYPED STOP REASON are captured HERE,
