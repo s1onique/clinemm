@@ -293,9 +293,24 @@ opd03 → 11 passed (11) / 59 passed (59)
 ```
 
 So the accepted-non-success writer cutover (section 6) stands, and these two
-writers remain on the incumbent TS path. A correct cutover of them must supply
-host facts that PRESERVE their incumbent behaviour (no new divert) rather than
-introduce one; that work is unfinished.
+writers remain on the incumbent TS path.
+
+I then retried the deferred-Q5 route ALONE with behaviour-preserving host facts
+(`heldOwnerResultConsumable: false`, no new divert, no early return) and
+re-measured: `15 failed | 21 passed (36)` files / `65 failed | 134 passed | 4 skipped (203)`
+tests — i.e. STILL 2 new failures over the 13/63 baseline. The residual cause
+is the I05-mandated change itself: causes that incumbent treated as
+`resumable` on these routes (stagnation/observation/twl exhaustion) now
+correctly yield a terminal outcome, which the incumbent correspondence rows
+still assert as `resumable`. I reverted this attempt as well (`git checkout`)
+and re-confirmed the exact baseline (`13 failed | 23 passed (36)` /
+`63 failed | 136 passed | 4 skipped (203)`; opd03 `59 passed`).
+
+Therefore cutting these two routes over is NOT an isolated edit: it requires
+re-baselining the affected incumbent correspondence rows to the I05 semantics.
+That re-baselining is unfinished work, so those two writers keep the incumbent
+TS path and the R2 obligation is only PARTIALLY discharged.
+
 
 
 | E01–E19, E22–E26 on a C4 qualifying subject | NOT EXECUTED (no inherited credit claimed; only the four E21 rows ran) |
