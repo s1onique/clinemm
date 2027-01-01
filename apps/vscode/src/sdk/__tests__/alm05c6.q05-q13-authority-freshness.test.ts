@@ -138,3 +138,52 @@ describe("ACT-CLINEMM-ALM-05-C6 (W2b) / real authority owner generation", () => 
 		expect(fresh.authorityRevalidation?.captureAdmissionGuard()?.()).toBe(true)
 	})
 })
+
+describe("ACT-CLINEMM-ALM-05-C6 (W2b) / generation-bound consent artifacts", () => {
+	it("a STALE or FOREIGN proposal cannot be read back; a current one can", () => {
+		const { store } = harness()
+		store.setOverride(SESSION, LEARN_OVERRIDE)
+		const digest = "a".repeat(64)
+		const proposal = store.proposeLearnEnvelope(SESSION, digest, "ws:/", "proposal-1")
+		expect(proposal).toBeDefined()
+		// Current: readable.
+		expect(store.getLearnEnvelopeProposal(SESSION, "proposal-1")).toBeDefined()
+		// FOREIGN session: never.
+		expect(store.getLearnEnvelopeProposal("some-other-session", "proposal-1")).toBeUndefined()
+		// Unknown proposal id: never.
+		expect(store.getLearnEnvelopeProposal(SESSION, "proposal-unknown")).toBeUndefined()
+		// STALE: any bound-authority write advances the generation and the
+		// previously-visible proposal disappears.
+		store.setOverride(SESSION, "none")
+		expect(store.getLearnEnvelopeProposal(SESSION, "proposal-1")).toBeUndefined()
+	})
+
+	it("a captured Learn consent token and envelope binding are invalidated by a generation advance", () => {
+		const { store } = harness()
+		store.setOverride(SESSION, LEARN_OVERRIDE)
+		const digest = "b".repeat(64)
+		const binding = store.bindLearnEnvelope(SESSION, digest, "ws:/")
+		const token = store.getLearnConsentToken(SESSION)
+		expect(binding).toBeDefined()
+		expect(token).toBeDefined()
+		// Fresh bound Learn consent: valid.
+		expect(store.isLearnConsentTokenValid(token)).toBe(true)
+		expect(store.getLearnEnvelopeBinding(SESSION)).toBeDefined()
+		expect(store.isLearnEnvelopeBindingValid(binding, digest)).toBe(true)
+
+		// Learn -> OFF advances the owner's generation: BOTH stale artifacts die.
+		store.setOverride(SESSION, "none")
+		expect(store.isLearnConsentTokenValid(token)).toBe(false)
+		expect(store.getLearnEnvelopeBinding(SESSION)).toBeUndefined()
+		expect(store.isLearnEnvelopeBindingValid(binding, digest)).toBe(false)
+
+		// A FRESH Learn selection mints a NEW generation: the OLD token stays
+		// dead (ABA), a NEW token is valid.
+		store.setOverride(SESSION, LEARN_OVERRIDE)
+		store.bindLearnEnvelope(SESSION, digest, "ws:/")
+		const freshToken = store.getLearnConsentToken(SESSION)
+		expect(freshToken).toBeDefined()
+		expect(store.isLearnConsentTokenValid(freshToken)).toBe(true)
+		expect(store.isLearnConsentTokenValid(token)).toBe(false)
+	})
+})
