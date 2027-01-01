@@ -1676,8 +1676,38 @@ E06/E16 5 · E13/E14 5 · E09 5.
 
 ### Remaining gap
 
-**E21** NOT_EXECUTED (structural reason above). **E10** covered only at the
-kernel seam (the two operator-cancellation writers); its coordinator-level
-owner/action behaviour is still owed.
+**E21** NOT_EXECUTED (structural reason above). **E10** was, at part 13,
+covered only at the kernel seam — since closed at coordinator level in part 15.
 
-budget in E22/E24), but they are not separately asserted roster rows.
+## S5 addendum, part 15 — E10 coordinator/host-level witness (3/3 GREEN)
+
+Commit `3b7c53aa78259fd9b50174e6c1023a761a6a8f3c` (tree
+`4aa655d16f7b6e7a55876305d2e457c4b45cca29`), tree clean.
+
+`apps/vscode/src/sdk/__tests__/opd03-c3-e10.operator-cancel-actionability.test.ts`
+— **3 tests, 3 passed**. This closes the E10 gap recorded at part 13 ("covered
+only at the kernel seam").
+
+WHAT IS REAL (SYNTHETIC_REAL_PRODUCTION_SEAM): the REAL `TurnStateTracker`
+commit seam with the REAL host resolver `resolvePauseCauseForWriter`, wired
+exactly as `SdkController.ts:3017` wires it, backed by the REAL compiled Elm
+`pause-authority` kernel; plus the REAL durable restore helpers
+`restoreTerminalDisposition` / `restoredDispositionForbidsResume`. **No
+diagnostic record is captured anywhere in this file**, so the operator's
+authority is proven trace-independent (I10).
+
+| Row | Assertion |
+| --- | --- |
+| 1 | An explicit operator cancellation (`controller-cancel-task`, the writer `SdkController.cancelTask` publishes at `SdkController.ts:7124`) commits `resumable` under that OWNER with `pauseReason.cause === "operator_interruption"` and `diagnosis {kind:"caused", cause:"operator_interruption"}` — not the completion dead end, not a diagnosis fault |
+| 2 | ACTIONABILITY separation: `restoreTerminalDisposition(undefined)` (a genuine actionable pause) ⇒ `restoredDispositionForbidsResume` **false** (incumbent resume admission preserved); a `terminal_non_success`/`blocked`/`completion_hold_dead_end` record ⇒ **true** (the terminated occurrence still refuses same-occurrence resume, I07) |
+| 3 | AUTHORITY separation: the operator route decides on writer identity alone ⇒ `operator_interruption`; the runtime-interruption writer with NO applied evidence yields `cause: "unavailable"` + `integrity_fault` — it can never inherit the operator cause |
+
+### Cumulative executed rows on the repaired subject (76)
+
+host-lifecycle 19 · E20 11 · E26 9 · E11 4 · E25 4 · E12 5 · E04/E05/E17 6 ·
+E06/E16 5 · E13/E14 5 · E09 5 · E10 3.
+
+### Remaining gap
+
+**E21** NOT_EXECUTED (structural reason, part 13).
+
