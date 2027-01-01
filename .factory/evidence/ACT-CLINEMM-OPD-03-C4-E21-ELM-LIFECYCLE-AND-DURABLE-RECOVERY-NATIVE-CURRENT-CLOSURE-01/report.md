@@ -1,0 +1,244 @@
+# ACT-CLINEMM-OPD-03-C4-E21-ELM-LIFECYCLE-AND-DURABLE-RECOVERY-NATIVE-CURRENT-CLOSURE-01
+
+**DISPOSITION: D2 — OPD03_C4_BOUNDED_REPAIR_OR_EXECUTABLE_NATIVE_CURRENT_RESIDUAL**
+`REPAIR=PARTIAL` · no root attestation · no CURRENT claim · PUSH=NONE.
+
+Date: 2027-01-01. All identities discovered at runtime from this checkout.
+
+## 1. Entry custody (executed observations)
+
+| Fact | Observed value |
+| --- | --- |
+| Entry HEAD | `12b4b1b86f32c2b0ac24cd13fb88cfbdf7de175d` |
+| Entry tree | `c09bedf4fdbce89aed0572351e464a7044a6c9df` |
+| Branch | `main` |
+| Worktree | clean (`git status --short` empty) |
+| Stash | empty |
+| Git operation markers | none (no `MERGE_HEAD`/`REBASE_HEAD`/etc.; `.git/AUTO_MERGE` residue only) |
+
+Toolchain discovered (no install, no reinstall):
+
+| Tool | Identity |
+| --- | --- |
+| bun | `1.4.4` (`~/.bun/bin/bun`) |
+| node | `v26.0.0` (`/opt/homebrew/bin/node`) |
+| elm | `0.19.1` (`/run/current-system/sw/bin/elm`) |
+| dafny | `4.11.0` (`/run/current-system/sw/bin/dafny`) |
+| z3 | NOT on PATH in this shell; repo-pinned solver identity NOT established (reported honestly, not assumed) |
+
+Predecessor sealed manifests re-verified byte-exact in this session
+(`shasum -a 256 -c`, all EXIT=0):
+
+- `ACT-CLINEMM-OPD-03-C3-.../SHA256SUMS` → `report.md: OK`
+- `ACT-CLINEMM-OPD-03-C1-.../SHA256SUMS` → `report.md: OK`
+- `ACT-CLINEMM-OPD-03-.../SHA256SUMS` → `report.md`,
+  `red-e01-coordinator-writer.log`, `baseline-deadend05-suite.log` all OK
+
+No C2 evidence directory exists. All predecessor evidence is preserved
+untouched.
+
+## 2. Entry gate — real work-plane allocation (native `task_work_ledger`)
+
+The session ledger at entry carried only `root` plus the host-owned mandatory
+gates `repository-hygiene` and `extension-typecheck` (revision 3). The C3 E21
+ruling blocker was **not** inherited as an unresolved prerequisite on this
+ledger.
+
+- `propose_breakdown` (rev 3 → 4) admitted `opd03-c4-repair` (no dependencies),
+  `opd03-c4-formal` (dep repair), `opd03-c4-native` (dep repair, formal).
+- `select(opd03-c4-repair)` (rev 4 → 5) committed ownership of the production
+  repair item **before** any substantive recon, host gate or formal campaign.
+  The repair item was re-selected on each subsequent quantum; every
+  engineering step below ran under that ownership.
+
+## 3. R1 / E21 — real transient availability of the committed applied-stop fact
+
+### 3.1 The seam (read from the committed source)
+
+`SdkSessionEventCoordinator.classifyAcceptedAppliedStop` evaluated the accepted
+applied-stop decision and, on an integrity fault, **immediately evaluated it
+again synchronously with the SAME fixed inputs**
+(`markerAppliedStop ?? messageTranslatorState.turnAppliedStopRecord()`; the
+marker is a parameter and the translator accessor returns a turn field set at
+terminal ingress). JavaScript runs a job to completion, so the single bounded
+reconciliation attempt was spent on a read that could never observe a fact the
+runtime committed after the terminal event.
+
+Producer/transport facts confirmed on the current tree:
+
+- `sdk/packages/agents/src/agent-runtime.ts` (~7896) builds `result.appliedStop`
+  at the boundary that commits the terminal disposition
+  (`applicationOutcome: status === "aborted" ? "applied" : "not_applied"`).
+- `sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts`
+  (543/568) places that fact on the real `done` event.
+- `message-translator.ts` (740-758) captures it into the turn field.
+
+### 3.2 Causal RED (executed against the unmodified C3 code)
+
+Witness: `apps/vscode/src/sdk/__tests__/opd03-c4-e21.transient-availability.test.ts`
+(real coordinator → real `translateSessionEvent` → real
+`MessageTranslatorState`/`TurnStateTracker`/`MessageIdMinter` → the
+interrupted-terminal-with-committed-report route; real compiled Elm
+`pause-authority` through the real bridge `resolvePauseCauseForWriter` in the
+coordinator's `operational_only` evidence mode; diagnostics OFF).
+
+Observed tuple (verbatim):
+
+```json
+E21_OBSERVED {"attempts":1,"reads":0,"phaseWrites":[{"phase":"terminal_non_success","writerId":"session-event-turn-complete-terminal-non-success","terminalOutcome":{"kind":"terminal_non_success","disposition":"internal_execution_error","cause":"no_matching_applied_terminal","occurrence":"run-opd03-c4-e21-accepted-owner"}}]}
+```
+
+Test exit: FAILED —
+`expected [] to deeply equal ['run-opd03-c4-e21-accepted-owner']`.
+The single bounded attempt was reserved and spent (`attempts:1`) while the
+committed own-owner fact was **never observed** (`reads:0`), and the lifecycle
+published the diagnosis fault `no_matching_applied_terminal` as the terminal
+cause instead of the lawful `blocked` / `completion_hold_dead_end`.
+
+### 3.3 Repair (committed)
+
+`8953a76ab63bcf1ffe5dbc0705601fad2782b019` — *OPD-03 C4 R1/E21: real deferred
+owner-bound applied-stop observation seam* (tree
+`b6922fbc6dd3b371347ef31304c4f685048fd6c0`).
+
+- New typed options on `SdkSessionEventCoordinatorOptions`:
+  `readOwnedOperationalAppliedStop(occurrence)` — read-only, occurrence-keyed,
+  owner-bound lookup of the runtime's COMMITTED applied-stop fact, explicitly
+  not diagnostic-derived; and `lifecycleReconciliationDeadlineMs` — a positive
+  finite deadline.
+- `classifyAcceptedAppliedStop` replaced by
+  `resolveAcceptedAppliedStop(expectedOccurrence, markerAppliedStop, commit)`:
+  evaluates the ingress facts; `no_owner` when there is no accepted occurrence;
+  `exhausted` when the occurrence budget is spent or when no retained
+  operational source is wired (no fabricated observation); otherwise the attempt
+  is **reserved durably first** and exactly **one** read-only observation is
+  admitted **in a later job** at the frozen finite deadline
+  (`RECONCILIATION_DEADLINE_MS = 250` default), re-entering the ACTUAL compiled
+  Elm decision on what the observation returned; before commit the CURRENT
+  accepted identity is re-validated (committed terminal phase or superseded
+  occurrence ⇒ NO-OP, I12).
+- All three affected receiving writers rewired to the deferred resolver: the
+  accepted-controlled-non-success route, the deferred-Q5 interrupted release,
+  and the straggler route.
+
+### 3.4 GREEN + controls (executed)
+
+```json
+E21_OBSERVED {"attempts":1,"reads":1,"phaseWrites":[{"phase":"terminal_non_success","writerId":"session-event-turn-complete-terminal-non-success","terminalOutcome":{"kind":"terminal_non_success","disposition":"blocked","cause":"completion_hold_dead_end","occurrence":"run-opd03-c4-e21-accepted-owner"}}]}
+```
+
+4 rows, all passing (`4 passed (4)`), diagnostics OFF and ON:
+
+| Row | Result |
+| --- | --- |
+| E21 GREEN, diagnostics OFF | attempts 1, reads 1, `blocked` / `completion_hold_dead_end` |
+| E21 GREEN, diagnostics ON | identical decision (trace non-interference) |
+| E21 NEGATIVE — persistent absence | one bounded observation, nothing found, honest `internal_execution_error` / `no_matching_applied_terminal` |
+| E21 NEGATIVE — foreign owner | a committed applied dead end for a DIFFERENT occurrence is NOT substituted; honest non-success |
+
+The causal contrast on the identical witness is preserved (RED above vs GREEN).
+
+## 4. R3 — durable monotone, fail-closed recovery allowance
+
+### 4.1 The defect
+
+The durable budget was a bare string array truncated with `slice(-CAP)` and read
+as `Array.isArray(persisted) ? persisted : []`:
+
+- eviction dropped the OLDEST identities, so an evicted occurrence became
+  eligible for a second reconciliation (the allowance was bounded by recency,
+  not by the occurrence);
+- any malformed or unreadable persisted value produced `[]`, i.e. a FRESH
+  budget, so corrupt storage granted a new attempt.
+
+### 4.2 Repair (committed)
+
+`5f7ab3d070aca894c265747ebf4864c79a6cc0c2` — *OPD-03 C4 R3: durable monotone
+fail-closed recovery allowance* (tree
+`3aae6bd056eb255c1a5dc6367247e5e56eacc990`).
+
+- `readReconciliationBudget()` returns a discriminated
+  `{kind:"known", retained, retiredCount} | {kind:"unknown"}` over a versioned
+  envelope `{v:2, retained:string[], retiredCount:number}`; legacy bare string
+  arrays are still admitted as v1; any other shape (or a read throw) is
+  `unknown`.
+- `hasReconciliationAttempt` is TRUE when the budget is unknown, when the
+  occurrence is retained, **or when `retiredCount > 0`** (an identity that is
+  not retained may have been evicted, so the allowance is spent — eviction
+  cannot renew it).
+- `recordReconciliationAttempt` still counts in-process BEFORE the observation,
+  refuses to overwrite an `unknown` durable record (so retirement evidence
+  cannot be erased), and increments `retiredCount` monotonically on overflow.
+
+### 4.3 Executed witness (4 rows, all passing)
+
+`apps/vscode/src/sdk/__tests__/opd03-c4-r3-durable-monotone-budget.test.ts`
+
+| Row | Result |
+| --- | --- |
+| RESTART (genuine second coordinator on the same durable record) | no second observation; honest `internal_execution_error` / `no_matching_applied_terminal` |
+| EVICTION (100 other retained + `retiredCount:1`, occurrence not retained) | no observation; honest non-success |
+| CORRUPT persisted record | no observation; honest non-success |
+| UNREADABLE durable store (read throws) | no observation; honest non-success |
+
+## 5. Conservation after the repair (executed)
+
+- `opd03-c3-e04e05e17` (6), `opd03-c3-e06e16` (5), `opd03-c3-e09` (5),
+  `opd03-c3-e10` (3) → **19 passed (19)**, no failures.
+- Re-run including the new witnesses: 5 files, **23 passed (23)**.
+- Committed-state re-verification: `opd03-c4-r3-...` (4) +
+  `opd03-c4-e21-...` (4) → **8 passed (8)**, `git status --short` empty.
+
+## 6. NOT EXECUTED — the honest residual
+
+| Obligation | State |
+| --- | --- |
+| **R2** compiled Elm owning the closed lifecycle/outcome/effect decision | **NOT STARTED** — the coordinator still selects the lifecycle in TS from the Elm *diagnosis* (Elm remains diagnose-only); the C4 refinement requiring a closed lifecycle + explicit permitted effect, consumed by every affected writer with the TS conditional lifecycle decisions removed, is unmet |
+| R2 receiving-writer bypass / authority-bypass discriminator | NOT EXECUTED |
+| E01–E19, E22–E26 on a C4 qualifying subject | NOT EXECUTED (no inherited credit claimed; only the four E21 rows ran) |
+| E01 OFF/ON re-run on C4 | NOT EXECUTED |
+| R1/R3 causal ablations (revert the deferred observation; restore rolling eviction + permissive read) | NOT EXECUTED |
+| Dafny model, fresh `verify` + `audit` over the transitive closure | NOT EXECUTED |
+| M01–M24 semantic mutant campaign | NOT EXECUTED |
+| Compiled-oracle executable correspondence + adverse comparator controls | NOT EXECUTED |
+| Regenerated ignored Elm artifact binding / stale rejection | NOT EXECUTED (no Elm source changed, so no regeneration was required for R1/R3) |
+| Host gates `verify:repository-hygiene`, `check:elm-policy-kernels`, `check-types`, the three contract gates | NOT EXECUTED |
+| C4 native subject registration, selected campaign, independent acceptance, strict CURRENT | NOT EXECUTED |
+| C3 unresolved attribution rows `opd01c3c5`, `opd01c4c1` A/B | NOT EXECUTED |
+
+Because the repair item's own completion condition requires R1 **and** R2
+**and** R3 plus E01–E26 conservation, the repair item is **not attested** and
+no D1 claim is made.
+
+## 7. Principal observations (verbatim machine runs)
+
+- `cmd_myd4ziiodbl8fskg` / `cmd_myd4ziionmne69o0` — entry custody
+- `cmd_myd4zpsmus0f3o0c`, `cmd_myd4zqk9e7sn1qxv`, `cmd_myd4zrbb5oah47ih` — predecessor manifests OK
+- `cmd_myd53fxyy0f1rr46` — **E21 causal RED** (attempts 1, reads 0, `internal_execution_error`)
+- `cmd_myd585ssacy3ocvo` — **E21 GREEN + OFF/ON + 2 negatives** (4 passed)
+- `cmd_myd58nb0twn1xsnx` — R1 commit object
+- `cmd_myd58ecdj885u63k` — C3 conservation after R1 (19 passed)
+- `cmd_myd59v75z6ycagx7` — **R3 witness** (4 passed)
+- `cmd_myd5a2d3z2qskmnn` — conservation after R3 (23 passed)
+- `cmd_myd5abopy0rkhkpv` — R3 commit object
+- `cmd_myd5afypyir5zxtd` — committed-state re-verification (8 passed)
+
+## 8. Exact reopen conditions
+
+1. Implement R2: extend the compiled Elm authority (`Domain`/`Policy`/`Codec`/
+   `Main`) to return a closed typed lifecycle + explicit permitted effect,
+   regenerate the artifact with the pinned compiler and bind its bytes, then
+   make every affected receiving writer and the host Resume/restore/presentation
+   consume that typed authority with the TS conditional lifecycle decisions
+   removed — reproducing an R2 causal RED / authority-bypass negative first.
+2. Re-execute E01–E26 on the C4 subject (no inherited credit), including the
+   E01 OFF/ON re-run and the R1/R3 causal ablations.
+3. Run the Dafny model + fresh verify/audit, the 24 semantic mutants, and the
+   compiled-oracle correspondence with all adverse comparator controls.
+4. Run the host gates, register/execute the C4 native subject, obtain
+   independent acceptance and strict `CURRENT`, then seal this evidence with a
+   hash manifest and the qualifying HEAD/tree.
+
+SOURCE QUALIFICATION ONLY. `DEDICATED_TESTBED=NONE`,
+`VSIX_ARTIFACT_QUALIFICATION=NOT_EXECUTED_OPERATOR_OWNED`,
+`LIVE_QUALIFICATION=NOT_EXECUTED_OPERATOR_OWNED`, `PUSH=NONE`.
