@@ -366,34 +366,24 @@ export function buildPauseAuthorityFacts(
 			},
 		}
 	}
-	try {
-		const lookup = lookupSnapshotsForOccurrence(sessionId, expectedOccurrence)
-		if (lookup.kind === "ambiguous") return { ...base, evidence: { state: "ambiguous" } }
-		if (lookup.kind === "none") return { ...base, evidence: { state: "none" } }
-		const applied = readAppliedTerminalOutcome(lookup.snapshot)
-		if (applied === undefined) {
-			// Snapshot exists but carries no terminal record: the application is
-			// NOT established.
-			return { ...base, evidence: { state: "none" } }
-		}
-		const declared = readDeclaredDecisionFacts(lookup.snapshot)
-		const stopReason = declared.stopReason ?? applied.stopReason
-		return {
-			...base,
-			evidence: {
-				state: "unique",
-				...(applied.terminalStatus !== undefined ? { terminalStatus: applied.terminalStatus } : {}),
-				...(applied.stagnationTerminalOutcome !== undefined
-					? { terminalOutcome: applied.stagnationTerminalOutcome }
-					: {}),
-				...(declared.abortOrigin !== undefined ? { abortOrigin: declared.abortOrigin } : {}),
-				...(declared.stopAuthority !== undefined ? { stopAuthority: declared.stopAuthority } : {}),
-				...(stopReason !== undefined ? { stopReason } : {}),
-			},
-		}
-	} catch {
-		return { ...base, evidence: { state: "none" } }
-	}
+	// ACT-CLINEMM-OPD-03-C3 — I10: NO DIAGNOSTIC DERIVED APPLIED-STOP AUTHORITY.
+	//
+	// The operational applied-stop fact is the ONLY admissible evidence source on
+	// this route. When it is absent — most importantly when the strict closed
+	// decoder REJECTED the record it was given (for example a `requested`-only
+	// stop, which is not an applied stop) — the answer is a FAIL-CLOSED closed
+	// evidence state, never a reconstruction from retained diagnostic snapshots.
+	//
+	// Previously this function fell through to `lookupSnapshotsForOccurrence`
+	// (the retained DIAGNOSTIC snapshots) and rebuilt `unique` applied evidence
+	// from them. Because snapshots are retained only while diagnostic tracing is
+	// enabled, that made the LIFECYCLE DECISION depend on the diagnostic setting:
+	// the same operational input produced `blocked`/`completion_hold_dead_end`
+	// with tracing ON and `internal_execution_error`/`no_matching_applied_terminal`
+	// with tracing OFF (executed discriminator, E03). Diagnostic retention must
+	// never grant applied-stop or terminal authority, and the decision must be
+	// identical for the same operational facts with diagnostics OFF or ON.
+	return { ...base, evidence: { state: "none" } }
 }
 
 /** Exact-occurrence retention lookup, with ambiguity distinguished. */
@@ -411,34 +401,6 @@ function lookupSnapshotsForOccurrence(sessionId: string, expectedOccurrence: str
 		match = snapshot
 	}
 	return match !== undefined ? { kind: "unique", snapshot: match } : { kind: "none" }
-}
-
-/**
- * ACT-CLINEMM-OPD-02 — the DECLARED decision facts of the SAME execution
- * occurrence (the `run_abort_requested` record belonging to the snapshot's own
- * run). A request alone is never proof of application; the kernel requires the
- * terminal application facts independently. Two competing requests make the
- * declared decision ambiguous and establish nothing.
- */
-function readDeclaredDecisionFacts(snapshot: RetainedSnapshot): {
-	abortOrigin?: string
-	stopAuthority?: string
-	stopReason?: string
-} {
-	const snapshotRunId = snapshot.identity.runId
-	let found: { abortOrigin?: string; stopAuthority?: string; stopReason?: string } | undefined
-	for (const event of snapshot.events) {
-		if (event?.event !== "run_abort_requested") continue
-		if (snapshotRunId !== undefined && (event as { runId?: string }).runId !== snapshotRunId) continue
-		if (found !== undefined) return {}
-		const payload = event.payload as Record<string, unknown>
-		found = {
-			...(typeof payload.abortOrigin === "string" ? { abortOrigin: payload.abortOrigin } : {}),
-			...(typeof payload.stopAuthority === "string" ? { stopAuthority: payload.stopAuthority } : {}),
-			...(typeof payload.stopReason === "string" ? { stopReason: payload.stopReason } : {}),
-		}
-	}
-	return found ?? {}
 }
 
 /**

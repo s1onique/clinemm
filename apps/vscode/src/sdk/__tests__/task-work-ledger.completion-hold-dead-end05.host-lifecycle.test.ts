@@ -1780,37 +1780,76 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 		expect(writes.filter((w) => w.phase === "awaiting_followup")).toHaveLength(0)
 	})
 
-	// ACT-CLINEMM-OPD-03-C3 — E03 RED (REPRODUCED, NOT FIXED IN THIS SESSION).
-	//
-	// The requested-only witness was executed and genuinely FAILED against the
-	// current production behaviour:
-	//
-	//   [E03] writes: [{"phase":"terminal_non_success",
-	//     "writerId":"session-event-turn-complete-terminal-non-success",
-	//     "terminalOutcome":{"kind":"terminal_non_success",
-	//       "disposition":"blocked","cause":"completion_hold_dead_end",
-	//       "occurrence":"run_OI8qoRNU"}}]
-	//   AssertionError: requested-only must not produce the completion-dead-end
-	//     (`blocked`) disposition: expected 'blocked' not to be 'blocked'
-	//
-	// A stop whose applicationOutcome is `requested` (NOT applied) still earned
-	// the `blocked` completion-dead-end disposition, which I03 forbids: the
-	// completion dead end is established ONLY by the APPLIED terminal
-	// controlled-stop outcome.
-	//
-	// It is NOT left in the default suite as a failing test (the ACT forbids a
-	// purposely failing test there), and it is NOT papered over: the defect is
-	// recorded in the ACT evidence report and must be re-established as a
-	// red-only witness and repaired. Reopen condition: move this witness into
-	// an excluded red-only file, confirm the RED, then repair the receiving
-	// boundary so that a non-applied outcome yields no dead-end credit.
-	//
-	// CAUSE ESTABLISHED BY EXECUTED DISCRIMINATOR (this session):
-	//   diagnostics ON  -> disposition "blocked",                 cause "completion_hold_dead_end"        (dead-end credit)
-	//   diagnostics OFF -> disposition "internal_execution_error", cause "no_matching_applied_terminal"   (correct fault)
-	// The SAME operational input yields different lifecycle decisions depending
-	// on whether diagnostic tracing is enabled, so the applied-stop authority
-	// for this route is being supplied by RETAINED DIAGNOSTIC SNAPSHOTS. That
-	// is an I10 violation (a diagnostic record may never grant applied-stop,
-	// terminal or success authority) surfacing as the I03 symptom.
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — E03: a REQUESTED-ONLY stop earns NO
+	 * completion-dead-end credit (I03), and the decision does not depend on
+	 * diagnostic tracing (I10).
+	 *
+	 * The input is the runtime's OWN terminal event from the SAME real run
+	 * (same report, same blocker, same owner), with its applied-stop record
+	 * downgraded to `applicationOutcome: "requested"` — a value the strict
+	 * closed decoder REJECTS. The completion dead end is established ONLY by
+	 * the APPLIED terminal controlled-stop outcome.
+	 *
+	 * HISTORY: this witness FAILED before the repair —
+	 *   [E03] writes: [{"phase":"terminal_non_success",
+	 *     "terminalOutcome":{"kind":"terminal_non_success",
+	 *       "disposition":"blocked","cause":"completion_hold_dead_end",
+	 *       "occurrence":"run_OI8qoRNU"}}]
+	 * The discriminator established the cause: with diagnostics ON the
+	 * disposition was `blocked`/`completion_hold_dead_end`, with diagnostics
+	 * OFF `internal_execution_error`/`no_matching_applied_terminal`. The
+	 * applied-stop authority came from RETAINED DIAGNOSTIC SNAPSHOTS — an I10
+	 * violation. Repair: `buildPauseAuthorityFacts` no longer falls back to
+	 * the retained snapshots; an absent operational fact is a FAIL-CLOSED
+	 * closed evidence state.
+	 *
+	 * EVIDENCE CLASS: SYNTHETIC_REAL_PRODUCTION_SEAM.
+	 */
+	it("OPD-03 C3 E03 — a REQUESTED-ONLY stop earns no completion-dead-end credit", async () => {
+		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
+
+		const E03_SESSION = "SESSION-C3-E03"
+		const outcome = await driveRealRuntime(E03_SESSION, true)
+		expect(outcome.status).toBe("aborted")
+
+		// The ADVERSARIAL input: the runtime's own terminal event, with the
+		// applied-stop record downgraded from `applied` to `requested`.
+		const requestedOnly = JSON.parse(
+			JSON.stringify(outcome.runtimeEvents, (_k: string, v: unknown) => {
+				if (v !== null && typeof v === "object" && "appliedStop" in (v as Record<string, unknown>)) {
+					const holder = v as Record<string, unknown>
+					const appliedStop = holder.appliedStop
+					if (appliedStop !== null && typeof appliedStop === "object") {
+						return { ...holder, appliedStop: { ...(appliedStop as object), applicationOutcome: "requested" } }
+					}
+				}
+				return v
+			}),
+		) as AgentRuntimeEvent[]
+
+		const h = makeHarness(E03_SESSION)
+		const delivered = await deliverRuntimeEvents(h, requestedOnly, h.activeSessionId)
+		expect(delivered.terminalReason).toBe("aborted")
+
+		const writes = h.phaseWrites()
+		// eslint-disable-next-line no-console
+		console.log("[E03] writes:", JSON.stringify(writes), "final phase:", h.tracker.currentPhase)
+		const serialized = JSON.stringify(writes)
+
+		// I03 — a `requested` (NOT applied) stop must NEVER earn the
+		// completion-dead-end credit.
+		expect(serialized).not.toContain('"disposition":"blocked"')
+		expect(serialized).not.toContain("completion_hold_dead_end")
+
+		// The honest fail-closed outcome: the applied stop is NOT established,
+		// so the decision is an internal execution error, not a dead end and
+		// not a success.
+		expect(serialized).toContain("internal_execution_error")
+		expect(serialized).toContain("no_matching_applied_terminal")
+
+		// No false success, no invented actionable Resume.
+		expect(writes.filter((w) => w.phase === "completed")).toHaveLength(0)
+		expect(writes.filter((w) => w.phase === "resumable")).toHaveLength(0)
+	})
 })
