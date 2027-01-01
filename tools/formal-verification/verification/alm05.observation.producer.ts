@@ -17,14 +17,26 @@ const ELM_DOMAIN = "apps/vscode/elm/learn-decision-authority/src/Domain.elm"
 const TS_TOOLS = "sdk/packages/shared/src/llms/tools.ts"
 
 /** The REAL witnesses that emit observation rows (module-correct cwd below). */
-const WITNESS_ROSTER: readonly { readonly id: string; readonly cwd: string; readonly file: string }[] = [
-	{ id: "alm05c6.q02-q16-controls", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c6.q02-q16-controls.test.ts" },
-	{ id: "alm05c6.q01-real-host-decision", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c6.q01-real-host-decision.test.ts" },
-	{ id: "alm05c6.q04-executed-untrusted-envelope", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c6.q04-executed-untrusted-envelope.test.ts" },
-	{ id: "alm05c6.q05-q13-authority-freshness", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c6.q05-q13-authority-freshness.test.ts" },
-	{ id: "alm05c7.q07-q11-recovery-controlplane", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c7.q07-q11-recovery-controlplane.test.ts" },
-	{ id: "alm05c8.q-remaining-receiving", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c8.q-remaining-receiving.test.ts" },
-	{ id: "alm05c5.q15-full-composition", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c5.q15-full-composition.test.ts" },
+const WITNESS_ROSTER: readonly {
+	readonly id: string
+	readonly cwd: string
+	readonly file: string
+	readonly mode: "test" | "script"
+}[] = [
+	{ id: "alm05c6.q02-q16-controls", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c6.q02-q16-controls.test.ts", mode: "test" },
+	{ id: "alm05c6.q01-real-host-decision", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c6.q01-real-host-decision.test.ts", mode: "test" },
+	{ id: "alm05c6.q04-executed-untrusted-envelope", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c6.q04-executed-untrusted-envelope.test.ts", mode: "test" },
+	{ id: "alm05c6.q05-q13-authority-freshness", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c6.q05-q13-authority-freshness.test.ts", mode: "test" },
+	{ id: "alm05c7.q07-q11-recovery-controlplane", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c7.q07-q11-recovery-controlplane.test.ts", mode: "test" },
+	{ id: "alm05c8.q-remaining-receiving", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c8.q-remaining-receiving.test.ts", mode: "test" },
+	{ id: "alm05c5.q15-full-composition", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c5.q15-full-composition.test.ts", mode: "test" },
+	// T arm — the real CONSERVATION producer (ALM-03/ALM-04 rosters + frozen corpus).
+	{
+		id: "alm05.t-conservation",
+		cwd: ".",
+		file: "tools/formal-verification/status/alm05.correspondence.conservation.ts",
+		mode: "script",
+	},
 ]
 
 function sha256(text: string): string {
@@ -102,7 +114,11 @@ async function main(): Promise<number> {
 			ALM05_OBSERVATION_WITNESS_ID: witness.id,
 		}
 		// module-correct cwd: the witnesses resolve "@/..." inside apps/vscode.
-		const child = spawnSync(process.execPath, ["test", "--preload", preload, witness.file], {
+		// A "script" child is executed DIRECTLY (the T conservation producer binds
+		// itself from the producer env) — `bun --preload X run Y` is NOT a valid
+		// form and silently exited 0 while only listing package scripts.
+		const scriptArgs = witness.mode === "test" ? ["test", "--preload", preload, witness.file] : [witness.file]
+		const child = spawnSync(process.execPath, scriptArgs, {
 			cwd: join(repoRoot, witness.cwd),
 			encoding: "utf8",
 			maxBuffer: 64 * 1024 * 1024,

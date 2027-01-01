@@ -79,14 +79,35 @@ binding) → exit 1.
 Stale source digest, foreign/missing/duplicate row and altered fields are
 covered by the incumbent provenance/validator controls (unchanged, still GREEN).
 
-## 6. Honest gap (why this item is not attested)
+## 6. T arm added (conservation producer)
 
-- The producer roster contains the seven REAL **R-arm** witnesses only. The **E**
-  arm (`E:Q05`, Elm-vocabulary + real runtime projection) and the **T**
-  conservation arm have NO producer at all yet: they are the `c10-e-q05` and
-  `c10-replay-conservation` W2 items, and neither arm emits observations today.
-  Consequently 17 of 36 cells are observed and E/T remain `capture_insufficient`
-  by the frozen manifest.
+The roster now also runs the REAL T conservation producer
+(`tools/formal-verification/status/alm05.correspondence.conservation.ts`) as a
+DIRECT script child. That producer was bound to the emitter so its row carries
+the producer provenance instead of an unattributed row:
+
+- `observations.jsonl` → **18 rows** (`w1/probe-producer-root4`, run
+  `w1d-producer-probe4`, `complete:true`, `observationsSha256 c84b426e…99d`)
+- the T row: `{"arm":"T","key":"Q17","facts":{"alm03Tests":"83","alm04Tests":"30","corpusUnchanged":"true"},"provenance":{"sourceDigest":"88de5f75…2846","runId":"w1d-producer-probe4","witnessId":"alm05.t-conservation","occurrence":"T:Q17"}}`
+  — the counts come from the ACTUAL ALM-03/ALM-04 vitest rosters and the frozen
+  corpus digest, and the provenance comes from the runner's binding.
+
+**Silent no-op caught and fixed:** `bun --preload <p> run <script>` is NOT a
+valid form — it exited 0 while only listing package scripts, so the first T
+attempt appended nothing and the run still reported 17 rows. The script child is
+now executed directly (`bun <file>`), and the producer's `observationRowCount`
+plus the per-row `arm:key` inspection are what exposed the missing row — an exit
+0 alone was NOT accepted as production.
+
+## 7. Honest gap (why this item is not attested)
+
+- The producer roster now covers the **R** arm (7 real witnesses, 17 rows) and
+  the **T** arm (1 conservation row) = 18 of 36 cells observed. The **E** arm
+  (`E:Q05`, exact 11 Elm refusal tags vs the TS closed vocabulary plus the real
+  closed runtime projection) still has **no producer at all** — it is the
+  `c10-e-q05` W2 item and emits no observation today, so `E:Q05` (and the six
+  remaining R capture-insufficient cells) stay `capture_insufficient` under the
+  frozen manifest.
 - The `unsupported cell` and `global rejection` controls are exercised by the
   incumbent provenance/validator suites and the W0 probe rather than by the new
   producer suite.

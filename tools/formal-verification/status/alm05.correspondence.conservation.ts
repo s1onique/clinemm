@@ -20,6 +20,10 @@
 import { execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { appendFileSync, readFileSync } from "node:fs"
+import {
+	bindAlm05ObservationContext,
+	emitAlm05Observation,
+} from "../../../apps/vscode/src/sdk/__tests__/alm05.observations.emitter"
 
 const CORPUS =
 	".factory/evidence/ACT-CLINEMM-AA-05-34-TASK-ADMISSION-AND-PREREQUISITE-FRICTION-REDUCTION-01/w0/workload-ledger.json"
@@ -88,6 +92,26 @@ function main(): number {
 			corpusDigest,
 		},
 	}
+	// C10/W1d — the T observation carries the PRODUCER PROVENANCE the runner
+	// installed (frozen subject digest, run identity, witness identity), so the
+	// joined run can bind it instead of accepting an unattributed row.
+	const sourceDigest = process.env.ALM05_OBSERVATION_SOURCE_DIGEST
+	const runId = process.env.ALM05_OBSERVATION_RUN_ID
+	const witnessId = process.env.ALM05_OBSERVATION_WITNESS_ID
+	if (sourceDigest !== undefined && runId !== undefined && witnessId !== undefined) {
+		bindAlm05ObservationContext({ sourceDigest, runId, witnessId })
+		emitAlm05Observation({
+			arm: "T",
+			key: "Q17",
+			facts: observation.facts,
+			metadata: observation.metadata,
+		})
+		process.stdout.write(`${JSON.stringify(observation)}\n`)
+		return 0
+	}
+	// No producer binding installed: emit the unbound row exactly as before so an
+	// ordinary standalone run keeps its historical shape (and the collector
+	// refuses it for missing provenance — fail closed, never invented).
 	appendFileSync(out, `${JSON.stringify(observation)}\n`, "utf8")
 	process.stdout.write(`${JSON.stringify(observation)}\n`)
 	return 0
