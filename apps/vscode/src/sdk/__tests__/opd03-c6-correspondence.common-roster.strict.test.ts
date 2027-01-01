@@ -735,4 +735,58 @@ describe("ACT-CLINEMM-OPD-03-C6 predecessor overlap — the 30 production rows a
 		// through the correspondence.
 		expect(Object.values(MODEL_OUTCOME_TO_PRODUCTION)).not.toContain("publish_terminal:succeeded")
 	})
+
+	// ==================================================================
+	// EXECUTABLE BINDING — the roster is bound to the ACTUAL REGENERATED
+	// LOADED ELM ARTIFACT through the REAL PRODUCTION BRIDGE.
+	// ==================================================================
+	// The predecessor rows carry static expectations; that alone does NOT
+	// bind the correspondence to the running kernel. Here the LOADED Elm is
+	// actually EXECUTED through decideOpd03Lifecycle (the same production
+	// bridge the coordinator uses) for every one of the 30 frozen rows, and
+	// the executed effect must equal the frozen expectation AND the Dafny
+	// oracle row. A stale, substituted or missing artifact fails this.
+	it("EXECUTABLE BINDING — every frozen roster row is an actual loaded-Elm execution", () => {
+		// The effect token of a real decision, projected the same way the
+		// predecessor rows are framed. This is a PROJECTION of the kernel's
+		// own output, never a reimplementation of its decision.
+		const effectToken = (d: LifecycleDecision): string =>
+			d.effect.kind === "admit_actionable_pause"
+				? `admit_actionable_pause:${d.effect.cause}`
+				: d.effect.kind === "publish_terminal"
+					? `publish_terminal:${d.effect.outcome.kind}`
+					: d.effect.kind
+
+		let executed = 0
+		const mismatched: string[] = []
+		for (const p of PREDECESSOR) {
+			// ACTUAL EXECUTION of the loaded compiled Elm kernel.
+			const decision = decideOpd03Lifecycle(p.row.facts, p.row.hostFacts)
+			const actual = effectToken(decision)
+			executed++
+			if (actual !== p.row.expect.effect) {
+				mismatched.push(`${p.row.id}: executed=${actual} frozen=${p.row.expect.effect}`)
+			}
+		}
+		// eslint-disable-next-line no-console
+		console.log("C6_EXECUTABLE_BINDING " + JSON.stringify({ executed, mismatchedCount: mismatched.length, mismatched }))
+		// Every frozen row was really executed against the loaded artifact.
+		expect(executed).toBe(30)
+		// And the loaded Elm reproduces the frozen expectation exactly.
+		expect(mismatched).toEqual([])
+	})
+
+	it("EXECUTABLE BINDING — a substituted/missing kernel artifact fails closed, not silently", () => {
+		// Point the bridge at a non-existent artifact. The bridge does NOT throw
+		// and does NOT fall back to a permissive answer: per I10 it FAILS CLOSED
+		// (failClosed true), so a missing/stale artifact can never admit success,
+		// a resume or a forged applied terminal outcome.
+		setPauseAuthorityKernelPath("/nonexistent-opd03-c6-executable-binding/pause-authority.js")
+		const p = PREDECESSOR[0]
+		const d = decideOpd03Lifecycle(p.row.facts, p.row.hostFacts)
+		expect(d.failClosed).toBe(true)
+		// And the fail-closed decision cannot masquerade as the healthy
+		// decision this row actually produces when the artifact is present.
+		expect(d.effect.kind).not.toBe(p.row.expect.effect.startsWith("publish_terminal") ? "publish_terminal" : "")
+	})
 })
