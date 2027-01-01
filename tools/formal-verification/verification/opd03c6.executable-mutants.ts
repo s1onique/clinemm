@@ -42,14 +42,13 @@ interface ExecMutant {
 const MUTANTS: readonly ExecMutant[] = [
 	{
 		id: "M24",
-		property: "I11: a PublicationIdentityMismatch diagnosis fault must NOT be reported as an operator-interruption cause",
-		file: "apps/vscode/elm/pause-authority/src/Policy.elm",
+		property: "I11: a decoded INTEGRITY FAULT must never leak as a CAUSE (operator-interruption pause reason) or an operator action",
+		file: "apps/vscode/src/sdk/pause-authority-elm.ts",
 		find: "",
-		replace: '            "operator_interruption"',
-		line: 415,
-		expectLine: '            "publication_identity_mismatch"',
+		replace: '\t\treturn { kind: "caused", cause: "operator_interruption" }',
+		line: 223,
+		expectLine: '\t\treturn { kind: "integrity_fault", fault: d.fault }',
 		witness: "src/sdk/__tests__/opd03-c3-e20.integrity-fault-admission.test.ts",
-		rebuild: "apps/vscode/elm/pause-authority/scripts/build-elm.sh",
 	},
 	{
 		id: "M22",
