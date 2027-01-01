@@ -405,6 +405,64 @@ This establishes independently that:
   TS branch — is what selects the outcome;
 - C: fail-closed durable-budget handling is the load-bearing edge of R3.
 
+## 9. HOST GATES ON THE REPAIRED SUBJECT (executed observations)
+
+| Gate | Command | Verdict |
+| --- | --- | --- |
+| Elm kernel policy | `cd apps/vscode && bun run check:elm-policy-kernels` | **PASS** — `Elm policy kernels: OK (8 kernels present and hash-verified)`; `pause-authority artifact_sha256=ee174424871667b31d777bb4a49182353945ead5156c176a0e69a91a1d045921` |
+| Repository hygiene | `bun run verify:repository-hygiene` | **PASS** — `32771 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths` |
+| Turn-phase contract | `bun run verify:turn-phase-contract` | **PASS** — exit 0, `eligible claims: 14; executable (PASS): 14; failed: 0; gaps: 0` |
+| Lifecycle-transition contract | `bun run verify:lifecycle-transition-contract` | **PASS** — exit 0, `4 transitions, Mermaid synchronized` |
+| Completion-presentation contract | `bun run verify:completion-presentation-contract` | **PASS** — exit 0, `eligible claims: 7; executable (PASS): 7; failed: 0; gaps: 0` |
+| Extension typecheck | `cd apps/vscode && bun run check-types` | **6 real errors found by C4, FIXED, then clean** (below) |
+
+### 9.1 `check-types` findings — found, fixed, re-verified
+
+The gate surfaced six genuine type errors in the C4 work (they were NOT accepted
+as residue):
+
+1–3. the three C4 witnesses typed `terminalOutcome` with a loose local shape
+    (`{ disposition?: string; cause?: string }` / `{ kind: string; … }`) instead
+    of the real closed `TerminalOutcome` from `@shared/ExtensionMessage`;
+4.   `sdk-session-event-coordinator.ts` passed `lifecycleSessionId`
+    (`string | undefined`) to `enqueueCompletionContinuationIfHeld(sessionId: string, …)`
+    on the Elm `hold_finalization` effect;
+5.   the same on the straggler writer (`stragglerSessionId`);
+6.   the durable budget envelope `{ v: 2, retained, retiredCount }` was written
+    through the legacy `string[]`-declared storage key.
+
+Fix (commit `f697fb6ea2a30f8e0dff4cab356a1cf20b35ee8b`):
+- the witnesses now use the real `TerminalOutcome` type;
+- both `hold_finalization` dispatches are explicitly guarded on the owner session
+  being established (a missing owner can never dispatch a continuation);
+- the durable envelope write is deliberately explicit. The DECLARED storage-key
+  type stays the legacy v1 `string[]` on purpose: the persisted proto schema is
+  inferred from that declaration (`scripts/generate-state-proto.mjs`) and this
+  ACT must not change the storage schema. The reader
+  (`readReconciliationBudget`) admits BOTH shapes strictly and fails closed on
+  anything else.
+
+Re-run after the fix: `bun run check-types` → no `error TS` lines; `opd03`
+→ 11 files / 59 tests passed.
+
+## 10. WHAT IS NOT DELIVERED (honest limitations)
+
+Still NOT EXECUTED on this subject, and therefore NOT claimed:
+
+- the frozen E01–E26 roster re-execution (the OPD-03 suites total 59 passing
+  tests; that is NOT 26/26 E IDs);
+- the Dafny model (`verify` + `audit` over the transitive include closure);
+- the 24 mandatory semantic mutants M01–M24;
+- the compiled-oracle ↔ Dafny correspondence roster and its adverse controls;
+- C4 native qualification-subject registration, selected campaign execution,
+  independent acceptance and strict `CURRENT`;
+- the two C3 unresolved attribution rows `opd01c3c5` / `opd01c4c1`.
+
+Consequently the disposition below is D2 with REPAIR=DELIVERED for R1/R2/R3
+(production repair + causal RED/GREEN + ablations + conservation) and the
+formal/native obligations NOT_EXECUTED.
+
+
 
 
 
