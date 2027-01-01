@@ -1,0 +1,19 @@
+bun test v1.4.4 (38afee6c8)
+
+src/sdk/__tests__/alm05c11.w2g.replay-conservation.witness.test.ts:
+(node:88520) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+W2G OUT-OF-ORDER {"afterTerminal":1,"afterLatePartial":2}
+✓ ACT-CLINEMM-ALM-05-C11 (W2g) / replay conservation at the real receiving owner > A. OUT-OF-ORDER: a terminal arriving BEFORE any partial commits ONE row, and a LATE partial is measured [4.14ms]
+✓ ACT-CLINEMM-ALM-05-C11 (W2g) / replay conservation at the real receiving owner > A2. CONTROL: ordered partial -> terminal keeps ONE row (incumbent lifecycle invariant) [0.21ms]
+W2G BACKGROUND {"afterBackgrounded":1,"afterCompletion":1,"afterNew":2}
+✓ ACT-CLINEMM-ALM-05-C11 (W2g) / replay conservation at the real receiving owner > B. BACKGROUND COMPLETION: backgrounded envelope -> later same-id completion is measured; new occurrence commits [0.24ms]
+W2G PUBLICATION {"afterTerminal":1,"deliveredRows":2}
+✓ ACT-CLINEMM-ALM-05-C11 (W2g) / replay conservation at the real receiving owner > C. PUBLICATION FAILURE/RECOVERY: a throwing listener neither loses the row nor admits a second [0.28ms]
+W2G RECONNECT {"firstOwnerRows":1,"secondOwnerRows":1}
+✓ ACT-CLINEMM-ALM-05-C11 (W2g) / replay conservation at the real receiving owner > D. RECONNECT: a FRESH receiving owner re-receiving the same trusted terminal is MEASURED [0.20ms]
+
+ 5 pass
+ 0 fail
+ 26 expect() calls
+Ran 5 tests across 1 file. [2.50s]

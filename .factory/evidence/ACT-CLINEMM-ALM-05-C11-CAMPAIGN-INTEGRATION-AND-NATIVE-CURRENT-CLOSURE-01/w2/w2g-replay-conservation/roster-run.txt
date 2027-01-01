@@ -1,0 +1,72 @@
+bun test v1.4.4 (38afee6c8)
+
+src/sdk/__tests__/alm05c8.q-remaining-receiving.test.ts:
+(node:88854) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+Q06 COMMAND-ARRAY (mixed) {"executorCalls":0,"disposition":"rejected_before_execution","policyRefusalReason":"authority_not_established"}
+✓ ACT-CLINEMM-ALM-05-C8 (W3a) / remaining Q arms > Q06 COMMAND-ARRAY: a refused entry refuses the WHOLE occurrence before any dispatch [75.43ms]
+Q06 COMMAND-ARRAY (admitted) {"executorCalls":1,"disposition":"executed"}
+✓ ACT-CLINEMM-ALM-05-C8 (W3a) / remaining Q arms > Q06 COMMAND-ARRAY positive: an all-admitted array executes the occurrence once [8.62ms]
+✓ ACT-CLINEMM-ALM-05-C8 (W3a) / remaining Q arms > Q06b/Q06c APPLICABILITY: absence of a dispatch disposition is opaque — never synthesized [1.65ms]
+✓ ACT-CLINEMM-ALM-05-C8 (W3a) / remaining Q arms > Q12/Q14: the typed refusal carries the closed actor-neutral owner/blocker directive [0.13ms]
+
+src/sdk/__tests__/alm05c8.q08-replay-idempotence.test.ts:
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+✓ ACT-CLINEMM-ALM-05-C8 (R1) / Q08 replay idempotence at the real receiving owner > INVARIANT: same-occurrence terminal re-delivery does NOT commit a second command row [18.63ms]
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+✓ ACT-CLINEMM-ALM-05-C8 (R1) / Q08 replay idempotence at the real receiving owner > CONTROL (new occurrence): a DIFFERENT toolCallId commits its own row [16.41ms]
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+✓ ACT-CLINEMM-ALM-05-C8 (R1) / Q08 replay idempotence at the real receiving owner > CONTROL (identical text, distinct occurrences): NOT collapsed [15.73ms]
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+✓ ACT-CLINEMM-ALM-05-C8 (R1) / Q08 replay idempotence at the real receiving owner > CONTROL (lifecycle): partial -> terminal replaces in place — ONE row [7.96ms]
+
+src/sdk/__tests__/alm05c9.q08-replay-lifecycle.test.ts:
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+✓ ACT-CLINEMM-ALM-05-C9 (W3) / Q08 terminal-replay LIFECYCLE scope > INVARIANT: the owner marks the REAL occurrence during translation and the guard holds for an immediate replay [9.52ms]
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+✓ ACT-CLINEMM-ALM-05-C9 (W3) / Q08 terminal-replay LIFECYCLE scope > DELAYED within the same iteration: replay after intervening committed rows stays idempotent [8.05ms]
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+✓ ACT-CLINEMM-ALM-05-C9 (W3) / Q08 terminal-replay LIFECYCLE scope > MEASURED SCOPE: the per-iteration reset() clears the settlement memory, so a replay afterwards is NOT recognised [8.06ms]
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+✓ ACT-CLINEMM-ALM-05-C9 (W3) / Q08 terminal-replay LIFECYCLE scope > MEASURED SCOPE: clearTurnOutcome() at a turn boundary clears the settlement memory [7.59ms]
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+✓ ACT-CLINEMM-ALM-05-C9 (W3) / Q08 terminal-replay LIFECYCLE scope > LEGITIMATE CONTROL: a genuinely NEW occurrence (distinct real toolCallId) commits its OWN row [14.69ms]
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+✓ ACT-CLINEMM-ALM-05-C9 (W3) / Q08 terminal-replay LIFECYCLE scope > LEGITIMATE CONTROL: the SAME toolCallId delivered into a NEW owner scope commits its own row there [8.35ms]
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+✓ ACT-CLINEMM-ALM-05-C9 (W3) / Q08 terminal-replay LIFECYCLE scope > UPSTREAM CARDINALITY: one producer terminal event, one approval callback, zero executor starts [7.61ms]
+
+src/sdk/__tests__/alm05c7.q08-terminal-replay-receiving.test.ts:
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+✓ ACT-CLINEMM-ALM-05-C7 (W1) / Q08 terminal delivery replay at the real consumer > POSITIVE: ONE delivery of the real emitted terminal commits exactly ONE command row [10.84ms]
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+Q08 RECEIVING REPLAY {"afterFirstCommandRows":1,"afterSecondCommandRows":1,"distinctCommandTs":1,"executorStarted":0,"approvalCallbacks":1,"toolFinishedEmitted":1}
+✓ ACT-CLINEMM-ALM-05-C7 (W1) / Q08 terminal delivery replay at the real consumer > MEASURE: the SAME terminal message delivered TWICE through the real receiving path [7.95ms]
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+✓ ACT-CLINEMM-ALM-05-C7 (W1) / Q08 terminal delivery replay at the real consumer > CONTROL (legitimate new occurrence): a DIFFERENT toolCallId commits its own row [14.78ms]
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+✓ ACT-CLINEMM-ALM-05-C7 (W1) / Q08 terminal delivery replay at the real consumer > CONTROL (lifecycle): content_start then terminal replaces in place — ONE row [7.46ms]
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+✓ ACT-CLINEMM-ALM-05-C7 (W1) / Q08 terminal delivery replay at the real consumer > Q09 APPLICABILITY: the receiving path promotes NO unproven equivalence/identity [15.21ms]
+
+src/sdk/__tests__/alm05c11.w2g.replay-conservation.witness.test.ts:
+W2G OUT-OF-ORDER {"afterTerminal":1,"afterLatePartial":2}
+✓ ACT-CLINEMM-ALM-05-C11 (W2g) / replay conservation at the real receiving owner > A. OUT-OF-ORDER: a terminal arriving BEFORE any partial commits ONE row, and a LATE partial is measured [0.44ms]
+✓ ACT-CLINEMM-ALM-05-C11 (W2g) / replay conservation at the real receiving owner > A2. CONTROL: ordered partial -> terminal keeps ONE row (incumbent lifecycle invariant) [0.13ms]
+W2G BACKGROUND {"afterBackgrounded":1,"afterCompletion":1,"afterNew":2}
+✓ ACT-CLINEMM-ALM-05-C11 (W2g) / replay conservation at the real receiving owner > B. BACKGROUND COMPLETION: backgrounded envelope -> later same-id completion is measured; new occurrence commits [0.23ms]
+W2G PUBLICATION {"afterTerminal":1,"deliveredRows":2}
+✓ ACT-CLINEMM-ALM-05-C11 (W2g) / replay conservation at the real receiving owner > C. PUBLICATION FAILURE/RECOVERY: a throwing listener neither loses the row nor admits a second [0.31ms]
+W2G RECONNECT {"firstOwnerRows":1,"secondOwnerRows":1}
+✓ ACT-CLINEMM-ALM-05-C11 (W2g) / replay conservation at the real receiving owner > D. RECONNECT: a FRESH receiving owner re-receiving the same trusted terminal is MEASURED [0.20ms]
+
+ 25 pass
+ 0 fail
+ 110 expect() calls
+Ran 25 tests across 5 files. [3.31s]
