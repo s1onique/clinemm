@@ -37,6 +37,16 @@ interface ExecMutant {
 
 const MUTANTS: readonly ExecMutant[] = [
 	{
+		id: "M15",
+		property: "I02/I04: a terminal NON-SUCCESS must never be published through the success route",
+		file: COORD,
+		find: "",
+		replace: '\t\t\t\t\t\t\t"completed",',
+		line: 1740,
+		expectLine: '\t\t\t\t\t\t\t"terminal_non_success",',
+		witness: "src/sdk/__tests__/opd03-c4-e18-e22.effects-and-fencing.test.ts",
+	},
+	{
 		id: "M14",
 		property: "I07/I12: the host must REJECT a same-occurrence Resume on a restored terminal non-success before any launch",
 		file: "apps/vscode/src/sdk/sdk-task-start-coordinator.ts",
