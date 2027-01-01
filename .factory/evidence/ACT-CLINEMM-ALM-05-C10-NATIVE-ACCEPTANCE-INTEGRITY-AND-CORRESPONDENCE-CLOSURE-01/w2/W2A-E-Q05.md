@@ -52,16 +52,50 @@ comparison discriminates a deleted, extra and changed tag. The runtime side
 calls the production helpers, so the observed admissibility / result /
 execution / presentation values come from the real implementation.
 
-## 4. Residual (why this item is not attested)
+## 4. D relation comparison (executed)
 
-1. **Relation kind not re-declared.** `ALM05_CELL_RELATIONS["E:Q05"]` is still
-   `capture_insufficient`; the frozen declaration must be refined (with the
-   original proposition maintained and structural/semantic distinguished) once
-   the comparison below is explicit. Several incumbent content/receipt tests
-   assert exactly seven capture-insufficient cells and must be updated
-   deliberately with it.
-2. **D-oracle row comparison not explicit.** The witness compares the runtime
-   fields to the closed contract constants; it does not yet read the actual
-   `Q05_unknown_reason` D oracle row and compare the admissibility / result /
-   execution / presentation fields against that row's fields.
+The witness reads the ACTUAL `Q05_unknown_reason` D oracle row from the frozen
+oracle stdout and compares the runtime projection fields to its columns:
+
+```
+Q05_unknown_reason  UNKNOWN  not_admitted  not_started  unknown  no_retry  no_ask  no_card  no_escalate  alt_eligible  work_eligible  no_blocker  unknown
+```
+
+- admissibility: D column `not_admitted` <-> `isHostPolicyRefusalReason("unknown_reason") === false`
+- no_retry / no_ask / no_card / no_escalate <-> the closed recovery directive
+  `authorized_alternative_or_report_blocker`, which contains neither "retry"
+  nor "ask" (asserted, not assumed)
+
+Result: `8 pass / 0 fail, 45 expect() calls`.
+
+## 5. Relation-kind re-declaration ATTEMPTED and REVERTED (why)
+
+`ALM05_CELL_RELATIONS["E:Q05"]` was changed from `capture_insufficient` to
+`semantic_equality` and the ALM-05 suites were run. Four incumbent controls
+failed (`alm05.correspondence.validator.test.ts` x2,
+`alm05.correspondence.provenance.test.ts` x2) because they assert the
+capture-insufficient set and the comparable count 29.
+
+Root cause (not just a stale assertion): the E ROW emitted by
+`collectAlm05ECorrespondence` carries ONLY `{ vocabularyEqual, elmTagCount }`.
+Re-declaring the relation would therefore let the cell be accepted on
+**vocabulary equality alone** — which the ACT states is explicitly
+insufficient. The declaration was reverted to `capture_insufficient` and the
+manifest comment now records exactly what was executed and what the
+re-declaration requires.
+
+After the revert: `53 pass / 0 fail, 192 expect() calls` across validator +
+provenance + the new E:Q05 witness.
+
+## 6. Residual (recorded explicitly)
+
+1. **Relation re-declaration requires E-row facts.** The E row must carry the
+   runtime-projection comparison (e.g. admission result, execution disposition,
+   result class, presentation/recovery, and agreement with the D row) before
+   `E:Q05` can move off `capture_insufficient`; `ALM05_CORRESPONDENCE_KEYS`
+   expected facts and the four capture-insufficient/comparable assertions must
+   be updated with it.
+2. **Explicit relation kind recorded:** `E:Q05` remains
+   `capture_insufficient` (manifest.ts:561) with the executed-witness and
+   re-declaration prerequisites documented inline.
 3. No production, model, oracle, corpus or Elm byte was changed.

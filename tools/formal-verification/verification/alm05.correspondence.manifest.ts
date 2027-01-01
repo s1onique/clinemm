@@ -546,6 +546,18 @@ export const ALM05_CELL_RELATIONS: Readonly<Record<string, Alm05RelationKind>> =
 	// exact corresponding input and comparing the mapped fields with D
 	// independently. That projection relation does not exist yet, so the cell is
 	// capture-insufficient rather than a satisfied E equality.
+	//
+	// C10/W2a (c10-e-q05): the executed witness
+	// tools/formal-verification/status/alm05c10.e-q05.witness.test.ts (8 tests)
+	// now establishes BOTH halves — the 11-tag Elm-vs-TS comparison with
+	// deleted/extra/changed controls AND the real closed runtime helpers
+	// (isHostPolicyRefusalReason / createPolicyRefusal / decodePolicyRefusal)
+	// compared field-by-field against the actual Q05_unknown_reason D oracle row.
+	// The relation is nevertheless LEFT capture-insufficient: the E ROW emitted
+	// by collectAlm05ECorrespondence still carries only { vocabularyEqual,
+	// elmTagCount }, so re-declaring the relation would let the cell be accepted
+	// on vocabulary equality alone — which is explicitly insufficient. The
+	// re-declaration requires the E row facts to carry the projection comparison.
 	"E:Q05": "capture_insufficient",
 	// ---- R arm: real receiving observations (21) ---------------------------
 	"R:Q01": "semantic_equality",
