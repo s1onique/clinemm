@@ -497,17 +497,19 @@ fact. OPD-03 grew 11→16 files and 59→66 tests, all passing.
 | `opd03-c4-e24.duplicate-recovery-event.test.ts` | 1 | **E24** (duplicate subcase) | `readsAfterFirst: 1, readsAfterDuplicates: 1` — a duplicate recovery/terminal event spends NO second allowance; 1 report; no resurrection |
 | `opd03-c4-e23.retained-vs-unavailable.test.ts` | 1 | **E23** | census `retained:["finalizing"] (1 dispatch) / unavailable:["terminal_non_success"] (0) / foreign:["terminal_non_success"] (0)` — three distinct outcomes from ONE owner-scoped host fact |
 | `opd03-c4-e07.pending-drain-then-release.test.ts` | 1 | **E07** | while the OWNED result is retained: `["finalizing"]` + exactly 1 authorized dispatch (no premature terminal); after the release: `["finalizing","terminal_non_success"]`, bound to the accepted occurrence, still exactly 1 dispatch, 0 resumable, 0 completed |
+| `opd03-c4-e08.ordinary-success.test.ts` | 1 | **E08** (conservation control) | an ordinary fully authorized success (committed report, NO applied stop, incumbent completion authority allowing) publishes `[{phase:"completed"}]` EXACTLY ONCE, with 0 `terminal_non_success`, 0 `resumable` and NO C4 completion envelope |
 
-Nine mandatory rows were therefore executed after the initial inventory
-(OPD-03: 11→18 files, 59→68 tests, all passing).
+Ten mandatory rows were therefore executed after the initial inventory
+(OPD-03: 11→19 files, 59→69 tests, all passing).
 
 Rows still with NO witness on the C4 subject and therefore **NOT_EXECUTED**:
-**E08, E11, E19, E25** (4 rows — ordinary success publication through the
-completion-authority gate; the rendered header/report/action panel; the
+**E11, E19, E25** (3 rows — the rendered header/report/action panel; the
 retained-receipt Path C consumption with ordered finalization; and the
-host-Resume plus rendered recovery/finalization activity status).
-Predecessor C3 evidence for E01/E03/E09/E10/E19 is preserved in the sealed C3
-report but grants NO C4 row credit.
+host-Resume plus rendered recovery/finalization activity status). All three
+need seams outside the coordinator-only harness (a rendered React surface and
+the real receipt/`command_status` consumption path). Predecessor C3 evidence for
+E01/E03/E09/E10/E19 is preserved in the sealed C3 report but grants NO C4 row
+credit.
 
 ### 10.3 Honest observation recorded by the E07 release half
 
