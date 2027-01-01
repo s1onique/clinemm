@@ -495,3 +495,80 @@ test("C9-2.2-NEG-F an OCCUPIED destination is never clobbered", () => {
 	const drive = drivePreflight({ preexistingDestination: true });
 	expectNoPublication(drive, "occupied destination");
 }, 120_000);
+
+// ============================================================================
+// ACT-CLINEMM-CTX-01-C10 (R02) — the MANDATORY green executable baseline is
+// itself evidence: a candidate whose segment baseline is ABSENT, MUTATED or
+// RED must never be accepted, and a plan belonging to the SEALED C9 root must
+// never be admitted as fresh C10 evidence.
+// ============================================================================
+
+/** Rewrite one segment manifest JSON in the fixture bytes only. */
+function editManifest(
+	files: Map<string, string>,
+	segmentId: string,
+	edit: (m: Record<string, unknown>) => void,
+): void {
+	const key = [...files.keys()].find((k) =>
+		k.endsWith(`segments/${segmentId}/attempt-1/manifest.json`),
+	);
+	expect(key).toBeDefined();
+	const doc = JSON.parse(files.get(key as string) as string) as Record<string, unknown>;
+	edit(doc);
+	files.set(key as string, `${JSON.stringify(doc, null, 2)}\n`);
+}
+
+test("C10-2.2-NEG-G an ABSENT executable baseline refuses the candidate", () => {
+	const drive = drivePreflight({
+		files: (files) => {
+			for (const seg of ["seg-01", "seg-02", "seg-03", "seg-04", "seg-05"]) {
+				editManifest(files, seg, (m) => {
+					delete m.baseline;
+				});
+			}
+		},
+	});
+	expectNoPublication(drive, "absent executable baseline");
+}, 120_000);
+
+test("C10-2.2-NEG-H a MUTATED baseline artifact refuses the candidate (digest drift)", () => {
+	const drive = drivePreflight({
+		files: (files) => {
+			editManifest(files, "seg-01", (m) => {
+				const base = m.baseline as { rawStdout?: { relativePath?: string } };
+				const rel = base?.rawStdout?.relativePath;
+				const key = [...files.keys()].find((k) => k.endsWith(rel as string));
+				expect(key).toBeDefined();
+				files.set(key as string, "TAMPERED baseline stdout\n");
+			});
+		},
+	});
+	expectNoPublication(drive, "mutated baseline artifact");
+}, 120_000);
+
+test("C10-2.2-NEG-I a RED executable baseline refuses the candidate", () => {
+	const drive = drivePreflight({
+		files: (files) => {
+			editManifest(files, "seg-01", (m) => {
+				const base = m.baseline as { mismatches?: number; compared?: number };
+				base.mismatches = 57;
+				base.compared = 95;
+			});
+		},
+	});
+	expectNoPublication(drive, "red executable baseline");
+}, 120_000);
+
+test("C10-2.2-NEG-J a plan owned by the SEALED C9 root is refused", () => {
+	const drive = drivePreflight({
+		files: (files) => {
+			const key = [...files.keys()].find((k) => k.endsWith("/segment-plan.json"));
+			expect(key).toBeDefined();
+			const plan = JSON.parse(files.get(key as string) as string) as Record<string, unknown>;
+			plan.executionOwnerAct =
+				"ACT-CLINEMM-CTX-01-C9-BOUNDED-HISTORICAL-SUPERSESSION-AND-NATIVE-CURRENT-CLOSURE-01";
+			files.set(key as string, `${JSON.stringify(plan, null, 2)}\n`);
+		},
+	});
+	expectNoPublication(drive, "sealed C9 owner plan");
+}, 120_000);
