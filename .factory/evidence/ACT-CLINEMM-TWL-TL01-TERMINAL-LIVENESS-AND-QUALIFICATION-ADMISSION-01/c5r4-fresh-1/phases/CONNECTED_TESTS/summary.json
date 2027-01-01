@@ -1,0 +1,27 @@
+{
+  "liveness": {
+    "testsPassed": 6,
+    "testsFailed": 0,
+    "filesPassed": 1,
+    "filesFailed": 0,
+    "exit": 0
+  },
+  "recovery": {
+    "testsPassed": 2,
+    "testsFailed": 0,
+    "filesPassed": 1,
+    "filesFailed": 0,
+    "exit": 0
+  },
+  "corpus": {
+    "exit": 0,
+    "receipt": true
+  },
+  "eRoster": {
+    "exit": 1,
+    "ok": false,
+    "families": 18,
+    "subkeys": 35,
+    "subkeysBound": 35
+  }
+}

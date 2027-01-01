@@ -1,0 +1,5 @@
+VERIFY|model|verified=65|errors=0|ok=true
+VERIFY|harness|verified=2|errors=0|ok=true
+DAFNY_AUDIT|model|findings=0|subject_sha256=81ea122a336713df663d92370360f7f759562b5f59a5e609efc42ab439183534|dafny=4.11.0|ok=true
+DAFNY_AUDIT|harness|findings=0|subject_sha256=67d0d43b4a980fdfabb81fca4f88cc9e96c100f19b05cf809fe75f3801b29763|dafny=4.11.0|ok=true
+AUDIT|findings=0|ok=true

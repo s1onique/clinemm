@@ -1,0 +1,8 @@
+{
+  "modelVerified": 65,
+  "modelErrors": 0,
+  "harnessVerified": 2,
+  "harnessErrors": 0,
+  "auditFindings": 0,
+  "dafnyAuditOk": true
+}
