@@ -46,7 +46,7 @@ const MUTANTS: readonly ExecMutant[] = [
 		replace: '\t\tprimaryAction: "resume_task",',
 		line: 200,
 		expectLine: '\t\tprimaryAction: "new_task",',
-		witness: "src/components/chat/chat-view/__tests__/opd03-c3-e11.terminal-surface.test.tsx",
+		witness: "src/components/chat/chat-view/__tests__/opd03-c6-e11.rendered-report.test.tsx",
 		runner: "vitest",
 	},
 	{

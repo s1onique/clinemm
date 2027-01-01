@@ -23,6 +23,7 @@ import { render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import { CompletionOutputRow } from "../../CompletionOutputRow"
 import { resolveTerminalReportFraming } from "../../terminalReportFraming"
+import { BUTTON_CONFIGS } from "../shared/buttonConfig"
 
 vi.mock("../../MarkdownRow", () => ({
 	MarkdownRow: ({ markdown }: { markdown: string }) => <div>{markdown}</div>,
@@ -113,5 +114,42 @@ describe("ACT-CLINEMM-OPD-03-C6 E11 — the RETAINED REPORT is rendered for a te
 
 		renderReportRow(framing)
 		expect(screen.getByLabelText("Task completed")).toBeTruthy()
+	})
+})
+
+/**
+ * ACT-CLINEMM-OPD-03-C6 — E11 subkey "action-panel".
+ *
+ * Declared after an executed mutant campaign found that NO bound witness
+ * asserted the terminal_non_success ACTION. Mutating
+ * `primaryAction: "new_task"` to `"resume_task"` SURVIVED both the E11
+ * terminal-surface and this rendered-report witness, because both asserted the
+ * rendered LABEL while the label is driven by a SEPARATE `primaryText` field.
+ * The operator would therefore read "Start New Task" while the click resumed
+ * the terminated occurrence — precisely the I07 defect M13 names.
+ *
+ * This closes that arm: the committed terminal_non_success panel offers ONLY
+ * `new_task`, has no secondary action, and never offers a resume.
+ */
+describe("ACT-CLINEMM-OPD-03-C6 E11 — the terminal non-success ACTION PANEL", () => {
+	it("offers only New Task and NEVER a Resume Task", () => {
+		const config = BUTTON_CONFIGS.terminal_non_success
+		expect(config.primaryAction).toBe("new_task")
+		expect(config.secondaryAction).toBeUndefined()
+		expect(config.primaryText).toBe("Start New Task")
+		// The label and the action must agree: a "Start New Task" label whose
+		// action is resume_task is the exact defect this arm discriminates.
+		expect(config.primaryText).not.toMatch(/resume/i)
+	})
+
+	it("CONTROL — the genuine actionable pause config is DISTINCT from terminal_non_success", () => {
+		// Discrimination: the assertions above are not vacuous. A legitimate
+		// actionable pause entry exists and is NOT the terminal_non_success
+		// entry, so requiring `new_task` for a terminal non-success is a real
+		// restriction rather than a property every config happens to satisfy.
+		const actionable = BUTTON_CONFIGS.resume_task
+		expect(actionable).toBeDefined()
+		expect(actionable.primaryAction).not.toBe("new_task")
+		expect(BUTTON_CONFIGS.terminal_non_success.primaryAction).not.toBe(actionable.primaryAction)
 	})
 })
