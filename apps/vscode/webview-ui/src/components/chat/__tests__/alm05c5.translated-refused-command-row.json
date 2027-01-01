@@ -1,0 +1,10 @@
+{
+	"ts": 1,
+	"type": "say",
+	"say": "command",
+	"text": "rm -rf /tmp/x\nOutput:\nError: authority_not_established",
+	"partial": false,
+	"policyRefused": true,
+	"commandCompleted": true,
+	"commandExecutionDisposition": "rejected_before_execution"
+}

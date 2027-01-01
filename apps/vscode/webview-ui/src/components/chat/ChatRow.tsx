@@ -935,7 +935,17 @@ export const ChatRowContent = memo(
 			// / "Deadline exceeded" / etc. instead of collapsing every
 			// terminal into "Completed".
 			const liveProjectionTerminalReason = liveProjectionTerminalValue
-			return (
+			// ACT-CLINEMM-ALM-05-C5 (W1): consume the host-owned TRUSTED
+			// `policyRefused` marker on the actual COMMAND row, through the
+			// same helper the generic tool route uses. The classification
+			// comes ONLY from the marker the translator stamped from the
+			// strictly-decoded typed refusal; it is never inferred from the
+			// command text, the error body, the output or the
+			// `rejected_before_execution` disposition alone. An absent marker
+			// (a genuine operator decline, a tool failure, a cancellation, a
+			// success) leaves the incumbent command presentation untouched.
+			const policyRefusedLabel = getPolicyRefusedStatusLabel(message)
+			const commandRow = (
 				<CommandOutputRow
 					icon={icon}
 					isBackgroundExec={vscodeTerminalExecutionMode === "backgroundExec"}
@@ -957,6 +967,21 @@ export const ChatRowContent = memo(
 					setIsOutputFullyExpanded={setIsOutputFullyExpanded}
 					title={title}
 				/>
+			)
+			if (!policyRefusedLabel) {
+				return commandRow
+			}
+			// Trusted policy refusal: surface the classification as its own
+			// neutral status line, preserving the (unchanged) command body and
+			// the existing no-start detail. This opens no approval interaction,
+			// adds no action button and does not change the lifecycle pill.
+			return (
+				<div>
+					<div className={HEADER_CLASSNAMES} data-testid="policy-refused-status">
+						<span className="font-bold text-foreground">{policyRefusedLabel}</span>
+					</div>
+					{commandRow}
+				</div>
 			)
 		}
 

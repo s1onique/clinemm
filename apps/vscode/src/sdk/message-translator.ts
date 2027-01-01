@@ -2655,12 +2655,26 @@ function translateAgentEvent(
 						} else {
 							commandExecutionDisposition = undefined
 						}
+						// ACT-CLINEMM-ALM-05-C5 (W1): the TRUSTED policy-refusal
+						// classification is the SAME existing carrier the
+						// generic tool route consumes — the runtime-written
+						// typed value the adapter already decoded strictly
+						// (`event.policyRefusal`). It is projected here so a
+						// GENUINELY policy-refused command keeps its class
+						// instead of collapsing into an ordinary pre-execution
+						// rejection. It is never inferred from the free-text
+						// `error` body, the command text or the output; absent
+						// for a genuine operator decline, a tool failure, a
+						// cancellation and a success, which therefore keep
+						// their existing presentation.
+						const trustedPolicyRefused = event.policyRefusal !== undefined
 						messages.push({
 							ts,
 							type: "say",
 							say: "command",
 							text: outputStr ? `${commandText}\n${COMMAND_OUTPUT_STRING}\n${outputStr}` : commandText,
 							partial: false,
+							...(trustedPolicyRefused ? { policyRefused: true } : {}),
 							// ACT-CLINEMM-BACKGROUND-COMMAND-LIFECYCLE-OWNERSHIP01:
 							// Backgrounded tool results are NON-terminal
 							// from the underlying-CommandJob perspective.
