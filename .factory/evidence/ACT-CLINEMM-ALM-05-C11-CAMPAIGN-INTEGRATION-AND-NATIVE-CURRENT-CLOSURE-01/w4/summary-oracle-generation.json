@@ -1,0 +1,11 @@
+{
+  "schema": "ALM05_ORACLE_GENERATION_SUMMARY",
+  "executed": true,
+  "backend": "--target py",
+  "command": "dafny run --no-verify --target py alm05.typed-policy-refusal.oracle.dfy",
+  "exit": 0,
+  "oracleSource": "tools/formal-verification/verification/alm05.typed-policy-refusal.oracle.dfy",
+  "oracleSourceSha256": "fe8e8fd4c8ff61ec115a51959493fc3239bbddb77aea2857c236f578caceeba1",
+  "stdoutSha256": "5bcbdcc5c2075ed73016c59c19603627d8ae160b6b3ba7ade2ab968be669ac44",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
