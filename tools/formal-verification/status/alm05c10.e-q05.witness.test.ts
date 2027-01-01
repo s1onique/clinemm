@@ -124,4 +124,32 @@ describe("ALM-05 C10 W2a — E:Q05 Elm refusal vocabulary vs TS closed projectio
 			recovery: POLICY_REFUSAL_RECOVERY,
 		})).toBeUndefined()
 	})
+
+	test("D relation: the actual Q05_unknown_reason oracle row fields agree with the runtime projection", () => {
+		// The real D oracle row (column order of the frozen oracle contract).
+		const oracleStdout = readFileSync(
+			join(
+				process.cwd(),
+				".factory/evidence/ACT-CLINEMM-ALM-05-C9-EVIDENCE-PROVENANCE-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01/w5/cli-five-phase-3/oracle.stdout.log",
+			),
+			"utf8",
+		)
+		const row = oracleStdout.split(/\r?\n/).find((line) => line.startsWith("Q05_unknown_reason\t"))
+		expect(row).toBeDefined()
+		const columns = row!.split("\t").slice(1)
+		// admissibility: an unknown reason is NOT admitted
+		expect(columns[1]).toBe("not_admitted")
+		expect(isHostPolicyRefusalReason("unknown_reason")).toBe(false)
+		// no automatic retry / no approval escalation / no card
+		expect(columns[4]).toBe("no_retry")
+		expect(columns[5]).toBe("no_ask")
+		expect(columns[6]).toBe("no_card")
+		expect(columns[7]).toBe("no_escalate")
+		// the closed recovery directive is advice only: alternative work or report,
+		// never a retry of the refused action and never an approval request
+		expect(POLICY_REFUSAL_RECOVERY).toBe("authorized_alternative_or_report_blocker")
+		expect(POLICY_REFUSAL_RECOVERY).not.toContain("retry")
+		expect(POLICY_REFUSAL_RECOVERY).not.toContain("ask")
+	})
 })
+
