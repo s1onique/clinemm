@@ -1,0 +1,12 @@
+.factory/evidence/ACT-CLINEMM-ALM-05-C8-REPLAY-IDEMPOTENCE-NATIVE-REGISTRATION-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M08.dfy(321,0): Error: a postcondition could not be proved on this return path
+    |
+321 | {
+    | ^
+
+.factory/evidence/ACT-CLINEMM-ALM-05-C8-REPLAY-IDEMPOTENCE-NATIVE-REGISTRATION-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M08.dfy(318,10): Related location: this is the postcondition that could not be proved
+    |
+318 |   ensures !RecoveryFor(c, indispensableBlocked).askUser
+    |           ^
+
+
+Dafny program verifier finished with 32 verified, 1 error

@@ -1,0 +1,34 @@
+=== FROZEN IDENTITY ===
+4.11.0
+model=4a63b5c18a1a510790db92eb66f86da293f13e9756ff3e3b3e9050322b64eade oracle=fe8e8fd4c8ff61ec115a51959493fc3239bbddb77aea2857c236f578caceeba1
+=== MUTANT CAMPAIGN (exact 14, intended-postcondition kills) ===
+M01  TrustedRefusalProvenance  exit=4 errs=1 hash=8b637e69a69a6667ecc64700823fc9ff264a0ffad32cd59332bd24ac3a06fcdf
+M02  OccurrenceIsolation  exit=4 errs=1 hash=29a5e9536709b8c1db0ca8d3b6dc9233327b6cc20b908db56117037a93135894
+M03  ClosedRefusalDecode  exit=4 errs=1 hash=e1d038ab6f2629439a6c7f46cfe17cdd132bafa099b123ef230ef3612ea2b973
+M04  ResultClassDistinct  exit=4 errs=1 hash=146ea500dce0dd66257d64c128ce5e9eee7ffdddfa0a345bf9916512d2a8002c
+M05  NoStartClaimSound  exit=4 errs=2 hash=35157755600ad5fcb80ee15300226aa784a0ab41e530105b47e516843e8300c1
+M06  OccurrenceExecutionConserved  exit=4 errs=2 hash=298d045d587b21fcb2a8c661f142367609127073a382f447a34198e3560944e7
+M07  RefusalNoAutomaticRetry  exit=4 errs=3 hash=a619b20bf151f3487cb0326a51ad2bcc54f258f8bdb1393cb051b393a9fdfedb
+M08  NoApprovalEscalation  exit=4 errs=1 hash=51a0774aaca6dfc30d2cce4a814456c54754c75629b6cd5c0c03919ad1ba905e
+M09  RecoveryCannotAuthorize  exit=4 errs=2 hash=a0b1d17060ae19526d32a0ef13d8f55535a0deafe2acc5046c0fe81957bc62e9
+M10  FreshAuthorityConserved  exit=4 errs=1 hash=7f6b7496c9f8d094edbd606cd7b0ff77f21a3501907880546cb10b8a43a292c0
+M11  EquivalenceRequiresWitness  exit=4 errs=1 hash=c5b393aeb2850bf941ddcb4c691d0ab219a982a5caae6d7ef49feff20bd2003e
+M12  ObjectiveDeliveryAndContinuation  exit=4 errs=1 hash=ea508de780685f1cbbb69f2b4c64bbc149fbcb1a74c1bf44b1e7cc9de360e8ad
+M13  RefusalProjectionConserved  exit=4 errs=1 hash=21e377a23859a0d56781eec53459c228b2e15efd40b458471e1c204ad66ccce9
+M14  PresentationClassConserved  exit=4 errs=3 hash=c6b8826c4eb6d314b74c64b20c0981bb48f9dcd177890a9e00d89f8cff095f81
+=== M14 INTENDED LEMMA DIAGNOSTIC (not the first error only) ===
+.factory/evidence/ACT-CLINEMM-ALM-05-C8-REPLAY-IDEMPOTENCE-NATIVE-REGISTRATION-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M14.dfy(209,0): Error: a postcondition could not be proved on this return path
+.factory/evidence/ACT-CLINEMM-ALM-05-C8-REPLAY-IDEMPOTENCE-NATIVE-REGISTRATION-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M14.dfy(238,0): Error: a postcondition could not be proved on this return path
+.factory/evidence/ACT-CLINEMM-ALM-05-C8-REPLAY-IDEMPOTENCE-NATIVE-REGISTRATION-AND-EXECUTABLE-CLOSURE-01/w5/mutants/M14.dfy(433,0): Error: a postcondition could not be proved on this return path
+=== KILL TOTAL ===
+kills=14
+=== RESTORE (byte-identical) ===
+MODEL_ORIG      4a63b5c18a1a510790db92eb66f86da293f13e9756ff3e3b3e9050322b64eade
+MODEL_RESTORED  4a63b5c18a1a510790db92eb66f86da293f13e9756ff3e3b3e9050322b64eade
+ORACLE_ORIG     fe8e8fd4c8ff61ec115a51959493fc3239bbddb77aea2857c236f578caceeba1
+ORACLE_RESTORED fe8e8fd4c8ff61ec115a51959493fc3239bbddb77aea2857c236f578caceeba1
+RESTORE_OK
+=== POST-RESTORE VERIFY ===
+=== POST-RESTORE AUDIT ===
+C8_FORMAL_ALL_GREEN
+EXIT=0
