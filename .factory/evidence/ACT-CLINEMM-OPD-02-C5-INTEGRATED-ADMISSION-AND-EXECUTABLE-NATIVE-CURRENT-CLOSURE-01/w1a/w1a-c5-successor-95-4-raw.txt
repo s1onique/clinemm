@@ -1,0 +1,21 @@
+subject model: tools/formal-verification/verification/ctx01c1.context-accounting.dfy sha256=4a22d936ffab152db9b57d995f9107ea1169073193f9fbf3f627ce4bb3b49c55
+subject harness: tools/formal-verification/verification/ctx01c1.correspondence-harness.dfy sha256=db5dcd10c36505a6311077028094ff018d5476b7862a3d7fc498ed0020d5fc9a
+subject production: apps/vscode/src/sdk/context-accounting-report.ts sha256=1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02
+subject frozen-roster: tools/formal-verification/verification/ctx01c1.correspondence.ts sha256=549e3bbaca248dafe60a3b2197c10cd09aa6cd5f257f302faa5615bfa0c6515b
+subject successor-fixture: tools/formal-verification/verification/ctx01c5.correspondence.ts sha256=94d9df3ba4df7f6c985641d08fefa51534a9abc951626247b63ed7dc58cf734f
+oracle: /tmp/opd02c5-scratch/ctx01oracle.js
+oracle exit: 0
+oracle rows: 95
+correspondence: compared=95 mismatches=4
+[0m[31mMISMATCH Q06#0:
+  oracle:     Q06|4097|partial|1|4096|partial|true|10|partial|90|90|90|1|4096|0|partial|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q06|4097|partial|1|4096|partial|false|10|partial|90|90|90|1|4096|0|partial|500|false|null|unavailable|null|500|7|7|500|7|500|7[0m
+[0m[31mMISMATCH Q09#1:
+  oracle:     Q09|1|complete|0|1|unavailable|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q09|1|partial|0|1|unavailable|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7[0m
+[0m[31mMISMATCH Q14B#2:
+  oracle:     Q14B|2|partial|0|1|partial|true|100|partial|90|90|90|1|1|0|partial|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q14B|2|partial|0|1|partial|false|100|partial|90|90|90|1|1|0|partial|500|false|null|unavailable|null|500|7|7|500|7|500|7[0m
+[0m[31mMISMATCH Q15C#0:
+  oracle:     Q15C|4097|partial|1|4096|partial|true|10|partial|90|90|90|1|4096|0|partial|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q15C|4097|partial|1|4096|partial|false|10|partial|90|90|90|1|4096|0|partial|500|false|null|unavailable|null|500|7|7|500|7|500|7[0m
