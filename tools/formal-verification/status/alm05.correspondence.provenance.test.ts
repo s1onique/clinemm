@@ -239,10 +239,10 @@ describe("ALM-05 C9 W1/R1 — R/T producer provenance is verified, never re-boun
 		expect(joined.verdict.reasons.every((reason) => reason.startsWith("capture_insufficient_relation:"))).toBe(true)
 		expect(joined.verdict.accepted).toBe(false)
 		expect(joined.verdict.cellCount).toBe(36)
-		// C11/W2a (c11-e-q05): E:Q05 reclassified capture_insufficient ->
-		// semantic_equality on measured runtime projection facts.
-		expect(joined.verdict.comparableCount).toBe(31)
-		expect(joined.verdict.relations.captureInsufficient.length).toBe(5)
+		// C11/W2b (c11-r-q06b-c): R:Q06b reclassified capture_insufficient ->
+		// semantic_equality on the discriminating mixed-batch execution.
+		expect(joined.verdict.comparableCount).toBe(32)
+		expect(joined.verdict.relations.captureInsufficient.length).toBe(4)
 	})
 
 	it("P0-02 RED->GREEN: an observation bearing producer digest B is REFUSED, not re-bound to A", () => {
@@ -416,7 +416,7 @@ describe("ALM-05 C9 W1/R1 — emitter provenance binding and artifact ingestion"
 			const joined = joinActual(readRepo(C8_ORACLE_STDOUT), artifact.observations)
 			expect(joined.verdict.reasons.every((reason) => reason.startsWith("capture_insufficient_relation:"))).toBe(true)
 			expect(joined.verdict.accepted).toBe(false)
-			expect(joined.verdict.comparableCount).toBe(31)
+			expect(joined.verdict.comparableCount).toBe(32)
 
 			// the same artifact re-presented under a DIFFERENT run identity is refused
 			const rebound = joinActual(readRepo(C8_ORACLE_STDOUT), artifact.observations, OTHER_RUN_ID)

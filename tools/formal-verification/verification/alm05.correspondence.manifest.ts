@@ -676,7 +676,20 @@ export const ALM05_CELL_RELATIONS: Readonly<Record<string, Alm05RelationKind>> =
 	// C9/R2 correction: Q06b and Q06c currently emit the SAME absent-dispatch
 	// observation on different tool names. Absence-as-opaque is a useful fact,
 	// but it is not evidence of distinct partial vs started dispatch states.
-	"R:Q06b": "capture_insufficient",
+	// C11/W2b (c11-r-q06b-c): R:Q06b reclassified on the discriminating
+	// execution at the real mixed-batch occurrence owner: the refused
+	// occurrence is refused at BOTH the first and a non-first index, exactly
+	// ONE admitted sibling reaches the executor (executorCalls 1), the typed
+	// policy-refusal carrier exists ONLY on the refused occurrence
+	// (refusedCarrier typed_policy_refusal vs siblingCarrier
+	// no_policy_refusal_on_sibling), and the admitted sibling's known
+	// executed state is NOT transferred to the refused occurrence. The
+	// original proposition is unchanged.
+	"R:Q06b": "semantic_equality",
+	// R:Q06c STAYS capture_insufficient: the existing witness drives a
+	// backgrounded ENVELOPE through the receiving translator, which is a
+	// proxy, and the ACT requires real started/effect identity at the owning
+	// boundary - an envelope alone is not equivalence.
 	"R:Q06c": "capture_insufficient",
 	"R:Q07": "semantic_equality",
 	"R:Q08": "semantic_equality",
