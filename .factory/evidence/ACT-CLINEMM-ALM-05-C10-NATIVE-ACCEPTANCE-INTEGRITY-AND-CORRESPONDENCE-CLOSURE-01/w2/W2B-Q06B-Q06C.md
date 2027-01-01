@@ -106,5 +106,22 @@ Regression after the manifest change (status suites):
 `111 pass / 0 fail, 266 expect() calls` across validator + provenance + content
 + receipt.
 
+## 6. `executed:false` scoping (recorded, not reinterpreted)
+
+The typed refusal carrier on the refused occurrence is decoded through the
+STRICT `decodePolicyRefusal`, which returns `undefined` unless
+`executed === false` (sdk/packages/shared/src/llms/tools.ts:545-553). Its
+`executed: false` is therefore scoped to THAT refused occurrence alone:
+
+- it is NOT a claim that the batch did nothing — the admitted sibling really
+  executed (`siblingDisposition: "executed"`, `executorCalls: "1"`);
+- the started/backgrounded sibling (R:Q06c) is NOT reinterpreted as the refused
+  occurrence: the backgrounded row carries
+  `commandExecutionDisposition: "backgrounded"` and NO typed refusal
+  (`policyRefused === undefined`, asserted in the witness);
+- no new execute was added and no pre-executor stamp was fabricated for any
+  occurrence that had already started.
+
 No production, model, oracle, corpus or Elm byte was changed.
+
 
