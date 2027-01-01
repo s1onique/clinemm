@@ -316,6 +316,38 @@ lines.push("# stage=C6-oracle-artifact-controls")
 const baseRowsSha = sha256Hex(JSON.stringify([...base.rows].sort()))
 let artifactArms = 0
 {
+	// C6-CTL-18 — COHERENT RAW RELABEL through the REAL parser into the REAL
+	// gate. The raw stays structurally perfect (all 31 rows, canonical order,
+	// well-formed values) so NO parse failure can mask the rejection: the wrong
+	// compiled value must reach the intended comparator row.
+	artifactArms += 1
+	const relabelledRaw = `${baseLines
+		.map((l) =>
+			l.startsWith("C6T_TOKEN_W426 ")
+				? "C6T_TOKEN_W426 twl_control_plane_bound_exhausted:COHERENT_RELABEL_WRONG_QUANTUM"
+				: l,
+		)
+		.join("\n")}\n`
+	const relabelSha = sha256Hex(relabelledRaw)
+	const relabelChanged = relabelSha !== base.rawSha256
+	const relabelParsed = routeMod.parseCompiledHarness(relabelledRaw, base.artifactSha256)
+	// The relabel is COHERENT: it must NOT be rejected structurally.
+	const structOk = relabelParsed.failures.length === 0
+	const relabelFailing = routeMod
+		.c6AdditiveGate(relabelParsed)
+		.filter((r) => !(r.bound && r.expected === r.observed))
+		.map((r) => r.id)
+	const relabelOk =
+		relabelChanged &&
+		structOk &&
+		relabelFailing.includes("C4-03-committed-detail-exact-w426") &&
+		relabelFailing.includes("C4-10-selected-detail-exact")
+	if (!relabelOk) failed += 1
+	lines.push(
+		`control=C6-CTL-18-coherent-raw-relabel transform="relabel C6T_TOKEN_W426 in the compiled RAW to a valid-shaped WRONG token (structure preserved)" baseline_sha=${base.rawSha256} transformed_sha=${relabelSha} changed=${relabelChanged} parse_failures=${relabelParsed.failures.length} struct_ok=${structOk} failing_rows=${relabelFailing.length} failing=${relabelFailing.join("|")} verdict=${relabelOk ? "PASS" : "FAIL"}`,
+	)
+}
+{
 	const savedOverride = process.env.OPD02C6_HARNESS_OVERRIDE_ARTIFACT
 	// C6-CTL-16 — a REPLACED (absent) compiled transport artefact.
 	artifactArms += 1
