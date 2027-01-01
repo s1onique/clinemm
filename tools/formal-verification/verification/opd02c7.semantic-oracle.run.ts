@@ -102,3 +102,31 @@ for (const [label, raw] of cases) {
 	for (const id of rosterExtra) console.log(`${label} C7_ROSTER_EXTRA ${id}`)
 	for (const f of failed) console.log(`${label} C7_FAILED ${f}`)
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INDEPENDENT WRAPPER / PUBLICATION WITNESS (real production wrapper edge).
+// Driven on the FRESH baseline oracle, because it must be GREEN on the valid
+// subject; the QD2 mutants are the ORACLE-side negatives, this is the
+// WRAPPER-side observation.
+// ─────────────────────────────────────────────────────────────────────────────
+const wrapper = await import("./opd02c7.wrapper-witness.ts")
+const baselineParsed = c6.parseCompiledHarness(exp.raw, exp.artifactSha256)
+const wRows = wrapper.runWrapperWitness(
+	c7.modelDetailStopReason(baselineParsed.rows.get("C6T_W415_DETAIL")),
+)
+let wBound = 0
+let wPassed = 0
+const wFailed: string[] = []
+for (const r of wRows.rows) {
+	if (r.bound) wBound += 1
+	const ok = r.bound && r.expected === r.observed
+	if (ok) wPassed += 1
+	else wFailed.push(`${r.id}(expected=${r.expected} observed=${r.observed})`)
+	console.log(
+		`WRAPPER_ROW id=${r.id} bound=${r.bound} expected=${JSON.stringify(r.expected)} observed=${JSON.stringify(r.observed)} expected_source=${r.expectedSource} observed_source=${r.observedSource} pass=${ok}`,
+	)
+}
+console.log(
+	`WRAPPER_TOTAL rows=${wRows.rows.length} bound=${wBound} passed=${wPassed} failed=${wFailed.length} run_id=${wRows.runId} committed_seq=${wRows.committedSeq} retained_records=${wRows.retainedRecords}`,
+)
+for (const f of wFailed) console.log(`WRAPPER_FAILED ${f}`)

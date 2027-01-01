@@ -246,6 +246,19 @@ export const REQUIRED_C7_SEMANTIC_IDS: readonly string[] = [
 	"C7-12-w415-w416-committed-detail-distinct-additional",
 ]
 
+/**
+ * The model `PauseDetail` tag -> the PRODUCTION closed stop-reason identity,
+ * through the same closed typed map the gate uses. Exported so the independent
+ * wrapper witness consumes the SAME representation relation rather than
+ * re-deriving its own.
+ */
+export function modelDetailStopReason(modelDetailTag: string | undefined): string | undefined {
+	const detail = detailOfTag(modelDetailTag)
+	if (detail === undefined) return undefined
+	const mapped = DETAIL_CODE_BY_MODEL_DETAIL[detail]
+	return mapped === null ? undefined : mapped
+}
+
 /** Strip the compiled tag prefix; `undefined` for a foreign tag. */
 const stripPrefix = (tag: string | undefined): string | undefined =>
 	tag !== undefined && tag.startsWith(MODEL_TAG_PREFIX)
