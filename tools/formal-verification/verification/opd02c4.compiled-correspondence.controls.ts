@@ -496,6 +496,37 @@ for (const [name, mutate] of structural) {
 // NOT detected by this admission, and no control is invented to pretend it is.
 console.log("NOTE C4_DIRTY_SUBJECT_NOT_DETECTED: incumbent admission checks subject head/tree only, no cleanliness check")
 
+// ── C4-specific: DUPLICATE KEY inside the input identity, and an EXTRA FIELD ──
+{
+	const rowId = "W4-01-controller-cancel"
+	const line = live.rawStdout.split("\n").find((l) => l.startsWith(`ROW\t${rowId}\t`))
+	if (line === undefined) throw new Error("C4-DUPKEY: W4-01 row not found")
+	const parts = line.slice(4).split("\t")
+	if (parts.length !== 4) throw new Error(`C4-DUPKEY: unexpected parts=${parts.length}`)
+	const inputKey = parts[3]!
+	const dupKey = `${inputKey};${inputKey.split(";")[0]!}`
+	const mutated = `ROW\t${[parts[0]!, parts[1]!, parts[2]!, dupKey].join("\t")}`
+	const c = withCoherentRaw(cloneLive(), live.rawStdout.replace(line, mutated), "c4dupkey")
+	record(
+		"C4_VALID_SHAPED_DUPLICATE_KEY_W401",
+		"FAIL_AT_DETAIL",
+		admitAndCompareC2(c, { testOnlyContext: TEST_ONLY_CONTEXT }),
+		"a duplicated identity key must not be leniently de-duplicated; it changes the inputKey and must fail that field",
+		{ id: rowId, field: "inputKey" },
+	)
+}
+{
+	const rowId = "W4-01-controller-cancel"
+	const line = live.rawStdout.split("\n").find((l) => l.startsWith(`ROW\t${rowId}\t`))
+	if (line === undefined) throw new Error("C4-EXTRAFIELD: W4-01 row not found")
+	const c = withCoherentRaw(cloneLive(), live.rawStdout.replace(line, `${line}\textra`), "c4extra")
+	record(
+		"C4_EXTRA_ROW_FIELD",
+		"REFUSE_ZERO_DISPATCH",
+		admitAndCompareC2(c, { testOnlyContext: TEST_ONLY_CONTEXT }),
+	)
+}
+
 const allSatisfied = results.every((r) => r.satisfied)
 const out = {
 	actId: "ACT-CLINEMM-OPD-02-C4-EXECUTABLE-CORRESPONDENCE-AND-NATIVE-CURRENT-CLOSURE-01",
