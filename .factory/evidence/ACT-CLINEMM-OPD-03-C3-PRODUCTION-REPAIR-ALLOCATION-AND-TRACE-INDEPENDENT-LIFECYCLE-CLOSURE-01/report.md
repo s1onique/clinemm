@@ -1528,7 +1528,96 @@ at the kernel seam (the two operator-cancellation writers) — its full
 coordinator-level owner/action behaviour is still owed.
 
 
-## S5 addendum, part 13 — E09 witness; E21 structurally unconstructible
+## S5 addendum, part 14 — the I10 repair's regression, its scoped fix, and the conservation sweep
+
+### The regression my own repair introduced (self-caught)
+
+Running the incumbent conservation suites that I had not yet run exposed
+**15 failures | 14 passed (29)** across four OPD-01 pause suites, every one
+`expected 'execution_stagnation_exhausted' (or another cause) / received
+'unavailable'`.
+
+Cause: `buildPauseAuthorityFacts` / `resolvePauseCauseForWriter` are shared by
+**two contracts with different evidence authority**:
+
+- the coordinator's **lifecycle classification** route
+  (`sdk-session-event-coordinator.ts:1871`) — must be trace-independent and
+  fail closed (I10);
+- `SdkController.ts:3017`'s **OPD-01 pause-reason projection** route — the
+  incumbent qualified contract whose evidence source IS the retained
+  abnormal-terminal snapshot.
+
+My blanket removal (commit `258c3fd1d`) applied the strict rule to both, so
+every OPD-01 pause-reason projection degraded to `unavailable`. This was not
+superseded semantics; it was a regression of 15 incumbent witnesses.
+
+### The scoped fix — commit `274468f7`
+
+Introduced an explicit typed
+`PauseAuthorityEvidencePolicy = "operational_only" | "operational_or_retained"`
+on `resolvePauseCauseForWriter` and `buildPauseAuthorityFacts`. The default is
+the incumbent projection contract (every existing caller keeps its qualified
+behaviour); the coordinator lifecycle route opts **in** explicitly with
+`"operational_only"`. `readDeclaredDecisionFacts` and the retained-evidence
+branch were restored and are reachable **only** under the projection policy.
+Verified byte-identical to the original by diff.
+
+### Witnesses honestly rebound, not weakened
+
+- `pause-terminal-occurrence-propagation.opd01c3.test.ts` R1/R2 — their
+  `done(reason:"aborted")` carried no `appliedStop`, so the strict route
+  produced `terminal_non_success` instead of `resumable` (the correct C3
+  outcome for diagnostic-only evidence). Rebound to the **real production
+  carrier**: the runtime's committed `appliedStop` record on the same terminal
+  event (`readAppliedStopRecord` shape: `schemaVersion:1, runId,
+  terminalStatus, applicationOutcome, abortOrigin, stopAuthority,
+  stopReason`). The retained trace is still injected and still supplies the
+  pause-reason DETAIL. No assertion weakened or removed.
+- `opd02.w3-conservation-matrix.test.ts` F8 — same class, same rebinding
+  (commit `599e19cb9`), now 20/20 GREEN.
+
+### Green on the committed subject
+
+| Suite | Result |
+| --- | --- |
+| 4 OPD-01 pause suites (c1 / c2 / c3 / projection) | **29 passed (29)** (was 15 failed) |
+| C3 host-lifecycle | **19 passed (19)** — strict policy not undone |
+| opd02.w3-conservation-matrix | **20 passed (20)** |
+| completion-drain (hce01-w4/w6/w5 + ccuto01) | **30 passed (30)** |
+| task-work-ledger completion-hold-dead-end01/02/03 + opd02.w1-red-seam | **11 passed** |
+| `verify:turn-phase-contract` | exit 0 — 14 eligible claims, 14 PASS, 0 failed, 0 gaps |
+| `verify:lifecycle-transition-contract` | PASS (Charts 01/02/04 synchronized) |
+
+### Pre-existing failures — classified by executed A/B experiment
+
+For each family I temporarily restored the **pre-C3** revisions of both changed
+production files, ran the same suite, then restored HEAD from copies and reset
+the index (`git status --short` and `git diff HEAD --stat` both empty after
+restore; no commit made from the experimental state).
+
+| Failure | Evidence of pre-existence |
+| --- | --- |
+| `opd01c3c4` 3 failed \| 8 passed (11) | **Identical at HEAD and pre-C3**; retained block and `readDeclaredDecisionFacts` byte-identical |
+| `bctl01` 10 failed \| 3 passed (13) | **Identical counts at HEAD and pre-C3 (10 failed \| 3 passed)** |
+| `opd02c1` C1-ART-1 (`core.ClineCore:undefined`) | base `vitest.config.ts:852` aliases `@cline/core` to a stub that exports only `toClineCoreStartInput` |
+| freshness roster 0 CURRENT / 18 STALE | pre-existing; no STALE reason cites `turn-abort-origin.ts` |
+
+Failure shapes are also structurally unrelated to the seam I touched
+(`getCurrentDeferredCompletionBarrier()?.reason` expected
+`observation_unavailable`; `h.sendLog.length` expected 1).
+
+### Honest limitations
+
+`opd01c3c5` "C4 unknown interruption …" and the `opd01c4c1` "three genuine
+publications … artifact with digests" row were seen failing under the
+`opd01c4c1` config but their causation was **not individually isolated** in
+this round. They are recorded as UNRESOLVED-ATTRIBUTION, not claimed clean.
+
+### Disposition
+
+D2 — REPAIR=PARTIAL. E03/I10 P0 closed as repaired and verified without
+incumbent regression. No attestation, no root attestation, no CURRENT claim.
+
 
 Commit `baf128be8865b3ed9d371a9b620de8f89f8c6b35` (tree
 `b21b635c365577409783ebd186fa6b072b1bfb0b`), tree clean.
