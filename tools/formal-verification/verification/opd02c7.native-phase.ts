@@ -11,6 +11,15 @@
 //
 // Usage: bun tools/formal-verification/verification/opd02c7.native-phase.ts
 import { runC7QualifyingInvocation } from "./opd02c7.trusted-invocation.ts"
+import { writeFileSync } from "node:fs"
+import { join } from "node:path"
+
+/** The native gate spawns this driver with OPD_EVIDENCE_OUT pointing at the
+ *  invocation-owned destination the gate then validates. The receipt is written
+ *  ONLY when the actual invocation is GREEN, so a failed phase can never leave an
+ *  admissible receipt behind. */
+const EVIDENCE_OUT = process.env.OPD_EVIDENCE_OUT
+const RECEIPT_NAME = "opd02c7-native-phase-receipt.txt"
 
 const out: string[] = []
 let exit = 0
@@ -50,6 +59,9 @@ try {
 	out.push(`OPD_C7_FAILURE=${error instanceof Error ? error.message : String(error)}`)
 	out.push(`GATE=tools/formal-verification/verification/opd02c7.native-phase.ts`)
 	exit = 1
+}
+if (exit === 0 && EVIDENCE_OUT !== undefined && EVIDENCE_OUT.length > 0) {
+	writeFileSync(join(EVIDENCE_OUT, RECEIPT_NAME), `${out.join("\n")}\n`, "utf8")
 }
 process.stdout.write(`${out.join("\n")}\n`)
 process.exit(exit)
