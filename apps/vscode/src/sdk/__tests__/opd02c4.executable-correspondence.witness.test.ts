@@ -42,7 +42,7 @@
  * injected through the REAL production ingestion wrapper. Everything they
  * flow through afterwards is REAL production code. NOT LIVE.
  */
-import type { TurnState } from "@shared/ExtensionMessage"
+import type { TaskHeaderPresentationProjection, TurnState } from "@shared/ExtensionMessage"
 import {
 	PAUSE_INTEGRITY_FAULT_LABELS,
 	PAUSE_RECONNAISSANCE_EXHAUSTED_LABEL,
@@ -316,7 +316,11 @@ describe("ACT-CLINEMM-OPD-02-C4 W2a-1 — Q3: NON-LEGACY selected-publication id
 			setModelBehaviorTraceEnabled(true)
 			const observed = driveAppliedStop(row.authority, row.reason)
 			const state = observed.state
-			const publication = { seq: state.seq }
+			const publication: TaskHeaderPresentationProjection = {
+				phase: state.phase,
+				source: "host",
+				seq: state.seq,
+			}
 			const selected = selectSelectedPauseReason(state, publication)
 			// Non-legacy path: the selection is the committed reason itself.
 			expect(`${row.id}:selectedIsCommitted:${selected === state.pauseReason}`).toBe(`${row.id}:selectedIsCommitted:true`)
@@ -346,7 +350,11 @@ describe("ACT-CLINEMM-OPD-02-C4 W2a-1 — Q3: NON-LEGACY selected-publication id
 			const observed = driveAppliedStop(row.authority, row.reason)
 			const state = observed.state
 			for (const offset of [-1, 1, 99]) {
-				const publication = { seq: state.seq + offset }
+				const publication: TaskHeaderPresentationProjection = {
+					phase: state.phase,
+					source: "host",
+					seq: state.seq + offset,
+				}
 				const selected = selectSelectedPauseReason(state, publication)
 				expect(`${row.id}:off${offset}:kind:${selected?.diagnosis?.kind}`).toBe(
 					`${row.id}:off${offset}:kind:integrity_fault`,
@@ -443,10 +451,20 @@ describe("ACT-CLINEMM-OPD-02-C4 W2a-1 — Q3: W4-15 vs W4-16 and W4-25/26/27 PRE
 			"d1:w415LabelIsReconnaissance:false",
 		)
 		// The real header agrees with the real panel for each row.
-		expect(`d1:w415Header:${taskHeaderPresentationStateLabel({ seq: w415.state.seq }, w415.state).label}`).toBe(
+		const w415Publication: TaskHeaderPresentationProjection = {
+			phase: w415.state.phase,
+			source: "host",
+			seq: w415.state.seq,
+		}
+		const w416Publication: TaskHeaderPresentationProjection = {
+			phase: w416.state.phase,
+			source: "host",
+			seq: w416.state.seq,
+		}
+		expect(`d1:w415Header:${taskHeaderPresentationStateLabel(w415Publication, w415.state).label}`).toBe(
 			`d1:w415Header:${pres15.label}`,
 		)
-		expect(`d1:w416Header:${taskHeaderPresentationStateLabel({ seq: w416.state.seq }, w416.state).label}`).toBe(
+		expect(`d1:w416Header:${taskHeaderPresentationStateLabel(w416Publication, w416.state).label}`).toBe(
 			`d1:w416Header:${pres16.label}`,
 		)
 	})
