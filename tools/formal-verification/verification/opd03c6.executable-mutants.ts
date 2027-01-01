@@ -39,6 +39,16 @@ interface ExecMutant {
 
 const MUTANTS: readonly ExecMutant[] = [
 	{
+		id: "M21",
+		property: "C6 ELIMINATION LANE: reintroducing a read of the REMOVED applied-stop supplier must be rejected at the receiving boundary (zero reads)",
+		file: COORD,
+		find: "",
+		replace: '\tasync handleSessionEvent(event: CoreSessionEvent): Promise<void> {\n\t\t;(this.options as never as { readOwnedOperationalAppliedStop?: (o: string) => unknown }).readOwnedOperationalAppliedStop?.("reintroduced")',
+		line: 6886,
+		expectLine: '\tasync handleSessionEvent(event: CoreSessionEvent): Promise<void> {',
+		witness: "src/sdk/__tests__/opd03-c4-e21.transient-availability.test.ts",
+	},
+	{
 		id: "M13",
 		property: "I07: a terminal NON-SUCCESS action panel must NOT offer Resume Task",
 		file: "apps/vscode/webview-ui/src/components/chat/chat-view/shared/buttonConfig.ts",
