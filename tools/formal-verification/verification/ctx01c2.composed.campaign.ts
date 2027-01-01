@@ -39,11 +39,11 @@ export const CTX01C2_COMPOSED_ACT_ID =
  * stays diagnosable instead of being reinterpreted under the new write identity.
  */
 export const CTX01C2_EXECUTION_OWNER_ACT_ID =
-	"ACT-CLINEMM-CTX-01-C4-TOOLCHAIN-RECEIPT-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01" as const;
+	"ACT-CLINEMM-CTX-01-C5-BOUNDED-SEGMENT-QUALIFICATION-AND-NATIVE-CURRENT-CLOSURE-01" as const;
 
 /** ACT-owned evidence root the recorded invocation root is confined to. */
 export const CTX01C2_COMPOSED_EVIDENCE_ROOT =
-	".factory/evidence/ACT-CLINEMM-CTX-01-C4-TOOLCHAIN-RECEIPT-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01" as const;
+	".factory/evidence/ACT-CLINEMM-CTX-01-C5-BOUNDED-SEGMENT-QUALIFICATION-AND-NATIVE-CURRENT-CLOSURE-01" as const;
 
 /**
  * HISTORICAL (C2) execution identity. The C2 evidence root is SEALED: no fresh

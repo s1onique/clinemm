@@ -31,6 +31,7 @@ import {
 	SELECTIVE_ALLOWED_EVIDENCE_ROOTS,
 	SELECTIVE_CTX01_C2_SEALED_EVIDENCE_ROOT,
 	SELECTIVE_CTX01_C4_EVIDENCE_ROOT,
+	SELECTIVE_CTX01_C5_EVIDENCE_ROOT,
 } from "./selective-requalify.ts";
 
 const FOREIGN_FAMILIES = [
@@ -132,13 +133,15 @@ describe("CTX composed family census", () => {
 	});
 
 	it("admits the CTX evidence root and keeps every foreign root", () => {
-		// ACT-CLINEMM-CTX-01-C4 (QD02): the ONLY CTX fresh write destination is
-		// the C4 act root. The previously sealed C2 root is NOT admitted as a
-		// fresh write destination by any C4 execution.
-		expect(SELECTIVE_ALLOWED_EVIDENCE_ROOTS).toContain(SELECTIVE_CTX01_C4_EVIDENCE_ROOT);
+		// ACT-CLINEMM-CTX-01-C5 (B05): the ONLY CTX fresh write destination is
+		// the C5 act root. The C4 root (no successful receipt) and the C2 root
+		// are both SEALED read-only diagnostic/historical roots and are NOT
+		// admitted as fresh write destinations.
+		expect(SELECTIVE_ALLOWED_EVIDENCE_ROOTS).toContain(SELECTIVE_CTX01_C5_EVIDENCE_ROOT);
 		expect(
-			SELECTIVE_ALLOWED_EVIDENCE_ROOTS.filter((r) => r === SELECTIVE_CTX01_C4_EVIDENCE_ROOT).length,
+			SELECTIVE_ALLOWED_EVIDENCE_ROOTS.filter((r) => r === SELECTIVE_CTX01_C5_EVIDENCE_ROOT).length,
 		).toBe(1);
+		expect(SELECTIVE_ALLOWED_EVIDENCE_ROOTS).not.toContain(SELECTIVE_CTX01_C4_EVIDENCE_ROOT);
 		expect(SELECTIVE_ALLOWED_EVIDENCE_ROOTS).not.toContain(
 			SELECTIVE_CTX01_C2_SEALED_EVIDENCE_ROOT,
 		);

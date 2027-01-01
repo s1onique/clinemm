@@ -378,6 +378,15 @@ export const SELECTIVE_CTX01_C4_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-CTX-01-C4-TOOLCHAIN-RECEIPT-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01";
 
 /**
+ * ACT-CLINEMM-CTX-01-C5 — the FRESH CTX write destination. The C5 rebinding
+ * replaces ONLY the CTX fresh root (the C4 root produced no successful receipt
+ * and stays a sealed read-only diagnostic root); every foreign root is
+ * conserved untouched.
+ */
+export const SELECTIVE_CTX01_C5_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-CTX-01-C5-BOUNDED-SEGMENT-QUALIFICATION-AND-NATIVE-CURRENT-CLOSURE-01";
+
+/**
  * The SEALED CTX historical root. It is deliberately NOT admitted as a fresh
  * write destination: no C4 execution may write into the previously sealed C2
  * root. It remains readable only through the exact-tuple historical context.
@@ -401,7 +410,7 @@ export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_TWL01_EVIDENCE_ROOT,
 	SELECTIVE_IEBC01_C9_EVIDENCE_ROOT,
 	SELECTIVE_TDI01_C3_EVIDENCE_ROOT,
-	SELECTIVE_CTX01_C4_EVIDENCE_ROOT,
+	SELECTIVE_CTX01_C5_EVIDENCE_ROOT,
 ] as const;
 
 /**
@@ -1713,9 +1722,9 @@ function admitsCtx01C2ProvenanceSupersession(
 	const family = composedProofFamilyFor(reg.binding.kind);
 	if (family === null) return false;
 	if (family.subjectId !== admission.subjectId) return false;
-	// The registered binding must already name the FRESH C4 confined root: a
-	// binding still pointing at the sealed historical root never qualifies.
-	if (family.confinedEvidenceRoot !== SELECTIVE_CTX01_C4_EVIDENCE_ROOT) return false;
+	// The registered binding must already name the FRESH C5 confined root: a
+	// binding still pointing at a sealed historical root never qualifies.
+	if (family.confinedEvidenceRoot !== SELECTIVE_CTX01_C5_EVIDENCE_ROOT) return false;
 	if (!hasCompleteComposedClosure(reg, reg.binding)) return false;
 	// The AUTHORITATIVE evaluated committed index is REQUIRED context.
 	if (acceptedIndex === undefined) return false;
