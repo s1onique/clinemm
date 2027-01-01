@@ -255,7 +255,7 @@ for (const arm of SEMANTIC_ARMS) {
 
 for (const l of lines) console.log(l)
 console.log(
-	`CONTROLS executed=${ARMS.length + PARSER_ARMS.length} dispatcher_arms=${ARMS.length} parser_arms=${PARSER_ARMS.length} failed=${failed}`,
+	`CONTROLS executed=${ARMS.length + PARSER_ARMS.length + SEMANTIC_ARMS.length} dispatcher_arms=${ARMS.length} parser_arms=${PARSER_ARMS.length} semantic_arms=${SEMANTIC_ARMS.length} failed=${failed}`,
 )
 console.log(`ALL_PASS=${failed === 0}`)
 if (failed !== 0) process.exit(1)
