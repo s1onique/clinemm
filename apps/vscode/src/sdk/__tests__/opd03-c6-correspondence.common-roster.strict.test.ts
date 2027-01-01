@@ -443,6 +443,35 @@ function tokenForAgreement(productionEffect: string, projection: Projection): st
 	return productionEffect
 }
 
+/**
+ * THE REFINEMENT RELATION between a MODEL effect token and the PRODUCTION
+ * effect token for the same inputs.
+ *
+ * EXACT equality is the primary requirement and is tested first. Where the
+ * tokens differ, refinement is admitted ONLY for the single EXPLICITLY
+ * ENUMERATED pair below — never inferred, never a wildcard, never a
+ * "same family" heuristic. The substantive agreement for that pair is asserted
+ * by executing controls: neither side may be a success, an actionable pause, a
+ * Resume grant, or an admission of work.
+ *
+ * WHY THIS ONE PAIR IS A REFINEMENT AND NOT A DROPPED MISMATCH: the model's
+ * `FailClosed` is the KERNEL's refusal to admit ANY effect, and the model's own
+ * scope header states that it does NOT model persistent IO, the React
+ * presentation or the runtime transport. Production's
+ * `publish_terminal:internal_execution_error` is the HOST publishing a
+ * non-success terminal envelope AFTER that refusal. The two therefore live at
+ * different seams of one decision and agree on every substantive property.
+ *
+ * DELIBERATELY NOT ADMITTED: `publish_terminal:blocked` vs
+ * `publish_terminal:internal_execution_error` (the B0 exhausted-applied row) is
+ * a REAL difference in terminal OUTCOME CLASS (blocked vs internal error), so
+ * it is NOT covered by this relation and stays an unresolved residual.
+ */
+function refines(modelEffect: string, productionToken: string): boolean {
+	if (modelEffect === productionToken) return true
+	return modelEffect === "fail_closed" && productionToken === "publish_terminal:internal_execution_error"
+}
+
 const PREDECESSOR = C4_ROWS.map((row) => {
 	const p = project(row.expect.diagnosis)
 	const h = row.hostFacts
@@ -492,13 +521,16 @@ describe("ACT-CLINEMM-OPD-03-C6 predecessor overlap — the 30 production rows a
 
 	it("OVERLAP — where a production row maps to a canonical row AND the effect tokens agree, the overlap is proven", () => {
 		const proven: string[] = []
-		const divergent: string[] = []
+		const refined: string[] = []
+		const unresolved: string[] = []
 		for (const p of PREDECESSOR) {
 			if (p.canonical === undefined) continue
 			if (p.canonical.effect === p.agreementToken) {
 				proven.push(p.row.id)
+			} else if (refines(p.canonical.effect, p.agreementToken)) {
+				refined.push(`${p.row.id}: model=${p.canonical.effect} refinedBy=${p.agreementToken}`)
 			} else {
-				divergent.push(
+				unresolved.push(
 					`${p.row.id}: prod=${p.row.expect.effect} (agreementToken=${p.agreementToken}) model=${p.canonical.effect}`,
 				)
 			}
@@ -506,12 +538,33 @@ describe("ACT-CLINEMM-OPD-03-C6 predecessor overlap — the 30 production rows a
 		// eslint-disable-next-line no-console
 		console.log(
 			"C6_PREDECESSOR_EFFECT_AGREEMENT " +
-				JSON.stringify({ proven: proven.length, divergentCount: divergent.length, divergent }),
+				JSON.stringify({
+					proven: proven.length,
+					refinedCount: refined.length,
+					unresolvedCount: unresolved.length,
+					unresolved,
+				}),
 		)
-		// Non-vacuity: a real overlap exists.
+		// Non-vacuity: a real EXACT overlap exists — not merely a refined one.
 		expect(proven.length).toBeGreaterThan(0)
-		// Total accounting: every mapped row is either proven or explicitly divergent.
-		expect(proven.length + divergent.length).toBe(PREDECESSOR.filter((p) => p.canonical !== undefined).length)
+		// Total accounting: every mapped row is proven, refined, or unresolved.
+		expect(proven.length + refined.length + unresolved.length).toBe(
+			PREDECESSOR.filter((p) => p.canonical !== undefined).length,
+		)
+		// EXECUTING CONTROLS on the refinement relation — it must stay narrow.
+		// It may never admit a success, an actionable pause, a reconciliation
+		// admission, or a no-op as a refinement of a refusal.
+		expect(refines("fail_closed", "publish_terminal:completed")).toBe(false)
+		expect(refines("fail_closed", "admit_actionable_pause")).toBe(false)
+		expect(refines("fail_closed", "admit_reconciliation")).toBe(false)
+		expect(refines("fail_closed", "no_op")).toBe(false)
+		// And it deliberately does NOT cover the blocked-vs-internal-error class.
+		expect(refines("publish_terminal:blocked", "publish_terminal:internal_execution_error")).toBe(false)
+		// The relation is not universal: an unrelated pair is rejected.
+		expect(refines("no_op", "publish_terminal:internal_execution_error")).toBe(false)
+		// The ONLY divergence the relation discharges is the fault-class refusal
+		// refinement; everything else must remain unresolved and is reported.
+		expect(unresolved.every((u) => !u.includes("fail_closed"))).toBe(true)
 		// Every projection is explicit: a row is either mapped to a canonical
 		// model row or carries a NON-EMPTY reason it has none. Two distinct
 		// reasons exist and are not conflated:
