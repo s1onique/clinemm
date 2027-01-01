@@ -1,0 +1,62 @@
+clinemm formal-verification shell
+  dafny: /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny (4.11.0)
+  z3   : /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3 (Z3 version 4.16.0 - 64 bit)
+  node : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node (v22.22.3)
+  npm  : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/npm (10.9.8)
+dispatch_subject_head=0552ef65a72574c1d25a59ec79d040049206ccfe
+dispatch_subject_tree=aa89ac22a7af1e85f8439a3f30130b92ff7eeaf4
+dispatch_artifact_sha256=78ef1fe61b2447a8af8ec27929febff847ac52a13f82dade78c6318d04c28b5b
+dispatch_model_sha256=7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d
+dispatch_raw_rows=62
+admission_failures=0
+# stage=C6-compiled-transport-expected-side
+oracle_artifact_sha256=774c7ed461e467fb2ce1c40e97b2f7c83954e19932575f17fc7eddda6620338b
+oracle_raw_sha256=9cd5d3cb654c4d18bf172d556426bacbbd3fef3f79cc33dc9242322d488631e6
+oracle_rows=31
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+# stage=C6-additive-required-rows
+c6_row=C4-01-retained-readback-exact-w426 bound=true expected_source=COMPILED_TRANSPORT:C6T_TOKEN_W426 observed_source=BOUNDED_READBACK expected_sha=7b445be3eefe observed_sha=7b445be3eefe pass=true
+c6_row=C4-02-readback-not-elided-w426 bound=true expected_source=COMPILED_TRANSPORT:C6T_RETAINED_W426 observed_source=BOUNDED_READBACK expected_sha=b5bea41b6c62 observed_sha=b5bea41b6c62 pass=true
+c6_row=C4-03-committed-detail-exact-w426 bound=true expected_source=COMPILED_TRANSPORT:C6T_TOKEN_W426 observed_source=COMMITTED_PROJECTION expected_sha=7b445be3eefe observed_sha=7b445be3eefe pass=true
+c6_row=C4-05-detail-w425-exact bound=true expected_source=COMPILED_TRANSPORT:C6T_TOKEN_W425 observed_source=COMMITTED_PROJECTION expected_sha=2c18aa51bf1d observed_sha=2c18aa51bf1d pass=true
+c6_row=C4-06-detail-w427-exact bound=true expected_source=COMPILED_TRANSPORT:C6T_TOKEN_W427 observed_source=COMMITTED_PROJECTION expected_sha=298e24a1ec68 observed_sha=298e24a1ec68 pass=true
+c6_row=C4-07-three-distinct-controlplane-details bound=true expected_source=MODEL_DISTINCT_COMPILED_TOKENS:C6T_TOKEN_W425,W426,W427 observed_source=COMMITTED_PROJECTION expected_sha=4e07408562be observed_sha=4e07408562be pass=true
+c6_row=C6-MODEL-LEN-W425 bound=true expected_source=COMPILED_TRANSPORT:C6T_TOKEN_LEN_W425 observed_source=MEASURED_COMPILED_STRING_LENGTH expected_sha=c6f3ac57944a observed_sha=c6f3ac57944a pass=true
+c6_row=C6-MODEL-LEN-W426 bound=true expected_source=COMPILED_TRANSPORT:C6T_TOKEN_LEN_W426 observed_source=MEASURED_COMPILED_STRING_LENGTH expected_sha=a21855da08cb observed_sha=a21855da08cb pass=true
+c6_row=C6-MODEL-LEN-W427 bound=true expected_source=COMPILED_TRANSPORT:C6T_TOKEN_LEN_W427 observed_source=MEASURED_COMPILED_STRING_LENGTH expected_sha=c837649cce43 observed_sha=c837649cce43 pass=true
+c6_row=C4-21-overlong-nonmember-elided bound=true expected_source=MODEL_CEILING_X_MEASURED_INPUT_LENGTH:C6T_CEILING observed_source=BOUNDED_READBACK expected_sha=5d26e73e1e17 observed_sha=5d26e73e1e17 pass=true
+c6_row=C4-04-committed-occurrence-exact-w426 bound=true expected_source=MODEL_DERIVED_ASSERTION_HOLDS:C6T_P5_MATCH observed_source=COMMITTED_PROJECTION expected_sha=b5bea41b6c62 observed_sha=b5bea41b6c62 pass=true
+c6_row=C4-08-selected-is-committed bound=true expected_source=MODEL_DERIVED_ASSERTION_HOLDS:C6T_P5_MATCH observed_source=SELECTED_PROJECTION expected_sha=b5bea41b6c62 observed_sha=b5bea41b6c62 pass=true
+c6_row=C4-09-selected-seq-is-commit bound=true expected_source=MODEL_DERIVED_ASSERTION_HOLDS:C6T_P5_MATCH observed_source=SELECTED_PROJECTION expected_sha=b5bea41b6c62 observed_sha=b5bea41b6c62 pass=true
+c6_row=C4-10-selected-detail-exact bound=true expected_source=COMPILED_TRANSPORT:C6T_TOKEN_W426 observed_source=SELECTED_PROJECTION expected_sha=7b445be3eefe observed_sha=7b445be3eefe pass=true
+c6_row=C4-11-selected-occurrence-exact bound=true expected_source=MODEL_DERIVED_ASSERTION_HOLDS:C6T_P5_MATCH observed_source=SELECTED_PROJECTION expected_sha=b5bea41b6c62 observed_sha=b5bea41b6c62 pass=true
+c6_row=C4-12-mismatch-fault-typed bound=true expected_source=MODEL_FAULT_TAG_TOTAL_MAP:C6T_P5_MISMATCH observed_source=SELECTED_PROJECTION expected_sha=c9159a62a51e observed_sha=c9159a62a51e pass=true
+c6_row=C4-13-mismatch-no-borrowed-detail bound=true expected_source=MODEL_DERIVED_ASSERTION_HOLDS:C6T_P5_MISMATCH observed_source=SELECTED_PROJECTION expected_sha=b5bea41b6c62 observed_sha=b5bea41b6c62 pass=true
+c6_row=C4-14-mismatch-no-borrowed-occurrence bound=true expected_source=MODEL_DERIVED_ASSERTION_HOLDS:C6T_P5_MISMATCH observed_source=SELECTED_PROJECTION expected_sha=b5bea41b6c62 observed_sha=b5bea41b6c62 pass=true
+c6_row=C4-15-mismatch-seq-is-selected bound=true expected_source=MODEL_DERIVED_ASSERTION_HOLDS:C6T_P5_MISMATCH observed_source=SELECTED_PROJECTION expected_sha=b5bea41b6c62 observed_sha=b5bea41b6c62 pass=true
+c6_row=C4-16-mismatch-label bound=true expected_source=MODEL_FAULT_TAG_X_PAUSE_INTEGRITY_FAULT_LABELS:C6T_P5_MISMATCH observed_source=PANEL_FORMATTER expected_sha=e5a628b6adc4 observed_sha=e5a628b6adc4 pass=true
+c6_row=C4-17-matched-label-not-generic bound=true expected_source=MODEL_DERIVED_ASSERTION_HOLDS:C6T_P5_MATCH observed_source=PANEL_FORMATTER expected_sha=b5bea41b6c62 observed_sha=b5bea41b6c62 pass=true
+c6_row=C4-22-elided-no-detail bound=true expected_source=MODEL_DERIVED_ASSERTION_HOLDS:C6T_LOSS_READBACK observed_source=COMMITTED_PROJECTION expected_sha=b5bea41b6c62 observed_sha=b5bea41b6c62 pass=true
+c6_row=C4-18-w416-reconnaissance-label bound=true expected_source=MODEL_DETAIL_TAG_X_VERSIONED_LABEL_MAP:C6T_W416_DETAIL observed_source=PANEL_FORMATTER expected_sha=28d3c3eac864 observed_sha=28d3c3eac864 pass=true
+c6_row=C4-19-w415-label-distinct bound=true expected_source=MODEL_DIAGNOSIS_TAGS_DISTINCT:C6T_W415_DIAGNOSIS,C6T_W416_DIAGNOSIS observed_source=PANEL_FORMATTER expected_sha=54c9e847ed79 observed_sha=54c9e847ed79 pass=true
+c6_row=C4-20-w415-detail-distinct bound=true expected_source=MODEL_DETAIL_DISTINCT:C6T_W415_W416_DETAIL_DISTINCT observed_source=PANEL_FORMATTER expected_sha=54c9e847ed79 observed_sha=54c9e847ed79 pass=true
+c6_row=C4-23-boundary-64-survives bound=true expected_source=MODEL_REPRESENTATION:C6T_BOUNDARY_64 observed_source=SANITIZER expected_sha=c422e7070cb1 observed_sha=c422e7070cb1 pass=true
+c6_row=C4-24-boundary-65-elides bound=true expected_source=MODEL_REPRESENTATION:C6T_BOUNDARY_65 observed_source=SANITIZER expected_sha=d943dbd67bfa observed_sha=d943dbd67bfa pass=true
+c6_row=C4-25-forbidden-key-redacted bound=true expected_source=MODEL_REPRESENTATION:C6T_FORBIDDEN observed_source=SANITIZER expected_sha=6c56d06381db observed_sha=6c56d06381db pass=true
+C6_TOTAL rows_compared=28 bound=28 passed=28 failed=0 pending=0
+C6_ADDITIVE_ROSTER required=25 emitted=25 missing=0 extra=0
+# stage=C6-strict-readback-obligations
+strict_roster_digest=908d73654975404fdaed892c81724e5b719810d5b46320f37d6c0da35084b7af
+strict_frozen_roster_digest=908d73654975404fdaed892c81724e5b719810d5b46320f37d6c0da35084b7af
+strict_roster_rows=42 strict_additive_rows=14
+strict_required=19 observed=19 refused=0 substituted=0
+FAILURES=0
+comparator_invocations=1
+observed_dispatches=1
+row_producer_dispatches=28
+compared_rows=47
+compared_fields=47
+additive_rows=28 baseline_rows=0 strict_rows=19
+post_compare_failures=0
+FAILURES=0
+ALL_PASS=true
