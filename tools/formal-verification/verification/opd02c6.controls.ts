@@ -15,6 +15,9 @@
  * comparator controls are NOT yet covered and are NOT counted as passes.
  */
 import { execFileSync } from "node:child_process"
+import { createHash } from "node:crypto"
+
+const sha256Hex = (s: string): string => createHash("sha256").update(s).digest("hex")
 
 const REPO_ROOT = `${import.meta.dir}/../../..`
 const DISPATCHER = `${import.meta.dir}/opd02c6.trusted-dispatch.ts`
@@ -185,12 +188,16 @@ const PARSER_ARMS: readonly ParserArm[] = [
 
 for (const arm of PARSER_ARMS) {
 	const transformedRaw = `${arm.transformLines([...baseLines]).join("\n")}\n`
+	const transformedSha = sha256Hex(transformedRaw)
+	// CHANGED BYTE DIGEST: the transform must actually change the bytes — a
+	// transform that silently did nothing cannot be counted as a kill.
+	const changed = transformedSha !== base.rawSha256
 	const parsed = routeMod.parseCompiledHarness(transformedRaw, base.artifactSha256)
 	const matched = parsed.failures.some((f) => f.includes(arm.expectReason))
-	const ok = matched && parsed.failures.length > 0
+	const ok = matched && parsed.failures.length > 0 && changed
 	if (!ok) failed += 1
 	lines.push(
-		`control=${arm.id} transform=${JSON.stringify(arm.transform)} failures=${parsed.failures.length} expect_reason=${arm.expectReason} matched=${matched} verdict=${ok ? "PASS" : "FAIL"}`,
+		`control=${arm.id} transform=${JSON.stringify(arm.transform)} baseline_sha=${base.rawSha256} transformed_sha=${transformedSha} changed=${changed} failures=${parsed.failures.length} expect_reason=${arm.expectReason} matched=${matched} verdict=${ok ? "PASS" : "FAIL"}`,
 	)
 }
 
