@@ -1,0 +1,47 @@
+clinemm formal-verification shell
+  dafny: /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny (4.11.0)
+  z3   : /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3 (Z3 version 4.16.0 - 64 bit)
+  node : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node (v22.22.3)
+  npm  : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/npm (10.9.8)
+closure_files=23 closure_absent=0
+step=dafny-version exit=0 stdout_bytes=7 stdout_sha=14545984ebf1 stderr_bytes=0 stderr_sha=e3b0c44298fc
+step=node-version exit=0 stdout_bytes=9 stdout_sha=28d5d468fcfe stderr_bytes=0 stderr_sha=e3b0c44298fc
+step=build-transport-oracle exit=0 stdout_bytes=59 stdout_sha=8ce85ec7ed89 stderr_bytes=0 stderr_sha=e3b0c44298fc
+step=run-transport-oracle exit=0 stdout_bytes=2149 stdout_sha=9cd5d3cb654c stderr_bytes=0 stderr_sha=e3b0c44298fc
+transport_oracle_rows=31 parse_failures=0
+policy_oracle_rows=56
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+WRAPPER_DEBUG facts={"writerId":"session-event-turn-complete-interrupted-resumable","expectedOccurrence":"occ_opd02c7_wrapper_1","evidence":{"state":"unique","terminalStatus":"aborted","terminalOutcome":"applied","abortOrigin":"runtime_controlled_stop","stopAuthority":"terminal_authority","stopReason":"execution_stagnation_recovery_exhausted"}}
+WRAPPER_DEBUG committed={"cause":"execution_stagnation_exhausted","diagnosis":{"kind":"caused","cause":"execution_stagnation_exhausted"},"seq":2,"writerId":"session-event-turn-complete-interrupted-resumable","taskId":"conv_opd02c7_wrapper","epoch":7,"sourceOccurrence":"occ_opd02c7_wrapper_1","detail":{"stopReasonCode":"execution_stagnation_recovery_exhausted"}}
+WRAPPER_DEBUG state_keys=["phase","anchorTs","seq","pauseReason"]
+observed_rows=49 observed_raw_sha=c3296e812235 observed_acquisitions=1
+c7_family name=C7-semantic required=12 executed=12 compared=12 passed=12 mismatches=0
+c7_family name=C7-wrapper-publication required=9 executed=9 compared=9 passed=9 mismatches=0
+c7_family name=C4-additive+C6-length required=28 executed=28 compared=28 passed=28 mismatches=0
+c7_comparator_invocations=1
+c7_observed_acquisitions=1
+c7_compared_rows=49
+c7_FAILURES=0
+c7_ALL_PASS=true
+OPD_C7_NATIVE_PHASE=PASS
+OPD_C7_VERDICT=ADMITTED_GREEN
+OPD_C7_QUALIFYING=true
+OPD_C7_SUBJECT_HEAD=8752cfc7d65817d148d98a04d5647c4fa55419f1
+OPD_C7_SUBJECT_TREE=b505b4951c5f47778ea29dfb873f05bc839928b0
+OPD_C7_CLOSURE_FILES=23
+OPD_C7_STEPS=4
+OPD_C7_COMPARE_DISPATCHES=1
+OPD_C7_OBSERVED_ACQUISITIONS=1
+OPD_C7_OBSERVED_ROWS=49
+OPD_C7_OBSERVED_RAW_SHA256=c3296e81223575f8b29b761cc492df7e4de79987b61fba17c37cf478ce1cb054
+OPD_C7_EXPECTED_TRANSPORT_RAW_SHA256=9cd5d3cb654c4d18bf172d556426bacbbd3fef3f79cc33dc9242322d488631e6
+OPD_C7_EXPECTED_POLICY_RAW_SHA256=37cf1e8ff6f895f7ad8c5a8cab187fdb5ee77ea34472993f7e7c7374267b6673
+OPD_C7_TRANSPORT_ARTIFACT_SHA256=774c7ed461e467fb2ce1c40e97b2f7c83954e19932575f17fc7eddda6620338b
+OPD_C7_TRANSPORT_DRIVER_SHA256=553f693b2312caf09d6574dd1df3c16bc6145296c6e344d076d5f9c4b4b71710
+OPD_C7_POLICY_ARTIFACT_SHA256=78ef1fe61b2447a8af8ec27929febff847ac52a13f82dade78c6318d04c28b5b
+OPD_C7_FAMILY_COUNT=3
+OPD_C7_FAMILY C7-semantic required=12 executed=12 compared=12 passed=12 mismatches=0
+OPD_C7_FAMILY C7-wrapper-publication required=9 executed=9 compared=9 passed=9 mismatches=0
+OPD_C7_FAMILY C4-additive+C6-length required=28 executed=28 compared=28 passed=28 mismatches=0
+OPD_C7_FAILURES=0
+GATE=tools/formal-verification/verification/opd02c7.native-phase.ts
