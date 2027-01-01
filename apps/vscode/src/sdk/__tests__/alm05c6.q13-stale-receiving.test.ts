@@ -129,4 +129,25 @@ describe("ACT-CLINEMM-ALM-05-C6 (W2b) / Q13 held-await stale refusal", () => {
 		expect(h.cards()).toBe(1)
 		expect(settledFresh).toBe(false)
 	})
+
+	it("a FOREIGN / stale pending identity cannot settle or grant a current pending approval", async () => {
+		const h = buildHarness(false)
+		let settled = false
+		let approved: boolean | undefined
+		void h.coordinator.handleRequestToolApproval(h.request("tc_foreign") as never).then((result) => {
+			settled = true
+			approved = result.approved
+		})
+		await waitFor(() => h.cards() === 1)
+		const pendingId = h.pendingId()
+		expect(pendingId).toBeDefined()
+
+		// A settlement carrying a STALE/FOREIGN identity must be a no-op: the
+		// live pending occurrence stays pending and nothing is granted.
+		const handled = h.coordinator.resolvePendingToolApproval("", "yesButtonClicked", undefined, undefined, "stale-id")
+		expect(handled).toBe(true)
+		expect(h.pendingId()).toBe(pendingId)
+		expect(settled).toBe(false)
+		expect(approved).toBeUndefined()
+	})
 })
