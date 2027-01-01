@@ -20,31 +20,46 @@ const RESTORE = "apps/vscode/src/sdk/terminal-disposition-restore.ts"
 const TESTS = join(REPO, "apps/vscode")
 const BUN = join(process.env.HOME ?? "", ".bun/bin/bun")
 const RACES = "src/sdk/__tests__/opd03-c4-e03-e15.fail-closed-and-races.test.ts"
+const E13 = "src/sdk/__tests__/opd03-c3-e13e14.terminal-disposition-restore.test.ts"
+const E01 = "src/sdk/__tests__/opd03-c4-e01.trace-off-on-terminal.test.ts"
 
 interface ExecMutant {
 	readonly id: string
 	readonly property: string
 	readonly file: string
-	readonly find: string
+	readonly find?: string
 	readonly replace: string
 	readonly witness: string
+	/** Optional LINE-INDEXED mutation, used when the text anchor is not unique. */
+	readonly line?: number
+	readonly expectLine?: string
 }
 
 const MUTANTS: readonly ExecMutant[] = [
 	{
+		id: "M11",
+		property: "I04/I05: an Elm-decided TERMINAL non-success must not be published as legacy interrupted-resumable",
+		file: COORD,
+		find: "",
+		replace: "",
+		line: 1740,
+		expectLine: '\t\t\t\t\t\t\t"terminal_non_success",',
+		witness: E01,
+	},
+	{
 		id: "M12",
 		property: "I08 persisted authoritative terminal disposition must survive history restore (never silently resumable)",
 		file: RESTORE,
-		find: `export function restoreTerminalDisposition(raw: unknown): RestoredTerminalDisposition | undefined {\n\tif (raw === undefined || raw === null) {\n\t\treturn undefined\n\t}`,
-		replace: `export function restoreTerminalDisposition(raw: unknown): RestoredTerminalDisposition | undefined {\n\tif (raw === undefined || raw === null || true) {\n\t\treturn undefined\n\t}`,
-		witness: "src/sdk/__tests__/opd03-c3-e13e14.terminal-disposition-restore.test.ts",
+		find: 'export function restoreTerminalDisposition(raw: unknown): RestoredTerminalDisposition | undefined {\n\tif (raw === undefined || raw === null) {\n\t\treturn undefined\n\t}',
+		replace: 'export function restoreTerminalDisposition(raw: unknown): RestoredTerminalDisposition | undefined {\n\tif (raw === undefined || raw === null || true) {\n\t\treturn undefined\n\t}',
+		witness: E13,
 	},
 	{
 		id: "M16",
 		property: "I08 authoritativeTerminal gate: an already-committed authoritative terminal must not be clobbered",
 		file: COORD,
-		find: `\t\tconst authoritativeTerminal =\n\t\t\tcommittedPhase === "resumable" ||\n\t\t\tcommittedPhase === "terminal_non_success" ||\n\t\t\tcommittedPhase === "error" ||\n\t\t\tcommittedPhase === "completed"`,
-		replace: `\t\tconst authoritativeTerminal = false`,
+		find: '\t\tconst authoritativeTerminal =\n\t\t\tcommittedPhase === "resumable" ||\n\t\t\tcommittedPhase === "terminal_non_success" ||\n\t\t\tcommittedPhase === "error" ||\n\t\t\tcommittedPhase === "completed"',
+		replace: '\t\tconst authoritativeTerminal = false',
 		witness: RACES,
 	},
 ]
@@ -55,12 +70,24 @@ for (const m of MUTANTS) {
 	const path = join(REPO, m.file)
 	const base = readFileSync(path, "utf8")
 	const baseHash = sha(base)
-	const occurrences = base.split(m.find).length - 1
-	if (occurrences !== 1) {
-		console.log(`${m.id}  NOT_APPLIED  site occurred ${occurrences} times  base=${baseHash.slice(0, 12)}`)
-		continue
+	let mutated: string
+	if (m.line !== undefined) {
+		const lines = base.split("\n")
+		if (lines[m.line - 1] !== m.expectLine) {
+			console.log(`${m.id}  NOT_APPLIED  line ${m.line} content mismatch  base=${baseHash.slice(0, 12)}`)
+			continue
+		}
+		lines[m.line - 1] = m.replace
+		mutated = lines.join("\n")
+	} else {
+		const occurrences = base.split(m.find ?? "\u0000").length - 1
+		if (occurrences !== 1) {
+			console.log(`${m.id}  NOT_APPLIED  site occurred ${occurrences} times  base=${baseHash.slice(0, 12)}`)
+			continue
+		}
+		mutated = base.replace(m.find ?? "\u0000", m.replace)
 	}
-	writeFileSync(path, base.replace(m.find, m.replace), "utf8")
+	writeFileSync(path, mutated, "utf8")
 	let verdict = "SURVIVED"
 	let detail = ""
 	try {
