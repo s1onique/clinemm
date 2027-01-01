@@ -1527,4 +1527,68 @@ E06/E16 5 · E13/E14 5.
 at the kernel seam (the two operator-cancellation writers) — its full
 coordinator-level owner/action behaviour is still owed.
 
+
+## S5 addendum, part 13 — E09 witness; E21 structurally unconstructible
+
+Commit `baf128be8865b3ed9d371a9b620de8f89f8c6b35` (tree
+`b21b635c365577409783ebd186fa6b072b1bfb0b`), tree clean.
+
+### E09 — a task the ledger does not hold is never terminated (5/5)
+
+`apps/vscode/src/sdk/__tests__/opd03-c3-e09.not-applicable-completion.test.ts`
+— **5 tests, 5 passed**. Real production decision
+`decideCompletionHoldDeadEnd` (`src/sdk/task-work-ledger/completion-hold-dead-end.ts`).
+I02: "For NOT_APPLICABLE/answer-only tasks preserve incumbent lawful success
+semantics. Do not globally force a ledger onto conversational tasks."
+
+- `hold: undefined` (the ledger does NOT hold completion — conversational /
+  NOT_APPLICABLE, or a session still working) ⇒ **never** a dead end;
+- an UNKNOWN dead-end observation admits the invocation;
+- a ledger that still owes DISCHARGEABLE work is not terminated;
+- CONTROL: policy ON + all-blocked ledger ⇒ the dead end DOES terminate (seam
+  live);
+- CONTROL: `CLINEMM_TWL_COMPLETION_HOLD_DEAD_ENABLED=0` opt-out restores
+  incumbent hold-and-re-prompt behaviour.
+
+**A wrong assumption of mine, caught by the CONTROL:** I first wrote the second
+CONTROL as "the policy defaults to off". It FAILED (expected false, got true).
+`resolveCompletionHoldDeadEndPolicy` (:519) shows the real polarity: the
+**default is ENABLED** and the env var is the explicit **disable** opt-out; the
+dogfood profile fills only the ABSENT case. I corrected the witness to the real
+semantics. No production change was made.
+
+### E21 — NOT_EXECUTED, and structurally so
+
+`classifyAcceptedAppliedStop` / `evaluateAcceptedAppliedStop`
+(`sdk-session-event-coordinator.ts:1815–1893`) reconcile by a **synchronous,
+immediately-adjacent re-read of the same two providers**
+(`markerAppliedStop ?? messageTranslatorState.turnAppliedStopRecord()`), inside
+ONE classification call. The attempt is counted **before** the re-read and keyed
+by accepted occurrence; a repeat delivery is short-circuited to `exhausted`; an
+ownerless event returns `no_owner` without consuming budget.
+
+There is therefore no admission point at which the applied-stop fact can
+legitimately become available between the first read and the re-read. Producing
+"transient missing evidence becomes available" would require a provider that
+mutates mid-classification — a **mocked probe**, which this ACT forbids. E21
+remains **NOT_EXECUTED**; no transient was fabricated.
+
+What the code *does* establish (covered by already-GREEN rows, not by E21): the
+reconcile is bounded — at most one attempt per accepted occurrence, counted
+before the re-read, monotone and durable — an unknown occurrence is a no-op, and
+an exhausted budget yields the honest terminal `internal_execution_error`, never
+a pause or Resume. That is the E22/E24 durability row in the host-lifecycle
+suite (19/19).
+
+### Cumulative executed rows on the repaired subject (73)
+
+host-lifecycle 19 · E20 11 · E26 9 · E11 4 · E25 4 · E12 5 · E04/E05/E17 6 ·
+E06/E16 5 · E13/E14 5 · E09 5.
+
+### Remaining gap
+
+**E21** NOT_EXECUTED (structural reason above). **E10** covered only at the
+kernel seam (the two operator-cancellation writers); its coordinator-level
+owner/action behaviour is still owed.
+
 budget in E22/E24), but they are not separately asserted roster rows.
