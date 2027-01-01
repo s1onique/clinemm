@@ -1,0 +1,22 @@
+{
+  "schema": "ALM05_JOINED_CORRESPONDENCE_RUN",
+  "version": "1.0.0",
+  "sourceDigest": "1febcad3d04fe5ec77e3f1fb4b83a69d0c2b665d7d078fb8fd7d9abe7f4922cc",
+  "inputRoster": {
+    "tools/formal-verification/verification/alm05.typed-policy-refusal.dfy": "4a63b5c18a1a510790db92eb66f86da293f13e9756ff3e3b3e9050322b64eade",
+    "tools/formal-verification/verification/alm05.typed-policy-refusal.oracle.dfy": "fe8e8fd4c8ff61ec115a51959493fc3239bbddb77aea2857c236f578caceeba1",
+    "tools/formal-verification/verification/alm05.correspondence.manifest.ts": "93965bbcb08a014773d24149ec09e82b532ecdcf11b8da3b8745995f94b8fe31",
+    "tools/formal-verification/verification/alm05.correspondence.collectors.ts": "b889eb49e4b8d6d398c92ccbe19edc72ac2f368d3e7325a3386fd70eec962db5",
+    "tools/formal-verification/status/alm05.correspondence.validator.ts": "0f19d38c5fc3c29f7f5cf5a1a96c8ef9e215664652a1667424b7963d279cab67",
+    "apps/vscode/elm/learn-decision-authority/src/Domain.elm": "fe996ae58e5d0713c41fd1eda51c158ebd9a4bd42e40c63ae18098aed81920a7",
+    "sdk/packages/shared/src/llms/tools.ts": "9acb9962d02ccd2d64dd5fce8967f2c8769fc71816e681d7cd3b9dcd15593952"
+  },
+  "rowCounts": {
+    "D": 13,
+    "E": 1,
+    "RT": 22
+  },
+  "comparableCount": 36,
+  "accepted": true,
+  "reasons": []
+}
