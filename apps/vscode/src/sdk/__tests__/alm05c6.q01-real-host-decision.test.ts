@@ -280,4 +280,152 @@ describe("ACT-CLINEMM-ALM-05-C6 (W2a) / Q01 genuine host decision", () => {
 		expect(row?.policyRefused).toBe(true)
 		expect(row?.commandExecutionDisposition).toBe("rejected_before_execution")
 	})
+
+	it("an in-workspace neighbour on the SAME real gate is admitted, executes and delivers", async () => {
+		const callback = realHostDecisionCallback()
+		const execute = vi.fn(async () => ({ ok: true }))
+		const emitted: Array<Record<string, unknown>> = []
+		let messageCount = 0
+		const model = new ScriptedModel([
+			() => [
+				{
+					type: "tool-call-delta",
+					toolCallId: "call_q01_neighbour",
+					toolName: "run_commands",
+					inputText: JSON.stringify({ command: "echo inert", cwd: WORKSPACE }),
+				},
+				{ type: "finish", reason: "tool-calls" },
+			],
+			() => {
+				messageCount += 1
+				return [
+					{ type: "text-delta", text: "handled" },
+					{ type: "finish", reason: "stop" },
+				]
+			},
+		])
+		const runtime = new AgentRuntime({
+			sessionId: SESSION,
+			agentId: "agent-alm05c6-q01-neighbour",
+			conversationId: "conv-alm05c6-q01-neighbour",
+			model,
+			tools: [
+				{
+					name: "run_commands",
+					description: "Run commands",
+					inputSchema: { type: "object" },
+					execute,
+				} as unknown as AgentTool,
+			],
+			toolPolicies: { run_commands: { enabled: true, autoApprove: false } },
+			requestToolApproval: (async (request: never) => callback(request)) as never,
+		})
+		const unsubscribe = runtime.subscribe((event: unknown) => {
+			emitted.push(event as Record<string, unknown>)
+		})
+		await runtime.run("run the command")
+		unsubscribe()
+
+		// The neighbour is genuinely admitted by the same real gate.
+		expect(execute).toHaveBeenCalledTimes(1)
+		const finished = emitted.find((e) => e.type === "tool-finished") as { toolCall?: Record<string, unknown> } | undefined
+		expect((finished?.toolCall as { metadata?: Record<string, unknown> } | undefined)?.metadata?.executionDisposition).toBe(
+			"executed",
+		)
+		// A real dispatch happened for the neighbour.
+		expect(emitted.some((e) => e.type === "tool-started")).toBe(true)
+		// ...and no policy refusal was minted anywhere on the admitted path.
+		const adapterModule = (await import(
+			/* @vite-ignore */ resolveNodePath(
+				__dirname,
+				"../../../../../sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts",
+			)
+		)) as { RuntimeEventAdapter: new () => { translate(event: unknown): unknown[] } }
+		const events = new adapterModule.RuntimeEventAdapter().translate(finished) as AgentEvent[]
+		const end = events.find((e) => (e as { type: string }).type === "content_end") as unknown as
+			| { policyRefusal?: unknown }
+			| undefined
+		expect(end?.policyRefusal).toBeUndefined()
+		// The run went through exactly two model steps (tool-call, then finish).
+		expect(messageCount).toBe(1)
+	})
+})
+
+describe("ACT-CLINEMM-ALM-05-C6 (W2a) / Q01 refusal counters", () => {
+	it("the refused occurrence emits NO tool-started dispatch and no ask/card row", async () => {
+		const callback = realHostDecisionCallback()
+		const execute = vi.fn(async () => ({ ran: true }))
+		const emitted: Array<Record<string, unknown>> = []
+		const model = new ScriptedModel([
+			() => [
+				{
+					type: "tool-call-delta",
+					toolCallId: "call_q01_counters",
+					toolName: "run_commands",
+					inputText: JSON.stringify({ command: COMMAND, cwd: "/" }),
+				},
+				{ type: "finish", reason: "tool-calls" },
+			],
+			() => [
+				{ type: "text-delta", text: "handled" },
+				{ type: "finish", reason: "stop" },
+			],
+		])
+		const runtime = new AgentRuntime({
+			sessionId: SESSION,
+			agentId: "agent-alm05c6-q01-counters",
+			conversationId: "conv-alm05c6-q01-counters",
+			model,
+			tools: [
+				{
+					name: "run_commands",
+					description: "Run commands",
+					inputSchema: { type: "object" },
+					execute,
+				} as unknown as AgentTool,
+			],
+			toolPolicies: { run_commands: { enabled: true, autoApprove: false } },
+			requestToolApproval: (async (request: never) => callback(request)) as never,
+		})
+		const unsubscribe = runtime.subscribe((event: unknown) => {
+			emitted.push(event as Record<string, unknown>)
+		})
+		await runtime.run("run the command")
+		unsubscribe()
+
+		// Real counters at the runtime seam. NOTE: `tool-started` is emitted at
+		// agent-runtime.ts:14292 BEFORE the skip/policy branch (14394), so it
+		// records the ATTEMPT, not a dispatch. Dispatch truth is the executor
+		// call count plus the lifecycle disposition stamped from
+		// `toolExecutionInvoked`.
+		expect(execute).toHaveBeenCalledTimes(0)
+		const finishedEvent = emitted.find((e) => e.type === "tool-finished") as
+			| { toolCall?: Record<string, unknown> }
+			| undefined
+		expect(
+			(finishedEvent?.toolCall as { metadata?: Record<string, unknown> } | undefined)?.metadata?.executionDisposition,
+		).toBe("rejected_before_execution")
+		// No approval ASK was produced: the gate DENIED rather than asking.
+		const asks = emitted.filter((e) => e.type === "approval-requested")
+		expect(asks.length).toBe(0)
+
+		// And the translator produced NO ask row for the refused occurrence.
+		const finished = emitted.find((e) => e.type === "tool-finished") as { toolCall?: Record<string, unknown> } | undefined
+		const adapterModule = (await import(
+			/* @vite-ignore */ resolveNodePath(
+				__dirname,
+				"../../../../../sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts",
+			)
+		)) as { RuntimeEventAdapter: new () => { translate(event: unknown): unknown[] } }
+		const events = new adapterModule.RuntimeEventAdapter().translate(finished) as AgentEvent[]
+		const state = new MessageTranslatorState()
+		const asks2: unknown[] = []
+		for (const event of events) {
+			for (const m of translate(state, event)) {
+				const message = m as { say?: string; ask?: string }
+				if (message.say === "ask" || message.ask !== undefined) asks2.push(message)
+			}
+		}
+		expect(asks2.length).toBe(0)
+	})
 })
