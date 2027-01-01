@@ -863,3 +863,111 @@ export function ctx01c6ValidateSegmentEvidenceFromDisk(
 		artifacts,
 	};
 }
+
+/**
+ * The RECEIVING VIEW abstraction (Ctx01c2ComposedEvidenceView shape) so the
+ * candidate/committed receipt parser re-reads through ITS OWN view rather than
+ * through node:fs. A commit-backed view proves the bytes that were COMMITTED.
+ */
+export interface Ctx01c6EvidenceView {
+	readText(relPath: string): string | null;
+	sha256(relPath: string): string | null;
+}
+
+/**
+ * Re-read ONE bound artifact through the receiving VIEW and compare the
+ * view's own re-derived digest to the recorded one.
+ */
+export function ctx01c6ReadArtifactBindingFromView(
+	binding: unknown,
+	view: Ctx01c6EvidenceView,
+	pathPrefix: string,
+	label: string,
+): Ctx01c6RawArtifactRead {
+	const structural = ctx01c6ValidateArtifactBinding(binding, label);
+	if (structural.length > 0) {
+		return {
+			ok: false,
+			reasons: structural,
+			observedSha256: null,
+			observedByteLength: null,
+			bytes: null,
+		};
+	}
+	const b = binding as Ctx01c6ArtifactBinding;
+	const abs = `${pathPrefix}${b.relativePath}`;
+	const observedSha256 = view.sha256(abs);
+	if (observedSha256 === null) {
+		return {
+			ok: false,
+			reasons: [`ARTIFACT_UNREADABLE:${label}:${b.relativePath}`],
+			observedSha256: null,
+			observedByteLength: null,
+			bytes: null,
+		};
+	}
+	const reasons: string[] = [];
+	if (observedSha256 !== b.sha256) {
+		reasons.push(`ARTIFACT_SHA_MISMATCH:${label}:${b.relativePath}`);
+	}
+	return {
+		ok: reasons.length === 0,
+		reasons,
+		observedSha256,
+		observedByteLength: null,
+		bytes: null,
+	};
+}
+
+/**
+ * The RECEIVING check through a VIEW: validate the manifest structurally AND
+ * re-read every bound artifact through the supplied view.
+ */
+export function ctx01c6ValidateSegmentEvidenceFromView(
+	manifest: unknown,
+	plan: Ctx01c5SegmentPlan,
+	view: Ctx01c6EvidenceView,
+	pathPrefix: string,
+): Ctx01c6SegmentEvidenceVerdict {
+	const structural = ctx01c5ValidateSegmentManifest(manifest, plan);
+	const reasons: string[] = [...structural.reasons];
+	const artifacts: { label: string; relativePath: string; observedSha256: string | null }[] = [];
+	const seenPaths = new Map<string, string>();
+	const m = manifest as Partial<Ctx01c6SegmentManifest> | null;
+
+	const check = (binding: unknown, label: string): void => {
+		const b = binding as Partial<Ctx01c6ArtifactBinding> | null;
+		if (b != null && typeof b.relativePath === "string") {
+			const prior = seenPaths.get(b.relativePath);
+			if (prior !== undefined) {
+				reasons.push(`DUPLICATE_ARTIFACT_PATH:${label}:${prior}`);
+			} else {
+				seenPaths.set(b.relativePath, label);
+			}
+		}
+		const read = ctx01c6ReadArtifactBindingFromView(binding, view, pathPrefix, label);
+		for (const r of read.reasons) reasons.push(r);
+		artifacts.push({
+			label,
+			relativePath: typeof b?.relativePath === "string" ? b.relativePath : "",
+			observedSha256: read.observedSha256,
+		});
+	};
+
+	check(m?.rawStdout, "segment.rawStdout");
+	check(m?.rawStderr, "segment.rawStderr");
+	const arms = Array.isArray(m?.arms) ? m!.arms : [];
+	for (const arm of arms) {
+		const armRec = arm as { id?: unknown; rawStdout?: unknown; rawStderr?: unknown };
+		const id = String(armRec?.id);
+		check(armRec?.rawStdout, `${id}.rawStdout`);
+		check(armRec?.rawStderr, `${id}.rawStderr`);
+	}
+
+	return {
+		ok: reasons.length === 0,
+		reasons,
+		manifestOk: structural.ok,
+		artifacts,
+	};
+}

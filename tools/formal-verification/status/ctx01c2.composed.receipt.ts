@@ -163,6 +163,116 @@ export interface Ctx01c2ReceiptValidationOptions {
 	readonly confinedEvidenceRoot?: string;
 }
 
+// ACT-CLINEMM-CTX-01-C6 (B03): the 14 C1 MODEL rows must be RE-DERIVED from the
+// CONTAINED SEGMENT EVIDENCE through this parser's OWN evidence view (never
+// node:fs), and compared to the recorded c1-model-mutants.json. Gated on C6
+// execution ownership: historical C4/C5 receipts keep their RECORDED status
+// and are never promoted by this check.
+import {
+	ctx01c5AggregateAcceptedSegments,
+	ctx01c6ValidateSegmentEvidenceFromView,
+	type Ctx01c5SegmentPlan,
+} from "../verification/ctx01c5.model-segments.ts";
+
+const CTX01C6_OWNER_ACT_FOR_RECEIPT =
+	"ACT-CLINEMM-CTX-01-C6-EXECUTABLE-SEGMENT-EVIDENCE-AND-NATIVE-CURRENT-CLOSURE-01";
+const CTX01C6_EVIDENCE_ROOT_FOR_RECEIPT = `.factory/evidence/${CTX01C6_OWNER_ACT_FOR_RECEIPT}`;
+
+/**
+ * Re-derive the 14 C1 MODEL rows from CONTAINED SEGMENT EVIDENCE through this
+ * parser's OWN view, and compare them to the RECORDED c1-model-mutants.json.
+ * A segment contributes only when it validates completely through the view; a
+ * missing, failed or ambiguous segment refuses the whole model roster. Nothing
+ * is inferred from the existence of a JSON file or from a PLAN_ONLY artifact.
+ */
+function ctx01c6CheckModelSegmentEvidence(a: {
+	readonly ownerAct: string | null;
+	readonly view: Ctx01c2ComposedEvidenceView;
+	readonly recordedModelJson: string | null;
+	readonly push: (code: string, detail?: string) => void;
+}): void {
+	if (a.ownerAct !== CTX01C6_OWNER_ACT_FOR_RECEIPT) return;
+	const prefix = `${CTX01C6_EVIDENCE_ROOT_FOR_RECEIPT}/`;
+	const planText = a.view.readText(`${prefix}segment-plan.json`);
+	if (planText === null) {
+		a.push("CTX01C6_SEGMENT_PLAN_ABSENT");
+		return;
+	}
+	let plan: Ctx01c5SegmentPlan;
+	try {
+		plan = JSON.parse(planText) as Ctx01c5SegmentPlan;
+	} catch {
+		a.push("CTX01C6_SEGMENT_PLAN_MALFORMED");
+		return;
+	}
+	if (plan.executionOwnerAct !== CTX01C6_OWNER_ACT_FOR_RECEIPT) {
+		a.push("CTX01C6_SEGMENT_PLAN_FOREIGN_OWNER");
+		return;
+	}
+	const manifests: unknown[] = [];
+	for (const seg of plan.segments ?? []) {
+		let accepted = 0;
+		let firstAccepted: unknown = null;
+		for (const attempt of ["attempt-1", "attempt-2", "attempt-3"]) {
+			const mText = a.view.readText(
+				`${prefix}segments/${seg.segmentId}/${attempt}/manifest.json`,
+			);
+			if (mText === null) continue;
+			let m: unknown;
+			try {
+				m = JSON.parse(mText);
+			} catch {
+				a.push("CTX01C6_SEGMENT_MANIFEST_MALFORMED", `${seg.segmentId}/${attempt}`);
+				continue;
+			}
+			const v = ctx01c6ValidateSegmentEvidenceFromView(m, plan, a.view, prefix);
+			if (v.ok) {
+				accepted += 1;
+				if (firstAccepted === null) firstAccepted = m;
+			} else {
+				for (const r of v.reasons) {
+					a.push("CTX01C6_SEGMENT_EVIDENCE_REFUSED", `${seg.segmentId}/${attempt}:${r}`);
+				}
+			}
+		}
+		if (accepted === 0) {
+			a.push("CTX01C6_SEGMENT_ABSENT", seg.segmentId);
+			continue;
+		}
+		if (accepted > 1) {
+			a.push("CTX01C6_SEGMENT_AMBIGUOUS_ATTEMPT", seg.segmentId);
+			continue;
+		}
+		manifests.push(firstAccepted);
+	}
+	const agg = ctx01c5AggregateAcceptedSegments(manifests, plan);
+	if (!agg.ok || agg.aggregate === null) {
+		for (const r of agg.reasons) a.push("CTX01C6_SEGMENT_AGGREGATE_REFUSED", r);
+		return;
+	}
+	if (agg.aggregate.total !== 14 || agg.aggregate.detected !== 14) {
+		a.push(
+			"CTX01C6_SEGMENT_AGGREGATE_COUNT",
+			`total=${agg.aggregate.total} detected=${agg.aggregate.detected}`,
+		);
+		return;
+	}
+	if (a.recordedModelJson === null) {
+		a.push("CTX01C6_RECORDED_MODEL_ROWS_ABSENT");
+		return;
+	}
+	let recorded: { total?: unknown; detected?: unknown };
+	try {
+		recorded = JSON.parse(a.recordedModelJson) as { total?: unknown; detected?: unknown };
+	} catch {
+		a.push("CTX01C6_RECORDED_MODEL_ROWS_MALFORMED");
+		return;
+	}
+	if (recorded.total !== 14 || recorded.detected !== 14) {
+		a.push("CTX01C6_RECORDED_MODEL_COUNTS_MISMATCH");
+	}
+}
+
 export function parseCtx01c2ComposedReceipt(
 	text: string,
 	options: Ctx01c2ReceiptValidationOptions,
@@ -417,6 +527,21 @@ export function parseCtx01c2ComposedReceipt(
 			}
 		}
 	}
+
+	// ---- 5b. C1 MODEL rows re-derived from CONTAINED SEGMENT EVIDENCE -------
+	// ACT-CLINEMM-CTX-01-C6 (B03). Only a C6-owned receipt is checked here, so
+	// historical C4/C5 receipts keep their RECORDED status and are never
+	// promoted. The recorded c1-model-mutants.json is read through the SAME
+	// view, and the 14 model rows must be re-derivable from validated segments.
+	ctx01c6CheckModelSegmentEvidence({
+		ownerAct: executionOwnerAct,
+		view: options.evidence,
+		recordedModelJson:
+			invocationRoot === null
+				? null
+				: options.evidence.readText(`${invocationRoot}/c1-model-mutants.json`),
+		push: (code, detail) => push(code as never, detail),
+	});
 
 	// ---- 6. MEASURED toolchain + pinned-environment identity (QD01) --------
 	// ACT-CLINEMM-CTX-01-C4. The status authority's `evaluateToolchain` reads
