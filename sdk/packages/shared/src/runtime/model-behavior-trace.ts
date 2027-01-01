@@ -2304,6 +2304,78 @@ const FORBIDDEN_PAYLOAD_KEYS = new Set([
 const TAIL_PRESERVED_PAYLOAD_KEYS = new Set(["stagnationDecisionHistory"]);
 
 /**
+ * ACT-CLINEMM-OPD-02-C3-TYPED-STOP-REASON-AUTHORITY-CONSERVATION-01.
+ *
+ * THE TYPED-STOP-REASON CONSERVATION BOUNDARY.
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ * The generic string projection below replaces ANY string longer than 64
+ * characters with `[STRING:<len>]`. That is the right default for opaque
+ * identifiers and for content-bearing text, but it is a LOSSY projection for
+ * the ONE payload field whose exact value IS the pause authority's own type
+ * distinction: `stopReason`.
+ *
+ * The demonstrated P0: the runtime hook reason
+ * `twl_control_plane_bound_exhausted:no_item_owns_the_execution_quantum` is
+ * EXACTLY 68 characters, so the diagnostic projection replaced it with
+ * `[STRING:68]` BEFORE the SDK abort-cause retention read it back. The
+ * retained terminal evidence then carried no recognizable producer token, so
+ * the real pause resolver could only return
+ * `integrity_fault:unrecognized_producer_token` with no bounded detail and
+ * no source occurrence — even though the frozen Elm policy DOES recognize
+ * that exact token. A valid, admitted, applied runtime stop reason was
+ * destroyed by the DIAGNOSTIC layer.
+ *
+ * WHAT IS CONSERVED, AND WHAT IS NOT
+ * ----------------------------------
+ * The set below is FINITE, CLOSED and EXACT-MEMBERSHIP: a value is conserved
+ * only when the WHOLE string is byte-identical to one of these admitted
+ * typed tokens. Concretely, and deliberately:
+ *
+ *   - the general 64-character ceiling is NOT raised and is unchanged for
+ *     every other string and every other key;
+ *   - NO prefix is exempted — a string that merely STARTS WITH a known
+ *     prefix (`...:no_item_owns_the_execution_quantum`, `...:extra`, a
+ *     truncated token, an embedded prefix) is still elided, so a near-miss
+ *     can never be laundered into a recognized token;
+ *   - NO arbitrary string is preserved under `stopReason`: only these exact
+ *     closed-vocabulary tokens;
+ *   - the completion-hold host reason (`twl_completion_hold_dead_end:<id>:
+ *     <prerequisite>`) is DELIBERATELY NOT here. Its tail is bounded free
+ *     text, not a closed token, and preserving it would reintroduce raw
+ *     completion-hold text into the diagnostic record;
+ *   - ALL other sanitisation is untouched: `FORBIDDEN_PAYLOAD_KEYS`
+ *     redaction, the array ceiling, the tail-preserved decision history,
+ *     error-message redaction and the value-shape rules all still apply,
+ *     because this boundary is consulted only in the string branch, for the
+ *     exact key and the exact value.
+ *
+ * The conservation is a TRANSPORT fix, not a classification change: the
+ * closed tokens are the same ones the frozen Elm pause policy already
+ * recognizes, and an unrecognized long token is STILL elided, so this
+ * boundary can never mint pause authority.
+ */
+const CONSERVED_TYPED_STOP_REASON_TOKENS: ReadonlySet<string> = new Set([
+	"twl_work_plane_admission_denied",
+	"twl_work_plane_admission_denied:work_plane_admission_denied",
+	"twl_control_plane_bound_exhausted",
+	"twl_control_plane_bound_exhausted:no_item_owns_the_execution_quantum",
+	"twl_control_plane_bound_exhausted:no_admissible_successor",
+]);
+
+/**
+ * The payload keys whose exact admitted typed stop-reason token is conserved.
+ *
+ * A named set, not a blanket rule: only the field that carries the typed stop
+ * reason is exempt from the lossy projection, and only for the exact tokens
+ * above.
+ */
+const CONSERVED_TYPED_STOP_REASON_KEYS: ReadonlySet<string> = new Set([
+	"stopReason",
+]);
+
+/**
  * Strip non-privacy-safe values from a payload.
  *
  * Allowed value shapes: `undefined`, `null`, booleans, finite numbers,
@@ -2375,6 +2447,21 @@ function sanitizePayloadValue(value: unknown, key?: string): unknown {
 		return Number.isFinite(value) ? value : String(value);
 	}
 	if (typeof value === "string") {
+		// ACT-CLINEMM-OPD-02-C3: the TYPED STOP REASON conservation boundary.
+		//
+		// The diagnostic projection must never destroy the exact admitted
+		// typed stop reason, because that exact value IS the pause
+		// authority's own type distinction. Conservation is EXACT (whole
+		// string) and CLOSED (finite set), so a near-miss, a prefix, an
+		// embedded prefix or an arbitrary long string is still elided and
+		// the classifier stays the sole authority.
+		if (
+			key !== undefined &&
+			CONSERVED_TYPED_STOP_REASON_KEYS.has(key) &&
+			CONSERVED_TYPED_STOP_REASON_TOKENS.has(value)
+		) {
+			return value;
+		}
 		// Long strings are the classic carrier for raw content. Only short
 		// opaque identifiers survive.
 		return value.length <= 64 ? value : `[STRING:${value.length}]`;
