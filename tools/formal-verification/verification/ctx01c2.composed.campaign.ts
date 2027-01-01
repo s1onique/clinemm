@@ -676,6 +676,15 @@ export function ctx01c2CorrespondenceWitnessPhase(
 	);
 	// C1 renewal (ACT-CLINEMM-CTX-01-C4): the real production collector compared
 	// against the FRESH compiled C1 oracle — immutable 95-row roster.
+	//
+	// MEASURED (observed): the C1 correspondence runner spawns the compiled
+	// oracle WITHOUT supplying the gate's module-resolution root, whereas the C2
+	// runner supplies it itself. Without NODE_PATH the compiled Dafny runtime
+	// cannot resolve `bignumber.js`, so the oracle exits 1 with ZERO rows and the
+	// phase failed with `ORACLE GATE FAILED: oracle exit status 1; empty oracle
+	// output`. The gate-owned resolution root is therefore supplied here
+	// EXPLICITLY, exactly as the oracle GENERATION phase already does, so the C1
+	// renewal does not depend on the caller's ambient NODE_PATH either.
 	const c1OracleJs = join(outRoot, "ctx01oracle.js");
 	const run1 = existsSync(c1OracleJs)
 		? spawnSync(
@@ -684,7 +693,14 @@ export function ctx01c2CorrespondenceWitnessPhase(
 					"tools/formal-verification/verification/ctx01c1.correspondence.ts",
 					c1OracleJs,
 				],
-				{ cwd: repoRoot, encoding: "utf8" },
+				{
+					cwd: repoRoot,
+					encoding: "utf8",
+					env: {
+						...process.env,
+						NODE_PATH: join(repoRoot, "tools/formal-verification/node_modules"),
+					},
+				},
 			)
 		: null;
 	const artifacts: Ctx01c2PhaseArtifact[] = [
