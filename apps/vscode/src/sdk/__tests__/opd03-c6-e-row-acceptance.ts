@@ -55,9 +55,9 @@ export const EXECUTED_ROWS: readonly ExecutedRow[] = [
 	{
 		ids: ["E21"],
 		witness:
-			"opd03-c6-e21-deferred-marker-conservation.test.ts + opd03-c6-e21-producer-adapter-translator.test.ts + opd03-c4-e21.transient-availability.test.ts",
+			"opd03-c6-e21-deferred-marker-conservation.test.ts + opd03-c6-e21-producer-adapter-translator.test.ts + opd03-c6-e21-real-producer-applied-stop.test.ts + opd03-c4-e21.transient-availability.test.ts",
 		runner: "bun",
-		passed: 8,
+		passed: 9,
 		failed: 0,
 	},
 	{ ids: ["E23"], witness: "opd03-c4-e23.retained-vs-unavailable.test.ts", runner: "bun", passed: 1, failed: 0 },

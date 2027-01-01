@@ -171,6 +171,7 @@ export const E_ROSTER: readonly RosterRow[] = [
 		id: "E21",
 		subkeys: [
 			"s1-same-event-off",
+			"s1a-real-producer-committed-fact",
 			"s2-on-identical",
 			"s3-deferred-marker-fact",
 			"s4-superseded-foreign-owner",
