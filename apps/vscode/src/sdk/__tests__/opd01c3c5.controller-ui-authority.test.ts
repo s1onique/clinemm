@@ -672,7 +672,29 @@ describe("ACT-CLINEMM-OPD-01-C3-C5 — W1 C4 accepted manual cancel through the 
 		expect(turnState.pauseReason).toBeUndefined()
 	})
 
-	it("C4 unknown interruption: an interrupted done with no retained applied evidence degrades to unavailable", async () => {
+	// ACT-CLINEMM-OPD-03-C4 (R2) — this row is RE-BOUND to the I05/I11
+	// semantics. It is retained, never removed.
+	//
+	// SUPERSEDED EXPECTATION (kept here as the record of what changed): the row
+	// previously asserted `phase === "resumable"` with
+	// `pauseReason.cause === "unavailable"` and the operator-facing label
+	// "Paused — reason unavailable". That is a FAULT-BASED ACTIONABLE PAUSE: an
+	// interrupted `done` carrying NO retained applied-stop evidence was
+	// published as a resumable pause whose stated reason was that the reason
+	// could not be established.
+	//
+	// I05 forbids exactly that — "No terminal dead end, diagnostic fault,
+	// generic interruption, unknown producer, exhausted budget, missing result
+	// or hold reason alone authorizes Pause/Resume" — and I11 forbids a fault
+	// from selecting an actionable pause "directly or via coarse phase, legacy
+	// label or restore". The compiled Elm lifecycle authority therefore decides
+	// this occurrence as a typed TERMINAL NON-SUCCESS, and the published
+	// surface carries the typed outcome with no actionable pause reason.
+	//
+	// The genuinely actionable sibling rows above are UNCHANGED and still pass
+	// (`controller.cancelTask()` -> `resumable` + `operator_interruption` +
+	// "Paused manually"): an explicit operator action keeps its own authority.
+	it("C4 unknown interruption: an interrupted done with no retained applied evidence yields the typed terminal non-success, not an actionable pause", async () => {
 		installActiveSession(SESSION_A)
 		await ingressAgentEvent(SESSION_A, {
 			type: "done",
@@ -685,9 +707,21 @@ describe("ACT-CLINEMM-OPD-01-C3-C5 — W1 C4 accepted manual cancel through the 
 		const turnState = state.turnState as unknown as {
 			phase: string
 			pauseReason?: { cause?: string }
+			terminalOutcome?: { kind?: string; disposition?: string; cause?: string }
 		}
-		expect(turnState.phase).toBe("resumable")
-		expect(turnState.pauseReason?.cause).toBe("unavailable")
-		expect(pauseReasonPresentation(turnState.pauseReason as never).label).toBe("Paused — reason unavailable")
+		// I11: no fault authorises an actionable Pause/Resume.
+		expect(turnState.phase).toBe("terminal_non_success")
+		expect(turnState.phase).not.toBe("resumable")
+		// No actionable pause reason travels with the terminal outcome, so no
+		// "Paused — reason unavailable" operator surface can be derived from it.
+		expect(turnState.pauseReason).toBeUndefined()
+		// I01/I04: the disposition is explicit, typed and NON-success.
+		expect(turnState.terminalOutcome?.kind).toBe("terminal_non_success")
+		expect(turnState.terminalOutcome?.disposition).toBe("internal_execution_error")
+		// I11: the exact diagnostic code is retained in structured form rather
+		// than being flattened into an operator-actionable pause label.
+		expect(turnState.terminalOutcome?.cause).toBe("no_matching_applied_terminal")
+		// The committing writer is the named production terminal seam.
+		expect(internals().turnStateTracker.currentWriterId).toBe("session-event-turn-complete-terminal-non-success")
 	})
 })
