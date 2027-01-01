@@ -1,0 +1,49 @@
+ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01-C6-ISOLATED-SEMANTIC-AND-FORMAL-QUALIFICATION-CLOSURE-01
+FINAL IDENTITY RECONCILIATION (observed, never predicted)
+
+C6_ENTRY_HEAD            7b338d6247c18fc483691e584226c3af9a2c00ef
+C6_ENTRY_TREE            92708daa8712478e52dcf8065cc37748c6412f13
+
+QUALIFYING_INPUT_HEAD    6d1a2a6d121ca3652c0abcc0f6928fb864650a13   (adds the single ACT-owned C6 witness)
+QUALIFYING_INPUT_TREE    10f43c3b9fe00bb6480a6143529d20466bf2fae6
+
+EVIDENCE_HEAD            796ec3c1cda42b465d71ca375f617168aae80a6b   (W2 + W4 evidence only)
+EVIDENCE_TREE            dfc69b99a02b751f4cb960a71741c3e480ab3276
+
+ALLOWED DELTA vs C6_ENTRY_HEAD (whole):
+  .factory/evidence/ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01-C6-.../   (C6 evidence only)
+  apps/vscode/src/sdk/__tests__/act-clinemm-private-tmp-r0-persistent-authority01-c6.e10-hard-deny-e12-rebinding.test.ts   (ACT-owned focused witness)
+PRODUCTION_DELTA = NONE. MODEL_DELTA = NONE. SCHEMA_DELTA = NONE. LOCKFILE_DELTA = NONE.
+PUSH = NONE.
+
+EXECUTABLE INPUT BINDING
+Every executable input of the W1 witness runs and the W4 gates is byte-identical between
+QUALIFYING_INPUT_HEAD and EVIDENCE_HEAD: the evidence commits touched ONLY the C6 evidence
+root. The 44-file frozen input roster (w0/frozen-inputs.sha256) still re-hashes identically,
+including the RP-18 model 29db4bb92f881901123bc526ebfe099d0c2f27e49d6f4823e112560b45944e01.
+
+GATES (committed qualifying subject)
+  repository-hygiene  exit 0  "PASS: 32617 tracked paths, 0 ephemeral root fixtures, 0
+                              non-portable tracked paths" (pre-evidence-commit observation)
+  repository-hygiene  exit 0  "PASS: 32624 tracked paths, 0 ephemeral root fixtures, 0
+                              non-portable tracked paths" (post-evidence-commit observation)
+  extension-typecheck exit 0  (locked tsc --noEmit -p tsconfig.json, empty output)
+
+DAFNY
+  dafny 4.11.0 at /run/current-system/sw/bin/dafny
+  verify  exit 0  "35 verified, 0 errors"
+  audit   exit 0  "0 findings"
+
+ISOLATED MUTATION CAMPAIGN
+  0 / 15 killed. NO arm executed. ISOLATED_ENV_GREEN NOT admitted: the detached worktree
+  lacks the .gitignore'd workspace `dist/` build payload the committed vitest aliases need.
+
+FOREIGN STATE PRESERVED
+  stash@{0}: On main: SEP01-baseline-vscode (untouched)
+  4 foreign prunable worktrees (/private/tmp/acos-base-0f9, ci03-absence, ci03-red,
+  wt-bjcc04c1) untouched and never pruned.
+  ACT-owned detached root /private/tmp/c6-iso-JZDLaNLP removed non-force; only its own
+  node_modules were deleted.
+
+No future SHA is written here. FINAL_HEAD is whatever commit carries this file; it is
+reported by its external terminal receipt, not by this content.
