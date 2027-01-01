@@ -7,10 +7,11 @@ import {
 	CTX01C5_DEFAULT_SEGMENT_PARTITION,
 	ctx01c5AggregateAcceptedSegments,
 	ctx01c5BuildPlan,
-	ctx01c5BuildSegmentManifest,
+	ctx01c6BuildSegmentManifest,
 	ctx01c5ValidatePlanCoverage,
 	ctx01c5ValidateSegmentManifest,
 	type Ctx01c5SegmentManifest,
+	type Ctx01c6SegmentManifest,
 } from "./ctx01c5.model-segments.ts";
 
 const PLAN = ctx01c5BuildPlan({
@@ -24,19 +25,58 @@ const PLAN = ctx01c5BuildPlan({
 
 const SHA = "a".repeat(64);
 
-/** A coherent manifest for ONE plan segment (SYNTHETIC_REAL fixture). */
-function manifestFor(segmentId: string, over: Partial<Ctx01c5SegmentManifest> = {}) {
+// ACT-CLINEMM-CTX-01-C6: the C5 fixture was LABEL-ONLY (schema 1.x). The
+// evidence-bound 2.x shape is now required, so the coherent fixture carries a
+// measured toolchain, conserved closure and per-arm raw artifact bytes.
+const TOOLCHAIN = {
+	dafny: "4.11.0",
+	z3: "Z3 version 4.16.0 - 64 bit",
+	node: "v22.22.3",
+	bun: "1.4.4",
+	nixpkgsRev: "8c91a71d13451abc40eb9dae8910f972f979852f",
+	flakeLockSha256: SHA,
+};
+
+const ART = (name: string) => ({ relativePath: `seg/${name}`, sha256: SHA, byteLength: 128 });
+
+const COMMAND = {
+	argv: ["bun", "ctx01c1.mutation-campaign.ts", "out.json", "M01"],
+	cwd: ".",
+};
+
+function armFor(id: string) {
+	return {
+		id,
+		outcome: "DIFFERENTIAL_DETECTED" as const,
+		modelSha256: SHA,
+		mutationTarget: `clause:${id}`,
+		rawStdout: ART(`${id}.stdout`),
+		rawStderr: ART(`${id}.stderr`),
+		childExit: 0,
+		childSignal: null,
+		classifiedFromRaw: true,
+	};
+}
+
+/** A coherent EVIDENCE-BOUND manifest for ONE plan segment (SYNTHETIC_REAL). */
+function manifestFor(segmentId: string, over: Partial<Ctx01c6SegmentManifest> = {}) {
 	const seg = PLAN.segments.find((s) => s.segmentId === segmentId)!;
-	return ctx01c5BuildSegmentManifest({
+	return ctx01c6BuildSegmentManifest({
 		plan: PLAN,
 		segmentId,
+		attemptId: "attempt-1",
+		command: COMMAND,
 		requestedIds: [...seg.mutantIds],
 		executedIds: [...seg.mutantIds],
 		startedAt: "2027-01-01T00:00:00.000Z",
 		finishedAt: "2027-01-01T00:01:00.000Z",
 		childExit: 0,
 		childSignal: null,
-		arms: seg.mutantIds.map((id) => ({ id, outcome: "DIFFERENTIAL_DETECTED", modelSha256: SHA })),
+		toolchainBefore: TOOLCHAIN,
+		toolchainAfter: TOOLCHAIN,
+		rawStdout: ART("segment.stdout"),
+		rawStderr: ART("segment.stderr"),
+		arms: seg.mutantIds.map((id) => armFor(id)),
 		...over,
 	});
 }

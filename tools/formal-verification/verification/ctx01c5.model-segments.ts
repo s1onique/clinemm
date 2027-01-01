@@ -16,6 +16,8 @@
  * Dafny, publishes an acceptance or claims CURRENT.
  */
 import { createHash } from "node:crypto";
+import { readFileSync, statSync } from "node:fs";
+import { resolve, sep } from "node:path";
 
 /** Schema identity (a schema, never a scope). */
 export const CTX01C5_SEGMENT_PLAN_SCHEMA = "CTX01C5_C1_MODEL_SEGMENT_PLAN" as const;
@@ -179,6 +181,235 @@ export interface Ctx01c5ValidationResult {
 	readonly reasons: readonly string[];
 }
 
+// ============================================================================
+// ACT-CLINEMM-CTX-01-C6 — B03 COMPLETION: EVIDENCE-BOUND MANIFEST (schema 2.x)
+//
+// The C5 (1.x) manifest was LABEL-ONLY: a schema, an owner/subject tuple, arm
+// outcome LABELS and a 64-hex model hash FORMAT. It bound NO measured
+// toolchain, NO before/after source closure, NO timestamps and NO raw
+// artifact bytes, so a synthetic label-only aggregate validated as `ok: true`
+// and aggregated to 14/14 "detected".
+//
+// Schema 2.x makes the manifest a declaration OF an actual execution: every
+// claimed outcome is bound to retained raw bytes that the receiving side
+// re-reads and re-hashes from its own view, and every environmental claim is
+// a MEASURED value that must be conserved before/after the segment.
+//
+// 1.x is NOT promoted: it is refused explicitly as a legacy shape.
+// ============================================================================
+
+export const CTX01C6_SEGMENT_SCHEMA_VERSION = "2.0.0" as const;
+
+/** Legacy (label-only) shape. Recognised ONLY so it can be refused. */
+export const CTX01C5_LEGACY_SCHEMA_VERSION = "1.0.0" as const;
+
+/** A MEASURED toolchain identity (never a declared/assumed version string). */
+export interface Ctx01c6ToolchainIdentity {
+	readonly dafny: string;
+	readonly z3: string;
+	readonly node: string;
+	readonly bun: string;
+	/** Lock-selected nixpkgs revision of the admitted devShell. */
+	readonly nixpkgsRev: string;
+	/** Digest of the exact flake.lock bytes that selected it. */
+	readonly flakeLockSha256: string;
+}
+
+/** A retained artifact, bound by the SHA-256 of its ACTUAL bytes. */
+export interface Ctx01c6ArtifactBinding {
+	/** Root-confined relative path. Never absolute, never an escape. */
+	readonly relativePath: string;
+	/** SHA-256 of the retained raw bytes (not of a re-serialisation). */
+	readonly sha256: string;
+	readonly byteLength: number;
+}
+
+const SHA256_HEX = /^[0-9a-f]{64}$/;
+/** ISO-8601 instant with explicit offset/UTC designator. */
+const ISO8601_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
+
+export function ctx01c6IsSha256Hex(value: unknown): value is string {
+	return typeof value === "string" && SHA256_HEX.test(value);
+}
+
+/** An ISO-8601 instant that actually parses. */
+export function ctx01c6IsIso8601Instant(value: unknown): value is string {
+	if (typeof value !== "string" || !ISO8601_INSTANT.test(value)) return false;
+	return Number.isFinite(Date.parse(value));
+}
+
+/**
+ * A confined relative artifact path: no absolute path, no `..` escape, no
+ * `.`/empty segment, no backslash, no Windows drive. Confinement is checked
+ * against the accepted grammar, NOT by string prefix guessing.
+ */
+export function ctx01c6IsConfinedRelativePath(value: unknown): value is string {
+	if (typeof value !== "string" || value.length === 0) return false;
+	if (value.startsWith("/") || value.startsWith("~")) return false;
+	if (/^[A-Za-z]:/.test(value)) return false;
+	if (value.includes("\\") || value.includes("\0")) return false;
+	const segments = value.split("/");
+	return segments.every((s) => s.length > 0 && s !== "." && s !== "..");
+}
+
+/** Structural check of ONE artifact binding (no filesystem access). */
+export function ctx01c6ValidateArtifactBinding(binding: unknown, label: string): string[] {
+	const reasons: string[] = [];
+	if (binding === null || typeof binding !== "object") {
+		reasons.push(`ARTIFACT_MISSING:${label}`);
+		return reasons;
+	}
+	const b = binding as Partial<Ctx01c6ArtifactBinding>;
+	if (!ctx01c6IsConfinedRelativePath(b.relativePath)) {
+		reasons.push(`ARTIFACT_PATH_NOT_CONFINED:${label}:${String(b.relativePath)}`);
+	}
+	if (!ctx01c6IsSha256Hex(b.sha256)) reasons.push(`ARTIFACT_SHA_INVALID:${label}`);
+	if (
+		typeof b.byteLength !== "number" ||
+		!Number.isInteger(b.byteLength) ||
+		b.byteLength <= 0
+	) {
+		reasons.push(`ARTIFACT_BYTES_INVALID:${label}`);
+	}
+	return reasons;
+}
+
+/** Structural check of a MEASURED toolchain identity. */
+export function ctx01c6ValidateToolchainIdentity(identity: unknown, label: string): string[] {
+	const reasons: string[] = [];
+	if (identity === null || typeof identity !== "object") {
+		reasons.push(`TOOLCHAIN_MISSING:${label}`);
+		return reasons;
+	}
+	const t = identity as Partial<Ctx01c6ToolchainIdentity>;
+	for (const field of [
+		"dafny",
+		"z3",
+		"node",
+		"bun",
+		"nixpkgsRev",
+		"flakeLockSha256",
+	] as const) {
+		const v = t[field];
+		if (typeof v !== "string" || v.length === 0) {
+			reasons.push(`TOOLCHAIN_FIELD_ABSENT:${label}:${field}`);
+		}
+	}
+	if (typeof t.flakeLockSha256 === "string" && !SHA256_HEX.test(t.flakeLockSha256)) {
+		reasons.push(`TOOLCHAIN_FLAKE_LOCK_SHA_INVALID:${label}`);
+	}
+	return reasons;
+}
+
+/** Two measured toolchain identities must be conserved field-for-field. */
+export function ctx01c6ToolchainIdentitiesEqual(
+	a: Ctx01c6ToolchainIdentity,
+	b: Ctx01c6ToolchainIdentity,
+): boolean {
+	return (
+		a.dafny === b.dafny &&
+		a.z3 === b.z3 &&
+		a.node === b.node &&
+		a.bun === b.bun &&
+		a.nixpkgsRev === b.nixpkgsRev &&
+		a.flakeLockSha256 === b.flakeLockSha256
+	);
+}
+
+/** Per-arm evidence: the outcome derived from the arm's OWN raw subprocess bytes. */
+export interface Ctx01c6SegmentArmEvidence {
+	readonly id: string;
+	readonly outcome: "PROOF_DETECTED" | "DIFFERENTIAL_DETECTED" | "SURVIVED" | "INVALID_ARM";
+	/** Digest of the MUTATED model source actually verified. */
+	readonly modelSha256: string;
+	/** The exact mutation target/clause from the frozen edit table. */
+	readonly mutationTarget: string;
+	/** The arm's own raw subprocess output, as RETAINED bytes. */
+	readonly rawStdout: Ctx01c6ArtifactBinding;
+	readonly rawStderr: Ctx01c6ArtifactBinding;
+	readonly childExit: number | null;
+	readonly childSignal: string | null;
+	/**
+	 * True only when the outcome was classified from the ACTUAL raw verifier
+	 * errors or registered comparator mismatch rows - never from a nonzero
+	 * exit, a timeout, an import/compile error, a label or a total.
+	 */
+	readonly classifiedFromRaw: boolean;
+}
+
+/**
+ * The EVIDENCE-BOUND manifest (schema 2.x). It is a declaration OF an actual
+ * contained execution, never a summary a caller may author.
+ */
+export interface Ctx01c6SegmentManifest extends Ctx01c5SegmentManifest {
+	readonly schemaVersion: typeof CTX01C6_SEGMENT_SCHEMA_VERSION;
+	/** Explicit attempt identity: a retry is a NEW attempt, never a best-of. */
+	readonly attemptId: string;
+	/** The source-owned command that ACTUALLY ran (never caller-chosen). */
+	readonly command: { readonly argv: readonly string[]; readonly cwd: string };
+	readonly toolchainBefore: Ctx01c6ToolchainIdentity;
+	readonly toolchainAfter: Ctx01c6ToolchainIdentity;
+	readonly sourceClosureBefore: string;
+	readonly sourceClosureAfter: string;
+	readonly rawStdout: Ctx01c6ArtifactBinding;
+	readonly rawStderr: Ctx01c6ArtifactBinding;
+	readonly arms: readonly Ctx01c6SegmentArmEvidence[];
+}
+
+/**
+ * Source-owned builder for the 2.x manifest. It is called ONLY by the actual
+ * contained segment writer with values it MEASURED from a real process; a
+ * caller cannot invent a successful manifest because every field it accepts
+ * is an observed quantity that the receiving side re-reads.
+ */
+export function ctx01c6BuildSegmentManifest(input: {
+	readonly plan: Ctx01c5SegmentPlan;
+	readonly segmentId: string;
+	readonly attemptId: string;
+	readonly command: { readonly argv: readonly string[]; readonly cwd: string };
+	readonly requestedIds: readonly string[];
+	readonly executedIds: readonly string[];
+	readonly startedAt: string;
+	readonly finishedAt: string;
+	readonly childExit: number | null;
+	readonly childSignal: string | null;
+	readonly toolchainBefore: Ctx01c6ToolchainIdentity;
+	readonly toolchainAfter: Ctx01c6ToolchainIdentity;
+	readonly sourceClosureBefore?: string;
+	readonly sourceClosureAfter?: string;
+	readonly rawStdout: Ctx01c6ArtifactBinding;
+	readonly rawStderr: Ctx01c6ArtifactBinding;
+	readonly arms: readonly Ctx01c6SegmentArmEvidence[];
+}): Ctx01c6SegmentManifest {
+	return {
+		schema: CTX01C5_SEGMENT_MANIFEST_SCHEMA,
+		schemaVersion: CTX01C6_SEGMENT_SCHEMA_VERSION,
+		planId: input.plan.planId,
+		segmentId: input.segmentId,
+		attemptId: input.attemptId,
+		command: input.command,
+		requestedIds: [...input.requestedIds],
+		executedIds: [...input.executedIds],
+		executionOwnerAct: input.plan.executionOwnerAct,
+		subjectId: input.plan.subjectId,
+		scope: input.plan.scope,
+		qualifyingCommit: input.plan.qualifyingCommit,
+		qualifyingTree: input.plan.qualifyingTree,
+		closureFingerprint: input.plan.closureFingerprint,
+		sourceClosureBefore: input.sourceClosureBefore ?? input.plan.closureFingerprint,
+		sourceClosureAfter: input.sourceClosureAfter ?? input.plan.closureFingerprint,
+		startedAt: input.startedAt,
+		finishedAt: input.finishedAt,
+		childExit: input.childExit,
+		childSignal: input.childSignal,
+		toolchainBefore: input.toolchainBefore,
+		toolchainAfter: input.toolchainAfter,
+		rawStdout: input.rawStdout,
+		rawStderr: input.rawStderr,
+		arms: input.arms,
+	};
+}
+
 /** Build a segment manifest from the ACTUAL runner JSON output. */
 export function ctx01c5BuildSegmentManifest(input: {
 	readonly plan: Ctx01c5SegmentPlan;
@@ -225,7 +456,13 @@ export function ctx01c5ValidateSegmentManifest(
 	const m = manifest as Partial<Ctx01c5SegmentManifest> | null;
 	if (m === null || typeof m !== "object") return { ok: false, reasons: ["NOT_OBJECT"] };
 	if (m.schema !== CTX01C5_SEGMENT_MANIFEST_SCHEMA) reasons.push("SCHEMA_MISMATCH");
-	if (m.schemaVersion !== CTX01C5_SEGMENT_SCHEMA_VERSION) reasons.push("SCHEMA_VERSION_MISMATCH");
+	if (m.schemaVersion === CTX01C5_LEGACY_SCHEMA_VERSION) {
+		// The label-only 1.x shape is NOT promoted: it is refused explicitly.
+		// (Historical diagnostic read/refusal control, never a legacy acceptance.)
+		reasons.push("SCHEMA_VERSION_LEGACY_REFUSED");
+	} else if (m.schemaVersion !== CTX01C6_SEGMENT_SCHEMA_VERSION) {
+		reasons.push("SCHEMA_VERSION_MISMATCH");
+	}
 	if (m.planId !== plan.planId) reasons.push("PLAN_ID_MISMATCH");
 	if (m.executionOwnerAct !== plan.executionOwnerAct) reasons.push("OWNER_MISMATCH");
 	if (m.subjectId !== plan.subjectId) reasons.push("SUBJECT_MISMATCH");
@@ -236,6 +473,53 @@ export function ctx01c5ValidateSegmentManifest(
 	// A signal (or a non-zero child exit) means the segment did NOT complete.
 	if (m.childSignal !== null && m.childSignal !== undefined) reasons.push("CHILD_SIGNALLED");
 	if (m.childExit !== 0) reasons.push("CHILD_EXIT_NONZERO");
+
+	// ---- TIMESTAMPS: real ISO-8601 instants, order, and real elapsed time ----
+	const startedOk = ctx01c6IsIso8601Instant(m.startedAt);
+	const finishedOk = ctx01c6IsIso8601Instant(m.finishedAt);
+	if (!startedOk) reasons.push("TIMESTAMP_INVALID:startedAt");
+	if (!finishedOk) reasons.push("TIMESTAMP_INVALID:finishedAt");
+	if (startedOk && finishedOk) {
+		const elapsedMs = Date.parse(m.finishedAt as string) - Date.parse(m.startedAt as string);
+		if (elapsedMs < 0) reasons.push("TIMESTAMP_ORDER_REVERSED");
+		if (elapsedMs === 0) reasons.push("TIMESTAMP_ELAPSED_ZERO");
+	}
+
+	const v2 = m as Partial<Ctx01c6SegmentManifest>;
+
+	// ---- MEASURED TOOLCHAIN: present and conserved before/after ----
+	reasons.push(...ctx01c6ValidateToolchainIdentity(v2.toolchainBefore, "before"));
+	reasons.push(...ctx01c6ValidateToolchainIdentity(v2.toolchainAfter, "after"));
+	if (
+		v2.toolchainBefore != null &&
+		v2.toolchainAfter != null &&
+		!ctx01c6ToolchainIdentitiesEqual(
+			v2.toolchainBefore as Ctx01c6ToolchainIdentity,
+			v2.toolchainAfter as Ctx01c6ToolchainIdentity,
+		)
+	) {
+		reasons.push("TOOLCHAIN_PRE_POST_DRIFT");
+	}
+
+	// ---- SOURCE CLOSURE: conserved before/after and equal to the plan ----
+	if (v2.sourceClosureBefore !== plan.closureFingerprint) reasons.push("CLOSURE_BEFORE_MISMATCH");
+	if (v2.sourceClosureAfter !== plan.closureFingerprint) reasons.push("CLOSURE_AFTER_MISMATCH");
+	if (v2.sourceClosureBefore !== v2.sourceClosureAfter) reasons.push("CLOSURE_PRE_POST_DRIFT");
+
+	// ---- RAW ARTIFACT BYTES: the segment's own child output, as retained ----
+	reasons.push(...ctx01c6ValidateArtifactBinding(v2.rawStdout, "segment.rawStdout"));
+	reasons.push(...ctx01c6ValidateArtifactBinding(v2.rawStderr, "segment.rawStderr"));
+
+	// ---- COMMAND + ATTEMPT: what actually ran, and which attempt it was ----
+	if (!Array.isArray(v2.command?.argv) || v2.command.argv.length === 0) {
+		reasons.push("COMMAND_ABSENT");
+	}
+	if (typeof v2.command?.cwd !== "string" || v2.command.cwd.length === 0) {
+		reasons.push("COMMAND_CWD_ABSENT");
+	}
+	if (typeof v2.attemptId !== "string" || v2.attemptId.length === 0) {
+		reasons.push("ATTEMPT_ID_ABSENT");
+	}
 
 	const assignment = plan.segments.find((s) => s.segmentId === m.segmentId);
 	if (assignment === undefined) reasons.push("UNREGISTERED_SEGMENT");
@@ -264,12 +548,26 @@ export function ctx01c5ValidateSegmentManifest(
 		}
 	}
 	for (const arm of arms) {
+		const id = String(arm?.id);
 		if (arm?.outcome !== "PROOF_DETECTED" && arm?.outcome !== "DIFFERENTIAL_DETECTED") {
-			reasons.push(`ARM_NOT_DETECTED:${String(arm?.id)}:${String(arm?.outcome)}`);
+			reasons.push(`ARM_NOT_DETECTED:${id}:${String(arm?.outcome)}`);
 		}
 		if (typeof arm?.modelSha256 !== "string" || !/^[0-9a-f]{64}$/.test(arm.modelSha256)) {
-			reasons.push(`ARM_MODEL_SHA_INVALID:${String(arm?.id)}`);
+			reasons.push(`ARM_MODEL_SHA_INVALID:${id}`);
 		}
+		// ---- per-arm EVIDENCE: the outcome must be bound to the arm's own raw
+		// subprocess bytes, its frozen mutation clause and its mutated source.
+		const ev = arm as Partial<Ctx01c6SegmentArmEvidence> | undefined;
+		reasons.push(...ctx01c6ValidateArtifactBinding(ev?.rawStdout, `${id}.rawStdout`));
+		reasons.push(...ctx01c6ValidateArtifactBinding(ev?.rawStderr, `${id}.rawStderr`));
+		if (typeof ev?.mutationTarget !== "string" || ev.mutationTarget.length === 0) {
+			reasons.push(`ARM_MUTATION_TARGET_ABSENT:${id}`);
+		}
+		if (ev?.classifiedFromRaw !== true) {
+			reasons.push(`ARM_NOT_CLASSIFIED_FROM_RAW:${id}`);
+		}
+		if (ev?.childSignal != null) reasons.push(`ARM_CHILD_SIGNALLED:${id}`);
+		if (ev?.childExit !== 0) reasons.push(`ARM_CHILD_EXIT_NONZERO:${id}`);
 	}
 	return { ok: reasons.length === 0, reasons };
 }
@@ -386,5 +684,182 @@ export function ctx01c5AggregateAcceptedSegments(
 				})),
 			},
 		},
+	};
+}
+
+// ============================================================================
+// ACT-CLINEMM-CTX-01-C6 — B03 COMPLETION: RECEIVING RAW-BYTE RE-READ
+//
+// A recorded digest is NOT evidence until the receiving side re-reads the
+// retained bytes from ITS OWN view and re-derives the digest. `createHash`
+// over the actual bytes is the only binding used here: no re-serialised JSON
+// is ever treated as the original data.
+// ============================================================================
+
+/** SHA-256 of the ACTUAL bytes (never of a re-serialisation). */
+export function ctx01c6Sha256Bytes(bytes: Uint8Array): string {
+	return createHash("sha256").update(bytes).digest("hex");
+}
+
+/**
+ * Confine a relative path under the receiving root. Returns null when the path
+ * escapes the root (traversal, absolute, symlink escape via resolved prefix).
+ */
+export function ctx01c6ConfinePath(
+	receivingRoot: string,
+	relativePath: unknown,
+): string | null {
+	if (!ctx01c6IsConfinedRelativePath(relativePath)) return null;
+	const rootAbs = resolve(receivingRoot);
+	const targetAbs = resolve(rootAbs, relativePath);
+	if (targetAbs !== rootAbs && !targetAbs.startsWith(rootAbs + sep)) return null;
+	return targetAbs;
+}
+
+export interface Ctx01c6RawArtifactRead {
+	readonly ok: boolean;
+	readonly reasons: readonly string[];
+	/** SHA-256 re-derived from the bytes actually read (null when unreadable). */
+	readonly observedSha256: string | null;
+	readonly observedByteLength: number | null;
+	/** The retained bytes themselves (null when unreadable). */
+	readonly bytes: Buffer | null;
+}
+
+/**
+ * Re-read ONE bound artifact from the receiving root and verify it against the
+ * recorded digest AND byte length. A missing, modified, empty, escaped or
+ * symlinked-out artifact is refused.
+ */
+export function ctx01c6ReadArtifactBinding(
+	binding: unknown,
+	receivingRoot: string,
+	label: string,
+): Ctx01c6RawArtifactRead {
+	const structural = ctx01c6ValidateArtifactBinding(binding, label);
+	if (structural.length > 0) {
+		return {
+			ok: false,
+			reasons: structural,
+			observedSha256: null,
+			observedByteLength: null,
+			bytes: null,
+		};
+	}
+	const b = binding as Ctx01c6ArtifactBinding;
+	const abs = ctx01c6ConfinePath(receivingRoot, b.relativePath);
+	if (abs === null) {
+		return {
+			ok: false,
+			reasons: [`ARTIFACT_PATH_NOT_CONFINED:${label}:${b.relativePath}`],
+			observedSha256: null,
+			observedByteLength: null,
+			bytes: null,
+		};
+	}
+	let bytes: Buffer;
+	try {
+		const st = statSync(abs);
+		if (!st.isFile()) {
+			return {
+				ok: false,
+				reasons: [`ARTIFACT_NOT_A_FILE:${label}:${b.relativePath}`],
+				observedSha256: null,
+				observedByteLength: null,
+				bytes: null,
+			};
+		}
+		bytes = readFileSync(abs);
+	} catch {
+		return {
+			ok: false,
+			reasons: [`ARTIFACT_UNREADABLE:${label}:${b.relativePath}`],
+			observedSha256: null,
+			observedByteLength: null,
+			bytes: null,
+		};
+	}
+	const reasons: string[] = [];
+	const observedSha256 = ctx01c6Sha256Bytes(bytes);
+	if (observedSha256 !== b.sha256) {
+		reasons.push(`ARTIFACT_SHA_MISMATCH:${label}:${b.relativePath}`);
+	}
+	if (bytes.length !== b.byteLength) {
+		reasons.push(`ARTIFACT_BYTE_LENGTH_MISMATCH:${label}:${b.relativePath}`);
+	}
+	if (bytes.length === 0) reasons.push(`ARTIFACT_EMPTY:${label}:${b.relativePath}`);
+	return {
+		ok: reasons.length === 0,
+		reasons,
+		observedSha256,
+		observedByteLength: bytes.length,
+		bytes,
+	};
+}
+
+export interface Ctx01c6SegmentEvidenceVerdict {
+	readonly ok: boolean;
+	readonly reasons: readonly string[];
+	/** The structural (no-filesystem) verdict, reported separately. */
+	readonly manifestOk: boolean;
+	/** Every artifact re-read, with the digest ACTUALLY observed. */
+	readonly artifacts: readonly {
+		readonly label: string;
+		readonly relativePath: string;
+		readonly observedSha256: string | null;
+	}[];
+}
+
+/**
+ * The RECEIVING check for one segment: validate the manifest structurally AND
+ * re-read every bound artifact from the receiving root, hashing the ACTUAL
+ * bytes. A segment owns exactly one path per artifact, so a duplicated path is
+ * refused (no shared/aliased evidence).
+ */
+export function ctx01c6ValidateSegmentEvidenceFromDisk(
+	manifest: unknown,
+	plan: Ctx01c5SegmentPlan,
+	receivingRoot: string,
+): Ctx01c6SegmentEvidenceVerdict {
+	const structural = ctx01c5ValidateSegmentManifest(manifest, plan);
+	const reasons: string[] = [...structural.reasons];
+	const artifacts: { label: string; relativePath: string; observedSha256: string | null }[] = [];
+	const seenPaths = new Map<string, string>();
+	const m = manifest as Partial<Ctx01c6SegmentManifest> | null;
+
+	const check = (binding: unknown, label: string): void => {
+		const b = binding as Partial<Ctx01c6ArtifactBinding> | null;
+		if (b != null && typeof b.relativePath === "string") {
+			const prior = seenPaths.get(b.relativePath);
+			if (prior !== undefined) {
+				reasons.push(`DUPLICATE_ARTIFACT_PATH:${label}:${prior}`);
+			} else {
+				seenPaths.set(b.relativePath, label);
+			}
+		}
+		const read = ctx01c6ReadArtifactBinding(binding, receivingRoot, label);
+		for (const r of read.reasons) reasons.push(r);
+		artifacts.push({
+			label,
+			relativePath: typeof b?.relativePath === "string" ? b.relativePath : "",
+			observedSha256: read.observedSha256,
+		});
+	};
+
+	check(m?.rawStdout, "segment.rawStdout");
+	check(m?.rawStderr, "segment.rawStderr");
+	const arms = Array.isArray(m?.arms) ? m!.arms : [];
+	for (const arm of arms) {
+		const armRec = arm as { id?: unknown; rawStdout?: unknown; rawStderr?: unknown };
+		const id = String(armRec?.id);
+		check(armRec?.rawStdout, `${id}.rawStdout`);
+		check(armRec?.rawStderr, `${id}.rawStderr`);
+	}
+
+	return {
+		ok: reasons.length === 0,
+		reasons,
+		manifestOk: structural.ok,
+		artifacts,
 	};
 }

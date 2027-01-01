@@ -287,6 +287,30 @@ export function isToolFailure(text: string): boolean {
 	);
 }
 
+// ACT-CLINEMM-CTX-01-C6 (B03) — RETAIN the ACTUAL raw bytes of every child
+// subprocess when the ACT-owned evidence directory is supplied.
+//
+// A recorded digest whose bytes were discarded is not independently replayable
+// evidence: `captureChild` records stdoutSha/stderrSha plus a TRUNCATED tail,
+// which cannot be re-read. With CTX01C6_RAW_DIR set, the full bytes of each
+// child are retained so the receiving segment writer can re-hash them.
+//
+// ADDITIVE CAPTURE ONLY. It never influences an outcome, never changes argv
+// handling, and leaves B01 (strict selection) and B02 (classification) intact.
+const CTX01C6_RAW_DIR = process.env.CTX01C6_RAW_DIR ?? null;
+
+function retainRawBytes(
+	armId: string,
+	label: string,
+	result: ReturnType<typeof spawnSync>,
+): void {
+	if (CTX01C6_RAW_DIR === null || CTX01C6_RAW_DIR.length === 0) return;
+	const dir = join(CTX01C6_RAW_DIR, armId);
+	mkdirSync(dir, { recursive: true });
+	writeFileSync(join(dir, `${label}.stdout.bin`), result.stdout ?? "");
+	writeFileSync(join(dir, `${label}.stderr.bin`), result.stderr ?? "");
+}
+
 function main(): number {
 	const outPath = process.argv[2];
 	// Optional bounded roster filter (ACT-CLINEMM-CTX-01-C2 renewal).
@@ -371,6 +395,7 @@ function main(): number {
 		];
 		const translate = spawnSync(translateArgv[0], translateArgv.slice(1), { encoding: "utf8" });
 		const translateEvidence = captureChild(translateArgv, translate);
+		retainRawBytes(mutant.id, "translate", translate);
 		if (translate.status !== 0) {
 			// ACT-CLINEMM-CTX-01-C5 (B02) — a NONZERO translate is NOT, by itself,
 			// proof detection. Establish the CAUSE: run a genuine verification of
@@ -379,6 +404,7 @@ function main(): number {
 			// failures are an INVALID arm, never a kill.
 			const verifyArgv = ["dafny", "verify", join(dir, "ctx01c1.context-accounting.dfy")];
 			const verify = spawnSync(verifyArgv[0], verifyArgv.slice(1), { encoding: "utf8" });
+			retainRawBytes(mutant.id, "verify", verify);
 			const verifyText = `${verify.stdout ?? ""}${verify.stderr ?? ""}`;
 			const errors = verifierErrors(verifyText);
 			const translateText = `${translate.stdout ?? ""}${translate.stderr ?? ""}`;
@@ -408,9 +434,11 @@ function main(): number {
 		const oracleArgv = [process.execPath, join(dir, "oracle.js")];
 		const oracle = spawnSync(oracleArgv[0], oracleArgv.slice(1), { encoding: "utf8", env: childEnv });
 		const oracleEvidence = captureChild(oracleArgv, oracle);
+		retainRawBytes(mutant.id, "oracle", oracle);
 		const runArgv = [process.execPath, RUNNER, join(dir, "oracle.js")];
 		const run = spawnSync(runArgv[0], runArgv.slice(1), { encoding: "utf8", env: childEnv });
 		const runEvidence = captureChild(runArgv, run);
+		retainRawBytes(mutant.id, "runner", run);
 		const combined = `${run.stdout || ""}${run.stderr || ""}`;
 		// Registered mismatch evidence: the comparator's own reported counts and
 		// MISMATCH rows — never a bare status code.

@@ -727,6 +727,30 @@ export function ctx01c2CorrespondenceWitnessPhase(
 	return { phaseId: "CORRESPONDENCE_WITNESS", status, exitCode, artifacts };
 }
 
+// ACT-CLINEMM-CTX-01-C6 (B03): the native MUTANT_ROSTER phase consumes the 14
+// C1 MODEL arms from validated contained segment evidence. Imported here (not
+// at the top) so the ACT-C6 dependency on the segment contract is local and
+// explicit; a static ESM import is still a module-level binding.
+import { ctx01c6ConsumeModelSegments } from "./ctx01c6.segment-writer.ts";
+
+/**
+ * Write `c1-model-mutants.json` from VALIDATED contained segments and report
+ * the phase status: 0 only when every one of the 14 C1 MODEL arms is present
+ * exactly once with complete re-readable evidence. There is NO fallback to a
+ * synchronous full-roster run.
+ */
+function ctx01c6ModelSegmentsStatus(repoRoot: string, c1ModelOut: string): number {
+	const consumed = ctx01c6ConsumeModelSegments(repoRoot);
+	if (!consumed.ok || consumed.json === null) {
+		console.error(
+			`MODEL SEGMENT CONSUMPTION REFUSED — no C1 model credit: ${JSON.stringify(consumed.reasons)}`,
+		);
+		return 1;
+	}
+	writeFileSync(c1ModelOut, `${consumed.json}\n`);
+	return 0;
+}
+
 /** PHASE 4 — paired semantic mutant + production integration control roster. */
 export function ctx01c2MutantRosterPhase(repoRoot: string, outRoot: string): Ctx01c2PhaseRecord {
 	const c2Out = join(outRoot, "c2-mutants.json");
@@ -745,12 +769,14 @@ export function ctx01c2MutantRosterPhase(repoRoot: string, outRoot: string): Ctx
 	// (M01..M14) were NEVER part of the incumbent native MUTANT_ROSTER — only
 	// C2 models and C1 production variants were. The full frozen 46-variant
 	// roster therefore requires this campaign to run afresh as bound evidence.
+	//
+	// ACT-CLINEMM-CTX-01-C6 (B03): those 14 arms are now CONSUMED EXCLUSIVELY
+	// from validated, complete, separately contained segment evidence bound to
+	// the SAME qualifying subject, owner, plan, closure and measured toolchain.
+	// The full unfiltered synchronous spawn is GONE: it is never re-run here and
+	// there is NO fallback when a segment is missing, failed or ambiguous.
 	const c1ModelOut = join(outRoot, "c1-model-mutants.json");
-	const c1Model = spawnSync(
-		process.execPath,
-		["tools/formal-verification/verification/ctx01c1.mutation-campaign.ts", c1ModelOut],
-		{ cwd: repoRoot, encoding: "utf8" },
-	);
+	const c1Model = { status: ctx01c6ModelSegmentsStatus(repoRoot, c1ModelOut) };
 	const artifacts: Ctx01c2PhaseArtifact[] = [
 		writeArtifact(
 			outRoot,
