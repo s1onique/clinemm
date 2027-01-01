@@ -59,6 +59,7 @@ import {
 	composedProofFamilyFor,
 	isComposedProofBindingKind,
 } from "./composed-proof-family.ts";
+import { CTX01C2_COMPOSED_BINDING_KIND } from "./ctx01c2.composed.receipt.ts";
 import {
 	ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH,
 	parseExternalDependencyCommitment,
@@ -2963,23 +2964,42 @@ export function executeSelectivePlan(
 			// ACT-CLINEMM-CQ-06-C3-C2 — BOTH composed families record their phase
 			// artifacts in the same `phases[].artifacts[].path` shape; the paths are
 			// normalized and confined by each family's own typed parser below.
-			try {
-				const parsedReceipt = JSON.parse(run.receiptText) as {
-					phases?: { artifacts?: { path?: unknown }[] }[];
-				};
-				for (const phase of parsedReceipt.phases ?? []) {
-					for (const artifact of phase?.artifacts ?? []) {
-						if (typeof artifact?.path !== "string") continue;
-						const path = normalizeRelativePath(artifact.path);
-						if (path === null) continue;
-						const text = deps.readFileIfExists
-							? deps.readFileIfExists(path)
-							: null;
-						if (text !== null) evidenceTexts[path] = text;
+			//
+			// ACT-CLINEMM-CTX-01-C5 (B04) — the CTX composed runner records each
+			// phase artifact by its BARE filename (`writeArtifact(outRoot, name,
+			// text)` returns `{ path: name }`), while its typed parser re-reads the
+			// ACTUAL bytes at `${invocationRoot}/${requiredFile}`. The overlay must
+			// therefore key the CTX bytes by the CONFINED INVOCATION-ROOT path,
+			// derived from the AUTHORITATIVE canonical invocation output location
+			// (evidence root + resolved subject commit) — never from a
+			// receipt-supplied path. Every foreign composed family already records
+			// repo-relative paths and is untouched.
+			const isCtx = reg.binding.kind === CTX01C2_COMPOSED_BINDING_KIND;
+			const ctxPrefix = isCtx
+				? composedProofInvocationOutDir(deps.evidenceRoot, deps.snapshot.commit)
+				: null;
+			// A CTX prefix that cannot be established refuses to fabricate an
+			// overlay: the parser then observes no bytes and fails closed.
+			if (!isCtx || ctxPrefix !== null) {
+				try {
+					const parsedReceipt = JSON.parse(run.receiptText) as {
+						phases?: { artifacts?: { path?: unknown }[] }[];
+					};
+					for (const phase of parsedReceipt.phases ?? []) {
+						for (const artifact of phase?.artifacts ?? []) {
+							if (typeof artifact?.path !== "string") continue;
+							const path = normalizeRelativePath(artifact.path);
+							if (path === null) continue;
+							const key = ctxPrefix === null ? path : `${ctxPrefix}/${path}`;
+							const text = deps.readFileIfExists
+								? deps.readFileIfExists(key)
+								: null;
+							if (text !== null) evidenceTexts[key] = text;
+						}
 					}
+				} catch {
+					// unparseable candidate receipt is refused by the status authority below
 				}
-			} catch {
-				// unparseable candidate receipt is refused by the status authority below
 			}
 		}
 		const candidate = validateCandidate({
