@@ -1,0 +1,38 @@
+# stage=Q1-A incumbent=opd02c2.compiled-correspondence.ts::observeDetail
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+incumbent_elided_tag=integrity_fault
+incumbent_elided_source=CLASSIFIER_PROJECTION:READBACK_ELIDED:[STRING:74]
+incumbent_elided_sourceOccurrence=undefined
+incumbent_elided_qualifies=false reason=NON_QUALIFYING_SUBSTITUTED_CLASSIFIER_AFTER_LOST_READBACK:CLASSIFIER_PROJECTION:READBACK_ELIDED:[STRING:74]
+Q1_A_INCUMBENT_FALLBACK_OBSERVED TRUE source=CLASSIFIER_PROJECTION:READBACK_ELIDED:[STRING:74]
+Q1_A_INCUMBENT_FALLBACK_IS_NON_QUALIFYING TRUE NON_QUALIFYING_SUBSTITUTED_CLASSIFIER_AFTER_LOST_READBACK:CLASSIFIER_PROJECTION:READBACK_ELIDED:[STRING:74]
+# stage=Q1-B successor=opd02c4.strict-correspondence.ts::observeDetailStrict (elided)
+strict_elided_status=REFUSED
+strict_elided_refusal=REQUIRED_READBACK_ELIDED:[STRING:74]
+strict_elided_tag=undefined
+strict_elided_source=undefined
+strict_elided_qualifies=false reason=REFUSED:REQUIRED_READBACK_ELIDED:[STRING:74]
+Q1_B_STRICT_REFUSES_ELIDED_REQUIRED_READBACK TRUE REQUIRED_READBACK_ELIDED:[STRING:74]
+Q1_B_STRICT_REFUSAL_NAMES_THE_PLACEHOLDER TRUE REQUIRED_READBACK_ELIDED:[STRING:74]
+Q1_B_STRICT_SUBSTITUTES_NO_TAG TRUE tag=undefined
+Q1_B_STRICT_IS_NON_QUALIFYING TRUE REFUSED:REQUIRED_READBACK_ELIDED:[STRING:74]
+# stage=Q1-C valid=W4-26 exact admitted 68-char token
+incumbent_valid_tag=twl_control_plane source=BOUNDED_READBACK
+incumbent_valid_sourceOccurrence=occ_opd02c2_1
+strict_valid_status=OBSERVED tag=twl_control_plane source=BOUNDED_READBACK
+strict_valid_sourceOccurrence=occ_opd02c4_q1
+incumbent_valid_qualifies=true reason=QUALIFYING_BOUNDED_READBACK
+strict_valid_qualifies=true reason=QUALIFYING_BOUNDED_READBACK
+Q1_C_VALID_INCUMBENT_NO_FALLBACK TRUE QUALIFYING_BOUNDED_READBACK
+Q1_C_VALID_STRICT_OBSERVED TRUE OBSERVED
+Q1_C_VALID_STRICT_NO_FALLBACK TRUE QUALIFYING_BOUNDED_READBACK
+Q1_C_VALID_STRICT_AGREES_WITH_INCUMBENT TRUE strict=twl_control_plane incumbent=twl_control_plane
+Q1_C_VALID_STRICT_OCCURRENCE_CONSERVED TRUE occ_opd02c4_q1
+Q1_C_VALID_TAG_IS_NOT_AN_ELISION_PLACEHOLDER TRUE twl_control_plane
+# stage=E9 historical R3/E9 unchanged-coarse-cause + wrong subtype detail
+e9_recon_status=OBSERVED tag=stagnation_reconnaissance source=BOUNDED_READBACK
+e9_recov_status=OBSERVED tag=stagnation_recovery source=BOUNDED_READBACK
+E9_DETAILS_ARE_DISTINCT_SUBTYPES TRUE recon=stagnation_reconnaissance recov=stagnation_recovery
+E9_WRONG_REQUIRED_DETAIL_REACHES_THE_DETAIL_FIELD TRUE observedW426=twl_control_plane wrongExpected=stagnation_reconnaissance
+FAILURES=0
+ALL_PASS=true
