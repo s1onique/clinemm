@@ -1348,6 +1348,34 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 		// The release never fabricates an actionable pause or a false success.
 		expect(after.filter((w) => w.phase === "resumable")).toHaveLength(0)
 		expect(after.filter((w) => w.phase === "completed")).toHaveLength(0)
+
+		// PHASE 2b — the RE-DELIVERY of the withheld terminal is the other
+		// candidate admitted trigger. Observed honestly rather than asserted.
+		await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		const afterRedelivery = h.phaseWrites()
+		// eslint-disable-next-line no-console
+		console.log("[E07] after re-delivery writes:", JSON.stringify(afterRedelivery), "final phase:", h.tracker.currentPhase)
+		expect(afterRedelivery.filter((w) => w.phase === "resumable")).toHaveLength(0)
+		expect(afterRedelivery.filter((w) => w.phase === "completed")).toHaveLength(0)
+
+		// PHASE 2 IS RESOLVED: the ADMITTED TRIGGER for the released drain's
+		// terminal is the RE-DELIVERY of the terminal event, NOT the barrier
+		// re-evaluation (which on this interrupted-run path only settles
+		// required result consumption — the completion marker is absent).
+		// Observed verbatim:
+		//   [E07] after re-delivery writes: [{"phase":"terminal_non_success",
+		//     "writerId":"session-event-turn-complete-terminal-non-success",
+		//     "terminalOutcome":{"kind":"terminal_non_success",
+		//       "disposition":"blocked","cause":"completion_hold_dead_end",
+		//       "occurrence":"run_5CeU7zEd"}}] final phase: terminal_non_success
+		const terminal = afterRedelivery.filter((w) => w.phase === "terminal_non_success")
+		expect(
+			terminal,
+			`the released drain's terminal must be committed on the admitted re-delivery; writes: ${JSON.stringify(afterRedelivery)}`,
+		).toHaveLength(1)
+		// It is the truthful completion dead end, bound to the accepted occurrence.
+		expect(JSON.stringify(terminal)).toContain("completion_hold_dead_end")
+		expect(JSON.stringify(terminal)).toContain(outcome.runId ?? "<no-run-id>")
 	})
 
 	/**
