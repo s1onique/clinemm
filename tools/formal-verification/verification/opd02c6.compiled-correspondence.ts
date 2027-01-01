@@ -888,7 +888,7 @@ function strictGateC6(): readonly string[] {
 	return failures
 }
 
-function main(): void {
+function qualificationRouteFailures(): readonly string[] {
 	const failures: string[] = []
 	line("# stage=C6-compiled-transport-expected-side")
 
@@ -929,6 +929,21 @@ function main(): void {
 	line("# stage=C6-strict-readback-obligations")
 	for (const f of strictGateC6()) failures.push(f)
 	line(`FAILURES=${failures.length}`)
+	return failures
+}
+
+/**
+ * THE C6 QUALIFICATION ROUTE — exported so the ONE trusted dispatcher
+ * (`opd02c6.trusted-dispatch.ts`) can call it ONLY after admission succeeds.
+ * This module's own `main()` is a diagnostic convenience and is NOT the
+ * qualifying entrypoint: qualification goes through the dispatcher.
+ */
+export function runC6QualificationRoute(): readonly string[] {
+	return qualificationRouteFailures()
+}
+
+function main(): void {
+	const failures = [...qualificationRouteFailures()]
 	for (const f of failures) console.error(`FAILURE ${f}`)
 	const allPass = failures.length === 0
 	line(`ALL_PASS=${allPass}`)
