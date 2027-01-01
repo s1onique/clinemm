@@ -1634,6 +1634,16 @@ const CTX01C2_SUPERSESSION_ADMISSION = {
  */
 const CTX01C2_COMPOSED_FRESH_CANDIDATE_CODES = new Set([
 	"INPUT_CHANGED",
+	// MEASURED, not inferred: on the committed C4 source the incumbent C2
+	// receipt's recorded closure has genuinely moved (`ctx01c2.composed.campaign.ts`),
+	// so the status authority reports that no usable historical baseline exists.
+	// Without this exact diagnostic the gate refused the fresh acquisition with
+	// SELECTION_UNKNOWN_BASELINE_NOT_UNDERSTOOD and ZERO invocations (observed).
+	// Adding it admits ONLY the fresh first candidate for this exact subject and
+	// scope: it never accepts, promotes or softens the refusal of the historical
+	// receipt, and a conflicting or already-accepted index entry still fails the
+	// admission because its reason set is not this one.
+	"KNOWN_INPUT_MISMATCH_BASELINE_UNAVAILABLE",
 	"LEGACY_UNRECORDED_REQUIRED_INPUTS",
 	"TOOLCHAIN_IDENTITY_INCOMPLETE",
 	"CTX01C2_PHASE_ARTIFACT_REQUIRED_MISSING",
