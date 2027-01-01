@@ -284,12 +284,63 @@ function executableDigest(file: string): Promise<string | undefined> {
 	})
 }
 
-/** The FIXED, ADMITTED version probe — ASYNCHRONOUS and BOUNDED (R5). */
-function probeVersion(executable: string): Promise<string | undefined> {
+/**
+ * F03 — THE PROBE ENVIRONMENT FLOOR.
+ *
+ * The version probe runs with an EXPLICIT environment. It never inherits the
+ * extension-host environment, and it never inherits the operator's ambient PATH:
+ * `execFile` without an explicit `env` does exactly that, which is the F03
+ * defect. The probe is a bounded identity question about ONE already-validated
+ * absolute canonical executable, so it needs almost nothing.
+ *
+ * The receiver's ADMITTED effective environment (the sanitized allowlist under
+ * the sandbox decision, or the receiver's own env) is overlaid on this floor, so
+ * the probe runs in the SAME admitted execution context as the launch. Nothing
+ * else reaches the child.
+ */
+const PROBE_ENVIRONMENT_FLOOR: Readonly<Record<string, string>> = Object.freeze({
+	PATH: "/usr/bin:/bin",
+	LC_ALL: "C",
+})
+
+/** The exact environment the probe child receives: floor + admitted effective env. */
+function probeEnvironmentFrom(admittedEffective: Readonly<Record<string, string>> | undefined): Record<string, string> {
+	const env: Record<string, string> = { ...PROBE_ENVIRONMENT_FLOOR }
+	if (admittedEffective !== undefined) {
+		for (const [key, value] of Object.entries(admittedEffective)) {
+			if (typeof value !== "string") continue
+			if (key.length === 0 || key.includes("=")) continue
+			env[key] = value
+		}
+	}
+	return env
+}
+
+/** A digest of the effective execution context, so flights never cross contexts. */
+function executionDigestOf(admittedEffective: Readonly<Record<string, string>> | undefined): string {
+	const material = Object.entries(probeEnvironmentFrom(admittedEffective))
+		.map(([key, value]) => [key, value] as const)
+		.sort((a, b) => a[0].localeCompare(b[0]))
+	return sha256(JSON.stringify(material)).slice(0, 32)
+}
+
+/** The typed outcome of ONE bounded version probe (F03). */
+type ProbeOutcome = { readonly kind: "version"; readonly version: string } | { readonly kind: "failed"; readonly reason: string }
+
+/**
+ * The FIXED, ADMITTED version probe — ASYNCHRONOUS, BOUNDED and TERMINAL (R5, F03).
+ *
+ * An earlier WTR-01-C1 revision ignored `_error` and accepted matching `stdout`,
+ * so a nonzero exit, a deadline kill, a spawn error or a max-buffer overflow
+ * could all be reported as an observed identity because the bytes on stdout
+ * happened to contain the expected version. A probe is an observation of a
+ * SUCCESSFUL BOUNDED TERMINAL OUTCOME, not of stdout text.
+ */
+function probeVersion(executable: string, environment: Readonly<Record<string, string>>): Promise<ProbeOutcome> {
 	versionProbeCount += 1
 	return new Promise((resolve) => {
 		let settled = false
-		const done = (value: string | undefined) => {
+		const done = (value: ProbeOutcome) => {
 			if (settled) return
 			settled = true
 			resolve(value)
@@ -298,16 +349,43 @@ function probeVersion(executable: string): Promise<string | undefined> {
 			execFile(
 				executable,
 				["--version"],
-				{ timeout: VERSION_PROBE_TIMEOUT_MS, encoding: "utf8", maxBuffer: VERSION_PROBE_MAX_BUFFER },
-				(_error, stdout) => {
+				{
+					timeout: VERSION_PROBE_TIMEOUT_MS,
+					encoding: "utf8",
+					maxBuffer: VERSION_PROBE_MAX_BUFFER,
+					// F03 — EXPLICIT environment. Never the extension-host environment.
+					env: { ...environment },
+					windowsHide: true,
+				},
+				(error, stdout) => {
+					if (error !== null && error !== undefined) {
+						done({ kind: "failed", reason: probeFailureReasonOf(error) })
+						return
+					}
 					const first = `${stdout ?? ""}`.split("\n")[0]?.trim() ?? ""
-					done(first.length > 0 ? first : undefined)
+					done(
+						first.length > 0
+							? { kind: "version", version: first }
+							: { kind: "failed", reason: "probe_empty_version" },
+					)
 				},
 			)
-		} catch {
-			done(undefined)
+		} catch (error) {
+			done({ kind: "failed", reason: `probe_spawn_failed:${errorCodeOf(error)}` })
 		}
 	})
+}
+
+/** Classify a probe's terminal failure from its ACTUAL exit/termination evidence. */
+function probeFailureReasonOf(error: unknown): string {
+	const record = error as { code?: unknown; signal?: unknown; killed?: unknown } | null | undefined
+	const code = record?.code
+	const signal = record?.signal
+	if (typeof code === "number") return `probe_exit_status:${code}`
+	if (typeof signal === "string" && signal.length > 0) return `probe_terminated:${signal}`
+	if (record?.killed === true) return "probe_terminated_by_deadline"
+	if (typeof code === "string" && code.length > 0) return `probe_spawn_failed:${code}`
+	return "probe_failed"
 }
 
 /** The canonical workspace identity this snapshot belongs to. */
@@ -460,13 +538,148 @@ async function disposeFacade(root: string | undefined): Promise<void> {
 	await fsp.rm(root, { recursive: true, force: true }).catch(() => {})
 }
 
+/**
+ * F04 — FACADE OWNERSHIP.
+ *
+ * A facade directory is an IMMUTABLE PATH projection that an already-admitted
+ * launch depends on for the whole life of its process tree. Removing it while
+ * such a launch is still running makes the launch's LATER lookups fall through
+ * the composed path to an AMBIENT executable of the same name.
+ *
+ * Ownership is therefore reference-counted per facade root, acquired at the
+ * receiving seam and released EXACTLY ONCE at the dependent launch's terminal
+ * ownership boundary. A superseded or refreshed facade is RETIRED — disposal is
+ * deferred, never performed while it still has holders. Retiring a resource is
+ * a FILESYSTEM lifetime decision only: it grants no new execution authority and
+ * never overrides revocation or cancellation of the work that owns it.
+ */
+interface FacadeOwnership {
+	holders: number
+	retired: boolean
+}
+const facadeOwnership = new Map<string, FacadeOwnership>()
+
+/** One launch occurrence's ownership of ONE validated facade root. */
+export interface WorkspaceToolchainFacadeLease {
+	readonly facadeRoot: string
+	/** Release this occurrence's ownership. Idempotent — releases exactly once. */
+	release(): void
+}
+
+function facadeOwnershipOf(root: string): FacadeOwnership {
+	const existing = facadeOwnership.get(root)
+	if (existing !== undefined) return existing
+	const created: FacadeOwnership = { holders: 0, retired: false }
+	facadeOwnership.set(root, created)
+	return created
+}
+
+/**
+ * F04 — acquire ownership of the exact validated facade for ONE launch
+ * occurrence. The caller must release the lease exactly once at the command's
+ * terminal ownership boundary (spawn failure, refusal, cancellation, terminal
+ * exit or disposal).
+ */
+export function acquireWorkspaceToolchainFacadeLease(
+	resolution: WorkspaceToolchainReady,
+): WorkspaceToolchainFacadeLease | undefined {
+	const facadeRoot = resolution.pathProjection[0]
+	if (facadeRoot === undefined) return undefined
+	const ownership = facadeOwnershipOf(facadeRoot)
+	ownership.holders += 1
+	let released = false
+	return {
+		facadeRoot,
+		release: () => {
+			if (released) return
+			released = true
+			ownership.holders = Math.max(0, ownership.holders - 1)
+			if (ownership.retired && ownership.holders === 0) void disposeRetiredFacade(facadeRoot)
+		},
+	}
+}
+
+/** F04 — retire a facade; disposal is deferred while it still has holders. */
+function retireFacade(facadeRoot: string | undefined): void {
+	if (facadeRoot === undefined) return
+	const ownership = facadeOwnershipOf(facadeRoot)
+	ownership.retired = true
+	if (ownership.holders === 0) void disposeRetiredFacade(facadeRoot)
+}
+
+async function disposeRetiredFacade(facadeRoot: string): Promise<void> {
+	const ownership = facadeOwnership.get(facadeRoot)
+	// An owner appeared between retirement and disposal: keep the resource.
+	if (ownership !== undefined && ownership.holders > 0) return
+	facadeOwnership.delete(facadeRoot)
+	await disposeFacade(facadeRoot)
+}
+
+/**
+ * F02 — THE DECLARATION READ OUTCOME.
+ *
+ * An earlier WTR-01-C1 revision caught EVERY `fsp.readFile` failure and returned
+ * `{ missing: true }`, so an EXISTING but unreadable, invalid-shape, dangling or
+ * I/O-failed declaration became `not_configured` and the launch fell through to
+ * an ambient executable of the same name.
+ *
+ * Only PROVEN absence — nothing at the declaration path inside a readable
+ * workspace root — may enter the legacy lane. The classification is derived
+ * from STRUCTURAL filesystem evidence (`lstat`/`stat` shape and the POSIX error
+ * code), never from error wording.
+ */
+type DeclarationRead =
+	| { readonly kind: "text"; readonly text: string }
+	| { readonly kind: "absent" }
+	| { readonly kind: "unreadable"; readonly reason: string }
+
+/** The bounded POSIX error code of an arbitrary thrown value. */
+function errorCodeOf(error: unknown): string {
+	const code = (error as { code?: unknown } | null | undefined)?.code
+	return typeof code === "string" && code.length > 0 ? code : "unknown"
+}
+
 /** R5/async — read the declaration file without blocking the event loop. */
-async function readDeclaration(canonicalRoot: string): Promise<{ readonly text: string } | { readonly missing: true }> {
-	const configPath = path.join(canonicalRoot, WORKSPACE_TOOLCHAIN_CONFIGURATION_FILENAME)
+async function readDeclaration(canonicalRoot: string): Promise<DeclarationRead> {
+	// 1. The ROOT must be an observable directory. An inaccessible or non-directory
+	//    root is NOT evidence that a declaration is absent.
 	try {
-		return { text: await fsp.readFile(configPath, "utf8") }
-	} catch {
-		return { missing: true }
+		const rootStats = await fsp.stat(canonicalRoot)
+		if (!rootStats.isDirectory()) {
+			return { kind: "unreadable", reason: "workspace_root_not_a_directory" }
+		}
+	} catch (error) {
+		return { kind: "unreadable", reason: `workspace_root_inaccessible:${errorCodeOf(error)}` }
+	}
+	const configPath = path.join(canonicalRoot, WORKSPACE_TOOLCHAIN_CONFIGURATION_FILENAME)
+	// 2. Structural presence. `lstat` does NOT follow a symlink, so a dangling
+	//    declaration link is observable as an EXISTING entry.
+	let entry: fs.Stats
+	try {
+		entry = await fsp.lstat(configPath)
+	} catch (error) {
+		// PROVEN absence is exactly `ENOENT` — nothing exists at the path.
+		if (errorCodeOf(error) === "ENOENT") return { kind: "absent" }
+		return { kind: "unreadable", reason: `declaration_stat_failed:${errorCodeOf(error)}` }
+	}
+	if (entry.isSymbolicLink()) {
+		try {
+			const target = await fsp.stat(configPath)
+			if (!target.isFile()) {
+				return { kind: "unreadable", reason: "declaration_target_not_a_regular_file" }
+			}
+		} catch (error) {
+			return { kind: "unreadable", reason: `declaration_dangling_symlink:${errorCodeOf(error)}` }
+		}
+	} else if (!entry.isFile()) {
+		return { kind: "unreadable", reason: "declaration_not_a_regular_file" }
+	}
+	// 3. Only a proven regular declaration is read. A read failure is an I/O
+	//    failure of an EXISTING declaration, never absence.
+	try {
+		return { kind: "text", text: await fsp.readFile(configPath, "utf8") }
+	} catch (error) {
+		return { kind: "unreadable", reason: `declaration_read_failed:${errorCodeOf(error)}` }
 	}
 }
 
@@ -573,10 +786,36 @@ interface SnapshotEntry {
 
 /** Snapshot store, keyed by canonical workspace root. */
 const snapshotStore = new Map<string, SnapshotEntry>()
-/** In-flight resolutions, keyed by canonical workspace root (single-flight, R5). */
+/**
+ * In-flight resolutions (single-flight, R5).
+ *
+ * F01 — THE KEY IS THE FULL RESOLUTION IDENTITY, NOT THE WORKSPACE ROOT.
+ *
+ * An earlier WTR-01-C1 revision keyed this store by the canonical root ALONE, so
+ * a call that had already computed a DIFFERENT authority, policy or content
+ * digest still joined an approved resolution and received its READY result. The
+ * key therefore binds every input that determines the outcome: the canonical
+ * workspace, the declaration CONTENT digest, the authority/effective-policy
+ * digest and the context generation. A denied or differently-configured context
+ * gets its own typed refusal and never waits on a flight it does not own.
+ */
 const inFlightStore = new Map<string, Promise<WorkspaceToolchainResolution>>()
 /** Per-context generation, so an obsolete completion cannot republish (R4). */
 const contextGenerations = new Map<string, number>()
+
+/**
+ * F01 — the single-flight identity. Two callers share a flight ONLY when every
+ * input that determines the outcome agrees.
+ */
+function flightIdentityOf(
+	workspaceKey: string,
+	configDigest: string,
+	authorityDigest: string,
+	executionDigest: string,
+	generation: number,
+): string {
+	return [workspaceKey, configDigest, authorityDigest, executionDigest, String(generation)].join("\u0000")
+}
 
 function sha256(value: string): string {
 	return createHash("sha256").update(value).digest("hex")
@@ -638,6 +877,7 @@ async function validateCandidate(
 	entry: DeclaredTool,
 	approved: ApprovedTool,
 	admitted: readonly string[],
+	probeEnvironment: Readonly<Record<string, string>>,
 ): Promise<{ readonly candidate: ValidatedCandidate } | { readonly refusal: WorkspaceToolchainUnavailable }> {
 	// 1. Canonical identity. A missing path is a typed NOT_FOUND.
 	let real: string
@@ -697,15 +937,19 @@ async function validateCandidate(
 		return { refusal: unavailable("NOT_FOUND", `tool_unreadable:${entry.tool}`, { tool: entry.tool }) }
 	}
 	// 6. ONLY NOW — authorized, identity-pinned — run the bounded probe.
-	const observed = await probeVersion(real)
-	if (observed === undefined) {
+	//    F03: the probe runs in the ADMITTED execution context (explicit
+	//    environment) and only a SUCCESSFUL BOUNDED TERMINAL outcome is an
+	//    observed identity.
+	const probe = await probeVersion(real, probeEnvironment)
+	if (probe.kind === "failed") {
 		return {
-			refusal: unavailable("PROBE_FAILED", `tool_version_unobservable:${entry.tool}`, {
+			refusal: unavailable("PROBE_FAILED", `tool_version_unobservable:${entry.tool}:${probe.reason}`, {
 				tool: entry.tool,
 				required: approved.expectedVersion,
 			}),
 		}
 	}
+	const observed = probe.version
 	if (observed !== approved.expectedVersion) {
 		return {
 			refusal: unavailable("VERSION_OR_IDENTITY_MISMATCH", `tool_identity_mismatch:${entry.tool}`, {
@@ -746,6 +990,7 @@ async function computeResolution(
 	configDigestFromRead: string,
 	declaration: string | undefined,
 	authorityDigest: string,
+	probeEnvironment: Readonly<Record<string, string>>,
 ): Promise<ComputedSnapshot> {
 	const base = { configDigest: configDigestFromRead, authorityDigest, bindings: [] as ToolBinding[], facadeRoot: undefined }
 
@@ -772,7 +1017,7 @@ async function computeResolution(
 				resolution: unavailable("NOT_AUTHORIZED", `tool_not_authorized:${entry.tool}`, { tool: entry.tool }),
 			}
 		}
-		const validated = await validateCandidate(entry, approved, admitted)
+		const validated = await validateCandidate(entry, approved, admitted, probeEnvironment)
 		if ("refusal" in validated) return { ...base, resolution: validated.refusal }
 		if (seenExecutables.has(validated.candidate.executable)) {
 			return {
@@ -868,6 +1113,16 @@ export interface ResolveWorkspaceToolchainOptions {
 	readonly authority?: WorkspaceToolchainAuthorityContext
 	/** Caller cancellation. Cancels ONLY this caller's wait, never the shared work. */
 	readonly signal?: AbortSignal
+	/**
+	 * F03 — THE ADMITTED EFFECTIVE ENVIRONMENT of the receiving launch.
+	 *
+	 * The version probe runs in this SAME execution context: under the sandbox
+	 * decision it is the sanitized allowlist the receiver actually spawns with,
+	 * otherwise the receiver's own environment. When it is absent (a direct
+	 * resolver call outside the receiver) the probe still runs with an explicit
+	 * minimal environment and never inherits the extension-host environment.
+	 */
+	readonly executionEnvironment?: Readonly<Record<string, string>>
 }
 
 /** Publish a computed snapshot unless its generation was superseded meanwhile (R4). */
@@ -879,7 +1134,9 @@ function publish(key: string, generation: number, computed: ComputedSnapshot): W
 	}
 	const previous = snapshotStore.get(key)
 	if (previous !== undefined && previous.facadeRoot !== computed.facadeRoot) {
-		void disposeFacade(previous.facadeRoot)
+		// F04 — RETIRE, never remove: an already-admitted launch may still own
+		// this immutable PATH projection until its terminal boundary.
+		retireFacade(previous.facadeRoot)
 	}
 	snapshotStore.set(key, {
 		resolution: computed.resolution,
@@ -894,27 +1151,34 @@ function publish(key: string, generation: number, computed: ComputedSnapshot): W
 }
 
 /**
- * R5 — SINGLE-FLIGHT. One resolution per valid context/generation, shared by
- * every concurrent first use.
+ * R5 — SINGLE-FLIGHT. One resolution per valid context identity, shared by every
+ * concurrent first use that agrees on the WHOLE identity (F01).
  */
 function singleFlight(
-	key: string,
+	flightIdentity: string,
+	workspaceKey: string,
 	generation: number,
 	work: () => Promise<ComputedSnapshot>,
 ): Promise<WorkspaceToolchainResolution> {
-	const inFlight = inFlightStore.get(key)
+	const inFlight = inFlightStore.get(flightIdentity)
 	if (inFlight !== undefined) return inFlight
+	// F01 — the cleanup is bound to THIS occurrence. An entry that a newer
+	// occurrence has already replaced must survive the obsolete one's teardown.
+	const occurrence: { promise?: Promise<WorkspaceToolchainResolution> } = {}
 	const promise = (async () => {
 		try {
 			const computed = await work()
-			return publish(key, generation, computed)
+			return publish(workspaceKey, generation, computed)
 		} catch {
 			return unavailable("PROBE_FAILED", "toolchain_resolution_failed")
 		} finally {
-			inFlightStore.delete(key)
+			if (occurrence.promise !== undefined && inFlightStore.get(flightIdentity) === occurrence.promise) {
+				inFlightStore.delete(flightIdentity)
+			}
 		}
 	})()
-	inFlightStore.set(key, promise)
+	occurrence.promise = promise
+	inFlightStore.set(flightIdentity, promise)
 	return promise
 }
 
@@ -975,7 +1239,16 @@ export async function resolveWorkspaceToolchain(
 	// R4 — the declaration CONTENT is read to detect an edit that keeps or
 	// omits the caller-declared revision. Small, bounded, asynchronous.
 	const declarationRead = await readDeclaration(key)
-	const declaration = "text" in declarationRead ? declarationRead.text : undefined
+	// F02 — AN EXISTING BUT UNREADABLE DECLARATION IS NOT ABSENCE. It must never
+	// enter the legacy `not_configured` lane and must never reuse a prior ready
+	// snapshot; the typed refusal is the load-bearing outcome and the authorized
+	// refresh path is the only recovery.
+	if (declarationRead.kind === "unreadable") {
+		const prior = snapshotStore.get(key)
+		if (prior !== undefined) prior.stale = true
+		return unavailable("CONFIG_INVALID", `toolchain_declaration_unreadable:${declarationRead.reason}`)
+	}
+	const declaration = declarationRead.kind === "text" ? declarationRead.text : undefined
 	const configDigest = declarationsDigestOf(declaration)
 
 	const cached = snapshotStore.get(key)
@@ -1001,8 +1274,16 @@ export async function resolveWorkspaceToolchain(
 	}
 
 	const generation = options.refresh === true ? bumpGeneration(key) : currentGeneration(key)
-	const work = singleFlight(key, generation, () =>
-		computeResolution(key, authority, configDigest, declaration, authorityDigest).then((computed) => {
+	// F03 — THE ADMITTED EXECUTION CONTEXT. The probe runs in the receiver's
+	// effective environment, never the extension-host environment.
+	const probeEnvironment = probeEnvironmentFrom(options.executionEnvironment)
+	const executionDigest = executionDigestOf(options.executionEnvironment)
+	// F01 — the flight identity binds the canonical workspace, the declaration
+	// CONTENT digest, the authority/effective-policy digest, the admitted
+	// execution context and the generation.
+	const flightIdentity = flightIdentityOf(key, configDigest, authorityDigest, executionDigest, generation)
+	const work = singleFlight(flightIdentity, key, generation, () =>
+		computeResolution(key, authority, configDigest, declaration, authorityDigest, probeEnvironment).then((computed) => {
 			resolutionCount += 1
 			return computed
 		}),
@@ -1020,7 +1301,10 @@ export async function refreshWorkspaceToolchain(
 	const previous = snapshotStore.get(key)
 	if (previous !== undefined) {
 		snapshotStore.delete(key)
-		await disposeFacade(previous.facadeRoot)
+		// F04 — RETIRE, never remove. An already-admitted launch may still depend
+		// on this generation's immutable PATH projection until its terminal
+		// ownership boundary. New commands use only the new authorized generation.
+		retireFacade(previous.facadeRoot)
 	}
 	return resolveWorkspaceToolchain(workspaceRoot, {
 		refresh: true,
@@ -1031,13 +1315,13 @@ export async function refreshWorkspaceToolchain(
 /** Test/diagnostic reset of the snapshot store. Never used on a launch path. */
 export function resetWorkspaceToolchainSnapshots(): void {
 	for (const entry of snapshotStore.values()) {
-		void disposeFacade(entry.facadeRoot)
+		retireFacade(entry.facadeRoot)
 	}
 	snapshotStore.clear()
 	inFlightStore.clear()
 	contextGenerations.clear()
 	for (const root of [...liveFacadeRoots]) {
-		void disposeFacade(root)
+		retireFacade(root)
 	}
 }
 
@@ -1071,4 +1355,48 @@ export function composeWorkspaceToolchainPath(projection: readonly string[], inh
 		if (!composed.includes(entry)) composed.push(entry)
 	}
 	return composed.join(path.delimiter)
+}
+
+/** Whether `candidate` is `ancestor` itself or lies inside it (segment-aware). */
+function pathIsWithin(ancestor: string, candidate: string): boolean {
+	if (candidate === ancestor) return true
+	const prefix = ancestor.endsWith(path.sep) ? ancestor : `${ancestor}${path.sep}`
+	return candidate.startsWith(prefix)
+}
+
+/** Canonicalize a path for the receiving seam; falls back to a resolved path. */
+function canonicalizeWorkspacePath(value: string): string {
+	try {
+		return fs.realpathSync(value)
+	} catch {
+		return path.resolve(value)
+	}
+}
+
+/**
+ * F01 — THE RECEIVING WORKSPACE SELECTION.
+ *
+ * The receiver must not borrow a result from ANOTHER workspace. An earlier
+ * WTR-01-C1 revision passed `experimentalSandboxWorkspaceRoots[0] ?? cwd`, so a
+ * launch running in the SECOND granted root silently consumed the FIRST root's
+ * declaration — and when the first root had no declaration the workspace lane
+ * was skipped entirely and an ambient executable of the same name ran.
+ *
+ * The owning workspace is the DEEPEST granted root that CONTAINS the launch
+ * directory. When no granted root contains it, the launch's own directory is its
+ * workspace: the first granted root denotes a DIFFERENT authority and is never
+ * silently substituted.
+ */
+export function selectWorkspaceToolchainWorkspace(grantedRoots: readonly string[], launchCwd: string): string {
+	const canonicalCwd = canonicalizeWorkspacePath(launchCwd)
+	let owner: string | undefined
+	const seen: string[] = []
+	for (const root of grantedRoots) {
+		const canonical = canonicalizeWorkspacePath(root)
+		if (seen.includes(canonical)) continue
+		seen.push(canonical)
+		if (!pathIsWithin(canonical, canonicalCwd)) continue
+		if (owner === undefined || canonical.length > owner.length) owner = canonical
+	}
+	return owner ?? canonicalCwd
 }

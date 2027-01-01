@@ -55,8 +55,10 @@ import {
 } from "./sandbox-policy"
 import type { HostToolchainBindingProvider } from "./toolchain-dependency-binding"
 import {
+	acquireWorkspaceToolchainFacadeLease,
 	composeWorkspaceToolchainPath,
 	resolveWorkspaceToolchain,
+	selectWorkspaceToolchainWorkspace,
 	type WorkspaceToolchainAuthorityContext,
 	type WorkspaceToolchainUnavailable,
 } from "./workspace-toolchain-resolution"
@@ -1475,6 +1477,13 @@ interface CommandJob {
 	 */
 	sandboxCleanup?: () => Promise<void>
 	/**
+	 * ACT-CLINEMM-WTR-01-C2 (F04) — release the workspace-toolchain facade
+	 * ownership this launch acquired. Called EXACTLY ONCE at the job's terminal
+	 * ownership boundary (terminal exit, cancellation, disposal or spawn
+	 * failure). Cleanup failure MUST NOT alter the command's exit classification.
+	 */
+	releaseWorkspaceToolchainFacade?: () => void
+	/**
 	 * ACT-CLINEMM-RUNTIME-TASK-PROGRESSION01-CORRECTION03:
 	 * terminal-transition promise. Pre-created in `start()` so the
 	 * resolver is registered before the exit transition can fire
@@ -2643,9 +2652,16 @@ export class CommandJobManager {
 		// environment byte-identical.
 		const toolchainOutcome = await applyWorkspaceToolchainToSpawnEnv(
 			spawnEnv,
-			this.experimentalSandboxWorkspaceRoots[0] ?? options.cwd,
+			// F01 — the workspace that OWNS this launch, not the first granted
+			// root. A launch inside the SECOND granted root must not consume the
+			// FIRST root's declaration or authority.
+			selectWorkspaceToolchainWorkspace(this.experimentalSandboxWorkspaceRoots, spawnCwd),
 			this.workspaceToolchainAuthority,
 		)
+		// F04 — the facade ownership this launch acquired, released exactly once
+		// at its terminal ownership boundary (spawn failure, terminal exit,
+		// cancellation or disposal).
+		let releaseWorkspaceToolchainFacade: (() => void) | undefined
 		if (toolchainOutcome.kind === "refused") {
 			if (sandboxCleanup) {
 				await sandboxCleanup().catch(() => {
@@ -2663,6 +2679,7 @@ export class CommandJobManager {
 			})
 		}
 		spawnEnv = toolchainOutcome.env
+		releaseWorkspaceToolchainFacade = toolchainOutcome.releaseFacade
 
 		let childProcess
 		try {
@@ -2693,6 +2710,18 @@ export class CommandJobManager {
 					// Swallow: cleanup is best-effort, synchronous
 					// supervisor throw is the load-bearing error.
 				})
+			}
+			// ACT-CLINEMM-WTR-01-C2 (F04) — a synchronous supervisor throw is a
+			// SPAWN FAILURE: release the facade ownership this launch acquired so
+			// the resource is never stranded.
+			if (releaseWorkspaceToolchainFacade) {
+				const release = releaseWorkspaceToolchainFacade
+				releaseWorkspaceToolchainFacade = undefined
+				try {
+					release()
+				} catch {
+					// Swallow: cleanup failures are non-fatal.
+				}
 			}
 			throw err
 		}
@@ -2808,7 +2837,10 @@ export class CommandJobManager {
 			// profile temp dir removal). `finalize()` will run it
 			// best-effort. Always `undefined` for non-sandboxed jobs.
 			sandboxCleanup,
-			// ACT-CLINEMM-BACKGROUND-JOB-OWNER-IDENTITY-CONTRACT01:
+			// ACT-CLINEMM-WTR-01-C2 (F04) — the facade ownership this launch
+			// acquired. `finalize()` releases it exactly once at the terminal
+			// ownership boundary.
+			releaseWorkspaceToolchainFacade,
 			// stamp the INTERNAL owner identity from
 			// `AgentToolContext.sessionId` (the upstream SDK's
 			// host-owned lifecycle id, stable across mode/MCP
@@ -3614,6 +3646,21 @@ export class CommandJobManager {
 			void cleanup().catch(() => {
 				// Swallow: cleanup failures are non-fatal.
 			})
+		}
+		// ACT-CLINEMM-WTR-01-C2 (F04) — THE TERMINAL OWNERSHIP BOUNDARY for the
+		// validated facade this launch acquired. Released exactly once, here,
+		// after the process tree has reached its terminal state. A facade that was
+		// retired by a generation refresh while this launch was running is
+		// disposed only now.
+		if (job.releaseWorkspaceToolchainFacade) {
+			const release = job.releaseWorkspaceToolchainFacade
+			job.releaseWorkspaceToolchainFacade = undefined
+			try {
+				release()
+			} catch {
+				// Swallow: cleanup failures are non-fatal and MUST NOT alter the
+				// command's exit classification.
+			}
 		}
 		// ACT-CLINEMM-HOST-HELPER-OWNED-PGID-TERMINATION01:
 		// Release the helper-owned job slot best-effort. The helper
@@ -5088,7 +5135,16 @@ function assertNeverExhaustiveCapabilityKind(x: never): never {
  *     changed.
  */
 type WorkspaceToolchainReceivingOutcome =
-	| { readonly kind: "applied"; readonly env: Record<string, string> }
+	| {
+			readonly kind: "applied"
+			readonly env: Record<string, string>
+			/**
+			 * F04 — release THIS launch's ownership of the validated facade at the
+			 * command's terminal ownership boundary. Absent when no facade applies
+			 * (`not_configured`).
+			 */
+			readonly releaseFacade?: () => void
+	  }
 	| { readonly kind: "refused"; readonly failure: WorkspaceToolchainUnavailable }
 
 async function applyWorkspaceToolchainToSpawnEnv(
@@ -5096,7 +5152,13 @@ async function applyWorkspaceToolchainToSpawnEnv(
 	workspaceRoot: string | undefined,
 	authority: WorkspaceToolchainAuthorityContext | undefined,
 ): Promise<WorkspaceToolchainReceivingOutcome> {
-	const resolution = await resolveWorkspaceToolchain(workspaceRoot, authority !== undefined ? { authority } : {})
+	// F03 — the version probe runs in this launch's ADMITTED effective
+	// environment (the sandbox's sanitized allowlist when it prepared one,
+	// otherwise the receiver's own env), never the extension-host environment.
+	const resolution = await resolveWorkspaceToolchain(workspaceRoot, {
+		...(authority !== undefined ? { authority } : {}),
+		executionEnvironment: spawnEnv,
+	})
 	if (resolution.kind === "not_configured") {
 		// NO declaration: the intentional legacy lane, byte-identical env.
 		return { kind: "applied", env: spawnEnv }
@@ -5113,8 +5175,12 @@ async function applyWorkspaceToolchainToSpawnEnv(
 		)
 		return { kind: "refused", failure: resolution }
 	}
+	// F04 — the launch OWNS this exact validated immutable facade until its
+	// terminal ownership boundary. A generation refresh RETIRES the facade but
+	// cannot remove it while this launch still depends on it.
+	const lease = acquireWorkspaceToolchainFacadeLease(resolution)
 	const inheritedPath = spawnEnv.PATH ?? process.env.PATH
 	const composed = composeWorkspaceToolchainPath(resolution.pathProjection, inheritedPath)
-	if (composed === inheritedPath) return { kind: "applied", env: spawnEnv }
-	return { kind: "applied", env: { ...spawnEnv, PATH: composed } }
+	const env = composed === inheritedPath ? spawnEnv : { ...spawnEnv, PATH: composed }
+	return { kind: "applied", env, ...(lease !== undefined ? { releaseFacade: lease.release } : {}) }
 }
