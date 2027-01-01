@@ -285,3 +285,30 @@ describe("ACT-CLINEMM-OPD-03-C6 / E21 (BC elimination lane) — the removed dela
 		)
 	})
 })
+
+describe("ACT-CLINEMM-OPD-03-C6 / E21 (BC elimination lane) — the Elm admit_reconciliation effect is UNREACHABLE from production host facts", () => {
+	it("E21 C6 — NO-OWNER BOUNDARY: an interrupted terminal with NO occurrence cannot reach the reconciliation branch, admits nothing, and schedules nothing", async () => {
+		setModelBehaviorTraceEnabled(false)
+		const h = makeHarness()
+
+		// An aborted terminal carrying NO execution-run identity. The accepted
+		// occurrence is therefore undefined, so the compiled Elm diagnosis is an
+		// integrity fault that cannot be tied to an owner.
+		await deliver(h, { type: "iteration_start" })
+		await deliver(h, { type: "done", reason: "aborted" })
+		await settle()
+
+		const writes = h.phaseWrites()
+		console.log("E21_C6_NO_OWNER " + JSON.stringify({ writes, reads: h.supplierReads().length }))
+
+		// (a) The removed supplier is never consulted on this boundary either.
+		expect(h.supplierReads()).toHaveLength(0)
+		// (b) No durable reservation is attempted.
+		expect(h.durableWrites()).toHaveLength(0)
+		// (c) A fault that cannot be bound to an owner admits NOTHING: no
+		//     actionable pause/resume, no terminal claim, no applied stop (I11).
+		expect(writes.filter((w) => w.phase === "resumable")).toHaveLength(0)
+		expect(writes.filter((w) => w.phase === "terminal_non_success")).toHaveLength(0)
+		expect(writes.filter((w) => w.terminalOutcome?.disposition === "blocked")).toHaveLength(0)
+	})
+})
