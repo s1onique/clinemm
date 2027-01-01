@@ -1,0 +1,40 @@
+ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01-C4 — final identity binding
+==========================================================================
+Repository: s1onique/clinemm ; root /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review ; branch main
+
+C4_ENTRY_HEAD   = 180241af36e431aadb6684d7e914c2539c6777e8
+C4_ENTRY_TREE   = ae3100cf70878efdf1f7e935bd900b9de41eb27d   (see w0/c4-entry-head.txt, c4-entry-tree.txt)
+
+QUALIFYING_INPUT_HEAD = 8a179316c2196f9d0e78d06bb62eacc7f8e56eef
+  = the LOAD-BEARING input closure actually qualified by W1/W2:
+    production sources (unchanged from C4_ENTRY) + the two ACT-owned test
+    files. Its parent is C4_ENTRY_HEAD; the only delta is
+      apps/vscode/src/sdk/__tests__/act-clinemm-private-tmp-r0-persistent-authority01-c4.decisive-closure.test.ts (new)
+      apps/vscode/webview-ui/src/components/settings/sections/TemporaryExternalPathsSection.spec.tsx (+3 E14-C4 arms)
+
+C4_EVIDENCE_COMMIT = e6619ededca4c4836281993961e2d266233ddea1
+  tree 374b976bd9f19f5de3f2b45e53767eee75b17264 — evidence-ONLY (this directory);
+  no load-bearing, production, model, policy, gate, runner, registration or
+  schema byte. Because the load-bearing closure is unchanged, W1/W2 results and
+  the C4 test corpus bind to QUALIFYING_INPUT_HEAD; the evidence commits add no
+  re-qualification obligation.
+
+Frozen baseline: `shasum -a 256 -c w0/frozen-baseline.sha256` → 14/14 OK,
+exit 0 (w4/frozen-baseline-recheck.txt), i.e. all 14 load-bearing files
+(production, formal model, generated/schema, policy, gate/runner, registration,
+receipt index) are byte-identical to the admitted baseline.
+
+Gates at the qualifying input (raw outputs under w4/):
+  repository-hygiene  : PASS, exit 0 — 32144 tracked paths, 0 ephemeral root
+                        fixtures, 0 non-portable tracked paths  (hygiene.out)
+  extension typecheck : PASS, exit 0 — bunx tsc --noEmit -p tsconfig.json in
+                        apps/vscode  (extension-typecheck.out)
+  dafny verify        : 35 verified / 0 errors, exit 0  (w2/dafny-verify.out)
+  dafny audit         : 0 findings, exit 0  (w2/dafny-audit.out)
+
+Toolchain actually used (drift recorded, not normalized): bun 1.4.4 (repo pin
+1.4.2), node v26.0.0 (nix node 22.22.3 available), dafny 4.11.0, z3 4.16.0.
+
+UNRESOLVED: W3 isolated mutant campaign BLOCKED (see w3/isolation-attempt.md);
+no custody-qualified isolated kill for any of the 15 arms. Terminal disposition
+is therefore D2 (local qualification residual), NOT D1.
