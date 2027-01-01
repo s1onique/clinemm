@@ -379,3 +379,59 @@ NOT executed**, and W2b-3 has an unresolved CTX mismatch.
 Root is NOT attested. No production, existing-model, TWL, or predecessor
 evidence byte was modified; no VSIX, packaging, install, live run or push
 occurred. All observations are SYNTHETIC_REAL, never LIVE.
+
+## 7. W3a — the canonical native scoped route WAS executed and FAILS at A02
+
+The canonical route was actually run on the committed subject (no fabrication,
+no partial aggregate):
+
+```
+XDG_CACHE_HOME=$PWD/.opd02c4-scratch/xdg-cache (writable; the default
+$HOME/.cache/nix/fetcher-cache-v4.sqlite is READONLY in this host)
+nix develop path:./tools/formal-verification --command \
+  bash tools/formal-verification/qualify.sh --adversarial \
+  --target opd01-canonical-adversarial-gate
+```
+
+Pinned toolchain established by the shell itself: Dafny **4.11.0**, Z3
+**4.16.0**, Node **v22.22.3**. Raw:
+`w3a-native-scoped-route-raw.txt`.
+
+Verdict — the gate FAILED closed at source admission, exit 1:
+
+```
+FAIL  OPD_A02_SOURCE_ADMISSION: 9 subject hash mismatches
+OPD_QUALIFICATION_VERDICT=FAIL
+```
+
+**Rediscovered mismatch roster (NOT hardcoded), with attribution by the last
+commit that touched each path:**
+
+| subject | path | last touching commit | attribution |
+| --- | --- | --- | --- |
+| `production:pause-reason` | `apps/vscode/src/shared/pause-reason.ts` | `519eba85c` | **OPD-02** |
+| `production:turn-abort-origin` | `apps/vscode/src/sdk/turn-abort-origin.ts` | `519eba85c` | **OPD-02** |
+| `production:turn-state-tracker` | `apps/vscode/src/sdk/turn-state-tracker.ts` | `519eba85c` | **OPD-02** |
+| `production:turn-state-writer-provenance` | `apps/vscode/src/shared/turn-state-writer-provenance.ts` | `519eba85c` | **OPD-02** |
+| `production:SdkController` | `apps/vscode/src/sdk/SdkController.ts` | `9b2314fd5` | TDI-01-C3 (UNRELATED) |
+| `production:agent-runtime` | `sdk/packages/agents/src/agent-runtime.ts` | `14a741244` | CTX-01-C2 (UNRELATED) |
+| `production:runtime-event-adapter` | `sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts` | `14a741244` | CTX-01-C2 (UNRELATED) |
+| `production:sdk-session-event-coordinator` | `apps/vscode/src/sdk/sdk-session-event-coordinator.ts` | `14a741244` | CTX-01-C2 (UNRELATED) |
+| `production:message-translator` | `apps/vscode/src/sdk/message-translator.ts` | `f258568f5` | ALM-05-C1 (UNRELATED) |
+
+So **4 of 9** are attributable to the admitted OPD-02 integration and **5 of 9
+are UNRELATED DRIFT** from three other ACTs (TDI-01-C3, CTX-01-C2, ALM-05-C1).
+
+**Why no versioned A02 successor was authored.** The ACT permits a successor
+admission but forbids a "rehash-only shortcut" and states "Unrelated drift not
+automatically blessed; exact blocker". Rebinding all 9 hashes would bless drift
+produced by three unrelated ACTs that C4 has no authority to adjudicate, and
+would also have to bless CTX-01-C2 — precisely the family carrying the
+unresolved W2b-3 correspondence mismatch. The honest outcome is an exact
+blocker, not a rebind.
+
+Note this is a NEW, concrete data point for the W2b-3 CTX mystery: the CTX-01-C2
+series (`14a741244`, `50220cfe4`) is the last writer of three of the nine
+admitted OPD subject paths, including
+`production:runtime-event-adapter` and `production:agent-runtime` — the very
+accounting seam whose formal correspondence rejects with 57 MISMATCH lines.
