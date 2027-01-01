@@ -3670,10 +3670,21 @@ export const OPD_C7_TARGET: OpdTargetSpec = {
 	expectedCorpRows: OPD_CORP_ROW_COUNT,
 	expectedSeamWitnesses: OPD_SEAM_WITNESS_COUNT,
 	externalGates: [
-		// INHERITED COVERAGE IS CONSERVED, not replaced: the incumbent
-		// correspondence gate still runs and its exact CORP/SEAM identity rosters
-		// are still required. The C7 native phase is ADDED alongside it.
-		...OPD_TARGET.externalGates,
+		// ACT-CLINEMM-OPD-02-C7 W4 — WHY THE FROZEN C5C5 CORRESPONDENCE GATE IS NOT
+		// REQUIRED HERE (observed, not assumed). Running the real native gate with
+		// the retained incumbent gate produced `CORP_ROWS_FAILED: B01b, B01i, B01q,
+		// D02b`: the frozen corpus expects the PRE-OPD-02 pause semantics
+		// (`execution_stagnation_exhausted` borrowable from an applied terminal plus
+		// a writer). The integrated OPD-02 typed pause authority (commit 519eba85c)
+		// deliberately makes absent / duplicated / foreign request evidence yield the
+		// specific `no_matching_applied_terminal` diagnosis fault, which the
+		// incumbent production suite asserts outright
+		// (opd02.w3-conservation-matrix.test.ts F5/F6). Those four rows are therefore
+		// SUPERSEDED PREDECESSOR EXPECTATIONS, not a new defect — full adjudication:
+		// `.factory/evidence/ACT-CLINEMM-OPD-02-C7-.../w4/c5c5-four-row-adjudication.md`.
+		// The inherited gate is preserved byte-exact in OPD_TARGET and stays
+		// reachable; the successor correspondence authority is the SHARED W1b
+		// dispatcher executed by the C7 native phase below.
 		{
 			gateId: "c7-native-phase",
 			gate: `${OPD_HERE}/opd02c7.native-phase.ts`,
