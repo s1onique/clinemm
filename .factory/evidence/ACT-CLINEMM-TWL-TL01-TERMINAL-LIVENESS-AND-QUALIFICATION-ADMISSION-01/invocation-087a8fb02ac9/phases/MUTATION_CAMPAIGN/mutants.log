@@ -1,0 +1,27 @@
+BASELINE|clean|0 errors (Dafny program verifier finished with 65 verified, 0 errors)
+TL01-M01|killed|F01|fresh required without a lawful route admitted (admission decision itself)|Error: a postcondition could not be proved on this return path | failing=F01,F05,W_FreshNoRouteRefused,W_FreshRegistryOnlyRefused
+TL01-M02|killed|F01|mandatory requirement dropped across the admission decision|Error: a postcondition could not be proved on this return path | failing=F01
+TL01-M03|killed|F03|executor registration alone establishes the route|Error: a postcondition could not be proved on this return path | failing=F03,W_FreshRegistryOnlyRefused,W_NoRequirementDemonstrationIsNotARoute,W_RestoreInheritedFactsAloneAreNotARoute,W_RestoreInheritedFactsLocalContractRoutes,W_StaleNoRoute
+TL01-M04|killed|F03|denied dispatch counted as admissible with no independent host route|Error: a postcondition could not be proved on this return path | failing=F01,F03,F04,F05,F06
+TL01-M05|killed|F03|stale/foreign result treated as current repair evidence|Error: a postcondition could not be proved on this return path | failing=F01,F03,F04,F05,F06,W_StaleNoRoute
+TL01-M06|killed|F02|attestation substitutes for trusted executable PASS|Error: a postcondition could not be proved on this return path | failing=F02
+TL01-M07|killed|F02|stale/wrong-subject/untrusted PASS authorizes qualified success|Error: a postcondition could not be proved on this return path | failing=F02
+TL01-M08|killed|F03/F04|unknown/incomplete recovery observed as known impossible|Error: a postcondition could not be proved on this return path | failing=F01,F03,F04,F07,W_Unknown
+TL01-M09|killed|F04|ignore actually eligible authorized producer (stop anyway)|Error: a postcondition could not be proved on this return path | failing=F01,F04,W_RecoverableRoute
+TL01-M10|killed|F04|ignore actual pending verification (stop anyway)|Error: a postcondition could not be proved on this return path | failing=F04,W_Pending
+TL01-M11|killed|F04/F07|requested-only stop used as current applied terminal authority|Error: a postcondition could not be proved on this return path | failing=F04
+TL01-M12|killed|F05|known TL01 dead end returns HOLD instead of unsuccessful stop|Error: a postcondition could not be proved on this return path | failing=F01,F04,F05,F06,W_RedShapedDeadEnd
+TL01-M13|killed|F05/F06|unchanged known dead end permits internal self-loop|Error: a postcondition could not be proved on this return path | failing=F05,F06
+TL01-M14|killed|F06|counterfeit progress/reset rank without a transition|Error: a postcondition could not be proved on this return path | failing=F05,F06
+TL01-M15|killed|F02/F07|unsuccessful stop publishes success|Error: a postcondition could not be proved on this return path | failing=F01,F07,W_RedShapedDeadEnd
+TL01-M16|killed|F07|suppress lawful current qualified success|Error: a postcondition could not be proved on this return path | failing=F01,F02,F03,F04,F07,W_CurrentPassing
+CONTROL|NC01-invalid-syntax|expected=invalid|actual=invalid|ok=true|deliberate parse error
+CONTROL|NC02-resolution-type|expected=invalid|actual=invalid|ok=true|deliberate type error
+CONTROL|NC03-surviving-noop|expected=survived|actual=survived|ok=true|whitespace-only mutation
+CONTROL|NC04-spawn-failure|expected=invalid|actual=invalid|ok=true|missing input file
+CONTROL|NC05-wrong-property|expected=misattributed|actual=misattributed|ok=true|declared F07, actually failing F01,F04,F05,F06,W_RedShapedDeadEnd
+CONTROL|NC06-roster-integrity|expected=ok|actual=ok|ok=true|declared=16 rows=16 unique=true
+CONTROL|NC07-false-summary|expected=false|actual=false|ok=true|rows=16 with one invalid
+CONTROL|NC08-dirty-baseline|expected=false|actual=false|ok=true|baseline not clean
+CONTROLS|required=8|passed=8|ok=true
+SUMMARY|baseline=clean|mutants=16|all_killed=true

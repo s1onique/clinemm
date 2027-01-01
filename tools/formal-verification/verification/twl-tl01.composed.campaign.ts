@@ -1418,6 +1418,16 @@ const ORACLE_CORRESPONDENCE_ADAPTER: PhaseAdapter = (ctx) => {
 	const ordered = [
 		"oracle-rows.txt",
 		"producer-rows.txt",
+		// ACT-CLINEMM-TWL-TL01-C5-R4 — the ADMISSION-ROW stream artifact.
+		// TWL_TL01_PHASE_ARTIFACT_FILES (and therefore the native validator)
+		// requires `admission-rows.txt` in this phase's artifact set, and the
+		// adapter already WRITES it (recordExistingArtifact below), but this
+		// ordered roster omitted the name, so the emitted receipt carried only 6
+		// of the 7 expected artifacts and native acceptance refused with
+		// TWL_TL01_ARTIFACT_MISSING on the genuinely present file. The name is
+		// now recorded exactly as written; no artifact content, no semantics and
+		// no expected roster constant changed.
+		"admission-rows.txt",
 		"correspondence.json",
 		"comparator.log",
 		"producer.log",

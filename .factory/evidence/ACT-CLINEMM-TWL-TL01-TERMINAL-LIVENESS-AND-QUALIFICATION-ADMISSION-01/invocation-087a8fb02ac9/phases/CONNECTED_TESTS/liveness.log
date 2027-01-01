@@ -1,0 +1,43 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.10 [39m[90m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode[39m
+
+ [32m✓[39m src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 416[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 17:16:50
+[2m   Duration [22m 5.97s[2m (transform 4.01s, setup 4.34s, import 1.09s, tests 416ms, environment 0ms)[22m
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[90mstderr[2m | src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts[2m > [22m[2mTL01 R01 — settled-but-nonterminal qualification deadlock[2m > [22m[2mREQUIRED + executor registered but NO applicable predicate must terminate truthfully, not hold forever
+[22m[39mCompiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+[90mstderr[2m | src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts[2m > [22m[2mTL01 R01 — settled-but-nonterminal qualification deadlock[2m > [22m[2mREQUIRED + executor registered but NO applicable predicate must terminate truthfully, not hold forever
+[22m[39mCompiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+[90mstderr[2m | src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts[2m > [22m[2mTL01 R01 — settled-but-nonterminal qualification deadlock[2m > [22m[2mREQUIRED + executor registered, no predicate: the REAL runtime ends the run truthfully (no infinite hold)
+[22m[39mCompiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+[90mstderr[2m | src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts[2m > [22m[2mTL01 R01 — settled-but-nonterminal qualification deadlock[2m > [22m[2mREQUIRED + executor registered, no predicate: the REAL runtime ends the run truthfully (no infinite hold)
+[22m[39mCompiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+[90mstderr[2m | src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts[2m > [22m[2mTL01 causal discriminator — one variable at a time (R02/R05)[2m > [22m[2mR02 — registry present + dispatch LAWFUL: the same settled state advertises a REAL producer route and does NOT terminate
+[22m[39mCompiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+[90mstderr[2m | src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts[2m > [22m[2mTL01 causal discriminator — one variable at a time (R02/R05)[2m > [22m[2mR05 — no requirement: qualification recovery does not exist and ordinary completion is untouched
+[22m[39mCompiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+[90mstderr[2m | src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts[2m > [22m[2mTL01 causal discriminator — admission and observation class (R03/R04)[2m > [22m[2mR04 — an observation CLASS decides the hold: pending HOLDS, unavailable TERMINATES, on the same settled state
+[22m[39mCompiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+[90mstderr[2m | src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts[2m > [22m[2mTL01 causal discriminator — admission and observation class (R03/R04)[2m > [22m[2mR04 — an observation CLASS decides the hold: pending HOLDS, unavailable TERMINATES, on the same settled state
+[22m[39mCompiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+[90mstderr[2m | src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts[2m > [22m[2mTL01 causal discriminator — admission and observation class (R03/R04)[2m > [22m[2mR04 — an observation CLASS decides the hold: pending HOLDS, unavailable TERMINATES, on the same settled state
+[22m[39mCompiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+[90mstderr[2m | src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts[2m > [22m[2mTL01 causal discriminator — admission and observation class (R03/R04)[2m > [22m[2mR04 — an observation CLASS decides the hold: pending HOLDS, unavailable TERMINATES, on the same settled state
+[22m[39mCompiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
