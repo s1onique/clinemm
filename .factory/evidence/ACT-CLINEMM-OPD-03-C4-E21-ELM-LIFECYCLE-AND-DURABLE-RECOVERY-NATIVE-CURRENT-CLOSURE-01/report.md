@@ -462,6 +462,32 @@ Consequently the disposition below is D2 with REPAIR=DELIVERED for R1/R2/R3
 (production repair + causal RED/GREEN + ablations + conservation) and the
 formal/native obligations NOT_EXECUTED.
 
+### 10.1 Observed E-row inventory of the 59 executed OPD-03 tests
+
+From the actual verbose run (`vitest run opd03 --reporter=verbose`, 11 files /
+59 tests, all passing), the row labels the witnesses themselves declare:
+
+| File | Tests | E rows |
+| --- | --- | --- |
+| `opd03-c3-e04e05e17.occurrence-and-failclosed.test.ts` | 6 | E04, E05, E17 |
+| `opd03-c3-e06e16.conservation-of-other-authorities.test.ts` | 6 | E06, E16, E10 |
+| `opd03-c3-e09.not-applicable-completion.test.ts` | 5 | E09 |
+| `opd03-c3-e10.operator-cancel-actionability.test.ts` | 3 | E10 |
+| `opd03-c3-w2c.host-resume-guard.test.ts` | 5 | E12, E13, E14 |
+| `opd03-c3-e13e14.terminal-disposition-restore.test.ts` | 5 | E13, E14 |
+| `opd03-c3-e26.pause-admission-census.test.ts` | 9 | E16, E26 |
+| `opd03-c3-e20.integrity-fault-admission.test.ts` | 10 | E20 (all six faults + requested-only + unknown token + production resolver + fail-closed diagnosis) |
+| `opd03-c4-e21.transient-availability.test.ts` | 4 | **E21 (RED, GREEN trace-ON, persistent-absence negative, foreign-owner negative)** |
+| `opd03-c4-r2-lifecycle-authority.test.ts` | 2 | R2 (exhausted → terminal; Elm selects finalization vs terminal) |
+| `opd03-c4-r3-durable-monotone-budget.test.ts` | 4 | R3 (restart, >100 eviction, corrupt, unreadable) |
+
+Rows with NO witness label among these 59 and therefore **NOT_EXECUTED on the C4
+subject**: **E01, E02, E03, E07, E08, E11, E15, E18, E19, E22, E23, E24, E25**
+(13 rows). Predecessor C3 evidence for E01/E03/E09/E10/E19 exists in the sealed
+C3 report and is preserved, but C4 grants no inherited row credit, so these
+thirteen remain unmet.
+
+
 
 
 
