@@ -52,6 +52,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { subscribeCanonicalRuntimeEventsToShadow } from "../canonical-event-subscription"
 import { MessageIdMinter } from "../message-id-minter"
 import { MessageTranslatorState, translateSessionEvent } from "../message-translator"
+import { modelBehaviorTraceSink, setModelBehaviorTraceEnabled } from "../model-behavior-trace-runtime"
 import { SdkSessionEventCoordinator } from "../sdk-session-event-coordinator"
 import { composeTaskWorkLedgerBeforeModel } from "../task-work-ledger/before-model-composition"
 import { composeTaskWorkLedgerBeforeTool } from "../task-work-ledger/before-tool-admission"
@@ -136,6 +137,11 @@ beforeEach(() => {
 	mkdirSync(workspace, { recursive: true })
 	process.env.CLINE_DIR = join(root, ".cline")
 	process.env.CLINEMM_TASK_WORK_LEDGER = "1"
+	// ACT-CLINEMM-OPD-03-C1 — the REAL production trace sink only records when
+	// tracing is enabled. The ACCEPTED applied-stop evidence of this occurrence
+	// is retained ONLY through that production sink, so the harness enables it
+	// exactly as the extension does.
+	setModelBehaviorTraceEnabled(true)
 	// The refused-renewal boundary the CPB exhaustion needs is only reachable
 	// with the accepted PSR01 policy ON, and the coordinator captures it at
 	// CONSTRUCTION — so it must be enabled BEFORE the session attaches.
@@ -257,10 +263,22 @@ function makeHarness(activeSessionId: string = SESSION_ID): Harness {
 		taskHistory: { updateTaskUsage: vi.fn() },
 		getTask: () => ({ taskId: TASK_ID }) as never,
 		postStateToWebview: vi.fn().mockResolvedValue(undefined),
-		setTurnPhase: ((phase: string, anchorTs?: number, writerId?: string) => {
+		setTurnPhase: ((
+			phase: string,
+			anchorTs?: number,
+			writerId?: string,
+			interruptionOccurrence?: string,
+			holdReason?: string,
+			terminalOutcome?: import("@shared/ExtensionMessage").TerminalOutcome,
+		) => {
 			phaseWrites.push({ phase, writerId })
 			tracker.setWithWriter(phase as never, anchorTs, {
 				writerId: (writerId ?? "unknown-legacy-writer") as never,
+				// ACT-CLINEMM-OPD-03-C1 — the typed terminal outcome travels WITH
+				// the committed phase in ONE mutation (production semantics).
+				...(interruptionOccurrence !== undefined ? { interruptionOccurrence } : {}),
+				...(holdReason !== undefined ? { holdReason } : {}),
+				...(terminalOutcome !== undefined ? { terminalOutcome } : {}),
 			})
 		}) as never,
 		getTurnPhase: () => tracker.currentPhase,
@@ -442,6 +460,13 @@ function partialCompletion(text: string): AgentModelEvent[] {
 interface RuntimeOutcome {
 	readonly status: string | null
 	readonly reason: string | null
+	/**
+	 * The runtime's OWN execution-run identity. The accepted interruption
+	 * transition must bind the APPLIED terminal outcome of THIS exact
+	 * occurrence (I03), so the witness captures the identity the runtime
+	 * actually produced instead of inventing one.
+	 */
+	readonly runId: string | null
 	readonly finishReason: string | null
 	readonly assistantTexts: string[]
 	/**
@@ -683,6 +708,14 @@ async function driveRealRuntime(sessionId: string, block: boolean, shape: RunSha
 		model,
 		tools,
 		maxIterations: 64,
+		// ACT-CLINEMM-OPD-03-C1 — THE REAL PRODUCTION SINK (recorder +
+		// abort-cause retention). Without it the ACCEPTED applied-stop evidence
+		// of this exact occurrence is never retained, and the lifecycle
+		// authority could not establish an applied completion dead end. This is
+		// PRODUCTION wiring, not a substitution: the same sink the extension
+		// installs (`modelBehaviorTraceSink`) feeds the same retention the
+		// production resolver reads.
+		modelBehaviorTraceSink,
 		completionPolicy: {
 			completionGate: async (sid: string | undefined) => taskWorkLedgerCompletionGate(sid),
 		},
@@ -691,6 +724,7 @@ async function driveRealRuntime(sessionId: string, block: boolean, shape: RunSha
 	})
 	let result: {
 		status?: string
+		runId?: string
 		error?: { message?: string }
 		messages?: Array<{ role?: string; content?: Array<{ type?: string; text?: string }> }>
 	} | null = null
@@ -752,6 +786,7 @@ async function driveRealRuntime(sessionId: string, block: boolean, shape: RunSha
 	return {
 		status: typeof result?.status === "string" ? result.status : (snapshot.status ?? null),
 		reason: controlledStopReason,
+		runId: typeof result?.runId === "string" && result.runId.length > 0 ? result.runId : null,
 		finishReason: model.finishReasons[model.finishReasons.length - 1] ?? null,
 		assistantTexts,
 		runtimeEvents: [...runtimeEvents],
@@ -790,12 +825,22 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 		expect(delivered.delivered).toBeGreaterThan(0)
 		expect(delivered.terminalReason).toBe("aborted")
 
-		// THE COMMITTED HOST PHASE is `resumable` — the existing production
-		// affordance for "the run was abandoned before it produced a terminal
-		// response".
-		expect(h.tracker.currentPhase).toBe("resumable")
+		// ACT-CLINEMM-OPD-03-C1 — SUPERSEDED EXPECTATION.
+		//
+		// The predecessor witness pinned `resumable` (the actionable pause) as
+		// the truthful phase for an APPLIED completion dead end. That
+		// presentation is the DEFECT this ACT repairs: `resumable` is the ONLY
+		// phase that offers the operator a "Resume Task" affordance, and the
+		// operator cannot truthfully act on a terminal dead end (I05/I07).
+		//
+		// The expectation is SUPERSEDED (not dropped): the witness still pins
+		// the EXACT PUBLISHED PHASE SET, still forbids `completed`,
+		// `awaiting_followup` and `error`, and still requires a NAMED production
+		// writer. Only the truthful value changed: `terminal_non_success`.
 		const writes = h.phaseWrites()
-		expect(writes.filter((w) => w.phase === "resumable")).toHaveLength(1)
+		expect(h.tracker.currentPhase).toBe("terminal_non_success")
+		expect(writes.filter((w) => w.phase === "resumable")).toHaveLength(0)
+		expect(writes.filter((w) => w.phase === "terminal_non_success")).toHaveLength(1)
 
 		// NO false completion: the phase is never `completed`.
 		expect(writes.filter((w) => w.phase === "completed")).toHaveLength(0)
@@ -804,28 +849,18 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 		// NO misleading "Paused"/error explanation: the phase is never `error`.
 		expect(writes.filter((w) => w.phase === "error")).toHaveLength(0)
 
-		// NO MISLEADING "PAUSED" PRESENTATION — asserted EXPLICITLY, not as a
-		// proxy for the absence of the `error` phase.
-		//
-		// The `error` phase renders the "Paused" affordance (Retry / Start New
-		// Task) and claims the model could not proceed. Asserting only "the
-		// phase is not `error`" would leave the misleading-presentation
-		// question UNPROVEN: a future writer could publish a DIFFERENT phase
-		// that the UI still renders as "Paused" and this witness would still
-		// pass.
-		//
-		// So the witness pins the EXACT set of phases that may be published
-		// for an interrupted, non-completed, non-handed-off turn: `resumable`
-		// and nothing else. Any additional or different phase write — the
-		// `error`/Paused verdict, a second `resumable`, or any other phase —
-		// FAILS this witness.
+		// THE EXACT PUBLISHED PHASE SET — still pinned, so a future writer that
+		// publishes a DIFFERENT phase the UI renders as an actionable pause
+		// still FAILS this witness.
 		expect(
 			writes.map((w) => w.phase),
-			`the only published phase must be the truthful "resumable"; writes: ${JSON.stringify(writes)}`,
-		).toEqual(["resumable"])
-		// And the writer identity is the production interrupted-run writer,
-		// so the presentation is attributable to a named production seam.
-		expect(writes[0].writerId).toBe("session-event-turn-complete-interrupted-resumable")
+			`the only published phase must be the truthful terminal non-success; writes: ${JSON.stringify(writes)}`,
+		).toEqual(["terminal_non_success"])
+		// And the writer identity is a NAMED production seam.
+		expect(writes[0].writerId).toBe("session-event-turn-complete-terminal-non-success")
+		// THE TYPED TERMINAL OUTCOME travels with the committed phase.
+		expect(h.tracker.get().terminalOutcome?.disposition).toBe("blocked")
+		expect(h.tracker.get().terminalOutcome?.cause).toBe("completion_hold_dead_end")
 	})
 
 	it("W3.2 — the CONTROL-PLANE BOUND exhaustion commits the SAME truthful phase", async () => {
@@ -868,8 +903,12 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 		// automatic continuation is introduced.
 		expect(h.phaseWrites().filter((w) => w.phase === "streaming")).toHaveLength(0)
 		expect(h.phaseWrites().filter((w) => w.phase === "awaiting_followup")).toHaveLength(0)
-		// The operator keeps the existing Resume affordance (`resumable`).
-		expect(h.tracker.currentPhase).toBe("resumable")
+		// ACT-CLINEMM-OPD-03-C1 — SUPERSEDED EXPECTATION: the operator does NOT
+		// keep a Resume affordance for an APPLIED completion dead end. The
+		// truthful phase is the terminal non-success, which exposes NO Resume
+		// (`resumable` is the ONLY phase that offers one).
+		expect(h.tracker.currentPhase).toBe("terminal_non_success")
+		expect(h.phaseWrites().filter((w) => w.phase === "resumable")).toHaveLength(0)
 	})
 
 	it("W3.4 — a GENUINE completion still commits `completed`", async () => {
@@ -928,9 +967,15 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 		const delivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
 		expect(delivered.terminalReason).toBe("aborted")
 
-		// The all-blocked ledger HOLD the completion — the phase is truthful
+		// The all-blocked ledger HOLDS the completion — the phase is truthful
 		// and the completion is NOT committed.
-		expect(h.tracker.currentPhase).toBe("resumable")
+		//
+		// ACT-CLINEMM-OPD-03-C1 — SUPERSEDED EXPECTATION: the truthful phase for
+		// an APPLIED completion dead end is the terminal non-success, not the
+		// actionable `resumable` pause (the operator cannot truthfully resume a
+		// dead end). The no-false-success and identity assertions are KEPT.
+		expect(h.tracker.currentPhase).toBe("terminal_non_success")
+		expect(h.phaseWrites().filter((w) => w.phase === "resumable")).toHaveLength(0)
 		expect(h.phaseWrites().filter((w) => w.phase === "completed")).toHaveLength(0)
 
 		// THE AUTHORITATIVE BACKGROUND-SETTLEMENT CONTROL.
@@ -964,5 +1009,74 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 		// And the settlement did NOT fabricate a completion: the all-blocked
 		// ledger still owes work, so no `completed` phase was committed.
 		expect(h.phaseWrites().filter((w) => w.phase === "completed")).toHaveLength(0)
+	})
+
+	/**
+	 * ACT-CLINEMM-OPD-03-C1 — E01, THE INCIDENT ANALOGUE.
+	 *
+	 * A genuine blocker on the ONLY obligation, a text-only FINAL PARTIAL
+	 * REPORT, and a MATCHING APPLIED completion dead end (the runtime's own
+	 * controlled stop with stop authority `completion_gate`) must commit a
+	 * TERMINAL NON-SUCCESS lifecycle disposition — never the actionable
+	 * `resumable` pause (no Resume), never `completed` (no false success),
+	 * never `awaiting_followup` (no false "Your turn") and never `error`
+	 * (no misleading Retry/Pause).
+	 *
+	 * The partial report is RETAINED, the ledger is unchanged (the root is
+	 * never attested or verified by the termination), and NO automatic
+	 * continuation is dispatched.
+	 */
+	it("OPD-03 E01 — an applied completion dead end is a TERMINAL non-success, not an actionable pause", async () => {
+		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
+
+		const outcome = await driveRealRuntime("SESSION-OPD03-E01", true)
+		expect(outcome.status).toBe("aborted")
+		expect(outcome.reason ?? "").toContain("twl_completion_hold_dead_end")
+		// The partial report survived the termination.
+		expect(outcome.assistantTexts.join("\n")).toContain("THE-PARTIAL-REPORT")
+
+		const h = makeHarness("SESSION-OPD03-E01")
+		const delivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(delivered.delivered).toBeGreaterThan(0)
+		expect(delivered.terminalReason).toBe("aborted")
+		// THE ACCEPTED EXECUTION OCCURRENCE IS BOUND: the terminal event's own
+		// run identity reached the production translator and it equals the
+		// identity the runtime actually produced, so the APPLIED stop evidence
+		// is bound to THIS occurrence (I03).
+		expect(h.translatorState.turnInterruptedOccurrence()).toBe(outcome.runId)
+		expect(outcome.runId).not.toBeNull()
+
+		const writes = h.phaseWrites()
+
+		// NO ACTIONABLE PAUSE. An applied completion dead end must never
+		// publish the resumable phase, which is the ONLY phase that offers
+		// the operator a "Resume Task" affordance.
+		expect(
+			writes.filter((w) => w.phase === "resumable"),
+			`an applied completion dead end must never publish the actionable pause; writes: ${JSON.stringify(writes)}`,
+		).toHaveLength(0)
+		expect(h.tracker.currentPhase).not.toBe("resumable")
+
+		// NO FALSE SUCCESS and NO FALSE "Your turn".
+		expect(writes.filter((w) => w.phase === "completed")).toHaveLength(0)
+		expect(writes.filter((w) => w.phase === "awaiting_followup")).toHaveLength(0)
+		expect(writes.filter((w) => w.phase === "error")).toHaveLength(0)
+
+		// A truthful TERMINAL non-success phase was committed instead, by a
+		// named production writer.
+		expect(
+			writes.map((w) => w.phase),
+			`the terminal non-success cutover must publish exactly one terminal phase; writes: ${JSON.stringify(writes)}`,
+		).toEqual(["terminal_non_success"])
+
+		// NO automatic continuation was dispatched for the terminated occurrence.
+		expect(h.enqueuedContinuations()).toHaveLength(0)
+
+		// THE LEDGER IS UNCHANGED: the termination must never attest or
+		// verify the root, clear blockers, or advertise success.
+		expect(outcome.ledgerState).not.toContain("root=attested")
+		expect(outcome.ledgerState).not.toContain("root=verified")
+		expect(outcome.ledgerState).not.toContain("verified")
+		expect(outcome.attestOutcomes).not.toContain("committed")
 	})
 })

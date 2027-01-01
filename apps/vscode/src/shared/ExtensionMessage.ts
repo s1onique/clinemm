@@ -891,6 +891,74 @@ export type TurnPhase =
 	| "completed" // attempt_completion done; Start New Task
 	| "error" // api_req_failed / fatal; Retry / recovery
 	| "resumable" // task cancelled / interrupted; Resume Task
+	// ACT-CLINEMM-OPD-03-C1 — TERMINAL NON-SUCCESS LIFECYCLE DISPOSITION.
+	//
+	// A TRUTHFUL TERMINAL disposition for an accepted execution occurrence
+	// that ENDED WITHOUT SUCCESS and is NOT resumable: the runtime's own
+	// APPLIED controlled stop carried a typed completion-dead-end
+	// attribution (or an equivalent honest terminal non-success), so there
+	// is nothing the operator could act on to resume THIS occurrence.
+	//
+	// WHY A NEW PHASE AND NOT `idle` / `error` / `resumable`:
+	//   - `resumable` advertises the actionable "Resume Task" affordance,
+	//     which the operator cannot truthfully act on for a terminal dead
+	//     end (I05/I07);
+	//   - `error` advertises Retry/"Paused" for a provider failure the
+	//     operator can retry;
+	//   - `completed` asserts SUCCESS and commits the success effect;
+	//   - `idle` alone would leave the authoritative-terminal straggler
+	//     guard unable to tell a terminated occurrence from a fresh one,
+	//     re-opening same-occurrence resurrection (I08).
+	//
+	// The phase is AUTHORITATIVE-TERMINAL: a duplicate, late or straggling
+	// event can never change the committed outcome or resurrect the run.
+	// The typed terminal outcome travels with it on `TurnState`.
+	| "terminal_non_success"
+
+/**
+ * ACT-CLINEMM-OPD-03-C1 — the CLOSED typed terminal outcome.
+ *
+ * Separate from the coarse `TurnPhase` so a terminal disposition is never
+ * inferred from a phase value alone: `completed` is success, a
+ * `terminal_non_success` phase carries an explicit DISPOSITION that all
+ * consumers (control admission, presentation, persistence) can distinguish
+ * from success and from an actionable pause.
+ *
+ * The shape mirrors the OPD-03 lifecycle algebra
+ * (`apps/vscode/elm/opd03-lifecycle/src/Domain.elm`):
+ *
+ *   type TerminalOutcome
+ *     = Succeeded SuccessAuthority
+ *     | PartiallyDelivered ResidualSummary
+ *     | Blocked ResidualSummary
+ *     | Failed FailureReason
+ *     | Cancelled CancellationReason
+ *
+ * A diagnosis (including every integrity fault) is SEPARATE typed data and
+ * is NEVER a member of this outcome and never actionable-pause authority.
+ */
+export type TerminalNonSuccessDisposition = "blocked" | "internal_execution_error"
+
+export interface TerminalOutcome {
+	readonly kind: "terminal_non_success"
+	/**
+	 * `blocked` — a positively established, applicable completion dead end
+	 * with no eligible continuation (I03/I04).
+	 *
+	 * `internal_execution_error` — an honest non-success after a failed or
+	 * exhausted owner-bound reconciliation (I12). Never derived from a
+	 * diagnosis alone.
+	 */
+	readonly disposition: TerminalNonSuccessDisposition
+	/** The closed cause token the applied decision was bound to. */
+	readonly cause: string
+	/**
+	 * The exact accepted execution occurrence the outcome belongs to, when it
+	 * could be bound. A foreign/stale occurrence can never overwrite a
+	 * committed terminal outcome.
+	 */
+	readonly occurrence?: string
+}
 
 export interface TurnState {
 	phase: TurnPhase
@@ -898,6 +966,13 @@ export interface TurnState {
 	anchorTs?: number
 	/** Monotonic; the webview keeps the highest-seq TurnState and ignores older ones. */
 	seq: number
+	/**
+	 * ACT-CLINEMM-OPD-03-C1 — the typed terminal outcome, present ONLY when
+	 * the committed phase is `terminal_non_success`. Replaced in the SAME
+	 * mutation as the phase, and cleared by any later phase transition, so a
+	 * consumer can never observe a phase paired with a STALE outcome.
+	 */
+	terminalOutcome?: TerminalOutcome
 	/**
 	 * ACT-CLINEMM-OPD-01 — AUTHORITATIVE PAUSE REASON PROJECTION.
 	 *

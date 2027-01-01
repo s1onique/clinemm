@@ -23,6 +23,12 @@ import {
 	setCompletionIncidentCoordinatorInstanceId,
 } from "@shared/completion-incident-flight-recorder"
 import type { TaskDurationPersistence } from "@shared/HistoryItem"
+// ACT-CLINEMM-OPD-03-C1 — the closed applied-stop cause vocabulary the
+// OPD-03 lifecycle authority is bound to. The RUNTIME INTERRUPTION writer is
+// the accepted-transition identity whose APPLIED stop evidence the compiled
+// Elm authority classifies; a completion-hold dead end is a TERMINAL
+// non-success, never an actionable pause.
+import { RUNTIME_INTERRUPTION_WRITER } from "@shared/pause-reason"
 import type { TurnStateWriterId } from "@shared/turn-state-writer-provenance"
 import { refreshClineRecommendedModels } from "@/core/controller/models/refreshClineRecommendedModels"
 import type { StateManager } from "@/core/storage/StateManager"
@@ -172,6 +178,7 @@ import { resolveTerminalTelemetryReportForSession } from "./task-work-ledger/ses
 // ACT-CLINEMM-OPD-01-C8-C1-C1-TERMINAL-PRODUCER-ATTRIBUTION-CAPTURE-01:
 // pure, failure-isolated, observation-only attribution projection.
 import { readTerminalOccurrenceAttribution } from "./terminal-occurrence-attribution"
+import { resolvePauseCauseForWriter } from "./turn-abort-origin"
 
 function normalizeModelId(modelId: string): string {
 	return modelId.trim().toLowerCase()
@@ -291,6 +298,13 @@ export interface SdkSessionEventCoordinatorOptions {
 		interruptionOccurrence?: string,
 		/** ACT-CLINEMM-OPD-02 — the committing route's canonical HOLD reason, when it asserts one. */
 		holdReason?: string,
+		/**
+		 * ACT-CLINEMM-OPD-03-C1 — the CLOSED typed terminal outcome, supplied
+		 * ONLY for a `terminal_non_success` commit. It travels with the phase
+		 * in ONE mutation so the phase and its disposition can never be
+		 * observed apart, and it is cleared by any later phase transition.
+		 */
+		terminalOutcome?: import("@shared/ExtensionMessage").TerminalOutcome,
 	) => void
 	/** Current authoritative UI turn phase, from the controller's TurnStateTracker. */
 	getTurnPhase?: () => TurnPhase
@@ -1480,12 +1494,55 @@ export class SdkSessionEventCoordinator {
 	private publishInterruptedResumableForAcceptedOutcome(event: CoreSessionEvent): void {
 		const committedPhase = this.options.getTurnPhase?.()
 		const authoritativeTerminal =
-			committedPhase === "resumable" || committedPhase === "error" || committedPhase === "completed"
+			committedPhase === "resumable" ||
+			committedPhase === "terminal_non_success" ||
+			committedPhase === "error" ||
+			committedPhase === "completed"
 		const interruptedOccurrence = this.options.messageTranslatorState.turnInterruptedOccurrence()
 		const occurrenceAuthorized = this.isTerminalOccurrenceAuthorized(
 			interruptedOccurrence ?? this.terminalEventOccurrence(event),
 		)
 		if (!authoritativeTerminal && occurrenceAuthorized) {
+			// ACT-CLINEMM-OPD-03-C1 — ONE LIFECYCLE DECISION, SEPARATE OUTCOMES.
+			//
+			// The compiled Elm pause-authority is the SOLE classification
+			// authority over the APPLIED stop evidence bound to THIS accepted
+			// execution occurrence. It answers with a CLOSED diagnosis:
+			//   - `Caused CompletionHoldDeadEnd` — an applied completion dead
+			//     end with no eligible continuation: a TERMINAL non-success,
+			//     NEVER an actionable pause (I03/I04/I05);
+			//   - any integrity fault — the diagnosis is NOT established, so it
+			//     is NOT a stop cause and it authorizes NOTHING (I11); it is
+			//     carried separately and the lifecycle falls back to the
+			//     conservative incumbent behaviour;
+			//   - every other cause keeps its incumbent presentation.
+			//
+			// NO label-based decision, NO default-to-success, NO duplicated
+			// decision table in TS (I10).
+			const appliedDiagnosis = this.classifyAcceptedAppliedStop(interruptedOccurrence)
+			if (appliedDiagnosis?.cause === "completion_hold_dead_end") {
+				Logger.warn(
+					"[SdkController] applied completion dead end with no eligible continuation; publishing terminal non-success (not the actionable pause)",
+				)
+				// The typed terminal outcome travels WITH the committed phase in
+				// ONE mutation. `setTurnPhase` accepts the optional typed outcome
+				// so the phase and its disposition can never be observed apart.
+				this.options.setTurnPhase?.(
+					"terminal_non_success",
+					undefined,
+					"session-event-turn-complete-terminal-non-success",
+					interruptedOccurrence,
+					undefined,
+					{
+						kind: "terminal_non_success",
+						disposition: "blocked",
+						cause: "completion_hold_dead_end",
+						...(interruptedOccurrence !== undefined ? { occurrence: interruptedOccurrence } : {}),
+					},
+				)
+				this.bcbHoldResumablePublished = false
+				return
+			}
 			Logger.warn(
 				"[SdkController] accepted interrupted terminal outcome with a committed completion report; publishing resumable (not completed)",
 			)
@@ -1500,6 +1557,32 @@ export class SdkSessionEventCoordinator {
 			Logger.warn(
 				"[SdkController] stale interrupted terminal rejected by accepted-owner authority; preserving current lifecycle",
 			)
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-OPD-03-C1 — the COMPILED ELM applied-stop diagnosis for the
+	 * accepted interruption occurrence of THIS transition.
+	 *
+	 * The Elm kernel (`apps/vscode/elm/pause-authority`) is the sole decision
+	 * owner. This method only supplies the host facts (the accepted transition
+	 * identity, the session and the INDEPENDENTLY supplied occurrence) and
+	 * returns the closed diagnosis. A missing occurrence or a foreign session
+	 * yields the kernel's own explicit integrity fault — never a guessed cause.
+	 */
+	private classifyAcceptedAppliedStop(expectedOccurrence: string | undefined): { readonly cause: string } | undefined {
+		try {
+			const sessionId = this.options.sessions.getActiveSession?.()?.sessionId
+			const resolution = resolvePauseCauseForWriter(RUNTIME_INTERRUPTION_WRITER, sessionId, expectedOccurrence)
+			if (resolution === undefined) return undefined
+			// An integrity fault keeps `cause: "unavailable"` — it establishes no
+			// stop cause and authorizes nothing (I11).
+			if (resolution.diagnosis?.kind !== "caused") return undefined
+			return { cause: resolution.cause }
+		} catch {
+			// A failed bridge invocation cannot admit success, resume or a forged
+			// applied terminal outcome: fail closed by returning no cause.
+			return undefined
 		}
 	}
 
@@ -2496,7 +2579,14 @@ export class SdkSessionEventCoordinator {
 		// superseded by a newer authoritative phase, so keeping it
 		// would let a still-later event re-drive a stale decision.
 		const currentPhase = this.options.getTurnPhase?.()
-		if (currentPhase === "resumable" || currentPhase === "error" || currentPhase === "completed") {
+		if (
+			currentPhase === "resumable" ||
+			currentPhase === "error" ||
+			currentPhase === "completed" ||
+			// ACT-CLINEMM-OPD-03-C1: the terminal non-success phase is
+			// AUTHORITATIVE-TERMINAL — a deferred release must never overwrite it.
+			currentPhase === "terminal_non_success"
+		) {
 			Logger.warn(
 				`[SdkController] background job terminal idle NOT releasing deferred Q5 completion for session ${activeSession.sessionId}: authoritative phase=${currentPhase} (PHCF01/straggler guard)`,
 			)
@@ -8551,7 +8641,13 @@ export class SdkSessionEventCoordinator {
 								// and this branch must write NOTHING.
 								const committedPhase = this.options.getTurnPhase?.()
 								const authoritativeTerminal =
-									committedPhase === "resumable" || committedPhase === "error" || committedPhase === "completed"
+									committedPhase === "resumable" ||
+									committedPhase === "error" ||
+									committedPhase === "completed" ||
+									// ACT-CLINEMM-OPD-03-C1: the terminal non-success phase is
+									// AUTHORITATIVE-TERMINAL — a straggling terminal event must
+									// never change the committed outcome or resurrect the run.
+									committedPhase === "terminal_non_success"
 								const interruptedOccurrence = this.options.messageTranslatorState.turnInterruptedOccurrence()
 								// ACT-CLINEMM-OPD-01-C3-C6 — do not let a STALE
 								// interrupted terminal from a superseded occurrence
@@ -8565,19 +8661,54 @@ export class SdkSessionEventCoordinator {
 									interruptedOccurrence ?? this.terminalEventOccurrence(event),
 								)
 								if (!authoritativeTerminal && occurrenceAuthorized) {
-									Logger.warn(
-										"[SdkController] done with no committed terminal response after an INTERRUPTED run; publishing resumable (not awaiting_followup)",
-									)
-									// ACT-CLINEMM-OPD-01-C3: the terminal event's own
-									// execution-run identity is the accepted
-									// transition's expected occurrence.
-									this.options.setTurnPhase?.(
-										"resumable",
-										undefined,
-										"session-event-turn-complete-interrupted-resumable",
-										interruptedOccurrence,
-									)
-									this.bcbHoldResumablePublished = false
+									// ACT-CLINEMM-OPD-03-C1 — ONE LIFECYCLE DECISION,
+									// SEPARATE OUTCOMES.
+									//
+									// The SAME compiled Elm authority that decides
+									// the accepted-controlled-non-success fence
+									// decides HERE: an APPLIED completion dead end
+									// with no eligible continuation is a TERMINAL
+									// non-success, never the actionable pause
+									// (I03/I04/I05). A diagnosis integrity fault
+									// establishes nothing and authorizes nothing
+									// (I11), so the conservative incumbent
+									// behaviour is kept.
+									const appliedDiagnosis = this.classifyAcceptedAppliedStop(interruptedOccurrence)
+									if (appliedDiagnosis?.cause === "completion_hold_dead_end") {
+										Logger.warn(
+											"[SdkController] applied completion dead end with no eligible continuation; publishing terminal non-success (not the actionable pause)",
+										)
+										this.options.setTurnPhase?.(
+											"terminal_non_success",
+											undefined,
+											"session-event-turn-complete-terminal-non-success",
+											interruptedOccurrence,
+											undefined,
+											{
+												kind: "terminal_non_success",
+												disposition: "blocked",
+												cause: "completion_hold_dead_end",
+												...(interruptedOccurrence !== undefined
+													? { occurrence: interruptedOccurrence }
+													: {}),
+											},
+										)
+										this.bcbHoldResumablePublished = false
+									} else {
+										Logger.warn(
+											"[SdkController] done with no committed terminal response after an INTERRUPTED run; publishing resumable (not awaiting_followup)",
+										)
+										// ACT-CLINEMM-OPD-01-C3: the terminal event's own
+										// execution-run identity is the accepted
+										// transition's expected occurrence.
+										this.options.setTurnPhase?.(
+											"resumable",
+											undefined,
+											"session-event-turn-complete-interrupted-resumable",
+											interruptedOccurrence,
+										)
+										this.bcbHoldResumablePublished = false
+									}
 								} else if (!authoritativeTerminal && !occurrenceAuthorized) {
 									Logger.warn(
 										"[SdkController] stale interrupted terminal rejected by accepted-owner authority; preserving current lifecycle",

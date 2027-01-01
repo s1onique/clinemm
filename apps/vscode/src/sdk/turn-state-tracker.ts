@@ -97,6 +97,17 @@ export class TurnStateTracker {
 	 */
 	private pauseReason: PauseReasonProjection | undefined
 
+	/**
+	 * ACT-CLINEMM-OPD-03-C1 — the CLOSED typed terminal outcome of the
+	 * CURRENTLY COMMITTED `terminal_non_success` phase.
+	 *
+	 * Replaced in the SAME mutation as the phase (exactly like the pause
+	 * reason, the committed writer identity and the committed epoch), so a
+	 * consumer can never observe a terminal phase paired with a STALE
+	 * disposition, and ANY later phase transition clears it.
+	 */
+	private terminalOutcome: import("@shared/ExtensionMessage").TerminalOutcome | undefined
+
 	constructor(
 		private readonly minter: MessageIdMinter,
 		/**
@@ -191,10 +202,15 @@ export class TurnStateTracker {
 		// the sequence and the diagnosis are then published in ONE mutation.
 		const nextSeq = this.minter.nextSeq()
 		const pauseReason = phase === "resumable" ? this.buildPauseReason(identity, previousPhase, nextSeq) : undefined
+		// ACT-CLINEMM-OPD-03-C1 — the typed terminal outcome is carried ONLY on
+		// a `terminal_non_success` commit; every other phase clears it in the
+		// SAME mutation.
+		const terminalOutcome = phase === "terminal_non_success" ? identity.terminalOutcome : undefined
 
 		this.phase = phase
 		this.anchorTs = anchorTs
 		this.seq = nextSeq
+		this.terminalOutcome = terminalOutcome
 		// ACT-CLINEMM-P0-POST-TERMINAL-WORKING-CANCEL-REPRO01-CORRECTION01-PROMPT-ORIGIN01
 		// / B2PO01: the committed writer identity travels WITH the
 		// committed phase. Any writer that replaces the phase (including
@@ -376,6 +392,7 @@ export class TurnStateTracker {
 			anchorTs: this.anchorTs,
 			seq: this.seq,
 			...(this.pauseReason !== undefined ? { pauseReason: this.pauseReason } : {}),
+			...(this.terminalOutcome !== undefined ? { terminalOutcome: this.terminalOutcome } : {}),
 		}
 	}
 

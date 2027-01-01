@@ -2529,6 +2529,7 @@ export class Controller {
 		overrideTaskId?: string,
 		interruptionOccurrence?: string,
 		holdReason?: string,
+		terminalOutcome?: import("@shared/ExtensionMessage").TerminalOutcome,
 	): import("@shared/turn-state-writer-provenance").TurnStateWriterIdentity {
 		const sessionId = overrideTaskId ?? this.sessions.getActiveSession()?.sessionId
 		const epoch = this.messageTranslatorState.getMinter().epoch
@@ -2542,6 +2543,10 @@ export class Controller {
 			// ACT-CLINEMM-OPD-02: the committing route's canonical HOLD reason,
 			// when the route is a host-owned hold. Propagated as a closed token.
 			...(holdReason !== undefined ? { holdReason } : {}),
+			// ACT-CLINEMM-OPD-03-C1: the CLOSED typed terminal outcome, supplied
+			// ONLY for a `terminal_non_success` commit. It travels with the
+			// committed phase and writer identity in ONE mutation.
+			...(terminalOutcome !== undefined ? { terminalOutcome } : {}),
 		}
 	}
 
@@ -4508,11 +4513,17 @@ export class Controller {
 					)
 				})
 			},
-			setTurnPhase: (phase, anchorTs, writerId, interruptionOccurrence, holdReason) =>
+			setTurnPhase: (phase, anchorTs, writerId, interruptionOccurrence, holdReason, terminalOutcome) =>
 				this.turnStateTracker.setWithWriter(
 					phase,
 					anchorTs,
-					this.writerIdentity(writerId ?? "unknown-legacy-writer", undefined, interruptionOccurrence, holdReason),
+					this.writerIdentity(
+						writerId ?? "unknown-legacy-writer",
+						undefined,
+						interruptionOccurrence,
+						holdReason,
+						terminalOutcome,
+					),
 				),
 			getTurnPhase: () => this.turnStateTracker.currentPhase,
 			// ACT-CLINEMM-EAC-07-C1-CONTINUATION-02 (W1): CONNECT the coordinator's

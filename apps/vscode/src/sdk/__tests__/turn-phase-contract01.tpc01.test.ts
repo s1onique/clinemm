@@ -868,12 +868,17 @@ describe("ACT-CLINEMM-LIFECYCLE-EXECUTABLE-TURN-PHASE-CONTRACT01 / T-09", () => 
 		expect(stateLabel("completed")).toEqual({ label: "Complete", glyph: "✓", live: false })
 		expect(stateLabel("error")).toEqual({ label: "Error", glyph: "!", live: false })
 		expect(stateLabel("resumable")).toEqual({ label: "Paused", glyph: "↻", live: false })
+		// ACT-CLINEMM-OPD-03-C1 — the CLOSED terminal non-success phase maps to
+		// a truthful NON-SUCCESS label. It must NOT be "Paused" (that advertises
+		// the actionable Resume the operator cannot truthfully take) and NOT
+		// "Complete" (that asserts success).
+		expect(stateLabel("terminal_non_success")).toEqual({ label: "Stopped", glyph: "■", live: false })
 	})
 
-	it("T-09 (vocabulary): every canonical phase has a distinct label and the eight phases are all covered", () => {
+	it("T-09 (vocabulary): every canonical phase has a distinct label and the nine phases are all covered", () => {
 		const labels = TURN_PHASE_VOCABULARY.map((phase) => stateLabel(phase).label)
-		expect(labels).toHaveLength(8)
-		expect(new Set(labels).size).toBe(8)
+		expect(labels).toHaveLength(9)
+		expect(new Set(labels).size).toBe(9)
 	})
 
 	it("T-09 (authority): the production entry point reads the CANONICAL projection, not the legacy phase", () => {
@@ -1565,9 +1570,10 @@ describe("ACT-CLINEMM-LIFECYCLE-EXECUTABLE-TURN-PHASE-CONTRACT01 / ownership map
 			expect(TURN_PHASE_WRITER_MAP[phase].length).toBeGreaterThan(0)
 			expect(TURN_PHASE_PROJECTION_AUTHORITY[phase].length).toBeGreaterThan(0)
 		}
-		// The vocabulary is exactly the eight canonical phases.
-		expect(TURN_PHASE_VOCABULARY).toHaveLength(8)
-		expect(new Set(TURN_PHASE_VOCABULARY).size).toBe(8)
+		// The vocabulary is exactly the NINE canonical phases (ACT-CLINEMM-OPD-03-C1
+		// added the closed `terminal_non_success` phase).
+		expect(TURN_PHASE_VOCABULARY).toHaveLength(9)
+		expect(new Set(TURN_PHASE_VOCABULARY).size).toBe(9)
 	})
 
 	it("G1: all nine pre-existing T-series claims keep their stable ids and their classification", () => {

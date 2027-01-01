@@ -185,6 +185,21 @@ export const BUTTON_CONFIGS: Record<string, ButtonConfig> = {
 		primaryAction: "new_task",
 		secondaryAction: undefined,
 	},
+	// ACT-CLINEMM-OPD-03-C1 — TERMINAL NON-SUCCESS.
+	//
+	// A terminal disposition that ENDED WITHOUT SUCCESS and is NOT resumable.
+	// NO Resort/Cancel/Resume affordance: the operator cannot truthfully act on
+	// this occurrence. A deliberate NEW task with fresh identity is allowed, so
+	// the only action offered is `new_task`. The label asserts NON-SUCCESS in
+	// plain language (never an internal enum, run id or raw exception).
+	terminal_non_success: {
+		sendingDisabled: false,
+		enableButtons: true,
+		primaryText: "Start New Task",
+		secondaryText: undefined,
+		primaryAction: "new_task",
+		secondaryAction: undefined,
+	},
 	new_task: {
 		sendingDisabled: false,
 		enableButtons: true,
@@ -433,6 +448,11 @@ export function buttonsForPhase(
 			return BUTTON_CONFIGS.completion_result
 		case "resumable":
 			return BUTTON_CONFIGS.resume_task
+		case "terminal_non_success":
+			// ACT-CLINEMM-OPD-03-C1 — a terminal non-success disposition exposes
+			// NO Resume, NO Cancel and NO false "Your turn". Only a deliberate
+			// NEW task with fresh identity is offered.
+			return BUTTON_CONFIGS.terminal_non_success
 		case "error":
 			// ACT-CLINEMM-P0-BLOCKED-RECOVERY-PUBLICATION-AND-UI-AUTHORITY01 — BRPU01
 			// The host's BCB barrier is the only authority for "this task is

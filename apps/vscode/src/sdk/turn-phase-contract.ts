@@ -124,6 +124,10 @@ export const TURN_PHASE_VOCABULARY = [
 	"completed",
 	"error",
 	"resumable",
+	// ACT-CLINEMM-OPD-03-C1 — the CLOSED terminal non-success phase. Its
+	// admission is owned by the compiled Elm lifecycle authority and it can
+	// never be produced by a diagnosis alone.
+	"terminal_non_success",
 ] as const
 
 export type TurnPhaseValue = (typeof TURN_PHASE_VOCABULARY)[number]
@@ -457,6 +461,12 @@ export const TURN_PHASE_WRITER_MAP: Readonly<Record<TurnPhaseValue, readonly str
 		// BCB hold publish. NO automatic continuation is introduced.
 		"session-event-turn-complete-interrupted-resumable",
 	],
+	// ACT-CLINEMM-OPD-03-C1 — the CLOSED terminal non-success phase. Its ONE
+	// production writer is the accepted-controlled-non-success fence's
+	// TERMINAL branch, taken ONLY when the compiled Elm lifecycle authority
+	// positively established an APPLIED completion dead end (or an equivalent
+	// honest terminal non-success) for the accepted occurrence.
+	terminal_non_success: ["session-event-turn-complete-terminal-non-success"],
 }
 
 /**
@@ -497,6 +507,10 @@ export const TURN_PHASE_PROJECTION_AUTHORITY: Readonly<Record<TurnPhaseValue, re
 	completed: ["shadow", "legacy"],
 	error: ["host"],
 	resumable: ["host"],
+	// ACT-CLINEMM-OPD-03-C1 — the host-owned terminal non-success phase: it is
+	// committed by the host coordinator and carries its typed outcome on the
+	// host projection, so the canonical shadow cannot represent it.
+	terminal_non_success: ["host"],
 }
 
 /** The claims that are eligible for executable conformance. */

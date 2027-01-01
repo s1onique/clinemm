@@ -203,6 +203,13 @@ export function stateLabel(phase: TurnPhase | undefined): StateLabelProjection {
 			return { label: label ?? "Unknown", glyph: "!", live: false }
 		case "resumable":
 			return { label: label ?? "Unknown", glyph: "↻", live: false }
+		case "terminal_non_success":
+			// ACT-CLINEMM-OPD-03-C1 — the task ENDED WITHOUT SUCCESS and is NOT
+			// resumable. It is a TERMINAL state (the clock stops, `live: false`)
+			// and the label is plain language, never "Paused" (which advertises
+			// an actionable Resume the operator cannot truthfully take) and
+			// never "Complete" (which asserts success).
+			return { label: label ?? "Unknown", glyph: "■", live: false }
 		default:
 			return { label: "Unknown", glyph: "?", live: false }
 	}

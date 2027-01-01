@@ -48,6 +48,11 @@ const TASK_HEADER_STATE_LABELS: ReadonlyMap<TurnPhase, string> = new Map<TurnPha
 	["completed", "Complete"],
 	["error", "Error"],
 	["resumable", "Paused"],
+	// ACT-CLINEMM-OPD-03-C1 — the task ENDED WITHOUT SUCCESS and is NOT
+	// resumable. Plain language, never "Paused" (which advertises an
+	// actionable Resume the operator cannot truthfully take) and never
+	// "Complete" (which asserts success).
+	["terminal_non_success", "Stopped"],
 ])
 
 /**

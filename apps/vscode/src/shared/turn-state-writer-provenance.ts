@@ -88,6 +88,13 @@ export type TurnStateWriterId =
 	// handed over. NO automatic continuation is introduced and NO
 	// `completed` is fabricated.
 	| "session-event-turn-complete-interrupted-resumable"
+	/**
+	 * ACT-CLINEMM-OPD-03-C1 — the ONE writer of the closed terminal
+	 * non-success phase. Taken ONLY when the compiled Elm lifecycle authority
+	 * positively established an APPLIED completion dead end (an honest
+	 * terminal non-success) for the accepted occurrence.
+	 */
+	| "session-event-turn-complete-terminal-non-success"
 	// ACT-CLINEMM-P0-PREMATURE-HANDOFF-CONTAINMENT-FAILURE01
 	// (PHCF01): host authority for the RECOVERY phase published when
 	// an owned background command's process-group containment FAILED
@@ -219,6 +226,13 @@ export interface TurnStateWriterIdentity {
 	 * Absent for every route that asserts no hold.
 	 */
 	readonly holdReason?: string
+	/**
+	 * ACT-CLINEMM-OPD-03-C1 — the CLOSED typed terminal outcome for a
+	 * `terminal_non_success` commit. It travels with the committed phase and
+	 * writer identity in ONE mutation, so a consumer can never observe a
+	 * terminal phase paired with a stale or absent disposition.
+	 */
+	readonly terminalOutcome?: import("./ExtensionMessage").TerminalOutcome
 }
 
 /**
