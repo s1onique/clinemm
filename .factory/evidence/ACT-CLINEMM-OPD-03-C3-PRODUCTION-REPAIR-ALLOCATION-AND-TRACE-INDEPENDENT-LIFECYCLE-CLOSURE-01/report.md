@@ -314,3 +314,178 @@ report/manifest). E01–E26 roster: 24 rows remain NOT_EXECUTED.
 EXACT_REOPEN_CONDITIONS=unchanged from the digest above, with the I11/I12 and
 I08 durable-budget obligations now DELIVERED (pending W2b/W2c/W3/W4).
 
+---
+
+# SESSION 3 ADDENDUM — W2b ordered finalization + E19 genuine receipt, W2c host guard / deterministic envelope / durable budget witness
+
+DISPOSITION UNCHANGED: **D2 — OPD03_C3_BOUNDED_REPAIR_OR_EXECUTABLE_NATIVE_RESIDUAL**.
+REPAIR=PARTIAL. No root attestation. No CURRENT claim. PUSH=NONE. Local commits only.
+
+## S3.0 Commits delivered this session (all verified before commit)
+
+| Commit | Tree | Subject |
+| --- | --- | --- |
+| `926413f20` | `92dae2a9a9c5ea9e817fc9224e223c45577efda6` | W2b ordered finalization — nonterminal `finalizing` before the terminal commit |
+| `f16cc3ccc` | `77f5b4abc991da55296571c0ad83d90ced7d16e4` | W2b witness: lawful terminal AFTER actual bound consumption |
+| `1d534e6b1` | `e693c2bf6043c659d08a3471ada345ae96ea1439` | W2b/E19: genuine retained owner receipt through the real Path C producer and consumer |
+| `aea5d23f4` | `9de18025af4517488e1b33fab8b9192b777755d6` | W2c: durable terminal disposition + HOST Resume guard |
+| `11957d467` | `9f64c2a8f004e5b2ecca554cc0fe9390b39a2c41` | W2c: deterministic plain-language terminal completion envelope (report-once) |
+| `a635e8e4e` | `94482a5c179b222b80070c29cf2f0da20822f457` | W2c: deterministic terminal envelope at the deferred-Q5 release route |
+| `ce0a127e3` | `29e37f2e41cd9106cf01a37905c8bea9884c26e6` | W2c: durable monotone reconciliation budget witness (E22/E24) |
+
+## S3.1 W2b — ordered finalization (I12, E19)
+
+A new NONTERMINAL phase `finalizing` ("Finalizing results…") was added and wired
+consistently across the phase vocabulary: the shared `TurnPhase` union, the
+coordinator phase contract (vocabulary + writer
+`session-event-turn-complete-finalizing` + projection authority `["host"]`), the
+writer-provenance union, the task-header label (plain language — never Working,
+never Paused), and the webview button configuration + phase switch (no Resume,
+no false success).
+
+The divert is applied at BOTH terminal-commit routes the witnesses traverse (the
+accepted-controlled-non-success fence and the straggler guard): when an eligible
+held owner result exists AND an incumbent authorized continuation can really
+consume it AND a session exists, the coordinator publishes `finalizing` and
+dispatches the incumbent bounded coalesced continuation instead of committing
+`terminal_non_success`. No new continuation authority was granted.
+
+RED → GREEN noted honestly: the W2b RED initially did NOT flip, because the
+divert had been applied only to the accepted-controlled-non-success fence route
+while the witness traverses the straggler-guard route. Applying the identical
+divert there flipped the RED and surfaced W3.5's superseded expectation.
+
+W3.5 was SUPERSEDED HONESTLY: it pinned the C1 enqueue-only order (terminal
+committed before the retained result was ever observed). It now pins the
+corrected order (nonterminal finalizing before the terminal commit) while KEEPING
+the no-false-success, no-actionable-pause and exact-held-identity assertions.
+
+A complementary witness pins the SECOND half: once the retained owner result IS
+consumed (the production seam itself reporting zero unconsumed owner results —
+the same owner-scoped observation the coordinator reads, never a synthetic
+consumed bit), the next terminal event commits the LAWFUL terminal non-success —
+no permanent finalizing spinner (I09/I12).
+
+## S3.2 E19 — the GENUINE Path C receipt
+
+E19's retained obligation is now a GENUINE receipt, not a fabricated array:
+
+- recorded by the REAL `BackgroundNotifyCoordinator`
+  (`recordNonNotifyTerminalObservation` + `recordTerminalReceipt`) with the real
+  owner triple `(sessionId, taskId)`;
+- the coordinator's `getUnconsumedOwnedTerminalResultCount` /
+  `getUnconsumedOwnedTerminalJobIds` providers DELEGATE to that real coordinator
+  (owner-scoped) — never fabricated numbers;
+- the finalization dispatch carries the GENUINE held jobId (a bounded wait is
+  used because the production dispatch consults the compiled
+  completion-continuation-control kernel before handing the held facts to the
+  host — the witness's first run failed exactly there);
+- the release to the lawful terminal is the REAL Path C consumer
+  `consumeTerminalReceipt(...)` → `{kind:"resolved"}`, after which the
+  owner-scoped unconsumed count is 0. No synthetic consumed bit; no rerun of the
+  original command.
+
+Order pinned on genuine bytes: receipt retained ⇒ nonterminal finalizing +
+genuine-identity dispatch ⇒ real Path C consumption ⇒ lawful
+`terminal_non_success`. Absent throughout: `resumable`, `completed`,
+`awaiting_followup`.
+
+## S3.3 W2c — durable terminal disposition + HOST Resume guard (I07/I08, E12)
+
+The committed turn phase is process-local, so a host Resume after a restart /
+history reopen could not consult it and would LAUNCH a new execution quantum for
+an occurrence whose lifecycle is already TERMINAL.
+
+- `HistoryItem` gains an OPTIONAL typed durable `terminalDisposition`
+  (`PersistedTerminalDisposition`: kind / disposition / cause / occurrence /
+  recordedAt) mirroring the live `TerminalOutcome` commit — never a lossy label.
+  Documented that its ABSENCE means "no OPD-03 terminal non-success recorded" and
+  MUST NOT be inferred from.
+- `SdkController.persistTerminalDisposition` writes it at the ACTUAL
+  `terminal_non_success` commit (the `setTurnPhase` option, same mutation as the
+  phase) — fire-and-forget AND REPORTED: a failing disk never blocks the
+  lifecycle commit and never masquerades as a successful persist.
+- `SdkTaskStartCoordinator.reinitExistingTaskFromId` REJECTS a same-occurrence
+  resume BEFORE the operation token and BEFORE `clearTaskForOperation`: observed
+  no `clearTaskForOperation`, no session-config build, no temp session host, no
+  message load, no `startNewSession`.
+- NARROW BY CONSTRUCTION: lawful success, a genuinely actionable pause and legacy
+  records carry no disposition and keep incumbent resume semantics — asserted by
+  the positive control (`clearTaskForOperation > 0` AND `startNewSession > 0`).
+
+New witness file: `apps/vscode/src/sdk/__tests__/opd03-c3-w2c.host-resume-guard.test.ts`
+(EVIDENCE CLASS SYNTHETIC_REAL_PRODUCTION_SEAM; real resume entry point, controlled
+history record).
+
+## S3.4 W2c — deterministic plain-language terminal completion envelope (I06, E02)
+
+With an applied completion dead end and NO final model completion report, the
+host publishes an AUTHORITATIVE, CONCISE, PLAIN-LANGUAGE statement that the task
+finished WITHOUT completing — composed deterministically by the host (no model
+re-entry), never a success card, never a raw diagnosis.
+
+- report-once keyed by the accepted occurrence identity (bounded identity set,
+  cap 100, oldest-evicted), emitted through the REAL presentation channel
+  `messages.appendAndEmit` as a `say:"info"` row;
+- plain language only: no internal enum, no cause token, no run identity, no raw
+  exception (I11 keeps those diagnostic-only);
+- wired at ALL THREE reachable `terminal_non_success` writers: the
+  accepted-controlled-non-success fence, the straggler guard, and (with a minimal
+  session-scoped carrier, since that delegated route has no originating session
+  event) the deferred-Q5 release route.
+
+RED → GREEN noted honestly: the envelope first did NOT appear on the E02 route
+because the witness traverses the straggler-guard commit, not the route first
+wired; wiring the same call there flipped E02 GREEN.
+
+## S3.5 W2c — durable monotone reconciliation budget witness (I12/I08, E22/E24)
+
+The bounded owner-bound reconciliation budget landed in `cf0dec42` with NO
+executable witness. One now exists over the REAL coordinator and the REAL durable
+seam (`clineLifecycleReconciliationAttempts`):
+
+- the applied-stop fact is REMOVED from the REAL runtime events, so the accepted
+  occurrence (the runtime's own `runId` on `done`) is preserved while the applied
+  evidence is genuinely absent — the exact integrity-fault condition;
+- the attempt is counted BEFORE the re-read into the DURABLE budget (asserted:
+  one identity, one write);
+- exhaustion commits the honest terminal `internal_execution_error` (never the
+  actionable pause) and presents the truthful envelope;
+- a RESTART (a brand-new coordinator over the SAME durable budget) does NOT reset
+  the budget: no second attempt, same terminal failure, no `resumable`.
+
+IMPORTANT DISCOVERY conserved as method: after the `runtime_hook` applied-stop
+carrier fix (`47b4bf4a0`), the diagnostics-OFF E01 path now yields `caused` (not
+a fault), so a FAULT-state witness must strip the applied-stop fact rather than
+merely disable tracing.
+
+## S3.6 Observed verification (this session only)
+
+- `apps/vscode`: `task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts`
+  → **12 passed / 12** (was 7/7 at the start of the session; the five added
+  witnesses are: W2b RED → GREEN, W2b consumption complement, E19 genuine
+  receipt, E02 deterministic envelope, E22/E24 durable budget).
+- `apps/vscode`: `opd03-c3-w2c.host-resume-guard.test.ts` → **2 passed / 2**
+  (E12 rejection + conserved lawful resume).
+- `apps/vscode`: `bunx tsc --noEmit -p tsconfig.json` → clean after each commit.
+- Working tree clean after every commit; `PUSH=NONE`.
+
+## S3.7 Still NOT executed (unchanged obligations — exact unmet predicates)
+
+W2c remainder: history-restore of the typed disposition (E13), legacy
+insufficient-evidence restore (E14), rendered header/action-panel non-leak
+(E11/E24/M24), the complete reachable pause-writer admission census (E26), E12
+for the deferred-Q5 route. W3: versioned OPD-03 Dafny model proving I01–I12 +
+fresh `dafny verify` + `dafny audit` + 24/24 semantic mutants M01–M24 with exact
+restore + compiled-oracle↔production-bridge strict correspondence + adverse
+comparator controls. W4: pinned Elm regeneration with loaded-artifact binding,
+`verify:repository-hygiene`, `check:elm-policy-kernels`, `check-types`, the three
+contract verifiers, native subject registration/execution, independent
+acceptance, strict `freshness-status.ts --strict --require <subject>` CURRENT,
+sealed report/manifest. E01–E26 roster: most rows remain NOT_EXECUTED (this
+session executed E02, E12, E19, E22/E24 subcases at the coordinator boundary).
+
+EXACT_REOPEN_CONDITIONS = the W2c remainder, W3 formal/mutation/correspondence
+and W4 native qualification predicates above; each is a concrete, bounded,
+reopenable obligation with no external blocker.
+
