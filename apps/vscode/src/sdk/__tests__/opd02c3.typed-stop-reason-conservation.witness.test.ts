@@ -82,10 +82,6 @@ function diagnosisCause(diagnosis: unknown): string | undefined {
 	return (diagnosis as { cause?: string } | undefined)?.cause
 }
 
-function diagnosisFault(diagnosis: unknown): string | undefined {
-	return (diagnosis as { fault?: string } | undefined)?.fault
-}
-
 /**
  * Retain ONE applied runtime stop record-stream for a session, through the
  * REAL recorder (and therefore the REAL sanitiser this ACT repairs) and the
