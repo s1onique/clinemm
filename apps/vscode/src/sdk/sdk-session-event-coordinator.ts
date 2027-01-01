@@ -178,7 +178,7 @@ import { resolveTerminalTelemetryReportForSession } from "./task-work-ledger/ses
 // ACT-CLINEMM-OPD-01-C8-C1-C1-TERMINAL-PRODUCER-ATTRIBUTION-CAPTURE-01:
 // pure, failure-isolated, observation-only attribution projection.
 import { readTerminalOccurrenceAttribution } from "./terminal-occurrence-attribution"
-import { resolvePauseCauseForWriter } from "./turn-abort-origin"
+import { resolveLifecycleDecisionForWriter, resolvePauseCauseForWriter } from "./turn-abort-origin"
 
 function normalizeModelId(modelId: string): string {
 	return modelId.trim().toLowerCase()
@@ -1328,13 +1328,23 @@ type CompletionProposalIdentity = Pick<CompletionProvenance, "sessionId" | "task
  *                  occurrence at all (no actionable pause, no terminal).
  */
 export type AcceptedAppliedStopDecision =
-	| { readonly kind: "caused"; readonly cause: string }
+	| {
+			readonly kind: "caused"
+			readonly cause: string
+			/** The runtime's OWN committed applied-stop fact this diagnosis was derived from. */
+			readonly appliedStop?: import("@cline/shared").AgentAppliedStopRecord
+	  }
 	| {
 			readonly kind: "fault"
 			readonly fault: string
 			readonly reconciliation: "pending" | "no_owner" | "exhausted"
+			/** The runtime's OWN committed applied-stop fact this diagnosis was derived from, when present. */
+			readonly appliedStop?: import("@cline/shared").AgentAppliedStopRecord
 	  }
-	| { readonly kind: "unresolved" }
+	| {
+			readonly kind: "unresolved"
+			readonly appliedStop?: import("@cline/shared").AgentAppliedStopRecord
+	  }
 
 export class SdkSessionEventCoordinator {
 	private readonly translateSessionEvent: (event: CoreSessionEvent, state: MessageTranslatorState) => TranslationResult
@@ -1662,55 +1672,54 @@ export class SdkSessionEventCoordinator {
 					)
 					return
 				}
-				if (
-					(appliedDiagnosis.kind === "caused" && appliedDiagnosis.cause === "completion_hold_dead_end") ||
-					(appliedDiagnosis.kind === "fault" && appliedDiagnosis.reconciliation === "exhausted")
-				) {
-					// I03/I04 — a positively established applied completion dead end
-					// with no eligible continuation. I12 — or the honest non-success
-					// after the single bound reconciliation attempt was exhausted.
-					// No diagnosis is ever turned into an actionable pause (I11).
-					const isExhaustedFault = appliedDiagnosis.kind === "fault"
-					const cause = isExhaustedFault ? appliedDiagnosis.fault : "completion_hold_dead_end"
-					Logger.warn(
-						isExhaustedFault
-							? "[SdkController] bounded owner-bound reconciliation exhausted without an established applied-stop cause; publishing terminal non-success internal execution error (not the actionable pause)"
-							: "[SdkController] applied completion dead end with no eligible continuation; publishing terminal non-success (not the actionable pause)",
-					)
-					// ACT-CLINEMM-OPD-03-C3 — W2b: ORDERED FINALIZATION.
-					//
-					// Before the lifecycle declares itself OVER, check whether an
-					// INDEPENDENTLY AUTHORIZED host-owned obligation is still
-					// outstanding: a REALLY RETAINED owner result that the model has
-					// NOT yet observed, and an incumbent authorized continuation that
-					// can really consume it (I12).
-					//
-					// Declaring terminal here would ABANDON that retained result —
-					// the C1 order committed the terminal phase and only enqueued
-					// the continuation afterwards. The lifecycle must instead be
-					// NONTERMINAL while the admitted continuation does its work, and
-					// reach the lawful terminal only AFTER the actual bound
-					// consumption.
-					const finalizationSessionId = this.options.sessions.getActiveSession()?.sessionId
-					const finalizationTaskId = this.options.getTask?.()?.taskId
-					const heldOwnerResultCount =
-						finalizationSessionId !== undefined
-							? (this.options.getUnconsumedOwnedTerminalResultCount?.(finalizationSessionId) ?? 0)
-							: 0
-					const heldOwnerJobIds =
-						finalizationSessionId !== undefined
-							? (this.options.getUnconsumedOwnedTerminalJobIds?.(finalizationSessionId, finalizationTaskId) ?? [])
-							: []
-					// The incumbent continuation must REALLY exist for the retained
-					// result to be consumable at all: without it there is no eligible
-					// continuation and the terminal is the honest outcome.
-					const holderCanBeConsumed =
-						finalizationSessionId !== undefined &&
-						this.options.enqueueCompletionContinuation !== undefined &&
-						(heldOwnerResultCount > 0 || heldOwnerJobIds.length > 0)
-					if (holderCanBeConsumed) {
+				// ACT-CLINEMM-OPD-03-C4 (I01/I05/I10 C4 refinement) — the COMPILED
+				// ELM owns the CLOSED lifecycle AND the explicit permitted effect.
+				// TypeScript supplies only INDEPENDENTLY PRODUCED host facts
+				// (a retained consumable result, owner liveness, the durable
+				// recovery allowance) and executes EXACTLY the permitted effect.
+				// There is NO TS lifecycle decision table left here.
+				const lifecycleSessionId = this.options.sessions.getActiveSession()?.sessionId
+				const lifecycleTaskId = this.options.getTask?.()?.taskId
+				const heldOwnerResultCount =
+					lifecycleSessionId !== undefined
+						? (this.options.getUnconsumedOwnedTerminalResultCount?.(lifecycleSessionId) ?? 0)
+						: 0
+				const heldOwnerJobIds =
+					lifecycleSessionId !== undefined
+						? (this.options.getUnconsumedOwnedTerminalJobIds?.(lifecycleSessionId, lifecycleTaskId) ?? [])
+						: []
+				// The incumbent continuation must REALLY exist for a retained
+				// result to be consumable at all.
+				const holderCanBeConsumed =
+					lifecycleSessionId !== undefined &&
+					this.options.enqueueCompletionContinuation !== undefined &&
+					(heldOwnerResultCount > 0 || heldOwnerJobIds.length > 0)
+				const lifecycleDecision = resolveLifecycleDecisionForWriter(
+					RUNTIME_INTERRUPTION_WRITER,
+					lifecycleSessionId,
+					interruptedOccurrence ?? this.terminalEventOccurrence(event),
+					undefined,
+					appliedDiagnosis.appliedStop,
+					"operational_only",
+					{
+						heldOwnerResultConsumable: holderCanBeConsumed,
+						ownerStillActive: false,
+						// The DURABLE recovery allowance: an exhausted bound is
+						// spent, and a spent allowance can never admit another
+						// reconciliation (I08/I12).
+						reconciliationAvailable: !(
+							appliedDiagnosis.kind === "fault" && appliedDiagnosis.reconciliation === "exhausted"
+						),
+					},
+				)
+				switch (lifecycleDecision.effect.kind) {
+					case "hold_finalization": {
+						// ORDERED FINALIZATION (I09/I12): a really retained owner
+						// result with an authorized continuation keeps the lifecycle
+						// NONTERMINAL; the lawful terminal waits for the actual
+						// bound consumption.
 						Logger.warn(
-							`[SdkController] applied completion dead end with a RETAINED owner result (held=${heldOwnerResultCount} ids=${heldOwnerJobIds.length}); publishing NONTERMINAL finalization and dispatching the incumbent authorized continuation (the lawful terminal waits for the actual bound consumption)`,
+							`[SdkController] retained owner result (held=${heldOwnerResultCount} ids=${heldOwnerJobIds.length}); Elm decided NONTERMINAL finalization and the incumbent authorized continuation is dispatched`,
 						)
 						this.options.setTurnPhase?.(
 							"finalizing",
@@ -1719,56 +1728,67 @@ export class SdkSessionEventCoordinator {
 							interruptedOccurrence,
 						)
 						this.bcbHoldResumablePublished = false
-						// The ALREADY-AUTHORIZED incumbent continuation consumes the
-						// retained result. This is NOT a new continuation authority and
-						// NOT a recovery-triggered dispatch: it is the same bounded
-						// coalesced continuation the settlement path already uses.
 						void this.enqueueCompletionContinuationIfHeld(
-							finalizationSessionId,
+							lifecycleSessionId,
 							heldOwnerResultCount > 0 ? heldOwnerResultCount : heldOwnerJobIds.length,
-							finalizationTaskId,
+							lifecycleTaskId,
 						)
 						return
 					}
-					// The typed terminal outcome travels WITH the committed phase in
-					// ONE mutation. `setTurnPhase` accepts the optional typed outcome
-					// so the phase and its disposition can never be observed apart.
-					this.options.setTurnPhase?.(
-						"terminal_non_success",
-						undefined,
-						"session-event-turn-complete-terminal-non-success",
-						interruptedOccurrence,
-						undefined,
-						{
-							kind: "terminal_non_success",
-							disposition: isExhaustedFault ? "internal_execution_error" : "blocked",
-							cause,
-							...(interruptedOccurrence !== undefined ? { occurrence: interruptedOccurrence } : {}),
-						},
-					)
-					// I06: the deterministic, plain-language completion envelope,
-					// published at most once for this accepted occurrence. It never
-					// asserts success and never re-enters the model to compose it.
-					this.publishTerminalCompletionEnvelope(
-						{
-							disposition: isExhaustedFault ? "internal_execution_error" : "blocked",
-							...(interruptedOccurrence !== undefined ? { occurrence: interruptedOccurrence } : {}),
-						},
-						event,
-					)
-					this.bcbHoldResumablePublished = false
-					return
+					case "publish_terminal": {
+						const outcome = lifecycleDecision.effect.outcome
+						const disposition: "blocked" | "internal_execution_error" =
+							outcome.kind === "blocked" ? "blocked" : "internal_execution_error"
+						Logger.warn(
+							`[SdkController] Elm decided TERMINAL non-success (${disposition}/${outcome.detail}); publishing it with the typed outcome and the deterministic completion envelope`,
+						)
+						// The typed terminal outcome travels WITH the committed phase
+						// in ONE mutation.
+						this.options.setTurnPhase?.(
+							"terminal_non_success",
+							undefined,
+							"session-event-turn-complete-terminal-non-success",
+							interruptedOccurrence,
+							undefined,
+							{
+								kind: "terminal_non_success",
+								disposition,
+								cause: outcome.detail,
+								...(interruptedOccurrence !== undefined ? { occurrence: interruptedOccurrence } : {}),
+							},
+						)
+						this.publishTerminalCompletionEnvelope(
+							{
+								disposition,
+								...(interruptedOccurrence !== undefined ? { occurrence: interruptedOccurrence } : {}),
+							},
+							event,
+						)
+						this.bcbHoldResumablePublished = false
+						return
+					}
+					case "admit_actionable_pause": {
+						// ONLY an independently actionable operator authority reaches
+						// here (I05): the Elm decision admitted it.
+						Logger.warn(
+							"[SdkController] Elm admitted an ACTIONABLE pause (independent operator authority); publishing resumable",
+						)
+						this.options.setTurnPhase?.(
+							"resumable",
+							undefined,
+							"session-event-turn-complete-interrupted-resumable",
+							interruptedOccurrence,
+						)
+						this.bcbHoldResumablePublished = false
+						return
+					}
+					case "no_op":
+					case "admit_reconciliation":
+					case "fail_closed":
+						// A fail-closed or reconciliation decision admits NOTHING:
+						// no pause, no resume, no terminal claim, no applied stop.
+						return
 				}
-				Logger.warn(
-					"[SdkController] accepted interrupted terminal outcome with a committed completion report; publishing resumable (not completed)",
-				)
-				this.options.setTurnPhase?.(
-					"resumable",
-					undefined,
-					"session-event-turn-complete-interrupted-resumable",
-					interruptedOccurrence,
-				)
-				this.bcbHoldResumablePublished = false
 			}
 			this.resolveAcceptedAppliedStop(interruptedOccurrence, undefined, commitAppliedStopDecision)
 		} else if (!authoritativeTerminal && !occurrenceAuthorized) {
@@ -2069,14 +2089,24 @@ export class SdkSessionEventCoordinator {
 				// PROJECTION route keeps its own evidence contract.)
 				"operational_only",
 			)
-			if (resolution === undefined) return { kind: "unresolved" }
+			// The runtime's OWN committed applied-stop fact travels WITH the
+			// diagnosis it produced, so a DEFERRED decision can never lose the
+			// fact to a cleared turn state (I10/I12: the fact is carried, not
+			// re-read late and never re-invented).
+			const carriedAppliedStop = operationalAppliedStop !== undefined ? { appliedStop: operationalAppliedStop } : {}
+			if (resolution === undefined) return { kind: "unresolved", ...carriedAppliedStop }
 			// An integrity fault keeps `cause: "unavailable"` — it establishes no
 			// stop cause and authorizes nothing (I11).
 			if (resolution.diagnosis?.kind === "integrity_fault") {
-				return { kind: "fault", fault: resolution.diagnosis.fault, reconciliation: "pending" }
+				return {
+					kind: "fault",
+					fault: resolution.diagnosis.fault,
+					reconciliation: "pending",
+					...carriedAppliedStop,
+				}
 			}
-			if (resolution.diagnosis?.kind !== "caused") return { kind: "unresolved" }
-			return { kind: "caused", cause: resolution.cause }
+			if (resolution.diagnosis?.kind !== "caused") return { kind: "unresolved", ...carriedAppliedStop }
+			return { kind: "caused", cause: resolution.cause, ...carriedAppliedStop }
 		} catch {
 			// A failed bridge invocation cannot admit success, resume or a forged
 			// applied terminal outcome: fail closed. It is reported as a

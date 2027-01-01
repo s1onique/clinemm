@@ -145,16 +145,11 @@ export default defineConfig({
 		// must be excluded from this base config to keep the two test
 		// streams isolated.
 		exclude: [
-			// ACT-CLINEMM-OPD-03-C4 (R2) — the RED-ONLY witness for the
-			// diagnose-only-Elm lifecycle-authority defect. It asserts the
-			// DESIRED post-repair behaviour, so it is EXPECTED TO FAIL against
-			// the current production tree and EXPECTED TO PASS once the R2
-			// repair lands (the compiled Elm owns the closed lifecycle/outcome/
-			// effect decision and every affected receiving writer consumes it).
-			// It is therefore NOT part of the default gate: it is retained as
-			// the executable R2 RED witness and can be run explicitly with
-			// `bunx vitest run src/sdk/__tests__/opd03-c4-r2-lifecycle-authority.test.ts`.
-			"src/sdk/__tests__/opd03-c4-r2-lifecycle-authority.test.ts",
+			// ACT-CLINEMM-OPD-03-C4 (R2) — the witness is NO LONGER excluded:
+			// the R2 repair landed (the compiled Elm returns a closed lifecycle
+			// + explicit permitted effect and the receiving writer consumes it),
+			// so `src/sdk/__tests__/opd03-c4-r2-lifecycle-authority.test.ts` is
+			// GREEN and runs in the default gate.
 			// ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01 (W3): the
 			// connected production TWL verification witness imports the REAL
 			// `createShellTool` from `@cline/core`, which this base config aliases to

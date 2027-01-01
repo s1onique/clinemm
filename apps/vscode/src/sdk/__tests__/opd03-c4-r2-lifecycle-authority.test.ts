@@ -188,8 +188,8 @@ async function awaitDeferredWindow(): Promise<void> {
 	await new Promise((resolve) => setTimeout(resolve, 40))
 }
 
-describe("ACT-CLINEMM-OPD-03-C4 / R2 — the compiled Elm must own the lifecycle, not the TS diagnosis branch", () => {
-	it("R2 RED — an EXHAUSTED recovery budget reaches the actionable resumable pause (implicit Resume)", async () => {
+describe("ACT-CLINEMM-OPD-03-C4 / R2 — the compiled Elm owns the lifecycle, not a TS diagnosis branch", () => {
+	it("R2 GREEN — an EXHAUSTED recovery budget ends honestly as terminal non-success (never the actionable resumable pause)", async () => {
 		setModelBehaviorTraceEnabled(false)
 		const h = makeHarness()
 		h.committedAppliedStop(exhaustedBudgetAppliedStop())
@@ -201,11 +201,19 @@ describe("ACT-CLINEMM-OPD-03-C4 / R2 — the compiled Elm must own the lifecycle
 		console.log(`R2_EXHAUSTED ${JSON.stringify(writes)}`)
 
 		// I05: an exhausted budget is NOT an independent actionable authority.
-		// The lifecycle must not present the actionable `resumable` pause.
 		expect(writes.filter((w) => w.phase === "resumable")).toHaveLength(0)
+		// I12: and the honest terminal non-success is REALLY committed — the
+		// assertion is positive so it can never pass on an empty write set.
+		const terminal = writes.filter((w) => w.phase === "terminal_non_success")
+		expect(terminal).toHaveLength(1)
+		expect(terminal[0]?.terminalOutcome).toMatchObject({
+			kind: "terminal_non_success",
+			disposition: "internal_execution_error",
+			cause: "bounded_recovery_exhausted",
+		})
 	})
 
-	it("R2 RED — the SAME Elm diagnosis yields DIFFERENT lifecycles depending on TS-only facts", async () => {
+	it("R2 GREEN — the ELM decision (not a TS branch) selects finalization vs terminal from the retained-result host fact", async () => {
 		setModelBehaviorTraceEnabled(false)
 
 		// (a) identical diagnosed cause, NO held owner result
@@ -225,9 +233,10 @@ describe("ACT-CLINEMM-OPD-03-C4 / R2 — the compiled Elm must own the lifecycle
 		// eslint-disable-next-line no-console
 		console.log(`R2_LIFECYCLE_CENSUS ${JSON.stringify({ plainPhases, heldPhases })}`)
 
-		// The compiled Elm returned the SAME diagnosis for both rows, so a
-		// lifecycle that the Elm owned would be identical. The incumbent TS
-		// selects two different lifecycles from host facts Elm never saw.
-		expect(plainPhases).toEqual(heldPhases)
+		// The two rows NOW differ because the COMPILED ELM decision consumes the
+		// retained-result host fact — not because a TS branch reinterpreted the
+		// same diagnosis. Both outcomes are asserted POSITIVELY (I04/I09).
+		expect(plainPhases).toEqual(["terminal_non_success"])
+		expect(heldPhases).toEqual(["finalizing"])
 	})
 })
