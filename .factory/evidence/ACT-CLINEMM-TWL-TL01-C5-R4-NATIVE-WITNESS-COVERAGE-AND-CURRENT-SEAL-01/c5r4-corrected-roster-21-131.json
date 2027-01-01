@@ -1,0 +1,426 @@
+{
+  "generatedBy": "ACT-CLINEMM-TWL-TL01-C5-R4-NATIVE-WITNESS-COVERAGE-AND-CURRENT-SEAL-01 W1a",
+  "totals": {
+    "files": 21,
+    "tests": 131,
+    "distinctTestKeys": 131,
+    "incumbent": 106
+  },
+  "files": [
+    {
+      "path": "apps/vscode/src/sdk/__tests__/execution-stagnation-settlement-composition01.essc01.production-seam.test.ts",
+      "count": 7,
+      "status": "passed",
+      "tests": [
+        "ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — production seam RED-A: the coordinating root of a SEMANTIC ledger has no machine-checkable condition",
+        "ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — production seam RED-A: the root's SEMANTIC verification returns `unavailable` - the host cannot decide it",
+        "ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — production seam RED-A: the root IS reachable by the authorized attestation route once the request is open",
+        "ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — production seam RED-B: a settlement round that ADVANCES the root is recognized as progress by the production classifier",
+        "ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — production seam RED-B: repeated rounds that make NO authoritative advance are NOT progress",
+        "ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — production seam RED-C: a GENUINE settlement loop is still bounded and still stops",
+        "ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — production seam RED-D: the GLOBAL ceiling is conserved across a progress episode"
+      ]
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/execution-stagnation-terminal-settlement01.ests01.test.ts",
+      "count": 14,
+      "status": "passed",
+      "tests": [
+        "ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement C2: an established external blocker reaches a TRUTHFUL blocked settlement naming the blocker",
+        "ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement C3: completed work remains represented accurately and is NOT lost by the settlement",
+        "ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement C4: an outstanding mandatory obligation cannot become a false success",
+        "ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement C6/C7: the settlement is IDEMPOTENT and does not duplicate anything",
+        "ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement C8/E6: an UNKNOWN committed state never becomes a successful completion",
+        "ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement C5: the settlement cannot recursively replenish its own budget — it is a PURE projection",
+        "ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement C9: the settlement never grants COMMAND authority — it carries no executable content",
+        "ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement C9-ADV: the OBLIGATION EVIDENCE is bounded, sanitized and never an executable capability",
+        "ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement C9-ADV: MULTIPLE blocked and outstanding obligations are reported truthfully",
+        "ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement D2-AUTH: a GENUINELY COMMITTED blocker is distinguished from a REJECTED one",
+        "ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement D3-AUTH: a NEWLY COMMITTED blocker is distinguished from a REPEATED declaration",
+        "ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group E — evidence and projection E4: the terminal projection agrees with the AUTHORITATIVE obligation state",
+        "ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group E — evidence and projection E6: an unknown projection cannot become a successful completion projection",
+        "ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / F1 — the WIRED production seam F1: the PRODUCTION terminal authority settles the run to the committed obligation state, not to a bare stop reason"
+      ]
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end01.test.ts",
+      "count": 2,
+      "status": "passed",
+      "tests": [
+        "ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01 / W2 — truthful termination W2.1 GREEN — with the dead-end policy ENABLED the held, fully blocked run TERMINATES truthfully",
+        "ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01 / W2 — truthful termination W2.2 ABLATION — with the policy DISABLED the loop returns on the SAME fixture"
+      ]
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end03.consumption.test.ts",
+      "count": 5,
+      "status": "passed",
+      "tests": [
+        "ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W1 — completion-hold consumption W1.1 — the final partial report SURVIVES the dead-end termination",
+        "ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W1 — completion-hold consumption W1.2 — the unresolved blockers SURVIVE the termination",
+        "ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W1 — completion-hold consumption W1.3 — POSITIVE CONTROL: an actionable obligation that remains is NOT terminated",
+        "ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W1 — completion-hold consumption W1.4 — POSITIVE CONTROL: a required host verdict pending is NOT terminated",
+        "ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W1 — completion-hold consumption W1.5 — POSITIVE CONTROL: an earlier stop authority is preserved verbatim"
+      ]
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end04.blockers.test.ts",
+      "count": 3,
+      "status": "passed",
+      "tests": [
+        "ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W2 — blocker witnesses W2.1 — the attestation refusal is SPECIFICALLY about the blocked state",
+        "ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W2 — blocker witnesses W2.2 — two real blockers: one resolved through the host authority, the other SURVIVES",
+        "ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W2 — blocker witnesses W2.3 — the model-callable surface exposes NO unrestricted unblock operation"
+      ]
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-recovery-liveness01.eqi03c1.test.ts",
+      "count": 3,
+      "status": "passed",
+      "tests": [
+        "EQI-03-C1 W3 — RECOVERY LIVENESS W3.4 — an ACTUAL predicate failure can be repaired and freshly qualified",
+        "EQI-03-C1 W3 — RECOVERY LIVENESS W3.5 — a PENDING observation is not read as a terminal failure",
+        "EQI-03-C1 W3 — RECOVERY LIVENESS W3.6 — a session with NO authorized execution route has NO recovery route"
+      ]
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts",
+      "count": 5,
+      "status": "passed",
+      "tests": [
+        "W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE A — a LEGITIMATE POSITIVE qualification reaches the ACTUAL successful terminal status",
+        "W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE B — an ACTUAL predicate failure is repaired and then reaches QUALIFIED runtime completion",
+        "W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE C — a REPAIRABLE qualification failure permits productive continuation, not premature termination",
+        "W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE D — a GENUINE dead end (no authorized producer) terminates TRUTHFULLY with the qualification unproven",
+        "W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE E — a LEGACY task (no qualification requirement) keeps the EXACT incumbent outcome"
+      ]
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-same-invocation01.eqi03c1.w2.test.ts",
+      "count": 2,
+      "status": "passed",
+      "tests": [
+        "EQI-03-C1 W2 — SAME-INVOCATION RECOVERY P1 — a PENDING authorized invocation's OWN result is consumed",
+        "EQI-03-C1 W2 — SAME-INVOCATION RECOVERY P3 — an UNAVAILABLE execution route terminates truthfully and advertises no repair"
+      ]
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.local-qualification-connected-recovery01.lqra01.w2.test.ts",
+      "count": 2,
+      "status": "passed",
+      "tests": [
+        "LQRA-01 W2 — connected FAIL -> repair -> PASS -> completion RECOVERY: a failed mandatory check is truthfully reported, lawfully repaired and then qualified",
+        "LQRA-01 W2 — connected FAIL -> repair -> PASS -> completion W3 BOUNDED_REPAIR: a failed mandatory qualification admits the repair and a fresh pass releases it"
+      ]
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.local-qualification-selection01.lqra01.w4.test.ts",
+      "count": 3,
+      "status": "passed",
+      "tests": [
+        "LQRA-01 W4 — operator-owned local qualification selection S1 ABSENT: no selection, no contract, ordinary tasks untouched",
+        "LQRA-01 W4 — operator-owned local qualification selection S2 SELECTED: the host declares the named catalog check",
+        "LQRA-01 W4 — operator-owned local qualification selection S3 GENERIC TOKEN: a bare truthy value selects nothing"
+      ]
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.normal-session-provisioning.dev04.w1w3.test.ts",
+      "count": 5,
+      "status": "passed",
+      "tests": [
+        "DEV-04 W1/W3 — the normal-session product path PROVISIONED: the registered binding carries an authorized executable route and a genuine PASS settles",
+        "DEV-04 W1/W3 — the normal-session product path FAIL THEN REPAIR: a genuine FAIL settles nothing, and a repaired subject under the same oracle passes",
+        "DEV-04 W3/W4 — authority, admission and fail-closed boundaries CONSERVED: an ordinary task with NO host-authorized check composes NO executable authority",
+        "DEV-04 W3/W4 — authority, admission and fail-closed boundaries REFUSED: the MODEL cannot create executable authority through the ledger tool",
+        "DEV-04 W3/W4 — authority, admission and fail-closed boundaries PROVISIONING DISCRIMINATOR: every missing premise yields no authority, and only a committed executable obligation gets the check"
+      ]
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts",
+      "count": 12,
+      "status": "passed",
+      "tests": [
+        "W1 — the capability/requirement conflation and its baselines W1.1/W1.2 RED: the incumbent channel can only make an ORDINARY task MANDATORY",
+        "W1 — the capability/requirement conflation and its baselines W1.4 baseline: an ordinary task with NO requirement and NO capability is unchanged",
+        "W1 — the capability/requirement conflation and its baselines W1.3 baseline: a MANDATORY task with missing evidence stays UNPROVEN",
+        "W2.7/W3 — capability available WITHOUT a mandatory requirement C02: capability available, ordinary task → committed NOT REQUIRED",
+        "W2.7/W3 — capability available WITHOUT a mandatory requirement C03: capability available + INDEPENDENT host task requirement → committed REQUIRED",
+        "W3 — fail-closed behaviour and legacy compatibility C08/C10: capability DISABLED + host-required task → requirement PRESERVED",
+        "W3 — fail-closed behaviour and legacy compatibility C11: TWL unavailable, ORDINARY task → admission preserved",
+        "W3 — fail-closed behaviour and legacy compatibility C12/C09: TWL unavailable, REQUIRED task → truthful refusal",
+        "W3 — fail-closed behaviour and legacy compatibility C13: the demonstration profile alone grants NOTHING to an ordinary task",
+        "W3 — isolation, durable conservation and model authority C15: two tasks under the SAME capability configuration stay ISOLATED",
+        "W3 — isolation, durable conservation and model authority C17: a RESTORED mandatory task is not downgraded by a capability change",
+        "W3 — isolation, durable conservation and model authority C14: model input cannot establish, remove or weaken the task requirement"
+      ]
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.stale-terminal-qualification-dead-end01.stq01.test.ts",
+      "count": 7,
+      "status": "passed",
+      "tests": [
+        "STQ-01 R01 — stale unrevocable qualification authority on a terminal ledger R01/G01: the terminal stale veto terminates truthfully instead of re-prompting",
+        "STQ-01 R01 — stale unrevocable qualification authority on a terminal ledger R01 HEAD-only: a same-tree empty-commit advancement also terminates",
+        "STQ-01 R02 — discriminators and necessary conditions G05 FRESH-TERMINAL CONTROL: an UNCHANGED subject on a terminal ledger still completes",
+        "STQ-01 R02 — discriminators and necessary conditions G06 RECOVERABLE NON-TERMINAL: a subject advance on a NON-terminal ledger fails closed with no terminal abort",
+        "STQ-01 R02 — discriminators and necessary conditions G07 POLICY AND UNKNOWN: the decision is closed, fails closed on unknown, and is independent of the blocked-obligation switch",
+        "STQ-01 R02 — discriminators and necessary conditions G08 TERMINAL OBSERVATION: a legitimately pending drain preserves the bounded opportunity",
+        "STQ-01 R02 — discriminators and necessary conditions G06 POSITIVE RECOVERY: a real local PASS on a non-terminal subject A is recovered by a fresh executable PASS bound to B, then completes"
+      ]
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts",
+      "count": 2,
+      "status": "passed",
+      "tests": [
+        "TL01 correspondence — real production collector emits one keyed row per REACHABLE tuple, computed by the REAL observer and decision",
+        "TL01 correspondence — real production collector emits one keyed row per ADMISSION tuple, realized through the real attach seam"
+      ]
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts",
+      "count": 6,
+      "status": "passed",
+      "tests": [
+        "TL01 R01 — settled-but-nonterminal qualification deadlock REQUIRED + executor registered but NO applicable predicate must terminate truthfully, not hold forever",
+        "TL01 R01 — settled-but-nonterminal qualification deadlock REQUIRED + executor registered, no predicate: the REAL runtime ends the run truthfully (no infinite hold)",
+        "TL01 causal discriminator — one variable at a time (R02/R05) R02 — registry present + dispatch LAWFUL: the same settled state advertises a REAL producer route and does NOT terminate",
+        "TL01 causal discriminator — one variable at a time (R02/R05) R05 — no requirement: qualification recovery does not exist and ordinary completion is untouched",
+        "TL01 causal discriminator — admission and observation class (R03/R04) R03 — a fresh required task with NO applicable authorized route is REFUSED, conserving the requirement",
+        "TL01 causal discriminator — admission and observation class (R03/R04) R04 — an observation CLASS decides the hold: pending HOLDS, unavailable TERMINATES, on the same settled state"
+      ]
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts",
+      "count": 13,
+      "status": "passed",
+      "tests": [
+        "TL01-C1 R01 (C2 strengthened) — fresh required admission with NO applicable authorized route refuses at the REAL host start caller with the exact typed reason, conserves the requirement, mints nothing and dispatches nothing (measured)",
+        "TL01-C1 R01 (C2 strengthened) — fresh required admission with NO applicable authorized route CONTROL — TWL-off is NOT misread as an explicit fresh admission refusal",
+        "TL01-C1 R01 (C2 strengthened) — fresh required admission with NO applicable authorized route CONTROL — explicit operator DISABLE (no requirement) is admitted and NOT misread as a refusal",
+        "TL01-C1 R01 (C2 strengthened) — fresh required admission with NO applicable authorized route CONTROL — PLAN mode owns no execution quantum and is NOT an explicit refusal",
+        "TL01-C1 R01 (C2 strengthened) — fresh required admission with NO applicable authorized route R02 — the SAME fresh task with the dedicated EXPERIMENTAL DEMONSTRATION route is admitted, requirement retained, route applicable, ordinary dispatch observed",
+        "TL01-C1 R01 (C2 strengthened) — fresh required admission with NO applicable authorized route R02b — the SAME fresh task with a HOST-AUTHORIZED LOCAL CONTRACT (real attach composition boundary) is admitted, route applicable, requirement retained",
+        "TL01-C2 R03 — the lawful route is established from REAL facts only (no route minted from capability or registry membership) executor supplied but NO authorization is refused with the exact reason",
+        "TL01-C2 R03 — the lawful route is established from REAL facts only (no route minted from capability or registry membership) missing executor is refused with the exact reason",
+        "TL01-C2 R03 — the lawful route is established from REAL facts only (no route minted from capability or registry membership) missing workspace root is refused with the exact reason",
+        "TL01-C2 R03 — the lawful route is established from REAL facts only (no route minted from capability or registry membership) a WRONG/generic profile token is refused with the exact reason",
+        "TL01-C2 R03 — the lawful route is established from REAL facts only (no route minted from capability or registry membership) a look-alike local contract WITHOUT host authority is refused with the exact reason",
+        "TL01-C2 R04 — refusal-record lifecycle, occurrence retry and restored late loss a fresh refusal is conserved while required and does NOT contaminate a later lawfully admitted occurrence",
+        "TL01-C2 R04 — refusal-record lifecycle, occurrence retry and restored late loss a genuinely RESTORED ledger whose route later disappeared is NOT falsely refused (late loss is not a fresh admission)"
+      ]
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts",
+      "count": 14,
+      "status": "passed",
+      "tests": [
+        "TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary REQUIRED restore with inherited route: the real completion gate dispatches the check and consumes the result",
+        "TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary CONTROL — NOT_REQUIRED restore: the real completion gate dispatches NOTHING",
+        "TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary ADVERSE — a RESTORED session with NO usable route stops LATE and truthfully (never a false fresh refusal)",
+        "TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary ADVERSE — COLD restore (a fresh host process): the durable ledger survives, every in-memory registration does not",
+        "TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary ADVERSE — a restore with an INVALID (non-host) local contract: no route and the REAL gate stops LATE with zero dispatch",
+        "TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption",
+        "HOLD CONTROL — a pending retained route with an UNPAID obligation HOLDS, which is distinct from unavailable-route termination",
+        "C5-R3 W1b — NECESSITY CONTROLS on the receiving-boundary comparator accepts the genuine REQUIRED and NOT_REQUIRED rows",
+        "C5-R3 W1b — NECESSITY CONTROLS on the receiving-boundary comparator REJECTS the C5-R2 unresolved-attestation path",
+        "C5-R3 W1b — NECESSITY CONTROLS on the receiving-boundary comparator REJECTS route falsification",
+        "C5-R3 W1b — NECESSITY CONTROLS on the receiving-boundary comparator REJECTS a zero-dispatch REQUIRED key and an extra dispatch",
+        "C5-R3 W1b — NECESSITY CONTROLS on the receiving-boundary comparator REJECTS a wrong consumed result",
+        "C5-R3 W1b — NECESSITY CONTROLS on the receiving-boundary comparator REJECTS a false held/stop classification",
+        "C5-R3 W1b — NECESSITY CONTROLS on the receiving-boundary comparator REJECTS a NOT_REQUIRED key that dispatched or minted authority"
+      ]
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts",
+      "count": 11,
+      "status": "passed",
+      "tests": [
+        "TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority drives each of the twelve keys through first occurrence, actual dispose and genuine restore",
+        "TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority retires the effective executor and observes whether the retained registration still claims a route",
+        "TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority uses a foreign session id: no inherited authority crosses sessions",
+        "TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority rejects a look-alike local contract without host authority at the restore boundary",
+        "TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority absent effective workspace authorization: a session whose first occurrence registered no workspace root claims no route",
+        "TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority retired executor usability discriminator CONTROL: a LIVE manager executes the same command",
+        "TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority retired executor usability discriminator: can a disposed CommandJobManager still execute?",
+        "TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority stale/foreign root: a restore that requests a DIFFERENT workspace root with no executor supplied",
+        "TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority PRODUCTION SHAPE: a restore that supplies BOTH a new executor and a new workspace root adopts the requested root",
+        "TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority absent effective executor: a session that NEVER registered an executor claims no route, even with a valid local contract",
+        "TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority cold restore with no prior occurrence has no inherited authority"
+      ]
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.truthful-qualification-termination01.eqi02c1.test.ts",
+      "count": 5,
+      "status": "passed",
+      "tests": [
+        "W3 — THE TRUTHFUL NON-QUALIFIED TERMINATION (F04) the REAL completion gate applies a TERMINATING decision when the qualification is unproven",
+        "W3 — THE TRUTHFUL NON-QUALIFIED TERMINATION (F04) the dead-end decision CONSUMES the qualification hold even when no obligation is blocked",
+        "W3 — THE TRUTHFUL NON-QUALIFIED TERMINATION (F04) the qualification termination survives the DEAD-END POLICY being disabled",
+        "W3 — THE TRUTHFUL NON-QUALIFIED TERMINATION (F04) the MODEL cannot downgrade the qualification authority",
+        "W3 — THE TRUTHFUL NON-QUALIFIED TERMINATION (F04) an unrelated hold text containing the marker does NOT authorize an unauthorized termination"
+      ]
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.truthful-qualification-termination02.runtime-consumer.eqi02c1.test.ts",
+      "count": 3,
+      "status": "passed",
+      "tests": [
+        "W2 — THE COMPOSED PRODUCTION-PATH QUALIFICATION TERMINATION the REAL runtime CONSUMES the gate decision and ACTUALLY terminates",
+        "W2 — THE COMPOSED PRODUCTION-PATH QUALIFICATION TERMINATION a LEGACY session (no qualification authority) is UNCHANGED: no unintended completion transition",
+        "W2 — THE COMPOSED PRODUCTION-PATH QUALIFICATION TERMINATION an EXPLICIT qualification activation is NOT silently dropped when TWL is DISABLED"
+      ]
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.twl-tac01-c4.durable-restore.c4.test.ts",
+      "count": 7,
+      "status": "passed",
+      "tests": [
+        "R01b-2 — durable restore: fresh start vs restore, fail-closed invalid restore known-history restore with missing sidecars binds unknown despite a fresh engineering request",
+        "R01b-2 — durable restore: fresh start vs restore, fail-closed invalid restore RESTORE-1: a committed ENGINEERING scope is conserved across cache loss and env drift (converse ANSWER_ONLY too)",
+        "R01b-2 — durable restore: fresh start vs restore, fail-closed invalid restore RESTORE-2: a genuine fresh start takes its OWN choice and inherits nothing stale",
+        "R01b-2 — durable restore: fresh start vs restore, fail-closed invalid restore INVALID-1: a MISSING record for a committed ledger occurrence is an explicit unknown, not a fresh env grant",
+        "R01b-2 — durable restore: fresh start vs restore, fail-closed invalid restore INVALID-2..6: malformed, foreign-identity, illegal kind-source, stale and unknown-vocabulary records are refused",
+        "R01b-2 — durable restore: fresh start vs restore, fail-closed invalid restore LIFECYCLE-1: the REAL attach commits the mandatory spec from a restored scope and NOTHING from an invalid one",
+        "R01b-2 — durable restore: fresh start vs restore, fail-closed invalid restore OWNERSHIP-1: the restored occurrence gets a NEW ownership the old handle cannot release"
+      ]
+    }
+  ],
+  "witnessSources": [
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts"
+  ],
+  "testKeys": [
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-settlement-composition01.essc01.production-seam.test.ts :: ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — production seam RED-A: the coordinating root of a SEMANTIC ledger has no machine-checkable condition",
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-settlement-composition01.essc01.production-seam.test.ts :: ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — production seam RED-A: the root IS reachable by the authorized attestation route once the request is open",
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-settlement-composition01.essc01.production-seam.test.ts :: ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — production seam RED-A: the root's SEMANTIC verification returns `unavailable` - the host cannot decide it",
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-settlement-composition01.essc01.production-seam.test.ts :: ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — production seam RED-B: a settlement round that ADVANCES the root is recognized as progress by the production classifier",
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-settlement-composition01.essc01.production-seam.test.ts :: ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — production seam RED-B: repeated rounds that make NO authoritative advance are NOT progress",
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-settlement-composition01.essc01.production-seam.test.ts :: ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — production seam RED-C: a GENUINE settlement loop is still bounded and still stops",
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-settlement-composition01.essc01.production-seam.test.ts :: ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — production seam RED-D: the GLOBAL ceiling is conserved across a progress episode",
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-terminal-settlement01.ests01.test.ts :: ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / F1 — the WIRED production seam F1: the PRODUCTION terminal authority settles the run to the committed obligation state, not to a bare stop reason",
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-terminal-settlement01.ests01.test.ts :: ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement C2: an established external blocker reaches a TRUTHFUL blocked settlement naming the blocker",
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-terminal-settlement01.ests01.test.ts :: ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement C3: completed work remains represented accurately and is NOT lost by the settlement",
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-terminal-settlement01.ests01.test.ts :: ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement C4: an outstanding mandatory obligation cannot become a false success",
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-terminal-settlement01.ests01.test.ts :: ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement C5: the settlement cannot recursively replenish its own budget — it is a PURE projection",
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-terminal-settlement01.ests01.test.ts :: ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement C6/C7: the settlement is IDEMPOTENT and does not duplicate anything",
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-terminal-settlement01.ests01.test.ts :: ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement C8/E6: an UNKNOWN committed state never becomes a successful completion",
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-terminal-settlement01.ests01.test.ts :: ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement C9-ADV: MULTIPLE blocked and outstanding obligations are reported truthfully",
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-terminal-settlement01.ests01.test.ts :: ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement C9-ADV: the OBLIGATION EVIDENCE is bounded, sanitized and never an executable capability",
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-terminal-settlement01.ests01.test.ts :: ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement C9: the settlement never grants COMMAND authority — it carries no executable content",
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-terminal-settlement01.ests01.test.ts :: ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement D2-AUTH: a GENUINELY COMMITTED blocker is distinguished from a REJECTED one",
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-terminal-settlement01.ests01.test.ts :: ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement D3-AUTH: a NEWLY COMMITTED blocker is distinguished from a REPEATED declaration",
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-terminal-settlement01.ests01.test.ts :: ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group E — evidence and projection E4: the terminal projection agrees with the AUTHORITATIVE obligation state",
+    "apps/vscode/src/sdk/__tests__/execution-stagnation-terminal-settlement01.ests01.test.ts :: ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group E — evidence and projection E6: an unknown projection cannot become a successful completion projection",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end01.test.ts :: ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01 / W2 — truthful termination W2.1 GREEN — with the dead-end policy ENABLED the held, fully blocked run TERMINATES truthfully",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end01.test.ts :: ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01 / W2 — truthful termination W2.2 ABLATION — with the policy DISABLED the loop returns on the SAME fixture",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end03.consumption.test.ts :: ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W1 — completion-hold consumption W1.1 — the final partial report SURVIVES the dead-end termination",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end03.consumption.test.ts :: ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W1 — completion-hold consumption W1.2 — the unresolved blockers SURVIVE the termination",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end03.consumption.test.ts :: ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W1 — completion-hold consumption W1.3 — POSITIVE CONTROL: an actionable obligation that remains is NOT terminated",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end03.consumption.test.ts :: ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W1 — completion-hold consumption W1.4 — POSITIVE CONTROL: a required host verdict pending is NOT terminated",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end03.consumption.test.ts :: ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W1 — completion-hold consumption W1.5 — POSITIVE CONTROL: an earlier stop authority is preserved verbatim",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end04.blockers.test.ts :: ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W2 — blocker witnesses W2.1 — the attestation refusal is SPECIFICALLY about the blocked state",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end04.blockers.test.ts :: ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W2 — blocker witnesses W2.2 — two real blockers: one resolved through the host authority, the other SURVIVES",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end04.blockers.test.ts :: ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W2 — blocker witnesses W2.3 — the model-callable surface exposes NO unrestricted unblock operation",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-recovery-liveness01.eqi03c1.test.ts :: EQI-03-C1 W3 — RECOVERY LIVENESS W3.4 — an ACTUAL predicate failure can be repaired and freshly qualified",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-recovery-liveness01.eqi03c1.test.ts :: EQI-03-C1 W3 — RECOVERY LIVENESS W3.5 — a PENDING observation is not read as a terminal failure",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-recovery-liveness01.eqi03c1.test.ts :: EQI-03-C1 W3 — RECOVERY LIVENESS W3.6 — a session with NO authorized execution route has NO recovery route",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts :: W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE A — a LEGITIMATE POSITIVE qualification reaches the ACTUAL successful terminal status",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts :: W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE B — an ACTUAL predicate failure is repaired and then reaches QUALIFIED runtime completion",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts :: W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE C — a REPAIRABLE qualification failure permits productive continuation, not premature termination",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts :: W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE D — a GENUINE dead end (no authorized producer) terminates TRUTHFULLY with the qualification unproven",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts :: W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE E — a LEGACY task (no qualification requirement) keeps the EXACT incumbent outcome",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-same-invocation01.eqi03c1.w2.test.ts :: EQI-03-C1 W2 — SAME-INVOCATION RECOVERY P1 — a PENDING authorized invocation's OWN result is consumed",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-same-invocation01.eqi03c1.w2.test.ts :: EQI-03-C1 W2 — SAME-INVOCATION RECOVERY P3 — an UNAVAILABLE execution route terminates truthfully and advertises no repair",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.local-qualification-connected-recovery01.lqra01.w2.test.ts :: LQRA-01 W2 — connected FAIL -> repair -> PASS -> completion RECOVERY: a failed mandatory check is truthfully reported, lawfully repaired and then qualified",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.local-qualification-connected-recovery01.lqra01.w2.test.ts :: LQRA-01 W2 — connected FAIL -> repair -> PASS -> completion W3 BOUNDED_REPAIR: a failed mandatory qualification admits the repair and a fresh pass releases it",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.local-qualification-selection01.lqra01.w4.test.ts :: LQRA-01 W4 — operator-owned local qualification selection S1 ABSENT: no selection, no contract, ordinary tasks untouched",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.local-qualification-selection01.lqra01.w4.test.ts :: LQRA-01 W4 — operator-owned local qualification selection S2 SELECTED: the host declares the named catalog check",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.local-qualification-selection01.lqra01.w4.test.ts :: LQRA-01 W4 — operator-owned local qualification selection S3 GENERIC TOKEN: a bare truthy value selects nothing",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.normal-session-provisioning.dev04.w1w3.test.ts :: DEV-04 W1/W3 — the normal-session product path FAIL THEN REPAIR: a genuine FAIL settles nothing, and a repaired subject under the same oracle passes",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.normal-session-provisioning.dev04.w1w3.test.ts :: DEV-04 W1/W3 — the normal-session product path PROVISIONED: the registered binding carries an authorized executable route and a genuine PASS settles",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.normal-session-provisioning.dev04.w1w3.test.ts :: DEV-04 W3/W4 — authority, admission and fail-closed boundaries CONSERVED: an ordinary task with NO host-authorized check composes NO executable authority",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.normal-session-provisioning.dev04.w1w3.test.ts :: DEV-04 W3/W4 — authority, admission and fail-closed boundaries PROVISIONING DISCRIMINATOR: every missing premise yields no authority, and only a committed executable obligation gets the check",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.normal-session-provisioning.dev04.w1w3.test.ts :: DEV-04 W3/W4 — authority, admission and fail-closed boundaries REFUSED: the MODEL cannot create executable authority through the ledger tool",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts :: W1 — the capability/requirement conflation and its baselines W1.1/W1.2 RED: the incumbent channel can only make an ORDINARY task MANDATORY",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts :: W1 — the capability/requirement conflation and its baselines W1.3 baseline: a MANDATORY task with missing evidence stays UNPROVEN",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts :: W1 — the capability/requirement conflation and its baselines W1.4 baseline: an ordinary task with NO requirement and NO capability is unchanged",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts :: W2.7/W3 — capability available WITHOUT a mandatory requirement C02: capability available, ordinary task → committed NOT REQUIRED",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts :: W2.7/W3 — capability available WITHOUT a mandatory requirement C03: capability available + INDEPENDENT host task requirement → committed REQUIRED",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts :: W3 — fail-closed behaviour and legacy compatibility C08/C10: capability DISABLED + host-required task → requirement PRESERVED",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts :: W3 — fail-closed behaviour and legacy compatibility C11: TWL unavailable, ORDINARY task → admission preserved",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts :: W3 — fail-closed behaviour and legacy compatibility C12/C09: TWL unavailable, REQUIRED task → truthful refusal",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts :: W3 — fail-closed behaviour and legacy compatibility C13: the demonstration profile alone grants NOTHING to an ordinary task",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts :: W3 — isolation, durable conservation and model authority C14: model input cannot establish, remove or weaken the task requirement",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts :: W3 — isolation, durable conservation and model authority C15: two tasks under the SAME capability configuration stay ISOLATED",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts :: W3 — isolation, durable conservation and model authority C17: a RESTORED mandatory task is not downgraded by a capability change",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.stale-terminal-qualification-dead-end01.stq01.test.ts :: STQ-01 R01 — stale unrevocable qualification authority on a terminal ledger R01 HEAD-only: a same-tree empty-commit advancement also terminates",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.stale-terminal-qualification-dead-end01.stq01.test.ts :: STQ-01 R01 — stale unrevocable qualification authority on a terminal ledger R01/G01: the terminal stale veto terminates truthfully instead of re-prompting",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.stale-terminal-qualification-dead-end01.stq01.test.ts :: STQ-01 R02 — discriminators and necessary conditions G05 FRESH-TERMINAL CONTROL: an UNCHANGED subject on a terminal ledger still completes",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.stale-terminal-qualification-dead-end01.stq01.test.ts :: STQ-01 R02 — discriminators and necessary conditions G06 POSITIVE RECOVERY: a real local PASS on a non-terminal subject A is recovered by a fresh executable PASS bound to B, then completes",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.stale-terminal-qualification-dead-end01.stq01.test.ts :: STQ-01 R02 — discriminators and necessary conditions G06 RECOVERABLE NON-TERMINAL: a subject advance on a NON-terminal ledger fails closed with no terminal abort",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.stale-terminal-qualification-dead-end01.stq01.test.ts :: STQ-01 R02 — discriminators and necessary conditions G07 POLICY AND UNKNOWN: the decision is closed, fails closed on unknown, and is independent of the blocked-obligation switch",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.stale-terminal-qualification-dead-end01.stq01.test.ts :: STQ-01 R02 — discriminators and necessary conditions G08 TERMINAL OBSERVATION: a legitimately pending drain preserves the bounded opportunity",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts :: TL01 correspondence — real production collector emits one keyed row per ADMISSION tuple, realized through the real attach seam",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts :: TL01 correspondence — real production collector emits one keyed row per REACHABLE tuple, computed by the REAL observer and decision",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts :: TL01 R01 — settled-but-nonterminal qualification deadlock REQUIRED + executor registered but NO applicable predicate must terminate truthfully, not hold forever",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts :: TL01 R01 — settled-but-nonterminal qualification deadlock REQUIRED + executor registered, no predicate: the REAL runtime ends the run truthfully (no infinite hold)",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts :: TL01 causal discriminator — admission and observation class (R03/R04) R03 — a fresh required task with NO applicable authorized route is REFUSED, conserving the requirement",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts :: TL01 causal discriminator — admission and observation class (R03/R04) R04 — an observation CLASS decides the hold: pending HOLDS, unavailable TERMINATES, on the same settled state",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts :: TL01 causal discriminator — one variable at a time (R02/R05) R02 — registry present + dispatch LAWFUL: the same settled state advertises a REAL producer route and does NOT terminate",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts :: TL01 causal discriminator — one variable at a time (R02/R05) R05 — no requirement: qualification recovery does not exist and ordinary completion is untouched",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts :: TL01-C1 R01 (C2 strengthened) — fresh required admission with NO applicable authorized route CONTROL — PLAN mode owns no execution quantum and is NOT an explicit refusal",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts :: TL01-C1 R01 (C2 strengthened) — fresh required admission with NO applicable authorized route CONTROL — TWL-off is NOT misread as an explicit fresh admission refusal",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts :: TL01-C1 R01 (C2 strengthened) — fresh required admission with NO applicable authorized route CONTROL — explicit operator DISABLE (no requirement) is admitted and NOT misread as a refusal",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts :: TL01-C1 R01 (C2 strengthened) — fresh required admission with NO applicable authorized route R02 — the SAME fresh task with the dedicated EXPERIMENTAL DEMONSTRATION route is admitted, requirement retained, route applicable, ordinary dispatch observed",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts :: TL01-C1 R01 (C2 strengthened) — fresh required admission with NO applicable authorized route R02b — the SAME fresh task with a HOST-AUTHORIZED LOCAL CONTRACT (real attach composition boundary) is admitted, route applicable, requirement retained",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts :: TL01-C1 R01 (C2 strengthened) — fresh required admission with NO applicable authorized route refuses at the REAL host start caller with the exact typed reason, conserves the requirement, mints nothing and dispatches nothing (measured)",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts :: TL01-C2 R03 — the lawful route is established from REAL facts only (no route minted from capability or registry membership) a WRONG/generic profile token is refused with the exact reason",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts :: TL01-C2 R03 — the lawful route is established from REAL facts only (no route minted from capability or registry membership) a look-alike local contract WITHOUT host authority is refused with the exact reason",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts :: TL01-C2 R03 — the lawful route is established from REAL facts only (no route minted from capability or registry membership) executor supplied but NO authorization is refused with the exact reason",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts :: TL01-C2 R03 — the lawful route is established from REAL facts only (no route minted from capability or registry membership) missing executor is refused with the exact reason",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts :: TL01-C2 R03 — the lawful route is established from REAL facts only (no route minted from capability or registry membership) missing workspace root is refused with the exact reason",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts :: TL01-C2 R04 — refusal-record lifecycle, occurrence retry and restored late loss a fresh refusal is conserved while required and does NOT contaminate a later lawfully admitted occurrence",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts :: TL01-C2 R04 — refusal-record lifecycle, occurrence retry and restored late loss a genuinely RESTORED ledger whose route later disappeared is NOT falsely refused (late loss is not a fresh admission)",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts :: C5-R3 W1b — NECESSITY CONTROLS on the receiving-boundary comparator REJECTS a NOT_REQUIRED key that dispatched or minted authority",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts :: C5-R3 W1b — NECESSITY CONTROLS on the receiving-boundary comparator REJECTS a false held/stop classification",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts :: C5-R3 W1b — NECESSITY CONTROLS on the receiving-boundary comparator REJECTS a wrong consumed result",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts :: C5-R3 W1b — NECESSITY CONTROLS on the receiving-boundary comparator REJECTS a zero-dispatch REQUIRED key and an extra dispatch",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts :: C5-R3 W1b — NECESSITY CONTROLS on the receiving-boundary comparator REJECTS route falsification",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts :: C5-R3 W1b — NECESSITY CONTROLS on the receiving-boundary comparator REJECTS the C5-R2 unresolved-attestation path",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts :: C5-R3 W1b — NECESSITY CONTROLS on the receiving-boundary comparator accepts the genuine REQUIRED and NOT_REQUIRED rows",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts :: HOLD CONTROL — a pending retained route with an UNPAID obligation HOLDS, which is distinct from unavailable-route termination",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts :: TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary ADVERSE — COLD restore (a fresh host process): the durable ledger survives, every in-memory registration does not",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts :: TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary ADVERSE — a RESTORED session with NO usable route stops LATE and truthfully (never a false fresh refusal)",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts :: TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary ADVERSE — a restore with an INVALID (non-host) local contract: no route and the REAL gate stops LATE with zero dispatch",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts :: TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary CONTROL — NOT_REQUIRED restore: the real completion gate dispatches NOTHING",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts :: TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary REQUIRED restore with inherited route: the real completion gate dispatches the check and consumes the result",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts :: TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts :: TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority PRODUCTION SHAPE: a restore that supplies BOTH a new executor and a new workspace root adopts the requested root",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts :: TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority absent effective executor: a session that NEVER registered an executor claims no route, even with a valid local contract",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts :: TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority absent effective workspace authorization: a session whose first occurrence registered no workspace root claims no route",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts :: TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority cold restore with no prior occurrence has no inherited authority",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts :: TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority rejects a look-alike local contract without host authority at the restore boundary",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts :: TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority retired executor usability discriminator CONTROL: a LIVE manager executes the same command",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts :: TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority retired executor usability discriminator: can a disposed CommandJobManager still execute?",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts :: TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority retires the effective executor and observes whether the retained registration still claims a route",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts :: TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority stale/foreign root: a restore that requests a DIFFERENT workspace root with no executor supplied",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts :: TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority uses a foreign session id: no inherited authority crosses sessions",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts :: TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority drives each of the twelve keys through first occurrence, actual dispose and genuine restore",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.truthful-qualification-termination01.eqi02c1.test.ts :: W3 — THE TRUTHFUL NON-QUALIFIED TERMINATION (F04) an unrelated hold text containing the marker does NOT authorize an unauthorized termination",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.truthful-qualification-termination01.eqi02c1.test.ts :: W3 — THE TRUTHFUL NON-QUALIFIED TERMINATION (F04) the MODEL cannot downgrade the qualification authority",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.truthful-qualification-termination01.eqi02c1.test.ts :: W3 — THE TRUTHFUL NON-QUALIFIED TERMINATION (F04) the REAL completion gate applies a TERMINATING decision when the qualification is unproven",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.truthful-qualification-termination01.eqi02c1.test.ts :: W3 — THE TRUTHFUL NON-QUALIFIED TERMINATION (F04) the dead-end decision CONSUMES the qualification hold even when no obligation is blocked",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.truthful-qualification-termination01.eqi02c1.test.ts :: W3 — THE TRUTHFUL NON-QUALIFIED TERMINATION (F04) the qualification termination survives the DEAD-END POLICY being disabled",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.truthful-qualification-termination02.runtime-consumer.eqi02c1.test.ts :: W2 — THE COMPOSED PRODUCTION-PATH QUALIFICATION TERMINATION a LEGACY session (no qualification authority) is UNCHANGED: no unintended completion transition",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.truthful-qualification-termination02.runtime-consumer.eqi02c1.test.ts :: W2 — THE COMPOSED PRODUCTION-PATH QUALIFICATION TERMINATION an EXPLICIT qualification activation is NOT silently dropped when TWL is DISABLED",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.truthful-qualification-termination02.runtime-consumer.eqi02c1.test.ts :: W2 — THE COMPOSED PRODUCTION-PATH QUALIFICATION TERMINATION the REAL runtime CONSUMES the gate decision and ACTUALLY terminates",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.twl-tac01-c4.durable-restore.c4.test.ts :: R01b-2 — durable restore: fresh start vs restore, fail-closed invalid restore INVALID-1: a MISSING record for a committed ledger occurrence is an explicit unknown, not a fresh env grant",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.twl-tac01-c4.durable-restore.c4.test.ts :: R01b-2 — durable restore: fresh start vs restore, fail-closed invalid restore INVALID-2..6: malformed, foreign-identity, illegal kind-source, stale and unknown-vocabulary records are refused",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.twl-tac01-c4.durable-restore.c4.test.ts :: R01b-2 — durable restore: fresh start vs restore, fail-closed invalid restore LIFECYCLE-1: the REAL attach commits the mandatory spec from a restored scope and NOTHING from an invalid one",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.twl-tac01-c4.durable-restore.c4.test.ts :: R01b-2 — durable restore: fresh start vs restore, fail-closed invalid restore OWNERSHIP-1: the restored occurrence gets a NEW ownership the old handle cannot release",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.twl-tac01-c4.durable-restore.c4.test.ts :: R01b-2 — durable restore: fresh start vs restore, fail-closed invalid restore RESTORE-1: a committed ENGINEERING scope is conserved across cache loss and env drift (converse ANSWER_ONLY too)",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.twl-tac01-c4.durable-restore.c4.test.ts :: R01b-2 — durable restore: fresh start vs restore, fail-closed invalid restore RESTORE-2: a genuine fresh start takes its OWN choice and inherits nothing stale",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.twl-tac01-c4.durable-restore.c4.test.ts :: R01b-2 — durable restore: fresh start vs restore, fail-closed invalid restore known-history restore with missing sidecars binds unknown despite a fresh engineering request"
+  ]
+}

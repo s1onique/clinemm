@@ -818,5 +818,293 @@ function reparsePhaseArtifacts(
 				);
 			}
 		}
+		// ACT-CLINEMM-TWL-TL01-C5-R4 — the FROZEN CORPUS COVERAGE CONTRACT.
+		// An aggregate count is not coverage: the observed per-file / per-test
+		// identity multiset of THIS invocation must equal the independently
+		// frozen roster read from the EXECUTION COMMIT (never from the candidate
+		// evidence), every case must have passed, and the two mandatory receiving
+		// witnesses must be present with their exact case identities.
+		validateFrozenCorpus(read, executionCommit, options, push);
+	}
+}
+
+/**
+ * ACT-CLINEMM-TWL-TL01-C5-R4 — frozen corpus coverage validation.
+ *
+ * Independent of the producer: the expected roster is read from the execution
+ * COMMIT blob (`twl-tl01.corpus-roster.json`), the observed roster from the
+ * candidate `corpus.json` artifact of this invocation. Both sides are compared
+ * as exact identity multisets (repo-relative file + full test name). A count-only
+ * match, a duplicated identity, a substituted file, or any non-passed case is a
+ * rejection at this semantic boundary.
+ */
+const TWL_TL01_CORPUS_ROSTER_PATH =
+	"tools/formal-verification/verification/twl-tl01.corpus-roster.json";
+const TWL_TL01_CORPUS_TEST_MARKER = "apps/vscode/src/sdk/__tests__/";
+
+function normalizeCorpusTestPath(raw: string): string | null {
+	const idx = raw.lastIndexOf(TWL_TL01_CORPUS_TEST_MARKER);
+	if (idx < 0) return null;
+	return raw.slice(idx);
+}
+
+export function validateFrozenCorpus(
+	read: (fileName: string) => string | null,
+	executionCommit: string | null,
+	options: TwlTl01ReceiptValidationOptions,
+	push: (code: string, detail?: string) => void,
+): void {
+	const corpusText = read("corpus.json");
+	if (corpusText === null) {
+		push("TWL_TL01_CORPUS_RECEIPT_UNREADABLE");
+		return;
+	}
+	let observedRoot: Json | null = null;
+	try {
+		observedRoot = asObj(JSON.parse(corpusText));
+	} catch {
+		observedRoot = null;
+	}
+	if (observedRoot === null) {
+		push("TWL_TL01_CORPUS_RECEIPT_NOT_OBJECT");
+		return;
+	}
+	if (executionCommit === null) {
+		push("TWL_TL01_CORPUS_IDENTITY_UNRESOLVED");
+		return;
+	}
+	const rosterText = options.provenance.readBlobText(
+		executionCommit,
+		TWL_TL01_CORPUS_ROSTER_PATH,
+	);
+	if (rosterText === null) {
+		push("TWL_TL01_CORPUS_ROSTER_UNRESOLVABLE");
+		return;
+	}
+	let rosterRoot: Json | null = null;
+	try {
+		rosterRoot = asObj(JSON.parse(rosterText));
+	} catch {
+		rosterRoot = null;
+	}
+	if (rosterRoot === null) {
+		push("TWL_TL01_CORPUS_ROSTER_NOT_OBJECT");
+		return;
+	}
+	const rosterFiles = Array.isArray(rosterRoot.files) ? rosterRoot.files : null;
+	if (rosterFiles === null) {
+		push("TWL_TL01_CORPUS_ROSTER_FILES_ABSENT");
+		return;
+	}
+	const expected = new Map<string, string[]>();
+	for (const entry of rosterFiles) {
+		const obj = asObj(entry);
+		const path = obj !== null ? str(obj.path) : null;
+		const tests = obj !== null && Array.isArray(obj.tests) ? obj.tests : null;
+		if (path === null || tests === null) {
+			push("TWL_TL01_CORPUS_ROSTER_MALFORMED");
+			return;
+		}
+		if (expected.has(path)) {
+			push("TWL_TL01_CORPUS_ROSTER_DUPLICATE", path);
+			return;
+		}
+		const normalized: string[] = [];
+		for (const t of tests) {
+			const name = str(t);
+			if (name === null) {
+				push("TWL_TL01_CORPUS_ROSTER_MALFORMED", path);
+				return;
+			}
+			normalized.push(name);
+		}
+		expected.set(path, normalized.slice().sort());
+	}
+	const rosterTotals = asObj(rosterRoot.totals);
+	const expectedFiles = expected.size;
+	let expectedTests = 0;
+	for (const tests of expected.values()) expectedTests += tests.length;
+	if (
+		rosterTotals === null ||
+		rosterTotals.files !== expectedFiles ||
+		rosterTotals.tests !== expectedTests
+	) {
+		push("TWL_TL01_CORPUS_ROSTER_TOTALS_INCONSISTENT");
+		return;
+	}
+	validateObservedCorpus(observedRoot, expected, expectedFiles, expectedTests, rosterRoot, push);
+}
+
+
+function validateObservedCorpus(
+	observedRoot: Json,
+	expected: Map<string, string[]>,
+	expectedFiles: number,
+	expectedTests: number,
+	rosterRoot: Json,
+	push: (code: string, detail?: string) => void,
+): void {
+	if (observedRoot.success !== true) push("TWL_TL01_CORPUS_RUN_NOT_SUCCESSFUL");
+	for (const [key, code] of [
+		["numFailedTests", "TWL_TL01_CORPUS_FAILED_TESTS"],
+		["numPendingTests", "TWL_TL01_CORPUS_PENDING_TESTS"],
+		["numTodoTests", "TWL_TL01_CORPUS_TODO_TESTS"],
+	] as const) {
+		const v = observedRoot[key];
+		if (typeof v === "number" && v !== 0) push(code, String(v));
+	}
+	const results = Array.isArray(observedRoot.testResults)
+		? observedRoot.testResults
+		: null;
+	if (results === null) {
+		push("TWL_TL01_CORPUS_RESULTS_ABSENT");
+		return;
+	}
+	const observed = new Map<string, string[]>();
+	let observedTestCount = 0;
+	for (const rawFile of results) {
+		const file = asObj(rawFile);
+		const name = file !== null ? str(file.name) : null;
+		if (file === null || name === null) {
+			push("TWL_TL01_CORPUS_RESULT_MALFORMED");
+			return;
+		}
+		const relative = normalizeCorpusTestPath(name);
+		if (relative === null) {
+			push("TWL_TL01_CORPUS_RESULT_UNRECOGNIZED", name);
+			continue;
+		}
+		if (observed.has(relative)) {
+			push("TWL_TL01_CORPUS_FILE_DUPLICATE", relative);
+			continue;
+		}
+		const assertions = Array.isArray(file.assertionResults)
+			? file.assertionResults
+			: null;
+		if (assertions === null) {
+			push("TWL_TL01_CORPUS_ASSERTIONS_ABSENT", relative);
+			continue;
+		}
+		const names: string[] = [];
+		for (const rawAssertion of assertions) {
+			const assertion = asObj(rawAssertion);
+			const fullName = assertion !== null ? str(assertion.fullName) : null;
+			const status = assertion !== null ? str(assertion.status) : null;
+			if (assertion === null || fullName === null) {
+				push("TWL_TL01_CORPUS_ASSERTION_MALFORMED", relative);
+				continue;
+			}
+			if (status !== "passed") {
+				push(
+					"TWL_TL01_CORPUS_CASE_NOT_PASSED",
+					`${relative}::${fullName}:${status ?? "unknown"}`,
+				);
+			}
+			names.push(fullName);
+		}
+
+		observedTestCount += names.length;
+		observed.set(relative, names.slice().sort());
+	}
+	compareCorpusIdentity(
+		observed,
+		observedTestCount,
+		observedRoot,
+		expected,
+		expectedFiles,
+		expectedTests,
+		rosterRoot,
+		push,
+	);
+}
+
+
+function compareCorpusIdentity(
+	observed: Map<string, string[]>,
+	observedTestCount: number,
+	observedRoot: Json,
+	expected: Map<string, string[]>,
+	expectedFiles: number,
+	expectedTests: number,
+	rosterRoot: Json,
+	push: (code: string, detail?: string) => void,
+): void {
+	if (observed.size !== expectedFiles) {
+		push("TWL_TL01_CORPUS_FILE_COUNT", `${observed.size}/${expectedFiles}`);
+	}
+	if (observedTestCount !== expectedTests) {
+		push("TWL_TL01_CORPUS_TEST_COUNT", `${observedTestCount}/${expectedTests}`);
+	}
+	const declaredTotal =
+		typeof observedRoot.numTotalTests === "number"
+			? observedRoot.numTotalTests
+			: null;
+	if (declaredTotal !== observedTestCount) {
+		push(
+			"TWL_TL01_CORPUS_DECLARED_TOTAL_MISMATCH",
+			`${String(declaredTotal)}/${observedTestCount}`,
+		);
+	}
+	const declaredPassed =
+		typeof observedRoot.numPassedTests === "number"
+			? observedRoot.numPassedTests
+			: null;
+	if (declaredPassed !== expectedTests) {
+		push(
+			"TWL_TL01_CORPUS_DECLARED_PASSED_MISMATCH",
+			`${String(declaredPassed)}/${expectedTests}`,
+		);
+	}
+	for (const [path, expectedNames] of expected) {
+		const observedNames = observed.get(path);
+		if (observedNames === undefined) {
+			push("TWL_TL01_CORPUS_FILE_MISSING", path);
+			continue;
+		}
+		if (observedNames.length !== expectedNames.length) {
+			push(
+				"TWL_TL01_CORPUS_FILE_TEST_COUNT",
+				`${path}:${observedNames.length}/${expectedNames.length}`,
+			);
+			continue;
+		}
+		for (let i = 0; i < expectedNames.length; i++) {
+			if (observedNames[i] !== expectedNames[i]) {
+				push(
+					"TWL_TL01_CORPUS_TEST_IDENTITY_MISMATCH",
+					`${path}::${observedNames[i] ?? "absent"}`,
+				);
+				break;
+			}
+		}
+	}
+	for (const path of observed.keys()) {
+		if (!expected.has(path)) push("TWL_TL01_CORPUS_FILE_UNEXPECTED", path);
+	}
+	const requiredWitnessFiles = Array.isArray(rosterRoot.requiredWitnessFiles)
+		? rosterRoot.requiredWitnessFiles
+		: [];
+	if (requiredWitnessFiles.length === 0) {
+		push("TWL_TL01_CORPUS_WITNESS_ROSTER_ABSENT");
+	}
+	for (const rawWitness of requiredWitnessFiles) {
+		const witness = str(rawWitness);
+		if (witness === null) continue;
+		if (!observed.has(witness)) {
+			push("TWL_TL01_CORPUS_WITNESS_MISSING", witness);
+			continue;
+		}
+		const expectedNames = expected.get(witness);
+		if (expectedNames === undefined || expectedNames.length === 0) {
+			push("TWL_TL01_CORPUS_WITNESS_ROSTER_EMPTY", witness);
+			continue;
+		}
+		const observedNames = observed.get(witness) ?? [];
+		if (observedNames.length !== expectedNames.length) {
+			push(
+				"TWL_TL01_CORPUS_WITNESS_CASE_COUNT",
+				`${witness}:${observedNames.length}/${expectedNames.length}`,
+			);
+		}
 	}
 }

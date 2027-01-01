@@ -164,6 +164,10 @@ export const TWL_TL01_COMPOSED_SOURCE_INPUTS: readonly TwlTl01SourceInputSpec[] 
 			role: "correspondence-receipt",
 		},
 		{
+			path: "tools/formal-verification/verification/twl-tl01.corpus-roster.json",
+			role: "frozen-corpus-roster",
+		},
+		{
 			path: "tools/formal-verification/verification/twl-tl01.audit.mjs",
 			role: "formal-audit",
 		},
@@ -232,6 +236,20 @@ export const TWL_TL01_COMPOSED_SOURCE_INPUTS: readonly TwlTl01SourceInputSpec[] 
 		{
 			path: "apps/vscode/src/sdk/__tests__/task-work-ledger.local-qualification-connected-recovery01.lqra01.w2.test.ts",
 			role: "connected-test:recovery",
+		},
+		// ACT-CLINEMM-TWL-TL01-C5-R4 — the two MANDATORY RECEIVING WITNESS
+		// sources. C5-R3 delivered them, but they were absent from this closure
+		// and from CORPUS_TEST_RELS, so a COMPOSED_PASS bound neither (the
+		// reported P0 qualification-coverage defect). Binding them here makes the
+		// native input closure, its recorded closure fingerprint and the corpus
+		// roster all depend on their exact bytes.
+		{
+			path: "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts",
+			role: "connected-test:receiving-witness:dispatch-consumption",
+		},
+		{
+			path: "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts",
+			role: "connected-test:receiving-witness:receiving-authority",
 		},
 	];
 
@@ -977,6 +995,11 @@ const CORPUS_TEST_RELS: readonly string[] = [
 	"apps/vscode/src/sdk/__tests__/task-work-ledger.truthful-qualification-termination01.eqi02c1.test.ts",
 	"apps/vscode/src/sdk/__tests__/task-work-ledger.truthful-qualification-termination02.runtime-consumer.eqi02c1.test.ts",
 	"apps/vscode/src/sdk/__tests__/task-work-ledger.twl-tac01-c4.durable-restore.c4.test.ts",
+	// ACT-CLINEMM-TWL-TL01-C5-R4 — the two MANDATORY RECEIVING WITNESSES.
+	// Executed inside THIS corpus invocation (never as a separate side run), so
+	// the native validator binds their real case identities and results.
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts",
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts",
 ];
 
 /** vitest resolves a file relative to the `apps/vscode` package root. */
