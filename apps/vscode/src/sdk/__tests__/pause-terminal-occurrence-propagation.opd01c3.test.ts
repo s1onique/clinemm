@@ -188,6 +188,32 @@ const agentEvent = (sessionId: string, event: Record<string, unknown>) =>
 		payload: { sessionId, event: event as never },
 	}) as never
 
+/**
+ * ACT-CLINEMM-OPD-03-C3 — THE RUNTIME'S OWN COMMITTED APPLIED-STOP FACT.
+ *
+ * These witnesses were qualified under the pre-C3 evidence contract, where the
+ * retained DIAGNOSTIC trace was the applied-stop source. Under C3 (I10) the
+ * lifecycle classification route admits the runtime's committed operational
+ * applied-stop fact ONLY — diagnostics are observational and may never grant
+ * applied-stop or terminal authority.
+ *
+ * The real runtime now carries that fact on the SAME interrupted `done` event
+ * (`event.appliedStop`, decoded strictly by `readAppliedStopRecord`), so the
+ * witnesses supply it through that production carrier. The retained trace is
+ * still injected and still supplies the pause-reason DETAIL projection through
+ * the incumbent OPD-01 route — nothing is weakened, the evidence source is
+ * rebound to the superseding contract.
+ */
+const appliedStopRecord = (runId: string) => ({
+	schemaVersion: 1 as const,
+	runId,
+	terminalStatus: "aborted" as const,
+	applicationOutcome: "applied" as const,
+	abortOrigin: "runtime_controlled_stop",
+	stopAuthority: "terminal_authority",
+	stopReason: "execution_stagnation_recovery_exhausted",
+})
+
 /** The runtime's INTERRUPTED terminal event, carrying its own run identity. */
 async function emitInterruptedTurnDone(h: Harness, runId: string | undefined): Promise<void> {
 	await h.coordinator.handleSessionEvent(
@@ -196,7 +222,7 @@ async function emitInterruptedTurnDone(h: Harness, runId: string | undefined): P
 			reason: "aborted",
 			text: "",
 			iterations: 1,
-			...(runId !== undefined ? { runId } : {}),
+			...(runId !== undefined ? { runId, appliedStop: appliedStopRecord(runId) } : {}),
 		}),
 	)
 }

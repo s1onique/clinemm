@@ -1874,6 +1874,12 @@ export class SdkSessionEventCoordinator {
 				expectedOccurrence,
 				undefined,
 				operationalAppliedStop,
+				// ACT-CLINEMM-OPD-03-C3 — I10: the LIFECYCLE CLASSIFICATION route
+				// admits the operational applied-stop fact ONLY. A retained
+				// diagnostic snapshot may never be reconstructed into applied-stop
+				// or terminal authority here. (The incumbent OPD-01 pause-reason
+				// PROJECTION route keeps its own evidence contract.)
+				"operational_only",
 			)
 			if (resolution === undefined) return { kind: "unresolved" }
 			// An integrity fault keeps `cause: "unavailable"` — it establishes no
