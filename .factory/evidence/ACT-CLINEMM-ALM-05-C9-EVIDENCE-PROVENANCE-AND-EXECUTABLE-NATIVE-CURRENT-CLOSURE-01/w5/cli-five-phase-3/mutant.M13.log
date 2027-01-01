@@ -1,0 +1,15 @@
+# ALM-05 C9 original mutant M13 (RefusalProjectionConserved)
+# dafny verify M13.dfy
+# exit=4
+.factory/evidence/ACT-CLINEMM-ALM-05-C9-EVIDENCE-PROVENANCE-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01/w5/cli-five-phase-3/mutant-work/M13.dfy(414,0): Error: a postcondition could not be proved on this return path
+    |
+414 | {
+    | ^
+
+.factory/evidence/ACT-CLINEMM-ALM-05-C9-EVIDENCE-PROVENANCE-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01/w5/cli-five-phase-3/mutant-work/M13.dfy(412,10): Related location: this is the postcondition that could not be proved
+    |
+412 |   ensures !ProjectModelFacing(c).humanDirectedInstruction
+    |           ^
+
+
+Dafny program verifier finished with 32 verified, 1 error

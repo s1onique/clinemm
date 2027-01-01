@@ -1,0 +1,20 @@
+{
+  "accepted": false,
+  "failures": [
+    "ALM05_PHASE_CHILD_EXIT:CORRESPONDENCE_WITNESS:correspondence-witness:1",
+    "ALM05_PHASE_ARTIFACT_EMPTY:CORRESPONDENCE_WITNESS:correspondence-witness.stdout.log",
+    "ALM05_PHASE_CHILD_ARTIFACT_MISSING:CORRESPONDENCE_WITNESS:correspondence-comparator.json",
+    "ALM05_COLLECT_PHASE_NOT_PASS:CORRESPONDENCE_WITNESS",
+    "ALM05_COLLECT_PHASE_EXIT:CORRESPONDENCE_WITNESS",
+    "ALM05_COLLECT_ARTIFACT_MISSING:CORRESPONDENCE_WITNESS:correspondence-comparator.json"
+  ],
+  "closureFingerprint": "bc75048ba985ddc8ea30fa30f92d6addc1348147b2aad7f5ced34d336c985f76",
+  "pinnedEnvironment": {
+    "PATH": "/Volumes/UserData/Users/chistyakov/.nix-profile/bin:/etc/profiles/per-user//bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+    "VTK_DAFNY_BIN": "absent",
+    "VTK_DAFNY_VERSION": "absent",
+    "VTK_Z3_PATH": "absent",
+    "VTK_Z3_VERSION": "absent",
+    "VTK_BUN_BIN": "absent"
+  }
+}

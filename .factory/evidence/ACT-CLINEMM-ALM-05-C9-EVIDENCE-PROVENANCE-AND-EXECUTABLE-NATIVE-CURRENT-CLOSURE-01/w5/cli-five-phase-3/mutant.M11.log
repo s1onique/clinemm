@@ -1,0 +1,15 @@
+# ALM-05 C9 original mutant M11 (EquivalenceRequiresWitness)
+# dafny verify M11.dfy
+# exit=4
+.factory/evidence/ACT-CLINEMM-ALM-05-C9-EVIDENCE-PROVENANCE-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01/w5/cli-five-phase-3/mutant-work/M11.dfy(368,0): Error: a postcondition could not be proved on this return path
+    |
+368 | {
+    | ^
+
+.factory/evidence/ACT-CLINEMM-ALM-05-C9-EVIDENCE-PROVENANCE-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01/w5/cli-five-phase-3/mutant-work/M11.dfy(367,10): Related location: this is the postcondition that could not be proved
+    |
+367 |   ensures !SuppressEquivalent(true, ambiguousIdentity)
+    |           ^
+
+
+Dafny program verifier finished with 32 verified, 1 error

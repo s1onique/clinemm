@@ -1,0 +1,103 @@
+{
+  "schema": "ALM05_ADVERSE_CONTROLS_SUMMARY",
+  "rosterSize": 16,
+  "intendedCount": 16,
+  "controls": [
+    {
+      "id": "absent-phase",
+      "intendedCode": "ALM05_PHASE_REQUIRED_MISSING",
+      "refused": true,
+      "cause": "intended"
+    },
+    {
+      "id": "duplicate-phase",
+      "intendedCode": "ALM05_PHASE_DUPLICATE",
+      "refused": true,
+      "cause": "intended"
+    },
+    {
+      "id": "foreign-phase",
+      "intendedCode": "ALM05_PHASE_FOREIGN",
+      "refused": true,
+      "cause": "intended"
+    },
+    {
+      "id": "stale-phase",
+      "intendedCode": "ALM05_PHASE_NOT_PASS",
+      "refused": true,
+      "cause": "intended"
+    },
+    {
+      "id": "swapped-phase",
+      "intendedCode": "ALM05_PHASE_ARTIFACT_REQUIRED_MISSING",
+      "refused": true,
+      "cause": "intended"
+    },
+    {
+      "id": "malformed-phase",
+      "intendedCode": "ALM05_PHASE_MALFORMED",
+      "refused": true,
+      "cause": "intended"
+    },
+    {
+      "id": "wrong-target",
+      "intendedCode": "ALM05_SUBJECT_ID_MISMATCH",
+      "refused": true,
+      "cause": "intended"
+    },
+    {
+      "id": "wrong-source-fingerprint",
+      "intendedCode": "ALM05_SOURCE_CLOSURE_FINGERPRINT_UNVERIFIED",
+      "refused": true,
+      "cause": "intended"
+    },
+    {
+      "id": "changed-load-bearing-file",
+      "intendedCode": "ALM05_SOURCE_INPUT_CHANGED_LOAD_BEARING_FILE",
+      "refused": true,
+      "cause": "intended"
+    },
+    {
+      "id": "invalid-receipt-digest",
+      "intendedCode": "ALM05_PHASE_ARTIFACT_MALFORMED",
+      "refused": true,
+      "cause": "intended"
+    },
+    {
+      "id": "invalid-output-digest",
+      "intendedCode": "ALM05_OUTPUT_DIGEST_INVALID",
+      "refused": true,
+      "cause": "intended"
+    },
+    {
+      "id": "wrong-intended-mutant-cause",
+      "intendedCode": "ALM05_MUTATION_WRONG_INTENDED_CAUSE",
+      "refused": true,
+      "cause": "intended"
+    },
+    {
+      "id": "missing-required-positive-control",
+      "intendedCode": "ALM05_ORACLE_SUBKEY_REQUIRED_MISSING",
+      "refused": true,
+      "cause": "intended"
+    },
+    {
+      "id": "missing-required-adverse-control",
+      "intendedCode": "ALM05_ADVERSE_CONTROL_REQUIRED_MISSING",
+      "refused": true,
+      "cause": "intended"
+    },
+    {
+      "id": "false-verified-metadata",
+      "intendedCode": "ALM05_FALSE_VERIFIED_METADATA",
+      "refused": true,
+      "cause": "intended"
+    },
+    {
+      "id": "false-accepted-metadata",
+      "intendedCode": "ALM05_FALSE_ACCEPTED_METADATA",
+      "refused": true,
+      "cause": "intended"
+    }
+  ]
+}

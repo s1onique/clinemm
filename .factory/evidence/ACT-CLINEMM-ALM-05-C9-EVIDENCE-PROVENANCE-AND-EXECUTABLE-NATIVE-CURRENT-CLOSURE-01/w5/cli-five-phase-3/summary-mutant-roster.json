@@ -1,0 +1,149 @@
+{
+  "schema": "ALM05_MUTANT_ROSTER_SUMMARY",
+  "rosterSize": 14,
+  "killedCount": 14,
+  "restoredAll": true,
+  "modelSha256": "4a63b5c18a1a510790db92eb66f86da293f13e9756ff3e3b3e9050322b64eade",
+  "mutants": [
+    {
+      "id": "M01",
+      "intendedObligation": "TrustedRefusalProvenance",
+      "changedSha256": "8b637e69a69a6667ecc64700823fc9ff264a0ffad32cd59332bd24ac3a06fcdf",
+      "exit": 4,
+      "killed": true,
+      "restored": true,
+      "cause": "postcondition:TrustedRefusalProvenance",
+      "logSha256": "d65c5cd79c28dddeef45b06ac20971135731166f2db6288aa7adb0fcd1a361e8"
+    },
+    {
+      "id": "M02",
+      "intendedObligation": "OccurrenceIsolation",
+      "changedSha256": "29a5e9536709b8c1db0ca8d3b6dc9233327b6cc20b908db56117037a93135894",
+      "exit": 4,
+      "killed": true,
+      "restored": true,
+      "cause": "postcondition:OccurrenceIsolation",
+      "logSha256": "75beac1c06bf02abf63b5822e5936e39cf0f41e30b43e7b7166bb4d084eedd0b"
+    },
+    {
+      "id": "M03",
+      "intendedObligation": "ClosedRefusalDecode",
+      "changedSha256": "e1d038ab6f2629439a6c7f46cfe17cdd132bafa099b123ef230ef3612ea2b973",
+      "exit": 4,
+      "killed": true,
+      "restored": true,
+      "cause": "postcondition:ClosedRefusalDecode",
+      "logSha256": "b81e8881ca26bb373229cfa0a9f478b80df61927bbd40ef54dae9ada0ae066c0"
+    },
+    {
+      "id": "M04",
+      "intendedObligation": "ResultClassDistinct",
+      "changedSha256": "146ea500dce0dd66257d64c128ce5e9eee7ffdddfa0a345bf9916512d2a8002c",
+      "exit": 4,
+      "killed": true,
+      "restored": true,
+      "cause": "postcondition:ResultClassDistinct",
+      "logSha256": "504ed0f333953fad975c8f825ba233f7b96e1039a20a2abc0096c11b343e4290"
+    },
+    {
+      "id": "M05",
+      "intendedObligation": "NoStartClaimSound",
+      "changedSha256": "35157755600ad5fcb80ee15300226aa784a0ab41e530105b47e516843e8300c1",
+      "exit": 4,
+      "killed": true,
+      "restored": true,
+      "cause": "postcondition:NoStartClaimSound",
+      "logSha256": "3b38ad02dc9678cac3e97e33042b689240856cd9c9af9438c87e3c1521b315b5"
+    },
+    {
+      "id": "M06",
+      "intendedObligation": "OccurrenceExecutionConserved",
+      "changedSha256": "298d045d587b21fcb2a8c661f142367609127073a382f447a34198e3560944e7",
+      "exit": 4,
+      "killed": true,
+      "restored": true,
+      "cause": "postcondition:OccurrenceExecutionConserved",
+      "logSha256": "d7963a7e6e432c3c6b49544b13d67bc3d2edf86feb8afcbc32c6a7e1d01f2618"
+    },
+    {
+      "id": "M07",
+      "intendedObligation": "RefusalNoAutomaticRetry",
+      "changedSha256": "a619b20bf151f3487cb0326a51ad2bcc54f258f8bdb1393cb051b393a9fdfedb",
+      "exit": 4,
+      "killed": true,
+      "restored": true,
+      "cause": "postcondition:RefusalNoAutomaticRetry",
+      "logSha256": "8bc401c72a868225d3081a7423c6df1a3f1e03d121ed9ce3d3b9c5cfbf3e5766"
+    },
+    {
+      "id": "M08",
+      "intendedObligation": "NoApprovalEscalation",
+      "changedSha256": "51a0774aaca6dfc30d2cce4a814456c54754c75629b6cd5c0c03919ad1ba905e",
+      "exit": 4,
+      "killed": true,
+      "restored": true,
+      "cause": "postcondition:NoApprovalEscalation",
+      "logSha256": "6a27f144fc354e013bccae3dcf217ecb718a1fbc927487f7f431c21988accace"
+    },
+    {
+      "id": "M09",
+      "intendedObligation": "RecoveryCannotAuthorize",
+      "changedSha256": "a0b1d17060ae19526d32a0ef13d8f55535a0deafe2acc5046c0fe81957bc62e9",
+      "exit": 4,
+      "killed": true,
+      "restored": true,
+      "cause": "postcondition:RecoveryCannotAuthorize",
+      "logSha256": "5057d07c4289517bc6de866b061f4e668667539df1e25a715399413690a161f1"
+    },
+    {
+      "id": "M10",
+      "intendedObligation": "FreshAuthorityConserved",
+      "changedSha256": "7f6b7496c9f8d094edbd606cd7b0ff77f21a3501907880546cb10b8a43a292c0",
+      "exit": 4,
+      "killed": true,
+      "restored": true,
+      "cause": "postcondition:FreshAuthorityConserved",
+      "logSha256": "a4c81409a8a39d214b663f24b207126bbf4701195f197eadafd3bc0669c87992"
+    },
+    {
+      "id": "M11",
+      "intendedObligation": "EquivalenceRequiresWitness",
+      "changedSha256": "c5b393aeb2850bf941ddcb4c691d0ab219a982a5caae6d7ef49feff20bd2003e",
+      "exit": 4,
+      "killed": true,
+      "restored": true,
+      "cause": "postcondition:EquivalenceRequiresWitness",
+      "logSha256": "c6b7fc733236c874225eb011423029c144cd597476391b66f297390caa7cf619"
+    },
+    {
+      "id": "M12",
+      "intendedObligation": "ObjectiveDeliveryAndContinuation",
+      "changedSha256": "ea508de780685f1cbbb69f2b4c64bbc149fbcb1a74c1bf44b1e7cc9de360e8ad",
+      "exit": 4,
+      "killed": true,
+      "restored": true,
+      "cause": "postcondition:ObjectiveDeliveryAndContinuation",
+      "logSha256": "bb86eed49bf539b3cb303362e212b5095f5df10527546f7d64c74991d9ff9ad4"
+    },
+    {
+      "id": "M13",
+      "intendedObligation": "RefusalProjectionConserved",
+      "changedSha256": "21e377a23859a0d56781eec53459c228b2e15efd40b458471e1c204ad66ccce9",
+      "exit": 4,
+      "killed": true,
+      "restored": true,
+      "cause": "postcondition:RefusalProjectionConserved",
+      "logSha256": "71f45fe9b2a096d7f1600646e20d592fcd19c8565a40f1b13d7d57bbabe2e094"
+    },
+    {
+      "id": "M14",
+      "intendedObligation": "PresentationClassConserved",
+      "changedSha256": "c6b8826c4eb6d314b74c64b20c0981bb48f9dcd177890a9e00d89f8cff095f81",
+      "exit": 4,
+      "killed": true,
+      "restored": true,
+      "cause": "postcondition:PresentationClassConserved",
+      "logSha256": "bfa6905ee8c74c42561b1b888add2e1238f794dbf8fa4460be31d7d88aeef23b"
+    }
+  ]
+}

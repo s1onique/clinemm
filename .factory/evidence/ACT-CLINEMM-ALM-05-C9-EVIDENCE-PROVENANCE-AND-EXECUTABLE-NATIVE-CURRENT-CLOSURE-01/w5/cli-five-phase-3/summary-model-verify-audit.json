@@ -1,0 +1,38 @@
+{
+  "schema": "ALM05_MODEL_VERIFY_AUDIT_SUMMARY",
+  "logs": {
+    "model.verify.log": {
+      "present": true,
+      "parsed": true,
+      "verified": 33,
+      "errors": 0
+    },
+    "model.audit.log": {
+      "present": true,
+      "parsed": true,
+      "findings": 0
+    },
+    "oracle.verify.log": {
+      "present": true,
+      "parsed": true,
+      "verified": 1,
+      "errors": 0
+    },
+    "oracle.audit.log": {
+      "present": true,
+      "parsed": true,
+      "findings": 0
+    },
+    "restore.verify.log": {
+      "present": true,
+      "parsed": true,
+      "verified": 33,
+      "errors": 0
+    },
+    "restore.audit.log": {
+      "present": true,
+      "parsed": true,
+      "findings": 0
+    }
+  }
+}
