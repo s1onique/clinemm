@@ -308,9 +308,11 @@ for (const arm of SEMANTIC_ARMS) {
 // ─────────────────────────────────────────────────────────────────────────────
 lines.push("# stage=C6-oracle-artifact-controls")
 const baseRowsSha = sha256Hex(JSON.stringify([...base.rows].sort()))
+let artifactArms = 0
 {
 	const savedOverride = process.env.OPD02C6_HARNESS_OVERRIDE_ARTIFACT
 	// C6-CTL-16 — a REPLACED (absent) compiled transport artefact.
+	artifactArms += 1
 	process.env.OPD02C6_HARNESS_OVERRIDE_ARTIFACT = "/tmp/c6-clinemm/w2/absent-c6-artifact.js"
 	const missing = routeMod.buildAndRunCompiledHarness()
 	if (savedOverride === undefined) delete process.env.OPD02C6_HARNESS_OVERRIDE_ARTIFACT
@@ -323,6 +325,7 @@ const baseRowsSha = sha256Hex(JSON.stringify([...base.rows].sort()))
 	)
 	// C6-CTL-17 — a REPLACED artefact that is not a compiled transport oracle
 	// (a real file whose bytes are not the built harness).
+	artifactArms += 1
 	const bogus = "/tmp/c6-clinemm/w2/replaced-c6-artifact.js"
 	writeFileSync(bogus, "// not a compiled transport oracle\n", "utf8")
 	process.env.OPD02C6_HARNESS_OVERRIDE_ARTIFACT = bogus
@@ -341,7 +344,7 @@ const baseRowsSha = sha256Hex(JSON.stringify([...base.rows].sort()))
 
 for (const l of lines) console.log(l)
 console.log(
-	`CONTROLS executed=${ARMS.length + PARSER_ARMS.length + SEMANTIC_ARMS.length} dispatcher_arms=${ARMS.length} parser_arms=${PARSER_ARMS.length} semantic_arms=${SEMANTIC_ARMS.length} failed=${failed}`,
+	`CONTROLS executed=${ARMS.length + PARSER_ARMS.length + SEMANTIC_ARMS.length + artifactArms} dispatcher_arms=${ARMS.length} parser_arms=${PARSER_ARMS.length} semantic_arms=${SEMANTIC_ARMS.length} artifact_arms=${artifactArms} failed=${failed}`,
 )
 console.log(`ALL_PASS=${failed === 0}`)
 if (failed !== 0) process.exit(1)
