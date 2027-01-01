@@ -1627,4 +1627,95 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 		expect(h2.tracker.currentPhase).toBe("terminal_non_success")
 		expect(h2.phaseWrites().filter((w) => w.phase === "resumable")).toHaveLength(0)
 	})
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — E23: retained vs unavailable result and the
+	 * FOREIGN/STALE job.
+	 *
+	 * THE INVARIANT (I12/I09)
+	 * -----------------------
+	 * ONLY an AUTHORIZED, OWNER-SCOPED receipt observation counts as an
+	 * outstanding obligation:
+	 *
+	 *   - a receipt retained for a DIFFERENT owner must NOT be treated as this
+	 *     owner's obligation (no fabricated finalization, no synthetic
+	 *     consumption, no premature retirement of someone else's work);
+	 *   - with NO obligation at all the terminal commits lawfully and at once —
+	 *     no permanent "Finalizing results…" spinner (I09).
+	 *
+	 * EVIDENCE CLASS: SYNTHETIC_REAL_PRODUCTION_SEAM (real
+	 * `BackgroundNotifyCoordinator` as the Path C producer, real coordinator).
+	 */
+	it("OPD-03 C3 E23 — a FOREIGN owner receipt is not this owner's obligation, and NO receipt commits the lawful terminal at once", async () => {
+		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
+
+		const E23_SESSION = "SESSION-C3-E23-OWNER"
+		const E23_TASK = "task-c3-e23"
+		const FOREIGN_SESSION = "SESSION-C3-E23-FOREIGN"
+		const FOREIGN_TASK = "task-c3-e23-foreign"
+		const FOREIGN_JOB = "job-c3-e23-foreign"
+
+		const notify = new BackgroundNotifyCoordinator({
+			resolveActiveOwner: () => ({ sessionId: E23_SESSION, taskId: E23_TASK }),
+			enqueueTerminalWake: () => Promise.resolve({ kind: "delivered" as const }),
+			discardQueuedWake: () => ({ kind: "not_found" as const, jobId: "" }),
+			now: () => Date.now(),
+			consumeTerminalAuthority: legacyConsumeTerminalPolicy,
+		})
+
+		// --- SUBCASE 1: a FOREIGN/STALE job receipt exists, but it is not OURS.
+		expect(
+			notify.recordNonNotifyTerminalObservation({
+				jobId: FOREIGN_JOB,
+				sessionId: FOREIGN_SESSION,
+				taskId: FOREIGN_TASK,
+			}).kind,
+		).toBe("recorded")
+		expect(
+			notify.recordTerminalReceipt({
+				jobId: FOREIGN_JOB,
+				sessionId: FOREIGN_SESSION,
+				taskId: FOREIGN_TASK,
+				terminalState: "exited" as never,
+				exitCode: 0,
+				reason: undefined,
+				isContainmentFailed: false,
+			}).kind,
+		).toBe("recorded")
+
+		// The REAL owner-scoped observation: the foreign receipt is INVISIBLE to
+		// our owner, and our owner genuinely has NO outstanding obligation.
+		expect(notify.unconsumedTerminalCountForOwner(E23_SESSION, E23_TASK)).toBe(0)
+		expect(notify.unconsumedOwnedTerminalJobIdsForOwner(E23_SESSION, E23_TASK)).not.toContain(FOREIGN_JOB)
+		// ...while the foreign owner's own obligation IS retained (not retired).
+		expect(notify.unconsumedTerminalCountForOwner(FOREIGN_SESSION, FOREIGN_TASK)).toBeGreaterThan(0)
+
+		const outcome = await driveRealRuntime(E23_SESSION, true)
+		expect(outcome.status).toBe("aborted")
+
+		const h = makeHarness(E23_SESSION, {
+			taskId: E23_TASK,
+			heldFacts: {
+				count: (sid, tid) => notify.unconsumedTerminalCountForOwner(sid, tid),
+				jobIds: (sid, tid) => notify.unconsumedOwnedTerminalJobIdsForOwner(sid, tid),
+			},
+		})
+
+		const delivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(delivered.terminalReason).toBe("aborted")
+
+		// No fabricated finalization, and the lawful terminal commits.
+		const writes = h.phaseWrites()
+		expect(
+			writes.filter((w) => w.phase === "finalizing"),
+			`a foreign receipt must not fabricate a finalization for THIS owner; writes: ${JSON.stringify(writes)}`,
+		).toHaveLength(0)
+		expect(writes.filter((w) => w.phase === "terminal_non_success").length).toBeGreaterThan(0)
+		expect(writes.filter((w) => w.phase === "resumable")).toHaveLength(0)
+		expect(h.tracker.currentPhase).toBe("terminal_non_success")
+
+		// The foreign owner's receipt is CONSERVED — never consumed or abandoned
+		// as a side effect of our owner terminating.
+		expect(notify.unconsumedTerminalCountForOwner(FOREIGN_SESSION, FOREIGN_TASK)).toBeGreaterThan(0)
+		expect(notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION, FOREIGN_TASK)).toContain(FOREIGN_JOB)
+	})
 })
