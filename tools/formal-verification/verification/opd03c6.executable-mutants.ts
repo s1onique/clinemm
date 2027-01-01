@@ -37,6 +37,14 @@ interface ExecMutant {
 
 const MUTANTS: readonly ExecMutant[] = [
 	{
+		id: "M14",
+		property: "I07/I12: the host must REJECT a same-occurrence Resume on a restored terminal non-success before any launch",
+		file: "apps/vscode/src/sdk/sdk-task-start-coordinator.ts",
+		find: "\t\tif (restoredTerminal !== undefined) {",
+		replace: "\t\tif (restoredTerminal !== undefined && false) {",
+		witness: "src/sdk/__tests__/opd03-c3-w2c.host-resume-guard.test.ts",
+	},
+	{
 		id: "M11",
 		property: "I04/I05: an Elm-decided TERMINAL non-success must not be published as legacy interrupted-resumable",
 		file: COORD,
