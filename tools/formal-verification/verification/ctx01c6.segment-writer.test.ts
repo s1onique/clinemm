@@ -9,25 +9,33 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-	CTX01C6_EVIDENCE_ROOT,
-	CTX01C6_EXECUTION_OWNER_ACT,
-	CTX01C6_SCOPE,
-	CTX01C6_SUBJECT_ID,
 	ctx01c6BuildFrozenPlan,
+	ctx01c6EvidenceRoot,
+	ctx01c6ExecutionOwnerAct,
 	ctx01c6RunSegment,
+	ctx01c6Scope,
+	ctx01c6SubjectId,
 } from "./ctx01c6.segment-writer.ts";
 import { CTX01C5_C1_MODEL_ROSTER } from "./ctx01c5.model-segments.ts";
 
 const REPO = process.cwd();
 
-describe("CTX01-C6 B03 — fresh C6 execution identity", () => {
-	it("binds the C6 ACT owner, its own confined evidence root and the frozen subject/scope", () => {
-		expect(CTX01C6_EXECUTION_OWNER_ACT).toBe(
-			"ACT-CLINEMM-CTX-01-C6-EXECUTABLE-SEGMENT-EVIDENCE-AND-NATIVE-CURRENT-CLOSURE-01",
+describe("CTX01-C7 — fresh C7 execution identity (replaces the historical C6 identity)", () => {
+	it("reads the SINGLE fresh C7 ACT owner, its own confined evidence root and the frozen subject/scope", () => {
+		// ACT-CLINEMM-CTX-01-C7 (Q03): the writer, the plan, the manifests, the
+		// receiving validator and the selector share ONE fresh execution identity.
+		expect(ctx01c6ExecutionOwnerAct()).toBe(
+			"ACT-CLINEMM-CTX-01-C7-SOURCE-BOUND-SEGMENT-AND-NATIVE-CURRENT-CLOSURE-01",
 		);
-		expect(CTX01C6_EVIDENCE_ROOT).toBe(`.factory/evidence/${CTX01C6_EXECUTION_OWNER_ACT}`);
-		expect(CTX01C6_SUBJECT_ID).toBe("ctx01c2.bounded-context-accounting");
-		expect(CTX01C6_SCOPE).toBe(
+		expect(ctx01c6EvidenceRoot()).toBe(
+			`.factory/evidence/${ctx01c6ExecutionOwnerAct()}`,
+		);
+		// The historical C6 root is NOT a fresh C7 write destination.
+		expect(ctx01c6EvidenceRoot()).not.toBe(
+			".factory/evidence/ACT-CLINEMM-CTX-01-C6-EXECUTABLE-SEGMENT-EVIDENCE-AND-NATIVE-CURRENT-CLOSURE-01",
+		);
+		expect(ctx01c6SubjectId()).toBe("ctx01c2.bounded-context-accounting");
+		expect(ctx01c6Scope()).toBe(
 			"CTX01_C2_BOUNDED_LIFETIME_COVERAGE_CAPACITY_AND_NATIVE_CURRENT_COMPOSED_QUALIFICATION",
 		);
 	});
@@ -39,9 +47,9 @@ describe("CTX01-C6 B03 — frozen plan derived from the actual subject", () => {
 		expect(frozen.reasons).toEqual([]);
 		expect(frozen.plan).not.toBeNull();
 		const plan = frozen.plan!;
-		expect(plan.executionOwnerAct).toBe(CTX01C6_EXECUTION_OWNER_ACT);
-		expect(plan.subjectId).toBe(CTX01C6_SUBJECT_ID);
-		expect(plan.scope).toBe(CTX01C6_SCOPE);
+		expect(plan.executionOwnerAct).toBe(ctx01c6ExecutionOwnerAct());
+		expect(plan.subjectId).toBe(ctx01c6SubjectId());
+		expect(plan.scope).toBe(ctx01c6Scope());
 		// The plan id is DERIVED (64-hex), never a supplied value.
 		expect(/^[0-9a-f]{64}$/.test(plan.planId)).toBe(true);
 		expect(plan.qualifyingCommit).not.toBe(plan.qualifyingTree);

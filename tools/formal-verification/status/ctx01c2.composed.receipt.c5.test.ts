@@ -38,6 +38,10 @@ import {
 	CTX01C2_ROSTER_PATHS,
 	CTX01C2_TOOLCHAIN_PROBE_ARTIFACT,
 } from "../verification/ctx01c2.composed.campaign.ts";
+import {
+	ctx01c7CoherentSegmentEvidence,
+	ctx01c7RecordedModelRowsJson,
+} from "./ctx01c7.segment-fixture.ts";
 
 const sha256Text = (t: string): string => createHash("sha256").update(t, "utf8").digest("hex");
 
@@ -73,6 +77,10 @@ function artifactBodies(): Map<string, string> {
 			bodies.set(name, `synthetic:${name}\n`);
 		}
 	}
+	// ACT-CLINEMM-CTX-01-C7: the native MUTANT_ROSTER records the validated
+	// aggregate (14/14); a fresh C7 acceptance requires it plus coherent segment
+	// evidence (held fixed in `candidateEvidenceView`).
+	bodies.set("c1-model-mutants.json", ctx01c7RecordedModelRowsJson());
 	bodies.set(
 		CTX01C2_TOOLCHAIN_PROBE_ARTIFACT,
 		`${JSON.stringify(
@@ -148,7 +156,7 @@ function receiptText(): string {
 			probeArtifact: CTX01C2_TOOLCHAIN_PROBE_ARTIFACT,
 			probeArtifactSha256: sha256Text(bodies.get(CTX01C2_TOOLCHAIN_PROBE_ARTIFACT) ?? ""),
 			conservedBeforeAfter: true,
-			invocationEvidence: { "bun.executable": "/fixture/bun" },
+			invocationEvidence: { "bun.executable": "/fixture/bun", "bun.version": "1.4.4" },
 		},
 		phases,
 	};
@@ -182,6 +190,28 @@ function candidateEvidenceView(
 	for (const [bare, text] of bodies) {
 		const key = keyOf(bare);
 		if (key !== null) overrides[key] = { replaceText: text };
+	}
+	// ACT-CLINEMM-CTX-01-C7 (Q03): a FRESH C7 acceptance requires coherent
+	// segment evidence at the canonical ACT root. It is held FIXED here so this
+	// control still discriminates ONLY the B04 artifact-path handoff.
+	for (const [key, text] of ctx01c7CoherentSegmentEvidence({
+		evidenceRoot: CTX01C2_COMPOSED_EVIDENCE_ROOT,
+		ownerAct: CTX01C2_EXECUTION_OWNER_ACT_ID,
+		subjectId: CTX01C2_COMPOSED_SUBJECT_ID,
+		scope: CTX01C2_COMPOSED_SCOPE,
+		qualifyingCommit: COMMIT,
+		qualifyingTree: TREE,
+		closureFingerprint: closureFingerprint(CTX01C2_ROSTER_PATHS),
+		toolchain: {
+			dafny: VALID_TOOLS.dafny,
+			z3: VALID_TOOLS.solver_version,
+			node: VALID_TOOLS.node,
+			bun: "1.4.4",
+			nixpkgsRev: NIXPKGS_REV,
+			flakeLockSha256: LOCK_SHA,
+		},
+	})) {
+		overrides[key] = { replaceText: text };
 	}
 	const snapshot = new FixtureSnapshot(null, overrides);
 	return composedEvidenceView(snapshot);

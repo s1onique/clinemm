@@ -33,6 +33,13 @@ import {
 	CTX01C2_ROSTER_PATHS,
 	CTX01C2_TOOLCHAIN_PROBE_ARTIFACT,
 } from "../verification/ctx01c2.composed.campaign.ts";
+// ACT-CLINEMM-CTX-01-C7 (Q03): a FRESH C7 acceptance requires coherent segment
+// evidence. This helper HOLDS THAT CONDITION FIXED so each C4 toolchain
+// discriminator still varies exactly ONE decisive condition.
+import {
+	ctx01c7CoherentSegmentEvidence,
+	ctx01c7RecordedModelRowsJson,
+} from "./ctx01c7.segment-fixture.ts";
 
 /** The REAL committed incumbent C2 receipt (never edited by this ACT). */
 const LEGACY_RECEIPT_PATH =
@@ -132,6 +139,27 @@ function craftReceipt(craft: Craft = {}): Fixture {
 					2,
 				)}\n`;
 	if (probeBody !== null) artifactText.set(CTX01C2_TOOLCHAIN_PROBE_ARTIFACT, probeBody);
+	// ACT-CLINEMM-CTX-01-C7: the native MUTANT_ROSTER records the validated
+	// aggregate (14 total / 14 detected) and the fresh C7 acceptance requires
+	// coherent segment evidence at the canonical ACT root. Both are held FIXED.
+	artifactText.set("c1-model-mutants.json", ctx01c7RecordedModelRowsJson());
+	const segmentTexts = ctx01c7CoherentSegmentEvidence({
+		evidenceRoot: CTX01C2_COMPOSED_EVIDENCE_ROOT,
+		ownerAct: CTX01C2_EXECUTION_OWNER_ACT_ID,
+		subjectId: CTX01C2_COMPOSED_SUBJECT_ID,
+		scope: CTX01C2_COMPOSED_SCOPE,
+		qualifyingCommit: COMMIT,
+		qualifyingTree: TREE,
+		closureFingerprint: closureFingerprint(CTX01C2_ROSTER_PATHS),
+		toolchain: {
+			dafny: VALID_TOOLS.dafny,
+			z3: VALID_TOOLS.solver_version,
+			node: VALID_TOOLS.node,
+			bun: "1.4.4",
+			nixpkgsRev: NIXPKGS_REV,
+			flakeLockSha256: LOCK_SHA,
+		},
+	});
 
 	const phases = [...CTX01C2_COMPOSED_PHASE_ROSTER].map((phaseId) => ({
 		phaseId,
@@ -188,18 +216,22 @@ function craftReceipt(craft: Craft = {}): Fixture {
 			probeArtifact: CTX01C2_TOOLCHAIN_PROBE_ARTIFACT,
 			probeArtifactSha256: sha256Text(probeBody ?? ""),
 			conservedBeforeAfter: craft.conservedBeforeAfter ?? true,
-			invocationEvidence: { "bun.executable": "/fixture/bun" },
+			invocationEvidence: { "bun.executable": "/fixture/bun", "bun.version": "1.4.4" },
 		},
 		phases,
 	};
 
 	const evidence: Ctx01c2ComposedEvidenceView = {
 		readText: (rel) => {
+			const segmentText = segmentTexts.get(rel);
+			if (segmentText !== undefined) return segmentText;
 			const name = rel.split("/").pop() ?? "";
 			if (probeBody === null && name === CTX01C2_TOOLCHAIN_PROBE_ARTIFACT) return null;
 			return artifactText.get(name) ?? null;
 		},
 		sha256: (rel) => {
+			const segmentText = segmentTexts.get(rel);
+			if (segmentText !== undefined) return sha256Text(segmentText);
 			const name = rel.split("/").pop() ?? "";
 			if (probeBody === null && name === CTX01C2_TOOLCHAIN_PROBE_ARTIFACT) return null;
 			const body = artifactText.get(name);

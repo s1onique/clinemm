@@ -39,19 +39,36 @@ import {
 	ctx01c2ClosureFingerprint,
 	ctx01c2MeasureToolchainIdentity,
 	ctx01c2ReadClosure,
+	CTX01C2_COMPOSED_EVIDENCE_ROOT,
+	CTX01C2_COMPOSED_SCOPE,
+	CTX01C2_COMPOSED_SUBJECT_ID,
+	CTX01C2_EXECUTION_OWNER_ACT_ID,
 	type Ctx01c2MeasuredToolchain,
 } from "./ctx01c2.composed.campaign.ts";
 import { verifierErrors } from "./ctx01c1.mutation-campaign.ts";
 
 // ---------------------------------------------------------------------------
-// FRESH C6 EXECUTION IDENTITY (the whole ACT id owns the evidence root)
+// FRESH C7 EXECUTION IDENTITY — READ from the single family declaration.
+//
+// ACT-CLINEMM-CTX-01-C7 (Q03): the writer, the frozen plan, the manifests, the
+// runner, the receiving validator, the registration and the selector must name
+// ONE fresh execution identity. These accessors READ the family constants at
+// CALL time (the campaign module imports this one, so a module-init constant
+// alias would be a circular-initialisation hazard); they are never a second
+// inconsistent literal.
 // ---------------------------------------------------------------------------
-export const CTX01C6_EXECUTION_OWNER_ACT =
-	"ACT-CLINEMM-CTX-01-C6-EXECUTABLE-SEGMENT-EVIDENCE-AND-NATIVE-CURRENT-CLOSURE-01" as const;
-export const CTX01C6_EVIDENCE_ROOT = `.factory/evidence/${CTX01C6_EXECUTION_OWNER_ACT}` as const;
-export const CTX01C6_SUBJECT_ID = "ctx01c2.bounded-context-accounting" as const;
-export const CTX01C6_SCOPE =
-	"CTX01_C2_BOUNDED_LIFETIME_COVERAGE_CAPACITY_AND_NATIVE_CURRENT_COMPOSED_QUALIFICATION" as const;
+export function ctx01c6ExecutionOwnerAct(): string {
+	return CTX01C2_EXECUTION_OWNER_ACT_ID;
+}
+export function ctx01c6EvidenceRoot(): string {
+	return CTX01C2_COMPOSED_EVIDENCE_ROOT;
+}
+export function ctx01c6SubjectId(): string {
+	return CTX01C2_COMPOSED_SUBJECT_ID;
+}
+export function ctx01c6Scope(): string {
+	return CTX01C2_COMPOSED_SCOPE;
+}
 
 /** The committed runner this writer is allowed to invoke. */
 export const CTX01C6_C1_RUNNER =
@@ -88,9 +105,9 @@ export function ctx01c6BuildFrozenPlan(repoRoot: string): {
 	}
 	if (reasons.length > 0) return { plan: null, reasons };
 	const plan = ctx01c5BuildPlan({
-		executionOwnerAct: CTX01C6_EXECUTION_OWNER_ACT,
-		subjectId: CTX01C6_SUBJECT_ID,
-		scope: CTX01C6_SCOPE,
+		executionOwnerAct: ctx01c6ExecutionOwnerAct(),
+		subjectId: ctx01c6SubjectId(),
+		scope: ctx01c6Scope(),
 		qualifyingCommit: commit as string,
 		qualifyingTree: tree as string,
 		closureFingerprint: ctx01c2ClosureFingerprint(closure.entries),
@@ -243,8 +260,8 @@ export function ctx01c6RunSegment(input: {
 		.filter((line) => {
 			const path = line.slice(3);
 			return !(
-				path === CTX01C6_EVIDENCE_ROOT ||
-				path.startsWith(`${CTX01C6_EVIDENCE_ROOT}/`)
+				path === ctx01c6EvidenceRoot() ||
+				path.startsWith(`${ctx01c6EvidenceRoot()}/`)
 			);
 		});
 	if (foreignDirt.length > 0) return fail(["SUBJECT_DIRTY", ...foreignDirt.slice(0, 8)]);
@@ -440,7 +457,7 @@ export function ctx01c6ConsumeModelSegments(repoRoot: string): {
 	readonly total: number | null;
 	readonly detected: number | null;
 } {
-	const evidenceRootAbs = join(repoRoot, CTX01C6_EVIDENCE_ROOT);
+	const evidenceRootAbs = join(repoRoot, ctx01c6EvidenceRoot());
 	const frozen = ctx01c6BuildFrozenPlan(repoRoot);
 	if (frozen.plan === null) {
 		return { ok: false, reasons: frozen.reasons, json: null, total: null, detected: null };

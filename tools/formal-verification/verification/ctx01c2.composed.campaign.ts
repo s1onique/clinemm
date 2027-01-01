@@ -39,11 +39,26 @@ export const CTX01C2_COMPOSED_ACT_ID =
  * stays diagnosable instead of being reinterpreted under the new write identity.
  */
 export const CTX01C2_EXECUTION_OWNER_ACT_ID =
-	"ACT-CLINEMM-CTX-01-C5-BOUNDED-SEGMENT-QUALIFICATION-AND-NATIVE-CURRENT-CLOSURE-01" as const;
+	"ACT-CLINEMM-CTX-01-C7-SOURCE-BOUND-SEGMENT-AND-NATIVE-CURRENT-CLOSURE-01" as const;
 
 /** ACT-owned evidence root the recorded invocation root is confined to. */
 export const CTX01C2_COMPOSED_EVIDENCE_ROOT =
-	".factory/evidence/ACT-CLINEMM-CTX-01-C5-BOUNDED-SEGMENT-QUALIFICATION-AND-NATIVE-CURRENT-CLOSURE-01" as const;
+	`.factory/evidence/${CTX01C2_EXECUTION_OWNER_ACT_ID}` as const;
+
+/**
+ * HISTORICAL (C4/C5/C6) execution roots. They are SEALED read-only diagnostic
+ * contexts: no fresh C7 execution may write into them and a segment plan or
+ * invocation recorded against them is never admitted as fresh C7 evidence.
+ * The single fresh write identity is the C7 owner above.
+ */
+export const CTX01C2_HISTORICAL_C5_EXECUTION_OWNER_ACT_ID =
+	"ACT-CLINEMM-CTX-01-C5-BOUNDED-SEGMENT-QUALIFICATION-AND-NATIVE-CURRENT-CLOSURE-01" as const;
+export const CTX01C2_HISTORICAL_C5_COMPOSED_EVIDENCE_ROOT =
+	`.factory/evidence/${CTX01C2_HISTORICAL_C5_EXECUTION_OWNER_ACT_ID}` as const;
+export const CTX01C2_HISTORICAL_C6_EXECUTION_OWNER_ACT_ID =
+	"ACT-CLINEMM-CTX-01-C6-EXECUTABLE-SEGMENT-EVIDENCE-AND-NATIVE-CURRENT-CLOSURE-01" as const;
+export const CTX01C2_HISTORICAL_C6_COMPOSED_EVIDENCE_ROOT =
+	`.factory/evidence/${CTX01C2_HISTORICAL_C6_EXECUTION_OWNER_ACT_ID}` as const;
 
 /**
  * HISTORICAL (C2) execution identity. The C2 evidence root is SEALED: no fresh
@@ -129,6 +144,19 @@ export const CTX01C2_COMPOSED_SOURCE_INPUTS: readonly Ctx01c2SourceInputSpec[] =
 	{
 		path: "tools/formal-verification/verification/ctx01c2.mutation-campaign.ts",
 		role: "executable:repair-mutation-campaign",
+	},
+	// ACT-CLINEMM-CTX-01-C7 (Q01): the two SEGMENT AUTHORITIES are load-bearing
+	// CTX qualification seams: the segment plan / manifest / semantic-validation
+	// and aggregation authority, and the actual contained child / raw-byte /
+	// writer / consumer authority. They were previously referenced by import
+	// only, so their bytes were NOT bound by the closure fingerprint.
+	{
+		path: "tools/formal-verification/verification/ctx01c5.model-segments.ts",
+		role: "executable:model-segment-plan-manifest-and-aggregation-authority",
+	},
+	{
+		path: "tools/formal-verification/verification/ctx01c6.segment-writer.ts",
+		role: "executable:contained-segment-writer-and-raw-byte-consumer",
 	},
 	// Incumbent C1 formal artifacts conserved and renewed on the amended subject.
 	{

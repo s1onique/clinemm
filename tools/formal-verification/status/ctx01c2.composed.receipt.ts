@@ -170,13 +170,125 @@ export interface Ctx01c2ReceiptValidationOptions {
 // and are never promoted by this check.
 import {
 	ctx01c5AggregateAcceptedSegments,
+	ctx01c5PlanId,
 	ctx01c6ValidateSegmentEvidenceFromView,
 	type Ctx01c5SegmentPlan,
+	type Ctx01c6SegmentManifest,
 } from "../verification/ctx01c5.model-segments.ts";
 
-const CTX01C6_OWNER_ACT_FOR_RECEIPT =
-	"ACT-CLINEMM-CTX-01-C6-EXECUTABLE-SEGMENT-EVIDENCE-AND-NATIVE-CURRENT-CLOSURE-01";
-const CTX01C6_EVIDENCE_ROOT_FOR_RECEIPT = `.factory/evidence/${CTX01C6_OWNER_ACT_FOR_RECEIPT}`;
+// ACT-CLINEMM-CTX-01-C7 (Q03): the fresh segment authority is the SINGLE C7
+// execution identity declared by the family — never a second literal.
+const CTX01C7_OWNER_ACT_FOR_RECEIPT = CTX01C2_EXECUTION_OWNER_ACT_ID;
+const CTX01C7_EVIDENCE_ROOT_FOR_RECEIPT = CTX01C2_COMPOSED_EVIDENCE_ROOT;
+
+/** Measured toolchain of the ENCLOSING receipt, used to bind segment claims. */
+export interface Ctx01c7EnclosingIdentity {
+	readonly executionCommit: string | null;
+	readonly executionTree: string | null;
+	readonly subjectId: string | null;
+	readonly scope: string | null;
+	/** Recomputed whole-file closure fingerprint of the recorded sourceInputs. */
+	readonly closureFingerprint: string | null;
+	readonly recordedTools: Readonly<Record<string, string>>;
+	readonly recordedPinnedEnv: Readonly<Record<string, string>>;
+	readonly bunVersion: string | null;
+}
+
+/**
+ * ACT-CLINEMM-CTX-01-C7 (Q02). The segment plan and every manifest must belong
+ * to the SAME identity that the enclosing receipt declares: the validated
+ * execution commit/tree, the recomputed whole-file closure fingerprint, the
+ * subject and scope, and the MEASURED toolchain. A self-consistent but foreign
+ * or stale segment set can no longer be accepted by supplying its own plan.
+ */
+function ctx01c7PlanIdentityReasons(
+	plan: Ctx01c5SegmentPlan,
+	enclosing: Ctx01c7EnclosingIdentity,
+	push: (code: string, detail?: string) => void,
+): void {
+	if (plan.subjectId !== enclosing.subjectId) {
+		push("CTX01C7_SEGMENT_PLAN_SUBJECT_MISMATCH", `${plan.subjectId}!=${String(enclosing.subjectId)}`);
+	}
+	if (plan.scope !== enclosing.scope) {
+		push("CTX01C7_SEGMENT_PLAN_SCOPE_MISMATCH", `${plan.scope}!=${String(enclosing.scope)}`);
+	}
+	if (enclosing.executionCommit === null || plan.qualifyingCommit !== enclosing.executionCommit) {
+		push(
+			"CTX01C7_SEGMENT_PLAN_COMMIT_MISMATCH",
+			`${plan.qualifyingCommit}!=${String(enclosing.executionCommit)}`,
+		);
+	}
+	if (enclosing.executionTree === null || plan.qualifyingTree !== enclosing.executionTree) {
+		push(
+			"CTX01C7_SEGMENT_PLAN_TREE_MISMATCH",
+			`${plan.qualifyingTree}!=${String(enclosing.executionTree)}`,
+		);
+	}
+	if (
+		enclosing.closureFingerprint === null ||
+		plan.closureFingerprint !== enclosing.closureFingerprint
+	) {
+		push(
+			"CTX01C7_SEGMENT_PLAN_CLOSURE_MISMATCH",
+			`${plan.closureFingerprint}!=${String(enclosing.closureFingerprint)}`,
+		);
+	}
+	// The plan identity is DERIVED from its exact body (never taken from the
+	// supplied planId), so a re-labelled or edited plan cannot pass.
+	const derivedPlanId = ctx01c5PlanId({
+		executionOwnerAct: plan.executionOwnerAct,
+		subjectId: plan.subjectId,
+		scope: plan.scope,
+		qualifyingCommit: plan.qualifyingCommit,
+		qualifyingTree: plan.qualifyingTree,
+		closureFingerprint: plan.closureFingerprint,
+		segments: plan.segments ?? [],
+	});
+	if (derivedPlanId !== plan.planId) {
+		push("CTX01C7_SEGMENT_PLAN_ID_UNVERIFIED", `${String(plan.planId)}!=${derivedPlanId}`);
+	}
+}
+
+/** The segment's MEASURED toolchain must agree with the enclosing receipt. */
+function ctx01c7SegmentToolchainReasons(
+	manifest: Ctx01c6SegmentManifest,
+	enclosing: Ctx01c7EnclosingIdentity,
+	push: (code: string, detail?: string) => void,
+): void {
+	const before = manifest.toolchainBefore;
+	const after = manifest.toolchainAfter;
+	if (before === undefined || before === null || after === undefined || after === null) {
+		push("CTX01C7_SEGMENT_TOOLCHAIN_MISSING");
+		return;
+	}
+	const pairs: readonly (readonly [string, string | undefined, string | undefined])[] = [
+		["dafny", before.dafny, enclosing.recordedTools["dafny"]],
+		["z3", before.z3, enclosing.recordedTools["solver_version"]],
+		["node", before.node, enclosing.recordedTools["node"]],
+		["nixpkgsRev", before.nixpkgsRev, enclosing.recordedPinnedEnv["nixpkgs_rev"]],
+		["flakeLockSha256", before.flakeLockSha256, enclosing.recordedPinnedEnv["flake_lock_sha256"]],
+		["bun", before.bun, enclosing.bunVersion ?? undefined],
+	];
+	for (const [field, claimed, expected] of pairs) {
+		if (expected === undefined || claimed !== expected) {
+			push(
+				"CTX01C7_SEGMENT_TOOLCHAIN_MISMATCH",
+				`${field}:${String(claimed)}!=${String(expected)}`,
+			);
+		}
+	}
+	// The segment must have measured the SAME identity before and after its run.
+	if (
+		before.dafny !== after.dafny ||
+		before.z3 !== after.z3 ||
+		before.node !== after.node ||
+		before.bun !== after.bun ||
+		before.nixpkgsRev !== after.nixpkgsRev ||
+		before.flakeLockSha256 !== after.flakeLockSha256
+	) {
+		push("CTX01C7_SEGMENT_TOOLCHAIN_NOT_CONSERVED");
+	}
+}
 
 /**
  * Re-derive the 14 C1 MODEL rows from CONTAINED SEGMENT EVIDENCE through this
@@ -189,10 +301,15 @@ function ctx01c6CheckModelSegmentEvidence(a: {
 	readonly ownerAct: string | null;
 	readonly view: Ctx01c2ComposedEvidenceView;
 	readonly recordedModelJson: string | null;
+	readonly enclosing: Ctx01c7EnclosingIdentity;
 	readonly push: (code: string, detail?: string) => void;
 }): void {
-	if (a.ownerAct !== CTX01C6_OWNER_ACT_FOR_RECEIPT) return;
-	const prefix = `${CTX01C6_EVIDENCE_ROOT_FOR_RECEIPT}/`;
+	// ACT-CLINEMM-CTX-01-C7 (Q03): segment evidence is REQUIRED on ALL fresh C7
+	// acceptance. Only a historical (non-C7) owner is exempt, and such a receipt
+	// is already refused by the owner-identity check above — an unknown owner
+	// cannot bypass this gate.
+	if (a.ownerAct !== CTX01C7_OWNER_ACT_FOR_RECEIPT) return;
+	const prefix = `${CTX01C7_EVIDENCE_ROOT_FOR_RECEIPT}/`;
 	const planText = a.view.readText(`${prefix}segment-plan.json`);
 	if (planText === null) {
 		a.push("CTX01C6_SEGMENT_PLAN_ABSENT");
@@ -205,10 +322,14 @@ function ctx01c6CheckModelSegmentEvidence(a: {
 		a.push("CTX01C6_SEGMENT_PLAN_MALFORMED");
 		return;
 	}
-	if (plan.executionOwnerAct !== CTX01C6_OWNER_ACT_FOR_RECEIPT) {
+	if (plan.executionOwnerAct !== CTX01C7_OWNER_ACT_FOR_RECEIPT) {
 		a.push("CTX01C6_SEGMENT_PLAN_FOREIGN_OWNER");
 		return;
 	}
+	// ACT-CLINEMM-CTX-01-C7 (Q02): the supplied plan must belong to the SAME
+	// identity as the validated enclosing receipt (subject/scope/commit/tree,
+	// recomputed closure fingerprint and the derived plan id).
+	ctx01c7PlanIdentityReasons(plan, a.enclosing, a.push);
 	const manifests: unknown[] = [];
 	for (const seg of plan.segments ?? []) {
 		let accepted = 0;
@@ -243,6 +364,13 @@ function ctx01c6CheckModelSegmentEvidence(a: {
 			a.push("CTX01C6_SEGMENT_AMBIGUOUS_ATTEMPT", seg.segmentId);
 			continue;
 		}
+		// ACT-CLINEMM-CTX-01-C7 (Q02): the segment's MEASURED toolchain must
+		// agree with the toolchain the enclosing receipt recorded.
+		ctx01c7SegmentToolchainReasons(
+			firstAccepted as Ctx01c6SegmentManifest,
+			a.enclosing,
+			a.push,
+		);
 		manifests.push(firstAccepted);
 	}
 	const agg = ctx01c5AggregateAcceptedSegments(manifests, plan);
@@ -414,8 +542,10 @@ export function parseCtx01c2ComposedReceipt(
 	if (fpBefore === null || fpAfter === null || fpBefore !== fpAfter) {
 		push("CTX01C2_SOURCE_CLOSURE_FINGERPRINT_DRIFT");
 	}
+	let recomputedClosureFingerprint: string | null = null;
 	if (srcBefore !== null && srcAfter !== null) {
 		const recomputed = closureFingerprintOf(srcBefore);
+		recomputedClosureFingerprint = recomputed;
 		if (recomputed === null || recomputed !== fpBefore) {
 			push("CTX01C2_SOURCE_CLOSURE_FINGERPRINT_UNVERIFIED");
 		}
@@ -527,21 +657,6 @@ export function parseCtx01c2ComposedReceipt(
 			}
 		}
 	}
-
-	// ---- 5b. C1 MODEL rows re-derived from CONTAINED SEGMENT EVIDENCE -------
-	// ACT-CLINEMM-CTX-01-C6 (B03). Only a C6-owned receipt is checked here, so
-	// historical C4/C5 receipts keep their RECORDED status and are never
-	// promoted. The recorded c1-model-mutants.json is read through the SAME
-	// view, and the 14 model rows must be re-derivable from validated segments.
-	ctx01c6CheckModelSegmentEvidence({
-		ownerAct: executionOwnerAct,
-		view: options.evidence,
-		recordedModelJson:
-			invocationRoot === null
-				? null
-				: options.evidence.readText(`${invocationRoot}/c1-model-mutants.json`),
-		push: (code, detail) => push(code as never, detail),
-	});
 
 	// ---- 6. MEASURED toolchain + pinned-environment identity (QD01) --------
 	// ACT-CLINEMM-CTX-01-C4. The status authority's `evaluateToolchain` reads
@@ -695,6 +810,37 @@ export function parseCtx01c2ComposedReceipt(
 			}
 		}
 	}
+
+	// ---- 6c. C1 MODEL rows re-derived from CONTAINED SEGMENT EVIDENCE -------
+	// ACT-CLINEMM-CTX-01-C6 (B03) + ACT-CLINEMM-CTX-01-C7 (Q02/Q03). This runs
+	// AFTER section 6 so the ENCLOSING measured toolchain maps are populated:
+	// the segment plan/manifests must belong to the SAME identity as the
+	// validated enclosing receipt. Only a historical (non-C7) owner is exempt —
+	// and such a receipt is refused by the owner-identity check above, so no
+	// unknown owner can bypass this gate.
+	ctx01c6CheckModelSegmentEvidence({
+		ownerAct: executionOwnerAct,
+		view: options.evidence,
+		recordedModelJson:
+			invocationRoot === null
+				? null
+				: options.evidence.readText(`${invocationRoot}/c1-model-mutants.json`),
+		enclosing: {
+			executionCommit,
+			executionTree,
+			subjectId: subject === null ? null : str(subject.id),
+			scope: subject === null ? null : str(subject.scope),
+			closureFingerprint: recomputedClosureFingerprint,
+			recordedTools,
+			recordedPinnedEnv,
+			bunVersion: (() => {
+				const tb = asObj(root.toolchain);
+				const ie = tb === null ? null : asObj(tb.invocationEvidence);
+				return ie === null ? null : str(ie["bun.version"]);
+			})(),
+		},
+		push: (code, detail) => push(code as never, detail),
+	});
 
 	// ---- 7. Derived final phase identity ------------------------------------
 	if (root.finalPhaseId !== undefined && root.finalPhaseId !== CTX01C2_FINAL_PHASE_ID) {

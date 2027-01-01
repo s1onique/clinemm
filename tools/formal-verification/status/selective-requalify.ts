@@ -51,6 +51,8 @@ import {
 	SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 	SDT05_TRANSPORT_EXECUTION_OWNER_ENV,
 } from "../verification/sdt05.composed.campaign.ts";
+import { ctx01c6IsConfinedRelativePath } from "../verification/ctx01c5.model-segments.ts";
+import { CTX01C2_EXECUTION_OWNER_ACT_ID } from "../verification/ctx01c2.composed.campaign.ts";
 import { buildCanonicalObservation } from "./canonical-artifact-binding.ts";
 import {
 	COMPOSED_PROOF_FAMILY_ADAPTERS,
@@ -387,6 +389,14 @@ export const SELECTIVE_CTX01_C5_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-CTX-01-C5-BOUNDED-SEGMENT-QUALIFICATION-AND-NATIVE-CURRENT-CLOSURE-01";
 
 /**
+ * ACT-CLINEMM-CTX-01-C7 (Q03) — the SINGLE fresh CTX write destination admitted
+ * in the closed selective allowlist. The C7 identity replaces ONLY the CTX
+ * fresh root: the C5/C6 roots become sealed historical read-only contexts and
+ * every foreign root is conserved untouched.
+ */
+export const SELECTIVE_CTX01_C7_EVIDENCE_ROOT = `.factory/evidence/${CTX01C2_EXECUTION_OWNER_ACT_ID}`;
+
+/**
  * The SEALED CTX historical root. It is deliberately NOT admitted as a fresh
  * write destination: no C4 execution may write into the previously sealed C2
  * root. It remains readable only through the exact-tuple historical context.
@@ -410,7 +420,7 @@ export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_TWL01_EVIDENCE_ROOT,
 	SELECTIVE_IEBC01_C9_EVIDENCE_ROOT,
 	SELECTIVE_TDI01_C3_EVIDENCE_ROOT,
-	SELECTIVE_CTX01_C5_EVIDENCE_ROOT,
+	SELECTIVE_CTX01_C7_EVIDENCE_ROOT,
 ] as const;
 
 /**
@@ -461,6 +471,75 @@ export interface SupportedRoute {
  */
 export const ESPC02_COMPOSED_ARGV_HEAD_TOKEN = "<resolved-qualifying-head>";
 export const ESPC02_COMPOSED_ARGV_OUTDIR_TOKEN = "<act-invocation-dir>";
+
+/**
+ * ACT-CLINEMM-CTX-01-C7 (Q03) — the MINIMAL CTX-only segment-evidence overlay.
+ *
+ * The CTX receiving parser reads the frozen segment plan, each accepted
+ * attempt's manifest and every referenced raw artifact from the CANONICAL C7
+ * ACT evidence root (`<ACT_ROOT>/segment-plan.json`,
+ * `<ACT_ROOT>/segments/<segmentId>/<attemptId>/...`). Those files are NOT in
+ * `phases[].artifacts[]` (that roster is the invocation root), so without this
+ * handoff the candidate snapshot cannot observe them.
+ *
+ * Confinement: the ACT root is the declared canonical C7 root and every
+ * relative path comes from a validated confined grammar, so no traversal, no
+ * absolute path and no repo-root decoy can enter the overlay. The bytes are
+ * the ACTUAL working-tree bytes, never a re-serialisation.
+ */
+function ctx01c7SegmentOverlayTexts(
+	readFileIfExists: ((path: string) => string | null) | undefined,
+): Record<string, string> {
+	const out: Record<string, string> = {};
+	if (readFileIfExists === undefined) return out;
+	const actRoot = SELECTIVE_CTX01_C7_EVIDENCE_ROOT;
+	const planKey = `${actRoot}/segment-plan.json`;
+	const planText = readFileIfExists(planKey);
+	if (planText === null) return out;
+	out[planKey] = planText;
+	let plan: { segments?: { segmentId?: unknown }[] };
+	try {
+		plan = JSON.parse(planText) as { segments?: { segmentId?: unknown }[] };
+	} catch {
+		return out;
+	}
+	for (const seg of plan.segments ?? []) {
+		const segId = seg?.segmentId;
+		if (typeof segId !== "string" || !ctx01c6IsConfinedRelativePath(segId)) continue;
+		for (const attempt of ["attempt-1", "attempt-2", "attempt-3"]) {
+			const attemptRel = `segments/${segId}/${attempt}`;
+			const manifestKey = `${actRoot}/${attemptRel}/manifest.json`;
+			const manifestText = readFileIfExists(manifestKey);
+			if (manifestText === null) continue;
+			out[manifestKey] = manifestText;
+			let manifest: {
+				rawStdout?: { relativePath?: unknown };
+				rawStderr?: { relativePath?: unknown };
+				arms?: { rawStdout?: { relativePath?: unknown }; rawStderr?: { relativePath?: unknown } }[];
+			};
+			try {
+				manifest = JSON.parse(manifestText) as typeof manifest;
+			} catch {
+				continue;
+			}
+			const bindings: { relativePath?: unknown }[] = [];
+			if (manifest.rawStdout !== undefined) bindings.push(manifest.rawStdout);
+			if (manifest.rawStderr !== undefined) bindings.push(manifest.rawStderr);
+			for (const arm of manifest.arms ?? []) {
+				if (arm?.rawStdout !== undefined) bindings.push(arm.rawStdout);
+				if (arm?.rawStderr !== undefined) bindings.push(arm.rawStderr);
+			}
+			for (const binding of bindings) {
+				const rel = binding?.relativePath;
+				if (!ctx01c6IsConfinedRelativePath(rel)) continue;
+				const key = `${actRoot}/${rel}`;
+				const text = readFileIfExists(key);
+				if (text !== null) out[key] = text;
+			}
+		}
+	}
+	return out;
+}
 
 /** Resolve the fixed composed-proof argv for a real qualifying subject. */
 export function resolveComposedProofArgv(
@@ -1722,9 +1801,9 @@ function admitsCtx01C2ProvenanceSupersession(
 	const family = composedProofFamilyFor(reg.binding.kind);
 	if (family === null) return false;
 	if (family.subjectId !== admission.subjectId) return false;
-	// The registered binding must already name the FRESH C5 confined root: a
+	// The registered binding must already name the FRESH C7 confined root: a
 	// binding still pointing at a sealed historical root never qualifies.
-	if (family.confinedEvidenceRoot !== SELECTIVE_CTX01_C5_EVIDENCE_ROOT) return false;
+	if (family.confinedEvidenceRoot !== SELECTIVE_CTX01_C7_EVIDENCE_ROOT) return false;
 	if (!hasCompleteComposedClosure(reg, reg.binding)) return false;
 	// The AUTHORITATIVE evaluated committed index is REQUIRED context.
 	if (acceptedIndex === undefined) return false;
@@ -3008,6 +3087,18 @@ export function executeSelectivePlan(
 					}
 				} catch {
 					// unparseable candidate receipt is refused by the status authority below
+				}
+			}
+			// ACT-CLINEMM-CTX-01-C7 (Q03): the CTX segment evidence lives at the
+			// CANONICAL C7 ACT root (outside the invocation root) and is NOT part
+			// of `phases[].artifacts[]`. Bring the exact plan / manifest / raw
+			// bytes into this candidate evidence view so the committed receiver
+			// and the candidate receiver observe the SAME bytes.
+			if (isCtx && ctxPrefix !== null) {
+				for (const [key, text] of Object.entries(
+					ctx01c7SegmentOverlayTexts(deps.readFileIfExists),
+				)) {
+					evidenceTexts[key] = text;
 				}
 			}
 		}
