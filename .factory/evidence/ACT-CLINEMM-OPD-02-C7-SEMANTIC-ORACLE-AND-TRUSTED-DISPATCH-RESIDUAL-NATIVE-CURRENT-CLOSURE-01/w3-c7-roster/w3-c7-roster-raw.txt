@@ -1,0 +1,33 @@
+clinemm formal-verification shell
+  dafny: /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny (4.11.0)
+  z3   : /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3 (Z3 version 4.16.0 - 64 bit)
+  node : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node (v22.22.3)
+  npm  : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/npm (10.9.8)
+oracle_artifact_sha256=774c7ed461e467fb2ce1c40e97b2f7c83954e19932575f17fc7eddda6620338b
+oracle_raw_sha256=9cd5d3cb654c4d18bf172d556426bacbbd3fef3f79cc33dc9242322d488631e6
+oracle_rows=31 oracle_parse_failures=0
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+WRAPPER_DEBUG facts={"writerId":"session-event-turn-complete-interrupted-resumable","expectedOccurrence":"occ_opd02c7_wrapper_1","evidence":{"state":"unique","terminalStatus":"aborted","terminalOutcome":"applied","abortOrigin":"runtime_controlled_stop","stopAuthority":"terminal_authority","stopReason":"execution_stagnation_recovery_exhausted"}}
+WRAPPER_DEBUG committed={"cause":"execution_stagnation_exhausted","diagnosis":{"kind":"caused","cause":"execution_stagnation_exhausted"},"seq":2,"writerId":"session-event-turn-complete-interrupted-resumable","taskId":"conv_opd02c7_wrapper","epoch":7,"sourceOccurrence":"occ_opd02c7_wrapper_1","detail":{"stopReasonCode":"execution_stagnation_recovery_exhausted"}}
+WRAPPER_DEBUG state_keys=["phase","anchorTs","seq","pauseReason"]
+WRAPPER_TOTAL rows=9 passed=9 run_id=occ_opd02c7_wrapper_1 committed_seq=2 retained_records=3
+c7_strict_roster_digest=908d73654975404fdaed892c81724e5b719810d5b46320f37d6c0da35084b7af
+c7_strict_frozen_roster_digest=908d73654975404fdaed892c81724e5b719810d5b46320f37d6c0da35084b7af
+c7_roster_rows=42 c7_additive_rows=14
+c7_strict required=19 observed=19 refused=0 substituted=0
+c7_baseline_subject_head=017803269eb1f1f659be6b8a6c548e57ee6b490b c7_baseline_subject_tree=84f9e264e553993462baae6ed114b436e8e242d6
+c7_baseline_model_sha256=7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d
+c7_baseline_artifact_sha256=78ef1fe61b2447a8af8ec27929febff847ac52a13f82dade78c6318d04c28b5b c7_baseline_roster_count=56
+c7_baseline_admission_failures=0
+C7_BASELINE_TOTAL rows required=56 executed=56 compared=56 passed=56 diag=70/70 detail=25/25 inputKey=42/42 mismatches=0
+C7_BASELINE_FIELDS compared=137 passed=137
+c7_baseline_post_compare_failures=0
+C7_INVENTORY claims=23 consumed_exact=14 consumed_relation=7 diagnostic_only=2
+C7_FAMILY name=C7-semantic required=12 executed=12 compared=12 passed=12 mismatches=0 refusals=0 substitutions=0
+C7_FAMILY name=C7-wrapper-publication required=9 executed=9 compared=9 passed=9 mismatches=0 refusals=0 substitutions=0
+C7_FAMILY name=C4-additive+C6-length required=28 executed=28 compared=28 passed=28 mismatches=0 refusals=0 substitutions=0
+C7_FAMILY name=C4-strict-readback required=19 executed=19 compared=19 passed=19 mismatches=0 refusals=0 substitutions=0
+C7_FAMILY name=C1C2-baseline-policy required=56 executed=56 compared=56 passed=56 mismatches=0 refusals=0 substitutions=0
+FAILURES=0
+ALL_PASS=true
+roster_exit=0
