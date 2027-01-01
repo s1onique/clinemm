@@ -1,0 +1,21 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.10 [39m[90m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode[39m
+
+ [32m✓[39m src/sdk/__tests__/task-work-ledger.local-qualification-connected-recovery01.lqra01.w2.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1102[2mms[22m[39m
+     [33m[2m✓[22m[39m RECOVERY: a failed mandatory check is truthfully reported, lawfully repaired and then qualified [33m 663[2mms[22m[39m
+     [33m[2m✓[22m[39m W3 BOUNDED_REPAIR: a failed mandatory qualification admits the repair and a fresh pass releases it [33m 439[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 12:21:16
+[2m   Duration [22m 5.97s[2m (transform 3.49s, setup 4.03s, import 722ms, tests 1.10s, environment 0ms)[22m
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[90mstderr[2m | src/sdk/__tests__/task-work-ledger.local-qualification-connected-recovery01.lqra01.w2.test.ts[2m > [22m[2mLQRA-01 W2 — connected FAIL -> repair -> PASS -> completion[2m > [22m[2mRECOVERY: a failed mandatory check is truthfully reported, lawfully repaired and then qualified
+[22m[39mCompiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+[90mstderr[2m | src/sdk/__tests__/task-work-ledger.local-qualification-connected-recovery01.lqra01.w2.test.ts[2m > [22m[2mLQRA-01 W2 — connected FAIL -> repair -> PASS -> completion[2m > [22m[2mW3 BOUNDED_REPAIR: a failed mandatory qualification admits the repair and a fresh pass releases it
+[22m[39mCompiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
