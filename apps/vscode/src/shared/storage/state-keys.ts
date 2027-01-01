@@ -137,6 +137,23 @@ const GLOBAL_STATE_FIELDS = {
 	clineDurableJobLifecycles: {
 		default: [] as DurableJobPersistedLifecycleEntry[],
 	},
+	// ACT-CLINEMM-OPD-03-C3 — I12/I08 DURABLE BOUNDED RECONCILIATION BUDGET.
+	//
+	// The ACCEPTED OCCURRENCE identities for which the single bounded,
+	// read-only owner-bound reconciliation attempt was already COUNTED.
+	//
+	// The budget is persisted through the incumbent file-backed global state
+	// so that a refresh, a history restore or a host restart can NEVER reset
+	// it and duplicate the reconciliation (nor re-open an exhausted one). The
+	// attempt is counted BEFORE the re-read, so the recorded identity is the
+	// proof that the attempt was spent — it is never derived from a timestamp
+	// or a recency window.
+	//
+	// The list is BOUNDED (most recent identities are retained, oldest are
+	// dropped) so the durable value can never grow without limit.
+	clineLifecycleReconciliationAttempts: {
+		default: [] as string[],
+	},
 } satisfies FieldDefinitions
 
 // Fields that map directly to ApiHandlerOptions in @shared/api.ts

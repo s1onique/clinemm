@@ -1623,15 +1623,63 @@ export class SdkSessionEventCoordinator {
 	 * yields the kernel's own explicit integrity fault — never a guessed cause.
 	 */
 	/**
-	 * ACT-CLINEMM-OPD-03-C3 — I12 BOUNDED OWNER-BOUND RECONCILIATION STATE.
+	 * ACT-CLINEMM-OPD-03-C3 — I12/I08 BOUNDED OWNER-BOUND RECONCILIATION BUDGET.
 	 *
 	 * At most ONE bounded, read-only reconciliation attempt per ACCEPTED
-	 * OCCURRENCE. The attempt is recorded BEFORE the re-read, so a duplicate
-	 * event cannot re-open it and the budget is monotone for that occurrence.
-	 * Keyed by the accepted occurrence identity — never by session, elapsed
-	 * time or a recency window.
+	 * OCCURRENCE. Keyed by the accepted occurrence identity — never by
+	 * session, elapsed time or a recency window.
+	 *
+	 * The attempt is recorded BEFORE the re-read in the incumbent file-backed
+	 * global state (`clineLifecycleReconciliationAttempts`), so a refresh, a
+	 * history restore or a host restart can NEVER reset the budget and
+	 * duplicate the reconciliation.
+	 *
+	 * The in-process set is a FALLBACK only for a host that supplied no
+	 * StateManager: the budget is then as durable as the process, and that is
+	 * a stated limitation rather than a silent claim of durability.
 	 */
 	private readonly lifecycleReconciliationAttempts = new Set<string>()
+
+	/** The BOUNDED durable budget — most recent identities are retained. */
+	private static readonly RECONCILIATION_ATTEMPT_CAP = 100
+
+	/**
+	 * The durable reconciliation budget. An unreadable durable budget is NOT
+	 * an absent one: it degrades to the in-process record, which is at least
+	 * monotone for this process, and never to a fresh budget.
+	 */
+	private readReconciliationAttempts(): readonly string[] {
+		const stateManager = this.options.stateManager
+		if (!stateManager) return [...this.lifecycleReconciliationAttempts]
+		try {
+			const persisted = stateManager.getGlobalStateKey("clineLifecycleReconciliationAttempts")
+			return Array.isArray(persisted) ? persisted : []
+		} catch {
+			return [...this.lifecycleReconciliationAttempts]
+		}
+	}
+
+	/** TRUE iff the single bounded attempt was ALREADY counted. */
+	private hasReconciliationAttempt(occurrence: string): boolean {
+		if (this.lifecycleReconciliationAttempts.has(occurrence)) return true
+		return this.readReconciliationAttempts().includes(occurrence)
+	}
+
+	/** COUNT the attempt BEFORE the re-read: the budget is monotone. */
+	private recordReconciliationAttempt(occurrence: string): void {
+		this.lifecycleReconciliationAttempts.add(occurrence)
+		const stateManager = this.options.stateManager
+		if (!stateManager) return
+		try {
+			const existing = this.readReconciliationAttempts()
+			if (existing.includes(occurrence)) return
+			const bounded = [...existing, occurrence].slice(-SdkSessionEventCoordinator.RECONCILIATION_ATTEMPT_CAP)
+			stateManager.setGlobalStateBatch({ clineLifecycleReconciliationAttempts: bounded })
+		} catch {
+			// A persistence failure must never GRANT a second attempt: the
+			// in-process record above already counted it.
+		}
+	}
 
 	private classifyAcceptedAppliedStop(
 		expectedOccurrence: string | undefined,
@@ -1655,10 +1703,10 @@ export class SdkSessionEventCoordinator {
 			// owner, so it is rejected as a NO-OP rather than reconciled.
 			return { kind: "fault", fault: first.fault, reconciliation: "no_owner" }
 		}
-		if (this.lifecycleReconciliationAttempts.has(expectedOccurrence)) {
+		if (this.hasReconciliationAttempt(expectedOccurrence)) {
 			return { kind: "fault", fault: first.fault, reconciliation: "exhausted" }
 		}
-		this.lifecycleReconciliationAttempts.add(expectedOccurrence)
+		this.recordReconciliationAttempt(expectedOccurrence)
 		const recheck = this.evaluateAcceptedAppliedStop(expectedOccurrence, markerAppliedStop)
 		if (recheck.kind !== "fault") return recheck
 		return { kind: "fault", fault: recheck.fault, reconciliation: "exhausted" }
