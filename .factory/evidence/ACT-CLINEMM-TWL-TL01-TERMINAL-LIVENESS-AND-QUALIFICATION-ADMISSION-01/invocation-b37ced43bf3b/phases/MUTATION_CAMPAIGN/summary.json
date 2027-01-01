@@ -1,0 +1,6 @@
+{
+  "baseline": "clean",
+  "declaredMutants": 16,
+  "allKilled": true,
+  "killedRows": 16
+}

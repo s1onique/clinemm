@@ -305,6 +305,27 @@
       "qualifiedSubjectCommit": "5da8c6a0c379d4f4ae860e6fd6ab463d039c4120",
       "qualifiedSubjectTree": "ef763a242dce22ae4d80fea33bef68559d715b3c",
       "supersedesAcceptanceId": null
+    },
+    {
+      "acceptanceId": "ACC-CQ03-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-8a63740ba001",
+      "subjectId": "twl-tl01.terminal-liveness-and-qualification-admission",
+      "qualificationScope": "TWL_TL01_COMPOSED_SOURCE_QUALIFICATION",
+      "requestedScope": "TWL_TL01_COMPOSED_SOURCE_QUALIFICATION",
+      "receiptPath": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/campaign-receipt.json",
+      "receiptSha256": "66d2a0125ebd7951f98d8a9de5c7fd46aa3f4534ee825e87a5210fa0f9bc9083",
+      "requiredScopes": [
+        "MODEL_VERIFY_AUDIT",
+        "MUTATION_CAMPAIGN",
+        "ORACLE_CORRESPONDENCE",
+        "CONNECTED_TESTS",
+        "FINAL_COMPOSED_QUALIFICATION"
+      ],
+      "inputFingerprint": "b430e65c6e6a45a14b5b424c010e0267ee4e7d380446f3c59f688787739c4040",
+      "acceptanceState": "ACCEPTED",
+      "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+      "qualifiedSubjectCommit": "b37ced43bf3bf0ec75085c4db889f041f204e349",
+      "qualifiedSubjectTree": "f87fe52d7df49bee7621a3bca8a5e19ff18edf71",
+      "supersedesAcceptanceId": null
     }
   ]
 }
