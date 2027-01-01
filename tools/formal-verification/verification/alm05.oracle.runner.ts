@@ -21,6 +21,8 @@ import { join } from "node:path"
 
 export const ALM05_ORACLE_SOURCE =
 	"tools/formal-verification/verification/alm05.typed-policy-refusal.oracle.dfy"
+export const ALM05_ORACLE_MODEL_SOURCE =
+	"tools/formal-verification/verification/alm05.typed-policy-refusal.dfy"
 export const ALM05_ORACLE_SHA256 =
 	"fe8e8fd4c8ff61ec115a51959493fc3239bbddb77aea2857c236f578caceeba1"
 
@@ -53,11 +55,17 @@ function main(): number {
 		)
 		return 1
 	}
-	// confined build dir: the generated `-py` tree stays INSIDE the invocation root
+	// confined build dir: the generated `-py` tree stays INSIDE the invocation root.
+	// The oracle `include`s the model, so BOTH files are copied here — nothing is
+	// written into the repository worktree.
 	const buildDir = join(outDir, "oracle-build")
 	mkdirSync(buildDir, { recursive: true })
 	const copyName = "alm05.typed-policy-refusal.oracle.dfy"
 	copyFileSync(sourceAbs, join(buildDir, copyName))
+	copyFileSync(
+		join(repoRoot, ALM05_ORACLE_MODEL_SOURCE),
+		join(buildDir, "alm05.typed-policy-refusal.dfy"),
+	)
 	const child = spawnSync(
 		process.env.VTK_DAFNY_BIN?.trim() || "dafny",
 		["run", "--no-verify", "--target", "py", copyName],

@@ -63,6 +63,22 @@ export interface Alm05PhaseChildSpec {
 /** Placeholder substituted in declared child args with the invocation root. */
 export const ALM05_INVOCATION_ROOT_PLACEHOLDER = "{INVOCATION_ROOT}" as const
 
+/**
+ * Resolve the runtime that executes the bun-runner children. `VTK_BUN_BIN` wins
+ * (operator pin); otherwise the binary CURRENTLY executing this driver is used,
+ * because `bun` is not necessarily on the child's PATH. A silent `"bun"` that
+ * cannot be spawned would be recorded as NOT_EXECUTED — correct, but never the
+ * intended route.
+ */
+export function alm05ResolveBunExecutable(
+	hostEnv: Readonly<Record<string, string | undefined>> = process.env,
+): string {
+	const pinned = hostEnv.VTK_BUN_BIN?.trim()
+	if (pinned !== undefined && pinned.length > 0) return pinned
+	const runtimeVersions = process.versions as unknown as { bun?: string }
+	return runtimeVersions.bun !== undefined ? process.execPath : "bun"
+}
+
 export function expandAlm05ChildArgs(
 	args: readonly string[],
 	invocationRootAbs: string,
@@ -117,7 +133,7 @@ export const ALM05_PHASE_CHILD_ROSTER: Readonly<
 		},
 		{
 			id: "model-summary",
-			command: process.env.VTK_BUN_BIN?.trim() || "bun",
+			command: alm05ResolveBunExecutable(),
 			args: [
 				"tools/formal-verification/verification/alm05.model.summary.ts",
 				"--out-dir",
@@ -129,7 +145,7 @@ export const ALM05_PHASE_CHILD_ROSTER: Readonly<
 	ORACLE_GENERATION: [
 		{
 			id: "oracle-run",
-			command: process.env.VTK_BUN_BIN?.trim() || "bun",
+			command: alm05ResolveBunExecutable(),
 			args: [
 				"tools/formal-verification/verification/alm05.oracle.runner.ts",
 				"--out-dir",
@@ -141,7 +157,7 @@ export const ALM05_PHASE_CHILD_ROSTER: Readonly<
 	MUTANT_ROSTER: [
 		{
 			id: "mutant-roster",
-			command: process.env.VTK_BUN_BIN?.trim() || "bun",
+			command: alm05ResolveBunExecutable(),
 			args: [
 				"tools/formal-verification/verification/alm05.mutation.roster.ts",
 				"--out-dir",
@@ -154,7 +170,7 @@ export const ALM05_PHASE_CHILD_ROSTER: Readonly<
 	ADVERSE_CONTROLS: [
 		{
 			id: "adverse-controls",
-			command: process.env.VTK_BUN_BIN?.trim() || "bun",
+			command: alm05ResolveBunExecutable(),
 			args: [
 				"tools/formal-verification/verification/alm05.adverse.controls.ts",
 				"--out-dir",
@@ -167,7 +183,7 @@ export const ALM05_PHASE_CHILD_ROSTER: Readonly<
 	CORRESPONDENCE_WITNESS: [
 		{
 			id: "correspondence-witness",
-			command: process.env.VTK_BUN_BIN?.trim() || "bun",
+			command: alm05ResolveBunExecutable(),
 			args: [
 				"tools/formal-verification/verification/alm05.correspondence.witness.ts",
 				"--invocation-root",
@@ -534,7 +550,10 @@ export function runAlm05ComposedCampaign(
 
 	const commit = git(repoRoot, ["rev-parse", `${ref}^{commit}`])
 	const tree = git(repoRoot, ["rev-parse", `${ref}^{tree}`])
-	const statusBefore = git(repoRoot, ["status", "--porcelain"])
+	// TRACKED-only cleanliness, the incumbent convention: the confined ACT
+	// evidence root is legitimately untracked and must not make the subject
+	// "dirty" (see ctx01c2.composed.campaign.ts).
+	const statusBefore = git(repoRoot, ["status", "--porcelain", "--untracked-files=no"])
 	const executionCommit = commit.stdout.trim()
 	const executionTree = tree.stdout.trim()
 	const worktreeCleanBefore = statusBefore.exit === 0 && statusBefore.stdout.trim().length === 0
@@ -586,7 +605,7 @@ export function runAlm05ComposedCampaign(
 	const mutations = deriveAlm05MutationsFromArtifacts(readInvocationArtifact, modelBlobSha256)
 	const adverseControls = deriveAlm05AdverseControlsFromArtifacts(readInvocationArtifact)
 
-	const statusAfter = git(repoRoot, ["status", "--porcelain"])
+	const statusAfter = git(repoRoot, ["status", "--porcelain", "--untracked-files=no"])
 	const worktreeCleanAfter = statusAfter.exit === 0 && statusAfter.stdout.trim().length === 0
 	if (!worktreeCleanAfter) failures.push("ALM05_CLI_WORKTREE_DIRTY_AFTER")
 
