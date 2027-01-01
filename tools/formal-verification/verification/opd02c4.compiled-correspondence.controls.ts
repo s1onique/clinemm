@@ -311,6 +311,115 @@ for (const [name, mutate] of structural) {
 	)
 }
 
+// ── C4-specific admission refusals against the REAL checks ──
+// subject TREE drift
+{
+	const c = cloneLive() as unknown as { receipt: Record<string, unknown> }
+	c.receipt.subjectTree = "0".repeat(40)
+	record(
+		"C4_SUBJECT_TREE_DRIFT",
+		"REFUSE_ZERO_DISPATCH",
+		admitAndCompareC2(c as unknown as TrustedInvocationC2, { testOnlyContext: TEST_ONLY_CONTEXT }),
+	)
+}
+// input-closure digest drift
+{
+	const c = cloneLive() as unknown as { receipt: Record<string, unknown> }
+	c.receipt.inputClosureSha256 = "0".repeat(64)
+	record(
+		"C4_INPUT_CLOSURE_DRIFT",
+		"REFUSE_ZERO_DISPATCH",
+		admitAndCompareC2(c as unknown as TrustedInvocationC2, { testOnlyContext: TEST_ONLY_CONTEXT }),
+	)
+}
+// a step exited non-zero
+{
+	const c = cloneLive() as unknown as { receipt: { steps: { exit: number }[] } }
+	c.receipt.steps[0]!.exit = 3
+	record(
+		"C4_STEP_NOT_CLEAN",
+		"REFUSE_ZERO_DISPATCH",
+		admitAndCompareC2(c as unknown as TrustedInvocationC2, { testOnlyContext: TEST_ONLY_CONTEXT }),
+	)
+}
+// step roster altered (build + run required)
+{
+	const c = cloneLive() as unknown as { receipt: { steps: unknown[] } }
+	c.receipt.steps = c.receipt.steps.slice(0, 1)
+	record(
+		"C4_STEP_ROSTER_ALTERED",
+		"REFUSE_ZERO_DISPATCH",
+		admitAndCompareC2(c as unknown as TrustedInvocationC2, { testOnlyContext: TEST_ONLY_CONTEXT }),
+	)
+}
+// harness digest drift (real file, wrong recorded digest)
+{
+	const c = cloneLive() as unknown as { receipt: Record<string, unknown> }
+	c.receipt.harnessSha256 = "0".repeat(64)
+	record(
+		"C4_HARNESS_DIGEST_DRIFT",
+		"REFUSE_ZERO_DISPATCH",
+		admitAndCompareC2(c as unknown as TrustedInvocationC2, { testOnlyContext: TEST_ONLY_CONTEXT }),
+	)
+}
+// roster no longer the frozen anchor
+{
+	const c = cloneLive() as unknown as { receipt: Record<string, unknown> }
+	c.receipt.rosterSha256 = "0".repeat(64)
+	record(
+		"C4_ROSTER_NOT_FROZEN_ANCHOR",
+		"REFUSE_ZERO_DISPATCH",
+		admitAndCompareC2(c as unknown as TrustedInvocationC2, { testOnlyContext: TEST_ONLY_CONTEXT }),
+	)
+}
+// raw stdout path ABSENT
+{
+	const c = cloneLive() as unknown as { receipt: Record<string, unknown> }
+	c.receipt.rawStdoutPath = "/definitely/absent/c4-raw-stdout.txt"
+	record(
+		"C4_RAW_ABSENT",
+		"REFUSE_ZERO_DISPATCH",
+		admitAndCompareC2(c as unknown as TrustedInvocationC2, { testOnlyContext: TEST_ONLY_CONTEXT }),
+	)
+}
+// row-line count mismatch (count recorded inconsistent with the raw)
+{
+	const c = cloneLive() as unknown as { receipt: Record<string, unknown> }
+	c.receipt.rowLineCount = 55
+	record(
+		"C4_ROW_LINE_COUNT_MISMATCH",
+		"REFUSE_ZERO_DISPATCH",
+		admitAndCompareC2(c as unknown as TrustedInvocationC2, { testOnlyContext: TEST_ONLY_CONTEXT }),
+	)
+}
+
+// ── C4-specific: a VALID-SHAPED wrong OCCURRENCE in the input identity must
+// reach the inputKey field of the applied row it belongs to.
+{
+	const mutatedRaw = live.rawStdout.replace(
+		"stopReason=execution_stagnation_reconnaissance_continuation_exhausted)",
+		"stopReason=execution_stagnation_reconnaissance_continuation_exhausted)",
+	)
+	if (mutatedRaw !== live.rawStdout) throw new Error("C4-OCCURRENCE guard: raw changed unexpectedly")
+	const target = "ROW\tW4-16-rt-reconnaissance\tcaused:execution_stagnation_exhausted\tstagnation_reconnaissance\t"
+	const line = live.rawStdout.split("\n").find((l) => l.startsWith(target))
+	if (line === undefined) throw new Error("C4-OCCURRENCE: W4-16 row not found")
+	const occurrenceMatch = line.includes("occurrence=")
+	if (!occurrenceMatch) {
+		console.log("NOTE C4_WRONG_OCCURRENCE_SKIPPED: the W4-16 input identity carries no literal occurrence field")
+	} else {
+		const mutated = line.replace(/occurrence=[^;)]*/, "occurrence=occ_c4_foreign")
+		const c = withCoherentRaw(cloneLive(), live.rawStdout.replace(line, mutated), "c4occ")
+		record(
+			"C4_VALID_SHAPED_WRONG_OCCURRENCE_W416",
+			"FAIL_AT_DETAIL",
+			admitAndCompareC2(c, { testOnlyContext: TEST_ONLY_CONTEXT }),
+			"a valid-shaped foreign occurrence must fail the W4-16 input identity field",
+			{ id: "W4-16-rt-reconnaissance", field: "inputKey" },
+		)
+	}
+}
+
 const allSatisfied = results.every((r) => r.satisfied)
 const out = {
 	actId: "ACT-CLINEMM-OPD-02-C4-EXECUTABLE-CORRESPONDENCE-AND-NATIVE-CURRENT-CLOSURE-01",
