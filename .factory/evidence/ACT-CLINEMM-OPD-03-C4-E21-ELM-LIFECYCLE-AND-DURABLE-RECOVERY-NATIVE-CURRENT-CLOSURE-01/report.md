@@ -616,3 +616,134 @@ no D1 claim is made.
 SOURCE QUALIFICATION ONLY. `DEDICATED_TESTBED=NONE`,
 `VSIX_ARTIFACT_QUALIFICATION=NOT_EXECUTED_OPERATOR_OWNED`,
 `LIVE_QUALIFICATION=NOT_EXECUTED_OPERATOR_OWNED`, `PUSH=NONE`.
+
+---
+
+# ADDENDUM — C4 CONTINUATION (sections 1–8 above are PRESERVED VERBATIM)
+
+The narrative above is a HISTORICAL SNAPSHOT written by an earlier C4 pass on an
+earlier subject. It is preserved byte-for-byte and NOT rewritten. Several of its
+statements are SUPERSEDED by commits that landed afterwards. This addendum
+records only what was actually observed at the current subject.
+
+## A.1 Subject of this addendum
+
+| Fact | Observed value |
+| --- | --- |
+| HEAD at entry of this pass | `9f0d757147975f4695d5475d2b68388f55b58231` (tree `a96af50705f230859ea28f7c240a359cd6478e26`) |
+| HEAD after this pass | `a3169f8b512b4899a9e8a392bfe0bd867191853f` (tree `563a5fbd2e163adee6eef2cca34cd71de98782b7`) |
+| Branch / worktree / stash | `main`; clean (`git status --short` empty); `git stash list` EMPTY |
+| Ancestry | C4 authoring anchor `12b4b1b8…` IS an ancestor of HEAD; C3 sealed subject `ad8f8eb4…` is NOT (divergent line, exactly as C3 reported) |
+| C3 report SHA-256 | `973681e7090c90d82be1424dfdb18cf53ad5f746824f971d225fc48ee5c33911` — recomputed, MATCHES |
+| bun / node | `1.4.4` (`~/.bun/bin/bun`) / `v26.0.0` (`/opt/homebrew/bin/node`) |
+| elm / dafny / z3 | NOT ESTABLISHED in this pass (see A.6) |
+
+## A.2 Statements above that are SUPERSEDED
+
+1. §7.1 "R2 remaining receiving writers (deferred Q5 release, straggler route)
+   — NOT CUT OVER / attempt reverted". **SUPERSEDED**: commits `d38fb767b`
+   (deferred-Q5 release) and `658011ecd` (straggler) cut BOTH writers over to the
+   compiled Elm lifecycle decision.
+2. §7 "R2 causal ablation — NOT EXECUTED". **SUPERSEDED**: executed in this pass
+   (A.4); an earlier ablation record also exists at commit `2fda05038`.
+3. §6.4 / §7 "E01–E19, E22–E26 — NOT EXECUTED". **SUPERSEDED**: executed on this
+   subject. `cd apps/vscode && bunx vitest run opd03` -> `Test Files 20 passed
+   (20)` / `Tests 70 passed (70)`, exit 0.
+4. §5 "C3 unresolved attribution rows `opd01c3c5`, `opd01c4c1` A/B — NOT
+   EXECUTED". **SUPERSEDED**: both attributed in this pass (A.3).
+
+## A.3 Mandatory attribution rows (executed this pass)
+
+**`opd01c4c1` — PRE-EXISTING ENVIRONMENT PREREQUISITE, not a C4 regression.**
+`bunx vitest run opd01c4c1` -> `1 failed | 4 skipped (5)`. Captured cause:
+`Error: OPD01C4C1_PUBLICATION_ARTIFACT_PATH is required in produce phase`.
+Its own produce phase needs an operator environment variable. Independent of the
+OPD-03/C4 seam. Non-blocking scoped residue; NOT repaired here.
+
+**`opd01c3c5` — excluded from the base config by design.**
+`vitest.config.ts:676` excludes `opd01c3c5.controller-ui-authority.test.ts`; it
+runs ONLY under `vitest.config.opd01c3c5.ts` (compiled `@cline/core` dist alias).
+That is why a base-config filter matches zero files. Under the correct config,
+pre-repair: `1 failed | 7 passed (8)` with
+`AssertionError: expected 'terminal_non_success' to be 'resumable'`.
+
+The row asserted that an interrupted `done` carrying NO retained applied-stop
+evidence publishes `resumable` + `pauseReason.cause = "unavailable"` + the
+operator label "Paused — reason unavailable". That is a FAULT-BASED ACTIONABLE
+PAUSE, forbidden by I05 ("No terminal dead end, diagnostic fault, generic
+interruption, unknown producer, exhausted budget, missing result or hold reason
+alone authorizes Pause/Resume") and by I11. C4's typed terminal non-success is
+the contract-correct outcome; the row encoded SUPERSEDED semantics.
+
+REPAIRED in commit `a3169f8b5` by RE-BINDING the witness (retained, never
+removed) to the actual committed publication (`sdk-session-event-coordinator.ts`
+:1753-1765): phase `terminal_non_success`, `pauseReason` undefined, writer
+`session-event-turn-complete-terminal-non-success`, typed `terminalOutcome`
+(`disposition: internal_execution_error`, `cause: no_matching_applied_terminal`).
+Post-repair: `8 passed (8)`, re-verified after the biome pre-commit hook rewrote
+the file.
+
+DISCRIMINATOR in the same file: the genuinely actionable sibling rows
+(`controller.cancelTask()` -> `resumable` + `operator_interruption` + "Paused
+manually") still PASS — C4 preserved lawful actionable pause while eliminating
+the fault-based one.
+
+## A.4 R2 causal ablation (executed this pass)
+
+Target: `decodeLifecycleOutbound` in `src/sdk/pause-authority-elm.ts` — the
+single fail-closed decode point where the COMPILED Elm lifecycle/effect decision
+enters TypeScript. (An earlier attempt to ablate the coordinator's
+`publish_terminal` block was rejected as NON-UNIQUE, confirming that terminal
+publication is genuinely duplicated across the affected receiving writers, whose
+evidence all reports the same writerId.)
+
+Ablation (temporary, never committed): a bypass returning a TypeScript-chosen
+`actionable_pause` + `admit_actionable_pause`.
+
+Observed: `bunx vitest run opd03-c4-r2-lifecycle-authority` -> `2 failed (2)`:
+- `expected [ { phase: 'resumable', …(1) } ] to have a length of +0 but got 1`
+  (the I05 violation returns the moment Elm stops owning the decision);
+- `expected [ 'resumable' ] to deeply equal [ 'terminal_non_success' ]`.
+
+Both are SEMANTIC assertion failures, not parse/build/typecheck failures.
+
+Restore: `git checkout --` -> `git status --short` EMPTY, `git diff --stat`
+EMPTY, working SHA-256
+`a18283a899ae4584acd3810af7a4034143a31cc55599930dfff43663ef7a476e` EQUALS the
+HEAD blob SHA-256. No ablation residue; nothing ablated was committed.
+
+This is a necessity CONTROL for R2, NOT a numbered mutant. M01–M24 remain
+NOT_EXECUTED.
+
+## A.5 Conservation at the current subject (executed)
+
+`bunx vitest run opd01 opd02 completion-hold-dead-end05` -> `Test Files 13 failed
+| 23 passed (36)` / `Tests 63 failed | 136 passed | 4 skipped (203)`. This is
+BYTE-IDENTICAL to the pre-cutover baseline recorded in §6.4, so the full
+three-writer cutover introduces NO regression. The failures are baseline residue.
+
+## A.6 Still NOT EXECUTED (unchanged by this pass)
+
+- Dafny model, fresh `verify` + `audit` over the transitive closure — NOT EXECUTED.
+- M01–M24 semantic mutant campaign — NOT EXECUTED.
+- Compiled-oracle executable correspondence + adverse comparator controls — NOT EXECUTED.
+- Host gates (`verify:repository-hygiene`, `check:elm-policy-kernels`,
+  `check-types`, the three contract gates) — NOT EXECUTED in this pass.
+- C4 native subject registration / selected campaign / independent acceptance /
+  strict `CURRENT` — NOT EXECUTED.
+- Pinned toolchain identity elm/dafny/z3 — NOT ESTABLISHED here. NOTE:
+  `/run/current-system/sw/bin/...` lies OUTSIDE the authorized checkout and the
+  host REFUSED the read (containment boundary). The identities in §1 were
+  recorded by the earlier pass and are NOT independently verified here.
+
+## A.7 Disposition
+
+REPAIR is DELIVERED for R1/R2/R3 at subject `a3169f8b5` (three-writer
+compiled-Elm cutover, executed ablation, durable monotone recovery, E21 positive
+OFF/ON, E01–E26 executed 70/70).
+
+The ACT remains **D2 — `OPD03_C4_BOUNDED_REPAIR_OR_EXECUTABLE_NATIVE_CURRENT_RESIDUAL`**
+because the FORMAL and NATIVE predicates in A.6 are unmet. No root attestation.
+No `CURRENT` claim. `PUSH=NONE`.
+
+
