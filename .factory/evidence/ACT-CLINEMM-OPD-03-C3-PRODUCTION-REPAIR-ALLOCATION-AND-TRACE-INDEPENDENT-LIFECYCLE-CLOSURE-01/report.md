@@ -908,3 +908,54 @@ No root attestation. This D2 addendum is not a success result.
 
 
 
+---
+
+## S5.8 E11 / M24 — the RENDERED terminal non-success surfaces
+
+`apps/vscode/webview-ui/src/components/chat/chat-view/__tests__/opd03-c3-e11.terminal-surface.test.tsx`
+(commit `02a9c14462f482ccb42115955400276240804103`, tree
+`c3c9758422c5a4f067700e8fb9fb487f1cc28350`).
+
+Observed in the **webview** project (`cd webview-ui && bun x vitest run …` —
+the SDK project does NOT include `webview-ui`; the first attempt there reported
+`No test files found`): **Test Files 1 passed (1) / Tests 4 passed (4)**.
+
+Both REAL React components are rendered in jsdom from ONE committed
+publication: `TaskHeaderTelemetry` (the real `stateLabel` projection) and
+`ActionButtons` (the real resume panel).
+
+| Assertion | Observed |
+| --- | --- |
+| Header for `terminal_non_success` | contains **"Stopped"** (`src/shared/task-header-state-label.ts:55`) |
+| No success claim | header does **not** contain "Complete" |
+| No activity | header does **not** contain "Working" |
+| No pause | header does **not** contain "Paused" (which would advertise an actionable Resume the operator cannot truthfully take) |
+| Action panel | **no** `[data-pause-reason]` panel and **no** /resume/i affordance for the terminated occurrence |
+| Diagnostic leakage (I11) | header contains **none** of `no_matching_applied_terminal`, `internal_execution_error`, "diagnosis fault", or the occurrence identity |
+
+**CONTROL (discrimination, not a dead harness):** a genuinely actionable
+`resumable` publication DOES render its own panel (`data-pause-reason` =
+`mode_switch`) and the header DOES contain "Paused" — so the absence assertions
+above are produced by the terminal phase, not by an inert render.
+
+This closes the **rendered** half of E11/M24. Still NOT_EXECUTED: **E21**
+(transient missing applied evidence becoming available on the bounded read-only
+reconcile — the reconcile itself is witnessed by E22/E24, the transient-success
+arm is not), **E23** (pending/retained vs unavailable and foreign/stale job
+subcases as a family), **E25** (rendered status during recovery/finalization/
+terminal failure), plus the W3 formal campaign and W4 native qualification.
+
+## S5.9 Ledger decomposition at this seal
+
+`propose_breakdown` at **revision 102** declared the residual obligations:
+
+- `OPD03-C3-FORMAL` (dependency `OPD03-C3-REPAIR`);
+- `OPD03-C3-NATIVE` (dependencies `OPD03-C3-REPAIR`, `OPD03-C3-FORMAL`).
+
+`OPD03-C3-REPAIR` remains the active item and is **NOT** attested: its completion
+condition (full E01–E26 with subcases on the C3 subject) is not met.
+
+## S5.10 Disposition at this seal — UNCHANGED D2, REPAIR=PARTIAL
+
+No root attestation. This D2 addendum is not a success result.
+
