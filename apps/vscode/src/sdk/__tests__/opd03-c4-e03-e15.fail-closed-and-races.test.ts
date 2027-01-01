@@ -31,6 +31,11 @@ const OCCURRENCE = "run-opd03-c4-e03e15-accepted-owner"
 
 /** A REQUESTED-ONLY stop: the request was recorded, the stop was NOT applied. */
 function requestedOnlyAppliedStop(): AgentAppliedStopRecord {
+	// This is DELIBERATELY not a well-typed AgentAppliedStopRecord: the
+	// production type admits only "applied" | "not_applied", and E03 exists to
+	// prove that a "requested"-only observation can never earn applied-stop
+	// credit (I03). The cast therefore goes through `unknown` — it is an
+	// adversarial input, not a claim that production emits this shape.
 	return {
 		schemaVersion: 1,
 		runId: OCCURRENCE,
@@ -39,7 +44,7 @@ function requestedOnlyAppliedStop(): AgentAppliedStopRecord {
 		abortOrigin: "runtime_controlled_stop",
 		stopAuthority: "completion_gate",
 		stopReason: "completion_hold_dead_end",
-	} as AgentAppliedStopRecord
+	} as unknown as AgentAppliedStopRecord
 }
 
 /** The runtime's committed APPLIED completion-dead-end stop. */
