@@ -349,4 +349,37 @@ describe("ALM-05 C8 W3b — adverse negative controls (each refused for its inte
 		expect(result.reasons).toContain("vocabulary_missing_in_elm:hard_deny");
 		expect(result.rows[0]?.facts.vocabularyEqual).toBe("false");
 	});
+
+	// C11/W2a (c11-e-q05): the CHANGED case above was the only extractor-
+	// comparison control. EXTRA and DELETED vocabulary cases each refuse for
+	// their OWN cause and are distinguishable from one another.
+	it("E collector is fail-closed: an EXTRA Elm tag is refused as missing in TS", () => {
+		const elm = readRepoFile(ELM_DOMAIN);
+		const ts = readRepoFile(TS_TOOLS);
+		const tamperedElm = elm.replace('"hard_deny"', '"hard_deny", "c11_extra_probe_tag"');
+		const result = collectAlm05ECorrespondence({
+			elmSource: tamperedElm,
+			tsPolicySource: ts,
+			sourceDigest: SOURCE_DIGEST,
+		});
+		// The EXTRA tag is named as missing in TS, and it is NOT reported as
+		// missing in Elm (which would mean the tag was deleted instead).
+		expect(result.reasons).toContain("vocabulary_missing_in_ts:c11_extra_probe_tag");
+		expect(result.reasons).not.toContain("vocabulary_missing_in_elm:c11_extra_probe_tag");
+		expect(result.rows[0]?.facts.vocabularyEqual).toBe("false");
+	});
+
+	it("E collector is fail-closed: a DELETED Elm tag is refused as missing in Elm", () => {
+		const elm = readRepoFile(ELM_DOMAIN);
+		const ts = readRepoFile(TS_TOOLS);
+		const tamperedElm = elm.replace('"hard_deny"', "");
+		const result = collectAlm05ECorrespondence({
+			elmSource: tamperedElm,
+			tsPolicySource: ts,
+			sourceDigest: SOURCE_DIGEST,
+		});
+		expect(result.reasons).toContain("vocabulary_missing_in_elm:hard_deny");
+		expect(result.reasons).not.toContain("vocabulary_missing_in_ts:hard_deny");
+		expect(result.rows[0]?.facts.vocabularyEqual).toBe("false");
+	});
 });
