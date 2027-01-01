@@ -225,6 +225,11 @@ export const C6_ADDITIONAL_WITNESSES: readonly string[] = [
 	"opd03-c6-e21-deferred-marker-conservation.test.ts",
 	"opd03-c6-e21-producer-adapter-translator.test.ts",
 	"opd03-c4-e21.transient-availability.test.ts",
+	// Closes E11's rendered-report subkey arm: renders the REAL
+	// CompletionOutputRow for a terminal non-success with the REAL
+	// resolveTerminalReportFraming, so the retained report is proven RENDERED
+	// (and not framed Completed). Executed via vitest in webview-ui.
+	"../../../webview-ui/src/components/chat/chat-view/__tests__/opd03-c6-e11.rendered-report.test.tsx",
 ]
 
 /**
