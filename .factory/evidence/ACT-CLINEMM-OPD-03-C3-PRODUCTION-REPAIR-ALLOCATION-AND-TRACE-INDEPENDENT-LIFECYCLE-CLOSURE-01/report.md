@@ -545,3 +545,182 @@ Classification: P1 (bounded implementation-contract defect in my own new phase),
 found by an actual gate, repaired once, re-verified GREEN. It does NOT change
 the disposition: the item remains NOT attested and D2 PARTIAL stands.
 
+
+---
+
+# S4 — allocation session (native TWL execution allocation) — REPAIR increment E13/E14
+
+## S4.1 Entry gate — production repair allocation (the mandatory entry predicate)
+
+The ACT entry gate required a substantive, eligible, host-allocated repair child
+before any qualification work. Executed through the native session
+`task_work_ledger` control plane (NOT the repository Leamas ledger, NOT an
+advisory next-item selector):
+
+- `inspect` at revision 3: only `root` plus the two host gates
+  (`repository-hygiene`, `extension-typecheck`) existed. **No substantive repair
+  child existed**, so the entry predicate was NOT yet satisfied and no
+  qualification work was admissible.
+- `propose_breakdown` (parent `root`) committed at **revision 4**, creating:
+  - `OPD03-C3-REPAIR` (dependencies: none) — the bounded production repair;
+  - `OPD03-C3-FORMAL` (dep: `OPD03-C3-REPAIR`) — Dafny model/verify/audit,
+    24/24 semantic mutants, compiled-oracle correspondence;
+  - `OPD03-C3-NATIVE` (deps: `OPD03-C3-REPAIR`, `OPD03-C3-FORMAL`) —
+    regeneration/loaded-artifact binding, host gates, selected native campaign,
+    independent acceptance, strict CURRENT, sealed report/commit.
+- `select` at **revision 5** → projection reported
+  `currentItem = OPD03-C3-REPAIR`. The repair obligation owned the quantum.
+
+Ownership observation recorded as method: after each host quantum expiry the
+`run_commands` and discovery tools returned `authority_not_established` /
+`authority_unbound`. These are NOT tool faults and NOT external blockers — they
+are the host refusing work when **no item owns the quantum** (a `select` clears
+the active item on expiry). Re-selecting `OPD03-C3-REPAIR` immediately restored
+authority; no override, duplicate or forced loop was used.
+
+## S4.2 Entry custody — observed identities and inherited work
+
+| Fact | Observed value |
+| --- | --- |
+| Repository root | `/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review` |
+| Branch | `main` |
+| origin | `git@github.com:s1onique/clinemm.git` |
+| Entry HEAD | `90172643c8f87c80c034cca967b404970c785c85` |
+| Entry tree | `0dbc490052fcb8bff9a2c3adb63e7ef53779d7b3` |
+| Stash list | empty |
+| Worktrees | one (this checkout) |
+| Active git operation markers | none (no MERGE_HEAD/REBASE_HEAD/CHERRY_PICK_HEAD/index.lock) |
+| Stated pre-authoring HEAD `01d5e9c4…` | **ancestor** of entry HEAD (`git merge-base --is-ancestor` → YES) |
+
+The entry HEAD is an advance of the ACT's stated pre-authoring identity, which
+the ACT explicitly authorises ("observed identities, not an immutable future
+ancestry floor; discover actual entry on execution and assess only relevant
+intervening changes"). Prior C3 sessions had already committed W2a/W2b/W2c
+repair through `90172643c` with a D2 PARTIAL report.
+
+**The entry tree carried UNCOMMITTED prior-session work** (relevant intervening
+change, same ACT):
+
+- untracked `apps/vscode/src/sdk/terminal-disposition-restore.ts` (140 lines)
+- modified `apps/vscode/src/sdk/sdk-task-start-coordinator.ts`
+- modified `apps/vscode/src/sdk/__tests__/opd03-c3-w2c.host-resume-guard.test.ts`
+
+Assessment: this is coherent prior-session work **of this same ACT** (the E13/E14
+history-restore and legacy insufficient-evidence remainder named as NOT_EXECUTED
+in §S3.7), not foreign dirt. It was therefore validated and completed rather
+than discarded — discarding would have destroyed real prior work. It is
+recorded here explicitly as an inherited, initially-uncommitted increment.
+
+## S4.3 The real defect the inherited work closes (I07/I08)
+
+The host resume guard tested the persisted record **loosely**:
+
+```ts
+if (durableTerminal?.kind === "terminal_non_success") { … refuse … }
+```
+
+A persisted record whose `kind` survived but whose `disposition` was an unknown
+value, or whose `cause` was missing/blank, or whose `recordedAt` was malformed,
+would be mis-classified by that check; and a record corrupted so that the
+discriminator was lost would fall through and **let the host LAUNCH a new
+execution quantum for an occurrence whose lifecycle is already terminal**. That
+is an I07 hole and an I08 restore hole.
+
+`terminal-disposition-restore.ts` is a STRICT, fail-closed decoder for the
+untrusted on-disk record:
+
+| Persisted input | Restored result | Consequence |
+| --- | --- | --- |
+| absent (`undefined`/`null`) | `undefined` | lawful incumbent resume (success, genuinely actionable pause, legacy) |
+| well-formed | the SAME typed non-success (lossless round trip: same disposition, cause, occurrence, recordedAt) | never resumable, never success |
+| present but malformed | `unknown_non_success` with exact `reason` (`malformed_disposition` / `missing_cause` / `malformed_recorded_at`) | NOT resumable, **no fabricated cause**, never success (I08) |
+
+`restoredDispositionForbidsResume` is the single predicate the guard consults;
+`toPersistedTerminalDisposition` proves the round trip is lossless and that the
+unknown case has no persisted shape to write back (no fabrication).
+
+The restore **only classifies** — it never launches, never resumes and never
+asserts success.
+
+## S4.4 Committed increment and its real executed evidence
+
+Committed on branch `main` (local only, PUSH=NONE):
+
+```
+f3d55e028ad986f4d76f1a633ea9b50c18d4f32f
+ACT-CLINEMM-OPD-03-C3 W2c: strict fail-closed restore of the durable terminal disposition (E13/E14)
+```
+
+Real observations on the committed subject `f3d55e028` (clean tree):
+
+| Command | Observed result |
+| --- | --- |
+| `bun x vitest run --config vitest.config.ts src/sdk/__tests__/opd03-c3-w2c.host-resume-guard.test.ts` | **Test Files 1 passed (1) / Tests 5 passed (5)** — E13 lossless restore + real coordinator refusal (0 launches); E14 three malformed shapes + real coordinator refusal (0 launches); E14 absent record keeps incumbent resume |
+| `bun x vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts` | **Test Files 1 passed (1) / Tests 12 passed (12)** — includes the OPD-03 **E01** applied-completion-dead-end terminal-non-success anchor, the C3 **diagnostics-OFF** RED-turned-GREEN witness, the W2b RED→GREEN ordered-finalization witnesses, the **E19** genuine retained owner receipt witness, the **E02** deterministic non-success envelope witness and the **E22/E24** durable-monotone reconciliation budget witness |
+| `bun run check-types` (apps/vscode) | **EXIT=0** |
+| `bun run verify:repository-hygiene` (root) | **PASS** — 32207 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths, **EXIT=0** |
+| `bun run check:elm-policy-kernels` (apps/vscode) | **OK** — 8 kernels present and hash-verified, **EXIT=0** |
+| `bun run verify:turn-phase-contract` (root) | **PASS** — eligible claims 14, executable PASS 14, failed 0, gaps 0, **EXIT=0** |
+| `bun run verify:lifecycle-transition-contract` (root) | **PASS** — 4 transitions, Mermaid synchronized; Chart 04 4 labeled / 3 edge-free; Chart 01 12 labeled / 2 edge-free / 8 canonical phase states; Chart 02 2 labeled / 6 edge-free, **EXIT=0** |
+| `bun run verify:completion-presentation-contract` (root) | **PASS** — eligible claims 7, executable PASS 7, failed 0, gaps 0, 3 negative witnesses PASS, **EXIT=0** |
+| `git diff --check` | clean |
+
+Observed Elm policy-kernel hashes (from the real gate output above):
+
+```
+pause-authority                 1bbaef3968746c731a5a6c5c5cb71ea207949d705696b6c194e0e95adc2d0fd1
+deferred-completion-barrier     7ad88bd8e62c452bd423762542caf7356b1aaf6d33409149581253cad101ff13
+background-notify-authority     b0fd250dcff001d1fc06f48cca5e74b039689f16978a528d048b0440aca82b40
+completion-authority            a65e3bc4fe84c56fb3d03933098c59907f2648ee2ff2f08b4c238709eae61dfa
+completion-continuation-control 89f9a36bcf9d1206a34e12fe9a108bfe4bbb9ab16c3b194bd7eaccbac63592aa
+prompt-work-scope-admission     1f241c83d67a459ac18e68a89ef87055cf2ddbf84f14cb03a8165a64371b2a43
+task-header-orchestration       f7bd1739beaf6aaeb0c51098787ff37cb9a3c1214c537d855d4c2c75a3e4eb91
+task-work-ledger                79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf
+```
+
+The `deferred-completion-barrier` hash `7ad88bd8…113` matches the C1-observed
+generated-deferred-kernel hash. These are observations from the real gate on
+this subject — they are NOT yet bound into a versioned native qualification
+subject (that is `OPD03-C3-NATIVE`, still NOT_EXECUTED).
+
+## S4.5 What this session did NOT change
+
+- No TWL policy, settlement, decomposition or attestation change.
+- No successor, provider, scheduler or work-plane change.
+- No diagnostic default change; no tracing-enabled correctness workaround.
+- No force-add of Git-ignored generated artefacts.
+- `PUSH=NONE`; no destructive git operation; no protected-stash interaction.
+- Both predecessor evidence directories (OPD-03 and C1) left byte-unchanged.
+
+## S4.6 Disposition after this session — UNCHANGED: D2, REPAIR=PARTIAL
+
+The repair item is **NOT** complete and **NOT** attested. Still NOT_EXECUTED:
+
+- **W3** (`OPD03-C3-FORMAL`): no versioned OPD-03 Dafny model, **0** fresh
+  `dafny verify`, **0** `dafny audit`, **0/24** semantic mutants M01–M24,
+  **0** compiled-oracle↔production-bridge correspondence rows, **0** adverse
+  comparator controls.
+- **W4** (`OPD03-C3-NATIVE`): no native qualification subject registered, no
+  pinned Elm regeneration with loaded-artifact binding, no selected native
+  campaign execution, no independent acceptance, no strict
+  `freshness-status.ts --strict --require <subject>` CURRENT. Affected
+  predecessor CQ subjects remain STALE/UNKNOWN and are not relabelled.
+- **E01–E26 roster**: this session re-ran the E01 anchor and the
+  E02/E12/E13/E14/E19/E22/E24 witnesses at the coordinator/host boundary
+  (12/12 + 5/5). The remaining rows — notably E20 (all six integrity-fault
+  constructors), E21, E23, E25 rendered surfaces, and the **E26 complete
+  reachable pause admission census** — remain NOT_EXECUTED.
+- Rendered header/action-panel non-leak (E11 / M24): NOT_EXECUTED.
+
+EXACT_REOPEN_CONDITIONS: unchanged from the digest, namely — register and
+execute the OPD-03 C3 native qualification subject (binding the regenerated
+Git-ignored kernel JavaScript and its tracked sidecars from a clean
+regeneration, the actually loaded artefact, the production lifecycle bridge,
+all writer/control/transport/restore/receipt paths and the campaign harness),
+achieve strict `CURRENT` on the final evaluated HEAD/tree, then complete the
+W3 formal campaign (model + verify + audit + M01–M24 + strict correspondence
+with negative controls) and the remaining E01–E26 rows with the E26 pause
+admission census.
+
+No root attestation. This D2 addendum is not a success result.
+
