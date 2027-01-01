@@ -1058,5 +1058,76 @@ Final commit of this session: `f3cbade87e348228ea7ea6a7afbda419bcc27a2e`
 (tree `98767c72999482a6d4d02dbd8eb0bb11d45775eb`), working tree clean,
 PUSH=NONE.
 
+---
+
+## S5.16 E23 PENDING-DRAIN arm — a live OWNED background drain is not a dead end
+
+Commit `a25487a227332f4a5dd0299eaf274ad3d4d9b866`, tree
+`0038a29e1f22e603ed3c747d01e079fe1b094cce`
+(`apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts`).
+
+Observed: **Test Files 1 passed (1) / Tests 14 passed (14)** (13 before this row).
+
+### The construction
+
+1. The shared harness `makeHarness` now accepts an OPTIONAL
+   `hasRunningBackgroundJobForOwner` in `HarnessOptions`, wired as
+   `options.hasRunningBackgroundJobForOwner ?? (() => false)`. **The default is
+   unchanged**, and the pre-existing 13 witnesses were re-run and stayed
+   **13/13** before the new row was added — the widening is non-invasive.
+2. The new witness drives the **SAME real applied completion dead end as E01**
+   (real `AgentRuntime`, real `RuntimeEventAdapter`, real
+   `translateSessionEvent`, real `SdkSessionEventCoordinator`, real
+   `TurnStateTracker`) but with the session **still owning a RUNNING background
+   job** and **no** retained owner receipt.
+
+### Observed production behaviour (verbatim, not assumed)
+
+```
+[E23-DRAIN] writes: [] final phase: idle
+```
+
+The coordinator committed **NOTHING AT ALL** while the session still owned a
+running background job — not a terminal, not a pause, not a success, not an
+`awaiting_followup`.
+
+### Asserted invariant (I09)
+
+- **NO `terminal_non_success`** while the owned drain is still running — the
+  terminal is **withheld** so the drain keeps its observation and release
+  opportunity (no premature terminalization). This is the load-bearing
+  assertion.
+- no `resumable` (never fabricates an actionable pause), no `completed` (never
+  fabricates success), no `awaiting_followup` (never fabricates a false
+  "Your turn").
+
+### Method note (why the assertion is evidence-backed)
+
+The row was first written **without** the terminal assertion and run as a
+**probe**, specifically so the claim came from OBSERVED production behaviour
+rather than from an assumption about it. The probe returned an **empty write
+set**, and only then was the no-premature-terminal claim asserted. A row that
+merely mirrored whatever production did without first observing it would not
+have been evidence.
+
+## S5.17 Row status at this seal
+
+| Row | Status |
+| --- | --- |
+| E20 (all six integrity faults at their real producers) | **EXECUTED GREEN** 11/11 |
+| E26 (closed reachable pause admission census) | **EXECUTED GREEN** 9/9 |
+| E11 / M24 (rendered terminal surfaces) | **EXECUTED GREEN** 4/4 |
+| E25 (rendered activity status) | **EXECUTED GREEN** 4/4 |
+| E23 (foreign/stale owner receipt) | **EXECUTED GREEN** (host-lifecycle suite) |
+| E23 (pending owned drain, I09) | **EXECUTED GREEN** (host-lifecycle suite, now 14/14) |
+| E21 (transient-success arm of the bounded reconcile) | NOT_EXECUTED — no genuine transient established |
+| W3 / W4 | NOT_EXECUTED (declared as `OPD03-C3-FORMAL` / `OPD03-C3-NATIVE`) |
+
+Six executed GREEN rows. `OPD03-C3-REPAIR` remains **NOT attested**;
+disposition **D2 PARTIAL**. Final commit at this seal:
+`a25487a227332f4a5dd0299eaf274ad3d4d9b866` (tree
+`0038a29e1f22e603ed3c747d01e079fe1b094cce`), working tree clean, PUSH=NONE.
+
+
 
 
