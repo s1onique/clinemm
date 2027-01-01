@@ -1,0 +1,89 @@
+/**
+ * ACT-CLINEMM-OPD-03-C6 — EXECUTABLE-LAYER SEMANTIC MUTANT RUNNER.
+ *
+ * Mutates PRODUCTION source in place, runs the bound witness, and expects the
+ * witness to FAIL semantically. A mutation the witness does not fail SURVIVES
+ * (reported honestly). The base file is restored after every mutant and its
+ * SHA-256 is asserted identical.
+ *
+ * Exactly one occurrence of the find string is required; absent/non-unique
+ * sites are reported NOT_APPLIED, never silently skipped.
+ */
+import { execFileSync } from "node:child_process"
+import { createHash } from "node:crypto"
+import { readFileSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
+
+const REPO = process.cwd()
+const COORD = "apps/vscode/src/sdk/sdk-session-event-coordinator.ts"
+const RESTORE = "apps/vscode/src/sdk/terminal-disposition-restore.ts"
+const TESTS = join(REPO, "apps/vscode")
+const BUN = join(process.env.HOME ?? "", ".bun/bin/bun")
+const RACES = "src/sdk/__tests__/opd03-c4-e03-e15.fail-closed-and-races.test.ts"
+
+interface ExecMutant {
+	readonly id: string
+	readonly property: string
+	readonly file: string
+	readonly find: string
+	readonly replace: string
+	readonly witness: string
+}
+
+const MUTANTS: readonly ExecMutant[] = [
+	{
+		id: "M12",
+		property: "I08 persisted authoritative terminal disposition must survive history restore (never silently resumable)",
+		file: RESTORE,
+		find: `export function restoreTerminalDisposition(raw: unknown): RestoredTerminalDisposition | undefined {\n\tif (raw === undefined || raw === null) {\n\t\treturn undefined\n\t}`,
+		replace: `export function restoreTerminalDisposition(raw: unknown): RestoredTerminalDisposition | undefined {\n\tif (raw === undefined || raw === null || true) {\n\t\treturn undefined\n\t}`,
+		witness: RACES,
+	},
+	{
+		id: "M16",
+		property: "I08 authoritativeTerminal gate: an already-committed authoritative terminal must not be clobbered",
+		file: COORD,
+		find: `\t\tconst authoritativeTerminal =\n\t\t\tcommittedPhase === "resumable" ||\n\t\t\tcommittedPhase === "terminal_non_success" ||\n\t\t\tcommittedPhase === "error" ||\n\t\t\tcommittedPhase === "completed"`,
+		replace: `\t\tconst authoritativeTerminal = false`,
+		witness: RACES,
+	},
+]
+
+const sha = (t: string) => createHash("sha256").update(t, "utf8").digest("hex")
+
+for (const m of MUTANTS) {
+	const path = join(REPO, m.file)
+	const base = readFileSync(path, "utf8")
+	const baseHash = sha(base)
+	const occurrences = base.split(m.find).length - 1
+	if (occurrences !== 1) {
+		console.log(`${m.id}  NOT_APPLIED  site occurred ${occurrences} times  base=${baseHash.slice(0, 12)}`)
+		continue
+	}
+	writeFileSync(path, base.replace(m.find, m.replace), "utf8")
+	let verdict = "SURVIVED"
+	let detail = ""
+	try {
+		execFileSync(BUN, ["test", m.witness], {
+			cwd: TESTS,
+			env: { ...process.env, PATH: `/opt/homebrew/bin:${process.env.HOME}/.bun/bin:${process.env.PATH}` },
+			encoding: "utf8",
+			stdio: ["ignore", "pipe", "pipe"],
+		})
+	} catch (e) {
+		const err = e as { status?: number; stdout?: string; stderr?: string }
+		if ((err.status ?? 1) !== 0) verdict = "REJECTED"
+		detail = `${err.stdout ?? ""}${err.stderr ?? ""}`
+			.replace(/\u001b\[[0-9;]*m/g, "")
+			.split("\n")
+			.filter((l) => /^\s*[0-9]+ (pass|fail)/.test(l))
+			.join(" / ")
+	}
+	writeFileSync(path, base, "utf8")
+	const restored = sha(readFileSync(path, "utf8")) === baseHash
+	console.log(`${m.id}  ${verdict}  restored=${restored}  base=${baseHash.slice(0, 12)}  ${detail}`)
+	if (!restored) {
+		console.log("ABORT: base not restored")
+		break
+	}
+}
