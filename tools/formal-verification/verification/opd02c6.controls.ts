@@ -16,6 +16,7 @@
  */
 import { execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"
+import { writeFileSync } from "node:fs"
 
 const sha256Hex = (s: string): string => createHash("sha256").update(s).digest("hex")
 
@@ -291,6 +292,50 @@ for (const arm of SEMANTIC_ARMS) {
 	if (!allExpectedFailed) failed += 1
 	lines.push(
 		`control=${arm.id} transform=${JSON.stringify(arm.transform)} failing_rows=${failing.length} expected_failing=${arm.expectFailingRows.join("|")} all_expected_failed=${allExpectedFailed} verdict=${allExpectedFailed ? "PASS" : "FAIL"}`,
+	)
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ISOLATED NON-QUALIFYING ORACLE-ARTIFACT CONTROLS.
+//
+// These drive the REAL compiled-oracle acquisition path
+// (`buildAndRunCompiledHarness`) through the documented CONTROL-ONLY override
+// affordance, which the qualifying dispatcher REFUSES (C6-CTL-01). They prove
+// that a MISSING or REPLACED compiled transport artefact is refused by the
+// oracle acquisition itself, with ZERO rows produced — so no expected side can
+// be fabricated from a foreign or absent artefact. NON-QUALIFYING: the override
+// is refused on the qualifying path, and no receipt is minted here.
+// ─────────────────────────────────────────────────────────────────────────────
+lines.push("# stage=C6-oracle-artifact-controls")
+const baseRowsSha = sha256Hex(JSON.stringify([...base.rows].sort()))
+{
+	const savedOverride = process.env.OPD02C6_HARNESS_OVERRIDE_ARTIFACT
+	// C6-CTL-16 — a REPLACED (absent) compiled transport artefact.
+	process.env.OPD02C6_HARNESS_OVERRIDE_ARTIFACT = "/tmp/c6-clinemm/w2/absent-c6-artifact.js"
+	const missing = routeMod.buildAndRunCompiledHarness()
+	if (savedOverride === undefined) delete process.env.OPD02C6_HARNESS_OVERRIDE_ARTIFACT
+	else process.env.OPD02C6_HARNESS_OVERRIDE_ARTIFACT = savedOverride
+	const matched = missing.failures.some((f) => f.includes("HARNESS_ARTIFACT_MISSING"))
+	const ok = matched && missing.rows.size === 0
+	if (!ok) failed += 1
+	lines.push(
+		`control=C6-CTL-16-missing-compiled-artifact transform="point oracle acquisition at an ABSENT compiled transport artifact" failures=${missing.failures.length} rows=${missing.rows.size} expect_reason=HARNESS_ARTIFACT_MISSING matched=${matched} verdict=${ok ? "PASS" : "FAIL"}`,
+	)
+	// C6-CTL-17 — a REPLACED artefact that is not a compiled transport oracle
+	// (a real file whose bytes are not the built harness).
+	const bogus = "/tmp/c6-clinemm/w2/replaced-c6-artifact.js"
+	writeFileSync(bogus, "// not a compiled transport oracle\n", "utf8")
+	process.env.OPD02C6_HARNESS_OVERRIDE_ARTIFACT = bogus
+	const replaced = routeMod.buildAndRunCompiledHarness()
+	if (savedOverride === undefined) delete process.env.OPD02C6_HARNESS_OVERRIDE_ARTIFACT
+	else process.env.OPD02C6_HARNESS_OVERRIDE_ARTIFACT = savedOverride
+	const repFail = replaced.failures.length > 0
+	// The replaced artefact cannot produce the canonical 31-row oracle: either
+	// the entry-call rewrite fails or the run produces no valid rows.
+	const repOk = repFail && replaced.rows.size === 0
+	if (!repOk) failed += 1
+	lines.push(
+		`control=C6-CTL-17-replaced-compiled-artifact transform="replace the compiled transport artifact with non-oracle bytes" failures=${replaced.failures.length} first_reason=${JSON.stringify((replaced.failures[0] ?? "").slice(0, 60))} rows=${replaced.rows.size} verdict=${repOk ? "PASS" : "FAIL"}`,
 	)
 }
 
