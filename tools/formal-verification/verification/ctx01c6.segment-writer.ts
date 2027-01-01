@@ -231,9 +231,23 @@ export function ctx01c6RunSegment(input: {
 	});
 
 	// The subject must be a CLEAN committed tree: evidence is bound to a commit.
+	// The ACT-OWNED evidence root is untracked BY DESIGN, so it is excluded
+	// here - and ONLY it. Any other dirt (a bound-source edit after the freeze,
+	// or a foreign change) still refuses the segment.
 	const dirt = gitOut(repoRoot, ["status", "--porcelain"]);
 	if (dirt === null) return fail(["SUBJECT_STATUS_UNREADABLE"]);
-	if (dirt.length > 0) return fail(["SUBJECT_DIRTY"]);
+	const foreignDirt = dirt
+		.split("\n")
+		.map((line) => line.trim())
+		.filter((line) => line.length > 0)
+		.filter((line) => {
+			const path = line.slice(3);
+			return !(
+				path === CTX01C6_EVIDENCE_ROOT ||
+				path.startsWith(`${CTX01C6_EVIDENCE_ROOT}/`)
+			);
+		});
+	if (foreignDirt.length > 0) return fail(["SUBJECT_DIRTY", ...foreignDirt.slice(0, 8)]);
 
 	const frozen = ctx01c6BuildFrozenPlan(repoRoot);
 	if (frozen.plan === null) return fail(frozen.reasons);
