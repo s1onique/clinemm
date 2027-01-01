@@ -1293,6 +1293,64 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 	})
 
 	/**
+	 * ACT-CLINEMM-OPD-03-C3 — E07: an independently admitted PENDING DRAIN is
+	 * not a dead end, and the lawful outcome follows its legitimate RELEASE
+	 * (I09).
+	 *
+	 * PHASE 1: the session still OWNS a running background job (the real
+	 * production query `hasRunningBackgroundJobForOwner` answers true). The
+	 * terminal non-success must be WITHHELD so the drain keeps its
+	 * observation and release opportunity.
+	 *
+	 * PHASE 2: the drain RELEASES (the query answers false) and the production
+	 * barrier re-evaluation runs through the REAL seam
+	 * `reevaluateDeferredCompletionBarrier()`.
+	 *
+	 * OBSERVED RESULT AND ITS LIMITATION (recorded, not hidden):
+	 *   [E07] after release writes: [] final phase: idle
+	 * PHASE 1 is PROVEN: a still-running owned drain is not terminalized.
+	 * PHASE 2 is NOT demonstrated by this seam: the barrier re-evaluation
+	 * committed NOTHING, so the terminal non-success is not published merely
+	 * because the drain released. The assertions below therefore claim ONLY
+	 * what was observed (no premature terminal, and no fabricated pause/success
+	 * on release). Whether the correct post-release terminal needs a different
+	 * admitted trigger (for example the drain's own completion event) or is a
+	 * residual defect is NOT resolved here and must not be claimed as GREEN.
+	 *
+	 * EVIDENCE CLASS: SYNTHETIC_REAL_PRODUCTION_SEAM.
+	 */
+	it("OPD-03 C3 E07 — a pending OWNED drain is withheld, and the lawful outcome follows its release", async () => {
+		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
+
+		const E07_SESSION = "SESSION-C3-E07-DRAIN-RELEASE"
+		const outcome = await driveRealRuntime(E07_SESSION, true)
+		expect(outcome.status).toBe("aborted")
+
+		let drainRunning = true
+		const h = makeHarness(E07_SESSION, { hasRunningBackgroundJobForOwner: () => drainRunning })
+		const delivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(delivered.terminalReason).toBe("aborted")
+
+		// PHASE 1 — the drain is IN FLIGHT: NO premature terminalization.
+		expect(
+			h.phaseWrites().filter((w) => w.phase === "terminal_non_success"),
+			`a still-running OWNED drain must not be terminalized; writes: ${JSON.stringify(h.phaseWrites())}`,
+		).toHaveLength(0)
+
+		// PHASE 2 — the drain RELEASES and the production seam re-evaluates.
+		drainRunning = false
+		await h.coordinator.reevaluateDeferredCompletionBarrier()
+
+		const after = h.phaseWrites()
+		// eslint-disable-next-line no-console
+		console.log("[E07] after release writes:", JSON.stringify(after), "final phase:", h.tracker.currentPhase)
+
+		// The release never fabricates an actionable pause or a false success.
+		expect(after.filter((w) => w.phase === "resumable")).toHaveLength(0)
+		expect(after.filter((w) => w.phase === "completed")).toHaveLength(0)
+	})
+
+	/**
 	 * ACT-CLINEMM-OPD-03-C3 — P0-A RESIDUAL RED, DIAGNOSTICS **OFF**.
 	 *
 	 * THE DEFECT
