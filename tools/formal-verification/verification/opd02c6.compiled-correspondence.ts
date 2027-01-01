@@ -132,7 +132,7 @@ interface CompiledExpectations {
  * call to `Opd02C6TransportHarness.__default.EmitC6()`. The VALUES are computed
  * by the compiled model; the driver contributes no value.
  */
-function buildAndRunCompiledHarness(): CompiledExpectations {
+export function buildAndRunCompiledHarness(): CompiledExpectations {
 	const scratch = mkdtempSync(join(tmpdir(), "opd02c6-c6-"))
 	const outBase = join(scratch, "c6harness")
 	/**
@@ -214,7 +214,7 @@ function buildAndRunCompiledHarness(): CompiledExpectations {
  * No missing, extra, duplicate, out-of-order, empty or malformed record is
  * tolerated, and nothing is trimmed or de-duplicated silently.
  */
-function parseCompiledHarness(raw: string, artifactSha256: string): CompiledExpectations {
+export function parseCompiledHarness(raw: string, artifactSha256: string): CompiledExpectations {
 	const failures: string[] = []
 	const rows = new Map<string, string>()
 	const text = raw.replace(/\r\n/g, "\n")

@@ -103,7 +103,100 @@ for (const arm of ARMS) {
 	if (missing.length > 0) lines.push(`control=${arm.id} missing_assertions=${missing.join("|")}`)
 	lines.push(`control=${arm.id} intent=${arm.intent}`)
 }
+// ─────────────────────────────────────────────────────────────────────────────
+// ISOLATED NON-QUALIFYING PARSER CONTROLS.
+//
+// These drive the ACTUAL strict compiled-harness parser used on the qualifying
+// path, against raw derived from a REAL, freshly compiled harness. They are
+// explicitly NON-QUALIFYING: they prove that bad framing / roster / order /
+// value defects are REJECTED, and they are never qualification receipts.
+// ─────────────────────────────────────────────────────────────────────────────
+lines.push("# stage=C6-parser-controls")
+const routeMod = await import("./opd02c6.compiled-correspondence.ts")
+const base = routeMod.buildAndRunCompiledHarness()
+lines.push(`parser_baseline_raw_sha256=${base.rawSha256}`)
+lines.push(`parser_baseline_rows=${base.rows.size}`)
+lines.push(`parser_baseline_failures=${base.failures.length}`)
+if (base.failures.length !== 0) failed += 1
+
+const baseLines = base.raw.replace(/\r\n/g, "\n").split("\n")
+if (baseLines.length > 0 && baseLines[baseLines.length - 1] === "") baseLines.pop()
+
+interface ParserArm {
+	readonly id: string
+	readonly transform: string
+	readonly expectReason: string
+	readonly transformLines: (l: string[]) => string[]
+}
+
+const PARSER_ARMS: readonly ParserArm[] = [
+	{
+		id: "C6-CTL-03-duplicate-row",
+		transform: "duplicate the first record line",
+		expectReason: "ORACLE_DUPLICATE_ROW",
+		transformLines: (l) => [l[0], ...l],
+	},
+	{
+		id: "C6-CTL-04-missing-row",
+		transform: "drop the C6T_CEILING record",
+		expectReason: "ORACLE_MISSING_ROW:C6T_CEILING",
+		transformLines: (l) => l.filter((x) => !x.startsWith("C6T_CEILING ")),
+	},
+	{
+		id: "C6-CTL-05-extra-row",
+		transform: "append an unregistered record",
+		expectReason: "ORACLE_ROW_COUNT",
+		transformLines: (l) => [...l, "C6T_UNREGISTERED extra"],
+	},
+	{
+		id: "C6-CTL-06-reordered-rows",
+		transform: "swap the two token records",
+		expectReason: "ORACLE_ORDER_MISMATCH",
+		transformLines: (l) => {
+			const i = l.findIndex((x) => x.startsWith("C6T_TOKEN_W425 "))
+			const j = l.findIndex((x) => x.startsWith("C6T_TOKEN_W426 "))
+			const out = [...l]
+			const a = out[i]
+			out[i] = out[j]
+			out[j] = a
+			return out
+		},
+	},
+	{
+		id: "C6-CTL-07-empty-value",
+		transform: "strip the value from the C6T_CEILING record",
+		expectReason: "ORACLE_EMPTY_VALUE:C6T_CEILING",
+		transformLines: (l) => l.map((x) => (x.startsWith("C6T_CEILING ") ? "C6T_CEILING " : x)),
+	},
+	{
+		id: "C6-CTL-08-malformed-record",
+		transform: "remove the id/value separator from a record",
+		expectReason: "ORACLE_MALFORMED_ROW",
+		transformLines: (l) =>
+			l.map((x) => (x.startsWith("C6T_CEILING ") ? x.replace("C6T_CEILING ", "C6T_CEILING") : x)),
+	},
+	{
+		id: "C6-CTL-09-zero-rows",
+		transform: "empty raw stdout",
+		expectReason: "ORACLE_ROW_COUNT",
+		transformLines: () => [],
+	},
+]
+
+for (const arm of PARSER_ARMS) {
+	const transformedRaw = `${arm.transformLines([...baseLines]).join("\n")}\n`
+	const parsed = routeMod.parseCompiledHarness(transformedRaw, base.artifactSha256)
+	const matched = parsed.failures.some((f) => f.includes(arm.expectReason))
+	const ok = matched && parsed.failures.length > 0
+	if (!ok) failed += 1
+	lines.push(
+		`control=${arm.id} transform=${JSON.stringify(arm.transform)} failures=${parsed.failures.length} expect_reason=${arm.expectReason} matched=${matched} verdict=${ok ? "PASS" : "FAIL"}`,
+	)
+}
+
 for (const l of lines) console.log(l)
-console.log(`CONTROLS executed=${ARMS.length} passed=${ARMS.length - failed} failed=${failed}`)
+console.log(
+	`CONTROLS executed=${ARMS.length + PARSER_ARMS.length} dispatcher_arms=${ARMS.length} parser_arms=${PARSER_ARMS.length} failed=${failed}`,
+)
 console.log(`ALL_PASS=${failed === 0}`)
 if (failed !== 0) process.exit(1)
