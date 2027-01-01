@@ -112,9 +112,18 @@ async function dispatch(): Promise<void> {
 
 	// ── ADMITTED: exactly ONE actual dispatch of the real qualification route.
 	const route = await import("./opd02c6.compiled-correspondence.ts")
-	const failures = [...route.runC6QualificationRoute()]
+	const result = route.runC6QualificationRoute()
+	const failures = [...result.failures]
 	line("comparator_invocations=1")
 	line("observed_dispatches=1")
+	// ROW-LEVEL producer dispatch and compared-FIELD counts, recorded SEPARATELY
+	// from the invocation-level dispatch count above.
+	line(`row_producer_dispatches=${result.additiveRows + result.baselineRows}`)
+	line(`compared_rows=${result.comparedRows}`)
+	line(`compared_fields=${result.comparedFields}`)
+	line(
+		`additive_rows=${result.additiveRows} baseline_rows=${result.baselineRows} strict_rows=${result.strictRows}`,
+	)
 	for (const f of failures) console.error(`FAILURE ${f}`)
 	const allPass = failures.length === 0
 	line(`FAILURES=${failures.length}`)

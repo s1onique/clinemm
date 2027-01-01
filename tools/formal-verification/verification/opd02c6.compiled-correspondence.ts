@@ -797,6 +797,8 @@ function conservedBaseline(): readonly string[] {
 		`BASELINE_FIELDS compared=${fieldsCompared} passed=${(t.diagnosisFieldsPassed ?? 0) + (t.detailFieldsPassed ?? 0) + (t.inputKeyFieldsPassed ?? 0)}`,
 	)
 	if (fieldsCompared !== 137) failures.push(`BASELINE_FIELDS:${fieldsCompared}!=137`)
+	c6LastBaselineRows = t.compared ?? 0
+	c6LastBaselineFields = fieldsCompared
 
 	const post = postCompareReverify(inv)
 	line(`baseline_post_compare_failures=${post.length}`)
@@ -879,6 +881,7 @@ function strictGateC6(): readonly string[] {
 	line(
 		`strict_required=${required} observed=${observed} refused=${refused} substituted=${substituted}`,
 	)
+	c6LastStrictRows = observed
 	for (const r of refusals) line(`strict_refusal=${r}`)
 	for (const s of substitutions) line(`incumbent_substitution=${s}`)
 	if (required !== 19) failures.push(`STRICT_REQUIRED:${required}!=19`)
@@ -901,6 +904,7 @@ function qualificationRouteFailures(): readonly string[] {
 
 	// 2. The bound additive rows: compiled expected vs REAL observation.
 	const rows = c6AdditiveGate(exp)
+	c6LastAdditiveRows = rows.length
 	line("# stage=C6-additive-required-rows")
 	let bound = 0
 	let passed = 0
@@ -938,8 +942,32 @@ function qualificationRouteFailures(): readonly string[] {
  * This module's own `main()` is a diagnostic convenience and is NOT the
  * qualifying entrypoint: qualification goes through the dispatcher.
  */
-export function runC6QualificationRoute(): readonly string[] {
-	return qualificationRouteFailures()
+export interface C6RouteCounts {
+	readonly failures: readonly string[]
+	readonly comparedRows: number
+	readonly comparedFields: number
+	readonly additiveRows: number
+	readonly baselineRows: number
+	readonly strictRows: number
+}
+
+/** Counters observed by the route itself, reported SEPARATELY from the
+ * invocation-level dispatch count the dispatcher prints. */
+let c6LastAdditiveRows = 0
+let c6LastBaselineRows = 0
+let c6LastBaselineFields = 0
+let c6LastStrictRows = 0
+
+export function runC6QualificationRoute(): C6RouteCounts {
+	const failures = qualificationRouteFailures()
+	return {
+		failures,
+		comparedRows: c6LastAdditiveRows + c6LastBaselineRows + c6LastStrictRows,
+		comparedFields: c6LastAdditiveRows + c6LastBaselineFields + c6LastStrictRows,
+		additiveRows: c6LastAdditiveRows,
+		baselineRows: c6LastBaselineRows,
+		strictRows: c6LastStrictRows,
+	}
 }
 
 function main(): void {
