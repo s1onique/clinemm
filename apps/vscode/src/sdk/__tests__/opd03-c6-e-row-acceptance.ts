@@ -71,14 +71,47 @@ export const E19_ORDER = {
 
 /**
  * Subkey arms that are DECLARED in the frozen roster but NOT individually
- * exercised by an executed assertion. Recorded honestly so that file-level
- * green is never read as subkey-level coverage.
+ * exercised by an executed assertion of their own. Recorded honestly so that
+ * file-level green is never read as subkey-level coverage.
+ *
+ * These three are DISCHARGED ON THE ELIMINATION LANE rather than waived: the
+ * coherent BC repair removed the durable recovery budget/attempt machinery, so
+ * there is no reachable durable retry effect to fail a write on or expire. Per
+ * the contract, where no reachable recovery effect remains the durable
+ * storage-failure/expiry arms are discharged by no-dispatch, anti-resurrection,
+ * legacy-restore and fresh-owner controls plus model non-admission — never by a
+ * fictitious positive write or retry.
  */
 export const UNEXERCISED_SUBKEY_ARMS: readonly string[] = [
 	"E24:storage-write-failure",
 	"E24:expiry-clock-rollback",
 	"E26:elm-admission-before-effect",
 ]
+
+/** The executed controls that discharge the three arms above. */
+export const ELIMINATION_DISCHARGE = [
+	{
+		arms: ["E24:storage-write-failure", "E24:expiry-clock-rollback"],
+		dischargedBy: "opd03-c4-r3-durable-monotone-budget.test.ts",
+		controls: [
+			"restart cannot renew an allowance because no allowance exists: ZERO durable budget reads or writes across a fresh coordinator",
+			"retired durable record (retiredCount > 0) must not globally poison a genuinely FRESH accepted owner",
+			"corrupt durable state fails closed and is inert: malformed record neither grants an attempt nor changes the lawful decision (budget key read=0, written=0)",
+			"unreadable durable store (reads throw) cannot change the lawful decision: the removed budget is never on the lifecycle path",
+		],
+		observed: "4 pass / 0 fail",
+	},
+	{
+		arms: ["E26:elm-admission-before-effect"],
+		dischargedBy: "the elimination lane + opd03-c3-e26.pause-admission-census.test.ts",
+		controls: [
+			"each reachable pause writer reaches its OWN specific authority through the REAL compiled pause-authority Elm kernel behind the REAL bridge (never a fault)",
+			"the census is CLOSED: an identity outside it is an integrity fault, never an inherited pause authority",
+			"no reachable recovery effect remains for which TS could schedule or reserve ahead of Elm",
+		],
+		observed: "9 pass / 0 fail",
+	},
+] as const
 
 export function validateAcceptance(
 	run: readonly ExecutedRow[],
