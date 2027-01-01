@@ -1,0 +1,12 @@
+.factory/evidence/ACT-CLINEMM-ALM-05-C6-RECEIVING-PROVENANCE-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01/w3/mutants/M12.dfy(384,0): Error: a postcondition could not be proved on this return path
+    |
+384 | {
+    | ^
+
+.factory/evidence/ACT-CLINEMM-ALM-05-C6-RECEIVING-PROVENANCE-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01/w3/mutants/M12.dfy(383,10): Related location: this is the postcondition that could not be proved
+    |
+383 |   ensures !ObjectiveDelivered(true, false)
+    |           ^
+
+
+Dafny program verifier finished with 32 verified, 1 error

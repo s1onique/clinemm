@@ -1,0 +1,22 @@
+.factory/evidence/ACT-CLINEMM-ALM-05-C6-RECEIVING-PROVENANCE-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01/w3/mutants/M05.dfy(257,0): Error: a postcondition could not be proved on this return path
+    |
+257 | {
+    | ^
+
+.factory/evidence/ACT-CLINEMM-ALM-05-C6-RECEIVING-PROVENANCE-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01/w3/mutants/M05.dfy(255,21): Related location: this is the postcondition that could not be proved
+    |
+255 |   ensures c.dispatch == NotStarted
+    |                      ^^
+
+.factory/evidence/ACT-CLINEMM-ALM-05-C6-RECEIVING-PROVENANCE-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01/w3/mutants/M05.dfy(264,0): Error: a postcondition could not be proved on this return path
+    |
+264 | {
+    | ^
+
+.factory/evidence/ACT-CLINEMM-ALM-05-C6-RECEIVING-PROVENANCE-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01/w3/mutants/M05.dfy(263,10): Related location: this is the postcondition that could not be proved
+    |
+263 |   ensures !NoStartClaimAdmissible(c)
+    |           ^
+
+
+Dafny program verifier finished with 31 verified, 2 errors
