@@ -193,6 +193,16 @@ export const CTX01C2_COMPOSED_SOURCE_INPUTS: readonly Ctx01c2SourceInputSpec[] =
 		path: "tools/formal-verification/verification/ctx01c1.correspondence.ts",
 		role: "executable:incumbent-correspondence",
 	},
+	// ACT-CLINEMM-CTX-01-C10 (R01): the AUTHORITATIVE C1 successor comparator
+	// (lifecycle-authorized fixture, same 95 registered rows) that BOTH the
+	// native CORRESPONDENCE_WITNESS phase and the C1 model mutation campaign
+	// execute. It was previously referenced by import only, so its bytes were
+	// not bound by the closure fingerprint. The frozen historical runner above is
+	// CONSERVED in place (never removed, never re-pointed).
+	{
+		path: "tools/formal-verification/verification/ctx01c5.correspondence.ts",
+		role: "executable:authoritative-c1-successor-correspondence",
+	},
 	{
 		path: "tools/formal-verification/verification/ctx01c1.mutation-campaign.ts",
 		role: "executable:renewal-model-mutation-campaign",
@@ -736,11 +746,21 @@ export function ctx01c2CorrespondenceWitnessPhase(
 	// EXPLICITLY, exactly as the oracle GENERATION phase already does, so the C1
 	// renewal does not depend on the caller's ambient NODE_PATH either.
 	const c1OracleJs = join(outRoot, "ctx01oracle.js");
+	// ACT-CLINEMM-CTX-01-C10 (R01): the C1 witness route is the SAME canonical
+	// successor comparator the C1 model mutant campaign uses
+	// (`ctx01c5.correspondence.ts`). MEASURED on the admitted subject, the
+	// FROZEN historical runner exits 1 with compared=95 mismatches=57 because its
+	// trace drivers record observations with no owner-side admission (the actual
+	// C2 authority requires `authorizeContextAccountingScope`), while the
+	// successor — which conserves the identical 95 registered rows and the same
+	// production functions — reports compared=95 mismatches=0 through exactly
+	// the four predeclared, premise-proved mapped cells. The frozen runner is
+	// retained BYTE-IDENTICAL and stays in the closure as the historical artifact.
 	const run1 = existsSync(c1OracleJs)
 		? spawnSync(
 				process.execPath,
 				[
-					"tools/formal-verification/verification/ctx01c1.correspondence.ts",
+					"tools/formal-verification/verification/ctx01c5.correspondence.ts",
 					c1OracleJs,
 				],
 				{

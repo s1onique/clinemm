@@ -24,7 +24,15 @@ import { join } from "node:path";
 const ROOT = "tools/formal-verification";
 const MODEL = `${ROOT}/verification/ctx01c1.context-accounting.dfy`;
 const HARNESS = `${ROOT}/verification/ctx01c1.correspondence-harness.dfy`;
-const RUNNER = `${ROOT}/verification/ctx01c1.correspondence.ts`;
+// ACT-CLINEMM-CTX-01-C10 (R01/R02): the SAME canonical C1 successor comparator
+// the native CORRESPONDENCE_WITNESS phase uses. The FROZEN historical runner
+// (`ctx01c1.correspondence.ts`) is unchanged and stays in the closure, but it
+// reports compared=95 mismatches=57 on the admitted subject (its trace drivers
+// record observations with no owner-side admission), so a "mismatch" measured
+// against it does NOT establish a mutant-caused difference. Differential credit
+// therefore requires the successor comparator AND (see the causal guard) a GREEN
+// unmutated executable baseline measured with this same comparator.
+const RUNNER = `${ROOT}/verification/ctx01c5.correspondence.ts`;
 const DISPOSABLE = `${ROOT}/.ctx01mutants`;
 
 interface Edit {

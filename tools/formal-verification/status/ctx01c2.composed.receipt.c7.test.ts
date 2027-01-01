@@ -126,8 +126,9 @@ describe("CTX01-C7 Q01 — closure binds the segment authorities", () => {
 	});
 
 	it("Q01-RED/C — the original 26 roster paths are conserved in the fresh roster", () => {
-		// 26 original + exactly the two segment authorities.
-		expect(CTX01C2_ROSTER_PATHS.length).toBe(28);
+		// 26 original + the two segment authorities (C7 Q01) + the authoritative
+		// C1 successor comparator bound by ACT-CLINEMM-CTX-01-C10 (R01).
+		expect(CTX01C2_ROSTER_PATHS.length).toBe(29);
 		expect(CTX01C2_ROSTER_PATHS).toContain(
 			"tools/formal-verification/verification/ctx01c2.composed.campaign.ts",
 		);
@@ -135,6 +136,14 @@ describe("CTX01-C7 Q01 — closure binds the segment authorities", () => {
 			"tools/formal-verification/verification/ctx01c1.production-mutants.ts",
 		);
 		expect(CTX01C2_ROSTER_PATHS).toContain("apps/vscode/src/sdk/sdk-session-event-coordinator.ts");
+		// The frozen historical C1 runner is NEVER removed: it stays bound.
+		expect(CTX01C2_ROSTER_PATHS).toContain(
+			"tools/formal-verification/verification/ctx01c1.correspondence.ts",
+		);
+		// The authoritative successor comparator is now bound too.
+		expect(CTX01C2_ROSTER_PATHS).toContain(
+			"tools/formal-verification/verification/ctx01c5.correspondence.ts",
+		);
 	});
 });
 

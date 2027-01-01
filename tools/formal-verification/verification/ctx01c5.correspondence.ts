@@ -329,7 +329,7 @@ function driveArithmetic(name: string, value: number, capacity: number): string 
  * same step grammar); the ONLY delta is the owner-side authorization performed
  * by the drivers above.
  */
-function productionRows(): Map<string, string[]> {
+export function productionRows(): Map<string, string[]> {
 	const out = new Map<string, string[]>();
 	const put = (name: string, rows: string[]): void => {
 		out.set(name, rows);
@@ -559,13 +559,13 @@ function productionRows(): Map<string, string[]> {
 // rejected on its own identity; the oracle is never trusted blindly.
 // ---------------------------------------------------------------------------
 
-interface OracleGateResult {
+export interface OracleGateResult {
 	readonly ok: boolean;
 	readonly reasons: string[];
 	readonly rows: string[];
 }
 
-function oracleGate(input: { readonly status: number | null; readonly out: string }): OracleGateResult {
+export function oracleGate(input: { readonly status: number | null; readonly out: string }): OracleGateResult {
 	const reasons: string[] = [];
 	if (input.status !== 0) reasons.push(`oracle exit status ${String(input.status)}`);
 	const lines = input.out
@@ -617,7 +617,7 @@ function oracleGate(input: { readonly status: number | null; readonly out: strin
 // predicate and nothing else.
 // ---------------------------------------------------------------------------
 
-interface ResidualPremise {
+export interface ResidualPremise {
 	readonly id: string;
 	readonly productionPredicate: string;
 	readonly proved: boolean;
@@ -635,7 +635,7 @@ function snapshotOf(session: string, fixtures: readonly Fixture[]): ClineContext
 }
 
 /** Prove each residual premise by holding everything fixed but its predicate. */
-function proveResidualPremises(): Map<string, ResidualPremise> {
+export function proveResidualPremises(): Map<string, ResidualPremise> {
 	const out = new Map<string, ResidualPremise>();
 	const put = (p: ResidualPremise): void => {
 		out.set(p.id, p);
@@ -694,21 +694,32 @@ function proveResidualPremises(): Map<string, ResidualPremise> {
  * PROVED before the difference is accepted. Nothing else is permitted: any
  * other differing field or any unproved premise remains a hard mismatch.
  */
-interface SuccessorExpectation {
+export interface SuccessorExpectation {
 	readonly caseKey: string;
 	readonly rowIndex: number;
 	readonly fieldIndex: number;
 	readonly fieldName: string;
+	/**
+	 * ACT-CLINEMM-CTX-01-C10 (R01/§1.2): the FROZEN C1 oracle value this exact
+	 * cell actually holds on the unchanged model+harness. A mapping describes a
+	 * known, predeclared DIVERGENCE between two MEASURED values; it is never a
+	 * licence to accept an ARBITRARY oracle value at that coordinate. Without
+	 * this binding a mutant oracle could change its own cell and still be
+	 * reported as "mapped", which is over-acceptance (reproduced against the
+	 * altered Q06#0 field[6] fixture: oracle=partial was accepted).
+	 */
+	readonly frozenOracleValue: string;
 	readonly successorValue: string;
 	readonly premise: string;
 }
 
-const RESIDUAL_SUCCESSOR_EXPECTATIONS: readonly SuccessorExpectation[] = [
+export const RESIDUAL_SUCCESSOR_EXPECTATIONS: readonly SuccessorExpectation[] = [
 	{
 		caseKey: "Q06",
 		rowIndex: 0,
 		fieldIndex: 6,
 		fieldName: "reportedInputPresent",
+		frozenOracleValue: "true",
 		successorValue: "false",
 		premise: "R06-overflow",
 	},
@@ -717,6 +728,7 @@ const RESIDUAL_SUCCESSOR_EXPECTATIONS: readonly SuccessorExpectation[] = [
 		rowIndex: 0,
 		fieldIndex: 6,
 		fieldName: "reportedInputPresent",
+		frozenOracleValue: "true",
 		successorValue: "false",
 		premise: "R06-overflow",
 	},
@@ -725,6 +737,7 @@ const RESIDUAL_SUCCESSOR_EXPECTATIONS: readonly SuccessorExpectation[] = [
 		rowIndex: 2,
 		fieldIndex: 6,
 		fieldName: "reportedInputPresent",
+		frozenOracleValue: "true",
 		successorValue: "false",
 		premise: "R04-contested",
 	},
@@ -733,6 +746,7 @@ const RESIDUAL_SUCCESSOR_EXPECTATIONS: readonly SuccessorExpectation[] = [
 		rowIndex: 1,
 		fieldIndex: 2,
 		fieldName: "coverage",
+		frozenOracleValue: "complete",
 		successorValue: "partial",
 		premise: "C2-D03-unidentified",
 	},
@@ -746,7 +760,22 @@ interface Verdict {
 	readonly successorMapped: string[];
 }
 
-function compareRows(oracleText: string, premises: Map<string, ResidualPremise>): Verdict {
+export function compareRows(
+	oracleText: string,
+	premises: Map<string, ResidualPremise>,
+	/**
+	 * ACT-CLINEMM-CTX-01-C10 (R01): the production row snapshot to compare
+	 * against. Defaults to a FRESH single drive of the real production
+	 * accumulator (the incumbent behaviour, unchanged). The parameter exists so
+	 * a control can drive production EXACTLY ONCE and then exercise the real
+	 * comparator repeatedly: the production accumulator is not idempotent
+	 * in-process (measured: a second `productionRows()` drive in the same
+	 * process returns 39 differing rows), so a control that re-drove production
+	 * per case would be testing a perturbed subject rather than the registered
+	 * 95-row relation.
+	 */
+	prodRows: Map<string, string[]> = productionRows(),
+): Verdict {
 	const oracleByName = new Map<string, string[]>();
 	for (const line of oracleText.split("\n").map((l) => l.trimEnd()).filter((l) => l.length > 0)) {
 		const name = line.split("|")[0] ?? "";
@@ -754,7 +783,6 @@ function compareRows(oracleText: string, premises: Map<string, ResidualPremise>)
 		if (arr) arr.push(line);
 		else oracleByName.set(name, [line]);
 	}
-	const prodRows = productionRows();
 	const mismatches: string[] = [];
 	const reasons: string[] = [];
 	const successorMapped: string[] = [];
@@ -784,7 +812,12 @@ function compareRows(oracleText: string, premises: Map<string, ResidualPremise>)
 							(e) => e.caseKey === key && e.rowIndex === i && e.fieldIndex === f,
 						);
 						const premise = exp === undefined ? undefined : premises.get(exp.premise);
-						if (exp !== undefined && exp.successorValue === pF[f] && premise?.proved === true) {
+						if (
+							exp !== undefined &&
+							exp.frozenOracleValue === oF[f] &&
+							exp.successorValue === pF[f] &&
+							premise?.proved === true
+						) {
 							successorMapped.push(
 								`${key}#${i} field[${f}]=${exp.fieldName}: oracle=${oF[f]} -> successor=${pF[f]} (premise ${exp.premise})`,
 							);

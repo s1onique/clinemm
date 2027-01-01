@@ -45,12 +45,14 @@ const INCUMBENT_ACCEPTANCE_ID =
 	"ACC-CTX01C2-BOUNDED-CONTEXT-ACCOUNTING-28d4bfaf1958";
 
 /**
- * The EXACT two inputs the historical C2 closure did NOT record. They are the
- * segment authorities added to the CTX closure by ACT-CLINEMM-CTX-01-C7 (Q01).
+ * The EXACT inputs the historical C2 closure did NOT record: the two segment
+ * authorities added to the CTX closure by ACT-CLINEMM-CTX-01-C7 (Q01) plus the
+ * authoritative C1 successor comparator bound by ACT-CLINEMM-CTX-01-C10 (R01).
  */
 const HISTORICAL_UNRECORDED = [
 	"tools/formal-verification/verification/ctx01c5.model-segments.ts",
 	"tools/formal-verification/verification/ctx01c6.segment-writer.ts",
+	"tools/formal-verification/verification/ctx01c5.correspondence.ts",
 ] as const;
 
 const ENV_OK: EnvironmentPreflight = {
@@ -103,7 +105,19 @@ test("S01-RED-02 the exact typed refusal is MEASURED: selection REFUSED with exa
 	).toBe(true);
 	// The measured applicability reason set is exactly the set the bounded
 	// admission predicate must understand (recorded for the GREEN control).
-	expect(HISTORICAL_UNRECORDED.length).toBe(2);
+	// TWO segment authorities (C7 Q01) + the authoritative C1 successor comparator
+	// bound by ACT-CLINEMM-CTX-01-C10 (R01).
+	expect(HISTORICAL_UNRECORDED.length).toBe(3);
+	// The successor comparator is named by the authority as a THIRD unrecorded
+	// required input — never a substituted or broadened allowlist.
+	expect(
+		applicabilityReasons.some(
+			(r) => r.startsWith("LEGACY_UNRECORDED_REQUIRED_INPUTS:") &&
+				r.includes("ctx01c5.correspondence.ts") &&
+				r.includes("ctx01c5.model-segments.ts") &&
+				r.includes("ctx01c6.segment-writer.ts"),
+		),
+	).toBe(true);
 });
 
 test("S01-GREEN the canonical planner admits EXACTLY the fresh CTX acquisition while the baseline stays UNKNOWN/REFUSED", () => {

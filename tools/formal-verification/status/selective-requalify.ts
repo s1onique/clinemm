@@ -1812,19 +1812,24 @@ const CTX01C2_COMPOSED_FRESH_CANDIDATE_CODES = new Set([
 ]);
 
 /**
- * ACT-CLINEMM-CTX-01-C9 (S01) — the EXACT two whole-file inputs the historical C2
+ * ACT-CLINEMM-CTX-01-C9 (S01) — the EXACT whole-file inputs the historical C2
  * closure did NOT record and the current CTX closure requires.
  *
  * MEASURED, never guessed: on the admitted committed subject the authoritative
- * applicability diagnostics name precisely this pair, both as the two
+ * applicability diagnostics name precisely this set, both as the
  * `CTX01C2_SOURCE_INPUT_REQUIRED_MISSING` details and as the single
- * `LEGACY_UNRECORDED_REQUIRED_INPUTS` detail. They are the segment authorities
- * added to the CTX closure by ACT-CLINEMM-CTX-01-C7 (Q01).
+ * `LEGACY_UNRECORDED_REQUIRED_INPUTS` detail. The first two are the segment
+ * authorities added to the CTX closure by ACT-CLINEMM-CTX-01-C7 (Q01); the third
+ * is the AUTHORITATIVE C1 successor comparator bound by ACT-CLINEMM-CTX-01-C10
+ * (R01) so the native witness route and the C1 model mutation campaign share ONE
+ * canonical comparator.
  *
- * A THIRD unrecorded input, or any other missing/changed required input, is NOT
- * admissible and is refused below.
+ * Any OTHER unrecorded input, or any missing/changed required input, is NOT
+ * admissible and is refused below. This is an exact measured SET, never a
+ * global allowlist: the historical recorded fingerprint is never rewritten.
  */
 const CTX01C2_HISTORICAL_UNRECORDED_REQUIRED: readonly string[] = [
+	"tools/formal-verification/verification/ctx01c5.correspondence.ts",
 	"tools/formal-verification/verification/ctx01c5.model-segments.ts",
 	"tools/formal-verification/verification/ctx01c6.segment-writer.ts",
 ];
