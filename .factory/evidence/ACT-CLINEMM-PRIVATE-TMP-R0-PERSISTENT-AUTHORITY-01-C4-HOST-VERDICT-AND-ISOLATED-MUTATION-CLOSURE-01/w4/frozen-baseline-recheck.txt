@@ -1,0 +1,16 @@
+--- frozen baseline recheck ---
+  apps/vscode/src/core/storage/StateManager.ts: OK
+  apps/vscode/src/shared/storage/ClineFileStorage.ts: OK
+  apps/vscode/src/shared/storage/temporaryExternalPathAuthorities.ts: OK
+  apps/vscode/src/core/controller/state/updateSettings.ts: OK
+  apps/vscode/src/core/controller/state/updateSettingsCli.ts: OK
+  apps/vscode/src/sdk/SdkController.ts: OK
+  apps/vscode/src/sdk/vscode-session-host.ts: OK
+  tools/formal-verification/verification/rp18.persistent-private-tmp-projection.dfy: OK
+  tools/formal-verification/verification/aa01c3c4.production-mutants.roster.ts: OK
+  tools/formal-verification/verification/aa01c3c4.production-mutants.ts: OK
+  tools/formal-verification/verification/aa01c3c4.correspondence.ts: OK
+  tools/formal-verification/gate/kernels.ts: OK
+  tools/formal-verification/gate/vtk-qualify.ts: OK
+  tools/formal-verification/status/selective-requalify.ts: OK
+BASELINE_CHECK_EXIT=0

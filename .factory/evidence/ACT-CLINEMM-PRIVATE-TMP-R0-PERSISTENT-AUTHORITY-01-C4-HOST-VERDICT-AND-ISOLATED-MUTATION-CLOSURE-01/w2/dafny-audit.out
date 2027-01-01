@@ -1,0 +1,11 @@
+cwd=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+dafny=/run/current-system/sw/bin/dafny
+4.11.0
+z3=/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3
+Z3 version 4.16.0 - 64 bit
+model=29db4bb92f881901123bc526ebfe099d0c2f27e49d6f4823e112560b45944e01  tools/formal-verification/verification/rp18.persistent-private-tmp-projection.dfy
+--- dafny audit ---
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+AUDIT_EXIT=0
