@@ -1,0 +1,183 @@
+{
+  "roster": "tools/formal-verification/verification/twl-tl01.e-roster.json",
+  "oracle": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/ORACLE_CORRESPONDENCE/oracle-rows.txt",
+  "producer": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/ORACLE_CORRESPONDENCE/producer-rows.txt",
+  "families": 18,
+  "modeledKeys": 19,
+  "modeledResolved": 19,
+  "subkeyFile": "tools/formal-verification/verification/twl-tl01.e-subkeys.json",
+  "runnerReceipt": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/CONNECTED_TESTS/corpus.json",
+  "runnerReceiptSha256": "121947178e7da8e10e9a02764424f7a52f1ea4cc06138db5f0a66cf01431b133",
+  "subkeys": 35,
+  "subkeysBound": 35,
+  "oracleDenominator": 288,
+  "producerDenominator": 150,
+  "controlsRequired": 17,
+  "controlsRejected": 17,
+  "familyResults": [
+    {
+      "id": "E01",
+      "modeledKeys": 1,
+      "connectedWitnesses": 1,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E02",
+      "modeledKeys": 1,
+      "connectedWitnesses": 2,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E03",
+      "modeledKeys": 1,
+      "connectedWitnesses": 1,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E04",
+      "modeledKeys": 1,
+      "connectedWitnesses": 1,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E05",
+      "modeledKeys": 1,
+      "connectedWitnesses": 2,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E06",
+      "modeledKeys": 1,
+      "connectedWitnesses": 1,
+      "subkeys": 1,
+      "subkeysBound": 1,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E07",
+      "modeledKeys": 1,
+      "connectedWitnesses": 2,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E08",
+      "modeledKeys": 0,
+      "connectedWitnesses": 2,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E09",
+      "modeledKeys": 2,
+      "connectedWitnesses": 1,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E10",
+      "modeledKeys": 4,
+      "connectedWitnesses": 1,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E11",
+      "modeledKeys": 1,
+      "connectedWitnesses": 1,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E12",
+      "modeledKeys": 1,
+      "connectedWitnesses": 2,
+      "subkeys": 1,
+      "subkeysBound": 1,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E13",
+      "modeledKeys": 0,
+      "connectedWitnesses": 1,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E14",
+      "modeledKeys": 2,
+      "connectedWitnesses": 1,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E15",
+      "modeledKeys": 1,
+      "connectedWitnesses": 2,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E16",
+      "modeledKeys": 0,
+      "connectedWitnesses": 2,
+      "subkeys": 3,
+      "subkeysBound": 3,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E17",
+      "modeledKeys": 0,
+      "connectedWitnesses": 2,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E18",
+      "modeledKeys": 1,
+      "connectedWitnesses": 1,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    }
+  ],
+  "failures": [],
+  "ok": true
+}

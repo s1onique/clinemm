@@ -1,0 +1,828 @@
+{
+  "schema": "TWL_TL01_COMPOSED_QUALIFICATION_RECEIPT",
+  "schemaVersion": "1.0.0",
+  "act": "ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01",
+  "campaignDefinitionAct": "ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01",
+  "executionOwnerAct": "ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01",
+  "subject": {
+    "id": "twl-tl01.terminal-liveness-and-qualification-admission",
+    "scope": "TWL_TL01_COMPOSED_SOURCE_QUALIFICATION"
+  },
+  "acceptedCurrentClaimed": false,
+  "evidenceLabel": "SYNTHETIC_REAL",
+  "productionRuntimeDelta": "NONE",
+  "invocation": {
+    "id": "campaign",
+    "runner": "tools/formal-verification/verification/twl-tl01.composed.campaign.ts",
+    "argv": [
+      "--ref",
+      "b0115e7f44e9f4abe5491c3c476e86692e220966",
+      "--out-dir",
+      ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign"
+    ],
+    "cwd": ".",
+    "startedAt": "2027-01-01T08:38:12.393Z",
+    "finishedAt": "2027-01-01T08:41:30.053Z",
+    "durationMs": 197660,
+    "executionCount": 13
+  },
+  "qualifyingSubject": {
+    "requestedRef": "b0115e7f44e9f4abe5491c3c476e86692e220966",
+    "head": "b0115e7f44e9f4abe5491c3c476e86692e220966",
+    "tree": "4dd37b578b1b0106480716a0840a5f745323a75d",
+    "branch": "main",
+    "headAfter": "b0115e7f44e9f4abe5491c3c476e86692e220966",
+    "treeAfter": "4dd37b578b1b0106480716a0840a5f745323a75d",
+    "worktreeCleanBefore": true,
+    "worktreeCleanAfter": true,
+    "unexpectedEntries": []
+  },
+  "toolchain": {
+    "dafny": {
+      "name": "dafny",
+      "version": "4.11.0",
+      "path": "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+      "realPath": "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/Dafny"
+    },
+    "z3": {
+      "name": "z3",
+      "version": "Z3 version 4.16.0 - 64 bit",
+      "path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+      "realPath": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3"
+    },
+    "node": {
+      "name": "node",
+      "version": "v22.22.3",
+      "path": "/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node",
+      "realPath": "/nix/store/kxh0486km1qyc5xs63y0ps8d30psp7pg-nodejs-slim-22.22.3/bin/node"
+    },
+    "bun": {
+      "name": "bun",
+      "version": "1.4.4",
+      "path": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "realPath": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun"
+    },
+    "bunRuntimeVersion": "1.4.4",
+    "flakeLockSha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+  },
+  "sourceInputs": {
+    "before": [
+      {
+        "path": "tools/formal-verification/verification/twl-tl01.terminal-liveness-and-qualification-admission.dfy",
+        "role": "formal-model",
+        "sha256": "81ea122a336713df663d92370360f7f759562b5f59a5e609efc42ab439183534"
+      },
+      {
+        "path": "tools/formal-verification/verification/twl-tl01.oracle-harness.dfy",
+        "role": "formal-oracle-harness",
+        "sha256": "67d0d43b4a980fdfabb81fca4f88cc9e96c100f19b05cf809fe75f3801b29763"
+      },
+      {
+        "path": "tools/formal-verification/verification/twl-tl01.oracle-harness.js",
+        "role": "compiled-oracle-artifact",
+        "sha256": "0fbc35dc5bc0e5e82479d51beb432d6e85347bf5835d66bd5a55112f517698ab"
+      },
+      {
+        "path": "tools/formal-verification/verification/twl-tl01.oracle-rows.txt",
+        "role": "oracle-rows",
+        "sha256": "3beacaf9b43d06b0da023612f1e31503c0b5b8c979b6589744566cb933e3d77a"
+      },
+      {
+        "path": "tools/formal-verification/verification/twl-tl01.producer-rows.txt",
+        "role": "producer-rows",
+        "sha256": "7f108f0da0e01e769a0bbd90730df295e4abde761a9c779f69e94b8505a54228"
+      },
+      {
+        "path": "tools/formal-verification/verification/twl-tl01.correspondence-receipt.json",
+        "role": "correspondence-receipt",
+        "sha256": "4f8fc8204ed6d9e9b9f9df8d41658a5ae32a61374aede7f2170a5a0e24692faf"
+      },
+      {
+        "path": "tools/formal-verification/verification/twl-tl01.audit.mjs",
+        "role": "formal-audit",
+        "sha256": "1d2cdfe0bb5e52ae0a021e20667d56aaf64ab68afc7043596ac1ad6c6ba12d1b"
+      },
+      {
+        "path": "tools/formal-verification/verification/twl-tl01.mutants.mjs",
+        "role": "mutation-runner",
+        "sha256": "40697d76d9e2c82c4d3dd594632ca4e8b26ea2c2e302806ef47a64c66a182bef"
+      },
+      {
+        "path": "tools/formal-verification/verification/twl-tl01.correspondence-check.ts",
+        "role": "correspondence-comparator",
+        "sha256": "49db1e41912a06ac9348d4efda36bc86f9eeaba900dc7df919db13f745af461d"
+      },
+      {
+        "path": "tools/formal-verification/verification/twl-tl01.composed.campaign.ts",
+        "role": "campaign-runner",
+        "sha256": "0f65fde6901966b497d98335bc1d42ca31fd029142b06ec043878b630b959f68"
+      },
+      {
+        "path": "tools/formal-verification/status/twl-tl01.composed.receipt.ts",
+        "role": "receipt-validator",
+        "sha256": "2911bf11d2f56022f946bb9c2737421106f593a0f1f83a3c58bdaaebeefe8819"
+      },
+      {
+        "path": "tools/formal-verification/status/composed-proof-family.ts",
+        "role": "status-family-dispatch",
+        "sha256": "cff77a233c7ff635de20a5d3c66fca79bb9ca20804c38f607cb284f046640bd7"
+      },
+      {
+        "path": "tools/formal-verification/status/registrations.ts",
+        "role": "status-registration",
+        "sha256": "2c53d62d00f56abac2b24b42f1f889dacb476c5f2f955f8f9449a1f1ea6f4502"
+      },
+      {
+        "path": "tools/formal-verification/status/selective-requalify.ts",
+        "role": "status-selector",
+        "sha256": "5c947b8e63e7d60b43eeffbd587473f3d4bff68aff3fb7906861dafdf1b0bf36"
+      },
+      {
+        "path": "tools/formal-verification/status/freshness-status.ts",
+        "role": "status-authority",
+        "sha256": "d895a263ebcabfd08da4db2436103087bc2f27196e3c71b1047eb23f49379b4f"
+      },
+      {
+        "path": "tools/formal-verification/flake.lock",
+        "role": "lockfile",
+        "sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+      },
+      {
+        "path": "tools/formal-verification/flake.nix",
+        "role": "pinned-environment",
+        "sha256": "45dc9b93ea5c1a9abcadb8c9fe4a9ed8d1c6812c495e5329906d61955c65505b"
+      },
+      {
+        "path": "tools/formal-verification/package.json",
+        "role": "formal-manifest",
+        "sha256": "bc4941ed93b4556f8a255c25e9116ca00c9290b6888ce1a29fab1063c5776df6"
+      },
+      {
+        "path": "apps/vscode/src/sdk/task-work-ledger/session-host.ts",
+        "role": "production-seam:session-host",
+        "sha256": "baf4e703ff6e19dab863ce0e6f5325db9e235cc6c64afd19798640bbd27f62bd"
+      },
+      {
+        "path": "apps/vscode/src/sdk/task-work-ledger/completion-hold-dead-end.ts",
+        "role": "production-seam:completion-hold-dead-end",
+        "sha256": "3bafe13c7d0ad1cfa274e19a8b4d0a3d47bbe3b300bafa45fe7f7e4c8df4ce4d"
+      },
+      {
+        "path": "apps/vscode/src/sdk/task-work-ledger/coordinator.ts",
+        "role": "production-seam:coordinator",
+        "sha256": "41df9c1553e51f5b583b28ac4789535e8cc22c4a139271332b5b01f90d42371f"
+      },
+      {
+        "path": "apps/vscode/elm/task-work-ledger/src/Transition.elm",
+        "role": "production-model:elm-transition",
+        "sha256": "97299c1cfa45ad1557ae2fc8afbf0a2955728db88ddfe3504dd5f5a497485e87"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts",
+        "role": "connected-test:liveness",
+        "sha256": "43b5c070c9b0da1fe988011a84fad8ed0a888194bc9472901bf0cf9507ca5191"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts",
+        "role": "producer-collector",
+        "sha256": "38bf0fab23bc01083abf63290e8f0157c4dc4e1b78b8484bdff2bbad5a47f6bc"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.local-qualification-connected-recovery01.lqra01.w2.test.ts",
+        "role": "connected-test:recovery",
+        "sha256": "8afb7845d161f7001a64ec03374d1f1dfc27823540c021f0b9cc0247a030fd56"
+      }
+    ],
+    "after": [
+      {
+        "path": "tools/formal-verification/verification/twl-tl01.terminal-liveness-and-qualification-admission.dfy",
+        "role": "formal-model",
+        "sha256": "81ea122a336713df663d92370360f7f759562b5f59a5e609efc42ab439183534"
+      },
+      {
+        "path": "tools/formal-verification/verification/twl-tl01.oracle-harness.dfy",
+        "role": "formal-oracle-harness",
+        "sha256": "67d0d43b4a980fdfabb81fca4f88cc9e96c100f19b05cf809fe75f3801b29763"
+      },
+      {
+        "path": "tools/formal-verification/verification/twl-tl01.oracle-harness.js",
+        "role": "compiled-oracle-artifact",
+        "sha256": "0fbc35dc5bc0e5e82479d51beb432d6e85347bf5835d66bd5a55112f517698ab"
+      },
+      {
+        "path": "tools/formal-verification/verification/twl-tl01.oracle-rows.txt",
+        "role": "oracle-rows",
+        "sha256": "3beacaf9b43d06b0da023612f1e31503c0b5b8c979b6589744566cb933e3d77a"
+      },
+      {
+        "path": "tools/formal-verification/verification/twl-tl01.producer-rows.txt",
+        "role": "producer-rows",
+        "sha256": "7f108f0da0e01e769a0bbd90730df295e4abde761a9c779f69e94b8505a54228"
+      },
+      {
+        "path": "tools/formal-verification/verification/twl-tl01.correspondence-receipt.json",
+        "role": "correspondence-receipt",
+        "sha256": "4f8fc8204ed6d9e9b9f9df8d41658a5ae32a61374aede7f2170a5a0e24692faf"
+      },
+      {
+        "path": "tools/formal-verification/verification/twl-tl01.audit.mjs",
+        "role": "formal-audit",
+        "sha256": "1d2cdfe0bb5e52ae0a021e20667d56aaf64ab68afc7043596ac1ad6c6ba12d1b"
+      },
+      {
+        "path": "tools/formal-verification/verification/twl-tl01.mutants.mjs",
+        "role": "mutation-runner",
+        "sha256": "40697d76d9e2c82c4d3dd594632ca4e8b26ea2c2e302806ef47a64c66a182bef"
+      },
+      {
+        "path": "tools/formal-verification/verification/twl-tl01.correspondence-check.ts",
+        "role": "correspondence-comparator",
+        "sha256": "49db1e41912a06ac9348d4efda36bc86f9eeaba900dc7df919db13f745af461d"
+      },
+      {
+        "path": "tools/formal-verification/verification/twl-tl01.composed.campaign.ts",
+        "role": "campaign-runner",
+        "sha256": "0f65fde6901966b497d98335bc1d42ca31fd029142b06ec043878b630b959f68"
+      },
+      {
+        "path": "tools/formal-verification/status/twl-tl01.composed.receipt.ts",
+        "role": "receipt-validator",
+        "sha256": "2911bf11d2f56022f946bb9c2737421106f593a0f1f83a3c58bdaaebeefe8819"
+      },
+      {
+        "path": "tools/formal-verification/status/composed-proof-family.ts",
+        "role": "status-family-dispatch",
+        "sha256": "cff77a233c7ff635de20a5d3c66fca79bb9ca20804c38f607cb284f046640bd7"
+      },
+      {
+        "path": "tools/formal-verification/status/registrations.ts",
+        "role": "status-registration",
+        "sha256": "2c53d62d00f56abac2b24b42f1f889dacb476c5f2f955f8f9449a1f1ea6f4502"
+      },
+      {
+        "path": "tools/formal-verification/status/selective-requalify.ts",
+        "role": "status-selector",
+        "sha256": "5c947b8e63e7d60b43eeffbd587473f3d4bff68aff3fb7906861dafdf1b0bf36"
+      },
+      {
+        "path": "tools/formal-verification/status/freshness-status.ts",
+        "role": "status-authority",
+        "sha256": "d895a263ebcabfd08da4db2436103087bc2f27196e3c71b1047eb23f49379b4f"
+      },
+      {
+        "path": "tools/formal-verification/flake.lock",
+        "role": "lockfile",
+        "sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+      },
+      {
+        "path": "tools/formal-verification/flake.nix",
+        "role": "pinned-environment",
+        "sha256": "45dc9b93ea5c1a9abcadb8c9fe4a9ed8d1c6812c495e5329906d61955c65505b"
+      },
+      {
+        "path": "tools/formal-verification/package.json",
+        "role": "formal-manifest",
+        "sha256": "bc4941ed93b4556f8a255c25e9116ca00c9290b6888ce1a29fab1063c5776df6"
+      },
+      {
+        "path": "apps/vscode/src/sdk/task-work-ledger/session-host.ts",
+        "role": "production-seam:session-host",
+        "sha256": "baf4e703ff6e19dab863ce0e6f5325db9e235cc6c64afd19798640bbd27f62bd"
+      },
+      {
+        "path": "apps/vscode/src/sdk/task-work-ledger/completion-hold-dead-end.ts",
+        "role": "production-seam:completion-hold-dead-end",
+        "sha256": "3bafe13c7d0ad1cfa274e19a8b4d0a3d47bbe3b300bafa45fe7f7e4c8df4ce4d"
+      },
+      {
+        "path": "apps/vscode/src/sdk/task-work-ledger/coordinator.ts",
+        "role": "production-seam:coordinator",
+        "sha256": "41df9c1553e51f5b583b28ac4789535e8cc22c4a139271332b5b01f90d42371f"
+      },
+      {
+        "path": "apps/vscode/elm/task-work-ledger/src/Transition.elm",
+        "role": "production-model:elm-transition",
+        "sha256": "97299c1cfa45ad1557ae2fc8afbf0a2955728db88ddfe3504dd5f5a497485e87"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts",
+        "role": "connected-test:liveness",
+        "sha256": "43b5c070c9b0da1fe988011a84fad8ed0a888194bc9472901bf0cf9507ca5191"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts",
+        "role": "producer-collector",
+        "sha256": "38bf0fab23bc01083abf63290e8f0157c4dc4e1b78b8484bdff2bbad5a47f6bc"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.local-qualification-connected-recovery01.lqra01.w2.test.ts",
+        "role": "connected-test:recovery",
+        "sha256": "8afb7845d161f7001a64ec03374d1f1dfc27823540c021f0b9cc0247a030fd56"
+      }
+    ],
+    "drift": [],
+    "failures": [],
+    "closureFingerprintBefore": "b1912beb41494d7beb26a5e0ba3b8a847f59780560afddaf93fd56b004472902",
+    "closureFingerprintAfter": "b1912beb41494d7beb26a5e0ba3b8a847f59780560afddaf93fd56b004472902"
+  },
+  "phases": [
+    {
+      "phaseId": "MODEL_VERIFY_AUDIT",
+      "required": true,
+      "status": "PASS",
+      "commands": [
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "verify",
+            "--verification-time-limit",
+            "60",
+            "tools/formal-verification/verification/twl-tl01.terminal-liveness-and-qualification-admission.dfy"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2027-01-01T08:38:13.618Z",
+          "finishedAt": "2027-01-01T08:38:17.296Z",
+          "durationMs": 3678,
+          "stdoutSha256": "8bc868656b4f278e4921e81cc843a2991628526dcf3dca10cfbaa414234a5dbd",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "verify",
+            "--verification-time-limit",
+            "60",
+            "tools/formal-verification/verification/twl-tl01.oracle-harness.dfy"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2027-01-01T08:38:17.300Z",
+          "finishedAt": "2027-01-01T08:38:19.471Z",
+          "durationMs": 2171,
+          "stdoutSha256": "8b086c8efecfd215c39cce83107b6532fd7d96e000ac491f0efadea0d3203d9c",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "tools/formal-verification/verification/twl-tl01.audit.mjs"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2027-01-01T08:38:19.472Z",
+          "finishedAt": "2027-01-01T08:38:26.593Z",
+          "durationMs": 7121,
+          "stdoutSha256": "3c2df8f12daeeb2d161a5aa71fd1fa1ddc1b1bf60061a53860c0d4a09cc4a21e",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "executionCount": 3,
+      "expected": {
+        "verifyErrors": 0,
+        "auditFindings": 0,
+        "commands": 3
+      },
+      "actual": {
+        "modelVerified": 65,
+        "modelErrors": 0,
+        "harnessVerified": 2,
+        "harnessErrors": 0,
+        "auditFindings": 0,
+        "dafnyAuditOk": true
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/MODEL_VERIFY_AUDIT/model.verify.log",
+          "sha256": "8bc868656b4f278e4921e81cc843a2991628526dcf3dca10cfbaa414234a5dbd"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/MODEL_VERIFY_AUDIT/harness.verify.log",
+          "sha256": "8b086c8efecfd215c39cce83107b6532fd7d96e000ac491f0efadea0d3203d9c"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/MODEL_VERIFY_AUDIT/audit.log",
+          "sha256": "3c2df8f12daeeb2d161a5aa71fd1fa1ddc1b1bf60061a53860c0d4a09cc4a21e"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/MODEL_VERIFY_AUDIT/summary.json",
+          "sha256": "e535d2ae0fd1588f39b1789272f05d92bbd133277549ae4a4e43cdef9448416f"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "MUTATION_CAMPAIGN",
+      "required": true,
+      "status": "PASS",
+      "commands": [
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "tools/formal-verification/verification/twl-tl01.mutants.mjs"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2027-01-01T08:38:26.594Z",
+          "finishedAt": "2027-01-01T08:39:27.745Z",
+          "durationMs": 61151,
+          "stdoutSha256": "e0a5acba61045c230763e683d35be6bc8dad35c2e62ccb1a2e5faa555bb02e65",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "executionCount": 1,
+      "expected": {
+        "baseline": "clean",
+        "mutants": 16,
+        "allKilled": true,
+        "commands": 1
+      },
+      "actual": {
+        "baseline": "clean",
+        "declaredMutants": 16,
+        "allKilled": true,
+        "killedRows": 16
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/MUTATION_CAMPAIGN/mutants.log",
+          "sha256": "e0a5acba61045c230763e683d35be6bc8dad35c2e62ccb1a2e5faa555bb02e65"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/MUTATION_CAMPAIGN/summary.json",
+          "sha256": "7e5c648477283928751f468e46d4e93a8c0d0a07c3e8bc53f64d6ba48af17b1e"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "ORACLE_CORRESPONDENCE",
+      "required": true,
+      "status": "PASS",
+      "commands": [
+        {
+          "argv": [
+            "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+            "build",
+            "--target:js",
+            "--output",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/ORACLE_CORRESPONDENCE/build/oracle-harness.js",
+            "tools/formal-verification/verification/twl-tl01.oracle-harness.dfy"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2027-01-01T08:39:27.747Z",
+          "finishedAt": "2027-01-01T08:39:29.253Z",
+          "durationMs": 1506,
+          "stdoutSha256": "8b086c8efecfd215c39cce83107b6532fd7d96e000ac491f0efadea0d3203d9c",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/ORACLE_CORRESPONDENCE/build/oracle-harness.cjs"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2027-01-01T08:39:29.254Z",
+          "finishedAt": "2027-01-01T08:39:29.360Z",
+          "durationMs": 106,
+          "stdoutSha256": "3beacaf9b43d06b0da023612f1e31503c0b5b8c979b6589744566cb933e3d77a",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2027-01-01T08:39:29.361Z",
+          "finishedAt": "2027-01-01T08:39:37.754Z",
+          "durationMs": 8393,
+          "stdoutSha256": "6b016c080380e7d687990d06ed75b8d8b8e2e9f724cfff48c18ef6d3b5e872c2",
+          "stderrSha256": "4e2002dedac25b18f61fe1edb56d5c1727a789d1c20f6d903a859cc434cdc810"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "tools/formal-verification/verification/twl-tl01.correspondence-check.ts",
+            "--oracle",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/ORACLE_CORRESPONDENCE/oracle-rows.txt",
+            "--producer",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/ORACLE_CORRESPONDENCE/producer-rows.txt",
+            "--admission-producer",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/ORACLE_CORRESPONDENCE/admission-rows.txt",
+            "--receipt",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/ORACLE_CORRESPONDENCE/correspondence.json"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2027-01-01T08:39:37.755Z",
+          "finishedAt": "2027-01-01T08:39:37.805Z",
+          "durationMs": 50,
+          "stdoutSha256": "6e3ae46a96abf7090deee972bc019091dd32c36175c77efc6bd3fe02103ac8ce",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/ORACLE_CORRESPONDENCE/build/oracle-harness.cjs"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2027-01-01T08:39:37.806Z",
+          "finishedAt": "2027-01-01T08:39:37.896Z",
+          "durationMs": 90,
+          "stdoutSha256": "3beacaf9b43d06b0da023612f1e31503c0b5b8c979b6589744566cb933e3d77a",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "executionCount": 5,
+      "expected": {
+        "comparedRows": 150,
+        "mismatchCount": 0,
+        "controlsRejected": 17,
+        "oracleDenominator": 288,
+        "producerDenominator": 150,
+        "deterministic": true,
+        "commands": 5
+      },
+      "actual": {
+        "oracleCompiledSha256": "0fbc35dc5bc0e5e82479d51beb432d6e85347bf5835d66bd5a55112f517698ab",
+        "oracleCompiledMatchesCommitted": true,
+        "comparedRows": 150,
+        "mismatchCount": 0,
+        "controlsRejected": 17,
+        "controlsRequired": 17,
+        "oracleDenominator": 288,
+        "producerDenominator": 150,
+        "reachableDenominator": 150,
+        "ok": true,
+        "deterministic": true
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/ORACLE_CORRESPONDENCE/oracle-rows.txt",
+          "sha256": "3beacaf9b43d06b0da023612f1e31503c0b5b8c979b6589744566cb933e3d77a"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/ORACLE_CORRESPONDENCE/producer-rows.txt",
+          "sha256": "7f108f0da0e01e769a0bbd90730df295e4abde761a9c779f69e94b8505a54228"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/ORACLE_CORRESPONDENCE/correspondence.json",
+          "sha256": "e96a54d04466bc5027594a88be32a78332c846500534bf9ad8c49057bb81140f"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/ORACLE_CORRESPONDENCE/comparator.log",
+          "sha256": "6e3ae46a96abf7090deee972bc019091dd32c36175c77efc6bd3fe02103ac8ce"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/ORACLE_CORRESPONDENCE/producer.log",
+          "sha256": "268405afcfa3b2ba47f61650a4b53ebdfd896bae22adb39ab6046ec0e0ef7f35"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/ORACLE_CORRESPONDENCE/summary.json",
+          "sha256": "f89e47eb29df7738ee190a6d5d5c40d538c9330938209b20f6ab72065d954ffa"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "CONNECTED_TESTS",
+      "required": true,
+      "status": "PASS",
+      "commands": [
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2027-01-01T08:39:37.897Z",
+          "finishedAt": "2027-01-01T08:39:43.670Z",
+          "durationMs": 5773,
+          "stdoutSha256": "c088ddb46e769ad5cd18673b72847d5236ef21a2951126a490b4172dfcf45345",
+          "stderrSha256": "af622de7e8a24522bd9a0a36dc809fdce98923cb18e8b7cdc54ef1325ba7eef4"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/task-work-ledger.local-qualification-connected-recovery01.lqra01.w2.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2027-01-01T08:39:43.671Z",
+          "finishedAt": "2027-01-01T08:39:52.380Z",
+          "durationMs": 8709,
+          "stdoutSha256": "398e7d21445983b09870b45489fabe35202690d01ad56cd7385e4ea757002dbf",
+          "stderrSha256": "96bf6bf5858b0fda77e08aa90977d763365dd4ba67c9d6f9a6bb039ae5aed327"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "x",
+            "vitest",
+            "run",
+            "src/sdk/__tests__/execution-stagnation-settlement-composition01.essc01.production-seam.test.ts",
+            "src/sdk/__tests__/execution-stagnation-terminal-settlement01.ests01.test.ts",
+            "src/sdk/__tests__/task-work-ledger.completion-hold-dead-end01.test.ts",
+            "src/sdk/__tests__/task-work-ledger.completion-hold-dead-end03.consumption.test.ts",
+            "src/sdk/__tests__/task-work-ledger.completion-hold-dead-end04.blockers.test.ts",
+            "src/sdk/__tests__/task-work-ledger.executable-qualification-recovery-liveness01.eqi03c1.test.ts",
+            "src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts",
+            "src/sdk/__tests__/task-work-ledger.executable-qualification-same-invocation01.eqi03c1.w2.test.ts",
+            "src/sdk/__tests__/task-work-ledger.local-qualification-connected-recovery01.lqra01.w2.test.ts",
+            "src/sdk/__tests__/task-work-ledger.local-qualification-selection01.lqra01.w4.test.ts",
+            "src/sdk/__tests__/task-work-ledger.normal-session-provisioning.dev04.w1w3.test.ts",
+            "src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts",
+            "src/sdk/__tests__/task-work-ledger.stale-terminal-qualification-dead-end01.stq01.test.ts",
+            "src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts",
+            "src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts",
+            "src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts",
+            "src/sdk/__tests__/task-work-ledger.truthful-qualification-termination01.eqi02c1.test.ts",
+            "src/sdk/__tests__/task-work-ledger.truthful-qualification-termination02.runtime-consumer.eqi02c1.test.ts",
+            "src/sdk/__tests__/task-work-ledger.twl-tac01-c4.durable-restore.c4.test.ts",
+            "--reporter=json",
+            "--outputFile=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/CONNECTED_TESTS/corpus.json"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2027-01-01T08:39:52.381Z",
+          "finishedAt": "2027-01-01T08:41:29.085Z",
+          "durationMs": 96704,
+          "stdoutSha256": "e87edf5aa4adc0e1e52e88bc1985a21dcbb91e6eea86e55f9a4d82cb223e10ee",
+          "stderrSha256": "b4acd4f819050212c4fe3b3ed8416421330f7ff8c72cb9bb667c335f3e24a94e"
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "tools/formal-verification/verification/twl-tl01.e-roster-check.ts",
+            "--oracle",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/ORACLE_CORRESPONDENCE/oracle-rows.txt",
+            "--producer",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/ORACLE_CORRESPONDENCE/producer-rows.txt",
+            "--admission-producer",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/ORACLE_CORRESPONDENCE/admission-rows.txt",
+            "--receipt",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/ORACLE_CORRESPONDENCE/correspondence.json",
+            "--subkeys",
+            "tools/formal-verification/verification/twl-tl01.e-subkeys.json",
+            "--runner-receipt",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/CONNECTED_TESTS/corpus.json",
+            "--out",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/CONNECTED_TESTS/e-roster.json"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+          "exit": 0,
+          "signal": null,
+          "timedOut": false,
+          "spawnFailed": false,
+          "startedAt": "2027-01-01T08:41:29.085Z",
+          "finishedAt": "2027-01-01T08:41:29.113Z",
+          "durationMs": 28,
+          "stdoutSha256": "955a618a8e9ccdf59c6dd6668f4f670b88f51169580f9ad354ae462ba0b676c5",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "executionCount": 4,
+      "expected": {
+        "testFilesPerSuite": 1,
+        "failedTests": 0,
+        "commands": 4
+      },
+      "actual": {
+        "liveness": {
+          "testsPassed": 6,
+          "testsFailed": 0,
+          "filesPassed": 1,
+          "filesFailed": 0,
+          "exit": 0
+        },
+        "recovery": {
+          "testsPassed": 2,
+          "testsFailed": 0,
+          "filesPassed": 1,
+          "filesFailed": 0,
+          "exit": 0
+        },
+        "corpus": {
+          "exit": 0,
+          "receipt": true
+        },
+        "eRoster": {
+          "exit": 0,
+          "ok": true,
+          "families": 18,
+          "subkeys": 35,
+          "subkeysBound": 35
+        }
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/CONNECTED_TESTS/liveness.log",
+          "sha256": "a1e32151b01d3fab53de0522796a7c12f7be09fc473a318965a6886b591cb256"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/CONNECTED_TESTS/recovery.log",
+          "sha256": "81ec8b4315e55ebb6376efdc7c47c97fb6313c670a67d95b986dff36af2233f6"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/CONNECTED_TESTS/corpus.log",
+          "sha256": "66ef328211dada88ea5828ace61b20e9719e58836583ed58d60a9857bb34fc8c"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/CONNECTED_TESTS/corpus.json",
+          "sha256": "f92f2eb071d30c03a6fc361a7ce263a6b7333f64ed5fd5f9725f66adbc644c92"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/CONNECTED_TESTS/e-roster.log",
+          "sha256": "955a618a8e9ccdf59c6dd6668f4f670b88f51169580f9ad354ae462ba0b676c5"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/CONNECTED_TESTS/e-roster.json",
+          "sha256": "93400f3dcfe4bab6f2458bb201df6dda75b3b907c01076c34e7153fab910bd89"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/campaign/phases/CONNECTED_TESTS/summary.json",
+          "sha256": "f0540878485821a44aebae7deef6ea52a897e1a641e62dc9f953f7046f183cb0"
+        }
+      ],
+      "failureReasons": []
+    }
+  ],
+  "finalComposedQualification": {
+    "phaseId": "FINAL_COMPOSED_QUALIFICATION",
+    "status": "PASS",
+    "suppliedByUser": false,
+    "derivedFrom": [
+      "MODEL_VERIFY_AUDIT",
+      "MUTATION_CAMPAIGN",
+      "ORACLE_CORRESPONDENCE",
+      "CONNECTED_TESTS"
+    ],
+    "requiredPhases": [
+      "MODEL_VERIFY_AUDIT",
+      "MUTATION_CAMPAIGN",
+      "ORACLE_CORRESPONDENCE",
+      "CONNECTED_TESTS"
+    ],
+    "includedPhases": [
+      "MODEL_VERIFY_AUDIT",
+      "MUTATION_CAMPAIGN",
+      "ORACLE_CORRESPONDENCE",
+      "CONNECTED_TESTS"
+    ],
+    "reasons": []
+  },
+  "preflightFailures": [],
+  "verdict": "COMPOSED_PASS",
+  "reasons": []
+}
