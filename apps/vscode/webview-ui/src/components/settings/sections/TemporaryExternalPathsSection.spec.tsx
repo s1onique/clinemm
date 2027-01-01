@@ -258,3 +258,80 @@ describe("ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01 — persistent fixe
 		expect(radios).toHaveLength(4)
 	})
 })
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01-C4 — E14-C4
+//
+// PENDING vs COMMITTED vs REJECTED publication, observed through the ACTUAL
+// client/host state transfer contract:
+//
+//   * The component renders ONLY the confirmed host state (`useExtensionState`)
+//     — it keeps NO optimistic local copy of the toggle.
+//   * COMMITTED: the host posts the new confirmed state -> the component shows
+//     the new value.
+//   * REJECTED: the host posts NO state (E06-host proves the real awaited host
+//     route rejects and calls `postStateToWebview` zero times on a failed
+//     publication) -> the component keeps showing the LAST CONFIRMED value.
+//     No false success is ever displayed.
+//
+// JOIN (identified, not claimed end-to-end): the emitted payload here is the
+// exact `{ clinemmAlwaysAllowPrivateTmpR0: <strict boolean> }` field that the
+// real host ingress in `act-clinemm-private-tmp-r0-persistent-authority01-c4
+// .decisive-closure.test.ts` (E06-host / E07-final) persists and awaits.
+// EVIDENCE CLASS: REAL_COMPONENT + SYNTHETIC_REAL fixture state. NOT live.
+// ---------------------------------------------------------------------------
+describe("ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01-C4 — E14-C4 confirmed-state contract", () => {
+	beforeEach(() => {
+		mockUpdateSetting.mockClear()
+		mockExtensionState.value.clinemmTemporaryExternalPathAuthorities = []
+		;(mockExtensionState.value as { clinemmAlwaysAllowPrivateTmpR0?: boolean }).clinemmAlwaysAllowPrivateTmpR0 = false
+	})
+
+	it("E14-C4 REJECTED: when the host posts NO new state the component keeps showing the LAST CONFIRMED value and never a false success", () => {
+		const { rerender } = render(<TemporaryExternalPathsSection renderSectionHeader={() => null} />)
+		const checkbox = screen.getByTestId("temp-external-persistent-private-tmp") as HTMLInputElement
+		expect(checkbox.checked).toBe(false)
+
+		// The operator clicks: the exact strict boolean payload is emitted.
+		fireEvent.click(checkbox)
+		expect(mockUpdateSetting).toHaveBeenCalledTimes(1)
+		expect(mockUpdateSetting.mock.calls[0]![0]).toBe("clinemmAlwaysAllowPrivateTmpR0")
+		expect(mockUpdateSetting.mock.calls[0]![1]).toBe(true)
+
+		// REJECTED publication: the host posts nothing, so the confirmed state
+		// is UNCHANGED. Re-render with the same confirmed state.
+		rerender(<TemporaryExternalPathsSection renderSectionHeader={() => null} />)
+		expect((screen.getByTestId("temp-external-persistent-private-tmp") as HTMLInputElement).checked).toBe(false)
+		expect(screen.getByTestId("temp-external-persistent-state").textContent).toBe("Disabled")
+	})
+
+	it("E14-C4 COMMITTED: when the host posts the new confirmed state the component shows the new value", () => {
+		const state = mockExtensionState.value as { clinemmAlwaysAllowPrivateTmpR0?: boolean }
+		const { rerender } = render(<TemporaryExternalPathsSection renderSectionHeader={() => null} />)
+		fireEvent.click(screen.getByTestId("temp-external-persistent-private-tmp"))
+		expect(mockUpdateSetting.mock.calls[0]![1]).toBe(true)
+
+		// COMMITTED publication: the host posts the new confirmed state.
+		state.clinemmAlwaysAllowPrivateTmpR0 = true
+		rerender(<TemporaryExternalPathsSection renderSectionHeader={() => null} />)
+		expect((screen.getByTestId("temp-external-persistent-private-tmp") as HTMLInputElement).checked).toBe(true)
+		expect(screen.getByTestId("temp-external-persistent-state").textContent).toBe("Enabled")
+	})
+
+	it("E14-C4: an independent timed row stays visible and independent across a REJECTED persistent toggle (the payload never rewrites the timed list)", () => {
+		mockExtensionState.value.clinemmTemporaryExternalPathAuthorities = [
+			{ path: "/var/log", expiresAt: new Date(Date.now() + 60_000).toISOString() },
+		]
+		const { rerender } = render(<TemporaryExternalPathsSection renderSectionHeader={() => null} />)
+		fireEvent.click(screen.getByTestId("temp-external-persistent-private-tmp"))
+		// Exactly ONE write, on the dedicated key only.
+		expect(mockUpdateSetting).toHaveBeenCalledTimes(1)
+		expect(mockUpdateSetting.mock.calls[0]![0]).toBe("clinemmAlwaysAllowPrivateTmpR0")
+		expect(typeof mockUpdateSetting.mock.calls[0]![1]).toBe("boolean")
+
+		// Rejected publication: confirmed state unchanged, timed row still shown.
+		rerender(<TemporaryExternalPathsSection renderSectionHeader={() => null} />)
+		expect(screen.getByTestId("temp-external-entry-/var/log")).toBeTruthy()
+		expect(screen.getByTestId("temp-external-persistent-state").textContent).toBe("Disabled")
+	})
+})
