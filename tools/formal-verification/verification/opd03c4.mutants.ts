@@ -39,7 +39,7 @@ const MUTANTS: readonly Mutant[] = [
 		invariant: "I04 applied dead end must be a terminal non-success, not a pause",
 		find: "      else PublishTerminal(TerminalOutcomeFor(h))",
 		replace: "      else AdmitActionablePause(0)",
-		expectLemma: null, // GAP: no lemma asserts the applied dead end is terminal
+		expectLemma: "AppliedDeadEndIsTerminal", // lemma added after this mutant SURVIVED
 	},
 	{
 		id: "M02",
@@ -82,7 +82,7 @@ const MUTANTS: readonly Mutant[] = [
 		invariant: "I04 partial delivery must be inferred from a delivery fact, not prose",
 		find: "    if h.deliveryEstablished then PartiallyDelivered(0) else Blocked(0)",
 		replace: "    PartiallyDelivered(0)",
-		expectLemma: null, // GAP: no lemma asserts partial delivery requires the fact
+		expectLemma: "PartialDeliveryRequiresDeliveryFact", // lemma added after this mutant SURVIVED
 	},
 	{
 		id: "M08",

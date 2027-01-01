@@ -437,6 +437,28 @@ module OPD03C4LifecycleAuthority {
   {
   }
 
+  // I04: an applied, matching completion dead end with NO held consumable
+  // result ends as a TERMINAL non-success — never as an actionable pause.
+  // (Added because the M01 semantic mutant, which made this branch an
+  // actionable pause, SURVIVED the model: nothing asserted this obligation.)
+  lemma AppliedDeadEndIsTerminal(h: HostFacts, t: Trace)
+    requires !h.heldOwnerResultConsumable
+    ensures IsTerminalEffect(DecideWithTrace(Applied(h.acceptedOccurrence), h, t))
+    ensures !IsActionablePauseEffect(DecideWithTrace(Applied(h.acceptedOccurrence), h, t))
+    ensures !IsSucceededEffect(DecideWithTrace(Applied(h.acceptedOccurrence), h, t))
+  {
+  }
+
+  // I04: PARTIAL delivery is chosen ONLY on an actual supported delivery fact
+  // — never on the presence of prose or report text. (Added because the M07
+  // semantic mutant, which always returned PartiallyDelivered, SURVIVED the
+  // model: nothing constrained TerminalOutcomeFor.)
+  lemma PartialDeliveryRequiresDeliveryFact(h: HostFacts)
+    ensures !h.deliveryEstablished ==> TerminalOutcomeFor(h) == Blocked(0)
+    ensures h.deliveryEstablished ==> TerminalOutcomeFor(h) == PartiallyDelivered(0)
+  {
+  }
+
   // The ordered E19 path: finalization strictly precedes the terminal
   // publication; terminal is NOT reachable in one step from the awaiting
   // state, and a published terminal is absorbing.
