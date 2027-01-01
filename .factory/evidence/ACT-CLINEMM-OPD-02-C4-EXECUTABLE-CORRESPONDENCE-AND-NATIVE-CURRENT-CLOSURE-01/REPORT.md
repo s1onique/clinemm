@@ -119,3 +119,263 @@ valid conserved row is genuine GREEN on both (`tag=twl_control_plane`,
 **E9** preserved: `stagnation_reconnaissance` and `stagnation_recovery` are
 read as distinct subtypes from the real retention, so coarse equality cannot
 erase the subtype and a wrong required detail reaches the detail field.
+
+## 2. W2a-2 — strict executable correspondence and trusted admission
+
+New additive qualification artifacts (NO existing model, comparator or
+predecessor byte edited):
+
+* `tools/formal-verification/verification/opd02c4.compiled-correspondence.ts`
+  — versioned strict 56-row comparator that IMPORTS the frozen C2 pipeline,
+  re-transcribes the roster and asserts
+  `FROZEN_ROSTER_SHA256 = 908d73654975404fdaed892c81724e5b719810d5b46320f37d6c0da35084b7af`
+  (matched byte-exact), builds a FRESH process-owned compiled-JS oracle, and
+  applies a C4 STRICT detail gate
+  `required=19 observed=19 refused=0 substituted=0`. The predicate was
+  corrected to the incumbent applied-terminal condition
+  (aborted + applied + runtime_controlled_stop + both authority and reason).
+  There is NO `CLASSIFIER_PROJECTION:READBACK_ELIDED` path for a REQUIRED
+  production field.
+* 25 additive required C4 rows, GREEN with per-row source/evidence class:
+  `C4-transport-retention 7/7`, `C4-publication-identity 10/10`,
+  `C4-presentation 3/3`, `C4-privacy 5/5`
+  → `C4_TOTAL rows required=25 compared=25 passed=25 failed=0`,
+  `FAILURES=0`, `ALL_PASS=true`. Raw:
+  `w2a2/c4-strict-comparator-with-additive-raw.txt`.
+* `tools/formal-verification/verification/opd02c4.compiled-correspondence.controls.ts`
+  — 37 controls driving the REAL exported `admitC2` / `parseOracleRowsC2` /
+  `admitAndCompareC2` on ONE fresh live invocation; every control result is
+  labelled `NONQUALIFYING_CONTROL_ONLY`.
+
+Control roster, final run (raw `w2a2/c4-controls-roster37-raw.txt`):
+
+```
+CONTROLS total=37 satisfied=37 refusals=30 zero_consumption=true comparison_calls=37 ALL_SATISFIED=true
+```
+
+**30 refusals each consumed ZERO** — every one reported
+`dispatch=0 compared=0 rows=0`, i.e. no row, no field comparison and no
+comparison dispatch was consumed, with the exact admission token reached:
+`INVOCATION_CAPABILITY_ABSENT`, `SOURCE_ABSENT`, `ARTIFACT_ABSENT`,
+`ARTIFACT_DIGEST_DRIFT`, `ARTIFACT_SIZE_DRIFT` (151019!=1),
+`ARTIFACT_NOT_REGULAR_IN_SCRATCH` (a REAL symlink AND a REAL foreign repo
+path), `HARNESS_DIGEST_DRIFT`, `HARNESS_NOT_FROZEN_ANCHOR`,
+`SUBJECT_HEAD_DRIFT`, `SUBJECT_TREE_DRIFT`, `INPUT_CLOSURE_DRIFT`,
+`STEP_NOT_CLEAN:build:3`, `STEP_ROSTER:build`,
+`ROSTER_DIGEST_MISMATCH`+`ROSTER_NOT_FROZEN_ANCHOR`, `RAW_ABSENT`,
+`ROW_LINE_COUNT:55!=56`, `RAW_DIGEST_DRIFT`+`RAW_FILE_DISAGREES`,
+`RAW_PARSED_DIAGNOSIS_MISMATCH` (coherent rehash), `ORACLE_DUPLICATE_ROW_ID`,
+`ORACLE_IDS_NOT_EXACT_ORDER`, `ORACLE_ROW_COUNT` 55 and 57,
+`ORACLE_MALFORMED_DETAIL`, `ORACLE_MALFORMED_ENUM`,
+`ORACLE_MISSING_BEGIN_MARKER`, `ORACLE_DUPLICATE_BEGIN_MARKER`,
+`ORACLE_ROW_OUTSIDE_FRAMING`, `ORACLE_EMPTY_FIELD`, `ORACLE_EMPTY_ROSTER`,
+`ORACLE_MALFORMED_ROW_LINE` (a real extra tab field).
+
+**7 runs reached the real comparison at `dispatch=56`, `rows=56`**: the
+positive is `ok=true rowsPassed=56 detail=25/25`; and six valid-shaped
+wrong-content controls REACH their intended field rather than dying on
+metadata drift — `R3_E9_DETAIL_COLLAPSE` hits exactly
+`W4-16-rt-reconnaissance:detail` (`rowsPassed=55 detail=24/25`) with the coarse
+diagnosis unchanged; `R3B` hits `W4-15-rt-stagnation-recovery:inputKey` with
+detail still 25/25; `C4_VALID_SHAPED_WRONG_DETAIL_W426` hits
+`W4-26-rt-twl-controlplane-noitem:detail`; the W427 control hits
+`W4-27-rt-twl-controlplane-nosuccessor:detail`; `C4_VALID_SHAPED_WRONG_HOLD_W406`
+hits `W4-06-hold-suppress:inputKey`; `C4_VALID_SHAPED_DUPLICATE_KEY_W401` hits
+`W4-01-controller-cancel:inputKey`, so a duplicated identity key is NOT
+leniently de-duplicated.
+
+### Honest limits recorded, not papered over
+
+* `C4_VALID_SHAPED_WRONG_OCCURRENCE_W416` was **SKIPPED, not faked**: the frozen
+  W4-16 input identity carries no literal occurrence token, so no valid-shaped
+  foreign-occurrence mutation of that row exists in the raw form.
+* The incumbent admission has **no working-tree-cleanliness check** — it compares
+  recorded `HEAD`/`TREE` only. A dirty-but-uncommitted subject is therefore not
+  detected by it; recorded as a NOTE, with no control invented.
+* A runtime-swapped loaded module cannot be exercised without forbidden
+  production mutation; loaded-module binding is carried by the input-closure
+  digest, whose refusal (`INPUT_CLOSURE_DRIFT`) is proved.
+* `comparison_calls=37` counts `admitAndCompareC2` invocations; the ACTUAL
+  comparisons are the 7 at `dispatch=56`.
+
+## 3. W2b-1 — formal proof and executable oracle
+
+**Transitive include closure DERIVED, not assumed.**
+`opd02c1.compiled-oracle.harness.dfy` has exactly ONE include
+(`include "opd02.pause-authority.dfy"`, line 37);
+`opd02.pause-authority.dfy` has ZERO includes. Closure =
+`{opd02c1.compiled-oracle.harness.dfy (506 lines),
+opd02.pause-authority.dfy (793 lines)}`.
+
+**Every member explicitly `dafny verify` AND `dafny audit`:**
+
+| member | verify | audit |
+| --- | --- | --- |
+| `opd02.pause-authority.dfy` | `47 verified, 0 errors` (exit 0) | `0 findings` (exit 0) |
+| `opd02c1.compiled-oracle.harness.dfy` | `4 verified, 0 errors` (exit 0) | `0 findings` (exit 0) |
+
+Raw: `w2b1-perfile-verify-audit-raw.txt`
+(sha256 `0341d4d632fb822e2642c667f900fbf5d7d247fa29b2c91f4668af42b8fb9d08`).
+Because both members audit with 0 findings, no imported-stdlib finding
+adjudication was needed. A build of the include harness does NOT certify the
+include members — that separation is preserved by the separate per-file logs.
+
+**Assumption / no-bypass scan:** `grep -nE
+'\bassume\b|assume\s*\{|noVerify|verify false|expect\s|/trustM|--trust'` over
+BOTH members returned NO matches, and `grep -cE '\bassume\b'` = 0 each. (A
+looser first scan matched only lemma/method signatures via the `()` pattern —
+not assumptions; re-scanned precisely.)
+
+**Thin versioned C4 transport relation** — new additive
+`tools/formal-verification/verification/opd02c4.transport.dfy` (module
+`Opd02C4Transport`) which `include`s the FROZEN model and `import opened
+Opd02PauseAuthority`. It models ONLY the C3-repaired transport boundary,
+source-mapped to the actual bytes: the five EXACT admitted tokens (exact
+membership, not a prefix test), the key-scoped `{"stopReason"}` exemption, the
+UNCHANGED 64-char generic ceiling, and `FORBIDDEN_PAYLOAD_KEYS` redaction. No
+existing model or lemma was edited. Verification: `17 verified, 0 errors`
+(exit 0); audit `0 findings` (exit 0). Raw:
+`w2b1-transport-model-verify-audit-raw.txt` (sha256 `a881cd72…`).
+
+Named obligations: `T_C4_1_RecognizedLongTokenSurvives` (the 68-char token
+survives exactly → `ExactConserved` → `Caused(TwlControlPlaneBoundExhausted)`),
+`T_C4_2_NearMissUnderConservedKeyIsElided`, `T_C4_2_KeyScopedExemption`,
+`T_C4_2_ArbitraryLongIsElided`, `T_C4_3_LossCannotCreateCause` (a long value not
+BOTH under the conserved key AND an exact member is elided and reads back as
+`DiagnosisIntegrityFault(UnrecognizedProducerToken)` — never `Caused`),
+`T_C4_4_CoarseEqualExactDistinct` (W4-26/W4-27 share coarse cause AND detail yet
+`RTwlControlPlaneBoundNoItem != RTwlControlPlaneBoundNoSuccessor`),
+`T_C4_4_ReconnaissanceDistinctFromRecovery`, `T_C4_5_SelectedCannotBorrow`,
+`T_C4_5_MatchingSeqPreserves`, `T_C4_6_ForbiddenKeyStillRedacted`,
+`T_C4_6_GenericLongContentStillElided`, plus reachability
+`T_C4_R_ValidW426AndW427Reachable` and
+`T_C4_R_AdverseElidedAndMismatchedReachable`.
+
+One real obligation initially FAILED (`T_C4_6_GenericLongContentStillElided`,
+16 verified 1 error, exit 4) because the hypothesis allowed
+`k == KeyForbidden`; the missing `requires k != KeyForbidden` was added — a
+genuine obligation, not a weakened theorem — after which the model verified
+17/0.
+
+**Compiled-JS oracle under pinned Node.** `dafny build --target:js` of the
+incumbent harness first failed (exit 3) with `Cannot find module
+'bignumber.js'`; the module exists at
+`node_modules/.bun/bignumber.js@9.3.1/node_modules`, so an ABSOLUTE `NODE_PATH`
+was supplied (nothing installed, no lockfile touched). Re-run: `4 verified,
+0 errors`, `BUILD_EXIT=0`. Harness artifact `opd02c1-harness.js`, size 151019
+bytes, sha256 `78ef1fe61b2447a8af8ec27929febff847ac52a13f82dade78c6318d04c28b5b`
+— byte-identical to the incumbent C2 compiled-oracle identity. Running the
+`.js` directly failed with `ReferenceError: require is not defined in ES module
+scope` (the repo `package.json` declares `"type":"module"`); the SAME bytes run
+as `.cjs` gave `ARTIFACT_RUN_EXIT=0` and 56 `ROW\t…` lines. Raw:
+`w2b1-compiled-oracle-artifact-run-raw.txt` (sha256 `266b9c70…`).
+The transport model was built and run the same way: `opd02c4-transport.js`,
+123963 bytes, sha256
+`eea1faaae8c628681fa2f99657489415a415f62a1ba01d62f3ce91cb0f646af2`,
+`TRANSPORT_ARTIFACT_EXIT=0`, 12 `C4T_*` lines echoing the modeled boundary
+(raw `w2b1-transport-artifact-run-raw.txt`, sha256 `c30399c5…`).
+
+## 4. W2b-2 — semantic mutant campaign and controls
+
+| group | result | raw |
+| --- | --- | --- |
+| 12 proof mutants (incumbent `opd02.mutants.ts`) | **12/12 killed**, `baselineClean:true`, `allKilled:true`, exit 0; model sha `7d42a4db…` unchanged; per mutant anchor count 1, named obligation, exit 4, `syntaxError:false`, `semanticRejection:true` | `w2b2-proof-mutants-summary.json` (sha256 `ebe22257…`) |
+| 21 adverse modules (`mutants/opd02_m*.dfy`) | **21/21 exit 4, exactly one error each** — EXTERNAL-MODULE adverse controls per the inherited `adjudication-map.json`, NOT counted as 21 kills | `w2b2-adverse21-raw.txt` (sha256 `71bbb6aa…`) |
+| 10 executable classes | **10/10 killed**, `baselineClean:true`, `baselineRows:56`, `modelBytesUnchanged:true`, exit 0 | `w2b2-exec-kills-summary.json` |
+| T1–T4 new semantic classes | **4/4 killed** proof-level with named obligations, `baselineClean:true`, exit 0 | `w2b2-T1-T4-mutants-summary.json` |
+| T1 executable production ablation | witness goes **RED** (exit 1, `Tests 4 failed \| 5 passed (9)`) | `w2b2-T1-ablation-RED-raw.txt` (sha256 `bf223116…`) |
+| restore | pristine route **GREEN** (`Tests 9 passed (9)`, exit 0); post-ablation the compiled dist is byte-unmodified (the 68-char token still occurs exactly once) | `w2b2-T1-pristine-GREEN-raw.txt` (sha256 `b3e7bde3…`) |
+
+**E9 LANDS ON THE DETAIL FIELD.** The `E9-DETAIL_PROJECTION_COLLAPSED` result
+records `differenceCount 1`,
+`differences [{id:"W4-16-rt-reconnaissance", field:"detail",
+baseline:"stagnation_reconnaissance", mutant:"stagnation_recovery"}]`,
+`requiredFields ["detail"]`, `fieldsAtIntendedRows ["detail"]`,
+`requiredFieldsSatisfied true`, `killed true`, `anchorCount 1` — an unchanged
+coarse cause with a WRONG subtype detail caught AT the detail field.
+
+**Two real tooling defects found and fixed, not worked around.** (a) the C1
+runner hardcodes `REPO=/Volumes/.../clinemm-review` (a FOREIGN clone), so a
+versioned successor `opd02c4.exec-kills.mjs` derives the repo root from its own
+location; during that work `import.meta.dir` turned out to be Bun-only
+(undefined under Node) and the compiled artifact is CommonJS under
+`"type":"module"` — both corrected by real means. (b) the T-runner first
+reported 0/4 killed with `lemma=false` although every mutant exited 4: the
+verify log showed Dafny reports failing postconditions by LINE NUMBER, so a
+name substring match could never fire; genuine line-range attribution was added
+and the re-run reported 4/4 with `lemmaReported true`, with NO kill criterion
+loosened.
+
+**T1 ablation mechanism.** The witness resolves the transport through the
+COMPILED `@cline/shared` artifact. An ablated scratch copy was made by deleting
+exactly one anchor
+`,"twl_control_plane_bound_exhausted:no_item_owns_the_execution_quantum"` from
+the compiled token list (303911 → 303840 bytes, single occurrence, ambiguity
+checked), and a QUALIFICATION-ONLY route
+`apps/vscode/vitest.config.opd02c4.t1-ablation.ts` aliases `@cline/shared` to it
+(fail-closed: throws if the ablated copy is absent, never silently falling back
+to pristine).
+
+## 5. W2b-3 — replay and inherited route conservation (PARTIAL)
+
+**Fresh disjoint C4 replay: 25/25 `ALL_PASS`** on the committed bytes
+(sha256 `8652a18a…`), raw `w2b3-fresh-replay-c4-comparator-raw.txt`.
+
+Inherited routes actually executed on the committed subject:
+
+| route | result | raw |
+| --- | --- | --- |
+| OPD02 (`vitest.config.opd02.ts`) | **24/24** | `w2b3-route-opd02-raw.txt` |
+| C3 (`vitest.config.opd02c3.ts`) | **6/6** | `w2b3-route-opd02c3-raw.txt` |
+| C4 (`vitest.config.opd02c4.ts`) | **9/9** | `w2b3-route-opd02c4-raw.txt` |
+| rendered consumers | **7/7** | `w2b3-route-rendered-consumers-raw.txt` |
+| affected references (`task-work-ledger/affected-references.test.ts`) | **21/21** | `w2b3-route-affected-references-raw.txt` |
+| **C1 integrated** (`opd02c1.ctx-c1-identified-discriminator.integrated.witness.test.ts`) | **5/8 FAIL** | `w2b3-route-opd02c1-raw.txt` |
+| **formal ctx01c1 correspondence** | **57 MISMATCH, exit 1** | `w2b3-route-ctx01c1-correspondence-raw.txt` |
+
+### BLOCKING DISCOVERY — the CTX route is a genuine mismatch
+
+The C1 route fails 3 of 8: `C1-CTX-1` expected `requests:0` to be `requests:1`;
+`C1-CTX-2` expected `finalOccupancy:null` to be `finalOccupancy:90`;
+`C1-CTX-3` expected `unavailable` not to be `unavailable`.
+
+Independently, the FORMAL `ctx01c1.correspondence.ts` was built against a fresh
+oracle (`17 verified, 0 errors`) and run as `.cjs`: **exit 1 with 57 MISMATCH
+lines**, oracle 95 rows, production uniformly `unavailable`/0.
+
+This is NOT an artefact of how the correspondence was invoked: the runner
+drives the REAL production seam
+(`recordContextAccountingObservation` → `resolveContextAccountingReportForSession`,
+`apps/vscode/src/sdk/context-accounting-report.ts`), and production still
+reports 0 requests and `unavailable` where the verified model predicts 1
+request, partial/complete coverage and occupancy 90. Both independent routes
+therefore show the SAME signature.
+
+**Attribution is NOT asserted.** C4 introduced NO production delta, so
+pre-existence at `ENTRY_HEAD 8e6c6c28` is the likely explanation, but it has NOT
+been demonstrated by a run at `ENTRY_HEAD`, and the coverage/identity
+computation has not been adjudicated as genuine production defect versus
+fixture artefact. This is an out-of-scope CTX matter: C4 is qualification-only
+and CTX is a forbidden change surface.
+
+Also NOT executed: `ctx01c2.{bounded-lifecycle,correspondence-harness,correspondence}.ts`
+and `ctx01c2.composed.campaign.ts`; the ACT's `58+5+4` counts are therefore not
+reconciled to an actual roster. The ACT's `affected incumbent 29/29` is not
+reproduced either — the only discoverable affected route has **21** tests
+(passing) and a matching 29-test route was not found.
+
+## 6. Disposition
+
+**D2 — OPD02_C4_QUALIFICATION_PARTIAL_EXACT_REOPEN_REQUIRED.**
+
+D1 is a conjunction and is NOT satisfied. GREEN on the committed subject:
+Q1–Q4 closed with loaded exact-byte correspondence, strict 56+25-row oracle and
+trusted admission with zero-consumption refusals, per-file verify+audit with
+zero assumptions, the 12/21/10 incumbent campaign plus T1–T4 with exact
+restore, and a fresh disjoint replay. **W3a (native scoped gate), W3b
+(typed composed acceptance + literal CURRENT) and W4's final host gates were
+NOT executed**, and W2b-3 has an unresolved CTX mismatch.
+
+Root is NOT attested. No production, existing-model, TWL, or predecessor
+evidence byte was modified; no VSIX, packaging, install, live run or push
+occurred. All observations are SYNTHETIC_REAL, never LIVE.
