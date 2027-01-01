@@ -724,3 +724,187 @@ admission census.
 
 No root attestation. This D2 addendum is not a success result.
 
+---
+
+# S5 — allocation session: E20 (six integrity faults at their real producers) + E26 (closed pause admission census)
+
+DISPOSITION UNCHANGED: **D2 — OPD03_C3_BOUNDED_REPAIR_OR_EXECUTABLE_NATIVE_CURRENT_RESIDUAL**.
+REPAIR=PARTIAL. No root attestation. No CURRENT claim. PUSH=NONE. Local commits only.
+
+## S5.1 Entry gate — the entry predicate, executed this session
+
+The session ledger at entry contained **only** `root` plus the two host-owned
+verification children (`repository-hygiene`, `extension-typecheck`) — the C2
+defect — so the mandatory entry predicate was NOT yet satisfied.
+
+| Operation | Observed result |
+| --- | --- |
+| `inspect` (complete) | revision 3; items = root + 2 host gates only; `activeItemId: null` |
+| `propose_breakdown` (parent `root`) | **committed, revision 4** — declared `OPD03-C3-REPAIR` (no dependencies) |
+| `select` `OPD03-C3-REPAIR` | **committed, revision 5** — `currentItem` = the repair obligation |
+| re-selects after quantum expiry | revisions 14, 24, 33, 42, 51 (expiry is neither completion nor abandonment) |
+
+Only `OPD03-C3-REPAIR` was declared this session; the formal and native items
+remain owed and undeclared (they must be declared before the repair obligation
+is handed off or closed).
+
+## S5.2 Entry custody — observed identities
+
+| Fact | Observed value |
+| --- | --- |
+| Root | `/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review` |
+| Branch / origin | `main` / `git@github.com:s1onique/clinemm.git` |
+| Entry HEAD | `f3d55e028ad986f4d76f1a633ea9b50c18d4f32f` |
+| Entry tree | `4e302f6bc2a2a19a28ebe3a6ff389165785e6b31` |
+| Worktrees / stashes / git markers | one / empty / none |
+| Stated pre-authoring HEAD `01d5e9c4…` | ancestor of entry HEAD |
+| **Entry tracked dirt** | **one file** — this ACT's own `report.md` (the S4 addendum, 179 added lines) |
+| Bun / Node / Elm / Dafny | 1.4.4 / v26.0.0 / `elm` 0.19.1 on PATH but **0.19.2** at `/opt/homebrew/bin/elm` / 4.11.0 (z3 not on PATH; Dafny bundles its solver) |
+
+The single modified tracked file was assessed as **same-ACT evidence work**
+(prior session S4 wrote its addendum but did not commit it), not foreign or
+unexpected dirt; it was **conserved and committed**, never discarded.
+
+## S5.3 E20 — every integrity fault at its REAL producer
+
+`apps/vscode/src/sdk/__tests__/opd03-c3-e20.integrity-fault-admission.test.ts`
+(commit `85750f22abd13e3ee93444ef2afbed8a4d316daa`, tree
+`8f7d5f24a5f9ccc90adafa260ef018f221fa4c9d`).
+
+Observed: `bun x vitest run --config vitest.config.ts …opd03-c3-e20…` →
+**Test Files 1 passed (1) / Tests 11 passed (11)**.
+
+| Constructor | Real producer driven | Observed token |
+| --- | --- | --- |
+| `MissingExpectedOccurrence` | compiled Elm bridge, evidence `identity_missing` | `missing_expected_occurrence` |
+| `NoMatchingAppliedTerminal` | compiled Elm bridge, evidence `none` | `no_matching_applied_terminal` |
+| `AmbiguousAppliedTerminal` | compiled Elm bridge, evidence `ambiguous` | `ambiguous_applied_terminal` |
+| `UnrecognizedProducerToken` | compiled Elm bridge, unlisted writer | `unrecognized_producer_token` |
+| `PublicationIdentityMismatch` | **its only real producer** — webview `selectSelectedPauseReason` | `publication_identity_mismatch` |
+| `KernelExecutionFailure` | bridge fail-closed (kernel unavailable) | `kernel_execution_failure` |
+
+`PublicationIdentityMismatch` is **not emitted by `Policy.decide`** — the
+pause-authority Elm kernel has no such arm; it is a SELECTION-level fault
+produced where the selected publication seq disagrees with the seq the carried
+reason was stamped with. It was therefore exercised at that real seam rather
+than faked through the kernel.
+
+Each row asserts the exact closed technical token is **retained** (I11: never
+hidden, never renamed) and that the diagnosis is **neither `caused` nor
+`restored_legacy_interrupted_task`** — a fault establishes no stop cause, no
+applied stop, no terminality and no success.
+
+**CONTROL (necessity):** the same facts WITHOUT the adverse input yield the
+specific cause `completion_hold_dead_end`, so each fault is caused by the
+adverse input and not by a broken harness.
+
+Additional rows: requested-only and non-aborted outcomes are NOT an applied
+terminal (both fault); an unknown stop token and a **bare**
+`twl_completion_hold_dead_end` prefix (no detail) are `unrecognized_producer_token`,
+never a guessed cause.
+
+## S5.4 A REAL discriminator that corrected MY over-assertion (not production)
+
+The first run of the E20 witness FAILED on one row (observed: **1 failed,
+10 passed**). The assertion was mine, and it was WRONG:
+
+> "with no accepted occurrence, the kernel must return `missing_expected_occurrence`"
+
+The kernel classifies the **evidence state it is GIVEN**; it has no notion of an
+absent occurrence on its own. Investigation of the production resolver
+`buildPauseAuthorityFacts` (`turn-abort-origin.ts`) established that the RESOLVER
+is what refuses to bind evidence:
+
+- no accepted occurrence → `evidence: { state: "identity_missing" }`;
+- a FOREIGN operational applied-stop fact (`runId !== expectedOccurrence`) →
+  `evidence: { state: "none" }`, i.e. the foreign fact is **never borrowed**.
+
+The witness was corrected to drive **BOTH** halves at the real seam, and it now
+passes. **No production code was changed** by this finding: production was
+already correct and the over-assertion was mine. It is recorded because this is
+exactly the difference between a real discriminator and a fabricated one.
+
+## S5.5 E26 — the CLOSED reachable pause admission census
+
+`apps/vscode/src/sdk/__tests__/opd03-c3-e26.pause-admission-census.test.ts`
+(commit `c3f10bc60857f750912e88111beb24e7ba735194`, tree
+`67343d521b3dea12565c158f149618106941eafe`).
+
+Observed: `bun x vitest run --config vitest.config.ts …opd03-c3-e26…` →
+**Test Files 1 passed (1) / Tests 9 passed (9)**.
+
+The census was **ENUMERATED from the production tree**, not assumed — a grep of
+`apps/vscode/src` for the committed `resumable` / `ask` / `cancel` writer
+identities. The reachable pause producers are:
+
+| Writer identity | Observed authority reached |
+| --- | --- |
+| `controller-cancel-task` | `operator_interruption` (own operator action) |
+| `task-control-cancel-no-active-session` | `operator_interruption` |
+| `mode-coordinator-mode-switch-resumable` | `mode_switch` (own authority) |
+| `session-event-turn-complete-containment-failed-resumable` | `containment_hold` — independent actionable containment request, **conserved**, never blindly terminalized |
+| `task-control-resumable-ask` | `restored_legacy_interrupted_task` |
+| `session-event-turn-complete-interrupted-resumable` | `completion_hold_dead_end` **only from applied evidence** |
+| `session-event-bcb-hold-resumable` | `completion_barrier_hold` + **its own asserted hold reason** |
+
+Asserted properties:
+
+- each enumerated route reaches its **OWN specific** authority and **never a
+  fault** (a fault would mean the diagnosis is not established, which a
+  legitimate reachable route must never present as its pause);
+- the completion-barrier hold carries its own asserted hold reason
+  (`owner_still_running` vs `held_obligation` distinguishable — never one
+  anonymous bucket);
+- the census is **CLOSED**: an unlisted writer identity, and
+  `task-control-resume-ask` (which commits `completed` — verified at
+  `sdk-task-control-coordinator.ts:682` and `turn-phase-contract.ts:418`), both
+  fail closed as `unrecognized_producer_token`, so an unlisted producer can
+  never silently inherit pause authority;
+- the interrupted writer reaches its cause **only** from applied evidence; the
+  SAME writer with no applied evidence is a fault, so the applied fact — never
+  the writer identity — establishes the cause;
+- the enumerated routes reach **distinct** authorities (the census is not one
+  bucket).
+
+## S5.6 Still NOT executed — unchanged obligations
+
+- **E11 / M24** rendered header + action-panel non-leak; **E21**, **E23** and
+  **E25** rendered-status rows remain NOT_EXECUTED.
+- **W3** (`OPD03-C3-FORMAL`, **not yet declared**): no versioned OPD-03 Dafny
+  model, **0** `dafny verify`, **0** `dafny audit`, **0/24** semantic mutants
+  M01–M24, **0** compiled-oracle↔production-bridge correspondence rows, **0**
+  adverse comparator controls.
+- **W4** (`OPD03-C3-NATIVE`, **not yet declared**): no native qualification
+  subject registered, no pinned Elm regeneration with loaded-artifact binding,
+  no selected native campaign, no independent acceptance, no strict
+  `freshness-status.ts --strict --require <subject>` CURRENT.
+- Predecessor OPD-03 / C1 evidence bytes were NOT re-verified this session; the
+  historical false root-attestation contradiction remains a separate P0 and was
+  not touched.
+
+## S5.7 Mandatory digest (discovered values only; absent = NOT_EXECUTED)
+
+```
+OPD03_C3_DISPOSITION=D2 OPD03_C3_BOUNDED_REPAIR_OR_EXECUTABLE_NATIVE_CURRENT_RESIDUAL (REPAIR=PARTIAL)
+PRODUCTION_REPAIR_ALLOCATION_ACTUAL_ID_SELECT_COMMITTED_OWNER_AND_RECEIPT=OPD03-C3-REPAIR (propose_breakdown rev 3->4; select rev 4->5; re-selected at revisions 14,24,33,42,51,61)
+ENTRY_ROOT_ORIGIN_BRANCH_HEAD_TREE_AND_CUSTODY=main / git@github.com:s1onique/clinemm.git / f3d55e028ad986f4d76f1a633ea9b50c18d4f32f / 4e302f6bc2a2a19a28ebe3a6ff389165785e6b31 / one worktree, empty stash, no git markers, ONE same-ACT modified evidence file conserved and committed
+TOOLCHAIN_EFFECTIVE_BUN_NODE_ELM_DAFNY_SOLVER=Bun 1.4.4 / Node v26.0.0 / Elm 0.19.2 at /opt/homebrew/bin/elm (PATH elm is 0.19.1) / Dafny 4.11.0 (z3 not on PATH; Dafny bundles its solver)
+ALL_SIX_DIAGNOSIS_FAULTS_AND_LEGACY_UNKNOWN_EXECUTED=6/6 faults GREEN (E20, 11/11); requested-only, non-aborted, unknown token, bare prefix, absent occurrence, foreign applied-stop and unlisted writer all fail closed
+PAUSE_WRITER_CAUSE_FAULT_ACTIONABILITY_CENSUS=COMPLETE over the enumerated reachable producers (E26, 9/9): 7 identities enumerated FROM the production tree, each reaches its own authority; census CLOSED
+E01_E26_EXECUTED_PASSED_FAILED_SKIPPED_AND_SUBCASES=this session E20 (11 assertions PASS) and E26 (9 assertions PASS); prior sessions E01, E02, E12, E13, E14, E19, E22/E24; remaining rows NOT_EXECUTED
+CAUSAL_DISCRIMINATOR_AND_NECESSITY_ABLATION=E20 CONTROL row (same facts without the adverse input yield completion_hold_dead_end); E26 interrupted-writer discriminator (applied evidence vs none); one of MY over-assertions corrected by a real failure, no production change
+QUALIFYING_HEAD_TREE_FINAL_HEAD_TREE_COMMITS_AND_CLEAN_STATUS=c3f10bc60857f750912e88111beb24e7ba735194 tree 67343d521b3dea12565c158f149618106941eafe (E26); 85750f22abd13e3ee93444ef2afbed8a4d316daa tree 8f7d5f24a5f9ccc90adafa260ef018f221fa4c9d (E20 + conserved S4 evidence); working tree clean
+TWL_POLICY_DELTA=NONE
+REAL_PRODUCTION_REPAIR_DELTA_AND_SCOPE_CONSERVATION=this session: two new test files only; NO production source changed
+DEDICATED_TESTBED=NONE
+VSIX_ARTIFACT_QUALIFICATION=NOT_EXECUTED_OPERATOR_OWNED
+LIVE_QUALIFICATION=NOT_EXECUTED_OPERATOR_OWNED
+PUSH=NONE
+EXACT_REOPEN_CONDITIONS=declare and execute OPD03-C3-FORMAL (versioned OPD-03 Dafny model proving I01-I12, fresh `dafny verify` + `dafny audit` over the full transitive include closure, 24/24 semantic mutants M01-M24 with exact restore, compiled-oracle to production-bridge strict correspondence rows with the mandatory adverse comparator controls) and OPD03-C3-NATIVE (register/version the composed OPD-03 subject binding the regenerated gitignored kernel JavaScript and its tracked sidecars from a clean regeneration, the actually loaded artefact, the production lifecycle bridge and every writer/control/transport/restore/receipt path, execute the selected native campaign, obtain independent acceptance and strict CURRENT on the final evaluated HEAD/tree), then complete the remaining E01-E26 rows (E11/M24 rendered surfaces, E21, E23, E25) on the C3 subject.
+```
+
+No root attestation. This D2 addendum is not a success result.
+
+
+
+
