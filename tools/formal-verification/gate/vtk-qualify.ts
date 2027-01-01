@@ -11526,7 +11526,10 @@ function opdMain(target: OpdTargetSpec = OPD_TARGET): number {
 		}
 		const runDir = opdRunDirOrFail()
 		fmt(`  run dir: ${runDir}`)
-		const q = qualifyOpdTarget(runDir)
+		// ACT-CLINEMM-OPD-02-C7 W4 — the SELECTED target is threaded through: the
+		// default parameter would otherwise silently qualify the frozen OPD_TARGET
+		// (and its frozen C5-C5 manifest) while the receipt claimed this target id.
+		const q = qualifyOpdTarget(runDir, undefined, undefined, undefined, target)
 		const modelLines: string[] = []
 		for (const m of q.models) {
 			const tag = m.id.toUpperCase()
