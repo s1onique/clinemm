@@ -351,7 +351,26 @@ export const ALM05_CORRESPONDENCE_KEYS: readonly Alm05CorrespondenceKeySpec[] = 
 		dSubkey: "Q05_unknown_reason",
 		arms: [
 			{ arm: "D", expectedFacts: {} },
-			{ arm: "E", expectedFacts: { vocabularyEqual: "true", elmTagCount: "11" } },
+			{
+				arm: "E",
+				// C11/W2a (c11-e-q05): the E arm now carries MEASURED runtime
+				// projection facts taken from the genuine production closed
+				// helper/decoder, so the cell can be validated on the applicable
+				// projection/admission relation rather than on vocabulary equality
+				// alone. Every value below was observed by driving the real helper.
+				expectedFacts: {
+					vocabularyEqual: "true",
+					elmTagCount: "11",
+					knownReasonAdmitted: "true",
+					unknownReasonAdmitted: "false",
+					everyElmTagAdmitted: "true",
+					projectedStatus: "policy_refused",
+					projectedExecuted: "false",
+					projectedRecovery: "authorized_alternative_or_report_blocker",
+					roundTripDecoded: "true",
+					executedTrueRejected: "true",
+				},
+			},
 			{ arm: "R", expectedFacts: { policyRefused: "absent", reasonAccepted: "false" } },
 		],
 		obligation:
@@ -637,7 +656,13 @@ export const ALM05_CELL_RELATIONS: Readonly<Record<string, Alm05RelationKind>> =
 	// elmTagCount }, so re-declaring the relation would let the cell be accepted
 	// on vocabulary equality alone — which is explicitly insufficient. The
 	// re-declaration requires the E row facts to carry the projection comparison.
-	"E:Q05": "capture_insufficient",
+	// C11/W2a (c11-e-q05): the original proposition is preserved. The E arm now
+	// emits MEASURED runtime projection facts from the genuine production closed
+	// helper/decoder (known/unknown reason admission, projection status, executed
+	// false, recovery directive, decoder round-trip, executed:true refusal), so
+	// the cell is comparable on the projection/admission relation instead of
+	// remaining capture-insufficient.
+	"E:Q05": "semantic_equality",
 	// ---- R arm: real receiving observations (21) ---------------------------
 	"R:Q01": "semantic_equality",
 	"R:Q02": "semantic_equality",

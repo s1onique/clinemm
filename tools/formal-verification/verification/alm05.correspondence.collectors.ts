@@ -23,6 +23,13 @@ import {
 	type Alm05CorrespondenceArm,
 	type Alm05DSubkey,
 } from "./alm05.correspondence.manifest.ts"
+// C11/W2a (c11-e-q05): the GENUINE production closed helper/decoder the E arm
+// must MEASURE — never a replica and never a manifest constant.
+import {
+	createPolicyRefusal as alm05CreatePolicyRefusal,
+	decodePolicyRefusal as alm05DecodePolicyRefusal,
+	isHostPolicyRefusalReason as alm05IsHostPolicyRefusalReason,
+} from "../../../sdk/packages/shared/src/llms/tools"
 
 /**
  * Producer provenance of ONE observation (C9/R1).
@@ -298,13 +305,44 @@ export function collectAlm05ECorrespondence(input: {
 			reasons.push(`vocabulary_missing_in_elm:${tag}`)
 		}
 	}
+
+	// ---- MEASURED RUNTIME PROJECTION FACTS ---------------------------------
+	// C11/W2a: drive the REAL closed helpers on a KNOWN and an UNKNOWN reason.
+	const knownReason = "authority_not_established"
+	const unknownReason = "unknown_reason"
+	const knownAdmitted = alm05IsHostPolicyRefusalReason(knownReason)
+	const unknownAdmitted = alm05IsHostPolicyRefusalReason(unknownReason)
+	let everyElmTagAdmitted = elmTags.length > 0
+	for (const tag of elmTags) {
+		if (!alm05IsHostPolicyRefusalReason(tag)) everyElmTagAdmitted = false
+	}
+	const projected = alm05CreatePolicyRefusal(knownReason)
+	if (projected === undefined) reasons.push("runtime_projection_absent")
+	const executedTrue = alm05DecodePolicyRefusal(
+		JSON.stringify({ ...(projected ?? {}), executed: true }),
+	)
+	const roundTrip =
+		projected !== undefined && alm05DecodePolicyRefusal(JSON.stringify(projected)) !== undefined
+
 	return {
 		rows: [
 			{
 				arm: "E",
 				key: "Q05",
 				sourceDigest: input.sourceDigest,
-				facts: { vocabularyEqual: equal ? "true" : "false", elmTagCount: String(elmTags.length) },
+				facts: {
+					vocabularyEqual: equal ? "true" : "false",
+					elmTagCount: String(elmTags.length),
+					knownReasonAdmitted: knownAdmitted ? "true" : "false",
+					unknownReasonAdmitted: unknownAdmitted ? "true" : "false",
+					everyElmTagAdmitted: everyElmTagAdmitted ? "true" : "false",
+					projectedStatus: projected?.status ?? "absent",
+					projectedExecuted:
+						projected?.executed === undefined ? "absent" : String(projected.executed),
+					projectedRecovery: projected?.recovery ?? "absent",
+					roundTripDecoded: roundTrip ? "true" : "false",
+					executedTrueRejected: executedTrue === undefined ? "true" : "false",
+				},
 			},
 		],
 		reasons,
