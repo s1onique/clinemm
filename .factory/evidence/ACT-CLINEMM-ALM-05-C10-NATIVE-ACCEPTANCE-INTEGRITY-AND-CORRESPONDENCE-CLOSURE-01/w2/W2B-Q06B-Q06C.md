@@ -50,27 +50,61 @@ cd apps/vscode && bun test src/sdk/__tests__/alm05c10.w2b.q06b-c.witness.test.ts
 This is NOT the absent-disposition measurement, contains no fabricated
 pre-executor stamp, and adds no execute.
 
-## 3. R:Q06b — open
+## 3. R:Q06b — scoped mixed batch (EXECUTED)
 
-The mixed-batch sibling seam lives in
-`apps/vscode/src/sdk/__tests__/alm05c7.q06-mixed-batch-dispatch.test.ts`:
-"refused occurrence at INDEX 0 beside an admitted sibling at index 1" and
-"refused occurrence at a NON-FIRST index (index 1) beside an admitted sibling at
-index 0", asserting the executor runs exactly once
-(`expect(emission.execute).toHaveBeenCalledTimes(1)`), the refused occurrence's
-disposition `rejected_before_execution` vs the sibling's `executed`, and that
-the admitted sibling keeps its OWN ordinary dispatch record. That harness — not
-the absence guard — is the R:Q06b owner seam; a W2b witness must emit the
-declared refusal plus the separate sibling state/carrier from ACTUAL observed
-values.
+The witness is attached to the REAL mixed-batch owner harness in
+`apps/vscode/src/sdk/__tests__/alm05c7.q06-mixed-batch-dispatch.test.ts`
+("refused occurrence at INDEX 0 beside an admitted sibling at index 1"), which
+already asserts the discriminating facts. The new emission records only the
+ACTUAL observed values:
 
-## 4. Still to do for this item
+- `dispatchKnowledge: "scoped_mixed_batch"`
+- `refusedDisposition: "rejected_before_execution"` (the refused occurrence)
+- `siblingDisposition: "executed"` (the admitted sibling)
+- `executorCalls: "1"` — the refused slot never reached the executor; the
+  sibling reached it EXACTLY once (no re-dispatch)
+- `siblingCarrier: "no_policy_refusal_on_sibling"` — the typed refusal carrier
+  exists ONLY on the refused occurrence
+- `refusedCarrier: "typed_policy_refusal"`
 
-1. Emit the R:Q06b observation from the real mixed-batch harness (declared
-   refusal must not assert not-executed for the sibling and must not
-   re-dispatch it; observe the separate sibling state and carrier).
-2. Update the frozen manifest's expected facts for R:Q06b and R:Q06c from
-   `{ dispatchKnowledge: "absent_is_opaque" }` to the observed facts, and drop
-   the superseded absence-guard emissions from the c8 witness, BEFORE either
-   cell can move off `capture_insufficient`.
-3. No production, model, oracle, corpus or Elm byte was changed.
+Observed console facts from that run: `{"executorCalls":1,
+"refusedDisposition":"rejected_before_execution","admittedDisposition":
+"executed","commandRows":2,"refusedRows":1}`.
+
+The refusal therefore neither asserts not-executed for the started sibling nor
+re-dispatches it, and the sibling keeps its own ordinary dispatch record.
+
+```
+cd apps/vscode && bun test src/sdk/__tests__/alm05c7.q06-mixed-batch-dispatch.test.ts
+  -> 3 pass / 0 fail, 21 expect() calls
+```
+
+## 4. Superseded absence-guard emission removed
+
+`alm05c8.q-remaining-receiving.test.ts` no longer emits `R:Q06b`/`R:Q06c` from
+the absent-disposition guard (the same `absent_is_opaque` fact on two tool
+names). Its assertions are unchanged — absence must still synthesize neither a
+dispatch claim nor a trusted refusal.
+
+```
+cd apps/vscode && bun test src/sdk/__tests__/alm05c8.q-remaining-receiving.test.ts \
+  src/sdk/__tests__/alm05c10.w2b.q06b-c.witness.test.ts
+  -> 5 pass / 0 fail, 30 expect() calls
+```
+
+## 5. Manifest expected facts aligned
+
+`tools/formal-verification/verification/alm05.correspondence.manifest.ts` —
+`R:Q06b` expectedFacts now the six observed mixed-batch facts; `R:Q06c`
+expectedFacts now `{ dispatchKnowledge: "started_non_terminal",
+executionDisposition: "backgrounded", commandCompleted: "false",
+startedJobIdentity: "observed" }`. Both cells remain declared
+`capture_insufficient` — the observations are now genuine discriminators, but
+promoting the relation is a separate decision with its own controls.
+
+Regression after the manifest change (status suites):
+`111 pass / 0 fail, 266 expect() calls` across validator + provenance + content
++ receipt.
+
+No production, model, oracle, corpus or Elm byte was changed.
+

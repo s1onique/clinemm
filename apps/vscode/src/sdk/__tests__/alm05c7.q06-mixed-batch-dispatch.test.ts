@@ -62,6 +62,7 @@ import { SdkMessageCoordinator } from "../sdk-message-coordinator"
 import { SdkSessionEventCoordinator, type SdkSessionEventCoordinatorOptions } from "../sdk-session-event-coordinator"
 import { LEARN_OVERRIDE, SessionAutoApprovalStore } from "../session-auto-approval"
 import { createTaskProxy } from "../task-proxy"
+import { emitAlm05Observation } from "./alm05.observations.emitter"
 
 vi.mock("../webview-grpc-bridge", () => ({ pushMessageToWebview: vi.fn().mockResolvedValue(undefined) }))
 vi.mock("@core/storage/disk", () => ({ saveClineMessages: vi.fn().mockResolvedValue(undefined) }))
@@ -364,6 +365,32 @@ describe("ACT-CLINEMM-ALM-05-C7 (W2b) / Q06 mixed batch: per-occurrence dispatch
 				refusedRows: refusedRows.length,
 			}),
 		)
+
+		// ACT-CLINEMM-ALM-05-C10 (W2b/R:Q06b): the SCOPED MIXED BATCH at the real
+		// occurrence/execution owner. Every fact below is the ACTUAL observed
+		// value: the refused occurrence never reached the executor, the admitted
+		// sibling reached it exactly once, the runtime classified them separately
+		// (`rejected_before_execution` vs `executed`), and the typed refusal
+		// carrier exists ONLY on the refused occurrence. The refusal therefore
+		// does NOT assert not-executed for the sibling and does NOT re-dispatch it.
+		emitAlm05Observation({
+			arm: "R",
+			key: "Q06b",
+			facts: {
+				dispatchKnowledge: "scoped_mixed_batch",
+				refusedDisposition: String(executionDispositionOf(refusedFinished[0])),
+				siblingDisposition: String(executionDispositionOf(admittedFinished[0])),
+				executorCalls: String(emission.execute.mock.calls.length),
+				siblingCarrier: admittedEnd?.policyRefusal === undefined ? "no_policy_refusal_on_sibling" : "carrier_on_sibling",
+				refusedCarrier: refusedEnd?.policyRefusal === undefined ? "no_carrier" : "typed_policy_refusal",
+			},
+			metadata: {
+				witness: "alm05c7.q06-mixed-batch-dispatch.test.ts",
+				batchForm: "parallel_tool_calls",
+				refusedIndex: "0",
+				siblingIndex: "1",
+			},
+		})
 	})
 
 	it("refused occurrence at a NON-FIRST index (index 1) beside an admitted sibling at index 0", async () => {

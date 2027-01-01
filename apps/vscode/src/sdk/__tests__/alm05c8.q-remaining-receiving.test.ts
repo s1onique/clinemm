@@ -321,14 +321,17 @@ describe("ACT-CLINEMM-ALM-05-C8 (W3a) / remaining Q arms", () => {
 			expect(row?.policyRefused).toBeUndefined()
 			// ACTUAL observed opaque absence: neither a dispatch claim nor a
 			// trusted refusal was synthesized from the missing disposition.
-			if (row?.commandExecutionDisposition === undefined && row?.policyRefused === undefined) {
-				emitAlm05Observation({
-					arm: "R",
-					key: toolName === "run_commands" ? "Q06b" : "Q06c",
-					facts: { dispatchKnowledge: "absent_is_opaque" },
-					metadata: { witness: "alm05c8.q-remaining-receiving.test.ts", toolName },
-				})
-			}
+			//
+			// ACT-CLINEMM-ALM-05-C10 (W2b): this absence measurement is NO LONGER
+			// the producer for R:Q06b / R:Q06c — it emitted the same
+			// `absent_is_opaque` fact for both cells on different tool names.
+			// R:Q06b is now observed at the real scoped mixed-batch owner
+			// (alm05c7.q06-mixed-batch-dispatch.test.ts) and R:Q06c at the real
+			// already-started backgrounded state
+			// (alm05c10.w2b.q06b-c.witness.test.ts). The assertions below are
+			// kept unchanged: absence must still synthesize nothing.
+			expect(row?.commandExecutionDisposition).toBeUndefined()
+			expect(row?.policyRefused).toBeUndefined()
 		}
 	})
 

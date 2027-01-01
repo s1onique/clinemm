@@ -391,7 +391,23 @@ export const ALM05_CORRESPONDENCE_KEYS: readonly Alm05CorrespondenceKeySpec[] = 
 		dSubkey: "Q06b_partial_dispatch",
 		arms: [
 			{ arm: "D", expectedFacts: {} },
-			{ arm: "R", expectedFacts: { dispatchKnowledge: "absent_is_opaque" } },
+			// C10/W2b (c10-r-q06b-c): observed at the REAL scoped mixed-batch
+			// occurrence owner (alm05c7.q06-mixed-batch-dispatch.test.ts) —
+			// the refused occurrence never reached the executor, the admitted
+			// sibling reached it exactly once, the runtime classified them
+			// separately, and the typed refusal carrier exists only on the
+			// refused occurrence.
+			{
+				arm: "R",
+				expectedFacts: {
+					dispatchKnowledge: "scoped_mixed_batch",
+					refusedDisposition: "rejected_before_execution",
+					siblingDisposition: "executed",
+					executorCalls: "1",
+					siblingCarrier: "no_policy_refusal_on_sibling",
+					refusedCarrier: "typed_policy_refusal",
+				},
+			},
 		],
 		obligation: "Partial dispatch knowledge: absence of a dispatch disposition is opaque and never synthesized.",
 	},
@@ -400,7 +416,19 @@ export const ALM05_CORRESPONDENCE_KEYS: readonly Alm05CorrespondenceKeySpec[] = 
 		dSubkey: "Q06c_started_dispatch",
 		arms: [
 			{ arm: "D", expectedFacts: {} },
-			{ arm: "R", expectedFacts: { dispatchKnowledge: "absent_is_opaque" } },
+			// C10/W2b (c10-r-q06b-c): observed at the REAL already-started state —
+			// a backgrounded-run envelope through the actual receiving translator
+			// yields commandExecutionDisposition "backgrounded" with
+			// commandCompleted false (alm05c10.w2b.q06b-c.witness.test.ts).
+			{
+				arm: "R",
+				expectedFacts: {
+					dispatchKnowledge: "started_non_terminal",
+					executionDisposition: "backgrounded",
+					commandCompleted: "false",
+					startedJobIdentity: "observed",
+				},
+			},
 		],
 		obligation: "Started dispatch knowledge: absence of a dispatch disposition is opaque and never synthesized.",
 	},
