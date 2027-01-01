@@ -40,7 +40,13 @@ export const EXECUTED_ROWS: readonly ExecutedRow[] = [
 	{ ids: ["E08"], witness: "opd03-c4-e08.ordinary-success.test.ts", runner: "bun", passed: 1, failed: 0 },
 	{ ids: ["E09"], witness: "opd03-c3-e09.not-applicable-completion.test.ts", runner: "bun", passed: 5, failed: 0 },
 	{ ids: ["E10"], witness: "opd03-c3-e10.operator-cancel-actionability.test.ts", runner: "bun", passed: 3, failed: 0 },
-	{ ids: ["E11"], witness: "opd03-c3-e11.terminal-surface.test.tsx", runner: "vitest", passed: 4, failed: 0 },
+	{
+		ids: ["E11"],
+		witness: "opd03-c3-e11.terminal-surface.test.tsx + opd03-c6-e11.rendered-report.test.tsx",
+		runner: "vitest",
+		passed: 7,
+		failed: 0,
+	},
 	{ ids: ["E12"], witness: "opd03-c3-w2c.host-resume-guard.test.ts", runner: "bun", passed: 5, failed: 0 },
 	{ ids: ["E13", "E14"], witness: "opd03-c3-e13e14.terminal-disposition-restore.test.ts", runner: "bun", passed: 5, failed: 0 },
 	{ ids: ["E18", "E22"], witness: "opd03-c4-e18-e22.effects-and-fencing.test.ts", runner: "bun", passed: 2, failed: 0 },
@@ -86,15 +92,14 @@ export const UNEXERCISED_SUBKEY_ARMS: readonly string[] = [
 	"E24:storage-write-failure",
 	"E24:expiry-clock-rollback",
 	"E26:elm-admission-before-effect",
-	// NOT discharged by the elimination lane. The E11 rendered-surface witness
-	// (opd03-c3-e11.terminal-surface.test.tsx, vitest, 4 pass) asserts the
-	// header ("Stopped", never Complete/Working/Paused), the absence of a
-	// Resume affordance and the absence of a diagnostic leak — but its render
-	// harness supplies only TaskHeaderTelemetry + ActionButtons over a
-	// `resume_task` fixture, so NO retained report row is in the rendered tree.
-	// The report is proven RETAINED at the coordinator level (E01, E02) and
-	// NOT proven RENDERED. Closing this needs a rendered-report harness.
-	"E11:rendered-report",
+	// E11:rendered-report WAS an uncovered arm: the E11 terminal-surface witness
+	// supplies no report row to its render tree. It is now COVERED by
+	// opd03-c6-e11.rendered-report.test.tsx (vitest, 3 pass), which renders the
+	// real CompletionOutputRow for a terminal non-success with the real
+	// resolveTerminalReportFraming and asserts the retained report text IS
+	// rendered, is NOT framed Completed (terminal_non_success is not a
+	// COMPLETED_PHASE), and that the same row under phase `completed` DOES get
+	// the Completed badge (discrimination control).
 ]
 
 /** The executed controls that discharge the three arms above. */
