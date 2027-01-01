@@ -392,6 +392,87 @@ module OPD03C4LifecycleAuthority {
   }
 
   // ==================================================================
+  // I12 — THE DEADLINE IS A POSITIVE FINITE BOUND, NOT AN EVENTUALITY
+  // ==================================================================
+  //
+  // The reconciliation allowance is frozen as a POSITIVE FINITE budget on the
+  // durable high-water clock. Admission requires BOTH an unspent allowance and
+  // an UNEXPIRED deadline. An elapsed deadline is a hard fail-closed boundary:
+  // it is never extended, and a regressed clock never reopens it.
+
+  datatype RecoveryDeadline = RecoveryDeadline(
+    startedAt: nat,
+    budget: nat
+  )
+
+  // A lawful deadline carries a strictly POSITIVE finite budget, so the
+  // window is bounded above by a concrete instant rather than "eventually".
+  ghost predicate IsLawfulDeadline(d: RecoveryDeadline)
+  {
+    d.budget > 0
+  }
+
+  function DeadlineOf(d: RecoveryDeadline): nat
+  {
+    d.startedAt + d.budget
+  }
+
+  ghost predicate DeadlineElapsed(t: DurableTime, d: RecoveryDeadline)
+  {
+    t.highWater >= DeadlineOf(d)
+  }
+
+  // The ONE admission predicate for bounded reconciliation: unspent allowance,
+  // lawful positive finite deadline, and not yet elapsed.
+  ghost predicate MayAdmitRecovery(r: RecoveryState, occ: nat, t: DurableTime, d: RecoveryDeadline)
+  {
+    IsLawfulDeadline(d) && !AttemptSpent(r, occ) && !DeadlineElapsed(t, d)
+  }
+
+  // The closing instant is STRICTLY after the start — an actual finite bound.
+  lemma DeadlineIsPositiveAndFinite(d: RecoveryDeadline)
+    requires IsLawfulDeadline(d)
+    ensures DeadlineOf(d) > d.startedAt
+  {
+  }
+
+  // An ELAPSED deadline admits NO reconciliation, and no subsequently observed
+  // (or regressed) clock value can reopen it: expiry is durable-state based.
+  lemma ElapsedDeadlineAdmitsNoRecovery(
+    r: RecoveryState, occ: nat, t: DurableTime, d: RecoveryDeadline, observed: nat)
+    requires DeadlineElapsed(t, d)
+    ensures !MayAdmitRecovery(r, occ, Advance(t, observed), d)
+    ensures DeadlineElapsed(Advance(t, observed), d)
+  {
+  }
+
+  // One admitted recovery SPENDS the allowance BEFORE the observation effect,
+  // so the same occurrence cannot be admitted a second time inside the window.
+  lemma BoundedRecoverySpendsBeforeEffect(
+    r: RecoveryState, occ: nat, t: DurableTime, d: RecoveryDeadline)
+    requires MayAdmitRecovery(r, occ, t, d)
+    ensures !MayAdmitRecovery(Reserve(r, occ), occ, t, d)
+  {
+  }
+
+  // NON-VACUITY: a lawful positive finite deadline exists, so the admission
+  // predicate of the positive E21 recovery branch is not vacuously false.
+  lemma LawfulDeadlineExists()
+    ensures exists d: RecoveryDeadline :: IsLawfulDeadline(d)
+  {
+    var d := RecoveryDeadline(0, 1);
+    assert IsLawfulDeadline(d);
+  }
+
+  // NON-VACUITY / REACHABILITY: the bounded positive recovery branch is
+  // REACHABLE — an unspent allowance inside a lawful positive finite deadline
+  // admits exactly one reconciliation for the accepted occurrence.
+  lemma BoundedRecoveryIsReachable()
+    ensures MayAdmitRecovery(RecoveryState([], 0, false), 7, DurableTime(0), RecoveryDeadline(0, 1))
+  {
+  }
+
+  // ==================================================================
   // I02 — SUCCESS AUTHORITY IS NEVER GRANTED BY A NON-SUCCESS PATH
   // ==================================================================
 

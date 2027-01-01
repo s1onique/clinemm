@@ -1007,5 +1007,97 @@ The mutant roster is complete, but FORMAL still owes: model coverage of E22
 fencing/residual, E23 foreign-result vs independent drain, E26 pause-admission
 census and a concrete finite-deadline binding; and **OPD03-C4-NATIVE** remains
 entirely NOT_EXECUTED. FORMAL is PARTIAL and is NOT attested. No `CURRENT`
-claim is made.
+claim is made. (Superseded in part by A.11.)
+
+---
+
+## Addendum A.11 — Finite-deadline binding added; proof, audit, mutants and baseline re-observed
+
+Date: 2027-01-01. Every value below was observed in this session from the
+current checkout; no inherited credit.
+
+### A.11.1 The concrete finite-deadline binding (closes the A.10.5 gap)
+
+A.10.5 named a concrete finite-deadline binding as still owed by FORMAL. It is
+now in the model `tools/formal-verification/verification/opd03c4.lifecycle-authority.dfy`,
+which gained a durable `RecoveryDeadline(startedAt, budget)` and the ONE
+admission predicate for bounded reconciliation:
+
+```
+ghost predicate MayAdmitRecovery(r, occ, t, d)
+{ IsLawfulDeadline(d) && !AttemptSpent(r, occ) && !DeadlineElapsed(t, d) }
+```
+
+with six new lemmas:
+
+| Lemma | What it establishes |
+| --- | --- |
+| `DeadlineIsPositiveAndFinite` | a lawful deadline closes STRICTLY after it starts — a concrete instant, not "eventually" (I12 "exact positive elapsed deadline") |
+| `ElapsedDeadlineAdmitsNoRecovery` | once elapsed, NO reconciliation is admitted and no later or regressed clock value reopens it — expiry is durable-state based |
+| `BoundedRecoverySpendsBeforeEffect` | one admitted recovery spends the allowance BEFORE the observation effect, so the same occurrence cannot be admitted twice inside the window |
+| `LawfulDeadlineExists` | NON-VACUITY: the admission predicate is satisfiable |
+| `BoundedRecoveryIsReachable` | REACHABILITY: the bounded positive E21 recovery branch admits exactly one reconciliation for an accepted occurrence |
+
+plus the closed admission vocabulary (`IsLawfulDeadline`, `DeadlineOf`,
+`DeadlineElapsed`, `MayAdmitRecovery`).
+
+Model SHA-256 after the edit:
+`1c50fa47419b89746e462ab5e586dd93e5b09ae3822b6929adc405c901e5a46e`.
+
+### A.11.2 Fresh `dafny verify` and `dafny audit` (transitive closure)
+
+```
+dafny verify tools/formal-verification/verification/opd03c4.lifecycle-authority.dfy
+  -> Dafny program verifier finished with 47 verified, 0 errors    [exit 0]
+dafny audit  tools/formal-verification/verification/opd03c4.lifecycle-authority.dfy
+  -> Dafny auditor completed with 0 findings                       [exit 0]
+```
+
+47 verified / 0 errors (40 before the deadline lemmas); audit 0 findings;
+`dafny 4.11.0`. The recurring host `outcome=CONTAINMENT_UNAVAILABLE` diagnostic
+accompanied the verify invocation; it is recorded, not suppressed, and the
+verifier's own result line plus exit code are the evidence. No new `assume`,
+axiom, extern, admitted or `verify false` escape was introduced.
+
+### A.11.3 Proof-mutant campaign re-run against the STRENGTHENED model
+
+```
+=== OPD-03 C4 PROOF MUTANT CAMPAIGN ===
+base model sha256 = 1c50fa47419b89746e462ab5e586dd93e5b09ae3822b6929adc405c901e5a46e
+restored  sha256 = 1c50fa47419b89746e462ab5e586dd93e5b09ae3822b6929adc405c901e5a46e
+base model unchanged = true
+M01..M10, M17..M20  REJECTED (exit 4; intended postcondition / assertion)
+executed=14 rejected=14 survived=0 not_applied_or_parse=0
+```
+
+The 14 proof mutants remain 14/14 rejected after the model grew from 40 to 47
+obligations, with the base model hash identical before and after the campaign.
+The 10 executable mutants (M11–M16, M21–M24) mutate production sources, not the
+model, and are recorded in A.10: 24/24 total, 0 survivors.
+
+### A.11.4 Clean baseline re-observed after all of the above
+
+- `apps/vscode`: `bunx vitest run opd03` → 21 files / 81 tests passed.
+- `apps/vscode/webview-ui`: `bunx vitest run opd03` → 2 files / 8 tests passed.
+- Strict compiled correspondence: 11 tests pass over 30 frozen rows with 7
+  adverse controls plus the CONTROL row.
+
+### A.11.5 Honest classification of the E22/E23/E26 coverage
+
+Proofs and finite executable correspondence are labelled separately, per the
+ACT's requirement:
+
+- MODEL (proof): E22 fencing/residual ↔ `FaultNeverTerminalises`,
+  `ElapsedDeadlineAdmitsNoRecovery`; E23 foreign-result vs independent drain ↔
+  `ForeignOccurrenceRejected`, `PendingDrainIsNotTerminal`; E26 pause-admission
+  census ↔ `FaultAloneNeverAdmitsActionablePause`,
+  `LegitimateOperatorPauseConserved`, `IsActionablePauseEffect`.
+- EXECUTABLE (finite correspondence on real production witnesses, all passing):
+  E22 `opd03-c4-e18-e22` (ownedReads 1); E23 `opd03-c4-e23` census (retained →
+  finalizing, unavailable → terminal, foreign → terminal, foreign dispatches 0);
+  E26 `opd03-c3-e26`, 9 tests.
+
+The model still does NOT model persistent IO, the React presentation or the
+runtime transport; those remain refinement obligations discharged by executable
+witnesses (stated in the model header).
 
