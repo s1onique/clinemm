@@ -3,13 +3,6 @@
   "_note": "VERSIONED C7 SUCCESSOR of opd01c5c5.correspondence.manifest.json (the frozen C5-C5 manifest is preserved byte-exact). Every one of the 56 authority-map subjects is recomputed from the CURRENT committed bytes; the nine subjects that drifted from the frozen C5-C5 expectation are the integrated OPD-02/OPD-03 production deltas adjudicated in w4/a02-mismatch-map.md. This is a source-bound successor manifest only; it does not by itself register a native target.",
   "subjects": {
     "admission:c5": "2a39e3a8a0a85154cc42b14e49fe93ec15f1698cf0ae81135fbe51d28c759895",
-    "c7:conserved-roster": "cde497d9a1504bc056fc77873edd9efe5bd0df863b0668f13a4270f5012201b9",
-    "c7:ctx-identified-delivery": "103bd63aea1d4d3ae3154239d71ecdfeb53aa46f15faf227c782473a29cc47ee",
-    "c7:ctx-residual-binding": "51844ec14e293fbfb05d9c2cb34f9720d4e8480f3452fcbacb9bad0e9798fe10",
-    "c7:ctx-residual-facts": "f7c7c0cf9ce72550c99e79029a0c2ac6a4b70ad67f45dfb91877bdfada998c6c",
-    "c7:dispatcher": "587d7634cc022715d9effddf67d2b49a5ee0442a262c0427b1dbd4b5309de07d",
-    "c7:semantic-oracle": "fc5349ccc7eb8755babc5d42d261b37b7b49e8740357d9281d7c94db6d545d4e",
-    "c7:wrapper-witness": "07bbf4f3c54471c5807063969500bc72b2ec98448a82cff868a0f5290939762c",
     "driver:c5": "afb8a5105f16edc872ac5f38548afcc0e93d40fbc8fd3c09319bc1e9f7a6221c",
     "driver:c5c5": "e9af9b7a403cc1c008d4711e235b6c983541e20bbe6794600eb7378711d38444",
     "gate:kernels": "be3f87aa1a4085841769913cbc2b874faa946819238a5b59b262dae6660520f0",
@@ -89,6 +82,15 @@
       "ctx01c7.identified-delivery.dfy": "103bd63aea1d4d3ae3154239d71ecdfeb53aa46f15faf227c782473a29cc47ee",
       "ctx01c7.residual-facts.dfy": "f7c7c0cf9ce72550c99e79029a0c2ac6a4b70ad67f45dfb91877bdfada998c6c",
       "ctx01c7.residual-binding.ts": "51844ec14e293fbfb05d9c2cb34f9720d4e8480f3452fcbacb9bad0e9798fe10"
+    },
+    "subjects": {
+      "c7:conserved-roster": "cde497d9a1504bc056fc77873edd9efe5bd0df863b0668f13a4270f5012201b9",
+      "c7:ctx-identified-delivery": "103bd63aea1d4d3ae3154239d71ecdfeb53aa46f15faf227c782473a29cc47ee",
+      "c7:ctx-residual-binding": "51844ec14e293fbfb05d9c2cb34f9720d4e8480f3452fcbacb9bad0e9798fe10",
+      "c7:ctx-residual-facts": "f7c7c0cf9ce72550c99e79029a0c2ac6a4b70ad67f45dfb91877bdfada998c6c",
+      "c7:dispatcher": "587d7634cc022715d9effddf67d2b49a5ee0442a262c0427b1dbd4b5309de07d",
+      "c7:semantic-oracle": "fc5349ccc7eb8755babc5d42d261b37b7b49e8740357d9281d7c94db6d545d4e",
+      "c7:wrapper-witness": "07bbf4f3c54471c5807063969500bc72b2ec98448a82cff868a0f5290939762c"
     }
   }
 }
