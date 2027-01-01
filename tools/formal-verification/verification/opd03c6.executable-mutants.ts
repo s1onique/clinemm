@@ -37,7 +37,7 @@ const MUTANTS: readonly ExecMutant[] = [
 		file: RESTORE,
 		find: `export function restoreTerminalDisposition(raw: unknown): RestoredTerminalDisposition | undefined {\n\tif (raw === undefined || raw === null) {\n\t\treturn undefined\n\t}`,
 		replace: `export function restoreTerminalDisposition(raw: unknown): RestoredTerminalDisposition | undefined {\n\tif (raw === undefined || raw === null || true) {\n\t\treturn undefined\n\t}`,
-		witness: RACES,
+		witness: "src/sdk/__tests__/opd03-c3-e13e14.terminal-disposition-restore.test.ts",
 	},
 	{
 		id: "M16",
