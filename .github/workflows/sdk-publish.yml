@@ -105,7 +105,7 @@ jobs:
         if: steps.check_commits.outputs.skip != 'true'
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: "1.4.2"
+          bun-version: "1.4.4"
 
       - name: Setup Node.js
         if: steps.check_commits.outputs.skip != 'true'

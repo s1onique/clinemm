@@ -137,7 +137,7 @@ jobs:
             - name: Setup Bun
               uses: oven-sh/setup-bun@v2
               with:
-                  bun-version: "1.4.2"
+                  bun-version: "1.4.4"
 
             - name: Record actual resolved evaluated revision
               id: revision
@@ -185,7 +185,7 @@ jobs:
             - name: Setup Bun
               uses: oven-sh/setup-bun@v2
               with:
-                  bun-version: "1.4.2"
+                  bun-version: "1.4.4"
 
             # ONE bounded attempt, single selected mandatory subject, no retry.
             # Candidate output goes to a disposable invocation-scoped directory
@@ -228,7 +228,7 @@ jobs:
             - name: Setup Bun
               uses: oven-sh/setup-bun@v2
               with:
-                  bun-version: "1.4.2"
+                  bun-version: "1.4.4"
 
             # ADMITTED ENVIRONMENT (ACT-CLINEMM-VTK-CQ-06-C2). The pinned
             # toolchain bootstrap runs ONLY in trusted context: an untrusted
@@ -293,7 +293,7 @@ jobs:
             - name: Setup Bun
               uses: oven-sh/setup-bun@v2
               with:
-                  bun-version: "1.4.2"
+                  bun-version: "1.4.4"
 
             # ADMITTED ENVIRONMENT (ACT-CLINEMM-VTK-CQ-06-C2). The SAME pinned
             # bootstrap + runner label as the read-only admission job: if this
@@ -379,7 +379,7 @@ jobs:
             - name: Setup Bun
               uses: oven-sh/setup-bun@v2
               with:
-                  bun-version: "1.4.2"
+                  bun-version: "1.4.4"
 
             - name: Download candidate artifact of THIS run
               uses: actions/download-artifact@v4
@@ -438,7 +438,7 @@ jobs:
             - name: Setup Bun
               uses: oven-sh/setup-bun@v2
               with:
-                  bun-version: "1.4.2"
+                  bun-version: "1.4.4"
 
             - name: Refuse dispatch bound to a different revision
               env:

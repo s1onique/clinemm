@@ -49,7 +49,7 @@ jobs:
             - name: Setup Bun (repository-pinned version)
               uses: oven-sh/setup-bun@v2
               with:
-                  bun-version: "1.4.2"
+                  bun-version: "1.4.4"
 
             - name: Run the comparison maintenance tests
               run: bun test factory/scripts/harness-parity/

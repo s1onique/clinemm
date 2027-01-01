@@ -84,10 +84,10 @@ jobs:
               id: build_started
               run: echo "value=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
 
-            - name: Setup Bun (pinned 1.4.2)
+            - name: Setup Bun (pinned 1.4.4)
               uses: oven-sh/setup-bun@v2
               with:
-                  bun-version: "1.4.2"
+                  bun-version: "1.4.4"
 
             - name: Setup Node.js (pinned 22)
               uses: actions/setup-node@v4

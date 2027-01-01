@@ -120,7 +120,7 @@ def _vtk_toolchain_identity(**overrides) -> dict:
         "dafny": "Dafny 4.11.0",
         "z3_path": "/nix/store/z3/bin/z3",
         "node": "v22.22.3",
-        "bun": "1.4.2",
+        "bun": "1.4.4",
         "lemmascript": "0.6.21",
         "lockfile_sha256": "b" * 64,
     }

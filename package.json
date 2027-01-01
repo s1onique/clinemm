@@ -72,7 +72,7 @@
     "module": "index.ts",
     "type": "module",
     "engines": {
-        "bun": "1.4.2",
+        "bun": "1.4.4",
         "node": ">=22"
     },
     "devDependencies": {
@@ -110,7 +110,7 @@
         "better-sqlite3",
         "grpc-tools"
     ],
-    "packageManager": "bun@1.4.2",
+    "packageManager": "bun@1.4.4",
     "patchedDependencies": {
         "@opentui-ui/dialog@0.1.2": "patches/@opentui-ui%2Fdialog@0.1.2.patch",
         "ollama-ai-provider-v2@4.0.1": "patches/ollama-ai-provider-v2@4.0.1.patch",
