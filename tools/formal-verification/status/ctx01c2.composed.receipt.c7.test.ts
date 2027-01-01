@@ -251,6 +251,12 @@ function segmentFiles(plan: Ctx01c5SegmentPlan, evidenceRoot: string): Map<strin
 			childSignal: null,
 			classifiedFromRaw: true,
 		}));
+		// ACT-CLINEMM-CTX-01-C10 (R02): the mandatory GREEN executable baseline.
+		const baseOut = art(
+			"baseline.stdout.log",
+			"oracle exit: 0\ncorrespondence: compared=95 mismatches=0\nCORRESPONDENCE OK\n",
+		);
+		const baseErr = art("baseline.stderr.log", "");
 		const manifest = ctx01c6BuildSegmentManifest({
 			plan,
 			segmentId: seg.segmentId,
@@ -267,6 +273,17 @@ function segmentFiles(plan: Ctx01c5SegmentPlan, evidenceRoot: string): Map<strin
 			rawStdout: out,
 			rawStderr: err,
 			arms,
+			baseline: {
+				oracleSha256: "c".repeat(64),
+				translateExit: 0,
+				oracleExit: 0,
+				runnerExit: 0,
+				oracleRows: 95,
+				compared: 95,
+				mismatches: 0,
+				rawStdout: baseOut,
+				rawStderr: baseErr,
+			},
 		});
 		files.set(
 			`${evidenceRoot}/${attemptPrefix}/manifest.json`,

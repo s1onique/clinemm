@@ -177,7 +177,32 @@ function evidenceManifest(root: string, segmentId = "seg-01") {
 		rawStdout: out.binding,
 		rawStderr: err.binding,
 		arms,
+		baseline: baselineEvidence(root),
 	});
+}
+
+/**
+ * ACT-CLINEMM-CTX-01-C10 (R02): the MANDATORY green executable baseline
+ * evidence, with ACTUAL retained bytes carrying the measured green facts.
+ */
+function baselineEvidence(root: string) {
+	const stdout = writeArtifact(
+		root,
+		"baseline.stdout",
+		"oracle exit: 0\ncorrespondence: compared=95 mismatches=0\nCORRESPONDENCE OK\n",
+	);
+	const stderr = writeArtifact(root, "baseline.stderr", "");
+	return {
+		oracleSha256: SHA,
+		translateExit: 0,
+		oracleExit: 0,
+		runnerExit: 0,
+		oracleRows: 95,
+		compared: 95,
+		mismatches: 0,
+		rawStdout: stdout.binding,
+		rawStderr: stderr.binding,
+	};
 }
 
 describe("CTX01-C6 B03 — receiving raw-byte re-read", () => {

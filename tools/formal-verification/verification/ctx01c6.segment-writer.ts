@@ -352,6 +352,54 @@ export function ctx01c6RunSegment(input: {
 }
 
 /**
+ * ACT-CLINEMM-CTX-01-C10 (R02) — build the segment's GREEN EXECUTABLE BASELINE
+ * evidence from the ACTUAL retained baseline bytes. The facts are RE-DERIVED
+ * here from those bytes (rows counted from the oracle stdout, counts parsed from
+ * the comparator's own stdout); the child exit codes come from the facts the
+ * running campaign recorded for the SAME invocation. Nothing is taken from a
+ * label, and an absent/red/short baseline yields null so the segment is refused.
+ */
+function ctx01c6BaselineEvidenceFromRaw(
+	evidenceRoot: string,
+	segmentId: string,
+	attemptId: string,
+): Ctx01c6BaselineEvidence | null {
+	const prefix = `segments/${segmentId}/${attemptId}/raw/BASELINE`;
+	const runOut = bindFile(evidenceRoot, `${prefix}/runner.stdout.bin`);
+	const runErr = bindFile(evidenceRoot, `${prefix}/runner.stderr.bin`);
+	const oracleOutPath = `${prefix}/oracle.stdout.bin`;
+	if (runOut === null || runErr === null || !existsSync(join(evidenceRoot, oracleOutPath))) {
+		return null;
+	}
+	const runnerText = `${readFileSync(join(evidenceRoot, `${prefix}/runner.stdout.bin`), "utf8")}${readFileSync(join(evidenceRoot, `${prefix}/runner.stderr.bin`), "utf8")}`;
+	const oracleRows = readFileSync(join(evidenceRoot, oracleOutPath), "utf8")
+		.split("\n")
+		.map((l) => l.trim())
+		.filter((l) => l.length > 0).length;
+	const compared = /compared=(\d+)/.exec(runnerText);
+	const mismatches = /mismatches=(\d+)/.exec(runnerText);
+	const factsPath = join(evidenceRoot, `${prefix}/baseline-facts.json`);
+	if (!existsSync(factsPath)) return null;
+	const facts = JSON.parse(readFileSync(factsPath, "utf8")) as {
+		oracleSha256?: unknown;
+		translateExit?: unknown;
+		oracleExit?: unknown;
+		runnerExit?: unknown;
+	};
+	return {
+		oracleSha256: typeof facts.oracleSha256 === "string" ? facts.oracleSha256 : "",
+		translateExit: typeof facts.translateExit === "number" ? facts.translateExit : null,
+		oracleExit: typeof facts.oracleExit === "number" ? facts.oracleExit : null,
+		runnerExit: typeof facts.runnerExit === "number" ? facts.runnerExit : null,
+		oracleRows,
+		compared: compared === null ? null : Number(compared[1]),
+		mismatches: mismatches === null ? null : Number(mismatches[1]),
+		rawStdout: runOut,
+		rawStderr: runErr,
+	};
+}
+
+/**
  * FINALISE: derive every arm's outcome from its RETAINED raw bytes, build the
  * 2.x manifest, refuse it through the shared receiving seam if it would not
  * validate, and only then publish it atomically.
@@ -401,6 +449,15 @@ function ctx01c6FinalizeSegment(a: {
 	const rawStderr = bindFile(a.evidenceRootAbs, `${a.attemptRel}/campaign.stderr.bin`);
 	if (rawStdout === null || rawStderr === null) return fail(["SEGMENT_RAW_OUTPUT_ABSENT"]);
 
+	// ACT-CLINEMM-CTX-01-C10 (R02): the segment's GREEN EXECUTABLE BASELINE is
+	// mandatory evidence. No green baseline -> no manifest -> no credit.
+	const baseline = ctx01c6BaselineEvidenceFromRaw(
+		a.evidenceRootAbs,
+		a.segmentId,
+		a.attemptId,
+	);
+	if (baseline === null) return fail(["BASELINE_RAW_EVIDENCE_ABSENT"]);
+
 	const manifest = ctx01c6BuildSegmentManifest({
 		plan: a.plan,
 		segmentId: a.segmentId,
@@ -419,6 +476,7 @@ function ctx01c6FinalizeSegment(a: {
 		rawStdout,
 		rawStderr,
 		arms,
+		baseline,
 	});
 
 	// The writer validates its OWN output through the receiving seam it shares

@@ -375,6 +375,32 @@ export interface Ctx01c6SegmentArmEvidence {
 }
 
 /**
+ * ACT-CLINEMM-CTX-01-C10 (R02) — the segment's GREEN EXECUTABLE BASELINE, as
+ * RETAINED RAW BYTES plus the measured facts derived from them.
+ *
+ * A differential arm label is only causal relative to an unmutated baseline that
+ * actually RAN and was GREEN with the same comparator. The baseline is therefore
+ * bound like every other piece of evidence: the receiving side re-reads and
+ * re-hashes the retained baseline streams from its OWN view and re-derives the
+ * facts from those bytes (never from a label or a supplied digest).
+ */
+export interface Ctx01c6BaselineEvidence {
+	/** The unmutated compiled oracle's digest (measured). */
+	readonly oracleSha256: string;
+	readonly translateExit: number | null;
+	readonly oracleExit: number | null;
+	readonly runnerExit: number | null;
+	/** Rows the unmutated oracle actually produced. */
+	readonly oracleRows: number;
+	/** Comparator counts the unmutated baseline actually reported. */
+	readonly compared: number | null;
+	readonly mismatches: number | null;
+	/** The baseline's own raw comparator stdout / stderr, as retained bytes. */
+	readonly rawStdout: Ctx01c6ArtifactBinding;
+	readonly rawStderr: Ctx01c6ArtifactBinding;
+}
+
+/**
  * The EVIDENCE-BOUND manifest (schema 2.x). It is a declaration OF an actual
  * contained execution, never a summary a caller may author.
  */
@@ -391,6 +417,8 @@ export interface Ctx01c6SegmentManifest extends Ctx01c5SegmentManifest {
 	readonly rawStdout: Ctx01c6ArtifactBinding;
 	readonly rawStderr: Ctx01c6ArtifactBinding;
 	readonly arms: readonly Ctx01c6SegmentArmEvidence[];
+	/** ACT-CLINEMM-CTX-01-C10 (R02): the MANDATORY green executable baseline. */
+	readonly baseline?: Ctx01c6BaselineEvidence;
 }
 
 /**
@@ -417,6 +445,8 @@ export function ctx01c6BuildSegmentManifest(input: {
 	readonly rawStdout: Ctx01c6ArtifactBinding;
 	readonly rawStderr: Ctx01c6ArtifactBinding;
 	readonly arms: readonly Ctx01c6SegmentArmEvidence[];
+	/** ACT-CLINEMM-CTX-01-C10 (R02): the measured green executable baseline. */
+	readonly baseline?: Ctx01c6BaselineEvidence;
 }): Ctx01c6SegmentManifest {
 	return {
 		schema: CTX01C5_SEGMENT_MANIFEST_SCHEMA,
@@ -444,6 +474,7 @@ export function ctx01c6BuildSegmentManifest(input: {
 		rawStdout: input.rawStdout,
 		rawStderr: input.rawStderr,
 		arms: input.arms,
+		...(input.baseline === undefined ? {} : { baseline: input.baseline }),
 	};
 }
 
@@ -485,6 +516,36 @@ export function ctx01c5BuildSegmentManifest(input: {
  * explicit; an incomplete, failed, interrupted, stale, foreign or malformed
  * segment NEVER becomes accepted evidence.
  */
+/**
+ * ACT-CLINEMM-CTX-01-C10 (R02) — structural + FACT validation of the segment's
+ * GREEN EXECUTABLE BASELINE. The facts must describe exactly a green unmutated
+ * run of the same 95-row relation: exit 0 everywhere, 95 rows, compared=95,
+ * mismatches=0. A missing, red, short, failed or mapping-inconsistent baseline
+ * refuses the WHOLE segment (and with it every differential arm it claims).
+ */
+export function ctx01c6ValidateBaselineEvidence(baseline: unknown): string[] {
+	const reasons: string[] = [];
+	if (baseline === null || typeof baseline !== "object") {
+		reasons.push("BASELINE_EVIDENCE_ABSENT");
+		return reasons;
+	}
+	const b = baseline as Partial<Ctx01c6BaselineEvidence>;
+	if (!ctx01c6IsSha256Hex(b.oracleSha256)) reasons.push("BASELINE_ORACLE_SHA_INVALID");
+	if (b.translateExit !== 0) reasons.push(`BASELINE_TRANSLATE_EXIT:${String(b.translateExit)}`);
+	if (b.oracleExit !== 0) reasons.push(`BASELINE_ORACLE_EXIT:${String(b.oracleExit)}`);
+	if (b.runnerExit !== 0) reasons.push(`BASELINE_RUNNER_EXIT:${String(b.runnerExit)}`);
+	if (b.oracleRows !== 95) reasons.push(`BASELINE_ORACLE_ROWS:${String(b.oracleRows)}`);
+	if (b.compared !== 95) reasons.push(`BASELINE_COMPARED:${String(b.compared)}`);
+	if (b.mismatches !== 0) reasons.push(`BASELINE_MISMATCHES:${String(b.mismatches)}`);
+	reasons.push(
+		...ctx01c6ValidateArtifactBinding(b.rawStdout, "baseline.rawStdout", "substantive"),
+	);
+	reasons.push(
+		...ctx01c6ValidateArtifactBinding(b.rawStderr, "baseline.rawStderr", "diagnostic-stderr"),
+	);
+	return reasons;
+}
+
 export function ctx01c5ValidateSegmentManifest(
 	manifest: unknown,
 	plan: Ctx01c5SegmentPlan,
@@ -554,6 +615,12 @@ export function ctx01c5ValidateSegmentManifest(
 			"diagnostic-stderr",
 		),
 	);
+
+	// ---- ACT-CLINEMM-CTX-01-C10 (R02): the MANDATORY GREEN EXECUTABLE BASELINE.
+	// A differential arm label without a measured, green, unmutated baseline is
+	// NOT causal. The baseline is required structurally AND its measured facts
+	// must be exactly a GREEN run of the same 95-row relation.
+	reasons.push(...ctx01c6ValidateBaselineEvidence(v2.baseline));
 
 	// ---- COMMAND + ATTEMPT: what actually ran, and which attempt it was ----
 	if (!Array.isArray(v2.command?.argv) || v2.command.argv.length === 0) {
@@ -886,6 +953,7 @@ export function ctx01c6ValidateSegmentEvidenceFromDisk(
 	const artifacts: { label: string; relativePath: string; observedSha256: string | null }[] = [];
 	const seenPaths = new Map<string, string>();
 	const m = manifest as Partial<Ctx01c6SegmentManifest> | null;
+	const baselineRec = (m?.baseline ?? null) as Partial<Ctx01c6BaselineEvidence> | null;
 
 	const check = (binding: unknown, label: string, role: Ctx01c6ArtifactRole): void => {
 		const b = binding as Partial<Ctx01c6ArtifactBinding> | null;
@@ -908,6 +976,11 @@ export function ctx01c6ValidateSegmentEvidenceFromDisk(
 
 	check(m?.rawStdout, "segment.rawStdout", "substantive");
 	check(m?.rawStderr, "segment.rawStderr", "diagnostic-stderr");
+	// ACT-CLINEMM-CTX-01-C10 (R02): the MANDATORY green executable baseline
+	// is re-read and re-hashed from the SAME receiving view. An absent or
+	// red baseline refuses the whole segment and every differential arm in it.
+	check(baselineRec?.rawStdout, "baseline.rawStdout", "substantive");
+	check(baselineRec?.rawStderr, "baseline.rawStderr", "diagnostic-stderr");
 	const arms = Array.isArray(m?.arms) ? m!.arms : [];
 	for (const arm of arms) {
 		const armRec = arm as { id?: unknown; rawStdout?: unknown; rawStderr?: unknown };
@@ -1010,6 +1083,7 @@ export function ctx01c6ValidateSegmentEvidenceFromView(
 	const artifacts: { label: string; relativePath: string; observedSha256: string | null }[] = [];
 	const seenPaths = new Map<string, string>();
 	const m = manifest as Partial<Ctx01c6SegmentManifest> | null;
+	const baselineRec = (m?.baseline ?? null) as Partial<Ctx01c6BaselineEvidence> | null;
 
 	const check = (binding: unknown, label: string, role: Ctx01c6ArtifactRole): void => {
 		const b = binding as Partial<Ctx01c6ArtifactBinding> | null;
@@ -1032,6 +1106,11 @@ export function ctx01c6ValidateSegmentEvidenceFromView(
 
 	check(m?.rawStdout, "segment.rawStdout", "substantive");
 	check(m?.rawStderr, "segment.rawStderr", "diagnostic-stderr");
+	// ACT-CLINEMM-CTX-01-C10 (R02): the MANDATORY green executable baseline
+	// is re-read and re-hashed from the SAME receiving view. An absent or
+	// red baseline refuses the whole segment and every differential arm in it.
+	check(baselineRec?.rawStdout, "baseline.rawStdout", "substantive");
+	check(baselineRec?.rawStderr, "baseline.rawStderr", "diagnostic-stderr");
 	const arms = Array.isArray(m?.arms) ? m!.arms : [];
 	for (const arm of arms) {
 		const armRec = arm as { id?: unknown; rawStdout?: unknown; rawStderr?: unknown };

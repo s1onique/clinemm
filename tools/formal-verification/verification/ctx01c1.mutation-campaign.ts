@@ -295,6 +295,46 @@ export function isToolFailure(text: string): boolean {
 	);
 }
 
+// ACT-CLINEMM-CTX-01-C10 (R02) — the correspondence-arm classification, EXTRACTED
+// verbatim from the incumbent inline logic so the causal defect is reproducible
+// and the repair is measurable against the SAME predicate.
+//
+// REPRODUCED DEFECT (R02): this predicate reads ONLY the arm's own oracle exit,
+// comparator counts and MISMATCH rows. It never compares the arm against the
+// UNMUTATED executable baseline. Because the incumbent baseline check is only
+// `dafny verify MODEL` (a PROOF check, not an executable one), an already-RED
+// comparator makes EVERY arm look differentially detected: the measured
+// unmutated frozen-runner output is oracle exit 0, runner exit 1, compared=95,
+// mismatches=57 with MISMATCH rows — exactly the shape this returns
+// DIFFERENTIAL_DETECTED for. That is why the historical 14 labels are
+// CAUSAL_CREDIT_UNESTABLISHED.
+export interface Ctx01c1CorrespondenceArmVerdict {
+	readonly outcome: "DIFFERENTIAL_DETECTED" | "SURVIVED" | "INVALID_ARM";
+	readonly compared: number | null;
+	readonly mismatches: number | null;
+}
+
+export function ctx01c1ClassifyCorrespondenceArm(input: {
+	readonly oracleStatus: number | null;
+	readonly runnerStatus: number | null;
+	readonly combined: string;
+}): Ctx01c1CorrespondenceArmVerdict {
+	const comparedMatch = /compared=(\d+)/.exec(input.combined);
+	const mismatchesMatch = /mismatches=(\d+)/.exec(input.combined);
+	const compared = comparedMatch === null ? null : Number(comparedMatch[1]);
+	const mismatchCount = mismatchesMatch === null ? null : Number(mismatchesMatch[1]);
+	const hasMismatchRows = /^MISMATCH /m.test(input.combined);
+	const oracleGateFailed = /ORACLE GATE FAILED/.test(input.combined);
+	let outcome: Ctx01c1CorrespondenceArmVerdict["outcome"];
+	if (input.oracleStatus !== 0) outcome = "INVALID_ARM";
+	else if (input.runnerStatus === 0) outcome = "SURVIVED";
+	else if (oracleGateFailed || compared === null || compared === 0) outcome = "INVALID_ARM";
+	else if (mismatchCount !== null && mismatchCount > 0 && hasMismatchRows)
+		outcome = "DIFFERENTIAL_DETECTED";
+	else outcome = "INVALID_ARM";
+	return { outcome, compared, mismatches: mismatchCount };
+}
+
 // ACT-CLINEMM-CTX-01-C6 (B03) — RETAIN the ACTUAL raw bytes of every child
 // subprocess when the ACT-owned evidence directory is supplied.
 //
@@ -317,6 +357,85 @@ function retainRawBytes(
 	mkdirSync(dir, { recursive: true });
 	writeFileSync(join(dir, `${label}.stdout.bin`), result.stdout ?? "");
 	writeFileSync(join(dir, `${label}.stderr.bin`), result.stderr ?? "");
+}
+
+// ACT-CLINEMM-CTX-01-C10 (R02) — the MANDATORY EXECUTABLE BASELINE GATE.
+//
+// Differential credit is only meaningful against a GREEN unmutated executable
+// baseline measured with the SAME canonical comparator, the same production
+// source, the same toolchain/env/module-root and the same frozen 95-row relation.
+// A proof-only baseline (`dafny verify MODEL`) is NOT sufficient: it says nothing
+// about whether the comparator itself is red.
+//
+// Every requirement below is derived from the ACTUAL measured baseline output.
+// A red, invalid, short, gate-failed or mapping-inconsistent baseline yields a
+// typed refusal and ZERO mutant arms.
+export const CTX01C1_BASELINE_REQUIRED_ROWS = 95 as const;
+/** The exact predeclared mapped cells the successor reports on the frozen rows. */
+export const CTX01C1_BASELINE_REQUIRED_MAPPINGS = 4 as const;
+/** The premise discriminator ids that must each read `proved=true`. */
+export const CTX01C1_BASELINE_REQUIRED_PREMISES = [
+	"R06-overflow",
+	"R04-contested",
+	"C2-D03-unidentified",
+] as const;
+
+export interface Ctx01c1BaselineGateVerdict {
+	readonly ok: boolean;
+	readonly reasons: readonly string[];
+	readonly compared: number | null;
+	readonly mismatches: number | null;
+}
+
+export function ctx01c1BaselineGate(input: {
+	readonly proofBaselineExit: number | null;
+	readonly translateExit: number | null;
+	readonly oracleExit: number | null;
+	readonly oracleRows: number;
+	readonly runnerExit: number | null;
+	readonly runnerCombined: string;
+}): Ctx01c1BaselineGateVerdict {
+	const reasons: string[] = [];
+	if (input.proofBaselineExit !== 0) reasons.push("PROOF_BASELINE_NOT_ZERO");
+	if (input.translateExit !== 0) reasons.push("BASELINE_TRANSLATE_FAILED");
+	if (input.oracleExit !== 0) reasons.push("BASELINE_ORACLE_FAILED");
+	if (input.oracleRows !== CTX01C1_BASELINE_REQUIRED_ROWS) {
+		reasons.push(`BASELINE_ORACLE_ROWS:${input.oracleRows}`);
+	}
+	const verdict = ctx01c1ClassifyCorrespondenceArm({
+		oracleStatus: input.oracleExit,
+		runnerStatus: input.runnerExit,
+		combined: input.runnerCombined,
+	});
+	if (input.runnerExit !== 0) reasons.push(`BASELINE_RUNNER_EXIT:${String(input.runnerExit)}`);
+	if (/ORACLE GATE FAILED/.test(input.runnerCombined)) reasons.push("BASELINE_ORACLE_GATE_FAILED");
+	if (verdict.compared !== CTX01C1_BASELINE_REQUIRED_ROWS) {
+		reasons.push(`BASELINE_COMPARED:${String(verdict.compared)}`);
+	}
+	if (verdict.mismatches !== 0) {
+		reasons.push(`BASELINE_MISMATCHES:${String(verdict.mismatches)}`);
+	}
+	if (verdict.outcome === "DIFFERENTIAL_DETECTED") reasons.push("BASELINE_RED_COMPARATOR");
+	for (const id of CTX01C1_BASELINE_REQUIRED_PREMISES) {
+		// The comparator's premise line carries the measured left/right values
+		// and the production predicate after `proved=`, so the check is anchored
+		// on the id + proved flag, not on end-of-line.
+		const proved = new RegExp(`^premise ${id}: proved=true\\b`, "m").test(input.runnerCombined);
+		if (!proved) reasons.push(`BASELINE_PREMISE_NOT_PROVED:${id}`);
+	}
+	const mapped = input.runnerCombined.match(/^SUCCESSOR_MAPPED /gm) ?? [];
+	if (mapped.length !== CTX01C1_BASELINE_REQUIRED_MAPPINGS) {
+		reasons.push(`BASELINE_MAPPING_COUNT:${mapped.length}`);
+	}
+	if (!/^CORRESPONDENCE OK$/m.test(input.runnerCombined)) {
+		reasons.push("BASELINE_NOT_CORRESPONDENCE_OK");
+	}
+	return {
+		ok: reasons.length === 0,
+		reasons,
+		compared: verdict.compared,
+		mismatches: verdict.mismatches,
+	};
 }
 
 function main(): number {
@@ -368,6 +487,106 @@ function main(): number {
 
 	rmSync(DISPOSABLE, { recursive: true, force: true });
 	mkdirSync(DISPOSABLE, { recursive: true });
+
+	// ACT-CLINEMM-CTX-01-C10 (R02) — the MANDATORY EXECUTABLE BASELINE.
+	//
+	// BEFORE any mutant arm: compile and RUN the UNMUTATED model through the
+	// SAME canonical comparator (RUNNER), the same gate-owned module root and
+	// the same env, and require a GREEN result (exit 0, 95 rows, compared=95,
+	// mismatches=0, four mapped cells, three proved premises). A proof-only
+	// baseline cannot establish this: the comparator itself may be red, in which
+	// case every arm would look "differentially detected" for no mutant reason.
+	// On failure: TYPED refusal, ZERO mutant arms, no credit.
+	const baselineDir = join(DISPOSABLE, "BASELINE");
+	mkdirSync(baselineDir, { recursive: true });
+	writeFileSync(join(baselineDir, "ctx01c1.context-accounting.dfy"), modelSource);
+	writeFileSync(join(baselineDir, "ctx01c1.correspondence-harness.dfy"), harnessSource);
+	const bTranslateArgv = [
+		"dafny",
+		"translate",
+		"js",
+		"--include-runtime",
+		join(baselineDir, "ctx01c1.correspondence-harness.dfy"),
+		"-o",
+		join(baselineDir, "oracle"),
+	];
+	const bTranslate = spawnSync(bTranslateArgv[0], bTranslateArgv.slice(1), { encoding: "utf8" });
+	retainRawBytes("BASELINE", "translate", bTranslate);
+	const bOracleArgv = [process.execPath, join(baselineDir, "oracle.js")];
+	const bOracle = spawnSync(bOracleArgv[0], bOracleArgv.slice(1), {
+		encoding: "utf8",
+		env: childEnv,
+	});
+	retainRawBytes("BASELINE", "oracle", bOracle);
+	const bRunArgv = [process.execPath, RUNNER, join(baselineDir, "oracle.js")];
+	const bRun = spawnSync(bRunArgv[0], bRunArgv.slice(1), { encoding: "utf8", env: childEnv });
+	retainRawBytes("BASELINE", "runner", bRun);
+	const bOracleRows = (bOracle.stdout ?? "")
+		.split("\n")
+		.map((l) => l.trim())
+		.filter((l) => l.length > 0).length;
+	const bCombined = `${bRun.stdout ?? ""}${bRun.stderr ?? ""}`;
+	const baselineGate = ctx01c1BaselineGate({
+		proofBaselineExit: baseline.status,
+		translateExit: bTranslate.status,
+		oracleExit: bOracle.status,
+		oracleRows: bOracleRows,
+		runnerExit: bRun.status,
+		runnerCombined: bCombined,
+	});
+	const execBaseline = {
+		argv: { translate: bTranslateArgv, oracle: bOracleArgv, runner: bRunArgv },
+		translateExit: bTranslate.status,
+		oracleExit: bOracle.status,
+		oracleRows: bOracleRows,
+		oracleSha256: existsSync(join(baselineDir, "oracle.js"))
+			? sha256(readFileSync(join(baselineDir, "oracle.js"), "utf8"))
+			: null,
+		runnerExit: bRun.status,
+		compared: baselineGate.compared,
+		mismatches: baselineGate.mismatches,
+		ok: baselineGate.ok,
+		reasons: baselineGate.reasons,
+	};
+	if (CTX01C6_RAW_DIR !== null && CTX01C6_RAW_DIR.length > 0) {
+		mkdirSync(join(CTX01C6_RAW_DIR, "BASELINE"), { recursive: true });
+		writeFileSync(
+			join(CTX01C6_RAW_DIR, "BASELINE", "baseline-facts.json"),
+			`${JSON.stringify(execBaseline, null, 2)}\n`,
+		);
+	}
+	if (!baselineGate.ok) {
+		console.error(
+			`EXECUTABLE BASELINE NOT GREEN (${baselineGate.reasons.join(",")}) — zero mutant arms executed`,
+		);
+		if (outPath) {
+			writeFileSync(
+				outPath,
+				`${JSON.stringify(
+					{
+						refused: "EXECUTABLE_BASELINE_NOT_GREEN",
+						reasons: baselineGate.reasons,
+						baselineVerifyExit: baseline.status,
+						baselineVerify: baselineEvidence,
+						executableBaseline: execBaseline,
+						total: 0,
+						detected: 0,
+						invalid: 0,
+						requested: only.length === 0 ? null : only,
+						executed: [],
+						rows: [],
+					},
+					null,
+					2,
+				)}\n`,
+			);
+		}
+		return 4;
+	}
+	console.log(
+		`executable baseline: GREEN compared=${baselineGate.compared} mismatches=${baselineGate.mismatches}`,
+	);
+
 	const rows: Row[] = [];
 	for (const mutant of roster) {
 		const dir = join(DISPOSABLE, mutant.id);
