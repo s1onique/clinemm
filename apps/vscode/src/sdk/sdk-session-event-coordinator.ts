@@ -1818,37 +1818,117 @@ export class SdkSessionEventCoordinator {
 	private static readonly RECONCILIATION_DEADLINE_MS = 250
 
 	/**
-	 * The durable reconciliation budget. An unreadable durable budget is NOT
-	 * an absent one: it degrades to the in-process record, which is at least
-	 * monotone for this process, and never to a fresh budget.
+	 * ACT-CLINEMM-OPD-03-C4 — R3: THE DURABLE, MONOTONE RECOVERY BUDGET.
+	 *
+	 * WHAT WAS WRONG (R3). The predecessor durable budget was a bare string
+	 * array truncated with `slice(-CAP)` and read with
+	 * `Array.isArray(persisted) ? persisted : []`. Two concrete escapes
+	 * followed:
+	 *
+	 *   - EVICTION RENEWED THE ALLOWANCE. The rolling truncation dropped the
+	 *     OLDEST occurrence identities, so an occurrence whose record had been
+	 *     evicted became eligible for a SECOND reconciliation — the budget was
+	 *     bounded by recency, not by the occurrence.
+	 *   - A MALFORMED/UNREADABLE DURABLE RECORD READ AS A FRESH BUDGET. Any
+	 *     non-array persisted value (and any read throw) produced `[]`, i.e.
+	 *     "nothing was ever attempted", which GRANTS a new attempt.
+	 *
+	 * WHAT THIS DOES INSTEAD. The durable record is a typed, versioned
+	 * envelope `{ v: 2, retained: string[], retiredCount: number }`:
+	 *   - `retiredCount` is the MONOTONE number of occurrence identities that
+	 *     were ever dropped from `retained`. Once it is non-zero, an identity
+	 *     that is NOT in `retained` may have been retired, so it is treated as
+	 *     SPENT (fail closed) — eviction can never renew an allowance.
+	 *   - a persisted value that is neither absent nor a well-formed envelope
+	 *     (legacy string arrays are admitted as v1) is UNKNOWN: the budget is
+	 *     treated as SPENT for every occurrence. An unreadable or corrupt
+	 *     durable record never grants a new attempt.
+	 *   - the attempt is still counted BEFORE the observation (in-process
+	 *     first, so a persistence failure cannot grant a second attempt).
+	 *
+	 * This is a bounded monotone identity high-water record, NOT a lease, a
+	 * scheduler or an unbounded event history.
 	 */
-	private readReconciliationAttempts(): readonly string[] {
+	private readReconciliationBudget():
+		| { readonly kind: "known"; readonly retained: readonly string[]; readonly retiredCount: number }
+		| { readonly kind: "unknown" } {
 		const stateManager = this.options.stateManager
-		if (!stateManager) return [...this.lifecycleReconciliationAttempts]
-		try {
-			const persisted = stateManager.getGlobalStateKey("clineLifecycleReconciliationAttempts")
-			return Array.isArray(persisted) ? persisted : []
-		} catch {
-			return [...this.lifecycleReconciliationAttempts]
+		if (!stateManager) {
+			// No durable store: the in-process record is the whole budget, and
+			// that is a stated limitation rather than a durability claim.
+			return { kind: "known", retained: [...this.lifecycleReconciliationAttempts], retiredCount: 0 }
 		}
+		let persisted: unknown
+		try {
+			persisted = stateManager.getGlobalStateKey("clineLifecycleReconciliationAttempts")
+		} catch {
+			// An unreadable durable budget is UNKNOWN — never a fresh one.
+			return { kind: "unknown" }
+		}
+		if (persisted === undefined || persisted === null) {
+			return { kind: "known", retained: [], retiredCount: 0 }
+		}
+		if (Array.isArray(persisted)) {
+			// Legacy v1 shape: a bare string array with no retirement count.
+			const strings = persisted.filter((value): value is string => typeof value === "string")
+			return strings.length === persisted.length
+				? { kind: "known", retained: strings, retiredCount: 0 }
+				: { kind: "unknown" }
+		}
+		if (typeof persisted === "object") {
+			const envelope = persisted as { v?: unknown; retained?: unknown; retiredCount?: unknown }
+			const retained = envelope.retained
+			const retiredCount = envelope.retiredCount
+			if (
+				envelope.v === 2 &&
+				Array.isArray(retained) &&
+				retained.every((value) => typeof value === "string") &&
+				typeof retiredCount === "number" &&
+				Number.isFinite(retiredCount) &&
+				retiredCount >= 0
+			) {
+				return { kind: "known", retained: retained as string[], retiredCount }
+			}
+		}
+		return { kind: "unknown" }
 	}
 
-	/** TRUE iff the single bounded attempt was ALREADY counted. */
+	/** TRUE iff the single bounded attempt was ALREADY counted (fail closed). */
 	private hasReconciliationAttempt(occurrence: string): boolean {
 		if (this.lifecycleReconciliationAttempts.has(occurrence)) return true
-		return this.readReconciliationAttempts().includes(occurrence)
+		const budget = this.readReconciliationBudget()
+		if (budget.kind === "unknown") return true
+		if (budget.retained.includes(occurrence)) return true
+		// Identities were retired by eviction: one that is not retained may be
+		// among them, so the allowance is spent (monotone, no renewal).
+		return budget.retiredCount > 0
 	}
 
-	/** COUNT the attempt BEFORE the re-read: the budget is monotone. */
+	/** COUNT the attempt BEFORE the observation: the budget is monotone. */
 	private recordReconciliationAttempt(occurrence: string): void {
 		this.lifecycleReconciliationAttempts.add(occurrence)
 		const stateManager = this.options.stateManager
 		if (!stateManager) return
 		try {
-			const existing = this.readReconciliationAttempts()
-			if (existing.includes(occurrence)) return
-			const bounded = [...existing, occurrence].slice(-SdkSessionEventCoordinator.RECONCILIATION_ATTEMPT_CAP)
-			stateManager.setGlobalStateBatch({ clineLifecycleReconciliationAttempts: bounded })
+			const budget = this.readReconciliationBudget()
+			if (budget.kind === "unknown") {
+				// Cannot read the durable record coherently: do NOT overwrite it
+				// with a record that would erase the retirement evidence. The
+				// in-process count above already spent this occurrence, and the
+				// unknown durable budget keeps every occurrence fail-closed.
+				return
+			}
+			if (budget.retained.includes(occurrence)) return
+			const combined = [...budget.retained, occurrence]
+			const overflow = Math.max(0, combined.length - SdkSessionEventCoordinator.RECONCILIATION_ATTEMPT_CAP)
+			const retained = overflow > 0 ? combined.slice(overflow) : combined
+			stateManager.setGlobalStateBatch({
+				clineLifecycleReconciliationAttempts: {
+					v: 2,
+					retained,
+					retiredCount: budget.retiredCount + overflow,
+				},
+			})
 		} catch {
 			// A persistence failure must never GRANT a second attempt: the
 			// in-process record above already counted it.
