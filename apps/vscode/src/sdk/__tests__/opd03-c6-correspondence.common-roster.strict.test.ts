@@ -24,13 +24,18 @@
  */
 import { readFileSync } from "node:fs"
 import { resolve as resolveNodePath } from "node:path"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import {
 	decideOpd03Lifecycle,
 	type LifecycleDecision,
 	type LifecycleHostFacts,
 	type PauseAuthorityFacts,
+	setPauseAuthorityKernelPath,
 } from "../pause-authority-elm"
+
+afterEach(() => {
+	setPauseAuthorityKernelPath(null)
+})
 
 const ORACLE_ROWS_PATH = resolveNodePath(
 	__dirname,
@@ -51,23 +56,67 @@ interface OracleRow {
 	readonly effect: string
 }
 
-function parseOracleRows(): readonly OracleRow[] {
-	const text = readFileSync(ORACLE_ROWS_PATH, "utf8")
+/** The six fact keys every framed roster row must carry, in frozen order. */
+const FACTS_KEYS = ["occ", "owner", "held", "recon", "operatorPause", "delivery"] as const
+
+function parseRows(text: string): readonly OracleRow[] {
 	const lines = text.split("\n").filter((l) => l.trim().length > 0)
 	return lines.map((line, index) => {
 		const m = /^(diagnosis|provenance):(.+?) \|\| (.+?) => (\S+)$/.exec(line)
 		if (m === null) {
 			throw new Error(`unparseable frozen oracle row ${index}: ${line}`)
 		}
+		// A well-formed row must carry EXACTLY the six frozen fact keys, in
+		// order. A truncated or reshaped facts tag is a malformed row, not a
+		// row to be skipped.
+		const factsTag = m[3]
+		const parts = factsTag.split("|")
+		const keys = parts.map((p) => p.split("=")[0])
+		if (
+			parts.length !== FACTS_KEYS.length ||
+			keys.some((k, i) => k !== FACTS_KEYS[i]) ||
+			parts.some((p) => !/^[A-Za-z]+=[A-Za-z_]+$/.test(p))
+		) {
+			throw new Error(`malformed facts tag in frozen oracle row ${index}: ${factsTag}`)
+		}
 		const isDiagnosis = m[1] === "diagnosis"
 		return {
 			index,
 			block: (isDiagnosis ? "A" : "B") as "A" | "B",
 			inputTag: `${isDiagnosis ? "diagnosis" : "provenance"}:${m[2]}`,
-			factsTag: m[3],
+			factsTag,
 			effect: m[4],
 		}
 	})
+}
+
+function parseOracleRows(): readonly OracleRow[] {
+	return parseRows(readFileSync(ORACLE_ROWS_PATH, "utf8"))
+}
+
+/** Closed framed roster check, independent of the observed effects. */
+function rosterIntegrityFailures(rows: readonly OracleRow[]): readonly string[] {
+	const failures: string[] = []
+	if (rows.length !== 78) failures.push(`cardinality:${rows.length}`)
+	if (rows.filter((r) => r.block === "A").length !== 48) failures.push("block-a-cardinality")
+	if (rows.filter((r) => r.block === "B").length !== 30) failures.push("block-b-cardinality")
+	const keys = rows.map((r) => `${r.inputTag}||${r.factsTag}`)
+	if (new Set(keys).size !== keys.length) failures.push("duplicate-or-missing-row")
+	if (rows.findIndex((r) => r.block === "B") !== 48) failures.push("block-order")
+	if (!rows.every((r) => r.effect.length > 0)) failures.push("blank-effect")
+	return failures
+}
+
+/** The exact effect-token comparison over the mapped rows. */
+function compareMapped(mapped: readonly Classified[]): readonly string[] {
+	const mismatches: string[] = []
+	for (const c of mapped) {
+		const actual = effectToken(decideOpd03Lifecycle(c.realization!.facts, c.realization!.hostFacts))
+		if (actual !== c.row.effect) {
+			mismatches.push(`row ${c.row.index} ${c.row.inputTag} || ${c.row.factsTag}: oracle=${c.row.effect} elm=${actual}`)
+		}
+	}
+	return mismatches
 }
 
 const ROWS = parseOracleRows()
@@ -272,5 +321,64 @@ describe("ACT-CLINEMM-OPD-03-C6 strict common-roster correspondence — compiled
 		const d = decideOpd03Lifecycle(c.realization!.facts, c.realization!.hostFacts)
 		expect(d.failClosed).toBe(false)
 		expect(d.diagnosis.kind === "integrity_fault" && d.diagnosis.fault === "kernel_execution_failure").toBe(false)
+	})
+
+	it("ADVERSE / missing row — dropping a roster row is REJECTED by the closed cardinality check", () => {
+		const dropped = ROWS.filter((_, i) => i !== 0)
+		expect(rosterIntegrityFailures(dropped).length).toBeGreaterThan(0)
+		// The real roster passes the same check, so it is not vacuous.
+		expect(rosterIntegrityFailures(ROWS)).toEqual([])
+	})
+
+	it("ADVERSE / duplicate row — a duplicated roster row is REJECTED", () => {
+		const dup = [...ROWS.slice(0, 1), ...ROWS]
+		expect(rosterIntegrityFailures(dup)).toContain("duplicate-or-missing-row")
+	})
+
+	it("ADVERSE / extra unknown row — an appended unknown row is REJECTED", () => {
+		const extra = [
+			...ROWS,
+			{
+				index: 78,
+				block: "B" as const,
+				inputTag: "provenance:injected_unknown_provenance",
+				factsTag: "occ=accepted|owner=idle|held=no|recon=spent|operatorPause=no|delivery=no",
+				effect: "fail_closed",
+			},
+		]
+		expect(rosterIntegrityFailures(extra).length).toBeGreaterThan(0)
+	})
+
+	it("ADVERSE / malformed output — an unparseable oracle line THROWS rather than being skipped", () => {
+		expect(() => parseRows("this is not a framed roster row")).toThrow()
+		expect(() => parseRows("diagnosis:applied:accepted || occ=accepted => fail_closed")).toThrow()
+	})
+
+	it("ADVERSE / handwritten expectation — a hand-authored expectation is rejected by the comparator", () => {
+		const c = MAPPED[0]!
+		const actual = effectToken(decideOpd03Lifecycle(c.realization!.facts, c.realization!.hostFacts))
+		const handwritten = actual === "fail_closed" ? "publish_terminal:blocked" : "fail_closed"
+		const forgedRow: OracleRow = { ...c.row, effect: handwritten }
+		const forged = compareMapped([{ ...c, row: forgedRow }])
+		expect(forged.length).toBe(1)
+		// And the genuine parsed roster yields no mismatch.
+		expect(compareMapped(MAPPED)).toEqual([])
+	})
+
+	it("ADVERSE / stale or substituted artifact — an unavailable kernel FAILS CLOSED and cannot correspond", () => {
+		const c = MAPPED[0]!
+		setPauseAuthorityKernelPath("/nonexistent-opd03-c6-common-roster/pause-authority.js")
+		const d = decideOpd03Lifecycle(c.realization!.facts, c.realization!.hostFacts)
+		expect(d.failClosed).toBe(true)
+		if (c.row.effect !== "fail_closed") {
+			expect(effectToken(d)).not.toBe(c.row.effect)
+		}
+	})
+
+	it("ADVERSE / swapped owner identity — a foreign-occurrence row is model-only and never substituted", () => {
+		const foreign = ROWS.filter((r) => parseFacts(r.factsTag).occForeign)
+		expect(foreign.length).toBeGreaterThan(0)
+		const mismapped = CLASSIFIED.filter((c) => parseFacts(c.row.factsTag).occForeign && c.realization !== null)
+		expect(mismapped).toEqual([])
 	})
 })
