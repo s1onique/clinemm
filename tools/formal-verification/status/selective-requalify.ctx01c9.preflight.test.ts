@@ -188,6 +188,23 @@ function segmentFiles(plan: Ctx01c5SegmentPlan, evidenceRoot: string): Map<strin
 			rawStdout: out,
 			rawStderr: err,
 			arms,
+			// ACT-CLINEMM-CTX-01-C10 (R02): the MANDATORY GREEN executable
+			// baseline. A differential arm label is only causal relative to a
+			// baseline that actually ran GREEN with the same comparator.
+			baseline: {
+				oracleSha256: "c".repeat(64),
+				translateExit: 0,
+				oracleExit: 0,
+				runnerExit: 0,
+				oracleRows: 95,
+				compared: 95,
+				mismatches: 0,
+				rawStdout: art(
+					"baseline.stdout.log",
+					"oracle exit: 0\ncorrespondence: compared=95 mismatches=0\nCORRESPONDENCE OK\n",
+				),
+				rawStderr: art("baseline.stderr.log", ""),
+			},
 		});
 		files.set(
 			`${evidenceRoot}/${attemptPrefix}/manifest.json`,

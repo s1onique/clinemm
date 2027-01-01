@@ -526,6 +526,10 @@ function ctx01c7SegmentOverlayTexts(
 				rawStdout?: { relativePath?: unknown };
 				rawStderr?: { relativePath?: unknown };
 				arms?: { rawStdout?: { relativePath?: unknown }; rawStderr?: { relativePath?: unknown } }[];
+				baseline?: {
+					rawStdout?: { relativePath?: unknown };
+					rawStderr?: { relativePath?: unknown };
+				};
 			};
 			try {
 				manifest = JSON.parse(manifestText) as typeof manifest;
@@ -535,6 +539,17 @@ function ctx01c7SegmentOverlayTexts(
 			const bindings: { relativePath?: unknown }[] = [];
 			if (manifest.rawStdout !== undefined) bindings.push(manifest.rawStdout);
 			if (manifest.rawStderr !== undefined) bindings.push(manifest.rawStderr);
+			// ACT-CLINEMM-CTX-01-C10 (R02): the MANDATORY green executable
+			// baseline's retained raw streams are segment evidence too. Without
+			// them in the overlay the candidate snapshot cannot observe the
+			// baseline, so a differential label would rest on bytes the
+			// receiving side never saw.
+			if (manifest.baseline?.rawStdout !== undefined) {
+				bindings.push(manifest.baseline.rawStdout);
+			}
+			if (manifest.baseline?.rawStderr !== undefined) {
+				bindings.push(manifest.baseline.rawStderr);
+			}
 			for (const arm of manifest.arms ?? []) {
 				if (arm?.rawStdout !== undefined) bindings.push(arm.rawStdout);
 				if (arm?.rawStderr !== undefined) bindings.push(arm.rawStderr);
