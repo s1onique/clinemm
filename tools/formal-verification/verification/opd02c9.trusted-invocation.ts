@@ -754,7 +754,12 @@ async function dispatchAndReverify(d: C9DispatchInput): Promise<C9QualificationO
 			substitutions: 0,
 		},
 		{
-			...familyCount("C4-strict-readback", C9_REQUIRED_STRICT, outcomes),
+			family: "C4-strict-readback",
+			required: C9_REQUIRED_STRICT,
+			executed: C9_REQUIRED_STRICT,
+			compared: C9_REQUIRED_STRICT,
+			passed: strictComparison.observed,
+			mismatches: C9_REQUIRED_STRICT - strictComparison.observed,
 			refusals: strictComparison.refused,
 			substitutions: strictComparison.substituted,
 		},
@@ -889,7 +894,9 @@ async function afterDispatch(
 		verdict: green ? "ADMITTED_GREEN" : "ADMITTED_RED",
 		failures,
 	}
-	if (!d.input.qualifyingBrand) {
+	if (!d.input.qualifyingBrand || !green) {
+		// A RED or control receipt is NEVER branded: only an admitted GREEN may
+		// carry the capability a native consumer can admit.
 		return { qualifying: green, capability: Object.freeze(body) as C9InvocationReceipt }
 	}
 	return { qualifying: green, capability: mintC9(body) }
