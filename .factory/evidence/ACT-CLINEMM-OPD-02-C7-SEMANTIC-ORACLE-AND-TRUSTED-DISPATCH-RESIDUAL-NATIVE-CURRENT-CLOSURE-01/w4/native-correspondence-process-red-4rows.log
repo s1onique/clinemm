@@ -1,0 +1,18 @@
+A02 source admission: 56 subjects verified (manifest 563fd3d17a0609d3…)
+B01b: cause exp="execution_stagnation_exhausted" obs="unavailable", sourceOccurrence exp="runA" obs=null
+B01i: cause exp="execution_stagnation_exhausted" obs="unavailable", sourceOccurrence exp="runA" obs=null
+B01q: cause exp="execution_stagnation_exhausted" obs="unavailable", sourceOccurrence exp="runA" obs=null
+D02b: label exp="Paused — reason unavailable" obs="Paused — diagnosis fault: no matching applied terminal"
+A02_MANIFEST_SHA256=563fd3d17a0609d382e3903233669e9a0d84c878bcd2f075115ae020bf95e698
+A02_CHECKED=56
+A02_MISMATCHES=0
+A02_MALFORMED=0
+A02_MISSING=0
+A02_EXTRA=0
+A02_DUPLICATE=0
+CORP_ROWS_EXPECTED=27
+CORP_ROWS_TOTAL=27
+OPD_C5_CORRESPONDENCE=FAIL
+FAILURE=CORP_ROWS_FAILED: B01b, B01i, B01q, D02b
+GATE=tools/formal-verification/verification/opd01c5.formal-verify.ts
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.

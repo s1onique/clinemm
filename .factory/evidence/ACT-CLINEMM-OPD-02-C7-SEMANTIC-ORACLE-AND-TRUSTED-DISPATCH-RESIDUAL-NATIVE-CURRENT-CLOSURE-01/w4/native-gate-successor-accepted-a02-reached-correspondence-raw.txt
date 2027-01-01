@@ -1,0 +1,24 @@
+clinemm formal-verification shell
+  dafny: /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny (4.11.0)
+  z3   : /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3 (Z3 version 4.16.0 - 64 bit)
+  node : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node (v22.22.3)
+  npm  : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/npm (10.9.8)
+OPD target qualification  mode=adversarial  target=opd02c7-canonical-adversarial-gate
+  run dir: /tmp/c7-clinemm/tmp/nix-shell.uuMD3j/vtk-opd-run-ubpvij
+  PASS  [OPD_FORMAL] model c3c3 verified=70 audit clean sha=f0cda86b21523500…
+  PASS  [OPD_FORMAL] model c8 verified=32 audit clean sha=f3eee91e0e6e3257…
+  PASS  [OPD_FORMAL] model c5c5 verified=61 audit clean sha=bb4a4dc39c1f4005…
+  PASS  [OPD_FORMAL] model c10 verified=22 audit clean sha=090c498e09bf0ec1…
+  PASS  [OPD_FORMAL] model c13 verified=9 audit clean sha=6a8ded5598f80036…
+  PASS  [OPD_MUTATIONS] 25/25 semantic mutants rejected on intended postconditions
+  PASS  [OPD_A02] 63 source subjects admitted (manifest 563fd3d17a0609d3…)
+
+  FAIL  OPD_EXTERNAL_GATE_EXECUTION: gate 'correspondence' exited 1; a child PASS string cannot override a failed exit: _EXPECTED=27
+CORP_ROWS_TOTAL=27
+OPD_C5_CORRESPONDENCE=FAIL
+FAILURE=CORP_ROWS_FAILED: B01b, B01i, B01q, D02b
+GATE=tools/formal-verification/verification/opd01c5.formal-verify.ts
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+
+OPD_QUALIFICATION_VERDICT=FAIL
